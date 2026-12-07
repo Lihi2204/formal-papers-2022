@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Måns Karlsson, Ola Hössjer, "Classification
-   Under Partial Reject Options", arXiv:2202.14011, https://arxiv.org/abs/2202.14011. Original
+   Under Partial Reject Options", arXiv:2202.14011v1, https://arxiv.org/abs/2202.14011. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 # Several Blocks of Categories and Composite Classifiers
 
 Formalization of Section 4 through Example 4 of Karlsson and Hössjer,
-*Classification Under Partial Reject Options* (`arXiv:2202.14011`), covering partitioned category
+*Classification Under Partial Reject Options* (`arXiv:2202.14011v1`), covering partitioned category
 spaces, block-invariant and block-penalized reward functions, composite classifiers, and Bayes
 optimality for general and composite proportion-based rewards. Example 5 (indifference zones) and
 the concrete multi-block witness live in `Papers.arxiv_2202_14011.IndifferenceZones`.
@@ -50,24 +50,23 @@ the concrete multi-block witness live in `Papers.arxiv_2202_14011.IndifferenceZo
 
 ## Source correspondence
 
-From `Class_part_reject_6.tex`, Section 4:
+From `Class_part_reject_6.tex`, Section 4 (lines 349--530):
 
-* Equation `(\ref{cNk})`: `adjacentBlockOf`, `mem_blockSet_adjacentBlockOf_iff`,
+* Equation (31): `adjacentBlockOf`, `mem_blockSet_adjacentBlockOf_iff`,
   `card_blockSet_adjacentBlockOf`.
-* Definition `\ref{def4}`, `(\ref{Rgk})`, `(\ref{cIk})`: `IsBlockInvariantReward`,
+* Definition 4, equations (32), (33): `IsBlockInvariantReward`,
   `blockPenalizedReward`, `isBlockInvariantReward_blockPenalizedReward`, `blockSlice`.
-* Equations `(\ref{bn})`, `(\ref{Ibnz})`, `(\ref{nzSum})`: `withinBlockPosterior`,
+* Definition 5, equations (34), (35), (36): `withinBlockPosterior`,
   `blockOrderedDesc`, `compositeClassifier`, `card_blockSlice_compositeClassifier`,
   `card_compositeClassifier`.
-* Proposition `\ref{Prop:Several}`, `(\ref{nkz})`, `(\ref{vk})`, `(\ref{VzProof2})`: `blockProb`,
+* Proposition 2, equations (37), (38), (39): `blockProb`,
   `blockTopKSum`, `blockObjective`, `condValue_blockPenalizedReward_le`,
   `condValue_blockPenalizedReward_compositeClassifier`,
   `isBayesOptimalAt_blockPenalizedReward_compositeClassifier`,
   `expectedReward_le_blockPenalizedReward_compositeClassifier`.
-* Example 4 (`(\ref{Rgkab})`, Corollary `\ref{cor:3}`, `(\ref{nkzab})`, `(\ref{mkprimbis})`,
-  `(\ref{VzSeveral})`, `(\ref{RcMany})`): `compositePropReward`,
-  `condValue_compositePropReward_compositeClassifier_eq_sum_term`, `compositePropOptCount`,
-  `isBayesOptimalAt_compositePropReward_compositeClassifier`,
+* Example 4, Definition 6, Corollary 3, equations (40), (41), (42), (43), (46):
+  `compositePropReward`, `condValue_compositePropReward_compositeClassifier_eq_sum_term`,
+  `compositePropOptCount`, `isBayesOptimalAt_compositePropReward_compositeClassifier`,
   `compositeClassifier_compositePropOptCount_nonempty_iff`, `compositePropReward_eq_same_cost`,
   `compositePropOptCount_eq_of_blockProb_eq_one`,
   `isBayesOptimalAt_compositePropReward_knownBlock`,
@@ -77,7 +76,7 @@ From `Class_part_reject_6.tex`, Section 4:
 ## Formalization Notes
 
 * Section 4 (`Class_part_reject_6.tex`, lines 522--528, special case $P_k = 1$): under Definition 6
-  (`0 ≤ a ≤ b`), `b = 0` is permitted, and when `b = 0` the threshold formula `(\ref{mkprimbis})`
+  (`0 ≤ a ≤ b`), `b = 0` is permitted, and when `b = 0` the threshold formula (42)
   gives `m_l(z) ≥ 1` (`compositePropOptCount ... a 0 l ≠ 0`,
   `compositePropOptCount_ne_zero_of_blockProb_eq_one_of_b_eq_zero`,
   `exists_compositePropOptCount_ne_zero_of_b_eq_zero`) whenever `blockSizes l > 0` and `l ≠ k`,
@@ -86,7 +85,7 @@ From `Class_part_reject_6.tex`, Section 4:
   optimal for all `b ≥ 0` (`isBayesOptimalAt_compositePropReward_knownBlock`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 
@@ -101,7 +100,7 @@ def blockSet {K : ℕ} {κ : Type*} [Fintype κ] (blockOf : κ → Fin K) (k : F
   Finset.univ.filter fun i ↦ blockOf i = k
 
 lemma blockSet_def {K : ℕ} {κ : Type*} [Fintype κ] (blockOf : κ → Fin K) (k : Fin K) :
-    blockSet blockOf k = Finset.univ.filter fun i ↦ blockOf i = k := rfl
+    blockSet blockOf k = Finset.univ.filter fun i ↦ blockOf i = k := by rfl
 
 @[simp, grind =]
 lemma mem_blockSet_iff {K : ℕ} {κ : Type*} [Fintype κ] (blockOf : κ → Fin K) (k : Fin K)
@@ -128,9 +127,9 @@ def blockSlice {K : ℕ} {κ : Type*} (blockOf : κ → Fin K) (I : Finset κ) (
   I.filter fun i ↦ blockOf i = k
 
 lemma blockSlice_def {K : ℕ} {κ : Type*} (blockOf : κ → Fin K) (I : Finset κ) (k : Fin K) :
-    blockSlice blockOf I k = I.filter fun i ↦ blockOf i = k := rfl
+    blockSlice blockOf I k = I.filter fun i ↦ blockOf i = k := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_blockSlice_iff {K : ℕ} {κ : Type*} (blockOf : κ → Fin K) (I : Finset κ) (k : Fin K)
     (i : κ) :
     i ∈ blockSlice blockOf I k ↔ i ∈ I ∧ blockOf i = k :=
@@ -140,7 +139,7 @@ lemma blockSlice_eq_inter {K : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ]
     (blockOf : κ → Fin K) (I : Finset κ) (k : Fin K) :
     blockSlice blockOf I k = I ∩ blockSet blockOf k := by
   ext i
-  simp
+  simp [mem_blockSlice_iff]
 
 lemma card_blockSlice_le {K : ℕ} {κ : Type*} (blockOf : κ → Fin K) (I : Finset κ) (k : Fin K) :
     (blockSlice blockOf I k).card ≤ I.card :=
@@ -157,7 +156,7 @@ lemma biUnion_blockSlice {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf : κ �
     (I : Finset κ) :
     Finset.univ.biUnion (blockSlice blockOf I) = I := by
   ext i
-  simp
+  simp [mem_blockSlice_iff]
 
 lemma card_eq_sum_card_blockSlice {K : ℕ} {κ : Type*} (blockOf : κ → Fin K) (I : Finset κ) :
     I.card = ∑ k : Fin K, (blockSlice blockOf I k).card := by
@@ -209,12 +208,12 @@ def adjacentBlockOf {K : ℕ} (blockSizes : Fin K → ℕ)
   (finSigmaFinEquiv.symm i).1
 
 lemma adjacentBlockOf_def {K : ℕ} (blockSizes : Fin K → ℕ) :
-    adjacentBlockOf blockSizes = fun i ↦ (finSigmaFinEquiv.symm i).1 := rfl
+    adjacentBlockOf blockSizes = fun i ↦ (finSigmaFinEquiv.symm i).1 := by rfl
 
 @[simp, grind =]
 lemma adjacentBlockOf_apply {K : ℕ} (blockSizes : Fin K → ℕ)
     (i : Fin (∑ k : Fin K, blockSizes k)) :
-    adjacentBlockOf blockSizes i = (finSigmaFinEquiv.symm i).1 := rfl
+    adjacentBlockOf blockSizes i = (finSigmaFinEquiv.symm i).1 := by rfl
 
 lemma adjacentBlockOf_finSigmaFinEquiv {K : ℕ} (blockSizes : Fin K → ℕ)
     (k : Fin K) (j : Fin (blockSizes k)) :
@@ -344,15 +343,15 @@ lemma isBlockInvariantReward_def {K : ℕ} {κ : Type*} (blockOf : κ → Fin K)
     (R : Finset κ → κ → ℝ) :
     IsBlockInvariantReward blockOf R =
       (∀ (τ : Equiv.Perm κ), (∀ i, blockOf (τ i) = blockOf i) →
-        ∀ I i, R (I.map τ.toEmbedding) (τ i) = R I i) := rfl
+        ∀ I i, R (I.map τ.toEmbedding) (τ i) = R I i) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isBlockInvariantReward_iff {K : ℕ} {κ : Type*} (blockOf : κ → Fin K)
     (R : Finset κ → κ → ℝ) :
     IsBlockInvariantReward blockOf R ↔
       ∀ (τ : Equiv.Perm κ), (∀ i, blockOf (τ i) = blockOf i) →
         ∀ I i, R (I.map τ.toEmbedding) (τ i) = R I i :=
-  Iff.rfl
+  by rfl
 
 lemma isBlockInvariantReward_iff_image {K : ℕ} {κ : Type*} [DecidableEq κ]
     (blockOf : κ → Fin K) (R : Finset κ → κ → ℝ) :
@@ -397,14 +396,14 @@ lemma blockPenalizedReward_def {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf 
     (g : Fin K → ℕ → ℕ → ℝ) (I : Finset κ) :
     blockPenalizedReward blockOf g I = fun i ↦ (if i ∈ I then 1 else 0) -
       g (blockOf i) (blockSlice blockOf I (blockOf i)).card
-        (I.card - (blockSlice blockOf I (blockOf i)).card) := rfl
+        (I.card - (blockSlice blockOf I (blockOf i)).card) := by rfl
 
 @[simp, grind =]
 lemma blockPenalizedReward_apply {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf : κ → Fin K)
     (g : Fin K → ℕ → ℕ → ℝ) (I : Finset κ) (i : κ) :
     blockPenalizedReward blockOf g I i = (if i ∈ I then 1 else 0) -
       g (blockOf i) (blockSlice blockOf I (blockOf i)).card
-        (I.card - (blockSlice blockOf I (blockOf i)).card) := rfl
+        (I.card - (blockSlice blockOf I (blockOf i)).card) := by rfl
 
 private lemma blockSlice_map_perm {K : ℕ} {κ : Type*} (blockOf : κ → Fin K) (τ : Equiv.Perm κ)
     (hτ : ∀ i, blockOf (τ i) = blockOf i) (I : Finset κ) (k : Fin K) :
@@ -437,12 +436,12 @@ def withinBlockPosterior {K : ℕ} (blockSizes : Fin K → ℕ)
 
 lemma withinBlockPosterior_def {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) :
-    withinBlockPosterior blockSizes p k = fun j ↦ p (finSigmaFinEquiv ⟨k, j⟩) := rfl
+    withinBlockPosterior blockSizes p k = fun j ↦ p (finSigmaFinEquiv ⟨k, j⟩) := by rfl
 
 @[simp, grind =]
 lemma withinBlockPosterior_apply {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) (j : Fin (blockSizes k)) :
-    withinBlockPosterior blockSizes p k j = p (finSigmaFinEquiv ⟨k, j⟩) := rfl
+    withinBlockPosterior blockSizes p k j = p (finSigmaFinEquiv ⟨k, j⟩) := by rfl
 
 lemma withinBlockPosterior_nonneg {K : ℕ} {blockSizes : Fin K → ℕ}
     {p : Fin (∑ k : Fin K, blockSizes k) → ℝ} (hp : ∀ i, 0 ≤ p i) (k : Fin K)
@@ -458,12 +457,13 @@ noncomputable def blockOrderedDesc {K : ℕ} (blockSizes : Fin K → ℕ)
 
 lemma blockOrderedDesc_def {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) :
-    blockOrderedDesc blockSizes p k = orderedDesc (withinBlockPosterior blockSizes p k) := rfl
+    blockOrderedDesc blockSizes p k = orderedDesc (withinBlockPosterior blockSizes p k) := by rfl
 
 @[simp, grind =]
 lemma blockOrderedDesc_apply {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) (t : Fin (blockSizes k)) :
-    blockOrderedDesc blockSizes p k t = orderedDesc (withinBlockPosterior blockSizes p k) t := rfl
+    blockOrderedDesc blockSizes p k t = orderedDesc (withinBlockPosterior blockSizes p k) t := by
+  rfl
 
 lemma antitone_blockOrderedDesc {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) :
@@ -484,13 +484,13 @@ def blockProb {K : ℕ} (blockSizes : Fin K → ℕ)
 lemma blockProb_def {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) :
     blockProb blockSizes p =
-      fun k ↦ ∑ j : Fin (blockSizes k), withinBlockPosterior blockSizes p k j := rfl
+      fun k ↦ ∑ j : Fin (blockSizes k), withinBlockPosterior blockSizes p k j := by rfl
 
 @[simp, grind =]
 lemma blockProb_apply {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) :
     blockProb blockSizes p k =
-      ∑ j : Fin (blockSizes k), withinBlockPosterior blockSizes p k j := rfl
+      ∑ j : Fin (blockSizes k), withinBlockPosterior blockSizes p k j := by rfl
 
 lemma blockProb_eq_sum_blockSet {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) :
@@ -523,14 +523,14 @@ lemma blockTopKSum_def {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) :
     blockTopKSum blockSizes p k = fun m_k ↦
       ∑ t ∈ Finset.univ.filter (fun t : Fin (blockSizes k) ↦ (t : ℕ) < m_k),
-        blockOrderedDesc blockSizes p k t := rfl
+        blockOrderedDesc blockSizes p k t := by rfl
 
 @[simp, grind =]
 lemma blockTopKSum_apply {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) (m_k : ℕ) :
     blockTopKSum blockSizes p k m_k =
       ∑ t ∈ Finset.univ.filter (fun t : Fin (blockSizes k) ↦ (t : ℕ) < m_k),
-        blockOrderedDesc blockSizes p k t := rfl
+        blockOrderedDesc blockSizes p k t := by rfl
 
 lemma blockTopKSum_zero {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (k : Fin K) :
@@ -563,7 +563,7 @@ lemma compositeClassifier_def {K : ℕ} (blockSizes : Fin K → ℕ)
     compositeClassifier blockSizes p = fun mvec ↦ Finset.univ.biUnion fun k ↦
       (Finset.univ.filter (fun t : Fin (blockSizes k) ↦ (t : ℕ) < mvec k)).image
         (fun t ↦
-          finSigmaFinEquiv ⟨k, Tuple.sortDesc (withinBlockPosterior blockSizes p k) t⟩) :=
+          finSigmaFinEquiv ⟨k, Tuple.sortDesc (withinBlockPosterior blockSizes p k) t⟩) := by
   rfl
 
 @[simp, grind =]
@@ -746,13 +746,13 @@ noncomputable def blockObjective {K : ℕ} (blockSizes : Fin K → ℕ) (g : Fin
 lemma blockObjective_def {K : ℕ} (blockSizes : Fin K → ℕ) (g : Fin K → ℕ → ℕ → ℝ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) :
     blockObjective blockSizes g p = fun mvec ↦ ∑ k : Fin K, (blockTopKSum blockSizes p k (mvec k) -
-      blockProb blockSizes p k * g k (mvec k) ((∑ l : Fin K, mvec l) - mvec k)) := rfl
+      blockProb blockSizes p k * g k (mvec k) ((∑ l : Fin K, mvec l) - mvec k)) := by rfl
 
 @[simp, grind =]
 lemma blockObjective_apply {K : ℕ} (blockSizes : Fin K → ℕ) (g : Fin K → ℕ → ℕ → ℝ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (mvec : Fin K → ℕ) :
     blockObjective blockSizes g p mvec = ∑ k : Fin K, (blockTopKSum blockSizes p k (mvec k) -
-      blockProb blockSizes p k * g k (mvec k) ((∑ l : Fin K, mvec l) - mvec k)) := rfl
+      blockProb blockSizes p k * g k (mvec k) ((∑ l : Fin K, mvec l) - mvec k)) := by rfl
 
 /-- Exact formula for the conditional value function of `blockPenalizedReward` on any subset `I`. -/
 theorem condValue_blockPenalizedReward_eq {K : ℕ} (blockSizes : Fin K → ℕ)
@@ -925,14 +925,14 @@ lemma compositePropReward_def {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf :
     (a b : ℝ) (I : Finset κ) :
     compositePropReward blockOf a b I = fun i ↦ (if i ∈ I then 1 else 0) -
       (a * max (((blockSlice blockOf I (blockOf i)).card : ℝ) - 1) 0 +
-        b * ((I.card : ℝ) - ((blockSlice blockOf I (blockOf i)).card : ℝ))) := rfl
+        b * ((I.card : ℝ) - ((blockSlice blockOf I (blockOf i)).card : ℝ))) := by rfl
 
 @[simp, grind =]
 lemma compositePropReward_apply {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf : κ → Fin K)
     (a b : ℝ) (I : Finset κ) (i : κ) :
     compositePropReward blockOf a b I i = (if i ∈ I then 1 else 0) -
       (a * max (((blockSlice blockOf I (blockOf i)).card : ℝ) - 1) 0 +
-        b * ((I.card : ℝ) - ((blockSlice blockOf I (blockOf i)).card : ℝ))) := rfl
+        b * ((I.card : ℝ) - ((blockSlice blockOf I (blockOf i)).card : ℝ))) := by rfl
 
 lemma compositePropReward_eq_blockPenalizedReward {K : ℕ} {κ : Type*} [DecidableEq κ]
     (blockOf : κ → Fin K) (a b : ℝ) :
@@ -975,14 +975,14 @@ lemma compositePropTerm_def {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (a b : ℝ) (k : Fin K) :
     compositePropTerm blockSizes p a b k = fun m_k ↦ blockTopKSum blockSizes p k m_k -
       (blockProb blockSizes p k * a * max ((m_k : ℝ) - 1) 0 +
-        (1 - blockProb blockSizes p k) * b * (m_k : ℝ)) := rfl
+        (1 - blockProb blockSizes p k) * b * (m_k : ℝ)) := by rfl
 
 @[simp, grind =]
 lemma compositePropTerm_apply {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (a b : ℝ) (k : Fin K) (m_k : ℕ) :
     compositePropTerm blockSizes p a b k m_k = blockTopKSum blockSizes p k m_k -
       (blockProb blockSizes p k * a * max ((m_k : ℝ) - 1) 0 +
-        (1 - blockProb blockSizes p k) * b * (m_k : ℝ)) := rfl
+        (1 - blockProb blockSizes p k) * b * (m_k : ℝ)) := by rfl
 
 lemma blockObjective_compositeProp_eq_sum_term {K : ℕ} {blockSizes : Fin K → ℕ}
     {p : Fin (∑ k : Fin K, blockSizes k) → ℝ}
@@ -1052,7 +1052,7 @@ lemma compositePropOptCount_def {K : ℕ} (blockSizes : Fin K → ℕ)
       (((Finset.univ : Finset (Fin (blockSizes k))).filter fun t : Fin (blockSizes k) ↦
         1 ≤ (t : ℕ) ∧
           blockProb blockSizes p k * a + (1 - blockProb blockSizes p k) * b ≤
-            blockOrderedDesc blockSizes p k t).sup fun t ↦ (t : ℕ) + 1) := rfl
+            blockOrderedDesc blockSizes p k t).sup fun t ↦ (t : ℕ) + 1) := by rfl
 
 @[simp, grind =]
 lemma compositePropOptCount_apply {K : ℕ} (blockSizes : Fin K → ℕ)
@@ -1065,7 +1065,7 @@ lemma compositePropOptCount_apply {K : ℕ} (blockSizes : Fin K → ℕ)
       (((Finset.univ : Finset (Fin (blockSizes k))).filter fun t : Fin (blockSizes k) ↦
         1 ≤ (t : ℕ) ∧
           blockProb blockSizes p k * a + (1 - blockProb blockSizes p k) * b ≤
-            blockOrderedDesc blockSizes p k t).sup fun t ↦ (t : ℕ) + 1) := rfl
+            blockOrderedDesc blockSizes p k t).sup fun t ↦ (t : ℕ) + 1) := by rfl
 
 lemma compositePropOptCount_le {K : ℕ} (blockSizes : Fin K → ℕ)
     (p : Fin (∑ k : Fin K, blockSizes k) → ℝ) (a b : ℝ) (k : Fin K) :

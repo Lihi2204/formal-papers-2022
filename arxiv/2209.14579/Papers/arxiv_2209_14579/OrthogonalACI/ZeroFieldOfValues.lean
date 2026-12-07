@@ -15,28 +15,28 @@ public import Papers.arxiv_2209_14579.OrthogonalACI.BlockDiag
 /-!
 # Orthogonal $\mathrm{ACI}(1)$ When $0 \in F(A)$ and Non-Minimal-Grade Counterexample
 
-Formalization of Lemma 4.9 (, lines 920–952) and Example 4.10
+Formalization of Lemma 6 (lines 920–952) and Example 8
 (lines 969–979) from Section 4.3 of `arXiv:2209.14579v1`:
 
 - Vanishing asymptotic Rayleigh quotients $\alpha = \beta = 0$ when $0 \in F(A)$ and $v_0$ has
   nontrivial support across opposite-sign real parts.
 - The $4 \times 4$ block-diagonal orthogonal counterexample
   $A = \mathrm{diag}(G_1, G_2)$ with $c_2 = -c_1$ and $v_0^{(1)} = v_0^{(2)}$, showing that
-  limit vectors can have Krylov grade $d(A, v_*) = 4 > 2$ when $0 \in F(A)$ (Example 4.10).
+  limit vectors can have Krylov grade $d(A, v_*) = 4 > 2$ when $0 \in F(A)$ (Example 8).
 
 All proofs run under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.arxiv_2209_14579.orth_zero_fieldOfValues_rayleigh_tendsto`: Lemma 4.9.
-- `Papers.arxiv_2209_14579.orth_zero_fieldOfValues_example`: Example 4.10 (lines 969–979).
+- `Papers.arxiv_2209_14579.orth_zero_fieldOfValues_rayleigh_tendsto`: Lemma 6.
+- `Papers.arxiv_2209_14579.orth_zero_fieldOfValues_example`: Example 8 (lines 969–979).
 
 ## Source correspondence
 
 - `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 4.3
-  (, lines 910–980):
-  - Lemma : `orth_zero_fieldOfValues_rayleigh_tendsto`.
-  - Example 4.10 (lines 969–979): `orth_zero_fieldOfValues_example`.
+  (lines 910–980):
+  - Lemma 6: `orth_zero_fieldOfValues_rayleigh_tendsto`.
+  - Example 8 (lines 969–979): `orth_zero_fieldOfValues_example`.
 
 ## Formalization Notes
 
@@ -53,7 +53,7 @@ open scoped InnerProductSpace Topology
 section ZeroFieldOfValues
 
 /-- Vanishing asymptotic Rayleigh quotients $\alpha = \beta = 0$ when $0 \in F(A)$
-(Lemma 4.9, ). -/
+(Lemma 6). -/
 theorem orth_zero_fieldOfValues_rayleigh_tendsto {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
     (hasNegOne hasOne : Bool)
     (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1) (hs_ne : ∀ j, s j ≠ 0)
@@ -284,7 +284,7 @@ private lemma rotBlock2_dvd_of_aeval_apply_eq_zero {c s : ℝ} (hcs : c ^ 2 + s 
   change rem = 0
   rw [hrem_eq, ha0, hb0]; simp
 
-/-- $4 \times 4$ non-minimal-grade counterexample when $0 \in F(A)$ (Example 4.10,
+/-- $4 \times 4$ non-minimal-grade counterexample when $0 \in F(A)$ (Example 8,
 lines 969–979): for $A = \mathrm{diag}(G_1, G_2)$ with $c_1 \in (-1, 0)$, $c_2 = -c_1$,
 and $v_0^{(1)} = v_0^{(2)}$, the $\mathrm{ACI}(1)$ iterates remain stationary at $v_k = v_0$
 with Krylov grade $d(A, v_0) = 4$. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziqi Zhou, Onur Günlü, Rafael G. L.
    D'Oliveira, Muriel Médard, Parastoo Sadeghi, Rafael F. Schaefer, "Rainbow Differential
-   Privacy", arXiv:2202.03974 (v1), https://arxiv.org/abs/2202.03974. Original paper copyright
+   Privacy", arXiv:2202.03974 (v2), https://arxiv.org/abs/2202.03974. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2202_03974.Defs
 # Three-Colored Optimal Rainbow DP on Line Graphs
 
 This module formalizes Section 4 optimality theorems of *Rainbow Differential Privacy*
-(`arXiv:2202.03974v1`) over `SimpleGraph.pathGraph n`: feasibility and optimality of
+(`arXiv:2202.03974v2`) over `SimpleGraph.pathGraph n`: feasibility and optimality of
 `lineThreeColorMech`, explicit closed-form uniqueness for `blue`, `red`, and `green`, degenerate
 cases ($\varepsilon = 0$ and $B_0 = 0$), and relabeling transfer to arbitrary 3-element spaces.
 
@@ -52,7 +52,7 @@ cases ($\varepsilon = 0$ and $B_0 = 0$), and relabeling transfer to arbitrary 3-
 
 ## Source correspondence
 
-From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v1`),
+From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v2`),
 Section 4: , , .
 
 ## Formalization Notes

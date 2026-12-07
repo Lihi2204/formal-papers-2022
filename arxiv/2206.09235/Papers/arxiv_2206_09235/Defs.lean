@@ -41,8 +41,8 @@ uncertainty (`arXiv:2206.09235v1`).
 * Section 2: 1-based canonical path spaces $\Omega = \mathcal{X}^T$,
   $\widehat{\Omega} = \Omega \times \boldsymbol{\Theta}$, state histories $\mathcal{H}_t$,
   information histories $g_t$, and tail path spaces $\mathcal{X}^{T-t}$.
-* Section 3.1 (`\label{s:filters}`, Definition `\label{basic-prop-pomdp}`): conditional cost
-  spaces $\mathcal{Z}_{t,s}$ and $\mathcal{Z}^{t,T}$ and next-state cost slicing.
+* Section 3.1 (Definition 3.2): conditional cost spaces $\mathcal{Z}_{t,s}$ and
+  $\mathcal{Z}^{t,T}$ and next-state cost slicing.
 
 ## Formalization Notes
 

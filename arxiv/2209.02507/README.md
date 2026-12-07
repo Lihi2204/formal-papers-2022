@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2209.02507v1`: Nilpotent Lie Superalgebras of Small Superbreadth
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every compiled definition, lemma, proposition, and theorem in A. Shamsaki,
 P. Niroomand, and M. Ladra, *"On the nilpotent Lie superalgebras of small superbreadth"*
 (`main.tex`, `arXiv:2209.02507v1`, `arXiv math.RA`, 2022), built on
@@ -19,8 +21,8 @@ proved completely (`sorry`-free) under **standard Lean axioms** (`propext`, `Cla
 
 ## Scope and Base Field Conventions
 
-All definitions and theorems are formalized inside `namespace Papers.arxiv_2209_02507` and
-re-exported by [`Papers.arxiv_2209_02507`](Papers/arxiv_2209_02507/).
+All definitions and theorems are formalized inside `namespace Papers.arxiv_2209_02507` across the
+modules listed below.
 
 - **Characteristic hypothesis (`[NeZero (2 : K)]`)**: Results relying on skew-symmetry
   $2[x, x] = 0$ for even elements or polarization of $[y, y]$ on odd elements assume a base field
@@ -28,6 +30,16 @@ re-exported by [`Papers.arxiv_2209_02507`](Papers/arxiv_2209_02507/).
   3.7 (`main.tex:344–377`, label `pr3.6`) holds vacuously
   (`Papers.arxiv_2209_02507.pr3_6`) because `b(L) = (1, 1)` and `b_A(L) = (0, 0)` are mutually
   inconsistent by Lemma 3.3 (`Papers.arxiv_2209_02507.not_hasSuperbreadth_one_one_of_subSuperbreadth_zero`).
+- **Parity-typed superbreadth (`HasSuperbreadth ℒ r s`)**: Following `main.tex:92–106`,
+  `HasSuperbreadth ℒ r s` encodes `totalBreadth ℒ = r + s` together with
+  `r = 0 ↔ [L, L] ⊓ L₀ = ⊥` and `s = 0 ↔ [L, L] ⊓ L₁ = ⊥` (and analogously for
+  `HasSubSuperbreadth` and `HasElemSuperbreadth`). Because $\mathrm{im}(\mathrm{ad}_x)$ is not a
+  graded subspace for general non-homogeneous $x \in L$ (and `main.tex` itself writes
+  $b(L) = (1, 1)$ when $b(L) = 2$ and $\dim [L, L] = (1, 2)$ in Theorem 4.3), this uniquely
+  determines `(r, s)` for all pure-parity pairs `(n, 0)` and `(0, m)` and all pairs with
+  `r + s ≤ 2`—covering every theorem in `main.tex`—while leaving distinct mixed pairs with
+  `r, s ≥ 1` and `r + s ≥ 3` unseparated (no theorem in `main.tex` invokes a specific mixed pair
+  with `r + s ≥ 3`).
 
 ## Formalization Notes
 
@@ -41,13 +53,17 @@ counterexample or disproof and a proved sharp statement with all downstream proo
      $b(L) = (r, s)$ with $r + s = 1$ if and only if $L$ is isomorphic to $H_e$ or $H_o$, without
      restricting the base field. Even in characteristic $0 \neq 2$, diagonalizing the symmetric
      odd pairing $[y_i, y_j] = \beta(y_i, y_j) z$ into $[y_j, y_j] = z$ requires square roots in
-     the ground field.
-   - *Counterexample and sharp repair*: `Papers.arxiv_2209_02507.not_thm2_3_over_real`
+     the ground field; conversely, in characteristic $2$, an alternating odd form $[y_1, y_2] = z$
+     with $[y_1, y_1] = [y_2, y_2] = 0$ cannot be diagonalized even when every field element has a
+     square root.
+   - *Counterexamples and sharp repair*: `Papers.arxiv_2209_02507.not_thm2_3_over_real`
      (`SmallBreadth.lean`) constructs the 3-dimensional nilpotent real Lie superalgebra
      `ℝ × (Fin 2 → ℝ)` with $[y_1, y_1] = z$ and $[y_2, y_2] = -z$ having $b(L) = (1, 0)$ while
      not being isomorphic to any `heisenbergEvenGrading ℝ m n k₀ k₁` or
-     `heisenbergOddGrading ℝ m k₀ k₁`. Assuming `[NeZero (2 : K)]` and
-     `hsq : ∀ a : K, ∃ b : K, b ^ 2 = a`,
+     `heisenbergOddGrading ℝ m k₀ k₁`; `Papers.arxiv_2209_02507.not_thm2_3_char_two`
+     (`Realizations.lean`) constructs the 3-dimensional alternating odd-form algebra over `ZMod 2`
+     (where `∀ a, ∃ b, b ^ 2 = a` holds) with $b(L) = (1, 0)$ not isomorphic to any `H_e` or
+     `H_o`. Assuming `[NeZero (2 : K)]` and `hsq : ∀ a : K, ∃ b : K, b ^ 2 = a`,
      `Papers.arxiv_2209_02507.exists_add_eq_one_hasSuperbreadth_iff_iso_heisenberg` proves the
      exact equivalence.
 
@@ -110,7 +126,6 @@ counterexample or disproof and a proved sharp statement with all downstream proo
 
 | Module | Contents |
 | :--- | :--- |
-| [`Papers.arxiv_2209_02507`](Papers/arxiv_2209_02507/) | Root export umbrella |
 | [`Defs.lean`](Papers/arxiv_2209_02507/Defs.lean) | Graded ideals, lower central series, `IsNilpotent`, `IsMaximalAbelianIdeal`, `superdim`, `quotSuperdim`, `quotientLieSuperalgebra`, `elemBreadth`, `subBreadthElem`, `totalBreadth`, `subTotalBreadth`, `HasSuperbreadth`, `HasSubSuperbreadth`, `HasElemSuperbreadth`, `centralizerKerSum` ($M_x$), `unitSubBreadthSet` ($T_A$), `LieSuperalgebra.Equiv` invariance (`equiv_superdim_map`, `equiv_hasSuperbreadth_iff`) |
 | [`SmallBreadth.lean`](Papers/arxiv_2209_02507/SmallBreadth.lean) | Section 2: Lemma 2.2, Proposition 2.3, canonical Heisenberg superalgebras $H_e$ and $H_o$, Theorem 2.4, 3D real counterexample `not_thm2_3_over_real`, Theorem 2.5 |
 | [`CentralizerReduction.lean`](Papers/arxiv_2209_02507/CentralizerReduction.lean) | Section 3 (first half): Lemma 3.1, Lemma 3.2 + 6D counterexample `not_lem3_2_unrestricted`, Lemma 3.3, Proposition 3.4, Proposition 3.5, Lemma 3.6, Proposition 3.7, Proposition 3.8 |
@@ -120,7 +135,7 @@ counterexample or disproof and a proved sharp statement with all downstream proo
 | [`GradedCosets.lean`](Papers/arxiv_2209_02507/GradedCosets.lean) | `LinIndep2`, `LinIndep3`, homogeneous coset basis and bracket decomposition helpers for Section 4 |
 | [`PureBreadthClassification.lean`](Papers/arxiv_2209_02507/PureBreadthClassification.lean) | Theorem 4.1 (`b(L) = (2, 0)`) and Theorem 4.2 (`b(L) = (0, 2)`) |
 | [`MixedBreadthClassification.lean`](Papers/arxiv_2209_02507/MixedBreadthClassification.lean) | Sharp Theorem 4.3 (`b(L) = (1, 1)`) and impossibility `not_thm4_3_literal_branch_ii` |
-| [`Realizations.lean`](Papers/arxiv_2209_02507/Realizations.lean) | Non-vacuity realizations for all branches of Theorems 4.1–4.3 and counterexample `not_thm4_3_literal` |
+| [`Realizations.lean`](Papers/arxiv_2209_02507/Realizations.lean) | Non-vacuity realizations for all branches of Theorems 4.1–4.3, counterexample `not_thm4_3_literal`, and characteristic-2 counterexample `not_thm2_3_char_two` |
 
 ## Correspondence with Source Statements (`main.tex`)
 
@@ -129,7 +144,7 @@ counterexample or disproof and a proved sharp statement with all downstream proo
 | Def. superbreadth (L92–99) | `elemBreadth`, `subBreadthElem`, `totalBreadth`, `subTotalBreadth`, `HasSuperbreadth`, `HasSubSuperbreadth`, `HasElemSuperbreadth` | Faithful |
 | Lemma 2.2 (label `l0`, L108–113) | `isAbelianSubalgebra_top_iff_hasSuperbreadth_zero` | Faithful |
 | Prop. 2.3 (label `pr1.1`, L114–126) | `hasSuperbreadth_one_zero_iff`, `hasSuperbreadth_zero_one_iff`, `exists_hasSuperbreadth_add_eq_one_iff_superdim_derived_add_eq_one` | Faithful |
-| Theorem 2.4 (L135–147) | `heisenbergEvenGrading`, `heisenbergOddGrading`, `exists_add_eq_one_hasSuperbreadth_iff_iso_heisenberg`, `not_thm2_3_over_real` | Sharp (`char ≠ 2` + square roots; counterexample over `ℝ`) |
+| Theorem 2.4 (L135–147) | `heisenbergEvenGrading`, `heisenbergOddGrading`, `exists_add_eq_one_hasSuperbreadth_iff_iso_heisenberg`, `not_thm2_3_over_real`, `not_thm2_3_char_two` | Sharp (`char ≠ 2` + square roots; counterexamples over `ℝ` and `ZMod 2`) |
 | Theorem 2.5 (label `th2.6`, L155–175) | `exists_elemBreadth_eq_finrank_quot_center_ge` | Faithful |
 | Lemma 3.1 (label `lem3.1`, L259–265) | `centralizerSubmodule_eq_of_hasSuperbreadth_zero_left` | Faithful |
 | Lemma 3.2 (label `lem3.2`, L266–277) | `bracket_self_ne_zero_of_mem_odd_sdiff_of_mem_centralizer`, `not_lem3_2_unrestricted` | Sharp repair (`x ∈ C_L(A)` added; 6D counterexample) |

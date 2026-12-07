@@ -59,11 +59,11 @@ standard axioms.
 ## Source correspondence
 
 * First-moment reduction (`condExp_antisym_twoLayerNN`, `exp_antisym_twoLayerNN`): reduction lemma
-  in Section 4 of `arXiv:2205.12250v1`.
+  in Section 4 of `arXiv:2205.12250v2`.
 * Norm concentration, separation tail bound (`measureReal_weightSep_lt`), and high-probability
   two-sided typicality bounds (`condExp_antisym_twoLayerNN_typical_bounds`,
   `exists_const_tendsto_measureReal_isTypicalWeightMat`): Section 4 and Appendix A of
-  `arXiv:2205.12250v1`.
+  `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

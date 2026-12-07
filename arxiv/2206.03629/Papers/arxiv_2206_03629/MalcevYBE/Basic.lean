@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Mathlib.RingTheory.TensorProduct.Basic
 /-!
 # Sagle Identity, Madariaga Theorem, and Operator MYBE Equivalence
 
-Core theory for Sections 1 and 2 of Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629`):
+Core theory for Sections 1 and 2 of Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629v1`):
 
 1. **Sagle identity, adjoint representation, and Madariaga pre-Malcev theorem**:
    - `sagle_eq_malcev`, `sagle_eq_malcev_of_isAddTorsionFree`, `MalcevRing.ofSagle`.
@@ -37,17 +37,17 @@ Core theory for Sections 1 and 2 of Harrathi, Mabrouk, Ncib, and Silvestrov (`ar
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03629».sagle_eq_malcev`, `Papers.«arxiv-2206.03629».adRep_isMalcevRep`,
-  `Papers.«arxiv-2206.03629».RotaBaxterPreMalcev`,
-  `Papers.«arxiv-2206.03629».PreMalcevRing.ofRotaBaxter`,
-  `Papers.«arxiv-2206.03629».PreMalcevAlgebra.ofRotaBaxter`
-- `Papers.«arxiv-2206.03629».dualRep_isMalcevRep`,
-  `Papers.«arxiv-2206.03629».malcevTensorSwap`, `Papers.«arxiv-2206.03629».IsSkewSymmRMatrix`,
-  `Papers.«arxiv-2206.03629».rToLinearMap`, `Papers.«arxiv-2206.03629».malcevYBETensor`,
-  `Papers.«arxiv-2206.03629».SatisfiesMalcevYBE`
-- `Papers.«arxiv-2206.03629».satisfiesMalcevYBE_iff_oOp_dualRep`,
-  `Papers.«arxiv-2206.03629».exists_not_isSkewSymmRMatrix_and_oOp_dualRep`,
-  `Papers.«arxiv-2206.03629».satisfiesMalcevYBE_iff_isMalcevRotaBaxterOp_of_bilinForm`
+- `Papers.arxiv_2206_03629.sagle_eq_malcev`, `Papers.arxiv_2206_03629.adRep_isMalcevRep`,
+  `Papers.arxiv_2206_03629.RotaBaxterPreMalcev`,
+  `Papers.arxiv_2206_03629.PreMalcevRing.ofRotaBaxter`,
+  `Papers.arxiv_2206_03629.PreMalcevAlgebra.ofRotaBaxter`
+- `Papers.arxiv_2206_03629.dualRep_isMalcevRep`,
+  `Papers.arxiv_2206_03629.malcevTensorSwap`, `Papers.arxiv_2206_03629.IsSkewSymmRMatrix`,
+  `Papers.arxiv_2206_03629.rToLinearMap`, `Papers.arxiv_2206_03629.malcevYBETensor`,
+  `Papers.arxiv_2206_03629.SatisfiesMalcevYBE`
+- `Papers.arxiv_2206_03629.satisfiesMalcevYBE_iff_oOp_dualRep`,
+  `Papers.arxiv_2206_03629.exists_not_isSkewSymmRMatrix_and_oOp_dualRep`,
+  `Papers.arxiv_2206_03629.satisfiesMalcevYBE_iff_isMalcevRotaBaxterOp_of_bilinForm`
 
 ## Source correspondence
 
@@ -56,17 +56,17 @@ Core theory for Sections 1 and 2 of Harrathi, Mabrouk, Ncib, and Silvestrov (`ar
     `sagle_eq_malcev_of_isAddTorsionFree`
   - Section 1, Theorem 1.1 (lines 284–288) — `RotaBaxterPreMalcev`,
     `PreMalcevRing.ofRotaBaxter`, `PreMalcevAlgebra.ofRotaBaxter`
-  - Section 2, lines 567–571 and Proposition 2.1 (`\label{pp:dual}`) — `adRep_isMalcevRep`,
+  - Section 2, lines 567–571 and Proposition 2.1 — `adRep_isMalcevRep`,
     `dualRep_isMalcevRep`
-  - Section 1 notation (c) and Section 2, Definition 2.2 (`\eqref{rslt}`) — `malcevTensorSwap`,
+  - Section 1 notation (c) and Section 2, Definition 2.2 (Eq. (2.2)) — `malcevTensorSwap`,
     `IsSkewSymmRMatrix`, `rToLinearMap`, `malcevYBETensor`, `SatisfiesMalcevYBE`
-  - Section 2, Theorem 2.1 (`\label{cybe==dualoop}`) — `satisfiesMalcevYBE_iff_oOp_dualRep`
+  - Section 2, Theorem 2.1 (Eq. (2.3)) — `satisfiesMalcevYBE_iff_oOp_dualRep`
   - Section 2, Corollary 2.1 and Example 2.1 — `dualRep_adRep_bilinForm_eq`,
     `satisfiesMalcevYBE_iff_isMalcevRotaBaxterOp_of_bilinForm`,
     `isMalcevRotaBaxterOp_zero_iff_isMalcevOOp`, `isMalcevOOp_dualRep_iff_of_isSkewSymmRMatrix`
 -/
 
-@[expose] public section
+public section
 
 open scoped TensorProduct
 
@@ -190,6 +190,7 @@ theorem oOp_preMalcev_id {R A V : Type*} [CommRing R] [MalcevRing A] [MalcevAlge
 
 /-- Type wrapper equipping an `R`-module `A` with the Madariaga pre-Malcev product
 `x ▷ y = ⁅P x, y⁆` induced by a weight-0 Rota–Baxter operator `P : A →ₗ[R] A`. -/
+@[expose]
 def RotaBaxterPreMalcev {R : Type u} {A : Type v} [CommRing R] [AddCommGroup A] [Module R A]
     (_P : A →ₗ[R] A) : Type v := A
 
@@ -201,10 +202,10 @@ variable {R : Type u} {A : Type v} [CommRing R] [AddCommGroup A] [Module R A]
 variable {P : A →ₗ[R] A}
 
 /-- Wraps an element of `A` into `RotaBaxterPreMalcev P`. -/
-def of (P : A →ₗ[R] A) (x : A) : RotaBaxterPreMalcev P := x
+@[expose] def of (P : A →ₗ[R] A) (x : A) : RotaBaxterPreMalcev P := x
 
 /-- Extracts the underlying element of `A` from `RotaBaxterPreMalcev P`. -/
-def toMalcev (x : RotaBaxterPreMalcev P) : A := x
+@[expose] def toMalcev (x : RotaBaxterPreMalcev P) : A := x
 
 @[simp] theorem toMalcev_of (x : A) : (of P x).toMalcev = x := rfl
 @[simp] theorem of_toMalcev (x : RotaBaxterPreMalcev P) : of P x.toMalcev = x := rfl
@@ -240,7 +241,7 @@ instance instIsAddTorsionFree [IsAddTorsionFree A] :
     (r • x).toMalcev = r • x.toMalcev := rfl
 
 /-- The canonical `R`-linear equivalence `A ≃ₗ[R] RotaBaxterPreMalcev P`. -/
-def linearEquiv (P : A →ₗ[R] A) : A ≃ₗ[R] RotaBaxterPreMalcev P :=
+@[expose] def linearEquiv (P : A →ₗ[R] A) : A ≃ₗ[R] RotaBaxterPreMalcev P :=
   ⟨⟨⟨of P, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, toMalcev, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp] theorem linearEquiv_apply (x : A) : linearEquiv P x = of P x := rfl
@@ -258,7 +259,7 @@ variable {R : Type u} {A : Type v} [CommRing R] [MalcevRing A] [MalcevAlgebra R 
 /-- **Madariaga's theorem (ring structure)**: a weight-0 Rota–Baxter operator `P` on a Malcev
 `R`-algebra `A` satisfying Sagle's identity endows `RotaBaxterPreMalcev P` with a `PreMalcevRing`
 structure via `tri x y = of P ⁅P x.toMalcev, y.toMalcev⁆`. -/
-@[instance_reducible] def PreMalcevRing.ofRotaBaxter {P : A →ₗ[R] A} (hA : SatisfiesSagle A)
+@[expose, instance_reducible] def PreMalcevRing.ofRotaBaxter {P : A →ₗ[R] A} (hA : SatisfiesSagle A)
     (hP : IsMalcevRotaBaxterOp (0 : R) P) : PreMalcevRing (RotaBaxterPreMalcev P) where
   tri x y := RotaBaxterPreMalcev.of P ⁅P x.toMalcev, y.toMalcev⁆
   add_tri x y z := by
@@ -280,7 +281,8 @@ structure via `tri x y = of P ⁅P x.toMalcev, y.toMalcev⁆`. -/
 
 /-- **Madariaga's theorem (algebra structure)**: `RotaBaxterPreMalcev P` carries a
 `PreMalcevAlgebra R` structure over `R`. -/
-@[instance_reducible] def PreMalcevAlgebra.ofRotaBaxter {P : A →ₗ[R] A} (hA : SatisfiesSagle A)
+@[expose, instance_reducible]
+def PreMalcevAlgebra.ofRotaBaxter {P : A →ₗ[R] A} (hA : SatisfiesSagle A)
     (hP : IsMalcevRotaBaxterOp (0 : R) P) :
     @PreMalcevAlgebra R (RotaBaxterPreMalcev P) _ (PreMalcevRing.ofRotaBaxter hA hP) :=
   let _ : PreMalcevRing (RotaBaxterPreMalcev P) := PreMalcevRing.ofRotaBaxter hA hP
@@ -312,26 +314,27 @@ theorem RotaBaxterPreMalcev.preComm_ofRotaBaxter {P : A →ₗ[R] A} (hA : Satis
     MalcevRing.lie_skew (P y.toMalcev) x.toMalcev, sub_neg_eq_add]
 
 /-- Specialization of Madariaga's theorem when `2` is invertible in `R`. -/
-@[instance_reducible] def PreMalcevRing.ofRotaBaxterOfInvertibleTwo [Invertible (2 : R)]
+@[expose, instance_reducible] def PreMalcevRing.ofRotaBaxterOfInvertibleTwo [Invertible (2 : R)]
     {P : A →ₗ[R] A} (hP : IsMalcevRotaBaxterOp (0 : R) P) :
     PreMalcevRing (RotaBaxterPreMalcev P) :=
   PreMalcevRing.ofRotaBaxter (MalcevAlgebra.satisfiesSagle_of_invertible_two R) hP
 
 /-- Specialization of Madariaga's algebra theorem when `2` is invertible in `R`. -/
-@[instance_reducible] def PreMalcevAlgebra.ofRotaBaxterOfInvertibleTwo [Invertible (2 : R)]
+@[expose, instance_reducible] def PreMalcevAlgebra.ofRotaBaxterOfInvertibleTwo [Invertible (2 : R)]
     {P : A →ₗ[R] A} (hP : IsMalcevRotaBaxterOp (0 : R) P) :
     @PreMalcevAlgebra R (RotaBaxterPreMalcev P) _
       (PreMalcevRing.ofRotaBaxterOfInvertibleTwo hP) :=
   PreMalcevAlgebra.ofRotaBaxter (MalcevAlgebra.satisfiesSagle_of_invertible_two R) hP
 
 /-- Specialization of Madariaga's theorem when `A` is additive-torsion-free. -/
-@[instance_reducible] def PreMalcevRing.ofRotaBaxterOfIsAddTorsionFree [IsAddTorsionFree A]
+@[expose, instance_reducible] def PreMalcevRing.ofRotaBaxterOfIsAddTorsionFree [IsAddTorsionFree A]
     {P : A →ₗ[R] A} (hP : IsMalcevRotaBaxterOp (0 : R) P) :
     PreMalcevRing (RotaBaxterPreMalcev P) :=
   PreMalcevRing.ofRotaBaxter MalcevRing.satisfiesSagle_of_isAddTorsionFree hP
 
 /-- Specialization of Madariaga's algebra theorem when `A` is additive-torsion-free. -/
-@[instance_reducible] def PreMalcevAlgebra.ofRotaBaxterOfIsAddTorsionFree [IsAddTorsionFree A]
+@[expose, instance_reducible]
+def PreMalcevAlgebra.ofRotaBaxterOfIsAddTorsionFree [IsAddTorsionFree A]
     {P : A →ₗ[R] A} (hP : IsMalcevRotaBaxterOp (0 : R) P) :
     @PreMalcevAlgebra R (RotaBaxterPreMalcev P) _
       (PreMalcevRing.ofRotaBaxterOfIsAddTorsionFree hP) :=
@@ -389,7 +392,7 @@ section SkewSymmetryAndMaps
 variable (R A : Type*) [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- The tensor-factor swap linear map `r ↦ σ(r)` on `A ⊗[R] A`. -/
-def malcevTensorSwap : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) :=
+@[expose] def malcevTensorSwap : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) :=
   (TensorProduct.comm R A A).toLinearMap
 
 /-- Definitional unfolding of `malcevTensorSwap`. -/
@@ -415,7 +418,7 @@ theorem malcevTensorSwap_comp_self :
   ext x y; simp
 
 /-- Predicate asserting that `r : A ⊗[R] A` is *skew-symmetric*: `σ(r) = -r`. -/
-def IsSkewSymmRMatrix (r : A ⊗[R] A) : Prop :=
+@[expose] def IsSkewSymmRMatrix (r : A ⊗[R] A) : Prop :=
   malcevTensorSwap R A r = -r
 
 /-- Definitional unfolding of `IsSkewSymmRMatrix`. -/
@@ -465,7 +468,7 @@ theorem isSkewSymmRMatrix_iff_exists_sub_swap [Invertible (2 : R)] (r : A ⊗[R]
     exact isSkewSymmRMatrix_sub_swap t
 
 /-- Factorized scalar pairing `⟨α ⊗ β, r⟩` on `A ⊗[R] A`. -/
-def pairDualEval (α β : Module.Dual R A) : (A ⊗[R] A) →ₗ[R] R :=
+@[expose] def pairDualEval (α β : Module.Dual R A) : (A ⊗[R] A) →ₗ[R] R :=
   TensorProduct.lift ((LinearMap.ringLmapEquivSelf R R _).symm β ∘ₗ α)
 
 /-- Definitional unfolding of `pairDualEval` on pure tensors. -/
@@ -491,7 +494,7 @@ theorem IsSkewSymmRMatrix.pairDualEval_swap {r : A ⊗[R] A} (hr : IsSkewSymmRMa
   rw [← pairDualEval_malcevTensorSwap, hr, map_neg]
 
 /-- Factorized scalar pairing `⟨α ⊗ β ⊗ γ, Ω⟩` on `A ⊗[R] (A ⊗[R] A)`. -/
-def tripleDualEval (α β γ : Module.Dual R A) : (A ⊗[R] (A ⊗[R] A)) →ₗ[R] R :=
+@[expose] def tripleDualEval (α β γ : Module.Dual R A) : (A ⊗[R] (A ⊗[R] A)) →ₗ[R] R :=
   TensorProduct.lift ((LinearMap.ringLmapEquivSelf R R _).symm (pairDualEval β γ) ∘ₗ α)
 
 /-- Definitional unfolding of `tripleDualEval` on pure `3`-tensors. -/
@@ -506,7 +509,7 @@ theorem tripleDualEval_def (α β γ : Module.Dual R A) (x y z : A) :
 
 /-- Canonical `R`-linear map `(A ⊗[R] A) →ₗ[R] (Module.Dual R A →ₗ[R] A)` sending `x ⊗ₜ y` to
 `β ↦ β y • x`, matching the pairing `⟨α, r(β)⟩ = ⟨α ⊗ β, r⟩`. -/
-def rToLinearMap : (A ⊗[R] A) →ₗ[R] (Module.Dual R A →ₗ[R] A) :=
+@[expose] def rToLinearMap : (A ⊗[R] A) →ₗ[R] (Module.Dual R A →ₗ[R] A) :=
   TensorProduct.lift <| LinearMap.mk₂ R
     (fun x y ↦ (LinearMap.toSpanSingleton R A x).comp (LinearMap.applyₗ y))
     (fun _ _ _ ↦ by
@@ -569,7 +572,7 @@ variable {R A : Type*} [CommRing R] [MalcevRing A] [MalcevAlgebra R A]
 
 /-- Bilinear leg bracket `(r, s) ↦ [r₁₂, s₁₃] ∈ A ⊗[R] (A ⊗[R] A)` sending
 `(a ⊗ₜ b, c ⊗ₜ d)` to `⁅a, c⁆ ⊗ₜ (b ⊗ₜ d)`. -/
-def mybeBracket1213 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] (A ⊗[R] (A ⊗[R] A)) :=
+@[expose] def mybeBracket1213 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] (A ⊗[R] (A ⊗[R] A)) :=
   TensorProduct.lift <| LinearMap.mk₂ R
     (fun a b ↦ TensorProduct.lift <| LinearMap.mk₂ R
       (fun c d ↦ ⁅a, c⁆ ⊗ₜ[R] (b ⊗ₜ[R] d))
@@ -592,7 +595,7 @@ theorem mybeBracket1213_def (a b c d : A) :
 
 /-- Bilinear leg bracket `(r, s) ↦ [r₁₂, s₂₃] ∈ A ⊗[R] (A ⊗[R] A)` sending
 `(a ⊗ₜ b, c ⊗ₜ d)` to `a ⊗ₜ (⁅b, c⁆ ⊗ₜ d)`. -/
-def mybeBracket1223 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] (A ⊗[R] (A ⊗[R] A)) :=
+@[expose] def mybeBracket1223 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] (A ⊗[R] (A ⊗[R] A)) :=
   TensorProduct.lift <| LinearMap.mk₂ R
     (fun a b ↦ TensorProduct.lift <| LinearMap.mk₂ R
       (fun c d ↦ a ⊗ₜ[R] (⁅b, c⁆ ⊗ₜ[R] d))
@@ -615,7 +618,7 @@ theorem mybeBracket1223_def (a b c d : A) :
 
 /-- Bilinear leg bracket `(r, s) ↦ [r₁₃, s₂₃] ∈ A ⊗[R] (A ⊗[R] A)` sending
 `(a ⊗ₜ b, c ⊗ₜ d)` to `a ⊗ₜ (c ⊗ₜ ⁅b, d⁆)`. -/
-def mybeBracket1323 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] (A ⊗[R] (A ⊗[R] A)) :=
+@[expose] def mybeBracket1323 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] (A ⊗[R] (A ⊗[R] A)) :=
   TensorProduct.lift <| LinearMap.mk₂ R
     (fun a b ↦ TensorProduct.lift <| LinearMap.mk₂ R
       (fun c d ↦ a ⊗ₜ[R] (c ⊗ₜ[R] ⁅b, d⁆))
@@ -638,7 +641,7 @@ theorem mybeBracket1323_def (a b c d : A) :
 
 /-- The Malcev Yang–Baxter $3$-tensor
 `[r₁₂, r₁₃] + [r₁₂, r₂₃] + [r₁₃, r₂₃] ∈ A ⊗[R] (A ⊗[R] A)`. -/
-def malcevYBETensor (r : A ⊗[R] A) : A ⊗[R] (A ⊗[R] A) :=
+@[expose] def malcevYBETensor (r : A ⊗[R] A) : A ⊗[R] (A ⊗[R] A) :=
   mybeBracket1213 r r + mybeBracket1223 r r + mybeBracket1323 r r
 
 /-- Definitional unfolding of `malcevYBETensor`. -/
@@ -693,7 +696,7 @@ theorem map_malcevYBETensor {A' : Type*} [MalcevRing A'] [MalcevAlgebra R A']
 
 /-- Predicate asserting that `r : A ⊗[R] A` is a solution of the *Malcev Yang–Baxter equation*
 (MYBE): `[r₁₂, r₁₃] + [r₁₂, r₂₃] + [r₁₃, r₂₃] = 0`. -/
-def SatisfiesMalcevYBE (r : A ⊗[R] A) : Prop :=
+@[expose] def SatisfiesMalcevYBE (r : A ⊗[R] A) : Prop :=
   malcevYBETensor r = 0
 
 /-- Definitional unfolding of `SatisfiesMalcevYBE`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import PaperLib.Analysis.SpecialFunctions.BesselInterlacing
 
 Proves the radial ODE uniqueness result (`radial_ode_uniqueness_lambDipole`) corresponding to the
 polar-coordinate reduction in Section 4, Lemma `4.4` (`\label{lm3.4}`) of Lai–Qin–Zhan
-(`arXiv:2206.02174v1`), together with the intended-domain inhabitation check
+(`arXiv:2206.02174v2`), together with the intended-domain inhabitation check
 `lambRadialProfile_sub_satisfies_ode` verifying that `r ↦ lambRadialProfile lam W r - W * r`
 satisfies all hypotheses at `a = lambRadius lam`.
 
@@ -33,7 +33,7 @@ satisfies all hypotheses at `a = lambRadius lam`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`):
+* `main.tex` (`arXiv:2206.02174v2`):
   - Section 4 (`\label{sect3}`), Lemma `4.4` (`\label{lm3.4}`), equations `(4.8)`–`(4.10)`
     (`\label{3.10}`, `\label{3.11}`, `\label{eq:3.12}`):
     `Papers.«arxiv-2206.02174».radial_ode_uniqueness_lambDipole`,

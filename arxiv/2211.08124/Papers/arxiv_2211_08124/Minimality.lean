@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mátyás Domokos, Botond Miklósi, "Symmetric
-   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v1. Original
+   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.RingTheory.Polynomial.Vieta
 # Minimality Theory for Separating Sets of Elementary Symmetric Polynomials
 
 This module formalizes Section 4 of Domokos and Miklósi, *Symmetric polynomials over finite
-fields* (`arXiv:2211.08124v1`), together with the univariate polynomial characterization from
+fields* (`arXiv:2211.08124v2`), together with the univariate polynomial characterization from
 Section 6:
 
 * Monotonicity in variable count (`lemma_monotonity`), descent to subfields (`lemma_subfield`),
@@ -54,7 +54,7 @@ questions and are not formalized here.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.08124v1`):
+* `main.tex` (`arXiv:2211.08124v2`):
   * Section 4: `lemma_monotonity`, `lemma_subfield`, `mem_sepEsymmIndices_of_isIrreplaceable`
     (Remark 4.4(ii)),
     `cor_overfield`, `lemma_characterization`, `lemma_irreplaceable_for_all`, `cor_minimality`.

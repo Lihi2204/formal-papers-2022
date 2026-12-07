@@ -1,5 +1,7 @@
 # Some Identities on Degenerate Hyperharmonic Numbers (`arXiv:2205.10010`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Taekyun Kim** and **Dae San Kim**, *"Some identities on degenerate hyperharmonic numbers"* (`arXiv:2205.10010`).
 
 ## Formalization Notes
@@ -59,7 +61,7 @@ The following three statement discrepancies in the compiled LaTeX source `main.t
 - **Title**: *Some identities on degenerate hyperharmonic numbers*
 - **Author(s)**: Taekyun Kim, Dae San Kim
 - **Copyright**: Copyright © 2022 Taekyun Kim, Dae San Kim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.10010 (`arXiv:2205.10010`, posted 2022-05-20); arXiv math.NT (2022)
+- **Source**: https://arxiv.org/abs/2205.10010 (`arXiv:2205.10010v1`, posted 2022-05-20); arXiv math.NT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules under `Papers/arxiv_2205_10010.lean` and `Papers/arxiv_2205_10010/*.lean`, together with `README.md`, constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

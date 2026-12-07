@@ -1,5 +1,7 @@
 # Quasirandom Groups Enjoy Interleaved Mixing
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Harm Derksen and Emanuele Viola, *"Quasirandom groups enjoy interleaved
 mixing"* (`arXiv:2206.10603v2`, submitted 2022-06-19, updated 2023-08-31; source file
 `viola2023.tex`).

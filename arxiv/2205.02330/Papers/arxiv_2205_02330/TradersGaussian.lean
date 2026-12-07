@@ -25,10 +25,10 @@ import TauCeti.Probability.Independence.Limit
 import TauCeti.Probability.Independence.Sup
 
 /-!
-# Gaussian Distribution of the Optimal Trader Inventory (`arXiv:2205.02330v1`, Appendix B.2)
+# Gaussian Distribution of the Optimal Trader Inventory (`arXiv:2205.02330v4`, Appendix B.2)
 
 This module formalizes the Gaussian distribution claim in Appendix B.2 (`main.tex:970-979`) of
-Angiuli, Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v1`) for the finite-horizon
+Angiuli, Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v4`) for the finite-horizon
 Linear-Quadratic Trader's Problem, building on `Papers.arxiv_2205_02330.TradersProblem` and
 `PaperLib.Probability.StochasticIntegration.WienerIntegral.Basic`:
 
@@ -68,7 +68,7 @@ Linear-Quadratic Trader's Problem, building on `Papers.arxiv_2205_02330.TradersP
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.02330v1`):
+* `main.tex` (`arXiv:2205.02330v4`):
   *  (Appendix B.2, lines 970–979): Gaussian law of `X_t` under
     `X₀ ~ N(x₀, σ₀²)` independent of `W`.
   *  (Section 5.2, line 578): benchmark parameters with `x₀ = 1`, `σ₀ = 0.5`.
@@ -640,7 +640,7 @@ private lemma traderOptimalX_eq_mean_add_centered (hW : IsFilteredPreBrownianRea
   rw [traderOptimalX_apply, traderPhiClamped_def, traderClampTime_def] at *
   linarith
 
-/-- **Exact Gaussian distribution of the optimal trader inventory (`arXiv:2205.02330v1`,
+/-- **Exact Gaussian distribution of the optimal trader inventory (`arXiv:2205.02330v4`,
 Appendix B.2, `main.tex:970-979`)**: if `X₀` is `ℱ 0`-measurable with distribution
 `gaussianReal x₀ σ₀Sq`, then for every `t : ℝ≥0` with `t ≤ T`, `traderOptimalX hW p x₀ X₀ t`
 has normal distribution `N(E[X_t], Var(X_t))` with

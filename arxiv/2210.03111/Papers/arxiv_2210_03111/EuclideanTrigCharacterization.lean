@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 
 This module formalizes **Theorem 2.5** (`\label{FF and Euclidean trig}`) of Section 2 of Maali
 Alkadhem and Misha Feigin, *Commutativity equations and their trigonometric solutions*
-(`arXiv:2210.03111v2`), under standard Lean axioms:
+(`arXiv:2210.03111v1`), under standard Lean axioms:
 
 For a finite configuration $(\mathcal{A}, c)$ of nonzero vectors belonging to a full-rank lattice
 with non-vanishing collinear weights $C_\delta^{\alpha_0} \neq 0$ and a positive half-system

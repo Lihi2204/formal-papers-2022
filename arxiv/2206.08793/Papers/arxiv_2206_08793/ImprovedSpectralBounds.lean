@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization)
 from: Youssef Diouane, Selime Gürol, Alexandre Scotto Di Perrotolo, Xavier Vasseur,
 "A general error analysis for randomized low-rank approximation methods",
-arXiv:2206.08793 (2022-06-17 source), https://arxiv.org/abs/2206.08793v1.
+arXiv:2206.08793 (2022-06-17 source), https://arxiv.org/abs/2206.08793v2.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Matrix.PosDef
 
 Formalizes Theorem 5, the Remark comparing Theorem 5 with Theorem 4, and a
 joint intended-domain non-vacuity witness for Proposition 2 and Theorems 3, 4, and 5 of Diouane,
-Gürol, Scotto di Perrotolo, and Vasseur (`arXiv:2206.08793v1`).
+Gürol, Scotto di Perrotolo, and Vasseur (`arXiv:2206.08793v2`).
 
 ## Main declarations
 

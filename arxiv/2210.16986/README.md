@@ -1,5 +1,7 @@
 # A Practical Distributed ADMM Solver for Billion-Scale Generalized Assignment Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical formulations, derivations, algorithmic
 reductions, and convexity proofs in Jun Zhou, Feng Qi, Zhigang Hua, Daohong Jian, Ziqi Liu, Hua Wu,
 Xingwen Zhang, and Shuang Yang, *"A Practical Distributed ADMM Solver for Billion-Scale
@@ -18,7 +20,7 @@ counterexamples and sharp repairs under `## Formalization Notes`.
 - **Title**: *A Practical Distributed ADMM Solver for Billion-Scale Generalized Assignment Problems*
 - **Author(s)**: Jun Zhou, Feng Qi, Zhigang Hua, Daohong Jian, Ziqi Liu, Hua Wu, Xingwen Zhang, Shuang Yang
 - **Copyright**: Copyright © 2022 the author(s) (original paper carries `\copyrightyear{2022}`)
-- **Source**: https://arxiv.org/abs/2210.16986 (`arXiv:2210.16986`, DOI: `10.1145/3511808.3557148`)
+- **Source**: https://arxiv.org/abs/2210.16986 (`arXiv:2210.16986v1`, DOI: `10.1145/3511808.3557148`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

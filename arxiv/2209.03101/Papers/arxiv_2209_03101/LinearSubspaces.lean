@@ -16,25 +16,29 @@ public import PaperLib.Topology.MetricSpace.RoundMetric.Witnesses
 public import TauCeti.Geometry.Manifold.Riemannian.Geodesic.MetricSegment
 
 import Mathlib.Analysis.Convex.Topology
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Linear Metric Subspaces and Foundational Criteria (`arXiv:2209.03101v1`)
 
-This module formalizes Section 2 (`\label{sec1}`, lines 95--139) and the linear/normed subspace
-theorems from the first half of Section 3 (`\label{sec2}`, lines 140--273) of Jitender Singh and
+This module formalizes Section 2 (lines 95--139) and the linear/normed subspace
+theorems from the first half of Section 3 (lines 140--273) of Jitender Singh and
 T. D. Narang, *"Round and sleek subspaces of linear metric spaces and metric spaces"*
 (`arXiv:2209.03101v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Section 2 preliminary results**: Sastry--Naidu radial strict monotonicity
-   (`strictMonoOn_radial_of_strictlyConvex`, `\label{thA0}`), Wong's completeness theorem
-   (`isRoundMetricSpace_of_metricallyConvex_complete`, `\label{thA}`), roundness of compact
+   (`strictMonoOn_radial_of_strictlyConvex`, Theorem A), Wong's completeness theorem
+   (`isRoundMetricSpace_of_metricallyConvex_complete`, Theorem B), roundness of compact
    Riemannian manifolds (`isRoundMetricSpace_of_compact_riemannianManifold`), Singh--Narang
    open-set minimum and maximum characterizations (`not_isRoundMetricSpace_iff_exists_open_min`,
-   `not_isSleekMetricSpace_iff_exists_open_max`, `\label{thB}`/`\label{Ba}`/`\label{Bb}`), and
+   `not_isSleekMetricSpace_iff_exists_open_max`, Theorem C(a) and Theorem C(b)), and
    isolated-point obstructions (`not_isRoundSpace_and_not_isSleekSpace_of_isolated`).
 2. **Round subsets of normed and linear metric spaces**: Kiventidis open/dense permanence,
-   difference-set radial monotonicity criteria (`\label{th4}`), convex subsets of normed and
-   strictly convex linear metric spaces (`\label{th1}`, `\label{th2}`), separating witness
+   difference-set radial monotonicity criteria and the unconditional topological Theorem 3.5
+   (`isRoundSpace_convex_of_strictMonoOn`), convex subsets of normed and
+   strictly convex linear metric spaces (Theorem 3.1, Theorem 3.2), separating witness
    `Metric.TruncatedReal` with explicit ball/closure identity at radius `1`, intermediate closures
    $C \subseteq Y \subseteq \overline{C}$, convex subsets of round strictly ball-convex linear
    metric spaces, Sastry--Naidu root-taxicab plane `Metric.RootTaxicabPlane`, and the
@@ -42,63 +46,67 @@ T. D. Narang, *"Round and sleek subspaces of linear metric spaces and metric spa
    (`counterexample_th4_fixed_metric`).
 3. **Sleek subsets of normed and linear metric spaces**: externally convex subsets of normed spaces,
    the affine-extrapolation condition (`HasAffineExtrapolation`), affine-extrapolating subsets of
-   strictly convex (`\label{STH2}`) and sleek strictly ball-convex linear metric spaces,
-   difference-set radial monotonicity criteria (`\label{STH3}`) with standing-assumption
+   strictly convex (Theorem 3.7) and sleek strictly ball-convex linear metric spaces,
+   difference-set radial monotonicity criteria (Theorem 3.9), the topological counterpart
+   (`isSleekSpace_of_hasAffineExtrapolation`), the standing-assumption
    counterexample (`counterexample_sth3`), and simultaneous roundness and sleekness for linear
    subspaces under global radial monotonicity.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.03101».strictMonoOn_radial_of_strictlyConvex`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_of_metricallyConvex_complete`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_of_compact_riemannianManifold`,
-  `Papers.«arxiv-2209.03101».not_isRoundMetricSpace_iff_exists_open_min`,
-  `Papers.«arxiv-2209.03101».not_isSleekMetricSpace_iff_exists_open_max`,
-  `Papers.«arxiv-2209.03101».not_isRoundSpace_and_not_isSleekSpace_of_isolated`.
-- `Papers.«arxiv-2209.03101».HasAffineExtrapolation`,
-  `Papers.«arxiv-2209.03101».hasAffineExtrapolation_def`,
-  `Papers.«arxiv-2209.03101».hasAffineExtrapolation_iff`,
-  `Papers.«arxiv-2209.03101».hasAffineExtrapolation_univ`,
-  `Papers.«arxiv-2209.03101».hasAffineExtrapolation_submodule`,
-  `Papers.«arxiv-2209.03101».hasAffineExtrapolation_affineSubspace`,
-  `Papers.«arxiv-2209.03101».hasAffineExtrapolation_of_isOpen`.
-- `Papers.«arxiv-2209.03101».isRoundMetricSpace_open_or_dense`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_open_or_dense`,
-  `Papers.«arxiv-2209.03101».isRound_convex_normed`,
-  `Papers.«arxiv-2209.03101».isRound_normedSpace`,
-  `Papers.«arxiv-2209.03101».isRound_convex_strictlyConvexLinearMetric`,
-  `Papers.«arxiv-2209.03101».isRound_strictlyConvexLinearMetric`,
-  `Papers.«arxiv-2209.03101».truncatedReal_strictBallConvex_not_strictConvex_not_round`,
-  `Papers.«arxiv-2209.03101».truncatedReal_ball_and_closure_ne_closedBall`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_intermediate_closure`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_convex_of_strictlyBallConvex_round`,
-  `Papers.«arxiv-2209.03101».rootTaxicabPlane_radialStrictMono_round_not_strictConvex`.
-- `Papers.«arxiv-2209.03101».isRound_convex_of_strictMonoOn_sub`,
-  `Papers.«arxiv-2209.03101».isRound_convex_of_strictMonoOn_all`,
-  `Papers.«arxiv-2209.03101».isRound_submodule_of_strictMonoOn`,
-  `Papers.«arxiv-2209.03101».truncatedRealOpenUnitInterval`,
-  `Papers.«arxiv-2209.03101».counterexample_th4_fixed_metric`,
-  `Papers.«arxiv-2209.03101».isSleek_externallyConvexSet_normed`,
-  `Papers.«arxiv-2209.03101».isSleek_normedSpace`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_of_extrapolation_strictlyConvex`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_of_extrapolation_strictlyBallConvex`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_of_strictMonoOn_sub_and_extrapolation`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_submodule_of_strictMonoOn`,
-  `Papers.«arxiv-2209.03101».counterexample_sth3`,
-  `Papers.«arxiv-2209.03101».isRound_and_isSleek_submodule_of_strictMonoOn_Ici`.
+- `Papers.arxiv_2209_03101.strictMonoOn_radial_of_strictlyConvex`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_of_metricallyConvex_complete`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_of_compact_riemannianManifold`,
+  `Papers.arxiv_2209_03101.not_isRoundMetricSpace_iff_exists_open_min`,
+  `Papers.arxiv_2209_03101.not_isSleekMetricSpace_iff_exists_open_max`,
+  `Papers.arxiv_2209_03101.not_isRoundSpace_and_not_isSleekSpace_of_isolated`.
+- `Papers.arxiv_2209_03101.HasAffineExtrapolation`,
+  `Papers.arxiv_2209_03101.hasAffineExtrapolation_def`,
+  `Papers.arxiv_2209_03101.hasAffineExtrapolation_iff`,
+  `Papers.arxiv_2209_03101.hasAffineExtrapolation_univ`,
+  `Papers.arxiv_2209_03101.hasAffineExtrapolation_submodule`,
+  `Papers.arxiv_2209_03101.hasAffineExtrapolation_affineSubspace`,
+  `Papers.arxiv_2209_03101.hasAffineExtrapolation_of_isOpen`.
+- `Papers.arxiv_2209_03101.isRoundMetricSpace_open_or_dense`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_open_or_dense`,
+  `Papers.arxiv_2209_03101.isRound_convex_normed`,
+  `Papers.arxiv_2209_03101.isRound_normedSpace`,
+  `Papers.arxiv_2209_03101.isRound_convex_strictlyConvexLinearMetric`,
+  `Papers.arxiv_2209_03101.isRound_strictlyConvexLinearMetric`,
+  `Papers.arxiv_2209_03101.truncatedReal_strictBallConvex_not_strictConvex_not_round`,
+  `Papers.arxiv_2209_03101.truncatedReal_ball_and_closure_ne_closedBall`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_intermediate_closure`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_convex_of_strictlyBallConvex_round`,
+  `Papers.arxiv_2209_03101.rootTaxicabPlane_radialStrictMono_round_not_strictConvex`.
+- `Papers.arxiv_2209_03101.isRound_convex_of_strictMonoOn_sub`,
+  `Papers.arxiv_2209_03101.isRound_convex_of_strictMonoOn_all`,
+  `Papers.arxiv_2209_03101.isRound_submodule_of_strictMonoOn`,
+  `Papers.arxiv_2209_03101.isRoundSpace_convex_linearMetric`,
+  `Papers.arxiv_2209_03101.isRoundSpace_convex_of_strictMonoOn`,
+  `Papers.arxiv_2209_03101.truncatedRealOpenUnitInterval`,
+  `Papers.arxiv_2209_03101.counterexample_th4_fixed_metric`,
+  `Papers.arxiv_2209_03101.isSleek_externallyConvexSet_normed`,
+  `Papers.arxiv_2209_03101.isSleek_normedSpace`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_of_extrapolation_strictlyConvex`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_of_extrapolation_strictlyBallConvex`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_of_strictMonoOn_sub_and_extrapolation`,
+  `Papers.arxiv_2209_03101.isSleekSpace_of_hasAffineExtrapolation`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_submodule_of_strictMonoOn`,
+  `Papers.arxiv_2209_03101.counterexample_sth3`,
+  `Papers.arxiv_2209_03101.isRound_and_isSleek_submodule_of_strictMonoOn_Ici`.
 
 ## Source correspondence
 
 - `articleII-2022v1.tex` (`arXiv:2209.03101v1`):
-  - `\label{sec1}` (Section 2, lines 95--139): `\label{thA0}`, `\label{thA}`, lines 131--132,
-    `\label{thB}` (`\label{Ba}`, `\label{Bb}`), and line 139.
-  - `\label{sec2}` (Section 3, lines 140--273): line 141, `\label{th1}`, `\label{th2}`,
-    lines 182--210, `\label{th4}`, line 226, `\label{STH2}`, line 247, `\label{STH3}`,
+  - Section 2 (lines 95--139): Theorem A, Theorem B, lines 131--132,
+    Theorem C (Theorem C(a), Theorem C(b)), and line 139.
+  - Section 3 (lines 140--273): line 141, Theorem 3.1, Theorem 3.2,
+    lines 182--210, Theorem 3.5, line 226, Theorem 3.7, line 247, Theorem 3.9,
     and lines 271--273. See `README.md#formalization-notes` for notes on difference-set radial
     monotonicity in Theorems 3.5 and 3.9.
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter Manifold Set
 open scoped ContDiff Manifold Pointwise Topology
@@ -110,7 +118,7 @@ private def univIsometryEquiv (X : Type*) [PseudoMetricSpace X] : (univ : Set X)
 
 /-! ### 1. Section 2: Preliminary Definitions and Foundational Theorems -/
 
-/-- **Sastry--Naidu radial strict monotonicity** (`\label{thA0}`): in a strictly convex real
+/-- **Sastry--Naidu radial strict monotonicity** (Theorem A): in a strictly convex real
 linear metric space, $t \mapsto \mathrm{dist}(0, t \cdot x)$ is strictly increasing on
 $[0, \infty)$ for every nonzero vector $x \neq 0$. -/
 theorem strictMonoOn_radial_of_strictlyConvex {X : Type*} [MetricSpace X] [AddCommGroup X]
@@ -118,7 +126,7 @@ theorem strictMonoOn_radial_of_strictlyConvex {X : Type*} [MetricSpace X] [AddCo
     (hx : x ≠ 0) : StrictMonoOn (fun t : ℝ ↦ dist (0 : X) (t • x)) (Ici 0) :=
   Metric.strictMonoOn_dist_zero_smul hx
 
-/-- **Wong's theorem** (`\label{thA}`): every complete Menger-convex metric space is round. -/
+/-- **Wong's theorem** (Theorem B): every complete Menger-convex metric space is round. -/
 theorem isRoundMetricSpace_of_metricallyConvex_complete {X : Type*} [MetricSpace X]
     [CompleteSpace X] [Metric.IsMengerConvex X] : Metric.IsRoundMetricSpace X :=
   inferInstance
@@ -139,7 +147,7 @@ theorem isRoundMetricSpace_of_compact_riemannianManifold
   have _ : Metric.IsMengerConvex M := inferInstance
   exact ⟨inferInstance, inferInstance, inferInstance⟩
 
-/-- **Singh--Narang open-set minimum characterization** (`\label{thB}`, `\label{Ba}`): a metric
+/-- **Singh--Narang open-set minimum characterization** (Theorem C(a)): a metric
 space fails to be round if and only if there exist an open set $U \subseteq X$, an exterior point
 $x \in U^{\mathrm{c}}$, and $y \in U$ minimizing $\mathrm{dist}(x, \cdot)$ on $U$. -/
 theorem not_isRoundMetricSpace_iff_exists_open_min {X : Type*} [MetricSpace X] :
@@ -147,7 +155,7 @@ theorem not_isRoundMetricSpace_iff_exists_open_min {X : Type*} [MetricSpace X] :
       ∃ U : Set X, IsOpen U ∧ ∃ x ∈ Uᶜ, ∃ y ∈ U, IsMinOn (dist x) U y :=
   Metric.not_isRoundMetricSpace_iff_isMinOn
 
-/-- **Singh--Narang open-set maximum characterization** (`\label{thB}`, `\label{Bb}`): a
+/-- **Singh--Narang open-set maximum characterization** (Theorem C(b)): a
 nontrivial metric space fails to be sleek if and only if there exist an open set $U \subseteq X$
 and points $x, y \in U$ such that $y$ maximizes $\mathrm{dist}(x, \cdot)$ on $U$. -/
 theorem not_isSleekMetricSpace_iff_exists_open_max {X : Type*} [MetricSpace X] [Nontrivial X] :
@@ -166,9 +174,10 @@ theorem not_isRoundSpace_and_not_isSleekSpace_of_isolated {X : Type*} [Topologic
 /-! ### 2. Affine Extrapolation Condition for Sleek Subsets -/
 
 /-- A subset $C \subseteq X$ of a topological real module satisfies the *affine-extrapolation
-condition* (from `\label{STH2}` / `\label{STH3}`) if for all distinct $x, y \in C$, there exist
+condition* (from Theorems 3.7 and 3.9) if for all distinct $x, y \in C$, there exist
 sequences $(z_n)$ in $C$ and $(t_n)$ in $(0, 1)$ with $z_n = (1 + t_n) y - t_n x$ and
 $z_n \to y$. -/
+@[expose]
 def HasAffineExtrapolation {X : Type*} [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
     (C : Set X) : Prop :=
   ∀ ⦃x : X⦄, x ∈ C → ∀ ⦃y : X⦄, y ∈ C → x ≠ y →
@@ -329,7 +338,7 @@ private lemma isRoundMetricSpace_of_subset_closure_aux {X : Type*} [PseudoMetric
        right_inv := fun _ ↦ rfl
        isometry_toFun := fun _ _ ↦ rfl } : D ≃ᵢ Y)).mp inferInstance
 
-/-- **Theorem `\label{th1}` (subset part)**: every convex subset of a real normed vector space is
+/-- **Theorem 3.1 (subset part)**: every convex subset of a real normed vector space is
 round in the induced metric and in the subspace topology. -/
 theorem isRound_convex_normed {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {C : Set X}
     (hC : Convex ℝ C) : Metric.IsRoundMetricSpace C ∧ TopologicalSpace.IsRoundSpace C := by
@@ -339,13 +348,13 @@ theorem isRound_convex_normed {X : Type*} [NormedAddCommGroup X] [NormedSpace �
     exact mul_lt_mul_of_pos_right hst (norm_pos_iff.mpr hv)
   exact ⟨hR, inferInstance⟩
 
-/-- **Theorem `\label{th1}` (ambient part)**: every real normed vector space is both a round metric
+/-- **Theorem 3.1 (ambient part)**: every real normed vector space is both a round metric
 space and a round topological space. -/
 theorem isRound_normedSpace {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] :
     Metric.IsRoundMetricSpace X ∧ TopologicalSpace.IsRoundSpace X :=
   ⟨inferInstance, inferInstance⟩
 
-/-- **Theorem `\label{th2}` (subset part)**: every convex subset of a strictly convex linear metric
+/-- **Theorem 3.2 (subset part)**: every convex subset of a strictly convex linear metric
 space is round in the induced metric and in the subspace topology. -/
 theorem isRound_convex_strictlyConvexLinearMetric {X : Type*} [MetricSpace X] [AddCommGroup X]
     [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X] [Metric.IsStrictlyConvexLinearMetric X]
@@ -356,7 +365,7 @@ theorem isRound_convex_strictlyConvexLinearMetric {X : Type*} [MetricSpace X] [A
       (Metric.strictMonoOn_dist_zero_smul hv).mono Icc_subset_Ici_self
   exact ⟨hR, inferInstance⟩
 
-/-- **Theorem `\label{th2}` (ambient part)**: every strictly convex linear metric space is both a
+/-- **Theorem 3.2 (ambient part)**: every strictly convex linear metric space is both a
 round metric space and a round topological space. -/
 theorem isRound_strictlyConvexLinearMetric {X : Type*} [MetricSpace X] [AddCommGroup X]
     [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X]
@@ -440,7 +449,7 @@ theorem rootTaxicabPlane_radialStrictMono_round_not_strictConvex :
   ⟨Metric.strictMonoOn_dist_zero_smul_rootTaxicabPlane, inferInstance,
     Metric.not_isStrictlyConvexLinearMetric_rootTaxicabPlane⟩
 
-/-- **Theorem `\label{th4}` (repaired fixed-metric/subspace form)**: if $C$ is a convex subset of
+/-- **Theorem 3.5 (repaired fixed-metric/subspace form)**: if $C$ is a convex subset of
 a linear metric space $X$ such that $t \mapsto \mathrm{dist}(0, t \cdot x)$ is strictly increasing
 on $[0, 1]$ for every nonzero vector $x \in C - C$, then $C$ is round in the induced metric and in
 the subspace topology. -/
@@ -453,7 +462,7 @@ theorem isRound_convex_of_strictMonoOn_sub {X : Type*} [MetricSpace X] [AddCommG
     isRoundMetricSpace_of_convex_of_strictMonoOn_sub_aux hC hmono
   exact ⟨hR, inferInstance⟩
 
-/-- Ambient radial monotonicity specialization of `\label{th4}`: if
+/-- Ambient radial monotonicity specialization of Theorem 3.5: if
 $t \mapsto \mathrm{dist}(0, t \cdot x)$ is strictly increasing on $[0, 1]$ for every nonzero
 $x \in X$, then every convex subset $C \subseteq X$ is round in the induced metric and subspace
 topology. -/
@@ -464,7 +473,7 @@ theorem isRound_convex_of_strictMonoOn_all {X : Type*} [MetricSpace X] [AddCommG
     Metric.IsRoundMetricSpace C ∧ TopologicalSpace.IsRoundSpace C :=
   isRound_convex_of_strictMonoOn_sub hC fun x _ hx ↦ hmono x hx
 
-/-- Linear-subspace specialization of `\label{th4}`: every linear subspace $S$ where
+/-- Linear-subspace specialization of Theorem 3.5: every linear subspace $S$ where
 $t \mapsto \mathrm{dist}(0, t \cdot x)$ is strictly increasing on $[0, 1]$ at all nonzero $x \in S$
 is round in the induced metric and subspace topology. -/
 theorem isRound_submodule_of_strictMonoOn {X : Type*} [MetricSpace X] [AddCommGroup X]
@@ -476,9 +485,485 @@ theorem isRound_submodule_of_strictMonoOn {X : Type*} [MetricSpace X] [AddCommGr
   rcases mem_sub.mp hv with ⟨a, ha, b, hb, rfl⟩
   exact hmono (a - b) (S.sub_mem ha hb) hv0
 
+/-! #### Compatible Radially Strictly Increasing Metric and Unconditional Topological Theorem 3.5 -/
+
+section RadialStrictRenorm
+
+private noncomputable def radialMonoNorm {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] (x : X) : ℝ :=
+  sSup ((fun s : ℝ ↦ dist (0 : X) (s • x)) '' Icc (0 : ℝ) 1)
+
+private lemma bddAbove_radial_image {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] (x : X) :
+    BddAbove ((fun s : ℝ ↦ dist (0 : X) (s • x)) '' Icc (0 : ℝ) 1) :=
+  (isCompact_Icc.image (Metric.continuous_dist_zero_smul x)).bddAbove
+
+private lemma radialMonoNorm_nonneg {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] (x : X) : 0 ≤ radialMonoNorm x :=
+  le_csSup (bddAbove_radial_image x)
+    ⟨0, left_mem_Icc.mpr zero_le_one, by simp only [zero_smul, dist_self]⟩
+
+private lemma dist_zero_le_radialMonoNorm {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] (x : X) : dist (0 : X) x ≤ radialMonoNorm x :=
+  le_csSup (bddAbove_radial_image x)
+    ⟨1, right_mem_Icc.mpr zero_le_one, by simp only [one_smul]⟩
+
+private lemma radialMonoNorm_zero {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X] :
+    radialMonoNorm (0 : X) = 0 := by
+  have himg : (fun s : ℝ ↦ dist (0 : X) (s • (0 : X))) '' Icc (0 : ℝ) 1 = {0} := by
+    ext r
+    simp only [smul_zero, dist_self, mem_image, mem_Icc, mem_singleton_iff]
+    exact ⟨by rintro ⟨s, _, rfl⟩; rfl, fun h ↦ ⟨0, ⟨le_rfl, zero_le_one⟩, h.symm⟩⟩
+  rw [radialMonoNorm, himg, csSup_singleton]
+
+private lemma radialMonoNorm_eq_zero {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] {x : X} : radialMonoNorm x = 0 ↔ x = 0 :=
+  ⟨fun h ↦ (dist_le_zero.mp ((dist_zero_le_radialMonoNorm x).trans_eq h)).symm,
+    fun h ↦ h ▸ radialMonoNorm_zero⟩
+
+private lemma radialMonoNorm_neg {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [IsIsometricVAdd X X] (x : X) : radialMonoNorm (-x) = radialMonoNorm x := by
+  simp only [radialMonoNorm, smul_neg, Metric.dist_zero_neg]
+
+private lemma radialMonoNorm_add_le {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [IsIsometricVAdd X X] [ContinuousSMul ℝ X] (x y : X) :
+    radialMonoNorm (x + y) ≤ radialMonoNorm x + radialMonoNorm y := by
+  refine csSup_le ⟨0, ⟨0, left_mem_Icc.mpr zero_le_one, by simp⟩⟩ ?_
+  rintro r ⟨s, hs, rfl⟩
+  have htri : dist (0 : X) (s • (x + y)) ≤ dist (0 : X) (s • x) + dist (s • x) (s • x + s • y) := by
+    simpa only [smul_add] using dist_triangle (0 : X) (s • x) (s • x + s • y)
+  have hv : dist (s • x) (s • x + s • y) = dist (0 : X) (s • y) := by
+    simpa only [vadd_eq_add, add_zero] using (isometry_vadd X (s • x)).dist_eq 0 (s • y)
+  have hx : dist (0 : X) (s • x) ≤ radialMonoNorm x :=
+    le_csSup (bddAbove_radial_image x) ⟨s, hs, rfl⟩
+  have hy : dist (0 : X) (s • y) ≤ radialMonoNorm y :=
+    le_csSup (bddAbove_radial_image y) ⟨s, hs, rfl⟩
+  linarith
+
+private lemma radialMonoNorm_smul_mono {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] (x : X) {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁) (ht₁₂ : t₁ ≤ t₂) :
+    radialMonoNorm (t₁ • x) ≤ radialMonoNorm (t₂ • x) := by
+  rcases eq_or_lt_of_le (ht₁.trans ht₁₂) with h0 | hpos
+  · have ht1_0 : t₁ = 0 := le_antisymm (ht₁₂.trans_eq h0.symm) ht₁
+    rw [ht1_0, ← h0]
+  · refine csSup_le ⟨0, ⟨0, left_mem_Icc.mpr zero_le_one, by simp⟩⟩ ?_
+    rintro r ⟨s, hs, rfl⟩
+    let u : ℝ := s * (t₁ / t₂)
+    have hu_nonneg : 0 ≤ u := mul_nonneg hs.1 (div_nonneg ht₁ hpos.le)
+    have hu_le : u ≤ 1 := (mul_le_of_le_one_right hs.1 ((div_le_one hpos).mpr ht₁₂)).trans hs.2
+    have hsmul : s • (t₁ • x) = u • (t₂ • x) := by
+      rw [smul_smul, smul_smul]
+      congr 1
+      simp only [u, mul_assoc, div_mul_cancel₀ _ hpos.ne']
+    dsimp only
+    rw [hsmul]
+    exact le_csSup (bddAbove_radial_image (t₂ • x)) ⟨u, ⟨hu_nonneg, hu_le⟩, rfl⟩
+
+private lemma radialMonoNorm_lt_of_dist_lt {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [ContinuousSMul ℝ X] {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, ∀ v : X, dist (0 : X) v < δ → radialMonoNorm v < ε := by
+  let F : ℝ × X → ℝ := fun p ↦ dist (0 : X) (p.1 • p.2)
+  have hF_cont : Continuous F :=
+    continuous_const.dist (continuous_fst.smul continuous_snd)
+  have hopen : IsOpen (F ⁻¹' Iio (ε / 2)) := isOpen_Iio.preimage hF_cont
+  have hsub : Icc (0 : ℝ) 1 ×ˢ ({(0 : X)} : Set X) ⊆ F ⁻¹' Iio (ε / 2) := by
+    rintro ⟨s, v⟩ ⟨_, hv⟩
+    rw [mem_singleton_iff] at hv
+    change dist (0 : X) (s • v) < ε / 2
+    rw [show v = 0 from hv, smul_zero, dist_self]
+    exact half_pos hε
+  obtain ⟨U, V, _, hV, hU, h0V, hUV⟩ :=
+    generalized_tube_lemma isCompact_Icc isCompact_singleton hopen hsub
+  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hV 0 (h0V (mem_singleton (0 : X)))
+  refine ⟨δ, hδ, fun v hv ↦ ?_⟩
+  have hvV : v ∈ V := hball (by simpa only [Metric.mem_ball, dist_comm] using hv)
+  have hle : radialMonoNorm v ≤ ε / 2 := by
+    refine csSup_le ⟨0, ⟨0, left_mem_Icc.mpr zero_le_one, by simp⟩⟩ ?_
+    rintro r ⟨s, hs, rfl⟩
+    exact (hUV (mk_mem_prod (hU hs) hvV)).le
+  linarith
+
+private lemma continuous_radialMonoNorm_smul {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X] (x : X) :
+    Continuous (fun t : ℝ ↦ radialMonoNorm (t • x)) := by
+  rw [continuous_iff_continuousAt]
+  intro t₀
+  rw [Metric.continuousAt_iff]
+  intro ε hε
+  obtain ⟨δ', hδ', hlt⟩ := radialMonoNorm_lt_of_dist_lt (X := X) hε
+  have hcont_smul : Continuous (fun t : ℝ ↦ dist (0 : X) ((t - t₀) • x)) :=
+    continuous_const.dist ((continuous_id.sub continuous_const).smul continuous_const)
+  have h0 : dist (0 : X) ((t₀ - t₀) • x) < δ' := by
+    simpa only [sub_self, zero_smul, dist_self] using hδ'
+  obtain ⟨δ, hδ, hδ_ball⟩ := Metric.isOpen_iff.mp (isOpen_lt hcont_smul continuous_const) t₀ h0
+  refine ⟨δ, hδ, fun {t} ht ↦ ?_⟩
+  have hadd1 : t • x = t₀ • x + (t - t₀) • x := by rw [sub_smul]; abel
+  have h1 : radialMonoNorm (t • x) ≤ radialMonoNorm (t₀ • x) + radialMonoNorm ((t - t₀) • x) :=
+    hadd1 ▸ radialMonoNorm_add_le (t₀ • x) ((t - t₀) • x)
+  have hadd2 : t₀ • x = t • x + (t₀ - t) • x := by rw [sub_smul]; abel
+  have hneg : radialMonoNorm ((t₀ - t) • x) = radialMonoNorm ((t - t₀) • x) := by
+    rw [← neg_sub t t₀, neg_smul, radialMonoNorm_neg]
+  have h2 : radialMonoNorm (t₀ • x) ≤ radialMonoNorm (t • x) + radialMonoNorm ((t - t₀) • x) :=
+    hneg ▸ hadd2 ▸ radialMonoNorm_add_le (t • x) ((t₀ - t) • x)
+  have hsmall : radialMonoNorm ((t - t₀) • x) < ε := hlt _ (hδ_ball ht)
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
+
+private noncomputable def radialStrictTerm {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] (x : X) (k : ℕ) : ℝ :=
+  (1 / 2 : ℝ) ^ (k + 2) *
+    ((1 / ((k : ℝ) + 1)) * ∑ j ∈ Finset.range (k + 1),
+      radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1)) • x))
+
+private noncomputable def radialStrictNorm {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] (x : X) : ℝ :=
+  (1 / 2 : ℝ) * radialMonoNorm x + ∑' k : ℕ, radialStrictTerm x k
+
+private lemma radialStrictTerm_nonneg {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] (x : X) (k : ℕ) : 0 ≤ radialStrictTerm x k := by
+  refine mul_nonneg (by positivity) (mul_nonneg (by positivity) ?_)
+  exact Finset.sum_nonneg fun _ _ ↦ radialMonoNorm_nonneg _
+
+private lemma radialStrictTerm_le {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] (x : X) (k : ℕ) :
+    radialStrictTerm x k ≤ (1 / 2 : ℝ) ^ (k + 2) * radialMonoNorm x := by
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  have hkpos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+  have hsum : ∑ j ∈ Finset.range (k + 1),
+      radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1)) • x) ≤
+      ((k : ℝ) + 1) * radialMonoNorm x := by
+    have hle : ∀ j ∈ Finset.range (k + 1),
+        radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1)) • x) ≤ radialMonoNorm x := by
+      intro j hj
+      have hj_lt : j < k + 1 := Finset.mem_range.mp hj
+      have hj_le : (j : ℝ) + 1 ≤ (k : ℝ) + 1 := by exact_mod_cast hj_lt
+      simpa only [one_smul] using
+        radialMonoNorm_smul_mono x (by positivity) ((div_le_one hkpos).mpr hj_le)
+    calc ∑ j ∈ Finset.range (k + 1), radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1)) • x)
+        ≤ ∑ _j ∈ Finset.range (k + 1), radialMonoNorm x := Finset.sum_le_sum hle
+      _ = ((k : ℝ) + 1) * radialMonoNorm x := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; push_cast; ring
+  calc (1 / ((k : ℝ) + 1)) * ∑ j ∈ Finset.range (k + 1),
+        radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1)) • x)
+      ≤ (1 / ((k : ℝ) + 1)) * (((k : ℝ) + 1) * radialMonoNorm x) :=
+        mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ = radialMonoNorm x := by field_simp [hkpos.ne']
+
+private lemma summable_half_pow_add_two : Summable (fun k : ℕ ↦ (1 / 2 : ℝ) ^ (k + 2)) :=
+  (show (fun k : ℕ ↦ (1 / 2 : ℝ) ^ (k + 2)) = fun k ↦ (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ k by
+    ext k; ring) ▸ summable_geometric_two.mul_left (1 / 4)
+
+private lemma tsum_half_pow_add_two : (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 2)) = 1 / 2 := by
+  rw [show (fun k : ℕ ↦ (1 / 2 : ℝ) ^ (k + 2)) = fun k ↦ (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ k by
+      ext k; ring, tsum_mul_left, tsum_geometric_two]
+  norm_num
+
+private lemma summable_radialStrictTerm {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] (x : X) : Summable (radialStrictTerm x) :=
+  Summable.of_nonneg_of_le (radialStrictTerm_nonneg x) (radialStrictTerm_le x)
+    (summable_half_pow_add_two.mul_right (radialMonoNorm x))
+
+private lemma half_radialMonoNorm_le_radialStrictNorm {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [ContinuousSMul ℝ X] (x : X) :
+    (1 / 2 : ℝ) * radialMonoNorm x ≤ radialStrictNorm x := by
+  have htsum : 0 ≤ ∑' k : ℕ, radialStrictTerm x k :=
+    tsum_nonneg (radialStrictTerm_nonneg x)
+  linarith [show radialStrictNorm x = (1 / 2 : ℝ) * radialMonoNorm x +
+    ∑' k : ℕ, radialStrictTerm x k from rfl]
+
+private lemma radialStrictNorm_le_radialMonoNorm {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [ContinuousSMul ℝ X] (x : X) :
+    radialStrictNorm x ≤ radialMonoNorm x := by
+  have hle : ∑' k : ℕ, radialStrictTerm x k ≤ (1 / 2 : ℝ) * radialMonoNorm x := by
+    calc ∑' k : ℕ, radialStrictTerm x k
+        ≤ ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 2) * radialMonoNorm x :=
+          (summable_radialStrictTerm x).tsum_le_tsum (radialStrictTerm_le x)
+            (summable_half_pow_add_two.mul_right (radialMonoNorm x))
+      _ = (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 2)) * radialMonoNorm x := tsum_mul_right
+      _ = (1 / 2 : ℝ) * radialMonoNorm x := by rw [tsum_half_pow_add_two]
+  linarith [show radialStrictNorm x = (1 / 2 : ℝ) * radialMonoNorm x +
+    ∑' k : ℕ, radialStrictTerm x k from rfl]
+
+private lemma radialStrictNorm_zero {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] : radialStrictNorm (0 : X) = 0 := by
+  have h1 := radialStrictNorm_le_radialMonoNorm (0 : X)
+  have h2 := half_radialMonoNorm_le_radialStrictNorm (0 : X)
+  rw [radialMonoNorm_zero] at h1 h2
+  linarith
+
+private lemma radialStrictNorm_eq_zero {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [ContinuousSMul ℝ X] {x : X} : radialStrictNorm x = 0 ↔ x = 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ radialStrictNorm_zero⟩
+  have hle := half_radialMonoNorm_le_radialStrictNorm x
+  rw [h] at hle
+  exact radialMonoNorm_eq_zero.mp (le_antisymm (by linarith) (radialMonoNorm_nonneg x))
+
+private lemma radialStrictNorm_neg {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [IsIsometricVAdd X X] (x : X) : radialStrictNorm (-x) = radialStrictNorm x := by
+  simp only [radialStrictNorm, radialStrictTerm, smul_neg, radialMonoNorm_neg]
+
+private lemma radialStrictNorm_add_le {X : Type*} [MetricSpace X] [AddCommGroup X] [Module ℝ X]
+    [IsIsometricVAdd X X] [ContinuousSMul ℝ X] (x y : X) :
+    radialStrictNorm (x + y) ≤ radialStrictNorm x + radialStrictNorm y := by
+  have hterm : ∀ k : ℕ,
+      radialStrictTerm (x + y) k ≤ radialStrictTerm x k + radialStrictTerm y k := by
+    intro k
+    have hsum : ∑ j ∈ Finset.range (k + 1),
+        radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1)) • (x + y)) ≤
+        ∑ j ∈ Finset.range (k + 1),
+          radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1)) • x) +
+        ∑ j ∈ Finset.range (k + 1),
+          radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1)) • y) := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_le_sum fun j _ ↦ by
+        rw [smul_add]; exact radialMonoNorm_add_le _ _
+    simp only [radialStrictTerm]
+    nlinarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (k + 2) * (1 / ((k : ℝ) + 1)) by positivity]
+  have htsum : ∑' k : ℕ, radialStrictTerm (x + y) k ≤
+      ∑' k : ℕ, radialStrictTerm x k + ∑' k : ℕ, radialStrictTerm y k := by
+    rw [← (summable_radialStrictTerm x).tsum_add (summable_radialStrictTerm y)]
+    exact (summable_radialStrictTerm (x + y)).tsum_le_tsum hterm
+      ((summable_radialStrictTerm x).add (summable_radialStrictTerm y))
+  have h0 := radialMonoNorm_add_le x y
+  simp only [radialStrictNorm]
+  linarith
+
+private lemma strictMonoOn_radialStrictNorm {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X] {x : X} (hx : x ≠ 0) :
+    StrictMonoOn (fun t : ℝ ↦ radialStrictNorm (t • x)) (Ici 0) := by
+  intro t₁ ht₁ t₂ _ ht₁₂
+  have ht₁_nn : 0 ≤ t₁ := ht₁
+  have ht₂_pos : 0 < t₂ := ht₁_nn.trans_lt ht₁₂
+  have hle_base : radialMonoNorm (t₁ • x) ≤ radialMonoNorm (t₂ • x) :=
+    radialMonoNorm_smul_mono x ht₁_nn ht₁₂.le
+  have hle_term : ∀ k : ℕ, radialStrictTerm (t₁ • x) k ≤ radialStrictTerm (t₂ • x) k := by
+    intro k
+    refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (by positivity)) (by positivity)
+    exact Finset.sum_le_sum fun j _ ↦ by
+      rw [smul_smul, smul_smul]
+      exact radialMonoNorm_smul_mono x (mul_nonneg (by positivity) ht₁_nn)
+        (mul_le_mul_of_nonneg_left ht₁₂.le (by positivity))
+  have hle_norm : radialStrictNorm (t₁ • x) ≤ radialStrictNorm (t₂ • x) := by
+    have htsum : ∑' k : ℕ, radialStrictTerm (t₁ • x) k ≤
+        ∑' k : ℕ, radialStrictTerm (t₂ • x) k :=
+      (summable_radialStrictTerm _).tsum_le_tsum hle_term (summable_radialStrictTerm _)
+    simp only [radialStrictNorm]
+    linarith
+  refine lt_of_le_of_ne hle_norm fun heq ↦ ?_
+  have htsum_eq : ∑' k : ℕ, radialStrictTerm (t₁ • x) k =
+      ∑' k : ℕ, radialStrictTerm (t₂ • x) k := by
+    have h1 : ∑' k : ℕ, radialStrictTerm (t₁ • x) k ≤
+        ∑' k : ℕ, radialStrictTerm (t₂ • x) k :=
+      (summable_radialStrictTerm _).tsum_le_tsum hle_term (summable_radialStrictTerm _)
+    simp only [radialStrictNorm] at heq
+    linarith
+  have hdiff_tsum : ∑' k : ℕ, (radialStrictTerm (t₂ • x) k - radialStrictTerm (t₁ • x) k) = 0 := by
+    rw [(summable_radialStrictTerm (t₂ • x)).tsum_sub (summable_radialStrictTerm (t₁ • x)),
+      htsum_eq, sub_self]
+  have hdiff_summable : Summable
+      (fun k : ℕ ↦ radialStrictTerm (t₂ • x) k - radialStrictTerm (t₁ • x) k) :=
+    (summable_radialStrictTerm (t₂ • x)).sub (summable_radialStrictTerm (t₁ • x))
+  have hterm_eq : ∀ k : ℕ, radialStrictTerm (t₁ • x) k = radialStrictTerm (t₂ • x) k := by
+    intro k
+    have hk_le : radialStrictTerm (t₂ • x) k - radialStrictTerm (t₁ • x) k ≤ 0 :=
+      (hdiff_summable.le_tsum k fun i _ ↦ sub_nonneg.mpr (hle_term i)).trans_eq hdiff_tsum
+    linarith [hle_term k]
+  have hrat_eq : ∀ (k j : ℕ), j < k + 1 →
+      radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1) * t₁) • x) =
+      radialMonoNorm ((((j : ℝ) + 1) / ((k : ℝ) + 1) * t₂) • x) := by
+    intro k j hj
+    have hk_term := hterm_eq k
+    have hc1 : (1 / 2 : ℝ) ^ (k + 2) ≠ 0 := by positivity
+    have hc2 : (1 / ((k : ℝ) + 1) : ℝ) ≠ 0 := by positivity
+    have hsum_eq : ∑ i ∈ Finset.range (k + 1),
+        radialMonoNorm ((((i : ℝ) + 1) / ((k : ℝ) + 1)) • (t₁ • x)) =
+        ∑ i ∈ Finset.range (k + 1),
+        radialMonoNorm ((((i : ℝ) + 1) / ((k : ℝ) + 1)) • (t₂ • x)) := by
+      simp only [radialStrictTerm] at hk_term
+      exact mul_left_cancel₀ hc2 (mul_left_cancel₀ hc1 hk_term)
+    have hdiff_sum : ∑ i ∈ Finset.range (k + 1),
+        (radialMonoNorm ((((i : ℝ) + 1) / ((k : ℝ) + 1)) • (t₂ • x)) -
+          radialMonoNorm ((((i : ℝ) + 1) / ((k : ℝ) + 1)) • (t₁ • x))) = 0 := by
+      rw [Finset.sum_sub_distrib, hsum_eq, sub_self]
+    have hi_zero := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ sub_nonneg.mpr (by
+      rw [smul_smul, smul_smul]
+      exact radialMonoNorm_smul_mono x (mul_nonneg (by positivity) ht₁_nn)
+        (mul_le_mul_of_nonneg_left ht₁₂.le (by positivity)))).mp
+      hdiff_sum j (Finset.mem_range.mpr hj)
+    simp only [smul_smul] at hi_zero
+    linarith
+  have hreal_eq : ∀ s ∈ Icc (0 : ℝ) 1,
+      radialMonoNorm ((s * t₁) • x) = radialMonoNorm ((s * t₂) • x) := by
+    intro s hs
+    let jSeq : ℕ → ℕ := fun k ↦ min k ⌊s * ((k : ℝ) + 1)⌋₊
+    have hjSeq_lt : ∀ k : ℕ, jSeq k < k + 1 := fun k ↦ Nat.lt_succ_of_le (min_le_left _ _)
+    let rSeq : ℕ → ℝ := fun k ↦ ((jSeq k : ℝ) + 1) / ((k : ℝ) + 1)
+    have hrSeq_tend : Tendsto rSeq atTop (nhds s) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε
+      obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
+      refine ⟨N, fun k hk ↦ ?_⟩
+      have hkpos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+      have hdist_r : |rSeq k - s| ≤ 1 / ((k : ℝ) + 1) := by
+        rcases eq_or_lt_of_le hs.2 with rfl | hs_lt
+        · have hk_le : k ≤ ⌊(1 : ℝ) * ((k : ℝ) + 1)⌋₊ := by
+            rw [one_mul]; exact Nat.le_floor (by linarith)
+          have hjk : jSeq k = k := min_eq_left hk_le
+          have hr1 : rSeq k = 1 := by simp only [rSeq, hjk]; field_simp [hkpos.ne']
+          rw [hr1, sub_self, abs_zero]
+          positivity
+        · have hprod_lt : s * ((k : ℝ) + 1) < (k : ℝ) + 1 := mul_lt_of_lt_one_left hkpos hs_lt
+          have hfl_lt : ⌊s * ((k : ℝ) + 1)⌋₊ < k + 1 :=
+            (Nat.floor_lt' (Nat.succ_ne_zero k)).mpr (by exact_mod_cast hprod_lt)
+          have hjk : jSeq k = ⌊s * ((k : ℝ) + 1)⌋₊ := min_eq_right (Nat.lt_succ_iff.mp hfl_lt)
+          have hfl_le : (⌊s * ((k : ℝ) + 1)⌋₊ : ℝ) ≤ s * ((k : ℝ) + 1) :=
+            Nat.floor_le (mul_nonneg hs.1 hkpos.le)
+          have hfl_gt : s * ((k : ℝ) + 1) < (⌊s * ((k : ℝ) + 1)⌋₊ : ℝ) + 1 :=
+            Nat.lt_floor_add_one _
+          have hs_lt_r : s < rSeq k := by
+            simp only [rSeq, hjk]
+            exact (lt_div_iff₀ hkpos).mpr hfl_gt
+          have hj_div_le : (⌊s * ((k : ℝ) + 1)⌋₊ : ℝ) / ((k : ℝ) + 1) ≤ s :=
+            (div_le_iff₀ hkpos).mpr hfl_le
+          have hr_le_add : rSeq k ≤ s + 1 / ((k : ℝ) + 1) := by
+            simp only [rSeq, hjk, add_div]
+            linarith
+          rw [abs_of_nonneg (sub_nonneg.mpr hs_lt_r.le)]
+          linarith
+      have hN_le : (1 : ℝ) / ((k : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) :=
+        one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hk 1)
+      rw [Real.dist_eq]
+      exact (hdist_r.trans hN_le).trans_lt hN
+    have hcont := continuous_radialMonoNorm_smul x
+    have h1 : Tendsto (fun k ↦ radialMonoNorm ((rSeq k * t₁) • x)) atTop
+        (nhds (radialMonoNorm ((s * t₁) • x))) :=
+      (hcont.tendsto (s * t₁)).comp (hrSeq_tend.mul_const t₁)
+    have h2 : Tendsto (fun k ↦ radialMonoNorm ((rSeq k * t₂) • x)) atTop
+        (nhds (radialMonoNorm ((s * t₂) • x))) :=
+      (hcont.tendsto (s * t₂)).comp (hrSeq_tend.mul_const t₂)
+    exact tendsto_nhds_unique h1 (h2.congr' (Eventually.of_forall fun k ↦
+      (hrat_eq k (jSeq k) (hjSeq_lt k)).symm))
+  rcases eq_or_lt_of_le ht₁_nn with rfl | ht₁_pos
+  · have h1 := hreal_eq 1 (right_mem_Icc.mpr zero_le_one)
+    simp only [mul_zero, zero_smul, one_mul, radialMonoNorm_zero] at h1
+    exact (smul_ne_zero ht₂_pos.ne' hx) (radialMonoNorm_eq_zero.mp h1.symm)
+  · let q : ℝ := t₁ / t₂
+    have hq_pos : 0 < q := div_pos ht₁_pos ht₂_pos
+    have hq_lt : q < 1 := (div_lt_one ht₂_pos).mpr ht₁₂
+    have hpow : ∀ m : ℕ, radialMonoNorm ((q ^ m * t₂) • x) = radialMonoNorm (t₂ • x) := by
+      intro m
+      induction m with
+      | zero => simp only [pow_zero, one_mul]
+      | succ m ih =>
+        have hm_mem : q ^ m ∈ Icc (0 : ℝ) 1 :=
+          ⟨pow_nonneg hq_pos.le m, pow_le_one₀ hq_pos.le hq_lt.le⟩
+        have hstep := hreal_eq (q ^ m) hm_mem
+        have hqt1 : q ^ m * t₁ = q ^ (m + 1) * t₂ := by
+          rw [pow_succ]; simp only [q]; field_simp [ht₂_pos.ne']
+        rw [hqt1] at hstep
+        exact hstep.trans ih
+    have htend : Tendsto (fun m : ℕ ↦ radialMonoNorm ((q ^ m * t₂) • x)) atTop
+        (nhds (radialMonoNorm ((0 * t₂) • x))) :=
+      ((continuous_radialMonoNorm_smul x).tendsto (0 * t₂)).comp
+        ((tendsto_pow_atTop_nhds_zero_of_lt_one hq_pos.le hq_lt).mul_const t₂)
+    rw [zero_mul, zero_smul, radialMonoNorm_zero] at htend
+    have h0 : radialMonoNorm (t₂ • x) = 0 :=
+      (tendsto_nhds_unique (htend.congr fun m ↦ hpow m) tendsto_const_nhds).symm
+    exact (smul_ne_zero ht₂_pos.ne' hx) (radialMonoNorm_eq_zero.mp h0)
+
+@[instance_reducible]
+private noncomputable def radialStrictMetricSpace (X : Type*) [mX : MetricSpace X]
+    [AddCommGroup X] [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X] : MetricSpace X :=
+  @MetricSpace.ofDistTopology X mX.toUniformSpace.toTopologicalSpace
+    (fun x y ↦ radialStrictNorm (x - y))
+    (fun x ↦ by simp only [sub_self, radialStrictNorm_zero])
+    (fun x y ↦ by rw [← neg_sub x y, radialStrictNorm_neg])
+    (fun x y z ↦ by
+      simpa only [sub_add_sub_cancel] using radialStrictNorm_add_le (x - y) (y - z))
+    (fun s ↦ by
+      constructor
+      · intro hs x hx
+        obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hs x hx
+        refine ⟨δ / 2, half_pos hδ, fun y hy ↦ hball ?_⟩
+        rw [Metric.mem_ball, dist_comm, Metric.dist_eq_dist_zero_sub]
+        have hd1 : dist (0 : X) (x - y) ≤ radialMonoNorm (x - y) := dist_zero_le_radialMonoNorm _
+        have hd2 : (1 / 2 : ℝ) * radialMonoNorm (x - y) ≤ radialStrictNorm (x - y) :=
+          half_radialMonoNorm_le_radialStrictNorm _
+        linarith
+      · intro hs
+        rw [Metric.isOpen_iff]
+        intro x hx
+        obtain ⟨ε, hε, hball⟩ := hs x hx
+        obtain ⟨δ, hδ, hlt⟩ := radialMonoNorm_lt_of_dist_lt (X := X) hε
+        refine ⟨δ, hδ, fun y hy ↦ hball y ?_⟩
+        rw [Metric.mem_ball, dist_comm, Metric.dist_eq_dist_zero_sub] at hy
+        exact (radialStrictNorm_le_radialMonoNorm (x - y)).trans_lt (hlt (x - y) hy))
+    (fun x y h ↦ sub_eq_zero.mp (radialStrictNorm_eq_zero.mp h))
+
+private lemma radialStrictMetricSpace_dist_zero_smul {X : Type*} [mX : MetricSpace X]
+    [AddCommGroup X] [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X] (x : X) (t : ℝ) :
+    @dist X (radialStrictMetricSpace X).toDist 0 (t • x) = radialStrictNorm (t • x) := by
+  change radialStrictNorm (0 - t • x) = radialStrictNorm (t • x)
+  rw [zero_sub, radialStrictNorm_neg]
+
+private lemma isIsometricVAdd_radialStrictMetricSpace {X : Type*} [mX : MetricSpace X]
+    [AddCommGroup X] [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X] :
+    @IsIsometricVAdd X X (radialStrictMetricSpace X).toPseudoEMetricSpace
+      (inferInstance : VAdd X X) := by
+  refine @IsIsometricVAdd.mk X X (radialStrictMetricSpace X).toPseudoEMetricSpace
+    (inferInstance : VAdd X X) fun c x y ↦ ?_
+  have hed := @edist_dist X (radialStrictMetricSpace X).toPseudoMetricSpace
+  dsimp only
+  change @edist X (radialStrictMetricSpace X).toPseudoMetricSpace.toEDist
+      (c +ᵥ x) (c +ᵥ y) =
+    @edist X (radialStrictMetricSpace X).toPseudoMetricSpace.toEDist x y
+  rw [hed, hed]
+  congr 1
+  change radialStrictNorm ((c + x) - (c + y)) = radialStrictNorm (x - y)
+  simp only [add_sub_add_left_eq_sub]
+
+private lemma isRoundSpace_of_radialStrict_aux {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X]
+    (hmono : ∀ x : X, x ≠ 0 →
+      StrictMonoOn (fun t : ℝ ↦ dist (0 : X) (t • x)) (Icc 0 1))
+    {C : Set X} (hC : Convex ℝ C) : TopologicalSpace.IsRoundSpace C :=
+  (isRound_convex_of_strictMonoOn_all hmono hC).2
+
+end RadialStrictRenorm
+
+/-- Every convex subset $C$ of a real linear metric space $X$ is a round topological space,
+witnessed by an equivalent translation-invariant radially strictly increasing metric on $X$. -/
+theorem isRoundSpace_convex_linearMetric {X : Type*} [mX : MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [IsIsometricVAdd X X] [hSMul : ContinuousSMul ℝ X] {C : Set X}
+    (hC : Convex ℝ C) : TopologicalSpace.IsRoundSpace C := by
+  let mStar : MetricSpace X := radialStrictMetricSpace X
+  have hmStar_top : mStar.toUniformSpace.toTopologicalSpace =
+      mX.toUniformSpace.toTopologicalSpace := rfl
+  have hIso : @IsIsometricVAdd X X mStar.toPseudoEMetricSpace (inferInstance : VAdd X X) :=
+    @isIsometricVAdd_radialStrictMetricSpace X mX _ _ _ _
+  have hSMulStar : @ContinuousSMul ℝ X _ _ mStar.toUniformSpace.toTopologicalSpace :=
+    hmStar_top ▸ hSMul
+  have hmono : ∀ x : X, x ≠ 0 →
+      StrictMonoOn (fun t : ℝ ↦ @dist X mStar.toDist 0 (t • x)) (Icc 0 1) := by
+    intro x hx
+    simpa only [radialStrictMetricSpace_dist_zero_smul] using
+      (@strictMonoOn_radialStrictNorm X mX _ _ _ _ x hx).mono Icc_subset_Ici_self
+  exact @isRoundSpace_of_radialStrict_aux X mStar _ _ hIso hSMulStar hmono C hC
+
+/-- **Theorem 3.5 (literal topological statement)**: every convex subset $C$ of a real linear
+metric space $(X, d)$ having strictly increasing radial distance $t \mapsto d(0, t x)$ on $[0, 1]$
+for all nonzero $x \in C$ is a round subset of $X$ in the subspace topology. -/
+theorem isRoundSpace_convex_of_strictMonoOn {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X] {C : Set X} (hC : Convex ℝ C)
+    (_hmono : ∀ x ∈ C, x ≠ 0 →
+      StrictMonoOn (fun t : ℝ ↦ dist (0 : X) (t • x)) (Icc 0 1)) :
+    TopologicalSpace.IsRoundSpace C :=
+  isRoundSpace_convex_linearMetric hC
+
 /-! #### Counterexample Open Interval $(-1, 1) \subseteq \mathrm{TruncatedReal}$ -/
 
 /-- The open unit interval $(-1, 1)$ inside `Metric.TruncatedReal`. -/
+@[expose]
 def truncatedRealOpenUnitInterval : Set Metric.TruncatedReal :=
   Metric.truncatedRealHomeomorph.symm '' Ioo (-1 : ℝ) 1
 
@@ -645,7 +1130,7 @@ theorem isSleek_normedSpace {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ 
     Metric.IsSleekMetricSpace X ∧ TopologicalSpace.IsSleekSpace X :=
   ⟨inferInstance, inferInstance⟩
 
-/-- **Theorem `\label{STH3}` (repaired)**: in a translation-invariant real metric module $X$, if
+/-- **Theorem 3.9 (repaired)**: in a translation-invariant real metric module $X$, if
 $t \mapsto \mathrm{dist}(0, t \cdot x)$ is strictly increasing on $[0, 1]$ for every nonzero
 $x \in C - C$ and $C$ satisfies the affine-extrapolation sequence condition, then the induced
 metric on $C$ is sleek. -/
@@ -687,7 +1172,33 @@ theorem isSleekMetricSpace_of_strictMonoOn_sub_and_extrapolation {X : Type*} [Me
     dist_comm (x : X) (z N)] at hlt
   exact hlt.not_ge hzN_cb
 
-/-- **Theorem `\label{STH2}`**: in a strictly convex linear metric space $X$, if every pair of
+private lemma isSleekSpace_of_radialStrict_aux {X : Type*} [MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [IsIsometricVAdd X X] {C : Set X}
+    (hmono : ∀ x ∈ C - C, x ≠ 0 →
+      StrictMonoOn (fun t : ℝ ↦ dist (0 : X) (t • x)) (Icc 0 1))
+    (hextrap : HasAffineExtrapolation C) : TopologicalSpace.IsSleekSpace C := by
+  have _ : Metric.IsSleekMetricSpace C :=
+    isSleekMetricSpace_of_strictMonoOn_sub_and_extrapolation hmono
+      (hasAffineExtrapolation_iff.mp hextrap)
+  infer_instance
+
+/-- **Topological counterpart of Theorem 3.9**: every subset $C$ of a real linear metric space
+$X$ satisfying `HasAffineExtrapolation C` is a sleek topological space, witnessed by an equivalent
+translation-invariant radially strictly increasing metric on $X$. -/
+theorem isSleekSpace_of_hasAffineExtrapolation {X : Type*} [mX : MetricSpace X] [AddCommGroup X]
+    [Module ℝ X] [IsIsometricVAdd X X] [ContinuousSMul ℝ X] {C : Set X}
+    (hextrap : HasAffineExtrapolation C) : TopologicalSpace.IsSleekSpace C := by
+  let mStar : MetricSpace X := radialStrictMetricSpace X
+  have hIso : @IsIsometricVAdd X X mStar.toPseudoEMetricSpace (inferInstance : VAdd X X) :=
+    @isIsometricVAdd_radialStrictMetricSpace X mX _ _ _ _
+  have hmono : ∀ x ∈ C - C, x ≠ 0 →
+      StrictMonoOn (fun t : ℝ ↦ @dist X mStar.toDist 0 (t • x)) (Icc 0 1) := by
+    intro x _ hx
+    simpa only [radialStrictMetricSpace_dist_zero_smul] using
+      (@strictMonoOn_radialStrictNorm X mX _ _ _ _ x hx).mono Icc_subset_Ici_self
+  exact @isSleekSpace_of_radialStrict_aux X mStar _ _ hIso C hmono hextrap
+
+/-- **Theorem 3.7**: in a strictly convex linear metric space $X$, if every pair of
 distinct points $x, y \in C$ admits sequences $(z_n)$ in $C$ and $(t_n)$ in $(0, 1)$ with
 $z_n = (1 + t_n) y - t_n x$ and $z_n \to y$, then the induced metric on $C$ is sleek. -/
 theorem isSleekMetricSpace_of_extrapolation_strictlyConvex {X : Type*} [MetricSpace X]
@@ -715,7 +1226,7 @@ theorem isSleekMetricSpace_of_extrapolation_strictlyBallConvex {X : Type*} [Metr
     Metric.isStrictlyConvexLinearMetric_of_isStrictlyBallConvex_of_isSleek
   exact isSleekMetricSpace_of_extrapolation_strictlyConvex hextrap
 
-/-- Linear-subspace specialization of `\label{STH3}`: every linear subspace $S$ where
+/-- Linear-subspace specialization of Theorem 3.9: every linear subspace $S$ where
 $t \mapsto \mathrm{dist}(0, t \cdot x)$ is strictly increasing on $[0, 1]$ at all nonzero $x \in S$
 is sleek in the induced metric. -/
 theorem isSleekMetricSpace_submodule_of_strictMonoOn {X : Type*} [MetricSpace X] [AddCommGroup X]
@@ -728,7 +1239,7 @@ theorem isSleekMetricSpace_submodule_of_strictMonoOn {X : Type*} [MetricSpace X]
   rcases mem_sub.mp hv with ⟨a, ha, b, hb, rfl⟩
   exact hmono (a - b) (S.sub_mem ha hb) hv0
 
-/-- Sharpness witness for difference-set radial monotonicity in `\label{STH3}`: `(-1, 1)` inside
+/-- Sharpness witness for difference-set radial monotonicity in Theorem 3.9: `(-1, 1)` inside
 `Metric.TruncatedReal` satisfies all standing assumptions, radial monotonicity on
 $C \setminus \{0\}$, and affine extrapolation on $C$, yet is not sleek in the induced metric. -/
 theorem counterexample_sth3 :

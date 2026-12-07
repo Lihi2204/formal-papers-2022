@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -18,7 +18,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Subdivision.Stellar.Ho
 This module completes the formalization of Section 4 (`cp2NineSubdiv` as a $4$-step sequential
 stellar subdivision and its $S, T$-equivariant homeomorphism `cp2SubdivToOrig` to
 $|\mathbb{CP}^2_9|$) and formalizes the combinatorial trisection decomposition of Section 5 of
-Richard Evan Schwartz's *Trisecting the $9$-vertex complex projective plane* (`arXiv:2205.00595v1`).
+Richard Evan Schwartz's *Trisecting the $9$-vertex complex projective plane* (`arXiv:2205.00595v4`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Richard Evan Schwartz's *Trisecting the $9$-vertex complex projective plane* (`a
   $B_{147} = \partial B_{14} \cong T^2_7$.
 
 ## Source correspondence
-* `CP2paper.tex` (`arXiv:2205.00595v1`), Section 4
+* `CP2paper.tex` (`arXiv:2205.00595v4`), Section 4
   (lines 433–454) and Section 5 (lines 455–514, 520–558).
 ## Formalization Notes
 None for the formalized Section 4–5 combinatorial statements.

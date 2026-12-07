@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Positivity
 Proof of the large bad-colour regime for $k = 2$ and $q \in \{n - 1, n\}$,
 $n - m_0(n, 2) + 1 \le \ell \le q - 1$, from Section 3.3 (`Rkout.tex`, lines 485–648) of Deepak
 Bal, Alan Frieze, and Paweł Prałat, *Rainbow spanning trees
-in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`):
+in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `large_regime_two_tendsto_zero`: uniformly over $q \in \{n - 1, n\}$, the probability in
   $G_{2, q}(n)$ of $\bigcup_{\ell = n - m_0(n, 2) + 1}^{q - 1} \mathcal{A}_\ell$ tends to $0$.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Kager, Pieter Jacob Storm, "On the
    class of matrices with rows that weakly decrease cyclicly from the diagonal",
-   arXiv:2212.01788 (v1), https://arxiv.org/abs/2212.01788, DOI:
+   arXiv:2212.01788 (v2), https://arxiv.org/abs/2212.01788, DOI:
    https://doi.org/10.1016/j.laa.2023.05.013. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_01788.MainDeterminant
 
 This module formalizes Section 3 ("Conditions for being a $P$-matrix") of Wouter Kager and Pieter
 Jacob Storm, *On the class of matrices with rows that weakly decrease cyclicly from the diagonal*
-(`LinAlg2.tex`, arXiv:2212.01788v1):
+(`LinAlg2.tex`, arXiv:2212.01788v2):
 
 1. **Condition `(C2)` and strict Motzkin**:
    `Papers.arxiv_2212_01788.IsStrongMotzkin` requires `(C1)` together with
@@ -128,7 +128,7 @@ All declarations live in `namespace Papers.arxiv_2212_01788`:
 
 ## Formalization Notes
 
-- `LinAlg2.tex` (Section 3, lines 1030--1036, `arXiv:2212.01788v1`):
+- `LinAlg2.tex` (Section 3, lines 1030--1036, `arXiv:2212.01788v2`):
   the remark notes that when `A` is strictly entrywise negative and satisfies `(C1)` and `(C3)`,
   all principal minors of `A` are strictly negative, and concludes `"i.e., that the matrix -A is a
   P-matrix"`. While every nonempty principal minor of `A` is indeed strictly negative

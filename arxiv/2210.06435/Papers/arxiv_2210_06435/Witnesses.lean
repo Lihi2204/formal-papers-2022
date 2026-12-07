@@ -27,7 +27,7 @@ Aparna M P and P Paramanathan, `arXiv:2210.06435v1`:
    `T : Triangle2`, instantiating Section 3 (`bfif_double_integral_formula`,
    `sum_abs_det_baseLinearMatrix_eq_one`, `abs_double_integral_factor_lt_one`) on
    `strictFourSubtriangleIFS` (`strictFourSubtriangleIFS_double_integral_formula`).
-2. Non-planar 4-subtriangle witness `strictNonPlanarFourSubtriangleIFS` on `T_strict`, proving
+2. Non-planar 4-subtriangle witness `strictNonPlanarFourSubtriangleIFS` on `strictTriangle`, proving
    non-vacuity of Section 5's least-squares scaling factor optimization
    (`subTriangle_leastSquares_alpha7_minimizes` and `subTriangle_abs_leastSquares_alpha7_le`) with
    strictly positive denominator $\sum_l u_{nl}^2 > 0$ and feasible minimizer in $[-0.9, 0.9]$
@@ -50,20 +50,20 @@ public section
 
 section DisjointnessAndIntegrationWitness
 
-private theorem continuous_xCoord' : Continuous xCoord :=
+theorem continuous_xCoord' : Continuous xCoord :=
   (continuous_apply 0).comp (PiLp.continuous_ofLp 2 _)
 
-private theorem continuous_yCoord' : Continuous yCoord :=
+theorem continuous_yCoord' : Continuous yCoord :=
   (continuous_apply 1).comp (PiLp.continuous_ofLp 2 _)
 
-private theorem baryCoord_midpoint (T : Triangle2) (i j k : Fin 3) :
+theorem baryCoord_midpoint (T : Triangle2) (i j k : Fin 3) :
     baryCoord T i (((1 : ℝ) / 2) • (T.vertex j + T.vertex k)) =
       (if i = j then (1 : ℝ) / 2 else 0) + (if i = k then (1 : ℝ) / 2 else 0) := by
   rw [smul_add, baryCoord_combo T i (by norm_num),
     baryCoord_apply_vertex, baryCoord_apply_vertex]
   split_ifs <;> ring
 
-private theorem volume_affineSpan_pair_eq_zero (a b : Point2) :
+theorem volume_affineSpan_pair_eq_zero (a b : Point2) :
     MeasureTheory.volume (affineSpan ℝ ({a, b} : Set Point2) : Set Point2) = 0 := by
   refine MeasureTheory.Measure.addHaar_affineSubspace MeasureTheory.volume _ ?_
   intro htop
@@ -170,7 +170,7 @@ theorem strictFourSubtriangleIFS_pairwise_disjoint :
     ∀ n m : strictFourSubtriangleIFS.ι, n ≠ m →
       MeasureTheory.volume
         (strictFourSubtriangleIFS.subDomain n ∩ strictFourSubtriangleIFS.subDomain m) = 0 :=
-  fun n m hnm => fourSubVertsOf_pairwise_inter_volume_zero T_strict n m hnm
+  fun n m hnm => fourSubVertsOf_pairwise_inter_volume_zero strictTriangle n m hnm
 
 /-- Joint intended-domain instantiation of Section 3 (`sum_abs_det_baseLinearMatrix_eq_one`,
 `abs_double_integral_factor_lt_one`, and `bfif_double_integral_formula`, Equation (8)) on
@@ -199,36 +199,42 @@ end DisjointnessAndIntegrationWitness
 section LeastSquaresWitness
 
 /-- Barycentric quadratic bubble $q \mapsto 4(\lambda_0 \lambda_1 + \lambda_1 \lambda_2 +
-\lambda_2 \lambda_0)$ on `T_strict`, vanishing at all outer vertices and equal to $1$ at all three
-edge midpoints. -/
+\lambda_2 \lambda_0)$ on `strictTriangle`, vanishing at all outer vertices and equal to $1$ at
+all three edge midpoints. -/
 @[expose] noncomputable def strictBubbleHeight (q : Point2) : ℝ :=
-  4 * (baryCoord T_strict 0 q * baryCoord T_strict 1 q +
-    baryCoord T_strict 1 q * baryCoord T_strict 2 q +
-    baryCoord T_strict 2 q * baryCoord T_strict 0 q)
+  4 * (baryCoord strictTriangle 0 q * baryCoord strictTriangle 1 q +
+    baryCoord strictTriangle 1 q * baryCoord strictTriangle 2 q +
+    baryCoord strictTriangle 2 q * baryCoord strictTriangle 0 q)
 
-/-- Non-planar 4-subtriangle `TriangulationIFSData` on `T_strict` with zero outer vertex heights
-$z_j = 0$, unit midpoint heights $z = 1$ (sampled from `strictBubbleHeight`), and uniform vertical
-scaling $\alpha_{n7} = 1/3$. On the central subtriangle $D_3$, $h_3 \equiv 1$ and $b \equiv 0$, so
-$(h_3 - b)(L_3^{-1}(p)) = 1$ identically, providing a non-degenerate witness for Section 5's
-least-squares estimator. -/
+theorem strictBubbleHeight_def (q : Point2) :
+    strictBubbleHeight q =
+      4 * (baryCoord strictTriangle 0 q * baryCoord strictTriangle 1 q +
+        baryCoord strictTriangle 1 q * baryCoord strictTriangle 2 q +
+        baryCoord strictTriangle 2 q * baryCoord strictTriangle 0 q) := rfl
+
+/-- Non-planar 4-subtriangle `TriangulationIFSData` on `strictTriangle` with zero outer vertex
+heights $z_j = 0$, unit midpoint heights $z = 1$ (sampled from `strictBubbleHeight`), and uniform
+vertical scaling $\alpha_{n7} = 1/3$. On the central subtriangle $D_3$, $h_3 \equiv 1$ and
+$b \equiv 0$, so $(h_3 - b)(L_3^{-1}(p)) = 1$ identically, providing a non-degenerate witness for
+Section 5's least-squares estimator. -/
 @[expose] noncomputable def strictNonPlanarFourSubtriangleIFS : TriangulationIFSData where
-  base := T_strict
-  zBase j := strictBubbleHeight (T_strict.vertex j)
+  base := strictTriangle
+  zBase j := strictBubbleHeight (strictTriangle.vertex j)
   ι := Fin 4
-  subVerts := fourSubVertsOf T_strict
-  subVerts_nondeg := fourSubVertsOf_nondeg T_strict
-  subVerts_mem_domain := fourSubVertsOf_mem_domain T_strict
-  zSub n j := strictBubbleHeight (fourSubVertsOf T_strict n j)
+  subVerts := fourSubVertsOf strictTriangle
+  subVerts_nondeg := fourSubVertsOf_nondeg strictTriangle
+  subVerts_mem_domain := fourSubVertsOf_mem_domain strictTriangle
+  zSub n j := strictBubbleHeight (fourSubVertsOf strictTriangle n j)
   zSub_consistent := fun _ _ _ _ h => congrArg strictBubbleHeight h
   zSub_base_consistent := fun _ _ _ h => congrArg strictBubbleHeight h
   alpha7 := fun _ => 1 / 3
   abs_alpha7_lt_one := fun _ => by norm_num
-  cover_domain := fourSubVertsOf_cover T_strict
+  cover_domain := fourSubVertsOf_cover strictTriangle
 
 /-- `strictNonPlanarFourSubtriangleIFS` satisfies `ValidTriangulation`. -/
 theorem strictNonPlanarFourSubtriangleIFS_valid :
     strictNonPlanarFourSubtriangleIFS.ValidTriangulation :=
-  ⟨fun n m p hn hm => fourSubVertsOf_valid_geom T_strict n m p hn hm,
+  ⟨fun n m p hn hm => fourSubVertsOf_valid_geom strictTriangle n m p hn hm,
    fun _ _ _ _ _ _ => rfl⟩
 
 /-- Non-degenerate intended-domain witness for Section 5
@@ -262,21 +268,21 @@ theorem strictNonPlanarFourSubtriangleIFS_leastSquares_witness :
   let zVals : Fin 1 → ℝ := fun _ => 3 / 2
   have hzBase : ∀ j : Fin 3, D.zBase j = 0 := by
     intro j
-    change strictBubbleHeight (T_strict.vertex j) = 0
+    change strictBubbleHeight (strictTriangle.vertex j) = 0
     simp only [strictBubbleHeight, baryCoord_apply_vertex]
     fin_cases j <;> norm_num
   have hzSub3 : ∀ j : Fin 3, D.zSub n j = 1 := by
     intro j
     fin_cases j
-    · change strictBubbleHeight (((1 : ℝ) / 2) • (T_strict.v₂ + T_strict.v₃)) = 1
+    · change strictBubbleHeight (((1 : ℝ) / 2) • (strictTriangle.v₂ + strictTriangle.v₃)) = 1
       simp only [strictBubbleHeight,
         ← Triangle2.vertex_one, ← Triangle2.vertex_two, baryCoord_midpoint]
       norm_num
-    · change strictBubbleHeight (((1 : ℝ) / 2) • (T_strict.v₁ + T_strict.v₂)) = 1
+    · change strictBubbleHeight (((1 : ℝ) / 2) • (strictTriangle.v₁ + strictTriangle.v₂)) = 1
       simp only [strictBubbleHeight,
         ← Triangle2.vertex_zero, ← Triangle2.vertex_one, baryCoord_midpoint]
       norm_num
-    · change strictBubbleHeight (((1 : ℝ) / 2) • (T_strict.v₁ + T_strict.v₃)) = 1
+    · change strictBubbleHeight (((1 : ℝ) / 2) • (strictTriangle.v₁ + strictTriangle.v₃)) = 1
       simp only [strictBubbleHeight,
         ← Triangle2.vertex_zero, ← Triangle2.vertex_two, baryCoord_midpoint]
       norm_num
@@ -400,26 +406,53 @@ abbrev GridSubIdx (m : ℕ) :=
   { p : Fin (m + 1) × Fin (m + 1) // p.1.1 + p.2.1 ≤ m } ⊕
   { p : Fin (m + 1) × Fin (m + 1) // p.1.1 + p.2.1 + 1 ≤ m }
 
-private def gridCell {m : ℕ} : GridSubIdx m → ℕ × ℕ
+/-- Integer grid coordinates $(a, b)$ of the unit cell containing subtriangle `idx`. -/
+@[expose] def gridCell {m : ℕ} : GridSubIdx m → ℕ × ℕ
   | Sum.inl ⟨(a, b), _⟩ => (a.1, b.1) | Sum.inr ⟨(a, b), _⟩ => (a.1, b.1)
 
-private def gridDiagLow {m : ℕ} : GridSubIdx m → ℕ
+theorem gridCell_inl {m : ℕ} (a b : Fin (m + 1)) (h : a.1 + b.1 ≤ m) :
+    gridCell (Sum.inl ⟨(a, b), h⟩) = (a.1, b.1) := rfl
+
+theorem gridCell_inr {m : ℕ} (a b : Fin (m + 1)) (h : a.1 + b.1 + 1 ≤ m) :
+    gridCell (Sum.inr ⟨(a, b), h⟩) = (a.1, b.1) := rfl
+
+/-- Lower diagonal index $a + b$ (upward) or $a + b + 1$ (downward) of subtriangle `idx`. -/
+@[expose] def gridDiagLow {m : ℕ} : GridSubIdx m → ℕ
   | Sum.inl ⟨(a, b), _⟩ => a.1 + b.1 | Sum.inr ⟨(a, b), _⟩ => a.1 + b.1 + 1
 
-private def gridVertexCoord (m : ℕ) (idx : GridSubIdx m) (j : Fin 3) : ℕ × ℕ :=
+theorem gridDiagLow_inl {m : ℕ} (a b : Fin (m + 1)) (h : a.1 + b.1 ≤ m) :
+    gridDiagLow (Sum.inl ⟨(a, b), h⟩) = a.1 + b.1 := rfl
+
+theorem gridDiagLow_inr {m : ℕ} (a b : Fin (m + 1)) (h : a.1 + b.1 + 1 ≤ m) :
+    gridDiagLow (Sum.inr ⟨(a, b), h⟩) = a.1 + b.1 + 1 := rfl
+
+/-- Integer lattice vertex $(u, v)$ for color `j : Fin 3` of grid subtriangle `idx`. -/
+@[expose] def gridVertexCoord (m : ℕ) (idx : GridSubIdx m) (j : Fin 3) : ℕ × ℕ :=
   match idx with
   | Sum.inl ⟨(a, b), _⟩ => match (j.1 + 3 - (a.1 + 2 * b.1) % 3) % 3 with
       | 0 => (a.1, b.1) | 1 => (a.1 + 1, b.1) | _ => (a.1, b.1 + 1)
   | Sum.inr ⟨(a, b), _⟩ => match (j.1 + 3 - (a.1 + 2 * b.1) % 3) % 3 with
       | 0 => (a.1 + 1, b.1 + 1) | 1 => (a.1 + 1, b.1) | _ => (a.1, b.1 + 1)
 
-private noncomputable def gridPoint (T : Triangle2) (m a b : ℕ) : Point2 :=
+/-- Planar point on `T` at barycentric lattice coordinates `(a / (m + 1), b / (m + 1))`. -/
+@[expose] noncomputable def gridPoint (T : Triangle2) (m a b : ℕ) : Point2 :=
   let N : ℝ := ((m + 1 : ℕ) : ℝ)
   (1 - (a : ℝ) / N - (b : ℝ) / N) • T.v₁ + ((a : ℝ) / N) • T.v₂ + ((b : ℝ) / N) • T.v₃
 
+theorem gridPoint_def (T : Triangle2) (m a b : ℕ) :
+    gridPoint T m a b =
+      (1 - (a : ℝ) / ((m + 1 : ℕ) : ℝ) - (b : ℝ) / ((m + 1 : ℕ) : ℝ)) • T.v₁ +
+        ((a : ℝ) / ((m + 1 : ℕ) : ℝ)) • T.v₂ +
+        ((b : ℝ) / ((m + 1 : ℕ) : ℝ)) • T.v₃ := rfl
+
 /-- Properly 3-colored vertices of `idx`, coloring $(a, b)$ with $(a + 2b) \bmod 3$. -/
-noncomputable def gridSubVerts (T : Triangle2) (m : ℕ) (idx : GridSubIdx m) (j : Fin 3) : Point2 :=
+@[expose] noncomputable def gridSubVerts (T : Triangle2) (m : ℕ) (idx : GridSubIdx m)
+    (j : Fin 3) : Point2 :=
   gridPoint T m (gridVertexCoord m idx j).1 (gridVertexCoord m idx j).2
+
+theorem gridSubVerts_def (T : Triangle2) (m : ℕ) (idx : GridSubIdx m) (j : Fin 3) :
+    gridSubVerts T m idx j =
+      gridPoint T m (gridVertexCoord m idx j).1 (gridVertexCoord m idx j).2 := rfl
 
 /-- Explicit $O(1 / (m + 1))$ mesh diameter bound for the $(m + 1)$-grid triangulation of `T`. -/
 @[expose] noncomputable def gridMeshBound (T : Triangle2) (m : ℕ) : ℝ :=
@@ -453,7 +486,7 @@ private theorem gridVertexCoord_color (m : ℕ) (idx : GridSubIdx m) (j : Fin 3)
     (a.1 + 2 * b.1) % 3 = 1 ∨ (a.1 + 2 * b.1) % 3 = 2) with hc | hc | hc <;>
     fin_cases j <;> simp [gridVertexCoord, hc] <;> omega
 
-private theorem gridVertexCoord_bounds {m : ℕ} (idx : GridSubIdx m) (j : Fin 3) :
+theorem gridVertexCoord_bounds {m : ℕ} (idx : GridSubIdx m) (j : Fin 3) :
     let u := (gridVertexCoord m idx j).1; let v := (gridVertexCoord m idx j).2
     (gridCell idx).1 ≤ u ∧ u ≤ (gridCell idx).1 + 1 ∧ (gridCell idx).2 ≤ v ∧
       v ≤ (gridCell idx).2 + 1 ∧ gridDiagLow idx ≤ u + v ∧ u + v ≤ gridDiagLow idx + 1 := by
@@ -503,7 +536,8 @@ theorem gridSubVerts_mem_domain (T : Triangle2) (m : ℕ) (idx : GridSubIdx m) (
       (fun i _ => by fin_cases i <;> dsimp <;> [exact hw0; positivity; positivity])
       (by simp [Fin.sum_univ_three]; ring) (fun i _ => T.vertex_mem_domain i)
 
-private def gridBox (T : Triangle2) (m : ℕ) (idx : GridSubIdx m) : Set Point2 :=
+/-- Barycentric bounding cell enclosing the grid subtriangle `idx`. -/
+@[expose] def gridBox (T : Triangle2) (m : ℕ) (idx : GridSubIdx m) : Set Point2 :=
   let N : ℝ := ((m + 1 : ℕ) : ℝ)
   {q | ((gridCell idx).1 : ℝ) ≤ N * baryCoord T 1 q ∧
     N * baryCoord T 1 q ≤ ((gridCell idx).1 : ℝ) + 1 ∧
@@ -512,7 +546,7 @@ private def gridBox (T : Triangle2) (m : ℕ) (idx : GridSubIdx m) : Set Point2 
     (gridDiagLow idx : ℝ) ≤ N * (baryCoord T 1 q + baryCoord T 2 q) ∧
     N * (baryCoord T 1 q + baryCoord T 2 q) ≤ (gridDiagLow idx : ℝ) + 1}
 
-private theorem gridSubDomain_subset_gridBox (T : Triangle2) {m : ℕ} (idx : GridSubIdx m) :
+theorem gridSubDomain_subset_gridBox (T : Triangle2) {m : ℕ} (idx : GridSubIdx m) :
     convexHull ℝ (Set.range (gridSubVerts T m idx)) ⊆ gridBox T m idx := by
   have hN : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
   refine convexHull_min ?_ fun x hx y hy r s hr hs hrs => ?_
@@ -620,7 +654,7 @@ private theorem nat_mem_Icc_of_combo {f : Fin 3 → ℕ} {w : Fin 3 → ℝ} {i 
   exact ⟨Nat.lt_succ_iff.mp (Nat.cast_lt (α := ℝ).mp (by push_cast; linarith)),
     Nat.lt_succ_iff.mp (Nat.cast_lt (α := ℝ).mp (by push_cast; linarith))⟩
 
-private theorem gridSubVerts_valid_geom (T : Triangle2) (m : ℕ) (n s : GridSubIdx m) (p : Point2)
+theorem gridSubVerts_valid_geom (T : Triangle2) (m : ℕ) (n s : GridSubIdx m) (p : Point2)
     (hn : p ∈ convexHull ℝ (Set.range (gridSubVerts T m n)))
     (hs : p ∈ convexHull ℝ (Set.range (gridSubVerts T m s))) :
     p ∈ convexHull ℝ {q : Point2 | ∃ j : Fin 3,
@@ -716,7 +750,7 @@ theorem gridTriangulationIFS_mesh_le (T : Triangle2) (f : C(T.domain, ℝ)) (m :
     show (1 / ((m + 1 : ℕ) : ℝ)) * (‖T.v₂ - T.v₁‖ + ‖T.v₃ - T.v₁‖) = gridMeshBound T m by
       dsimp [gridMeshBound]; ring]
 
-private theorem gridMeshBound_pos (T : Triangle2) (m : ℕ) : 0 < gridMeshBound T m :=
+theorem gridMeshBound_pos (T : Triangle2) (m : ℕ) : 0 < gridMeshBound T m :=
   div_pos (add_pos_of_pos_of_nonneg (norm_pos_iff.mpr (sub_ne_zero.mpr fun h =>
     T.area_ne_zero (by rw [h, twiceSignedArea_def]; ring))) (norm_nonneg _)) (by positivity)
 

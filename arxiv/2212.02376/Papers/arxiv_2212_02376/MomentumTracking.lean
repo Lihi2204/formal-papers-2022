@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,11 +21,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Momentum Error Recursions and Gradient-Difference Estimates (`arXiv:2212.02376v1`)
+# Momentum Error Recursions and Gradient-Difference Estimates (`arXiv:2212.02376v4`)
 
 Initial `t = 0` variance bounds for `e_0^f` and `e_0^g`, upper- and lower-level momentum
 estimation error recursions (Lemmas 6 and 7), and the stochastic gradient-difference bound
-`𝔼[‖p_{t+1} - p_t‖²]` (Lemma 8, fourth inequality) for `arXiv:2212.02376v1`, proved under
+`𝔼[‖p_{t+1} - p_t‖²]` (Lemma 8, fourth inequality) for `arXiv:2212.02376v4`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -41,13 +41,13 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec5_ConvergenceAnalysis.tex:225-234` (`\label{lemma:error_f}`, Step 3, Lemma 6):
+* `Sec5_ConvergenceAnalysis.tex:225-234` (Step 3, Lemma 6):
   `lemma_error_f`, `lemma_error_f_sum`.
-* `Sec5_ConvergenceAnalysis.tex:242-250` (`\label{lemma:error_g}`, Step 4, Lemma 7):
+* `Sec5_ConvergenceAnalysis.tex:242-250` (Step 4, Lemma 7):
   `lemma_error_g`, `lemma_error_g_sum`.
-* `Sec5_ConvergenceAnalysis.tex:258-277` (`\label{lemma:iterates}`, Step 5 fourth inequality):
+* `Sec5_ConvergenceAnalysis.tex:258-277` (Step 5, Lemma 8 fourth inequality):
   `lemma_iterates_p_diff`.
 
 ## Formalization Notes

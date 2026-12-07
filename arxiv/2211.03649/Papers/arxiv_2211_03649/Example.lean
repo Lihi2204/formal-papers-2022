@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Charpenay, Maël le Treust, Aline
    Roumy, "Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information",
-   arXiv:2211.03649 (v1), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
+   arXiv:2211.03649 (v2), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Worked Example: Outperforming Conditional Huffman and No-SI Schemes
 
-Section 5 of Charpenay–le Treust–Roumy (`arXiv:2211.03649v1`): explicit joint source
+Section 5 of Charpenay–le Treust–Roumy (`arXiv:2211.03649v2`): explicit joint source
 distribution `exPXY` on $\mathrm{Fin}\,4 \times \mathrm{Fin}\,8$, deterministic function
 `exF : Fin 4 × Fin 8 → Fin 3`, and encoder side information map `exG : Fin 8 → Bool`, verifying
 full-support marginals, `PairwiseSharedSI`, the auxiliary graphs $G^f_0 \simeq C_4$ and
@@ -48,7 +48,7 @@ H(f(X, Y) \mid Y)$, and three-decimal numerical bounds.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2211.03649v1`), Section 5:
+Corresponds to `main.tex` (`arXiv:2211.03649v2`), Section 5:
 - `\label{section:exampleA}`, `\label{fig:PartSettingA2}`: `exPXY`, `exF`, `exG`,
   `exPXY_fst_fullSupport`, `exPXY_snd_fullSupport`, `ex_pairwiseSharedSI`.
 - `\label{eq:exampleA10}`–`\label{eq:exA2}`: `auxGraph_ex_false_iso_cycleGraph4`,

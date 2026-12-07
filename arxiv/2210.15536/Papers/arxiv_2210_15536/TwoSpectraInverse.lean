@@ -24,11 +24,10 @@ import Mathlib.Tactic.LinearCombination
 Formalization of Subsection 6.3 (*Solution of two-spectra inverse problem*, Steps (3)–(6)) of
 Avdonin, Khmelnytskaya, and Kravchenko, *Recovery of a potential on a quantum star graph from
 Weyl's matrix* (`arXiv:2210.15536v1`), under standard Lean axioms: right-endpoint solution
-$T_i(\rho, x)$ (`\eqref{psi init}`, `\eqref{Ti}`), DD linear system for $\{t_{i,n}(0)\}_{n=0}^N$
-(Step (3)), ND multipliers $\beta_{i,k}$ (`\eqref{phi=T}`, `\eqref{betaik}`, Step (4)), interior
+$T_i(\rho, x)$ (Eqs. (6.1), (6.7)), DD linear system for $\{t_{i,n}(0)\}_{n=0}^N$
+(Step (3)), ND multipliers $\beta_{i,k}$ (Eqs. (6.8)–(6.9), Step (4)), interior
 $K_N \times 2(N_c+1)$ system (`card_interiorSystemUnknowns`, Step (5)), and recovery of $q_i(x)$
-via `\eqref{qi from g0}` (Step (6)). Source: `Weyl3.tex`.
-Source discrepancies: None.
+via Eq. (4.7) (Step (6)). Source: `Weyl3.tex`.
 -/
 
 public section
@@ -111,7 +110,7 @@ private lemma cosh_im_mul_le_cosh_of_abs_le {ρ : ℂ} {x B : ℝ} (hx : 0 ≤ x
 
 /-! ### Part 1: Right-endpoint solution $T_i(\rho, x)$, coefficients $t_{i,n}(x)$, and $T_{i,N}$ -/
 
-/-- Right-endpoint Dirichlet fundamental solution $T_i(\rho, x)$ satisfying `\eqref{psi init}`. -/
+/-- Right-endpoint Dirichlet fundamental solution $T_i(\rho, x)$ satisfying Eq. (6.1). -/
 def edgeTerm {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) : ℂ :=
   SturmLiouville.termSol (G.q i) (G.L i) ρ x
 theorem edgeTerm_def {M : ℕ} (G : StarGraphData M) (i : Fin M) :
@@ -127,7 +126,7 @@ theorem edgeTermDeriv_def {M : ℕ} (G : StarGraphData M) (i : Fin M) :
 @[simp] theorem edgeTermDeriv_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
     edgeTermDeriv G i ρ x = SturmLiouville.termDeriv (G.q i) (G.L i) ρ x := by rfl
 
-/-- Right-endpoint NSBF coefficient $t_{i,n}(x)$ in `\eqref{Ti}` on edge $e_i$. -/
+/-- Right-endpoint NSBF coefficient $t_{i,n}(x)$ in Eq. (6.7) on edge $e_i$. -/
 def edgeTermCoeff {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) (x : ℝ) : ℝ :=
   SturmLiouville.nsbfTermCoeff (G.q i) (G.L i) n x
 theorem edgeTermCoeff_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
@@ -135,7 +134,7 @@ theorem edgeTermCoeff_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) 
 @[simp] theorem edgeTermCoeff_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) (x : ℝ) :
     edgeTermCoeff G i n x = SturmLiouville.nsbfTermCoeff (G.q i) (G.L i) n x := by rfl
 theorem edgeTermCoeff_end {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
-    edgeTermCoeff G i n (G.L i) = 0 := by simp
+    edgeTermCoeff G i n (G.L i) = 0 := by rw [edgeTermCoeff_apply G]; simp
 
 /-- Entire right-endpoint NSBF partial sum $T_{i,N}(\rho, x)$ on edge $e_i$. -/
 def edgeTermPartial {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ) (x : ℝ) : ℂ :=
@@ -144,7 +143,7 @@ theorem edgeTermPartial_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ
     edgeTermPartial G i N = SturmLiouville.nsbfTermPartial (G.q i) (G.L i) N := by rfl
 @[simp] theorem edgeTermPartial_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ)
     (x : ℝ) : edgeTermPartial G i N ρ x = SturmLiouville.nsbfTermPartial (G.q i) (G.L i) N ρ x := by
-  rfl
+  have _ := G.L; rfl
 
 theorem edgeTermPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ) (x : ℝ) :
     edgeTermPartial G i N ρ x =
@@ -155,13 +154,13 @@ theorem edgeTermPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
   rw [edgeTermPartial_apply, SturmLiouville.nsbfTermPartial_def]; simp only [edgeTermCoeff_apply]
 
 theorem edgeTermPartial_end {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ) :
-    edgeTermPartial G i N ρ (G.L i) = 0 := by simp
+    edgeTermPartial G i N ρ (G.L i) = 0 := by rw [edgeTermPartial_apply G]; simp
 
-/-- Right-endpoint initial conditions `\eqref{psi init}`: $T_i(\rho, L_i) = 0$. -/
+/-- Right-endpoint initial conditions (Eq. (6.1)): $T_i(\rho, L_i) = 0$. -/
 theorem edgeTerm_end {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) :
     edgeTerm G i ρ (G.L i) = 0 := by simp [SturmLiouville.termSol_right]
 
-/-- Right-endpoint initial derivative `\eqref{psi init}`: $T'_i(\rho, L_i) = 1$. -/
+/-- Right-endpoint initial derivative (Eq. (6.1)): $T'_i(\rho, L_i) = 1$. -/
 theorem edgeTermDeriv_end {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) :
     edgeTermDeriv G i ρ (G.L i) = 1 := by simp [SturmLiouville.termDeriv_right]
 
@@ -192,7 +191,7 @@ theorem mul_edgeTermPartial_zero_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) 
     push_cast; ring, Complex.sin_neg]
   simp_rw [sphericalBesselJ_two_mul_add_one_neg, mul_neg, Finset.sum_neg_distrib]; ring
 
-/-- Odd-order sign identity `\eqref{betaik}` at $x = 0$ away from $\nu = 0$. -/
+/-- Odd-order sign identity (Eq. (6.9)) at $x = 0$ away from $\nu = 0$. -/
 theorem edgeTermPartial_zero_eq_of_ne_zero {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     {ν : ℂ} (hν : ν ≠ 0) :
     edgeTermPartial G i N ν 0 = -sin (ν * G.L i) / ν -
@@ -216,7 +215,7 @@ theorem hasSum_edgeTerm_nsbf_centered {M : ℕ} (G : StarGraphData M) (i : Fin M
   simpa only [edgeTerm_apply, edgeTermCoeff_apply] using
     SturmLiouville.hasSum_termSol_nsbf_centered (G.hL i) (G.hq i) ρ ⟨hx.1, hxL⟩
 
-/-- Centered divided NSBF representation `\eqref{Ti}` of $T_i(\rho, x)$ for $\rho \ne 0$. -/
+/-- Centered divided NSBF representation (Eq. (6.7)) of $T_i(\rho, x)$ for $\rho \ne 0$. -/
 theorem hasSum_edgeTerm_nsbf_centered_of_ne_zero {M : ℕ} (G : StarGraphData M) (i : Fin M)
     {ρ : ℂ} (hρ : ρ ≠ 0) {x : ℝ} (hx : x ∈ Icc 0 (G.L i)) :
     HasSum (fun n : ℕ ↦ (-1 : ℂ) ^ n * (edgeTermCoeff G i n x : ℂ) *
@@ -357,7 +356,7 @@ theorem ddTermCoeffMatrix_mulVec_apply {M K_D : ℕ} (G : StarGraphData M) (i : 
     (μs : Fin K_D → ℂ) (N : ℕ) (v : Fin (N + 1) → ℂ) (k : Fin K_D) :
     ((ddTermCoeffMatrix G i μs N).mulVec v) k = ∑ n : Fin (N + 1),
       (-1 : ℂ) ^ (n : ℕ) * v n * sphericalBesselJ (2 * (n : ℕ) + 1) (μs k * G.L i) := by
-  simp only [Matrix.mulVec, dotProduct, ddTermCoeffMatrix_apply]
+  simp only [Matrix.mulVec, dotProduct, ddTermCoeffMatrix_apply G i]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 theorem ddTermCoeff_mulVec_trueVec_sub_rhs_apply {M K_D : ℕ} (G : StarGraphData M) (i : Fin M)
@@ -411,7 +410,7 @@ theorem tendsto_ddTermCoeff_residual_zero {M K_D : ℕ} (G : StarGraphData M) (i
     (Filter.Eventually.of_forall fun N ↦
       ddTermCoeff_mulVec_trueVec_sub_rhs_norm_le G i μs hμ N (abs_im_le_sup μs))
 
-/-! ### Part 3: Step (4) multiplier constants $\beta_{i,k}$ (`\eqref{phi=T}`, `\eqref{betaik}`) -/
+/-! ### Part 3: Step (4) multiplier constants $\beta_{i,k}$ (Eqs. (6.8)–(6.9)) -/
 
 theorem isNeumannDirichletEigenvalue_iff_edgePhi_end_eq_zero {M : ℕ} (G : StarGraphData M)
     (i : Fin M) (ν : ℂ) :
@@ -419,7 +418,7 @@ theorem isNeumannDirichletEigenvalue_iff_edgePhi_end_eq_zero {M : ℕ} (G : Star
       edgePhi G i ν (G.L i) = 0 := by simpa only [edgePhi_apply] using
   SturmLiouville.isNeumannDirichletEigenvalue_iff_phiSol_eq_zero (G.hL i) (G.hq i) ν
 
-/-- Spectral multiplier constant $\beta_i(\nu) = \varphi'_i(\nu, L_i)$ in `\eqref{phi=T}`. -/
+/-- Spectral multiplier constant $\beta_i(\nu) = \varphi'_i(\nu, L_i)$ in Eq. (6.8). -/
 def edgeMultiplier {M : ℕ} (G : StarGraphData M) (i : Fin M) (ν : ℂ) : ℂ :=
   edgePhiDeriv G i ν (G.L i)
 theorem edgeMultiplier_def {M : ℕ} (G : StarGraphData M) (i : Fin M) :
@@ -439,7 +438,7 @@ theorem edgeMultiplier_im_eq_zero {M : ℕ} (G : StarGraphData M) (i : Fin M) {�
   rw [edgePhi_apply] at hν; simpa only [edgeMultiplier_apply, edgePhiDeriv_apply] using
     SturmLiouville.phiDeriv_end_im_eq_zero_of_phiSol_end_eq_zero (G.hL i) (G.hq i) hν
 
-/-- Linear-dependence identity `\eqref{phi=T}`: $\varphi_i(\nu, x) = \beta_{i,k} T_i(\nu, x)$. -/
+/-- Linear-dependence identity (Eq. (6.8)): $\varphi_i(\nu, x) = \beta_{i,k} T_i(\nu, x)$. -/
 theorem edgePhi_eq_edgeMultiplier_mul_edgeTerm {M : ℕ} (G : StarGraphData M) (i : Fin M) {ν : ℂ}
     (hν : edgePhi G i ν (G.L i) = 0) {x : ℝ} (hx : x ∈ Icc 0 (G.L i)) :
     edgePhi G i ν x = edgeMultiplier G i ν * edgeTerm G i ν x := by
@@ -451,13 +450,13 @@ theorem edgeTerm_zero_ne_zero_of_edgePhi_end_eq_zero {M : ℕ} (G : StarGraphDat
   rw [edgePhi_apply] at hν; simpa only [edgeTerm_apply] using
     SturmLiouville.termSol_zero_ne_zero_of_phiSol_end_eq_zero (G.hL i) (G.hq i) hν
 
-/-- Exact reciprocal multiplier identity `\eqref{betaik}`: $\beta_{i,k}^{-1} = T_i(\nu, 0)$. -/
+/-- Exact reciprocal multiplier identity (Eq. (6.9)): $\beta_{i,k}^{-1} = T_i(\nu, 0)$. -/
 theorem inv_edgeMultiplier_eq_edgeTerm_zero {M : ℕ} (G : StarGraphData M) (i : Fin M) {ν : ℂ}
     (hν : edgePhi G i ν (G.L i) = 0) : (edgeMultiplier G i ν)⁻¹ = edgeTerm G i ν 0 := by
   rw [edgePhi_apply] at hν; simpa only [edgeMultiplier_apply, edgePhiDeriv_apply, edgeTerm_apply]
     using SturmLiouville.inv_phiDeriv_end_eq_termSol_zero (G.hL i) (G.hq i) hν
 
-/-- Explicit error bound for the Step (4) `\eqref{betaik}` approximation. -/
+/-- Explicit error bound for the Step (4) (Eq. (6.9)) approximation. -/
 theorem norm_edgeTermPartial_zero_sub_inv_edgeMultiplier_le {M : ℕ} (G : StarGraphData M)
     (i : Fin M) (N : ℕ) {ν : ℂ} (hν : edgePhi G i ν (G.L i) = 0) :
     ‖edgeTermPartial G i N ν 0 - (edgeMultiplier G i ν)⁻¹‖ ≤
@@ -468,7 +467,7 @@ theorem norm_edgeTermPartial_zero_sub_inv_edgeMultiplier_le {M : ℕ} (G : StarG
   simpa only [Complex.ofReal_zero, sub_zero] using
     norm_edgeTerm_sub_edgeTermPartial_le G i N ν (zero_mem_Icc G i)
 
-/-- Convergence of the Step (4) `\eqref{betaik}` approximation $T_{i,N}(\nu, 0) \to \beta^{-1}$. -/
+/-- Convergence of the Step (4) (Eq. (6.9)) approximation $T_{i,N}(\nu, 0) \to \beta^{-1}$. -/
 theorem tendsto_edgeTermPartial_zero_eq_inv_edgeMultiplier {M : ℕ} (G : StarGraphData M)
     (i : Fin M) {ν : ℂ} (hν : edgePhi G i ν (G.L i) = 0) :
     Tendsto (fun N : ℕ ↦ edgeTermPartial G i N ν 0) atTop (nhds (edgeMultiplier G i ν)⁻¹) := by
@@ -557,16 +556,19 @@ def interiorTrueVec {M : ℕ} (G : StarGraphData M) (i : Fin M) (x : ℝ) (N_c :
     Fin (N_c + 1) ⊕ Fin (N_c + 1) → ℂ
   | Sum.inl n => (edgePhiCoeff G i n x : ℂ)
   | Sum.inr n => (edgeTermCoeff G i n x : ℂ)
-theorem interiorTrueVec_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (x : ℝ) (N_c : ℕ) :
-    interiorTrueVec G i x N_c = fun col ↦ match col with
-      | Sum.inl n => (edgePhiCoeff G i n x : ℂ)
-      | Sum.inr n => (edgeTermCoeff G i n x : ℂ) := by ext col; cases col <;> rfl
 @[simp] theorem interiorTrueVec_inl {M : ℕ} (G : StarGraphData M) (i : Fin M) (x : ℝ) (N_c : ℕ)
     (n : Fin (N_c + 1)) :
     interiorTrueVec G i x N_c (Sum.inl n) = (edgePhiCoeff G i n x : ℂ) := by rfl
 @[simp] theorem interiorTrueVec_inr {M : ℕ} (G : StarGraphData M) (i : Fin M) (x : ℝ) (N_c : ℕ)
     (n : Fin (N_c + 1)) :
     interiorTrueVec G i x N_c (Sum.inr n) = (edgeTermCoeff G i n x : ℂ) := by rfl
+theorem interiorTrueVec_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (x : ℝ) (N_c : ℕ) :
+    interiorTrueVec G i x N_c = fun col ↦ match col with
+      | Sum.inl n => (edgePhiCoeff G i n x : ℂ)
+      | Sum.inr n => (edgeTermCoeff G i n x : ℂ) := by
+  ext col; cases col with
+  | inl n => exact interiorTrueVec_inl G i x N_c n
+  | inr n => exact interiorTrueVec_inr G i x N_c n
 
 /-- Unknown count of `interiorSystemMatrix` is $2(N_c + 1)$. -/
 theorem card_interiorSystemUnknowns (N_c : ℕ) :
@@ -604,7 +606,8 @@ theorem interiorSystem_divided_sub_rhs_of_ne_zero {M K_N : ℕ} (G : StarGraphDa
         (βs k / νs k) * ∑ n : Fin (N_c + 1), (-1 : ℂ) ^ (n : ℕ) * v (Sum.inr n) *
           sphericalBesselJ (2 * (n : ℕ) + 1) (νs k * ((x - G.L i : ℝ) : ℂ)) -
         ((βs k / νs k) * sin (νs k * ((x - G.L i : ℝ) : ℂ)) - cos (νs k * x)) := by
-  rw [Pi.sub_apply, interiorSystemMatrix_mulVec_apply, interiorSystemRhs_apply]; field_simp [hk]
+  rw [Pi.sub_apply, interiorSystemMatrix_mulVec_apply G i, interiorSystemRhs_apply G i]
+  field_simp [hk]
 
 theorem interiorSystem_mulVec_trueVec_sub_rhs_apply {M K_N : ℕ} (G : StarGraphData M)
     (i : Fin M) (νs βs : Fin K_N → ℂ) (x : ℝ) (N_c : ℕ) (k : Fin K_N) :
@@ -700,7 +703,7 @@ theorem tendsto_interiorSystem_residual_zero {M K_N : ℕ} (G : StarGraphData M)
       βs hν hβ hx N_c (abs_im_le_sup νs) (norm_le_sup νs) (NNReal.coe_nonneg _)
       (norm_le_sup βs) (NNReal.coe_nonneg _))
 
-/-- Step (6) potential recovery from `(Sum.inl 0)` of `interiorTrueVec` via `\eqref{qi from g0}`. -/
+/-- Step (6) potential recovery from `(Sum.inl 0)` of `interiorTrueVec` via Eq. (4.7). -/
 theorem twoSpectra_potential_recovery {M : ℕ} (G : StarGraphData M) (i : Fin M)
     (hq_cont : ContinuousOn (G.q i) (Icc 0 (G.L i))) {x : ℝ} (hx : x ∈ Ioo 0 (G.L i))
     (hphi0 : edgePhi G i 0 x ≠ 0) (N_c : ℕ) :

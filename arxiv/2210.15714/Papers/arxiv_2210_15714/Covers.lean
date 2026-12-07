@@ -132,7 +132,7 @@ theorem mem_cochainCover [DecidableEq V] {S : Type*} [MulAction G S]
       τ.image Prod.fst ∈ K.toComplex ∧
       (∀ p ∈ τ, ∀ q ∈ τ, p.1 = q.1 → p.2 = q.2) ∧
       (∀ p ∈ τ, ∀ q ∈ τ, p.1 ≠ q.1 → p.2 = α p.1 q.1 • q.2) :=
-  Iff.rfl
+  by rfl
 
 /-- The canonical projection `Y_α → K` sending `[v, s]` to `v`. -/
 def cochainCoverProj [DecidableEq V] (K : PureComplex V d) (S : Type*)
@@ -144,7 +144,7 @@ def cochainCoverProj [DecidableEq V] (K : PureComplex V d) (S : Type*)
 @[simp]
 theorem cochainCoverProj_apply [DecidableEq V] {S : Type*} [MulAction G S]
     (K : PureComplex V d) (α : TauCeti.Cochain K.toTwoComplex G) (p : V × S) :
-    cochainCoverProj K S α p = p.1 := (rfl)
+    cochainCoverProj K S α p = p.1 := by rfl
 
 /-- For any `1`-cochain `α` with `S = Fin l`, `Y_α` is always an `l`-near cover of `K`. -/
 theorem isNearCover_cochainCover [DecidableEq V] (K : PureComplex V d) {l : ℕ}

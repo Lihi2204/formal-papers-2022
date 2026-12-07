@@ -86,7 +86,7 @@ $E \ge N - 1$*, lines 587–611) of Jiale Cheng, Nan Liu, and Wei Kang (`arXiv:2
     `EpidemiologicalScheme.converse_infeasible_of_le`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -353,7 +353,7 @@ theorem lemma3_condEntropy_answers_given_target_eq (f : Fin K → F) (T : Finset
 $H_q(A_{[1:N]\setminus\mathcal{E}}^{\mathbf{f}_{\mathrm{curr}}} \mid
 W^{\mathbf{f}_1}, \dots, W^{\mathbf{f}_m}, D_{[1:K],\mathcal{E}},
 Q_{[1:N]}^{\mathbf{f}_{\mathrm{curr}}}, Z')$. -/
-def remAnswerEntropy {m : ℕ} (f_tuple : Fin m → Fin K → F) (f_curr : Fin K → F)
+@[expose] def remAnswerEntropy {m : ℕ} (f_tuple : Fin m → Fin K → F) (f_curr : Fin K → F)
     (T : Finset (Fin N)) : ℝ :=
   qaryCondEntropy F (subTuple (S.A f_curr) Tᶜ)
     (fun ω ↦ (linearCombTupleRV f_tuple S.W ω, S.uploadSub T ω, (fun n ↦ S.Q f_curr n ω), S.Z' ω)) P
@@ -861,12 +861,12 @@ section OperationalConverse
 /-- The finite-$m$ zero-slack converse upper bound expression from Section IV (lines 348–351) and
 Section VI (lines 605–608):
 $$\overline{R}(N, E, m) := \frac{1 - E / N}{\sum_{k=0}^{m-1} (N - E)^{-k}}.$$ -/
-def converseFiniteBound (N E m : ℕ) : ℝ :=
+@[expose] def converseFiniteBound (N E m : ℕ) : ℝ :=
   (1 - (E : ℝ) / (N : ℝ)) / (∑ k ∈ Finset.range m, (1 / ((N - E : ℕ) : ℝ)) ^ k)
 
 theorem converseFiniteBound_def (N E m : ℕ) :
     converseFiniteBound N E m =
-      (1 - (E : ℝ) / (N : ℝ)) / (∑ k ∈ Finset.range m, (1 / ((N - E : ℕ) : ℝ)) ^ k) := rfl
+      (1 - (E : ℝ) / (N : ℝ)) / (∑ k ∈ Finset.range m, (1 / ((N - E : ℕ) : ℝ)) ^ k) := by rfl
 
 theorem converseFiniteBound_nonneg {N E m : ℕ} (hEN : E ≤ N) :
     0 ≤ converseFiniteBound N E m := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -44,12 +44,12 @@ decomposition of `treePart f` over an algebraically closed field `K`.
 
 ## Source correspondence
 
-* Equation `eq:f-decomposition` (`arXiv:2202.09805v1`, Section 2): `IsTreeRatFunc`, `laurentPart`,
+* Equation `eq:f-decomposition` (`arXiv:2202.09805v5`, Section 2): `IsTreeRatFunc`, `laurentPart`,
   `treePart`, `laurentToRatFunc_laurentPart_add_treePart`, `eq_laurentPart_and_treePart_of_add_eq`.
-* Lemma `lem:rational-decomposition` (`arXiv:2202.09805v1`, Section 2): `laurentPart_mahlerOp`,
+* Lemma `lem:rational-decomposition` (`arXiv:2202.09805v5`, Section 2): `laurentPart_mahlerOp`,
   `treePart_mahlerOp`, `mahlerDelta_eq_iff_laurent_and_tree`,
   `isMahlerSummable_iff_laurent_and_tree`.
-* Partial fraction decomposition (`arXiv:2202.09805v1`, Sections 2.3–5): `poleSet`, `poleOrder`,
+* Partial fraction decomposition (`arXiv:2202.09805v5`, Sections 2.3–5): `poleSet`, `poleOrder`,
   `pfCoeff`, `eq_sum_pfCoeff`, `pfCoeff_unique`.
 -/
 

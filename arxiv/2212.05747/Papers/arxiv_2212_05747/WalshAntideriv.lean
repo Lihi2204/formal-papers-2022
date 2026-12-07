@@ -21,11 +21,11 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Binary bit decomposition (`topBit1`, `topRem`, `secondBit1`, `secondRem`), piecewise-linear
 Walsh antiderivatives `walshAntideriv`, tent-function cell integrals, and the integration-by-parts
-formula `rho1D_eq_six_mul_integral` supporting `\label{le:rho}` (`arXiv:2212.05747v1`).
+formula `rho1D_eq_six_mul_integral` supporting Lemma 10 (`main.tex:352–363`, `arXiv:2212.05747v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».topBit1`, `topRem`, `secondBit1`, `secondRem`: top two 1-indexed
+- `Papers.arxiv_2212_05747.topBit1`, `topRem`, `secondBit1`, `secondRem`: top two 1-indexed
   binary bit positions and remainders.
 - `walshAntideriv`, `tentFun`, `rho1D_eq_six_mul_integral`, `integral_walshAntideriv_eq`,
   `integral_walsh2_mul_walshAntideriv`: piecewise-linear Walsh antiderivatives and exact dyadic
@@ -33,13 +33,12 @@ formula `rho1D_eq_six_mul_integral` supporting `\label{le:rho}` (`arXiv:2212.057
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05747v1`, Section 3, lines 342--363,
-  `\label{le:rho}`): `topBit1`, `topRem`, `secondBit1`, `secondRem`, `walshAntideriv`,
-  `rho1D_eq_six_mul_integral`.
+- `main.tex` (`arXiv:2212.05747v1`, Section 3, lines 342--363, Lemma 10): `topBit1`, `topRem`,
+  `secondBit1`, `secondRem`, `walshAntideriv`, `rho1D_eq_six_mul_integral`.
 
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open MeasureTheory Set
@@ -49,24 +48,25 @@ namespace Papers.arxiv_2212_05747
 /-! ### 4. Exact Closed Form for $\rho(k, l)$ and Counterexamples -/
 
 /-- One-indexed position $a_1$ of the most significant binary digit of $k$ (`0` for `k = 0`). -/
-def topBit1 (k : ℕ) : ℕ := QMC.digitLen 2 k
+@[expose] def topBit1 (k : ℕ) : ℕ := QMC.digitLen 2 k
 
-theorem topBit1_def (k : ℕ) : topBit1 k = QMC.digitLen 2 k := rfl
+theorem topBit1_def (k : ℕ) : topBit1 k = QMC.digitLen 2 k := by rfl
 
 /-- Remainder $k' = k - 2^{a_1 - 1}$ after removing the leading binary digit of $k$. -/
-def topRem (k : ℕ) : ℕ := k - 2 ^ (QMC.digitLen 2 k - 1)
+@[expose] def topRem (k : ℕ) : ℕ := k - 2 ^ (QMC.digitLen 2 k - 1)
 
-theorem topRem_def (k : ℕ) : topRem k = k - 2 ^ (QMC.digitLen 2 k - 1) := rfl
+theorem topRem_def (k : ℕ) : topRem k = k - 2 ^ (QMC.digitLen 2 k - 1) := by rfl
 
 /-- One-indexed position $a_2$ of the second highest binary digit of $k$ (`0` if $v \le 1$). -/
-def secondBit1 (k : ℕ) : ℕ := QMC.digitLen 2 (topRem k)
+@[expose] def secondBit1 (k : ℕ) : ℕ := QMC.digitLen 2 (topRem k)
 
-theorem secondBit1_def (k : ℕ) : secondBit1 k = QMC.digitLen 2 (topRem k) := rfl
+theorem secondBit1_def (k : ℕ) : secondBit1 k = QMC.digitLen 2 (topRem k) := by rfl
 
 /-- Remainder $k'' = k' - 2^{a_2 - 1}$ after removing the two highest binary digits of $k$. -/
-def secondRem (k : ℕ) : ℕ := topRem k - 2 ^ (QMC.digitLen 2 (topRem k) - 1)
+@[expose] def secondRem (k : ℕ) : ℕ := topRem k - 2 ^ (QMC.digitLen 2 (topRem k) - 1)
 
-theorem secondRem_def (k : ℕ) : secondRem k = topRem k - 2 ^ (QMC.digitLen 2 (topRem k) - 1) := rfl
+theorem secondRem_def (k : ℕ) :
+    secondRem k = topRem k - 2 ^ (QMC.digitLen 2 (topRem k) - 1) := by rfl
 
 @[simp, grind =] lemma topBit1_zero : topBit1 0 = 0 := by simp [topBit1]
 @[simp, grind =] lemma topRem_zero : topRem 0 = 0 := by simp [topRem]
@@ -516,7 +516,7 @@ lemma rho1D_eq_six_mul_integral {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) :
 /-- Unit tent function $\min(u, 1 - u)$ modeling normalized Walsh antiderivatives on $[0, 1]$. -/
 def tentFun (u : ℝ) : ℝ := min u (1 - u)
 
-theorem tentFun_def (u : ℝ) : tentFun u = min u (1 - u) := rfl
+theorem tentFun_def (u : ℝ) : tentFun u = min u (1 - u) := by rfl
 
 private lemma walsh2_topBit_split {k : ℕ} (hk : 1 ≤ k) (t : ℝ) :
     walsh2 k t = walsh2 (2 ^ (topBit1 k - 1)) t * walsh2 (topRem k) t := by

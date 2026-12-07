@@ -24,7 +24,7 @@ public import Mathlib.Data.Set.Card
 
 This module formalizes the classical probability-distribution majorization, base-2 Shannon entropy,
 and support-rank foundations from Henrik Wilming, *"Correlations in typicality and an affirmative
-solution to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v1`:
+solution to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v2`:
 
 1. **Classical probability distributions, base-2 Shannon entropy, and Hartley entropy**:
    reusing canonical `ProbabilityTheory.IsProbDist` (`TauCeti.probVecSet` on `Fin d`),
@@ -55,7 +55,7 @@ solution to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v1`:
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Lines 187–210 (Theorem 2 `\label{thm:classical}` setup, classical majorization, base-2 Shannon
   entropy, and support rank): `PermEquivVec`, `vecRank`, `ClassicalMajorizes`,

@@ -1,8 +1,10 @@
-# General Null Lagrangians and Their Novel Role in Classical Dynamics (`arXiv:2203.04470v1`)
+# General Null Lagrangians and Their Novel Role in Classical Dynamics (`arXiv:2203.04470v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
-> Rupam Das and Zdzislaw E. Musielak, *"General Null Lagrangians and Their Novel Role in Classical Dynamics"*, *Physica Scripta*, Volume 97, Number 12, 2022 (`arXiv:2203.04470v1`, DOI: `10.1088/1402-4896/aca2fe`).
+> Rupam Das and Zdzislaw E. Musielak, *"General Null Lagrangians and Their Novel Role in Classical Dynamics"*, *Physica Scripta*, Volume 97, Number 12, 2022 (`arXiv:2203.04470v2`, DOI: `10.1088/1402-4896/aca2fe`).
 
 ## Scope & Verification
 
@@ -13,7 +15,7 @@ Upstream variational, partial-derivative, and parametric-integral foundations ar
 - `PaperLib.Analysis.Variational.EulerLagrange` (`TauCeti.lagrangianAction`, `TauCeti.intervalAction`, `TauCeti.IsActionStationary`, `TauCeti.isActionStationary_iff_eulerLagrange`),
 - `TauCeti.Analysis.Calculus.ParametricIntegral` (`TauCeti.hasDerivAt_intervalIntegral_of_contDiffOn`).
 
-Typographical discrepancies identified in `Paper_rd_zm_v20.tex` (`arXiv:2203.04470v1`) are documented in `## Formalization Notes` alongside both compiling counterexamples to the literal printed expressions and proved amended statements.
+Typographical discrepancies identified in `Paper_rd_zm_v20.tex` (`arXiv:2203.04470v2`) are documented in `## Formalization Notes` alongside both compiling counterexamples to the literal printed expressions and proved amended statements.
 
 ## Module Map
 
@@ -31,7 +33,7 @@ Typographical discrepancies identified in `Paper_rd_zm_v20.tex` (`arXiv:2203.044
 
 ## Formalization Notes
 
-The notes below record typographical and algebraic discrepancies in the compiled preprint source `Paper_rd_zm_v20.tex` (Rupam Das and Zdzislaw E. Musielak, *"General Null Lagrangians and Their Novel Role in Classical Dynamics"*, `arXiv:2203.04470v1`, published in *Physica Scripta* 97(12), 2022). Each item cites the exact location in `Paper_rd_zm_v20.tex`, pairs the literal printed expression with a compiling counterexample in `namespace Papers.arxiv_2203_04470` on smooth nonvanishing inputs satisfying the paper's standing assumptions, and points to the proved repaired declaration.
+The notes below record typographical and algebraic discrepancies in the compiled preprint source `Paper_rd_zm_v20.tex` (Rupam Das and Zdzislaw E. Musielak, *"General Null Lagrangians and Their Novel Role in Classical Dynamics"*, `arXiv:2203.04470v2`, published in *Physica Scripta* 97(12), 2022). Each item cites the exact location in `Paper_rd_zm_v20.tex`, pairs the literal printed expression with a compiling counterexample in `namespace Papers.arxiv_2203_04470` on smooth nonvanishing inputs satisfying the paper's standing assumptions, and points to the proved repaired declaration.
 
 ---
 
@@ -112,7 +114,7 @@ The notes below record typographical and algebraic discrepancies in the compiled
 - **Title**: *General Null Lagrangians and Their Novel Role in Classical Dynamics*
 - **Author(s)**: Rupam Das, Zdzislaw E. Musielak
 - **Copyright**: Copyright © 2022 Rupam Das, Zdzislaw E. Musielak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.04470 (`arXiv:2203.04470v1` / `arXiv:2203.04470`); DOI: https://doi.org/10.1088/1402-4896/aca2fe; Physica Scripta, Volume 97, Number 12, 2022 (Rank #164)
+- **Source**: https://arxiv.org/abs/2203.04470 (`arXiv:2203.04470v2` / `arXiv:2203.04470`); DOI: https://doi.org/10.1088/1402-4896/aca2fe; Physica Scripta, Volume 97, Number 12, 2022 (Rank #164)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

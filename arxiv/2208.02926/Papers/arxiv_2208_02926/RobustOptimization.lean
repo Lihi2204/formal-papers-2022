@@ -79,19 +79,16 @@ Samarghandi, and Willoughby (`arXiv:2208.02926`), verified under standard Lean a
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3.1: Equations (1)–(4) (
-through ), Equations (5)–(8)
-( through
-), Equations (9)–(10),
-Equations (11)–(14) ( through
-), and the three-scenario weights from Section 4.
+Corresponds to `main.tex`, Section 3.1: Equations (1)–(4) (`main.tex:228-232`),
+Equations (5)–(8) (`main.tex:235-239`), Equations (9)–(10) (`main.tex:242-247`),
+Equations (11)–(14) (`main.tex:251-260`), and the three-scenario weights from Section 4.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02926
 
@@ -107,11 +104,11 @@ def detLinearObj {n₁ n₂ : ℕ} (c : Fin n₁ → ℝ) (d : Fin n₂ → ℝ)
 
 lemma detLinearObj_def {n₁ n₂ : ℕ} (c : Fin n₁ → ℝ) (d : Fin n₂ → ℝ)
     (x : Fin n₁ → ℝ) (y : Fin n₂ → ℝ) :
-    detLinearObj c d x y = dotProduct c x + dotProduct d y := rfl
+    detLinearObj c d x y = dotProduct c x + dotProduct d y := by rfl
 
 lemma detLinearObj_apply {n₁ n₂ : ℕ} (c : Fin n₁ → ℝ) (d : Fin n₂ → ℝ)
     (x : Fin n₁ → ℝ) (y : Fin n₂ → ℝ) :
-    detLinearObj c d x y = (∑ i, c i * x i) + ∑ j, d j * y j := rfl
+    detLinearObj c d x y = (∑ i, c i * x i) + ∑ j, d j * y j := by rfl
 
 /-- Zero design and control vectors yield zero deterministic linear objective. -/
 @[simp, grind =] theorem detLinearObj_zero {n₁ n₂ : ℕ} (c : Fin n₁ → ℝ) (d : Fin n₂ → ℝ) :
@@ -168,9 +165,9 @@ lemma isDetLinearFeasible_def {m₁ m₂ n₁ n₂ : ℕ}
     (B : Matrix (Fin m₂) (Fin n₁) ℝ) (C : Matrix (Fin m₂) (Fin n₂) ℝ) (e : Fin m₂ → ℝ)
     (x : Fin n₁ → ℝ) (y : Fin n₂ → ℝ) :
     IsDetLinearFeasible A b B C e x y =
-      (A.mulVec x = b ∧ B.mulVec x + C.mulVec y = e ∧ (∀ i, 0 ≤ x i) ∧ (∀ j, 0 ≤ y j)) := rfl
+      (A.mulVec x = b ∧ B.mulVec x + C.mulVec y = e ∧ (∀ i, 0 ≤ x i) ∧ (∀ j, 0 ≤ y j)) := by rfl
 
-@[simp, grind =] lemma isDetLinearFeasible_iff {m₁ m₂ n₁ n₂ : ℕ}
+@[grind =] lemma isDetLinearFeasible_iff {m₁ m₂ n₁ n₂ : ℕ}
     {A : Matrix (Fin m₁) (Fin n₁) ℝ} {b : Fin m₁ → ℝ}
     {B : Matrix (Fin m₂) (Fin n₁) ℝ} {C : Matrix (Fin m₂) (Fin n₂) ℝ} {e : Fin m₂ → ℝ}
     {x : Fin n₁ → ℝ} {y : Fin n₂ → ℝ} :
@@ -257,9 +254,9 @@ lemma isScenarioRobustFeasible_def {S m₁ m₂ n₁ n₂ : ℕ}
     (x : Fin n₁ → ℝ) (y : Fin S → Fin n₂ → ℝ) (δ : Fin S → Fin m₂ → ℝ) :
     IsScenarioRobustFeasible A b B C e x y δ =
       (A.mulVec x = b ∧ (∀ s, (B s).mulVec x + (C s).mulVec (y s) + δ s = e s) ∧
-        (∀ i, 0 ≤ x i) ∧ (∀ s j, 0 ≤ y s j)) := rfl
+        (∀ i, 0 ≤ x i) ∧ (∀ s j, 0 ≤ y s j)) := by rfl
 
-@[simp, grind =] lemma isScenarioRobustFeasible_iff {S m₁ m₂ n₁ n₂ : ℕ}
+@[grind =] lemma isScenarioRobustFeasible_iff {S m₁ m₂ n₁ n₂ : ℕ}
     {A : Matrix (Fin m₁) (Fin n₁) ℝ} {b : Fin m₁ → ℝ}
     {B : Fin S → Matrix (Fin m₂) (Fin n₁) ℝ} {C : Fin S → Matrix (Fin m₂) (Fin n₂) ℝ}
     {e : Fin S → Fin m₂ → ℝ}
@@ -390,19 +387,19 @@ def scenarioMean {S : ℕ} (Pr ξ : Fin S → ℝ) : ℝ :=
   ∑ s, Pr s * ξ s
 
 lemma scenarioMean_def {S : ℕ} (Pr ξ : Fin S → ℝ) :
-    scenarioMean Pr ξ = ∑ s, Pr s * ξ s := rfl
+    scenarioMean Pr ξ = ∑ s, Pr s * ξ s := by rfl
 
 /-- Exact agreement between `scenarioMean` and `Optimization.recourseObjective` with a singleton
 decision type. -/
 theorem scenarioMean_eq_recourseObjective {S : ℕ} (Pr ξ : Fin S → ℝ) :
-    scenarioMean Pr ξ = Optimization.recourseObjective Pr (fun s (_ : Unit) ↦ ξ s) () :=
+    scenarioMean Pr ξ = Optimization.recourseObjective Pr (fun s (_ : Unit) ↦ ξ s) () := by
   rfl
 
 /-- Exact agreement between `scenarioMean` applied to `s ↦ q s x` and
 `Optimization.recourseObjective Pr q x`. -/
 theorem scenarioMean_comp_eq_recourseObjective {S : ℕ} {X : Type*}
     (Pr : Fin S → ℝ) (q : Fin S → X → ℝ) (x : X) :
-    scenarioMean Pr (fun s ↦ q s x) = Optimization.recourseObjective Pr q x :=
+    scenarioMean Pr (fun s ↦ q s x) = Optimization.recourseObjective Pr q x := by
   rfl
 
 /-- Exact agreement between `scenarioMean` and `Optimization.scenarioExpectation`. -/
@@ -469,11 +466,11 @@ def quadSolRobust {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ : Fin S → ℝ
 
 lemma quadSolRobust_def {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ : Fin S → ℝ) :
     quadSolRobust Pr lam ξ =
-      ∑ s, Pr s * ξ s + lam * ∑ s, Pr s * (ξ s - ∑ s', Pr s' * ξ s') ^ 2 := rfl
+      ∑ s, Pr s * ξ s + lam * ∑ s, Pr s * (ξ s - ∑ s', Pr s' * ξ s') ^ 2 := by rfl
 
 lemma quadSolRobust_eq_scenarioMean {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ : Fin S → ℝ) :
     quadSolRobust Pr lam ξ =
-      scenarioMean Pr ξ + lam * ∑ s, Pr s * (ξ s - scenarioMean Pr ξ) ^ 2 := rfl
+      scenarioMean Pr ξ + lam * ∑ s, Pr s * (ξ s - scenarioMean Pr ξ) ^ 2 := by rfl
 
 /-- At `lam = 0`, `quadSolRobust` collapses to the weighted scenario mean. -/
 @[simp, grind =] theorem quadSolRobust_zero_lam {S : ℕ} (Pr ξ : Fin S → ℝ) :
@@ -564,11 +561,11 @@ def absSolRobust {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ : Fin S → ℝ)
 
 lemma absSolRobust_def {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ : Fin S → ℝ) :
     absSolRobust Pr lam ξ =
-      ∑ s, Pr s * ξ s + lam * ∑ s, Pr s * |ξ s - ∑ s', Pr s' * ξ s'| := rfl
+      ∑ s, Pr s * ξ s + lam * ∑ s, Pr s * |ξ s - ∑ s', Pr s' * ξ s'| := by rfl
 
 lemma absSolRobust_eq_scenarioMean {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ : Fin S → ℝ) :
     absSolRobust Pr lam ξ =
-      scenarioMean Pr ξ + lam * ∑ s, Pr s * |ξ s - scenarioMean Pr ξ| := rfl
+      scenarioMean Pr ξ + lam * ∑ s, Pr s * |ξ s - scenarioMean Pr ξ| := by rfl
 
 /-- At `lam = 0`, `absSolRobust` collapses to the weighted scenario mean. -/
 @[simp, grind =] theorem absSolRobust_zero_lam {S : ℕ} (Pr ξ : Fin S → ℝ) :
@@ -682,20 +679,20 @@ def linDeviation {S : ℕ} (Pr ξ θ : Fin S → ℝ) : ℝ :=
   ∑ s, Pr s * ((ξ s - ∑ s', Pr s' * ξ s') + 2 * θ s)
 
 lemma linDeviation_def {S : ℕ} (Pr ξ θ : Fin S → ℝ) :
-    linDeviation Pr ξ θ = ∑ s, Pr s * ((ξ s - ∑ s', Pr s' * ξ s') + 2 * θ s) := rfl
+    linDeviation Pr ξ θ = ∑ s, Pr s * ((ξ s - ∑ s', Pr s' * ξ s') + 2 * θ s) := by rfl
 
 lemma linDeviation_eq_scenarioMean {S : ℕ} (Pr ξ θ : Fin S → ℝ) :
-    linDeviation Pr ξ θ = ∑ s, Pr s * ((ξ s - scenarioMean Pr ξ) + 2 * θ s) := rfl
+    linDeviation Pr ξ θ = ∑ s, Pr s * ((ξ s - scenarioMean Pr ξ) + 2 * θ s) := by rfl
 
 /-- Yu–Li linearized solution-robustness objective `∑ s, Pr s * ξ s + lam * linDeviation Pr ξ θ`. -/
 def linSolRobust {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ θ : Fin S → ℝ) : ℝ :=
   ∑ s, Pr s * ξ s + lam * linDeviation Pr ξ θ
 
 lemma linSolRobust_def {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ θ : Fin S → ℝ) :
-    linSolRobust Pr lam ξ θ = ∑ s, Pr s * ξ s + lam * linDeviation Pr ξ θ := rfl
+    linSolRobust Pr lam ξ θ = ∑ s, Pr s * ξ s + lam * linDeviation Pr ξ θ := by rfl
 
 lemma linSolRobust_eq_scenarioMean {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ) (ξ θ : Fin S → ℝ) :
-    linSolRobust Pr lam ξ θ = scenarioMean Pr ξ + lam * linDeviation Pr ξ θ := rfl
+    linSolRobust Pr lam ξ θ = scenarioMean Pr ξ + lam * linDeviation Pr ξ θ := by rfl
 
 /-- At `lam = 0`, `linSolRobust` collapses to the weighted scenario mean. -/
 @[simp, grind =] theorem linSolRobust_zero_lam {S : ℕ} (Pr ξ θ : Fin S → ℝ) :
@@ -709,9 +706,9 @@ def IsYuLiAux {S : ℕ} (Pr ξ θ : Fin S → ℝ) : Prop :=
 
 lemma isYuLiAux_def {S : ℕ} (Pr ξ θ : Fin S → ℝ) :
     IsYuLiAux Pr ξ θ =
-      ((∀ s, 0 ≤ (ξ s - ∑ s', Pr s' * ξ s') + θ s) ∧ (∀ s, 0 ≤ θ s)) := rfl
+      ((∀ s, 0 ≤ (ξ s - ∑ s', Pr s' * ξ s') + θ s) ∧ (∀ s, 0 ≤ θ s)) := by rfl
 
-@[simp, grind =] lemma isYuLiAux_iff {S : ℕ} {Pr ξ θ : Fin S → ℝ} :
+@[grind =] lemma isYuLiAux_iff {S : ℕ} {Pr ξ θ : Fin S → ℝ} :
     IsYuLiAux Pr ξ θ ↔
       (∀ s, 0 ≤ (ξ s - ∑ s', Pr s' * ξ s') + θ s) ∧ (∀ s, 0 ≤ θ s) :=
   Iff.rfl
@@ -734,10 +731,10 @@ def yuLiOptTheta {S : ℕ} (Pr ξ : Fin S → ℝ) (s : Fin S) : ℝ :=
   max 0 ((∑ s', Pr s' * ξ s') - ξ s)
 
 lemma yuLiOptTheta_def {S : ℕ} (Pr ξ : Fin S → ℝ) (s : Fin S) :
-    yuLiOptTheta Pr ξ s = max 0 ((∑ s', Pr s' * ξ s') - ξ s) := rfl
+    yuLiOptTheta Pr ξ s = max 0 ((∑ s', Pr s' * ξ s') - ξ s) := by rfl
 
 lemma yuLiOptTheta_eq_scenarioMean {S : ℕ} (Pr ξ : Fin S → ℝ) (s : Fin S) :
-    yuLiOptTheta Pr ξ s = max 0 (scenarioMean Pr ξ - ξ s) := rfl
+    yuLiOptTheta Pr ξ s = max 0 (scenarioMean Pr ξ - ξ s) := by rfl
 
 /-- The optimal Yu–Li auxiliary variable `yuLiOptTheta Pr ξ s` is nonnegative. -/
 theorem yuLiOptTheta_nonneg {S : ℕ} (Pr ξ : Fin S → ℝ) (s : Fin S) :
@@ -752,7 +749,7 @@ def generalRobustObj {S : ℕ} (Pr : Fin S → ℝ) (lam omega : ℝ)
 
 lemma generalRobustObj_def {S : ℕ} (Pr : Fin S → ℝ) (lam omega : ℝ) (ξ θ δ : Fin S → ℝ) :
     generalRobustObj Pr lam omega ξ θ δ =
-      linSolRobust Pr lam ξ θ + omega * ∑ s, Pr s * δ s := rfl
+      linSolRobust Pr lam ξ θ + omega * ∑ s, Pr s * δ s := by rfl
 
 /-- At `omega = 0`, `generalRobustObj` collapses to `linSolRobust`. -/
 @[simp, grind =] theorem generalRobustObj_zero_omega {S : ℕ} (Pr : Fin S → ℝ) (lam : ℝ)
@@ -967,7 +964,7 @@ noncomputable def threeScenarioWeights : Fin 3 → ℝ :=
   ![1 / 5, 3 / 5, 1 / 5]
 
 lemma threeScenarioWeights_def :
-    threeScenarioWeights = ![1 / 5, 3 / 5, 1 / 5] := rfl
+    threeScenarioWeights = ![1 / 5, 3 / 5, 1 / 5] := by rfl
 
 /-- The three-scenario weights `(1 / 5, 3 / 5, 1 / 5)` satisfy `Optimization.IsProbWeights`. -/
 theorem isProbWeights_threeScenarioWeights :

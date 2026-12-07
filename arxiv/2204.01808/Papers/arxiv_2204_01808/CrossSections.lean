@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pengyu Liu and Jingzhou Na,
-   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v1),
+   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v2),
    https://arxiv.org/abs/2204.01808. Original paper copyright (c) 2022 Pengyu Liu and
    Jingzhou Na, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Logic.Equiv.Fintype
 # Maximal Sequence-Pattern Distance, Connected Cross Sections, and Links
 
 Formalizes the first half of Section 3.3 (lines 296–403) of Pengyu Liu and Jingzhou Na, *"A
-Generalized Hamming Distance of Sequence Patterns"*, `arXiv:2204.01808v1`: the maximal generalized
+Generalized Hamming Distance of Sequence Patterns"*, `arXiv:2204.01808v2`: the maximal generalized
 Hamming distance $D_{n,\ell,k}$, its trivial upper bound $n - 1$, incompatible and connected cross
 sections, the characterization of distance-$n - 1$ tuples via pairs of connected cross sections,
 simultaneous constancy of pairwise connected cross sections under symbol permutations, head-indexed
@@ -65,7 +65,7 @@ $\mathcal{C}_{k,\ell}$, and the worked $\mathcal{C}_{5,3}$ link example.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.01808v1`):
+Anchored to `main.tex` (`arXiv:2204.01808v2`):
 
 - Section 3.3, Formula `\eqref{maxdiff}` and Lemma  (lines 296–311):
   `Papers.arxiv_2204_01808.maxSeqPatternTupleDist`,

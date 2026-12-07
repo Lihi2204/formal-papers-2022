@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua
    Geng, Syed A. Jafar, "The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$
-   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v1),
+   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v2),
    https://arxiv.org/abs/2205.02216. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,9 +46,9 @@ sum rates, and generalized degrees of freedom (GDoF) user and sum limits.
 
 ## Source correspondence
 
-* `arXiv:2205.02216v1`, Section `sec:model`: `eq:alpha`, `eq:tinRate`, `eq:tinGDoF`,
+* `arXiv:2205.02216v2`, Section `sec:model`: `eq:alpha`, `eq:tinRate`, `eq:tinGDoF`,
   Subsection `sec:pwrctrl` (`eq:Rsumo`, `eq:Rsumb`).
-* `arXiv:2205.02216v1`, Section `Key Lemmas`: subset binary allocation $\boldsymbol{r}(\mathcal{S})$
+* `arXiv:2205.02216v2`, Section `Key Lemmas`: subset binary allocation $\boldsymbol{r}(\mathcal{S})$
   in `eq:dsumb_lbd` and Subsection `sec:proofCor`.
 
 ## Formalization Notes

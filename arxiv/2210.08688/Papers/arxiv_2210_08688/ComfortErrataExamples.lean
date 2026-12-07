@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -28,7 +28,7 @@ import Papers.arxiv_2210_08688.ComfortAlphaProp
 
 This module records compiling standard-Lean-axioms disproofs on genuine mathematical carriers for
 two source errors in Section 4 of `main.tex`
-(`arXiv:2210.08688v1`):
+(`arXiv:2210.08688v2`):
 
 - `Papers.arxiv_2210_08688.counterexample_prop_div_chi_linearDependent`:
   In Propositions 4.2 and 4.5, the claimed
@@ -58,10 +58,10 @@ two source errors in Section 4 of `main.tex`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 4.1–4.2:
-  - `\label{Prop2c}`, `\label{Propalpha}` ($\{x_{m,\beta}\}$ linear independence) ->
+- `main.tex` (`arXiv:2210.08688v2`), Section 4.1–4.2:
+  - Propositions 4.2 and 4.5 ($\{x_{m,\beta}\}$ linear independence) ->
     `Papers.arxiv_2210_08688.counterexample_prop_div_chi_linearDependent`
-  - `\label{Lemaalpha}` (total stage selector $\lambda_\xi$) ->
+  - Lemma 4.6 (total stage selector $\lambda_\xi$) ->
     `Papers.arxiv_2210_08688.not_exists_total_lambda_aleph_one`,
     `Papers.arxiv_2210_08688.counterexample_lemaalpha_total_lambda`
 -/

@@ -34,7 +34,7 @@ import TauCeti.Topology.Order.DecreasingRearrangement
 /-!
 # Hilbert Space Setting for $L^2$ Sampling Recovery in Separable RKHS
 
-Formalization of Sections 1 and 2 of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`):
+Formalization of Sections 1 and 2 of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`):
 the RKHS embedding $\mathrm{Id} \colon H \to L^2(\mu)$, trace--energy reconciliation, ordered SVD,
 null-excised subdomain $D_0$, Fourier series, spectral projections $P_m$, and finite-rank lemma.
 
@@ -63,7 +63,7 @@ null-excised subdomain $D_0$, Fourier series, spectral projections $P_m$, and fi
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2204.12621v1`, Sections 1--2):
+From `main.tex` (`arXiv:2204.12621v2`, Sections 1--2):
 *  (L234--237),  (L446--473):
   `rkhsUnitBall`, `rkhsFiniteTrace`, `rkhsToLpCLM`,
   `kolmogorovWidthE_rkhsUnitBall_eq_singularValue`,

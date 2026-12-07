@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Bisewski and Grigori Jasnovidov,
-   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v1,
+   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v2,
    https://arxiv.org/abs/2209.13972. Original paper copyright (c) 2022 Krzysztof Bisewski and
    Grigori Jasnovidov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode for the
@@ -9,8 +9,9 @@ module
    translated and formalized in Lean 4; no endorsement by the original authors is implied.
    See Papers/arxiv_2209_13972/README.md for full attribution details. -/
 
-public import Papers.arxiv_2209_13972.FbmModulus
+public import Papers.arxiv_2209_13972.Defs
 
+import Papers.arxiv_2209_13972.FbmModulus
 import PaperLib.Probability.GaussianTail.MillsRatio
 import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
@@ -18,13 +19,13 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 import Mathlib.Probability.Process.FiniteDimensionalLaws
 
 /-!
-# Infinite-Horizon Tails, `L^q` Moments, and Standardized Process (`arXiv:2209.13972v1`)
+# Infinite-Horizon Tails, `L^q` Moments, and Standardized Process (`arXiv:2209.13972v2`)
 
 This module formalizes under standard Lean axioms the infinite-horizon crossing-tail bounds,
 uniform `L^q` (`q > 1`) supremum integrability, and the self-similarity reduction and unique
 variance maximization of Lemma 3.1 of Krzysztof Bisewski
 and Grigori Jasnovidov, *On the speed of convergence of Piterbarg constants*
-(`arXiv:2209.13972v1`, Section 3):
+(`arXiv:2209.13972v2`, Section 3):
 
 1. **Infinite-horizon crossing tail (`exists_crossing_tail_bound`)**: decomposes `[0, ∞)` and
    `(-∞, 0]` into unit blocks `[n, n + 1]` and `[-n - 1, -n]`, combining Gaussian marginal tails
@@ -33,8 +34,7 @@ and Grigori Jasnovidov, *On the speed of convergence of Piterbarg constants*
 2. **Supremum tail and uniform `L^q` (`q > 1`) integrability**: proves exponential tail decay of
    `sSup (Z_α(·)(ω) '' Set.univ)`, `P`-almost sure boundedness above of `Z_α(·)(ω)` on `ℝ`, and
    uniform `L^q` (`q > 1`) integrability of `piterbargSup B α d Set.univ`.
-3. **Self-similarity reduction and unique variance maximizer (Lemma 3.1,
-   )**: proves for `x > 1` that
+3. **Self-similarity reduction and unique variance maximizer (Lemma 3.1)**: proves for `x > 1` that
    `P.real {ω | x < piterbargSup B α d (Set.Ici 0) ω}` equals
    `P.real {ω | √(Real.log x) < sup_{t ≥ 0} V(t)}`
    where `V(t) = √2 B_α(t) / ((d + 1) t^α + 1)`, proves that `Var[V(t); P]` attains its unique
@@ -62,12 +62,12 @@ and Grigori Jasnovidov, *On the speed of convergence of Piterbarg constants*
 ## Source correspondence
 
 * `speed_of_convergence_piterbarg_01_11_2022.tex`
-  (`arXiv:2209.13972v1`):
-  * Lemma 3.1 (, lines 294–319):
+  (`arXiv:2209.13972v2`):
+  * Lemma 3.1 (lines 294–319):
     `standardizedPiterbargProcess`, `measureReal_piterbargSup_Ici_gt_eq_standardized`,
     `variance_standardizedPiterbargProcess`, `variance_standardizedPiterbargProcess_le`,
     `variance_standardizedPiterbargProcess_max_unique`, `lemma_tail_behaviour_pick_const_one`.
-  * Section 4, Proof of Theorem 2.2 (lines 430–446): `exists_crossing_tail_bound`,
+  * Section 3, Proof of Theorem 2.2 (lines 430–446): `exists_crossing_tail_bound`,
     `exists_gt_one_integrable_rpow_piterbargSup_univ`.
 -/
 
@@ -1044,8 +1044,8 @@ end GlobalSupMoments
 
 section StandardizedProcess
 
-/-- **Standardized Gaussian process `V(t)` of Lemma 3.1 (,
-line 307)**: `V(t)(ω) = √2 * B t ω / ((d + 1) * t ^ α + 1)`. -/
+/-- **Standardized Gaussian process `V(t)` of Lemma 3.1 (line 307)**:
+`V(t)(ω) = √2 * B t ω / ((d + 1) * t ^ α + 1)`. -/
 @[expose] noncomputable def standardizedPiterbargProcess {Ω : Type*} (B : ℝ → Ω → ℝ)
     (α d t : ℝ) (ω : Ω) : ℝ :=
   √2 * B t ω / ((d + 1) * t ^ α + 1)
@@ -1395,8 +1395,8 @@ theorem variance_standardizedPiterbargProcess_max_unique
     field_simp [hd1_pos.ne']
     norm_num
 
-/-- **Exact Brownian (`α = 1`) tail asymptotic of Lemma 3.1
-(, lines 294–299)**: for `α = 1` and `0 < d`,
+/-- **Exact Brownian (`α = 1`) tail asymptotic of Lemma 3.1 (lines 294–299)**:
+for `α = 1` and `0 < d`,
 `P.real {ω | x < piterbargSup B 1 d (Set.Ici 0) ω} ~ C₁ * (ln x)^{C₂} * x^{-1 - d}` as `x → ∞`
 with `C₁ = 1` and `C₂ = 0`. -/
 theorem lemma_tail_behaviour_pick_const_one

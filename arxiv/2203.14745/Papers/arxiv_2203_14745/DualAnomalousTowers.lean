@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Blas, M. Cerna Maguiña, L. F. dos
    Santos, "Modified AKNS model, Riccati-type pseudo-potential approach and infinite towers of
-   quasi-conservation laws", arXiv:2203.14745 (v1), https://arxiv.org/abs/2203.14745, DOI:
+   quasi-conservation laws", arXiv:2203.14745 (v2), https://arxiv.org/abs/2203.14745, DOI:
    https://doi.org/10.1142/S0217979222500709. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 # Section 2: Novel `(ū u)^k`, Kinetic, and Momentum Quasi-Conservation Towers
 
 This module formalizes the novel infinite towers of quasi-conservation laws constructed in Section 2
-(`sec:dual1`) of `arXiv:2203.14745v1` from the coupled Riccati (`IsChiRiccatiSystem`) and dual
+(`sec:dual1`) of `arXiv:2203.14745v2` from the coupled Riccati (`IsChiRiccatiSystem`) and dual
 Riccati (`IsDualRiccatiSystem`) pseudo-potential systems:
 
 * The `(ū u)^k` quasi-conservation tower (`nor1`–`and1`) for all positive integers `k ≥ 1`, its

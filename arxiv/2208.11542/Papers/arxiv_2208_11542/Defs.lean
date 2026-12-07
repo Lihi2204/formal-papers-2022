@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack Noonan, Anatoly Zhigljavsky,
    "Improving exploration strategies in large dimensions and rate of convergence of global
-   random search algorithms", arXiv:2208.11542 (v1), https://arxiv.org/abs/2208.11542. Original
+   random search algorithms", arXiv:2208.11542 (v2), https://arxiv.org/abs/2208.11542. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import PaperLib.Probability.Distributions.UniformSphere
 
 This module defines the Euclidean, measure-theoretic, and probabilistic objects used throughout the
 formalization of Noonan and Zhigljavsky, *Improving exploration strategies in large dimensions and
-rate of convergence of global random search algorithms*, `arXiv:2208.11542v1`, under standard Lean
+rate of convergence of global random search algorithms*, `arXiv:2208.11542v2`, under standard Lean
 axioms, reusing canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Main declarations
@@ -56,7 +56,7 @@ axioms, reusing canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Source correspondence
 
-Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`):
+Corresponds to `global_random_search.tex` (`arXiv:2208.11542v2`):
 * Section 1 (`\label{eq:covering}`, lines 234–243): `restrictedBall`, `ballUnion`, `coveredRegion`,
   `IsWeakCovering`.
 * Section 2.1 (`\label{eq:CR}`, `\label{eq:CR5}`, lines 283–303): `designDist`, `coveringRadius`.

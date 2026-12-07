@@ -20,7 +20,7 @@ import Papers.arxiv_2210_02280.ThetaCuspFourier
 # Dense Theta Nonvanishing, Fourier Uniqueness, and Holomorphy of $g_k^{(1)}$ (Sections 9.3, 11)
 
 This module establishes analytic infrastructure used in Sections 9.3, 10, and 11 of Minoru
-Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`):
+Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`):
 
 - **Dense nonvanishing & Fourier uniqueness**: `dense_compl_lattice`,
   `dense_thetaPlus_zero_half_ne_zero`, `dense_thetaMinus_zero_half_ne_zero`, and
@@ -33,7 +33,7 @@ Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02
 ## Source correspondence
 
 Supports Sections 9.3, 10, and 11 of `main.tex`
-(`arXiv:2210.02280v1`).
+(`arXiv:2210.02280v2`).
 
 ## Formalization Notes
 

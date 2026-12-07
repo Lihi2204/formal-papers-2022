@@ -19,7 +19,7 @@ import Mathlib.Data.Nat.Nth
 # Remark 4.4: Two-Map IFS for Finite Subsets of `Circle`
 
 This module formalizes Remark 4.4 of Magdalena Nowak, *Pointwise attractors which are not strict*
-(`arXiv:2206.03244v1`), building on `RetractAttractors`:
+(`arXiv:2206.03244v3`), building on `RetractAttractors`:
 
 1. **Remark 4.4 (Two-map IFS for finite subsets of `Circle`)**:
    - `circleArcShift`: continuous piecewise-linear arc-ratio rotation across the complementary
@@ -43,7 +43,7 @@ are formalized in `Papers.arxiv_2206_03244.RealLineExamples`,
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 4, Remark 4.4:
+- `arXiv:2206.03244v3`, Section 4, Remark 4.4:
   - `m = 1` singleton case: `exists_single_map_ifs_circle_singleton`.
   - `m ≥ 2` two-map IFS `{φ, φ ∘ w}`: `cyclicNextAngle`, `circleArcShift`,
     `exists_two_map_ifs_circle_finite_ge_two`.

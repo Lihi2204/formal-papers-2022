@@ -24,7 +24,8 @@ sources:
     year: 2022
     url: "https://arxiv.org/abs/2204.10840v1"
     source_category: "arxiv"
-    arxiv: "2204.10840v1"
+    arxiv: "2204.10840"
+    arxiv_version: "v1"
     submitted_date: "2022-04-22"
 
 classification:

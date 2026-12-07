@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ross Hyman, Nicolaus Tideman, "A New
-   Perspective on Impartial and Unbiased Apportionment", arXiv:2201.11787 (v1),
+   Perspective on Impartial and Unbiased Apportionment", arXiv:2201.11787 (v2),
    https://arxiv.org/abs/2201.11787. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import Mathlib.Topology.Instances.RealVectorSpace
 # Power Law Unbiased Apportionment
 
 Formalizes Section 10 (, Eqs. 12–19) of Ross Hyman and Nicolaus Tideman,
-*A New Perspective on Impartial and Unbiased Apportionment* (`arXiv:2201.11787v1`).
+*A New Perspective on Impartial and Unbiased Apportionment* (`arXiv:2201.11787v2`).
 
 ## Main declarations
 * `Papers.arxiv_2201_11787.powerLawRoundingMark`: Power-law unbiased rounding mark

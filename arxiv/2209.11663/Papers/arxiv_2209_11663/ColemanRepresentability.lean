@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarina M. Sutter, Klaas J. H. Giesbertz,
    "One-body reduced density-matrix functional theory for the canonical ensemble",
-   arXiv:2209.11663 (v1), https://arxiv.org/abs/2209.11663, DOI:
+   arXiv:2209.11663 (v3), https://arxiv.org/abs/2209.11663, DOI:
    https://doi.org/10.1103/PhysRevA.107.022210. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ the second-quantized diagonal potential representation, the pairwise creation-an
 expectation formula and unitary equivariance of `oneRDM`, the natural occupation bounds placing
 `oneRDM` in `nRepresentable1RDMs` and `openNRepresentable1RDMs`, and Coleman's ensemble
 `N`-representability theorem (including the bosonic pure-state representation for `2 ≤ N`),
-following Sutter and Giesbertz (`arXiv:2209.11663v1`, Sections II, IV, and Appendix A) under
+following Sutter and Giesbertz (`arXiv:2209.11663v3`, Sections II, IV, and Appendix A) under
 standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `CanonicalRDMFT.tex` (`arXiv:2209.11663v1`):
+- `CanonicalRDMFT.tex` (`arXiv:2209.11663v3`):
   - Section II (`lines 229–275`): `card_configIndex_bosonic`, `card_configIndex_fermionic`,
     `oneRDM_apply_eq_trace_mul_creationAnnihilationPairOp`, `coleman_n_representable`
     (`Theorem II.1`, ).

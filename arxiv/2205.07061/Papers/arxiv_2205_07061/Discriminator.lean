@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Density
 Formalization under standard Lean axioms of the discriminative density-ratio formulation and global
 optimality theorem for the unsupervised discriminator of the Mutual Information Neural Decoder
 (MIND), following Andrea M. Tonello and Nunzio A. Letizia, *MIND: Maximum Mutual Information Based
-Neural Decoder* (`arXiv:2205.07061v1`).
+Neural Decoder* (`arXiv:2205.07061v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Neural Decoder* (`arXiv:2205.07061v1`).
 
 ## Source correspondence
 
-* `MIND.tex` (`arXiv:2205.07061v1`), Section 3:
+* `MIND.tex` (`arXiv:2205.07061v2`), Section 3:
   Eq. `\eqref{eq:discriminator_function}` (`mindValueFunction`), Lemma 1 &
   Eq. `\eqref{eq:optimal_discriminator_1}` (`optimalUnsupervisedDiscriminator`,
   `mindValueFunction_le_optimal`, `mindValueFunction_eq_optimal_iff`), Eqs. (9) &

@@ -1,5 +1,7 @@
 # Identity Testing for Radical Expressions (`arXiv:2202.07961`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package contains a complete, `sorry`-free Lean 4 formalization of Nikhil Balaji, Klara Nosan, Mahsa Shirmohammadi, and James Worrell, *"Identity Testing for Radical Expressions"* (`arXiv:2202.07961`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorem axioms.
 
 ## Source & Attribution

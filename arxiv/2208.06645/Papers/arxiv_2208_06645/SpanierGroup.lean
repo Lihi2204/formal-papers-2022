@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import TauCeti.Topology.Homotopy.HomotopyGroup.Homotopy
 Structural theory of relative and absolute higher Spanier groups, semilocal `π_n`-triviality and
 semilocal `n`-connectedness, and the unconditional inclusion `π_n^{Sp}(X, x₀) ≤ ker(Ψ_n)` from
 Section 3 (lines 276–363, excluding ) and Section 4 (line 395) of
-Aceti–Brazas (`arXiv:2208.06645v1`), proved under standard Lean axioms:
+Aceti–Brazas (`arXiv:2208.06645v2`), proved under standard Lean axioms:
 
 - Normality (`Subgroup.Normal`) of relative and absolute Spanier groups `π_n^{Sp}(𝒰, x₀)` and
   `π_n^{Sp}(X, x₀)` in `π_n(X, x₀)` for all `n ≥ 1` (combining loop-conjugation invariance at
@@ -73,12 +73,12 @@ All declarations below reside in `namespace Papers.arxiv_2208_06645`:
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 3, lines 280, 295–305, 325–338, 348–362; Section 4, line 395).
 
 ## Formalization Notes
 
-- In Definition 3.7 item 2 (, line 329 of `arXiv:2208.06645v1`), the text prints
+- In Definition 3.7 item 2 (, line 329 of `arXiv:2208.06645v2`), the text prints
   `every map S^k -> X, 0 <= k <= n is null-homotopic in X` rather than
   `every map S^k -> U, 0 <= k <= n is null-homotopic in X` (as confirmed by line 334 and line 395).
   On the unit circle `S¹ = Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1` at

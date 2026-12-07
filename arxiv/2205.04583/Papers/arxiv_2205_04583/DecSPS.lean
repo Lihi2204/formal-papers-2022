@@ -57,12 +57,12 @@ standard axioms.
 ## Source correspondence
 
 * Section 5.1, Section 5.2, and Appendix D in
-  `neurips_2022.tex` (`arXiv:2205.04583v1`).
+  `neurips_2022.tex` (`arXiv:2205.04583v5`).
 
 ## Formalization Notes
 
 * In  (`neurips_2022.tex`, Section 5.1,
-  `arXiv:2205.04583v1`), the displayed lemma statement prints `\gamma_{k-1} \le \gamma_k` instead
+  `arXiv:2205.04583v5`), the displayed lemma statement prints `\gamma_{k-1} \le \gamma_k` instead
   of `\gamma_k \le \gamma_{k-1}`, whereas the remark immediately following it and the proof in
   Appendix D.1 establish that `\gamma_k` is non-increasing (`\gamma_k \le c_{k-1}\gamma_{k-1}/c_k
   \le \gamma_{k-1}`). `Papers.arxiv_2205_04583.decSPSStepsize_antitone` formalizes the true

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: B. Pal, P. Kumar, "Characterization of
-   Einstein Poisson warped product space", arXiv:2201.13134v2, https://arxiv.org/abs/2201.13134v2.
+   Einstein Poisson warped product space", arXiv:2201.13134v3, https://arxiv.org/abs/2201.13134v3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2201_13134.ProductPoisson
 # Warped Product Cometric, Pseudo-Riemannian Poisson Condition, and Levi-Civita Connection
 
 This module formalizes Definition 2.2, Theorem 2.3, and Proposition 3.1 of B. Pal and P. Kumar,
-*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v2`):
+*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v3`):
 
 1. **Warped product cometric `g^f = g_B^h + (f^h)^{-2} g_F^v` (Subsection 2.1, Definition 2.2)**:
    `warpedCometric` and its evaluation identities (`warpedCometric_eval_liftFormB_liftFormB`,
@@ -43,7 +43,7 @@ This module formalizes Definition 2.2, Theorem 2.3, and Proposition 3.1 of B. Pa
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.13134v2`, Subsection 2.1 & Section 3):
+- `main.tex` (`arXiv:2201.13134v3`, Subsection 2.1 & Section 3):
   - Equations `(2.9)`–`(2.10)` & Definition 2.2: `warpedCometric` and `warpedCometric_eval_*`.
   - Theorem 2.3: `isPseudoRiemannianPoisson_warped_iff`.
   - Proposition 3.1 `(a)`–`(c)`: `warped_covDeriv_liftFormB_liftFormB`,

@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 This module formalizes the Gaussian Stein resolvent expectation expansion (`main.tex`,
 lines 585–600) and the resulting quantitative `O(T⁻²)` bias bound (`line 601`) in the proof of
 Theorem  from Florent Benaych-Georges,
-*A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v1`,
+*A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v5`,
 under standard Lean axioms:
 
 1. **Exact Stein resolvent expectation identity (`main.tex:585–600`)**:
@@ -41,7 +41,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.05690v1`):
+* `main.tex` (`arXiv:2201.05690v5`):
   * Stein expansion of `E[\mathrm{Tr}(G E)]` (`lines 585–600`):
     `integral_trace_empResolvent_mul_sampleCovariance_eq`.
   * Normalized expectation identity and `O(T⁻²)` error bound (`line 601`):

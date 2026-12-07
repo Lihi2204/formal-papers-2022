@@ -31,7 +31,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Ramanujan's Mock Theta Function $\omega(q)$ and Beck-Type Companion Identities
 
 Lean 4 formalization (under standard Lean axioms) of the Section 2 $2$-modular Ferrers benchmark
-and Section 3 combinatorial and analytic identities for $\omega(q)$ (`arXiv:2202.03329v1`).
+and Section 3 combinatorial and analytic identities for $\omega(q)$ (`arXiv:2202.03329v2`).
 
 ## Main declarations & source correspondence
 - Section 2: `example_twoMod_diagram_nineteen`.

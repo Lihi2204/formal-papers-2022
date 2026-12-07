@@ -1,5 +1,7 @@
 # Localization for Almost-Periodic Operators with Power-law Long-range Hopping: A Nash-Moser Iteration Type Reducibility Approach
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yunfeng Shi, *"Localization for Almost-Periodic Operators with Power-law
 Long-range Hopping: A Nash-Moser Iteration Type Reducibility Approach"* (`arXiv:2201.07405v3`;
 published in *Communications in Mathematical Physics* (2023), DOI `10.1007/s00220-023-04756-z`).

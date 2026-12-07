@@ -16,7 +16,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gonzalo Contreras-Aso, Regino Criado,
 Miguel Romance, "Can the PageRank centrality be manipulated to obtain any desired ranking?"
 ("Parametric control of PageRank centrality rankings: a geometrical approach"),
-arXiv:2211.12929 (v1), https://arxiv.org/abs/2211.12929, DOI: 10.1063/5.0156226,
+arXiv:2211.12929 (v2), https://arxiv.org/abs/2211.12929, DOI: 10.1063/5.0156226,
 Chaos 33, 083152 (2023). Original paper copyright (c) 2022 Gonzalo Contreras-Aso,
 Regino Criado, Miguel Romance, licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 Formalization of the geometric ranking-control machinery on the open probability simplex
 $\Delta_n = \{x \in \mathbb{R}_+^n \mid \|x\|_1 = 1\}$ from Section 3.2 and Section 4 of
 G. Contreras-Aso, R. Criado, and M. Romance, *Can the PageRank centrality be manipulated to obtain
-any desired ranking?* (`arXiv:2211.12929v1`).
+any desired ranking?* (`arXiv:2211.12929v2`).
 
 We formalize:
 1. **Ranking Equivalence and Node Permutations**:

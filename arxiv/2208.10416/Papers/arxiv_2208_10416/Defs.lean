@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Data.Finsupp.Pointwise
 Canonical carriers, discrete norms, 2D filter convolutions, periodized fast framelet analysis
 and synthesis operators, discrete total variation, hypothesis spaces, and standing assumptions
 for Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang,
-*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416`).
+*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416v1`).
 
 ## Main declarations
 
@@ -54,25 +54,22 @@ for Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang,
 
 ## Source correspondence
 
-* `FrameApproximation_ArXiv.tex`:
-  - Eq. `\label{Linear_IP_Incomplete}`, `\label{WaveletFrameModel}`
-    (Section 1, lines 589–612).
-  - Eq. `\label{FilterDefinition}`, `\label{Waveletl1normSimple}`
-    (Section 2.1, lines 705–742).
-  - Assumptions `A1`, `A2`, Eq. `\label{HypothesisSpace}`,
-    Covering Number Definition (lines 790–795), Eq. `\label{DiscreteGradient}`, and Eq.
-    `\label{RelaxedFeasibleSet}` (Section 2.2, lines 750–848).
-  - Eq. `\label{FullExpect}` and `\label{PartialExpect}` (Section 3.1, lines 1114–1120).
+* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416v1`):
+  - Eq. (1.1), Eq. (1.4) (Section 1, lines 589–612).
+  - Eq. (2.8), Eq. (2.14) (Section 2.1, lines 705–742).
+  - Assumptions `A1`, `A2`, Eq. (2.16), Covering Number Definition (lines 790–795), Eq. (2.18),
+    and Eq. (2.21) (Section 2.2, lines 750–848).
+  - Eq. (3.1) and Eq. (3.2) (Section 3.1, lines 1114–1120).
 
 ## Formalization Notes
 
 * In Assumption A2, $\Upsilon : \Gamma \to \mathbb{N}$ is paired
-  with $\beta \ge -1$, whereas Theorem 2 requires $-1 < \beta < 1$ (and Theorem 4 uses
+  with $\beta \ge -1$, whereas Theorem 2.4 requires $-1 < \beta < 1$ (and Theorem 2.3 uses
   $-1 \le \beta \le 1$). We formalize `AssumptionA2` with `β : ℝ` as a parameter and expose
   the exact hypotheses (`-1 ≤ β ∧ β ≤ 1` or `-1 < β ∧ β < 1`) on each theorem.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped NNReal ENNReal Matrix Pointwise
@@ -94,7 +91,7 @@ def gridL1Norm {N : ℕ} (u : Grid N → ℝ) : ℝ :=
   ∑ k : Grid N, |u k|
 
 theorem gridL1Norm_def {N : ℕ} (u : Grid N → ℝ) :
-    gridL1Norm u = ∑ k : Grid N, |u k| := rfl
+    gridL1Norm u = ∑ k : Grid N, |u k| := by rfl
 
 @[simp, grind =]
 theorem gridL1Norm_zero (N : ℕ) : gridL1Norm (0 : Grid N → ℝ) = 0 := by
@@ -125,7 +122,7 @@ def gridL2NormSq {N : ℕ} (u : Grid N → ℝ) : ℝ :=
   ∑ k : Grid N, u k ^ 2
 
 theorem gridL2NormSq_def {N : ℕ} (u : Grid N → ℝ) :
-    gridL2NormSq u = ∑ k : Grid N, u k ^ 2 := rfl
+    gridL2NormSq u = ∑ k : Grid N, u k ^ 2 := by rfl
 
 @[simp, grind =]
 theorem gridL2NormSq_zero (N : ℕ) : gridL2NormSq (0 : Grid N → ℝ) = 0 := by
@@ -141,7 +138,7 @@ noncomputable def gridL2Norm {N : ℕ} (u : Grid N → ℝ) : ℝ :=
   Real.sqrt (gridL2NormSq u)
 
 theorem gridL2Norm_def {N : ℕ} (u : Grid N → ℝ) :
-    gridL2Norm u = Real.sqrt (gridL2NormSq u) := rfl
+    gridL2Norm u = Real.sqrt (gridL2NormSq u) := by rfl
 
 @[simp, grind =]
 theorem gridL2Norm_sq {N : ℕ} (u : Grid N → ℝ) :
@@ -153,7 +150,7 @@ $\|\mathbf{u}\|_{\ell_\infty(\boldsymbol{\Omega})} = \sup_{\mathbf{k}} |\mathbf{
 matching Mathlib's product sup norm `‖u‖` on `Grid N → ℝ`. -/
 noncomputable def gridLinfNorm {N : ℕ} (u : Grid N → ℝ) : ℝ := ‖u‖
 
-theorem gridLinfNorm_def {N : ℕ} (u : Grid N → ℝ) : gridLinfNorm u = ‖u‖ := rfl
+theorem gridLinfNorm_def {N : ℕ} (u : Grid N → ℝ) : gridLinfNorm u = ‖u‖ := by rfl
 
 @[simp, grind =]
 theorem gridLinfNorm_zero (N : ℕ) : gridLinfNorm (0 : Grid N → ℝ) = 0 := by
@@ -192,7 +189,7 @@ noncomputable def matLinfOpNorm {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) : �
 
 theorem matLinfOpNorm_def {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) :
     matLinfOpNorm A =
-      @Norm.norm (Matrix (Grid N) (Grid N) ℝ) Matrix.linftyOpNormedAddCommGroup.toNorm A := rfl
+      @Norm.norm (Matrix (Grid N) (Grid N) ℝ) Matrix.linftyOpNormedAddCommGroup.toNorm A := by rfl
 
 theorem matLinfOpNorm_eq_sup_sum {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) :
     matLinfOpNorm A =
@@ -215,7 +212,7 @@ noncomputable def matMinSingularValue {N : ℕ} (A : Matrix (Grid N) (Grid N) �
   Matrix.minSingularValue A
 
 theorem matMinSingularValue_def {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) :
-    matMinSingularValue A = Matrix.minSingularValue A := rfl
+    matMinSingularValue A = Matrix.minSingularValue A := by rfl
 
 theorem matMinSingularValue_nonneg {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) :
     0 ≤ matMinSingularValue A :=
@@ -255,7 +252,7 @@ theorem tensorFilter_def (a₁ a₂ : Filter1D) :
       Finsupp.onFinset (a₁.support ×ˢ a₂.support) (fun k ↦ a₁ k.1 * a₂ k.2) fun k hk ↦ by
         rcases mul_ne_zero_iff.mp hk with ⟨h1, h2⟩
         exact Finset.mem_product.mpr
-          ⟨Finsupp.mem_support_iff.mpr h1, Finsupp.mem_support_iff.mpr h2⟩ :=
+          ⟨Finsupp.mem_support_iff.mpr h1, Finsupp.mem_support_iff.mpr h2⟩ := by
   rfl
 
 @[simp, grind =]
@@ -277,7 +274,7 @@ theorem conv1D_def (a b : Filter1D) :
         fun k hk ↦ by
           obtain ⟨n, hn, hprod⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
           rcases mul_ne_zero_iff.mp hprod with ⟨_, hb⟩
-          refine Finset.mem_add.mpr ⟨n, hn, k - n, Finsupp.mem_support_iff.mpr hb, by omega⟩ :=
+          refine Finset.mem_add.mpr ⟨n, hn, k - n, Finsupp.mem_support_iff.mpr hb, by omega⟩ := by
   rfl
 
 @[simp, grind =]
@@ -300,7 +297,7 @@ theorem conv2D_def (a b : Filter2D) :
         fun k hk ↦ by
           obtain ⟨n, hn, hprod⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
           rcases mul_ne_zero_iff.mp hprod with ⟨_, hb⟩
-          refine Finset.mem_add.mpr ⟨n, hn, k - n, Finsupp.mem_support_iff.mpr hb, by simp⟩ :=
+          refine Finset.mem_add.mpr ⟨n, hn, k - n, Finsupp.mem_support_iff.mpr hb, by simp⟩ := by
   rfl
 
 @[simp, grind =]
@@ -312,7 +309,8 @@ theorem conv2D_apply (a b : Filter2D) (k : ℤ × ℤ) :
 noncomputable def reflect2D (a : Filter2D) : Filter2D :=
   a.mapDomain Neg.neg
 
-theorem reflect2D_def (a : Filter2D) : reflect2D a = a.mapDomain Neg.neg := rfl
+theorem reflect2D_def (a : Filter2D) : reflect2D a = a.mapDomain Neg.neg := by
+  rfl
 
 @[simp, grind =]
 theorem reflect2D_apply (a : Filter2D) (k : ℤ × ℤ) : reflect2D a k = a (-k) := by
@@ -325,7 +323,8 @@ noncomputable def upsample2D (l : ℕ) (a : Filter2D) : Filter2D :=
   a.mapDomain fun k : ℤ × ℤ ↦ ((2 : ℤ) ^ l * k.1, (2 : ℤ) ^ l * k.2)
 
 theorem upsample2D_def (l : ℕ) (a : Filter2D) :
-    upsample2D l a = a.mapDomain fun k : ℤ × ℤ ↦ ((2 : ℤ) ^ l * k.1, (2 : ℤ) ^ l * k.2) := rfl
+    upsample2D l a = a.mapDomain fun k : ℤ × ℤ ↦ ((2 : ℤ) ^ l * k.1, (2 : ℤ) ^ l * k.2) := by
+  rfl
 
 private lemma upsample2D_inj (l : ℕ) :
     Function.Injective (fun k : ℤ × ℤ ↦ ((2 : ℤ) ^ l * k.1, (2 : ℤ) ^ l * k.2)) := by
@@ -356,7 +355,8 @@ noncomputable def periodize2D (N : ℕ) (a : Filter2D) (k : ℤ × ℤ) : ℝ :=
 
 theorem periodize2D_def (N : ℕ) (a : Filter2D) (k : ℤ × ℤ) :
     periodize2D N a k =
-      ∑ m ∈ a.support with (m.1 ≡ k.1 [ZMOD N]) ∧ (m.2 ≡ k.2 [ZMOD N]), a m := rfl
+      ∑ m ∈ a.support with (m.1 ≡ k.1 [ZMOD N]) ∧ (m.2 ≡ k.2 [ZMOD N]), a m := by
+  rfl
 
 /-- Periodic discrete convolution $(\mathbf{a} \circledast \mathbf{u})[\mathbf{k}] =
 \sum_{\mathbf{n} \in \boldsymbol{\Omega}}
@@ -366,7 +366,8 @@ noncomputable def pconv {N : ℕ} (a : Filter2D) (u : Grid N → ℝ) (k : Grid 
 
 theorem pconv_def {N : ℕ} (a : Filter2D) (u : Grid N → ℝ) (k : Grid N) :
     pconv a u k =
-      ∑ n : Grid N, periodize2D N a ((k.1 : ℤ) - (n.1 : ℤ), (k.2 : ℤ) - (n.2 : ℤ)) * u n := rfl
+      ∑ n : Grid N, periodize2D N a ((k.1 : ℤ) - (n.1 : ℤ), (k.2 : ℤ) - (n.2 : ℤ)) * u n := by
+  rfl
 
 /-! ### 3. Multi-Level Fast Framelet Transform and Weighted $\ell_1$-Norms -/
 
@@ -383,11 +384,13 @@ noncomputable def multilevelFilter {r : ℕ} (a : BandIdx r → Filter2D) :
   | l + 1, α => conv2D (upsample2D (l + 1) (a α)) (multilevelFilter a l (0, 0))
 
 theorem multilevelFilter_zero {r : ℕ} (a : BandIdx r → Filter2D) (α : BandIdx r) :
-    multilevelFilter a 0 α = a α := rfl
+    multilevelFilter a 0 α = a α := by
+  rfl
 
 theorem multilevelFilter_succ {r : ℕ} (a : BandIdx r → Filter2D) (l : ℕ) (α : BandIdx r) :
     multilevelFilter a (l + 1) α =
-      conv2D (upsample2D (l + 1) (a α)) (multilevelFilter a l (0, 0)) := rfl
+      conv2D (upsample2D (l + 1) (a α)) (multilevelFilter a l (0, 0)) := by
+  rfl
 
 /-- Framelet coefficient $(\mathbf{W}_{l,\boldsymbol{\alpha}}\mathbf{u})[\mathbf{k}] =
 (\mathbf{a}_{l,\boldsymbol{\alpha}}[-\cdot] \circledast \mathbf{u})[\mathbf{k}]$. -/
@@ -397,12 +400,13 @@ noncomputable def waveletAnalysis {r N : ℕ} (a : BandIdx r → Filter2D)
 
 theorem waveletAnalysis_def {r N : ℕ} (a : BandIdx r → Filter2D)
     (l : ℕ) (α : BandIdx r) (u : Grid N → ℝ) :
-    waveletAnalysis a l α u = pconv (reflect2D (multilevelFilter a l α)) u := rfl
+    waveletAnalysis a l α u = pconv (reflect2D (multilevelFilter a l α)) u := by
+  rfl
 
 /-- Adjoint / synthesis framelet transform $\mathbf{W}^T$ for $L \ge 1$ decomposition levels,
 summing over high-pass bands $(l, \boldsymbol{\alpha}) \in \{0, \dots, L-1\} \times \mathbb{B}$
 and the coarsest low-pass band $(L - 1, \mathbf{0})$
-(`\label{Decomposition}`–`\label{PerfectRecon}`). -/
+(Eq. (2.11)–Eq. (2.12)). -/
 noncomputable def waveletSynthesis {r N : ℕ} (a : BandIdx r → Filter2D) (L : ℕ)
     (c : ℕ → BandIdx r → Grid N → ℝ) : Grid N → ℝ :=
   (∑ l ∈ Finset.range L, ∑ α : BandIdx r with α ≠ (0, 0),
@@ -414,7 +418,8 @@ theorem waveletSynthesis_def {r N : ℕ} (a : BandIdx r → Filter2D) (L : ℕ)
     waveletSynthesis a L c =
       (∑ l ∈ Finset.range L, ∑ α : BandIdx r with α ≠ (0, 0),
         pconv (multilevelFilter a l α) (c l α)) +
-      (if 0 < L then pconv (multilevelFilter a (L - 1) (0, 0)) (c (L - 1) (0, 0)) else 0) := rfl
+      (if 0 < L then pconv (multilevelFilter a (L - 1) (0, 0)) (c (L - 1) (0, 0)) else 0) := by
+  rfl
 
 /-- Weighted $\ell_1$-norm $\|\boldsymbol{\lambda} \cdot \mathbf{W}\mathbf{u}\|_1 =
 \sum_{\mathbf{k} \in \boldsymbol{\Omega}} \sum_{l=0}^{L-1}
@@ -430,7 +435,7 @@ theorem weightedWaveletL1Norm_def {r N : ℕ} (a : BandIdx r → Filter2D) (L : 
     (lam : ℕ → BandIdx r → Grid N → ℝ) (u : Grid N → ℝ) :
     weightedWaveletL1Norm a L lam u =
       ∑ k : Grid N, ∑ l ∈ Finset.range L, ∑ α : BandIdx r with α ≠ (0, 0),
-        lam l α k * |waveletAnalysis a l α u k| := rfl
+        lam l α k * |waveletAnalysis a l α u k| := by rfl
 
 /-- Unweighted $\ell_1$-norm $\|\mathbf{W}\mathbf{u}\|_1$ of high-pass wavelet frame
 coefficients. -/
@@ -460,7 +465,7 @@ theorem discreteTV_def {N : ℕ} (u : Grid N → ℝ) :
       (∑ i ∈ Finset.range (N - 1), ∑ j ∈ Finset.univ,
         if h1 : i + 1 < N then |u (⟨i + 1, h1⟩, j) - u (⟨i, by omega⟩, j)| else 0) +
       (∑ i ∈ Finset.univ, ∑ j ∈ Finset.range (N - 1),
-        if h2 : j + 1 < N then |u (i, ⟨j + 1, h2⟩) - u (i, ⟨j, by omega⟩)| else 0) := rfl
+        if h2 : j + 1 < N then |u (i, ⟨j + 1, h2⟩) - u (i, ⟨j, by omega⟩)| else 0) := by rfl
 
 theorem discreteTV_nonneg {N : ℕ} (u : Grid N → ℝ) : 0 ≤ discreteTV u := by
   rw [discreteTV_def]
@@ -477,7 +482,7 @@ noncomputable def coveringNum {N : ℕ} (S : Set (Grid N → ℝ)) (r : ℝ) : �
   Metric.coveringNumber (Real.toNNReal r) S
 
 theorem coveringNum_def {N : ℕ} (S : Set (Grid N → ℝ)) (r : ℝ) :
-    coveringNum S r = Metric.coveringNumber (Real.toNNReal r) S := rfl
+    coveringNum S r = Metric.coveringNumber (Real.toNNReal r) S := by rfl
 
 /-- Standing Assumption A1: $\sigma_{\min}(\mathbf{A}) > 0$
 with lower bound $\sigma_{\min}$ and upper bound $C_\infty \ge \|\mathbf{A}\|_\infty$
@@ -488,7 +493,8 @@ def AssumptionA1 {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) (σMin CInf : ℝ)
 @[simp, grind =]
 theorem assumptionA1_iff {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) (σMin CInf : ℝ) :
     AssumptionA1 A σMin CInf ↔
-      0 < σMin ∧ σMin ≤ matMinSingularValue A ∧ matLinfOpNorm A ≤ CInf := Iff.rfl
+      0 < σMin ∧ σMin ≤ matMinSingularValue A ∧ matLinfOpNorm A ≤ CInf := by
+  exact Iff.rfl
 
 /-- Standing Assumption A2:
 $\lambda_{l,\boldsymbol{\alpha}}[\mathbf{k}] = 2^{\beta \Upsilon(l,\boldsymbol{\alpha},\mathbf{k})}$
@@ -505,7 +511,8 @@ theorem assumptionA2_iff {r N : ℕ} (L : ℕ) (β : ℝ) (lam : ℕ → BandIdx
     AssumptionA2 L β lam Υ ↔
       ∀ l ∈ Finset.range L, ∀ α : BandIdx r, α ≠ (0, 0) → ∀ k : Grid N,
         lam l α k = (2 : ℝ) ^ (β * (Υ l α k : ℝ)) ∧
-          (Υ l α k : ℝ) ≤ (1 / 2 : ℝ) * Real.logb 2 (N ^ 2 : ℝ) := Iff.rfl
+          (Υ l α k : ℝ) ≤ (1 / 2 : ℝ) * Real.logb 2 (N ^ 2 : ℝ) := by
+  exact Iff.rfl
 
 /-- Full-grid mean squared prediction error
 $\mathcal{E}(\mathbf{u}) = \frac{1}{|\boldsymbol{\Omega}|}
@@ -516,7 +523,7 @@ noncomputable def fullError {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ)
   gridL2NormSq (A *ᵥ u - A *ᵥ f) / (N ^ 2 : ℝ)
 
 theorem fullError_def {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) (f u : Grid N → ℝ) :
-    fullError A f u = gridL2NormSq (A *ᵥ u - A *ᵥ f) / (N ^ 2 : ℝ) := rfl
+    fullError A f u = gridL2NormSq (A *ᵥ u - A *ᵥ f) / (N ^ 2 : ℝ) := by rfl
 
 theorem fullError_nonneg {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) (f u : Grid N → ℝ) :
     0 ≤ fullError A f u :=
@@ -533,7 +540,7 @@ noncomputable def subsetError {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ)
 
 theorem subsetError_def {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ)
     (Λ : Finset (Grid N)) (f u : Grid N → ℝ) :
-    subsetError A Λ f u = (∑ k ∈ Λ, ((A *ᵥ u) k - (A *ᵥ f) k) ^ 2) / (Λ.card : ℝ) := rfl
+    subsetError A Λ f u = (∑ k ∈ Λ, ((A *ᵥ u) k - (A *ᵥ f) k) ^ 2) / (Λ.card : ℝ) := by rfl
 
 theorem subsetError_nonneg {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ)
     (Λ : Finset (Grid N)) (f u : Grid N → ℝ) :
@@ -551,7 +558,8 @@ theorem mem_feasibleSet_iff {N : ℕ} {A : Matrix (Grid N) (Grid N) ℝ}
     {Λ : Finset (Grid N)} {g : Grid N → ℝ} {M η : ℝ} {u : Grid N → ℝ} :
     u ∈ FeasibleSet A Λ g M η ↔
       (∀ k : Grid N, u k ∈ Set.Icc 0 M) ∧
-        (∑ k ∈ Λ, ((A *ᵥ u) k - g k) ^ 2) / (Λ.card : ℝ) ≤ η ^ 2 := Iff.rfl
+        (∑ k ∈ Λ, ((A *ᵥ u) k - g k) ^ 2) / (Λ.card : ℝ) ≤ η ^ 2 := by
+  exact Iff.rfl
 
 /-- Minimizer predicate for the wavelet frame restoration problem. -/
 noncomputable def IsWaveletFrameMinimizer {r N : ℕ} (a : BandIdx r → Filter2D) (L : ℕ)
@@ -568,7 +576,8 @@ theorem isWaveletFrameMinimizer_iff {r N : ℕ} {a : BandIdx r → Filter2D} {L 
     IsWaveletFrameMinimizer a L lam A Λ g M η uStar ↔
       uStar ∈ FeasibleSet A Λ g M η ∧
         ∀ u ∈ FeasibleSet A Λ g M η,
-          weightedWaveletL1Norm a L lam uStar ≤ weightedWaveletL1Norm a L lam u := Iff.rfl
+          weightedWaveletL1Norm a L lam uStar ≤ weightedWaveletL1Norm a L lam u := by
+  exact Iff.rfl
 
 /-- Hypothesis space $\mathscr{M}$. -/
 def HypothesisSpace {r N : ℕ} (a : BandIdx r → Filter2D) (L : ℕ)
@@ -583,7 +592,8 @@ theorem mem_hypothesisSpace_iff {r N : ℕ} {a : BandIdx r → Filter2D} {L : �
     {Λ : Finset (Grid N)} {f g : Grid N → ℝ} {M η : ℝ} {u : Grid N → ℝ} :
     u ∈ HypothesisSpace a L lam A Λ f g M η ↔
       weightedWaveletL1Norm a L lam u ≤ weightedWaveletL1Norm a L lam f ∧
-        u ∈ FeasibleSet A Λ g M η := Iff.rfl
+        u ∈ FeasibleSet A Λ g M η := by
+  exact Iff.rfl
 
 /-- If the true image $\mathbf{f}$ is feasible, then $\mathbf{f} \in \mathscr{M}$ and any
 minimizer $\mathbf{u}^{\boldsymbol{\Lambda}}$ belongs to $\mathscr{M}$. -/
@@ -602,6 +612,7 @@ noncomputable def RelaxedHypothesisSpace {N : ℕ} (tvBound M : ℝ) : Set (Grid
 @[simp, grind =]
 theorem mem_relaxedHypothesisSpace_iff {N : ℕ} {tvBound M : ℝ} {u : Grid N → ℝ} :
     u ∈ RelaxedHypothesisSpace tvBound M ↔
-      discreteTV u ≤ tvBound ∧ gridLinfNorm u ≤ M := Iff.rfl
+      discreteTV u ≤ tvBound ∧ gridLinfNorm u ≤ M := by
+  exact Iff.rfl
 
 end Papers.arxiv_2208_10416

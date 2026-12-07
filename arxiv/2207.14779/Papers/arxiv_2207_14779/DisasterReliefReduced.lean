@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Canonical Reduced `MSILP` Embedding of `(HDR^A)` (`Section 4.2`–`4.3`)
 
 This module formalizes the canonical reduced `MSILP` embedding `HDRProgram.toReducedAggMSILP`
-for Castro, Bodur, and Song (`arXiv:2207.14779v1`) under standard Lean axioms:
+for Castro, Bodur, and Song (`arXiv:2207.14779v2`) under standard Lean axioms:
 
 1. **Packing and `unitStageAgg`**: `unitStageAgg`, `HDRProgram.packAggZ`,
    `HDRProgram.unpackAggZ`, and `HDRProgram.liftAggZToUnit` flatten `agg.VarIdx × Fin nL` binary
@@ -45,7 +45,7 @@ for Castro, Bodur, and Song (`arXiv:2207.14779v1`) under standard Lean axioms:
 ## Source correspondence
 
 * `\label{aggregated-HDR}`, `\label{dr_aggre:capacity2}`
-  (`sec-application.tex`, Sections 4.2–4.3 of `arXiv:2207.14779v1`).
+  (`sec-application.tex`, Sections 4.2–4.3 of `arXiv:2207.14779v2`).
 -/
 
 public section

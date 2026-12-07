@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfredo Braunstein, Louise Budzynski,
    Stefano Crotti, Federico Ricci-Tersenghi, "The closest vector problem and the
-   zero-temperature p-spin landscape for lossy compression", arXiv:2207.00504 (v1),
+   zero-temperature p-spin landscape for lossy compression", arXiv:2207.00504 (v2),
    https://arxiv.org/abs/2207.00504, DOI: https://doi.org/10.1103/PhysRevE.106.054101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 # Zero-Temperature 1RSB Cavity Formalism: Legendre Potential and Population Updates
 
 This module formalizes parts 1-2 of the zero-temperature 1-step Replica Symmetry Breaking (1RSB)
-cavity formalism (`arXiv:2207.00504v1`, Appendix B.2 `(274)-(308)`) under standard Lean axioms
+cavity formalism (`arXiv:2207.00504v2`, Appendix B.2 `(274)-(308)`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Zero-`T` 1RSB Legendre potential and complexity (`(274)-(279)`)**: `zeroTLegendreSup1RSB`,

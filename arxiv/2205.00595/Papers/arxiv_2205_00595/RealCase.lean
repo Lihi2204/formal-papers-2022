@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -17,7 +17,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Subdivision.Stellar.Ho
 # The Real Case: Trisecting $\mathbb{R}\mathbb{P}^2$ and $\mathbb{R}\mathbb{P}^2_6$
 
 Formalization of Section 2 ("The Real Case") of Richard Evan Schwartz, *Trisecting the
-$9$-vertex complex projective plane* (`arXiv:2205.00595v1`, lines 263–324):
+$9$-vertex complex projective plane* (`arXiv:2205.00595v4`, lines 263–324):
 * Smooth trisection of $\mathbb{R}\mathbb{P}^2$: `betaReal`, `betaRealSquareHomeomorph`,
   `betaReal12Homeomorph`, `betaReal13Homeomorph`, `betaReal23Homeomorph`, `betaReal123_ncard`,
   `sigmaReal`, `sigmaRealLit` (`= sigmaReal.symm`).

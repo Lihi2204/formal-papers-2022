@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2205.10908"
     source_category: "arxiv"
     arxiv: "2205.10908"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-05-22"
     updated_date: "2023-10-24"
     doi: "10.1553/etna_vol58s101"

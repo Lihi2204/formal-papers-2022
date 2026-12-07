@@ -23,22 +23,22 @@ This module formalizes the Appendix of Ariel Caticha, *Entropic Dynamics and Qua
 inference from the Entropic Dynamics factorization $p(k \mid \mathcal{M}, \mathcal{P}) =
 p(k \mid \mathcal{M}, \psi, \pi)$:
 
-1. **Direct measurement of position (`Eqs. (32)–(33)`, )**:
+1. **Direct measurement of position (`Eqs. (32)–(33)`)**:
    `directMeasurementJointDensity` ($|\psi(x_i)|^2 |\langle s_k \mid \psi \rangle|^2$) and
    `integral_directMeasurementJointDensity` showing that marginalizing over $x_i \in \mathcal{X}$
    recovers $|\langle s_k \mid \psi \rangle|^2$.
-2. **Indirect (von Neumann) measurement marginalization (`Eqs. (34)–(36)`, )**:
+2. **Indirect (von Neumann) measurement marginalization (`Eqs. (34)–(37)`)**:
    `indirectMeasurementJointDensity`
    ($\int d^{3N}x_i\,d^dX_i\,|\psi(x_i)\pi(X_i)|^2 |\langle s_k \mid \psi \rangle|^2 N_X^2
    e^{-\|X_f - \alpha_k \hat{u}\|^2/(2\sigma_\pi^2)}$), its exact evaluation
    `indirectMeasurementJointDensity_eq`, and pointer marginalization
    `integral_indirectMeasurementJointDensity` recovering $|\langle s_k \mid \psi \rangle|^2$.
-3. **Bayesian posterior inference for eigenvalues (`\tag{(35)}`, `\tag{(36)}`)**:
+3. **Bayesian posterior inference for eigenvalues (`Eqs. (35)–(36)` [manual tags])**:
    `bayesEigenvaluePosterior` ($p(\alpha_k \mid \mathcal{M}, \mathcal{P}, X_f)$),
    normalization-factor cancellation `bayesEigenvaluePosterior_eq_ratio_of_pos`, upper bound
    `bayesEigenvaluePosterior_le_one`, and unit sum normalization
    `tsum_bayesEigenvaluePosterior_eq_one`.
-4. **Strong-measurement Bayesian concentration limit (`\tag{(37)}`)**:
+4. **Strong-measurement Bayesian concentration limit (`Eq. (37)` [manual tag])**:
    Explicit tail bound `one_add_tail_inv_le_bayesEigenvaluePosterior` and sharp limit
    `tendsto_bayesEigenvaluePosterior_nhdsGT_zero` proving
    $$\lim_{\sigma_\pi \to 0^+} p(\alpha_k \mid \mathcal{M}, \mathcal{P}, X_f) = 1$$
@@ -48,14 +48,14 @@ p(k \mid \mathcal{M}, \psi, \pi)$:
 ## Source correspondence
 
 Corresponds to `main.tex`, Appendix (lines 707–785):
-- Equations (32)–(33) (, lines 716–725): `directMeasurementJointDensity`,
+- Equations (32)–(33) (lines 716–725): `directMeasurementJointDensity`,
   `integral_directMeasurementJointDensity`.
-- Equations (34)–(36) (, lines 733–757): `indirectMeasurementJointDensity`,
+- Equations (34)–(37) (lines 733–757): `indirectMeasurementJointDensity`,
   `indirectMeasurementJointDensity_eq`, `integral_indirectMeasurementJointDensity`.
-- Equations `(35)`–`(36)` (lines 766–775): `bayesEigenvaluePosterior`,
+- Equations (35)–(36) (manual tags, lines 766–775): `bayesEigenvaluePosterior`,
   `bayesEigenvaluePosterior_nonneg`, `bayesEigenvaluePosterior_eq_ratio_of_pos`,
   `bayesEigenvaluePosterior_le_one`, `tsum_bayesEigenvaluePosterior_eq_one`.
-- Equation `(37)` (lines 777–785): `one_add_tail_inv_le_bayesEigenvaluePosterior`,
+- Equation (37) (manual tag, lines 777–785): `one_add_tail_inv_le_bayesEigenvaluePosterior`,
   `tendsto_bayesEigenvaluePosterior_nhdsGT_zero`.
 
 ## Formalization notes
@@ -64,7 +64,7 @@ Equations `(34)`–`(37)` in the Appendix inherit the $d$-dimensional Gaussian n
 unit-vector shift conventions established in Section 4 (`VonNeumannMeasurement.lean`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Topology
 open scoped InnerProductSpace Real
@@ -88,6 +88,7 @@ private lemma norm_sq_configL2_eq_integral {N : ℕ} (ψ : ConfigL2Space N) :
 `main.tex:717–719`):
 $$p(\lambda_i \mid \mathcal{M}, \mathcal{P})\, p(k \mid \mathcal{M}, \mathcal{P}, \lambda_i) =
 |\psi(x_i)|^2 |\langle s_k \mid \psi \rangle|^2.$$ -/
+@[expose]
 noncomputable def directMeasurementJointDensity {N : ℕ} (ψ s_k : ConfigL2Space N)
     (x_i : ConfigSpace N) : ℝ :=
   ‖ψ x_i‖ ^ 2 * ‖⟪s_k, ψ⟫_ℂ‖ ^ 2
@@ -99,7 +100,7 @@ lemma directMeasurementJointDensity_def {N : ℕ} (ψ s_k : ConfigL2Space N)
   rfl
 
 /-- Marginalization of direct position measurement over initial configuration $x_i \in \mathcal{X}$
-recovers the Born probability $|\langle s_k \mid \psi \rangle|^2$ (`Eq. (33)`, ,
+recovers the Born probability $|\langle s_k \mid \psi \rangle|^2$ (`Eq. (33)`,
 `main.tex:723–724`). -/
 theorem integral_directMeasurementJointDensity {N : ℕ} {ψ : ConfigL2Space N}
     (hψ : QuantumInformation.IsNormalizedState ψ) (s_k : ConfigL2Space N) :
@@ -108,11 +109,12 @@ theorem integral_directMeasurementJointDensity {N : ℕ} {ψ : ConfigL2Space N}
   simp_rw [directMeasurementJointDensity_def, integral_mul_const, ← norm_sq_configL2_eq_integral ψ]
   rw [hψ, one_pow, one_mul]
 
-/-- Joint ontic–outcome probability density for an indirect (von Neumann) measurement (`Eq. (35)`,
+/-- Joint ontic–outcome probability density for an indirect (von Neumann) measurement (`Eq. (36)`,
 `main.tex:746–748`):
 $$p(\alpha_k, X_f \mid \mathcal{M}, \mathcal{P}) = \int d^{3N}x_i\,d^d X_i\,
 |\psi(x_i)|^2 |\pi(X_i)|^2 |\langle s_k \mid \psi \rangle|^2 N_X^2
 e^{-\|X_f - \alpha_k \hat{u}\|^2 / (2\sigma_\pi^2)}.$$ -/
+@[expose]
 noncomputable def indirectMeasurementJointDensity {N d : ℕ} (ψ : ConfigL2Space N)
     (phi : PointerL2 d) (c_k : ℂ) (α_k : ℝ) (u : PointerSpace d) (σ : ℝ)
     (X_f : PointerSpace d) : ℝ :=
@@ -133,7 +135,7 @@ lemma indirectMeasurementJointDensity_def {N d : ℕ} (ψ : ConfigL2Space N)
   rfl
 
 /-- Evaluation of `indirectMeasurementJointDensity` for normalized system and pointer states
-(`Eq. (35)`, `main.tex:750–751`):
+(`Eq. (36)`, `main.tex:750–751`):
 $$p(\alpha_k, X_f \mid \mathcal{M}, \mathcal{P}) =
 |\langle s_k \mid \psi \rangle|^2 N_X^2 e^{-\|X_f - \alpha_k \hat{u}\|^2 / (2\sigma_\pi^2)}.$$ -/
 theorem indirectMeasurementJointDensity_eq {N d : ℕ} {ψ : ConfigL2Space N}
@@ -152,7 +154,7 @@ theorem indirectMeasurementJointDensity_eq {N d : ℕ} {ψ : ConfigL2Space N}
 
 /-- Marginalizing `indirectMeasurementJointDensity` over the final pointer position
 $X_f \in \mathbb{R}^d$ recovers the quantum Born probability $|\langle s_k \mid \psi \rangle|^2$
-(`Eq. (36)`, , `main.tex:755`). -/
+(`Eq. (37)`, `main.tex:755`). -/
 theorem integral_indirectMeasurementJointDensity {N d : ℕ} {ψ : ConfigL2Space N}
     (hψ : QuantumInformation.IsNormalizedState ψ) {phi : PointerL2 d}
     (hphi : QuantumInformation.IsNormalizedState phi) (c_k : ℂ) (α_k : ℝ)
@@ -167,11 +169,12 @@ end DirectAndIndirectMarginalization
 section BayesianEigenvalueInference
 
 /-- Bayesian posterior probability $p(\alpha_k \mid \mathcal{M}, \mathcal{P}, X_f)$ of inferring
-eigenvalue $\alpha_k$ given observed final pointer position $X_f$ (`\tag{(35)}`–`\tag{(36)}`,
+eigenvalue $\alpha_k$ given observed final pointer position $X_f$ (`Eqs. (35)–(36)` [manual tags],
 `main.tex:766–775`):
 $$p(\alpha_k \mid \mathcal{M}, \mathcal{P}, X_f) =
 \frac{|c_k|^2 N_X^2 e^{-\|X_f - \alpha_k \hat{u}\|^2 / (2\sigma_\pi^2)}}{
 \sum_{k'} |c_{k'}|^2 N_X^2 e^{-\|X_f - \alpha_{k'} \hat{u}\|^2 / (2\sigma_\pi^2)}}.$$ -/
+@[expose]
 noncomputable def bayesEigenvaluePosterior {κ : Type*} (c : κ → ℂ) (α : κ → ℝ)
     {d : ℕ} (u : PointerSpace d) (σ : ℝ) (X_f : PointerSpace d) (k : κ) : ℝ :=
   (‖c k‖ ^ 2 * ((2 * Real.pi * σ ^ 2) ^ (-(d : ℝ) / 2) *
@@ -195,7 +198,7 @@ lemma bayesEigenvaluePosterior_nonneg {κ : Type*} (c : κ → ℂ) (α : κ →
   exact div_nonneg (by positivity) (vonNeumannPointerDensity_nonneg c α u σ X_f)
 
 /-- Cancellation of the common Gaussian prefactor $N_X^2 = (2\pi\sigma_\pi^2)^{-d/2} > 0$ in
-`bayesEigenvaluePosterior` (`\tag{(36)}`, `main.tex:771–774`). -/
+`bayesEigenvaluePosterior` (`Eq. (36)` [manual tag], `main.tex:771–774`). -/
 theorem bayesEigenvaluePosterior_eq_ratio_of_pos {κ : Type*} (c : κ → ℂ) (α : κ → ℝ)
     {d : ℕ} (u : PointerSpace d) {σ : ℝ} (hσ : 0 < σ) (X_f : PointerSpace d) (k : κ) :
     bayesEigenvaluePosterior c α u σ X_f k =
@@ -245,7 +248,7 @@ theorem bayesEigenvaluePosterior_le_one {κ : Type*} (c : κ → ℂ)
     (hsum.le_tsum k (fun _ _ ↦ by positivity))
     (tsum_nonneg fun _ ↦ by positivity)
 
-/-- Normalization of the Bayesian eigenvalue posterior (`\tag{(36)}`):
+/-- Normalization of the Bayesian eigenvalue posterior (`Eq. (36)` [manual tag]):
 $$\sum_k p(\alpha_k \mid \mathcal{M}, \mathcal{P}, X_f) = 1$$
 whenever the marginal pointer density at $X_f$ is nonzero. -/
 theorem tsum_bayesEigenvaluePosterior_eq_one {κ : Type*} (c : κ → ℂ) (α : κ → ℝ)
@@ -255,7 +258,7 @@ theorem tsum_bayesEigenvaluePosterior_eq_one {κ : Type*} (c : κ → ℂ) (α :
   simp_rw [bayesEigenvaluePosterior_def, tsum_div_const, ← vonNeumannPointerDensity_def,
     div_self hden]
 
-/-- Quantitative strong-measurement lower bound (`\tag{(37)}`, `main.tex:777–785`):
+/-- Quantitative strong-measurement lower bound (`Eq. (37)` [manual tag], `main.tex:777–785`):
 if $|c_k| > 0$, $\hat{u}$ is a unit vector (`‖u‖ = 1`), all distinct eigenvalues $\alpha_j$
 ($j \ne k$) satisfy $|\alpha_j - \alpha_k| \ge \Delta > 0$, and $X_f$ lies within $\Delta / 4$ of
 $\alpha_k \hat{u}$, then for every $\sigma > 0$,
@@ -335,7 +338,7 @@ theorem one_add_tail_inv_le_bayesEigenvaluePosterior {κ : Type*} (c : κ → �
   have hden_pos : 0 < 1 + ∑' j, ratio j := by linarith
   exact inv_anti₀ hden_pos (add_le_add_right hsum_bound 1)
 
-/-- Strong-measurement Bayesian limit (`\tag{(37)}`, `main.tex:777–785`):
+/-- Strong-measurement Bayesian limit (`Eq. (37)` [manual tag], `main.tex:777–785`):
 as the pointer resolution width $\sigma_\pi \to 0^+$, whenever $|c_k| > 0$, $\hat{u}$ is a unit
 pointer vector, eigenvalues have positive spectral gap $\Delta > 0$ around $\alpha_k$, and
 $X_f$ lies within $\Delta / 4$ of $\alpha_k \hat{u}$,

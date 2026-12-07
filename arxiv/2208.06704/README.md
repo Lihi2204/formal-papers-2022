@@ -1,5 +1,7 @@
 # On a Conjecture of R. M. Murty and V. K. Murty (`arXiv:2208.06704v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains an unconditional, `sorry`-free Lean 4 formalization of Yuchen Ding's paper
 *On a conjecture of R. M. Murty and V. K. Murty* (`arXiv:2208.06704v1`), verified in Lean with
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero custom axioms.

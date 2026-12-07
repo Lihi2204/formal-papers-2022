@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2210_00462.Defs
-public import Papers.arxiv_2210_00462.ContinuityPDE
-public import Papers.arxiv_2210_00462.AppendixCalculus
+
+import Papers.arxiv_2210_00462.AppendixCalculus
+import Papers.arxiv_2210_00462.ContinuityPDE
 
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Convex.Integral
@@ -25,7 +26,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Continuous-Time Convergence Rates of the $\beta$-SVGD Flow
 
 Continuous-time convergence theory of the $\beta$-SVGD flow from *Improved Stein Variational
-Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter
+Gradient Descent with Importance Weights* (`arXiv:2210.00462v3`, Lukang Sun and Peter
 Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
@@ -33,20 +34,17 @@ Richtárik), proved under standard Lean axioms.
 * `hasDerivAt_exp_mul_renyiDiv_betaSVGDFlow`, `hasDerivAt_klDiv_betaSVGDFlow`: time-derivative
   identities along the $\beta$-SVGD continuity equation for $\beta > -1, \beta \ne 0$ and
   $\beta = 0$.
-* `betaSVGDFlow_steinFisher_rate`, `betaSVGDFlow_neg_half_rate`: Theorem 1
-  (`\label{thm:betaflow}`, `\label{eq:mainresults}`), Footnote 1, and the $\beta = -1/2$
-  convergence rate $4/T$.
+* `betaSVGDFlow_steinFisher_rate`, `betaSVGDFlow_neg_half_rate`: Theorem 1 (Eq. (14)),
+  Footnote 1, and the $\beta = -1/2$ convergence rate $4/T$.
 * `subcrit_moment_ge_one`, `hasDerivAt_subcrit_betaSVGDFlow`, `betaSVGDFlow_subcrit_rate`,
-  `betaSVGDFlow_neg_one_rate`, `tendsto_subcrit_rate_neg_one`: Remark 1 (`\label{rmk:111}`)
-  subcritical convergence rates for $\beta < -1$ and $\beta = -1$ and the limit $\beta \to -1^-$.
+  `betaSVGDFlow_neg_one_rate`, `tendsto_subcrit_rate_neg_one`: Remark 1 subcritical
+  convergence rates for $\beta < -1$ and $\beta = -1$ and the limit $\beta \to -1^-$.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:228-273` (`\label{def:betaflow}`, `\label{thm:betaflow}`,
-  `\label{eq:mainresults}`, Footnote 1, `\label{rmk:111}`): $\beta$-SVGD flow, Theorem 1, and
-  Remark 1.
-* `iclr2023_conference.tex:529-579` (`\label{apdx:lemmas}`, `\label{eq:ooo}`): proofs of
-  Theorem 1 and Remark 1.
+* `iclr2023_conference.tex:228-273` (Definition 4, Theorem 1, Eq. (14), Footnote 1, Remark 1):
+  $\beta$-SVGD flow, Theorem 1, and Remark 1.
+* `iclr2023_conference.tex:529-579` (Appendix B, Eq. (28)): proofs of Theorem 1 and Remark 1.
 -/
 
 public section
@@ -104,7 +102,7 @@ private lemma min_le_avg_of_continuousOn
   rw [one_div, inv_mul_eq_div, le_div_iff₀' hT]
   exact hle
 
-/-- Theorem 1 core differential identity (`\label{eq:ooo}`, `iclr2023_conference.tex:538-540`):
+/-- Theorem 1 core differential identity (Eq. (28), `iclr2023_conference.tex:538-540`):
 along the $\beta$-SVGD flow with $\beta > -1, \beta \ne 0$,
 $\frac{d}{dt} e^{\beta D_{\beta+1}(\rho_t \mid \pi)} =
 -\beta(\beta+1) I_{\mathrm{Stein}}(\rho_t \mid \pi)$. -/
@@ -206,7 +204,7 @@ theorem hasDerivAt_klDiv_betaSVGDFlow {d : ℕ}
     simpa only [Real.rpow_zero, one_mul] using h0
   exact heq ▸ hd
 
-/-- Theorem 1 (`\label{thm:betaflow}`, `\label{eq:mainresults}`, Footnote 1,
+/-- Theorem 1 (Eq. (14), Footnote 1,
 `iclr2023_conference.tex:238-260, 529-560`): time-averaged and minimum Stein Fisher information
 bounds along the $\beta$-SVGD continuity equation over $[0, T]$ for $\beta > -1$, covering
 $\beta > 0$, $\beta = 0$, $\beta \in (-1, 0)$, and the sharp Footnote 1 bound. -/
@@ -223,7 +221,6 @@ theorem betaSVGDFlow_steinFisher_rate {d : ℕ}
     (hv_diff : ContDiffOn ℝ 1 (Function.uncurry fun t ↦ betaSVGDFlow k β (ρ t) π)
       (Ioo a b ×ˢ univ))
     (hI_cont : ContinuousOn (fun t ↦ steinFisherInfo k (ρ t) π) (Icc 0 T))
-    (hI_nonneg : ∀ t ∈ Icc 0 T, 0 ≤ steinFisherInfo k (ρ t) π)
     (hk_int : ∀ t₀ ∈ Icc 0 T, ∀ x, Integrable (fun y ↦ k x y • logRatioGrad (ρ t₀) π y)
       (densityMeasure (ρ t₀)))
     (hk_prod : ∀ t₀ ∈ Icc 0 T,
@@ -294,16 +291,18 @@ theorem betaSVGDFlow_steinFisher_rate {d : ℕ}
   · intro hβ_ne
     have hβ1_pos : 0 < β + 1 := by linarith
     have hββ1_ne : β * (β + 1) ≠ 0 := mul_ne_zero hβ_ne hβ1_pos.ne'
-    have hI_nonneg_int : 0 ≤ ∫ t in (0 : ℝ)..T, steinFisherInfo k (ρ t) π :=
-      intervalIntegral.integral_nonneg hT.le fun t ht ↦ hI_nonneg t ht
-    have habs_eq : |β * (β + 1)| * ∫ t in (0 : ℝ)..T, steinFisherInfo k (ρ t) π =
+    have habs_le : |β * (β + 1)| * ∫ t in (0 : ℝ)..T, steinFisherInfo k (ρ t) π ≤
         |Real.exp (β * (InformationTheory.renyiDiv (ENNReal.ofReal (β + 1))
             (densityMeasure (ρ 0)) (densityMeasure π)).toReal) -
           Real.exp (β * (InformationTheory.renyiDiv (ENNReal.ofReal (β + 1))
             (densityMeasure (ρ T)) (densityMeasure π)).toReal)| := by
-      rw [← abs_of_nonneg hI_nonneg_int, ← abs_mul, hmul_eq hβ_ne]
+      calc |β * (β + 1)| * ∫ t in (0 : ℝ)..T, steinFisherInfo k (ρ t) π
+          ≤ |β * (β + 1)| * |∫ t in (0 : ℝ)..T, steinFisherInfo k (ρ t) π| :=
+            mul_le_mul_of_nonneg_left (le_abs_self _) (abs_nonneg _)
+        _ = |β * (β + 1) * ∫ t in (0 : ℝ)..T, steinFisherInfo k (ρ t) π| := (abs_mul _ _).symm
+        _ = _ := by rw [hmul_eq hβ_ne]
     rw [one_div, inv_mul_eq_div, div_le_div_iff₀ hT (mul_pos hT (abs_pos.2 hββ1_ne))]
-    nlinarith [habs_eq]
+    nlinarith [habs_le]
   · intro hβ_pos
     set D0 := Real.exp (β * (InformationTheory.renyiDiv (ENNReal.ofReal (β + 1))
       (densityMeasure (ρ 0)) (densityMeasure π)).toReal)
@@ -369,7 +368,6 @@ theorem betaSVGDFlow_neg_half_rate {d : ℕ}
     (hv_diff : ContDiffOn ℝ 1 (Function.uncurry fun t ↦ betaSVGDFlow k (-(1 / 2 : ℝ)) (ρ t) π)
       (Ioo a b ×ˢ univ))
     (hI_cont : ContinuousOn (fun t ↦ steinFisherInfo k (ρ t) π) (Icc 0 T))
-    (hI_nonneg : ∀ t ∈ Icc 0 T, 0 ≤ steinFisherInfo k (ρ t) π)
     (hk_int : ∀ t₀ ∈ Icc 0 T, ∀ x, Integrable (fun y ↦ k x y • logRatioGrad (ρ t₀) π y)
       (densityMeasure (ρ t₀)))
     (hk_prod : ∀ t₀ ∈ Icc 0 T,
@@ -389,7 +387,7 @@ theorem betaSVGDFlow_neg_half_rate {d : ℕ}
       steinFisherInfo k (ρ t₀) π ≤ 4 / T) ∧
     (1 / T) * ∫ t in (0 : ℝ)..T, steinFisherInfo k (ρ t) π ≤ 4 / T := by
   have hrate := betaSVGDFlow_steinFisher_rate (k := k) (ρ := ρ) (π := π) hT hsub
-    (by norm_num : (-1 : ℝ) < -(1 / 2 : ℝ)) hρ_prob hπ hce hρ_diff hv_diff hI_cont hI_nonneg
+    (by norm_num : (-1 : ℝ) < -(1 / 2 : ℝ)) hρ_prob hπ hce hρ_diff hv_diff hI_cont
     hk_int hk_prod (fun h ↦ by norm_num at h)
     (fun _ t₀ ht₀ ↦ by
       obtain ⟨s, B, hs, hsub_s, hB, hle⟩ := hdom t₀ ht₀
@@ -439,7 +437,7 @@ theorem subcrit_moment_ge_one {d : ℕ}
   rw [hf_exp, Real.one_rpow] at hj
   exact hj
 
-/-- Remark 1 (`\label{rmk:111}`, `iclr2023_conference.tex:563-566`): subcritical exponential
+/-- Remark 1 (`iclr2023_conference.tex:563-566`): subcritical exponential
 moment derivative for $\beta < -1$:
 $\frac{d}{dt} \int (\pi/\rho_t)^{-\beta}\, d\rho_t =
 -\beta(\beta+1) I_{\mathrm{Stein}}(\rho_t \mid \pi)$. -/
@@ -502,7 +500,7 @@ theorem hasDerivAt_subcrit_betaSVGDFlow {d : ℕ}
   refine (hI_deriv.congr_of_eventuallyEq hev_eq).congr_deriv ?_
   ring
 
-/-- Remark 1 (`\label{rmk:111}`, `iclr2023_conference.tex:267-273, 561-579`): subcritical
+/-- Remark 1 (`iclr2023_conference.tex:267-273, 561-579`): subcritical
 convergence rate for $\beta < -1$ along the $\beta$-SVGD continuity equation, proving both the
 sharp bound $(e^{(-\beta - 1) D_{-\beta}(\pi \mid \rho_0)} - 1) / |T \beta (\beta + 1)|$ and
 the printed bound $e^{(-\beta - 1) D_{-\beta}(\pi \mid \rho_0)} / |T \beta (\beta + 1)|$. -/

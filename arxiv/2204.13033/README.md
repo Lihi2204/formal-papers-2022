@@ -1,9 +1,11 @@
 # Hypocoercivity and Hypocontractivity Concepts for Linear Dynamical Systems
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three minor hypothesis discrepancies identified while formalizing the compiled
-source `AAM-2022-HCIndex_rev.tex` (`arXiv:2204.13033v2`). In each case, the module listed below
+source `AAM-2022-HCIndex_rev.tex` (`arXiv:2204.13033v3`). In each case, the module listed below
 includes a machine-checked counterexample to the literal statement together with a proof of the
 sharp amended theorem under standard Lean axioms.
 
@@ -91,7 +93,7 @@ sharp amended theorem under standard Lean axioms.
 - **Title**: *Hypocoercivity and hypocontractivity concepts for linear dynamical systems*
 - **Author(s)**: Franz Achleitner, Anton Arnold, Volker Mehrmann
 - **Copyright**: Copyright © 2022 Franz Achleitner, Anton Arnold, Volker Mehrmann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.13033 (`arXiv:2204.13033v2`, `AAM-2022-HCIndex_rev.tex`); DOI: https://doi.org/10.13001/ela.2023.7531; arXiv math.DS (2022)
+- **Source**: https://arxiv.org/abs/2204.13033 (`arXiv:2204.13033v3`, `AAM-2022-HCIndex_rev.tex`); DOI: https://doi.org/10.13001/ela.2023.7531; arXiv math.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Code License**: Apache License 2.0 (Apache-2.0) (https://www.apache.org/licenses/LICENSE-2.0)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -99,7 +101,7 @@ sharp amended theorem under standard Lean axioms.
 
 ## Scope & Foundations
 
-This directory formalizes `arXiv:2204.13033v2` (`AAM-2022-HCIndex_rev.tex`) in Lean 4 inside
+This directory formalizes `arXiv:2204.13033v3` (`AAM-2022-HCIndex_rev.tex`) in Lean 4 inside
 `namespace Papers.arxiv_2204_13033`. All definitions, lemmas, propositions, theorems,
 corollaries, concrete examples, and Appendix A staircase constructions are proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or
@@ -113,7 +115,7 @@ throughout: `Matrix n n ℂ`, `Matrix n n ℝ`, `EuclideanSpace ℂ n`, `Matrix.
 `LinearMap.singularValues`, `spectrum ℂ`, and `spectralRadius ℂ`.
 
 Three minor hypothesis omissions in Proposition 2.12(b), Lemma A.1, and Lemma A.2 of
-`arXiv:2204.13033v2` are documented in `## Formalization Notes` together with machine-checked `2 × 2`
+`arXiv:2204.13033v3` are documented in `## Formalization Notes` together with machine-checked `2 × 2`
 counterexamples to the literal statements and proofs of the sharp amended theorems.
 
 ## Section-to-Module Mapping

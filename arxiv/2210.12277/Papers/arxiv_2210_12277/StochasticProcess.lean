@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyu Jiang, Jason Xu, "The Stochastic
-   Proximal Distance Algorithm", arXiv:2210.12277 (v1), https://arxiv.org/abs/2210.12277.
+   Proximal Distance Algorithm", arXiv:2210.12277 (v4), https://arxiv.org/abs/2210.12277.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,11 +25,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Probability.ConditionalExpectation
 
 /-!
-# Stochastic Proximal Distance Process, Filtration, and Bias Witness (`arXiv:2210.12277v1`)
+# Stochastic Proximal Distance Process, Filtration, and Bias Witness (`arXiv:2210.12277v4`)
 
 Stochastic iterate recursion, uniform i.i.d. index sampling, natural filtration, finite-range
 measurability and integrability, conditional-expectation averaging identities, and the biased
-implicit-gradient witness for *The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v1`).
+implicit-gradient witness for *The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v4`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ implicit-gradient witness for *The Stochastic Proximal Distance Algorithm* (`arX
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.12277v1`):
+Read against `main.tex` (`arXiv:2210.12277v4`):
 
 * `\label{imp_update_1st}` & Algorithm `\label{stoalgo}`: `spdIterate`, `IsUniformIIDSampling`,
   `integral_comp_uniform`.

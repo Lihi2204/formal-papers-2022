@@ -1,5 +1,7 @@
 # $k^{\text{th}}$ Order Slant Hankel Operators on the Polydisk
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of M. P. Singh and Oinam Nilbir Singh, *"$k^{\text{th}}$ order Slant Hankel Operators on the Polydisk"* (`arXiv:2202.09366v1`, submitted 2022-02-18; DOI `10.1063/5.0137024`).
 
 ## Formalization Notes

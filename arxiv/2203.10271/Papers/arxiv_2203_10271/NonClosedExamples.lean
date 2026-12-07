@@ -40,7 +40,7 @@ import TauCeti.Algebra.Lie.Solvable.Derived
 # Non-Closed Real Counterexamples in $\mathfrak{sl}_2(\mathbb{R})$ and $\mathbb{R}^2$
 
 This module formalizes the two concrete counterexamples over $\mathbb{R}$ from
-V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271v1`),
+V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271`),
 illustrating the failure of conjugacy of maximal toric subalgebras and uniqueness of maximal
 solvable extensions over non-algebraically-closed fields:
 
@@ -81,9 +81,9 @@ solvable extensions over non-algebraically-closed fields:
 
 ## Source correspondence
 
-* Introduction of Gorbatsevich (`arXiv:2203.10271v1`): non-conjugate compact and split
+* Introduction of Gorbatsevich (`arXiv:2203.10271`): non-conjugate compact and split
   1-dimensional toric subalgebras of $\mathfrak{sl}_2(\mathbb{R})$.
-* Section 3 of Gorbatsevich (`arXiv:2203.10271v1`): non-isomorphic maximal solvable extensions
+* Section 3 of Gorbatsevich (`arXiv:2203.10271`): non-isomorphic maximal solvable extensions
   $(\mathfrak{so}(2) \oplus \mathbb{R}) + \mathbb{R}^2$ and $\mathbb{R}^2 + \mathbb{R}^2$ of
   $N = \mathbb{R}^2$ over $\mathbb{R}$.
 

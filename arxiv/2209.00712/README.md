@@ -1,5 +1,7 @@
 # Formalization of arXiv:2209.00712v2 — *Lattice Size in Higher Dimension*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Abdulrahman Alajmi, Sayok Chakravarty, Zachary Kaplan, and Jenya Soprunova, *Lattice Size in Higher Dimension*, Involve 17 (2024), 153–162 ([arXiv:2209.00712](https://arxiv.org/abs/2209.00712), `arXiv:2209.00712v2`)
 - **Source**: `ls-dim-d.tex`
 - **Root umbrella**: `Papers/arxiv_2209_00712.lean` (`Papers.arxiv_2209_00712`)

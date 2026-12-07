@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Dębski, Jarosław Grytczuk,
-   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507,
-   https://arxiv.org/abs/2209.08507, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507v1,
+   https://arxiv.org/abs/2209.08507v1, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -11,9 +11,9 @@ module
 -/
 
 public import PaperLib.Topology.JordanCurve.PlanarGraph.Basic
-public import Papers.arxiv_2209_08507.Defs
 public import Papers.arxiv_2209_08507.DyadicGraphs
 
+import Papers.arxiv_2209_08507.Defs
 import PaperLib.Combinatorics.FrameworkGlobalRigidity.SphereTriangulation
 import PaperLib.Combinatorics.GraphMinor.GridForcing.MinorPacking
 import PaperLib.Combinatorics.StructuralDecomposition.FourColor
@@ -23,7 +23,7 @@ import Mathlib.Data.Finset.Sort
 # Oriented Dyadic Coloring Bounds and the Four-Color Dyadic Subword Theorem
 
 This module formalizes Section 3 ("Final remarks") of Michał Dębski, Jarosław Grytczuk, and
-Bartłomiej Pawlik, *"Extensions and reductions of square-free words"* (`arXiv:2209.08507`):
+Bartłomiej Pawlik, *"Extensions and reductions of square-free words"* (`arXiv:2209.08507v1`):
 
 1. **Directed square-free colorings of $D^*$**: `IsDirectedDyadicSquareFreeColoring`,
    `HasDirectedDyadicSquareFreeColoring`, the upper bound $k \le 12$
@@ -53,7 +53,7 @@ Bartłomiej Pawlik, *"Extensions and reductions of square-free words"* (`arXiv:2
 
 ## Source correspondence
 
-Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507`):
+Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507v1`):
 * Section 3, lines 335–339: $D^*$, `k ≤ 12` upper bound, and `5 ≤ k` lower bound.
 * Section 3, lines 347–350: $\mathbb{D}_n$ (`dyadicFourColorWords`) and $W_A$ (`subwordAlong`).
 * Section 3, lines 351–353 (Theorem): `exists_dyadicFourColorWord_subword`.

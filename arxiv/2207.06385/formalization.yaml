@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2207.06385"
-  description: "Lean 4 formalization of \"Unit Reducible Fields and Perfect Unary Forms\" (arXiv:2207.06385v1, 2022)."
+  description: "Lean 4 formalization of \"Unit Reducible Fields and Perfect Unary Forms\" (arXiv:2207.06385v2, 2022)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -21,10 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2207.06385v1"
+    url: "https://arxiv.org/abs/2207.06385v2"
     source_category: "arxiv"
     arxiv: "2207.06385"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.5802/jtnb.1267"
 
 related_formalizations:

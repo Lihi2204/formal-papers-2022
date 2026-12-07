@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Geometry.Euclidean.Angle.Sphere
 
 This module formalizes the foundational definitions and invariants for convex cyclic quadrilaterals
 from Richard Evan Schwartz's *Conway's Nightmare: Brahmagupta and Butterflies*
-(`arXiv:2201.07743v1`, `brahma.tex` lines 54--74 and 166--178, Figure `pic3.eps`):
+(`arXiv:2201.07743v4`, `brahma.tex` lines 54--74 and 166--178, Figure `pic3.eps`):
 
 * **Convex cyclic quadrilaterals (`IsConvexCyclicQuad`)**: a `4`-gon
   `Q : Polygon (EuclideanSpace ℝ (Fin 2)) 4` that is strictly positively convex

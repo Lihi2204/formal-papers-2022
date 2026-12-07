@@ -1,5 +1,7 @@
 # Distribution of Rooks on a Chessboard Representing a Latin Square Partitioned by a Subsystem (Part 1)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Béla Jónás**, *"Distribution of rooks on a chess-board representing a Latin square partitioned by a subsystem (Part 1.)"*, `arXiv:2208.04113v2` (*Ann. Univ. Sci. Budapest. Sect. Math.* **65** (2022), 43–68). All sound definitions, remarks, theorems, and corollaries across Sections 1–6 are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); Section 4, Corollary 4.41 (`arXiv:2208.04113v2`) is refuted as stated for $d \ge 3$ by `Papers.arxiv_2208_04113.not_forall_brickLayer_pos_of_isLarge` and replaced by two sharp repaired theorems (with zero omitted downstream results; see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution

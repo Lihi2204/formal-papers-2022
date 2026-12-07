@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # Illustrative Flat MIMO Processes: Digraph Path Covers, Structural Index, and Disconnected Regions
 
 Formalization of the two supplementary mathematical models in Baader, Althaus, Bardow, and Dahmen
-(`arXiv:2205.14598v1`), proved under standard Lean axioms: (1) Example `(E)` (`supplement.tex`
+(`arXiv:2205.14598v3`), proved under standard Lean axioms: (1) Example `(E)` (`supplement.tex`
 Section 1), proving exact Jacobian influence digraph edges, path-cover failure for `(x₁, x₂)` and
 disjoint cover for `(x₃, x₂)`, Table S2 `6 × 6` structural solvability and Jacobian determinant
 `-9`, and flatness of orders `(2, 0)`; and (2) Illustrative Model `(IM)` (`supplement.tex`
@@ -40,45 +40,45 @@ and the two-disconnected-intervals (`FR1 ∪ FR2`) vs. single-interval and binar
 
 ## Main declarations
 
-- **Example `(E)`**: `Papers.«arxiv-2205.14598».exampleEVecField`,
-  `Papers.«arxiv-2205.14598».exampleEForwardFlatMap`,
-  `Papers.«arxiv-2205.14598».exampleEInfluenceDigraph`,
-  `Papers.«arxiv-2205.14598».exampleEInfluenceDigraph_adj_iff`,
-  `Papers.«arxiv-2205.14598».exampleE_candidate1_no_pathCover`,
-  `Papers.«arxiv-2205.14598».exampleE_candidate2_has_pathCover`,
-  `Papers.«arxiv-2205.14598».exampleEProlongedMap`, `Papers.«arxiv-2205.14598».tableS2Incidence`,
-  `Papers.«arxiv-2205.14598».tableS2Perm`, `Papers.«arxiv-2205.14598».tableS2Jacobian`,
-  `Papers.«arxiv-2205.14598».tableS2Incidence_isStructurallySolvable`,
-  `Papers.«arxiv-2205.14598».fderiv_exampleEProlongedMap_eq_tableS2Jacobian`,
-  `Papers.«arxiv-2205.14598».tableS2Jacobian_eq_zero_iff`,
-  `Papers.«arxiv-2205.14598».tableS2Jacobian_det`,
-  `Papers.«arxiv-2205.14598».exampleEStateBacktrans`,
-  `Papers.«arxiv-2205.14598».exampleEInputBacktrans`,
-  `Papers.«arxiv-2205.14598».exampleE_isFlatMIMOProcess`,
-  `Papers.«arxiv-2205.14598».exampleE_backtransformation_solves_ode`,
-  `Papers.«arxiv-2205.14598».exampleE_operatingStrategy_solves_ode`.
-- **Illustrative Model `(IM)`**: `Papers.«arxiv-2205.14598».illustrativeVecField`,
-  `Papers.«arxiv-2205.14598».illustrativeForwardFlatMap`,
-  `Papers.«arxiv-2205.14598».illustrativeFlatStateBacktrans`,
-  `Papers.«arxiv-2205.14598».illustrativeFlatInputBacktrans`,
-  `Papers.«arxiv-2205.14598».illustrativeModel_isFlatMIMOProcess`,
-  `Papers.«arxiv-2205.14598».illustrativeStrategy`, `Papers.«arxiv-2205.14598».illustrativeU2`,
-  `Papers.«arxiv-2205.14598».illustrativeReducedState`,
-  `Papers.«arxiv-2205.14598».illustrativeReducedInput`,
-  `Papers.«arxiv-2205.14598».reducedStateMap_illustrative_eq`,
-  `Papers.«arxiv-2205.14598».reducedInputMap_illustrative_eq`,
-  `Papers.«arxiv-2205.14598».illustrativeModel_solves_ode`,
-  `Papers.«arxiv-2205.14598».illustrativeModel_output_eq`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_complete_square`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_le_peak`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_at_center`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_mem_Icc_iff_two_intervals`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_feasibleSet_eq_two_intervals`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_mem_Icc_iff_single_interval`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_mem_Icc_iff_binary_region`,
-  `Papers.«arxiv-2205.14598».illustrativeModel_conservative_region_feasible`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_two_intervals_at_zero`,
-  `Papers.«arxiv-2205.14598».illustrativeU2_two_intervals_at_nominal`.
+- **Example `(E)`**: `Papers.arxiv_2205_14598.exampleEVecField`,
+  `Papers.arxiv_2205_14598.exampleEForwardFlatMap`,
+  `Papers.arxiv_2205_14598.exampleEInfluenceDigraph`,
+  `Papers.arxiv_2205_14598.exampleEInfluenceDigraph_adj_iff`,
+  `Papers.arxiv_2205_14598.exampleE_candidate1_no_pathCover`,
+  `Papers.arxiv_2205_14598.exampleE_candidate2_has_pathCover`,
+  `Papers.arxiv_2205_14598.exampleEProlongedMap`, `Papers.arxiv_2205_14598.tableS2Incidence`,
+  `Papers.arxiv_2205_14598.tableS2Perm`, `Papers.arxiv_2205_14598.tableS2Jacobian`,
+  `Papers.arxiv_2205_14598.tableS2Incidence_isStructurallySolvable`,
+  `Papers.arxiv_2205_14598.fderiv_exampleEProlongedMap_eq_tableS2Jacobian`,
+  `Papers.arxiv_2205_14598.tableS2Jacobian_eq_zero_iff`,
+  `Papers.arxiv_2205_14598.tableS2Jacobian_det`,
+  `Papers.arxiv_2205_14598.exampleEStateBacktrans`,
+  `Papers.arxiv_2205_14598.exampleEInputBacktrans`,
+  `Papers.arxiv_2205_14598.exampleE_isFlatMIMOProcess`,
+  `Papers.arxiv_2205_14598.exampleE_backtransformation_solves_ode`,
+  `Papers.arxiv_2205_14598.exampleE_operatingStrategy_solves_ode`.
+- **Illustrative Model `(IM)`**: `Papers.arxiv_2205_14598.illustrativeVecField`,
+  `Papers.arxiv_2205_14598.illustrativeForwardFlatMap`,
+  `Papers.arxiv_2205_14598.illustrativeFlatStateBacktrans`,
+  `Papers.arxiv_2205_14598.illustrativeFlatInputBacktrans`,
+  `Papers.arxiv_2205_14598.illustrativeModel_isFlatMIMOProcess`,
+  `Papers.arxiv_2205_14598.illustrativeStrategy`, `Papers.arxiv_2205_14598.illustrativeU2`,
+  `Papers.arxiv_2205_14598.illustrativeReducedState`,
+  `Papers.arxiv_2205_14598.illustrativeReducedInput`,
+  `Papers.arxiv_2205_14598.reducedStateMap_illustrative_eq`,
+  `Papers.arxiv_2205_14598.reducedInputMap_illustrative_eq`,
+  `Papers.arxiv_2205_14598.illustrativeModel_solves_ode`,
+  `Papers.arxiv_2205_14598.illustrativeModel_output_eq`,
+  `Papers.arxiv_2205_14598.illustrativeU2_complete_square`,
+  `Papers.arxiv_2205_14598.illustrativeU2_le_peak`,
+  `Papers.arxiv_2205_14598.illustrativeU2_at_center`,
+  `Papers.arxiv_2205_14598.illustrativeU2_mem_Icc_iff_two_intervals`,
+  `Papers.arxiv_2205_14598.illustrativeU2_feasibleSet_eq_two_intervals`,
+  `Papers.arxiv_2205_14598.illustrativeU2_mem_Icc_iff_single_interval`,
+  `Papers.arxiv_2205_14598.illustrativeU2_mem_Icc_iff_binary_region`,
+  `Papers.arxiv_2205_14598.illustrativeModel_conservative_region_feasible`,
+  `Papers.arxiv_2205_14598.illustrativeU2_two_intervals_at_zero`,
+  `Papers.arxiv_2205_14598.illustrativeU2_two_intervals_at_nominal`.
 
 ## Source correspondence
 

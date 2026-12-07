@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sadaf Ul Zuhra, Samir M. Perlaza, H.
    Vincent Poor, Mikael Skoglund, "Information-Energy Regions in the Finite Block-Length Regime
-   with Finite Channel Inputs", arXiv:2211.05873 (v1), https://arxiv.org/abs/2211.05873.
+   with Finite Channel Inputs", arXiv:2211.05873 (v2), https://arxiv.org/abs/2211.05873.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ evaluations and radius bounds under standard Lean axioms.
 ## Source correspondence
 
 `SIETjournalv10_nocolor.tex` (,
-`arXiv:2211.05873v1`):
+`arXiv:2211.05873v2`):
 - , : `CircleConstellation`, `CircleCodeFamily`,
   `CircleEDCode`.
 - , , :
@@ -51,7 +51,7 @@ evaluations and radius bounds under standard Lean axioms.
 
 ## Formalization Notes
 
-In `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v1`):
+In `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v2`):
 -  writes `A_{c+1} - A_c ≥ r_{c+1} + r_c`, reversing the sign
   relative to `A_1 > A_2 > ... > A_C`; `CircleConstellation` uses
   strict `r c₁ + r c₂ < A c₁ - A c₂` for `c₁ < c₂` to ensure disjoint closed decoding disks.

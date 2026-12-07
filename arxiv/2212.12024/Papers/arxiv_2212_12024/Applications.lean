@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Colcombet, Nathanaël Fijalkow,
-   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024,
+   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024v4,
    https://arxiv.org/abs/2212.12024, DOI: https://doi.org/10.46298/lmcs-20(1:10)2024. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2212_12024.Defs
-public import Papers.arxiv_2212_12024.UpperBounds
-public import Papers.arxiv_2212_12024.LowerBound
+import Papers.arxiv_2212_12024.UpperBounds
+import Papers.arxiv_2212_12024.LowerBound
 public import Papers.arxiv_2212_12024.Outbidding
 import Cslib.Foundations.Data.OmegaSequence.Init
 import Mathlib.Combinatorics.SetFamily.LYM
@@ -30,7 +30,7 @@ import Mathlib.Order.WellFounded
 
 This module formalizes the Figure 1 example (`main.tex:229-253`) and the remaining three
 application families from Section 5 of Thomas Colcombet, Nathanaël Fijalkow, and Florian Horn,
-*"Playing Safe, Ten Years Later"* (`arXiv:2212.12024`, LMCS 20(1:10), 2024):
+*"Playing Safe, Ten Years Later"* (`arXiv:2212.12024v4`, LMCS 20(1:10), 2024):
 
 1. **Section 2 / Figure 1 (`main.tex:229-253`)**: `avoidBothObj`, proving it is a safety
    objective that cannot be expressed by a safety condition on the Figure 1 arena and requires
@@ -63,7 +63,7 @@ application families from Section 5 of Thomas Colcombet, Nathanaël Fijalkow, an
 * `not_safetyCondition_avoidBothObj`, `two_le_memFD_avoidBothObj`, `two_le_mem_avoidBothObj`.
 * `energy_games_halfPositional`, `infinite_residuals_basicEnergyObj`.
 * `posetWidth_residuals_genSafetyObj`, `genSafety_upper_bound`, `genSafety_lower_bound`,
-  `mem_genSafetyObj`, `memFD_genSafetyObj`.
+  `mem_genSafetyObj_eq`, `memFD_genSafetyObj_eq`.
 * `boundedness_games_halfPositional`.
 * `nonvacuity_main_theorem_neutral`, `nonvacuity_energy_halfPositional`.
 -/
@@ -156,7 +156,7 @@ private theorem exists_fig1_witness :
         | .e01a | .e01b => ⟨.v1⟩
         | .e12a | .e12b => ⟨.v2⟩
         | .e22c => ⟨.v2⟩
-      isEve := fun x ↦ x.down = .v1
+      eveVertices := { x | x.down = .v1 }
       color := fun e ↦ match e.down with
         | .e01a | .e12a => .a
         | .e01b | .e12b => .b
@@ -209,7 +209,7 @@ private theorem exists_fig1_witness :
       subst hi0; simp
     cases e0 with
     | e01a =>
-      have h1step := hπ.step_eve 1 (by rw [h1src])
+      have h1step := hπ.step_eve 1 (by rw [h1src, Arena.isEve_iff]; rfl)
       rw [htake1, h0, h1src] at h1step
       rw [mem_avoidBothObj_iff]
       rintro ⟨_, ⟨j, hj⟩⟩
@@ -218,7 +218,7 @@ private theorem exists_fig1_witness :
       | 1 => simp [h1step, 𝒜] at hj
       | k + 2 => simp [hloop (k + 2) (by omega), 𝒜] at hj
     | e01b =>
-      have h1step := hπ.step_eve 1 (by rw [h1src])
+      have h1step := hπ.step_eve 1 (by rw [h1src, Arena.isEve_iff]; rfl)
       rw [htake1, h0, h1src] at h1step
       rw [mem_avoidBothObj_iff]
       rintro ⟨⟨i, hi⟩, _⟩
@@ -228,7 +228,8 @@ private theorem exists_fig1_witness :
       | k + 2 => simp [hloop (k + 2) (by omega), 𝒜] at hi
     | e12a | e12b | e22c => simp [𝒜] at h0src
   · intro τ hwin
-    have hsrc : 𝒜.src (τ.nextMove ⟨.v1⟩) = ⟨.v1⟩ := τ.src_nextMove ⟨.v1⟩ rfl
+    have hsrc : 𝒜.src (τ.nextMove ⟨.v1⟩) = ⟨.v1⟩ :=
+      τ.src_nextMove ⟨.v1⟩ (by rw [Arena.isEve_iff]; rfl)
     rcases hmv : τ.nextMove ⟨.v1⟩ with ⟨emv⟩
     rw [hmv] at hsrc
     cases emv with
@@ -238,7 +239,7 @@ private theorem exists_fig1_witness :
         refine playConsistentWith_iff.2 ⟨Arena.isPlayFrom_iff.2 ⟨rfl, fun k ↦ ?_⟩, fun k hk ↦ ?_⟩
         · match k with | 0 | 1 | n + 2 => rfl
         · match k with
-          | 0 => simp [π, 𝒜] at hk
+          | 0 => simp [π, 𝒜, Arena.isEve_iff] at hk
           | 1 =>
             rw [PositionalStrategy.toEveStrategy_next]
             change (⟨.e12a⟩ : 𝒜.E) = τ.nextMove ⟨.v1⟩
@@ -247,7 +248,7 @@ private theorem exists_fig1_witness :
             have hπ : π (n + 2) = ⟨.e22c⟩ := by
               change (([⟨.e01b⟩, ⟨.e12a⟩] : List 𝒜.E) ++ω ωSequence.const ⟨.e22c⟩) (n + 2) = _
               rw [ωSequence.get_append_right' (by simp)]; rfl
-            rw [hπ] at hk; simp [𝒜] at hk
+            rw [hπ] at hk; simp [𝒜, Arena.isEve_iff] at hk
       have hmem := (isWinning_iff_consistent.1 hwin) π hcons
       rw [mem_avoidBothObj_iff] at hmem
       exact hmem ⟨⟨1, rfl⟩, ⟨0, rfl⟩⟩
@@ -257,7 +258,7 @@ private theorem exists_fig1_witness :
         refine playConsistentWith_iff.2 ⟨Arena.isPlayFrom_iff.2 ⟨rfl, fun k ↦ ?_⟩, fun k hk ↦ ?_⟩
         · match k with | 0 | 1 | n + 2 => rfl
         · match k with
-          | 0 => simp [π, 𝒜] at hk
+          | 0 => simp [π, 𝒜, Arena.isEve_iff] at hk
           | 1 =>
             rw [PositionalStrategy.toEveStrategy_next]
             change (⟨.e12b⟩ : 𝒜.E) = τ.nextMove ⟨.v1⟩
@@ -266,7 +267,7 @@ private theorem exists_fig1_witness :
             have hπ : π (n + 2) = ⟨.e22c⟩ := by
               change (([⟨.e01a⟩, ⟨.e12b⟩] : List 𝒜.E) ++ω ωSequence.const ⟨.e22c⟩) (n + 2) = _
               rw [ωSequence.get_append_right' (by simp)]; rfl
-            rw [hπ] at hk; simp [𝒜] at hk
+            rw [hπ] at hk; simp [𝒜, Arena.isEve_iff] at hk
       have hmem := (isWinning_iff_consistent.1 hwin) π hcons
       rw [mem_avoidBothObj_iff] at hmem
       exact hmem ⟨⟨0, rfl⟩, ⟨1, rfl⟩⟩
@@ -316,6 +317,11 @@ theorem not_safetyCondition_avoidBothObj :
 starting from initial energy `e₀ : ℤ`. -/
 def energyLevel {A : Type u} (act : A → ℤ → ℤ) (e₀ : ℤ) (u : List A) : ℤ :=
   u.foldl (fun e a ↦ act a e) e₀
+
+/-- Unfolding characterization of `energyLevel`. -/
+theorem energyLevel_eq_foldl {A : Type u} (act : A → ℤ → ℤ) (e₀ : ℤ) (u : List A) :
+    energyLevel act e₀ u = u.foldl (fun e a ↦ act a e) e₀ := by
+  simp [energyLevel]
 
 /-- The **energy objective** (`main.tex:778`): infinite words along which the energy level remains
 non-negative at every step. -/
@@ -479,6 +485,16 @@ theorem monotone_energy_example_actions :
 def basicEnergyAct : Bool → ℤ → ℤ
   | true, e => e + 1
   | false, e => e - 1
+
+/-- Reloading action of `basicEnergyAct`. -/
+@[simp]
+theorem basicEnergyAct_true (e : ℤ) : basicEnergyAct true e = e + 1 := by
+  simp [basicEnergyAct]
+
+/-- Consuming action of `basicEnergyAct`. -/
+@[simp]
+theorem basicEnergyAct_false (e : ℤ) : basicEnergyAct false e = e - 1 := by
+  simp [basicEnergyAct]
 
 /-- `basicEnergyAct` is monotone in every action. -/
 theorem monotone_basicEnergyAct : ∀ b : Bool, Monotone (basicEnergyAct b)
@@ -898,6 +914,11 @@ starting from initial counter value `c₀ : ℕ`. -/
 def counterVal {A : Type u} (act : A → ℕ → ℕ) (c₀ : ℕ) (u : List A) : ℕ :=
   u.foldl (fun c a ↦ act a c) c₀
 
+/-- Unfolding characterization of `counterVal`. -/
+theorem counterVal_eq_foldl {A : Type u} (act : A → ℕ → ℕ) (c₀ : ℕ) (u : List A) :
+    counterVal act c₀ u = u.foldl (fun c a ↦ act a c) c₀ := by
+  simp [counterVal]
+
 /-- The **boundedness objective** `W_N` (`main.tex:901`): infinite words along which the counter
 value remains bounded by `N` at every step. -/
 def boundednessObj {A : Type u} (N : ℕ) (act : A → ℕ → ℕ) (c₀ : ℕ) : ωLanguage A :=
@@ -1037,6 +1058,17 @@ theorem boundedness_games_halfPositionalFD {A : Type u} {N : ℕ} {act : A → �
 /-- Increasing a counter value to the next power of two (`main.tex:909`). -/
 def nextPowTwo (c : ℕ) : ℕ :=
   if c = 0 then 1 else 2 ^ (Nat.log 2 c + 1)
+
+/-- `nextPowTwo 0 = 1`. -/
+theorem nextPowTwo_zero : nextPowTwo 0 = 1 := by
+  simp [nextPowTwo]
+
+/-- `nextPowTwo c` is strictly greater than `c`. -/
+theorem lt_nextPowTwo (c : ℕ) : c < nextPowTwo c := by
+  unfold nextPowTwo
+  split_ifs with hc
+  · omega
+  · exact Nat.lt_pow_succ_log_self (by decide) c
 
 /-- Monotonicity of the five concrete counter actions listed in `main.tex:905-909`:
 unchanged (`id`), increment (`· + 1`), reset (`0`), floor-halving (`· / 2`), and

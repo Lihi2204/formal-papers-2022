@@ -36,10 +36,10 @@ import TauCeti.MeasureTheory.Constructions.Pi
 /-!
 # Jacobian Determinant and Change of Variables for $\Theta$
 
-This module formalizes Section 3.3 (Lemma 3 `lem:otrojacobian` and Proposition 1 `prop:balltoG`),
-Appendix D, and the Section 3.3 erratum of Cuevas, Álvarez-Vizoso, Beltrán, Santamaría, Tuček,
-and Peters, *"Constellations on the Sphere with Efficient Encoding-Decoding for Noncoherent
-Communications"* (`arXiv:2209.04172v1`), under standard Lean axioms:
+This module formalizes Section 3.4 (Lemma 3 `lem:otrojacobian` and Proposition 1 `prop:balltoG`),
+Appendix B, and the Section 3.4 statement discrepancy of Cuevas, Álvarez-Vizoso, Beltrán,
+Santamaría, Tuček, and Peters, *"Constellations on the Sphere with Efficient Encoding-Decoding
+for Noncoherent Communications"* (`arXiv:2209.04172v1`), under standard Lean axioms:
 
 1. **Exact Jacobian determinant**: singular-value and block-diagonal derivative calculation yielding
    $|\det D\Theta(\mathbf{A})| = \det(\mathbf{I}_M + \mathbf{A}^{\mathrm{H}}\mathbf{A})^{-(q+M)}$
@@ -47,7 +47,7 @@ Communications"* (`arXiv:2209.04172v1`), under standard Lean axioms:
    \mathbf{A})^{-T}$ for $q = T - M$, and
    $|\det D\Theta^{-1}(\mathbf{W})| = \det(\mathbf{I}_M - \mathbf{W}^{\mathrm{H}}
    \mathbf{W})^{-T}$.
-2. **Measure transport and Section 3.3 erratum**: additive Haar property of
+2. **Measure transport and Section 3.4 discrepancy**: additive Haar property of
    `matrixLebesgueMeasure`, Bochner and Lebesgue integral change-of-variables formulas between
    $\mathbb{C}^{(T-M) \times M}$ and $\mathbb{B}_{\mathrm{op}}$ (Proposition 1), and an explicit
    counterexample at $T = 2, M = 1, \mathbf{A} = \mathbf{I}_1$ to the statement of Lemma 3
@@ -64,17 +64,17 @@ Communications"* (`arXiv:2209.04172v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-* Section 3.3:
+* Section 3.4:
   `absDet_fderiv_thetaMatrix`, `integral_thetaMatrix_eq`, `integral_thetaMatrix_complex_eq`,
   `lintegral_thetaMatrix_eq`.
-* Appendix D: `absDet_fderiv_thetaMatrix_general`,
+* Appendix B: `absDet_fderiv_thetaMatrix_general`,
   `absDet_fderiv_thetaMatrix`.
 
 ## Formalization Notes
 
-* Section 3.3, Lemma 3: states the Jacobian of $\Theta$ at
+* Section 3.4, Lemma 3: states the Jacobian of $\Theta$ at
   $\mathbf{A}$ as $\det(\mathbf{I}_M + \mathbf{W}^{\mathrm{H}}\mathbf{W})^{-T}$ with
-  $\mathbf{W} = \Theta(\mathbf{A})$, whereas the true Jacobian (proved in Appendix D) is
+  $\mathbf{W} = \Theta(\mathbf{A})$, whereas the true Jacobian (proved in Appendix B) is
   $\det(\mathbf{I}_M + \mathbf{A}^{\mathrm{H}}\mathbf{A})^{-T} =
   \det(\mathbf{I}_M - \mathbf{W}^{\mathrm{H}}\mathbf{W})^{T}$. Formalized in
   `erratum_lem_otrojacobian_counterexample`.
@@ -835,7 +835,7 @@ theorem absDet_fderiv_thetaMatrixInv {M T : ℕ} (hMT : M ≤ T)
   rw [Real.rpow_neg hQdet_pos.le]
   exact eq_inv_of_mul_eq_one_right hdet_mul
 
-/-! ### 4. Additive Haar Measure, Integral Change of Variables, and Section 3.3 Erratum -/
+/-! ### 4. Additive Haar Measure, Change of Variables & Lemma 3 Discrepancy -/
 
 /-- The entrywise complex Lebesgue measure `matrixLebesgueMeasure q M` is an additive Haar measure
 on $\mathbb{C}^{q \times M}$. -/
@@ -977,7 +977,7 @@ theorem lintegral_thetaMatrix_eq {M T : ℕ} (hMT : M ≤ T)
   dsimp only
   rw [absDet_fderiv_thetaMatrix hMT A, thetaMatrixInv_thetaMatrix A]
 
-/-- **Section 3.3 Erratum (`lem:otrojacobian`)**: for $T = 2$, $M = 1$, and
+/-- **Section 3.4 Statement Discrepancy (`lem:otrojacobian`)**: for $T = 2$, $M = 1$, and
 $\mathbf{A} = \mathbf{I}_1 \in \mathbb{C}^{1 \times 1}$ with $\mathbf{W} = \Theta(\mathbf{A})$,
 $|\det D\Theta(\mathbf{A})| = 1/4 \neq 4/9 =
 \det(\mathbf{I}_1 + \mathbf{W}^{\mathrm{H}}\mathbf{W})^{-2}$. -/

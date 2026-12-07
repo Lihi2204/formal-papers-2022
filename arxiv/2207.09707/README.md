@@ -1,5 +1,7 @@
 # Careful Autonomous Agents in Environments With Multiple Common Resources
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Rodica Condurache, Catalin Dima, Madalina Jitaru, Youssouf
 Oualhadj, and Nicolas Troquard, *"Careful Autonomous Agents in Environments With Multiple Common
 Resources"* (`arXiv:2207.09707v1`, AREA 2022, EPTCS 362, pp. 17–28, DOI `10.4204/EPTCS.362.3`).

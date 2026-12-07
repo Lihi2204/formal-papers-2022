@@ -1,6 +1,8 @@
 # Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence
 
-Lean 4 formalization of `arXiv:2210.12812v1` verified under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2210.12812v2` verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero
 open-conjecture hypotheses.
 
@@ -9,7 +11,7 @@ open-conjecture hypotheses.
 - **Title**: *Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
 - **Author(s)**: Sarath Pattathil, Kaiqing Zhang, Asuman Ozdaglar
 - **Copyright**: Copyright © 2022 Sarath Pattathil, Kaiqing Zhang, Asuman Ozdaglar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.12812 (`arXiv:2210.12812v1`, 2022-10-23; arXiv math.OC)
+- **Source**: https://arxiv.org/abs/2210.12812 (`arXiv:2210.12812v2`, 2022-10-23; arXiv math.OC)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -114,12 +116,12 @@ counterexamples, are documented in [Formalization Notes](#formalization-notes) a
 This section records statement discrepancies and algebraic normalizations observed while
 formalizing the compiled LaTeX source of Sarath Pattathil, Kaiqing Zhang, and Asuman Ozdaglar,
 *Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter
-Convergence* (`arXiv:2210.12812v1`, 2022-10-23). Each item cites the exact compiled source
+Convergence* (`arXiv:2210.12812v2`, 2022-10-23). Each item cites the exact compiled source
 location and links to a compiling machine-checked witness in
 [`Papers/arxiv_2210_12812/Errata.lean`](Papers/arxiv_2210_12812/Errata.lean).
 
 1. **Midpoint softmax calculation in the proof of Lemma 2.2
-   (`NPG_background.tex` line 49, `arXiv:2210.12812v1`)**:
+   (`NPG_background.tex` line 49, `arXiv:2210.12812v2`)**:
    For $\theta_1 = (0, 0)$ and $\theta_2 = (\log 4, \log 9)$, the proof states
    $g_{(\theta_1 + \theta_2)/2} = (1/3, 2/3)$, whereas $(\theta_1 + \theta_2)/2 = (\log 2, \log 3)$
    gives $g_{(\theta_1 + \theta_2)/2} = (2/5, 3/5)$ (`erratum_ncnc_midpoint_softmax`). At
@@ -130,7 +132,7 @@ location and links to a compiling machine-checked witness in
    case.
 
 2. **Sign of the partition-function term in the vanilla NPG $\nu$-update (Eq. (2.6),
-   `Formulation.tex` line 74, `arXiv:2210.12812v1`)**:
+   `Formulation.tex` line 74, `arXiv:2210.12812v2`)**:
    Substituting $\log h_{\nu_t}(b) = \nu_t(b) - \log \sum_{b'} e^{\nu_t(b')}$ into the ascent step
    $\nu_{t+1} = \nu_t + \eta F_\nu^\dagger(\nu_t) \nabla_\nu f_\tau(\theta_t, \nu_t)
    = \nu_t + \eta (Q^\top g_{\theta_t} - \tau (\mathbf{1} + \log h_{\nu_t}))$ yields
@@ -141,7 +143,7 @@ location and links to a compiling machine-checked witness in
    Lemma 2.3 (`lemma_pitfall_NPG`) holds with $|\mathcal{B}| = 1$ under either sign.
 
 3. **Sign of the entropy gradient in Appendix B.1 (Lemma B.2, Lemma B.3;
-   `Appendix.tex` lines 100–115, `arXiv:2210.12812v1`)**:
+   `Appendix.tex` lines 100–115, `arXiv:2210.12812v2`)**:
    `Formulation.tex` line 61 defines Shannon entropy as
    $\mathcal{H}(\pi) = -\sum_a \pi(a) \log \pi(a) \ge 0$, so the convex regularizer in
    $g^\top Q h - \tau \mathcal{H}(g) + \tau \mathcal{H}(h)$ is $-\mathcal{H}$ with gradient
@@ -152,7 +154,7 @@ location and links to a compiling machine-checked witness in
    `lemma_MWU_b`, and `thm_Policy_conv_MWU` (`TabularMatrixMWU.lean`) hold as intended.
 
 4. **Matrix norm in the $\ell^2$ parameter bounds of Theorem B.6 and Theorem 3.4
-   (`Appendix.tex` lines 239 and 414, `arXiv:2210.12812v1`)**:
+   (`Appendix.tex` lines 239 and 414, `arXiv:2210.12812v2`)**:
    With $\|Q\|_\infty = \max_{a,b} |Q_{a,b}|$ (per the paper's notation paragraph,
    `Introduction.tex` line 74), the inequality
    $\|Q (h^\star - h)\|_2^2 \le \|Q\|_\infty^2 \|h^\star - h\|_1^2$ omits an action-space
@@ -163,7 +165,7 @@ location and links to a compiling machine-checked witness in
    bounds (`thm_Para_conv_MWU_linf`, `thm_param_con_linf`).
 
 5. **Feature-matrix left-inverse scaling in Proposition 4.6
-   (`FA_Matrix.tex` lines 166–173 and `Appendix.tex` lines 593–627, `arXiv:2210.12812v1`)**:
+   (`FA_Matrix.tex` lines 166–173 and `Appendix.tex` lines 593–627, `arXiv:2210.12812v2`)**:
    Under Assumption 4.1 ($\Phi = [M \mid 0]$ with invertible $M$), rescaling $M \mapsto c M$
    ($c > 0$) leaves the initial policies and KL trajectory invariant while scaling
    $\|\theta_t - \theta^\star\|_2^2$ by $c^{-2}$, so the parameter convergence constant $C$ cannot
@@ -175,7 +177,7 @@ location and links to a compiling machine-checked witness in
    and `thm_Markov_game_convergence_func` in `MarkovGamesFAHetConv.lean`).
 
 6. **Initial-iterate index in $V_0$ of Theorem 5.3, Theorem D.6, and Theorem D.7
-   (`General_Monotone.tex` line 133; `Appendix.tex` lines 1040 and 1187, `arXiv:2210.12812v1`)**:
+   (`General_Monotone.tex` line 133; `Appendix.tex` lines 1040 and 1187, `arXiv:2210.12812v2`)**:
    The Lyapunov constant is printed as $V_0 = \|\theta^t - \theta^\star\|^2 + \frac{2NC}{\eta\tau}$
    with superscript $t$ instead of $0$, which fails for $t \ge 2$ even when $F \equiv 0$
    (`erratum_monotone_V0_theta_t_typo`). All three theorems (`thm_eg_og_conv_mono`,
@@ -185,7 +187,7 @@ location and links to a compiling machine-checked witness in
 7. **Unregularized ($\tau = 0$) boundary equilibria under softmax parameterization
    (Lemma 6.2, `Markov.tex` line 143; Lemma D.8, `Appendix.tex` line 1265; and the
    function-approximation existence lemma in Appendix E.2, `Appendix.tex` line 1780,
-   `arXiv:2210.12812v1`)**:
+   `arXiv:2210.12812v2`)**:
    Because `softmax θ` is strictly positive in every coordinate for all $\theta \in \mathbb{R}^d$,
    an unregularized ($\tau = 0$) game whose unique equilibrium lies on the boundary of the simplex
    has no exact ($\epsilon = 0$) finite-parameter equilibrium (`erratum_unreg_boundary_no_finite_param_NE`).
@@ -196,7 +198,7 @@ location and links to a compiling machine-checked witness in
    $\epsilon$-in-class Nash equilibrium existence for every $\epsilon > 0$ at $\tau = 0$
    (`lemma_exist_para_eps_NE_zero`, `lemma_exist_para_eps_NE_FA_zero`).
 
-8. **Inequality direction in Definition 6.1 (`Markov.tex` line 119, `arXiv:2210.12812v1`)**:
+8. **Inequality direction in Definition 6.1 (`Markov.tex` line 119, `arXiv:2210.12812v2`)**:
    Definition 6.1 writes
    $V^{\tilde{\theta}, \nu}(s) - \epsilon \ge V^{\tilde{\theta}, \tilde{\nu}}(s) \ge
    V^{\theta, \tilde{\nu}}(s) + \epsilon$, which is unsatisfiable for every $\epsilon > 0$ upon
@@ -208,7 +210,7 @@ location and links to a compiling machine-checked witness in
    V^{\theta, \tilde{\nu}}(s) + \epsilon$.
 
 9. **Exponent of $1/\tau$ in the Markov-game equilibrium parameter sensitivity bound
-   (`Appendix.tex` lines 1470–1474 and Theorem 6.3 / Theorem E.4, `arXiv:2210.12812v1`)**:
+   (`Appendix.tex` lines 1470–1474 and Theorem 6.3 / Theorem E.4, `arXiv:2210.12812v2`)**:
    Since $\theta^\star_Q = -Q h^\star_Q / \tau$, squaring $\|\theta^\star_{Q_1} - \theta^\star_{Q_2}\|_2$
    produces an outer prefactor of $1/\tau^2$ (and $1/\tau^4$ on the $\|Q^\star\|_F^2$ term via the
    $O(1/\tau)$-Lipschitz saddle sensitivity of Lemma E.2), rather than the printed $1/\tau$
@@ -219,7 +221,7 @@ location and links to a compiling machine-checked witness in
    the repaired $1/\tau^2$ sensitivity and resulting logarithmic outer-loop complexity.
 
 10. **Lipschitzness step in Corollary 5.5 and Corollary D.9 (`Appendix.tex` lines 992–994 and
-    1272–1282, `arXiv:2210.12812v1`)**:
+    1272–1282, `arXiv:2210.12812v2`)**:
     In `Appendix.tex` lines 992–994, the proof states that $f_i^\tau(g) = f_i(g) - \tau \mathcal{H}(g_i)$
     is Lipschitz on $\Delta^N$ because it is continuous on a compact domain. However, Shannon
     entropy is not globally Lipschitz near the boundary of $\Delta$, and Assumption 5.1
@@ -234,7 +236,7 @@ location and links to a compiling machine-checked witness in
     explicit `IsLipschitzCosts` assumption).
 
 11. **Cost/reward and entropy sign normalization in Markov games (`Markov.tex` lines 24, 52, 173,
-    182, 189, 249 and `Appendix.tex` lines 1602, 1684, 1727, 1741–1767, `arXiv:2210.12812v1`)**:
+    182, 189, 249 and `Appendix.tex` lines 1602, 1684, 1727, 1741–1767, `arXiv:2210.12812v2`)**:
     Section 6 and Appendix E mix opposite sign conventions across equations: `Markov.tex` line 24
     describes $r$ as a reward of Player 1 while stating that Player 1 minimizes and Player 2
     maximizes ($V_\tau^\star = \min_\theta \max_\nu V_\tau^{\theta,\nu}$, `Markov.tex` line 182),

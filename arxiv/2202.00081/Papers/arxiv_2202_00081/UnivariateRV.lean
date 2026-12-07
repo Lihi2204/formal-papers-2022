@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Univariate tail regular variation, Pareto-like tail asymptotics, polar limit mea
 construction on $\mathbb{R}^d$, and equivalence between polar multivariate regular variation and
 limit-measure convergence on continuity sets bounded away from the origin in Section 3 of
 Julian Gerstenberg, Ralph Neininger, and Denis Spiegel, *On solutions of the distributional
-Bellman equation* (`arXiv:2202.00081v1`).
+Bellman equation* (`arXiv:2202.00081v3`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Bellman equation* (`arXiv:2202.00081v1`).
 ## Source correspondence
 
 - `on_solutions_to_distributional_bellmann_equations_arxiv.tex`
-  (`arXiv:2202.00081v1`):
+  (`arXiv:2202.00081v3`):
   - Section 3 (`\label{sec:results}`, `\label{eq:reg_vag}`, `\label{ex:regvar}`):
     `IsUnivariateRegularlyVarying`, `IsParetoLike`,
     `IsParetoLike.isUnivariateRegularlyVarying`,

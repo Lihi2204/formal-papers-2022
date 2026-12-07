@@ -1,5 +1,7 @@
 # Formalization of *An infinitary Zero sum theorem* (`arXiv:2202.01070`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies identified while formalizing Sayan Goswami's preprint *An infinitary Zero sum theorem* (`arXiv:2202.01070`, staged from `main.tex`, 2022-01-31).
@@ -39,7 +41,7 @@ Three counterexamples on genuine carriers (`ℕ+` and `ℕ`) satisfying every li
 
 - **Title**: *An infinitary Zero sum theorem*
 - **Author**: Sayan Goswami
-- **Source**: [arXiv:2202.01070](https://arxiv.org/abs/2202.01070) (`https://arxiv.org/abs/2202.01070`, staged from `main.tex`, dated 2022-01-31)
+- **Source**: [arXiv:2202.01070v1](https://arxiv.org/abs/2202.01070) (`https://arxiv.org/abs/2202.01070`, staged from `main.tex`, dated 2022-01-31)
 - **Copyright**: Copyright © 2022 Sayan Goswami (retained under the Creative Commons license).
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of the [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications**: This directory and its Lean 4 modules are an AI-generated mathematical formalization adapted from the source preprint, including a sharp repair to Theorem 2 and formal proofs of all supporting Stone–Čech semigroup and Ramsey subset properties as documented in `## Formalization Notes`.

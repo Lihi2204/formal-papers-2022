@@ -23,22 +23,26 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Formalized Source Notes, Quadrature Scaling, and Counterexamples
 
-Establishes, under standard Lean axioms, four quantitative formalization notes for
+Establishes, under standard Lean axioms, six quantitative formalization notes for
 `arXiv:2206.07474v1` (`Error_MRM_SINUMv0.tex`):
 
-1. **Boundary-measure quadrature scaling** (`\label{eq:expected_loss_N}`, lines 146--171):
-`integral_empiricalLossNeumann_eq`,
-   `integral_empiricalLossDirichlet_eq`, and the $d = 2$ strict discrepancy witness
-   `exists_integral_empiricalLossNeumann_ne_expectedLossNeumann` ($1 < 4$).
+1. **Boundary-measure quadrature scaling** (Eq. (2.1)–Eq. (2.2), lines 146--171):
+   `integral_empiricalLossNeumann_eq`, `integral_empiricalLossDirichlet_eq`, and the $d = 2$ strict
+   discrepancy witness `exists_integral_empiricalLossNeumann_ne_expectedLossNeumann` ($1 < 4$).
 2. **Appendix A periodic cosine-series refutation** (lines 1173--1183): `paperPeriodicCosSet`,
    `exists_barron_not_approximated_by_paperPeriodicCosSet`, `not_paper_appendixA_cosine_lemma`,
    and `not_paper_appendixA_cosine_lemma_at_barronNorm`.
 3. **Appendix A sign-index refutation** (lines 1085--1099): `paperReLUInterpWrongSigns`,
    `sq_satisfies_oneDim_C2_hypotheses`, `paperReLUInterpWrongSigns_sq_one_zero`, and
    `paperReLUInterpWrongSigns_sq_three_error_gt`.
-4. **Loss-error proof-constant counterexamples** (`\label{lemma:losserror_1}` line 377 and
-   `\label{lemma:losserror_2}` line 497): `not_neumann_proof_const_step` and
+4. **Loss-error proof-constant counterexamples** (Lemma 3.3 line 377 and
+   Lemma 3.6 line 497): `not_neumann_proof_const_step` and
    `not_dirichlet_proof_const_step`.
+5. **Matrix operator norm vs. row-wise Euclidean norm in $W^m_{\boldsymbol{u}}$** (lines 244, 557,
+   724): `not_vecNetClass_subset_vecNetClassOp` and
+   `exists_mem_vecReQUClass_not_mem_vecReQUClassOp`.
+6. **Bounded-error necessity for the simplified pure-$\sqrt{E_3 + E_4}$ form of Theorem 3.4**
+   (Theorem 3.4, lines 401--416): `not_dirichlet_empirical_pure_sqrt_unbounded`.
 -/
 
 public section
@@ -779,7 +783,7 @@ end SignIndexRefutation
 /-! ### Section 4: Loss-Error Proof-Constant Counterexamples -/
 section LossErrorConstantCounterexamples
 
-/-- Counterexample to the algebraic constant-combination step in `\label{lemma:losserror_1}`
+/-- Counterexample to the algebraic constant-combination step in Lemma 3.3
 (lines 373--377): since $\|\tilde{\boldsymbol{\psi}} - \nabla u^*_N\|_{L^2}^2$ appears in both
 $\|\cdot\|_{H_{\mathrm{div}}}^2$ and $\|\cdot\|_{H^1}^2$, the RHS coefficient is
 $2 c_1 = 2 \max\{1, 2\lambda_1, \lambda_2 C_\Omega\}$, while the LHS coefficient is
@@ -808,4 +812,271 @@ theorem not_dirichlet_proof_const_step {lam₂ CΩ : ℝ} (hlam₂ : 0 < lam₂)
   max_lt (by linarith) (by linarith)
 
 end LossErrorConstantCounterexamples
+
+/-! ### Section 5: Operator Norm vs. Row-Wise Euclidean Norm in `W^m_u` -/
+section VectorNormDiscrepancy
+
+private lemma abs_requ_second_diff_le (t δ : ℝ) :
+    |requ (t + δ) - 2 * requ t + requ (t - δ)| ≤ 2 * δ ^ 2 := by
+  rw [abs_le]
+  rcases le_total 0 (t + δ) with h1 | h1 <;> (try rw [requ_of_nonneg h1]) <;>
+      (try rw [requ_of_nonpos h1]) <;>
+    rcases le_total 0 t with h2 | h2 <;> (try rw [requ_of_nonneg h2]) <;>
+      (try rw [requ_of_nonpos h2]) <;>
+    rcases le_total 0 (t - δ) with h3 | h3 <;> (try rw [requ_of_nonneg h3]) <;>
+      (try rw [requ_of_nonpos h3]) <;>
+    constructor <;> nlinarith [sq_nonneg δ, sq_nonneg (t + δ), sq_nonneg (t - δ)]
+
+/-- At $d = 2$, for any width $m \ge 1$ and scale $B > 0$, `vecNetClass 2 m requ (fun _ ↦ B)`
+strictly contains `vecNetClassOp 2 m requ (fun _ ↦ B)`: the row-wise bounded network
+$\psi(x) = (8 B\,\mathrm{ReQU}(x_0),\, 8 B\,\mathrm{ReQU}(x_0))$ lies in `vecNetClass` (with both
+coordinates in `scalarNetClass 2 m requ B`) yet violates the spectral-norm constraint
+$\|\boldsymbol{W}_i\|_{\mathrm{op}} \le 1$ of `vecNetClassOp`. -/
+theorem not_vecNetClass_subset_vecNetClassOp {m : ℕ} (hm : 0 < m) {B : ℝ} (hB : 0 < B) :
+    ∃ ψ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2),
+      ψ ∈ vecNetClass 2 m requ (fun _ ↦ B) ∧
+        ψ ∉ vecNetClassOp 2 m requ (fun _ ↦ B) := by
+  let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+  let θ : ScalarTwoLayerWeights 2 m := (0, fun _ ↦ 8 * B, fun _ ↦ e₀, fun _ ↦ 0)
+  have hθ : θ ∈ scalarWeightBox 2 m B :=
+    mem_scalarWeightBox_iff.mpr ⟨by simp [θ]; linarith,
+      fun _ ↦ by dsimp only [θ]; rw [abs_of_pos (by positivity)],
+      fun _ ↦ by simp [θ, e₀], fun _ ↦ by simp [θ]⟩
+  have heval : ∀ x : EuclideanSpace ℝ (Fin 2),
+      evalScalarTwoLayer requ θ x = 8 * B * requ (x 0) := fun x ↦ by
+    have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+    simp only [evalScalarTwoLayer_def, θ, zero_add, Finset.sum_const,
+      Finset.card_fin, nsmul_eq_mul, add_zero]
+    rw [show ⟪e₀, x⟫_ℝ = x 0 by simp [e₀, EuclideanSpace.inner_single_left]]
+    rw [inv_mul_cancel_left₀ hm0]
+  let ψ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+    fun x ↦ WithLp.toLp 2 (fun _ : Fin 2 ↦ 8 * B * requ (x 0))
+  have hψ_mem : ψ ∈ vecNetClass 2 m requ (fun _ ↦ B) := by
+    rw [mem_vecNetClass_iff]
+    refine ⟨fun _ ↦ θ, mem_vecWeightBox_iff.mpr fun _ ↦ hθ, ?_⟩
+    funext x; exact PiLp.ext fun j ↦ by simp [heval, ψ]
+  refine ⟨ψ, hψ_mem, ?_⟩
+  rw [vecNetClassOp_def]
+  rintro ⟨Φ, hΦ_box, hΦ⟩
+  obtain ⟨_, ha, hW, _⟩ := mem_vecOpWeightBox_iff.mp hΦ_box
+  let x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
+  let v : EuclideanSpace ℝ (Fin 2) := (1 / 2 : ℝ) • e₀
+  have hv_norm : ‖v‖ = 1 / 2 := by
+    simp [v, e₀, norm_smul]
+  have hdiff_le : ∀ j : Fin 2,
+      |ψ (x₀ + v) j - 2 * ψ x₀ j + ψ (x₀ - v) j| ≤
+        16 * B * (m : ℝ)⁻¹ * ∑ i : Fin m, (Φ.2.2.1 i v j) ^ 2 := fun j ↦ by
+    have hψ_eq : ∀ x : EuclideanSpace ℝ (Fin 2),
+        ψ x j = evalVecOpTwoLayer requ Φ x j := fun x ↦ congrArg (fun f ↦ f x j) hΦ.symm
+    rw [hψ_eq (x₀ + v), hψ_eq x₀, hψ_eq (x₀ - v)]
+    simp only [evalVecOpTwoLayer_apply, map_add, map_sub, PiLp.add_apply, PiLp.sub_apply]
+    have halg : (Φ.1 j + (m : ℝ)⁻¹ * ∑ i : Fin m,
+          Φ.2.1 i j * requ (Φ.2.2.1 i x₀ j + Φ.2.2.1 i v j + Φ.2.2.2 i j)) -
+        2 * (Φ.1 j + (m : ℝ)⁻¹ * ∑ i : Fin m,
+          Φ.2.1 i j * requ (Φ.2.2.1 i x₀ j + Φ.2.2.2 i j)) +
+        (Φ.1 j + (m : ℝ)⁻¹ * ∑ i : Fin m,
+          Φ.2.1 i j * requ (Φ.2.2.1 i x₀ j - Φ.2.2.1 i v j + Φ.2.2.2 i j)) =
+        (m : ℝ)⁻¹ * ∑ i : Fin m, Φ.2.1 i j *
+          (requ ((Φ.2.2.1 i x₀ j + Φ.2.2.2 i j) + Φ.2.2.1 i v j) -
+            2 * requ (Φ.2.2.1 i x₀ j + Φ.2.2.2 i j) +
+            requ ((Φ.2.2.1 i x₀ j + Φ.2.2.2 i j) - Φ.2.2.1 i v j)) := by
+      have hlin : ∀ S₁ S₂ S₃ : ℝ,
+          (Φ.1 j + (m : ℝ)⁻¹ * S₁) - 2 * (Φ.1 j + (m : ℝ)⁻¹ * S₂) + (Φ.1 j + (m : ℝ)⁻¹ * S₃) =
+            (m : ℝ)⁻¹ * (S₁ - 2 * S₂ + S₃) := fun _ _ _ ↦ by ring
+      rw [hlin]
+      refine congrArg ((m : ℝ)⁻¹ * ·) ?_
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [show Φ.2.2.1 i x₀ j + Φ.2.2.1 i v j + Φ.2.2.2 i j =
+          (Φ.2.2.1 i x₀ j + Φ.2.2.2 i j) + Φ.2.2.1 i v j by ring,
+        show Φ.2.2.1 i x₀ j - Φ.2.2.1 i v j + Φ.2.2.2 i j =
+          (Φ.2.2.1 i x₀ j + Φ.2.2.2 i j) - Φ.2.2.1 i v j by ring]
+      ring
+    rw [halg, abs_mul, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg m))]
+    have hsum_le : |∑ i : Fin m, Φ.2.1 i j *
+          (requ ((Φ.2.2.1 i x₀ j + Φ.2.2.2 i j) + Φ.2.2.1 i v j) -
+            2 * requ (Φ.2.2.1 i x₀ j + Φ.2.2.2 i j) +
+            requ ((Φ.2.2.1 i x₀ j + Φ.2.2.2 i j) - Φ.2.2.1 i v j))| ≤
+        ∑ i : Fin m, 16 * B * (Φ.2.2.1 i v j) ^ 2 :=
+      (Finset.abs_sum_le_sum_abs _ _).trans <| Finset.sum_le_sum fun i _ ↦ by
+        rw [abs_mul]
+        exact (mul_le_mul (ha i j) (abs_requ_second_diff_le _ _) (abs_nonneg _)
+          (by positivity)).trans_eq (by ring)
+    have hmul := mul_le_mul_of_nonneg_left hsum_le (inv_nonneg.mpr (Nat.cast_nonneg m))
+    refine hmul.trans_eq ?_
+    rw [← Finset.mul_sum]; ring
+  have hsum_bd : ∑ j : Fin 2, |ψ (x₀ + v) j - 2 * ψ x₀ j + ψ (x₀ - v) j| ≤ 4 * B := by
+    have hstep := Finset.sum_le_sum fun j (_ : j ∈ (Finset.univ : Finset (Fin 2))) ↦ hdiff_le j
+    rw [← Finset.mul_sum, Finset.sum_comm] at hstep
+    have hinner : ∑ i : Fin m, ∑ j : Fin 2, (Φ.2.2.1 i v j) ^ 2 ≤ (m : ℝ) * (1 / 4 : ℝ) := by
+      calc ∑ i : Fin m, ∑ j : Fin 2, (Φ.2.2.1 i v j) ^ 2
+          = ∑ i : Fin m, ‖Φ.2.2.1 i v‖ ^ 2 :=
+            Finset.sum_congr rfl fun i _ ↦ by rw [PiLp.norm_sq_eq_of_L2]; simp [Real.norm_eq_abs]
+        _ ≤ ∑ _i : Fin m, (1 / 4 : ℝ) := Finset.sum_le_sum fun i _ ↦ by
+            have h1 : ‖Φ.2.2.1 i v‖ ≤ 1 / 2 :=
+              ((Φ.2.2.1 i).le_opNorm v).trans <| by
+                rw [hv_norm]; exact (mul_le_mul_of_nonneg_right (hW i) (by norm_num)).trans_eq
+                  (one_mul _)
+            nlinarith [norm_nonneg (Φ.2.2.1 i v)]
+        _ = (m : ℝ) * (1 / 4 : ℝ) := by simp
+    have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+    have hmul := mul_le_mul_of_nonneg_left hinner (by positivity : 0 ≤ 16 * B * (m : ℝ)⁻¹)
+    exact hstep.trans (hmul.trans_eq (by field_simp; ring))
+  have hlhs : ∑ j : Fin 2, |ψ (x₀ + v) j - 2 * ψ x₀ j + ψ (x₀ - v) j| = 8 * B := by
+    have hval_j : ∀ j : Fin 2, |ψ (x₀ + v) j - 2 * ψ x₀ j + ψ (x₀ - v) j| = 4 * B := fun _ ↦ by
+      have hx1 : (x₀ + v) 0 = 1 := by simp [x₀, v, e₀]; norm_num
+      have hx0 : x₀ 0 = 1 / 2 := by simp [x₀]
+      have hx2 : (x₀ - v) 0 = 0 := by simp [x₀, v, e₀]
+      simp only [ψ, hx1, hx0, hx2, requ_def, Real.relu_def]
+      norm_num
+      rw [show 8 * B - 2 * (8 * B * (1 / 4)) = 4 * B by ring, abs_of_pos (by positivity)]
+    simp [hval_j]
+    ring
+  linarith
+
+/-- On $(0, 1)^2$, for $u(x) = (\cos(\pi x_0), \cos(\pi x_0)) \in \mathcal{B}^3((0, 1)^2;
+\mathbb{R}^2)$ and any width $m \ge 1$, the row-wise bounded class `vecReQUClass` strictly
+contains the matrix-operator-norm class `vecReQUClassOp` (`Error_MRM_SINUMv0.tex` lines 244, 557,
+724). -/
+theorem exists_mem_vecReQUClass_not_mem_vecReQUClassOp {m : ℕ} (hm : 0 < m) :
+    let Ω : Set (EuclideanSpace ℝ (Fin 2)) := unitCubeOpens 2
+    let u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      fun x ↦ WithLp.toLp 2 (fun _ : Fin 2 ↦ Real.cos (Real.pi * x 0))
+    MemVecBarron3 Ω u ∧
+      ∃ ψ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2),
+        ψ ∈ vecReQUClass Ω m u ∧ ψ ∉ vecReQUClassOp Ω m u := by
+  intro Ω u
+  let u₀ : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ Real.cos (Real.pi * x 0)
+  have hu₀_cd : ContDiff ℝ (⊤ : ℕ∞) u₀ :=
+    Real.contDiff_cos.comp
+      ((contDiff_const (c := Real.pi)).mul (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff)
+  have hu₀_mem : MemBarron3 Ω u₀ :=
+    ContDiff.memBarron_of_isBounded (isBounded_unitCubeOpens 2) (by norm_num) hu₀_cd
+  have hu_mem : MemVecBarron3 Ω u := (memVecBarron_iff Ω 3 u).mpr fun _ ↦ hu₀_mem
+  have hB_pos : 0 < barronNorm3 Ω u₀ := by
+    have hx : (WithLp.toLp 2 ![1 / 4, 1 / 4] : EuclideanSpace ℝ (Fin 2)) ∈ Ω := by
+      dsimp only [Ω]; rw [coe_unitCubeOpens]; intro k; fin_cases k <;> simp <;> norm_num
+    have hval : 0 < u₀ (WithLp.toLp 2 ![1 / 4, 1 / 4]) := by
+      change 0 < Real.cos (Real.pi * (![1 / 4, 1 / 4] : Fin 2 → ℝ) 0)
+      simp only [Matrix.cons_val_zero]
+      rw [show Real.pi * (1 / 4 : ℝ) = Real.pi / 4 by ring, Real.cos_pi_div_four]; positivity
+    exact (abs_pos.mpr hval.ne').trans_le (abs_apply_le_barronNorm (by norm_num) hu₀_mem hx)
+  obtain ⟨ψ, hψ_in, hψ_not⟩ := not_vecNetClass_subset_vecNetClassOp hm hB_pos
+  have hcoord : (fun j : Fin 2 ↦ barronNorm3 Ω (fun x ↦ u x j)) = fun _ ↦ barronNorm3 Ω u₀ := rfl
+  refine ⟨hu_mem, ψ, ?_, ?_⟩
+  · rw [vecReQUClass_def, hcoord]; exact hψ_in
+  · rw [vecReQUClassOp_def, hcoord]; exact hψ_not
+
+end VectorNormDiscrepancy
+
+/-! ### Section 6: Bounded-Error Guard for the Pure-`√(E₃ + E₄)` Form of Theorem 3.4 -/
+section DirichletPureSqrtGuard
+
+/-- Counterexample showing that the simplified pure-$\sqrt{E_3 + E_4}$ form of Theorem 3.4
+(`Error_MRM_SINUMv0.tex` lines 401--416) cannot hold with a constant independent of an upper bound
+$M$ on $E_3 + E_4$ when $V$ is unrestricted: on $\Omega = (0, 1)^1$ with $u^*_D = 0$, $f = 0$,
+$g_2 = 0$, and uniformly bounded $W = \{0\}$, singleton classes $V = \{c\}$ yield
+$\|\hat{\phi} - u^*_D\|_{H^1}^2 = c^2$ against $\sqrt{E_3 + E_4} = O(c)$. -/
+theorem not_dirichlet_empirical_pure_sqrt_unbounded (C : ℝ) :
+    let Ω := unitCubeOpens 1
+    let hΩ := isBoundedLipschitzDomain_unitCubeOpens Nat.zero_lt_one
+    let hΩb := isBounded_unitCubeOpens 1
+    ∃ (hu : IsDirichletClassicalSol Ω 0 0 0)
+      (V : Set (W1p volume Ω 2)) (W : Set (SobolevH1Vec Ω))
+      (Lemp : W1p volume Ω 2 → SobolevH1Vec Ω → ℝ)
+      (φHat : W1p volume Ω 2) (ψHat : SobolevH1Vec Ω) (E₃ : ℝ),
+      V.Nonempty ∧ W.Nonempty ∧ φHat ∈ V ∧ ψHat ∈ W ∧
+      (∀ φ ∈ V, ∀ ψ ∈ W, Lemp φHat ψHat ≤ Lemp φ ψ) ∧
+      ‖HDiv.normalFrontierTraceL Nat.zero_lt_one hΩ ψHat‖ ≤ 0 ∧
+      (∀ φ ∈ V, ∀ ψ ∈ W,
+        |expectedLossDirichlet Nat.zero_lt_one hΩ (0 : Lp ℝ 2 _) (0 : Lp ℝ 2 _) 1 1 φ ψ -
+          Lemp φ ψ| ≤ E₃ / 2) ∧
+      C * Real.sqrt (E₃ +
+        (sInf ((fun ψ : SobolevH1Vec Ω ↦
+            ‖HDiv.ofSobolevH1VecL (ψ - hu.c2.gradToSobolevH1Vec hΩb)‖ ^ 2) '' W) +
+          sInf ((fun φ : W1p volume Ω 2 ↦ ‖φ - hu.c2.toW1p hΩb‖ ^ 2) '' V))) <
+        ‖φHat - hu.c2.toW1p hΩb‖ ^ 2 := by
+  intro Ω hΩ hΩb
+  have hu : IsDirichletClassicalSol Ω 0 0 0 :=
+    IsDirichletClassicalSol.of_pde Nat.zero_lt_one hΩ (.of_contDiff Ω contDiff_const)
+      (fun x _ ↦ by
+        change -Laplacian.laplacian (fun _ : EuclideanSpace ℝ (Fin 1) ↦ (0 : ℝ)) x = 0
+        rw [← pointwiseDiv_gradient_eq_laplacian contDiff_const, gradient_fun_const',
+          show (fun _ : EuclideanSpace ℝ (Fin 1) ↦ (0 : EuclideanSpace ℝ (Fin 1))) = 0 from rfl,
+          pointwiseDiv_zero, neg_zero])
+      (fun _ _ ↦ rfl)
+  let K : ℝ := Real.sqrt (2 * traceConst Nat.zero_lt_one hΩ + 3)
+  let c : ℝ := max 1 (C * K + 1)
+  have hc1 : 1 ≤ c := le_max_left _ _
+  have hc_pos : 0 < c := zero_lt_one.trans_le hc1
+  have hCK_lt : C * K < c := (lt_add_one (C * K)).trans_le (le_max_right _ _)
+  let φ_c : W1p volume Ω 2 :=
+    w1pOfContDiff1 hΩb (contDiff_const : ContDiff ℝ (1 : ℕ∞) (fun _ : EuclideanSpace ℝ (Fin 1) ↦ c))
+  have hφ_norm : ‖φ_c‖ ^ 2 = c ^ 2 := by
+    rw [norm_w1pOfContDiff1_sq_eq]
+    simp [Measure.real_def]
+  have hv0 : (W1p.value (0 : W1p volume Ω 2) : EuclideanSpace ℝ (Fin 1) → ℝ) =ᵐ[
+      volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin 1)))] 0 := by
+    rw [W1p.value_zero]; exact Lp.coeFn_zero ℝ 2 _
+  have hu_zero : hu.c2.toW1p hΩb = 0 := (hu.c2.eq_toW1p_of_value_ae hΩb hv0).symm
+  have hug_zero : hu.c2.gradToSobolevH1Vec hΩb = 0 :=
+    (hu.c2.eq_gradToSobolevH1Vec_of_value_ae hΩb fun _ ↦ by
+      simpa only [PiLp.zero_apply,
+        show (0 : EuclideanSpace ℝ (Fin 1) → ℝ) = fun _ ↦ (0 : ℝ) from rfl,
+        gradient_fun_const'] using hv0).symm
+  let Lemp : W1p volume Ω 2 → SobolevH1Vec Ω → ℝ := fun _ _ ↦
+    empiricalLossDirichlet 0 0 1 1 (fun _ : Fin 1 ↦ (0 : EuclideanSpace ℝ (Fin 1)))
+      (fun _ : Fin 1 ↦ (0 : EuclideanSpace ℝ (Fin 1))) (fun _ ↦ c) (fun _ ↦ 0)
+  have hLemp_eq : Lemp φ_c 0 = c ^ 2 := by
+    simp [Lemp, empiricalLossDirichlet_def, dirichletIntLossDensity_def,
+      dirichletBdryLossDensity_def, pointwiseDiv_def]
+  have hval : ‖W1p.value φ_c‖ ^ 2 = c ^ 2 := by
+    have : IsProbabilityMeasure (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin 1)))) := by
+      rw [← unitCubeInteriorProbMeasure_def]; infer_instance
+    rw [← W1p.integral_value_sq_eq_norm_value_sq]
+    have hcongr : ∫ x in (Ω : Set (EuclideanSpace ℝ (Fin 1))), (W1p.value φ_c x) ^ 2 =
+        ∫ _ in (Ω : Set (EuclideanSpace ℝ (Fin 1))), c ^ 2 :=
+      integral_congr_ae ((w1pOfContDiff1_value_ae hΩb
+        (contDiff_const : ContDiff ℝ (1 : ℕ∞)
+          (fun _ : EuclideanSpace ℝ (Fin 1) ↦ c))).mono fun _ hx ↦ congrArg (· ^ 2) hx)
+    rw [hcongr]
+    simp [integral_const, probReal_univ]
+  have hgrad0 : gradResidual φ_c 0 = 0 := by
+    have hgrad_norm0 : ‖W1p.gradient φ_c‖ = 0 :=
+      sq_eq_zero_iff.mp (by linarith [W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq φ_c])
+    rw [gradResidual_def, map_zero, sub_zero, norm_w1pGradPiLp_eq, hgrad_norm0]
+  have heq0 : dirichletEqResidual (0 : Lp ℝ 2 _) (0 : SobolevH1Vec Ω) = 0 := by
+    simp [dirichletEqResidual_def]
+  have hbd0 : expectedLossDirichlet Nat.zero_lt_one hΩ (0 : Lp ℝ 2 _) (0 : Lp ℝ 2 _) 1 1 φ_c 0 ≤
+      traceConst Nat.zero_lt_one hΩ * c ^ 2 := by
+    rw [expectedLossDirichlet_def, hgrad0, heq0, dirichletBdryResidual_def]
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, add_zero,
+      zero_add, sub_zero, one_mul]
+    exact (norm_frontierTraceEuclidL_sq_le Nat.zero_lt_one hΩ φ_c).trans_eq (by rw [hφ_norm])
+  let E₃ : ℝ := 2 * (traceConst Nat.zero_lt_one hΩ + 1) * c ^ 2
+  refine ⟨hu, {φ_c}, {0}, Lemp, φ_c, 0, E₃, Set.singleton_nonempty φ_c, Set.singleton_nonempty 0,
+    Set.mem_singleton _, Set.mem_singleton _, fun _ _ _ _ ↦ le_rfl, by simp, ?_, ?_⟩
+  · rintro _ rfl _ rfl
+    rw [hLemp_eq, abs_le]
+    have hexp_nn : 0 ≤ expectedLossDirichlet Nat.zero_lt_one hΩ (0 : Lp ℝ 2 _) (0 : Lp ℝ 2 _)
+        1 1 φ_c 0 := by
+      rw [expectedLossDirichlet_def]
+      exact add_nonneg (add_nonneg (sq_nonneg _) (mul_nonneg zero_le_one (sq_nonneg _)))
+        (mul_nonneg zero_le_one (sq_nonneg _))
+    have hE₃_half : E₃ / 2 = (traceConst Nat.zero_lt_one hΩ + 1) * c ^ 2 := by
+      dsimp only [E₃]; ring
+    rw [hE₃_half]
+    constructor <;> nlinarith [pos_traceConst Nat.zero_lt_one hΩ, sq_nonneg c]
+  · rw [hu_zero, hug_zero]
+    simp only [Set.image_singleton, csInf_singleton, sub_zero, map_zero, norm_zero,
+      zero_pow (by decide : 2 ≠ 0), zero_add, hφ_norm]
+    have hEsum : E₃ + c ^ 2 = (2 * traceConst Nat.zero_lt_one hΩ + 3) * c ^ 2 := by
+      dsimp only [E₃]; ring
+    rw [hEsum, Real.sqrt_mul (by linarith [pos_traceConst Nat.zero_lt_one hΩ]),
+      Real.sqrt_sq hc_pos.le]
+    change C * (K * c) < c ^ 2
+    rw [← mul_assoc]
+    nlinarith [mul_lt_mul_of_pos_right hCK_lt hc_pos]
+
+end DirichletPureSqrtGuard
 end Papers.arxiv_2206_07474

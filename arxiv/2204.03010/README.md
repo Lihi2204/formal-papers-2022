@@ -1,5 +1,7 @@
 # Poset Ramsey Number $R(P, Q_n)$. I. Complete Multipartite Posets
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author:** Christian Winter
 - **Title:** *Poset Ramsey number $R(P, Q_n)$. I. Complete multipartite posets*
 - **Source:** `arXiv:2204.03010v1` (published in *Order* **41** (2024), 401–409,

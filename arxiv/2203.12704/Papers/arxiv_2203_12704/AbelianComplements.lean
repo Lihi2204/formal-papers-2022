@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2203_12704.BasicInequalities
 public import Papers.arxiv_2203_12704.SemidirectOrbits
 
+import Papers.arxiv_2203_12704.BasicInequalities
 import Mathlib.Algebra.Group.End
 import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
@@ -24,14 +24,14 @@ import Mathlib.GroupTheory.SemidirectProduct
 /-!
 # Abelian Complements in Semidirect Products (Section 3)
 
-This module formalizes Lemmas 3.1 and 3.2 of Elsharif and Lewis (`arXiv:2203.12704` v1),
+This module formalizes Lemmas 3.1 and 3.2 of Elsharif and Lewis (`arXiv:2203.12704v1`),
 together with the explicit counterexample for the omitted exception $|H| = 121$ in Lemma 3.2
 when $p = 3$ and $V \cong \mathbb{F}_{3^5}$.
 
 ## Main declarations
 
-* `Papers.arxiv_2203_12704.abelian_complement_acdSubfield_ge`: Lemma 3.1 of `arXiv:2203.12704`.
-* `Papers.arxiv_2203_12704.abelian_complement_p3_acdSubfield_ge`: Lemma 3.2 of `arXiv:2203.12704`
+* `Papers.arxiv_2203_12704.abelian_complement_acdSubfield_ge`: Lemma 3.1 of `arXiv:2203.12704v1`.
+* `Papers.arxiv_2203_12704.abelian_complement_p3_acdSubfield_ge`: Lemma 3.2 of `arXiv:2203.12704v1`
   (repaired to exclude both $A^k(H) = 1 \wedge |H| = 13$ and $A^k(H) = 1 \wedge |H| = 121$).
 * `Papers.arxiv_2203_12704.erratum_lem3_2_counterexample_C121`: explicit counterexample on
   $G = \mathbb{F}_{3^5} \rtimes C_{121}$ showing $\mathrm{acd}_{\mathbb{C}}(G) = 121 / 41 <
@@ -39,8 +39,8 @@ when $p = 3$ and $V \cong \mathbb{F}_{3^5}$.
 
 ## Source correspondence
 
-* Section 3, Lemma 3.1 (`\label{lem3.1}`, lines 188–246): `abelian_complement_acdSubfield_ge`.
-* Section 3, Lemma 3.2 (`\label{lem3.2}`, lines 256–285):
+* Section 3, Lemma 3.1 (lines 188–246): `abelian_complement_acdSubfield_ge`.
+* Section 3, Lemma 3.2 (lines 256–285):
   `abelian_complement_p3_acdSubfield_ge`, `erratum_lem3_2_counterexample_C121`.
 
 ## Formalization notes

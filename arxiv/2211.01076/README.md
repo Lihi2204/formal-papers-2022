@@ -1,5 +1,7 @@
 # Fermat-Wilson Supercongruences, arithmetic derivatives and strange factorizations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Dinesh S. Thakur
 - **Journal**: *Journal de Théorie des Nombres de Bordeaux* (2024), DOI `10.5802/jtnb.1285`
 - **Source**: `arXiv:2211.01076v1` (compiled TeX in `main.tex`, lines 1–507 up to `\end{document}`)

@@ -957,12 +957,30 @@ as $\mu = 1 + i$, the coset $\mu + 2\mathbb{Z}$ contains no real element in $(0,
 $\{z \in \mathbb{C} \mid 0 < \mathrm{Re}(z) \le 2\}$. -/
 theorem real_coset_representative_counterexample :
     (¬ ∃ (m : ℤ) (x : ℝ), (0 < x ∧ x ≤ 2) ∧ (1 + Complex.I) + 2 * (m : ℂ) = (x : ℂ)) ∧
-    (∃ m : ℤ, 0 < ((1 + Complex.I) + 2 * (m : ℂ)).re ∧
+    (∃! m : ℤ, 0 < ((1 + Complex.I) + 2 * (m : ℂ)).re ∧
       ((1 + Complex.I) + 2 * (m : ℂ)).re ≤ 2) := by
-  refine ⟨?_, ⟨0, by simp⟩⟩
-  rintro ⟨m, x, _, heq⟩
-  have him := congr_arg Complex.im heq
-  simp at him
+  refine ⟨?_, ⟨0, by simp, ?_⟩⟩
+  · rintro ⟨m, x, _, heq⟩
+    have him := congr_arg Complex.im heq
+    simp at him
+  · rintro m ⟨h1, h2⟩
+    simp only [Complex.add_re, Complex.one_re, Complex.I_re, add_zero, Complex.mul_re,
+      Complex.re_ofNat, Complex.intCast_re, Complex.im_ofNat, Complex.intCast_im, mul_zero,
+      sub_zero] at h1 h2
+    rcases lt_trichotomy m 0 with hm | rfl | hm
+    · have hm1 : (m : ℝ) ≤ ((-1 : ℤ) : ℝ) := Int.cast_le.mpr (by omega)
+      have hle : 1 + 2 * (m : ℝ) ≤ -1 := by
+        have hadd := add_le_add_left (mul_le_mul_of_nonneg_left hm1 (zero_le_two : (0 : ℝ) ≤ 2)) 1
+        norm_num at hadd
+        rwa [add_comm]
+      exact absurd (lt_of_lt_of_le h1 hle) (by norm_num)
+    · rfl
+    · have hm1 : ((1 : ℤ) : ℝ) ≤ (m : ℝ) := Int.cast_le.mpr (by omega)
+      have hge : 3 ≤ 1 + 2 * (m : ℝ) := by
+        have hadd := add_le_add_left (mul_le_mul_of_nonneg_left hm1 (zero_le_two : (0 : ℝ) ≤ 2)) 1
+        norm_num at hadd
+        rwa [add_comm 1]
+      exact absurd (le_trans hge h2) (by norm_num)
 
 end Section5Simplicity
 

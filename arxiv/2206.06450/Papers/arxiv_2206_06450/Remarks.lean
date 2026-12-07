@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liang Hong, "On several properties of
-   uniformly optimal search plans", arXiv:2206.06450 (v1), https://arxiv.org/abs/2206.06450.
+   uniformly optimal search plans", arXiv:2206.06450 (v2), https://arxiv.org/abs/2206.06450.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 regular-detection counterexample remarks in Section 3 of Liang Hong (2022), *On several properties
-of uniformly optimal search plans* (`arXiv:2206.06450v1`), together with an unconditional
+of uniformly optimal search plans* (`arXiv:2206.06450v2`), together with an unconditional
 non-degenerate (`Fin 2`) joint-hypothesis witness for all Section 3 properties:
 
 1. **Quadratic-rate regular and exhaustive detection**: `quadRateDetection`,

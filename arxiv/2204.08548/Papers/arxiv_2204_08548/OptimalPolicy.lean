@@ -14,6 +14,7 @@ public import PaperLib.Optimization.Control.Riccati.Basic
 public import Papers.arxiv_2204_08548.RiskReformulation
 public import Papers.arxiv_2204_08548.Separation
 
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -22,50 +23,51 @@ import Mathlib.Tactic.Ring
 /-!
 # Optimal Risk-Averse Policies and Dynamic Programming (Theorem 2)
 
-This module formalizes Theorem 2 (`\label{th2}`, `\label{policy}`) and Appendix
-`\label{th2appendix}` of `arXiv:2204.08548v1`, solving the finite-horizon dynamic programming
-relaxation of the TQCQP variational Lagrangian in closed form.
+This module formalizes Theorem 2 (Section 3.2, eq. (16), `main.tex:347–375`) and
+Appendix 6.3 (`main.tex:858–1033`) of `arXiv:2204.08548v1`, solving the finite-horizon
+dynamic programming relaxation of the TQCQP variational Lagrangian in closed form.
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08548».riskTrackingTStep`,
-  `Papers.«arxiv-2204.08548».riskLinearSStep`: steps-to-go backward recursions for `T_t` and
+- `Papers.arxiv_2204_08548.riskTrackingTStep`,
+  `Papers.arxiv_2204_08548.riskLinearSStep`: steps-to-go backward recursions for `T_t` and
   `S_t` with corrected left-multiplication transposes `(A + B K)ᵀ`.
-- `Papers.«arxiv-2204.08548».riskRiccatiV`, `Papers.«arxiv-2204.08548».riskFeedbackK`,
-  `Papers.«arxiv-2204.08548».riskTrackingT`, `Papers.«arxiv-2204.08548».riskLinearS`,
-  `Papers.«arxiv-2204.08548».riskMeanBiasH`, `Papers.«arxiv-2204.08548».riskSkewBiasL`:
+- `Papers.arxiv_2204_08548.riskRiccatiV`, `Papers.arxiv_2204_08548.riskFeedbackK`,
+  `Papers.arxiv_2204_08548.riskTrackingT`, `Papers.arxiv_2204_08548.riskLinearS`,
+  `Papers.arxiv_2204_08548.riskMeanBiasH`, `Papers.arxiv_2204_08548.riskSkewBiasL`:
   time-indexed backward policy parameters for horizon `N`.
-- `Papers.«arxiv-2204.08548».bellmanStepCompletion`: single-step algebraic completion of
+- `Papers.arxiv_2204_08548.bellmanStepCompletion`: single-step algebraic completion of
   squares including the linear drift (`w̄`) and risk-skewness (`M_{μ_{s,o}}`) terms.
-- `Papers.«arxiv-2204.08548».noiseBellmanConst`,
-  `Papers.«arxiv-2204.08548».bellmanValueFunc`: `ℱ_t`-measurable Bellman value function and
+- `Papers.arxiv_2204_08548.noiseBellmanConst`,
+  `Papers.arxiv_2204_08548.bellmanValueFunc`: `ℱ_t`-measurable Bellman value function and
   conditional tail cost-to-go identities.
-- `Papers.«arxiv-2204.08548».condExp_tailDpCost_terminal`,
-  `Papers.«arxiv-2204.08548».condExp_stage_add_bellmanValueFunc_step`,
-  `Papers.«arxiv-2204.08548».condExp_tailDpCost_eq_bellmanValueFunc_add_sum`: finite-horizon
+- `Papers.arxiv_2204_08548.condExp_tailDpCost_terminal`,
+  `Papers.arxiv_2204_08548.condExp_stage_add_bellmanValueFunc_step`,
+  `Papers.arxiv_2204_08548.condExp_tailDpCost_eq_bellmanValueFunc_add_sum`: finite-horizon
   Bellman conditional expectation identities (Theorem 2 causal controller construction, optimality,
-  and errata counterexamples live in `Papers.«arxiv-2204.08548».PolicyOptimality`).
+  and discrepancy counterexamples live in `Papers.arxiv_2204_08548.PolicyOptimality`).
 
 ## Source correspondence
 
-Corresponds to Section 3.2 (Theorem 2, eq. (16)) and Appendix 6.3 (eqs. (43)–(65)) of
+Corresponds to Section 3.2 (Theorem 2, eq. (16)) and Appendix 6.3 (`main.tex:858–1033`) of
 `arXiv:2204.08548v1`, with the following adjustments:
 
 - In `arXiv:2204.08548v1` Theorem 2, the recursions print
   `T_{t-1} = (V_t + T_t)(A + B K_{t-1})` and `S_{t-1} = S_t(A + B K_{t-1}) + I`, omitting the
-  transposes `(A + B K_{t-1})ᵀ` on the left (whereas Appendix `\label{th2appendix}` prints the
-  transposed order).
-- In Theorem `\label{th2}`, `p_{t-1}` prints `+ Mᵀ S_t w̄` (which fails to conform when `q ≠ n`
+  transposes `(A + B K_{t-1})ᵀ` on the left (whereas Appendix 6.3 at `main.tex:1023–1024` prints
+  the transposed order).
+- In Theorem 2 (`main.tex:371`), `p_{t-1}` prints `+ Mᵀ S_t w̄` (which fails to conform when `q ≠ n`
   and differs from `w̄ᵀ S_t M_{μ_{s,o}}` when `S_t` is asymmetric).
-- In Theorem `\label{th2}`, `p_{t-1}` prints `+ tr(Q_{μ_{s,o}} Σ_{t|t})` instead of
+- In Theorem 2 (`main.tex:371`), `p_{t-1}` prints `+ tr(Q_{μ_{s,o}} Σ_{t|t})` instead of
   `+ tr(Q_{μ_{s,o}} Σ_{t-1|t-1}) + tr(V_t Σ_{t|t-1})`, and treats `Σ_{t|t}` as deterministic
   (whereas in general non-Gaussian systems `p_t` propagates `E[p_t | ℱ_{t-1}]`).
-- In Appendix `\label{th2appendix}`, the expression for `V_{N-1}` prints `Aᵀ V_N` instead of
-  `Aᵀ V_N A`, and the expression for `p_{N-1}` omits `tr(Q_{μ_{s,o}} Σ_{N-1|N-1})` and writes
-  `tr(V_N Σ_{N-1|N-1})` instead of `tr(Aᵀ V_N A Σ_{N-1|N-1})`.
+- In Appendix 6.3 (`main.tex:967, 975, 1022, 1025`), the expression for `V_{N-1}` prints
+  `Aᵀ V_N` instead of `Aᵀ V_N A`, and the expression for `p_{N-1}` omits
+  `tr(Q_{μ_{s,o}} Σ_{N-1|N-1})` and writes `tr(V_N Σ_{N-1|N-1})` instead of
+  `tr(Aᵀ V_N A Σ_{N-1|N-1})`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08548
 
@@ -79,7 +81,7 @@ variable {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m]
 /-- Steps-to-go backward recursion for the drift-tracking matrix `T_k`: `T_0 = 0` and
 `T_{k+1} = (A + B K_k)ᵀ (V_k + T_k)` where `V_k = riccatiIter A B Qμ R Qμ k` and
 `K_k = -lqrGain A B R V_k`. -/
-noncomputable def riskTrackingTStep (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def riskTrackingTStep (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) : ℕ → Matrix n n ℝ
   | 0 => 0
   | k + 1 =>
@@ -101,7 +103,7 @@ lemma riskTrackingTStep_succ (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 
 /-- Steps-to-go backward recursion for the linear risk-compensation matrix `S_k`: `S_0 = 1` and
 `S_{k+1} = (A + B K_k)ᵀ S_k + 1`. -/
-noncomputable def riskLinearSStep [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def riskLinearSStep [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) : ℕ → Matrix n n ℝ
   | 0 => 1
   | k + 1 =>
@@ -122,35 +124,35 @@ lemma riskLinearSStep_succ [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m 
         riskLinearSStep A B Qμ R k + 1 := rfl
 
 /-- Time-indexed Riccati value matrix `V_t` for horizon `N`, starting from `V_N = Q_μ`. -/
-noncomputable def riskRiccatiV (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def riskRiccatiV (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (N t : ℕ) : Matrix n n ℝ :=
   Matrix.riccatiIter A B Qμ R Qμ (N - t)
 
 /-- Time-indexed optimal linear feedback gain `K_t = -(Bᵀ V_{t+1} B + R)⁻¹ Bᵀ V_{t+1} A`. -/
-noncomputable def riskFeedbackK (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def riskFeedbackK (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (N t : ℕ) : Matrix m n ℝ :=
   -(Matrix.lqrGain A B R (riskRiccatiV A B Qμ R N (t + 1)))
 
 /-- Time-indexed drift-tracking matrix `T_t` for horizon `N`, starting from `T_N = 0`. -/
-noncomputable def riskTrackingT (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def riskTrackingT (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (N t : ℕ) : Matrix n n ℝ :=
   riskTrackingTStep A B Qμ R (N - t)
 
 /-- Time-indexed linear risk matrix `S_t` for horizon `N`, starting from `S_N = 1`. -/
-noncomputable def riskLinearS [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def riskLinearS [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (N t : ℕ) : Matrix n n ℝ :=
   riskLinearSStep A B Qμ R (N - t)
 
 /-- Time-indexed affine mean-drift compensation
 `h_t = -(Bᵀ V_{t+1} B + R)⁻¹ Bᵀ (V_{t+1} + T_{t+1}) w̄`. -/
-noncomputable def riskMeanBiasH (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def riskMeanBiasH (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (wbar : n → ℝ) (N t : ℕ) : m → ℝ :=
   -((Matrix.lqrControlHessian B R (riskRiccatiV A B Qμ R N (t + 1)))⁻¹ *ᵥ
     (Bᵀ *ᵥ ((riskRiccatiV A B Qμ R N (t + 1) + riskTrackingT A B Qμ R N (t + 1)) *ᵥ wbar)))
 
 /-- Time-indexed affine skewness compensation
 `l_t = -(1/2) (Bᵀ V_{t+1} B + R)⁻¹ Bᵀ S_{t+1} M_μ`. -/
-noncomputable def riskSkewBiasL [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def riskSkewBiasL [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (Mμ : n → ℝ) (N t : ℕ) : m → ℝ :=
   -((1 / 2 : ℝ) •
     ((Matrix.lqrControlHessian B R (riskRiccatiV A B Qμ R N (t + 1)))⁻¹ *ᵥ
@@ -534,7 +536,7 @@ variable {Ω n m q : Type*} [m₀ : MeasurableSpace Ω] [Fintype n] [DecidableEq
   [Fintype m] [DecidableEq m]
 
 /-- Auxiliary steps-to-go recursion for `noiseBellmanConst`. -/
-noncomputable def noiseBellmanConstAux (μ : Measure Ω)
+@[expose] noncomputable def noiseBellmanConstAux (μ : Measure Ω)
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (W : Matrix n n ℝ)
     (wbar Mμ : n → ℝ) (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ)
@@ -566,7 +568,7 @@ noncomputable def noiseBellmanConstAux (μ : Measure Ω)
 noise-only observation filtration `σ(y^r_{0:t})`. For general non-Gaussian systems where
 `Σ_{t|t}, Σ_{t|t-1}, H_{t|t-1}` are `ℱ^r`-measurable random matrices, `p^r_t` propagates
 `E[p^r_{t+1} | ℱ^r_t]`. -/
-noncomputable def noiseBellmanConst (μ : Measure Ω)
+@[expose] noncomputable def noiseBellmanConst (μ : Measure Ω)
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (W : Matrix n n ℝ)
     (wbar Mμ : n → ℝ) (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ)
@@ -722,7 +724,7 @@ variable {Ω n m q : Type*} [m₀ : MeasurableSpace Ω] [Fintype n] [DecidableEq
 
 /-- Bellman quadratic-affine value function at time `t ≤ N` along policy `u`:
 `W_t(u) = x̂_{t|t}ᵀ V_t x̂_{t|t} + 2 x̂_{t|t}ᵀ T_t w̄ + x̂_{t|t}ᵀ S_t M_μ + p^r_t`. -/
-noncomputable def bellmanValueFunc (μ : Measure Ω)
+@[expose] noncomputable def bellmanValueFunc (μ : Measure Ω)
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (W : Matrix n n ℝ)
     (wbar Mμ : n → ℝ) (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ)
@@ -752,7 +754,7 @@ lemma bellmanValueFunc_apply (μ : Measure Ω)
 
 /-- Tail dynamic-programming Lagrangian cost from time `k` to `N`:
 `g_N(x_N) + ∑_{t=k}^{N-1} g(x_t, u_t)`. -/
-noncomputable def tailDpCost (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (R : Matrix m m ℝ)
+@[expose] noncomputable def tailDpCost (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (R : Matrix m m ℝ)
     (x : ℕ → Ω → n → ℝ) (u : ℕ → Ω → m → ℝ) (N k : ℕ) (ω : Ω) : ℝ :=
   dpTerminalCost Qμ Mμ (x N ω) +
     ∑ t ∈ Finset.Ico k N, dpStageCost Qμ Mμ R (x t ω) (u t ω)

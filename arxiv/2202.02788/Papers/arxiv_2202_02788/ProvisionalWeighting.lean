@@ -32,7 +32,7 @@ vertex in `S` has even `μ`-weighted degree and every vertex in `T` has odd `μ`
 
 ## Source correspondence
 
-Corresponds to Keusch's paper (`arXiv:2202.02788v2`):
+Corresponds to Keusch's paper (`arXiv:2202.02788v3`):
 - Proof of Theorem 1 (Section 2): bottom-up parity adjustment along a rooted spanning tree of
   `G(S, T)` together with root edge `{v₀, r}`.
 -/

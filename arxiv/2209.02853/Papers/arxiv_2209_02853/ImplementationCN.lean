@@ -25,7 +25,7 @@ Formalization of Section 4.1 ("Crank–Nicolson") of John Carter, Daozhi Han, an
 Equations"* (`arXiv:2209.02853`) under standard Lean axioms.
 
 ## Main declarations
-- Strong-form splitting (`Algorithm 5`, `\ref{effAlgCN}`): `IsEffAlgoCNSubproblem1`,
+- Strong-form splitting (`Algorithm 7`, `effAlgCN`): `IsEffAlgoCNSubproblem1`,
   `IsEffAlgoCNSubproblem2`, `inhomog_dirichlet_superposition`, `effAlgCN_superposition_equiv`,
   `effAlgCN_superposition_forward`, `isAlgoCNStep_of_effAlgCN`.
 - Weak Galerkin mixed formulation & shared-operator Brezzi well-posedness:
@@ -36,7 +36,7 @@ Equations"* (`arXiv:2209.02853`) under standard Lean axioms.
   `IsWeakEffAlgoCNSubproblem2`, `existsUnique_galerkinSaddleSingle`,
   `existsUnique_galerkinSaddlePair`, `existsUnique_weakEffAlgoCNSubproblem1`,
   `existsUnique_weakEffAlgoCNSubproblem2`.
-- Scalar updates, positivity (`Theorem 4.1`, ), and weak superposition:
+- Scalar updates, positivity (`Theorem 8`, Sec. 4.1), and weak superposition:
   `effCNBarAvg`, `effCNScalarXi`, `effCNUpdateR`, `effCN_step_pos_of_F_pos`, `effCN_step_pos`,
   `effCN_xi_eq_ratio_of_F_pos`, `effCN_xi_eq_ratio`, `effCN_scalarEq_of_F_pos`,
   `theorem_4_1_posInCN_of_F_pos`, `theorem_4_1_posInCN`, `theorem_4_1_posInCN_init`,
@@ -56,7 +56,7 @@ open scoped ContDiff ENNReal Gradient InnerProductSpace NNReal SobolevVec Topolo
 section StrongEffAlgCN
 
 /-- Strong-form Sub-problem 1 of the efficient Crank–Nicolson GPAV splitting
-(`Algorithm 5`, `\eqref{sbp1}`, `MHD_submit.tex`, lines 656–664). -/
+(`Algorithm 7`, `sbp1`, `MHD_submit.tex`, lines 656–664). -/
 def IsEffAlgoCNSubproblem1 {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (dt νBar νPrime γBar γPrime : ℝ)
     (fNextHalf gCurlNextHalf uCurr BCurr uTilde BTilde :
@@ -97,7 +97,7 @@ theorem isEffAlgoCNSubproblem1_iff {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin 
           γPrime • Δ BTilde x - (1 / 2 : ℝ) • ∇ lamCurr x) := by rfl
 
 /-- Strong-form Sub-problem 2 of the efficient Crank–Nicolson GPAV splitting
-(`Algorithm 5`, `\eqref{sbp2}`, `MHD_submit.tex`, lines 666–675). -/
+(`Algorithm 7`, `sbp2`, `MHD_submit.tex`, lines 666–675). -/
 def IsEffAlgoCNSubproblem2 {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (s dt νBar γBar : ℝ)
     (uTilde BTilde uBreveNext BBreveNext : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (pBreveNext lamBreveNext : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -127,8 +127,8 @@ theorem isEffAlgoCNSubproblem2_iff {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin 
           (1 / 2 : ℝ) • ∇ lamBreveNext x =
         directionalConvection BTilde uTilde x - directionalConvection uTilde BTilde x) := by rfl
 
-/-- Inhomogeneous Dirichlet boundary-condition superposition (`Remark`, `MHD_submit.tex`,
-lines 677–682): prescribing `uHatNext = g`, `BHatNext = h` and `uBreveNext = 0`,
+/-- Inhomogeneous Dirichlet boundary-condition superposition (`Remark 1`, Sec. 4.1,
+`MHD_submit.tex`, lines 677–682): prescribing `uHatNext = g`, `BHatNext = h` and `uBreveNext = 0`,
 `BBreveNext = 0` on `frontier Ω` ensures `uHatNext + xi • uBreveNext = g` and
 `BHatNext + xi • BBreveNext = h` on `frontier Ω`. -/
 theorem inhomog_dirichlet_superposition {E F : Type*} [TopologicalSpace E] [AddCommGroup F]
@@ -188,7 +188,7 @@ private lemma effAlgCN_pointwise_superposition_iff {d : ℕ}
     simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul] at h' h2i ⊢ <;>
     linarith
 
-/-- Exact equivalence between Sub-problem 1 (`\eqref{sbp1}`) evaluated at
+/-- Exact equivalence between Sub-problem 1 (`sbp1`) evaluated at
 `(uNext - xi • uBreveNext, ...)` and the strong-form momentum, induction, divergence-free,
 and regularity conditions of `IsAlgoCNStep` (`MHD_submit.tex`, lines 648–676). -/
 theorem effAlgCN_superposition_equiv {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -304,7 +304,7 @@ theorem effAlgCN_superposition_equiv {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fi
     · simpa only [sub_eq_add_neg, neg_smul] using
         isClassicalDivergenceFreeOn_add_smul hΩ (-xi) hBDiv hB2Div
 
-/-- Forward strong-form superposition for `Algorithm 5` (`\ref{effAlgCN}`): combining solutions
+/-- Forward strong-form superposition for `Algorithm 7` (`effAlgCN`): combining solutions
 of Sub-problems 1 and 2 with scalar `xi` yields the strong-form PDE and regularity conditions of
 `IsAlgoCNStep`. -/
 theorem effAlgCN_superposition_forward {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -404,7 +404,7 @@ theorem effCNBarAvg_def {E : Type*} [Add E] (vHat vBreve : E) :
 theorem effCNBarAvg_apply {E : Type*} [Add E] (vHat vBreve : E) :
     effCNBarAvg vHat vBreve = vHat + vBreve := by rfl
 
-/-- Explicit linear update `\eqref{scalarCN}` for the Crank–Nicolson GPAV ratio `ξ_j`
+/-- Explicit linear update (`scalarCN`) for the Crank–Nicolson GPAV ratio `ξ_j`
 (`MHD_submit.tex`, lines 689–695). -/
 def effCNScalarXi {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) (gp : GPAVPair)
     (s C₀ dt νj γj : ℝ) (fNextHalf gCurlNextHalf : L2Vec Ω) (bs : ℝ)
@@ -428,7 +428,7 @@ theorem effCNScalarXi_def {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) (g
             weakForcingPairing Ω s fNextHalf gCurlNextHalf
               (cnAvg uCurr uBarNext) (cnAvg BCurr BBarNext) bs)) := by rfl
 
-/-- Auxiliary variable update `\eqref{compRCN}`: `r^{n+1} = G(ξ_j E(uBar^{n+1}, BBar^{n+1}))`
+/-- Auxiliary variable update (`compRCN`): `r^{n+1} = G(ξ_j E(uBar^{n+1}, BBar^{n+1}))`
 (`MHD_submit.tex`, line 698). -/
 def effCNUpdateR {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) (gp : GPAVPair)
     (s C₀ dt νj γj : ℝ) (fNextHalf gCurlNextHalf : L2Vec Ω) (bs : ℝ)
@@ -515,7 +515,7 @@ theorem effCN_xi_eq_ratio (hdt : 0 ≤ dt) (hs : 0 ≤ s) (hC₀ : 0 < C₀) (h�
   effCN_xi_eq_ratio_of_F_pos hdt hs hC₀ hν hγ (gp.F_pos hr)
 
 /-- Exact scalar evolution identity solved by `effCNScalarXi` and `effCNUpdateR`
-(`\eqref{scalarCN}`): `(gp.F rNext - gp.F rCurr) / dt = -xi * D + xi * S₀ + (1 - xi) * |S₀|`. -/
+(`scalarCN`): `(gp.F rNext - gp.F rCurr) / dt = -xi * D + xi * S₀ + (1 - xi) * |S₀|`. -/
 theorem effCN_scalarEq_of_F_pos (hdt : 0 < dt) (hs : 0 ≤ s) (hC₀ : 0 < C₀) (hν : 0 ≤ νj)
     (hγ : 0 ≤ γj) (hF : 0 < gp.F rCurr) :
     let xi := effCNScalarXi Ω gp s C₀ dt νj γj fNextHalf gCurlNextHalf bs
@@ -552,7 +552,7 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
   {gp : GPAVPair} {s C₀ dt νj γj : ℝ} {fNextHalf gCurlNextHalf : ℕ → L2Vec Ω}
   {bs : ℕ → ℝ} {u B uBar BBar : ℕ → SobolevH10Vec Ω} {r xi : ℕ → ℝ}
 
-/-- Multi-step positivity (`Theorem 4.1`, , `MHD_submit.tex`, lines 702–709)
+/-- Multi-step positivity (`Theorem 8`, Sec. 4.1, `MHD_submit.tex`, lines 702–709)
 under `0 < gp.F (r 0)` with arbitrary forcing `(fNextHalf, gCurlNextHalf, bs)`. -/
 theorem theorem_4_1_posInCN_of_F_pos
     (hxi : ∀ n : ℕ, xi n = effCNScalarXi Ω gp s C₀ dt νj γj (fNextHalf n) (gCurlNextHalf n)
@@ -573,8 +573,8 @@ theorem theorem_4_1_posInCN_of_F_pos
   exact ⟨by rw [hxi n]; exact hs_n.1, by rw [hrStep n]; exact hs_n.2.1, hFn n,
     by rw [hrStep n]; exact hs_n.2.2⟩
 
-/-- `Theorem 4.1`: The Crank–Nicolson scalar `ξ_j` (`\eqref{scalarCN}`)
-and auxiliary variable `r^{n+1}` (`\eqref{compRCN}`) remain strictly positive at all timesteps
+/-- `Theorem 8` (Sec. 4.1): The Crank–Nicolson scalar `ξ_j` (`scalarCN`)
+and auxiliary variable `r^{n+1}` (`compRCN`) remain strictly positive at all timesteps
 whenever `0 < r 0`, even in the presence of general body forcing and boundary terms. -/
 theorem theorem_4_1_posInCN
     (hxi : ∀ n : ℕ, xi n = effCNScalarXi Ω gp s C₀ dt νj γj (fNextHalf n) (gCurlNextHalf n)
@@ -588,7 +588,7 @@ theorem theorem_4_1_posInCN
   have hrn : 0 < r n := match n with | 0 => hr0 | k + 1 => (hall k).2.1
   exact ⟨(hall n).1, hrn, (hall n).2.1, (hall n).2.2.1, (hall n).2.2.2⟩
 
-/-- `Theorem 4.1`, initialized from
+/-- `Theorem 8` (Sec. 4.1), initialized from
 `r 0 = gp.G (shiftedEnergy Ω s C₀ (u 0) (B 0))`. -/
 theorem theorem_4_1_posInCN_init
     (hxi : ∀ n : ℕ, xi n = effCNScalarXi Ω gp s C₀ dt νj γj (fNextHalf n) (gCurlNextHalf n)
@@ -846,7 +846,7 @@ theorem isCoercive_galerkinL2Grad (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (norm_sq_eq_galerkinL2_add_galerkinGrad Xh) hc₁ hc₂
 
 /-- Shared Crank–Nicolson velocity bilinear operator `(1 / dt) (u, v) + (νBar / 2) (∇ u, ∇ v)`
-used by both Sub-problem 1 and Sub-problem 2 (`\eqref{sbp1}`–`\eqref{sbp2}`). -/
+used by both Sub-problem 1 and Sub-problem 2 (`sbp1`–`sbp2`). -/
 def effCNVelocityBilin (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (Xh : Submodule ℝ (SobolevH10Vec Ω)) (dt νBar : ℝ) : Xh →L[ℝ] Xh →L[ℝ] ℝ :=
   (1 / dt) • galerkinL2BilinL Ω Xh + (νBar / 2) • galerkinGradBilinL Ω Xh
@@ -865,7 +865,7 @@ theorem effCNVelocityBilin_apply (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     galerkinL2BilinL_apply, galerkinGradBilinL_apply]
 
 /-- Shared Crank–Nicolson magnetic bilinear operator `(1 / dt) (B, χ) + (γBar / 2) (∇ B, ∇ χ)`
-used by both Sub-problem 1 and Sub-problem 2 (`\eqref{sbp1}`–`\eqref{sbp2}`). -/
+used by both Sub-problem 1 and Sub-problem 2 (`sbp1`–`sbp2`). -/
 def effCNMagneticBilin (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (Xh : Submodule ℝ (SobolevH10Vec Ω)) (dt γBar : ℝ) : Xh →L[ℝ] Xh →L[ℝ] ℝ :=
   (1 / dt) • galerkinL2BilinL Ω Xh + (γBar / 2) • galerkinGradBilinL Ω Xh
@@ -895,7 +895,7 @@ theorem effCNMagneticBilin_coercive (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     IsCoercive (effCNMagneticBilin Ω Xh dt γBar) :=
   isCoercive_galerkinL2Grad Ω Xh (div_pos one_pos hdt) (half_pos hγ)
 
-/-- Weak Galerkin mixed formulation of Sub-problem 1 (`Algorithm 5`, `\eqref{sbp1}`). -/
+/-- Weak Galerkin mixed formulation of Sub-problem 1 (`Algorithm 7`, `sbp1`). -/
 def IsWeakEffAlgoCNSubproblem1 (Xh : Submodule ℝ (SobolevH10Vec Ω))
     (Qh : Submodule ℝ (l2ZeroMeanSubmodule Ω)) (dt νBar νPrime γBar γPrime : ℝ)
     (fNextHalf gCurlNextHalf : L2Vec Ω) (uCurr BCurr uTilde BTilde : Xh)
@@ -933,7 +933,7 @@ theorem isWeakEffAlgoCNSubproblem1_iff (Xh : Submodule ℝ (SobolevH10Vec Ω))
           (1 / 2 : ℝ) * galerkinDivPressureBilin Ω Xh Qh χh lamCurr) ∧
       BHatNext ∈ discretelyDivFreeSubmodule Xh Qh := by rfl
 
-/-- Weak Galerkin mixed formulation of Sub-problem 2 (`Algorithm 5`, `\eqref{sbp2}`). -/
+/-- Weak Galerkin mixed formulation of Sub-problem 2 (`Algorithm 7`, `sbp2`). -/
 def IsWeakEffAlgoCNSubproblem2 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (Xh : Submodule ℝ (SobolevH10Vec Ω))
     (Qh : Submodule ℝ (l2ZeroMeanSubmodule Ω)) (s dt νBar γBar : ℝ)
@@ -1028,7 +1028,7 @@ theorem existsUnique_galerkinSaddlePair
     (existsUnique_galerkinSaddleSingle hb Xh Qh ha₁ hBB hκ ℓ₁)
     (existsUnique_galerkinSaddleSingle hb Xh Qh ha₂ hBB hκ ℓ₂)
 
-/-- Unique solvability of weak Sub-problem 1 (`Algorithm 5`, `\eqref{sbp1}`) on complete Hilbert
+/-- Unique solvability of weak Sub-problem 1 (`Algorithm 7`, `sbp1`) on complete Hilbert
 subspaces `(Xh, Qh)` satisfying `IsGradBabuskaBrezziWith Xh Qh β`, using the shared Brezzi
 operators `effCNVelocityBilin` and `effCNMagneticBilin`. -/
 theorem existsUnique_weakEffAlgoCNSubproblem1
@@ -1068,7 +1068,7 @@ theorem existsUnique_weakEffAlgoCNSubproblem1
     existsUnique_galerkinSaddlePair hb Xh Qh (effCNVelocityBilin_coercive Ω Xh hdt hν)
       (effCNMagneticBilin_coercive Ω Xh hdt hγ) hBB (by norm_num) ℓ₁ ℓ₂
 
-/-- Unique solvability of weak Sub-problem 2 (`Algorithm 5`, `\eqref{sbp2}`) on complete Hilbert
+/-- Unique solvability of weak Sub-problem 2 (`Algorithm 7`, `sbp2`) on complete Hilbert
 subspaces `(Xh, Qh)` satisfying `IsGradBabuskaBrezziWith Xh Qh β`, using the exact same shared
 Brezzi operators `effCNVelocityBilin` and `effCNMagneticBilin`. -/
 theorem existsUnique_weakEffAlgoCNSubproblem2

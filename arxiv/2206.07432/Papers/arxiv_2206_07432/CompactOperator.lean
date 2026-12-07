@@ -40,7 +40,9 @@ Marcin Wnuk's study of compact embeddings of reproducing kernel Hilbert spaces i
    `isCompactOperator_iff_isCompact_closure_image_closedBall`, sequential compactness on bounded
    sequences `isCompactOperator_iff_forall_bounded_exists_subseq`, weak-to-strong null continuity
    `isCompactOperator_iff_forall_tendstoWeakZero`, Hilbert-adjoint compactness
-   `isCompactOperator_adjoint_iff`, and their five-way equivalence `isCompactOperator_hilbert_tfae`.
+   (imported from `TauCeti.Analysis.Normed.Operator.Compact.HilbertAdjoint` as
+   `isCompactOperator_adjoint_iff`), and their five-way equivalence
+   `isCompactOperator_hilbert_tfae`.
 3. **Adjoint-product compactness equivalences**:
    `isCompactOperator_adjoint_comp_self_iff` (`S* S`),
    `isCompactOperator_self_comp_adjoint_iff` (`S S*`), and
@@ -57,8 +59,7 @@ Marcin Wnuk's study of compact embeddings of reproducing kernel Hilbert spaces i
 * `exists_subseq_tendsto_inner_of_isBounded`, `exists_subseq_tendstoWeakZero_sub_of_isBounded`
 * `isCompactOperator_iff_isCompact_closure_image_closedBall`,
   `isCompactOperator_iff_forall_bounded_exists_subseq`,
-  `isCompactOperator_iff_forall_tendstoWeakZero`, `isCompactOperator_adjoint_iff`,
-  `isCompactOperator_hilbert_tfae`
+  `isCompactOperator_iff_forall_tendstoWeakZero`, `isCompactOperator_hilbert_tfae`
 * `isCompactOperator_adjoint_comp_self_iff`, `isCompactOperator_self_comp_adjoint_iff`,
   `isCompactOperator_self_comp_adjoint_comp_self_iff`
 * `exists_finiteDimensional_starProjection_approx`, `norm_completion_tensorProduct_mapL`,
@@ -67,15 +68,15 @@ Marcin Wnuk's study of compact embeddings of reproducing kernel Hilbert spaces i
 ## Source correspondence
 
 * `CompactEmbedding3.tex` (`arXiv:2206.07432v1`):
-  - `\label{compactCharacterization}` (lines 184–192): `TendstoWeakZero`,
+  - Section 1.1, Proposition 1.1 (lines 184–192): `TendstoWeakZero`,
     `isCompactOperator_iff_isCompact_closure_image_closedBall`,
     `isCompactOperator_iff_forall_bounded_exists_subseq`,
-    `isCompactOperator_iff_forall_tendstoWeakZero`, `isCompactOperator_adjoint_iff`,
-    `isCompactOperator_hilbert_tfae`.
-  - `\label{MainTheorem}` proof, step `(1) ⇔ (2)` (lines 253–265):
+    `isCompactOperator_iff_forall_tendstoWeakZero`, `isCompactOperator_hilbert_tfae`
+    (together with `TauCeti`'s `isCompactOperator_adjoint_iff`).
+  - Section 1.1, Theorem 1.2 proof, step `(1) ⇔ (2)` (lines 253–265):
     `isCompactOperator_adjoint_comp_self_iff`, `isCompactOperator_self_comp_adjoint_iff`,
     `isCompactOperator_self_comp_adjoint_comp_self_iff`.
-  - `\label{InfDimThm}` proof (lines 601–619): `tendstoWeakZero_of_orthonormal`,
+  - Section 2, Theorem 2.1 proof (lines 601–619): `tendstoWeakZero_of_orthonormal`,
     `norm_completion_tensorProduct_mapL`, `isCompactOperator_completion_tensorProduct_mapL`.
 -/
 

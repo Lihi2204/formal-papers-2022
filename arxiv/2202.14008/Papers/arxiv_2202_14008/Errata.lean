@@ -98,7 +98,7 @@ Pinamonti, Verzellesi, and Wang (`arXiv:2202.14008`).
   and `A_g[φ̄](0) ≠ G'(0) A_f[φ](0)` (line 833).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal InnerProductSpace Topology
 open MeasureTheory Set Filter
@@ -111,7 +111,7 @@ section UnitIntervalDiscrepancy
 
 /-- Literal unit-interval `[0, 1]` subunit infimum from line 146 of
 `main.tex`. -/
-noncomputable def literalUnitSubunitEDist {n m : ℕ}
+@[expose] noncomputable def literalUnitSubunitEDist {n m : ℕ}
     (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) (x y : EuclideanSpace ℝ (Fin n)) : ℝ≥0∞ :=
   ⨅ (γ : ℝ → EuclideanSpace ℝ (Fin n)) (_ : IsSubunitCurve X U 1 γ ∧ γ 0 = x ∧ γ 1 = y),
@@ -125,7 +125,7 @@ lemma literalUnitSubunitEDist_def {n m : ℕ}
         ENNReal.ofReal (∫ t in (0 : ℝ)..1, ‖deriv γ t‖) := rfl
 
 /-- Standard unit frame on `ℝ¹`: `X₁(x) = e₀`. -/
-noncomputable def stdFrame1D :
+@[expose] noncomputable def stdFrame1D :
     Fin 1 → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
   fun _ _ ↦ EuclideanSpace.single 0 1
 
@@ -298,12 +298,12 @@ end UnitIntervalDiscrepancy
 section SupersolutionDiscrepancy
 
 /-- Bounded open connected domain `B(0, 2) ⊆ ℝ¹` for the supersolution counterexample. -/
-noncomputable def errataDomain : Set (EuclideanSpace ℝ (Fin 1)) := Metric.ball 0 2
+@[expose] noncomputable def errataDomain : Set (EuclideanSpace ℝ (Fin 1)) := Metric.ball 0 2
 
 lemma errataDomain_def : errataDomain = Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) 2 := rfl
 
 /-- Hamiltonian `f(x, s, p) = (p₁ - x₁)²` on `ℝ¹ × ℝ × ℝ¹`. -/
-def errataHamiltonian
+@[expose] def errataHamiltonian
     (q : EuclideanSpace ℝ (Fin 1) × ℝ × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (q.2.2 0 - q.1 0) ^ 2
 
@@ -317,7 +317,8 @@ lemma errataHamiltonian_apply (x : EuclideanSpace ℝ (Fin 1)) (s : ℝ)
     errataHamiltonian (x, s, p) = (p 0 - x 0) ^ 2 := rfl
 
 /-- Candidate absolute minimizer `u(x) = x₁² / 2` on `errataDomain`. -/
-noncomputable def errataMinimizer (x : EuclideanSpace ℝ (Fin 1)) : ℝ := (1 / 2 : ℝ) * (x 0) ^ 2
+@[expose] noncomputable def errataMinimizer (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  (1 / 2 : ℝ) * (x 0) ^ 2
 
 lemma errataMinimizer_def (x : EuclideanSpace ℝ (Fin 1)) :
     errataMinimizer x = (1 / 2 : ℝ) * (x 0) ^ 2 := rfl
@@ -686,13 +687,14 @@ section Step4Discrepancy
 
 /-- Bounded open connected domain `B(0, 1 / 8) ⊆ ℝ¹` for the Step 4 change-of-variables
 counterexample. -/
-noncomputable def step4ErrataDomain : Set (EuclideanSpace ℝ (Fin 1)) := Metric.ball 0 (1 / 8)
+@[expose] noncomputable def step4ErrataDomain : Set (EuclideanSpace ℝ (Fin 1)) :=
+  Metric.ball 0 (1 / 8)
 
 lemma step4ErrataDomain_def :
     step4ErrataDomain = Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) (1 / 8) := rfl
 
 /-- Spatially varying non-constant frame on `ℝ¹`: `X₁(x) = (1 + x₀) e₀`. -/
-noncomputable def step4ErrataFrame :
+@[expose] noncomputable def step4ErrataFrame :
     Fin 1 → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
   fun _ x ↦ (1 + x 0) • EuclideanSpace.single 0 1
 
@@ -906,7 +908,7 @@ lemma conditionX2_step4ErrataFrame : ConditionX2 step4ErrataFrame step4ErrataDom
   ((contDiff_const.add contDiff_coord0).smul contDiff_const).contDiffOn
 
 /-- Hamiltonian `f(x, s, p) = p₀²` on `ℝ¹ × ℝ × ℝ¹`. -/
-def step4ErrataF (q : EuclideanSpace ℝ (Fin 1) × ℝ × EuclideanSpace ℝ (Fin 1)) : ℝ :=
+@[expose] def step4ErrataF (q : EuclideanSpace ℝ (Fin 1) × ℝ × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (q.2.2 0) ^ 2
 
 lemma step4ErrataF_def (q : EuclideanSpace ℝ (Fin 1) × ℝ × EuclideanSpace ℝ (Fin 1)) :
@@ -928,7 +930,7 @@ lemma conditionF2_step4ErrataF : ConditionF2 step4ErrataDomain step4ErrataF := f
       (EuclideanSpace.proj (0 : Fin 1)).toLinearMap)
 
 /-- Constant candidate absolute minimizer `u(x) = 0` on `step4ErrataDomain`. -/
-def step4ErrataU : EuclideanSpace ℝ (Fin 1) → ℝ := fun _ ↦ 0
+@[expose] def step4ErrataU : EuclideanSpace ℝ (Fin 1) → ℝ := fun _ ↦ 0
 
 lemma step4ErrataU_def : step4ErrataU = fun _ : EuclideanSpace ℝ (Fin 1) ↦ (0 : ℝ) := rfl
 
@@ -962,7 +964,7 @@ lemma isAbsoluteMinimizer_step4ErrataU :
     _ ≤ supremalFunctional step4ErrataFrame step4ErrataF v V := bot_le
 
 /-- Test function `φ(x) = x₀ - x₀²` on `step4ErrataDomain`. -/
-def step4ErrataPhi (x : EuclideanSpace ℝ (Fin 1)) : ℝ := x 0 - (x 0) ^ 2
+@[expose] def step4ErrataPhi (x : EuclideanSpace ℝ (Fin 1)) : ℝ := x 0 - (x 0) ^ 2
 
 lemma step4ErrataPhi_def (x : EuclideanSpace ℝ (Fin 1)) :
     step4ErrataPhi x = x 0 - (x 0) ^ 2 := rfl
@@ -1024,7 +1026,7 @@ lemma aronssonEval_step4ErrataPhi_zero :
   simp [RCLike.inner_apply]; norm_num
 
 /-- Scalar change-of-variables function `G(s) = s + s² / 2` (`β = 1`) from line 842. -/
-noncomputable def step4ErrataG (s : ℝ) : ℝ := s + s ^ 2 / 2
+@[expose] noncomputable def step4ErrataG (s : ℝ) : ℝ := s + s ^ 2 / 2
 
 lemma step4ErrataG_def (s : ℝ) : step4ErrataG s = s + s ^ 2 / 2 := rfl
 
@@ -1033,7 +1035,7 @@ lemma step4ErrataG_apply (s : ℝ) : step4ErrataG s = s + s ^ 2 / 2 := rfl
 
 /-- Literal Step 4 transformed Hamiltonian `g` from line 805 with `u(0) = 0`, `q = -e₀`,
 `C(0)^T · q = -e₀`, and `G(s) = s + s² / 2`. -/
-noncomputable def step4ErrataLitHamiltonian
+@[expose] noncomputable def step4ErrataLitHamiltonian
     (q : EuclideanSpace ℝ (Fin 1) × ℝ × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   step4ErrataF (q.1, (-q.1 0) + step4ErrataG q.2.1,
     EuclideanSpace.single 0 (-1 + (1 + q.2.1) * q.2.2 0))
@@ -1052,7 +1054,7 @@ lemma step4ErrataLitHamiltonian_apply (x : EuclideanSpace ℝ (Fin 1)) (s : ℝ)
 
 /-- Transformed candidate `ū(x) = √(1 + 2 x₀) - 1` defined by `u(x) = u(0) + q · x + G(ū(x))`
 at line 810. -/
-noncomputable def step4ErrataUBar (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+@[expose] noncomputable def step4ErrataUBar (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   Real.sqrt (1 + 2 * x 0) - 1
 
 lemma step4ErrataUBar_def (x : EuclideanSpace ℝ (Fin 1)) :
@@ -1064,7 +1066,7 @@ lemma step4ErrataUBar_apply (x : EuclideanSpace ℝ (Fin 1)) :
 
 /-- Transformed test function `φ̄(x) = √(1 + 2 (2 x₀ - x₀²)) - 1` defined by
 `φ(x) = φ(0) + q · x + G(φ̄(x))` at line 813. -/
-noncomputable def step4ErrataPhiBar (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+@[expose] noncomputable def step4ErrataPhiBar (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   Real.sqrt (1 + 2 * (2 * x 0 - (x 0) ^ 2)) - 1
 
 lemma step4ErrataPhiBar_def (x : EuclideanSpace ℝ (Fin 1)) :

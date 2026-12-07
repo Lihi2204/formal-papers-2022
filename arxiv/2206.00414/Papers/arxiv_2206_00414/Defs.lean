@@ -28,6 +28,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -64,7 +65,7 @@ differentiation of homogeneous periodic Sobolev energies `H_n(t)` under standard
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{sec:dimless}`, `\label{ee2b}`.
+  * Section 2, Eq. (4.6).
 
 ## Formalization Notes
 
@@ -133,26 +134,26 @@ structure DimensionlessITT where
   /-- Dimensionless linear activity frequency `\alpha_0 > 0`. -/
   α₀ : ℝ
   /-- Viscous Reynolds number `\mathrm{Re}_\nu > 0`. -/
-  Re_ν : ℝ
+  Reν : ℝ
   /-- Cubic-friction Reynolds number `\mathrm{Re}_\beta > 0`. -/
-  Re_β : ℝ
+  Reβ : ℝ
   /-- Positivity of the dimensionless activity frequency `\alpha_0`. -/
   α₀_pos : 0 < α₀
   /-- Positivity of the viscous Reynolds number `\mathrm{Re}_\nu`. -/
-  Re_ν_pos : 0 < Re_ν
+  Reν_pos : 0 < Reν
   /-- Positivity of the cubic Reynolds number `\mathrm{Re}_\beta`. -/
-  Re_β_pos : 0 < Re_β
+  Reβ_pos : 0 < Reβ
 
 /-- Dimensionless activity parameter `\mathcal{A}_0 := \alpha_0 / \mathrm{Re}_\beta` governing
 kinetic-energy equilibration. -/
-def DimensionlessITT.activityParam (P : DimensionlessITT) : ℝ := P.α₀ / P.Re_β
+def DimensionlessITT.activityParam (P : DimensionlessITT) : ℝ := P.α₀ / P.Reβ
 
 theorem DimensionlessITT.activityParam_def (P : DimensionlessITT) :
-    P.activityParam = P.α₀ / P.Re_β := by rfl
+    P.activityParam = P.α₀ / P.Reβ := by rfl
 
 /-- Strict positivity of the dimensionless activity parameter `\mathcal{A}_0`. -/
 theorem DimensionlessITT.activityParam_pos (P : DimensionlessITT) : 0 < P.activityParam :=
-  div_pos P.α₀_pos P.Re_β_pos
+  div_pos P.α₀_pos P.Reβ_pos
 
 /-- Nonnegativity of the dimensionless activity parameter `\mathcal{A}_0`. -/
 theorem DimensionlessITT.activityParam_nonneg (P : DimensionlessITT) : 0 ≤ P.activityParam :=
@@ -160,12 +161,12 @@ theorem DimensionlessITT.activityParam_nonneg (P : DimensionlessITT) : 0 ≤ P.a
 
 @[simp, grind =]
 theorem DimensionlessITT.reBeta_mul_activityParam (P : DimensionlessITT) :
-    P.Re_β * P.activityParam = P.α₀ :=
-  mul_div_cancel₀ P.α₀ P.Re_β_pos.ne'
+    P.Reβ * P.activityParam = P.α₀ :=
+  mul_div_cancel₀ P.α₀ P.Reβ_pos.ne'
 
 @[simp, grind =]
 theorem DimensionlessITT.activityParam_mul_reBeta (P : DimensionlessITT) :
-    P.activityParam * P.Re_β = P.α₀ := by
+    P.activityParam * P.Reβ = P.α₀ := by
   rw [mul_comm, P.reBeta_mul_activityParam]
 
 /-- Non-dimensionalization map assigning dimensionless Toner–Tu coefficients to `D`, a positive
@@ -173,11 +174,11 @@ reference velocity scale `U_0 > 0`, and nonzero advection coupling `\lambda \ne 
 def DimensionalITT.toDimensionlessITT (D : DimensionalITT) (U₀ : ℝ) (hU₀ : 0 < U₀)
     (hlam : D.lam ≠ 0) : DimensionlessITT where
   α₀ := D.L * D.α / U₀
-  Re_ν := U₀ * D.L / D.ν
-  Re_β := D.β * U₀ * D.L / D.lam ^ 2
+  Reν := U₀ * D.L / D.ν
+  Reβ := D.β * U₀ * D.L / D.lam ^ 2
   α₀_pos := div_pos (mul_pos D.L_pos D.α_pos) hU₀
-  Re_ν_pos := div_pos (mul_pos hU₀ D.L_pos) D.ν_pos
-  Re_β_pos := div_pos (mul_pos (mul_pos D.β_pos hU₀) D.L_pos) (sq_pos_of_ne_zero hlam)
+  Reν_pos := div_pos (mul_pos hU₀ D.L_pos) D.ν_pos
+  Reβ_pos := div_pos (mul_pos (mul_pos D.β_pos hU₀) D.L_pos) (sq_pos_of_ne_zero hlam)
 
 @[simp, grind =]
 theorem DimensionalITT.toDimensionlessITT_α₀ (D : DimensionalITT) (U₀ : ℝ) (hU₀ : 0 < U₀)
@@ -185,17 +186,17 @@ theorem DimensionalITT.toDimensionlessITT_α₀ (D : DimensionalITT) (U₀ : ℝ
 
 @[simp, grind =]
 theorem DimensionalITT.toDimensionlessITT_Re_ν (D : DimensionalITT) (U₀ : ℝ) (hU₀ : 0 < U₀)
-    (hlam : D.lam ≠ 0) : (D.toDimensionlessITT U₀ hU₀ hlam).Re_ν = U₀ * D.L / D.ν := by rfl
+    (hlam : D.lam ≠ 0) : (D.toDimensionlessITT U₀ hU₀ hlam).Reν = U₀ * D.L / D.ν := by rfl
 
 @[simp, grind =]
 theorem DimensionalITT.toDimensionlessITT_Re_β (D : DimensionalITT) (U₀ : ℝ) (hU₀ : 0 < U₀)
     (hlam : D.lam ≠ 0) :
-    (D.toDimensionlessITT U₀ hU₀ hlam).Re_β = D.β * U₀ * D.L / D.lam ^ 2 := by rfl
+    (D.toDimensionlessITT U₀ hU₀ hlam).Reβ = D.β * U₀ * D.L / D.lam ^ 2 := by rfl
 
 /-- Selecting the viscous velocity scale `U_0 = \nu / L` normalizes `\mathrm{Re}_\nu = 1`. -/
 theorem DimensionalITT.toDimensionlessITT_viscousVelocityScale_reNu (D : DimensionalITT)
     (hlam : D.lam ≠ 0) :
-    (D.toDimensionlessITT D.viscousVelocityScale D.viscousVelocityScale_pos hlam).Re_ν = 1 := by
+    (D.toDimensionlessITT D.viscousVelocityScale D.viscousVelocityScale_pos hlam).Reν = 1 := by
   rw [toDimensionlessITT_Re_ν, viscousVelocityScale_def]
   have hL := D.L_pos.ne'
   have hν := D.ν_pos.ne'
@@ -289,7 +290,7 @@ structure IsPeriodicITTSolutionOn (d : ℕ) (P : DimensionlessITT) (U : Set ℝ)
   `U \times \mathbb{R}^d`. -/
   pde : ∀ t ∈ U, ∀ x,
     timeDerivVec u t x + TauCeti.PDE.directionalConvection (u t) (u t) x + ∇ (p t) x =
-      P.α₀ • u t x + P.Re_ν⁻¹ • Δ (u t) x - P.Re_β • (‖u t x‖ ^ 2 • u t x)
+      P.α₀ • u t x + P.Reν⁻¹ • Δ (u t) x - P.Reβ • (‖u t x‖ ^ 2 • u t x)
 
 /-- Restriction of a smooth periodic dimensionless ITT solution to a smaller time subset
 `U₁ \subseteq U₂`. -/
@@ -456,7 +457,7 @@ theorem IsPeriodicITTSolutionOn.of_contDiffOn {d : ℕ} {P : DimensionlessITT} {
     (hdiv : ∀ t ∈ U, ∀ x, TauCeti.PDE.pointwiseDiv (u t) x = 0)
     (hpde : ∀ t ∈ U, ∀ x,
       timeDerivVec u t x + TauCeti.PDE.directionalConvection (u t) (u t) x + ∇ (p t) x =
-        P.α₀ • u t x + P.Re_ν⁻¹ • Δ (u t) x - P.Re_β • (‖u t x‖ ^ 2 • u t x)) :
+        P.α₀ • u t x + P.Reν⁻¹ • Δ (u t) x - P.Reβ • (‖u t x‖ ^ 2 • u t x)) :
     IsPeriodicITTSolutionOn d P U u p where
   u_periodic := hu_per
   p_periodic := hp_per
@@ -505,7 +506,7 @@ theorem IsPeriodicITTSolutionOn.of_contDiff {d : ℕ} {P : DimensionlessITT} {U 
     (hdiv : ∀ t ∈ U, ∀ x, TauCeti.PDE.pointwiseDiv (u t) x = 0)
     (hpde : ∀ t ∈ U, ∀ x,
       timeDerivVec u t x + TauCeti.PDE.directionalConvection (u t) (u t) x + ∇ (p t) x =
-        P.α₀ • u t x + P.Re_ν⁻¹ • Δ (u t) x - P.Re_β • (‖u t x‖ ^ 2 • u t x)) :
+        P.α₀ • u t x + P.Reν⁻¹ • Δ (u t) x - P.Reβ • (‖u t x‖ ^ 2 • u t x)) :
     IsPeriodicITTSolutionOn d P U u p :=
   IsPeriodicITTSolutionOn.of_contDiffOn hU hu_cd.contDiffOn hu_per hp_per
     (fun _ _ ↦ hp_cd.comp (contDiff_const.prodMk contDiff_id)) hdiv hpde
@@ -658,52 +659,33 @@ theorem rescalePressure_apply {d : ℕ} (L U₀ lam : ℝ) (p : ℝ → Euclidea
 /-- Chain rule for `deriv (fun \tau \mapsto g (c * \tau))` valid without differentiability
 hypotheses when `c \ne 0`. -/
 theorem deriv_comp_const_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (c : ℝ) (hc : c ≠ 0) (g : ℝ → E) (t : ℝ) :
-    deriv (fun τ ↦ g (c * τ)) t = c • deriv g (c * t) := by
-  by_cases hg : DifferentiableAt ℝ g (c * t)
-  · exact deriv_comp_mul_left c g t
-  · have hnot : ¬ DifferentiableAt ℝ (fun τ ↦ g (c * τ)) t := fun hd ↦ by
-      have hd' : DifferentiableAt ℝ (fun τ ↦ g (c * τ)) (c⁻¹ * (c * t)) := by
-        rwa [← mul_assoc, inv_mul_cancel₀ hc, one_mul]
-      have hcomp := hd'.comp (c * t) (differentiableAt_id.const_mul c⁻¹)
-      have heq : ((fun τ ↦ g (c * τ)) ∘ fun y : ℝ ↦ c⁻¹ * y) = g := funext fun y ↦ by
-        simp only [Function.comp_apply, ← mul_assoc, mul_inv_cancel₀ hc, one_mul]
-      rw [heq] at hcomp
-      exact hg hcomp
-    rw [deriv_zero_of_not_differentiableAt hnot, deriv_zero_of_not_differentiableAt hg, smul_zero]
-
-/-- Constant scalar multiplication commutes unconditionally with `deriv` over `\mathbb{R}`. -/
-theorem deriv_const_smul_uncond {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (c : ℝ) (g : ℝ → E) (t : ℝ) : deriv (fun τ ↦ c • g τ) t = c • deriv g t := by
-  by_cases hg : DifferentiableAt ℝ g t
-  · exact deriv_const_smul c hg
-  · by_cases hc : c = 0
-    · subst hc
-      simp
-    · have hnot : ¬ DifferentiableAt ℝ (fun τ ↦ c • g τ) t := fun hd ↦ by
-        have hcomp := hd.const_smul c⁻¹
-        have heq : (c⁻¹ • fun τ ↦ c • g τ) = g := funext fun τ ↦ inv_smul_smul₀ hc (g τ)
-        rw [heq] at hcomp
-        exact hg hcomp
-      rw [deriv_zero_of_not_differentiableAt hnot, deriv_zero_of_not_differentiableAt hg,
-        smul_zero]
+    (c : ℝ) (_hc : c ≠ 0) (g : ℝ → E) (t : ℝ) :
+    deriv (fun τ ↦ g (c * τ)) t = c • deriv g (c * t) :=
+  deriv_comp_mul_left c g t
 
 /-- Constant scalar multiplication commutes unconditionally with `fderiv` over `\mathbb{R}`. -/
 theorem fderiv_const_smul_uncond {F E : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup E] [NormedSpace ℝ E] (c : ℝ) (f : F → E) (x : F) :
     fderiv ℝ (fun y ↦ c • f y) x = c • fderiv ℝ f x := by
-  by_cases hf : DifferentiableAt ℝ f x
-  · exact fderiv_const_smul hf c
-  · by_cases hc : c = 0
-    · subst hc
-      simp
-    · have hnot : ¬ DifferentiableAt ℝ (fun y ↦ c • f y) x := fun hd ↦ by
-        have hcomp := hd.const_smul c⁻¹
-        have heq : (c⁻¹ • fun y ↦ c • f y) = f := funext fun y ↦ inv_smul_smul₀ hc (f y)
-        rw [heq] at hcomp
-        exact hf hcomp
-      rw [fderiv_zero_of_not_differentiableAt hnot, fderiv_zero_of_not_differentiableAt hf,
-        smul_zero]
+  by_cases hc : c = 0
+  · subst hc; simp
+  · let iso : E ≃L[ℝ] E :=
+      { toFun := fun y ↦ c • y
+        invFun := fun y ↦ c⁻¹ • y
+        left_inv := fun y ↦ inv_smul_smul₀ hc y
+        right_inv := fun y ↦ smul_inv_smul₀ hc y
+        map_add' := smul_add c
+        map_smul' := fun r y ↦ by dsimp; rw [smul_comm]
+        continuous_toFun := continuous_const_smul c
+        continuous_invFun := continuous_const_smul c⁻¹ }
+    ext v
+    exact congrArg (· v) (iso.comp_fderiv (f := f) (x := x))
+
+/-- Constant scalar multiplication commutes unconditionally with `deriv` over `\mathbb{R}`. -/
+theorem deriv_const_smul_uncond {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (c : ℝ) (g : ℝ → E) (t : ℝ) : deriv (fun τ ↦ c • g τ) t = c • deriv g t := by
+  rw [← fderiv_apply_one_eq_deriv, fderiv_const_smul_uncond, ← fderiv_apply_one_eq_deriv]
+  rfl
 
 /-- Fréchet derivative scaling law `D(y \mapsto c \cdot f(L y))(x) = (c L) Df(L x)`. -/
 theorem fderiv_smul_comp_smul {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -797,9 +779,9 @@ theorem isPeriodicITTSolutionOn_iff_dimensional {d : ℕ} (D : DimensionalITT)
             (rescaleVelocity D.L U₀ D.lam u t') x' +
           ∇ (rescalePressure D.L U₀ D.lam p t') x' =
         (D.toDimensionlessITT U₀ hU₀ hlam).α₀ • rescaleVelocity D.L U₀ D.lam u t' x' +
-          (D.toDimensionlessITT U₀ hU₀ hlam).Re_ν⁻¹ •
+          (D.toDimensionlessITT U₀ hU₀ hlam).Reν⁻¹ •
             Δ (rescaleVelocity D.L U₀ D.lam u t') x' -
-          (D.toDimensionlessITT U₀ hU₀ hlam).Re_β •
+          (D.toDimensionlessITT U₀ hU₀ hlam).Reβ •
             (‖rescaleVelocity D.L U₀ D.lam u t' x'‖ ^ 2 •
               rescaleVelocity D.L U₀ D.lam u t' x')) ↔
       (timeDerivVec u ((D.L / U₀) * t') (D.L • x') +
@@ -835,7 +817,7 @@ theorem isPeriodicITTSolutionOn_iff_dimensional {d : ℕ} (D : DimensionalITT)
       congr 1
       simp only [κ]
       field_simp
-    have hvisc : (D.toDimensionlessITT U₀ hU₀ hlam).Re_ν⁻¹ •
+    have hvisc : (D.toDimensionlessITT U₀ hU₀ hlam).Reν⁻¹ •
         Δ (rescaleVelocity D.L U₀ D.lam u t') x' =
         κ • (D.ν • Δ (u ((D.L / U₀) * t')) (D.L • x')) := by
       rw [D.toDimensionlessITT_Re_ν, rescaleVelocity_def, laplacian_smul_comp_smul, smul_smul,
@@ -844,7 +826,7 @@ theorem isPeriodicITTSolutionOn_iff_dimensional {d : ℕ} (D : DimensionalITT)
       congr 1
       simp only [κ]
       field_simp
-    have hcub : (D.toDimensionlessITT U₀ hU₀ hlam).Re_β •
+    have hcub : (D.toDimensionlessITT U₀ hU₀ hlam).Reβ •
         (‖rescaleVelocity D.L U₀ D.lam u t' x'‖ ^ 2 •
           rescaleVelocity D.L U₀ D.lam u t' x') =
         κ • (D.β • (‖u ((D.L / U₀) * t') (D.L • x')‖ ^ 2 •

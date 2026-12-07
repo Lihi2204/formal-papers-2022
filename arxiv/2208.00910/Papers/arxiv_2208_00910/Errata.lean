@@ -26,7 +26,7 @@ public import PaperLib.Probability.TreeHeatKernel.SemiHomogeneousBoundary
 import Mathlib.Analysis.Normed.Algebra.Spectrum
 
 /-!
-# Genuine-Carrier Counterexamples to Source Discrepancies in `arXiv:2208.00910v1`
+# Genuine-Carrier Counterexamples to Source Discrepancies in `arXiv:2208.00910v2`
 
 Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), this module provides
 concrete counterexamples on the infinite strictly semi-homogeneous trees

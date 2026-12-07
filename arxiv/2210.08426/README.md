@@ -1,5 +1,7 @@
 # A Geometric(1/2) Distribution Associated with Record Breaking (`arXiv:2210.08426`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of:
 
 > Daniel Q. Naiman and Fred Torcaso, *A Geometric(1/2) Distribution Associated with Record Breaking*,
@@ -172,7 +174,7 @@ Formalization notes and statement discrepancies identified in
 - **Title**: *A Geometric(1/2) Distribution Associated with Record Breaking*
 - **Authors**: Daniel Q. Naiman, Fred Torcaso
 - **Copyright**: Copyright © 2022 Daniel Q. Naiman and Fred Torcaso (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2210.08426> (`arXiv:2210.08426`, posted 2022-10-15)
+- **Source**: <https://arxiv.org/abs/2210.08426> (`arXiv:2210.08426v1`, posted 2022-10-15)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/>
   (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)

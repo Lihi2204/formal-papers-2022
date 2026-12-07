@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2206.00572v1` (DVDM-BGK Models with Minimum Entropy)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line and label references below refer to the compiled LaTeX source of Qian Huang, Yihong Chen, and Wen-An Yong, *Discrete-velocity-direction models of BGK-type with minimum entropy: I. Basic idea*, `arXiv:2206.00572v1` (`Huang_Chen_Yong_DVDM-BGK.tex`, up to `\end{document}` at line 1163).

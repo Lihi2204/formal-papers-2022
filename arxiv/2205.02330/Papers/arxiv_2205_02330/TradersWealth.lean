@@ -22,7 +22,7 @@ import PaperLib.Probability.StochasticCalculus.ItoProcess
 
 This module formalizes the finite-player self-financing portfolio wealth dynamic, expected cost
 objective rewrite, and non-degenerate multi-Brownian witness from Section 5.2 of Angiuli,
-Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
+Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v4`):
 
 1. **Self-financing portfolio wealth**: `traderPortfolioWealth K X S t ω = K t ω + X t ω * S t ω`.
 2. **Expected wealth increment**: `integral_traderPortfolioWealth_sub` applies multi-dimensional Itô
@@ -48,7 +48,7 @@ Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.02330v1`):
+* `main.tex` (`arXiv:2205.02330v4`):
   *  (Section 5.2, lines 540–556): finite-player self-financing portfolio
     wealth identity $V_t^{m,n} = K_t^{m,n} + X_t^{m,n} S_t$ and trader objective expectation
     rewrite.

@@ -52,13 +52,13 @@ auxiliary graphs `L_n(G)` and `L_2(G)`:
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2207.03623v1`):
+Source: `main.tex` (`arXiv:2207.03623v2`):
 
 * Section 1 (lines 54--63): Harary--Nash-Williams theorem on `L_n(G)` and `L_2(G)`.
 
 ## Formalization Notes
 
-In Section 1 (`main.tex` lines 56--63, `arXiv:2207.03623v1`), the restated Harary--Nash-Williams
+In Section 1 (`main.tex` lines 56--63, `arXiv:2207.03623v2`), the restated Harary--Nash-Williams
 theorem omits the standing hypothesis from Harary and Nash-Williams (*Canad. Math. Bull.* 8, 1965,
 Prop. 8) that `G` has no isolated vertices (and `E(G)` is nonempty in (1)): under the explicit
 definition on line 52 requiring a spanning circuit or Euler trail to contain every vertex of `G`,

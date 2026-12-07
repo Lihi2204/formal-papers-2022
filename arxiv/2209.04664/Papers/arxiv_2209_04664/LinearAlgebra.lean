@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.Order
 
 Formalization of Section 4 (`\label{sec:linear}`, Theorems 6–8) of Kramkov and Sîrbu,
 *Backward martingale transport and Fitzpatrick functions in pseudo-Euclidean spaces*
-(`arXiv:2209.04664v1`), under standard Lean axioms:
+(`arXiv:2209.04664v3`), under standard Lean axioms:
 
 1. **Riccati-type positive semidefinite decomposition (`existsUnique_riccati_decomp`,
    `riccati_decomp_properties`, Theorem 6)**: for $S \in \mathcal{S}^d_m$ and $\Sigma > 0$,

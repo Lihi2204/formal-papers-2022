@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan van Waaij, "Necessary and sufficient
-   conditions for identifiability in the admixture model", arXiv:2202.05540 (v1),
+   conditions for identifiability in the admixture model", arXiv:2202.05540 (v2),
    https://arxiv.org/abs/2202.05540. Original paper copyright (c) 2022 Jan van Waaij, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.TFAE
 
 This module formalizes Appendix A (`\section{Convex sets}`, `\label{sec:convexsets}`) of
 Jan van Waaij, *Necessary and sufficient conditions for identifiability in the admixture model*
-(`arXiv:2202.05540v1`).
+(`arXiv:2202.05540v2`).
 
 We develop the theory of convex combinations, unique convex decompositions, open convex hulls,
 minimal convex generating sets, and extreme points in arbitrary real vector spaces, together with

@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Relations Between Gradient Dominance, Growth Conditions, and Quasar-Convexity
 
-This module formalizes Section 3 of `arXiv:2204.00647v5` under standard Lean axioms:
+This module formalizes Section 3 of `arXiv:2204.00647v1` under standard Lean axioms:
 
 - Quadratic gradient growth implies the Polyak–Łojasiewicz (PŁ) inequality with constant
   $\mu_p = \mu_g^2 / L$, yielding the rate
@@ -69,7 +69,7 @@ This module formalizes Section 3 of `arXiv:2204.00647v5` under standard Lean axi
 
 ## Source correspondence
 
-Formalizes all definitions, propositions, and theorems in Section 3 of `arXiv:2204.00647v5`
+Formalizes all definitions, propositions, and theorems in Section 3 of `arXiv:2204.00647v1`
 (`Linear_convergence_of_first_order_methods_for_non-convex_optimization_v5.tex`):
 - Definition 2: `Optimization.HasQuadraticGradientGrowthOn`.
 - Proposition 2 and eq. `\eqref{q_gr_bound1}`:

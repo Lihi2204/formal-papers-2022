@@ -1,5 +1,7 @@
 # Abstract Entropy and Expansiveness (`arXiv:2203.10394`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `main.tex` of Mauricio Achigar, *Abstract entropy and expansiveness* (`arXiv:2203.10394`). Every discrepancy recorded below is accompanied by a compiling Lean 4 counterexample on genuine carriers satisfying all stated assumptions of the paper, together with the amended theorem proved under standard Lean axioms.

@@ -25,7 +25,7 @@ tensorized B-spline cutout `b2CutTensor`, the complex `L₂((0, 1)^d)` bounded o
 `etaH2MixUnit`, the uniform BOS specialization of Theorem 1.1 on `(0, 1)^d`,
 and the 5-dimensional numerical experiment guarantee from Subsection 4.5 of Felix Bartel,
 *Error Guarantees for Least Squares Approximation with Noisy Samples in Domain Adaptation*
-(`arXiv:2204.04436v1`, lines 1017–1085), under standard Lean axioms.
+(`arXiv:2204.04436v3`, lines 1017–1085), under standard Lean axioms.
 
 ## Main declarations
 

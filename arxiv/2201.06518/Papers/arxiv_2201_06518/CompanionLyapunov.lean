@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quirin Aumann, Steffen W. R. Werner,
    "Structured model order reduction for vibro-acoustic problems using interpolation and
-   balancing methods", arXiv:2201.06518, https://arxiv.org/abs/2201.06518, DOI:
+   balancing methods", arXiv:2201.06518v1, https://arxiv.org/abs/2201.06518, DOI:
    https://doi.org/10.1016/j.jsv.2022.117363. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,9 +37,9 @@ obstructions, and exact rational `Fin 2` Hurwitz-stable SPD witnesses under stan
   `not_exists_isSymm_compCtrlLyapunov_of_damping_zero`, `companion_lyapunov_witness_fin_two`.
 
 ## Source correspondence
-Formalizes Section 3.4 (, `sections/mor.tex` lines 538–575) and Section 4
-remarks (`sections/numerics.tex` lines 276–277, 544–545) of Q. Aumann and S. W. R. Werner
-(`arXiv:2201.06518`).
+Formalizes Section 3.4 (`sections/mor.tex`, lines 538–575) and Section 4
+remarks (`sections/numerics.tex`, lines 276–277, 544–545) of Q. Aumann and S. W. R. Werner
+(`arXiv:2201.06518v1`).
 
 ## Formalization notes
 None.

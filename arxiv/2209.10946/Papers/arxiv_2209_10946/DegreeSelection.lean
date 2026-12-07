@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zheng Shi, Haichuan Ding, Shaodan Ma,
    Kam-Weng Tam, Su Pan, "Inverse Moment Matching Based Analysis of Cooperative HARQ-IR over
-   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v1),
+   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v2),
    https://arxiv.org/abs/2209.10946. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Approximation Degree Selection and NMSE Tail Bounds
 
-Formalizes §III-B (Eqs. (43)–(50)) of `arXiv:2209.10946v1` under standard Lean axioms:
+Formalizes §III-B (Eqs. (43)–(50)) of `arXiv:2209.10946v2` under standard Lean axioms:
 
 1. **Euler function product bounds**: positivity `0 < eulerFunction q` for `0 ≤ q < 1`, partial
    product upper bounds, and the two-sided product lower bound `(eulerFunction q)^2` for
@@ -40,7 +40,7 @@ Formalizes §III-B (Eqs. (43)–(50)) of `arXiv:2209.10946v1` under standard Lea
    `[-e⁻¹, 0)`, sufficiency of `N ≥ N̄` to ensure `B (N + 1)² exp(-σ² N) ≤ ε` and `tailNMSE ≤ ε`,
    and anti-monotonicity of `N̄` with respect to the allowable NMSE threshold `ε`.
 
-## Source correspondence (`TVT_round2.tex`, `arXiv:2209.10946v1`)
+## Source correspondence (`TVT_round2.tex`, `arXiv:2209.10946v2`)
 * §III-B Eq. (43) (`\label{eqn:eta_N_upper}`): `eulerFunction_pos`, `eulerFunction_le_finset_prod`,
   `eulerFunction_sq_le_prod_sub_abs`, `etaPeakIndex`, `etaBoundConst`, `etaBoundConst_pos`,
   `abs_orthoCoord_logNormal_le`, `abs_orthoCoord_invMoment_le`, `tendsto_orthoCoord_logNormal_zero`.

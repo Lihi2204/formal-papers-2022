@@ -20,7 +20,7 @@ public import Mathlib.Algebra.BigOperators.Finprod
 
 This module formalizes Definition 5.3, Theorem 5.5, and the Section 6
 conditional expectation $\mathcal{E}$ from Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`, `main.tex:475-509,
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`, `main.tex:475-509,
 560-564`):
 
 * Definition 5.3 (`steinbergSubmodule`, `SteinbergAlgebra`, `main.tex:475-479`):

@@ -25,26 +25,25 @@ import Mathlib.SetTheory.Cardinal.Ordinal
 /-!
 # Main Theorem: Highly Equivalent Non-Isomorphic Countable Models of Shelah Theories and PA
 
-Formalization of Theorem `\ref{main}` (Claims A–C, non-isomorphism) and Corollary 4 (`PA` Scott
+Formalization of Theorem 3 (Claims A–C, non-isomorphism) and Corollary 4 (`PA` Scott
 heights unbounded in `ω₁`) from Hyttinen–Väänänen, *"On highly equivalent non-isomorphic countable
-models of arithmetic and set theory"* (`arXiv:2208.13052`), strictly under standard Lean axioms.
+models of arithmetic and set theory"* (`arXiv:2208.13052v1`), strictly under standard Lean axioms.
 
 ## Main declarations
 
 - `IsShelahTheory.exists_countable_model`, `skolemHull_isFormulaEndExtension`
 - `ShelahTower`, `exists_shelahTower`, `towerSub`, `towerSub_countable`, `towerSub_mono`,
   `towerSub_le`, `base_mem_towerSub`, `gen_mem_towerSub`, `c_gt_towerSub`, `towerSub_limit`,
-  `towerSub_succ`, `towerSub_inclusion`, `towerSub_isEndExtension`, `towerSub_almost_minimal`
+  `towerSub_succ`, `towerSubInclusion`, `towerSub_isEndExtension`, `towerSub_almost_minimal`
 - `claimB_realize_iff`, `hullOfTuple`, `base_mem_hullOfTuple`, `gen_mem_hullOfTuple`,
-  `claimA_hullEquiv`, `claimA_hullEquiv_base`, `claimA_hullEquiv_gen`,
+  `claimAHullEquiv`, `claimA_hullEquiv_base`, `claimA_hullEquiv_gen`,
   `claimA_hullEquiv_unique`, `claimA_hullEquiv_le`
 - `shelah_main_theorem`, `shelah_main_theorem_strict`, `pa_scottHeight_unbounded`
 
 ## Source correspondence & formalization notes
 
-`main.tex` (`arXiv:2208.13052`), lines 138–213. No discrepancy in
-this module (`qrank < α` vs `qrank ≤ α` is recorded under `## Formalization Notes` in
-`Papers/arxiv-2208.13052/README.md`).
+`main.tex` (`arXiv:2208.13052v1`), lines 138–213. The `qrank < α` vs `qrank ≤ α` discrepancy is
+recorded under `## Formalization Notes` in `README.md`.
 -/
 
 public section
@@ -653,7 +652,7 @@ theorem towerSub_succ {η : Ordinal.{0}} (hη : η < θ) :
 
 /-- Canonical elementary embedding between `towerSub hT tw η₁` and `towerSub hT tw η₂` for
 `η₁ ≤ η₂`. -/
-def towerSub_inclusion {η₁ η₂ : Ordinal.{0}} (h : η₁ ≤ η₂) :
+def towerSubInclusion {η₁ η₂ : Ordinal.{0}} (h : η₁ ≤ η₂) :
     towerSub hT tw η₁ ↪ₑ[L] towerSub hT tw η₂ where
   toFun x := ⟨x.1, towerSub_mono hT tw h x.2⟩
   map_formula' {_} φ x := ((towerSub hT tw η₂).subtype.map_formula φ
@@ -663,7 +662,7 @@ def towerSub_inclusion {η₁ η₂ : Ordinal.{0}} (h : η₁ ≤ η₂) :
 private lemma towerSub_succ_hull {η : Ordinal.{0}} (hη : η < θ) :
     let _ := tw.nonempty; let _ := tw.models
     let a : towerSub hT tw (η + 1) := ⟨tw.gen ⟨η, hη⟩, gen_mem_towerSub hT tw (lt_add_one η)⟩
-    let hinc := towerSub_inclusion hT tw (lt_add_one η).le
+    let hinc := towerSubInclusion hT tw (lt_add_one η).le
     (∀ φ ∈ shelahType ltF, φ.Realize Empty.elim ![a]) ∧
     (∀ m : towerSub hT tw η, ltOfFormula ltF (towerSub hT tw (η + 1)) (hinc m) a) ∧
     (let h := hT.realize_axioms (towerSub hT tw (η + 1)); (skolemHull ltF
@@ -672,7 +671,7 @@ private lemma towerSub_succ_hull {η : Ordinal.{0}} (hη : η < θ) :
   let _ := tw.nonempty; let _ := tw.models
   have ⟨hordC, ha1C, _, _⟩ := hT.realize_axioms C
   have ⟨hord1, ha11, _, _⟩ := hT.realize_axioms (towerSub hT tw (η + 1))
-  let hinc := towerSub_inclusion hT tw (lt_add_one η).le
+  let hinc := towerSubInclusion hT tw (lt_add_one η).le
   let a : towerSub hT tw (η + 1) := ⟨tw.gen ⟨η, hη⟩, gen_mem_towerSub hT tw (lt_add_one η)⟩
   refine ⟨fun φ hφ ↦ ?_,
     fun m ↦ (towerSub_lt_iff hT tw (hinc m) a).mpr (c_gt_towerSub hT tw hη m.1 m.2), ?_⟩
@@ -705,9 +704,9 @@ theorem towerSub_isEndExtension {η₁ η₂ : Ordinal.{0}} (h : η₁ ≤ η₂
       by_cases hζ : ζ < θ
       · obtain ⟨ha_type, hgt, h_hull⟩ := towerSub_succ_hull hT tw hζ
         obtain ⟨y₀, hy₀⟩ := (isFormulaEndExtension_iff.mp (skolemHull_isFormulaEndExtension hT
-          (towerSub_inclusion hT tw (lt_add_one ζ).le) ha_type hgt h_hull))
+          (towerSubInclusion hT tw (lt_add_one ζ).le) ha_type hgt h_hull))
           ⟨x, towerSub_mono hT tw hle hx⟩ ⟨y, hy⟩ ((towerSub_lt_iff hT tw ⟨y, hy⟩
-            (towerSub_inclusion hT tw (lt_add_one ζ).le
+            (towerSubInclusion hT tw (lt_add_one ζ).le
               ⟨x, towerSub_mono hT tw hle hx⟩)).mpr hyx)
         have hy_eq : (y₀ : C) = y := congrArg (fun w : towerSub hT tw (ζ + 1) ↦ (w : C)) hy₀
         exact ih hle (hy_eq ▸ y₀.2) hyx
@@ -727,12 +726,12 @@ theorem towerSub_isEndExtension {η₁ η₂ : Ordinal.{0}} (h : η₁ ≤ η₂
 /-- Almost minimality of each successor step `towerSub hT tw (η + 1)` over `towerSub hT tw η`. -/
 theorem towerSub_almost_minimal {η : Ordinal.{0}} (hη : η < θ)
     (S : L.ElementarySubstructure (towerSub hT tw (η + 1)))
-    (hMS : Set.range (towerSub_inclusion hT tw (lt_add_one η).le) ⊂ (S : Set _))
+    (hMS : Set.range (towerSubInclusion hT tw (lt_add_one η).le) ⊂ (S : Set _))
     (hSN : ∀ y ∈ S, ∀ x : towerSub hT tw (η + 1),
       ltOfFormula ltF (towerSub hT tw (η + 1)) x y → x ∈ S) :
     (S : Set (towerSub hT tw (η + 1))) = Set.univ := by
   let _ := tw.nonempty; let _ := tw.models; have h := towerSub_succ_hull hT tw hη
-  exact shelah_almost_minimal hT (towerSub_inclusion hT tw (lt_add_one η).le) h.1 h.2.1 h.2.2
+  exact shelah_almost_minimal hT (towerSubInclusion hT tw (lt_add_one η).le) h.1 h.2.1 h.2.2
     S hMS hSN
 
 end
@@ -1017,7 +1016,7 @@ end
 /-- For any two strictly increasing `n`-tuples `β, γ` of ordinal indices `< θ`, mapping
 `tw.gen (β i) ↦ tw.gen (γ i)` and fixing `tw.baseEmb(M₀)` determines an isomorphism
 `hullOfTuple hT tw β ≃[L] hullOfTuple hT tw γ`. -/
-noncomputable def claimA_hullEquiv [Nonempty M₀]
+noncomputable def claimAHullEquiv [Nonempty M₀]
     {θ : Ordinal.{0}} {C : Type w'} [L.Structure C] (tw : ShelahTower T ltF M₀ θ C)
     {n : ℕ} {β γ : Fin n → {ξ : Ordinal.{0} // ξ < θ}}
     (hβ : StrictMono fun i ↦ (β i).1) (hγ : StrictMono fun i ↦ (γ i).1) :
@@ -1069,12 +1068,12 @@ noncomputable def claimA_hullEquiv [Nonempty M₀]
         funext fun j ↦ (hts j).symm]
     exact hrel.symm
 
-/-- `claimA_hullEquiv` fixes `tw.baseEmb(M₀)` pointwise. -/
+/-- `claimAHullEquiv` fixes `tw.baseEmb(M₀)` pointwise. -/
 theorem claimA_hullEquiv_base [Nonempty M₀]
     {θ : Ordinal.{0}} {C : Type w'} [L.Structure C] (tw : ShelahTower T ltF M₀ θ C)
     {n : ℕ} {β γ : Fin n → {ξ : Ordinal.{0} // ξ < θ}}
     (hβ : StrictMono fun i ↦ (β i).1) (hγ : StrictMono fun i ↦ (γ i).1) (x : M₀) :
-    (claimA_hullEquiv hT tw hβ hγ ⟨tw.baseEmb x, base_mem_hullOfTuple hT tw β x⟩ : C) =
+    (claimAHullEquiv hT tw hβ hγ ⟨tw.baseEmb x, base_mem_hullOfTuple hT tw β x⟩ : C) =
       tw.baseEmb x := by
   have h0 (ρ : Fin n → {ξ : Ordinal.{0} // ξ < θ}) : skEval hT tw (Term.var (Fin.castAdd n 0))
       (Fin.append (tw.baseEmb ∘ ![x]) (tw.gen ∘ ρ)) = tw.baseEmb x :=
@@ -1082,12 +1081,12 @@ theorem claimA_hullEquiv_base [Nonempty M₀]
   exact (mapHull_eval hT tw hβ hγ ![x] (Term.var (Fin.castAdd n 0))
     ⟨tw.baseEmb x, base_mem_hullOfTuple hT tw β x⟩ (h0 β)).trans (h0 γ)
 
-/-- `claimA_hullEquiv` maps `tw.gen (β i)` to `tw.gen (γ i)`. -/
+/-- `claimAHullEquiv` maps `tw.gen (β i)` to `tw.gen (γ i)`. -/
 theorem claimA_hullEquiv_gen [Nonempty M₀]
     {θ : Ordinal.{0}} {C : Type w'} [L.Structure C] (tw : ShelahTower T ltF M₀ θ C)
     {n : ℕ} {β γ : Fin n → {ξ : Ordinal.{0} // ξ < θ}}
     (hβ : StrictMono fun i ↦ (β i).1) (hγ : StrictMono fun i ↦ (γ i).1) (i : Fin n) :
-    (claimA_hullEquiv hT tw hβ hγ ⟨tw.gen (β i), gen_mem_hullOfTuple hT tw β i⟩ : C) =
+    (claimAHullEquiv hT tw hβ hγ ⟨tw.gen (β i), gen_mem_hullOfTuple hT tw β i⟩ : C) =
       tw.gen (γ i) := by
   have h0 (ρ : Fin n → {ξ : Ordinal.{0} // ξ < θ}) : skEval hT tw (Term.var (Fin.natAdd 0 i))
       (Fin.append (tw.baseEmb ∘ (Fin.elim0 : Fin 0 → M₀)) (tw.gen ∘ ρ)) = tw.gen (ρ i) :=
@@ -1096,7 +1095,7 @@ theorem claimA_hullEquiv_gen [Nonempty M₀]
     ⟨tw.gen (β i), gen_mem_hullOfTuple hT tw β i⟩ (h0 β)).trans (h0 γ)
 
 /-- Any `L`-isomorphism `hullOfTuple hT tw β ≃[L] hullOfTuple hT tw γ` fixing `tw.baseEmb(M₀)` and
-mapping `tw.gen (β i) ↦ tw.gen (γ i)` equals `claimA_hullEquiv`. -/
+mapping `tw.gen (β i) ↦ tw.gen (γ i)` equals `claimAHullEquiv`. -/
 theorem claimA_hullEquiv_unique [Nonempty M₀]
     {θ : Ordinal.{0}} {C : Type w'} [L.Structure C] (tw : ShelahTower T ltF M₀ θ C)
     {n : ℕ} {β γ : Fin n → {ξ : Ordinal.{0} // ξ < θ}}
@@ -1104,7 +1103,7 @@ theorem claimA_hullEquiv_unique [Nonempty M₀]
     (e : hullOfTuple hT tw β ≃[L] hullOfTuple hT tw γ)
     (he_base : ∀ x : M₀, (e ⟨tw.baseEmb x, base_mem_hullOfTuple hT tw β x⟩ : C) = tw.baseEmb x)
     (he_gen : ∀ i : Fin n, (e ⟨tw.gen (β i), gen_mem_hullOfTuple hT tw β i⟩ : C) = tw.gen (γ i)) :
-    e = claimA_hullEquiv hT tw hβ hγ := by
+    e = claimAHullEquiv hT tw hβ hγ := by
   let _ := tw.nonempty; let _ := tw.models; ext z
   obtain ⟨m, u, t, htz⟩ := (mem_hullOfTuple_iff hT tw β z.1).mp z.2
   let xs : Fin (m + n) → hullOfTuple hT tw β := Fin.addCases
@@ -1130,7 +1129,7 @@ theorem claimA_hullEquiv_unique [Nonempty M₀]
     (mapHull_eval hT tw hβ hγ u t z htz).symm
 
 /-- Coherent extension compatibility of Skolem-hull isomorphisms: if `β = β' ∘ ι` and `γ = γ' ∘ ι`,
-then `claimA_hullEquiv hβ' hγ'` extends `claimA_hullEquiv hβ hγ`. -/
+then `claimAHullEquiv hβ' hγ'` extends `claimAHullEquiv hβ hγ`. -/
 theorem claimA_hullEquiv_le [Nonempty M₀]
     {θ : Ordinal.{0}} {C : Type w'} [L.Structure C] (tw : ShelahTower T ltF M₀ θ C)
     {n n' : ℕ} {β γ : Fin n → {ξ : Ordinal.{0} // ξ < θ}}
@@ -1141,8 +1140,8 @@ theorem claimA_hullEquiv_le [Nonempty M₀]
     (hullOfTuple hT tw β : Set C) ⊆ (hullOfTuple hT tw β' : Set C) ∧
     (hullOfTuple hT tw γ : Set C) ⊆ (hullOfTuple hT tw γ' : Set C) ∧
     ∀ (x : hullOfTuple hT tw β) (hx' : (x : C) ∈ hullOfTuple hT tw β'),
-      (claimA_hullEquiv hT tw hβ' hγ' ⟨x.1, hx'⟩ : C) =
-        (claimA_hullEquiv hT tw hβ hγ x : C) := by
+      (claimAHullEquiv hT tw hβ' hγ' ⟨x.1, hx'⟩ : C) =
+        (claimAHullEquiv hT tw hβ hγ x : C) := by
   let _ := tw.nonempty; let _ := tw.models; have ⟨hordC, ha1C, _, _⟩ := hT.realize_axioms C
   have hsub {ρ : Fin n → {ξ : Ordinal.{0} // ξ < θ}} {ρ' : Fin n' → {ξ : Ordinal.{0} // ξ < θ}}
       (hι : ρ' ∘ ι = ρ) : (hullOfTuple hT tw ρ : Set C) ⊆ (hullOfTuple hT tw ρ' : Set C) :=
@@ -1284,7 +1283,7 @@ private lemma towerSub_iso_induction {α : Ordinal.{0}} (hαθ : α ≤ θ)
       (gen_mem_towerSub hT tw (lt_add_one (ξ + ζ)))⟩
     have hπw : (π wA : C) = tw.gen ⟨ξ + ζ, hξζθ⟩ := hπ_symm _
     have hw_in_N₂ : (π wA : C) ∈ N₂ := hπw.symm ▸ gen_mem_towerSub hT tw (lt_add_one (ξ + ζ))
-    have hMS : Set.range (towerSub_inclusion hT tw (lt_add_one ζ).le) ⊂ (S : Set M₂) := by
+    have hMS : Set.range (towerSubInclusion hT tw (lt_add_one ζ).le) ⊂ (S : Set M₂) := by
       refine Set.ssubset_iff_exists.mpr ⟨Set.range_subset_iff.mpr fun z ↦ towerSub_mono hT tw
           (lt_add_one (ξ + ζ)).le (ih hζα.le z.1 z.2),
         ⟨⟨wA.1, towerSub_isEndExtension hT tw hη wA.2 hy₀ (hlt_y₀ wA hw_in_N₂)⟩, hw_in_N₂, ?_⟩⟩
@@ -1308,14 +1307,14 @@ private lemma strictMono_sortFinset {α : Ordinal.{0}} (s : Finset α.ToType) :
 
 /-- **Exact-rank highly equivalent non-isomorphic models of Shelah theories**: for any consistent
 Shelah theory `T` in a countable language and any countable ordinal `δ < ω₁`, there exist
-countable nonempty models `A, B ⊨ T` that are `L_{ω₁ω}`-equivalent up to quantifier rank `≤ δ`
-(`InfEquivLe L ℕ δ A B`) yet non-isomorphic (`IsEmpty (A ≃[L] B)`). -/
+countable nonempty models `A, B ⊨ T` that are `L_{∞ω}`-equivalent up to quantifier rank `≤ δ`
+(`InfEquivWLe L δ A B`) yet non-isomorphic (`IsEmpty (A ≃[L] B)`). -/
 theorem shelah_main_theorem {L : Language.{u, v}} [Countable L.Symbols]
     {T : L.Theory} {ltF : L.BoundedFormula Empty 2} (hT : IsShelahTheory T ltF)
     (δ : Ordinal.{0}) (hδ : δ < ω₁) :
     ∃ (A B : Type) (_ : L.Structure A) (_ : L.Structure B),
       Countable A ∧ Countable B ∧ Nonempty A ∧ Nonempty B ∧ A ⊨ T ∧ B ⊨ T ∧
-      InfEquivLe L ℕ δ A B ∧ IsEmpty (A ≃[L] B) := by
+      InfEquivWLe L δ A B ∧ IsEmpty (A ≃[L] B) := by
   classical
   obtain ⟨M₀, instM₀, hcM₀, hneM₀, hmodM₀⟩ := hT.exists_countable_model
   have hγ : ω * δ < ω₁ := Ordinal.isPrincipal_mul_omega 1 Ordinal.omega0_lt_omega_one hδ
@@ -1351,7 +1350,7 @@ theorem shelah_main_theorem {L : Language.{u, v}} [Countable L.Symbols]
     skolemHull_mono ltF hordC ha1C fun _ hz ↦ hz.elim Or.inl fun ⟨i, hi⟩ ↦
       Or.inr ⟨γp p i, (γp p i).2, hi⟩
   let toPE (p : F) : A ≃ₚ[L] B :=
-    let eA := claimA_hullEquiv hT tw (hβp p) (hγp p)
+    let eA := claimAHullEquiv hT tw (hβp p) (hγp p)
     { dom := { carrier := {a : A | a.1 ∈ hullOfTuple hT tw (βp p)}, fun_mem := fun f xs hxs ↦
         (hullOfTuple hT tw (βp p) : L.Substructure C).fun_mem f (fun i ↦ (xs i).1) hxs }
       cod := { carrier := {b : B | b.1 ∈ hullOfTuple hT tw (γp p)}, fun_mem := fun f xs hxs ↦
@@ -1430,7 +1429,7 @@ theorem shelah_main_theorem {L : Language.{u, v}} [Countable L.Symbols]
     ⟨⟨tw.baseEmb (Classical.arbitrary M₀), base_mem_towerSub hT tw α _⟩⟩,
     ⟨⟨tw.baseEmb (Classical.arbitrary M₀), base_mem_towerSub hT tw (α * ω) _⟩⟩,
     (A.subtype.theory_model_iff T).mpr tw.models, (B.subtype.theory_model_iff T).mpr tw.models,
-    fun φ hφ ↦ hI.realize_sentenceInf_iff_of_qrank_le φ hφ, ⟨fun π ↦ ?_⟩⟩
+    fun _ φ hφ ↦ hI.realize_sentenceInf_iff_of_qrank_le φ hφ, ⟨fun π ↦ ?_⟩⟩
   obtain ⟨ξ, hξ, h0⟩ := exists_towerSub_base_image_bound hT tw hα_pos hα_le hθ_lim π
   have hξα : ξ + α < α * ω := hadd ξ hξ
   let c_top : B := ⟨tw.gen ⟨ξ + α, hξα⟩, gen_mem_towerSub hT tw hξα⟩
@@ -1441,16 +1440,16 @@ theorem shelah_main_theorem {L : Language.{u, v}} [Countable L.Symbols]
 
 /-- **Strict-rank highly equivalent non-isomorphic models of Shelah theories**: for any consistent
 Shelah theory `T` in a countable language and any countable ordinal `δ < ω₁`, there exist
-countable nonempty models `A, B ⊨ T` satisfying `InfEquivLt L ℕ δ A B` and `IsEmpty (A ≃[L] B)`. -/
+countable nonempty models `A, B ⊨ T` satisfying `InfEquivWLt L δ A B` and `IsEmpty (A ≃[L] B)`. -/
 theorem shelah_main_theorem_strict {L : Language.{u, v}} [Countable L.Symbols]
     {T : L.Theory} {ltF : L.BoundedFormula Empty 2} (hT : IsShelahTheory T ltF)
     (δ : Ordinal.{0}) (hδ : δ < ω₁) :
     ∃ (A B : Type) (_ : L.Structure A) (_ : L.Structure B),
       Countable A ∧ Countable B ∧ Nonempty A ∧ Nonempty B ∧ A ⊨ T ∧ B ⊨ T ∧
-      InfEquivLt L ℕ δ A B ∧ IsEmpty (A ≃[L] B) :=
+      InfEquivWLt L δ A B ∧ IsEmpty (A ≃[L] B) :=
   let ⟨A, B, instA, instB, hcA, hcB, hneA, hneB, hmodA, hmodB, heqv, hiso⟩ :=
     shelah_main_theorem hT δ hδ
-  ⟨A, B, instA, instB, hcA, hcB, hneA, hneB, hmodA, hmodB, heqv.toInfEquivLt, hiso⟩
+  ⟨A, B, instA, instB, hcA, hcB, hneA, hneB, hmodA, hmodB, heqv.toInfEquivWLt, hiso⟩
 
 /-- The Scott heights of countable models of `FirstOrder.Arithmetic.peanoTheory` are unbounded
 in `ω₁`. -/
@@ -1458,7 +1457,7 @@ theorem pa_scottHeight_unbounded (α : Ordinal.{0}) (hα : α < ω₁) :
     ∃ (A B : Type) (_ : Language.arithmetic.Structure A) (_ : Language.arithmetic.Structure B),
       Countable A ∧ Countable B ∧ Nonempty A ∧ Nonempty B ∧
       A ⊨ FirstOrder.Arithmetic.peanoTheory ∧ B ⊨ FirstOrder.Arithmetic.peanoTheory ∧
-      InfEquivLe Language.arithmetic ℕ (α + ω) A B ∧
+      InfEquivWLe Language.arithmetic (α + ω) A B ∧
       IsEmpty (A ≃[Language.arithmetic] B) ∧
       α < scottHeightGeneral Language.arithmetic A ∧
       α < scottHeightGeneral Language.arithmetic B := by
@@ -1467,8 +1466,8 @@ theorem pa_scottHeight_unbounded (α : Ordinal.{0}) (hα : α < ω₁) :
     shelah_main_theorem peanoTheory_isShelahTheory (α + ω) hαω
   have hiso' : IsEmpty (B ≃[Language.arithmetic] A) := ⟨fun e ↦ hiso.false e.symm⟩
   exact ⟨A, B, instA, instB, hcA, hcB, hneA, hneB, hmodA, hmodB, heqv, hiso,
-    lt_scottHeightGeneral_of_infEquivLt_add_omega hiso heqv.toInfEquivLt,
-    lt_scottHeightGeneral_of_infEquivLt_add_omega hiso' heqv.symm.toInfEquivLt⟩
+    lt_scottHeightGeneral_of_infEquivLt_add_omega hiso (heqv.infEquivLe ℕ).toInfEquivLt,
+    lt_scottHeightGeneral_of_infEquivLt_add_omega hiso' (heqv.symm.infEquivLe ℕ).toInfEquivLt⟩
 
 end ClaimsAndMainTheorem
 

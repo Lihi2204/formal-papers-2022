@@ -19,74 +19,76 @@ public import PaperLib.GroupTheory.RightAngledArtin.Functoriality
 
 Formalizes the first half of Section 6 of Ciobanu--Garreta (`arxiv:2204.13946`):
 1. The closed-star preorder `starLE`, weak pairs `IsWeakPair`, and weak modules `IsWeakModule`,
-   establishing their basic properties (`\label{lem:weakmod}`: `S ⊆ closedStar Γ v = ⋂ u ∈ S,
+   establishing their basic properties (Lemma 6.2: `S ⊆ closedStar Γ v = ⋂ u ∈ S,
    closedStar Γ u`, `Γ.IsClique S`, and pairwise disjointness).
-2. Bridges to Servatius's centralizer theorems (`\label{p: centralizers_RAAGs}`,
-   `\label{t: centralizers_RAAGS}`) and the root-generator necessity counterexample.
+2. Bridges to Servatius's centralizer theorems (Proposition 6.5,
+   Theorem 6.6) and the root-generator necessity counterexample.
 3. Positive-existential definability of `R_S` in `(A(Γ), ab)` for any weak module `S`
-   (`\label{l: R_s2_PE_interp_in_RAAGS}`).
-4. The two-modules / direct-product decomposition lemma (`\label{lem:two_modules}`), together
+   (Lemma 6.8).
+4. The two-modules / direct-product decomposition lemma (Lemma 6.9), together
    with a compiling disproof on `Fin 1` showing why `¬ IsMulCommutative Γ.RightAngledArtinGroup`
    (or `2 ≤ Fintype.card V`) is needed in Part 2.
 
 ## Main declarations
 
-- `CiobanuGarreta.RAAGs.closedStar`, `CiobanuGarreta.RAAGs.starLE`,
-  `CiobanuGarreta.RAAGs.IsStarMinimal`, `CiobanuGarreta.RAAGs.IsWeakPair`,
-  `CiobanuGarreta.RAAGs.IsWeakModule`,
-  `CiobanuGarreta.RAAGs.IsWeakModule.subset_closedStar`,
-  `CiobanuGarreta.RAAGs.IsWeakModule.closedStar_eq_iInter`,
-  `CiobanuGarreta.RAAGs.IsWeakModule.isClique`,
-  `CiobanuGarreta.RAAGs.IsWeakModule.disjoint_of_ne`.
-- `CiobanuGarreta.RAAGs.expSumHom`, `CiobanuGarreta.RAAGs.isAbelianPrimitive_raagGen`,
-  `CiobanuGarreta.RAAGs.centralizer_raagGen_eq_closedStar`,
-  `CiobanuGarreta.RAAGs.centralizerRaagGenEquivProd`,
-  `CiobanuGarreta.RAAGs.centralizer_raag_eq_closure_sup_parabolicSubgroup`,
-  `CiobanuGarreta.RAAGs.exists_centralizer_raag_equiv_prod`.
-- `CiobanuGarreta.RAAGs.isPEDefinableIn_relSet_weakModule`.
-- `CiobanuGarreta.RAAGs.rightAngledArtinGroup_equiv_prod_minimal_of_adj`,
-  `CiobanuGarreta.RAAGs.two_modules_unguarded_counterexample_fin_one`,
-  `CiobanuGarreta.RAAGs.exists_two_disjoint_nonadj_weakModules_of_not_prod`,
-  `CiobanuGarreta.RAAGs.weakModules_or_join_split`.
+- `Papers.arxiv_2204_13946.RAAGs.closedStar`, `Papers.arxiv_2204_13946.RAAGs.starLE`,
+  `Papers.arxiv_2204_13946.RAAGs.IsStarMinimal`, `Papers.arxiv_2204_13946.RAAGs.IsWeakPair`,
+  `Papers.arxiv_2204_13946.RAAGs.IsWeakModule`,
+  `Papers.arxiv_2204_13946.RAAGs.IsWeakModule.subset_closedStar`,
+  `Papers.arxiv_2204_13946.RAAGs.IsWeakModule.closedStar_eq_iInter`,
+  `Papers.arxiv_2204_13946.RAAGs.IsWeakModule.isClique`,
+  `Papers.arxiv_2204_13946.RAAGs.IsWeakModule.disjoint_of_ne`.
+- `Papers.arxiv_2204_13946.RAAGs.expSumHom`,
+  `Papers.arxiv_2204_13946.RAAGs.isAbelianPrimitive_raagGen`,
+  `Papers.arxiv_2204_13946.RAAGs.centralizer_raagGen_eq_closedStar`,
+  `Papers.arxiv_2204_13946.RAAGs.centralizerRaagGenEquivProd`,
+  `Papers.arxiv_2204_13946.RAAGs.centralizer_raag_eq_closure_sup_parabolicSubgroup`,
+  `Papers.arxiv_2204_13946.RAAGs.exists_centralizer_raag_equiv_prod`.
+- `Papers.arxiv_2204_13946.RAAGs.isPEDefinableIn_relSet_weakModule`.
+- `Papers.arxiv_2204_13946.RAAGs.rightAngledArtinGroup_equiv_prod_minimal_of_adj`,
+  `Papers.arxiv_2204_13946.RAAGs.two_modules_unguarded_counterexample_fin_one`,
+  `Papers.arxiv_2204_13946.RAAGs.exists_two_disjoint_nonadj_weakModules_of_not_prod`,
+  `Papers.arxiv_2204_13946.RAAGs.weakModules_or_join_split`.
 
 ## Source correspondence
 
 - `main__1_.tex`:
-  - `\label{lem:weakmod}`: `IsWeakPair`, `IsWeakModule`, `IsWeakModule.subset_closedStar`,
+  - Lemma 6.2: `IsWeakPair`, `IsWeakModule`, `IsWeakModule.subset_closedStar`,
     `IsWeakModule.closedStar_eq_iInter`, `IsWeakModule.isClique`, `IsWeakModule.disjoint_of_ne`.
-  - `\label{p: centralizers_RAAGs}`: `centralizer_raagGen_eq_closedStar`,
+  - Proposition 6.5: `centralizer_raagGen_eq_closedStar`,
     `centralizerRaagGenEquivProd`.
-  - `\label{t: centralizers_RAAGS}`: `centralizer_raag_eq_closure_sup_parabolicSubgroup`,
+  - Theorem 6.6: `centralizer_raag_eq_closure_sup_parabolicSubgroup`,
     `exists_centralizer_raag_equiv_prod`, `centralizer_zpow_needs_roots_witness`.
-  - `\label{l: R_s2_PE_interp_in_RAAGS}`: `isPEDefinableIn_relSet_weakModule`.
-  - `\label{lem:two_modules}`: `rightAngledArtinGroup_equiv_prod_minimal_of_adj`,
+  - Lemma 6.8: `isPEDefinableIn_relSet_weakModule`.
+  - Lemma 6.9: `rightAngledArtinGroup_equiv_prod_minimal_of_adj`,
     `exists_two_disjoint_nonadj_weakModules_of_not_prod`, `weakModules_or_join_split`.
 
 ## Formalization notes
 
-1. In `\label{t: centralizers_RAAGS}`, Servatius's centralizer theorem requires root block
+1. In Theorem 6.6, Servatius's centralizer theorem requires root block
    elements `b_i` rather than `b_i ^ t_i` (`centralizer_zpow_needs_roots_witness`).
-2. In `\label{lem:two_modules}` Part 2, the unguarded implication "if `A(Γ)` is not a nontrivial
+2. In Lemma 6.9 Part 2, the unguarded implication "if `A(Γ)` is not a nontrivial
    direct product then `Γ` has at least two distinct weak modules" fails on `|V| ≤ 1` (`Fin 1`,
    where `A(Γ) ≃* Multiplicative ℤ` is indecomposable yet `Γ` has only one weak module; see
    `two_modules_unguarded_counterexample_fin_one`). Adding `¬ IsMulCommutative A(Γ)` repairs Part 2
    (`exists_two_disjoint_nonadj_weakModules_of_not_prod`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946.RAAGs
 
 open SimpleGraph SimpleGraph.RightAngledArtinGroup
 open Papers.arxiv_2204_13946 Papers.arxiv_2204_13946.Technical
 
-/-! ### 1. Closed Stars, Star Preorder, and Weak Modules (`\label{lem:weakmod}`) -/
+/-! ### 1. Closed Stars, Star Preorder, and Weak Modules (Lemma 6.2) -/
 
 section WeakModules
 
 variable {V : Type*} (Γ : SimpleGraph V)
 
 /-- Closed star `star(v) = {v} ∪ link(v)` of a vertex `v` in `Γ`. -/
+@[expose]
 def closedStar (v : V) : Set V := insert v (Γ.neighborSet v)
 
 /-- Definitional unfolding of `closedStar`. -/
@@ -98,6 +100,7 @@ theorem closedStar_def (v : V) : closedStar Γ v = insert v (Γ.neighborSet v) :
 theorem mem_closedStar_self (v : V) : v ∈ closedStar Γ v := Set.mem_insert v _
 
 /-- Closed-star preorder `u ≤_Γ v ↔ star(u) ⊆ star(v)`. -/
+@[expose]
 def starLE (u v : V) : Prop := closedStar Γ u ⊆ closedStar Γ v
 
 /-- Definitional unfolding of `starLE`. -/
@@ -110,6 +113,7 @@ theorem starLE_trans {u v w : V} (huv : starLE Γ u v) (hvw : starLE Γ v w) : s
 
 /-- A vertex `v` is minimal with respect to `starLE` if `star(u) ⊆ star(v)` implies
 `star(u) = star(v)`. -/
+@[expose]
 def IsStarMinimal (v : V) : Prop := ∀ u : V, starLE Γ u v → closedStar Γ u = closedStar Γ v
 
 /-- Definitional unfolding of `IsStarMinimal`. -/
@@ -140,6 +144,7 @@ theorem exists_isStarMinimal_starLE [Finite V] (u : V) :
   simpa using hz
 
 /-- Two vertices `u, v` form a *weak pair* if both are minimal and `star(u) = star(v)`. -/
+@[expose]
 def IsWeakPair (u v : V) : Prop :=
   IsStarMinimal Γ u ∧ IsStarMinimal Γ v ∧ closedStar Γ u = closedStar Γ v
 
@@ -150,6 +155,7 @@ theorem isWeakPair_def (u v : V) :
 
 /-- A set `S : Set V` is a *weak module* if it is a nonempty inclusion-maximal set of pairwise
 weak-pair minimal vertices. -/
+@[expose]
 def IsWeakModule (S : Set V) : Prop :=
   S.Nonempty ∧
   (∀ u ∈ S, IsStarMinimal Γ u) ∧
@@ -192,27 +198,27 @@ theorem exists_isWeakModule_of_isStarMinimal {v : V} (hv : IsStarMinimal Γ v) :
   ⟨{u : V | IsStarMinimal Γ u ∧ closedStar Γ u = closedStar Γ v},
     isWeakModule_iff_exists_eq_class.mpr ⟨v, hv, rfl⟩, ⟨hv, rfl⟩⟩
 
-/-- Part (i) of `\label{lem:weakmod}`: `S ⊆ closedStar Γ v` for every `v ∈ S`. -/
+/-- Part (i) of Lemma 6.2: `S ⊆ closedStar Γ v` for every `v ∈ S`. -/
 theorem IsWeakModule.subset_closedStar {S : Set V} (hS : IsWeakModule Γ S) {v : V} (hv : v ∈ S) :
     S ⊆ closedStar Γ v := fun u hu ↦ by
   rw [← hS.2.2.1 u hu v hv]
   exact mem_closedStar_self Γ u
 
-/-- Part (i) of `\label{lem:weakmod}`: `closedStar Γ v = ⋂ u ∈ S, closedStar Γ u` for `v ∈ S`. -/
+/-- Part (i) of Lemma 6.2: `closedStar Γ v = ⋂ u ∈ S, closedStar Γ u` for `v ∈ S`. -/
 theorem IsWeakModule.closedStar_eq_iInter {S : Set V} (hS : IsWeakModule Γ S) {v : V}
     (hv : v ∈ S) : closedStar Γ v = ⋂ u ∈ S, closedStar Γ u := by
   ext w
   simp only [Set.mem_iInter]
   exact ⟨fun hw u hu ↦ hS.2.2.1 u hu v hv ▸ hw, fun h ↦ h v hv⟩
 
-/-- Part (ii) of `\label{lem:weakmod}`: every weak module is a clique in `Γ`. -/
+/-- Part (ii) of Lemma 6.2: every weak module is a clique in `Γ`. -/
 theorem IsWeakModule.isClique {S : Set V} (hS : IsWeakModule Γ S) : Γ.IsClique S := by
   intro u hu v hv huv
   have hmem : u ∈ closedStar Γ v := hS.subset_closedStar hv hu
   rw [mem_closedStar_iff] at hmem
   exact (hmem.resolve_left huv).symm
 
-/-- Part (iii) of `\label{lem:weakmod}`: distinct weak modules are disjoint. -/
+/-- Part (iii) of Lemma 6.2: distinct weak modules are disjoint. -/
 theorem IsWeakModule.disjoint_of_ne {S T : Set V} (hS : IsWeakModule Γ S) (hT : IsWeakModule Γ T)
     (hne : S ≠ T) : Disjoint S T := by
   rw [Set.disjoint_left]
@@ -238,14 +244,15 @@ theorem IsWeakModule.adj_forall_iff {S : Set V} (hS : IsWeakModule Γ S) {v w : 
 
 end WeakModules
 
-/-! ### 2. Exponent Sums and Centralizers (`\label{p: centralizers_RAAGs}`,
-`\label{t: centralizers_RAAGS}`) -/
+/-! ### 2. Exponent Sums and Centralizers (Proposition 6.5,
+Theorem 6.6) -/
 
 section Centralizers
 
 variable {V : Type*}
 
 /-- Canonical exponent-sum homomorphism `|·|_v : A(Γ) →* Multiplicative ℤ` at vertex `v`. -/
+@[expose]
 noncomputable def expSumHom (Γ : SimpleGraph V) (v : V) :
     Γ.RightAngledArtinGroup →* Multiplicative ℤ where
   toFun g := Multiplicative.ofAdd (Multiplicative.toAdd (Γ.toFinsuppInt g) v)
@@ -300,21 +307,22 @@ theorem abelianization_of_eq_iff_toFinsuppInt_eq (Γ : SimpleGraph V)
   rw [← abelianizationEquiv_of Γ x, ← abelianizationEquiv_of Γ y]
   exact Γ.abelianizationEquiv.injective.eq_iff.symm
 
-/-- **Vertex Centralizer** (`\label{p: centralizers_RAAGs}`): `C_{A(Γ)}(v)` equals
+/-- **Vertex Centralizer** (Proposition 6.5): `C_{A(Γ)}(v)` equals
 `parabolicSubgroup Γ (closedStar Γ v)`. -/
 theorem centralizer_raagGen_eq_closedStar (Γ : SimpleGraph V) (v : V) :
     Subgroup.centralizer {Γ.raagGen v} = parabolicSubgroup Γ (closedStar Γ v) :=
   centralizer_raagGen v
 
-/-- **Vertex Centralizer Product Isomorphism** (`\label{p: centralizers_RAAGs}`):
+/-- **Vertex Centralizer Product Isomorphism** (Proposition 6.5):
 `C_{A(Γ)}(v) ≃* Multiplicative ℤ × A(Γ[link(v)])`. -/
+@[expose]
 noncomputable def centralizerRaagGenEquivProd (Γ : SimpleGraph V) (v : V) :
     Subgroup.centralizer {Γ.raagGen v} ≃*
       Multiplicative ℤ × (Γ.induce (Γ.neighborSet v)).RightAngledArtinGroup :=
   (MulEquiv.subgroupCongr (by simp)).trans
     (centralizerRaagGenZpowEquivProd (Γ := Γ) (w := v) Int.one_ne_zero)
 
-/-- **Servatius's Centralizer Theorem** (`\label{t: centralizers_RAAGS}`): subgroup equality
+/-- **Servatius's Centralizer Theorem** (Theorem 6.6): subgroup equality
 for cyclically reduced block decompositions. -/
 theorem centralizer_raag_eq_closure_sup_parabolicSubgroup {Γ : SimpleGraph V}
     {g : Γ.RightAngledArtinGroup} (hg : IsCyclicallyReduced Γ g)
@@ -331,7 +339,7 @@ theorem centralizer_raag_eq_closure_sup_parabolicSubgroup {Γ : SimpleGraph V}
   centralizer_eq_closure_sup_parabolicSubgroup hg ht hb_root hb_conn hb_disj hb_supp hb_adj hb_comm
     hg_eq
 
-/-- **Servatius's Centralizer Theorem** (`\label{t: centralizers_RAAGS}`): arbitrary-element
+/-- **Servatius's Centralizer Theorem** (Theorem 6.6): arbitrary-element
 conjugate product decomposition. -/
 theorem exists_centralizer_raag_equiv_prod (Γ : SimpleGraph V) (g : Γ.RightAngledArtinGroup) :
     ∃ (h : Γ.RightAngledArtinGroup) (ℓ : ℕ),
@@ -342,7 +350,7 @@ theorem exists_centralizer_raag_equiv_prod (Γ : SimpleGraph V) (g : Γ.RightAng
   exists_centralizer_equiv_prod Γ g
 
 /-- Witness showing why root elements `b_i` (not `b_i ^ t_i`) are needed in
-`\label{t: centralizers_RAAGS}`. -/
+Theorem 6.6. -/
 theorem centralizer_zpow_needs_roots_witness :
     let Γ : SimpleGraph (Fin 2) := ⊥
     Γ.raagGen 0 ∈ Subgroup.centralizer {Γ.raagGen 0 ^ (2 : ℤ)} ∧
@@ -351,6 +359,7 @@ theorem centralizer_zpow_needs_roots_witness :
   raagGen_mem_centralizer_zpow_notMem_zpowers_sup_parabolicSubgroup
 
 /-- Total letter length `∑ |e_i|` of a syllable word `W`. -/
+@[expose]
 def wordLetterLength (W : List (Syllable V)) : ℕ :=
   (W.map fun s ↦ s.2.1.natAbs).sum
 
@@ -370,6 +379,7 @@ private lemma wordLetterLength_eq_of_shuffleEquiv {Γ : SimpleGraph V}
 
 /-- Well-defined letter length `|g|` of an element `g ∈ A(Γ)`, given by the sum of `|e_i|` over
 any `Γ`-reduced syllable word representing `g`. -/
+@[expose]
 noncomputable def letterLength (Γ : SimpleGraph V) (g : Γ.RightAngledArtinGroup) : ℕ :=
   wordLetterLength (exists_isReducedSyllableWord_evalSyllableWord_eq g).choose
 
@@ -493,6 +503,7 @@ theorem letterLength_evalSyllableWord_le {Γ : SimpleGraph V} (W : List (Syllabl
 
 /-- **Letter-level cyclically reduced element** (matching `main__1_.tex` line 903): an element
 `g ∈ A(Γ)` whose letter length cannot be shortened by conjugation in `A(Γ)`. -/
+@[expose]
 def IsLetterCyclicallyReduced (Γ : SimpleGraph V) (g : Γ.RightAngledArtinGroup) : Prop :=
   ∀ h : Γ.RightAngledArtinGroup, letterLength Γ g ≤ letterLength Γ (h⁻¹ * g * h)
 
@@ -745,7 +756,7 @@ private lemma centralizer_map_conj {G : Type*} [Group G] (g h : G) :
     have h1 := congrArg (fun z ↦ h⁻¹ * z * h) hx
     simpa [mul_assoc] using h1
 
-/-- **Full Conjugated Servatius's Centralizer Theorem** (`\label{t: centralizers_RAAGS}`):
+/-- **Full Conjugated Servatius's Centralizer Theorem** (Theorem 6.6):
 for any `g, h ∈ A(Γ)` such that `h⁻¹ * g * h` is cyclically reduced in the letter-level sense of
 `main__1_.tex` line 903 (`IsLetterCyclicallyReduced`) with root-block decomposition
 `h⁻¹ * g * h = ∏ i, b i ^ t i`, the centralizer `C_{A(Γ)}(g)` equals the `h`-conjugate
@@ -850,7 +861,7 @@ theorem centralizer_raag_eq_map_conj_of_isLetterCyclicallyReduced {Γ : SimpleGr
   rw [← centralizer_map_conj g h]
   exact congrArg (Subgroup.map (MulAut.conj h).toMonoidHom) hcent_g₀
 
-/-- **Conjugated Servatius's Centralizer Theorem** (`\label{t: centralizers_RAAGS}`,
+/-- **Conjugated Servatius's Centralizer Theorem** (Theorem 6.6,
 syllable-cyclically-reduced specialization): for any `g, h ∈ A(Γ)` with
 `IsCyclicallyReduced Γ (h⁻¹ * g * h)` and root-block decomposition `h⁻¹ * g * h = ∏ i, b i ^ t i`,
 `C_{A(Γ)}(g) = (⟨b₀, ..., b_{ℓ-1}⟩ ⊔ A_Γ(Z(h⁻¹ * g * h)))^(h⁻¹)`. -/
@@ -874,7 +885,7 @@ theorem centralizer_raag_eq_map_conj_closure_sup_parabolicSubgroup {Γ : SimpleG
 
 end Centralizers
 
-/-! ### 3. PE-Definability of `R_S` for Weak Modules (`\label{l: R_s2_PE_interp_in_RAAGS}`) -/
+/-! ### 3. PE-Definability of `R_S` for Weak Modules (Lemma 6.8) -/
 
 section RelSetWeakModule
 
@@ -1040,7 +1051,7 @@ private lemma ker_expSumHom_weakModule_iff {V : Type*} [Finite V] {Γ : SimpleGr
     apply Multiplicative.toAdd.injective
     simpa [hprod_one] using hcoord'
 
-/-- **PE-Definability of `R_S` in `(A(Γ), ab)`** (`\label{l: R_s2_PE_interp_in_RAAGS}`):
+/-- **PE-Definability of `R_S` in `(A(Γ), ab)`** (Lemma 6.8):
 for any weak module `S` of a finite graph `Γ`, the binary relation `R_S` is PE-definable in
 `(Γ.RightAngledArtinGroup, ab)`. -/
 theorem isPEDefinableIn_relSet_weakModule {V ι : Type*} [Finite V] [Primcodable ι]
@@ -1223,11 +1234,11 @@ theorem isPEDefinableIn_relSet_weakModule {V ι : Type*} [Finite V] [Primcodable
 
 end RelSetWeakModule
 
-/-! ### 4. Two-Modules Dichotomy and Direct-Product Decomposition (`\label{lem:two_modules}`) -/
+/-! ### 4. Two-Modules Dichotomy and Direct-Product Decomposition (Lemma 6.9) -/
 
 section TwoModules
 
-/-- **Two-Modules Lemma, Part 1** (`\label{lem:two_modules}`): if every pair of weak modules of
+/-- **Two-Modules Lemma, Part 1** (Lemma 6.9): if every pair of weak modules of
 a finite graph `Γ` has an intersecting or adjacent pair of vertices, then the set `M` of
 `starLE`-minimal vertices satisfies `A(Γ) ≃* A(Γ[M]) × A(Γ[Mᶜ])`. -/
 theorem rightAngledArtinGroup_equiv_prod_minimal_of_adj {V : Type*} [Finite V]
@@ -1290,7 +1301,7 @@ theorem rightAngledArtinGroup_equiv_prod_minimal_of_adj {V : Type*} [Finite V]
   exact ⟨(RightAngledArtinGroup.mapEquiv eIso.symm).trans
     (joinEquivProd (Γ.induce M) (Γ.induce Mᶜ))⟩
 
-/-- **Counterexample to unguarded Part 2 of `\label{lem:two_modules}`**: on `Fin 1`, `A(⊥)` is
+/-- **Counterexample to unguarded Part 2 of Lemma 6.9**: on `Fin 1`, `A(⊥)` is
 isomorphic to `Multiplicative ℤ` and does not decompose as a nontrivial direct product, yet `⊥`
 has only one weak module. -/
 theorem two_modules_unguarded_counterexample_fin_one :
@@ -1358,7 +1369,7 @@ theorem two_modules_unguarded_counterexample_fin_one :
     have hwv : w = v := Subsingleton.elim w v
     exact ⟨fun _ ↦ hwv ▸ hvT, fun _ ↦ hwu ▸ huS⟩
 
-/-- **Two-Modules Lemma, Repaired Part 2 & Dichotomy** (`\label{lem:two_modules}`):
+/-- **Two-Modules Lemma, Repaired Part 2 & Dichotomy** (Lemma 6.9):
 for any finite graph `Γ` with non-abelian RAAG `¬ IsMulCommutative Γ.RightAngledArtinGroup`,
 either `Γ` has two distinct non-adjacent weak modules `S₁, S₂`, or `M := {v | IsStarMinimal Γ v}`
 is a nonempty proper subset giving a nontrivial direct-product decomposition
@@ -1419,7 +1430,7 @@ theorem weakModules_or_join_split {V : Type*} [Finite V] (Γ : SimpleGraph V)
 
 universe u
 
-/-- **Two-Modules Lemma, Repaired Part 2** (`\label{lem:two_modules}`): if `Γ` is finite,
+/-- **Two-Modules Lemma, Repaired Part 2** (Lemma 6.9): if `Γ` is finite,
 `Γ.RightAngledArtinGroup` is non-abelian, and `Γ.RightAngledArtinGroup` does not decompose as
 a direct product of two nontrivial groups, then `Γ` has two distinct non-adjacent weak modules. -/
 theorem exists_two_disjoint_nonadj_weakModules_of_not_prod {V : Type u} [Finite V]

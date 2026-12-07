@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,9 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2203_09871.RegularSystem
-public import TauCeti.Analysis.Semigroups.CauchyProblem.Uniqueness
 
+import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import TauCeti.Analysis.Semigroups.CauchyProblem.Uniqueness
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
@@ -24,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Duhamel Convolution, Ball's Weak-to-Mild Theorem, and Admissible Controller Outputs
 
 Operator-theoretic foundations used in Sections 3 and 4 of Paunonen and Humaloja (2022),
-*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v1`):
+*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v2`):
 - **Duhamel integrals and Ball's weak-to-mild theorem**: equivalence of weak adjoint solutions
   against $D(G^*)$ and mild Duhamel trajectories for complex-linear $C_0$-semigroups on Hilbert
   spaces, yielding existence and uniqueness of mild/weak trajectories for `AbstractController`,
@@ -36,7 +37,7 @@ Operator-theoretic foundations used in Sections 3 and 4 of Paunonen and Humaloja
   output regularity along mild controller trajectories.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -147,7 +148,7 @@ theorem norm_integral_Ioc_sq_le {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 
 /-- Duhamel convolution $\int_{Ioc\ 0\ t} S(t - s) f(s)\,ds$ of a $C_0$-semigroup $S$ with an input
 $f : \mathbb{R} \to Z$. -/
-def duhamelIntegral {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+@[expose] def duhamelIntegral {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup Z) (f : ℝ → Z) (t : ℝ) : Z :=
   ∫ s in Ioc 0 t, S.realOperator (t - s) (f s)
 
@@ -912,7 +913,7 @@ theorem exists_isPlantTrajectory (x0 : X) {u : ℝ → U} {w_dist : ℝ → U_d}
     have hlhs : plant.plantState x0 u w_dist t - x0 =
         (plant.semigroup.realOperator t x0 - x0) +
           plant.controlChannel.inputMap t u + plant.distChannel.inputMap t w_dist := by
-      dsimp [PlantWithDisturbance.plantState_def]; abel
+      rw [PlantWithDisturbance.plantState_def]; abel
     have hrhs : (∫ s in Ioc 0 t,
           (⟪plant.plantState x0 u w_dist s, g_adj⟫_ℂ +
             ⟪u s, plant.controlAdj phi⟫_ℂ + ⟪w_dist s, plant.distControlAdj phi⟫_ℂ)) =
@@ -943,8 +944,7 @@ theorem exists_isPlantTrajectory (x0 : X) {u : ℝ → U} {w_dist : ℝ → U_d}
                 ⟪u s, plant.controlAdj phi⟫_ℂ) +
               ⟪w_dist s, plant.distControlAdj phi⟫_ℂ) :=
         setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ by
-          dsimp [PlantWithDisturbance.plantState_def]
-          rw [inner_add_left, inner_add_left]
+          rw [PlantWithDisturbance.plantState_def, inner_add_left, inner_add_left]
       rw [heq, integral_add hi012u hint_w, integral_add hi012 hint_u,
         integral_add hi01 hi2, integral_add hi0 hi1]
     change ⟪plant.plantState x0 u w_dist t - x0, (phi : X)⟫_ℂ =
@@ -1035,7 +1035,7 @@ theorem isPlantTrajectory_output_ae_eq {x0 : X} {u1 u2 : ℝ → U} {w_dist : �
     htraj2.2.2.2.2.2.2] with t ht ⟨hdom1, hy1⟩ ⟨hdom2, hy2⟩
   have hxt : x1 t = x2 t := by
     rw [hx1 ht.le, hx2 ht.le]
-    dsimp only [PlantWithDisturbance.plantState_def]
+    rw [PlantWithDisturbance.plantState_def, PlantWithDisturbance.plantState_def]
     congr 2
     refine plant.controlChannel.inputMap_congr ht.le ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
@@ -1047,7 +1047,7 @@ end PlantWithDisturbance
 
 /-- Bounded control channel $(B_0, D_0)$ with $B_0 \in \mathcal{L}(W, X)$ and
 $D_0 \in \mathcal{L}(W, Y)$ on any `RegularLinearSystem` (`[Wei94, Thm. 5.5]`). -/
-def AdmissibleControlOperator.ofBounded {X U Y W : Type*}
+@[expose] def AdmissibleControlOperator.ofBounded {X U Y W : Type*}
     [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
     [NormedAddCommGroup U] [InnerProductSpace ℂ U] [CompleteSpace U]
     [NormedAddCommGroup Y] [InnerProductSpace ℂ Y] [CompleteSpace Y]

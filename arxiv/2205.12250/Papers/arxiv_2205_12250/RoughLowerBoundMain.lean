@@ -38,7 +38,7 @@ arbitrary bias `b : ℝ` in Lean with standard axioms.
 ## Source correspondence
 
 * Section 6 (`lem:highpass_A_or_not`, `\eqref{A_or_not_gaussian_case}`) and Section 8
-  (`lem:lowerlemma`) of `arXiv:2205.12250v1`.
+  (`lem:lowerlemma`) of `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

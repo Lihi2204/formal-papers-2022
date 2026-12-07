@@ -1,5 +1,7 @@
 # An Elementary Proof of a Theorem of Hardy and Ramanujan (`arXiv:2207.09410v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the elementary proof of the Hardy–Ramanujan asymptotic for the counting function $Q(n)$ of integers $1 \le q \le n$ whose prime factorizations $q = \prod_{i=1}^t p_i^{a_i}$ have non-increasing exponents $a_1 \ge a_2 \ge \dots \ge a_t$.
 
 ## Source & Attribution

@@ -28,7 +28,7 @@ under standard Lean axioms:
      $\|\nabla f(\mu) - \nabla \tilde f_\Phi(\mu; \rho)\|_2$.
 2. **Exact ROM recovery when primal/adjoint states lie in $\mathrm{Ran}(\Phi)$**:
    `rom_primal_exact_of_mem_range` and `rom_adjoint_exact_of_mem_range`.
-3. **Corollaries 1.1–1.3 (`cor:qoi_errbnd`, `cor:qoi_grad_errbnd`, `cor:both_errbnd`)**:
+3. **Corollaries 1–3 (`cor:qoi_errbnd`, `cor:qoi_grad_errbnd`, `cor:both_errbnd`)**:
    - `cor_qoi_errbnd`: $|f(\mu) - \tilde f_\Phi(\mu; \rho)| \le c_2 \delta_{\mathrm{rp}} +
      \delta_{\mathrm{q}}$.
    - `cor_qoi_grad_errbnd_linfty`: exact $\ell_\infty$ bound
@@ -38,11 +38,11 @@ under standard Lean axioms:
      $\|\nabla f(\mu) - \nabla \tilde f_\Phi(\mu; \rho)\|_2 \le
      c_3' \delta_{\mathrm{rp}} + c_4' \delta_{\mathrm{ra}} + \sqrt{N_\mu}\,\delta_{\mathrm{ga}}$.
    - `cor_both_errbnd_l2` and `cor_both_errbnd_linfty`: combined QoI and gradient bounds.
-4. **Sharpness / Erratum Counterexample for Corollary 1.2 in Euclidean $\ell_2$ norm**:
+4. **Sharpness / Norm-Mismatch Counterexample for Corollary 2 in Euclidean $\ell_2$ norm**:
    `cor_qoi_grad_errbnd_l2_unit_coeff_false` exhibits a genuine 2-element, 2-parameter EQP
-   instance satisfying all hypotheses of Corollary 1.2 (including LP optimality of $\rho$)
+   instance satisfying all hypotheses of Corollary 2 (including LP optimality of $\rho$)
    where $\|\nabla f(\mu) - \nabla \tilde f_\Phi(\mu; \rho)\|_2 = \sqrt{2}/2 > 1/2 =
-   c_3' \cdot 0 + c_4' \cdot 0 + \delta_{\mathrm{ga}}$ for all $c_3', c_4' > 0$.
+   c_3' \cdot 0 + c_4' \cdot 0 + \delta_{\mathrm{ga}}$ for all $c_3', c_4' \in \mathbb{R}$.
 -/
 
 public section
@@ -53,7 +53,7 @@ open scoped InnerProductSpace Topology
 
 /-! ## 1. Theorem 1 (`the:qoi_grad_errbnd`) -/
 
-/-- Theorem 1 (QoI bound, `eqn:eqp:qoi_errbnd`): under Assumptions A.1 and A.2, there exist
+/-- Theorem 1 (QoI bound, `eqn:eqp:qoi_errbnd`): under Assumptions 2 and 3, there exist
 constants $c_1, c_2 > 0$ independent of $\mu \in \mathcal{D}$ and $\rho \in \mathcal{R}$
 bounding $|f(\mu) - \tilde f_\Phi(\mu; \rho)|$ by the HDM primal residual at
 $\Phi \hat y_\Phi^\star(\mu)$, the EQP primal residual at $\hat y_\Phi^\star(\mu)$, and
@@ -117,7 +117,7 @@ theorem qoi_error_bound_of_residuals {Ne Nu Nμ n : ℕ}
   simp only [reducedQoI_apply, romQoI_apply]
   linarith
 
-/-- Theorem 1 (gradient bound, `eqn:eqp:qoi_grad_errbnd`): under Assumptions A.1 and A.2,
+/-- Theorem 1 (gradient bound, `eqn:eqp:qoi_grad_errbnd`): under Assumptions 2 and 3,
 there exist constants $c_1', c_2', c_3', c_4' > 0$ independent of $\mu \in \mathcal{D}$ and
 $\rho \in \mathcal{R}$ bounding the Euclidean gradient error
 $\|\nabla f(\mu) - \nabla \tilde f_\Phi(\mu; \rho)\|_2$ by the HDM and EQP primal/adjoint
@@ -293,13 +293,13 @@ theorem rom_adjoint_exact_of_mem_range {Nu Nμ n : ℕ}
   rw [← hz_eq]
   exact ⟨hz₀, by rw [hz₀, hΦy, hlamStar_sol]⟩
 
-/-! ## 3. Corollaries 1.1–1.3 (`cor:qoi_errbnd`, `cor:qoi_grad_errbnd`, `cor:both_errbnd`) -/
+/-! ## 3. Corollaries 1–3 (`cor:qoi_errbnd`, `cor:qoi_grad_errbnd`, `cor:both_errbnd`) -/
 
-/-- Corollary 1.1 (`cor:qoi_errbnd`, `eqn:eqp:qoi_errbnd2`): when `uStar μ ∈ Set.range Φ` and
+/-- Corollary 1 (`cor:qoi_errbnd`, `eqn:eqp:qoi_errbnd2`): when `uStar μ ∈ Set.range Φ` and
 `ρ` satisfies the EQP primal-residual and QoI constraints on a training set `Ξ` containing `μ`,
 the QoI error is bounded by `c₂ * δ_rp + δ_q` with `c₂ > 0` independent of `μ`. Because exact
 primal recovery makes the HDM-to-ROM QoI error vanish at `μ`, this holds directly from
-Assumption A.2 (`hEQP`) without needing global `Φ (yHatStar ·) ∈ U` inclusion. -/
+Assumption 3 (`hEQP`) without needing global `Φ (yHatStar ·) ∈ U` inclusion. -/
 theorem cor_qoi_errbnd {Ne Nu Nμ n : ℕ}
     {r : EuclideanSpace ℝ (Fin Nu) × EuclideanSpace ℝ (Fin Nμ) → EuclideanSpace ℝ (Fin Nu)}
     {j : EuclideanSpace ℝ (Fin Nu) × EuclideanSpace ℝ (Fin Nμ) → ℝ}
@@ -383,7 +383,7 @@ theorem cor_qoi_errbnd {Ne Nu Nμ n : ℕ}
       _ = c₂₀ * max (Real.sqrt n) 1 * δ_rp := by ring
   linarith
 
-/-- Corollary 1.2 (repaired sharp Euclidean $\ell_2$ form, `cor:qoi_grad_errbnd`):
+/-- Corollary 2 (repaired sharp Euclidean $\ell_2$ form, `cor:qoi_grad_errbnd`):
 when `uStar μ, lamStar μ ∈ Set.range Φ` and `ρ` satisfies the EQP primal-residual,
 adjoint-residual, and gradient-reconstruction constraints on `Ξ ∋ μ`, there exist constants
 $c_3', c_4' > 0$ independent of $\mu$ such that
@@ -549,7 +549,7 @@ theorem cor_qoi_grad_errbnd_l2 {Ne Nu Nμ n : ℕ}
       _ = c₄₀ * max (Real.sqrt n) 1 * δ_ra := by ring
   linarith
 
-/-- Corollary 1.2 (exact $\ell_\infty$ form, `cor:qoi_grad_errbnd`): when the gradient error
+/-- Corollary 2 (exact $\ell_\infty$ form, `cor:qoi_grad_errbnd`): when the gradient error
 is measured in the $\ell_\infty$ norm `linftyNorm`, the literal bound with unit coefficient
 on $\delta_{\mathrm{ga}}$ holds without dimension factor. -/
 theorem cor_qoi_grad_errbnd_linfty {Ne Nu Nμ n : ℕ}
@@ -705,7 +705,7 @@ theorem cor_qoi_grad_errbnd_linfty {Ne Nu Nμ n : ℕ}
       _ = c₄₀ * max (Real.sqrt n) 1 * δ_ra := by ring
   linarith
 
-/-- Corollary 1.3 (`cor:both_errbnd`, Euclidean $\ell_2$ form): when `ρ` satisfies all four
+/-- Corollary 3 (`cor:both_errbnd`, Euclidean $\ell_2$ form): when `ρ` satisfies all four
 EQP accuracy constraints (`rp`, `ra`, `ga`, `q`), both the QoI error bound and the repaired
 Euclidean $\ell_2$ gradient error bound hold simultaneously. -/
 theorem cor_both_errbnd_l2 {Ne Nu Nμ n : ℕ}
@@ -765,7 +765,7 @@ theorem cor_both_errbnd_l2 {Ne Nu Nμ n : ℕ}
   exact ⟨c₂, c₃', c₄', hc₂, hc₃', hc₄', fun hμD hμΞ hρR hu hlam hrp hra hga hq ↦
     ⟨hqoi hμD hμΞ hρR hu hrp hq, hgrad hμD hμΞ hρR hu hlam hrp hra hga⟩⟩
 
-/-- Corollary 1.3 (`cor:both_errbnd`, $\ell_\infty$ form): both the QoI error bound and the
+/-- Corollary 3 (`cor:both_errbnd`, $\ell_\infty$ form): both the QoI error bound and the
 exact $\ell_\infty$ gradient error bound hold simultaneously. -/
 theorem cor_both_errbnd_linfty {Ne Nu Nμ n : ℕ}
     {r : EuclideanSpace ℝ (Fin Nu) × EuclideanSpace ℝ (Fin Nμ) → EuclideanSpace ℝ (Fin Nu)}
@@ -829,7 +829,7 @@ theorem cor_both_errbnd_linfty {Ne Nu Nμ n : ℕ}
 with $N_\mu = 2$, the literal bound
 $\|\nabla f(\mu) - \nabla \tilde f_\Phi(\mu; \rho)\|_2 \le
   c_3' \delta_{\mathrm{rp}} + c_4' \delta_{\mathrm{ra}} + \delta_{\mathrm{ga}}$
-in Corollary 1.2 (`hyperreduction.tex:487-488`) fails even when all of Assumptions A.1–A.2,
+in Corollary 2 (`hyperreduction.tex:487-488`) fails even when all of Assumptions 2–3,
 exact basis inclusion, and EQP LP optimality hold: the sharp Euclidean coefficient on
 $\delta_{\mathrm{ga}}$ is $\sqrt{N_\mu} = \sqrt{2} > 1$. -/
 theorem cor_qoi_grad_errbnd_l2_unit_coeff_false :

@@ -21,12 +21,12 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of Section 4.2 ("BDF2") of John Carter, Daozhi Han, and Nan Jiang, *"Second Order,
 Unconditionally Stable, Linear Ensemble Algorithms for the Magnetohydrodynamics Equations"*
-(`arXiv:2209.02853`) under standard Lean axioms. Print typos in `Algorithm 6` (`\ref{effAlgBDF2}`)
+(`arXiv:2209.02853`) under standard Lean axioms. Print typos in `Algorithm 9` (`effAlgBDF2`)
 are normalized to match `Algorithm 2`: truncated `ν'_j^n Δ` / `γ'_j^n Δ` restore `ũ^{n+1}` /
 `B̃^{n+1}`, and Sub-problem 2's divergence-free constraints use `ŭ^{n+1}` / `B̆^{n+1}`.
 
 ## Main declarations
-- Strong-form splitting (`Algorithm 6`, `\ref{effAlgBDF2}`): `IsEffAlgoBDF2Subproblem1`,
+- Strong-form splitting (`Algorithm 9`, `effAlgBDF2`): `IsEffAlgoBDF2Subproblem1`,
   `IsEffAlgoBDF2Subproblem2`, `effAlgBDF2_superposition_equiv`,
   `effAlgBDF2_superposition_forward`, `isAlgoBDF2Step_of_effAlgBDF2`.
 - Weak Galerkin mixed formulation & shared-operator Brezzi well-posedness:
@@ -34,7 +34,7 @@ are normalized to match `Algorithm 2`: truncated `ν'_j^n Δ` / `γ'_j^n Δ` res
   `effBDF2MagneticBilin_coercive`, `IsWeakEffAlgoBDF2Subproblem1`,
   `IsWeakEffAlgoBDF2Subproblem2`, `existsUnique_weakEffAlgoBDF2Subproblem1`,
   `existsUnique_weakEffAlgoBDF2Subproblem2`.
-- Scalar updates, positivity (`Theorem 4.2`), and weak superposition:
+- Scalar updates, positivity (`Theorem 10`, Sec. 4.2), and weak superposition:
   `effBDF2BarNext`, `effBDF2BarHalfNext`, `effBDF2ScalarXi`, `effBDF2UpdateRStar`,
   `effBDF2UpdateR`, `effBDF2_recoverR_extrapHalf`, `effBDF2_step_pos_of_F_pos`,
   `effBDF2_step_pos`, `effBDF2_xi_eq_ratio_of_F_pos`, `effBDF2_xi_eq_ratio`,
@@ -54,9 +54,9 @@ open scoped ContDiff ENNReal Gradient InnerProductSpace NNReal SobolevVec Topolo
 
 section StrongEffAlgBDF2
 
-/-- Strong-form Sub-problem 1 of the efficient BDF2 GPAV splitting (`Algorithm 6`,
-`\eqref{sbp1BDF2}`, `MHD_submit.tex`, lines 715–722), restoring the truncated `Δ \tilde{u}^{n+1}`
-and `Δ \tilde{B}^{n+1}` factors. -/
+/-- Strong-form Sub-problem 1 of the efficient BDF2 GPAV splitting (`Algorithm 9`,
+`sbp1BDF2`, `MHD_submit.tex`, lines 715–722), restoring the truncated `Δ ũ^{n+1}`
+and `Δ B̃^{n+1}` factors. -/
 def IsEffAlgoBDF2Subproblem1 {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (dt νBar νPrime γBar γPrime : ℝ)
     (fNext gCurlNext uPrev uCurr BPrev BCurr uTilde BTilde uHatNext BHatNext :
@@ -87,9 +87,9 @@ theorem isEffAlgoBDF2Subproblem1_iff {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fi
         gCurlNext x + (2 / dt) • BCurr x - (1 / (2 * dt)) • BPrev x + γPrime • Δ BTilde x) := by
   rfl
 
-/-- Strong-form Sub-problem 2 of the efficient BDF2 GPAV splitting (`Algorithm 6`,
-`\eqref{sbp2BDF2}`, `MHD_submit.tex`, lines 724–731), normalizing `\nabla \cdot \hat{u}` /
-`\nabla \cdot \hat{B}` to `\breve{u}` / `\breve{B}`. -/
+/-- Strong-form Sub-problem 2 of the efficient BDF2 GPAV splitting (`Algorithm 9`,
+`sbp2BDF2`, `MHD_submit.tex`, lines 724–731), normalizing `∇ · û` /
+`∇ · B̂` to `ŭ` / `B̆`. -/
 def IsEffAlgoBDF2Subproblem2 {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (s dt νBar γBar : ℝ)
     (uTilde BTilde uBreveNext BBreveNext : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (pBreveNext lamBreveNext : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -160,7 +160,7 @@ private lemma effAlgBDF2_pointwise_superposition_iff {d : ℕ}
     simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul] at h' h2i ⊢ <;>
     linarith
 
-/-- Exact equivalence between BDF2 Sub-problem 1 (`\eqref{sbp1BDF2}`) evaluated at
+/-- Exact equivalence between BDF2 Sub-problem 1 (`sbp1BDF2`) evaluated at
 `(uNext - xi • uBreveNext, ...)` and the strong-form momentum, induction, divergence-free,
 and regularity conditions of `IsAlgoBDF2Step` (`MHD_submit.tex`, lines 711–732). -/
 theorem effAlgBDF2_superposition_equiv {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -259,7 +259,7 @@ theorem effAlgBDF2_superposition_equiv {d : ℕ} {Ω : Set (EuclideanSpace ℝ (
     · simpa only [sub_eq_add_neg, neg_smul] using
         isClassicalDivergenceFreeOn_add_smul_bdf2 hΩ (-xi) hBDiv hB2Div
 
-/-- Forward strong-form superposition for `Algorithm 6` (`\ref{effAlgBDF2}`): combining solutions
+/-- Forward strong-form superposition for `Algorithm 9` (`effAlgBDF2`): combining solutions
 of Sub-problems 1 and 2 with scalar `xi` yields the strong-form PDE and regularity conditions of
 `IsAlgoBDF2Step`. -/
 theorem effAlgBDF2_superposition_forward {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -363,7 +363,7 @@ theorem effBDF2BarHalfNext_apply {E : Type*} [AddCommGroup E] [Module ℝ E] (vC
     effBDF2BarHalfNext vCurr vBarNext = (3 / 2 : ℝ) • vBarNext - (1 / 2 : ℝ) • vCurr := by
   rw [effBDF2BarHalfNext_def, bdf2ExtrapHalf_def]
 
-/-- Explicit linear update `\eqref{scalarBDF}` for the BDF2 GPAV ratio `ξ_j`
+/-- Explicit linear update (`scalarBDF`) for the BDF2 GPAV ratio `ξ_j`
 (`MHD_submit.tex`, lines 739–745). -/
 def effBDF2ScalarXi {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) (gp : GPAVPair)
     (s C₀ dt νj γj : ℝ) (fNext gCurlNext : L2Vec Ω) (bs : ℝ)
@@ -387,8 +387,8 @@ theorem effBDF2ScalarXi_def {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) 
           dt * (|weakForcingPairing Ω s fNext gCurlNext uBarNext BBarNext bs| -
             weakForcingPairing Ω s fNext gCurlNext uBarNext BBarNext bs)) := by rfl
 
-/-- Half-step auxiliary variable update `\eqref{compRBDF1}`:
-`\overstar{R}^{n+3/2} = G(ξ_j E(\bar{u}^{n+3/2}, \bar{B}^{n+3/2}))`
+/-- Half-step auxiliary variable update (`compRBDF1`):
+`R*^{n+3/2} = G(ξ_j E(\bar{u}^{n+3/2}, \bar{B}^{n+3/2}))`
 (`MHD_submit.tex`, line 748). -/
 def effBDF2UpdateRStar {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) (gp : GPAVPair)
     (s C₀ dt νj γj : ℝ) (fNext gCurlNext : L2Vec Ω) (bs : ℝ)
@@ -408,8 +408,8 @@ theorem effBDF2UpdateRStar_def {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d)
         shiftedEnergy Ω s C₀ (effBDF2BarHalfNext uCurr uBarNext)
           (effBDF2BarHalfNext BCurr BBarNext)) := by rfl
 
-/-- Full-step auxiliary variable recovery `\eqref{compRBDF2}`:
-`R^{n+1} = (2/3) \overstar{R}^{n+3/2} + (1/3) R^n` (`MHD_submit.tex`, line 749). -/
+/-- Full-step auxiliary variable recovery (`compRBDF2`):
+`R^{n+1} = (2/3) R*^{n+3/2} + (1/3) R^n` (`MHD_submit.tex`, line 749). -/
 def effBDF2UpdateR {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) (gp : GPAVPair)
     (s C₀ dt νj γj : ℝ) (fNext gCurlNext : L2Vec Ω) (bs : ℝ)
     (uCurr uBarNext BCurr BBarNext : SobolevH10Vec Ω) (rStarCurr rCurr : ℝ) : ℝ :=
@@ -428,7 +428,7 @@ theorem effBDF2UpdateR_def {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) (
           rStarCurr)
         rCurr := by rfl
 
-/-- Consistency of `\eqref{compRBDF2}` with the half-step extrapolation `bdf2ExtrapHalf`. -/
+/-- Consistency of `compRBDF2` with the half-step extrapolation `bdf2ExtrapHalf`. -/
 theorem effBDF2_recoverR_extrapHalf {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) (gp : GPAVPair)
     (s C₀ dt νj γj : ℝ) (fNext gCurlNext : L2Vec Ω) (bs : ℝ)
     (uCurr uBarNext BCurr BBarNext : SobolevH10Vec Ω) (rStarCurr rCurr : ℝ) :
@@ -437,7 +437,10 @@ theorem effBDF2_recoverR_extrapHalf {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (F
           rStarCurr rCurr) =
       effBDF2UpdateRStar Ω gp s C₀ dt νj γj fNext gCurlNext bs uCurr uBarNext BCurr BBarNext
         rStarCurr :=
-  bdf2ExtrapHalf_bdf2RecoverR _ _
+  bdf2ExtrapHalf_bdf2RecoverR
+    (effBDF2UpdateRStar Ω gp s C₀ dt νj γj fNext gCurlNext bs uCurr uBarNext BCurr BBarNext
+      rStarCurr)
+    rCurr
 
 section SingleStepPosBDF2
 
@@ -527,7 +530,7 @@ theorem effBDF2_xi_eq_ratio (hdt : 0 ≤ dt) (hs : 0 ≤ s) (hC₀ : 0 < C₀) (
   effBDF2_xi_eq_ratio_of_F_pos hdt hs hC₀ hν hγ (gp.F_pos hrStar)
 
 /-- Exact scalar evolution identity solved by `effBDF2ScalarXi` and `effBDF2UpdateRStar`
-(`\eqref{scalarBDF}`):
+(`scalarBDF`):
 `(gp.F rStarNext - gp.F rStarCurr) / dt = xi * (-D + S₀) + (1 - xi) * |S₀|`. -/
 theorem effBDF2_scalarEq_of_F_pos (hdt : 0 < dt) (hs : 0 ≤ s) (hC₀ : 0 < C₀) (hν : 0 ≤ νj)
     (hγ : 0 ≤ γj) (hF : 0 < gp.F rStarCurr) :
@@ -566,7 +569,7 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
   {gp : GPAVPair} {s C₀ dt νj γj : ℝ} {fNext gCurlNext : ℕ → L2Vec Ω}
   {bs : ℕ → ℝ} {u B uBar BBar : ℕ → SobolevH10Vec Ω} {rStar r xi : ℕ → ℝ}
 
-/-- Multi-step positivity (`Theorem 4.2`, `MHD_submit.tex`, lines 753–760) under
+/-- Multi-step positivity (`Theorem 10`, Sec. 4.2, `MHD_submit.tex`, lines 753–760) under
 `0 < gp.F (rStar 0)` and `0 < r 0` with arbitrary forcing `(fNext, gCurlNext, bs)`. -/
 theorem theorem_4_2_posInBDF2_of_F_pos
     (hxi : ∀ n : ℕ, xi n = effBDF2ScalarXi Ω gp s C₀ dt νj γj (fNext n) (gCurlNext n)
@@ -597,9 +600,9 @@ theorem theorem_4_2_posInBDF2_of_F_pos
   exact ⟨by rw [hxi n]; exact hs_n.1, by rw [hrStarStep n]; exact hs_n.2.1,
     hcur.1, by rw [hrStep n]; exact hs_n.2.2.1, hcur.2, by rw [hrStarStep n]; exact hs_n.2.2.2⟩
 
-/-- `Theorem 4.2` (`MHD_submit.tex`, lines 753–760): The BDF2 scalar `ξ_j` (`\eqref{scalarBDF}`)
-and auxiliary variables `\overstar{R}^{n+3/2}` (`\eqref{compRBDF1}`) and `R^{n+1}`
-(`\eqref{compRBDF2}`) remain strictly positive at all timesteps whenever `0 < rStar 0` and
+/-- `Theorem 10` (Sec. 4.2, `MHD_submit.tex`, lines 753–760): The BDF2 scalar `ξ_j` (`scalarBDF`)
+and auxiliary variables `R*^{n+3/2}` (`compRBDF1`) and `R^{n+1}`
+(`compRBDF2`) remain strictly positive at all timesteps whenever `0 < rStar 0` and
 `0 < r 0`, even with general forcing and boundary terms. -/
 theorem theorem_4_2_posInBDF2
     (hxi : ∀ n : ℕ, xi n = effBDF2ScalarXi Ω gp s C₀ dt νj γj (fNext n) (gCurlNext n)
@@ -619,7 +622,7 @@ theorem theorem_4_2_posInBDF2
   exact ⟨(hall n).1, hrSn, (hall n).2.1, (hall n).2.2.1, (hall n).2.2.2.1,
     (hall n).2.2.2.2.1, (hall n).2.2.2.2.2⟩
 
-/-- `Theorem 4.2` (`MHD_submit.tex`, lines 753–760), initialized from
+/-- `Theorem 10` (Sec. 4.2, `MHD_submit.tex`, lines 753–760), initialized from
 `r 0 = gp.G (shiftedEnergy Ω s C₀ (u 0) (B 0))` and `0 < rStar 0`. -/
 theorem theorem_4_2_posInBDF2_init
     (hxi : ∀ n : ℕ, xi n = effBDF2ScalarXi Ω gp s C₀ dt νj γj (fNext n) (gCurlNext n)
@@ -644,7 +647,7 @@ section WeakAndPositivityBDF2
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
 /-- Shared BDF2 velocity bilinear operator `(3 / (2 dt)) (u, v) + νBar (∇ u, ∇ v)` used by
-both Sub-problem 1 and Sub-problem 2 (`\eqref{sbp1BDF2}`–`\eqref{sbp2BDF2}`). -/
+both Sub-problem 1 and Sub-problem 2 (`sbp1BDF2`–`sbp2BDF2`). -/
 def effBDF2VelocityBilin (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (Xh : Submodule ℝ (SobolevH10Vec Ω)) (dt νBar : ℝ) : Xh →L[ℝ] Xh →L[ℝ] ℝ :=
   (3 / (2 * dt)) • galerkinL2BilinL Ω Xh + νBar • galerkinGradBilinL Ω Xh
@@ -663,7 +666,7 @@ theorem effBDF2VelocityBilin_apply (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     smul_apply, smul_eq_mul, galerkinL2BilinL_apply, galerkinGradBilinL_apply]
 
 /-- Shared BDF2 magnetic bilinear operator `(3 / (2 dt)) (B, χ) + γBar (∇ B, ∇ χ)` used by
-both Sub-problem 1 and Sub-problem 2 (`\eqref{sbp1BDF2}`–`\eqref{sbp2BDF2}`). -/
+both Sub-problem 1 and Sub-problem 2 (`sbp1BDF2`–`sbp2BDF2`). -/
 def effBDF2MagneticBilin (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (Xh : Submodule ℝ (SobolevH10Vec Ω)) (dt γBar : ℝ) : Xh →L[ℝ] Xh →L[ℝ] ℝ :=
   (3 / (2 * dt)) • galerkinL2BilinL Ω Xh + γBar • galerkinGradBilinL Ω Xh
@@ -693,7 +696,7 @@ theorem effBDF2MagneticBilin_coercive (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     IsCoercive (effBDF2MagneticBilin Ω Xh dt γBar) :=
   isCoercive_galerkinL2Grad Ω Xh (div_pos (by norm_num) (by positivity)) hγ
 
-/-- Weak Galerkin mixed formulation of BDF2 Sub-problem 1 (`Algorithm 6`, `\eqref{sbp1BDF2}`). -/
+/-- Weak Galerkin mixed formulation of BDF2 Sub-problem 1 (`Algorithm 9`, `sbp1BDF2`). -/
 def IsWeakEffAlgoBDF2Subproblem1 (Xh : Submodule ℝ (SobolevH10Vec Ω))
     (Qh : Submodule ℝ (l2ZeroMeanSubmodule Ω)) (dt νBar νPrime γBar γPrime : ℝ)
     (fNext gCurlNext : L2Vec Ω) (uPrev uCurr BPrev BCurr uTilde BTilde : Xh)
@@ -727,7 +730,7 @@ theorem isWeakEffAlgoBDF2Subproblem1_iff (Xh : Submodule ℝ (SobolevH10Vec Ω))
           (1 / (2 * dt)) * galerkinL2Form Xh BPrev χh - γPrime * galerkinGradForm Xh BTilde χh) ∧
       BHatNext ∈ discretelyDivFreeSubmodule Xh Qh := by rfl
 
-/-- Weak Galerkin mixed formulation of BDF2 Sub-problem 2 (`Algorithm 6`, `\eqref{sbp2BDF2}`). -/
+/-- Weak Galerkin mixed formulation of BDF2 Sub-problem 2 (`Algorithm 9`, `sbp2BDF2`). -/
 def IsWeakEffAlgoBDF2Subproblem2 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (Xh : Submodule ℝ (SobolevH10Vec Ω))
     (Qh : Submodule ℝ (l2ZeroMeanSubmodule Ω)) (s dt νBar γBar : ℝ)
@@ -762,7 +765,7 @@ theorem isWeakEffAlgoBDF2Subproblem2_iff
           galerkinTemamForm hb hd1 hd3 Xh uTilde BTilde χh) ∧
       BBreveNext ∈ discretelyDivFreeSubmodule Xh Qh := by rfl
 
-/-- Unique solvability of weak BDF2 Sub-problem 1 (`Algorithm 6`, `\eqref{sbp1BDF2}`) on complete
+/-- Unique solvability of weak BDF2 Sub-problem 1 (`Algorithm 9`, `sbp1BDF2`) on complete
 Hilbert subspaces `(Xh, Qh)` satisfying `IsGradBabuskaBrezziWith Xh Qh β`, using the shared Brezzi
 operators `effBDF2VelocityBilin` and `effBDF2MagneticBilin`. -/
 theorem existsUnique_weakEffAlgoBDF2Subproblem1
@@ -801,7 +804,7 @@ theorem existsUnique_weakEffAlgoBDF2Subproblem1
     existsUnique_galerkinSaddlePair hb Xh Qh (effBDF2VelocityBilin_coercive Ω Xh hdt hν)
       (effBDF2MagneticBilin_coercive Ω Xh hdt hγ) hBB one_ne_zero ℓ₁ ℓ₂
 
-/-- Unique solvability of weak BDF2 Sub-problem 2 (`Algorithm 6`, `\eqref{sbp2BDF2}`) on complete
+/-- Unique solvability of weak BDF2 Sub-problem 2 (`Algorithm 9`, `sbp2BDF2`) on complete
 Hilbert subspaces `(Xh, Qh)` satisfying `IsGradBabuskaBrezziWith Xh Qh β`, using the exact same
 shared Brezzi operators `effBDF2VelocityBilin` and `effBDF2MagneticBilin`. -/
 theorem existsUnique_weakEffAlgoBDF2Subproblem2
@@ -890,7 +893,7 @@ private lemma abstract_bdf2_scalar_combine
       s * z * h_step * gB2 - s * f2 + xi * (-dis + s0) + (1 - xi) * absS0 := by
   linear_combination hsc - hu - s * hB + νBar * hg1 + (s * γBar) * hg2
 
-/-- Weak Galerkin superposition theorem for BDF2 (`Algorithm 6`, `\ref{effAlgBDF2}`): combining
+/-- Weak Galerkin superposition theorem for BDF2 (`Algorithm 9`, `effAlgBDF2`): combining
 solutions of weak BDF2 Sub-problem 1, weak BDF2 Sub-problem 2, `effBDF2BarNext`,
 `effBDF2BarHalfNext`, `effBDF2ScalarXi`, and `effBDF2UpdateRStar` yields a full 6-conjunct
 `IsAlgoBDFDStep` (with `α = 0`, `αM = 0`). -/

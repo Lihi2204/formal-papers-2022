@@ -72,7 +72,7 @@ lattices* (`arXiv:2211.12682v1`), proved under standard Lean axioms:
 
 ## Formalization Notes
 
-* Corollary 5.2 (`\label{cor-arithmetic}`, `arXiv:2211.12682v1`, lines 399–401): each norm shell in
+* Corollary 5.2 (`arXiv:2211.12682v1`, lines 399–401): each norm shell in
   a non-arithmetic planar lattice has size $\le 4$, giving $|\mathrm{dist}(P)| \ge (|P| - 1) / 4$
   and pointwise $E_{L, 2}(N) = O_L(N)$ (hence $O_L(N^2)$), whereas $m \times m$ grid patches $P_m$
   in the covolume-$1$ non-arithmetic lattice

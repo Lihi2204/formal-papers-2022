@@ -19,10 +19,10 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# Counterexamples for Source Discrepancies (`arXiv:2206.14323v1`)
+# Counterexamples for Source Discrepancies (`arXiv:2206.14323v2`)
 
 This module formalizes self-contained mathematical counterexamples demonstrating the two imprecise
-claims in `arXiv:2206.14323v1` recorded in `README.md#formalization-notes`:
+claims in `arXiv:2206.14323v2` recorded in `README.md#formalization-notes`:
 
 1. **Lemma 2 fixed-spacing wording**: Lemma 2 writes
    "for large $N$ with fixed $d$", whereas its proof holds the normalized aperture
@@ -56,7 +56,7 @@ claims in `arXiv:2206.14323v1` recorded in `README.md#formalization-notes`:
 
 ## Source correspondence
 
-* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v1`):
+* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v2`):
   - Section III Lemma 2 (`\label{lem: mu r theta f fresnel}`, `L677`):
     `gainNfWbApprox_odd_fixed_spacing_eq_one`, `tendsto_fresnelGain_odd_fixed_spacing_zero`,
     `not_tendsto_gainNfWbApprox_sub_fresnelGain_fixed_spacing`.

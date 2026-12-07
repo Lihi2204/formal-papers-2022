@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Pilosov, Carlos
    del-Castillo-Negrete, Tian Yu Yen, Troy Butler, Clint Dawson, "Parameter Estimation with
-   Maximal Updated Densities", arXiv:2212.04587 (v1), https://arxiv.org/abs/2212.04587, DOI:
+   Maximal Updated Densities", arXiv:2212.04587 (v3), https://arxiv.org/abs/2212.04587, DOI:
    https://doi.org/10.1016/j.cma.2023.115906. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_04587.ComparisonExample
 Formalization of the mode-shift optimization and Bayesian posterior pushforward analysis in
 Section 2.2 (`\label{sec:comparison_example}`, lines 592–608, 631–636) of M. Pilosov,
 C. del-Castillo-Negrete, T. Yu Yen, T. Butler, and C. Dawson, *Parameter Estimation with Maximal
-Updated Densities* (`arXiv:2212.04587 (v1)`), proved in standard Lean axioms
+Updated Densities* (`arXiv:2212.04587 (v3)`), proved in standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 For $\Lambda = [-1, 1]$, $Q(\lambda) = \lambda^5$, uniform initial/prior density on $[-1, 1]$, and

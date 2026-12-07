@@ -1,5 +1,7 @@
 # Take-Away Impartial Combinatorial Games on Hypergraphs (`arXiv:2203.09696`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of T. H. Molena, *Take-Away Impartial Combinatorial Games on Hypergraphs
 and Other Related Geometric and Discrete Structures* (`arXiv:2203.09696`). Three compiled Section 2
 claims (**Lemma 4**, **Lemma 6**, and **Theorem 7**) fail for an overlooked sixth subcategory

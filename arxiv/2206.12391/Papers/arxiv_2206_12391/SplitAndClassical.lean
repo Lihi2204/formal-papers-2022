@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 This module formalizes Sections 3.1, 3.2, 3.4, and 3.5 (Remarks 1–2) of Stefan Bilbao, Michele
 Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems*
-(`arXiv:2206.12391v1`), over finite-dimensional real Euclidean spaces `EuclideanSpace ℝ ι`:
+(`arXiv:2206.12391v2`), over finite-dimensional real Euclidean spaces `EuclideanSpace ℝ ι`:
 
 1. **Störmer–Verlet integration (Section 3.1, eqs. (18)–(19))**:
    first-step initialization `svInitCoord1`, two-step update `IsStormerVerletStep`, infinite and

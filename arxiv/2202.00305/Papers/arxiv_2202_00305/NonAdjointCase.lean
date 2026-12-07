@@ -18,7 +18,7 @@ import TauCeti.Algebra.Lie.Weights.Diagonalizable
 # Local Derivations in the Non-Adjoint Case (Lemma 2.3)
 
 This module formalizes Lemma 2.3 of Ivan Kaygorodov, Karimbergen Kudaybergenov,
-and Inomjon Yuldashev, *Local derivations of semisimple Leibniz algebras* (`arXiv:2202.00305v1`),
+and Inomjon Yuldashev, *Local derivations of semisimple Leibniz algebras* (`arXiv:2202.00305v2`),
 for finite families `V : κ → Type*` of nontrivial irreducible modules over a finite-dimensional
 semisimple Lie algebra `S` over an algebraically closed characteristic-zero field `K`:
 

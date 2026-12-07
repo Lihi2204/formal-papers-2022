@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Section 3.3 (Slowly Evolving Markov Chains) and Joint Non-Vacuity Witnesses
 
 This module formalizes the adiabatic state-preparation application in Section 3.3
-(`sect:Application`, `main.tex:580–635`) of Li & Shang (arXiv:2209.04162), together with concrete
+(`main.tex:580–635`) of Li & Shang (`arXiv:2209.04162v1`), together with concrete
 non-degenerate Markov chains jointly witnessing all hypotheses of Theorems 1, 2, 3, and Section 3.3.
 
 ## Main definitions
@@ -45,7 +45,8 @@ non-degenerate Markov chains jointly witnessing all hypotheses of Theorems 1, 2,
   irreducible and reversible with unique stationary distribution `π(s_i)`, `|π(s_i)⟩|v₀⟩` is a
   `1`-eigenvector of `W(P(s_i))`, and every adjacent overlap (including `⟨π(s_r) | g⟩`) is at least
   `q` whenever `r ≥ π / (2 arccos q) - 1`.
-- `slowly_evolving_markov_chain_sequence_small_weight`: companion exact-`cos(π / (2(r+1)))`
+- `slowly_evolving_markov_chain_sequence_small_weight`,
+  `slowly_evolving_markov_chain_sequence_small_weight_last`: companion exact-`cos(π / (2(r+1)))`
   sequence under the paper's schedule `unmarkedParam` when `π_g ≤ sin²(π / (2(r+1)))`
   (`main.tex:619–634`).
 - `witness_theorems_1_2_3_and_application`, `witness_small_weight_theorems`: joint non-vacuity
@@ -143,8 +144,25 @@ theorem interpAngle_slowlyEvolvingSchedule (π : PMF V) (g : V)
     rw [slowlyEvolvingSchedule_succ, Fin.val_succ]
     exact interpAngle_repairedParam hgpos hglt r j
 
-/-- **Section 3.3 (`sect:Application`, `main.tex:589–635`) — Slowly Evolving Markov Chain
-Sequence**:
+private lemma pi_div_le_arccos {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1) {r : ℕ}
+    (hr : Real.pi / (2 * Real.arccos q) - 1 ≤ (r : ℝ)) :
+    Real.pi / (2 * (r + 1 : ℕ)) ≤ Real.arccos q := by
+  have harc_pos : 0 < Real.arccos q := Real.arccos_pos.mpr hq.2
+  have h1 : Real.pi / (2 * Real.arccos q) ≤ (r + 1 : ℕ) := by push_cast; linarith
+  have h2 : Real.pi ≤ ((r + 1 : ℕ) : ℝ) * (2 * Real.arccos q) :=
+    (div_le_iff₀ (by positivity)).mp h1
+  rw [div_le_iff₀ (by positivity)]
+  linarith
+
+private lemma q_le_cos_pi_div {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1) {r : ℕ}
+    (hr : Real.pi / (2 * Real.arccos q) - 1 ≤ (r : ℝ)) :
+    q ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) := by
+  calc q = Real.cos (Real.arccos q) := (Real.cos_arccos (by linarith [hq.1]) hq.2.le).symm
+    _ ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) :=
+        Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) (Real.arccos_le_pi q)
+          (pi_div_le_arccos hq hr)
+
+/-- **Section 3.3 (`main.tex:589–635`) — Slowly Evolving Markov Chain Sequence**:
 For any irreducible reversible Markov chain `P` with stationary distribution `π`, any starting
 vertex `g ∈ V`, reference vertex `v₀`, overlap threshold `q ∈ (0, 1)`, and step count `r : ℕ`
 satisfying `π / (2 arccos q) - 1 ≤ r`, the schedule `s = slowlyEvolvingSchedule π g ... r`
@@ -190,15 +208,7 @@ theorem slowly_evolving_markov_chain_sequence [Fintype V] [DecidableEq V] [Nontr
     arcsin_sqrt_lt_pi_div_two hglt
   have hq_le_cos :
       q ≤ Real.cos ((Real.pi / 2 - Real.arcsin (Real.sqrt (π g).toReal)) / (r + 1 : ℕ)) := by
-    have harc_pos : 0 < Real.arccos q := Real.arccos_pos.mpr hq.2
-    have harc_le_pi : Real.arccos q ≤ Real.pi := Real.arccos_le_pi q
     have hr1_pos : (0 : ℝ) < (r + 1 : ℕ) := by positivity
-    have hdiv_le : Real.pi / (2 * (r + 1 : ℕ)) ≤ Real.arccos q := by
-      have h1 : Real.pi / (2 * Real.arccos q) ≤ (r + 1 : ℕ) := by push_cast; linarith
-      have h2 : Real.pi ≤ ((r + 1 : ℕ) : ℝ) * (2 * Real.arccos q) :=
-        (div_le_iff₀ (by positivity)).mp h1
-      rw [div_le_iff₀ (by positivity)]
-      linarith
     have hstep_le :
         (Real.pi / 2 - Real.arcsin (Real.sqrt (π g).toReal)) / (r + 1 : ℕ) ≤
           Real.pi / (2 * (r + 1 : ℕ)) := by
@@ -210,7 +220,8 @@ theorem slowly_evolving_markov_chain_sequence [Fintype V] [DecidableEq V] [Nontr
       div_nonneg (sub_pos.mpr hθ0_lt).le hr1_pos.le
     calc q = Real.cos (Real.arccos q) := (Real.cos_arccos (by linarith [hq.1]) hq.2.le).symm
       _ ≤ Real.cos ((Real.pi / 2 - Real.arcsin (Real.sqrt (π g).toReal)) / (r + 1 : ℕ)) :=
-          Real.cos_le_cos_of_nonneg_of_le_pi hstep_nn harc_le_pi (hstep_le.trans hdiv_le)
+          Real.cos_le_cos_of_nonneg_of_le_pi hstep_nn (Real.arccos_le_pi q)
+            (hstep_le.trans (pi_div_le_arccos hq hr))
   have hstrict : StrictMono (fun i : Fin (r + 1) ↦ (s i).1) := by
     intro i j hij
     refine lt_of_interpAngle_lt hgpos hglt ?_
@@ -298,18 +309,7 @@ theorem slowly_evolving_markov_chain_sequence_small_weight
           (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) : ℂ) ∧
         q ≤ (inner ℂ (quantumStationary (πs i)) (quantumStationary (πs ⟨i.1 + 1, hi⟩))).re) := by
   intro hgpos hglt s hnorm Ps πs
-  have hq_le_cos : q ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) := by
-    have harc_pos : 0 < Real.arccos q := Real.arccos_pos.mpr hq.2
-    have harc_le_pi : Real.arccos q ≤ Real.pi := Real.arccos_le_pi q
-    have hdiv_le : Real.pi / (2 * (r + 1 : ℕ)) ≤ Real.arccos q := by
-      have h1 : Real.pi / (2 * Real.arccos q) ≤ (r + 1 : ℕ) := by push_cast; linarith
-      have h2 : Real.pi ≤ ((r + 1 : ℕ) : ℝ) * (2 * Real.arccos q) :=
-        (div_le_iff₀ (by positivity)).mp h1
-      rw [div_le_iff₀ (by positivity)]
-      linarith
-    calc q = Real.cos (Real.arccos q) := (Real.cos_arccos (by linarith [hq.1]) hq.2.le).symm
-      _ ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) :=
-          Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) harc_le_pi hdiv_le
+  have hq_le_cos : q ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) := q_le_cos_pi_div hq hr
   have hstate : ∀ i : Fin r,
       quantumStationary (πs i) =
         (Real.cos (unmarkedAngle r (i.1 + 1)) : ℂ) • unmarkedStationary π g +
@@ -332,6 +332,49 @@ theorem slowly_evolving_markov_chain_sequence_small_weight
     refine ⟨hinner, ?_⟩
     rw [hinner, Complex.ofReal_re]
     exact hq_le_cos
+
+/-- **Section 3.3 Small-Weight Endpoint Overlap (`main.tex:627–634`)**:
+For `0 < r` and `(π g).toReal ≤ sin²(π / (2(r+1)))`, the final chain in
+`slowly_evolving_markov_chain_sequence_small_weight` (`s_{r-1}`, corresponding to `s_r` in
+1-based indexing) also has exact overlap `cos(π / (2(r+1))) ≥ q` with the target state `|g⟩`. -/
+theorem slowly_evolving_markov_chain_sequence_small_weight_last
+    [Fintype V] [DecidableEq V] [Nontrivial V]
+    {P : MarkovChain V} {π : PMF V}
+    (hirr : IsIrreducible P) (hrev : P.IsReversible π)
+    (g : V) {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1)
+    {r : ℕ} (hr_pos : 0 < r) (hr : Real.pi / (2 * Real.arccos q) - 1 ≤ (r : ℝ))
+    (hsmall : (π g).toReal ≤ Real.sin (Real.pi / (2 * (r + 1 : ℕ))) ^ 2) :
+    let hgpos : 0 < (π g).toReal := hirr.stationary_pos hrev.isStationary g
+    let hglt : (π g).toReal < 1 := hirr.stationary_lt_one hrev.isStationary g
+    let s := unmarkedParam π g hgpos hglt hsmall
+    let hnorm : 0 < interpNorm π {g} (s ⟨r - 1, Nat.sub_lt hr_pos zero_lt_one⟩) :=
+      interpNorm_pos (Or.inl
+        (unmarkedParam_lt_one hgpos hglt hsmall ⟨r - 1, Nat.sub_lt hr_pos zero_lt_one⟩))
+    let πlast : PMF V :=
+      interpolatedStationary π {g} (s ⟨r - 1, Nat.sub_lt hr_pos zero_lt_one⟩) hnorm
+    inner ℂ (quantumStationary πlast) (ket g) =
+        (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) : ℂ) ∧
+      q ≤ (inner ℂ (quantumStationary πlast) (ket g)).re := by
+  intro hgpos hglt s hnorm πlast
+  have hq_le_cos : q ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) := q_le_cos_pi_div hq hr
+  have hlast_eq : (r - 1) + 1 = r := Nat.sub_add_cancel hr_pos
+  have hket : ket g = (Real.cos (unmarkedAngle r (r + 1)) : ℂ) • unmarkedStationary π g +
+      (Real.sin (unmarkedAngle r (r + 1)) : ℂ) • ket g := by
+    rw [unmarkedAngle_last, Real.cos_pi_div_two, Real.sin_pi_div_two]
+    simp
+  have hstate_last : quantumStationary πlast =
+      (Real.cos (unmarkedAngle r r) : ℂ) • unmarkedStationary π g +
+        (Real.sin (unmarkedAngle r r) : ℂ) • ket g := by
+    rw [quantumStationary_interpolated_eq_cos_sin hgpos hglt
+      (s ⟨r - 1, Nat.sub_lt hr_pos zero_lt_one⟩) hnorm, interpAngle_unmarkedParam, hlast_eq]
+  have hinner : inner ℂ (quantumStationary πlast) (ket g) =
+      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) : ℂ) := by
+    rw [hstate_last]
+    nth_rw 2 [hket]
+    rw [inner_angleState hglt, unmarkedAngle_succ_sub]
+  refine ⟨hinner, ?_⟩
+  rw [hinner, Complex.ofReal_re]
+  exact hq_le_cos
 
 end SlowlyEvolving
 

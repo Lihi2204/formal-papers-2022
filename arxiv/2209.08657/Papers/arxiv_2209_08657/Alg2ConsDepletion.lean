@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Post-Cycle Consumption Deviations and Pathwise Depletion Bounds for Algorithm 2
 
 Second part of the Algorithm 2 formalization for Owen Shen, *Online Regenerative Learning*
-(`arXiv:2209.08657v1`), under standard Lean axioms:
+(`arXiv:2209.08657v2`), under standard Lean axioms:
 
 - Post-cycle conditional expectation and stage-Lagrangian gap bounds via `P.postCycle_indep`
   (`alg2Epoch_consDiff_postCycle_bound`, `alg2Epoch_lagrangian_postCycle_bound`).
@@ -37,8 +37,8 @@ Second part of the Algorithm 2 formalization for Owen Shen, *Online Regenerative
   `alg2Pathwise_remTime_le`, `alg2Pathwise_bindingLeftover_le`, `alg2Literal_pathwise_decomp`.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2209.08657v1`):
-  - Proof of Theorem `\ref{7.2}` (L1598–1710): consumption, depletion, and leftover control
+- `main.tex` (`arXiv:2209.08657v2`):
+  - Proof of Theorem 4.7 (L1598–1710): consumption, depletion, and leftover control
     without the martingale/Doob circularity.
 -/
 

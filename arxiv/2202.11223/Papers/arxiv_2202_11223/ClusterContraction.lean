@@ -20,53 +20,49 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 import TauCeti.Probability.Distributions.Gaussian.MixedMoments
 
 /-!
-# Wick Cluster Expansion and White-Noise Limit for Time-Ordered Multiplicative-Noise Propagators
+# Wick Cluster Expansion and Regularized White Noise for Time-Ordered Propagators
 
-This module completes the formalization of Section 5 of `arXiv:2202.11223v1`
-(`MomentClosure.tex`, lines 338–461) in Lean with standard axioms
-by combining the time-ordered Picard–Dyson expansion and Simplex Delta Contraction Theorem of
+This module develops the algebraic cluster expansion, Wick pairing weights, and regularized
+white-noise interface for Section 5 of `arXiv:2202.11223v1` (`MomentClosure.tex`, lines 338–404)
+in Lean with standard axioms, combining the time-ordered Picard–Dyson framework of
 `Papers.arxiv_2202_11223.SimplexPropagator` with the Isserlis–Wick pair-partition theorem of
 `PaperLib.Probability.Moments.Isserlis` and the stationary Ornstein–Uhlenbeck covariance from
 `PaperLib.Probability.Diffusion.StationaryOrnsteinUhlenbeck`:
 
 1. **Multilinear operator product expansion of `timeOrderedProduct (C + ξ • V)`**:
    exact algebraic expansion of `∏ (C(s_i) + ξ(s_i) • V(s_i))` over subsets `S : Finset (Fin n)`
-   of stochastic noise insertions (`opClusterWord C V S`), together with the Wick expectation
-   identity for centered Gaussian noise `ξ` via `Isserlis`, including vanishing of odd-order noise
-   insertions and exact matching to the `n = 1, 2, 3, 4` source formulas.
-2. **White-noise limit of every `n`-th order Picard–Dyson term (`E[dysonTermLeft] → averaged`)**:
-   defining an `IsRegularizedWhiteNoise` process family `(ε > 0)` whose covariances equal
-   `g² • rescaledKernel ρ ε (t - s)` (instantiated unconditionally on the stationary
-   Ornstein–Uhlenbeck path process `stationaryIndependentOU2D` with `ouBaseKernel` and `ε = γ⁻¹`),
-   we prove via iterated simplex delta contraction (`tendsto_setIntegral_orderedTimeSimplex_ite`)
-   that every non-adjacent Wick pairing vanishes as `ε → 0⁺`, while adjacent pairings contract
-   factor-by-factor with factor `g² / 2` to `(V(u) * V(u))`, yielding exact term-by-term
-   convergence to `dysonTermLeft (averagedEvolutionOp C V g) n t` for **every** `n : ℕ`.
-3. **Picard–Dyson propagator limit and non-vanishing finite-correlation counterexample**:
-   dominated uniform convergence of the summed Dyson expectation over all `n` (under uniform
-   bounds on `C`, `V`, and Gaussian covariance), plus a concrete non-commuting matrix witness
-   showing that the non-adjacent third-order correlation integral
-   `∫_{Ω_3(t)} R(s_2 - s_0) • V(s_2) * C(s_1) * V(s_0)` is strictly nonzero at finite correlation
-   rate `γ > 0`, while tending to `0` as `γ → ∞`.
+   of stochastic noise insertions (`opClusterWord C V S`), together with continuity and uniform
+   norm bounds.
+2. **Centered-Gaussian Wick cluster expectation**:
+   `wickPairingWeight` and the Wick expectation identity
+   `integral_timeOrderedProduct_gaussian_eq_sum` for centered Gaussian noise `ξ` via `Isserlis`,
+   including vanishing of odd-order noise insertions and exact term-by-term expectation identities
+   `expectation_dysonTermLeft_first`, `expectation_dysonTermLeft_second`, and
+   `expectation_dysonTermLeft_third`.
+3. **Regularized white-noise family interface**:
+   defining `IsRegularizedWhiteNoise` for centered Gaussian families whose covariances equal
+   `g² • rescaledKernel ρ ε (t - s)` and instantiating it unconditionally on the stationary
+   Ornstein–Uhlenbeck path process (`stationaryOUWhiteNoise`,
+   `isRegularizedWhiteNoise_stationaryOU`).
+
+The fourth-order Wick cluster expansion, multi-pair simplex contractions, all-order Picard–Dyson
+white-noise limit, and finite-correlation matrix counterexample continue in
+`Papers.arxiv_2202_11223.WhiteNoiseLimit` and `Papers.arxiv_2202_11223.PicardDysonLimit`.
 
 ## Source correspondence
 
-- `MomentClosure.tex`, Section 5 (lines 338–461):
-  - Equations (24)–(26) and (28)–(30): `opClusterWord`,
-    `timeOrderedProduct_multiplicativeNoiseOp_eq_sum`,
-    `integral_timeOrderedProduct_gaussian_eq_sum`, `expectation_dysonTermLeft_first`,
-    `expectation_dysonTermLeft_second`, `expectation_dysonTermLeft_third`,
-    `expectation_dysonTermLeft_fourth`.
-  - Equations (26)–(30) and Equation (25) (averaged Picard–Dyson propagator):
-    `IsRegularizedWhiteNoise`, `isRegularizedWhiteNoise_stationaryOU`,
-    `tendsto_wickCluster_setIntegral`,
-    `tendsto_integral_dysonTermLeft_multiplicativeNoiseOp`,
-    `tendsto_integral_dysonSeriesLeft_multiplicativeNoiseOp`.
-  - Equation (31) (non-vanishing non-adjacent term at finite correlation time):
-    `nonadjacentThirdOrderTerm_ou_ne_zero`, `tendsto_nonadjacentThirdOrderTerm_ou_zero`.
+- `MomentClosure.tex`, Section 5 (lines 338–404):
+  - Equations (24)–(26) and (28)–(29): `opClusterWord`,
+    `timeOrderedProduct_multiplicativeNoiseOp_eq_sum`, `wickPairingWeight`,
+    `integral_timeOrderedProduct_gaussian_eq_sum`,
+    `integral_dysonTermLeft_multiplicativeNoiseOp_eq_sum`, `expectation_dysonTermLeft_first`,
+    `expectation_dysonTermLeft_second`, `expectation_dysonTermLeft_third`.
+  - Regularized white-noise interface (used for Equations (25)–(30) in `WhiteNoiseLimit.lean` and
+    `PicardDysonLimit.lean`): `IsRegularizedWhiteNoise`, `stationaryOUWhiteNoise`,
+    `isRegularizedWhiteNoise_stationaryOU`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,7 +77,7 @@ section ClusterExpansion
 
 /-- Ordered product `∏_{i = n-1}^{0} (if i ∈ S then V(s i) else C(s i))` in a ring `B`,
 representing the `n`-th order operator monomial with stochastic `V`-insertions at indices `S`. -/
-def opClusterWord {B : Type*} [One B] [Mul B] (C V : ℝ → B) :
+@[expose] def opClusterWord {B : Type*} [One B] [Mul B] (C V : ℝ → B) :
     ∀ (n : ℕ), Finset (Fin n) → (Fin n → ℝ) → B
   | 0, _, _ => 1
   | n + 1, S, s =>
@@ -262,7 +258,7 @@ section WickExpectation
 
 /-- Symmetric pair-partition contraction weight of a finite set `S : Finset (Fin n)` with
 respect to a covariance function `R : ℝ → ℝ → ℝ` evaluated at `s : Fin n → ℝ`. -/
-def wickPairingWeight (R : ℝ → ℝ → ℝ) {n : ℕ} (S : Finset (Fin n)) (s : Fin n → ℝ) : ℝ :=
+@[expose] def wickPairingWeight (R : ℝ → ℝ → ℝ) {n : ℕ} (S : Finset (Fin n)) (s : Fin n → ℝ) : ℝ :=
   ∑ P ∈ Finset.univ.filter (fun P : Finpartition S ↦ P.IsPairing),
     ∏ B ∈ P.parts, pairBlockWeight (fun i j ↦ R (s i) (s j)) B
 
@@ -788,7 +784,7 @@ structure IsRegularizedWhiteNoise {Ω : Type*} [MeasurableSpace Ω] (P : Measure
 
 /-- Canonical stationary Ornstein–Uhlenbeck white-noise approximation family on
 `(stationaryOU2DMeasure 1 1 1 1, ouBaseKernel)`: `ξ ε t ω = g √(1/ε) X_1((t/ε)^+)`. -/
-def stationaryOUWhiteNoise (g ε t : ℝ) (ω : stationaryOU2DSpace) : ℝ :=
+@[expose] def stationaryOUWhiteNoise (g ε t : ℝ) (ω : stationaryOU2DSpace) : ℝ :=
   g * Real.sqrt (1 / ε) * (stationaryIndependentOU2D 1 1 1 1 ω (t / ε).toNNReal).1
 
 private lemma isGaussianProcess_stationaryOU_fst :
@@ -977,7 +973,5 @@ theorem isRegularizedWhiteNoise_stationaryOU (g : ℝ) :
     ring
 
 end RegularizedWhiteNoise
-
-/-! ### 4. White-Noise Limit for Every Dyson Order `n` (Wick Cluster Contraction) -/
 
 end Papers.arxiv_2202_11223

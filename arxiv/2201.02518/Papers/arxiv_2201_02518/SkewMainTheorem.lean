@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v1),
+"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v2),
 https://arxiv.org/abs/2201.02518. Original paper copyright (c) 2022 Helmut Prodinger,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ import Mathlib.Tactic.LinearCombination
 # Closed-Form Generating Functions and Theorem 1 for Skew Dyck Paths with Catastrophes
 
 This module completes Section 3 of Helmut Prodinger, *Skew Dyck paths with catastrophes*
-(`arXiv:2201.02518v1`), evaluating the tail sums `∑_{j ≥ 2} f_j`, `∑_{j ≥ 2} g_j`,
+(`arXiv:2201.02518v2`), evaluating the tail sums `∑_{j ≥ 2} f_j`, `∑_{j ≥ 2} g_j`,
 `∑_{j ≥ 2} h_j`, solving the linear equation for `f_0`, identifying `f_0`, `f_0 + g_0 + h_0`,
 and `∑_{j ≥ 0} (f_j + g_j + h_j)` with the rationalized closed-form power and Laurent series from
 Theorem 1, and refuting the sign typo on line 594 of `main.tex`.
@@ -42,11 +42,11 @@ Theorem 1, and refuting the sign typo on line 594 of `main.tex`.
   and open-ended walks in `ℚ⟦X⟧` and `ℚ⸨X⸩`.
 - `Papers.arxiv_2201_02518.skew_dyck_catastrophes_theorem`,
   `Papers.arxiv_2201_02518.skew_dyck_catastrophes_laurent_theorem`: Theorem 1 of
-  `arXiv:2201.02518v1` in `ℚ⟦X⟧` and `ℚ⸨X⸩`.
+  `arXiv:2201.02518v2` in `ℚ⟦X⟧` and `ℚ⸨X⸩`.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2201.02518v1`):
+Source file: `main.tex` (`arXiv:2201.02518v2`):
 
 - Section 3, tail series (lines 585–590): `tsum_skewFSeries_add_two`,
   `tsum_skewGSeries_add_two`, `tsum_skewHSeries_add_two`, `coe_tsum_skewFSeries_add_two`,
@@ -62,7 +62,7 @@ Source file: `main.tex` (`arXiv:2201.02518v1`):
 
 ## Formalization Notes
 
-* In Section 3 (`main.tex`, line 594 of `arXiv:2201.02518v1`), the formula for $f_0$ prints a minus
+* In Section 3 (`main.tex`, line 594 of `arXiv:2201.02518v2`), the formula for $f_0$ prints a minus
   sign before $(1 - z^2 - z^3)\sqrt{1 - 6z^2 + 5z^4}$ (`skewPrintedTypoF0`, whose constant term
   is $0$), whereas the true series `skewFSeries 0 = skewClosedF0` has a plus sign and constant
   term $1$ (`skewFSeries_zero_ne_printed_line594`), matching lines 598–640.
@@ -365,7 +365,7 @@ theorem coe_skewOpenSeries_closedForm :
       PowerSeries.inv_mul_cancel _ constantCoeff_skewCatDenom_ne_zero, mul_one])]
   simp only [map_add, map_sub, map_mul, map_one, map_pow, map_ofNat, ← laurentZ_def]
 
-/-- **Theorem 1** (`arXiv:2201.02518v1`, Section 3, `main.tex:620–642`) in $\mathbb{Q}\llbracket X
+/-- **Theorem 1** (`arXiv:2201.02518v2`, Section 3, `main.tex:620–642`) in $\mathbb{Q}\llbracket X
 \rrbracket$: for every height $j \ge 0$, the layer generating functions $f_j, g_j, h_j$, the
 excursion generating function $f_0 + g_0 + h_0$, and the open-ended generating function
 $\sum_{j \ge 0} (f_j + g_j + h_j)$ equal their rational-radical closed forms. -/
@@ -384,7 +384,7 @@ theorem skew_dyck_catastrophes_theorem :
   · rw [← skewExcursionSeries_eq, skewExcursionSeries_eq_skewClosedExcursion]
   · rw [← skewOpenSeries_eq_tsum, skewOpenSeries_eq_skewClosedOpen]
 
-/-- **Theorem 1** (`arXiv:2201.02518v1`, Section 3, `main.tex:620–642`) in the Laurent field
+/-- **Theorem 1** (`arXiv:2201.02518v2`, Section 3, `main.tex:620–642`) in the Laurent field
 $\mathbb{Q}\llparenthesis X \rrparenthesis$, with $r_{1,2} = (1 + z^2 \pm \sqrt{1 - 6z^2 + 5z^4}) /
 (2z)$, level formulas $f_j, g_j, h_j$, excursion generating series `skewExcursionSeries`, and
 open-ended generating series `skewOpenSeries`. -/

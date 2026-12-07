@@ -1,5 +1,7 @@
 # Formalization of *Some results on pseudo MV-algebras with square roots* (`arXiv:2210.09350v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Some results on pseudo MV-algebras with square roots*
@@ -14,18 +16,7 @@
 
 This directory formalizes Anatolij Dvurečenskij and Omid Zahiri, *"Some results on pseudo MV-algebras with square roots"* (`arXiv:2210.09350v1`, submitted 2022-10-17), inside `namespace Papers.arxiv_2210_09350` on top of canonical pseudo MV-algebra and unital $\ell$-group carriers (`PseudoMVAlgebra`, `UnitIntervalPseudoMV`, `PseudoMVIdeal`, `UniversalGroup`, `IsSquareRoot`, `IsStrictSquareRoot`, `IsWeakSquareRoot`, `FirstOrder.Language`).
 
-- **Scope note**: All sound compiled definitions, constructions, lemmas, propositions, theorems, corollaries, and examples in `main.tex` are proved faithfully, with sharp repairs for locally missing side conditions or typos and formal standard-Lean-axiom refutations for the four false general claims described below and in [Formalization Notes](#formalization-notes).
-
-## Refuted Key Results
-
-Four general claims in the compiled preprint (`arXiv:2210.09350v1`, `main.tex`) are mathematically false even under all standing assumptions of the paper (`[PseudoMVAlgebra M]`, `[Nontrivial M]`, linearly ordered, symmetric, and representable), and are formally disproved under standard Lean axioms (with non-vacuity witness `Papers.arxiv_2210_09350.heisenbergLex4Q_standing_witness` on `UnitIntervalPseudoMV HeisenbergLex4Q HeisenbergLex4Q.unit`; see [Formalization Notes](#formalization-notes)):
-
-- **Proposition 3.3(8) first inequalities and weak extension (`main.tex:350, 375`, `arXiv:2210.09350v1`)**: refuted by `Papers.arxiv_2210_09350.refute_prop_3_2_8_pImpL`, `Papers.arxiv_2210_09350.refute_prop_3_2_8_pImpR`, `Papers.arxiv_2210_09350.refute_prop_3_2_8_first_part`, and `Papers.arxiv_2210_09350.refute_prop_3_2_weak_extension_3_2_8` in `SquareRootProps.lean` (see [Formalization Notes](#formalization-notes)); the "moreover" equivalence holds and forces commutativity (`Papers.arxiv_2210_09350.prop_3_2_8_moreover`, `Papers.arxiv_2210_09350.submultiplicative_add_comm`). Downstream results not formalized (depend on refuted Proposition 3.3(8)): None — all downstream results (Proposition 3.4, Proposition 3.3(9), Proposition 3.3(10) diagonal/fixed-point clauses, Proposition 3.5(viii), etc.) hold unconditionally by independent proofs formalized without the refuted inequalities.
-- **Proposition 3.3(10) first inequality (`main.tex:355`, `arXiv:2210.09350v1`)**: refuted by `Papers.arxiv_2210_09350.refute_prop_3_2_10_first_part` in `SquareRootProps.lean` (see [Formalization Notes](#formalization-notes)); the diagonal identity `Papers.arxiv_2210_09350.prop_3_2_10_second`, fixed-point identity `Papers.arxiv_2210_09350.prop_3_2_10_third`, and commutative identity `Papers.arxiv_2210_09350.apply_pMul_eq_sup_of_add_comm` are proved. Downstream results not formalized (depend on refuted Proposition 3.3(10)): None (`prop_3_2_9` and `prop_rmk_cor_viii_eq` hold independently).
-- **Proposition 3.3(14) first inequality (`main.tex:371`, `arXiv:2210.09350v1`)**: refuted by `Papers.arxiv_2210_09350.heisenbergLex4Q_not_forall_prop_3_2_14` and `Papers.arxiv_2210_09350.refute_prop_3_2_14_first_part` in `SquareRootProps.lean` (see [Formalization Notes](#formalization-notes)); the "moreover" equality under submultiplicativity / commutativity is proved in `Papers.arxiv_2210_09350.prop_3_2_14_moreover` and `Papers.arxiv_2210_09350.prop_3_2_14_of_add_comm`. Downstream results not formalized (depend on refuted Proposition 3.3(14)): None.
-- **General $r$-invariance of prime ideals (`main.tex:778–779`, `arXiv:2210.09350v1`)**: refuted by `Papers.arxiv_2210_09350.realUnitInterval_prime_bot_not_rInvariant` and `Papers.arxiv_2210_09350.refute_prime_ideal_r_invariant` in `AlgebraAndVarieties.lean` via `P = ⊥` on `UnitIntervalPseudoMV ℝ 1` (see [Formalization Notes](#formalization-notes)); Proposition 3.11 (`Papers.arxiv_2210_09350.prop_invIdeal`) correctly characterizes $r$-invariant normal ideals as Boolean ideals. Downstream results not formalized (depend on refuted prime-ideal $r$-invariance): None.
-
-For locally repairable discrepancies (Proposition 3.5(iii) $2n$ vs. $2^n$, nontriviality hypotheses in Example 3.7(vii), Theorem 4.3, and Theorem 5.5, and Section 6 typographical corrections), see [Formalization Notes](#formalization-notes).
+- **Scope note**: All sound compiled definitions, constructions, lemmas, propositions, theorems, corollaries, and examples in `main.tex` are proved faithfully, with sharp repairs for locally missing side conditions or typos and formal standard-Lean-axiom refutations for the four false general claims described in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 

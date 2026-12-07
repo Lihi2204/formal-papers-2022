@@ -1,5 +1,7 @@
 # Constructing 2-Uninorms on Bounded Lattices by Using Additive Generators (`arXiv:2211.17105v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Shudi Liang and Xue-ping Wang, *"Constructing 2-uninorms on bounded lattices by using additive generators"* (`arXiv:2211.17105v1`), inside `namespace Papers.arxiv_2211_17105` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

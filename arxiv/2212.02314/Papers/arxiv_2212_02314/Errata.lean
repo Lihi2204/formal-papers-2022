@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2212_02314.LocalRobustness
 
+import PaperLib.Analysis.Matrix.SkewHermitianSpectral
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
@@ -75,7 +76,7 @@ standard Lean axioms.
     positive asymptotic log-rate gap above `-S(ρ₀ ‖ ρ₁)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -301,9 +302,7 @@ theorem exists_product_eigenbasis_not_piKronecker_optimalAttackerAlt (𝕜 : Typ
       ext σ τ; by_cases h : σ = τ
       · subst h; simp [realDiag]
       · simp [realDiag, h]
-    change IsConvexProductSeparable 2
-      (Matrix.gibbsDensity ((1 : ℝ)⁻¹ • P - cfc Real.log (tensorState 2 ρ₁)) 1)
-    rw [hH_eq]
+    rw [optimalAttackerAlt_def, hH_eq]
     exact isConvexProductSeparable_gibbsDensity_diagonal 2 _
   refine ⟨⟨_, hlin_diag⟩, ⟨_, hlog_diag⟩, hsep, ?_⟩
   rintro ⟨α, hα⟩
@@ -371,7 +370,7 @@ def twoQubitSinglet (𝕜 : Type*) [RCLike 𝕜] : EuclideanSpace 𝕜 (Fin 2 �
 /-- Definitional unfolding of `twoQubitSinglet`. -/
 theorem twoQubitSinglet_def (𝕜 : Type*) [RCLike 𝕜] :
     twoQubitSinglet 𝕜 =
-      EuclideanSpace.single ![0, 1] (1 : 𝕜) - EuclideanSpace.single ![1, 0] (1 : 𝕜) := rfl
+      EuclideanSpace.single ![0, 1] (1 : 𝕜) - EuclideanSpace.single ![1, 0] (1 : 𝕜) := by rfl
 
 /-- Coordinate evaluation of `twoQubitSinglet`. -/
 @[simp]
@@ -454,8 +453,10 @@ theorem singlet_eigenvector_of_two_qubit_helstrom_combination {𝕜 : Type*} [RC
       (δ₀ : 𝕜) • twoQubitSinglet 𝕜 := by
     rw [toEuclideanLin_tensorState_two_singlet, det_two_eq_ofReal_re_of_isHermitian hρ₀]
   set Δ := tensorState 2 ρ₁ - τ • tensorState 2 ρ₀
-  have hΔ : Δ.IsHermitian :=
-    (Matrix.IsHermitian.piKronecker fun _ ↦ hρ₁).sub
+  have hΔ : Δ.IsHermitian := by
+    dsimp only [Δ]
+    rw [tensorState_def, tensorState_def]
+    exact (Matrix.IsHermitian.piKronecker fun _ ↦ hρ₁).sub
       ((Matrix.IsHermitian.piKronecker fun _ ↦ hρ₀).smul (IsSelfAdjoint.all τ))
   have hsmul_real (r : ℝ) (M : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) 𝕜)
       (v : EuclideanSpace 𝕜 (Fin 2 → Fin 2)) :
@@ -521,7 +522,7 @@ theorem literalUncoupledWasserstein_def [Fintype m] {n : ℕ}
         (∀ i, (τ₁ i).IsDensityMatrix ∧ (τ₀ i).IsDensityMatrix) ∧
         (∀ i, partialTraceCompl i (τ₁ i) = partialTraceCompl i (τ₀ i)) ∧
         σ₁ - σ₀ = ∑ i : Fin n, (τ₁ i - τ₀ i) ∧
-        r = ∑ i : Fin n, c i} := rfl
+        r = ∑ i : Fin n, c i} := by rfl
 
 /-- Whenever `σ₁ - σ₀` admits at least one decomposition `∑ i, (τ₁ i - τ₀ i)` into neighboring
 density-matrix pairs, choosing `c = 0` collapses `literalUncoupledWasserstein σ₁ σ₀` to `0`. -/
@@ -663,8 +664,10 @@ private lemma quantumWassersteinOne_tensorState_diagonal_ge {n : ℕ} {a b : ℝ
   have hρn_d : (tensorState n ρ).IsDensityMatrix := IsDensityMatrix.tensorState n hρ_d
   obtain ⟨c₀, D₀, h₀⟩ := exists_isWassersteinDecomp (hαn_d.isHermitian.sub hρn_d.isHermitian)
     (by rw [Matrix.trace_sub, hαn_d.trace, hρn_d.trace, sub_self])
+  rw [quantumWassersteinOne_def]
   refine le_csInf ⟨∑ i, c₀ i, c₀, D₀, h₀, rfl⟩ ?_
-  rintro r ⟨c, D, ⟨_, _, hD_pt, hD_n, hD_sum⟩, rfl⟩
+  rintro r ⟨c, D, hcD, rfl⟩
+  obtain ⟨_, _, hD_pt, hD_n, hD_sum⟩ := (isWassersteinDecomp_def _ _ _).mp hcD
   let Z : Matrix (Fin 2) (Fin 2) 𝕜 := realDiag ![1, -1]
   have hZ_unit : Zᴴ * Z = 1 := by
     rw [(isHermitian_realDiag _).eq, realDiag_mul]
@@ -815,22 +818,16 @@ theorem exists_isLocallyRobust_kraus_quantumWassersteinOne_tensorState_gt
   have hK_rob : IsLocallyRobust ε (krausChannelLM K) := by
     rw [isLocallyRobust_def, diamondNorm_def]
     refine csSup_le ⟨0, 0, by simp [Matrix.schattenNorm_zero zero_lt_one], ?_⟩ ?_
-    · have h0 : channelTensorId (krausChannelLM K - LinearMap.id) 0 = 0 := by
-        have h00 : (0 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) 𝕜) =
-            (0 : Matrix (Fin 2) (Fin 2) 𝕜) ⊗ₖ (0 : Matrix (Fin 2) (Fin 2) 𝕜) := by
-          ext ⟨a, b⟩ ⟨c, d⟩; simp
-        rw [h00, channelTensorId_kronecker, map_zero, ← h00]
-      rw [h0, Matrix.schattenNorm_zero zero_lt_one]
+    · rw [map_zero, Matrix.schattenNorm_zero zero_lt_one]
     · rintro r ⟨W, hW, rfl⟩
-      let eProd : Fin 2 × Fin 2 ≃ Fin 2 × Fin 2 := Equiv.prodCongr sw (Equiv.refl (Fin 2))
-      have hct : channelTensorId (krausChannelLM K - LinearMap.id) W =
+      let eProd : Fin 2 × Fin 2 ≃ Fin 2 × Fin 2 := Equiv.prodCongr (Equiv.refl (Fin 2)) sw
+      have hct : Matrix.idTensorMap (Fin 2) (krausChannelLM K - LinearMap.id) W =
           ((9 / 25 : ℝ) : 𝕜) • (W.submatrix eProd eProd - W) := by
-        rw [channelTensorId_sub]
         ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-        change (krausChannelLM K (Matrix.of fun a b ↦ W (a, i₂) (b, j₂)) -
-          (Matrix.of fun a b ↦ W (a, i₂) (b, j₂))) i₁ j₁ = _
-        rw [hK_diff]
-        simp [eProd]
+        simp only [Matrix.idTensorMap_apply, LinearMap.sub_apply, Matrix.sub_apply,
+          LinearMap.id_apply]
+        have hdiff := congrFun (congrFun (hK_diff (W.submatrix (i₁, ·) (j₁, ·))) i₂) j₂
+        simpa [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, eProd] using hdiff
       rw [hct, Matrix.schattenNorm_smul zero_lt_one, RCLike.norm_ofReal,
         abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 9 / 25)]
       have htri : Matrix.schattenNorm 1 (W.submatrix eProd eProd - W) ≤ 2 := by
@@ -892,7 +889,8 @@ theorem literalTheoremOneRegion_def [Fintype m] [DecidableEq m] (n : ℕ) (τ : 
     (ρ₁ ρ₀ : Matrix m m 𝕜) :
     literalTheoremOneRegion n τ ρ₁ ρ₀ =
       {σ | σ.IsDensityMatrix ∧
-        σ - τ • tensorState n ρ₀ = helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)} := rfl
+        σ - τ • tensorState n ρ₀ =
+          helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)} := by rfl
 
 /-- Membership characterization for `literalTheoremOneRegion`. -/
 @[simp]
@@ -900,8 +898,9 @@ theorem mem_literalTheoremOneRegion_iff [Fintype m] [DecidableEq m] {n : ℕ} {�
     {ρ₁ ρ₀ : Matrix m m 𝕜} {σ : Matrix (Fin n → m) (Fin n → m) 𝕜} :
     σ ∈ literalTheoremOneRegion n τ ρ₁ ρ₀ ↔
       σ.IsDensityMatrix ∧
-        σ - τ • tensorState n ρ₀ = helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀) :=
-  Iff.rfl
+        σ - τ • tensorState n ρ₀ = helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀) := by
+  rw [literalTheoremOneRegion_def]
+  exact Iff.rfl
 
 /-- For every threshold `τ > 1` and every density matrix `ρ₀` (and arbitrary `ρ₁`),
 `literalTheoremOneRegion n τ ρ₁ ρ₀ = ∅`. -/
@@ -911,7 +910,7 @@ theorem literalTheoremOneRegion_empty_of_gt_one [Fintype m] [DecidableEq m] (n :
   ext σ
   simp only [mem_literalTheoremOneRegion_iff, Set.mem_empty_iff_false, iff_false]
   rintro ⟨hσ, heq⟩
-  have hP_psd := (isEffect_iff_posSemidef.mp
+  have hP_psd := (Matrix.isEffect_iff.mp
     (isEffect_helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀))).1
   have hP_nonneg :
       0 ≤ RCLike.re (helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)).trace := by
@@ -1321,7 +1320,7 @@ theorem exists_noncommuting_untainted_missRate_gt_sanov_bound (𝕜 : Type*) [RC
     have h1P_ones_le : ‖(1 - P).toEuclideanLin ones_n‖ ^ 2 ≤ ‖ones_n‖ ^ 2 := by
       have hP_nonneg : 0 ≤ RCLike.re (inner 𝕜 ones_n (P.toEuclideanLin ones_n)) :=
         re_inner_nonneg_of_posSemidef
-          (isEffect_iff_posSemidef.mp (isEffect_helstromProj 1 A B)).1 ones_n
+          (Matrix.isEffect_iff.mp (isEffect_helstromProj 1 A B)).1 ones_n
       have hself : ‖(1 - P).toEuclideanLin ones_n‖ ^ 2 =
           RCLike.re (inner 𝕜 ((1 - P).toEuclideanLin ones_n)
             ((1 - P).toEuclideanLin ones_n)) := by

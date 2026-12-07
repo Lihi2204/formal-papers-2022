@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Roberto C. Budzinski, Tung T. Nguyen,
 Gabriel B. Benigno, Jacqueline Đoàn, Ján Mináč, Terrence J. Sejnowski, and Lyle E. Muller,
 "Analytical prediction of specific spatiotemporal patterns in nonlinear oscillator networks with
-distance-dependent time delays", arXiv:2207.13785 (v1), https://arxiv.org/abs/2207.13785
+distance-dependent time delays", arXiv:2207.13785 (v2), https://arxiv.org/abs/2207.13785
 (DOI: 10.1103/PhysRevResearch.5.013159). Original paper copyright (c) 2022 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -56,7 +56,7 @@ generator $\mathrm{diag}(\mathrm{i}\omega) + W$.
 ## Source correspondence
 
 Corresponds to Section II and Appendix A of
-`arXiv:2207.13785v1`:
+`arXiv:2207.13785v2`:
 -  (Eq. (1)): `kuramotoRHS`, `IsKuramotoSolution`.
 -  (Eq. (2)): `delayedKuramotoRHS`, `IsDelayedKuramotoSolution`,
   `delayedKuramotoRHS_zero_delay`.

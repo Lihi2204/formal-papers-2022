@@ -31,10 +31,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Main Asymptotic Theorem for Even Cycles in Planar Graphs (`arXiv:2205.15810v1`)
+# Main Asymptotic Theorem for Even Cycles in Planar Graphs (`arXiv:2205.15810v2`)
 
 Formalizes Lemma 1 (`\ref{redlemma}`) and Theorem 1 (`\ref{mainconj}`) of Zequn Lv, Ervin Győri,
-Zhen He, Nika Salia, Casey Tompkins, and Xiutao Zhu (`arXiv:2205.15810v1`, Sections 1–2):
+Zhen He, Nika Salia, Casey Tompkins, and Xiutao Zhu (`arXiv:2205.15810v2`, Sections 1–2):
 - `Papers.arxiv_2205_15810.coxMartin_cycle_reduction_planar` and
   `Papers.arxiv_2205_15810.planarMaxCopyCount_cycleGraph_le_cycleWeightSup`: 1-to-1 recalls of
   Cox and Martin's reduction lemma (`\ref{redlemma}`).
@@ -61,7 +61,7 @@ open scoped Topology
 
 section MainAsymptoticTheorem
 
-/-- **Lemma 1 (`\ref{redlemma}` in `arXiv:2205.15810v1`, Cox and Martin)**: for all `k ≥ 3` and
+/-- **Lemma 1 (`\ref{redlemma}` in `arXiv:2205.15810v2`, Cox and Martin)**: for all `k ≥ 3` and
 `ε > 0`, every sufficiently large `n`-vertex topologically planar simple graph `G` contains at most
 `(cycleWeightSup k + ε) * n ^ k` unlabelled copies of `C_{2k}`. -/
 theorem coxMartin_cycle_reduction_planar {k : ℕ} (hk : 3 ≤ k) {ε : ℝ} (hε : 0 < ε) :
@@ -70,7 +70,7 @@ theorem coxMartin_cycle_reduction_planar {k : ℕ} (hk : 3 ≤ k) {ε : ℝ} (h�
       (G.copyCount (cycleGraph (2 * k)) : ℝ) ≤ (cycleWeightSup k + ε) * (n : ℝ) ^ k :=
   coxMartin_cycle_reduction hk hε
 
-/-- **Lemma 1 (`\ref{redlemma}` in `arXiv:2205.15810v1`, Cox and Martin) — extremal copy form**:
+/-- **Lemma 1 (`\ref{redlemma}` in `arXiv:2205.15810v2`, Cox and Martin) — extremal copy form**:
 for all `k ≥ 3` and `ε > 0`, for all sufficiently large `n`,
 `planarMaxCopyCount n (cycleGraph (2 * k)) ≤ (cycleWeightSup k + ε) * n ^ k`. -/
 theorem planarMaxCopyCount_cycleGraph_le_cycleWeightSup {k : ℕ} (hk : 3 ≤ k) {ε : ℝ} (hε : 0 < ε) :
@@ -82,7 +82,7 @@ theorem planarMaxCopyCount_cycleGraph_le_cycleWeightSup {k : ℕ} (hk : 3 ≤ k)
   rw [← hG_cnt]
   exact hn_ub (Fin n) G (Fintype.card_fin n) hG_pl
 
-/-- **Theorem 1 (`\ref{mainconj}` in `arXiv:2205.15810v1`) — two-sided asymptotic bounds**:
+/-- **Theorem 1 (`\ref{mainconj}` in `arXiv:2205.15810v2`) — two-sided asymptotic bounds**:
 for every `k ≥ 3` and every `ε > 0`, for all sufficiently large `n`, the maximum number of copies
 of `C_{2k}` in an `n`-vertex topologically planar graph satisfies
 `(n / k - 2) ^ k ≤ planarMaxCopyCount n (cycleGraph (2 * k)) ≤ (1 / k ^ k + ε) * n ^ k`. -/
@@ -122,7 +122,7 @@ theorem planarMaxCopyCount_cycleGraph_asymptotic {k : ℕ} (hk : 3 ≤ k) {ε : 
     rw [← hG_cnt]
     exact hn_ub (Fin n) G (Fintype.card_fin n) hG_pl
 
-/-- **Theorem 1 (`\ref{mainconj}` in `arXiv:2205.15810v1`) — normalized limit**:
+/-- **Theorem 1 (`\ref{mainconj}` in `arXiv:2205.15810v2`) — normalized limit**:
 for every `k ≥ 3`,
 $\lim_{n \to \infty} \frac{\mathrm{ex}_{\mathcal{P}}(n, C_{2k})}{n^k} = \frac{1}{k^k}$. -/
 theorem tendsto_planarMaxCopyCount_cycleGraph_div_pow {k : ℕ} (hk : 3 ≤ k) :
@@ -167,7 +167,7 @@ theorem tendsto_planarMaxCopyCount_cycleGraph_div_pow {k : ℕ} (hk : 3 ≤ k) :
     exact hub
   constructor <;> linarith
 
-/-- **Theorem 1 (`\ref{mainconj}` in `arXiv:2205.15810v1`) — little-$o$ asymptotic**:
+/-- **Theorem 1 (`\ref{mainconj}` in `arXiv:2205.15810v2`) — little-$o$ asymptotic**:
 for every `k ≥ 3`,
 $\mathrm{ex}_{\mathcal{P}}(n, C_{2k}) - \frac{n^k}{k^k} = o(n^k)$ as $n \to \infty$. -/
 theorem planarMaxCopyCount_cycleGraph_sub_isLittleO {k : ℕ} (hk : 3 ≤ k) :
@@ -191,7 +191,7 @@ theorem planarMaxCopyCount_cycleGraph_sub_isLittleO {k : ℕ} (hk : 3 ≤ k) :
   rw [Real.norm_eq_abs, Real.norm_eq_abs, hdiff, abs_mul, abs_of_pos hn_pow_pos]
   exact mul_le_mul_of_nonneg_right hdist.le hn_pow_pos.le
 
-/-- **Theorem 1 (`\ref{mainconj}` in `arXiv:2205.15810v1`) — uniform planar graph bound**:
+/-- **Theorem 1 (`\ref{mainconj}` in `arXiv:2205.15810v2`) — uniform planar graph bound**:
 for every `k ≥ 3` and every `ε > 0`, for all sufficiently large `n`, every `n`-vertex
 topologically planar simple graph `G` contains at most `(1 / k ^ k + ε) * n ^ k` unlabelled
 copies of `C_{2k}`. -/

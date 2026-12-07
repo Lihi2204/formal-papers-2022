@@ -21,21 +21,21 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # IRS Location Optimization via SCA and Worst-Case Eavesdropper Box Projection
 
 This module formalizes the IRS deployment location optimization subproblems in Section III.A
-(eqs. (14)–(21), Algorithm 1) and Section IV (eqs. (38)–(41)) of Jiale Bai, Hui-Ming Wang, and
+(eqs. (14)–(19), Algorithm 1) and Section IV (eqs. (35)–(38)) of Jiale Bai, Hui-Ming Wang, and
 Peng Liu, *Robust IRS-aided Secrecy Transmission with Location Optimization* (`arXiv:2207.14575v1`):
 
 * Exact objective ratio `locationRatioObj`, noise-omitted lower bound, and reciprocal epigraph
   reformulation `locationInvObj` (eqs. (14)–(16)).
 * First-order convex Taylor surrogate `scaNormTaylorUpper` for $\|\boldsymbol{\omega}_I -
-  \boldsymbol{\omega}_E\|^\rho$ ($\rho \ge 1$, eq. (17)), bilinear difference-of-squares upper
-  surrogate `scaQuadUpper` ($b_1$, eq. (19)), and corrected lower surrogate `scaQuadLower`
-  ($b_2$, eq. (20), repairing $a_{IB} - a_{IB}^{(l)} \mapsto a_{IE} - a_{IE}^{(l)}$).
+  \boldsymbol{\omega}_E\|^\rho$ ($\rho \ge 1$, eq. (16d)), bilinear difference-of-squares upper
+  surrogate `scaQuadUpper` ($b_1$, eq. (17)), and corrected lower surrogate `scaQuadLower`
+  ($b_2$, eq. (18), repairing $a_{IB} - a_{IB}^{(l)} \mapsto a_{IE} - a_{IE}^{(l)}$).
 * Conservative inner-approximation feasibility and monotone objective descent for the SCA
-  subproblem (eq. (21), Algorithm 1).
+  subproblem (eq. (19), Algorithm 1).
 * Exact closed-form orthogonal projection `boxClosestPoint` onto the rectangular suspicious
   region $\Omega_E = [x_E^{\min}, x_E^{\max}] \times [y_E^{\min}, y_E^{\max}]$, proving that
-  the worst-case eavesdropper location in eq. (41) is uniquely attained at the point in $\Omega_E$
-  closest to $\boldsymbol{\omega}_I$.
+  the worst-case eavesdropper location in eq. (38) is uniquely attained at the point in $\Omega_E$
+  closest to $\boldsymbol{\omega}_I$ whenever $\boldsymbol{\omega}_I \notin \Omega_E$.
 
 ## Main declarations
 
@@ -58,26 +58,35 @@ Peng Liu, *Robust IRS-aided Secrecy Transmission with Location Optimization* (`a
 ## Source correspondence
 
 * `FINAL_VERSION.tex` (`arXiv:2207.14575v1`):
-  * Section III.A (`\eqref{max_location}`–`\eqref{auxiliary_final}`, Algorithm 1):
+  * Section III.A (`FINAL_VERSION.tex`, lines 384–451, eqs. (14)–(19), Algorithm 1):
     `locationRatioObj`, `locationInvObj`, `scaNormTaylorUpper`, `scaQuadUpper`, `scaQuadLower`,
     `sca_feasible_implies_aux_feasible`, `aux_point_sca_feasible`.
-  * Section IV (`\eqref{worst_Eve}`–`\eqref{Eve_location}`): `clampCoord`, `boxClosestPoint`,
-    `boxClosestPoint_mem_planarBox`, `euclideanDist_sq_boxClosestPoint_le`,
+  * Section IV (`FINAL_VERSION.tex`, lines 688–722, eqs. (35)–(38)): `clampCoord`,
+    `boxClosestPoint`, `boxClosestPoint_mem_planarBox`, `euclideanDist_sq_boxClosestPoint_le`,
     `locationRatioObj_boxClosestPoint_le`.
 
 ## Formalization Notes
 
-* Equation (20) (`FINAL_VERSION.tex`, line 439) writes the second term of $b_2$
+* Equation (18) (`FINAL_VERSION.tex`, line 439) writes the second term of $b_2$
   as $+(a_{IE}^{(l)} + a_{BE}^{(l)})(a_{IB} - a_{IB}^{(l)})$ instead of
-  $+(a_{IE}^{(l)} + a_{BE}^{(l)})(a_{IE} - a_{IE}^{(l)})$, which violates both self-feasibility of
-  expansion points (`erratum_sca_constraint_21b_linearization`) and the lower-bound / inner-
-  approximation property $b_2 \le a_{IE} a_{BE}$ (`erratum_sca_constraint_20_unsound`); replacing
-  $a_{IB} - a_{IB}^{(l)}$ with $a_{IE} - a_{IE}^{(l)}$ yields
+  $+(a_{IE}^{(l)} + a_{BE}^{(l)})(a_{IE} - a_{IE}^{(l)})$. Although at the exact expansion center
+  $(a_{IE}^{(l)}, a_{BE}^{(l)}, a_{IB}^{(l)})$ this still evaluates to $a_{IE}^{(l)} a_{BE}^{(l)}$,
+  away from $a_{IB} = a_{IB}^{(l)}$ it erroneously depends on $a_{IB}$, violating both the lower
+  bound $b_2 \le a_{IE} a_{BE}$ and inner-approximation soundness $a_{IB} \le b_2 \implies
+  a_{IB} \le a_{IE} a_{BE}$ (`erratum_sca_constraint_20_unsound`) and rejecting feasible points
+  even at $a_{IE} = a_{IE}^{(l)}, a_{BE} = a_{BE}^{(l)}$
+  (`erratum_sca_constraint_21b_linearization`); replacing $a_{IB} - a_{IB}^{(l)}$ with
+  $a_{IE} - a_{IE}^{(l)}$ yields
   $a_{IE} a_{BE} - b_2 = \frac{1}{2}((a_{IE} - a_{IE}^{(l)}) + (a_{BE} - a_{BE}^{(l)}))^2 \ge 0$
   (`scaQuadLower` and `scaQuadLower_le_mul`).
+* In Section IV (`locationRatioObj_boxClosestPoint_le`), $\boldsymbol{\omega}_I$ is explicitly
+  assumed to satisfy `ω_I ≠ boxClosestPoint xMin xMax yMin yMax ω_I` (i.e.,
+  $\boldsymbol{\omega}_I \notin \Omega_E$, consistent with the disjoint boxes in Section V) so
+  that $d_{IE} > 0$ and the path-loss model $L_{IE} = L_0 d_{IE}^{-\rho}$ avoids its $d_{IE} = 0$
+  singularity.
 -/
 
-@[expose] public section
+public section
 
 open Real Set
 open scoped RealInnerProductSpace
@@ -104,7 +113,7 @@ theorem locationRatioObj_def (σ_sq α_B α_E L_0 ρ_AI ρ : ℝ)
       (σ_sq + α_B * pathLoss L_0 (euclideanDist ω_I ω_A) ρ_AI *
         pathLoss L_0 (euclideanDist ω_I ω_B) ρ) /
       (σ_sq + α_E * pathLoss L_0 (euclideanDist ω_I ω_A) ρ_AI *
-        pathLoss L_0 (euclideanDist ω_I ω_E) ρ) := rfl
+        pathLoss L_0 (euclideanDist ω_I ω_E) ρ) := by rfl
 
 /-- Omitting numerator noise `\sigma^2 ≥ 0` yields the lower bound used in eq. (15). -/
 theorem locationRatioObj_ge_noise_free {σ_sq α_B α_E L_0 ρ_AI ρ : ℝ}
@@ -135,7 +144,7 @@ theorem locationInvObj_def (σ_sq α_B α_E L_0 ρ_AI ρ : ℝ)
       (σ_sq + α_E * pathLoss L_0 (euclideanDist ω_I ω_A) ρ_AI *
         pathLoss L_0 (euclideanDist ω_I ω_E) ρ) /
       (α_B * pathLoss L_0 (euclideanDist ω_I ω_A) ρ_AI *
-        pathLoss L_0 (euclideanDist ω_I ω_B) ρ) := rfl
+        pathLoss L_0 (euclideanDist ω_I ω_B) ρ) := by rfl
 
 /-- `locationInvObj` is the exact multiplicative inverse of the noise-free ratio objective. -/
 theorem locationInvObj_eq_inv_noise_free (σ_sq α_B α_E L_0 ρ_AI ρ : ℝ)
@@ -147,7 +156,7 @@ theorem locationInvObj_eq_inv_noise_free (σ_sq α_B α_E L_0 ρ_AI ρ : ℝ)
         pathLoss L_0 (euclideanDist ω_I ω_E) ρ))⁻¹ := by
   rw [locationInvObj_def, inv_div]
 
-/-- Exact epigraph lower bound for problem (18): any feasible auxiliary tuple
+/-- Exact epigraph lower bound for problem (16): any feasible auxiliary tuple
 `(a_{AI}, a_{IB}, a_{IE}, a_{AB}, a_{BE})` satisfies
 `locationInvObj ≤ (\sigma^2 / \alpha_B) a_{AB} + (\alpha_E / \alpha_B) a_{BE}`, with equality
 when all five auxiliary inequalities are active. -/
@@ -213,7 +222,7 @@ theorem locationInvObj_le_aux {σ_sq α_B α_E L_0 ρ_AI ρ : ℝ}
 
 end ObjectiveAndEpigraph
 
-/-! ### 2. SCA Convexification Surrogates and Monotone Descent (Eqs. (16)–(21)) -/
+/-! ### 2. SCA Convexification Surrogates and Monotone Descent (Eqs. (16)–(19)) -/
 
 section ScaSurrogates
 
@@ -267,7 +276,7 @@ private lemma rpow_tangent_le {a b ρ : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hρ : 
     dsimp only [f] at hle
     linarith
 
-/-- First-order Taylor lower surrogate for `‖ω_I - ω_E‖ ^ ρ` at `ω_I_prev` in eq. (17):
+/-- First-order Taylor lower surrogate for `‖ω_I - ω_E‖ ^ ρ` at `ω_I_prev` in eq. (16d):
 `‖ω_I_prev - ω_E‖ ^ ρ + ρ * (‖ω_I_prev - ω_E‖ ^ 2) ^ (ρ / 2 - 1) *
 ⟪ω_I_prev - ω_E, ω_I - ω_I_prev⟫`. -/
 noncomputable def scaNormTaylorUpper (ρ : ℝ)
@@ -282,7 +291,7 @@ theorem scaNormTaylorUpper_def (ρ : ℝ)
     scaNormTaylorUpper ρ ω_E ω_I_prev ω_I =
       ‖ω_I_prev - ω_E‖ ^ ρ +
         ρ * (‖ω_I_prev - ω_E‖ ^ 2) ^ (ρ / 2 - 1) *
-          inner ℝ (ω_I_prev - ω_E) (ω_I - ω_I_prev) := rfl
+          inner ℝ (ω_I_prev - ω_E) (ω_I - ω_I_prev) := by rfl
 
 /-- `scaNormTaylorUpper` evaluates to `‖ω_I - ω_E‖ ^ ρ` at the expansion center `ω_I = ω_I_prev`. -/
 @[simp]
@@ -290,7 +299,7 @@ theorem scaNormTaylorUpper_self (ρ : ℝ) (ω_E ω_I : EuclideanSpace ℝ (Fin 
     scaNormTaylorUpper ρ ω_E ω_I ω_I = ‖ω_I - ω_E‖ ^ ρ := by
   simp [scaNormTaylorUpper_def]
 
-/-- Global underestimator inequality for eq. (17): for all `ρ ≥ 1` and all `ω_I, ω_I_prev, ω_E`,
+/-- Global underestimator inequality for eq. (16d): for all `ρ ≥ 1` and all `ω_I, ω_I_prev, ω_E`,
 `scaNormTaylorUpper ρ ω_E ω_I_prev ω_I ≤ ‖ω_I - ω_E‖ ^ ρ`. -/
 theorem scaNormTaylorUpper_le_rpow {ρ : ℝ} (hρ : 1 ≤ ρ)
     (ω_E ω_I_prev ω_I : EuclideanSpace ℝ (Fin 2)) :
@@ -333,7 +342,7 @@ theorem scaNormTaylorUpper_le_rpow {ρ : ℝ} (hρ : 1 ≤ ρ)
         _ = ρ * ‖u‖ ^ (ρ - 1) * (‖v‖ - ‖u‖) := by rw [hmul_pow]
     exact (add_le_add_right hstep1 _).trans (rpow_tangent_le hu_pos (norm_nonneg v) hρ)
 
-/-- Convex upper surrogate `b₁` for `a_{AI} a_{IB}` in eq. (19). -/
+/-- Convex upper surrogate `b₁` for `a_{AI} a_{IB}` in eq. (17). -/
 noncomputable def scaQuadUpper (a_AI_prev a_IB_prev a_AI a_IB : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ((a_AI + a_IB) ^ 2 -
     (a_AI_prev ^ 2 + 2 * a_AI_prev * (a_AI - a_AI_prev)) -
@@ -344,7 +353,7 @@ theorem scaQuadUpper_def (a_AI_prev a_IB_prev a_AI a_IB : ℝ) :
     scaQuadUpper a_AI_prev a_IB_prev a_AI a_IB =
       (1 / 2 : ℝ) * ((a_AI + a_IB) ^ 2 -
         (a_AI_prev ^ 2 + 2 * a_AI_prev * (a_AI - a_AI_prev)) -
-        (a_IB_prev ^ 2 + 2 * a_IB_prev * (a_IB - a_IB_prev))) := rfl
+        (a_IB_prev ^ 2 + 2 * a_IB_prev * (a_IB - a_IB_prev))) := by rfl
 
 /-- Exact quadratic remainder identity `scaQuadUpper - a_{AI} a_{IB} = ½((a_{AI} - a_{AI}^{(l)})^2 +
 (a_{IB} - a_{IB}^{(l)})^2)`. -/
@@ -354,7 +363,7 @@ theorem scaQuadUpper_sub_mul_eq (a_AI_prev a_IB_prev a_AI a_IB : ℝ) :
   rw [scaQuadUpper_def]
   ring
 
-/-- Global upper bound `a_{AI} a_{IB} ≤ scaQuadUpper` for eq. (19), with equality at the
+/-- Global upper bound `a_{AI} a_{IB} ≤ scaQuadUpper` for eq. (17), with equality at the
 expansion center. -/
 theorem mul_le_scaQuadUpper (a_AI_prev a_IB_prev a_AI a_IB : ℝ) :
     a_AI * a_IB ≤ scaQuadUpper a_AI_prev a_IB_prev a_AI a_IB := by
@@ -369,8 +378,8 @@ theorem scaQuadUpper_self (a_AI a_IB : ℝ) :
   rw [scaQuadUpper_def]
   ring
 
-/-- Corrected concave lower surrogate `b₂` for `a_{IE} a_{BE}` in eq. (20) (`\label{taylor2}`,
-using `a_{IE} - a_{IE}^{(l)}` in the second term). -/
+/-- Corrected concave lower surrogate `b₂` for `a_{IE} a_{BE}` in eq. (18) (`FINAL_VERSION.tex`,
+line 439, using `a_{IE} - a_{IE}^{(l)}` in the second term). -/
 noncomputable def scaQuadLower (a_IE_prev a_BE_prev a_IE a_BE : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (a_IE_prev + a_BE_prev) ^ 2 +
     (a_IE_prev + a_BE_prev) * (a_IE - a_IE_prev) +
@@ -383,7 +392,7 @@ theorem scaQuadLower_def (a_IE_prev a_BE_prev a_IE a_BE : ℝ) :
       (1 / 2 : ℝ) * (a_IE_prev + a_BE_prev) ^ 2 +
         (a_IE_prev + a_BE_prev) * (a_IE - a_IE_prev) +
         (a_IE_prev + a_BE_prev) * (a_BE - a_BE_prev) -
-        (1 / 2 : ℝ) * (a_IE ^ 2 + a_BE ^ 2) := rfl
+        (1 / 2 : ℝ) * (a_IE ^ 2 + a_BE ^ 2) := by rfl
 
 /-- Exact quadratic remainder identity `a_{IE} a_{BE} - scaQuadLower =
 ½((a_{IE} - a_{IE}^{(l)}) + (a_{BE} - a_{BE}^{(l)}))^2`. -/
@@ -393,7 +402,7 @@ theorem mul_sub_scaQuadLower_eq (a_IE_prev a_BE_prev a_IE a_BE : ℝ) :
   rw [scaQuadLower_def]
   ring
 
-/-- Global lower bound `scaQuadLower ≤ a_{IE} a_{BE}` for corrected eq. (20), with equality at
+/-- Global lower bound `scaQuadLower ≤ a_{IE} a_{BE}` for corrected eq. (18), with equality at
 the expansion center. -/
 theorem scaQuadLower_le_mul (a_IE_prev a_BE_prev a_IE a_BE : ℝ) :
     scaQuadLower a_IE_prev a_BE_prev a_IE a_BE ≤ a_IE * a_BE := by
@@ -408,8 +417,8 @@ theorem scaQuadLower_self (a_IE a_BE : ℝ) :
   rw [scaQuadLower_def]
   ring
 
-/-- **Conservative Inner Approximation (Eq. (21) ⊆ Eq. (16))**: every point satisfying the
-linearized SCA constraints (21) around `(ω_I_prev, a_prev)` satisfies
+/-- **Conservative Inner Approximation (Eq. (19) ⊆ Eq. (16))**: every point satisfying the
+linearized SCA constraints (19) around `(ω_I_prev, a_prev)` satisfies
 the exact non-convex auxiliary constraints (16). -/
 theorem sca_feasible_implies_aux_feasible {L_0 ρ_AI ρ : ℝ}
     {ω_A ω_B ω_E ω_I_prev ω_I : EuclideanSpace ℝ (Fin 2)}
@@ -427,11 +436,11 @@ theorem sca_feasible_implies_aux_feasible {L_0 ρ_AI ρ : ℝ}
       a_IB ≤ a_IE * a_BE := by
   refine ⟨hc1, hc2, ?_, (mul_le_scaQuadUpper a_AI_prev a_IB_prev a_AI a_IB).trans hc4,
     hc5.trans (scaQuadLower_le_mul a_IE_prev a_BE_prev a_IE a_BE)⟩
-  rw [le_div_iff₀ hL0, mul_comm]
+  rw [le_div_iff₀ hL0, mul_comm, euclideanDist_def]
   exact hc3.trans (scaNormTaylorUpper_le_rpow hρ ω_E ω_I_prev ω_I)
 
 /-- **Self-Feasibility of SCA Expansion Center (Algorithm 1)**: any point feasible for the exact
-auxiliary problem (16) is feasible for the SCA subproblem (21) linearized at itself, guaranteeing
+auxiliary problem (16) is feasible for the SCA subproblem (19) linearized at itself, guaranteeing
 that the SCA objective sequence is monotonically non-increasing. -/
 theorem aux_point_sca_feasible {L_0 ρ_AI ρ : ℝ}
     {ω_A ω_B ω_E ω_I : EuclideanSpace ℝ (Fin 2)}
@@ -448,14 +457,14 @@ theorem aux_point_sca_feasible {L_0 ρ_AI ρ : ℝ}
       scaQuadUpper a_AI a_IB a_AI a_IB ≤ a_AB ∧
       a_IB ≤ scaQuadLower a_IE a_BE a_IE a_BE := by
   refine ⟨hc1, hc2, ?_, ?_, ?_⟩
-  · rw [scaNormTaylorUpper_self, mul_comm]
+  · rw [scaNormTaylorUpper_self, mul_comm, ← euclideanDist_def]
     exact (le_div_iff₀ hL0).mp hc3
   · rwa [scaQuadUpper_self]
   · rwa [scaQuadLower_self]
 
 end ScaSurrogates
 
-/-! ### 3. Worst-Case Eavesdropper Box Projection (Section IV, Eqs. (38)–(41)) -/
+/-! ### 3. Worst-Case Eavesdropper Box Projection (Section IV, Eqs. (35)–(38)) -/
 
 section WorstCaseEveBox
 
@@ -464,7 +473,7 @@ def clampCoord (x a b : ℝ) : ℝ :=
   max a (min x b)
 
 /-- Definitional unfolding of `clampCoord`. -/
-theorem clampCoord_def (x a b : ℝ) : clampCoord x a b = max a (min x b) := rfl
+theorem clampCoord_def (x a b : ℝ) : clampCoord x a b = max a (min x b) := by rfl
 
 /-- `clampCoord x a b` belongs to `Icc a b` whenever `a ≤ b`. -/
 theorem clampCoord_mem_Icc {a b : ℝ} (hab : a ≤ b) (x : ℝ) :
@@ -508,7 +517,7 @@ noncomputable def boxClosestPoint (xMin xMax yMin yMax : ℝ)
 theorem boxClosestPoint_def (xMin xMax yMin yMax : ℝ) (ω_I : EuclideanSpace ℝ (Fin 2)) :
     boxClosestPoint xMin xMax yMin yMax ω_I =
       planarPoint (clampCoord (ω_I.ofLp 0) xMin xMax)
-        (clampCoord (ω_I.ofLp 1) yMin yMax) := rfl
+        (clampCoord (ω_I.ofLp 1) yMin yMax) := by rfl
 
 /-- `boxClosestPoint` belongs to `planarBox xMin xMax yMin yMax` whenever the box is nonempty. -/
 theorem boxClosestPoint_mem_planarBox {xMin xMax yMin yMax : ℝ}
@@ -532,10 +541,10 @@ theorem euclideanDist_sq_boxClosestPoint_le {xMin xMax yMin yMax : ℝ}
     planarPoint_ofLp_zero, planarPoint_ofLp_one]
   linarith [clampCoord_sq_dist_le hωE.1 (ω_I.ofLp 0), clampCoord_sq_dist_le hωE.2 (ω_I.ofLp 1)]
 
-/-- **Exact Worst-Case Eavesdropper Location Theorem (Eq. (41))**:
+/-- **Exact Worst-Case Eavesdropper Location Theorem (Eq. (38))**:
 when `ω_I` lies outside the suspicious box `Ω_E` (or at positive distance from its projection),
 `boxClosestPoint` maximizes the IRS-to-Eve path loss `L_{IE}` and therefore **minimizes** the
-Stage-1 ratio objective (41) over all `ω_E ∈ Ω_E`. -/
+Stage-1 ratio objective (38) over all `ω_E ∈ Ω_E`. -/
 theorem locationRatioObj_boxClosestPoint_le {σ_sq α_B α_E L_0 ρ_AI ρ xMin xMax yMin yMax : ℝ}
     {ω_A ω_B ω_I ω_E : EuclideanSpace ℝ (Fin 2)}
     (hσ : 0 ≤ σ_sq) (hαB : 0 ≤ α_B) (hαE : 0 ≤ α_E) (hL0 : 0 < L_0) (hρ : 0 ≤ ρ)
@@ -586,7 +595,7 @@ theorem locationRatioObj_boxClosestPoint_le {σ_sq α_B α_E L_0 ρ_AI ρ xMin x
       (mul_eq_zero.mp hprod0).resolve_right (pathLoss_pos hL0 hd_E_pos ρ).ne'
     simp [hσ0, hαL0]
 
-/-- Counterexample to the printed linearizer `b_2` in eq. (20), where
+/-- Counterexample to the printed linearizer `b_2` in eq. (18), where
 `(a_{IB} - a_{IB}^{(l)})` appears in place of `(a_{IE} - a_{IE}^{(l)})`: at
 `(a_{IE}^{(0)}, a_{BE}^{(0)}, a_{IB}^{(0)}) = (1, 1, 2)` and `(a_{IE}, a_{BE}, a_{IB}) = (1, 1, 1)`,
 the exact inequality `a_{IB} ≤ a_{IE} a_{BE}` holds (`1 ≤ 1`), whereas the printed `b_2` formula
@@ -605,7 +614,7 @@ theorem erratum_sca_constraint_21b_linearization :
   refine ⟨1, 1, 2, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num, by norm_num⟩
 
-/-- Counterexample showing that the printed `b_2` in eq. (20) also violates
+/-- Counterexample showing that the printed `b_2` in eq. (18) also violates
 both the claimed lower bound `b_2 ≤ a_{IE} a_{BE}` and inner-approximation soundness
 `a_{IB} ≤ b_2 → a_{IB} ≤ a_{IE} a_{BE}` starting from a feasible expansion point
 `a_{IB}^{(0)} ≤ a_{IE}^{(0)} a_{BE}^{(0)}`: at `(2, 2, 1)` and `(2, 1, 3)`, `b_2 = 19/2`, so

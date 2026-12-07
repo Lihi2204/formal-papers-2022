@@ -1,5 +1,7 @@
 # Cooperative Colorings of Forests (`arXiv:2204.10968v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Peter Bradshaw, *Cooperative colorings of forests*
 (`arXiv:2204.10968v2`, *The Electronic Journal of Combinatorics*, 2023), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

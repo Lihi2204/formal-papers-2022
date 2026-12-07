@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Harpreet
    S. Dhillon, Leandros Tassiulas, "Fundamentals of Clustered Molecular Nanonetworks",
-   arXiv:2208.14213 (v1), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
+   arXiv:2208.14213 (v2), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ import TauCeti.Probability.PointProcess.Poisson.Construction
 # Interference Characterization and Detector Characterization
 
 This module formalizes Lemma 1, Appendix B, and the 3D Thomas cluster process (TCP) interference
-expectation theorems of Azimi-Abarghouyi, Dhillon, and Tassiulas (`arXiv:2208.14213v1`, Section IV
+expectation theorems of Azimi-Abarghouyi, Dhillon, and Tassiulas (`arXiv:2208.14213v2`, Section IV
 and Appendix B) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and
 re-exports the stochastic interference model from `Papers.arxiv_2208_14213.InterferenceModel`
 and detector declarations (Eqs. (13), (17)–(18)) from `Papers.arxiv_2208_14213.DetectorDesign`.
@@ -51,7 +51,7 @@ and detector declarations (Eqs. (13), (17)–(18)) from `Papers.arxiv_2208_14213
 
 ## Source correspondence
 
-- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v1`, Section IV &
+- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v2`, Section IV &
   Appendix B): Lemma 1 Eqs. (14)–(16), Appendix B Eqs. (37)–(38), Section VI Table 1.
 
 ## Formalization notes

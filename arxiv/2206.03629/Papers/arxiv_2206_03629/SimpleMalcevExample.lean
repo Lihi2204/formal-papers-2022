@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 Formalization under standard Lean axioms of the concrete 7-dimensional simple non-Lie Malcev
 algebra, its five-parameter family of `(-1)`-weighted Rota–Baxter operators, the induced
 post-Malcev algebra multiplication tables, and explicit counterexamples witnessing two source
-errata in Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629`):
+discrepancies in Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629v1`):
 
 1. **Seven-dimensional simple non-Lie Malcev algebra `SimpleMalcev7 R`**: realized over any
    commutative ring `R` with explicit 7-coordinate bracket, standard basis `e1..e7` and
@@ -51,7 +51,7 @@ errata in Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629`):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.2, Definition 4.3 (`\eqref{postmalcevalgebras4}`, line 1232) —
+  - Section 4.2, Definition 4.3 (Eq. (4.11), line 1232) —
     `not_satisfiesLiteralPostMalcevFour_simpleMalcev7`,
     `exists_postMalcevAlgebra_not_satisfiesLiteralPostMalcevFour`
   - Section 4.2, Example 4.4 (lines 1530–1606) — `SimpleMalcev7`, `SimpleMalcev7.basis`,
@@ -63,7 +63,7 @@ errata in Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629`):
 
 ## Formalization notes
 
-- In Section 4.2, Definition 4.3 (`\eqref{postmalcevalgebras4}`, line 1232), the first two terms
+- In Section 4.2, Definition 4.3 (Eq. (4.11), line 1232), the first two terms
   on the right-hand side carry `+` signs instead of `-` signs; on `goncharovPostMalcev 0 0 0 0 0`
   the literal equation has defect `-4 • e3 ≠ 0` at `(e1, e1, e3, e1)`.
 - In Section 4.2, Example 4.4 (lines 1558–1576), `\mathcal{R}` is a `(-1)`-weighted Rota–Baxter
@@ -72,7 +72,7 @@ errata in Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629`):
   post-Malcev identity fails at `(e1, e1, e3, e1)` with defect `4 (\lambda + 1) e_3 ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03629
 
@@ -183,19 +183,19 @@ instance instNontrivial [Zero R] [Nontrivial R] : Nontrivial (SimpleMalcev7 R) :
   exact ⟨⟨r, 0, 0, 0, 0, 0, 0⟩, 0, fun h ↦ hr (congrArg SimpleMalcev7.x1 h)⟩
 
 /-- First standard basis vector `e1` of `SimpleMalcev7 R`. -/
-def e1 [Zero R] [One R] : SimpleMalcev7 R := ⟨1, 0, 0, 0, 0, 0, 0⟩
+@[expose] def e1 [Zero R] [One R] : SimpleMalcev7 R := ⟨1, 0, 0, 0, 0, 0, 0⟩
 /-- Second standard basis vector `e2` of `SimpleMalcev7 R`. -/
-def e2 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 1, 0, 0, 0, 0, 0⟩
+@[expose] def e2 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 1, 0, 0, 0, 0, 0⟩
 /-- Third standard basis vector `e3` of `SimpleMalcev7 R`. -/
-def e3 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 1, 0, 0, 0, 0⟩
+@[expose] def e3 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 1, 0, 0, 0, 0⟩
 /-- Fourth standard basis vector `e4` of `SimpleMalcev7 R`. -/
-def e4 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 0, 1, 0, 0, 0⟩
+@[expose] def e4 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 0, 1, 0, 0, 0⟩
 /-- Fifth standard basis vector `e5` of `SimpleMalcev7 R`. -/
-def e5 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 0, 0, 1, 0, 0⟩
+@[expose] def e5 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 0, 0, 1, 0, 0⟩
 /-- Sixth standard basis vector `e6` of `SimpleMalcev7 R`. -/
-def e6 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 0, 0, 0, 1, 0⟩
+@[expose] def e6 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 0, 0, 0, 1, 0⟩
 /-- Seventh standard basis vector `e7` of `SimpleMalcev7 R`. -/
-def e7 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 0, 0, 0, 0, 1⟩
+@[expose] def e7 [Zero R] [One R] : SimpleMalcev7 R := ⟨0, 0, 0, 0, 0, 0, 1⟩
 
 theorem e1_def [Zero R] [One R] : (e1 : SimpleMalcev7 R) = ⟨1, 0, 0, 0, 0, 0, 0⟩ := rfl
 theorem e2_def [Zero R] [One R] : (e2 : SimpleMalcev7 R) = ⟨0, 1, 0, 0, 0, 0, 0⟩ := rfl
@@ -208,10 +208,11 @@ theorem e7_def [Zero R] [One R] : (e7 : SimpleMalcev7 R) = ⟨0, 0, 0, 0, 0, 0, 
 /-- Coordinate expansion of any element of `SimpleMalcev7 R` in the basis `e1, ..., e7`. -/
 theorem eq_sum_basis [CommRing R] (x : SimpleMalcev7 R) :
     x = x.x1 • e1 + x.x2 • e2 + x.x3 • e3 + x.x4 • e4 + x.x5 • e5 + x.x6 • e6 + x.x7 • e7 := by
+  rcases x with ⟨x1, x2, x3, x4, x5, x6, x7⟩
   ext <;> simp [e1_def, e2_def, e3_def, e4_def, e5_def, e6_def, e7_def]
 
 /-- Linear equivalence identifying `SimpleMalcev7 R` with `Fin 7 → R`. -/
-def linearEquivFin (R : Type u) [CommRing R] : SimpleMalcev7 R ≃ₗ[R] (Fin 7 → R) where
+@[expose] def linearEquivFin (R : Type u) [CommRing R] : SimpleMalcev7 R ≃ₗ[R] (Fin 7 → R) where
   toFun x := ![x.x1, x.x2, x.x3, x.x4, x.x5, x.x6, x.x7]
   invFun f := ⟨f 0, f 1, f 2, f 3, f 4, f 5, f 6⟩
   left_inv _ := rfl
@@ -226,6 +227,7 @@ def linearEquivFin (R : Type u) [CommRing R] : SimpleMalcev7 R ≃ₗ[R] (Fin 7 
     (linearEquivFin R).symm f = ⟨f 0, f 1, f 2, f 3, f 4, f 5, f 6⟩ := rfl
 
 /-- Standard `Fin 7`-indexed `R`-basis of `SimpleMalcev7 R`. -/
+@[expose]
 noncomputable def basis (R : Type u) [CommRing R] : Module.Basis (Fin 7) R (SimpleMalcev7 R) :=
   (Pi.basisFun R (Fin 7)).map (linearEquivFin R).symm
 
@@ -291,7 +293,7 @@ instance instBracket : Bracket (SimpleMalcev7 R) (SimpleMalcev7 R) where
 
 /-- Canonical embedding of `SimpleMalcev7 R` as the traceless split octonions inside
 `AltMalcev (TauCeti.Octonion R)`. -/
-def toAltOctonion (x : SimpleMalcev7 R) : AltMalcev (TauCeti.Octonion R) :=
+@[expose] def toAltOctonion (x : SimpleMalcev7 R) : AltMalcev (TauCeti.Octonion R) :=
   AltMalcev.of ⟨x.x1, -x.x1, ![x.x2, x.x4, x.x6], ![x.x3, x.x5, x.x7]⟩
 
 theorem toAltOctonion_apply (x : SimpleMalcev7 R) :
@@ -310,7 +312,8 @@ theorem toAltOctonion_injective : Function.Injective (toAltOctonion (R := R)) :=
 theorem toAltOctonion_zero : toAltOctonion (0 : SimpleMalcev7 R) = 0 := by
   rw [toAltOctonion_apply, ← AltMalcev.of_zero]
   congr 1
-  refine TauCeti.Octonion.ext rfl neg_zero ?_ ?_ <;> (ext i; fin_cases i <;> rfl)
+  refine TauCeti.Octonion.ext (SimpleMalcev7.zero_x1) neg_zero ?_ ?_ <;>
+    (ext i; fin_cases i <;> rfl)
 
 theorem toAltOctonion_add (x y : SimpleMalcev7 R) :
     toAltOctonion (x + y) = toAltOctonion x + toAltOctonion y := by
@@ -326,6 +329,7 @@ theorem toAltOctonion_sub (x y : SimpleMalcev7 R) :
 
 theorem toAltOctonion_smul (r : R) (x : SimpleMalcev7 R) :
     toAltOctonion (r • x) = r • toAltOctonion x := by
+  rcases x with ⟨x1, x2, x3, x4, x5, x6, x7⟩
   rw [toAltOctonion_apply, toAltOctonion_apply, ← AltMalcev.of_smul]
   congr 1
   refine TauCeti.Octonion.ext rfl (by simp) ?_ ?_ <;> (ext i; fin_cases i <;> rfl)
@@ -367,6 +371,7 @@ instance instMalcevAlgebra : MalcevAlgebra R (SimpleMalcev7 R) where
   lie_smul _ _ _ := by ext <;> simp <;> ring
 
 /-- Bundled `MalcevHom` embedding `SimpleMalcev7 R` into `AltMalcev (TauCeti.Octonion R)`. -/
+@[expose]
 def toAltOctonionHom : MalcevHom R (SimpleMalcev7 R) (AltMalcev (TauCeti.Octonion R)) where
   toFun := toAltOctonion
   map_add' := toAltOctonion_add
@@ -468,6 +473,7 @@ theorem lie_e7_table :
 is non-Lie whenever `(6 : R) ≠ 0`. -/
 theorem not_lie_jacobian :
     malcevJacobian (e2 : SimpleMalcev7 R) e3 e4 = (6 : R) • e4 := by
+  show malcevJacobian (e2 : SimpleMalcev7 R) e3 e4 = (6 : R) • e4
   ext <;> simp [malcevJacobian_apply, e2_def, e3_def, e4_def]
   norm_num
 
@@ -482,13 +488,15 @@ theorem malcevJacobian_e2_e3_e4_ne_zero (h6 : (6 : R) ≠ 0) :
 
 /-- `SimpleMalcev7 ℂ` is genuinely non-Lie (`malcevJacobian e2 e3 e4 ≠ 0`). -/
 theorem malcevJacobian_e2_e3_e4_ne_zero_complex :
-    malcevJacobian (e2 : SimpleMalcev7 ℂ) e3 e4 ≠ 0 :=
-  malcevJacobian_e2_e3_e4_ne_zero (by norm_num)
+    malcevJacobian (e2 : SimpleMalcev7 ℂ) e3 e4 ≠ 0 := by
+  show malcevJacobian (e2 : SimpleMalcev7 ℂ) e3 e4 ≠ 0
+  exact malcevJacobian_e2_e3_e4_ne_zero (by norm_num)
 
 /-- `SimpleMalcev7 ℚ` is genuinely non-Lie (`malcevJacobian e2 e3 e4 ≠ 0`). -/
 theorem malcevJacobian_e2_e3_e4_ne_zero_rat :
-    malcevJacobian (e2 : SimpleMalcev7 ℚ) e3 e4 ≠ 0 :=
-  malcevJacobian_e2_e3_e4_ne_zero (by norm_num)
+    malcevJacobian (e2 : SimpleMalcev7 ℚ) e3 e4 ≠ 0 := by
+  show malcevJacobian (e2 : SimpleMalcev7 ℚ) e3 e4 ≠ 0
+  exact malcevJacobian_e2_e3_e4_ne_zero (by norm_num)
 
 /-- Whenever `(6 : R) ≠ 0`, `SimpleMalcev7 R` fails the Leibniz (Jacobi) identity. -/
 theorem not_leibniz_lie (h6 : (6 : R) ≠ 0) :
@@ -579,7 +587,7 @@ variable {R : Type u} [CommRing R] [Invertible (2 : R)]
 
 /-- Five-parameter linear operator `goncharovRB α β γ δ μ` on `SimpleMalcev7 R`, defining a
 `(-1)`-weighted Rota–Baxter operator over any commutative ring `R` with `2` invertible. -/
-def goncharovRB (α β γ δ μ : R) : SimpleMalcev7 R →ₗ[R] SimpleMalcev7 R where
+@[expose] def goncharovRB (α β γ δ μ : R) : SimpleMalcev7 R →ₗ[R] SimpleMalcev7 R where
   toFun x :=
     ⟨⅟(2 : R) * x.x1 - α * x.x3 - β * x.x4 - γ * x.x7,
      2 * α * x.x1 - δ * x.x4 + 2 * β * x.x7,
@@ -914,7 +922,7 @@ theorem exists_postMalcevAlgebra_not_satisfiesLiteralPostMalcevFour :
 
 /-- The fourth post-Malcev identity for a binary product `tri` paired with the `lam`-scaled
 bracket `lam • ⁅·, ·⁆` on `SimpleMalcev7 R`. -/
-def SatisfiesScaledPostMalcevFour {R : Type u} [CommRing R] (lam : R)
+@[expose] def SatisfiesScaledPostMalcevFour {R : Type u} [CommRing R] (lam : R)
     (tri : SimpleMalcev7 R → SimpleMalcev7 R → SimpleMalcev7 R) : Prop :=
   ∀ x y z t : SimpleMalcev7 R,
     let s := fun u v ↦ tri u v - tri v u + lam • ⁅u, v⁆

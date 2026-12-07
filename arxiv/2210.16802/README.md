@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2210.16802v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Robust fixed-lag smoothing under model perturbations* by Shenglun Yi and
 Mattia Zorzi (`arXiv:2210.16802v1`, compiled source `Final-FI-D-21-01970.tex`).
 

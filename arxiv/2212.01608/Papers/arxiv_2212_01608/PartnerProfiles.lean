@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bijan Bagchi, Rahul Ghosh, Sauvik Sen,
    "Refractive index profiles for a $\mathcal{PT}$-symmetric optical structure",
-   arXiv:2212.01608 (v1), https://arxiv.org/abs/2212.01608, DOI:
+   arXiv:2212.01608 (v2), https://arxiv.org/abs/2212.01608, DOI:
    https://doi.org/10.1142/S0217732324500822. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Section 3.1 & 3.2: Partner Refractive Index Profiles for $\mathcal{PT}$-Symmetric Waveguides
 
 Formalization of Subsections 3.1 (`Main.tex:254-333`) and 3.2 (`Main.tex:340-392`) of Bagchi,
-Ghosh, and Sen (`arXiv:2212.01608v1`):
+Ghosh, and Sen (`arXiv:2212.01608v2`):
 
 * **Subsection 3.1 (`v(z) = v_0 e^{i\beta z}`)**:
   - Perturbation representation $n^{(+)}(z) = n_0(1 + v_0 e^{i\beta z})$, its optical

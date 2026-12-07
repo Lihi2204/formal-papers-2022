@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gábor Péter Nagy, "Thin Sidon sets and the
-   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v1,
+   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v2,
    https://arxiv.org/abs/2212.05887. Copyright © 2022 Gábor Péter Nagy, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import TauCeti.Algebra.MvPolynomial.Fin.Two
 # Intrinsic Conic Theory in $AG(2, q)$: Discriminant, Trichotomy, and Nucleus
 
 Formalizes the coordinate-free algebraic theory of general affine conics $C : Q(X, Y) = 0$ in
-$AG(2, F)$ over characteristic-two fields (`arXiv:2212.05887v1`, Sections 1 and 5):
+$AG(2, F)$ over characteristic-two fields (`arXiv:2212.05887v2`, Sections 1 and 5):
 * Intrinsic definition of nondegenerate affine conics (`IsAffineConicPoly`) as total-degree-$2$
   absolutely irreducible bivariate polynomials `Q : MvPolynomial (Fin 2) F`, characterized over
   characteristic-$2$ fields by nonvanishing of the Dickson–Pfaffian discriminant

@@ -1,14 +1,16 @@
-# *Deepest nodes in marked ordered trees* (`arXiv:2202.05455v1`)
+# *Deepest nodes in marked ordered trees* (`arXiv:2202.05455v2`)
 
-Lean 4 formalization of Helmut Prodinger, *"Deepest nodes in marked ordered trees"*, `arXiv:2202.05455v1` (`arXiv:2202.05455`, submitted 2022-02-11).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Helmut Prodinger, *"Deepest nodes in marked ordered trees"*, `arXiv:2202.05455v2` (`arXiv:2202.05455`, submitted 2022-02-11).
 
 ## Formalization Notes
 
-The notes below record source discrepancies identified while formalizing Helmut Prodinger, *"Deepest nodes in marked ordered trees"* (`arXiv:2202.05455v1`, `arXiv:2202.05455`, source file `deepest-nodes-trees-paths-paper.tex`).
+The notes below record source discrepancies identified while formalizing Helmut Prodinger, *"Deepest nodes in marked ordered trees"* (`arXiv:2202.05455v2`, `arXiv:2202.05455`, source file `deepest-nodes-trees-paths-paper.tex`).
 
 ### Section 4 (*Asymptotics*, lines 441–450): Omitted $s = 2$ Mellin Pole Residue in the Intermediate Lambert-Series Expansion
 
-- **Source location**: `arXiv:2202.05455v1`, Section 4 (*Asymptotics*, lines 441–450).
+- **Source location**: `arXiv:2202.05455v2`, Section 4 (*Asymptotics*, lines 441–450).
 - **Statement in source**: When approximating $\sum_{k \ge 1} \frac{k q^{3k}}{1 - q^k} = \sum_{k \ge 1} \sum_{j \ge 3} k e^{-kjw}$ ($q = e^{-w}$) via the Mellin transform $\Gamma(s)\zeta(s - 1)\bigl(\zeta(s) - 1 - 2^{-s}\bigr)$, the text computes residues left of $\Re s = \frac{3}{2}$ at $s = 1$ and $s = 0$, obtaining $-\frac{1}{2w} + \frac{5}{24}$ and expanding
   $$\frac{(1 - v^2)^2}{(v + 2)v(2v + 1)}\left(\frac{1}{2\log(q)} + \frac{5}{24}\right) = -\frac{1}{3}(1 - v) - \frac{2}{27}(1 - v)^2 + \cdots,$$
   with constant term $0$ at $v = 1$.
@@ -26,14 +28,14 @@ The notes below record source discrepancies identified while formalizing Helmut 
 - **Title**: *Deepest nodes in marked ordered trees*
 - **Author(s)**: Helmut Prodinger
 - **Copyright**: Copyright © 2022 Helmut Prodinger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.05455 (`arXiv:2202.05455v1`, `arXiv:2202.05455`); arXiv math.CO (2022), submitted 2022-02-11
+- **Source**: https://arxiv.org/abs/2202.05455 (`arXiv:2202.05455v2`, `arXiv:2202.05455`); arXiv math.CO (2022), submitted 2022-02-11
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, constructions, generating function identities (Theorem 1 and derivations in Sections 1–3), combinatorial bijections, singularity expansions, and asymptotic theorems (Section 4, including Theorem 2) of `arXiv:2202.05455v1` (2022-02-11), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the shared `Combinatorics.MarkedOrderedTree` and `Combinatorics.SkewDyckPath` carriers and the `Combinatorics.Analytic.isEquivalent_coeff_of_deltaDomain_real` $\Delta$-domain transfer theorem.
+This formalization covers all definitions, constructions, generating function identities (Theorem 1 and derivations in Sections 1–3), combinatorial bijections, singularity expansions, and asymptotic theorems (Section 4, including Theorem 2) of `arXiv:2202.05455v2` (2022-02-11), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the shared `Combinatorics.MarkedOrderedTree` and `Combinatorics.SkewDyckPath` carriers and the `Combinatorics.Analytic.isEquivalent_coeff_of_deltaDomain_real` $\Delta$-domain transfer theorem.
 
 In Section 4 (*Asymptotics*), the Mellin transform $\Gamma(s)\zeta(s-1)(\zeta(s) - 1 - 2^{-s}) w^{-s}$ has a simple pole at $s = 2$ omitted in the preprint's intermediate expansion around $v = 1$; this shifts the constant term at $v = 1$ from $0$ to $\pi^2 / 6 - 5 / 4 \ne 0$, while leaving the singular $(1 - 5z)^{1/2}$ coefficient $-\sqrt{5}/3$ and Theorem 2 ($\lim_{n \to \infty} \mathrm{avgDeepestNodes}(n) = 5/3$) unaffected. See `## Formalization Notes` for the exact details and formal counterexample.
 

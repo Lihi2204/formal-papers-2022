@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Ben Geloun, Sanjaye Ramgoolam,
-   "Kronecker coefficients from algebras of bi-partite ribbon graphs", arXiv:2211.02544 (v1),
+   "Kronecker coefficients from algebras of bi-partite ribbon graphs", arXiv:2211.02544 (v2),
    https://arxiv.org/abs/2211.02544, DOI: https://doi.org/10.1140/epjs/s11734-023-00850-4.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import TauCeti.LinearAlgebra.Dimension.DirectSum
 
 This module formalizes the spectral block projections on the bi-partite ribbon graph algebra
 $\mathcal{K}(n)$, the stacked integer matrix $\mathcal{L}_{R_1, R_2, R_3}$, the involution $S$
-and its $\pm 1$ eigenspaces, and the singlet/pair decomposition (`arXiv:2211.02544v1`, end of
+and its $\pm 1$ eigenspaces, and the singlet/pair decomposition (`arXiv:2211.02544v2`, end of
 Section 3 and Section 4, under standard Lean axioms).
 
 ## Main declarations
@@ -55,11 +55,11 @@ Section 3 and Section 4, under standard Lean axioms).
 ## Source correspondence
 
 * Equations `VR1R2R3`, `stack`, `Xv`, `dim-`, `dim+sing`, and `sumsinglets` in
-  `arXiv:2211.02544v1` (Section 3.3 and Section 4).
+  `arXiv:2211.02544v2` (Section 3.3 and Section 4).
 
 ## Formalization Notes
 
-* Equation `dim+sing` in `arXiv:2211.02544v1` omits the intersection dimension term when
+* Equation `dim+sing` in `arXiv:2211.02544v2` omits the intersection dimension term when
   projecting `pairsPlusSubspace` and `singletsSubspace` by $P^{R_1, R_2, R_3}$; the sharp identity
   is formalized via Grassmann's formula in `finrank_fourierBlockPlus_add_inf`.
 -/

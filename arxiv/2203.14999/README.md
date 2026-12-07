@@ -1,6 +1,8 @@
-# Partial Skew Motzkin Paths (`arXiv:2203.14999v1`)
+# Partial Skew Motzkin Paths (`arXiv:2203.14999v2`)
 
-Lean 4 formalization of Helmut Prodinger, *Partial Skew Motzkin Paths* (`arXiv:2203.14999v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Helmut Prodinger, *Partial Skew Motzkin Paths* (`arXiv:2203.14999v2`).
 
 All definitions, identities, generating functions, exact coefficient tables, singularity expansions,
 and asymptotic theorems across Sections 1–5 are proved under standard Lean axioms (`propext`,
@@ -71,21 +73,21 @@ $F(u)+G(u)+H(u)+K(u)$ at `main.tex:304, 308` is formalized with the intended arg
 - **Title**: *Partial Skew Motzkin Paths*
 - **Author(s)**: Helmut Prodinger
 - **Copyright**: Copyright © 2022 Helmut Prodinger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.14999 (`arXiv:2203.14999v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2203.14999 (`arXiv:2203.14999v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-During formalization of Helmut Prodinger, *Partial Skew Motzkin Paths* (`arXiv:2203.14999v1`,
+During formalization of Helmut Prodinger, *Partial Skew Motzkin Paths* (`arXiv:2203.14999v2`,
 `main.tex`), four minor typographical discrepancies in displayed
 intermediate equations were identified, formally refuted under standard Lean axioms, and repaired
 with all downstream results proved in full.
 
 ### 1. Fourth bivariate functional equation in Section 2 (`main.tex:241`)
 
-- **Printed statement (`arXiv:2203.14999v1`, `main.tex:241`)**:
+- **Printed statement (`arXiv:2203.14999v2`, `main.tex:241`)**:
   $$u K(u) = z G(u) + z H(u) + K(u) - z g_0 + z h_0 + z k_0.$$
 - **Discrepancy**: The factor $z$ before $K(u)$ is omitted, and the signs of $z h_0$ and $z k_0$
   are positive rather than negative. Multiplying the recurrence
@@ -100,7 +102,7 @@ with all downstream results proved in full.
 
 ### 2. Numerator $\mathscr{K}$ of the rational form in Section 2 (`main.tex:256-257`)
 
-- **Printed statement (`arXiv:2203.14999v1`, `main.tex:248, 256-257`)**:
+- **Printed statement (`arXiv:2203.14999v2`, `main.tex:248, 256-257`)**:
   $$(2z - u + zu - z^2 u + z u^2 - z^3 - z^3 u) K(u) = \mathscr{K},$$
   with $\mathscr{K} = z g_0 - z^3 - z^2 g_0 - z^2 h_0 + z k_0 - z^2 k_0 - z^3 g_0 - z^3 h_0 - z^3 k_0$.
 - **Discrepancy**: Three terms $+ z h_0 - z^2 - z^2 u (g_0 + h_0 + k_0)$ are missing from
@@ -117,7 +119,7 @@ with all downstream results proved in full.
 
 ### 3. Fourth bivariate functional equation in Section 3 (`main.tex:344`)
 
-- **Printed statement (`arXiv:2203.14999v1`, `main.tex:344`)**:
+- **Printed statement (`arXiv:2203.14999v2`, `main.tex:344`)**:
   $$u K(u) = z w G(u) + z w H(u) + z w K(u) - z w g_0 + z w h_0 + z w k_0.$$
 - **Discrepancy**: As in Section 2, the signs on $z w h_0$ and $z w k_0$ are reversed; summing
   $k_j = z w (g_{j+1} + h_{j+1} + k_{j+1})$ (`main.tex:337`) against $u^{j+1}$ gives
@@ -130,7 +132,7 @@ with all downstream results proved in full.
 
 ### 4. Denominator of the weighted closed form in Section 3 (`main.tex:349`)
 
-- **Printed statement (`arXiv:2203.14999v1`, `main.tex:348-349`)**:
+- **Printed statement (`arXiv:2203.14999v2`, `main.tex:348-349`)**:
   $$1 + g_0 + h_0 + k_0 = \frac{-z w + u_2}{z(1 + w t)}.$$
 - **Discrepancy**: A factor of $z$ is missing from the term $w t$ in the denominator; the exact
   closed form matching both the recurrence system and the printed expansion at `main.tex:350` is

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zaiwei Chen, John Paul Clarke, Siva Theja
    Maguluri, "Target Network and Truncation Overcome The Deadly Triad in $Q$-Learning",
-   arXiv:2203.02628 (v1), https://arxiv.org/abs/2203.02628. Original paper copyright (c) 2022
+   arXiv:2203.02628 (v2), https://arxiv.org/abs/2203.02628. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 Triple Markov chain $Y_k = (S_k, A_k, S_{k+1})$, trajectory block conditioning ($S_0 = S_K$),
 Algorithms 1–5, semi-gradient QLFA, empirical FQI, Proposition 4.2, and rational errata
 counterexample for *Target Network and Truncation Overcome the Deadly Triad in $Q$-learning*
-(`arXiv:2203.02628v1`, Zaiwei Chen, John-Paul Clarke, Siva Theja Maguluri), under standard Lean
+(`arXiv:2203.02628v2`, Zaiwei Chen, John-Paul Clarke, Siva Theja Maguluri), under standard Lean
 axioms. Source erratum: Proposition 4.2 bounds the outer-loop error
 via `subspaceApproxError` over $\mathcal{W} \cap B_r$ even though $\hat{Q}_t$ can exit
 $\mathcal{W}$ (`outerLoopRecurrence_subspaceApproxError_counterexample`, and see

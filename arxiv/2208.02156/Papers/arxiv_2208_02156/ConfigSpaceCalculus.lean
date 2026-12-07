@@ -52,7 +52,7 @@ Corresponds to the configuration-space calculus underlying Section 2 of
 None in Section 2.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Topology
 open scoped InnerProductSpace Real
@@ -73,6 +73,7 @@ abbrev ConfigL2Space (N : ℕ) : Type :=
 
 /-- The standard unit coordinate vector $e_{(n, a)} \in \mathrm{ConfigSpace}(N)$ for particle
 $n \in \mathrm{Fin}\,N$ and spatial axis $a \in \mathrm{Fin}\,3$. -/
+@[expose]
 noncomputable def coordVec (N : ℕ) (n : Fin N) (a : Fin 3) : ConfigSpace N :=
   WithLp.toLp 2 (fun m ↦ if m = n then EuclideanSpace.single a (1 : ℝ) else 0)
 
@@ -137,6 +138,7 @@ lemma eq_sum_coordVec {N : ℕ} (x : ConfigSpace N) :
 
 /-- The partial derivative $\partial_A f(x) = \partial f(x) / \partial x^{(n,a)}$ along the $(n, a)$
 coordinate direction in $\mathrm{ConfigSpace}(N)$, defined via the Fréchet derivative `fderiv ℝ`. -/
+@[expose]
 noncomputable def partialDeriv {N : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (f : ConfigSpace N → F) (n : Fin N) (a : Fin 3) (x : ConfigSpace N) : F :=
   fderiv ℝ f x (coordVec N n a)
@@ -184,6 +186,7 @@ lemma partialDeriv_ofReal {N : ℕ} {f : ConfigSpace N → ℝ} {x : ConfigSpace
 
 /-- The $3$-vector spatial gradient $\nabla_n f(x) \in \mathbb{R}^3$ of a scalar function
 $f : \mathrm{ConfigSpace}(N) \to \mathbb{R}$ with respect to the coordinates of particle $n$. -/
+@[expose]
 noncomputable def particleGrad {N : ℕ} (f : ConfigSpace N → ℝ) (n : Fin N)
     (x : ConfigSpace N) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (fun a : Fin 3 ↦ partialDeriv f n a x)
@@ -217,6 +220,7 @@ lemma norm_sq_particleGrad {N : ℕ} (f : ConfigSpace N → ℝ) (n : Fin N) (x 
 
 /-- The $n$-particle spatial Laplacian $\nabla_n^2 f(x) = \sum_{a=0}^2 \partial_{(n,a)}^2 f(x)$
 on $\mathrm{ConfigSpace}(N)$. -/
+@[expose]
 noncomputable def particleLaplacian {N : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (f : ConfigSpace N → F) (n : Fin N) (x : ConfigSpace N) : F :=
   ∑ a : Fin 3, partialDeriv (fun y ↦ partialDeriv f n a y) n a x
@@ -230,6 +234,7 @@ lemma particleLaplacian_def {N : ℕ} {F : Type*} [NormedAddCommGroup F] [Normed
 /-- The configuration-space divergence
 $\partial_A J^A(x) = \sum_{n,a} \partial_{(n,a)} J^{(n,a)}(x)$
 of a vector field $J : \mathrm{ConfigSpace}(N) \to \mathrm{ConfigSpace}(N)$. -/
+@[expose]
 noncomputable def configDiv {N : ℕ} (J : ConfigSpace N → ConfigSpace N) (x : ConfigSpace N) : ℝ :=
   ∑ n : Fin N, ∑ a : Fin 3, (partialDeriv J n a x) n a
 

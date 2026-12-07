@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, Samir Ahmad Wagay,
    "Realization of zero-divisor graphs of finite commutative rings as threshold graphs",
-   arXiv:2203.14217v1, https://arxiv.org/abs/2203.14217. Original paper copyright (c) 2022 the
+   arXiv:2203.14217v2, https://arxiv.org/abs/2203.14217. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 
 Formalization of Sections 1 and 2.1 of Rameez Raja and Samir Ahmad Wagay,
 *Realization of zero-divisor graphs of finite commutative rings as threshold graphs*
-(`arXiv:2203.14217v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2203.14217v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. Beck's zero-divisor graph: universal `0`, connectivity, `1 ≤ eccent ≤ 2`, `radius = 1`,
    `diam ≤ 2`, star structure under `NoZeroDivisors`, and finite-field threshold star `K_{1,q-1}`.
 2. Equitable partition matrix Eq. `(1)`, Figure 1 threshold graph `0^4 1^3 0^2 1`, its 4-part

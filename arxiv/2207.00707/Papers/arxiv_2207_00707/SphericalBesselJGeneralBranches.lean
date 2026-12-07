@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 General-order branch partition and numerical Table 4 enclosures for `j_n(x)`
 (`Real.sphericalBesselJ n`) in Section 3 (`sec:SolvableViajn`, lines 707–944) of
-`arXiv:2207.00707v1`:
+`arXiv:2207.00707v4`:
 
 1. **Cylindrical Bessel identity recall (TeX L940)**:
    `j_n(x) = √(π / (2 * x)) * J_{n + 1/2}(x)` for `x > 0`.

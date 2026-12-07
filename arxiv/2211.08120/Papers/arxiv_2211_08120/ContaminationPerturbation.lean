@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Igor V. Kravchenko,
    Michiel E. Hochstenbach, M. Rosário Oliveira, "On the trace ratio method and Fisher's
-   discriminant analysis for robust multigroup classification", arXiv:2211.08120v1,
+   discriminant analysis for robust multigroup classification", arXiv:2211.08120v2,
    https://arxiv.org/abs/2211.08120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Perturbation Analysis of Trace Ratio under Single-Class Contamination
 
-This module formalizes Section 3.2 (`subsec:Perturbation`) of `arXiv:2211.08120v1` under standard
+This module formalizes Section 3.2 (`subsec:Perturbation`) of `arXiv:2211.08120v2` under standard
 Lean axioms inside `namespace Papers.«arxiv-2211.08120»`:
 
 1. **General trace-ratio perturbation theorem and spectral bounds**: paper-level statements of
@@ -63,7 +63,7 @@ Lean axioms inside `namespace Papers.«arxiv-2211.08120»`:
 
 ## Source correspondence
 
-From `arXiv:2211.08120v1` (`RobTRatios_v2.tex`, Section 3.2, lines 766–829):
+From `arXiv:2211.08120v2` (`RobTRatios_v2.tex`, Section 3.2, lines 766–829):
 
 * `\label{thm:pert}` (Zhang–Yang Thm. 4.1): `thm_pert_symm`, `thm_pert_posSemidef`,
   `errata_thm_pert_indefinite_B_counterexample`, `spectralNorm_orthonormalProjMat_sub_le_one`,

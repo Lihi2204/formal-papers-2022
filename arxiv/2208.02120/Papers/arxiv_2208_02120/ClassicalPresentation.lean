@@ -10,7 +10,7 @@ import Mathlib.Tactic.Group
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Namanya, "Pure braid group
-   presentations via longest elements", arXiv:2208.02120v1, https://arxiv.org/abs/2208.02120,
+   presentations via longest elements", arXiv:2208.02120v3, https://arxiv.org/abs/2208.02120,
    DOI: https://doi.org/10.1016/j.jalgebra.2023.02.033. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Group
 This module formalizes the classical Artin–Fadell–Van Buskirk presentation of the pure braid group
 `PB_{A_n} = pureSubgroup (n + 1)` on generators `A_{i,j} = A_{j,i} = σ_{i,j}^2` (`1 ≤ i < j ≤
 n + 1`) and the five families of conjugation relations `R_1`, following Section 2.1 of Caroline
-Namanya, *Pure braid group presentations via longest elements* (`arXiv:2208.02120v1`).
+Namanya, *Pure braid group presentations via longest elements* (`arXiv:2208.02120v3`).
 
 We construct the presented group `ClassicalGroup n`, prove that the Artin pure braid generators
 `artinPureGen n i j` satisfy all five relations of `R_1`, and establish the group isomorphism

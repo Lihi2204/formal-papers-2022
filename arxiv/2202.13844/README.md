@@ -1,5 +1,7 @@
 # All Graphs with at Most 8 Nodes are 2-interval-PCGs (`arXiv:2202.13844v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, corollaries, witness trees, and Appendix integer linear programming (ILP) characterization of `arXiv:2202.13844v4` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

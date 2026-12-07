@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "On the Fragility of the
-   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v1),
+   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v4),
    https://arxiv.org/abs/2203.10595, DOI: https://doi.org/10.1016/j.jmateco.2024.102940.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 # Benveniste–Scheinkman Differentiability at Interior Initial Consumption
 
 Proof of the interior-consumption envelope formula for the value function $\bar{V}$ in Appendix
-Subsection B.2 of Hosoya (`arXiv:2203.10595v1`): if $(k^*, c^*)$ is optimal from $x > 0$ with
+Subsection B.2 of Hosoya (`arXiv:2203.10595v4`): if $(k^*, c^*)$ is optimal from $x > 0$ with
 continuous consumption and $c^*(0) > 0$, then $\bar{V}$ is differentiable at $x$ with derivative
 $(u \circ \mathrm{toReal})'(c^*(0))$.
 
@@ -43,7 +43,7 @@ $(u \circ \mathrm{toReal})'(c^*(0))$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.10595v1`):
+* `main.tex` (`arXiv:2203.10595v4`):
   Appendix Subsection B.2 (Benveniste--Scheinkman perturbation argument).
 
 ## Formalization Notes

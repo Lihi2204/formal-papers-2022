@@ -19,8 +19,8 @@ import Mathlib.Analysis.InnerProductSpace.Orthonormal
 /-!
 # Two-Projector Norm Bound
 
-This module formalizes Lemma 3 (`\label{lem:PQUB}`, Eq. `\label{eq:PQUB}`) and its proof in
-Appendix A of Zhu, Li, and Chen (`arXiv:2206.15292v1`): for any two
+This module formalizes Lemma 3 (`EVGS.tex:724-730`) and its proof in
+Appendix A (`EVGS.tex:1883-1975`) of Zhu, Li, and Chen (`arXiv:2206.15292v3`): for any two
 orthogonal projectors `P` and `Q` on a finite-dimensional complex Hilbert space `H` and any vector
 `ψ : H`,
 `‖P ((1 - Q) ψ)‖ ≤ ‖P ψ‖ + s * ‖Q ψ‖`,
@@ -42,8 +42,7 @@ where `s = nonUnitSingularBound P Q` is the largest singular value of `P * Q` st
 
 ## Source correspondence
 
-- `\label{lem:PQUB}`, `\label{eq:sjtilde}`
-  (`EVGS.tex`): `nonUnitSingularBound`,
+- Lemma 3 (`EVGS.tex:724-730`) and Appendix A (`EVGS.tex:1927`): `nonUnitSingularBound`,
   `nonUnitSingularBound_nonneg`, `nonUnitSingularBound_symm`, `nonUnitSingularBound_le_norm_mul`,
   `nonUnitSingularBound_lt_one`, `nonUnitSingularBound_eq_sSup_singularValues`,
   `norm_proj_mul_one_sub_le`.

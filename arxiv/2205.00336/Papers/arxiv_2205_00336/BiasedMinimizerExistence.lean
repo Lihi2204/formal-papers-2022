@@ -49,8 +49,7 @@ and automatic `AEStronglyMeasurable` regularity of exact `IsBiasedD0Minimizer` a
 
 ## Source correspondence
 
-Supports `\eqref{eq-estimator0}`, Theorem `\ref{thrm-pwc-rate}`, and Corollary
-`\ref{corollary-pwc-rate}` in `paper.tex` (lines 289–349) and
+Supports Eq. (14), Theorem 4, and Corollary 1 in `paper.tex` (lines 289–349) and
 `supplement.tex` (lines 714–960).
 
 ## Formalization Notes

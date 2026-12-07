@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,15 +11,17 @@ module
    README.md.
 -/
 
+public import PaperLib.Probability.StochasticGeometry.VoronoiTessellation
 public import Papers.arxiv_2207_14152.OverlapMeasure
 public import Papers.arxiv_2207_14152.IntervalQuantization
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Papers.arxiv_2207_14152.Basic
 
 /-!
 # General-$n$ Optimal Quantizers and Distortion Formulas ($n \ge 5$)
 
-This module formalizes Propositions 4.1, 4.2, and 4.3 from Section 4 of `arXiv:2207.14152`: for
+This module formalizes Propositions 4.1, 4.2, and 4.3 from Section 4 of `arXiv:2207.14152v2`: for
 any symmetric centroidal codebook
 $\alpha$ for `overlapUniformMeasure (1 / 2)` with $k$ left sites in $(0, 1/2]$ and $m$ sites in
 $(1/2, 3/4)$ (with $3/4 \in \alpha$ when $n$ is odd), every uniform block reduces to
@@ -36,16 +38,16 @@ $1/2 \le (a_k + b_1)/2$.
 - `condExp_overlapHalf_Icc_left`, `condExp_overlapHalf_Icc_right`, `condExp_overlapHalf_Icc`:
   exact conditional expectations of `overlapUniformMeasure (1 / 2)` on subintervals of $[0, 3/4]$.
 - `critEqV1Even`, `critEqV1Odd`, `critEqV2Even`, `critEqV2Odd`: critical-point boundary equations.
-- `prop71_even`, `prop71_odd`: Proposition 4.1 (`\label{prop71}`, $k \ge 2$, $m = 1$).
-- `prop72_even`, `prop72_odd`: Proposition 4.2 (`\label{prop72}`, $k = 1$, $m \ge 2$).
-- `prop73_even`, `prop73_odd`: Proposition 4.3 (`\label{prop73}`, $k \ge 2$, $m \ge 2$).
+- `prop71_even`, `prop71_odd`: Proposition 4.1 (lines 720–761, $k \ge 2$, $m = 1$).
+- `prop72_even`, `prop72_odd`: Proposition 4.2 (lines 762–803, $k = 1$, $m \ge 2$).
+- `prop73_even`, `prop73_odd`: Proposition 4.3 (lines 805–846, $k \ge 2$, $m \ge 2$).
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4: `prop71_even`, `prop71_odd`.
-  - Section 4: `prop72_even`, `prop72_odd`.
-  - Section 4: `prop73_even`, `prop73_odd`.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 4 (Proposition 4.1, lines 720–761): `prop71_even`, `prop71_odd`.
+  - Section 4 (Proposition 4.2, lines 762–803): `prop72_even`, `prop72_odd`.
+  - Section 4 (Proposition 4.3, lines 805–846): `prop73_even`, `prop73_odd`.
 
 ## Formalization Notes
 
@@ -501,7 +503,7 @@ private lemma distortionError_overlapHalf_of_symm {α : Finset ℝ}
     distortionError (overlapUniformMeasure (1 / 2)) α =
       2 * ((1 / 2) * (∫ x in (0 : ℝ)..(1 / 2), minSqDist α x) +
         (∫ x in (1 / 2 : ℝ)..(3 / 4), minSqDist α x)) := by
-  rw [distortionError_def,
+  rw [distortionError_eq_integral_minSqDist,
     integral_overlapUniformMeasure (by norm_num) (by norm_num) (continuous_minSqDist α),
     integral_split_minSqDist α (1 / 2) (3 / 4) 1]
   have href (u v : ℝ) : ∫ x in (3 / 2 - v)..(3 / 2 - u), minSqDist α x =
@@ -572,8 +574,9 @@ private lemma integral_minSqDist_uniform_eq {L R t : ℝ} (hLR : L < R) (ht : 0 
     t * (∫ x in L..R, minSqDist (uniformIntervalCodebook L R r) x) =
       (R - L) ^ 3 * t / (12 * (r : ℝ) ^ 2) := by
   have h1 := (prop55_unnormalized hLR ht hr).1
-  rwa [distortionError_def, integral_smul_measure, ENNReal.toReal_ofReal ht.le, smul_eq_mul,
-    setIntegral_congr_set Ioc_ae_eq_Icc.symm, ← intervalIntegral.integral_of_le hLR.le] at h1
+  rwa [distortionError_eq_integral_minSqDist, integral_smul_measure, ENNReal.toReal_ofReal ht.le,
+    smul_eq_mul, setIntegral_congr_set Ioc_ae_eq_Icc.symm,
+    ← intervalIntegral.integral_of_le hLR.le] at h1
 
 private lemma integral_minSqDist_rightEndpoint_eq {L R : ℝ} (hLR : L < R)
     {r : ℕ} (hr : 1 ≤ r) :
@@ -581,9 +584,9 @@ private lemma integral_minSqDist_rightEndpoint_eq {L R : ℝ} (hLR : L < R)
       (R - (L + (R - L) / (2 * (r : ℝ) + 1))) ^ 3 / (12 * (r : ℝ) ^ 2) +
         (1 / 3) * ((L + (R - L) / (2 * (r : ℝ) + 1)) - L) ^ 3 := by
   have h := prop56_unnormalized hLR zero_lt_one r; have h1 := h.1
-  rw [distortionError_def, integral_smul_measure, ENNReal.toReal_ofReal zero_le_one, smul_eq_mul,
-    one_mul, setIntegral_congr_set Ioc_ae_eq_Icc.symm,
-    ← intervalIntegral.integral_of_le hLR.le] at h1
+  rw [distortionError_eq_integral_minSqDist, integral_smul_measure,
+    ENNReal.toReal_ofReal zero_le_one, smul_eq_mul, one_mul,
+    setIntegral_congr_set Ioc_ae_eq_Icc.symm, ← intervalIntegral.integral_of_le hLR.le] at h1
   rw [h1, h.2.1 hr]; ring
 
 private lemma chain_progression {r : ℕ} (hr : 1 ≤ r) (L : ℝ) (c : Fin r → ℝ)
@@ -1147,10 +1150,11 @@ private lemma right_V1_ge_two_odd {k m : ℕ} (hk : 1 ≤ k) (hm : 2 ≤ m) {α 
 
 /-! ### Proposition 4.1: $k \ge 2$ and $m = 1$ -/
 
-/-- **Proposition 4.1 (`\label{prop71}`, even $n = 2k + 2$)**: For a symmetric centroidal codebook
-with $k \ge 2$ sites in $(0, 1/2]$ and $m = 1$ site $b_1 \in (1/2, 3/4)$ ($3/4 \notin \alpha$),
-both cases $(a_k + b_1)/2 \le 1/2$ and $1/2 \le (a_k + b_1)/2$ yield the exact site formulas,
-centroid equations, and quantization errors `V1Even k 1 aₖ b₁ (3/4)`, `V2Even k 1 aPrev aₖ b₁`. -/
+/-- **Proposition 4.1 (`08.02.2025.Overlap_mixed_distribution.tex:720-761`, even $n = 2k + 2$)**:
+For a symmetric centroidal codebook with $k \ge 2$ sites in $(0, 1/2]$ and $m = 1$ site
+$b_1 \in (1/2, 3/4)$ ($3/4 \notin \alpha$), both cases $(a_k + b_1)/2 \le 1/2$ and
+$1/2 \le (a_k + b_1)/2$ yield the exact site formulas, centroid equations, and quantization errors
+`V1Even k 1 aₖ b₁ (3/4)`, `V2Even k 1 aPrev aₖ b₁`. -/
 theorem prop71_even {k : ℕ} (hk : 2 ≤ k) {α : Finset ℝ} {a : Fin k → ℝ} {b₁ : ℝ}
     (hsplit : IsSymmSplitEven α a (fun _ : Fin 1 ↦ b₁))
     (hcent : ∀ c ∈ α,
@@ -1208,10 +1212,10 @@ theorem prop71_even {k : ℕ} (hk : 2 ≤ k) {α : Finset ℝ} {a : Fin k → �
         integral_split_minSqDist α (1 / 2) ((aₖ + b₁) / 2) (3 / 4), hintL2, hintR, V2Even_def]
       simp only [hnotk, ↓reduceIte]; ring
 
-/-- **Proposition 4.1 (`\label{prop71}`, odd $n = 2k + 3$)**: For a symmetric centroidal codebook
-with $k \ge 2$ sites in $(0, 1/2]$, $m = 1$ site $b_1 \in (1/2, 3/4)$, and $3/4 \in \alpha$,
-both cases yield the exact site formulas, centroid equations, and quantization errors
-`V1Odd k 1 aₖ b₁ (3/4)` and `V2Odd k 1 aPrev aₖ b₁`. -/
+/-- **Proposition 4.1 (`08.02.2025.Overlap_mixed_distribution.tex:720-761`, odd $n = 2k + 3$)**:
+For a symmetric centroidal codebook with $k \ge 2$ sites in $(0, 1/2]$, $m = 1$ site
+$b_1 \in (1/2, 3/4)$, and $3/4 \in \alpha$, both cases yield the exact site formulas, centroid
+equations, and quantization errors `V1Odd k 1 aₖ b₁ (3/4)` and `V2Odd k 1 aPrev aₖ b₁`. -/
 theorem prop71_odd {k : ℕ} (hk : 2 ≤ k) {α : Finset ℝ} {a : Fin k → ℝ} {b₁ : ℝ}
     (hsplit : IsSymmSplitOdd α a (fun _ : Fin 1 ↦ b₁))
     (hcent : ∀ c ∈ α,
@@ -1281,10 +1285,10 @@ theorem prop71_odd {k : ℕ} (hk : 2 ≤ k) {α : Finset ℝ} {a : Fin k → ℝ
 
 /-! ### Proposition 4.2: $k = 1$ and $m \ge 2$ -/
 
-/-- **Proposition 4.2 (`\label{prop72}`, even $n = 2m + 2$)**: For a symmetric centroidal codebook
-with $k = 1$ site $a_1 \in (0, 1/2]$ and $m \ge 2$ sites in $(1/2, 3/4)$ ($3/4 \notin \alpha$),
-both cases yield the exact site formulas, centroid equations, and quantization errors
-`V1Even 1 m a₁ b₁ b₂` and `V2Even 1 m 0 a₁ b₁`. -/
+/-- **Proposition 4.2 (`08.02.2025.Overlap_mixed_distribution.tex:762-803`, even $n = 2m + 2$)**:
+For a symmetric centroidal codebook with $k = 1$ site $a_1 \in (0, 1/2]$ and $m \ge 2$ sites in
+$(1/2, 3/4)$ ($3/4 \notin \alpha$), both cases yield the exact site formulas, centroid equations,
+and quantization errors `V1Even 1 m a₁ b₁ b₂` and `V2Even 1 m 0 a₁ b₁`. -/
 theorem prop72_even {m : ℕ} (hm : 2 ≤ m) {α : Finset ℝ} {a₁ : ℝ} {b : Fin m → ℝ}
     (hsplit : IsSymmSplitEven α (fun _ : Fin 1 ↦ a₁) b)
     (hcent : ∀ c ∈ α,
@@ -1327,10 +1331,10 @@ theorem prop72_even {m : ℕ} (hm : 2 ≤ m) {α : Finset ℝ} {a₁ : ℝ} {b :
         integral_split_minSqDist α (1 / 2) ((a₁ + b₁) / 2) (3 / 4), hintL2, hintR, V2Even_def]
       simp only [le_refl, ↓reduceIte]; ring
 
-/-- **Proposition 4.2 (`\label{prop72}`, odd $n = 2m + 3$)**: For a symmetric centroidal codebook
-with $k = 1$ site $a_1 \in (0, 1/2]$, $m \ge 2$ sites in $(1/2, 3/4)$, and $3/4 \in \alpha$,
-both cases yield the exact site formulas, centroid equations, and quantization errors
-`V1Odd 1 m a₁ b₁ b₂` and `V2Odd 1 m 0 a₁ b₁`. -/
+/-- **Proposition 4.2 (`08.02.2025.Overlap_mixed_distribution.tex:762-803`, odd $n = 2m + 3$)**:
+For a symmetric centroidal codebook with $k = 1$ site $a_1 \in (0, 1/2]$, $m \ge 2$ sites in
+$(1/2, 3/4)$, and $3/4 \in \alpha$, both cases yield the exact site formulas, centroid equations,
+and quantization errors `V1Odd 1 m a₁ b₁ b₂` and `V2Odd 1 m 0 a₁ b₁`. -/
 theorem prop72_odd {m : ℕ} (hm : 2 ≤ m) {α : Finset ℝ} {a₁ : ℝ} {b : Fin m → ℝ}
     (hsplit : IsSymmSplitOdd α (fun _ : Fin 1 ↦ a₁) b)
     (hcent : ∀ c ∈ α,
@@ -1376,10 +1380,10 @@ theorem prop72_odd {m : ℕ} (hm : 2 ≤ m) {α : Finset ℝ} {a₁ : ℝ} {b : 
 
 /-! ### Proposition 4.3: $k \ge 2$ and $m \ge 2$ -/
 
-/-- **Proposition 4.3 (`\label{prop73}`, even $n = 2(k + m)$)**: For a symmetric centroidal
-codebook with $k \ge 2$ sites in $(0, 1/2]$, $m \ge 2$ sites in $(1/2, 3/4)$ ($3/4 \notin \alpha$),
-both cases yield the exact site formulas, centroid equations, and quantization errors
-`V1Even k m aₖ b₁ b₂` and `V2Even k m aPrev aₖ b₁`. -/
+/-- **Proposition 4.3 (`08.02.2025.Overlap_mixed_distribution.tex:805-846`, even $n = 2(k + m)$)**:
+For a symmetric centroidal codebook with $k \ge 2$ sites in $(0, 1/2]$, $m \ge 2$ sites in
+$(1/2, 3/4)$ ($3/4 \notin \alpha$), both cases yield the exact site formulas, centroid equations,
+and quantization errors `V1Even k m aₖ b₁ b₂` and `V2Even k m aPrev aₖ b₁`. -/
 theorem prop73_even {k m : ℕ} (hk : 2 ≤ k) (hm : 2 ≤ m) {α : Finset ℝ}
     {a : Fin k → ℝ} {b : Fin m → ℝ} (hsplit : IsSymmSplitEven α a b)
     (hcent : ∀ c ∈ α,
@@ -1426,10 +1430,10 @@ theorem prop73_even {k m : ℕ} (hk : 2 ≤ k) (hm : 2 ≤ m) {α : Finset ℝ}
         integral_split_minSqDist α (1 / 2) ((aₖ + b₁) / 2) (3 / 4), hintL2, hintR, V2Even_def]
       simp only [hnotk, ↓reduceIte]; ring
 
-/-- **Proposition 4.3 (`\label{prop73}`, odd $n = 2(k + m) + 1$)**: For a symmetric centroidal
-codebook with $k \ge 2$ sites in $(0, 1/2]$, $m \ge 2$ sites in $(1/2, 3/4)$, and $3/4 \in \alpha$,
-both cases yield the exact site formulas, centroid equations, and quantization errors
-`V1Odd k m aₖ b₁ b₂` and `V2Odd k m aPrev aₖ b₁`. -/
+/-- **Proposition 4.3 (`08.02.2025.Overlap_mixed_distribution.tex:805-846`, odd
+$n = 2(k + m) + 1$)**: For a symmetric centroidal codebook with $k \ge 2$ sites in $(0, 1/2]$,
+$m \ge 2$ sites in $(1/2, 3/4)$, and $3/4 \in \alpha$, both cases yield the exact site formulas,
+centroid equations, and quantization errors `V1Odd k m aₖ b₁ b₂` and `V2Odd k m aPrev aₖ b₁`. -/
 theorem prop73_odd {k m : ℕ} (hk : 2 ≤ k) (hm : 2 ≤ m) {α : Finset ℝ}
     {a : Fin k → ℝ} {b : Fin m → ℝ} (hsplit : IsSymmSplitOdd α a b)
     (hcent : ∀ c ∈ α,

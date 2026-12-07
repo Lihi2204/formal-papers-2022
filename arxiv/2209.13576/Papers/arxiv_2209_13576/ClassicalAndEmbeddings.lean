@@ -362,42 +362,39 @@ variable {n : ℕ} {X Y : Type*} [NormedAddCommGroup Y] {Λ Λ' : Set (Euclidean
 theorem levitanAlmostPeriodic_of_continuous_embedding
     (hsub : ∀ K (hK : IsCompactInter Λ K) {g : ↥(K ∩ Λ) → ℝ≥0},
       g ∈ (P K hK).carrier → g ∈ (supContinuousPseudometric Λ K).carrier)
-    (hbound : ∀ K (hK : IsCompactInter Λ K), ∃ cK : ℝ, 0 < cK ∧
+    (hcont : ∀ K (hK : IsCompactInter Λ K), ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
       ∀ {g : ↥(K ∩ Λ) → ℝ≥0} (hg : g ∈ (P K hK).carrier),
-        pseudonorm (supContinuousPseudometric Λ K) g (hsub K hK hg) ≤
-          cK * pseudonorm (P K hK) g hg)
+        pseudonorm (P K hK) g hg ≤ δ →
+          pseudonorm (supContinuousPseudometric Λ K) g (hsub K hK hg) ≤ ε)
     (hF : IsLevitanAlmostPeriodic Λ Λ' φ 𝔽 ℬ ρ P F) :
     IsLevitanAlmostPeriodic Λ Λ' φ 𝔽 ℬ ρ (fun K _ ↦ supContinuousPseudometric Λ K) F := by
   refine isLevitanAlmostPeriodic_iff.mpr fun B hB ε hε K hK ↦ ?_
-  rcases hbound K hK with ⟨cK, hcK, hle⟩
-  rcases isLevitanAlmostPeriodic_iff.mp hF B hB (ε / cK) (div_pos hε hcK) K hK with ⟨l, hl, hτ⟩
+  rcases hcont K hK ε hε with ⟨δ, hδ, hle⟩
+  rcases isLevitanAlmostPeriodic_iff.mp hF B hB δ hδ K hK with ⟨l, hl, hτ⟩
   refine ⟨l, hl, fun t₀ ht₀ ↦ ?_⟩; rcases hτ t₀ ht₀ with ⟨τ, hτmem, y, hy, hmem, hsup⟩
   refine ⟨τ, hτmem, y, hy, fun x hx ↦ hsub K hK (hmem x hx),
     (supPseudonormOn_le_ofReal_iff hε.le).mpr fun x hx ↦ ?_⟩
-  have hpx := (supPseudonormOn_le_ofReal_iff (div_pos hε hcK).le).mp hsup x hx
-  exact (hle (hmem x hx)).trans ((mul_le_mul_of_nonneg_left hpx hcK.le).trans_eq
-    (mul_div_cancel₀ ε hcK.ne'))
+  exact hle (hmem x hx) ((supPseudonormOn_le_ofReal_iff hδ.le).mp hsup x hx)
 
 /-- Part (i): continuous embedding `P_K ↪ C(K)` transfers `IsBebutovUniformlyRecurrent`
 (`main.tex:405–406`). -/
 theorem bebutovUniformlyRecurrent_of_continuous_embedding
     (hsub : ∀ K (hK : IsCompactInter Λ K) {g : ↥(K ∩ Λ) → ℝ≥0},
       g ∈ (P K hK).carrier → g ∈ (supContinuousPseudometric Λ K).carrier)
-    (hbound : ∀ K (hK : IsCompactInter Λ K), ∃ cK : ℝ, 0 < cK ∧
+    (hcont : ∀ K (hK : IsCompactInter Λ K), ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
       ∀ {g : ↥(K ∩ Λ) → ℝ≥0} (hg : g ∈ (P K hK).carrier),
-        pseudonorm (supContinuousPseudometric Λ K) g (hsub K hK hg) ≤
-          cK * pseudonorm (P K hK) g hg)
+        pseudonorm (P K hK) g hg ≤ δ →
+          pseudonorm (supContinuousPseudometric Λ K) g (hsub K hK hg) ≤ ε)
     (hF : IsBebutovUniformlyRecurrent Λ Λ' φ 𝔽 ℬ ρ P F) :
     IsBebutovUniformlyRecurrent Λ Λ' φ 𝔽 ℬ ρ (fun K _ ↦ supContinuousPseudometric Λ K) F := by
   refine isBebutovUniformlyRecurrent_iff.mpr fun B hB K hK ↦ ?_
-  rcases hbound K hK with ⟨cK, hcK, hle⟩
   rcases isBebutovUniformlyRecurrent_iff.mp hF B hB K hK with ⟨τ, hτ, hnorm, y, hc⟩
   rcases bebutovConvergesOn_iff.mp hc with ⟨hy, hm, htend⟩
   refine ⟨τ, hτ, hnorm, y, bebutovConvergesOn_iff.mpr
     ⟨hy, fun k x hx ↦ hsub K hK (hm k x hx), tendsto_supPseudonormOn_zero_iff.mpr fun ε hε ↦ ?_⟩⟩
-  rcases (tendsto_supPseudonormOn_zero_iff.mp htend) (ε / cK) (div_pos hε hcK) with ⟨k₀, hk₀⟩
-  refine ⟨k₀, fun k hk x hx ↦ (hle (hm k x hx)).trans_lt ?_⟩
-  simpa [mul_div_cancel₀ ε hcK.ne'] using mul_lt_mul_of_pos_left (hk₀ k hk x hx) hcK
+  rcases hcont K hK (ε / 2) (half_pos hε) with ⟨δ, hδ, hle⟩
+  rcases (tendsto_supPseudonormOn_zero_iff.mp htend) δ hδ with ⟨k₀, hk₀⟩
+  exact ⟨k₀, fun k hk x hx ↦ (hle (hm k x hx) (hk₀ k hk x hx).le).trans_lt (half_lt_self hε)⟩
 
 /-- Levitan's unbounded continuous reciprocal function `1 / (2 + cos t + cos (√2 t))`
 (`Example 2.10(i)`, `main.tex:406–407`). -/
@@ -513,7 +510,7 @@ theorem isLevitanNAlmostPeriodic_levitanReciprocalFun :
     inv_sub_inv hD_sp.ne' hD_tp.ne', abs_div, abs_of_pos (mul_pos hD_sp hD_tp), abs_sub_comm]
   calc |D (t 0 + τ 0) - D (t 0)| / (D (t 0 + τ 0) * D (t 0)) ≤ (2 * δ) / ((D s₀) ^ 2 / 2) :=
         div_le_div₀ (by positivity) hD_diff (by positivity) (by nlinarith)
-    _ = 4 * δ / (D s₀) ^ 2 := by ring
+    _ = 4 * δ / (D s₀) ^ 2 := by ring_nf
     _ ≤ ε := by
         rw [div_le_iff₀ (by positivity)]
         linarith [min_le_right (D s₀ / 4) (ε * (D s₀) ^ 2 / 4)]
@@ -527,42 +524,39 @@ theorem isUniformlyPoissonStable_levitanReciprocalFun :
 theorem levitanAlmostPeriodic_of_continuous_super_embedding
     (hsub : ∀ K (hK : IsCompactInter Λ K) {g : ↥(K ∩ Λ) → ℝ≥0},
       g ∈ (supContinuousPseudometric Λ K).carrier → g ∈ (P K hK).carrier)
-    (hbound : ∀ K (hK : IsCompactInter Λ K), ∃ cK : ℝ, 0 < cK ∧
+    (hcont : ∀ K (hK : IsCompactInter Λ K), ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
       ∀ {g : ↥(K ∩ Λ) → ℝ≥0} (hg : g ∈ (supContinuousPseudometric Λ K).carrier),
-        pseudonorm (P K hK) g (hsub K hK hg) ≤
-          cK * pseudonorm (supContinuousPseudometric Λ K) g hg)
+        pseudonorm (supContinuousPseudometric Λ K) g hg ≤ δ →
+          pseudonorm (P K hK) g (hsub K hK hg) ≤ ε)
     (hF : IsLevitanAlmostPeriodic Λ Λ' φ 𝔽 ℬ ρ (fun K _ ↦ supContinuousPseudometric Λ K) F) :
     IsLevitanAlmostPeriodic Λ Λ' φ 𝔽 ℬ ρ P F := by
   refine isLevitanAlmostPeriodic_iff.mpr fun B hB ε hε K hK ↦ ?_
-  rcases hbound K hK with ⟨cK, hcK, hle⟩
-  rcases isLevitanAlmostPeriodic_iff.mp hF B hB (ε / cK) (div_pos hε hcK) K hK with ⟨l, hl, hτ⟩
+  rcases hcont K hK ε hε with ⟨δ, hδ, hle⟩
+  rcases isLevitanAlmostPeriodic_iff.mp hF B hB δ hδ K hK with ⟨l, hl, hτ⟩
   refine ⟨l, hl, fun t₀ ht₀ ↦ ?_⟩; rcases hτ t₀ ht₀ with ⟨τ, hτmem, y, hy, hmem, hsup⟩
   refine ⟨τ, hτmem, y, hy, fun x hx ↦ hsub K hK (hmem x hx),
     (supPseudonormOn_le_ofReal_iff hε.le).mpr fun x hx ↦ ?_⟩
-  have hpx := (supPseudonormOn_le_ofReal_iff (div_pos hε hcK).le).mp hsup x hx
-  exact (hle (hmem x hx)).trans ((mul_le_mul_of_nonneg_left hpx hcK.le).trans_eq
-    (mul_div_cancel₀ ε hcK.ne'))
+  exact hle (hmem x hx) ((supPseudonormOn_le_ofReal_iff hδ.le).mp hsup x hx)
 
 /-- Part (ii): reverse continuous embedding `C(K) ↪ P_K` transfers
 `IsBebutovUniformlyRecurrent` (`main.tex:415–416`). -/
 theorem bebutovUniformlyRecurrent_of_continuous_super_embedding
     (hsub : ∀ K (hK : IsCompactInter Λ K) {g : ↥(K ∩ Λ) → ℝ≥0},
       g ∈ (supContinuousPseudometric Λ K).carrier → g ∈ (P K hK).carrier)
-    (hbound : ∀ K (hK : IsCompactInter Λ K), ∃ cK : ℝ, 0 < cK ∧
+    (hcont : ∀ K (hK : IsCompactInter Λ K), ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
       ∀ {g : ↥(K ∩ Λ) → ℝ≥0} (hg : g ∈ (supContinuousPseudometric Λ K).carrier),
-        pseudonorm (P K hK) g (hsub K hK hg) ≤
-          cK * pseudonorm (supContinuousPseudometric Λ K) g hg)
+        pseudonorm (supContinuousPseudometric Λ K) g hg ≤ δ →
+          pseudonorm (P K hK) g (hsub K hK hg) ≤ ε)
     (hF : IsBebutovUniformlyRecurrent Λ Λ' φ 𝔽 ℬ ρ (fun K _ ↦ supContinuousPseudometric Λ K) F) :
     IsBebutovUniformlyRecurrent Λ Λ' φ 𝔽 ℬ ρ P F := by
   refine isBebutovUniformlyRecurrent_iff.mpr fun B hB K hK ↦ ?_
-  rcases hbound K hK with ⟨cK, hcK, hle⟩
   rcases isBebutovUniformlyRecurrent_iff.mp hF B hB K hK with ⟨τ, hτ, hnorm, y, hc⟩
   rcases bebutovConvergesOn_iff.mp hc with ⟨hy, hm, htend⟩
   refine ⟨τ, hτ, hnorm, y, bebutovConvergesOn_iff.mpr
     ⟨hy, fun k x hx ↦ hsub K hK (hm k x hx), tendsto_supPseudonormOn_zero_iff.mpr fun ε hε ↦ ?_⟩⟩
-  rcases (tendsto_supPseudonormOn_zero_iff.mp htend) (ε / cK) (div_pos hε hcK) with ⟨k₀, hk₀⟩
-  refine ⟨k₀, fun k hk x hx ↦ (hle (hm k x hx)).trans_lt ?_⟩
-  simpa [mul_div_cancel₀ ε hcK.ne'] using mul_lt_mul_of_pos_left (hk₀ k hk x hx) hcK
+  rcases hcont K hK (ε / 2) (half_pos hε) with ⟨δ, hδ, hle⟩
+  rcases (tendsto_supPseudonormOn_zero_iff.mp htend) δ hδ with ⟨k₀, hk₀⟩
+  exact ⟨k₀, fun k hk x hx ↦ (hle (hm k x hx) (hk₀ k hk x hx).le).trans_lt (half_lt_self hε)⟩
 
 /-- Continuous embedding of `supBoundedPseudometric ℝ^n` into `arctanContinuousMetric n`
 (`Example 2.10(ii)`, `main.tex:416–420`). -/

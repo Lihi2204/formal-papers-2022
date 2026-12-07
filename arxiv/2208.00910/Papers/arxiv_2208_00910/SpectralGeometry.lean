@@ -25,7 +25,7 @@ import Mathlib.Topology.Connected.Basic
 # Spectral Geometry: Ellipse Boundary, Connectedness Transition, and Non-Ellipticity
 
 Formalization of Section 9 geometric spectral results of Casadio Tarabusi and Picardello
-(`arXiv:2208.00910v1`) under standard Lean axioms:
+(`arXiv:2208.00910v2`) under standard Lean axioms:
 
 1. **Ellipse boundary parametrization**: `sigmaBoundaryCurve` and exact identification with
    `frontier (sigmaEllipse qPlus qMinus p)` (`theo:the_spectrum_of_M1`).

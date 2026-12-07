@@ -10,17 +10,19 @@ statements and proofs translated and formalized in Lean 4; no endorsement by the
 authors is implied. See README.md. -/
 
 public import PaperLib.Optimization.NonsmoothOptimization.WeakConvexity
-public import PaperLib.Optimization.VariationalAnalysis.ProxRegularity
+public import PaperLib.Optimization.VariationalAnalysis.UpperSubdiff
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
 
 /-!
 # Lower and Upper Subdifferentials, Variational Regularity, and Upper-$C^2$ Functions
@@ -28,58 +30,51 @@ import Mathlib.Analysis.Normed.Module.Convex
 Nonsmooth variational analysis foundations of Section 2.2 (together with the introductory
 upper-$C^2$ examples and counterexamples of Section 1) of Jingyi Wang and Cosmin G. Petra,
 *"An optimization algorithm for nonsmooth nonconvex problems with upper-$C^2$ objective"*
-(`arXiv:2204.09631v1`):
+(`arXiv:2204.09631v1`), built on canonical `PaperLib.Optimization.VariationalAnalysis` carriers
+(`VariationalAnalysis.innerFrechetSubdiff`, `VariationalAnalysis.innerLimitingSubdiff`,
+`VariationalAnalysis.innerUpperFrechetSubdiff`, `VariationalAnalysis.innerUpperSubdiff`,
+`VariationalAnalysis.clarkeGradSubdiff`, `VariationalAnalysis.IsLowerSubdiffRegularAt`,
+`VariationalAnalysis.IsUpperSubdiffRegularAt`, `VariationalAnalysis.IsProxRegularAt`):
 
-1. **Lower regular and lower general subdifferentials**: difference-quotient `liminf`
-   characterization of `VariationalAnalysis.innerFrechetSubdiff` on finite-valued functions,
-   sequential characterization of `VariationalAnalysis.innerLimitingSubdiff` under continuity or
-   local Lipschitz continuity, and lower regularity (`IsLowerRegularAt`).
-2. **Upper regular and upper general subdifferentials**: `upperFrechetSubdiff`,
-   its difference-quotient `limsup` characterization, `upperLimitingSubdiff`,
-   upper regularity (`IsUpperRegularAt`), and upper regularity of continuous
-   concave and continuously differentiable functions.
-3. **Clarke generalized gradient equivalences**: Hilbert-space agreement of `clarkeGradSet` with
-   `clarkeGradSubdiff`, and finite-dimensional coincidence of lower and upper regular and general
-   subdifferentials with `clarkeGradSubdiff` under local Lipschitz continuity and regularity.
-4. **Parametric lower-$C^k$ and upper-$C^k$ envelopes and quadratic upper-$C^2$ inequalities**:
+1. **Sequential and upper subdifferential characterizations**: sequential characterizations of
+   `VariationalAnalysis.innerLimitingSubdiff` and `VariationalAnalysis.innerUpperSubdiff` on
+   finite-valued functions, upper regularity of $C^1$ functions, and singleton-gradient collapse.
+2. **Clarke generalized gradient link**: Hilbert-space agreement of `clarkeGradSet` with
+   `clarkeGradSubdiff`.
+3. **Parametric lower-$C^k$ and upper-$C^k$ envelopes and quadratic upper-$C^2$ inequalities**:
    `IsParametricLowerCkOn`, `IsParametricUpperCkOn`, `IsGlobalParametricUpperC2On`, weak concavity
-   on compact convex sets for parametric upper-$C^2$, concave, and $C^2$ functions, equivalence of
-   weak convexity and weak concavity with quadratic Clarke subgradient inequalities on open convex
-   sets, prox-regularity and lower or upper regularity of weakly convex or weakly concave locally
-   Lipschitz functions, the $C^1$ non-upper-$C^2$ witness `c1NotUpperC2Fn`, and the cusp witness
-   `x ↦ -‖x‖` on `EuclideanSpace ℝ (Fin 1)`.
+   on compact convex sets for parametric upper-$C^2$, concave, and $C^{1+}$/$C^2$ functions,
+   equivalence of weak convexity and weak concavity with quadratic Clarke subgradient inequalities
+   on open convex sets, prox-regularity and lower or upper subdifferential regularity of weakly
+   convex or weakly concave functions, the $C^1$ non-upper-$C^2$ witness `c1NotUpperC2Fn`, and
+   the cusp witness `x ↦ -‖x‖` on `EuclideanSpace ℝ (Fin 1)`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.09631».mem_innerFrechetSubdiff_coe_iff_liminf`,
-  `Papers.«arxiv-2204.09631».mem_innerLimitingSubdiff_coe_iff`,
+- `Papers.«arxiv-2204.09631».mem_innerLimitingSubdiff_coe_iff`,
   `Papers.«arxiv-2204.09631».mem_innerLimitingSubdiff_coe_iff_of_continuousAt`,
   `Papers.«arxiv-2204.09631».mem_innerLimitingSubdiff_coe_iff_of_isLocallyLipschitzAt`,
-  `Papers.«arxiv-2204.09631».IsLowerRegularAt`.
-- `Papers.«arxiv-2204.09631».upperFrechetSubdiff`,
-  `Papers.«arxiv-2204.09631».mem_upperFrechetSubdiff_iff_limsup_le`,
-  `Papers.«arxiv-2204.09631».upperLimitingSubdiff`, `Papers.«arxiv-2204.09631».IsUpperRegularAt`,
-  `Papers.«arxiv-2204.09631».isUpperRegularAt_iff_upperLimitingSubdiff_eq`,
-  `Papers.«arxiv-2204.09631».isUpperRegularAt_of_concaveOn_continuousAt`,
-  `Papers.«arxiv-2204.09631».isUpperRegularAt_of_contDiffAt`.
-- `Papers.«arxiv-2204.09631».clarkeGradSet_eq_clarkeGradSubdiff`,
-  `Papers.«arxiv-2204.09631».IsLowerRegularAt.innerLimitingSubdiff_eq_clarkeGradSubdiff`,
-  `Papers.«arxiv-2204.09631».IsLowerRegularAt.innerFrechetSubdiff_eq_clarkeGradSubdiff`,
-  `Papers.«arxiv-2204.09631».IsUpperRegularAt.upperLimitingSubdiff_eq_clarkeGradSubdiff`,
-  `Papers.«arxiv-2204.09631».IsUpperRegularAt.upperFrechetSubdiff_eq_clarkeGradSubdiff`.
+  `Papers.«arxiv-2204.09631».mem_innerUpperSubdiff_coe_iff_of_continuousAt`,
+  `Papers.«arxiv-2204.09631».IsLocallyLipschitzAt.mem_innerUpperSubdiff_coe_iff`,
+  `Papers.«arxiv-2204.09631».isUpperSubdiffRegularAt_coe_of_contDiffAt`,
+  `Papers.«arxiv-2204.09631».innerUpperFrechetSubdiff_coe_eq_singleton_gradient_of_contDiffAt`,
+  `Papers.«arxiv-2204.09631».innerUpperSubdiff_coe_eq_singleton_gradient_of_contDiffAt`,
+  `Papers.«arxiv-2204.09631».clarkeGradSet_eq_clarkeGradSubdiff`.
 - `Papers.«arxiv-2204.09631».IsParametricLowerCkOn`,
   `Papers.«arxiv-2204.09631».IsParametricUpperCkOn`,
   `Papers.«arxiv-2204.09631».IsGlobalParametricUpperC2On`,
-  `Papers.«arxiv-2204.09631».IsParametricLowerCkOn.isLowerRegularAt`,
-  `Papers.«arxiv-2204.09631».IsParametricUpperCkOn.isUpperRegularAt`,
+  `Papers.«arxiv-2204.09631».IsParametricLowerCkOn.innerLimitingSubdiff_eq_innerFrechetSubdiff`,
+  `Papers.«arxiv-2204.09631».IsParametricUpperCkOn.innerUpperSubdiff_eq_innerUpperFrechetSubdiff`,
   `Papers.«arxiv-2204.09631».IsGlobalParametricUpperC2On.exists_pos_isWeaklyConcaveOn`,
   `Papers.«arxiv-2204.09631».isWeaklyConcaveOn_of_concaveOn`,
+  `Papers.«arxiv-2204.09631».exists_pos_isWeaklyConcaveOn_of_locallyLipschitzOn_fderiv`,
+  `Papers.«arxiv-2204.09631».exists_pos_isWeaklyConcaveOn_of_locallyLipschitz_fderiv`,
   `Papers.«arxiv-2204.09631».exists_pos_isWeaklyConcaveOn_of_contDiffOn_two`,
   `Papers.«arxiv-2204.09631».isWeaklyConvexOn_iff_clarkeGradSubdiff_le`,
   `Papers.«arxiv-2204.09631».isWeaklyConcaveOn_iff_le_clarkeGradSubdiff`,
   `Papers.«arxiv-2204.09631».isProxRegularAt_of_isWeaklyConvexOn`,
-  `Papers.«arxiv-2204.09631».isLowerRegularAt_of_isWeaklyConvexOn`,
-  `Papers.«arxiv-2204.09631».isUpperRegularAt_of_isWeaklyConcaveOn`.
+  `Papers.«arxiv-2204.09631».isLowerSubdiffRegularAt_of_isWeaklyConvexOn`,
+  `Papers.«arxiv-2204.09631».isUpperSubdiffRegularAt_of_isWeaklyConcaveOn`.
 - `Papers.«arxiv-2204.09631».c1NotUpperC2Fn`,
   `Papers.«arxiv-2204.09631».contDiff_one_c1NotUpperC2Fn`,
   `Papers.«arxiv-2204.09631».not_isWeaklyConcaveOn_c1NotUpperC2Fn`,
@@ -87,7 +82,7 @@ upper-$C^2$ examples and counterexamples of Section 1) of Jingyi Wang and Cosmin
   `Papers.«arxiv-2204.09631».isWeaklyConcave_one_neg_norm_fin1`,
   `Papers.«arxiv-2204.09631».isGlobalParametricUpperC2On_neg_norm_fin1`,
   `Papers.«arxiv-2204.09631».not_differentiableAt_neg_norm_fin1_zero`,
-  `Papers.«arxiv-2204.09631».not_isLowerRegularAt_neg_norm_fin1_zero`,
+  `Papers.«arxiv-2204.09631».not_isLowerSubdiffRegularAt_neg_norm_fin1_zero`,
   `Papers.«arxiv-2204.09631».not_isProxRegularAt_neg_norm_fin1_zero`,
   `Papers.«arxiv-2204.09631».not_isParametricLowerCkOn_one_neg_norm_fin1`.
 
@@ -97,38 +92,46 @@ Anchored to `arXiv:2204.09631v1`:
 
 - `Sections_journal/Introduction.tex` (lines 78–88):
   - Line 79: `isWeaklyConcaveOn_of_concaveOn`, `exists_pos_isWeaklyConcaveOn_of_concaveOn`,
+    `exists_pos_isWeaklyConcaveOn_of_locallyLipschitzOn_fderiv`,
+    `exists_pos_isWeaklyConcaveOn_of_locallyLipschitz_fderiv`,
     `exists_pos_isWeaklyConcaveOn_of_contDiffOn_two`,
     `exists_pos_isWeaklyConcaveOn_of_contDiff_two`, `c1NotUpperC2Fn`,
     `contDiff_one_c1NotUpperC2Fn`, `not_isWeaklyConcaveOn_c1NotUpperC2Fn`.
   - Line 87: `concaveOn_neg_norm_fin1`, `isWeaklyConcave_one_neg_norm_fin1`,
     `isGlobalParametricUpperC2On_neg_norm_fin1`, `not_differentiableAt_neg_norm_fin1_zero`,
-    `not_isLowerRegularAt_neg_norm_fin1_zero`, `not_isProxRegularAt_neg_norm_fin1_zero`,
+    `not_isLowerSubdiffRegularAt_neg_norm_fin1_zero`, `not_isProxRegularAt_neg_norm_fin1_zero`,
     `not_isParametricLowerCkOn_one_neg_norm_fin1`.
 - `Sections_journal/Twostage.tex` (lines 86–240):
-  - `\eqref{eqn:subgradient-def}`, lines 92–118: `mem_innerFrechetSubdiff_coe_iff_liminf`,
+  - Eq. (2.1), lines 92–118:
+    `VariationalAnalysis.mem_innerFrechetSubdiff_coe_iff_liminf`,
     `mem_innerLimitingSubdiff_coe_iff`, `mem_innerLimitingSubdiff_coe_iff_of_continuousAt`,
-    `mem_innerLimitingSubdiff_coe_iff_of_isLocallyLipschitzAt`, `IsLowerRegularAt`,
-    `isLowerRegularAt_def`, `isLowerRegularAt_iff`.
-  - `\eqref{def:upp-subgradient}`, lines 129–140: `upperFrechetSubdiff`, `upperFrechetSubdiff_def`,
-    `mem_upperFrechetSubdiff_iff`, `mem_upperFrechetSubdiff_iff_limsup_le`, `upperLimitingSubdiff`,
-    `upperLimitingSubdiff_def`, `mem_upperLimitingSubdiff_iff`, `IsUpperRegularAt`,
-    `isUpperRegularAt_def`, `isUpperRegularAt_iff`, `isUpperRegularAt_iff_upperLimitingSubdiff_eq`,
-    `isUpperRegularAt_of_concaveOn_continuousAt`, `isUpperRegularAt_of_contDiffAt`.
+    `mem_innerLimitingSubdiff_coe_iff_of_isLocallyLipschitzAt`,
+    `VariationalAnalysis.IsLowerSubdiffRegularAt`.
+  - Eq. (2.2), lines 129–140: `VariationalAnalysis.innerUpperFrechetSubdiff`,
+    `VariationalAnalysis.mem_innerUpperFrechetSubdiff_coe_iff_limsup`,
+    `VariationalAnalysis.innerUpperSubdiff`,
+    `mem_innerUpperSubdiff_coe_iff_of_continuousAt`,
+    `IsLocallyLipschitzAt.mem_innerUpperSubdiff_coe_iff`,
+    `VariationalAnalysis.IsUpperSubdiffRegularAt`, `isUpperSubdiffRegularAt_coe_of_contDiffAt`,
+    `innerUpperFrechetSubdiff_coe_eq_singleton_gradient_of_contDiffAt`,
+    `innerUpperSubdiff_coe_eq_singleton_gradient_of_contDiffAt`.
   - Lines 141–145 and 228: `clarkeGradSet_eq_clarkeGradSubdiff`,
-    `IsLowerRegularAt.innerLimitingSubdiff_eq_clarkeGradSubdiff`,
-    `IsLowerRegularAt.innerFrechetSubdiff_eq_clarkeGradSubdiff`,
-    `IsUpperRegularAt.upperLimitingSubdiff_eq_clarkeGradSubdiff`,
-    `IsUpperRegularAt.upperFrechetSubdiff_eq_clarkeGradSubdiff`.
-  - `\eqref{eqn:lowc1-def-0}` and `\eqref{eqn:uppc2-def-1}`, lines 173–206:
+    `VariationalAnalysis.clarkeGradSubdiff_eq_innerLimitingSubdiff_of_isLowerSubdiffRegularAt`,
+    `VariationalAnalysis.clarkeGradSubdiff_eq_innerFrechetSubdiff_of_isLowerSubdiffRegularAt`,
+    `VariationalAnalysis.clarkeGradSubdiff_eq_innerUpperSubdiff_of_isUpperSubdiffRegularAt`,
+    `VariationalAnalysis.clarkeGradSubdiff_eq_innerUpperFrechetSubdiff_of_isUpperSubdiffRegularAt`.
+  - Eq. (2.3) and Eq. (2.4), lines 173–206:
     `IsParametricLowerCkOn`, `IsParametricUpperCkOn`, `isParametricUpperCkOn_iff_neg`,
     `IsGlobalParametricUpperC2On`, `IsGlobalParametricUpperC2On.isParametricUpperCkOn`,
-    `IsParametricLowerCkOn.isLocallyLipschitzAt`, `IsParametricLowerCkOn.isLowerRegularAt`,
-    `IsParametricUpperCkOn.isLocallyLipschitzAt`, `IsParametricUpperCkOn.isUpperRegularAt`,
+    `IsParametricLowerCkOn.isLocallyLipschitzAt`,
+    `IsParametricLowerCkOn.innerLimitingSubdiff_eq_innerFrechetSubdiff`,
+    `IsParametricUpperCkOn.isLocallyLipschitzAt`,
+    `IsParametricUpperCkOn.innerUpperSubdiff_eq_innerUpperFrechetSubdiff`,
     `IsGlobalParametricUpperC2On.exists_pos_isWeaklyConcaveOn`.
-  - `\eqref{eqn:lowc2-def}` and `\eqref{eqn:uppc2-def}`, lines 217–240:
+  - Eq. (2.5) and Eq. (2.6), lines 217–240:
     `isWeaklyConvexOn_iff_clarkeGradSubdiff_le`, `isWeaklyConcaveOn_iff_le_clarkeGradSubdiff`,
-    `isProxRegularAt_of_isWeaklyConvexOn`, `isLowerRegularAt_of_isWeaklyConvexOn`,
-    `isUpperRegularAt_of_isWeaklyConcaveOn`.
+    `isProxRegularAt_of_isWeaklyConvexOn`, `isLowerSubdiffRegularAt_of_isWeaklyConvexOn`,
+    `isUpperSubdiffRegularAt_of_isWeaklyConcaveOn`.
 
 ## Formalization note
 
@@ -137,12 +140,14 @@ continuously differentiable ($C^1$) function is upper-$C^2$ (misquoting Rockafel
 Proposition 13.34, which requires $C^{1+}$, i.e., locally Lipschitz gradient). The $C^1$ scalar
 function `c1NotUpperC2Fn` (`t ↦ max 0 t * Real.sqrt t`, `contDiff_one_c1NotUpperC2Fn`) fails
 `IsWeaklyConcaveOn ρ (Set.Ioo (-1) 1)` for every `ρ : ℝ` (`not_isWeaklyConcaveOn_c1NotUpperC2Fn`).
-Accordingly, `exists_pos_isWeaklyConcaveOn_of_contDiffOn_two` and
-`exists_pos_isWeaklyConcaveOn_of_contDiff_two` assume $C^2$ regularity (`ContDiffOn ℝ 2`,
-`ContDiff ℝ 2`). See `README.md#formalization-notes`.
+Accordingly, `exists_pos_isWeaklyConcaveOn_of_locallyLipschitzOn_fderiv` and
+`exists_pos_isWeaklyConcaveOn_of_locallyLipschitz_fderiv` formalize the sharp $C^{1+}$
+sufficiency, with the $C^2$ statements (`exists_pos_isWeaklyConcaveOn_of_contDiffOn_two` and
+`exists_pos_isWeaklyConcaveOn_of_contDiff_two`) proved as corollaries. See
+`README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal Pointwise InnerProductSpace Gradient
@@ -164,8 +169,8 @@ private lemma hasFDerivAt_mem_frechetSubdiff_coe {E : Type*} [SeminormedAddCommG
   rw [mem_frechetSubdiff_coe_iff]; intro ε hε; filter_upwards [hf.isLittleO.bound hε] with y hy
   rw [Real.norm_eq_abs] at hy; linarith [(abs_le.1 hy).1]
 
-/-! ### Lower Regular and Lower General Subdifferentials -/
-section LowerSubdifferentials
+/-! ### Finite-Valued Sequential and Upper Regularity Corollaries -/
+section LowerAndUpperSubdifferentials
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Difference-quotient `liminf` characterization of the lower regular (Fréchet) subdifferential of
@@ -174,38 +179,17 @@ theorem mem_innerFrechetSubdiff_coe_iff_liminf {r : H → ℝ} {xBar g : H} :
     g ∈ innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar ↔
       0 ≤ Filter.liminf (fun x ↦ ((r x - r xBar - ⟪g, x - xBar⟫_ℝ) / ‖x - xBar‖ : EReal))
         (𝓝[≠] xBar) := by
-  simp_rw [← EReal.coe_sub, ← EReal.coe_div]
-  rw [mem_innerFrechetSubdiff_iff, mem_frechetSubdiff_coe_iff]
-  set q : H → EReal :=
-    fun x ↦ (((r x - r xBar - ⟪g, x - xBar⟫_ℝ) / ‖x - xBar‖ : ℝ) : EReal)
-  constructor
-  · intro hg
-    have hle : ∀ ε > (0 : ℝ), ((-ε : ℝ) : EReal) ≤ Filter.liminf q (𝓝[≠] xBar) := fun ε hε ↦ by
-      rw [Filter.liminf_eq]; refine le_sSup ?_
-      rw [Set.mem_ofPred_eq, eventually_nhdsWithin_iff]
-      filter_upwards [hg ε hε] with x hx hne
-      have hpos : 0 < ‖x - xBar‖ := norm_pos_iff.2 (sub_ne_zero.2 hne)
-      change ((-ε : ℝ) : EReal) ≤ (((r x - r xBar - ⟪g, x - xBar⟫_ℝ) / ‖x - xBar‖ : ℝ) : EReal)
-      rw [EReal.coe_le_coe_iff, le_div_iff₀ hpos]
-      change r xBar + ⟪g, x - xBar⟫_ℝ - ε * ‖x - xBar‖ ≤ r x at hx; linarith
-    generalize Filter.liminf q (𝓝[≠] xBar) = z at hle ⊢
-    induction z with
-    | bot => exact False.elim (EReal.coe_ne_bot _ (le_bot_iff.1 (hle 1 zero_lt_one)))
-    | top => exact le_top
-    | coe s =>
-      rw [← EReal.coe_zero, EReal.coe_le_coe_iff]
-      exact le_of_forall_pos_le_add fun ε hε ↦ by linarith [EReal.coe_le_coe_iff.1 (hle ε hε)]
-  · intro hlim ε hε
-    have hlt : ((-ε : ℝ) : EReal) < Filter.liminf q (𝓝[≠] xBar) :=
-      lt_of_lt_of_le (by rw [← EReal.coe_zero, EReal.coe_lt_coe_iff]; linarith) hlim
-    rw [Filter.liminf_eq] at hlt; obtain ⟨a, ha_ev, ha_gt⟩ := lt_sSup_iff.1 hlt
-    rw [Set.mem_ofPred_eq, eventually_nhdsWithin_iff] at ha_ev
-    filter_upwards [ha_ev] with x hx
-    change r xBar + ⟪g, x - xBar⟫_ℝ - ε * ‖x - xBar‖ ≤ r x
-    by_cases hne : x = xBar
-    · subst hne; simp
-    · have hq := EReal.coe_lt_coe_iff.1 (ha_gt.trans_le (hx hne))
-      rw [lt_div_iff₀ (norm_pos_iff.2 (sub_ne_zero.2 hne))] at hq; linarith
+  by_cases hnt : Nontrivial H
+  · simpa [← EReal.coe_sub, ← EReal.coe_div] using
+      VariationalAnalysis.mem_innerFrechetSubdiff_coe_iff_liminf (r := r) (x := xBar) (g := g)
+  · rw [not_nontrivial_iff_subsingleton] at hnt
+    have hne : ({xBar}ᶜ : Set H) = ∅ :=
+      Set.eq_empty_of_forall_notMem fun x hx ↦ hx (Subsingleton.elim x xBar)
+    have hbot : 𝓝[≠] xBar = ⊥ := by rw [nhdsWithin, hne, Filter.principal_empty, inf_bot_eq]
+    rw [hbot, Filter.liminf_bot]
+    refine iff_of_true ?_ le_top
+    rw [mem_innerFrechetSubdiff_iff, mem_frechetSubdiff_coe_iff]
+    exact fun ε _ ↦ Eventually.of_forall fun y ↦ by rw [Subsingleton.elim y xBar]; simp
 
 /-- Sequential `r`-attentive characterization of `innerLimitingSubdiff` for a finite-valued
 function `r : H → ℝ` on a real Hilbert space `H`. -/
@@ -248,55 +232,96 @@ subdifferential coincides with the lower regular (Fréchet) subdifferential at `
 def IsLowerRegularAt (r : H → ℝ) (xBar : H) : Prop :=
   innerLimitingSubdiff (fun x ↦ (r x : EReal)) xBar =
     innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar
-theorem isLowerRegularAt_def (r : H → ℝ) (xBar : H) :
-    IsLowerRegularAt r xBar ↔
-      innerLimitingSubdiff (fun x ↦ (r x : EReal)) xBar =
-        innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar := Iff.rfl
-@[simp, grind =] theorem isLowerRegularAt_iff {r : H → ℝ} {xBar : H} :
-    IsLowerRegularAt r xBar ↔
-      innerLimitingSubdiff (fun x ↦ (r x : EReal)) xBar =
-        innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar := Iff.rfl
-
+theorem isLowerRegularAt_def (r : H → ℝ) (xBar : H) : IsLowerRegularAt r xBar ↔
+    innerLimitingSubdiff (fun x ↦ (r x : EReal)) xBar =
+      innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar := Iff.rfl
+@[simp, grind =] theorem isLowerRegularAt_iff {r : H → ℝ} {xBar : H} : IsLowerRegularAt r xBar ↔
+    innerLimitingSubdiff (fun x ↦ (r x : EReal)) xBar =
+      innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar := Iff.rfl
 /-- Under `IsLowerRegularAt r xBar`, `innerLimitingSubdiff` equals `innerFrechetSubdiff`. -/
 theorem IsLowerRegularAt.innerLimitingSubdiff_eq_innerFrechetSubdiff {r : H → ℝ} {xBar : H}
-    (h : IsLowerRegularAt r xBar) :
-    innerLimitingSubdiff (fun x ↦ (r x : EReal)) xBar =
+    (h : IsLowerRegularAt r xBar) : innerLimitingSubdiff (fun x ↦ (r x : EReal)) xBar =
       innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar := h
-
 /-- Every function `r : H → ℝ` that is prox-regular at `xBar` is lower regular at `xBar`. -/
 theorem isLowerRegularAt_of_isProxRegularAt {r : H → ℝ} {xBar : H}
     (h : IsProxRegularAt (fun x ↦ (r x : EReal)) xBar) : IsLowerRegularAt r xBar :=
   h.innerLimitingSubdiff_eq_innerFrechetSubdiff
-
 /-- Every globally convex function `r : H → ℝ` continuous at `xBar` is lower regular at `xBar`. -/
 theorem isLowerRegularAt_of_convexOn_continuousAt {r : H → ℝ} {xBar : H}
     (hr : ConvexOn ℝ Set.univ r) (hcont : ContinuousAt r xBar) : IsLowerRegularAt r xBar :=
   isLowerRegularAt_of_isProxRegularAt (isProxRegularAt_of_convexOn_continuousAt hr hcont)
-
 /-- Every function `r : H → ℝ` that is continuously differentiable (`ContDiffAt ℝ 1`) at `xBar` is
 lower regular at `xBar`. -/
 theorem isLowerRegularAt_of_contDiffAt {r : H → ℝ} {xBar : H} (hr : ContDiffAt ℝ 1 r xBar) :
-    IsLowerRegularAt r xBar := by
-  have hlim := limitingSubdiff_coe_eq_singleton_of_contDiffAt hr
-  have hfre : frechetSubdiff (fun x ↦ (r x : EReal)) xBar = {fderiv ℝ r xBar} :=
-    Subset.antisymm (hlim ▸ frechetSubdiff_subset_limitingSubdiff _ xBar)
-      (singleton_subset_iff.2
-        (hasFDerivAt_mem_frechetSubdiff_coe (hr.differentiableAt one_ne_zero).hasFDerivAt))
-  rw [isLowerRegularAt_iff]; ext g
-  rw [mem_innerLimitingSubdiff_iff, mem_innerFrechetSubdiff_iff, hlim, hfre]
+    IsLowerRegularAt r xBar :=
+  (isLowerSubdiffRegularAt_coe_of_contDiffAt hr).innerLimitingSubdiff_eq_innerFrechetSubdiff
 
-end LowerSubdifferentials
+/-- Sequential characterization of `VariationalAnalysis.innerUpperSubdiff` for a finite-valued
+function `r : H → ℝ` continuous at `xBar`. -/
+theorem mem_innerUpperSubdiff_coe_iff_of_continuousAt [CompleteSpace H]
+    {r : H → ℝ} {xBar gBar : H} (hr : ContinuousAt r xBar) :
+    gBar ∈ innerUpperSubdiff (fun x ↦ (r x : EReal)) xBar ↔
+      ∃ xSeq gSeq : ℕ → H, Tendsto xSeq atTop (𝓝 xBar) ∧
+        (∀ ν, gSeq ν ∈ innerUpperFrechetSubdiff (fun x ↦ (r x : EReal)) (xSeq ν)) ∧
+        Tendsto gSeq atTop (𝓝 gBar) := by
+  have hneg_fn : -(fun x ↦ (r x : EReal)) = fun x ↦ ((-r x : ℝ) : EReal) := rfl
+  rw [mem_innerUpperSubdiff_iff_neg_mem_innerLimitingSubdiff, hneg_fn,
+    mem_innerLimitingSubdiff_coe_iff_of_continuousAt (r := fun x ↦ -r x) hr.neg]
+  refine ⟨fun ⟨xSeq, gSeq, hx, hmem, hg⟩ ↦ ⟨xSeq, fun ν ↦ -gSeq ν, hx, fun ν ↦ ?_, by
+      simpa using hg.neg⟩,
+    fun ⟨xSeq, gSeq, hx, hmem, hg⟩ ↦ ⟨xSeq, fun ν ↦ -gSeq ν, hx, fun ν ↦ ?_, hg.neg⟩⟩
+  · rw [mem_innerUpperFrechetSubdiff_iff, neg_neg]; exact hmem ν
+  · exact mem_innerUpperFrechetSubdiff_iff.1 (hmem ν)
 
-/-! ### Upper Regular and Upper General Subdifferentials -/
-section UpperSubdifferentials
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+/-- Sequential characterization of `VariationalAnalysis.innerUpperSubdiff` when `r` is locally
+Lipschitz at `xBar`. -/
+theorem IsLocallyLipschitzAt.mem_innerUpperSubdiff_coe_iff [CompleteSpace H]
+    {r : H → ℝ} {xBar gBar : H} (hr : IsLocallyLipschitzAt r xBar) :
+    gBar ∈ innerUpperSubdiff (fun x ↦ (r x : EReal)) xBar ↔
+      ∃ xSeq gSeq : ℕ → H, Tendsto xSeq atTop (𝓝 xBar) ∧
+        (∀ ν, gSeq ν ∈ innerUpperFrechetSubdiff (fun x ↦ (r x : EReal)) (xSeq ν)) ∧
+        Tendsto gSeq atTop (𝓝 gBar) :=
+  mem_innerUpperSubdiff_coe_iff_of_continuousAt hr.continuousAt
+
+/-- Every function `r : H → ℝ` that is continuously differentiable (`ContDiffAt ℝ 1`) at `xBar` is
+upper subdifferentially regular at `xBar`. -/
+theorem isUpperSubdiffRegularAt_coe_of_contDiffAt {r : H → ℝ} {xBar : H}
+    (hr : ContDiffAt ℝ 1 r xBar) : IsUpperSubdiffRegularAt (fun x ↦ (r x : EReal)) xBar :=
+  isUpperSubdiffRegularAt_iff.2 (isLowerSubdiffRegularAt_coe_of_contDiffAt hr.neg)
+
+/-- On a real Hilbert space, if `r : H → ℝ` is `C¹` at `xBar`, then
+`innerUpperFrechetSubdiff (fun x ↦ (r x : EReal)) xBar` collapses to `{∇ r xBar}`. -/
+theorem innerUpperFrechetSubdiff_coe_eq_singleton_gradient_of_contDiffAt [CompleteSpace H]
+    {r : H → ℝ} {xBar : H} (hr : ContDiffAt ℝ 1 r xBar) :
+    innerUpperFrechetSubdiff (fun x ↦ (r x : EReal)) xBar = {gradient r xBar} := by
+  have hlim : limitingSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar = {-fderiv ℝ r xBar} := by
+    rw [limitingSubdiff_coe_eq_singleton_of_contDiffAt hr.neg,
+      (hr.differentiableAt one_ne_zero).hasFDerivAt.fun_neg.fderiv]
+  have hfre : frechetSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar = {-fderiv ℝ r xBar} :=
+    Subset.antisymm (hlim ▸ frechetSubdiff_subset_limitingSubdiff _ xBar) (singleton_subset_iff.2
+      (hasFDerivAt_mem_frechetSubdiff_coe (hr.differentiableAt one_ne_zero).hasFDerivAt.neg))
+  ext g
+  rw [mem_innerUpperFrechetSubdiff_iff, mem_innerFrechetSubdiff_iff, map_neg]
+  have hneg_fn : (-fun x ↦ (r x : EReal)) = fun x ↦ ((-r x : ℝ) : EReal) := rfl
+  rw [hneg_fn, hfre, mem_singleton_iff, mem_singleton_iff, neg_inj,
+    ← show innerSL ℝ (gradient r xBar) = fderiv ℝ r xBar by
+      rw [← toDual_eq_innerSL, gradient, LinearIsometryEquiv.apply_symm_apply]]
+  exact innerSL_injective.eq_iff
+
+/-- On a real Hilbert space, if `r : H → ℝ` is `C¹` at `xBar`, then
+`innerUpperSubdiff (fun x ↦ (r x : EReal)) xBar` collapses to `{∇ r xBar}`. -/
+theorem innerUpperSubdiff_coe_eq_singleton_gradient_of_contDiffAt [CompleteSpace H]
+    {r : H → ℝ} {xBar : H} (hr : ContDiffAt ℝ 1 r xBar) :
+    innerUpperSubdiff (fun x ↦ (r x : EReal)) xBar = {gradient r xBar} := by
+  rw [(isUpperSubdiffRegularAt_coe_of_contDiffAt hr).innerUpperSubdiff_eq_innerUpperFrechetSubdiff,
+    innerUpperFrechetSubdiff_coe_eq_singleton_gradient_of_contDiffAt hr]
 
 /-- The upper regular (Fréchet) subdifferential `∂̂⁺ r(xBar) = -∂̂(-r)(xBar)` of `r : H → ℝ` at
-`xBar : H`. -/
-def upperFrechetSubdiff (r : H → ℝ) (xBar : H) : Set H :=
-  -innerFrechetSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar
-theorem upperFrechetSubdiff_def (r : H → ℝ) (xBar : H) :
-    upperFrechetSubdiff r xBar = -innerFrechetSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar := rfl
+`xBar : H`, backed by `VariationalAnalysis.innerUpperFrechetSubdiff`. -/
+noncomputable def upperFrechetSubdiff (r : H → ℝ) (xBar : H) : Set H :=
+  innerUpperFrechetSubdiff (fun x ↦ (r x : EReal)) xBar
+theorem upperFrechetSubdiff_def (r : H → ℝ) (xBar : H) : upperFrechetSubdiff r xBar =
+    -innerFrechetSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar := by rfl
 @[simp, grind =] theorem mem_upperFrechetSubdiff_iff {r : H → ℝ} {xBar g : H} :
     g ∈ upperFrechetSubdiff r xBar ↔
       -g ∈ innerFrechetSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar := Iff.rfl
@@ -306,44 +331,44 @@ theorem mem_upperFrechetSubdiff_iff_limsup_le {r : H → ℝ} {xBar g : H} :
     g ∈ upperFrechetSubdiff r xBar ↔
       Filter.limsup (fun x ↦ ((r x - r xBar - ⟪g, x - xBar⟫_ℝ) / ‖x - xBar‖ : EReal))
         (𝓝[≠] xBar) ≤ 0 := by
-  simp_rw [← EReal.coe_sub, ← EReal.coe_div]
-  rw [mem_upperFrechetSubdiff_iff, mem_innerFrechetSubdiff_coe_iff_liminf]
-  simp_rw [← EReal.coe_sub, ← EReal.coe_div]
-  set q : H → EReal :=
-    fun x ↦ (((r x - r xBar - ⟪g, x - xBar⟫_ℝ) / ‖x - xBar‖ : ℝ) : EReal)
-  have hneg :
-      (fun x ↦ (((-r x - -r xBar - ⟪-g, x - xBar⟫_ℝ) / ‖x - xBar‖ : ℝ) : EReal)) = -q := by
-    ext x; simp only [Pi.neg_apply, q, inner_neg_left, ← EReal.coe_neg]; congr 1; ring
-  rw [hneg, EReal.liminf_neg]
-  generalize Filter.limsup q (𝓝[≠] xBar) = z; cases z <;> simp
+  by_cases hnt : Nontrivial H
+  · simpa [upperFrechetSubdiff, ← EReal.coe_sub, ← EReal.coe_div] using
+      VariationalAnalysis.mem_innerUpperFrechetSubdiff_coe_iff_limsup (r := r) (x := xBar) (g := g)
+  · rw [not_nontrivial_iff_subsingleton] at hnt
+    have hne : ({xBar}ᶜ : Set H) = ∅ :=
+      Set.eq_empty_of_forall_notMem fun x hx ↦ hx (Subsingleton.elim x xBar)
+    have hbot : 𝓝[≠] xBar = ⊥ := by rw [nhdsWithin, hne, Filter.principal_empty, inf_bot_eq]
+    rw [hbot, Filter.limsup_bot]; refine iff_of_true ?_ bot_le
+    rw [upperFrechetSubdiff, mem_innerUpperFrechetSubdiff_iff, mem_innerFrechetSubdiff_iff]
+    change innerSL ℝ (-g) ∈ frechetSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar
+    rw [mem_frechetSubdiff_coe_iff]
+    exact fun ε _ ↦ Eventually.of_forall fun y ↦ by rw [Subsingleton.elim y xBar]; simp
 
 /-- At every point `xBar : H`, `upperFrechetSubdiff r xBar` is norm-closed in `H`. -/
 theorem isClosed_upperFrechetSubdiff (r : H → ℝ) (xBar : H) :
-    IsClosed (upperFrechetSubdiff r xBar) := (isClosed_innerFrechetSubdiff _ xBar).neg
-
+    IsClosed (upperFrechetSubdiff r xBar) := isClosed_innerUpperFrechetSubdiff _ xBar
 /-- At every point `xBar : H`, `upperFrechetSubdiff r xBar` is convex. -/
 theorem convex_upperFrechetSubdiff (r : H → ℝ) (xBar : H) :
-    Convex ℝ (upperFrechetSubdiff r xBar) := (convex_innerFrechetSubdiff _ xBar).neg
+    Convex ℝ (upperFrechetSubdiff r xBar) := convex_innerUpperFrechetSubdiff _ xBar
 
 /-- The upper general (limiting) subdifferential `∂⁺ r(xBar) = -∂(-r)(xBar)` of `r : H → ℝ` at
-`xBar : H`. -/
-def upperLimitingSubdiff (r : H → ℝ) (xBar : H) : Set H :=
-  -innerLimitingSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar
-theorem upperLimitingSubdiff_def (r : H → ℝ) (xBar : H) :
-    upperLimitingSubdiff r xBar = -innerLimitingSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar := rfl
+`xBar : H`, backed by `VariationalAnalysis.innerUpperSubdiff`. -/
+noncomputable def upperLimitingSubdiff (r : H → ℝ) (xBar : H) : Set H :=
+  innerUpperSubdiff (fun x ↦ (r x : EReal)) xBar
+theorem upperLimitingSubdiff_def (r : H → ℝ) (xBar : H) : upperLimitingSubdiff r xBar =
+    -innerLimitingSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar := by
+  ext g; exact mem_innerUpperSubdiff_iff_neg_mem_innerLimitingSubdiff
 @[simp, grind =] theorem mem_upperLimitingSubdiff_iff {r : H → ℝ} {xBar g : H} :
     g ∈ upperLimitingSubdiff r xBar ↔
-      -g ∈ innerLimitingSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar := Iff.rfl
-
+      -g ∈ innerLimitingSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar :=
+  mem_innerUpperSubdiff_iff_neg_mem_innerLimitingSubdiff
 /-- Every upper regular subgradient belongs to `upperLimitingSubdiff`. -/
 theorem upperFrechetSubdiff_subset_upperLimitingSubdiff (r : H → ℝ) (xBar : H) :
     upperFrechetSubdiff r xBar ⊆ upperLimitingSubdiff r xBar :=
-  fun _ hg ↦ mem_upperLimitingSubdiff_iff.2
-    (innerFrechetSubdiff_subset_innerLimitingSubdiff _ xBar (mem_upperFrechetSubdiff_iff.1 hg))
-
+  innerUpperFrechetSubdiff_subset_innerUpperSubdiff _ xBar
 /-- At every point `xBar : H`, `upperLimitingSubdiff r xBar` is norm-closed in `H`. -/
 theorem isClosed_upperLimitingSubdiff (r : H → ℝ) (xBar : H) :
-    IsClosed (upperLimitingSubdiff r xBar) := (isClosed_innerLimitingSubdiff _ xBar).neg
+    IsClosed (upperLimitingSubdiff r xBar) := isClosed_innerUpperSubdiff _ xBar
 
 /-- Sequential characterization of `upperLimitingSubdiff r xBar` when `r` is continuous at `xBar`.
 -/
@@ -351,14 +376,8 @@ theorem mem_upperLimitingSubdiff_iff_of_continuousAt [CompleteSpace H]
     {r : H → ℝ} {xBar gBar : H} (hr : ContinuousAt r xBar) :
     gBar ∈ upperLimitingSubdiff r xBar ↔
       ∃ xSeq gSeq : ℕ → H, Tendsto xSeq atTop (𝓝 xBar) ∧
-        (∀ ν, gSeq ν ∈ upperFrechetSubdiff r (xSeq ν)) ∧ Tendsto gSeq atTop (𝓝 gBar) := by
-  rw [mem_upperLimitingSubdiff_iff,
-    mem_innerLimitingSubdiff_coe_iff_of_continuousAt (r := fun x ↦ -r x) hr.neg]
-  exact ⟨fun ⟨xSeq, gSeq, hx, hmem, hg⟩ ↦
-      ⟨xSeq, fun ν ↦ -gSeq ν, hx, fun ν ↦ by
-        rw [mem_upperFrechetSubdiff_iff, neg_neg]; exact hmem ν, by simpa using hg.neg⟩,
-    fun ⟨xSeq, gSeq, hx, hmem, hg⟩ ↦
-      ⟨xSeq, fun ν ↦ -gSeq ν, hx, fun ν ↦ mem_upperFrechetSubdiff_iff.1 (hmem ν), hg.neg⟩⟩
+        (∀ ν, gSeq ν ∈ upperFrechetSubdiff r (xSeq ν)) ∧ Tendsto gSeq atTop (𝓝 gBar) :=
+  mem_innerUpperSubdiff_coe_iff_of_continuousAt hr
 
 /-- Sequential characterization of `upperLimitingSubdiff r xBar` when `r` is locally Lipschitz at
 `xBar`. -/
@@ -367,7 +386,7 @@ theorem IsLocallyLipschitzAt.mem_upperLimitingSubdiff_iff [CompleteSpace H]
     gBar ∈ upperLimitingSubdiff r xBar ↔
       ∃ xSeq gSeq : ℕ → H, Tendsto xSeq atTop (𝓝 xBar) ∧
         (∀ ν, gSeq ν ∈ upperFrechetSubdiff r (xSeq ν)) ∧ Tendsto gSeq atTop (𝓝 gBar) :=
-  mem_upperLimitingSubdiff_iff_of_continuousAt hr.continuousAt
+  IsLocallyLipschitzAt.mem_innerUpperSubdiff_coe_iff hr
 
 /-- Upper subdifferential regularity of `r : H → ℝ` at `xBar : H`, defined by lower regularity of
 `-r` at `xBar`. -/
@@ -387,8 +406,7 @@ theorem isUpperRegularAt_iff_upperLimitingSubdiff_eq {r : H → ℝ} {xBar : H} 
 /-- Under `IsUpperRegularAt r xBar`, `upperLimitingSubdiff r xBar` coincides with
 `upperFrechetSubdiff r xBar`. -/
 theorem IsUpperRegularAt.upperLimitingSubdiff_eq_upperFrechetSubdiff {r : H → ℝ} {xBar : H}
-    (h : IsUpperRegularAt r xBar) :
-    upperLimitingSubdiff r xBar = upperFrechetSubdiff r xBar :=
+    (h : IsUpperRegularAt r xBar) : upperLimitingSubdiff r xBar = upperFrechetSubdiff r xBar :=
   isUpperRegularAt_iff_upperLimitingSubdiff_eq.1 h
 
 /-- Every globally concave function `r : H → ℝ` continuous at `xBar` is upper regular at `xBar`. -/
@@ -405,30 +423,17 @@ theorem isUpperRegularAt_of_contDiffAt {r : H → ℝ} {xBar : H} (hr : ContDiff
 collapses to `{∇ r xBar}`. -/
 theorem upperFrechetSubdiff_eq_singleton_gradient_of_contDiffAt [CompleteSpace H]
     {r : H → ℝ} {xBar : H} (hr : ContDiffAt ℝ 1 r xBar) :
-    upperFrechetSubdiff r xBar = {gradient r xBar} := by
-  have hlim : limitingSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar = {-fderiv ℝ r xBar} := by
-    rw [limitingSubdiff_coe_eq_singleton_of_contDiffAt hr.neg,
-      (hr.differentiableAt one_ne_zero).hasFDerivAt.fun_neg.fderiv]
-  have hfre : frechetSubdiff (fun x ↦ ((-r x : ℝ) : EReal)) xBar = {-fderiv ℝ r xBar} :=
-    Subset.antisymm (hlim ▸ frechetSubdiff_subset_limitingSubdiff _ xBar)
-      (singleton_subset_iff.2
-        (hasFDerivAt_mem_frechetSubdiff_coe (hr.differentiableAt one_ne_zero).hasFDerivAt.neg))
-  ext g
-  rw [mem_upperFrechetSubdiff_iff, mem_innerFrechetSubdiff_iff, hfre, mem_singleton_iff,
-    mem_singleton_iff, map_neg, neg_inj,
-    ← show innerSL ℝ (gradient r xBar) = fderiv ℝ r xBar by
-      rw [← toDual_eq_innerSL, gradient, LinearIsometryEquiv.apply_symm_apply]]
-  exact innerSL_injective.eq_iff
+    upperFrechetSubdiff r xBar = {gradient r xBar} :=
+  innerUpperFrechetSubdiff_coe_eq_singleton_gradient_of_contDiffAt hr
 
 /-- On a real Hilbert space, if `r : H → ℝ` is `C¹` at `xBar`, then `upperLimitingSubdiff r xBar`
 collapses to `{∇ r xBar}`. -/
 theorem upperLimitingSubdiff_eq_singleton_gradient_of_contDiffAt [CompleteSpace H]
     {r : H → ℝ} {xBar : H} (hr : ContDiffAt ℝ 1 r xBar) :
-    upperLimitingSubdiff r xBar = {gradient r xBar} := by
-  rw [(isUpperRegularAt_of_contDiffAt hr).upperLimitingSubdiff_eq_upperFrechetSubdiff,
-    upperFrechetSubdiff_eq_singleton_gradient_of_contDiffAt hr]
+    upperLimitingSubdiff r xBar = {gradient r xBar} :=
+  innerUpperSubdiff_coe_eq_singleton_gradient_of_contDiffAt hr
 
-end UpperSubdifferentials
+end LowerAndUpperSubdifferentials
 
 /-! ### Clarke Subdifferential Equivalences under Lower and Upper Regularity -/
 section ClarkeRegularityEquivalences
@@ -442,7 +447,6 @@ theorem IsLowerRegularAt.innerLimitingSubdiff_eq_clarkeGradSubdiff {r : H → �
   rw [clarkeGradSubdiff_eq_convexHull_innerLimitingSubdiff hlip,
     hreg.innerLimitingSubdiff_eq_innerFrechetSubdiff,
     (convex_innerFrechetSubdiff _ xBar).convexHull_eq]
-
 /-- On a finite-dimensional real inner product space, if `r : H → ℝ` is locally Lipschitz and lower
 regular at `xBar`, then `innerFrechetSubdiff` agrees with `clarkeGradSubdiff` at `xBar`. -/
 theorem IsLowerRegularAt.innerFrechetSubdiff_eq_clarkeGradSubdiff {r : H → ℝ} {xBar : H}
@@ -450,7 +454,6 @@ theorem IsLowerRegularAt.innerFrechetSubdiff_eq_clarkeGradSubdiff {r : H → ℝ
     innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar = clarkeGradSubdiff r xBar := by
   rw [← hreg.innerLimitingSubdiff_eq_innerFrechetSubdiff,
     hreg.innerLimitingSubdiff_eq_clarkeGradSubdiff hlip]
-
 /-- On a finite-dimensional real inner product space, if `r : H → ℝ` is locally Lipschitz and upper
 regular at `xBar`, then `upperLimitingSubdiff r xBar` agrees with `clarkeGradSubdiff r xBar`. -/
 theorem IsUpperRegularAt.upperLimitingSubdiff_eq_clarkeGradSubdiff {r : H → ℝ} {xBar : H}
@@ -459,7 +462,6 @@ theorem IsUpperRegularAt.upperLimitingSubdiff_eq_clarkeGradSubdiff {r : H → �
   have heq := (isUpperRegularAt_iff.1 hreg).innerLimitingSubdiff_eq_clarkeGradSubdiff hlip.neg
   rw [upperLimitingSubdiff_def, show (fun x ↦ ((-r x : ℝ) : EReal)) =
     fun x ↦ (((-r) x : ℝ) : EReal) from rfl, heq, clarkeGradSubdiff_neg, neg_neg]
-
 /-- On a finite-dimensional real inner product space, if `r : H → ℝ` is locally Lipschitz and upper
 regular at `xBar`, then `upperFrechetSubdiff r xBar` agrees with `clarkeGradSubdiff r xBar`. -/
 theorem IsUpperRegularAt.upperFrechetSubdiff_eq_clarkeGradSubdiff {r : H → ℝ} {xBar : H}
@@ -467,9 +469,7 @@ theorem IsUpperRegularAt.upperFrechetSubdiff_eq_clarkeGradSubdiff {r : H → ℝ
     upperFrechetSubdiff r xBar = clarkeGradSubdiff r xBar := by
   rw [← hreg.upperLimitingSubdiff_eq_upperFrechetSubdiff,
     hreg.upperLimitingSubdiff_eq_clarkeGradSubdiff hlip]
-
 end ClarkeRegularityEquivalences
-
 /-- On any real Hilbert space `H`, `NonsmoothOptimization.clarkeGradSet` coincides with
 `VariationalAnalysis.clarkeGradSubdiff`. -/
 theorem clarkeGradSet_eq_clarkeGradSubdiff {H : Type*} [NormedAddCommGroup H]
@@ -497,22 +497,18 @@ def IsParametricLowerCkOn {n : ℕ} (k : ℕ) (O : Set (EuclideanSpace ℝ (Fin 
           iteratedFDeriv ℝ j (P tx.1) tx.2) ((Set.univ : Set T) ×ˢ V)) ∧
         ∀ x ∈ V, IsGreatest (Set.range fun t : T ↦ P t x) (r x)
 theorem isParametricLowerCkOn_def {n : ℕ} (k : ℕ) (O : Set (EuclideanSpace ℝ (Fin n)))
-    (r : EuclideanSpace ℝ (Fin n) → ℝ) :
-    IsParametricLowerCkOn k O r ↔
+    (r : EuclideanSpace ℝ (Fin n) → ℝ) : IsParametricLowerCkOn k O r ↔
       ∀ xBar ∈ O, ∃ V : Set (EuclideanSpace ℝ (Fin n)), IsOpen V ∧ xBar ∈ V ∧
         ∃ (T : Type) (_ : TopologicalSpace T), CompactSpace T ∧ Nonempty T ∧
-          ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ,
-            (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
+          ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ, (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
             (∀ j ≤ k, ContinuousOn (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
               iteratedFDeriv ℝ j (P tx.1) tx.2) ((Set.univ : Set T) ×ˢ V)) ∧
             ∀ x ∈ V, IsGreatest (Set.range fun t : T ↦ P t x) (r x) := Iff.rfl
-@[simp, grind =] theorem isParametricLowerCkOn_iff {n k : ℕ} {O : Set (EuclideanSpace ℝ (Fin n))}
-    {r : EuclideanSpace ℝ (Fin n) → ℝ} :
-    IsParametricLowerCkOn k O r ↔
+@[grind =] theorem isParametricLowerCkOn_iff {n k : ℕ} {O : Set (EuclideanSpace ℝ (Fin n))}
+    {r : EuclideanSpace ℝ (Fin n) → ℝ} : IsParametricLowerCkOn k O r ↔
       ∀ xBar ∈ O, ∃ V : Set (EuclideanSpace ℝ (Fin n)), IsOpen V ∧ xBar ∈ V ∧
         ∃ (T : Type) (_ : TopologicalSpace T), CompactSpace T ∧ Nonempty T ∧
-          ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ,
-            (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
+          ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ, (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
             (∀ j ≤ k, ContinuousOn (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
               iteratedFDeriv ℝ j (P tx.1) tx.2) ((Set.univ : Set T) ×ˢ V)) ∧
             ∀ x ∈ V, IsGreatest (Set.range fun t : T ↦ P t x) (r x) := Iff.rfl
@@ -524,28 +520,23 @@ def IsParametricUpperCkOn {n : ℕ} (k : ℕ) (O : Set (EuclideanSpace ℝ (Fin 
     (r : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ xBar ∈ O, ∃ V : Set (EuclideanSpace ℝ (Fin n)), IsOpen V ∧ xBar ∈ V ∧
     ∃ (T : Type) (_ : TopologicalSpace T), CompactSpace T ∧ Nonempty T ∧
-      ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ,
-        (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
+      ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ, (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
         (∀ j ≤ k, ContinuousOn (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
           iteratedFDeriv ℝ j (P tx.1) tx.2) ((Set.univ : Set T) ×ˢ V)) ∧
         ∀ x ∈ V, IsLeast (Set.range fun t : T ↦ P t x) (r x)
 theorem isParametricUpperCkOn_def {n : ℕ} (k : ℕ) (O : Set (EuclideanSpace ℝ (Fin n)))
-    (r : EuclideanSpace ℝ (Fin n) → ℝ) :
-    IsParametricUpperCkOn k O r ↔
+    (r : EuclideanSpace ℝ (Fin n) → ℝ) : IsParametricUpperCkOn k O r ↔
       ∀ xBar ∈ O, ∃ V : Set (EuclideanSpace ℝ (Fin n)), IsOpen V ∧ xBar ∈ V ∧
         ∃ (T : Type) (_ : TopologicalSpace T), CompactSpace T ∧ Nonempty T ∧
-          ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ,
-            (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
+          ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ, (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
             (∀ j ≤ k, ContinuousOn (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
               iteratedFDeriv ℝ j (P tx.1) tx.2) ((Set.univ : Set T) ×ˢ V)) ∧
             ∀ x ∈ V, IsLeast (Set.range fun t : T ↦ P t x) (r x) := Iff.rfl
-@[simp, grind =] theorem isParametricUpperCkOn_iff {n k : ℕ} {O : Set (EuclideanSpace ℝ (Fin n))}
-    {r : EuclideanSpace ℝ (Fin n) → ℝ} :
-    IsParametricUpperCkOn k O r ↔
+@[grind =] theorem isParametricUpperCkOn_iff {n k : ℕ} {O : Set (EuclideanSpace ℝ (Fin n))}
+    {r : EuclideanSpace ℝ (Fin n) → ℝ} : IsParametricUpperCkOn k O r ↔
       ∀ xBar ∈ O, ∃ V : Set (EuclideanSpace ℝ (Fin n)), IsOpen V ∧ xBar ∈ V ∧
         ∃ (T : Type) (_ : TopologicalSpace T), CompactSpace T ∧ Nonempty T ∧
-          ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ,
-            (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
+          ∃ P : T → EuclideanSpace ℝ (Fin n) → ℝ, (∀ t : T, ContDiffOn ℝ k (P t) V) ∧
             (∀ j ≤ k, ContinuousOn (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
               iteratedFDeriv ℝ j (P tx.1) tx.2) ((Set.univ : Set T) ×ˢ V)) ∧
             ∀ x ∈ V, IsLeast (Set.range fun t : T ↦ P t x) (r x) := Iff.rfl
@@ -556,36 +547,32 @@ theorem isParametricUpperCkOn_iff_neg {n k : ℕ} {O : Set (EuclideanSpace ℝ (
     {r : EuclideanSpace ℝ (Fin n) → ℝ} :
     IsParametricUpperCkOn k O r ↔ IsParametricLowerCkOn k O (-r) := by
   have haux : ∀ (V : Set (EuclideanSpace ℝ (Fin n))) (T : Type) [TopologicalSpace T]
-      (P : T → EuclideanSpace ℝ (Fin n) → ℝ),
-      (∀ t : T, ContDiffOn ℝ k (P t) V) →
+      (P : T → EuclideanSpace ℝ (Fin n) → ℝ), (∀ t : T, ContDiffOn ℝ k (P t) V) →
       (∀ j ≤ k, ContinuousOn (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
         iteratedFDeriv ℝ j (P tx.1) tx.2) ((Set.univ : Set T) ×ˢ V)) →
       (∀ t : T, ContDiffOn ℝ k (fun x ↦ -P t x) V) ∧
       ∀ j ≤ k, ContinuousOn (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
         iteratedFDeriv ℝ j (fun x ↦ -P tx.1 x) tx.2) ((Set.univ : Set T) ×ˢ V) :=
-      fun V T _ P hP hjoint ↦ by
-    refine ⟨fun t ↦ (hP t).neg, fun j hj ↦ ?_⟩
+      fun V T _ P hP hjoint ↦ ⟨fun t ↦ (hP t).neg, fun j hj ↦ by
     have heq : (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
         iteratedFDeriv ℝ j (fun x ↦ -P tx.1 x) tx.2) =
         fun tx ↦ -iteratedFDeriv ℝ j (P tx.1) tx.2 := by
       ext tx m; exact congrArg (· m)
         (iteratedFDeriv_neg_apply (𝕜 := ℝ) (i := j) (f := P tx.1) (x := tx.2))
-    exact heq ▸ continuous_neg.comp_continuousOn (hjoint j hj)
+    exact heq ▸ continuous_neg.comp_continuousOn (hjoint j hj)⟩
   refine ⟨fun h xBar hxBar ↦ ?_, fun h xBar hxBar ↦ ?_⟩
-  · obtain ⟨V, hV, hxV, T, _, hT_comp, hT_ne, P, hP, hjoint, hleast⟩ := h xBar hxBar
-    obtain ⟨hP', hjoint'⟩ := haux V T P hP hjoint
-    refine ⟨V, hV, hxV, T, inferInstance, hT_comp, hT_ne, fun t x ↦ -P t x, hP', hjoint',
-      fun x hx ↦ ?_⟩
-    obtain ⟨⟨t₀, ht₀_eq⟩, hlb⟩ := hleast x hx
-    refine ⟨⟨t₀, by change -P t₀ x = -r x; change P t₀ x = r x at ht₀_eq; linarith⟩, ?_⟩
-    rintro _ ⟨t, rfl⟩; exact neg_le_neg (hlb ⟨t, rfl⟩)
-  · obtain ⟨V, hV, hxV, T, _, hT_comp, hT_ne, P, hP, hjoint, hgreat⟩ := h xBar hxBar
-    obtain ⟨hP', hjoint'⟩ := haux V T P hP hjoint
-    refine ⟨V, hV, hxV, T, inferInstance, hT_comp, hT_ne, fun t x ↦ -P t x, hP', hjoint',
-      fun x hx ↦ ?_⟩
-    obtain ⟨⟨t₀, ht₀_eq⟩, hub⟩ := hgreat x hx
-    refine ⟨⟨t₀, by change -P t₀ x = r x; change P t₀ x = -r x at ht₀_eq; linarith⟩, ?_⟩
-    rintro _ ⟨t, rfl⟩; have hle := hub ⟨t, rfl⟩; change P t x ≤ -r x at hle; linarith
+  · obtain ⟨V, hV, hxV, T, _, hTc, hTn, P, hP, hj, hleast⟩ := h xBar hxBar
+    obtain ⟨hP', hj'⟩ := haux V T P hP hj
+    refine ⟨V, hV, hxV, T, inferInstance, hTc, hTn, fun t x ↦ -P t x, hP', hj', fun x hx ↦ ?_⟩
+    obtain ⟨⟨t₀, ht₀⟩, hlb⟩ := hleast x hx
+    exact ⟨⟨t₀, by change -P t₀ x = -r x; change P t₀ x = r x at ht₀; linarith⟩,
+      fun _ ⟨t, ht⟩ ↦ ht ▸ neg_le_neg (hlb ⟨t, rfl⟩)⟩
+  · obtain ⟨V, hV, hxV, T, _, hTc, hTn, P, hP, hj, hgreat⟩ := h xBar hxBar
+    obtain ⟨hP', hj'⟩ := haux V T P hP hj
+    refine ⟨V, hV, hxV, T, inferInstance, hTc, hTn, fun t x ↦ -P t x, hP', hj', fun x hx ↦ ?_⟩
+    obtain ⟨⟨t₀, ht₀⟩, hub⟩ := hgreat x hx
+    exact ⟨⟨t₀, by change -P t₀ x = r x; change P t₀ x = -r x at ht₀; linarith⟩,
+      fun _ ⟨t, ht⟩ ↦ by have hle := hub ⟨t, rfl⟩; change P t x ≤ -r x at hle; rw [← ht]; linarith⟩
 
 /-- Global parametric upper-$C^2$ representation on `O : Set (EuclideanSpace ℝ (Fin n))`: there
 exist a parameter dimension `p : ℕ`, a nonempty compact set `T ⊆ EuclideanSpace ℝ (Fin p)`, and a
@@ -601,15 +588,14 @@ def IsGlobalParametricUpperC2On {n : ℕ} (O : Set (EuclideanSpace ℝ (Fin n)))
       iteratedFDeriv ℝ j (P tx.1) tx.2) (T ×ˢ O)) ∧
     ∀ x ∈ O, IsLeast ((fun t ↦ P t x) '' T) (r x)
 theorem isGlobalParametricUpperC2On_def {n : ℕ} (O : Set (EuclideanSpace ℝ (Fin n)))
-    (r : EuclideanSpace ℝ (Fin n) → ℝ) :
-    IsGlobalParametricUpperC2On O r ↔
+    (r : EuclideanSpace ℝ (Fin n) → ℝ) : IsGlobalParametricUpperC2On O r ↔
       ∃ (p : ℕ) (T : Set (EuclideanSpace ℝ (Fin p)))
         (P : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin n) → ℝ),
         T.Nonempty ∧ IsCompact T ∧ (∀ t ∈ T, ContDiffOn ℝ 2 (P t) O) ∧
         (∀ j ≤ 2, ContinuousOn (fun tx : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin n) ↦
           iteratedFDeriv ℝ j (P tx.1) tx.2) (T ×ˢ O)) ∧
         ∀ x ∈ O, IsLeast ((fun t ↦ P t x) '' T) (r x) := Iff.rfl
-@[simp, grind =] theorem isGlobalParametricUpperC2On_iff {n : ℕ}
+@[grind =] theorem isGlobalParametricUpperC2On_iff {n : ℕ}
     {O : Set (EuclideanSpace ℝ (Fin n))} {r : EuclideanSpace ℝ (Fin n) → ℝ} :
     IsGlobalParametricUpperC2On O r ↔
       ∃ (p : ℕ) (T : Set (EuclideanSpace ℝ (Fin p)))
@@ -694,9 +680,8 @@ private lemma lipschitz_ball_of_parametric_max {n k : ℕ} (hk : 1 ≤ k)
     hball₀ (Metric.mem_ball.2 ((Metric.mem_closedBall.1 hz).trans_lt (half_lt_self hδ₀)))
   let D := Metric.closedBall xBar δ
   have hfderiv_cont : ContinuousOn (fun tx : T × EuclideanSpace ℝ (Fin n) ↦
-      ‖fderiv ℝ (P tx.1) tx.2‖) ((Set.univ : Set T) ×ˢ D) :=
-    continuous_norm.comp_continuousOn
-      ((continuousOn_fderiv_of_iteratedFDeriv_one (hjoint 1 hk)).mono (Set.prod_mono_right hcb_sub))
+      ‖fderiv ℝ (P tx.1) tx.2‖) ((Set.univ : Set T) ×ˢ D) := continuous_norm.comp_continuousOn
+    ((continuousOn_fderiv_of_iteratedFDeriv_one (hjoint 1 hk)).mono (Set.prod_mono_right hcb_sub))
   obtain ⟨tx₀, _, hmax_norm⟩ := (isCompact_univ.prod (isCompact_closedBall xBar δ)).exists_isMaxOn
     (Set.univ_nonempty.prod ⟨xBar, Metric.mem_closedBall_self hδ.le⟩) hfderiv_cont
   have hmax_le : ∀ t : T, ∀ w ∈ D, ‖fderiv ℝ (P t) w‖ ≤ ‖fderiv ℝ (P tx₀.1) tx₀.2‖ :=
@@ -704,7 +689,7 @@ private lemma lipschitz_ball_of_parametric_max {n k : ℕ} (hk : 1 ≤ k)
   let K : ℝ := max 0 ‖fderiv ℝ (P tx₀.1) tx₀.2‖
   refine ⟨δ, hδ, K, le_max_left 0 _, hcb_sub, fun y hy z hz ↦ ?_⟩
   have hone : ∀ a ∈ D, ∀ b ∈ D, r a - r b ≤ K * ‖a - b‖ := fun a ha b hb ↦ by
-    obtain ⟨⟨t, hta⟩, _⟩ := hmax a (hcb_sub ha)
+    obtain ⟨⟨t, _⟩, _⟩ := hmax a (hcb_sub ha)
     have htb : P t b ≤ r b := (hmax b (hcb_sub hb)).2 ⟨t, rfl⟩
     have hdiff_on : ∀ w ∈ D, DifferentiableAt ℝ (P t) w := fun w hw ↦
       ((hP t).contDiffAt (hV.mem_nhds (hcb_sub hw))).differentiableAt
@@ -722,8 +707,7 @@ theorem IsParametricLowerCkOn.isLocallyLipschitzAt {n k : ℕ}
     (hr : IsParametricLowerCkOn k O r) (hxBar : xBar ∈ O) :
     VariationalAnalysis.IsLocallyLipschitzAt r xBar := by
   obtain ⟨V, hV, hxV, T, _, hT_comp, hT_ne, P, hP, hjoint, hmax⟩ := hr xBar hxBar
-  obtain ⟨δ, hδ, K, hK, _, hlip⟩ :=
-    lipschitz_ball_of_parametric_max hk hV hxV hP hjoint hmax
+  obtain ⟨δ, hδ, K, hK, _, hlip⟩ := lipschitz_ball_of_parametric_max hk hV hxV hP hjoint hmax
   exact ⟨K, hK, Metric.closedBall xBar δ, Metric.closedBall_mem_nhds xBar hδ, hlip⟩
 
 /-- Any parametric upper-$C^k$ function (`1 ≤ k`) on `O` is locally Lipschitz at every `xBar ∈ O`.
@@ -782,17 +766,14 @@ private lemma mem_closure_convexHull_active_grad_of_mem_innerFrechetSubdiff
     rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg (hs_pos m).le]
     exact (hys_norm m).le.trans (min_le_left _ _)))
   choose tm htm_eq using fun m ↦ (hmax (y + s m • v) (hys_V m)).1
-  obtain ⟨tStar, _, htStar_cp⟩ :=
-    isCompact_univ.exists_clusterPt (f := Filter.map tm atTop)
-      (Filter.le_principal_iff.2 Filter.univ_mem)
+  obtain ⟨tStar, _, htStar_cp⟩ := isCompact_univ.exists_clusterPt (f := Filter.map tm atTop)
+    (Filter.le_principal_iff.2 Filter.univ_mem)
   let l : Filter ℕ := atTop ⊓ Filter.comap tm (𝓝 tStar)
   have hl_ne : l.NeBot := Filter.forall_mem_nonempty_iff_neBot.1 fun U hU ↦ by
     rcases Filter.mem_inf_iff.1 hU with ⟨A, hA, B, hB, rfl⟩
     rcases Filter.mem_comap.1 hB with ⟨C, hC, hCB⟩
-    have hne : (C ∩ tm '' A).Nonempty := htStar_cp.nonempty_of_mem
-      (Filter.inter_mem (Filter.mem_inf_of_left hC)
-        (Filter.mem_inf_of_right (Filter.image_mem_map hA)))
-    rcases hne with ⟨t, htC, m, hmA, rfl⟩
+    rcases htStar_cp.nonempty_of_mem (Filter.inter_mem (Filter.mem_inf_of_left hC)
+      (Filter.mem_inf_of_right (Filter.image_mem_map hA))) with ⟨t, htC, m, hmA, rfl⟩
     exact ⟨m, hmA, hCB htC⟩
   have htm_lim : Tendsto tm l (𝓝 tStar) := Filter.tendsto_comap.mono_left inf_le_right
   have hs_l : Tendsto s l (𝓝 0) := hs_lim.mono_left inf_le_left
@@ -807,14 +788,12 @@ private lemma mem_closure_convexHull_active_grad_of_mem_innerFrechetSubdiff
   have hmvt : ∀ m, ∃ θ ∈ Ioo (0 : ℝ) (s m),
       ⟪g, v⟫_ℝ - ε * ‖v‖ ≤ ⟪gradP (tm m) (y + θ • v), v⟫_ℝ := fun m ↦ by
     have hsm : 0 < s m := hs_pos m
-    obtain ⟨θ, hθ, hslope⟩ :=
-      exists_mem_Ioo_fderiv_line_eq hsm (f := P (tm m)) (y := y) (d := v)
-        fun τ hτ ↦ ((hP (tm m)).contDiffAt (hV.mem_nhds (hcb_sub
-          (Metric.mem_closedBall.2 (by
-            rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hτ.1]
-            exact (mul_le_mul_of_nonneg_right hτ.2 (norm_nonneg v)).trans
-              ((hys_norm m).le.trans (min_le_left _ _))))))).differentiableAt
-                (Nat.cast_ne_zero.2 (Nat.one_le_iff_ne_zero.1 hk))
+    obtain ⟨θ, hθ, hslope⟩ := exists_mem_Ioo_fderiv_line_eq hsm (f := P (tm m)) (y := y) (d := v)
+      fun τ hτ ↦ ((hP (tm m)).contDiffAt (hV.mem_nhds (hcb_sub (Metric.mem_closedBall.2 (by
+        rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hτ.1]
+        exact (mul_le_mul_of_nonneg_right hτ.2 (norm_nonneg v)).trans
+          ((hys_norm m).le.trans (min_le_left _ _))))))).differentiableAt
+            (Nat.cast_ne_zero.2 (Nat.one_le_iff_ne_zero.1 hk))
     have hfre_m : r y + ⟪g, (y + s m • v) - y⟫_ℝ - ε * ‖(y + s m • v) - y‖ ≤
         r (y + s m • v) := hball_fre (Metric.mem_ball.2 (by
       rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hsm.le]
@@ -853,13 +832,14 @@ private lemma mem_closure_convexHull_active_grad_of_mem_innerFrechetSubdiff
     nlinarith [norm_nonneg v]
   linarith
 
-/-- Every parametric lower-$C^k$ function (`1 ≤ k`) on `O` is lower regular at every `xBar ∈ O`. -/
-theorem IsParametricLowerCkOn.isLowerRegularAt {n k : ℕ}
+/-- Every parametric lower-$C^k$ function (`1 ≤ k`) on `O` has coinciding lower general and lower
+regular subdifferentials at every `xBar ∈ O`. -/
+theorem IsParametricLowerCkOn.innerLimitingSubdiff_eq_innerFrechetSubdiff {n k : ℕ}
     {O : Set (EuclideanSpace ℝ (Fin n))} {r : EuclideanSpace ℝ (Fin n) → ℝ}
     {xBar : EuclideanSpace ℝ (Fin n)} (hk : 1 ≤ k)
     (hr : IsParametricLowerCkOn k O r) (hxBar : xBar ∈ O) :
-    IsLowerRegularAt r xBar := by
-  rw [isLowerRegularAt_iff]
+    innerLimitingSubdiff (fun x ↦ (r x : EReal)) xBar =
+      innerFrechetSubdiff (fun x ↦ (r x : EReal)) xBar := by
   refine Subset.antisymm ?_
     (VariationalAnalysis.innerFrechetSubdiff_subset_innerLimitingSubdiff _ _)
   intro gBar hgBar
@@ -895,8 +875,7 @@ theorem IsParametricLowerCkOn.isLowerRegularAt {n k : ℕ}
   obtain ⟨s, hs_cov⟩ := isCompact_univ.elim_finite_subcover Ut hUt_open fun t _ ↦
     Set.mem_iUnion.2 ⟨t, htUt t⟩
   have hs_ne : s.Nonempty := by
-    obtain ⟨t₀⟩ := hT_ne
-    obtain ⟨t, hts, _⟩ := Set.mem_iUnion₂.1 (hs_cov (Set.mem_univ t₀))
+    obtain ⟨t₀⟩ := hT_ne; obtain ⟨t, hts, _⟩ := Set.mem_iUnion₂.1 (hs_cov (Set.mem_univ t₀))
     exact ⟨t, hts⟩
   let δ_tube : ℝ := (s.image rt).min' (hs_ne.image rt)
   have hδ_tube : 0 < δ_tube := by
@@ -910,10 +889,8 @@ theorem IsParametricLowerCkOn.isLowerRegularAt {n k : ℕ}
     obtain ⟨t₀, ht₀_s, ht_mem⟩ := Set.mem_iUnion₂.1 (hs_cov (Set.mem_univ t))
     have hδ_le : δ₁ ≤ rt t₀ :=
       (min_le_right δ₀ δ_tube).trans (Finset.min'_le _ _ (Finset.mem_image_of_mem rt ht₀_s))
-    have hy₀ := Metric.mem_ball.2 ((Metric.mem_ball.1 hy).trans_le hδ_le)
-    have hz₀ := Metric.mem_ball.2 ((Metric.mem_ball.1 hz).trans_le hδ_le)
-    have h1 := hball_Ut t₀ t ht_mem z hz₀
-    have h2 := hball_Ut t₀ t ht_mem y hy₀
+    have h1 := hball_Ut t₀ t ht_mem z (Metric.mem_ball.2 ((Metric.mem_ball.1 hz).trans_le hδ_le))
+    have h2 := hball_Ut t₀ t ht_mem y (Metric.mem_ball.2 ((Metric.mem_ball.1 hy).trans_le hδ_le))
     rw [← norm_sub_rev] at h2
     calc ‖gradP t z - gradP t y‖
         = ‖(gradP t z - gradP t₀ xBar) + (gradP t₀ xBar - gradP t y)‖ := by abel_nf
@@ -940,8 +917,7 @@ theorem IsParametricLowerCkOn.isLowerRegularAt {n k : ℕ}
       · subst hxy; simp
       have hPt_x : P t x ≤ r x := (hmax x (hball_V hx)).2 ⟨t, rfl⟩
       have hseg : ∀ τ ∈ Icc (0 : ℝ) 1, y + τ • (x - y) ∈ Metric.ball xBar δ₁ := fun τ hτ ↦ by
-        rw [show y + τ • (x - y) = (1 - τ) • y + τ • x by
-          rw [sub_smul, one_smul, smul_sub]; abel]
+        rw [show y + τ • (x - y) = (1 - τ) • y + τ • x by rw [sub_smul, one_smul, smul_sub]; abel]
         exact (convex_ball xBar δ₁) hy hx (sub_nonneg.2 hτ.2) hτ.1 (sub_add_cancel 1 τ)
       obtain ⟨θ, hθ, hslope⟩ := exists_mem_Ioo_fderiv_line_eq zero_lt_one (f := P t) (y := y)
         (d := x - y) fun τ hτ ↦ ((hP t).contDiffAt
@@ -967,6 +943,30 @@ theorem IsParametricLowerCkOn.isLowerRegularAt {n k : ℕ}
     (hgSeq_lim.inner (tendsto_const_nhds.sub hxSeq))).sub
       (tendsto_const_nhds.mul (tendsto_const_nhds.sub hxSeq).norm)) hev_ν
 
+/-- Every parametric upper-$C^k$ function (`1 ≤ k`) on `O` has coinciding upper general and upper
+regular subdifferentials at every `xBar ∈ O`. -/
+theorem IsParametricUpperCkOn.innerUpperSubdiff_eq_innerUpperFrechetSubdiff {n k : ℕ}
+    {O : Set (EuclideanSpace ℝ (Fin n))} {r : EuclideanSpace ℝ (Fin n) → ℝ}
+    {xBar : EuclideanSpace ℝ (Fin n)} (hk : 1 ≤ k)
+    (hr : IsParametricUpperCkOn k O r) (hxBar : xBar ∈ O) :
+    innerUpperSubdiff (fun x ↦ (r x : EReal)) xBar =
+      innerUpperFrechetSubdiff (fun x ↦ (r x : EReal)) xBar := by
+  have heq := (isParametricUpperCkOn_iff_neg.1 hr).innerLimitingSubdiff_eq_innerFrechetSubdiff hk
+    hxBar
+  ext g
+  rw [mem_innerUpperSubdiff_iff_neg_mem_innerLimitingSubdiff, mem_innerUpperFrechetSubdiff_iff]
+  change -g ∈ innerLimitingSubdiff (fun x ↦ ((-r) x : EReal)) xBar ↔
+    -g ∈ innerFrechetSubdiff (fun x ↦ ((-r) x : EReal)) xBar
+  rw [heq]
+
+/-- Every parametric lower-$C^k$ function (`1 ≤ k`) on `O` is lower regular at every `xBar ∈ O`. -/
+theorem IsParametricLowerCkOn.isLowerRegularAt {n k : ℕ}
+    {O : Set (EuclideanSpace ℝ (Fin n))} {r : EuclideanSpace ℝ (Fin n) → ℝ}
+    {xBar : EuclideanSpace ℝ (Fin n)} (hk : 1 ≤ k)
+    (hr : IsParametricLowerCkOn k O r) (hxBar : xBar ∈ O) :
+    IsLowerRegularAt r xBar :=
+  hr.innerLimitingSubdiff_eq_innerFrechetSubdiff hk hxBar
+
 /-- Every parametric upper-$C^k$ function (`1 ≤ k`) on `O` is upper regular at every `xBar ∈ O`. -/
 theorem IsParametricUpperCkOn.isUpperRegularAt {n k : ℕ}
     {O : Set (EuclideanSpace ℝ (Fin n))} {r : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -989,21 +989,12 @@ theorem exists_pos_isWeaklyConcaveOn_of_concaveOn {H : Type*} [NormedAddCommGrou
     ∃ ρ > (0 : ℝ), IsWeaklyConcaveOn ρ O r :=
   ⟨1, zero_lt_one, isWeaklyConcaveOn_of_concaveOn hr zero_le_one⟩
 
-private lemma isWeaklyConvexOn_and_concaveOn_of_norm_iteratedFDeriv_two_le
+private lemma isWeaklyConvexOn_and_concaveOn_of_lipschitzOn_fderiv
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-    {O D : Set H} (hO : IsOpen O) (hDO : D ⊆ O) (hD_conv : Convex ℝ D)
-    {f : H → ℝ} (hf : ContDiffOn ℝ 2 f O) {ρ : ℝ} (hρ : 0 ≤ ρ)
-    (hbd : ∀ x ∈ D, ‖iteratedFDeriv ℝ 2 f x‖ ≤ ρ) :
+    {D : Set H} (hD_conv : Convex ℝ D) {f : H → ℝ}
+    (hdiff : ∀ z ∈ D, DifferentiableAt ℝ f z) {ρ : ℝ} (hρ : 0 ≤ ρ)
+    (hlip_fd : ∀ x ∈ D, ∀ y ∈ D, ‖fderiv ℝ f x - fderiv ℝ f y‖ ≤ ρ * ‖x - y‖) :
     IsWeaklyConvexOn ρ D f ∧ IsWeaklyConcaveOn ρ D f := by
-  have hdiff_O : ∀ z ∈ O, DifferentiableAt ℝ f z := fun z hz ↦
-    (hf.contDiffAt (hO.mem_nhds hz)).differentiableAt (by norm_num)
-  have hfderiv_diff : ∀ z ∈ D, DifferentiableAt ℝ (fderiv ℝ f) z := fun z hz ↦
-    ((hf.contDiffAt (hO.mem_nhds (hDO hz))).fderiv_right (m := 1) le_rfl).differentiableAt
-      one_ne_zero
-  have hfderiv_bd : ∀ z ∈ D, ‖fderiv ℝ (fderiv ℝ f) z‖ ≤ ρ := fun z hz ↦ by
-    rw [← norm_iteratedFDeriv_one (fderiv ℝ f), norm_iteratedFDeriv_fderiv]; exact hbd z hz
-  have hlip_fd : ∀ x ∈ D, ∀ y ∈ D, ‖fderiv ℝ f x - fderiv ℝ f y‖ ≤ ρ * ‖x - y‖ :=
-    fun x hx y hy ↦ hD_conv.norm_image_sub_le_of_norm_fderiv_le hfderiv_diff hfderiv_bd hy hx
   have haux : ∀ s : ℝ, s = 1 ∨ s = -1 →
       ConvexOn ℝ D (fun x ↦ s * f x + (ρ / 2) * ‖x‖ ^ 2) := fun s hs ↦ by
     have hs_abs : |s| ≤ 1 := by rcases hs with rfl | rfl <;> norm_num
@@ -1018,11 +1009,11 @@ private lemma isWeaklyConvexOn_and_concaveOn_of_norm_iteratedFDeriv_two_le
         set z := y + t • (x - y)
         have hline : HasDerivAt (fun τ : ℝ ↦ y + τ • (x - y)) (x - y) t := by
           simpa using ((hasDerivAt_id t).smul_const (x - y)).const_add y
-        have h1 := ((hdiff_O z (hDO (hmem t ht))).hasFDerivAt.comp_hasDerivAt t hline).const_mul s
+        have h1 := ((hdiff z (hmem t ht)).hasFDerivAt.comp_hasDerivAt t hline).const_mul s
         have h2_fd : HasFDerivAt (fun w : H ↦ (ρ / 2) * ‖w‖ ^ 2) (innerSL ℝ (ρ • z)) z := by
           convert ((hasStrictFDerivAt_norm_sq z).const_mul (ρ / 2)).hasFDerivAt using 1
-          ext u; simp only [smul_apply, innerSL_apply_apply, real_inner_smul_left, smul_eq_mul]
-          ring
+          ext u
+          simp only [smul_apply, innerSL_apply_apply, real_inner_smul_left, smul_eq_mul]; ring
         have h2 : HasDerivAt (fun τ : ℝ ↦ (ρ / 2) * ‖y + τ • (x - y)‖ ^ 2)
             (ρ * ⟪z, x - y⟫_ℝ) t := by
           rw [← real_inner_smul_left]; exact h2_fd.comp_hasDerivAt t hline
@@ -1058,25 +1049,43 @@ private lemma isWeaklyConvexOn_and_concaveOn_of_norm_iteratedFDeriv_two_le
   exact ⟨by simpa [one_mul] using haux 1 (.inl rfl),
     by simpa [isWeaklyConcaveOn_iff, neg_one_mul] using haux (-1) (.inr rfl)⟩
 
+/-- Every $C^{1+}$ function on a set `O` (differentiable on `O` with locally Lipschitz Fréchet
+derivative on `O`) satisfies `IsWeaklyConcaveOn ρ D r` for some `ρ > 0` on any compact convex
+subset `D ⊆ O`. -/
+theorem exists_pos_isWeaklyConcaveOn_of_locallyLipschitzOn_fderiv {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] {O D : Set H} {r : H → ℝ}
+    (hDO : D ⊆ O) (hD_comp : IsCompact D) (hD_conv : Convex ℝ D)
+    (hdiff : ∀ x ∈ O, DifferentiableAt ℝ r x) (hlip : LocallyLipschitzOn O (fderiv ℝ r)) :
+    ∃ ρ > (0 : ℝ), IsWeaklyConcaveOn ρ D r := by
+  obtain ⟨K, hK⟩ := (hlip.mono hDO).exists_lipschitzOnWith_of_compact hD_comp
+  let ρ : ℝ := max 1 (K : ℝ); have hρ_pos : 0 < ρ := lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
+  refine ⟨ρ, hρ_pos, (isWeaklyConvexOn_and_concaveOn_of_lipschitzOn_fderiv hD_conv
+    (fun z hz ↦ hdiff z (hDO hz)) hρ_pos.le fun x hx y hy ↦ ?_).2⟩
+  have hd := hK.dist_le_mul x hx y hy; rw [dist_eq_norm, dist_eq_norm] at hd
+  exact hd.trans (mul_le_mul_of_nonneg_right (le_max_right 1 _) (norm_nonneg _))
+
+/-- Every globally $C^{1+}$ function `r : H → ℝ` (differentiable everywhere with locally Lipschitz
+Fréchet derivative) satisfies `IsWeaklyConcaveOn ρ D r` for some `ρ > 0` on any compact convex set
+`D`. -/
+theorem exists_pos_isWeaklyConcaveOn_of_locallyLipschitz_fderiv {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] {D : Set H} {r : H → ℝ}
+    (hD_comp : IsCompact D) (hD_conv : Convex ℝ D)
+    (hdiff : Differentiable ℝ r) (hlip : LocallyLipschitz (fderiv ℝ r)) :
+    ∃ ρ > (0 : ℝ), IsWeaklyConcaveOn ρ D r :=
+  exists_pos_isWeaklyConcaveOn_of_locallyLipschitzOn_fderiv (subset_univ D) hD_comp hD_conv
+    (fun x _ ↦ hdiff x) hlip.locallyLipschitzOn
+
 /-- Every $C^2$ function on an open set `O` satisfies `IsWeaklyConcaveOn ρ D r` for some `ρ > 0`
 on any compact convex subset `D ⊆ O`. -/
 theorem exists_pos_isWeaklyConcaveOn_of_contDiffOn_two {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {O D : Set H} {r : H → ℝ} (hO : IsOpen O) (hDO : D ⊆ O)
     (hD_comp : IsCompact D) (hD_conv : Convex ℝ D) (hr : ContDiffOn ℝ 2 r O) :
-    ∃ ρ > (0 : ℝ), IsWeaklyConcaveOn ρ D r := by
-  rcases D.eq_empty_or_nonempty with rfl | hD_ne
-  · exact ⟨1, zero_lt_one, convex_empty, by simp⟩
-  have hcont_d2 : ContinuousOn (fun x ↦ ‖iteratedFDeriv ℝ 2 r x‖) D :=
-    continuous_norm.comp_continuousOn
-      (((hr.continuousOn_iteratedFDerivWithin le_rfl hO.uniqueDiffOn).congr fun x hx ↦
-        (iteratedFDerivWithin_of_isOpen 2 hO hx).symm).mono hDO)
-  obtain ⟨x₀, _, hmax⟩ := hD_comp.exists_isMaxOn hD_ne hcont_d2
-  have hmax_le : ∀ x ∈ D, ‖iteratedFDeriv ℝ 2 r x‖ ≤ ‖iteratedFDeriv ℝ 2 r x₀‖ :=
-    isMaxOn_iff.1 hmax
-  let ρ : ℝ := max 1 ‖iteratedFDeriv ℝ 2 r x₀‖
-  have hρ_pos : 0 < ρ := lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
-  exact ⟨ρ, hρ_pos, (isWeaklyConvexOn_and_concaveOn_of_norm_iteratedFDeriv_two_le hO hDO hD_conv
-    hr hρ_pos.le fun x hx ↦ (hmax_le x hx).trans (le_max_right 1 _)).2⟩
+    ∃ ρ > (0 : ℝ), IsWeaklyConcaveOn ρ D r :=
+  exists_pos_isWeaklyConcaveOn_of_locallyLipschitzOn_fderiv hDO hD_comp hD_conv
+    (fun x hx ↦ (hr.contDiffAt (hO.mem_nhds hx)).differentiableAt (by norm_num)) fun x hx ↦ by
+      obtain ⟨K, t, ht, hlip⟩ :=
+        ((hr.contDiffAt (hO.mem_nhds hx)).fderiv_right (m := 1) le_rfl).exists_lipschitzOnWith
+      exact ⟨K, t, nhdsWithin_le_nhds ht, hlip⟩
 
 /-- Every globally $C^2$ function `r : H → ℝ` satisfies `IsWeaklyConcaveOn ρ D r` for some `ρ > 0`
 on any compact convex set `D`. -/
@@ -1107,18 +1116,21 @@ theorem IsGlobalParametricUpperC2On.exists_pos_isWeaklyConcaveOn {n : ℕ}
   have hρ_pos : 0 < ρ := lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
   have : Nonempty T := hT_ne.to_subtype
   have hiInf : IsWeaklyConcaveOn ρ D (fun x ↦ ⨅ t : T, P t.1 x) :=
-    IsWeaklyConcaveOn.iInf hD_conv
-      (fun t ↦ (isWeaklyConvexOn_and_concaveOn_of_norm_iteratedFDeriv_two_le hO hDO hD_conv
-        (hP t.1 t.2) hρ_pos.le fun x hx ↦ (hmax_le t.1 t.2 x hx).trans (le_max_right 1 _)).2)
+    IsWeaklyConcaveOn.iInf hD_conv (fun t ↦ (isWeaklyConvexOn_and_concaveOn_of_lipschitzOn_fderiv
+      hD_conv (fun z hz ↦ ((hP t.1 t.2).contDiffAt (hO.mem_nhds (hDO hz))).differentiableAt
+        (by norm_num)) hρ_pos.le fun x hx y hy ↦ hD_conv.norm_image_sub_le_of_norm_fderiv_le
+        (fun z hz ↦ (((hP t.1 t.2).contDiffAt (hO.mem_nhds (hDO hz))).fderiv_right
+          (m := 1) le_rfl).differentiableAt one_ne_zero)
+        (fun z hz ↦ by
+          rw [← norm_iteratedFDeriv_one (fderiv ℝ (P t.1)), norm_iteratedFDeriv_fderiv]
+          exact (hmax_le t.1 t.2 z hz).trans (le_max_right 1 _)) hy hx).2)
       (fun x hx ↦ ⟨r x, forall_mem_range.2 fun t ↦ (hleast x (hDO hx)).2 ⟨t.1, t.2, rfl⟩⟩)
-  refine ⟨ρ, hρ_pos, ?_⟩
-  rw [isWeaklyConcaveOn_iff] at hiInf ⊢
-  refine hiInf.congr fun x hx ↦ ?_
-  have heq : (⨅ t : T, P t.1 x) = r x := by
+  refine ⟨ρ, hρ_pos, ?_⟩; rw [isWeaklyConcaveOn_iff] at hiInf ⊢
+  refine hiInf.congr fun x hx ↦ ?_; dsimp only
+  rw [show (⨅ t : T, P t.1 x) = r x from by
     change sInf (Set.range fun t : T ↦ P t.1 x) = r x
     rw [show Set.range (fun t : T ↦ P t.1 x) = (fun t ↦ P t x) '' T by ext y; simp]
-    exact (hleast x (hDO hx)).csInf_eq
-  dsimp only; rw [heq]
+    exact (hleast x (hDO hx)).csInf_eq]
 
 end ParametricEnvelopes
 
@@ -1131,13 +1143,11 @@ is `ρ`-weakly convex on `O` if and only if every Clarke subgradient satisfies t
 inequality `0 ≤ r x - r xBar - ⟪g, x - xBar⟫_ℝ + (ρ / 2) * ‖x - xBar‖ ^ 2` on `O`. -/
 theorem isWeaklyConvexOn_iff_clarkeGradSubdiff_le {ρ : ℝ} {O : Set H} {r : H → ℝ}
     (hO_open : IsOpen O) (hO_conv : Convex ℝ O)
-    (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x) :
-    IsWeaklyConvexOn ρ O r ↔
+    (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x) : IsWeaklyConvexOn ρ O r ↔
       ∀ xBar ∈ O, ∀ x ∈ O, ∀ g ∈ VariationalAnalysis.clarkeGradSubdiff r xBar,
         0 ≤ r x - r xBar - ⟪g, x - xBar⟫_ℝ + (ρ / 2) * ‖x - xBar‖ ^ 2 := by
-  rw [isWeaklyConvexOn_iff,
-    show (fun x : H ↦ r x + (ρ / 2) * ‖x‖ ^ 2) = fun x : H ↦ r x - (-ρ / 2) * ‖x‖ ^ 2 by
-      ext x; ring,
+  rw [isWeaklyConvexOn_iff, show (fun x : H ↦ r x + (ρ / 2) * ‖x‖ ^ 2) = fun x : H ↦
+      r x - (-ρ / 2) * ‖x‖ ^ 2 by ext x; ring,
     ← VariationalAnalysis.isClarkeStronglyConvexOn_iff_convexOn_sub_sq hO_open hO_conv hlip,
     VariationalAnalysis.isClarkeStronglyConvexOn_iff]
   exact forall₂_congr fun _ _ ↦ forall₂_congr fun _ _ ↦ forall₂_congr fun _ _ ↦
@@ -1148,8 +1158,7 @@ is `ρ`-weakly concave on `O` if and only if every Clarke subgradient satisfies 
 inequality `r x - r xBar - ⟪g, x - xBar⟫_ℝ ≤ (ρ / 2) * ‖x - xBar‖ ^ 2` on `O`. -/
 theorem isWeaklyConcaveOn_iff_le_clarkeGradSubdiff {ρ : ℝ} {O : Set H} {r : H → ℝ}
     (hO_open : IsOpen O) (hO_conv : Convex ℝ O)
-    (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x) :
-    IsWeaklyConcaveOn ρ O r ↔
+    (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x) : IsWeaklyConcaveOn ρ O r ↔
       ∀ xBar ∈ O, ∀ x ∈ O, ∀ g ∈ VariationalAnalysis.clarkeGradSubdiff r xBar,
         r x - r xBar - ⟪g, x - xBar⟫_ℝ ≤ (ρ / 2) * ‖x - xBar‖ ^ 2 := by
   have hneg_iff : IsWeaklyConcaveOn ρ O r ↔ IsWeaklyConvexOn ρ O (-r) := by
@@ -1157,18 +1166,16 @@ theorem isWeaklyConcaveOn_iff_le_clarkeGradSubdiff {ρ : ℝ} {O : Set H} {r : H
   rw [hneg_iff,
     isWeaklyConvexOn_iff_clarkeGradSubdiff_le hO_open hO_conv (fun x hx ↦ (hlip x hx).neg)]
   refine forall₂_congr fun xBar _ ↦ forall₂_congr fun x _ ↦ ⟨fun h g hg ↦ ?_, fun h g hg ↦ ?_⟩
-  · have hng : -g ∈ VariationalAnalysis.clarkeGradSubdiff (-r) xBar := by
-      rw [VariationalAnalysis.clarkeGradSubdiff_neg, Set.mem_neg, neg_neg]; exact hg
-    have hineq := h (-g) hng; simp only [Pi.neg_apply, inner_neg_left] at hineq; linarith
+  · have hineq := h (-g) (by
+      rw [VariationalAnalysis.clarkeGradSubdiff_neg, Set.mem_neg, neg_neg]; exact hg)
+    simp only [Pi.neg_apply, inner_neg_left] at hineq; linarith
   · rw [VariationalAnalysis.clarkeGradSubdiff_neg, Set.mem_neg] at hg
-    have hineq := h (-g) hg; simp only [inner_neg_left] at hineq
-    simp only [Pi.neg_apply]; linarith
+    have hineq := h (-g) hg; simp only [inner_neg_left, Pi.neg_apply] at hineq ⊢; linarith
 
 /-- Forward upper-$C^2$ subgradient inequality on an open convex set `O`. -/
 theorem sub_inner_le_half_sq_of_isWeaklyConcaveOn {ρ : ℝ} {O : Set H} {r : H → ℝ} {xBar x g : H}
     (hO_open : IsOpen O) (hO_conv : Convex ℝ O)
-    (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x)
-    (hr : IsWeaklyConcaveOn ρ O r)
+    (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x) (hr : IsWeaklyConcaveOn ρ O r)
     (hxBar : xBar ∈ O) (hx : x ∈ O) (hg : g ∈ VariationalAnalysis.clarkeGradSubdiff r xBar) :
     r x - r xBar - ⟪g, x - xBar⟫_ℝ ≤ (ρ / 2) * ‖x - xBar‖ ^ 2 :=
   (isWeaklyConcaveOn_iff_le_clarkeGradSubdiff hO_open hO_conv hlip).1 hr xBar hxBar x hx g hg
@@ -1178,21 +1185,17 @@ private lemma innerLimitingSubdiff_coe_subset_clarkeGradSubdiff {f : H → ℝ} 
     VariationalAnalysis.innerLimitingSubdiff (fun z ↦ (f z : EReal)) x ⊆
       VariationalAnalysis.clarkeGradSubdiff f x := by
   intro g hg
-  rw [VariationalAnalysis.mem_innerLimitingSubdiff_iff,
-    VariationalAnalysis.mem_limitingSubdiff_iff] at hg
+  rw [VariationalAnalysis.mem_innerLimitingSubdiff_iff, VariationalAnalysis.mem_limitingSubdiff_iff]
+    at hg
   obtain ⟨_, _, u, η, hmem, hu, _, hη⟩ := hg
   let d : ℕ → H := fun n ↦ (InnerProductSpace.toDual ℝ H).symm (η n)
   have hd_lim : Tendsto d atTop (𝓝 g) := by
     have h1 := ((InnerProductSpace.toDual ℝ H).symm.continuous.tendsto (innerSL ℝ g)).comp hη
-    rwa [show (InnerProductSpace.toDual ℝ H).symm (innerSL ℝ g) = g by
-      rw [← show InnerProductSpace.toDual ℝ H g = innerSL ℝ g by ext v; rfl,
-        LinearIsometryEquiv.symm_apply_apply]] at h1
+    rwa [← toDual_eq_innerSL g, LinearIsometryEquiv.symm_apply_apply] at h1
   refine VariationalAnalysis.mem_clarkeGradSubdiff_of_tendsto hf hu hd_lim
     (Eventually.of_forall fun n ↦ ?_)
   rw [VariationalAnalysis.mem_clarkeGradSubdiff_iff, show innerSL ℝ (d n) = η n by
-    dsimp [d]
-    rw [← show InnerProductSpace.toDual ℝ H ((InnerProductSpace.toDual ℝ H).symm (η n)) =
-      innerSL ℝ _ by ext v; rfl, LinearIsometryEquiv.apply_symm_apply]]
+    dsimp [d]; rw [← toDual_eq_innerSL, LinearIsometryEquiv.apply_symm_apply]]
   exact VariationalAnalysis.frechetSubdiff_coe_subset_clarkeSubdiff f (u n) (hmem n)
 
 /-- On an open convex set `O` in a real Hilbert space, if `r : H → ℝ` is locally Lipschitz on `O`
@@ -1209,21 +1212,18 @@ theorem isProxRegularAt_of_isWeaklyConvexOn {ρ : ℝ} {O : Set H} {r : H → �
   rw [VariationalAnalysis.isProxRegularAt_iff]
   refine ⟨hlsc, fun vBar hvBar ↦ VariationalAnalysis.isProxRegularAtFor_iff.2
     ⟨hlsc, hvBar, δ / 2, half_pos hδ, max ρ 0, le_max_right ρ 0, fun x hx x' hx' _ v hv ↦ ?_⟩⟩
-  have hx_O : x ∈ O :=
-    hball (Metric.mem_ball.2 ((Metric.mem_closedBall.1 hx).trans_lt (half_lt_self hδ)))
-  have hx'_O : x' ∈ O :=
-    hball (Metric.mem_ball.2 ((Metric.mem_closedBall.1 hx').trans_lt (half_lt_self hδ)))
-  have hq := hineq x hx_O x' hx'_O v
-    (innerLimitingSubdiff_coe_subset_clarkeGradSubdiff (hlip x hx_O) hv.1)
+  have hmemO : ∀ z ∈ Metric.closedBall xBar (δ / 2), z ∈ O := fun _ hz ↦
+    hball (Metric.mem_ball.2 ((Metric.mem_closedBall.1 hz).trans_lt (half_lt_self hδ)))
+  have hq := hineq x (hmemO x hx) x' (hmemO x' hx') v
+    (innerLimitingSubdiff_coe_subset_clarkeGradSubdiff (hlip x (hmemO x hx)) hv.1)
   rw [EReal.toReal_coe, EReal.coe_le_coe_iff]; linarith
 
 /-- On an open convex set `O` in a real Hilbert space, if `r : H → ℝ` is locally Lipschitz on `O`
 and `ρ`-weakly convex on `O`, then `r` is lower regular at every `xBar ∈ O`. -/
 theorem isLowerRegularAt_of_isWeaklyConvexOn {ρ : ℝ} {O : Set H} {r : H → ℝ} {xBar : H}
     (hO_open : IsOpen O) (hO_conv : Convex ℝ O)
-    (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x)
-    (hwc : IsWeaklyConvexOn ρ O r) (hxBar : xBar ∈ O) :
-    IsLowerRegularAt r xBar :=
+    (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x) (hwc : IsWeaklyConvexOn ρ O r)
+    (hxBar : xBar ∈ O) : IsLowerRegularAt r xBar :=
   isLowerRegularAt_of_isProxRegularAt
     (isProxRegularAt_of_isWeaklyConvexOn hO_open hO_conv hlip hwc hxBar)
 
@@ -1232,13 +1232,31 @@ and `ρ`-weakly concave on `O`, then `r` is upper regular at every `xBar ∈ O`.
 theorem isUpperRegularAt_of_isWeaklyConcaveOn {ρ : ℝ} {O : Set H} {r : H → ℝ} {xBar : H}
     (hO_open : IsOpen O) (hO_conv : Convex ℝ O)
     (hlip : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt r x)
-    (hwcc : IsWeaklyConcaveOn ρ O r) (hxBar : xBar ∈ O) :
-    IsUpperRegularAt r xBar :=
+    (hwcc : IsWeaklyConcaveOn ρ O r) (hxBar : xBar ∈ O) : IsUpperRegularAt r xBar :=
   isUpperRegularAt_iff.2
     (isLowerRegularAt_of_isWeaklyConvexOn hO_open hO_conv (fun x hx ↦ (hlip x hx).neg)
       hwcc.neg hxBar)
 
 end QuadraticSubgradientInequalities
+
+section WeakConvexityRegularity
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+
+/-- On an open set `O` in a real Hilbert space, if `r : H → ℝ` is `ρ`-weakly convex on `O`, then
+`r` is subdifferentially (lower) regular at every `xBar ∈ O`. -/
+theorem isLowerSubdiffRegularAt_of_isWeaklyConvexOn {ρ : ℝ} {O : Set H} {r : H → ℝ} {xBar : H}
+    (hO_open : IsOpen O) (hwc : IsWeaklyConvexOn ρ O r) (hxBar : xBar ∈ O) :
+    VariationalAnalysis.IsLowerSubdiffRegularAt (fun x ↦ (r x : EReal)) xBar :=
+  (VariationalAnalysis.isLowerC2On_of_isWeaklyConvexOn hO_open hwc).isLowerSubdiffRegularAt hxBar
+
+/-- On an open set `O` in a real Hilbert space, if `r : H → ℝ` is `ρ`-weakly concave on `O`, then
+`r` is upper subdifferentially regular at every `xBar ∈ O`. -/
+theorem isUpperSubdiffRegularAt_of_isWeaklyConcaveOn {ρ : ℝ} {O : Set H} {r : H → ℝ} {xBar : H}
+    (hO_open : IsOpen O) (hwcc : IsWeaklyConcaveOn ρ O r) (hxBar : xBar ∈ O) :
+    VariationalAnalysis.IsUpperSubdiffRegularAt (fun x ↦ (r x : EReal)) xBar :=
+  (VariationalAnalysis.isUpperC2On_of_isWeaklyConcaveOn hO_open hwcc).isUpperSubdiffRegularAt hxBar
+
+end WeakConvexityRegularity
 
 /-! ### Concave Upper-$C^2$ Cusp Witness Failing Differentiability and Lower Regularity -/
 section NegNormCounterexample
@@ -1281,18 +1299,18 @@ theorem isGlobalParametricUpperC2On_neg_norm_fin1 :
       exact heq ▸ continuousOn_const
   · intro x _
     let e₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
-    have he₀_norm : ‖e₀‖ = 1 := (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 1)).1 0
-    have hx_norm : ‖x‖ = |x 0| := by
+    have he₀ : ‖e₀‖ = 1 := (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 1)).1 0
+    have hxn : ‖x‖ = |x 0| := by
       rw [← Real.sqrt_sq (norm_nonneg x), EuclideanSpace.norm_sq_eq, Fin.sum_univ_one,
         Real.norm_eq_abs, Real.sqrt_sq_eq_abs, abs_abs]
-    have hx_inner : ⟪e₀, x⟫_ℝ = x 0 := by
+    have hxi : ⟪e₀, x⟫_ℝ = x 0 := by
       rw [EuclideanSpace.inner_eq_star_dotProduct]; simp [dotProduct, e₀]
     refine ⟨?_, fun _ ⟨t, ht, h⟩ ↦ h ▸ ?_⟩
     · rcases le_or_gt 0 (x 0) with hx0 | hx0
-      · refine ⟨-e₀, Metric.mem_closedBall.2 (by rw [dist_zero_right, norm_neg, he₀_norm]), ?_⟩
-        simp [P, hx_inner, hx_norm, abs_of_nonneg hx0]
-      · refine ⟨e₀, Metric.mem_closedBall.2 (by rw [dist_zero_right, he₀_norm]), ?_⟩
-        simp [P, hx_inner, hx_norm, abs_of_neg hx0]
+      · exact ⟨-e₀, Metric.mem_closedBall.2 (by rw [dist_zero_right, norm_neg, he₀]), by
+          simp [P, hxi, hxn, abs_of_nonneg hx0]⟩
+      · exact ⟨e₀, Metric.mem_closedBall.2 (by rw [dist_zero_right, he₀]), by
+          simp [P, hxi, hxn, abs_of_neg hx0]⟩
     · have ht_norm : ‖t‖ ≤ 1 := by simpa [T, Metric.mem_closedBall, dist_zero_right] using ht
       have hcs : -⟪t, x⟫_ℝ ≤ ‖x‖ := by
         rw [← inner_neg_left]
@@ -1307,58 +1325,56 @@ theorem not_differentiableAt_neg_norm_fin1_zero :
   intro hdiff
   have hmax : IsLocalMax (fun x : EuclideanSpace ℝ (Fin 1) ↦ -‖x‖) 0 :=
     Eventually.of_forall fun x ↦ by simp [norm_nonneg x]
-  have hfd : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 1) ↦ -‖x‖) 0 0 :=
-    hmax.fderiv_eq_zero ▸ hdiff.hasFDerivAt
-  obtain ⟨δ, hδ, hball⟩ :=
-    Metric.mem_nhds_iff.1 (hfd.isLittleO.bound (by norm_num : (0 : ℝ) < 1 / 2))
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1
+    ((hmax.fderiv_eq_zero ▸ hdiff.hasFDerivAt).isLittleO.bound (by norm_num : (0 : ℝ) < 1 / 2))
   let e₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
-  have he₀_norm : ‖e₀‖ = 1 := (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 1)).1 0
-  let t : ℝ := δ / 2; have ht_pos : 0 < t := half_pos hδ
+  have he₀ : ‖e₀‖ = 1 := (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 1)).1 0
+  let t : ℝ := δ / 2; have ht : 0 < t := half_pos hδ
   have ht_mem : t • e₀ ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) δ := by
-    rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg ht_pos.le, he₀_norm,
-      mul_one]; exact half_lt_self hδ
+    rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg ht.le, he₀, mul_one]
+    exact half_lt_self hδ
   have hineq := hball ht_mem
   simp only [Set.mem_ofPred_eq, norm_zero, neg_zero, sub_zero, zero_apply, norm_smul,
-    Real.norm_of_nonneg ht_pos.le, he₀_norm, mul_one, Real.norm_eq_abs, abs_neg,
-    abs_of_pos ht_pos] at hineq
+    Real.norm_of_nonneg ht.le, he₀, mul_one, Real.norm_eq_abs, abs_neg, abs_of_pos ht] at hineq
   linarith
 
-/-- The upper-$C^2$ function `x ↦ -‖x‖` on `EuclideanSpace ℝ (Fin 1)` is not lower regular at `0`.
--/
-theorem not_isLowerRegularAt_neg_norm_fin1_zero :
-    ¬ IsLowerRegularAt (fun x : EuclideanSpace ℝ (Fin 1) ↦ -‖x‖) 0 := by
+private lemma innerLimitingSubdiff_neg_norm_fin1_zero_ne :
+    VariationalAnalysis.innerLimitingSubdiff
+      (fun x : EuclideanSpace ℝ (Fin 1) ↦ ((-‖x‖ : ℝ) : EReal)) 0 ≠
+    VariationalAnalysis.innerFrechetSubdiff
+      (fun x : EuclideanSpace ℝ (Fin 1) ↦ ((-‖x‖ : ℝ) : EReal)) 0 := by
   let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ -‖x‖
   let e₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
-  have he₀_norm : ‖e₀‖ = 1 := (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 1)).1 0
+  have he₀ : ‖e₀‖ = 1 := (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 1)).1 0
   have hfre_empty : VariationalAnalysis.innerFrechetSubdiff (fun x ↦ (f x : EReal)) 0 = ∅ := by
     refine eq_empty_of_forall_notMem fun g hg ↦ ?_
     rw [VariationalAnalysis.mem_innerFrechetSubdiff_iff,
       VariationalAnalysis.mem_frechetSubdiff_coe_iff] at hg
     obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 (hg (1 / 2) (by norm_num))
-    let t : ℝ := δ / 2; have ht_pos : 0 < t := half_pos hδ
+    let t : ℝ := δ / 2; have ht : 0 < t := half_pos hδ
     have ht1 : t • e₀ ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) δ := by
-      rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg ht_pos.le, he₀_norm,
-        mul_one]; exact half_lt_self hδ
+      rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg ht.le, he₀, mul_one]
+      exact half_lt_self hδ
     have ht2 : (-t) • e₀ ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) δ := by
       rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_neg,
-        abs_of_pos ht_pos, he₀_norm, mul_one]; exact half_lt_self hδ
+        abs_of_pos ht, he₀, mul_one]; exact half_lt_self hδ
     have h1 := hball ht1; have h2 := hball ht2
     simp only [Set.mem_ofPred_eq, f, norm_zero, neg_zero, zero_add, sub_zero, innerSL_apply_apply,
-      real_inner_smul_right, norm_smul, Real.norm_of_nonneg ht_pos.le, Real.norm_eq_abs, abs_neg,
-      abs_of_pos ht_pos, he₀_norm, mul_one] at h1 h2
+      real_inner_smul_right, norm_smul, Real.norm_of_nonneg ht.le, Real.norm_eq_abs, abs_neg,
+      abs_of_pos ht, he₀, mul_one] at h1 h2
     linarith
   have hlim_mem : -e₀ ∈ VariationalAnalysis.innerLimitingSubdiff (fun x ↦ (f x : EReal)) 0 := by
-    rw [mem_innerLimitingSubdiff_coe_iff_of_continuousAt
-      continuous_norm.neg.continuousAt]
+    rw [mem_innerLimitingSubdiff_coe_iff_of_continuousAt continuous_norm.neg.continuousAt]
     let xSeq : ℕ → EuclideanSpace ℝ (Fin 1) := fun ν ↦ ((1 : ℝ) / ((ν : ℝ) + 1)) • e₀
-    have hxSeq : Tendsto xSeq atTop (𝓝 0) := by
-      simpa [xSeq] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).smul_const e₀
-    refine ⟨xSeq, fun _ ↦ -e₀, hxSeq, fun ν ↦ ?_, tendsto_const_nhds⟩
+    refine ⟨xSeq, fun _ ↦ -e₀, by simpa [xSeq] using
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).smul_const e₀, fun ν ↦ ?_,
+      tendsto_const_nhds⟩
     rw [VariationalAnalysis.mem_innerFrechetSubdiff_iff,
       VariationalAnalysis.mem_frechetSubdiff_coe_iff]
     intro ε hε
-    have hx0_eq : (xSeq ν) 0 = (1 : ℝ) / ((ν : ℝ) + 1) := by simp [xSeq, e₀]
-    have hx0_pos : 0 < (xSeq ν) 0 := by rw [hx0_eq]; positivity
+    have hx0_pos : 0 < (xSeq ν) 0 := by
+      have hx0_eq : (xSeq ν) 0 = (1 : ℝ) / ((ν : ℝ) + 1) := by simp [xSeq, e₀]
+      rw [hx0_eq]; positivity
     filter_upwards [((PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0).tendsto (xSeq ν)).eventually
       (Ioi_mem_nhds hx0_pos)] with y hy
     have hval : ∀ z : EuclideanSpace ℝ (Fin 1), 0 < z 0 → f z = ⟪-e₀, z⟫_ℝ := fun z hz ↦ by
@@ -1370,21 +1386,37 @@ theorem not_isLowerRegularAt_neg_norm_fin1_zero :
       simp [f, hzn, hzi]
     rw [hval (xSeq ν) hx0_pos, hval y hy, innerSL_apply_apply, inner_sub_right]
     linarith [mul_nonneg hε.le (norm_nonneg (y - xSeq ν))]
-  intro hreg; rw [isLowerRegularAt_iff, hfre_empty] at hreg
-  rw [hreg] at hlim_mem; exact hlim_mem
+  intro heq
+  change VariationalAnalysis.innerLimitingSubdiff (fun x ↦ (f x : EReal)) 0 =
+    VariationalAnalysis.innerFrechetSubdiff (fun x ↦ (f x : EReal)) 0 at heq
+  rw [heq, hfre_empty] at hlim_mem; exact hlim_mem
+
+/-- The upper-$C^2$ function `x ↦ -‖x‖` on `EuclideanSpace ℝ (Fin 1)` is not subdifferentially
+regular at `0`. -/
+theorem not_isLowerSubdiffRegularAt_neg_norm_fin1_zero :
+    ¬ VariationalAnalysis.IsLowerSubdiffRegularAt
+      (fun x : EuclideanSpace ℝ (Fin 1) ↦ ((-‖x‖ : ℝ) : EReal)) 0 :=
+  fun h ↦ innerLimitingSubdiff_neg_norm_fin1_zero_ne h.innerLimitingSubdiff_eq_innerFrechetSubdiff
+
+/-- The upper-$C^2$ function `x ↦ -‖x‖` on `EuclideanSpace ℝ (Fin 1)` is not lower regular at `0`.
+-/
+theorem not_isLowerRegularAt_neg_norm_fin1_zero :
+    ¬ IsLowerRegularAt (fun x : EuclideanSpace ℝ (Fin 1) ↦ -‖x‖) 0 :=
+  innerLimitingSubdiff_neg_norm_fin1_zero_ne
 
 /-- The upper-$C^2$ function `x ↦ -‖x‖` on `EuclideanSpace ℝ (Fin 1)` is not prox-regular at `0`.
 -/
 theorem not_isProxRegularAt_neg_norm_fin1_zero :
     ¬ VariationalAnalysis.IsProxRegularAt
       (fun x : EuclideanSpace ℝ (Fin 1) ↦ ((-‖x‖ : ℝ) : EReal)) 0 :=
-  fun hprox ↦ not_isLowerRegularAt_neg_norm_fin1_zero (isLowerRegularAt_of_isProxRegularAt hprox)
+  fun h ↦ innerLimitingSubdiff_neg_norm_fin1_zero_ne h.innerLimitingSubdiff_eq_innerFrechetSubdiff
 
 /-- The upper-$C^2$ function `x ↦ -‖x‖` on `EuclideanSpace ℝ (Fin 1)` is not parametric
 lower-$C^1$ on `Set.univ`. -/
 theorem not_isParametricLowerCkOn_one_neg_norm_fin1 :
     ¬ IsParametricLowerCkOn 1 Set.univ (fun x : EuclideanSpace ℝ (Fin 1) ↦ -‖x‖) :=
-  fun hlow ↦ not_isLowerRegularAt_neg_norm_fin1_zero (hlow.isLowerRegularAt le_rfl (mem_univ 0))
+  fun h ↦ innerLimitingSubdiff_neg_norm_fin1_zero_ne
+    (h.innerLimitingSubdiff_eq_innerFrechetSubdiff le_rfl (mem_univ 0))
 
 end NegNormCounterexample
 
@@ -1394,61 +1426,49 @@ section C1NotUpperC2Counterexample
 /-- Concrete scalar witness `t ↦ max 0 t * Real.sqrt t`, which is globally `C^1` on `ℝ` yet fails
 weak concavity (upper-$C^2$) on `Set.Ioo (-1) 1` for every modulus `ρ : ℝ`. -/
 noncomputable def c1NotUpperC2Fn (t : ℝ) : ℝ := max 0 t * Real.sqrt t
+/-- Definitional unfolding of `c1NotUpperC2Fn`. -/
+theorem c1NotUpperC2Fn_apply (t : ℝ) : c1NotUpperC2Fn t = max 0 t * Real.sqrt t := by rfl
 
 private lemma hasDerivAt_c1NotUpperC2Fn (t : ℝ) :
     HasDerivAt c1NotUpperC2Fn ((3 / 2 : ℝ) * Real.sqrt (max 0 t)) t := by
   rcases lt_trichotomy t 0 with ht | rfl | ht
-  · have hev : c1NotUpperC2Fn =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
-      filter_upwards [Iio_mem_nhds ht] with s hs
-      simp [c1NotUpperC2Fn, max_eq_left hs.le]
-    rw [show (3 / 2 : ℝ) * Real.sqrt (max 0 t) = 0 by simp [max_eq_left ht.le]]
-    exact (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hev
+  · rw [show (3 / 2 : ℝ) * Real.sqrt (max 0 t) = 0 by simp [max_eq_left ht.le]]
+    exact (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq (by
+      filter_upwards [Iio_mem_nhds ht] with s hs; simp [c1NotUpperC2Fn, max_eq_left hs.le])
   · rw [show (3 / 2 : ℝ) * Real.sqrt (max 0 (0 : ℝ)) = 0 by simp, hasDerivAt_iff_isLittleO]
     refine Asymptotics.isLittleO_iff.2 fun c hc ↦ ?_
     filter_upwards [Metric.ball_mem_nhds (0 : ℝ) (sq_pos_of_pos hc)] with s hs
     rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hs
     simp only [sub_zero, smul_zero, c1NotUpperC2Fn, max_self, zero_mul, Real.norm_eq_abs]
     rcases le_or_gt s 0 with hs0 | hs0
-    · rw [max_eq_left hs0, zero_mul, abs_zero]
-      exact mul_nonneg hc.le (abs_nonneg s)
+    · rw [max_eq_left hs0, zero_mul, abs_zero]; exact mul_nonneg hc.le (abs_nonneg s)
     · rw [max_eq_right hs0.le, abs_of_nonneg (mul_nonneg hs0.le (Real.sqrt_nonneg s)),
         abs_of_pos hs0]
-      have hsqrt_le : Real.sqrt s ≤ c :=
-        (Real.sqrt_le_sqrt (show s ≤ c ^ 2 by rw [abs_of_pos hs0] at hs; exact hs.le)).trans_eq
-          (Real.sqrt_sq hc.le)
+      have hsqrt_le : Real.sqrt s ≤ c := (Real.sqrt_le_sqrt
+        (by rw [abs_of_pos hs0] at hs; exact hs.le)).trans_eq (Real.sqrt_sq hc.le)
       nlinarith
-  · have hev : c1NotUpperC2Fn =ᶠ[𝓝 t] fun s ↦ s * Real.sqrt s := by
-      filter_upwards [Ioi_mem_nhds ht] with s hs
-      simp [c1NotUpperC2Fn, max_eq_right hs.le]
-    have hmul : HasDerivAt (fun s ↦ s * Real.sqrt s)
-        (1 * Real.sqrt t + t * (1 / (2 * Real.sqrt t))) t :=
-      (hasDerivAt_id t).mul (Real.hasDerivAt_sqrt ht.ne')
+  · have hmul := (hasDerivAt_id t).mul (Real.hasDerivAt_sqrt ht.ne')
     have hderiv_eq : 1 * Real.sqrt t + t * (1 / (2 * Real.sqrt t)) =
         (3 / 2 : ℝ) * Real.sqrt (max 0 t) := by
-      rw [max_eq_right ht.le]
-      have hsq : Real.sqrt t * Real.sqrt t = t := Real.mul_self_sqrt ht.le
+      rw [max_eq_right ht.le]; have hsq := Real.mul_self_sqrt ht.le
       field_simp [(Real.sqrt_pos.2 ht).ne']; linarith [hsq]
-    exact (hderiv_eq ▸ hmul).congr_of_eventuallyEq hev
+    exact (hderiv_eq ▸ hmul).congr_of_eventuallyEq (by
+      filter_upwards [Ioi_mem_nhds ht] with s hs; simp [c1NotUpperC2Fn, max_eq_right hs.le])
 
 /-- `c1NotUpperC2Fn` is continuously differentiable (`ContDiff ℝ 1`) on all of `ℝ`. -/
 theorem contDiff_one_c1NotUpperC2Fn : ContDiff ℝ 1 c1NotUpperC2Fn := by
-  rw [contDiff_one_iff_fderiv]
-  refine ⟨fun t ↦ (hasDerivAt_c1NotUpperC2Fn t).differentiableAt, ?_⟩
-  have hfd : fderiv ℝ c1NotUpperC2Fn =
-      fun t ↦ ((3 / 2 : ℝ) * Real.sqrt (max 0 t)) • ContinuousLinearMap.id ℝ ℝ :=
-    funext fun t ↦ by
-      ext; simp [(hasDerivAt_c1NotUpperC2Fn t).hasFDerivAt.fderiv]
-  rw [hfd]
+  rw [contDiff_one_iff_fderiv]; refine ⟨fun t ↦ (hasDerivAt_c1NotUpperC2Fn t).differentiableAt, ?_⟩
+  rw [show fderiv ℝ c1NotUpperC2Fn = fun t ↦
+      ((3 / 2 : ℝ) * Real.sqrt (max 0 t)) • ContinuousLinearMap.id ℝ ℝ from
+    funext fun t ↦ by ext; simp [(hasDerivAt_c1NotUpperC2Fn t).hasFDerivAt.fderiv]]
   exact (continuous_const.mul (Real.continuous_sqrt.comp (continuous_const.max continuous_id))).smul
     continuous_const
 
 /-- For every `ρ : ℝ`, `c1NotUpperC2Fn` is not `ρ`-weakly concave on `Set.Ioo (-1) 1`. -/
 theorem not_isWeaklyConcaveOn_c1NotUpperC2Fn (ρ : ℝ) :
     ¬ IsWeaklyConcaveOn ρ (Set.Ioo (-1 : ℝ) 1) c1NotUpperC2Fn := by
-  intro hwc
-  rw [isWeaklyConcaveOn_iff] at hwc
-  let u : ℝ := 1 / (2 * (max ρ 0 + 2))
-  have hu_pos : 0 < u := by positivity
+  intro hwc; rw [isWeaklyConcaveOn_iff] at hwc
+  let u : ℝ := 1 / (2 * (max ρ 0 + 2)); have hu_pos : 0 < u := by positivity
   have hu_lt : u < 1 / 2 := by
     dsimp [u]; rw [div_lt_div_iff₀ (by positivity) two_pos]; linarith [le_max_right ρ 0]
   have hconv := hwc.2 (by norm_num : (0 : ℝ) ∈ Set.Ioo (-1 : ℝ) 1)
@@ -1464,15 +1484,12 @@ theorem not_isWeaklyConcaveOn_c1NotUpperC2Fn (ρ : ℝ) :
       Real.sqrt_sq (by positivity)]; ring
   simp only [smul_eq_mul, Real.norm_eq_abs, sq_abs, hv0, hv1, hv4] at hconv
   have hρu : (3 / 2 : ℝ) * ρ * u ≤ 3 / 4 := by
-    have h1 : ρ ≤ max ρ 0 := le_max_left ρ 0
     have h2 : max ρ 0 * u ≤ 1 / 2 := by
       dsimp [u]; rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) two_pos]
       linarith [le_max_right ρ 0]
-    nlinarith
-  have hpow : (3 / 2 : ℝ) * ρ * u ^ 4 ≤ (3 / 4 : ℝ) * u ^ 3 := by
-    calc (3 / 2 : ℝ) * ρ * u ^ 4 = ((3 / 2 : ℝ) * ρ * u) * u ^ 3 := by ring
-      _ ≤ (3 / 4 : ℝ) * u ^ 3 := mul_le_mul_of_nonneg_right hρu (by positivity)
-  linarith [show (0 : ℝ) < u ^ 3 by positivity]
+    nlinarith [le_max_left ρ 0]
+  nlinarith [mul_le_mul_of_nonneg_right hρu (show (0 : ℝ) ≤ u ^ 3 by positivity),
+    show (0 : ℝ) < u ^ 3 by positivity]
 
 end C1NotUpperC2Counterexample
 

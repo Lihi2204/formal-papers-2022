@@ -20,7 +20,7 @@ import PaperLib.Analysis.SpecialFunctions.Sinc
 
 This module formalizes Section IV-B (`\label{subsec: BAND}`, Equations (14)–(15)) and the broadside
 and usable-bandwidth boundary behavior of Section V of Deshpande et al., *A wideband generalization
-of the near-field region for extremely large phased-arrays* (`arXiv:2206.14323v1`), covering:
+of the near-field region for extremely large phased-arrays* (`arXiv:2206.14323v2`), covering:
 
 * the inverse normalized distance function
   $\bar{r}(\bar{f}, \gamma_2, \bar{L}, \theta) =
@@ -47,7 +47,7 @@ of the near-field region for extremely large phased-arrays* (`arXiv:2206.14323v1
 
 ## Source correspondence
 
-* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v1`):
+* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v2`):
   - Section IV-B Equations (14)–(15) (`\label{eqn: bar r}`, `L790-805`): `normDistOfGamma2`,
     `gamma2_normDistOfGamma2`, `bandSet`, `bandDist`, `fresnelGain_ge_of_gt_bandDist`,
     `bandDist_le_of_forall_gt_fresnelGain`, `bandSet_nonempty_of_lt_abs_sinc`,

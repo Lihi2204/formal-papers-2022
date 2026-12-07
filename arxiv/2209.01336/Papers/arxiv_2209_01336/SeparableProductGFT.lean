@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Cheng, Yang Chen, Jeon Yu Lee, Qiyu
-   Sun, "Graph Fourier transforms on directed product graphs", arXiv:2209.01336 (v1),
+   Sun, "Graph Fourier transforms on directed product graphs", arXiv:2209.01336 (v2),
    https://arxiv.org/abs/2209.01336. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.Combinatorics.Digraph.RootedForest
 
 Formalizes the separable Kronecker-product graph Fourier transform theory and Appendix  of
 Cheng, Chen, Lee, and Sun
-(`arXiv:2209.01336v1`), including Kronecker orthogonality, exact inversion and Parseval identities
+(`arXiv:2209.01336v2`), including Kronecker orthogonality, exact inversion and Parseval identities
 for $\mathcal{F}_\otimes$, mixed Kronecker matrix-vector formulas and directional algorithm
 correctness, bandlimiting approximation bounds, and a concrete non-vacuity witness on the box
 product of two
@@ -52,7 +52,7 @@ directed two-vertex paths.
 Formalizes  (Definitions ,
 , eq. , Algorithms  and
 , Theorem ), eq.
-, and Appendix  of `arXiv:2209.01336v1`.
+, and Appendix  of `arXiv:2209.01336v2`.
 
 ## Formalization notes
 

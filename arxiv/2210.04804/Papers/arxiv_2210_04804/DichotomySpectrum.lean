@@ -26,13 +26,13 @@ and Appendix B (`main.tex:1740-1942`) of Backes, Dragičević, and Zhang (`arXiv
 ## Main declarations
 
 * `natStableSubspace`, `map_natStableSubspace_natCocycle`, `range_proj_eq_natStableSubspace`,
-  `isClosed_natStableSubspace` (Appendix B, Lemma `\label{l1}`).
+  `isClosed_natStableSubspace` (Appendix B, Lemma 2).
 * `hasNatStrongExpDichotomy_proj_iff_range_zero_eq`, `propagateNatProj`,
   `hasNatStrongExpDichotomy_of_proj_zero`, `complProjCLM`, `hasNatStrongExpDichotomy_of_isCompl`
-  (Lemma `\label{L}`, Corollary `\label{dec}`).
+  (Lemma 3, Corollary 4).
 * `eventually_natStableSubspace_eq`, `isCompact_natExpDichotomySpectrum`,
   `natStableSubspace_eq_iff_disjoint_Icc`, `exists_spectral_intervals_natExpDichotomySpectrum`
-  (Lemmas `\label{snr}`–`\label{258}`, Proposition 4 `\label{22}`).
+  (Lemmas 4–6, Proposition 4).
 
 ## Formalization Notes
 

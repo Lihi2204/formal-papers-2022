@@ -1,5 +1,7 @@
 # Infinite-dimensional Dubrovin–Frobenius manifolds and the Stokes phenomenon (`arXiv:2203.13142v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A `sorry`-free Lean 4 formalization of *Infinite-dimensional Dubrovin–Frobenius manifolds and the Stokes phenomenon* by Guido Carlet and Francisco Hernández Iglesias (`arXiv:2203.13142v1`, 2022), covering every compiled definition, lemma, proposition, corollary, and theorem of the paper (with local `w`-coordinate tensorial verification of all Dubrovin–Frobenius manifold axioms for the cited Theorem 2.5 from `[CDM11]`, leaving only the global Fréchet flat-coordinate potential chart construction of `[CDM11]` outside the self-contained scope of this paper). All declarations for the paper live inside `namespace Papers.arxiv_2203_13142`, exported via `Papers/arxiv_2203_13142.lean`, and compile solely under standard Lean axioms.
 
 ## Source & Attribution

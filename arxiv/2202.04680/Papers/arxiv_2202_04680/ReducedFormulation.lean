@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Lifting-based variational multiclass segmentation
    algorithm: design, convergence analysis, and implementation with applications in medical
-   imaging", arXiv:2202.04680 (v1), https://arxiv.org/abs/2202.04680. Original paper copyright
+   imaging", arXiv:2202.04680 (v3), https://arxiv.org/abs/2202.04680. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Topology.Instances.ENNReal
 
 Formalizes Section 2.1 (TV lower semicontinuity and Lemma 2.1 `\label{lem:rellich}`) and
 Section 2.2 (explicit partial minimization `(2.2)`–`(2.3)`, Lemma 2.2 `\label{lem:partial}`, and
-equivalence Lemma 2.3 `\label{lem:equiv}`) of Gruber et al. (`arXiv:2202.04680v1`).
+equivalence Lemma 2.3 `\label{lem:equiv}`) of Gruber et al. (`arXiv:2202.04680v3`).
 
 ## Main declarations
 

@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_04774.GearGraph
 
 Sharp characterization of `Aut₀(Q(g))` and unconditional realization of cyclic group shuffles via
 the fixed-point-repaired gear graph `Q'(g)` for Section 4
-(`04_CyclicGroupShuffle.tex`) of `arXiv:2205.04774v1`:
+(`04_CyclicGroupShuffle.tex`) of `arXiv:2205.04774v2`:
 
 1. Sharp characterization `quiverAut₀_gearQuiver_eq_zpowers_iff` and
    `graphShufflePMF_gearQuiver_eq_iff` showing `Aut₀(Q(g)) = ⟨g⟩` if and only if `g` has at most

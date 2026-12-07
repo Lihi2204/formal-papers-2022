@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lanhao Zhao, "Estimation of Strong
-   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483v1,
+   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483v2,
    https://arxiv.org/abs/2204.11483. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ coarsening / dimension bounds under standard Lean axioms:
 Formalizes Section II (sub-cell definitions, line 64) and Section IV.B (Definition 2, Lemma 2,
 Figure 1, and the coarsest-partition dimension analysis, lines 145--202) of Lanhao
 Zhao, *Estimation of Strong Structural Controllable Subspace of Network: Equitable Partition
-Method*, `arXiv:2204.11483v1` (`conference_101719.tex`).
+Method*, `arXiv:2204.11483v2` (`conference_101719.tex`).
 
 ## Formalization Notes
 

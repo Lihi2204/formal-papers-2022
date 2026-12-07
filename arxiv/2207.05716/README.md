@@ -1,6 +1,8 @@
 # Mathematical Analysis and Numerical Simulation of the Guyer–Krumhansl Heat Equation
 
-Lean 4 formalization of the analytical and discrete results of A. J. A. Ramos, R. Kovács, M. M. Freitas, and D. S. Almeida Júnior, *Mathematical analysis and numerical simulation of the Guyer–Krumhansl heat equation* (`arXiv:2207.05716v1`, dated `2022-07-12`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the analytical and discrete results of A. J. A. Ramos, R. Kovács, M. M. Freitas, and D. S. Almeida Júnior, *Mathematical analysis and numerical simulation of the Guyer–Krumhansl heat equation* (`arXiv:2207.05716v2`, dated `2022-07-12`).
 
 ## Scope & Verification
 
@@ -12,28 +14,28 @@ All theorems in this formalization are proved under standard Lean axioms (`prope
 
 ## Formalization Notes
 
-All five discrepancies below occur in intermediate inequalities, index bounds, or matrix displays of `GK_model_V10.tex` (`arXiv:2207.05716v1`, `2022-07-12`); each has a sharp repaired formalization in the main modules alongside a concrete counterexample on the genuine spaces in `Errata.lean`:
+All five discrepancies below occur in intermediate inequalities, index bounds, or matrix displays of `GK_model_V10.tex` (`arXiv:2207.05716v2`, `2022-07-12`); each has a sharp repaired formalization in the main modules alongside a concrete counterexample on the genuine spaces in `Errata.lean`:
 
-1. **Strict `< 0` vs. nonstrict `≤ 0` in continuous energy dissipation (`GK_model_V10.tex:234` , `GK_model_V10.tex:283` , `arXiv:2207.05716v1`)**:
+1. **Strict `< 0` vs. nonstrict `≤ 0` in continuous energy dissipation (`GK_model_V10.tex:234` , `GK_model_V10.tex:283` , `arXiv:2207.05716v2`)**:
    The domain $D(\mathcal{A})$ contains every spatially uniform thermal equilibrium $U_c = (c, 0)$ (including $c = 15\ {}^\circ\mathrm{C}$ from Section 6 Case I), on which $q \equiv 0$ makes $\langle \mathcal{A} U, U \rangle_{\mathcal{H}} = 0$ and $\frac{\mathrm{d}}{\mathrm{d}t}E(t) = 0$. The counterexample `Papers.arxiv_2207_05716.erratum_continuous_dissipation_strict_false` (`Errata.lean`) witnesses this at $U_0 = (15, 0) \in D(\mathcal{A})$ on `GKParams.section6`, while `Papers.arxiv_2207_05716.inner_gkOperator_self`, `Papers.arxiv_2207_05716.inner_gkOperator_self_nonpos`, `Papers.arxiv_2207_05716.hasDerivWithinAt_functionalEnergy_gkOrbit`, and `Papers.arxiv_2207_05716.functionalEnergy_gkOrbit_antitone` (`WellPosedness.lean`) prove the sharp exact identity and nonstrict dissipation law.
 
-2. **Sign of the boundary trace $C_T(t)$ in $\frac{\mathrm{d}}{\mathrm{d}t}F(t)$ (`GK_model_V10.tex:403` , `arXiv:2207.05716v1`)**:
+2. **Sign of the boundary trace $C_T(t)$ in $\frac{\mathrm{d}}{\mathrm{d}t}F(t)$ (`GK_model_V10.tex:403` , `arXiv:2207.05716v2`)**:
    In  (`GK_model_V10.tex:384`) and  (`GK_model_V10.tex:388`), $+C_T(t)$ stands on the left-hand side, so moving it to the right-hand side yields $-C_T(t)$ rather than $+C_T(t)$ (the subsequent bound at line 440 uses $+|C_T(t)|$, so Theorem  itself is unaffected). `Papers.arxiv_2207_05716.erratum_lyapunovF_sign_false` (`Errata.lean`) refutes the $+C_T(0)$ formula at $U_0 = (15, 0) \in D(\mathcal{A})$ on `GKParams.section6`, and `Papers.arxiv_2207_05716.hasDerivWithinAt_gkLyapunovF` (`UniformStabilization.lean`) proves the sharp identity with $-C_T(t)$.
 
-3. **Omitted indices $j = 0$ and $n = N + 1$ in the finite difference display (`GK_model_V10.tex:503` introducing –, `arXiv:2207.05716v1`)**:
+3. **Omitted indices $j = 0$ and $n = N + 1$ in the finite difference display (`GK_model_V10.tex:503` introducing –, `arXiv:2207.05716v2`)**:
    Line 503 states `"For j=1,2,...,J and n=1,2,...,N"`, whereas the discrete temperature vector $\mathbb{T}^n = (T_0^n, \dots, T_J^n)^\top$ and energy sum $\sum_{j=0}^J |T_j^n|^2$ include $j = 0$ (matching line 536) and the time grid runs through $n = 1, \dots, N + 1$ (matching lines 511, 525, 533, 567, 623, and 625). Under the restricted printed index range (`IsPrintedDiscreteSolution`), `Papers.arxiv_2207_05716.erratum_printed_index_range_energy_increase_j0` and `Papers.arxiv_2207_05716.erratum_printed_index_range_energy_increase_N_succ` (`Errata.lean`) exhibit discrete energy increases, while `Papers.arxiv_2207_05716.IsDiscreteTempStep` ($j = 0, \dots, J$) and `Papers.arxiv_2207_05716.IsDiscreteSolution` ($n = 1, \dots, N + 1$) in `DiscreteScheme.lean` formalise the full coupled index range.
 
-4. **Strict `< 0` vs. nonstrict `≤ 0` in the discrete energy dissipation law (`GK_model_V10.tex:531`, Theorem , `arXiv:2207.05716v1`)**:
+4. **Strict `< 0` vs. nonstrict `≤ 0` in the discrete energy dissipation law (`GK_model_V10.tex:531`, Theorem , `arXiv:2207.05716v2`)**:
    For spatially constant initial temperature $T_j^0 = 15$ and zero initial flux $q_j^0 = 0$, the unique discrete solution stays stationary with $(\mathbf{E}^1 - \mathbf{E}^0)/\Delta t = 0$. `Papers.arxiv_2207_05716.erratum_discrete_energy_strict_false` (`Errata.lean`) witnesses this on `GKParams.section6` ($\Delta x = 2 \times 10^{-4} \in (0, 1)$, $\Delta t = 1.2 \times 10^{-2} \in (0, 1)$), while `Papers.arxiv_2207_05716.discreteEnergy_step_le`, `Papers.arxiv_2207_05716.discreteEnergy_step_nonpos`, and `Papers.arxiv_2207_05716.discreteEnergy_le_initial` (`DiscreteScheme.lean`) prove the sharp nonstrict dissipation law for all $\Delta x, \Delta t > 0$.
 
-5. **Missing $\Delta t$ factor in $\mathbf{C}$ and implicit Schur-complement coupling (`GK_model_V10.tex:617`, `GK_model_V10.tex:621–629` , `arXiv:2207.05716v1`)**:
+5. **Missing $\Delta t$ factor in $\mathbf{C}$ and implicit Schur-complement coupling (`GK_model_V10.tex:617`, `GK_model_V10.tex:621–629` , `arXiv:2207.05716v2`)**:
    Eliminating $\mathbb{T}^n = \mathbb{T}^{n-1} - \frac{\Delta t}{\rho c\,\Delta x}\mathbf{A}_q\mathbb{Q}^n$ from  inside  (which evaluates $\mathbf{A}_T \mathbb{T}^n$ at time level $n$ rather than $\mathbb{T}^{n-1}$) shifts the system matrix from $\mathbf{B}$ to $\widetilde{\mathbf{B}} := \mathbf{I}_J - \frac{\mu^2 + k\Delta t/(\rho c)}{\tau_q + \Delta t}\frac{\Delta t}{\Delta x^2}\mathbf{L}$ and gives $\widetilde{\mathbf{C}} := \mathbf{I}_{J+1} + \frac{k}{\rho c(\tau_q + \Delta t)}\frac{\Delta t^2}{\Delta x^2}\mathbf{A}_q\widetilde{\mathbf{B}}^{-1}\mathbf{A}_T$ and $\widetilde{\mathbf{D}} := \mathbf{A}_q\widetilde{\mathbf{B}}^{-1}$. The counterexamples `Papers.arxiv_2207_05716.erratum_printed_matrix_not_discrete_solution_section6`, `Papers.arxiv_2207_05716.erratum_printed_matrix_energy_increase_fourier`, and `Papers.arxiv_2207_05716.erratum_printed_matrix_energy_increase_gk` (`Errata.lean`) show that the printed matrices fail `IsDiscreteSolution` and can increase discrete energy, while `Papers.arxiv_2207_05716.gkImplicitB`, `Papers.arxiv_2207_05716.gkImplicitC`, `Papers.arxiv_2207_05716.gkImplicitD`, `Papers.arxiv_2207_05716.posDef_gkImplicitB`, `Papers.arxiv_2207_05716.isDiscreteSolution_iff_vectorial`, and `Papers.arxiv_2207_05716.existsUnique_discreteSolution` (`DiscreteScheme.lean`) prove exact equivalence and unique solvability for the corrected implicit scheme.
 
 ## Section-to-Module Map
 
 All declarations below reside in `namespace Papers.arxiv_2207_05716`:
 
-| Source section (`arXiv:2207.05716v1`, `2022-07-12`) | Lean module | Main results |
+| Source section (`arXiv:2207.05716v2`, `2022-07-12`) | Lean module | Main results |
 | :--- | :--- | :--- |
 | Section 1–2 (Model equations, Onsagerian thermodynamics) & Section 3–4 spaces | `Defs.lean` | `BaseThermalParams`, `GKParams`, `DiscreteGKParams`, `onsager_const_eq_gk`, `onsager_tempDep_eq_gke3`, `PhaseSpace`, `functionalEnergy`, `VarSpace`, `zeroMeanL2Submodule`, `tailPrimitive` |
 | Section 3 (Semigroup well-posedness, Theorem 3.1, continuous dissipation) | `WellPosedness.lean` | `gkOperator`, `inner_gkOperator_self`, `dense_gkDomain`, `gkOperator_smul_sub_surjective`, `isMDissipative_gkOperator`, `gkSemigroup`, `gk_wellPosed_mild`, `gk_wellPosed_classical`, `gk_wellPosed`, `norm_gkOrbit_sub_le`, `continuousOn_gkOperator_gkOrbit`, `hasDerivWithinAt_functionalEnergy_gkOrbit`, `functionalEnergy_gkOrbit_antitone` |
@@ -47,9 +49,9 @@ All declarations below reside in `namespace Papers.arxiv_2207_05716`:
 
 - **Title**: *Mathematical analysis and numerical simulation of the Guyer–Krumhansl heat equation*
 - **Authors / Creators**: A. J. A. Ramos (Anderson Ramos), R. Kovács (Róbert Kovács), M. M. Freitas (Mirelson Freitas), and D. S. Almeida Júnior (Dilberto S. Almeida Júnior)
-- **Source**: [https://arxiv.org/abs/2207.05716](https://arxiv.org/abs/2207.05716) (`arXiv:2207.05716v1`, dated `2022-07-12`; compiled from `GK_model_V10.tex`)
+- **Source**: [https://arxiv.org/abs/2207.05716](https://arxiv.org/abs/2207.05716) (`arXiv:2207.05716v2`, dated `2022-07-12`; compiled from `GK_model_V10.tex`)
 - **Copyright**: Copyright © 2022 A. J. A. Ramos, R. Kovács, M. M. Freitas, and D. S. Almeida Júnior (retained under the Creative Commons Attribution 4.0 International license)
 - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The adapted material is provided as-is without warranties of any kind, consistent with Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) constitute an AI-generated mathematical formalization adapted from the source preprint `arXiv:2207.05716v1` (`2022-07-12`).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) constitute an AI-generated mathematical formalization adapted from the source preprint `arXiv:2207.05716v2` (`2022-07-12`).
 - **Non-Endorsement**: No endorsement of this formalization or its adaptations by the original authors or licensors is implied.

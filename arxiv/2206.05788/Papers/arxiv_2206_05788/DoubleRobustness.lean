@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Audrey Renson, Michael Hudgens, Alexander
    Keil, Paul Zivich, Allison Aiello, "Identifying and estimating effects of sustained
-   interventions under parallel trends assumptions", arXiv:2206.05788 (v1),
+   interventions under parallel trends assumptions", arXiv:2206.05788 (v2),
    https://arxiv.org/abs/2206.05788, DOI: https://doi.org/10.1111/biom.13862. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 /-!
 # Doubly Robust Targeted Maximum Likelihood Estimation (TMLE)
 
-Formalization of Section 4.4 of Renson et al. (`arXiv:2206.05788v1`),
+Formalization of Section 4.4 of Renson et al. (`arXiv:2206.05788v2`),
 defining the longitudinal efficient influence curve `tmleEIC`, proving double
 robustness of both the component estimating equations (`tmleEIC_doubly_robust`) and the assembled
 parallel trends TMLE estimator (`tmle_ptGFormulaParam_doubly_robust`), and verifying separation
@@ -40,7 +40,7 @@ from singly robust IPW and ICE estimators on a two-state longitudinal model
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2206.05788v1`), Section 4.4.
+Corresponds to `main.tex` (`arXiv:2206.05788v2`), Section 4.4.
 
 ## Formalization Notes
 

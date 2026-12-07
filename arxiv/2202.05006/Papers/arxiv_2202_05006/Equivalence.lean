@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niklas Hörnedal, Nicoletta Carabba,
    Apollonas S. Matsoukas-Roubeas, Adolfo del Campo, "Ultimate Speed Limits to the Growth of
-   Operator Complexity", arXiv:2202.05006 (v1), https://arxiv.org/abs/2202.05006, DOI:
+   Operator Complexity", arXiv:2202.05006 (v2), https://arxiv.org/abs/2202.05006, DOI:
    https://doi.org/10.1038/s42005-022-00985-1. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Equivalence of Dispersion-Bound Saturation and Closed Complexity Algebra
 
 Formalization of Supplementary Note 2 (`KCbound.tex:803–939`) of *Ultimate Speed Limits to the
-Growth of Operator Complexity* (`arXiv:2202.05006v1`):
+Growth of Operator Complexity* (`arXiv:2202.05006v2`):
 1. Iterated adjoint action $\mathbb{L}^k(A) = \mathrm{ad}_{\mathcal{L}}^k(A)$ (`adPow`, `adKFin`),
    explicit formulas for $k = 1, 2, 3$ (repairing the sign of $(\mathbb{L}^3)_{n+1, n}$ in
    `KCbound.tex:815`), and band-width vanishing for $|i - j| > n + 1$ in $\mathbb{L}^{n+3}$.

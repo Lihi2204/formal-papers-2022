@@ -1,5 +1,7 @@
 # Shearing Maps and a Runge Map of the Unit Ball Not Embedding into a Loewner Chain with Range $\mathbb{C}^n$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Filippo Bracci and Pavel Gumenyuk**, *"Shearing maps and a Runge map of the unit ball which does not embed into a Loewner chain with range $\mathbb{C}^n$"* (`arXiv:2202.00483v1`).
 
 ## Source & Attribution

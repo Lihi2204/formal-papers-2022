@@ -1,5 +1,7 @@
 # Linear Subspaces in Cubic Hypersurfaces (`arXiv:2206.09121v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Linear subspaces in cubic hypersurfaces* by Alexander Polishchuk and
 Chen Wang (`arXiv:2206.09121v1`, *Israel Journal of Mathematics*, 2024).
 
@@ -104,7 +106,3 @@ For the test cubics `f_{r+1}` (`r ≥ 1`), Proposition 3.3 gives `rk(f_{r+1}) = 
 | Lemma 4.2 (`main.tex:491-494`): `I_2 ⊆ (P) ⟹ P ⊆ W` | `Papers.arxiv_2206_09121.le_iSup_of_homogeneousPart_two_le_linearIdeal` |
 | Lemma 4.3 (`main.tex:506-509`): `3`-plane pairwise `2`-dimensional intersection dichotomy | `Papers.arxiv_2206_09121.two_le_finrank_iInf_or_finrank_iSup_le_four` |
 | Proposition 4.4 (`main.tex:518-519`): `c(3) ≤ 12` | `Papers.arxiv_2206_09121.finrank_linearSubspaceSpan_le_twelve_of_sliceRank_three`, `Papers.arxiv_2206_09121.maxCubicLinearSubspaceDim_three_le_twelve` |
-
-## Refuted Key Results
-
-- **Lemma 4.1 (`main.tex:481-489`)** — Stated inside Section 4 (*Cubics of rank `3`*) without an explicit `r ≥ 3` side condition; the final numerical step `3r - k + k.choose 2 ≤ r(r + 3) / 2` (`main.tex:487-488`) fails at `k = 0` for `r ∈ {1, 2}` (`3 > 2` at `r = 1`, `6 > 5` at `r = 2`), as witnessed at `r = 1` by `f = X_0 X_1 X_2` (`dim L_f = 3 > 2`) in `Papers.arxiv_2206_09121.counterexample_deg3_trivial_intersect_rank_one`. The bound holds for all `r ≥ 3` (`Papers.arxiv_2206_09121.deg3_trivial_intersect_estimate`) and in the all-rank form `max (3r) (r(r + 3) / 2)` (`Papers.arxiv_2206_09121.deg3_trivial_intersect_estimate_general`), leaving Proposition 4.4 and Theorem 4.5 (`r = 3`) completely unaffected; see `## Formalization Notes`.

@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 # Stein Integration-by-Parts Formula for Real Gaussian Random Vectors
 
 This module formalizes Appendix 2.2 (`lines 628–644`) of Florent Benaych-Georges,
-*A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v1`.
+*A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v5`.
 
 ## Main declarations
 

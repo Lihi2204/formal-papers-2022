@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengyuan Lee, Guanding Yu, Huaiyu Dai,
    "Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks",
-   arXiv:2208.06963 (v1), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
+   arXiv:2208.06963 (v2), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Core Definitions for Privacy-Preserving Decentralized GNN Inference
 
 This module defines the mathematical objects of Lee, Yu, and Dai, *Privacy-Preserving
-Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v1`):
+Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v2`):
 
 1. **Graph Neural Networks (`Section 2.1`, `Section 3.2`)**: `GNNLayer` and `WirelessGNN` on a
    finite graph `G : Digraph V` (directed or undirected, embedding `SimpleGraph V` via
@@ -67,7 +67,7 @@ Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2208.06963v1`):
+From `main.tex` (`arXiv:2208.06963v2`):
 
 - `Section 2.1`, `Section 3.2` (`(1)`, `(2)`, `(3)`):
   `GNNLayer`, `WirelessGNN`, `aggMessage`, `hiddenState`.

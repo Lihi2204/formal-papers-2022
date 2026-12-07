@@ -17,7 +17,7 @@ public import Papers.arxiv_2206_05525.LinearDiag
 # Order Rigidity in Formal Transformation Groups and Integral Period Bounds
 
 Formalizes Section 1 (, `Remark` on `ℤ`) and Section 5 (,
-`Remark` on torsion-free rings) of `main.tex` (`arXiv:2206.05525v1`):
+`Remark` on torsion-free rings) of `main.tex` (`arXiv:2206.05525v2`):
 
 1. **Torsion-free and characteristic-`0` order rigidity**: every finite-order automorphism
    `φ : MvPowerSeries.CoordAuto σ R` over an additively torsion-free commutative ring `R`

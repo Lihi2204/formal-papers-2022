@@ -8,6 +8,7 @@ module
    README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import PaperLib.InformationTheory.Coding.LinearizedGabidulin
 public import PaperLib.InformationTheory.Coding.SingletonBound
 public import TauCeti.InformationTheory.Coding.EuclideanDual
@@ -26,26 +27,28 @@ and the canonical carriers and definitions for Sections 3–7 of Umberto Martín
      positivity/definiteness, $\mathbb{F}_q^*$-homothety invariance, and subadditivity.
    - `weightDist`, `codeMinDist`, `minWeight`, `subcodeDist`: the translation-invariant metric
      associated to a weight function and minimum distance of general and linear codes.
-   - `SatisfiesSingletonBound`, `AttainsSingletonBound`, `AttainsSingletonBoundOrBot`: the
-     Singleton bound $d(\mathcal{C}) \le n - k + 1$ and codes attaining equality.
+   - `SatisfiesSingletonBound`, `SatisfiesLinearSingletonBound`, `AttainsSingletonBound`,
+     `AttainsSingletonBoundOrBot`: the general nonlinear Singleton bound
+     $d(\mathcal{C}) \le n - \log_q |\mathcal{C}| + 1$ (`main.tex:118-123`), its linear-code
+     specialization, and linear codes attaining equality.
    - `satisfiesSingletonBound_of_le_hammingNorm`: any metric given by a weight upper-bounded by the
      Hamming weight satisfies the Singleton bound (`main.tex:123`).
-   - `sumWeight`, `extWeight`, `isWeightFn_sumWeight`, `satisfiesSingletonBound_sumTwoWeights`,
+   - `sumWeight`, `sumTwoWeights`, `extWeight`, `isWeightFn_sumWeight`,
+     `satisfiesSingletonBound_sumWeight`, `satisfiesSingletonBound_sumTwoWeights`,
      `isWeightFn_extWeight`, `satisfiesSingletonBound_extWeight`: sums of weights and Hamming
      extensions satisfy the weight axioms and the Singleton bound (`main.tex:125-128`, `155`).
 2. **Sum-rank metric, extended Moore matrices, and one-weight codes (§4–§7)**:
    - `sumRankWeight`, `blockSumRankWeight`, `IsMSRD`, `IsBlockMSRD`, `IsExtendedMSRD`,
      `IsBlockExtendedMSRD`: sum-rank weight on $\mathbb{F}_{q^m}^{g r}$ over $\mathbb{F}_q$ for
      length partition $(g, r)$ and the MSRD property (`main.tex:234-236`).
-   - `fieldNorm`, `qGeomSum`, `extendedMooreMatrix`, `extendedMooreCode`: Definition 1
-     (`\label{def moore matrix extended}`, `main.tex:240-252`).
+   - `fieldNorm`, `qGeomSum`, `extendedMooreMatrix`, `extendedMooreCode`: Definition 4
+     (`main.tex:240-252`).
    - `blockSubspace`, `MooreMSRDConditions`: the $\mathbb{F}_q$-subspaces $\mathcal{H}_i$ and
-     Conditions 1 and 2 of Theorem 2 (`\label{th extended moore matrix is msrd sufficient}`,
-     `main.tex:256-269`).
+     Conditions 1 and 2 of Theorem 2 (`main.tex:256-269`).
    - `shiftedMooreMatrix`, `shiftedMooreCode`: shifted extended Moore matrices
      $M'_k(\mathbf{a}, \boldsymbol\beta)$ and codes $\mathcal{D}_k(\mathbf{a}, \boldsymbol\beta)$
      (`main.tex:273-282`).
-   - `doublyExtendedMooreMatrix`, `doublyExtendedMooreCode`: Definition 2 (`main.tex:309-321`).
+   - `doublyExtendedMooreMatrix`, `doublyExtendedMooreCode`: Definition 6 (`main.tex:309-321`).
    - `triplyExtendedMooreMatrix`, `triplyExtendedMooreCode`: triply extended Moore matrices and
      codes (`main.tex:344-354`).
    - `rankExtWeight`, `IsRankExtendedMSRD`, `rankDoublyExtendedMatrix`, `rankDoublyExtendedCode`:
@@ -238,40 +241,186 @@ theorem subcodeDist_bot [Fintype ι] (wt : (ι → F) → ℕ) :
     subcodeDist wt (⊥ : TauCeti.LinearCode F ι) = Fintype.card ι + 1 := by
   simp [subcodeDist]
 
-/-- A weight function `wt` on $F^\iota$ satisfies the Singleton bound for linear codes
-(`main.tex:118-123`) if $d(\mathcal{C}) \le |\iota| - \dim_F(\mathcal{C}) + 1$ (equivalently
+/-- A weight function `wt` on $F^\iota$ satisfies the Singleton bound (`main.tex:118-123`) if
+$d(\mathcal{C}) \le |\iota| - \log_q |\mathcal{C}| + 1$ for every nontrivial code
+$\mathcal{C} \subseteq F^\iota$ ($|\mathcal{C}| \ge 2$). -/
+def SatisfiesSingletonBound [Fintype F] [Fintype ι] (wt : (ι → F) → ℕ) : Prop :=
+  ∀ C : Set (ι → F), C.Nontrivial →
+    (codeMinDist wt C : ℝ) ≤
+      (Fintype.card ι : ℝ) - Real.logb (Fintype.card F) (Nat.card C) + 1
+
+/-- Definition equation for `SatisfiesSingletonBound`. -/
+theorem satisfiesSingletonBound_iff [Fintype F] [Fintype ι] (wt : (ι → F) → ℕ) :
+    SatisfiesSingletonBound wt ↔
+      ∀ C : Set (ι → F), C.Nontrivial →
+        (codeMinDist wt C : ℝ) ≤
+          (Fintype.card ι : ℝ) - Real.logb (Fintype.card F) (Nat.card C) + 1 := by rfl
+
+/-- Natural-number cardinality form of `SatisfiesSingletonBound`: for every nontrivial code
+$\mathcal{C} \subseteq F^\iota$, $d(\mathcal{C}) \le |\iota| + 1$ and
+$|\mathcal{C}| \le |F|^{|\iota| + 1 - d(\mathcal{C})}$. -/
+theorem satisfiesSingletonBound_iff_natCard_le [Fintype F] [Fintype ι] (wt : (ι → F) → ℕ) :
+    SatisfiesSingletonBound wt ↔
+      ∀ C : Set (ι → F), C.Nontrivial →
+        codeMinDist wt C ≤ Fintype.card ι + 1 ∧
+          Nat.card C ≤ Fintype.card F ^ (Fintype.card ι + 1 - codeMinDist wt C) := by
+  have hq_real : (1 : ℝ) < (Fintype.card F : ℝ) := by exact_mod_cast Fintype.one_lt_card (α := F)
+  constructor
+  · intro h C hC
+    let instC : Fintype C := Set.Finite.fintype (Set.toFinite C)
+    have : Nontrivial C := hC.coe_sort
+    have hm1 : 1 < Nat.card C := by
+      rw [@Nat.card_eq_fintype_card C instC]; exact @Fintype.one_lt_card C instC _
+    have hm_pos : (0 : ℝ) < (Nat.card C : ℝ) := by exact_mod_cast (by omega : 0 < Nat.card C)
+    have hrpow : (Nat.card C : ℝ) ≤
+        (Fintype.card F : ℝ) ^ ((Fintype.card ι : ℝ) + 1 - (codeMinDist wt C : ℝ)) :=
+      (Real.logb_le_iff_le_rpow hq_real hm_pos).mp (by linarith [h C hC])
+    have hd_le : codeMinDist wt C ≤ Fintype.card ι + 1 := by
+      by_contra hgt
+      have hexp : (Fintype.card ι : ℝ) + 1 - (codeMinDist wt C : ℝ) ≤ 0 := by
+        have hlt : (Fintype.card ι + 1 : ℝ) < (codeMinDist wt C : ℝ) := by
+          exact_mod_cast Nat.lt_of_not_ge hgt
+        linarith
+      have hle1 := Real.rpow_le_one_of_one_le_of_nonpos hq_real.le hexp
+      have hm_gt1 : (1 : ℝ) < (Nat.card C : ℝ) := by exact_mod_cast hm1
+      linarith
+    refine ⟨hd_le, ?_⟩
+    have hsub : ((Fintype.card ι + 1 - codeMinDist wt C : ℕ) : ℝ) =
+        (Fintype.card ι : ℝ) + 1 - (codeMinDist wt C : ℝ) := by
+      rw [Nat.cast_sub hd_le, Nat.cast_add, Nat.cast_one]
+    rw [← hsub, Real.rpow_natCast] at hrpow
+    exact_mod_cast hrpow
+  · intro h C hC
+    obtain ⟨hd_le, hcard⟩ := h C hC
+    let instC : Fintype C := Set.Finite.fintype (Set.toFinite C)
+    have : Nonempty C := hC.nonempty.to_subtype
+    have hm_pos : (0 : ℝ) < (Nat.card C : ℝ) := by
+      rw [@Nat.card_eq_fintype_card C instC]; exact_mod_cast @Fintype.card_pos C instC _
+    have hsub : ((Fintype.card ι + 1 - codeMinDist wt C : ℕ) : ℝ) =
+        (Fintype.card ι : ℝ) + 1 - (codeMinDist wt C : ℝ) := by
+      rw [Nat.cast_sub hd_le, Nat.cast_add, Nat.cast_one]
+    have hrpow : (Nat.card C : ℝ) ≤
+        (Fintype.card F : ℝ) ^ ((Fintype.card ι : ℝ) + 1 - (codeMinDist wt C : ℝ)) := by
+      rw [← hsub, Real.rpow_natCast]; exact_mod_cast hcard
+    linarith [(Real.logb_le_iff_le_rpow hq_real hm_pos).mpr hrpow]
+
+/-- Under `SatisfiesSingletonBound`, any weight function is bounded above by the ambient length
+`Fintype.card ι`. -/
+theorem SatisfiesSingletonBound.wt_le_card [Fintype F] [Fintype ι] {wt : (ι → F) → ℕ}
+    (hwt : IsWeightFn wt) (hs : SatisfiesSingletonBound wt) (c : ι → F) :
+    wt c ≤ Fintype.card ι := by
+  by_cases hc : c = 0
+  · rw [hc, hwt.map_zero]; exact Nat.zero_le _
+  · classical
+    let C : Set (ι → F) := {0, c}
+    have hC : C.Nontrivial := ⟨0, by simp [C], c, by simp [C], Ne.symm hc⟩
+    have hcard : Nat.card C = 2 := by
+      have hfin : (({0, c} : Finset (ι → F)) : Set (ι → F)) = C := by simp [C]
+      rw [← hfin, Nat.card_coe_set_eq, Set.ncard_coe_finset, Finset.card_pair (Ne.symm hc)]
+    have hdist : codeMinDist wt C = wt c := by
+      rw [codeMinDist_def]
+      have hset : {d : ℕ | ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ weightDist wt x y = d} = {wt c} := by
+        ext d
+        simp only [Set.mem_ofPred_eq, C, Set.mem_insert_iff, Set.mem_singleton_iff]
+        constructor
+        · rintro ⟨x, rfl | rfl, y, rfl | rfl, hxy, rfl⟩
+          · exact (hxy rfl).elim
+          · rw [weightDist_apply, zero_sub, hwt.map_neg]
+          · rw [weightDist_apply, sub_zero]
+          · exact (hxy rfl).elim
+        · rintro rfl; exact ⟨c, Or.inr rfl, 0, Or.inl rfl, hc, by simp [weightDist_apply]⟩
+      rw [hset, csInf_singleton]
+    obtain ⟨hd_le, hpow⟩ := (satisfiesSingletonBound_iff_natCard_le wt).mp hs C hC
+    rw [hcard, hdist] at hpow
+    rw [hdist] at hd_le
+    by_contra hgt
+    have heq : wt c = Fintype.card ι + 1 := by omega
+    rw [heq, Nat.sub_self, pow_zero] at hpow
+    omega
+
+/-- Linear-code specialization of the Singleton bound over an arbitrary field `F`
+(`main.tex:118-123`): $d(\mathcal{C}) \le |\iota| - \dim_F(\mathcal{C}) + 1$ (equivalently
 $\dim_F(\mathcal{C}) + d(\mathcal{C}) \le |\iota| + 1$) for every nonzero linear code
 $\mathcal{C} \le F^\iota$. -/
-def SatisfiesSingletonBound [Fintype ι] (wt : (ι → F) → ℕ) : Prop :=
+def SatisfiesLinearSingletonBound [Fintype ι] (wt : (ι → F) → ℕ) : Prop :=
   ∀ C : TauCeti.LinearCode F ι, C ≠ ⊥ →
     Module.finrank F C + minWeight wt C ≤ Fintype.card ι + 1
 
-/-- Definition equation for `SatisfiesSingletonBound`. -/
-theorem satisfiesSingletonBound_iff [Fintype ι] (wt : (ι → F) → ℕ) :
-    SatisfiesSingletonBound wt ↔
+/-- Definition equation for `SatisfiesLinearSingletonBound`. -/
+theorem satisfiesLinearSingletonBound_iff [Fintype ι] (wt : (ι → F) → ℕ) :
+    SatisfiesLinearSingletonBound wt ↔
       ∀ C : TauCeti.LinearCode F ι, C ≠ ⊥ →
         Module.finrank F C + minWeight wt C ≤ Fintype.card ι + 1 := by rfl
 
-/-- Under `SatisfiesSingletonBound`, `minWeight wt C ≤ card ι - finrank F C + 1`
+/-- Any weight satisfying the general nonlinear Singleton bound over a finite field also satisfies
+the linear Singleton bound. -/
+theorem SatisfiesSingletonBound.toLinear [Fintype F] [Fintype ι] {wt : (ι → F) → ℕ}
+    (h : SatisfiesSingletonBound wt) : SatisfiesLinearSingletonBound wt := by
+  intro C hC
+  obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff C).mp hC
+  have hCn : (C : Set (ι → F)).Nontrivial := ⟨0, C.zero_mem, v, hv, hv0.symm⟩
+  obtain ⟨hd_le, hpow⟩ := (satisfiesSingletonBound_iff_natCard_le wt).mp h (C : Set (ι → F)) hCn
+  rw [codeMinDist_eq_minWeight] at hd_le hpow
+  have hcard : Nat.card (C : Set (ι → F)) = Fintype.card F ^ Module.finrank F C := by
+    change Nat.card C = _
+    rw [Nat.card_congr (Module.finBasis F C).equivFun.toEquiv, Nat.card_fun,
+      Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fin]
+  rw [hcard] at hpow
+  have hdim_le : Module.finrank F C ≤ Fintype.card ι + 1 - minWeight wt C :=
+    (Nat.pow_le_pow_iff_right Fintype.one_lt_card).mp hpow
+  omega
+
+/-- Under `SatisfiesLinearSingletonBound`, `minWeight wt C ≤ card ι - finrank F C + 1`
 (`main.tex:120`). -/
-theorem SatisfiesSingletonBound.minWeight_le [Fintype ι] {wt : (ι → F) → ℕ}
-    (h : SatisfiesSingletonBound wt) {C : TauCeti.LinearCode F ι} (hC : C ≠ ⊥) :
+theorem SatisfiesLinearSingletonBound.minWeight_le [Fintype ι] {wt : (ι → F) → ℕ}
+    (h : SatisfiesLinearSingletonBound wt) {C : TauCeti.LinearCode F ι} (hC : C ≠ ⊥) :
     minWeight wt C ≤ Fintype.card ι - Module.finrank F C + 1 := by
   have hle := h C hC
   have hdim : Module.finrank F C ≤ Fintype.card ι := by
     simpa [Module.finrank_fintype_fun_eq_card] using C.finrank_le
   omega
 
-/-- Under `SatisfiesSingletonBound`, `subcodeDist wt C ≤ card ι - finrank F C + 1` holds for all
-linear codes $\mathcal{C} \le F^\iota$ (including $\mathcal{C} = \bot$). -/
-theorem SatisfiesSingletonBound.subcodeDist_le [Fintype ι] {wt : (ι → F) → ℕ}
-    (h : SatisfiesSingletonBound wt) (C : TauCeti.LinearCode F ι) :
+/-- Under `SatisfiesLinearSingletonBound`, `subcodeDist wt C ≤ card ι - finrank F C + 1` holds for
+all linear codes $\mathcal{C} \le F^\iota$ (including $\mathcal{C} = \bot$). -/
+theorem SatisfiesLinearSingletonBound.subcodeDist_le [Fintype ι] {wt : (ι → F) → ℕ}
+    (h : SatisfiesLinearSingletonBound wt) (C : TauCeti.LinearCode F ι) :
     subcodeDist wt C ≤ Fintype.card ι - Module.finrank F C + 1 := by
   by_cases hC : C = ⊥
-  · subst hC
-    simp
-  · rw [subcodeDist_of_ne_bot wt hC]
-    exact h.minWeight_le hC
+  · subst hC; simp
+  · rw [subcodeDist_of_ne_bot wt hC]; exact h.minWeight_le hC
+
+/-- Under `SatisfiesLinearSingletonBound`, any weight function is bounded above by
+`Fintype.card ι`. -/
+theorem SatisfiesLinearSingletonBound.wt_le_card [Fintype ι] {wt : (ι → F) → ℕ}
+    (hwt : IsWeightFn wt) (hs : SatisfiesLinearSingletonBound wt) (c : ι → F) :
+    wt c ≤ Fintype.card ι := by
+  by_cases hc : c = 0
+  · simp [hc, hwt.map_zero]
+  · have hne : Submodule.span F ({c} : Set (ι → F)) ≠ ⊥ := by simp [hc]
+    have hs1 := hs _ hne
+    have hfin : Module.finrank F (Submodule.span F ({c} : Set (ι → F))) = 1 :=
+      finrank_span_singleton hc
+    have hle : minWeight wt (Submodule.span F ({c} : Set (ι → F))) = wt c := by
+      refine le_antisymm
+        (Papers.arxiv_2212_05528.minWeight_le (Submodule.mem_span_singleton_self _) hc)
+        ((le_minWeight_iff hne).mpr fun y hy hy0 ↦ ?_)
+      rcases Submodule.mem_span_singleton.mp hy with ⟨a, rfl⟩
+      exact (hwt.smul_of_ne_zero a c fun ha0 ↦ hy0 (by simp [ha0])).ge
+    omega
+
+/-- Under `SatisfiesSingletonBound`, `minWeight wt C ≤ card ι - finrank F C + 1`
+(`main.tex:120`). -/
+theorem SatisfiesSingletonBound.minWeight_le [Fintype F] [Fintype ι] {wt : (ι → F) → ℕ}
+    (h : SatisfiesSingletonBound wt) {C : TauCeti.LinearCode F ι} (hC : C ≠ ⊥) :
+    minWeight wt C ≤ Fintype.card ι - Module.finrank F C + 1 :=
+  h.toLinear.minWeight_le hC
+
+/-- Under `SatisfiesSingletonBound`, `subcodeDist wt C ≤ card ι - finrank F C + 1` holds for all
+linear codes $\mathcal{C} \le F^\iota$ (including $\mathcal{C} = \bot$). -/
+theorem SatisfiesSingletonBound.subcodeDist_le [Fintype F] [Fintype ι] {wt : (ι → F) → ℕ}
+    (h : SatisfiesSingletonBound wt) (C : TauCeti.LinearCode F ι) :
+    subcodeDist wt C ≤ Fintype.card ι - Module.finrank F C + 1 :=
+  h.toLinear.subcodeDist_le C
 
 /-- A nonzero linear code $\mathcal{C} \le F^\iota$ attains the Singleton bound for `wt`
 (`main.tex:120, 181`) if $\dim_F(\mathcal{C}) + d(\mathcal{C}) = |\iota| + 1$. -/
@@ -329,25 +478,94 @@ theorem attainsSingletonBound_hammingNorm_iff_isMDS [Fintype ι] [DecidableEq F]
     AttainsSingletonBound hammingNorm C ↔ TauCeti.IsMDS C := by
   rw [attainsSingletonBound_iff, TauCeti.isMDS_def, minWeight_hammingNorm_eq_hammingMinDist]
 
-/-- Any metric given by a weight upper-bounded by the Hamming weight satisfies the Singleton bound
-(`main.tex:123`). -/
-theorem satisfiesSingletonBound_of_le_hammingNorm [Fintype ι] [DecidableEq F]
+/-- Any metric given by a weight upper-bounded by the Hamming weight satisfies the general nonlinear
+Singleton bound (`main.tex:123`). -/
+theorem satisfiesSingletonBound_of_le_hammingNorm [Fintype F] [Fintype ι] [DecidableEq F]
     {wt : (ι → F) → ℕ} (hle : ∀ c : ι → F, wt c ≤ hammingNorm c) :
     SatisfiesSingletonBound wt := by
+  rw [satisfiesSingletonBound_iff_natCard_le]
+  intro C hC
+  obtain ⟨a, ha, b, hb, hab, hmin⟩ := Set.exists_hammingDist_eq_hammingMinDist hC
+  have hmin_wt : codeMinDist wt C ≤ C.hammingMinDist := by
+    rw [codeMinDist_def, ← hmin]
+    refine (Nat.sInf_le (s := {d : ℕ | ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ weightDist wt x y = d})
+      ⟨a, ha, b, hb, hab, rfl⟩).trans ?_
+    rw [weightDist_apply, hammingDist_eq_hammingNorm, show -a + b = -(a - b) by abel,
+      isWeightFn_hammingNorm.map_neg]
+    exact hle (a - b)
+  have hd_le : codeMinDist wt C ≤ Fintype.card ι := hmin_wt.trans Set.hammingMinDist_le_card
+  refine ⟨hd_le.trans (Nat.le_succ _), ?_⟩
+  have hnat := Set.natCard_le_pow_card_sub_hammingMinDist_add_one hC
+  exact hnat.trans (Nat.pow_le_pow_right Fintype.card_pos (by omega))
+
+/-- Any metric given by a weight upper-bounded by the Hamming weight satisfies the linear Singleton
+bound over an arbitrary field (`main.tex:123`). -/
+theorem satisfiesLinearSingletonBound_of_le_hammingNorm [Fintype ι] [DecidableEq F]
+    {wt : (ι → F) → ℕ} (hle : ∀ c : ι → F, wt c ≤ hammingNorm c) :
+    SatisfiesLinearSingletonBound wt := by
   intro C hC
   obtain ⟨c, hc, hc0, hwt_c⟩ := exists_mem_ne_zero_wt_eq_minWeight hammingNorm hC
   have hmin : minWeight wt C ≤ minWeight hammingNorm C := by
-    rw [← hwt_c]
-    exact (minWeight_le hc hc0).trans (hle c)
+    rw [← hwt_c]; exact (minWeight_le hc hc0).trans (hle c)
   rw [minWeight_hammingNorm_eq_hammingMinDist] at hmin
   exact (Nat.add_le_add_left hmin _).trans (TauCeti.finrank_add_hammingMinDist_le_card_add_one hC)
 
 /-- The Hamming weight satisfies the Singleton bound (`main.tex:123`). -/
-theorem satisfiesSingletonBound_hammingNorm [Fintype ι] [DecidableEq F] :
+theorem satisfiesSingletonBound_hammingNorm [Fintype F] [Fintype ι] [DecidableEq F] :
     SatisfiesSingletonBound (hammingNorm : (ι → F) → ℕ) :=
   satisfiesSingletonBound_of_le_hammingNorm fun _ ↦ le_rfl
 
+/-- The Hamming weight satisfies the linear Singleton bound over an arbitrary field
+(`main.tex:123`). -/
+theorem satisfiesLinearSingletonBound_hammingNorm [Fintype ι] [DecidableEq F] :
+    SatisfiesLinearSingletonBound (hammingNorm : (ι → F) → ℕ) :=
+  satisfiesLinearSingletonBound_of_le_hammingNorm fun _ ↦ le_rfl
+
 /-! ### Sums of Weights and Extended Metrics (`main.tex:125-129, 155`) -/
+
+/-- Reindexing invariance of `SatisfiesSingletonBound`. -/
+private lemma satisfiesSingletonBound_comp_equiv [Fintype F] {ι₁ ι₂ : Type*}
+    [Fintype ι₁] [Fintype ι₂] (e : ι₁ ≃ ι₂) {wt : (ι₂ → F) → ℕ}
+    (hs : SatisfiesSingletonBound wt) :
+    SatisfiesSingletonBound (fun c : ι₁ → F ↦ wt (c ∘ e.symm)) := by
+  rw [satisfiesSingletonBound_iff_natCard_le] at hs ⊢
+  intro C hC
+  let f : (ι₁ → F) ≃ (ι₂ → F) := Equiv.arrowCongr e (Equiv.refl F)
+  have hC' : (f '' C).Nontrivial := by
+    obtain ⟨x, hx, y, hy, hxy⟩ := hC
+    exact ⟨f x, ⟨x, hx, rfl⟩, f y, ⟨y, hy, rfl⟩, fun heq ↦ hxy (f.injective heq)⟩
+  have hcard : Nat.card (f '' C) = Nat.card C := Nat.card_image_of_injective f.injective C
+  have hdist : codeMinDist (fun c : ι₁ → F ↦ wt (c ∘ e.symm)) C = codeMinDist wt (f '' C) := by
+    rw [codeMinDist_def, codeMinDist_def]; congr 1; ext d
+    simp only [Set.mem_ofPred_eq, Set.mem_image]
+    constructor
+    · rintro ⟨x, hx, y, hy, hxy, rfl⟩
+      exact ⟨f x, ⟨x, hx, rfl⟩, f y, ⟨y, hy, rfl⟩, fun heq ↦ hxy (f.injective heq), rfl⟩
+    · rintro ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, hxy, rfl⟩
+      exact ⟨x, hx, y, hy, fun heq ↦ hxy (by rw [heq]), rfl⟩
+  obtain ⟨hd_le, hpow⟩ := hs (f '' C) hC'
+  rw [Fintype.card_congr e, hdist, ← hcard]; exact ⟨hd_le, hpow⟩
+
+/-- Reindexing invariance of `SatisfiesLinearSingletonBound`. -/
+private lemma satisfiesLinearSingletonBound_comp_equiv {ι₁ ι₂ : Type*}
+    [Fintype ι₁] [Fintype ι₂] (e : ι₁ ≃ ι₂) {wt : (ι₂ → F) → ℕ}
+    (hs : SatisfiesLinearSingletonBound wt) :
+    SatisfiesLinearSingletonBound (fun c : ι₁ → F ↦ wt (c ∘ e.symm)) := by
+  intro C hC
+  let f : (ι₁ → F) ≃ₗ[F] (ι₂ → F) := LinearEquiv.funCongrLeft F F e.symm
+  let C' : TauCeti.LinearCode F ι₂ := Submodule.map f.toLinearMap C
+  have hC' : C' ≠ ⊥ := by
+    obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff C).mp hC
+    exact (Submodule.ne_bot_iff C').mpr
+      ⟨f v, ⟨v, hv, rfl⟩, fun h ↦ hv0 (f.injective (by simpa using h))⟩
+  have hmin : minWeight (fun c : ι₁ → F ↦ wt (c ∘ e.symm)) C = minWeight wt C' := by
+    rw [minWeight_def, minWeight_def]; congr 1; ext d
+    simp only [Set.mem_ofPred_eq, Submodule.mem_map, LinearEquiv.coe_coe, C']
+    constructor
+    · rintro ⟨c, hc, hc0, rfl⟩
+      exact ⟨f c, ⟨c, hc, rfl⟩, fun h ↦ hc0 (f.injective (by simpa using h)), rfl⟩
+    · rintro ⟨_, ⟨c, hc, rfl⟩, hc0, rfl⟩; exact ⟨c, hc, fun h ↦ hc0 (by simp [h]), rfl⟩
+  rw [Fintype.card_congr e, ← f.finrank_map_eq C, hmin]; exact hs C' hC'
 
 /-- The sum of two weight functions on $F^{\iota_1 \oplus \iota_2}$ (`main.tex:125-127`). -/
 def sumTwoWeights {ι₁ ι₂ : Type*} (wt₁ : (ι₁ → F) → ℕ) (wt₂ : (ι₂ → F) → ℕ)
@@ -367,13 +585,8 @@ theorem isWeightFn_sumTwoWeights {ι₁ ι₂ : Type*} {wt₁ : (ι₁ → F) �
     IsWeightFn (sumTwoWeights wt₁ wt₂) where
   eq_zero_iff c := by
     simp only [sumTwoWeights_apply, Nat.add_eq_zero_iff, h₁.eq_zero_iff, h₂.eq_zero_iff]
-    constructor
-    · rintro ⟨hL, hR⟩
-      ext (i | j)
-      · exact congrFun hL i
-      · exact congrFun hR j
-    · rintro rfl
-      exact ⟨rfl, rfl⟩
+    exact ⟨fun ⟨hL, hR⟩ ↦ by ext (i | j); exacts [congrFun hL i, congrFun hR j],
+      fun h ↦ by subst h; exact ⟨rfl, rfl⟩⟩
   smul_of_ne_zero a c ha := by
     change wt₁ (a • (c ∘ Sum.inl)) + wt₂ (a • (c ∘ Sum.inr)) =
       wt₁ (c ∘ Sum.inl) + wt₂ (c ∘ Sum.inr)
@@ -382,62 +595,165 @@ theorem isWeightFn_sumTwoWeights {ι₁ ι₂ : Type*} {wt₁ : (ι₁ → F) �
     change wt₁ ((c ∘ Sum.inl) + (d ∘ Sum.inl)) + wt₂ ((c ∘ Sum.inr) + (d ∘ Sum.inr)) ≤
       (wt₁ (c ∘ Sum.inl) + wt₂ (c ∘ Sum.inr)) + (wt₁ (d ∘ Sum.inl) + wt₂ (d ∘ Sum.inr))
     have hL := h₁.add_le (c ∘ Sum.inl) (d ∘ Sum.inl)
-    have hR := h₂.add_le (c ∘ Sum.inr) (d ∘ Sum.inr)
-    omega
+    have hR := h₂.add_le (c ∘ Sum.inr) (d ∘ Sum.inr); omega
 
-/-- The sum of two weights that satisfy the Singleton bound also satisfies the Singleton bound
-(`main.tex:127-128`). -/
-theorem satisfiesSingletonBound_sumTwoWeights {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
-    {wt₁ : (ι₁ → F) → ℕ} {wt₂ : (ι₂ → F) → ℕ}
+/-- Fiber minimum-distance lower bound for `sumTwoWeights`. -/
+private lemma codeMinDist_fiber_ge {ι₁ ι₂ : Type*} {wt₁ : (ι₁ → F) → ℕ} {wt₂ : (ι₂ → F) → ℕ}
+    (hw₁ : IsWeightFn wt₁) (C : Set (ι₁ ⊕ ι₂ → F)) (a : ι₁ → F)
+    (hS : ((fun c : ι₁ ⊕ ι₂ → F ↦ c ∘ Sum.inr) ''
+      {c ∈ C | c ∘ Sum.inl = a}).Nontrivial) :
+    codeMinDist (sumTwoWeights wt₁ wt₂) C ≤
+      codeMinDist wt₂ ((fun c : ι₁ ⊕ ι₂ → F ↦ c ∘ Sum.inr) '' {c ∈ C | c ∘ Sum.inl = a}) := by
+  rw [codeMinDist_def]
+  refine le_csInf ?_ ?_
+  · obtain ⟨u, hu, v, hv, huv⟩ := hS
+    exact ⟨weightDist wt₂ u v, u, hu, v, hv, huv, rfl⟩
+  · rintro e ⟨_, ⟨x, ⟨hx, hπx⟩, rfl⟩, _, ⟨y, ⟨hy, hπy⟩, rfl⟩, hxy₂, rfl⟩
+    have hxy : x ≠ y := fun heq ↦ hxy₂ (by rw [heq])
+    have hle : codeMinDist (sumTwoWeights wt₁ wt₂) C ≤
+        weightDist (sumTwoWeights wt₁ wt₂) x y := Nat.sInf_le ⟨x, hx, y, hy, hxy, rfl⟩
+    have hsub0 : (x - y) ∘ Sum.inl = 0 := by
+      ext i; exact sub_eq_zero.mpr (congrFun (hπx.trans hπy.symm) i)
+    rw [weightDist_apply, sumTwoWeights_apply, hsub0, hw₁.map_zero, zero_add] at hle
+    exact hle
+
+/-- The sum of two weights satisfying `SatisfiesSingletonBound` also satisfies
+`SatisfiesSingletonBound` for arbitrary (possibly nonlinear) codes (`main.tex:127-128`). -/
+theorem satisfiesSingletonBound_sumTwoWeights [Fintype F] {ι₁ ι₂ : Type*}
+    [Fintype ι₁] [Fintype ι₂] {wt₁ : (ι₁ → F) → ℕ} {wt₂ : (ι₂ → F) → ℕ}
     (hw₁ : IsWeightFn wt₁) (hw₂ : IsWeightFn wt₂)
     (hs₁ : SatisfiesSingletonBound wt₁) (hs₂ : SatisfiesSingletonBound wt₂) :
     SatisfiesSingletonBound (sumTwoWeights wt₁ wt₂) := by
+  classical
+  rw [satisfiesSingletonBound_iff_natCard_le]
+  intro C hC
+  let d := codeMinDist (sumTwoWeights wt₁ wt₂) C
+  let π₁ : (ι₁ ⊕ ι₂ → F) → (ι₁ → F) := fun c ↦ c ∘ Sum.inl
+  let π₂ : (ι₁ ⊕ ι₂ → F) → (ι₂ → F) := fun c ↦ c ∘ Sum.inr
+  have hwt₁_le : ∀ v : ι₁ → F, wt₁ v ≤ Fintype.card ι₁ := hs₁.wt_le_card hw₁
+  have hwt₂_le : ∀ v : ι₂ → F, wt₂ v ≤ Fintype.card ι₂ := hs₂.wt_le_card hw₂
+  have hd_le_card : d ≤ Fintype.card ι₁ + Fintype.card ι₂ := by
+    obtain ⟨x, hx, y, hy, hxy⟩ := hC
+    have hle : d ≤ weightDist (sumTwoWeights wt₁ wt₂) x y := Nat.sInf_le ⟨x, hx, y, hy, hxy, rfl⟩
+    rw [weightDist_apply, sumTwoWeights_apply] at hle
+    exact hle.trans (Nat.add_le_add (hwt₁_le _) (hwt₂_le _))
+  rw [Fintype.card_sum]
+  refine ⟨hd_le_card.trans (Nat.le_succ _), ?_⟩
+  by_cases hinj : Set.InjOn π₁ C
+  · have hC₁ : (π₁ '' C).Nontrivial := by
+      obtain ⟨x, hx, y, hy, hxy⟩ := hC
+      exact ⟨π₁ x, ⟨x, hx, rfl⟩, π₁ y, ⟨y, hy, rfl⟩, fun heq ↦ hxy (hinj hx hy heq)⟩
+    have hcard : Nat.card C = Nat.card (π₁ '' C) := (Nat.card_image_of_injOn hinj).symm
+    have hcard_le1 : Nat.card (π₁ '' C) ≤ Fintype.card F ^ Fintype.card ι₁ := by
+      let inst1 : Fintype (π₁ '' C) := Set.Finite.fintype (Set.toFinite _)
+      rw [@Nat.card_eq_fintype_card (π₁ '' C) inst1, ← Fintype.card_fun]
+      exact @Fintype.card_le_of_injective (π₁ '' C) (ι₁ → F) inst1 _ (fun x ↦ x.1)
+        Subtype.val_injective
+    by_cases hdn₂ : d ≤ Fintype.card ι₂
+    · exact (hcard.symm ▸ hcard_le1).trans (Nat.pow_le_pow_right Fintype.card_pos (by omega))
+    · have hd₁_ge : d - Fintype.card ι₂ ≤ codeMinDist wt₁ (π₁ '' C) := by
+        rw [codeMinDist_def]
+        refine le_csInf ?_ ?_
+        · obtain ⟨x₁, hx₁, y₁, hy₁, hxy₁⟩ := hC₁
+          exact ⟨weightDist wt₁ x₁ y₁, x₁, hx₁, y₁, hy₁, hxy₁, rfl⟩
+        · rintro e ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, hxy₁, rfl⟩
+          have hxy : x ≠ y := fun heq ↦ hxy₁ (by rw [heq])
+          have hle : d ≤ weightDist (sumTwoWeights wt₁ wt₂) x y :=
+            Nat.sInf_le ⟨x, hx, y, hy, hxy, rfl⟩
+          rw [weightDist_apply, sumTwoWeights_apply,
+            show (x - y) ∘ Sum.inl = π₁ x - π₁ y from rfl,
+            show (x - y) ∘ Sum.inr = π₂ x - π₂ y from rfl] at hle
+          have h2 : wt₂ (π₂ x - π₂ y) ≤ Fintype.card ι₂ := hwt₂_le _
+          rw [weightDist_apply]; omega
+      obtain ⟨_, hpow₁⟩ := (satisfiesSingletonBound_iff_natCard_le wt₁).mp hs₁ (π₁ '' C) hC₁
+      have hexp : Fintype.card ι₁ + 1 - codeMinDist wt₁ (π₁ '' C) ≤
+          Fintype.card ι₁ + Fintype.card ι₂ + 1 - d := by omega
+      exact (hcard.symm ▸ hpow₁).trans (Nat.pow_le_pow_right Fintype.card_pos hexp)
+  · rw [Set.InjOn] at hinj; push Not at hinj
+    obtain ⟨x₀, hx₀, y₀, hy₀, hπx₀, hxy₀⟩ := hinj
+    have hd_le₂ : d ≤ Fintype.card ι₂ := by
+      let Fa₀ : Set (ι₂ → F) := π₂ '' {c ∈ C | π₁ c = π₁ x₀}
+      have hFa₀ : Fa₀.Nontrivial := by
+        refine ⟨π₂ x₀, ⟨x₀, ⟨hx₀, rfl⟩, rfl⟩, π₂ y₀, ⟨y₀, ⟨hy₀, hπx₀.symm⟩, rfl⟩, fun heq ↦ ?_⟩
+        apply hxy₀; ext (i | j); exacts [congrFun hπx₀ i, congrFun heq j]
+      have hd_le_Fa₀ : d ≤ codeMinDist wt₂ Fa₀ := codeMinDist_fiber_ge hw₁ C (π₁ x₀) hFa₀
+      obtain ⟨_, hpow₂⟩ := (satisfiesSingletonBound_iff_natCard_le wt₂).mp hs₂ Fa₀ hFa₀
+      let instFa : Fintype Fa₀ := Set.Finite.fintype (Set.toFinite _)
+      have : Nontrivial Fa₀ := hFa₀.coe_sort
+      have hm1 : 1 < Nat.card Fa₀ := by
+        rw [@Nat.card_eq_fintype_card Fa₀ instFa]; exact @Fintype.one_lt_card Fa₀ instFa _
+      by_contra hgt
+      have hexp : Fintype.card ι₂ + 1 - codeMinDist wt₂ Fa₀ = 0 := by omega
+      rw [hexp, pow_zero] at hpow₂; omega
+    let Cfin : Finset (ι₁ ⊕ ι₂ → F) := C.toFinset
+    have hC_card : Nat.card C = Cfin.card := by
+      rw [← Set.coe_toFinset C, Nat.card_coe_set_eq, Set.ncard_coe_finset]
+    have hfiber : ∀ a : ι₁ → F,
+        (Cfin.filter fun c ↦ π₁ c = a).card ≤ Fintype.card F ^ (Fintype.card ι₂ + 1 - d) := by
+      intro a
+      let S : Set (ι₂ → F) := π₂ '' {c ∈ C | π₁ c = a}
+      have hinj_S : Set.InjOn π₂ {c ∈ C | π₁ c = a} := by
+        intro u hu v hv huv; ext (i | j); exacts [congrFun (hu.2.trans hv.2.symm) i, congrFun huv j]
+      have hcard_eq : (Cfin.filter fun c ↦ π₁ c = a).card = Nat.card S := by
+        have hcoe : ((Cfin.filter fun c ↦ π₁ c = a : Finset (ι₁ ⊕ ι₂ → F)) :
+            Set (ι₁ ⊕ ι₂ → F)) = {c ∈ C | π₁ c = a} := by ext c; simp [Cfin]
+        have hS_eq : Nat.card S = Nat.card {c ∈ C | π₁ c = a} := Nat.card_image_of_injOn hinj_S
+        rw [hS_eq, ← hcoe, Nat.card_coe_set_eq, Set.ncard_coe_finset]
+      rw [hcard_eq]
+      by_cases hS : S.Nontrivial
+      · have hd_le_S : d ≤ codeMinDist wt₂ S := codeMinDist_fiber_ge hw₁ C a hS
+        obtain ⟨_, hpow₂⟩ := (satisfiesSingletonBound_iff_natCard_le wt₂).mp hs₂ S hS
+        exact hpow₂.trans (Nat.pow_le_pow_right Fintype.card_pos (by omega))
+      · rw [Set.not_nontrivial_iff] at hS
+        let instS : Fintype S := Set.Finite.fintype (Set.toFinite _)
+        have hle1 : Nat.card S ≤ 1 := by
+          rw [@Nat.card_eq_fintype_card S instS]
+          exact (@Fintype.card_le_one_iff_subsingleton S instS).mpr hS.coe_sort
+        exact hle1.trans (Nat.one_le_pow _ _ Fintype.card_pos)
+    have hsum : Cfin.card = ∑ a : ι₁ → F, (Cfin.filter fun c ↦ π₁ c = a).card :=
+      Finset.card_eq_sum_card_fiberwise fun c _ ↦ Finset.mem_univ _
+    have hle_sum : Cfin.card ≤
+        Fintype.card (ι₁ → F) * Fintype.card F ^ (Fintype.card ι₂ + 1 - d) := by
+      rw [hsum]
+      calc ∑ a : ι₁ → F, (Cfin.filter fun c ↦ π₁ c = a).card
+          ≤ ∑ _a : ι₁ → F, Fintype.card F ^ (Fintype.card ι₂ + 1 - d) :=
+            Finset.sum_le_sum fun a _ ↦ hfiber a
+        _ = Fintype.card (ι₁ → F) * Fintype.card F ^ (Fintype.card ι₂ + 1 - d) := by
+            simp [Finset.sum_const, smul_eq_mul]
+    rw [Fintype.card_fun, ← pow_add] at hle_sum
+    have hexp_eq : Fintype.card ι₁ + (Fintype.card ι₂ + 1 - d) =
+        Fintype.card ι₁ + Fintype.card ι₂ + 1 - d := by omega
+    rw [hexp_eq] at hle_sum; rwa [hC_card]
+
+/-- The sum of two weights that satisfy the linear Singleton bound also satisfies the linear
+Singleton bound over an arbitrary field (`main.tex:127-128`). -/
+theorem satisfiesLinearSingletonBound_sumTwoWeights {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
+    {wt₁ : (ι₁ → F) → ℕ} {wt₂ : (ι₂ → F) → ℕ}
+    (hw₁ : IsWeightFn wt₁) (hw₂ : IsWeightFn wt₂)
+    (hs₁ : SatisfiesLinearSingletonBound wt₁) (hs₂ : SatisfiesLinearSingletonBound wt₂) :
+    SatisfiesLinearSingletonBound (sumTwoWeights wt₁ wt₂) := by
   intro C hC
   let proj₁ : (ι₁ ⊕ ι₂ → F) →ₗ[F] (ι₁ → F) :=
-    { toFun := fun c ↦ c ∘ Sum.inl
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl }
+    { toFun := fun c ↦ c ∘ Sum.inl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   let proj₂ : (ι₁ ⊕ ι₂ → F) →ₗ[F] (ι₂ → F) :=
-    { toFun := fun c ↦ c ∘ Sum.inr
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl }
+    { toFun := fun c ↦ c ∘ Sum.inr, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   let res₁ : C →ₗ[F] (ι₁ → F) := proj₁.comp C.subtype
   let K₁ : Submodule F C := LinearMap.ker res₁
   have hrn : Module.finrank F (LinearMap.range res₁) + Module.finrank F K₁ =
-      Module.finrank F C :=
-    LinearMap.finrank_range_add_finrank_ker res₁
+      Module.finrank F C := LinearMap.finrank_range_add_finrank_ker res₁
   by_cases hK₁ : K₁ = ⊥
   · have hC₁_ne : LinearMap.range res₁ ≠ ⊥ := by
       intro hbot
       have hker_top : K₁ = ⊤ := LinearMap.ker_eq_top.mpr (LinearMap.range_eq_bot.mp hbot)
       obtain ⟨c, hc, hc0⟩ := (Submodule.ne_bot_iff C).mp hC
       have hcK : (⟨c, hc⟩ : C) ∈ K₁ := hker_top.symm ▸ Submodule.mem_top
-      rw [hK₁, Submodule.mem_bot] at hcK
-      exact hc0 (congrArg Subtype.val hcK)
-    obtain ⟨x₁, hx₁_mem, hx₁_ne, hwt_x₁⟩ :=
-      exists_mem_ne_zero_wt_eq_minWeight wt₁ hC₁_ne
+      rw [hK₁, Submodule.mem_bot] at hcK; exact hc0 (congrArg Subtype.val hcK)
+    obtain ⟨x₁, hx₁_mem, hx₁_ne, hwt_x₁⟩ := exists_mem_ne_zero_wt_eq_minWeight wt₁ hC₁_ne
     rcases hx₁_mem with ⟨⟨c, hc⟩, rfl⟩
     have hc0 : c ≠ 0 := fun h0 ↦ hx₁_ne (by simp [res₁, proj₁, h0])
     have hmin_le : minWeight (sumTwoWeights wt₁ wt₂) C ≤ wt₁ (c ∘ Sum.inl) + wt₂ (c ∘ Sum.inr) :=
       minWeight_le hc hc0
-    have h₂_le : wt₂ (c ∘ Sum.inr) ≤ Fintype.card ι₂ := by
-      by_cases hc₂ : c ∘ Sum.inr = 0
-      · simp [hc₂, hw₂.map_zero]
-      · have hspan_ne : Submodule.span F ({c ∘ Sum.inr} : Set (ι₂ → F)) ≠ ⊥ := by
-          simp [hc₂]
-        have hs₂_span := hs₂ (Submodule.span F ({c ∘ Sum.inr} : Set (ι₂ → F))) hspan_ne
-        have hfin_span : Module.finrank F (Submodule.span F ({c ∘ Sum.inr} : Set (ι₂ → F))) = 1 :=
-          finrank_span_singleton hc₂
-        have hmin_span : minWeight wt₂ (Submodule.span F ({c ∘ Sum.inr} : Set (ι₂ → F))) ≤
-            wt₂ (c ∘ Sum.inr) :=
-          minWeight_le (Submodule.mem_span_singleton_self _) hc₂
-        have hle_wt₂ : minWeight wt₂ (Submodule.span F ({c ∘ Sum.inr} : Set (ι₂ → F))) =
-            wt₂ (c ∘ Sum.inr) := by
-          refine le_antisymm hmin_span ((le_minWeight_iff hspan_ne).mpr fun y hy hy0 ↦ ?_)
-          rcases Submodule.mem_span_singleton.mp hy with ⟨a, rfl⟩
-          have ha : a ≠ 0 := fun ha0 ↦ hy0 (by simp [ha0])
-          rw [hw₂.smul_of_ne_zero a _ ha]
-        omega
+    have h₂_le : wt₂ (c ∘ Sum.inr) ≤ Fintype.card ι₂ := hs₂.wt_le_card hw₂ (c ∘ Sum.inr)
     have hs₁_range := hs₁ (LinearMap.range res₁) hC₁_ne
     rw [hK₁, finrank_bot, add_zero] at hrn
     rw [Fintype.card_sum]
@@ -449,9 +765,7 @@ theorem satisfiesSingletonBound_sumTwoWeights {ι₁ ι₂ : Type*} [Fintype ι�
       intro u v huv
       have hx₁ : u.1.1 ∘ Sum.inl = 0 := LinearMap.mem_ker.mp u.2
       have hy₁ : v.1.1 ∘ Sum.inl = 0 := LinearMap.mem_ker.mp v.2
-      apply Subtype.ext
-      apply Subtype.ext
-      funext k
+      apply Subtype.ext; apply Subtype.ext; funext k
       rcases k with i | j
       · exact (congrFun hx₁ i).trans (congrFun hy₁ i).symm
       · exact congrFun huv j
@@ -461,11 +775,9 @@ theorem satisfiesSingletonBound_sumTwoWeights {ι₁ ι₂ : Type*} [Fintype ι�
       obtain ⟨v, hv_mem, hv_ne⟩ := (Submodule.ne_bot_iff K₁).mp hK₁
       intro hbot
       have hv0 : (⟨v, hv_mem⟩ : K₁) = 0 := by
-        apply hinj
-        rw [map_zero]
+        apply hinj; rw [map_zero]
         have hmem : res₂ ⟨v, hv_mem⟩ ∈ C₂ := LinearMap.mem_range_self res₂ ⟨v, hv_mem⟩
-        rw [hbot, Submodule.mem_bot] at hmem
-        exact hmem
+        rw [hbot, Submodule.mem_bot] at hmem; exact hmem
       exact hv_ne (congrArg Subtype.val hv0)
     obtain ⟨x₂, hx₂_mem, hx₂_ne, hwt_x₂⟩ := exists_mem_ne_zero_wt_eq_minWeight wt₂ hC₂_ne
     rcases hx₂_mem with ⟨⟨⟨c, hc⟩, hcK⟩, rfl⟩
@@ -473,13 +785,11 @@ theorem satisfiesSingletonBound_sumTwoWeights {ι₁ ι₂ : Type*} [Fintype ι�
     have hc0 : c ≠ 0 := fun h0 ↦ hx₂_ne (by simp [res₂, proj₂, h0])
     have hmin_le : minWeight (sumTwoWeights wt₁ wt₂) C ≤ minWeight wt₂ C₂ := by
       refine (minWeight_le hc hc0).trans ?_
-      rw [sumTwoWeights_apply, hc₁, hw₁.map_zero, zero_add]
-      exact hwt_x₂.le
+      rw [sumTwoWeights_apply, hc₁, hw₁.map_zero, zero_add]; exact hwt_x₂.le
     have hs₂_C₂ := hs₂ C₂ hC₂_ne
     have hrange_le : Module.finrank F (LinearMap.range res₁) ≤ Fintype.card ι₁ := by
       simpa [Module.finrank_fintype_fun_eq_card] using (LinearMap.range res₁).finrank_le
-    rw [Fintype.card_sum]
-    omega
+    rw [Fintype.card_sum]; omega
 
 /-- The sum of a family of weights
 $\mathrm{wt}_{\mathrm{sum}}(c) = \sum_{i=1}^\ell \mathrm{wt}_i(c_i)$ on $F^{\Sigma_i \iota_i}$
@@ -502,18 +812,95 @@ theorem isWeightFn_sumWeight {α : Type*} [Fintype α] {ι : α → Type*}
   eq_zero_iff c := by
     simp only [sumWeight_apply, Finset.sum_eq_zero_iff, Finset.mem_univ, forall_true_left]
     constructor
-    · intro h
-      ext ⟨i, j⟩
-      exact congrFun (((hwt i).eq_zero_iff _).mp (h i)) j
-    · rintro rfl i
-      exact (hwt i).map_zero
+    · intro h; ext ⟨i, j⟩; exact congrFun (((hwt i).eq_zero_iff _).mp (h i)) j
+    · rintro rfl i; exact (hwt i).map_zero
   smul_of_ne_zero a c ha := by
     simp only [sumWeight_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    exact (hwt i).smul_of_ne_zero a (fun j ↦ c ⟨i, j⟩) ha
+    exact Finset.sum_congr rfl fun i _ ↦ (hwt i).smul_of_ne_zero a (fun j ↦ c ⟨i, j⟩) ha
   add_le c d := by
     simp only [sumWeight_apply, ← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun i _ ↦ (hwt i).add_le (fun j ↦ c ⟨i, j⟩) (fun j ↦ d ⟨i, j⟩)
+
+/-- Equivalence splitting `Σ i : Fin (n + 1), ι i` into head `ι 0` and tail
+`Σ j : Fin n, ι j.succ`. -/
+private def sigmaFinSuccEquiv {n : ℕ} (ι : Fin (n + 1) → Type*) :
+    (Σ i : Fin (n + 1), ι i) ≃ ι 0 ⊕ (Σ j : Fin n, ι j.succ) where
+  toFun p := Fin.cases (fun v ↦ Sum.inl v) (fun j v ↦ Sum.inr ⟨j, v⟩) p.1 p.2
+  invFun
+    | Sum.inl v => ⟨0, v⟩
+    | Sum.inr ⟨j, v⟩ => ⟨j.succ, v⟩
+  left_inv p := by rcases p with ⟨i, v⟩; refine Fin.cases (fun _ ↦ rfl) (fun _ _ ↦ rfl) i v
+  right_inv q := by rcases q with v | ⟨j, v⟩ <;> rfl
+
+/-- Finite-index `Fin n` version of `satisfiesSingletonBound_sumWeight`. -/
+private lemma satisfiesSingletonBound_sumWeight_fin [Fintype F] :
+    ∀ {n : ℕ} {ι : Fin n → Type*} [∀ i, Fintype (ι i)]
+      {wt : ∀ i : Fin n, (ι i → F) → ℕ},
+      (∀ i, IsWeightFn (wt i)) → (∀ i, SatisfiesSingletonBound (wt i)) →
+      SatisfiesSingletonBound (sumWeight wt)
+  | 0, ι, _, wt, _, _ => fun C hC ↦
+    let ⟨_, _, _, _, hxy⟩ := hC; (hxy (funext fun p ↦ Fin.elim0 p.1)).elim
+  | n + 1, ι, _, wt, hwt, hs => by
+    have hsum_eq : sumWeight wt = fun c : (Σ i : Fin (n + 1), ι i) → F ↦
+        sumTwoWeights (wt 0) (sumWeight (fun j : Fin n ↦ wt j.succ))
+          (c ∘ (sigmaFinSuccEquiv ι).symm) := by
+      ext c; rw [sumWeight_apply, Fin.sum_univ_succ, sumTwoWeights_apply, sumWeight_apply]; rfl
+    rw [hsum_eq]
+    exact satisfiesSingletonBound_comp_equiv (sigmaFinSuccEquiv ι)
+      (satisfiesSingletonBound_sumTwoWeights (hwt 0) (isWeightFn_sumWeight fun j ↦ hwt j.succ)
+        (hs 0) (satisfiesSingletonBound_sumWeight_fin (fun j ↦ hwt j.succ) (fun j ↦ hs j.succ)))
+
+/-- The sum of any finite family of weights satisfying `SatisfiesSingletonBound` also satisfies
+`SatisfiesSingletonBound` (`main.tex:125-128`). -/
+theorem satisfiesSingletonBound_sumWeight [Fintype F] {α : Type*} [Fintype α]
+    {ι : α → Type*} [∀ i, Fintype (ι i)] {wt : ∀ i : α, (ι i → F) → ℕ}
+    (hwt : ∀ i, IsWeightFn (wt i)) (hs : ∀ i, SatisfiesSingletonBound (wt i)) :
+    SatisfiesSingletonBound (sumWeight wt) := by
+  let eα : α ≃ Fin (Fintype.card α) := Fintype.equivFin α
+  let e : (Σ i : α, ι i) ≃ (Σ j : Fin (Fintype.card α), ι (eα.symm j)) :=
+    (Equiv.sigmaCongrLeft eα.symm).symm
+  have hsum_eq : sumWeight wt = fun c : (Σ i : α, ι i) → F ↦
+      sumWeight (fun j : Fin (Fintype.card α) ↦ wt (eα.symm j)) (c ∘ e.symm) := by
+    ext c; simp only [sumWeight_apply]; rw [← Equiv.sum_comp eα.symm]; rfl
+  rw [hsum_eq]
+  exact satisfiesSingletonBound_comp_equiv e
+    (satisfiesSingletonBound_sumWeight_fin (fun j ↦ hwt (eα.symm j)) (fun j ↦ hs (eα.symm j)))
+
+/-- Finite-index `Fin n` version of `satisfiesLinearSingletonBound_sumWeight`. -/
+private lemma satisfiesLinearSingletonBound_sumWeight_fin :
+    ∀ {n : ℕ} {ι : Fin n → Type*} [∀ i, Fintype (ι i)]
+      {wt : ∀ i : Fin n, (ι i → F) → ℕ},
+      (∀ i, IsWeightFn (wt i)) → (∀ i, SatisfiesLinearSingletonBound (wt i)) →
+      SatisfiesLinearSingletonBound (sumWeight wt)
+  | 0, ι, _, wt, _, _ => fun C hC ↦
+    let ⟨_, _, hv0⟩ := (Submodule.ne_bot_iff C).mp hC; (hv0 (funext fun p ↦ Fin.elim0 p.1)).elim
+  | n + 1, ι, _, wt, hwt, hs => by
+    have hsum_eq : sumWeight wt = fun c : (Σ i : Fin (n + 1), ι i) → F ↦
+        sumTwoWeights (wt 0) (sumWeight (fun j : Fin n ↦ wt j.succ))
+          (c ∘ (sigmaFinSuccEquiv ι).symm) := by
+      ext c; rw [sumWeight_apply, Fin.sum_univ_succ, sumTwoWeights_apply, sumWeight_apply]; rfl
+    rw [hsum_eq]
+    exact satisfiesLinearSingletonBound_comp_equiv (sigmaFinSuccEquiv ι)
+      (satisfiesLinearSingletonBound_sumTwoWeights (hwt 0)
+        (isWeightFn_sumWeight fun j ↦ hwt j.succ) (hs 0)
+        (satisfiesLinearSingletonBound_sumWeight_fin (fun j ↦ hwt j.succ) (fun j ↦ hs j.succ)))
+
+/-- The sum of any finite family of weights satisfying `SatisfiesLinearSingletonBound` also
+satisfies `SatisfiesLinearSingletonBound` over an arbitrary field (`main.tex:125-128`). -/
+theorem satisfiesLinearSingletonBound_sumWeight {α : Type*} [Fintype α]
+    {ι : α → Type*} [∀ i, Fintype (ι i)] {wt : ∀ i : α, (ι i → F) → ℕ}
+    (hwt : ∀ i, IsWeightFn (wt i)) (hs : ∀ i, SatisfiesLinearSingletonBound (wt i)) :
+    SatisfiesLinearSingletonBound (sumWeight wt) := by
+  let eα : α ≃ Fin (Fintype.card α) := Fintype.equivFin α
+  let e : (Σ i : α, ι i) ≃ (Σ j : Fin (Fintype.card α), ι (eα.symm j)) :=
+    (Equiv.sigmaCongrLeft eα.symm).symm
+  have hsum_eq : sumWeight wt = fun c : (Σ i : α, ι i) → F ↦
+      sumWeight (fun j : Fin (Fintype.card α) ↦ wt (eα.symm j)) (c ∘ e.symm) := by
+    ext c; simp only [sumWeight_apply]; rw [← Equiv.sum_comp eα.symm]; rfl
+  rw [hsum_eq]
+  exact satisfiesLinearSingletonBound_comp_equiv e
+    (satisfiesLinearSingletonBound_sumWeight_fin (fun j ↦ hwt (eα.symm j))
+      (fun j ↦ hs (eα.symm j)))
 
 /-- The extended weight $\mathrm{wt}_e(c_1, c_2) = \mathrm{wt}(c_1) + \mathrm{wt}_H(c_2)$ on
 $F^{\iota \oplus \mathrm{Fin}\,t}$ (`main.tex:155, 164`). -/
@@ -531,11 +918,19 @@ theorem isWeightFn_extWeight [DecidableEq F] {t : ℕ} {wt : (ι → F) → ℕ}
   isWeightFn_sumTwoWeights hwt isWeightFn_hammingNorm
 
 /-- `extWeight wt` satisfies the Singleton bound whenever `wt` does (`main.tex:127-128, 181`). -/
-theorem satisfiesSingletonBound_extWeight [Fintype ι] [DecidableEq F] {t : ℕ}
+theorem satisfiesSingletonBound_extWeight [Fintype F] [Fintype ι] [DecidableEq F] {t : ℕ}
     {wt : (ι → F) → ℕ} (hwt : IsWeightFn wt) (hs : SatisfiesSingletonBound wt) :
     SatisfiesSingletonBound (extWeight (t := t) wt) :=
   satisfiesSingletonBound_sumTwoWeights hwt isWeightFn_hammingNorm hs
     satisfiesSingletonBound_hammingNorm
+
+/-- `extWeight wt` satisfies the linear Singleton bound whenever `wt` does over an arbitrary field
+(`main.tex:127-128, 181`). -/
+theorem satisfiesLinearSingletonBound_extWeight [Fintype ι] [DecidableEq F] {t : ℕ}
+    {wt : (ι → F) → ℕ} (hwt : IsWeightFn wt) (hs : SatisfiesLinearSingletonBound wt) :
+    SatisfiesLinearSingletonBound (extWeight (t := t) wt) :=
+  satisfiesLinearSingletonBound_sumTwoWeights hwt isWeightFn_hammingNorm hs
+    satisfiesLinearSingletonBound_hammingNorm
 
 end WeightsAndSingleton
 
@@ -567,21 +962,16 @@ theorem rankWeight_le_hammingNorm {ι : Type*} [Fintype ι] [DecidableEq L] (d :
     refine Submodule.span_le.mpr ?_
     rintro x ⟨j, rfl⟩
     by_cases hj : d j = 0
-    · rw [hj]
-      exact Submodule.zero_mem (Submodule.span K (S : Set L))
-    · refine Submodule.subset_span ?_
-      exact Finset.mem_coe.mpr
-        (Finset.mem_image.mpr ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩, rfl⟩)
-  refine (Submodule.finrank_mono hle).trans ?_
-  refine (finrank_span_le_card (R := K) (S : Set L)).trans ?_
-  rw [Finset.toFinset_coe]
-  exact Finset.card_image_le
+    · rw [hj]; exact Submodule.zero_mem _
+    · exact Submodule.subset_span (Finset.mem_coe.mpr
+        (Finset.mem_image.mpr ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩, rfl⟩))
+  refine (Submodule.finrank_mono hle).trans ((finrank_span_le_card (R := K) (S : Set L)).trans ?_)
+  rw [Finset.toFinset_coe]; exact Finset.card_image_le
 
 /-- The sum-rank weight is bounded above by the Hamming weight (`main.tex:123`). -/
 theorem sumRankWeight_le_hammingNorm [DecidableEq L] (g r : ℕ) (c : Fin g × Fin r → L) :
     sumRankWeight K L g r c ≤ hammingNorm c := by
-  calc
-    sumRankWeight K L g r c
+  calc sumRankWeight K L g r c
       ≤ ∑ i : Fin g, hammingNorm (fun j : Fin r ↦ c (i, j)) :=
         Finset.sum_le_sum fun i _ ↦ rankWeight_le_hammingNorm K L (fun j ↦ c (i, j))
     _ = hammingNorm c := by
@@ -595,26 +985,26 @@ theorem isWeightFn_sumRankWeight (g r : ℕ) :
   eq_zero_iff c := by
     simp only [sumRankWeight_apply, Finset.sum_eq_zero_iff, Finset.mem_univ, forall_true_left,
       RankMetric.rankWeight_eq_zero_iff]
-    constructor
-    · intro h
-      ext ⟨i, j⟩
-      exact congrFun (h i) j
-    · rintro rfl _
-      rfl
+    exact ⟨fun h ↦ by ext ⟨i, j⟩; exact congrFun (h i) j, fun h _ ↦ by subst h; rfl⟩
   smul_of_ne_zero a c ha := by
     simp only [sumRankWeight_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    exact RankMetric.rankWeight_smul_of_ne_zero K L ha (fun j ↦ c (i, j))
+    exact Finset.sum_congr rfl fun i _ ↦ RankMetric.rankWeight_smul_of_ne_zero K L ha _
   add_le c d := by
     simp only [sumRankWeight_apply, ← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun i _ ↦
       RankMetric.rankWeight_add_le K L (fun j ↦ c (i, j)) (fun j ↦ d (i, j))
 
 /-- The sum-rank metric satisfies the Singleton bound (`main.tex:123`). -/
-theorem satisfiesSingletonBound_sumRankWeight (g r : ℕ) :
+theorem satisfiesSingletonBound_sumRankWeight [Fintype L] (g r : ℕ) :
     SatisfiesSingletonBound (sumRankWeight K L g r) := by
   classical
   exact satisfiesSingletonBound_of_le_hammingNorm (sumRankWeight_le_hammingNorm K L g r)
+
+/-- The sum-rank metric satisfies the linear Singleton bound (`main.tex:123`). -/
+theorem satisfiesLinearSingletonBound_sumRankWeight (g r : ℕ) :
+    SatisfiesLinearSingletonBound (sumRankWeight K L g r) := by
+  classical
+  exact satisfiesLinearSingletonBound_of_le_hammingNorm (sumRankWeight_le_hammingNorm K L g r)
 
 /-- A linear code $\mathcal{C} \le L^{\mathrm{Fin}\,g \times \mathrm{Fin}\,r}$ is maximum sum-rank
 distance (MSRD) over $K$ for the length partition $(g, r)$ if it attains the Singleton bound for
@@ -642,7 +1032,7 @@ theorem isExtendedMSRD_iff [DecidableEq L] (g r t : ℕ)
       AttainsSingletonBound (extWeight (sumRankWeight K L g r)) C := by rfl
 
 /-- The geometric series exponent $\sum_{u=0}^{s-1} q^u = (q^s - 1)/(q - 1)$ appearing in
-Definition 1 (`\label{def moore matrix extended}`, `main.tex:241-250`). -/
+Definition 4 (`main.tex:241-250`). -/
 def qGeomSum (q s : ℕ) : ℕ :=
   ∑ u ∈ Finset.range s, q ^ u
 
@@ -712,9 +1102,9 @@ theorem fieldNorm_one [Fintype K] : fieldNorm K L 1 = 1 := by
   simp [fieldNorm_eq_pow_qGeomSum]
 
 /-- The extended Moore matrix $M_k(\mathbf{a}, \boldsymbol\beta) \in L^{k \times ((\ell \mu) \times
-r)}$ of Definition 1 (`\label{def moore matrix extended}`, `main.tex:240-252`), with block rows
-indexed by $s \in \mathrm{Fin}\,k$ and columns indexed by $((i, u), v) \in (\mathrm{Fin}\,\ell
-\times \mathrm{Fin}\,\mu) \times \mathrm{Fin}\,r$. -/
+r)}$ of Definition 4 (`main.tex:240-252`), with block rows indexed by $s \in \mathrm{Fin}\,k$ and
+columns indexed by $((i, u), v) \in (\mathrm{Fin}\,\ell \times \mathrm{Fin}\,\mu) \times
+\mathrm{Fin}\,r$. -/
 def extendedMooreMatrix [Fintype K] {ℓ μ r : ℕ} (k : ℕ)
     (a : Fin ℓ → L) (β : Fin μ × Fin r → L) :
     Matrix (Fin k) ((Fin ℓ × Fin μ) × Fin r) L :=
@@ -745,7 +1135,7 @@ theorem extendedMooreCode_def [Fintype K] {ℓ μ r : ℕ} (k : ℕ)
     extendedMooreCode K L k a β = (extendedMooreMatrix K L k a β).generatedBy := by rfl
 
 /-- The $K$-linear subspace $\mathcal{H}_u = \langle \beta_{(u, 1)}, \ldots, \beta_{(u, r)}
-\rangle_K \le L$ from Equation (2) (`\label{eq subspace from h-lin indep}`, `main.tex:259-260`). -/
+\rangle_K \le L$ from Equation (2) (`main.tex:259-260`). -/
 def blockSubspace {μ r : ℕ} (β : Fin μ × Fin r → L) (u : Fin μ) : Submodule K L :=
   Submodule.span K (Set.range fun v : Fin r ↦ β (u, v))
 
@@ -753,8 +1143,7 @@ def blockSubspace {μ r : ℕ} (β : Fin μ × Fin r → L) (u : Fin μ) : Submo
 theorem blockSubspace_def {μ r : ℕ} (β : Fin μ × Fin r → L) (u : Fin μ) :
     blockSubspace K L β u = Submodule.span K (Set.range fun v : Fin r ↦ β (u, v)) := by rfl
 
-/-- Conditions 1 and 2 of Theorem 2 (`\label{th extended moore matrix is msrd sufficient}`,
-`main.tex:263-268`):
+/-- Conditions 1 and 2 of Theorem 2 (`main.tex:263-268`):
 (1) $\dim_K(\mathcal{H}_u) = r$ for all $u \in [\mu]$, and
 (2) $\mathcal{H}_u \cap (\sum_{j \in \Gamma} \mathcal{H}_j) = \{0\}$ for all $u \in [\mu]$ and
 $\Gamma \subseteq [\mu]$ with $u \notin \Gamma$ and $|\Gamma| \le \min(k, \mu) - 1$. -/
@@ -796,7 +1185,7 @@ theorem shiftedMooreCode_def [Fintype K] {ℓ μ r : ℕ} (k : ℕ)
     (a : Fin ℓ → L) (β : Fin μ × Fin r → L) :
     shiftedMooreCode K L k a β = (shiftedMooreMatrix K L k a β).generatedBy := by rfl
 
-/-- The doubly extended Moore matrix $M^e_k(\mathbf{a}, \boldsymbol\beta)$ of Definition 2
+/-- The doubly extended Moore matrix $M^e_k(\mathbf{a}, \boldsymbol\beta)$ of Definition 6
 (`main.tex:309-321`), appending $(1, 0)$ to row $0$, $(0, 1)$ to row $k - 1$, and $(0, 0)$ to
 all intermediate rows. -/
 def doublyExtendedMooreMatrix [Fintype K] {ℓ μ r : ℕ} (k : ℕ)
@@ -900,8 +1289,7 @@ theorem blockSumRankWeight_apply (ℓ μ r : ℕ) (c : (Fin ℓ × Fin μ) × Fi
 theorem blockSumRankWeight_le_hammingNorm [DecidableEq L] (ℓ μ r : ℕ)
     (c : (Fin ℓ × Fin μ) × Fin r → L) :
     blockSumRankWeight K L ℓ μ r c ≤ hammingNorm c := by
-  calc
-    blockSumRankWeight K L ℓ μ r c
+  calc blockSumRankWeight K L ℓ μ r c
       ≤ ∑ p : Fin ℓ × Fin μ, hammingNorm (fun v : Fin r ↦ c (p, v)) :=
         Finset.sum_le_sum fun p _ ↦ rankWeight_le_hammingNorm K L (fun v ↦ c (p, v))
     _ = hammingNorm c := by
@@ -915,26 +1303,27 @@ theorem isWeightFn_blockSumRankWeight (ℓ μ r : ℕ) :
   eq_zero_iff c := by
     simp only [blockSumRankWeight_apply, Finset.sum_eq_zero_iff, Finset.mem_univ,
       forall_true_left, RankMetric.rankWeight_eq_zero_iff]
-    constructor
-    · intro h
-      ext ⟨p, v⟩
-      exact congrFun (h p) v
-    · rintro rfl _
-      rfl
+    exact ⟨fun h ↦ by ext ⟨p, v⟩; exact congrFun (h p) v, fun h _ ↦ by subst h; rfl⟩
   smul_of_ne_zero a c ha := by
     simp only [blockSumRankWeight_apply]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    exact RankMetric.rankWeight_smul_of_ne_zero K L ha (fun v ↦ c (p, v))
+    exact Finset.sum_congr rfl fun p _ ↦ RankMetric.rankWeight_smul_of_ne_zero K L ha _
   add_le c d := by
     simp only [blockSumRankWeight_apply, ← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun p _ ↦
       RankMetric.rankWeight_add_le K L (fun v ↦ c (p, v)) (fun v ↦ d (p, v))
 
 /-- `blockSumRankWeight` satisfies the Singleton bound. -/
-theorem satisfiesSingletonBound_blockSumRankWeight (ℓ μ r : ℕ) :
+theorem satisfiesSingletonBound_blockSumRankWeight [Fintype L] (ℓ μ r : ℕ) :
     SatisfiesSingletonBound (blockSumRankWeight K L ℓ μ r) := by
   classical
   exact satisfiesSingletonBound_of_le_hammingNorm (blockSumRankWeight_le_hammingNorm K L ℓ μ r)
+
+/-- `blockSumRankWeight` satisfies the linear Singleton bound (`main.tex:123`). -/
+theorem satisfiesLinearSingletonBound_blockSumRankWeight (ℓ μ r : ℕ) :
+    SatisfiesLinearSingletonBound (blockSumRankWeight K L ℓ μ r) := by
+  classical
+  exact satisfiesLinearSingletonBound_of_le_hammingNorm
+    (blockSumRankWeight_le_hammingNorm K L ℓ μ r)
 
 /-- A code in $L^{(\mathrm{Fin}\,\ell \times \mathrm{Fin}\,\mu) \times \mathrm{Fin}\,r}$ is MSRD
 over $K$ for the length partition $(\ell \mu, r)$ if it attains the Singleton bound for
@@ -975,24 +1364,34 @@ theorem rankExtWeight_apply (ℓ μ r : ℕ) (c : ((Fin ℓ × Fin μ) × Fin r)
       blockSumRankWeight K L ℓ μ r (c ∘ Sum.inl) + RankMetric.rankWeight K L (c ∘ Sum.inr) := by
   rfl
 
+/-- `RankMetric.rankWeight K L` is a weight function. -/
+private theorem isWeightFn_rankWeight :
+    IsWeightFn (RankMetric.rankWeight K L : (Fin 2 → L) → ℕ) :=
+  ⟨RankMetric.rankWeight_eq_zero_iff K L,
+    fun _ _ ha ↦ RankMetric.rankWeight_smul_of_ne_zero K L ha _,
+    RankMetric.rankWeight_add_le K L⟩
+
 /-- `rankExtWeight` is a weight function (`main.tex:433`). -/
 theorem isWeightFn_rankExtWeight (ℓ μ r : ℕ) :
     IsWeightFn (rankExtWeight K L ℓ μ r) :=
-  isWeightFn_sumTwoWeights (isWeightFn_blockSumRankWeight K L ℓ μ r)
-    { eq_zero_iff := RankMetric.rankWeight_eq_zero_iff K L
-      smul_of_ne_zero := fun _ _ ha ↦ RankMetric.rankWeight_smul_of_ne_zero K L ha _
-      add_le := RankMetric.rankWeight_add_le K L }
+  isWeightFn_sumTwoWeights (isWeightFn_blockSumRankWeight K L ℓ μ r) (isWeightFn_rankWeight K L)
 
 /-- `rankExtWeight` satisfies the Singleton bound (`main.tex:127-128, 433`). -/
-theorem satisfiesSingletonBound_rankExtWeight (ℓ μ r : ℕ) :
+theorem satisfiesSingletonBound_rankExtWeight [Fintype L] (ℓ μ r : ℕ) :
     SatisfiesSingletonBound (rankExtWeight K L ℓ μ r) := by
   classical
   exact satisfiesSingletonBound_sumTwoWeights (isWeightFn_blockSumRankWeight K L ℓ μ r)
-    { eq_zero_iff := RankMetric.rankWeight_eq_zero_iff K L
-      smul_of_ne_zero := fun _ _ ha ↦ RankMetric.rankWeight_smul_of_ne_zero K L ha _
-      add_le := RankMetric.rankWeight_add_le K L }
-    (satisfiesSingletonBound_blockSumRankWeight K L ℓ μ r)
+    (isWeightFn_rankWeight K L) (satisfiesSingletonBound_blockSumRankWeight K L ℓ μ r)
     (satisfiesSingletonBound_of_le_hammingNorm (rankWeight_le_hammingNorm K L))
+
+/-- `rankExtWeight` satisfies the linear Singleton bound over an arbitrary extension `L / K`
+(`main.tex:127-128, 433`). -/
+theorem satisfiesLinearSingletonBound_rankExtWeight (ℓ μ r : ℕ) :
+    SatisfiesLinearSingletonBound (rankExtWeight K L ℓ μ r) := by
+  classical
+  exact satisfiesLinearSingletonBound_sumTwoWeights (isWeightFn_blockSumRankWeight K L ℓ μ r)
+    (isWeightFn_rankWeight K L) (satisfiesLinearSingletonBound_blockSumRankWeight K L ℓ μ r)
+    (satisfiesLinearSingletonBound_of_le_hammingNorm (rankWeight_le_hammingNorm K L))
 
 /-- A code in $L^{((\mathrm{Fin}\,\ell \times \mathrm{Fin}\,\mu) \times \mathrm{Fin}\,r) \oplus
 \mathrm{Fin}\,2}$ is MSRD for the rank-extended sum-rank metric `rankExtWeight`
@@ -1008,10 +1407,9 @@ theorem isRankExtendedMSRD_iff (ℓ μ r : ℕ)
     IsRankExtendedMSRD K L ℓ μ r C ↔
       AttainsSingletonBound (rankExtWeight K L ℓ μ r) C := by rfl
 
-/-- The $2 \times (n + 2)$ generator matrix $G_e$ of Proposition 3
-(`\label{prop doubly ext MSRD not MSRD}`, `main.tex:435-438`), extending $M_2(\mathbf{a},
-\boldsymbol\beta)$ with the $2 \times 2$ block $\begin{pmatrix} a_0 & c_0 \\ b_0 & d_0
-\end{pmatrix}$. -/
+/-- The $2 \times (n + 2)$ generator matrix $G_e$ of Proposition 10 (`main.tex:435-438`), extending
+$M_2(\mathbf{a}, \boldsymbol\beta)$ with the $2 \times 2$ block
+$\begin{pmatrix} a_0 & c_0 \\ b_0 & d_0 \end{pmatrix}$. -/
 def rankDoublyExtendedMatrix [Fintype K] {ℓ μ r : ℕ}
     (a : Fin ℓ → L) (β : Fin μ × Fin r → L) (a₀ b₀ c₀ d₀ : L) :
     Matrix (Fin 2) (((Fin ℓ × Fin μ) × Fin r) ⊕ Fin 2) L :=
@@ -1079,13 +1477,10 @@ theorem isOneWeightCode_iff_forall_eq {F ι : Type*} [Field F] (wt : (ι → F) 
     {C : TauCeti.LinearCode F ι} (hC : C ≠ ⊥) :
     IsOneWeightCode wt C ↔ ∀ c₁ ∈ C, c₁ ≠ 0 → ∀ c₂ ∈ C, c₂ ≠ 0 → wt c₁ = wt c₂ := by
   constructor
-  · rintro ⟨_, h⟩ c₁ hc₁ hc₁0 c₂ hc₂ hc₂0
-    rw [h c₁ hc₁ hc₁0, h c₂ hc₂ hc₂0]
-  · intro h
-    refine ⟨hC, fun c hc hc0 ↦ ?_⟩
+  · rintro ⟨_, h⟩ c₁ hc₁ hc₁0 c₂ hc₂ hc₂0; rw [h c₁ hc₁ hc₁0, h c₂ hc₂ hc₂0]
+  · intro h; refine ⟨hC, fun c hc hc0 ↦ ?_⟩
     obtain ⟨c₀, hc₀, hc₀0, hwt₀⟩ := exists_mem_ne_zero_wt_eq_minWeight wt hC
-    rw [← hwt₀]
-    exact h c hc hc0 c₀ hc₀ hc₀0
+    rw [← hwt₀]; exact h c hc hc0 c₀ hc₀ hc₀0
 
 end SumRankAndMoore
 

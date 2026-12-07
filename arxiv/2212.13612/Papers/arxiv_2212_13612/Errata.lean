@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ import Papers.arxiv_2212_13612.Defs
 public import Papers.arxiv_2212_13612.MatrixPrelims
 
 /-!
-# Counterexamples for Verified Errata in `arXiv:2212.13612v1`
+# Counterexamples for Verified Errata in `arXiv:2212.13612v2`
 
 Provides explicit, machine-checked counterexamples on genuine compound-symmetric carriers under all
-standing assumptions of `arXiv:2212.13612v1` for each mathematical error documented in
+standing assumptions of `arXiv:2212.13612v2` for each mathematical error documented in
 `README.md#formalization-notes`.
 
 ## Main declarations
@@ -41,7 +41,7 @@ standing assumptions of `arXiv:2212.13612v1` for each mathematical error documen
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`): lines 231--232, 549,
+* `main.tex` (`arXiv:2212.13612v2`): lines 231--232, 549,
   785--790, 1045, 1058, 1070, 1129, 1139--1140, and 1146--1147.
 -/
 

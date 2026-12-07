@@ -393,18 +393,18 @@ lemma stepStressReliability_def {k L : ℕ} (plan : StepStressPlan k L)
 theorem stepStressReliability_eq_exp_neg_cumHazard {k L : ℕ} (plan : StepStressPlan k L)
     (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     stepStressReliability plan θ t = Real.exp (-cumHazard plan θ t) := by
-  rw [stepStressReliability_def, cumExpCdf_def]; ring
+  rw [stepStressReliability_def plan, cumExpCdf_def plan]; ring
 
 /-- The step-stress reliability `stepStressReliability plan θ t` is strictly positive everywhere. -/
 theorem stepStressReliability_pos {k L : ℕ} (plan : StepStressPlan k L)
     (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     0 < stepStressReliability plan θ t := by
-  rw [stepStressReliability_eq_exp_neg_cumHazard]; exact Real.exp_pos _
+  rw [stepStressReliability_eq_exp_neg_cumHazard plan]; exact Real.exp_pos _
 
 @[simp]
 lemma stepStressReliability_zero {k L : ℕ} (plan : StepStressPlan k L)
     (θ : EuclideanSpace ℝ (Fin 2)) :
-    stepStressReliability plan θ 0 = 1 := by simp [stepStressReliability_def]
+    stepStressReliability plan θ 0 = 1 := by simp [stepStressReliability_def plan]
 
 /-- Stagewise shifted-exponential formula $R_T(t) = \exp(-\lambda_i (t + a_{i-1} - \tau_i))$ on any
 stress stage $i$ ($\tau_i \le t$ and either $i + 1 = k$ or $t \le \tau_{i+1}$). -/
@@ -777,15 +777,17 @@ $\widehat{\theta}_0 > 0$, `quantileLogCI plan β x₀ q α_ci N θ_hat ⊆ Set.I
 theorem quantileLogCI_subset_Ioi {k L : ℕ} (plan : StepStressPlan k L)
     (β x₀ : ℝ) {q : ℝ} (hq : q ∈ Set.Ioo 0 1) (α_ci : ℝ) (N : ℕ)
     {θ_hat : EuclideanSpace ℝ (Fin 2)} (hθ_hat : 0 < θ_hat 0) :
-    quantileLogCI plan β x₀ q α_ci N θ_hat ⊆ Set.Ioi 0 := fun _ hy ↦
-  (mul_pos (lifetimeQuantile_pos hθ_hat hq) (Real.exp_pos _)).trans_le hy.1
+    quantileLogCI plan β x₀ q α_ci N θ_hat ⊆ Set.Ioi 0 := by
+  intro y (hy : y ∈ quantileLogCI plan β x₀ q α_ci N θ_hat)
+  exact (mul_pos (lifetimeQuantile_pos hθ_hat hq) (Real.exp_pos _)).trans_le hy.1
 
 /-- **Positivity preservation of `meanLifetimeLogCI`**: whenever $\widehat{\theta}_0 > 0$,
 `meanLifetimeLogCI plan β x₀ α_ci N θ_hat ⊆ Set.Ioi 0`. -/
 theorem meanLifetimeLogCI_subset_Ioi {k L : ℕ} (plan : StepStressPlan k L)
     (β x₀ α_ci : ℝ) (N : ℕ) {θ_hat : EuclideanSpace ℝ (Fin 2)} (hθ_hat : 0 < θ_hat 0) :
-    meanLifetimeLogCI plan β x₀ α_ci N θ_hat ⊆ Set.Ioi 0 := fun _ hy ↦
-  (mul_pos (meanLifetime_pos x₀ hθ_hat) (Real.exp_pos _)).trans_le hy.1
+    meanLifetimeLogCI plan β x₀ α_ci N θ_hat ⊆ Set.Ioi 0 := by
+  intro y (hy : y ∈ meanLifetimeLogCI plan β x₀ α_ci N θ_hat)
+  exact (mul_pos (meanLifetime_pos x₀ hθ_hat) (Real.exp_pos _)).trans_le hy.1
 
 /-- Nonnegativity of `quadVar plan β θ₀ v` when $k \ge 2$ and $\theta_{0,0} > 0$. -/
 lemma quadVar_nonneg {k L : ℕ} (plan : StepStressPlan k L) (hk : 2 ≤ k) (β : ℝ)

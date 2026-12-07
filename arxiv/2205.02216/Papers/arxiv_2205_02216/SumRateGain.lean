@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua
    Geng, Syed A. Jafar, "The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$
-   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v1),
+   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v2),
    https://arxiv.org/abs/2205.02216. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,13 +59,13 @@ $P \ge 1$.
 
 ## Source correspondence
 
-* `arXiv:2205.02216v1`, Section `sec:results`: `cor:2-4usr`, `eq:etaK`.
-* `arXiv:2205.02216v1`, Section `sec:proof2-6usr`, Subsection `sec:proofCor`: `eq:sumRate3`,
+* `arXiv:2205.02216v2`, Section `sec:results`: `cor:2-4usr`, `eq:etaK`.
+* `arXiv:2205.02216v2`, Section `sec:proof2-6usr`, Subsection `sec:proofCor`: `eq:sumRate3`,
   `eq:sumRate3-1`, `eq:sumRate4`.
 
 ## Formalization Notes
 
-* In `arXiv:2205.02216v1`, `eq:etaK` and Subsection `sec:proofCor` write $P \ge 0$ in the supremum
+* In `arXiv:2205.02216v2`, `eq:etaK` and Subsection `sec:proofCor` write $P \ge 0$ in the supremum
   defining $\eta_K$. Under the parameterization $r_i \in [-\infty, 0]$ of Section `sec:model`, the
   unit transmit power constraint $\mathbb{E}[|X_i|^2] = P^{r_i} \le 1$ holds only for $P \ge 1$:
   for any $0 < P < 1$ (such as $P = 1 / 2$) and $K \ge 1$, negative exponents $r_1 \to -\infty$ in

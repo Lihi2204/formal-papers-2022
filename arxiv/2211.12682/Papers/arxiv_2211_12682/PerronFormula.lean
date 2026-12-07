@@ -21,7 +21,7 @@ import TauCeti.NumberTheory.ArithmeticFunction.DivisorBounds
 /-!
 # Karatsuba's Truncated Perron Formula for $r(n)^k$
 
-This module formalizes Lemma 3.3 (`\label{lem-Perron}`, Karatsuba's truncated Perron formula at
+This module formalizes Lemma 3.3 (Karatsuba's truncated Perron formula at
 half-integers $x = N + 1/2$) and its instantiation on $a_n = r(n)^k$ from Section 3 of Zhipeng Lu
 and Xianchang Meng, *Asymptotic estimate on the distance energy of lattices* (`arXiv:2211.12682v1`),
 under standard Lean axioms.
@@ -36,7 +36,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3, Lemma 3.3 (`\label{lem-Perron}`, `main.tex:169-174`): `karatsuba_perron_formula`,
+* Section 3, Lemma 3.3 (`main.tex:169-174`): `karatsuba_perron_formula`,
   `exists_karatsuba_perron_bound_twoSqReprCount_pow`.
 
 ## Formalization Notes
@@ -83,12 +83,12 @@ theorem karatsuba_perron_formula {a : ℕ → ℂ} {A : ℝ → ℝ} {α b₀ : 
       (fun σ : ℝ ↦ (σ - 1) ^ (-α)))
     (hb₀ : 1 < b₀) :
     ∃ K > 0, ∀ b : ℝ, 1 < b → b ≤ b₀ → ∀ T : ℝ, 1 ≤ T → ∀ N : ℕ, 1 ≤ N →
-      let x : ℝ := (N : ℝ) + 1 / 2
+      (let x : ℝ := (N : ℝ) + 1 / 2
       ‖(∑ n ∈ Finset.Icc 1 N, a n) -
           ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
             ∫ t in -T..T, LSeries a ((b : ℂ) + (t : ℂ) * Complex.I) *
               TauCeti.perronIntegrand x b t‖ ≤
-        K * (x ^ b / (T * (b - 1) ^ α) + x * A (2 * x) * Real.log x / T) := by
+        K * (x ^ b / (T * (b - 1) ^ α) + x * A (2 * x) * Real.log x / T)) := by
   obtain ⟨C₁, hC₁_pos, hC₁_ev⟩ := hDom.exists_pos
   have hC₁_bound := hC₁_ev.bound
   rw [nhdsWithin, Filter.eventually_inf_principal, Metric.eventually_nhds_iff] at hC₁_bound
@@ -347,13 +347,13 @@ $K\bigl(x^b / (T (b - 1)^{2^{k-1}}) + x^{1 + \varepsilon} \log x / T\bigr)$ at $
 theorem exists_karatsuba_perron_bound_twoSqReprCount_pow {k : ℕ} (hk : 1 ≤ k) {ε b₀ : ℝ}
     (hε : 0 < ε) (hb₀ : 1 < b₀) :
     ∃ K > 0, ∀ b : ℝ, 1 < b → b ≤ b₀ → ∀ T : ℝ, 1 ≤ T → ∀ N : ℕ, 1 ≤ N →
-      let x : ℝ := (N : ℝ) + 1 / 2
+      (let x : ℝ := (N : ℝ) + 1 / 2
       ‖(∑ n ∈ Finset.Icc 1 N, ((twoSqReprCount n : ℂ) ^ k)) -
           ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
             ∫ t in -T..T, LSeries (fun n ↦ (twoSqReprCount n : ℂ) ^ k)
               ((b : ℂ) + (t : ℂ) * Complex.I) * TauCeti.perronIntegrand x b t‖ ≤
         K * (x ^ b / (T * (b - 1) ^ (2 ^ (k - 1) : ℝ)) +
-          x ^ (1 + ε) * Real.log x / T) := by
+          x ^ (1 + ε) * Real.log x / T)) := by
   set m := 2 ^ (k - 1)
   have hm_pos : (0 : ℝ) < (m : ℝ) := by positivity
   have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk

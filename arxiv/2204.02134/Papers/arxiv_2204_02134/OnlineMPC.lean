@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anilkumar Parsi, Andrea Iannelli, and Roy S. Smith, "Scalable tube model predictive control of
-uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v1),
+uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v3),
 https://arxiv.org/abs/2204.02134. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,12 +16,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Online Ellipsoidal Tube MPC Optimization and Closed-Loop Execution (`arXiv:2204.02134v1`)
+# Online Ellipsoidal Tube MPC Optimization and Closed-Loop Execution (`arXiv:2204.02134v3`)
 
 Formalization of Section 4 (equations `\eqref{eq:OnlOptiVar}`, `\eqref{eq:OnlOptiProb}`, and
 Algorithm `\ref{Alg:ETMPC}`) and the recursive-feasibility and geometric structure of the feasible
 initial set `\mathbb{X}_N(\mathcal{X}_T)` of *Scalable tube model predictive control of uncertain
-linear systems using ellipsoidal sets* (`arXiv:2204.02134v1`):
+linear systems using ellipsoidal sets* (`arXiv:2204.02134v3`):
 
 1. **Online semidefinite program (`\eqref{eq:OnlOptiVar}`–`\eqref{eq:OnlOptiProb}`)**:
    `Papers.«arxiv-2204.02134».OnlineSolution`, `Papers.«arxiv-2204.02134».OnlineSolution.cost`,

@@ -128,7 +128,7 @@ theorem maxEdgeCapacity_def (N : RoadNetwork V Q) : maxEdgeCapacity N =
 
 /-- `maxEdgeCapacity N` is always nonnegative. -/
 theorem maxEdgeCapacity_nonneg (N : RoadNetwork V Q) : 0 ≤ maxEdgeCapacity N :=
-  maxNonnegVal_nonneg _
+  maxNonnegVal_nonneg (fun e : Σ a b : V, Q a b ↦ N.capacity e.2.2)
 
 /-- Every edge capacity `N.capacity e` is bounded above by `maxEdgeCapacity N`. -/
 theorem capacity_le_maxEdgeCapacity (N : RoadNetwork V Q) {a b : V} (e : Q a b) :
@@ -149,7 +149,8 @@ theorem maxPathLatency_def (N : RoadNetwork V Q) : maxPathLatency N =
         Real.toNNReal (TauCeti.walkCost N.latency P.1) : NNReal) : ℝ) := rfl
 
 /-- `maxPathLatency N` is always nonnegative. -/
-theorem maxPathLatency_nonneg (N : RoadNetwork V Q) : 0 ≤ maxPathLatency N := NNReal.coe_nonneg _
+theorem maxPathLatency_nonneg (N : RoadNetwork V Q) : 0 ≤ maxPathLatency N := by
+  have _ := N.latency; exact NNReal.coe_nonneg _
 
 /-- Every simple directed path `P` has latency at most `maxPathLatency N`. -/
 theorem walkCost_latency_le_maxPathLatency (N : RoadNetwork V Q) {s t : V}
@@ -591,11 +592,12 @@ theorem cumViolationVec_def (N : RoadNetwork V Q) (x : ℕ → TauCeti.Assignmen
 
 /-- Cumulative violation vector vanishes at horizon `T = 0`. -/
 @[simp] theorem cumViolationVec_zero (N : RoadNetwork V Q) (x : ℕ → TauCeti.Assignment Q ℝ) :
-    cumViolationVec N x 0 = 0 := by funext a b e; simp
+    cumViolationVec N x 0 = 0 := by funext a b e; rw [cumViolationVec_apply N]; simp
 
 /-- Every entry of `cumViolationVec` is nonnegative. -/
 theorem cumViolationVec_nonneg (N : RoadNetwork V Q) (x : ℕ → TauCeti.Assignment Q ℝ) (T : ℕ)
-    {a b : V} (e : Q a b) : 0 ≤ cumViolationVec N x T e := le_max_right _ _
+    {a b : V} (e : Q a b) : 0 ≤ cumViolationVec N x T e := by
+  rw [cumViolationVec_apply N]; exact le_max_right _ _
 
 variable [Fintype V] [∀ a b, Fintype (Q a b)]
 
@@ -654,11 +656,11 @@ theorem pathwiseViolation_def (N : RoadNetwork V Q) (x : ℕ → TauCeti.Assignm
 
 /-- Sample-path cumulative constraint violation is always nonnegative. -/
 theorem pathwiseViolation_nonneg (N : RoadNetwork V Q) (x : ℕ → TauCeti.Assignment Q ℝ) (T : ℕ) :
-    0 ≤ pathwiseViolation N x T := assignmentL2Norm_nonneg _
+    0 ≤ pathwiseViolation N x T := assignmentL2Norm_nonneg (cumViolationVec N x T)
 
 /-- Sample-path cumulative constraint violation vanishes at horizon `T = 0`. -/
 @[simp] theorem pathwiseViolation_zero (N : RoadNetwork V Q) (x : ℕ → TauCeti.Assignment Q ℝ) :
-    pathwiseViolation N x 0 = 0 := by simp [pathwiseViolation_def]
+    pathwiseViolation N x 0 = 0 := by simp [pathwiseViolation_def, cumViolationVec_zero N]
 
 end ViolationMeasure
 

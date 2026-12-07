@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Positivity
 # Random $G_{k\text{-out}}$ Multigraph and Equitable Colouring Model $G_{k,q}$
 
 Canonical definitions and basic probability-space APIs for Section 1 of Deepak Bal, Alan Frieze,
-and Paweł Prałat, *Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`):
+and Paweł Prałat, *Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `OutChoice`, `outGraph`, `kOutProb`: the random multigraph $G_{k\text{-out}}(n)$
   on vertex set `Fin n` where each vertex independently chooses a uniformly random $k$-element

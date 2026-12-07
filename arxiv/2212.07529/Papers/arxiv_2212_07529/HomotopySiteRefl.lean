@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph E. Avron, Ari M. Turner, "Homotopy
-   of periodic two by two matrices", arXiv:2212.07529 (v1), https://arxiv.org/abs/2212.07529.
+   of periodic two by two matrices", arXiv:2212.07529 (v3), https://arxiv.org/abs/2212.07529.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.LinearCombination
 
 Homotopy classifications for the site-reflection symmetry classes `S` (Section 4.5,
 `main.tex:715–745`) and `S ∧ Θ_+` (Appendix A.5, `main.tex:1041–1063`) of Avron and Turner
-(`arXiv:2212.07529v1`), proving `HomotopyPhaseClass S ≃ ℤˣ` with representatives `{±σ_z}` as well
+(`arXiv:2212.07529v3`), proving `HomotopyPhaseClass S ≃ ℤˣ` with representatives `{±σ_z}` as well
 as classifying the site-reflection SSH model (`ex:srs`).
 
 ## Formalization Notes

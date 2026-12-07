@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hugo Melchers, Daan Crommelin, Barry Koren,
    Vlado Menkovski, Benjamin Sanderse, "Comparison of neural closure models for discretised
-   PDEs", arXiv:2210.14675 (v1), https://arxiv.org/abs/2210.14675, DOI:
+   PDEs", arXiv:2210.14675 (v2), https://arxiv.org/abs/2210.14675, DOI:
    https://doi.org/10.1016/j.camwa.2023.04.030. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ public import Mathlib.Data.ZMod.Basic
 This module formalizes the mathematical framework of neural closure models for discretised partial
 differential equations and the three training methodologies analyzed in Melchers, Crommelin, Koren,
 Menkovski, and Sanderse, *Comparison of neural closure models for discretised PDEs*
-(`arXiv:2210.14675v1`):
+(`arXiv:2210.14675v2`):
 
 1. **Neural closure models and momentum-conserving forward-difference layers**:
    semi-discrete closure systems $\frac{\mathrm{d}\mathbf{u}}{\mathrm{d}t} = f(\mathbf{u}) +

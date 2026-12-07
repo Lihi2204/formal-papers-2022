@@ -52,7 +52,7 @@ COVID-19 With Reference to Immigration from Urban to Rural Population* (`arXiv:2
   the full variable-`N` model admits a unique `I_u > 0` equilibrium iff `R0u params > 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_05618
 
@@ -126,6 +126,63 @@ noncomputable def fixedNRuralEndemic (params : Params) (N : ℝ) :
     ((params.γ + params.μc) * (params.k + params.μc))
   let er := (params.γ + params.μc) * ir / params.k
   mkState su 0 0 0 qr sr er ir (params.γ * ir / params.μc)
+
+theorem fixedNUrbanEndemicSu_def (params : Params) (N : ℝ) :
+    fixedNUrbanEndemicSu params N =
+      (params.γ + params.μc) * N * (params.k + params.m + params.μc) /
+        (params.k * params.β) := by rfl
+
+theorem fixedNUrbanEndemicIu_def (params : Params) (N : ℝ) :
+    fixedNUrbanEndemicIu params N =
+      (params.b₁ * params.k * params.β -
+          (params.μc + params.m) * (params.γ + params.μc) * N * (params.k + params.m + params.μc)) /
+        (params.β * (params.γ + params.μc) * (params.k + params.m + params.μc)) := by rfl
+
+theorem fixedNUrbanEndemicEu_def (params : Params) (N : ℝ) :
+    fixedNUrbanEndemicEu params N =
+      (params.γ + params.μc) / params.k * fixedNUrbanEndemicIu params N := by rfl
+
+theorem endemicIrQuadCoeffs_def (params : Params) (N Su Eu : ℝ) :
+    endemicIrQuadCoeffs params N Su Eu =
+      ((params.k + params.μc) * (params.γ + params.μc) * params.β / params.k,
+       ((params.k + params.μc) * (params.γ + params.μc) * params.μc * N -
+          params.k * (1 - params.p) * params.m * Eu * params.β -
+          params.k * (1 - params.p) * params.m * Su * params.β) / params.k,
+       -(1 - params.p) * params.m * Eu * N * params.μc) := by rfl
+
+theorem endemicIrPolyFixedN_def (params : Params) (N : ℝ) :
+    endemicIrPolyFixedN params N =
+      let (a, b, c) := endemicIrQuadCoeffs params N
+        (fixedNUrbanEndemicSu params N) (fixedNUrbanEndemicEu params N)
+      C a * X ^ 2 + C b * X + C c := by rfl
+
+theorem fixedNUrbanEndemicIr_def (params : Params) (N : ℝ) :
+    fixedNUrbanEndemicIr params N =
+      let (a, b, c) := endemicIrQuadCoeffs params N
+        (fixedNUrbanEndemicSu params N) (fixedNUrbanEndemicEu params N)
+      (-b + Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a) := by rfl
+
+theorem fixedNUrbanEndemic_def (params : Params) (N : ℝ) :
+    fixedNUrbanEndemic params N =
+      let su := fixedNUrbanEndemicSu params N
+      let eu := fixedNUrbanEndemicEu params N
+      let iu := fixedNUrbanEndemicIu params N
+      let ir := fixedNUrbanEndemicIr params N
+      let sr := (1 - params.p) * params.m * su / (params.β * ir / N + params.μc)
+      let er := (params.γ + params.μc) * ir / params.k
+      mkState su eu iu (params.γ * iu / params.μc)
+        (params.p * params.m * (su + eu) / params.d₁) sr er ir (params.γ * ir / params.μc) := by
+  rfl
+
+theorem fixedNRuralEndemic_def (params : Params) (N : ℝ) :
+    fixedNRuralEndemic params N =
+      let su := params.b₁ / (params.μc + params.m)
+      let qr := params.p * params.b₁ * params.m / (params.d₁ * (params.μc + params.m))
+      let sr := (params.γ + params.μc) * N * (params.k + params.μc) / (params.k * params.β)
+      let ir := ((1 - params.p) * params.m * su - params.μc * sr) * params.k /
+        ((params.γ + params.μc) * (params.k + params.μc))
+      let er := (params.γ + params.μc) * ir / params.k
+      mkState su 0 0 0 qr sr er ir (params.γ * ir / params.μc) := by rfl
 
 private lemma endemicIrQuad_a_pos {params : Params} (hp : params.IsPos) (N Su Eu : ℝ) :
     0 < (endemicIrQuadCoeffs params N Su Eu).1 := by
@@ -503,6 +560,14 @@ noncomputable def paperPrintedCubicPoly (params : Params) (N Su Eu : ℝ) : ℝ[
     C (-((1 - params.p) * params.μc * params.m * Eu * N ^ 2 * params.β)) * X +
     C ((1 - params.p) * params.m * Su)
 
+theorem paperPrintedCubicPoly_def (params : Params) (N Su Eu : ℝ) :
+    paperPrintedCubicPoly params N Su Eu =
+      C ((params.γ + params.μc) / params.k * N * params.β ^ 2) * X ^ 3 +
+        C (-(N * params.β * ((params.k * (1 - params.p) * params.m * Eu * params.β +
+          params.μc * (params.γ + params.μc) * N) / params.k))) * X ^ 2 +
+        C (-((1 - params.p) * params.μc * params.m * Eu * N ^ 2 * params.β)) * X +
+        C ((1 - params.p) * params.m * Su) := by rfl
+
 /-- By Descartes' rule of signs, the cubic polynomial printed in `chapter03.tex:36-37` has at
 most `2` positive roots whenever `0 < N`, `0 < Su`, `0 < Eu`, `params.IsPos`, `params.p < 1`,
 and `0 < params.m`. -/
@@ -578,6 +643,30 @@ noncomputable def endemicEquilibrium (params : Params) : EuclideanSpace ℝ Comp
 `fixedNRuralEndemic params (totalPop (dfe params))`. -/
 noncomputable def ruralEndemicEquilibrium (params : Params) : EuclideanSpace ℝ Compartment :=
   fixedNRuralEndemic params (totalPop (dfe params))
+
+theorem urbanThresholdPop_def (params : Params) :
+    urbanThresholdPop params = params.b₁ * params.k * params.β /
+      ((params.μc + params.m) * (params.γ + params.μc) *
+        (params.k + params.m + params.μc)) := by rfl
+
+theorem endemicPopBalance_def (params : Params) (N : ℝ) :
+    endemicPopBalance params N = params.b₁ - params.μc * N -
+      (params.d₁ - params.μc) * (params.p * params.m *
+        (fixedNUrbanEndemicSu params N + fixedNUrbanEndemicEu params N) / params.d₁) := by rfl
+
+theorem endemicPop_def (params : Params) :
+    endemicPop params =
+      (params.b₁ * (params.d₁ * (params.k + params.m + params.μc) -
+        (params.d₁ - params.μc) * params.p * params.m)) /
+      (params.d₁ * (params.k + params.m + params.μc) *
+        (params.μc + (params.d₁ - params.μc) * params.p * params.m * (params.γ + params.μc) /
+          (params.d₁ * params.β))) := by rfl
+
+theorem endemicEquilibrium_def (params : Params) :
+    endemicEquilibrium params = fixedNUrbanEndemic params (endemicPop params) := by rfl
+
+theorem ruralEndemicEquilibrium_def (params : Params) :
+    ruralEndemicEquilibrium params = fixedNRuralEndemic params (totalPop (dfe params)) := by rfl
 
 private lemma urbanThresholdPop_eq_totalPop_dfe_mul_R0u {params : Params} (hp : params.IsPos) :
     urbanThresholdPop params = totalPop (dfe params) * R0u params := by
@@ -775,7 +864,8 @@ theorem seirField_endemicEquilibrium {params : Params} (hp : params.IsPos) (hR :
   rw [sum_seirFieldFixedN] at hsum
   have hQr_eq : (endemicEquilibrium params) .Qr = params.p * params.m *
       (fixedNUrbanEndemicSu params (endemicPop params) +
-        fixedNUrbanEndemicEu params (endemicPop params)) / params.d₁ := rfl
+        fixedNUrbanEndemicEu params (endemicPop params)) / params.d₁ := by
+    simp [endemicEquilibrium, fixedNUrbanEndemic, mkState_Qr]
   have hpop : totalPop (endemicEquilibrium params) = endemicPop params := by
     have hdiff : params.μc * (totalPop (endemicEquilibrium params) - endemicPop params) = 0 := by
       have hb : endemicPopBalance params (endemicPop params) = 0 := hbal
@@ -791,7 +881,8 @@ theorem seirField_endemicEquilibrium {params : Params} (hp : params.IsPos) (hR :
     have h2 := mul_le_mul_of_nonneg_right params.minDeathRate_le_d₁ (hnn .Qr)
     have hμd := hp.isBiological.minDeathRate_pos
     rw [le_div_iff₀ hμd]; linarith
-  exact ⟨hpop, hfield, hIu, ⟨⟨hfix_nn, hle_feas⟩, mem_posPopRegion_iff.mpr (hpop ▸ hN_pos)⟩⟩
+  exact ⟨hpop, hfield, by simpa only [endemicEquilibrium, fixedNUrbanEndemic, mkState_Iu] using hIu,
+    ⟨⟨hfix_nn, hle_feas⟩, mem_posPopRegion_iff.mpr (hpop ▸ hN_pos)⟩⟩
 
 /-- When `params.IsPos` and `1 < R0r params`, `ruralEndemicEquilibrium params` has total population
 `totalPop (dfe params)`, satisfies `seirField params (ruralEndemicEquilibrium params) = 0`, has
@@ -839,7 +930,7 @@ theorem seirField_ruralEndemicEquilibrium {params : Params} (hp : params.IsPos)
     linarith
   obtain ⟨hfix_eq, hfix_nn⟩ := seirFieldFixedN_fixedNRuralEndemic hp_pos hN₀ hSr_lt.le
   have hIr_pos : 0 < (ruralEndemicEquilibrium params) .Ir := by
-    dsimp [ruralEndemicEquilibrium, fixedNRuralEndemic]
+    simp only [ruralEndemicEquilibrium, fixedNRuralEndemic, mkState_Ir]
     have hnum : 0 < (1 - params.p) * params.m * (params.b₁ / (params.μc + params.m)) -
         params.μc * ((params.γ + params.μc) * N₀ * (params.k + params.μc) /
           (params.k * params.β)) := by
@@ -850,7 +941,8 @@ theorem seirField_ruralEndemicEquilibrium {params : Params} (hp : params.IsPos)
     change ∑ c : Compartment, seirFieldFixedN params N₀ (fixedNRuralEndemic params N₀) c = 0
     simp [hfix_eq]
   rw [sum_seirFieldFixedN] at hsum
-  have hQr_eq : (ruralEndemicEquilibrium params) .Qr = dfe params .Qr := rfl
+  have hQr_eq : (ruralEndemicEquilibrium params) .Qr = dfe params .Qr := by
+    simp [ruralEndemicEquilibrium, fixedNRuralEndemic, mkState_Qr, dfe_Qr]
   have hdfe_sum : params.b₁ - params.μc * (N₀ - dfe params .Qr) -
       params.d₁ * dfe params .Qr = 0 := by
     have hds := seirField_dfe hp_pos.isBiological
@@ -864,7 +956,8 @@ theorem seirField_ruralEndemicEquilibrium {params : Params} (hp : params.IsPos)
     rw [seirField_def, hpop]; exact hfix_eq
   have hle_feas : totalPop (ruralEndemicEquilibrium params) ≤ params.b₁ / params.minDeathRate := by
     rw [hpop]; exact (dfe_mem_feasibleRegion hp_pos.isBiological).2
-  exact ⟨hpop, hfield, rfl, hIr_pos, ⟨⟨hfix_nn, hle_feas⟩, mem_posPopRegion_iff.mpr (hpop ▸ hN₀)⟩⟩
+  exact ⟨hpop, hfield, by simp [ruralEndemicEquilibrium, fixedNRuralEndemic, mkState_Iu], hIr_pos,
+    ⟨⟨hfix_nn, hle_feas⟩, mem_posPopRegion_iff.mpr (hpop ▸ hN₀)⟩⟩
 
 /-- **Exact classification of equilibria of the full variable-`N` system `seirField params`**
 in `ODE.nonnegOrthant Compartment ∩ posPopRegion`:
@@ -898,7 +991,7 @@ theorem seirField_equilibria_classification {params : Params} (hp : params.IsPos
         params.μc * ((params.γ + params.μc) * totalPop (dfe params) * (params.k + params.μc) /
           (params.k * params.β))) * params.k /
         ((params.γ + params.μc) * (params.k + params.μc)) := by
-      rw [hfix, hpop]; rfl
+      rw [hfix, hpop]; simp [fixedNRuralEndemic, mkState_Ir]
     have hR0r : 1 < R0r params := by
       have hμ := hp.2.2.1; have hk := hp.2.2.2.2.2.2.1; have hγ := hp.2.2.2.2.2.2.2.1
       have hm := hp.2.2.2.1
@@ -937,7 +1030,7 @@ theorem seirField_equilibria_classification {params : Params} (hp : params.IsPos
     have hIu_eq : 0 < fixedNUrbanEndemicIu params (totalPop x) := by
       have : x .Iu = fixedNUrbanEndemicIu params (totalPop x) := by
         conv_lhs => rw [hfix]
-        rfl
+        simp only [fixedNUrbanEndemic, mkState_Iu]
       linarith
     have hN_lt : totalPop x < urbanThresholdPop params :=
       (fixedNUrbanEndemicIu_pos_iff hp).mp hIu_eq
@@ -947,7 +1040,7 @@ theorem seirField_equilibria_classification {params : Params} (hp : params.IsPos
         (fixedNUrbanEndemicSu params (totalPop x) +
           fixedNUrbanEndemicEu params (totalPop x)) / params.d₁ := by
       conv_lhs => rw [hfix]
-      rfl
+      simp only [fixedNUrbanEndemic, mkState_Qr]
     have hbal0 : endemicPopBalance params (totalPop x) = 0 := by
       rw [endemicPopBalance, ← hQr_eq]; linarith
     have hR0u : 1 < R0u params := by

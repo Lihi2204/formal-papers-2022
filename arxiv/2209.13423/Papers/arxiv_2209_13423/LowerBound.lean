@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianluca De Marco, Dariusz R. Kowalski,
    Grzegorz Stachowiak, "Deterministic non-adaptive contention resolution on a shared channel",
-   arXiv:2209.13423 (v1), https://arxiv.org/abs/2209.13423v1. Original paper copyright (c) 2022
+   arXiv:2209.13423 (v2), https://arxiv.org/abs/2209.13423v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.Pi
 
 This module completes the probabilistic lower bound for deterministic non-adaptive contention
 resolution with unknown contention size from Section 3 of De Marco, Kowalski,
-and Stachowiak (`arXiv:2209.13423v1`), under standard Lean axioms:
+and Stachowiak (`arXiv:2209.13423v2`), under standard Lean axioms:
 
 1. **Uniform product wake-up jamming** (`DetCR.tex`, lines 1842–1862): exact identity between
    uniform product wake-up draws on `uniformWakeupSpace` and `probAtMostOne`

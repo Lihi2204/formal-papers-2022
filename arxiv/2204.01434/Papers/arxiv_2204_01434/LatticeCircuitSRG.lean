@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Chaffey, Alberto Padoan, "Circuit
-   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v1),
+   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v2),
    https://arxiv.org/abs/2204.01434. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2204_01434.LatticeSRGRegions
 # Lattice Circuit Scaled Relative Graph Derivations and Capacitor-Truncation Error Bounds
 
 Formalization of Sections II, III-C, and V of Thomas Chaffey and Alberto Padoan,
-*"Circuit Model Reduction with Scaled Relative Graphs"* (`arXiv:2204.01434v1`):
+*"Circuit Model Reduction with Scaled Relative Graphs"* (`arXiv:2204.01434v2`):
 
 - Step-by-step graphical SRG derivation for a single unit `latticeStep G_shunt R Z` and for the
   $n$-unit nonlinear RC lattice circuit `latticeImpedance G_RC R n` ($C_n$) and its

@@ -23,15 +23,15 @@ public import Papers.arxiv_2208_09178.KatsubeAndContinuity
 This module proves the general sampling lower bounds of Takagi–Tajima–Gu (arXiv:2208.09178):
 
 * **Eq. (364)** (`traceDistance_distortedState_ge_of_achievesAccuracy` and
-  `traceDistance_distortedState_ge_of_achievesStrictAccuracy`): trace-distance lower bound
+  `traceDistance_distortedState_ge_of_strictAccuracy`): trace-distance lower bound
   `D_tr(⨂_n ℰ_n(ρ), ⨂_n ℰ_n(σ)) ≥ 1 - 2ε` for distinguishable states.
-* **Theorem 1** (`thm:sampling bound`, eqs. (374)–(375)): fidelity and relative-entropy sampling
+* **Theorem 1** (`thm:sampling bound`, `main.tex:374–375`): fidelity and relative-entropy sampling
   lower bounds `sampling_bound_fidelity` and `sampling_bound_relEntropy` (plus division-free and
   strict-accuracy variants).
-* **Proposition 2** (`pro:sample lower bound contraction`, eq. (402)): explicit accuracy lower bound
-  in terms of the generalized contraction coefficient `η^{𝔼,𝕆}` (`sampling_bound_contraction`).
-* **Theorem 3** (`thm:sample bound standard deviation`, eq. (432)): bias/standard-deviation sampling
-  lower bound (`sampling_bound_stdDev`, via eqs. (698) and (711)).
+* **Proposition 2** (`pro:sample lower bound contraction`, `main.tex:402`): explicit accuracy lower
+  bound in terms of `η^{𝔼,𝕆}` (`sampling_bound_contraction`).
+* **Theorem 3** (`thm:sample bound standard deviation`, `main.tex:432`): bias/standard-deviation
+  sampling lower bound (`sampling_bound_stdDev`, via `main.tex:698, 711`).
 * Compiling boundary counterexamples for the equality cases `D_𝕆(ρ, σ) = 2δ`, `D_𝕆(ρ, σ) = 2 b_max`,
   and omitted domain/contraction hypotheses in Proposition 2.
 -/
@@ -49,13 +49,26 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ### Classical Data Processing for `TrailingProcess` and Eq. (364) -/
 
-/-- Classical total variation distance is bounded above by the quantum trace distance of the
-input states: `(1/2) ∑_k |P.prob τ₁ k - P.prob τ₂ k| ≤ D_tr(τ₁, τ₂)`. -/
-theorem trailingProcess_tv_le_traceDistance {N : ℕ} (P : TrailingProcess ι N)
-    (τ₁ τ₂ : Matrix (Fin N → ι) (Fin N → ι) ℂ) :
-    (1 / 2 : ℝ) * ∑ k : Fin P.numOutcomes, |P.prob τ₁ k - P.prob τ₂ k| ≤
-      traceDistance τ₁ τ₂ :=
-  P.povm.half_sum_abs_densityProb_sub_le_traceDistance τ₁ τ₂
+/-- Classical total variation distance over any finite Borel partition `B : Fin k → Set ℝ` is
+bounded above by the quantum trace distance of the input states:
+`(1/2) ∑_j |P_τ₁(B_j) - P_τ₂(B_j)| ≤ D_tr(τ₁, τ₂)`. -/
+theorem trailingProcess_tv_le_traceDistance {N k : ℕ} (P : TrailingProcess ι N)
+    (B : Fin k → Set ℝ) (hmeas : ∀ j, MeasurableSet (B j))
+    (hdisj : Pairwise (Function.onFun Disjoint B)) (huniv : (⋃ j, B j) = Set.univ)
+    {τ₁ τ₂ : Matrix (Fin N → ι) (Fin N → ι) ℂ}
+    (hτ₁ : τ₁.PosSemidef) (hτ₂ : τ₂.PosSemidef) :
+    (1 / 2 : ℝ) * ∑ j : Fin k, |(P.probMeasure τ₁).real (B j) - (P.probMeasure τ₂).real (B j)| ≤
+      traceDistance τ₁ τ₂ := by
+  have h := (P.toFinitePOVM B hmeas hdisj huniv).half_sum_abs_densityProb_sub_le_traceDistance τ₁ τ₂
+  have h1 : ∀ j, (P.toFinitePOVM B hmeas hdisj huniv).densityProb τ₁ j =
+      (P.probMeasure τ₁).real (B j) := fun j => by
+    rw [P.probMeasure_real hτ₁ (hmeas j)]
+    exact P.densityProb_toFinitePOVM B hmeas hdisj huniv τ₁ j
+  have h2 : ∀ j, (P.toFinitePOVM B hmeas hdisj huniv).densityProb τ₂ j =
+      (P.probMeasure τ₂).real (B j) := fun j => by
+    rw [P.probMeasure_real hτ₂ (hmeas j)]
+    exact P.densityProb_toFinitePOVM B hmeas hdisj huniv τ₂ j
+  simpa [h1, h2] using h
 
 /-- **Eq. (364)** (strict separation `|Tr(A(ρ - σ))| > 2δ`): for a single observable `A`, if a QEM
 strategy achieves `(δ, ε)`-accuracy on `{ρ, σ}` and `|Tr(A ρ) - Tr(A σ)| > 2δ`, then
@@ -72,48 +85,70 @@ theorem traceDistance_distortedState_ge_of_expVal_gt {N : ℕ}
   let τ₂ := S.distortedState σ
   have hτ₁ : IsDensityMatrix τ₁ := S.isDensityMatrix_distortedState hρ
   have hτ₂ : IsDensityMatrix τ₂ := S.isDensityMatrix_distortedState hσ
-  let S₁ : Finset (Fin P.numOutcomes) :=
-    Finset.univ.filter fun k => |expVal A ρ - P.readout k| ≤ δ
-  let S₂ : Finset (Fin P.numOutcomes) :=
-    Finset.univ.filter fun k => |expVal A σ - P.readout k| ≤ δ
-  have hdisj : Disjoint S₁ S₂ := by
-    rw [Finset.disjoint_left]
-    intro k hk₁ hk₂
-    have h1 := (Finset.mem_filter.mp hk₁).2
-    have h2 := (Finset.mem_filter.mp hk₂).2
-    have htri : |expVal A ρ - expVal A σ| ≤
-        |expVal A ρ - P.readout k| + |expVal A σ - P.readout k| := by
-      have : expVal A ρ - expVal A σ =
-          (expVal A ρ - P.readout k) - (expVal A σ - P.readout k) := by ring
-      rw [this]
-      exact abs_sub _ _
+  let _ : MeasureTheory.IsProbabilityMeasure (P.probMeasure τ₁) :=
+    P.isProbabilityMeasure_probMeasure hτ₁
+  let _ : MeasureTheory.IsProbabilityMeasure (P.probMeasure τ₂) :=
+    P.isProbabilityMeasure_probMeasure hτ₂
+  let S₁ : Set ℝ := {a : ℝ | |expVal A ρ - a| ≤ δ}
+  let S₂ : Set ℝ := {a : ℝ | |expVal A σ - a| ≤ δ}
+  let S₃ : Set ℝ := (S₁ ∪ S₂)ᶜ
+  have hS1_meas : MeasurableSet S₁ :=
+    (continuous_const.sub continuous_id).abs.measurable measurableSet_Iic
+  have hS2_meas : MeasurableSet S₂ :=
+    (continuous_const.sub continuous_id).abs.measurable measurableSet_Iic
+  have hS3_meas : MeasurableSet S₃ := (hS1_meas.union hS2_meas).compl
+  have hdisj12 : Disjoint S₁ S₂ := by
+    rw [Set.disjoint_left]
+    intro a ha₁ ha₂
+    have htri : |expVal A ρ - expVal A σ| ≤ |expVal A ρ - a| + |expVal A σ - a| := by
+      have : expVal A ρ - expVal A σ = (expVal A ρ - a) - (expVal A σ - a) := by ring
+      rw [this]; exact abs_sub _ _
+    linarith [Set.mem_ofPred_eq.mp ha₁, Set.mem_ofPred_eq.mp ha₂]
+  let B : Fin 3 → Set ℝ := ![S₁, S₂, S₃]
+  have hB_meas : ∀ j, MeasurableSet (B j) := fun j => by
+    fin_cases j <;> simpa [B] using ‹_›
+  have hB_disj : Pairwise (Function.onFun Disjoint B) := fun i j hij => by
+    fin_cases i <;> fin_cases j <;> simp only [Function.onFun, B]
+    · exact absurd rfl hij
+    · exact hdisj12
+    · exact disjoint_compl_right.mono_left Set.subset_union_left
+    · exact hdisj12.symm
+    · exact absurd rfl hij
+    · exact disjoint_compl_right.mono_left Set.subset_union_right
+    · exact disjoint_compl_left.mono_right Set.subset_union_left
+    · exact disjoint_compl_left.mono_right Set.subset_union_right
+    · exact absurd rfl hij
+  have hB_univ : (⋃ j : Fin 3, B j) = Set.univ := by
+    ext a; simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
+    by_cases h1 : a ∈ S₁
+    · exact ⟨0, h1⟩
+    · by_cases h2 : a ∈ S₂
+      · exact ⟨1, h2⟩
+      · exact ⟨2, by simp [B, S₃, h1, h2]⟩
+  have hp1_S1 : 1 - ε ≤ (P.probMeasure τ₁).real S₁ := by
+    rwa [← P.probWithin_eq_probMeasure_real hτ₁.posSemidef]
+  have hp2_S2 : 1 - ε ≤ (P.probMeasure τ₂).real S₂ := by
+    rwa [← P.probWithin_eq_probMeasure_real hτ₂.posSemidef]
+  have hp1_union : (P.probMeasure τ₁).real S₁ + (P.probMeasure τ₁).real S₂ ≤ 1 := by
+    rw [← MeasureTheory.measureReal_union hdisj12 hS2_meas]
+    simp
+  have hp2_union : (P.probMeasure τ₂).real S₁ + (P.probMeasure τ₂).real S₂ ≤ 1 := by
+    rw [← MeasureTheory.measureReal_union hdisj12 hS2_meas]
+    simp
+  have htv_ge : 1 - 2 * ε ≤ (1 / 2 : ℝ) *
+      ∑ j : Fin 3, |(P.probMeasure τ₁).real (B j) - (P.probMeasure τ₂).real (B j)| := by
+    rw [Fin.sum_univ_three]
+    have h0 : (P.probMeasure τ₁).real S₁ - (P.probMeasure τ₂).real S₁ ≤
+        |(P.probMeasure τ₁).real (B 0) - (P.probMeasure τ₂).real (B 0)| := by
+      simpa [B] using le_abs_self ((P.probMeasure τ₁).real S₁ - (P.probMeasure τ₂).real S₁)
+    have h1 : (P.probMeasure τ₂).real S₂ - (P.probMeasure τ₁).real S₂ ≤
+        |(P.probMeasure τ₁).real (B 1) - (P.probMeasure τ₂).real (B 1)| := by
+      simpa [B, abs_sub_comm] using
+        le_abs_self ((P.probMeasure τ₂).real S₂ - (P.probMeasure τ₁).real S₂)
+    have h2 : 0 ≤ |(P.probMeasure τ₁).real (B 2) - (P.probMeasure τ₂).real (B 2)| := abs_nonneg _
     linarith
-  have hsum1 : ∑ k ∈ S₁, P.prob τ₁ k ≥ 1 - ε := haccρ
-  have hsum2 : ∑ k ∈ S₂, P.prob τ₂ k ≥ 1 - ε := haccσ
-  have hprob1_nn : ∀ k, 0 ≤ P.prob τ₁ k := fun k => P.prob_nonneg hτ₁.posSemidef k
-  have hprob2_nn : ∀ k, 0 ≤ P.prob τ₂ k := fun k => P.prob_nonneg hτ₂.posSemidef k
-  have hsum1_compl : ∑ k ∈ S₂, P.prob τ₁ k ≤ ε := by
-    have hsub : S₁ ∪ S₂ ⊆ Finset.univ := Finset.subset_univ _
-    have hle := Finset.sum_le_sum_of_subset_of_nonneg hsub fun k _ _ => hprob1_nn k
-    rw [Finset.sum_union hdisj, P.sum_prob hτ₁] at hle
-    linarith
-  have hsum2_compl : ∑ k ∈ S₁, P.prob τ₂ k ≤ ε := by
-    have hsub : S₁ ∪ S₂ ⊆ Finset.univ := Finset.subset_univ _
-    have hle := Finset.sum_le_sum_of_subset_of_nonneg hsub fun k _ _ => hprob2_nn k
-    rw [Finset.sum_union hdisj, P.sum_prob hτ₂] at hle
-    linarith
-  have htv_ge : 1 - 2 * ε ≤ (1 / 2 : ℝ) * ∑ k : Fin P.numOutcomes, |P.prob τ₁ k - P.prob τ₂ k| := by
-    have hsub : S₁ ∪ S₂ ⊆ Finset.univ := Finset.subset_univ _
-    have h1 := Finset.sum_le_sum_of_subset_of_nonneg
-      (f := fun k => |P.prob τ₁ k - P.prob τ₂ k|) hsub fun k _ _ => abs_nonneg _
-    rw [Finset.sum_union hdisj] at h1
-    have hS1 : ∑ k ∈ S₁, (P.prob τ₁ k - P.prob τ₂ k) ≤ ∑ k ∈ S₁, |P.prob τ₁ k - P.prob τ₂ k| :=
-      Finset.sum_le_sum fun k _ => le_abs_self _
-    have hS2 : ∑ k ∈ S₂, (P.prob τ₂ k - P.prob τ₁ k) ≤ ∑ k ∈ S₂, |P.prob τ₁ k - P.prob τ₂ k| :=
-      Finset.sum_le_sum fun k _ => by rw [abs_sub_comm]; exact le_abs_self _
-    rw [Finset.sum_sub_distrib] at hS1 hS2
-    linarith
-  exact htv_ge.trans (trailingProcess_tv_le_traceDistance P τ₁ τ₂)
+  exact htv_ge.trans (trailingProcess_tv_le_traceDistance P B hB_meas hB_disj hB_univ
+    hτ₁.posSemidef hτ₂.posSemidef)
 
 /-- **Eq. (364)** (observable-family form): if `S` achieves `(δ, ε)`-accuracy on `(states, obs)`
 and `D_𝕆(ρ, σ) > 2δ` for density matrices `ρ, σ ∈ states`, then
@@ -148,48 +183,70 @@ theorem traceDistance_distortedState_ge_of_strictAccuracy {N : ℕ}
   let τ₂ := S.distortedState σ
   have hτ₁ : IsDensityMatrix τ₁ := S.isDensityMatrix_distortedState hρ
   have hτ₂ : IsDensityMatrix τ₂ := S.isDensityMatrix_distortedState hσ
-  let S₁ : Finset (Fin P.numOutcomes) :=
-    Finset.univ.filter fun k => |expVal A ρ - P.readout k| < δ
-  let S₂ : Finset (Fin P.numOutcomes) :=
-    Finset.univ.filter fun k => |expVal A σ - P.readout k| < δ
-  have hdisj : Disjoint S₁ S₂ := by
-    rw [Finset.disjoint_left]
-    intro k hk₁ hk₂
-    have h1 := (Finset.mem_filter.mp hk₁).2
-    have h2 := (Finset.mem_filter.mp hk₂).2
-    have htri : |expVal A ρ - expVal A σ| ≤
-        |expVal A ρ - P.readout k| + |expVal A σ - P.readout k| := by
-      have : expVal A ρ - expVal A σ =
-          (expVal A ρ - P.readout k) - (expVal A σ - P.readout k) := by ring
-      rw [this]
-      exact abs_sub _ _
+  let _ : MeasureTheory.IsProbabilityMeasure (P.probMeasure τ₁) :=
+    P.isProbabilityMeasure_probMeasure hτ₁
+  let _ : MeasureTheory.IsProbabilityMeasure (P.probMeasure τ₂) :=
+    P.isProbabilityMeasure_probMeasure hτ₂
+  let S₁ : Set ℝ := {a : ℝ | |expVal A ρ - a| < δ}
+  let S₂ : Set ℝ := {a : ℝ | |expVal A σ - a| < δ}
+  let S₃ : Set ℝ := (S₁ ∪ S₂)ᶜ
+  have hS1_meas : MeasurableSet S₁ :=
+    (continuous_const.sub continuous_id).abs.measurable measurableSet_Iio
+  have hS2_meas : MeasurableSet S₂ :=
+    (continuous_const.sub continuous_id).abs.measurable measurableSet_Iio
+  have hS3_meas : MeasurableSet S₃ := (hS1_meas.union hS2_meas).compl
+  have hdisj12 : Disjoint S₁ S₂ := by
+    rw [Set.disjoint_left]
+    intro a ha₁ ha₂
+    have htri : |expVal A ρ - expVal A σ| ≤ |expVal A ρ - a| + |expVal A σ - a| := by
+      have : expVal A ρ - expVal A σ = (expVal A ρ - a) - (expVal A σ - a) := by ring
+      rw [this]; exact abs_sub _ _
+    linarith [Set.mem_ofPred_eq.mp ha₁, Set.mem_ofPred_eq.mp ha₂]
+  let B : Fin 3 → Set ℝ := ![S₁, S₂, S₃]
+  have hB_meas : ∀ j, MeasurableSet (B j) := fun j => by
+    fin_cases j <;> simpa [B] using ‹_›
+  have hB_disj : Pairwise (Function.onFun Disjoint B) := fun i j hij => by
+    fin_cases i <;> fin_cases j <;> simp only [Function.onFun, B]
+    · exact absurd rfl hij
+    · exact hdisj12
+    · exact disjoint_compl_right.mono_left Set.subset_union_left
+    · exact hdisj12.symm
+    · exact absurd rfl hij
+    · exact disjoint_compl_right.mono_left Set.subset_union_right
+    · exact disjoint_compl_left.mono_right Set.subset_union_left
+    · exact disjoint_compl_left.mono_right Set.subset_union_right
+    · exact absurd rfl hij
+  have hB_univ : (⋃ j : Fin 3, B j) = Set.univ := by
+    ext a; simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
+    by_cases h1 : a ∈ S₁
+    · exact ⟨0, h1⟩
+    · by_cases h2 : a ∈ S₂
+      · exact ⟨1, h2⟩
+      · exact ⟨2, by simp [B, S₃, h1, h2]⟩
+  have hp1_S1 : 1 - ε ≤ (P.probMeasure τ₁).real S₁ := by
+    rw [P.probMeasure_real hτ₁.posSemidef hS1_meas]; exact haccρ
+  have hp2_S2 : 1 - ε ≤ (P.probMeasure τ₂).real S₂ := by
+    rw [P.probMeasure_real hτ₂.posSemidef hS2_meas]; exact haccσ
+  have hp1_union : (P.probMeasure τ₁).real S₁ + (P.probMeasure τ₁).real S₂ ≤ 1 := by
+    rw [← MeasureTheory.measureReal_union hdisj12 hS2_meas]
+    simp
+  have hp2_union : (P.probMeasure τ₂).real S₁ + (P.probMeasure τ₂).real S₂ ≤ 1 := by
+    rw [← MeasureTheory.measureReal_union hdisj12 hS2_meas]
+    simp
+  have htv_ge : 1 - 2 * ε ≤ (1 / 2 : ℝ) *
+      ∑ j : Fin 3, |(P.probMeasure τ₁).real (B j) - (P.probMeasure τ₂).real (B j)| := by
+    rw [Fin.sum_univ_three]
+    have h0 : (P.probMeasure τ₁).real S₁ - (P.probMeasure τ₂).real S₁ ≤
+        |(P.probMeasure τ₁).real (B 0) - (P.probMeasure τ₂).real (B 0)| := by
+      simpa [B] using le_abs_self ((P.probMeasure τ₁).real S₁ - (P.probMeasure τ₂).real S₁)
+    have h1 : (P.probMeasure τ₂).real S₂ - (P.probMeasure τ₁).real S₂ ≤
+        |(P.probMeasure τ₁).real (B 1) - (P.probMeasure τ₂).real (B 1)| := by
+      simpa [B, abs_sub_comm] using
+        le_abs_self ((P.probMeasure τ₂).real S₂ - (P.probMeasure τ₁).real S₂)
+    have h2 : 0 ≤ |(P.probMeasure τ₁).real (B 2) - (P.probMeasure τ₂).real (B 2)| := abs_nonneg _
     linarith
-  have hsum1 : ∑ k ∈ S₁, P.prob τ₁ k ≥ 1 - ε := haccρ
-  have hsum2 : ∑ k ∈ S₂, P.prob τ₂ k ≥ 1 - ε := haccσ
-  have hprob1_nn : ∀ k, 0 ≤ P.prob τ₁ k := fun k => P.prob_nonneg hτ₁.posSemidef k
-  have hprob2_nn : ∀ k, 0 ≤ P.prob τ₂ k := fun k => P.prob_nonneg hτ₂.posSemidef k
-  have hsum1_compl : ∑ k ∈ S₂, P.prob τ₁ k ≤ ε := by
-    have hle := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ (S₁ ∪ S₂))
-      fun k _ _ => hprob1_nn k
-    rw [Finset.sum_union hdisj, P.sum_prob hτ₁] at hle
-    linarith
-  have hsum2_compl : ∑ k ∈ S₁, P.prob τ₂ k ≤ ε := by
-    have hle := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ (S₁ ∪ S₂))
-      fun k _ _ => hprob2_nn k
-    rw [Finset.sum_union hdisj, P.sum_prob hτ₂] at hle
-    linarith
-  have htv_ge : 1 - 2 * ε ≤ (1 / 2 : ℝ) * ∑ k : Fin P.numOutcomes, |P.prob τ₁ k - P.prob τ₂ k| := by
-    have h1 := Finset.sum_le_sum_of_subset_of_nonneg
-      (f := fun k => |P.prob τ₁ k - P.prob τ₂ k|) (Finset.subset_univ (S₁ ∪ S₂))
-      fun k _ _ => abs_nonneg _
-    rw [Finset.sum_union hdisj] at h1
-    have hS1 : ∑ k ∈ S₁, (P.prob τ₁ k - P.prob τ₂ k) ≤ ∑ k ∈ S₁, |P.prob τ₁ k - P.prob τ₂ k| :=
-      Finset.sum_le_sum fun k _ => le_abs_self _
-    have hS2 : ∑ k ∈ S₂, (P.prob τ₂ k - P.prob τ₁ k) ≤ ∑ k ∈ S₂, |P.prob τ₁ k - P.prob τ₂ k| :=
-      Finset.sum_le_sum fun k _ => by rw [abs_sub_comm]; exact le_abs_self _
-    rw [Finset.sum_sub_distrib] at hS1 hS2
-    linarith
-  exact htv_ge.trans (trailingProcess_tv_le_traceDistance P τ₁ τ₂)
+  exact htv_ge.trans (trailingProcess_tv_le_traceDistance P B hB_meas hB_disj hB_univ
+    hτ₁.posSemidef hτ₂.posSemidef)
 
 /-! ### Theorem 1 (`thm:sampling bound`, eqs. (374) and (375)) -/
 
@@ -847,11 +904,12 @@ theorem purifiedDistance_distortedState_mul_ge_of_boundedBiasStdDev {N : ℕ}
     (fun A => (S.process A).stdDev (S.distortedState σ))
     (purifiedDistance_nonneg _ _) (purifiedDistance_le_one _ _)
     (fun A _ => (S.process A).stdDev_nonneg _)
-    (fun A hA => hbound.1 ρ hρ_mem A hA)
-    (fun A hA => hbound.1 σ hσ_mem A hA)
-    (fun A hA => hbound.2 ρ hρ_mem A hA)
-    (fun A hA => hbound.2 σ hσ_mem A hA)
-    (fun A _ => trailingProcess_abs_mean_sub_le_purifiedDistance (S.process A) hτ₁ hτ₂)
+    (fun A hA => hbound.2.1 ρ hρ_mem A hA)
+    (fun A hA => hbound.2.1 σ hσ_mem A hA)
+    (fun A hA => hbound.2.2 ρ hρ_mem A hA)
+    (fun A hA => hbound.2.2 σ hσ_mem A hA)
+    (fun A hA => trailingProcess_abs_mean_sub_le_purifiedDistance (S.process A) hτ₁ hτ₂
+      (hbound.1 ρ hρ_mem hρ A hA) (hbound.1 σ hσ_mem hσ A hA))
 
 /-- **Appendix C eq. (711)** (exact displayed ratio form):
 `D_F(⨂_n ℰ_n(ρ), ⨂_n ℰ_n(σ)) ≥ 1 / (1 + 2 σMax / (D_𝕆(ρ, σ) - 2 bMax))`
@@ -867,7 +925,7 @@ theorem purifiedDistance_distortedState_ge_of_boundedBiasStdDev {N : ℕ}
       purifiedDistance (S.distortedState ρ) (S.distortedState σ) := by
   have hσMax0 : 0 ≤ σMax := by
     obtain ⟨A, hA⟩ := hobs_ne
-    exact ((S.process A).stdDev_nonneg _).trans (hbound.2 ρ hρ_mem A hA)
+    exact ((S.process A).stdDev_nonneg _).trans (hbound.2.2 ρ hρ_mem A hA)
   have hmul := purifiedDistance_distortedState_mul_ge_of_boundedBiasStdDev S hbound hρ_mem hσ_mem
     hρ hσ hobs_ne
   set Δ := obsDistinguishability observables ρ σ - 2 * bMax
@@ -1036,13 +1094,11 @@ theorem counterexample_eq364_at_equality :
   have hσ : IsDensityMatrix σ := by
     refine ⟨Matrix.posSemidef_diagonal_iff.mpr fun b => by cases b <;> norm_num, ?_⟩
     simp [σ, trace_diagonal]
-  let constZero : TrailingProcess Bool 1 :=
-    { numOutcomes := 1
-      povm :=
-        { effect := fun _ => 1
-          posSemidef := fun _ => Matrix.PosSemidef.one
-          sum_effect := by simp }
-      readout := fun _ => 0 }
+  let constZeroM : POVM (Fin 1) (Fin 1 → Bool) :=
+    { effect := fun _ => 1
+      posSemidef := fun _ => Matrix.PosSemidef.one
+      sum_effect := by simp }
+  let constZero : TrailingProcess Bool 1 := TrailingProcess.ofFinitePOVM constZeroM (fun _ => 0)
   let S : QEMStrategy Bool 1 :=
     { noise := fun _ => boolCompleteDepol, process := fun _ => constZero }
   refine ⟨S, {ρ, σ}, {Z}, ρ, σ, hρ, hσ, Or.inl rfl, Or.inr rfl, ?_, ?_, ?_⟩
@@ -1061,13 +1117,13 @@ theorem counterexample_eq364_at_equality :
       · have : expVal Z σ = -1 := by
           simp [expVal_eq_trace_re, Z, σ, diagonal_mul_diagonal, trace_diagonal]
         rw [this]; norm_num
-    rw [TrailingProcess.probWithin_eq_sum]
-    have hfilt : (Finset.univ.filter fun k : Fin constZero.numOutcomes =>
-        |expVal Z τ - constZero.readout k| ≤ 1) = Finset.univ := by
-      ext k; simp [constZero, hexp_abs]
-    change (∑ k ∈ Finset.univ.filter (fun k : Fin constZero.numOutcomes =>
-        |expVal Z τ - constZero.readout k| ≤ 1), constZero.prob (S.distortedState τ) k) ≥ 1 - 0
-    rw [hfilt, constZero.sum_prob hτ_dm]
+    change (1 : ℝ) - 0 ≤ constZero.probWithin (S.distortedState τ) (expVal Z τ) 1
+    rw [show constZero = TrailingProcess.ofFinitePOVM constZeroM (fun _ => 0) from rfl,
+      TrailingProcess.probWithin_ofFinitePOVM]
+    have hfilt : (Finset.univ.filter fun k : Fin 1 =>
+        |expVal Z τ - (0 : ℝ)| ≤ 1) = Finset.univ := by
+      ext k; simp [hexp_abs]
+    rw [hfilt, constZeroM.sum_densityProb _, hτ_dm.trace_eq_one, Complex.one_re]
     norm_num
   · rw [obsDistinguishability_eq_sSup]
     have h1 : expVal Z ρ = 1 := by
@@ -1087,72 +1143,244 @@ theorem counterexample_eq364_at_equality :
     rw [hdist_eq, traceDistance_self]
     norm_num
 
+/-- Helper: single-qubit dephasing-plus-depolarizing channel on `Bool` mapping
+`τ ↦ ((1/4) τ_{00} + 3/8) |0⟩⟨0| + ((1/4) τ_{11} + 3/8) |1⟩⟨1|`, whose exact
+generalized contraction coefficient with respect to `{(1/2) Z}` is `η = 1/4`. -/
+private def prop2DephaseDepol : QuantumChannel Bool Bool :=
+  { numKraus := 4
+    kraus := fun j =>
+      match j with
+      | ⟨0, _⟩ => (Real.sqrt (5 / 8 : ℝ) : ℂ) • Matrix.single false false 1
+      | ⟨1, _⟩ => (Real.sqrt (3 / 8 : ℝ) : ℂ) • Matrix.single true false 1
+      | ⟨2, _⟩ => (Real.sqrt (3 / 8 : ℝ) : ℂ) • Matrix.single false true 1
+      | ⟨3, _⟩ => (Real.sqrt (5 / 8 : ℝ) : ℂ) • Matrix.single true true 1
+    trace_preserving := by
+      have hs1 : (Real.sqrt (5 / 8 : ℝ) : ℂ) * (Real.sqrt (5 / 8 : ℝ) : ℂ) =
+          (5 : ℂ) / 8 := by
+        rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]; push_cast; rfl
+      have hs2 : (Real.sqrt (3 / 8 : ℝ) : ℂ) * (Real.sqrt (3 / 8 : ℝ) : ℂ) =
+          (3 : ℂ) / 8 := by
+        rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]; push_cast; rfl
+      rw [Fin.sum_univ_four]
+      ext a b
+      cases a <;> cases b <;>
+        simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+          Matrix.smul_apply, smul_eq_mul, Matrix.single_apply, Matrix.one_apply, Fintype.sum_bool,
+          Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte, and_false, and_true,
+          mul_zero, zero_mul, add_zero, zero_add, mul_one,
+          Complex.star_def, Complex.conj_ofReal, map_zero, map_one, map_mul]
+      · linear_combination hs1 + hs2
+      · linear_combination hs2 + hs1 }
+
+private theorem prop2DephaseDepol_apply_of_density {τ : Matrix Bool Bool ℂ}
+    (hτ : IsDensityMatrix τ) :
+    prop2DephaseDepol.apply τ = diagonal fun b : Bool =>
+      if b then (((1 / 4 : ℝ) : ℂ) * τ true true + ((3 / 8 : ℝ) : ℂ))
+      else (((1 / 4 : ℝ) : ℂ) * τ false false + ((3 / 8 : ℝ) : ℂ)) := by
+  have htr : τ false false + τ true true = 1 := by
+    simpa [Matrix.trace, Matrix.diag, add_comm] using hτ.trace_eq_one
+  ext a b
+  rw [QuantumChannel.apply_eq_sum]
+  unfold prop2DephaseDepol
+  rw [Fin.sum_univ_four]
+  have hs1 : (Real.sqrt (5 / 8 : ℝ) : ℂ) * (Real.sqrt (5 / 8 : ℝ) : ℂ) =
+      (5 : ℂ) / 8 := by
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]; push_cast; rfl
+  have hs2 : (Real.sqrt (3 / 8 : ℝ) : ℂ) * (Real.sqrt (3 / 8 : ℝ) : ℂ) =
+      (3 : ℂ) / 8 := by
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]; push_cast; rfl
+  cases a <;> cases b <;>
+    simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Matrix.smul_apply, smul_eq_mul, Matrix.single_apply, Matrix.diagonal_apply, Fintype.sum_bool,
+      Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte, false_and, true_and,
+      mul_zero, zero_mul, add_zero, zero_add, mul_one,
+      Complex.star_def, Complex.conj_ofReal, map_zero, map_one, map_mul]
+  · push_cast; linear_combination τ false false * hs1 + τ true true * hs2 + (3 / 8 : ℂ) * htr
+  · push_cast; linear_combination τ false false * hs2 + τ true true * hs1 + (3 / 8 : ℂ) * htr
+
 /-- **Counterexample for Proposition 2 when `∃ ρ₀ σ₀, D_𝕆(ρ₀, σ₀) > 2δ` is omitted**:
-with `O = {(1/2) • Z}` (so `D_𝕆 ≤ 1`), `δ = 1`, `ε = 1/100`, `N = 1`, and a completely depolarizing
-channel `ℰ`, the constant-zero strategy achieves `(δ = 1, ε = 1/100)`-accuracy on all density
-matrices, while `η^{𝔼,𝕆} ≤ 1/4` gives `2 η δ = 1/2 < 1` and
-`log₂(1/(4ε(1-ε))) / log₂(1/(1-2ηδ)^2) > 1 = N`. -/
+with `O = {(1/2) • Z}` (so `D_𝕆 ≤ 1 ≤ 2δ` everywhere), `δ = 1`, `ε = 1/100`, `N = 1`, and the
+dephasing-plus-depolarizing channel `prop2DephaseDepol` whose exact generalized contraction
+coefficient is `η^{𝔼,𝕆} = 1/4`, the constant-zero strategy achieves `(δ = 1, ε = 1/100)`-accuracy
+on all density matrices and satisfies every hypothesis of Proposition 2 except the pure-state
+separation condition, while `0 < 2 η δ = 1/2 < 1` and Proposition 2's RHS evaluates strictly above
+`N = 1`. -/
 theorem counterexample_prop2_without_large_separation :
     ∃ (S : QEMStrategy Bool 1) (states observables : Set (Matrix Bool Bool ℂ)) (δ ε : ℝ),
       (∀ τ, IsDensityMatrix τ ↔ τ ∈ states) ∧
-      0 < ε ∧ ε ≤ 1 / 2 ∧
+      observables.Nonempty ∧
+      (∃ B : ℝ, ∀ A ∈ observables, ∑ i, ∑ j, ‖A i j‖ ≤ B) ∧
+      0 ≤ δ ∧ 0 < ε ∧ ε ≤ 1 / 2 ∧
       S.AchievesAccuracy states observables δ ε ∧
-      (∀ n : Fin 1, ∀ ρ ∈ states, ∀ σ ∈ states,
-        traceDistance ((S.noise n).apply ρ) ((S.noise n).apply σ) ≤
-          (1 / 4 : ℝ) * obsDistinguishability observables ρ σ) ∧
+      ¬ (∃ u v : EuclideanSpace ℂ Bool, ‖u‖ = 1 ∧ ‖v‖ = 1 ∧
+        2 * δ < obsDistinguishability observables (pureState v) (pureState u)) ∧
+      BddAbove { r : ℝ | ∃ (n : Fin 1) (ρ : Matrix Bool Bool ℂ) (_ : ρ ∈ states)
+        (σ : Matrix Bool Bool ℂ) (_ : σ ∈ states),
+        0 < obsDistinguishability observables ρ σ ∧
+          r = traceDistance ((S.noise n).apply ρ) ((S.noise n).apply σ) /
+            obsDistinguishability observables ρ σ } ∧
+      0 < 2 * generalizedContraction S.noise states observables * δ ∧
+      2 * generalizedContraction S.noise states observables * δ < 1 ∧
+      generalizedContraction S.noise states observables = 1 / 4 ∧
       (1 : ℝ) < Real.logb 2 (1 / (4 * ε * (1 - ε))) /
-        Real.logb 2 (1 / (1 - 2 * (1 / 4 : ℝ) * δ) ^ 2) := by
+        Real.logb 2 (1 / (1 - 2 * generalizedContraction S.noise states observables * δ) ^ 2) := by
   let Z : Matrix Bool Bool ℂ := diagonal fun b => if b then (-1 : ℂ) else 1
   let A₀ : Matrix Bool Bool ℂ := ((1 / 2 : ℝ) : ℂ) • Z
-  let constZero : TrailingProcess Bool 1 :=
-    { numOutcomes := 1
-      povm :=
-        { effect := fun _ => 1
-          posSemidef := fun _ => Matrix.PosSemidef.one
-          sum_effect := by simp }
-      readout := fun _ => 0 }
+  let ρ₀ : Matrix Bool Bool ℂ := diagonal fun b => if b then 0 else 1
+  let σ₀ : Matrix Bool Bool ℂ := diagonal fun b => if b then 1 else 0
+  have hρ₀ : IsDensityMatrix ρ₀ :=
+    ⟨Matrix.posSemidef_diagonal_iff.mpr fun b => by cases b <;> norm_num,
+      by simp [ρ₀, trace_diagonal]⟩
+  have hσ₀ : IsDensityMatrix σ₀ :=
+    ⟨Matrix.posSemidef_diagonal_iff.mpr fun b => by cases b <;> norm_num,
+      by simp [σ₀, trace_diagonal]⟩
+  let constZeroM : POVM (Fin 1) (Fin 1 → Bool) :=
+    { effect := fun _ => 1
+      posSemidef := fun _ => Matrix.PosSemidef.one
+      sum_effect := by simp }
+  let constZero : TrailingProcess Bool 1 := TrailingProcess.ofFinitePOVM constZeroM (fun _ => 0)
   let S : QEMStrategy Bool 1 :=
-    { noise := fun _ => boolCompleteDepol, process := fun _ => constZero }
+    { noise := fun _ => prop2DephaseDepol, process := fun _ => constZero }
+  have hexpA₀ : ∀ τ : Matrix Bool Bool ℂ, IsDensityMatrix τ →
+      expVal A₀ τ = (τ false false).re - 1 / 2 := fun τ hτ => by
+    have htr : (τ false false).re + (τ true true).re = 1 := by
+      have := congrArg Complex.re hτ.trace_eq_one
+      simpa [Matrix.trace, Matrix.diag, add_comm] using this
+    have h1 : expVal A₀ τ = (1 / 2 : ℝ) * ((τ false false).re - (τ true true).re) := by
+      simp [expVal_eq_trace_re, A₀, Z, Matrix.trace, Matrix.diag, Matrix.mul_apply]; ring
+    linarith
+  have hexpA₀_bound : ∀ τ : Matrix Bool Bool ℂ, IsDensityMatrix τ → |expVal A₀ τ| ≤ 1 / 2 :=
+    fun τ hτ => by
+    have hp0 : 0 ≤ (τ false false).re :=
+      (Complex.nonneg_iff.mp (hτ.posSemidef.diag_nonneg (i := false))).1
+    have hp1 : 0 ≤ (τ true true).re :=
+      (Complex.nonneg_iff.mp (hτ.posSemidef.diag_nonneg (i := true))).1
+    have htr : (τ false false).re + (τ true true).re = 1 := by
+      have := congrArg Complex.re hτ.trace_eq_one
+      simpa [Matrix.trace, Matrix.diag, add_comm] using this
+    rw [hexpA₀ τ hτ, abs_le]
+    constructor <;> linarith
+  have hdistA₀ : ∀ ρ σ : Matrix Bool Bool ℂ, IsDensityMatrix ρ → IsDensityMatrix σ →
+      obsDistinguishability {A₀} ρ σ = |expVal A₀ ρ - expVal A₀ σ| := fun ρ σ _ _ => by
+    rw [obsDistinguishability_eq_sSup]
+    have hset : { r : ℝ | ∃ A ∈ ({A₀} : Set _), r = |expVal A ρ - expVal A σ| } =
+        {|expVal A₀ ρ - expVal A₀ σ|} := by ext r; simp
+    rw [hset, csSup_singleton]
+  have htd_eq : ∀ ρ σ : Matrix Bool Bool ℂ, IsDensityMatrix ρ → IsDensityMatrix σ →
+      traceDistance (prop2DephaseDepol.apply ρ) (prop2DephaseDepol.apply σ) =
+        (1 / 4 : ℝ) * obsDistinguishability {A₀} ρ σ := by
+    intro ρ σ hρ hσ
+    rw [prop2DephaseDepol_apply_of_density hρ, prop2DephaseDepol_apply_of_density hσ,
+      hdistA₀ ρ σ hρ hσ, hexpA₀ ρ hρ, hexpA₀ σ hσ]
+    have htrρ : (ρ false false).re + (ρ true true).re = 1 := by
+      have := congrArg Complex.re hρ.trace_eq_one
+      simpa [Matrix.trace, Matrix.diag, add_comm] using this
+    have htrσ : (σ false false).re + (σ true true).re = 1 := by
+      have := congrArg Complex.re hσ.trace_eq_one
+      simpa [Matrix.trace, Matrix.diag, add_comm] using this
+    have hρ0_im : (ρ false false).im = 0 :=
+      (Complex.nonneg_iff.mp (hρ.posSemidef.diag_nonneg (i := false))).2.symm
+    have hρ1_im : (ρ true true).im = 0 :=
+      (Complex.nonneg_iff.mp (hρ.posSemidef.diag_nonneg (i := true))).2.symm
+    have hσ0_im : (σ false false).im = 0 :=
+      (Complex.nonneg_iff.mp (hσ.posSemidef.diag_nonneg (i := false))).2.symm
+    have hσ1_im : (σ true true).im = 0 :=
+      (Complex.nonneg_iff.mp (hσ.posSemidef.diag_nonneg (i := true))).2.symm
+    set d : ℝ := (ρ false false).re - (σ false false).re
+    have hdiff : (diagonal fun b : Bool =>
+          if b then (((1 / 4 : ℝ) : ℂ) * ρ true true + ((3 / 8 : ℝ) : ℂ))
+          else (((1 / 4 : ℝ) : ℂ) * ρ false false + ((3 / 8 : ℝ) : ℂ))) -
+        (diagonal fun b : Bool =>
+          if b then (((1 / 4 : ℝ) : ℂ) * σ true true + ((3 / 8 : ℝ) : ℂ))
+          else (((1 / 4 : ℝ) : ℂ) * σ false false + ((3 / 8 : ℝ) : ℂ))) =
+        diagonal fun b : Bool =>
+          if b then ((-(1 / 4 * d) : ℝ) : ℂ) else (((1 / 4 * d) : ℝ) : ℂ) := by
+      ext a b
+      by_cases hab : a = b
+      · subst hab
+        cases a
+        · simp only [Matrix.sub_apply, Matrix.diagonal_apply_eq, Bool.false_eq_true, ↓reduceIte]
+          apply Complex.ext <;> simp [d, hρ0_im, hσ0_im]; ring
+        · simp only [Matrix.sub_apply, Matrix.diagonal_apply_eq, ↓reduceIte]
+          apply Complex.ext <;> simp [d, hρ1_im, hσ1_im]; linarith
+      · simp [hab]
+    unfold traceDistance
+    rw [hdiff]
+    have htn : (diagonal fun b : Bool =>
+        if b then ((-(1 / 4 * d) : ℝ) : ℂ) else (((1 / 4 * d) : ℝ) : ℂ)).traceNorm =
+        2 * |(1 / 4 : ℝ) * d| := by
+      have hD_eq : (diagonal fun b : Bool =>
+          if b then ((-(1 / 4 * d) : ℝ) : ℂ) else (((1 / 4 * d) : ℝ) : ℂ)) =
+          (((1 / 4 * d : ℝ) : ℂ)) • Z := by
+        ext a b; by_cases hab : a = b
+        · subst hab; cases a <;> simp [Z]
+        · simp [Matrix.diagonal_apply_ne _ hab, Z]
+      have hZZ : Zᴴ * Z = 1 := by
+        ext a b; cases a <;> cases b <;> simp [Z, Matrix.mul_apply]
+      have hZ_tn : Z.traceNorm = 2 := by
+        unfold Matrix.traceNorm
+        rw [hZZ, CFC.sqrt_one, Matrix.trace_one, Fintype.card_bool]
+        norm_num
+      rw [hD_eq, Matrix.traceNorm_smul, hZ_tn, Complex.norm_real, Real.norm_eq_abs]; ring
+    rw [htn, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 4)]
+    have hd_eq : ((ρ false false).re - 1 / 2) - ((σ false false).re - 1 / 2) = d := by
+      dsimp [d]; ring
+    rw [hd_eq]; ring
+  have hset_contr :
+      { r : ℝ | ∃ (n : Fin 1) (ρ : Matrix Bool Bool ℂ) (_ : ρ ∈ { τ | IsDensityMatrix τ })
+        (σ : Matrix Bool Bool ℂ) (_ : σ ∈ { τ | IsDensityMatrix τ }),
+        0 < obsDistinguishability {A₀} ρ σ ∧
+          r = traceDistance ((S.noise n).apply ρ) ((S.noise n).apply σ) /
+            obsDistinguishability {A₀} ρ σ } = {1 / 4} := by
+    ext r; simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨n, ρ, hρ, σ, hσ, hpos, rfl⟩
+      simp only [S]
+      rw [htd_eq ρ σ hρ hσ, mul_div_cancel_right₀ _ (ne_of_gt hpos)]
+    · rintro rfl
+      refine ⟨0, ρ₀, hρ₀, σ₀, hσ₀, ?_, ?_⟩
+      · rw [hdistA₀ ρ₀ σ₀ hρ₀ hσ₀, hexpA₀ ρ₀ hρ₀, hexpA₀ σ₀ hσ₀]; simp [ρ₀, σ₀]
+      · simp only [S]
+        have hpos : 0 < obsDistinguishability {A₀} ρ₀ σ₀ := by
+          rw [hdistA₀ ρ₀ σ₀ hρ₀ hσ₀, hexpA₀ ρ₀ hρ₀, hexpA₀ σ₀ hσ₀]; simp [ρ₀, σ₀]
+        rw [htd_eq ρ₀ σ₀ hρ₀ hσ₀, mul_div_cancel_right₀ _ (ne_of_gt hpos)]
+  have hη_eq : generalizedContraction S.noise { τ | IsDensityMatrix τ } {A₀} = 1 / 4 := by
+    rw [generalizedContraction_eq_sSup, hset_contr, csSup_singleton]
+  have hη_bdd : BddAbove { r : ℝ | ∃ (n : Fin 1) (ρ : Matrix Bool Bool ℂ)
+      (_ : ρ ∈ { τ | IsDensityMatrix τ }) (σ : Matrix Bool Bool ℂ)
+      (_ : σ ∈ { τ | IsDensityMatrix τ }),
+      0 < obsDistinguishability {A₀} ρ σ ∧
+        r = traceDistance ((S.noise n).apply ρ) ((S.noise n).apply σ) /
+          obsDistinguishability {A₀} ρ σ } := by
+    rw [hset_contr]; exact bddAbove_singleton
   refine ⟨S, { τ | IsDensityMatrix τ }, {A₀}, 1, 1 / 100,
-    fun _ => Iff.rfl, by norm_num, by norm_num, ?_, ?_, ?_⟩
+    fun _ => Iff.rfl, ⟨A₀, rfl⟩, ⟨1, fun A hA => by
+      have : A = A₀ := hA; subst this
+      simp [A₀, Z]; norm_num⟩,
+    by norm_num, by norm_num, by norm_num, ?_, ?_, hη_bdd,
+    by rw [hη_eq]; norm_num, by rw [hη_eq]; norm_num, hη_eq, ?_⟩
   · intro τ hτ A hA
     have hAA : A = A₀ := hA
     subst hAA
     have hτ_dm : IsDensityMatrix (S.distortedState τ) := S.isDensityMatrix_distortedState hτ
-    have hexp_le : |expVal A₀ τ| ≤ 1 := by
-      have h1 : expVal A₀ τ = (1 / 2 : ℝ) * ((τ false false).re - (τ true true).re) := by
-        simp [expVal_eq_trace_re, A₀, Z, Matrix.trace, Matrix.diag, Matrix.mul_apply]
-        ring
-      have h0_nn : 0 ≤ (τ false false).re :=
-        (Complex.nonneg_iff.mp (hτ.posSemidef.diag_nonneg (i := false))).1
-      have h1_nn : 0 ≤ (τ true true).re :=
-        (Complex.nonneg_iff.mp (hτ.posSemidef.diag_nonneg (i := true))).1
-      have hsum : (τ false false).re + (τ true true).re = 1 := by
-        have h := congrArg Complex.re hτ.trace_eq_one
-        simpa [Matrix.trace, Matrix.diag, add_comm] using h
-      rw [h1, abs_le]
-      constructor <;> linarith
-    rw [TrailingProcess.probWithin_eq_sum]
-    have hfilt : (Finset.univ.filter fun k : Fin constZero.numOutcomes =>
-        |expVal A₀ τ - constZero.readout k| ≤ 1) = Finset.univ := by
-      ext k; simp [constZero, hexp_le]
-    change (∑ k ∈ Finset.univ.filter (fun k : Fin constZero.numOutcomes =>
-        |expVal A₀ τ - constZero.readout k| ≤ 1), constZero.prob (S.distortedState τ) k) ≥
-      1 - 1 / 100
-    rw [hfilt, constZero.sum_prob hτ_dm]
+    have hexp_le : |expVal A₀ τ| ≤ 1 := (hexpA₀_bound τ hτ).trans (by norm_num)
+    change (1 : ℝ) - 1 / 100 ≤ constZero.probWithin (S.distortedState τ) (expVal A₀ τ) 1
+    rw [show constZero = TrailingProcess.ofFinitePOVM constZeroM (fun _ => 0) from rfl,
+      TrailingProcess.probWithin_ofFinitePOVM]
+    have hfilt : (Finset.univ.filter fun k : Fin 1 =>
+        |expVal A₀ τ - (0 : ℝ)| ≤ 1) = Finset.univ := by
+      ext k; simp [hexp_le]
+    rw [hfilt, constZeroM.sum_densityProb _, hτ_dm.trace_eq_one, Complex.one_re]
     norm_num
-  · intro n ρ hρ σ hσ
-    simp only [S]
-    rw [boolCompleteDepol_apply_of_density hρ, boolCompleteDepol_apply_of_density hσ,
-      traceDistance_self]
-    have hD_nn : 0 ≤ obsDistinguishability {A₀} ρ σ := by
-      rw [obsDistinguishability_eq_sSup]
-      have hset : { r : ℝ | ∃ A ∈ ({A₀} : Set _), r = |expVal A ρ - expVal A σ| } =
-          {|expVal A₀ ρ - expVal A₀ σ|} := by ext r; simp
-      rw [hset, csSup_singleton]
-      exact abs_nonneg _
-    linarith
-  · have hnum : 1 - 2 * (1 / 4 : ℝ) * 1 = 1 / 2 := by norm_num
+  · rintro ⟨u, v, hu, hv, hgt⟩
+    have hdu := isDensityMatrix_pureState hv
+    have hdv := isDensityMatrix_pureState hu
+    rw [hdistA₀ (pureState v) (pureState u) hdu hdv] at hgt
+    have htri : |expVal A₀ (pureState v) - expVal A₀ (pureState u)| ≤
+        |expVal A₀ (pureState v)| + |expVal A₀ (pureState u)| := abs_sub _ _
+    linarith [hexpA₀_bound (pureState v) hdu, hexpA₀_bound (pureState u) hdv]
+  · rw [hη_eq]
+    have hnum : 1 - 2 * (1 / 4 : ℝ) * 1 = 1 / 2 := by norm_num
     rw [hnum]
     have hden_eq : Real.logb 2 (1 / (1 / 2 : ℝ) ^ 2) = 2 := by
       have h4 : (1 / (1 / 2 : ℝ) ^ 2) = (2 : ℝ) ^ (2 : ℕ) := by norm_num

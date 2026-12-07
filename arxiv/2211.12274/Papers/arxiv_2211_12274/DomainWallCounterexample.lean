@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# $C^2$ Double-Well Counterexample to Soliton Prefactor Asymptotics (`arXiv:2211.12274v1`)
+# $C^2$ Double-Well Counterexample to Soliton Prefactor Asymptotics (`arXiv:2211.12274v2`)
 
 Formalization under standard Lean axioms of an explicit $C^2$ symmetric double-well potential
 $U_{\mathrm{cex}} : \mathbb{R} \to \mathbb{R}$ demonstrating that the exponential remainder

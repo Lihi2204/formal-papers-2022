@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2211_12246.Subproblem
 import TauCeti.MeasureTheory.Function.Holder
 
 /-!
-# Sensitivity Analysis and Stability Estimates (`arXiv:2211.12246v5`, Section 3.1)
+# Sensitivity Analysis and Stability Estimates (`arXiv:2211.12246v7`, Section 3.1)
 
 Perturbation identities and Hölder stability estimates for subproblem minimizers $(u_A, y_A, p_A)$
 with respect to support variations $\chi_A - \chi_B$, together with shared $L^1 \to L^p$
@@ -35,17 +35,17 @@ characteristic-difference Hölder estimates.
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 3.1:
-- `\label{lem_diff_J_final}`: `lem_diff_J_final`
-- `\label{lem_diff_uy}`: `lem_diff_uy`
-- `\label{thm_stability}`: `thm_stability`
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Section 3.1:
+- Lemma 3.1 (`top.tex:531–539`): `lem_diff_J_final`
+- Lemma 3.2 (`top.tex:573–582`): `lem_diff_uy`
+- Theorem 3.3 (`top.tex:614–622`): `thm_stability`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -121,7 +121,7 @@ lemma setIntegral_sub_eq_integral_diffChar {E : Type*} [MeasurableSpace E]
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   dsimp only [Pi.sub_apply]; ring
 
-/-- **Preliminary value difference expansion** (`\label{lem_diff_J_final}`): under `(A1)`–`(A3)`
+/-- **Preliminary value difference expansion** (Lemma 3.1, `top.tex:531–539`): under `(A1)`–`(A3)`
 and `(A6)`, for minimizers `uA` of `(P_A)` and `uB` of `(P_B)`,
 `J(A) - J(B) + 1/2 ‖y_B - y_A‖² = ∫_Ω (g(u_A) - g(u_B) + χ_A p_A (u_A - u_B) +
 (χ_A - χ_B)(β + p_A u_B))`. -/
@@ -212,7 +212,7 @@ theorem lem_diff_J_final {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
   dsimp only [yA, yB, pA, μ] at hsplit_main hg_sub hinner_eq hβ_sub hcomb1 hcomb2
   rw [hsplit_main, hg_sub, hinner_eq, hβ_sub, hcomb1, hcomb2]
 
-/-- **Monotone state and control estimate** (`\label{lem_diff_uy}`): under `(A1)`–`(A3)` and
+/-- **Monotone state and control estimate** (Lemma 3.2, `top.tex:573–582`): under `(A1)`–`(A3)` and
 $\mu$-strong convexity ($\mu \ge 0$, covering both `(A4)` and $\mu = 0$), for any minimizers `uA` of
 `(P_A)` and `uB` of `(P_B)` (without assuming `(A6)` $\beta \in L^1$),
 `μ * ‖uB - uA‖^2 + ‖yB - yA‖^2 ≤ ∫_Ω (χ_A - χ_B) * (p_A * u_B - p_B * u_A)`. -/
@@ -322,7 +322,7 @@ theorem stabilityConstK_def {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hS : HasSmoothingOperator S yd q) (μ : ℝ) :
     stabilityConstK hS μ =
       let μ' := min (μ / 2) ((μ / 2) / (‖sstarSLift hS‖ + 1) ^ 2)
-      (‖sstarSLift hS‖ + 2) * (4 * (boundP hS μ / 2 + boundM yd μ) / min 1 μ') := rfl
+      (‖sstarSLift hS‖ + 2) * (4 * (boundP hS μ / 2 + boundM yd μ) / min 1 μ') := by rfl
 
 /-- Positivity `0 < stabilityConstK hS μ` when `0 < μ`. -/
 theorem stabilityConstK_pos {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -561,9 +561,9 @@ private lemma adjoint_sub_eLpNorm_le {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fi
     _ = ‖sstarSLift hS (uA - uB)‖ := (Lp.norm_def _).symm
     _ ≤ ‖sstarSLift hS‖ * ‖uA - uB‖ := (sstarSLift hS).le_opNorm (uA - uB)
 
-/-- **Hölder stability of subproblem solutions** (`\label{thm_stability}`): under `(A1)`–`(A5)`
-(for `6 < q ≤ ∞`, with exponent `(1/2 : ℝ) - (q⁻¹).toReal`, resolving `1/q = 0` at `q = ⊤`),
-for all measurable `A, B ⊆ Ω` and minimizers `(uA, yA, pA)`, `(uB, yB, pB)`,
+/-- **Hölder stability of subproblem solutions** (Theorem 3.3, `top.tex:614–622`): under
+`(A1)`–`(A5)` (for `6 < q ≤ ∞`, with exponent `(1/2 : ℝ) - (q⁻¹).toReal`, resolving `1/q = 0` at
+`q = ⊤`), for all measurable `A, B ⊆ Ω` and minimizers `(uA, yA, pA)`, `(uB, yB, pB)`,
 `‖pA - pB‖_{L^q} + ‖uA - uB‖_{L²} + ‖yB - yA‖_Y ≤ stabilityConstK hS μ * |A ∆ B|^(1/2 - 1/q)`. -/
 theorem thm_stability {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)

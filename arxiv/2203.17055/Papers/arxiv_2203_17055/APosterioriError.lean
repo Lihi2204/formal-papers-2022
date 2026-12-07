@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Birgit Hillebrecht, Benjamin Unger,
    "Certified machine learning: A posteriori error estimation for physics-informed neural
-   networks", arXiv:2203.17055 (v1), https://arxiv.org/abs/2203.17055, DOI:
+   networks", arXiv:2203.17055 (v3), https://arxiv.org/abs/2203.17055, DOI:
    https://doi.org/10.1109/IJCNN55064.2022.9892569. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -49,13 +49,13 @@ $x(0) = x_0$:
 
 ## Source correspondence
 
-- `arXiv:2203.17055v1` (`HilU22.tex`), Sections II–III (`eq::flow_map`, `thm::core_result`,
+- `arXiv:2203.17055v3` (`HilU22.tex`), Sections II–III (`eq::flow_map`, `thm::core_result`,
   `eq::fund_lemma_stat`, Remark 3.2, `thm::linear_rhs`, `eq::ode_errorDynamics`,
   `eq::improvedErrLinear`, `eq::spectral_abscissa`, lines 151–276).
 
 ## Formalization Notes
 
-- In `arXiv:2203.17055v1` (`HilU22.tex`), `eq::ode_errorDynamics` (line 254) and the subsequent
+- In `arXiv:2203.17055v3` (`HilU22.tex`), `eq::ode_errorDynamics` (line 254) and the subsequent
   variation-of-constants display (line 260) write $+ \mathcal{R}_{\hat{\varphi}}(t)$ instead of
   $- \mathcal{R}_{\hat{\varphi}}(t)$. Since $e(t) = x(t) - \hat{x}(t)$ (`eq::ml_error`) and
   $\mathcal{R}_{\hat{\varphi}}(t) = \dot{\hat{x}}(t) - f(t, \hat{x}(t))$ (`eq::residual`),

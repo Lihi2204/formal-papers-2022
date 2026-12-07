@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Positivity
 
 This module proves Property B and the main w.h.p. small-set edge expansion theorems for
 $G_{k\text{-out}}(n)$ from Deepak Bal, Alan Frieze, and Paweł Prałat, *Rainbow spanning trees
-in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`):
+in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `expansion_small_sets_whp`: for every fixed $k \ge 2$, w.h.p. in $G_{k\text{-out}}(n)$,
   every $1 \le m \le m_0(n, k)$ and every $U \subseteq [n]$ with $9m \le |U| \le n / 2$

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -36,7 +36,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 Downsampled 1D and 2D spatial Unitary Extension Principle (UEP) identities and the periodized
 two-scale framelet telescoping identity relating scale-$m$ and scale-$(m+1)$ cardinal B-spline
 quasi-affine expansions on $[0, 1)^2$ for Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang,
-*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416`), proved
+*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416v1`), proved
 under standard Lean axioms.
 
 ## Main declarations

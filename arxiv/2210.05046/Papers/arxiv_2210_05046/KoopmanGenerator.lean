@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darshan Gadginmath, Vishaal Krishnan,
    Fabio Pasqualetti, "Data-Driven Feedback Linearization using the Koopman Generator",
-   arXiv:2210.05046 (v1), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
+   arXiv:2210.05046 (v2), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 /-!
 # Koopman Generator Equivalence, Brunovsky Normal Form, and Input-Output Example
 
-This module formalizes Section II of `arXiv:2210.05046v1` under standard Lean axioms, covering
+This module formalizes Section II of `arXiv:2210.05046v2` under standard Lean axioms, covering
 the equivalence between the Lie derivative and the `L²` infinitesimal generator of the Koopman
 semigroup, the model-based feedback-linearizing transformation into controllable/observable
 Brunovsky canonical form, and the three-dimensional nonlinear example illustrating input-output
@@ -33,45 +33,45 @@ versus full-state feedback linearizability.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.05046».hasDerivWithinAt_koopmanOp_zero`,
-  `Papers.«arxiv-2210.05046».tendsto_koopmanOp_diffQuotient_lieDeriv`: pointwise right-hand
+* `Papers.arxiv_2210_05046.hasDerivWithinAt_koopmanOp_zero`,
+  `Papers.arxiv_2210_05046.tendsto_koopmanOp_diffQuotient_lieDeriv`: pointwise right-hand
   differentiability of the Koopman composition family at `t = 0` with derivative `lieDeriv f φ`.
-* `Papers.«arxiv-2210.05046».lieDeriv_ae_eq_of_hasKoopmanGeneratorL2`: almost-everywhere
+* `Papers.arxiv_2210_05046.lieDeriv_ae_eq_of_hasKoopmanGeneratorL2`: almost-everywhere
   agreement between `lieDeriv f φ` and any `L²(X)` Koopman generator `Lφ` on an open set `X`.
-* `Papers.«arxiv-2210.05046».hasKoopmanGeneratorL2_lieDeriv_of_lipschitzOnWith`,
-  `Papers.«arxiv-2210.05046».hasKoopmanGeneratorL2_iff_ae_eq_lieDeriv`: existence and complete
+* `Papers.arxiv_2210_05046.hasKoopmanGeneratorL2_lieDeriv_of_lipschitzOnWith`,
+  `Papers.arxiv_2210_05046.hasKoopmanGeneratorL2_iff_ae_eq_lieDeriv`: existence and complete
   `L²(X)` characterization of the Koopman generator for a Lipschitz vector field on a bounded
   open state domain `X`.
-* `Papers.«arxiv-2210.05046».lieDeriv_linearComb_left`: `C⁰`-module linearity of `lieDeriv` in
+* `Papers.arxiv_2210_05046.lieDeriv_linearComb_left`: `C⁰`-module linearity of `lieDeriv` in
   functional linear combinations of vector fields.
-* `Papers.«arxiv-2210.05046».hasDerivAt_stateTransform_eq_brunovsky`,
-  `Papers.«arxiv-2210.05046».isControllable_brunovsky`,
-  `Papers.«arxiv-2210.05046».brunovskyC`,
-  `Papers.«arxiv-2210.05046».isObservable_brunovsky`: feedback linearization into Brunovsky
+* `Papers.arxiv_2210_05046.hasDerivAt_stateTransform_eq_brunovsky`,
+  `Papers.arxiv_2210_05046.isControllable_brunovsky`,
+  `Papers.arxiv_2210_05046.brunovskyC`,
+  `Papers.arxiv_2210_05046.isObservable_brunovsky`: feedback linearization into Brunovsky
   normal form together with controllability and observability of the canonical pair.
-* `Papers.«arxiv-2210.05046».example1F`, `Papers.«arxiv-2210.05046».example1G`,
-  `Papers.«arxiv-2210.05046».example1Output`,
-  `Papers.«arxiv-2210.05046».adVecField_example1_one`,
-  `Papers.«arxiv-2210.05046».adVecField_example1_eq_zero_of_two_le`,
-  `Papers.«arxiv-2210.05046».lieBracket_example1G_adVecField_one`,
-  `Papers.«arxiv-2210.05046».example1_lieBracket_mem_span`,
-  `Papers.«arxiv-2210.05046».example1_rank_eq_one_on_x2_axis`,
-  `Papers.«arxiv-2210.05046».example1_rank_ne_two_at_e2`,
-  `Papers.«arxiv-2210.05046».example1_finrank_span_eq_two_iff`,
-  `Papers.«arxiv-2210.05046».example1_finrank_all_adVecField_le_two`,
-  `Papers.«arxiv-2210.05046».example1_finrank_all_adVecField_lt_finrank`,
-  `Papers.«arxiv-2210.05046».example1_hasRelativeDegreeOn_two`: complete Lie-algebraic and
+* `Papers.arxiv_2210_05046.example1F`, `Papers.arxiv_2210_05046.example1G`,
+  `Papers.arxiv_2210_05046.example1Output`,
+  `Papers.arxiv_2210_05046.adVecField_example1_one`,
+  `Papers.arxiv_2210_05046.adVecField_example1_eq_zero_of_two_le`,
+  `Papers.arxiv_2210_05046.lieBracket_example1G_adVecField_one`,
+  `Papers.arxiv_2210_05046.example1_lieBracket_mem_span`,
+  `Papers.arxiv_2210_05046.example1_rank_eq_one_on_x2_axis`,
+  `Papers.arxiv_2210_05046.example1_rank_ne_two_at_e2`,
+  `Papers.arxiv_2210_05046.example1_finrank_span_eq_two_iff`,
+  `Papers.arxiv_2210_05046.example1_finrank_all_adVecField_le_two`,
+  `Papers.arxiv_2210_05046.example1_finrank_all_adVecField_lt_finrank`,
+  `Papers.arxiv_2210_05046.example1_hasRelativeDegreeOn_two`: complete Lie-algebraic and
   relative-degree analysis of the three-dimensional nonlinear example.
 
 ## Source correspondence
 
-* `main_2.tex` (`arXiv:2210.05046v1`):
-  - Subsection II-A (`\label{lemma:Koopman-lieder}`, lines 421–526):
+* `main_2.tex` (`arXiv:2210.05046v2`):
+  - Subsection II-A (Lemma 2.1, lines 421–526):
     `hasDerivWithinAt_koopmanOp_zero`, `tendsto_koopmanOp_diffQuotient_lieDeriv`,
     `lieDeriv_ae_eq_of_hasKoopmanGeneratorL2`,
     `hasKoopmanGeneratorL2_lieDeriv_of_lipschitzOnWith`,
     `hasKoopmanGeneratorL2_iff_ae_eq_lieDeriv`, `lieDeriv_linearComb_left`.
-  - Subsection II-B (`\label{eqn:FL-transform}`, `\label{eqn:lin-sys-FL}`, lines 527–569):
+  - Subsection II-B (Eqs. (2)–(3), lines 527–569):
     `hasDerivAt_stateTransform_eq_brunovsky`, `isControllable_brunovsky`, `brunovskyC`,
     `isObservable_brunovsky`.
   - Subsection II-B Example 1 (lines 571–580): `example1F`, `example1G`, `example1Output`,
@@ -83,7 +83,7 @@ versus full-state feedback linearizability.
 
 ## Formalization notes
 
-* Line 579 of `main_2.tex` (`arXiv:2210.05046v1`) asserts that the distribution
+* Line 579 of `main_2.tex` (`arXiv:2210.05046v2`) asserts that the distribution
   `Δ(x) = span {g(x), ad_f g(x)}` in Example 1 has rank `2` for all `x ∈ ℝ³`. Along the entire
   `x₂`-axis `x = (0, s, 0)`, `g(x) = (0, -2s, 0) = -s • (0, 2, 0) = -s • ad_f g(x)`, so
   `dim Δ(x) = 1` (`example1_rank_eq_one_on_x2_axis`, `example1_rank_ne_two_at_e2`); rank `2`

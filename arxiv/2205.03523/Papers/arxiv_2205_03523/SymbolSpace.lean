@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalizes the bivariate symbol space $\Psi$, its projective integral norm $\|\cdot\|_\Psi$,
 the integral-transform norm bounds and forward-kernel counterexample, and the uniformly
 equicontinuous symbol subspace $\Psi_U$ with Lipschitz smoothing approximation for
-parametrization double tensor integrals (`arXiv:2205.03523v2`).
+parametrization double tensor integrals (`arXiv:2205.03523v1`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ parametrization double tensor integrals (`arXiv:2205.03523v2`).
 ## Formalization Notes
 
 * In `thm:bound for psi norm` (`eq1:thm:bound for psi norm`, line 380, and step $\le_3$ on
-  line 395 of `arXiv:2205.03523v2`), the forward transform kernel $K(s, t)$ satisfying
+  line 395 of `arXiv:2205.03523v1`), the forward transform kernel $K(s, t)$ satisfying
   $g(t) = \int_{\mathbb{R}} K(s, t) \tilde{g}(s)\,ds$ is used in place of an inverse transform
   kernel when bounding $\|\tilde{g}\|_{L^1}$ by $\|g\|_\infty$. Scaling $K$ by $1/10$ and
   $\tilde{g}$ by $10$ on $[-1, 1]$ leaves $g(t) = 2$ and $\psi \equiv 2$ unchanged while reducing

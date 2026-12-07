@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 Constant-stepsize forward-reflected-anchored-backward splitting method and its boundedness and
 strong convergence to $P_{\mathrm{zer}(S + T)}(\hat{v})$ under standard Lean axioms in Izuchukwu,
-Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`, `IRST.tex`):
+Reich, Shehu, and Taiwo (`arXiv:2208.06871v1`, `IRST.tex`):
 
 1. **Constant-stepsize anchored FRB state and iterate sequence**:
    `constStepAnchoredFRBState` and `constStepAnchoredFRBSeq`, with definitional and
@@ -57,7 +57,7 @@ Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`, `IRST.tex`):
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`):
 - Algorithm 3.6 (`IRST.tex:393-399`, constant-stepsize anchored FRB splitting iteration):
   `constStepAnchoredFRBState`, `constStepAnchoredFRBState_def`, `constStepAnchoredFRBState_zero`,
   `constStepAnchoredFRBState_succ`, `constStepAnchoredFRBSeq`, `constStepAnchoredFRBSeq_def`,
@@ -71,7 +71,7 @@ Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
 
 ## Formalization Notes
 
-In Remark 3.7 (`IRST.tex:403-405` of `arXiv:2208.06871v4`), the anchoring conditions
+In Remark 3.7 (`IRST.tex:403-405` of `arXiv:2208.06871v1`), the anchoring conditions
 $\lim_{n \to \infty} \sigma_n = 0$ and $\sum_{n=1}^\infty \sigma_n = \infty$ from Lemma 3.4
 (`IRST.tex:227-228`) and Theorem 3.5 (`IRST.tex:306-307`) are omitted from the literal statement
 (left implicit in the reference to those arguments); they are stated explicitly in

@@ -27,11 +27,11 @@ public import Papers.arxiv_2206_08803.LinearUpwindReduction
 public import Papers.arxiv_2206_08803.MinmodReconstruction
 
 /-!
-# Local Characteristic Decomposition Based Central-Upwind Scheme (`arXiv:2206.08803v1`)
+# Local Characteristic Decomposition Based Central-Upwind Scheme (`arXiv:2206.08803v2`)
 
 Umbrella module re-exporting all seven formalization modules for Alina Chertock, Shaoshuai Chu,
 Michael Herty, Alexander Kurganov, and Mária Lukáčová-Medviďová, *Local Characteristic
-Decomposition Based Central-Upwind Scheme* (`arXiv:2206.08803v1`,
+Decomposition Based Central-Upwind Scheme* (`arXiv:2206.08803v2`,
 DOI `10.1016/j.jcp.2022.111718`), proved unconditionally under standard Lean axioms.
 
 ## Main declarations
@@ -68,7 +68,7 @@ DOI `10.1016/j.jcp.2022.111718`), proved unconditionally under standard Lean axi
 
 ## Formalization notes
 
-- Section 5 of `Chertock-Chu-Herty-Kurganov-Lukacova.tex` (`arXiv:2206.08803v1`)
+- Section 5 of `Chertock-Chu-Herty-Kurganov-Lukacova.tex` (`arXiv:2206.08803v2`)
   consists of empirical 1-D and 2-D numerical experiments and is outside the deductive theorem
   scope of the formalization.
 - Four minor notation and sign discrepancies in the compiled source are documented in the leaf

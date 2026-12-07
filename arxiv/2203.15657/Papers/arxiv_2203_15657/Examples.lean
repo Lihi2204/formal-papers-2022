@@ -39,13 +39,16 @@ This module formalizes all concrete worked examples and parameter tables in
    (`example_H3_12`, `example_H3_21`).
 4. **Nine equivalent starting matrices for $p = 3$ (Section 4)**: characterization and cardinality
    $9$ of the set $S = \{(1 + 3x, 2 + 3y) : x, y \in \mathbb{Z}_3\} \subset \mathbb{Z}_9^2$,
-   permutation equivalence of all $9$ resulting codes $H_{3, a}^{1, 1}$, and invariance under
-   permuting coordinates of $a$ (`example_section4_S`).
+   pairwise distinctness of the $9$ starting matrices $A_{3, a}^{1, 1}$, permutation equivalence
+   of all $9$ resulting codes $H_{3, a}^{1, 1}$, invariance under permuting coordinates of $a$,
+   refutation of the claim that $9$ distinct additive codes arise, and sharp classification into
+   $3$ distinct additive codes (`example_section4_S`, `example_section4_S_genMatrices`,
+   `not_pairwise_ne_ghAdditiveCodeWith_section4_S`, `example_section4_S_distinct_additiveCodes`).
 5. **Non-linearity witness for $H_3^{1, 1}$ (Section 5)**: explicit sum
    $\Phi(0, 1, 2 \mid 1, 2) + \Phi(0, 2, 1 \mid 2, 4) =
    (0, 0, 0, 0, 0, 0, 1, 1, 1) \notin H_3^{1, 1}$
    (`example_H3_11_nonlinear_witness`).
-6. **Rank, kernel dimension, and Table 1 comparison (Section 6, )**:
+6. **Rank, kernel dimension, and Table 1 comparison (Section 6, Table 1)**:
    exact parameters $(r, k) = (4, 2)$ for $H_3^{1, 1}$ (`example_H3_11_rank_and_kernelDim`),
    construction of the $(0, 3; 1, 1)$ $\mathbb{Z}_9$-linear GH code with $(r, k) = (3, 3)$ and
    proof of its non-equivalence to $H_3^{1, 1}$ (`example_z9_0_3_1_1_not_equiv_H3_11`), and
@@ -56,7 +59,9 @@ This module formalizes all concrete worked examples and parameter tables in
 
 * `example_A3_11`, `example_A3_12`, `example_A3_21`.
 * `ghMatrixH3_3`, `ghMatrixH3_3_def`, `example_H3_11_ghMatrix`, `example_H3_12`, `example_H3_21`.
-* `ternaryValidTuples`, `ternaryValidTuples_def`, `example_section4_S`.
+* `ternaryValidTuples`, `ternaryValidTuples_def`, `example_section4_S`,
+  `example_section4_S_genMatrices`, `not_pairwise_ne_ghAdditiveCodeWith_section4_S`,
+  `example_section4_S_distinct_additiveCodes`.
 * `example_H3_11_nonlinear_witness`.
 * `example_H3_11_rank_and_kernelDim`, `z9LinearCode_0_3_1_1`, `z9LinearCode_0_3_1_1_def`,
   `example_z9_0_3_1_1_not_equiv_H3_11`, `table1_ternary_types_and_kernelDims`.
@@ -64,18 +69,25 @@ This module formalizes all concrete worked examples and parameter tables in
 ## Source correspondence
 
 * `arXiv:2203.15657v1`:
-  * Section 3: `example_A3_11`, `example_A3_12`, `example_A3_21`.
-  * Section 3: `ghMatrixH3_3`, `example_H3_11_ghMatrix`.
-  * Section 3 (Examples on p. 6): `example_H3_12`, `example_H3_21`.
-  * Section 4 (Example on p. 7): `ternaryValidTuples`, `example_section4_S`.
-  * Section 5 (Example 1 on p. 8): `example_H3_11_nonlinear_witness`.
-  * Section 6 (, Table ):
+  * Section 3 (Example 3.1): `example_A3_11`, `example_A3_12`, `example_A3_21`.
+  * Section 3 (Example 3.2): `ghMatrixH3_3`, `example_H3_11_ghMatrix`.
+  * Section 3 (Examples 3.3 and 3.4, `main.tex:455-462`): `example_H3_12`, `example_H3_21`.
+  * Section 4 (Example 4.1, `main.tex:528-538`): `ternaryValidTuples`, `example_section4_S`,
+    `example_section4_S_genMatrices`, `not_pairwise_ne_ghAdditiveCodeWith_section4_S`,
+    `example_section4_S_distinct_additiveCodes`.
+  * Section 5 (Example 5.1, `main.tex:550-552`): `example_H3_11_nonlinear_witness`.
+  * Section 6 (Table 1, `main.tex:588-633`):
     `example_H3_11_rank_and_kernelDim`, `z9LinearCode_0_3_1_1`,
     `example_z9_0_3_1_1_not_equiv_H3_11`, `table1_ternary_types_and_kernelDims`.
 
 ## Formalization Notes
 
-None.
+* Section 4, Example 4.1 (`main.tex:537`): the paper remarks that the $9$ starting matrices
+  $A_{3, a}^{1, 1}$ ($a \in S$) generate $9$ different $\mathbb{Z}_3\mathbb{Z}_9$-additive codes.
+  While the $9$ generator matrices are pairwise distinct (`example_section4_S_genMatrices`),
+  scaling by $4, 7 \in \mathbb{Z}_9^\times$ preserves the $\mathbb{Z}_3$-coordinates, so $S$
+  yields only $3$ distinct additive codes (`not_pairwise_ne_ghAdditiveCodeWith_section4_S`,
+  `example_section4_S_distinct_additiveCodes`).
 -/
 
 public section
@@ -361,12 +373,13 @@ theorem example_A3_21 :
 
 end GeneratorMatrixExamples
 
-/-! ### 2. Section 3 code examples (, $H_3^{1, 2}$, $H_3^{2, 1}$) -/
+/-! ### 2. Section 3 code examples (Example 3.2, $H_3^{1, 2}$, $H_3^{2, 1}$) -/
 
 section TernaryCodeExamples
 
 /-- The explicit $9 \times 9$ generalized Hadamard matrix $H(3, 3)$ over $\mathbb{Z}_3$ from
-Example  (`arXiv:2203.15657v1`). -/
+Example 3.2 (`arXiv:2203.15657v1`, `main.tex:406-422`). -/
+@[nolint defsWithUnderscore]
 def ghMatrixH3_3 : Matrix (Fin 9) (Fin 9) (ZMod 3) :=
   ![![0, 0, 0, 0, 0, 0, 0, 0, 0],
     ![0, 1, 2, 0, 1, 2, 0, 2, 1],
@@ -738,6 +751,236 @@ theorem example_section4_S :
       rw [hswap]; exact (hvalid a ha).comp_perm (Equiv.swap 0 1)
     exact ⟨hval, arePermEquivCodes_ghLinearCodeWith 1 1 hval le_rfl le_rfl⟩
 
+private lemma ghAdditiveCodeWith_3_1_1_eq_of_scale {a b : Fin 2 → ZMod 9} (k : ZMod 9)
+    (hk_unit : IsUnit k) (hk_mod : k.val % 3 = 1) (hb : b = fun j ↦ k * a j) :
+    ghAdditiveCodeWith 3 1 1 b = ghAdditiveCodeWith 3 1 1 a := by
+  have heq : ∀ (c : ZMod 9) (d : ZMod 3),
+      rowComboHomWith 1 1 b le_rfl le_rfl (fun _ ↦ c, fun _ ↦ d) =
+        rowComboHomWith 1 1 a le_rfl le_rfl (fun _ ↦ k * c, fun _ ↦ d) := by
+    intro c d
+    ext col
+    · rw [rowComboHomWith_fst, rowComboHomWith_fst, Finset.univ_unique, Fin.default_eq_zero,
+        Finset.sum_singleton, Finset.sum_singleton, Finset.sum_singleton, Finset.sum_singleton]
+      have hkc : (((k * c).val : ZMod 3)) = (c.val : ZMod 3) := by
+        have h1 : (k.val * c.val) % 3 = c.val % 3 := by
+          rw [Nat.mul_mod, hk_mod, one_mul, Nat.mod_mod]
+        have h2 : ((k * c).val : ℕ) % 3 = c.val % 3 := by
+          rw [ZMod.val_mul, Nat.mod_mod_of_dvd _ (by decide : 3 ∣ 9), h1]
+        rw [← ZMod.natCast_mod _ 3, h2, ZMod.natCast_mod]
+      rw [hkc]
+      simp [genMatrixLeftWith_one_one, baseLeftMatrix_apply]
+    · rw [rowComboHomWith_snd, rowComboHomWith_snd, Finset.univ_unique, Fin.default_eq_zero,
+        Finset.sum_singleton, Finset.sum_singleton, Finset.sum_singleton, Finset.sum_singleton]
+      simp only [Fin.val_zero, ↓reduceIte, genMatrixRightWith_one_one,
+        baseRightMatrix_apply, hb, show (0 + 1 = 0) ↔ False by decide]
+      ring
+  obtain ⟨u, rfl⟩ := hk_unit
+  rw [← range_rowComboHomWith (p := 3) 1 1 b le_rfl le_rfl,
+    ← range_rowComboHomWith (p := 3) 1 1 a le_rfl le_rfl]
+  ext w
+  simp only [AddMonoidHom.mem_range]
+  constructor
+  · rintro ⟨cd, rfl⟩
+    refine ⟨(fun _ ↦ (u : ZMod 9) * cd.1 0, cd.2), ?_⟩
+    have hcd_eq : cd = (fun _ ↦ cd.1 0, fun _ ↦ cd.2 0) :=
+      Prod.ext (funext fun i ↦ by fin_cases i; rfl) (funext fun i ↦ by fin_cases i; rfl)
+    calc rowComboHomWith 1 1 a le_rfl le_rfl (fun _ ↦ (u : ZMod 9) * (fun _ ↦ cd.1 0) 0, cd.2)
+        = rowComboHomWith 1 1 a le_rfl le_rfl (fun _ ↦ (u : ZMod 9) * cd.1 0, fun _ ↦ cd.2 0) := by
+            congr 1; ext i <;> (fin_cases i; rfl)
+      _ = rowComboHomWith 1 1 b le_rfl le_rfl (fun _ ↦ cd.1 0, fun _ ↦ cd.2 0) :=
+            (heq (cd.1 0) (cd.2 0)).symm
+      _ = rowComboHomWith 1 1 b le_rfl le_rfl cd := by rw [← hcd_eq]
+  · rintro ⟨cd, rfl⟩
+    refine ⟨(fun _ ↦ (u⁻¹ : ZMod 9) * cd.1 0, cd.2), ?_⟩
+    have hcd_eq : cd = (fun _ ↦ cd.1 0, fun _ ↦ cd.2 0) :=
+      Prod.ext (funext fun i ↦ by fin_cases i; rfl) (funext fun i ↦ by fin_cases i; rfl)
+    have hmul : (fun _ : Fin 1 ↦ (u : ZMod 9) * ((u⁻¹ : ZMod 9) * cd.1 0)) = fun _ ↦ cd.1 0 := by
+      ext _; simp [← mul_assoc]
+    calc rowComboHomWith 1 1 b le_rfl le_rfl (fun _ ↦ (u⁻¹ : ZMod 9) * (fun _ ↦ cd.1 0) 0, cd.2)
+        = rowComboHomWith 1 1 b le_rfl le_rfl
+            (fun _ ↦ (u⁻¹ : ZMod 9) * cd.1 0, fun _ ↦ cd.2 0) := by
+            congr 1; ext i <;> (fin_cases i; rfl)
+      _ = rowComboHomWith 1 1 a le_rfl le_rfl
+            (fun _ ↦ (u : ZMod 9) * ((u⁻¹ : ZMod 9) * cd.1 0), fun _ ↦ cd.2 0) :=
+            heq ((u⁻¹ : ZMod 9) * cd.1 0) (cd.2 0)
+      _ = rowComboHomWith 1 1 a le_rfl le_rfl cd := by
+            rw [hmul, ← hcd_eq]
+
+private lemma ghAdditiveCodeWith_3_1_1_mem_tuples (x y : ZMod 3) :
+    ![1 + 3 * (x.val : ZMod 9), 2 + 3 * (y.val : ZMod 9)] ∈ ternaryValidTuples :=
+  ⟨x, y, rfl⟩
+
+private lemma genRowWith_3_1_1_not_mem {a b : Fin 2 → ZMod 9}
+    (hnot : ∀ (c : ZMod 9) (d : ZMod 3),
+      rowComboHomWith 1 1 b le_rfl le_rfl (fun _ ↦ c, fun _ ↦ d) ≠ genRowWith 3 1 1 a 1) :
+    ghAdditiveCodeWith 3 1 1 a ≠ ghAdditiveCodeWith 3 1 1 b := by
+  intro heq
+  have hmem : genRowWith 3 1 1 a 1 ∈ ghAdditiveCodeWith 3 1 1 b := by
+    rw [← heq]; exact genRowWith_mem_ghAdditiveCodeWith 3 1 1 a 1
+  rw [← range_rowComboHomWith (p := 3) 1 1 b le_rfl le_rfl, AddMonoidHom.mem_range] at hmem
+  obtain ⟨cd, hcd⟩ := hmem
+  have hcd_eq : cd = (fun _ ↦ cd.1 0, fun _ ↦ cd.2 0) :=
+    Prod.ext (funext fun i ↦ by fin_cases i; rfl) (funext fun i ↦ by fin_cases i; rfl)
+  rw [hcd_eq] at hcd
+  exact hnot (cd.1 0) (cd.2 0) hcd
+
+/-- Formal counterexample to the distinctness subclause of Example 4.1 (`arXiv:2203.15657v1`,
+Section 4, `main.tex:537`): although the $9$ starting tuples $a \in S$ produce $9$ distinct
+generator matrices $A_{3, a}^{1, 1}$, they do not generate $9$ pairwise distinct
+$\mathbb{Z}_3\mathbb{Z}_9$-additive codes $\mathcal{H}_{3, a}^{1, 1}$; for example,
+$a = (1, 2)$ and $a' = (4, 8)$ generate the exact same additive code because
+$(0, 1, 2 \mid 4, 8) = 4(0, 1, 2 \mid 1, 2)$ with $4 \in \mathbb{Z}_9^\times$. -/
+theorem not_pairwise_ne_ghAdditiveCodeWith_section4_S :
+    ghAdditiveCodeWith 3 1 1 ![1, 2] = ghAdditiveCodeWith 3 1 1 ![4, 8] ∧
+      (![1, 2] : Fin 2 → ZMod 9) ∈ ternaryValidTuples ∧
+      (![4, 8] : Fin 2 → ZMod 9) ∈ ternaryValidTuples ∧
+      (![1, 2] : Fin 2 → ZMod 9) ≠ ![4, 8] ∧
+      ¬ Set.Pairwise ternaryValidTuples
+        (fun a b ↦ ghAdditiveCodeWith 3 1 1 a ≠ ghAdditiveCodeWith 3 1 1 b) := by
+  have heq48 : ghAdditiveCodeWith 3 1 1 ![4, 8] = ghAdditiveCodeWith 3 1 1 ![1, 2] :=
+    ghAdditiveCodeWith_3_1_1_eq_of_scale 4 ⟨⟨4, 7, by decide, by decide⟩, rfl⟩ (by decide)
+      (by ext j; fin_cases j <;> decide)
+  have ha12 : (![1, 2] : Fin 2 → ZMod 9) ∈ ternaryValidTuples :=
+    ⟨0, 0, by ext j; fin_cases j <;> decide⟩
+  have ha48 : (![4, 8] : Fin 2 → ZMod 9) ∈ ternaryValidTuples :=
+    ⟨1, 2, by ext j; fin_cases j <;> decide⟩
+  have hne : (![1, 2] : Fin 2 → ZMod 9) ≠ ![4, 8] := by
+    intro h; exact absurd (congrFun h 0) (by decide)
+  refine ⟨heq48.symm, ha12, ha48, hne, fun hp ↦ hp ha12 ha48 hne heq48.symm⟩
+
+/-- Sharp classification of the $\mathbb{Z}_3\mathbb{Z}_9$-additive codes in Example 4.1
+(`arXiv:2203.15657v1`, Section 4, `main.tex:528-538`): the $9$ starting matrices $A_{3, a}^{1, 1}$
+($a \in S$) generate exactly $3$ distinct $\mathbb{Z}_3\mathbb{Z}_9$-additive codes, represented by
+$a = (1, 2), (1, 5), (1, 8)$ (each shared by a $3$-element scaling coset
+$\{(a_1, a_2), (a_1 + 3, a_2 + 6), (a_1 + 6, a_2 + 3)\}$). -/
+theorem example_section4_S_distinct_additiveCodes :
+    {C : ZpZp2AdditiveCode 3 (alpha1 3 1 1) (alpha2 3 1 1) |
+        ∃ a ∈ ternaryValidTuples, C = ghAdditiveCodeWith 3 1 1 a} =
+      {ghAdditiveCodeWith 3 1 1 ![1, 2],
+        ghAdditiveCodeWith 3 1 1 ![1, 5],
+        ghAdditiveCodeWith 3 1 1 ![1, 8]} ∧
+      ghAdditiveCodeWith 3 1 1 ![1, 2] ≠ ghAdditiveCodeWith 3 1 1 ![1, 5] ∧
+      ghAdditiveCodeWith 3 1 1 ![1, 2] ≠ ghAdditiveCodeWith 3 1 1 ![1, 8] ∧
+      ghAdditiveCodeWith 3 1 1 ![1, 5] ≠ ghAdditiveCodeWith 3 1 1 ![1, 8] ∧
+      Nat.card {C : ZpZp2AdditiveCode 3 (alpha1 3 1 1) (alpha2 3 1 1) |
+        ∃ a ∈ ternaryValidTuples, C = ghAdditiveCodeWith 3 1 1 a} = 3 := by
+  have hu4 : IsUnit (4 : ZMod 9) := ⟨⟨4, 7, by decide, by decide⟩, rfl⟩
+  have hu7 : IsUnit (7 : ZMod 9) := ⟨⟨7, 4, by decide, by decide⟩, rfl⟩
+  have h12_mem : (![1, 2] : Fin 2 → ZMod 9) ∈ ternaryValidTuples :=
+    ⟨0, 0, by ext j; fin_cases j <;> decide⟩
+  have h15_mem : (![1, 5] : Fin 2 → ZMod 9) ∈ ternaryValidTuples :=
+    ⟨0, 1, by ext j; fin_cases j <;> decide⟩
+  have h18_mem : (![1, 8] : Fin 2 → ZMod 9) ∈ ternaryValidTuples :=
+    ⟨0, 2, by ext j; fin_cases j <;> decide⟩
+  have hset :
+      {C : ZpZp2AdditiveCode 3 (alpha1 3 1 1) (alpha2 3 1 1) |
+          ∃ a ∈ ternaryValidTuples, C = ghAdditiveCodeWith 3 1 1 a} =
+        {ghAdditiveCodeWith 3 1 1 ![1, 2],
+          ghAdditiveCodeWith 3 1 1 ![1, 5],
+          ghAdditiveCodeWith 3 1 1 ![1, 8]} := by
+    ext C
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨a, ⟨x, y, rfl⟩, rfl⟩
+      fin_cases x <;> fin_cases y
+      · left; rfl
+      · right; left; rfl
+      · right; right; rfl
+      · right; left
+        exact ghAdditiveCodeWith_3_1_1_eq_of_scale 4 hu4 (by decide)
+          (by ext j; fin_cases j <;> decide)
+      · right; right
+        exact ghAdditiveCodeWith_3_1_1_eq_of_scale 4 hu4 (by decide)
+          (by ext j; fin_cases j <;> decide)
+      · left
+        exact ghAdditiveCodeWith_3_1_1_eq_of_scale 4 hu4 (by decide)
+          (by ext j; fin_cases j <;> decide)
+      · right; right
+        exact ghAdditiveCodeWith_3_1_1_eq_of_scale 7 hu7 (by decide)
+          (by ext j; fin_cases j <;> decide)
+      · left
+        exact ghAdditiveCodeWith_3_1_1_eq_of_scale 7 hu7 (by decide)
+          (by ext j; fin_cases j <;> decide)
+      · right; left
+        exact ghAdditiveCodeWith_3_1_1_eq_of_scale 7 hu7 (by decide)
+          (by ext j; fin_cases j <;> decide)
+    · rintro (rfl | rfl | rfl)
+      · exact ⟨![1, 2], h12_mem, rfl⟩
+      · exact ⟨![1, 5], h15_mem, rfl⟩
+      · exact ⟨![1, 8], h18_mem, rfl⟩
+  have hne_of_snd1 {x y : ZMod 9} (hxy : x ≠ y) :
+      ghAdditiveCodeWith 3 1 1 ![1, x] ≠ ghAdditiveCodeWith 3 1 1 ![1, y] := by
+    refine genRowWith_3_1_1_not_mem fun c d h ↦ ?_
+    have hL0 := congrFun (congrArg Prod.fst h) ⟨0, by rw [alpha1_one_one]; decide⟩
+    have hR0 := congrFun (congrArg Prod.snd h) ⟨0, by rw [alpha2_one_one]; decide⟩
+    have hR1 := congrFun (congrArg Prod.snd h) ⟨1, by rw [alpha2_one_one]; decide⟩
+    simp only [rowComboHomWith_fst, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
+      genRowWith_fst, genMatrixLeftWith_one_one, baseLeftMatrix_apply, Fin.val_zero, Fin.val_one,
+      Nat.one_ne_zero, ↓reduceIte, mul_zero, mul_one, zero_add, Nat.cast_zero] at hL0
+    simp only [rowComboHomWith_snd, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
+      genRowWith_snd, genMatrixRightWith_one_one, baseRightMatrix_apply, Fin.val_zero, Fin.val_one,
+      Nat.one_ne_zero, ↓reduceIte, finCongr_apply] at hR0 hR1
+    have hd0 : d = 0 := hL0
+    rw [hd0, ZMod.val_zero, Nat.cast_zero, zero_mul, add_zero] at hR0 hR1
+    have hc1 : c = 1 := by simpa using hR0
+    rw [hc1, one_mul] at hR1
+    exact hxy (by simpa using hR1.symm)
+  have hne12_15 : ghAdditiveCodeWith 3 1 1 ![1, 2] ≠ ghAdditiveCodeWith 3 1 1 ![1, 5] :=
+    hne_of_snd1 (by decide)
+  have hne12_18 : ghAdditiveCodeWith 3 1 1 ![1, 2] ≠ ghAdditiveCodeWith 3 1 1 ![1, 8] :=
+    hne_of_snd1 (by decide)
+  have hne15_18 : ghAdditiveCodeWith 3 1 1 ![1, 5] ≠ ghAdditiveCodeWith 3 1 1 ![1, 8] :=
+    hne_of_snd1 (by decide)
+  have hcard : Nat.card {C : ZpZp2AdditiveCode 3 (alpha1 3 1 1) (alpha2 3 1 1) |
+      ∃ a ∈ ternaryValidTuples, C = ghAdditiveCodeWith 3 1 1 a} = 3 := by
+    rw [hset]
+    let f : Fin 3 → ZpZp2AdditiveCode 3 (alpha1 3 1 1) (alpha2 3 1 1) :=
+      ![ghAdditiveCodeWith 3 1 1 ![1, 2],
+        ghAdditiveCodeWith 3 1 1 ![1, 5],
+        ghAdditiveCodeWith 3 1 1 ![1, 8]]
+    have hrange : {ghAdditiveCodeWith 3 1 1 ![1, 2],
+        ghAdditiveCodeWith 3 1 1 ![1, 5],
+        ghAdditiveCodeWith 3 1 1 ![1, 8]} = Set.range f := by
+      ext C
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_range, Fin.exists_fin_succ,
+        IsEmpty.exists_iff, or_false]
+      dsimp only [f]
+      tauto
+    have hinj : Function.Injective f := by
+      intro i j hij
+      fin_cases i <;> fin_cases j <;> dsimp only [f] at hij
+      · rfl
+      · exact absurd hij hne12_15
+      · exact absurd hij hne12_18
+      · exact absurd hij.symm hne12_15
+      · rfl
+      · exact absurd hij hne15_18
+      · exact absurd hij.symm hne12_18
+      · exact absurd hij.symm hne15_18
+      · rfl
+    rw [hrange, Nat.card_range_of_injective hinj, Nat.card_eq_fintype_card, Fintype.card_fin]
+  exact ⟨hset, hne12_15, hne12_18, hne15_18, hcard⟩
+
+/-- Example 4.1 (`main.tex:529-537`): $a = (1, 2)$ reproduces the standard starting matrix
+$A_3^{1, 1}$ and code $\mathcal{H}_3^{1, 1}$, and the $9$ tuples $a \in S$ give $9$ pairwise
+distinct starting matrices $A_{3, a}^{1, 1}$. -/
+theorem example_section4_S_genMatrices :
+    (![1, 2] : Fin 2 → ZMod 9) = standardGenTuple 3 ∧
+      genMatrixRightWith 3 1 1 ![1, 2] = genMatrixRight 3 1 1 ∧
+      ghAdditiveCodeWith 3 1 1 ![1, 2] = ghAdditiveCode 3 1 1 ∧
+      Set.Pairwise ternaryValidTuples
+        (fun a b ↦ genMatrixRightWith 3 1 1 a ≠ genMatrixRightWith 3 1 1 b) := by
+  have hstd : (![1, 2] : Fin 2 → ZMod 9) = standardGenTuple 3 := by
+    ext k; fin_cases k <;> simp [standardGenTuple_apply]
+  refine ⟨hstd, ?_, ?_, ?_⟩
+  · rw [hstd, genMatrixRightWith_standard]
+  · rw [hstd, ghAdditiveCodeWith_standard]
+  · intro a _ b _ hab heq
+    apply hab
+    ext k
+    have hrow := congrFun (congrFun heq ⟨1, by decide⟩) (finCongr (alpha2_3_1_1).symm k)
+    simpa [genMatrixRightWith_one_one, baseRightMatrix_apply] using hrow
+
 /-- Example (Section 5, p. 8): explicit non-linearity witness in $H_3^{1, 1}$,
 $\Phi(0, 1, 2 \mid 1, 2) + \Phi(0, 2, 1 \mid 2, 4) = (0, 0, 0, 0, 0, 0, 1, 1, 1) \notin H_3^{1, 1}$.
 -/
@@ -808,7 +1051,7 @@ end Section4And5Examples
 
 section Section6AndTable1
 
-/-- Example (Section 6, Table , $p = 3, t = 2$): $H_3^{1, 1}$ has linear span
+/-- Example (Section 6, Table 1, $p = 3, t = 2$): $H_3^{1, 1}$ has linear span
 rank $r = 4$ and kernel dimension $k = 2$. -/
 theorem example_H3_11_rank_and_kernelDim :
     Coding.codeRank (ZMod 3) (ghLinearCode 3 1 1) = 4 ∧
@@ -918,7 +1161,7 @@ theorem example_H3_11_rank_and_kernelDim :
   exact ⟨hrk, codeKernelDim_ghLinearCode 3 (by decide) 1 1 le_rfl le_rfl⟩
 
 /-- The $\mathbb{Z}_9$-linear generalized Hadamard code of type $(0, 3; 1, 1)$ and length $9$
-(Table , row $p = 3, t = 2$), obtained as the Gray image of the subgroup of
+(Table 1, row $p = 3, t = 2$), obtained as the Gray image of the subgroup of
 $\mathbb{Z}_9^3$ generated by $(1, 1, 1)$ and $(0, 3, 6)$. -/
 def z9LinearCode_0_3_1_1 : Set (Fin 9 → ZMod 3) :=
   Coding.mixedGrayMap 3 0 3 ''
@@ -935,7 +1178,7 @@ theorem z9LinearCode_0_3_1_1_def :
             Set (Fin 3 → ZMod 9))) :=
   (rfl)
 
-/-- Section 6 comparison at $p = 3, t = 2$ (Table ): the $(0, 3; 1, 1)$
+/-- Section 6 comparison at $p = 3, t = 2$ (Table 1): the $(0, 3; 1, 1)$
 $\mathbb{Z}_9$-linear code has parameters $(r, k) = (3, 3)$, whereas $H_3^{1, 1}$ of type
 $(3, 2; 1, 1)$ has $(r, k) = (4, 2)$; hence $H_3^{1, 1}$ is neither permutation-equivalent nor
 monomially equivalent to the $\mathbb{Z}_9$-linear GH code of type $(0, 3; 1, 1)$. -/
@@ -1110,7 +1353,7 @@ theorem example_z9_0_3_1_1_not_equiv_H3_11 :
     omega
   exact ⟨hrk, hkdim, hne_perm, hne_mon⟩
 
-/-- Table: verification of the type $(\alpha_1, \alpha_2; t_1, t_2)$,
+/-- Table 1 (`main.tex:588-633`): verification of the type $(\alpha_1, \alpha_2; t_1, t_2)$,
 generalized Hadamard property, non-linearity, and kernel dimension $k = t_1 + t_2$ for all
 $\mathbb{Z}_3\mathbb{Z}_9$-linear GH codes with $\alpha_1 \neq 0$ and $2 \le t \le 8$. -/
 theorem table1_ternary_types_and_kernelDims :

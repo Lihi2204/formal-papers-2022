@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kwok-Kun Kwong and Hojoo Lee,
-"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v1),
+"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v2),
 https://arxiv.org/abs/2202.00942. Original paper copyright (c) 2022 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ Let `Ω ⊆ ℝ²` be an open planar domain (`EuclideanSpace ℝ (Fin 2)`) carry
 `p + i q` with `0 < ‖∇p‖` on `Ω`. Phase rotation `e^{i α} (p + i q)` produces orthogonal harmonic
 calibrations `f_α = (cos α) p - (sin α) q` and level functions `g_α = (sin α) p + (cos α) q` with
 `‖∇f_α‖ = ‖∇g_α‖ = ‖∇p‖ = ‖∇q‖ > 0`. This module formalizes the harmonic level-curve calibration
-criterion and logarithmic-spiral example of Kwong and Lee (`arXiv:2202.00942v1`,
+criterion and logarithmic-spiral example of Kwong and Lee (`arXiv:2202.00942v2`,
 `\label{harmonic level set}` and lines 414–415 of `main.tex`).
 
 ## Main declarations
@@ -55,7 +55,7 @@ criterion and logarithmic-spiral example of Kwong and Lee (`arXiv:2202.00942v1`,
 
 ## Source correspondence
 
-* `arXiv:2202.00942v1`, `\label{harmonic level set}` (lines 395–412 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{harmonic level set}` (lines 395–412 of `main.tex`):
   `IsHolomorphicPairOn.norm_gradient_harmonicRotatedCalib`,
   `IsHolomorphicPairOn.norm_gradient_harmonicRotatedLevel`,
   `weightedLength_eq_abs_sub_of_holomorphic_levelCurve`,
@@ -63,7 +63,7 @@ criterion and logarithmic-spiral example of Kwong and Lee (`arXiv:2202.00942v1`,
   `weightedLength_le_of_holomorphic_levelCurve_injOn`,
   `isLengthMinimizer_conformalGradMetric₀_of_holomorphic_levelCurve`,
   `pathELength_eq_riemannianEDist_conformalGradMetric₀_of_holomorphic_levelCurve`.
-* `arXiv:2202.00942v1`, logarithmic spiral example (lines 414–415 of `main.tex`):
+* `arXiv:2202.00942v2`, logarithmic spiral example (lines 414–415 of `main.tex`):
   `isHolomorphicPairOn_logSpiral`, `norm_gradient_logSpiralRealPart`,
   `mem_harmonicLevelSet_logSpiral_iff`, `isRegularC1CurveOn_logSpiralCurve`,
   `logSpiralCurve_mem_harmonicLevelSet`, `weightedLength_logSpiralCurve_eq`,

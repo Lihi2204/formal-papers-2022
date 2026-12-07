@@ -1,5 +1,7 @@
 # Quadratic Embedding Constants of Path Graphs (`arXiv:2201.01351`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization using standard Lean axioms of:
 
 > Wojciech Młotkowski, *Quadratic embedding constants of path graphs*, Linear Algebra and its Applications **644** (2022), 95–107 (`arXiv:2201.01351v2`, staged in `qecforpathscorrectedtry.tex`).

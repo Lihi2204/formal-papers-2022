@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the left-kernel characterization and injectivity of `rowComboHomWith` for
 valid generator tuples `a`, verifies the exact additive orders ($p$ and $p^2$) of the rows of
-$A_{p, a}^{t_1, t_2}$, and proves Proposition  giving the additive type
+$A_{p, a}^{t_1, t_2}$, and proves Proposition 3.1 giving the additive type
 $(\alpha_1, \alpha_2; t_1, t_2)$ and cardinality $p^{2t_1 + t_2}$ of
 $\mathcal{H}_{p, a}^{t_1, t_2}$, $\mathcal{H}_p^{t_1, t_2}$, $H_{p, a}^{t_1, t_2}$, and
 $H_p^{t_1, t_2}$.
@@ -40,7 +40,7 @@ $H_p^{t_1, t_2}$.
 ## Source correspondence
 
 * `arXiv:2203.15657v1`:
-  * Section 3 (paragraph on row orders, Proposition , ):
+  * Section 3 (paragraph on row orders, Proposition 3.1, Eq. (9)):
     `addOrderOf_genRow_order_p`, `addOrderOf_genRow_order_sq`, `hasCodeType_ghAdditiveCode`,
     `natCard_ghAdditiveCode`, `natCard_ghLinearCode`.
   * Section 4:

@@ -1,13 +1,15 @@
-# Conditions for Linear Convergence of the Gradient Method for Non-Convex Optimization (`arXiv:2204.00647v5`)
+# Conditions for Linear Convergence of the Gradient Method for Non-Convex Optimization (`arXiv:2204.00647v1`)
 
-Lean 4 formalization of *Conditions for linear convergence of the gradient method for non-convex optimization* (`arXiv:2204.00647v5`), formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Conditions for linear convergence of the gradient method for non-convex optimization* (`arXiv:2204.00647v1`), formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Conditions for linear convergence of the gradient method for non-convex optimization*
 - **Author(s)**: Hadi Abbaszadehpeivasti, Etienne de Klerk, Moslem Zamani
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2204.00647 (`arXiv:2204.00647v5`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2204.00647 (`arXiv:2204.00647v1`); arXiv math.OC (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -27,7 +29,7 @@ This formalization covers all definitions, algorithms, propositions, theorems, a
 
 ### Statement Correspondence
 
-| Paper Item (`arXiv:2204.00647v5`) | Lean Declaration(s) |
+| Paper Item (`arXiv:2204.00647v1`) | Lean Declaration(s) |
 | :--- | :--- |
 | Algorithm 1 (Gradient method with fixed step lengths) | `Optimization.gdIter`, `Papers.arxiv_2204_00647.gdIter_one` |
 | Definition 1 (PŁ inequality, eq. (4)) | `Optimization.SatisfiesPolyakLojasiewiczOn` |
@@ -50,7 +52,7 @@ This formalization covers all definitions, algorithms, propositions, theorems, a
 
 ## Formalization Notes
 
-This section records minor typographical and implicit-hypothesis clarifications identified while formalizing the compiled manuscript `Linear_convergence_of_first_order_methods_for_non-convex_optimization_v5.tex` (`arXiv:2204.00647v5`).
+This section records minor typographical and implicit-hypothesis clarifications identified while formalizing the compiled manuscript `Linear_convergence_of_first_order_methods_for_non-convex_optimization_v5.tex` (`arXiv:2204.00647v1`).
 
 1. **Subscript typo $L_1$ in Theorem 1 (eq. (5))**:
    - **Source text**: Eq. (5) writes $f(x^2) - f^\star \le (1 - t_1 L (2 - t_1 L_1)\frac{\mu_p}{L})(f(x^1) - f^\star)$, whereas the theorem assumes $f$ is $L$-smooth and the specialization at $t_1 = 1/L$ in eq. (6) evaluates to $(1 - \frac{\mu_p}{L})(f(x^1) - f^\star)$.

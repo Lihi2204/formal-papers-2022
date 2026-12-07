@@ -1,5 +1,7 @@
 # Jordan Types of Triangular Matrices over a Finite Field (`arXiv:2204.00066v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Dmitry Fuchs and Alexandre Kirillov,
 *"Jordan types of triangular matrices over a finite field"* (`main.tex`, `arXiv:2204.00066v1`), covering Sections 1–7 and all $137$ entries of the Appendix table ($2 \le n \le 10$) under standard Lean axioms.
 

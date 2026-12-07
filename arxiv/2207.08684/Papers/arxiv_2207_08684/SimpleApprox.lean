@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,12 +18,11 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Approximation Lemmas for Simple Functions
 
-This module formalizes the countable-choice-free approximation index `simpleApproxIdx`
-(`lem: pre-10.8`) and the positive-measure lower-bound subset lemma (`lem: pre-10.9`, with the
-source notation slip `\lambda_1^0(j)` repaired to `\lambda_0^1(j)` and the negative-part
-reading `\lambda_0^0(j)` refuted by `exists_neg_subset_of_le_const_false`) from Section 9 of
-Petrakis and Zeuner, *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng
-measure theory*.
+This module formalizes the approximation index `simpleApproxIdx`
+(Lemma 9.7) and the positive-measure lower-bound subset lemma (Lemma 9.8, with the source
+notation slip `λ₁⁰(j)` repaired to `λ₀¹(j)` and the negative-part reading `λ₀⁰(j)` refuted by
+`exists_neg_subset_of_le_const_false`) from Section 9 of Petrakis and Zeuner, *Pre-measure
+spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*.
 
 ## Main declarations
 
@@ -42,24 +41,24 @@ measure theory*.
 
 ## Source correspondence
 
-`main.tex` (Section 9, lines 3574–3684):
-- `\label{lem: pre-10.8}` (lines 3584–3659): `simpleApproxIdx`, `simpleApproxIdx_congr`,
+`PetrakisZeuner.tex` (Section 9, lines 2728–2824):
+- Lemma 9.7 (lines 2728–2802): `simpleApproxIdx`, `simpleApproxIdx_congr`,
   `simpleApproxIdx_dom_le`, `simpleApproxIdx_neg_lt`, `simpleApproxIdx_mu_le`.
-- `\label{lem: pre-10.9}` (lines 3671–3683): `exists_pos_subset_of_le_const`,
+- Lemma 9.8 (lines 2814–2824): `exists_pos_subset_of_le_const`,
   `exists_neg_subset_of_le_const_false`.
 
 ## Formalization Notes
 
-In `lem: pre-10.9(b)` (`main.tex:3679`), the source prints `\forall_{x \in \lambda_1^0(j)}`,
-whereas `\lambda_1^0` is the negative-part transport map from `def: famofcompl`
-(`main.tex:2221`), not a subset of `X`; the intended subset is the positive part `\lambda_0^1(j)`
-(`(M.complSubset j).pos`), matching Bishop–Bridges, Chapter 6, Lemma 10.9. Interpreting the
-condition on the negative part `\lambda_0^0(j)` (`(M.complSubset j).neg`) fails on a valid
+In Lemma 9.8(ii) (`PetrakisZeuner.tex:2821`), the source prints `∀ x ∈ λ₁⁰(j), f_v(x) > ε`,
+whereas `λ₁⁰` is the negative-part transport map from Definition 5.3
+(`PetrakisZeuner.tex:1789-1791`), not a subset of `X`; the intended subset is the positive part
+`λ₀¹(j)` (`(M.complSubset j).pos`), matching Bishop–Bridges, Chapter 6, Lemma 10.9. Interpreting
+the condition on the negative part `λ₀⁰(j)` (`(M.complSubset j).neg`) fails on a valid
 2-element `PreMeasureSpace` (`exists_neg_subset_of_le_const_false`), while
 `exists_pos_subset_of_le_const` formalizes the intended `(M.complSubset j).pos` condition.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -67,13 +66,13 @@ open scoped Papers.arxiv_2207_08684.BishopMeasure
 
 universe uᵢ u v
 
-/-! ### 5. Approximation Subset Index (`lem: pre-10.8`) -/
+/-! ### 5. Approximation Subset Index (Lemma 9.7) -/
 
 section Pre10_8
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I]
 
 /-- Replace each coefficient `a_k` of a simple function with `max a_k 0`. -/
-def clampNonneg (v : SimpleFun I) : SimpleFun I where
+@[expose] def clampNonneg (v : SimpleFun I) : SimpleFun I where
   len := v.len
   coeff k := max (v.coeff k) 0
   idx := v.idx
@@ -108,14 +107,14 @@ private lemma clampNonneg_equiv {C : ComplementedFamily.{uᵢ, u, v} I X}
 variable [Nonempty X]
 
 /-- Raw approximation index on a simple function `v` before quotienting by `simpleIndexSetoid`. -/
-noncomputable def simpleApproxIdxRaw (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
+@[expose] noncomputable def simpleApproxIdxRaw (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
     (N : ℕ+) (v : SimpleFun I) : I :=
   let u := clampNonneg (disjrep M v)
   M.finOrOp fun k : Fin u.len ↦
     if _ : u.coeff k < (N : ℝ)⁻¹ then M.diffOp (u.idx k) (u.idx k) else u.idx k
 
-/-- Extensional approximation index `ϕ_N(v) : I` for `lem: pre-10.8`. -/
-noncomputable def simpleApproxIdx (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
+/-- Extensional approximation index `ϕ_N(v) : I` for Lemma 9.7. -/
+@[expose] noncomputable def simpleApproxIdx (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
     (N : ℕ+) (v : SimpleFun I) : I :=
   simpleApproxIdxRaw M N (Quotient.out (Quotient.mk (simpleIndexSetoid M.family) v))
 
@@ -132,7 +131,7 @@ theorem simpleApproxIdx_eq_of_equiv (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (
   have hr : (simpleIndexSetoid M.family).r v w := (simpleIndexSetoid_r M.family v w).mpr heq
   rw [simpleApproxIdx_def, simpleApproxIdx_def, Quotient.sound hr]
 
-/-- `lem: pre-10.8` (extensionality): `simpleApproxIdx M N` respects `PartialFun.Equiv`. -/
+/-- Lemma 9.7 (extensionality): `simpleApproxIdx M N` respects `PartialFun.Equiv`. -/
 theorem simpleApproxIdx_congr (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (N : ℕ+)
     {v w : SimpleFun I}
     (heq : PartialFun.Equiv (simplePartialFun M.family v) (simplePartialFun M.family w)) :
@@ -225,7 +224,7 @@ private lemma simpleApproxIdxRaw_spec (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
           mul_le_mul_of_nonneg_right hle (M.mu_nonneg (u.idx k))
         _ = 2 * (N : ℝ) * (u.coeff k * M.mu (u.idx k)) := by ring
 
-/-- `lem: pre-10.8(i)`: `dom(simpleApproxIdx M N v) ⊆ simpleDom M.family v`. -/
+/-- Lemma 9.7(i): `dom(simpleApproxIdx M N v) ⊆ simpleDom M.family v`. -/
 theorem simpleApproxIdx_dom_le (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (N : ℕ+)
     (v : SimpleFun I) (hv : (simplePartialFun M.family v).IsNonneg) :
     SubsetLE (M.complSubset (simpleApproxIdx M N v)).dom (simpleDom M.family v) := by
@@ -237,7 +236,7 @@ theorem simpleApproxIdx_dom_le (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (N : �
   exact subsetLE_trans (simpleApproxIdxRaw_spec M N _ ((PartialFun.isNonneg_congr heqv).mpr hv)).1
     ((simplePartialFun_equiv_iff M.family _ v).mp heqv).1.1
 
-/-- `lem: pre-10.8(ii)`: on `neg(simpleApproxIdx M N v)`, `v < N⁻¹`. -/
+/-- Lemma 9.7(ii): on `neg(simpleApproxIdx M N v)`, `v < N⁻¹`. -/
 theorem simpleApproxIdx_neg_lt (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (N : ℕ+)
     (v : SimpleFun I) (hv : (simplePartialFun M.family v).IsNonneg)
     (b : (M.complSubset (simpleApproxIdx M N v)).neg.Carrier)
@@ -252,7 +251,7 @@ theorem simpleApproxIdx_neg_lt (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (N : �
   exact (simpleApproxIdxRaw_spec M N _ ((PartialFun.isNonneg_congr heqv).mpr hv)).2.1
     b Φ' (Setoid.trans hbΦ (Setoid.symm hΦ'))
 
-/-- `lem: pre-10.8(iii)`: `μ(simpleApproxIdx M N v) ≤ 2 · N · ∫ v dμ`. -/
+/-- Lemma 9.7(iii): `μ(simpleApproxIdx M N v) ≤ 2 · N · ∫ v dμ`. -/
 theorem simpleApproxIdx_mu_le (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (N : ℕ+)
     (v : SimpleFun I) (hv : (simplePartialFun M.family v).IsNonneg) :
     M.mu (simpleApproxIdx M N v) ≤ 2 * (N : ℝ) * simpleRawIntegral M v := by
@@ -265,12 +264,12 @@ theorem simpleApproxIdx_mu_le (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (N : �
 
 end Pre10_8
 
-/-! ### 6. Positive-Measure Lower-Bound Subset (`lem: pre-10.9`) -/
+/-! ### 6. Positive-Measure Lower-Bound Subset (Lemma 9.8) -/
 
 section Pre10_9
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
-/-- `lem: pre-10.9` (with `\lambda_1^0` repaired to `(M.complSubset j).pos`):
+/-- Lemma 9.8 (with `λ₁⁰` repaired to `(M.complSubset j).pos`):
 if `v ≤ c` on `dom₀(v)` (`c > 0`) and `v ≤ 0` on `neg(i) ∩ dom₀(v)`, then for every `ε > 0`
 there exists `j : I` with `dom(j) ⊆ dom₀(v)`, `ε < v` on `pos(j)`, and
 `c⁻¹ * (∫ v dμ - 2 * ε * μ(i)) ≤ μ(j)`. -/
@@ -480,14 +479,14 @@ end SimpleWrappers
 
 end PreMeasureSpace
 
-/-! ### 8. Source Discrepancies: Disproof of Negative-Part `lem: pre-10.9(b)` -/
+/-! ### 8. Source Discrepancies: Disproof of Negative-Part Lemma 9.8(ii) -/
 
 section NegSubsetCounterexample
 
-/-- Local equality setoid on `Fin 2` for the negative-part `lem: pre-10.9(b)` counterexample. -/
+/-- Local equality setoid on `Fin 2` for the negative-part Lemma 9.8(ii) counterexample. -/
 local instance instSetoidFin2Neg : Setoid (Fin 2) := eqSetoid (Fin 2)
 
-/-- Local inequality on `Fin 2` for the negative-part `lem: pre-10.9(b)` counterexample. -/
+/-- Local inequality on `Fin 2` for the negative-part Lemma 9.8(ii) counterexample. -/
 local instance instInequalityFin2Neg : Inequality (Fin 2) := neInequality (Fin 2)
 
 /-- Local equality setoid on `PUnit` for verifying `(PMS_2)` in the counterexample. -/
@@ -713,13 +712,13 @@ private noncomputable def negCEPreMeasure : PreMeasureSpace.{0, 0, 0} (Fin 2) Bo
     change (negCEComplFamily.complSubset (α n)).InPos 0
     rw [negCE_inPos_iff, negCEPred_zero, hall n]
 
-/-- Disproof of the literal negative-part variant of `lem: pre-10.9(b)`: replacing
-`(M.complSubset j).pos` (`\lambda_0^1(j)`) by `(M.complSubset j).neg` (`\lambda_0^0(j)`) fails
+/-- Disproof of the literal negative-part variant of Lemma 9.8(ii): replacing
+`(M.complSubset j).pos` (`λ₀¹(j)`) by `(M.complSubset j).neg` (`λ₀⁰(j)`) fails
 on the valid 2-element `PreMeasureSpace` `Fin 2` indexed by `Bool` (`false ↦ (∅, {0,1})`,
 `true ↦ ({0}, {1})`) with Dirac measure at `0`, `v = SimpleFun.single 1 true`, `c = 1`,
-`i = true`, and `ε = 1 / 4`: all hypotheses of `lem: pre-10.9` hold, yet for every `j : Bool`
+`i = true`, and `ε = 1 / 4`: all hypotheses of Lemma 9.8 hold, yet for every `j : Bool`
 there exists `a ∈ neg(j)` equivalent to `Φ ∈ dom₀(v)` with `¬ (ε < v(Φ))`, so no `j : Bool`
-satisfies `(a), (b_neg), (c)`. -/
+satisfies `(i), (ii_neg), (iii)`. -/
 theorem exists_neg_subset_of_le_const_false :
     ∃ (M : PreMeasureSpace.{0, 0, 0} (Fin 2) Bool)
       (v : SimpleFun Bool) (c : ℝ) (i : Bool) (ε : ℝ),

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianira N. Alfarano, Alberto Ravagnani,
    Emina Soljanin, "Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery",
-   arXiv:2201.07503 (v1), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
+   arXiv:2201.07503 (v2), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2201_07503.Examples
 
 /-!
-# Counterexamples and Sharp Repairs for Source Discrepancies in `arXiv:2201.07503v1`
+# Counterexamples and Sharp Repairs for Source Discrepancies in `arXiv:2201.07503v2`
 
 This module exhibits compiling counterexamples on genuine systematic MDS generator matrices
-satisfying all standing hypotheses of Alfarano, Ravagnani, and Soljanin (`arXiv:2201.07503v1`),
+satisfying all standing hypotheses of Alfarano, Ravagnani, and Soljanin (`arXiv:2201.07503v2`),
 and connects them to the sharp repaired theorems in `FirstDualBound.lean` and `Examples.lean`.
 
 ## Main declarations
@@ -43,7 +43,7 @@ local instance instFactPrime5 : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- A systematic `[5, 3]_5` MDS generator matrix
 `G = [[1, 0, 0, 1, 1], [0, 1, 0, 1, 2], [0, 0, 1, 1, 3]]` over `F_5`, satisfying all standing
-hypotheses of `arXiv:2201.07503v1` (`rank G = 3 = k`, systematic, no all-zero columns). -/
+hypotheses of `arXiv:2201.07503v2` (`rank G = 3 = k`, systematic, no all-zero columns). -/
 def mdsEx53Matrix : Matrix (Fin 3) (Fin 5) (ZMod 5) :=
   Matrix.of fun i j ↦
     ![![1, 0, 0, 1, 1],
@@ -132,7 +132,7 @@ theorem mdsEx53Matrix_dualDistance : dualDistance mdsEx53Matrix = 4 := by
   simpa [dualDistance_def] using hd
 
 /-- **Counterexample to the literal `R = {i}` clause in Proposition `prop:dualcodewords` and
-Corollary `cor:size_recovery` (`arXiv:2201.07503v1`, `forarxiv.tex:503-528`).**
+Corollary `cor:size_recovery` (`arXiv:2201.07503v2`, `forarxiv.tex:503-528`).**
 
 For the systematic `[5, 3]_5` MDS generator matrix `mdsEx53Matrix` (`d^⊥ = 4`), the non-minimal
 superset `R = {0, 1}` (`{1, 2}` in 1-based indexing) belongs to `R_0^{all}`, yet:
@@ -186,7 +186,7 @@ end Erratum1PropDualCodewordsAndCorSizeRecovery
 section Erratum2ExampleMDSCode
 
 /-- **Counterexample to the enumeration of `R_1^{all}` and `R_2^{all}` in Example `ex:MDScode`
-(`arXiv:2201.07503v1`, `forarxiv.tex:302-305`).**
+(`arXiv:2201.07503v2`, `forarxiv.tex:302-305`).**
 
 For `mdsEx42Matrix` (`G = [[1, 0, 1, 1], [0, 1, 2, 1]] ∈ F_3^{2×4}`), the set `R = {0, 1}`
 (`{1, 2}` in 1-based indexing) belongs to both `R_0^{all}` and `R_1^{all}` (and each `R_i^{all}`

@@ -37,15 +37,15 @@ Lean axioms.
 ## Source correspondence
 
 Supports the empirical-process symmetrization steps in
-`supplement.tex` (`\ref{thrm-pwl-rate}`, `\ref{thrm-pwc-rate}`,
-and `\ref{corollary-pwc-rate}`).
+`supplement.tex` (Theorem 2, Theorem 4,
+and Corollary 1).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,7 +55,7 @@ open scoped BigOperators ENNReal NNReal Topology
 namespace Papers.arxiv_2205_00336
 
 /-- Normalized monotone function class $\{u : \mathbb{R} \to [0, 1] \mid u \text{ monotone}\}$. -/
-def unitMonoClass : Set (ℝ → ℝ) :=
+@[expose] def unitMonoClass : Set (ℝ → ℝ) :=
   {u | (∀ t, u t ∈ Set.Icc 0 1) ∧ Monotone u}
 
 @[simp, grind =]
@@ -64,7 +64,7 @@ theorem mem_unitMonoClass_iff {u : ℝ → ℝ} :
 
 /-- Normalized bounded-variation function class
 $\{v : \mathbb{R} \to [-1, 1] \mid TV(v) \le 1\}$. -/
-def unitBVClass : Set (ℝ → ℝ) :=
+@[expose] def unitBVClass : Set (ℝ → ℝ) :=
   {v | (∀ t, |v t| ≤ 1) ∧ eVariationOn v Set.univ ≤ 1}
 
 @[simp, grind =]

@@ -25,8 +25,8 @@ Formalizes the CNF encodings and unit-propagation properties from Section 3 of J
 *An attack on Zarankiewicz's problem through SAT solving* (`arXiv:2203.02283`) under standard
 Lean axioms: (1) minor-avoidance CNF, (2) unit propagation calculus, (3) Sinz's equality
 sequential counter with soundness, parsimonious completeness, and both unit-propagation
-properties, and (4) lexicographic comparison CNF with erratum counterexamples for the literal
-formula and soundness/completeness/uniqueness of the sharp repair.
+properties, and (4) lexicographic comparison CNF with literal-formula counterexamples and
+soundness/completeness/uniqueness of the sharp repair.
 -/
 
 public section
@@ -111,7 +111,7 @@ lemma isUnitClause_def {d : ℕ} (ρ : PartialAssign d) (C : Finset (Literal d))
     IsUnitClause ρ C l =
       (l ∈ C ∧ ρ l.var = none ∧ ∀ l' ∈ C, l' ≠ l → ρ l'.var = some (!l'.polarity)) := by
   unfold IsUnitClause; rfl
-@[simp] lemma isUnitClause_iff {d : ℕ} (ρ : PartialAssign d) (C : Finset (Literal d))
+lemma isUnitClause_iff {d : ℕ} (ρ : PartialAssign d) (C : Finset (Literal d))
     (l : Literal d) :
     IsUnitClause ρ C l ↔
       l ∈ C ∧ ρ l.var = none ∧ ∀ l' ∈ C, l' ≠ l → ρ l'.var = some (!l'.polarity) := by
@@ -1131,7 +1131,7 @@ lemma optLexLit_def {n d : ℕ} (c : Fin (n - 1) → Fin d) (idx : ℕ) (pol : B
 
 /-- Literal lexicographic comparison CNF formula with Clauses 3–5 indexed `1..n` and `c_0, c_n`
 dropped. -/
-def lexLeCNF_literal {n d : ℕ} (a b : Fin n → Fin d) (c : Fin (n - 1) → Fin d) : CNF d :=
+def lexLeCNFLiteral {n d : ℕ} (a b : Fin n → Fin d) (c : Fin (n - 1) → Fin d) : CNF d :=
   (List.finRange (n - 2)).map (fun i ↦
     {Literal.mk (c ⟨i.1, by omega⟩) false, Literal.mk (c ⟨i.1 + 1, by omega⟩) true}) ++
   (List.finRange n).map (fun i ↦
@@ -1146,8 +1146,8 @@ def lexLeCNF_literal {n d : ℕ} (a b : Fin n → Fin d) (c : Fin (n - 1) → Fi
     optLexLit c i.1 true ∪ optLexLit c (i.1 + 1) true ∪
       {Literal.mk (a i) true, Literal.mk (b i) false})
 
-lemma lexLeCNF_literal_def {n d : ℕ} (a b : Fin n → Fin d) (c : Fin (n - 1) → Fin d) :
-    lexLeCNF_literal a b c =
+lemma lexLeCNFLiteral_def {n d : ℕ} (a b : Fin n → Fin d) (c : Fin (n - 1) → Fin d) :
+    lexLeCNFLiteral a b c =
       (List.finRange (n - 2)).map (fun i ↦
         {Literal.mk (c ⟨i.1, by omega⟩) false, Literal.mk (c ⟨i.1 + 1, by omega⟩) true}) ++
       (List.finRange n).map (fun i ↦
@@ -1160,15 +1160,15 @@ lemma lexLeCNF_literal_def {n d : ℕ} (a b : Fin n → Fin d) (c : Fin (n - 1) 
           {Literal.mk (a i) false, Literal.mk (b i) false}) ++
       (List.finRange n).map (fun i ↦
         optLexLit c i.1 true ∪ optLexLit c (i.1 + 1) true ∪
-          {Literal.mk (a i) true, Literal.mk (b i) false}) := by unfold lexLeCNF_literal; rfl
+          {Literal.mk (a i) true, Literal.mk (b i) false}) := by unfold lexLeCNFLiteral; rfl
 
-private lemma lexLeCNF_literal_cl35 {d : ℕ} {a b : Fin 2 → Fin d} {c : Fin 1 → Fin d}
+private lemma lexLeCNFLiteral_cl35 {d : ℕ} {a b : Fin 2 → Fin d} {c : Fin 1 → Fin d}
     {x : Fin d → Bool} (ha0 : x (a 0) = false) (hb0 : x (b 0) = false)
-    (hsat : evalCNF (lexLeCNF_literal a b c) x = true) :
+    (hsat : evalCNF (lexLeCNFLiteral a b c) x = true) :
     x (c 0) = false ∧
       (x (c 0) = true ∨ x (a 1) = true ∨ x (b 1) = true) ∧
       (x (c 0) = true ∨ x (a 1) = true ∨ x (b 1) = false) := by
-  rw [lexLeCNF_literal_def, evalCNF_append, evalCNF_append, evalCNF_append, evalCNF_append,
+  rw [lexLeCNFLiteral_def, evalCNF_append, evalCNF_append, evalCNF_append, evalCNF_append,
     Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hsat
   have hcl3 := hsat.1.1.2; have hcl5 := hsat.2
   rw [evalCNF_map, List.all_eq_true] at hcl3 hcl5
@@ -1189,24 +1189,24 @@ private lemma lexLeCNF_literal_cl35 {d : ℕ} {a b : Fin 2 → Fin d} {c : Fin 1
     Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hl
   rcases hl with rfl | rfl | rfl <;> simp_all
 
-/-- Erratum counterexample (equal inputs): for `n = 2`, `a = (false, false)` and
-`b = (false, false)` satisfy `bitsVal a ≤ bitsVal b` yet `lexLeCNF_literal` is unsatisfiable. -/
+/-- Literal-formula counterexample (equal inputs): for `n = 2`, `a = (false, false)` and
+`b = (false, false)` satisfy `bitsVal a ≤ bitsVal b` yet `lexLeCNFLiteral` is unsatisfiable. -/
 theorem lexLeCNF_literal_unsat_equal {d : ℕ} (a b : Fin 2 → Fin d) (c : Fin 1 → Fin d) :
     bitsVal ![false, false] ≤ bitsVal ![false, false] ∧
       ¬ ∃ x : Fin d → Bool, (∀ i : Fin 2, x (a i) = ![false, false] i) ∧
-        (∀ i : Fin 2, x (b i) = ![false, false] i) ∧ evalCNF (lexLeCNF_literal a b c) x = true := by
+        (∀ i : Fin 2, x (b i) = ![false, false] i) ∧ evalCNF (lexLeCNFLiteral a b c) x = true := by
   refine ⟨le_rfl, fun ⟨x, ha, hb, hsat⟩ ↦ ?_⟩
-  rcases lexLeCNF_literal_cl35 (ha 0) (hb 0) hsat with ⟨hc0, h3, _⟩
+  rcases lexLeCNFLiteral_cl35 (ha 0) (hb 0) hsat with ⟨hc0, h3, _⟩
   have ha1 : x (a 1) = false := ha 1; have hb1 : x (b 1) = false := hb 1; simp_all
 
-/-- Erratum counterexample (strict inequality): for `n = 2`, `a = (false, false)` and
-`b = (false, true)` satisfy `bitsVal a < bitsVal b` yet `lexLeCNF_literal` is unsatisfiable. -/
+/-- Literal-formula counterexample (strict inequality): for `n = 2`, `a = (false, false)` and
+`b = (false, true)` satisfy `bitsVal a < bitsVal b` yet `lexLeCNFLiteral` is unsatisfiable. -/
 theorem lexLeCNF_literal_unsat_strict_lt {d : ℕ} (a b : Fin 2 → Fin d) (c : Fin 1 → Fin d) :
     bitsVal ![false, false] < bitsVal ![false, true] ∧
       ¬ ∃ x : Fin d → Bool, (∀ i : Fin 2, x (a i) = ![false, false] i) ∧
-        (∀ i : Fin 2, x (b i) = ![false, true] i) ∧ evalCNF (lexLeCNF_literal a b c) x = true := by
+        (∀ i : Fin 2, x (b i) = ![false, true] i) ∧ evalCNF (lexLeCNFLiteral a b c) x = true := by
   refine ⟨by rw [bitsVal_def, bitsVal_def]; decide, fun ⟨x, ha, hb, hsat⟩ ↦ ?_⟩
-  rcases lexLeCNF_literal_cl35 (ha 0) (hb 0) hsat with ⟨hc0, _, h5⟩
+  rcases lexLeCNFLiteral_cl35 (ha 0) (hb 0) hsat with ⟨hc0, _, h5⟩
   have ha1 : x (a 1) = false := ha 1; have hb1 : x (b 1) = true := hb 1; simp_all
 
 /-- Sharp repaired lexicographic comparison CNF encoding (`bitsVal a ≤ bitsVal b`):

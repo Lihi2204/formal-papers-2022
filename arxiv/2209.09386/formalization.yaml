@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2209.09386"
     source_category: "arxiv"
     arxiv: "2209.09386"
+    arxiv_version: "v1"
     doi: "10.1007/s10959-024-01381-x"
     venue: "Journal of Theoretical Probability"
     language: "en"

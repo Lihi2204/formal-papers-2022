@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_10017.WitnessFourNode
+public import Papers.arxiv_2209_10017.WitnessFiveNode
 
 /-!
 # Genuine-Carrier Counterexamples for Induction Errata (`arXiv:2209.10017v1`)
@@ -19,17 +19,21 @@ This module provides compiling, zero-`sorry`, standard-Lean-axiom counterexample
 `cfJointPMF` and `Layering` carriers refuting the two induction-section statement and sign
 discrepancies in compiled `arXiv:2209.10017v1` (documented in `README.md#formalization-notes`):
 
-1. **Lemma 4 (`induction.tex:1-4`, `\label{induction}`, `\label{inductionupdate}`)**:
+1. **Lemma 4 (`induction.tex:1-4`, Eq. (81))**:
    `counterexample_lemma4_strict_inclusion` proves on the $4$-node chain `(fourJointPMF, fourRhat)`
    from `WitnessFourNode` that `U = {1}` is the unique maximal violating set of
    `singleLayering 4 fourHd`, every valid set `Z` satisfies `(relayNodes 4 \ U) ∪ Z = {2}`
    (including the largest valid set `Z = {2}` and `Z = ∅`), whereas `relayNodes 4 = {1, 2}` is
    valid for `shiftLayering (singleLayering 4 fourHd) U`, so equality `Z' = (S(d) \ U) ∪ Z`
    fails strictly.
-2. **Claim 4.7 (`induction.tex:259-264`) and `\label{induction27}` (`induction.tex:294`)**:
+2. **Claim 4.7 (`induction.tex:259-264`, Eq. (68)) and Eq. (75) (`induction.tex:294-296`)**:
    `counterexample_claim4_7_reversed_ge` constructs a $4$-node binary XOR relay network where
    the printed `≥` inequality in Claim 4.7 fails (`0 < 1` at `l = 1`, `S = U = {1}`), and
-   `counterexample_induction27_sign` refutes the `+` sign in `induction.tex:294`.
+   `counterexample_induction27_sign` constructs a $5$-node network `(fiveIndJointPMF, fiveIndRhat)`
+   satisfying all standing hypotheses (`Rhat ∈ compositeRateRegion`, `relayCondMI < Rhat`,
+   `IsMaximalViolatingSet`, `IsViolatingSet`) and Eq. (52) (`2 < 5 / 2`), where both the printed
+   `+` form at `induction.tex:294` (`¬ (6 < 5 / 2)`) and the `-` form truncated at `|L'| - 1`
+   (`¬ (4 < 5 / 2)`) fail, while the full `-` form summed up to `|L'|` holds (`2 < 5 / 2`).
 
 ## Main declarations
 
@@ -153,8 +157,8 @@ private lemma four_rateSum_two_lt_singleLayering :
   rw [layerRateBound_def, hsum_node, hIcc, Finset.sum_pair (by decide)]
   linarith
 
-/-- **Counterexample to Lemma 4 (`induction.tex:1-4`, `\label{induction}`,
-`\label{inductionupdate}`)**: on the $4$-node chain `(fourJointPMF, fourRhat)` with
+/-- **Counterexample to Lemma 4 (`induction.tex:1-4`, Eq. (81))**: on the $4$-node chain
+`(fourJointPMF, fourRhat)` with
 `L0 = singleLayering 4 fourHd`, `U = {1}` is the unique maximal violating set and `Z = {2}` is
 the largest valid set for `L0` (so `(relayNodes 4 \ U) ∪ Z = {2}` for every valid `Z`), whereas
 `Z' = relayNodes 4 = {1, 2}` is valid for `shiftLayering L0 U`. Hence strict inclusion holds:
@@ -671,113 +675,267 @@ theorem counterexample_claim4_7_reversed_ge :
   rw [xorLayering_lhs_zero, show (1 : ℤ) - 1 = 0 by ring, xorLayering_rhs_one]
   norm_num
 
-/-- **Counterexample to `\label{induction27}` sign (`induction.tex:294`)**: on
-`(xorJointPMF, xorLayering)` with `S = U = {1}` and positive rate vector
-`Rhat = (3 / 2, 1 / 4)`, the preceding inequality (`\label{lemmaV1}`) holds strictly (`1 < 3 / 2`)
-while the printed `+` form in `induction.tex:294` fails (`¬ (2 < 3 / 2)`), whereas the repaired
-`-` form holds (`0 < 3 / 2`). -/
-theorem counterexample_induction27_sign :
-    let L := xorLayering
-    let S : Finset (Fin 4) := {1}
-    let U : Finset (Fin 4) := {1}
-    let L' := shiftLayering L U
-    let Rhat : relayNodes 4 → ℝ := fun i ↦ if i.1.val = 1 then 3 / 2 else 1 / 4
-    (∀ i : relayNodes 4, 0 < Rhat i) ∧
-    sumNodeJointEntropyBits xorJointPMF (S ∩ U) -
-      ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
-        layerCondEntropy L'.three_le xorJointPMF
-          (fun q ↦ L'.activeSet (S ∩ U) q \ L'.activeSet (S \ U) q)
-          (fun q ↦ L'.condSet (S ∩ U) q \ L'.activeSet (S \ U) q) l < rateSum Rhat (S ∩ U) ∧
-    ¬ (sumNodeJointEntropyBits xorJointPMF (S ∩ U) +
-      ∑ l ∈ Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1),
-        layerCondEntropy L.three_le xorJointPMF (L.activeSet (S ∩ U)) (L.condSet (S ∩ U))
-          (l - 1) < rateSum Rhat (S ∩ U)) ∧
-    sumNodeJointEntropyBits xorJointPMF (S ∩ U) -
-      ∑ l ∈ Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1),
-        layerCondEntropy L.three_le xorJointPMF (L.activeSet (S ∩ U)) (L.condSet (S ∩ U))
-          (l - 1) < rateSum Rhat (S ∩ U) := by
-  let L := xorLayering
-  let L' := shiftLayering L {1}
-  let Rhat : relayNodes 4 → ℝ := fun i ↦ if i.1.val = 1 then 3 / 2 else 1 / 4
-  have hpos : ∀ i : relayNodes 4, 0 < Rhat i := fun i ↦ by
-    rcases four_relay_cases' i with rfl | rfl <;> norm_num [Rhat]
-  have hnode1 : nodeJointEntropyBits xorJointPMF fourR1 = 1 := by
-    let _ := instUniqueXorWXDest
-    rw [nodeJointEntropyBits_def, entropyRVBits_prod_eq_left,
-      condEntropyRVBits_of_subsingleton_left, add_zero]
-    have he := entropyRVBits_cf_relay_uniform fourHd xorPX1 xorPX xorPYhat xorW fourR1 rfl
-    have hc : Fintype.card (xorWX 1) = 2 := by norm_num
-    rw [show fourR1.1 = 1 from rfl, hc, Nat.cast_ofNat, Real.logb_self_eq_one (by norm_num)] at he
-    exact he
-  have hsum_node : sumNodeJointEntropyBits xorJointPMF {1} = 1 := by
-    rw [sumNodeJointEntropyBits_def]
-    have hsum : (∑ i : relayNodes 4, if i.1 ∈ ({1} : Finset (Fin 4))
-        then nodeJointEntropyBits xorJointPMF i else 0) = nodeJointEntropyBits xorJointPMF fourR1 :=
-      Finset.sum_eq_single fourR1
-        (fun j _ hj ↦ by
-          have hj2 := (four_relay_cases' j).resolve_left hj
-          subst hj2; simp)
-        (fun h ↦ False.elim (h (Finset.mem_univ _)))
-    rw [hsum, hnode1]
-  have hrate : rateSum Rhat {1} = 3 / 2 := by
-    rw [rateSum_singleton Rhat fourR1.2]; simp [Rhat]
-  have hsum_L' : ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
-      layerCondEntropy L'.three_le xorJointPMF
-        (fun q ↦ L'.activeSet {1} q \ L'.activeSet ∅ q)
-        (fun q ↦ L'.condSet {1} q \ L'.activeSet ∅ q) l = 0 := by
-    have hIcc : Finset.Icc (0 : ℤ) (L'.numLayers : ℤ) = {0, 1, 2} := by
-      rw [xorLayering_shift_numLayers]; decide
-    have hterm : ∀ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
-        layerCondEntropy L'.three_le xorJointPMF
-          (fun q ↦ L'.activeSet {1} q \ L'.activeSet ∅ q)
-          (fun q ↦ L'.condSet {1} q \ L'.activeSet ∅ q) l = 0 := fun l hl ↦ by
-      have hEq := layerCondEntropy_shift_inter_sdiff xorJointPMF L {1} {1} l
-      simp only [Finset.inter_self, Finset.sdiff_self] at hEq
-      dsimp only [L'] at *
-      rw [hEq]
-      have ha0 : L.activeSet {1} (-1) = ∅ := L.activeSet_of_neg _ (by decide)
-      have ha1 : L.activeSet {1} 1 = ∅ := by
-        dsimp only [L]
-        ext x; fin_cases x <;> simp [Layering.mem_activeSet_iff, xorLayering_layerIndex_one,
-          xorLayering_layerIndex_two]
-      have ha_m2 : L.activeSet {1} (-2) = ∅ := L.activeSet_of_neg _ (by decide)
-      rcases eq_or_ne l 0 with rfl | hne0
-      · exact layerCondEntropy_eq_zero_of_empty L.three_le xorJointPMF _ _ 0 ha0 ha_m2
-      · rcases eq_or_ne l 1 with rfl | hne1
-        · exact xorLayering_lhs_zero
-        · have hl2 : l = 2 := by
-            rw [hIcc] at hl
-            rcases Finset.mem_insert.mp hl with rfl | hl'
-            · exact False.elim (hne0 rfl)
-            · rcases Finset.mem_insert.mp hl' with rfl | hl''
-              · exact False.elim (hne1 rfl)
-              · exact Finset.mem_singleton.mp hl''
-          subst hl2
-          rw [layerCondEntropy_def]
-          have ha1' : L.activeSet {1} (2 - 1) = ∅ := by
-            rw [show (2 : ℤ) - 1 = 1 by ring]; exact ha1
-          have : Subsingleton (∀ i : ↥(L.activeSet {1} (2 - 1)), xorWX i.1) :=
-            subsingleton_xSub_of_empty ha1'
-          exact condEntropyRVBits_of_subsingleton_left _ _ _
-    exact Finset.sum_eq_zero hterm
-  have hsum_L : ∑ l ∈ Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1),
-      layerCondEntropy L.three_le xorJointPMF (L.activeSet {1}) (L.condSet {1}) (l - 1) = 1 := by
-    have hIcc : Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1) = {0, 1} := by
-      rw [xorLayering_shift_numLayers]; decide
-    rw [hIcc, Finset.sum_pair (by decide)]
-    have h0 : layerCondEntropy L.three_le xorJointPMF
-        (L.activeSet {1}) (L.condSet {1}) (0 - 1) = 0 :=
-      layerCondEntropy_activeSet_eq_zero_of_lt xorJointPMF L {1} (by decide)
-    have h1 : layerCondEntropy L.three_le xorJointPMF
-        (L.activeSet {1}) (L.condSet {1}) (1 - 1) = 1 := by
-      rw [show (1 : ℤ) - 1 = 0 by ring]; exact xorLayering_rhs_one
-    rw [h0, h1, zero_add]
-  simp only [Finset.inter_self, Finset.sdiff_self]
-  refine ⟨hpos, ?_, ?_, ?_⟩
-  · rw [hsum_node, hsum_L', hrate]; norm_num
-  · rw [hsum_node, hsum_L, hrate]; norm_num
-  · rw [hsum_node, hsum_L, hrate]; norm_num
-
 end Erratum2Claim47
 
+section Erratum2Induction27Sign
+
+private lemma fiveInd_shift_numLayers :
+    (shiftLayering (singleLayering 5 fiveIndHd) {1, 2}).numLayers = 2 := by
+  rw [numLayers_shiftLayering, shiftNumLayers_def]
+  have hnd : ¬ Disjoint ((singleLayering 5 fiveIndHd).layers
+      ⟨(singleLayering 5 fiveIndHd).numLayers - 1,
+        Nat.sub_lt (singleLayering 5 fiveIndHd).numLayers_pos zero_lt_one⟩)
+      ({(1 : Fin 5), 2} : Finset (Fin 5)) :=
+    Finset.not_disjoint_iff.mpr
+      ⟨1, by rw [singleLayering_layers 5 fiveIndHd, relayNodes_fiveInd_eq]; decide, by decide⟩
+  rw [ite_eq_right hnd, singleLayering_numLayers 5 fiveIndHd]
+
+private lemma fiveInd_shift_layers (l : ℤ) :
+    (shiftLayering (singleLayering 5 fiveIndHd) {1, 2}).layerSet l =
+      if l = 0 then ({(3 : Fin 5)} : Finset (Fin 5))
+      else if l = 1 then ({(1 : Fin 5), 2} : Finset (Fin 5)) else ∅ := by
+  let L0 := singleLayering 5 fiveIndHd
+  have hL0 : ∀ q : ℤ, L0.layerSet q = if q = 0 then relayNodes 5 else ∅ := fun q ↦ by
+    by_cases hq : q = 0
+    · subst hq
+      have h := L0.layerSet_coe ⟨0, by rw [singleLayering_numLayers 5 fiveIndHd]; decide⟩
+      change L0.layerSet 0 =
+        L0.layers ⟨0, by rw [singleLayering_numLayers 5 fiveIndHd]; decide⟩ at h
+      rw [h, singleLayering_layers 5 fiveIndHd]; simp
+    · have h' : q < 0 ∨ (L0.numLayers : ℤ) ≤ q := by
+        rw [singleLayering_numLayers 5 fiveIndHd]; omega
+      rcases h' with hlt | hge
+      · rw [L0.layerSet_of_neg hlt]; simp [hq]
+      · rw [L0.layerSet_of_ge hge]; simp [hq]
+  rw [layerSet_shiftLayering, hL0 l, hL0 (l - 1), relayNodes_fiveInd_eq]
+  by_cases hl0 : l = 0
+  · subst hl0; norm_num; decide
+  · by_cases hl1 : l = 1
+    · subst hl1; norm_num
+    · have : l - 1 ≠ 0 := by omega
+      simp [hl0, hl1, this]
+
+private lemma fiveInd_shift_prefix (l : ℤ) :
+    (shiftLayering (singleLayering 5 fiveIndHd) {1, 2}).prefixLayers l =
+      if l < 0 then (∅ : Finset (Fin 5))
+      else if l = 0 then ({(3 : Fin 5)} : Finset (Fin 5)) else relayNodes 5 := by
+  by_cases hl : l < 0
+  · rw [Layering.prefixLayers_of_neg _ hl]; simp [hl]
+  · by_cases hl0 : l = 0
+    · subst hl0; rw [Layering.prefixLayers_def]; simp [fiveInd_shift_layers]
+    · have hge : ((shiftLayering (singleLayering 5 fiveIndHd) {1, 2}).numLayers : ℤ) - 1 ≤ l := by
+        rw [fiveInd_shift_numLayers]; omega
+      rw [Layering.prefixLayers_of_ge_numLayers_sub_one _ hge]; simp [hl, hl0]
+
+private lemma fiveInd_shift_lce_terms :
+    let L0 := singleLayering 5 fiveIndHd
+    let L' := shiftLayering L0 {1, 2}
+    layerCondEntropy L'.three_le fiveIndJointPMF (L'.activeSet {1}) (L'.condSet {1}) 0 = 0 ∧
+    layerCondEntropy L'.three_le fiveIndJointPMF (L'.activeSet {1}) (L'.condSet {1}) 1 = 1 ∧
+    layerCondEntropy L'.three_le fiveIndJointPMF (L'.activeSet {1}) (L'.condSet {1}) 2 = 2 := by
+  let L0 := singleLayering 5 fiveIndHd
+  let L' := shiftLayering L0 {1, 2}
+  have ham1 : L'.activeSet {1} (-1) = ∅ := L'.activeSet_of_neg {1} (by decide)
+  have ha0 : L'.activeSet {1} 0 = ∅ := by
+    rw [L'.activeSet_def, fiveInd_shift_layers]; decide
+  have ha1 : L'.activeSet {1} 1 = {1} := by
+    rw [L'.activeSet_def, fiveInd_shift_layers]; decide
+  have ha2 : L'.activeSet {1} 2 = ∅ :=
+    L'.activeSet_of_ge {1} (by rw [fiveInd_shift_numLayers]; omega)
+  have hcm1 : L'.condSet {1} (-1) = ∅ := by
+    rw [L'.condSet_def, L'.prefixLayers_of_neg (by decide), ham1, Finset.empty_sdiff]
+  have hc0 : L'.condSet {1} 0 = {3} := by
+    rw [L'.condSet_def, fiveInd_shift_prefix, ha0]; decide
+  have hc1 : L'.condSet {1} 1 = relayNodes 5 \ {1} := by
+    rw [L'.condSet_def, fiveInd_shift_prefix, ha1, relayNodes_fiveInd_eq]; decide
+  have hc2 : L'.condSet {1} 2 = relayNodes 5 := by
+    rw [L'.condSet_def, fiveInd_shift_prefix, ha2, Finset.sdiff_empty]; norm_num
+  refine ⟨layerCondEntropy_eq_zero_of_empty L'.three_le fiveIndJointPMF _ _ 0 ha0 ham1, ?_, ?_⟩
+  · rw [layerCondEntropy_def, show (1 : ℤ) - 1 = 0 by ring]
+    let _ := subsingleton_yhatSub_of_empty (Yhat := fiveIndWYhat) ha0
+    let _ := subsingleton_yhatSub_of_empty (Yhat := fiveIndWYhat) hcm1
+    rw [condEntropy_drop_snd]
+    have hL := condEntropyRVBits_equiv_left fiveIndJointPMF
+      (piFinsetCongr (α := fiveIndWX) ha1) (xSubRV (L'.activeSet {1} 1)) (xSubRV {1})
+      (fun _ ↦ funext fun _ ↦ by simp)
+      (fun ω ↦ (xSubRV (L'.condSet {1} 1) ω, yhatSubRV (L'.condSet {1} 0) ω,
+        yDestRV L'.three_le ω))
+    let g : ((∀ i : ↥(L'.condSet {1} 1), fiveIndWX i.1) ×
+        (∀ i : {i : relayNodes 5 // i.1 ∈ L'.condSet {1} 0}, fiveIndWYhat i.1.1) ×
+        fiveIndWY (destNode 5 L'.three_le)) →
+        ((∀ i : ↥(relayNodes 5 \ {(1 : Fin 5)}), fiveIndWX i.1) ×
+          fiveIndWY (destNode 5 fiveIndHd)) :=
+      fun t ↦ (fun i ↦ t.1 ⟨i.1, by rw [hc1]; exact i.2⟩, t.2.2)
+    let h : ((∀ i : ↥(relayNodes 5 \ {(1 : Fin 5)}), fiveIndWX i.1) ×
+        fiveIndWY (destNode 5 fiveIndHd)) →
+        ((∀ i : ↥(L'.condSet {1} 1), fiveIndWX i.1) ×
+        (∀ i : {i : relayNodes 5 // i.1 ∈ L'.condSet {1} 0}, fiveIndWYhat i.1.1) ×
+        fiveIndWY (destNode 5 L'.three_le)) :=
+      fun t ↦ (fun i ↦ t.1 ⟨i.1, by rw [← hc1]; exact i.2⟩,
+        fun j ↦ Fin.cast (by
+          have hj3 : j.1 = fiveIndR3 := by
+            have hjmem : j.1.1 = 3 := by simpa [hc0] using j.2
+            exact Subtype.ext hjmem
+          simp [hj3]) (t.1 ⟨2, by rw [relayNodes_fiveInd_eq]; decide⟩),
+        t.2)
+    have hR : condEntropyRVBits fiveIndJointPMF (xSubRV {1})
+          (fun ω ↦ (xSubRV (L'.condSet {1} 1) ω, yhatSubRV (L'.condSet {1} 0) ω,
+            yDestRV L'.three_le ω)) =
+        condEntropyRVBits fiveIndJointPMF (xSubRV {1})
+          (fun ω ↦ (xSubRV (relayNodes 5 \ {1}) ω, yDestRV fiveIndHd ω)) := by
+      refine condEntropyRVBits_eq_of_support_bijection fiveIndJointPMF (xSubRV {1}) _ _ g h
+        fun ω hω ↦ ⟨Prod.ext (funext fun i ↦ by simp [g, xSubRV_apply]) rfl,
+          Prod.ext (funext fun i ↦ by simp [h, xSubRV_apply])
+            (Prod.ext (funext fun ⟨j, hj⟩ ↦ ?_) rfl)⟩
+      obtain rfl : j = fiveIndR3 := Subtype.ext (by simpa [hc0] using hj)
+      apply Fin.ext
+      simp [h, xSubRV_apply, yhatSubRV_apply, (fiveIndJointPMF_support_eq ω hω).2.2.2.2.2.2]
+    exact (hL.trans hR).trans fiveInd_l0_x_one
+  · rw [layerCondEntropy_def, show (2 : ℤ) - 1 = 1 by ring]
+    let _ := subsingleton_xSub_of_empty (X := fiveIndWX) ha2
+    rw [condEntropy_drop_fst]
+    let eR : ((∀ i : ↥(L'.condSet {1} 2), fiveIndWX i.1) ×
+        (∀ i : {i : relayNodes 5 // i.1 ∈ L'.condSet {1} 1}, fiveIndWYhat i.1.1) ×
+        fiveIndWY (destNode 5 L'.three_le)) ≃
+        ((∀ i : ↥(relayNodes 5), fiveIndWX i.1) ×
+        (∀ i : {i : relayNodes 5 // i.1 ∈ relayNodes 5 \ {(1 : Fin 5)}}, fiveIndWYhat i.1.1) ×
+        fiveIndWY (destNode 5 fiveIndHd)) :=
+      { toFun t := (fun i ↦ t.1 ⟨i.1, by rw [hc2]; exact i.2⟩,
+          fun j ↦ t.2.1 ⟨j.1, by rw [hc1]; exact j.2⟩, t.2.2)
+        invFun t := (fun i ↦ t.1 ⟨i.1, by rw [← hc2]; exact i.2⟩,
+          fun j ↦ t.2.1 ⟨j.1, by rw [← hc1]; exact j.2⟩, t.2.2)
+        left_inv _ := rfl, right_inv _ := rfl }
+    have hL := condEntropyRVBits_equiv_left fiveIndJointPMF
+      (yhatSubCongr (Yhat := fiveIndWYhat) ha1) (yhatSubRV (L'.activeSet {1} 1)) (yhatSubRV {1})
+      (fun _ ↦ funext fun _ ↦ by simp)
+      (fun ω ↦ (xSubRV (L'.condSet {1} 2) ω, yhatSubRV (L'.condSet {1} 1) ω,
+        yDestRV L'.three_le ω))
+    have hR := condEntropyRVBits_equiv_right fiveIndJointPMF eR (yhatSubRV {1})
+      (fun ω ↦ (xSubRV (L'.condSet {1} 2) ω, yhatSubRV (L'.condSet {1} 1) ω,
+        yDestRV L'.three_le ω))
+      (fun ω ↦ (xSubRV (relayNodes 5) ω, yhatSubRV (relayNodes 5 \ {1}) ω,
+        yDestRV fiveIndHd ω))
+      (fun _ ↦ Prod.ext (funext fun _ ↦ by simp [eR, xSubRV_apply])
+        (Prod.ext (funext fun _ ↦ by simp [eR, yhatSubRV_apply]) rfl))
+    exact (hL.trans hR).trans fiveInd_l0_yhat_one
+
+/-- **Counterexample to the sign and truncated sum limit at `induction.tex:294-296` (Eq. (75))**:
+on `(fiveIndJointPMF, fiveIndRhat)` with `L0 = singleLayering 5 fiveIndHd`, `U = {1, 2}`,
+`S = {1}`, and `L' = shiftLayering L0 U`, all standing hypotheses of Section VI and Lemma 4 hold
+jointly (`fiveIndRhat ∈ compositeRateRegion`, covering `relayCondMI < fiveIndRhat`,
+`IsMaximalViolatingSet _ L0 _ U`, `IsViolatingSet _ L' _ S`, and `(S ∩ U).Nonempty`), Eq. (52)
+(`induction.tex:148-150`) holds (`2 < 5 / 2`), both the printed `+` form at `induction.tex:294`
+(`¬ (6 < 5 / 2)`) and the `-` form truncated at `L'.numLayers - 1` (`¬ (4 < 5 / 2)`) fail,
+while the repaired `-` form summed up to `L'.numLayers` holds (`2 < 5 / 2`). -/
+theorem counterexample_induction27_sign :
+    let L0 := singleLayering 5 fiveIndHd
+    let U : Finset (Fin 5) := {1, 2}
+    let S : Finset (Fin 5) := {1}
+    let L' := shiftLayering L0 U
+    fiveIndRhat ∈ compositeRateRegion fiveIndHd fiveIndJointPMF ∧
+    (∀ i : relayNodes 5, relayCondMI fiveIndJointPMF i < fiveIndRhat i) ∧
+    IsMaximalViolatingSet fiveIndJointPMF L0 fiveIndRhat U ∧
+    IsViolatingSet fiveIndJointPMF L' fiveIndRhat S ∧
+    (S ∩ U).Nonempty ∧
+    sumNodeJointEntropyBits fiveIndJointPMF (S ∩ U) -
+        ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
+          layerCondEntropy L'.three_le fiveIndJointPMF
+            (fun q ↦ L'.activeSet (S ∩ U) q \ L'.activeSet (S \ U) q)
+            (fun q ↦ L'.condSet (S ∩ U) q \ L'.activeSet (S \ U) q) l <
+      rateSum fiveIndRhat (S ∩ U) ∧
+    ¬ (sumNodeJointEntropyBits fiveIndJointPMF (S ∩ U) +
+        ∑ l ∈ Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1),
+          layerCondEntropy L0.three_le fiveIndJointPMF
+            (L0.activeSet (S ∩ U)) (L0.condSet (S ∩ U)) (l - 1) <
+      rateSum fiveIndRhat (S ∩ U)) ∧
+    ¬ (sumNodeJointEntropyBits fiveIndJointPMF (S ∩ U) -
+        ∑ l ∈ Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1),
+          layerCondEntropy L0.three_le fiveIndJointPMF
+            (L0.activeSet (S ∩ U)) (L0.condSet (S ∩ U)) (l - 1) <
+      rateSum fiveIndRhat (S ∩ U)) ∧
+    sumNodeJointEntropyBits fiveIndJointPMF (S ∩ U) -
+        ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
+          layerCondEntropy L0.three_le fiveIndJointPMF
+            (L0.activeSet (S ∩ U)) (L0.condSet (S ∩ U)) (l - 1) <
+      rateSum fiveIndRhat (S ∩ U) := by
+  let L0 := singleLayering 5 fiveIndHd
+  let U : Finset (Fin 5) := {1, 2}
+  let S : Finset (Fin 5) := {1}
+  let L' := shiftLayering L0 U
+  have hS1 : S ∩ U = {1} := by decide
+  have hS2 : S \ U = ∅ := by decide
+  obtain ⟨ht0, ht1, ht2⟩ := fiveInd_shift_lce_terms
+  obtain ⟨hl0_0, hl0_1⟩ := fiveInd_L0_lce_one
+  have hl0_m1 : layerCondEntropy L0.three_le fiveIndJointPMF
+      (L0.activeSet {1}) (L0.condSet {1}) (-1) = 0 :=
+    layerCondEntropy_activeSet_eq_zero_of_lt fiveIndJointPMF L0 {1} (by decide)
+  have hIcc2 : Finset.Icc (0 : ℤ) (L'.numLayers : ℤ) = {0, 1, 2} := by
+    rw [fiveInd_shift_numLayers]; decide
+  have hIcc1 : Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1) = {0, 1} := by
+    rw [fiveInd_shift_numLayers]; decide
+  have hsumL'_1 : ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
+      layerCondEntropy L'.three_le fiveIndJointPMF (L'.activeSet {1}) (L'.condSet {1}) l = 3 := by
+    rw [hIcc2, Finset.sum_insert (by decide), Finset.sum_pair (by decide), ht0, ht1, ht2]
+    norm_num
+  have hviol : IsViolatingSet fiveIndJointPMF L' fiveIndRhat S := by
+    rw [isViolatingSet_iff]
+    refine ⟨by rw [relayNodes_fiveInd_eq]; decide, by decide, ?_⟩
+    rw [layerRateBound_def, hsumL'_1, fiveInd_sumNodeJoint_subset, fiveInd_rateSum_subset]
+    dsimp only [S]; norm_num
+  have hsum52 : ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
+      layerCondEntropy L'.three_le fiveIndJointPMF
+        (fun q ↦ L'.activeSet {1} q \ L'.activeSet ∅ q)
+        (fun q ↦ L'.condSet {1} q \ L'.activeSet ∅ q) l = 3 := by
+    have heq : ∀ l : ℤ, layerCondEntropy L'.three_le fiveIndJointPMF
+          (fun q ↦ L'.activeSet {1} q \ L'.activeSet ∅ q)
+          (fun q ↦ L'.condSet {1} q \ L'.activeSet ∅ q) l =
+        layerCondEntropy L'.three_le fiveIndJointPMF (L'.activeSet {1}) (L'.condSet {1}) l :=
+      fun l ↦ layerCondEntropy_congr L'.three_le _
+        (by simp) (by simp) (by simp) (by simp)
+    rw [Finset.sum_congr rfl fun l _ ↦ heq l, hsumL'_1]
+  have hsum_trunc : ∑ l ∈ Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1),
+      layerCondEntropy L0.three_le fiveIndJointPMF
+        (L0.activeSet {1}) (L0.condSet {1}) (l - 1) = 1 := by
+    rw [hIcc1, Finset.sum_pair (by decide)]
+    simp only [show (0 : ℤ) - 1 = -1 by ring, show (1 : ℤ) - 1 = 0 by ring]
+    rw [hl0_m1]; dsimp only [L0]; rw [hl0_0]; norm_num
+  have hsum_full : ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
+      layerCondEntropy L0.three_le fiveIndJointPMF
+        (L0.activeSet {1}) (L0.condSet {1}) (l - 1) = 3 := by
+    rw [hIcc2, Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
+    simp only [show (0 : ℤ) - 1 = -1 by ring, show (1 : ℤ) - 1 = 0 by ring,
+      show (2 : ℤ) - 1 = 1 by ring]
+    rw [hl0_m1]; dsimp only [L0]; rw [hl0_0, hl0_1]; norm_num
+  refine ⟨fiveInd_mem_compositeRateRegion, fiveInd_covering, fiveInd_isMaximalViolating_L0,
+    hviol, by decide, ?_, ?_, ?_, ?_⟩
+  · change sumNodeJointEntropyBits fiveIndJointPMF (S ∩ U) -
+      ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
+        layerCondEntropy L'.three_le fiveIndJointPMF
+          (fun q ↦ L'.activeSet (S ∩ U) q \ L'.activeSet (S \ U) q)
+          (fun q ↦ L'.condSet (S ∩ U) q \ L'.activeSet (S \ U) q) l <
+      rateSum fiveIndRhat (S ∩ U)
+    rw [hS1, hS2, hsum52, fiveInd_sumNodeJoint_subset, fiveInd_rateSum_subset]; norm_num
+  · change ¬ (sumNodeJointEntropyBits fiveIndJointPMF (S ∩ U) +
+      ∑ l ∈ Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1),
+        layerCondEntropy L0.three_le fiveIndJointPMF
+          (L0.activeSet (S ∩ U)) (L0.condSet (S ∩ U)) (l - 1) <
+      rateSum fiveIndRhat (S ∩ U))
+    rw [hS1, hsum_trunc, fiveInd_sumNodeJoint_subset, fiveInd_rateSum_subset]; norm_num
+  · change ¬ (sumNodeJointEntropyBits fiveIndJointPMF (S ∩ U) -
+      ∑ l ∈ Finset.Icc (0 : ℤ) ((L'.numLayers : ℤ) - 1),
+        layerCondEntropy L0.three_le fiveIndJointPMF
+          (L0.activeSet (S ∩ U)) (L0.condSet (S ∩ U)) (l - 1) <
+      rateSum fiveIndRhat (S ∩ U))
+    rw [hS1, hsum_trunc, fiveInd_sumNodeJoint_subset, fiveInd_rateSum_subset]; norm_num
+  · change sumNodeJointEntropyBits fiveIndJointPMF (S ∩ U) -
+      ∑ l ∈ Finset.Icc (0 : ℤ) (L'.numLayers : ℤ),
+        layerCondEntropy L0.three_le fiveIndJointPMF
+          (L0.activeSet (S ∩ U)) (L0.condSet (S ∩ U)) (l - 1) <
+      rateSum fiveIndRhat (S ∩ U)
+    rw [hS1, hsum_full, fiveInd_sumNodeJoint_subset, fiveInd_rateSum_subset]; norm_num
+
+end Erratum2Induction27Sign
+
 end Papers.arxiv_2209_10017
+
+

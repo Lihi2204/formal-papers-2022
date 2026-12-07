@@ -44,16 +44,16 @@ following Section 2.3 of Pinamonti, Verzellesi, and Wang (`arXiv:2202.14008`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.14008v2`), Section 2.3:
-  - Lines 537–546 (`\eqref{stimadelta}`):
+- `main.tex` (`arXiv:2202.14008v1`), Section 2.3:
+  - Lines 537–546 (Eq. (2.3)):
     `exists_friedrichs_commutator_modulus_of_locallyLipschitzOn`.
-  - Lines 520–611 (Proposition 2.5, `\label{derivabilitaac}`):
+  - Lines 520–611 (Proposition 2.5):
     `proposition_derivabilitaac`.
-  - Lines 613–624 (Proposition 2.6, `\label{derivabilitaacc1}`):
+  - Lines 613–624 (Proposition 2.6):
     `proposition_derivabilitaacc1`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal InnerProductSpace Topology ContDiff Distributions Interval
 open MeasureTheory Set Filter

@@ -32,7 +32,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Hilbert Space Polynomial-Decay Corollaries and Walsh Sharpness Witnesses
 
 Formalization of Corollary `\ref{cor:Hilbert}` (`main.tex` L333--358, proved Section 5.1
-L1312--1325) of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`), plus an unconditional
+L1312--1325) of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`), plus an unconditional
 Walsh-system RKHS witness establishing sharpness of `\eqref{eq:UBg}` in both parameter regimes
 ($\alpha > 1/2$, $\beta \in \mathbb{R}$, and $\alpha = 1/2$, $\beta > 1/2$), under standard Lean
 axioms.
@@ -48,7 +48,7 @@ axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.12621v1`): Section 5.1 (L1312--1323) for
+* `main.tex` (`arXiv:2204.12621v2`): Section 5.1 (L1312--1323) for
   `tail_rpow_log_bound`; Corollary `\ref{cor:Hilbert}` (L333--358, L1312--1325) for `cor_Hilbert`
   and `cor_Hilbert_sharp`. (`main.tex` L339 prints $\alpha \ge 1/2, \beta \in \mathbb{R}, c > 0$;
   `\eqref{eq:UBg}` restricts to $\alpha > 1/2$ or $\alpha = 1/2, \beta > 1/2$.)

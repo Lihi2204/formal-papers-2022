@@ -28,7 +28,7 @@ import TauCeti.Analysis.InnerProductSpace.HilbertBasis.Basic
 /-!
 # Section 4.1 Polynomial Benchmark, Sharp Source Regularity, and Covariance Witness
 
-Formalizes the exact polynomial benchmark (, , lines 953–965)
+Formalizes the exact polynomial benchmark (Section 4.1, Eq. (71), lines 953–965)
 of Ye Zhang and Chuchu Chen, *Stochastic asymptotical regularization for linear inverse problems*
 (`arXiv:2201.09411v1`, `ChenZhang.tex`) on `greenOp`, together with
 a concrete trace-compatible commuting covariance operator witness `greenCovOp`:

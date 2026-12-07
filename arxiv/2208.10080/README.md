@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2208.10080` — *w-Invexity and Optimality Problem*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *w-Invexity and Optimality Problem*
 - **Authors**: Musavvir Ali, Ehtesham Akhter
-- **Source**: [arXiv:2208.10080](https://arxiv.org/abs/2208.10080) (dated `2022-08-22`,
+- **Source**: [arXiv:2208.10080v1](https://arxiv.org/abs/2208.10080) (dated `2022-08-22`,
   `main.tex`)
 - **Root umbrella**: `Papers.arxiv_2208_10080` (`Papers/arxiv_2208_10080.lean`)
 - **Dependencies**: `Mathlib`, `PaperLib.Analysis.Convex.Preinvex`, and

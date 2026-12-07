@@ -1,6 +1,8 @@
-# The Maximum Number of Copies of an Even Cycle in a Planar Graph (`arXiv:2205.15810v1`)
+# The Maximum Number of Copies of an Even Cycle in a Planar Graph (`arXiv:2205.15810v2`)
 
-Formalization in Lean 4 of Zequn Lv, Ervin Győri, Zhen He, Nika Salia, Casey Tompkins, and Xiutao Zhu, *"The maximum number of copies of an even cycle in a planar graph"* (`arXiv:2205.15810v1`; published in *Journal of Combinatorial Theory, Series B*, DOI [`10.1016/j.jctb.2024.01.005`](https://doi.org/10.1016/j.jctb.2024.01.005)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Zequn Lv, Ervin Győri, Zhen He, Nika Salia, Casey Tompkins, and Xiutao Zhu, *"The maximum number of copies of an even cycle in a planar graph"* (`arXiv:2205.15810v2`; published in *Journal of Combinatorial Theory, Series B*, DOI [`10.1016/j.jctb.2024.01.005`](https://doi.org/10.1016/j.jctb.2024.01.005)).
 
 ## Scope & Verification
 
@@ -13,8 +15,8 @@ Formalization in Lean 4 of Zequn Lv, Ervin Győri, Zhen He, Nika Salia, Casey To
 
 ## Formalization Notes
 
-1. **Section 3, Lemma 2 (, `main.tex:141-144`, `arXiv:2205.15810v1`) — Lower bound $k \ge 3$ in place of $k \ge 2$:**
-   - **Compiled source statement (`arXiv:2205.15810v1`):** Lemma 2 states that for $k \ge 2$, if $w : E(K_n) \to \mathbb{R}_{\ge 0}$ with $\sum_{e \in E(K_n)} w(e) = 1$ maximizes $\sum_{C_k \subseteq K_n} p_w(C_k)$, and $e_1 = u_1 v_1$, $e_2 = u_2 v_2$ are distinct edges of $K_n$ with $w(e_1) > 0$ and $w(e_2) > 0$, then $f(k, u_1, v_1) = f(k, u_2, v_2)$, where $f(j, u, v)$ denotes the total edge-weight product over $j$-vertex paths with endpoints $u$ and $v$.
+1. **Section 3, Lemma 2 (, `main.tex:141-144`, `arXiv:2205.15810v2`) — Lower bound $k \ge 3$ in place of $k \ge 2$:**
+   - **Compiled source statement (`arXiv:2205.15810v2`):** Lemma 2 states that for $k \ge 2$, if $w : E(K_n) \to \mathbb{R}_{\ge 0}$ with $\sum_{e \in E(K_n)} w(e) = 1$ maximizes $\sum_{C_k \subseteq K_n} p_w(C_k)$, and $e_1 = u_1 v_1$, $e_2 = u_2 v_2$ are distinct edges of $K_n$ with $w(e_1) > 0$ and $w(e_2) > 0$, then $f(k, u_1, v_1) = f(k, u_2, v_2)$, where $f(j, u, v)$ denotes the total edge-weight product over $j$-vertex paths with endpoints $u$ and $v$.
    - **Analysis at $k = 2$:** For $k = 2$, $2$-vertex paths with endpoints $u$ and $v$ consist solely of the single edge $uv$, so $f(2, u, v) = w(uv)$. Meanwhile, the $2$-cycle objective $\sum_{C_2 \subseteq K_n} p_w(C_2)$ is constant across all probability edge weightings $w$ on $K_n$: under Mathlib's `SimpleGraph.cycleGraph 2` (isomorphic to $K_2$, a single edge), $\sum_{C_2 \subseteq K_n} p_w(C_2) = \sum_{e \in E(K_n)} w(e) = 1$ identically, and under the convention that simple graphs have no $2$-cycles, the empty sum is $0$ identically. In either convention, every probability edge weighting $w$ is a global maximizer, yet distinct positive-weight edges need not have equal weights. On $K_3$ (`(⊤ : SimpleGraph (Fin 3))`) with $w(01) = \tfrac{2}{3}$, $w(12) = \tfrac{1}{3}$, and $w(02) = 0$, all hypotheses of Lemma 2 for $k = 2$ hold, while $f(2, 0, 1) = \tfrac{2}{3} \ne \tfrac{1}{3} = f(2, 1, 2)$.
    - **Formalization (standard Lean axioms):**
      - Counterexample (`k = 2`): [`Papers.arxiv_2205_15810.exists_counterexample_lemma_main_two`](Papers/arxiv_2205_15810/ExtremalCycleWeight.lean) on `(⊤ : SimpleGraph (Fin 3))`.
@@ -40,9 +42,9 @@ Formalization in Lean 4 of Zequn Lv, Ervin Győri, Zhen He, Nika Salia, Casey To
 
 - **Title:** *The maximum number of copies of an even cycle in a planar graph*
 - **Authors:** Zequn Lv, Ervin Győri, Zhen He, Nika Salia, Casey Tompkins, Xiutao Zhu
-- **Source:** [`arXiv:2205.15810v1`](https://arxiv.org/abs/2205.15810) (published version: *Journal of Combinatorial Theory, Series B*, DOI [`10.1016/j.jctb.2024.01.005`](https://doi.org/10.1016/j.jctb.2024.01.005))
+- **Source:** [`arXiv:2205.15810v2`](https://arxiv.org/abs/2205.15810) (published version: *Journal of Combinatorial Theory, Series B*, DOI [`10.1016/j.jctb.2024.01.005`](https://doi.org/10.1016/j.jctb.2024.01.005))
 - **Copyright:** Copyright © 2024 the author(s), retained under the Creative Commons Attribution 4.0 International license.
 - **License:** Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal text at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties:** Provided without warranties of any kind, as set forth in Section 5 of the CC BY 4.0 license ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modification / Adaptation Notice:** This Lean 4 formalization (`Papers/arxiv_2205_15810/` and associated `PaperLib/Combinatorics/PlanarExtremal/` modules) and `README.md` are an AI-generated formalization adapted from `arXiv:2205.15810v1`, translating the mathematical definitions, statements, and proofs into Lean 4.
+- **Modification / Adaptation Notice:** This Lean 4 formalization (`Papers/arxiv_2205_15810/` and associated `PaperLib/Combinatorics/PlanarExtremal/` modules) and `README.md` are an AI-generated formalization adapted from `arXiv:2205.15810v2`, translating the mathematical definitions, statements, and proofs into Lean 4.
 - **Non-Endorsement:** No endorsement of this formalization by the original authors or publisher is implied.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Kuruzov, Mohammad Alkousa, Fedor
    Stonyakin, Alexander Gasnikov, "Gradient-Type Methods For Decentralized Optimization Problems
-   With Polyak-{\L}ojasiewicz Condition Over Time-Varying Networks", arXiv:2210.03810 (v1),
+   With Polyak-{\L}ojasiewicz Condition Over Time-Varying Networks", arXiv:2210.03810 (v2),
    https://arxiv.org/abs/2210.03810. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Formalizes the stochastic Polyak–Łojasiewicz single-step inner ascent inequal
 (`stochInnerGapBound`, `stochInnerOptGradSqBound`, `stochInnerConsensusBound`,
 `stochOuterConsensusBound`), and the combined inner-loop consensus-accuracy invariance and
 expected convergence rate theorem (`mgdaInnerStoch_invariance_and_rate`) under standard Lean axioms
-(`arXiv:2210.03810v1`).
+(`arXiv:2210.03810v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ expected convergence rate theorem (`mgdaInnerStoch_invariance_and_rate`) under s
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.03810v1`, §2.5):
+Read against `main.tex` (`arXiv:2210.03810v2`, §2.5):
 * Theorem `\label{theorem:main_theorem_sp_full}` (lines 733–767): stochastic inner-loop
   invariance, repaired uniform inner gap / pre-consensus bounds, and expected dual-gap rate
   `mgdaInnerStoch_invariance_and_rate`.

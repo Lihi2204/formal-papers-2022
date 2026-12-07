@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v1),
+   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v2),
    https://arxiv.org/abs/2202.10205. Original paper copyright (c) 2022
    Helmut Prodinger, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -17,7 +17,7 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 
 Combinatorial model, maximal black-down-run compression bijection, three-layer partition,
 generating series, and level recursions for partial skew Dyck paths with air pockets
-(`arXiv:2202.10205v1`, Section 4).
+(`arXiv:2202.10205v2`, Section 4).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ generating series, and level recursions for partial skew Dyck paths with air poc
 
 ## Formalization Notes
 
-In `arXiv:2202.10205v1`, Section 4 (final displayed expansion at $k = 0$), the printed series
+In `arXiv:2202.10205v2`, Section 4 (final displayed expansion at $k = 0$), the printed series
 begins $1 + z^2 + z^3 + 3z^4 + 7z^5 + 17z^6 + \cdots$; under the Section 4 model and level
 recursions, the exact counts at $k = 0$ for $n = 0, \dots, 6$ are $1, 0, 1, 1, 3, 5, 13$
 (`card_skewAirPocketDyckPath_five_zero`, `coeff_five_skewAirPocketSeries_zero`).

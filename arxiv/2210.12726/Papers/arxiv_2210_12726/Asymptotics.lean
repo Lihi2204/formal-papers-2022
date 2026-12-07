@@ -69,7 +69,7 @@ instead of `-t^2/2` in the standard normal density; `Proposition 6.2` likewise w
 and requires `0 < p_1 < 1` and `A(a) ≠ 0` (`a ≠ 5/2`) so that `Var(SO_a(G_n)) > 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

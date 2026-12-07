@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack Noonan, Anatoly Zhigljavsky,
    "Improving exploration strategies in large dimensions and rate of convergence of global
-   random search algorithms", arXiv:2208.11542 (v1), https://arxiv.org/abs/2208.11542. Original
+   random search algorithms", arXiv:2208.11542 (v2), https://arxiv.org/abs/2208.11542. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ This module formalizes non-uniform symmetric Beta and arcsine target priors toge
 symmetric Beta and arcsine priors, and develops the coding-theoretic analysis of nested
 quarter-cube vertex exploration designs for Noonan and Zhigljavsky, *Improving exploration
 strategies in large dimensions and rate of convergence of global random search algorithms*,
-`arXiv:2208.11542v1`, under standard Lean axioms.
+`arXiv:2208.11542v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ strategies in large dimensions and rate of convergence of global random search a
 
 ## Source correspondence
 
-Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`):
+Corresponds to `global_random_search.tex` (`arXiv:2208.11542v2`):
 * Section 4.3 (`\label{sec:delta1_3}`, lines 1058–1113, Figures 21–24): symmetric Beta and arcsine
   priors, rescaled `δ`-cube densities/measures, and high-dimensional coverage dichotomy.
 * Section 6 (lines 1318–1320): `{1/4, 3/4}^d` Hamming geometry, nested designs, Plotkin bounds,
@@ -79,7 +79,7 @@ Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`):
 
 ## Formalization notes
 
-In `arXiv:2208.11542v1`, Section 6 (lines 1318–1320), for `d > 20` and `1 < n_max < 2 ^ d`, the
+In `arXiv:2208.11542v2`, Section 6 (lines 1318–1320), for `d > 20` and `1 < n_max < 2 ^ d`, the
 authors state that after `x_1 = 1/2`, the remaining `n_max - 1` points can be chosen from
 `{1/4, 3/4}^d` at pairwise Hamming distance at least `⌊d - log_2(n_max - 1)⌋ + 1`. By the binary
 Plotkin bound (`plotkin_bound_nestedQuarterCubeDesign`), `2 * k * (n_max - 2) ≤ d * (n_max - 1)`

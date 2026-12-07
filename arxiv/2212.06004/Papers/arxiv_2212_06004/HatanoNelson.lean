@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabet Edvardsson, J Lukas K König,
-   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v1),
+   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v2),
    https://arxiv.org/abs/2212.06004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 /-!
-# The Hatano–Nelson Model and Exact Spectral Theorem (`arXiv:2212.06004v1`)
+# The Hatano–Nelson Model and Exact Spectral Theorem (`arXiv:2212.06004v2`)
 
 Formalization of the open-boundary Hatano–Nelson model (`\label{eq:hatano_nelson}`, Figure 1)
 and its exact general-`N` spectral decomposition from Section 2.2 of *Biorthogonal
-Renormalization* (`arXiv:2212.06004v1`):
+Renormalization* (`arXiv:2212.06004v2`):
 
 * The `N × N` non-Hermitian tight-binding matrix `hatanoNelsonMatrix` and continuous linear
   operator `hatanoNelsonOp` on `EuclideanSpace ℂ (Fin N)` (`\label{eq:hatano_nelson}`, Fig. 1),
@@ -36,7 +36,7 @@ Renormalization* (`arXiv:2212.06004v1`):
 
 ## Source correspondence
 
-Cites `main-IOP.tex` (`arXiv:2212.06004v1`):
+Cites `main-IOP.tex` (`arXiv:2212.06004v2`):
 * `\label{sec:compham}` (L208–226, Fig. 1): Sections 1–2.
 
 ## Formalization Notes

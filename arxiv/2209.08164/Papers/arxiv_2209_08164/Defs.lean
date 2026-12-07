@@ -54,11 +54,11 @@ Core mathematical definitions and foundational API for `arXiv:2209.08164`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.08164`):
-  -  (`main.tex:83-85`): `IsNthOrderODESol`, `jetVec`, `companionField`.
-  -  (`main.tex:88-94`): `BoundaryVec`, `SatisfiesBoundaryConds`.
+  - Equation `(1.1)` (`main.tex:83-85`): `IsNthOrderODESol`, `jetVec`, `companionField`.
+  - Boundary conditions `(1.2)` (`main.tex:88-94`): `BoundaryVec`, `SatisfiesBoundaryConds`.
   - Conditions `(i)`–`(iii)` (`main.tex:110-113`): `SatisfiesCondI`, `SatisfiesCondII`,
     `SatisfiesCondIII`, `partialDerivF`.
-  - Definition (, `main.tex:120-127`): `variationalCoeff`, `IsVariationalSol`,
+  - Variational equation `(2.1)` (`main.tex:120-127`): `variationalCoeff`, `IsVariationalSol`,
     `isVariationalSol_iff_isNthOrderLinearSolOn`.
   - Conditions `(iv)`–`(v)` (`main.tex:157-173`): `SatisfiesCondIV`, `SatisfiesCondV`.
 
@@ -67,11 +67,11 @@ Core mathematical definitions and foundational API for `arXiv:2209.08164`:
 - In `main.tex:72` (abstract) and `main.tex:90-91`, the derivative order upper
   bounds at $x_j$ and $x_k$ are printed as $0 \le i \le m_j$ and $0 \le i \le m_k$ instead of
   $0 \le i \le m_j - 1$ and $0 \le i \le m_k - 1$ (which yield $\sum_{j=1}^k m_j = n$ scalar
-  conditions, matching `(iv)`, `(v)`, Theorem `\ref{contdep}`, and Theorem `\ref{mainresult}`).
+  conditions, matching `(iv)`, `(v)`, Theorem 2.2, and Theorem 3.1).
   `SatisfiesBoundaryConds` uses `i : Fin (m j)` ($0 \le i \le m_j - 1$).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function intervalIntegral MeasureTheory Metric Set Topology
 
@@ -82,7 +82,7 @@ namespace Papers.arxiv_2209_08164
 section ODEBasics
 
 /-- The $n$-jet vector `(y(x), y'(x), ..., y^{(n-1)}(x)) : Fin n → ℝ` of `y : ℝ → ℝ` at `x`. -/
-noncomputable def jetVec (n : ℕ) (y : ℝ → ℝ) (x : ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def jetVec (n : ℕ) (y : ℝ → ℝ) (x : ℝ) : Fin n → ℝ :=
   fun (i : Fin n) ↦ iteratedDeriv (i : ℕ) y x
 
 /-- Defining equality for `jetVec`. -/
@@ -95,7 +95,7 @@ theorem jetVec_apply (n : ℕ) (y : ℝ → ℝ) (x : ℝ) (i : Fin n) :
 
 /-- `y : ℝ → ℝ` is a classical $C^n$ solution on `(a, b)` of the $n$-th order differential
 equation `y^{(n)}(x) = f(x, y(x), y'(x), ..., y^{(n-1)}(x))`. -/
-def IsNthOrderODESol (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) (y : ℝ → ℝ) : Prop :=
+@[expose] def IsNthOrderODESol (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) (y : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ n y (Ioo a b) ∧ ∀ x ∈ Ioo a b, iteratedDeriv n y x = f x (jetVec n y x)
 
 /-- Defining equality for `IsNthOrderODESol`. -/
@@ -111,7 +111,8 @@ theorem isNthOrderODESol_iff (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a 
 
 /-- First-order companion vector field on `Fin n → ℝ` corresponding to
 `y^{(n)} = f(x, y, y', ..., y^{(n-1)})`. -/
-def companionField (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (x : ℝ) (v : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] def companionField (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (x : ℝ) (v : Fin n → ℝ) :
+    Fin n → ℝ :=
   fun (i : Fin n) ↦ if h : (i : ℕ) + 1 < n then v ⟨(i : ℕ) + 1, h⟩ else f x v
 
 /-- Defining equality for `companionField`. -/
@@ -133,7 +134,7 @@ section RegularityConditions
 
 /-- Partial derivative `∂f/∂v_i (x, v)` of `f : ℝ → (Fin n → ℝ) → ℝ` with respect to the
 `i`-th state coordinate (`0 ≤ i ≤ n - 1`). -/
-noncomputable def partialDerivF (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (i : Fin n) (x : ℝ)
+@[expose] noncomputable def partialDerivF (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (i : Fin n) (x : ℝ)
     (v : Fin n → ℝ) : ℝ :=
   deriv (fun s : ℝ ↦ f x (Function.update v i s)) (v i)
 
@@ -143,7 +144,7 @@ theorem partialDerivF_def (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (i : F
     partialDerivF n f i x v = deriv (fun s : ℝ ↦ f x (Function.update v i s)) (v i) := rfl
 
 /-- **Condition (i)**: `f : (a, b) × ℝ^n → ℝ` is jointly continuous on `(a, b) × ℝ^n`. -/
-def SatisfiesCondI (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) : Prop :=
+@[expose] def SatisfiesCondI (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) : Prop :=
   ContinuousOn (uncurry f) (Ioo a b ×ˢ univ)
 
 /-- Defining equality for `SatisfiesCondI`. -/
@@ -156,7 +157,7 @@ theorem satisfiesCondI_iff (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b 
 
 /-- **Condition (ii)**: each coordinate partial derivative `∂f/∂y_{i+1} : (a, b) × ℝ^n → ℝ`
 (`0 ≤ i ≤ n - 1`) exists everywhere and is jointly continuous on `(a, b) × ℝ^n`. -/
-def SatisfiesCondII (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) : Prop :=
+@[expose] def SatisfiesCondII (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) : Prop :=
   ∃ df : Fin n → ℝ → (Fin n → ℝ) → ℝ,
     (∀ i : Fin n, ContinuousOn (uncurry (df i)) (Ioo a b ×ˢ univ)) ∧
       ∀ i : Fin n, ∀ x ∈ Ioo a b, ∀ v : Fin n → ℝ,
@@ -188,9 +189,9 @@ theorem continuousOn_partialDerivF {n : ℕ} {f : ℝ → (Fin n → ℝ) → �
   have hd := hderiv i p.1 hp.1 p.2
   simp [uncurry, partialDerivF_def, hd.deriv]
 
-/-- **Condition (iii)**: solutions of initial value problems for `(\ref{eq1})` at any `x₀ ∈ (a, b)`
+/-- **Condition (iii)**: solutions of initial value problems for `(1.1)` at any `x₀ ∈ (a, b)`
 with any initial jet `c : Fin n → ℝ` extend to all of `(a, b)`. -/
-def SatisfiesCondIII (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) : Prop :=
+@[expose] def SatisfiesCondIII (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) : Prop :=
   ∀ x₀ ∈ Ioo a b, ∀ c : Fin n → ℝ, ∃ y : ℝ → ℝ, IsNthOrderODESol n f a b y ∧ jetVec n y x₀ = c
 
 /-- Defining equality for `SatisfiesCondIII`. -/
@@ -206,8 +207,8 @@ theorem satisfiesCondIII_iff (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a 
         ∃ y : ℝ → ℝ, IsNthOrderODESol n f a b y ∧ jetVec n y x₀ = c := Iff.rfl
 
 /-- Total Fréchet derivative linear map `h ↦ ∑ i, ∂_i f(x, v) * h i` on `Fin n → ℝ`. -/
-noncomputable def fderivFLinear (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (x : ℝ) (v : Fin n → ℝ) :
-    (Fin n → ℝ) →L[ℝ] ℝ :=
+@[expose] noncomputable def fderivFLinear (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (x : ℝ)
+    (v : Fin n → ℝ) : (Fin n → ℝ) →L[ℝ] ℝ :=
   ∑ i : Fin n, partialDerivF n f i x v • ContinuousLinearMap.proj (R := ℝ) i
 
 /-- Defining equality for `fderivFLinear`. -/
@@ -397,9 +398,9 @@ end RegularityConditions
 
 section VariationalAndBoundary
 
-/-- Linear differential operator coefficients for the variational equation `(\ref{var})` along `y`:
+/-- Linear differential operator coefficients for the variational equation `(2.1)` along `y`:
 `z^{(n)} - ∑_{i=0}^{n-1} (∂f/∂y_{i+1})(x, y, ..., y^{(n-1)}) z^{(i)} = 0`. -/
-noncomputable def variationalCoeff (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (y : ℝ → ℝ) :
+@[expose] noncomputable def variationalCoeff (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (y : ℝ → ℝ) :
     Fin (n + 1) → ℝ → ℝ :=
   fun (k : Fin (n + 1)) x ↦
     if hk : (k : ℕ) < n then -partialDerivF n f ⟨k, hk⟩ x (jetVec n y x) else 1
@@ -410,9 +411,9 @@ theorem variationalCoeff_def (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (y 
       fun (k : Fin (n + 1)) x ↦
         if hk : (k : ℕ) < n then -partialDerivF n f ⟨k, hk⟩ x (jetVec n y x) else 1 := rfl
 
-/-- `z : ℝ → ℝ` solves the variational equation `(\ref{var})` along `y` on `(a, b)`
+/-- `z : ℝ → ℝ` solves the variational equation `(2.1)` along `y` on `(a, b)`
 (`main.tex:120-127`). -/
-def IsVariationalSol (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) (y z : ℝ → ℝ) : Prop :=
+@[expose] def IsVariationalSol (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) (y z : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ n z (Ioo a b) ∧
     ∀ x ∈ Ioo a b,
       iteratedDeriv n z x = ∑ i : Fin n, partialDerivF n f i x (jetVec n y x) * iteratedDeriv i z x
@@ -482,11 +483,11 @@ theorem IsVariationalSol.sum {ι : Type*} {n : ℕ} {f : ℝ → (Fin n → ℝ)
 abbrev BoundaryVec (k : ℕ) (m : Fin k → ℕ) : Type :=
   (j : Fin k) → Fin (m j) → ℝ
 
-/-- Multipoint-integral boundary conditions `(\ref{eq2})` (`main.tex:88-93`):
+/-- Multipoint-integral boundary conditions `(1.2)` (`main.tex:88-93`):
 `y^{(i)}(x_j) = y_{ij}` for `1 ≤ j ≤ k - 1`, `0 ≤ i ≤ m_j - 1`, and
 `y^{(i)}(x_k) + ∫_c^d p y(t) dt = y_{ik}` for `0 ≤ i ≤ m_k - 1`. -/
-def SatisfiesBoundaryConds (k : ℕ) (hk : 2 ≤ k) (m : Fin k → ℕ) (x : Fin k → ℝ) (c d p : ℝ)
-    (y_bc : BoundaryVec k m) (y : ℝ → ℝ) : Prop :=
+@[expose] def SatisfiesBoundaryConds (k : ℕ) (hk : 2 ≤ k) (m : Fin k → ℕ) (x : Fin k → ℝ)
+    (c d p : ℝ) (y_bc : BoundaryVec k m) (y : ℝ → ℝ) : Prop :=
   (∀ j : Fin k, (j : ℕ) < k - 1 → ∀ i : Fin (m j), iteratedDeriv (i : ℕ) y (x j) = y_bc j i) ∧
     ∀ i : Fin (m ⟨k - 1, by omega⟩),
       iteratedDeriv (i : ℕ) y (x ⟨k - 1, by omega⟩) + ∫ t in c..d, p * y t =
@@ -511,8 +512,8 @@ theorem satisfiesBoundaryConds_iff (k : ℕ) (hk : 2 ≤ k) (m : Fin k → ℕ) 
             y_bc ⟨k - 1, by omega⟩ i := Iff.rfl
 
 /-- **Condition (iv)** (`main.tex:157-162`): uniqueness of solutions to the nonlocal BVP
-`(\ref{eq1})`–`(\ref{eq2})` at `(x, c, d, p)`. -/
-def SatisfiesCondIV (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) (k : ℕ) (hk : 2 ≤ k)
+`(1.1)`–`(1.2)` at `(x, c, d, p)`. -/
+@[expose] def SatisfiesCondIV (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) (k : ℕ) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (x : Fin k → ℝ) (c d p : ℝ) : Prop :=
   ∀ y z : ℝ → ℝ,
     IsNthOrderODESol n f a b y → IsNthOrderODESol n f a b z →
@@ -537,8 +538,8 @@ theorem satisfiesCondIV_def (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b
         EqOn y z (Ioo a b)) := rfl
 
 /-- **Condition (v)** (`main.tex:167-173`): uniqueness of the trivial solution to the homogeneous
-nonlocal variational BVP along any solution `y` of `(\ref{eq1})`. -/
-def SatisfiesCondV (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) (k : ℕ) (hk : 2 ≤ k)
+nonlocal variational BVP along any solution `y` of `(1.1)`. -/
+@[expose] def SatisfiesCondV (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b : ℝ) (k : ℕ) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (x : Fin k → ℝ) (c d p : ℝ) : Prop :=
   ∀ y u : ℝ → ℝ,
     IsNthOrderODESol n f a b y → IsVariationalSol n f a b y u →

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nasser Heydari, Kazuo Muroi, "Circular
-   Figures in Elamite Mathematics", arXiv:2212.12423 (v1), https://arxiv.org/abs/2212.12423.
+   Figures in Elamite Mathematics", arXiv:2212.12423 (v2), https://arxiv.org/abs/2212.12423.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Algebra.Order.Round
 Exact planar Lebesgue measure (`volume.real`) formula `measureReal_regularConvexPolyarc` for
 Section 2.2 and general inscribed regular `n`-gon decomposition (Section 2.2,
 Figure 1d, and Remark 1) of Nasser Heydari and Kazuo Muroi, *Circular Figures in Elamite
-Mathematics* (`arXiv:2212.12423v1`), in `EuclideanSpace ℝ (Fin 2)`.
+Mathematics* (`arXiv:2212.12423v2`), in `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
 

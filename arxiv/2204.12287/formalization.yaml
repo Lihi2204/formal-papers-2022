@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2204.12287"
-  description: "Lean 4 formalization of \"Quantitative results of the Romanov type representation functions\" (arXiv:2204.12287)."
+  description: "Lean 4 formalization of \"Quantitative results of the Romanov type representation functions\" (arXiv:2204.12287v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -20,11 +20,15 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2204.12287"
+    url: "https://arxiv.org/abs/2204.12287v4"
     source_category: "arxiv"
     arxiv: "2204.12287"
+    arxiv_version: "v4"
     submitted_date: "2022-04-25"
     updated_date: "2023-04-13"
+    doi: "10.1093/qmath/haad022"
+    venue: "Quarterly Journal of Mathematics"
+    note: "arXiv:2204.12287v1 (submitted 2022-04-25, updated 2023-04-13); published in Quarterly Journal of Mathematics (2023)."
 
 classification:
   arxiv:

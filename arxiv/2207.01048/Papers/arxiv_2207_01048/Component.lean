@@ -247,6 +247,16 @@ def containmentPreorder (𝔼 : Type u) : Preorder (Component 𝔼) where
 def IsContainmentAntichain (A : Component 𝔼) : Prop :=
   ∀ σ ∈ A.behavior, ∀ τ ∈ A.behavior, σ.Contained τ → σ = τ
 
+theorem isContainmentAntichain_iff {A : Component 𝔼} :
+    A.IsContainmentAntichain ↔
+      ∀ σ ∈ A.behavior, ∀ τ ∈ A.behavior, σ.Contained τ → σ = τ :=
+  Iff.rfl
+
+theorem IsContainmentAntichain.apply {A : Component 𝔼} (h : A.IsContainmentAntichain)
+    {σ τ : TES 𝔼} (hσ : σ ∈ A.behavior) (hτ : τ ∈ A.behavior)
+    (hsub : σ.Contained τ) : σ = τ :=
+  h σ hσ τ hτ hsub
+
 /-- Antisymmetry of component containment on antichain components (`main.tex:216, 798-804`). -/
 theorem contained_antisymm_of_antichain {A B : Component 𝔼}
     (hA : A.IsContainmentAntichain) (hB : B.IsContainmentAntichain)
@@ -324,13 +334,13 @@ relation `R(E_A, E_B)` on TESs and a composition function `⊕ : TES(E_A) × TES
 TES(E_A ∪ E_B)`. -/
 structure InteractionSignature (𝔼 : Type u) where
   /-- Composability relation `R(E_1, E_2)` between TESs over interfaces `E_1` and `E_2`. -/
-  rel : Set 𝔼 → Set 𝔼 → TES 𝔼 → TES 𝔼 → Prop
+  rel : Set 𝔼 → Set 𝔼 → Set (TES 𝔼 × TES 𝔼)
   /-- Composition function `⊕` combining two TESs. -/
   comp : TES 𝔼 → TES 𝔼 → TES 𝔼
   /-- Closure of `⊕`: composing composable TESs over `E_1` and `E_2` yields a TES over
   `E_1 ∪ E_2`. -/
   comp_over : ∀ {E₁ E₂ : Set 𝔼} {σ τ : TES 𝔼},
-    σ ∈ TES.over E₁ → τ ∈ TES.over E₂ → rel E₁ E₂ σ τ → comp σ τ ∈ TES.over (E₁ ∪ E₂)
+    σ ∈ TES.over E₁ → τ ∈ TES.over E₂ → (σ, τ) ∈ rel E₁ E₂ → comp σ τ ∈ TES.over (E₁ ∪ E₂)
 
 namespace Component
 
@@ -342,7 +352,7 @@ def prod (sig : InteractionSignature 𝔼) (A B : Component 𝔼) : Component �
   interface := A.interface ∪ B.interface
   behavior :=
     { η | ∃ σ ∈ A.behavior, ∃ τ ∈ B.behavior,
-      sig.rel A.interface B.interface σ τ ∧ η = sig.comp σ τ }
+      (σ, τ) ∈ sig.rel A.interface B.interface ∧ η = sig.comp σ τ }
   behavior_subset := by
     rintro η ⟨σ, hσ, τ, hτ, hrel, rfl⟩
     exact sig.comp_over (A.behavior_subset hσ) (B.behavior_subset hτ) hrel
@@ -354,7 +364,7 @@ theorem prod_interface (sig : InteractionSignature 𝔼) (A B : Component 𝔼) 
 theorem mem_prod_behavior_iff {sig : InteractionSignature 𝔼} {A B : Component 𝔼} {η : TES 𝔼} :
     η ∈ (prod sig A B).behavior ↔
       ∃ σ ∈ A.behavior, ∃ τ ∈ B.behavior,
-        sig.rel A.interface B.interface σ τ ∧ η = sig.comp σ τ := by
+        (σ, τ) ∈ sig.rel A.interface B.interface ∧ η = sig.comp σ τ := by
   rfl
 
 /-- Distributivity of `×_Σ` over binary union of components sharing the same interface
@@ -481,6 +491,11 @@ for all `A, B, C`, if `B ⊑ A` then `B × C ⊑ A × C`. -/
 def IsMonotonicProd (op : Component 𝔼 → Component 𝔼 → Component 𝔼) : Prop :=
   ∀ A B C : Component 𝔼, B.Refines A → (op B C).Refines (op A C)
 
+theorem isMonotonicProd_iff {op : Component 𝔼 → Component 𝔼 → Component 𝔼} :
+    IsMonotonicProd op ↔
+      ∀ A B C : Component 𝔼, B.Refines A → (op B C).Refines (op A C) :=
+  Iff.rfl
+
 theorem IsMonotonicProd.apply {op : Component 𝔼 → Component 𝔼 → Component 𝔼}
     (h : IsMonotonicProd op) {A B : Component 𝔼} (hBA : B.Refines A) (C : Component 𝔼) :
     (op B C).Refines (op A C) :=
@@ -509,7 +524,7 @@ theorem syncRel_symm {E₁ E₂ : Set 𝔼} {σ τ : TES 𝔼} (h : syncRel E₁
 
 /-- Synchronous interaction signature `Σ_sync = (R_sync, ∪)` (`main.tex:281-289`, Example 4). -/
 noncomputable def syncSig (𝔼 : Type u) : InteractionSignature 𝔼 where
-  rel := syncRel
+  rel := fun E₁ E₂ => { p | syncRel E₁ E₂ p.1 p.2 }
   comp := TES.union
   comp_over hσ hτ _ := TES.union_mem_over hσ hτ
 
@@ -650,8 +665,7 @@ def NoSilentObs (A : Component 𝔼) : Prop :=
   ∀ σ ∈ A.behavior, ∀ i : ℕ, (σ.obs i).Nonempty
 
 theorem noSilentObs_iff (A : Component 𝔼) :
-    NoSilentObs A ↔ ∀ σ ∈ A.behavior, ∀ i : ℕ, (σ.obs i).Nonempty := by
-  rfl
+    NoSilentObs A ↔ ∀ σ ∈ A.behavior, ∀ i : ℕ, (σ.obs i).Nonempty := by rfl
 
 /-- A component is closed under arbitrary (non-Zeno) silent-observation insertion if whenever
 `σ ∈ L_A` and `τ ∈ TES(∅)`, we have `σ ∪ τ ∈ L_A` (equivalently, any TES over `E_A` extending
@@ -661,8 +675,7 @@ def ClosedUnderSilentInsertion (A : Component 𝔼) : Prop :=
 
 theorem closedUnderSilentInsertion_iff_union (A : Component 𝔼) :
     ClosedUnderSilentInsertion A ↔
-      ∀ σ ∈ A.behavior, ∀ τ ∈ TES.over (∅ : Set 𝔼), σ.union τ ∈ A.behavior := by
-  rfl
+      ∀ σ ∈ A.behavior, ∀ τ ∈ TES.over (∅ : Set 𝔼), σ.union τ ∈ A.behavior := by rfl
 
 /-- Characterization of `ClosedUnderSilentInsertion` via domain extension with identical
 time-indexed observables. -/
@@ -909,6 +922,7 @@ theorem exists_syncProd_not_refines_nonempty {a b : 𝔼} (hab : a ≠ b) :
     ∃ A B C : Component 𝔼,
       A.interface.Nonempty ∧ B.interface.Nonempty ∧ C.interface.Nonempty ∧
       A.behavior.Nonempty ∧ B.behavior.Nonempty ∧ C.behavior.Nonempty ∧
+      NoSilentObs A ∧ NoSilentObs B ∧ NoSilentObs C ∧
       B.Refines A ∧ ¬ (syncProd B C).Refines (syncProd A C) := by
   let β₀ : TES 𝔼 := TES.constNat {a}
   let δ₀ : TES 𝔼 := TES.constNat {a, b}
@@ -919,8 +933,12 @@ theorem exists_syncProd_not_refines_nonempty {a b : 𝔼} (hab : a ≠ b) :
     exact TES.constNat_mem_over (Set.singleton_subset_iff.mpr (Or.inl rfl))⟩
   let C : Component 𝔼 := ⟨{a, b}, {δ₀}, fun σ hσ => by
     rcases hσ with rfl; exact TES.constNat_mem_over Set.Subset.rfl⟩
+  have hnoA : NoSilentObs A := fun σ hσ _ => by rcases hσ with rfl; exact ⟨a, by simp [β₀]⟩
+  have hnoB : NoSilentObs B := fun σ hσ _ => by rcases hσ with rfl; exact ⟨a, by simp [β₀]⟩
+  have hnoC : NoSilentObs C := fun σ hσ _ => by
+    rcases hσ with rfl; exact ⟨a, by simp [δ₀]⟩
   refine ⟨A, B, C, ⟨a, Or.inl rfl⟩, ⟨a, rfl⟩, ⟨a, Or.inl rfl⟩,
-    ⟨β₀, rfl⟩, ⟨β₀, rfl⟩, ⟨δ₀, rfl⟩,
+    ⟨β₀, rfl⟩, ⟨β₀, rfl⟩, ⟨δ₀, rfl⟩, hnoA, hnoB, hnoC,
     ⟨Set.singleton_subset_iff.mpr (Or.inl rfl), Set.Subset.rfl⟩, ?_⟩
   intro href
   have hrelBC : syncRel B.interface C.interface β₀ δ₀ := by

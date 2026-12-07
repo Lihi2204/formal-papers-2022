@@ -24,9 +24,9 @@ algebra $R$ with coefficients in a conformal $R$-module $M$ from Section 2 of Zh
 
 1. **Conformal $n$-cochains $C^n_{\mathrm{Lie}}(R, M) = \mathrm{CHom}(R^{\otimes n}, M)$**:
    `LieConformalCochain` (parameterized by `m : ℕ` for `n = m + 1 ≥ 1`), satisfying conformal
-   antilinearity (`\eqref{ant1}`), conformal right-equivariance (`\eqref{ant2}`), and
-   skew-symmetry (`\eqref{skew}`), equipped with `AddCommGroup`, `Module K`, `Module K[X]`,
-   full $S_{m+1}$-equivariance `map_perm`, and the degree-$1$ isomorphism `lieCochainOneEquiv`.
+   antilinearity (Eq. (1), `main.tex:209`), conformal right-equivariance (Eq. (2), `main.tex:209`),
+   and skew-symmetry (Eq. (3), `main.tex:212`), equipped with `AddCommGroup`, `Module K`,
+   `Module K[X]`, full $S_{m+1}$-equivariance `map_perm`, and `lieCochainOneEquiv`.
 2. **Coboundary operators $d_0$ and $d_n$**: `lieCoboundaryZero` on
    `LieConformalZeroCochain K M := M ⧸ LinearMap.range (partialEnd K M)` and `lieCoboundary`
    mapping `LieConformalCochain K R M m` to `LieConformalCochain K R M (m + 1)`.
@@ -38,22 +38,22 @@ algebra $R$ with coefficients in a conformal $R$-module $M$ from Section 2 of Zh
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».LieConformalCochain`,
-  `Papers.«arxiv-2210.00466».lieCochainOneEquiv`
-- `Papers.«arxiv-2210.00466».LieConformalZeroCochain`,
-  `Papers.«arxiv-2210.00466».lieCoboundaryZero`,
-  `Papers.«arxiv-2210.00466».lieCoboundary`,
-  `Papers.«arxiv-2210.00466».lieCoboundaryLinearMap`
-- `Papers.«arxiv-2210.00466».lieCoboundary_comp_lieCoboundaryZero`,
-  `Papers.«arxiv-2210.00466».lieCoboundary_comp_lieCoboundary`
-- `Papers.«arxiv-2210.00466».LieConformalCocycle`,
-  `Papers.«arxiv-2210.00466».LieConformalCoboundary`,
-  `Papers.«arxiv-2210.00466».LieConformalCohomology`,
-  `Papers.«arxiv-2210.00466».IsConformalDerivation`,
-  `Papers.«arxiv-2210.00466».lieCocycleOne_iff_isConformalDerivation`
+- `Papers.arxiv_2210_00466.LieConformalCochain`,
+  `Papers.arxiv_2210_00466.lieCochainOneEquiv`
+- `Papers.arxiv_2210_00466.LieConformalZeroCochain`,
+  `Papers.arxiv_2210_00466.lieCoboundaryZero`,
+  `Papers.arxiv_2210_00466.lieCoboundary`,
+  `Papers.arxiv_2210_00466.lieCoboundaryLinearMap`
+- `Papers.arxiv_2210_00466.lieCoboundary_comp_lieCoboundaryZero`,
+  `Papers.arxiv_2210_00466.lieCoboundary_comp_lieCoboundary`
+- `Papers.arxiv_2210_00466.LieConformalCocycle`,
+  `Papers.arxiv_2210_00466.LieConformalCoboundary`,
+  `Papers.arxiv_2210_00466.LieConformalCohomology`,
+  `Papers.arxiv_2210_00466.IsConformalDerivation`,
+  `Papers.arxiv_2210_00466.lieCocycleOne_iff_isConformalDerivation`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,6 +90,7 @@ theorem sum_cochainSpectralCoord (m : ℕ) :
 
 /-- Spectral variable substitution induced by a permutation $\sigma \in S_{m+1}$, sending
 $\lambda_i$ ($i < m$) to `cochainSpectralCoord K m (σ i.castSucc)`. -/
+@[expose]
 def cochainPermSubst (m : ℕ) (σ : Equiv.Perm (Fin (m + 1))) (i : Fin m) :
     MvPolynomial (Fin m) K[X] :=
   cochainSpectralCoord K m (σ i.castSucc)
@@ -283,8 +284,9 @@ end SpectralCoords
 section CochainSpace
 
 /-- A Lie conformal $(m + 1)$-cochain $\gamma \in C^{m+1}_{\mathrm{Lie}}(R, M) =
-\mathrm{CHom}(R^{\otimes(m+1)}, M)$ satisfying conformal antilinearity (`\eqref{ant1}`),
-conformal right-equivariance (`\eqref{ant2}`), and skew-symmetry (`\eqref{skew}`). -/
+\mathrm{CHom}(R^{\otimes(m+1)}, M)$ satisfying conformal antilinearity (Eq. (1), `main.tex:209`),
+conformal right-equivariance (Eq. (2), `main.tex:209`), and skew-symmetry
+(Eq. (3), `main.tex:212`). -/
 structure LieConformalCochain (K R M : Type*) [CommRing K]
     [AddCommGroup R] [Module K R] [Module K[X] R] [IsScalarTower K K[X] R]
     [AddCommGroup M] [Module K M] [Module K[X] M] [IsScalarTower K K[X] M]
@@ -292,20 +294,22 @@ structure LieConformalCochain (K R M : Type*) [CommRing K]
   /-- Underlying $K$-multilinear map $R^{m+1} \to M[\lambda_0, \dots, \lambda_{m-1}]$. -/
   toMultilinearMap :
     MultilinearMap (RingHom.id K) (fun _ : Fin (m + 1) ↦ R) (MvPolynomial (Fin m) K ⊗[K] M)
-  /-- Conformal antilinearity in the first $m$ arguments (`\eqref{ant1}`). -/
+  /-- Conformal antilinearity in the first $m$ arguments (Eq. (1), `main.tex:209`). -/
   map_partial_castSucc' (i : Fin m) (a : Fin (m + 1) → R) :
     toMultilinearMap (Function.update a i.castSucc ((Polynomial.X : K[X]) • a i.castSucc)) =
       polyEndHom K M (Fin m) (-MvPolynomial.X i) (toMultilinearMap a)
-  /-- Conformal right-equivariance in the last argument (`\eqref{ant2}`). -/
+  /-- Conformal right-equivariance in the last argument (Eq. (2), `main.tex:209`). -/
   map_partial_last' (a : Fin (m + 1) → R) :
     toMultilinearMap (Function.update a (Fin.last m) ((Polynomial.X : K[X]) • a (Fin.last m))) =
       polyEndHom K M (Fin m) (MvPolynomial.C Polynomial.X + ∑ i : Fin m, MvPolynomial.X i)
         (toMultilinearMap a)
-  /-- Skew-symmetry under transpositions of the first $m$ arguments (`\eqref{skew}`, part 1). -/
+  /-- Skew-symmetry under transpositions of the first $m$ arguments
+  (Eq. (3), `main.tex:212`, part 1). -/
   map_swap_castSucc' (i j : Fin m) (hij : i ≠ j) (a : Fin (m + 1) → R) :
     toMultilinearMap (a ∘ Equiv.swap i.castSucc j.castSucc) =
       -polySubst K M (cochainPermSubst K m (Equiv.swap i.castSucc j.castSucc)) (toMultilinearMap a)
-  /-- Skew-symmetry under transpositions with the last argument (`\eqref{skew}`, part 2). -/
+  /-- Skew-symmetry under transpositions with the last argument
+  (Eq. (3), `main.tex:212`, part 2). -/
   map_swap_last' (i : Fin m) (a : Fin (m + 1) → R) :
     toMultilinearMap (a ∘ Equiv.swap i.castSucc (Fin.last m)) =
       -polySubst K M (cochainPermSubst K m (Equiv.swap i.castSucc (Fin.last m)))
@@ -789,6 +793,7 @@ theorem lieCochainOneOfCHom_apply (f : ConformalLinearMap K R M) (a : Fin 1 → 
 
 /-- On a free $K[\partial]$-module $R$, lift a degree-$1$ Lie conformal cochain to a conformal
 linear map in $\mathrm{CHom}(R, M)$ via `ConformalLinearMap.liftOfFree`. -/
+@[expose]
 def lieCochainOneToCHomOfFree [Module.Free K[X] R] :
     LieConformalCochain K R M 0 →ₗ[K] ConformalLinearMap K R M where
   toFun γ := ConformalLinearMap.liftOfFree (lieCochainOneEquiv K R M γ)
@@ -862,6 +867,7 @@ variable (K : Type*) [CommRing K]
 /-- Spectral parameter substitution for the $r$-th face map
 $a \mapsto a \circ r.\mathrm{succAbove}$, sending $\lambda_k$ ($k < m$) to
 `cochainSpectralCoord K (m + 1) (r.succAbove k.castSucc)`. -/
+@[expose]
 def cochainFaceSubst (m : ℕ) (r : Fin (m + 2)) (k : Fin m) :
     MvPolynomial (Fin (m + 1)) K[X] :=
   cochainSpectralCoord K (m + 1) (r.succAbove k.castSucc)
@@ -897,6 +903,7 @@ theorem polySubstAlg_cochainFaceSubst_spectralCoord_last (m : ℕ) (r : Fin (m +
   abel
 
 /-- Strictly monotone embedding `Fin m → Fin (m + 2)` omitting `r < s`. -/
+@[expose]
 def skipTwo {m : ℕ} (r s : Fin (m + 2)) (hrs : r < s) (k : Fin m) : Fin (m + 2) :=
   s.succAbove ((r.castPred (Fin.ne_last_of_lt hrs)).succAbove k)
 
@@ -940,6 +947,7 @@ theorem sum_skipTwo {α : Type*} [AddCommMonoid α] {m : ℕ} (r s : Fin (m + 2)
 
 /-- Spectral parameter substitution for the bracket face map omitting `r < s`, placing
 $\lambda_r + \lambda_s$ in slot $0$ and the remaining coordinates in slots $1, \dots, m - 1$. -/
+@[expose]
 def cochainBracketSubst :
     (m : ℕ) → (r s : Fin (m + 2)) → r < s → Fin m → MvPolynomial (Fin (m + 1)) K[X]
   | 0, _, _, _ => Fin.elim0
@@ -1007,6 +1015,7 @@ theorem polySubstAlg_cochainBracketSubst_succ {m : ℕ} (r s : Fin (m + 2)) (hrs
       simp [cochainBracketSubst]
 
 /-- Equivalence between `Fin n` and `{x : Fin (n + 1) // x ≠ r}` given by `r.succAbove`. -/
+@[expose]
 def faceEquiv {n : ℕ} (r : Fin (n + 1)) : Fin n ≃ {x : Fin (n + 1) // x ≠ r} :=
   Equiv.ofBijective (fun k ↦ ⟨r.succAbove k, Fin.succAbove_ne r k⟩) <| by
     rw [Fintype.bijective_iff_injective_and_card]
@@ -1146,6 +1155,7 @@ theorem sign_facePerm {n : ℕ} (r : Fin (n + 1)) (τ : Equiv.Perm (Fin (n + 1))
 
 /-- Equivalence between `Fin m` and `{x : Fin (m + 2) // x ≠ r ∧ x ≠ s}` given by
 `skipTwo r s hrs`. -/
+@[expose]
 def skipTwoEquiv {m : ℕ} (r s : Fin (m + 2)) (hrs : r < s) :
     Fin m ≃ {x : Fin (m + 2) // x ≠ r ∧ x ≠ s} :=
   Equiv.ofBijective (fun k ↦ ⟨skipTwo r s hrs k, skipTwo_ne_left r s hrs k,

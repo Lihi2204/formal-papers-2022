@@ -1,5 +1,7 @@
 # Sets Completely Separated by Functions in Bishop Set Theory
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Iosif Petrakis
 - **Title**: *Sets completely separated by functions in Bishop Set Theory*
 - **Source**: `arXiv:2208.07826v1` (*Notre Dame Journal of Formal Logic*, 2024, DOI

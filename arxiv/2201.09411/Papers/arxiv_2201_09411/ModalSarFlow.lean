@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2201_09411.GaussianWienerSeries
+public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 public import Papers.arxiv_2201_09411.IndexFunctions
 public import Papers.arxiv_2201_09411.SingularShowalter
 public import Papers.arxiv_2201_09411.StochasticFlow
@@ -19,7 +19,7 @@ public import Papers.arxiv_2201_09411.StochasticFlow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
+import Papers.arxiv_2201_09411.GaussianWienerSeries
 import TauCeti.Analysis.ODE.Gronwall
 
 /-!
@@ -36,7 +36,7 @@ for Ye Zhang and Chuchu Chen, *Stochastic asymptotical regularization for linear
    linear SDE, proof that `modalSarL2` is an integral solution
    (`isModalSarIntegralSolution_modalSarL2`), and pathwise `L²(P)` uniqueness
    (`eq_modalSarL2_of_isModalSarIntegralSolution`).
-3. **Literal `f ∈ I` erratum and repaired modal variance decay**: explicit counterexample
+3. **Literal `f ∈ I` discrepancy and repaired modal variance decay**: explicit counterexample
    `f(t) = t / (1 + t)` (`exists_isIndexFunction_not_tendsto_modalSarVariance`) refuting literal
    variance decay under `f ∈ I`, and sharp `[0, t / 2] + [t / 2, t]` decay
    (`tendsto_modalSarVariance_atTop`) under `IsBoundedAuxFun f` and `Tendsto f atTop (nhds 0)`.
@@ -480,7 +480,7 @@ end ModalSarDefinitions
 
 /-! ### 2. Literal `f ∈ I` Variance Counterexample and Repaired Variance Decay -/
 
-section VarianceDecayAndErratum
+section VarianceDecayAndDisproof
 
 private lemma isBoundedAuxFun_id_div_one_add :
     IsBoundedAuxFun (fun s : ℝ ↦ s / (1 + s)) := by
@@ -491,7 +491,7 @@ private lemma isBoundedAuxFun_id_div_one_add :
   · rw [abs_of_nonneg (div_nonneg hs (by linarith))]
     exact (div_le_one (by linarith)).mpr (by linarith)
 
-/-- **Erratum disproof for Proposition 3 & Theorem 1**: `f(t) = t / (1 + t)` is an index
+/-- **Literal `f ∈ I` disproof for Proposition 3 & Theorem 1**: `f(t) = t / (1 + t)` is an index
 function (`IsIndexFunction f`) and
 bounded (`IsBoundedAuxFun f`), yet for `lam_j > 0` and `q_j > 0`, `modalSarVariance lam_j q_j f t`
 does NOT tend to `0` as `t → ∞` (in fact it stays bounded below by `q_j / (16 * lam_j ^ 2) > 0` for
@@ -796,6 +796,6 @@ theorem tendsto_law_modalSarL2 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
   refine ProbabilityMeasure.toMeasure_injective ?_
   exact Measure.map_congr (coeFn_modalSarL2 hB lam_j q_j x_uj y_vj f t).symm
 
-end VarianceDecayAndErratum
+end VarianceDecayAndDisproof
 
 end Papers.arxiv_2201_09411

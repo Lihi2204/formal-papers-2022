@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Michael Bowling, John D. Martin, David Abel,
-Will Dabney, "Settling the Reward Hypothesis", arXiv:2212.10420 (v1),
+Will Dabney, "Settling the Reward Hypothesis", arXiv:2212.10420 (v2),
 https://arxiv.org/abs/2212.10420. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 12 (*Additional Comments on Multiple Objectives*, Axiom 8,
 , lines 1084–1101) of Bowling, Martin, Abel, and Dabney,
-*Settling the Reward Hypothesis* (`arXiv:2212.10420v1`,
+*Settling the Reward Hypothesis* (`arXiv:2212.10420v2`,
 `icml_paper.tex`).
 
 ## Main declarations
@@ -46,7 +46,7 @@ Formalization of Section 12 (*Additional Comments on Multiple Objectives*, Axiom
 
 ## Source correspondence
 
-Corresponds to `icml_paper.tex` (`arXiv:2212.10420v1`), Section 12
+Corresponds to `icml_paper.tex` (`arXiv:2212.10420v2`), Section 12
 (, lines 1084–1101).
 
 ## Formalization Notes

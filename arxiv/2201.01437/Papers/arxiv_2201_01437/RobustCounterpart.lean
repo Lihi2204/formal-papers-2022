@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ the combined ellipsoidal and polyhedral demand uncertainty set, epigraph elimina
 worst-case demand subproblem `[WD]`, the zero-radius (`ρ = 0`) nominal LP reduction, and the
 stochastic incident-duration extension from Baichuan Mo, Haris N. Koutsopoulos, Max Zuo-Jun Shen,
 and Jinhua Zhao, *Robust Path Recommendations During Public Transit Disruptions Under Demand
-Uncertainty* (`arXiv:2201.01437`).
+Uncertainty* (`arXiv:2201.01437v2`).
 
 ## Main declarations
 
@@ -46,32 +46,30 @@ Uncertainty* (`arXiv:2201.01437`).
 
 ## Source correspondence
 
-- `main.tex`, Section 3.4 (lines 516–555, ,
-  , , , ,
-  , ): `RobustCounterpartDual`, `RCDualConstraints`,
-  `rcPenalty`, `rcCounterpartLHS`, `rcObjective`, `robust_combined_of_rcDualConstraints`,
-  `robust_combined_iff_exists_rcDualVars`, `robust_combined_iff_exists_rcDualVars_of_iInter_ri`,
-  `rcCounterpartLHS_le_epigraphRHS_iff`, `rcEpigraph_feasible_and_isMinOn_iff`,
-  `rcObjective_le_iff_exists_secondOrderCone`.
-- `main.tex`, Section 3.5 (lines 558–595 and line 708):
+- `main.tex`, Section 3.4 (lines 526–564, Eqs. (27a)–(29)): `RobustCounterpartDual`,
+  `RCDualConstraints`, `rcPenalty`, `rcCounterpartLHS`, `rcObjective`,
+  `robust_combined_of_rcDualConstraints`, `robust_combined_iff_exists_rcDualVars`,
+  `robust_combined_iff_exists_rcDualVars_of_iInter_ri`, `rcCounterpartLHS_le_epigraphRHS_iff`,
+  `rcEpigraph_feasible_and_isMinOn_iff`, `rcObjective_le_iff_exists_secondOrderCone`.
+- `main.tex`, Section 3.5 (lines 568–605, `[RC]` and `[WD]`, and Section 5.2, line 732):
   `rcObjective_eq_sum_add_rcPenalty`, `exists_isMaxOn_worstCaseDemand`,
   `isLeast_rcObjective_worstCase`, `isLeast_rcObjective_iff_eq_worstCase`,
   `isMinOn_rcObjective_iff_eq_worstCase`, `sum_flowOfShares_perturbedDemand_eq`,
   `combinedUncertaintySet_zero_eq_singleton`,
-  `isLeast_rcObjective_zero_iff`, `rcObjective_zero_feasible_and_isMinOn_iff_nominal` (line 708).
-- `main.tex`, Section 4.2 (, lines 662–680):
+  `isLeast_rcObjective_zero_iff`, `rcObjective_zero_feasible_and_isMinOn_iff_nominal` (line 732).
+- `main.tex`, Section 4.2 (Incident duration uncertainty, lines 683–701):
   `expectedRefCost`, `expectedMarginalTime`, `expected_linearizedShareTime_eq`,
   `expected_linearizedShareTime_add_rcPenalty_eq`, `expected_rcObjective_eq`,
   `stochastic_robust_combined_iff_exists_rcDualVars`, `rcDualConstraints_depends_on_beta_witness`.
 
 ## Formalization Notes
 
-- `arXiv:2201.01437`, Sections 3.4, 3.5, and 4.2 (, ,
-  , lines 538, 548, 562, 667, and 674): when expanding
+- `arXiv:2201.01437v2`, Sections 3.4, 3.5, and 4.2 (lines 548, 558, 572, 688, and 695): when
+  expanding
   $(\boldsymbol{A}\bar{\boldsymbol{d}})^T \boldsymbol{p} = \sum_{(h,k,r) \in \mathcal{F}}
   \beta_{hkr} \bar{d}_{hk} p_{hkr}$, the overbar on $\bar{d}_{hk}$ is omitted and written $d_{hk}$
   (`rcCounterpartLHS_eq_sum_dBar`, `nominal_vs_perturbed_demand_term_ne_witness`).
-- `arXiv:2201.01437`, Section 4.2 (, line 680): line 680 remarks that
+- `arXiv:2201.01437v2`, Section 4.2 (line 701): line 701 remarks that
   $\beta_{hkr}(\tilde{\boldsymbol{f}})$ does not enter the robust-counterpart constraints, whereas
   $(\boldsymbol{A}\boldsymbol{D})^T \boldsymbol{p} = \sum_{i=1}^6 \boldsymbol{y}_i$ depends on
   $\boldsymbol{\beta}$ (`rcDualConstraints_depends_on_beta_witness`,
@@ -174,7 +172,7 @@ theorem rcObjective_eq_sum_add_rcPenalty (Z_ref : ℝ) (f_ref β : PathIndex H_i
     rcObjective Z_ref f_ref β ρ dBar dL dU dHL dHU Γ p dv =
       (∑ idx : PathIndex H_idx K_idx R, β idx * (dBar idx.1 * p idx - f_ref idx)) +
         rcPenalty ρ dBar dL dU dHL dHU Γ dv + Z_ref := by
-  rw [rcObjective_def, linearizedShareTime_def]; ring
+  rw [rcObjective_def (dv := dv), linearizedShareTime_def]; ring
 
 /-- Second-order cone characterization of `rcObjective ≤ t` for `0 ≤ ρ` via membership of
 `WithLp.toLp 2 (τ, dv.y1)` in `ProperCone.secondOrderCone`. -/
@@ -348,7 +346,7 @@ theorem rcCounterpartLHS_eq_sum_dBar (ρ : ℝ) (dBar dL dU : H_idx × K_idx →
     rcCounterpartLHS ρ dBar dL dU dHL dHU Γ β p dv =
       (∑ idx : PathIndex H_idx K_idx R, β idx * dBar idx.1 * p idx) +
         rcPenalty ρ dBar dL dU dHL dHU Γ dv := by
-  rw [rcCounterpartLHS_def, dotProduct_demandPathMatrix_mulVec]
+  rw [rcCounterpartLHS_def (dv := dv), dotProduct_demandPathMatrix_mulVec]
 
 /-- Equivalence between `rcCounterpartLHS ≤ epigraphRHS Z_ref f_ref β t` and `rcObjective ≤ t`. -/
 theorem rcCounterpartLHS_le_epigraphRHS_iff (Z_ref : ℝ) (f_ref β : PathIndex H_idx K_idx R → ℝ)
@@ -728,7 +726,7 @@ theorem expected_linearizedShareTime_add_rcPenalty_eq [DecidableEq H_idx]
         rcPenalty ρ dBar dL dU dHL dHU Γ dv =
       rcObjective (expectedRefCost prob Z_scen) f_ref (expectedMarginalTime prob β_scen)
         ρ dBar dL dU dHL dHU Γ p dv := by
-  rw [expected_linearizedShareTime_eq, rcObjective_def]
+  rw [expected_linearizedShareTime_eq, rcObjective_def (dv := dv)]
 
 /-- When scenario probabilities sum to `1`, the expected `rcObjective` across `ξ : Ω` equals
 `rcObjective` evaluated at `expectedRefCost` and `expectedMarginalTime`. -/
@@ -740,7 +738,8 @@ theorem expected_rcObjective_eq [DecidableEq H_idx] {prob : Ω → ℝ} (hprob :
     (∑ ξ : Ω, prob ξ * rcObjective (Z_scen ξ) f_ref (β_scen ξ) ρ dBar dL dU dHL dHU Γ p dv) =
       rcObjective (expectedRefCost prob Z_scen) f_ref (expectedMarginalTime prob β_scen)
         ρ dBar dL dU dHL dHU Γ p dv := by
-  simp_rw [rcObjective_def, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hprob, one_mul]
+  simp_rw [rcObjective_def (dv := dv), mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
+    hprob, one_mul]
   exact expected_linearizedShareTime_eq prob Z_scen f_ref β_scen dBar p ▸ rfl
 
 /-- Exact SOCP robust counterpart for the stochastic-duration expected objective over

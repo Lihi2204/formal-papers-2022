@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyu Jiang, Jason Xu, "The Stochastic
-   Proximal Distance Algorithm", arXiv:2210.12277 (v1), https://arxiv.org/abs/2210.12277.
+   Proximal Distance Algorithm", arXiv:2210.12277 (v4), https://arxiv.org/abs/2210.12277.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Standing Assumptions and Unique Constrained Minimizer (`arXiv:2210.12277v1`)
+# Standing Assumptions and Unique Constrained Minimizer (`arXiv:2210.12277v4`)
 
 Standing assumptions, penalty schedules, finite-sum objectives, and existence/uniqueness of the
-constrained minimizer for *The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v1`).
+constrained minimizer for *The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v4`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ constrained minimizer for *The Stochastic Proximal Distance Algorithm* (`arXiv:2
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.12277v1`):
+Read against `main.tex` (`arXiv:2210.12277v4`):
 
 * `\label{obj_intro}`: `finiteSumAvg`.
 * `\label{rm_cond}` & line 227: `penaltySchedule`, `IsRobbinsMonroPenalty`,

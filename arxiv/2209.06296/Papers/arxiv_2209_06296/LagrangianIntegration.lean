@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Formalizes the velocity-Hessian matrix $W^{ik}$, full second-order Euler–Lagrange equations and
 their reduction on the constant-$(C_1, C_2)$ surface, closed-form Lagrangian trajectories
 `(lagrangianSolQ, lagrangianSolV)`, full nonlinear Euler–Lagrange and stationary-action theorems via
-`TauCeti`, and explicit non-conservation of `energy0` and `angMom0` (`arXiv:2209.06296v1`) under
+`TauCeti`, and explicit non-conservation of `energy0` and `angMom0` (`arXiv:2209.06296v2`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -46,10 +46,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4 (`2209.06296v1.tex:506`, non-conservation of $\sigma = E_0$ and $\rho = J_0$).
-* Section 5 (`2209.06296v1.tex:508-530`): reduced ODE, closed-form solution, and consistency with
+* Section 4 (`2209.06296v2.tex:506`, non-conservation of $\sigma = E_0$ and $\rho = J_0$).
+* Section 5 (`2209.06296v2.tex:508-530`): reduced ODE, closed-form solution, and consistency with
   Hamiltonian solutions.
-* Appendix A (`2209.06296v1.tex:895-920`): full nonlinear
+* Appendix A (`2209.06296v2.tex:895-920`): full nonlinear
   second-order Euler–Lagrange equations and $W^{ik}$.
 
 ## Formalization notes
@@ -70,7 +70,7 @@ local notation "Cotangent2" =>
 /-! ### Appendix A: Velocity Hessian $W^{ik}$ and second-order Euler–Lagrange equations -/
 
 /-- Second-order velocity Hessian $W^{ik} = C_1 \delta^{ik} + \partial_{v^k} C_1 \, v^i +
-\partial_{v^k} C_2 \, (J_2 q)^i$ (`2209.06296v1.tex:905`). -/
+\partial_{v^k} C_2 \, (J_2 q)^i$ (`2209.06296v2.tex:905`). -/
 noncomputable def lagrangianHessianW (γ : ℝ) (q v : Vec2) : Matrix (Fin 2) (Fin 2) ℝ :=
   fun i k ↦ (if i = k then coeffC1 γ q v else 0) + gradVCoeffC1 γ q v k * v i +
     gradVCoeffC2 γ q v k * rot90 q i
@@ -173,7 +173,7 @@ theorem hasDerivAt_momentumDual_of_hasDerivAt {γ t : ℝ} {q v : ℝ → Vec2} 
     (hasFDerivAt_lagrangianPair_v γ hs).fderiv)).congr_deriv ?_
   congr 1; ext i; simp [add_smul]; ring
 
-/-- Expanded Euler–Lagrange equation in `(C₁, C₂)` form (`2209.06296v1.tex:897, 910`). -/
+/-- Expanded Euler–Lagrange equation in `(C₁, C₂)` form (`2209.06296v2.tex:897, 910`). -/
 theorem eulerLagrange_lagrangianPair_iff_eq897 {γ t : ℝ} {q v : ℝ → Vec2} {a : Vec2}
     (hpos : 0 < energy0 (q t) (v t) ^ 2 - angMom0 (q t) (v t) ^ 2)
     (hc1 : coeffC1 γ (q t) (v t) ≠ 0) (hq : HasDerivAt q (v t) t) (hv : HasDerivAt v a t)
@@ -196,7 +196,7 @@ theorem eulerLagrange_lagrangianPair_iff_eq897 {γ t : ℝ} {q v : ℝ → Vec2}
   exact ⟨fun hEL ↦ (InnerProductSpace.toDual ℝ Vec2).injective (hd'.unique hEL),
     fun hEq ↦ hd'.congr_deriv (congrArg (InnerProductSpace.toDual ℝ Vec2) hEq)⟩
 
-/-- Second-order Hessian form of the Euler–Lagrange equation (`2209.06296v1.tex:901, 914`):
+/-- Second-order Hessian form of the Euler–Lagrange equation (`2209.06296v2.tex:901, 914`):
 $W(q, v) a = -\langle \nabla_q C_1, v \rangle v - \langle \nabla_q C_2, v \rangle J_2 q +
 \frac{C_2^2 - 1}{C_1} q - 2 C_2 J_2 v$. -/
 theorem eulerLagrange_lagrangianPair_iff {γ t : ℝ} {q v : ℝ → Vec2} {a : Vec2}
@@ -216,8 +216,8 @@ theorem eulerLagrange_lagrangianPair_iff {γ t : ℝ} {q v : ℝ → Vec2} {a : 
     have hi := congr_fun (congrArg (fun z : Vec2 ↦ (z : Fin 2 → ℝ)) h) i <;>
     simp [add_smul] at hi ⊢ <;> linarith
 
-/-- Intermediate second-order Hessian form (`2209.06296v1.tex:901`) retaining the
-$\sigma \nabla_q C_1 + \rho \nabla_q C_2$ term prior to the `2209.06296v1.tex:910` cancellation. -/
+/-- Intermediate second-order Hessian form (`2209.06296v2.tex:901`) retaining the
+$\sigma \nabla_q C_1 + \rho \nabla_q C_2$ term prior to the `2209.06296v2.tex:910` cancellation. -/
 theorem eulerLagrange_lagrangianPair_iff_eq901 {γ t : ℝ} {q v : ℝ → Vec2} {a : Vec2}
     (hpos : 0 < energy0 (q t) (v t) ^ 2 - angMom0 (q t) (v t) ^ 2)
     (hc1 : coeffC1 γ (q t) (v t) ≠ 0) (hq : HasDerivAt q (v t) t) (hv : HasDerivAt v a t)
@@ -236,7 +236,7 @@ theorem eulerLagrange_lagrangianPair_iff_eq901 {γ t : ℝ} {q v : ℝ → Vec2}
     have hi := congr_fun (congrArg (fun z : Vec2 ↦ (z : Fin 2 → ℝ)) h) i <;>
     simp [add_smul] at hi ⊢ <;> linarith
 
-/-- Reduction on the constant-$(C_1, C_2)$ surface (`2209.06296v1.tex:514, 918`): if along a curve
+/-- Reduction on the constant-$(C_1, C_2)$ surface (`2209.06296v2.tex:514, 918`): if along a curve
 with `q' = v` and `v' = a`, `C_1` and `C_2` are locally constant near `t` (with `C_1 ≠ 0`), then
 Euler–Lagrange reduces to $\ddot{q} = \frac{C_2^2 - 1}{C_1^2} q - 2\frac{C_2}{C_1} J_2 \dot{q}$. -/
 theorem eulerLagrange_lagrangianPair_of_const {γ t : ℝ} {q v : ℝ → Vec2} {a : Vec2}
@@ -282,7 +282,7 @@ theorem eulerLagrange_lagrangianPair_of_const {γ t : ℝ} {q v : ℝ → Vec2} 
 
 /-! ### Section 5: Closed-form Lagrangian integration and Euler–Lagrange verification -/
 
-/-- Closed-form Lagrangian position trajectory $q(t)$ (`2209.06296v1.tex:522`). -/
+/-- Closed-form Lagrangian position trajectory $q(t)$ (`2209.06296v2.tex:522`). -/
 noncomputable def lagrangianSolQ (γ : ℝ) (q₀ v₀ : Vec2) (t : ℝ) : Vec2 :=
   let C₁ := coeffC1 γ q₀ v₀
   let C₂ := coeffC2 γ q₀ v₀
@@ -371,7 +371,7 @@ theorem hasDerivAt_lagrangianSolQ (γ : ℝ) (q₀ v₀ : Vec2) (t : ℝ) :
       smul_neg]
     module
 
-/-- Consistency of `lagrangianSolQ` with `hamiltonianSolQ` (`2209.06296v1.tex:527`). -/
+/-- Consistency of `lagrangianSolQ` with `hamiltonianSolQ` (`2209.06296v2.tex:527`). -/
 theorem lagrangianSolQ_eq_hamiltonianSolQ (γ : ℝ) {q₀ v₀ : Vec2}
     (hpos : 0 < energy0 q₀ v₀ ^ 2 - angMom0 q₀ v₀ ^ 2) (hc1 : 0 < coeffC1 γ q₀ v₀) (t : ℝ) :
     lagrangianSolQ γ q₀ v₀ t = hamiltonianSolQ γ q₀ (lagrangianMomentum γ q₀ v₀) t := by
@@ -406,7 +406,7 @@ private lemma hsol_hyp {γ : ℝ} {q₀ v₀ : Vec2}
       exact dualityCharge_sq_sub_rotCharge_sq_lagrangianMomentum_pos γ hpos hc1,
     by rw [freqA_hamiltonianSol]; exact freqA_lagrangianMomentum_pos γ hpos hc1⟩
 
-/-- Canonical momentum consistency along trajectories (`2209.06296v1.tex:527`):
+/-- Canonical momentum consistency along trajectories (`2209.06296v2.tex:527`):
 `lagrangianMomentum γ (lagrangianSolQ γ q₀ v₀ t) (lagrangianSolV γ q₀ v₀ t) =
 hamiltonianSolP γ q₀ (lagrangianMomentum γ q₀ v₀) t`. -/
 theorem lagrangianMomentum_lagrangianSol (γ : ℝ) {q₀ v₀ : Vec2}
@@ -417,7 +417,7 @@ theorem lagrangianMomentum_lagrangianSol (γ : ℝ) {q₀ v₀ : Vec2}
     lagrangianSolV_eq_hamiltonianVelocity γ hpos hc1]
   exact lagrangianMomentum_hamiltonianVelocity γ (hsol_hyp hpos hc1 t).1 (hsol_hyp hpos hc1 t).2
 
-/-- Constant-$(A, B)$ momentum consistency along trajectories (`2209.06296v1.tex:467, 527`):
+/-- Constant-$(A, B)$ momentum consistency along trajectories (`2209.06296v2.tex:467, 527`):
 evaluating `quadMomentum` on `(lagrangianSolQ, lagrangianSolV)` recovers `hamiltonianSolP`. -/
 theorem quadMomentum_lagrangianSol (γ : ℝ) {q₀ v₀ : Vec2}
     (hpos : 0 < energy0 q₀ v₀ ^ 2 - angMom0 q₀ v₀ ^ 2) (hc1 : 0 < coeffC1 γ q₀ v₀) (t : ℝ) :
@@ -487,7 +487,7 @@ theorem deformedAngMom_lagrangianSol (γ : ℝ) {q₀ v₀ : Vec2}
     lagrangianMomentum_hamiltonianVelocity γ (hsol_hyp hpos hc1 t).1 (hsol_hyp hpos hc1 t).2,
     rotCharge_hamiltonianSol]
 
-/-- Closed-form solution satisfies the reduced second-order linear ODE (`2209.06296v1.tex:514`). -/
+/-- Closed-form solution satisfies the reduced second-order linear ODE (`2209.06296v2.tex:514`). -/
 theorem hasDerivAt_lagrangianSolV (γ : ℝ) (q₀ v₀ : Vec2) (t : ℝ) :
     HasDerivAt (lagrangianSolV γ q₀ v₀)
       (((coeffC2 γ q₀ v₀ ^ 2 - 1) / coeffC1 γ q₀ v₀ ^ 2) • lagrangianSolQ γ q₀ v₀ t -
@@ -686,7 +686,7 @@ theorem isActionStationary_lagrangianSolQ (γ : ℝ) {q₀ v₀ : Vec2}
   · rw [hderiv]
     exact eulerLagrange_lagrangianSolQ γ hpos hc1 t
 
-/-! ### Section 4: Non-conservation of $\sigma = E_0$ and $\rho = J_0$ (`2209.06296v1.tex:506`) -/
+/-! ### Section 4: Non-conservation of $\sigma = E_0$ and $\rho = J_0$ (`2209.06296v2.tex:506`) -/
 
 private lemma noncons_witness_of_bounds {γ v₂ : ℝ} (hγ : γ ≠ 0) (hv₂_pos : 0 < v₂)
     (hv₂_lt1 : v₂ < 1) (hv₂_ltexp : v₂ < Real.exp γ) :
@@ -790,7 +790,7 @@ private lemma noncons_witness_of_bounds {γ v₂ : ℝ} (hγ : γ ≠ 0) (hv₂_
   exact hE1_ne (mul_right_cancel₀ (Real.exp_ne_zero (-γ)) hconsE)
 
 /-- Explicit non-conservation of $\sigma = E_0$ and $\rho = J_0$ for $\gamma > 0$
-(`2209.06296v1.tex:506`): $(C_1, C_2)$ are conserved along the exact nonlinear Euler–Lagrange
+(`2209.06296v2.tex:506`): $(C_1, C_2)$ are conserved along the exact nonlinear Euler–Lagrange
 trajectory from $(q_0, v_0) = ((1, 0), (0, 1/2))$, whereas $E_0$ and $J_0$ are not. -/
 theorem not_const_energy0_angMom0_of_pos {γ : ℝ} (hγ : 0 < γ) :
     ∃ q₀ v₀ : Vec2, 0 < energy0 q₀ v₀ ^ 2 - angMom0 q₀ v₀ ^ 2 ∧ 0 < coeffC1 γ q₀ v₀ ∧
@@ -803,7 +803,7 @@ theorem not_const_energy0_angMom0_of_pos {γ : ℝ} (hγ : 0 < γ) :
     (by linarith [Real.one_lt_exp_iff.mpr hγ])⟩
 
 /-- Explicit non-conservation of $\sigma = E_0$ and $\rho = J_0$ for arbitrary $\gamma \neq 0$
-(`2209.06296v1.tex:506`). -/
+(`2209.06296v2.tex:506`). -/
 theorem exists_not_const_energy0_angMom0 {γ : ℝ} (hγ : γ ≠ 0) :
     ∃ q₀ v₀ : Vec2, 0 < energy0 q₀ v₀ ^ 2 - angMom0 q₀ v₀ ^ 2 ∧ 0 < coeffC1 γ q₀ v₀ ∧
       (∀ t,

@@ -36,7 +36,7 @@ used in Step 4 of Pinamonti, Verzellesi, and Wang (`arXiv:2202.14008`, Section 3
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff ENNReal InnerProductSpace Matrix NNReal Topology
 open MeasureTheory Metric Set Filter

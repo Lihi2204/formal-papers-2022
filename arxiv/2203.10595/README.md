@@ -1,13 +1,15 @@
-# On the Fragility of the Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics (`arXiv:2203.10595v1`)
+# On the Fragility of the Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics (`arXiv:2203.10595v4`)
 
-Complete Lean 4 formalization of Yuhki Hosoya's *On the Fragility of the Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics* (`arXiv:2203.10595v1`, 2022; published in *Journal of Mathematical Economics*, 2024), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Yuhki Hosoya's *On the Fragility of the Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics* (`arXiv:2203.10595v4`, 2022; published in *Journal of Mathematical Economics*, 2024), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *On the Fragility of the Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics*
 - **Author(s)**: Yuhki Hosoya
 - **Copyright**: Copyright © 2022 Yuhki Hosoya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.10595 (`arXiv:2203.10595v1`); DOI: https://doi.org/10.1016/j.jmateco.2024.102940; arXiv econ.TH (2022)
+- **Source**: https://arxiv.org/abs/2203.10595 (`arXiv:2203.10595v4`); DOI: https://doi.org/10.1016/j.jmateco.2024.102940; arXiv econ.TH (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -56,7 +58,7 @@ All definitions, intermediate lemmas, regularity and ODE prerequisites (includin
 
 ## Formalization Notes
 
-All mathematical statements in Yuhki Hosoya, *On the Fragility of the Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics* (`arXiv:2203.10595v1`, `main.tex`) hold as stated under the paper's standing assumptions.
+All mathematical statements in Yuhki Hosoya, *On the Fragility of the Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics* (`arXiv:2203.10595v4`, `main.tex`) hold as stated under the paper's standing assumptions.
 
 Minor typographical slips in the proof exposition of `main.tex` do not affect any theorem statement and are handled directly in the formalization:
 

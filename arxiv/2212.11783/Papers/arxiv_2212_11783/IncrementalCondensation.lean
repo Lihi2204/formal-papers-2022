@@ -34,7 +34,8 @@ import Mathlib.Tactic.Ring
 # Rate KKT Equivalence and Time-Incremental Condensation (`arXiv:2212.11783`)
 
 Formalization of the rate Karush--Kuhn--Tucker equivalence and time-incremental dissipation
-minimization from Behr, Dolzmann, Hackl, and Jezdan (`arXiv:2212.11783v1`, Section 3.2).
+minimization from Behr, Dolzmann, Hackl, and Jezdan (`arXiv:2212.11783v1`, Section 3,
+lines 317--383).
 
 ## Main declarations
 
@@ -66,20 +67,20 @@ minimization from Behr, Dolzmann, Hackl, and Jezdan (`arXiv:2212.11783v1`, Secti
 ## Source correspondence
 
 Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`):
-- `\label{sec3}` (`\eqref{eq5}`--`\eqref{eq17}`, lines 317--380): rate subdifferential, KKT
+- Section 3 (Eqs. (3.9)--(3.19), lines 317--383): rate subdifferential, KKT
   system, dissipation distance, and time-incremental condensation.
 
 ## Formalization Notes
 
-In `\label{sec3}`, equations `\eqref{eq15}` and `\eqref{eq17}` omit the kinematic-hardening
+In Section 3 (lines 365--378), Eqs. (3.17) and (3.19) omit the kinematic-hardening
 backstress term `-β ε_p^n` inside the deviatoric driving force
-`w = 2μ (dev ε - ε_p^n) - β ε_p^n` (and `\eqref{eq17}` omits `(β / 2) ‖ε_p^n‖²`). They agree
+`w = 2μ (dev ε - ε_p^n) - β ε_p^n` (and Eq. (3.19) omits `(β / 2) ‖ε_p^n‖²`). They agree
 with the exact solution when `ε_p^n = 0` or `β = 0`, but fail optimality whenever `ε_p^n ≠ 0` and
 `β > 0`, as shown with the compactly supported concave yield profile `erratum1Rho` and strain
 `erratum1Strain` (`K = 1, μ = 1, β = 2, p_n = 0`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_11783.VariationalPlasticity
 
@@ -104,7 +105,7 @@ noncomputable def signSet {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   by classical exact if x = 0 then Metric.closedBall 0 1 else {‖x‖⁻¹ • x}
 
 theorem signSet_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (x : E) :
-    signSet x = by classical exact if x = 0 then Metric.closedBall 0 1 else {‖x‖⁻¹ • x} := rfl
+    signSet x = by classical exact if x = 0 then Metric.closedBall 0 1 else {‖x‖⁻¹ • x} := by rfl
 
 @[simp] theorem signSet_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
     signSet (0 : E) = Metric.closedBall 0 1 := by classical simp only [signSet_def, ↓reduceIte]
@@ -118,7 +119,7 @@ noncomputable def radialSign {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   by classical exact if x = 0 then 0 else ‖x‖⁻¹ • x
 
 theorem radialSign_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (x : E) :
-    radialSign x = by classical exact if x = 0 then 0 else ‖x‖⁻¹ • x := rfl
+    radialSign x = by classical exact if x = 0 then 0 else ‖x‖⁻¹ • x := by rfl
 
 @[simp] theorem radialSign_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
     radialSign (0 : E) = 0 := by classical simp only [radialSign_def, ↓reduceIte]
@@ -172,7 +173,7 @@ noncomputable def rateObjective (q : Matrix ι ι ℝ) (ρtr : ℝ) (ε_p_dot : 
 
 theorem rateObjective_def (q : Matrix ι ι ℝ) (ρtr : ℝ) (ε_p_dot : Matrix ι ι ℝ) (p_dot : ℝ) :
     rateObjective q ρtr ε_p_dot p_dot =
-      ((ρtr * p_dot - ⟪q, ε_p_dot⟫_ℝ : ℝ) : EReal) + dissipationPotential ε_p_dot p_dot := rfl
+      ((ρtr * p_dot - ⟪q, ε_p_dot⟫_ℝ : ℝ) : EReal) + dissipationPotential ε_p_dot p_dot := by rfl
 
 @[simp] theorem rateObjective_zero (q : Matrix ι ι ℝ) (ρtr : ℝ) : rateObjective q ρtr 0 0 = 0 := by
   rw [rateObjective_def, mul_zero, inner_zero_right, sub_zero, EReal.coe_zero,
@@ -217,7 +218,7 @@ theorem hasDerivAt_freeEnergy_path_zero [DecidableEq ι] (K μ β : ℝ) (ρ : �
     norm_num
   simpa only [add_zero] using h1.fun_add h2
 
-/-- Expressing the variational rate objective `ψ̇ + Δ` (`\eqref{eq2}`) in terms of the time
+/-- Expressing the variational rate objective `ψ̇ + Δ` (Eq. (3.2)) in terms of the time
 derivative of `freeEnergy` along `(ε_p_dot, p_dot)` and `dissipationPotential`. -/
 theorem rateObjective_eq_deriv_freeEnergy [DecidableEq ι] (K μ β : ℝ) (ρ : ℝ → ℝ)
     (ε ε_p ε_p_dot : Matrix ι ι ℝ) (p p_dot : ℝ) :
@@ -231,7 +232,7 @@ theorem rateObjective_eq_deriv_freeEnergy [DecidableEq ι] (K μ β : ℝ) (ρ :
 noncomputable def yieldFunction (q : Matrix ι ι ℝ) (ρtr : ℝ) : ℝ := ‖q‖ - ρtr
 
 theorem yieldFunction_def (q : Matrix ι ι ℝ) (ρtr : ℝ) :
-    yieldFunction q ρtr = ‖q‖ - ρtr := rfl
+    yieldFunction q ρtr = ‖q‖ - ρtr := by rfl
 
 /-- Karush–Kuhn–Tucker optimality system for the plastic rate problem. -/
 def IsKuhnTucker (q : Matrix ι ι ℝ) (ρtr : ℝ) (ε_p_dot : Matrix ι ι ℝ) (p_dot : ℝ) : Prop :=
@@ -240,7 +241,7 @@ def IsKuhnTucker (q : Matrix ι ι ℝ) (ρtr : ℝ) (ε_p_dot : Matrix ι ι �
 
 theorem isKuhnTucker_def (q : Matrix ι ι ℝ) (ρtr : ℝ) (ε_p_dot : Matrix ι ι ℝ) (p_dot : ℝ) :
     IsKuhnTucker q ρtr ε_p_dot p_dot = (p_dot = ‖ε_p_dot‖ ∧
-      ∃ κ ≥ 0, yieldFunction q ρtr ≤ 0 ∧ κ * yieldFunction q ρtr = 0 ∧ ε_p_dot = κ • q) := rfl
+      ∃ κ ≥ 0, yieldFunction q ρtr ≤ 0 ∧ κ * yieldFunction q ρtr = 0 ∧ ε_p_dot = κ • q) := by rfl
 
 @[simp, grind =]
 theorem isKuhnTucker_iff {q : Matrix ι ι ℝ} {ρtr : ℝ} {ε_p_dot : Matrix ι ι ℝ} {p_dot : ℝ} :
@@ -425,7 +426,7 @@ noncomputable def dissipationDistance (ε_p0 : Matrix ι ι ℝ) (p_0 : ℝ) (ε
   dissipationPotential (ε_p - ε_p0) (p - p_0)
 
 theorem dissipationDistance_def (ε_p0 : Matrix ι ι ℝ) (p_0 : ℝ) (ε_p : Matrix ι ι ℝ) (p : ℝ) :
-    dissipationDistance ε_p0 p_0 ε_p p = dissipationPotential (ε_p - ε_p0) (p - p_0) := rfl
+    dissipationDistance ε_p0 p_0 ε_p p = dissipationPotential (ε_p - ε_p0) (p - p_0) := by rfl
 
 @[simp] theorem dissipationDistance_self (ε_p : Matrix ι ι ℝ) (p : ℝ) :
     dissipationDistance ε_p p ε_p p = 0 := by
@@ -502,7 +503,7 @@ noncomputable def incrementalObj (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : 
 theorem incrementalObj_def (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ) (p_n : ℝ)
     (ε_p : Matrix ι ι ℝ) (p : ℝ) :
     incrementalObj K μ β ρ ε ε_pn p_n ε_p p =
-      (freeEnergy K μ β ρ ε ε_p p : EReal) + dissipationDistance ε_pn p_n ε_p p := rfl
+      (freeEnergy K μ β ρ ε ε_p p : EReal) + dissipationDistance ε_pn p_n ε_p p := by rfl
 
 /-- Reduced time-incremental objective obtained by substituting `p = p_n + ‖ε_p - ε_pn‖`. -/
 noncomputable def incrementalReducedObj (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ)
@@ -512,7 +513,7 @@ noncomputable def incrementalReducedObj (K μ β : ℝ) (ρ : ℝ → ℝ) (ε �
 theorem incrementalReducedObj_def (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ) (p_n : ℝ)
     (ε_p : Matrix ι ι ℝ) :
     incrementalReducedObj K μ β ρ ε ε_pn p_n ε_p =
-      freeEnergy K μ β ρ ε ε_p (p_n + ‖ε_p - ε_pn‖) := rfl
+      freeEnergy K μ β ρ ε ε_p (p_n + ‖ε_p - ε_pn‖) := by rfl
 
 /-- Closed-form `p`-minimization: for fixed `ε_p` and `0 ≤ ρ (tr ε)`, `p_n + ‖ε_p - ε_pn‖`
 minimizes `incrementalObj ... ε_p p` (and uniquely so when `0 < ρ (tr ε)`). -/
@@ -562,7 +563,7 @@ private lemma incrementalReducedObj_sub_eq (K μ β : ℝ) (ρ : ℝ → ℝ)
     rw [inner_sub_left, frobenius_inner_smul_left_real, frobenius_inner_smul_left_real]
   rw [h1, norm_add_sq_real ε_p δ, show ε_p + δ - ε_pn = ε_p - ε_pn + δ by abel, hq]; ring
 
-/-- Subdifferential characterization `\eqref{eq13}` of global minimizers of
+/-- Subdifferential characterization (Eq. (3.16)) of global minimizers of
 `incrementalReducedObj`: for `0 < μ`, `0 ≤ β`, and `0 ≤ ρ (tr ε)`, `ε_p` globally minimizes
 `incrementalReducedObj` iff `(2 * μ) • (dev ε - ε_p) - β • ε_p ∈ ρ(tr ε) • signSet (ε_p - ε_pn)`. -/
 theorem isMinimizer_incrementalReducedObj_iff {K μ β : ℝ} {ρ : ℝ → ℝ}
@@ -630,7 +631,7 @@ theorem isMinimizer_incrementalReducedObj_iff {K μ β : ℝ} {ρ : ℝ → ℝ}
     have hquad : 0 ≤ (μ + β / 2) * ‖ε' - ε_p‖ ^ 2 := mul_nonneg (by linarith) (sq_nonneg _)
     linarith [hgrad_le, hquad]
 
-/-- Exact closed-form plastic strain update solving `\eqref{eq13}`. -/
+/-- Exact closed-form plastic strain update solving Eq. (3.16). -/
 noncomputable def exactPlasticUpdate (μ β : ℝ) (ρ : ℝ → ℝ)
     (ε ε_pn : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   let w := (2 * μ) • (Elasticity.deviatoric ε - ε_pn) - β • ε_pn
@@ -639,7 +640,7 @@ noncomputable def exactPlasticUpdate (μ β : ℝ) (ρ : ℝ → ℝ)
 theorem exactPlasticUpdate_def (μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ) :
     exactPlasticUpdate μ β ρ ε ε_pn =
       let w := (2 * μ) • (Elasticity.deviatoric ε - ε_pn) - β • ε_pn
-      ε_pn + (max 0 (‖w‖ - ρ ε.trace) / (2 * μ + β)) • radialSign w := rfl
+      ε_pn + (max 0 (‖w‖ - ρ ε.trace) / (2 * μ + β)) • radialSign w := by rfl
 
 /-- Exact condensed incremental energy `inf_{ε_p, p} (ψ(ε, ε_p, p) + D((ε_pn, p_n), (ε_p, p)))`. -/
 noncomputable def exactCondensedEnergy (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ)
@@ -654,9 +655,9 @@ theorem exactCondensedEnergy_def (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : 
       let w := (2 * μ) • (Elasticity.deviatoric ε - ε_pn) - β • ε_pn
       (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε - ε_pn‖ ^ 2 +
         ρ ε.trace * p_n + (β / 2) * ‖ε_pn‖ ^ 2 -
-        (1 / (2 * (2 * μ + β))) * (max 0 (‖w‖ - ρ ε.trace)) ^ 2 := rfl
+        (1 / (2 * (2 * μ + β))) * (max 0 (‖w‖ - ρ ε.trace)) ^ 2 := by rfl
 
-/-- `exactPlasticUpdate` satisfies the subdifferential condition `\eqref{eq13}` whenever `0 < μ`,
+/-- `exactPlasticUpdate` satisfies the subdifferential condition (Eq. (3.16)) whenever `0 < μ`,
 `0 ≤ β`, and `0 ≤ ρ (tr ε)`. -/
 theorem exactPlasticUpdate_mem_subdiff {μ β : ℝ} {ρ : ℝ → ℝ} (hμ : 0 < μ) (hβ : 0 ≤ β)
     {ε ε_pn : Matrix ι ι ℝ} (hρ : 0 ≤ ρ ε.trace) :
@@ -793,7 +794,7 @@ theorem exactCondensedEnergy_le_incrementalObj (K : ℝ) {μ β : ℝ} {ρ : ℝ
       dissipationPotential_of_le (by simp only [add_sub_cancel_left, le_refl]), add_zero,
       ← incrementalReducedObj_def, incrementalReducedObj_exactPlasticUpdate K (by linarith) hρ p_n]
 
-/-- Paper incremental plastic strain update (`\eqref{eq15}`), omitting `- β • ε_pn` inside the
+/-- Paper incremental plastic strain update (Eq. (3.17)), omitting `- β • ε_pn` inside the
 deviatoric driving term. -/
 noncomputable def paperPlasticUpdate15 (μ β : ℝ) (ρ : ℝ → ℝ)
     (ε ε_pn : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
@@ -803,9 +804,9 @@ noncomputable def paperPlasticUpdate15 (μ β : ℝ) (ρ : ℝ → ℝ)
 theorem paperPlasticUpdate15_def (μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ) :
     paperPlasticUpdate15 μ β ρ ε ε_pn =
       let d := Elasticity.deviatoric ε - ε_pn
-      ε_pn + (max 0 (2 * μ * ‖d‖ - ρ ε.trace) / (2 * μ + β)) • radialSign d := rfl
+      ε_pn + (max 0 (2 * μ * ‖d‖ - ρ ε.trace) / (2 * μ + β)) • radialSign d := by rfl
 
-/-- Paper condensed incremental energy (`\eqref{eq17}`), omitting `- β • ε_pn` and the additive
+/-- Paper condensed incremental energy (Eq. (3.19)), omitting `- β • ε_pn` and the additive
 constant `(β / 2) * ‖ε_pn‖ ^ 2`. -/
 noncomputable def paperCondensedEnergy17 (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ)
     (p_n : ℝ) : ℝ :=
@@ -817,7 +818,7 @@ theorem paperCondensedEnergy17_def (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_pn 
     paperCondensedEnergy17 K μ β ρ ε ε_pn p_n =
       let d := Elasticity.deviatoric ε - ε_pn
       (K / 2) * ε.trace ^ 2 + μ * ‖d‖ ^ 2 + ρ ε.trace * p_n -
-        (1 / (2 * (2 * μ + β))) * (max 0 (2 * μ * ‖d‖ - ρ ε.trace)) ^ 2 := rfl
+        (1 / (2 * (2 * μ + β))) * (max 0 (2 * μ * ‖d‖ - ρ ε.trace)) ^ 2 := by rfl
 
 /-- When `ε_pn = 0` or `β = 0` (with `0 < μ`), `exactPlasticUpdate` coincides with
 `paperPlasticUpdate15`. -/
@@ -853,7 +854,15 @@ noncomputable def erratum1Strain : Matrix (Fin 3) (Fin 3) ℝ :=
     else if i = 1 ∧ j = 1 then -(1 / Real.sqrt 2 : ℝ)
     else 0
 
+theorem erratum1Strain_def :
+    erratum1Strain =
+      Matrix.of fun i j : Fin 3 ↦
+        if i = 0 ∧ j = 0 then (1 / Real.sqrt 2 : ℝ)
+        else if i = 1 ∧ j = 1 then -(1 / Real.sqrt 2 : ℝ)
+        else 0 := by rfl
+
 theorem isSymmTraceFree_erratum1Strain : IsSymmTraceFree erratum1Strain := by
+  rw [isSymmTraceFree_iff]
   refine ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [erratum1Strain], ?_⟩
   simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_three, Fin.isValue, erratum1Strain,
     Matrix.of_apply]; norm_num
@@ -870,7 +879,7 @@ theorem frobenius_norm_erratum1Strain : ‖erratum1Strain‖ = 1 := by
 `[-1, 1]`, satisfying every standing assumption on `ρ` in Section 3 with `erratum1Rho 0 = 1`. -/
 noncomputable def erratum1Rho (ξ : ℝ) : ℝ := max 0 (1 - ξ ^ 2)
 
-theorem erratum1Rho_def (ξ : ℝ) : erratum1Rho ξ = max 0 (1 - ξ ^ 2) := rfl
+theorem erratum1Rho_def (ξ : ℝ) : erratum1Rho ξ = max 0 (1 - ξ ^ 2) := by rfl
 
 @[simp, grind =]
 theorem erratum1Rho_zero : erratum1Rho 0 = 1 := by norm_num [erratum1Rho_def]
@@ -939,7 +948,7 @@ theorem paperPlasticUpdate15_erratum1_eq :
     erratum1Rho_zero, zero_sub, max_eq_left (by norm_num), zero_div, zero_smul, add_zero]
 
 /-- Counterexample showing `paperPlasticUpdate15` fails the subdifferential optimality condition
-`\eqref{eq13}` when `ε_pn ≠ 0` and `β > 0`. -/
+Eq. (3.16) when `ε_pn ≠ 0` and `β > 0`. -/
 theorem not_subdiff_paperPlasticUpdate15 :
     ¬ ((2 * 1 : ℝ) •
           (Elasticity.deviatoric erratum1Strain -

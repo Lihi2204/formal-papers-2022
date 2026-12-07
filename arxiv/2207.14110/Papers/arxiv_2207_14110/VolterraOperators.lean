@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge González-Camus, "Well-posedness for
-   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110,
+   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110v2,
    https://arxiv.org/abs/2207.14110. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Nemytskii Superposition, Duhamel Mild Operators, and Shifted Mild Equivalence
 
-Section 3 mild-solution operator setup of Jorge González-Camus (`arXiv:2207.14110`), in Lean
+Section 3 mild-solution operator setup of Jorge González-Camus (`arXiv:2207.14110v2`), in Lean
 with standard Lean axioms: the Nemytskii superposition operator `nemytskii` on
 $\ell^\infty(\mathbb{Z})$, the unshifted and $-\rho I$-shifted Duhamel mild-solution operators
 `mildOp` ($\mathcal{M}_\beta$) and `shiftedMildOp` ($\mathcal{K}_\beta$), interval integrability
@@ -39,14 +39,14 @@ of $s \mapsto P_\beta(a; t - s) h(s)$, and the full variation-of-constants equiv
 
 ## Source correspondence
 
-* Section 3 (`main.tex`, lines 419–422, 468–473):
-  `\eqref{Auxequation}`, `\eqref{fixedpointoperator}`, and the mild-solution equivalence between
+* Section 3 (`main.tex`, lines 416–418, 465–467):
+  Eq. (3.5), Eq. (3.10), and the mild-solution equivalence between
   the unshifted problem with nonlinearity $f$ and generator $B$ and the shifted problem with
   $F(x, s) = \rho s + f(x, s)$ and generator $B_\rho = B - \rho I$.
 
 ## Formalization notes
 
-* Equation `\eqref{fixedpointoperator}` writes $S_\beta(t)$ and $P_\beta(t - s)$ without
+* Equation (3.10) (`main.tex:466`) writes $S_\beta(t)$ and $P_\beta(t - s)$ without
   explicitly indicating the $-\rho I$ shift on the generator $B_\rho = B - \rho I$;
   `shiftedMildOp` uses `b - ρ • 1` so that `mildOp_eq_shiftedMildOp_iff` holds identically.
 -/

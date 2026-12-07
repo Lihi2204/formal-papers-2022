@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2210_00462.Defs
-public import Papers.arxiv_2210_00462.ContinuityPDE
 
+import Papers.arxiv_2210_00462.ContinuityPDE
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Wasserstein time-derivative formulas along a continuity equation for Rényi divergence, KL
 divergence, and reverse KL divergence, together with Jensen nonnegativity proofs from Appendix A
-of *Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`,
+of *Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v3`,
 Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
@@ -44,8 +44,8 @@ Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:474-526` (`\label{apdx:calculus}`): Appendix A calculus identities
-  and Jensen nonnegativity.
+* `iclr2023_conference.tex:474-526` (Appendix A): Appendix A calculus identities and Jensen
+  nonnegativity.
 -/
 
 public section
@@ -302,7 +302,7 @@ private lemma integral_rpow_ratio_mul_pos {d : ℕ}
       (div_pos (hρ.pos x) (hπ.pos x)).le _) (hρ.pos x).le
   · exact hint
 
-/-- Appendix A (`\label{apdx:calculus}`, `iclr2023_conference.tex:474-483`): time derivative of
+/-- Appendix A (`iclr2023_conference.tex:474-483`): time derivative of
 the Rényi divergence $D_\alpha(\rho_t \mid \pi)$ for $\alpha \in (0, 1) \cup (1, \infty)$ along a
 continuity equation $\partial_t \rho_t + \mathrm{div}(\rho_t v_t) = 0$. -/
 theorem hasDerivAt_renyiDiv_continuityEq {d : ℕ}
@@ -355,7 +355,7 @@ theorem hasDerivAt_renyiDiv_continuityEq {d : ℕ}
   rw [hden]
   field_simp [h1]
 
-/-- Appendix A (`\label{apdx:calculus}`, `iclr2023_conference.tex:485-492`): time derivative of
+/-- Appendix A (`iclr2023_conference.tex:485-492`): time derivative of
 the KL divergence $\mathrm{KL}(\rho_t \mid \pi)$ along a continuity equation
 $\partial_t \rho_t + \mathrm{div}(\rho_t v_t) = 0$. -/
 theorem hasDerivAt_klDiv_continuityEq {d : ℕ}
@@ -465,7 +465,7 @@ theorem hasDerivAt_klDiv_continuityEq {d : ℕ}
     exact klDiv_densityMeasure_eq (hρ_prob t ht) hπ
   exact (hderiv.congr_of_eventuallyEq hF_loc).congr_deriv hI_eq
 
-/-- Appendix A (`\label{apdx:calculus}`, `iclr2023_conference.tex:493-503`): time derivative of
+/-- Appendix A (`iclr2023_conference.tex:493-503`): time derivative of
 the reverse KL divergence $\mathrm{KL}(\pi \mid \rho_t)$ along a continuity equation
 $\partial_t \rho_t + \mathrm{div}(\rho_t v_t) = 0$. -/
 theorem hasDerivAt_revKlDiv_continuityEq {d : ℕ}
@@ -578,7 +578,7 @@ private lemma ratio_densityMeasure_mem_and_integral {d : ℕ}
     refine (integral_congr_ae (ae_of_all _ fun x ↦ ?_)).trans hρ.integral_eq_one
     rw [smul_eq_mul, mul_div_cancel₀ _ (hπ.pos x).ne']
 
-/-- Appendix A (`\label{apdx:calculus}`, `iclr2023_conference.tex:505-526`): Jensen's inequality
+/-- Appendix A (`iclr2023_conference.tex:505-526`): Jensen's inequality
 bounds for $\int (\rho/\pi)^{\alpha-1} \rho\, dx$ in both $\alpha > 1$ (convex) and
 $\alpha \in (0, 1)$ (concave) regimes, implying nonnegativity and finiteness of
 $D_\alpha(\rho \mid \pi)$ on smooth probability densities. -/
@@ -644,7 +644,7 @@ theorem renyiDiv_densityMeasure_nonneg_by_jensen {d : ℕ}
   rw [sub_add_cancel] at heq hne
   exact ⟨hgt_bound, hlt_bound, hnonneg, heq, hne⟩
 
-/-- Appendix A (`\label{apdx:calculus}`, `iclr2023_conference.tex:514-518`): Jensen's inequality
+/-- Appendix A (`iclr2023_conference.tex:514-518`): Jensen's inequality
 proof that $0 \le \int \log(\rho/\pi)\rho\, dx$ and $\mathrm{KL}(\rho \mid \pi)$ is finite and
 equals $\int \log(\rho/\pi)\rho\, dx$ on smooth probability densities. -/
 theorem klDiv_densityMeasure_nonneg_by_jensen {d : ℕ}

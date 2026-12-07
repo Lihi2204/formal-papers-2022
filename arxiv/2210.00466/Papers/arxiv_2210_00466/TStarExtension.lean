@@ -30,31 +30,34 @@ algebra and its applications*, `arXiv:2210.00466`), under standard Lean axioms:
    `tStarExtensionLprod`, `tStarExtensionLprod_isLeftSymmAlg_iff`, and `TStarExtension`.
 3. **Canonical bilinear form on $T^*$-extensions** (Lemma 6.5):
    `tStarCanonicalForm`, `tStarCanonicalForm_isSymmetric`, `IsInvariantTwoCochain`,
-   `tStarCanonicalForm_isInvariant_iff`, `tStarCanonicalForm_isNonDegenerate`, and
-   `tStarExtension_isQuadratic`.
+   `tStarCanonicalForm_isInvariant_iff`, `tStarCanonicalForm_isNonDegenerate`,
+   `tStarExtensionCanonicalForm`, `tStarExtension_isQuadratic`, and
+   `tStarExtension_isQuadratic_iff`.
 4. **Equivalence and isometric equivalence of $T^*$-extensions** (Theorem 6.6): formalized in
    `TStarExtensionEquiv`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».ConformalBilinearForm`,
-  `Papers.«arxiv-2210.00466».ConformalBilinearForm.IsSymmetric`,
-  `Papers.«arxiv-2210.00466».ConformalBilinearForm.IsInvariant`,
-  `Papers.«arxiv-2210.00466».ConformalBilinearForm.toDualHom`,
-  `Papers.«arxiv-2210.00466».ConformalBilinearForm.IsNonDegenerate`,
-  `Papers.«arxiv-2210.00466».IsQuadraticLeftSymmAlg`,
-  `Papers.«arxiv-2210.00466».AreIsometricQuadraticAlgs`
-- `Papers.«arxiv-2210.00466».IsLeftSymmModuleTwoCocycle`,
-  `Papers.«arxiv-2210.00466».coadjointExtensionLprod`,
-  `Papers.«arxiv-2210.00466».coadjointExtensionLprod_isLeftSymmAlg_iff`,
-  `Papers.«arxiv-2210.00466».tStarExtensionLprod`,
-  `Papers.«arxiv-2210.00466».tStarExtensionLprod_isLeftSymmAlg_iff`,
-  `Papers.«arxiv-2210.00466».TStarExtension`
-- `Papers.«arxiv-2210.00466».tStarCanonicalForm`,
-  `Papers.«arxiv-2210.00466».IsInvariantTwoCochain`,
-  `Papers.«arxiv-2210.00466».tStarCanonicalForm_isInvariant_iff`,
-  `Papers.«arxiv-2210.00466».tStarCanonicalForm_isNonDegenerate`,
-  `Papers.«arxiv-2210.00466».tStarExtension_isQuadratic`
+- `Papers.arxiv_2210_00466.ConformalBilinearForm`,
+  `Papers.arxiv_2210_00466.ConformalBilinearForm.IsSymmetric`,
+  `Papers.arxiv_2210_00466.ConformalBilinearForm.IsInvariant`,
+  `Papers.arxiv_2210_00466.ConformalBilinearForm.toDualHom`,
+  `Papers.arxiv_2210_00466.ConformalBilinearForm.IsNonDegenerate`,
+  `Papers.arxiv_2210_00466.IsQuadraticLeftSymmAlg`,
+  `Papers.arxiv_2210_00466.AreIsometricQuadraticAlgs`
+- `Papers.arxiv_2210_00466.IsLeftSymmModuleTwoCocycle`,
+  `Papers.arxiv_2210_00466.coadjointExtensionLprod`,
+  `Papers.arxiv_2210_00466.coadjointExtensionLprod_isLeftSymmAlg_iff`,
+  `Papers.arxiv_2210_00466.tStarExtensionLprod`,
+  `Papers.arxiv_2210_00466.tStarExtensionLprod_isLeftSymmAlg_iff`,
+  `Papers.arxiv_2210_00466.TStarExtension`
+- `Papers.arxiv_2210_00466.tStarCanonicalForm`,
+  `Papers.arxiv_2210_00466.IsInvariantTwoCochain`,
+  `Papers.arxiv_2210_00466.tStarCanonicalForm_isInvariant_iff`,
+  `Papers.arxiv_2210_00466.tStarCanonicalForm_isNonDegenerate`,
+  `Papers.arxiv_2210_00466.tStarExtensionCanonicalForm`,
+  `Papers.arxiv_2210_00466.tStarExtension_isQuadratic`,
+  `Papers.arxiv_2210_00466.tStarExtension_isQuadratic_iff`
 -/
 
 public section
@@ -117,17 +120,17 @@ private lemma evalMapAt_comp {K σ N₁ N₂ M₁ : Type*} [CommRing K]
     ((evalMapAt K M₁ σ p F).comp (LinearMap.lTensor (MvPolynomial σ K) h))
     (fun _ _ ↦ by simp) v
 
-private lemma prod_fst_inl (K U V : Type*) [CommRing K]
-    [AddCommGroup U] [Module K U] [Module K[X] U] [IsScalarTower K K[X] U]
-    [AddCommGroup V] [Module K V] [Module K[X] V] [IsScalarTower K K[X] V] :
-    ((LinearMap.fst K[X] U V).restrictScalars K).comp
-      ((LinearMap.inl K[X] U V).restrictScalars K) = LinearMap.id := rfl
+section ProdHelpers
 
-private lemma prod_fst_inr (K U V : Type*) [CommRing K]
-    [AddCommGroup U] [Module K U] [Module K[X] U] [IsScalarTower K K[X] U]
-    [AddCommGroup V] [Module K V] [Module K[X] V] [IsScalarTower K K[X] V] :
-    ((LinearMap.fst K[X] U V).restrictScalars K).comp
-      ((LinearMap.inr K[X] U V).restrictScalars K) = 0 := rfl
+variable {K U V : Type*} [CommRing K] [AddCommGroup U] [Module K U] [Module K[X] U]
+  [IsScalarTower K K[X] U] [AddCommGroup V] [Module K V] [Module K[X] V] [IsScalarTower K K[X] V]
+
+private lemma prod_fst_inl : ((LinearMap.fst K[X] U V).restrictScalars K).comp
+    ((LinearMap.inl K[X] U V).restrictScalars K) = LinearMap.id := rfl
+private lemma prod_fst_inr : ((LinearMap.fst K[X] U V).restrictScalars K).comp
+    ((LinearMap.inr K[X] U V).restrictScalars K) = 0 := rfl
+
+end ProdHelpers
 
 theorem prod_snd_inl (K U V : Type*) [CommRing K]
     [AddCommGroup U] [Module K U] [Module K[X] U] [IsScalarTower K K[X] U]
@@ -144,15 +147,6 @@ theorem prod_snd_inr (K U V : Type*) [CommRing K]
 theorem poly_smul_comp (K : Type*) [CommRing K] (r : K) (p q : K[X]) :
     (r • p).comp q = r • p.comp q := by
   rw [Polynomial.smul_eq_C_mul, Polynomial.mul_comp, Polynomial.C_comp, ← Polynomial.smul_eq_C_mul]
-
-theorem trivPolyEquiv_smul (K : Type*) [CommRing K] (r : K)
-    (P : PolynomialModule K (TrivialPartial K)) :
-    trivPolyEquiv K (r • P) = r • trivPolyEquiv K P :=
-  (trivPolyEquiv K).toLinearMap.map_smul_of_tower r P
-
-theorem trivPolyEquiv_symm_smul (K : Type*) [CommRing K] (r : K) (p : K[X]) :
-    (trivPolyEquiv K).symm (r • p) = r • (trivPolyEquiv K).symm p :=
-  (trivPolyEquiv K).symm.toLinearMap.map_smul_of_tower r p
 
 end Helpers
 
@@ -312,7 +306,7 @@ end ConformalBilinearForm
 /-- A left-symmetric conformal algebra $A$ equipped with a conformal bilinear form $B$ is a
 quadratic left-symmetric conformal algebra if $B$ is symmetric, invariant, and non-degenerate
 (Definition 6.2). -/
-def IsQuadraticLeftSymmAlg (K A : Type*) [CommRing K]
+@[expose] def IsQuadraticLeftSymmAlg (K A : Type*) [CommRing K]
     [AddCommGroup A] [Module K A] [Module K[X] A] [IsScalarTower K K[X] A]
     [LeftSymmetricConformalAlgebra K A] (B : ConformalBilinearForm K A) : Prop :=
   B.IsSymmetric ∧ B.IsInvariant ∧ B.IsNonDegenerate
@@ -321,7 +315,7 @@ def IsQuadraticLeftSymmAlg (K A : Type*) [CommRing K]
 there exists a left-symmetric conformal algebra isomorphism $\varphi : A \to A'$ satisfying
 $B'_\lambda(\varphi(a), \varphi(b)) = B_\lambda(a, b)$ for all $a, b \in A$
 (Definition 6.2). -/
-def AreIsometricQuadraticAlgs (K A A' : Type*) [CommRing K]
+@[expose] def AreIsometricQuadraticAlgs (K A A' : Type*) [CommRing K]
     [AddCommGroup A] [Module K A] [Module K[X] A] [IsScalarTower K K[X] A]
     [LeftSymmetricConformalAlgebra K A]
     [AddCommGroup A'] [Module K A'] [Module K[X] A'] [IsScalarTower K K[X] A']
@@ -337,7 +331,7 @@ variable {K A : Type*} [CommRing K] [AddCommGroup A] [Module K A]
   [Module K[X] A] [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A]
 
 /-- Condition for a conformal $2$-cochain $\omega \in C^2(A, M)$ to be a $2$-cocycle of $A$
-with coefficients in a conformal $A$-module $M$ (`\eqref{pro2.13}`). -/
+with coefficients in a conformal $A$-module $M$ (Eq. (19), `main.tex:693`). -/
 @[expose] def IsLeftSymmModuleTwoCocycle {M : Type*} [AddCommGroup M] [Module K M]
     [Module K[X] M] [IsScalarTower K K[X] M] [LeftSymmetricConformalModule K A M]
     (ω : LeftSymmTwoCochain K A M) : Prop :=
@@ -792,8 +786,8 @@ abbrev coadjointLeftMod [Module.Finite K[X] A] :
     (coadjointMaps_isLeftSymmModuleMaps K A).2
 
 /-- The $\lambda$-product on $A \oplus A^{*c}$ twisted by $\omega \in C^2(A, A^{*c})$ with
-respect to the coadjoint module $(A^{*c}, L^*_A - R^*_A, -R^*_A)$ (Proposition 6.3,
-`\label{pro2.13}`). -/
+respect to the coadjoint module $(A^{*c}, L^*_A - R^*_A, -R^*_A)$
+(Proposition 6.3, `main.tex:691`). -/
 def coadjointExtensionLprod [Module.Finite K[X] A]
     (ω : LeftSymmTwoCochain K A (ConformalDual K A)) :
     (A × ConformalDual K A) →ₗ[K] (A × ConformalDual K A) →ₗ[K]
@@ -811,7 +805,7 @@ theorem coadjointExtensionLprod_apply [Module.Finite K[X] A]
             substNegShift K (ConformalDual K A) ((-coadjointRightMap K A) y.1 x.2)) := by
   simp [coadjointExtensionLprod]
 
-/-- Proposition 6.3 (`\label{pro2.13}`): $(A \oplus A^{*c}, \cdot^\omega)$ with product
+/-- Proposition 6.3 (`main.tex:691`): $(A \oplus A^{*c}, \cdot^\omega)$ with product
 `coadjointExtensionLprod K A ω` is a left-symmetric conformal algebra if and only if $\omega$ is
 a $2$-cocycle with coefficients in the coadjoint module $(A^{*c}, L^*_A - R^*_A, -R^*_A)$. -/
 theorem coadjointExtensionLprod_isLeftSymmAlg_iff [Module.Finite K[X] A]
@@ -823,8 +817,8 @@ theorem coadjointExtensionLprod_isLeftSymmAlg_iff [Module.Finite K[X] A]
     (coadjointLeftMap K A - coadjointRightMap K A) (-coadjointRightMap K A)
     (coadjointMaps_isLeftSymmModuleMaps K A).1 ω
 
-/-- The $T^*$-extension $\lambda$-product on $A \oplus A^{*c}$ (Proposition 6.4,
-`\label{pro4.4}`): $(a + f) \cdot^\omega_\lambda (b + g) = a_\lambda b + \omega_\lambda(a, b) +
+/-- The $T^*$-extension $\lambda$-product on $A \oplus A^{*c}$ (Proposition 6.4, `main.tex:708`):
+$(a + f) \cdot^\omega_\lambda (b + g) = a_\lambda b + \omega_\lambda(a, b) +
 L^*_A(a)_\lambda g$. -/
 def tStarExtensionLprod [Module.Finite K[X] A]
     (ω : LeftSymmTwoCochain K A (ConformalDual K A)) :
@@ -842,7 +836,7 @@ theorem tStarExtensionLprod_apply [Module.Finite K[X] A]
   simp [tStarExtensionLprod]
 
 /-- Left-symmetric conformal algebra structure on $A \times A^{*c}$ induced by a $2$-cocycle
-$\omega \in C^2(A, A^{*c}_L)$ (Proposition 6.4, `\label{pro4.4}`). -/
+$\omega \in C^2(A, A^{*c}_L)$ (Proposition 6.4, `main.tex:708`). -/
 @[instance_reducible]
 def tStarExtensionAlg [Module.Finite K[X] A]
     (ω : LeftSymmTwoCochain K A (ConformalDual K A))
@@ -856,7 +850,7 @@ theorem tStarExtensionAlg_lprod [Module.Finite K[X] A]
     (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :
     (tStarExtensionAlg K A ω hω).lprod = tStarExtensionLprod K A ω := by rfl
 
-/-- Proposition 6.4 (`\label{pro4.4}`): $(A \oplus A^{*c}, \cdot^\omega)$ with product
+/-- Proposition 6.4 (`main.tex:708`): $(A \oplus A^{*c}, \cdot^\omega)$ with product
 `tStarExtensionLprod K A ω` is a left-symmetric conformal algebra if and only if $\omega$ is
 a $2$-cocycle with coefficients in the module $A^{*c}_L = (A^{*c}, L^*_A, 0)$. -/
 theorem tStarExtensionLprod_isLeftSymmAlg_iff [Module.Finite K[X] A]
@@ -867,25 +861,111 @@ theorem tStarExtensionLprod_isLeftSymmAlg_iff [Module.Finite K[X] A]
   twistedSemidirectLprod_isLeftSymmAlg_iff (coadjointLeftMap K A) 0
     (coadjointMaps_isLeftSymmModuleMaps K A).2 ω
 
-/-- Type alias $T^*_\omega A$ equipping $A \times A^{*c}$ with the $T^*$-extension
-left-symmetric conformal algebra structure `tStarExtensionAlg K A ω hω` (`main.tex:740`). -/
-abbrev TStarExtension [Module.Finite K[X] A]
-    (ω : LeftSymmTwoCochain K A (ConformalDual K A))
-    (_hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :=
-  A × ConformalDual K A
+end ModuleTwoCocyclesAndExtensions
+
+section TStarExtensionType
+
+/-- Dedicated wrapper type $T^*_\omega A$ equipping $A \times A^{*c}$ with the $T^*$-extension
+left-symmetric conformal algebra structure (`main.tex:740`). -/
+@[ext]
+structure TStarExtension (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
+    [Module K[X] A] [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A]
+    [Module.Finite K[X] A] (ω : LeftSymmTwoCochain K A (ConformalDual K A))
+    (_hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) where
+  /-- Underlying element of $A \oplus A^{*c}$. -/
+  val : A × ConformalDual K A
+
+namespace TStarExtension
+
+section Instances
+
+variable {K A : Type*} [CommRing K] [AddCommGroup A] [Module K A]
+  [Module K[X] A] [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A]
+  [Module.Finite K[X] A] (ω : LeftSymmTwoCochain K A (ConformalDual K A))
+  (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω)
+
+instance : Zero (TStarExtension K A ω hω) := ⟨⟨0⟩⟩
+instance : Inhabited (TStarExtension K A ω hω) := ⟨⟨0⟩⟩
+instance : Add (TStarExtension K A ω hω) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+instance : Neg (TStarExtension K A ω hω) := ⟨fun x ↦ ⟨-x.val⟩⟩
+instance : Sub (TStarExtension K A ω hω) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+instance : SMul ℕ (TStarExtension K A ω hω) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+instance : SMul ℤ (TStarExtension K A ω hω) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
+instance : SMul K (TStarExtension K A ω hω) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+instance : SMul K[X] (TStarExtension K A ω hω) := ⟨fun p x ↦ ⟨p • x.val⟩⟩
+
+@[simp] theorem zero_val : (0 : TStarExtension K A ω hω).val = 0 := rfl
+@[simp] theorem add_val (x y : TStarExtension K A ω hω) : (x + y).val = x.val + y.val := rfl
+@[simp] theorem neg_val (x : TStarExtension K A ω hω) : (-x).val = -x.val := rfl
+@[simp] theorem sub_val (x y : TStarExtension K A ω hω) : (x - y).val = x.val - y.val := rfl
+@[simp] theorem smul_val (r : K) (x : TStarExtension K A ω hω) : (r • x).val = r • x.val := rfl
+@[simp] theorem poly_smul_val (p : K[X]) (x : TStarExtension K A ω hω) :
+    (p • x).val = p • x.val := rfl
+
+instance instAddCommGroup : AddCommGroup (TStarExtension K A ω hω) :=
+  Function.Injective.addCommGroup TStarExtension.val
+    (fun x y h ↦ by cases x; cases y; cases h; rfl)
+    rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
+instance instModuleK : Module K (TStarExtension K A ω hω) where
+  one_smul x := TStarExtension.ext (one_smul _ x.val)
+  mul_smul r s x := TStarExtension.ext (mul_smul r s x.val)
+  smul_zero r := TStarExtension.ext (smul_zero r)
+  smul_add r x y := TStarExtension.ext (smul_add r x.val y.val)
+  add_smul r s x := TStarExtension.ext (add_smul r s x.val)
+  zero_smul x := TStarExtension.ext (zero_smul K x.val)
+
+instance instModulePoly : Module K[X] (TStarExtension K A ω hω) where
+  one_smul x := TStarExtension.ext (one_smul _ x.val)
+  mul_smul p q x := TStarExtension.ext (mul_smul p q x.val)
+  smul_zero p := TStarExtension.ext (smul_zero p)
+  smul_add p x y := TStarExtension.ext (smul_add p x.val y.val)
+  add_smul p q x := TStarExtension.ext (add_smul p q x.val)
+  zero_smul x := TStarExtension.ext (zero_smul K[X] x.val)
+
+instance instIsScalarTower : IsScalarTower K K[X] (TStarExtension K A ω hω) where
+  smul_assoc r p x := TStarExtension.ext (smul_assoc r p x.val)
+
+/-- Canonical $K[\partial]$-linear equivalence `TStarExtension K A ω hω ≃ₗ[K[X]] A × A^{*c}`. -/
+@[expose] def equiv : TStarExtension K A ω hω ≃ₗ[K[X]] (A × ConformalDual K A) where
+  toFun x := x.val
+  invFun p := ⟨p⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+@[simp] theorem equiv_apply (x : TStarExtension K A ω hω) : equiv ω hω x = x.val := rfl
+@[simp] theorem equiv_symm_apply (p : A × ConformalDual K A) : (equiv ω hω).symm p = ⟨p⟩ := rfl
+
+end Instances
+
+end TStarExtension
+
+section TStarExtensionAlgebra
+
+variable (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
+  [Module K[X] A] [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A]
 
 instance instLeftSymmAlgTStarExtension [Module.Finite K[X] A]
     (ω : LeftSymmTwoCochain K A (ConformalDual K A))
     (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :
     LeftSymmetricConformalAlgebra K (TStarExtension K A ω hω) :=
-  tStarExtensionAlg K A ω hω
+  LeftSymmetricConformalAlgebra.ofEquiv (tStarExtensionAlg K A ω hω) (TStarExtension.equiv ω hω)
 
 theorem instLeftSymmAlgTStarExtension_lprod [Module.Finite K[X] A]
     (ω : LeftSymmTwoCochain K A (ConformalDual K A))
-    (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :
-    (instLeftSymmAlgTStarExtension K A ω hω).lprod = tStarExtensionLprod K A ω := by rfl
+    (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) (x y : TStarExtension K A ω hω) :
+    (instLeftSymmAlgTStarExtension K A ω hω).lprod x y =
+      PolynomialModule.map K ((TStarExtension.equiv ω hω).symm.toLinearMap.restrictScalars K)
+        (tStarExtensionLprod K A ω x.val y.val) := by
+  rw [instLeftSymmAlgTStarExtension, LeftSymmetricConformalAlgebra.ofEquiv_lprod,
+    tStarExtensionAlg_lprod]
+  simp only [TStarExtension.equiv_apply]
 
-end ModuleTwoCocyclesAndExtensions
+end TStarExtensionAlgebra
+
+end TStarExtensionType
 
 section CanonicalFormAndLemma65
 
@@ -1162,32 +1242,14 @@ theorem tStarCanonicalForm_isInvariant_iff [LeftSymmetricConformalAlgebra K A]
   constructor
   · intro hinv a b c
     have h0 := sub_eq_zero.mpr (hinv (a, 0) (b, 0) (c, 0))
-    change (evalMapAt K (TrivialPartial K) (Fin 2) (x0 + x1) (B.toPolyBilin.flip (c, 0))
-        (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) x0
-          (tStarExtensionLprod K A ω (a, 0) (b, 0))) -
-      evalMapAt K (TrivialPartial K) (Fin 2) x0 (B.toPolyBilin (a, 0))
-        (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) x1
-          (tStarExtensionLprod K A ω (b, 0) (c, 0)))) -
-      (evalMapAt K (TrivialPartial K) (Fin 2) (x0 + x1) (B.toPolyBilin.flip (c, 0))
-        (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) x1
-          (tStarExtensionLprod K A ω (b, 0) (a, 0))) -
-      evalMapAt K (TrivialPartial K) (Fin 2) x1 (B.toPolyBilin (b, 0))
-        (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) x0
-          (tStarExtensionLprod K A ω (a, 0) (c, 0)))) = 0 at h0
-    rw [hrew (a, 0) (b, 0) (c, 0)] at h0; exact sub_eq_zero.mp h0
+    simp only [tStarExtensionAlg_lprod] at h0
+    rw [hrew (a, 0) (b, 0) (c, 0)] at h0
+    exact sub_eq_zero.mp h0
   · intro hinv x y z
     apply sub_eq_zero.mp
-    change (evalMapAt K (TrivialPartial K) (Fin 2) (x0 + x1) (B.toPolyBilin.flip z)
-        (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) x0 (tStarExtensionLprod K A ω x y)) -
-      evalMapAt K (TrivialPartial K) (Fin 2) x0 (B.toPolyBilin x)
-        (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) x1
-          (tStarExtensionLprod K A ω y z))) -
-      (evalMapAt K (TrivialPartial K) (Fin 2) (x0 + x1) (B.toPolyBilin.flip z)
-        (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) x1 (tStarExtensionLprod K A ω y x)) -
-      evalMapAt K (TrivialPartial K) (Fin 2) x1 (B.toPolyBilin y)
-        (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) x0
-          (tStarExtensionLprod K A ω x z))) = 0
-    rw [hrew x y z]; exact sub_eq_zero.mpr (hinv x.1 y.1 z.1)
+    simp only [tStarExtensionAlg_lprod]
+    rw [hrew x y z]
+    exact sub_eq_zero.mpr (hinv x.1 y.1 z.1)
 
 variable (K A)
 
@@ -1252,24 +1314,146 @@ theorem tStarCanonicalForm_isNonDegenerate [Module.Free K[X] A] [Module.Finite K
       (ConformalDual K A × ConformalDual K (ConformalDual K A)) :=
     (LinearEquiv.prodComm K[X] A (ConformalDual K A)).trans
       (LinearEquiv.prodCongr (LinearEquiv.refl K[X] (ConformalDual K A)) (doubleDualEquiv K A))
-  have hcomp : (eProd : _ → _) ∘ (tStarCanonicalForm K A).toDualHom = eSwap :=
-    funext (conformalDualProdEquiv_toDualHom_tStarCanonicalForm K A)
+  have hcomp : (eProd : _ → _) ∘ (tStarCanonicalForm K A).toDualHom = eSwap := by
+    funext ⟨a, f⟩
+    simpa [eProd, eSwap, doubleDualEquiv_apply] using
+      conformalDualProdEquiv_toDualHom_tStarCanonicalForm K A (a, f)
   exact (eProd.bijective.of_comp_iff' (tStarCanonicalForm K A).toDualHom).mp
     (by rw [hcomp]; exact eSwap.bijective)
 
-/-- Lemma 6.5: for a finitely generated free $K[\partial]$-module $A$ and an invariant
-$2$-cocycle $\omega \in C^2(A, A^{*c}_L)$, the $T^*$-extension $T^*_\omega A$ equipped with
-`tStarCanonicalForm K A` is a quadratic left-symmetric conformal algebra. -/
+/-- Canonical conformal bilinear form on $T^*_\omega A$ induced by `tStarCanonicalForm K A`. -/
+@[expose]
+def tStarExtensionCanonicalForm [LeftSymmetricConformalAlgebra K A] [Module.Finite K[X] A]
+    (ω : LeftSymmTwoCochain K A (ConformalDual K A))
+    (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :
+    ConformalBilinearForm K (TStarExtension K A ω hω) where
+  toBilin :=
+    { toFun := fun x ↦
+        { toFun := fun y ↦ tStarCanonicalForm K A x.val y.val
+          map_add' := fun _ _ ↦ (tStarCanonicalForm K A).map_add_right _ _ _
+          map_smul' := fun _ _ ↦ (tStarCanonicalForm K A).map_smul_right _ _ _ }
+      map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ (tStarCanonicalForm K A).map_add_left _ _ _
+      map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ (tStarCanonicalForm K A).map_smul_left _ _ _ }
+  map_partial_left' x y := (tStarCanonicalForm K A).map_partial_left' x.val y.val
+  map_partial_right' x y := (tStarCanonicalForm K A).map_partial_right' x.val y.val
+
+@[simp]
+theorem tStarExtensionCanonicalForm_apply [LeftSymmetricConformalAlgebra K A] [Module.Finite K[X] A]
+    (ω : LeftSymmTwoCochain K A (ConformalDual K A))
+    (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω)
+    (x y : TStarExtension K A ω hω) :
+    tStarExtensionCanonicalForm K A ω hω x y = tStarCanonicalForm K A x.val y.val := by rfl
+
+/-- The canonical bilinear form `tStarExtensionCanonicalForm` on $T^*_\omega A$ is symmetric
+(Lemma 6.5). -/
+theorem tStarExtensionCanonicalForm_isSymmetric [LeftSymmetricConformalAlgebra K A]
+    [Module.Finite K[X] A] (ω : LeftSymmTwoCochain K A (ConformalDual K A))
+    (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :
+    (tStarExtensionCanonicalForm K A ω hω).IsSymmetric :=
+  fun x y ↦ tStarCanonicalForm_isSymmetric K A x.val y.val
+
+/-- Invariance half of Lemma 6.5 for `tStarExtensionCanonicalForm` on $T^*_\omega A$. -/
+theorem tStarExtensionCanonicalForm_isInvariant_iff [LeftSymmetricConformalAlgebra K A]
+    [Module.Finite K[X] A] (ω : LeftSymmTwoCochain K A (ConformalDual K A))
+    (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :
+    (tStarExtensionCanonicalForm K A ω hω).IsInvariant ↔ IsInvariantTwoCochain ω := by
+  rw [← tStarCanonicalForm_isInvariant_iff ω hω]
+  let B := tStarCanonicalForm K A
+  let Bext := tStarExtensionCanonicalForm K A ω hω
+  let e := TStarExtension.equiv ω hω
+  let eSymmK := e.symm.toLinearMap.restrictScalars K
+  let idT : TrivialPartial K →ₗ[K[X]] TrivialPartial K := LinearMap.id
+  have hterm : ∀ (p q : MvPolynomial (Fin 2) K[X])
+      (F : TStarExtension K A ω hω →ₗ[K] PolynomialModule K (TrivialPartial K))
+      (F0 : (A × ConformalDual K A) →ₗ[K] PolynomialModule K (TrivialPartial K))
+      (hF : ∀ a : A × ConformalDual K A, F0 a = F (eSymmK a))
+      (u v : TStarExtension K A ω hω),
+      evalMapAt K (TrivialPartial K) (Fin 2) p F
+          (evalOnePolyAt K (TStarExtension K A ω hω) (Fin 2) q
+            ((instLeftSymmAlgTStarExtension K A ω hω).lprod u v)) =
+        evalMapAt K (TrivialPartial K) (Fin 2) p F0
+          (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) q
+            (tStarExtensionLprod K A ω u.val v.val)) := by
+    intro p q F F0 hF u v
+    rw [instLeftSymmAlgTStarExtension_lprod K A ω hω, ← evalOnePolyAt_map]
+    have h1 := evalMapAt_lTensor K eSymmK idT p F0 F
+      (fun a ↦ by simpa [idT, polyMod_map_id] using hF a)
+      (evalOnePolyAt K (A × ConformalDual K A) (Fin 2) q (tStarExtensionLprod K A ω u.val v.val))
+    simp only [idT, LinearMap.restrictScalars_id, LinearMap.lTensor_id,
+      LinearMap.id_apply] at h1
+    exact h1.symm
+  constructor
+  · intro hinv x y z
+    have h := hinv ⟨x⟩ ⟨y⟩ ⟨z⟩
+    change _ - _ = _ - _ at h
+    rw [hterm _ _ _ (B.toPolyBilin.flip z) (fun _ ↦ rfl),
+      hterm _ _ _ (B.toPolyBilin x) (fun _ ↦ rfl),
+      hterm _ _ _ (B.toPolyBilin.flip z) (fun _ ↦ rfl),
+      hterm _ _ _ (B.toPolyBilin y) (fun _ ↦ rfl)] at h
+    exact h
+  · intro hinv x y z
+    rw [hterm _ _ _ (B.toPolyBilin.flip z.val) (fun _ ↦ rfl),
+      hterm _ _ _ (B.toPolyBilin x.val) (fun _ ↦ rfl),
+      hterm _ _ _ (B.toPolyBilin.flip z.val) (fun _ ↦ rfl),
+      hterm _ _ _ (B.toPolyBilin y.val) (fun _ ↦ rfl)]
+    exact hinv x.val y.val z.val
+
+/-- Non-degeneracy half of Lemma 6.5 for `tStarExtensionCanonicalForm` on $T^*_\omega A$. -/
+theorem tStarExtensionCanonicalForm_isNonDegenerate [LeftSymmetricConformalAlgebra K A]
+    [Module.Free K[X] A] [Module.Finite K[X] A]
+    (ω : LeftSymmTwoCochain K A (ConformalDual K A))
+    (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :
+    (tStarExtensionCanonicalForm K A ω hω).IsNonDegenerate := by
+  let e := TStarExtension.equiv ω hω
+  let eDual : ConformalDual K (TStarExtension K A ω hω) ≃
+      ConformalDual K (A × ConformalDual K A) :=
+    { toFun := fun Φ ↦
+        { toLinearMap := Φ.toLinearMap.comp (e.symm.toLinearMap.restrictScalars K)
+          map_partial' := fun p ↦ by
+            have hX : e.symm ((Polynomial.X : K[X]) • p) = (Polynomial.X : K[X]) • e.symm p :=
+              e.symm.map_smul _ _
+            exact (congrArg Φ hX).trans (Φ.map_partial (e.symm p)) }
+      invFun := fun Ψ ↦
+        { toLinearMap := Ψ.toLinearMap.comp (e.toLinearMap.restrictScalars K)
+          map_partial' := fun x ↦ by
+            have hX : e ((Polynomial.X : K[X]) • x) = (Polynomial.X : K[X]) • e x := e.map_smul _ _
+            exact (congrArg Ψ hX).trans (Ψ.map_partial (e x)) }
+      left_inv := fun _ ↦ ConformalLinearMap.ext fun ⟨_⟩ ↦ rfl
+      right_inv := fun _ ↦ ConformalLinearMap.ext fun _ ↦ rfl }
+  have hcomp : (eDual : _ → _) ∘ (tStarExtensionCanonicalForm K A ω hω).toDualHom =
+      (tStarCanonicalForm K A).toDualHom ∘ e := by
+    funext x
+    exact ConformalLinearMap.ext fun y ↦ rfl
+  exact (eDual.bijective.of_comp_iff' _).mp
+    (hcomp ▸ (tStarCanonicalForm_isNonDegenerate K A).comp e.bijective)
+
+/-- Lemma 6.5 (`main.tex:717-720`): for a finitely generated free $K[\partial]$-module $A$ and an
+invariant $2$-cocycle $\omega \in C^2(A, A^{*c}_L)$, the $T^*$-extension $T^*_\omega A$ equipped
+with `tStarExtensionCanonicalForm K A ω hω` is a quadratic left-symmetric conformal algebra. -/
 theorem tStarExtension_isQuadratic [LeftSymmetricConformalAlgebra K A]
     [Module.Free K[X] A] [Module.Finite K[X] A]
     (ω : LeftSymmTwoCochain K A (ConformalDual K A))
     (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω)
     (hinv : IsInvariantTwoCochain ω) :
-    @IsQuadraticLeftSymmAlg K (TStarExtension K A ω hω) _ _ _ _ _
-      (instLeftSymmAlgTStarExtension K A ω hω) (tStarCanonicalForm K A) :=
-  ⟨tStarCanonicalForm_isSymmetric K A,
-    (tStarCanonicalForm_isInvariant_iff ω hω).mpr hinv,
-    tStarCanonicalForm_isNonDegenerate K A⟩
+    IsQuadraticLeftSymmAlg K (TStarExtension K A ω hω)
+      (tStarExtensionCanonicalForm K A ω hω) :=
+  ⟨tStarExtensionCanonicalForm_isSymmetric K A ω hω,
+    (tStarExtensionCanonicalForm_isInvariant_iff K A ω hω).mpr hinv,
+    tStarExtensionCanonicalForm_isNonDegenerate K A ω hω⟩
+
+/-- Lemma 6.5 (`main.tex:717-720`, biconditional): for a finitely generated free
+$K[\partial]$-module $A$ and a $2$-cocycle $\omega \in C^2(A, A^{*c}_L)$, the $T^*$-extension
+$(T^*_\omega A, B)$ with canonical form `tStarExtensionCanonicalForm K A ω hω` is a quadratic
+left-symmetric conformal algebra if and only if $\omega$ is invariant. -/
+theorem tStarExtension_isQuadratic_iff [LeftSymmetricConformalAlgebra K A]
+    [Module.Free K[X] A] [Module.Finite K[X] A]
+    (ω : LeftSymmTwoCochain K A (ConformalDual K A))
+    (hω : IsModuleTwoCocycle (coadjointLeftMod K A) ω) :
+    IsQuadraticLeftSymmAlg K (TStarExtension K A ω hω)
+        (tStarExtensionCanonicalForm K A ω hω) ↔
+      IsInvariantTwoCochain ω :=
+  ⟨fun hq ↦ (tStarExtensionCanonicalForm_isInvariant_iff K A ω hω).mp hq.2.1,
+    tStarExtension_isQuadratic K A ω hω⟩
 
 /-- Without $K[\partial]$-torsion-freeness, the canonical bilinear form on $A \oplus A^{*c}$ need
 not be non-degenerate: for `A = TrivialPartial ℚ`, `(TrivialPartial ℚ)^{*c} = 0`, so `(1, 0) ≠ 0`
@@ -1299,7 +1483,7 @@ theorem rankOneLeftSymm_tStarExtension_isQuadratic (c : ℚ) :
     @IsQuadraticLeftSymmAlg ℚ
       (@TStarExtension ℚ (RankOneLeftSymm ℚ) _ _ _ _ _ alg _ ω₀ hω₀) _ _ _ _ _
       (@instLeftSymmAlgTStarExtension ℚ (RankOneLeftSymm ℚ) _ _ _ _ _ alg _ ω₀ hω₀)
-      (tStarCanonicalForm ℚ (RankOneLeftSymm ℚ)) := by
+      (@tStarExtensionCanonicalForm ℚ (RankOneLeftSymm ℚ) _ _ _ _ _ alg _ ω₀ hω₀) := by
   let alg : LeftSymmetricConformalAlgebra ℚ (RankOneLeftSymm ℚ) := rankOneLeftSymmAlg ℚ c
   let ω₀ : LeftSymmTwoCochain ℚ (RankOneLeftSymm ℚ)
       (ConformalDual ℚ (RankOneLeftSymm ℚ)) := 0

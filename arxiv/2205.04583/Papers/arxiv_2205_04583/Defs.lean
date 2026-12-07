@@ -51,7 +51,7 @@ formalization of `arXiv:2205.04583`.
 
 * , , , ,
   ,  in
-  `neurips_2022.tex` (`arXiv:2205.04583v1`).
+  `neurips_2022.tex` (`arXiv:2205.04583v5`).
 
 ## Formalization Notes
 

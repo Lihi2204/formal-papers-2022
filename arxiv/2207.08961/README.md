@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2207.08961`: A Note on Polydegree $(n,1)$ Rational Inner Functions, Slice Matrices, and Singularities
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of:
 
 - **Title**: *A note on polydegree $(n,1)$ rational inner functions, slice matrices, and singularities*
@@ -71,7 +73,7 @@ Every definition, lemma, proposition, theorem, corollary, and worked example in 
 - **Title**: *A note on polydegree $(n,1)$ rational inner functions, slice matrices, and singularities*
 - **Author(s)**: Alan Sola
 - **Copyright**: Copyright © 2022 Alan Sola (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.08961 (`arXiv:2207.08961`, initial preprint submitted July 2022); DOI: https://doi.org/10.1007/s00013-022-01812-3 (*Archiv der Mathematik*, published online December 9, 2022)
+- **Source**: https://arxiv.org/abs/2207.08961 (`arXiv:2207.08961v1`, initial preprint submitted July 2022); DOI: https://doi.org/10.1007/s00013-022-01812-3 (*Archiv der Mathematik*, published online December 9, 2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

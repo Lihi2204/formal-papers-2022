@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Majed Haddad, Piotr Wiecek, Oussama
    Habachi, Samir M. Perlaza, Shahid M. Shah, "FEAT: Fair Coordinated Iterative Water-Filling
-   Algorithm", arXiv:2206.10211 (v1), https://arxiv.org/abs/2206.10211. Original paper copyright
+   Algorithm", arXiv:2206.10211 (v2), https://arxiv.org/abs/2206.10211. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formal counterexamples demonstrating:
    $$\frac{\max_{i \in \{1,\dots,N\}} u_i(\mathbf{p})}{\min_{i \in \{1,\dots,N\}} u_i(\mathbf{p})}
      \le \frac{\Theta_{\max}}
        {\sigma^2 \log_2\left(1 + \frac{\alpha^*_1 \Theta_{\min}}{\sigma^2}\right)}$$
-   stated in `Proposition 2(c)` (`arxiv.tex:396` of `arXiv:2206.10211v1`) is false without
+   stated in `Proposition 2(c)` (`arxiv.tex:396` of `arXiv:2206.10211v2`) is false without
    the $\ln 2$ normalization factor in the denominator.
 2. When $\alpha^*_1$ is taken literally as the final bisection midpoint `featAlphaLast` (which may
    be rejected in Step A.2 of Algorithm 1) rather than the guaranteed feasible lower threshold
@@ -51,7 +51,7 @@ Formal counterexamples demonstrating:
 
 ## Source correspondence
 
-Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
+Anchored to `arxiv.tex` (`arXiv:2206.10211v2`):
 - Proposition 2 (`arxiv.tex:386–399, 456–461`):
   `prop_algo_properties_c_unscaled_counterexample`,
   `prop_algo_properties_a_featAlphaLast_counterexample`,
@@ -152,7 +152,7 @@ private lemma errata_carrier_card_eq_one (i : Fin 2) :
   fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one] at * <;> omega
 
 /-- Explicit counterexample refuting the unscaled upper bound in `Proposition 2(c)`
-(`arxiv.tex:396` of `arXiv:2206.10211v1`): on the symmetric
+(`arxiv.tex:396` of `arXiv:2206.10211v2`): on the symmetric
 two-user, two-carrier instance with $g_i^k = 1$, $\overline{P}_i = 1/5$, $\sigma^2 = 1$,
 $\delta = 1/4$, and $\beta = 1/2$, all standing and local hypotheses of `Proposition 2(c)` hold
 (including `IsSubsetWaterfilling` on the `FEAT` carrier sets and

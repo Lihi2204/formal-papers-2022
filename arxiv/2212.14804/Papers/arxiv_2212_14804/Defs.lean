@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Šindelka, Pavel Stránský, Pavel
    Cejnar, "Equations of motion governing the dynamics of the exceptional points of
-   parameterically dependent nonhermitian Hamiltonians", arXiv:2212.14804 (v1),
+   parameterically dependent nonhermitian Hamiltonians", arXiv:2212.14804 (v2),
    https://arxiv.org/abs/2212.14804, DOI: https://doi.org/10.1088/1751-8121/acc0ea. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 # Core Definitions for Exceptional Point Equations of Motion
 
 Core mathematical definitions and preliminary lemmas for Sections 1 and 2.1 of Šindelka, Stránský,
-and Cejnar (2022), `arXiv:2212.14804v1`, governing exceptional points (EPs) of complex symmetric
+and Cejnar (2022), `arXiv:2212.14804v2`, governing exceptional points (EPs) of complex symmetric
 parameter-dependent Hamiltonians.
 
 ## Main declarations

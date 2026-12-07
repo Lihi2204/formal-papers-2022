@@ -76,7 +76,7 @@ Anchored to `arXiv_Upload_var_metric_Tseng.tex` (lines 78–298):
 - Section 2, Theorem 9: `quasiFejer_weak_convergence_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_11107
 
@@ -102,13 +102,13 @@ theorem compositeInclusionOp_def (A : H → Set H) (B : ∀ i, G i → Set (G i)
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (C : H → H) (x : H) :
     compositeInclusionOp A B L r C x =
       {z : H | ∃ u ∈ A x, ∃ w : ∀ i, G i,
-        (∀ i, w i ∈ B i (L i x - r i)) ∧ z = u + (∑ i, (L i).adjoint (w i)) + C x} := rfl
+        (∀ i, w i ∈ B i (L i x - r i)) ∧ z = u + (∑ i, (L i).adjoint (w i)) + C x} := by rfl
 /-- Membership characterization for `compositeInclusionOp`. -/
 @[simp, grind =] theorem mem_compositeInclusionOp_iff {A : H → Set H} {B : ∀ i, G i → Set (G i)}
     {L : ∀ i, H →L[ℝ] G i} {r : ∀ i, G i} {C : H → H} {x z : H} :
     z ∈ compositeInclusionOp A B L r C x ↔
       ∃ u ∈ A x, ∃ w : ∀ i, G i,
-        (∀ i, w i ∈ B i (L i x - r i)) ∧ z = u + (∑ i, (L i).adjoint (w i)) + C x := Iff.rfl
+        (∀ i, w i ∈ B i (L i x - r i)) ∧ z = u + (∑ i, (L i).adjoint (w i)) + C x := by rfl
 
 /-- Primal composite monotone inclusion solution predicate:
 $\bar{x} \in H$ satisfies $z \in A\bar{x} + \sum_i L_i^*(B_i(L_i\bar{x} - r_i)) + C\bar{x}$. -/
@@ -118,14 +118,14 @@ def IsPrimalInclusionSol (z : H) (A : H → Set H) (B : ∀ i, G i → Set (G i)
 /-- Definitional unfolding of `IsPrimalInclusionSol`. -/
 theorem isPrimalInclusionSol_def (z : H) (A : H → Set H) (B : ∀ i, G i → Set (G i))
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (C : H → H) (x_bar : H) :
-    IsPrimalInclusionSol z A B L r C x_bar = (z ∈ compositeInclusionOp A B L r C x_bar) := rfl
+    IsPrimalInclusionSol z A B L r C x_bar = (z ∈ compositeInclusionOp A B L r C x_bar) := by rfl
 /-- Explicit witness characterization of `IsPrimalInclusionSol`. -/
 @[simp, grind =] theorem isPrimalInclusionSol_iff {z : H} {A : H → Set H}
     {B : ∀ i, G i → Set (G i)} {L : ∀ i, H →L[ℝ] G i} {r : ∀ i, G i} {C : H → H} {x_bar : H} :
     IsPrimalInclusionSol z A B L r C x_bar ↔
       ∃ u ∈ A x_bar, ∃ w : ∀ i, G i,
         (∀ i, w i ∈ B i (L i x_bar - r i)) ∧
-          z = u + (∑ i, (L i).adjoint (w i)) + C x_bar := Iff.rfl
+          z = u + (∑ i, (L i).adjoint (w i)) + C x_bar := by rfl
 
 /-- Range qualification $z \in \mathrm{ran}(A + \sum_i L_i^*(B_i(L_i \cdot - r_i)) + C)$ holds if
 and only if a primal inclusion solution exists. -/
@@ -146,7 +146,7 @@ theorem isDualInclusionSol_def (z : H) (A : H → Set H) (B : ∀ i, G i → Set
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (C : H → H) (v_bar : PiLp 2 G) :
     IsDualInclusionSol z A B L r C v_bar =
       (∃ x : H, z - (∑ i, (L i).adjoint (v_bar i)) ∈ opAdd A (ofFun C) x ∧
-        ∀ i, v_bar i ∈ B i (L i x - r i)) := rfl
+        ∀ i, v_bar i ∈ B i (L i x - r i)) := by rfl
 /-- Characterization of `IsDualInclusionSol` via explicit element membership in $A x$. -/
 @[simp, grind =] theorem isDualInclusionSol_iff {z : H} {A : H → Set H} {B : ∀ i, G i → Set (G i)}
     {L : ∀ i, H →L[ℝ] G i} {r : ∀ i, G i} {C : H → H} {v_bar : PiLp 2 G} :
@@ -165,7 +165,7 @@ theorem isExistentialDualInclusionSol_def (z : H) (A : H → Set H) (B : ∀ i, 
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (C : H → H) (v_bar : PiLp 2 G) :
     IsExistentialDualInclusionSol z A B L r C v_bar =
       (∃ x : H, z - (∑ i, (L i).adjoint (v_bar i)) ∈ opAdd A (ofFun C) x ∧
-        ∃ i, v_bar i ∈ B i (L i x - r i)) := rfl
+        ∃ i, v_bar i ∈ B i (L i x - r i)) := by rfl
 /-- Characterization of `IsExistentialDualInclusionSol` via explicit element membership in $A x$. -/
 @[simp, grind =] theorem isExistentialDualInclusionSol_iff {z : H} {A : H → Set H}
     {B : ∀ i, G i → Set (G i)} {L : ∀ i, H →L[ℝ] G i} {r : ∀ i, G i} {C : H → H}
@@ -214,7 +214,7 @@ noncomputable def primalConvexObj (z : H) (f : H → EReal) (g : ∀ i, G i → 
 theorem primalConvexObj_def (z : H) (f : H → EReal) (g : ∀ i, G i → EReal)
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (h : H → ℝ) :
     primalConvexObj z f g L r h =
-      fun x ↦ f x + (∑ i, g i (L i x - r i)) + ((h x - ⟪x, z⟫_ℝ : ℝ) : EReal) := rfl
+      fun x ↦ f x + (∑ i, g i (L i x - r i)) + ((h x - ⟪x, z⟫_ℝ : ℝ) : EReal) := by rfl
 /-- Pointwise evaluation of `primalConvexObj`. -/
 @[simp, grind =] theorem primalConvexObj_apply (z : H) (f : H → EReal) (g : ∀ i, G i → EReal)
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (h : H → ℝ) (x : H) :
@@ -229,11 +229,11 @@ noncomputable def primalConvexObjUnshifted (f : H → EReal) (g : ∀ i, G i →
 /-- Definitional unfolding of `primalConvexObjUnshifted`. -/
 theorem primalConvexObjUnshifted_def (f : H → EReal) (g : ∀ i, G i → EReal)
     (L : ∀ i, H →L[ℝ] G i) (h : H → ℝ) :
-    primalConvexObjUnshifted f g L h = fun x ↦ f x + (∑ i, g i (L i x)) + (h x : EReal) := rfl
+    primalConvexObjUnshifted f g L h = fun x ↦ f x + (∑ i, g i (L i x)) + (h x : EReal) := by rfl
 /-- Pointwise evaluation of `primalConvexObjUnshifted`. -/
 @[simp, grind =] theorem primalConvexObjUnshifted_apply (f : H → EReal) (g : ∀ i, G i → EReal)
     (L : ∀ i, H →L[ℝ] G i) (h : H → ℝ) (x : H) :
-    primalConvexObjUnshifted f g L h x = f x + (∑ i, g i (L i x)) + (h x : EReal) := rfl
+    primalConvexObjUnshifted f g L h x = f x + (∑ i, g i (L i x)) + (h x : EReal) := by rfl
 
 /-- At $z = 0$ and $r = 0$, `primalConvexObj` coincides with `primalConvexObjUnshifted`. -/
 @[simp] theorem primalConvexObj_zero (f : H → EReal) (g : ∀ i, G i → EReal)
@@ -255,13 +255,13 @@ theorem isPrimalConvexSol_def (z : H) (f : H → EReal) (g : ∀ i, G i → ERea
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (h : H → ℝ) (x_bar : H) :
     IsPrimalConvexSol z f g L r h x_bar =
       (IsMinOn (primalConvexObj z f g L r h) Set.univ x_bar ∧
-        primalConvexObj z f g L r h x_bar ≠ ⊤) := rfl
+        primalConvexObj z f g L r h x_bar ≠ ⊤) := by rfl
 /-- Unfolding equivalence for `IsPrimalConvexSol`. -/
 @[grind =] theorem isPrimalConvexSol_iff {z : H} {f : H → EReal} {g : ∀ i, G i → EReal}
     {L : ∀ i, H →L[ℝ] G i} {r : ∀ i, G i} {h : H → ℝ} {x_bar : H} :
     IsPrimalConvexSol z f g L r h x_bar ↔
       IsMinOn (primalConvexObj z f g L r h) Set.univ x_bar ∧
-        primalConvexObj z f g L r h x_bar ≠ ⊤ := Iff.rfl
+        primalConvexObj z f g L r h x_bar ≠ ⊤ := by rfl
 
 /-- Optimality predicate for the unshifted composite primal convex problem. -/
 def IsPrimalConvexSolUnshifted (f : H → EReal) (g : ∀ i, G i → EReal)
@@ -273,13 +273,13 @@ theorem isPrimalConvexSolUnshifted_def (f : H → EReal) (g : ∀ i, G i → ERe
     (L : ∀ i, H →L[ℝ] G i) (h : H → ℝ) (x_bar : H) :
     IsPrimalConvexSolUnshifted f g L h x_bar =
       (IsMinOn (primalConvexObjUnshifted f g L h) Set.univ x_bar ∧
-        primalConvexObjUnshifted f g L h x_bar ≠ ⊤) := rfl
+        primalConvexObjUnshifted f g L h x_bar ≠ ⊤) := by rfl
 /-- Unfolding equivalence for `IsPrimalConvexSolUnshifted`. -/
 @[grind =] theorem isPrimalConvexSolUnshifted_iff {f : H → EReal} {g : ∀ i, G i → EReal}
     {L : ∀ i, H →L[ℝ] G i} {h : H → ℝ} {x_bar : H} :
     IsPrimalConvexSolUnshifted f g L h x_bar ↔
       IsMinOn (primalConvexObjUnshifted f g L h) Set.univ x_bar ∧
-        primalConvexObjUnshifted f g L h x_bar ≠ ⊤ := Iff.rfl
+        primalConvexObjUnshifted f g L h x_bar ≠ ⊤ := by rfl
 
 /-- At $z = 0$ and $r = 0$, `IsPrimalConvexSol` coincides with `IsPrimalConvexSolUnshifted`. -/
 @[simp] theorem isPrimalConvexSol_zero_iff {f : H → EReal} {g : ∀ i, G i → EReal}
@@ -312,7 +312,7 @@ theorem dualConvexObj_def (z : H) (f : H → EReal) (g : ∀ i, G i → EReal)
         (TauCeti.fenchelConjugate (innerₗ H) (fun x ↦ (h x : EReal)))
         (z - ∑ i, (L i).adjoint (v i)) +
         ∑ i, (TauCeti.fenchelConjugate (innerₗ (G i)) (g i) (v i) +
-          ((⟪v i, r i⟫_ℝ : ℝ) : EReal)) := rfl
+          ((⟪v i, r i⟫_ℝ : ℝ) : EReal)) := by rfl
 /-- Pointwise evaluation of `dualConvexObj`. -/
 @[simp, grind =] theorem dualConvexObj_apply (z : H) (f : H → EReal) (g : ∀ i, G i → EReal)
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (h : H → ℝ) (v : PiLp 2 G) :
@@ -321,7 +321,7 @@ theorem dualConvexObj_def (z : H) (f : H → EReal) (g : ∀ i, G i → EReal)
         (TauCeti.fenchelConjugate (innerₗ H) (fun x ↦ (h x : EReal)))
         (z - ∑ i, (L i).adjoint (v i)) +
         ∑ i, (TauCeti.fenchelConjugate (innerₗ (G i)) (g i) (v i) +
-          ((⟪v i, r i⟫_ℝ : ℝ) : EReal)) := rfl
+          ((⟪v i, r i⟫_ℝ : ℝ) : EReal)) := by rfl
 
 /-- Unshifted Fenchel–Rockafellar dual convex objective
 $v \mapsto (f^* \mathbin{\square} h^*)(-\sum_i L_i^* v_i) + \sum_i g_i^*(v_i)$. -/
@@ -338,7 +338,7 @@ theorem dualConvexObjUnshifted_def (f : H → EReal) (g : ∀ i, G i → EReal)
       infConv (TauCeti.fenchelConjugate (innerₗ H) f)
         (TauCeti.fenchelConjugate (innerₗ H) (fun x ↦ (h x : EReal)))
         (-∑ i, (L i).adjoint (v i)) +
-        ∑ i, TauCeti.fenchelConjugate (innerₗ (G i)) (g i) (v i) := rfl
+        ∑ i, TauCeti.fenchelConjugate (innerₗ (G i)) (g i) (v i) := by rfl
 /-- Pointwise evaluation of `dualConvexObjUnshifted`. -/
 @[simp, grind =] theorem dualConvexObjUnshifted_apply (f : H → EReal) (g : ∀ i, G i → EReal)
     (L : ∀ i, H →L[ℝ] G i) (h : H → ℝ) (v : PiLp 2 G) :
@@ -346,7 +346,7 @@ theorem dualConvexObjUnshifted_def (f : H → EReal) (g : ∀ i, G i → EReal)
       infConv (TauCeti.fenchelConjugate (innerₗ H) f)
         (TauCeti.fenchelConjugate (innerₗ H) (fun x ↦ (h x : EReal)))
         (-∑ i, (L i).adjoint (v i)) +
-        ∑ i, TauCeti.fenchelConjugate (innerₗ (G i)) (g i) (v i) := rfl
+        ∑ i, TauCeti.fenchelConjugate (innerₗ (G i)) (g i) (v i) := by rfl
 
 /-- At $z = 0$ and $r = 0$, `dualConvexObj` coincides with `dualConvexObjUnshifted`. -/
 @[simp] theorem dualConvexObj_zero (f : H → EReal) (g : ∀ i, G i → EReal)
@@ -368,13 +368,13 @@ theorem isDualConvexSol_def (z : H) (f : H → EReal) (g : ∀ i, G i → EReal)
     (L : ∀ i, H →L[ℝ] G i) (r : ∀ i, G i) (h : H → ℝ) (v_bar : PiLp 2 G) :
     IsDualConvexSol z f g L r h v_bar =
       (IsMinOn (dualConvexObj z f g L r h) Set.univ v_bar ∧
-        dualConvexObj z f g L r h v_bar ≠ ⊤) := rfl
+        dualConvexObj z f g L r h v_bar ≠ ⊤) := by rfl
 /-- Unfolding equivalence for `IsDualConvexSol`. -/
 @[grind =] theorem isDualConvexSol_iff {z : H} {f : H → EReal} {g : ∀ i, G i → EReal}
     {L : ∀ i, H →L[ℝ] G i} {r : ∀ i, G i} {h : H → ℝ} {v_bar : PiLp 2 G} :
     IsDualConvexSol z f g L r h v_bar ↔
       IsMinOn (dualConvexObj z f g L r h) Set.univ v_bar ∧
-        dualConvexObj z f g L r h v_bar ≠ ⊤ := Iff.rfl
+        dualConvexObj z f g L r h v_bar ≠ ⊤ := by rfl
 
 /-- Optimality predicate for the unshifted Fenchel–Rockafellar dual convex problem. -/
 def IsDualConvexSolUnshifted (f : H → EReal) (g : ∀ i, G i → EReal)
@@ -386,13 +386,13 @@ theorem isDualConvexSolUnshifted_def (f : H → EReal) (g : ∀ i, G i → EReal
     (L : ∀ i, H →L[ℝ] G i) (h : H → ℝ) (v_bar : PiLp 2 G) :
     IsDualConvexSolUnshifted f g L h v_bar =
       (IsMinOn (dualConvexObjUnshifted f g L h) Set.univ v_bar ∧
-        dualConvexObjUnshifted f g L h v_bar ≠ ⊤) := rfl
+        dualConvexObjUnshifted f g L h v_bar ≠ ⊤) := by rfl
 /-- Unfolding equivalence for `IsDualConvexSolUnshifted`. -/
 @[grind =] theorem isDualConvexSolUnshifted_iff {f : H → EReal} {g : ∀ i, G i → EReal}
     {L : ∀ i, H →L[ℝ] G i} {h : H → ℝ} {v_bar : PiLp 2 G} :
     IsDualConvexSolUnshifted f g L h v_bar ↔
       IsMinOn (dualConvexObjUnshifted f g L h) Set.univ v_bar ∧
-        dualConvexObjUnshifted f g L h v_bar ≠ ⊤ := Iff.rfl
+        dualConvexObjUnshifted f g L h v_bar ≠ ⊤ := by rfl
 
 /-- At $z = 0$ and $r = 0$, `IsDualConvexSol` coincides with `IsDualConvexSolUnshifted`. -/
 @[simp] theorem isDualConvexSol_zero_iff {f : H → EReal} {g : ∀ i, G i → EReal}
@@ -469,11 +469,11 @@ def directSumMap {ι : Type*} [Fintype ι] {G : ι → Type*} {R : Type*} [AddCo
     (T : ∀ i, G i → R) (y : PiLp 2 G) : R := ∑ i, T i (y i)
 /-- Definitional unfolding of `directSumMap`. -/
 theorem directSumMap_def {ι : Type*} [Fintype ι] {G : ι → Type*} {R : Type*} [AddCommMonoid R]
-    (T : ∀ i, G i → R) : directSumMap T = fun y : PiLp 2 G ↦ ∑ i, T i (y i) := rfl
+    (T : ∀ i, G i → R) : directSumMap T = fun y : PiLp 2 G ↦ ∑ i, T i (y i) := by rfl
 /-- Pointwise evaluation of `directSumMap`. -/
 @[simp, grind =] theorem directSumMap_apply {ι : Type*} [Fintype ι] {G : ι → Type*}
     {R : Type*} [AddCommMonoid R] (T : ∀ i, G i → R) (y : PiLp 2 G) :
-    directSumMap T y = ∑ i, T i (y i) := rfl
+    directSumMap T y = ∑ i, T i (y i) := by rfl
 
 /-- For a proper lower semicontinuous convex function $f \in \Gamma_0(H)$ on a real Hilbert space,
 the graph inverse of $\partial f$ coincides with the subdifferential of its conjugate:

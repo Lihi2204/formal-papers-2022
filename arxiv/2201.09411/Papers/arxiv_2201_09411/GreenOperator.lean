@@ -61,7 +61,7 @@ polynomial benchmark and covariance witness live in `Papers.arxiv_2201_09411.Gre
 
 ## Source correspondence
 
-Formalizes Section 4.1 (, , lines 953–965) of
+Formalizes Section 4.1 (Eq. (71), lines 953–965) of
 `arXiv:2201.09411v1` (`ChenZhang.tex`).
 -/
 

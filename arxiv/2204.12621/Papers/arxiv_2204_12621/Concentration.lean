@@ -23,7 +23,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 /-!
 # Empirical Covariance Concentration for RKHS Importance Sampling
 
-Formalization of Section 3 of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`): the
+Formalization of Section 3 of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`): the
 importance sampling probability density $\rho_m$, tail normalization $\gamma_m$, feature vectors
 $y_x \in \ell^2(\mathbb{I})$, covariance operator $E = \mathbb{E}(y_x y_x^*)$, the
 Mendelson--Pajor concentration bound (`lemma_concentration`), and the existence of a good initial
@@ -53,7 +53,7 @@ sample of size $n = \lfloor 10000\, m \log(m + 1) \rfloor$ (`\eqref{eq_concentra
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2204.12621v1`, Section 3, L750--820):
+From `main.tex` (`arXiv:2204.12621v2`, Section 3, L750--820):
 * Density $\rho_m$ (L757): `rhoM`, `rhoM_nonneg`, `lintegral_rhoM_eq_one`, `nuMeasure`.
 * Scale $\gamma_m$ and feature map $y_x$ (L763--779): `gammaM`, `rkhsSampleVec`,
   `norm_sq_rkhsSampleVec_le`.

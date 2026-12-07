@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph O'Rourke, "Every Combinatorial
-   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v1), https://arxiv.org/abs/2212.14721.
+   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v2), https://arxiv.org/abs/2212.14721.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 Constructs an explicit thin, nearly-flat tetrahedral realization `thinTetRealization` for any
 $4$-vertex combinatorial polyhedral map `M : SimpleGraph.PolyhedralMap D` (`Nat.card M.Vert = 4`)
 adapted to any $\texttt{Z}$-path starting at corner dart `d₀ : D`, and proves that it satisfies
-all four $\texttt{Z}$-cut unfolding overlap conditions of Section 3 (`arXiv:2212.14721v1`, Section 4
+all four $\texttt{Z}$-cut unfolding overlap conditions of Section 3 (`arXiv:2212.14721v2`, Section 4
 Case 3, lines 458–460 and Figure 11) under standard Lean axioms:
 
 1. **`zPathVertEquiv`**: uses `zPath_verts_nodup M d₀` and `Nat.card M.Vert = 4` to build the

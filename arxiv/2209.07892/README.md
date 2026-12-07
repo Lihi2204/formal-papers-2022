@@ -1,51 +1,53 @@
-# Biderivations of Low-Dimensional Leibniz Algebras (`arXiv:2209.07892v1`)
+# Biderivations of Low-Dimensional Leibniz Algebras (`arXiv:2209.07892v3`)
 
-Lean 4 formalization of Manuel Mancini, *"Biderivations of low-dimensional Leibniz algebras"* (`arXiv:2209.07892v1`). All formalized definitions, structural results, matrix characterizations, dimension formulas, biderivation classifications, and counterexamples hold under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Manuel Mancini, *"Biderivations of low-dimensional Leibniz algebras"* (`arXiv:2209.07892v3`). All formalized definitions, structural results, matrix characterizations, dimension formulas, biderivation classifications, and counterexamples hold under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Biderivations of low-dimensional Leibniz algebras*
 - **Author**: Manuel Mancini
-- **Identifiers**: [`arXiv:2209.07892v1`](https://arxiv.org/abs/2209.07892) (`arXiv:2209.07892v1`, dated 2022-09-16), DOI [`10.1007/978-3-031-32707-0_8`](https://doi.org/10.1007/978-3-031-32707-0_8)
+- **Identifiers**: [`arXiv:2209.07892v3`](https://arxiv.org/abs/2209.07892) (`arXiv:2209.07892v3`, dated 2022-09-16), DOI [`10.1007/978-3-031-32707-0_8`](https://doi.org/10.1007/978-3-031-32707-0_8)
 - **Copyright**: Copyright (c) 2022 the author(s)
 - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode)), provided without warranties.
-- **Adaptation & Non-Endorsement Notice**: This Lean 4 formalization is an AI-generated derivative adaptation translating the mathematical definitions, statements, and proofs of `arXiv:2209.07892v1` into Lean 4 (with minor algebraic discrepancies repaired and witnessed by explicit counterexamples under `## Formalization Notes` below). No endorsement by the original author is implied.
+- **Adaptation & Non-Endorsement Notice**: This Lean 4 formalization is an AI-generated derivative adaptation translating the mathematical definitions, statements, and proofs of `arXiv:2209.07892v3` into Lean 4 (with minor algebraic discrepancies repaired and witnessed by explicit counterexamples under `## Formalization Notes` below). No endorsement by the original author is implied.
 
 ## Formalization Notes
 
-During the formalization of `arXiv:2209.07892v1` (`Biderivations_of_low-dimensional_Leibniz_algebras.tex`), the following mathematical discrepancies were identified, repaired, and witnessed by explicit counterexamples over `ℚ` in [`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean):
+During the formalization of `arXiv:2209.07892v3` (`Biderivations_of_low-dimensional_Leibniz_algebras.tex`), the following mathematical discrepancies were identified, repaired, and witnessed by explicit counterexamples over `ℚ` in [`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean):
 
-1. **Section 1, Left Center (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:124–126`, `arXiv:2209.07892v1`)**:
+1. **Section 1, Left Center (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:124–126`, `arXiv:2209.07892v3`)**:
    - *Source statement*: States that in general $\operatorname{Z}_r(L)$ is an ideal of a right Leibniz algebra $L$, "meanwhile the left center is not even a subalgebra."
    - *Mathematical analysis*: In any right Leibniz algebra $L$, if $x \in \operatorname{Z}_l(L) = \{u \in L \mid [u, L] = 0\}$, then $[x, y] = 0 \in \operatorname{Z}_l(L)$ for every $y \in L$; hence $\operatorname{Z}_l(L)$ is always a subalgebra (and indeed a right ideal with trivial multiplication), though in general it is not a left (hence not a two-sided) ideal.
    - *Formalization & witness*: `Papers.arxiv_2209_07892.leftAnnihilatorSubalgebra` ([`GeneralTheory.lean`](Papers/arxiv_2209_07892/GeneralTheory.lean)) constructs the subalgebra `RightLeibnizSubalgebra R A` on `leftAnnihilator R A`, and `Papers.arxiv_2209_07892.note_section_1_leftAnnihilator_not_leftIdeal` ([`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean)) exhibits $e_1 - e_2 \in \operatorname{Z}_l(L_2)$ with $[e_2, e_1 - e_2] = -e_1 \notin \operatorname{Z}_l(L_2)$ on the 2D algebra $L_2$ over $\mathbb{Q}$.
 
-2. **Section 2, Remark 2.4 (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:180–186`, `arXiv:2209.07892v1`)**:
+2. **Section 2, Remark 2.4 (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:180–186`, `arXiv:2209.07892v3`)**:
    - *Source statement*: Defines $d \cdot D := [D, d] = D \circ d - d \circ D$ for $d \in \operatorname{Der}(L)$ and $D \in \operatorname{AntiDer}(L)$ and calls it a left $\operatorname{Der}(L)$-module structure.
    - *Mathematical analysis*: By the Jacobi identity in $\operatorname{End}_\F(L)$, $[[D, d_1], d_2] - [[D, d_2], d_1] = [D, [d_1, d_2]]$, so $(D, d) \mapsto [D, d]$ defines a **right** $\operatorname{Der}(L)$-module action, whereas $(d, D) \mapsto [d, D] = d \circ D - D \circ d$ defines a **left** $\operatorname{Der}(L)$-module action.
    - *Formalization & witness*: `Papers.arxiv_2209_07892.antiDeriv_lieDeriv_rightModule` and `Papers.arxiv_2209_07892.antiDeriv_leftAction_leftModule` ([`DieudonneAndTwoDim.lean`](Papers/arxiv_2209_07892/DieudonneAndTwoDim.lean)) establish both module identities; `Papers.arxiv_2209_07892.erratum_remark_2_4_not_left_module` ([`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean)) exhibits $d_1, d_2 \in \operatorname{Der}(L_1)$ and $D \in \operatorname{AntiDer}(L_1)$ over $\mathbb{Q}$ violating $[D, [d_1, d_2]] = [[D, d_2], d_1] - [[D, d_1], d_2]$.
 
-3. **Section 2, Example 2.7 (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:251, 257–258, 278–281`, `arXiv:2209.07892v1`)**:
+3. **Section 2, Example 2.7 (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:251, 257–258, 278–281`, `arXiv:2209.07892v3`)**:
    - *Source statement*: For the 4D Dieudonné algebra $\mathfrak{d}_1$, line 251 writes $-a_{12} - a_{22} - a_{33} = 0$ (instead of $-a_{12} - a_{22} + a_{33} = 0$) and line 258 rewrites $a_{11} + a_{21} + a_{33} = 0$ as $a_{33} = a_{11} + a_{21}$ (omitting the minus sign), yielding top-left $2 \times 2$ block $\begin{pmatrix} \frac{y+x}{2} & \frac{y-x}{2} \\ \frac{y-x}{2} & \frac{y+x}{2} \end{pmatrix}$ for $D$ in $\operatorname{Bider}(\mathfrak{d}_1)$.
    - *Mathematical analysis*: From $a_{11} + a_{21} + a_{33} = 0$, we have $a_{33} = -(a_{11} + a_{21})$ and $a_{22} = -(a_{11} + a_{21}) - a_{12}$, giving the repaired top-left $2 \times 2$ block $\begin{pmatrix} \frac{x-y}{2} & \frac{y-x}{2} \\ -\frac{x+y}{2} & \frac{y+x}{2} \end{pmatrix}$ for $D$ in $\operatorname{Bider}(\mathfrak{d}_1)$.
    - *Formalization & witness*: `Papers.arxiv_2209_07892.dieudonne1_isAntiDerMatrix_iff`, `Papers.arxiv_2209_07892.dieudonne1_isBiderMatrix_iff`, and `Papers.arxiv_2209_07892.dieudonne1_bideriv_iff` ([`DieudonneAndTwoDim.lean`](Papers/arxiv_2209_07892/DieudonneAndTwoDim.lean)); `Papers.arxiv_2209_07892.erratum_example_2_7_dieudonne1_source_matrix_invalid` ([`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean)) shows that the printed $D$-matrix with $x = 0, y = 1$ fails `IsAntiDerMatrix` over $\mathbb{Q}$.
 
-4. **Section 3.2, Theorem 3.2 — `L₂(α)` (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:442–460`, `arXiv:2209.07892v1`)**:
+4. **Section 3.2, Theorem 3.2 — `L₂(α)` (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:442–460`, `arXiv:2209.07892v3`)**:
    - *Source statement*: Sets $D_{12} = a$ (free) when $\alpha \neq -1$ and $D_{12} = 0$ when $\alpha = -1$.
    - *Mathematical analysis*: Evaluating $D([e_3, e_2]) = [D(e_3), e_2] - [D(e_2), e_3]$ on the $e_1$-coordinate yields $D_{12} = -\alpha D_{12}$, i.e., $(\alpha + 1) D_{12} = 0$. Thus $D_{12} = 0$ when $\alpha \neq -1$ and $D_{12} = a$ is free when $\alpha = -1$ (the two cases are swapped in the printed text).
    - *Formalization & witness*: `Papers.arxiv_2209_07892.threeDimL2_isBiderMatrix_iff_of_ne_neg_one`, `Papers.arxiv_2209_07892.threeDimL2_bideriv_iff_of_ne_neg_one`, `Papers.arxiv_2209_07892.threeDimL2_neg_one_isBiderMatrix_iff`, and `Papers.arxiv_2209_07892.threeDimL2_neg_one_bideriv_iff` ([`ThreeDimPart1.lean`](Papers/arxiv_2209_07892/ThreeDimPart1.lean)); `Papers.arxiv_2209_07892.erratum_theorem_3_2_L2_swapped_branches` ([`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean)).
 
-5. **Section 3.2, Theorem 3.2 — `L₅` (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:481–490`, `arXiv:2209.07892v1`)**:
+5. **Section 3.2, Theorem 3.2 — `L₅` (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:481–490`, `arXiv:2209.07892v3`)**:
    - *Source statement*: Displays an extra free parameter $z$ in $d_{23} = -z, d_{32} = z$ and $D_{23} = -z, D_{32} = z$.
    - *Mathematical analysis*: Over $\operatorname{char}(\F) \neq 2$, $d([e_2, e_3]) = 0$ gives $d_{32} = d_{23}$, $D([e_2, e_3]) = 0$ gives $D_{32} = -D_{23}$, and compatibility forces $d_{23} = D_{23}$ and $d_{32} = D_{32}$, so $2 z = 0$ and $z = 0$.
    - *Formalization & witness*: `Papers.arxiv_2209_07892.threeDimL5_isBiderMatrix_iff` and `Papers.arxiv_2209_07892.threeDimL5_bideriv_iff` ([`ThreeDimPart1.lean`](Papers/arxiv_2209_07892/ThreeDimPart1.lean)); `Papers.arxiv_2209_07892.erratum_theorem_3_2_L5_nonzero_z_invalid` ([`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean)).
 
-6. **Section 3.2, Theorem 3.2 — `L₈` and Dimension Range (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:427–428, 501–510`, `arXiv:2209.07892v1`)**:
+6. **Section 3.2, Theorem 3.2 — `L₈` and Dimension Range (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:427–428, 501–510`, `arXiv:2209.07892v3`)**:
    - *Source statement*: Couples $D_{12} = z$ and $D_{13} = t$ to $d_{12} = z$ and $d_{13} = t$ in $\operatorname{Bider}(L_8)$, and remarks at line 427 that the dimensions of the 3D biderivation algebras lie between $3$ and $6$.
    - *Mathematical analysis*: Because $[e_i, e_j] = 0$ unless $(i, j) = (2, 3)$, compatibility imposes no constraint on $D_{12}$ or $D_{13}$; thus $D_{12} = u$ and $D_{13} = v$ are independent parameters, giving $\dim_\F \operatorname{Bider}(L_8) = 7$ and dimension range $3 \le \dim_\F \operatorname{Bider}(L) \le 7$.
    - *Formalization & witness*: `Papers.arxiv_2209_07892.threeDimL8_isBiderMatrix_iff`, `Papers.arxiv_2209_07892.threeDimL8_bideriv_iff` ([`ThreeDimPart2.lean`](Papers/arxiv_2209_07892/ThreeDimPart2.lean)), `Papers.arxiv_2209_07892.threeDimL8_bider_finrank`, `Papers.arxiv_2209_07892.threeDim_bider_finrank_bounds` ([`BiderDimension.lean`](Papers/arxiv_2209_07892/BiderDimension.lean)), and `Papers.arxiv_2209_07892.erratum_theorem_3_2_L8_extra_biderivations` ([`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean)).
 
-7. **Section 3.2, Theorem 3.2 — `L₁₃` (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:541–550`, `arXiv:2209.07892v1`)**:
+7. **Section 3.2, Theorem 3.2 — `L₁₃` (`Biderivations_of_low-dimensional_Leibniz_algebras.tex:541–550`, `arXiv:2209.07892v3`)**:
    - *Source statement*: Displays the top-left $2 \times 2$ block of $d$ in $\operatorname{Bider}(L_{13})$ as diagonal $\operatorname{diag}(x, y)$.
    - *Mathematical analysis*: Since $[e_1, e_3] = e_1$, $[e_2, e_3] = e_2$, and $[e_3, e_1] = [e_3, e_2] = 0$, the top-left $2 \times 2$ block of $d$ is an arbitrary $2 \times 2$ matrix $\begin{pmatrix} x & u \\ v & y \end{pmatrix}$ ($u, v \in \F$).
    - *Formalization & witness*: `Papers.arxiv_2209_07892.threeDimL13_isBiderMatrix_iff` and `Papers.arxiv_2209_07892.threeDimL13_bideriv_iff` ([`ThreeDimPart2.lean`](Papers/arxiv_2209_07892/ThreeDimPart2.lean)); `Papers.arxiv_2209_07892.erratum_theorem_3_2_L13_off_diagonal_derivation` ([`ErrataCounterexamples.lean`](Papers/arxiv_2209_07892/ErrataCounterexamples.lean)).

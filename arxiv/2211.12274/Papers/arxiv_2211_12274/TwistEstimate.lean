@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 This module formalizes the twisted bilayer rescaling, weak sequential lower semicontinuity,
 Tonelli direct-method existence of periodic relaxation minimizers, and the inverse-sine
 $W^{1,2}(\Gamma_0)$ gradient-norm estimate from Section 4.1 of Cazeaux, Clark, Engelke, Kim,
-and Luskin (`arXiv:2211.12274v1`), under standard Lean axioms.
+and Luskin (`arXiv:2211.12274v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,13 +62,13 @@ and Luskin (`arXiv:2211.12274v1`), under standard Lean axioms.
 ## Source correspondence
 
 * `Revision.tex`, Section 4.1:
-  twisted moiré rescaling onto $\Gamma_0 = \mathbb{R}^2 / A_0 \mathbb{Z}^2$ (Eq. `\eqref{eq:}`
-  and `\eqref{eq:twistPN}`) and Theorem `\ref{thm:est}` (existence of minimizers in
+  twisted moiré rescaling onto $\Gamma_0 = \mathbb{R}^2 / A_0 \mathbb{Z}^2$ (Eq. (15)
+  and Eq. (16)) and Theorem 4.1 (existence of minimizers in
   $W^{1,2}_0(\Gamma_0)$ and inverse-sine $W^{1,2}$ norm bound).
 
 ## Formalization Notes
 
-* In `Revision.tex` Section 4.1 Theorem `\ref{thm:est}` (`Revision.tex:546`), the prefactor on
+* In `Revision.tex` Section 4.1 Theorem 4.1 (`Revision.tex:546`), the prefactor on
   the right-hand side of the Sobolev norm estimate is written $(2\sin(\theta/2))^{-1}$ for
   arbitrary angles $\theta$ not an integer multiple of $\pi$. When $\sin(\theta/2) < 0$ (for
   example $\theta = -\pi/180 \in (-\pi, 0)$), the literal right-hand side
@@ -80,7 +80,7 @@ and Luskin (`arXiv:2211.12274v1`), under standard Lean axioms.
   $\sin(\theta/2) > 0$ (`exists_twistedBilayerMinimizer_and_norm_le_of_sin_pos`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,7 +94,7 @@ namespace Papers.arxiv_2211_12274
 section TwistedGeometry
 
 /-- Rescaled angle-independent reference lattice fundamental matrix $A_0 = J A$. -/
-def twistedRefMatrix (A : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def twistedRefMatrix (A : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   rotNegHalfPi * A
 
 /-- Definitional unfolding of `twistedRefMatrix`. -/
@@ -251,7 +251,7 @@ section RescaledEnergy
 
 /-- Descended torus potential on $(\mathbb{R}/\mathbb{Z})^2$ induced by an $A_0$-periodic
 potential $\Psi_0 : \mathbb{R}^2 \to \mathbb{R}$. -/
-def torusPotential (A₀ : Matrix (Fin 2) (Fin 2) ℝ) (Ψ₀ : (Fin 2 → ℝ) → ℝ)
+@[expose] def torusPotential (A₀ : Matrix (Fin 2) (Fin 2) ℝ) (Ψ₀ : (Fin 2 → ℝ) → ℝ)
     (z : UnitAddTorus (Fin 2)) : ℝ :=
   Ψ₀ (A₀.mulVec (fun i ↦ (AddCircle.equivIco 1 0 (z i) : ℝ)))
 
@@ -346,7 +346,7 @@ private lemma sInf_range_le_torusPotential (A₀ : Matrix (Fin 2) (Fin 2) ℝ) (
 
 /-- Rescaled interlayer misfit energy $\mathcal{E}^\theta_{\mathrm{inter}}[\mathbf{v}]$ on
 `PeriodicVecH1`. -/
-def twistedInterlayerEnergy (A : Matrix (Fin 2) (Fin 2) ℝ) (θ : ℝ)
+@[expose] def twistedInterlayerEnergy (A : Matrix (Fin 2) (Fin 2) ℝ) (θ : ℝ)
     (Ψ₀ : (Fin 2 → ℝ) → ℝ) (v : PeriodicVecH1) : ℝ :=
   (|A.det| / (4 * Real.sin (θ / 2) ^ 2)) *
     ∫ z : UnitAddTorus (Fin 2), (1 / 2 : ℝ) *
@@ -374,7 +374,7 @@ theorem twistedInterlayerEnergy_def (A : Matrix (Fin 2) (Fin 2) ℝ) (θ : ℝ)
 /-- Total rescaled twisted bilayer energy
 $\mathcal{E}_0^\theta[\mathbf{u}] = 2 \mathcal{E}^0_{\mathrm{intra}}[\mathbf{u}] +
 \mathcal{E}^\theta_{\mathrm{inter}}[2\mathbf{u}]$ on `PeriodicVecH1`. -/
-def twistedTotalEnergy (A : Matrix (Fin 2) (Fin 2) ℝ) (lam mu θ : ℝ)
+@[expose] def twistedTotalEnergy (A : Matrix (Fin 2) (Fin 2) ℝ) (lam mu θ : ℝ)
     (Ψ₀ : (Fin 2 → ℝ) → ℝ) (u : PeriodicVecH1) : ℝ :=
   2 * latticeIntralayerEnergy (twistedRefMatrix A) lam mu u +
     twistedInterlayerEnergy A θ Ψ₀ ((2 : ℝ) • u)

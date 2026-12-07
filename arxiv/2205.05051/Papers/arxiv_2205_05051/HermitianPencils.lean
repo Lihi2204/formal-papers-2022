@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vadym Koval, Patryk Pagacz, "Matrix pencils
-   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v1),
+   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v3),
    https://arxiv.org/abs/2205.05051, DOI: https://doi.org/10.1016/j.laa.2022.10.021. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 Formalizes the five-case classification and basis-free numerical-range theorems from Section 3 of
 Koval and Pagacz, *Matrix pencils with the numerical range equal to the whole complex plane*
-(`arXiv:2205.05051v1`), proved under standard Lean axioms: the repaired five-case characterization
+(`arXiv:2205.05051v3`), proved under standard Lean axioms: the repaired five-case characterization
 of $W(A\lambda - B)$ for Hermitian $A, B \in M_{N \times N}(\mathbb{C})$ without a common nonzero
 isotropic vector, the counterexample disproving the spurious $k > 0 \lor$ disjunct in Case (e),
 the basis-free shape classification showing $W(A\lambda - B) \subsetneq \mathbb{R}$, its
@@ -48,7 +48,7 @@ an explicit $4 \times 4$ non-commuting indefinite non-vacuity witness.
 - `hermitian_indefinite_nonvacuity_fin_four`: explicit non-commuting $4 \times 4$ indefinite
   Hermitian witness inhabiting all hypotheses of the classification.
 
-## Source correspondence (`numericalRange.tex`, `arXiv:2205.05051v1`)
+## Source correspondence (`numericalRange.tex`, `arXiv:2205.05051v3`)
 
 - Section 3, Theorem 3.2 (`\label{improvedLiRodman}`, lines 297--343):
   `improvedLiRodman_case_a`, `improvedLiRodman_case_b`, `improvedLiRodman_case_c`,

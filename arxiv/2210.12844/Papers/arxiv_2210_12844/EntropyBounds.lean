@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Reza Rastegar, "Assorted inequalities for
-   pattern occurrences", arXiv:2210.12844, https://arxiv.org/abs/2210.12844v1. Original paper
+   pattern occurrences", arXiv:2210.12844, https://arxiv.org/abs/2210.12844v4. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, and Alexandru I. Tomescu, "Minimum Flow
-Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v1),
+Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v4),
 https://arxiv.org/abs/2209.00042. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2209_00042.Network
 # Edge-Cardinality Bound for Flow Decompositions into $s$–$t$ Walks
 
 Proves that every finite flow network `N` admits an `s`–`t` walk flow decomposition of size at
-most `|E|` (`exists_fdw_le_card_edges`, Section 2.2 of `arXiv:2209.00042v1`) by iteratively
+most `|E|` (`exists_fdw_le_card_edges`, Section 2.2 of `arXiv:2209.00042v4`) by iteratively
 splicing closed cycles into `s`–`t` walks, together with reusable walk-splicing and edge-count
 lemmas used in `WalkReachabilityILP`.
 -/

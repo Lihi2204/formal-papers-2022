@@ -1,5 +1,7 @@
 # Hamiltonian Complete Number of Some Variants of Caterpillar Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tayo Charles Adefokun, Opeoluwa Lawrence Ogundipe, Kingsley Nosa Onaiwu, and Deborah Olayide Ajayi, *"Hamiltonian Complete Number of Some Variants of Caterpillar Graphs"* (`arXiv:2209.04204v2`).
 
 ## Source & Attribution

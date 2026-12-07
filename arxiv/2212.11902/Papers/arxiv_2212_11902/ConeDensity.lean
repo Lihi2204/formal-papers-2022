@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 This module formalizes the Lebesgue–Poisson measure `ℒ_σ` on the finite discrete Radon cone
 `𝕂_0(ℝ^d)`, the modified measure `ρ̃(dη) = f(η) ρ(dη)` with inverse velocity norm density
 `f(η) = ∏_{x ∈ τ(η)} ‖v_x‖⁻¹`, and the `L¹` density theorems of Sections 4.1–4.2 of
-*Classical gases with singular densities* (`arXiv:2212.11902v1`), proved under standard Lean
+*Classical gases with singular densities* (`arXiv:2212.11902v3`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -59,7 +59,7 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`):
+- `main.tex` (`arXiv:2212.11902v3`):
   - Lemma 4.12 (`\label{bsdense}`, lines 1023–1060):
     `exists_seq_isBoundedBoundedSupportK_tendsto_L1`, `dense_isBoundedBoundedSupportK_L1`.
   - Corollary 4.13 (`\label{cordense}`, lines 1062–1089):

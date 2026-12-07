@@ -13,7 +13,7 @@ public import Papers.arxiv_2210_05124.PrefixHomology
 /-!
 # Edelsbrunner–Harer Birth/Death Simplex Pairing and Fundamental Pairing Theorem
 
-Formalization of Section 2.3 and `\label{lem:only_order}` of Hickok (`arXiv:2210.05124v2`):
+Formalization of Section 2.3 and Lemma 2.3 of Hickok (`arXiv:2210.05124v2`):
 `BirthDeathEntry`, `evalBirthDeathEntry`, `birthDeathTemplate`, uniqueness of simplex occurrences
 across entries, the Fundamental Pairing Theorem recovering `offDiagPersistenceMultiset` and
 `persistenceDiagramSet`, and constancy of the simplex template under equal `simplexOrder`.
@@ -36,11 +36,11 @@ across entries, the Fundamental Pairing Theorem recovering `offDiagPersistenceMu
 
 ## Source correspondence
 - Source file: `theory.tex` (`arXiv:2210.05124v2`)
-- `\label{sec:ph}`, `\label{def:spx_indexing}`: `BirthDeathEntry`, `evalBirthDeathEntry`,
+- Section 2.2, Definition 2.2: `BirthDeathEntry`, `evalBirthDeathEntry`,
   `finiteBirthDeathPairs`, `birthDeathTemplate`,
   `filter_map_evalBirthDeathEntry_eq_offDiagPersistenceMultiset`,
   `persistenceDiagramSet_eq_union_image_birthDeathTemplate`.
-- `\label{lem:only_order}`: `birthDeathTemplate_congr`,
+- Lemma 2.3: `birthDeathTemplate_congr`,
   `birthDeathTemplate_induced_eq_of_simplexOrder_eq`.
 
 ## Formalization notes

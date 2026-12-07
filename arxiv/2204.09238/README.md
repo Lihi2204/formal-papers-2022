@@ -1,5 +1,7 @@
 # Genera and Crossing Numbers of $2$-Bridge Knots
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Masaaki Suzuki and Anh T. Tran, *Genera and crossing numbers of $2$-bridge knots* (`arXiv:2204.09238v1`).
 
 ## Formalization Notes

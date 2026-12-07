@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. R. Rajagopal, Casey Rodriguez, "On an
-   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v1),
+   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v2),
    https://arxiv.org/abs/2205.10875. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 This module formalizes Section 3.4 ("Monotonicity", Proposition 3.1) of K. R. Rajagopal and
 Casey Rodriguez, *"On an elastic strain-limiting special Cosserat rod model"*
-(`arXiv:2205.10875v1`), under standard Lean axioms. All results are proved for arbitrary material
+(`arXiv:2205.10875v2`), under standard Lean axioms. All results are proved for arbitrary material
 parameters `P : RodMaterialConstants` (`P.γ > 0`, which specializes directly to the
 nondimensionalized scale `P.γ = 1`) and for every exponent `P.p > 0` across the entire admissible
 strain domain `{ (u, v) | strainQuadForm P u v < 1 }`, including the unstressed reference strain

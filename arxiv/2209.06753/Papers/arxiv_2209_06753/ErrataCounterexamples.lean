@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module constructs explicit finite-dimensional counterexamples on the canonical `IOSystem` and
 connectivity matrix carriers from `Papers.«arxiv-2209.06753».BilayerModel` under standard Lean
 axioms, establishing sharpness boundaries for the Section 2.2 steady-state and contraction claims
-in `arXiv:2209.06753v1` (monotone-dynamics and interwoven-product counterexamples live in
+in `arXiv:2209.06753v2` (monotone-dynamics and interwoven-product counterexamples live in
 `Papers.«arxiv-2209.06753».ErrataMonotoneCounterexamples`):
 
 1. Converse steady-state correspondence (`counterexample_lemma_aux_ss_injective`).
@@ -46,18 +46,18 @@ in `arXiv:2209.06753v1` (monotone-dynamics and interwoven-product counterexample
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Section 2.2 (`\label{sec:large_Scale_instability}`, lines 355–413):
+* `arXiv:2209.06753v2`, Section 2.2 (`\label{sec:large_Scale_instability}`, lines 355–413):
   Lemma 2.1 (`\label{lemma:aux_ss}`, line 372), Lemma 2.2 (`\label{lemma:exist_and_uni_HSS}`,
   lines 378 & 385–405), Remark 2.1 (lines 407–413).
 
 ## Formalization notes
 
-* Lemma 2.1 (`arXiv:2209.06753v1`, line 372): injectivity of `S` does not rule out steady states
+* Lemma 2.1 (`arXiv:2209.06753v2`, line 372): injectivity of `S` does not rule out steady states
   of the IO system outside the image of `S` when `r < n`.
-* Lemma 2.2 (`arXiv:2209.06753v1`, lines 378 & 385–405): row-wise scalar MVT evaluates rows of
+* Lemma 2.2 (`arXiv:2209.06753v2`, lines 378 & 385–405): row-wise scalar MVT evaluates rows of
   `∂f/∂x` at distinct intermediate points; neither fixed-`u₀` roots nor homogeneous steady states
   are unique without stronger monotonicity or contraction hypotheses.
-* Remark 2.1 (`arXiv:2209.06753v1`, line 408): Lipschitz constant `k = 1` lies outside the Banach
+* Remark 2.1 (`arXiv:2209.06753v2`, line 408): Lipschitz constant `k = 1` lies outside the Banach
   contraction regime `k ∈ [0, 1)`.
 -/
 

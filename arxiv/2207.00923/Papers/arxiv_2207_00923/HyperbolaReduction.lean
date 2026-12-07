@@ -19,7 +19,7 @@ import Mathlib.Analysis.PSeries
 # Section 2 Hyperbola Split, Floor-Level Grouping, and Dyadic Sawtooth Reduction
 
 This module formalizes the Section 2 hyperbola decomposition of Wei Zhang, *On fractional sums of
-the divisor functions*, `arXiv:2207.00923v1`: splitting $S_{\tau_k}(x) = S_{\tau_k, 1} +
+the divisor functions*, `arXiv:2207.00923v2`: splitting $S_{\tau_k}(x) = S_{\tau_k, 1} +
 S_{\tau_k, 2}$ at cutoff $N$, regrouping $S_{f, 2}$ by floor fibers, expressing the remainder via
 `CircleMethod.sawtooth`, and decomposing the sawtooth sum into dyadic shells $(D, 2D]$ with
 $N \le D \le x / N$.
@@ -39,8 +39,8 @@ $N \le D \le x / N$.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2207.00923v1`), Section 2 (lines 254--298,
-equations `\label{c11}`).
+`main.tex` (`arXiv:2207.00923v2`), Section 2 (lines 254--298,
+equations (2.1)--(2.3)).
 
 ## Formalization Notes
 
@@ -230,7 +230,7 @@ theorem exists_abs_fractionalSumLower_divisorCount_le (k : ℕ) {ε : ℝ} (hε 
         mul_le_mul_of_nonneg_right (Nat.floor_le (zero_le_one.trans hN1)) (by positivity)
     _ = C * N * x ^ ε := by ring
 
-/-- **Section 2 Master Sawtooth Reduction (`\label{c1}`, lines 281–295)**: for every
+/-- **Section 2 Master Sawtooth Reduction (equation (2.3), lines 281–295)**: for every
 $k \in \mathbb{N}$ and $\eta \in (0, 1)$, there exists $C > 0$ such that for all
 $x, N \in \mathbb{R}$ with $2 \le N$ and $N^2 \le x$, setting
 $D_{\mathrm{top}} = \lfloor x / (\lfloor N \rfloor_+ + 1) \rfloor_+ - 1$,

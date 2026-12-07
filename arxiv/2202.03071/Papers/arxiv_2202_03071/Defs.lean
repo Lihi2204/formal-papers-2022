@@ -11,8 +11,6 @@ module
 -/
 
 public import PaperLib.Analysis.Matrix.MetricProjection
-public import PaperLib.Analysis.Matrix.MinimalCholesky
-public import PaperLib.MeasureTheory.OptimalTransport.GaussianBures
 public import PaperLib.Probability.Moments.SecondMomentMatrix
 public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Gaussian.Basic
@@ -22,15 +20,16 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.MeasureTheory.Measure.Sum
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.Probability.Distributions.Gaussian.Fernique
+import PaperLib.MeasureTheory.OptimalTransport.GaussianBures
 import TauCeti.Probability.Distributions.Gaussian.Affine
 import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 /-!
 # Core Definitions for Distributionally Robust Fair PCA
 
-This module formalizes the foundational definitions and structural identities from Sections 2, 3.1,
-and Appendix A.4 of Hieu Vu, Toan Tran, Man-Chung Yue, and Viet Anh Nguyen, "Distributionally
-Robust Fair Principal Components via Geodesic Descents" (`arXiv:2202.03071v1`):
+This module formalizes the foundational definitions and structural identities from Sections 2,
+3.1–3.2, and Appendix B of Hieu Vu, Toan Tran, Man-Chung Yue, and Viet Anh Nguyen,
+"Distributionally Robust Fair Principal Components via Geodesic Descents" (`arXiv:2202.03071v1`):
 
 * Quadratic reconstruction error `reconstructionError` $\ell(V, X) = \|X - V V^\top X\|_2^2$ and
   its trace-second-moment representation on the real Stiefel manifold.
@@ -60,16 +59,17 @@ Robust Fair Principal Components via Geodesic Descents" (`arXiv:2202.03071v1`):
 * `iclr2022_conference.tex` lines 108–113:
   `reconstructionError`, `integral_reconstructionError_eq_inner_secondMoment`.
 * `iclr2022_conference.tex` Definition 2.1 (`def:fair-PCA`, lines 126–131): `IsFairProjection`.
-* `iclr2022_conference.tex` lines 145–151: `unfairness`, `fairPCAObj`.
+* `iclr2022_conference.tex` lines 145–151, equation (3) (`eq:fair-aware`): `unfairness`,
+  `fairPCAObj`.
 * `iclr2022_conference.tex` Definition 3.1 (`def:Wasserstein`, lines 167–172): `wassersteinDiv`.
-* `iclr2022_conference.tex` equations `eq:B-def` and `eq:fair-dro` (lines 159–161, 188–196):
-  `ambiguitySet`, `droInnerVal`.
+* `iclr2022_conference.tex` equations (4) (`eq:fair-dro`) and (5) (`eq:B-def`) (lines 159–161,
+  188–196): `ambiguitySet`, `droInnerVal`.
 * `iclr2022_conference.tex` Remark 3.4 (lines 267–269): `droInnerVal_zero_zero`.
-* `iclr2022_conference.tex` Definition 7.1 (`def:gen-unfair`) and equation `eq:fair-dro-gen`
+* `iclr2022_conference.tex` Definition 7.1 (`def:gen-unfair`) and equation (12) (`eq:fair-dro-gen`)
   (lines 661–672): `genUnfairness`, `genDroInnerVal`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +84,7 @@ section ReconstructionError
 
 /-- Quadratic reconstruction error $\ell(V, x) = \|x - V V^\top x\|_2^2$ for a projection matrix
 `V : Matrix (Fin d) (Fin k) ℝ` and vector `x : EuclideanSpace ℝ (Fin d)`. -/
-def reconstructionError {d k : ℕ} (V : Matrix (Fin d) (Fin k) ℝ)
+@[expose] def reconstructionError {d k : ℕ} (V : Matrix (Fin d) (Fin k) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ‖x - (V * Vᵀ).toEuclideanLin x‖ ^ 2
 
@@ -105,7 +105,7 @@ theorem reconstructionError_nonneg {d k : ℕ} (V : Matrix (Fin d) (Fin k) ℝ)
   sq_nonneg _
 
 /-- Complementary projection matrix `P = I_d - V Vᵀ` associated with `V`. -/
-def complProj {d k : ℕ} (V : Matrix (Fin d) (Fin k) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+@[expose] def complProj {d k : ℕ} (V : Matrix (Fin d) (Fin k) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   (1 : Matrix (Fin d) (Fin d) ℝ) - V * Vᵀ
 
 /-- Definitional expansion of `complProj`. -/
@@ -179,7 +179,7 @@ end ReconstructionError
 section Fairness
 
 /-- Subgroup marginal weight `Q(ℝ^d × {a})` of sensitive attribute value `a : α`. -/
-def subgroupProb {d : ℕ} {α : Type*} [MeasurableSpace α]
+@[expose] def subgroupProb {d : ℕ} {α : Type*} [MeasurableSpace α]
     (Q : Measure (EuclideanSpace ℝ (Fin d) × α)) (a : α) : ℝ :=
   Q.real (Set.univ ×ˢ ({a} : Set α))
 
@@ -201,7 +201,7 @@ theorem subgroupProb_nonneg {d : ℕ} {α : Type*} [MeasurableSpace α]
 
 /-- Conditional distribution of `X` given `A = a` for a joint distribution `Q` on
 `EuclideanSpace ℝ (Fin d) × α`. -/
-def condDist {d : ℕ} {α : Type*} [MeasurableSpace α]
+@[expose] def condDist {d : ℕ} {α : Type*} [MeasurableSpace α]
     (Q : Measure (EuclideanSpace ℝ (Fin d) × α)) (a : α) :
     Measure (EuclideanSpace ℝ (Fin d)) :=
   (Q (Set.univ ×ˢ ({a} : Set α)))⁻¹ • ((Q.restrict (Set.univ ×ˢ ({a} : Set α))).map Prod.fst)
@@ -244,7 +244,7 @@ theorem isProbabilityMeasure_condDist {d : ℕ} {α : Type*} [MeasurableSpace α
 
 /-- Mixture joint measure on `EuclideanSpace ℝ (Fin d) × α` formed from subgroup weights `p`
 and conditional distributions `Qsub`. -/
-def jointMeasure {d : ℕ} {α : Type*} [MeasurableSpace α]
+@[expose] def jointMeasure {d : ℕ} {α : Type*} [MeasurableSpace α]
     (p : α → ℝ) (Qsub : α → Measure (EuclideanSpace ℝ (Fin d))) :
     Measure (EuclideanSpace ℝ (Fin d) × α) :=
   Measure.sum fun a : α ↦ (ENNReal.ofReal (p a)) • ((Qsub a).map (fun x ↦ (x, a)))
@@ -304,7 +304,7 @@ theorem isProbabilityMeasure_jointMeasure {d : ℕ} {α : Type*} [Fintype α] [M
     ENNReal.ofReal_one]
 
 /-- Conditional expected reconstruction error `E_Q[ℓ(V, X) | A = a]`. -/
-def condExpectedLoss {d k : ℕ} {α : Type*} [MeasurableSpace α]
+@[expose] def condExpectedLoss {d k : ℕ} {α : Type*} [MeasurableSpace α]
     (Q : Measure (EuclideanSpace ℝ (Fin d) × α)) (V : Matrix (Fin d) (Fin k) ℝ) (a : α) : ℝ :=
   ∫ x, reconstructionError V x ∂(condDist Q a)
 
@@ -321,7 +321,7 @@ theorem condExpectedLoss_apply {d k : ℕ} {α : Type*} [MeasurableSpace α]
 
 /-- **Fair projection** (`def:fair-PCA`): `V ∈ stiefelMatrixSet (Fin d) (Fin k)` has equal
 conditional expected reconstruction error across all subgroups `a, a' : α`. -/
-def IsFairProjection {d k : ℕ} {α : Type*} [MeasurableSpace α]
+@[expose] def IsFairProjection {d k : ℕ} {α : Type*} [MeasurableSpace α]
     (Q : Measure (EuclideanSpace ℝ (Fin d) × α)) (V : Matrix (Fin d) (Fin k) ℝ) : Prop :=
   V ∈ Matrix.stiefelMatrixSet (Fin d) (Fin k) ∧
     ∀ a a' : α, condExpectedLoss Q V a = condExpectedLoss Q V a'
@@ -336,7 +336,7 @@ theorem isFairProjection_iff {d k : ℕ} {α : Type*} [MeasurableSpace α]
 
 /-- Binary unfairness measure $\mathbb{U}(V, \mathbb{Q}) = |\mathbb{E}_{\mathbb{Q}}[\ell(V, X) \mid
 A = 0] - \mathbb{E}_{\mathbb{Q}}[\ell(V, X) \mid A = 1]|$. -/
-def unfairness {d k : ℕ} (V : Matrix (Fin d) (Fin k) ℝ)
+@[expose] def unfairness {d k : ℕ} (V : Matrix (Fin d) (Fin k) ℝ)
     (Q : Measure (EuclideanSpace ℝ (Fin d) × Fin 2)) : ℝ :=
   |condExpectedLoss Q V 0 - condExpectedLoss Q V 1|
 
@@ -353,7 +353,7 @@ theorem unfairness_apply {d k : ℕ} (V : Matrix (Fin d) (Fin k) ℝ)
 
 /-- Generalized pairwise unfairness measure (`def:gen-unfair`):
 maximum pairwise absolute difference of conditional expected error across subgroups. -/
-def genUnfairness {d k : ℕ} {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
+@[expose] def genUnfairness {d k : ℕ} {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
     (V : Matrix (Fin d) (Fin k) ℝ) (Q : Measure (EuclideanSpace ℝ (Fin d) × α)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
     (fun p : α × α ↦ |condExpectedLoss Q V p.1 - condExpectedLoss Q V p.2|)
@@ -378,7 +378,7 @@ theorem genUnfairness_finTwo_eq_unfairness {d k : ℕ} (V : Matrix (Fin d) (Fin 
 
 /-- Fairness-aware PCA objective
 $\mathbb{E}_{\mathbb{Q}}[\ell(V, X)] + \lambda \mathbb{U}(V, \mathbb{Q})$. -/
-def fairPCAObj {d k : ℕ} (Q : Measure (EuclideanSpace ℝ (Fin d) × Fin 2)) (lam : ℝ)
+@[expose] def fairPCAObj {d k : ℕ} (Q : Measure (EuclideanSpace ℝ (Fin d) × Fin 2)) (lam : ℝ)
     (V : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
   (∫ z, reconstructionError V z.1 ∂Q) + lam * unfairness V Q
 
@@ -402,7 +402,7 @@ section WassersteinDRO
 /-- Bures–Wasserstein divergence (`def:Wasserstein`) between two distributions `Q₁, Q₂` on
 $\mathbb{R}^d$, equal to $\|\mu_1 - \mu_2\|_2^2 + \mathrm{tr}(\Sigma_1 + \Sigma_2 -
 2(\Sigma_1^{1/2} \Sigma_2 \Sigma_1^{1/2})^{1/2})$. -/
-def wassersteinDiv {d : ℕ} (Q₁ Q₂ : Measure (EuclideanSpace ℝ (Fin d))) : ℝ :=
+@[expose] def wassersteinDiv {d : ℕ} (Q₁ Q₂ : Measure (EuclideanSpace ℝ (Fin d))) : ℝ :=
   TauCeti.gaussianWassersteinSq
     (∫ x, x ∂Q₁) (∫ x, x ∂Q₂) (TauCeti.covMatrix Q₁) (TauCeti.covMatrix Q₂)
 
@@ -438,7 +438,7 @@ joint probability measures $\mathbb{Q}$ decomposing as $\mathbb{Q}(\mathbb{X} \t
 \widehat{p}_a \mathbb{Q}_a(\mathbb{X})$ with finite second moments and
 $\mathds{W}(\mathbb{Q}_a, \widehat{\mathbb{P}}_a) \le \varepsilon_a$
 for every $a \in \mathcal{A}$. -/
-def ambiguitySet {d : ℕ} {α : Type*} [MeasurableSpace α]
+@[expose] def ambiguitySet {d : ℕ} {α : Type*} [MeasurableSpace α]
     (Phat : Measure (EuclideanSpace ℝ (Fin d) × α)) (eps : α → ℝ) :
     Set (Measure (EuclideanSpace ℝ (Fin d) × α)) :=
   {Q | IsProbabilityMeasure Q ∧
@@ -473,7 +473,7 @@ theorem mem_ambiguitySet_iff {d : ℕ} {α : Type*} [MeasurableSpace α]
           (∀ a, wassersteinDiv (Qsub a) (condDist Phat a) ≤ eps a) := Iff.rfl
 
 /-- Inner worst-case objective of the distributionally robust fair PCA problem (`eq:fair-dro`). -/
-def droInnerVal {d k : ℕ} (Phat : Measure (EuclideanSpace ℝ (Fin d) × Fin 2))
+@[expose] def droInnerVal {d k : ℕ} (Phat : Measure (EuclideanSpace ℝ (Fin d) × Fin 2))
     (eps : Fin 2 → ℝ) (lam : ℝ) (V : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
   sSup ((fun Q ↦ fairPCAObj Q lam V) '' ambiguitySet Phat eps)
 
@@ -484,7 +484,7 @@ theorem droInnerVal_def {d k : ℕ} (Phat : Measure (EuclideanSpace ℝ (Fin d) 
   rfl
 
 /-- Inner worst-case objective for non-binary generalized fair PCA (`eq:fair-dro-gen`). -/
-def genDroInnerVal {d k : ℕ} {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
+@[expose] def genDroInnerVal {d k : ℕ} {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
     (Phat : Measure (EuclideanSpace ℝ (Fin d) × α))
     (eps : α → ℝ) (lam : ℝ) (V : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
   sSup ((fun Q ↦ (∫ z, reconstructionError V z.1 ∂Q) + lam * genUnfairness V Q) ''

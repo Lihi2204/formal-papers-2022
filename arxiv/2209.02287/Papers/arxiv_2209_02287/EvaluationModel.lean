@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kees van Berkel, Tim S. Lyon, Matteo
    Pascucci, "A logical analysis of instrumentality judgments: means-end relations in the
-   context of experience and expectations", arXiv:2209.02287 (v1),
+   context of experience and expectations", arXiv:2209.02287 (v2),
    https://arxiv.org/abs/2209.02287.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ $\mathcal{L}_{\mathsf{TLAE}}$-models witnessing the elementary, volitional, and 
 agentive modals together with indeterministic action outcomes, the universal union-failure lower
 bound on success ratios, threshold-monotonicity for worst instruments, and the complete
 branching-time evaluation model comparing competing instruments $\Gamma$ and $\Delta$ across
-witness and goodness thresholds from `arXiv:2209.02287v1` under standard Lean axioms.
+witness and goodness thresholds from `arXiv:2209.02287v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ witness and goodness thresholds from `arXiv:2209.02287v1` under standard Lean ax
 
 ## Formalization Notes
 
-- `Resubmission2022.tex` Section 5.2.1, line 1627 (`arXiv:2209.02287v1`): the prose asserts both
+- `Resubmission2022.tex` Section 5.2.1, line 1627 (`arXiv:2209.02287v2`): the prose asserts both
   $\Delta \in \mathit{Worst}^{w_6}_{\alpha}(\varphi, 2)$ and
   $\Delta \notin \mathit{Worst}^{w_6}_{\alpha}(\varphi, 3)$ while
   $\Delta \in \mathit{Instr}^{w_6}_{\alpha}(\varphi, 3)$, and proposes

@@ -18,6 +18,7 @@ public import Papers.arxiv_2203_00250.ThoraxPhantom
 
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Normed.Lp.ProdLp
 import TauCeti.Analysis.Sobolev.Poincare.Wirtinger.W1p
 import TauCeti.MeasureTheory.Function.L2Space
@@ -40,6 +41,7 @@ axioms.
   `neighboringElectrodePotential`, `isWeakCemSolution_neighboring_of_normalFlux`,
   `existsUnique_neighboring_cemSolution`, `adjacentVoltage`, `adjacentVoltage_symm`,
   `adjacentVoltage_eq_interior_add_boundary`, `adjacentVoltage_eq_interior_of_traceGap_zero`,
+  `adjacentVoltage_sub_interior_eq_shunt`, `adjacentVoltage_sub_interior_eq_contactFlux`,
   `voltagePerturbation`, `mul_voltagePerturbation_eq_neg_integral`,
   `mul_voltagePerturbation_add_integral_eq_remainder`,
   `abs_mul_voltagePerturbation_add_integral_le`,
@@ -55,12 +57,12 @@ axioms.
 
 Section II (`tbme_weighted_anisotropicTV_20220301.tex`, lines 175–207) and Sections V-A–V-B
 (lines 334, 361–363) of `arXiv:2203.00250v1`: `\gamma = \sigma + i \omega \epsilon` (line 177),
-`\eqref{forward}` (lines 180–192), `V_i^j[\sigma]` and `\eqref{reciprocity}` (lines 193–197),
-`\eqref{reci_diff}` (lines 202–207), and the 16-electrode 2D thorax setup (lines 334, 361–363).
+Eq. (1) (lines 180–192), `V_i^j[\sigma]` and Eq. (2) (lines 193–197),
+Eq. (3) (lines 202–207), and the 16-electrode 2D thorax setup (lines 334, 361–363).
 
 ## Formalization notes
 
-In Section II (`tbme_weighted_anisotropicTV_20220301.tex`, line 204), `\eqref{reci_diff}` omits
+In Section II (`tbme_weighted_anisotropicTV_20220301.tex`, line 204), Eq. (3) omits
 the minus sign in `I(V_i^j[\sigma] - V_i^j[\sigma_0]) = -\int_\Omega \delta\sigma \, \nabla
 u_\sigma^i \cdot \nabla u_0^j` (`mul_voltagePerturbation_eq_neg_integral`,
 `hasDerivAt_mul_voltagePerturbation`); `exists_thoraxDisk_reci_diff_sign_counterexample` gives a
@@ -233,23 +235,119 @@ theorem adjacentVoltage_eq_interior_add_boundary
   simp only [u_i, u_j, U_i, U_j, neighboringPotential_def,
     neighboringElectrodePotential_def, electrodePotential_def]
 
-/-- **Shunt-free interior reciprocity formula**: when the electrode trace gap of the `j`-th field
-vanishes a.e. on each electrode, `V_i^j[σ] = I⁻¹ * ∫_Ω σ ⟪∇u^i, ∇u^j⟫`. -/
+/-- **Shunt-model interior reciprocity formula (Section II, Eq. (2))**: for any field-electrode
+pair `v = (v_u, V) ∈ CemSpace Ω (Fin E)` whose electrode trace gap vanishes a.e. on every
+electrode `elec k`, the adjacent electrode potential difference `V i - V (nextElectrode i)` equals
+`I⁻¹ * ∫_Ω σ ⟪∇u^i, ∇v_u⟫`, where `u^i` is the CEM potential for the `i`-th neighboring
+injection. -/
 theorem adjacentVoltage_eq_interior_of_traceGap_zero
     (hB : IsCoercive (E := CemSpace Ω (Fin E)) (cemBilinForm hΩ hb elec z σ hσ_meas hσ_bdd))
-    {I : ℝ} (hI : I ≠ 0) (j i : Fin E)
+    {I : ℝ} (hI : I ≠ 0) (i : Fin E) (v : CemSpace Ω (Fin E))
     (hgap : ∀ k : Fin E, ∀ᵐ x ∂(frontierMeasure Ω).restrict (elec k),
-      W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb
-        (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I j) x =
-      neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I j k) :
-    adjacentVoltage hΩ hb elec z σ hσ_meas hσ_bdd I j i =
+      W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb v.fst x =
+      (v.snd : EuclideanSpace ℝ (Fin E)) k) :
+    (v.snd : EuclideanSpace ℝ (Fin E)) i -
+        (v.snd : EuclideanSpace ℝ (Fin E)) (nextElectrode i) =
       I⁻¹ * ∫ x in (SetLike.coe Ω), σ x *
         ⟪W1p.gradient (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I i) x,
-          W1p.gradient (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I j) x⟫_ℝ := by
-  rw [adjacentVoltage_eq_interior_add_boundary hΩ hb elec z σ hσ_meas hσ_bdd hB hI j i,
-    Finset.sum_eq_zero fun k _ ↦ ?_, mul_zero, add_zero]
-  rw [integral_eq_zero_of_ae (by filter_upwards [hgap k] with x hx; rw [hx, sub_self, mul_zero,
-    Pi.zero_apply]), mul_zero]
+          W1p.gradient v.fst x⟫_ℝ := by
+  rw [eq_inv_mul_iff_mul_eq₀ hI]
+  have hweak := (isWeakCemSolution_iff hΩ hb elec z σ hσ_meas hσ_bdd
+    (neighboringCurrent I i) _).mp
+    (isWeakCemSolution_cemSolution_of_isCoercive hB (neighboringCurrent I i)) v
+  rw [cemBilinForm_apply, currentFunctional_eq_sum] at hweak
+  have hsum_bd :
+      ∑ k : Fin E, (z k)⁻¹ * ∫ x in elec k,
+        (W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb
+            (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I i) x -
+          neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I i k) *
+        (W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb v.fst x -
+          (v.snd : EuclideanSpace ℝ (Fin E)) k) ∂frontierMeasure Ω = 0 := by
+    refine Finset.sum_eq_zero fun k _ ↦ ?_
+    rw [integral_eq_zero_of_ae (by filter_upwards [hgap k] with x hx; rw [hx, sub_self, mul_zero,
+      Pi.zero_apply]), mul_zero]
+  have hcurr :
+      ∑ k : Fin E, neighboringCurrent I i k * (v.snd : EuclideanSpace ℝ (Fin E)) k =
+        I * ((v.snd : EuclideanSpace ℝ (Fin E)) i -
+          (v.snd : EuclideanSpace ℝ (Fin E)) (nextElectrode i)) := by
+    set V := (v.snd : EuclideanSpace ℝ (Fin E))
+    rw [show (∑ k : Fin E, neighboringCurrent I i k * V k) =
+        (∑ k, if k = i then I * V k else 0) -
+          ∑ k, if k = nextElectrode i then I * V k else 0 by
+      rw [← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun _ _ ↦ by simp [sub_mul, ite_mul]]
+    simp [mul_sub]
+  rw [neighboringPotential_def, neighboringElectrodePotential_def,
+    electrodePotential_def] at hsum_bd
+  rw [hsum_bd, add_zero, hcurr] at hweak
+  rw [neighboringPotential_def]
+  exact hweak.symm
+
+/-- **Boundary shunt discrepancy identity**: isolates the exact difference between the CEM
+adjacent voltage `V_i^j[σ]` and the interior Dirichlet integral
+`I⁻¹ ∫_Ω σ ⟪∇u^i, ∇u^j⟫`. -/
+theorem adjacentVoltage_sub_interior_eq_shunt
+    (hB : IsCoercive (E := CemSpace Ω (Fin E)) (cemBilinForm hΩ hb elec z σ hσ_meas hσ_bdd))
+    {I : ℝ} (hI : I ≠ 0) (j i : Fin E) :
+    let u_i := neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I i
+    let u_j := neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I j
+    let U_i := neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I i
+    let U_j := neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I j
+    adjacentVoltage hΩ hb elec z σ hσ_meas hσ_bdd I j i -
+        I⁻¹ * (∫ x in (SetLike.coe Ω),
+          σ x * ⟪W1p.gradient u_i x, W1p.gradient u_j x⟫_ℝ) =
+      I⁻¹ * ∑ k : Fin E, (z k)⁻¹ * ∫ x in elec k,
+        (W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb u_i x - U_i k) *
+        (W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb u_j x - U_j k)
+        ∂frontierMeasure Ω := by
+  intro u_i u_j U_i U_j
+  rw [adjacentVoltage_eq_interior_add_boundary hΩ hb elec z σ hσ_meas hσ_bdd hB hI j i]
+  exact add_sub_cancel_left _ _
+
+/-- **Contact-impedance discrepancy formula (Section II, Eq. (2))**: whenever boundary fluxes
+`qn_i, qn_j` satisfy the CEM contact-impedance condition `tr u + z_k q_n = U_k` a.e. on each
+electrode `elec k`, the discrepancy `V_i^j[σ] - I⁻¹ ∫_Ω σ ⟪∇u^i, ∇u^j⟫` equals
+`I⁻¹ ∑_k z_k ∫_{elec k} qn_i qn_j`, vanishing linearly as `z_k → 0`. -/
+theorem adjacentVoltage_sub_interior_eq_contactFlux
+    (hB : IsCoercive (E := CemSpace Ω (Fin E)) (cemBilinForm hΩ hb elec z σ hσ_meas hσ_bdd))
+    {I : ℝ} (hI : I ≠ 0) (hz : ∀ k : Fin E, z k ≠ 0)
+    {qn_i qn_j : WithLp 2 (ℝ × F) → ℝ} (j i : Fin E)
+    (himped_i : ∀ k : Fin E, ∀ᵐ x ∂(frontierMeasure Ω).restrict (elec k),
+      W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb
+        (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I i) x + z k * qn_i x =
+      neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I i k)
+    (himped_j : ∀ k : Fin E, ∀ᵐ x ∂(frontierMeasure Ω).restrict (elec k),
+      W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb
+        (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I j) x + z k * qn_j x =
+      neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I j k) :
+    adjacentVoltage hΩ hb elec z σ hσ_meas hσ_bdd I j i -
+        I⁻¹ * (∫ x in (SetLike.coe Ω),
+          σ x * ⟪W1p.gradient (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I i) x,
+            W1p.gradient (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I j) x⟫_ℝ) =
+      I⁻¹ * ∑ k : Fin E, z k * ∫ x in elec k, qn_i x * qn_j x ∂frontierMeasure Ω := by
+  rw [adjacentVoltage_sub_interior_eq_shunt hΩ hb elec z σ hσ_meas hσ_bdd hB hI j i]
+  refine congrArg (I⁻¹ * ·) (Finset.sum_congr rfl fun k _ ↦ ?_)
+  have hae : ∀ᵐ x ∂(frontierMeasure Ω).restrict (elec k),
+      (W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb
+          (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I i) x -
+        neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I i k) *
+      (W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb
+          (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I j) x -
+        neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I j k) =
+      (z k * z k) * (qn_i x * qn_j x) := by
+    filter_upwards [himped_i k, himped_j k] with x hxi hxj
+    have h1 : W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb
+        (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I i) x -
+        neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I i k =
+          -(z k * qn_i x) := by
+      linarith
+    have h2 : W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top hΩ hb
+        (neighboringPotential hΩ hb elec z σ hσ_meas hσ_bdd I j) x -
+        neighboringElectrodePotential hΩ hb elec z σ hσ_meas hσ_bdd I j k =
+          -(z k * qn_j x) := by
+      linarith
+    rw [h1, h2]; ring
+  rw [integral_congr_ae hae, integral_const_mul, ← mul_assoc, inv_mul_cancel_left₀ (hz k)]
 end ForwardOperators
 
 /-! ### 3. Classical-to-Weak Bridge, Solvability, and Perturbation Linearization -/
@@ -783,5 +881,180 @@ theorem exists_thoraxDisk_reci_diff_sign_counterexample
       hmeas.aestronglyMeasurable
       ⟨1, Filter.Eventually.of_forall fun x ↦ by rw [abs_of_nonneg (hbdd x).1]; exact (hbdd x).2⟩
       1 j j⟩
+
+private example (j i : Fin 16) :
+    let z : Fin 16 → ℝ := fun _ ↦ 1
+    let σ : WithLp 2 (ℝ × ℝ) → ℝ := fun _ ↦ 1
+    let u_i := neighboringPotential isLipschitzDomainWith_thoraxDiskOpens
+      isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+      (bdd_unitConductivity thoraxDiskOpens) 1 i
+    let u_j := neighboringPotential isLipschitzDomainWith_thoraxDiskOpens
+      isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+      (bdd_unitConductivity thoraxDiskOpens) 1 j
+    let U_i := neighboringElectrodePotential isLipschitzDomainWith_thoraxDiskOpens
+      isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+      (bdd_unitConductivity thoraxDiskOpens) 1 i
+    let U_j := neighboringElectrodePotential isLipschitzDomainWith_thoraxDiskOpens
+      isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+      (bdd_unitConductivity thoraxDiskOpens) 1 j
+    let qn_i : WithLp 2 (ℝ × ℝ) → ℝ := fun x ↦
+      ∑ k : Fin 16, (thoraxElectrodeCap k).indicator
+        (fun y ↦ U_i k - W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top
+          isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens u_i y) x
+    let qn_j : WithLp 2 (ℝ × ℝ) → ℝ := fun x ↦
+      ∑ k : Fin 16, (thoraxElectrodeCap k).indicator
+        (fun y ↦ U_j k - W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top
+          isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens u_j y) x
+    adjacentVoltage isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens
+        thoraxElectrodeCap z σ aestronglyMeasurable_const
+        (bdd_unitConductivity thoraxDiskOpens) 1 j i -
+      (1 : ℝ)⁻¹ * (∫ x in (SetLike.coe thoraxDiskOpens),
+        σ x * ⟪W1p.gradient u_i x, W1p.gradient u_j x⟫_ℝ) =
+      (1 : ℝ)⁻¹ * ∑ k : Fin 16, z k *
+        ∫ x in thoraxElectrodeCap k, qn_i x * qn_j x ∂frontierMeasure thoraxDiskOpens := by
+  intro z σ u_i u_j U_i U_j qn_i qn_j
+  have hB := isCoercive_thorax_cemBilinForm (z := z) (fun _ ↦ zero_lt_one)
+    aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens)
+    (Filter.Eventually.of_forall fun _ ↦ le_rfl)
+  have himped (p : Fin 16) (k : Fin 16) :
+      ∀ᵐ x ∂(frontierMeasure thoraxDiskOpens).restrict (thoraxElectrodeCap k),
+        W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top isLipschitzDomainWith_thoraxDiskOpens
+          isBounded_thoraxDiskOpens (neighboringPotential isLipschitzDomainWith_thoraxDiskOpens
+            isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+            (bdd_unitConductivity thoraxDiskOpens) 1 p) x +
+        z k * (∑ m : Fin 16, (thoraxElectrodeCap m).indicator (fun y ↦
+          neighboringElectrodePotential isLipschitzDomainWith_thoraxDiskOpens
+            isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+            (bdd_unitConductivity thoraxDiskOpens) 1 p m -
+          W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top isLipschitzDomainWith_thoraxDiskOpens
+            isBounded_thoraxDiskOpens (neighboringPotential isLipschitzDomainWith_thoraxDiskOpens
+              isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+              (bdd_unitConductivity thoraxDiskOpens) 1 p) y) x) =
+        neighboringElectrodePotential isLipschitzDomainWith_thoraxDiskOpens
+          isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+          (bdd_unitConductivity thoraxDiskOpens) 1 p k := by
+    filter_upwards [ae_restrict_mem (thoraxElectrodeCap_measurableSet k)] with x hxk
+    rw [Finset.sum_eq_single k (fun m _ hm ↦ indicator_of_notMem (fun hxm ↦
+      (pairwise_disjoint_closure_thoraxElectrodeCap hm).le_bot
+        ⟨subset_closure hxm, subset_closure hxk⟩) _) (fun hk ↦ absurd (Finset.mem_univ k) hk)]
+    rw [indicator_of_mem hxk]
+    dsimp [z]
+    ring
+  exact adjacentVoltage_sub_interior_eq_contactFlux isLipschitzDomainWith_thoraxDiskOpens
+    isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+    (bdd_unitConductivity thoraxDiskOpens) hB one_ne_zero (fun _ ↦ one_ne_zero) j i
+    (himped i) (himped j)
+
+private example :
+    let z : Fin 16 → ℝ := fun _ ↦ 1
+    let σ : WithLp 2 (ℝ × ℝ) → ℝ := fun _ ↦ 1
+    ∃ v : CemSpace thoraxDiskOpens (Fin 16),
+      (v.snd : EuclideanSpace ℝ (Fin 16)) 0 -
+        (v.snd : EuclideanSpace ℝ (Fin 16)) (nextElectrode (0 : Fin 16)) = 2 ∧
+      (v.snd : EuclideanSpace ℝ (Fin 16)) 0 -
+        (v.snd : EuclideanSpace ℝ (Fin 16)) (nextElectrode (0 : Fin 16)) =
+        (1 : ℝ)⁻¹ * ∫ x in (SetLike.coe thoraxDiskOpens), σ x *
+          ⟪W1p.gradient (neighboringPotential isLipschitzDomainWith_thoraxDiskOpens
+              isBounded_thoraxDiskOpens thoraxElectrodeCap z σ aestronglyMeasurable_const
+              (bdd_unitConductivity thoraxDiskOpens) 1 0) x,
+            W1p.gradient v.fst x⟫_ℝ := by
+  intro z σ
+  have : IsFiniteMeasure (frontierMeasure thoraxDiskOpens) :=
+    isFiniteMeasure_frontierMeasure isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens
+  have hunit (m : Fin 16) : ∃ u : W1p volume thoraxDiskOpens 2,
+      (∀ᵐ x ∂(frontierMeasure thoraxDiskOpens).restrict (thoraxElectrodeCap m),
+        W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top isLipschitzDomainWith_thoraxDiskOpens
+          isBounded_thoraxDiskOpens u x = 1) ∧
+      (∀ k : Fin 16, k ≠ m →
+        ∀ᵐ x ∂(frontierMeasure thoraxDiskOpens).restrict (thoraxElectrodeCap k),
+          W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top isLipschitzDomainWith_thoraxDiskOpens
+            isBounded_thoraxDiskOpens u x = 0) := by
+    have hKm : IsCompact (closure (thoraxElectrodeCap m)) :=
+      isCompact_of_isClosed_isBounded isClosed_closure
+        (isBounded_thoraxDiskOpens.closure.subset
+          (closure_minimal (inter_subset_left.trans frontier_subset_closure) isClosed_closure))
+    set F : Set (WithLp 2 (ℝ × ℝ)) := ⋃ k ∈ Finset.univ.erase m, closure (thoraxElectrodeCap k)
+    have hF_closed : IsClosed F := isClosed_biUnion_finset fun _ _ ↦ isClosed_closure
+    have hKU : closure (thoraxElectrodeCap m) ⊆ Fᶜ := fun x hx hxF ↦ by
+      obtain ⟨k, hk, hxk⟩ := mem_iUnion₂.mp hxF
+      exact Set.disjoint_left.mp
+        (pairwise_disjoint_closure_thoraxElectrodeCap (Finset.mem_erase.mp hk).1.symm) hx hxk
+    obtain ⟨ψ, hψ_diff, _, hψ_one, _, hψ_supp⟩ :=
+      hKm.exists_contDiff_cutoff hF_closed.isOpen_compl hKU
+    have hKΩ : IsCompact (closure (thoraxDiskOpens : Set (WithLp 2 (ℝ × ℝ)))) :=
+      isCompact_of_isClosed_isBounded isClosed_closure isBounded_thoraxDiskOpens.closure
+    obtain ⟨u, hu_val, _⟩ := W1p.exists_value_gradient_ae_eq_of_contDiffOn_of_isCompact
+      (mu := volume) (Omega := thoraxDiskOpens) (p := 2) isOpen_univ
+      (hψ_diff.of_le (by norm_cast)).contDiffOn hKΩ subset_closure (subset_univ _)
+    have htr := W1p.frontierTrace_ae_eq_of_continuousOn ENNReal.ofNat_ne_top
+      isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens
+      hψ_diff.continuous.continuousOn hu_val
+    have hmem_cl : ∀ s : Set (WithLp 2 (ℝ × ℝ)),
+        ∀ᵐ x ∂(frontierMeasure thoraxDiskOpens).restrict s, x ∈ closure s := fun s ↦
+      ae_mono (Measure.restrict_mono subset_closure le_rfl)
+        (ae_restrict_mem isClosed_closure.measurableSet)
+    refine ⟨u, ?_, fun k hkm ↦ ?_⟩
+    · filter_upwards [ae_mono Measure.restrict_le_self htr, hmem_cl (thoraxElectrodeCap m)] with
+        x hx hcl
+      exact hx.trans (mem_singleton_iff.mp (mem_preimage.mp (interior_subset (hψ_one hcl))))
+    · filter_upwards [ae_mono Measure.restrict_le_self htr, hmem_cl (thoraxElectrodeCap k)] with
+        x hx hcl
+      have hxF : x ∈ F :=
+        mem_iUnion₂.mpr ⟨k, Finset.mem_erase.mpr ⟨hkm, Finset.mem_univ k⟩, hcl⟩
+      exact hx.trans (image_eq_zero_of_notMem_tsupport fun hxt ↦ hψ_supp hxt hxF)
+  obtain ⟨u₀, hu₀_one, hu₀_zero⟩ := hunit 0
+  obtain ⟨u₁, hu₁_one, hu₁_zero⟩ := hunit 1
+  let v : CemSpace thoraxDiskOpens (Fin 16) :=
+    WithLp.toLp 2 (u₀ - u₁, ⟨neighboringCurrent 1 0, neighboringCurrent_mem_meanZeroSubmodule 1 0⟩)
+  have hv_snd : (v.snd : EuclideanSpace ℝ (Fin 16)) 0 -
+      (v.snd : EuclideanSpace ℝ (Fin 16)) (nextElectrode (0 : Fin 16)) = 2 := by
+    change neighboringCurrent (E := 16) 1 0 0 -
+      neighboringCurrent (E := 16) 1 0 (nextElectrode (0 : Fin 16)) = 2
+    rw [neighboringCurrent_self (by omega), neighboringCurrent_next (by omega)]
+    norm_num
+  have hnext0 : nextElectrode (0 : Fin 16) = 1 :=
+    nextElectrode_eq_of_lt (by decide : (0 : Fin 16).1 + 1 < 16)
+  have hgap : ∀ k : Fin 16,
+      ∀ᵐ x ∂(frontierMeasure thoraxDiskOpens).restrict (thoraxElectrodeCap k),
+        W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top isLipschitzDomainWith_thoraxDiskOpens
+          isBounded_thoraxDiskOpens v.fst x = (v.snd : EuclideanSpace ℝ (Fin 16)) k := by
+    intro k
+    have hsub : W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top
+        isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens (u₀ - u₁) =ᵐ[
+          (frontierMeasure thoraxDiskOpens).restrict (thoraxElectrodeCap k)]
+        fun x ↦ W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top
+          isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens u₀ x -
+          W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top
+            isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens u₁ x := by
+      rw [map_sub]
+      exact ae_mono Measure.restrict_le_self (Lp.coeFn_sub _ _)
+    by_cases hk0 : k = 0
+    · subst hk0
+      have h01 : (1 : Fin 16) ≠ 0 := by decide
+      filter_upwards [hsub, hu₀_one, hu₁_zero 0 h01.symm] with x hxs hx0 hx1
+      change W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top
+          isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens (u₀ - u₁) x =
+        neighboringCurrent (E := 16) 1 0 0
+      rw [hxs, hx0, hx1, sub_zero, neighboringCurrent_self (by omega)]
+    · by_cases hk1 : k = 1
+      · subst hk1
+        filter_upwards [hsub, hu₀_zero 1 hk0, hu₁_one] with x hxs hx0 hx1
+        change W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top
+            isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens (u₀ - u₁) x =
+          neighboringCurrent (E := 16) 1 0 1
+        rw [hxs, hx0, hx1, zero_sub, ← hnext0, neighboringCurrent_next (by omega)]
+      · have hne : k ≠ nextElectrode (0 : Fin 16) := by
+          simpa [hnext0] using hk1
+        filter_upwards [hsub, hu₀_zero k hk0, hu₁_zero k hk1] with x hxs hx0 hx1
+        change W1p.frontierTrace (p := 2) ENNReal.ofNat_ne_top
+            isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens (u₀ - u₁) x =
+          neighboringCurrent (E := 16) 1 0 k
+        rw [hxs, hx0, hx1, sub_zero, neighboringCurrent_of_ne 1 hk0 hne]
+  have hB := isCoercive_thorax_cemBilinForm (z := z) (fun _ ↦ zero_lt_one)
+    aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens)
+    (Filter.Eventually.of_forall fun _ ↦ le_rfl)
+  exact ⟨v, hv_snd, adjacentVoltage_eq_interior_of_traceGap_zero
+    isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens thoraxElectrodeCap z σ
+    aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens) hB one_ne_zero 0 v hgap⟩
 end ThoraxDiskForward
 end Papers.arxiv_2203_00250

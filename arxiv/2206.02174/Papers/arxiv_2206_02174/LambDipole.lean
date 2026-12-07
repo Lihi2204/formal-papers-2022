@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_02174.LambDipole.Radius
 Umbrella module re-exporting the construction and analysis of the explicit Lamb dipole for the
 quasi-geostrophic shallow-water (QGSW) equations (`1 < λ`, `0 < W`) from Shanfa Lai, Guolin Qin,
 and Weicheng Zhan, *Existence and Stability of the Lamb Dipoles for the Quasi-Geostrophic
-Shallow-Water Equations* (`main.tex`, `arXiv:2206.02174v1`):
+Shallow-Water Equations* (`main.tex`, `arXiv:2206.02174v2`):
 
 - `Papers.«arxiv-2206.02174».LambDipole.Radius`: transcendental matching equation `(1.8)` /
   `(4.10)` (`\label{1.99}`, `\label{eq:3.12}`), Section 4 Remark `4.5` (`\label{remark:3.5}`)
@@ -70,7 +70,7 @@ All declarations live in `namespace Papers.«arxiv-2206.02174»`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`):
+* `main.tex` (`arXiv:2206.02174v2`):
   - Section 1.2, equations `(1.6)`–`(1.8)` (`\label{1.7}`, `\label{1.8}`, `\label{1.99}`), Section
     2 (`\label{sec1.5}`, Proposition `2.1` / `\label{thm1.2}`), Section 3 (`\label{sect2}`, line
     665), and Section 4 (`\label{sect3}`, Lemma `4.4` / `\label{lm3.4}`, equation `(4.10)` /

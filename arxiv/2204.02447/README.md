@@ -1,20 +1,22 @@
-# Aperiodic Subshifts of Finite Type on Groups Which Are Not Finitely Generated (`arXiv:2204.02447v2`)
+# Aperiodic Subshifts of Finite Type on Groups Which Are Not Finitely Generated (`arXiv:2204.02447v3`)
 
-Lean 4 (`v4.36.0`) formalization of Sebastián Barbieri, *Aperiodic subshifts of finite type on groups which are not finitely generated* (`arXiv:2204.02447v2`, published in *Proceedings of the American Mathematical Society* **151** (2023), 3539–3543).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Sebastián Barbieri, *Aperiodic subshifts of finite type on groups which are not finitely generated* (`arXiv:2204.02447v3`, published in *Proceedings of the American Mathematical Society* **151** (2023), 3539–3543).
 
 ## Source & Attribution
 
 - **Title**: *Aperiodic subshifts of finite type on groups which are not finitely generated*
 - **Author**: Sebastián Barbieri (Departamento de Matemática y Ciencia de la Computación, Universidad de Santiago de Chile)
 - **Copyright**: Copyright © 2022 Sebastián Barbieri, retained under the Creative Commons Attribution 4.0 International License.
-- **Source**: [https://arxiv.org/abs/2204.02447](https://arxiv.org/abs/2204.02447) (`arXiv:2204.02447v2`), published in *Proceedings of the American Mathematical Society* **151** (2023), 3539–3543, DOI: [https://doi.org/10.1090/proc/16379](https://doi.org/10.1090/proc/16379) (`CountableAperiodic.tex`).
+- **Source**: [https://arxiv.org/abs/2204.02447](https://arxiv.org/abs/2204.02447) (`arXiv:2204.02447v3`), published in *Proceedings of the American Mathematical Society* **151** (2023), 3539–3543, DOI: [https://doi.org/10.1090/proc/16379](https://doi.org/10.1090/proc/16379) (`CountableAperiodic.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/); full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The original paper is provided on an "as-is" and "as-available" basis without warranties of any kind, as set forth in Section 5 of `CC BY 4.0` ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2204_02447/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from `arXiv:2204.02447v2`, translating the mathematical definitions, propositions, theorem, corollary, and examples into machine-checked Lean 4 code. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2204_02447/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from `arXiv:2204.02447v3`, translating the mathematical definitions, propositions, theorem, corollary, and examples into machine-checked Lean 4 code. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-All definitions, propositions, theorems, corollaries, and numbered examples in `arXiv:2204.02447v2` are formalized under `namespace Papers.arxiv_2204_02447` (modules in [`Papers/arxiv_2204_02447/`](Papers/arxiv_2204_02447/)):
+All definitions, propositions, theorems, corollaries, and numbered examples in `arXiv:2204.02447v3` are formalized under `namespace Papers.arxiv_2204_02447` (modules in [`Papers/arxiv_2204_02447/`](Papers/arxiv_2204_02447/)):
 
 - Nonexistence of nonempty strongly aperiodic SFTs on $\mathbb{Z}$ (`Papers.arxiv_2204_02447.not_isStronglyAperiodic_of_nonempty_sft_multiplicative_int`, `Papers.arxiv_2204_02447.not_admitsNonemptyStronglyAperiodicSFT_multiplicative_int`).
 - **Proposition 1** (`Papers.arxiv_2204_02447.mem_sftOfRules_iff_forall_coset`), characterizing membership in a subgroup-window SFT via left coset slices.

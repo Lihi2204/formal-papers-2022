@@ -45,10 +45,9 @@ Koga, Demir, and Krstic (`arXiv:2210.01454v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Labels refer to `tex/{ControlDesign,Analysis}.tex`
-(`arXiv:2210.01454v1`): `\label{eq:digital}`,
-`\label{eq:triggering-safe-stable}` (Sec. III); Theorem 1 proof (Sec. IV-A);
-`\label{eq:Vh-def}`–`\label{eq:Vh-der-ineq2}` (Sec. IV-B).
+Equations refer to `tex/{ControlDesign,Analysis}.tex`
+(`arXiv:2210.01454v1`): Eq. (23), Eq. (54) (Sec. III); Theorem 1 proof (Sec. IV-A);
+Eqs. (72)–(75) (Sec. IV-B).
 
 ## Formalization Notes
 
@@ -58,7 +57,7 @@ Labels refer to `tex/{ControlDesign,Analysis}.tex`
   $\inf \mathcal{S}(t, 0) = 0$ at $\delta_1 = 0, h_3(0) = 0, h_2(0) = 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01454
 
@@ -70,7 +69,7 @@ open scoped Topology
 section GlobalClosedLoopSchedule
 
 /-- Inductive epoch state `(t_j, σ_j, q_j)` of the closed-loop event-triggered ZOH system. -/
-noncomputable def closedLoopEpochState (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) : ℕ → ℝ × ℝ × ℝ
+@[expose] noncomputable def closedLoopEpochState (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) : ℕ → ℝ × ℝ × ℝ
   | 0 => (0, σ₀, qc₀)
   | j + 1 =>
     let p := closedLoopEpochState c₁ c₂ δ₁ δ₂ σ₀ qc₀ j
@@ -83,18 +82,18 @@ noncomputable def closedLoopEpochState (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ)
 
 /-- Global closed-loop event-triggering time sequence $t_0, t_1, t_2, \dots$ generated inductively
 from $(\sigma_0, q_{\mathrm{c}, 0})$. -/
-noncomputable def closedLoopSchedule (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) : ℝ :=
+@[expose] noncomputable def closedLoopSchedule (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) : ℝ :=
   (closedLoopEpochState c₁ c₂ δ₁ δ₂ σ₀ qc₀ j).1
 theorem closedLoopSchedule_def (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) :
     closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀ j = (closedLoopEpochState c₁ c₂ δ₁ δ₂ σ₀ qc₀ j).1 := rfl
 /-- Sampled energy deficit $\sigma(t_j)$ at discrete event index $j \in \mathbb{N}$. -/
-noncomputable def closedLoopEpochSigma (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) : ℝ :=
+@[expose] noncomputable def closedLoopEpochSigma (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) : ℝ :=
   (closedLoopEpochState c₁ c₂ δ₁ δ₂ σ₀ qc₀ j).2.1
 theorem closedLoopEpochSigma_def (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) :
     closedLoopEpochSigma c₁ c₂ δ₁ δ₂ σ₀ qc₀ j =
       (closedLoopEpochState c₁ c₂ δ₁ δ₂ σ₀ qc₀ j).2.1 := rfl
 /-- Sampled boundary heat flux $q_{\mathrm{c}}(t_j)$ at discrete event index $j \in \mathbb{N}$. -/
-noncomputable def closedLoopEpochFlux (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) : ℝ :=
+@[expose] noncomputable def closedLoopEpochFlux (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) : ℝ :=
   (closedLoopEpochState c₁ c₂ δ₁ δ₂ σ₀ qc₀ j).2.2
 theorem closedLoopEpochFlux_def (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : ℕ) :
     closedLoopEpochFlux c₁ c₂ δ₁ δ₂ σ₀ qc₀ j =
@@ -126,7 +125,7 @@ theorem closedLoopEpochFlux_succ (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) (j : 
       (closedLoopEpochFlux c₁ c₂ δ₁ δ₂ σ₀ qc₀ j)
       (closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀ (j + 1)) := rfl
 /-- Global piecewise-linear closed-loop boundary heat flux $q_{\mathrm{c}}(t)$ under ZOH control. -/
-noncomputable def closedLoopFlux (c₁ c₂ δ₁ δ₂ σ₀ qc₀ t : ℝ) : ℝ :=
+@[expose] noncomputable def closedLoopFlux (c₁ c₂ δ₁ δ₂ σ₀ qc₀ t : ℝ) : ℝ :=
   let j := PaperLib.Dynamics.activeEpoch (closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀) t
   zohStepFlux c₁ c₂ (closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀ j)
     (closedLoopEpochSigma c₁ c₂ δ₁ δ₂ σ₀ qc₀ j) (closedLoopEpochFlux c₁ c₂ δ₁ δ₂ σ₀ qc₀ j) t
@@ -144,7 +143,7 @@ theorem closedLoopFlux_def (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) : closedLoo
       (closedLoopEpochFlux c₁ c₂ δ₁ δ₂ σ₀ qc₀
         (PaperLib.Dynamics.activeEpoch (closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀) t)) t := rfl
 /-- Global piecewise-quadratic closed-loop energy deficit $\sigma(t)$ under ZOH control. -/
-noncomputable def closedLoopSigma (c₁ c₂ δ₁ δ₂ σ₀ qc₀ t : ℝ) : ℝ :=
+@[expose] noncomputable def closedLoopSigma (c₁ c₂ δ₁ δ₂ σ₀ qc₀ t : ℝ) : ℝ :=
   let j := PaperLib.Dynamics.activeEpoch (closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀) t
   zohStepSigma c₁ c₂ (closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀ j)
     (closedLoopEpochSigma c₁ c₂ δ₁ δ₂ σ₀ qc₀ j) (closedLoopEpochFlux c₁ c₂ δ₁ δ₂ σ₀ qc₀ j) t
@@ -162,7 +161,7 @@ theorem closedLoopSigma_def (c₁ c₂ δ₁ δ₂ σ₀ qc₀ : ℝ) : closedLo
       (closedLoopEpochFlux c₁ c₂ δ₁ δ₂ σ₀ qc₀
         (PaperLib.Dynamics.activeEpoch (closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀) t)) t := rfl
 /-- Global Zero-Order Hold actuator voltage input $U(t) \equiv U^*(t_j)$ on $[t_j, t_{j+1})$. -/
-noncomputable def closedLoopInput (c₁ c₂ δ₁ δ₂ σ₀ qc₀ t : ℝ) : ℝ :=
+@[expose] noncomputable def closedLoopInput (c₁ c₂ δ₁ δ₂ σ₀ qc₀ t : ℝ) : ℝ :=
   let j := PaperLib.Dynamics.activeEpoch (closedLoopSchedule c₁ c₂ δ₁ δ₂ σ₀ qc₀) t
   nominalControlVal c₁ c₂ (closedLoopEpochFlux c₁ c₂ δ₁ δ₂ σ₀ qc₀ j)
     (-closedLoopEpochFlux c₁ c₂ δ₁ δ₂ σ₀ qc₀ j + c₁ * closedLoopEpochSigma c₁ c₂ δ₁ δ₂ σ₀ qc₀ j)
@@ -605,7 +604,7 @@ end GlobalClosedLoopSchedule
 /-! ### 2. Actuator-CBF Lyapunov Function and Dissipation Inequality -/
 section ActuatorLyapunov
 /-- Auxiliary actuator-CBF Lyapunov functional $V_h = \frac{1}{2} h_3^2 + \frac{q}{2} h_1^2$. -/
-noncomputable def stefanActuatorLyapunov (q h₁ h₃ : ℝ) : ℝ :=
+@[expose] noncomputable def stefanActuatorLyapunov (q h₁ h₃ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * h₃ ^ 2 + (q / 2 : ℝ) * h₁ ^ 2
 theorem stefanActuatorLyapunov_def (q h₁ h₃ : ℝ) :
     stefanActuatorLyapunov q h₁ h₃ = (1 / 2 : ℝ) * h₃ ^ 2 + (q / 2 : ℝ) * h₁ ^ 2 := rfl

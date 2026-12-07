@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Biefel and Martin Schmidt,
    "On the Relation Between Affinely Adjustable Robust Linear Complementarity and Mixed-Integer
-   Linear Feasibility Problems", arXiv:2208.13445 (v2), https://arxiv.org/abs/2208.13445.
+   Linear Feasibility Problems", arXiv:2208.13445 (v3), https://arxiv.org/abs/2208.13445.
    Original paper copyright (c) 2022 Christian Biefel and Martin Schmidt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 This module formalizes Subsection 4.1 (*Positive Semidefinite $M$*) of Christian Biefel and Martin
 Schmidt, *"On the Relation Between Affinely Adjustable Robust Linear Complementarity and
-Mixed-Integer Linear Feasibility Problems"* (`arXiv:2208.13445v2`).
+Mixed-Integer Linear Feasibility Problems"* (`arXiv:2208.13445v3`).
 
 Following Cottle, Pang, and Stone (2009, Section 3.1), a matrix $M \in \mathbb{R}^{n \times n}$
 (not necessarily symmetric) is positive semidefinite when $x^\top M x \ge 0$ for all
@@ -95,7 +95,7 @@ solution set $\mathrm{SOL}(q, M)$.
 
 ## Source correspondence
 
-- `arXiv:2208.13445v2`, Subsection 4.1 (`remarks.tex`, lines 9–58):
+- `arXiv:2208.13445v3`, Subsection 4.1 (`remarks.tex`, lines 9–58):
   - `\label{eq:Cottle-a}` (`remarks.tex`, lines 18–24):
     `Papers.arxiv_2208_13445.mem_lcpSolSet_dotProduct_add_eq_zero`,
     `Papers.arxiv_2208_13445.PosSemidef.mem_lcpSolSet_dotProduct_add_eq_zero`.

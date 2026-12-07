@@ -58,7 +58,8 @@ This module formalizes the second component map $\vartheta_2 : \mathbb{C}^{T-1} 
 ## Main declarations
 
 * `radialKernel_pos`, `radialKernel_eq_regularizedGamma`, `fRadial_eq_paper_formula`,
-  `fRadial_ode`, `contDiff_radialKernel`, `contDiff_fRadial`, `contDiff_radialSqForward`,
+  `fRadial_ode`, `fRadial_ode_unique`, `fRadial_ode_unique_of_continuousAt`,
+  `contDiff_radialKernel`, `contDiff_fRadial`, `contDiff_radialSqForward`,
   `strictMonoOn_radialSqForward`, `radialSqInverse_radialSqForward`,
   `radialSqForward_radialSqInverse`, `contDiffOn_radialSqInverse`.
 * `euclidNormSq_vartheta2`, `vartheta2_mem_complexUnitBall`, `vartheta2Inv_vartheta2`,
@@ -73,12 +74,13 @@ This module formalizes the second component map $\vartheta_2 : \mathbb{C}^{T-1} 
 
 ## Source correspondence
 
-* Section 3.2 (Mapping $\vartheta_2$ and Remark): `fRadial_eq_paper_formula`,
+* Section 3.3 (Mapping $\vartheta_2$ and Remark 1): `fRadial_eq_paper_formula`,
   `map_vartheta2_properComplexGaussianMeasure`, `hasLaw_vartheta2_properComplexGaussian`,
   `lemma_pointsunitball`, `hasLaw_two_mul_norm_sq_properComplexGaussian`,
   `cdf_chiSquared_two_mul_nat`, `vartheta2_eq_chiSquared_cdf_smul`, `map_norm_sq_unitBallMeasure`,
   `integral_rpow_mul_exp_neg_eq_lowerIncompleteGamma`.
-* Appendix A: `fRadial_ode`, `absDet_fderiv_vartheta2`, `integral_vartheta2_mul_exp_neg_normSq`,
+* Appendix A: `fRadial_ode`, `fRadial_ode_unique`, `fRadial_ode_unique_of_continuousAt`,
+  `absDet_fderiv_vartheta2`, `integral_vartheta2_mul_exp_neg_normSq`,
   `map_vartheta2_properComplexGaussianMeasure`.
 
 ## Formalization Notes
@@ -420,6 +422,102 @@ theorem fRadial_ode {d : ℕ} (hd : 1 ≤ d) :
         (radialKernel_eq_regularizedGamma hd (sq_pos_of_pos ht)).2, hsum]
     rw [(fRadial_eq_paper_formula hd ht).2, hreg_eq]
     field_simp
+
+/-- **Appendix A ODE Uniqueness**: for `1 ≤ d`, `fRadial d` is the unique nonnegative solution on
+$(0, \infty)$ of the differential equation
+$f(t)^{2d-1}(f(t) + t f'(t)) = \frac{e^{-t^2}}{\Gamma(d+1)}$ satisfying
+$\lim_{t \to \infty} t f(t) = 1$. -/
+theorem fRadial_ode_unique {d : ℕ} (hd : 1 ≤ d) {f : ℝ → ℝ}
+    (hdiff : ∀ t > 0, DifferentiableAt ℝ f t)
+    (hnonneg : ∀ t > 0, 0 ≤ f t)
+    (hode : ∀ t > 0, f t ^ (2 * d - 1) * (f t + t * deriv f t) =
+      Real.exp (-t ^ 2) / Real.Gamma (d + 1))
+    (hlim : Tendsto (fun t : ℝ => t * f t) atTop (𝓝 1)) :
+    ∀ t > 0, f t = fRadial d t := by
+  let g : ℝ → ℝ := fun t => (t * f t) ^ (2 * d)
+  let g₀ : ℝ → ℝ := fun t => (t * fRadial d t) ^ (2 * d)
+  have hderiv_diff :
+      ∀ t ∈ Ioi (0 : ℝ), fderivWithin ℝ (fun x => g x - g₀ x) (Ioi (0 : ℝ)) t = 0 := by
+    intro t ht
+    have ht0 : 0 < t := ht
+    have hf_d : HasDerivAt f (deriv f t) t := (hdiff t ht0).hasDerivAt
+    have hf0_d : HasDerivAt (fRadial d) (deriv (fRadial d) t) t :=
+      ((contDiff_fRadial hd).differentiable (by simp) t).hasDerivAt
+    have hprod_f : HasDerivAt (fun x : ℝ => x * f x) (1 * f t + t * deriv f t) t :=
+      (hasDerivAt_id t).mul hf_d
+    have hprod_f0 : HasDerivAt (fun x : ℝ => x * fRadial d x)
+        (1 * fRadial d t + t * deriv (fRadial d) t) t :=
+      (hasDerivAt_id t).mul hf0_d
+    have hg_d : HasDerivAt g
+        ((2 * d : ℕ) * (t * f t) ^ (2 * d - 1) * (1 * f t + t * deriv f t)) t :=
+      (hasDerivAt_pow (2 * d) (t * f t)).comp t hprod_f
+    have hg0_d : HasDerivAt g₀
+        ((2 * d : ℕ) * (t * fRadial d t) ^ (2 * d - 1) *
+          (1 * fRadial d t + t * deriv (fRadial d) t)) t :=
+      (hasDerivAt_pow (2 * d) (t * fRadial d t)).comp t hprod_f0
+    have hval_f : (2 * d : ℕ) * (t * f t) ^ (2 * d - 1) * (1 * f t + t * deriv f t) =
+        (2 * d : ℕ) * t ^ (2 * d - 1) * (Real.exp (-t ^ 2) / Real.Gamma (d + 1)) := by
+      rw [mul_pow, ← hode t ht0]
+      ring
+    have hval_f0 : (2 * d : ℕ) * (t * fRadial d t) ^ (2 * d - 1) *
+          (1 * fRadial d t + t * deriv (fRadial d) t) =
+        (2 * d : ℕ) * t ^ (2 * d - 1) * (Real.exp (-t ^ 2) / Real.Gamma (d + 1)) := by
+      rw [mul_pow, ← (fRadial_ode hd).1 t]
+      ring
+    have hsub : HasDerivAt (fun x => g x - g₀ x) 0 t := by
+      have hsub' := hg_d.sub hg0_d
+      rw [hval_f, hval_f0, sub_self] at hsub'
+      exact hsub'
+    simpa using (hsub.hasFDerivAt.hasFDerivWithinAt).fderivWithin (isOpen_Ioi.uniqueDiffWithinAt ht)
+  have hconst : ∀ ⦃x⦄, x ∈ Ioi (0 : ℝ) → ∀ ⦃y⦄, y ∈ Ioi (0 : ℝ) →
+      (g x - g₀ x) = (g y - g₀ y) :=
+    fun x hx y hy => (convex_Ioi (0 : ℝ)).is_const_of_fderivWithin_eq_zero
+      (fun t ht => by
+        have ht0 : 0 < t := ht
+        exact (((hasDerivAt_id t).mul (hdiff t ht0).hasDerivAt).pow (2 * d)).sub
+          (((hasDerivAt_id t).mul
+            (((contDiff_fRadial hd).differentiable (by simp) t).hasDerivAt)).pow (2 * d))
+          |>.differentiableAt.differentiableWithinAt)
+      hderiv_diff hx hy
+  have hlim_diff : Tendsto (fun t : ℝ => g t - g₀ t) atTop (𝓝 0) := by
+    have hg_lim : Tendsto g atTop (𝓝 ((1 : ℝ) ^ (2 * d))) := hlim.pow (2 * d)
+    have hg0_lim : Tendsto g₀ atTop (𝓝 ((1 : ℝ) ^ (2 * d))) := (fRadial_ode hd).2.pow (2 * d)
+    simpa using hg_lim.sub hg0_lim
+  intro t ht
+  have hconst_ev : ∀ᶠ y in atTop, g t - g₀ t = g y - g₀ y := by
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
+    exact hconst ht hy
+  have hdiff_zero : g t - g₀ t = 0 :=
+    tendsto_nhds_unique (tendsto_const_nhds.congr' hconst_ev) hlim_diff
+  have hpow_eq : (t * f t) ^ (2 * d) = (t * fRadial d t) ^ (2 * d) := sub_eq_zero.mp hdiff_zero
+  have hf0_nonneg : 0 ≤ fRadial d t := by
+    rw [fRadial_def]
+    exact Real.rpow_nonneg (radialKernel_pos hd (t ^ 2)).le _
+  have hprod_eq : t * f t = t * fRadial d t := by
+    exact (pow_left_inj₀ (mul_nonneg ht.le (hnonneg t ht)) (mul_nonneg ht.le hf0_nonneg)
+      (by omega : 2 * d ≠ 0)).mp hpow_eq
+  exact mul_left_cancel₀ ht.ne' hprod_eq
+
+/-- **Appendix A ODE Uniqueness (up to $t = 0$)**: if in addition `f` is continuous at `0`,
+then `f t = fRadial d t` for all `t ≥ 0`. -/
+theorem fRadial_ode_unique_of_continuousAt {d : ℕ} (hd : 1 ≤ d) {f : ℝ → ℝ}
+    (hcont0 : ContinuousAt f 0)
+    (hdiff : ∀ t > 0, DifferentiableAt ℝ f t)
+    (hnonneg : ∀ t > 0, 0 ≤ f t)
+    (hode : ∀ t > 0, f t ^ (2 * d - 1) * (f t + t * deriv f t) =
+      Real.exp (-t ^ 2) / Real.Gamma (d + 1))
+    (hlim : Tendsto (fun t : ℝ => t * f t) atTop (𝓝 1)) :
+    ∀ t ≥ 0, f t = fRadial d t := by
+  intro t ht
+  rcases eq_or_lt_of_le ht with rfl | ht_pos
+  · have hlim_f : Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 (f 0)) := hcont0.tendsto.mono_left nhdsWithin_le_nhds
+    have hlim_f0 : Tendsto (fRadial d) (𝓝[>] (0 : ℝ)) (𝓝 (fRadial d 0)) :=
+      (contDiff_fRadial hd).continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    have hev : f =ᶠ[𝓝[>] (0 : ℝ)] fRadial d := by
+      filter_upwards [self_mem_nhdsWithin] with x hx
+      exact fRadial_ode_unique hd hdiff hnonneg hode hlim x hx
+    exact tendsto_nhds_unique (hlim_f.congr' hev) hlim_f0
+  · exact fRadial_ode_unique hd hdiff hnonneg hode hlim t ht_pos
 
 /-- For `1 ≤ d`, `radialSqForward d` is smooth ($C^\infty$) on $\mathbb{R}$. -/
 theorem contDiff_radialSqForward {d : ℕ} (hd : 1 ≤ d) :

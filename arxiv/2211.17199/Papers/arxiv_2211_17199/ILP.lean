@@ -15,10 +15,10 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
-# Integer Linear Program Formulation `ILP-AG-MaxSA-MRM` (Section 6.2 / Appendix B.2)
+# Integer Linear Program Formulation `ILP-AG-MaxSA-MRM` (Section 5.2 / Appendix B.2)
 
 Formalizes the integer linear program `ILP-AG-MaxSA-MRM` (also referred to as `ILP-MaxSA-AG-MRM`)
-presented in Section 6.2(a) (`main.tex:1412-1420`) and Appendix B.2 (`main.tex:2587-2796`) of
+presented in Section 5.2(a) (`main.tex:1412-1420`) and Appendix B.2 (`main.tex:2587-2796`) of
 Trabelsi, Adiga, Kraus, Ravi, and Rosenkrantz (*Resource Sharing Through Multi-Round Matchings*).
 
 ## Main definitions
@@ -81,7 +81,8 @@ structure ILPFeasible (G : AGInstance) (sol : ILPAssignment G) : Prop where
   /-- `s_i ∈ {0, 1}` (`main.tex:2780`). -/
   s_binary : ∀ i : Fin G.n, sol.s i = 0 ∨ sol.s i = 1
   /-- Per-agent budget constraint `∑_t ψ_i^t w_i^t ≤ β_i` (`main.tex:2705-2706`). -/
-  budget_le : ∀ i : Fin G.n, ∑ t : Fin (G.numLabels i), G.cost i t * sol.w i t ≤ G.budget i
+  budget_le : ∀ i : Fin G.n,
+    ∑ t : Fin (G.numLabels i), G.cost i t * (sol.w i t : ℝ) ≤ G.budget i
   /-- Hard-infeasible edges (`(i, j) ∉ E_R`) cannot enter the compatibility graph
   (`main.tex:2632-2636`). -/
   hard_edge_zero : ∀ (i : Fin G.n) (j : Fin G.m), G.edgeInGR (i, j) = false → sol.z i j = 0
@@ -213,10 +214,11 @@ theorem ilp_agMaxSAMRM_iff (G : AGInstance) (hreq : ∀ i : Fin G.n, 1 ≤ G.req
       · intro i; dsimp only [sol]; split_ifs <;> simp
       · intro i
         have hsum :
-            (∑ t : Fin (G.numLabels i), G.cost i t * sol.w i t) = G.removalCost i (C i) := by
+            (∑ t : Fin (G.numLabels i), G.cost i t * (sol.w i t : ℝ)) = G.removalCost i (C i) := by
           rw [AGInstance.removalCost_eq_sum]
           dsimp only [sol]
-          simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_mem, Finset.univ_inter]
+          simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero, mul_ite, mul_one, mul_zero,
+            Finset.sum_ite_mem, Finset.univ_inter]
         rw [hsum]; exact (AGInstance.isValidAdvice_iff G C).1 hC i
       · intro i j hfalse
         dsimp only [sol]
@@ -335,10 +337,11 @@ theorem ilp_agMaxSAMRM_iff (G : AGInstance) (hreq : ∀ i : Fin G.n, 1 ≤ G.req
     have hC : G.IsValidAdvice C := by
       rw [AGInstance.isValidAdvice_iff]
       intro i
-      have hsum : G.removalCost i (C i) = ∑ t : Fin (G.numLabels i), G.cost i t * sol.w i t := by
+      have hsum :
+          G.removalCost i (C i) = ∑ t : Fin (G.numLabels i), G.cost i t * (sol.w i t : ℝ) := by
         rw [AGInstance.removalCost_eq_sum]
         have hterm : ∀ t : Fin (G.numLabels i),
-            G.cost i t * sol.w i t = if t ∈ C i then G.cost i t else 0 := fun t => by
+            G.cost i t * (sol.w i t : ℝ) = if t ∈ C i then G.cost i t else 0 := fun t => by
           rcases hF.w_binary i t with hw | hw <;> simp [C, hw]
         simp_rw [hterm, Finset.sum_ite_mem, Finset.univ_inter]
       rw [hsum]; exact hF.budget_le i

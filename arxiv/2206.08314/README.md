@@ -1,5 +1,7 @@
 # On Local Existence of Solutions for Nonlinear Systems of Cauchy-Riemann Operator of Any Order in the Plane
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Yifei Pan, *On local existence of solutions for nonlinear systems of Cauchy-Riemann operator of any order in the plane* (`arXiv:2206.08314v1`).
 
 ## Summary & Scope

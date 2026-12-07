@@ -36,7 +36,7 @@ Formalizes the entropy lower bound of Section 5:
 * Discrete multivariate derivatives `shiftMvPoly`, `diffMvPoly`, `iterDiff`, their degree-drop
   properties, and a Möbius-inversion constantness criterion on linear extensions over `𝔽₂`.
 * ZMod-2 pivot-coordinate extraction for linearly independent `BitString n` bases.
-* `theorem_3_main`: the local Cohen-Tal theorem (any degree-`r` polynomial with `r ≠ 1`,
+* `theorem_3_main`: the local Cohen-Tal theorem (any degree-`≤ r` polynomial with `1 ≤ d`, `2 ≤ r`,
   `r ≤ c log n`, `d ≤ 2 ^ √(log n)` is constant on a `d`-local affine subspace of dimension
   `k ≥ C r (d n log n)^(1/r)`), plus `theorem_3_counterexample_r_eq_one` for `r = 1`.
 * `theorem_1_2_repaired` and `theorem_1_2_counterexample_r_eq_one`: the corresponding lower bound
@@ -852,8 +852,64 @@ private theorem theorem_3_core {n r d : ℕ} (hd : 1 ≤ d) (hr : 2 ≤ r)
         rw [hconst, Finset.sum_const, smul_eq_mul, mul_comm, hcard_sub t]
       have hdeg_lt_Good : cumulativeDegree F < #Good :=
         hsum_deg_le.trans_lt ((hdeg_lt_half m hm_lt).trans_le hGood_ge)
-      obtain ⟨z_sub, hz_sub_ne, hz_sub_sol, hz_sub_wt⟩ :=
-        theorem_4_repaired hGood_pos F hF_0 hdeg_lt_Good
+      obtain ⟨z_sub, hz_sub_ne, hz_sub_sol, hz_sub_wt_step⟩ :
+          ∃ z_sub : BitString #Good, z_sub ≠ 0 ∧ IsCommonSolution F z_sub ∧
+            (hammingWeight z_sub : ℝ) ≤ wStep m := by
+        by_cases hD0 : cumulativeDegree F = 0
+        · refine ⟨fun j => j == ⟨0, hGood_pos⟩, ?_, fun T => ?_, ?_⟩
+          · intro hz0
+            have := congrFun hz0 ⟨0, hGood_pos⟩
+            simp at this
+          · have hFT0 : (F T).totalDegree = 0 := by
+              have hle := Finset.single_le_sum (f := fun U => (F U).totalDegree)
+                (fun _ _ => Nat.zero_le _) (Finset.mem_univ T)
+              rw [cumulativeDegree_eq_sum] at hD0
+              omega
+            have hc := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hFT0
+            have hc0 : (F T).coeff 0 = 0 := by
+              have := hF_0 T
+              rwa [evalZMod_eq_eval, hc, MvPolynomial.eval_C] at this
+            rw [evalZMod_eq_eval, hc, MvPolynomial.eval_C, hc0]
+          · have hfilt :
+                (Finset.univ.filter fun j : Fin #Good =>
+                  (j == ⟨0, hGood_pos⟩) = true) = {⟨0, hGood_pos⟩} := by
+              ext j
+              rw [Finset.mem_filter, Finset.mem_singleton, and_iff_right (Finset.mem_univ _),
+                beq_iff_eq]
+            have hw1 : hammingWeight (fun j : Fin #Good => j == ⟨0, hGood_pos⟩) = 1 := by
+              rw [hammingWeight_eq_card, hfilt, Finset.card_singleton]
+            rw [hw1, Nat.cast_one]
+            dsimp only [wStep]
+            have hL0 : 0 ≤ L := hLpos.le
+            have hden_pos : 0 < (r : ℝ) + L / (2 * r) := by positivity
+            have hterm2_nn : 0 ≤ 2 * (lbDegSum m r : ℝ) / ((r : ℝ) + L / (2 * r)) := by
+              positivity
+            linarith [show (0 : ℝ) ≤ 24 * (lbNonlinDegSum m r : ℝ) by positivity]
+        · have hD1 : 1 ≤ cumulativeDegree F := Nat.one_le_iff_ne_zero.mpr hD0
+          obtain ⟨z_sub, hz_sub_ne, hz_sub_sol, hz_sub_wt⟩ :=
+            theorem_4_repaired hGood_pos F hF_0 hdeg_lt_Good hD1
+          refine ⟨z_sub, hz_sub_ne, hz_sub_sol, hz_sub_wt.trans ?_⟩
+          dsimp only [wStep]
+          have hnonlinR : (nonlinearDegree F : ℝ) ≤ lbNonlinDegSum m r := by
+            exact_mod_cast hsum_nonlin_le
+          have hdegR : (cumulativeDegree F : ℝ) ≤ lbDegSum m r := by exact_mod_cast hsum_deg_le
+          have hterm2 : 2 * (cumulativeDegree F : ℝ) /
+              Real.logb 2 ((#Good : ℝ) / cumulativeDegree F) ≤
+              2 * (lbDegSum m r : ℝ) / ((r : ℝ) + L / (2 * r)) := by
+            have hlog_pos_ref : 0 < (r : ℝ) + L / (2 * r) := by positivity
+            have hD_pos : (0 : ℝ) < cumulativeDegree F := by exact_mod_cast hD1
+            have hD'_pos : (0 : ℝ) < lbDegSum m r := by
+              have : 0 < lbDegSum m r := Nat.pos_of_ne_zero fun h =>
+                hD0 (Nat.eq_zero_of_le_zero (h ▸ hsum_deg_le))
+              exact_mod_cast this
+            have hn2_le_G : ((n / 2 : ℕ) : ℝ) ≤ #Good := by exact_mod_cast hGood_ge
+            have hNpos : 1 < ((n / 2 : ℕ) : ℝ) / lbDegSum m r :=
+              (one_lt_div hD'_pos).mpr (by exact_mod_cast hdeg_lt_half m hm_lt)
+            have hratio_mono := two_mul_ratio_mono hD_pos hdegR hn2_le_G hNpos
+            refine hratio_mono.trans ?_
+            have hlog_step := hlog_lb m hm_lt
+            exact div_le_div_of_nonneg_left (by positivity) hlog_pos_ref hlog_step
+          linarith
       let z : BitString n := fun i => if h : i ∈ Good then z_sub (eG.symm ⟨i, h⟩) else false
       have hz_ne : z ≠ 0 := by
         intro hz0
@@ -895,33 +951,7 @@ private theorem theorem_3_core {n r d : ℕ} (hd : 1 ≤ d) (hr : 2 ≤ r)
           · simp
       have hz_wt_ub : (hammingWeight z : ℝ) ≤ wStep m := by
         rw [hz_wt_eq]
-        refine hz_sub_wt.trans ?_
-        dsimp only [wStep]
-        have hnonlinR : (nonlinearDegree F : ℝ) ≤ lbNonlinDegSum m r := by
-          exact_mod_cast hsum_nonlin_le
-        have hdegR : (cumulativeDegree F : ℝ) ≤ lbDegSum m r := by exact_mod_cast hsum_deg_le
-        have hterm2 : 2 * (cumulativeDegree F : ℝ) /
-            Real.logb 2 ((#Good : ℝ) / cumulativeDegree F) ≤
-            2 * (lbDegSum m r : ℝ) / ((r : ℝ) + L / (2 * r)) := by
-          have hlog_pos_ref : 0 < (r : ℝ) + L / (2 * r) := by positivity
-          by_cases hD0 : cumulativeDegree F = 0
-          · rw [hD0]
-            simp only [Nat.cast_zero, mul_zero, div_zero, zero_div]
-            positivity
-          · have hD_pos : (0 : ℝ) < cumulativeDegree F := by
-              exact_mod_cast Nat.one_le_iff_ne_zero.mpr hD0
-            have hD'_pos : (0 : ℝ) < lbDegSum m r := by
-              have : 0 < lbDegSum m r := Nat.pos_of_ne_zero fun h =>
-                hD0 (Nat.eq_zero_of_le_zero (h ▸ hsum_deg_le))
-              exact_mod_cast this
-            have hn2_le_G : ((n / 2 : ℕ) : ℝ) ≤ #Good := by exact_mod_cast hGood_ge
-            have hNpos : 1 < ((n / 2 : ℕ) : ℝ) / lbDegSum m r :=
-              (one_lt_div hD'_pos).mpr (by exact_mod_cast hdeg_lt_half m hm_lt)
-            have hratio_mono := two_mul_ratio_mono hD_pos hdegR hn2_le_G hNpos
-            refine hratio_mono.trans ?_
-            have hlog_step := hlog_lb m hm_lt
-            exact div_le_div_of_nonneg_left (by positivity) hlog_pos_ref hlog_step
-        linarith
+        exact hz_sub_wt_step
       have hz_diff : ∀ T : Finset (Fin m), #T ≤ f.totalDegree - 1 →
           evalZMod (iterDiff v T f) (0 + z) = evalZMod (iterDiff v T f) 0 := by
         intro T hT
@@ -1028,11 +1058,12 @@ private theorem theorem_3_core {n r d : ℕ} (hd : 1 ≤ d) (hr : 2 ≤ r)
     have hev := hv_const c
     simp only [polyEval_eq_decide, hev]
 
-/-- **Theorem 3 (Main, Repaired for `r ≠ 1`)**: Any polynomial `f : MvPolynomial (Fin n) (ZMod 2)`
-of degree `≤ r` with `r = 0 ∨ 2 ≤ r`, `r ≤ lbc * log₂ n`, and `d ≤ 2 ^ √(log₂ n)` is constant on a
-`d`-local affine subspace `A` of dimension `k ≥ lbC * r * (d * n * log₂ n)^(1/r)`.
-See `theorem_3_counterexample_r_eq_one` for the `r = 1` impossibility witness. -/
-theorem theorem_3_main {n r d : ℕ} (hr_ne : r ≠ 1)
+/-- **Theorem 3 (Main, Repaired for `1 ≤ d`, `2 ≤ r`)**: Any polynomial
+`f : MvPolynomial (Fin n) (ZMod 2)` of degree `≤ r` with `1 ≤ d`, `2 ≤ r`, `r ≤ lbc * log₂ n`,
+and `d ≤ 2 ^ √(log₂ n)` is constant on a `d`-local affine subspace `A` of dimension
+`k ≥ lbC * r * (d * n * log₂ n)^(1/r)`. See `theorem_3_counterexample_r_eq_one` for the `r = 1`
+impossibility witness. -/
+theorem theorem_3_main {n r d : ℕ} (hd : 1 ≤ d) (hr : 2 ≤ r)
     (hr_ub : (r : ℝ) ≤ lbc * Real.logb 2 n)
     (hd_ub : (d : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 n))
     (f : MvPolynomial (Fin n) (ZMod 2)) (hf : f.totalDegree ≤ r) :
@@ -1040,39 +1071,13 @@ theorem theorem_3_main {n r d : ℕ} (hr_ne : r ≠ 1)
       IsLocalSubspace d k A ∧
       (lbC * (r : ℝ) * ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k) ∧
       ∃ c : Bool, ∀ x ∈ A, polyEval f x = c := by
-  by_cases hr0 : r = 0
-  · subst hr0
-    refine ⟨0, AffineSubspace.mk' 0 ⊥,
-      ⟨⟨0, AffineSubspace.self_mem_mk' 0 _⟩, Fin.elim0, linearIndependent_empty_type,
-        by simp, fun i => by simp⟩,
-      by simp, polyEval f 0, fun x hx => ?_⟩
-    have hx0 : x = 0 := by
-      have : x -ᵥ (0 : BitString n) ∈ (⊥ : Submodule Bool (BitString n)) := by
-        simpa [AffineSubspace.mem_mk'] using hx
-      simpa [vsub_eq_sub, sub_eq_zero] using this
-    rw [hx0]
-  have hr2 : 2 ≤ r := by omega
-  by_cases hd0 : d = 0
-  · subst hd0
-    refine ⟨0, AffineSubspace.mk' 0 ⊥,
-      ⟨⟨0, AffineSubspace.self_mem_mk' 0 _⟩, Fin.elim0, linearIndependent_empty_type,
-        by simp, fun i => by simp⟩,
-      ?_, polyEval f 0, fun x hx => ?_⟩
-    · have hrpos : (1 : ℝ) / r ≠ 0 := by positivity
-      rw [Nat.cast_zero, zero_mul, zero_mul, Real.zero_rpow hrpos, mul_zero]
-    · have hx0 : x = 0 := by
-        have : x -ᵥ (0 : BitString n) ∈ (⊥ : Submodule Bool (BitString n)) := by
-          simpa [AffineSubspace.mem_mk'] using hx
-        simpa [vsub_eq_sub, sub_eq_zero] using this
-      rw [hx0]
-  have hd1 : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr hd0
-  obtain ⟨A, hA_loc, c, hc⟩ := theorem_3_core hd1 hr2 hr_ub hd_ub f hf
+  obtain ⟨A, hA_loc, c, hc⟩ := theorem_3_core hd hr hr_ub hd_ub f hf
   exact ⟨lbDim n r d, A, hA_loc, Nat.le_ceil _, c, hc⟩
 
-/-- **Theorem 1.2 (Repaired for `r ≠ 1`)**: Every polynomial of degree `≤ r` (`r = 0 ∨ 2 ≤ r`,
-`r ≤ lbc * log₂ n`, `d ≤ 2 ^ √(log₂ n)`) is constant on the support of a `d`-local source `X` with
-min-entropy `k ≥ lbC * r * (d * n * log₂ n)^(1/r)`. -/
-theorem theorem_1_2_repaired {n r d : ℕ} (hr_ne : r ≠ 1)
+/-- **Theorem 1.2 (Repaired for `1 ≤ d`, `2 ≤ r`)**: Every polynomial of degree `≤ r`
+(`1 ≤ d`, `2 ≤ r`, `r ≤ lbc * log₂ n`, `d ≤ 2 ^ √(log₂ n)`) is constant on the support of a
+`d`-local source `X` with min-entropy `k ≥ lbC * r * (d * n * log₂ n)^(1/r)`. -/
+theorem theorem_1_2_repaired {n r d : ℕ} (hd : 1 ≤ d) (hr : 2 ≤ r)
     (hr_ub : (r : ℝ) ≤ lbc * Real.logb 2 n)
     (hd_ub : (d : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 n))
     (f : MvPolynomial (Fin n) (ZMod 2)) (hf : f.totalDegree ≤ r) :
@@ -1080,7 +1085,7 @@ theorem theorem_1_2_repaired {n r d : ℕ} (hr_ne : r ≠ 1)
       IsLocalSource d X ∧
       lbC * (r : ℝ) * ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ minEntropy X ∧
       ∃ c : Bool, ∀ x ∈ X.support, polyEval f x = c := by
-  obtain ⟨k, A, hA_loc, hk_lb, c, hc⟩ := theorem_3_main hr_ne hr_ub hd_ub f hf
+  obtain ⟨k, A, hA_loc, hk_lb, c, hc⟩ := theorem_3_main hd hr hr_ub hd_ub f hf
   have hAne := hA_loc.1
   let X := uniformAffine A hAne
   have hX_locAff : IsLocalAffineSource d k X := ⟨A, hAne, hA_loc, rfl⟩

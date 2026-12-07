@@ -55,7 +55,7 @@ building on `Papers.«arxiv-2206.00914».GeneralisedFTLCutoff`:
 
 ## Source correspondence
 
-- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v1`), Section 4:
+- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v2`), Section 4:
   `eq:Q_tilde.weak`, `eq:Vlasov.strong`, `eq:kinetic.strong.eps-2nd.ord-s`, `eq:int.s^2Q`,
   `eq:feps-balance.laws-s`, `eq:generalised_ARZ`.
 

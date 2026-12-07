@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seokhwan Choi, Hanpil Kang, Dongjae Lim,
    "Simple deterministic O(n log n) algorithm finding a solution of Erd\H{o}s-Ginzburg-Ziv
-   theorem", arXiv:2208.07728 (v1), https://arxiv.org/abs/2208.07728. Original paper copyright
+   theorem", arXiv:2208.07728 (v2), https://arxiv.org/abs/2208.07728. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the binary-search boundary subroutine `Find_t` (Procedure 1) and its
 correctness and $\mathcal{O}(\log p)$ time complexity (Theorem 4) from Subsection 2.1 of
 Seokhwan Choi, Hanpil Kang, and Dongjae Lim, *"Simple deterministic $\mathcal{O}(n \log n)$
-algorithm finding a solution of Erdős-Ginzburg-Ziv theorem"* (`arXiv:2208.07728v1`,
+algorithm finding a solution of Erdős-Ginzburg-Ziv theorem"* (`arXiv:2208.07728v2`,
 `egz.tex`, lines 190–241).
 
 ## Main declarations

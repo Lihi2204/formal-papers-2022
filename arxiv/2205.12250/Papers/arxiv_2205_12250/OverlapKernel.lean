@@ -54,7 +54,7 @@ and low-degree polynomial annihilation under antisymmetrization in Lean with sta
 ## Source correspondence
 
 Sections 2, 5 (`lem:polynomial`, `\eqref{slater}`, `\eqref{AeAe}`, `\eqref{defB}`), and 6 of
-`arXiv:2205.12250v1`.
+`arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

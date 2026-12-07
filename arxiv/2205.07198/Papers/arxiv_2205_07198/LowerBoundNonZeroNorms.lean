@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 Establishes the Section 3 lifespan time-scaling inequalities, weighted norm additivity bounds for
 the Duhamel operators `duhamelOp`, `duhamelDt`, and `duhamelDx`, lightcone preservation for
 power-weighted functions, and the uniform `3 M ε` norm bounds along the global Picard iterates
-`(uSeq, wSeq, uxSeq, wxSeq)` of `arXiv:2205.07198v3`, under standard Lean axioms.
+`(uSeq, wSeq, uxSeq, wxSeq)` of `arXiv:2205.07198v4`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ power-weighted functions, and the uniform `3 M ε` norm bounds along the global 
 ## Source correspondence
 
 - Section 3 (`Proof of Theorem \ref{thm:lower-bound_non-zero}`, lines 671–830) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

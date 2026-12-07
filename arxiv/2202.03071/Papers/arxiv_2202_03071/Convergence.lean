@@ -12,11 +12,12 @@ module
 
 public import PaperLib.Analysis.Matrix.StiefelQR
 public import PaperLib.Optimization.RiemannianGradient.StiefelSubgradient
-public import Papers.arxiv_2202_03071.Reformulation
 public import Papers.arxiv_2202_03071.Subgradient
 
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
+import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Papers.arxiv_2202_03071.Reformulation
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 /-!
@@ -36,9 +37,11 @@ Viet Anh Nguyen, "Distributionally Robust Fair Principal Components via Geodesic
   `rgdIterateSeq_mem_polar`, and `rgdIterateSeq_mem_qr`.
 * Theorem 4.3 (`thm:convergence`): Moreau envelope boundedness below
   `bddBelow_stiefelMoreauEnvelope_complementObj`, general retraction convergence
-  `rgd_convergence_of_hasStiefelRetractionBounds` (and `Finset.inf'` form), and explicit
-  instantiations `rgd_convergence_polar` (rate constant `2 L^3 (L + 1)`) and
-  `rgd_convergence_qr` (rate constant `32 L^4 + 8 L^3`).
+  `rgd_convergence_of_hasStiefelRetractionBounds` (and `Finset.inf'` form), explicit
+  instantiations `rgd_convergence_polar` (rate constant `2 L_eff^3 (L_eff + 1)`) and
+  `rgd_convergence_qr` (rate constant `32 L_eff^4 + 8 L_eff^3`), where `L_eff = 3 L`, and
+  counterexample `euclideanSubgrad_norm_complementLipConst_counterexample` showing `‖∇F(U)‖_F`
+  can exceed `L` (`4 > 2` even for `M_b = I_2`).
 * Intended-domain joint non-vacuity witness `joint_nonvacuity_witness` on `Fin 3 × Fin 2` (`d = 3`,
   `k = 1`, `d - k = 2`) with distinct non-diagonal positive definite subgroup second-moment
   matrices, linking `droInnerVal`, `complementObj`, and Theorem 4.3 for all `τ : ℕ`.
@@ -57,7 +60,8 @@ Viet Anh Nguyen, "Distributionally Robust Fair Principal Components via Geodesic
 * `Papers.arxiv_2202_03071.rgd_convergence_of_hasStiefelRetractionBounds`,
   `Papers.arxiv_2202_03071.rgd_convergence_of_hasStiefelRetractionBounds_inf_le`,
   `Papers.arxiv_2202_03071.rgd_convergence_polar`,
-  `Papers.arxiv_2202_03071.rgd_convergence_qr`.
+  `Papers.arxiv_2202_03071.rgd_convergence_qr`,
+  `Papers.arxiv_2202_03071.euclideanSubgrad_norm_complementLipConst_counterexample`.
 * `Papers.arxiv_2202_03071.joint_nonvacuity_witness`.
 
 ## Source correspondence
@@ -73,7 +77,8 @@ Viet Anh Nguyen, "Distributionally Robust Fair Principal Components via Geodesic
   `sInf_stiefelMoreauEnvelope_complementObj_le`,
   `rgd_convergence_of_hasStiefelRetractionBounds`,
   `rgd_convergence_of_hasStiefelRetractionBounds_inf_le`,
-  `rgd_convergence_polar`, `rgd_convergence_qr`.
+  `rgd_convergence_polar`, `rgd_convergence_qr`,
+  `euclideanSubgrad_norm_complementLipConst_counterexample`.
 -/
 
 public section
@@ -620,6 +625,94 @@ theorem rgd_convergence_qr {d k : ℕ} (hkd : k < d) (p : Fin 2 → ℝ)
   have hconst : 2 * (4 : ℝ) ^ 2 * L_eff ^ 4 + 2 * (2 : ℝ) ^ 2 * L_eff ^ 3 =
       32 * L_eff ^ 4 + 8 * L_eff ^ 3 := by ring
   rwa [hconst] at hle
+
+/-- **Counterexample to using `L = complementLipConst` in Theorem 4.3 (`thm:convergence`)**:
+on `d = 2`, `k = 1` with `p = fun _ ↦ 1 / 2`, `M = fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℝ)`,
+`eps = fun _ ↦ 1`, `lam = 0`, and `U = !![1; 0] ∈ stiefelMatrixSet (Fin 2) (Fin 1)`, all
+standing and convex-regime hypotheses (`0 < p b`, `∑ b, p b = 1`, `(M b).PosDef`, `0 ≤ eps b`,
+`0 ≤ lam ≤ p b`) hold while `complementLipConst ... = 2 < 4 = ‖euclideanSubgrad ... U‖`. -/
+theorem euclideanSubgrad_norm_complementLipConst_counterexample :
+    let p : Fin 2 → ℝ := fun _ ↦ 1 / 2
+    let M : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
+    let eps : Fin 2 → ℝ := fun _ ↦ 1
+    let lam : ℝ := 0
+    let U : Matrix (Fin 2) (Fin (2 - 1)) ℝ := Matrix.of fun i _ ↦ if i = 0 then (1 : ℝ) else 0
+    (∀ b : Fin 2, 0 < p b) ∧
+      ∑ b : Fin 2, p b = 1 ∧
+      (∀ b : Fin 2, (M b).PosDef) ∧
+      (∀ b : Fin 2, 0 ≤ eps b) ∧
+      0 ≤ lam ∧
+      (∀ b : Fin 2, lam ≤ p b) ∧
+      U ∈ Matrix.stiefelMatrixSet (Fin 2) (Fin (2 - 1)) ∧
+      let hM : ∀ b : Fin 2, (M b).IsHermitian := fun _ ↦ Matrix.isHermitian_one
+      complementLipConst (by decide : 0 < 2) 1 p M eps lam hM <
+        ‖euclideanSubgrad p M eps lam U‖ := by
+  intro p M eps lam U
+  have hp_pos : ∀ b : Fin 2, 0 < p b := fun _ ↦ by norm_num
+  have hp_sum : ∑ b : Fin 2, p b = 1 := by simp [p]
+  have hM_pd : ∀ b : Fin 2, (M b).PosDef := fun _ ↦ Matrix.PosDef.one
+  have heps : ∀ b : Fin 2, 0 ≤ eps b := fun _ ↦ by norm_num
+  have hlam_nn : 0 ≤ lam := le_rfl
+  have hlam_le : ∀ b : Fin 2, lam ≤ p b := fun _ ↦ by dsimp [lam, p]; norm_num
+  have hU : U ∈ Matrix.stiefelMatrixSet (Fin 2) (Fin (2 - 1)) := by
+    rw [Matrix.mem_stiefelMatrixSet_iff, Matrix.isOrthonormalCols_iff]
+    ext i j
+    fin_cases i; fin_cases j
+    simp [U, Matrix.mul_apply]
+  have hinner : ⟪U * Uᵀ, (1 : Matrix (Fin 2) (Fin 2) ℝ)⟫ = 1 := by
+    rw [Matrix.frobenius_inner_eq_trace_conjTranspose_mul, Matrix.mul_one,
+      Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.transpose_mul,
+      Matrix.transpose_transpose, Matrix.trace_mul_comm]
+    have hUtU : Uᵀ * U = 1 :=
+      Matrix.isOrthonormalCols_iff.mp (Matrix.mem_stiefelMatrixSet_iff.mp hU)
+    rw [hUtU, Matrix.trace_one]
+    norm_num
+  have hgrad_norm : ‖euclideanSubgrad p M eps lam U‖ = 4 := by
+    have hnorm_U : ‖U‖ = 1 := by
+      rw [Matrix.frobenius_norm_of_mem_stiefelMatrixSet hU]
+      norm_num
+    have hgrad_eq : euclideanSubgrad p M eps lam U = (4 : ℝ) • U := by
+      rw [euclideanSubgrad_apply]
+      set a := activeBranch p M eps lam U
+      have hC_one : (p a + lam) • M a + (p (1 - a) - lam) • M (1 - a) = 1 := by
+        dsimp only [p, M, lam]
+        rw [add_zero, sub_zero, ← add_smul]
+        norm_num
+      dsimp only [p, M, eps, lam]
+      rw [hC_one, Matrix.one_mul, hinner, Real.sqrt_one]
+      have hc : (2 * |(1 / 2 : ℝ) + 0| * 1) / 1 = 1 := by norm_num
+      have hd : (2 * |(1 / 2 : ℝ) - 0| * 1) / 1 = 1 := by norm_num
+      rw [hc, hd, one_smul]
+      module
+    rw [hgrad_eq, norm_smul, Real.norm_of_nonneg (by positivity), hnorm_U, mul_one]
+  have heig_one : ∀ {C : Matrix (Fin 2) (Fin 2) ℝ} (hC : C.IsHermitian), C = 1 →
+      ∀ j : Fin (Fintype.card (Fin 2)), hC.eigenvalues₀ j = 1 := by
+    intro C hC hC1 j
+    let e := Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin 2)))
+    rw [← hC.eigenvalues_apply_equivOfCardEq j, hC.eigenvalues_eq]
+    subst hC1
+    rw [Matrix.one_mulVec, dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
+      inner_self_eq_norm_sq_to_K, hC.eigenvectorBasis.orthonormal.1 (e j)]
+    norm_num
+  refine ⟨hp_pos, hp_sum, hM_pd, heps, hlam_nn, hlam_le, hU, ?_⟩
+  intro hM
+  have hC0_one : (p 0 + lam) • M 0 + (p (1 - 0) - lam) • M (1 - 0) = 1 := by
+    dsimp only [p, M, lam]
+    rw [add_zero, sub_zero, ← add_smul]
+    norm_num
+  have hC1_one : (p 1 + lam) • M 1 + (p (1 - 1) - lam) • M (1 - 1) = 1 := by
+    dsimp only [p, M, lam]
+    rw [add_zero, sub_zero, ← add_smul]
+    norm_num
+  have hL_eq : complementLipConst (by decide : 0 < 2) 1 p M eps lam hM = 2 := by
+    simp only [complementLipConst_apply, symmEigMax_apply, symmEigMin_apply]
+    rw [heig_one (hM 0) rfl, heig_one (hM 1) rfl,
+      heig_one (isHermitian_reparamCost p M lam 0 hM) hC0_one,
+      heig_one (isHermitian_reparamCost p M lam 1 hM) hC1_one]
+    dsimp only [p, eps, lam]
+    norm_num
+  rw [hL_eq, hgrad_norm]
+  norm_num
 
 end Convergence
 

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,10 +17,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Decentralized Bilevel Problem Formulation and Assumptions (`arXiv:2212.02376v1`)
+# Decentralized Bilevel Problem Formulation and Assumptions (`arXiv:2212.02376v4`)
 
 Consensus network carriers, `m`-agent decentralized bilevel optimization objectives, stationarity
-and complexity definitions, and smoothness/variance assumptions for `arXiv:2212.02376v1`, proved
+and complexity definitions, and smoothness/variance assumptions for `arXiv:2212.02376v4`, proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -45,7 +45,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
 * `Sec1_Introduction_New.tex:13-21` and
   `Sec3_Preliminary.tex:17-26`:
@@ -54,7 +54,7 @@ Anchored to compiled `arXiv:2212.02376v1`:
   `DecentralizedBilevelProblem.consensusUpperObj`, `IsConsensus`,
   `isConsensus_iff_eq_consensusMean`,
   `DecentralizedBilevelProblem.consensusUpperObj_eq_globalUpperObj`.
-* `Sec3_Preliminary.tex:35-53` (`\label{def:stationary_point}`, Definitions 1–3):
+* `Sec3_Preliminary.tex:35-53` (Definitions 1–3):
   `DecentralizedBilevelProblem.stationarityError`,
   `DecentralizedBilevelProblem.lowerLevelError`, `consensusErrorAvg`,
   `DecentralizedBilevelProblem.stationaryPointMetric`,
@@ -69,7 +69,7 @@ Anchored to compiled `arXiv:2212.02376v1`:
 
 ## Formalization Notes
 
-* `Sec5_ConvergenceAnalysis.tex:80` (`\label{asmp_lo}` item 5): printed `‖∇²_{xy} g_i(x, y)‖² ≤
+* `Sec5_ConvergenceAnalysis.tex:80` (Assumption 2 item 5): printed `‖∇²_{xy} g_i(x, y)‖² ≤
   C_{g_{xy}}` is recorded in `LowerLevelAssumptionVerbatim`, while `LowerLevelAssumption` uses the
   unsquared operator-norm bound `‖∇²_{xy} g_i(x, y)‖ ≤ C_{g_{xy}}` required by Lemmas 1 and 3.
 * `Sec5_ConvergenceAnalysis.tex:124`: printed `L_K` is the squared
@@ -160,7 +160,7 @@ theorem ConsensusNetwork.lam_def (net : ConsensusNetwork ι) :
 theorem ConsensusNetwork.lam_of_two_le_card (net : ConsensusNetwork ι)
     (hcard : 2 ≤ Fintype.card ι) :
     net.lam = Matrix.secondEigenvalueNorm net.isHermitian hcard := by
-  rw [ConsensusNetwork.lam_def]
+  rw [ConsensusNetwork.lam_def net]
   split_ifs
   rfl
 
@@ -509,7 +509,12 @@ structure BilevelParams where
   /-- Lower-level stochastic gradient variance parameter `σ_g`. -/
   σ_g : ℝ
 
+attribute [nolint defsWithUnderscore]
+  BilevelParams.L_fx BilevelParams.L_fy BilevelParams.C_fy BilevelParams.μ_g BilevelParams.L_g
+  BilevelParams.L_gxy BilevelParams.L_gyy BilevelParams.C_gxy BilevelParams.σ_f BilevelParams.σ_g
+
 /-- Surrogate hypergradient Lipschitz constant `L_f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def BilevelParams.L_f (pm : BilevelParams) : ℝ :=
   surrogateLipConst pm.L_fx pm.L_fy pm.C_fy pm.μ_g pm.L_gxy pm.L_gyy pm.C_gxy
 
@@ -517,6 +522,7 @@ theorem BilevelParams.L_f_def (pm : BilevelParams) :
     pm.L_f = surrogateLipConst pm.L_fx pm.L_fy pm.C_fy pm.μ_g pm.L_gxy pm.L_gyy pm.C_gxy := by rfl
 
 /-- Lower-level minimizer Lipschitz constant `L_y = C_{g_{xy}} / μ_g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def BilevelParams.L_y (pm : BilevelParams) : ℝ :=
   argMinLipConst pm.C_gxy pm.μ_g
 
@@ -524,6 +530,7 @@ theorem BilevelParams.L_y_def (pm : BilevelParams) :
     pm.L_y = argMinLipConst pm.C_gxy pm.μ_g := by rfl
 
 /-- Reduced hypergradient Lipschitz constant `L_l = L_f + L_f C_{g_{xy}} / μ_g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def BilevelParams.L_l (pm : BilevelParams) : ℝ :=
   hypergradLipConst pm.L_fx pm.L_fy pm.C_fy pm.μ_g pm.L_gxy pm.L_gyy pm.C_gxy
 
@@ -531,15 +538,17 @@ theorem BilevelParams.L_l_def (pm : BilevelParams) :
     pm.L_l = hypergradLipConst pm.L_fx pm.L_fy pm.C_fy pm.μ_g pm.L_gxy pm.L_gyy pm.C_gxy := by rfl
 
 /-- Squared second-moment smoothness constant `L_K²` of the `K`-truncated Neumann estimator. -/
+@[nolint defsWithUnderscore]
 noncomputable def BilevelParams.L_K_sq (pm : BilevelParams) (K : ℕ) : ℝ :=
   neumannLipSqConst pm.L_fx pm.L_fy pm.C_fy pm.μ_g pm.L_g pm.L_gxy pm.L_gyy pm.C_gxy K
 
 theorem BilevelParams.L_K_sq_def (pm : BilevelParams) (K : ℕ) :
     pm.L_K_sq K =
-      neumannLipSqConst pm.L_fx pm.L_fy pm.C_fy pm.μ_g pm.L_g pm.L_gxy pm.L_gyy pm.C_gxy K := by
-  rfl
+      neumannLipSqConst pm.L_fx pm.L_fy pm.C_fy pm.μ_g pm.L_g pm.L_gxy pm.L_gyy pm.C_gxy K :=
+  by rfl
 
 /-- Expected-norm smoothness constant `L_K = √(L_K²)` of the `K`-truncated Neumann estimator. -/
+@[nolint defsWithUnderscore]
 noncomputable def BilevelParams.L_K (pm : BilevelParams) (K : ℕ) : ℝ :=
   Real.sqrt (pm.L_K_sq K)
 
@@ -547,6 +556,7 @@ theorem BilevelParams.L_K_def (pm : BilevelParams) (K : ℕ) :
     pm.L_K K = Real.sqrt (pm.L_K_sq K) := by rfl
 
 /-- Nesterov strong-convexity coercivity constant `L_{μ_g} = μ_g L_g / (μ_g + L_g)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def BilevelParams.L_mu_g (pm : BilevelParams) : ℝ :=
   pm.μ_g * pm.L_g / (pm.μ_g + pm.L_g)
 

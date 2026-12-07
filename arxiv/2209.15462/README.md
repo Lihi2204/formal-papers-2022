@@ -1,6 +1,8 @@
-# Asymptotically Periodic Points, Bifurcations, and Transition to Chaos in Fractional Difference Maps (`arXiv:2209.15462v1`)
+# Asymptotically Periodic Points, Bifurcations, and Transition to Chaos in Fractional Difference Maps (`arXiv:2209.15462v2`)
 
-Formalization in Lean 4 of Mark Edelman and Avigayil Helman, *"Asymptotically periodic points, bifurcations, and transition to chaos in fractional difference maps"* (`arXiv:2209.15462v1`, `PerPointLetCorr.tex`). All definitions and theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Mark Edelman and Avigayil Helman, *"Asymptotically periodic points, bifurcations, and transition to chaos in fractional difference maps"* (`arXiv:2209.15462v2`, `PerPointLetCorr.tex`). All definitions and theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms.
 
 For a formal resolution of the Section 3 statement regarding fractional binomial multisection and $S_{2,4}(\alpha)$ (`PerPointLetCorr.tex:271`), see [Formalization Notes](#formalization-notes).
 
@@ -9,14 +11,14 @@ For a formal resolution of the Section 3 statement regarding fractional binomial
 - **Title**: *Asymptotically periodic points, bifurcations, and transition to chaos in fractional difference maps*
 - **Author(s)**: Mark Edelman, Avigayil Helman
 - **Copyright**: Copyright © 2022 Mark Edelman, Avigayil Helman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.15462 (`arXiv:2209.15462v1`); Applied Mathematics Letters
+- **Source**: https://arxiv.org/abs/2209.15462 (`arXiv:2209.15462v2`); Applied Mathematics Letters
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalized Content
 
-This formalization covers all analytical constructions and mathematical claims in Sections 1–5 of `arXiv:2209.15462v1`:
+This formalization covers all analytical constructions and mathematical claims in Sections 1–5 of `arXiv:2209.15462v2`:
 
 - **Section 2 (Preliminaries & Limiting Period-$l$ Equations)**: Forward difference operator $\Delta$, sequence spaces $\mathbb{D}^i(\mathbb{N}_1)$, falling factorials $t^{(\alpha)}$ and $h$-falling factorials $t^{(\alpha)}_h$, the Gamma-ratio power asymptotic $\lim_{t\to\infty} \Gamma(t+1)/(\Gamma(t+1-\alpha)t^\alpha) = 1$ for all $\alpha \in \mathbb{R}$, the Caputo falling-factorial kernel $U_\alpha(n)$ together with a complete proof that $U_\alpha \in \mathbb{D}^0(\mathbb{N}_1)$ for $0 < \alpha < 1$, the generalized universal $\alpha$-map orbit, and the equivalence with the Caputo $h$-difference initial value problem (`discrete_caputo_fundamental`, `caputoHDiff_eq_iff_univAlphaOrbit`). Also formalized are the limiting period-$l$ equations (`IsAsympPeriodCycleEq`), the cycle series coefficients $S_{p,l}$ (`coeffS`, `caputoS`), the vanishing sum $\sum_{p=1}^l S_{p,l} = 0$, and the full dominated-convergence / Abel-summation derivation of the limiting cycle equations from asymptotic periodicity (`isAsympPeriodCycleEq_of_tendsto_univAlphaOrbit`).
 - **Section 3 (Closed-Form Cycle Series $S_{p,l}$)**: The 6-step transformation chain expressing $S_{p,l}$ in terms of generalized binomial coefficients $\binom{1-\alpha}{lk + p - 1}$, the unit-circle binomial multisection theorem for $\gamma > 0$ (`Real.hasSum_ringChoose_add_mul_of_pos`, in `PaperLib.Analysis.SpecialFunctions.BinomialMultisection`) together with sharpness counterexamples at $\gamma = -1$ and $t \ge s$, the exact closed-form trigonometric formulas for even periods $l = 2n$ (`caputoS_even`) and odd periods $l = 2n + 1$ (`caputoS_odd`), and the exact evaluation and numerical enclosure $1.029 < S_{2,4}(1/2) < 1.031$ refuting the reported mismatch $1.309697$ (`caputoS_four_two_half_ne_claimed`).
@@ -45,13 +47,13 @@ lake exe axioms --module Papers.arxiv_2209_15462 PaperLib.Analysis.SpecialFuncti
 
 ## Formalization Notes
 
-This note documents statement discrepancies identified during the formalization of Mark Edelman and Avigayil Helman, *Asymptotically periodic points, bifurcations, and transition to chaos in fractional difference maps* (`arXiv:2209.15462v1`, `PerPointLetCorr.tex`). All theorems cited below are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This note documents statement discrepancies identified during the formalization of Mark Edelman and Avigayil Helman, *Asymptotically periodic points, bifurcations, and transition to chaos in fractional difference maps* (`arXiv:2209.15462v2`, `PerPointLetCorr.tex`). All theorems cited below are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Validity of Fractional Binomial Multisection (Eq. (15)) and Evaluation of $S_{2,4}(\alpha)$ (`PerPointLetCorr.tex:271`)
 
 ### Source claim
 
-Immediately after Eq. (17) in Section 3 (`PerPointLetCorr.tex:271`, `arXiv:2209.15462v1`), the authors ask whether the evenly spaced binomial sum identity
+Immediately after Eq. (17) in Section 3 (`PerPointLetCorr.tex:271`, `arXiv:2209.15462v2`), the authors ask whether the evenly spaced binomial sum identity
 $$\sum_{k=0}^\infty \binom{\gamma}{t + ks} = \frac{1}{s} \sum_{j=0}^{s-1} \omega^{-jt} (1 + \omega^j)^\gamma, \qquad \omega = e^{2\pi i / s}$$
 (Eq. (15), proven in [MSS] for $\gamma \in \mathbb{N}_0$) extends to $\gamma \in \mathbb{R}$ and answer *"NO"*. As numerical evidence, they report that evaluating Eq. (16) for $S_{2,4}$ at $\alpha = 0.5$, $\alpha = 0.99$, and $\alpha = 0.999$ yields $1.309697$, $0.257228$, and $0.2507115$, whereas the exact expression (Eq. (35) of [ME14]) yields $1.029970$, $0.2571808$, and $0.2507111$.
 

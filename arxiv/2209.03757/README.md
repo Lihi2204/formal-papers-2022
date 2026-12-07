@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2209.03757`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper**: Andreas Frommer and Daniel B. Szyld, *On the Convergence of Randomized and Greedy
 Relaxation Schemes for Solving Nonsingular Linear Systems of Equations*, *Numerical Algorithms*
 (2022), `arXiv:2209.03757`, DOI `10.1007/s11075-022-01431-7`.
@@ -12,7 +14,7 @@ single `2022-09-08` source, no separate arXiv version metadata file present in t
 - **Title**: *On the Convergence of Randomized and Greedy Relaxation Schemes for Solving Nonsingular Linear Systems of Equations*
 - **Author(s)**: Andreas Frommer, Daniel B. Szyld
 - **Copyright**: Copyright © 2022 Andreas Frommer, Daniel B. Szyld (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.03757 (`arXiv:2209.03757`); DOI: https://doi.org/10.1007/s11075-022-01431-7; Numer. Algorithms (2022)
+- **Source**: https://arxiv.org/abs/2209.03757 (`arXiv:2209.03757v1`); DOI: https://doi.org/10.1007/s11075-022-01431-7; Numer. Algorithms (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.

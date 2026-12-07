@@ -1,7 +1,7 @@
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munirah Alotaibi, Mohamed Jleli, Maria
    Alessandra Ragusa, Bessem Samet, "On the absence of global weak solutions for a nonlinear
-   time-fractional Schr\"odinger equation", arXiv:2201.11229, https://arxiv.org/abs/2201.11229.
+   time-fractional Schr\"odinger equation", arXiv:2201.11229v1, https://arxiv.org/abs/2201.11229.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,7 +10,7 @@
 -/
 module
 
-public import Papers.arxiv_2201_11229.BlowupBounds
+import Papers.arxiv_2201_11229.BlowupBounds
 public import Papers.arxiv_2201_11229.Examples
 public import Papers.arxiv_2201_11229.TestFunctions
 
@@ -30,21 +30,21 @@ $$i^\alpha \mathcal{D}_{a|t}^\alpha u + \Delta u
 
 * `Papers.arxiv_2201_11229.theorem_3_1`: nonexistence of global weak solutions for
   $\gamma > -\alpha$, $\gamma(N\alpha - 2) < 2\alpha$, and
-  $\max\{1, 1+\gamma\} < p < 1 + \frac{2(\alpha+\gamma)}{N\alpha}$ (`Theorem \ref{T1}`).
+  $\max\{1, 1+\gamma\} < p < 1 + \frac{2(\alpha+\gamma)}{N\alpha}$ (`Theorem 3.1`).
 * `Papers.arxiv_2201_11229.remark_3_1`: nonemptiness of the subcritical exponent interval
   $\bigl(\max\{1, 1+\gamma\}, 1 + \frac{2(\alpha+\gamma)}{N\alpha}\bigr)$ (`Remark 3.1`).
 * `Papers.arxiv_2201_11229.theorem_3_2`: nonexistence of global weak solutions for $\gamma > 0$
-  and $1 + \gamma < p < 1 + \frac{\gamma}{\alpha}$ (`Theorem \ref{T2}`).
+  and $1 + \gamma < p < 1 + \frac{\gamma}{\alpha}$ (`Theorem 3.2`).
 * `Papers.arxiv_2201_11229.corollary_3_1`: combined nonexistence criterion for $\gamma > 0$,
   $\gamma(N\alpha - 2) < 2\alpha$, and
   $1 + \gamma < p < \max\bigl\{1 + \frac{2(\alpha+\gamma)}{N\alpha},
-  1 + \frac{\gamma}{\alpha}\bigr\}$ (`Corollary \ref{CR1}`).
+  1 + \frac{\gamma}{\alpha}\bigr\}$ (`Corollary 3.1`).
 * `Papers.arxiv_2201_11229.remark_3_2_i`, `Papers.arxiv_2201_11229.remark_3_2_ii`: explicit
   evaluation of the critical exponent maximum for $\gamma > 0$ and low dimensions $N \in \{1, 2\}$
-  (`Remark \ref{RK-Cor}`).
+  (`Remark 3.2`).
 * `Papers.arxiv_2201_11229.example_3_1`, `Papers.arxiv_2201_11229.example_3_2`,
   `Papers.arxiv_2201_11229.example_3_3`: nonexistence of global weak solutions for the three
-  concrete initial-value problems (`Examples 3.1–3.3`, `\eqref{P-ex1}`–`\eqref{P-ex3}`).
+  concrete initial-value problems (`Examples 3.1–3.3`, equations `(3.7)`–`(3.9)`).
 
 ## Source correspondence
 
@@ -62,7 +62,7 @@ $$i^\alpha \mathcal{D}_{a|t}^\alpha u + \Delta u
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_11229
 

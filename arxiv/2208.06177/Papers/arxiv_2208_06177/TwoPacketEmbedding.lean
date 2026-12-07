@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2208_06177.TwoPacketControl
 
 Formalizes Remark 1 (`\label{remark_state_aware}`), the 1-Packet policy embedding and optimality
 dominance `\underline{J}^* ≤ J^*` (`main.tex:1136`), and the Section IV-B (`main.tex:665-670`)
-errata witnesses of `arXiv:2208.06177v1` under standard Lean axioms
+errata witnesses of `arXiv:2208.06177v2` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 1. `embed1P2P`, `lift1P2PPolicy`, `lift1P2PStrategy`, `twoPacketAvgAoI_lift1P2PStrategy`, and
    `twoPacketOptimalAvgAoI_le_onePacketOptimalAvgAoI`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arda Sahiner, Tolga Ergen, Batu Ozturkler,
    John Pauly, Morteza Mardani, Mert Pilanci, "Unraveling Attention via Convex Duality: Analysis
-   and Interpretations of Vision Transformers", arXiv:2205.08078 (v1),
+   and Interpretations of Vision Transformers", arXiv:2205.08078 (v2),
    https://arxiv.org/abs/2205.08078. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_08078.GatedReluDuality
 
 Convex-duality analysis of linear, ReLU, and gated-ReLU Multi-Head Self-Attention (MHSA) networks
 for *Unraveling Attention via Convex Duality: Analysis and Interpretations of Vision Transformers*
-(`arXiv:2205.08078v1`, §3, Appendices A.2–A.4, Appendix C.2.1).
+(`arXiv:2205.08078v2`, §3, Appendices A.2–A.4, Appendix C.2.1).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Computability.Primrec.Bitwise
 This module formalizes the dyadic-block guessing functions, the finite-injury priority choice
 function $I(n, y, k, s)$, the three-variable request family $Q_n(y, k, s)$, and the iterated-limit
 verification for $\Pi^0_3$ sets with weak apartness from Section 3 of Yuke Liao's paper
-(`arXiv:2206.06859v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2206.06859v6`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 - `pi03BlockMin` and `pi03BlockGuess` formalize the primitive-recursive block minimum
@@ -74,22 +74,22 @@ verification for $\Pi^0_3$ sets with weak apartness from Section 3 of Yuke Liao'
 
 ## Source correspondence
 
-- Block guess $x(i, n, y, s)$ and Lemma 3.3 (`\label{lem:single}`, `mypaper_test.tex:527–547`,
-  `arXiv:2206.06859v1`): `pi03BlockGuess`, `lem_single`.
+- Block guess $x(i, n, y, s)$ and Lemma 3.3 (`mypaper_test.tex:527–547`,
+  `arXiv:2206.06859v6`): `pi03BlockGuess`, `lem_single`.
 - Block minimum $B(i, n, y, s)$ and Lemma 3.4 (`mypaper_test.tex:551–561`,
-  `arXiv:2206.06859v1`): `pi03BlockMin`, `lem_pi03BlockMin`.
-- Section 3 priority construction (`mypaper_test.tex:565–589`, `arXiv:2206.06859v1`):
+  `arXiv:2206.06859v6`): `pi03BlockMin`, `lem_pi03BlockMin`.
+- Section 3 priority construction (`mypaper_test.tex:565–589`, `arXiv:2206.06859v6`):
   `pi03ChoiceOpt`, `pi03Choice`, `pi03Request3`, `pi03Request3_mem_bitBlock`,
   `primrec_pi03Request3`, `computable_pi03Request3`.
-- Lemmas 3.5 and 3.6 (`\label{lem:lim1}`, `\label{lem:lim2}`, `mypaper_test.tex:606–656`,
-  `arXiv:2206.06859v1`): `pi03Z`, `pi03H`, `pi03ChoiceLim`, `pi03ChoiceLim_eq_coe_imp`,
+- Lemmas 3.5 and 3.6 (`mypaper_test.tex:606–656`,
+  `arXiv:2206.06859v6`): `pi03Z`, `pi03H`, `pi03ChoiceLim`, `pi03ChoiceLim_eq_coe_imp`,
   `lem_lim1`, `lem_lim2`.
-- Lemma 3.7 (`\label{lem:final1}`, `mypaper_test.tex:662–681`, `arXiv:2206.06859v1`):
+- Lemma 3.7 (`mypaper_test.tex:662–681`, `arXiv:2206.06859v6`):
   `lem_final1_counterexample_finite`, `lem_final1`.
 
 ## Formalization Notes
 
-- In Lemma 3.7 (`\label{lem:final1}`, `mypaper_test.tex:662–668`, `arXiv:2206.06859v1`), the
+- In Lemma 3.7 (`mypaper_test.tex:662–668`, `arXiv:2206.06859v6`), the
   printed statement assumes only that $A_i$ is a $\Pi^0_3$ set with weak apartness and $I(n) = i$,
   omitting the hypothesis that $A_i$ is infinite (which is explicitly included in the immediately
   following Lemma 3.8, `mypaper_test.tex:683–684`). Without infinitude of

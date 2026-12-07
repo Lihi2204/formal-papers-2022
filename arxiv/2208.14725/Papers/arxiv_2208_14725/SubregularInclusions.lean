@@ -94,13 +94,36 @@ theorem fin_subset_nil : (FIN (α := α)) ⊆ NIL := by
   rw [isFiniteOn_iff] at hU
   exact ⟨U, isNilpotentOn_iff.mpr ⟨hU.1, Or.inl hU.2⟩⟩
 
+theorem nil_not_mem_mon : ({[]} : Language α) ∉ MON := by
+  intro h
+  obtain ⟨U, hU⟩ := mem_mon_iff.mp h
+  obtain ⟨a, ha⟩ := (isMonoidalOn_iff.mp hU).1
+  have hmem : [a] ∈ ({[]} : Language α) := by
+    rw [(isMonoidalOn_iff.mp hU).2]
+    exact mem_alphabetStar.mpr (fun c hc ↦ by
+      simp only [List.mem_singleton] at hc; exact hc ▸ ha)
+  simp at hmem
+
+theorem mon_disjoint_fin : Disjoint (MON (α := α)) FIN := by
+  rw [Set.disjoint_iff]
+  rintro L ⟨hMon, hFin⟩
+  obtain ⟨U, hU⟩ := mem_mon_iff.mp hMon
+  obtain ⟨⟨a, ha⟩, rfl⟩ := isMonoidalOn_iff.mp hU
+  obtain ⟨_, hFinOn⟩ := mem_fin_iff.mp hFin
+  have hfin := (isFiniteOn_iff.mp hFinOn).2
+  have hinj : Function.Injective (fun n : ℕ ↦ List.replicate n a) := by
+    intro m n h
+    simpa using congrArg List.length h
+  refine Set.infinite_range_of_injective hinj (hfin.subset ?_)
+  rintro _ ⟨n, rfl⟩
+  exact mem_alphabetStar.mpr (fun c hc ↦ (List.mem_replicate.mp hc).2 ▸ ha)
+
 theorem mon_subset_nil : (MON (α := α)) ⊆ NIL := by
   intro L hL
   rw [mem_mon_iff] at hL
   rw [mem_nil_iff]
   rcases hL with ⟨U, hU⟩
-  rw [isMonoidalOn_iff] at hU
-  subst hU
+  rcases isMonoidalOn_iff.mp hU with ⟨_, rfl⟩
   refine ⟨U, isNilpotentOn_iff.mpr ⟨overAlphabet_iff.mpr (fun _ hw ↦ hw), Or.inr ?_⟩⟩
   rw [sdiff_self]
   exact Set.finite_empty
@@ -110,8 +133,7 @@ theorem mon_subset_suf : (MON (α := α)) ⊆ SUF := by
   rw [mem_mon_iff] at hL
   rw [mem_suf_iff]
   rcases hL with ⟨U, hU⟩
-  rw [isMonoidalOn_iff] at hU
-  subst hU
+  rcases isMonoidalOn_iff.mp hU with ⟨_, rfl⟩
   refine ⟨U, isSuffixClosedOn_iff.mpr
     ⟨isRegularOn_iff.mpr ⟨overAlphabet_iff.mpr (fun _ hw ↦ hw), isRegular_alphabetStar U⟩,
       fun x y hxy ↦ (append_mem_alphabetStar.mp hxy).2⟩⟩
@@ -121,8 +143,7 @@ theorem mon_subset_comm : (MON (α := α)) ⊆ COMM := by
   rw [mem_mon_iff] at hL
   rw [mem_comm_iff]
   rcases hL with ⟨U, hU⟩
-  rw [isMonoidalOn_iff] at hU
-  subst hU
+  rcases isMonoidalOn_iff.mp hU with ⟨_, rfl⟩
   refine ⟨U, isCommutativeOn_iff.mpr
     ⟨isRegularOn_iff.mpr ⟨overAlphabet_iff.mpr (fun _ hw ↦ hw), isRegular_alphabetStar U⟩,
       fun w₁ w₂ hperm hw₁ ↦ mem_alphabetStar.mpr
@@ -512,8 +533,7 @@ theorem mon_subset_uf : (MON (α := α)) ⊆ UF := by
   rw [mem_mon_iff] at hL
   rw [mem_uf_iff]
   rcases hL with ⟨U, hU⟩
-  rw [isMonoidalOn_iff] at hU
-  subst hU
+  rcases isMonoidalOn_iff.mp hU with ⟨_, rfl⟩
   let rs : List (RegularExpression (↑U)) := U.attach.toList.map RegularExpression.char
   let r : RegularExpression (↑U) := .star (starProductExpr rs)
   refine ⟨U, isUnionFreeOn_iff.mpr ⟨overAlphabet_iff.mpr (fun _ hw ↦ hw), r, ?_, ?_⟩⟩
@@ -601,8 +621,7 @@ theorem mon_subset_slt {k : ℕ} (hk : 1 ≤ k) : (MON (α := α)) ⊆ SLT k := 
   rw [mem_mon_iff] at hL
   rw [mem_slt_iff]
   rcases hL with ⟨U, hU⟩
-  rw [isMonoidalOn_iff] at hU
-  subst hU
+  rcases isMonoidalOn_iff.mp hU with ⟨_, rfl⟩
   refine ⟨U, isSLTOn_iff.mpr ⟨hk, overAlphabet_iff.mpr (fun _ hw ↦ hw),
     wordsOfLength U k, wordsOfLength U k, wordsOfLength U k, wordsOfLengthLt U k,
     fun _ hw ↦ mem_wordsOfLength.mp hw,

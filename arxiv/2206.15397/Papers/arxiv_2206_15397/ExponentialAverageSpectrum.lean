@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Constantin Octavian Puiu, "Randomized
-   K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra", arXiv:2206.15397 (v1),
+   K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra", arXiv:2206.15397 (v3),
    https://arxiv.org/abs/2206.15397. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Formalization of the exponential moving average (EMA) Kronecker-factor recurrenc
 its infinite-horizon matrix series representation (Equation (6)), the worst-case eigenspectrum
 decay bound (Proposition 3.1), and the numerical mode-retention bounds from Sections 2.1, 3, and
 4.3 of Constantin Octavian Puiu, *Randomized K-FACs: Speeding up K-FAC with Randomized Numerical
-Linear Algebra* (`arXiv:2206.15397v1`).
+Linear Algebra* (`arXiv:2206.15397v3`).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ Linear Algebra* (`arXiv:2206.15397v1`).
 ## Source correspondence
 
 Compiled source `Randomized_KFACS_arxiv_v3.tex`
-(`arXiv:2206.15397v1`):
+(`arXiv:2206.15397v3`):
 - Section 2.1, Algorithm 1 (`\textsc{k-fac}`, lines 4 and 8): `emaFiniteStep`,
   `emaFiniteStep_eq_sum`, `emaFiniteStep_posSemidef`.
 - Section 3 (Equation (6), Proposition 3.1, Equations (7)–(9)):

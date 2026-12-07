@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 
 This module formalizes under standard Lean axioms the discrete theory of Toader $m$-convex
 real-valued functions and discrete Jensen- and Jensen–Mercer-type inequalities from Section 4 of
-Quintana, Rodríguez, and Sigarreta Almira (`arXiv:2202.03145v1`).
+Quintana, Rodríguez, and Sigarreta Almira (`arXiv:2202.03145v2`).
 
 ## Main declarations
 
@@ -92,7 +92,7 @@ Read against `main.tex` (Section 4, lines 454–732 and 993–1002):
 
 ## Formalization Notes
 
-In `arXiv:2202.03145v1`, the proof of Lemma 10 (`main.tex`, lines 564–572) writes
+In `arXiv:2202.03145v2`, the proof of Lemma 10 (`main.tex`, lines 564–572) writes
 $y_k = x_1 + m x_n - m x_k$ and concludes from $x_1 \le y_k$ and $m x_k \le m x_n$ that there
 exists $\lambda \in [0, 1]$ with $m x_k = \lambda x_1 + m (1 - \lambda) x_n$. For $m \in (0, 1)$,
 solving for $\lambda \in [0, 1]$ additionally requires $x_1 \le m x_k$ (equivalently

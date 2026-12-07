@@ -57,7 +57,7 @@ normal $p$-complement, and cyclotomic subfields $\mathbb{Q}_n = \mathbb{Q}(\zeta
 
 ## Source correspondence
 
-* Section 1 (`\label{sec:intro}` in `arXiv:2203.12704`, lines 62–75): `irrSet`, `irrPPrime`,
+* Section 1 (`arXiv:2203.12704v1`, lines 62–75): `irrSet`, `irrPPrime`,
   `irrSubfield`, `irrSubfieldPPrime`, `acd`, `acdPPrime`, `acdSubfield`, `acdSubfieldPPrime`,
   `HasNormalPComplement`, `cyclotomicSubfield`.
 * Section 2 (line 149): `charKernelSubfield`, `commutator_le_charKernelSubfield`,

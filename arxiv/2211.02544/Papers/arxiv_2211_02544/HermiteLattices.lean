@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Ben Geloun, Sanjaye Ramgoolam,
-   "Kronecker coefficients from algebras of bi-partite ribbon graphs", arXiv:2211.02544 (v1),
+   "Kronecker coefficients from algebras of bi-partite ribbon graphs", arXiv:2211.02544 (v2),
    https://arxiv.org/abs/2211.02544, DOI: https://doi.org/10.1140/epjs/s11734-023-00850-4.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 # Hermite Normal Forms and Kronecker Coefficient Sub-Lattices
 
 This module formalizes the Hermite Normal Form (HNF) lattice interpretation of the integer null
-spaces arising from the bi-partite ribbon graph algebra $\mathcal{K}(n)$ (`arXiv:2211.02544v1`,
+spaces arising from the bi-partite ribbon graph algebra $\mathcal{K}(n)$ (`arXiv:2211.02544v2`,
 Section 4, under standard Lean axioms).
 
 ## Main declarations
@@ -58,7 +58,7 @@ Section 4, under standard Lean axioms).
 ## Source correspondence
 
 * Section 4 (`HNF-algo`), Theorem 1 (`theo:C2`), and Theorem 2 (`addLatt`) of
-  `arXiv:2211.02544v1`.
+  `arXiv:2211.02544v2`.
 -/
 
 public section

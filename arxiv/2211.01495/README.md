@@ -1,15 +1,17 @@
 # On the Edge Derivative of the Normalized Laplacian with Applications to Kemeny's Constant
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the Edge Derivative of the Normalized Laplacian with Applications to
 Kemeny's Constant* by Connor Albright, Kimberly P. Hadaway, Ari Holcombe Pomerance, Joel Jeffries,
-Kate J. Lorenzen, and Abigail K. Nix (`arXiv:2211.01495v1`).
+Kate J. Lorenzen, and Abigail K. Nix (`arXiv:2211.01495v2`).
 
 ## Source & Attribution
 
 - **Title**: *On the Edge Derivative of the Normalized Laplacian with Applications to Kemeny's Constant*
 - **Author(s)**: Connor Albright, Kimberly P. Hadaway, Ari Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix
 - **Copyright**: Copyright © 2022 Connor Albright, Kimberly P. Hadaway, Ari Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.01495 (`arXiv:2211.01495v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2211.01495 (`arXiv:2211.01495v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -50,11 +52,11 @@ or external megatheorems.
 ## Formalization Notes
 
 Three statement and numerical discrepancies occur in the compiled source
-(`main.tex`, `arXiv:2211.01495v1`). Each item has a compiling Lean
+(`main.tex`, `arXiv:2211.01495v2`). Each item has a compiling Lean
 4 counterexample or exact-value proof under standard Lean axioms together with the corresponding
 sharp value or repair:
 
-1. **Small-order `L_{3, n - 3}` maximality claim (`main.tex:1056`, `arXiv:2211.01495v1`)**:
+1. **Small-order `L_{3, n - 3}` maximality claim (`main.tex:1056`, `arXiv:2211.01495v2`)**:
    In Section 3.2 (*Maximum Value (Lollipop Graphs)*), the text states that for all graphs on
    $n \le 7$ vertices, the maximum directional edge derivative of Kemeny's constant occurs on the
    lollipop graph $L_{3, n - 3}$ with respect to its far edge. At $n = 4$, the lollipop graph
@@ -84,13 +86,13 @@ sharp value or repair:
      (`Papers.arxiv_2211_01495.lollipop_farEdge_max_five`,
      `Papers.arxiv_2211_01495.lollipop_farEdge_max_six`,
      `Papers.arxiv_2211_01495.lollipop_farEdge_max_seven`).
-2. **Table 1 (`fig:max-dk`) far-edge derivative for $L_{3, 3}$ at $n = 6$ (`main.tex:1065`, `arXiv:2211.01495v1`)**:
+2. **Table 1 (`fig:max-dk`) far-edge derivative for $L_{3, 3}$ at $n = 6$ (`main.tex:1065`, `arXiv:2211.01495v2`)**:
    Table 1 prints `d𝒦 / d{n - 1, n} = 1.86` for $L_{3, 3}$, whereas exact rational evaluation yields
    $133 / 72 = 1.847222\dots < 1.855$, which rounds to `1.85` at two decimal places. Verified in
    `Papers.arxiv_2211_01495.lollipop_table1_farEdgeDeriv_exact`,
    `Papers.arxiv_2211_01495.lollipop_three_three_farEdge_lt_printed`, and
    `Papers.arxiv_2211_01495.lollipop_three_three_farEdge_rounding`.
-3. **Table 2 (`fig:min-dk`) Theorem `kbounds` lower bound for $P_6$ at $n = 6$ (`main.tex:1125`, `arXiv:2211.01495v1`)**:
+3. **Table 2 (`fig:min-dk`) Theorem `kbounds` lower bound for $P_6$ at $n = 6$ (`main.tex:1125`, `arXiv:2211.01495v2`)**:
    Table 2 prints `-52` in the `Lower Bound` row for $P_6$, whereas exact evaluation of
    $\bigl(\sum_{\lambda \ne 0} -2 / \lambda^2\bigr) + \mathcal{K}(P_6)$ yields $-264 / 5 = -52.8$.
    Verified in `Papers.arxiv_2211_01495.pathGraph_table2_kbounds_lower_exact` and

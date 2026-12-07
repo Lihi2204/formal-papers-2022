@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Marrero and Eduardo J. Acuña T.,
-   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v1),
+   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v2),
    https://arxiv.org/abs/2205.09212 (DOI: 10.5281/zenodo.6595095). Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 This module formalizes Sections 8–10 of Paul Marrero and Eduardo J. Acuña T.,
 *Primal Conjecture in Matrix $E_\phi^9$* (`main.tex`,
-`arXiv:2205.09212v1`), covering Acuña's congruence theorem (Section 8) and the group Macro
+`arXiv:2205.09212v2`), covering Acuña's congruence theorem (Section 8) and the group Macro
 Primal $\zeta_\phi$ together with its commutative ring structure, explicit ring isomorphism with
 $\mathbb{Z}/9\mathbb{Z}$, and cardinality (Sections 9–10). The Section 12 arithmetic tables
 (addition, subtraction, modular division, multiplication, and powers) are formalized in
@@ -66,7 +66,7 @@ $\mathbb{Z}/9\mathbb{Z}$, and cardinality (Sections 9–10). The Section 12 arit
 
 ## Formalization notes
 
-- Section 8.1 (line 369 of `arXiv:2205.09212v1`) includes unrestricted division `/` among the
+- Section 8.1 (line 369 of `arXiv:2205.09212v2`) includes unrestricted division `/` among the
   operations satisfying Acuña's congruence theorem. When the divisor is divisible by $3$,
   integer division does not preserve congruence modulo $9$, as shown by
   `acuna_div_counterexample` ($12, 3 \in \Phi^3$ with $12 / 3 = 4 \not\equiv 1 = 3 / 3 \pmod 9$).

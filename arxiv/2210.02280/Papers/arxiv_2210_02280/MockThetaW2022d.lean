@@ -19,11 +19,11 @@ This module proves the two `\cite{W2022d}` identities (3.1a) and (3.1b) at $z_1 
 from uniform denominator bounds and absolutely convergent 2D `Equiv` reindexings (`w2022d_3_1a`,
 `w2022d_3_1b`), together with equation (3.2) (`\label{m1:eqn:2022-917e}`,
 `phiAst_sum_eq_phi1_half_sum`) of Minoru Wakimoto, *Mock theta functions and indefinite modular
-forms II* (`arXiv:2210.02280v1`).
+forms II* (`arXiv:2210.02280v2`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 3,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 3,
 lines 499--570.
 
 ## Formalization Notes

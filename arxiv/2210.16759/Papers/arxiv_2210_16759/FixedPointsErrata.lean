@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rachna Aggarwal, Krishnendu Gongopadhyay,
    Mukund Madhav Mishra, "Fixed points and normal automorphisms of the unit ball of bounded
-   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v1), https://arxiv.org/abs/2210.16759, DOI:
+   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v4), https://arxiv.org/abs/2210.16759, DOI:
    https://doi.org/10.1007/s43037-023-00255-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2210_16759.HilbertDimension
 # Errata Counterexamples for Section 5 Generic Fixed-Point Statements
 
 Provides three explicit compiling counterexamples on Euclidean spaces satisfying the standing
-unequal-dimension assumption `HasDifferentHilbertDim` for `arXiv:2210.16759v1`:
+unequal-dimension assumption `HasDifferentHilbertDim` for `arXiv:2210.16759v4`:
 1. `fixedPoints_unitary_zero_counterexample` (Theorem `\label{y}`): a unitary operator
    `blockOp (Complex.I • 1) 0 0 1` on $\mathbb{C}^2 \oplus \mathbb{C}^1$ with $k = 0$ has
    a unique $2^0$-element generic fixed point $F = 0$, showing `0 < k` is essential and

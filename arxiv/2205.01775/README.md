@@ -1,5 +1,7 @@
 # Proximal Stabilized Interior Point Methods for Quadratic Programming (`arXiv:2205.01775v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stefano Cipolla and Jacek Gondzio, *"Proximal stabilized Interior Point Methods for quadratic programming and low-frequency-updates preconditioning techniques"*, `arXiv:2205.01775` (`arXiv:2205.01775v1`, `arXiv math.OC`, 2022), inside `namespace Papers.arxiv_2205_01775`.
 
 ## Source & Attribution

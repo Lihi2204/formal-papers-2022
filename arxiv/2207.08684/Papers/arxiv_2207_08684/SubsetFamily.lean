@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -45,39 +45,39 @@ sets of subsets, together with their interior unions and intersections.
 
 ## Source correspondence
 
-`main.tex` (Section 4, lines 1610–2060):
-- `\label{def: depoperation}` (lines 1627–1637): `DepOpEquiv`, `depOpSetoid`.
-- `\label{def: famofsubsets}` (lines 1639–1770): `SubsetFamily`, `SubsetFamily.elem_equiv_of_equiv`,
+`PetrakisZeuner.tex` (Section 4, lines 1337–1679):
+- Definition 4.1 (lines 1359–1369): `DepOpEquiv`, `depOpSetoid`.
+- Definition 4.2 (lines 1371–1421): `SubsetFamily`, `SubsetFamily.elem_equiv_of_equiv`,
   `SubsetFamily.trans_trans`, `SubsetFamily.Hom`, `SubsetFamily.Equiv`,
   `SubsetFamily.constFamily`, `SubsetFamily.pairFamily`.
-- `\label{ex: detachablefam}` (lines 1776–1792): `detachablePosFamily`, `detachableNegFamily`,
+- Example 4.3 (lines 1427–1442): `detachablePosFamily`, `detachableNegFamily`,
   `detachablePosFamily_isSubsetSet`, `detachableNegFamily_isSubsetSet`.
-- `\label{def: setofsubsets}` (lines 1794–1822): `SubsetFamily.IsSubsetSet`, `subsetIndexSetoid`,
+- Definition 4.4 (lines 1444–1479): `SubsetFamily.IsSubsetSet`, `subsetIndexSetoid`,
   `SubsetFamily.reindexedSet`, `SubsetFamily.reindexedSet_isSubsetSet`.
-- `\label{def: interiorunion}` (lines 1849–1879): `SubsetFamily.interiorUnion`,
+- Definition 4.5 (lines 1509–1532): `SubsetFamily.interiorUnion`,
   `SubsetFamily.interiorUnion_isDiscrete`, `SubsetFamily.interiorUnion_isTight`,
   `SubsetFamily.PairwiseDisjoint`, `SubsetFamily.IsCovering`,
   `SubsetFamily.isCovering_iff_univ_le`.
-- `\label{remp: interiorunion1}` (lines 1950–1965): `SubsetFamily.sigmaSetoid`,
+- Remark 4.6 (lines 1597–1607): `SubsetFamily.sigmaSetoid`,
   `SubsetFamily.sigma_eq_of_equiv_sigma`, `SubsetFamily.sigmaSubset`,
   `SubsetFamily.sigmaSubset_equiv_interiorUnion`,
   `SubsetFamily.interiorUnion_embedding_of_pairwiseDisjoint`.
-- `\label{rem: unionA}` (lines 1968–1973): `SubsetFamily.interiorUnion_constFamily`.
-- `\label{rem: interiorunion2}` (lines 1978–1982): `SubsetFamily.interiorUnion_pairFamily`.
-- `\label{def: intfamilyofsubsets}` (lines 1986–2005): `SubsetFamily.interiorInter`.
-- `\label{rem: intersection1}` (lines 2011–2020): `SubsetFamily.IsPiSection`,
+- Remark 4.7 (lines 1610–1615): `SubsetFamily.interiorUnion_constFamily`.
+- Remark 4.8 (lines 1620–1623): `SubsetFamily.interiorUnion_pairFamily`.
+- Definition 4.9 (lines 1627–1644): `SubsetFamily.interiorInter`.
+- Remark 4.10 (lines 1650–1658): `SubsetFamily.IsPiSection`,
   `SubsetFamily.interiorInter_equiv_iff_depOpEquiv`,
   `SubsetFamily.interiorInter_isPiSection`, `SubsetFamily.interiorInter_isDiscrete`,
   `SubsetFamily.interiorInter_isTight`.
-- `\label{rem: intA}` (lines 2025–2030): `SubsetFamily.interiorInter_constFamily`.
-- `\label{rem: intersection2}` (lines 2038–2042): `SubsetFamily.interiorInter_pairFamily`.
+- Remark 4.11 (lines 1663–1668): `SubsetFamily.interiorInter_constFamily`.
+- Remark 4.12 (lines 1676–1679): `SubsetFamily.interiorInter_pairFamily`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -88,7 +88,7 @@ universe uᵢ u v v₁ v₂ v₃ w
 /-! ### 1. Dependent Operations and Subset Embedding Uniqueness -/
 
 /-- Pointwise equivalence of two dependent operations `Φ Ψ : ∀ i, C i`. -/
-def DepOpEquiv {I : Type uᵢ} {C : I → Type v} [∀ i, Setoid (C i)]
+@[expose] def DepOpEquiv {I : Type uᵢ} {C : I → Type v} [∀ i, Setoid (C i)]
     (Φ Ψ : ∀ i, C i) : Prop :=
   ∀ i, Φ i ≈ Ψ i
 
@@ -111,7 +111,7 @@ lemma depOpEquiv_trans {Φ Ψ Θ : ∀ i, C i} (h₁ : DepOpEquiv Φ Ψ) (h₂ :
     DepOpEquiv Φ Θ := fun i ↦ Setoid.trans (h₁ i) (h₂ i)
 
 /-- Setoid structure on dependent operations `∀ i, C i` given by pointwise equivalence. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def depOpSetoid {I : Type uᵢ} (C : I → Type v) [∀ i, Setoid (C i)] : Setoid (∀ i, C i) where
   r := DepOpEquiv
   iseqv := ⟨depOpEquiv_refl, depOpEquiv_symm, depOpEquiv_trans⟩
@@ -191,7 +191,7 @@ variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
   {N : SubsetFamily.{uᵢ, u, v₃} I X}
 
 /-- Identity morphism on a `SubsetFamily`. -/
-protected def id (Λ : SubsetFamily.{uᵢ, u, v} I X) : Λ.Hom Λ :=
+@[expose] protected def id (Λ : SubsetFamily.{uᵢ, u, v} I X) : Λ.Hom Λ :=
   ⟨fun i ↦ SubsetEmbedding.id (Λ.subset i)⟩
 
 /-- Componentwise evaluation of `SubsetFamily.Hom.id`. -/
@@ -199,7 +199,7 @@ protected def id (Λ : SubsetFamily.{uᵢ, u, v} I X) : Λ.Hom Λ :=
     (Hom.id Λ).app i = SubsetEmbedding.id (Λ.subset i) := rfl
 
 /-- Composition of morphisms of subset families. -/
-protected def comp (Ξ : M.Hom N) (Ψ : Λ.Hom M) : Λ.Hom N :=
+@[expose] protected def comp (Ξ : M.Hom N) (Ψ : Λ.Hom M) : Λ.Hom N :=
   ⟨fun i ↦ (Ξ.app i).comp (Ψ.app i)⟩
 
 /-- Componentwise evaluation of `SubsetFamily.Hom.comp`. -/
@@ -207,7 +207,7 @@ protected def comp (Ξ : M.Hom N) (Ψ : Λ.Hom M) : Λ.Hom N :=
     (Ξ.comp Ψ).app i = (Ξ.app i).comp (Ψ.app i) := rfl
 
 /-- Pointwise equivalence of two morphisms of subset families. -/
-protected def Equiv (Ψ Φ : Λ.Hom M) : Prop :=
+@[expose] protected def Equiv (Ψ Φ : Λ.Hom M) : Prop :=
   ∀ (i : I) (a : (Λ.subset i).Carrier), Ψ.app i a ≈ Φ.app i a
 
 /-- Unfolding lemma for `SubsetFamily.Hom.Equiv`. -/
@@ -251,7 +251,7 @@ variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
 
 /-- Equivalence `Λ =_{Fam(I, X)} M` of `I`-families of subsets of `X` via mutually inverse
 morphisms. -/
-protected def Equiv (Λ : SubsetFamily.{uᵢ, u, v₁} I X)
+@[expose] protected def Equiv (Λ : SubsetFamily.{uᵢ, u, v₁} I X)
     (M : SubsetFamily.{uᵢ, u, v₂} I X) : Prop :=
   ∃ (Ψ : Λ.Hom M) (Ξ : M.Hom Λ),
     Hom.Equiv (Ψ.comp Ξ) (Hom.id M) ∧ Hom.Equiv (Ξ.comp Ψ) (Hom.id Λ)
@@ -301,7 +301,7 @@ end FamilyEquiv
 section StandardFamilies
 
 /-- The constant `I`-indexed family of subsets with constant value `A`. -/
-def constFamily (I : Type uᵢ) (X : Type u) [Setoid I] [Setoid X]
+@[expose] def constFamily (I : Type uᵢ) (X : Type u) [Setoid I] [Setoid X]
     (A : BishopSubset.{u, v} X) : SubsetFamily.{uᵢ, u, v} I X where
   subset _ := A
   trans _ := SubsetEmbedding.id A
@@ -317,7 +317,7 @@ lemma constFamily_trans (I : Type uᵢ) (X : Type u) [Setoid I] [Setoid X]
     (constFamily I X A).trans h = SubsetEmbedding.id A := rfl
 
 /-- The `Fin 2`-indexed family picking `A` at `0` and `B` at `1`. -/
-def pairFamily (X : Type u) [Setoid X] (A B : BishopSubset.{u, v} X) :
+@[expose] def pairFamily (X : Type u) [Setoid X] (A B : BishopSubset.{u, v} X) :
     @SubsetFamily (Fin 2) X (eqSetoid (Fin 2)) _ :=
   @SubsetFamily.mk (Fin 2) X (eqSetoid (Fin 2)) _
     (fun i ↦ if i = 0 then A else B)
@@ -341,7 +341,7 @@ lemma pairFamily_subset_eq_ite (X : Type u) [Setoid X]
       if i = 0 then A else B := rfl
 
 /-- Pointwise intersection of two `I`-families of subsets of `X`. -/
-def inter {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
+@[expose] def inter {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
     (Λ : SubsetFamily.{uᵢ, u, v₁} I X) (M : SubsetFamily.{uᵢ, u, v₂} I X) :
     SubsetFamily.{uᵢ, u, max v₁ v₂} I X where
   subset i := (Λ.subset i).inter (M.subset i)
@@ -360,7 +360,7 @@ def inter {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
     (Λ.inter M).subset i = (Λ.subset i).inter (M.subset i) := rfl
 
 /-- Pointwise union of two `I`-families of subsets of `X`. -/
-def union {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
+@[expose] def union {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
     (Λ : SubsetFamily.{uᵢ, u, v₁} I X) (M : SubsetFamily.{uᵢ, u, v₂} I X) :
     SubsetFamily.{uᵢ, u, max v₁ v₂} I X where
   subset i := (Λ.subset i).union (M.subset i)
@@ -403,7 +403,7 @@ lemma eqSetoid_setoidHom_bool_r {X : Type u} [Setoid X] (f g : SetoidHom X Bool)
   ⟨fun h _ ↦ (eqSetoid_r f g).mp h ▸ rfl, fun h ↦ (eqSetoid_r f g).mpr (SetoidHom.ext h)⟩
 
 /-- The `SetoidHom X Bool`-indexed family `f ↦ δ₀¹(f)` of positive detachable subsets of `X`. -/
-def detachablePosFamily (X : Type u) [Setoid X] :
+@[expose] def detachablePosFamily (X : Type u) [Setoid X] :
     @SubsetFamily (SetoidHom X Bool) X (eqSetoid (SetoidHom X Bool)) _ :=
   @SubsetFamily.mk (SetoidHom X Bool) X (eqSetoid (SetoidHom X Bool)) _
     delta0Pos
@@ -411,7 +411,7 @@ def detachablePosFamily (X : Type u) [Setoid X] :
     (fun _ a ↦ Setoid.refl a)
 
 /-- The `SetoidHom X Bool`-indexed family `f ↦ δ₀⁰(f)` of negative detachable subsets of `X`. -/
-def detachableNegFamily (X : Type u) [Setoid X] :
+@[expose] def detachableNegFamily (X : Type u) [Setoid X] :
     @SubsetFamily (SetoidHom X Bool) X (eqSetoid (SetoidHom X Bool)) _ :=
   @SubsetFamily.mk (SetoidHom X Bool) X (eqSetoid (SetoidHom X Bool)) _
     delta0Neg
@@ -439,7 +439,7 @@ class IsSubsetSet {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
   inj_equiv : ∀ {i j : I}, SubsetEquiv (Λ.subset i) (Λ.subset j) → i ≈ j
 
 /-- Unfolding characterization of `SubsetFamily.IsSubsetSet`. -/
-@[simp] lemma isSubsetSet_iff {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
+lemma isSubsetSet_iff {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
     (Λ : SubsetFamily.{uᵢ, u, v} I X) :
     Λ.IsSubsetSet ↔ ∀ {i j : I}, SubsetEquiv (Λ.subset i) (Λ.subset j) → i ≈ j :=
   ⟨fun h ↦ h.inj_equiv, fun h ↦ ⟨h⟩⟩
@@ -487,7 +487,7 @@ theorem detachableNegFamily_isSubsetSet (X : Type u) [Setoid X] :
   · rfl
 
 /-- The reindexed setoid on `I` identifying indices whose subsets in `Λ` are `SubsetEquiv`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def subsetIndexSetoid {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
     (Λ : SubsetFamily.{uᵢ, u, v} I X) : Setoid I where
   r i j := SubsetEquiv (Λ.subset i) (Λ.subset j)
@@ -503,7 +503,7 @@ namespace SubsetFamily
 
 /-- Reindex a `SubsetFamily` over `subsetIndexSetoid Λ` using unique choice on embeddings,
 turning any subset family into a set of subsets. -/
-noncomputable def reindexedSet {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
+@[expose] noncomputable def reindexedSet {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
     (Λ : SubsetFamily.{uᵢ, u, v} I X) : @SubsetFamily I X (subsetIndexSetoid Λ) _ :=
   @SubsetFamily.mk I X (subsetIndexSetoid Λ) _
     Λ.subset
@@ -527,7 +527,7 @@ section InteriorUnion
 variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
 
 /-- The interior union `⋃_{i ∈ I} λ₀(i)` of an `I`-family of subsets of `X`. -/
-def interiorUnion (Λ : SubsetFamily.{uᵢ, u, v} I X) : BishopSubset.{u, max uᵢ v} X where
+@[expose] def interiorUnion (Λ : SubsetFamily.{uᵢ, u, v} I X) : BishopSubset.{u, max uᵢ v} X where
   Carrier := Σ i : I, (Λ.subset i).Carrier
   setoid := Setoid.comap (fun p : Σ i : I, (Λ.subset i).Carrier ↦ (Λ.subset p.1).toFun p.2)
     inferInstance
@@ -556,7 +556,7 @@ theorem interiorUnion_isTight [Inequality X] [IsTight X]
 
 /-- The dependent-sum setoid on `Σ i : I, (Λ.subset i).Carrier` induced by the transport maps
 `Λ.trans`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def sigmaSetoid (Λ : SubsetFamily.{uᵢ, u, v} I X) :
     Setoid (Σ i : I, (Λ.subset i).Carrier) where
   r p q := ∃ h : p.1 ≈ q.1, Λ.trans h p.2 ≈ q.2
@@ -586,7 +586,7 @@ theorem sigma_eq_of_equiv_sigma (Λ : SubsetFamily.{uᵢ, u, v} I X)
 
 /-- When `p ↦ (Λ.subset p.1).toFun p.2` reflects `≈` into `Λ.sigmaSetoid`, the `Σ`-set itself
 forms a `BishopSubset` of `X`. -/
-def sigmaSubset (Λ : SubsetFamily.{uᵢ, u, v} I X)
+@[expose] def sigmaSubset (Λ : SubsetFamily.{uᵢ, u, v} I X)
     (hinj : ∀ {p q : Σ i : I, (Λ.subset i).Carrier},
       (Λ.subset p.1).toFun p.2 ≈ (Λ.subset q.1).toFun q.2 → Λ.sigmaSetoid.r p q) :
     BishopSubset.{u, max uᵢ v} X where
@@ -611,6 +611,7 @@ theorem sigmaSubset_equiv_interiorUnion (Λ : SubsetFamily.{uᵢ, u, v} I X)
   ⟨⟨⟨fun p ↦ p, fun _ ↦ Setoid.refl _⟩⟩, ⟨⟨fun p ↦ p, fun _ ↦ Setoid.refl _⟩⟩⟩
 
 /-- Pairwise positive disjointness of a family `Λ` with respect to `[Inequality I]`. -/
+@[expose]
 def PairwiseDisjoint [Inequality I] [Inequality X] (Λ : SubsetFamily.{uᵢ, u, v} I X) : Prop :=
   ∀ ⦃i j : I⦄, i ≢ j → Apart (Λ.subset i) (Λ.subset j)
 
@@ -633,7 +634,7 @@ theorem interiorUnion_embedding_of_pairwiseDisjoint [Inequality I] [IsTight I] [
   exact Setoid.trans ((Λ.trans hij).comm x) hpq
 
 /-- A family `Λ` *covers* `X` if `Λ.interiorUnion` is subset-equivalent to `BishopSubset.univ X`. -/
-def IsCovering (Λ : SubsetFamily.{uᵢ, u, v} I X) : Prop :=
+@[expose] def IsCovering (Λ : SubsetFamily.{uᵢ, u, v} I X) : Prop :=
   SubsetEquiv Λ.interiorUnion (BishopSubset.univ X)
 
 /-- `Λ.IsCovering` holds iff `BishopSubset.univ X ⊆ Λ.interiorUnion`. -/
@@ -673,6 +674,7 @@ variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
 
 /-- The intersection `⋂_{i ∈ I} λ₀(i)` of an `I`-family of subsets of `X`, anchored at
 `i₀ : I`. -/
+@[expose]
 def interiorInter (Λ : SubsetFamily.{uᵢ, u, v} I X) (i₀ : I) : BishopSubset.{u, max uᵢ v} X where
   Carrier := { Φ : ∀ i, (Λ.subset i).Carrier //
     ∀ i j, (Λ.subset i).toFun (Φ i) ≈ (Λ.subset j).toFun (Φ j) }
@@ -693,6 +695,7 @@ theorem interiorInter_equiv_of_index (Λ : SubsetFamily.{uᵢ, u, v} I X) (i₀ 
 
 /-- Predicate stating that a dependent operation `Φ` is a `Π`-section of `Λ`, i.e. respects
 all transport embeddings `Λ.trans h`. -/
+@[expose]
 def IsPiSection (Λ : SubsetFamily.{uᵢ, u, v} I X) (Φ : ∀ i, (Λ.subset i).Carrier) : Prop :=
   ∀ {i j : I} (h : i ≈ j), Λ.trans h (Φ i) ≈ Φ j
 

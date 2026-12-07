@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Birgit Hillebrecht, Benjamin Unger,
    "Certified machine learning: A posteriori error estimation for physics-informed neural
-   networks", arXiv:2203.17055 (v1), https://arxiv.org/abs/2203.17055, DOI:
+   networks", arXiv:2203.17055 (v3), https://arxiv.org/abs/2203.17055, DOI:
    https://doi.org/10.1109/IJCNN55064.2022.9892569. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Quadrature Bounds, Smooth Residuals, and PINN Loss Functionals
 
-Formalization of Sections III–V of Hillebrecht & Unger (`arXiv:2203.17055v1`), covering:
+Formalization of Sections III–V of Hillebrecht & Unger (`arXiv:2203.17055v3`), covering:
 
 1. **Composite trapezoidal rule error bound** (`lemma::trpz_rule`): exact identification of
    `trapezoidalErrorApprox` with `Real.exp (L * t) * trapezoidal_integral`, the quadrature error

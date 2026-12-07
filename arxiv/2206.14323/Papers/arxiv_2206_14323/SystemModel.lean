@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 
 This module formalizes Section II (System model, Equations (1)–(3), Table I, and matched-filter
 optimality) and the normalized system parameters of Deshpande et al., *A wideband generalization
-of the near-field region for extremely large phased-arrays* (`arXiv:2206.14323v1`), using
+of the near-field region for extremely large phased-arrays* (`arXiv:2206.14323v2`), using
 `EuclideanSpace ℝ (Fin 2)` for planar array geometry, `SignedMeasure ℝ` / `ComplexMeasure ℝ` Dirac
 point masses for time-domain impulse responses, and `EuclideanSpace ℂ (Fin N)` with its standard
 complex inner product for frequency-domain channel and beamforming vectors.
@@ -48,7 +48,7 @@ complex inner product for frequency-domain channel and beamforming vectors.
 
 ## Source correspondence
 
-* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v1`):
+* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v2`):
   - Section II ULA geometry (`L517-523`): `antennaCoord`, `txPos`, `rxPos`, `antennaDist`,
     `dist_txPos_rxPos`, `abs_antennaCoord_le`, `abs_antennaCoord_le_half_aperture`,
     `sub_abs_le_antennaDist`.

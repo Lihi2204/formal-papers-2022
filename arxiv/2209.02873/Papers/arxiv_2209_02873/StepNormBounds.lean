@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Goswami, Kuldip Singh Patel,
    Pradeep Kumar Sahu, "A novel difference equation approach for the stability and robustness of
-   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v1),
+   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v3),
    https://arxiv.org/abs/2209.02873. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ explicit counterexample at `dz = 1 < 2` where `compactMatX` is singular (`det X 
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`), Section 4:
+* `revision_1.tex` (`arXiv:2209.02873v3`), Section 4:
   - Theorem 13 -> `exists_stepBound_l2_opNorm_compactMatW_le`,
     `singular_compactMatX_dz_lt_two_counterexample`
   - Remark 16 (line 985) -> `exists_stepBound_l2_opNorm_compactMatWTilde_le`

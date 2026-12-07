@@ -55,12 +55,12 @@ lines 311–376) of Yakov Itin, *Hilbert's energy-momentum tensor extended* (`ar
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.03092v1`):
-  - `\label{2.3--3}`, `\label{2.3--4}` (lines 314–320): `IsNonDynamicalTwistedMap`,
+  - Eq. (37), Eq. (38) (lines 314–320): `IsNonDynamicalTwistedMap`,
     `IsNonDynamicalUntwistedMap`, `nonDynamical_coframe_variation_twisted`,
     `SmoothCoframe.isNonDynamicalTwistedMap_coframeHodgeDual`.
-  - `\label{2.3--5}`, `\label{2.3--5x}` (lines 323–349): `variation_commutator_twisted`,
+  - Eq. (39), Eq. (42) (lines 323–349): `variation_commutator_twisted`,
     `variation_mapped_twisted`, `variation_commutator_untwisted`, `variation_mapped_untwisted`.
-  - `\label{mast1}`, `\label{2.3--5xy}` (lines 351–374):
+  - Eq. (43), Eq. (47) (lines 351–374):
     `variation_mapped_zero_source_twisted`, `variation_mapped_zero_target_twisted`,
     `variation_mapped_matrix_coframe_twisted`, `variation_commutator_scalar_coframe_twisted`,
     `variation_commutes_scalar_coframe_of_deg_eq_twisted`,
@@ -68,11 +68,11 @@ lines 311–376) of Yakov Itin, *Hilbert's energy-momentum tensor extended* (`ar
 
 ## Formalization Notes
 
-1. In `\label{2.3--3}` (`main.tex` line 315), the `p = 1` coframe specialization of `\label{2.3--4}`
+1. In Eq. (37) (`main.tex` line 315), the `p = 1` coframe specialization of Eq. (38)
    is printed with transposed indices `δϑ^α ∧ (e_μ ⌋ ⋄ϑ^μ)` instead of `∑_μ δϑ^μ ∧ (e_μ ⌋ ⋄ϑ^α)`
    (`nonDynamical_coframe_variation_twisted`).
-2. In `\label{2.3--5xy}` (`main.tex` lines 371–373), substituting `δϑ^α = ε • ϑ^α` into
-   `\label{2.3--5xx}` and applying `\label{2.1--8}` gives `⋄(δA) - δ(⋄A) = (p - q) • (ε • ⋄A)`
+2. In Eq. (47) (`main.tex` lines 371–373), substituting `δϑ^α = ε • ϑ^α` into
+   Eq. (46) and applying Eq. (17) gives `⋄(δA) - δ(⋄A) = (p - q) • (ε • ⋄A)`
    (`variation_commutator_scalar_coframe_twisted`); thus `⋄(δA) = δ(⋄A)` holds identically when
    `p = q` (`variation_commutes_scalar_coframe_of_deg_eq_twisted`), whereas for `p ≠ q` a non-zero
    `(p - q)` weight term appears (`not_variation_commutes_scalar_coframe_untwisted`).
@@ -93,10 +93,10 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {n : ℕ}
 
-/-- **Non-dynamical untwisted constitutive family (`main.tex` `\label{2.3--4}`).**
+/-- **Non-dynamical untwisted constitutive family (`main.tex` Eq. (38)).**
 The variation of `⋄(ϑ^{idx 0} ∧ ⋯ ∧ ϑ^{idx (p - 1)})` arises solely from the coframe variation:
 `δ(⋄(ϑ^{idx})) = ∑_α δϑ^α ∧ (e_α ⌋ ⋄(ϑ^{idx}))`. -/
-def IsNonDynamicalUntwistedMap (C : ℝ → SmoothCoframe I M n)
+@[expose] def IsNonDynamicalUntwistedMap (C : ℝ → SmoothCoframe I M n)
     (δϑ : Fin n → SmoothForm I M ℝ 1) {p q : ℕ}
     (D : ℝ → SmoothForm I M ℝ p →ₗ[C^∞⟮I, M; ℝ⟯] SmoothForm I M ℝ q) : Prop :=
   ∀ idx : Fin p → Fin n,
@@ -104,10 +104,10 @@ def IsNonDynamicalUntwistedMap (C : ℝ → SmoothCoframe I M n)
       (∑ α : Fin n,
         wedgeInteriorUntwisted (δϑ α) ((C 0).frame α) (D 0 ((C 0).basisForm idx)))
 
-/-- **Non-dynamical twisted constitutive family (`main.tex` `\label{2.3--4}`).**
+/-- **Non-dynamical twisted constitutive family (`main.tex` Eq. (38)).**
 The variation of `⋄(ϑ^{idx 0} ∧ ⋯ ∧ ϑ^{idx (p - 1)})` arises solely from the coframe variation:
 `δ(⋄(ϑ^{idx})) = ∑_α δϑ^α ∧ (e_α ⌋ ⋄(ϑ^{idx}))`. -/
-def IsNonDynamicalTwistedMap (C : ℝ → SmoothCoframe I M n)
+@[expose] def IsNonDynamicalTwistedMap (C : ℝ → SmoothCoframe I M n)
     (δϑ : Fin n → SmoothForm I M ℝ 1) {p q : ℕ}
     (D : ℝ → SmoothForm I M ℝ p →ₗ[C^∞⟮I, M; ℝ⟯] TwistedForm I M ℝ q) : Prop :=
   ∀ idx : Fin p → Fin n,
@@ -115,7 +115,7 @@ def IsNonDynamicalTwistedMap (C : ℝ → SmoothCoframe I M n)
       (∑ α : Fin n,
         wedgeInteriorTwisted (δϑ α) ((C 0).frame α) (D 0 ((C 0).basisForm idx)))
 
-/-- **Repaired `p = 1` specialization of `\label{2.3--4}` (`main.tex` `\label{2.3--3}`).**
+/-- **Repaired `p = 1` specialization of Eq. (38) (`main.tex` Eq. (37)).**
 For a non-dynamical constitutive map on `1`-forms,
 `δ(⋄ϑ^α) = ∑_μ δϑ^μ ∧ (e_μ ⌋ ⋄ϑ^α)`. -/
 theorem nonDynamical_coframe_variation_twisted {C : ℝ → SmoothCoframe I M n}
@@ -249,7 +249,52 @@ private theorem wedgeInteriorTwisted_wedgeRight_zero {k : ℕ} (θ : SmoothForm 
     rw [TwistedForm.cast_rfl] at hw
     rw [← hw]
 
-/-- **The metric coframe Hodge dual `*` is a non-dynamical constitutive map (`\label{2.3--4}`,
+/-- First-order variation of an iterated interior contraction `e_{μ 0} ⌋ ⋯ ⌋ vol_s` along a
+coframe deformation `C_s` with `coframeScaledVolume (C 0) (C s) vol₀`. -/
+theorem hasTwistedVariation_iteratedInterior_coframeScaledVolume (C : ℝ → SmoothCoframe I M n)
+    {δϑ : Fin n → SmoothForm I M ℝ 1}
+    (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))
+    (vol₀ : TwistedForm I M ℝ n) {q p : ℕ} (hqp : q + p = n) (μ : Fin p → Fin n) :
+    HasTwistedVariation
+      (fun s ↦ (C s).iteratedInterior
+        (TwistedForm.cast hqp.symm (coframeScaledVolume (C 0) (C s) vol₀)) μ)
+      (∑ β : Fin n,
+        wedgeInteriorTwisted (δϑ β) ((C 0).frame β)
+          ((C 0).iteratedInterior
+            (TwistedForm.cast hqp.symm (coframeScaledVolume (C 0) (C 0) vol₀)) μ)) := by
+  obtain ⟨coeff, hcoeff⟩ := iteratedInterior_coframeScaledVolume (C 0) (C 0) vol₀ hqp μ
+  let W : TwistedForm I M ℝ q →ₗ[ℝ] TwistedForm I M ℝ q :=
+    { toFun := fun ξ ↦ ∑ β : Fin n, wedgeInteriorTwisted (δϑ β) ((C 0).frame β) ξ
+      map_add' := fun a b ↦ by simp [Finset.sum_add_distrib]
+      map_smul' := fun c a ↦ by simp [Finset.smul_sum] }
+  have hterm_var (ν : Fin q → Fin n) :
+      HasTwistedVariation
+        (fun s ↦ TwistedForm.cast (Nat.zero_add q)
+          (TwistedForm.wedgeRight ((C 0).twistedComponent vol₀ id) ((C s).basisForm ν)))
+        (W (TwistedForm.cast (Nat.zero_add q)
+          (TwistedForm.wedgeRight ((C 0).twistedComponent vol₀ id) ((C 0).basisForm ν)))) := by
+    have hw := ((hasTwistedVariation_const ((C 0).twistedComponent vol₀ id)).wedgeRight
+      (hasUntwistedVariation_basisForm C hϑ ν)).cast (Nat.zero_add q)
+    refine Eq.subst (motive := HasTwistedVariation _) ?_ hw
+    simp only [W, LinearMap.coe_mk, AddHom.coe_mk, map_zero, LinearMap.zero_apply, zero_add,
+      map_sum, wedgeInteriorTwisted_wedgeRight_zero]
+  have hfull :
+      HasTwistedVariation
+        (fun s ↦ (C s).iteratedInterior
+          (TwistedForm.cast hqp.symm (coframeScaledVolume (C 0) (C s) vol₀)) μ)
+        (∑ ν : Fin q → Fin n,
+          coeff ν • W (TwistedForm.cast (Nat.zero_add q)
+            (TwistedForm.wedgeRight ((C 0).twistedComponent vol₀ id) ((C 0).basisForm ν)))) := by
+    simp_rw [hcoeff]
+    exact HasTwistedVariation.sum Finset.univ fun ν _ ↦ (hterm_var ν).smul_real _
+  rwa [show (∑ ν : Fin q → Fin n,
+      coeff ν • W (TwistedForm.cast (Nat.zero_add q)
+        (TwistedForm.wedgeRight ((C 0).twistedComponent vol₀ id) ((C 0).basisForm ν)))) =
+    W ((C 0).iteratedInterior
+      (TwistedForm.cast hqp.symm (coframeScaledVolume (C 0) (C 0) vol₀)) μ) by
+      rw [hcoeff (C 0)]; simp only [map_sum, map_smul]] at hfull
+
+/-- **The metric coframe Hodge dual `*` is a non-dynamical constitutive map (Eq. (38),
 `main.tex` line 322, Muench et al. 1998).** -/
 theorem isNonDynamicalTwistedMap_coframeHodgeDual (C : ℝ → SmoothCoframe I M n)
     {δϑ : Fin n → SmoothForm I M ℝ 1}
@@ -355,7 +400,7 @@ private theorem map_real_smul_fun_linear {M₁ M₂ : Type*} [AddCommGroup M₁]
     _ = c • L x := by rw [smul_assoc, one_smul]
 
 /-- Variation of a mapped `p`-form `s ↦ D_s(A_s)` under a non-dynamical twisted constitutive map
-(`main.tex` `\label{2.3--5x}`). -/
+(`main.tex` Eq. (42)). -/
 theorem hasTwistedVariation_mapped {C : ℝ → SmoothCoframe I M n}
     {δϑ : Fin n → SmoothForm I M ℝ 1}
     (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))
@@ -424,7 +469,7 @@ theorem hasTwistedVariation_mapped {C : ℝ → SmoothCoframe I M n}
     exact (wedgeInteriorTwisted_smul_contMDiffMap_right _ _ _ _).symm
   rw [hfirst, hsecond]
 
-/-- **Commutator identity for variation of mapped forms (`main.tex` `\label{2.3--5}`, twisted).**
+/-- **Commutator identity for variation of mapped forms (`main.tex` Eq. (39), twisted).**
 `⋄(δA) - δ(⋄A) = ⋄(∑_α δϑ^α ∧ (e_α ⌋ A₀)) - ∑_α δϑ^α ∧ (e_α ⌋ ⋄A₀)`. -/
 theorem variation_commutator_twisted {C : ℝ → SmoothCoframe I M n}
     {δϑ : Fin n → SmoothForm I M ℝ 1}
@@ -439,7 +484,7 @@ theorem variation_commutator_twisted {C : ℝ → SmoothCoframe I M n}
   rw [hDA.unique (hasTwistedVariation_mapped hϑ hD hA)]
   abel
 
-/-- **Expanded variation formula for mapped forms (`main.tex` `\label{2.3--5x}`, twisted).**
+/-- **Expanded variation formula for mapped forms (`main.tex` Eq. (42), twisted).**
 `δ(⋄A) = ⋄(δA) - ⋄(∑_α δϑ^α ∧ (e_α ⌋ A₀)) + ∑_α δϑ^α ∧ (e_α ⌋ ⋄A₀)`. -/
 theorem variation_mapped_twisted {C : ℝ → SmoothCoframe I M n}
     {δϑ : Fin n → SmoothForm I M ℝ 1}
@@ -454,7 +499,7 @@ theorem variation_mapped_twisted {C : ℝ → SmoothCoframe I M n}
   hDA.unique (hasTwistedVariation_mapped hϑ hD hA)
 
 /-- Variation of a mapped `p`-form `s ↦ D_s(A_s)` under a non-dynamical untwisted constitutive map
-(`main.tex` `\label{2.3--5x}`). -/
+(`main.tex` Eq. (42)). -/
 theorem hasUntwistedVariation_mapped {C : ℝ → SmoothCoframe I M n}
     {δϑ : Fin n → SmoothForm I M ℝ 1}
     (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))
@@ -523,7 +568,7 @@ theorem hasUntwistedVariation_mapped {C : ℝ → SmoothCoframe I M n}
     exact (wedgeInteriorUntwisted_smul_contMDiffMap_right _ _ _ _).symm
   rw [hfirst, hsecond]
 
-/-- **Commutator identity for variation of mapped forms (`main.tex` `\label{2.3--5}`,
+/-- **Commutator identity for variation of mapped forms (`main.tex` Eq. (39),
 untwisted).** -/
 theorem variation_commutator_untwisted {C : ℝ → SmoothCoframe I M n}
     {δϑ : Fin n → SmoothForm I M ℝ 1}
@@ -538,7 +583,7 @@ theorem variation_commutator_untwisted {C : ℝ → SmoothCoframe I M n}
   rw [hDA.unique (hasUntwistedVariation_mapped hϑ hD hA)]
   abel
 
-/-- **Expanded variation formula for mapped forms (`main.tex` `\label{2.3--5x}`, untwisted).** -/
+/-- **Expanded variation formula for mapped forms (`main.tex` Eq. (42), untwisted).** -/
 theorem variation_mapped_untwisted {C : ℝ → SmoothCoframe I M n}
     {δϑ : Fin n → SmoothForm I M ℝ 1}
     (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))
@@ -551,7 +596,7 @@ theorem variation_mapped_untwisted {C : ℝ → SmoothCoframe I M n}
         ∑ α : Fin n, wedgeInteriorUntwisted (δϑ α) ((C 0).frame α) (D 0 (A 0)) :=
   hDA.unique (hasUntwistedVariation_mapped hϑ hD hA)
 
-/-- **Consequence (1): scalar source `p = 0` (`main.tex` `\label{mast1}`).**
+/-- **Consequence (1): scalar source `p = 0` (`main.tex` Eq. (43)).**
 When `A` is a `0`-form, `e_α ⌋ A = 0` and `δ(⋄A) = ⋄(δA) + ∑_α δϑ^α ∧ (e_α ⌋ ⋄A₀)`. -/
 theorem variation_mapped_zero_source_twisted {C : ℝ → SmoothCoframe I M n}
     {δϑ : Fin n → SmoothForm I M ℝ 1}
@@ -564,7 +609,7 @@ theorem variation_mapped_zero_source_twisted {C : ℝ → SmoothCoframe I M n}
   rw [variation_mapped_twisted hϑ hD hA hDA]
   simp
 
-/-- **Consequence (2): scalar target `q = 0` (`main.tex` `\label{mast2}`).**
+/-- **Consequence (2): scalar target `q = 0` (`main.tex` Eq. (44)).**
 When `⋄A` is a `0`-form, `e_α ⌋ ⋄A = 0` and `δ(⋄A) = ⋄(δA) - ⋄(∑_α δϑ^α ∧ (e_α ⌋ A₀))`. -/
 theorem variation_mapped_zero_target_twisted {C : ℝ → SmoothCoframe I M n}
     {δϑ : Fin n → SmoothForm I M ℝ 1}
@@ -597,7 +642,7 @@ private theorem wedgeInteriorTwisted_sum_left {ι : Type*} (u : Finset ι) {k : 
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
 
 /-- **Consequence (3): matrix coframe variation `δϑ^α = ∑_β ε^α_β ϑ^β`
-(`main.tex` `\label{2.3--5xx}`).** -/
+(`main.tex` Eq. (46)).** -/
 theorem variation_mapped_matrix_coframe_twisted {C : ℝ → SmoothCoframe I M n}
     (ε : Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
     (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α)
@@ -617,7 +662,7 @@ theorem variation_mapped_matrix_coframe_twisted {C : ℝ → SmoothCoframe I M n
     LinearMap.map_smul, smul_sub, Finset.sum_sub_distrib]
   abel
 
-/-- **Consequence (4), exact general identity (`main.tex` `\label{2.3--5xy}`).**
+/-- **Consequence (4), exact general identity (`main.tex` Eq. (47)).**
 Under a scalar coframe variation `δϑ^α = ε • ϑ^α`,
 `⋄(δA) - δ(⋄A) = ((p : ℝ) - (q : ℝ)) • (ε • ⋄A₀)`. -/
 theorem variation_commutator_scalar_coframe_twisted {C : ℝ → SmoothCoframe I M n}
@@ -634,7 +679,7 @@ theorem variation_commutator_scalar_coframe_twisted {C : ℝ → SmoothCoframe I
     (C 0).sum_coframe_wedge_interior_untwisted, (C 0).sum_coframe_wedge_interior_twisted,
     (D 0).map_smul, map_real_smul_fun_linear (D 0), smul_comm ε, sub_smul]
 
-/-- **Consequence (4), repaired commutativity for equal degrees (`main.tex` `\label{2.3--5xy}`).**
+/-- **Consequence (4), repaired commutativity for equal degrees (`main.tex` Eq. (47)).**
 When `p = q` (in particular for middle-degree forms `p = q = n / 2`), scalar coframe variations
 `δϑ^α = ε • ϑ^α` commute unconditionally with `⋄`: `⋄(δA) = δ(⋄A)`. -/
 theorem variation_commutes_scalar_coframe_of_deg_eq_twisted {C : ℝ → SmoothCoframe I M n}
@@ -651,7 +696,7 @@ theorem variation_commutes_scalar_coframe_of_deg_eq_twisted {C : ℝ → SmoothC
   rw [hpq_r, zero_smul] at h
   exact sub_eq_zero.mp h
 
-/-- **Consequence (4), untwisted exact general identity (`main.tex` `\label{2.3--5xy}`).**
+/-- **Consequence (4), untwisted exact general identity (`main.tex` Eq. (47)).**
 Under a scalar coframe variation `δϑ^α = ε • ϑ^α`,
 `⋄(δA) - δ(⋄A) = ((p : ℝ) - (q : ℝ)) • (ε • ⋄A₀)`. -/
 theorem variation_commutator_scalar_coframe_untwisted {C : ℝ → SmoothCoframe I M n}
@@ -667,7 +712,7 @@ theorem variation_commutator_scalar_coframe_untwisted {C : ℝ → SmoothCoframe
     (C 0).sum_coframe_wedge_interior_untwisted, (D 0).map_smul,
     map_real_smul_fun_linear (D 0), smul_comm ε, sub_smul]
 
-/-- **Counterexample to unguarded `\label{2.3--5xy}` when `p ≠ q`.**
+/-- **Counterexample to unguarded Eq. (47) when `p ≠ q`.**
 On any nonempty smooth manifold `M` of positive dimension `n` with a smooth coframe `C₀`, there
 exist a smooth coframe family `C` undergoing unit scalar dilation `δϑ^α = 1 • ϑ^α`, a
 non-dynamical constitutive map `D : Ω^1(M) → Ω^0(M)`, and a `1`-form family `A` (`p = 1 ≠ 0 = q`)

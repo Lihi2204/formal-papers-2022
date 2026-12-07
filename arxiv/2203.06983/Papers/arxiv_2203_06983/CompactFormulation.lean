@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2203_06983.Problem
-public import Papers.arxiv_2203_06983.ResourceFlow
 public import Mathlib.Data.Finset.Lattice.Fold
+
+import Papers.arxiv_2203_06983.ResourceFlow
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Set.Finite.Basic
@@ -31,17 +32,15 @@ The compact mixed-integer linear programming (MILP) formulation encodes:
 1. **Constants `bigN` and `flowCapP`**: the worst-case horizon big-M bound `N` and renewable
    resource flow capacity upper bounds `P_{ijk}`.
 2. **Decision variables `CompactSolution`** `(S, y, f, x)` and feasibility predicates:
-   - `IsCompactFeasibleMinimal`: the core MILP constraints (–`eqn:compact5`,
-     –`eqn:compact13` with repaired non-renewable sum), omitting the optional
-     two-index and three-index transitivity cuts.
+   - `IsCompactFeasibleMinimal`: the core MILP constraints (Eqs. (6)–(9) and (12)–(20) with
+     repaired non-renewable sum), omitting the optional two-index and three-index transitivity cuts.
    - `IsCompactFeasibleCore`: `IsCompactFeasibleMinimal` together with the two-index antisymmetry
      cuts `y_{ij} + y_{ji} ≤ 1`.
    - `IsCompactTransitive`: the repaired three-index transitivity cuts
      `y_{ij} ≥ y_{ip} + y_{pj} - 1`.
    - `IsCompactFeasible`: full compact feasibility (`IsCompactFeasibleCore ∧ IsCompactTransitive`).
-   - `IsCompactFeasibleRaw`: the verbatim printed equations retaining equality in
-      and the missing sum over `i ∈ V` in
-     .
+   - `IsCompactFeasibleRaw`: the verbatim printed equations retaining equality in Eq. (11)
+     (`paper.tex:142`) and the missing sum over `i ∈ V` in Eq. (16) (`paper.tex:147`).
 3. **Soundness**: any `IsCompactFeasibleMinimal` (hence `IsCompactFeasibleCore` or
    `IsCompactFeasible`) solution extracts a unique non-renewable feasible mode selection
    `modeOfCompact` and an acyclic precedence extension `selectionOfCompact`, proves absence of
@@ -52,7 +51,7 @@ The compact mixed-integer linear programming (MILP) formulation encodes:
    `exists_isSingleResourceFlow_of_no_forbidden_antichain_of_imp` to a full `IsCompactFeasible`
    solution attaining `worstCaseMakespan inst m X`, proving
    `compactOpt inst = robustMRCPSPOpt inst` and confirming that the optional transitivity cuts
-    and  do not alter the optimal value
+   Eq. (10) (`paper.tex:141`) and Eq. (11) (`paper.tex:142`) do not alter the optimal value
    (`compactCoreOpt_eq_compactOpt`, `compactMinimalOpt_eq_compactOpt`).
 
 ## Main declarations
@@ -88,34 +87,34 @@ The compact mixed-integer linear programming (MILP) formulation encodes:
 ## Source correspondence
 
 - `paper.tex`, Section 3:
-  - Objective and big-M start-time constraints (–):
+  - Objective and big-M start-time constraints (Eqs. (5)–(8), `paper.tex:135-139`):
     `compactOpt`, `CompactSolution`, `bigN`, `S_source`, `bigM_nom`, `bigM_dev`.
-  - Project precedences and transitivity cuts: `y_E`, `y_sink_sink`, `y_antisym`,
-    `IsCompactTransitive`.
+  - Project precedences and transitivity cuts (Eqs. (9)–(11), `paper.tex:140-142`):
+    `y_E`, `y_sink_sink`, `y_antisym`, `IsCompactTransitive`.
   - Renewable flow, mode uniqueness, and non-renewable constraints
-    (–): `flowCapP`, `f_cap`, `f_in`, `f_out`, `x_sum`,
+    (Eqs. (12)–(20), `paper.tex:143-151`): `flowCapP`, `f_cap`, `f_in`, `f_out`, `x_sum`,
     `nonrenewable`, `S_nonneg`, `y_binary`, `f_nonneg`, `x_binary`.
   - Equivalence with the two-stage robust MRCPSP and redundancy of transitivity cuts (text after
-    ): `compactOpt_eq_robustMRCPSPOpt`, `compactCoreOpt_eq_compactOpt`,
+    Eq. (20), `paper.tex:155`): `compactOpt_eq_robustMRCPSPOpt`, `compactCoreOpt_eq_compactOpt`,
     `compactMinimalOpt_eq_compactOpt`.
 
 ## Formalization Notes
 
-- In `paper.tex` (, compiled Eq. (11)),
+- In `paper.tex:142` (Eq. (11)),
   the three-index transitivity cut is printed with `=` (`y_{ij} = y_{ip} + y_{pj} - 1`) instead of
   `≥` (`y_{ij} ≥ y_{ip} + y_{pj} - 1`). With `=`, taking `(i, j, p) = (n + 1, 0, a)` for any
   non-dummy activity `a` gives `y_{n+1,0} = y_{n+1,a} + y_{a,0} - 1 = -1`, making the verbatim
   model infeasible on every instance with `numActivities ≥ 1`
   (`not_exists_isCompactFeasibleRaw_of_one_le_numActivities`).
-- In `paper.tex` (, compiled Eq.
-  (16)), the non-renewable resource constraint omits `\sum_{i \in V}` and places `\forall i \in V`
+- In `paper.tex:147` (Eq. (16)),
+  the non-renewable resource constraint omits `\sum_{i \in V}` and places `\forall i \in V`
   on the right, bounding each individual activity by `R'_k` rather than the total project
   consumption `∑_{i ∈ V} ∑_{m ∈ M_i} r'_{imk} x_{im} ≤ R'_k`. Both verbatim forms are retained in
   `IsCompactFeasibleRaw`, while `IsCompactFeasibleMinimal`, `IsCompactFeasibleCore`, and
   `IsCompactFeasible` formalize the repaired constraints.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -135,7 +134,7 @@ lemma bigN_def (inst : MRCPSPInstance) :
       ∑ i : Fin (inst.numActivities + 2),
         (Finset.univ : Finset (Fin (inst.numModes i))).sup'
           ⟨⟨0, inst.numModes_pos i⟩, Finset.mem_univ _⟩
-          (fun m ↦ inst.dBar i m + inst.dHat i m) := rfl
+          (fun m ↦ inst.dBar i m + inst.dHat i m) := by rfl
 
 /-- The big-M bound `bigN inst` is nonnegative. -/
 theorem bigN_nonneg (inst : MRCPSPInstance) : 0 ≤ bigN inst := by
@@ -211,7 +210,7 @@ lemma flowCapP_def (inst : MRCPSPInstance)
         ((Finset.univ : Finset (Fin (inst.numModes i))).sup'
           ⟨⟨0, inst.numModes_pos i⟩, Finset.mem_univ _⟩ (fun m ↦ inst.r i m k))
         ((Finset.univ : Finset (Fin (inst.numModes j))).sup'
-          ⟨⟨0, inst.numModes_pos j⟩, Finset.mem_univ _⟩ (fun m ↦ inst.r j m k)) := rfl
+          ⟨⟨0, inst.numModes_pos j⟩, Finset.mem_univ _⟩ (fun m ↦ inst.r j m k)) := by rfl
 
 /-- The flow capacity upper bound `flowCapP inst i j k` is nonnegative. -/
 theorem flowCapP_nonneg (inst : MRCPSPInstance)
@@ -313,22 +312,22 @@ def IsCompactTransitive (inst : MRCPSPInstance) (sol : CompactSolution inst) : P
 
 lemma isCompactTransitive_def (inst : MRCPSPInstance) (sol : CompactSolution inst) :
     IsCompactTransitive inst sol =
-      ∀ i j p, i ≠ j → j ≠ p → i ≠ p → sol.y i p + sol.y p j - 1 ≤ sol.y i j := rfl
+      ∀ i j p, i ≠ j → j ≠ p → i ≠ p → sol.y i p + sol.y p j - 1 ≤ sol.y i j := by rfl
 
-@[simp, grind =] theorem isCompactTransitive_iff (inst : MRCPSPInstance)
+@[grind =] theorem isCompactTransitive_iff (inst : MRCPSPInstance)
     (sol : CompactSolution inst) :
     IsCompactTransitive inst sol ↔
       ∀ i j p, i ≠ j → j ≠ p → i ≠ p → sol.y i p + sol.y p j - 1 ≤ sol.y i j := .rfl
 
 /-- Full repaired feasibility predicate for the compact MILP formulation. -/
-def IsCompactFeasible (inst : MRCPSPInstance) (sol : CompactSolution inst) : Prop :=
+@[expose] def IsCompactFeasible (inst : MRCPSPInstance) (sol : CompactSolution inst) : Prop :=
   IsCompactFeasibleCore inst sol ∧ IsCompactTransitive inst sol
 
 lemma isCompactFeasible_def (inst : MRCPSPInstance) (sol : CompactSolution inst) :
-    IsCompactFeasible inst sol = (IsCompactFeasibleCore inst sol ∧ IsCompactTransitive inst sol) :=
-  rfl
+    IsCompactFeasible inst sol =
+      (IsCompactFeasibleCore inst sol ∧ IsCompactTransitive inst sol) := by rfl
 
-@[simp, grind =] theorem isCompactFeasible_iff (inst : MRCPSPInstance)
+@[grind =] theorem isCompactFeasible_iff (inst : MRCPSPInstance)
     (sol : CompactSolution inst) :
     IsCompactFeasible inst sol ↔
       IsCompactFeasibleCore inst sol ∧ IsCompactTransitive inst sol := .rfl
@@ -391,7 +390,7 @@ noncomputable def compactOpt (inst : MRCPSPInstance) : ℝ :=
 lemma compactOpt_def (inst : MRCPSPInstance) :
     compactOpt inst =
       sInf {t : ℝ | ∃ sol, IsCompactFeasible inst sol ∧
-        sol.S inst.sink ⟨inst.gamma, Nat.lt_succ_self _⟩ = t} := rfl
+        sol.S inst.sink ⟨inst.gamma, Nat.lt_succ_self _⟩ = t} := by rfl
 
 /-- Optimal objective value of the core compact MILP formulation (without three-index transitivity
 inequalities). -/
@@ -402,7 +401,7 @@ noncomputable def compactCoreOpt (inst : MRCPSPInstance) : ℝ :=
 lemma compactCoreOpt_def (inst : MRCPSPInstance) :
     compactCoreOpt inst =
       sInf {t : ℝ | ∃ sol, IsCompactFeasibleCore inst sol ∧
-        sol.S inst.sink ⟨inst.gamma, Nat.lt_succ_self _⟩ = t} := rfl
+        sol.S inst.sink ⟨inst.gamma, Nat.lt_succ_self _⟩ = t} := by rfl
 
 /-- Optimal objective value of the minimal compact MILP formulation (without either family of
 optional transitivity cuts). -/
@@ -413,7 +412,7 @@ noncomputable def compactMinimalOpt (inst : MRCPSPInstance) : ℝ :=
 lemma compactMinimalOpt_def (inst : MRCPSPInstance) :
     compactMinimalOpt inst =
       sInf {t : ℝ | ∃ sol, IsCompactFeasibleMinimal inst sol ∧
-        sol.S inst.sink ⟨inst.gamma, Nat.lt_succ_self _⟩ = t} := rfl
+        sol.S inst.sink ⟨inst.gamma, Nat.lt_succ_self _⟩ = t} := by rfl
 
 end Formulation
 
@@ -490,7 +489,7 @@ def digraphOfCompact (inst : MRCPSPInstance) (sol : CompactSolution inst) :
 
 lemma digraphOfCompact_def (inst : MRCPSPInstance) (sol : CompactSolution inst) :
     digraphOfCompact inst sol =
-      ⟨fun i j ↦ i ≠ inst.sink ∧ j ≠ inst.source ∧ i ≠ j ∧ sol.y i j = 1⟩ := rfl
+      ⟨fun i j ↦ i ≠ inst.sink ∧ j ≠ inst.source ∧ i ≠ j ∧ sol.y i j = 1⟩ := by rfl
 
 @[simp, grind =] theorem digraphOfCompact_adj (inst : MRCPSPInstance)
     (sol : CompactSolution inst) (i j : Fin (inst.numActivities + 2)) :
@@ -551,7 +550,7 @@ def selectionOfCompact (inst : MRCPSPInstance) (sol : CompactSolution inst) :
 
 lemma selectionOfCompact_def (inst : MRCPSPInstance) (sol : CompactSolution inst) :
     selectionOfCompact inst sol =
-      {p | (digraphOfCompact inst sol).Adj p.1 p.2 ∧ ¬ inst.E.Adj p.1 p.2} := rfl
+      {p | (digraphOfCompact inst sol).Adj p.1 p.2 ∧ ¬ inst.E.Adj p.1 p.2} := by rfl
 
 /-- Extending `inst.E` by `selectionOfCompact inst sol` recovers `digraphOfCompact inst sol`. -/
 theorem extNetwork_selectionOfCompact {inst : MRCPSPInstance} {sol : CompactSolution inst}

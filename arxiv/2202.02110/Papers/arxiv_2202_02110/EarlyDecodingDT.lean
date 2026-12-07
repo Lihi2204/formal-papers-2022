@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Mross, Pin-Hsun Lin, Eduard A.
    Jorswieck, "New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-   Blocklength Constraints", arXiv:2202.02110 (v1), https://arxiv.org/abs/2202.02110. Original
+   Blocklength Constraints", arXiv:2202.02110 (v2), https://arxiv.org/abs/2202.02110. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ finite-blocklength dependence-testing (DT) error analysis for superposition comp
 over the two-user HB-GBC under the individual power constraint `ipcSet n₁ n₂ hn P₁ P₂`, following
 Appendix C.1 (, `main.tex:535–666`) of Marcel Mross, Pin-Hsun Lin,
 and Eduard A. Jorswieck, *New Inner and Outer Bounds for Gaussian Broadcast Channels with
-Heterogeneous Blocklength Constraints* (`arXiv:2202.02110v1`).
+Heterogeneous Blocklength Constraints* (`arXiv:2202.02110v2`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Heterogeneous Blocklength Constraints* (`arXiv:2202.02110v1`).
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.02110v1`):
+`main.tex` (`arXiv:2202.02110v2`):
 - Appendix C.1 (lines 535–666): `earlyDecoding_fe_dt_bound`.
 
 ## Formalization Notes

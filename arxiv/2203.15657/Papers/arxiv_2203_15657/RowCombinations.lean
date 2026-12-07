@@ -42,7 +42,7 @@ $(t_1, 1) \mapsto (t_1 + 1, 1)$.
 
 * `arXiv:2203.15657v1`:
   * Section 3: `genRow`, `ghAdditiveCode`, `ghLinearCode`.
-  * Section 3 (punctured codes before ): `ghLeftCode`, `ghRightAdditiveCode`,
+  * Section 3 (punctured codes before Remark 3.1): `ghLeftCode`, `ghRightAdditiveCode`,
     `ghRightLinearCode`.
   * Section 4: `genRowWith`,
     `ghAdditiveCodeWith`, `ghLinearCodeWith`, `rowComboHomWith`, `range_rowComboHomWith`.

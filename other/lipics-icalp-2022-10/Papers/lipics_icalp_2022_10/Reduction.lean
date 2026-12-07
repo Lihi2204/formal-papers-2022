@@ -55,10 +55,11 @@ combination of `(0, k'')`-biased `d`-local NOBF sources where `k'' = Nat.ceil ((
 satisfies `k'' ≥ (1 - δ) * k' / 4` and `ε = 2 ^ (-k'' / 4)`. -/
 theorem lemma_4_6 {n d k' : ℕ} {δ : ℝ} (_hδ : 0 ≤ δ) {X : PMF (BitString n)}
     (hX : IsBiasedLocalNOBFSource δ d k' X) :
-    let k'' := Nat.ceil ((1 - δ) * (k' : ℝ) / 4)
     ∃ Y : PMF (BitString n),
-      dist X Y ≤ (2 : ℝ) ^ (-(k'' : ℝ) / 4) ∧
-      InConvexHull Y {Z : PMF (BitString n) | IsBiasedLocalNOBFSource 0 d k'' Z} := by
+      dist X Y ≤ (2 : ℝ) ^ (-(Nat.ceil ((1 - δ) * (k' : ℝ) / 4) : ℝ) / 4) ∧
+      InConvexHull Y
+        {Z : PMF (BitString n) |
+          IsBiasedLocalNOBFSource 0 d (Nat.ceil ((1 - δ) * (k' : ℝ) / 4)) Z} := by
   classical
   rcases hX with ⟨S, p, g, hSk, hp, hgood, hbad, rfl⟩
   let μ₀ : ℝ := (1 - δ) * (k' : ℝ)
@@ -558,39 +559,33 @@ theorem lemma_4_6 {n d k' : ℕ} {δ : ℝ} (_hδ : 0 ≤ δ) {X : PMF (BitStrin
 /-! ### Theorem 4.1 / Theorem 2 (Full Local -> Local NOBF Reduction) -/
 
 /-- **Theorem 4.1 / Theorem 2**: There is a universal constant `c > 0` (`c = 1/32`) such that for
-all `n, d : ℕ` (`d ≥ 1`) and any `d`-local source `X` with `minEntropy X ≥ k`, `X` is `ε`-close to
-a convex combination of `d`-local NOBF sources with `k' = ⌊c * k / (2^d * d^2)⌋` good bits and
-`ε = 2 ^ (-c * k')`. -/
-theorem theorem_4_1 : ∃ c : ℝ, 0 < c ∧ ∀ (n d : ℕ), 1 ≤ d → ∀ (X : PMF (BitString n)) (k : ℝ),
-    IsLocalSource d X → k ≤ minEntropy X →
-    let k' := Nat.floor (c * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))
-    ∃ Y : PMF (BitString n),
-      dist X Y ≤ (2 : ℝ) ^ (-c * (k' : ℝ)) ∧
-      InConvexHull Y {Z : PMF (BitString n) | IsLocalNOBFSource d k' Z} := by
+all `n, d : ℕ` (`1 ≤ d`) and any `d`-local source `X` with `minEntropy X ≥ k`, `X` is `ε`-close
+to a convex combination of `d`-local NOBF sources with `m ≥ k' = c * k / (2^d * d^2)` good bits
+(hence min-entropy `≥ k'`) and `ε = 2 ^ (-c * k')`. -/
+theorem theorem_4_1 :
+    ∃ c : ℝ, 0 < c ∧ ∀ (n d : ℕ), 1 ≤ d → ∀ (X : PMF (BitString n)) (k : ℝ),
+      IsLocalSource d X → k ≤ minEntropy X →
+      ∃ (m : ℕ) (Y : PMF (BitString n)),
+        c * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) ≤ (m : ℝ) ∧
+        dist X Y ≤ (2 : ℝ) ^ (-c * (c * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))) ∧
+        InConvexHull Y {Z : PMF (BitString n) | IsLocalNOBFSource d m Z} := by
   refine ⟨(1 : ℝ) / 32, by norm_num, fun n d hd X k hX hk => ?_⟩
-  let k' := Nat.floor ((1 / 32 : ℝ) * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))
+  let k' := (1 / 32 : ℝ) * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2)
   by_cases hk0 : k ≤ 0
-  · have hk'0 : k' = 0 := Nat.floor_eq_zero.mpr (by
-      have hdiv : (1 / 32 : ℝ) * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) ≤ 0 :=
-        div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos (by norm_num) hk0)
-          (by positivity)
-      exact hdiv.trans_lt (by norm_num))
-    change ∃ Y : PMF (BitString n),
-      dist X Y ≤ (2 : ℝ) ^ (-(1 / 32 : ℝ) * (k' : ℝ)) ∧
-      InConvexHull Y {Z : PMF (BitString n) | IsLocalNOBFSource d k' Z}
-    refine ⟨X, by simp [hk'0], ?_⟩
+  · have hk'0 : k' ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos (by norm_num) hk0)
+        (by positivity)
+    refine ⟨0, X, by rw [Nat.cast_zero]; exact hk'0,
+      by rw [dist_self]; positivity, ?_⟩
     refine ⟨BitString n, inferInstance, X, fun x => PMF.pure x, ?_, (PMF.bind_pure X).symm⟩
     intro x _
-    rw [hk'0]
     change IsLocalNOBFSource d 0 _
     rw [isLocalNOBFSource_iff_uniform]
     exact ⟨∅, fun _ => x, by simp, fun _ i => False.elim (Finset.notMem_empty _ i.2),
       fun j _ => ⟨∅, by simp, fun _ _ _ => rfl⟩, (PMF.map_const _ x).symm⟩
   push Not at hk0
-  have hk0' : 0 ≤ k := hk0.le
-  have h45 := lemma_4_5 hd hX hk
+  obtain ⟨t, ht_ge, h45⟩ := lemma_4_5 hd hX hk
   rcases h45 with ⟨ι, _, μ, F, hF, rfl⟩
-  let t : ℕ := Nat.floor (k / (2 * (d : ℝ) ^ 2))
   let k'' : ℕ := Nat.ceil ((1 - (1 - (2 : ℝ)⁻¹ ^ d)) * (t : ℝ) / 4)
   have h46 : ∀ i ∈ μ.support, ∃ Yi : PMF (BitString n),
       dist (F i) Yi ≤ (2 : ℝ) ^ (-(k'' : ℝ) / 4) ∧
@@ -608,147 +603,35 @@ theorem theorem_4_1 : ∃ c : ℝ, 0 < c ∧ ∀ (n d : ℕ), 1 ≤ d → ∀ (X
     · obtain ⟨Yi, h1, h2⟩ := h46 i hi; exact ⟨Yi, fun _ => ⟨h1, h2⟩⟩
     · exact ⟨F i, fun h => False.elim (hi h)⟩
   choose G hG using h46'
-  have hk'_le_k'' : k' ≤ k'' := by
-    by_cases hksmall : k < 2 * (d : ℝ) ^ 2
-    · have hk'0 : k' = 0 := by
-        apply Nat.floor_eq_zero.mpr
-        rw [div_lt_one (by positivity)]
-        have h2d : (2 : ℝ) ≤ (2 : ℝ) ^ d := by exact_mod_cast Nat.le_self_pow (by omega : d ≠ 0) 2
-        nlinarith [show (0 : ℝ) ≤ (d : ℝ) ^ 2 by positivity]
-      simp [hk'0]
-    · push Not at hksmall
-      have ht_ge : k / (4 * (d : ℝ) ^ 2) ≤ (t : ℝ) := by
-        have h1le : 1 ≤ k / (2 * (d : ℝ) ^ 2) := (one_le_div (by positivity)).mpr hksmall
-        by_cases h2lt : k / (2 * (d : ℝ) ^ 2) < 2
-        · have ht1 : 1 ≤ t := Nat.floor_pos.mpr h1le
-          have ht1r : (1 : ℝ) ≤ t := by exact_mod_cast ht1
-          linarith [show k / (4 * (d : ℝ) ^ 2) = k / (2 * (d : ℝ) ^ 2) / 2 by ring]
-        · push Not at h2lt
-          have hlt : k / (2 * (d : ℝ) ^ 2) - 1 < t := Nat.sub_one_lt_floor _
-          linarith [show k / (4 * (d : ℝ) ^ 2) = k / (2 * (d : ℝ) ^ 2) / 2 by ring]
-      have hk''_ge : k / (16 * (2 : ℝ) ^ d * (d : ℝ) ^ 2) ≤ k'' := by
-        have hpow : 1 - (1 - (2 : ℝ)⁻¹ ^ d) = ((2 : ℝ) ^ d)⁻¹ := by rw [sub_sub_cancel, inv_pow]
-        have hle_ceil : ((1 - (1 - (2 : ℝ)⁻¹ ^ d)) * (t : ℝ) / 4) ≤ (k'' : ℝ) := Nat.le_ceil _
-        rw [hpow] at hle_ceil
-        have hpos2d : (0 : ℝ) < (2 : ℝ) ^ d := by positivity
-        calc
-          k / (16 * (2 : ℝ) ^ d * (d : ℝ) ^ 2)
-            = ((2 : ℝ) ^ d)⁻¹ * (k / (4 * (d : ℝ) ^ 2)) / 4 := by field_simp; ring
-          _ ≤ ((2 : ℝ) ^ d)⁻¹ * (t : ℝ) / 4 := by gcongr
-          _ ≤ (k'' : ℝ) := hle_ceil
-      have hk'_le_r : (k' : ℝ) ≤ k / (32 * (2 : ℝ) ^ d * (d : ℝ) ^ 2) := by
-        have hfl : (k' : ℝ) ≤ (1 / 32 : ℝ) * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) :=
-          Nat.floor_le (by positivity)
-        linarith [show (1 / 32 : ℝ) * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) =
-          k / (32 * (2 : ℝ) ^ d * (d : ℝ) ^ 2) by ring]
-      have hdiv_le : k / (32 * (2 : ℝ) ^ d * (d : ℝ) ^ 2) ≤
-          k / (16 * (2 : ℝ) ^ d * (d : ℝ) ^ 2) := by
-        have hpos16 : (0 : ℝ) < 16 * (2 : ℝ) ^ d * (d : ℝ) ^ 2 := by positivity
-        have h16_32 : 16 * (2 : ℝ) ^ d * (d : ℝ) ^ 2 ≤ 32 * (2 : ℝ) ^ d * (d : ℝ) ^ 2 := by
-          linarith
-        gcongr
-      exact_mod_cast hk'_le_r.trans (hdiv_le.trans hk''_ge)
-  have hmono_k : ∀ Z : PMF (BitString n),
-      IsBiasedLocalNOBFSource 0 d k'' Z →
-        InConvexHull Z {W : PMF (BitString n) | IsLocalNOBFSource d k' W} := by
-    rintro Z hZ
-    change IsLocalNOBFSource d k'' Z at hZ
-    rw [isLocalNOBFSource_iff_uniform] at hZ
-    rcases hZ with ⟨S, g, hSk'', hgood, hbad, rfl⟩
-    obtain ⟨S', hS'_sub, hS'_card⟩ := Finset.exists_subset_card_eq (hSk''.symm ▸ hk'_le_k'')
-    let S_rem := {i : S // i.1 ∉ S'}
-    refine ⟨S_rem → Bool, inferInstance, PMF.uniformOfFintype (S_rem → Bool),
-      fun yR => (PMF.uniformOfFintype (S' → Bool)).map
-        (fun y' => g (fun i => if hi : i.1 ∈ S' then y' ⟨i.1, hi⟩ else yR ⟨i, hi⟩)),
-      ?_, ?_⟩
-    · intro yR _
-      change IsLocalNOBFSource d k' _
-      rw [isLocalNOBFSource_iff_uniform]
-      refine ⟨S', _, hS'_card, fun y' ⟨i, hi⟩ => by
-        have hiS := hS'_sub hi
-        rw [hgood _ ⟨i, hiS⟩]
-        simp [hi], fun j hj => ?_, rfl⟩
-      by_cases hjS : j ∈ S
-      · refine ⟨∅, by simp, fun y₁ y₂ _ => ?_⟩
-        change g (fun i => if hi : i.1 ∈ S' then y₁ ⟨i.1, hi⟩ else yR ⟨i, hi⟩) (⟨j, hjS⟩ : S).1 =
-          g (fun i => if hi : i.1 ∈ S' then y₂ ⟨i.1, hi⟩ else yR ⟨i, hi⟩) (⟨j, hjS⟩ : S).1
-        rw [hgood _ ⟨j, hjS⟩, hgood _ ⟨j, hjS⟩]
-        simp [hj]
-      · obtain ⟨T, hTd, hdepT⟩ := hbad j hjS
-        let T' : Finset S' := Finset.univ.filter fun u : S' => ∃ s ∈ T, s.1 = u.1
-        have hT'_sub : T'.image Subtype.val ⊆ T.image Subtype.val := by
-          rintro x hx
-          obtain ⟨⟨x, _⟩, hx', rfl⟩ := Finset.mem_image.mp hx
-          obtain ⟨s, hs, hsx⟩ := (Finset.mem_filter.mp hx').2
-          exact hsx ▸ Finset.mem_image_of_mem _ hs
-        have hT'_le : #T' ≤ d := by
-          have h1 : #T' = #(T'.image Subtype.val) :=
-            (Finset.card_image_of_injective _ Subtype.val_injective).symm
-          exact (h1.trans_le ((Finset.card_le_card hT'_sub).trans Finset.card_image_le)).trans hTd
-        refine ⟨T', hT'_le, fun y₁ y₂ hy => ?_⟩
-        refine hdepT _ _ fun s hs => ?_
-        by_cases hss : s.1 ∈ S'
-        · have hsT' : (⟨s.1, hss⟩ : S') ∈ T' :=
-            Finset.mem_filter.mpr ⟨Finset.mem_univ _, s, hs, rfl⟩
-          simp [hss, hy _ hsT']
-        · simp [hss]
-    · have hbij : Function.Bijective (fun p : (S_rem → Bool) × (S' → Bool) =>
-          (fun i : S => if hi : i.1 ∈ S' then p.2 ⟨i.1, hi⟩ else p.1 ⟨i, hi⟩)) := by
-        refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨?_, ?_⟩
-        · rintro ⟨w₁, y₁⟩ ⟨w₂, y₂⟩ heq
-          have hw : w₁ = w₂ := funext fun ⟨i, hi⟩ => by simpa [hi] using congrFun heq i
-          have hy : y₁ = y₂ := funext fun ⟨i, hi⟩ => by
-            simpa [hi] using congrFun heq ⟨i, hS'_sub hi⟩
-          exact Prod.ext hw hy
-        · simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_bool, Fintype.card_coe,
-            ← pow_add]
-          congr 1
-          rw [← Fintype.card_coe (s := S')]
-          simpa [S_rem] using (Fintype.card_sum (α := S_rem) (β := S')).symm.trans
-            (Fintype.card_congr
-              { toFun := Sum.elim Subtype.val (fun i => ⟨i.1, hS'_sub i.2⟩)
-                invFun := fun i => if hi : i.1 ∈ S' then Sum.inr ⟨i.1, hi⟩ else Sum.inl ⟨i, hi⟩
-                left_inv := fun x => by rcases x with ⟨i, hi⟩ | ⟨i, hi⟩ <;> simp [hi]
-                right_inv := fun i => by by_cases hi : i.1 ∈ S' <;> simp [hi] })
-      let eqv := Equiv.ofBijective _ hbij
-      have hprod : ((PMF.uniformOfFintype (S_rem → Bool)).bind fun yR =>
-          (PMF.uniformOfFintype (S' → Bool)).map fun y' i =>
-            if hi : i.1 ∈ S' then y' ⟨i.1, hi⟩ else yR ⟨i, hi⟩) =
-          PMF.uniformOfFintype (S → Bool) := by
-        rw [← PMF.uniformOfFintype_map_equiv eqv]
-        ext y
-        rw [PMF.bind_apply, PMF.map_apply, tsum_fintype, tsum_fintype, Fintype.sum_prod_type]
-        refine Finset.sum_congr rfl fun yR _ => ?_
-        rw [PMF.map_apply, tsum_fintype, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun y' _ => ?_
-        simp only [eqv, PMF.uniformOfFintype_apply, Equiv.ofBijective_apply, Fintype.card_prod,
-          Fintype.card_fun, Fintype.card_bool, Fintype.card_coe, mul_ite, mul_zero]
-        split_ifs
-        · have hne0 : ((2 ^ Fintype.card S_rem : ℕ) : ENNReal) ≠ 0 := by positivity
-          have htop : ((2 ^ Fintype.card S_rem : ℕ) : ENNReal) ≠ ⊤ := ENNReal.natCast_ne_top _
-          rw [Nat.cast_mul, ENNReal.mul_inv (Or.inl hne0) (Or.inl htop)]
-        · rfl
-      rw [← hprod, PMF.map_bind]
-      congr 1; funext yR; rw [PMF.map_comp]; rfl
-  refine ⟨μ.bind G, ?_, ?_⟩
+  have h4k'_le_k'' : 4 * k' ≤ (k'' : ℝ) := by
+    have hpow : 1 - (1 - (2 : ℝ)⁻¹ ^ d) = ((2 : ℝ) ^ d)⁻¹ := by rw [sub_sub_cancel, inv_pow]
+    have hle_ceil : ((1 - (1 - (2 : ℝ)⁻¹ ^ d)) * (t : ℝ) / 4) ≤ (k'' : ℝ) := Nat.le_ceil _
+    rw [hpow] at hle_ceil
+    have hpos2d : (0 : ℝ) < (2 : ℝ) ^ d := by positivity
+    have hd_pos : (0 : ℝ) < d := by positivity
+    calc
+      4 * k' = ((2 : ℝ) ^ d)⁻¹ * (k / (2 * (d : ℝ) ^ 2)) / 4 := by
+        dsimp only [k']; field_simp [hpos2d.ne', hd_pos.ne']; ring
+      _ ≤ ((2 : ℝ) ^ d)⁻¹ * (t : ℝ) / 4 := by gcongr
+      _ ≤ (k'' : ℝ) := hle_ceil
+  have hk'_nonneg : 0 ≤ k' := div_nonneg (mul_nonneg (by norm_num) hk0.le) (by positivity)
+  have hk'_le_k'' : k' ≤ (k'' : ℝ) := by linarith
+  refine ⟨k'', μ.bind G, hk'_le_k'', ?_, ?_⟩
   · refine (dist_bind_le_of_compl_le μ F G Set.univ (δ := 0) (ε := (2 : ℝ) ^ (-(k'' : ℝ) / 4))
       (by positivity) (by simp) fun i _ hi => (hG i hi).1).trans ?_
     simp only [zero_add]
     refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
-    have hk'k'' : (k' : ℝ) ≤ (k'' : ℝ) := by exact_mod_cast hk'_le_k''
-    linarith [show (0 : ℝ) ≤ (k'' : ℝ) by positivity]
-  · refine inConvexHull_bind fun i hi => ?_
-    rcases (hG i hi).2 with ⟨ι', _, ν, H, hH, hbind⟩
-    rw [hbind]
-    exact inConvexHull_bind fun j hj => hmono_k (H j) (hH j hj)
+    linarith
+  · refine inConvexHull_bind fun i hi => (hG i hi).2
 
 /-- **Theorem 2**: Re-export of `theorem_4_1`. -/
-theorem theorem_2 : ∃ c : ℝ, 0 < c ∧ ∀ (n d : ℕ), 1 ≤ d → ∀ (X : PMF (BitString n)) (k : ℝ),
-    IsLocalSource d X → k ≤ minEntropy X →
-    let k' := Nat.floor (c * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))
-    ∃ Y : PMF (BitString n),
-      dist X Y ≤ (2 : ℝ) ^ (-c * (k' : ℝ)) ∧
-      InConvexHull Y {Z : PMF (BitString n) | IsLocalNOBFSource d k' Z} :=
+theorem theorem_2 :
+    ∃ c : ℝ, 0 < c ∧ ∀ (n d : ℕ), 1 ≤ d → ∀ (X : PMF (BitString n)) (k : ℝ),
+      IsLocalSource d X → k ≤ minEntropy X →
+      ∃ (m : ℕ) (Y : PMF (BitString n)),
+        c * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) ≤ (m : ℝ) ∧
+        dist X Y ≤ (2 : ℝ) ^ (-c * (c * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))) ∧
+        InConvexHull Y {Z : PMF (BitString n) | IsLocalNOBFSource d m Z} :=
   theorem_4_1
 
 end Papers.lipics_icalp_2022_10

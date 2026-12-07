@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Orthogonal Rotation of the Elliptic `(dn, cn)` Solution
 
 Formalizes the concrete Section 4 rotation `T_1(\varphi)` (`manres.tex:972–987, 1002–1017`) in
-`arXiv:2211.12895v1` under standard Lean axioms: its unitarity/orthogonality and involution
+`arXiv:2211.12895v2` under standard Lean axioms: its unitarity/orthogonality and involution
 preservation `T_1 S T_1^\dag = S`, the explicit non-diagonal stationary matrix `\widetilde{C}_1`
 and constants `\widetilde{c}_2, \widetilde{c}_3, \widetilde{c}_4, \widetilde{c}_5`, the repaired
 two-phase rotated elliptic solution `\eqref{sol.wtp}` satisfying `IsKunduEckhausSolution`,
@@ -52,14 +52,14 @@ formula printed in `\eqref{sol.wtp}` (`manres.tex:984–985`).
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Section 4
+* `manres.tex` (`arXiv:2211.12895v2`), Section 4
   (`\label{sec.transorm}`, lines 972–987, 1002–1025): `orthoRotMat`, `orthoEllipticSol1P`,
   `orthoEllipticSol1Q`, `matrixCn_orthoRotMat_eq`, `orthoTransformC_orthoRotMat_eq`,
   `charpoly_monodromyMatrix_orthoEllipticSol1`.
 
 ## Formalization notes
 
-* In `arXiv:2211.12895v1` (Section 4, `\label{sol.wtp}`, lines 982–987), both elliptic modes are
+* In `arXiv:2211.12895v2` (Section 4, `\label{sol.wtp}`, lines 982–987), both elliptic modes are
   multiplied by a single common phase `e^{i\theta}` inherited from `\eqref{sol.1}`, instead of
   combining `\mathrm{dn}\cdot e^{i\theta_1}` and `k\,\mathrm{cn}\cdot e^{i\theta_2}` where
   `\theta_1` and `\theta_2` differ by `(1 - k^2) z_1`

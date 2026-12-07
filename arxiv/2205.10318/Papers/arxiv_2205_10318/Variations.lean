@@ -75,7 +75,7 @@ Lagrangians"* (`arXiv:2205.10318`), proved under standard Lean axioms.
 
 ## Formalization notes
 
-`aiptemplate.tex` (`arXiv:2205.10318v1`):
+`aiptemplate.tex` (`arXiv:2205.10318v2`):
 `\label{eq:action_def}`–`\label{app:B}`. Statement note: `\label{eq:f'=ver2}` / `\label{eq:Q_def}`
 transpose indices in `Q` (`herglotzQ_eq_1D` for `d = 1`,
 `counterexample2D_secondVar_ne_transposed` for `d = 2`).

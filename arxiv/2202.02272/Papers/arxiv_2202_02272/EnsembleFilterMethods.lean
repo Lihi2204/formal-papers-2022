@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Michael Ghil, "A multi-model
-   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v1),
+   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v2),
    https://arxiv.org/abs/2202.02272, DOI: https://doi.org/10.1029/2022MS003123. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2202_02272.LeftMultipliedEsrf
 # Perturbation Sharing, Stochastic Additive Inflation, MM-EnKF Algorithms, and Inflation
 
 Ensemble perturbation sharing, stochastic Gaussian additive model-error inflation, MM-EnKF
-Methods 1 and 2, and multiplicative covariance inflation for `arXiv:2202.02272v1`:
+Methods 1 and 2, and multiplicative covariance inflation for `arXiv:2202.02272v2`:
 1. **Ensemble perturbation sharing & stochastic Gaussian additive inflation**: `perturbEnsemble`,
    `mapEnsemble`, linear perturbation-sharing identities, memberwise mean/covariance shift
    `vecMean_add_gaussian_perturb` / `vecCov_add_gaussian_perturb`, and unbiased expected sample
@@ -58,7 +58,7 @@ Methods 1 and 2, and multiplicative covariance inflation for `arXiv:2202.02272v1
 
 ## Source correspondence
 
-* `mmda_arxiv_final.tex` (`arXiv:2202.02272v1`):
+* `mmda_arxiv_final.tex` (`arXiv:2202.02272v2`):
   * Section 2.1.2, line 320 and Algorithm 1 lines 519–521 (Gaussian additive inflation).
   * ,  (lines 324–369).
   * ,  (lines 461–482).

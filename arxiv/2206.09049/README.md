@@ -1,5 +1,7 @@
 # Fast Sinkhorn II: Collinear Triangular Matrix and Linear Time Accurate Computation of Optimal Transport
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), of
 the collinear triangular matrix theory and the 1D and 2D Fast Sinkhorn II (FS-2) optimal transport
 algorithms from:
@@ -48,7 +50,7 @@ All items below refer to the compiled LaTeX source `Fast_Sinkhorn_II.tex` (`arXi
 - **Author(s)**: Qichen Liao, Zihao Wang, Jing Chen, Bo Bai, Shi Jin, Hao Wu
 - **Copyright**: Copyright © 2023 Qichen Liao, Zihao Wang, Jing Chen, Bo Bai, Shi Jin, Hao Wu
   (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.09049 (`arXiv:2206.09049`); DOI:
+- **Source**: https://arxiv.org/abs/2206.09049 (`arXiv:2206.09049v1`); DOI:
   https://doi.org/10.1007/s10915-023-02403-2; *Journal of Scientific Computing* (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

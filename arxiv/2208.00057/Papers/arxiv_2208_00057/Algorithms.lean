@@ -45,12 +45,12 @@ and damping regularizations, and sharp positive-definiteness conditions for vary
 ## Main declarations
 
 * **Constant known-Hessian compact coincidence**:
-  `Papers.«arxiv-2208.00057».csbfgspMatrix_eq_csbfgsmMatrix_of_mul`,
-  `Papers.«arxiv-2208.00057».csbfgspSeq_eq_csbfgsmSeq_of_const`, and
-  `Papers.«arxiv-2208.00057».csbfgspMatrix_lmColSeq_eq_csbfgsmMatrix_of_const`.
+  `Papers.arxiv_2208_00057.csbfgspMatrix_eq_csbfgsmMatrix_of_mul`,
+  `Papers.arxiv_2208_00057.csbfgspSeq_eq_csbfgsmSeq_of_const`, and
+  `Papers.arxiv_2208_00057.csbfgspMatrix_lmColSeq_eq_csbfgsmMatrix_of_const`.
 * **Structured Barzilai–Borwein initializations and limited-memory initializations**:
-  `Papers.«arxiv-2208.00057».sigmaInit1`, `Papers.«arxiv-2208.00057».sigmaInit2`,
-  `Papers.«arxiv-2208.00057».sigmaInit3`, `Papers.«arxiv-2208.00057».sigmaInit4`, strict positivity
+  `Papers.arxiv_2208_00057.sigmaInit1`, `Papers.arxiv_2208_00057.sigmaInit2`,
+  `Papers.arxiv_2208_00057.sigmaInit3`, `Papers.arxiv_2208_00057.sigmaInit4`, strict positivity
   (`sigmaInit1_pos`, `sigmaInit2_pos`, `sigmaInit3_pos`, `sigmaInit4_pos`), Cauchy–Schwarz
   dominance (`sigmaInit3_le_sigmaInit1`, `sigmaInit4_le_sigmaInit2`), isotropic scalar recovery
   (`sigmaInit1_smul`, `sigmaInit2_smul`, `sigmaInit3_smul`, `sigmaInit4_smul`), exact
@@ -58,19 +58,20 @@ and damping regularizations, and sharp positive-definiteness conditions for vary
   non-equivalence of default identity-initialized L-S-BFGS-M with full-memory S-BFGS-M for `1 < m`
   (`exists_lsbfgsm_default_init_ne_sbfgsmSeq`).
 * **Search directions and sign analysis**:
-  `Papers.«arxiv-2208.00057».sbfgsSearchDir`, `Papers.«arxiv-2208.00057».lsbfgsmSearchDir`, linear
+  `Papers.arxiv_2208_00057.sbfgsSearchDir`, `Papers.arxiv_2208_00057.lsbfgsmSearchDir`, linear
   solve and strict-descent guarantees (`mulVec_sbfgsSearchDir`, `dotProduct_sbfgsSearchDir_lt_zero`,
   `lsbfgsmSearchDir_eq_neg_icsbfgsmMatrix_mulVec`, `lsbfgsmSearchDir_eq_sbfgsSearchDir`,
   `dotProduct_lsbfgsmSearchDir_lt_zero`), single-solve general-`H₀` transpose identities
   (`transpose_fromCols_mul_mulVec_of_isSymm`, `neg_icsbfgsmMatrix_mulVec_of_isSymm`), and the
   concrete structured-quadratic strict-ascent counterexample `erratum1_alg1_plus_sign_ascent`.
 * **Strong Wolfe line search, regularization, and varying-Hessian positive definiteness**:
-  `Papers.«arxiv-2208.00057».dotProductCLM`, `Papers.«arxiv-2208.00057».mulVecCLM`,
-  `Papers.«arxiv-2208.00057».satisfiesStrongWolfe_line_iff`,
-  `Papers.«arxiv-2208.00057».exists_strongWolfe_and_pos_curv_of_loewner_mono`,
-  `Papers.«arxiv-2208.00057».exists_strongWolfe_and_pos_curv_of_const_hessian`,
-  `Papers.«arxiv-2208.00057».exists_pow_ten_shift_posDef`,
-  `Papers.«arxiv-2208.00057».pcaDampingShift`, `Papers.«arxiv-2208.00057».dampingShift_curv_ge`,
+  `Papers.arxiv_2208_00057.dotProductCLM`, `Papers.arxiv_2208_00057.mulVecCLM`,
+  `Papers.arxiv_2208_00057.satisfiesStrongWolfe_line_iff`,
+  `Papers.arxiv_2208_00057.exists_strongWolfe_and_pos_curv_of_loewner_mono`,
+  `Papers.arxiv_2208_00057.exists_smooth_stronglyConvex_no_strongWolfe_pos_curv`,
+  `Papers.arxiv_2208_00057.exists_strongWolfe_and_pos_curv_of_const_hessian`,
+  `Papers.arxiv_2208_00057.exists_pow_ten_shift_posDef`,
+  `Papers.arxiv_2208_00057.pcaDampingShift`, `Papers.arxiv_2208_00057.dampingShift_curv_ge`,
   the smooth strongly convex counterexample `erratum2_varying_posDef_K_not_posDef`, and the sharp
   repaired positive-definiteness theorems `posDef_sbfgspFullSeq_of_loewner_mono`,
   `posDef_add_csbfgspSeq_of_loewner_mono`, and `posDef_sbfgspFullSeq_of_const_posDef`.
@@ -78,29 +79,27 @@ and damping regularizations, and sharp positive-definiteness conditions for vary
 ## Source correspondence
 
 Anchored to `main_coap.tex` (`arXiv:2208.00057v1`):
-* Section 3.1 (`\label{subsec:init}`, `\label{eq:initializations}`, `\label{eq:bminit}`, lines
-  870–917) and Section 4.1.2 (lines 1545–1548): `sigmaInit1`–`sigmaInit4`, positivity and
-  Cauchy–Schwarz ordering, `lsbfgsp_lm_eq_sbfgspSeq_of_le`, and
-  `exists_lsbfgsm_default_init_ne_sbfgsmSeq`.
-* Section 3.2 (`\label{subsec:searchdir}`, `\label{eq:alg_p}`, `\label{eq:pm}`, lines 940–976) and
-  Algorithm 1 (`\label{alg:alg_csbfgsm}`, Line 3 `\label{alg:csbfgsm_p}`, lines 1022–1133):
+* Section 3.1 (Eqs. (13)–(14), lines 870–917) and Section 4.1.2 (lines 1545–1548):
+  `sigmaInit1`–`sigmaInit4`, positivity and Cauchy–Schwarz ordering,
+  `lsbfgsp_lm_eq_sbfgspSeq_of_le`, and `exists_lsbfgsm_default_init_ne_sbfgsmSeq`.
+* Section 3.2 (Eqs. (15)–(16), lines 940–976) and Algorithm 1 (Line 3, lines 1022–1133):
   `sbfgsSearchDir`, `lsbfgsmSearchDir`, `transpose_fromCols_mul_mulVec_of_isSymm`,
   `neg_icsbfgsmMatrix_mulVec_of_isSymm`, and `erratum1_alg1_plus_sign_ascent`.
-* Section 3.3 (`\label{sec:algs}`, `\label{eq:wolfecond}`, Algorithm 2 `\label{alg:alg_csbfgsp}`,
-  lines 977–1249) and Section 4.2 (line 1604): `satisfiesStrongWolfe_line_iff`,
-  `exists_strongWolfe_and_pos_curv_of_loewner_mono`,
+* Section 3.3 (Eq. (17), Algorithm 2, lines 977–1249) and Section 4.2 (line 1604):
+  `satisfiesStrongWolfe_line_iff`, `exists_strongWolfe_and_pos_curv_of_loewner_mono`,
+  `exists_smooth_stronglyConvex_no_strongWolfe_pos_curv`,
   `exists_strongWolfe_and_pos_curv_of_const_hessian`, `exists_pow_ten_shift_posDef`,
   `pcaDampingShift`, `dampingShift_curv_ge`, `erratum2_varying_posDef_K_not_posDef`,
   `posDef_sbfgspFullSeq_of_loewner_mono`, and `posDef_sbfgspFullSeq_of_const_posDef`.
-* Section 3.4.2 (`\label{subsec:large_comp_p}`, line 1331):
+* Section 3.4.2 (line 1331):
   `csbfgspMatrix_eq_csbfgsmMatrix_of_mul`, `csbfgspSeq_eq_csbfgsmSeq_of_const`, and
   `csbfgspMatrix_lmColSeq_eq_csbfgsmMatrix_of_const`.
 
 ## Formalization notes
 
-Two discrepancies in `arXiv:2208.00057v1` fall within the scope of this module:
-1. **Algorithm 1, Line 3 (`\label{alg:csbfgsm_p}`, line 1031) and post-algorithm note (line 1128)**:
-   Equation `\eqref{eq:pm}` (line 956) correctly subtracts the low-rank term to form
+Three discrepancies in `arXiv:2208.00057v1` fall within the scope of this module:
+1. **Algorithm 1, Line 3 (line 1031) and post-algorithm note (line 1128)**:
+   Eq. (16) (line 956) correctly subtracts the low-rank term to form
    $p_k^{\mathrm{M}} = -H_k^{\mathrm{M}} g_k = -H_0 g_k - \Theta_k M_k (\Theta_k^T g_k)$, whereas
    Algorithm 1 Line 3 writes $+ \Theta_k M_k (\Theta_k^T g_k)$ in place of
    $- \Theta_k M_k (\Theta_k^T g_k)$ (and line 1128 writes $H_0 (U_k^T g_k)$ where the second block
@@ -110,7 +109,22 @@ Two discrepancies in `arXiv:2208.00057v1` fall within the scope of this module:
    `+` expression disagrees with `sbfgsSearchDir` and yields a strict ascent direction
    `0 < g ⬝ᵥ pPlus`; `neg_icsbfgsmMatrix_mulVec_of_isSymm` and
    `transpose_fromCols_mul_mulVec_of_isSymm` establish the repaired formulas.
-2. **Section 3.3, lines 1007–1009**:
+2. **Section 3.3, lines 996–1001 and Algorithm 1, Line 4 (lines 1043–1049)**:
+   The text asserts (citing Petra et al. 2019, Proposition 17) that the line search always admits a
+   step length $\alpha > 0$ satisfying both the strong Wolfe conditions Eq. (17) and
+   $s^T u_t > 0$ for $u_t = \nabla^2 \widehat{k}(x + \alpha_t p) s +
+   (\nabla \widehat{u}(x + \alpha_t p) - \nabla \widehat{u}(x))$. When $K(x) = \nabla^2
+   \widehat{k}(x)$ decreases sufficiently rapidly along the search ray,
+   $\int_0^\alpha p^T K(x + t p) p\,dt$ exceeds $\alpha p^T K(x + \alpha p) p$ and forces
+   $s^T u(\alpha) < 0$ at every strong Wolfe step. Theorem
+   `exists_smooth_stronglyConvex_no_strongWolfe_pos_curv` constructs, for any $0 < c_1 < 1$ and
+   $c_1 \le c_2 < 1$, a $C^\infty$ globally 1-strongly convex structured objective on `Fin 1 → ℝ`
+   with $K(y) \succ 0$ everywhere and steepest descent direction $p = -\nabla f(x)$ for which
+   strong Wolfe steps exist yet every strong Wolfe step gives $s^T u < 0$. Theorems
+   `exists_strongWolfe_and_pos_curv_of_loewner_mono` and
+   `exists_strongWolfe_and_pos_curv_of_const_hessian` establish the sharp repaired guarantee under
+   directional Loewner monotonicity (and in particular constant $K$).
+3. **Section 3.3, lines 1007–1009**:
    The prose states that if $K_k \succ 0$ for all $k \ge 0$, then $s_k^T u_k > 0$ for $k \ge 0$
    ensures positive definiteness of $K_k + A_k^{\mathrm{P}}$. When $K_k$ varies across iterations
    and decreases in the Loewner order ($K_{k+1} \not\succeq K_k$), the intermediate matrix
@@ -125,7 +139,7 @@ Two discrepancies in `arXiv:2208.00057v1` fall within the scope of this module:
    Loewner-nondecreasing (in particular, constant) known Hessians.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -219,7 +233,7 @@ private lemma dotProduct_sq_le_mul (s v : ι → ℝ) :
 
 /-- First structured Barzilai–Borwein scaling initialization `(u ⬝ᵥ u) / (s ⬝ᵥ u)` using the full
 structured secant vector `u`. -/
-noncomputable def sigmaInit1 (s u : ι → ℝ) : ℝ :=
+@[expose] noncomputable def sigmaInit1 (s u : ι → ℝ) : ℝ :=
   (u ⬝ᵥ u) / (s ⬝ᵥ u)
 
 /-- Definitional unfolding of `sigmaInit1`. -/
@@ -228,7 +242,7 @@ theorem sigmaInit1_def (s u : ι → ℝ) :
 
 /-- Second structured Barzilai–Borwein scaling initialization `(uHat ⬝ᵥ uHat) / (s ⬝ᵥ uHat)` using
 only the unknown-gradient difference vector `uHat`. -/
-noncomputable def sigmaInit2 (s uHat : ι → ℝ) : ℝ :=
+@[expose] noncomputable def sigmaInit2 (s uHat : ι → ℝ) : ℝ :=
   (uHat ⬝ᵥ uHat) / (s ⬝ᵥ uHat)
 
 /-- Definitional unfolding of `sigmaInit2`. -/
@@ -237,7 +251,7 @@ theorem sigmaInit2_def (s uHat : ι → ℝ) :
 
 /-- Third structured Barzilai–Borwein scaling initialization `(s ⬝ᵥ u) / (s ⬝ᵥ s)` using the full
 structured secant vector `u`. -/
-noncomputable def sigmaInit3 (s u : ι → ℝ) : ℝ :=
+@[expose] noncomputable def sigmaInit3 (s u : ι → ℝ) : ℝ :=
   (s ⬝ᵥ u) / (s ⬝ᵥ s)
 
 /-- Definitional unfolding of `sigmaInit3`. -/
@@ -246,7 +260,7 @@ theorem sigmaInit3_def (s u : ι → ℝ) :
 
 /-- Fourth structured Barzilai–Borwein scaling initialization `(s ⬝ᵥ uHat) / (s ⬝ᵥ s)` using only
 the unknown-gradient difference vector `uHat`. -/
-noncomputable def sigmaInit4 (s uHat : ι → ℝ) : ℝ :=
+@[expose] noncomputable def sigmaInit4 (s uHat : ι → ℝ) : ℝ :=
   (s ⬝ᵥ uHat) / (s ⬝ᵥ s)
 
 /-- Definitional unfolding of `sigmaInit4`. -/
@@ -408,7 +422,7 @@ section SearchDirections
 
 /-- Primal structured quasi-Newton search direction `-(K + A)⁻¹ *ᵥ g` solving
 `(K + A) *ᵥ p = -g`. -/
-noncomputable def sbfgsSearchDir {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def sbfgsSearchDir {ι : Type*} [Fintype ι] [DecidableEq ι]
     (K A : Matrix ι ι ℝ) (g : ι → ℝ) : ι → ℝ :=
   -((K + A)⁻¹ *ᵥ g)
 
@@ -457,7 +471,7 @@ theorem dotProduct_sbfgsSearchDir_lt_zero {ι : Type*} [Fintype ι] [DecidableEq
 `B₀^M = σ • 1`:
 `-(σ⁻¹ • g) - [S, U] [TUᵀ (DU + σ⁻¹ Uᵀ U) TU, -σ⁻¹ TUᵀ ; -σ⁻¹ TU, 0] [Sᵀ g ; Uᵀ g]`, where
 `TU = (upperTriPart (Sᵀ * U))⁻¹` and `DU = diagPart (Sᵀ * U)`. -/
-noncomputable def lsbfgsmSearchDir {ι : Type*} [Fintype ι] {m : ℕ}
+@[expose] noncomputable def lsbfgsmSearchDir {ι : Type*} [Fintype ι] {m : ℕ}
     (σ : ℝ) (S U : Matrix ι (Fin m) ℝ) (g : ι → ℝ) : ι → ℝ :=
   let TU := (upperTriPart (Sᵀ * U))⁻¹
   let DU := diagPart (Sᵀ * U)
@@ -584,7 +598,7 @@ section CalculusBridgeAndErratum1
 
 /-- Continuous linear functional `v ↦ w ⬝ᵥ v` on `ι → ℝ` representing a Euclidean gradient vector
 `w : ι → ℝ` in `HasFDerivAt`. -/
-noncomputable def dotProductCLM {ι : Type*} [Fintype ι] (w : ι → ℝ) : (ι → ℝ) →L[ℝ] ℝ :=
+@[expose] noncomputable def dotProductCLM {ι : Type*} [Fintype ι] (w : ι → ℝ) : (ι → ℝ) →L[ℝ] ℝ :=
   ∑ i : ι, w i • ContinuousLinearMap.proj i
 
 /-- Definitional unfolding of `dotProductCLM`. -/
@@ -599,7 +613,7 @@ theorem dotProductCLM_apply {ι : Type*} [Fintype ι] (w v : ι → ℝ) :
 
 /-- Continuous linear endomorphism `v ↦ M *ᵥ v` on `ι → ℝ` representing a Hessian matrix
 `M : Matrix ι ι ℝ` in `HasFDerivAt`. -/
-noncomputable def mulVecCLM {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) :
+@[expose] noncomputable def mulVecCLM {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) :
     (ι → ℝ) →L[ℝ] (ι → ℝ) :=
   ContinuousLinearMap.pi fun i ↦ dotProductCLM (M i)
 
@@ -681,13 +695,19 @@ on `Fin 2 → ℝ` with memory `m = 1`, consider the strongly convex structured 
 -/
 theorem erratum1_alg1_plus_sign_ascent :
     ∃ (f kHat uHat : (Fin 2 → ℝ) → ℝ)
-      (gradF gradU : (Fin 2 → ℝ) → Fin 2 → ℝ)
+      (gradF gradK gradU : (Fin 2 → ℝ) → Fin 2 → ℝ)
       (K₁ : Matrix (Fin 2) (Fin 2) ℝ)
       (x₀ p₀ x₁ : Fin 2 → ℝ) (α₀ σ : ℝ)
       (S U : Matrix (Fin 2) (Fin 1) ℝ),
+      ContDiff ℝ (⊤ : ℕ∞) kHat ∧
+      ContDiff ℝ (⊤ : ℕ∞) uHat ∧
       (∀ x, f x = kHat x + uHat x) ∧
+      (∀ x, HasFDerivAt kHat (dotProductCLM (gradK x)) x) ∧
+      (∀ x, HasFDerivAt uHat (dotProductCLM (gradU x)) x) ∧
       (∀ x, HasFDerivAt f (dotProductCLM (gradF x)) x) ∧
+      (∀ x, HasFDerivAt gradK (mulVecCLM K₁) x) ∧
       K₁.PosDef ∧
+      p₀ = -gradF x₀ ∧
       x₁ = x₀ + α₀ • p₀ ∧
       Optimization.SatisfiesStrongWolfe (fun t ↦ f (x₀ + t • p₀)) (1 / 10000) (9 / 10) α₀ ∧
       (∀ i, S i 0 = (x₁ - x₀) i) ∧
@@ -707,6 +727,7 @@ theorem erratum1_alg1_plus_sign_ascent :
   let uHat : (Fin 2 → ℝ) → ℝ := fun x ↦ 2 * (x 1) ^ 2
   let f : (Fin 2 → ℝ) → ℝ := fun x ↦ (1 / 2) * (x 0) ^ 2 + (5 / 2) * (x 1) ^ 2
   let gradF : (Fin 2 → ℝ) → Fin 2 → ℝ := fun x ↦ ![x 0, 5 * x 1]
+  let gradK : (Fin 2 → ℝ) → Fin 2 → ℝ := id
   let gradU : (Fin 2 → ℝ) → Fin 2 → ℝ := fun x ↦ ![0, 4 * x 1]
   let K₁ : Matrix (Fin 2) (Fin 2) ℝ := 1
   let x₀ : Fin 2 → ℝ := ![-5, -1]
@@ -718,14 +739,26 @@ theorem erratum1_alg1_plus_sign_ascent :
   let S : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ s₀ i
   let U : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ u₀ i
   let σ : ℝ := sigmaInit1 s₀ u₀
+  let pr0 := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0
+  let pr1 := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 1
+  have hk_smooth : ContDiff ℝ (⊤ : ℕ∞) kHat :=
+    (ContDiff.mul contDiff_const (pr0.contDiff.pow 2)).add
+      (ContDiff.mul contDiff_const (pr1.contDiff.pow 2))
+  have hu_smooth : ContDiff ℝ (⊤ : ℕ∞) uHat := ContDiff.mul contDiff_const (pr1.contDiff.pow 2)
   have hf_sum : ∀ x, f x = kHat x + uHat x := fun x ↦ by dsimp only [f, kHat, uHat]; ring
+  have hk_deriv : ∀ x, HasFDerivAt kHat (dotProductCLM (gradK x)) x := fun x ↦ by
+    refine (hasFDerivAt_fin2_quad (1 / 2) (1 / 2) x).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradK]
+  have hu_deriv : ∀ x, HasFDerivAt uHat (dotProductCLM (gradU x)) x := fun x ↦ by
+    refine ((hasFDerivAt_coord_pow (1 : Fin 2) 2 x).const_mul 2).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradU, smul_apply]; ring
   have hf_deriv : ∀ x, HasFDerivAt f (dotProductCLM (gradF x)) x := fun x ↦ by
-    have h := hasFDerivAt_fin2_quad (1 / 2) (5 / 2) x
-    have hg : (![2 * (1 / 2) * x 0, 2 * (5 / 2) * x 1] : Fin 2 → ℝ) = gradF x := by
-      ext i; fin_cases i <;> norm_num [gradF]
-    rwa [hg] at h
-  have hx₁ : x₁ = x₀ + α₀ • p₀ := by
-    ext i; fin_cases i <;> norm_num [x₁, x₀, α₀, p₀]
+    refine (hasFDerivAt_fin2_quad (1 / 2) (5 / 2) x).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradF]
+  have hK_deriv : ∀ x, HasFDerivAt gradK (mulVecCLM K₁) x := fun x ↦
+    (hasFDerivAt_id x).congr_fderiv (by ext v i; fin_cases i <;> simp [K₁])
+  have hp₀_eq : p₀ = -gradF x₀ := by ext i; fin_cases i <;> norm_num [p₀, gradF, x₀]
+  have hx₁ : x₁ = x₀ + α₀ • p₀ := by ext i; fin_cases i <;> norm_num [x₁, x₀, α₀, p₀]
   have hsw : Optimization.SatisfiesStrongWolfe (fun t ↦ f (x₀ + t • p₀))
       (1 / 10000) (9 / 10) α₀ := by
     rw [satisfiesStrongWolfe_line_iff (hf_deriv x₀) (hx₁ ▸ hf_deriv x₁), ← hx₁]
@@ -738,21 +771,18 @@ theorem erratum1_alg1_plus_sign_ascent :
   have hcurv : ∀ j : Fin 1, 0 < (Sᵀ * U) j j := fun j ↦ by
     fin_cases j
     norm_num [S, U, hs₀_eq, hu₀_eq, Matrix.mul_apply, Fin.sum_univ_two]
-    dsimp only [Function.swap, vecHead]
-    norm_num
+    dsimp only [Function.swap, vecHead]; norm_num
   have hσ_eq : σ = 13 / 3 := by
     norm_num [σ, sigmaInit1_def, hs₀_eq, hu₀_eq, dotProduct, Fin.sum_univ_two]
   have hσ_pos : 0 < σ := by rw [hσ_eq]; norm_num
   have hH₀_pd : (σ⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℝ)).PosDef :=
     Matrix.PosDef.one.smul (inv_pos.mpr hσ_pos)
   have hg_eq : gradF x₁ = ![-4, 0] := by ext i; fin_cases i <;> norm_num [gradF, x₁]
-  have hg_ne : gradF x₁ ≠ 0 := by
-    intro h
-    have h0 := congr_fun h 0
-    norm_num [hg_eq] at h0
-  refine ⟨f, kHat, uHat, gradF, gradU, K₁, x₀, p₀, x₁, α₀, σ, S, U,
-    hf_sum, hf_deriv, Matrix.PosDef.one, hx₁, hsw, fun _ ↦ rfl, fun _ ↦ rfl,
-    hcurv 0, rfl, hσ_pos, hH₀_pd, hg_ne, ?_⟩
+  have hg_ne : gradF x₁ ≠ 0 := fun h ↦ by
+    have h0 := congr_fun h 0; norm_num [hg_eq] at h0
+  refine ⟨f, kHat, uHat, gradF, gradK, gradU, K₁, x₀, p₀, x₁, α₀, σ, S, U,
+    hk_smooth, hu_smooth, hf_sum, hk_deriv, hu_deriv, hf_deriv, hK_deriv, Matrix.PosDef.one,
+    hp₀_eq, hx₁, hsw, fun _ ↦ rfl, fun _ ↦ rfl, hcurv 0, rfl, hσ_pos, hH₀_pd, hg_ne, ?_⟩
   dsimp only
   set H₀ : Matrix (Fin 2) (Fin 2) ℝ := σ⁻¹ • 1
   set g : Fin 2 → ℝ := gradF x₁
@@ -957,6 +987,128 @@ theorem exists_strongWolfe_and_pos_curv_of_const_hessian {ι : Type*} [Fintype �
   rw [add_sub_cancel_left] at hsec
   exact ⟨α, hα_pos, hsec, hsw, hcurv⟩
 
+/-- **Counterexample showing necessity of Loewner monotonicity for strong Wolfe + positive
+structured curvature**: for every `0 < c₁ < 1` and `c₁ ≤ c₂ < 1`, there exist $C^\infty$ functions
+`kHat, uHat : (Fin 1 → ℝ) → ℝ` whose sum `f = kHat + uHat` is globally 1-strongly convex
+(constant positive-definite Hessian `hessianF = 1`, hence bounded below along every ray) and whose
+known Hessian `K y = ∇² kHat y` is strictly positive definite at every `y`, together with `x` and
+steepest descent direction `p = -gradF x` (`p ⬝ᵥ gradF x < 0`), such that a strong Wolfe step
+exists yet **every** strong Wolfe step `α` yields strictly negative structured curvature:
+`(α • p) ⬝ᵥ sbfgsSecantVec (K (x + α • p)) (α • p) (gradU (x + α • p) - gradU x) < 0`. -/
+theorem exists_smooth_stronglyConvex_no_strongWolfe_pos_curv
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₁_lt : c₁ < 1) (hc₁₂ : c₁ ≤ c₂) (hc₂_lt : c₂ < 1) :
+    ∃ (f kHat uHat : (Fin 1 → ℝ) → ℝ)
+      (gradF gradK gradU : (Fin 1 → ℝ) → Fin 1 → ℝ)
+      (hessianF : Matrix (Fin 1) (Fin 1) ℝ)
+      (K : (Fin 1 → ℝ) → Matrix (Fin 1) (Fin 1) ℝ)
+      (x p : Fin 1 → ℝ),
+      ContDiff ℝ (⊤ : ℕ∞) kHat ∧
+      ContDiff ℝ (⊤ : ℕ∞) uHat ∧
+      (∀ y, f y = kHat y + uHat y) ∧
+      (∀ y, HasFDerivAt kHat (dotProductCLM (gradK y)) y) ∧
+      (∀ y, HasFDerivAt uHat (dotProductCLM (gradU y)) y) ∧
+      (∀ y, HasFDerivAt f (dotProductCLM (gradF y)) y) ∧
+      (∀ y, HasFDerivAt gradK (mulVecCLM (K y)) y) ∧
+      (∀ y, HasFDerivAt gradF (mulVecCLM hessianF) y) ∧
+      hessianF.PosDef ∧
+      (∀ y, (K y).PosDef) ∧
+      BddBelow ((fun t : ℝ ↦ f (x + t • p)) '' Set.Ici 0) ∧
+      p = -gradF x ∧
+      p ⬝ᵥ gradF x < 0 ∧
+      (∃ α > 0, Optimization.SatisfiesStrongWolfe (fun t ↦ f (x + t • p)) c₁ c₂ α) ∧
+      ∀ α : ℝ,
+        Optimization.SatisfiesStrongWolfe (fun t ↦ f (x + t • p)) c₁ c₂ α →
+          (α • p) ⬝ᵥ
+            sbfgsSecantVec (K (x + α • p)) (α • p) (gradU (x + α • p) - gradU x) < 0 := by
+  let M : ℝ := (1 - c₂)⁻¹
+  have h1c₂ : 0 < 1 - c₂ := sub_pos.mpr hc₂_lt
+  have hM_pos : 0 < M := inv_pos.mpr h1c₂
+  have hM_mul : M * (1 - c₂) = 1 := inv_mul_cancel₀ h1c₂.ne'
+  let kHat : (Fin 1 → ℝ) → ℝ := fun y ↦ (1 / 2) * (y 0) ^ 2 + (M / 12) * (y 0 - 3) ^ 4
+  let uHat : (Fin 1 → ℝ) → ℝ := fun y ↦ -(y 0) - (M / 12) * (y 0 - 3) ^ 4
+  let f : (Fin 1 → ℝ) → ℝ := fun y ↦ (1 / 2) * (y 0) ^ 2 - y 0
+  let gradK : (Fin 1 → ℝ) → Fin 1 → ℝ := fun y ↦ ![y 0 + (M / 3) * (y 0 - 3) ^ 3]
+  let gradU : (Fin 1 → ℝ) → Fin 1 → ℝ := fun y ↦ ![-1 - (M / 3) * (y 0 - 3) ^ 3]
+  let gradF : (Fin 1 → ℝ) → Fin 1 → ℝ := fun y ↦ ![y 0 - 1]
+  let hessianF : Matrix (Fin 1) (Fin 1) ℝ := 1
+  let K : (Fin 1 → ℝ) → Matrix (Fin 1) (Fin 1) ℝ :=
+    fun y ↦ Matrix.diagonal ![1 + M * (y 0 - 3) ^ 2]
+  let x : Fin 1 → ℝ := 0
+  let p : Fin 1 → ℝ := ![1]
+  let pr0 := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0
+  have hc0 : ContDiff ℝ (⊤ : ℕ∞) (fun y : Fin 1 → ℝ ↦ y 0) := pr0.contDiff
+  have hc0_sub : ContDiff ℝ (⊤ : ℕ∞) (fun y : Fin 1 → ℝ ↦ y 0 - 3) := hc0.sub contDiff_const
+  have hk_smooth : ContDiff ℝ (⊤ : ℕ∞) kHat :=
+    (ContDiff.mul contDiff_const (hc0.pow 2)).add (ContDiff.mul contDiff_const (hc0_sub.pow 4))
+  have hu_smooth : ContDiff ℝ (⊤ : ℕ∞) uHat :=
+    hc0.neg.sub (ContDiff.mul contDiff_const (hc0_sub.pow 4))
+  have hf_sum : ∀ y, f y = kHat y + uHat y := fun y ↦ by dsimp only [f, kHat, uHat]; ring
+  have hsub_pow : ∀ (n : ℕ) (y : Fin 1 → ℝ),
+      HasFDerivAt (fun z : Fin 1 → ℝ ↦ (z 0 - 3) ^ n)
+        (((n : ℝ) * (y 0 - 3) ^ (n - 1)) • pr0) y := fun n y ↦ by
+    have hs : HasFDerivAt (fun z : Fin 1 → ℝ ↦ z 0 - (3 : ℝ)) (pr0 - 0) y :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0).hasFDerivAt.fun_sub
+        (hasFDerivAt_const (3 : ℝ) y)
+    exact (hs.pow n).congr_fderiv (by ext v; simp [nsmul_eq_mul])
+  have hk_deriv : ∀ y, HasFDerivAt kHat (dotProductCLM (gradK y)) y := fun y ↦ by
+    refine (((hasFDerivAt_coord_pow (0 : Fin 1) 2 y).const_mul (1 / 2 : ℝ)).fun_add
+      ((hsub_pow 4 y).const_mul (M / 12))).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, gradK, pr0, add_apply, smul_apply]; ring
+  have hu_deriv : ∀ y, HasFDerivAt uHat (dotProductCLM (gradU y)) y := fun y ↦ by
+    refine ((pr0.hasFDerivAt (x := y)).neg.fun_sub
+      ((hsub_pow 4 y).const_mul (M / 12))).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, gradU, pr0, sub_apply, smul_apply]; ring
+  have hf_deriv : ∀ y, HasFDerivAt f (dotProductCLM (gradF y)) y := fun y ↦ by
+    refine (((hasFDerivAt_coord_pow (0 : Fin 1) 2 y).const_mul (1 / 2 : ℝ)).fun_sub
+      (pr0.hasFDerivAt (x := y))).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, gradF, pr0, sub_apply, smul_apply]; ring
+  have hK_deriv : ∀ y, HasFDerivAt gradK (mulVecCLM (K y)) y := fun y ↦ by
+    rw [mulVecCLM_def, hasFDerivAt_pi]; intro i; fin_cases i
+    refine ((pr0.hasFDerivAt (x := y)).fun_add ((hsub_pow 3 y).const_mul (M / 3))).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, K, pr0, Matrix.diagonal_apply, add_apply,
+      smul_apply]; ring
+  have hF_hess : ∀ y, HasFDerivAt gradF (mulVecCLM hessianF) y := fun y ↦ by
+    rw [mulVecCLM_def, hasFDerivAt_pi]; intro i; fin_cases i
+    refine ((pr0.hasFDerivAt (x := y)).fun_sub (hasFDerivAt_const (1 : ℝ) y)).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, hessianF, pr0, sub_apply]
+  have hK_pd : ∀ y, (K y).PosDef := fun y ↦ by
+    rw [Matrix.posDef_diagonal_iff]; intro i; fin_cases i
+    simp only [Fin.isValue, Fin.zero_eta, Matrix.cons_val_zero]; positivity
+  have hbdd : BddBelow ((fun t : ℝ ↦ f (x + t • p)) '' Set.Ici 0) := by
+    refine ⟨-1, ?_⟩; rintro _ ⟨t, _, rfl⟩; dsimp only [f, x, p]
+    simp only [zero_add, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, mul_one]
+    nlinarith [sq_nonneg (t - 1)]
+  have hp_eq : p = -gradF x := by ext i; fin_cases i; norm_num [p, gradF, x]
+  have hdesc : p ⬝ᵥ gradF x < 0 := by norm_num [p, gradF, x, dotProduct]
+  have hex_sw :
+      ∃ α > 0, Optimization.SatisfiesStrongWolfe (fun t ↦ f (x + t • p)) c₁ c₂ α := by
+    have hd : ∀ t ∈ Set.Ici (0 : ℝ),
+        HasDerivAt (fun τ : ℝ ↦ f (x + τ • p)) (p ⬝ᵥ gradF (x + t • p)) t := fun t _ ↦
+      hasDerivAt_line_of_hasFDerivAt (hf_deriv (x + t • p))
+    exact Optimization.exists_satisfiesStrongWolfe_of_hasDerivAt_of_bddBelow
+      hd hbdd (by simpa only [zero_smul, add_zero] using hdesc) hc₁ hc₁_lt hc₁₂
+  refine ⟨f, kHat, uHat, gradF, gradK, gradU, hessianF, K, x, p,
+    hk_smooth, hu_smooth, hf_sum, hk_deriv, hu_deriv, hf_deriv, hK_deriv, hF_hess,
+    Matrix.PosDef.one, hK_pd, hbdd, hp_eq, hdesc, hex_sw, ?_⟩
+  intro α hsw
+  rw [satisfiesStrongWolfe_line_iff (hf_deriv x) (hf_deriv (x + α • p))] at hsw
+  rcases hsw with ⟨hα_pos, _, habs⟩
+  have hgx : p ⬝ᵥ gradF x = -1 := by norm_num [p, gradF, x, dotProduct]
+  have hgα : p ⬝ᵥ gradF (x + α • p) = α - 1 := by norm_num [p, gradF, x, dotProduct]
+  rw [hgx, hgα, abs_neg, abs_one, mul_one] at habs
+  rcases abs_le.mp habs with ⟨hlow, hupp⟩
+  have hcurv_eq :
+      (α • p) ⬝ᵥ sbfgsSecantVec (K (x + α • p)) (α • p) (gradU (x + α • p) - gradU x) =
+        α ^ 2 * (1 + M * α * (2 / 3 * α - 3)) := by
+    norm_num [sbfgsSecantVec_def, K, gradU, x, p, Matrix.mulVec, dotProduct]
+    ring
+  rw [hcurv_eq]
+  have hMα_ge : 1 ≤ M * α := by
+    rw [← hM_mul]; exact mul_le_mul_of_nonneg_left (by linarith) hM_pos.le
+  have hprod_le : M * α * (2 / 3 * α - 3) ≤ 1 * (2 / 3 * α - 3) :=
+    mul_le_mul_of_nonpos_right hMα_ge (by linarith)
+  exact mul_neg_of_pos_of_neg (sq_pos_of_pos hα_pos) (by linarith)
+
 private lemma nat_cast_lt_ten_pow (n : ℕ) : (n : ℝ) < (10 : ℝ) ^ n := by
   induction n with
   | zero => norm_num
@@ -1008,7 +1160,7 @@ theorem exists_pow_ten_shift_posDef {ι : Type*} [Finite ι] [DecidableEq ι]
   nlinarith
 
 /-- Petra–Chiang–Anitescu scalar damping shift `max 0 ((ε - (u + v) ⬝ᵥ s) / (s ⬝ᵥ s))`. -/
-noncomputable def pcaDampingShift {ι : Type*} [Fintype ι] (ε : ℝ) (s u v : ι → ℝ) : ℝ :=
+@[expose] noncomputable def pcaDampingShift {ι : Type*} [Fintype ι] (ε : ℝ) (s u v : ι → ℝ) : ℝ :=
   max 0 ((ε - (u + v) ⬝ᵥ s) / (s ⬝ᵥ s))
 
 /-- Definitional unfolding of `pcaDampingShift`. -/
@@ -1113,53 +1265,35 @@ theorem erratum2_varying_posDef_K_not_posDef :
   have hu_smooth : ContDiff ℝ (⊤ : ℕ∞) uHat := ContDiff.mul contDiff_const (hc0.pow 4)
   have hf_sum : ∀ y, f y = kHat y + uHat y := fun y ↦ by dsimp only [f, kHat, uHat]; ring
   have hf_deriv : ∀ y, HasFDerivAt f (dotProductCLM (gradF y)) y := fun y ↦ by
-    have h0 := (hasFDerivAt_coord_pow (0 : Fin 2) 2 y).const_mul (4 : ℝ)
-    have h1 := hasFDerivAt_coord_pow (1 : Fin 2) 2 y
-    refine (h0.fun_add h1).congr_fderiv ?_
-    ext v
-    norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradF, add_apply, smul_apply]
-    ring
+    refine (((hasFDerivAt_coord_pow (0 : Fin 2) 2 y).const_mul 4).fun_add
+      (hasFDerivAt_coord_pow (1 : Fin 2) 2 y)).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradF, add_apply,
+      smul_apply]; ring
   have hu_deriv : ∀ y, HasFDerivAt uHat (dotProductCLM (gradU y)) y := fun y ↦ by
-    have hp4 := (hasFDerivAt_coord_pow (0 : Fin 2) 4 y).const_mul (-(1 / 4 : ℝ))
-    refine hp4.congr_fderiv ?_
-    ext v
-    norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradU, smul_apply]
-    ring
+    refine ((hasFDerivAt_coord_pow (0 : Fin 2) 4 y).const_mul (-(1 / 4 : ℝ))).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradU, smul_apply]; ring
   have hk_deriv : ∀ y, HasFDerivAt kHat (dotProductCLM (gradK y)) y := fun y ↦ by
-    have h0 := (hasFDerivAt_coord_pow (0 : Fin 2) 2 y).const_mul (4 : ℝ)
-    have hp4 := (hasFDerivAt_coord_pow (0 : Fin 2) 4 y).const_mul (1 / 4 : ℝ)
-    have h1 := hasFDerivAt_coord_pow (1 : Fin 2) 2 y
-    refine ((h0.fun_add hp4).fun_add h1).congr_fderiv ?_
-    ext v
-    norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradK, add_apply, smul_apply]
-    ring
+    refine ((((hasFDerivAt_coord_pow (0 : Fin 2) 2 y).const_mul 4).fun_add
+      ((hasFDerivAt_coord_pow (0 : Fin 2) 4 y).const_mul (1 / 4 : ℝ))).fun_add
+      (hasFDerivAt_coord_pow (1 : Fin 2) 2 y)).congr_fderiv ?_
+    ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, gradK, add_apply,
+      smul_apply]; ring
   have hK_deriv : ∀ y, HasFDerivAt gradK (mulVecCLM (K y)) y := fun y ↦ by
-    rw [mulVecCLM_def, hasFDerivAt_pi]
-    intro i
-    fin_cases i
-    · have hl := (pr0.hasFDerivAt (x := y)).const_mul (8 : ℝ)
-      have hc := hasFDerivAt_coord_pow (0 : Fin 2) 3 y
-      refine (hl.fun_add hc).congr_fderiv ?_
-      ext v
-      norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, K, pr0,
-        Matrix.diagonal_apply, add_apply, smul_apply]
-      ring
-    · have hl := (pr1.hasFDerivAt (x := y)).const_mul (2 : ℝ)
-      refine hl.congr_fderiv ?_
-      ext v
-      norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, K, pr1,
+    rw [mulVecCLM_def, hasFDerivAt_pi]; intro i; fin_cases i
+    · refine (((pr0.hasFDerivAt (x := y)).const_mul 8).fun_add
+        (hasFDerivAt_coord_pow (0 : Fin 2) 3 y)).congr_fderiv ?_
+      ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, K, pr0,
+        Matrix.diagonal_apply, add_apply, smul_apply]; ring
+    · refine ((pr1.hasFDerivAt (x := y)).const_mul 2).congr_fderiv ?_
+      ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, K, pr1,
         Matrix.diagonal_apply, smul_apply]
   have hF_hess : ∀ y, HasFDerivAt gradF (mulVecCLM hessianF) y := fun y ↦ by
-    rw [mulVecCLM_def, hasFDerivAt_pi]
-    intro i
-    fin_cases i
-    · refine ((pr0.hasFDerivAt (x := y)).const_mul (8 : ℝ)).congr_fderiv ?_
-      ext v
-      norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, hessianF, pr0,
+    rw [mulVecCLM_def, hasFDerivAt_pi]; intro i; fin_cases i
+    · refine ((pr0.hasFDerivAt (x := y)).const_mul 8).congr_fderiv ?_
+      ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, hessianF, pr0,
         Matrix.diagonal_apply, smul_apply]
-    · refine ((pr1.hasFDerivAt (x := y)).const_mul (2 : ℝ)).congr_fderiv ?_
-      ext v
-      norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, hessianF, pr1,
+    · refine ((pr1.hasFDerivAt (x := y)).const_mul 2).congr_fderiv ?_
+      ext v; norm_num [dotProductCLM_apply, dotProduct, Fin.sum_univ_two, hessianF, pr1,
         Matrix.diagonal_apply, smul_apply]
   have hhessF_pd : hessianF.PosDef := by
     rw [Matrix.posDef_diagonal_iff]

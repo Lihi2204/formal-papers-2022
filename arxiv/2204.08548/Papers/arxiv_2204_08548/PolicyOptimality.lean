@@ -12,7 +12,9 @@ See README.md. -/
 
 public import Papers.arxiv_2204_08548.OptimalPolicy
 
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -20,10 +22,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Optimal Risk-Averse Controller, Global Optimality, and Theorem 2 Errata
+# Optimal Risk-Averse Controller, Global Optimality, and Theorem 2 Discrepancies
 
-This module completes the formalization of Theorem 2 (`\label{th2}`, eq. `\label{policy}`) and
-Appendix `\label{th2appendix}` of `arXiv:2204.08548v1`:
+This module completes the formalization of Theorem 2 (Section 3.2, eq. (16), `main.tex:347–375`)
+and Appendix 6.3 (`main.tex:858–1033`) of `arXiv:2204.08548v1`:
 
 1. Explicit causal controller construction `optimalRiskControl` from the noise-only observation
    filtration `σ(y^r_{0:t})`, admissibility (`u*_t ∈ L²(ℱ_t)`), and almost-everywhere affine
@@ -31,46 +33,47 @@ Appendix `\label{th2appendix}` of `arXiv:2204.08548v1`:
 2. Global optimality and almost-everywhere uniqueness over all admissible policies `u ∈ 𝒰`
    for both the dynamic programming tail cost and the full TQCQP variational Lagrangian
    `variationalLagrangian`.
-3. Finite counterexamples documenting the published statement discrepancies in Theorem `\label{th2}`
-   and Appendix `\label{th2appendix}` (transpose order in `T_t, S_t`, `Mᵀ S_t w̄` vs
+3. Finite counterexamples documenting the published statement discrepancies in Theorem 2
+   and Appendix 6.3 (transpose order in `T_t, S_t`, `Mᵀ S_t w̄` vs
    `w̄ᵀ S_t M_{μ_{s,o}}`, `tr(Qμ Σ_{t|t})` vs `tr(Qμ Σ_{t-1|t-1}) + tr(V_t Σ_{t|t-1})`, and the
    Appendix `V_{N-1}` / `p_{N-1}` expressions).
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08548».optimalRiskControl`: causal controller sequence constructed recursively
+- `Papers.arxiv_2204_08548.optimalRiskControl`: causal controller sequence constructed recursively
   from the noise-only observation filtration.
-- `Papers.«arxiv-2204.08548».isAdmissibleControl_optimalRiskControl`,
-  `Papers.«arxiv-2204.08548».optimalRiskControl_ae_eq_feedback`: admissibility and feedback
+- `Papers.arxiv_2204_08548.isAdmissibleControl_optimalRiskControl`,
+  `Papers.arxiv_2204_08548.optimalRiskControl_ae_eq_feedback`: admissibility and feedback
   separation identity `u*_t = K_t x̂_{t|t} + h_t + l_t` a.e.
-- `Papers.«arxiv-2204.08548».dpLagrangianCost_optimalRiskControl_le`,
-  `Papers.«arxiv-2204.08548».dpLagrangianCost_eq_optimal_iff`: global dynamic-programming
+- `Papers.arxiv_2204_08548.dpLagrangianCost_optimalRiskControl_le`,
+  `Papers.arxiv_2204_08548.dpLagrangianCost_eq_optimal_iff`: global dynamic-programming
   optimality and a.e. uniqueness over all admissible policies.
-- `Papers.«arxiv-2204.08548».tqcqp_lagrangian_optimal_policy`: full end-to-end connection to
+- `Papers.arxiv_2204_08548.tqcqp_lagrangian_optimal_policy`: full end-to-end connection to
   `variationalLagrangian` from `LagrangianDuality.lean` and `RiskReformulation.lean` (Theorem 2).
-- `Papers.«arxiv-2204.08548».th2_TS_transpose_and_linear_term_counterexample`,
-  `Papers.«arxiv-2204.08548».th2_trace_and_appendix_counterexample`: finite-dimensional
-  counterexamples for the Theorem 2 and Appendix `\label{th2appendix}` discrepancies.
+- `Papers.arxiv_2204_08548.th2_TS_transpose_and_linear_term_counterexample`,
+  `Papers.arxiv_2204_08548.th2_trace_and_appendix_counterexample`: finite-dimensional
+  counterexamples for the Theorem 2 and Appendix 6.3 discrepancies.
 
 ## Source correspondence
 
-Corresponds to Section 3.2 (Theorem 2, eq. (16)) and Appendix 6.3 (eqs. (43)–(65)) of
+Corresponds to Section 3.2 (Theorem 2, eq. (16)) and Appendix 6.3 (`main.tex:858–1033`) of
 `arXiv:2204.08548v1`, with the following adjustments to match the proof and dimensions:
 
 - In `arXiv:2204.08548v1` Theorem 2, `T_{t-1} = (V_t + T_t)(A + B K_{t-1})` and
   `S_{t-1} = S_t(A + B K_{t-1}) + I` omit the transposes `(A + B K_{t-1})ᵀ` on the left (which
-  Appendix `\label{th2appendix}` writes transposed).
-- Theorem `\label{th2}` prints `+ Mᵀ S_t w̄` in `p_{t-1}`, which fails to conform when `q ≠ n`
+  Appendix 6.3 at `main.tex:1023–1024` writes transposed).
+- Theorem 2 (`main.tex:371`) prints `+ Mᵀ S_t w̄` in `p_{t-1}`, which fails to conform when `q ≠ n`
   and differs from `w̄ᵀ S_t M_{μ_{s,o}}` when `S_t` is asymmetric.
-- Theorem `\label{th2}` prints `+ tr(Q_{μ_{s,o}} Σ_{t|t})` in `p_{t-1}` instead of
+- Theorem 2 (`main.tex:371`) prints `+ tr(Q_{μ_{s,o}} Σ_{t|t})` in `p_{t-1}` instead of
   `+ tr(Q_{μ_{s,o}} Σ_{t-1|t-1}) + tr(V_t Σ_{t|t-1})`, and treats `p_t` as deterministic
   (`th2_trace_and_appendix_counterexample`).
-- Appendix `\label{th2appendix}` prints `Aᵀ V_N` instead of `Aᵀ V_N A` in `V_{N-1}` and
-  `tr(V_N Σ_{N-1|N-1})` instead of `tr(Q_{μ_{s,o}} Σ_{N-1|N-1}) + tr(Aᵀ V_N A Σ_{N-1|N-1})` in
-  `p_{N-1}` (`th2_trace_and_appendix_counterexample`).
+- Appendix 6.3 (`main.tex:967, 975, 1022, 1025`) prints `Aᵀ V_N` instead of `Aᵀ V_N A` in
+  `V_{N-1}` and `tr(V_N Σ_{N-1|N-1})` instead of
+  `tr(Q_{μ_{s,o}} Σ_{N-1|N-1}) + tr(Aᵀ V_N A Σ_{N-1|N-1})` in `p_{N-1}`
+  (`th2_trace_and_appendix_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08548
 
@@ -138,7 +141,7 @@ starting from `x^d_0 = 0`, at step `t` with forced state `x^d_t` defined by `u*_
 set `u*_t = K_t (x̂^r_{t|t} + x^d_t) + h_t + l_t`, then advance `x^d_{t+1} = A x^d_t + B u*_t`.
 Since `x̂^r_{t|t}` is `σ(y^r_{0:t})`-measurable, `u*_t` is constructed strictly causally without
 circular dependence on `u*_{t:N-1}`. -/
-noncomputable def optimalRiskStatePair (μ : Measure Ω)
+@[expose] noncomputable def optimalRiskStatePair (μ : Measure Ω)
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (wbar Mμ : n → ℝ)
     (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ) (N : ℕ) :
@@ -160,7 +163,7 @@ noncomputable def optimalRiskStatePair (μ : Measure Ω)
       (xdt1, ut1)
 
 /-- The optimal risk-averse control policy sequence `u*_t = (optimalRiskStatePair ... t ω).2`. -/
-noncomputable def optimalRiskControl (μ : Measure Ω)
+@[expose] noncomputable def optimalRiskControl (μ : Measure Ω)
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (Qμ : Matrix n n ℝ) (R : Matrix m m ℝ) (wbar Mμ : n → ℝ)
     (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ) (N : ℕ) :
@@ -357,7 +360,7 @@ private lemma integrable_dotProduct_const_pol {μ : Measure Ω} [IsFiniteMeasure
 
 /-- Expected dynamic-programming Lagrangian cost functional at `k = 0`:
 `J_DP(u) = E[g_N(x_N) + ∑_{t=0}^{N-1} g(x_t, u_t)]`. -/
-noncomputable def dpLagrangianCost (μ : Measure Ω) (Qμ : Matrix n n ℝ) (Mμ : n → ℝ)
+@[expose] noncomputable def dpLagrangianCost (μ : Measure Ω) (Qμ : Matrix n n ℝ) (Mμ : n → ℝ)
     (R : Matrix m m ℝ) (x : ℕ → Ω → n → ℝ) (u : ℕ → Ω → m → ℝ) (N : ℕ) : ℝ :=
   ∫ ω, tailDpCost Qμ Mμ R x u N 0 ω ∂μ
 
@@ -713,9 +716,9 @@ theorem tqcqp_lagrangian_optimal_policy [Fintype q] {μ : Measure Ω} [IsProbabi
 
 end OptimalityAndUniqueness
 
-section Theorem2ErrataCounterexamples
+section Theorem2Counterexamples
 
-/-- **Counterexample 1 for Theorem 2 (`\label{th2}` and Appendix `\label{th2appendix}`)**:
+/-- **Counterexample 1 for Theorem 2 (`main.tex:365–373`) and Appendix 6.3 (`main.tex:967–1025`)**:
 on a controllable/observable `Fin 2 × Fin 1` system with `A = [[1, 1], [0, 0]]`, `B = [[0], [1]]`,
 `Qμ = I_2`, `R = I_1`, `w̄ = (1, 0)`, `Mμ = (0, 1)`, `N = 2`:
 1. `T_0 = (A + B K_0)ᵀ (V_1 + T_1)` is asymmetric (`T_0 0 1 ≠ T_0 1 0`) and differs from the
@@ -841,7 +844,7 @@ private lemma isProb_uniformFin2 : IsProbabilityMeasure uniformFin2 := by
   rw [show (1 : ENNReal) + 1 = 2 by norm_num]
   exact ENNReal.div_mul_cancel (by norm_num) (by norm_num)
 
-/-- **Counterexample 2 for Theorem 2 (`\label{th2}`) and Appendix `\label{th2appendix}`**:
+/-- **Counterexample 2 for Theorem 2 (`main.tex:371–372`) and Appendix 6.3 (`main.tex:975, 1025`)**:
 on a `Fin 1` unobservable system (`x_0 ∈ {-1, 1}` uniform, `C = 0`, `A = 2`, `B = 0`, `w_1 = 0`,
 `y_0 = y_1 = 0`, `Q_μ = V_1 = 1`), `Σ_{0|0} = 1` and `Σ_{1|1} = Σ_{1|0} = H_{1|0} = 4`:
 - the true trace sum at `t = 0` is `tr(Q_μ Σ_{0|0}) + tr(V_1 Σ_{1|0}) - 2 tr(V_1 H_{1|0}) +
@@ -1014,6 +1017,6 @@ theorem th2_trace_and_appendix_counterexample :
     Fintype.card_fin, Nat.cast_one, smul_eq_mul, mul_one]
   norm_num
 
-end Theorem2ErrataCounterexamples
+end Theorem2Counterexamples
 
 end Papers.arxiv_2204_08548

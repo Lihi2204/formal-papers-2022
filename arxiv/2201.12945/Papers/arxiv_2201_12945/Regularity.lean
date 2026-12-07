@@ -27,12 +27,12 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2201.12945».IsNonuniformPerturbation`: standing hypotheses for a nonuniform
+* `Papers.arxiv_2201_12945.IsNonuniformPerturbation`: standing hypotheses for a nonuniform
   exponential dichotomy `(K, α, ε)` with damped weights `μ(t) exp(-ε |t|)`, `r(t) exp(-ε |t|)`.
-* `Papers.«arxiv-2201.12945».picardG`, `Papers.«arxiv-2201.12945».tendsto_picardG_dispG`:
+* `Papers.arxiv_2201_12945.picardG`, `Papers.arxiv_2201_12945.tendsto_picardG_dispG`:
   Picard successive approximations `g_m(t, (τ, ξ))` converging geometrically to `dispG`.
-* `Papers.«arxiv-2201.12945».theorem_2_1_nonuniform`,
-  `Papers.«arxiv-2201.12945».theorem_2_4_nonuniform`:
+* `Papers.arxiv_2201_12945.theorem_2_1_nonuniform`,
+  `Papers.arxiv_2201_12945.theorem_2_4_nonuniform`:
   global and local topological conjugacies under nonuniform exponential dichotomy.
 * `Papers.arxiv_2201_12945.theorem_2_2_nonuniform_inverse_holder`,
   `Papers.arxiv_2201_12945.theorem_2_2_inverse_holder`,
@@ -757,30 +757,31 @@ theorem theorem_2_4_nonuniform {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
     (hf_cont : ContinuousOn (Function.uncurry f) (univ ×ˢ Metric.closedBall 0 δ))
     (hf₀ : ∀ t : ℝ, f t 0 = 0) (hr_loc : LocallyIntegrable r volume) (hr₀ : ∀ t : ℝ, 0 ≤ r t)
     (hf_lip : ∀ t : ℝ, ∀ x y : EuclideanSpace ℝ (Fin n),
-      ‖x‖ ≤ δ → ‖y‖ ≤ δ → ‖f t x - f t y‖ ≤ r t * Real.exp (-ε * |t|) * ‖x - y‖)
+      ‖x‖ ≤ δ → ‖y‖ ≤ δ → ‖f t x - f t y‖ ≤ 2 * r t * Real.exp (-ε * |t|) * ‖x - y‖)
     (hr_int : ∀ t : ℝ, Integrable (fun s : ℝ ↦ Real.exp (-α * |t - s|) * r s))
     (hr_op : ∀ t : ℝ, ODE.expKernelOp α r t ≤ θ) (hθ : 2 * θ < K⁻¹) :
     isLocalTopConjugate δ (fun t x ↦ A t x + f t x) (fun t y ↦ A t y)
       (conjH A P (ODE.radialBallExtend δ f) (fun s ↦ 2 * (r s * Real.exp (-ε * |s|))))
       (conjG A P (ODE.radialBallExtend δ f)) := by
-  let f_ext := ODE.radialBallExtend δ f; let r_tilde : ℝ → ℝ := fun t ↦ r t * Real.exp (-ε * |t|)
-  have hr_tilde₀ : ∀ t : ℝ, 0 ≤ r_tilde t := fun t ↦ mul_nonneg (hr₀ t) (Real.exp_nonneg _)
-  have hP_ext : IsNonuniformPerturbation A P f_ext (fun t ↦ 2 * r t) (fun t ↦ r t * δ)
-      K α ε (2 * θ) (θ * δ) := by
+  let f_ext := ODE.radialBallExtend δ f
+  let r_tilde : ℝ → ℝ := fun t ↦ 2 * r t * Real.exp (-ε * |t|)
+  have hr_tilde₀ : ∀ t : ℝ, 0 ≤ r_tilde t :=
+    fun t ↦ mul_nonneg (mul_nonneg zero_le_two (hr₀ t)) (Real.exp_nonneg _)
+  have hP_ext : IsNonuniformPerturbation A P f_ext (fun t ↦ 2 * r t) (fun t ↦ 2 * r t * δ)
+      K α ε (2 * θ) (2 * θ * δ) := by
     refine ⟨hA, hD, ODE.continuous_radialBallExtend hδ.le hf_cont, hr_loc.smul (2 : ℝ),
-      fun t ↦ mul_nonneg zero_le_two (hr₀ t), fun t ↦ mul_nonneg (hr₀ t) hδ.le,
+      fun t ↦ mul_nonneg zero_le_two (hr₀ t),
+      fun t ↦ mul_nonneg (mul_nonneg zero_le_two (hr₀ t)) hδ.le,
       fun t x y ↦ ?_, fun t x ↦ ?_,
-      fun t ↦ ((hr_int t).mul_const δ).congr (Eventually.of_forall fun s ↦ by ring),
+      fun t ↦ ((hr_int t).mul_const (2 * δ)).congr (Eventually.of_forall fun s ↦ by ring),
       fun t ↦ ((hr_int t).const_mul 2).congr (Eventually.of_forall fun s ↦ by ring),
       fun t ↦ ?_, fun t ↦ ?_, hθ⟩
-    · refine (ODE.norm_radialBallExtend_sub_le_of_inner hδ.le hr_tilde₀ hf_lip t x y).trans ?_
-      have hnn : 0 ≤ r_tilde t * ‖x - y‖ := mul_nonneg (hr_tilde₀ t) (norm_nonneg _)
-      dsimp only [r_tilde]; linarith
+    · exact ODE.norm_radialBallExtend_sub_le_of_inner hδ.le hr_tilde₀ hf_lip t x y
     · exact (ODE.norm_radialBallExtend_le_of_zero hδ.le hr_tilde₀ hf₀ hf_lip t x).trans_eq
         (by dsimp only [r_tilde]; ring)
-    · rw [show (fun s : ℝ ↦ r s * δ) = fun s ↦ δ * r s from funext fun s ↦ mul_comm _ _,
-        ODE.expKernelOp_const_mul, mul_comm δ]
-      exact mul_le_mul_of_nonneg_right (hr_op t) hδ.le
+    · rw [show (fun s : ℝ ↦ 2 * r s * δ) = fun s ↦ (2 * δ) * r s from funext fun s ↦ by ring,
+        ODE.expKernelOp_const_mul]
+      exact (mul_le_mul_of_nonneg_left (hr_op t) (by linarith)).trans_eq (by ring)
     · rw [ODE.expKernelOp_const_mul]; exact mul_le_mul_of_nonneg_left (hr_op t) zero_le_two
   have hglob :=
     (isTopConjugate_iff.mp (theorem_2_1_nonuniform hP_ext)).toLocal (Metric.closedBall 0 δ)
@@ -1159,16 +1160,61 @@ private lemma norm_picardG_sub_le_holder {n : ℕ} {A P : ℝ → Op n} {f : ℝ
           lam * (K * ODE.expKernelOp (α - M * β) r t)) * d ^ β by ring]
       exact mul_le_mul_of_nonneg_right (hlam_contr t) (Real.rpow_nonneg hd_pos.le _)
 
+private lemma unit_integral_le_of_expKernelOp {α B : ℝ} (hα : 0 < α) {b : ℝ → ℝ}
+    (hb₀ : ∀ t : ℝ, 0 ≤ b t)
+    (hb_int : ∀ t : ℝ, Integrable (fun s : ℝ ↦ Real.exp (-α * |t - s|) * b s))
+    (hb_op : ∀ t : ℝ, ODE.expKernelOp α b t ≤ B) (t : ℝ) :
+    (∫ s in t..(t + 1), b s) ≤ Real.exp α * B := by
+  have hmeas : AEStronglyMeasurable b (volume.restrict (Ioc t (t + 1))) := by
+    have hrew : b = fun s : ℝ ↦ Real.exp (α * |t - s|) * (Real.exp (-α * |t - s|) * b s) := by
+      ext s
+      rw [← mul_assoc, ← Real.exp_add, show α * |t - s| + -α * |t - s| = 0 by ring,
+        Real.exp_zero, one_mul]
+    rw [hrew]
+    exact (Real.continuous_exp.comp
+      (continuous_const.mul (continuous_const.sub continuous_id).abs)).aestronglyMeasurable.mul
+      (hb_int t).aestronglyMeasurable.restrict
+  have hdom : IntegrableOn (fun s : ℝ ↦ Real.exp α * (Real.exp (-α * |t - s|) * b s))
+      (Ioc t (t + 1)) :=
+    ((hb_int t).const_mul (Real.exp α)).integrableOn
+  have hle_ae : ∀ᵐ s ∂(volume.restrict (Ioc t (t + 1))),
+      ‖b s‖ ≤ Real.exp α * (Real.exp (-α * |t - s|) * b s) := by
+    refine ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦ ?_
+    rw [Real.norm_of_nonneg (hb₀ s)]
+    have h1 : |t - s| ≤ 1 := by
+      rw [abs_le]
+      exact ⟨by linarith [hs.1, hs.2], by linarith [hs.1, hs.2]⟩
+    have hexp : 1 ≤ Real.exp α * Real.exp (-α * |t - s|) := by
+      rw [← Real.exp_add, Real.one_le_exp_iff]
+      nlinarith [hα.le]
+    calc b s = 1 * b s := (one_mul _).symm
+      _ ≤ (Real.exp α * Real.exp (-α * |t - s|)) * b s :=
+        mul_le_mul_of_nonneg_right hexp (hb₀ s)
+      _ = Real.exp α * (Real.exp (-α * |t - s|) * b s) := mul_assoc _ _ _
+  have hb_int_Ioc : IntegrableOn b (Ioc t (t + 1)) := hdom.mono' hmeas hle_ae
+  have hmono : (∫ s in Ioc t (t + 1), b s) ≤
+      ∫ s in Ioc t (t + 1), Real.exp α * (Real.exp (-α * |t - s|) * b s) :=
+    setIntegral_mono_ae_restrict hb_int_Ioc hdom
+      (hle_ae.mono fun s hs ↦ (Real.norm_of_nonneg (hb₀ s)) ▸ hs)
+  have hfull : (∫ s in Ioc t (t + 1), Real.exp α * (Real.exp (-α * |t - s|) * b s)) ≤
+      Real.exp α * B := by
+    rw [integral_const_mul]
+    refine mul_le_mul_of_nonneg_left ((setIntegral_le_integral (hb_int t)
+      (.of_forall fun s ↦ mul_nonneg (Real.exp_nonneg _) (hb₀ s))).trans ?_)
+      (Real.exp_nonneg _)
+    rw [← ODE.expKernelOp_def]
+    exact hb_op t
+  rw [intervalIntegral.integral_of_le (by linarith)]
+  exact hmono.trans hfull
+
 /-- **Inverse Hölder regularity in the nonuniform exponential dichotomy setting** (Theorem 2.11
-Step 1–2 and Corollary 2.14). -/
+Step 1–2 and Corollary 2.14), assuming the linear coefficient bound `∀ t, ‖A t‖ ≤ M`. -/
 theorem theorem_2_2_nonuniform_inverse_holder {n : ℕ}
     {A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)}
     {f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    {r μ : ℝ → ℝ} {K α ε θ M_μ M C_μ C_r : ℝ}
+    {r μ : ℝ → ℝ} {K α ε θ M_μ M : ℝ}
     (hP : IsNonuniformPerturbation A P f r μ K α ε θ M_μ)
-    (hM_pos : 0 < M) (hM : ∀ t : ℝ, ‖A t‖ ≤ M)
-    (hCμ : 0 ≤ C_μ) (hμ_unit : ∀ t : ℝ, (∫ s in t..(t + 1), μ s) ≤ C_μ)
-    (hCr : 0 ≤ C_r) (hr_unit : ∀ t : ℝ, (∫ s in t..(t + 1), r s) ≤ C_r) :
+    (hM : ∀ t : ℝ, ‖A t‖ ≤ M) :
     ∃ (q β : ℝ), 0 < q ∧ 0 < β ∧ β < 1 ∧
       (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)), ‖y - y_bar‖ ≤ 1 →
         ‖conjG A P f t y - conjG A P f t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) ∧
@@ -1176,17 +1222,30 @@ theorem theorem_2_2_nonuniform_inverse_holder {n : ℕ}
         ‖dispG A P f t t y - dispG A P f t t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) ∧
       (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)),
         ‖conjG A P f t y - conjG A P f t y_bar‖ ≤ ‖y - y_bar‖ + q * ‖y - y_bar‖ ^ β) := by
-  have hP' := hP; rcases hP' with ⟨_, hD, _, hr_loc, hr₀, hμ₀, _, _, _, _, hμ_op, hr_op, hθ⟩
+  have hP' := hP
+  rcases hP' with ⟨_, hD, _, hr_loc, hr₀, hμ₀, _, _, hμ_int, hr_int, hμ_op, hr_op, hθ⟩
+  let M' : ℝ := max M 1
+  have hM_pos : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  have hM' : ∀ t : ℝ, ‖A t‖ ≤ M' := fun t ↦ (hM t).trans (le_max_left _ _)
+  have hMμ_nn : 0 ≤ M_μ := (ODE.expKernelOp_nonneg (.of_forall hμ₀) 0).trans (hμ_op 0)
+  have hθ_nn : 0 ≤ θ := (ODE.expKernelOp_nonneg (.of_forall hr₀) 0).trans (hr_op 0)
+  let C_μ : ℝ := Real.exp α * M_μ
+  let C_r : ℝ := Real.exp α * θ
+  have hCμ : 0 ≤ C_μ := mul_nonneg (Real.exp_nonneg _) hMμ_nn
+  have hCr : 0 ≤ C_r := mul_nonneg (Real.exp_nonneg _) hθ_nn
+  have hμ_unit : ∀ t : ℝ, (∫ s in t..(t + 1), μ s) ≤ C_μ :=
+    unit_integral_le_of_expKernelOp hD.alpha_pos hμ₀ hμ_int hμ_op
+  have hr_unit : ∀ t : ℝ, (∫ s in t..(t + 1), r s) ≤ C_r :=
+    unit_integral_le_of_expKernelOp hD.alpha_pos hr₀ hr_int hr_op
   obtain ⟨β, lam, hβ_pos, hβ_lt_one, hβ_le_αD, hβ_le_MCD, hMβ_le, hlam_ge, hlam_contr⟩ :=
     exists_holder_params hD.K_pos hD.alpha_pos hM_pos hCμ hr_loc hr₀ hr_op hθ hr_unit
-  have hpic := norm_picardG_sub_le_holder hP hM hM_pos hCμ hμ_unit hCr hr_unit
+  have hpic := norm_picardG_sub_le_holder hP hM' hM_pos hCμ hμ_unit hCr hr_unit
     hβ_pos hβ_lt_one hβ_le_αD hβ_le_MCD hMβ_le hlam_ge hlam_contr
   have hdisp_le_one (t : ℝ) (y y_bar : Vec n) (hy : ‖y - y_bar‖ ≤ 1) :
       ‖dispG A P f t t y - dispG A P f t t y_bar‖ ≤ lam * ‖y - y_bar‖ ^ β :=
     le_of_tendsto ((tendsto_picardG_dispG hP t t y).sub (tendsto_picardG_dispG hP t t y_bar)).norm
       (Eventually.of_forall fun m ↦ hpic m t y y_bar hy)
-  have hKM_nn : 0 ≤ K * M_μ :=
-    mul_nonneg hD.K_pos.le ((ODE.expKernelOp_nonneg (.of_forall hμ₀) 0).trans (hμ_op 0))
+  have hKM_nn : 0 ≤ K * M_μ := mul_nonneg hD.K_pos.le hMμ_nn
   let q : ℝ := max (1 + lam) (2 * (K * M_μ))
   have hq_pos : 0 < q := lt_of_lt_of_le (by linarith) (le_max_left _ _)
   have hdisp_all (t : ℝ) (y y_bar : Vec n) :
@@ -1214,14 +1273,14 @@ theorem theorem_2_2_nonuniform_inverse_holder {n : ℕ}
       (y - y_bar) + (dispG A P f t t y - dispG A P f t t y_bar) by simp only [conjG_def]; abel_nf]
     exact (norm_add_le _ _).trans (add_le_add le_rfl (hdisp_all t y y_bar))
 
-/-- **Inverse Hölder regularity in Theorem 2.11** (Step 1–2). -/
+/-- **Inverse Hölder regularity in Theorem 2.11** (Step 1–2), assuming the linear coefficient
+bound `∀ t, ‖A t‖ ≤ M`. -/
 theorem theorem_2_2_inverse_holder {n : ℕ}
     {A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)}
     {f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    {r μ : ℝ → ℝ} {K α θ M_μ M C_μ C_r : ℝ} (hG : IsGlobalPerturbation A P f r μ K α θ M_μ)
-    (hM_pos : 0 < M) (hM : ∀ t : ℝ, ‖A t‖ ≤ M)
-    (hCμ : 0 ≤ C_μ) (hμ_unit : ∀ t : ℝ, (∫ s in t..(t + 1), μ s) ≤ C_μ)
-    (hCr : 0 ≤ C_r) (hr_unit : ∀ t : ℝ, (∫ s in t..(t + 1), r s) ≤ C_r) :
+    {r μ : ℝ → ℝ} {K α θ M_μ M : ℝ} (hG : IsGlobalPerturbation A P f r μ K α θ M_μ)
+    (hr_int : ∀ t : ℝ, Integrable (fun s : ℝ ↦ Real.exp (-α * |t - s|) * r s))
+    (hM : ∀ t : ℝ, ‖A t‖ ≤ M) :
     ∃ (q β : ℝ), 0 < q ∧ 0 < β ∧ β < 1 ∧
       (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)), ‖y - y_bar‖ ≤ 1 →
         ‖conjG A P f t y - conjG A P f t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) ∧
@@ -1229,23 +1288,21 @@ theorem theorem_2_2_inverse_holder {n : ℕ}
         ‖dispG A P f t t y - dispG A P f t t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) ∧
       (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)),
         ‖conjG A P f t y - conjG A P f t y_bar‖ ≤ ‖y - y_bar‖ + q * ‖y - y_bar‖ ^ β) :=
-  theorem_2_2_nonuniform_inverse_holder (hG.toNonuniform fun t ↦
-    ODE.integrable_exp_neg_mul_abs_mul_of_bdd_unit_integral hG.2.1.alpha_pos hG.2.2.2.1
-      (Eventually.of_forall hG.2.2.2.2.1) hr_unit t) hM_pos hM hCμ hμ_unit hCr hr_unit
+  theorem_2_2_nonuniform_inverse_holder (hG.toNonuniform hr_int) hM
 
 /-- **Local inverse Hölder regularity** (Theorem 2.11 applied to the local
 linearization of Theorem 2.7 via `ODE.radialBallExtend δ f`). -/
 theorem theorem_2_2_local_inverse_holder {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
     {A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)}
     {f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    {r : ℝ → ℝ} {K α θ M C_r : ℝ} (hA : Continuous A) (hD : ODE.HasUniformExpDichotomy A P K α)
+    {r : ℝ → ℝ} {K α θ M : ℝ} (hA : Continuous A) (hD : ODE.HasUniformExpDichotomy A P K α)
     (hf_cont : ContinuousOn (Function.uncurry f) (univ ×ˢ Metric.closedBall 0 δ))
     (hf₀ : ∀ t : ℝ, f t 0 = 0) (hr_loc : LocallyIntegrable r volume) (hr₀ : ∀ t : ℝ, 0 ≤ r t)
     (hf_lip : ∀ t : ℝ, ∀ x y : EuclideanSpace ℝ (Fin n),
-      ‖x‖ ≤ δ → ‖y‖ ≤ δ → ‖f t x - f t y‖ ≤ r t * ‖x - y‖)
+      ‖x‖ ≤ δ → ‖y‖ ≤ δ → ‖f t x - f t y‖ ≤ 2 * r t * ‖x - y‖)
+    (hr_int : ∀ t : ℝ, Integrable (fun s : ℝ ↦ Real.exp (-α * |t - s|) * r s))
     (hr_op : ∀ t : ℝ, ODE.expKernelOp α r t ≤ θ) (hθ : 2 * θ < K⁻¹)
-    (hM_pos : 0 < M) (hM : ∀ t : ℝ, ‖A t‖ ≤ M)
-    (hCr : 0 ≤ C_r) (hr_unit : ∀ t : ℝ, (∫ s in t..(t + 1), r s) ≤ C_r) :
+    (hM : ∀ t : ℝ, ‖A t‖ ≤ M) :
     ∃ (q β : ℝ), 0 < q ∧ 0 < β ∧ β < 1 ∧
       (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)), ‖y - y_bar‖ ≤ 1 →
         ‖conjG A P (ODE.radialBallExtend δ f) t y -
@@ -1253,26 +1310,21 @@ theorem theorem_2_2_local_inverse_holder {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
       (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)),
         ‖dispG A P (ODE.radialBallExtend δ f) t t y -
           dispG A P (ODE.radialBallExtend δ f) t t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) := by
-  have hr_int : ∀ t : ℝ, Integrable (fun s : ℝ ↦ Real.exp (-α * |t - s|) * r s) := fun t ↦
-    ODE.integrable_exp_neg_mul_abs_mul_of_bdd_unit_integral hD.alpha_pos hr_loc
-      (Eventually.of_forall hr₀) hr_unit t
+  have hr2_nn : ∀ t : ℝ, 0 ≤ 2 * r t := fun t ↦ mul_nonneg zero_le_two (hr₀ t)
   have hG_ext : IsGlobalPerturbation A P (ODE.radialBallExtend δ f)
-      (fun t ↦ 2 * r t) (fun t ↦ r t * δ) K α (2 * θ) (θ * δ) := by
+      (fun t ↦ 2 * r t) (fun t ↦ 2 * r t * δ) K α (2 * θ) (2 * θ * δ) := by
     refine ⟨hA, hD, ODE.continuous_radialBallExtend hδ.le hf_cont, hr_loc.smul (2 : ℝ),
-      fun t ↦ mul_nonneg zero_le_two (hr₀ t), fun t ↦ mul_nonneg (hr₀ t) hδ.le,
-      fun t x y ↦ (radial_extension_lipschitz hδ.le hr₀ hf₀ hf_lip).1 t x y,
-      fun t x ↦ (radial_extension_lipschitz hδ.le hr₀ hf₀ hf_lip).2 t x,
-      fun t ↦ ((hr_int t).mul_const δ).congr (Eventually.of_forall fun s ↦ by ring),
+      hr2_nn, fun t ↦ mul_nonneg (hr2_nn t) hδ.le,
+      ODE.norm_radialBallExtend_sub_le_of_inner hδ.le hr2_nn hf_lip,
+      ODE.norm_radialBallExtend_le_of_zero hδ.le hr2_nn hf₀ hf_lip,
+      fun t ↦ ((hr_int t).mul_const (2 * δ)).congr (Eventually.of_forall fun s ↦ by ring),
       fun t ↦ ?_, fun t ↦ ?_, hθ⟩
-    · rw [show (fun s : ℝ ↦ r s * δ) = fun s ↦ δ * r s from funext fun s ↦ mul_comm _ _,
-        ODE.expKernelOp_const_mul, mul_comm δ]
-      exact mul_le_mul_of_nonneg_right (hr_op t) hδ.le
+    · rw [show (fun s : ℝ ↦ 2 * r s * δ) = fun s ↦ (2 * δ) * r s from funext fun s ↦ by ring,
+        ODE.expKernelOp_const_mul]
+      exact (mul_le_mul_of_nonneg_left (hr_op t) (by linarith)).trans_eq (by ring)
     · rw [ODE.expKernelOp_const_mul]; exact mul_le_mul_of_nonneg_left (hr_op t) zero_le_two
   obtain ⟨q, β, hq, hβ0, hβ1, h1, h2, _⟩ := theorem_2_2_inverse_holder hG_ext
-    hM_pos hM (mul_nonneg hCr hδ.le) (fun t ↦ (intervalIntegral.integral_mul_const _ _).trans_le
-      (mul_le_mul_of_nonneg_right (hr_unit t) hδ.le)) (mul_nonneg zero_le_two hCr)
-    (fun t ↦ (intervalIntegral.integral_const_mul _ _).trans_le
-      (mul_le_mul_of_nonneg_left (hr_unit t) zero_le_two))
+    (fun t ↦ ((hr_int t).const_mul 2).congr (Eventually.of_forall fun s ↦ by ring)) hM
   exact ⟨q, β, hq, hβ0, hβ1, h1, h2⟩
 end InverseHolderRegularity
 

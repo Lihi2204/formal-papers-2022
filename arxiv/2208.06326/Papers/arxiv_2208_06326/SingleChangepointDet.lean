@@ -16,7 +16,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Deterministic Single-Changepoint Reductions and Burn-In Boundary Counterexamples
 
-Deterministic Section 5 reductions of Gao and Wang (`arXiv:2208.06326v1`) for single-changepoint
+Deterministic Section 5 reductions of Gao and Wang (`arXiv:2208.06326v2`) for single-changepoint
 testing, projection estimation, and localization, plus counterexamples at `min(τ, 1 - τ) = α`.
 
 ## Main declarations
@@ -36,7 +36,7 @@ testing, projection estimation, and localization, plus counterexamples at `min(�
   `Papers.arxiv_2208_06326.exists_thm_localisationRate2_boundary_counterexample`: errata.
 
 ## Source correspondence
-* `cpreg.tex`: lines 441–482, 961–1136 (`arXiv:2208.06326v1`).
+* `cpreg.tex`: lines 441–482, 961–1136 (`arXiv:2208.06326v2`).
 
 ## Formalization Notes
 * Non-strict `min(τ, 1 - τ) ≥ α` fails at `α = τ = 1 / 2` (`burnInGrid = ∅`) and `α = τ = 1 / 4`

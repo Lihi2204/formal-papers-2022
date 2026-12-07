@@ -1,20 +1,22 @@
 # Formalization of *The Dirac–Goodman–Pollack Conjecture* (`arXiv:2204.06101`)
 
-This directory contains a Lean 4 formalization of Adrian Dumitrescu's paper *"The Dirac–Goodman–Pollack Conjecture"* (`arXiv:2204.06101v2`, 2022; *Discrete & Computational Geometry*, 2023), isolated inside `namespace Papers.arxiv_2204_06101` and built on canonical `Mathlib` and `PaperLib` carriers.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of Adrian Dumitrescu's paper *"The Dirac–Goodman–Pollack Conjecture"* (`arXiv:2204.06101v3`, 2022; *Discrete & Computational Geometry*, 2023), isolated inside `namespace Papers.arxiv_2204_06101` and built on canonical `Mathlib` and `PaperLib` carriers.
 
 ## Formalization Notes
 
-1. **Triple-point count in the regular $n$-gon deltoid arrangement (`a.tex`, Section 4, line 774; `arXiv:2204.06101v2`)**:
+1. **Triple-point count in the regular $n$-gon deltoid arrangement (`a.tex`, Section 4, line 774; `arXiv:2204.06101v3`)**:
    - **Note**: In Section 4 (*Upper bound questions and concluding remarks*, discussion of Theorem 10), the number of triple points in the regular $n$-gon deltoid arrangement ($n \ge 4$ even) is written as $1 + \lceil n(n - 3) / 6 \rceil$, alongside $t_2 = n - 3 + \delta(n)$ double points where $\delta(n) = 0$ if $3 \mid n$ and $\delta(n) = 2$ otherwise. Because every pair of the $n$ non-parallel lines intersects uniquely and every vertex has multiplicity $2$ or $3$, double counting line pairs gives $t_2 + 3 t_3 = \binom{n}{2}$. When $3 \nmid n$ (i.e., $n \equiv 2, 4 \pmod 6$), $\frac{n(n-3)}{6}$ leaves remainder $\frac{4}{6}$, so replacing $\lfloor n(n-3)/6 \rfloor$ with $\lceil n(n-3)/6 \rceil$ overcounts $t_3$ by $1$ and violates $t_2 + 3 t_3 = \binom{n}{2}$.
    - **Counterexample**: For $n = 4$ (even, $3 \nmid 4$), $\binom{4}{2} = 6$ and $t_2 = 4 - 3 + 2 = 3$, forcing $t_3 = 1$, whereas $1 + \lceil 4(4 - 3) / 6 \rceil = 2$. This is proved directly on `deltoidArrangement 4` in `Papers.arxiv_2204_06101.deltoidArrangement_four_triple_count_ne_ceil` ([DeltoidConstruction.lean](Papers/arxiv_2204_06101/DeltoidConstruction.lean)).
-   - **Formalized statement**: For every even $n \ge 4$, the exact number of triple points is $1 + \lfloor n(n - 3) / 6 \rfloor$, proved in `Papers.arxiv_2204_06101.deltoidArrangement_pointCountOfMultiplicity_three` and `Papers.arxiv_2204_06101.deltoidArrangement_theorem` ([DeltoidConstruction.lean](Papers/arxiv_2204_06101/DeltoidConstruction.lean)).
+   - **Formalized statement**: For every even $n \ge 4$, the exact number of triple points is $1 + \lfloor n(n - 3) / 6 \rfloor$, proved in `Papers.arxiv_2204_06101.deltoidArrangement_theorem` ([DeltoidConstruction.lean](Papers/arxiv_2204_06101/DeltoidConstruction.lean)).
 
 ## Source & Attribution
 
 - **Title**: *The Dirac–Goodman–Pollack Conjecture*
 - **Author(s)**: Adrian Dumitrescu
 - **Copyright**: Copyright © 2022 Adrian Dumitrescu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.06101v2 (`arXiv:2204.06101v2`, 2022); published in *Discrete & Computational Geometry* (2023), DOI: https://doi.org/10.1007/s00454-023-00487-z
+- **Source**: https://arxiv.org/abs/2204.06101v3 (`arXiv:2204.06101v3`, 2022); published in *Discrete & Computational Geometry* (2023), DOI: https://doi.org/10.1007/s00454-023-00487-z
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

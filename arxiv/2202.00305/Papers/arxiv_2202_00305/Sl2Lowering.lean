@@ -19,7 +19,7 @@ import TauCeti.Algebra.Lie.Weights.Diagonalizable
 This module collects the Cartan/root/weight-space projection helpers and the `sl₂`-submodule
 lowering construction needed for Case 1 and Case 2 of Lemma 2.3 in Ivan
 Kaygorodov, Karimbergen Kudaybergenov, and Inomjon Yuldashev, *Local derivations of semisimple
-Leibniz algebras* (`arXiv:2202.00305v1`).
+Leibniz algebras* (`arXiv:2202.00305v2`).
 
 In particular, `exists_sl2_lowering_pair` extracts a root-lowering witness `(v_r, w_r, t₀)` with
 `t₀ ≠ 0`, `w_r = -⁅e (-α.1), v_r⁆ ≠ 0`, and `-⁅e α.1, w_r⁆ = t₀ • v_r` inside an irreducible

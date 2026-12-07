@@ -17,7 +17,7 @@ import TauCeti.Analysis.Matrix.MeasurableSpace
 import TauCeti.Probability.Distributions.Gaussian.Affine
 
 /-!
-# Matrix Whitening, Kronecker Quadratic Forms, and Slutsky Transfers (`arXiv:2203.10405v1`)
+# Matrix Whitening, Kronecker Quadratic Forms, and Slutsky Transfers (`arXiv:2203.10405v2`)
 
 This module formalizes the whitening-map infrastructure (`IsContinuousWhiteningMap`,
 `canonicalWhiteningMap`, `isContinuousWhiteningMap_canonicalWhiteningMap`,
@@ -26,7 +26,7 @@ This module formalizes the whitening-map infrastructure (`IsContinuousWhiteningM
 identities, and matrix-Slutsky / chi-squared / Ljung–Box transfer theorems underlying
 Lemma 4 (`\label{lemma:CLT-iid}`), Theorem 5 (`\label{thm:empirical}`), and Corollaries 6–8
 (`\label{cor:iid}`, `\label{cor:iid-Ljung}`, `\label{cor:test-general}`) of Andrey Sarantsev,
-*"IID Time Series Testing"* (`arXiv:2203.10405v1`, `testing.tex:226-375`).
+*"IID Time Series Testing"* (`arXiv:2203.10405v2`, `testing.tex:226-375`).
 -/
 
 public section

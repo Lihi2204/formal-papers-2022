@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Deepest nodes in marked
-   ordered trees", arXiv:2202.05455 (v1), https://arxiv.org/abs/2202.05455. Original paper
+   ordered trees", arXiv:2202.05455 (v2), https://arxiv.org/abs/2202.05455. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the bivariate level generating series $p_h(z, t)$, the bivariate
 deepest-node generating series $G(z, t)$, the auxiliary series $R(v, t)$, and the Lambert
 double-sum transformation from Helmut Prodinger's paper
-*"Deepest nodes in marked ordered trees"* (`arXiv:2202.05455v1`, Sections 2–3).
+*"Deepest nodes in marked ordered trees"* (`arXiv:2202.05455v2`, Sections 2–3).
 
 ## Main declarations
 

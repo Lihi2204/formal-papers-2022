@@ -16,24 +16,25 @@ public import Papers.arxiv_2210_00466.FormalPowerSeries
 # Formal 1-Parameter Deformations, Sub-Adjacent Lie Deformations, and Equivalence
 
 This module formalizes Definitions 5.1–5.2, Proposition 5.3, Definition 5.4, and Theorem 5.5
-(`\label{thmdeform}`) of Zhao and Hou (*The cohomology of left-symmetric conformal algebra and its
+(`main.tex:637`) of Zhao and Hou (*The cohomology of left-symmetric conformal algebra and its
 applications*, `arXiv:2210.00466`, lines 586–652), under standard Lean axioms:
 
 1. **Formal $1$-parameter deformations (Definitions 5.1–5.2)**: `thetaZero`, `IsFormalDeformation`
-   (`\eqref{formal1}`), `isFormalDeformation_iff`, `isFormalDeformation_iff_formalSpace`,
+   (Eq. (16), `main.tex:599`), `isFormalDeformation_iff`, `isFormalDeformation_iff_formalSpace`,
    `lieBracketZero`, `IsLieFormalDeformation`, and `isLieFormalDeformation_iff_formalSpace`.
 2. **Sub-adjacent Lie deformation (Proposition 5.3)**: `lieJacobiCross_toLieTwoCochain` and
    `IsFormalDeformation.toSubAdjacentLie`.
 3. **Equivalence of formal deformations and second cohomology (Definition 5.4, Theorem 5.5)**:
    `trivialFormalDeform`, `isFormalDeformation_trivial`, `IsFormalDeformationHom`
-   (`\eqref{formal2}`), `AreEquivalentFormalDeformations`, `IsTrivialFormalDeformation`,
-   `IsFormalDeformation.of_hom`, `isTwoCocycle_one_of_isFormalDeformation` (`\eqref{formal3}`),
+   (Eq. (17), `main.tex:633`), `AreEquivalentFormalDeformations`, `IsTrivialFormalDeformation`,
+   `IsFormalDeformation.of_hom`,
+   `isTwoCocycle_one_of_isFormalDeformation` (Eq. (18), `main.tex:643`),
    `isFormalDeformationHom_one_sub_eq_coboundary`,
    `equivalent_formalDeformations_sub_one_eq_coboundary`, and
-   `equivalent_formalDeformations_cohomologyClass_eq` (`\label{thmdeform}`).
+   `equivalent_formalDeformations_cohomologyClass_eq` (`main.tex:637`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -120,7 +121,7 @@ variable (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
 
 /-- The undeformed $\lambda$-product $\theta_0(a, b) = a_\lambda b$ as a conformal $2$-cochain
 in $C^2(A, A)$. -/
-def thetaZero : LeftSymmTwoCochain K A A where
+@[expose] def thetaZero : LeftSymmTwoCochain K A A where
   toBilin := LeftSymmetricConformalAlgebra.lprod (K := K)
   map_partial_left' := LeftSymmetricConformalAlgebra.lprod_partial_left
   map_partial_right' := LeftSymmetricConformalAlgebra.lprod_partial_right
@@ -137,15 +138,15 @@ theorem thetaZero_toBilin :
 
 /-- Definition 5.1: a formal $1$-parameter deformation of a left-symmetric conformal algebra $A$
 is a formal power series $\theta_t = \sum_{i \ge 0} \theta_i t^i$ with $\theta_i \in C^2(A, A)$,
-$\theta_0 = \theta$, satisfying the degree-$n$ associator symmetry `\eqref{formal1}` for all
+$\theta_0 = \theta$, satisfying the degree-$n$ associator symmetry Eq. (16) for all
 $n \ge 0$. -/
-def IsFormalDeformation (θ : ℕ → LeftSymmTwoCochain K A A) : Prop :=
+@[expose] def IsFormalDeformation (θ : ℕ → LeftSymmTwoCochain K A A) : Prop :=
   θ 0 = thetaZero K A ∧
     ∀ (n : ℕ) (a b c : A),
       ∑ p ∈ Finset.antidiagonal n,
         leftSymmAssocCross (θ p.1).toBilin (θ p.2).toBilin a b c = 0
 
-/-- Equivalence of `IsFormalDeformation` with the verbatim equation `\eqref{formal1}` of
+/-- Equivalence of `IsFormalDeformation` with the verbatim equation Eq. (16) of
 Zhao–Hou (`main.tex:600`). -/
 theorem isFormalDeformation_iff (θ : ℕ → LeftSymmTwoCochain K A A) :
     IsFormalDeformation θ ↔
@@ -222,7 +223,7 @@ variable {K R}
 /-- Definition 5.2: a formal $1$-parameter deformation of a Lie conformal algebra $R$ is a
 series $\theta_t = \sum_{i \ge 0} \theta_i t^i$ with $\theta_i \in C^2_{\mathrm{Lie}}(R, R)$,
 $\theta_0 = [\cdot_\lambda \cdot]$, satisfying the degree-$n$ formal Jacobi identity. -/
-def IsLieFormalDeformation (θ : ℕ → LieTwoCochain K R R) : Prop :=
+@[expose] def IsLieFormalDeformation (θ : ℕ → LieTwoCochain K R R) : Prop :=
   θ 0 = lieBracketZero K R ∧
     ∀ (n : ℕ) (a b c : R),
       ∑ p ∈ Finset.antidiagonal n,
@@ -538,7 +539,7 @@ end SubAdjacentDeformation
 section EquivalenceAndCohomology
 
 /-- The trivial formal $1$-parameter deformation $\theta_0 + 0 \cdot t + 0 \cdot t^2 + \cdots$. -/
-def trivialFormalDeform (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
+@[expose] def trivialFormalDeform (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
     [Module K[X] A] [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A] :
     ℕ → LeftSymmTwoCochain K A A
   | 0 => thetaZero K A
@@ -572,8 +573,8 @@ theorem isFormalDeformation_trivial :
 
 /-- Definition 5.4: a formal equivalence $\phi_t = \sum_{i \ge 0} \phi_i t^i$
 ($\phi_0 = \mathrm{id}$, $\phi_i \in \mathrm{CHom}(A, A)$) from $(A[[t]], \theta'_t)$ to
-$(A[[t]], \theta_t)$, satisfying `\eqref{formal2}`. -/
-def IsFormalDeformationHom (θ θ' : ℕ → LeftSymmTwoCochain K A A)
+$(A[[t]], \theta_t)$, satisfying Eq. (17) (`main.tex:634`). -/
+@[expose] def IsFormalDeformationHom (θ θ' : ℕ → LeftSymmTwoCochain K A A)
     (φ : ℕ → (A →ₗ[K[X]] A)) : Prop :=
   φ 0 = LinearMap.id ∧
     ∀ (n : ℕ) (a b : A),
@@ -584,12 +585,12 @@ def IsFormalDeformationHom (θ θ' : ℕ → LeftSymmTwoCochain K A A)
 
 /-- Two formal $1$-parameter deformations $\theta_t$ and $\theta'_t$ are equivalent if there
 exists a formal isomorphism $\phi_t$ from $(A[[t]], \theta'_t)$ to $(A[[t]], \theta_t)$. -/
-def AreEquivalentFormalDeformations (θ θ' : ℕ → LeftSymmTwoCochain K A A) : Prop :=
+@[expose] def AreEquivalentFormalDeformations (θ θ' : ℕ → LeftSymmTwoCochain K A A) : Prop :=
   ∃ φ : ℕ → (A →ₗ[K[X]] A), IsFormalDeformationHom θ θ' φ
 
 /-- A formal $1$-parameter deformation $\theta_t$ is trivial if it is equivalent to the trivial
 deformation $\theta_0$. -/
-def IsTrivialFormalDeformation (θ : ℕ → LeftSymmTwoCochain K A A) : Prop :=
+@[expose] def IsTrivialFormalDeformation (θ : ℕ → LeftSymmTwoCochain K A A) : Prop :=
   AreEquivalentFormalDeformations (trivialFormalDeform K A) θ
 
 private lemma polyMap_zero_lin {M N : Type*} [AddCommGroup M] [Module K M]
@@ -1376,8 +1377,8 @@ theorem IsFormalDeformation.of_hom {θ θ' : ℕ → LeftSymmTwoCochain K A A}
     rw [Finset.sum_comm]
     exact Finset.sum_eq_zero fun β _ ↦ hθ.2 b.1 _ _ _
 
-/-- Theorem 5.5(1) (`\label{thmdeform}`): for any formal $1$-parameter deformation $\theta_t$ of
-$A$, the linear term $\theta_1$ is a $2$-cocycle in $Z^2(A, A)$ (`\eqref{formal3}`). -/
+/-- Theorem 5.5(1) (`main.tex:637`): for any formal $1$-parameter deformation $\theta_t$ of
+$A$, the linear term $\theta_1$ is a $2$-cocycle in $Z^2(A, A)$ (Eq. (18), `main.tex:643`). -/
 theorem isTwoCocycle_one_of_isFormalDeformation {θ : ℕ → LeftSymmTwoCochain K A A}
     (hθ : IsFormalDeformation θ) :
     IsLeftSymmTwoCocycle (θ 1) := by
@@ -1429,7 +1430,7 @@ theorem equivalent_formalDeformations_sub_one_eq_coboundary
   let ⟨φ, hφ⟩ := heq
   ⟨φ 1, isFormalDeformationHom_one_sub_eq_coboundary hθ hθ' hφ⟩
 
-/-- Theorem 5.5(2) (`\label{thmdeform}`): the cohomology class $[\theta_1] \in H^2(A, A)$
+/-- Theorem 5.5(2) (`main.tex:637`): the cohomology class $[\theta_1] \in H^2(A, A)$
 depends only on the equivalence class of the formal $1$-parameter deformation $\theta_t$. -/
 theorem equivalent_formalDeformations_cohomologyClass_eq
     {θ θ' : ℕ → LeftSymmTwoCochain K A A}

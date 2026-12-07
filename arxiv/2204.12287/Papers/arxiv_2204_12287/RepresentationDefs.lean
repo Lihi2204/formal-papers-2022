@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum.Prime
 Foundational definitions, counting-function APIs, pair-set cardinality equivalences, concrete
 de Polignac and Erdős benchmark evaluations, and higher-power upper-bound and density-zero theorems
 for Yong-Gao Chen and Yuchen Ding, *Quantitative results of the Romanov type representation
-functions* (`arXiv:2204.12287`), proved under standard Lean axioms.
+functions* (`arXiv:2204.12287v4`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -87,7 +87,7 @@ functions* (`arXiv:2204.12287`), proved under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_12287
 
@@ -97,7 +97,7 @@ namespace Romanov
 
 /-- For a subset `A ⊆ ℕ` and a real cutoff `x`, `setCount A x` counts the positive integers in `A`
 that do not exceed `x`, i.e., `|A ∩ [1, x]|`. -/
-noncomputable def setCount (A : Set ℕ) (x : ℝ) : ℕ := by
+@[expose] noncomputable def setCount (A : Set ℕ) (x : ℝ) : ℕ := by
   classical exact ((Finset.Icc 1 ⌊x⌋₊).filter (· ∈ A)).card
 
 /-- Unfolds `setCount` to the cardinality of `(Finset.Icc 1 ⌊x⌋₊).filter (· ∈ A)`. -/
@@ -168,7 +168,7 @@ theorem setCount_le_floor (A : Set ℕ) (x : ℝ) : setCount A x ≤ ⌊x⌋₊ 
 
 /-- For a sequence `a : ℕ → ℕ` and a real cutoff `x`, `seqCount a x` counts indices
 `i ≤ ⌊x⌋₊` satisfying `(a i : ℝ) ≤ x`. -/
-noncomputable def seqCount (a : ℕ → ℕ) (x : ℝ) : ℕ :=
+@[expose] noncomputable def seqCount (a : ℕ → ℕ) (x : ℝ) : ℕ :=
   ((Finset.range (⌊x⌋₊ + 1)).filter (fun i : ℕ ↦ (a i : ℝ) ≤ x)).card
 
 /-- Unfolds `seqCount` to its filtered range cardinality. -/
@@ -289,7 +289,7 @@ private lemma card_filter_eq_ncard_pairs (s : Finset ℕ) (P : ℕ → Prop) [De
 
 /-- Erdős–Romanov representation function counting pairs `(p, k)` with `p` prime, `1 ≤ k`,
 and `n = p + 2 ^ k`. -/
-def erdosRepFun (n : ℕ) : ℕ :=
+@[expose] def erdosRepFun (n : ℕ) : ℕ :=
   ((Finset.Icc 1 n).filter (fun k : ℕ ↦ 2 ^ k ≤ n ∧ (n - 2 ^ k).Prime)).card
 
 /-- Unfolds `erdosRepFun` to its filtered interval cardinality. -/
@@ -316,7 +316,7 @@ theorem erdosRepFun_eq_ncard (n : ℕ) :
 
 /-- Subset-exponent power-of-two representation function counting pairs `(p, a)` with `p` prime,
 `a ∈ A`, `1 ≤ a`, and `n = p + 2 ^ a`. -/
-noncomputable def powTwoRepFun (A : Set ℕ) (n : ℕ) : ℕ := by
+@[expose] noncomputable def powTwoRepFun (A : Set ℕ) (n : ℕ) : ℕ := by
   classical exact ((Finset.Icc 1 n).filter (fun a : ℕ ↦ a ∈ A ∧ 2 ^ a ≤ n ∧ (n - 2 ^ a).Prime)).card
 
 /-- Unfolds `powTwoRepFun` to its filtered interval cardinality. -/
@@ -389,7 +389,7 @@ theorem powTwoRepFun_univ (n : ℕ) : powTwoRepFun Set.univ n = erdosRepFun n :=
 
 /-- Additive representation function for a subset `A ⊆ ℕ`, counting pairs `(p, a)` with `p` prime,
 `a ∈ A`, `1 ≤ a`, and `n = p + a`. -/
-noncomputable def addSetRepFun (A : Set ℕ) (n : ℕ) : ℕ := by
+@[expose] noncomputable def addSetRepFun (A : Set ℕ) (n : ℕ) : ℕ := by
   classical exact ((Finset.Icc 1 n).filter (fun a : ℕ ↦ a ∈ A ∧ (n - a).Prime)).card
 
 /-- Unfolds `addSetRepFun` to its filtered interval cardinality. -/
@@ -465,7 +465,7 @@ theorem powTwoRepFun_eq_addSetRepFun_image {A : Set ℕ} (hA : ∀ a ∈ A, 1 �
 
 /-- Sequence additive representation function counting indices `i < seqCount a n` such that
 `a i ≤ n` and `n - a i` is prime. -/
-noncomputable def addRepFun (a : ℕ → ℕ) (n : ℕ) : ℕ :=
+@[expose] noncomputable def addRepFun (a : ℕ → ℕ) (n : ℕ) : ℕ :=
   ((Finset.range (seqCount a (n : ℝ))).filter (fun i : ℕ ↦ a i ≤ n ∧ (n - a i).Prime)).card
 
 /-- Unfolds `addRepFun` to its filtered range cardinality. -/
@@ -538,7 +538,7 @@ theorem erdosRepFun_eq_addRepFun (n : ℕ) :
 
 /-- Extended Romanov representation function counting indices `i < seqCount a n` such that
 `ℓ i * n = p + a i` for a prime `p`. -/
-noncomputable def extRepFun (a ℓ : ℕ → ℕ) (n : ℕ) : ℕ :=
+@[expose] noncomputable def extRepFun (a ℓ : ℕ → ℕ) (n : ℕ) : ℕ :=
   ((Finset.range (seqCount a (n : ℝ))).filter
     (fun i : ℕ ↦ a i ≤ ℓ i * n ∧ (ℓ i * n - a i).Prime)).card
 
@@ -595,7 +595,7 @@ theorem extRepFun_eq_addRepFun_of_forall_eq_one {a ℓ : ℕ → ℕ} (hℓ : �
 
 /-- Higher-power-of-two representation function counting pairs `(p, m)` with `p` prime, `1 ≤ m`,
 and `n = p + 2 ^ (m ^ ℓ)`. -/
-def powerTwoRepFun (ℓ n : ℕ) : ℕ :=
+@[expose] def powerTwoRepFun (ℓ n : ℕ) : ℕ :=
   ((Finset.Icc 1 n).filter (fun m : ℕ ↦ 2 ^ (m ^ ℓ) ≤ n ∧ (n - 2 ^ (m ^ ℓ)).Prime)).card
 
 /-- Unfolds `powerTwoRepFun` to its filtered interval cardinality. -/
@@ -662,7 +662,7 @@ theorem powerTwoRepFun_eq_addRepFun {ℓ : ℕ} (hℓ : 1 ≤ ℓ) (n : ℕ) :
 
 /-- Variant of `powerTwoRepFun` including `m = 0`, counting indices `0 ≤ m ≤ n` with
 `2 ^ (m ^ ℓ) ≤ n` and `n - 2 ^ (m ^ ℓ)` prime. -/
-def powerTwoRepFunWithZero (ℓ n : ℕ) : ℕ :=
+@[expose] def powerTwoRepFunWithZero (ℓ n : ℕ) : ℕ :=
   ((Finset.range (n + 1)).filter (fun m : ℕ ↦ 2 ^ (m ^ ℓ) ≤ n ∧ (n - 2 ^ (m ^ ℓ)).Prime)).card
 
 /-- Unfolds `powerTwoRepFunWithZero` to its filtered range cardinality. -/

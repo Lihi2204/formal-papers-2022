@@ -28,12 +28,11 @@ import TauCeti.Geometry.Manifold.VectorBundle.Translate
 /-!
 # Variational Problems with Linear Constraints on Covariant Accelerations (Sections 3 and 4)
 
-Formalizes Sections 3 (`\label{lin:acceleration:sec}`) and 4 (`\label{Obs:avoidance:sec}`) of
+Formalizes Sections 3 (`samplepaper.tex` lines 177–376) and 4 (`samplepaper.tex` lines 378–432) of
 Alexandre Anahory Simoes and Leonardo Colombo,
 *Variational problems on Riemannian manifolds with constrained accelerations* (`arXiv:2202.11600`):
 
-1. Linear covariant acceleration constraints `\eqref{Cov:accel:constraints}`
-   (`SatisfiesAccelerationConstraints`,
+1. Linear covariant acceleration constraints (Eq. (6), `SatisfiesAccelerationConstraints`,
    `satisfiesAccelerationConstraints_iff_mem_constraintDistribution`),
    orthonormal distribution frames (`IsOrthonormalDistributionFrame`), and equivalence with
    underactuated affine-connection control systems
@@ -43,7 +42,7 @@ Alexandre Anahory Simoes and Leonardo Colombo,
 2. Augmented acceleration-constrained bienergy functional (`augmentedAccelerationBienergy`),
    normal extremality (`IsAccelerationConstraintNormalExtremal`), first variation formula
    (`hasDerivAt_integral_accelerationConstraint`, `hasDerivAt_augmentedAccelerationBienergy`),
-   and **Theorem 1** (`\label{main:theorem}`, `normalExtremal_acceleration_el`,
+   and **Theorem 1** (Theorem 3.1, `normalExtremal_acceleration_el`,
    `isAccelerationConstraintNormalExtremal_iff`).
 3. Section 4 obstacle avoidance (`augmentedAccelerationObstacleEnergy`,
    `IsAccelerationObstacleNormalExtremal`, `hasDerivAt_augmentedAccelerationObstacleEnergy`,
@@ -52,7 +51,7 @@ Alexandre Anahory Simoes and Leonardo Colombo,
    (`exists_sphereTwo_accelerationConstraintNormalExtremal`) under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative Filter Manifold MeasureTheory Module Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold RealInnerProductSpace Topology
@@ -69,7 +68,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [RiemannianBundle (fun q : Q ↦ TangentSpace I q)]
   [IsContMDiffRiemannianBundle I 1 E (fun q : Q ↦ TangentSpace I q)]
 
-/-- Linear constraints on covariant accelerations (`\eqref{Cov:accel:constraints}`):
+/-- Linear constraints on covariant accelerations (Eq. (6), `samplepaper.tex:184`):
 `μ^a(c(t))(D²c/dt²) = 0` for every `a : Fin m` and `t ∈ [0, T]`. -/
 def SatisfiesAccelerationConstraints {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1)
     (c : ℝ → Q) (T : ℝ) : Prop :=
@@ -198,11 +197,11 @@ theorem augmentedAccelerationBienergy_def {m : ℕ} (μ : Fin m → SmoothForm I
     augmentedAccelerationBienergy I μ c lam T =
       curveBienergy I c 0 T +
         ∫ t in (0 : ℝ)..T, ∑ a : Fin m,
-          lam a t * (μ a).1 (c t) ![acceleration (leviCivitaConnection I Q) c t] :=
+          lam a t * (μ a).1 (c t) ![acceleration (leviCivitaConnection I Q) c t] := by
   rfl
 
 /-- The potential- and acceleration-constrained functional of Section 4
-(`\label{Obs:avoidance:sec}`):
+(`samplepaper.tex:378-387`):
 `∫_0^T (½ (‖D²c/dt²‖² + σ ‖\dot{c}‖² + V(c(t))) + ∑_a λ_a(t) μ^a(c(t))(D²c/dt²)) dt`. -/
 def augmentedAccelerationObstacleEnergy {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1)
     (σ : ℝ) (V : Q → ℝ) (c : ℝ → Q) (lam : Fin m → ℝ → ℝ) (T : ℝ) : ℝ :=
@@ -218,7 +217,7 @@ theorem augmentedAccelerationObstacleEnergy_def {m : ℕ} (μ : Fin m → Smooth
       curveBienergy I c 0 T + σ * energy I c 0 T +
         (∫ t in (0 : ℝ)..T, V (c t)) / 2 +
         ∫ t in (0 : ℝ)..T, ∑ a : Fin m,
-          lam a t * (μ a).1 (c t) ![acceleration (leviCivitaConnection I Q) c t] :=
+          lam a t * (μ a).1 (c t) ![acceleration (leviCivitaConnection I Q) c t] := by
   rfl
 
 end AccelerationDefs
@@ -1018,7 +1017,7 @@ private theorem clamped_stationarity_iff_el_zero [I.Boundaryless] {J : (ℝ → 
     (intervalIntegral.integral_zero (μ := volume)))
   rw [uIcc_of_le hT.le] at ht; rw [hEL t ht, inner_zero_right]
 
-/-- **Theorem 1** (`\label{main:theorem}`): necessary and sufficient Euler–Lagrange equations for
+/-- **Theorem 1** (`samplepaper.tex:255-264`): necessary and sufficient Euler–Lagrange equations for
 a `C⁴` curve `c` and `C²` multipliers `λ_a` on `[0, T]` (`0 < T`) to be a normal extremal of the
 acceleration-constrained bienergy problem. -/
 theorem isAccelerationConstraintNormalExtremal_iff [I.Boundaryless] {m : ℕ}
@@ -1055,9 +1054,9 @@ theorem isAccelerationConstraintNormalExtremal_iff [I.Boundaryless] {m : ℕ}
   exact ⟨fun ⟨_, _, hF_stat, hΛ_stat⟩ ↦ ⟨hEL_iff.mp hF_stat, hmul_iff.mp hΛ_stat⟩,
     fun ⟨hEL, hcons⟩ ↦ ⟨hc, hlam, hEL_iff.mpr hEL, hmul_iff.mpr hcons⟩⟩
 
-/-- **Theorem 1** (`\label{main:theorem}`, necessity statement): every normal extremal `(c, λ)` of
-the acceleration-constrained bienergy problem on `[0, T]` (`0 < T`) satisfies the fourth-order
-covariant Euler–Lagrange equation together with the linear acceleration constraints. -/
+/-- **Theorem 1** (`samplepaper.tex:255-264`, necessity statement): every normal extremal
+`(c, λ)` of the acceleration-constrained bienergy problem on `[0, T]` (`0 < T`) satisfies the
+fourth-order covariant Euler–Lagrange equation together with the linear acceleration constraints. -/
 theorem normalExtremal_acceleration_el [I.Boundaryless] {m : ℕ}
     (μ : Fin m → SmoothForm I Q ℝ 1) {c : ℝ → Q} {lam : Fin m → ℝ → ℝ} {T : ℝ} (hT : 0 < T)
     (hext : IsAccelerationConstraintNormalExtremal I μ c lam T) :
@@ -1187,7 +1186,7 @@ theorem hasDerivAt_augmentedAccelerationObstacleEnergy {m : ℕ} (μ : Fin m →
   refine intervalIntegral.integral_congr fun t _ ↦ ?_
   simp only [inner_sub_right, inner_add_right, real_inner_smul_right]; ring
 
-/-- **Section 4 Theorem** (`\label{Obs:avoidance:sec}`, lines 388–397): necessary and sufficient
+/-- **Section 4 Theorem** (Theorem 4.1, `samplepaper.tex:388-397`): necessary and sufficient
 Euler–Lagrange equations for a `C⁴` curve `c` and `C²` multipliers `λ_a` on `[0, T]` (`0 < T`) to be
 a normal extremal of the acceleration-constrained obstacle avoidance functional. -/
 theorem isAccelerationObstacleNormalExtremal_iff [I.Boundaryless] {m : ℕ}
@@ -1241,10 +1240,10 @@ theorem isAccelerationObstacleNormalExtremal_iff [I.Boundaryless] {m : ℕ}
   exact ⟨fun ⟨_, _, _, hF_stat, hΛ_stat⟩ ↦ ⟨hEL_iff.mp hF_stat, hmul.mp hΛ_stat⟩,
     fun ⟨hEL, hcons⟩ ↦ ⟨hc, hV, hlam, hEL_iff.mpr hEL, hmul.mpr hcons⟩⟩
 
-/-- **Section 4 Theorem** (`\label{Obs:avoidance:sec}`, necessity statement): every normal extremal
-`(c, λ)` of the acceleration-constrained obstacle avoidance problem on `[0, T]` (`0 < T`) satisfies
-the modified fourth-order Euler–Lagrange equation with `- σ D²c/dt² + (1/2) grad V` and the
-linear acceleration constraints. -/
+/-- **Section 4 Theorem** (Theorem 4.1, `samplepaper.tex:388-397`, necessity statement): every
+normal extremal `(c, λ)` of the acceleration-constrained obstacle avoidance problem on `[0, T]`
+(`0 < T`) satisfies the modified fourth-order Euler–Lagrange equation with
+`- σ D²c/dt² + (1/2) grad V` and the linear acceleration constraints. -/
 theorem normalExtremal_accelerationObstacle_el [I.Boundaryless] {m : ℕ}
     (μ : Fin m → SmoothForm I Q ℝ 1) {σ : ℝ} {V : Q → ℝ} {c : ℝ → Q} {lam : Fin m → ℝ → ℝ}
     {T : ℝ} (hT : 0 < T)

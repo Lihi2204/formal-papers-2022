@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2209.09051v1`
+# Formalization of `arXiv:2209.09051v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Bin Zhang and Qin Huang (manuscript header lists Qin Huang and Bin Zhang),
 *Derivative Descendants and Ascendants of Binary Cyclic Codes, and Derivative Decoding* (manuscript
-title: *Derivative Descendants of Cyclic Codes and Derivative Decoding*), `arXiv:2209.09051v1`
+title: *Derivative Descendants of Cyclic Codes and Derivative Decoding*), `arXiv:2209.09051v2`
 (`manuscript_v0.tex`).
 
 ## Formalization Notes
 
 Claims that do not hold as stated verified in `manuscript_v0.tex`
-(`arXiv:2209.09051v1`), together with genuine-carrier counterexamples and adjusted formulations formalized
+(`arXiv:2209.09051v2`), together with genuine-carrier counterexamples and adjusted formulations formalized
 in `Papers/arxiv-2209.09051/Errata.lean` (`namespace Papers.arxiv_2209_09051`).
 
 1. **Section 5.1, Example 3 (`manuscript_v0.tex`, lines 744–745)**:
@@ -66,7 +68,7 @@ in `Papers/arxiv-2209.09051/Errata.lean` (`namespace Papers.arxiv_2209_09051`).
 - **Title**: *Derivative Descendants and Ascendants of Binary Cyclic Codes, and Derivative Decoding*
 - **Author(s)**: Bin Zhang, Qin Huang
 - **Copyright**: Copyright © 2022 Bin Zhang, Qin Huang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.09051 (`arXiv:2209.09051v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2209.09051 (`arXiv:2209.09051v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

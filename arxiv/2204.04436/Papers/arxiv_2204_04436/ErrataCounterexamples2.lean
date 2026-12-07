@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes explicit, standard-Lean-axiom counterexamples refuting the literal
 statement discrepancies in Remark 3.3 and Remark 4.4 of Felix Bartel, *Error Guarantees for Least
-Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`). Additional
+Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v3`). Additional
 counterexamples appear in `ErrataCounterexamples.lean` and `ErrataCounterexamples3.lean`.
 
 ## Main declarations
@@ -42,7 +42,7 @@ counterexamples appear in `ErrataCounterexamples.lean` and `ErrataCounterexample
 ## Formalization Notes
 
 Every theorem in this module constructs an explicit object satisfying all standing and local
-hypotheses of the corresponding claim in `arXiv:2204.04436v1` and proves the strict negation of
+hypotheses of the corresponding claim in `arXiv:2204.04436v3` and proves the strict negation of
 the flawed statement.
 -/
 
@@ -58,7 +58,7 @@ local instance instFactOneLeTwoENNRealErr2 : Fact ((1 : ℝ≥0∞) ≤ 2) := �
 
 /-! ### Line 559: Remark 3.3 `L_∞` vs `L_2` Projection Error Bound -/
 
-/-- Counterexample to Remark 3.3 (line 559, `arXiv:2204.04436v1`): on `Bool` with
+/-- Counterexample to Remark 3.3 (line 559, `arXiv:2204.04436v3`): on `Bool` with
 `μ = (1/100) δ_{false} + (99/100) δ_{true}`, `V_1 = span {1}`, and `f = 1_{false}`,
 `bestL2LInfError = 99/100 > √(N(V_1)) * bestL2Error = √(99/10000)`. -/
 theorem erratum_line559_remark33_L2LInf :
@@ -366,7 +366,7 @@ private lemma fwdDiff_step_eLpNorm_le (h : ℝ) :
   · rw [abs_of_pos hpos]; exact hpos_case h hpos
 
 /-- Counterexamples to Remark `\ref{crazyfunctionspaces}` (lines 793 and 798,
-`arXiv:2204.04436v1`):
+`arXiv:2204.04436v3`):
 1. `f(x) = 2 √(proj_{[0,1]} x)` lies in `BV(ℝ)` with `Δ_h^2 f ∈ BV(ℝ)` and
    `‖Δ_h^2 f‖_{L₁} / |h| ≤ 4`, and `f' = g ∈ L₁(0, 1)`, yet
    `sup_{h>0} ‖Δ_h^2 g‖_{L₁(0,1)} / |h| = ∞`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ Formalizes the cubic discriminant bound `\deg \Delta \le 4n + 4` and sharp leadi
 `(c_{n+1} - c_{n+2})^2 + 4 c_{n+3} c_{n+4}` for all `n \ge 1` via formal polynomial dressing
 conjugation, together with the `\lambda^{n+1}` asymptotics of the shifted cubic coefficients used
 in the Riemann–Hurwitz analysis and a non-degenerate rotated elliptic witness where `c_4 c_5 \neq 0`
-in `arXiv:2211.12895v1`, proved under standard Lean axioms.
+in `arXiv:2211.12895v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,14 +48,14 @@ in `arXiv:2211.12895v1`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Discussions & conclusions
+* `manres.tex` (`arXiv:2211.12895v2`), Discussions & conclusions
   (`\label{eq.curve.mu}`–`\label{eq.disc}`, lines 1062–1068):
   `monodromyDisc`, `monodromyDisc_eq`, `monodromyLeadingPoly`, `monodromyShiftedCubic_coeffs`,
   `monodromyDisc_natDegree_le_and_coeff`, `monodromyDisc_printed_offdiag_counterexample`.
 
 ## Formalization notes
 
-* In `arXiv:2211.12895v1` (Discussions & conclusions, `\label{eq.disc}`, line 1065), the leading
+* In `arXiv:2211.12895v2` (Discussions & conclusions, `\label{eq.disc}`, line 1065), the leading
   `\lambda^{4n+4}` coefficient of `\Delta(\lambda)` is printed as `(c_{n+1} - c_{n+2})^2`
   assuming diagonal `C_n` (`c_{n+3} c_{n+4} = 0`); for general `J_n` it equals
   `(c_{n+1} - c_{n+2})^2 + 4 c_{n+3} c_{n+4}` for all `n \ge 1`

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Kravitz, M. Brio, J. -G. Caputo,
-   "Localized eigenvectors on metric graphs", arXiv:2203.09635 (v1),
+   "Localized eigenvectors on metric graphs", arXiv:2203.09635 (v3),
    https://arxiv.org/abs/2203.09635. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 # Non-Existence of Localized Eigenvectors on Elementary Subgraphs
 
 This module formalizes all four obstruction theorems from Section 3.3, Table 5,
-and Appendix B of `arXiv:2203.09635v1`:
+and Appendix B of `arXiv:2203.09635v3`:
 1. **No single-arc localized eigenvector (Section 3.3, Theorem 3.5, Fig. 12 `arc.eps`)**:
    `no_single_arc_localized_eigenvector`.
 2. **No single-leaf localized eigenvector (Appendix B.1, Theorem B.1, Fig. 17 `leaf.eps`)**:
@@ -40,7 +40,7 @@ and Appendix B of `arXiv:2203.09635v1`:
 
 ## Source correspondence
 
-Corresponds to Section 3.3, Table 5, and Appendix B of `arXiv:2203.09635v1`:
+Corresponds to Section 3.3, Table 5, and Appendix B of `arXiv:2203.09635v3`:
 - Section 3.3 (Theorem 3.5): `no_single_arc_localized_eigenvector`.
 - Appendix B.1 (Theorem B.1): `no_leaf_localized_eigenvector`.
 - Appendix B.2 (Theorem B.2): `no_two_connected_arcs_localized_eigenvector`.

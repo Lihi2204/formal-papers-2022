@@ -28,7 +28,7 @@ import PaperLib.NumberTheory.QSeries.ThetaAsymptotics
 
 Formal power series generating-function bridges for all partition families of Nyirenda and Rapudi,
 *Some consequences of Glaisher's map and a generalization of Sylvester's theorem*
-(`arXiv:2209.10274v1`), together with the Glaisher-type reciprocity `b(n, p, k) = c(n, k, p)`,
+(`arXiv:2209.10274v3`), together with the Glaisher-type reciprocity `b(n, p, k) = c(n, k, p)`,
 the canonical finite-set equivalence $\phi_{k, p}$, the specialization at $(p, k) = (3, 2)$, and
 both formal (`R⟦X⟧`) and analytic (`‖q‖ < 1`) formulations of Euler's distinct-parts series,
 Jacobi's triple product, Euler's pentagonal number theorem, and Gauss's square-series identity.

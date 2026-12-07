@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,16 +14,16 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Stagewise Lagrangian and Proposition R1
 
-Formalization of the stagewise Lagrangian `stageLagrangian` and Proposition `\ref{R1}` from
-Section 4 of Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v1`), under standard Lean
+Formalization of the stagewise Lagrangian `stageLagrangian` and Proposition 4.3 from
+Section 4 of Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v2`), under standard Lean
 axioms: pathwise and expected offline-dual upper bounds (`prop_R1_dual_upper_pathwise`,
 `prop_R1_dual_upper`), pointwise maximality at `pStar` (`prop_R1_max`), and expected quadratic
 upper bound under conditional survival Lipschitzness (`prop_R1_quad_upper`,
 `prop_R1_quad_upper_sub`).
 
 ## Source correspondence
-- `main.tex` (`arXiv:2209.08657v1`):
-  - Prop. `\ref{R1}` (L641–657, L1488–1516): `stageLagrangian`, `prop_R1_dual_upper_pathwise`,
+- `main.tex` (`arXiv:2209.08657v2`):
+  - Prop. 4.3 (L641–657, L1488–1516): `stageLagrangian`, `prop_R1_dual_upper_pathwise`,
     `prop_R1_dual_upper`, `prop_R1_max`, `prop_R1_quad_upper`, `prop_R1_quad_upper_sub`.
 -/
 

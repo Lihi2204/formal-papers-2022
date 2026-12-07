@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Shtoff, "Efficient algorithms for
-   implementing incremental proximal-point methods", arXiv:2205.01457 (v1),
+   implementing incremental proximal-point methods", arXiv:2205.01457 (v2),
    https://arxiv.org/abs/2205.01457. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 # Source Discrepancy Counterexamples and Joint Non-Vacuity Witnesses
 
 Concrete Euclidean and matrix counterexamples for the statement discrepancies in
-`arXiv:2205.01457v1` (Theorem 1 / Sections 3.2 and 4.2 Slater qualification omissions,
+`arXiv:2205.01457v2` (Theorem 1 / Sections 3.2 and 4.2 Slater qualification omissions,
 Section 2.2.2 `a = 0` strong-concavity/uniqueness omission, Section 5.2 strict concavity omission at
 `proxpt.tex:1159`, and Lemmas 6–9) together with non-degenerate two-dimensional joint witnesses for
 strong duality, regularized convex-onto-linear proximal reduction, and

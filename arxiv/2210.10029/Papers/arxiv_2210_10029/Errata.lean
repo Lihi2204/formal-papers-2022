@@ -20,7 +20,7 @@ import Mathlib.Analysis.Fourier.Inversion
 
 Compiling counterexamples on genuine carriers for the four mathematical statement discrepancies
 identified in `Reconstruction_theorems_v4.tex`
-(`arXiv:2210.10029v4`):
+(`arXiv:2210.10029v2`):
 
 1. **Proposition 1 (`\label{first-partials}`, line 212)**: the displayed formula omits the
    prefactor `2 / π` and doubles the integration limits (`2π(t + τ)` to `2π(t + τ + 1)` instead

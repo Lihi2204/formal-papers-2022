@@ -13,7 +13,9 @@ See README.md. -/
 public import Papers.arxiv_2204_08548.LagrangianDuality
 public import Papers.arxiv_2204_08548.Model
 
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -22,49 +24,49 @@ import Mathlib.Tactic.Ring
 /-!
 # TQCQP Risk-Constraint Reformulation and Lagrangian DP Form
 
-This module formalizes Proposition 1 (`\label{prop1}`, Appendix `\label{proofprop1}`) and Lemma 1
-(`\label{problem3}`–`\label{me}`) of `arXiv:2204.08548v1`.
+This module formalizes Proposition 1 (Section 3, eq. (10); Appendix 6.1) and Lemma 1
+(Section 3.2, eqs. (13)–(15)) of `arXiv:2204.08548v1`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08548».condExp_quadForm_add_indep`: conditional quadratic expectation
+- `Papers.arxiv_2204_08548.condExp_quadForm_add_indep`: conditional quadratic expectation
   `E[quadForm Q (Z + δ) | m] = quadForm Q Z + tr(Q Cov(δ))` for `m`-measurable `Z ∈ L²` and
   `m`-independent zero-mean `δ ∈ L²`.
-- `Papers.«arxiv-2204.08548».integral_predictiveVar_quadForm_add_indep`: general single-step
+- `Papers.arxiv_2204_08548.integral_predictiveVar_quadForm_add_indep`: general single-step
   expected predictive variance identity for `quadForm Q (Z + δ)` with `δ ∈ L⁴`.
-- `Papers.«arxiv-2204.08548».integral_predictiveVar_stateStep`,
-  `Papers.«arxiv-2204.08548».integral_predictiveVar_outputStep`,
-  `Papers.«arxiv-2204.08548».trace_outputStep_const_simplify`: single-step state and output
+- `Papers.arxiv_2204_08548.integral_predictiveVar_stateStep`,
+  `Papers.arxiv_2204_08548.integral_predictiveVar_outputStep`,
+  `Papers.arxiv_2204_08548.trace_outputStep_const_simplify`: single-step state and output
   predictive variance identities after substituting `Z = x_t - δ_t` and `Z_y = C x_t + ζ_t`.
-- `Papers.«arxiv-2204.08548».tqcqpStateConstraint`,
-  `Papers.«arxiv-2204.08548».tqcqpOutputConstraint`,
-  `Papers.«arxiv-2204.08548».tqcqpStateThreshold`,
-  `Papers.«arxiv-2204.08548».tqcqpOutputThreshold`: repaired TQCQP constraint functionals and
+- `Papers.arxiv_2204_08548.tqcqpStateConstraint`,
+  `Papers.arxiv_2204_08548.tqcqpOutputConstraint`,
+  `Papers.arxiv_2204_08548.tqcqpStateThreshold`,
+  `Papers.arxiv_2204_08548.tqcqpOutputThreshold`: repaired TQCQP constraint functionals and
   shifted tolerances.
-- `Papers.«arxiv-2204.08548».stateRiskCost_eq_tqcqp`,
-  `Papers.«arxiv-2204.08548».outputRiskCost_eq_tqcqp`,
-  `Papers.«arxiv-2204.08548».tqcqp_reformulation_iff`: full multi-step Proposition 1 connecting
-  Problem (10) to `primal_optimal_of_constraint_shift`.
-- `Papers.«arxiv-2204.08548».dpTerminalCost`, `Papers.«arxiv-2204.08548».dpStageCost`,
-  `Papers.«arxiv-2204.08548».dpInitialAdjust`,
-  `Papers.«arxiv-2204.08548».variationalLagrangian_eq_dp_form`: Lemma 1 dynamic programming
+- `Papers.arxiv_2204_08548.stateRiskCost_eq_tqcqp`,
+  `Papers.arxiv_2204_08548.outputRiskCost_eq_tqcqp`,
+  `Papers.arxiv_2204_08548.tqcqp_reformulation_iff`: full multi-step Proposition 1 connecting
+  Problem (8) to `primal_optimal_of_constraint_shift`.
+- `Papers.arxiv_2204_08548.dpTerminalCost`, `Papers.arxiv_2204_08548.dpStageCost`,
+  `Papers.arxiv_2204_08548.dpInitialAdjust`,
+  `Papers.arxiv_2204_08548.variationalLagrangian_eq_dp_form`: Lemma 1 dynamic programming
   reformulation of the variational Lagrangian.
 
 ## Source correspondence
 
-Corresponds to Section 3 (eqs. (10), (13)–(15), Proposition 1, Lemma 1) and Appendix 6.1
-(eqs. (20)–(37)) of `arXiv:2204.08548v1`, with the following adjustments:
+Corresponds to Section 3 (eq. (10), Proposition 1), Section 3.2 (eqs. (13)–(15), Lemma 1), and
+Appendix 6.1 (eqs. (22)–(39)) of `arXiv:2204.08548v1`, with the following adjustments:
 
 - In `arXiv:2204.08548v1` Proposition 1 and Appendix 6.1,
   `E[δ_tᵀ Q_s W Q_s δ_t]` is evaluated as `(tr(Q_s W))²` instead of `tr(Q_s W Q_s W)`, producing
   `+ 4 N (tr(Q_s W))²` in `ε̄_s` instead of `+ 4 N tr(Q_s W Q_s W)`.
-- In eq. `\label{qcqp}`, the output constraint omits `8 x_tᵀ Cᵀ Q_o P Q_o ε̄`, and in both eq.
-  `\label{qcqp}` and Appendix `\label{proofprop1}` the constant `-8 N tr(Cᵀ Q_o P Q_o C W)` has
-  inverted sign `-` instead of `+` in `ε̄_o`.
-- In eq. `\label{prop1}`, `P` prints `(H C)ᵀ` instead of `(C H)ᵀ`.
+- In eq. (10) (`main.tex:265`), the output constraint omits `8 x_tᵀ Cᵀ Q_o P Q_o ε̄`, and in both
+  eq. (10) (`main.tex:275`) and Appendix 6.1 (`main.tex:808`) the constant
+  `-8 N tr(Cᵀ Q_o P Q_o C W)` has inverted sign `-` instead of `+` in `ε̄_o`.
+- In Proposition 1 (`main.tex:273`), `P` prints `(H C)ᵀ` instead of `(C H)ᵀ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08548
 
@@ -740,7 +742,7 @@ variable {Ω n m q : Type*} [m₀ : MeasurableSpace Ω] [Fintype n] [Fintype m] 
 
 /-- Repaired TQCQP state constraint functional
 `∑_{t=1}^N E[4 x_tᵀ Q_s W Q_s x_t + 4 x_tᵀ Q_s M_w]`. -/
-noncomputable def tqcqpStateConstraint (μ : Measure Ω) (Qs W : Matrix n n ℝ) (Mw : n → ℝ)
+@[expose] noncomputable def tqcqpStateConstraint (μ : Measure Ω) (Qs W : Matrix n n ℝ) (Mw : n → ℝ)
     (x : ℕ → Ω → n → ℝ) (N : ℕ) : ℝ :=
   ∫ ω, ∑ t ∈ Finset.Icc 1 N, (4 * quadForm (Qs * W * Qs) (x t ω) + 4 * (x t ω ⬝ᵥ (Qs *ᵥ Mw))) ∂μ
 
@@ -752,7 +754,7 @@ lemma tqcqpStateConstraint_def (μ : Measure Ω) (Qs W : Matrix n n ℝ) (Mw : n
 
 /-- Repaired TQCQP output constraint functional
 `∑_{t=1}^N E[4 x_tᵀ Cᵀ Q_o P Q_o C x_t + 4 x_tᵀ Cᵀ Q_o (M + 2 P Q_o ε̄)]`. -/
-noncomputable def tqcqpOutputConstraint (μ : Measure Ω) (Qo : Matrix q q ℝ)
+@[expose] noncomputable def tqcqpOutputConstraint (μ : Measure Ω) (Qo : Matrix q q ℝ)
     (C : Matrix q n ℝ) (P : Matrix q q ℝ) (M εbar : q → ℝ) (x : ℕ → Ω → n → ℝ) (N : ℕ) : ℝ :=
   ∫ ω, ∑ t ∈ Finset.Icc 1 N,
     (4 * quadForm (Cᵀ * Qo * P * Qo * C) (x t ω) +
@@ -766,7 +768,7 @@ lemma tqcqpOutputConstraint_def (μ : Measure Ω) (Qo : Matrix q q ℝ)
           4 * (x t ω ⬝ᵥ (Cᵀ *ᵥ (Qo *ᵥ (M + (2 : ℝ) • (P *ᵥ (Qo *ᵥ εbar))))))) ∂μ := rfl
 
 /-- Repaired TQCQP state tolerance `ε̄_s = ε_s - N m_w + 4 N tr(Q_s W Q_s W)`. -/
-def tqcqpStateThreshold (εs mw : ℝ) (Qs W : Matrix n n ℝ) (N : ℕ) : ℝ :=
+@[expose] def tqcqpStateThreshold (εs mw : ℝ) (Qs W : Matrix n n ℝ) (N : ℕ) : ℝ :=
   εs - (N : ℝ) * mw + 4 * (N : ℝ) * (Qs * W * Qs * W).trace
 
 lemma tqcqpStateThreshold_def (εs mw : ℝ) (Qs W : Matrix n n ℝ) (N : ℕ) :
@@ -775,7 +777,7 @@ lemma tqcqpStateThreshold_def (εs mw : ℝ) (Qs W : Matrix n n ℝ) (N : ℕ) :
 
 /-- Repaired TQCQP output tolerance
 `ε̄_o = ε_o - N m_{wε} - 4 N ε̄ᵀ Q_o M + 8 N tr(Cᵀ Q_o P Q_o C W) - 4 N tr(Q_o P Q_o Z)`. -/
-def tqcqpOutputThreshold (εo mwε : ℝ) (Qo P : Matrix q q ℝ) (C : Matrix q n ℝ)
+@[expose] def tqcqpOutputThreshold (εo mwε : ℝ) (Qo P : Matrix q q ℝ) (C : Matrix q n ℝ)
     (W : Matrix n n ℝ) (Z : Matrix q q ℝ) (M εbar : q → ℝ) (N : ℕ) : ℝ :=
   εo - (N : ℝ) * mwε - 4 * (N : ℝ) * (εbar ⬝ᵥ (Qo *ᵥ M)) +
     8 * (N : ℝ) * (Cᵀ * Qo * P * Qo * C * W).trace - 4 * (N : ℝ) * (Qo * P * Qo * Z).trace
@@ -1069,7 +1071,7 @@ theorem outputRiskCost_eq_tqcqp {μ : Measure Ω} [IsProbabilityMeasure μ]
   rw [hsum_eq, Finset.sum_add_distrib, Finset.sum_const, Nat.card_Icc]
   simp only [Nat.add_one_sub_one, nsmul_eq_mul]; ring
 
-/-- Full Proposition 1 equivalence between Problem (10) and the repaired sequential TQCQP,
+/-- Full Proposition 1 equivalence between Problem (8) and the repaired sequential TQCQP,
 connected directly to `primal_optimal_of_constraint_shift`. -/
 theorem tqcqp_reformulation_iff {μ : Measure Ω} [IsProbabilityMeasure μ]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
@@ -1094,7 +1096,7 @@ theorem tqcqp_reformulation_iff {μ : Measure Ω} [IsProbabilityMeasure μ]
     (hp_fourth : ∀ t ∈ Set.Icc 1 N, combinedFourthCentralQuad μ C Qo (w t) (ε t) = mwε)
     (hZ : ∀ t ∈ Set.Icc 1 N, zetaSecondMoment μ C (w t) (ε t) = Z)
     (εs εo : ℝ) :
-    let xFn : (ℕ → Ω → m → ℝ) → ℕ → Ω → n → ℝ := fun u ↦ stateProcess A B x₀ w u
+    (let xFn : (ℕ → Ω → m → ℝ) → ℕ → Ω → n → ℝ := fun u ↦ stateProcess A B x₀ w u
     let yFn : (ℕ → Ω → m → ℝ) → ℕ → Ω → q → ℝ := fun u ↦ outputProcess C (xFn u) ε
     let 𝒰 : Set (ℕ → Ω → m → ℝ) := {u | IsAdmissibleControl μ (yFn u) u N}
     let J₀ : (ℕ → Ω → m → ℝ) → ℝ := fun u ↦ lqCost μ Q R (xFn u) u N
@@ -1114,7 +1116,7 @@ theorem tqcqp_reformulation_iff {μ : Measure Ω} [IsProbabilityMeasure μ]
       (uStar ∈ primalFeasible 𝒰 Js Jo εsBar εoBar ∧
         ∀ u ∈ primalFeasible 𝒰 Js Jo εsBar εoBar, J₀ uStar ≤ J₀ u) →
       (uStar ∈ primalFeasible 𝒰 Js₀ Jo₀ εs εo ∧
-        ∀ u ∈ primalFeasible 𝒰 Js₀ Jo₀ εs εo, J₀ uStar ≤ J₀ u) := by
+        ∀ u ∈ primalFeasible 𝒰 Js₀ Jo₀ εs εo, J₀ uStar ≤ J₀ u)) := by
   intro xFn yFn 𝒰 J₀ Js₀ Jo₀ Js Jo εsBar εoBar
   let cs : ℝ := (N : ℝ) * mw - 4 * (N : ℝ) * (Qs * W * Qs * W).trace
   let co : ℝ := (N : ℝ) * mwε + 4 * (N : ℝ) * (εbar ⬝ᵥ (Qo *ᵥ M)) -
@@ -1136,7 +1138,7 @@ theorem tqcqp_reformulation_iff {μ : Measure Ω} [IsProbabilityMeasure μ]
 
 /-- Dynamic programming terminal cost
 `g_N(x_N; μ_{s,o}) = x_Nᵀ Q_{μ_{s,o}} x_N + x_Nᵀ M_{μ_{s,o}}`. -/
-def dpTerminalCost (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (x : n → ℝ) : ℝ :=
+@[expose] def dpTerminalCost (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (x : n → ℝ) : ℝ :=
   quadForm Qμ x + x ⬝ᵥ Mμ
 
 lemma dpTerminalCost_def (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (x : n → ℝ) :
@@ -1144,7 +1146,7 @@ lemma dpTerminalCost_def (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (x : n → ℝ
 
 /-- Dynamic programming stage cost
 `g(x_t, u_t; μ_{s,o}) = x_tᵀ Q_{μ_{s,o}} x_t + x_tᵀ M_{μ_{s,o}} + u_tᵀ R u_t`. -/
-def dpStageCost (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (R : Matrix m m ℝ)
+@[expose] def dpStageCost (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (R : Matrix m m ℝ)
     (x : n → ℝ) (u : m → ℝ) : ℝ :=
   quadForm Qμ x + x ⬝ᵥ Mμ + quadForm R u
 
@@ -1154,7 +1156,7 @@ lemma dpStageCost_def (Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (R : Matrix m m �
 
 /-- Initial state adjustment
 `g_0(x_0; μ_{s,o}) = -x_0ᵀ (Q_{μ_{s,o}} - Q) x_0 - x_0ᵀ M_{μ_{s,o}}`. -/
-def dpInitialAdjust (Q Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (x₀ : n → ℝ) : ℝ :=
+@[expose] def dpInitialAdjust (Q Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (x₀ : n → ℝ) : ℝ :=
   -quadForm (Qμ - Q) x₀ - x₀ ⬝ᵥ Mμ
 
 lemma dpInitialAdjust_def (Q Qμ : Matrix n n ℝ) (Mμ : n → ℝ) (x₀ : n → ℝ) :
@@ -1168,7 +1170,7 @@ theorem variationalLagrangian_eq_dp_form {μ : Measure Ω} [IsFiniteMeasure μ]
     (εsBar εoBar μs μo : ℝ) (xFn : (ℕ → Ω → m → ℝ) → ℕ → Ω → n → ℝ)
     (u : ℕ → Ω → m → ℝ) (N : ℕ)
     (hx : ∀ t ≤ N, MemLp (xFn u t) 2 μ) (hu : ∀ t < N, MemLp (u t) 2 μ) :
-    let Qμ := inflatedStateWeight Q Qs Qo C W P μs μo
+    (let Qμ := inflatedStateWeight Q Qs Qo C W P μs μo
     let Mμ := riskLinearWeight Qs Qo C P Mw M εbar μs μo
     variationalLagrangian
       (fun u' ↦ lqCost μ Q R (xFn u') u' N)
@@ -1177,7 +1179,7 @@ theorem variationalLagrangian_eq_dp_form {μ : Measure Ω} [IsFiniteMeasure μ]
       εsBar εoBar u μs μo =
       (∫ ω, (dpTerminalCost Qμ Mμ (xFn u N ω) +
         ∑ t ∈ Finset.range N, dpStageCost Qμ Mμ R (xFn u t ω) (u t ω) +
-        dpInitialAdjust Q Qμ Mμ (xFn u 0 ω)) ∂μ) + (-μs * εsBar - μo * εoBar) := by
+        dpInitialAdjust Q Qμ Mμ (xFn u 0 ω)) ∂μ) + (-μs * εsBar - μo * εoBar)) := by
   intro Qμ Mμ
   let riskTerm : (n → ℝ) → ℝ := fun v ↦
     μs * (4 * quadForm (Qs * W * Qs) v + 4 * (v ⬝ᵥ (Qs *ᵥ Mw))) +

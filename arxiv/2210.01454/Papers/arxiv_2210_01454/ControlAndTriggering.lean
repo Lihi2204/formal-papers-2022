@@ -46,22 +46,20 @@ and Krstic (`arXiv:2210.01454v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Labels refer to `tex/{ProblemStatement,ControlDesign,Analysis}.tex`
-(`arXiv:2210.01454v1`): `\label{ass:initial}`,
-`\label{eq:h1_def}`–`\label{eq:h_def}` (Sec. II); `\label{eq:nonover}`,
-`\label{eq:cond-safe}`–`\label{eq:triggering-safe-stable}` (Sec. III); `\label{eq:dotm1}`–
-`\label{eq:m2-sol-ineq}` (Sec. IV-A).
+Assumptions and equations refer to `tex/{ProblemStatement,ControlDesign,Analysis}.tex`
+(`arXiv:2210.01454v1`): Assumption 1, Eqs. (11)–(14) (Sec. II); Eq. (21),
+Eqs. (34)–(54) (Sec. III); Eqs. (57)–(64) (Sec. IV-A).
 
 ## Formalization Notes
 
-* In `\eqref{eq:m1-sol}` (`tex/Analysis.tex`, line 47), expanding $\dot m_1(t_j)$ from
-  `\eqref{eq:dotm1}` gives the linear $h_3(t_j)$ coefficient $(\mu_1 + c_1 + (1 - \delta_2)c_2)c_2$
+* In Eq. (61) (`tex/Analysis.tex`, line 47), expanding $\dot m_1(t_j)$ from
+  Eq. (57) gives the linear $h_3(t_j)$ coefficient $(\mu_1 + c_1 + (1 - \delta_2)c_2)c_2$
   rather than $c_2(c_1 + c_2(1 - \delta_2))$; since $\mu_1 c_2 h_3(t_j)(t - t_j) \ge 0$ for
-  $t \ge t_j$, `\eqref{eq:m1-sol-ineq}` and $\tau_1$ are unaffected (`triggerMarginM1_zohStep_quad`,
+  $t \ge t_j$, Eq. (63) and $\tau_1$ are unaffected (`triggerMarginM1_zohStep_quad`,
   `triggerMarginM1_zohStep_ge`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01454
 
@@ -72,19 +70,20 @@ open scoped Topology
 section CBFDefs
 
 /-- Interface position reference error $X(t) = s(t) - s_r$. -/
-def stefanRefError (sr : ℝ) (s : ℝ → ℝ) (t : ℝ) : ℝ := s t - sr
+@[expose] def stefanRefError (sr : ℝ) (s : ℝ → ℝ) (t : ℝ) : ℝ := s t - sr
 theorem stefanRefError_def (sr : ℝ) (s : ℝ → ℝ) : stefanRefError sr s = fun t ↦ s t - sr := rfl
 @[simp, grind =] theorem stefanRefError_apply (sr : ℝ) (s : ℝ → ℝ) (t : ℝ) :
     stefanRefError sr s t = s t - sr := rfl
 
 /-- Liquid superheating temperature offset $h(x, t) = T(x, t) - T_{\mathrm{m}}$. -/
-def stefanTempOffset (Tm : ℝ) (T : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := T x t - Tm
+@[expose] def stefanTempOffset (Tm : ℝ) (T : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := T x t - Tm
 theorem stefanTempOffset_def (Tm : ℝ) (T : ℝ → ℝ → ℝ) :
     stefanTempOffset Tm T = fun x t ↦ T x t - Tm := rfl
 @[simp, grind =] theorem stefanTempOffset_apply (Tm : ℝ) (T : ℝ → ℝ → ℝ) (x t : ℝ) :
     stefanTempOffset Tm T x t = T x t - Tm := rfl
 /-- Thermal-latent energy deficit $\sigma(t) = -\bigl(\frac{k}{\alpha}\int_0^{s(t)} (T(x, t) -
 T_{\mathrm{m}})\,\mathrm{d}x + \frac{k}{\beta}(s(t) - s_r)\bigr)$ relative to setpoint $s_r$. -/
+@[expose]
 noncomputable def stefanEnergyDeficit (α β k Tm sr : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ) (t : ℝ) : ℝ :=
   -((k / α) * (∫ x in (0 : ℝ)..(s t), (T x t - Tm)) + (k / β) * (s t - sr))
 theorem stefanEnergyDeficit_def (α β k Tm sr : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ) :
@@ -101,7 +100,7 @@ theorem stefanEnergyDeficit_eq_sub_enthalpy (α β k Tm sr : ℝ) (T : ℝ → �
   rw [stefanEnergyDeficit_apply, stefanTotalEnthalpy_apply]; ring
 /-- Initial energy deficit $\sigma_0 = -\bigl(\frac{k}{\alpha}\int_0^{s_0} (T_0(x) -
 T_{\mathrm{m}})\,\mathrm{d}x + \frac{k}{\beta}(s_0 - s_r)\bigr)$ determined by $(s_0, T_0)$. -/
-noncomputable def stefanInitEnergyDeficit (α β k Tm s₀ sr : ℝ) (T₀ : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def stefanInitEnergyDeficit (α β k Tm s₀ sr : ℝ) (T₀ : ℝ → ℝ) : ℝ :=
   -((k / α) * (∫ x in (0 : ℝ)..s₀, (T₀ x - Tm)) + (k / β) * (s₀ - sr))
 theorem stefanInitEnergyDeficit_def (α β k Tm s₀ sr : ℝ) (T₀ : ℝ → ℝ) :
     stefanInitEnergyDeficit α β k Tm s₀ sr T₀ =
@@ -119,6 +118,7 @@ theorem stefanEnergyDeficit_zero_eq (α β k Tm : ℝ) {s₀ : ℝ} (sr : ℝ) {
   refine intervalIntegral.integral_congr fun x hx ↦ ?_
   rw [Set.uIcc_of_le hs₀] at hx; rw [hT0 x hx]
 /-- Primary enthalpy Control Barrier Function $h_1(t) = \sigma(t)$. -/
+@[expose]
 noncomputable def stefanBarrierH1 (α β k Tm sr : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ) (t : ℝ) : ℝ :=
   stefanEnergyDeficit α β k Tm sr T s t
 theorem stefanBarrierH1_def (α β k Tm sr : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ) :
@@ -126,12 +126,12 @@ theorem stefanBarrierH1_def (α β k Tm sr : ℝ) (T : ℝ → ℝ → ℝ) (s :
 @[simp, grind =] theorem stefanBarrierH1_apply (α β k Tm sr : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ)
     (t : ℝ) : stefanBarrierH1 α β k Tm sr T s t = stefanEnergyDeficit α β k Tm sr T s t := rfl
 /-- Boundary heat-flux Control Barrier Function $h_2(t) = q_{\mathrm{c}}(t)$. -/
-def stefanBarrierH2 (qc : ℝ → ℝ) (t : ℝ) : ℝ := qc t
+@[expose] def stefanBarrierH2 (qc : ℝ → ℝ) (t : ℝ) : ℝ := qc t
 theorem stefanBarrierH2_def (qc : ℝ → ℝ) : stefanBarrierH2 qc = qc := rfl
 @[simp, grind =] theorem stefanBarrierH2_apply (qc : ℝ → ℝ) (t : ℝ) :
     stefanBarrierH2 qc t = qc t := rfl
 /-- High-order Control Barrier Function $h_3(t) = -q_{\mathrm{c}}(t) + c_1 \sigma(t)$. -/
-noncomputable def stefanBarrierH3 (α β k Tm sr c₁ : ℝ) (T : ℝ → ℝ → ℝ) (s qc : ℝ → ℝ)
+@[expose] noncomputable def stefanBarrierH3 (α β k Tm sr c₁ : ℝ) (T : ℝ → ℝ → ℝ) (s qc : ℝ → ℝ)
     (t : ℝ) : ℝ := -qc t + c₁ * stefanEnergyDeficit α β k Tm sr T s t
 theorem stefanBarrierH3_def (α β k Tm sr c₁ : ℝ) (T : ℝ → ℝ → ℝ) (s qc : ℝ → ℝ) :
     stefanBarrierH3 α β k Tm sr c₁ T s qc = fun t ↦
@@ -145,7 +145,7 @@ theorem stefanBarrierH2_eq_neg_h3_add (α β k Tm sr c₁ : ℝ) (T : ℝ → �
       -stefanBarrierH3 α β k Tm sr c₁ T s qc t + c₁ * stefanBarrierH1 α β k Tm sr T s t := by simp
 /-- Initial physical domain and superheating assumption: $0 < s_0 < L$, $T_0 \in C^1([0, s_0])$,
 $T_0(x) \ge T_{\mathrm{m}}$ on $[0, s_0]$, and $T_0(s_0) = T_{\mathrm{m}}$. -/
-def IsInitialStefanAssum (L Tm s₀ : ℝ) (T₀ : ℝ → ℝ) : Prop :=
+@[expose] def IsInitialStefanAssum (L Tm s₀ : ℝ) (T₀ : ℝ → ℝ) : Prop :=
   0 < s₀ ∧ s₀ < L ∧ ContDiffOn ℝ 1 T₀ (Set.Icc 0 s₀) ∧
     (∀ x ∈ Set.Icc 0 s₀, Tm ≤ T₀ x) ∧ T₀ s₀ = Tm
 theorem isInitialStefanAssum_def (L Tm s₀ : ℝ) (T₀ : ℝ → ℝ) : IsInitialStefanAssum L Tm s₀ T₀ =
@@ -155,13 +155,13 @@ theorem isInitialStefanAssum_def (L Tm s₀ : ℝ) (T₀ : ℝ → ℝ) : IsInit
     IsInitialStefanAssum L Tm s₀ T₀ ↔ 0 < s₀ ∧ s₀ < L ∧ ContDiffOn ℝ 1 T₀ (Set.Icc 0 s₀) ∧
       (∀ x ∈ Set.Icc 0 s₀, Tm ≤ T₀ x) ∧ T₀ s₀ = Tm := Iff.rfl
 /-- Initial boundary heat-flux nonnegativity assumption $0 \le q_{\mathrm{c}}(0)$. -/
-def IsInitialFluxAssum (qc : ℝ → ℝ) : Prop := 0 ≤ qc 0
+@[expose] def IsInitialFluxAssum (qc : ℝ → ℝ) : Prop := 0 ≤ qc 0
 theorem isInitialFluxAssum_def (qc : ℝ → ℝ) : IsInitialFluxAssum qc = (0 ≤ qc 0) := rfl
 @[simp, grind =] theorem isInitialFluxAssum_iff {qc : ℝ → ℝ} :
     IsInitialFluxAssum qc ↔ 0 ≤ qc 0 := Iff.rfl
 /-- Setpoint feasibility assumption $s_0 + \frac{\beta}{\alpha}\int_0^{s_0} (T_0(x) -
 T_{\mathrm{m}})\,\mathrm{d}x \le s_r < L$. -/
-def IsSetpointAssum (α β L Tm s₀ sr : ℝ) (T₀ : ℝ → ℝ) : Prop :=
+@[expose] def IsSetpointAssum (α β L Tm s₀ sr : ℝ) (T₀ : ℝ → ℝ) : Prop :=
   s₀ + (β / α) * (∫ x in (0 : ℝ)..s₀, (T₀ x - Tm)) ≤ sr ∧ sr < L
 theorem isSetpointAssum_def (α β L Tm s₀ sr : ℝ) (T₀ : ℝ → ℝ) : IsSetpointAssum α β L Tm s₀ sr T₀ =
     (s₀ + (β / α) * (∫ x in (0 : ℝ)..s₀, (T₀ x - Tm)) ≤ sr ∧ sr < L) := rfl
@@ -190,13 +190,14 @@ end CBFDefs
 /-! ### 2. Nominal Safe Controller, ZOH Error, and Triggering Conditions -/
 section TriggeringDesign
 /-- Algebraic nominal continuous-time safe control law $U^* = -c_1 h_2 + c_2 h_3$. -/
-def nominalControlVal (c₁ c₂ h₂ h₃ : ℝ) : ℝ := -c₁ * h₂ + c₂ * h₃
+@[expose] def nominalControlVal (c₁ c₂ h₂ h₃ : ℝ) : ℝ := -c₁ * h₂ + c₂ * h₃
 theorem nominalControlVal_def (c₁ c₂ h₂ h₃ : ℝ) :
     nominalControlVal c₁ c₂ h₂ h₃ = -c₁ * h₂ + c₂ * h₃ := rfl
 @[simp, grind =] theorem nominalControlVal_apply (c₁ c₂ h₂ h₃ : ℝ) :
     nominalControlVal c₁ c₂ h₂ h₃ = -c₁ * h₂ + c₂ * h₃ := rfl
 /-- Nominal continuous-time safe stabilizing boundary controller
 $U^*(t) = -c_1 h_2(t) + c_2 h_3(t)$ along $(T, s, q_{\mathrm{c}})$. -/
+@[expose]
 noncomputable def nominalSafeControl (α β k Tm sr c₁ c₂ : ℝ) (T : ℝ → ℝ → ℝ) (s qc : ℝ → ℝ)
     (t : ℝ) : ℝ := -c₁ * stefanBarrierH2 qc t + c₂ * stefanBarrierH3 α β k Tm sr c₁ T s qc t
 theorem nominalSafeControl_def (α β k Tm sr c₁ c₂ : ℝ) (T : ℝ → ℝ → ℝ) (s qc : ℝ → ℝ) :
@@ -216,7 +217,7 @@ theorem c1_gain_cond_iff {qc₀ σ₀ c₁ : ℝ} (hσ₀ : 0 < σ₀) :
     qc₀ / σ₀ ≤ c₁ ↔ 0 ≤ -qc₀ + c₁ * σ₀ := by
   rw [div_le_iff₀ hσ₀]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 /-- Zero-Order Hold (ZOH) sampling error $\tilde{U}^*(t) = U^*(t) - U^*(t_j)$. -/
-def zohInputError (uStar : ℝ → ℝ) (tj t : ℝ) : ℝ := uStar t - uStar tj
+@[expose] def zohInputError (uStar : ℝ → ℝ) (tj t : ℝ) : ℝ := uStar t - uStar tj
 theorem zohInputError_def (uStar : ℝ → ℝ) (tj : ℝ) :
     zohInputError uStar tj = fun t ↦ uStar t - uStar tj := rfl
 @[simp, grind =] theorem zohInputError_apply (uStar : ℝ → ℝ) (tj t : ℝ) :
@@ -225,16 +226,16 @@ theorem zohInputError_def (uStar : ℝ → ℝ) (tj : ℝ) :
 theorem zohInputError_self (uStar : ℝ → ℝ) (tj : ℝ) : zohInputError uStar tj tj = 0 :=
   sub_self (uStar tj)
 /-- Relaxed $h_2$-CBF decay gain $\bar c_1 = (1 + \delta_1) c_1$. -/
-def safetyBarC1 (c₁ δ₁ : ℝ) : ℝ := (1 + δ₁) * c₁
+@[expose] def safetyBarC1 (c₁ δ₁ : ℝ) : ℝ := (1 + δ₁) * c₁
 theorem safetyBarC1_def (c₁ δ₁ : ℝ) : safetyBarC1 c₁ δ₁ = (1 + δ₁) * c₁ := rfl
 @[simp, grind =] theorem safetyBarC1_apply (c₁ δ₁ : ℝ) : safetyBarC1 c₁ δ₁ = (1 + δ₁) * c₁ := rfl
 /-- Relaxed $h_3$-CBF decay gain $\bar c_2 = (1 + \delta_2) c_2$. -/
-def safetyBarC2 (c₂ δ₂ : ℝ) : ℝ := (1 + δ₂) * c₂
+@[expose] def safetyBarC2 (c₂ δ₂ : ℝ) : ℝ := (1 + δ₂) * c₂
 theorem safetyBarC2_def (c₂ δ₂ : ℝ) : safetyBarC2 c₂ δ₂ = (1 + δ₂) * c₂ := rfl
 @[simp, grind =] theorem safetyBarC2_apply (c₂ δ₂ : ℝ) : safetyBarC2 c₂ δ₂ = (1 + δ₂) * c₂ := rfl
 
 /-- Combined safety-and-stability gain $\mu_1 = \min\{\delta_1 c_1, (1 - \delta_2) c_2\}$. -/
-def combinedMu1 (c₁ c₂ δ₁ δ₂ : ℝ) : ℝ := min (δ₁ * c₁) ((1 - δ₂) * c₂)
+@[expose] def combinedMu1 (c₁ c₂ δ₁ δ₂ : ℝ) : ℝ := min (δ₁ * c₁) ((1 - δ₂) * c₂)
 theorem combinedMu1_def (c₁ c₂ δ₁ δ₂ : ℝ) :
     combinedMu1 c₁ c₂ δ₁ δ₂ = min (δ₁ * c₁) ((1 - δ₂) * c₂) := rfl
 @[simp, grind =] theorem combinedMu1_apply (c₁ c₂ δ₁ δ₂ : ℝ) :
@@ -283,7 +284,7 @@ theorem cond_safe_and_stability_of_combined {c₁ c₂ δ₁ δ₂ h₂ h₃ uTi
 /-- Safety event-triggering violation set
 $\mathcal{S}_{\mathrm{safe}}(t_j) = \{t > t_j \mid -\delta_2 c_2 h_3(t) > \tilde{U}^*(t) \vee
 \tilde{U}^*(t) > \delta_1 c_1 h_2(t) + c_2 h_3(t)\}$. -/
-def safetyTriggerSet (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ → ℝ) (tj : ℝ) : Set ℝ :=
+@[expose] def safetyTriggerSet (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ → ℝ) (tj : ℝ) : Set ℝ :=
   {t : ℝ | tj < t ∧
     (-δ₂ * c₂ * h₃ t > zohInputError uStar tj t ∨
       zohInputError uStar tj t > δ₁ * c₁ * h₂ t + c₂ * h₃ t)}
@@ -298,7 +299,7 @@ theorem safetyTriggerSet_def (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : �
 /-- Combined safety-and-stability event-triggering violation set
 $\mathcal{S}(t_j) = \{t > t_j \mid -\delta_2 c_2 h_3(t) > \tilde{U}^*(t) \vee
 \tilde{U}^*(t) > \mu_1 h_2(t) + \delta_2 c_2 h_3(t)\}$. -/
-def combinedTriggerSet (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ → ℝ) (tj : ℝ) : Set ℝ :=
+@[expose] def combinedTriggerSet (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ → ℝ) (tj : ℝ) : Set ℝ :=
   {t : ℝ | tj < t ∧ (-δ₂ * c₂ * h₃ t > zohInputError uStar tj t ∨
     zohInputError uStar tj t > combinedMu1 c₁ c₂ δ₁ δ₂ * h₂ t + δ₂ * c₂ * h₃ t)}
 theorem combinedTriggerSet_def (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ → ℝ) (tj : ℝ) :
@@ -310,7 +311,7 @@ theorem combinedTriggerSet_def (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : 
       (-δ₂ * c₂ * h₃ t > zohInputError uStar tj t ∨
         zohInputError uStar tj t > combinedMu1 c₁ c₂ δ₁ δ₂ * h₂ t + δ₂ * c₂ * h₃ t) := Iff.rfl
 /-- Upper-bound triggering margin $m_1(t) = \mu_1 h_2(t) + \delta_2 c_2 h_3(t) - \tilde{U}^*(t)$. -/
-def triggerMarginM1 (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ → ℝ) (tj t : ℝ) : ℝ :=
+@[expose] def triggerMarginM1 (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ → ℝ) (tj t : ℝ) : ℝ :=
   combinedMu1 c₁ c₂ δ₁ δ₂ * h₂ t + δ₂ * c₂ * h₃ t - zohInputError uStar tj t
 theorem triggerMarginM1_def (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ → ℝ) (tj : ℝ) :
     triggerMarginM1 c₁ c₂ δ₁ δ₂ h₂ h₃ uStar tj = fun t ↦
@@ -319,7 +320,7 @@ theorem triggerMarginM1_def (c₁ c₂ δ₁ δ₂ : ℝ) (h₂ h₃ uStar : ℝ
     (tj t : ℝ) : triggerMarginM1 c₁ c₂ δ₁ δ₂ h₂ h₃ uStar tj t =
       combinedMu1 c₁ c₂ δ₁ δ₂ * h₂ t + δ₂ * c₂ * h₃ t - zohInputError uStar tj t := rfl
 /-- Lower-bound triggering margin $m_2(t) = \tilde{U}^*(t) + \delta_2 c_2 h_3(t)$. -/
-def triggerMarginM2 (c₂ δ₂ : ℝ) (h₃ uStar : ℝ → ℝ) (tj t : ℝ) : ℝ :=
+@[expose] def triggerMarginM2 (c₂ δ₂ : ℝ) (h₃ uStar : ℝ → ℝ) (tj t : ℝ) : ℝ :=
   zohInputError uStar tj t + δ₂ * c₂ * h₃ t
 theorem triggerMarginM2_def (c₂ δ₂ : ℝ) (h₃ uStar : ℝ → ℝ) (tj : ℝ) :
     triggerMarginM2 c₂ δ₂ h₃ uStar tj = fun t ↦ zohInputError uStar tj t + δ₂ * c₂ * h₃ t := rfl
@@ -339,7 +340,7 @@ section DwellAndTrajectories
 /-- First dwell-time bound
 $\tau_1 = \frac{-c_1(\mu_1 + c_1) + \sqrt{c_1^2(\mu_1 + c_1)^2 + 2\mu_1(1 - \delta_2)c_1^2 c_2}}
 {(1 - \delta_2) c_1^2 c_2}$. -/
-noncomputable def minDwellTau1 (c₁ c₂ δ₁ δ₂ : ℝ) : ℝ :=
+@[expose] noncomputable def minDwellTau1 (c₁ c₂ δ₁ δ₂ : ℝ) : ℝ :=
   let μ₁ := combinedMu1 c₁ c₂ δ₁ δ₂
   (-c₁ * (μ₁ + c₁) +
       Real.sqrt (c₁ ^ 2 * (μ₁ + c₁) ^ 2 + 2 * μ₁ * (1 - δ₂) * c₁ ^ 2 * c₂)) /
@@ -353,7 +354,7 @@ theorem minDwellTau1_def (c₁ c₂ δ₁ δ₂ : ℝ) : minDwellTau1 c₁ c₂ 
 /-- Second dwell-time bound
 $\tau_2 = \frac{-(c_1 + \bar c_2) + \sqrt{(c_1 + \bar c_2)^2 + 2\delta_2 c_1 \bar c_2}}
 {c_1 \bar c_2}$. -/
-noncomputable def minDwellTau2 (c₁ c₂ δ₂ : ℝ) : ℝ :=
+@[expose] noncomputable def minDwellTau2 (c₁ c₂ δ₂ : ℝ) : ℝ :=
   let bc₂ := safetyBarC2 c₂ δ₂
   (-(c₁ + bc₂) + Real.sqrt ((c₁ + bc₂) ^ 2 + 2 * δ₂ * c₁ * bc₂)) / (c₁ * bc₂)
 theorem minDwellTau2_def (c₁ c₂ δ₂ : ℝ) : minDwellTau2 c₁ c₂ δ₂ =
@@ -363,7 +364,7 @@ theorem minDwellTau2_def (c₁ c₂ δ₂ : ℝ) : minDwellTau2 c₁ c₂ δ₂ 
     (-(c₁ + safetyBarC2 c₂ δ₂) + Real.sqrt ((c₁ + safetyBarC2 c₂ δ₂) ^ 2 +
       2 * δ₂ * c₁ * safetyBarC2 c₂ δ₂)) / (c₁ * safetyBarC2 c₂ δ₂) := rfl
 /-- Minimum inter-event dwell time $\tau = \min\{\tau_1, \tau_2\}$. -/
-noncomputable def minDwellTau (c₁ c₂ δ₁ δ₂ : ℝ) : ℝ :=
+@[expose] noncomputable def minDwellTau (c₁ c₂ δ₁ δ₂ : ℝ) : ℝ :=
   min (minDwellTau1 c₁ c₂ δ₁ δ₂) (minDwellTau2 c₁ c₂ δ₂)
 theorem minDwellTau_def (c₁ c₂ δ₁ δ₂ : ℝ) :
     minDwellTau c₁ c₂ δ₁ δ₂ = min (minDwellTau1 c₁ c₂ δ₁ δ₂) (minDwellTau2 c₁ c₂ δ₂) := rfl
@@ -416,7 +417,7 @@ theorem minDwellTau_pos {c₁ c₂ δ₁ δ₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ 
   exact lt_min (minDwellTau1_pos hc₁ hc₂ hδ₁ hδ₂.2) (minDwellTau2_pos hc₁ hc₂ hδ₂.1)
 /-- Single-interval ZOH boundary heat-flux trajectory
 $q_{\mathrm{c}}(t) = q_j + U^*(t_j)(t - t_j)$ held from $(t_j, \sigma_j, q_j)$. -/
-def zohStepFlux (c₁ c₂ tj σ_j q_j t : ℝ) : ℝ :=
+@[expose] def zohStepFlux (c₁ c₂ tj σ_j q_j t : ℝ) : ℝ :=
   q_j + nominalControlVal c₁ c₂ q_j (-q_j + c₁ * σ_j) * (t - tj)
 theorem zohStepFlux_def (c₁ c₂ tj σ_j q_j : ℝ) : zohStepFlux c₁ c₂ tj σ_j q_j = fun t ↦
     q_j + nominalControlVal c₁ c₂ q_j (-q_j + c₁ * σ_j) * (t - tj) := rfl
@@ -425,7 +426,7 @@ theorem zohStepFlux_def (c₁ c₂ tj σ_j q_j : ℝ) : zohStepFlux c₁ c₂ tj
       q_j + nominalControlVal c₁ c₂ q_j (-q_j + c₁ * σ_j) * (t - tj) := rfl
 /-- Single-interval ZOH energy-deficit trajectory
 $\sigma(t) = \sigma_j - q_j(t - t_j) - \frac{1}{2} U^*(t_j)(t - t_j)^2$. -/
-noncomputable def zohStepSigma (c₁ c₂ tj σ_j q_j t : ℝ) : ℝ :=
+@[expose] noncomputable def zohStepSigma (c₁ c₂ tj σ_j q_j t : ℝ) : ℝ :=
   σ_j - q_j * (t - tj) - (1 / 2 : ℝ) * nominalControlVal c₁ c₂ q_j (-q_j + c₁ * σ_j) * (t - tj) ^ 2
 theorem zohStepSigma_def (c₁ c₂ tj σ_j q_j : ℝ) : zohStepSigma c₁ c₂ tj σ_j q_j = fun t ↦
     σ_j - q_j * (t - tj) -
@@ -434,7 +435,7 @@ theorem zohStepSigma_def (c₁ c₂ tj σ_j q_j : ℝ) : zohStepSigma c₁ c₂ 
     zohStepSigma c₁ c₂ tj σ_j q_j t = σ_j - q_j * (t - tj) -
       (1 / 2 : ℝ) * nominalControlVal c₁ c₂ q_j (-q_j + c₁ * σ_j) * (t - tj) ^ 2 := rfl
 /-- Single-interval ZOH high-order CBF trajectory $h_3(t) = -h_2(t) + c_1 \sigma(t)$. -/
-noncomputable def zohStepH3 (c₁ c₂ tj σ_j q_j t : ℝ) : ℝ :=
+@[expose] noncomputable def zohStepH3 (c₁ c₂ tj σ_j q_j t : ℝ) : ℝ :=
   -zohStepFlux c₁ c₂ tj σ_j q_j t + c₁ * zohStepSigma c₁ c₂ tj σ_j q_j t
 theorem zohStepH3_def (c₁ c₂ tj σ_j q_j : ℝ) : zohStepH3 c₁ c₂ tj σ_j q_j = fun t ↦
     -zohStepFlux c₁ c₂ tj σ_j q_j t + c₁ * zohStepSigma c₁ c₂ tj σ_j q_j t := rfl
@@ -443,7 +444,7 @@ theorem zohStepH3_def (c₁ c₂ tj σ_j q_j : ℝ) : zohStepH3 c₁ c₂ tj σ_
       -zohStepFlux c₁ c₂ tj σ_j q_j t + c₁ * zohStepSigma c₁ c₂ tj σ_j q_j t := rfl
 /-- Single-interval nominal control profile $U^*(t) = -c_1 h_2(t) + c_2 h_3(t)$ along a ZOH step.
 -/
-noncomputable def zohStepUStar (c₁ c₂ tj σ_j q_j t : ℝ) : ℝ :=
+@[expose] noncomputable def zohStepUStar (c₁ c₂ tj σ_j q_j t : ℝ) : ℝ :=
   nominalControlVal c₁ c₂ (zohStepFlux c₁ c₂ tj σ_j q_j t) (zohStepH3 c₁ c₂ tj σ_j q_j t)
 theorem zohStepUStar_def (c₁ c₂ tj σ_j q_j : ℝ) : zohStepUStar c₁ c₂ tj σ_j q_j = fun t ↦
     nominalControlVal c₁ c₂ (zohStepFlux c₁ c₂ tj σ_j q_j t) (zohStepH3 c₁ c₂ tj σ_j q_j t) := rfl

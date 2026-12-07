@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ju Liu, Ling-Wei Huang, Yuan-Hai Shao,
    Wei-Jie Chen, Chun-Na Li, "Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin
-   Loss", arXiv:2203.00399 (v1), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
+   Loss", arXiv:2203.00399 (v2), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import PaperLib.Analysis.ReproducingKernel.ProductKernel
 /-!
 # Kernel Functions, Nonparametric Representer Theorem, and $L_{0/1}$-KSVM Modeling
 
-This module formalizes Sections 2.2 and 3.1 together with Appendix A.1 of `arXiv:2203.00399v1`
+This module formalizes Sections 2.2 and 3.1 together with Appendix A.1 of `arXiv:2203.00399v2`
 under standard Lean axioms:
 
 1. **Kernel functions and standard examples**: equivalence of feature-map kernels
@@ -77,7 +77,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `L01-KSVM.tex` (`arXiv:2203.00399v1`):
+* `L01-KSVM.tex` (`arXiv:2203.00399v2`):
   - Definition 2 (`\label{kernel f1}`, `L295-301`): feature-map kernels and standard polynomial,
     Gaussian, and sigmoid examples.
   - Theorem 2 (`\label{NPtheorem}`, `\label{rrkhs}`, `\label{rrkhs1}`, `L310-334`): RKHS norm

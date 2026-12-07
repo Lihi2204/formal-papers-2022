@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Flagship 42-Agent Population Example (Section 3)
 
 This module formalizes Example 1 (, Section 3 , Tables 1 &
-2) of Pouria Ramazi and Mohammad Hossein Roohi (`arXiv:2202.00223v1`, `arXiv:2202.00223`) under
+2) of Pouria Ramazi and Mohammad Hossein Roohi (`arXiv:2202.00223v2`, `arXiv:2202.00223`) under
 standard Lean axioms:
 
 * `examplePop`: the 42-agent population with four anticoordinator types (`nAnti = (4, 3, 1, 3)`,

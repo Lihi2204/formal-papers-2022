@@ -40,7 +40,7 @@ between linear or sublinear counting bounds on `[1, ⌊x⌋₊]` and
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2201.12783v1`):
+Supports `main.tex` (`arXiv:2201.12783v3`):
 * : `lowerAsymptoticDensity_pos_iff_exists_linear_lower`,
   `upperNaturalDensity_eq_zero_of_le_div_sqrt_log`,
   `lowerAsymptoticDensity_eq_zero_of_le_div_sqrt_log`.

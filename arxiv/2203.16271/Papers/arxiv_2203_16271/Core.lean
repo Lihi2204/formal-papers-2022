@@ -1,71 +1,71 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang,
-   "Alternating direction method of multipliers for convex programming: a lift-and-permute scheme",
-   arXiv:2203.16271, https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang, "Alternating
+   direction method of multipliers for convex programming: a lift-and-permute scheme",
+   arXiv:2203.16271 (v1), https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Analysis.Matrix.WeightedNorm
 public import PaperLib.Optimization.VariationalAnalysis.ProximalCalculus
 public import PaperLib.Optimization.VariationalAnalysis.StrongConvexityDuality
-public import Mathlib.Algebra.Order.Star.Real
 
+import Mathlib.Algebra.Order.Star.Real
 import PaperLib.Analysis.Variational.MoreauDecomposition
 import PaperLib.Optimization.VariationalAnalysis.InfimalConvolution
 import TauCeti.Analysis.Convex.EffectiveDomain
 import TauCeti.Analysis.Convex.FenchelMoreau
 
 /-!
-# Core Problem Formulations and Balanced Augmented Lagrangian Methods (`arXiv:2203.16271`)
+# Core Problem Formulations and Balanced Augmented Lagrangian Methods (`arXiv:2203.16271v1`)
 
 Core definitions, positive-definiteness / invertibility lemmas, subdifferential characterizations,
 and concrete intended-domain witnesses for linearly constrained convex optimization
-$\min_x \{ f(x) : A x = b \}$ and the Balanced Augmented Lagrangian Method (`BALM`, `\eqref{BALM}` /
-`\eqref{BALM-equ}`), Dual-Primal Balanced ALM (`DP-BALM`, `\eqref{311}`), two-block problem
-`\eqref{P2}`, and Lagrangian dual problems `\eqref{dual}` / `\eqref{dual22}` of Shiru Li, Yong Xia,
+$\min_x \{ f(x) : A x = b \}$ and the Balanced Augmented Lagrangian Method (`BALM`, Eq. (1) /
+Eq. (3)), Dual-Primal Balanced ALM (`DP-BALM`, Eq. (4)), two-block problem
+Eq. (6), and Lagrangian dual problems Eq. (25) / Eq. (66) of Shiru Li, Yong Xia,
 and Tao Zhang, *Alternating direction method of multipliers for convex programming: a lift-and-
-permute scheme* (`arXiv:2203.16271`).
+permute scheme* (`arXiv:2203.16271v1`).
 
 ## Main declarations
 
-- Convex program & conjugate optimality: `Papers.«arxiv-2203.16271».IsClosedProperConvex`,
-  `Papers.«arxiv-2203.16271».primalObj`, `Papers.«arxiv-2203.16271».dualObj`,
-  `Papers.«arxiv-2203.16271».mem_subdifferential_iff_mem_subdifferential_conjugate`,
-  `Papers.«arxiv-2203.16271».fenchelConjugate_isClosedProperConvex`.
+- Convex program & conjugate optimality: `Papers.arxiv_2203_16271.IsClosedProperConvex`,
+  `Papers.arxiv_2203_16271.primalObj`, `Papers.arxiv_2203_16271.dualObj`,
+  `Papers.arxiv_2203_16271.mem_subdifferential_iff_mem_subdifferential_conjugate`,
+  `Papers.arxiv_2203_16271.fenchelConjugate_isClosedProperConvex`.
 - Positive-definite balanced preconditioners & weighted-norm helpers:
-  `Papers.«arxiv-2203.16271».balmPrecond`, `Papers.«arxiv-2203.16271».balmPrecond_posDef`,
-  `Papers.«arxiv-2203.16271».balmPrecond_isUnit`, `Papers.«arxiv-2203.16271».balmPrecondInv`,
-  `Papers.«arxiv-2203.16271».balmPrecond_mul_inv`,
-  `Papers.«arxiv-2203.16271».balmPrecondInv_mul`,
-  `Papers.«arxiv-2203.16271».weightedNorm_sq_three_point`,
-  `Papers.«arxiv-2203.16271».mul_inner_toEuclideanLin_le_half_weightedNorm_sq`.
-- Balanced ALM & Dual-Primal BALM: `Papers.«arxiv-2203.16271».balmStepX`,
-  `Papers.«arxiv-2203.16271».balmStepLam`, `Papers.«arxiv-2203.16271».balmStep`,
-  `Papers.«arxiv-2203.16271».balmIter`, `Papers.«arxiv-2203.16271».dpBalmStepX`,
-  `Papers.«arxiv-2203.16271».dpBalmStepLam`, `Papers.«arxiv-2203.16271».dpBalmStep`,
-  `Papers.«arxiv-2203.16271».dpBalmIter`, `Papers.«arxiv-2203.16271».IsBalmStep`,
-  `Papers.«arxiv-2203.16271».IsDpBalmStep`, `Papers.«arxiv-2203.16271».balmStep_eq_iff`,
-  `Papers.«arxiv-2203.16271».dpBalmStep_eq_iff`,
-  `Papers.«arxiv-2203.16271».exists_nontrivial_balm_dpBalm_fin2`.
+  `Papers.arxiv_2203_16271.balmPrecond`, `Papers.arxiv_2203_16271.balmPrecond_posDef`,
+  `Papers.arxiv_2203_16271.balmPrecond_isUnit`, `Papers.arxiv_2203_16271.balmPrecondInv`,
+  `Papers.arxiv_2203_16271.balmPrecond_mul_inv`,
+  `Papers.arxiv_2203_16271.balmPrecondInv_mul`,
+  `Papers.arxiv_2203_16271.weightedNorm_sq_three_point`,
+  `Papers.arxiv_2203_16271.mul_inner_toEuclideanLin_le_half_weightedNorm_sq`.
+- Balanced ALM & Dual-Primal BALM: `Papers.arxiv_2203_16271.balmStepX`,
+  `Papers.arxiv_2203_16271.balmStepLam`, `Papers.arxiv_2203_16271.balmStep`,
+  `Papers.arxiv_2203_16271.balmIter`, `Papers.arxiv_2203_16271.dpBalmStepX`,
+  `Papers.arxiv_2203_16271.dpBalmStepLam`, `Papers.arxiv_2203_16271.dpBalmStep`,
+  `Papers.arxiv_2203_16271.dpBalmIter`, `Papers.arxiv_2203_16271.IsBalmStep`,
+  `Papers.arxiv_2203_16271.IsDpBalmStep`, `Papers.arxiv_2203_16271.balmStep_eq_iff`,
+  `Papers.arxiv_2203_16271.dpBalmStep_eq_iff`,
+  `Papers.arxiv_2203_16271.exists_nontrivial_balm_dpBalm_fin2`.
 
 ## Source correspondence
 
 Read against `main.tex` (Section 1):
 - `(P)`: `primalFeasible`, `IsPrimalMinimizer`, `IsClosedProperConvex`, `primalObj`.
-- `\eqref{BALM}`, `\eqref{BALM-equ}`: `balmPrecond`, `balmPrecondInv`, `balmStepX`, `balmStepLam`,
+- Eq. (1), Eq. (3): `balmPrecond`, `balmPrecondInv`, `balmStepX`, `balmStepLam`,
   `balmStep`, `balmIter`, `IsBalmStep`, `balmStep_eq_iff`.
-- `\eqref{311}`: `dpBalmStepX`, `dpBalmStepLam`, `dpBalmStep`, `dpBalmIter`, `IsDpBalmStep`,
+- Eq. (4): `dpBalmStepX`, `dpBalmStepLam`, `dpBalmStep`, `dpBalmIter`, `IsDpBalmStep`,
   `dpBalmStep_eq_iff`.
-- `\eqref{P2}` & `\eqref{dual}` / `\eqref{dual22}`: `twoBlockFeasible`, `twoBlockAugLag`,
+- Eq. (6) & Eq. (25) / Eq. (66): `twoBlockFeasible`, `twoBlockAugLag`,
   `primalLagrangian`, `primalLagrangianEReal`, `dualObj`, `dualCompactFeasible`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,7 +80,7 @@ variable {n m : ℕ}
 
 /-- Standing regularity for an extended-real objective $f : \mathbb{R}^n \to \overline{\mathbb{R}}$
 in `(P)`: proper, convex real epigraph, and lower semicontinuous. -/
-def IsClosedProperConvex (f : EuclideanSpace ℝ (Fin n) → EReal) : Prop :=
+@[expose] def IsClosedProperConvex (f : EuclideanSpace ℝ (Fin n) → EReal) : Prop :=
   VariationalAnalysis.IsProperPotential f ∧
     Convex ℝ {p : EuclideanSpace ℝ (Fin n) × ℝ | f p.1 ≤ p.2} ∧
     LowerSemicontinuous f
@@ -90,17 +90,16 @@ theorem isClosedProperConvex_def (f : EuclideanSpace ℝ (Fin n) → EReal) :
     IsClosedProperConvex f =
       (VariationalAnalysis.IsProperPotential f ∧
         Convex ℝ {p : EuclideanSpace ℝ (Fin n) × ℝ | f p.1 ≤ p.2} ∧
-        LowerSemicontinuous f) :=
+        LowerSemicontinuous f) := by
   rfl
 
 /-- Logical characterization of `IsClosedProperConvex`. -/
-@[simp, grind =]
 theorem isClosedProperConvex_iff {f : EuclideanSpace ℝ (Fin n) → EReal} :
     IsClosedProperConvex f ↔
       VariationalAnalysis.IsProperPotential f ∧
         Convex ℝ {p : EuclideanSpace ℝ (Fin n) × ℝ | f p.1 ≤ p.2} ∧
-        LowerSemicontinuous f :=
-  Iff.rfl
+        LowerSemicontinuous f := by
+  exact Iff.rfl
 
 /-- Fenchel conjugate of a closed proper convex objective is again closed, proper, and convex. -/
 theorem fenchelConjugate_isClosedProperConvex {f : EuclideanSpace ℝ (Fin n) → EReal}
@@ -132,26 +131,27 @@ def primalFeasible (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin
 
 /-- Definitional unfolding of `primalFeasible`. -/
 theorem primalFeasible_def (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) :
-    primalFeasible A b = {x | A.toEuclideanLin x = b} :=
+    primalFeasible A b = {x | A.toEuclideanLin x = b} := by
   rfl
 
 /-- Membership characterization for `primalFeasible`. -/
 @[simp, grind =]
 theorem mem_primalFeasible_iff {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {x : EuclideanSpace ℝ (Fin n)} :
-    x ∈ primalFeasible A b ↔ A.toEuclideanLin x = b :=
-  Iff.rfl
+    x ∈ primalFeasible A b ↔ A.toEuclideanLin x = b := by
+  exact Iff.rfl
 
 /-- Primal constrained minimizer predicate for `(P)`: `A x = b` and `f x ≤ f y` on feasible `y`. -/
-def IsPrimalMinimizer (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
-    (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsPrimalMinimizer (f : EuclideanSpace ℝ (Fin n) → EReal)
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
+    (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   x ∈ primalFeasible A b ∧ ∀ y ∈ primalFeasible A b, f x ≤ f y
 
 /-- Definitional unfolding of `IsPrimalMinimizer`. -/
 theorem isPrimalMinimizer_def (f : EuclideanSpace ℝ (Fin n) → EReal)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) :
-    IsPrimalMinimizer f A b x = (x ∈ primalFeasible A b ∧ ∀ y ∈ primalFeasible A b, f x ≤ f y) :=
+    IsPrimalMinimizer f A b x = (x ∈ primalFeasible A b ∧ ∀ y ∈ primalFeasible A b, f x ≤ f y) := by
   rfl
 
 /-- Constrained primal objective `f x + δ_{Ax = b}(x)`. -/
@@ -162,7 +162,7 @@ def primalObj (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fi
 /-- Definitional unfolding of `primalObj`. -/
 theorem primalObj_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) :
-    primalObj f A b x = f x + VariationalAnalysis.charIndicator (primalFeasible A b) x :=
+    primalObj f A b x = f x + VariationalAnalysis.charIndicator (primalFeasible A b) x := by
   rfl
 
 /-- Lagrangian $f(x) + \langle \lambda, A x - b \rangle$ for `(P)`. -/
@@ -175,7 +175,7 @@ def primalLagrangian (f : EuclideanSpace ℝ (Fin n) → ℝ) (A : Matrix (Fin m
 theorem primalLagrangian_def (f : EuclideanSpace ℝ (Fin n) → ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n))
     (lam : EuclideanSpace ℝ (Fin m)) :
-    primalLagrangian f A b x lam = f x + ⟪lam, A.toEuclideanLin x - b⟫_ℝ :=
+    primalLagrangian f A b x lam = f x + ⟪lam, A.toEuclideanLin x - b⟫_ℝ := by
   rfl
 
 /-- Extended-real Lagrangian $f(x) + \langle \lambda, A x - b \rangle$ for `(P)`. -/
@@ -189,10 +189,10 @@ theorem primalLagrangianEReal_def (f : EuclideanSpace ℝ (Fin n) → EReal)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m)) :
     primalLagrangianEReal f A b x lam =
-      f x + ((⟪lam, A.toEuclideanLin x - b⟫_ℝ : ℝ) : EReal) :=
+      f x + ((⟪lam, A.toEuclideanLin x - b⟫_ℝ : ℝ) : EReal) := by
   rfl
 
-/-- Dual objective $-f^*(-A^\top \lambda) - \langle \lambda, b \rangle$ in `\eqref{dual}`. -/
+/-- Dual objective $-f^*(-A^\top \lambda) - \langle \lambda, b \rangle$ in Eq. (25). -/
 def dualObj (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (lam : EuclideanSpace ℝ (Fin m)) : EReal :=
   -(TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f
@@ -203,11 +203,11 @@ theorem dualObj_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin 
     (b : EuclideanSpace ℝ (Fin m)) (lam : EuclideanSpace ℝ (Fin m)) :
     dualObj f A b lam =
       -(TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f
-        (-Aᵀ.toEuclideanLin lam) + ((⟪lam, b⟫_ℝ : ℝ) : EReal)) :=
+        (-Aᵀ.toEuclideanLin lam) + ((⟪lam, b⟫_ℝ : ℝ) : EReal)) := by
   rfl
 
 /-- Infimum of the Lagrangian in $x$ equals the dual objective `-f*(-Aᵀ λ) - ⟨λ, b⟩` in
-`\eqref{dual}`. -/
+Eq. (25). -/
 theorem iInf_primalLagrangianEReal_eq_dualObj (f : EuclideanSpace ℝ (Fin n) → EReal)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (lam : EuclideanSpace ℝ (Fin m)) :
@@ -269,17 +269,17 @@ theorem iInf_primalLagrangianEReal_eq_dualObj (f : EuclideanSpace ℝ (Fin n) �
               ((innerₗ (EuclideanSpace ℝ (Fin n)) z (-Aᵀ.toEuclideanLin lam) : ℝ) : EReal) - f z) x
 
 /-- Compact dual constraint set $\{(u, \lambda) \mid A^\top \lambda + u = 0\}$ of
-`\eqref{dual22}`. -/
+Eq. (66). -/
 def dualCompactFeasible (A : Matrix (Fin m) (Fin n) ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :=
   {p | Aᵀ.toEuclideanLin p.2 + p.1 = 0}
 
 /-- Definitional unfolding of `dualCompactFeasible`. -/
 theorem dualCompactFeasible_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    dualCompactFeasible A = {p | Aᵀ.toEuclideanLin p.2 + p.1 = 0} :=
+    dualCompactFeasible A = {p | Aᵀ.toEuclideanLin p.2 + p.1 = 0} := by
   rfl
 
-/-- Two-block feasible set $\{(x, y) \mid A x + B y = b\}$ of `\eqref{P2}`. -/
+/-- Two-block feasible set $\{(x, y) \mid A x + B y = b\}$ of Eq. (6). -/
 def twoBlockFeasible {l : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin m) (Fin l) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) :
     Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin l)) :=
@@ -288,10 +288,10 @@ def twoBlockFeasible {l : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin
 /-- Definitional unfolding of `twoBlockFeasible`. -/
 theorem twoBlockFeasible_def {l : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (B : Matrix (Fin m) (Fin l) ℝ) (b : EuclideanSpace ℝ (Fin m)) :
-    twoBlockFeasible A B b = {p | A.toEuclideanLin p.1 + B.toEuclideanLin p.2 = b} :=
+    twoBlockFeasible A B b = {p | A.toEuclideanLin p.1 + B.toEuclideanLin p.2 = b} := by
   rfl
 
-/-- Augmented Lagrangian $\mathcal{L}_\beta(x, y, \lambda)$ of `\eqref{P2}`. -/
+/-- Augmented Lagrangian $\mathcal{L}_\beta(x, y, \lambda)$ of Eq. (6). -/
 def twoBlockAugLag {l : ℕ} (f : EuclideanSpace ℝ (Fin n) → EReal)
     (g : EuclideanSpace ℝ (Fin l) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (B : Matrix (Fin m) (Fin l) ℝ) (b : EuclideanSpace ℝ (Fin m)) (β : ℝ)
@@ -308,7 +308,7 @@ theorem twoBlockAugLag_def {l : ℕ} (f : EuclideanSpace ℝ (Fin n) → EReal)
     (lam : EuclideanSpace ℝ (Fin m)) :
     twoBlockAugLag f g A B b β x y lam =
       f x + g y + (((⟪lam, A.toEuclideanLin x + B.toEuclideanLin y - b⟫_ℝ +
-        (β / 2) * ‖A.toEuclideanLin x + B.toEuclideanLin y - b‖ ^ 2 : ℝ) : ℝ) : EReal) :=
+        (β / 2) * ‖A.toEuclideanLin x + B.toEuclideanLin y - b‖ ^ 2 : ℝ) : ℝ) : EReal) := by
   rfl
 
 end BasicDefs
@@ -318,13 +318,13 @@ section Preconditioners
 variable {n m : ℕ}
 
 /-- Balanced ALM preconditioner matrix $M(\beta_1, \beta_2) = \beta_1 A A^\top + \beta_2 I_m$
-(with $\beta_1 = 1/r$ and $\beta_2 = \delta$ in `\eqref{BALM}` and `\eqref{311}`). -/
+(with $\beta_1 = 1/r$ and $\beta_2 = \delta$ in Eq. (1) and Eq. (4)). -/
 def balmPrecond (A : Matrix (Fin m) (Fin n) ℝ) (β₁ β₂ : ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   β₁ • (A * Aᵀ) + β₂ • (1 : Matrix (Fin m) (Fin m) ℝ)
 
 /-- Definitional unfolding of `balmPrecond`. -/
 theorem balmPrecond_def (A : Matrix (Fin m) (Fin n) ℝ) (β₁ β₂ : ℝ) :
-    balmPrecond A β₁ β₂ = β₁ • (A * Aᵀ) + β₂ • (1 : Matrix (Fin m) (Fin m) ℝ) :=
+    balmPrecond A β₁ β₂ = β₁ • (A * Aᵀ) + β₂ • (1 : Matrix (Fin m) (Fin m) ℝ) := by
   rfl
 
 /-- Symmetry of `balmPrecond`. -/
@@ -357,7 +357,7 @@ def balmPrecondInv (A : Matrix (Fin m) (Fin n) ℝ) (β₁ β₂ : ℝ) : Matrix
 
 /-- Definitional unfolding of `balmPrecondInv`. -/
 theorem balmPrecondInv_def (A : Matrix (Fin m) (Fin n) ℝ) (β₁ β₂ : ℝ) :
-    balmPrecondInv A β₁ β₂ = (balmPrecond A β₁ β₂)⁻¹ :=
+    balmPrecondInv A β₁ β₂ = (balmPrecond A β₁ β₂)⁻¹ := by
   rfl
 
 /-- Right inverse identity for `balmPrecond`. -/
@@ -480,7 +480,7 @@ section BalmAndDpBalm
 
 variable {n m : ℕ}
 
-/-- Single $x$-subproblem update of Balanced ALM (`\eqref{BALM}`):
+/-- Single $x$-subproblem update of Balanced ALM (Eq. (1)):
 $\arg\min_x \{ f(x) + \frac{r}{2}\|x - (x^k - \frac{1}{r} A^\top \lambda^k)\|^2 \}$. -/
 def balmStepX (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (r : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m)) :
@@ -491,10 +491,10 @@ def balmStepX (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fi
 theorem balmStepX_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (r : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m)) :
     balmStepX f A r x lam =
-      VariationalAnalysis.proximalOp f (Real.toNNReal r⁻¹) (x - r⁻¹ • Aᵀ.toEuclideanLin lam) :=
+      VariationalAnalysis.proximalOp f (Real.toNNReal r⁻¹) (x - r⁻¹ • Aᵀ.toEuclideanLin lam) := by
   rfl
 
-/-- Single $\lambda$-update of Balanced ALM (`\eqref{BALM}` / `\eqref{BALM-equ}`):
+/-- Single $\lambda$-update of Balanced ALM (Eq. (1) / Eq. (3)):
 $\lambda^{k+1} = \lambda^k + (\frac{1}{r} A A^\top + \delta I_m)^{-1}(A(2 x^{k+1} - x^k) - b)$. -/
 def balmStepLam (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (r δ : ℝ) (x xNext : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m)) :
@@ -506,11 +506,11 @@ theorem balmStepLam_def (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ
     (r δ : ℝ) (x xNext : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m)) :
     balmStepLam A b r δ x xNext lam =
       lam + (balmPrecondInv A r⁻¹ δ).toEuclideanLin
-        (A.toEuclideanLin ((2 : ℝ) • xNext - x) - b) :=
+        (A.toEuclideanLin ((2 : ℝ) • xNext - x) - b) := by
   rfl
 
 /-- One full iteration step $(x^k, \lambda^k) \mapsto (x^{k+1}, \lambda^{k+1})$ of Balanced ALM
-`\eqref{BALM}`. -/
+Eq. (1). -/
 def balmStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ)
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
@@ -523,10 +523,10 @@ theorem balmStep_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ)
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
     balmStep f A b r δ p =
-      (balmStepX f A r p.1 p.2, balmStepLam A b r δ p.1 (balmStepX f A r p.1 p.2) p.2) :=
+      (balmStepX f A r p.1 p.2, balmStepLam A b r δ p.1 (balmStepX f A r p.1 p.2) p.2) := by
   rfl
 
-/-- Sequence $\{(x^k, \lambda^k)\}_{k \ge 0}$ generated by Balanced ALM `\eqref{BALM}`. -/
+/-- Sequence $\{(x^k, \lambda^k)\}_{k \ge 0}$ generated by Balanced ALM Eq. (1). -/
 def balmIter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (lam₀ : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
@@ -537,14 +537,14 @@ def balmIter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin
 theorem balmIter_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (lam₀ : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
-    balmIter f A b r δ x₀ lam₀ k = (balmStep f A b r δ)^[k] (x₀, lam₀) :=
+    balmIter f A b r δ x₀ lam₀ k = (balmStep f A b r δ)^[k] (x₀, lam₀) := by
   rfl
 
 @[simp, grind =]
 theorem balmIter_zero (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (lam₀ : EuclideanSpace ℝ (Fin m)) :
-    balmIter f A b r δ x₀ lam₀ 0 = (x₀, lam₀) :=
+    balmIter f A b r δ x₀ lam₀ 0 = (x₀, lam₀) := by
   rfl
 
 @[simp, grind =]
@@ -555,8 +555,8 @@ theorem balmIter_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fi
   Function.iterate_succ_apply' (balmStep f A b r δ) k (x₀, lam₀)
 
 /-- Optimality-condition relation characterizing a single step $(x^k, \lambda^k) \mapsto
-(x^{k+1}, \lambda^{k+1})$ of Balanced ALM `\eqref{BALM}` / `\eqref{BALM-equ}`. -/
-def IsBalmStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+(x^{k+1}, \lambda^{k+1})$ of Balanced ALM Eq. (1) / Eq. (3). -/
+@[expose] def IsBalmStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ)
     (x xNext : EuclideanSpace ℝ (Fin n)) (lam lamNext : EuclideanSpace ℝ (Fin m)) : Prop :=
   -(r • (xNext - x) + Aᵀ.toEuclideanLin lam) ∈
@@ -572,8 +572,8 @@ theorem isBalmStep_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (F
       -(r • (xNext - x) + Aᵀ.toEuclideanLin lam) ∈
           TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f xNext ∧
         (balmPrecond A r⁻¹ δ).toEuclideanLin (lamNext - lam) -
-          (A.toEuclideanLin ((2 : ℝ) • xNext - x) - b) = 0 :=
-  Iff.rfl
+          (A.toEuclideanLin ((2 : ℝ) • xNext - x) - b) = 0 := by
+  exact Iff.rfl
 
 /-- Exact equivalence between the explicit proximal/linear-solve `balmStep` and the
 optimality conditions `IsBalmStep` (`0 < r`, `0 < δ`, closed proper convex `f`). -/
@@ -644,7 +644,7 @@ theorem eq_balmStepX_iff {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClos
     module
   rw [hlin]
 
-/-- Single $x$-subproblem update of Dual-Primal Balanced ALM (`\eqref{311}`):
+/-- Single $x$-subproblem update of Dual-Primal Balanced ALM (Eq. (4)):
 $\arg\min_x \{ f(x) + \frac{r}{2}\|x - (x^k - \frac{1}{r} A^\top(2\lambda^k -
 \lambda^{k-1}))\|^2 \}$. -/
 def dpBalmStepX (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -658,10 +658,10 @@ theorem dpBalmStepX_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (
     (r : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lamPrev lamCurr : EuclideanSpace ℝ (Fin m)) :
     dpBalmStepX f A r x lamPrev lamCurr =
       VariationalAnalysis.proximalOp f (Real.toNNReal r⁻¹)
-        (x - r⁻¹ • Aᵀ.toEuclideanLin ((2 : ℝ) • lamCurr - lamPrev)) :=
+        (x - r⁻¹ • Aᵀ.toEuclideanLin ((2 : ℝ) • lamCurr - lamPrev)) := by
   rfl
 
-/-- Single $\lambda$-update of Dual-Primal Balanced ALM (`\eqref{311}`):
+/-- Single $\lambda$-update of Dual-Primal Balanced ALM (Eq. (4)):
 $\lambda^{k+1} = \lambda^k + (\frac{1}{r} A A^\top + \delta I_m)^{-1}(A x^{k+1} - b)$. -/
 def dpBalmStepLam (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (r δ : ℝ) (xNext : EuclideanSpace ℝ (Fin n)) (lamCurr : EuclideanSpace ℝ (Fin m)) :
@@ -672,11 +672,11 @@ def dpBalmStepLam (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin 
 theorem dpBalmStepLam_def (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (r δ : ℝ) (xNext : EuclideanSpace ℝ (Fin n)) (lamCurr : EuclideanSpace ℝ (Fin m)) :
     dpBalmStepLam A b r δ xNext lamCurr =
-      lamCurr + (balmPrecondInv A r⁻¹ δ).toEuclideanLin (A.toEuclideanLin xNext - b) :=
+      lamCurr + (balmPrecondInv A r⁻¹ δ).toEuclideanLin (A.toEuclideanLin xNext - b) := by
   rfl
 
 /-- State transition $(x^k, \lambda^{k-1}, \lambda^k) \mapsto (x^{k+1}, \lambda^k, \lambda^{k+1})$
-for Dual-Primal Balanced ALM `\eqref{311}`. -/
+for Dual-Primal Balanced ALM Eq. (4). -/
 def dpBalmStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ)
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin m)) :
@@ -690,11 +690,11 @@ theorem dpBalmStep_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (F
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin m)) :
     dpBalmStep f A b r δ p =
       (dpBalmStepX f A r p.1 p.2.1 p.2.2, p.2.2,
-        dpBalmStepLam A b r δ (dpBalmStepX f A r p.1 p.2.1 p.2.2) p.2.2) :=
+        dpBalmStepLam A b r δ (dpBalmStepX f A r p.1 p.2.1 p.2.2) p.2.2) := by
   rfl
 
 /-- Sequence $\{(x^k, \lambda^{k-1}, \lambda^k)\}_{k \ge 0}$ generated by Dual-Primal BALM
-`\eqref{311}` from initial $(x^0, \lambda^{-1}, \lambda^0)$. -/
+Eq. (4) from initial $(x^0, \lambda^{-1}, \lambda^0)$. -/
 def dpBalmIter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (lamNeg1 lam₀ : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
@@ -705,14 +705,14 @@ def dpBalmIter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (F
 theorem dpBalmIter_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (lamNeg1 lam₀ : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
-    dpBalmIter f A b r δ x₀ lamNeg1 lam₀ k = (dpBalmStep f A b r δ)^[k] (x₀, lamNeg1, lam₀) :=
+    dpBalmIter f A b r δ x₀ lamNeg1 lam₀ k = (dpBalmStep f A b r δ)^[k] (x₀, lamNeg1, lam₀) := by
   rfl
 
 @[simp, grind =]
 theorem dpBalmIter_zero (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (lamNeg1 lam₀ : EuclideanSpace ℝ (Fin m)) :
-    dpBalmIter f A b r δ x₀ lamNeg1 lam₀ 0 = (x₀, lamNeg1, lam₀) :=
+    dpBalmIter f A b r δ x₀ lamNeg1 lam₀ 0 = (x₀, lamNeg1, lam₀) := by
   rfl
 
 @[simp, grind =]
@@ -725,8 +725,8 @@ theorem dpBalmIter_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (
 
 /-- Optimality-condition relation characterizing a single step
 $(x^k, \lambda^{k-1}, \lambda^k) \mapsto (x^{k+1}, \lambda^{k+1})$ of Dual-Primal BALM
-`\eqref{311}`. -/
-def IsDpBalmStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+Eq. (4). -/
+@[expose] def IsDpBalmStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r δ : ℝ)
     (x xNext : EuclideanSpace ℝ (Fin n))
     (lamPrev lamCurr lamNext : EuclideanSpace ℝ (Fin m)) : Prop :=
@@ -742,8 +742,8 @@ theorem isDpBalmStep_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix 
     IsDpBalmStep f A b r δ x xNext lamPrev lamCurr lamNext ↔
       -(r • (xNext - x) + Aᵀ.toEuclideanLin ((2 : ℝ) • lamCurr - lamPrev)) ∈
           TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f xNext ∧
-        (balmPrecond A r⁻¹ δ).toEuclideanLin (lamNext - lamCurr) = A.toEuclideanLin xNext - b :=
-  Iff.rfl
+        (balmPrecond A r⁻¹ δ).toEuclideanLin (lamNext - lamCurr) = A.toEuclideanLin xNext - b := by
+  exact Iff.rfl
 
 /-- Exact equivalence between the explicit proximal/linear-solve `dpBalmStep` and the
 optimality conditions `IsDpBalmStep` (`0 < r`, `0 < δ`, closed proper convex `f`). -/

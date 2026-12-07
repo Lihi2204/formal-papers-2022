@@ -83,7 +83,7 @@ proved in `gaussianDelta_expectedShortfall_ne_proportional` and
 `gaussianPortfolioES_fin2_not_proportional`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal RealInnerProductSpace MatrixOrder Topology
@@ -99,12 +99,12 @@ noncomputable def gaussianPortfolioMean {N : ℕ} (μ w : EuclideanSpace ℝ (Fi
 
 /-- Definitional equality for `gaussianPortfolioMean`. -/
 lemma gaussianPortfolioMean_def {N : ℕ} (μ : EuclideanSpace ℝ (Fin N)) :
-    gaussianPortfolioMean μ = fun w ↦ ⟪w, μ⟫ := rfl
+    gaussianPortfolioMean μ = fun w ↦ ⟪w, μ⟫ := by rfl
 
 /-- Pointwise evaluation formula for `gaussianPortfolioMean`. -/
 @[simp, grind =]
 lemma gaussianPortfolioMean_apply {N : ℕ} (μ w : EuclideanSpace ℝ (Fin N)) :
-    gaussianPortfolioMean μ w = ⟪w, μ⟫ := rfl
+    gaussianPortfolioMean μ w = ⟪w, μ⟫ := by rfl
 
 /-- Portfolio revenue variance `⟪w, S.toEuclideanLin w⟫` of a net convergence-bidding volume
 vector `w` under a multivariate Gaussian delta-price distribution `N(μ, S)`. -/
@@ -114,13 +114,13 @@ noncomputable def gaussianPortfolioVar {N : ℕ} (S : Matrix (Fin N) (Fin N) ℝ
 
 /-- Definitional equality for `gaussianPortfolioVar`. -/
 lemma gaussianPortfolioVar_def {N : ℕ} (S : Matrix (Fin N) (Fin N) ℝ) :
-    gaussianPortfolioVar S = fun w ↦ ⟪w, S.toEuclideanLin w⟫ := rfl
+    gaussianPortfolioVar S = fun w ↦ ⟪w, S.toEuclideanLin w⟫ := by rfl
 
 /-- Pointwise evaluation formula for `gaussianPortfolioVar`. -/
 @[simp, grind =]
 lemma gaussianPortfolioVar_apply {N : ℕ} (S : Matrix (Fin N) (Fin N) ℝ)
     (w : EuclideanSpace ℝ (Fin N)) :
-    gaussianPortfolioVar S w = ⟪w, S.toEuclideanLin w⟫ := rfl
+    gaussianPortfolioVar S w = ⟪w, S.toEuclideanLin w⟫ := by rfl
 
 /-- Standard normal Expected Shortfall multiplier `φ(Φ⁻¹(α)) / α` at tail probability level `α`,
 where `φ` and `Φ⁻¹` are the standard Gaussian density and quantile function. -/
@@ -131,14 +131,14 @@ noncomputable def gaussianESMultiplier (α : ℝ) : ℝ :=
 lemma gaussianESMultiplier_def :
     gaussianESMultiplier = fun α ↦
       ProbabilityTheory.gaussianPDFReal 0 1
-        ((ProbabilityTheory.gaussianReal 0 1).quantile α) / α := rfl
+        ((ProbabilityTheory.gaussianReal 0 1).quantile α) / α := by rfl
 
 /-- Pointwise evaluation formula for `gaussianESMultiplier`. -/
 @[simp, grind =]
 lemma gaussianESMultiplier_apply (α : ℝ) :
     gaussianESMultiplier α =
       ProbabilityTheory.gaussianPDFReal 0 1
-        ((ProbabilityTheory.gaussianReal 0 1).quantile α) / α := rfl
+        ((ProbabilityTheory.gaussianReal 0 1).quantile α) / α := by rfl
 
 /-- Closed-form portfolio Expected Shortfall `-⟪w, μ⟫ + (φ(Φ⁻¹(α)) / α) * √⟪w, S.toEuclideanLin w⟫`
 for net volume vector `w` under a Gaussian delta-price model `N(μ, S)`. -/
@@ -150,13 +150,13 @@ noncomputable def gaussianPortfolioES {N : ℕ} (μ : EuclideanSpace ℝ (Fin N)
 lemma gaussianPortfolioES_def {N : ℕ} (μ : EuclideanSpace ℝ (Fin N))
     (S : Matrix (Fin N) (Fin N) ℝ) (α : ℝ) :
     gaussianPortfolioES μ S α =
-      fun w ↦ -⟪w, μ⟫ + gaussianESMultiplier α * √⟪w, S.toEuclideanLin w⟫ := rfl
+      fun w ↦ -⟪w, μ⟫ + gaussianESMultiplier α * √⟪w, S.toEuclideanLin w⟫ := by rfl
 
 /-- Pointwise evaluation formula for `gaussianPortfolioES`. -/
 @[simp, grind =]
 lemma gaussianPortfolioES_apply {N : ℕ} (μ : EuclideanSpace ℝ (Fin N))
     (S : Matrix (Fin N) (Fin N) ℝ) (α : ℝ) (w : EuclideanSpace ℝ (Fin N)) :
-    gaussianPortfolioES μ S α w = -⟪w, μ⟫ + gaussianESMultiplier α * √⟪w, S.toEuclideanLin w⟫ :=
+    gaussianPortfolioES μ S α w = -⟪w, μ⟫ + gaussianESMultiplier α * √⟪w, S.toEuclideanLin w⟫ := by
   rfl
 
 /-- Feasibility of a supply-demand volume pair `(wSup, wDem)` in the Gaussian Markowitz
@@ -178,10 +178,10 @@ lemma isFeasibleMarkowitz_def {N : ℕ} (μ : EuclideanSpace ℝ (Fin N))
     IsFeasibleMarkowitz μ S Wset rho wSup wDem =
       (ProbabilityTheory.variance (fun Δ ↦ ⟪wSup + wDem, Δ⟫)
           (ProbabilityTheory.multivariateGaussian μ S) ≤ rho ∧
-        (wSup, wDem) ∈ Wset) := rfl
+        (wSup, wDem) ∈ Wset) := by rfl
 
 /-- Equivalence characterization for `IsFeasibleMarkowitz`. -/
-@[simp, grind =]
+@[grind =]
 lemma isFeasibleMarkowitz_iff {N : ℕ} (μ : EuclideanSpace ℝ (Fin N))
     (S : Matrix (Fin N) (Fin N) ℝ)
     (Wset : Set (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin N)))
@@ -210,10 +210,10 @@ lemma isFeasibleGaussianES_def {N : ℕ} (μ : EuclideanSpace ℝ (Fin N))
     IsFeasibleGaussianES μ S Wset α rho wSup wDem =
       (ProbabilityTheory.rvExpectedShortfall (ProbabilityTheory.multivariateGaussian μ S)
           (1 - α) (fun Δ ↦ -⟪wSup + wDem, Δ⟫) ≤ rho ∧
-        (wSup, wDem) ∈ Wset) := rfl
+        (wSup, wDem) ∈ Wset) := by rfl
 
 /-- Equivalence characterization for `IsFeasibleGaussianES`. -/
-@[simp, grind =]
+@[grind =]
 lemma isFeasibleGaussianES_iff {N : ℕ} (μ : EuclideanSpace ℝ (Fin N))
     (S : Matrix (Fin N) (Fin N) ℝ)
     (Wset : Set (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin N)))
@@ -243,11 +243,14 @@ theorem gaussianDelta_variance_eq {N : ℕ} (μ w : EuclideanSpace ℝ (Fin N))
     ProbabilityTheory.variance (fun Δ ↦ ⟪w, Δ⟫)
         (ProbabilityTheory.multivariateGaussian μ S) =
       gaussianPortfolioVar S w := by
-  rw [← ProbabilityTheory.variance_id_map (by fun_prop),
-    TauCeti.Probability.map_inner_multivariateGaussian μ w hS,
-    ProbabilityTheory.variance_id_gaussianReal,
-    Real.coe_toNNReal _ ((Matrix.isPositive_toEuclideanLin_iff.mpr hS).inner_nonneg_right w),
-    gaussianPortfolioVar_apply]
+  have hNonneg : 0 ≤ ⟪w, S.toEuclideanLin w⟫ :=
+    (Matrix.isPositive_toEuclideanLin_iff.mpr hS).inner_nonneg_right w
+  have hMap := TauCeti.Probability.map_inner_multivariateGaussian μ w hS
+  have hMeas : AEMeasurable (fun Δ : EuclideanSpace ℝ (Fin N) ↦ ⟪w, Δ⟫)
+      (ProbabilityTheory.multivariateGaussian μ S) := by fun_prop
+  rw [← ProbabilityTheory.variance_id_map hMeas, hMap]
+  rw [ProbabilityTheory.variance_id_gaussianReal, Real.coe_toNNReal _ hNonneg]
+  rw [gaussianPortfolioVar_apply]
 
 /-- Squared Euclidean norm of `Matrix.toEuclideanCLM (𝕜 := ℝ) (CFC.sqrt S) w` equals
 `gaussianPortfolioVar S w` whenever `S` is positive semidefinite. -/
@@ -690,7 +693,7 @@ theorem mem_euclideanVolumeSet_iff {N : ℕ} (V : VolumeBounds 1 N)
     (w : EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin N)) :
     w ∈ euclideanVolumeSet V ↔
       (fun _ : Fin 1 ↦ w.1.ofLp, fun _ : Fin 1 ↦ w.2.ofLp) ∈ feasibleVolumeSet V :=
-  Iff.rfl
+  by rfl
 
 /-- Convexity of `euclideanVolumeSet V` inherited from `convex_feasibleVolumeSet V`. -/
 theorem convex_euclideanVolumeSet {N : ℕ} (V : VolumeBounds 1 N) :
@@ -700,12 +703,15 @@ theorem convex_euclideanVolumeSet {N : ℕ} (V : VolumeBounds 1 N) :
   rw [mem_euclideanVolumeSet_iff] at h₁ h₂ ⊢
   have hComb := convex_feasibleVolumeSet V h₁ h₂ ha hb hab
   have hEq :
-      (fun _ : Fin 1 ↦ (a • wSup₁ + b • wSup₂).ofLp,
-        fun _ : Fin 1 ↦ (a • wDem₁ + b • wDem₂).ofLp) =
-      a • (fun _ : Fin 1 ↦ wSup₁.ofLp, fun _ : Fin 1 ↦ wDem₁.ofLp) +
-        b • (fun _ : Fin 1 ↦ wSup₂.ofLp, fun _ : Fin 1 ↦ wDem₂.ofLp) := by
+      (fun _ : Fin 1 ↦ (a • (wSup₁, wDem₁) + b • (wSup₂, wDem₂)).1.ofLp,
+        fun _ : Fin 1 ↦ (a • (wSup₁, wDem₁) + b • (wSup₂, wDem₂)).2.ofLp) =
+      a • (fun _ : Fin 1 ↦ (wSup₁, wDem₁).1.ofLp,
+            fun _ : Fin 1 ↦ (wSup₁, wDem₁).2.ofLp) +
+        b • (fun _ : Fin 1 ↦ (wSup₂, wDem₂).1.ofLp,
+            fun _ : Fin 1 ↦ (wSup₂, wDem₂).2.ofLp) := by
     ext s n <;> simp
-  simpa [hEq] using hComb
+  rw [hEq]
+  exact hComb
 
 /-- Lift a nodal volume constraint set `Wset ⊆ (Fin N → ℝ) × (Fin N → ℝ)` to
 `EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin N)`. -/
@@ -731,22 +737,22 @@ def gaussianClearingBid {N : ℕ} (wSup wDem : EuclideanSpace ℝ (Fin N))
 @[simp, grind =]
 theorem gaussianClearingBid_supplyVol {N : ℕ} (wSup wDem : EuclideanSpace ℝ (Fin N))
     (pSup pDem : Fin 1 → Fin N → ℝ) (s : Fin 1) (n : Fin N) :
-    (gaussianClearingBid wSup wDem pSup pDem).supplyVol s n = wSup.ofLp n := rfl
+    (gaussianClearingBid wSup wDem pSup pDem).supplyVol s n = wSup.ofLp n := by rfl
 
 @[simp, grind =]
 theorem gaussianClearingBid_supplyPrice {N : ℕ} (wSup wDem : EuclideanSpace ℝ (Fin N))
     (pSup pDem : Fin 1 → Fin N → ℝ) :
-    (gaussianClearingBid wSup wDem pSup pDem).supplyPrice = pSup := rfl
+    (gaussianClearingBid wSup wDem pSup pDem).supplyPrice = pSup := by rfl
 
 @[simp, grind =]
 theorem gaussianClearingBid_demandVol {N : ℕ} (wSup wDem : EuclideanSpace ℝ (Fin N))
     (pSup pDem : Fin 1 → Fin N → ℝ) (s : Fin 1) (n : Fin N) :
-    (gaussianClearingBid wSup wDem pSup pDem).demandVol s n = wDem.ofLp n := rfl
+    (gaussianClearingBid wSup wDem pSup pDem).demandVol s n = wDem.ofLp n := by rfl
 
 @[simp, grind =]
 theorem gaussianClearingBid_demandPrice {N : ℕ} (wSup wDem : EuclideanSpace ℝ (Fin N))
     (pSup pDem : Fin 1 → Fin N → ℝ) :
-    (gaussianClearingBid wSup wDem pSup pDem).demandPrice = pDem := rfl
+    (gaussianClearingBid wSup wDem pSup pDem).demandPrice = pDem := by rfl
 
 /-- Instantiation of `returnGeneralSO` representing the Markowitz mean-variance self-scheduling
 formulation (Eq. (11), `main.tex:412-417`). -/
@@ -1015,8 +1021,9 @@ theorem exists_feasible_gaussianReturnESSO_and_markowitz_fin2 :
     exact ⟨le_rfl, hVset⟩
   exact ⟨hS, hMarg, hExpRev, hVarEq, hFeasESSO, hFeasMarkowitz, hFeasV⟩
 
-/-- Source-erratum check (`main.tex:439`): whenever `⟪w, μ⟫ ≠ 0`, Gaussian Expected Shortfall is
-strictly shifted by `-⟪w, μ⟫` rather than proportional to `√⟪w, S.toEuclideanLin w⟫`. -/
+/-- Source proportionality check (`main.tex:439`): whenever `⟪w, μ⟫ ≠ 0`, Gaussian Expected
+Shortfall is strictly shifted by `-⟪w, μ⟫` rather than proportional to
+`√⟪w, S.toEuclideanLin w⟫`. -/
 theorem gaussianDelta_expectedShortfall_ne_proportional {N : ℕ} (μ w : EuclideanSpace ℝ (Fin N))
     {S : Matrix (Fin N) (Fin N) ℝ} (hS : S.PosSemidef) {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     (hMean : ⟪w, μ⟫ ≠ 0) :

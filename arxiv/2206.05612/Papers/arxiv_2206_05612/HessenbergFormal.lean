@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 Formal orthogonal polynomial theory associated with a non-degenerate lower Hessenberg infinite
 matrix $\mathcal{G}$, adapting Section 1 (recurrence, coefficient matrices, and formal moments) and
 Section 3 of Pijeira-Cabrera, Decalo-Salgado, and Pérez-Yzquierdo, *Hessenberg-Sobolev matrices and
-Favard type theorems* (arXiv:2206.05612v1):
+Favard type theorems* (arXiv:2206.05612v3):
 1. **Generated polynomial sequence $\{Q_n\}_{n=0}^\infty$** (`namespace Polynomial`): the lower
    Hessenberg recurrence `hessenbergPoly`, homogeneity in $t_0$, cleared recurrence and
    multiplication-by-$X$ expansion, exact degree $n$, and explicit leading coefficient

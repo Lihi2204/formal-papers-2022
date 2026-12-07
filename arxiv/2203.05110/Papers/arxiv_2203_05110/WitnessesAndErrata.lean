@@ -13,12 +13,13 @@ module
 
 public import Papers.arxiv_2203_05110.Defs
 public import Papers.arxiv_2203_05110.NonlinearExistence
-public import TauCeti.Analysis.Semigroups.ExponentialShift
-public import TauCeti.Analysis.Semigroups.Identity
+public import TauCeti.Analysis.Semigroups.Generator.ComplexLinear
 
 import Papers.arxiv_2203_05110.GreenRepresentation
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.Analysis.Semigroups.ExponentialShift
+import TauCeti.Analysis.Semigroups.Identity
 
 /-!
 # Intended-Domain Non-Vacuity Witnesses and Source Discrepancy Counterexamples
@@ -45,7 +46,7 @@ axioms:
      $1 < i < m$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -646,8 +647,8 @@ theorem exampleSystem_contraction_solution_exists :
       (fun t _ i ↦ exampleSemigroup_comm_exampleB i t) (fun t _ ↦ exampleRho_comm_semigroup t)
       exampleB_comm_rho monodromyOp_example_leftInv monodromyOp_example_rightInv
       (fun t _ z ↦ exampleF_equivariant_period t z) (fun t _ s _ z ↦ exampleG_equivariant t s z)
-      hf_meas exampleG_continuous (by norm_num) (by norm_num)
-      (fun t _ x₁ x₂ z₁ z₂ ↦ exampleF_lipschitz t x₁ x₂ z₁ z₂)
+      hf_meas exampleG_continuous.continuousOn (by norm_num) (by norm_num)
+      (ae_of_all _ fun t x₁ x₂ z₁ z₂ ↦ exampleF_lipschitz t x₁ x₂ z₁ z₂)
       (fun t _ s _ x₁ x₂ ↦ exampleG_lipschitz t s x₁ x₂)
       le_rfl hf0_bnd hLC2_pos hLC2_lt,
     existsUnique_omegaRhoPeriodic_contraction exampleGrid exampleSemigroup exampleB exampleD
@@ -655,8 +656,8 @@ theorem exampleSystem_contraction_solution_exists :
       (fun t _ i ↦ exampleSemigroup_comm_exampleB i t) (fun t _ ↦ exampleRho_comm_semigroup t)
       exampleB_comm_rho monodromyOp_example_leftInv monodromyOp_example_rightInv
       (fun t _ z ↦ exampleF_equivariant_period t z) (fun t _ s _ z ↦ exampleG_equivariant t s z)
-      hf_meas exampleG_continuous (by norm_num) (by norm_num)
-      (fun t _ x₁ x₂ z₁ z₂ _ _ _ _ ↦ exampleF_lipschitz t x₁ x₂ z₁ z₂)
+      hf_meas exampleG_continuous.continuousOn (by norm_num) (by norm_num)
+      (ae_of_all _ fun t x₁ x₂ z₁ z₂ _ _ _ _ ↦ exampleF_lipschitz t x₁ x₂ z₁ z₂)
       (fun t _ s _ x₁ x₂ _ _ ↦ exampleG_lipschitz t s x₁ x₂)
       le_rfl hf0_bnd hg0_bnd hLC2_pos hLC2_lt le_rfl hrg_le⟩
 
@@ -676,14 +677,14 @@ theorem exampleSystem_schauder_solution_exists :
     (fun t _ i ↦ exampleSemigroup_comm_exampleB i t) (fun t _ ↦ exampleRho_comm_semigroup t)
     exampleB_comm_rho monodromyOp_example_rightInv
     (fun t _ z ↦ exampleF_equivariant_period t z) (fun t _ s _ z ↦ exampleG_equivariant t s z)
-    exampleF_continuous exampleG_continuous le_rfl (by norm_num)
+    exampleF_continuous.continuousOn exampleG_continuous.continuousOn le_rfl (by norm_num)
     example_contraction_and_schauder_cond.1.2
     (fun y t ht ↦ by
       simpa only [nemytskiiIntegro_def, zero_add] using exampleF_sublinear_on_period y ht)
 
 /-! ### 3. Compiling Counterexamples for Source Discrepancies on $X = \mathbb{C}$ -/
 
-/-- Counterexample to the unpatched Lemma 2.7 (, line 482) constant when
+/-- Counterexample to the unpatched Lemma 2.7 (line 482) constant when
 $\gamma < 0$: on $X = \mathbb{C}$ with $\omega = 1$, $m = 1$, $\tau_0 = 1/2$, $B_0 = 0$,
 $T(t)z = e^{-10t}z$ ($M = 1$, $\gamma = -10$), $\rho = (\frac{1}{2} + e^{-10})\,\mathrm{id}$,
 $R_\omega^{-1} = 2\,\mathrm{id}$, and $t = 1/1000 \in (0, 1)$, all standing assumptions `(A1)–(A4)`

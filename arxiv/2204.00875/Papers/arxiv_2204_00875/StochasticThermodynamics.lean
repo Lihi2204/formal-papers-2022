@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Domingos S. P. Salazar, "Lower bound for
-   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v1),
-   https://arxiv.org/abs/2204.00875v1, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
+   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v2),
+   https://arxiv.org/abs/2204.00875v2, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 This module formalizes Application III (Eqs. (24)–(28)) of Domingos S. P. Salazar,
 *Lower bound for entropy production rate in stochastic systems far from equilibrium*
-(`arXiv:2204.00875v1`, `paper.tex`, lines 244–267):
+(`arXiv:2204.00875v2`, `paper.tex`, lines 244–267):
 
 * Discrete-time trajectories $\Gamma = (x_0, \dots, x_N)$ (`Trajectory D N`) and time-reversed
   trajectories $\Gamma^\dagger = (x_N, \dots, x_0)$ (`reverseTrajectory`).
@@ -55,7 +55,7 @@ This module formalizes Application III (Eqs. (24)–(28)) of Domingos S. P. Sala
 
 ## Source correspondence
 
-`paper.tex` (`arXiv:2204.00875v1`, lines 244–267):
+`paper.tex` (`arXiv:2204.00875v2`, lines 244–267):
 * Eq. (24): `Trajectory`, `reverseTrajectory`, `forwardEntropyProd`, `backwardEntropyProd`,
   `forwardEntropyProd_toReal_eq_tsum`, `backwardEntropyProd_toReal_eq_tsum`.
 * Eqs. (25)–(26): `jointTrajectoryPMF`, `trajectoryArrowFlip`,

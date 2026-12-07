@@ -51,7 +51,7 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 157–172 and 382–403):
   `Dynamics.isHyperbolicIFS_of_bilipschitz`, `Dynamics.SatisfiesMetricOSC`,
   `Dynamics.SatisfiesMetricSOSC`, `Dynamics.SatisfiesMetricSOSC.satisfiesMetricOSC`,
   `Dynamics.SatisfiesOSC.satisfiesMetricOSC`.
-- Section 3, `ℓ¹` metric on `J × ℂ` and  (lines 382–400):
+- Section 3, `ℓ¹` metric on `J × ℂ` and Theorem 3.7 (lines 382–400):
   `Dynamics.completeSpace_withLp_one_Icc_prod_complex`,
   `Dynamics.dist_toLp_one_Icc_prod_complex`, `Dynamics.iccProdComplexToLpOne`,
   `Dynamics.isometry_iccProdComplexToLpOne`, `Dynamics.dimH_image_iccProdComplexToLpOne`,
@@ -65,7 +65,7 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 157–172 and 382–403):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Function MeasureTheory Metric Set
 open scoped ENNReal NNReal Topology
@@ -84,7 +84,7 @@ section MetricOSCSOSCAndMoran
 topological/metric Open Set Condition (OSC) if there exists a nonempty open set `O ⊆ Y` (not
 required to be bounded) such that `w i '' O ⊆ O` for every `i : ι` and the images `w i '' O` are
 pairwise disjoint. -/
-def SatisfiesMetricOSC {ι Y : Type*} [TopologicalSpace Y] (w : ι → Y → Y) : Prop :=
+@[expose] def SatisfiesMetricOSC {ι Y : Type*} [TopologicalSpace Y] (w : ι → Y → Y) : Prop :=
   ∃ O : Set Y, IsOpen O ∧ O.Nonempty ∧
     (∀ i : ι, w i '' O ⊆ O) ∧ Pairwise fun i j ↦ Disjoint (w i '' O) (w j '' O)
 
@@ -102,7 +102,8 @@ theorem satisfiesMetricOSC_def {ι Y : Type*} [TopologicalSpace Y] (w : ι → Y
 topological/metric Strong Open Set Condition (SOSC) relative to `E ⊆ Y` if there exists an open set
 `O ⊆ Y` (not required to be bounded) with `(O ∩ E).Nonempty`, `w i '' O ⊆ O` for every `i : ι`, and
 pairwise disjoint images `w i '' O`. -/
-def SatisfiesMetricSOSC {ι Y : Type*} [TopologicalSpace Y] (w : ι → Y → Y) (E : Set Y) : Prop :=
+@[expose] def SatisfiesMetricSOSC {ι Y : Type*} [TopologicalSpace Y] (w : ι → Y → Y) (E : Set Y) :
+    Prop :=
   ∃ O : Set Y, IsOpen O ∧ (O ∩ E).Nonempty ∧
     (∀ i : ι, w i '' O ⊆ O) ∧ Pairwise fun i j ↦ Disjoint (w i '' O) (w j '' O)
 
@@ -963,7 +964,7 @@ theorem nonempty_withLp_one_Icc_prod_complex {a b : ℝ} (hab : a ≤ b) :
     WithLp.prod_dist_eq_add (p := 1) (by norm_num) (WithLp.toLp 1 p) (WithLp.toLp 1 q)
 
 /-- Canonical isometric embedding of `WithLp 1 (Set.Icc a b × ℂ)` into `WithLp 1 (ℝ × ℂ)`. -/
-def iccProdComplexToLpOne (a b : ℝ) (p : WithLp 1 (Set.Icc a b × ℂ)) : WithLp 1 (ℝ × ℂ) :=
+@[expose] def iccProdComplexToLpOne (a b : ℝ) (p : WithLp 1 (Set.Icc a b × ℂ)) : WithLp 1 (ℝ × ℂ) :=
   WithLp.toLp 1 ((p.ofLp.1 : ℝ), p.ofLp.2)
 
 /-- Definitional unfolding of `Dynamics.iccProdComplexToLpOne`. -/

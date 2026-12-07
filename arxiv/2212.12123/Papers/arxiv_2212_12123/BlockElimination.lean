@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manik Dhar, Sivakanth Gopi, "A construction
-   of Maximally Recoverable LRCs for small number of local groups", arXiv:2212.12123 (v1),
+   of Maximally Recoverable LRCs for small number of local groups", arXiv:2212.12123 (v2),
    https://arxiv.org/abs/2212.12123. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,7 +56,7 @@ The proof follows the two-stage Schur-complement column elimination argument:
 
 ## Source correspondence
 
-- `MAIN.tex` (`arXiv:2212.12123v1`):
+- `MAIN.tex` (`arXiv:2212.12123v2`):
   - Section 2 (`\label{thm-mrsk}`, proof of full rank of $H(E)$):
     `linearIndependent_col_dgParityCheckMatrix`, `isUnit_dgParityCheckMatrix_submatrix`.
 

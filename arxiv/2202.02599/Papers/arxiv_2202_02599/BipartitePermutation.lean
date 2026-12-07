@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2202_02599.CompleteBipartiteDecomp
+public import Papers.arxiv_2202_02599.Defs
 
 /-!
 # Dominating Paths on Bipartite Permutation Graphs

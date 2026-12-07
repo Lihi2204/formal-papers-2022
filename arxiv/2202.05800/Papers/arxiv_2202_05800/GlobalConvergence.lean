@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 Formalization of the SHED renewal and incremental eigenvector-sharing schedules, convex-regime
 local and global spectral Hessian approximations, Armijo backtracking sufficient decrease, global
 gradient and iterate convergence to the unique minimizer, and a two-agent heterogeneous quadratic
-counterexample clarifying the averaged smoothness constant (`arXiv:2202.05800v1`).
+counterexample clarifying the averaged smoothness constant (`arXiv:2202.05800v2`).
 
 ## Main declarations
 
@@ -43,27 +43,28 @@ counterexample clarifying the averaged smoothness constant (`arXiv:2202.05800v1`
 
 ## Source correspondence
 
-Corresponds to `JMLR/section_5.tex` and `Appendix_A.tex`
-(`arXiv:2202.05800v1`):
-* , , , :
+Corresponds to `JMLR/section_5.tex` and `JMLR/Appendix_A.tex`
+(`arXiv:2202.05800v2`):
+* Algorithm 2 and Eqs. (26)–(30) (`section_5.tex:2–59`):
   `lastRenewal`, `shedEEPCount`, `cvxTailRho`, `cvxLocalApprox`, `cvxGlobalApprox`,
   `shedTrajectory`.
-* , , :
+* Lemma 11 and Eqs. (39)–(40) (`Appendix_A.tex:3–15`):
   `armijoDescent_of_loewner_bounds`, `shed_sufficient_decrease_of_smoothBound`,
   `shed_sufficient_decrease`.
-* : `shed_gradient_tendsto_zero`, `shed_tendsto_minimizer`.
+* Theorem 8 (`section_5.tex:62–70`, `Appendix_A.tex:16`):
+  `shed_gradient_tendsto_zero`, `shed_tendsto_minimizer`.
 
 ## Formalization Notes
 
-* **`section_5.tex:60` and  (`Appendix_A.tex:3–15`) smoothness constant**:
+* **`JMLR/section_5.tex:60` and Lemma 11 (`Appendix_A.tex:3–15`) smoothness constant**:
   `section_5.tex:60` states that $\hat{\mathbf{H}}_t \leq K \mathbf{I}$ where $K$ is the
-  smoothness constant of the global objective $f$, and  gives the sufficient
+  smoothness constant of the global objective $f$, and Lemma 11 gives the sufficient
   decrease $\gamma_t = \alpha \beta (\bar{\rho}_t / K^2) \omega^2$ in terms of $K$. When agents
   have heterogeneous local Hessians, $\hat{\mathbf{H}}_t \leq K \mathbf{I}$ can fail for the
   minimal global smoothness constant $K$ of $f$, and the decrease bound at that $K$ can also
   fail; using the average local smoothness constant $\bar{K} = \frac{1}{M}\sum_{i=1}^M K_i$
   (`avgSmooth K`) validates both $\hat{\mathbf{H}}_t \leq \bar{K} \mathbf{I}$ and
-   unconditionally. See `shed_smoothness_counterexample`.
+  Lemma 11 unconditionally. See `shed_smoothness_counterexample`.
 * **`Appendix_A.tex:16` non-convergence step**: the proof derives from
   $\|\mathbf{g}_t\| \not\to 0$ that $\|\mathbf{g}_t\| > \epsilon$ holds for all $t$, whereas only
   infinitely many $t$ satisfy $\|\mathbf{g}_t\| \geq \epsilon$. Combining monotonicity
@@ -72,7 +73,7 @@ Corresponds to `JMLR/section_5.tex` and `Appendix_A.tex`
   convergence.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -91,6 +92,7 @@ private lemma dotProduct_smul_one_mulVec {n : ℕ} (c : ℝ) (v : EuclideanSpace
 
 /-- Most recent Hessian renewal iteration `k_t ≤ t` in renewal set `I` (defaulting to `0` at
 `t = 0`). -/
+@[expose]
 noncomputable def lastRenewal (I : Set ℕ) : ℕ → ℕ
   | 0 => 0
   | t + 1 => by classical exact if t + 1 ∈ I then t + 1 else lastRenewal I t
@@ -139,6 +141,7 @@ theorem lastRenewal_monotone (I : Set ℕ) : Monotone (lastRenewal I) := by
 
 /-- Cumulative number of eigenvector–eigenvalue pairs shared by each agent since the most recent
 renewal (`q_t^{(i)}`). -/
+@[expose]
 noncomputable def shedEEPCount {M : ℕ} (I : Set ℕ) (d : ℕ → Fin M → ℕ) : ℕ → Fin M → ℕ
   | 0 => d 0
   | t + 1 => fun i ↦ by
@@ -162,6 +165,7 @@ theorem shedEEPCount_succ_of_not_mem {M : ℕ} {I : Set ℕ} (d : ℕ → Fin M 
 
 /-- Convex-regime tail approximation parameter $\hat{\rho} = \lambda_{\min(q, n-1)}(H)$
 (`0`-indexed). -/
+@[expose]
 noncomputable def cvxTailRho {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ)
     (hH : H.PosDef) (q : ℕ) : ℝ :=
   hH.isHermitian.eigenvalues₀
@@ -246,6 +250,7 @@ private lemma smul_le_eigenvalues₀_last_of_smul_le {n : ℕ} [NeZero n]
   exact hquad
 
 /-- Convex-regime local top-`q` Hessian approximation using tail parameter `cvxTailRho H hH q`. -/
+@[expose]
 noncomputable def cvxLocalApprox {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ)
     (hH : H.PosDef) (q : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   spectralTruncApprox H hH (cvxTailRho H hH q) q
@@ -310,6 +315,7 @@ theorem l2_opNorm_cvxLocalApprox_sub_le {n : ℕ} [NeZero n] (H : Matrix (Fin n)
 
 /-- Global aggregated Hessian approximation $\hat{H} = \frac{1}{M}\sum_{i=1}^M \hat{H}^{(i)}$ in
 the convex regime. -/
+@[expose]
 noncomputable def cvxGlobalApprox {M n : ℕ} [NeZero n]
     (H : Fin M → Matrix (Fin n) (Fin n) ℝ) (hH : ∀ i, (H i).PosDef)
     (q : Fin M → ℕ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -322,6 +328,7 @@ theorem cvxGlobalApprox_def {M n : ℕ} [NeZero n] (H : Fin M → Matrix (Fin n)
 
 /-- Average tail approximation parameter
 $\bar{\rho} = \frac{1}{M}\sum_{i=1}^M \hat{\rho}^{(i)}$. -/
+@[expose]
 noncomputable def cvxRhoBar {M n : ℕ} [NeZero n] (H : Fin M → Matrix (Fin n) (Fin n) ℝ)
     (hH : ∀ i, (H i).PosDef) (q : Fin M → ℕ) : ℝ :=
   (M : ℝ)⁻¹ * ∑ i : Fin M, cvxTailRho (H i) (hH i) (q i)
@@ -333,6 +340,7 @@ theorem cvxRhoBar_def {M n : ℕ} [NeZero n] (H : Fin M → Matrix (Fin n) (Fin 
 
 /-- Average smallest local eigenvalue $\bar{\lambda}_n = \frac{1}{M} \sum_{i=1}^M \lambda_n^{(i)}$
 (`0`-indexed at `n - 1`). -/
+@[expose]
 noncomputable def cvxMinEigBar {M n : ℕ} [NeZero n] (H : Fin M → Matrix (Fin n) (Fin n) ℝ)
     (hH : ∀ i, (H i).PosDef) : ℝ :=
   (M : ℝ)⁻¹ * ∑ i : Fin M,
@@ -477,6 +485,7 @@ noncomputable def shedTrajectory {M n : ℕ} [NeZero n]
         ntUpdate (fedCost f) Hhat ηt θt
 
 /-- Global Hessian approximation $\hat{\mathbf{H}}_t$ at iteration `t` of SHED. -/
+@[expose]
 noncomputable def shedHessianApprox {M n : ℕ} [NeZero n]
     {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
     (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ) (d : ℕ → Fin M → ℕ)
@@ -486,6 +495,7 @@ noncomputable def shedHessianApprox {M n : ℕ} [NeZero n]
     (shedEEPCount I d t)
 
 /-- Average tail parameter $\bar{\rho}_t$ at iteration `t` of SHED. -/
+@[expose]
 noncomputable def shedRhoBar {M n : ℕ} [NeZero n]
     {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
     (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ) (d : ℕ → Fin M → ℕ)
@@ -496,6 +506,7 @@ noncomputable def shedRhoBar {M n : ℕ} [NeZero n]
 
 /-- Average smallest local eigenvalue $\bar{\lambda}_{n, t}$ of the outdated Hessians at
 iteration `t` of SHED. -/
+@[expose]
 noncomputable def shedMinEigBar {M n : ℕ} [NeZero n]
     {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
     (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ) (d : ℕ → Fin M → ℕ)
@@ -504,6 +515,7 @@ noncomputable def shedMinEigBar {M n : ℕ} [NeZero n]
   cvxMinEigBar (fun i ↦ hessianMat (f i) θk) (fun i ↦ (hf i).posDef_hessianMat θk)
 
 /-- Accepted Armijo backtracking step size $\eta_t$ at iteration `t` of SHED. -/
+@[expose]
 noncomputable def shedStepSize {M n : ℕ} [NeZero n]
     {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
     (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ) (d : ℕ → Fin M → ℕ)

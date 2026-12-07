@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -46,18 +46,18 @@ predicative Bishop-Cheng measure theory*.
 
 ## Source correspondence
 
-`main.tex` (Section 3, lines 1174–1245, 1292–1297):
-- Preliminaries on subsets (lines 1192–1193): `BishopSubset`, `SubsetEmbedding`, `inter`, `union`.
-- `\label{def: partialfunction}` (lines 1197–1243): `PartialFun`, `PartialFun.IsTotal`,
-  `PartialFunLE`, `PartialFun.LE`, `PartialFun.Equiv`, `StronglyExtPartialFun`.
-- Lines 1292–1297: `subsetEmbedding_isStronglyExtensional`.
+`PetrakisZeuner.tex` (Section 3, lines 1118–1164, 1208–1215):
+- Preliminaries on subsets (lines 1118–1123): `BishopSubset`, `SubsetEmbedding`, `inter`, `union`.
+- Definition 3.1 (lines 1128–1164): `PartialFun`, `PartialFun.IsTotal`, `PartialFunLE`,
+  `PartialFun.LE`, `PartialFun.Equiv`, `StronglyExtPartialFun`.
+- Lines 1208–1215: `subsetEmbedding_isStronglyExtensional`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -78,7 +78,7 @@ class Inequality (X : Type u) [Setoid X] where
   respects' : ∀ {x x' y y' : X}, x ≈ x' → y ≈ y' → (x, y) ∈ rel → (x', y') ∈ rel
 
 /-- The inequality relation `x ≢ y` induced by `[Inequality X]`. -/
-def Neq {X : Type u} [Setoid X] [Inequality X] (x y : X) : Prop := (x, y) ∈ Inequality.rel
+@[expose] def Neq {X : Type u} [Setoid X] [Inequality X] (x y : X) : Prop := (x, y) ∈ Inequality.rel
 
 /-- Notation `x ≢ y` for the Bishop setoid inequality `Neq x y`. -/
 scoped infix:50 " ≢ " => Neq
@@ -124,13 +124,13 @@ lemma isTight_of_isDiscrete [IsDiscrete X] : IsTight X :=
 end NeqLemmas
 
 /-- The equality setoid on an arbitrary type `α`. -/
-@[instance_reducible] def eqSetoid (α : Type u) : Setoid α := ⟨(· = ·), eq_equivalence⟩
+@[expose, instance_reducible] def eqSetoid (α : Type u) : Setoid α := ⟨(· = ·), eq_equivalence⟩
 
 /-- Characterization of equivalence in `eqSetoid α`. -/
 @[grind =] lemma eqSetoid_r {α : Type u} (x y : α) : (eqSetoid α).r x y ↔ x = y := Iff.rfl
 
 /-- The standard inequality `x ≠ y` on `(α, eqSetoid α)`. -/
-@[instance_reducible] def neInequality (α : Type u) : @Inequality α (eqSetoid α) :=
+@[expose, instance_reducible] def neInequality (α : Type u) : @Inequality α (eqSetoid α) :=
   @Inequality.mk α (eqSetoid α) { p : α × α | p.1 ≠ p.2 }
     (fun h ↦ h.symm) (fun h hne ↦ hne h) (fun hx hy h ↦ hx ▸ hy ▸ h)
 
@@ -175,7 +175,7 @@ structure SetoidHom (X : Type u) (Y : Type w) [Setoid X] [Setoid Y] where
 namespace SetoidHom
 
 /-- The identity setoid homomorphism on `X`. -/
-protected def id (X : Type u) [Setoid X] : SetoidHom X X := ⟨fun x ↦ x, fun h ↦ h⟩
+@[expose] protected def id (X : Type u) [Setoid X] : SetoidHom X X := ⟨fun x ↦ x, fun h ↦ h⟩
 
 section Basic
 variable {X : Type u} {Y : Type v} {Z : Type w} [Setoid X] [Setoid Y] [Setoid Z]
@@ -193,7 +193,7 @@ instance instFunLike : FunLike (SetoidHom X Y) X Y where
 /-- Evaluation of the identity setoid homomorphism. -/
 @[simp, grind =] lemma id_apply (x : X) : SetoidHom.id X x = x := rfl
 /-- Composition of two setoid homomorphisms. -/
-protected def comp (g : SetoidHom Y Z) (f : SetoidHom X Y) : SetoidHom X Z :=
+@[expose] protected def comp (g : SetoidHom Y Z) (f : SetoidHom X Y) : SetoidHom X Z :=
   ⟨fun x ↦ g (f x), fun h ↦ g.map_equiv (f.map_equiv h)⟩
 /-- Evaluation of a composite setoid homomorphism. -/
 @[simp, grind =] lemma comp_apply (g : SetoidHom Y Z) (f : SetoidHom X Y) (x : X) :
@@ -210,7 +210,7 @@ lemma comp_assoc {W : Type*} [Setoid W]
 end Basic
 
 /-- Strong extensionality of a setoid homomorphism: `f x ≢ f y` implies `x ≢ y`. -/
-def IsStronglyExtensional {X : Type u} {Y : Type w} [Setoid X] [Setoid Y]
+@[expose] def IsStronglyExtensional {X : Type u} {Y : Type w} [Setoid X] [Setoid Y]
     [Inequality X] [Inequality Y] (f : SetoidHom X Y) : Prop :=
   ∀ {x y : X}, f x ≢ f y → x ≢ y
 
@@ -255,7 +255,7 @@ instance instSetoidCarrier {X : Type u} [Setoid X] (A : BishopSubset.{u, v} X) :
     Setoid A.Carrier := A.setoid
 
 /-- The canonical inequality on a `BishopSubset X` induced by an inequality on `X`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def canonicalInequality {X : Type u} [Setoid X] [Inequality X]
     (A : BishopSubset.{u, v} X) : Inequality A.Carrier where
   rel := { p : A.Carrier × A.Carrier | A.toFun p.1 ≢ A.toFun p.2 }
@@ -268,11 +268,11 @@ instance instInequalityCarrier {X : Type u} [Setoid X] [Inequality X]
     (A : BishopSubset.{u, v} X) : Inequality A.Carrier := A.canonicalInequality
 
 /-- The full subset `(X, id)` of `X`. -/
-def univ (X : Type u) [Setoid X] : BishopSubset.{u, u} X :=
+@[expose] def univ (X : Type u) [Setoid X] : BishopSubset.{u, u} X :=
   ⟨X, inferInstance, fun x ↦ x, fun h ↦ h, fun h ↦ h⟩
 
 /-- The empty subset of `X`. -/
-def empty (X : Type u) [Setoid X] : BishopSubset.{u, 0} X :=
+@[expose] def empty (X : Type u) [Setoid X] : BishopSubset.{u, 0} X :=
   ⟨PEmpty, ⟨fun _ _ ↦ True, ⟨fun _ ↦ trivial, fun h ↦ h, fun h _ ↦ h⟩⟩,
     PEmpty.elim, fun {a} ↦ PEmpty.elim a, fun {a} ↦ PEmpty.elim a⟩
 
@@ -286,14 +286,15 @@ variable {X : Type u} [Setoid X]
 @[grind =] lemma neq_iff [Inequality X] (A : BishopSubset.{u, v} X) (a b : A.Carrier) :
     (a ≢ b) ↔ A.toFun a ≢ A.toFun b := Iff.rfl
 /-- The embedding of a `BishopSubset` as a `SetoidHom`. -/
-def toSetoidHom (A : BishopSubset.{u, v} X) : SetoidHom A.Carrier X := ⟨A.toFun, A.map_equiv⟩
+@[expose] def toSetoidHom (A : BishopSubset.{u, v} X) : SetoidHom A.Carrier X :=
+  ⟨A.toFun, A.map_equiv⟩
 /-- Evaluation of `BishopSubset.toSetoidHom`. -/
 @[simp, grind =] lemma toSetoidHom_apply (A : BishopSubset.{u, v} X) (a : A.Carrier) :
     A.toSetoidHom a = A.toFun a := rfl
 /-- Evaluation of `(BishopSubset.univ X).toFun`. -/
 @[simp, grind =] lemma univ_toFun (x : X) : (BishopSubset.univ X).toFun x = x := rfl
 /-- A subset of `X` defined by a predicate `P : X → Prop`. -/
-def ofPred (P : X → Prop) : BishopSubset.{u, u} X :=
+@[expose] def ofPred (P : X → Prop) : BishopSubset.{u, u} X :=
   ⟨{ x : X // P x }, Setoid.comap Subtype.val inferInstance, fun x ↦ x.1, fun h ↦ h, fun h ↦ h⟩
 /-- Evaluation of `(BishopSubset.ofPred P).toFun`. -/
 @[simp, grind =] lemma ofPred_toFun (P : X → Prop)
@@ -304,7 +305,7 @@ lemma exists_ofPred_equiv_iff {P : X → Prop} (hP : ∀ {x y : X}, x ≈ y → 
   ⟨fun ⟨a, ha⟩ ↦ hP ha (show { y : X // P y } from a).2,
    fun hx ↦ ⟨(⟨x, hx⟩ : { y : X // P y }), Setoid.refl x⟩⟩
 /-- The intersection of two Bishop subsets `A` and `B` of `X`. -/
-def inter (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) :
+@[expose] def inter (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) :
     BishopSubset.{u, max v₁ v₂} X :=
   ⟨{ p : A.Carrier × B.Carrier // A.toFun p.1 ≈ B.toFun p.2 },
     Setoid.comap (fun p ↦ A.toFun p.1.1) inferInstance, fun p ↦ A.toFun p.1.1,
@@ -313,12 +314,12 @@ def inter (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) :
 @[simp, grind =] lemma inter_toFun (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X)
     (p : (A.inter B).Carrier) : (A.inter B).toFun p = A.toFun p.1.1 := rfl
 /-- The underlying map for `A.union B`. -/
-def unionToFun (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) :
+@[expose] def unionToFun (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) :
     A.Carrier ⊕ B.Carrier → X
   | Sum.inl a => A.toFun a
   | Sum.inr b => B.toFun b
 /-- The union of two Bishop subsets `A` and `B` of `X`. -/
-def union (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) :
+@[expose] def union (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) :
     BishopSubset.{u, max v₁ v₂} X :=
   ⟨A.Carrier ⊕ B.Carrier, Setoid.comap (unionToFun A B) inferInstance,
     unionToFun A B, fun h ↦ h, fun h ↦ h⟩
@@ -366,7 +367,7 @@ lemma inj_of_equiv (e : SubsetEmbedding A B) {a₁ a₂ : A.Carrier} (h : e a₁
   A.inj_of_equiv
     (Setoid.trans (Setoid.symm (e.comm a₁)) (Setoid.trans (B.map_equiv h) (e.comm a₂)))
 /-- View a `SubsetEmbedding` as a `SetoidHom`. -/
-def toSetoidHom (e : SubsetEmbedding A B) : SetoidHom A.Carrier B.Carrier :=
+@[expose] def toSetoidHom (e : SubsetEmbedding A B) : SetoidHom A.Carrier B.Carrier :=
   ⟨e, fun h ↦ e.map_equiv h⟩
 /-- Evaluation of `SubsetEmbedding.toSetoidHom`. -/
 @[simp, grind =] lemma toSetoidHom_apply (e : SubsetEmbedding A B) (a : A.Carrier) :
@@ -377,13 +378,14 @@ lemma toSetoidHom_isStronglyExtensional [Inequality X] (e : SubsetEmbedding A B)
   fun {a₁ a₂} h ↦
     (A.neq_iff a₁ a₂).mpr (neq_respects (e.comm a₁) (e.comm a₂) ((B.neq_iff (e a₁) (e a₂)).mp h))
 /-- Identity subset embedding `A ⊆ A`. -/
-protected def id (A : BishopSubset.{u, v} X) : SubsetEmbedding A A :=
+@[expose] protected def id (A : BishopSubset.{u, v} X) : SubsetEmbedding A A :=
   ⟨fun a ↦ a, fun a ↦ Setoid.refl (A.toFun a)⟩
 /-- Evaluation of the identity `SubsetEmbedding`. -/
 @[simp, grind =] lemma id_apply (A : BishopSubset.{u, v} X) (a : A.Carrier) :
     SubsetEmbedding.id A a = a := rfl
 /-- Composition of subset embeddings `A ⊆ B` and `B ⊆ C`. -/
-protected def comp (g : SubsetEmbedding B C) (f : SubsetEmbedding A B) : SubsetEmbedding A C :=
+@[expose] protected def comp (g : SubsetEmbedding B C) (f : SubsetEmbedding A B) :
+    SubsetEmbedding A C :=
   ⟨fun a ↦ g (f a), fun a ↦ Setoid.trans (g.comm (f a)) (f.comm a)⟩
 /-- Evaluation of a composite `SubsetEmbedding`. -/
 @[simp, grind =] lemma comp_apply (g : SubsetEmbedding B C) (f : SubsetEmbedding A B)
@@ -398,12 +400,12 @@ lemma subsetEmbedding_isStronglyExtensional {X : Type u} [Setoid X] [Inequality 
   e.toSetoidHom_isStronglyExtensional h
 
 /-- Subset inclusion `A ⊆ B` as existence of a `SubsetEmbedding A B`. -/
-def SubsetLE {X : Type u} [Setoid X]
+@[expose] def SubsetLE {X : Type u} [Setoid X]
     (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) : Prop :=
   Nonempty (SubsetEmbedding A B)
 
 /-- Subset equality `A =_{P(X)} B` as mutual subset inclusion. -/
-def SubsetEquiv {X : Type u} [Setoid X]
+@[expose] def SubsetEquiv {X : Type u} [Setoid X]
     (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) : Prop :=
   SubsetLE A B ∧ SubsetLE B A
 
@@ -521,10 +523,10 @@ variable {X : Type u} {Y : Type w} [Setoid X] [Setoid Y]
   {h : PartialFun.{u, v₃, w} X Y}
 
 /-- Identity witness `f ≤ f`. -/
-protected def id (f : PartialFun.{u, v, w} X Y) : PartialFunLE f f :=
+@[expose] protected def id (f : PartialFun.{u, v, w} X Y) : PartialFunLE f f :=
   ⟨SubsetEmbedding.id f.dom, fun a ↦ Setoid.refl (f.toFun a)⟩
 /-- Composition of subfunction witnesses `f ≤ g` and `g ≤ h`. -/
-protected def comp (ψ : PartialFunLE g h) (φ : PartialFunLE f g) : PartialFunLE f h :=
+@[expose] protected def comp (ψ : PartialFunLE g h) (φ : PartialFunLE f g) : PartialFunLE f h :=
   ⟨ψ.emb.comp φ.emb, fun a ↦ Setoid.trans (ψ.comm (φ.emb a)) (φ.comm a)⟩
 
 end PartialFunLE
@@ -535,15 +537,17 @@ section Order
 variable {X : Type u} {Y : Type w} [Setoid X] [Setoid Y]
 
 /-- A partial function is *total* if its domain is equivalent to `BishopSubset.univ X`. -/
+@[expose]
 def IsTotal (f : PartialFun.{u, v, w} X Y) : Prop := SubsetEquiv (BishopSubset.univ X) f.dom
 /-- Simplified characterization of totality of a partial function. -/
 lemma isTotal_iff (f : PartialFun.{u, v, w} X Y) :
     f.IsTotal ↔ SubsetLE (BishopSubset.univ X) f.dom :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, subsetLE_univ f.dom⟩⟩
 /-- Subfunction relation `f ≤ g` between partial functions from `X` to `Y`. -/
-protected def LE (f : PartialFun.{u, v₁, w} X Y) (g : PartialFun.{u, v₂, w} X Y) : Prop :=
+@[expose] protected def LE (f : PartialFun.{u, v₁, w} X Y) (g : PartialFun.{u, v₂, w} X Y) : Prop :=
   Nonempty (PartialFunLE f g)
 /-- Equality `f =_{F(X,Y)} g` on partial functions as mutual subfunction inclusion. -/
+@[expose]
 protected def Equiv (f : PartialFun.{u, v₁, w} X Y) (g : PartialFun.{u, v₂, w} X Y) : Prop :=
   PartialFun.LE f g ∧ PartialFun.LE g f
 
@@ -586,7 +590,7 @@ instance instSetoidPartialFun : Setoid (PartialFun.{u, v, w} X Y) where
 @[grind =] lemma setoid_equiv_iff (f₁ f₂ : PartialFun.{u, v, w} X Y) :
     (f₁ ≈ f₂) ↔ PartialFun.Equiv f₁ f₂ := Iff.rfl
 /-- View a total `SetoidHom X Y` as a partial function on `BishopSubset.univ X`. -/
-def ofSetoidHom (f : SetoidHom X Y) : PartialFun.{u, u, w} X Y :=
+@[expose] def ofSetoidHom (f : SetoidHom X Y) : PartialFun.{u, u, w} X Y :=
   ⟨BishopSubset.univ X, f, fun h ↦ f.map_equiv h⟩
 /-- Evaluation of `PartialFun.ofSetoidHom`. -/
 @[simp, grind =] lemma ofSetoidHom_toFun (f : SetoidHom X Y) (x : X) :
@@ -602,7 +606,7 @@ variable {X : Type u} {Y : Type w} [Setoid X] [Setoid Y] [Inequality X] [Inequal
 
 /-- Strong extensionality of a partial function: `f.toFun a ≢ f.toFun b` implies
 `f.dom.toFun a ≢ f.dom.toFun b`. -/
-def IsStronglyExtensional (f : PartialFun.{u, v, w} X Y) : Prop :=
+@[expose] def IsStronglyExtensional (f : PartialFun.{u, v, w} X Y) : Prop :=
   ∀ {a b : f.dom.Carrier}, f.toFun a ≢ f.toFun b → f.dom.toFun a ≢ f.dom.toFun b
 /-- Unfolding lemma for `PartialFun.IsStronglyExtensional`. -/
 lemma isStronglyExtensional_iff (f : PartialFun.{u, v, w} X Y) :

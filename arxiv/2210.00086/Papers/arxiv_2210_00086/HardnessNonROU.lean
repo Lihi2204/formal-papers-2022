@@ -64,7 +64,7 @@ theorem lenstraSeparationConstant_def (α : AlgebraicClosure ℚ) (s : ℕ) :
       Nat.ceil (3 * (Real.log 2 + 2 * Real.log (s : ℝ)) /
         NumberField.voutierSimpleLowerBound (minpoly ℚ α).natDegree) := rfl
 
-theorem voutierSimpleLowerBound_minpoly_pos (α : AlgebraicClosure ℚ) :
+private lemma voutierSimpleLowerBound_minpoly_pos (α : AlgebraicClosure ℚ) :
     0 < NumberField.voutierSimpleLowerBound (minpoly ℚ α).natDegree :=
   NumberField.voutierSimpleLowerBound_pos (minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral α))
 

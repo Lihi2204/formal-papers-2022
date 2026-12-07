@@ -1,8 +1,10 @@
-# The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs (`arXiv:2201.04884v2`)
+# The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs (`arXiv:2201.04884v1`)
 
-Lean 4 formalization of Sinan Hu and Yuejian Peng, *The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs* (`arXiv:2201.04884v2`, published in *Graphs and Combinatorics*, 2023, DOI `10.1007/s00373-023-02625-z`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All definitions, lemmas, propositions, theorems, and corollaries from `HSNPYJ.tex` (`arXiv:2201.04884v2`) are formalized and proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Three repairable condition omissions/sign typos in Section 4 (`Theorem 4.1`, `Section 4 Disconnected Ramsey Goodness`, and `Corollary 4.4`) are accompanied by formal counterexamples on concrete graphs and sharp repaired theorems (see `## Formalization Notes`).
+Lean 4 formalization of Sinan Hu and Yuejian Peng, *The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs* (`arXiv:2201.04884v1`, published in *Graphs and Combinatorics*, 2023, DOI `10.1007/s00373-023-02625-z`).
+
+All definitions, lemmas, propositions, theorems, and corollaries from `HSNPYJ.tex` (`arXiv:2201.04884v1`) are formalized and proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Three repairable condition omissions/sign typos in Section 4 (`Theorem 4.1`, `Section 4 Disconnected Ramsey Goodness`, and `Corollary 4.4`) are accompanied by formal counterexamples on concrete graphs and sharp repaired theorems (see `## Formalization Notes`).
 
 ## Module Overview
 
@@ -22,7 +24,7 @@ All definitions, lemmas, propositions, theorems, and corollaries from `HSNPYJ.te
 
 ## Source Correspondence
 
-| Source Item (`HSNPYJ.tex`, `arXiv:2201.04884v2`) | Lean Declaration(s) | Status |
+| Source Item (`HSNPYJ.tex`, `arXiv:2201.04884v1`) | Lean Declaration(s) | Status |
 | :--- | :--- | :--- |
 | Theorem 1.1 (`\label{Burr}`, lines 131–134) | `Papers.arxiv_2201_04884.burr_le_edgeRamseyNumber₂`, `SimpleGraph.Connected.burr_le_edgeRamseyNumber₂` | Faithful |
 | Theorem 1.2 (`\label{Tn}`, lines 156–158, 416–424) | `Papers.arxiv_2201_04884.edgeRamseyNumber₂_cliqueUnion_two_of_isTree`, `Papers.arxiv_2201_04884.isRamseyGood_cliqueUnion_two_of_isTree` | Faithful |
@@ -44,7 +46,7 @@ All definitions, lemmas, propositions, theorems, and corollaries from `HSNPYJ.te
 
 ## Formalization Notes
 
-Three statements in Section 4 of `HSNPYJ.tex` (`arXiv:2201.04884v2`) omit side conditions or contain a sign reversal in the preprint text. Each is formalized with both a concrete counterexample to the literal statement and a sharp repaired theorem:
+Three statements in Section 4 of `HSNPYJ.tex` (`arXiv:2201.04884v1`) omit side conditions or contain a sign reversal in the preprint text. Each is formalized with both a concrete counterexample to the literal statement and a sharp repaired theorem:
 
 1. **Gould–Jacobson lower bound (Theorem 4.1 `\label{GJ}`, `HSNPYJ.tex:537-543`):**
    - *Source discrepancy:* The lower bound $p \le R(\mathcal{F}, H)$ is stated without the threshold hypothesis $s(H) \le j_0$ (which appears in Gould and Jacobson, *Journal of Graph Theory* **6** (1982), 413–417, Theorem 1). Even under the standing assumption that neither graph has isolated vertices (`HSNPYJ.tex:126`), taking $\mathcal{F} = 4 K_2$ ($j_0 = 2$) and $H = S_{2,2}$ (the double star on $6$ vertices, which has $\chi(S_{2,2}) = 2$, $s(S_{2,2}) = 3 > 2$, and no isolated vertices) gives $p(4 K_2, S_{2,2}) = 10$ whereas $R(4 K_2, S_{2,2}) \le 9$.
@@ -63,7 +65,7 @@ Three statements in Section 4 of `HSNPYJ.tex` (`arXiv:2201.04884v2`) omit side c
 - **Title**: *The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs*
 - **Author(s)**: Sinan Hu, Yuejian Peng
 - **Copyright**: Copyright © 2022 Sinan Hu, Yuejian Peng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.04884 (`arXiv:2201.04884v2`); published in *Graphs and Combinatorics* (2023), DOI: https://doi.org/10.1007/s00373-023-02625-z
+- **Source**: https://arxiv.org/abs/2201.04884 (`arXiv:2201.04884v1`); published in *Graphs and Combinatorics* (2023), DOI: https://doi.org/10.1007/s00373-023-02625-z
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

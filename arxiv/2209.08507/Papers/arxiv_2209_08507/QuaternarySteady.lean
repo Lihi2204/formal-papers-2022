@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Dębski, Jarosław Grytczuk,
-   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507,
-   https://arxiv.org/abs/2209.08507, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507v1,
+   https://arxiv.org/abs/2209.08507v1, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Data.Set.Finite.Basic
 # Steady Words Over a 4-Letter Alphabet
 
 This module formalizes Section 2.1 of Michał Dębski, Jarosław Grytczuk, and Bartłomiej Pawlik,
-*"Extensions and reductions of square-free words"* (`arXiv:2209.08507`), under standard Lean
+*"Extensions and reductions of square-free words"* (`arXiv:2209.08507v1`), under standard Lean
 axioms.
 
 Using Pansiot's `(7 / 5)⁺`-freeness (`PaperLib.Combinatorics.Words.Pansiot`) and the resulting
@@ -42,7 +42,7 @@ every length over any alphabet of cardinality at least `4`.
 
 ## Source correspondence
 
-Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507`),
+Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507v1`),
 Section 2.1 ("Steady words over a 4-letter alphabet", lines 130–149):
 * Lines 140–142: `List.IsStrictPowerFreeWord.hasSeparationProperty_of_lt` (in
   `PaperLib.Combinatorics.Words.SquareFreeAvoidance`) and
@@ -212,14 +212,14 @@ theorem IsSteady.of_hasSeparationProperty {w : List α} (hw : w.HasSeparationPro
             simp at hlt'
             omega
 
-/-- **Theorem 1 (`\label{Theorem Steady 4}`, finite-length form)**: over `Fin 4`, there exists
+/-- **Theorem 1 (Section 2.1, finite-length form)**: over `Fin 4`, there exists
 a steady word of every length `n : ℕ`. -/
 theorem exists_isSteady_length_fin4 (n : ℕ) :
     ∃ w : List (Fin 4), w.length = n ∧ IsSteady w := by
   obtain ⟨w, hwlen, hwsep⟩ := List.exists_hasSeparationProperty_fin4 n
   exact ⟨w, hwlen, IsSteady.of_hasSeparationProperty hwsep⟩
 
-/-- **Theorem 1 (`\label{Theorem Steady 4}`, set-infinitude form)**: there are infinitely many
+/-- **Theorem 1 (Section 2.1, set-infinitude form)**: there are infinitely many
 steady words over `Fin 4`. -/
 theorem infinite_isSteady_fin4 : {w : List (Fin 4) | IsSteady w}.Infinite := by
   let f : ℕ → List (Fin 4) := fun n ↦ (exists_isSteady_length_fin4 n).choose
@@ -230,7 +230,7 @@ theorem infinite_isSteady_fin4 : {w : List (Fin 4) | IsSteady w}.Infinite := by
   exact Set.infinite_of_injective_forall_mem hf_inj
     fun n ↦ (exists_isSteady_length_fin4 n).choose_spec.2
 
-/-- **Theorem 1 (`\label{Theorem Steady 4}`, arbitrary alphabet form)**: over any alphabet `α`
+/-- **Theorem 1 (Section 2.1, arbitrary alphabet form)**: over any alphabet `α`
 with `4 ≤ ENat.card α`, there exists a steady word of every length `n : ℕ`. -/
 theorem exists_isSteady_length_of_four_le_card {α : Type*} (hα : 4 ≤ ENat.card α) (n : ℕ) :
     ∃ w : List α, w.length = n ∧ IsSteady w := by

@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2208.13445v2`: Affinely Adjustable Robust Linear Complementarity and Mixed-Integer Linear Feasibility Problems
+# Formalization of `arXiv:2208.13445v3`: Affinely Adjustable Robust Linear Complementarity and Mixed-Integer Linear Feasibility Problems
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On the Relation Between Affinely Adjustable Robust Linear Complementarity and Mixed-Integer Linear Feasibility Problems*
 - **Authors**: Christian Biefel, Martin Schmidt
 - **Copyright**: Copyright © 2022 Christian Biefel and Martin Schmidt (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2208.13445](https://arxiv.org/abs/2208.13445) (`arXiv:2208.13445v2`, submitted 2022-08-29, v2 updated 2023-11-01)
+- **Source**: [https://arxiv.org/abs/2208.13445](https://arxiv.org/abs/2208.13445) (`arXiv:2208.13445v3`, submitted 2022-08-29, v2 updated 2023-11-01)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original paper is provided without warranties of any kind, as set forth in Section 5 (*Disclaimer of Warranties and Limitation of Liability*) of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2208_13445/` and `Papers/arxiv_2208_13445.lean`, together with this `README.md` and [Formalization Notes](#formalization-notes), are an AI-generated formalization adapted from `arXiv:2208.13445v2` by translating and formalizing the mathematical definitions, statements, examples, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2208_13445/` and `Papers/arxiv_2208_13445.lean`, together with this `README.md` and [Formalization Notes](#formalization-notes), are an AI-generated formalization adapted from `arXiv:2208.13445v3` by translating and formalizing the mathematical definitions, statements, examples, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes `arXiv:2208.13445v2` in **standard Lean axioms** (`propext`, `Classical.choice`, and `Quot.sound` only, with zero external `megatheorem` axioms, zero open-conjecture assumptions, and zero `sorry`s), exported via the umbrella module [`Papers/arxiv_2208_13445.lean`](Papers/arxiv_2208_13445/) (`Papers.arxiv_2208_13445`):
+This directory formalizes `arXiv:2208.13445v3` in **standard Lean axioms** (`propext`, `Classical.choice`, and `Quot.sound` only, with zero external `megatheorem` axioms, zero open-conjecture assumptions, and zero `sorry`s), exported via the umbrella module [`Papers/arxiv_2208_13445.lean`](Papers/arxiv_2208_13445/) (`Papers.arxiv_2208_13445`):
 
 - **Sections 1–2** (`introduction.tex`, `problem-statement.tex`): deterministic linear complementarity problems $\mathrm{LCP}(q, M)$, affinely adjustable robust linear complementarity problems $\mathrm{AAR\text{-}LCP}(q, M, T, \mathcal{U})$ with affine decision rules $z(u) = D u + r$, non-adjustable here-and-now prefix rows $D_{[h], \cdot} = 0$, index-set subvectors and submatrices, relative-interior ray perturbations under $0 \in \mathrm{relint}(\mathcal{U})$, and polyhedral linear-programming duality.
 - **Section 3** (`main-results.tex`):
@@ -30,7 +32,7 @@ Algorithmic polynomial-time computability remarks in Section 3 (Remark 1) and Su
 
 | Module | Source Coverage | Summary |
 | :--- | :--- | :--- |
-| [`Papers/arxiv_2208_13445.lean`](Papers/arxiv_2208_13445/) | Paper umbrella | Re-exports all five modules of `arXiv:2208.13445v2` |
+| [`Papers/arxiv_2208_13445.lean`](Papers/arxiv_2208_13445/) | Paper umbrella | Re-exports all five modules of `arXiv:2208.13445v3` |
 | [`Defs.lean`](Papers/arxiv_2208_13445/Defs.lean) | Sections 1–2 (`introduction.tex`, `problem-statement.tex`) | Deterministic LCPs, affine decision rules, AAR-LCPs, here-and-now rows, submatrices, `intrinsicInterior` rays, polyhedral LP duality |
 | [`MainResults.lean`](Papers/arxiv_2208_13445/MainResults.lean) | Section 3 (`main-results.tex`) | Theorem 1, Theorem 2 (`IsAARLCPMILPFeasible`, `aarLCPBigM`), Remark 1 ($\mathrm{lin}(\mathcal{U}) = \ker \Phi$), Example 1, box specialization |
 | [`PosSemidef.lean`](Papers/arxiv_2208_13445/PosSemidef.lean) | Subsection 4.1 (`remarks.tex`, lines 9–58) | Positive semidefinite / monotone $M$, $\mathcal{P}$, repaired Theorem 1 replacement & counterexample, binary-free LP reduction, polyhedral $\mathrm{SOL}(q, M)$, QP & $n$-LP characterizations |
@@ -41,7 +43,7 @@ Supporting general linear-complementarity, matrix-submatrix, LP-duality, and bin
 
 ## Source-to-Lean Traceability
 
-| Source Item (`arXiv:2208.13445v2`) | Lean Module | Key Declarations |
+| Source Item (`arXiv:2208.13445v3`) | Lean Module | Key Declarations |
 | :--- | :--- | :--- |
 | Deterministic LCP (1)–(2) (`introduction.tex`) | `Defs.lean` | `Papers.arxiv_2208_13445.lcpSolSet`, `Papers.arxiv_2208_13445.mem_lcpSolSet_iff_dotProduct` |
 | AAR-LCP (4), here-and-now rows, submatrix notation (`problem-statement.tex`) | `Defs.lean` | `Papers.arxiv_2208_13445.affineDecisionRule`, `Papers.arxiv_2208_13445.IsAARLCPSolution`, `Papers.arxiv_2208_13445.isAARLCPSolution_iff_explicit`, `Papers.arxiv_2208_13445.HasFixedFirstRows`, `Papers.arxiv_2208_13445.subvec`, `Papers.arxiv_2208_13445.rowSubmatrix`, `Papers.arxiv_2208_13445.submat`, `Matrix.principalSubmatrix` |
@@ -66,7 +68,7 @@ lake env .lake/build/bin/module-system Papers.arxiv_2208_13445
 
 ### 1. Inactive-Coordinate Condition $r_{[n] \setminus \mathcal{P}} = 0$ When Replacing $I$ by $\mathcal{P}$ (`remarks.tex`, Subsection 4.1, lines 37–38)
 
-- **Compiled source location (`arXiv:2208.13445v2`)**: Section 4, Subsection 4.1 (*Positive Semidefinite $M$*), `remarks.tex`, lines 37–38.
+- **Compiled source location (`arXiv:2208.13445v3`)**: Section 4, Subsection 4.1 (*Positive Semidefinite $M$*), `remarks.tex`, lines 37–38.
 - **Source statement**: After defining $\mathcal{P} = \{i \in [n] : \exists z \in \mathrm{SOL}(q, M)\text{ with } z_i > 0\}$ and showing that every nominal solution $r \in \mathrm{SOL}(q, M)$ satisfies $M_{\mathcal{P}, \cdot} r + q_{\mathcal{P}} = 0$ and every affinely adjustable robust (AAR) solution satisfies $M_{\mathcal{P}, \cdot} D u + T_{\mathcal{P}, \cdot} u = 0$ for all $u \in \mathcal{U}$, Subsection 4.1 remarks:
   > *"Thus, the set $I$ in Theorem 1 can be replaced by $\mathcal{P}$ and the MILP (7) can be simplified to an LP as we do not need the binary variables anymore."*
 - **Statement discrepancy**: In Theorem 1, the index set $I = \{i \in [n] : r_i > 0\}$ depends on the candidate nominal vector $r$, so any nonnegative vector $r \ge 0$ (which follows from $D u + r \ge 0$ at $0 \in \mathcal{U}$) automatically satisfies $r_{[n] \setminus I} = 0$. Because $\mathcal{P}$ depends only on $(q, M)$ and not on the candidate vector $r$, replacing $I$ directly by $\mathcal{P}$ in the biconditional of Theorem 1 without also requiring $r_{[n] \setminus \mathcal{P}} = 0$ (or $r \in \mathrm{SOL}(q, M)$) allows strictly positive entries $r_i > 0$ at inactive indices $i \notin \mathcal{P}$ where $(M z(u) + q + T u)_i > 0$, violating complementarity. Note that in MILP (7), fixing the binary variables to the indicator of $\mathcal{P}$ ($x_i = 1$ for $i \in \mathcal{P}$ and $x_i = 0$ for $i \notin \mathcal{P}$) retains constraint (7b) ($r_i \le b x_i$), which enforces $r_i = 0$ for all $i \notin \mathcal{P}$; consequently, the binary-free LP simplification of MILP (7) stated in Subsection 4.1 holds without modification (`Papers.arxiv_2208_13445.isAARLCPSolution_and_hasFixedFirstRows_iff_psdLP`).

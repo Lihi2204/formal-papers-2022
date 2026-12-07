@@ -18,7 +18,7 @@ public import Mathlib.Topology.MetricSpace.Contracting
 /-!
 # Convergence Analysis of Space-Time Domain Decomposition 4D-Var
 
-Standard Lean axioms Lean 4 formalization of Section 5 (`\label{convergenza}`) of Luisa D'Amore,
+Lean 4 formalization under standard Lean axioms of Section 5 (Proposition 5.1) of Luisa D'Amore,
 Emil Constantinescu, and Luisa Carracciuolo, *A scalable space-time domain decomposition approach
 for solving large-scale nonlinear regularized inverse ill-posed problems in 4D variational data
 assimilation* (`DD4DVARrevisedversion2021.tex`, lines 1043–1092).
@@ -30,39 +30,39 @@ the diagonal inner/outer schedule `r = id`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2205.06649».ddOuterApprox`,
-  `Papers.«arxiv-2205.06649».ddOuterApprox_def`,
-  `Papers.«arxiv-2205.06649».ddOuterApprox_apply`: outer-loop incremental update
+- `Papers.arxiv_2205_06649.ddOuterApprox`,
+  `Papers.arxiv_2205_06649.ddOuterApprox_def`,
+  `Papers.arxiv_2205_06649.ddOuterApprox_apply`: outer-loop incremental update
   $u_{j,i}^l = u_{j,i}^{M, l+1} + (u_{j,i}^{\mathrm{ASM}, r(l)} - u_{j,i}^{M, l})$.
-- `Papers.«arxiv-2205.06649».ddError`, `Papers.«arxiv-2205.06649».ddError_def`,
-  `Papers.«arxiv-2205.06649».ddError_apply`: normed outer-loop approximation error
+- `Papers.arxiv_2205_06649.ddError`, `Papers.arxiv_2205_06649.ddError_def`,
+  `Papers.arxiv_2205_06649.ddError_apply`: normed outer-loop approximation error
   $\|u^\ast - u_{\mathrm{approx}}(l)\|$.
-- `Papers.«arxiv-2205.06649».tendsto_model_step_sub_zero_of_tendsto`,
-  `Papers.«arxiv-2205.06649».exists_norm_model_step_sub_le`: consecutive step-difference decay
+- `Papers.arxiv_2205_06649.tendsto_model_step_sub_zero_of_tendsto`,
+  `Papers.arxiv_2205_06649.exists_norm_model_step_sub_le`: consecutive step-difference decay
   $\|u_M(l+1) - u_M(l)\| \to 0$ and strictly positive threshold bound (`0 < N`) derived from
   convergence of $u_M$.
-- `Papers.«arxiv-2205.06649».ddError_le_asm_add_model`,
-  `Papers.«arxiv-2205.06649».exists_ddError_le_asm_add`: triangle-inequality splitting of
-  `Papers.«arxiv-2205.06649».ddError` into the inner-loop ASM residual and the consecutive
+- `Papers.arxiv_2205_06649.ddError_le_asm_add_model`,
+  `Papers.arxiv_2205_06649.exists_ddError_le_asm_add`: triangle-inequality splitting of
+  `Papers.arxiv_2205_06649.ddError` into the inner-loop ASM residual and the consecutive
   forward-model step increment.
-- `Papers.«arxiv-2205.06649».asm_increment_convergence`,
-  `Papers.«arxiv-2205.06649».tendsto_ddError_ddOuterApprox`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_eps`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_of_contractingWith`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_subdomain`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_subdomain_eps`: repaired general
-  convergence of `Papers.«arxiv-2205.06649».ddOuterApprox` and decay of
-  `Papers.«arxiv-2205.06649».ddError` under `Filter.Tendsto r Filter.atTop Filter.atTop`, including
+- `Papers.arxiv_2205_06649.asm_increment_convergence`,
+  `Papers.arxiv_2205_06649.tendsto_ddError_ddOuterApprox`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_eps`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_of_contractingWith`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_subdomain`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_subdomain_eps`: repaired general
+  convergence of `Papers.arxiv_2205_06649.ddOuterApprox` and decay of
+  `Papers.arxiv_2205_06649.ddError` under `Filter.Tendsto r Filter.atTop Filter.atTop`, including
   explicit Banach-contraction derivation of inner-loop ASM convergence and subdomain-indexed
   forms for fixed `(j, i)`.
-- `Papers.«arxiv-2205.06649».asm_increment_convergence_piLp_top_id`,
-  `Papers.«arxiv-2205.06649».tendsto_ddError_ddOuterApprox_piLp_top_id`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_piLp_top_id_eps`: specialization to
+- `Papers.arxiv_2205_06649.asm_increment_convergence_piLp_top_id`,
+  `Papers.arxiv_2205_06649.tendsto_ddError_ddOuterApprox_piLp_top_id`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_piLp_top_id_eps`: specialization to
   `PiLp ⊤ (fun _ : Fin n ↦ ℝ)` and `r = id`.
-- `Papers.«arxiv-2205.06649».ddOuterApprox_uncoupled_counterexample`: explicit disproof on
+- `Papers.arxiv_2205_06649.ddOuterApprox_uncoupled_counterexample`: explicit disproof on
   `PiLp ⊤ (fun _ : Fin 2 ↦ ℝ)` showing that uncoupled schedules (such as `r = fun _ ↦ 0`) falsify
   outer-loop convergence even when both `uM` and `uASM` converge.
-- `Papers.«arxiv-2205.06649».exists_ddOuterApprox_convergence_witness`: non-degenerate geometric
+- `Papers.arxiv_2205_06649.exists_ddOuterApprox_convergence_witness`: non-degenerate geometric
   convergence witness on `PiLp ⊤ (fun _ : Fin 2 ↦ ℝ)` with distinct non-zero limits
   `uLim ≠ uStar` and explicit decay rate `(5 / 2 : ℝ) * (1 / 2 : ℝ) ^ l`.
 
@@ -74,39 +74,39 @@ Read against `DD4DVARrevisedversion2021.tex`, Section 5
 - Line 1044 (`\|\cdot\| = \|\cdot\|_\infty`): modeled by `PiLp ⊤ (fun _ : Fin n ↦ ℝ)`, while all
   core theorems hold for any `[NormedAddCommGroup E]`.
 - Line 1059 (`\mathbf{u}_{j,i}^l = u_{j,i}^{M,l+1} + [u_{j,i}^{ASM,r} - u_{j,i}^{M,l}]`):
-  `Papers.«arxiv-2205.06649».ddOuterApprox`.
-- Line 1053 & Eq. `\label{pri}` (`lines 1061–1065`): `Papers.«arxiv-2205.06649».ddError`,
-  `Papers.«arxiv-2205.06649».ddError_le_asm_add_model`.
-- Eq. `\label{ipotesi1}` (`lines 1067–1070`):
-  `Papers.«arxiv-2205.06649».tendsto_model_step_sub_zero_of_tendsto`,
-  `Papers.«arxiv-2205.06649».exists_norm_model_step_sub_le`.
-- Eq. `\label{rel}` (`lines 1072–1076`): `Papers.«arxiv-2205.06649».exists_ddError_le_asm_add`.
-- Proposition `\label{convergenza}` & Eq. `\label{tesi0}` (`lines 1047–1056, 1082–1088`):
-  repaired in `Papers.«arxiv-2205.06649».asm_increment_convergence`,
-  `Papers.«arxiv-2205.06649».tendsto_ddError_ddOuterApprox`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_eps`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_subdomain`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_subdomain_eps`, and specialized in
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_piLp_top_id`,
-  `Papers.«arxiv-2205.06649».tendsto_ddError_ddOuterApprox_piLp_top_id`,
-  `Papers.«arxiv-2205.06649».asm_increment_convergence_piLp_top_id_eps`.
+  `Papers.arxiv_2205_06649.ddOuterApprox`.
+- Line 1053 & Eq. (49) (`lines 1061–1065`): `Papers.arxiv_2205_06649.ddError`,
+  `Papers.arxiv_2205_06649.ddError_le_asm_add_model`.
+- Eq. (50) (`lines 1067–1070`):
+  `Papers.arxiv_2205_06649.tendsto_model_step_sub_zero_of_tendsto`,
+  `Papers.arxiv_2205_06649.exists_norm_model_step_sub_le`.
+- Eq. (51) (`lines 1072–1076`): `Papers.arxiv_2205_06649.exists_ddError_le_asm_add`.
+- Proposition 5.1 & Eq. (48) (`lines 1047–1056, 1082–1088`):
+  repaired in `Papers.arxiv_2205_06649.asm_increment_convergence`,
+  `Papers.arxiv_2205_06649.tendsto_ddError_ddOuterApprox`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_eps`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_subdomain`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_subdomain_eps`, and specialized in
+  `Papers.arxiv_2205_06649.asm_increment_convergence_piLp_top_id`,
+  `Papers.arxiv_2205_06649.tendsto_ddError_ddOuterApprox_piLp_top_id`,
+  `Papers.arxiv_2205_06649.asm_increment_convergence_piLp_top_id_eps`.
 
 ## Formalization Notes
 
 In `DD4DVARrevisedversion2021.tex` (Section 5, `lines 1048–1088`),
-Proposition `\label{convergenza}` leaves the ASM inner-loop iteration index `r` uncoupled from the
+Proposition 5.1 leaves the ASM inner-loop iteration index `r` uncoupled from the
 outer-loop index `l` on lines 1048, 1059, 1063, 1074, and 1079–1080, before silently substituting
 `r = l` on line 1085 (where the left-hand side also misprints `u_{j,i}^{ASM,l}` for `u_{j,i}^l`,
 line 1088 swaps the arguments `M^1(\epsilon^{ASM})` and `M^2(\epsilon^{\mathcal{M}})`, and line 1088
-cites missing `\label{tesi}` instead of `\label{tesi0}`). Without coupling `r = r(l)` so that
+cites the missing label for Eq. (52) instead of Eq. (48)). Without coupling `r = r(l)` so that
 `Filter.Tendsto r Filter.atTop Filter.atTop`, the uncoupled proposition is false (e.g., for constant
 `r = 0`, `ddOuterApprox uM uASM (fun _ ↦ 0)` converges to `uASM 0` instead of `uStar`; see
-`Papers.«arxiv-2205.06649».ddOuterApprox_uncoupled_counterexample`). The repaired theorems add the
+`Papers.arxiv_2205_06649.ddOuterApprox_uncoupled_counterexample`). The repaired theorems add the
 explicit schedule divergence hypothesis `hr : Filter.Tendsto r Filter.atTop Filter.atTop` (and
 specialize to `r = id`).
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology
@@ -121,30 +121,30 @@ def ddOuterApprox {E : Type*} [AddCommGroup E]
     (uM uASM : ℕ → E) (r : ℕ → ℕ) (l : ℕ) : E :=
   uM (l + 1) + (uASM (r l) - uM l)
 
-/-- Definitional equation for `Papers.«arxiv-2205.06649».ddOuterApprox`. -/
+/-- Definitional equation for `Papers.arxiv_2205_06649.ddOuterApprox`. -/
 lemma ddOuterApprox_def {E : Type*} [AddCommGroup E]
     (uM uASM : ℕ → E) (r : ℕ → ℕ) (l : ℕ) :
-    ddOuterApprox uM uASM r l = uM (l + 1) + (uASM (r l) - uM l) := rfl
+    ddOuterApprox uM uASM r l = uM (l + 1) + (uASM (r l) - uM l) := by rfl
 
 @[simp, grind =]
 lemma ddOuterApprox_apply {E : Type*} [AddCommGroup E]
     (uM uASM : ℕ → E) (r : ℕ → ℕ) (l : ℕ) :
-    ddOuterApprox uM uASM r l = uM (l + 1) + (uASM (r l) - uM l) := rfl
+    ddOuterApprox uM uASM r l = uM (l + 1) + (uASM (r l) - uM l) := by rfl
 
 /-- Approximation error `‖uStar - uApprox l‖` at outer step `l` relative to target `uStar`. -/
 def ddError {E : Type*} [NormedAddCommGroup E]
     (uStar : E) (uApprox : ℕ → E) (l : ℕ) : ℝ :=
   ‖uStar - uApprox l‖
 
-/-- Definitional equation for `Papers.«arxiv-2205.06649».ddError`. -/
+/-- Definitional equation for `Papers.arxiv_2205_06649.ddError`. -/
 lemma ddError_def {E : Type*} [NormedAddCommGroup E]
     (uStar : E) (uApprox : ℕ → E) (l : ℕ) :
-    ddError uStar uApprox l = ‖uStar - uApprox l‖ := rfl
+    ddError uStar uApprox l = ‖uStar - uApprox l‖ := by rfl
 
 @[simp, grind =]
 lemma ddError_apply {E : Type*} [NormedAddCommGroup E]
     (uStar : E) (uApprox : ℕ → E) (l : ℕ) :
-    ddError uStar uApprox l = ‖uStar - uApprox l‖ := rfl
+    ddError uStar uApprox l = ‖uStar - uApprox l‖ := by rfl
 
 end Definitions
 
@@ -237,7 +237,7 @@ theorem tendsto_ddError_ddOuterApprox {E : Type*} [NormedAddCommGroup E]
   rw [sub_self] at hDiff
   simpa only [ddError_apply, norm_zero] using hDiff.norm
 
-/-- Explicit `ε`-`N` form of repaired outer-loop convergence (`\label{tesi0}`): under convergent
+/-- Explicit `ε`-`N` form of repaired outer-loop convergence (Eq. (48)): under convergent
 `uM`, convergent `uASM`, and diverging `r`, for every `ε > 0` there exists `N > 0` such that
 `ddError uStar (ddOuterApprox uM uASM r) l ≤ ε` for all `l > N`. -/
 theorem asm_increment_convergence_eps {E : Type*} [NormedAddCommGroup E]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ Formalizes the reusable `1 / M` height-split potential and bilinear tail bounds 
 (exclusion of vanishing) of the proof of Theorem `5.1` (`\label{lm4.1}`) in Section 5
 (`\label{sect4}`) of Shanfa Lai, Guolin Qin, and Weicheng Zhan, *Existence and Stability of the
 Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations*
-(`main.tex`, `arXiv:2206.02174v1`), proved under standard Lean
+(`main.tex`, `arXiv:2206.02174v2`), proved under standard Lean
 axioms:
 
 1. **Reusable subset-potential tail estimates**
@@ -44,7 +44,7 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 5 / `\label{sect4}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 5 / `\label{sect4}`):
   - Proof of Theorem `5.1` (`\label{lm4.1}`), Step 1 (`(5.6)` / `\label{4.6}`, lines 1122–1167) and
     shared `1 / M` height-split tail estimates (lines 1146–1161, 1190–1196, 1280–1286, 1320–1326):
     `tendsto_sup_strip_besselGreenHalfPlane_sq_inv_atTop`,

@@ -32,7 +32,7 @@ differences, single-group rate sandwiching, and vanishing normalized rate differ
 ## Source correspondence
 Section III-B Proposition 1 (`pro:1`, `L426`–`L468`, `eq:snr_UE_k`, `eq:appxsmse`, `eq:ratediff`,
 `JournalSC.tex:460`, `eq:ratediffAppx`) and Appendix B (`app:A2`, `L1116`–`L1130`) of
-`arXiv:2211.07172v1`.
+`arXiv:2211.07172v2`.
 
 ## Formalization Notes
 Unnumbered inequality `JournalSC.tex:460` fails for `G ≥ 2` and Proposition 1 (`pro:1`) requires

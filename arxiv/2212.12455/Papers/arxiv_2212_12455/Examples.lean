@@ -402,19 +402,28 @@ inductive ProtoSym : Type
   | a
   deriving DecidableEq, Repr
 
-/-- Parametric 3-state DFA counting occurrences of `L (Σ \ (L ∪ R))* R` intervals
-(Section 5.1, Figure `fig:protocol-fitness`):
-state `0` is idle (initial), state `1` is active (after seeing `L`), state `2` is accepting (just
-saw `R` from state `1`). -/
+/-- Parametric 3-state DFA for `f_1` in Section 5.1 (Figure `fig:protocol-fitness`), parameterized
+by left endpoints `L` and right endpoints `R` (counting `L (Σ \ R)* R` blocks):
+state `0` is idle (initial), state `1` is active (after seeing `L`), state `2` is accepting
+(after seeing `R` from state `1`). From states `0` and `2`, `x ∈ L` moves to `1` and `x ∉ L` moves
+to `0`; from state `1`, `x ∈ R` moves to `2` and `x ∉ R` stays in `1`. -/
 def intervalCountDFA {Sym : Type*} (L R : Set Sym) [DecidablePred (· ∈ L)] [DecidablePred (· ∈ R)] :
     DA.FinAcc (Fin 3) Sym where
   tr q x :=
-    if x ∈ L then 1
-    else if q = 1 ∧ x ∈ R then 2
-    else if q = 1 then 1
-    else 0
+    if q = 1 then
+      if x ∈ R then 2 else 1
+    else
+      if x ∈ L then 1 else 0
   start := 0
   accept := {2}
+
+/-- From state `1`, `intervalCountDFA L R` transitions to state `2` on every `x ∈ R` (regardless
+of whether `x ∈ L`). -/
+@[simp]
+theorem intervalCountDFA_tr_one_of_mem_right {Sym : Type*} (L R : Set Sym)
+    [DecidablePred (· ∈ L)] [DecidablePred (· ∈ R)] {x : Sym} (hx : x ∈ R) :
+    (intervalCountDFA L R).tr 1 x = 2 := by
+  simp [intervalCountDFA, hx]
 
 /-- Send-ack DFA `f_1` for Case Study #1 with `L = {s}` and `R = {a}` (Section 5.1). -/
 def sendAckDFA : DA.FinAcc (Fin 3) ProtoSym :=

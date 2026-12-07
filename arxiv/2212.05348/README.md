@@ -1,18 +1,20 @@
 # A Unified Approach to Reverse Engineering and Data Selection for Unique Network Identification
 
-Lean 4 formalization of `arXiv:2212.05348v1` inside `namespace Papers.arxiv_2212_05348`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2212.05348v2` inside `namespace Papers.arxiv_2212_05348`.
 
 ## Formalization Notes
 
 Source: Alan Veliz-Cuba, Vanessa Newsome-Slade, and Elena S. Dimitrova, *"A unified approach to
-reverse engineering and data selection for unique network identification"*, `arXiv:2212.05348v1`
+reverse engineering and data selection for unique network identification"*, `arXiv:2212.05348v2`
 (*SIAM Journal on Applied Dynamical Systems*, DOI: `https://doi.org/10.1137/22m1540570`).
 
 ### 1. Coefficient Characteristic $\neq 2$ for the Signed Pseudomonomial Ideal $I^{\mathrm{sgn}}$
 
 - **Source location**: Section 2.2 (`main.tex:270–279`), Section 3.2 Example 3.5
   (, `main.tex:432–452`), and Section 3.3
-  Proposition 3.8 (, `main.tex:510–517`) in `arXiv:2212.05348v1`.
+  Proposition 3.8 (, `main.tex:510–517`) in `arXiv:2212.05348v2`.
 - **Note**: Proposition 3.8 states over a general polynomial ring $R = \mathbb{F}[x_1, \dots, x_n]$
   that if both $x_k - 1$ and $x_k + 1$ belong to $I^{\mathrm{sgn}}$, then $\mathcal{D}$ does not
   come from a unate function (while its proof at `main.tex:515–516` specializes to
@@ -36,7 +38,7 @@ reverse engineering and data selection for unique network identification"*, `arX
 ### 2. Properness ($I \neq \top$) in Condition (e) of Theorem 2.12
 
 - **Source location**: Section 2.2 Theorem 2.12 (, `main.tex:297–307`) in
-  `arXiv:2212.05348v1`.
+  `arXiv:2212.05348v2`.
 - **Note**: For a squarefree monomial ideal $I \subseteq \mathbb{F}[x_1, \dots, x_n]$,
   conditions (a)–(d) (unique facet of $\Delta_I$, minimal nonfaces of dimension $0$, generation by
   a subset of the variables, and primality of $I$) are equivalent for all squarefree monomial ideals
@@ -56,7 +58,7 @@ reverse engineering and data selection for unique network identification"*, `arX
 ### 3. Enumeration of $\mathrm{Mod}^{\mathrm{sgn}}(\mathcal{D})$ in Example 2.6
 
 - **Source location**: Section 2.1 Example 2.6 (, `main.tex:163–169`) in
-  `arXiv:2212.05348v1`.
+  `arXiv:2212.05348v2`.
 - **Note**: For the Boolean dataset
   $\mathcal{D} = \{((1, 1, 1), 0), ((0, 0, 0), 0), ((1, 1, 0), 1)\}$ on $\{0, 1\}^3$, the text
   lists four elements in $\mathrm{Mod}^{\mathrm{sgn}}(\mathcal{D})$, considering only functions
@@ -93,7 +95,7 @@ $I = \langle x_1 \rangle \cap \langle x_2 \rangle$ and unsigned min-sets
 - **Title**: *A unified approach to reverse engineering and data selection for unique network identification*
 - **Author(s)**: Alan Veliz-Cuba, Vanessa Newsome-Slade, Elena S. Dimitrova
 - **Copyright**: Copyright © 2022 Alan Veliz-Cuba, Vanessa Newsome-Slade, Elena S. Dimitrova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.05348 (`arXiv:2212.05348v1`); DOI: https://doi.org/10.1137/22m1540570; SIAM Journal on Applied Dynamical Systems
+- **Source**: https://arxiv.org/abs/2212.05348 (`arXiv:2212.05348v2`); DOI: https://doi.org/10.1137/22m1540570; SIAM Journal on Applied Dynamical Systems
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -101,7 +103,7 @@ $I = \langle x_1 \rangle \cap \langle x_2 \rangle$ and unsigned min-sets
 ## Scope
 
 All definitions, lemmas, propositions, theorems, corollaries, worked examples, and mathematical
-figure constructions from Sections 2–4 of `arXiv:2212.05348v1` are formalized and proved under
+figure constructions from Sections 2–4 of `arXiv:2212.05348v2` are formalized and proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or
 megatheorems. The empirical timing histogram in Figure 3 (`hist_speed.pdf`, `main.tex:367–375`) is
 non-mathematical simulation output and is not formalized. Statement discrepancies and formalization

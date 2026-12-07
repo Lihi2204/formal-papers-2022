@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,12 +15,12 @@ public import Papers.arxiv_2207_08684.CanonicalOps
 import Mathlib.Tactic.FinCases
 
 /-!
-# Canonical Absolute Value, Truncation, and Compression (`lem: pre-2.3`)
+# Canonical Absolute Value, Truncation, and Compression (Lemma 10.3)
 
 This module formalizes the telescoping 3-term block constructions `canonAbs` and `canonCutOne`,
 general positive truncation `canonCutOp`, the integral monotonicity and congruence properties
-(`lem: pre-2.3(i)–(iii)`), and the choice-free constructive compression `canonPsi`
-(`lem: pre-2.3(iv)`) from Section 10 of Petrakis and Zeuner, *Pre-measure spaces and
+(Lemma 10.3(i)–(iii)), and the compression map `canonPsi`
+(Lemma 10.3(iv)) from Section 10 of Petrakis and Zeuner, *Pre-measure spaces and
 pre-integration spaces in predicative Bishop-Cheng measure theory*.
 
 ## Main declarations
@@ -48,10 +48,10 @@ pre-integration spaces in predicative Bishop-Cheng measure theory*.
 
 ## Source correspondence
 
-`main.tex` (Section 10, lines 3962–4012):
-- `|·|` and `∧_1` (lines 3962–3974): `canonAbs`, `canonCutOne`, `canonCutOp`,
+`PetrakisZeuner.tex` (Section 10, lines 2964–2992):
+- `|·|` and `∧_1` (lines 2964–2972): `canonAbs`, `canonCutOne`, `canonCutOp`,
   `canonEmbed_absOp_equiv`, `canonEmbed_cutOneOp_equiv`.
-- `\label{lem: pre-2.3}` (lines 3990–4005):
+- Lemma 10.3 (lines 2983–2992):
   - `(i)`: `abs_canonIntegral_le_canonIntegral_abs`.
   - `(ii)`: `canonIntegral_nonneg_of_isNonneg`.
   - `(iii)`: `canonIntegral_le_of_le`, `canonIntegral_congr`.
@@ -62,7 +62,7 @@ pre-integration spaces in predicative Bishop-Cheng measure theory*.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -80,7 +80,7 @@ private lemma pnat_coe_add_one (k : ℕ+) : ((k + 1 : ℕ+) : ℕ) = (k : ℕ) +
 
 /-- Telescoping head sequence for `op : I → I` applied to `finSum L α`:
 `op(α₁)` at `1` and `op(finSum α k) - op(finSum α (k - 1))` for `k > 1`. -/
-noncomputable def teleHead (L : PreIntegrationSpace.{uᵢ, u, v} X I) (op : I → I)
+@[expose] noncomputable def teleHead (L : PreIntegrationSpace.{uᵢ, u, v} X I) (op : I → I)
     (α : ℕ+ → I) (k : ℕ+) : I :=
   if k = 1 then op (finSum L α 1) else L.subOp (op (finSum L α k)) (op (finSum L α (k - 1)))
 
@@ -94,6 +94,7 @@ private lemma teleHead_add_one (L : PreIntegrationSpace.{uᵢ, u, v} X I) (op : 
   simp [teleHead, pnat_add_one_ne_one k, PNat.add_sub]
 
 /-- 3-term block `(teleHead L op α k, α k, (-1) • α k)` used for `canonAbs` and `canonCutOne`. -/
+@[expose]
 noncomputable def teleBlk (L : PreIntegrationSpace.{uᵢ, u, v} X I) (op : I → I) (α : ℕ+ → I) :
     ℕ+ → Fin 3 → I
   | k, ⟨0, _⟩ => teleHead L op α k | k, ⟨1, _⟩ => α k | k, ⟨2, _⟩ => L.smulOp (-1) (α k)
@@ -374,7 +375,7 @@ private lemma abs_min1_le (x : ℝ) : |min x 1| ≤ |x| := by
 
 /-- Pointwise absolute value `|α|` on `CanonRep L` via the 3-term telescoping blocks of
 `|α₁ + ... + α_k| - |α₁ + ... + α_{k-1}|`, `α_k`, `(-1) • α_k`. -/
-noncomputable def canonAbs (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
+@[expose] noncomputable def canonAbs (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
     CanonRep L where
   seq := block3Seq (teleBlk L L.absOp α)
   summable_abs := by
@@ -437,7 +438,7 @@ lemma canonAbs_congr (L : PreIntegrationSpace.{uᵢ, u, v} X I) {α β : CanonRe
       (PartialFun.equiv_symm (canonPartialFun_canonAbs_equiv L β)))
 
 /-- Pointwise truncation `α ∧ 1` on `CanonRep L` via 3-term telescoping blocks. -/
-noncomputable def canonCutOne (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
+@[expose] noncomputable def canonCutOne (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
     CanonRep L where
   seq := block3Seq (teleBlk L L.cutOneOp α)
   summable_abs := by
@@ -488,7 +489,7 @@ lemma canonCutOne_congr (L : PreIntegrationSpace.{uᵢ, u, v} X I) {α β : Cano
       (PartialFun.equiv_symm (canonPartialFun_canonCutOne_equiv L β)))
 
 /-- Pointwise truncation `α ∧ a := a • ((a⁻¹ • α) ∧ 1)` on `CanonRep L` for `a > 0`. -/
-noncomputable def canonCutOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ)
+@[expose] noncomputable def canonCutOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ)
     (α : CanonRep L) : CanonRep L :=
   canonSmul L a (canonCutOne L (canonSmul L a⁻¹ α))
 
@@ -527,7 +528,7 @@ lemma canonCutOp_congr (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ) {α 
 
 end TeleAndAbsCutOne
 
-/-! ### 3. Properties of the Canonical Integral and `canonPsi` (`lem: pre-2.3`) -/
+/-! ### 3. Properties of the Canonical Integral and `canonPsi` (Lemma 10.3) -/
 
 section CanonicalIntegralLemmas
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
@@ -670,7 +671,7 @@ lemma canonPsi_exists_N (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRe
 
 /-- Sequence underlying `canonPsi L α n`: `finSum L α N` at index `1`, and `α (N + k - 1)` for
 `k > 1`. -/
-noncomputable def canonPsiSeq (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L)
+@[expose] noncomputable def canonPsiSeq (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L)
     (N : ℕ+) (k : ℕ+) : I :=
   if k = 1 then finSum L α N else α (pnatShift N (k - 1))
 
@@ -691,9 +692,9 @@ private lemma canonPsiSeq_summable (L : PreIntegrationSpace.{uᵢ, u, v} X I) (�
         PNat.coe_inj.mp (by rw [pnatShift_coe, pnat_coe_add_one]; omega)
       rw [hk])
 
-/-- Constructive compression `ψ(α, n)` of `α : CanonRep L` (`lem: pre-2.3 (iv)`), replacing a
+/-- Compression `ψ(α, n)` of `α : CanonRep L` (Lemma 10.3(iv)), replacing a
 long finite prefix of `α` by its single `finSum` element so `∑_k ∫ |ψ(α, n)_k| ≤ 2^{-n} + ∫ |α|`. -/
-noncomputable def canonPsi (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L)
+@[expose] noncomputable def canonPsi (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L)
     (n : ℕ+) : CanonRep L where
   seq := canonPsiSeq L α (Classical.choose (canonPsi_exists_N L α n))
   summable_abs := by exact canonPsiSeq_summable L α _

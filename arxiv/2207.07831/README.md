@@ -1,5 +1,7 @@
 # Utility Driven Job Selection Problem on Road Networks (`arXiv:2207.07831`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, correctness invariants, and
 time/space complexity analysis in *Utility Driven Job Selection Problem on Road Networks*
 (`arXiv:2207.07831`) by Mayank Singhal and Suman Banerjee, proved entirely under standard Lean

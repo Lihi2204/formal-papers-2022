@@ -64,10 +64,10 @@ Gaussian process"* (`arXiv:2202.11223v1`), proved in Lean with standard axioms.
 
 ## Source correspondence
 
-- Section 2 (, Equations (1)–(2)): `nPointProductFamily`, `nPointProduct`,
+- Section 2 (Equations (1)–(2)): `nPointProductFamily`, `nPointProduct`,
   `nPointCorrelator`, `slotLiftOp`, `nPointSumOp`, `SolvesSpatialEvolution`,
   `solvesSpatialEvolution_nPointProductFamily`, `solvesSpatialEvolution_nPointProduct`.
-- Section 3 (, Equations (3)–(9)): `advectionOp`,
+- Section 3 (Equations (3)–(9)): `advectionOp`,
   `advectionDiffusionOp`, `whiteNoiseMomentOp`, `repairedItoDriftVec`, `printedEq7DriftVec`,
   `backwardSDEItoGenerator`, `itoGenerator_repaired_eq_whiteNoiseMomentOp`,
   `stratonovichDiffusionOp_eq_whiteNoiseMomentOp`, `majdaShearMomentOp`,
@@ -93,7 +93,7 @@ Gaussian process"* (`arXiv:2202.11223v1`), proved in Lean with standard axioms.
   $\kappa = g = 1$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -110,7 +110,7 @@ section Section2Preliminaries
 /-- Factorized $N$-point product observable $\Theta(\mathbf{x}_1, \dots, \mathbf{x}_N, t) =
 \prod_{j=1}^N T_j(\mathbf{x}_j, t)$ for a family of $N$ scalar fields sharing a common evolution
 operator with possibly distinct initial profiles. -/
-def nPointProductFamily {E : Type*} {N : ℕ} (T : Fin N → E → ℝ → ℝ)
+@[expose] def nPointProductFamily {E : Type*} {N : ℕ} (T : Fin N → E → ℝ → ℝ)
     (xs : Fin N → E) (t : ℝ) : ℝ :=
   ∏ j : Fin N, T j (xs j) t
 
@@ -132,7 +132,7 @@ theorem nPointProductFamily_one {E : Type*} (T : Fin 1 → E → ℝ → ℝ)
 
 /-- Equal-field $N$-point product observable $\Theta(\mathbf{x}_1, \dots, \mathbf{x}_N, t) =
 \prod_{j=1}^N T(\mathbf{x}_j, t)$. -/
-def nPointProduct {E : Type*} (N : ℕ) (T : E → ℝ → ℝ) (xs : Fin N → E) (t : ℝ) : ℝ :=
+@[expose] def nPointProduct {E : Type*} (N : ℕ) (T : E → ℝ → ℝ) (xs : Fin N → E) (t : ℝ) : ℝ :=
   ∏ j : Fin N, T (xs j) t
 
 theorem nPointProduct_def {E : Type*} (N : ℕ) (T : E → ℝ → ℝ) :
@@ -157,7 +157,7 @@ theorem nPointProduct_one {E : Type*} (T : E → ℝ → ℝ) (xs : Fin 1 → E)
 $T_j : \Omega \to E \to \mathbb{R} \to \mathbb{R}$ sharing the same random operator realization:
 $\Psi_N(\mathbf{x}_1, \dots, \mathbf{x}_N, t) = \int_\Omega \prod_{j=1}^N T_j(\omega, \mathbf{x}_j,
 t)\,\mathrm{d}P(\omega)$. -/
-def nPointCorrelatorFamily {Ω E : Type*} [MeasurableSpace Ω] (P : Measure Ω) {N : ℕ}
+@[expose] def nPointCorrelatorFamily {Ω E : Type*} [MeasurableSpace Ω] (P : Measure Ω) {N : ℕ}
     (T : Fin N → Ω → E → ℝ → ℝ) (xs : Fin N → E) (t : ℝ) : ℝ :=
   ∫ ω_, ∏ j : Fin N, T j ω_ (xs j) t ∂P
 
@@ -172,7 +172,7 @@ theorem nPointCorrelatorFamily_apply {Ω E : Type*} [MeasurableSpace Ω] (P : Me
 
 /-- Ensemble-averaged $N$-point correlation function $\Psi_N(\mathbf{x}_1, \dots, \mathbf{x}_N, t)
 = \mathbb{E}\bigl[\prod_{j=1}^N T(\omega, \mathbf{x}_j, t)\bigr]$ of a random scalar field $T$. -/
-def nPointCorrelator {Ω E : Type*} [MeasurableSpace Ω] (P : Measure Ω) (N : ℕ)
+@[expose] def nPointCorrelator {Ω E : Type*} [MeasurableSpace Ω] (P : Measure Ω) (N : ℕ)
     (T : Ω → E → ℝ → ℝ) (xs : Fin N → E) (t : ℝ) : ℝ :=
   ∫ ω_, nPointProduct N (T ω_) xs t ∂P
 
@@ -271,7 +271,7 @@ theorem centralMoment_three_eq_nPointCorrelator {Ω E : Type*} [MeasurableSpace 
 /-- Lifts a spatial operator $A : (E \to \mathbb{R}) \to (E \to \mathbb{R})$ to act on the $j$-th
 coordinate slot of an $N$-point function $\Phi : (\mathrm{Fin}\,N \to E) \to \mathbb{R}$ while
 holding all other coordinates $\mathbf{x}_k$ ($k \neq j$) fixed. -/
-def slotLiftOp {E : Type*} {N : ℕ} (j : Fin N) (A : (E → ℝ) → (E → ℝ))
+@[expose] def slotLiftOp {E : Type*} {N : ℕ} (j : Fin N) (A : (E → ℝ) → (E → ℝ))
     (Φ : (Fin N → E) → ℝ) (xs : Fin N → E) : ℝ :=
   A (fun y ↦ Φ (Function.update xs j y)) (xs j)
 
@@ -285,7 +285,7 @@ theorem slotLiftOp_apply {E : Type*} {N : ℕ} (j : Fin N) (A : (E → ℝ) → 
 
 /-- Sum $\sum_{j=1}^N A(\partial_{\mathbf{x}_j})$ of slot-lifted spatial operators across all $N$
 configuration coordinates. -/
-def nPointSumOp {E : Type*} (N : ℕ) (A : (E → ℝ) → (E → ℝ))
+@[expose] def nPointSumOp {E : Type*} (N : ℕ) (A : (E → ℝ) → (E → ℝ))
     (Φ : (Fin N → E) → ℝ) (xs : Fin N → E) : ℝ :=
   ∑ j : Fin N, slotLiftOp j A Φ xs
 
@@ -321,7 +321,7 @@ theorem slotLiftOp_prod {E : Type*} {N : ℕ} (j : Fin N)
 
 /-- Classical pointwise evolution equation $\partial_t T(\mathbf{x}, t) =
 (A(t) T(\cdot, t))(\mathbf{x})$ with initial datum $T(\mathbf{x}, 0) = T_I(\mathbf{x})$
-(Section 2, Equation (1), ). -/
+(Section 2, Equation (1)). -/
 structure SolvesSpatialEvolution {E : Type*} (A : ℝ → (E → ℝ) → (E → ℝ))
     (T : E → ℝ → ℝ) (T_I : E → ℝ) : Prop where
   differentiable_time : ∀ (x : E) (t : ℝ), DifferentiableAt ℝ (fun s ↦ T x s) t
@@ -379,14 +379,14 @@ theorem solvesSpatialEvolution_nPointProduct {E : Type*} (N : ℕ)
 
 /-- Flattens an $N$-point spatial configuration $(\mathbf{x}_1, \dots, \mathbf{x}_N) \in
 (\mathbb{R}^d)^N$ into a single Euclidean vector in $\mathbb{R}^{N d}$ via `finProdFinEquiv`. -/
-def flattenConfig {N d : ℕ} (xs : Fin N → EuclideanSpace ℝ (Fin d)) :
+@[expose] def flattenConfig {N d : ℕ} (xs : Fin N → EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin (N * d)) :=
   (WithLp.equiv 2 (Fin (N * d) → ℝ)).symm fun k ↦
     xs (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
 
 /-- Unflattens a vector in $\mathbb{R}^{N d}$ into an $N$-point configuration in
 $(\mathbb{R}^d)^N$. -/
-def unflattenConfig {N d : ℕ} (X : EuclideanSpace ℝ (Fin (N * d))) :
+@[expose] def unflattenConfig {N d : ℕ} (X : EuclideanSpace ℝ (Fin (N * d))) :
     Fin N → EuclideanSpace ℝ (Fin d) :=
   fun j ↦ (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦ X (finProdFinEquiv (j, i))
 
@@ -415,7 +415,7 @@ theorem flattenConfig_unflattenConfig {N d : ℕ} (X : EuclideanSpace ℝ (Fin (
 
 /-- Linear equivalence `(Fin N → EuclideanSpace ℝ (Fin d)) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin (N * d))`
 realizing the enlarged Euclidean coordinate space of Section 2. -/
-def unflattenConfigCLM (N d : ℕ) :
+@[expose] def unflattenConfigCLM (N d : ℕ) :
     EuclideanSpace ℝ (Fin (N * d)) →L[ℝ] (Fin N → EuclideanSpace ℝ (Fin d)) :=
   ContinuousLinearMap.pi fun j ↦
     (EuclideanSpace.equiv (Fin d) ℝ).symm.toContinuousLinearMap.comp
@@ -563,7 +563,7 @@ section Section3Generators
 /-- Euclidean directional advection operator $(\mathbf{v} \cdot \nabla f)(\mathbf{x}) =
 \langle \mathbf{v}(\mathbf{x}), \nabla f(\mathbf{x})\rangle_{\mathbb{R}} =
 \sum_{i=1}^d v_i(\mathbf{x}) \partial_{x_i} f(\mathbf{x})$ on `EuclideanSpace ℝ (Fin d)`. -/
-def advectionOp {d : ℕ} (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+@[expose] def advectionOp {d : ℕ} (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ⟪v x, spatialGrad f x⟫_ℝ
 
@@ -649,7 +649,7 @@ theorem advectionOp_mul {d : ℕ}
 - \xi(t) (\mathbf{v}(\cdot, t) \cdot \nabla T)$ corresponding to Equation (3)
 (: $\partial_t T + \xi(t)\mathbf{v}\cdot\nabla T = \kappa \Delta
 T$). -/
-def advectionDiffusionOp {d : ℕ} (κ ξ : ℝ)
+@[expose] def advectionDiffusionOp {d : ℕ} (κ ξ : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   κ * (Δ f) x - ξ * advectionOp v f x
@@ -693,7 +693,7 @@ theorem advectionDiffusionOp_const_mul {d : ℕ} (κ ξ : ℝ)
 /-- White-noise moment-closure differential operator
 $(M_{\kappa, g, \mathbf{v}} \Psi)(\mathbf{x}) = \kappa \Delta \Psi(\mathbf{x}) +
 \frac{g^2}{2} (\mathbf{v} \cdot \nabla)^2 \Psi(\mathbf{x})$ from Section 3, Equation (8). -/
-def whiteNoiseMomentOp {d : ℕ} (κ g : ℝ)
+@[expose] def whiteNoiseMomentOp {d : ℕ} (κ g : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (Ψ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   κ * (Δ Ψ) x + (g ^ 2 / 2) * advectionOp v (advectionOp v Ψ) x
@@ -804,7 +804,7 @@ theorem advectionOp_self_comp {d : ℕ}
 \frac{1}{2} g^2 (D\mathbf{v}(\mathbf{x}))\mathbf{v}(\mathbf{x})$ for the backward Stratonovich SDE
 $\mathrm{d}\mathbf{X}(s) = -g \mathbf{v}(\mathbf{X}(s)) \circ \mathrm{d}\tilde{B}(s) +
 \sqrt{2\kappa}\,\mathrm{d}\mathbf{B}(s)$ (Equation (6)). -/
-def repairedItoDriftVec {d : ℕ} (g : ℝ)
+@[expose] def repairedItoDriftVec {d : ℕ} (g : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (g ^ 2 / 2) • fderiv ℝ v x (v x)
@@ -821,7 +821,7 @@ theorem repairedItoDriftVec_apply {d : ℕ} (g : ℝ)
 
 /-- **Printed Equation (7) drift vector** $g^2 (D\mathbf{v}(\mathbf{x}))\mathbf{v}(\mathbf{x})$ from
 `MomentClosure.tex` line 214, which omits the Stratonovich-to-Itô factor of $1/2$. -/
-def printedEq7DriftVec {d : ℕ} (g : ℝ)
+@[expose] def printedEq7DriftVec {d : ℕ} (g : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (g ^ 2) • fderiv ℝ v x (v x)
@@ -840,7 +840,7 @@ theorem printedEq7DriftVec_apply {d : ℕ} (g : ℝ)
 v_j(\mathbf{x})$ of $\mathrm{d}\mathbf{X}_s = \mathbf{b}(\mathbf{X}_s)\,\mathrm{d}s -
 g\mathbf{v}(\mathbf{X}_s)\,\mathrm{d}\tilde{B}_s + \sqrt{2\kappa}\,\mathrm{d}\mathbf{B}_s$ for
 independent $\tilde{B}$ and $\mathbf{B}$. -/
-def backwardSDECovarMatrix {d : ℕ} (κ g : ℝ)
+@[expose] def backwardSDECovarMatrix {d : ℕ} (κ g : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   (2 * κ) • (1 : Matrix (Fin d) (Fin d) ℝ) +
@@ -867,7 +867,7 @@ theorem isSymm_backwardSDECovarMatrix {d : ℕ} (κ g : ℝ)
 diffusion $\mathrm{d}\mathbf{X}_s = \mathbf{b}(\mathbf{X}_s)\,\mathrm{d}s -
 g\mathbf{v}(\mathbf{X}_s)\,\mathrm{d}\tilde{B}_s + \sqrt{2\kappa}\,\mathrm{d}\mathbf{B}_s$ driven by
 independent Brownian motions $\tilde{B}$ and $\mathbf{B}$. -/
-def backwardSDEItoGenerator {d : ℕ} (κ g : ℝ)
+@[expose] def backwardSDEItoGenerator {d : ℕ} (κ g : ℝ)
     (b v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (Ψ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ⟪b x, spatialGrad Ψ x⟫_ℝ +
@@ -999,7 +999,7 @@ $\mathrm{d}\mathbf{X}_s = -g \mathbf{v}(\mathbf{X}_s) \circ \mathrm{d}\tilde{B}_
 \sqrt{2\kappa}\,\mathrm{d}\mathbf{B}_s$ (Equation (6)), indexed by `Option (Fin d)` where `none`
 is the white-noise flow channel $-g \mathbf{v}$ and `some i` is the $i$-th molecular diffusion
 channel $\sqrt{2\kappa}\,\mathbf{e}_i$. -/
-def backwardSDEStratFields {d : ℕ} (κ g : ℝ)
+@[expose] def backwardSDEStratFields {d : ℕ} (κ g : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     Option (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)
   | none => fun x ↦ (-g) • v x
@@ -1082,7 +1082,7 @@ theorem itoGenerator_printedEq7_eq_whiteNoiseMomentOp_add {d : ℕ} (κ g : ℝ)
 /-! ### 2D Incompressible Strain Flow Counterexample to Printed Equation (7) -/
 
 /-- Helper constructing a point $(a, b) \in \mathbb{R}^2$ in `EuclideanSpace ℝ (Fin 2)`. -/
-def vec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def vec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![a, b]
 
 @[simp, grind =]
@@ -1095,7 +1095,7 @@ theorem vec2_one (a b : ℝ) : vec2 a b 1 = b := by
 
 /-- Smooth 2D hyperbolic strain velocity field $\mathbf{v}(x, y) = (x, -y)$ studied in Section 1
 and Section 6 of `arXiv:2202.11223v1`. -/
-def strainFlow2D (z : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def strainFlow2D (z : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   vec2 (z 0) (-z 1)
 
 @[simp, grind =]
@@ -1242,7 +1242,7 @@ section MajdaLinearShear
 
 /-- $N$-point configuration velocity field $\mathbf{V}_N(\mathbf{x}_1, \dots, \mathbf{x}_N) =
 (\mathbf{v}(\mathbf{x}_1), \dots, \mathbf{v}(\mathbf{x}_N))$ flattened into $\mathbb{R}^{N d}$. -/
-def nPointVelocityField {N d : ℕ}
+@[expose] def nPointVelocityField {N d : ℕ}
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (X : EuclideanSpace ℝ (Fin (N * d))) : EuclideanSpace ℝ (Fin (N * d)) :=
   flattenConfig fun j ↦ v (unflattenConfig X j)
@@ -1251,7 +1251,7 @@ def nPointVelocityField {N d : ℕ}
 $(M^{(N)}_{\kappa, g, \mathbf{v}} \Psi)(\mathbf{x}_1, \dots, \mathbf{x}_N) =
 \kappa \sum_{j=1}^N \Delta_{\mathbf{x}_j} \Psi + \frac{g^2}{2} \bigl(\sum_{j=1}^N \mathbf{v}
 (\mathbf{x}_j) \cdot \nabla_{\mathbf{x}_j}\bigr)^2 \Psi$. -/
-def nPointWhiteNoiseMomentOp (N : ℕ) {d : ℕ} (κ g : ℝ)
+@[expose] def nPointWhiteNoiseMomentOp (N : ℕ) {d : ℕ} (κ g : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (Ψ : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (xs : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -1371,7 +1371,7 @@ theorem solvesSpatialEvolution_nPointWhiteNoiseMomentOp_iff {N d : ℕ} (κ g : 
 
 /-- Majda's 2D linear shear velocity field $\mathbf{v}(x, y) = (y, 0)$ (`MomentClosure.tex` line
 223). -/
-def linearShearFlow (z : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def linearShearFlow (z : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   vec2 (z 1) 0
 
 @[simp, grind =]
@@ -1425,7 +1425,7 @@ theorem repairedItoDriftVec_linearShearFlow (g : ℝ) (z : EuclideanSpace ℝ (F
 
 /-- Majda's $N$-point shear advection operator $\sum_{j=1}^N y_j \partial_{x_j}$
 (`MomentClosure.tex` line 223). -/
-def majdaShearAdvectionOp (N : ℕ)
+@[expose] def majdaShearAdvectionOp (N : ℕ)
     (Ψ : (Fin N → EuclideanSpace ℝ (Fin 2)) → ℝ)
     (zs : Fin N → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ j : Fin N, zs j 1 * slotLiftOp j (partialDeriv 0) Ψ zs
@@ -1440,7 +1440,7 @@ theorem majdaShearAdvectionOp_apply (N : ℕ)
 /-- Majda's $N$-point linear-shear moment-closure operator
 $\kappa \sum_{j=1}^N (\partial_{x_j}^2 + \partial_{y_j}^2) \Psi + \frac{g^2}{2}
 \bigl(\sum_{j=1}^N y_j \partial_{x_j}\bigr)^2 \Psi$ (Section 3, Equation (9), lines 223–228). -/
-def majdaShearMomentOp (N : ℕ) (κ g : ℝ)
+@[expose] def majdaShearMomentOp (N : ℕ) (κ g : ℝ)
     (Ψ : (Fin N → EuclideanSpace ℝ (Fin 2)) → ℝ)
     (zs : Fin N → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   κ * nPointSumOp N (fun f ↦ Δ f) Ψ zs +

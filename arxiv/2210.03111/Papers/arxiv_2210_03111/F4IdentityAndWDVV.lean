@@ -19,7 +19,7 @@ Formalizes **Proposition 8.3** (`\label{e for F4.new formula}`, `main.tex:2575-2
 8.4** (`\label{WDVV and comm for F4 and restrictions}`, `main.tex:2607-2611`), and the
 Weyl-reflection cosine Fourier proof of identity `\eqref{new identity for e}` (`main.tex:2685`) for
 $F_4^+$ ($r = -2q \neq 0$ and $r = -4q \neq 0$) of Maali Alkadhem and Misha Feigin, *Commutativity
-equations and their trigonometric solutions* (`arXiv:2210.03111v2`), under standard Lean axioms.
+equations and their trigonometric solutions* (`arXiv:2210.03111v1`), under standard Lean axioms.
 -/
 
 public section

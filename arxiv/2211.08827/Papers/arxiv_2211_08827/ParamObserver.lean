@@ -73,7 +73,7 @@ Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section 3.3):
 ## Source correspondence
 
 `ifacconf.tex`, Section 3.3 (lines 350–458):
-- , , filtered vector $\mathcal{Y}$:
+- Equations (37), (38), (39), filtered vector $\mathcal{Y}$:
   `Papers.arxiv_2211_08827.harmonicBasisFn`, `Papers.arxiv_2211_08827.filteredStateOutput`,
   `Papers.arxiv_2211_08827.hasDerivWithinAt_filteredStateOutput`.
 - Decoupling via Assumption 2 and DREM (`\mathcal{Z}_i, \Delta_i`, lines 419–445):
@@ -87,7 +87,7 @@ Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section 3.3):
 
 ## Formalization Notes
 
-- In `ifacconf.tex` lines 391 and  (lines 411–416), the filter
+- In `ifacconf.tex` lines 391 and (42) (lines 411–416), the filter
   $\frac{\lambda_2}{p+\lambda_2}$ is omitted on $\chi_{i1}\psi_i$ and $\chi_{i2}\psi_i$
   (counterexample in `Papers.arxiv_2211_08827.exists_counterexample_unfiltered_lin_reg`).
 - In `ifacconf.tex` lines 419–432, Assumption 2 is claimed to reduce each coordinate equation to
@@ -102,7 +102,7 @@ Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section 3.3):
   `Papers.arxiv_2211_08827.exists_counterexample_noncausal_thetaEst`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_08827
 
@@ -117,7 +117,7 @@ section FilteredRegression
 
 /-- Harmonic basis vector `\chi_i(t) = [\sin(\omega_i(t)(t - d)), \cos(\omega_i(t)(t - d))]^T`,
 parameterized by a possibly time-varying frequency estimate `\omega_fn`. -/
-def harmonicBasisFn (ω_fn : ℝ → ℝ) (d t : ℝ) : Fin 2 → ℝ :=
+@[expose] def harmonicBasisFn (ω_fn : ℝ → ℝ) (d t : ℝ) : Fin 2 → ℝ :=
   fun c ↦ if c = 0 then Real.sin (ω_fn t * (t - d)) else Real.cos (ω_fn t * (t - d))
 
 @[simp, grind =]
@@ -131,7 +131,8 @@ theorem harmonicBasisFn_apply_one (ω_fn : ℝ → ℝ) (d t : ℝ) :
 /-- Filtered output vector `\mathcal{Y}(t) = \lambda_2 (x_d(t) - z_x(t)) - z_f(t)`, realizing
 `\frac{\lambda_2 p}{p+\lambda_2} x_d - \frac{\lambda_2}{p+\lambda_2} f_d` causally from `x_d`,
 `z_x`, and `z_f`. -/
-def filteredStateOutput {n : ℕ} (lam₂ : ℝ) (x_d z_x z_f : ℝ → Fin n → ℝ) (t : ℝ) : Fin n → ℝ :=
+@[expose] def filteredStateOutput {n : ℕ} (lam₂ : ℝ) (x_d z_x z_f : ℝ → Fin n → ℝ)
+    (t : ℝ) : Fin n → ℝ :=
   lam₂ • (x_d t - z_x t) - z_f t
 
 @[simp, grind =]
@@ -141,7 +142,7 @@ theorem filteredStateOutput_apply {n : ℕ} (lam₂ : ℝ) (x_d z_x z_f : ℝ �
 /-- Unfiltered matrix source for the `i`-th `Q_i`-decoupled subsystem: column `0` is
 `k * \sin(\omega_i(t)(t - d)) * (Q_i y(t))` and column `1` is
 `k * \cos(\omega_i(t)(t - d)) * (Q_i y(t))`. -/
-def delayedRegSource {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (k : ℤ)
+@[expose] def delayedRegSource {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (k : ℤ)
     (ω_fn : ℝ → ℝ) (y : ℝ → Fin n → ℝ) (d : ℝ) (i : Fin n) (t : ℝ) : Matrix (Fin n) (Fin 2) ℝ :=
   Matrix.of fun r c ↦ (k : ℝ) * harmonicBasisFn ω_fn d t c * Matrix.mulVec (Q i) (y t) r
 
@@ -152,7 +153,7 @@ theorem delayedRegSource_apply {n : ℕ} (Q : Fin n → Matrix (Fin n) (Fin n) �
       (k : ℝ) * harmonicBasisFn ω_fn d t c * Matrix.mulVec (Q i) (y t) r := rfl
 
 /-- DREM mixed target vector `\mathcal{Z}_i(t) = \mathrm{adj}(\Omega_i(t)) Y_i(t)`. -/
-def dremZ (Ω : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (Y : ℝ → Fin 2 → ℝ) (t : ℝ) : Fin 2 → ℝ :=
+@[expose] def dremZ (Ω : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (Y : ℝ → Fin 2 → ℝ) (t : ℝ) : Fin 2 → ℝ :=
   Matrix.mulVec (Ω t).adjugate (Y t)
 
 @[simp, grind =]
@@ -160,7 +161,7 @@ theorem dremZ_apply (Ω : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (Y : ℝ → Fin 2
     dremZ Ω Y t = Matrix.mulVec (Ω t).adjugate (Y t) := rfl
 
 /-- DREM scalar determinant regressor `\Delta_i(t) = \det(\Omega_i(t))`. -/
-def dremDelta (Ω : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) : ℝ :=
+@[expose] def dremDelta (Ω : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) : ℝ :=
   (Ω t).det
 
 @[simp, grind =]
@@ -170,7 +171,7 @@ theorem dremDelta_apply (Ω : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) :
 /-- Causal delayed-parameter estimate
 `\hat{\eta}_i(t) = \hat{a}_{i1}(t)\sin(\hat{\omega}_i(t)(t - d)) +`
 `\hat{a}_{i2}(t)\cos(\hat{\omega}_i(t)(t - d))`. -/
-def etaEst (a_hat : ℝ → Fin 2 → ℝ) (ω_hat : ℝ → ℝ) (d t : ℝ) : ℝ :=
+@[expose] def etaEst (a_hat : ℝ → Fin 2 → ℝ) (ω_hat : ℝ → ℝ) (d t : ℝ) : ℝ :=
   a_hat t 0 * Real.sin (ω_hat t * (t - d)) + a_hat t 1 * Real.cos (ω_hat t * (t - d))
 
 @[simp, grind =]
@@ -181,7 +182,7 @@ theorem etaEst_apply (a_hat : ℝ → Fin 2 → ℝ) (ω_hat : ℝ → ℝ) (d t
 /-- Causal current-time parameter estimate
 `\hat{\theta}_i(t) = \hat{a}_{i1}(t)\sin(\hat{\omega}_i(t) t) +`
 `\hat{a}_{i2}(t)\cos(\hat{\omega}_i(t) t)`. -/
-def thetaEst (a_hat : ℝ → Fin 2 → ℝ) (ω_hat : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def thetaEst (a_hat : ℝ → Fin 2 → ℝ) (ω_hat : ℝ → ℝ) (t : ℝ) : ℝ :=
   a_hat t 0 * Real.sin (ω_hat t * t) + a_hat t 1 * Real.cos (ω_hat t * t)
 
 @[simp, grind =]
@@ -1185,130 +1186,293 @@ end DREMConvergence
 
 section ErrataCounterexamples
 
-/-- Erratum counterexample for `ifacconf.tex` lines 391 and  (lines 411–416):
-because the LTI filter `\frac{\lambda_2}{p+\lambda_2}` is omitted on the right-hand side
-`\chi_{i1}\psi_i, \chi_{i2}\psi_i` (as well as the filter transient), the filtered vector
-`\mathcal{Y}(t)` does not equal `\sum_i (a_{i1}\chi_{i1}(t) + a_{i2}\chi_{i2}(t))\psi_i(t)` on a
-genuine `1`-dimensional delayed plant. -/
+private lemma exists_even_pi_shift_ge (d N : ℝ) :
+    ∃ m : ℕ, d ≤ d + 2 * (m : ℝ) * Real.pi ∧ N ≤ d + 2 * (m : ℝ) * Real.pi := by
+  have h2pi : 0 < 2 * Real.pi := by positivity
+  obtain ⟨m, hm⟩ := exists_nat_gt (max 0 (N - d) / (2 * Real.pi))
+  have hgt : max 0 (N - d) < 2 * (m : ℝ) * Real.pi := by
+    have := (div_lt_iff₀ h2pi).mp hm; linarith
+  exact ⟨m, by linarith [le_max_left 0 (N - d)], by linarith [le_max_right 0 (N - d)]⟩
+
+private lemma sin_even_mul_pi (m : ℕ) : Real.sin (2 * (m : ℝ) * Real.pi) = 0 := by
+  simpa [Nat.cast_mul, Nat.cast_ofNat] using Real.sin_nat_mul_pi (2 * m)
+
+private lemma cos_even_mul_pi (m : ℕ) : Real.cos (2 * (m : ℝ) * Real.pi) = 1 := by
+  simpa [Nat.cast_mul, Nat.cast_ofNat] using Real.cos_nat_mul_pi (2 * m)
+
+private lemma hasDerivWithinAt_output_of_sol {n : ℕ} {f : (Fin n → ℝ) → ℝ → (Fin n → ℝ)}
+    {u : ℝ → ℝ} {Q : Fin n → Matrix (Fin n) (Fin n) ℝ} {θ : Fin n → ℝ → ℝ}
+    {C : ℝ → Matrix (Fin n) (Fin n) ℝ} {d s : ℝ} {x y : ℝ → Fin n → ℝ}
+    (hsol : IsDelayedPlantSolOn n f u Q θ C d x y (Ici 0)) (hC : ∀ τ : ℝ, C τ = 1)
+    (hsd : s ∈ Ici d) :
+    HasDerivWithinAt y
+      (delayedNonlin f x u d s + ∑ j : Fin n, delayedParam θ d j s • Matrix.mulVec (Q j) (y s))
+      (Ici d) s := by
+  refine ((hasDerivWithinAt_delayedState hsol.1 hsd).congr
+    (fun τ hτ ↦ (delayedState_eq_output hsol hC hτ).symm)
+    (delayedState_eq_output hsol hC hsd).symm).congr_deriv ?_
+  simp only [delayedState_eq_output hsol hC hsd]
+
+/-- Counterexample for `ifacconf.tex` lines 391 and (42) (lines 411–416):
+on a genuine `1`-dimensional delayed plant satisfying Assumptions 1–4 with `f ≡ 0` and
+nonvanishing harmonic parameter `θ` (`0 < a₀ 0 ^ 2 + a₀ 1 ^ 2`), for every pair of first-order
+low-pass filter solutions `(z_x, z_f)` on `Set.Ici d`, the filtered vector `\mathcal{Y}(t)` does
+not match the unfiltered right-hand side `\eta_0(t) Q_0 y(t)` on `Set.Ici d`, nor does their
+difference converge to `0` as `t → ∞`. -/
 theorem exists_counterexample_unfiltered_lin_reg :
     ∃ (f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ)) (u : ℝ → ℝ)
       (Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ) (θ : Fin 1 → ℝ → ℝ)
-      (C : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (d lam₂ : ℝ) (x y z_x z_f : ℝ → Fin 1 → ℝ)
-      (ω : Fin 1 → ℝ) (k : ℤ) (a₀ : Fin 2 → ℝ),
-      0 < d ∧ 0 < lam₂ ∧
-      IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) ∧
-      IsHarmonicParam ω θ ∧
-      (∀ s : ℝ, C s = 1) ∧
-      IsOrthogonalScaledProjFamily k Q ∧
-      IsQuadFormPositiveOn Q y (Ici d) ∧
-      (∀ t ∈ Ici d, HasDerivWithinAt z_x (-lam₂ • z_x t + lam₂ • y t) (Ici d) t) ∧
-      (∀ t ∈ Ici d,
-        HasDerivWithinAt z_f (-lam₂ • z_f t + lam₂ • delayedNonlin f x u d t) (Ici d) t) ∧
+      (C : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (d lam₂ : ℝ) (x y : ℝ → Fin 1 → ℝ)
+      (A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ)
+      (B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ)) (ω : Fin 1 → ℝ) (k : ℤ) (a₀ : Fin 2 → ℝ),
+      0 < d ∧ 0 < lam₂ ∧ (∀ xv uv, f xv uv = 0) ∧
+      IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) ∧ IsHarmonicParam ω θ ∧
+      (∀ s : ℝ, C s = 1) ∧ IsOrthogonalScaledProjFamily k Q ∧ IsQuadFormPositiveOn Q y (Ici d) ∧
+      IsAffineInStateForm A B f y u x (Ici 0) ∧
       (∀ t : ℝ, θ 0 t = a₀ 0 * Real.sin (ω 0 * t) + a₀ 1 * Real.cos (ω 0 * t)) ∧
-      filteredStateOutput lam₂ y z_x z_f d ≠
-        (a₀ 0 * Real.sin (ω 0 * (d - d)) + a₀ 1 * Real.cos (ω 0 * (d - d))) •
-          Matrix.mulVec (Q 0) (y d) := by
+      0 < a₀ 0 ^ 2 + a₀ 1 ^ 2 ∧
+      ∀ (z_x z_f : ℝ → Fin 1 → ℝ),
+        (∀ t ∈ Ici d, HasDerivWithinAt z_x (-lam₂ • z_x t + lam₂ • y t) (Ici d) t) →
+        (∀ t ∈ Ici d,
+          HasDerivWithinAt z_f (-lam₂ • z_f t + lam₂ • delayedNonlin f x u d t) (Ici d) t) →
+        (∃ t ∈ Ici d,
+          filteredStateOutput lam₂ y z_x z_f t ≠
+            (a₀ 0 * Real.sin (ω 0 * (t - d)) + a₀ 1 * Real.cos (ω 0 * (t - d))) •
+              Matrix.mulVec (Q 0) (y t)) ∧
+        ¬ Tendsto (fun t ↦ filteredStateOutput lam₂ y z_x z_f t -
+            (a₀ 0 * Real.sin (ω 0 * (t - d)) + a₀ 1 * Real.cos (ω 0 * (t - d))) •
+              Matrix.mulVec (Q 0) (y t)) atTop (𝓝 0) := by
   let Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
-  let ω : Fin 1 → ℝ := fun _ ↦ 5
-  let θ : Fin 1 → ℝ → ℝ := fun _ t ↦ Real.sin (5 * t)
+  let ω : Fin 1 → ℝ := fun _ ↦ 1
+  let θ : Fin 1 → ℝ → ℝ := fun _ t ↦ Real.cos t
   let u : ℝ → ℝ := fun _ ↦ 0
   let f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
-  let x : ℝ → Fin 1 → ℝ := fun t _ ↦ Real.exp (-Real.cos (5 * t) / 5)
+  let A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ _ ↦ 0
+  let B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
+  let x : ℝ → Fin 1 → ℝ := fun t _ ↦ Real.exp (Real.sin t)
   let d : ℝ := 2
   let y : ℝ → Fin 1 → ℝ := fun t ↦ x (t - d)
   let C : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
   let lam₂ : ℝ := 1
-  let z_x : ℝ → Fin 1 → ℝ := fun t _ ↦ lowPassFilterCurve lam₂ (fun s ↦ x (s - d) 0) d 0 t
-  let z_f : ℝ → Fin 1 → ℝ := fun _ _ ↦ 0
-  let a₀ : Fin 2 → ℝ := fun c ↦ if c = 0 then 1 else 0
+  let a₀ : Fin 2 → ℝ := ![0, 1]
   have hsol : IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) := by
-    refine ⟨fun t _ ↦ ?_, fun t _ ↦ by simp [C, y]⟩
-    refine hasDerivWithinAt_pi.mpr fun j ↦ ?_
-    have hlin : HasDerivAt (fun s : ℝ ↦ (5 : ℝ) * s) 5 t := by
-      simpa using (hasDerivAt_id t).const_mul (5 : ℝ)
-    have hc : HasDerivAt (fun s : ℝ ↦ Real.cos (5 * s)) (-Real.sin (5 * t) * 5) t := by
-      simpa using hlin.cos
-    have hinner : HasDerivAt (fun s : ℝ ↦ -Real.cos (5 * s) / 5) (Real.sin (5 * t)) t := by
-      convert (hc.neg.div_const 5) using 1
-      ring
-    have hexp := hinner.exp.hasDerivWithinAt (s := Ici 0)
+    refine ⟨fun t _ ↦ hasDerivWithinAt_pi.mpr fun j ↦ ?_, fun _ _ ↦ by simp [C, y]⟩
     have hsum : (f (x t) (u t) + ∑ i : Fin 1, θ i t • Matrix.mulVec (Q i) (x t)) j =
-        Real.exp (-Real.cos (5 * t) / 5) * Real.sin (5 * t) := by
-      fin_cases j
-      simp [f, θ, Q, x, mul_comm]
-    rwa [hsum]
-  have hy0_cont : ContinuousOn (fun s ↦ x (s - d) 0) (Ici d) := by
-    dsimp [x]
-    fun_prop
-  refine ⟨f, u, Q, θ, C, d, lam₂, x, y, z_x, z_f, ω, 1, a₀, by norm_num, by norm_num, hsol, ?_,
-    fun _ ↦ rfl, ?_, ?_, ?_, ?_, fun t ↦ by simp [θ, ω, a₀], ?_⟩
+        Real.exp (Real.sin t) * Real.cos t := by fin_cases j; simp [f, θ, Q, x, mul_comm]
+    rw [hsum]; exact (Real.hasDerivAt_sin t).exp.hasDerivWithinAt
+  have hC : ∀ s : ℝ, C s = 1 := fun _ ↦ rfl
+  refine ⟨f, u, Q, θ, C, d, lam₂, x, y, A, B, ω, 1, a₀, by norm_num, by norm_num, fun _ _ ↦ rfl,
+    hsol, ?_, hC, ⟨fun i j hij ↦ (hij (Subsingleton.elim i j)).elim, fun _ ↦ by simp [Q],
+    fun _ ↦ by simp [Q]⟩, ?_, fun _ _ ↦ by simp [f, A, B], fun t ↦ by simp [θ, ω, a₀],
+    by norm_num [a₀], ?_⟩
   · rw [isHarmonicParam_iff_exists_sin_cos]
-    intro i
-    exact ⟨by norm_num, 1, 0, fun t ↦ by simp [θ, ω]⟩
-  · refine ⟨fun i j hij ↦ (hij (Subsingleton.elim i j)).elim, fun _ ↦ by simp [Q],
-      fun _ ↦ by simp [Q]⟩
-  · intro i t _
-    fin_cases i
-    simp [Q, y, x, Matrix.one_mulVec, dotProduct, Real.exp_pos]
-  · intro t ht
-    refine hasDerivWithinAt_pi.mpr fun j ↦ ?_
-    fin_cases j
-    have hd_s := hasDerivWithinAt_lowPassFilterCurve lam₂ hy0_cont (0 : ℝ) ht
-    refine hd_s.congr_deriv ?_
-    simp [z_x, y, smul_eq_mul]
-  · intro t _
-    refine (hasDerivWithinAt_const t (Ici d) (0 : Fin 1 → ℝ)).congr_deriv ?_
-    ext j
-    simp [z_f, delayedNonlin_apply, f]
-  · intro heq
-    have h0 := congrFun heq 0
-    simp only [filteredStateOutput_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, z_x, z_f,
-      lowPassFilterCurve_self, sub_zero, y, x, d, sub_self, mul_zero, Real.cos_zero,
-      Real.sin_zero, Matrix.one_mulVec, Q] at h0
-    have ha0 : a₀ 1 = 0 := rfl
-    rw [ha0] at h0
-    have hexp_pos : 0 < Real.exp (-1 / 5 : ℝ) := Real.exp_pos _
-    dsimp [lam₂] at h0
-    linarith
+    intro i; exact ⟨by norm_num, 0, 1, fun t ↦ by simp [θ, ω]⟩
+  · intro i _ _; fin_cases i; simp [Q, y, x, Matrix.one_mulVec, dotProduct, Real.exp_pos]
+  · intro z_x z_f hzx hzf
+    let Y := filteredStateOutput lam₂ y z_x z_f
+    let g : ℝ → Fin 1 → ℝ := fun t ↦
+      (a₀ 0 * Real.sin (ω 0 * (t - d)) + a₀ 1 * Real.cos (ω 0 * (t - d))) •
+        Matrix.mulVec (Q 0) (y t)
+    have hnot_lim : ¬ Tendsto (fun t ↦ Y t - g t) atTop (𝓝 0) := fun hlim ↦ by
+      let ε : ℝ := 1 / (Real.pi + 2)
+      obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hlim ε (by dsimp [ε]; positivity)
+      obtain ⟨m, ht₁_ge_d, ht₁_ge_N⟩ := exists_even_pi_shift_ge d N
+      let t₁ : ℝ := d + 2 * (m : ℝ) * Real.pi
+      let t₂ : ℝ := t₁ + Real.pi
+      have ht₁_le_t₂ : t₁ ≤ t₂ := by dsimp [t₂]; linarith [Real.pi_pos]
+      have hY_deriv : ∀ s ∈ Icc t₁ t₂, HasDerivWithinAt Y (-(Y s - g s)) (Icc t₁ t₂) s := by
+        intro s hs
+        have hsd : s ∈ Ici d := le_trans ht₁_ge_d hs.1
+        have hd := hasDerivWithinAt_filteredStateOutput
+          (hasDerivWithinAt_output_of_sol hsol hC hsd) (hzx s hsd) (hzf s hsd)
+        refine (hd.mono (fun τ (hτ : τ ∈ Icc t₁ t₂) ↦ le_trans ht₁_ge_d hτ.1)).congr_deriv ?_
+        ext r; fin_cases r; simp [Y, g, lam₂, delayedParam_apply, θ, ω, a₀, Q]; ring
+      have hnorm_deriv : ∀ s ∈ Icc t₁ t₂, ‖-(Y s - g s)‖ ≤ ε := fun s hs ↦ by
+        rw [norm_neg]; simpa [dist_zero_right] using (hN s (le_trans ht₁_ge_N hs.1)).le
+      have hmvt : ‖Y t₂ - Y t₁‖ ≤ ε * Real.pi := by
+        have h := (convex_Icc t₁ t₂).norm_image_sub_le_of_norm_hasDerivWithin_le hY_deriv
+          hnorm_deriv (left_mem_Icc.mpr ht₁_le_t₂) (right_mem_Icc.mpr ht₁_le_t₂)
+        rwa [show ‖t₂ - t₁‖ = Real.pi by
+          simp only [t₂, add_sub_cancel_left, Real.norm_of_nonneg Real.pi_pos.le]] at h
+      have hr₁ : ‖Y t₁ - g t₁‖ < ε := by simpa [dist_zero_right] using hN t₁ ht₁_ge_N
+      have hr₂ : ‖Y t₂ - g t₂‖ < ε := by
+        simpa [dist_zero_right] using hN t₂ (le_trans ht₁_ge_N ht₁_le_t₂)
+      have hg_ub : ‖g t₂ - g t₁‖ < 1 := by
+        have htri : ‖g t₂ - g t₁‖ ≤ ‖Y t₂ - Y t₁‖ + ‖Y t₂ - g t₂‖ + ‖Y t₁ - g t₁‖ := by
+          rw [show g t₂ - g t₁ = (Y t₂ - Y t₁) - (Y t₂ - g t₂) + (Y t₁ - g t₁) by abel]
+          linarith [norm_add_le (Y t₂ - Y t₁ - (Y t₂ - g t₂)) (Y t₁ - g t₁),
+            norm_sub_le (Y t₂ - Y t₁) (Y t₂ - g t₂)]
+        have hε_eq : ε * (Real.pi + 2) = 1 := by dsimp [ε]; field_simp
+        linarith
+      have hg₁ : g t₁ 0 = 1 := by simp [g, a₀, ω, Q, y, x, t₁, sin_even_mul_pi, cos_even_mul_pi]
+      have hg₂ : g t₂ 0 = -1 := by
+        have harg : t₂ - d = 2 * (m : ℝ) * Real.pi + Real.pi := by dsimp [t₂, t₁]; ring
+        simp [g, a₀, ω, Q, y, x, harg, Real.sin_add_pi, Real.cos_add_pi,
+          sin_even_mul_pi, cos_even_mul_pi]
+      have hg_lb : (2 : ℝ) ≤ ‖g t₂ - g t₁‖ := by
+        have h0 := norm_le_pi_norm (g t₂ - g t₁) 0
+        rw [Pi.sub_apply, hg₂, hg₁, Real.norm_eq_abs] at h0; norm_num at h0; exact h0
+      linarith
+    refine ⟨?_, hnot_lim⟩
+    by_contra hall; push Not at hall
+    exact hnot_lim (tendsto_const_nhds.congr' ((eventually_ge_atTop d).mono fun t ht ↦ by
+      dsimp only; rw [show Y t = g t from hall t ht, sub_self]))
 
-/-- Erratum counterexample for `ifacconf.tex` lines 419–432: for non-diagonal symmetric
-orthogonal scaled projections `Q₀ = [[1, 1], [1, 1]]`, `Q₁ = [[1, -1], [-1, 1]]` satisfying
-Assumptions 1–4 (`k = 2 > 0`), `(\frac{\lambda_2}{p+\lambda_2}(\sum_j \eta_j Q_j y))_0` is not
-equal to `a₀^\top [\chi_{01}\psi_{01}, \chi_{02}\psi_{02}]^\top` (it depends on `a₁`, and the
-component indexing `(i, 1), (i, 2)` is incompatible with `Q_i`). -/
+/-- Counterexample for `ifacconf.tex` lines 419–432: on a genuine `2`-dimensional delayed plant
+satisfying Assumptions 1–4 with non-diagonal symmetric orthogonal scaled projections
+`Q₀ = [[1, 1], [1, 1]]`, `Q₁ = [[1, -1], [-1, 1]]` (`k = 2 > 0`) and nonvanishing harmonic
+parameters, at a non-degenerate time `t > d` the `0`-th coordinate of `\sum_j \eta_j(t) Q_j y(t)`
+matches neither the literal `ifacconf.tex:428-431` coordinatewise formula nor the typo-corrected
+coordinatewise formula `\eta_0(t) (Q_0 y(t))_0`; moreover, for every filtered realization
+`(z_x, z_f, \Phi_0)` on `Set.Ici d`, `\mathcal{Y}_0(t) - ((1 / 2) \Phi_0(t) a_0)_0` does not
+converge to `0`. -/
 theorem exists_counterexample_non_diagonal_Q_lin_reg :
-    ∃ (Q : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ) (y : ℝ → Fin 2 → ℝ) (ω : Fin 2 → ℝ)
-      (a₀ a₁ : Fin 2 → ℝ) (d : ℝ),
-      0 < d ∧
-      IsOrthogonalScaledProjFamily 2 Q ∧
-      IsQuadFormPositiveOn Q y (Ici d) ∧
-      (let η : Fin 2 → ℝ → ℝ := fun i t ↦
-        if i = 0 then a₀ 0 * Real.sin (ω 0 * (t - d)) + a₀ 1 * Real.cos (ω 0 * (t - d))
-        else a₁ 0 * Real.sin (ω 1 * (t - d)) + a₁ 1 * Real.cos (ω 1 * (t - d))
-       (∑ j : Fin 2, η j d • Matrix.mulVec (Q j) (y d)) 0 ≠
-        a₀ 0 * (Real.sin (ω 0 * (d - d)) * (Matrix.mulVec (Q 0) (y d) 0)) +
-          a₀ 1 * (Real.cos (ω 0 * (d - d)) * (Matrix.mulVec (Q 0) (y d) 1))) := by
+    ∃ (f : (Fin 2 → ℝ) → ℝ → (Fin 2 → ℝ)) (u : ℝ → ℝ)
+      (Q : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ) (θ : Fin 2 → ℝ → ℝ)
+      (C : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (d lam₂ t : ℝ) (x y : ℝ → Fin 2 → ℝ)
+      (A : (Fin 2 → ℝ) → ℝ → Matrix (Fin 2) (Fin 2) ℝ)
+      (B : (Fin 2 → ℝ) → ℝ → (Fin 2 → ℝ)) (ω a₀ a₁ : Fin 2 → ℝ),
+      0 < d ∧ 0 < lam₂ ∧ d < t ∧ (∀ xv uv, f xv uv = 0) ∧
+      IsDelayedPlantSolOn 2 f u Q θ C d x y (Ici 0) ∧ IsHarmonicParam ω θ ∧
+      (∀ s : ℝ, C s = 1) ∧ IsOrthogonalScaledProjFamily 2 Q ∧
+      (∃ i r c : Fin 2, r ≠ c ∧ Q i r c ≠ 0) ∧
+      IsQuadFormPositiveOn Q y (Ici d) ∧ IsAffineInStateForm A B f y u x (Ici 0) ∧
+      (∀ s : ℝ, θ 0 s = a₀ 0 * Real.sin (ω 0 * s) + a₀ 1 * Real.cos (ω 0 * s)) ∧
+      (∀ s : ℝ, θ 1 s = a₁ 0 * Real.sin (ω 1 * s) + a₁ 1 * Real.cos (ω 1 * s)) ∧
+      0 < a₀ 0 ^ 2 + a₀ 1 ^ 2 ∧ 0 < a₁ 0 ^ 2 + a₁ 1 ^ 2 ∧
+      (∑ j : Fin 2, delayedParam θ d j t • Matrix.mulVec (Q j) (y t)) 0 ≠
+        a₀ 0 * (Real.sin (ω 0 * (t - d)) * (Matrix.mulVec (Q 0) (y t) 0)) +
+          a₀ 1 * (Real.cos (ω 0 * (t - d)) * (Matrix.mulVec (Q 0) (y t) 1)) ∧
+      (∑ j : Fin 2, delayedParam θ d j t • Matrix.mulVec (Q j) (y t)) 0 ≠
+        (a₀ 0 * Real.sin (ω 0 * (t - d)) + a₀ 1 * Real.cos (ω 0 * (t - d))) *
+          (Matrix.mulVec (Q 0) (y t) 0) ∧
+      ∀ (z_x z_f : ℝ → Fin 2 → ℝ) (Φ₀ : ℝ → Matrix (Fin 2) (Fin 2) ℝ),
+        (∀ s ∈ Ici d, HasDerivWithinAt z_x (-lam₂ • z_x s + lam₂ • y s) (Ici d) s) →
+        (∀ s ∈ Ici d,
+          HasDerivWithinAt z_f (-lam₂ • z_f s + lam₂ • delayedNonlin f x u d s) (Ici d) s) →
+        (∀ s ∈ Ici d, HasDerivWithinAt Φ₀
+          (-lam₂ • Φ₀ s + lam₂ • delayedRegSource Q 2 (fun _ ↦ ω 0) y d 0 s) (Ici d) s) →
+        ¬ Tendsto (fun s ↦ filteredStateOutput lam₂ y z_x z_f s 0 -
+            ((1 / (2 : ℝ)) • Matrix.mulVec (Φ₀ s) a₀) 0) atTop (𝓝 0) := by
   let Q : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := fun i ↦
     if i = 0 then Matrix.of ![![1, 1], ![1, 1]] else Matrix.of ![![1, -1], ![-1, 1]]
-  let y : ℝ → Fin 2 → ℝ := fun _ ↦ ![3, 1]
-  let ω : Fin 2 → ℝ := fun _ ↦ 5
-  let a₀ : Fin 2 → ℝ := ![0, 0]
-  let a₁ : Fin 2 → ℝ := ![0, 1]
-  let d : ℝ := 2
-  refine ⟨Q, y, ω, a₀, a₁, d, by norm_num, ?_, ?_, ?_⟩
+  let ω : Fin 2 → ℝ := fun _ ↦ 1
+  let θ : Fin 2 → ℝ → ℝ := fun i s ↦ if i = 0 then Real.sin s else Real.cos s
+  let a₀ : Fin 2 → ℝ := ![1, 0]; let a₁ : Fin 2 → ℝ := ![0, 1]
+  let u : ℝ → ℝ := fun _ ↦ 0; let f : (Fin 2 → ℝ) → ℝ → (Fin 2 → ℝ) := fun _ _ ↦ 0
+  let A : (Fin 2 → ℝ) → ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun _ _ ↦ 0
+  let B : (Fin 2 → ℝ) → ℝ → (Fin 2 → ℝ) := fun _ _ ↦ 0
+  let x : ℝ → Fin 2 → ℝ := fun s r ↦
+    if r = 0 then Real.exp (-2 * Real.cos s) + Real.exp (2 * Real.sin s)
+    else Real.exp (-2 * Real.cos s) - Real.exp (2 * Real.sin s)
+  let d : ℝ := 2; let lam₂ : ℝ := 1
+  let y : ℝ → Fin 2 → ℝ := fun s ↦ x (s - d)
+  let C : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
+  have hc₀ : ∀ s : ℝ, HasDerivAt (fun τ ↦ Real.exp (-2 * Real.cos τ))
+      (2 * Real.sin s * Real.exp (-2 * Real.cos s)) s := fun s ↦ by
+    convert (((Real.hasDerivAt_cos s).const_mul (-2 : ℝ)).exp) using 1; ring
+  have hc₁ : ∀ s : ℝ, HasDerivAt (fun τ ↦ Real.exp (2 * Real.sin τ))
+      (2 * Real.cos s * Real.exp (2 * Real.sin s)) s := fun s ↦ by
+    convert (((Real.hasDerivAt_sin s).const_mul (2 : ℝ)).exp) using 1; ring
+  have hsol : IsDelayedPlantSolOn 2 f u Q θ C d x y (Ici 0) := by
+    refine ⟨fun s _ ↦ hasDerivWithinAt_pi.mpr fun r ↦ ?_, fun _ _ ↦ by simp [C, y]⟩
+    fin_cases r
+    · refine ((hc₀ s).add (hc₁ s)).hasDerivWithinAt.congr_deriv ?_
+      simp [f, θ, Q, x, dotProduct, Fin.sum_univ_two]; ring
+    · refine ((hc₀ s).sub (hc₁ s)).hasDerivWithinAt.congr_deriv ?_
+      simp [f, θ, Q, x, dotProduct, Fin.sum_univ_two]; ring
+  have hC : ∀ s : ℝ, C s = 1 := fun _ ↦ rfl
+  have hQ₁y : ∀ s : ℝ, (Matrix.mulVec (Q 1) (y s)) 0 = 2 * Real.exp (2 * Real.sin (s - d)) :=
+    fun s ↦ by simp [Q, y, x, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  have hne : (∑ j : Fin 2, delayedParam θ d j (d + Real.pi / 4) •
+      Matrix.mulVec (Q j) (y (d + Real.pi / 4))) 0 ≠
+      Real.sin (Real.pi / 4) * (Matrix.mulVec (Q 0) (y (d + Real.pi / 4)) 0) := by
+    simp only [Fin.sum_univ_two, Pi.add_apply, Pi.smul_apply, smul_eq_mul, delayedParam_apply,
+      add_sub_cancel_left, θ, ↓reduceIte, h10, hQ₁y, Real.cos_pi_div_four]
+    intro heq
+    have hpos : 0 < Real.sqrt 2 / 2 * (2 * Real.exp (2 * Real.sin (Real.pi / 4))) := by positivity
+    linarith
+  refine ⟨f, u, Q, θ, C, d, lam₂, d + Real.pi / 4, x, y, A, B, ω, a₀, a₁, by norm_num,
+    by norm_num, by linarith [Real.pi_pos], fun _ _ ↦ rfl, hsol, ?_, hC, ?_,
+    ⟨0, 0, 1, by decide, by simp [Q]⟩, ?_, fun _ _ ↦ by simp [f, A, B],
+    fun s ↦ by simp [θ, ω, a₀], fun s ↦ by simp [θ, ω, a₁],
+    by norm_num [a₀], by norm_num [a₁], by simpa [a₀, ω] using hne, by simpa [a₀, ω] using hne, ?_⟩
+  · rw [isHarmonicParam_iff_exists_sin_cos]
+    intro i; fin_cases i
+    · exact ⟨by norm_num, 1, 0, fun s ↦ by simp [θ, ω]⟩
+    · exact ⟨by norm_num, 0, 1, fun s ↦ by simp [θ, ω]⟩
   · refine ⟨fun i j hij ↦ ?_, fun i ↦ ?_, fun i ↦ ?_⟩
-    · ext r c
-      fin_cases i <;> fin_cases j <;> fin_cases r <;> fin_cases c <;>
+    · ext r c; fin_cases i <;> fin_cases j <;> fin_cases r <;> fin_cases c <;>
         simp_all [Q, Matrix.mul_apply, Fin.sum_univ_two]
-    · ext r c
-      fin_cases i <;> fin_cases r <;> fin_cases c <;> simp [Q]
-    · ext r c
-      fin_cases i <;> fin_cases r <;> fin_cases c <;>
+    · ext r c; fin_cases i <;> fin_cases r <;> fin_cases c <;> simp [Q]
+    · ext r c; fin_cases i <;> fin_cases r <;> fin_cases c <;>
         simp [Q, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
-  · intro i t _
-    fin_cases i <;> simp [Q, y, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> norm_num
-  · simp [Q, y, ω, a₀, a₁, d, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    norm_num
+  · intro i s _
+    fin_cases i
+    · change 0 < y s ⬝ᵥ Matrix.mulVec (Q 0) (y s)
+      have h : y s ⬝ᵥ Matrix.mulVec (Q 0) (y s) = 4 * (Real.exp (-2 * Real.cos (s - d))) ^ 2 := by
+        simp [Q, y, x, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
+      rw [h]; positivity
+    · change 0 < y s ⬝ᵥ Matrix.mulVec (Q 1) (y s)
+      have h : y s ⬝ᵥ Matrix.mulVec (Q 1) (y s) = 4 * (Real.exp (2 * Real.sin (s - d))) ^ 2 := by
+        simp [Q, y, x, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
+      rw [h]; positivity
+  · intro z_x z_f Φ₀ hzx hzf hΦ hlim
+    let D : ℝ → ℝ := fun s ↦
+      filteredStateOutput lam₂ y z_x z_f s 0 - ((1 / (2 : ℝ)) • Matrix.mulVec (Φ₀ s) a₀) 0
+    let H : ℝ → ℝ := fun s ↦ D s - Real.exp (2 * Real.sin (s - d))
+    let ε : ℝ := 1 / (Real.pi / 2 + 2)
+    obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hlim ε (by dsimp [ε]; positivity)
+    obtain ⟨m, ht₁_ge_d, ht₁_ge_N⟩ := exists_even_pi_shift_ge d N
+    let t₁ : ℝ := d + 2 * (m : ℝ) * Real.pi
+    let t₂ : ℝ := t₁ + Real.pi / 2
+    have ht₁_le_t₂ : t₁ ≤ t₂ := by dsimp [t₂]; linarith [Real.pi_pos]
+    have hH_deriv : ∀ s ∈ Icc t₁ t₂, HasDerivWithinAt H (-D s) (Icc t₁ t₂) s := by
+      intro s hs
+      have hsd : s ∈ Ici d := le_trans ht₁_ge_d hs.1
+      have hY0 := (hasDerivWithinAt_pi.mp (hasDerivWithinAt_filteredStateOutput
+        (hasDerivWithinAt_output_of_sol hsol hC hsd) (hzx s hsd) (hzf s hsd))) 0
+      have hΦ0 := (hasDerivWithinAt_pi.mp
+        ((hasDerivWithinAt_matrix_mulVec_const_right a₀ (hΦ s hsd)).const_smul (1 / (2 : ℝ)))) 0
+      have hexp : HasDerivWithinAt (fun τ ↦ Real.exp (2 * Real.sin (τ - d)))
+          (2 * Real.cos (s - d) * Real.exp (2 * Real.sin (s - d))) (Ici d) s := by
+        have hsin : HasDerivAt (fun τ : ℝ ↦ 2 * Real.sin (τ - d)) (2 * Real.cos (s - d)) s := by
+          simpa using ((Real.hasDerivAt_sin (s - d)).comp s
+            ((hasDerivAt_id s).sub_const d)).const_mul (2 : ℝ)
+        exact (hsin.exp.congr_deriv (by ring)).hasDerivWithinAt
+      refine (((hY0.sub hΦ0).sub hexp).mono
+        (fun τ (hτ : τ ∈ Icc t₁ t₂) ↦ le_trans ht₁_ge_d hτ.1)).congr_deriv ?_
+      have hreg0 : (Matrix.mulVec (delayedRegSource Q 2 (fun _ ↦ ω 0) y d 0 s) a₀) 0 =
+          2 * (Real.sin (s - d) * (Matrix.mulVec (Q 0) (y s)) 0) := by
+        simp [delayedRegSource_apply, harmonicBasisFn_apply_zero, a₀, ω, Matrix.mulVec, dotProduct,
+          Fin.sum_univ_two]; ring
+      simp only [D, Pi.add_apply, Pi.smul_apply, smul_eq_mul, lam₂, Matrix.add_mulVec,
+        Matrix.smul_mulVec, hreg0, Fin.sum_univ_two, delayedParam_apply, θ, ↓reduceIte, h10, hQ₁y]
+      ring
+    have hnorm_deriv : ∀ s ∈ Icc t₁ t₂, ‖-D s‖ ≤ ε := fun s hs ↦ by
+      rw [norm_neg]; simpa [D, dist_zero_right] using (hN s (le_trans ht₁_ge_N hs.1)).le
+    have hH_diff : |H t₂ - H t₁| ≤ ε * (Real.pi / 2) := by
+      have hmvt := (convex_Icc t₁ t₂).norm_image_sub_le_of_norm_hasDerivWithin_le hH_deriv
+        hnorm_deriv (left_mem_Icc.mpr ht₁_le_t₂) (right_mem_Icc.mpr ht₁_le_t₂)
+      have hdist : ‖t₂ - t₁‖ = Real.pi / 2 := by
+        have hpos : (0 : ℝ) ≤ Real.pi / 2 := by positivity
+        simp only [t₂, add_sub_cancel_left, Real.norm_of_nonneg hpos]
+      rwa [Real.norm_eq_abs, hdist] at hmvt
+    have hD₁ : |D t₁| < ε := by
+      simpa [D, dist_zero_right, Real.norm_eq_abs] using hN t₁ ht₁_ge_N
+    have hD₂ : |D t₂| < ε := by
+      simpa [D, dist_zero_right, Real.norm_eq_abs] using hN t₂ (le_trans ht₁_ge_N ht₁_le_t₂)
+    have hs₁ : Real.sin (t₁ - d) = 0 := by simp [t₁, sin_even_mul_pi]
+    have hs₂ : Real.sin (t₂ - d) = 1 := by
+      rw [show t₂ - d = 2 * (m : ℝ) * Real.pi + Real.pi / 2 by dsimp [t₂, t₁]; ring,
+        Real.sin_add_pi_div_two, cos_even_mul_pi]
+    have hH_eq : H t₂ - H t₁ = (D t₂ - D t₁) - (Real.exp 2 - 1) := by simp [H, hs₁, hs₂]; ring
+    rw [hH_eq] at hH_diff
+    have hexp_ge : (3 : ℝ) ≤ Real.exp 2 := by linarith [Real.add_one_le_exp (2 : ℝ)]
+    have hε_eq : ε * (Real.pi / 2 + 2) = 1 := by dsimp [ε]; field_simp
+    linarith [neg_le_abs ((D t₂ - D t₁) - (Real.exp 2 - 1)), le_abs_self (D t₂ - D t₁),
+      abs_sub (D t₂) (D t₁)]
 
 /-- Erratum counterexample for `ifacconf.tex` line 456: when `\hat{a}_i` is time-varying and
 `d > 0`, the shifted evaluation `\hat{\eta}_i(t + d)` is non-causal and does not equal

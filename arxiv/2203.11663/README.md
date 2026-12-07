@@ -1,10 +1,12 @@
 # Classification of Global Solutions of a Free Boundary Problem in the Plane (`arXiv:2203.11663`)
 
-Lean 4 formalization of Serena Dipierro, Aram Karakhanyan, and Enrico Valdinoci, *Classification of global solutions of a free boundary problem in the plane* (`arXiv:2203.11663v1`, 2022; *Interfaces and Free Boundaries*, 2023, DOI `10.4171/ifb/494`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Serena Dipierro, Aram Karakhanyan, and Enrico Valdinoci, *Classification of global solutions of a free boundary problem in the plane* (`arXiv:2203.11663v2`, 2022; *Interfaces and Free Boundaries*, 2023, DOI `10.4171/ifb/494`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-This document records mathematical statement discrepancies identified between the compiled LaTeX source `AP_negative_powers_FINAL.tex` (`arXiv:2203.11663v1`; DOI `10.4171/ifb/494`) and our Lean 4 formalization in `namespace Papers.arxiv_2203_11663`. Every item below is accompanied by a compiling counterexample satisfying all stated assumptions in the source text and a sharp amended theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This document records mathematical statement discrepancies identified between the compiled LaTeX source `AP_negative_powers_FINAL.tex` (`arXiv:2203.11663v2`; DOI `10.4171/ifb/494`) and our Lean 4 formalization in `namespace Papers.arxiv_2203_11663`. Every item below is accompanied by a compiling counterexample satisfying all stated assumptions in the source text and a sharp amended theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Summary of Statement Discrepancies
 
@@ -62,7 +64,7 @@ Three literal aspects of the global classification statements require refinement
 - **Title**: *Classification of global solutions of a free boundary problem in the plane*
 - **Author(s)**: Serena Dipierro, Aram Karakhanyan, Enrico Valdinoci
 - **Copyright**: Copyright © 2022 Serena Dipierro, Aram Karakhanyan, Enrico Valdinoci (arXiv preprint, 2022; published in *Interfaces and Free Boundaries*, 2023; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.11663v1 (`arXiv:2203.11663v1`, 2022); DOI: https://doi.org/10.4171/ifb/494 (*Interfaces and Free Boundaries*, 2023)
+- **Source**: https://arxiv.org/abs/2203.11663v2 (`arXiv:2203.11663v2`, 2022); DOI: https://doi.org/10.4171/ifb/494 (*Interfaces and Free Boundaries*, 2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

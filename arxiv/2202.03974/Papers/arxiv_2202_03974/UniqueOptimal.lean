@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziqi Zhou, Onur Günlü, Rafael G. L.
    D'Oliveira, Muriel Médard, Parastoo Sadeghi, Rafael F. Schaefer, "Rainbow Differential
-   Privacy", arXiv:2202.03974 (v1), https://arxiv.org/abs/2202.03974. Original paper copyright
+   Privacy", arXiv:2202.03974 (v2), https://arxiv.org/abs/2202.03974. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2202_03974.Defs
 
 This module formalizes the one-dimensional sequential greedy line construction, boundary distance
 and shortest-path characterizations, and Theorem 2 of *Rainbow
-Differential Privacy* (`arXiv:2202.03974v1`), showing that for any rainbow graph and prescribed
+Differential Privacy* (`arXiv:2202.03974v2`), showing that for any rainbow graph and prescribed
 boundary distributions admitting at least one feasible $\varepsilon$-DP mechanism, there exists a
 unique optimal (indeed greatest) boundary homogeneous $\varepsilon$-DP mechanism.
 
@@ -40,7 +40,7 @@ unique optimal (indeed greatest) boundary homogeneous $\varepsilon$-DP mechanism
 
 ## Source correspondence
 
-From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v1`):
+From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v2`):
 
 - Section 3 (`Optimal Rainbow Differential Privacy`):
   - : `exists_isGreatestMechanism_of_hasBoundaryDist`,

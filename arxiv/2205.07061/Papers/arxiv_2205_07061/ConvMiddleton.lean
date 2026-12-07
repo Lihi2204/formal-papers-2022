@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.InformationTheory.Coding.Matrix
 # Rate-1/2 Memory-2 Convolutional Code over the Truncated Middleton Noise Channel
 
 Formalization under standard Lean axioms of the third coded system from Section 6.3
-(, `MIND.tex:430-436`, `arXiv:2205.07061v1`): the rate-1/2 memory-2
+(, `MIND.tex:430-436`, `arXiv:2205.07061v2`): the rate-1/2 memory-2
 block-length-18 binary convolutional code with generator polynomials `(1 + D + D^2, 1 + D^2)`
 (octal `(7, 5)`) over the truncated Middleton (Bernoulli–Gaussian) noise channel.
 

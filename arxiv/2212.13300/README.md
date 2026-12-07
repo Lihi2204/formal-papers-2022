@@ -1,5 +1,7 @@
 # Semilinear Elliptic Problems in $\mathbb{R}^N$: Potential and Nonlinearity Interplay
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Elves Alves de Barros e Silva and Sergio H. Monari Soares, *"Semilinear elliptic problems in $\mathbb{R}^N$: the interplay between the potential and the nonlinear term"* (`arXiv:2212.13300v2`, 2022; updated 2024).
 
 ## Source & Attribution

@@ -19,7 +19,7 @@ public import Papers.arxiv_2211_14066.Compliance
 
 This module formalizes the range–kernel orthogonal partitioning, Schur-complement condensation,
 and exact compliance infimum and supremum characterizations from the second part of Section 3.2
-(`sec:complprop`) of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v1`) under standard Lean
+(`sec:complprop`) of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v2`) under standard Lean
 axioms.
 
 ## Main declarations

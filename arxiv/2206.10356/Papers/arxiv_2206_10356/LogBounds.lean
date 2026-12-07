@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elchin Hasanalizade, "Sums of Fibonacci
-   numbers close to a power of 2", arXiv:2206.10356, https://arxiv.org/abs/2206.10356. Original
+   numbers close to a power of 2", arXiv:2206.10356v1, https://arxiv.org/abs/2206.10356v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 Certifies `< 10^{-70}` rational bounds for `√5`, `Real.log 2`, `Real.log 5`,
 `Real.log Real.goldenRatio`, and `γ = Real.log 2 / Real.log φ`, the 68-term continued-fraction
-prefix of `γ`, and the Dujella–Pethő and Legendre bounds of Section 3.2 (`arXiv:2206.10356`),
+prefix of `γ`, and the Dujella–Pethő and Legendre bounds of Section 3.2 (`arXiv:2206.10356v1`),
 under standard Lean axioms (`decide`, no `native_decide`, no `megatheorem`).
 
 ## Source correspondence
@@ -997,7 +997,7 @@ theorem a_lt_128_of_legendre {a s : ℕ} (hs1 : 1 ≤ s) (hs_lt : (s : ℝ) < (1
   have hexp : (a : ℝ) / 2 < 64 := by
     by_contra! hge; linarith [Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hge]
   exact_mod_cast (by linarith : (a : ℝ) < 128)
-/-- Equation (16)–(17) consequence of Legendre's bound: under `IsFibSumCloseToPowTwo n m a`,
+/-- Equations (3.12)–(3.13) consequence of Legendre's bound: under `IsFibSumCloseToPowTwo n m a`,
 `2 ≤ n`, `1 ≤ s < 1.3 × 10^{16}`, and `1 / (136 * s) < (4 / log φ) * 2 ^ (-a / 2)`, we have
 `n < 187`. -/
 theorem n_lt_187_of_legendre {n m a s : ℕ} (hsol : IsFibSumCloseToPowTwo n m a) (hn : 2 ≤ n)

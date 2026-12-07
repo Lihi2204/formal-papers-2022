@@ -12,12 +12,13 @@ module
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Papers.arxiv_2209_03101.ExampleCircleSurface
 public import Papers.arxiv_2209_03101.LinearSubspaces
-public import Papers.arxiv_2209_03101.MetricSubspaces
+
+import Papers.arxiv_2209_03101.MetricSubspaces
 
 /-!
 # Continuous Function and Circle-Union-Line Examples (`arXiv:2209.03101v1`)
 
-This module formalizes Examples 4.2 and 4.5 from Section 4 (`\label{sec3}`) of Jitender Singh and
+This module formalizes Examples 4.2 and 4.5 from Section 4 of Jitender Singh and
 T. D. Narang, *"Round and sleek subspaces of linear metric spaces and metric spaces"*
 (`arXiv:2209.03101v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -41,42 +42,42 @@ T. D. Narang, *"Round and sleek subspaces of linear metric spaces and metric spa
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.03101».bddAbove_abs_image_unitInterval`,
-  `Papers.«arxiv-2209.03101».norm_continuousMap_unitInterval_eq_sSup`,
-  `Papers.«arxiv-2209.03101».evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».nonempty_evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».affineCombo_mem_evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».convex_evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».hasAffineExtrapolation_evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».isSleekSpace_evalZeroSlice`,
-  `Papers.«arxiv-2209.03101».not_isStrictlyConvexLinearMetric_continuousMap_unitInterval`,
-  `Papers.«arxiv-2209.03101».continuousMapUnitBall`,
-  `Papers.«arxiv-2209.03101».continuousMapUnitBall_eq_closedBall`,
-  `Papers.«arxiv-2209.03101».convex_continuousMapUnitBall`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_continuousMapUnitBall`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_continuousMapUnitBall`.
-- `Papers.«arxiv-2209.03101».circleUnionVerticalLine`,
-  `Papers.«arxiv-2209.03101».circleInUnion`,
-  `Papers.«arxiv-2209.03101».isOpen_circleInUnion`,
-  `Papers.«arxiv-2209.03101».nonempty_circleInUnion`,
-  `Papers.«arxiv-2209.03101».circleInUnion_ne_univ`,
-  `Papers.«arxiv-2209.03101».not_isOpen_singleton_circleUnionVerticalLine`,
-  `Papers.«arxiv-2209.03101».circleInUnionHomeomorphUnitCircle`,
-  `Papers.«arxiv-2209.03101».not_isSleekSpace_circleInUnion`,
-  `Papers.«arxiv-2209.03101».not_isSleekSpace_circleUnionVerticalLine`,
-  `Papers.«arxiv-2209.03101».not_isSleekMetricSpace_circleUnionVerticalLine_of_compatible`.
+- `Papers.arxiv_2209_03101.bddAbove_abs_image_unitInterval`,
+  `Papers.arxiv_2209_03101.norm_continuousMap_unitInterval_eq_sSup`,
+  `Papers.arxiv_2209_03101.evalZeroSlice`,
+  `Papers.arxiv_2209_03101.nonempty_evalZeroSlice`,
+  `Papers.arxiv_2209_03101.affineCombo_mem_evalZeroSlice`,
+  `Papers.arxiv_2209_03101.convex_evalZeroSlice`,
+  `Papers.arxiv_2209_03101.hasAffineExtrapolation_evalZeroSlice`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_evalZeroSlice`,
+  `Papers.arxiv_2209_03101.isRoundSpace_evalZeroSlice`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_evalZeroSlice`,
+  `Papers.arxiv_2209_03101.isSleekSpace_evalZeroSlice`,
+  `Papers.arxiv_2209_03101.not_isStrictlyConvexLinearMetric_continuousMap_unitInterval`,
+  `Papers.arxiv_2209_03101.continuousMapUnitBall`,
+  `Papers.arxiv_2209_03101.continuousMapUnitBall_eq_closedBall`,
+  `Papers.arxiv_2209_03101.convex_continuousMapUnitBall`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_continuousMapUnitBall`,
+  `Papers.arxiv_2209_03101.isRoundSpace_continuousMapUnitBall`.
+- `Papers.arxiv_2209_03101.circleUnionVerticalLine`,
+  `Papers.arxiv_2209_03101.circleInUnion`,
+  `Papers.arxiv_2209_03101.isOpen_circleInUnion`,
+  `Papers.arxiv_2209_03101.nonempty_circleInUnion`,
+  `Papers.arxiv_2209_03101.circleInUnion_ne_univ`,
+  `Papers.arxiv_2209_03101.not_isOpen_singleton_circleUnionVerticalLine`,
+  `Papers.arxiv_2209_03101.circleInUnionHomeomorphUnitCircle`,
+  `Papers.arxiv_2209_03101.not_isSleekSpace_circleInUnion`,
+  `Papers.arxiv_2209_03101.not_isSleekSpace_circleUnionVerticalLine`,
+  `Papers.arxiv_2209_03101.not_isSleekMetricSpace_circleUnionVerticalLine_of_compatible`.
 
 ## Source correspondence
 
-- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4
-  (`\label{sec3}`): Example 4.2 (lines 396--416) and Example 4.5 (lines 451--453). See
+- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4:
+  Example 4.2 (lines 396--416) and Example 4.5 (lines 451--453). See
   `README.md#formalization-notes` for notes on the proof cross-reference on line 409.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Topology
@@ -99,6 +100,7 @@ theorem norm_continuousMap_unitInterval_eq_sSup (f : C(Icc (0 : ℝ) 1, ℝ)) :
 
 /-- The evaluation-at-zero affine hyperplane
 $M_c = \{f \in \mathscr{C}[0, 1] \mid f(0) = c\}$. -/
+@[expose]
 def evalZeroSlice (c : ℝ) : Set C(Icc (0 : ℝ) 1, ℝ) :=
   {f | f ⟨0, left_mem_Icc.mpr zero_le_one⟩ = c}
 
@@ -202,6 +204,7 @@ theorem not_isStrictlyConvexLinearMetric_continuousMap_unitInterval :
 
 /-- The closed unit ball
 $D = \{f \in \mathscr{C}[0, 1] \mid \sup_{t \in [0, 1]} |f(t)| \le 1\}$ in $\mathscr{C}[0, 1]$. -/
+@[expose]
 def continuousMapUnitBall : Set C(Icc (0 : ℝ) 1, ℝ) :=
   {f | sSup ((fun t : Icc (0 : ℝ) 1 ↦ |f t|) '' univ) ≤ 1}
 
@@ -240,6 +243,7 @@ theorem isRoundSpace_continuousMapUnitBall :
 /-! ### 2. Example 4.5: $\mathbb{S}^1 \cup (\{2\} \times \mathbb{R}) \subseteq \mathbb{R}^2$ -/
 
 /-- The planar subspace $X = \mathbb{S}^1 \cup (\{2\} \times \mathbb{R}) \subseteq \mathbb{R}^2$. -/
+@[expose]
 noncomputable def circleUnionVerticalLine : Set (EuclideanSpace ℝ (Fin 2)) :=
   UnitCirclePlane ∪ {p | p 0 = 2}
 
@@ -251,6 +255,7 @@ theorem mem_circleUnionVerticalLine_iff {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ circleUnionVerticalLine ↔ p ∈ UnitCirclePlane ∨ p 0 = 2 := Iff.rfl
 
 /-- The embedded unit circle $\mathbb{S}^1$ viewed as a subset of `circleUnionVerticalLine`. -/
+@[expose]
 noncomputable def circleInUnion : Set circleUnionVerticalLine :=
   {x : circleUnionVerticalLine | (x : EuclideanSpace ℝ (Fin 2)) ∈ UnitCirclePlane}
 

@@ -10,11 +10,11 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import Mathlib.Probability.Independence.InfinitePi
-public import Papers.arxiv_2203_17150.Duality
 public import Papers.arxiv_2203_17150.StochasticBounds
 
+import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2203_17150.Duality
 import Papers.arxiv_2203_17150.SamplePathBounds
 
 /-! # Minimax Regret Lower Bound, Benchmark Counterexamples, and Non-Vacuity Witnesses
@@ -32,8 +32,8 @@ Traffic Routing under Unknown Preferences* (`arXiv:2203.17150v1`).
   `lb_fluidRegret_add_expectedViolation_ge`, `lb_max_fluidRegret_expectedViolation_ge`,
   `lb_fluidRegret_ge_of_zero_violation`, `exists_iid_fluidRegret_lower_bound`
 
-## Source correspondence & errata
-Formalizes Section 4.3 (, Theorem 3, lines 455–470) of
+## Source correspondence & notes
+Formalizes Section 4.3 (Theorem 3, lines 455–470) of
 `Arxiv_March_2022.tex` (`arXiv:2203.17150v1`); see `README.md#formalization-notes`:
 (1) without a violation constraint, `algZeroToll` achieves `expectedRegret ≤ 0`;
 (2) with `pathwiseViolation = 0`, per-period `offlineOptCost` vs. pooled violation lets
@@ -41,14 +41,14 @@ Formalizes Section 4.3 (, Theorem 3, lines 455–470) of
 and multiply `(S_1 - T)_+` by `2` instead of `1`; (3) against `T * exAnteFluidOptCost`, every
 policy satisfies `fluidRegret + expectedViolation ≥ √T / (2 √3)`. -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2203_17150
 open Finset MeasureTheory ProbabilityTheory
 
 /-! ### 1. Unconstrained zero-toll counterexample (`algZeroToll`) -/
 
 /-- Privacy-preserving tolling policy setting zero tolls on every edge at every period. -/
-def algZeroToll (V : Type*) (Q : V → V → Type*) : TollingPolicy V Q := ⟨fun _ _ ↦ 0⟩
+@[expose] def algZeroToll (V : Type*) (Q : V → V → Type*) : TollingPolicy V Q := ⟨fun _ _ ↦ 0⟩
 @[simp] theorem algZeroToll_nextToll (V : Type*) (Q : V → V → Type*) (t : ℕ)
     (hist : Fin t → TauCeti.Assignment Q ℝ) : (algZeroToll V Q).nextToll t hist = 0 := rfl
 /-- `algZeroToll` produces nonnegative edge tolls for every history. -/
@@ -59,7 +59,7 @@ theorem isNonnegTollPolicy_algZeroToll (V : Type*) (Q : V → V → Type*) :
     (od : ℕ → U → V × V) (v : ℕ → U → ℝ) (eqChoice : ∀ t τ_t,
       {p : PathFlow V Q U (od t) × (U → ℝ) // IsEquilibrium N.latency (od t) (v t) lam τ_t p.1 p.2})
     (t : ℕ) : policyToll N lam (algZeroToll V Q) od v eqChoice t = 0 := by
-  rw [policyToll_eq, algZeroToll_nextToll]
+  rw [policyToll_eq N, algZeroToll_nextToll]
 
 /-- On every finite road network and sample path, `algZeroToll` achieves `pathwiseRegret ≤ 0`. -/
 theorem algZeroToll_pathwiseRegret_le_zero {V : Type*} {Q : V → V → Type*} [Fintype V]
@@ -74,22 +74,23 @@ theorem algZeroToll_pathwiseRegret_le_zero {V : Type*} {Q : V → V → Type*} [
     (by simp [TauCeti.assignmentCost_def])
 
 /-- On any measure space `(Ω, P)` with integrable closed-loop regret, `algZeroToll` achieves
-`expectedRegret ≤ 0` under canonical equilibrium selection. -/
+`expectedRegret ≤ 0` under any equilibrium selector `eqChoice`. -/
 theorem algZeroToll_expectedRegret_le_zero {V : Type*} {Q : V → V → Type*} [Fintype V]
     [∀ a b, Fintype (Q a b)] (N : RoadNetwork V Q) {U : Type*} [Fintype U] (lam : U → ℝ)
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (od : ℕ → Ω → U → V × V) (v : ℕ → Ω → U → ℝ)
+    (eqChoice : ∀ ω t τ_t, {p : PathFlow V Q U (od t ω) × (U → ℝ) //
+      IsEquilibrium N.latency (od t ω) (v t ω) lam τ_t p.1 p.2})
     (T : ℕ) (hint_reg : Integrable (fun ω ↦ pathwiseRegret N lam (od · ω) (v · ω)
-      (policyPathFlow N lam (algZeroToll V Q) (od · ω) (v · ω)
-        (fun s τ ↦ canonicalEqChoice N lam (od s ω) (v s ω) τ))
-      (policyOutsideFlow N lam (algZeroToll V Q) (od · ω) (v · ω)
-        (fun s τ ↦ canonicalEqChoice N lam (od s ω) (v s ω) τ)) T) P) :
-    let π := algZeroToll V Q; let eqC := fun ω t τ ↦ canonicalEqChoice N lam (od t ω) (v t ω) τ
-    expectedRegret N lam P od v (fun t ω ↦ policyPathFlow N lam π (od · ω) (v · ω) (eqC ω) t)
-      (fun t ω ↦ policyOutsideFlow N lam π (od · ω) (v · ω) (eqC ω) t) T ≤ 0 := by
-  intro π eqC; exact (expectedRegret_le_of_nonneg_tolls N lam P od v
-    (fun t ω ↦ policyToll N lam π (od · ω) (v · ω) (eqC ω) t) _ _
-    (fun t ω _ _ e ↦ policyToll_nonneg N lam (isNonnegTollPolicy_algZeroToll V Q) _ _ (eqC ω) t e)
-    (fun t ω ↦ policy_isEquilibrium N lam π _ _ (eqC ω) t) T hint_reg
+      (policyPathFlow N lam (algZeroToll V Q) (od · ω) (v · ω) (eqChoice ω))
+      (policyOutsideFlow N lam (algZeroToll V Q) (od · ω) (v · ω) (eqChoice ω)) T) P) :
+    let π := algZeroToll V Q
+    expectedRegret N lam P od v (fun t ω ↦ policyPathFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)
+      (fun t ω ↦ policyOutsideFlow N lam π (od · ω) (v · ω) (eqChoice ω) t) T ≤ 0 := by
+  intro π; exact (expectedRegret_le_of_nonneg_tolls N lam P od v
+    (fun t ω ↦ policyToll N lam π (od · ω) (v · ω) (eqChoice ω) t) _ _
+    (fun t ω _ _ e ↦ policyToll_nonneg N lam (isNonnegTollPolicy_algZeroToll V Q) _ _
+      (eqChoice ω) t e)
+    (fun t ω ↦ policy_isEquilibrium N lam π _ _ (eqChoice ω) t) T hint_reg
     (by simp [π, TauCeti.assignmentCost_def])).trans_eq (by simp [π, TauCeti.assignmentCost_def])
 
 /-! ### 2. Concrete one-edge, two-user i.i.d. instance and non-vacuity witness -/
@@ -191,40 +192,56 @@ theorem integrable_lbVoT_zero (u : Bool) : Integrable (fun ω ↦ lbVoT 0 ω u) 
 theorem lbLam_nonneg (u : Bool) : 0 ≤ lbLam u := by norm_num [lbLam]
 
 /-- Concrete i.i.d. non-vacuity witness simultaneously inhabiting all hypotheses and `O(√T)`
-conclusions of `algGradientDescent_sqrt_regret_and_violation`. -/
+conclusions of `algGradientDescent_sqrt_regret_and_violation`, including existence of a measurable
+equilibrium selector (`canonicalEqChoice`). -/
 theorem exists_iid_witness_algGradientDescent_sqrt_bounds :
     ∃ (N : RoadNetwork Bool SingleEdge) (lam : Bool → ℝ) (P : Measure (ℕ → Bool))
       (od : ℕ → (ℕ → Bool) → Bool → Bool × Bool) (v : ℕ → (ℕ → Bool) → Bool → ℝ),
       iIndepFun (fun t ω ↦ (od t ω, v t ω)) P ∧
       (∀ t, IdentDistrib (fun ω ↦ (od t ω, v t ω)) (fun ω ↦ (od 0 ω, v 0 ω)) P P) ∧
       (∀ t u ω, 0 ≤ v t ω u) ∧ (∀ u, Integrable (fun ω ↦ v 0 ω u) P) ∧ (∀ u, 0 ≤ lam u) ∧
-      (∃ ω₁ ω₂, v 0 ω₁ ≠ v 0 ω₂) ∧ ∀ T : ℕ, let π := algGradientDescent N.capacity (1 / √(T : ℝ))
-        let eqC := fun ω t τ ↦ canonicalEqChoice N lam (od t ω) (v t ω) τ
-        expectedRegret N lam P od v (fun t ω ↦ policyPathFlow N lam π (od · ω) (v · ω) (eqC ω) t)
-          (fun t ω ↦ policyOutsideFlow N lam π (od · ω) (v · ω) (eqC ω) t) T ≤
+      (∃ ω₁ ω₂, v 0 ω₁ ≠ v 0 ω₂) ∧
+      (∀ T : ℕ, ∃ eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (od t ω) × (Bool → ℝ) //
+        IsEquilibrium N.latency (od t ω) (v t ω) lam τ_t p.1 p.2},
+        let γ : ℝ := 1 / √(T : ℝ)
+        let π := algGradientDescent N.capacity γ
+        (∀ t < T, AEMeasurable (fun ω ↦ systemCost N.latency (v t ω) lam
+          (policyPathFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)
+          (policyOutsideFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)) P) ∧
+        (∀ t < T, AEMeasurable (fun ω ↦
+          policyEdgeFlow N lam π (od · ω) (v · ω) (eqChoice ω) t) P)) ∧
+      ∀ (eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (od t ω) × (Bool → ℝ) //
+          IsEquilibrium N.latency (od t ω) (v t ω) lam τ_t p.1 p.2}) (T : ℕ),
+        let γ : ℝ := 1 / √(T : ℝ)
+        let π := algGradientDescent N.capacity γ
+        (∀ t < T, AEMeasurable (fun ω ↦ systemCost N.latency (v t ω) lam
+          (policyPathFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)
+          (policyOutsideFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)) P) →
+        (∀ t < T, AEMeasurable (fun ω ↦
+          policyEdgeFlow N lam π (od · ω) (v · ω) (eqChoice ω) t) P) →
+        expectedRegret N lam P od v
+            (fun t ω ↦ policyPathFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)
+            (fun t ω ↦ policyOutsideFlow N lam π (od · ω) (v · ω) (eqChoice ω) t) T ≤
           ((edgeCard Bool SingleEdge : ℝ) * (Fintype.card Bool + maxEdgeCapacity N) ^ 2 / 2) *
             √(T : ℝ) ∧
-        expectedViolation N P (fun t ω ↦ policyEdgeFlow N lam π (od · ω) (v · ω) (eqC ω) t) T ≤
+        expectedViolation N P (fun t ω ↦ policyEdgeFlow N lam π (od · ω) (v · ω) (eqChoice ω) t) T ≤
           (edgeCard Bool SingleEdge : ℝ) *
-            (maxNonnegVal lam + maxEdgeCapacity N + Fintype.card Bool) * √(T : ℝ) :=
-  ⟨lbNetwork, lbLam, fairCoinSeq, lbOD, lbVoT, iIndepFun_lbOD_lbVoT, identDistrib_lbOD_lbVoT,
-    lbVoT_nonneg, integrable_lbVoT_zero, lbLam_nonneg,
+            (maxNonnegVal lam + maxEdgeCapacity N + Fintype.card Bool) * √(T : ℝ) := by
+  refine ⟨lbNetwork, lbLam, fairCoinSeq, lbOD, lbVoT, iIndepFun_lbOD_lbVoT,
+    identDistrib_lbOD_lbVoT, lbVoT_nonneg, integrable_lbVoT_zero, lbLam_nonneg,
     ⟨fun _ ↦ true, fun _ ↦ false, fun h ↦ by have h0 := congrFun h false; norm_num [lbVoT] at h0⟩,
-    algGradientDescent_sqrt_regret_and_violation lbNetwork lbLam fairCoinSeq lbOD lbVoT
-      iIndepFun_lbOD_lbVoT identDistrib_lbOD_lbVoT lbVoT_nonneg integrable_lbVoT_zero lbLam_nonneg⟩
+    fun T ↦ ?_, fun eqChoice T hsys hflow ↦ algGradientDescent_sqrt_regret_and_violation
+      lbNetwork lbLam fairCoinSeq lbOD lbVoT iIndepFun_lbOD_lbVoT identDistrib_lbOD_lbVoT
+      lbVoT_nonneg integrable_lbVoT_zero lbLam_nonneg eqChoice T hsys hflow⟩
+  have hmeas := aemeasurable_algGradientDescent_canonicalEqChoice lbNetwork lbLam (1 / √(T : ℝ))
+    fairCoinSeq lbOD lbVoT (fun t ↦ (identDistrib_lbOD_lbVoT t).aemeasurable_fst)
+  exact ⟨fun ω t τ ↦ canonicalEqChoice lbNetwork lbLam (lbOD t ω) (lbVoT t ω) τ,
+    fun t _ ↦ hmeas.2.2 t, fun t _ ↦ hmeas.2.1 t⟩
 
 /-! ### Finite-horizon cylinder helpers and single-edge cost identities -/
 
 private def extendRange (T : ℕ) (y : Finset.range T → Bool) (n : ℕ) : Bool :=
   if h : n ∈ Finset.range T then y ⟨n, h⟩ else false
-private noncomputable abbrev lbEqC (ω : ℕ → Bool) (t : ℕ) (τ : TauCeti.Assignment SingleEdge ℝ) :=
-  canonicalEqChoice lbNetwork lbLam (lbOD t ω) (lbVoT t ω) τ
-private noncomputable abbrev lbPF (π : TollingPolicy Bool SingleEdge) (ω : ℕ → Bool) :=
-  policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (lbEqC ω)
-private noncomputable abbrev lbOF (π : TollingPolicy Bool SingleEdge) (ω : ℕ → Bool) :=
-  policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (lbEqC ω)
-private noncomputable abbrev lbEF (π : TollingPolicy Bool SingleEdge) (ω : ℕ → Bool) :=
-  policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (lbEqC ω)
 private lemma integrable_of_dependsOn_range (T : ℕ) {G : (ℕ → Bool) → ℝ}
     (hdep : ∀ ω₁ ω₂ : ℕ → Bool, (∀ s < T, ω₁ s = ω₂ s) → G ω₁ = G ω₂) :
     Integrable G fairCoinSeq := by
@@ -253,23 +270,63 @@ private lemma integral_eq_sum_range_restrict (T : ℕ) {G : (ℕ → Bool) → �
     simp only [hb, Finset.prod_const, Finset.card_univ, Fintype.card_coe, Finset.card_range,
       ENNReal.toReal_pow]; norm_num
   simp only [smul_eq_mul, hsing, ← Finset.mul_sum, H]
-private lemma policy_dependsOn_range (π : TollingPolicy Bool SingleEdge) {t : ℕ}
-    {ω₁ ω₂ : ℕ → Bool} (hω : ∀ s ≤ t, ω₁ s = ω₂ s) :
-    lbVoT t ω₁ = lbVoT t ω₂ ∧ lbPF π ω₁ t = lbPF π ω₂ t ∧
-      lbOF π ω₁ t = lbOF π ω₂ t ∧ lbEF π ω₁ t = lbEF π ω₂ t := by
+private lemma aemeasurable_of_dependsOn_range {α : Type*} [MeasurableSpace α]
+    (T : ℕ) {G : (ℕ → Bool) → α}
+    (hdep : ∀ ω₁ ω₂ : ℕ → Bool, (∀ s < T, ω₁ s = ω₂ s) → G ω₁ = G ω₂) :
+    AEMeasurable G fairCoinSeq := by
+  let H : (Finset.range T → Bool) → α := fun y ↦ G (extendRange T y)
+  have hEq : G = H ∘ (Finset.range T).restrict := funext fun ω ↦
+    hdep ω _ fun s hs ↦ by simp [extendRange, Finset.mem_range.mpr hs]
+  exact (hEq ▸ Measurable.of_discrete.comp (Finset.measurable_restrict _)).aemeasurable
+private lemma policy_dependsOn_range_of_selector (π : TollingPolicy Bool SingleEdge)
+    (eqSel : ℕ → ∀ (od_t : Bool → Bool × Bool) (v_t : Bool → ℝ)
+      (τ_t : TauCeti.Assignment SingleEdge ℝ),
+      {p : PathFlow Bool SingleEdge Bool od_t × (Bool → ℝ) //
+        IsEquilibrium lbNetwork.latency od_t v_t lbLam τ_t p.1 p.2})
+    {t : ℕ} {ω₁ ω₂ : ℕ → Bool} (hω : ∀ s ≤ t, ω₁ s = ω₂ s) :
+    let eqC := fun ω s τ ↦ eqSel s (lbOD s ω) (lbVoT s ω) τ
+    lbVoT t ω₁ = lbVoT t ω₂ ∧
+      policyPathFlow lbNetwork lbLam π (lbOD · ω₁) (lbVoT · ω₁) (eqC ω₁) t =
+        policyPathFlow lbNetwork lbLam π (lbOD · ω₂) (lbVoT · ω₂) (eqC ω₂) t ∧
+      policyOutsideFlow lbNetwork lbLam π (lbOD · ω₁) (lbVoT · ω₁) (eqC ω₁) t =
+        policyOutsideFlow lbNetwork lbLam π (lbOD · ω₂) (lbVoT · ω₂) (eqC ω₂) t ∧
+      policyEdgeFlow lbNetwork lbLam π (lbOD · ω₁) (lbVoT · ω₁) (eqC ω₁) t =
+        policyEdgeFlow lbNetwork lbLam π (lbOD · ω₂) (lbVoT · ω₂) (eqC ω₂) t := by
+  intro eqC
   induction t using Nat.strong_induction_on with | ind t ih =>
-  have hτ : policyToll lbNetwork lbLam π (lbOD · ω₁) (lbVoT · ω₁) (lbEqC ω₁) t =
-      policyToll lbNetwork lbLam π (lbOD · ω₂) (lbVoT · ω₂) (lbEqC ω₂) t := by
+  have hτ : policyToll lbNetwork lbLam π (lbOD · ω₁) (lbVoT · ω₁) (eqC ω₁) t =
+      policyToll lbNetwork lbLam π (lbOD · ω₂) (lbVoT · ω₂) (eqC ω₂) t := by
     rw [policyToll_eq, policyToll_eq]; congr 1; funext i
     exact (ih i.1 i.2 (fun s hs ↦ hω s (hs.trans i.2.le))).2.2.2
   have hv : lbVoT t ω₁ = lbVoT t ω₂ := funext fun _ ↦ by simp only [lbVoT, hω t le_rfl]
-  have heqC : (canonicalEqChoice lbNetwork lbLam (fun _ ↦ (false, true)) (lbVoT t ω₁)
-      (policyToll lbNetwork lbLam π (lbOD · ω₁) (lbVoT · ω₁) (lbEqC ω₁) t)).1 =
-      (canonicalEqChoice lbNetwork lbLam (fun _ ↦ (false, true)) (lbVoT t ω₂)
-      (policyToll lbNetwork lbLam π (lbOD · ω₂) (lbVoT · ω₂) (lbEqC ω₂) t)).1 := by rw [hv, hτ]
-  have hf : lbPF π ω₁ t = lbPF π ω₂ t := congrArg Prod.fst heqC
+  have heqC : (eqSel t (fun _ ↦ (false, true)) (lbVoT t ω₁)
+      (policyToll lbNetwork lbLam π (lbOD · ω₁) (lbVoT · ω₁) (eqC ω₁) t)).1 =
+      (eqSel t (fun _ ↦ (false, true)) (lbVoT t ω₂)
+      (policyToll lbNetwork lbLam π (lbOD · ω₂) (lbVoT · ω₂) (eqC ω₂) t)).1 := by rw [hv, hτ]
+  have hf : policyPathFlow lbNetwork lbLam π (lbOD · ω₁) (lbVoT · ω₁) (eqC ω₁) t =
+      policyPathFlow lbNetwork lbLam π (lbOD · ω₂) (lbVoT · ω₂) (eqC ω₂) t :=
+    congrArg Prod.fst heqC
   exact ⟨hv, hf, congrArg Prod.snd heqC, by
-    dsimp only [lbEF]; rw [policyEdgeFlow_def, policyEdgeFlow_def]; exact congrArg edgeFlow hf⟩
+    rw [policyEdgeFlow_def, policyEdgeFlow_def]; exact congrArg edgeFlow hf⟩
+private lemma lb_aemeasurable_of_state_selector (π : TollingPolicy Bool SingleEdge)
+    (eqSel : ℕ → ∀ (od_t : Bool → Bool × Bool) (v_t : Bool → ℝ)
+      (τ_t : TauCeti.Assignment SingleEdge ℝ),
+      {p : PathFlow Bool SingleEdge Bool od_t × (Bool → ℝ) //
+        IsEquilibrium lbNetwork.latency od_t v_t lbLam τ_t p.1 p.2}) (T : ℕ) :
+    let eqC := fun ω s τ ↦ eqSel s (lbOD s ω) (lbVoT s ω) τ
+    (∀ t < T, AEMeasurable (fun ω ↦ systemCost lbNetwork.latency (lbVoT t ω) lbLam
+      (policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t)
+      (policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t)) fairCoinSeq) ∧
+    (∀ t < T, AEMeasurable (fun ω ↦
+      policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t) fairCoinSeq) := by
+  intro eqC
+  refine ⟨fun t _ ↦ aemeasurable_of_dependsOn_range (t + 1) fun ω₁ ω₂ hω ↦ ?_,
+    fun t _ ↦ aemeasurable_of_dependsOn_range (t + 1) fun ω₁ ω₂ hω ↦ ?_⟩
+  · obtain ⟨hv, hf, hf₀, _⟩ := policy_dependsOn_range_of_selector π eqSel
+      (fun s hs ↦ hω s (Nat.lt_succ_of_le hs))
+    rw [hv, hf, hf₀]
+  · exact (policy_dependsOn_range_of_selector π eqSel
+      (fun s hs ↦ hω s (Nat.lt_succ_of_le hs))).2.2.2
 private lemma edgeFlow_lbOD {t : ℕ} {ω : ℕ → Bool} (f : PathFlow Bool SingleEdge Bool (lbOD t ω)) :
     edgeFlow f .edge = f false singleEdgePath + f true singleEdgePath := by
   rw [edgeFlow_apply_eq_sum_filter, Fintype.sum_bool]
@@ -330,7 +387,7 @@ theorem offlineOptCost_lbNetwork (t : ℕ) (ω : ℕ → Bool) :
 
 /-- Horizon-aware privacy-preserving capacity-pooling policy on `(Bool, SingleEdge)`: sets toll `0`
 while cumulative edge flow is `≤ T - 2`, and sets blocking toll `3` thereafter. -/
-noncomputable def algCapacityPool (T : ℕ) : TollingPolicy Bool SingleEdge :=
+@[expose] noncomputable def algCapacityPool (T : ℕ) : TollingPolicy Bool SingleEdge :=
   ⟨fun t hist _ _ _ ↦ if (∑ i : Fin t, hist i .edge) ≤ (T : ℝ) - 2 then 0 else 3⟩
 @[simp] theorem algCapacityPool_nextToll (T t : ℕ)
     (hist : Fin t → TauCeti.Assignment SingleEdge ℝ) {a b : Bool} (e : SingleEdge a b) :
@@ -419,27 +476,36 @@ theorem algCapacityPool_pathwiseViolation_eq_zero (T : ℕ) (ω : ℕ → Bool)
   exact max_eq_right <| sub_nonpos.mpr <| by
     exact_mod_cast (Nat.mul_le_mul_left 2 (min_le_right _ _)).trans (Nat.mul_div_le T 2)
 
-/-- Under `fairCoinSeq`, `algCapacityPool T` achieves `expectedViolation = 0` for every `T : ℕ`. -/
-theorem algCapacityPool_expectedViolation_eq_zero (T : ℕ) : let π := algCapacityPool T
-    let eqC := fun ω t τ ↦ canonicalEqChoice lbNetwork lbLam (lbOD t ω) (lbVoT t ω) τ
+/-- Under `fairCoinSeq`, `algCapacityPool T` achieves `expectedViolation = 0` for every `T : ℕ`
+and every equilibrium selector `eqChoice`. -/
+theorem algCapacityPool_expectedViolation_eq_zero (T : ℕ)
+    (eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (lbOD t ω) × (Bool → ℝ) //
+      IsEquilibrium lbNetwork.latency (lbOD t ω) (lbVoT t ω) lbLam τ_t p.1 p.2}) :
+    let π := algCapacityPool T
     expectedViolation lbNetwork fairCoinSeq
-      (fun t ω ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t) T = 0 := by
-  intro π eqC; have h0 : ∀ ω, pathwiseViolation lbNetwork
-      (fun t ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t) T = 0 :=
-    fun ω ↦ algCapacityPool_pathwiseViolation_eq_zero T ω (eqC ω)
+      (fun t ω ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t) T = 0 := by
+  intro π; have h0 : ∀ ω, pathwiseViolation lbNetwork
+      (fun t ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t) T = 0 :=
+    fun ω ↦ algCapacityPool_pathwiseViolation_eq_zero T ω (eqChoice ω)
   rw [expectedViolation_def]; simp [h0]
 
-/-- For every `T ≥ 2`, `algCapacityPool T` achieves `expectedRegret ≤ 0` relative to per-period
-`offlineOptCost` on `(lbNetwork, lbLam, fairCoinSeq, lbOD, lbVoT)`. -/
-theorem algCapacityPool_expectedRegret_le_zero {T : ℕ} (hT : 2 ≤ T) : let π := algCapacityPool T
-    let eqC := fun ω t τ ↦ canonicalEqChoice lbNetwork lbLam (lbOD t ω) (lbVoT t ω) τ
+/-- For every `T ≥ 2` and every equilibrium selector `eqChoice`, `algCapacityPool T` achieves
+`expectedRegret ≤ 0` relative to per-period `offlineOptCost` on
+`(lbNetwork, lbLam, fairCoinSeq, lbOD, lbVoT)`. -/
+theorem algCapacityPool_expectedRegret_le_zero {T : ℕ} (hT : 2 ≤ T)
+    (eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (lbOD t ω) × (Bool → ℝ) //
+      IsEquilibrium lbNetwork.latency (lbOD t ω) (lbVoT t ω) lbLam τ_t p.1 p.2}) :
+    let π := algCapacityPool T
     expectedRegret lbNetwork lbLam fairCoinSeq lbOD lbVoT
-      (fun t ω ↦ policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t)
-      (fun t ω ↦ policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t) T ≤ 0 := by
-  intro π eqC; let R : (ℕ → Bool) → ℝ := fun ω ↦
-    pathwiseRegret lbNetwork lbLam (lbOD · ω) (lbVoT · ω) (lbPF π ω) (lbOF π ω) T
+      (fun t ω ↦ policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t)
+      (fun t ω ↦ policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t)
+      T ≤ 0 := by
+  intro π; let R : (ℕ → Bool) → ℝ := fun ω ↦
+    pathwiseRegret lbNetwork lbLam (lbOD · ω) (lbVoT · ω)
+      (policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω))
+      (policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω)) T
   have hR : ∀ ω, R ω = (countTrue T ω : ℝ) - 2 * ((min (countTrue T ω) (T / 2) : ℕ) : ℝ) :=
-    fun ω ↦ (algCapacityPool_trajectory_formulas T ω (eqC ω) T).2
+    fun ω ↦ (algCapacityPool_trajectory_formulas T ω (eqChoice ω) T).2
   have hdep : ∀ ω₁ ω₂ : ℕ → Bool, (∀ s < T, ω₁ s = ω₂ s) → R ω₁ = R ω₂ := fun ω₁ ω₂ hω ↦ by
     rw [hR, hR, show countTrue T ω₁ = countTrue T ω₂ from
       Finset.sum_congr rfl fun s hs ↦ by rw [hω s (Finset.mem_range.mp hs)]]
@@ -665,23 +731,29 @@ theorem sqrt_div_two_sqrt_three_le_integral_excess (T : ℕ) :
   exact (by ring : √(T : ℝ) / (2 * √3) = (√(T : ℝ) / √3) / 2).trans_le
     (div_le_div_of_nonneg_right (sqrt_div_sqrt_three_le_integral_abs_rademacherSum T) (by norm_num))
 
-private lemma lb_sample_path_tradeoff (π : TollingPolicy Bool SingleEdge) (T : ℕ) (ω : ℕ → Bool) :
+private lemma lb_sample_path_tradeoff (π : TollingPolicy Bool SingleEdge) (T : ℕ) (ω : ℕ → Bool)
+    (eqChoice : ∀ t τ_t, {p : PathFlow Bool SingleEdge Bool (lbOD t ω) × (Bool → ℝ) //
+      IsEquilibrium lbNetwork.latency (lbOD t ω) (lbVoT t ω) lbLam τ_t p.1 p.2}) :
+    let f := policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) eqChoice
+    let f₀ := policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) eqChoice
+    let x := policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) eqChoice
     (|rademacherSum T ω| - rademacherSum T ω) / 2 ≤ ((∑ t ∈ Finset.range T,
-          systemCost lbNetwork.latency (lbVoT t ω) lbLam (lbPF π ω t) (lbOF π ω t)) -
-        (T : ℝ) * 3) + pathwiseViolation lbNetwork (lbEF π ω) T := by
-  let x_e : ℕ → ℝ := fun t ↦ lbEF π ω t .edge; let X : ℝ := ∑ t ∈ Finset.range T, x_e t
+          systemCost lbNetwork.latency (lbVoT t ω) lbLam (f t) (f₀ t)) -
+        (T : ℝ) * 3) + pathwiseViolation lbNetwork x T := by
+  intro f f₀ x
+  let x_e : ℕ → ℝ := fun t ↦ x t .edge; let X : ℝ := ∑ t ∈ Finset.range T, x_e t
   let X_I : ℝ := ∑ t ∈ Finset.range T, if ω t then x_e t else 0
   have hx_nn : ∀ t, 0 ≤ x_e t := fun t ↦
-    policyEdgeFlow_nonneg lbNetwork lbLam π _ _ (lbEqC ω) t .edge
+    policyEdgeFlow_nonneg lbNetwork lbLam π _ _ eqChoice t .edge
   have hx_le2 : ∀ t, x_e t ≤ 2 := fun t ↦ by
-    simpa using policyEdgeFlow_le_card lbNetwork lbLam π _ _ (lbEqC ω) t SingleEdge.edge
+    simpa using policyEdgeFlow_le_card lbNetwork lbLam π _ _ eqChoice t SingleEdge.edge
   have hC_ge : 4 * (T : ℝ) - X_I ≤ ∑ t ∈ Finset.range T,
-      systemCost lbNetwork.latency (lbVoT t ω) lbLam (lbPF π ω t) (lbOF π ω t) := by
+      systemCost lbNetwork.latency (lbVoT t ω) lbLam (f t) (f₀ t) := by
     rw [show 4 * (T : ℝ) - X_I = ∑ t ∈ Finset.range T, (4 - if ω t then x_e t else 0) by
       rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring]
     refine Finset.sum_le_sum fun t _ ↦ ?_; rw [systemCost_lbNetwork_eq
-      (policy_isEquilibrium lbNetwork lbLam π _ _ (lbEqC ω) t).to_isUnitSumFlow,
-      show edgeFlow (lbPF π ω t) .edge = x_e t by dsimp only [x_e, lbEF]; rw [policyEdgeFlow_def]]
+      (policy_isEquilibrium lbNetwork lbLam π _ _ eqChoice t).to_isUnitSumFlow,
+      show edgeFlow (f t) .edge = x_e t by dsimp only [x_e, x]; rw [policyEdgeFlow_def]]
     have := hx_nn t; split_ifs <;> linarith
   have hXI_le_X : X_I ≤ X := Finset.sum_le_sum fun t _ ↦ by have := hx_nn t; split_ifs <;> linarith
   have hXI_le_S1 : X_I ≤ typeOneArrivals T ω := Finset.sum_le_sum fun t _ ↦ by
@@ -695,32 +767,68 @@ private lemma lb_sample_path_tradeoff (π : TollingPolicy Bool SingleEdge) (T : 
     rw [max_zero_eq, abs_neg]; ring
   exact hmax_id.trans_le (max_le (by linarith [le_max_right (X - (T : ℝ)) 0]) (by linarith))
 
-/-- Repaired minimax lower bound (sum form): for **every** privacy-preserving tolling policy `π`
-and **every** horizon `T : ℕ`, `fluidRegret + expectedViolation ≥ √T / (2 * √3)`. -/
-theorem lb_fluidRegret_add_expectedViolation_ge (π : TollingPolicy Bool SingleEdge) (T : ℕ) :
-    let eqC := fun ω t τ ↦ canonicalEqChoice lbNetwork lbLam (lbOD t ω) (lbVoT t ω) τ
-    let f := fun t ω ↦ policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
-    let f₀ := fun t ω ↦ policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
-    let x := fun t ω ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
+/-- Repaired minimax lower bound (sum form): for **every** privacy-preserving tolling policy `π`,
+**every** horizon `T : ℕ`, and **every** measurable equilibrium selector `eqChoice`,
+`fluidRegret + expectedViolation ≥ √T / (2 * √3)`. -/
+theorem lb_fluidRegret_add_expectedViolation_ge (π : TollingPolicy Bool SingleEdge) (T : ℕ)
+    (eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (lbOD t ω) × (Bool → ℝ) //
+      IsEquilibrium lbNetwork.latency (lbOD t ω) (lbVoT t ω) lbLam τ_t p.1 p.2})
+    (hmeas_sys : ∀ t < T, AEMeasurable (fun ω ↦ systemCost lbNetwork.latency (lbVoT t ω) lbLam
+      (policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t)
+      (policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t)) fairCoinSeq)
+    (hmeas_flow : ∀ t < T, AEMeasurable (fun ω ↦
+      policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t) fairCoinSeq) :
+    let f := fun t ω ↦ policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
+    let f₀ := fun t ω ↦ policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
+    let x := fun t ω ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
     √(T : ℝ) / (2 * √3) ≤ fluidRegret lbNetwork lbLam fairCoinSeq lbOD lbVoT f f₀ T +
       expectedViolation lbNetwork fairCoinSeq x T := by
-  intro eqC f f₀ x; let V : (ℕ → Bool) → ℝ := fun ω ↦ pathwiseViolation lbNetwork (fun t ↦ x t ω) T
+  intro f f₀ x; let V : (ℕ → Bool) → ℝ := fun ω ↦ pathwiseViolation lbNetwork (fun t ↦ x t ω) T
   let C : (ℕ → Bool) → ℝ := fun ω ↦
     ∑ t ∈ Finset.range T, systemCost lbNetwork.latency (lbVoT t ω) lbLam (f t ω) (f₀ t ω)
+  have hC_aes : AEStronglyMeasurable C fairCoinSeq :=
+    (Finset.aemeasurable_fun_sum _ fun t ht ↦
+      hmeas_sys t (Finset.mem_range.mp ht)).aestronglyMeasurable
   have hC_int : Integrable C fairCoinSeq :=
-    integrable_of_dependsOn_range T fun ω₁ ω₂ hω ↦ Finset.sum_congr rfl fun t ht ↦ by
-      obtain ⟨hv, h1, h2, _⟩ := policy_dependsOn_range π (t := t) fun s hs ↦
-        hω s (lt_of_le_of_lt hs (Finset.mem_range.mp ht))
-      change systemCost lbNetwork.latency (lbVoT t ω₁) lbLam (lbPF π ω₁ t) (lbOF π ω₁ t) = _
-      rw [hv, h1, h2]
-  have hV_int : Integrable V fairCoinSeq := integrable_of_dependsOn_range T fun ω₁ ω₂ hω ↦ by
-    dsimp only [V]; rw [pathwiseViolation_lbNetwork_eq, pathwiseViolation_lbNetwork_eq]
-    congr 1; refine Finset.sum_congr rfl fun t ht ↦ ?_
-    change lbEF π ω₁ t .edge - 1 = lbEF π ω₂ t .edge - 1
-    rw [(policy_dependsOn_range π fun s hs ↦ hω s (hs.trans_lt (Finset.mem_range.mp ht))).2.2.2]
+    Integrable.of_bound hC_aes ((T : ℝ) * 6) (Filter.Eventually.of_forall fun ω ↦ by
+      rw [Real.norm_eq_abs]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      calc ∑ t ∈ Finset.range T, |systemCost lbNetwork.latency (lbVoT t ω) lbLam (f t ω) (f₀ t ω)|
+          ≤ ∑ _t ∈ Finset.range T, (6 : ℝ) := Finset.sum_le_sum fun t _ ↦ by
+            have heq := policy_isEquilibrium lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
+            rw [systemCost_lbNetwork_eq heq.to_isUnitSumFlow]
+            have hx_nn := policyEdgeFlow_nonneg lbNetwork lbLam π _ _ (eqChoice ω) t .edge
+            have hx_le := policyEdgeFlow_le_card lbNetwork lbLam π _ _ (eqChoice ω) t .edge
+            have hxe : edgeFlow (f t ω) .edge = x t ω .edge := by
+              dsimp only [f, x]; rw [policyEdgeFlow_def]
+            rw [hxe]; simp only [Fintype.card_bool, Nat.cast_ofNat] at hx_le
+            rw [abs_le]; split_ifs <;> constructor <;> linarith
+        _ = (T : ℝ) * 6 := by simp)
+  have hV_aes : AEStronglyMeasurable V fairCoinSeq := by
+    have hV_eq : V = fun ω ↦ max (∑ t ∈ Finset.range T, (x t ω .edge - 1)) 0 :=
+      funext fun ω ↦ pathwiseViolation_lbNetwork_eq (fun t ↦ x t ω) T
+    rw [hV_eq]
+    have hme : Measurable (fun τ : TauCeti.Assignment SingleEdge ℝ ↦ τ .edge) :=
+      (measurable_pi_apply SingleEdge.edge).comp
+        ((measurable_pi_apply true).comp (measurable_pi_apply false))
+    have hxe : ∀ t ∈ Finset.range T, AEMeasurable (fun ω ↦ x t ω .edge) fairCoinSeq := fun t ht ↦
+      hme.comp_aemeasurable (hmeas_flow t (Finset.mem_range.mp ht))
+    exact ((Finset.aemeasurable_fun_sum _ fun t ht ↦
+      (hxe t ht).sub aemeasurable_const).max aemeasurable_const).aestronglyMeasurable
+  have hV_int : Integrable V fairCoinSeq :=
+    Integrable.of_bound hV_aes (T : ℝ) (Filter.Eventually.of_forall fun ω ↦ by
+      rw [Real.norm_of_nonneg (pathwiseViolation_nonneg lbNetwork _ T),
+        pathwiseViolation_lbNetwork_eq]
+      refine max_le ?_ (Nat.cast_nonneg T)
+      calc ∑ t ∈ Finset.range T, (x t ω .edge - 1)
+          ≤ ∑ _t ∈ Finset.range T, (1 : ℝ) := Finset.sum_le_sum fun t _ ↦ by
+            have hx_le := policyEdgeFlow_le_card lbNetwork lbLam π _ _ (eqChoice ω) t .edge
+            simp only [Fintype.card_bool, Nat.cast_ofNat] at hx_le; linarith
+        _ = (T : ℝ) := by simp)
   have hmono := integral_mono (f := fun ω ↦ (|rademacherSum T ω| - rademacherSum T ω) / 2)
     (g := fun ω ↦ (C ω - (T : ℝ) * 3) + V ω) (integrable_rad T fun x _ ↦ (|x| - x) / 2)
-    ((hC_int.sub (integrable_const _)).add hV_int) (lb_sample_path_tradeoff π T)
+    ((hC_int.sub (integrable_const _)).add hV_int) (fun ω ↦
+      lb_sample_path_tradeoff π T ω (eqChoice ω))
   simp only [sub_div] at hmono
   rw [integral_sub (integrable_rad T fun x _ ↦ |x| / 2) (integrable_rad T fun x _ ↦ x / 2),
     integral_div, integral_div, integral_rademacherSum T, zero_div, sub_zero,
@@ -732,54 +840,90 @@ theorem lb_fluidRegret_add_expectedViolation_ge (π : TollingPolicy Bool SingleE
     (div_le_div_of_nonneg_right (sqrt_div_sqrt_three_le_integral_abs_rademacherSum T)
       (by norm_num))).trans hmono
 
-/-- Repaired minimax lower bound (max form): for **every** privacy-preserving policy `π` and
-horizon `T : ℕ`, `max fluidRegret expectedViolation ≥ √T / (4 * √3)`. -/
-theorem lb_max_fluidRegret_expectedViolation_ge (π : TollingPolicy Bool SingleEdge) (T : ℕ) :
-    let eqC := fun ω t τ ↦ canonicalEqChoice lbNetwork lbLam (lbOD t ω) (lbVoT t ω) τ
-    let f := fun t ω ↦ policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
-    let f₀ := fun t ω ↦ policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
-    let x := fun t ω ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
+/-- Repaired minimax lower bound (max form): for **every** privacy-preserving policy `π`,
+horizon `T : ℕ`, and measurable equilibrium selector `eqChoice`,
+`max fluidRegret expectedViolation ≥ √T / (4 * √3)`. -/
+theorem lb_max_fluidRegret_expectedViolation_ge (π : TollingPolicy Bool SingleEdge) (T : ℕ)
+    (eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (lbOD t ω) × (Bool → ℝ) //
+      IsEquilibrium lbNetwork.latency (lbOD t ω) (lbVoT t ω) lbLam τ_t p.1 p.2})
+    (hmeas_sys : ∀ t < T, AEMeasurable (fun ω ↦ systemCost lbNetwork.latency (lbVoT t ω) lbLam
+      (policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t)
+      (policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t)) fairCoinSeq)
+    (hmeas_flow : ∀ t < T, AEMeasurable (fun ω ↦
+      policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t) fairCoinSeq) :
+    let f := fun t ω ↦ policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
+    let f₀ := fun t ω ↦ policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
+    let x := fun t ω ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
     √(T : ℝ) / (4 * √3) ≤ max (fluidRegret lbNetwork lbLam fairCoinSeq lbOD lbVoT f f₀ T)
       (expectedViolation lbNetwork fairCoinSeq x T) := by
-  intro eqC f f₀ x; linarith [lb_fluidRegret_add_expectedViolation_ge π T,
+  intro f f₀ x
+  linarith [lb_fluidRegret_add_expectedViolation_ge π T eqChoice hmeas_sys hmeas_flow,
     le_max_left (fluidRegret lbNetwork lbLam fairCoinSeq lbOD lbVoT f f₀ T)
       (expectedViolation lbNetwork fairCoinSeq x T),
     le_max_right (fluidRegret lbNetwork lbLam fairCoinSeq lbOD lbVoT f f₀ T)
       (expectedViolation lbNetwork fairCoinSeq x T),
     show √(T : ℝ) / (4 * √3) = (√(T : ℝ) / (2 * √3)) / 2 by ring]
 
-/-- Repaired minimax lower bound under zero expected violation: any policy `π` with
-`expectedViolation = 0` at horizon `T` incurs `fluidRegret ≥ √T / (2 * √3)`. -/
-theorem lb_fluidRegret_ge_of_zero_violation (π : TollingPolicy Bool SingleEdge) (T : ℕ) :
-    let eqC := fun ω t τ ↦ canonicalEqChoice lbNetwork lbLam (lbOD t ω) (lbVoT t ω) τ
-    let f := fun t ω ↦ policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
-    let f₀ := fun t ω ↦ policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
-    let x := fun t ω ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqC ω) t
+/-- Repaired minimax lower bound under zero expected violation: any policy `π` and measurable
+equilibrium selector `eqChoice` with `expectedViolation = 0` at horizon `T` incur
+`fluidRegret ≥ √T / (2 * √3)`. -/
+theorem lb_fluidRegret_ge_of_zero_violation (π : TollingPolicy Bool SingleEdge) (T : ℕ)
+    (eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (lbOD t ω) × (Bool → ℝ) //
+      IsEquilibrium lbNetwork.latency (lbOD t ω) (lbVoT t ω) lbLam τ_t p.1 p.2})
+    (hmeas_sys : ∀ t < T, AEMeasurable (fun ω ↦ systemCost lbNetwork.latency (lbVoT t ω) lbLam
+      (policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t)
+      (policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t)) fairCoinSeq)
+    (hmeas_flow : ∀ t < T, AEMeasurable (fun ω ↦
+      policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t) fairCoinSeq) :
+    let f := fun t ω ↦ policyPathFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
+    let f₀ := fun t ω ↦ policyOutsideFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
+    let x := fun t ω ↦ policyEdgeFlow lbNetwork lbLam π (lbOD · ω) (lbVoT · ω) (eqChoice ω) t
     expectedViolation lbNetwork fairCoinSeq x T = 0 →
       √(T : ℝ) / (2 * √3) ≤ fluidRegret lbNetwork lbLam fairCoinSeq lbOD lbVoT f f₀ T := by
-  intro _ _ _ _ hvio; linarith [lb_fluidRegret_add_expectedViolation_ge π T]
+  intro _ _ _ hvio
+  linarith [lb_fluidRegret_add_expectedViolation_ge π T eqChoice hmeas_sys hmeas_flow]
 
 /-- Existential i.i.d. minimax lower bound: there exist a finite road network, nonnegative
 outside-option costs, and an i.i.d. distribution over O-D pairs and nonnegative integrable values
-of time under which **every** privacy-preserving tolling policy `π` and horizon `T : ℕ` satisfy
-`fluidRegret + expectedViolation ≥ √T / (2 * √3)`. -/
+of time under which for **every** privacy-preserving tolling policy `π` and horizon `T : ℕ`,
+there exists a measurable equilibrium selector (witnessed by `canonicalEqChoice`) and **every**
+measurable equilibrium selector satisfies `fluidRegret + expectedViolation ≥ √T / (2 * √3)`. -/
 theorem exists_iid_fluidRegret_lower_bound :
     ∃ (N : RoadNetwork Bool SingleEdge) (lam : Bool → ℝ) (P : Measure (ℕ → Bool))
       (od : ℕ → (ℕ → Bool) → Bool → Bool × Bool) (v : ℕ → (ℕ → Bool) → Bool → ℝ),
       iIndepFun (fun t ω ↦ (od t ω, v t ω)) P ∧
       (∀ t, IdentDistrib (fun ω ↦ (od t ω, v t ω)) (fun ω ↦ (od 0 ω, v 0 ω)) P P) ∧
       (∀ t u ω, 0 ≤ v t ω u) ∧ (∀ u, Integrable (fun ω ↦ v 0 ω u) P) ∧ (∀ u, 0 ≤ lam u) ∧
-      ∀ (π : TollingPolicy Bool SingleEdge) (T : ℕ),
-        let eqC := fun ω t τ ↦ canonicalEqChoice N lam (od t ω) (v t ω) τ
-        let f := fun t ω ↦ policyPathFlow N lam π (od · ω) (v · ω) (eqC ω) t
-        let f₀ := fun t ω ↦ policyOutsideFlow N lam π (od · ω) (v · ω) (eqC ω) t
-        let x := fun t ω ↦ policyEdgeFlow N lam π (od · ω) (v · ω) (eqC ω) t
+      (∀ (π : TollingPolicy Bool SingleEdge) (T : ℕ),
+        ∃ eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (od t ω) × (Bool → ℝ) //
+          IsEquilibrium N.latency (od t ω) (v t ω) lam τ_t p.1 p.2},
+          (∀ t < T, AEMeasurable (fun ω ↦ systemCost N.latency (v t ω) lam
+            (policyPathFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)
+            (policyOutsideFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)) P) ∧
+          (∀ t < T, AEMeasurable (fun ω ↦
+            policyEdgeFlow N lam π (od · ω) (v · ω) (eqChoice ω) t) P)) ∧
+      ∀ (π : TollingPolicy Bool SingleEdge) (T : ℕ)
+        (eqChoice : ∀ ω t τ_t, {p : PathFlow Bool SingleEdge Bool (od t ω) × (Bool → ℝ) //
+          IsEquilibrium N.latency (od t ω) (v t ω) lam τ_t p.1 p.2}),
+        (∀ t < T, AEMeasurable (fun ω ↦ systemCost N.latency (v t ω) lam
+          (policyPathFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)
+          (policyOutsideFlow N lam π (od · ω) (v · ω) (eqChoice ω) t)) P) →
+        (∀ t < T, AEMeasurable (fun ω ↦
+          policyEdgeFlow N lam π (od · ω) (v · ω) (eqChoice ω) t) P) →
+        let f := fun t ω ↦ policyPathFlow N lam π (od · ω) (v · ω) (eqChoice ω) t
+        let f₀ := fun t ω ↦ policyOutsideFlow N lam π (od · ω) (v · ω) (eqChoice ω) t
+        let x := fun t ω ↦ policyEdgeFlow N lam π (od · ω) (v · ω) (eqChoice ω) t
         √(T : ℝ) / (2 * √3) ≤ fluidRegret N lam P od v f f₀ T + expectedViolation N P x T ∧
         √(T : ℝ) / (4 * √3) ≤ max (fluidRegret N lam P od v f f₀ T) (expectedViolation N P x T) ∧
         (expectedViolation N P x T = 0 → √(T : ℝ) / (2 * √3) ≤ fluidRegret N lam P od v f f₀ T) :=
   ⟨lbNetwork, lbLam, fairCoinSeq, lbOD, lbVoT, iIndepFun_lbOD_lbVoT, identDistrib_lbOD_lbVoT,
-    lbVoT_nonneg, integrable_lbVoT_zero, lbLam_nonneg, fun π T ↦
-      ⟨lb_fluidRegret_add_expectedViolation_ge π T, lb_max_fluidRegret_expectedViolation_ge π T,
-       lb_fluidRegret_ge_of_zero_violation π T⟩⟩
+    lbVoT_nonneg, integrable_lbVoT_zero, lbLam_nonneg,
+    fun π T ↦ ⟨fun ω t τ ↦ canonicalEqChoice lbNetwork lbLam (lbOD t ω) (lbVoT t ω) τ,
+      lb_aemeasurable_of_state_selector π
+        (fun _ od_t v_t τ ↦ canonicalEqChoice lbNetwork lbLam od_t v_t τ) T⟩,
+    fun π T eqChoice hsys hflow ↦
+      ⟨lb_fluidRegret_add_expectedViolation_ge π T eqChoice hsys hflow,
+       lb_max_fluidRegret_expectedViolation_ge π T eqChoice hsys hflow,
+       lb_fluidRegret_ge_of_zero_violation π T eqChoice hsys hflow⟩⟩
 
 end Papers.arxiv_2203_17150

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import TauCeti.Analysis.Convex.Conjugate
 
 /-!
-# Reduced Hamiltonian and Value-Function Expansion (`arXiv:2211.12246v5`, Section 3.2)
+# Reduced Hamiltonian and Value-Function Expansion (`arXiv:2211.12246v7`, Section 3.2)
 
 Hamiltonian minimization $\bar{H}(p) := \inf_{u \in \mathbb{R}} (p u + g(u)) = -g^*(-p)$,
 Lipschitz estimates for $\bar{H}$, the higher-order value-function expansion `thm_exp_valuef`,
@@ -44,10 +44,10 @@ $2(\frac{1}{2} - \frac{1}{q})$ adjoint-smoothing remark.
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 3.2:
-- `\label{lem_barH_lipschitz}`: `lem_barH_lipschitz`
-- `\label{lem_expJ}`: `lem_expJ`, `lem_expJ_of_integrable`
-- `\label{thm_exp_valuef}`: `thm_exp_valuef`
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Section 3.2:
+- Lemma 3.4 (`top.tex:666–673`): `lem_barH_lipschitz`
+- Lemma 3.5 (`top.tex:695–705`): `lem_expJ`, `lem_expJ_of_integrable`
+- Theorem 3.6 (`top.tex:756–767`): `thm_exp_valuef`
 - Section 3.2 strengthened stability & Remark (`S^* \in \mathcal{L}(Y, L^q)`):
   `thm_exp_valuef_stability`, `thm_exp_valuef_adjoint_remark`
 
@@ -56,7 +56,7 @@ Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 3.2:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,7 +73,7 @@ def hamiltonian (g : ℝ → EReal) (u p : ℝ) : EReal :=
 
 /-- Definitional unfolding of `hamiltonian`. -/
 theorem hamiltonian_def (g : ℝ → EReal) (u p : ℝ) :
-    hamiltonian g u p = ((p * u : ℝ) : EReal) + g u := rfl
+    hamiltonian g u p = ((p * u : ℝ) : EReal) + g u := by rfl
 
 /-- Reduced Hamiltonian: $\bar{H}(p) := \inf_{u \in \mathbb{R}} H(u, p) \in \bar{\mathbb{R}}$. -/
 def minHamiltonian (g : ℝ → EReal) (p : ℝ) : EReal :=
@@ -81,7 +81,7 @@ def minHamiltonian (g : ℝ → EReal) (p : ℝ) : EReal :=
 
 /-- Definitional unfolding of `minHamiltonian`. -/
 theorem minHamiltonian_def (g : ℝ → EReal) (p : ℝ) :
-    minHamiltonian g p = ⨅ u : ℝ, hamiltonian g u p := rfl
+    minHamiltonian g p = ⨅ u : ℝ, hamiltonian g u p := by rfl
 
 /-- Convex conjugate identity: $\bar{H}(p) = -g^*(-p)$, using `TauCeti.fenchelConjugate` with
 `LinearMap.mul ℝ ℝ`. -/
@@ -493,7 +493,7 @@ private lemma adjointOf_norm_le_P0 {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin 
       hS.memLp_adjoint_yd.toLp (S.adjoint yd : EuclideanSpace ℝ (Fin d) → ℝ)‖ ≤ _
   exact (norm_sub_le _ _).trans (add_le_add hlift_le le_rfl)
 
-/-- **Lipschitz estimate for reduced Hamiltonian** (`\label{lem_barH_lipschitz}`): under
+/-- **Lipschitz estimate for reduced Hamiltonian** (Lemma 3.4, `top.tex:666–673`): under
 `(A1)`–`(A5)`, for all measurable `A, B ⊆ Ω` and minimizers `(uA, yA, pA)`, `(uB, yB, pB)`,
 `‖barH(pA) - barH(pB)‖_{L^{q/2}} ≤ P * ‖pA - pB‖_{L^q} ≤ P * K * |A ∆ B|^{1/2 - 1/q}`. -/
 theorem lem_barH_lipschitz {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -667,7 +667,7 @@ theorem lem_barH_lipschitz {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
       _ = _ := by ring
   exact ⟨hmem, hfirst, hsecond⟩
 
-/-- **Unified one-sided expansion of the value function** (`\label{lem_expJ}` core): under
+/-- **Unified one-sided expansion of the value function** (Lemma 3.5 core, `top.tex:695–705`): under
 `(A1)`–`(A3)`, `(A6)`, and $\mu$-strong convexity ($\mu \ge 0$, unifying `(A4)` and $\mu = 0$),
 whenever $\bar{H}(p_A) \ne \bot$ a.e. and $\bar{H}(p_A)$ is integrable on `Ω` (which holds
 automatically under `(A4)` in `lem_expJ` and under `(A4')` in `lem_expJ_nsc`),
@@ -789,7 +789,7 @@ theorem lem_expJ_of_integrable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
   dsimp only [μ_vol, lhsFn] at hdiff hint_mono hrhs_eq
   linarith [hdiff, hint_mono, hrhs_eq]
 
-/-- **One-sided expansion of the value function** (`\label{lem_expJ}`, `top.tex:695–705`): under
+/-- **One-sided expansion of the value function** (Lemma 3.5, `top.tex:695–705`): under
 `(A1)`–`(A4)` and `(A6)`,
 `J(A) - J(B) + (μ/2) ∫_{A ∩ B} (u_B - u_A)² + (1/2) ‖y_B - y_A‖² ≤ ∫_Ω (χ_A - χ_B) (β +
 barH(p_A))` (for the $\mu = 0$ case under `(A4')`, see `lem_expJ_nsc`). -/
@@ -815,7 +815,7 @@ theorem lem_expJ {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (Eventually.of_forall fun _ ↦ minHamiltonian_ne_bot_of_isStrongConvexCost hg hμ _)
     (integrable_minHamiltonian_of_isStrongConvexCost hΩ (S := S) (yd := yd) hg hμ hA uA)
 
-/-- **Higher-order expansion of the value function** (`\label{thm_exp_valuef}`): under
+/-- **Higher-order expansion of the value function** (Theorem 3.6, `top.tex:756–767`): under
 `(A1)`–`(A6)` (for `6 < q ≤ ∞`),
 `|J(A) - J(B) - ∫_Ω (χ_A - χ_B)(β + barH(p_B))| + (μ/2) ∫_{A ∩ B} (u_B - u_A)² +
 (1/2) ‖y_B - y_A‖² ≤ P * K * |A ∆ B|^{3(1/2 - 1/q)}`. -/

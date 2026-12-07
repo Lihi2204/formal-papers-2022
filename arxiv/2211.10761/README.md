@@ -1,12 +1,14 @@
 # There Is No Universal Proper Metric Space for Asymptotic Dimension $\ge 1$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mykhailo Zarichnyi's preprint *There is no universal proper metric spaces for asymptotic dimension 1*, proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *There is no universal proper metric spaces for asymptotic dimension 1*
 - **Author**: Mykhailo Zarichnyi (Department of Mechanics and Mathematics, Ivan Franko National University of Lviv)
-- **Source**: [arXiv:2211.10761](https://arxiv.org/abs/2211.10761) (dated `2022-11-19`, subject `math.MG`; staged source `main.tex` without an explicit `vN` version suffix)
+- **Source**: [arXiv:2211.10761v1](https://arxiv.org/abs/2211.10761) (dated `2022-11-19`, subject `math.MG`; staged source `main.tex` without an explicit `vN` version suffix)
 - **Copyright**: Copyright © 2022 Mykhailo Zarichnyi (retained under the license).
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Warranty Disclaimer**: Distributed without warranties (see Section 5 of the CC BY 4.0 license).

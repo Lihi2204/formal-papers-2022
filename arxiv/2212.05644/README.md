@@ -1,5 +1,7 @@
 # Energy-recurrence Breakdown and Chaos in Disordered Fermi–Pasta–Ulam–Tsingou Lattices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All citations refer to the compiled LaTeX source `fput_csf_arXiv.tex` (`arXiv:2212.05644v1`). The first two items below identify analytical discrepancies in Section 4.2 under the paper's standing assumptions, witnessed by compiling counterexamples in `Papers.arxiv_2212_05644` and paired with sharp amended formulations proved under standard Lean axioms; the remaining items document modeling conventions, cross-reference slips, and numerical rounding observations.

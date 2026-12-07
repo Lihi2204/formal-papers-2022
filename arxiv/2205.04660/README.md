@@ -1,5 +1,7 @@
 # Formalization of Ducey–Sherwood (`arXiv:2205.04660`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of:
 
 > Joshua E. Ducey and Colby J. Sherwood,
@@ -76,7 +78,7 @@ counterexample and repaired with the intended $1$-intersection condition; see
 - **Title**: *A representation-theoretic computation of the rank of $1$-intersection incidence matrices: $2$-subsets vs. $n$-subsets*
 - **Author(s)**: Joshua E. Ducey, Colby J. Sherwood
 - **Copyright**: Copyright © 2025 Joshua E. Ducey, Colby J. Sherwood (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.04660 (`arXiv:2205.04660`); DOI: https://doi.org/10.1080/00927872.2025.2539431; *Communications in Algebra*
+- **Source**: https://arxiv.org/abs/2205.04660 (`arXiv:2205.04660v2`); DOI: https://doi.org/10.1080/00927872.2025.2539431; *Communications in Algebra*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

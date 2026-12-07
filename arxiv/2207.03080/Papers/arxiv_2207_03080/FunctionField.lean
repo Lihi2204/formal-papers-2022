@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, "Diophantine equations of the
-   form $Y^n=f(X)$ over function fields", arXiv:2207.03080v1, https://arxiv.org/abs/2207.03080.
+   form $Y^n=f(X)$ over function fields", arXiv:2207.03080v2, https://arxiv.org/abs/2207.03080.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.FieldTheory.FunctionField.RiemannRoch.RatFunc
 # Constancy of Solutions to $Y^n = f(X)$ in Global Function Fields
 
 Formalization of Section 2 (global function fields) of Anwesh Ray, *Diophantine equations of the
-form $Y^n=f(X)$ over function fields* (`arXiv:2207.03080v1`): pole-order valuations on
+form $Y^n=f(X)$ over function fields* (`arXiv:2207.03080v2`): pole-order valuations on
 holomorphy rings, $q$-torsion stabilization in $\mathrm{Cl}^0(F)$, constancy of integral
 solutions to $Y^{q^k} = f(X)$, and counterexamples and sharp repairs for Remark 2.5.
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module constructs the recursive signed path potential modulo `r` on the req
 `RequestTree`, defines the total `treeColoringNat` and `Fin r`-valued `treeColoring` operators,
 verifies uniqueness on each dyadic block `bitBlock s` and graph-distance parity agreement at
 `r = 2`, and proves uniform parameterized `ComputableIn` and `Computable₂` closure via finite
-dyadic block tables (`arXiv:2206.06859v1`, Lemmas 2.3 and 3.1), proved under standard Lean axioms
+dyadic block tables (`arXiv:2206.06859v6`, Lemmas 2.3 and 3.1), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -52,9 +52,9 @@ dyadic block tables (`arXiv:2206.06859v1`, Lemmas 2.3 and 3.1), proved under sta
 
 ## Source correspondence
 
-- Lemma 2.3 (`\label{lem:main0}`, `mypaper_test.tex:266–272`, `arXiv:2206.06859v1`):
+- Lemma 2.3 (`mypaper_test.tex:266–272`, `arXiv:2206.06859v6`):
   `val_treeColoring_two_eq_dist_mod`, `treeColoring_two_ne`, `computableIn_treeColoring`.
-- Lemma 3.1 (`\label{lem_main}`, `mypaper_test.tex:426–441`, `arXiv:2206.06859v1`):
+- Lemma 3.1 (`mypaper_test.tex:426–441`, `arXiv:2206.06859v6`):
   `intervalPot`, `treeColoringNat`, `treeColoring`, `treeColoring_step`,
   `treeColoring_block_unique`, `computableIn_treeColoringNat`, `computable₂_treeColoringNat`,
   `computable_treeColoring`.

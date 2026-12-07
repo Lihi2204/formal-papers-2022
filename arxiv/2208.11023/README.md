@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2208.11023`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Grassmann Tensors and their Applications in Multiview Geometry**
 (arXiv metadata title: *Grassmann Tensors and their applications in geometry*) by Changqing Xu,
 Kaijie Xu, Jun Wang, and Jingxuan Bai (`arXiv:2208.11023`, 2022-08-23).
@@ -13,7 +15,7 @@ additional axioms or external assumptions.
 
 Two terminal key theorems in Section 3 — Theorem 3.6 (compiled as Theorem 3.5) and
 Theorem 3.9 (compiled as Theorem 3.8) — are false as stated in `arXiv:2208.11023`
-and are formally disproved under all stated hypotheses (see `## Refuted Key Results` below),
+and are formally disproved under all stated hypotheses (see [Formalization Notes](#formalization-notes) below),
 alongside their valid algebraic companions. Seven further literal claims and proof steps in Sections
 1–3 have verified counterexamples and sharp repairs; see [Formalization Notes](#formalization-notes) for all nine
 discrepancies (the mode-1 matrix contraction $A \times_{(1)} B = A^\top B$ and the idempotence
@@ -22,35 +24,6 @@ case of Corollary 2.9, the non-symmetric case of Corollary 2.10, the point-incid
 claim in Corollary 3.3, the unscaled Gram–Schmidt Plücker equality after Theorem 3.4, the
 reflection and complex unit-norm claims in Theorem 3.5, and the polytope boundary characterization
 in Theorem 3.8).
-
-## Refuted Key Results
-
-The following two terminal theorems of `arXiv:2208.11023` do not hold as stated under the paper's
-hypotheses and are formally disproved under standard Lean axioms alone:
-
-- **Theorem 3.6** (compiled as Theorem 3.5; `main.tex:659–661`, `arXiv:2208.11023v1`):
-  For orthonormal $X, Y \in \mathbb{R}^4$, the Plücker matrix $P[X, Y] = X Y^\top - Y X^\top$ is
-  not a reflection across $Y$ (nor across any subspace $W \le \mathbb{R}^4$, since reflections are
-  involutions whereas $P^2 X = -X \neq X$); moreover, the complex eigenvectors $X \pm i Y$ in its
-  proof have norm $\sqrt{2} \neq 1$. Disproved by
-  `Papers.arxiv_2208_11023.not_pluckerMatrix_eq_reflection` and
-  `Papers.arxiv_2208_11023.not_complex_eigenvectors_unit_norm` (`MultiviewGeometry.lean`),
-  alongside the repaired algebraic theorems `pluckerMatrix_mulVec_left_of_orthonormal`,
-  `pluckerMatrix_mulVec_right_of_orthonormal`, `pluckerMatrix_mulVec_of_orthogonal`,
-  `pluckerMatrix_sq_mulVec_on_span`, and `pluckerMatrix_complex_eigenvectors` (see
-  [Formalization Notes](#formalization-notes), item 8). Downstream results not formalized (depend on refuted Theorem 3.5):
-  none.
-
-- **Theorem 3.9** (compiled as Theorem 3.8; `main.tex:725–732`, `arXiv:2208.11023v1`):
-  For a bounded polytope $W(A, \mathbf{b}) = \{\mathbf{x} \in \mathbb{R}^d : A^\top \mathbf{x} \le \mathbf{b}\}$
-  with $\operatorname{rank}(A) = r > 1$ and column basis $\{\mathbf{a}^{i_1}, \ldots, \mathbf{a}^{i_r}\}$,
-  the condition $(\mathbf{a}^{i_1} \wedge \cdots \wedge \mathbf{a}^{i_r}) \mathbf{x} = 0$
-  characterizes the homogeneous kernel $\ker(A^\top)$, not the topological or intrinsic boundary of
-  $W$ (refuted on the compact square $W = [-1, 1]^2 \subset \mathbb{R}^2$ with $\operatorname{rank}(A) = 2$).
-  Disproved by `Papers.arxiv_2208_11023.not_th3_9_frontier_eq_grassmann_zero`
-  (`MultiviewGeometry.lean`), alongside the repaired kernel characterization
-  `Papers.arxiv_2208_11023.thm3_9_repaired` (see [Formalization Notes](#formalization-notes), item 9). Downstream
-  results not formalized (depend on refuted Theorem 3.8): none.
 
 ## Module Map
 
@@ -189,6 +162,7 @@ with the formalized counterexample and repaired theorem in `namespace Papers.arx
    - *Repairs*: `Papers.arxiv_2208_11023.pluckerMatrix_mulVec_left_of_orthonormal`,
      `pluckerMatrix_mulVec_right_of_orthonormal`, `pluckerMatrix_mulVec_of_orthogonal`,
      `pluckerMatrix_sq_mulVec_on_span`, and `pluckerMatrix_complex_eigenvectors`.
+   - *Downstream results not formalized (depend on Theorem 3.5)*: none.
 
 9. **Section 3, Theorem 3.8 polytope boundary characterization (source `Theorem 3.9`, compiled as `Theorem 3.8`; `main.tex:725–743`, equation `(3.17)`).**
    - *Source claim*: For a polytope $W = W(A, \mathbf{b}) = \{\mathbf{x} \in \mathbb{R}^d : A^\top \mathbf{x} \le \mathbf{b}\}$
@@ -205,3 +179,4 @@ with the formalized counterexample and repaired theorem in `namespace Papers.arx
    - *Repair*: `Papers.arxiv_2208_11023.thm3_9_repaired` (indexed with positive rank $r + 1 \ge 1$,
      generalizing the paper's $\operatorname{rank}(A) > 1$:
      $(\mathbf{a}^{i_1} \wedge \cdots \wedge \mathbf{a}^{i_{r+1}})\mathbf{x} = 0 \iff A^\top \mathbf{x} = 0$).
+   - *Downstream results not formalized (depend on Theorem 3.8)*: none.

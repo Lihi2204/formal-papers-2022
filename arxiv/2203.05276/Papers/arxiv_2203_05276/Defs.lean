@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto De Marchi, Xiaoxi Jia, Christian
    Kanzow, Patrick Mehlitz, "Constrained composite optimization and augmented Lagrangian
-   methods", arXiv:2203.05276 (v1), https://arxiv.org/abs/2203.05276, DOI:
+   methods", arXiv:2203.05276 (v4), https://arxiv.org/abs/2203.05276, DOI:
    https://doi.org/10.1007/s10107-022-01922-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Shared definitions and fundamental first-order variational calculus lemmas for the constrained
 composite optimization problem `(P)`, its slack reformulation `(P_S)`, the safeguarded augmented
 Lagrangian method (Algorithm 1), and the associated feasibility/constraint-violation formulations
-from De Marchi–Jia–Kanzow–Mehlitz (`arXiv:2203.05276v1`).
+from De Marchi–Jia–Kanzow–Mehlitz (`arXiv:2203.05276v4`).
 
 All definitions are stated on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers over
 real Hilbert spaces (`WithLp 2 (X × Y)` for product Hilbert spaces).
@@ -55,7 +55,7 @@ real Hilbert spaces (`WithLp 2 (X × Y)` for product Hilbert spaces).
 
 ## Source correspondence
 
-Anchored to `arXiv:2203.05276v1`:
+Anchored to `arXiv:2203.05276v4`:
 
 - `eq:P` (`TeX/Text/Introduction.tex:4-13`): `compositeObj`, `effDomain`.
 - `eq:epsstationary` (`TeX/Text/Preliminaries.tex:15-37`): `AttentiveTendsto`, `IsStationary`,

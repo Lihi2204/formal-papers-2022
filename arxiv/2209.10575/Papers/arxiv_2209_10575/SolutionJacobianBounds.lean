@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ subproblem, positive-$\mu$ congruence simplification and Loewner sandwich
 $0 \prec M \preceq H^{-1}$, repaired $\ell^2$ operator-norm bound (`\eqref{eq:grad S bound}`) with
 an explicit counterexample to the unadjusted $1 + \|H_1^{-1} R\|^2$ factor, strong and unadjusted
 `\eqref{eq:S lip bd 1}` bounds, and the stacked-data residual bound `\eqref{eq:S lip bd 2}`
-(Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v1`, under standard Lean axioms).
+(Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v2`, under standard Lean axioms).
 
 ## Main declarations
 
@@ -779,7 +779,7 @@ private lemma l2_opNorm_fin1 (A : Matrix (Fin 1) (Fin 1) ℝ) : ‖A‖ = |A 0 0
   · simpa [Real.norm_eq_abs] using Matrix.norm_apply_le_l2_opNorm A 0 0
 
 /-- Counterexample showing that the unadjusted `\eqref{eq:grad S bound}` prefactor
-$1 + \|H_1^{-1} R\|^2$ in `arXiv:2209.10575v1` fails for an explicit $(m,p,q,n_1) = (1,1,1,1)$
+$1 + \|H_1^{-1} R\|^2$ in `arXiv:2209.10575v2` fails for an explicit $(m,p,q,n_1) = (1,1,1,1)$
 LME model satisfying all standing assumptions (`‖η • M‖ > 1 > 80/87`). -/
 theorem not_norm_smul_toBlocks₁₁_le_one_add_sq :
     ¬ ∀ (m p q : ℕ) [NeZero m] [NeZero p] [NeZero q] (n : Fin m → ℕ), (∀ i, 0 < n i) →
@@ -1015,7 +1015,7 @@ theorem norm_smul_toBlocks₁₁_kktSystemInverseMatrix_le_inv_sub {m p q : ℕ}
   rw [norm_smul, Real.norm_of_nonneg hη_pos.le, div_eq_mul_inv]
   exact mul_le_mul_of_nonneg_left (hM_le_Hinv.trans hHinv_le) hη_pos.le
 
-/-- Exact `\eqref{eq:S lip bd 1}` bound from `arXiv:2209.10575v1`, deduced immediately from
+/-- Exact `\eqref{eq:S lip bd 1}` bound from `arXiv:2209.10575v2`, deduced immediately from
 `norm_smul_toBlocks₁₁_kktSystemInverseMatrix_le_inv_sub`. -/
 theorem norm_smul_toBlocks₁₁_kktSystemInverseMatrix_le_lip_bd1 {m p q : ℕ} (n : Fin m → ℕ)
     (X : ∀ i, Matrix (Fin (n i)) (Fin p) ℝ) (Z : ∀ i, Matrix (Fin (n i)) (Fin q) ℝ)

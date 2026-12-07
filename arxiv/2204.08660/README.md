@@ -1,6 +1,8 @@
-# Smoothness of Integrated Density of States of the Anderson Model on Bethe Lattice (`arXiv:2204.08660v1`)
+# Smoothness of Integrated Density of States of the Anderson Model on Bethe Lattice (`arXiv:2204.08660v2`)
 
-Lean 4 formalization of Dhriti Ranjan Dolai and M. Krishna, *"Smoothness of integrated density of states of the Anderson model on Bethe lattice in high disorder"* (`arXiv:2204.08660v1`, 2022-04-19), placed strictly inside `namespace Papers.arxiv_2204_08660` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Dhriti Ranjan Dolai and M. Krishna, *"Smoothness of integrated density of states of the Anderson model on Bethe lattice in high disorder"* (`arXiv:2204.08660v2`, 2022-04-19), placed strictly inside `namespace Papers.arxiv_2204_08660` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
@@ -14,7 +16,7 @@ Lean 4 formalization of Dhriti Ranjan Dolai and M. Krishna, *"Smoothness of inte
 
 ## Scope
 
-- **Formalized source**: `main.tex` (`arXiv:2204.08660v1`, 2022-04-19), Sections 1 and 2.
+- **Formalized source**: `main.tex` (`arXiv:2204.08660v2`, 2022-04-19), Sections 1 and 2.
 - **High-disorder remark and main theorem**: Both the conditional smoothness theorem under Hypothesis 1.1 (`contDiffOn_ids`) and the high-disorder specialization on every Bethe lattice (`andersonLocalizationHypothesis_of_high_disorder` and `contDiffOn_ids_of_high_disorder`) are proved in full, together with non-vacuous joint inhabitation and strict non-constancy of the integrated density of states on the canonical $(K + 1)$-regular tree `SimpleGraph.regularTree (K + 1)` rooted at `SimpleGraph.reducedTreeRoot (K + 1)` (`exists_regularTree_ids_contDiffOn`).
 - **Statement discrepancies (Proposition 2.6)**: As documented in [Formalization Notes](#formalization-notes), the literal statement of Proposition 2.6 (Eq. (2.15)) omits the lower bound $L \ge 1$ and encounters an insufficient-regularity case at $\ell = m$ when all derivatives act at the origin site $0$. The formalization gives an explicit counterexample at $L = 0, m = 1, \ell = 1$ (`not_exists_bound_deriv_expectedFiniteGreen_diff_zero`, `not_prop26_literal_at_zero`), proves Proposition 2.6 for $L \ge 1, \ell < m$ under Hypothesis 1.1 alone (`norm_iteratedDeriv_expectedFiniteGreen_diff_le_of_lt`) and for $L \ge 1, \ell \le m$ under $g \in C^{m+1}_c(\mathbb{R})$ (`norm_iteratedDeriv_expectedFiniteGreen_diff_le`), and proves Theorem 1.3 (`contDiffOn_ids`) unconditionally under Hypothesis 1.1 as stated by separating out the single-site origin term `constOriginExpectedGreenTerm` (`im_constOriginExpectedGreenTerm_le`) and telescoping only the non-origin remainder `nonConstExpectedGreenTerm` (`norm_nonConstExpectedGreenTerm_diff_le`).
 
@@ -55,7 +57,7 @@ Lean 4 formalization of Dhriti Ranjan Dolai and M. Krishna, *"Smoothness of inte
 
 ## Formalization Notes
 
-This section records mathematical discrepancies encountered when formalizing `main.tex` (`arXiv:2204.08660v1`, 2022-04-19), together with compiling counterexamples on the paper's canonical objects and the sharp repaired statements used in the proof of the main theorem.
+This section records mathematical discrepancies encountered when formalizing `main.tex` (`arXiv:2204.08660v2`, 2022-04-19), together with compiling counterexamples on the paper's canonical objects and the sharp repaired statements used in the proof of the main theorem.
 
 ### 1. Proposition 2.6 (Section 2, Eq. (2.15)): missing $L \ge 1$ lower bound and regularity gap at $\ell = m$
 

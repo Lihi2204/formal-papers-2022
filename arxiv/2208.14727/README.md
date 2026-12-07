@@ -1,5 +1,7 @@
 # A Finite-Automaton Based Stream Cipher As a Quasigroup Based Cipher (`arXiv:2208.14727v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pál Dömösi and Adama Diene, *A Finite-Automaton Based Stream Cipher As a Quasigroup Based Cipher* (`arXiv:2208.14727v1`, DOI: `10.4204/EPTCS.367.6`). All definitions, all 11 numbered propositions, corollaries, and theorems (Propositions 1, 2, 4, 5, 6, 7, and 9; Corollary 3; Theorems 8, 10, and 11), the exact equivalence between the finite-automaton and quasigroup stream ciphers, the classical leader-based quasigroup cipher (Section 8), and the single-step ($m = 1$) specializations (Section 9) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

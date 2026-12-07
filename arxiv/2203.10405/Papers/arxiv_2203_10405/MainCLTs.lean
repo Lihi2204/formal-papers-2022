@@ -15,10 +15,10 @@ public import PaperLib.Analysis.Bochner.CramerWold
 public import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 
 /-!
-# Main Covariance and Correlation Central Limit Theorems (`arXiv:2203.10405v1`)
+# Main Covariance and Correlation Central Limit Theorems (`arXiv:2203.10405v2`)
 
 This module proves the core multivariate central limit theorems of Section 2 of Andrey Sarantsev,
-*"IID Time Series Testing"* (`arXiv:2203.10405v1`, `testing.tex:142-224`):
+*"IID Time Series Testing"* (`arXiv:2203.10405v2`, `testing.tex:142-224`):
 
 1. **Theorem 1** (`\label{thm:main-cov}`, `testing.tex:142-171`):
    `tendstoInDistribution_empiricalCovMultiVec` proves

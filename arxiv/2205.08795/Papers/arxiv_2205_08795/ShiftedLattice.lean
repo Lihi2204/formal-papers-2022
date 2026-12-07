@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, "Degenerations and order of
-   graphs realized by finite abelian groups", arXiv:2205.08795 (v1),
+   graphs realized by finite abelian groups", arXiv:2205.08795 (v2),
    https://arxiv.org/abs/2205.08795. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.Young.Corner
 
 Combinatorial order and enumerative structure of shifted Young diagrams (`ShiftedYoungDiagram`)
 modeling strict threshold eigenvalue partitions in Rameez Raja, *Degenerations and order of
-graphs realized by finite abelian groups* (`arXiv:2205.08795v1`), Section 4, inside
+graphs realized by finite abelian groups* (`arXiv:2205.08795v2`), Section 4, inside
 `namespace Papers.arxiv_2205_08795`:
 
 1. **Locally finite distributive lattice and covering**: scoped `DistribLattice`,
@@ -57,7 +57,7 @@ graphs realized by finite abelian groups* (`arXiv:2205.08795v1`), Section 4, ins
 
 ## Source correspondence
 
-Source file: `Degenerations.tex` (`arXiv:2205.08795v1`)
+Source file: `Degenerations.tex` (`arXiv:2205.08795v2`)
 
 - Section 4, lines 556–562, 598–602: `instDistribLatticeShiftedYoungDiagram`,
   `instLocallyFiniteOrderShiftedYoungDiagram`, `instLocallyFiniteOrderBotShiftedYoungDiagram`,

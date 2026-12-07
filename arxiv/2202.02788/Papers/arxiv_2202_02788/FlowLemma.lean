@@ -58,7 +58,7 @@ value `|F| = |σ|`, extracts `|F|` arrow-disjoint `s`–`t` paths, and deduces t
 
 ## Source correspondence
 
-Corresponds to Keusch's paper (`arXiv:2202.02788v2`):
+Corresponds to Keusch's paper (`arXiv:2202.02788v3`):
 - Lemma 2 (Section 2): `Papers.arxiv_2202_02788.FourEdgeWeighting.IsEdgeOrientation`,
   `Papers.arxiv_2202_02788.FourEdgeWeighting.IsSameSideOrientation`,
   `Papers.arxiv_2202_02788.FourEdgeWeighting.FlowVertex`,

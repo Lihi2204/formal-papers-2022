@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Béla Jónás, "Distribution of rooks on a chess-board representing a Latin
-   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v1),
+   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v2),
    https://arxiv.org/abs/2208.04113 (Ann. Univ. Sci. Budapest. Sect. Math. 65 (2022), 43-68).
    Copyright (c) 2022 Béla Jónás, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -68,7 +68,7 @@ squares (under `_root_.LatinSquare.Paratopic`) and Latin-transformation classes 
 
 Formalizes Section 3 ("One Cube Represents One Main Class", items 3.1–3.13, lines 126–204) of
 Béla Jónás, *Distribution of rooks on a chess-board representing a Latin square partitioned by a
-subsystem (Part 1.)*, `arXiv:2208.04113v1`:
+subsystem (Part 1.)*, `arXiv:2208.04113v2`:
 - Definition 3.1 (line 130): `LatinSquare.toSuperCube`.
 - Definitions 3.2 and 3.8 (lines 134, 162): `LatinSuperCube.toLatinSquare`,
   `LatinSquare.equivSuperCube`, `LatinSuperCube.projectFace`.

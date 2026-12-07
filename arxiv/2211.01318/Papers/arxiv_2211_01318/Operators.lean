@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationTh
 
 Formalization of Section 2 (Subsections 2.1–2.3 and Theorem 1) of Christopher Thron, *Proving
 Taylor's Theorem from the Fundamental Theorem of Calculus by Fixed-point Iteration*
-(`arXiv:2211.01318v1`).
+(`arXiv:2211.01318v2`).
 
 ## Main declarations
 

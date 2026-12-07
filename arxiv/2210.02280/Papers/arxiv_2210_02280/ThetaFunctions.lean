@@ -20,7 +20,7 @@ public import TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair
 This module defines Wakimoto's positive-definite Jacobi theta series $\theta_{j,m}$ and
 $\theta_{j,m}^{(-)}$ (`thetaPlus`, `thetaMinus`) and the odd Jacobi theta function
 $\vartheta_{11}$ (`vartheta11`) for Minoru Wakimoto, *Mock theta functions and indefinite modular
-forms II* (`arXiv:2210.02280v1`).
+forms II* (`arXiv:2210.02280v2`).
 
 By relating `thetaPlus` and `thetaMinus` to Mathlib's two-variable Jacobi theta function
 `jacobiTheta₂`, we obtain absolute convergence, holomorphy in both $z$ and $\tau$, exact
@@ -42,7 +42,7 @@ $\partial_z \vartheta_{11}(\tau, 0) = -2\pi\eta(\tau)^3$ are proved in
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 2.
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 2.
 
 ## Formalization Notes
 

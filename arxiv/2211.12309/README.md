@@ -1,5 +1,7 @@
 # Formalization of *Some invariants related to threshold and chain graphs* (`arXiv:2211.12309v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Rameez Raja & Samir Ahmad Wagay, *Some invariants related to threshold and chain graphs* (`arXiv:2211.12309v1`, 2022-11-22), inside `namespace Papers.arxiv_2211_12309` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 **Scope summary**: Every sound definition, construction, theorem, lemma, proposition, algorithm, and worked example in `§1`–`§4` of `arXiv:2211.12309v1` is formally proved, including sharp repairs for local statement/arithmetic discrepancies documented in [Formalization Notes](#formalization-notes). Four compiled key claims (Theorem 3.4, Theorem 3.5, Remark 3.3, and the literal signed upper bound of Theorem 4.3) are false under the paper's standing hypotheses and are formally refuted under standard Lean axioms (with non-vacuity witnesses and repaired counterparts where applicable); the strictly dependent downstream Remark 3.1 is omitted.
@@ -13,13 +15,6 @@ Lean 4 (`v4.36.0`) formalization of Rameez Raja & Samir Ahmad Wagay, *Some invar
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 3.4** (`arXiv:2211.12309v1`): Disproved by `Papers.arxiv_2211_12309.thm_24_refuted` on `0^1 1^3 0^1 1^1 0^1 1^1` (`τ(G) = 4`, whereas `(i)` and `(ii)` give `3` and `(iii)`/`(iv)` do not trigger under both universal-`k` and minimal-`k` readings); standing-hypothesis non-vacuity witness `Papers.arxiv_2211_12309.thm_24_nonvacuity` (see [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Theorem 3.4): Remark 3.1.
-- **Theorem 3.5** (`arXiv:2211.12309v1`): Disproved by `Papers.arxiv_2211_12309.thm_439_refuted` on `0^5 1^2 0^5 1^2` (`τ_r(G) = 7 < 8 = ∑ ((s_i + 1)/2 + t_i - 1)`); standing-hypothesis non-vacuity witness `Papers.arxiv_2211_12309.thm_439_nonvacuity` (see [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Theorem 3.5): none.
-- **Remark 3.3** (`arXiv:2211.12309v1`): All three closed-form restricted threshold dimension formulas disproved by `Papers.arxiv_2211_12309.rem_rs_refuted` on `0^3 1^2 0^3 1^2` (`τ_r = 5 < 6 = β`), `0^4 1 0^5 1` / `0^4 1 0^5 1 0^5 1` (`τ_r = 5 < 6` and `8 < 9, 10`), and `0^2 1 0^2 1` (`3 ≤ τ_r` vs `2`); standing-hypothesis non-vacuity witnesses `Papers.arxiv_2211_12309.rem_rs_nonvacuity` (see [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Remark 3.3): none (Example 3.6 is formalized independently in `exm_452_part1` and `exm_452_part2`).
-- **Theorem 4.3 (signed upper bound)** (`arXiv:2211.12309v1`): The literal signed upper bound $\lambda(G) \le \sum_{i=1}^l m_i + n_1 + \sum_{i=1}^{l-1}(n_{i+1} - m_{l+1-i})$ is disproved by `Papers.arxiv_2211_12309.thm_25_literal_upper_bound_refuted` (concrete witnesses `Papers.arxiv_2211_12309.thm_25_literal_counterexample_two` and `Papers.arxiv_2211_12309.thm_25_literal_counterexample_four`, standing-hypothesis non-vacuity witness `Papers.arxiv_2211_12309.thm_25_nonvacuity`, and repaired truncated upper bound `Papers.arxiv_2211_12309.thm_25_truncated_upper_bound`; see [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Theorem 4.3 signed upper bound): none (lower bound, attainments, repaired upper bound, and Example 4.4 are all formalized).
 
 ## Module Map & Coverage
 
@@ -48,27 +43,27 @@ lake exe axioms --module Papers.arxiv_2211_12309
 
 Statement discrepancies and formal refutations discovered while formalizing Rameez Raja & Samir Ahmad Wagay, *Some invariants related to threshold and chain graphs* (`arXiv:2211.12309v1`, 2022-11-22), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2211_12309`.
 
-### Refuted Key Results
+### Literal Claims Admitting Counterexamples
 
 1. **Theorem 3.4 — 3-block threshold dimension**:
    - *Literal statement*: Claims that for every connected 3-block threshold graph `0^{s₁} 1^{t₁} 0^{s₂} 1^{t₂} 0^{s₃} 1^{t₃}` and any positive integers `k₁, k₂, k₃`, one of four branch conditions determines `τ(G)` via `(i)`–`(iv)` (note also the `1`-based index `t_{3-i}` in `(i)`).
    - *Counterexample*: For `s = ![1, 1, 1]` and `t = ![3, 1, 1]` (`0^1 1^3 0^1 1^1 0^1 1^1`, 8 vertices), the true threshold dimension is `τ(G) = 4`, whereas `(i)` predicts `(t₃ - 1) + 3 = 3` at `k₁ = 3` (under both literal `t_{3-i}` and corrected `t_i`), `(ii)` triggers (`t₂ = 1 ≥ 2^{s₃} - 1`) and predicts `3` at minimal `k₂ = 2`, and the antecedents of `(iii)` and `(iv)` are false. Both the universal-`k` conjunctive reading and the minimal-`k` disjunctive reading fail.
    - *Formal proofs*: `Papers.arxiv_2211_12309.thm_24_refuted` and standing-hypothesis non-vacuity witness `Papers.arxiv_2211_12309.thm_24_nonvacuity` (`Papers/arxiv_2211_12309/ThresholdDimension.lean`).
-   - *Omitted downstream claim*: Remark 3.1 extends Theorem 3.4 to `k` blocks using the same conditions and is omitted as strictly dependent on refuted Theorem 3.4.
+   - *Omitted downstream claim*: Remark 3.1 extends Theorem 3.4 to `k` blocks using the same conditions and is omitted as strictly dependent on Theorem 3.4.
 
 2. **Theorem 3.5 — multi-block restricted threshold dimension**:
    - *Literal statement*: Claims $\tau_r(G) = \sum_{i=1}^k \bigl(\lceil s_i/2 \rceil + (t_i - 1)\bigr)$ whenever $s_i \ge 4$ and $t_i \ge 2$ for all $1 \le i \le k$.
    - *Discrepancy*: Adding cross-block edges allows multiple independent blocks to share a single compressed tail. For $k = 2$, $s = ![5, 5]$, $t = ![2, 2]$ (`0^5 1^2 0^5 1^2`, 14 vertices), embedding `G` into the threshold graph `01 01 01 01 01 0^2 1^2` gives $\tau_r(G) = 7 < 8 = \sum_{i=1}^2 (\lceil s_i/2 \rceil + t_i - 1)$.
-   - *Formal proofs*: `Papers.arxiv_2211_12309.thm_439_refuted` and `Papers.arxiv_2211_12309.thm_439_nonvacuity` (`Papers/arxiv_2211_12309/RestrictedThresholdDim.lean`).
+   - *Formal proofs*: `Papers.arxiv_2211_12309.thm_439_refuted` and `Papers.arxiv_2211_12309.thm_439_nonvacuity` (`Papers/arxiv_2211_12309/RestrictedThresholdDim.lean`). No downstream results depend on Theorem 3.5.
 
 3. **Remark 3.3 — closed-form cases for restricted threshold dimension**:
    - *Literal statements*: States three closed-form formulas: (1) $\beta(G) = \tau_r(G)$ when $s_i \le 3, t_i \ge 2$; (2) alternating $\lceil s_1/2 \rceil + (\lceil s_2/2 \rceil + 1) + \cdots$ when $s_i \ge 4, t_i = 1$; and (3) $\sum_{i=1}^k \lceil s_i/2 \rceil$ when $s_i \le 3, t_i = 1$.
    - *Counterexamples*: (1) `0^3 1^2 0^3 1^2` embeds into `01 01 01 0^2 1^2`, giving $\tau_r(G) = 5 < 6 = \beta(G)$; (2) `0^4 1 0^5 1` embeds into `(01)^4 0^2 1` (`τ_r = 5 < 6`) and `0^4 1 0^5 1 0^5 1` embeds into `(01)^7 0^2 1` (`τ_r = 8 < 9, 10`, refuting both endpoint conventions); (3) `0^2 1 0^2 1` (6 vertices) satisfies $3 = 6/2 \le \tau_r(G)$ by the general connected-threshold half-order bound (`half_card_le_restrictedThresholdDim`), whereas the formula evaluates to `1 + 1 = 2`.
-   - *Formal proofs*: `Papers.arxiv_2211_12309.rem_rs_refuted` and `Papers.arxiv_2211_12309.rem_rs_nonvacuity` (`Papers/arxiv_2211_12309/RestrictedThresholdDim.lean`).
+   - *Formal proofs*: `Papers.arxiv_2211_12309.rem_rs_refuted` and `Papers.arxiv_2211_12309.rem_rs_nonvacuity` (`Papers/arxiv_2211_12309/RestrictedThresholdDim.lean`). No downstream results depend on Remark 3.3 (Example 3.6 is formalized independently in `exm_452_part1` and `exm_452_part2`).
 
 4. **Theorem 4.3 (signed upper bound) — $\lambda$-chromatic number of chain graphs**:
    - *Literal statement*: Claims $\lambda(G) \le \sum_{i=1}^l m_i + n_1 + \sum_{i=1}^{l-1}(n_{i+1} - m_{l+1-i})$.
-   - *Discrepancy*: Negative differences $n_{i+1} - m_{l+1-i} < 0$ reduce the right-hand side below $\lambda(G)$: for $l = 2, m = ![1, 2], n = ![1, 1]$, $\lambda(G) = 4 > 3$, and for $l = 4, m = ![1, 2, 2, 1], n = ![1, 1, 3, 1]$, $\lambda(G) = 8 > 7$. Replacing signed subtraction by truncated subtraction $\max(n_{i+1} - m_{l+1-i}, 0)$ yields a valid upper bound; the lower bound and both attainment clauses hold as stated.
+   - *Discrepancy*: Negative differences $n_{i+1} - m_{l+1-i} < 0$ reduce the right-hand side below $\lambda(G)$: for $l = 2, m = ![1, 2], n = ![1, 1]$, $\lambda(G) = 4 > 3$, and for $l = 4, m = ![1, 2, 2, 1], n = ![1, 1, 3, 1]$, $\lambda(G) = 8 > 7$. Replacing signed subtraction by truncated subtraction $\max(n_{i+1} - m_{l+1-i}, 0)$ yields a valid upper bound; the lower bound, both attainment clauses, the repaired upper bound, and Example 4.4 are all formalized.
    - *Formal proofs*: `Papers.arxiv_2211_12309.thm_25_literal_upper_bound_refuted`, `Papers.arxiv_2211_12309.thm_25_literal_counterexample_two`, `Papers.arxiv_2211_12309.thm_25_literal_counterexample_four`, `Papers.arxiv_2211_12309.thm_25_nonvacuity`, and `Papers.arxiv_2211_12309.thm_25_truncated_upper_bound` (`Papers/arxiv_2211_12309/LambdaChromatic.lean`).
 
 ### Repairable Statement & Arithmetic Discrepancies

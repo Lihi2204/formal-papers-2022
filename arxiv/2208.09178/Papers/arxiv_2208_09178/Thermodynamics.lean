@@ -28,11 +28,11 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 import CslibFrontier.Foundations.Quantum.DensityMatrix.TraceDistanceDataProcessing
 
 /-!
-# Thermodynamic Sampling Lower Bounds (Appendix E)
+# Thermodynamic Sampling Lower Bounds (Appendix G)
 
 This module formalizes the thermodynamic interpretation of Takagi, Tajima, and Gu
 (*Universal Sampling Lower Bounds for Quantum Error Mitigation*, arXiv:2208.09178,
-Appendix E, eqs. (1054), (1057), (1063), (1069), and (1072)).
+Appendix G, `main.tex:1054, 1057, 1063, 1069, 1072`).
 -/
 
 public section
@@ -127,7 +127,7 @@ theorem isDensityMatrix_gibbsState [Nonempty ι] (β : ℝ) {H : Matrix ι ι �
   refine ⟨hpos.posSemidef, ?_⟩
   rw [gibbsState_eq_smul_exp, trace_smul, smul_eq_mul, inv_mul_cancel₀ htr_ne]
 
-/-- **Appendix E (L1054)**: quantum relative entropy in nats with respect to a thermal Gibbs state
+/-- **Appendix G (L1054)**: quantum relative entropy in nats with respect to a thermal Gibbs state
 equals `β` times the nonequilibrium free-energy difference:
 `S_nats(τ ‖ σ_{β, H}) = β * (F(τ) - F(σ_{β, H}))` for `β ≠ 0` and any density matrix `τ`. -/
 theorem relativeEntropyReal_gibbsState [Nonempty ι] {β : ℝ} (hβ : β ≠ 0)
@@ -220,7 +220,7 @@ theorem relativeEntropyReal_gibbsState [Nonempty ι] {β : ℝ} (hβ : β ≠ 0)
   rw [h0] at h2
   linarith
 
-/-- **Appendix E eq. (1057)** (free-energy sampling lower bound, division-free form):
+/-- **Appendix G eq. (1057)** (free-energy sampling lower bound, division-free form):
 for a QEM strategy mitigating thermal maps `Φ_n` with equilibrium Gibbs state `σ_{β, H}`
 (`β > 0`), if `F(Φ_n(ρ)) - F_eq ≤ ΔF` and `F(Φ_n(σ)) - F_eq ≤ ΔF`, then
 `(1 - 2ε)² ≤ 2 β N ΔF`. -/
@@ -308,7 +308,7 @@ theorem sampling_bound_freeEnergy_mul [Nonempty ι] {N : ℕ}
     have hnn : 0 ≤ 2 * β * (N : ℝ) * ΔF := by positivity
     rwa [Real.sq_sqrt hnn] at hsq
 
-/-- **Appendix E eq. (1057)** (ratio form): `N ≥ (1 - 2ε)² / (2 β ΔF)`. -/
+/-- **Appendix G eq. (1057)** (ratio form): `N ≥ (1 - 2ε)² / (2 β ΔF)`. -/
 theorem sampling_bound_freeEnergy [Nonempty ι] {N : ℕ}
     (S : QEMStrategy ι N) {β : ℝ} (hβ : 0 < β) {H : Matrix ι ι ℂ} (hH : H.IsHermitian)
     {states observables : Set (Matrix ι ι ℂ)} {δ ε ΔF : ℝ}
@@ -329,7 +329,7 @@ theorem sampling_bound_freeEnergy [Nonempty ι] {N : ℕ}
     hΔF_ρ hΔF_σ
   linarith
 
-/-- **Appendix E eqs. (1063) & (1069)**: if a differentiable density-matrix trajectory
+/-- **Appendix G eqs. (1063) & (1069)**: if a differentiable density-matrix trajectory
 `ρ : ℝ → Matrix ι ι ℂ` on `[0, T]` (`ρ t` positive definite on `(0, T)`) satisfies the
 entropy-production-rate bound
 `α_ent * β * (F(ρ t) - F_eq) ≤ -Tr(ρ'(t) log ρ(t)).re - β Tr(ρ'(t) H).re`
@@ -428,7 +428,7 @@ theorem freeEnergy_decay_of_entropyProductionRate
     rw [this, Real.exp_zero, one_mul]
   rwa [hcancel] at hmul
 
-/-- **Appendix E eq. (1072)**: combining `sampling_bound_freeEnergy` with exponential free-energy
+/-- **Appendix G eq. (1072)**: combining `sampling_bound_freeEnergy` with exponential free-energy
 decay `F(Φ_n(τ)) - F_eq ≤ e^{-α_ent T} ΔF₀` gives the exponential-in-time sampling lower bound
 `N ≥ (1 - 2ε)² e^{α_ent T} / (2 β ΔF₀)`. -/
 theorem sampling_bound_freeEnergy_exp [Nonempty ι] {N : ℕ}

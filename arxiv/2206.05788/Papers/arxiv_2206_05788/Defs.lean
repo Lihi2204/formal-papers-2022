@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Audrey Renson, Michael Hudgens, Alexander
    Keil, Paul Zivich, Allison Aiello, "Identifying and estimating effects of sustained
-   interventions under parallel trends assumptions", arXiv:2206.05788 (v1),
+   interventions under parallel trends assumptions", arXiv:2206.05788 (v2),
    https://arxiv.org/abs/2206.05788, DOI: https://doi.org/10.1111/biom.13862. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -43,7 +43,7 @@ discrete time points $t \in \{0, 1, \dots, \tau\}$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2206.05788v1`):
+Corresponds to `main.tex` (`arXiv:2206.05788v2`):
 -  (Section 2.1): longitudinal histories $\overline W_t, \overline A_t$, static
   treatment strategy $\overline a^*$, and staggered discontinuation design $\Pr(A_0 = a_0^*) = 1$.
 -  and : sequential positivity on observed histories.

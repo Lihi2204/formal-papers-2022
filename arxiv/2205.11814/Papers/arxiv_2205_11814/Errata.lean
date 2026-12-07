@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linrui Zhang, Li Shen, Long Yang, Shixiang
    Chen, Bo Yuan, Xueqian Wang, Dacheng Tao, "Penalized Proximal Policy Optimization for Safe
-   Reinforcement Learning", arXiv:2205.11814 (v1), https://arxiv.org/abs/2205.11814. Original
+   Reinforcement Learning", arXiv:2205.11814 (v2), https://arxiv.org/abs/2205.11814. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ insufficient at the boundary $\kappa = \|\bar\lambda\|_\infty$.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2205.11814v1`:
+Corresponds to `arXiv:2205.11814v2`:
 - Section 4 (`content/4_methdology.tex:48-53`, Theorem 1):
   `counterexample_exact_penalty_boundary_failure`.
 - Appendix Section 2 (`content/7_appendix.tex:138-169`, Lemma 3 and the unnumbered appendix

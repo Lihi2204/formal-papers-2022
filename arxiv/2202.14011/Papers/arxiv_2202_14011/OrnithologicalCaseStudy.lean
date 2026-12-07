@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Måns Karlsson, Ola Hössjer, "Classification
-   Under Partial Reject Options", arXiv:2202.14011, https://arxiv.org/abs/2202.14011. Original
+   Under Partial Reject Options", arXiv:2202.14011v1, https://arxiv.org/abs/2202.14011. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,22 +10,23 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2202_14011.IndifferenceZones
+public import Papers.arxiv_2202_14011.MultiBlock
 public import Papers.arxiv_2202_14011.OneBlock
+public import Mathlib.Probability.Independence.InfinitePi
 public import TauCeti.Probability.Distributions.Gaussian.Density
-public import TauCeti.Probability.StrongLaw
 
 import Mathlib.Analysis.Normed.Field.Basic
+import TauCeti.Probability.StrongLaw
 
 /-!
 # Ornithological Case Study: MCMC Predictive Convergence and Cross-Validation
 
 Formalization of Section 5 of Karlsson and Hössjer, *Classification Under
-Partial Reject Options* (`arXiv:2202.14011`), covering the warbler data set parameters, tilted
+Partial Reject Options* (`arXiv:2202.14011v1`), covering the warbler data set parameters, tilted
 posterior distributions and multivariate normal predictive densities with Monte Carlo SLLN
 convergence, leave-one-out cross-validation rates, binary reward hierarchy and monotonicity/
 non-monotonicity results, $a = 0$ optimality for $\tilde{R}_2$, and species weight normalizations.
-Section 6 (discussion extensions and indifference-zone penalty erratum repair) lives in
+Section 6 (discussion extensions and indifference-zone penalty repair) lives in
 `Papers.arxiv_2202_14011.DiscussionExtensions`.
 
 ## Main declarations
@@ -68,19 +69,18 @@ Section 6 (discussion extensions and indifference-zone penalty erratum repair) l
 
 ## Source correspondence
 
-From `Class_part_reject_6.tex`, Section 5:
+From `Class_part_reject_6.tex`, Section 5 (lines 589--803):
 
-* Section 5.1, Table `\ref{datatab}`: `WarblerTrait`, `warblerCounts`, `warblerBlockSizes`,
+* Section 5.1, Table 1: `WarblerTrait`, `warblerCounts`, `warblerBlockSizes`,
   `sum_warblerCounts`, `sum_warblerBlockSizes`.
-* Section 5.2, Equations `(\ref{PostThetai})`, `(\ref{fiz})`, `(\ref{fizq})`:
+* Section 5.2, equations (52), (53), (54):
   `posteriorNormalizer`, `posteriorTiltedPrior`, `isProbabilityMeasure_posteriorTiltedPrior`,
   `integral_posteriorTiltedPrior`, `posteriorPredictiveDensity`, `mvnLikelihood`,
   `mvnLikelihood_le_of_posDef`, `integrable_mvnLikelihood`, `mcPredictiveDensity`,
   `tendsto_mcPredictiveDensity_ae`, `tendsto_mcBayesPosterior_ae`.
-* Section 5.3, Equations `(\ref{Rbcv})`, `(\ref{b})`, `(\ref{b2})`,
-  Table `\ref{tab:reward}`, `(\ref{weights2})`: `cvRewardRate`, `cvNonRewardRate`,
-  `binaryPointReward`, `binaryBlockExactReward`, `binaryInclReward`, `binaryBlockInclReward`,
-  `binaryReward_chain_le`, `compositePropOptClassifier_antitone`,
+* Section 5.3, equations (55), (56), (57), Table 2, equation (58): `cvRewardRate`,
+  `cvNonRewardRate`, `binaryPointReward`, `binaryBlockExactReward`, `binaryInclReward`,
+  `binaryBlockInclReward`, `binaryReward_chain_le`, `compositePropOptClassifier_antitone`,
   `monotone_cvNonRewardRate_ratio`, `monotone_cvNonRewardRate_ratio_binaryIncl`,
   `monotone_cvNonRewardRate_ratio_binaryBlockIncl`, `cvBudgetCost`, `le_cvBudgetCost_of_mem`,
   `oneBlock_compositePropReward_eq`, `oneBlock_compositeClassifier_eq_mMPClassifier`,
@@ -94,7 +94,7 @@ From `Class_part_reject_6.tex`, Section 5:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped ENNReal NNReal RealInnerProductSpace Topology
@@ -122,7 +122,7 @@ lemma warblerCounts_def : warblerCounts = ![409, 414, 41, 18] := by
 
 /-- Three-block partition sizes `![2, 1, 1]` grouping the two common breeders together and placing
 `Blyth's reed warbler` and `Paddyfield warbler` in singleton blocks. -/
-def warblerBlockSizes : Fin 3 → ℕ
+@[expose] def warblerBlockSizes : Fin 3 → ℕ
   | 0 => 2
   | 1 => 1
   | 2 => 1
@@ -153,7 +153,7 @@ noncomputable def posteriorNormalizer {Θ : Type*} [MeasurableSpace Θ] (μ₀ :
 
 lemma posteriorNormalizer_def {Θ : Type*} [MeasurableSpace Θ] (μ₀ : Measure Θ)
     (likData : Θ → ℝ) :
-    posteriorNormalizer μ₀ likData = ∫ θ, likData θ ∂μ₀ := rfl
+    posteriorNormalizer μ₀ likData = ∫ θ, likData θ ∂μ₀ := by rfl
 
 /-- Normalized parameter posterior measure $P(\theta_i \mid \mathcal{D}_i)$ formed by tilting
 prior `μ₀` by nonnegative likelihood `likData` and normalizing by `∫ likData dμ₀`. -/
@@ -164,7 +164,7 @@ noncomputable def posteriorTiltedPrior {Θ : Type*} [MeasurableSpace Θ] (μ₀ 
 lemma posteriorTiltedPrior_def {Θ : Type*} [MeasurableSpace Θ] (μ₀ : Measure Θ)
     (likData : Θ → ℝ) :
     posteriorTiltedPrior μ₀ likData =
-      μ₀.withDensity fun θ ↦ ENNReal.ofReal (likData θ / posteriorNormalizer μ₀ likData) := rfl
+      μ₀.withDensity fun θ ↦ ENNReal.ofReal (likData θ / posteriorNormalizer μ₀ likData) := by rfl
 
 lemma isProbabilityMeasure_posteriorTiltedPrior {Θ : Type*} [MeasurableSpace Θ]
     (μ₀ : Measure Θ) {likData : Θ → ℝ}
@@ -205,12 +205,12 @@ noncomputable def posteriorPredictiveDensity {Θ Z : Type*} [MeasurableSpace Θ]
 
 lemma posteriorPredictiveDensity_def {Θ Z : Type*} [MeasurableSpace Θ]
     (Q : Measure Θ) (f : Z → Θ → ℝ) :
-    posteriorPredictiveDensity Q f = fun z ↦ ∫ θ, f z θ ∂Q := rfl
+    posteriorPredictiveDensity Q f = fun z ↦ ∫ θ, f z θ ∂Q := by rfl
 
 @[simp, grind =]
 lemma posteriorPredictiveDensity_apply {Θ Z : Type*} [MeasurableSpace Θ]
     (Q : Measure Θ) (f : Z → Θ → ℝ) (z : Z) :
-    posteriorPredictiveDensity Q f z = ∫ θ, f z θ ∂Q := rfl
+    posteriorPredictiveDensity Q f z = ∫ θ, f z θ ∂Q := by rfl
 
 /-- Multivariate normal observation likelihood $f(z; (\mu, \Sigma))$ on `EuclideanSpace ℝ (Fin d)`
 using `TauCeti.Probability.multivariateGaussianPDFReal`. -/
@@ -219,7 +219,7 @@ noncomputable def mvnLikelihood (d : ℕ) (z : EuclideanSpace ℝ (Fin d))
   TauCeti.Probability.multivariateGaussianPDFReal θ.1 θ.2 z
 
 lemma mvnLikelihood_def (d : ℕ) (z : EuclideanSpace ℝ (Fin d)) :
-    mvnLikelihood d z = fun θ ↦ TauCeti.Probability.multivariateGaussianPDFReal θ.1 θ.2 z := rfl
+    mvnLikelihood d z = fun θ ↦ TauCeti.Probability.multivariateGaussianPDFReal θ.1 θ.2 z := by rfl
 
 lemma mvnLikelihood_nonneg (d : ℕ) (z : EuclideanSpace ℝ (Fin d))
     (θ : EuclideanSpace ℝ (Fin d) × Matrix (Fin d) (Fin d) ℝ) :
@@ -266,7 +266,7 @@ noncomputable def mcPredictiveDensity {Θ Z : Type*} (f : Z → Θ → ℝ)
   (L : ℝ)⁻¹ * ∑ l ∈ Finset.range L, f z (sample l)
 
 lemma mcPredictiveDensity_def {Θ Z : Type*} (f : Z → Θ → ℝ) (z : Z) (L : ℕ) (sample : ℕ → Θ) :
-    mcPredictiveDensity f z L sample = (L : ℝ)⁻¹ * ∑ l ∈ Finset.range L, f z (sample l) := rfl
+    mcPredictiveDensity f z L sample = (L : ℝ)⁻¹ * ∑ l ∈ Finset.range L, f z (sample l) := by rfl
 
 lemma mcPredictiveDensity_nonneg {Θ Z : Type*} {f : Z → Θ → ℝ} {z : Z}
     (hf : ∀ θ, 0 ≤ f z θ) (L : ℕ) (sample : ℕ → Θ) :
@@ -371,7 +371,7 @@ lemma cvRewardRate_def {N : ℕ} (n : Fin N → ℕ) (w : Fin N → ℝ)
     (classifier : (Fin N → ℝ) → Finset (Fin N))
     (pLOO : (i : Fin N) → Fin (n i) → (Fin N → ℝ)) :
     cvRewardRate n w Rtilde classifier pLOO =
-      ∑ i : Fin N, (w i / (n i : ℝ)) * ∑ j : Fin (n i), Rtilde (classifier (pLOO i j)) i := rfl
+      ∑ i : Fin N, (w i / (n i : ℝ)) * ∑ j : Fin (n i), Rtilde (classifier (pLOO i j)) i := by rfl
 
 /-- Cross-validation non-reward rate $1 - R^{\mathrm{cv}}(\tilde{R}, \hat{I})$. -/
 noncomputable def cvNonRewardRate {N : ℕ} (n : Fin N → ℕ) (w : Fin N → ℝ)
@@ -385,7 +385,7 @@ lemma cvNonRewardRate_def {N : ℕ} (n : Fin N → ℕ) (w : Fin N → ℝ)
     (classifier : (Fin N → ℝ) → Finset (Fin N))
     (pLOO : (i : Fin N) → Fin (n i) → (Fin N → ℝ)) :
     cvNonRewardRate n w Rtilde classifier pLOO =
-      1 - cvRewardRate n w Rtilde classifier pLOO := rfl
+      1 - cvRewardRate n w Rtilde classifier pLOO := by rfl
 
 lemma cvNonRewardRate_le_cvNonRewardRate_of_reward_le {N : ℕ} {n : Fin N → ℕ} {w : Fin N → ℝ}
     (hw : ∀ i, 0 ≤ w i) (Rtilde : Finset (Fin N) → Fin N → ℝ)
@@ -420,22 +420,22 @@ def binaryBlockInclReward {K : ℕ} {κ : Type*} (blockOf : κ → Fin K)
 
 @[simp, grind =]
 lemma binaryPointReward_apply {κ : Type*} [DecidableEq κ] (I : Finset κ) (i : κ) :
-    binaryPointReward I i = if I = {i} then 1 else 0 := rfl
+    binaryPointReward I i = if I = {i} then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma binaryBlockExactReward_apply {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf : κ → Fin K)
     (I : Finset κ) (i : κ) :
     binaryBlockExactReward blockOf I i =
-      if i ∈ I ∧ ∀ j ∈ I, blockOf j = blockOf i then 1 else 0 := rfl
+      if i ∈ I ∧ ∀ j ∈ I, blockOf j = blockOf i then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma binaryInclReward_apply {κ : Type*} [DecidableEq κ] (I : Finset κ) (i : κ) :
-    binaryInclReward I i = if i ∈ I then 1 else 0 := rfl
+    binaryInclReward I i = if i ∈ I then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma binaryBlockInclReward_apply {K : ℕ} {κ : Type*} (blockOf : κ → Fin K)
     (I : Finset κ) (i : κ) :
-    binaryBlockInclReward blockOf I i = if ∃ j ∈ I, blockOf j = blockOf i then 1 else 0 := rfl
+    binaryBlockInclReward blockOf I i = if ∃ j ∈ I, blockOf j = blockOf i then 1 else 0 := by rfl
 
 lemma binaryBlockExactReward_eq_one_iff {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf : κ → Fin K)
     (I : Finset κ) (i : κ) :
@@ -610,6 +610,13 @@ noncomputable def cvBudgetCost {N : ℕ} (n : Fin N → ℕ) (w : Fin N → ℝ)
     (pLOO : (i : Fin N) → Fin (n i) → (Fin N → ℝ)) (δ : ℝ) : ℝ :=
   sSup {b : ℝ | 0 ≤ b ∧ cvNonRewardRate n w Rtilde (classifier b) pLOO ≤ δ}
 
+@[grind =]
+lemma cvBudgetCost_apply {N : ℕ} (n : Fin N → ℕ) (w : Fin N → ℝ)
+    (Rtilde : Finset (Fin N) → Fin N → ℝ) (classifier : ℝ → (Fin N → ℝ) → Finset (Fin N))
+    (pLOO : (i : Fin N) → Fin (n i) → (Fin N → ℝ)) (δ : ℝ) :
+    cvBudgetCost n w Rtilde classifier pLOO δ =
+      sSup {b : ℝ | 0 ≤ b ∧ cvNonRewardRate n w Rtilde (classifier b) pLOO ≤ δ} := by rfl
+
 /-- Budget-cost monotonicity guarantee: any `b ≥ 0` satisfying the budget constraint is at most
 `cvBudgetCost` (when bounded above), and any `b` exceeding `cvBudgetCost` violates the budget
 constraint when `0 ≤ b`. -/
@@ -670,7 +677,7 @@ theorem oneBlock_compositeClassifier_eq_mMPClassifier {N : ℕ}
     rw [compositePropOptCount_apply, dite_eq_left (by simpa using hNpos), hP0, sub_self,
       zero_mul, one_mul, add_zero, propInclusionIdx_def,
       ite_eq_left (blockOrderedDesc_nonneg hp 0 ⟨0, hNpos⟩)]
-    rfl
+    simp only [blockOrderedDesc_apply]
   ext i
   have hi0 : (finSigmaFinEquiv.symm i).1 = 0 := Subsingleton.elim _ _
   rw [mem_compositeClassifier_iff, hi0, hcount, Finset.mem_image]
@@ -783,7 +790,9 @@ theorem binaryBlockExactReward_le_zero_a {K : ℕ} (blockSizes : Fin K → ℕ)
         compositeClassifier blockSizes p (compositePropOptCount blockSizes p a b) := by
       rw [mem_compositeClassifier_iff, Equiv.symm_apply_apply]; simpa using hpos_a
     have hblk := ha_good.2 _ hmem_top
-    rwa [adjacentBlockOf_finSigmaFinEquiv] at hblk
+    rw [adjacentBlockOf_finSigmaFinEquiv, adjacentBlockOf_apply] at hblk
+    simp only [adjacentBlockOf_apply]
+    exact hblk
   · norm_num
   · exact le_rfl
 
@@ -809,14 +818,26 @@ theorem cvNonRewardRate_zero_a_le {K : ℕ} (blockSizes : Fin K → ℕ)
 noncomputable def warblerWeightBird {N : ℕ} (n : Fin N → ℕ) (i : Fin N) : ℝ :=
   (n i : ℝ) / ∑ j : Fin N, (n j : ℝ)
 
+@[grind =]
+lemma warblerWeightBird_apply {N : ℕ} (n : Fin N → ℕ) (i : Fin N) :
+    warblerWeightBird n i = (n i : ℝ) / ∑ j : Fin N, (n j : ℝ) := by rfl
+
 /-- Species-equal cross-validation weight $w_i^{(\mathrm{spec})} = 1 / N$. -/
 noncomputable def warblerWeightSpec (N : ℕ) (_i : Fin N) : ℝ :=
   (1 : ℝ) / (N : ℝ)
+
+@[grind =]
+lemma warblerWeightSpec_apply (N : ℕ) (i : Fin N) :
+    warblerWeightSpec N i = (1 : ℝ) / (N : ℝ) := by rfl
 
 /-- Rarity-weighted cross-validation weight
 $w_i^{(\mathrm{rare})} = 1 / \sum_{j=1}^N (\pi_i / \pi_j)$. -/
 noncomputable def warblerWeightRare {N : ℕ} (π_real : Fin N → ℝ) (i : Fin N) : ℝ :=
   1 / ∑ j : Fin N, π_real i / π_real j
+
+@[grind =]
+lemma warblerWeightRare_apply {N : ℕ} (π_real : Fin N → ℝ) (i : Fin N) :
+    warblerWeightRare π_real i = 1 / ∑ j : Fin N, π_real i / π_real j := by rfl
 
 lemma warblerWeightBird_nonneg {N : ℕ} (n : Fin N → ℕ) (i : Fin N) :
     0 ≤ warblerWeightBird n i := by rw [warblerWeightBird]; positivity
@@ -937,11 +958,9 @@ private lemma cvSort_p0_0 :
     by_contra hne; have hlt1 : (σ i1).1 < 2 := (σ i1).2
     have h10 : (σ i1).1 = 0 := by have : (σ i1).1 ≠ 1 := fun h ↦ hne (Fin.ext h); omega
     exact absurd (σ.injective (h0.trans (Fin.ext h10).symm)) (by decide)
-  ext k
-  rcases Nat.eq_zero_or_pos k.1 with hk | hk
-  · have hkeq : k = i0 := Fin.ext hk; rw [hkeq, h0]; rfl
-  · have hlt : k.1 < 2 := k.2
-    have hkeq : k = i1 := Fin.ext (by change k.1 = 1; omega); rw [hkeq, h1]; rfl
+  ext k; rcases Nat.eq_zero_or_pos k.1 with hk | hk
+  · rw [show k = i0 from Fin.ext hk, h0]; rfl
+  · have hlt : k.1 < 2 := k.2; rw [show k = i1 from Fin.ext (by change k.1 = 1; omega), h1]; rfl
 
 private lemma sum_fin_one_block {α : Type*} [AddCommMonoid α] {n : ℕ} (hn : n = 1) (f : Fin n → α) :
     ∑ j : Fin n, f j = f ⟨0, hn ▸ Nat.one_pos⟩ := by subst hn; exact Fin.sum_univ_one f
@@ -963,13 +982,13 @@ private lemma cvP0_stats :
     blockOrderedDesc cvBlockSizes (cvPLOOVec (cvFin3ToSum 0) 0) 0 ⟨1, by decide⟩ = 1 / 5 ∧
     blockOrderedDesc cvBlockSizes (cvPLOOVec (cvFin3ToSum 0) 0) 1 ⟨0, by decide⟩ = 1 / 5 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [blockProb_apply, sum_fin_two_block (rfl : cvBlockSizes 0 = 2), cvP0_0_eval, cvP0_0_eval]
-    norm_num
+  · rw [blockProb_apply, sum_fin_two_block (rfl : cvBlockSizes 0 = 2), cvP0_0_eval, cvP0_0_eval];
+      norm_num
   · rw [blockProb_apply, sum_fin_one_block (rfl : cvBlockSizes 1 = 1), cvP0_1_eval]
-  · rw [blockOrderedDesc_apply, orderedDesc_apply, cvSort_p0_0, Equiv.refl_apply, cvP0_0_eval]
-    norm_num
-  · rw [blockOrderedDesc_apply, orderedDesc_apply, cvSort_p0_0, Equiv.refl_apply, cvP0_0_eval]
-    norm_num
+  · rw [blockOrderedDesc_apply, orderedDesc_apply, cvSort_p0_0, Equiv.refl_apply, cvP0_0_eval];
+      norm_num
+  · rw [blockOrderedDesc_apply, orderedDesc_apply, cvSort_p0_0, Equiv.refl_apply, cvP0_0_eval];
+      norm_num
   · rw [blockOrderedDesc_apply, orderedDesc_apply, cvP0_1_eval]
 
 private lemma cvRest_stats (i : Fin (∑ k : Fin 2, cvBlockSizes k)) (hi : i ≠ cvFin3ToSum 0) :
@@ -992,26 +1011,16 @@ private lemma cvOptCount_full_of_small {p : Fin (∑ k : Fin 2, cvBlockSizes k) 
     (hP1 : (1 - blockProb cvBlockSizes p 1) * b ≤
       blockOrderedDesc cvBlockSizes p 1 ⟨0, by decide⟩) :
     compositePropOptCount cvBlockSizes p b b = ![2, 1] := by
-  ext k
-  fin_cases k
-  · have hle : compositePropOptCount cvBlockSizes p b b 0 ≤ 2 :=
-      compositePropOptCount_le cvBlockSizes p b b 0
-    let t1 : Fin (cvBlockSizes 0) := ⟨1, by decide⟩
-    have hsup : 2 ≤ Finset.sup (Finset.filter (fun t : Fin (cvBlockSizes 0) ↦
-        1 ≤ t.1 ∧ blockProb cvBlockSizes p 0 * b + (1 - blockProb cvBlockSizes p 0) * b ≤
-          blockOrderedDesc cvBlockSizes p 0 t) Finset.univ) (fun s ↦ s.1 + 1) :=
-      le_trans (by decide : 2 ≤ t1.1 + 1)
+  ext k; rcases (by fin_cases k <;> simp : k = 0 ∨ k = 1) with rfl | rfl
+  · refine le_antisymm (compositePropOptCount_le cvBlockSizes p b b 0) ?_
+    rw [compositePropOptCount_apply]
+    refine le_max_of_le_right
+      (le_trans (by decide : 2 ≤ (⟨1, by decide⟩ : Fin (cvBlockSizes 0)).1 + 1)
         (Finset.le_sup (f := fun s : Fin (cvBlockSizes 0) ↦ s.1 + 1)
-          (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by decide, by linarith⟩))
-    have hge : 2 ≤ compositePropOptCount cvBlockSizes p b b 0 := by
-      rw [compositePropOptCount_apply]; exact le_trans hsup (le_max_right _ _)
-    exact le_antisymm hle hge
-  · have hle : compositePropOptCount cvBlockSizes p b b 1 ≤ 1 :=
-      compositePropOptCount_le cvBlockSizes p b b 1
-    have hge : 1 ≤ compositePropOptCount cvBlockSizes p b b 1 := by
-      rw [compositePropOptCount_apply]; refine le_max_of_le_left ?_
-      rw [dite_eq_left (by decide : 0 < cvBlockSizes 1), ite_eq_left hP1]
-    exact le_antisymm hle hge
+          (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by decide, by linarith⟩)))
+  · refine le_antisymm (compositePropOptCount_le cvBlockSizes p b b 1) ?_
+    rw [compositePropOptCount_apply]; refine le_max_of_le_left ?_
+    rw [dite_eq_left (by decide : 0 < cvBlockSizes 1), ite_eq_left hP1]; exact le_rfl
 
 private lemma cvOptCount_empty_of_large {p : Fin (∑ k : Fin 2, cvBlockSizes k) → ℝ} {b : ℝ}
     (hb0 : 0 ≤ b)
@@ -1116,11 +1125,10 @@ private lemma cvOptCount_all_b3 (i : Fin (∑ k : Fin 2, cvBlockSizes k)) :
   · subst hi; obtain ⟨hP0, hP1, hord0_0, hord0_1, hord1_0⟩ := cvP0_stats
     refine cvOptCount_empty_of_large (by norm_num) (fun t ↦ ?_) (by rw [hP0]; norm_num)
       (by rw [hP1, hord1_0]; norm_num)
-    rcases Nat.eq_zero_or_pos t.1 with ht0 | _
-    · have hteq : t = ⟨0, by decide⟩ := Fin.ext ht0; rw [hteq, hP0, hord0_0]; norm_num
+    rcases Nat.eq_zero_or_pos t.1 with ht0 | ht_pos
+    · rw [show t = ⟨0, by decide⟩ from Fin.ext ht0, hP0, hord0_0]; norm_num
     · have hlt : t.1 < 2 := t.2
-      have hteq : t = ⟨1, by decide⟩ := Fin.ext (by change t.1 = 1; omega)
-      rw [hteq, hP0, hord0_1]; norm_num
+      rw [show t = ⟨1, by decide⟩ from Fin.ext (by change t.1 = 1; omega), hP0, hord0_1]; norm_num
   · obtain ⟨hord0, hord1, hP0, hP1⟩ := cvRest_stats i hi
     exact cvOptCount_empty_of_large (by norm_num)
       (fun t ↦ by rw [hP0, hord0]; norm_num) (by rw [hP0]; norm_num) (by rw [hP1, hord1]; norm_num)
@@ -1379,10 +1387,8 @@ theorem exists_nondegenerate_cv_witness :
         (fun t _ ↦ withinBlockPosterior_nonneg (hp_nn i j) l t) (Finset.mem_univ t0))
     have h0 := hl_ge 0; have h1 := hl_ge 1; have h2 := hl_ge 2
     rw [Fin.sum_univ_three] at hPsum
-    fin_cases k
-    · change blockProb warblerBlockSizes (pLOO i j) 0 ≤ 4 / 5; linarith
-    · change blockProb warblerBlockSizes (pLOO i j) 1 ≤ 4 / 5; linarith
-    · change blockProb warblerBlockSizes (pLOO i j) 2 ≤ 4 / 5; linarith
+    have hk : k = 0 ∨ k = 1 ∨ k = 2 := by fin_cases k <;> simp
+    rcases hk with rfl | rfl | rfl <;> linarith
   have hord_le : ∀ i j k t,
       blockOrderedDesc warblerBlockSizes (pLOO i j) k t ≤ 2 / 5 := fun i j k t ↦ by
     rw [blockOrderedDesc_apply, orderedDesc_apply, withinBlockPosterior_apply]
@@ -1395,10 +1401,9 @@ theorem exists_nondegenerate_cv_witness :
     refine Nat.le_zero.mp ?_
     rw [compositePropOptCount_apply, max_le_iff]
     refine ⟨?_, Finset.sup_le fun t ht ↦ ?_⟩
-    · split_ifs with hk hgood
+    · split_ifs with hk _
       · exfalso; linarith [hord_le i j k ⟨0, hk⟩]
-      · exact le_rfl
-      · exact le_rfl
+      all_goals exact le_rfl
     · exfalso; have hcost := (Finset.mem_filter.mp ht).2.2
       have hPa : 0 ≤ blockProb warblerBlockSizes (pLOO i j) k * (b / 2) :=
         mul_nonneg hP0 (div_nonneg (by linarith) (by norm_num))
@@ -1443,13 +1448,11 @@ theorem exists_nondegenerate_cv_witness :
         let tlast : Fin (warblerBlockSizes k) :=
           ⟨warblerBlockSizes k - 1, Nat.sub_lt hkpos Nat.one_pos⟩
         rcases Nat.eq_zero_or_pos (tlast : ℕ) with ht0 | ht_pos
-        · have hk1 : warblerBlockSizes k = 1 := by
-            have htlast : (tlast : ℕ) = warblerBlockSizes k - 1 := rfl; omega
+        · have hk1 : warblerBlockSizes k = 1 := by change warblerBlockSizes k - 1 = 0 at ht0; omega
           have hleft : 1 ≤ compositePropOptCount warblerBlockSizes (pLOO i j)
               ((1 / 5 : ℝ) / 2) (1 / 5) k := by
             rw [compositePropOptCount_apply]; refine le_max_of_le_left ?_
-            let t0 : Fin (warblerBlockSizes k) := ⟨0, hkpos⟩
-            rw [dite_eq_left hkpos, ite_eq_left (by linarith [hord_ge t0])]
+            rw [dite_eq_left hkpos, ite_eq_left (by linarith [hord_ge ⟨0, hkpos⟩])]
           omega
         · rw [compositePropOptCount_apply]
           have hmem_last : tlast ∈ Finset.filter (fun s : Fin (warblerBlockSizes k) ↦
@@ -1459,7 +1462,7 @@ theorem exists_nondegenerate_cv_witness :
             Finset.mem_filter.mpr ⟨Finset.mem_univ tlast, ht_pos, hcost_le.trans (hord_ge tlast)⟩
           have hsup := Finset.le_sup (f := fun s : Fin (warblerBlockSizes k) ↦ s.1 + 1) hmem_last
           have hlast_eq : tlast.1 + 1 = warblerBlockSizes k := by
-            have htlast : tlast.1 = warblerBlockSizes k - 1 := rfl; omega
+            change warblerBlockSizes k - 1 + 1 = _; omega
           exact le_trans (hlast_eq.symm.le.trans hsup) (le_max_right _ _)
       exact le_antisymm hle hge
     have hrate0 : cvNonRewardRate counts (warblerWeightBird counts) binaryInclReward
@@ -1470,11 +1473,9 @@ theorem exists_nondegenerate_cv_witness :
           (compositeClassifier warblerBlockSizes (pLOO i j)
             (compositePropOptCount warblerBlockSizes (pLOO i j) ((1 / 5 : ℝ) / 2) (1 / 5))) i = 1 :=
         fun i j ↦ by rw [hfull i j, compositeClassifier_blockSizes, binaryInclReward_apply]; simp
-      have hcnt_each : ∀ i, (counts i : ℝ) ≠ 0 := fun i ↦ by
-        have hi : 0 < counts i := by
-          dsimp only [counts]
-          rcases fin4_val_cases (e i) with h | h | h | h <;> simp [h, warblerCounts]
-        exact Nat.cast_ne_zero.mpr hi.ne'
+      have hcnt_each : ∀ i, (counts i : ℝ) ≠ 0 := fun i ↦ Nat.cast_ne_zero.mpr (by
+        dsimp only [counts]
+        rcases fin4_val_cases (e i) with h | h | h | h <;> simp [h, warblerCounts])
       simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
         div_mul_cancel₀ _ (hcnt_each _), hwb_sum, sub_self]
     linarith

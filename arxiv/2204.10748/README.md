@@ -1,5 +1,7 @@
 # Large Population Limit of the Spectrum of Killed Birth-and-Death Processes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of J.-R. Chazottes, P. Collet, and S. Méléard,
 *Large population limit of the spectrum of killed birth-and-death processes*
 (`arXiv:2204.10748v1`, published in *Journal of Functional Analysis*, 2023,

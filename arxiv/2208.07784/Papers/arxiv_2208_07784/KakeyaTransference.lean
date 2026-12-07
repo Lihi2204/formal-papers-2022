@@ -40,7 +40,7 @@ formula.
 ## Source correspondence
 
 From Doowon Koh, *Restriction estimates for the flat disks over finite fields*
-(`arXiv:2208.07784v1`, `main.tex`):
+(`arXiv:2208.07784v2`, `main.tex`):
 
 - Sec. 2.3 (`\eqref{Kdef}`, `Theorem \ref{Kdd}`, `Theorem \ref{PFK}`, `main.tex:336-359`):
   `kakeyaLine`, `kakeyaMaximal`, `kakeyaBestConst`, `kakeya_one_top`, `kakeya_planar_two_le`,

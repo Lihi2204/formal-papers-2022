@@ -1,8 +1,10 @@
-# Relaxation and Domain Wall Structure of Bilayer Moiré Systems (`arXiv:2211.12274v1`)
+# Relaxation and Domain Wall Structure of Bilayer Moiré Systems (`arXiv:2211.12274v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, variational energy models, Euler–Lagrange
 theory, domain-wall soliton analysis, four pure strain moiré geometries, and spectral discretization
-structures of Cazeaux, Clark, Engelke, Kim, and Luskin (`arXiv:2211.12274v1`), proved under
+structures of Cazeaux, Clark, Engelke, Kim, and Luskin (`arXiv:2211.12274v2`), proved under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external
 megatheorems or conditional conjecture hypotheses.
 
@@ -11,7 +13,7 @@ megatheorems or conditional conjecture hypotheses.
 - **Title**: *Relaxation and domain wall structure of bilayer moire systems*
 - **Author(s)**: Paul Cazeaux, Drake Clark, Rebecca Engelke, Philip Kim, Mitchell Luskin
 - **Copyright**: Copyright © 2022 Paul Cazeaux, Drake Clark, Rebecca Engelke, Philip Kim, Mitchell Luskin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.12274 (`arXiv:2211.12274v1`); arXiv math-ph (2022)
+- **Source**: https://arxiv.org/abs/2211.12274 (`arXiv:2211.12274v2`); arXiv math-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ megatheorems or conditional conjecture hypotheses.
 ## Scope & Analytical Coverage
 
 - **Analytical & Discretization Coverage**: Covers 100% of compiled mathematical definitions,
-  constructions, remarks, propositions, and theorems in `Revision.tex` (`arXiv:2211.12274v1`),
+  constructions, remarks, propositions, and theorems in `Revision.tex` (`arXiv:2211.12274v2`),
   including Bravais lattice and moiré torus geometry (Sections 1 and 2.1–2.2, Remarks 2.1–2.3),
   continuum bilayer elastic and generalized stacking fault energies, Gateaux derivatives, weak and
   strong Euler–Lagrange PDEs via $C^2$ periodic integration by parts, and linear-elasticity
@@ -52,7 +54,7 @@ megatheorems or conditional conjecture hypotheses.
 
 ## Module Architecture (`namespace Papers.arxiv_2211_12274`)
 
-- [`Papers/arxiv_2211_12274.lean`](Papers/arxiv_2211_12274/) — Top-level umbrella exporting all 13
+- [`Papers/arxiv_2211_12274/`](Papers/arxiv_2211_12274/) — Standalone module directory containing all 13
   leaf modules.
 - [`Geometry.lean`](Papers/arxiv_2211_12274/Geometry.lean) — Sections 2.1–2.2 & Remarks 2.1–2.3: planar rotations `rot2D`
   and quarter-turn `rotNegHalfPi`, Bravais lattice `latticeSubgroup`, half-open `unitCell`,
@@ -138,12 +140,12 @@ megatheorems or conditional conjecture hypotheses.
 ## Formalization Notes
 
 The following ten minor statement discrepancies were identified in the compiled LaTeX source
-`Revision.tex` (`arXiv:2211.12274v1`); each is accompanied by a compiling genuine-carrier
+`Revision.tex` (`arXiv:2211.12274v2`); each is accompanied by a compiling genuine-carrier
 counterexample and sharp repaired theorem proved under standard Lean axioms in
 `namespace Papers.arxiv_2211_12274`, with all downstream results proved cleanly.
 
 1. **Half-open unit-cell boundary behavior in Section 2.2, Remark 2.2**
-   (`Revision.tex:235--240`, `arXiv:2211.12274v1`):
+   (`Revision.tex:235--240`, `arXiv:2211.12274v2`):
    With $\Gamma = A[0, 1)^2$ (`Revision.tex:153`) and $\Gamma_{\mathcal{M}} = A_{\mathcal{M}}[0, 1)^2$
    (`Revision.tex:213`), Remark 2.2 notes that $\mathbf{x} \mapsto (I - A_2 A_1^{-1})\mathbf{x}$
    maps $\Gamma_{\mathcal{M}} \to -\Gamma_2$ and adds $A_2(\mathbf{e}_1 + \mathbf{e}_2)$ to assert a
@@ -159,8 +161,8 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      $A_{\mathcal{M}}(0, 1)^2 \to \Gamma_2$).
 
 2. **Right-hand-side signs of the strong Euler–Lagrange system in Section 2.5**
-   (`Revision.tex:306--310`, `arXiv:2211.12274v1`):
-   With $\mathbf{F}_{\mathcal{M}}[\mathbf{v}](\mathbf{x}) := \frac{1}{2}\nabla\Phi_1(\mathbf{b}_{1\to 2}(\mathbf{x}) + \mathbf{v}(\mathbf{x})) - \frac{1}{2}\nabla\Phi_2(\mathbf{b}_{2\to 1}(\mathbf{x}) - \mathbf{v}(\mathbf{x}))$ (`Revision.tex:310`), Section 2.5 prints $-\mathrm{div}\,\sigma_1(\mathbf{u}_1) = +\mathbf{F}_{\mathcal{M}}(\mathbf{v})$ and $-\mathrm{div}\,\sigma_2(\mathbf{u}_2) = -\mathbf{F}_{\mathcal{M}}(\mathbf{v})$. Taking the first variation of $\mathcal{E}[\mathbf{u}_1, \mathbf{u}_2]$ and integrating by parts yields $-\mathrm{div}\,\sigma_1(\mathbf{u}_1) + \mathbf{F}_{\mathcal{M}}(\mathbf{v}) = 0$ and $-\mathrm{div}\,\sigma_2(\mathbf{u}_2) - \mathbf{F}_{\mathcal{M}}(\mathbf{v}) = 0$, i.e., the opposite signs on the right-hand side. Interlayer symmetry $\mathbf{u}_1 = -\mathbf{u}_2$ is unaffected because the two right-hand sides remain opposite.
+   (`Revision.tex:306--310`, `arXiv:2211.12274v2`):
+   With $\mathbf{F}_{\mathcal{M}}[\mathbf{v}]\,(\mathbf{x}) := \frac{1}{2}\nabla\Phi_1(\mathbf{b}_{1\to 2}(\mathbf{x}) + \mathbf{v}(\mathbf{x})) - \frac{1}{2}\nabla\Phi_2(\mathbf{b}_{2\to 1}(\mathbf{x}) - \mathbf{v}(\mathbf{x}))$ (`Revision.tex:310`), Section 2.5 prints $-\mathrm{div}\,\sigma_1(\mathbf{u}_1) = +\mathbf{F}_{\mathcal{M}}(\mathbf{v})$ and $-\mathrm{div}\,\sigma_2(\mathbf{u}_2) = -\mathbf{F}_{\mathcal{M}}(\mathbf{v})$. Taking the first variation of $\mathcal{E}[\mathbf{u}_1, \mathbf{u}_2]$ and integrating by parts yields $-\mathrm{div}\,\sigma_1(\mathbf{u}_1) + \mathbf{F}_{\mathcal{M}}(\mathbf{v}) = 0$ and $-\mathrm{div}\,\sigma_2(\mathbf{u}_2) - \mathbf{F}_{\mathcal{M}}(\mathbf{v}) = 0$, i.e., the opposite signs on the right-hand side. Interlayer symmetry $\mathbf{u}_1 = -\mathbf{u}_2$ is unaffected because the two right-hand sides remain opposite.
    - Counterexample & nontrivial witness:
      `Papers.arxiv_2211_12274.strong_euler_lagrange_printed_sign_counterexample` and
      `Papers.arxiv_2211_12274.strong_euler_lagrange_nontrivial_witness`
@@ -172,7 +174,7 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      ([`BilayerStrongEL.lean`](Papers/arxiv_2211_12274/BilayerStrongEL.lean)).
 
 3. **Normal-angle vs. tangent-angle offsets $\theta_0$ for Bernal graphene in Section 3.2**
-   (`Revision.tex:413--416`, `arXiv:2211.12274v1`):
+   (`Revision.tex:413--416`, `arXiv:2211.12274v2`):
    Equation `(eq:DWcharacteristics)` defines $\theta_0 + \phi$ as the angle between $R_\phi\Delta\mathbf{b}$ and the domain-wall normal $\mathbf{e}_y$, and `Revision.tex:415--416` lists $\theta_0 = 0, 2\pi/3, 4\pi/3$ for Figures 5a–c. Those values are the angles of $\Delta\mathbf{b}_1, \Delta\mathbf{b}_2, \Delta\mathbf{b}_3$ with the domain-wall tangent $\mathbf{e}_x$; the angles with the normal $\mathbf{e}_y$ are shifted by $-\pi/2$, namely $-\pi/2, \pi/6, 5\pi/6$. Plugging $\theta_0 = 0$ at $\phi = 0$ into `eq:DWcharacteristics` yields the tensile width $l_\parallel$ rather than the true shear width $l_\perp$.
    - Counterexample:
      `Papers.arxiv_2211_12274.bernalBurgersHalf_zero_printed_theta0_counterexample`
@@ -184,7 +186,7 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      ([`DomainWallModel.lean`](Papers/arxiv_2211_12274/DomainWallModel.lean)).
 
 4. **Regularity at the wells for exponential remainder asymptotics in Section 3.2, Proposition 3.1**
-   (`Revision.tex:429--434`, `arXiv:2211.12274v1`):
+   (`Revision.tex:429--434`, `arXiv:2211.12274v2`):
    Proposition 3.1 assumes $U$ is even and $C^2$ with $U(\pm 1) = 0$, $U > 0$ on $(-1, 1)$, and
    $U''(\pm 1) = 1$, and asserts both existence/uniqueness of the centered kink $\psi$ and
    finite-prefactor exponential remainder bounds $|\psi(t) + 1 - \kappa e^t| \le C e^{2t}$ and
@@ -202,7 +204,7 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      `ContDiff ℝ 3 U`, [`DomainWallSoliton.lean`](Papers/arxiv_2211_12274/DomainWallSoliton.lean)).
 
 5. **Sign of the prefactor $(2\sin(\theta/2))^{-1}$ in Section 4.1, Theorem 4.1**
-   (`Revision.tex:543--549`, `arXiv:2211.12274v1`):
+   (`Revision.tex:543--549`, `arXiv:2211.12274v2`):
    Theorem 4.1 states the $W^{1,2}_0(\Gamma_0)$ norm bound with prefactor $(2\sin(\theta/2))^{-1}$
    for any $\theta \notin \pi\mathbb{Z}$. Taking the square root of $(4\sin^2(\theta/2))^{-1}$ in
    `Revision.tex:569` yields $(2|\sin(\theta/2)|)^{-1}$; when $\sin(\theta/2) < 0$ (for example
@@ -217,7 +219,7 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      ([`TwistGrapheneWitness.lean`](Papers/arxiv_2211_12274/TwistGrapheneWitness.lean)).
 
 6. **Oblique domain-wall character in pure shear: Section 4.3 vs. Section 5.2**
-   (`Revision.tex:718--720` vs. `Revision.tex:690,849--850`, `arXiv:2211.12274v1`):
+   (`Revision.tex:718--720` vs. `Revision.tex:690,849--850`, `arXiv:2211.12274v2`):
    Section 4.3 describes diagonal pure-shear walls informally as "shear boundaries", while Figure
    13c and Section 5.2 clarify that they are mixed walls with angle $\theta_0 + \phi = \pi/3$
    between the Burgers vector and the wall normal ($\cos^2(\pi/3) = 1/4 \neq 0$). The qualitative
@@ -228,7 +230,7 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      ([`StrainMoire.lean`](Papers/arxiv_2211_12274/StrainMoire.lean)).
 
 7. **Row-orthogonality condition for the simple-shear Moore–Penrose formula in Section 4.4**
-   (`Revision.tex:742--745` vs. `Revision.tex:143,758`, `arXiv:2211.12274v1`):
+   (`Revision.tex:742--745` vs. `Revision.tex:143,758`, `arXiv:2211.12274v2`):
    For horizontal simple shear $A_{1,2} = \begin{pmatrix} 1 & \mp\varepsilon/2 \\ 0 & 1 \end{pmatrix} A$,
    the identity $(A_1^{-1} - A_2^{-1})^\dagger = \begin{pmatrix} 0 & 0 \\ 1/\varepsilon & 0 \end{pmatrix} A$
    holds for nonsingular $A$ and $\varepsilon \neq 0$ if and only if the rows of $A$ are orthogonal
@@ -244,7 +246,7 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      ([`SimpleShearMoire.lean`](Papers/arxiv_2211_12274/SimpleShearMoire.lean)).
 
 8. **Signs in the Section 5.1 uniform misfit quadrature**
-   (`Revision.tex:825--828` vs. `Revision.tex:287--289`, `arXiv:2211.12274v1`):
+   (`Revision.tex:825--828` vs. `Revision.tex:287--289`, `arXiv:2211.12274v2`):
    Section 5.1 prints the discrete misfit quadrature with $\phi(2\pi(\boldsymbol{\xi} + A_2^{-1}\mathbf{v}^N))$ and $\phi(2\pi(\boldsymbol{\xi} + A_1^{-1}\mathbf{v}^N))$. Because $\mathbf{b}_{1\to 2}(A_{\mathcal{M}}\boldsymbol{\xi}) = -A_2\boldsymbol{\xi}$ and $\mathbf{b}_{2\to 1}(A_{\mathcal{M}}\boldsymbol{\xi}) = +A_1\boldsymbol{\xi}$, matching the continuum misfit energy $\frac{1}{2}[\Phi_1(\mathbf{b}_{1\to 2} + \mathbf{v}) + \Phi_2(\mathbf{b}_{2\to 1} - \mathbf{v})]$ (using evenness $\phi(-z) = \phi(z)$) requires a `-` sign in both arguments, $\phi(2\pi(\boldsymbol{\xi} - A_2^{-1}\mathbf{v}^N)) + \phi(2\pi(\boldsymbol{\xi} - A_1^{-1}\mathbf{v}^N))$.
    - Counterexample: `Papers.arxiv_2211_12274.discreteMisfitQuadrature_printed_sign_counterexample`
      ([`TwistGrapheneWitness.lean`](Papers/arxiv_2211_12274/TwistGrapheneWitness.lean)).
@@ -254,7 +256,7 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      ([`TwistGrapheneWitness.lean`](Papers/arxiv_2211_12274/TwistGrapheneWitness.lean)).
 
 9. **Swapped angle labels in Section 5.2, Table 2**
-   (`Revision.tex:855--859` vs. `Revision.tex:413--416`, `arXiv:2211.12274v1`):
+   (`Revision.tex:855--859` vs. `Revision.tex:413--416`, `arXiv:2211.12274v2`):
    Table 2 labels the shear domain wall ($L_\perp$) as $\theta_0 + \phi = 0$ and the tensile domain
    wall ($L_\parallel$) as $\theta_0 + \phi = \pi/2$, whereas `eq:DWcharacteristics` evaluates to
    $l_\parallel$ at $\theta_0 + \phi = 0$ ($\cos 0 = 1$) and $l_\perp$ at $\theta_0 + \phi = \pi/2$
@@ -266,7 +268,7 @@ counterexample and sharp repaired theorem proved under standard Lean axioms in
      ([`DomainWallModel.lean`](Papers/arxiv_2211_12274/DomainWallModel.lean)).
 
 10. **Omitted exponent in the printed width-ratio formula in Section 5.2**
-    (`Revision.tex:871` vs. `Revision.tex:413,864`, `arXiv:2211.12274v1`):
+    (`Revision.tex:871` vs. `Revision.tex:413,864`, `arXiv:2211.12274v2`):
     Section 5.2 prints $l_\phi / l_\perp = \sqrt{1 + \frac{\lambda+\mu}{\mu}\cos(\theta_0 + \phi)}$
     without the square on $\cos$, whereas dividing `eq:DWcharacteristics` by $l_\perp$ gives
     $\sqrt{1 + \frac{\lambda+\mu}{\mu}\cos^2(\theta_0 + \phi)}$ (matching Table 2's numerical

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ferenc Cole Thierrin, Fady Alajaji, Tamás
    Linder, "R\'{e}nyi Cross-Entropy Measures for Common Distributions and Processes with
-   Memory", arXiv:2208.06983 (v1), https://arxiv.org/abs/2208.06983v1, DOI:
+   Memory", arXiv:2208.06983 (v2), https://arxiv.org/abs/2208.06983v2, DOI:
    https://doi.org/10.3390/e24101417. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Gamma
 # Rényi and Natural Rényi Cross-Entropies and Exponential Family Master Formulae
 
 Core definitions and general identities from Sections 1 and 2 of Thierrin, Alajaji, and Linder
-(`arXiv:2208.06983v1`): discrete and differential Rényi cross-entropy `H_α(p; q)` / `h_α(f₁; f₂)`,
+(`arXiv:2208.06983v2`): discrete and differential Rényi cross-entropy `H_α(p; q)` / `h_α(f₁; f₂)`,
 Natural Rényi cross-entropy `H̃_α(p; q)` / `h̃_α(f₁; f₂)`, their reductions to Shannon
 cross-entropy as `α → 1` and to Rényi entropy when `p = q`, and the closed-form exponential-family
 master formulae for `h_α(f₁; f₂)` and `h̃_α(f₁; f₂)`.

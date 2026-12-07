@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pengyu Liu and Jingzhou Na,
-   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v1),
+   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v2),
    https://arxiv.org/abs/2204.01808. Original paper copyright (c) 2022 Pengyu Liu and
    Jingzhou Na, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2204_01808.Patterns
 # Cross Sections, Generalized Hamming Distance, and Sequence Pattern Metric Spaces
 
 Formalizes Section 3.1 and Section 3.2 of Pengyu Liu and Jingzhou Na, *"A Generalized Hamming
-Distance of Sequence Patterns"*, `arXiv:2204.01808v1`.
+Distance of Sequence Patterns"*, `arXiv:2204.01808v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Distance of Sequence Patterns"*, `arXiv:2204.01808v1`.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.01808v1`):
+Anchored to `main.tex` (`arXiv:2204.01808v2`):
 
 - Section 3.1 (lines 198–268), , , ,
   , , :

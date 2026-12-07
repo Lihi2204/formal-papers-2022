@@ -33,7 +33,7 @@ factorization, Moore–Penrose orthogonal projection $\mathsf{P} = \mathsf{A}^\d
 onto $\mathcal{N}(\mathsf{A})^\perp$, diagonal column-projection weights $\mathsf{W}$,
 single-source minimum-norm recovery, and Tikhonov zero-damping convergence for Ole Løseth Elvetun
 and Bjørn Fredrik Nielsen, *Box constraints and weighted sparsity regularization for identifying
-sources in elliptic PDEs* (`arXiv:2206.06069v1`), proved under standard Lean axioms.
+sources in elliptic PDEs* (`arXiv:2206.06069v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ sources in elliptic PDEs* (`arXiv:2206.06069v1`), proved under standard Lean axi
 ## Source correspondence
 
 * Sections 1–2 (–, , ,
-  in `arXiv:2206.06069v1`): `cellBasisLp`, `norm_cellBasisLp`, `inner_cellBasisLp_of_aeDisjoint`,
+  in `arXiv:2206.06069v2`): `cellBasisLp`, `norm_cellBasisLp`, `inner_cellBasisLp_of_aeDisjoint`,
   `orthonormal_cellBasisLp`, `sourceSynthesisLp`, `inner_sourceSynthesisLp_of_orthonormal`,
   `reducedSourceObjective_eq_discrete`.
 * Section 3: `femForwardMatrix`,
@@ -91,7 +91,7 @@ sources in elliptic PDEs* (`arXiv:2206.06069v1`), proved under standard Lean axi
 
 ## Formalization Notes
 
-* **Pairwise column linear independence in  (`arXiv:2206.06069v1`,
+* **Pairwise column linear independence in  (`arXiv:2206.06069v2`,
   Subsection 2.1)**: Singleton uniqueness in $j = \mathrm{arg\,max}_i
   |[\mathsf{W}^{-1}\mathsf{A}^\dagger \mathsf{A}\mathbf{e}_j]_i|$ requires pairwise column linear
   independence of $\mathsf{A}$, an explicit hypothesis in `[Elv21, Theorem 4.2]` omitted in

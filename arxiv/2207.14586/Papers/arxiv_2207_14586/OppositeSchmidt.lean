@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_14586.UnskippedSeries
 
 Equinumerosity and explicit modified color-conjugate bijection for the opposite Schmidt theorem
 (Corollary 1.12 of Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems*,
-`arXiv:2207.14586v1`), proved under standard Lean axioms.
+`arXiv:2207.14586v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Equinumerosity and explicit modified color-conjugate bijection for the opposite 
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (lines 308–311, Corollary 1.12, lines 321–327; bijective
+- `arXiv:2207.14586v2`, Section 1 (lines 308–311, Corollary 1.12, lines 321–327; bijective
   remark, lines 329–333, giving the $2$-colored partition interpretation of the specialized
   Section 4 generating function).
 

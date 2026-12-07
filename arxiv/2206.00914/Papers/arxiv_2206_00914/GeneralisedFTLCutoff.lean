@@ -51,7 +51,7 @@ small-sensitivity limit `λ → 0⁺`:
 
 ## Source correspondence
 
-- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v1`), Section 4.1:
+- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v2`), Section 4.1:
   `eq:sFTL_particle.1`, `eq:sFTL_particle.2`, `ass:Psi`, `eq:Theta.3`, `eq:Q.cutoff`,
   `eq:int.sFTL`, `eq:Q.cutoff-weak`.
 

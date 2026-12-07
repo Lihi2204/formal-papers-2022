@@ -334,11 +334,11 @@ $+\infty$ otherwise, the set $A = [t_0, T] \times \overline{B}_1^n \times \overl
 well-inside $\mathrm{Dom}(\Lambda)$ w.r.t. $\mathrm{dist}_u$ (`WellInsideDom .control`) but not
 w.r.t. $\mathrm{dist}_e$ (`WellInsideDom .euclid`). -/
 theorem example_wellInside_control_not_euclid {t₀ T : ℝ} (ht₀T : t₀ ≤ T) (hn : 0 < n) :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal :=
       fun _ y _ ↦ if ‖y‖ ≤ 1 then 0 else ⊤
     let A : Set (ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :=
       {ω | ω.1 ∈ Icc t₀ T ∧ ‖ω.2.1‖ ≤ 1 ∧ ‖ω.2.2‖ ≤ 1}
-    WellInsideDom t₀ T Λ .control A ∧ ¬ WellInsideDom t₀ T Λ .euclid A := by
+    WellInsideDom t₀ T Λ .control A ∧ ¬ WellInsideDom t₀ T Λ .euclid A) := by
   intro Λ A
   constructor
   · rw [wellInsideDom_iff]

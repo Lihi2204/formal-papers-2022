@@ -15,7 +15,7 @@ import Mathlib.GroupTheory.Coset.Card
 
 Finite-field power sums, Hermitian self-orthogonality criteria for `TauCeti.grsCode` and
 `TauCeti.extendedGRSCode`, and Section 2 of Hao Chen, "New MDS Entanglement-Assisted Quantum Codes
-from MDS Hermitian Self-Orthogonal Codes" (`arXiv:2206.13995v1`), under standard Lean axioms:
+from MDS Hermitian Self-Orthogonal Codes" (`arXiv:2206.13995v5`), under standard Lean axioms:
 * `sum_pow_eq_zero_of_not_dvd`, `sum_pow_eq_zero_of_lt`, `sum_pow_eq_neg_one_of_dvd`
 * `grsCode_isHermitianSelfOrthogonal_iff`, `extendedGRSCode_isHermitianSelfOrthogonal_iff`
 * `theorem_2_2` (`main.tex:163`), `theorem_2_3` (`main.tex:166`)

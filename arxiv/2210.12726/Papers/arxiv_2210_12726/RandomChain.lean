@@ -20,8 +20,10 @@ public import TauCeti.Probability.Moments.Covariance
 
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.Basic
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import TauCeti.Probability.Distributions.Binomial.Basic
 import TauCeti.Probability.Distributions.Multinomial.Moments
@@ -31,25 +33,29 @@ import TauCeti.Probability.Distributions.Multinomial.Sampling
 # Random Polygonal Chains: Multinomial Laws, Expectations, and Variances
 
 This module formalizes Sections 2, 3, and 4 of `arXiv:2210.12726v1`:
-* `Definition 2.1` (`randomChainMeasure`): the i.i.d. categorical product measure on step-wise
+* `Definition 1` (`randomChainMeasure`): the i.i.d. categorical product measure on step-wise
   attachment sequences `ω : Fin (n - 2) → Fin k` with transition simplex `p : StdSimplex NNReal
   (Fin k)`.
 * `Proposition 2.1` (`hasLaw_sum_multinomialMeasure`): addition rule for independent multinomial
   random vectors with common cell probabilities `p`.
 * `Proposition 2.2` (`hasLaw_coord_of_hasLaw_multinomialMeasure`): binomial marginal laws of
   multinomial coordinate counts.
-* `Lemma 2.3` (`integral_linear_multinomialMeasure`, `variance_linear_multinomialMeasure`):
-  expectation and variance of linear observables under `multinomialMeasure`.
-* `Theorem 2.4` (`generalSomborIndex_randomChain_three_types`,
-  `integral_generalSomborIndex_randomChain_three_types`,
-  `variance_generalSomborIndex_randomChain_three_types`): binomial reduction for 3-type chains.
-* `Theorem 3.1` (`hasLaw_typeCount_multinomialMeasure`,
-  `generalSomborIndex_randomChain_multinomial`) and `Theorem 4.1`
+* `Lemma 2.3` (`integral_affine_euclidean_add`, `integral_affine_euclidean`,
+  `covMatrix_map_affine_euclidean`, and the scalar multinomial specializations
+  `integral_linear_multinomialMeasure`, `variance_linear_multinomialMeasure`): expectation and
+  covariance matrix of matrix-vector affine transforms `A X + b` of arbitrary square-integrable
+  random vectors, together with scalar linear observables under `multinomialMeasure`.
+* `Theorem 2.4` (`integral_generalSomborIndex_randomChain_three_types`): binomial reduction for
+  3-type chains.
+* `Theorem 3.1` (`hasLaw_typeCount_multinomialMeasure`) and `Theorem 4.1`
   (`integral_generalSomborIndex_randomChain`, `variance_generalSomborIndex_randomChain`): general
   multinomial representation, expectation, and variance for `l`-polygonal chains (`l ≥ 4`, `n ≥ 2`).
 * Repaired `Corollaries 3.2`, `3.3`, `4.2`, and `4.3`: exact closed-form Sombor index
-  distributions, expectations, and variances for `(2k + 1)`- and `2k`-polygonal chains (`k ≥ 2`,
-  `n ≥ 2`), including the ordinary (`a = 0`), reduced (`a = 1`), and average
+  distributions (`somborIndex_oddPolygonalChain`, `reducedSomborIndex_oddPolygonalChain`,
+  `averageSomborIndex_oddPolygonalChain`, `somborIndex_evenPolygonalChain`,
+  `reducedSomborIndex_evenPolygonalChain`, `averageSomborIndex_evenPolygonalChain`),
+  expectations, and variances for `(2k + 1)`- and `2k`-polygonal chains (`k ≥ 2`, `n ≥ 2`),
+  including the ordinary (`a = 0`), reduced (`a = 1`), and average
   (`a = 2 |E(PC_n)| / |V(PC_n)|`) specializations.
 
 ## Main declarations
@@ -57,26 +63,30 @@ This module formalizes Sections 2, 3, and 4 of `arXiv:2210.12726v1`:
 * `Papers.arxiv_2210_12726.randomChainMeasure`, `Papers.arxiv_2210_12726.typeOneCount`.
 * `Papers.arxiv_2210_12726.hasLaw_sum_multinomialMeasure`,
   `Papers.arxiv_2210_12726.hasLaw_coord_of_hasLaw_multinomialMeasure`,
+  `Papers.arxiv_2210_12726.integral_affine_euclidean_add`,
+  `Papers.arxiv_2210_12726.integral_affine_euclidean`,
+  `Papers.arxiv_2210_12726.covMatrix_map_affine_euclidean`,
   `Papers.arxiv_2210_12726.integral_linear_multinomialMeasure`,
   `Papers.arxiv_2210_12726.variance_linear_multinomialMeasure`.
 * `Papers.arxiv_2210_12726.hasLaw_typeCount_multinomialMeasure`,
   `Papers.arxiv_2210_12726.hasLaw_typeOneCount_binomial`.
+* `Papers.arxiv_2210_12726.somborIndex_oddPolygonalChain`,
+  `Papers.arxiv_2210_12726.reducedSomborIndex_oddPolygonalChain`,
+  `Papers.arxiv_2210_12726.averageSomborIndex_oddPolygonalChain`,
+  `Papers.arxiv_2210_12726.somborIndex_evenPolygonalChain`,
+  `Papers.arxiv_2210_12726.reducedSomborIndex_evenPolygonalChain`,
+  `Papers.arxiv_2210_12726.averageSomborIndex_evenPolygonalChain`.
 * `Papers.arxiv_2210_12726.integral_generalSomborIndex_randomChain`,
   `Papers.arxiv_2210_12726.variance_generalSomborIndex_randomChain`,
   `Papers.arxiv_2210_12726.integral_generalSomborIndex_randomChain_eq`,
   `Papers.arxiv_2210_12726.variance_generalSomborIndex_randomChain_eq`.
-* `Papers.arxiv_2210_12726.integral_somborIndex_oddPolygonalChain`,
-  `Papers.arxiv_2210_12726.variance_somborIndex_oddPolygonalChain`,
-  `Papers.arxiv_2210_12726.integral_reducedSomborIndex_oddPolygonalChain`,
-  `Papers.arxiv_2210_12726.variance_reducedSomborIndex_oddPolygonalChain`,
-  `Papers.arxiv_2210_12726.integral_averageSomborIndex_oddPolygonalChain`,
-  `Papers.arxiv_2210_12726.variance_averageSomborIndex_oddPolygonalChain`.
-* `Papers.arxiv_2210_12726.integral_somborIndex_evenPolygonalChain`,
-  `Papers.arxiv_2210_12726.variance_somborIndex_evenPolygonalChain`,
-  `Papers.arxiv_2210_12726.integral_reducedSomborIndex_evenPolygonalChain`,
-  `Papers.arxiv_2210_12726.variance_reducedSomborIndex_evenPolygonalChain`,
-  `Papers.arxiv_2210_12726.integral_averageSomborIndex_evenPolygonalChain`,
-  `Papers.arxiv_2210_12726.variance_averageSomborIndex_evenPolygonalChain`.
+* `Papers.arxiv_2210_12726.integral_and_variance_somborIndex_oddPolygonalChain`,
+  `Papers.arxiv_2210_12726.integral_and_variance_reducedSomborIndex_oddPolygonalChain`,
+  `Papers.arxiv_2210_12726.integral_and_variance_averageSomborIndex_oddPolygonalChain`,
+  `Papers.arxiv_2210_12726.integral_and_variance_somborIndex_evenPolygonalChain`,
+  `Papers.arxiv_2210_12726.integral_and_variance_reducedSomborIndex_evenPolygonalChain`,
+  `Papers.arxiv_2210_12726.integral_and_variance_averageSomborIndex_evenPolygonalChain`,
+  `Papers.arxiv_2210_12726.integral_and_variance_averageSomborIndex_randomChain`.
 
 ## Source correspondence
 
@@ -84,14 +94,17 @@ This module formalizes Sections 2, 3, and 4 of `arXiv:2210.12726v1`:
 * Section 2 (`defi`, line 149): `randomChainMeasure`.
 * Section 2 (`prop`, lines 183, 190; `lem`, line 196; `thm`, line 210):
   `hasLaw_sum_multinomialMeasure`, `hasLaw_coord_of_hasLaw_multinomialMeasure`,
-  `integral_linear_multinomialMeasure`, `variance_linear_multinomialMeasure`,
-  `integral_generalSomborIndex_randomChain_three_types`,
-  `variance_generalSomborIndex_randomChain_three_types`.
+  `integral_affine_euclidean_add`, `integral_affine_euclidean`,
+  `covMatrix_map_affine_euclidean`, `integral_linear_multinomialMeasure`,
+  `variance_linear_multinomialMeasure`, `integral_generalSomborIndex_randomChain_three_types`.
 * Section 3 (`thm`, line 284; `cor`, lines 295, 346) & Section 4 (`thm`, line 400; `cor`,
   lines 422, 484): `hasLaw_typeCount_multinomialMeasure`, `hasLaw_typeOneCount_binomial`,
+  `somborIndex_oddPolygonalChain`, `reducedSomborIndex_oddPolygonalChain`,
+  `averageSomborIndex_oddPolygonalChain`, `somborIndex_evenPolygonalChain`,
+  `reducedSomborIndex_evenPolygonalChain`, `averageSomborIndex_evenPolygonalChain`,
   `integral_generalSomborIndex_randomChain`, `variance_generalSomborIndex_randomChain`,
   `integral_generalSomborIndex_randomChain_eq`, `variance_generalSomborIndex_randomChain_eq`, and
-  the odd/even specializations.
+  the odd/even expectation and variance specializations.
 
 ## Formalization Notes
 
@@ -100,18 +113,19 @@ In `arXiv:2210.12726v1`, the display of Theorem 4.1 omits the factor `(n - 2)` i
 typos in several closed-form coefficients; all results here state and prove the exact formulas.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open Convexity MeasureTheory ProbabilityTheory SimpleGraph TauCeti.Probability
-open scoped ENNReal NNReal ProbabilityTheory
+open TauCeti (covMatrix covMatrix_apply)
+open scoped ENNReal Matrix NNReal ProbabilityTheory
 
 namespace Papers.arxiv_2210_12726
 
-/-! ### 1. Probability Space of Random Polygonal Chains (`Definition 2.1`) -/
+/-! ### 1. Probability Space of Random Polygonal Chains (`Definition 1`) -/
 
-/-- Canonical probability measure `Definition 2.1` on attachment sequences `ω : Fin (n - 2) → Fin k`
+/-- Canonical probability measure `Definition 1` on attachment sequences `ω : Fin (n - 2) → Fin k`
 for a random polygonal chain of length `n` with transition simplex `p : StdSimplex NNReal (Fin k)`:
 at each step `m ∈ {0, ..., n - 3}`, attachment type `i : Fin k` is chosen independently with
 probability `p.weights i`. -/
@@ -129,7 +143,7 @@ def typeOneCount {k m : ℕ} [NeZero k] (ω : Fin m → Fin k) : ℕ :=
   typeCount ω 0
 
 theorem typeOneCount_def {k m : ℕ} [NeZero k] (ω : Fin m → Fin k) :
-    typeOneCount ω = typeCount ω 0 := rfl
+    typeOneCount ω = typeCount ω 0 := by rfl
 
 /-! ### 2. Multinomial Addition, Marginals, and Linear Moments
 (`Propositions 2.1–2.2`, `Lemma 2.3`) -/
@@ -179,6 +193,103 @@ theorem hasLaw_coord_of_hasLaw_multinomialMeasure {Ω ι : Type*} [MeasurableSpa
       (multinomialMeasure m p) :=
     ⟨(measurable_pi_apply i).aemeasurable, map_eval_multinomialMeasure m p i⟩
   exact hcoord.fun_comp hX
+
+/-- **Linear Expectation (`Lemma 2.3`, general random shift)**: for integrable random vectors
+`X : Ω → EuclideanSpace ℝ ι` and `b : Ω → EuclideanSpace ℝ κ` on a probability space `P`, and
+any matrix `A : Matrix κ ι ℝ`, `𝔼[A X + b] = A 𝔼[X] + 𝔼[b]`. -/
+theorem integral_affine_euclidean_add {Ω ι κ : Type*} [MeasurableSpace Ω]
+    [Fintype ι] [Fintype κ] [DecidableEq ι]
+    {P : Measure Ω}
+    {X : Ω → EuclideanSpace ℝ ι} (hX : Integrable X P)
+    (A : Matrix κ ι ℝ) {b : Ω → EuclideanSpace ℝ κ} (hb : Integrable b P) :
+    ∫ ω, A.toEuclideanLin (X ω) + b ω ∂P =
+      A.toEuclideanLin (∫ ω, X ω ∂P) + ∫ ω, b ω ∂P := by
+  let L : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ κ :=
+    A.toEuclideanLin.toContinuousLinearMap
+  have hL_eq : ∀ x, L x = A.toEuclideanLin x := fun x ↦
+    congrArg (fun f ↦ f x) (LinearMap.coe_toContinuousLinearMap' A.toEuclideanLin)
+  have hL_int : Integrable (fun ω ↦ A.toEuclideanLin (X ω)) P := by
+    simpa only [← hL_eq] using L.integrable_comp hX
+  rw [integral_add hL_int hb]
+  simp_rw [← hL_eq]
+  rw [L.integral_comp_comm hX]
+
+/-- **Linear Expectation (`Lemma 2.3`, deterministic shift)**: for an integrable random vector
+`X : Ω → EuclideanSpace ℝ ι` on a probability space `P`, matrix `A : Matrix κ ι ℝ`, and constant
+vector `b : EuclideanSpace ℝ κ`, `𝔼[A X + b] = A 𝔼[X] + b`. -/
+theorem integral_affine_euclidean {Ω ι κ : Type*} [MeasurableSpace Ω]
+    [Fintype ι] [Fintype κ] [DecidableEq ι]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → EuclideanSpace ℝ ι} (hX : Integrable X P)
+    (A : Matrix κ ι ℝ) (b : EuclideanSpace ℝ κ) :
+    ∫ ω, A.toEuclideanLin (X ω) + b ∂P = A.toEuclideanLin (∫ ω, X ω ∂P) + b := by
+  rw [integral_affine_euclidean_add hX A (integrable_const b), integral_const, probReal_univ,
+    one_smul]
+
+/-- **Linear Covariance Matrix (`Lemma 2.3`, general matrix-vector form)**: for a
+square-integrable random vector `X : Ω → EuclideanSpace ℝ ι` on a probability space `P`, matrix
+`A : Matrix κ ι ℝ`, and constant vector `b : EuclideanSpace ℝ κ`,
+`covMatrix (P.map (A X + b)) = A * covMatrix (P.map X) * Aᵀ`. -/
+theorem covMatrix_map_affine_euclidean {Ω ι κ : Type*} [MeasurableSpace Ω]
+    [Fintype ι] [Finite κ] [DecidableEq ι]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : Ω → EuclideanSpace ℝ ι} (hX : MemLp X 2 P)
+    (A : Matrix κ ι ℝ) (b : EuclideanSpace ℝ κ) :
+    covMatrix (P.map fun ω ↦ A.toEuclideanLin (X ω) + b) =
+      A * covMatrix (P.map X) * Aᵀ := by
+  let : Fintype κ := Fintype.ofFinite κ
+  let L : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ κ :=
+    A.toEuclideanLin.toContinuousLinearMap
+  let Y : Ω → EuclideanSpace ℝ κ := fun ω ↦ A.toEuclideanLin (X ω) + b
+  have hY_eq : Y = fun ω ↦ L (X ω) + b := by
+    funext ω
+    simp [Y, L, LinearMap.coe_toContinuousLinearMap']
+  have hXaem : AEMeasurable X P := hX.aestronglyMeasurable.aemeasurable
+  have hYaem : AEMeasurable Y P := by
+    rw [hY_eq]
+    exact (L.continuous.add continuous_const).measurable.comp_aemeasurable hXaem
+  have hcoord_mem : ∀ j : ι, MemLp (fun ω ↦ X ω j) 2 P := fun j ↦ by
+    simpa only [Function.comp_def, EuclideanSpace.coe_proj] using
+      hX.continuousLinearMap_comp (𝕜 := ℝ) (EuclideanSpace.proj j)
+  have hprojκ : ∀ i : κ, AEStronglyMeasurable (fun z : EuclideanSpace ℝ κ ↦ z i) (P.map Y) :=
+    fun i ↦ by
+      simpa only [EuclideanSpace.coe_proj] using
+        (EuclideanSpace.proj i).continuous.aestronglyMeasurable
+  have hprojι : ∀ i : ι, AEStronglyMeasurable (fun z : EuclideanSpace ℝ ι ↦ z i) (P.map X) :=
+    fun i ↦ by
+      simpa only [EuclideanSpace.coe_proj] using
+        (EuclideanSpace.proj i).continuous.aestronglyMeasurable
+  ext r s
+  change covMatrix (P.map Y) r s = (A * covMatrix (P.map X) * Aᵀ) r s
+  rw [covMatrix_apply, covariance_map (hprojκ r) (hprojκ s) hYaem]
+  have hYr : (fun ω ↦ Y ω r) = fun ω ↦ (∑ j : ι, A r j * X ω j) + b r := by
+    ext ω
+    simp [Y, PiLp.add_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
+  have hYs : (fun ω ↦ Y ω s) = fun ω ↦ (∑ j : ι, A s j * X ω j) + b s := by
+    ext ω
+    simp [Y, PiLp.add_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
+  have hr_mem : ∀ j : ι, MemLp (fun ω ↦ A r j * X ω j) 2 P :=
+    fun j ↦ (hcoord_mem j).const_mul (A r j)
+  have hs_mem : ∀ k : ι, MemLp (fun ω ↦ A s k * X ω k) 2 P :=
+    fun k ↦ (hcoord_mem k).const_mul (A s k)
+  have hr_int : Integrable (fun ω ↦ ∑ j : ι, A r j * X ω j) P :=
+    integrable_finsetSum Finset.univ fun j _ ↦ (hr_mem j).integrable one_le_two
+  have hs_int : Integrable (fun ω ↦ ∑ k : ι, A s k * X ω k) P :=
+    integrable_finsetSum Finset.univ fun k _ ↦ (hs_mem k).integrable one_le_two
+  change cov[fun ω ↦ Y ω r, fun ω ↦ Y ω s; P] = _
+  rw [hYr, hYs, covariance_add_const_left hr_int, covariance_add_const_right hs_int,
+    covariance_fun_sum_fun_sum hr_mem hs_mem]
+  simp_rw [covariance_const_mul_left, covariance_const_mul_right]
+  have hcov : ∀ j k : ι, cov[fun ω ↦ X ω j, fun ω ↦ X ω k; P] = covMatrix (P.map X) j k := by
+    intro j k
+    rw [covMatrix_apply, covariance_map (hprojι j) (hprojι k) hXaem]
+    rfl
+  simp_rw [hcov]
+  rw [Matrix.mul_apply]
+  simp_rw [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
+  ring
 
 /-- **Linear Expectation (`Lemma 2.3`, scalar form)**: for `X ~ M(m, p)`, weights `w : ι → ℝ`,
 and shift `c : ℝ`, `𝔼[∑ i, w_i X_i + c] = (∑ i, w_i p_i) * m + c`. -/
@@ -244,7 +355,8 @@ theorem hasLaw_typeCount_multinomialMeasure {k : ℕ} (n : ℕ) (p : StdSimplex 
       (multinomialMeasure (n - 2) p) (randomChainMeasure n p) := by
   refine ⟨Measurable.of_discrete.aemeasurable, ?_⟩
   have hfn : (fun ω : Fin (n - 2) → Fin k ↦ typeCount ω) =
-      fun ω i ↦ (Finset.univ.filter fun j : Fin (n - 2) ↦ ω j = i).card := rfl
+      fun ω i ↦ (Finset.univ.filter fun j : Fin (n - 2) ↦ ω j = i).card := by
+    funext ω i; exact typeCount_apply ω i
   rw [hfn, randomChainMeasure]
   simpa only [Fintype.card_fin] using
     map_card_filter_pi_categoricalMeasure (J := Fin (n - 2)) p
@@ -604,5 +716,376 @@ theorem integral_and_variance_averageSomborIndex_randomChain (l n : ℕ) (hl : 4
   simp_rw [hav]
   exact ⟨integral_generalSomborIndex_randomChain_eq l n hl hn p aAvg,
     variance_generalSomborIndex_randomChain_eq l n hl hn p aAvg⟩
+
+/-- Exact deterministic ordinary Sombor index `SO(PC_n)` for a `(2k + 1)`-polygonal chain
+(`k ≥ 2`, `n ≥ 2`, repaired `Corollary 3.2`). -/
+theorem somborIndex_oddPolygonalChain (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n)
+    (ω : Fin (n - 2) → Fin ((2 * k + 1) / 2)) :
+    (polygonalChainGraph (2 * k + 1) n (by omega) ω).somborIndex =
+      (5 * Real.sqrt 2 - 2 * Real.sqrt 13) * (typeCount ω ⟨0, by omega⟩ : ℝ) +
+        ((4 * (k : ℝ) - 3) * Real.sqrt 2 + 4 * Real.sqrt 13) * (n : ℝ) +
+        (5 * Real.sqrt 2 - 4 * Real.sqrt 13) := by
+  rw [← shiftedSomborIndex_zero,
+    shiftedSomborIndex_polygonalChainGraph (2 * k + 1) n (by omega) hn ω 0,
+    slopeCoeffA_zero, linearCoeffB_odd_zero k hk, constCoeffC_zero]
+
+/-- Exact deterministic reduced Sombor index `SO_red(PC_n)` for a `(2k + 1)`-polygonal chain
+(`k ≥ 2`, `n ≥ 2`, repaired `Corollary 3.2`). -/
+theorem reducedSomborIndex_oddPolygonalChain (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n)
+    (ω : Fin (n - 2) → Fin ((2 * k + 1) / 2)) :
+    (polygonalChainGraph (2 * k + 1) n (by omega) ω).reducedSomborIndex =
+      (3 * Real.sqrt 2 - 2 * Real.sqrt 5) * (typeCount ω ⟨0, by omega⟩ : ℝ) +
+        ((2 * (k : ℝ) - 1) * Real.sqrt 2 + 4 * Real.sqrt 5) * (n : ℝ) +
+        (2 * Real.sqrt 2 - 4 * Real.sqrt 5) := by
+  rw [reducedSomborIndex_def,
+    shiftedSomborIndex_polygonalChainGraph (2 * k + 1) n (by omega) hn ω 1,
+    slopeCoeffA_one, linearCoeffB_odd_one k hk, constCoeffC_one]
+
+/-- Exact deterministic ordinary Sombor index `SO(PC_n)` for a `2k`-polygonal chain
+(`k ≥ 2`, `n ≥ 2`, repaired `Corollary 3.3`). -/
+theorem somborIndex_evenPolygonalChain (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n)
+    (ω : Fin (n - 2) → Fin ((2 * k) / 2)) :
+    (polygonalChainGraph (2 * k) n (by omega) ω).somborIndex =
+      (5 * Real.sqrt 2 - 2 * Real.sqrt 13) * (typeCount ω ⟨0, by omega⟩ : ℝ) +
+        ((4 * (k : ℝ) - 5) * Real.sqrt 2 + 4 * Real.sqrt 13) * (n : ℝ) +
+        (5 * Real.sqrt 2 - 4 * Real.sqrt 13) := by
+  rw [← shiftedSomborIndex_zero,
+    shiftedSomborIndex_polygonalChainGraph (2 * k) n (by omega) hn ω 0,
+    slopeCoeffA_zero, linearCoeffB_even_zero k hk, constCoeffC_zero]
+
+/-- Exact deterministic reduced Sombor index `SO_red(PC_n)` for a `2k`-polygonal chain
+(`k ≥ 2`, `n ≥ 2`, repaired `Corollary 3.3`). -/
+theorem reducedSomborIndex_evenPolygonalChain (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n)
+    (ω : Fin (n - 2) → Fin ((2 * k) / 2)) :
+    (polygonalChainGraph (2 * k) n (by omega) ω).reducedSomborIndex =
+      (3 * Real.sqrt 2 - 2 * Real.sqrt 5) * (typeCount ω ⟨0, by omega⟩ : ℝ) +
+        ((2 * (k : ℝ) - 2) * Real.sqrt 2 + 4 * Real.sqrt 5) * (n : ℝ) +
+        (2 * Real.sqrt 2 - 4 * Real.sqrt 5) := by
+  rw [reducedSomborIndex_def,
+    shiftedSomborIndex_polygonalChainGraph (2 * k) n (by omega) hn ω 1,
+    slopeCoeffA_one, linearCoeffB_even_one k hk, constCoeffC_one]
+
+private lemma odd_avg_radicand_nonneg (k n : ℕ) :
+    0 ≤ 4 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 4 * (n : ℝ) ^ 2 * (k : ℝ) +
+      8 * (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) ^ 2 - 12 * (n : ℝ) + 8 := by
+  have hid :
+      4 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 4 * (n : ℝ) ^ 2 * (k : ℝ) +
+        8 * (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) ^ 2 - 12 * (n : ℝ) + 8 =
+      (2 * (n : ℝ) - 2) ^ 2 + (2 * (n : ℝ) * (k : ℝ) - (n : ℝ) + 2) ^ 2 := by ring
+  rw [hid]
+  positivity
+
+private lemma odd_avg_weights (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n) :
+    let aAvg : ℝ := 2 * ((n * (2 * k + 1) + (n - 1) : ℕ) : ℝ) / ((n * (2 * k + 1) : ℕ) : ℝ)
+    let d : ℝ := (n : ℝ) * (2 * (k : ℝ) + 1)
+    let mu1 : ℝ := Real.sqrt (4 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 4 * (n : ℝ) ^ 2 * (k : ℝ) +
+      8 * (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) ^ 2 - 12 * (n : ℝ) + 8)
+    somborWeight22 aAvg = Real.sqrt 2 * ((2 * (n : ℝ) - 2) / d) ∧
+    somborWeight33 aAvg = Real.sqrt 2 * ((2 * (n : ℝ) * (k : ℝ) - (n : ℝ) + 2) / d) ∧
+    somborWeight23 aAvg = mu1 / d := by
+  intro aAvg d mu1
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hd : 0 < d := by positivity
+  have haAvg : aAvg = (4 * (n : ℝ) * (k : ℝ) + 4 * (n : ℝ) - 2) / d := by
+    dsimp [aAvg, d]
+    rw [Nat.cast_add, Nat.cast_sub (by omega : 1 ≤ n)]
+    push_cast
+    ring
+  have h2 : 2 - aAvg = (2 - 2 * (n : ℝ)) / d := by
+    rw [haAvg]
+    field_simp [hd.ne']
+    ring
+  have h3 : 3 - aAvg = (2 * (n : ℝ) * (k : ℝ) - (n : ℝ) + 2) / d := by
+    rw [haAvg]
+    field_simp [hd.ne']
+    ring
+  have h2_le : 2 - aAvg ≤ 0 := by
+    rw [h2]
+    exact div_nonpos_of_nonpos_of_nonneg (by linarith) hd.le
+  have h3_ge : 0 ≤ 3 - aAvg := by
+    rw [h3]
+    refine div_nonneg ?_ hd.le
+    nlinarith
+  have hw22 : somborWeight22 aAvg = Real.sqrt 2 * ((2 * (n : ℝ) - 2) / d) := by
+    rw [somborWeight22_def, abs_of_nonpos h2_le, h2]
+    ring
+  have hw33 : somborWeight33 aAvg = Real.sqrt 2 * ((2 * (n : ℝ) * (k : ℝ) - (n : ℝ) + 2) / d) := by
+    rw [somborWeight33_def, abs_of_nonneg h3_ge, h3]
+  have hw23 : somborWeight23 aAvg = mu1 / d := by
+    rw [somborWeight23_def]
+    have hrad : 2 * aAvg ^ 2 - 10 * aAvg + 13 =
+        (4 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 4 * (n : ℝ) ^ 2 * (k : ℝ) +
+          8 * (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) ^ 2 - 12 * (n : ℝ) + 8) / d ^ 2 := by
+      have hid : 2 * aAvg ^ 2 - 10 * aAvg + 13 = (2 - aAvg) ^ 2 + (3 - aAvg) ^ 2 := by ring
+      rw [hid, h2, h3]
+      field_simp [hd.ne']
+      ring
+    rw [hrad, Real.sqrt_div (odd_avg_radicand_nonneg k n), Real.sqrt_sq hd.le]
+  exact ⟨hw22, hw33, hw23⟩
+
+private lemma even_avg_radicand_nonneg (k n : ℕ) :
+    0 ≤ (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 2 * (n : ℝ) ^ 2 * (k : ℝ) +
+      2 * (n : ℝ) * (k : ℝ) + 2 * (n : ℝ) ^ 2 - 4 * (n : ℝ) + 2 := by
+  have hid :
+      (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 2 * (n : ℝ) ^ 2 * (k : ℝ) +
+        2 * (n : ℝ) * (k : ℝ) + 2 * (n : ℝ) ^ 2 - 4 * (n : ℝ) + 2 =
+      ((n : ℝ) - 1) ^ 2 + ((n : ℝ) * (k : ℝ) - (n : ℝ) + 1) ^ 2 := by ring
+  rw [hid]
+  positivity
+
+private lemma even_avg_weights (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n) :
+    let aAvg : ℝ := 2 * ((n * (2 * k) + (n - 1) : ℕ) : ℝ) / ((n * (2 * k) : ℕ) : ℝ)
+    let d : ℝ := (n : ℝ) * (k : ℝ)
+    let mu2 : ℝ := Real.sqrt ((n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 2 * (n : ℝ) ^ 2 * (k : ℝ) +
+      2 * (n : ℝ) * (k : ℝ) + 2 * (n : ℝ) ^ 2 - 4 * (n : ℝ) + 2)
+    somborWeight22 aAvg = Real.sqrt 2 * (((n : ℝ) - 1) / d) ∧
+    somborWeight33 aAvg = Real.sqrt 2 * (((n : ℝ) * (k : ℝ) - (n : ℝ) + 1) / d) ∧
+    somborWeight23 aAvg = mu2 / d := by
+  intro aAvg d mu2
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hd : 0 < d := by positivity
+  have haAvg : aAvg = (2 * (n : ℝ) * (k : ℝ) + (n : ℝ) - 1) / d := by
+    dsimp [aAvg, d]
+    rw [Nat.cast_add, Nat.cast_sub (by omega : 1 ≤ n)]
+    push_cast
+    field_simp [hd.ne']
+    ring
+  have h2 : 2 - aAvg = (1 - (n : ℝ)) / d := by
+    rw [haAvg]
+    field_simp [hd.ne']
+    ring
+  have h3 : 3 - aAvg = ((n : ℝ) * (k : ℝ) - (n : ℝ) + 1) / d := by
+    rw [haAvg]
+    field_simp [hd.ne']
+    ring
+  have h2_le : 2 - aAvg ≤ 0 := by
+    rw [h2]
+    exact div_nonpos_of_nonpos_of_nonneg (by linarith) hd.le
+  have h3_ge : 0 ≤ 3 - aAvg := by
+    rw [h3]
+    refine div_nonneg ?_ hd.le
+    nlinarith
+  have hw22 : somborWeight22 aAvg = Real.sqrt 2 * (((n : ℝ) - 1) / d) := by
+    rw [somborWeight22_def, abs_of_nonpos h2_le, h2]
+    ring
+  have hw33 : somborWeight33 aAvg = Real.sqrt 2 * (((n : ℝ) * (k : ℝ) - (n : ℝ) + 1) / d) := by
+    rw [somborWeight33_def, abs_of_nonneg h3_ge, h3]
+  have hw23 : somborWeight23 aAvg = mu2 / d := by
+    rw [somborWeight23_def]
+    have hrad : 2 * aAvg ^ 2 - 10 * aAvg + 13 =
+        ((n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 2 * (n : ℝ) ^ 2 * (k : ℝ) +
+          2 * (n : ℝ) * (k : ℝ) + 2 * (n : ℝ) ^ 2 - 4 * (n : ℝ) + 2) / d ^ 2 := by
+      have hid : 2 * aAvg ^ 2 - 10 * aAvg + 13 = (2 - aAvg) ^ 2 + (3 - aAvg) ^ 2 := by ring
+      rw [hid, h2, h3]
+      field_simp [hd.ne']
+      ring
+    rw [hrad, Real.sqrt_div (even_avg_radicand_nonneg k n), Real.sqrt_sq hd.le]
+  exact ⟨hw22, hw33, hw23⟩
+
+/-- Exact deterministic average Sombor index `SO_avr(PC_n)` for a `(2k + 1)`-polygonal chain
+(`k ≥ 2`, `n ≥ 2`, repaired `Corollary 3.2`). -/
+theorem averageSomborIndex_oddPolygonalChain (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n)
+    (ω : Fin (n - 2) → Fin ((2 * k + 1) / 2)) :
+    let d : ℝ := (n : ℝ) * (2 * (k : ℝ) + 1)
+    let mu1 : ℝ := Real.sqrt (4 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 4 * (n : ℝ) ^ 2 * (k : ℝ) +
+      8 * (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) ^ 2 - 12 * (n : ℝ) + 8)
+    let A1 : ℝ := (Real.sqrt 2 * d - 2 * mu1) / d
+    let B1 : ℝ := (Real.sqrt 2 * (6 * (n : ℝ) * (k : ℝ) - 7 * (n : ℝ) - 4 * (k : ℝ) + 8) +
+      4 * mu1) / d
+    let C1 : ℝ := (Real.sqrt 2 * (-2 * (n : ℝ) * (k : ℝ) + 9 * (n : ℝ) - 10) - 4 * mu1) / d
+    (polygonalChainGraph (2 * k + 1) n (by omega) ω).averageSomborIndex =
+      A1 * (typeCount ω ⟨0, by omega⟩ : ℝ) + B1 * (n : ℝ) + C1 := by
+  intro d mu1 A1 B1 C1
+  let aAvg : ℝ := 2 * ((n * (2 * k + 1) + (n - 1) : ℕ) : ℝ) / ((n * (2 * k + 1) : ℕ) : ℝ)
+  have hav : (polygonalChainGraph (2 * k + 1) n (by omega) ω).averageSomborIndex =
+      (polygonalChainGraph (2 * k + 1) n (by omega) ω).shiftedSomborIndex aAvg := by
+    rw [averageSomborIndex_eq, averageDegree_polygonalChainGraph (2 * k + 1) n (by omega)
+      (by omega) ω]
+  rw [hav, shiftedSomborIndex_polygonalChainGraph (2 * k + 1) n (by omega) hn ω aAvg,
+    slopeCoeffA_def, linearCoeffB_def, constCoeffC_def]
+  obtain ⟨hw22, hw33, hw23⟩ := odd_avg_weights k n hk hn
+  have hw22' : somborWeight22 aAvg = Real.sqrt 2 * ((2 * (n : ℝ) - 2) / d) := hw22
+  have hw33' : somborWeight33 aAvg =
+      Real.sqrt 2 * ((2 * (n : ℝ) * (k : ℝ) - (n : ℝ) + 2) / d) := hw33
+  have hw23' : somborWeight23 aAvg = mu1 / d := hw23
+  rw [hw22', hw33', hw23']
+  have hsub : ((2 * k + 1 - 4 : ℕ) : ℝ) = 2 * (k : ℝ) - 3 := by
+    rw [Nat.cast_sub (by omega)]; push_cast; ring
+  rw [hsub]
+  have hd : d ≠ 0 := by dsimp [d]; positivity
+  dsimp [A1, B1, C1, d]
+  field_simp [hd]
+  ring
+
+/-- Exact deterministic average Sombor index `SO_avr(PC_n)` for a `2k`-polygonal chain
+(`k ≥ 2`, `n ≥ 2`, repaired `Corollary 3.3`). -/
+theorem averageSomborIndex_evenPolygonalChain (k n : ℕ) (hk : 2 ≤ k) (hn : 2 ≤ n)
+    (ω : Fin (n - 2) → Fin ((2 * k) / 2)) :
+    let d : ℝ := (n : ℝ) * (k : ℝ)
+    let mu2 : ℝ := Real.sqrt ((n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 2 * (n : ℝ) ^ 2 * (k : ℝ) +
+      2 * (n : ℝ) * (k : ℝ) + 2 * (n : ℝ) ^ 2 - 4 * (n : ℝ) + 2)
+    let A2 : ℝ := (Real.sqrt 2 * d - 2 * mu2) / d
+    let B2 : ℝ := (Real.sqrt 2 * (3 * (n : ℝ) * (k : ℝ) - 5 * (n : ℝ) - 2 * (k : ℝ) + 5) +
+      4 * mu2) / d
+    let C2 : ℝ := (Real.sqrt 2 * (-(n : ℝ) * (k : ℝ) + 5 * (n : ℝ) - 5) - 4 * mu2) / d
+    (polygonalChainGraph (2 * k) n (by omega) ω).averageSomborIndex =
+      A2 * (typeCount ω ⟨0, by omega⟩ : ℝ) + B2 * (n : ℝ) + C2 := by
+  intro d mu2 A2 B2 C2
+  let aAvg : ℝ := 2 * ((n * (2 * k) + (n - 1) : ℕ) : ℝ) / ((n * (2 * k) : ℕ) : ℝ)
+  have hav : (polygonalChainGraph (2 * k) n (by omega) ω).averageSomborIndex =
+      (polygonalChainGraph (2 * k) n (by omega) ω).shiftedSomborIndex aAvg := by
+    rw [averageSomborIndex_eq, averageDegree_polygonalChainGraph (2 * k) n (by omega)
+      (by omega) ω]
+  rw [hav, shiftedSomborIndex_polygonalChainGraph (2 * k) n (by omega) hn ω aAvg,
+    slopeCoeffA_def, linearCoeffB_def, constCoeffC_def]
+  obtain ⟨hw22, hw33, hw23⟩ := even_avg_weights k n hk hn
+  have hw22' : somborWeight22 aAvg = Real.sqrt 2 * (((n : ℝ) - 1) / d) := hw22
+  have hw33' : somborWeight33 aAvg =
+      Real.sqrt 2 * (((n : ℝ) * (k : ℝ) - (n : ℝ) + 1) / d) := hw33
+  have hw23' : somborWeight23 aAvg = mu2 / d := hw23
+  rw [hw22', hw33', hw23']
+  have hsub : ((2 * k - 4 : ℕ) : ℝ) = 2 * (k : ℝ) - 4 := by
+    rw [Nat.cast_sub (by omega)]; push_cast; ring
+  rw [hsub]
+  have hd : d ≠ 0 := by dsimp [d]; positivity
+  dsimp [A2, B2, C2, d]
+  field_simp [hd]
+  ring
+
+/-- Exact closed-form rational-radical expectation and variance of `SO_avr(PC_n)` for a random
+`(2k + 1)`-polygonal chain (`k ≥ 2`, `n ≥ 2`, repaired `Corollary 4.2`). -/
+theorem integral_and_variance_averageSomborIndex_oddPolygonalChain (k n : ℕ) (hk : 2 ≤ k)
+    (hn : 2 ≤ n) (p : StdSimplex NNReal (Fin ((2 * k + 1) / 2))) :
+    let p1 : ℝ := (p.weights ⟨0, by omega⟩ : ℝ)
+    let d : ℝ := (n : ℝ) * (2 * (k : ℝ) + 1)
+    let mu1 : ℝ := Real.sqrt (4 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 4 * (n : ℝ) ^ 2 * (k : ℝ) +
+      8 * (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) ^ 2 - 12 * (n : ℝ) + 8)
+    let M1 : ℝ := (Real.sqrt 2 * (p1 * d + 6 * (n : ℝ) * (k : ℝ) - 7 * (n : ℝ) -
+      4 * (k : ℝ) + 8) + (4 - 2 * p1) * mu1) / d
+    let N1 : ℝ := (Real.sqrt 2 * (-2 * p1 * d - 2 * (n : ℝ) * (k : ℝ) + 9 * (n : ℝ) - 10) +
+      (4 * p1 - 4) * mu1) / d
+    let sigmaTilde : ℝ := (24 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 8 * (n : ℝ) ^ 2 * (k : ℝ) +
+      32 * (n : ℝ) * (k : ℝ) + 22 * (n : ℝ) ^ 2 - 48 * (n : ℝ) + 32 -
+      4 * Real.sqrt 2 * d * mu1) / d ^ 2
+    (∫ ω, (polygonalChainGraph (2 * k + 1) n (by omega) ω).averageSomborIndex
+        ∂randomChainMeasure n p = M1 * (n : ℝ) + N1) ∧
+    (Var[fun ω ↦ (polygonalChainGraph (2 * k + 1) n (by omega) ω).averageSomborIndex;
+        randomChainMeasure n p] =
+      sigmaTilde * ((n - 2 : ℕ) : ℝ) * p1 * (1 - p1)) := by
+  intro p1 d mu1 M1 N1 sigmaTilde
+  have hbase := integral_and_variance_averageSomborIndex_randomChain (2 * k + 1) n (by omega) hn p
+  let aAvg : ℝ := 2 * ((n * (2 * k + 1) + (n - 1) : ℕ) : ℝ) / ((n * (2 * k + 1) : ℕ) : ℝ)
+  obtain ⟨hw22, hw33, hw23⟩ := odd_avg_weights k n hk hn
+  have hw22' : somborWeight22 aAvg = Real.sqrt 2 * ((2 * (n : ℝ) - 2) / d) := hw22
+  have hw33' : somborWeight33 aAvg =
+      Real.sqrt 2 * ((2 * (n : ℝ) * (k : ℝ) - (n : ℝ) + 2) / d) := hw33
+  have hw23' : somborWeight23 aAvg = mu1 / d := hw23
+  have hsub : ((2 * k + 1 - 4 : ℕ) : ℝ) = 2 * (k : ℝ) - 3 := by
+    rw [Nat.cast_sub (by omega)]; push_cast; ring
+  have hd : d ≠ 0 := by dsimp [d]; positivity
+  have hmu1_sq : mu1 ^ 2 = 4 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 4 * (n : ℝ) ^ 2 * (k : ℝ) +
+      8 * (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) ^ 2 - 12 * (n : ℝ) + 8 :=
+    Real.sq_sqrt (odd_avg_radicand_nonneg k n)
+  have h2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  constructor
+  · rw [hbase.1, slopeCoeffA_def, linearCoeffB_def, constCoeffC_def, hw22', hw33', hw23', hsub]
+    dsimp [p1, M1, N1, d]
+    field_simp [hd]
+    ring
+  · rw [hbase.2, slopeCoeffA_def, hw22', hw33', hw23']
+    have hA_sq : (Real.sqrt 2 * ((2 * (n : ℝ) - 2) / d) +
+        Real.sqrt 2 * ((2 * (n : ℝ) * (k : ℝ) - (n : ℝ) + 2) / d) -
+        2 * (mu1 / d)) ^ 2 = sigmaTilde := by
+      have hlin : Real.sqrt 2 * ((2 * (n : ℝ) - 2) / d) +
+          Real.sqrt 2 * ((2 * (n : ℝ) * (k : ℝ) - (n : ℝ) + 2) / d) -
+          2 * (mu1 / d) = (Real.sqrt 2 * d - 2 * mu1) / d := by
+        dsimp [d]
+        field_simp [hd]
+        ring
+      rw [hlin, div_pow]
+      dsimp [sigmaTilde]
+      have hnum : (Real.sqrt 2 * d - 2 * mu1) ^ 2 =
+          24 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 8 * (n : ℝ) ^ 2 * (k : ℝ) +
+            32 * (n : ℝ) * (k : ℝ) + 22 * (n : ℝ) ^ 2 - 48 * (n : ℝ) + 32 -
+            4 * Real.sqrt 2 * d * mu1 := by
+        calc (Real.sqrt 2 * d - 2 * mu1) ^ 2
+            = Real.sqrt 2 ^ 2 * d ^ 2 + 4 * mu1 ^ 2 - 4 * Real.sqrt 2 * d * mu1 := by ring
+          _ = 2 * d ^ 2 + 4 * (4 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 4 * (n : ℝ) ^ 2 * (k : ℝ) +
+                8 * (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) ^ 2 - 12 * (n : ℝ) + 8) -
+                4 * Real.sqrt 2 * d * mu1 := by rw [h2_sq, hmu1_sq]
+          _ = 24 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 8 * (n : ℝ) ^ 2 * (k : ℝ) +
+                32 * (n : ℝ) * (k : ℝ) + 22 * (n : ℝ) ^ 2 - 48 * (n : ℝ) + 32 -
+                4 * Real.sqrt 2 * d * mu1 := by dsimp [d]; ring
+      rw [hnum]
+    rw [hA_sq]
+
+/-- Exact closed-form rational-radical expectation and variance of `SO_avr(PC_n)` for a random
+`2k`-polygonal chain (`k ≥ 2`, `n ≥ 2`, repaired `Corollary 4.3`). -/
+theorem integral_and_variance_averageSomborIndex_evenPolygonalChain (k n : ℕ) (hk : 2 ≤ k)
+    (hn : 2 ≤ n) (p : StdSimplex NNReal (Fin ((2 * k) / 2))) :
+    let p1 : ℝ := (p.weights ⟨0, by omega⟩ : ℝ)
+    let d : ℝ := (n : ℝ) * (k : ℝ)
+    let mu2 : ℝ := Real.sqrt ((n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 2 * (n : ℝ) ^ 2 * (k : ℝ) +
+      2 * (n : ℝ) * (k : ℝ) + 2 * (n : ℝ) ^ 2 - 4 * (n : ℝ) + 2)
+    let M2 : ℝ := (Real.sqrt 2 * (p1 * d + 3 * (n : ℝ) * (k : ℝ) - 5 * (n : ℝ) -
+      2 * (k : ℝ) + 5) + (4 - 2 * p1) * mu2) / d
+    let N2 : ℝ := (Real.sqrt 2 * (-2 * p1 * d - (n : ℝ) * (k : ℝ) + 5 * (n : ℝ) - 5) +
+      (4 * p1 - 4) * mu2) / d
+    let sigmaTilde : ℝ := (6 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 8 * (n : ℝ) ^ 2 * (k : ℝ) +
+      8 * (n : ℝ) * (k : ℝ) + 8 * (n : ℝ) ^ 2 - 16 * (n : ℝ) + 8 -
+      4 * Real.sqrt 2 * d * mu2) / d ^ 2
+    (∫ ω, (polygonalChainGraph (2 * k) n (by omega) ω).averageSomborIndex
+        ∂randomChainMeasure n p = M2 * (n : ℝ) + N2) ∧
+    (Var[fun ω ↦ (polygonalChainGraph (2 * k) n (by omega) ω).averageSomborIndex;
+        randomChainMeasure n p] =
+      sigmaTilde * ((n - 2 : ℕ) : ℝ) * p1 * (1 - p1)) := by
+  intro p1 d mu2 M2 N2 sigmaTilde
+  have hbase := integral_and_variance_averageSomborIndex_randomChain (2 * k) n (by omega) hn p
+  let aAvg : ℝ := 2 * ((n * (2 * k) + (n - 1) : ℕ) : ℝ) / ((n * (2 * k) : ℕ) : ℝ)
+  obtain ⟨hw22, hw33, hw23⟩ := even_avg_weights k n hk hn
+  have hw22' : somborWeight22 aAvg = Real.sqrt 2 * (((n : ℝ) - 1) / d) := hw22
+  have hw33' : somborWeight33 aAvg =
+      Real.sqrt 2 * (((n : ℝ) * (k : ℝ) - (n : ℝ) + 1) / d) := hw33
+  have hw23' : somborWeight23 aAvg = mu2 / d := hw23
+  have hsub : ((2 * k - 4 : ℕ) : ℝ) = 2 * (k : ℝ) - 4 := by
+    rw [Nat.cast_sub (by omega)]; push_cast; ring
+  have hd : d ≠ 0 := by dsimp [d]; positivity
+  have hmu2_sq : mu2 ^ 2 = (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 2 * (n : ℝ) ^ 2 * (k : ℝ) +
+      2 * (n : ℝ) * (k : ℝ) + 2 * (n : ℝ) ^ 2 - 4 * (n : ℝ) + 2 :=
+    Real.sq_sqrt (even_avg_radicand_nonneg k n)
+  have h2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  constructor
+  · rw [hbase.1, slopeCoeffA_def, linearCoeffB_def, constCoeffC_def, hw22', hw33', hw23', hsub]
+    dsimp [p1, M2, N2, d]
+    field_simp [hd]
+    ring
+  · rw [hbase.2, slopeCoeffA_def, hw22', hw33', hw23']
+    have hA_sq : (Real.sqrt 2 * (((n : ℝ) - 1) / d) +
+        Real.sqrt 2 * (((n : ℝ) * (k : ℝ) - (n : ℝ) + 1) / d) -
+        2 * (mu2 / d)) ^ 2 = sigmaTilde := by
+      have hlin : Real.sqrt 2 * (((n : ℝ) - 1) / d) +
+          Real.sqrt 2 * (((n : ℝ) * (k : ℝ) - (n : ℝ) + 1) / d) -
+          2 * (mu2 / d) = (Real.sqrt 2 * d - 2 * mu2) / d := by
+        dsimp [d]
+        field_simp [hd]
+        ring
+      rw [hlin, div_pow]
+      dsimp [sigmaTilde]
+      have hnum : (Real.sqrt 2 * d - 2 * mu2) ^ 2 =
+          6 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 8 * (n : ℝ) ^ 2 * (k : ℝ) +
+            8 * (n : ℝ) * (k : ℝ) + 8 * (n : ℝ) ^ 2 - 16 * (n : ℝ) + 8 -
+            4 * Real.sqrt 2 * d * mu2 := by
+        calc (Real.sqrt 2 * d - 2 * mu2) ^ 2
+            = Real.sqrt 2 ^ 2 * d ^ 2 + 4 * mu2 ^ 2 - 4 * Real.sqrt 2 * d * mu2 := by ring
+          _ = 2 * d ^ 2 + 4 * ((n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 2 * (n : ℝ) ^ 2 * (k : ℝ) +
+                2 * (n : ℝ) * (k : ℝ) + 2 * (n : ℝ) ^ 2 - 4 * (n : ℝ) + 2) -
+                4 * Real.sqrt 2 * d * mu2 := by rw [h2_sq, hmu2_sq]
+          _ = 6 * (n : ℝ) ^ 2 * (k : ℝ) ^ 2 - 8 * (n : ℝ) ^ 2 * (k : ℝ) +
+                8 * (n : ℝ) * (k : ℝ) + 8 * (n : ℝ) ^ 2 - 16 * (n : ℝ) + 8 -
+                4 * Real.sqrt 2 * d * mu2 := by dsimp [d]; ring
+      rw [hnum]
+    rw [hA_sq]
 
 end Papers.arxiv_2210_12726

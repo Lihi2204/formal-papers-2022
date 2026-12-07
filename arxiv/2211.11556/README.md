@@ -1,5 +1,7 @@
 # The Houdayer Algorithm: Overview, Extensions, and Applications (`arXiv:2211.11556v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 During the Lean 4 formalization of Adrien Vandenbroucque, Ezequiel Ignacio Rodríguez Chiacchio, and Ewan Munro, *"The Houdayer Algorithm: Overview, Extensions, and Applications"* (`arXiv:2211.11556v1`), four minor formula and boundary discrepancies in the compiled LaTeX source were identified and paired with counterexamples and repairs:

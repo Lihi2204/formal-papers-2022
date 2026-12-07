@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Yen-Chi Lee, Min-Hsiu Hsieh, "On the Capacity of Zero-Drift First Arrival Position Channels in
-   Diffusive Molecular Communication", arXiv:2201.11383 (v1), https://arxiv.org/abs/2201.11383,
+   Diffusive Molecular Communication", arXiv:2201.11383 (v3), https://arxiv.org/abs/2201.11383,
    DOI: https://doi.org/10.1109/ICC51166.2024.10622901. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ Formalization of the closed-form differential entropies and maximum-entropy char
 (with equality rigidity) for univariate, $p$-variate, and isotropic bivariate Cauchy
 distributions, together with the counterexample to the unscaled logarithmic constraint for
 `k ≠ 1`, from Yen-Chi Lee and Min-Hsiu Hsieh, *On the Capacity of Zero-Drift First Arrival
-Position Channels in Diffusive Molecular Communication* (`arXiv:2201.11383v1`,
+Position Channels in Diffusive Molecular Communication* (`arXiv:2201.11383v3`,
 <https://arxiv.org/abs/2201.11383>).
 
 ## Main declarations
@@ -57,7 +57,7 @@ Position Channels in Diffusive Molecular Communication* (`arXiv:2201.11383v1`,
 
 ## Source correspondence
 
-`arXiv:2201.11383v1`:
+`arXiv:2201.11383v3`:
 
 * Section IV-B (`section-MR-B.tex`, Eqs. `(9)`–`(10)`, lines 4–13):
   `diffEntropy_le_of_integral_log_eq`, `diffEntropy_eq_iff_cauchyMeasure`, and

@@ -18,7 +18,7 @@ import PaperLib.NumberTheory.BernoulliPolynomial.SunDuality
 # Bivariate Poly-Bernoulli Product and Shift Identities
 
 This module formalizes the second part of Section 3 of Claudio Pita-Ruiz, *On bi-variate
-poly-Bernoulli polynomials* (`arXiv:2211.09278v1`), applying two-variable umbral transfer to
+poly-Bernoulli polynomials* (`arXiv:2211.09278v2`), applying two-variable umbral transfer to
 bivariate poly-Bernoulli expansions to establish Stirling-number product chains, triple-product
 identities for poly-Bernoulli and classical Bernoulli polynomials, odd-degree vanishing for
 alternating Bernoulli-number sums, factorial-Stirling chains, the integer-shift difference formula
@@ -48,7 +48,7 @@ $\mathbb{Q}$-algebras $R$.
 
 ## Source correspondence
 
-Source: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v1`, Sec. 3,
+Source: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v2`, Sec. 3,
 lines 472--613):
 - `\eqref{3.81}`--`\eqref{3.82}`: `sum_choose_pow_stirlingSecond_chain`,
   `sum_choose_polyBernoulliUni_stirlingSecond_chain`.

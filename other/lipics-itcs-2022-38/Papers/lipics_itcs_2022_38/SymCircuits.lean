@@ -77,7 +77,7 @@ theorem symInterpretation_apply (op : SymGateOp) (x : Fin op.arity → Bool) :
 theorem isSymmetric_symInterpretation (op : SymGateOp) :
     BooleanFunction.IsSymmetric (symInterpretation op) := by
   intro x y hxy
-  simp [symInterpretation, hxy]
+  simp only [symInterpretation_apply op, hxy]
 
 /-- Every gate in a `Program symSignature` has arity at most `S`. -/
 @[expose] def SymFanInLe {n g : ℕ} (p : Program symSignature n g) (S : ℕ) : Prop :=

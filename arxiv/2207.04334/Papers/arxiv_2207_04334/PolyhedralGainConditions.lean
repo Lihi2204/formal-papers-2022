@@ -62,13 +62,13 @@ inequalities, Nagumo H-representation forward invariance, adjoint duality, and s
 ## Source correspondence
 
 `paper.tex` (`arXiv:2207.04334v1`), lines 537–995:
-`\eqref{eq:differential-polyhedral-relaxation}` (`HasDiffPolyhedralRelaxation`,
-`hasDiffPolyhedralRelaxation_mulVec`); `\label{thm:incr-lone-gain}`, `\eqref{eq:incr-lone-hard}`
+Eq. (20) (`HasDiffPolyhedralRelaxation`,
+`hasDiffPolyhedralRelaxation_mulVec`); Theorem 1, Eqs. (21a)–(21b)
 (`loneOutputVertexNorms`, `IsLoneGainFeasible`, `loneIncrGainRel_le_of_isLoneGainFeasible`);
-`\label{thm:incr-linfty-gain}`, `\eqref{eq:incr-linfty-hard}` (`linftyInputFacetNorms`, `hRepFacet`,
+Theorem 2, Eqs. (22a)–(22b) (`linftyInputFacetNorms`, `hRepFacet`,
 `IsLinftyGainFeasible`, `incr_linfty_gain_bound`, `linftyIncrGainRel_le_of_isLinftyGainFeasible`);
 lines 729–767 (`isLoneGainFeasible_iff_isLinftyGainFeasible_adjoint`, `isLoneGainFeasible_unit_iff`,
-`isLinftyGainFeasible_unit_iff`); Eqs. (12)–(16), lines 771–988 (`mem_hRepSet_of_nagumo_invariance`,
+`isLinftyGainFeasible_unit_iff`); Eqs. (23)–(28), lines 771–988 (`mem_hRepSet_of_nagumo_invariance`,
 `vRepDirDeriv_dissipation_of_isLoneGainFeasible`, `dotProduct_sub_le_of_isLinftyGainStateFeasible`).
 
 ## Formalization Notes
@@ -76,7 +76,7 @@ lines 729–767 (`isLoneGainFeasible_iff_isLinftyGainFeasible_adjoint`, `isLoneG
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2207_04334
 open Filter Matrix MeasureTheory Set
 open scoped ENNReal Matrix NNReal Pointwise Topology
@@ -89,9 +89,9 @@ variable {n n_w n_z m : Type*} [Fintype n]
 noncomputable def loneOutputVertexNorms [Fintype n_z] (C : Matrix n_z n ℝ) (V : Matrix n m ℝ) :
     m → ℝ := fun j ↦ vecL1Norm (C *ᵥ Vᵀ j)
 theorem loneOutputVertexNorms_def [Fintype n_z] (C : Matrix n_z n ℝ) (V : Matrix n m ℝ) :
-    loneOutputVertexNorms C V = fun j ↦ vecL1Norm (C *ᵥ Vᵀ j) := rfl
+    loneOutputVertexNorms C V = fun j ↦ vecL1Norm (C *ᵥ Vᵀ j) := by rfl
 @[simp, grind =] theorem loneOutputVertexNorms_apply [Fintype n_z] (C : Matrix n_z n ℝ)
-    (V : Matrix n m ℝ) (j : m) : loneOutputVertexNorms C V j = vecL1Norm (C *ᵥ Vᵀ j) := rfl
+    (V : Matrix n m ℝ) (j : m) : loneOutputVertexNorms C V j = vecL1Norm (C *ᵥ Vᵀ j) := by rfl
 /-- Nonnegativity of `loneOutputVertexNorms`. -/
 theorem loneOutputVertexNorms_nonneg [Fintype n_z] (C : Matrix n_z n ℝ) (V : Matrix n m ℝ)
     (j : m) : 0 ≤ loneOutputVertexNorms C V j := vecL1Norm_nonneg _
@@ -103,9 +103,9 @@ theorem loneOutputVertexNorms_nonneg [Fintype n_z] (C : Matrix n_z n ℝ) (V : M
 noncomputable def linftyInputFacetNorms [Fintype n_w] (B : Matrix n n_w ℝ) (H : Matrix m n ℝ) :
     m → ℝ := fun j ↦ vecL1Norm (Bᵀ *ᵥ H j)
 theorem linftyInputFacetNorms_def [Fintype n_w] (B : Matrix n n_w ℝ) (H : Matrix m n ℝ) :
-    linftyInputFacetNorms B H = fun j ↦ vecL1Norm (Bᵀ *ᵥ H j) := rfl
+    linftyInputFacetNorms B H = fun j ↦ vecL1Norm (Bᵀ *ᵥ H j) := by rfl
 @[simp, grind =] theorem linftyInputFacetNorms_apply [Fintype n_w] (B : Matrix n n_w ℝ)
-    (H : Matrix m n ℝ) (j : m) : linftyInputFacetNorms B H j = vecL1Norm (Bᵀ *ᵥ H j) := rfl
+    (H : Matrix m n ℝ) (j : m) : linftyInputFacetNorms B H j = vecL1Norm (Bᵀ *ᵥ H j) := by rfl
 /-- Nonnegativity of `linftyInputFacetNorms`. -/
 theorem linftyInputFacetNorms_nonneg [Fintype n_w] (B : Matrix n n_w ℝ) (H : Matrix m n ℝ)
     (j : m) : 0 ≤ linftyInputFacetNorms B H j := vecL1Norm_nonneg _
@@ -116,7 +116,7 @@ theorem linftyInputFacetNorms_nonneg [Fintype n_w] (B : Matrix n n_w ℝ) (H : M
 /-- Transpose identification `loneOutputVertexNorms C V = linftyInputFacetNorms Cᵀ Vᵀ`. -/
 theorem loneOutputVertexNorms_eq_linftyInputFacetNorms_transpose [Fintype n_z]
     (C : Matrix n_z n ℝ) (V : Matrix n m ℝ) :
-    loneOutputVertexNorms C V = linftyInputFacetNorms Cᵀ Vᵀ := rfl
+    loneOutputVertexNorms C V = linftyInputFacetNorms Cᵀ Vᵀ := by rfl
 end NormVectors
 
 section FacetsAndScaling
@@ -124,9 +124,9 @@ section FacetsAndScaling
 def hRepFacet {m n : Type*} [Fintype n] (H : Matrix m n ℝ) (j : m) : Set (n → ℝ) :=
   {x | H j ⬝ᵥ x = 1 ∧ x ∈ hRepSet H}
 theorem hRepFacet_def {m n : Type*} [Fintype n] (H : Matrix m n ℝ) (j : m) :
-    hRepFacet H j = {x | H j ⬝ᵥ x = 1 ∧ x ∈ hRepSet H} := rfl
+    hRepFacet H j = {x | H j ⬝ᵥ x = 1 ∧ x ∈ hRepSet H} := by rfl
 @[simp, grind =] theorem mem_hRepFacet_iff {m n : Type*} [Fintype n] {H : Matrix m n ℝ} {j : m}
-    {x : n → ℝ} : x ∈ hRepFacet H j ↔ H j ⬝ᵥ x = 1 ∧ x ∈ hRepSet H := Iff.rfl
+    {x : n → ℝ} : x ∈ hRepFacet H j ↔ H j ⬝ᵥ x = 1 ∧ x ∈ hRepSet H := by exact Iff.rfl
 /-- Every boundary facet `hRepFacet H j` is contained in `hRepSet H`. -/
 theorem hRepFacet_subset_hRepSet {m n : Type*} [Fintype n] (H : Matrix m n ℝ) (j : m) :
     hRepFacet H j ⊆ hRepSet H := fun _ hx ↦ hx.2
@@ -183,16 +183,16 @@ end DiffPolyhedralLinear
 section DiffPolyhedralRelaxation
 variable {n k : Type*} [Fintype n] [Fintype k]
 /-- Differential V-representation polyhedral relaxation of `f` by vertex matrices `A`. -/
-def HasDiffPolyhedralRelaxation (f : (n → ℝ) → (n → ℝ)) (A : k → Matrix n n ℝ) : Prop :=
+@[expose] def HasDiffPolyhedralRelaxation (f : (n → ℝ) → (n → ℝ)) (A : k → Matrix n n ℝ) : Prop :=
   ContDiff ℝ 1 f ∧ ∀ x : n → ℝ, ∃ lam : k → ℝ, 0 ≤ lam ∧ ∑ i, lam i = 1 ∧
     ∀ v : n → ℝ, fderiv ℝ f x v = ∑ i, lam i • (A i *ᵥ v)
 theorem hasDiffPolyhedralRelaxation_def (f : (n → ℝ) → (n → ℝ)) (A : k → Matrix n n ℝ) :
     HasDiffPolyhedralRelaxation f A = (ContDiff ℝ 1 f ∧ ∀ x : n → ℝ, ∃ lam : k → ℝ,
-      0 ≤ lam ∧ ∑ i, lam i = 1 ∧ ∀ v : n → ℝ, fderiv ℝ f x v = ∑ i, lam i • (A i *ᵥ v)) := rfl
-@[simp, grind =] theorem hasDiffPolyhedralRelaxation_iff {f : (n → ℝ) → (n → ℝ)}
+      0 ≤ lam ∧ ∑ i, lam i = 1 ∧ ∀ v : n → ℝ, fderiv ℝ f x v = ∑ i, lam i • (A i *ᵥ v)) := by rfl
+@[grind =] theorem hasDiffPolyhedralRelaxation_iff {f : (n → ℝ) → (n → ℝ)}
     {A : k → Matrix n n ℝ} : HasDiffPolyhedralRelaxation f A ↔ ContDiff ℝ 1 f ∧ ∀ x : n → ℝ,
       ∃ lam : k → ℝ, 0 ≤ lam ∧ ∑ i, lam i = 1 ∧
-        ∀ v : n → ℝ, fderiv ℝ f x v = ∑ i, lam i • (A i *ᵥ v) := Iff.rfl
+        ∀ v : n → ℝ, fderiv ℝ f x v = ∑ i, lam i • (A i *ᵥ v) := by exact Iff.rfl
 section RelaxationAPI
 variable {f : (n → ℝ) → (n → ℝ)} {A : k → Matrix n n ℝ}
 /-- `HasDiffPolyhedralRelaxation f A` entails `ContDiff ℝ 1 f`. -/
@@ -269,7 +269,7 @@ end DiffPolyhedralRelaxation
 theorem hasDiffPolyhedralRelaxation_mulVec {n : Type*} [Fintype n] (A₀ : Matrix n n ℝ) :
     HasDiffPolyhedralRelaxation (fun x ↦ A₀ *ᵥ x) (fun _ : Unit ↦ A₀) := by
   let L : (n → ℝ) →L[ℝ] (n → ℝ) := (Matrix.mulVecLin A₀).toContinuousLinearMap
-  have hfun : (fun x : n → ℝ ↦ A₀ *ᵥ x) = L := rfl
+  have hfun : (fun x : n → ℝ ↦ A₀ *ᵥ x) = L := by rfl
   refine ⟨hfun ▸ L.contDiff, fun _ ↦ ⟨fun _ ↦ 1, fun _ ↦ zero_le_one, by simp, fun _ ↦ ?_⟩⟩
   rw [hfun, L.fderiv]; simp [L]
 
@@ -278,16 +278,16 @@ theorem hasDiffPolyhedralRelaxation_mulVec {n : Type*} [Fintype n] (A₀ : Matri
 section LoneInputDefs
 variable {n n_w m : Type*} [Fintype m]
 /-- Input feasibility condition for polyhedral incremental `ℒ₁` gain estimation. -/
-def IsLoneGainInputFeasible (B : Matrix n n_w ℝ) (V : Matrix n m ℝ) (η_w : ℝ)
+@[expose] def IsLoneGainInputFeasible (B : Matrix n n_w ℝ) (V : Matrix n m ℝ) (η_w : ℝ)
     (P : Matrix m (n_w ⊕ n_w) ℝ) : Prop :=
   IsEntrywiseNonneg P ∧ hStack B (-B) = V * P ∧ η_w • (1 : n_w ⊕ n_w → ℝ) = Pᵀ *ᵥ 1
 theorem isLoneGainInputFeasible_def (B : Matrix n n_w ℝ) (V : Matrix n m ℝ) (η_w : ℝ)
     (P : Matrix m (n_w ⊕ n_w) ℝ) : IsLoneGainInputFeasible B V η_w P = (IsEntrywiseNonneg P ∧
-      hStack B (-B) = V * P ∧ η_w • (1 : n_w ⊕ n_w → ℝ) = Pᵀ *ᵥ 1) := rfl
-@[simp, grind =] theorem isLoneGainInputFeasible_iff {B : Matrix n n_w ℝ} {V : Matrix n m ℝ}
+      hStack B (-B) = V * P ∧ η_w • (1 : n_w ⊕ n_w → ℝ) = Pᵀ *ᵥ 1) := by rfl
+@[grind =] theorem isLoneGainInputFeasible_iff {B : Matrix n n_w ℝ} {V : Matrix n m ℝ}
     {η_w : ℝ} {P : Matrix m (n_w ⊕ n_w) ℝ} : IsLoneGainInputFeasible B V η_w P ↔
       IsEntrywiseNonneg P ∧ hStack B (-B) = V * P ∧
-        η_w • (1 : n_w ⊕ n_w → ℝ) = Pᵀ *ᵥ 1 := Iff.rfl
+        η_w • (1 : n_w ⊕ n_w → ℝ) = Pᵀ *ᵥ 1 := by exact Iff.rfl
 section Projections
 variable {B : Matrix n n_w ℝ} {V : Matrix n m ℝ} {η_w : ℝ} {P : Matrix m (n_w ⊕ n_w) ℝ}
 theorem IsLoneGainInputFeasible.nonneg (h : IsLoneGainInputFeasible B V η_w P) :
@@ -308,17 +308,17 @@ end LoneInputDefs
 section LoneStateAndFeasibleDefs
 variable {n n_w n_z m k : Type*} [Fintype n] [Fintype n_z] [Fintype m]
 /-- State-output feasibility condition for polyhedral incremental `ℒ₁` gain estimation. -/
-def IsLoneGainStateFeasible (A : k → Matrix n n ℝ) (C : Matrix n_z n ℝ) (V : Matrix n m ℝ)
+@[expose] def IsLoneGainStateFeasible (A : k → Matrix n n ℝ) (C : Matrix n_z n ℝ) (V : Matrix n m ℝ)
     (η_z : ℝ) (M : k → Matrix m m ℝ) : Prop := 0 < η_z ∧ ∀ i : k, IsOffDiagNonneg (M i) ∧
   A i * V = V * M i ∧ -η_z • loneOutputVertexNorms C V = (M i)ᵀ *ᵥ 1
 theorem isLoneGainStateFeasible_def (A : k → Matrix n n ℝ) (C : Matrix n_z n ℝ) (V : Matrix n m ℝ)
     (η_z : ℝ) (M : k → Matrix m m ℝ) : IsLoneGainStateFeasible A C V η_z M = (0 < η_z ∧ ∀ i : k,
       IsOffDiagNonneg (M i) ∧ A i * V = V * M i ∧
-        -η_z • loneOutputVertexNorms C V = (M i)ᵀ *ᵥ 1) := rfl
-@[simp, grind =] theorem isLoneGainStateFeasible_iff {A : k → Matrix n n ℝ} {C : Matrix n_z n ℝ}
+        -η_z • loneOutputVertexNorms C V = (M i)ᵀ *ᵥ 1) := by rfl
+@[grind =] theorem isLoneGainStateFeasible_iff {A : k → Matrix n n ℝ} {C : Matrix n_z n ℝ}
     {V : Matrix n m ℝ} {η_z : ℝ} {M : k → Matrix m m ℝ} : IsLoneGainStateFeasible A C V η_z M ↔
       0 < η_z ∧ ∀ i : k, IsOffDiagNonneg (M i) ∧ A i * V = V * M i ∧
-        -η_z • loneOutputVertexNorms C V = (M i)ᵀ *ᵥ 1 := Iff.rfl
+        -η_z • loneOutputVertexNorms C V = (M i)ᵀ *ᵥ 1 := by exact Iff.rfl
 section StateProjections
 variable {A : k → Matrix n n ℝ} {C : Matrix n_z n ℝ} {V : Matrix n m ℝ} {η_z : ℝ}
   {M : k → Matrix m m ℝ}
@@ -331,17 +331,17 @@ theorem IsLoneGainStateFeasible.neg_smul_eq (h : IsLoneGainStateFeasible A C V �
     -η_z • loneOutputVertexNorms C V = (M i)ᵀ *ᵥ 1 := (h.2 i).2.2
 end StateProjections
 /-- Combined feasibility predicate for the polyhedral incremental `ℒ₁` gain optimization problem. -/
-def IsLoneGainFeasible (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
+@[expose] def IsLoneGainFeasible (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (V : Matrix n m ℝ) (η_w η_z : ℝ) (P : Matrix m (n_w ⊕ n_w) ℝ) (M : k → Matrix m m ℝ) : Prop :=
   IsLoneGainInputFeasible B V η_w P ∧ IsLoneGainStateFeasible A C V η_z M
 theorem isLoneGainFeasible_def (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (V : Matrix n m ℝ) (η_w η_z : ℝ) (P : Matrix m (n_w ⊕ n_w) ℝ) (M : k → Matrix m m ℝ) :
     IsLoneGainFeasible A B C V η_w η_z P M =
-      (IsLoneGainInputFeasible B V η_w P ∧ IsLoneGainStateFeasible A C V η_z M) := rfl
-@[simp, grind =] theorem isLoneGainFeasible_iff {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ}
+      (IsLoneGainInputFeasible B V η_w P ∧ IsLoneGainStateFeasible A C V η_z M) := by rfl
+@[grind =] theorem isLoneGainFeasible_iff {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {V : Matrix n m ℝ} {η_w η_z : ℝ} {P : Matrix m (n_w ⊕ n_w) ℝ}
     {M : k → Matrix m m ℝ} : IsLoneGainFeasible A B C V η_w η_z P M ↔
-      IsLoneGainInputFeasible B V η_w P ∧ IsLoneGainStateFeasible A C V η_z M := Iff.rfl
+      IsLoneGainInputFeasible B V η_w P ∧ IsLoneGainStateFeasible A C V η_z M := by exact Iff.rfl
 section FeasibleProjections
 variable {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ} {C : Matrix n_z n ℝ} {V : Matrix n m ℝ}
   {η_w η_z : ℝ} {P : Matrix m (n_w ⊕ n_w) ℝ} {M : k → Matrix m m ℝ}
@@ -521,17 +521,17 @@ end LoneMainTheorems
 section LinftyOutputDefs
 variable {n n_z m : Type*} [Fintype m]
 /-- Output feasibility condition for polyhedral incremental `ℒ_∞` gain estimation. -/
-def IsLinftyGainOutputFeasible (C : Matrix n_z n ℝ) (H : Matrix m n ℝ) (η_z : ℝ)
+@[expose] def IsLinftyGainOutputFeasible (C : Matrix n_z n ℝ) (H : Matrix m n ℝ) (η_z : ℝ)
     (P : Matrix (n_z ⊕ n_z) m ℝ) : Prop :=
   IsEntrywiseNonneg P ∧ vStack C (-C) = P * H ∧ η_z • (1 : n_z ⊕ n_z → ℝ) = P *ᵥ 1
 theorem isLinftyGainOutputFeasible_def (C : Matrix n_z n ℝ) (H : Matrix m n ℝ) (η_z : ℝ)
     (P : Matrix (n_z ⊕ n_z) m ℝ) : IsLinftyGainOutputFeasible C H η_z P =
       (IsEntrywiseNonneg P ∧ vStack C (-C) = P * H ∧
-        η_z • (1 : n_z ⊕ n_z → ℝ) = P *ᵥ 1) := rfl
-@[simp, grind =] theorem isLinftyGainOutputFeasible_iff {C : Matrix n_z n ℝ} {H : Matrix m n ℝ}
+        η_z • (1 : n_z ⊕ n_z → ℝ) = P *ᵥ 1) := by rfl
+@[grind =] theorem isLinftyGainOutputFeasible_iff {C : Matrix n_z n ℝ} {H : Matrix m n ℝ}
     {η_z : ℝ} {P : Matrix (n_z ⊕ n_z) m ℝ} : IsLinftyGainOutputFeasible C H η_z P ↔
       IsEntrywiseNonneg P ∧ vStack C (-C) = P * H ∧
-        η_z • (1 : n_z ⊕ n_z → ℝ) = P *ᵥ 1 := Iff.rfl
+        η_z • (1 : n_z ⊕ n_z → ℝ) = P *ᵥ 1 := by exact Iff.rfl
 section OutputProjections
 variable {C : Matrix n_z n ℝ} {H : Matrix m n ℝ} {η_z : ℝ} {P : Matrix (n_z ⊕ n_z) m ℝ}
 theorem IsLinftyGainOutputFeasible.nonneg (h : IsLinftyGainOutputFeasible C H η_z P) :
@@ -552,17 +552,18 @@ end LinftyOutputDefs
 section LinftyStateAndFeasibleDefs
 variable {n n_w n_z m k : Type*} [Fintype n] [Fintype n_w] [Fintype m]
 /-- State-input feasibility condition for polyhedral incremental `ℒ_∞` gain estimation. -/
+@[expose]
 def IsLinftyGainStateFeasible (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (H : Matrix m n ℝ)
     (η_w : ℝ) (M : k → Matrix m m ℝ) : Prop := 0 < η_w ∧ ∀ i : k, IsOffDiagNonneg (M i) ∧
   H * A i = M i * H ∧ -η_w • linftyInputFacetNorms B H = M i *ᵥ 1
 theorem isLinftyGainStateFeasible_def (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ)
     (H : Matrix m n ℝ) (η_w : ℝ) (M : k → Matrix m m ℝ) : IsLinftyGainStateFeasible A B H η_w M =
       (0 < η_w ∧ ∀ i : k, IsOffDiagNonneg (M i) ∧ H * A i = M i * H ∧
-        -η_w • linftyInputFacetNorms B H = M i *ᵥ 1) := rfl
-@[simp, grind =] theorem isLinftyGainStateFeasible_iff {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ}
+        -η_w • linftyInputFacetNorms B H = M i *ᵥ 1) := by rfl
+@[grind =] theorem isLinftyGainStateFeasible_iff {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ}
     {H : Matrix m n ℝ} {η_w : ℝ} {M : k → Matrix m m ℝ} : IsLinftyGainStateFeasible A B H η_w M ↔
       0 < η_w ∧ ∀ i : k, IsOffDiagNonneg (M i) ∧ H * A i = M i * H ∧
-        -η_w • linftyInputFacetNorms B H = M i *ᵥ 1 := Iff.rfl
+        -η_w • linftyInputFacetNorms B H = M i *ᵥ 1 := by exact Iff.rfl
 section LinftyStateProjections
 variable {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ} {H : Matrix m n ℝ} {η_w : ℝ}
   {M : k → Matrix m m ℝ}
@@ -576,17 +577,18 @@ theorem IsLinftyGainStateFeasible.neg_smul_eq (h : IsLinftyGainStateFeasible A B
     -η_w • linftyInputFacetNorms B H = M i *ᵥ 1 := (h.2 i).2.2
 end LinftyStateProjections
 /-- Combined feasibility predicate for polyhedral incremental `ℒ_∞` gain estimation. -/
-def IsLinftyGainFeasible (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
+@[expose] def IsLinftyGainFeasible (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (H : Matrix m n ℝ) (η_z η_w : ℝ) (P : Matrix (n_z ⊕ n_z) m ℝ) (M : k → Matrix m m ℝ) : Prop :=
   IsLinftyGainStateFeasible A B H η_w M ∧ IsLinftyGainOutputFeasible C H η_z P
 theorem isLinftyGainFeasible_def (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (H : Matrix m n ℝ) (η_z η_w : ℝ) (P : Matrix (n_z ⊕ n_z) m ℝ) (M : k → Matrix m m ℝ) :
     IsLinftyGainFeasible A B C H η_z η_w P M =
-      (IsLinftyGainStateFeasible A B H η_w M ∧ IsLinftyGainOutputFeasible C H η_z P) := rfl
-@[simp, grind =] theorem isLinftyGainFeasible_iff {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ}
+      (IsLinftyGainStateFeasible A B H η_w M ∧ IsLinftyGainOutputFeasible C H η_z P) := by rfl
+@[grind =] theorem isLinftyGainFeasible_iff {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {H : Matrix m n ℝ} {η_z η_w : ℝ} {P : Matrix (n_z ⊕ n_z) m ℝ}
     {M : k → Matrix m m ℝ} : IsLinftyGainFeasible A B C H η_z η_w P M ↔
-      IsLinftyGainStateFeasible A B H η_w M ∧ IsLinftyGainOutputFeasible C H η_z P := Iff.rfl
+      IsLinftyGainStateFeasible A B H η_w M ∧ IsLinftyGainOutputFeasible C H η_z P := by
+  exact Iff.rfl
 section LinftyFeasibleProjections
 variable {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ} {C : Matrix n_z n ℝ} {H : Matrix m n ℝ}
   {η_z η_w : ℝ} {P : Matrix (n_z ⊕ n_z) m ℝ} {M : k → Matrix m m ℝ}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import TauCeti.Analysis.SpecialFunctions.Elliptic.Uniformization
 
 This module formalizes Example 2.3 of Section 2 (lines 610–681) of Lucy E. Barnes and
 Andrew N. W. Hone, *"Similarity reductions of peakon equations: the $b$-family"*
-(`arXiv:2201.00265v1`), constructing the Degasperis–Procesi travelling wave profile $P(Z)$, the
+(`arXiv:2201.00265v5`), constructing the Degasperis–Procesi travelling wave profile $P(Z)$, the
 parametric coordinate $z(Z)$, the Schrödinger wavefunctions $\psi_\pm(Z)$, the quartic hodograph
 ODE, the unit Wronskian, both Schrödinger equations $(\partial_Z^2 + V(Z))\psi_\pm(Z) = 0$, the
 $Z \to 0$ potential matching identity, and a joint non-vacuity witness on `PeriodPair.lemniscatic`.
@@ -44,7 +44,7 @@ $Z \to 0$ potential matching identity, and a joint non-vacuity witness on `Perio
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.00265v1`, Section 2, Example 2.3,
+* `main.tex` (`arXiv:2201.00265v5`, Section 2, Example 2.3,
   lines 610–681):
   - Eq.  (line 613) and  (line 619): `dpWeierstrassP`,
     `deriv_dpWeierstrassP_sq_eq`.

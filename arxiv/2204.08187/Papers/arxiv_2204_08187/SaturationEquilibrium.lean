@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Bai, Saurabh Amin, Xudong Wang, Li
    Jin, "Securing Signal-free Intersections against Strategic Jamming Attacks: A Macroscopic
-   Approach", arXiv:2204.08187, https://arxiv.org/abs/2204.08187v1. Original paper copyright (c)
+   Approach", arXiv:2204.08187, https://arxiv.org/abs/2204.08187v2. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -71,7 +71,7 @@ saturation capacity $f \in [0, \bar{f}]$:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.08187v1`):
+Anchored to `main.tex` (`arXiv:2204.08187v2`):
 
 - Section III-B, Proof of Theorem 1 (lines 299–304): `minStableSaturation` through
   `operatorSaturationUtility_lt_div_eta_of_le_threshold`.
@@ -83,7 +83,7 @@ Anchored to `main.tex` (`arXiv:2204.08187v1`):
 
 ## Formalization Notes
 
-- In `arXiv:2204.08187v1` Section III-B, Theorem 1 (lines 235–248), Condition (1a) writes peak
+- In `arXiv:2204.08187v2` Section III-B, Theorem 1 (lines 235–248), Condition (1a) writes peak
   stability $(\bar{\lambda} + \mu) r < \mu \bar{f} + \bar{\lambda} \eta \bar{f}$ in solved quotient
   form $\bar{\lambda} < \frac{\mu(r - \bar{f})}{-(r - \eta \bar{f})}$. Dividing by
   $-(r - \eta \bar{f})$ reverses the inequality only when $\eta \bar{f} < r$

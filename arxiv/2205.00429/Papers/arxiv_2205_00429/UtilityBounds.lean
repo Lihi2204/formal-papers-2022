@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Miretti, Renato L. G. Cavalcante,
    Slawomir Stanczak, Martin Schubert, Ronald Boehnke, Wen Xu, "Closed-form max-min power
-   control for some cellular and cell-free massive MIMO networks", arXiv:2205.00429 (v1),
+   control for some cellular and cell-free massive MIMO networks", arXiv:2205.00429 (v2),
    https://arxiv.org/abs/2205.00429. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section II-C (Corollary 1, and
 Remark 3) of Miretti, Cavalcante, Stańczak, Schubert, Böhnke, and Xu
-(`arXiv:2205.00429v1`, `powercontrol_vtc22.tex:278-308`):
+(`arXiv:2205.00429v2`, `powercontrol_vtc22.tex:278-308`):
 
 1. **Unscaled polyhedral monotone norm and transition point**:
    - `Papers.arxiv_2205_00429.unscaledConstraintNorm`: `‖p‖ := max_n a_nᵀ |p|`.
@@ -64,7 +64,7 @@ Remark 3) of Miretti, Cavalcante, Stańczak, Schubert, Böhnke, and Xu
 
 ## Source correspondence
 
-Formalizes Section II-C of `arXiv:2205.00429v1` (`powercontrol_vtc22.tex:278-308`):
+Formalizes Section II-C of `arXiv:2205.00429v2` (`powercontrol_vtc22.tex:278-308`):
 
 * Corollary 1, `\label{eq.tmax}` (`powercontrol_vtc22.tex:280-292`):
   `unscaledConstraintNorm`, `transitionPoint`, `utilityUpperBound`,

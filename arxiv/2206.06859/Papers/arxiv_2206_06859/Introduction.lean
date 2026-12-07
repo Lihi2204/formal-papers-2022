@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,21 +12,21 @@ module
 
 public import PaperLib.Combinatorics.Ramsey.FiniteSums
 public import PaperLib.Computability.TuringDegree.EffectiveHindman
-public import Papers.arxiv_2206_06859.Defs
-public import Papers.arxiv_2206_06859.Delta03Approximations
 public import Papers.arxiv_2206_06859.Delta03Unsolvability
-public import Papers.arxiv_2206_06859.Pi03Approximations
 public import Papers.arxiv_2206_06859.Pi03Priority
 public import Papers.arxiv_2206_06859.Pi03WeakApartness
 public import Papers.arxiv_2206_06859.UnsolvabilityWithoutApartness
 public import TauCeti.Computability.Hierarchy.Basic
 
+import Papers.arxiv_2206_06859.Defs
+import Papers.arxiv_2206_06859.Delta03Approximations
+import Papers.arxiv_2206_06859.Pi03Approximations
 import TauCeti.Computability.Hierarchy.Closure
 
 /-!
 # Introduction: Hindman's Theorem, Reverse-Mathematics Bounds, and Main Results
 
-This module formalizes Section 1 of Yuke Liao's paper (`arXiv:2206.06859v1`,
+This module formalizes Section 1 of Yuke Liao's paper (`arXiv:2206.06859v6`,
 `mypaper_test.tex:80–158`), collecting the background theorems of Hindman and of Blass, Hirst, and
 Simpson, the restricted Hindman theorems $\mathrm{HT}^{\le k}_r$ and $\mathrm{HT}^{\le k}$, the
 paper's main $\Delta^0_2$- and $\Pi^0_3$-unsolvability statements, and joint non-vacuity
@@ -75,19 +75,19 @@ witnesses on concrete infinite sets:
 
 ## Source correspondence
 
-- Theorem 1.1 (`mypaper_test.tex:95–101`, `arXiv:2206.06859v1`): `thm_hindman` (generalizing the
+- Theorem 1.1 (`mypaper_test.tex:95–101`, `arXiv:2206.06859v6`): `thm_hindman` (generalizing the
   printed `r ≥ 2` restriction to all `r : ℕ`).
-- Theorem 1.2(1) (`mypaper_test.tex:110–111`, `arXiv:2206.06859v1`): `thm_bhs_upper`,
+- Theorem 1.2(1) (`mypaper_test.tex:110–111`, `arXiv:2206.06859v6`): `thm_bhs_upper`,
   `thm_bhs_upper_computable`.
-- Theorem 1.2(2) (`mypaper_test.tex:113`, `arXiv:2206.06859v1`): `thm_bhs_lower`,
+- Theorem 1.2(2) (`mypaper_test.tex:113`, `arXiv:2206.06859v6`): `thm_bhs_lower`,
   `thm_bhs_lower_relativized`.
-- Theorem 1.3 (`mypaper_test.tex:121–123`, `arXiv:2206.06859v1`):
+- Theorem 1.3 (`mypaper_test.tex:121–123`, `arXiv:2206.06859v6`):
   `lem_ch1s1_improvement`.
-- Theorem 1.4 (`mypaper_test.tex:129–131`, `arXiv:2206.06859v1`): `thm_pi03_unsolvability`.
-- Theorem 1.5 (`mypaper_test.tex:136–141`, `arXiv:2206.06859v1`): `thm_restricted_hindman_r_k`.
-- Theorem 1.6 (`mypaper_test.tex:152–154`, `arXiv:2206.06859v1`): `thm_restricted_hindman_k`
+- Theorem 1.4 (`mypaper_test.tex:129–131`, `arXiv:2206.06859v6`): `thm_pi03_unsolvability`.
+- Theorem 1.5 (`mypaper_test.tex:136–141`, `arXiv:2206.06859v6`): `thm_restricted_hindman_r_k`.
+- Theorem 1.6 (`mypaper_test.tex:152–154`, `arXiv:2206.06859v6`): `thm_restricted_hindman_k`
   (stated for any finite palette `κ`, covering `Fin r` for all `r ≥ 2`).
-- Section 1 paper roadmap (`mypaper_test.tex:157`, `arXiv:2206.06859v1`): Sections 2, 3, and 4 are
+- Section 1 paper roadmap (`mypaper_test.tex:157`, `arXiv:2206.06859v6`): Sections 2, 3, and 4 are
   formalized in `Delta03Unsolvability`, `Pi03WeakApartness`, and `UnsolvabilityWithoutApartness`.
 -/
 

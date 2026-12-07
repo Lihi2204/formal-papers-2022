@@ -1,13 +1,15 @@
-# Realization of Zero-Divisor Graphs of Finite Commutative Rings as Threshold Graphs (`arXiv:2203.14217v1`)
+# Realization of Zero-Divisor Graphs of Finite Commutative Rings as Threshold Graphs (`arXiv:2203.14217v2`)
 
-Formalization in Lean 4 of Rameez Raja and Samir Ahmad Wagay, *Realization of zero-divisor graphs of finite commutative rings as threshold graphs* (`arXiv:2203.14217v1`, submitted `2022-03-27`, compiled TeX source `Realization__Revised_.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Rameez Raja and Samir Ahmad Wagay, *Realization of zero-divisor graphs of finite commutative rings as threshold graphs* (`arXiv:2203.14217v2`, submitted `2022-03-27`, compiled TeX source `Realization__Revised_.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Realization of zero-divisor graphs of finite commutative rings as threshold graphs*
 - **Author(s)**: Rameez Raja, Samir Ahmad Wagay
 - **Copyright**: Copyright © 2022 Rameez Raja, Samir Ahmad Wagay (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.14217 (`arXiv:2203.14217v1`, submitted `2022-03-27`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2203.14217 (`arXiv:2203.14217v2`, submitted `2022-03-27`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,9 +59,9 @@ Three claims in `Realization__Revised_.tex` admit finite counterexamples under t
 
 See [Formalization Notes](#formalization-notes) for mathematical details.
 
-### Formalization Errata: `arXiv:2203.14217v1`
+### Formalization Errata: `arXiv:2203.14217v2`
 
-This document records the statement discrepancies encountered while formalizing Rameez Raja and Samir Ahmad Wagay, *Realization of zero-divisor graphs of finite commutative rings as threshold graphs* (`arXiv:2203.14217v1`, initial submission `2022-03-27`, compiled source `Realization__Revised_.tex`). Each entry below is supported by a compiling disproof under the paper's standing assumptions and a proved sharp repair under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This document records the statement discrepancies encountered while formalizing Rameez Raja and Samir Ahmad Wagay, *Realization of zero-divisor graphs of finite commutative rings as threshold graphs* (`arXiv:2203.14217v2`, initial submission `2022-03-27`, compiled source `Realization__Revised_.tex`). Each entry below is supported by a compiling disproof under the paper's standing assumptions and a proved sharp repair under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 

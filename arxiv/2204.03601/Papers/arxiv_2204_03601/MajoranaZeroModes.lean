@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Rogerson, Frank Pollmann, Ananda Roy,
-   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v1),
+   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v3),
    https://arxiv.org/abs/2204.03601, DOI: https://doi.org/10.1007/JHEP06(2022)165. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the Jordan–Wigner Majorana fermion representation, quadratic spin–Majorana
 identities, fermionic defect Hamiltonians, and localized and delocalized Majorana zero modes of the
 duality-defect Ising chain from Section 2 (`sec:defects`) of Rogerson, Pollmann, and Roy,
-*Entanglement entropy and negativity in the Ising model with defects* (`arXiv:2204.03601v1`).
+*Entanglement entropy and negativity in the Ising model with defects* (`arXiv:2204.03601v3`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thang Pham, Steven Senger, Dung The Tran,
-   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v1),
+   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v3),
    https://arxiv.org/abs/2203.10423. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # Errata Counterexamples and Joint-Satisfiability Witnesses
 
 This module provides compiling counterexamples on genuine carriers for the source omissions in
-Lemma 2.5 and Theorem 4.1 of Pham–Senger–Tran (`arXiv:2203.10423v1`), together with explicit
+Lemma 2.5 and Theorem 4.1 of Pham–Senger–Tran (`arXiv:2203.10423v3`), together with explicit
 joint-satisfiability non-vacuity witnesses for all main theorems over $\mathbb{R}^2$,
 $(\mathbb{Z}/p\mathbb{Z})^2$ (in both the strict medium-size and large-size regimes), finite
 fields of odd characteristic, and $\mathbb{C}^2$ (with genuine isotropic lines).
@@ -62,7 +62,7 @@ fields of odd characteristic, and $\mathbb{C}^2$ (with genuine isotropic lines).
 
 ## Source correspondence
 
-- `arXiv:2203.10423v1` (`main.tex`):
+- `arXiv:2203.10423v3` (`main.tex`):
   - Lemma 2.5 (`\label{arbi}`, lines 232–255) and Theorem 4.1 (`\label{techArbi}`, lines
     320–322): counterexamples in Part 1.
   - Theorems 1.1 (`\label{O-T}`), 1.2 (`\label{tree0}`), 1.3 (`\label{tree1}`), 3.1

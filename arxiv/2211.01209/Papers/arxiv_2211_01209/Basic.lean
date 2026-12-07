@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mason R. Calbert, Ryan E. Dougherty, "Upper
-   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v1),
-   https://arxiv.org/abs/2211.01209v1. Original paper copyright (c) 2022 the author(s), licensed
+   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v2),
+   https://arxiv.org/abs/2211.01209v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -105,7 +105,7 @@ structure and binomial coverage laws for covering arrays of arbitrary index $\la
 
 ## Source correspondence
 
-Source file: `ex_article.tex` (`arXiv:2211.01209v1`):
+Source file: `ex_article.tex` (`arXiv:2211.01209v2`):
 - Section 1 (Introduction, lines 88–120): `Interaction`, `card_interaction`,
   `interactionEquivFinsetPairs`, `RowCovers`, `coverageCount`, `IsExactlyCovered`, `IsCovered`,
   `IsCoveringArray`, `isCoveringArray_iff_forall_interaction`, `coveringArrayNumber`,

@@ -34,7 +34,9 @@ merit and line-search criteria, and Algorithm 1 trajectory validity semantics fr
   `Papers.«arxiv-2204.09631».isUpperC2OnBox_of_isWeaklyConcave`,
   `Papers.«arxiv-2204.09631».BoxEqProblem.HasBoundedConstraintHessian`,
   `Papers.«arxiv-2204.09631».BoxEqProblem.exists_hasBoundedConstraintHessian_of_contDiff`,
-  `Papers.«arxiv-2204.09631».BoxEqProblem.HasBoundedConstraintHessian.abs_c_add_smul_sub_le`.
+  `Papers.«arxiv-2204.09631».BoxEqProblem.HasBoundedConstraintHessian.abs_c_add_smul_sub_le`,
+  `Papers.«arxiv-2204.09631».BoxEqProblem.abs_c_add_smul_sub_le_of_lipschitzOn_fderiv`,
+  `Papers.«arxiv-2204.09631».exists_feasible_hessian_bound_zero_not_taylor`.
 - **Quadratic bundle model, subproblem, and KKT equivalence**:
   `Papers.«arxiv-2204.09631».bundleQuadModelX`, `Papers.«arxiv-2204.09631».bundleQuadModel`,
   `Papers.«arxiv-2204.09631».IsBundleSubproblemFeasible`,
@@ -60,17 +62,13 @@ merit and line-search criteria, and Algorithm 1 trajectory validity semantics fr
 ## Source correspondence
 
 Anchored to `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` (under standard Lean axioms):
-`\label{assp:upperC2}`, `\label{assp:boundedHc}`, `\eqref{eqn:opt-rc-appx-x}`,
-`\eqref{eqn:opt-rc-appx}`, `\eqref{eqn:opt-ms-simp-bundle}`,
-`\eqref{eqn:opt-ms-simp-bundle-merit}`, `\eqref{def:pd}`, `\eqref{eqn:decrease-ratio-1}`,
-`\eqref{def:pd2}`, `\eqref{eqn:decrease-ratio-beta}`, `\eqref{eqn:simp-bundle-KKT}`,
-`\eqref{eqn:simp-bundle-KKT-bound}`, `\eqref{eqn:line-search-cond}`,
-`\eqref{eqn:line-search-cond-alt}`, `\label{alg:simp-bundle}`, `\eqref{alg:finite-steps}`,
-`\label{lem:line-search-alt}`.
+Assumption 3.1, Assumption 3.2, Eq. (3.1), Eq. (3.2), Eq. (3.3), Eq. (3.4), Eq. (3.5),
+Eq. (3.6), Eq. (3.7), Eq. (3.8), Eq. (3.9), Eq. (3.10), Eq. (3.11), Eq. (3.12), Algorithm 1,
+Eq. (3.13), and Lemma 3.5.
 
 ## Formalization note
 
-In `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` (`\label{assp:boundedHc}`, lines 14–16)
+In `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` (Assumption 3.2, lines 14–16)
 writes $\frac{1}{2}\lvert x^T \nabla^2 c_j(x) x\rvert \le H_u^c \|x\|^2$ for feasible $x$, while
 the surrounding prose (lines 13 and 17: *"uniform boundedness on the Hessian of the constraints"*
 and Lipschitz continuous derivative) and the line-search proofs (lines 408 and 1318) use the
@@ -79,7 +77,7 @@ $\frac{1}{2}\lvert d^T \nabla^2 c_j(z) d\rvert \le H_u^c \|d\|^2$ across all $z 
 and $d \in \mathbb{R}^n$, which is formalized by `BoxEqProblem.HasBoundedConstraintHessian`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology BigOperators Gradient InnerProductSpace ContDiff NNReal
@@ -122,9 +120,9 @@ theorem isUpperC2OnBox_def {n : ℕ} (xUpper : EuclideanSpace ℝ (Fin n)) (C : 
         (∀ x ∈ zeroBox xUpper, VariationalAnalysis.IsLocallyLipschitzWithAt (L : ℝ) r x) ∧
         ∀ x ∈ zeroBox xUpper, ∀ y ∈ zeroBox xUpper,
           ∀ g ∈ VariationalAnalysis.clarkeGradSubdiff r x,
-            r y - r x - ⟪g, y - x⟫_ℝ ≤ C * ‖y - x‖ ^ 2) := rfl
+            r y - r x - ⟪g, y - x⟫_ℝ ≤ C * ‖y - x‖ ^ 2) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isUpperC2OnBox_iff {n : ℕ} (xUpper : EuclideanSpace ℝ (Fin n)) (C : ℝ) (L : NNReal)
     (r : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsUpperC2OnBox xUpper C L r ↔
@@ -182,9 +180,9 @@ theorem BoxEqProblem.hasBoundedConstraintHessian_def {n m : ℕ} (P : BoxEqProbl
         (∀ j : Fin m, Differentiable ℝ (fun x ↦ P.c x j)) ∧
         (∀ j : Fin m, Differentiable ℝ (fderiv ℝ (fun x ↦ P.c x j))) ∧
         ∀ j : Fin m, ∀ z ∈ zeroBox P.xUpper, ∀ d : EuclideanSpace ℝ (Fin n),
-          (1 / 2 : ℝ) * |fderiv ℝ (fderiv ℝ (fun x ↦ P.c x j)) z d d| ≤ Hc * ‖d‖ ^ 2) := rfl
+          (1 / 2 : ℝ) * |fderiv ℝ (fderiv ℝ (fun x ↦ P.c x j)) z d d| ≤ Hc * ‖d‖ ^ 2) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem BoxEqProblem.hasBoundedConstraintHessian_iff {n m : ℕ} (P : BoxEqProblem n m) (Hc : ℝ) :
     P.HasBoundedConstraintHessian Hc ↔
       0 ≤ Hc ∧
@@ -336,6 +334,166 @@ theorem BoxEqProblem.HasBoundedConstraintHessian.abs_c_add_smul_sub_le {n m : �
   change |P.c (x + β • d) j - (P.c x j + β * φ' 0)| ≤ β ^ 2 * Hc * ‖d‖ ^ 2
   simpa [rem, φ, B, hφ0] using hle_rem
 
+/-- Relaxed second-order Taylor remainder under `C^{1+}` (differentiable constraints with
+`(2 * Hc)`-Lipschitz Fréchet derivative on `zeroBox P.xUpper`), formalizing the prose remark in
+`Algorithm2.tex:17`. -/
+theorem BoxEqProblem.abs_c_add_smul_sub_le_of_lipschitzOn_fderiv {n m : ℕ}
+    {P : BoxEqProblem n m} {Hc : ℝ} (hHc0 : 0 ≤ Hc)
+    (hdiff : ∀ j : Fin m, Differentiable ℝ (fun x ↦ P.c x j))
+    (hlip : ∀ j : Fin m,
+      LipschitzOnWith (Real.toNNReal (2 * Hc)) (fderiv ℝ (fun x ↦ P.c x j)) (zeroBox P.xUpper))
+    {x d : EuclideanSpace ℝ (Fin n)} (hx : x ∈ zeroBox P.xUpper) (hxd : x + d ∈ zeroBox P.xUpper)
+    {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (j : Fin m) :
+    |P.c (x + β • d) j - (P.c x j + β * ⟪∇ (fun z ↦ P.c z j) x, d⟫_ℝ)| ≤
+      β ^ 2 * Hc * ‖d‖ ^ 2 := by
+  let φ : ℝ → ℝ := fun t ↦ P.c (x + t • d) j
+  let φ' : ℝ → ℝ := fun t ↦ fderiv ℝ (fun z ↦ P.c z j) (x + t • d) d
+  have hline : ∀ t : ℝ, HasDerivAt (fun s : ℝ ↦ x + s • d) d t := fun t ↦ by
+    simpa using ((hasDerivAt_id t).smul_const d).const_add x
+  have hφ_deriv : ∀ t : ℝ, HasDerivAt φ (φ' t) t := fun t ↦ by
+    change HasDerivAt ((fun z ↦ P.c z j) ∘ fun s ↦ x + s • d) _ t
+    exact (hdiff j (x + t • d)).hasFDerivAt.comp_hasDerivAt t (hline t)
+  have hseg : ∀ t ∈ Set.Icc 0 β, x + t • d ∈ zeroBox P.xUpper := fun t ht ↦ by
+    have ht1 : t ≤ 1 := ht.2.trans hβ1
+    have hcombo : (1 - t) • x + t • (x + d) = x + t • d := by
+      rw [sub_smul, one_smul, smul_add]; abel
+    rw [← hcombo]
+    exact convex_zeroBox P.xUpper hx hxd (sub_nonneg.2 ht1) ht.1 (sub_add_cancel 1 t)
+  have hinner_eq : ⟪∇ (fun z ↦ P.c z j) x, d⟫_ℝ = φ' 0 := by
+    have hgrad : InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))
+        (∇ (fun z ↦ P.c z j) x) = fderiv ℝ (fun z ↦ P.c z j) x :=
+      toDual_gradient_eq_fderiv' (hdiff j x)
+    have hval := congr_arg (fun L : StrongDual ℝ (EuclideanSpace ℝ (Fin n)) ↦ L d) hgrad
+    change ⟪∇ (fun z ↦ P.c z j) x, d⟫_ℝ = fderiv ℝ (fun z ↦ P.c z j) x d at hval
+    rw [hval]
+    change fderiv ℝ (fun z ↦ P.c z j) x d = fderiv ℝ (fun z ↦ P.c z j) (x + (0 : ℝ) • d) d
+    rw [zero_smul, add_zero]
+  rw [hinner_eq]
+  rcases eq_or_lt_of_le hβ0 with rfl | hβ_pos
+  · simp
+  have hφ'_diff_bound : ∀ t ∈ Set.Icc 0 β, |φ' t - φ' 0| ≤ 2 * Hc * ‖d‖ ^ 2 * t := fun t ht ↦ by
+    have hdist := (hlip j).dist_le_mul (x + t • d) (hseg t ht) x hx
+    rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ (by positivity),
+      show x + t • d - x = t • d by abel, norm_smul, Real.norm_of_nonneg ht.1] at hdist
+    have hsub : φ' t - φ' 0 =
+        (fderiv ℝ (fun z ↦ P.c z j) (x + t • d) - fderiv ℝ (fun z ↦ P.c z j) x) d := by
+      simp [φ', zero_smul, add_zero]
+    rw [hsub]
+    calc |(fderiv ℝ (fun z ↦ P.c z j) (x + t • d) - fderiv ℝ (fun z ↦ P.c z j) x) d|
+        = ‖(fderiv ℝ (fun z ↦ P.c z j) (x + t • d) - fderiv ℝ (fun z ↦ P.c z j) x) d‖ :=
+          (Real.norm_eq_abs _).symm
+      _ ≤ ‖fderiv ℝ (fun z ↦ P.c z j) (x + t • d) - fderiv ℝ (fun z ↦ P.c z j) x‖ * ‖d‖ :=
+          ContinuousLinearMap.le_opNorm _ _
+      _ ≤ (2 * Hc * (t * ‖d‖)) * ‖d‖ :=
+          mul_le_mul_of_nonneg_right hdist (norm_nonneg d)
+      _ = 2 * Hc * ‖d‖ ^ 2 * t := by ring
+  let rem : ℝ → ℝ := fun t ↦ φ t - (φ 0 + t * φ' 0)
+  let B : ℝ → ℝ := fun t ↦ t ^ 2 * Hc * ‖d‖ ^ 2
+  have hrem_deriv : ∀ t : ℝ, HasDerivAt rem (φ' t - φ' 0) t := fun t ↦ by
+    have hlin : HasDerivAt (fun s : ℝ ↦ φ 0 + s * φ' 0) (φ' 0) t := by
+      simpa using ((hasDerivAt_id t).mul_const (φ' 0)).const_add (φ 0)
+    exact (hφ_deriv t).sub hlin
+  have hB_deriv : ∀ t : ℝ, HasDerivAt B (2 * Hc * ‖d‖ ^ 2 * t) t := fun t ↦ by
+    have hsq : HasDerivAt (fun s : ℝ ↦ s ^ 2) (2 * t) t := by simpa using hasDerivAt_pow 2 t
+    convert (hsq.mul_const Hc).mul_const (‖d‖ ^ 2) using 1
+    ring
+  have hmono_sub : MonotoneOn (fun t ↦ B t - rem t) (Set.Icc 0 β) :=
+    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 β)
+      (fun t _ ↦ ((hB_deriv t).sub (hrem_deriv t)).continuousAt.continuousWithinAt)
+      (fun t _ ↦ ((hB_deriv t).sub (hrem_deriv t)).hasDerivWithinAt)
+      fun t ht ↦ by linarith [(abs_le.1 (hφ'_diff_bound t (interior_subset ht))).2]
+  have hmono_add : MonotoneOn (fun t ↦ B t + rem t) (Set.Icc 0 β) :=
+    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 β)
+      (fun t _ ↦ ((hB_deriv t).add (hrem_deriv t)).continuousAt.continuousWithinAt)
+      (fun t _ ↦ ((hB_deriv t).add (hrem_deriv t)).hasDerivWithinAt)
+      fun t ht ↦ by linarith [(abs_le.1 (hφ'_diff_bound t (interior_subset ht))).1]
+  have h1 := hmono_sub (left_mem_Icc.mpr hβ_pos.le) (right_mem_Icc.mpr hβ_pos.le) hβ_pos.le
+  have h2 := hmono_add (left_mem_Icc.mpr hβ_pos.le) (right_mem_Icc.mpr hβ_pos.le) hβ_pos.le
+  have hB0 : B 0 = 0 := by simp [B]
+  have hrem0 : rem 0 = 0 := by simp [rem]
+  change B 0 - rem 0 ≤ B β - rem β at h1
+  change B 0 + rem 0 ≤ B β + rem β at h2
+  rw [hB0, hrem0] at h1 h2
+  have hφ0 : φ 0 = P.c x j := by simp [φ]
+  have hle_rem : |rem β| ≤ B β := abs_le.2 ⟨by linarith, by linarith⟩
+  change |P.c (x + β • d) j - (P.c x j + β * φ' 0)| ≤ β ^ 2 * Hc * ‖d‖ ^ 2
+  simpa [rem, φ, B, hφ0] using hle_rem
+
+/-- Counterexample showing that the literal feasible-point quadratic-form bound of
+`Algorithm2.tex:14-16` does not imply `BoxEqProblem.HasBoundedConstraintHessian` or the
+second-order Taylor remainder bound used in Lemma 3.4 and Lemma 3.12: on `[0, 1]` with
+`c_0(x) = x_0 + x_0^2`, the unique feasible point is `0`, so the feasible-point Hessian bound
+holds with `Hc = 0`, yet `HasBoundedConstraintHessian 0` and the Taylor remainder bound fail at
+`x = 1`, `d = -2 / 3`, `β = 1`. -/
+theorem exists_feasible_hessian_bound_zero_not_taylor :
+    ∃ (P : BoxEqProblem 1 1) (x d : EuclideanSpace ℝ (Fin 1)),
+      (∀ j : Fin 1, ContDiff ℝ 2 (fun z ↦ P.c z j)) ∧
+      (∀ j : Fin 1, ∀ z ∈ P.feasibleSet,
+        (1 / 2 : ℝ) * |fderiv ℝ (fderiv ℝ (fun w ↦ P.c w j)) z z z| ≤ 0 * ‖z‖ ^ 2) ∧
+      ¬ P.HasBoundedConstraintHessian 0 ∧
+      x ∈ zeroBox P.xUpper ∧
+      x + d ∈ zeroBox P.xUpper ∧
+      (∀ j : Fin 1, P.c x j + ⟪∇ (fun z ↦ P.c z j) x, d⟫_ℝ = 0) ∧
+      ¬ (|P.c (x + (1 : ℝ) • d) 0 -
+          (P.c x 0 + (1 : ℝ) * ⟪∇ (fun z ↦ P.c z 0) x, d⟫_ℝ)| ≤
+        (1 : ℝ) ^ 2 * 0 * ‖d‖ ^ 2) := by
+  let P : BoxEqProblem 1 1 :=
+    { r := fun _ ↦ 0
+      c := fun z _ ↦ z 0 + (z 0) ^ 2
+      xUpper := WithLp.toLp 2 ![1] }
+  let x : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+  let d : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![-(2 / 3 : ℝ)]
+  have hx : x ∈ zeroBox P.xUpper := by
+    rw [mem_zeroBox_iff]; intro i; fin_cases i; norm_num [P, x]
+  have hxd : x + d ∈ zeroBox P.xUpper := by
+    rw [mem_zeroBox_iff]; intro i; fin_cases i
+    change 0 ≤ (1 : ℝ) + -(2 / 3) ∧ (1 : ℝ) + -(2 / 3) ≤ 1; norm_num
+  have hgrad_x : ∇ (fun z : EuclideanSpace ℝ (Fin 1) ↦ P.c z 0) x = WithLp.toLp 2 ![3] := by
+    have hL : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 1) ↦ P.c z 0)
+        (innerSL ℝ (WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))) x := by
+      have hp := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).hasFDerivAt (x := x)
+      have hsq : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 1) ↦ (z 0) ^ 2)
+          ((2 * x 0) • (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1))) x := by
+        simpa using hp.pow 2
+      refine (hp.add hsq).congr_fderiv ?_
+      ext v
+      have hpv : (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)) v = v 0 := rfl
+      have hx0 : x 0 = 1 := rfl
+      simp only [add_apply, smul_apply, smul_eq_mul, innerSL_apply_apply,
+        EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct, Fin.sum_univ_one,
+        Matrix.cons_val_zero]
+      rw [hpv, hx0]
+      change v 0 + 2 * 1 * v 0 = v 0 * (3 : ℝ); ring
+    rw [gradient, hL.fderiv, innerSL_eq_toDual', LinearIsometryEquiv.symm_apply_apply]
+  have hlin : ∀ j : Fin 1, P.c x j + ⟪∇ (fun z ↦ P.c z j) x, d⟫_ℝ = 0 := fun j ↦ by
+    fin_cases j
+    rw [hgrad_x, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_one]
+    have hx0 : x 0 = 1 := rfl
+    have hd0 : d 0 = -(2 / 3 : ℝ) := rfl
+    have h3 : (WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1)) 0 = 3 := rfl
+    change (x 0 + (x 0) ^ 2) + d 0 * star ((WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1)) 0) = 0
+    rw [hx0, hd0, h3, star_trivial]; norm_num
+  have hnot : ¬ (|P.c (x + (1 : ℝ) • d) 0 -
+      (P.c x 0 + (1 : ℝ) * ⟪∇ (fun z ↦ P.c z 0) x, d⟫_ℝ)| ≤
+      (1 : ℝ) ^ 2 * 0 * ‖d‖ ^ 2) := by
+    rw [one_smul, one_mul, hlin 0, sub_zero, mul_zero, zero_mul]
+    have hval : P.c (x + d) 0 = 4 / 9 := by
+      change ((1 : ℝ) + -(2 / 3)) + ((1 : ℝ) + -(2 / 3)) ^ 2 = 4 / 9; norm_num
+    rw [hval]; norm_num
+  refine ⟨P, x, d, fun j ↦ ?_, fun j z hz ↦ ?_,
+    fun hHc0 ↦ hnot (hHc0.abs_c_add_smul_sub_le hx hxd zero_le_one le_rfl 0),
+    hx, hxd, hlin, hnot⟩
+  · have hp : ContDiff ℝ 2 (fun z : EuclideanSpace ℝ (Fin 1) ↦ z 0) :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).contDiff
+    exact hp.add (hp.pow 2)
+  · have hz0 : z = 0 := by
+      rcases ((BoxEqProblem.isFeasible_iff P z).1 (P.mem_feasibleSet_iff.1 hz)) with ⟨hc0, hbox⟩
+      have h0 : z 0 + (z 0) ^ 2 = 0 := congrFun hc0 j
+      have hnn : 0 ≤ z 0 := ((mem_zeroBox_iff.1 hbox) 0).1
+      have hz0_val : z 0 = 0 := by nlinarith
+      ext i; fin_cases i; exact hz0_val
+    subst hz0; simp
+
 end Assumptions
 
 /-! ### 2. Quadratic Bundle Model, Subproblem, KKT Equivalence, and Finite Termination -/
@@ -352,13 +510,13 @@ noncomputable def bundleQuadModelX {n : ℕ} (r : EuclideanSpace ℝ (Fin n) →
 theorem bundleQuadModelX_def {n : ℕ} (r : EuclideanSpace ℝ (Fin n) → ℝ)
     (xk gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     bundleQuadModelX r xk gk αk x =
-      r xk + ⟪gk, x - xk⟫_ℝ + (1 / 2 : ℝ) * αk * ‖x - xk‖ ^ 2 := rfl
+      r xk + ⟪gk, x - xk⟫_ℝ + (1 / 2 : ℝ) * αk * ‖x - xk‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem bundleQuadModelX_apply {n : ℕ} (r : EuclideanSpace ℝ (Fin n) → ℝ)
     (xk gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     bundleQuadModelX r xk gk αk x =
-      r xk + ⟪gk, x - xk⟫_ℝ + (1 / 2 : ℝ) * αk * ‖x - xk‖ ^ 2 := rfl
+      r xk + ⟪gk, x - xk⟫_ℝ + (1 / 2 : ℝ) * αk * ‖x - xk‖ ^ 2 := by rfl
 
 /-- Step-variable quadratic model $\Phi_k(d) = r_k + g_k^T d + \frac{1}{2}\alpha_k \|d\|^2$. -/
 noncomputable def bundleQuadModel {n : ℕ} (rk : ℝ) (gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ)
@@ -368,19 +526,18 @@ noncomputable def bundleQuadModel {n : ℕ} (rk : ℝ) (gk : EuclideanSpace ℝ 
 /-- Definitional unfolding of `bundleQuadModel`. -/
 theorem bundleQuadModel_def {n : ℕ} (rk : ℝ) (gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ)
     (d : EuclideanSpace ℝ (Fin n)) :
-    bundleQuadModel rk gk αk d = rk + ⟪gk, d⟫_ℝ + (1 / 2 : ℝ) * αk * ‖d‖ ^ 2 := rfl
+    bundleQuadModel rk gk αk d = rk + ⟪gk, d⟫_ℝ + (1 / 2 : ℝ) * αk * ‖d‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem bundleQuadModel_apply {n : ℕ} (rk : ℝ) (gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ)
     (d : EuclideanSpace ℝ (Fin n)) :
-    bundleQuadModel rk gk αk d = rk + ⟪gk, d⟫_ℝ + (1 / 2 : ℝ) * αk * ‖d‖ ^ 2 := rfl
+    bundleQuadModel rk gk αk d = rk + ⟪gk, d⟫_ℝ + (1 / 2 : ℝ) * αk * ‖d‖ ^ 2 := by rfl
 
 /-- Reformulation identity `bundleQuadModelX r xk gk αk x = bundleQuadModel (r xk) gk αk (x - xk)`.
 -/
-@[simp]
 theorem bundleQuadModelX_eq_bundleQuadModel {n : ℕ} (r : EuclideanSpace ℝ (Fin n) → ℝ)
     (xk gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
-    bundleQuadModelX r xk gk αk x = bundleQuadModel (r xk) gk αk (x - xk) := rfl
+    bundleQuadModelX r xk gk αk x = bundleQuadModel (r xk) gk αk (x - xk) := by rfl
 
 /-- Exact zero-order model value `bundleQuadModel rk gk αk 0 = rk`. -/
 theorem bundleQuadModel_zero {n : ℕ} (rk : ℝ) (gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) :
@@ -446,9 +603,9 @@ theorem isBundleSubproblemFeasible_def {n m : ℕ} (P : BoxEqProblem n m)
     (xk d : EuclideanSpace ℝ (Fin n)) :
     IsBundleSubproblemFeasible P xk d =
       ((∀ j : Fin m, P.c xk j + ⟪∇ (fun z ↦ P.c z j) xk, d⟫_ℝ = 0) ∧
-        (∀ i : Fin n, -xk i ≤ d i ∧ d i ≤ P.xUpper i - xk i)) := rfl
+        (∀ i : Fin n, -xk i ≤ d i ∧ d i ≤ P.xUpper i - xk i)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isBundleSubproblemFeasible_iff {n m : ℕ} (P : BoxEqProblem n m)
     (xk d : EuclideanSpace ℝ (Fin n)) :
     IsBundleSubproblemFeasible P xk d ↔
@@ -480,9 +637,9 @@ theorem isBundleSubproblemOpt_def {n m : ℕ} (P : BoxEqProblem n m)
     IsBundleSubproblemOpt P xk gk αk dk =
       (IsBundleSubproblemFeasible P xk dk ∧
         ∀ d : EuclideanSpace ℝ (Fin n), IsBundleSubproblemFeasible P xk d →
-          bundleQuadModel (P.r xk) gk αk dk ≤ bundleQuadModel (P.r xk) gk αk d) := rfl
+          bundleQuadModel (P.r xk) gk αk dk ≤ bundleQuadModel (P.r xk) gk αk d) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isBundleSubproblemOpt_iff {n m : ℕ} (P : BoxEqProblem n m)
     (xk gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) (dk : EuclideanSpace ℝ (Fin n)) :
     IsBundleSubproblemOpt P xk gk αk dk ↔
@@ -514,9 +671,9 @@ theorem isBundleSubproblemKKT_def {n m : ℕ} (P : BoxEqProblem n m)
         (∀ i, zetaL i * (dk i - (-xk i)) = 0) ∧
         (∀ j, lam j * (P.c xk j + ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) = 0) ∧
         (∀ i, 0 ≤ zetaL i ∧ 0 ≤ zetaU i ∧ 0 ≤ dk i - (-xk i) ∧ 0 ≤ P.xUpper i - xk i - dk i) ∧
-        (∀ j, P.c xk j + ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ = 0)) := rfl
+        (∀ j, P.c xk j + ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ = 0)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isBundleSubproblemKKT_iff {n m : ℕ} (P : BoxEqProblem n m)
     (xk gk dk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) (lam : Fin m → ℝ)
     (zetaL zetaU : EuclideanSpace ℝ (Fin n)) :
@@ -969,6 +1126,7 @@ theorem isClarkeKKTAt_of_bundleSubproblemKKT_zero {n m : ℕ} {P : BoxEqProblem 
     (hgk : gk ∈ VariationalAnalysis.clarkeGradSubdiff P.r xk)
     (hkkt : IsBundleSubproblemKKT P xk gk 0 αk lam zetaL zetaU) :
     P.IsClarkeKKTAt xk (-lam) zetaL zetaU := by
+  rw [BoxEqProblem.isClarkeKKTAt_iff]
   refine ⟨⟨gk, hgk, ?_⟩, fun i ↦ ?_, fun i ↦ ?_, fun j ↦ ?_, fun j ↦ ?_, fun i ↦ ?_⟩
   · have hstat := hkkt.1
     rw [smul_zero, add_zero] at hstat
@@ -990,6 +1148,7 @@ theorem isClarkeKKTPoint_of_bundleSubproblemOpt_zero {n m : ℕ} {P : BoxEqProbl
     (hopt : IsBundleSubproblemOpt P xk gk αk 0) :
     P.IsClarkeKKTPoint xk := by
   obtain ⟨lam, zetaL, zetaU, hkkt⟩ := exists_isBundleSubproblemKKT_of_isBundleSubproblemOpt hopt
+  rw [BoxEqProblem.isClarkeKKTPoint_iff]
   exact ⟨-lam, zetaL, zetaU, isClarkeKKTAt_of_bundleSubproblemKKT_zero hgk hkkt⟩
 
 end BundleSubproblem
@@ -1001,17 +1160,17 @@ section MeritAndTrajectory
 /-- Exact $\ell_1$ merit function $\phi_{1,\theta}(x) = r(x) + \theta \|c(x)\|_1$. -/
 noncomputable def bundleL1Merit {n m : ℕ} (P : BoxEqProblem n m) (θ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  P.r x + θ * Matrix.vecL1Norm (P.c x)
+  P.r x + θ * PaperLib.Matrix.vecL1Norm (P.c x)
 
 /-- Definitional unfolding of `bundleL1Merit`. -/
 theorem bundleL1Merit_def {n m : ℕ} (P : BoxEqProblem n m) (θ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
-    bundleL1Merit P θ x = P.r x + θ * Matrix.vecL1Norm (P.c x) := rfl
+    bundleL1Merit P θ x = P.r x + θ * PaperLib.Matrix.vecL1Norm (P.c x) := by rfl
 
 @[simp, grind =]
 theorem bundleL1Merit_apply {n m : ℕ} (P : BoxEqProblem n m) (θ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
-    bundleL1Merit P θ x = P.r x + θ * Matrix.vecL1Norm (P.c x) := rfl
+    bundleL1Merit P θ x = P.r x + θ * PaperLib.Matrix.vecL1Norm (P.c x) := by rfl
 
 /-- Predicted objective change $\delta_k = \Phi_k(0) - \Phi_k(d_k)$ at trial step `dk`. -/
 noncomputable def bundlePredChange {n : ℕ} (gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ)
@@ -1021,12 +1180,12 @@ noncomputable def bundlePredChange {n : ℕ} (gk : EuclideanSpace ℝ (Fin n)) (
 /-- Definitional unfolding of `bundlePredChange`. -/
 theorem bundlePredChange_def {n : ℕ} (gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ)
     (dk : EuclideanSpace ℝ (Fin n)) :
-    bundlePredChange gk αk dk = -⟪gk, dk⟫_ℝ - (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 := rfl
+    bundlePredChange gk αk dk = -⟪gk, dk⟫_ℝ - (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem bundlePredChange_apply {n : ℕ} (gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ)
     (dk : EuclideanSpace ℝ (Fin n)) :
-    bundlePredChange gk αk dk = -⟪gk, dk⟫_ℝ - (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 := rfl
+    bundlePredChange gk αk dk = -⟪gk, dk⟫_ℝ - (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 := by rfl
 
 /-- Model difference identity
 `bundleQuadModel rk gk αk 0 - bundleQuadModel rk gk αk dk = bundlePredChange gk αk dk`. -/
@@ -1043,7 +1202,7 @@ noncomputable def bundleStepPredChange {n : ℕ} (gk : EuclideanSpace ℝ (Fin n
 /-- Definitional unfolding of `bundleStepPredChange`. -/
 theorem bundleStepPredChange_def {n : ℕ} (gk : EuclideanSpace ℝ (Fin n)) (αk βk : ℝ)
     (dk : EuclideanSpace ℝ (Fin n)) :
-    bundleStepPredChange gk αk βk dk = bundlePredChange gk αk (βk • dk) := rfl
+    bundleStepPredChange gk αk βk dk = bundlePredChange gk αk (βk • dk) := by rfl
 
 /-- Closed-form expression for `bundleStepPredChange` when `0 ≤ βk`. -/
 theorem bundleStepPredChange_eq_of_nonneg {n : ℕ} (gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ)
@@ -1065,7 +1224,7 @@ theorem bundleRatio_def {n : ℕ} (r : EuclideanSpace ℝ (Fin n) → ℝ)
     (xk gk dk : EuclideanSpace ℝ (Fin n)) (αk ηlp ηlm : ℝ) :
     bundleRatio r xk gk dk αk ηlp ηlm =
       (let δ := bundlePredChange gk αk dk
-       if 0 ≤ δ then r xk - r (xk + dk) - ηlp * δ else r xk - r (xk + dk) - ηlm * δ) := rfl
+       if 0 ≤ δ then r xk - r (xk + dk) - ηlp * δ else r xk - r (xk + dk) - ηlm * δ) := by rfl
 
 /-- Damped serious-step objective acceptance margin $\rho_k^{\beta}$. -/
 noncomputable def bundleStepRatio {n : ℕ} (r : EuclideanSpace ℝ (Fin n) → ℝ)
@@ -1080,57 +1239,57 @@ theorem bundleStepRatio_def {n : ℕ} (r : EuclideanSpace ℝ (Fin n) → ℝ)
     bundleStepRatio r xk gk dk αk βk ηgp ηgm =
       (let δβ := bundleStepPredChange gk αk βk dk
        if 0 ≤ δβ then r xk - r (xk + βk • dk) - ηgp * δβ
-       else r xk - r (xk + βk • dk) - ηgm * δβ) := rfl
+       else r xk - r (xk + βk • dk) - ηgm * δβ) := by rfl
 
 /-- Three-branch constraint line-search inequalities for step size `βk` along direction `dk`. -/
 def IsBundleLineSearchStep {n m : ℕ} (P : BoxEqProblem n m)
     (xk dk : EuclideanSpace ℝ (Fin n)) (lam : Fin m → ℝ)
     (θk αk βk ηgp ηgm ηβ : ℝ) : Prop :=
-  (θk * Matrix.vecL1Norm (P.c xk) + βk * (lam ⬝ᵥ P.c xk) ≥
-    θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) ∧
-  (θk * Matrix.vecL1Norm (P.c xk) + ηgp * βk * (lam ⬝ᵥ P.c xk) ≥
-    θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) ∧
-  (θk * Matrix.vecL1Norm (P.c xk) + ηgm * βk * (lam ⬝ᵥ P.c xk) ≥
-    θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2)
+  (θk * PaperLib.Matrix.vecL1Norm (P.c xk) + βk * (lam ⬝ᵥ P.c xk) ≥
+    θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) ∧
+  (θk * PaperLib.Matrix.vecL1Norm (P.c xk) + ηgp * βk * (lam ⬝ᵥ P.c xk) ≥
+    θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) ∧
+  (θk * PaperLib.Matrix.vecL1Norm (P.c xk) + ηgm * βk * (lam ⬝ᵥ P.c xk) ≥
+    θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2)
 
 /-- Definitional unfolding of `IsBundleLineSearchStep`. -/
 theorem isBundleLineSearchStep_def {n m : ℕ} (P : BoxEqProblem n m)
     (xk dk : EuclideanSpace ℝ (Fin n)) (lam : Fin m → ℝ)
     (θk αk βk ηgp ηgm ηβ : ℝ) :
     IsBundleLineSearchStep P xk dk lam θk αk βk ηgp ηgm ηβ =
-      ((θk * Matrix.vecL1Norm (P.c xk) + βk * (lam ⬝ᵥ P.c xk) ≥
-          θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+      ((θk * PaperLib.Matrix.vecL1Norm (P.c xk) + βk * (lam ⬝ᵥ P.c xk) ≥
+          θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
             ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) ∧
-        (θk * Matrix.vecL1Norm (P.c xk) + ηgp * βk * (lam ⬝ᵥ P.c xk) ≥
-          θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+        (θk * PaperLib.Matrix.vecL1Norm (P.c xk) + ηgp * βk * (lam ⬝ᵥ P.c xk) ≥
+          θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
             ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) ∧
-        (θk * Matrix.vecL1Norm (P.c xk) + ηgm * βk * (lam ⬝ᵥ P.c xk) ≥
-          θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) -
-            ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2)) := rfl
+        (θk * PaperLib.Matrix.vecL1Norm (P.c xk) + ηgm * βk * (lam ⬝ᵥ P.c xk) ≥
+          θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+            ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2)) := by rfl
 
 /-- Absolute-value constraint line-search inequality for step size `βk` along direction `dk`. -/
 def IsAltBundleLineSearchStep {n m : ℕ} (P : BoxEqProblem n m)
     (xk dk : EuclideanSpace ℝ (Fin n)) (lam : Fin m → ℝ)
     (θk αk βk ηgm ηβ : ℝ) : Prop :=
-  θk * Matrix.vecL1Norm (P.c xk) - ηgm * βk * |lam ⬝ᵥ P.c xk| ≥
-    θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2
+  θk * PaperLib.Matrix.vecL1Norm (P.c xk) - ηgm * βk * |lam ⬝ᵥ P.c xk| ≥
+    θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2
 
 /-- Definitional unfolding of `IsAltBundleLineSearchStep`. -/
 theorem isAltBundleLineSearchStep_def {n m : ℕ} (P : BoxEqProblem n m)
     (xk dk : EuclideanSpace ℝ (Fin n)) (lam : Fin m → ℝ)
     (θk αk βk ηgm ηβ : ℝ) :
     IsAltBundleLineSearchStep P xk dk lam θk αk βk ηgm ηβ =
-      (θk * Matrix.vecL1Norm (P.c xk) - ηgm * βk * |lam ⬝ᵥ P.c xk| ≥
-        θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) -
-          ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) := rfl
+      (θk * PaperLib.Matrix.vecL1Norm (P.c xk) - ηgm * βk * |lam ⬝ᵥ P.c xk| ≥
+        θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+          ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) := by rfl
 
 @[simp, grind =]
 theorem isAltBundleLineSearchStep_iff {n m : ℕ} (P : BoxEqProblem n m)
     (xk dk : EuclideanSpace ℝ (Fin n)) (lam : Fin m → ℝ)
     (θk αk βk ηgm ηβ : ℝ) :
     IsAltBundleLineSearchStep P xk dk lam θk αk βk ηgm ηβ ↔
-      θk * Matrix.vecL1Norm (P.c xk) - ηgm * βk * |lam ⬝ᵥ P.c xk| ≥
-        θk * Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+      θk * PaperLib.Matrix.vecL1Norm (P.c xk) - ηgm * βk * |lam ⬝ᵥ P.c xk| ≥
+        θk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
           ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2 := Iff.rfl
 
 /-- For `0 ≤ βk` and `0 < ηgp ≤ 1 ≤ ηgm`, the absolute-value line-search inequality
@@ -1282,7 +1441,7 @@ theorem isBundleRun_def {n m : ℕ} (P : BoxEqProblem n m) (cfg : BundleThreshol
               bundleStepRatio P.r (tr.x k) (tr.g k) (tr.d k) (tr.α k) (tr.β k)
                 cfg.ηgp cfg.ηgm < 0)) ∧
           tr.x (k + 1) = tr.x k ∧
-          tr.α (k + 1) = cfg.ηα * tr.α k)) := rfl
+          tr.α (k + 1) = cfg.ηα * tr.α k)) := by rfl
 
 /-- Invariance of box membership `tr.x k ∈ zeroBox P.xUpper` along any valid bundle run. -/
 theorem IsBundleRun.x_mem_zeroBox {n m : ℕ} {P : BoxEqProblem n m} {cfg : BundleThresholds}

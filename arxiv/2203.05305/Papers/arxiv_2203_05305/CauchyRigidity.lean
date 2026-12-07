@@ -45,10 +45,10 @@ entirely under standard Lean axioms.
 
 ## Source correspondence
 
-* `alex_hs80.tex` (–, lines 41–77): convex-body boundary characterization
+* `alex_hs80.tex` (Sections 1–2, lines 41–77): convex-body boundary characterization
   (`octahedronSurface_eq_frontier_convexHull`) and Cauchy rigidity for convex octahedra
   (`cauchy_rigidity_convexOctahedron`, `cauchy_rigidity_affinelyEquivalent`).
-* `alex_hs80.tex` (, lines 558–560, 618–620): nondegenerate tetrahedron affine
+* `alex_hs80.tex` (Section 4, lines 558–560, 618–620): nondegenerate tetrahedron affine
   equivalence (`exists_affineEquiv_of_affineIndependent`) and application of Cauchy rigidity.
 
 ## Formalization Notes

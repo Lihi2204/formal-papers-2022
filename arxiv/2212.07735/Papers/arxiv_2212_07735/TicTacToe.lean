@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v1),
+Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v2),
 https://arxiv.org/abs/2212.07735. Original paper copyright (c) 2022–2023 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the order quantifier/selection examples and the Tic-Tac-Toe and
 Anti-Tic-Tac-Toe dependent-type-tree games from Sections 2, 3, and 4 of Martín Escardó and Paulo
-Oliva, *"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v1`):
+Oliva, *"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v2`):
 
 - `minQuantifier`, `maxQuantifier`, `quantProd_minQuantifier_maxQuantifier`: minimum and maximum
   quantifiers on finite nonempty move types with linearly ordered outcomes, and their binary
@@ -155,7 +155,7 @@ theorem exists_eq_maxQuantifier {R : Type r} [LinearOrder R] {X : Type u} [Finty
   exact ⟨x, hx.symm⟩
 
 /-- Dependent product of `minQuantifier` and `maxQuantifier` (`min ⊗^K max` in
-`arXiv:2212.07735v1`). -/
+`arXiv:2212.07735v2`). -/
 theorem quantProd_minQuantifier_maxQuantifier {R : Type r} [LinearOrder R]
     {X : Type u} [Fintype X] [Nonempty X]
     {Y : X → Type v} [∀ x : X, Fintype (Y x)] [∀ x : X, Nonempty (Y x)]
@@ -520,7 +520,7 @@ theorem ticTacToeTreeAt_succ_of_not_isTerminal (rem : Nat) {s : TicTacToeState}
   rw [ticTacToeTreeAt_succ]
   simp [hT]
 
-/-- Tic-Tac-Toe (and Anti-Tic-Tac-Toe) dependent type tree (`arXiv:2212.07735v1`,
+/-- Tic-Tac-Toe (and Anti-Tic-Tac-Toe) dependent type tree (`arXiv:2212.07735v2`,
 Example `\label{ttt-tree}`). -/
 def ticTacToeTree : TypeTree.{0} :=
   ticTacToeTreeAt 9 TicTacToeState.initial
@@ -785,7 +785,7 @@ theorem ticTacToeQTreeAt_succ_of_not_isTerminal (anti : Bool) (rem : Nat) {s : T
   · case h_1 hT' => exact absurd hT (by simp [hT'])
   · rfl
 
-/-- Tic-Tac-Toe quantifier tree (`arXiv:2212.07735v1`, Example `\label{ttt-q-tree}`): alternating
+/-- Tic-Tac-Toe quantifier tree (`arXiv:2212.07735v2`, Example `\label{ttt-q-tree}`): alternating
 `min` and `max` starting with `min` at the root. -/
 noncomputable def ticTacToeQTree : QuantifierTree ThreeVal ticTacToeTree :=
   ticTacToeQTreeAt false 9 TicTacToeState.initial
@@ -795,7 +795,7 @@ theorem ticTacToeQTree_def :
     ticTacToeQTree = ticTacToeQTreeAt false 9 TicTacToeState.initial :=
   rfl
 
-/-- Anti-Tic-Tac-Toe quantifier tree (`arXiv:2212.07735v1`, Example `\label{def:anti-ttt-game}`):
+/-- Anti-Tic-Tac-Toe quantifier tree (`arXiv:2212.07735v2`, Example `\label{def:anti-ttt-game}`):
 alternating `max` and `min` starting with `max` at the root. -/
 noncomputable def antiTicTacToeQTree : QuantifierTree ThreeVal ticTacToeTree :=
   ticTacToeQTreeAt true 9 TicTacToeState.initial
@@ -857,7 +857,7 @@ theorem ticTacToeSTreeAt_succ_of_not_isTerminal (anti : Bool) (rem : Nat) {s : T
   · case h_1 hT' => exact absurd hT (by simp [hT'])
   · rfl
 
-/-- Tic-Tac-Toe selection function tree (`arXiv:2212.07735v1`, Example `\label{ttt-s-tree}`). -/
+/-- Tic-Tac-Toe selection function tree (`arXiv:2212.07735v2`, Example `\label{ttt-s-tree}`). -/
 noncomputable def ticTacToeSTree : SelectionTree ThreeVal ticTacToeTree :=
   ticTacToeSTreeAt false 9 TicTacToeState.initial
 
@@ -907,7 +907,7 @@ private theorem ticTacToeSTreeAt_attains (anti : Bool) :
           exact argmaxSelection_attains_maxQuantifier
 
 /-- The Tic-Tac-Toe selection function tree attains the Tic-Tac-Toe quantifier tree
-(`arXiv:2212.07735v1`). -/
+(`arXiv:2212.07735v2`). -/
 theorem ticTacToeSTree_attains :
     SelectionTree.Attains ticTacToeSTree ticTacToeQTree :=
   ticTacToeSTreeAt_attains false 9 TicTacToeState.initial
@@ -929,7 +929,7 @@ theorem toQuantifierTree_antiTicTacToeSTree :
   (SelectionTree.attains_iff_toQuantifierTree_eq antiTicTacToeSTree antiTicTacToeQTree).mp
     antiTicTacToeSTree_attains
 
-/-- Higher-order game of Tic-Tac-Toe (`arXiv:2212.07735v1`, Example `\label{def:ttt-game}`). -/
+/-- Higher-order game of Tic-Tac-Toe (`arXiv:2212.07735v2`, Example `\label{def:ttt-game}`). -/
 noncomputable def ticTacToeGame : Game ticTacToeTree ThreeVal where
   outcome := ticTacToeOutcome
   quantifiers := ticTacToeQTree
@@ -944,7 +944,7 @@ theorem ticTacToeGame_outcome : ticTacToeGame.outcome = ticTacToeOutcome :=
 theorem ticTacToeGame_quantifiers : ticTacToeGame.quantifiers = ticTacToeQTree :=
   rfl
 
-/-- Higher-order game of Anti-Tic-Tac-Toe (`arXiv:2212.07735v1`,
+/-- Higher-order game of Anti-Tic-Tac-Toe (`arXiv:2212.07735v2`,
 Example `\label{def:anti-ttt-game}`). -/
 noncomputable def antiTicTacToeGame : Game ticTacToeTree ThreeVal where
   outcome := ticTacToeOutcome
@@ -960,7 +960,7 @@ theorem antiTicTacToeGame_outcome : antiTicTacToeGame.outcome = ticTacToeOutcome
 theorem antiTicTacToeGame_quantifiers : antiTicTacToeGame.quantifiers = antiTicTacToeQTree :=
   rfl
 
-/-- Optimal strategy for Tic-Tac-Toe computed from `ticTacToeSTree` (`arXiv:2212.07735v1`). -/
+/-- Optimal strategy for Tic-Tac-Toe computed from `ticTacToeSTree` (`arXiv:2212.07735v2`). -/
 theorem ticTacToe_strategy_isOptimal :
     ticTacToeGame.IsOptimal (SelectionTree.strategy ticTacToeSTree ticTacToeOutcome) :=
   Game.isOptimal_strategy_of_attains ticTacToeSTree_attains

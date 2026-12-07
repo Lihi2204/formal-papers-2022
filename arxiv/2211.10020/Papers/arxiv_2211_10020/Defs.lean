@@ -12,14 +12,13 @@ module
 -/
 
 public import PaperLib.Analysis.ODE.ControlBarrier
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Topology.MetricSpace.ProperSpace
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Plant Model, Steady-State Equilibria, Lyapunov Stability, and Perception Maps
 
-This module formalizes Section 2 (`\label{S:problem-formulation}`) and Subsection 2.1
-(`\label{SS:perceptionMaps}`) of Cothren, Bianchin, Dean, and Dall'Anese,
+This module formalizes Section 2 (Problem Formulation) and Subsection 2.1
+(Generative and Perception Maps) of Cothren, Bianchin, Dean, and Dall'Anese,
 *Perception-Based Sampled-Data Optimization of Dynamical Systems*
 (`arXiv:2211.10020v3`, `main-corrected-2.tex`).
 
@@ -27,12 +26,12 @@ This module formalizes Section 2 (`\label{S:problem-formulation}`) and Subsectio
 
 - `Papers.arxiv_2211_10020.IsPlantVectorFieldLipschitzOn`,
   `Papers.arxiv_2211_10020.IsPlantSolution`: continuous-time plant dynamics
-  `\dot x = f(x, u, w)` (Eq. (1), `\eqref{eq:general-plant}`).
-- `Papers.arxiv_2211_10020.IsSteadyStateEquilibriumMap`: Assumption 1
-  (`\label{as:steady-state-map}`), existence, uniqueness, additive decomposition
+  `\dot x = f(x, u, w)` (Eq. (1)).
+- `Papers.arxiv_2211_10020.IsSteadyStateEquilibriumMap`: Assumption 1,
+  existence, uniqueness, additive decomposition
   `h(u, w) = h_u(u) + h_w(w)`, and Lipschitz continuity of the steady-state equilibrium map.
-- `Papers.arxiv_2211_10020.IsCompactDisturbanceSignal`: Assumption 2
-  (`\label{as:restrict-control-inputs}`), continuous disturbance taking values in a compact set
+- `Papers.arxiv_2211_10020.IsCompactDisturbanceSignal`: Assumption 2,
+  continuous disturbance taking values in a compact set
   `\mathcal{W}_c \subseteq \mathcal{W}`.
 - `Papers.arxiv_2211_10020.equilibriumSet`,
   `Papers.arxiv_2211_10020.isCompact_equilibriumSet`,
@@ -46,21 +45,18 @@ This module formalizes Section 2 (`\label{S:problem-formulation}`) and Subsectio
   `Papers.arxiv_2211_10020.lyapunov_diff_ineq_interval_bound`,
   `Papers.arxiv_2211_10020.lyapunov_exp_decay_bound`,
   `Papers.arxiv_2211_10020.constant_input_iss_bound`: Assumption 3
-  (`\label{as:class-K-straight-assumption}`) and its exponential input-to-state stability
+  and its exponential input-to-state stability
   consequence for constant control inputs (repairing the omitted `\sqrt{\sigma_w}` documented in
   `README.md#formalization-notes`, Section 7).
 - `Papers.arxiv_2211_10020.IsPerceptionObservationPair`,
-  `Papers.arxiv_2211_10020.perceptionNoise`: Assumption 4 (`\label{as:observable-Map}`),
+  `Papers.arxiv_2211_10020.perceptionNoise`: Assumption 4,
   compactness-preserving generative observation map `q` and perception map `p` with uniform
   state-reconstruction error bound `\bar\varepsilon`.
 
 ## Source correspondence
 
-- `main-corrected-2.tex`, lines 244–333:
-  `\label{S:problem-formulation}`, Eq. (1) (`\label{eq:general-plant}`),
-  `\label{as:steady-state-map}`, `\label{as:restrict-control-inputs}`,
-  `\label{as:class-K-straight-assumption}`, `\label{SS:perceptionMaps}`,
-  `\label{as:observable-Map}`.
+- `main-corrected-2.tex`, lines 252–352:
+  Section 2, Eq. (1), Assumptions 1–3, Subsection 2.1, Assumption 4.
 -/
 
 public section
@@ -70,7 +66,7 @@ open scoped Pointwise NNReal
 
 namespace Papers.arxiv_2211_10020
 
-/-! ### Section 2.1: Model of the Plant (`\label{SS:model-of-the-plant}`) -/
+/-! ### Section 2: Model of the Plant -/
 
 section PlantModel
 
@@ -81,7 +77,7 @@ variable {E_x E_u E_w : Type*}
 
 /-- Separate Lipschitz continuity of the plant vector field `f : E_x → E_u → E_w → E_x` on
 `X × U × W` with Lipschitz constants `L_x`, `L_u`, and `L_w` (`main-corrected-2.tex`,
-lines 255–259). -/
+lines 270–277). -/
 def IsPlantVectorFieldLipschitzOn (f : E_x → E_u → E_w → E_x)
     (X : Set E_x) (U : Set E_u) (W : Set E_w) (L_x L_u L_w : ℝ) : Prop :=
   0 ≤ L_x ∧ 0 ≤ L_u ∧ 0 ≤ L_w ∧
@@ -98,7 +94,7 @@ theorem isPlantVectorFieldLipschitzOn_def (f : E_x → E_u → E_w → E_x)
   rfl
 
 omit [NormedSpace ℝ E_x] [NormedSpace ℝ E_u] [NormedSpace ℝ E_w] in
-@[simp] theorem isPlantVectorFieldLipschitzOn_iff {f : E_x → E_u → E_w → E_x}
+theorem isPlantVectorFieldLipschitzOn_iff {f : E_x → E_u → E_w → E_x}
     {X : Set E_x} {U : Set E_u} {W : Set E_w} {L_x L_u L_w : ℝ} :
     IsPlantVectorFieldLipschitzOn f X U W L_x L_u L_w ↔
       0 ≤ L_x ∧ 0 ≤ L_u ∧ 0 ≤ L_w ∧
@@ -107,7 +103,7 @@ omit [NormedSpace ℝ E_x] [NormedSpace ℝ E_u] [NormedSpace ℝ E_w] in
   Iff.rfl
 
 /-- Solution trajectory of the continuous-time plant `\dot x(t) = f(x(t), u(t), w(t))` with
-initial state `x(0) = x₀` on `[0, \infty)` (`\eqref{eq:general-plant}`, line 224). -/
+initial state `x(0) = x₀` on `[0, \infty)` (Eq. (1), `main-corrected-2.tex:270`). -/
 def IsPlantSolution (f : E_x → E_u → E_w → E_x) (X : Set E_x) (U_c : Set E_u) (W : Set E_w)
     (u : ℝ → E_u) (w : ℝ → E_w) (x₀ : E_x) (x : ℝ → E_x) : Prop :=
   x 0 = x₀ ∧ ∀ t ≥ 0, x t ∈ X ∧ u t ∈ U_c ∧ w t ∈ W ∧ HasDerivAt x (f (x t) (u t) (w t)) t
@@ -121,14 +117,14 @@ theorem isPlantSolution_def (f : E_x → E_u → E_w → E_x) (X : Set E_x) (U_c
   rfl
 
 omit [NormedAddCommGroup E_u] [NormedSpace ℝ E_u] [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] in
-@[simp] theorem isPlantSolution_iff {f : E_x → E_u → E_w → E_x} {X : Set E_x} {U_c : Set E_u}
+theorem isPlantSolution_iff {f : E_x → E_u → E_w → E_x} {X : Set E_x} {U_c : Set E_u}
     {W : Set E_w} {u : ℝ → E_u} {w : ℝ → E_w} {x₀ : E_x} {x : ℝ → E_x} :
     IsPlantSolution f X U_c W u w x₀ x ↔
       x 0 = x₀ ∧ ∀ t ≥ 0, x t ∈ X ∧ u t ∈ U_c ∧ w t ∈ W ∧
         HasDerivAt x (f (x t) (u t) (w t)) t :=
   Iff.rfl
 
-/-- **Assumption 1** (`\label{as:steady-state-map}`, lines 235–238): existence and uniqueness of a
+/-- **Assumption 1** (`main-corrected-2.tex:279–282`): existence and uniqueness of a
 continuously differentiable steady-state equilibrium map `h : E_u → E_w → E_x` on `U × W` such that
 `f(h(\bar u, \bar w), \bar u, \bar w) = 0`, together with the additive decomposition
 `h(u, w) = h_u(u) + h_w(w)` where `h_u` and `h_w` are Lipschitz continuous on `U` and `W` with
@@ -155,7 +151,7 @@ theorem isSteadyStateEquilibriumMap_def (f : E_x → E_u → E_w → E_x)
         LipschitzOnWith ℓ_hw h_w W) := by
   rfl
 
-@[simp] theorem isSteadyStateEquilibriumMap_iff {f : E_x → E_u → E_w → E_x}
+theorem isSteadyStateEquilibriumMap_iff {f : E_x → E_u → E_w → E_x}
     {X : Set E_x} {U : Set E_u} {W : Set E_w}
     {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0} :
     IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw ↔
@@ -189,7 +185,7 @@ theorem IsSteadyStateEquilibriumMap.norm_sub_right_le
   rw [hdecomp u hu w₁ hw₁, hdecomp u hu w₂ hw₂, add_sub_add_left_eq_sub]
   simpa [dist_eq_norm] using hlip_w.dist_le_mul w₁ hw₁ w₂ hw₂
 
-/-- **Assumption 2** (`\label{as:restrict-control-inputs}`, lines 242–247): for all
+/-- **Assumption 2** (`main-corrected-2.tex:286–292`): for all
 `t \in \mathbb{R}_{\ge 0}`, `w(t) \in \mathcal{W}_c`, where `\mathcal{W}_c \subseteq \mathcal{W}` is
 compact, and `t \mapsto w(t)` is continuous on `\mathbb{R}_{\ge 0}`. -/
 def IsCompactDisturbanceSignal (W W_c : Set E_w) (w : ℝ → E_w) : Prop :=
@@ -202,14 +198,14 @@ theorem isCompactDisturbanceSignal_def (W W_c : Set E_w) (w : ℝ → E_w) :
   rfl
 
 omit [NormedSpace ℝ E_w] in
-@[simp] theorem isCompactDisturbanceSignal_iff {W W_c : Set E_w} {w : ℝ → E_w} :
+theorem isCompactDisturbanceSignal_iff {W W_c : Set E_w} {w : ℝ → E_w} :
     IsCompactDisturbanceSignal W W_c w ↔
       W_c ⊆ W ∧ IsCompact W_c ∧ ContinuousOn w (Ici 0) ∧ ∀ t ≥ 0, w t ∈ W_c :=
   Iff.rfl
 
 /-- The steady-state equilibrium set
 `\mathcal{X}_{eq} := \{h(\bar u, \bar w) : \bar u \in \mathcal{U}_c, \bar w \in \mathcal{W}_c\}`
-(`main-corrected-2.tex`, lines 276–280). -/
+(`main-corrected-2.tex:295–302`). -/
 def equilibriumSet (h : E_u → E_w → E_x) (U_c : Set E_u) (W_c : Set E_w) : Set E_x :=
   Function.uncurry h '' (U_c ×ˢ W_c)
 
@@ -223,7 +219,7 @@ theorem equilibriumSet_def (h : E_u → E_w → E_x) (U_c : Set E_u) (W_c : Set 
 omit [NormedAddCommGroup E_x] [NormedSpace ℝ E_x]
   [NormedAddCommGroup E_u] [NormedSpace ℝ E_u]
   [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] in
-@[simp] theorem mem_equilibriumSet_iff {h : E_u → E_w → E_x} {U_c : Set E_u} {W_c : Set E_w}
+theorem mem_equilibriumSet_iff {h : E_u → E_w → E_x} {U_c : Set E_u} {W_c : Set E_w}
     {x : E_x} :
     x ∈ equilibriumSet h U_c W_c ↔ ∃ u ∈ U_c, ∃ w ∈ W_c, h u w = x := by
   simp [equilibriumSet]
@@ -231,7 +227,7 @@ omit [NormedAddCommGroup E_x] [NormedSpace ℝ E_x]
 omit [NormedSpace ℝ E_x] [NormedSpace ℝ E_u] [NormedSpace ℝ E_w] in
 /-- Compactness of the steady-state equilibrium set `\mathcal{X}_{eq}` when `\mathcal{U}_c` and
 `\mathcal{W}_c` are compact and `h` is continuous on `\mathcal{U}_c \times \mathcal{W}_c`
-(`main-corrected-2.tex`, lines 276–280, citing Rudin Theorem 4.14). -/
+(`main-corrected-2.tex:295–302`, citing Rudin Theorem 4.14). -/
 theorem isCompact_equilibriumSet {h : E_u → E_w → E_x} {U_c : Set E_u} {W_c : Set E_w}
     (hU : IsCompact U_c) (hW : IsCompact W_c)
     (hh : ContinuousOn (Function.uncurry h) (U_c ×ˢ W_c)) :
@@ -240,7 +236,7 @@ theorem isCompact_equilibriumSet {h : E_u → E_w → E_x} {U_c : Set E_u} {W_c 
 
 /-- Bound `\|\nabla_u h(u, \bar w)\| \le \ell_{h_u}` on the partial Fréchet derivative of the
 steady-state map with respect to `u` on an open control domain `U` (`main-corrected-2.tex`,
-lines 276–280). -/
+lines 295–302). -/
 theorem norm_fderiv_steadyState_le {f : E_x → E_u → E_w → E_x}
     {X : Set E_x} {U : Set E_u} {W : Set E_w}
     {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0}
@@ -248,60 +244,61 @@ theorem norm_fderiv_steadyState_le {f : E_x → E_u → E_w → E_x}
     (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
     {u : E_u} (hu : u ∈ U) {w : E_w} (hw : w ∈ W) :
     ‖fderiv ℝ (fun u' ↦ h u' w) u‖ ≤ (ℓ_hu : ℝ) := by
-  by_cases hd : DifferentiableAt ℝ (fun u' ↦ h u' w) u
-  · set L := fderiv ℝ (fun u' ↦ h u' w) u
-    have hL : HasFDerivAt (fun u' ↦ h u' w) L u := hd.hasFDerivAt
-    refine ContinuousLinearMap.opNorm_le_bound L (NNReal.coe_nonneg ℓ_hu) fun v ↦ ?_
-    by_cases hv : v = 0
-    · simp [hv]
-    have hv_pos : 0 < ‖v‖ := norm_pos_iff.mpr hv
-    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-    have h_ev1 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), u + t • v ∈ U := by
+  have hcd : ContDiffOn ℝ 1 (fun u' ↦ h u' w) U :=
+    hh.1.comp (contDiff_id.prodMk contDiff_const).contDiffOn fun _ hu' ↦ ⟨hu', hw⟩
+  have hd : DifferentiableAt ℝ (fun u' ↦ h u' w) u :=
+    ((hcd u hu).differentiableWithinAt one_ne_zero).differentiableAt (hU_open.mem_nhds hu)
+  set L := fderiv ℝ (fun u' ↦ h u' w) u
+  have hL : HasFDerivAt (fun u' ↦ h u' w) L u := hd.hasFDerivAt
+  refine ContinuousLinearMap.opNorm_le_bound L (NNReal.coe_nonneg ℓ_hu) fun v ↦ ?_
+  by_cases hv : v = 0
+  · simp [hv]
+  have hv_pos : 0 < ‖v‖ := norm_pos_iff.mpr hv
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  have h_ev1 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), u + t • v ∈ U := by
+    have hcont : Continuous (fun t : ℝ ↦ u + t • v) :=
+      continuous_const.add (continuous_id.smul continuous_const)
+    have hmem : u + (0 : ℝ) • v ∈ U := by simpa using hu
+    exact nhdsWithin_le_nhds (hcont.continuousAt.eventually (hU_open.mem_nhds hmem))
+  have h_ev2 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ),
+      ‖h (u + t • v) w - h u w - L (t • v)‖ ≤ (ε / ‖v‖) * ‖t • v‖ := by
+    have h_iso := hL.isLittleO.bound (div_pos hε hv_pos)
+    have htend : Tendsto (fun t : ℝ ↦ u + t • v) (𝓝[>] (0 : ℝ)) (𝓝 u) := by
       have hcont : Continuous (fun t : ℝ ↦ u + t • v) :=
         continuous_const.add (continuous_id.smul continuous_const)
-      have hmem : u + (0 : ℝ) • v ∈ U := by simpa using hu
-      exact nhdsWithin_le_nhds (hcont.continuousAt.eventually (hU_open.mem_nhds hmem))
-    have h_ev2 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ),
-        ‖h (u + t • v) w - h u w - L (t • v)‖ ≤ (ε / ‖v‖) * ‖t • v‖ := by
-      have h_iso := hL.isLittleO.bound (div_pos hε hv_pos)
-      have htend : Tendsto (fun t : ℝ ↦ u + t • v) (𝓝[>] (0 : ℝ)) (𝓝 u) := by
-        have hcont : Continuous (fun t : ℝ ↦ u + t • v) :=
-          continuous_const.add (continuous_id.smul continuous_const)
-        have h0 : Tendsto (fun t : ℝ ↦ u + t • v) (𝓝 (0 : ℝ)) (𝓝 (u + (0 : ℝ) • v)) :=
-          hcont.continuousAt.tendsto
-        simpa using h0.mono_left nhdsWithin_le_nhds
-      filter_upwards [htend.eventually h_iso] with t ht
-      simpa only [add_sub_cancel_left] using ht
-    have h_ev3 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), (0 : ℝ) < t := self_mem_nhdsWithin
-    rcases (h_ev1.and (h_ev2.and h_ev3)).exists with ⟨t, htU, hdiff, ht_pos⟩
-    have hlip_t : ‖h (u + t • v) w - h u w‖ ≤ (ℓ_hu : ℝ) * ‖(u + t • v) - u‖ :=
-      hh.norm_sub_left_le htU hu hw
-    rw [add_sub_cancel_left] at hlip_t
-    have h_tri : ‖L (t • v)‖ ≤
-        ‖h (u + t • v) w - h u w‖ + ‖h (u + t • v) w - h u w - L (t • v)‖ := by
-      have heq : L (t • v) =
-          (h (u + t • v) w - h u w) - (h (u + t • v) w - h u w - L (t • v)) := by abel
-      calc ‖L (t • v)‖
-          = ‖(h (u + t • v) w - h u w) - (h (u + t • v) w - h u w - L (t • v))‖ :=
-            congrArg norm heq
-        _ ≤ ‖h (u + t • v) w - h u w‖ + ‖h (u + t • v) w - h u w - L (t • v)‖ := norm_sub_le _ _
-    have h_bound_t : ‖L (t • v)‖ ≤ ((ℓ_hu : ℝ) * ‖v‖ + ε) * t := by
-      have h_norm_tv : ‖t • v‖ = t * ‖v‖ := by
-        rw [norm_smul, Real.norm_of_nonneg (le_of_lt ht_pos)]
-      rw [h_norm_tv] at hlip_t hdiff
-      have h_cancel : (ε / ‖v‖) * (t * ‖v‖) = ε * t := by
-        field_simp [ne_of_gt hv_pos]
-      rw [h_cancel] at hdiff
-      linarith
-    have h_lhs : ‖L (t • v)‖ = t * ‖L v‖ := by
-      rw [map_smul, norm_smul, Real.norm_of_nonneg (le_of_lt ht_pos)]
-    rw [h_lhs] at h_bound_t
-    nlinarith
-  · rw [fderiv_zero_of_not_differentiableAt hd, norm_zero]
-    exact NNReal.coe_nonneg ℓ_hu
+      have h0 : Tendsto (fun t : ℝ ↦ u + t • v) (𝓝 (0 : ℝ)) (𝓝 (u + (0 : ℝ) • v)) :=
+        hcont.continuousAt.tendsto
+      simpa using h0.mono_left nhdsWithin_le_nhds
+    filter_upwards [htend.eventually h_iso] with t ht
+    simpa only [add_sub_cancel_left] using ht
+  have h_ev3 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), (0 : ℝ) < t := self_mem_nhdsWithin
+  rcases (h_ev1.and (h_ev2.and h_ev3)).exists with ⟨t, htU, hdiff, ht_pos⟩
+  have hlip_t : ‖h (u + t • v) w - h u w‖ ≤ (ℓ_hu : ℝ) * ‖(u + t • v) - u‖ :=
+    hh.norm_sub_left_le htU hu hw
+  rw [add_sub_cancel_left] at hlip_t
+  have h_tri : ‖L (t • v)‖ ≤
+      ‖h (u + t • v) w - h u w‖ + ‖h (u + t • v) w - h u w - L (t • v)‖ := by
+    have heq : L (t • v) =
+        (h (u + t • v) w - h u w) - (h (u + t • v) w - h u w - L (t • v)) := by abel
+    calc ‖L (t • v)‖
+        = ‖(h (u + t • v) w - h u w) - (h (u + t • v) w - h u w - L (t • v))‖ :=
+          congrArg norm heq
+      _ ≤ ‖h (u + t • v) w - h u w‖ + ‖h (u + t • v) w - h u w - L (t • v)‖ := norm_sub_le _ _
+  have h_bound_t : ‖L (t • v)‖ ≤ ((ℓ_hu : ℝ) * ‖v‖ + ε) * t := by
+    have h_norm_tv : ‖t • v‖ = t * ‖v‖ := by
+      rw [norm_smul, Real.norm_of_nonneg (le_of_lt ht_pos)]
+    rw [h_norm_tv] at hlip_t hdiff
+    have h_cancel : (ε / ‖v‖) * (t * ‖v‖) = ε * t := by
+      field_simp [ne_of_gt hv_pos]
+    rw [h_cancel] at hdiff
+    linarith
+  have h_lhs : ‖L (t • v)‖ = t * ‖L v‖ := by
+    rw [map_smul, norm_smul, Real.norm_of_nonneg (le_of_lt ht_pos)]
+  rw [h_lhs] at h_bound_t
+  nlinarith
 
 /-- Open neighborhood `\mathcal{X}_r := \mathcal{X}_{eq} + \mathcal{B}_n(r)` of the equilibrium set
-(`main-corrected-2.tex`, line 282). -/
+(`main-corrected-2.tex`, line 299). -/
 def thickenedEquilibriumSet (h : E_u → E_w → E_x) (U_c : Set E_u) (W_c : Set E_w) (r : ℝ) :
     Set E_x :=
   equilibriumSet h U_c W_c + Metric.ball (0 : E_x) r
@@ -317,7 +314,7 @@ theorem thickenedEquilibriumSet_def (h : E_u → E_w → E_x) (U_c : Set E_u) (W
 omit [NormedSpace ℝ E_x]
   [NormedAddCommGroup E_u] [NormedSpace ℝ E_u]
   [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] in
-@[simp] theorem mem_thickenedEquilibriumSet_iff {h : E_u → E_w → E_x} {U_c : Set E_u}
+theorem mem_thickenedEquilibriumSet_iff {h : E_u → E_w → E_x} {U_c : Set E_u}
     {W_c : Set E_w} {r : ℝ} {x : E_x} :
     x ∈ thickenedEquilibriumSet h U_c W_c r ↔
       ∃ x_eq ∈ equilibriumSet h U_c W_c, ∃ y : E_x, ‖y‖ < r ∧ x_eq + y = x := by
@@ -326,7 +323,7 @@ omit [NormedSpace ℝ E_x]
 
 /-- Closed neighborhood
 `\mathcal{X}_{\mathrm{tr}} := \mathcal{X}_{eq} + \mathcal{B}_n[r_{\mathrm{tr}}]`
-of the equilibrium set (`main-corrected-2.tex`, line 448). -/
+of the equilibrium set (`main-corrected-2.tex`, line 496). -/
 def closedThickenedEquilibriumSet (h : E_u → E_w → E_x) (U_c : Set E_u) (W_c : Set E_w)
     (r : ℝ) : Set E_x :=
   equilibriumSet h U_c W_c + Metric.closedBall (0 : E_x) r
@@ -343,7 +340,7 @@ theorem closedThickenedEquilibriumSet_def (h : E_u → E_w → E_x) (U_c : Set E
 omit [NormedSpace ℝ E_x]
   [NormedAddCommGroup E_u] [NormedSpace ℝ E_u]
   [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] in
-@[simp] theorem mem_closedThickenedEquilibriumSet_iff {h : E_u → E_w → E_x} {U_c : Set E_u}
+theorem mem_closedThickenedEquilibriumSet_iff {h : E_u → E_w → E_x} {U_c : Set E_u}
     {W_c : Set E_w} {r : ℝ} {x : E_x} :
     x ∈ closedThickenedEquilibriumSet h U_c W_c r ↔
       ∃ x_eq ∈ equilibriumSet h U_c W_c, ∃ y : E_x, ‖y‖ ≤ r ∧ x_eq + y = x := by
@@ -376,7 +373,7 @@ theorem closedThickenedEquilibriumSet_subset_thickenedEquilibriumSet
   rcases mem_closedThickenedEquilibriumSet_iff.mp hx with ⟨x_eq, hx_eq, y, hy, rfl⟩
   exact mem_thickenedEquilibriumSet_iff.mpr ⟨x_eq, hx_eq, y, lt_of_le_of_lt hy hr, rfl⟩
 
-/-- **Assumption 3** (`\label{as:class-K-straight-assumption}`, lines 260–269): existence of a
+/-- **Assumption 3** (`main-corrected-2.tex:305–314`): existence of a
 continuously differentiable Lyapunov function `V : E_x → E_u → E_w → ℝ` with constants
 `d₁, d₂, d₃ > 0` and a class-`\mathcal{K}` function `\sigma_w` such that:
 1. For all `x \in X`, `u \in U`, and `w \in W`,
@@ -425,7 +422,7 @@ theorem isPlantLyapunovFunction_def (f : E_x → E_u → E_w → E_x)
               v' t ≤ -d₃ * V (x t - h u (w t)) u (w t) + σ_w ‖w' t‖) := by
   rfl
 
-@[simp] theorem isPlantLyapunovFunction_iff {f : E_x → E_u → E_w → E_x}
+theorem isPlantLyapunovFunction_iff {f : E_x → E_u → E_w → E_x}
     {X : Set E_x} {U : Set E_u} {W : Set E_w}
     {h : E_u → E_w → E_x} {V : E_x → E_u → E_w → ℝ} {d₁ d₂ d₃ : ℝ} {σ_w : ℝ → ℝ} :
     IsPlantLyapunovFunction f X U W h V d₁ d₂ d₃ σ_w ↔
@@ -460,7 +457,7 @@ theorem IsPlantLyapunovFunction.le_of_exists_ne {f : E_x → E_u → E_w → E_x
 
 omit [NormedSpace ℝ E_w] in
 /-- Differential inequality comparison lemma for Assumption 3(2)
-(`\eqref{eq:lyap-Florian-As2-bound}`, lines 686–695): if `v : ℝ → ℝ` is continuous on `[t₀, t]`
+(Eq. (18), `main-corrected-2.tex:759–768`): if `v : ℝ → ℝ` is continuous on `[t₀, t]`
 and satisfies `\dot v(s) \le -d₃ v(s) + \sigma_w(\|\dot w(s)\|)` on `(t₀, t)` with
 `\|\dot w(s)\| \le \bar w`, then `v(t) \le v(t₀) e^{-d₃(t - t₀)} + (t - t₀) \sigma_w(\bar w)`. -/
 theorem lyapunov_diff_ineq_interval_bound {v v' : ℝ → ℝ} {w' : ℝ → E_w} {d₃ : ℝ} {σ_w : ℝ → ℝ}
@@ -540,7 +537,7 @@ theorem lyapunov_diff_ineq_interval_bound {v v' : ℝ → ℝ} {w' : ℝ → E_w
 
 omit [NormedSpace ℝ E_w] in
 /-- Sharp exponential integrating-factor comparison lemma for Assumption 3(2)
-(`main-corrected-2.tex`, lines 294–302): if `\dot v(s) \le -d₃ v(s) + \sigma_w(\|\dot w(s)\|)` on
+(`main-corrected-2.tex`, lines 305–325): if `\dot v(s) \le -d₃ v(s) + \sigma_w(\|\dot w(s)\|)` on
 `(t₀, t)` with `\|\dot w(s)\| \le \bar w`, then
 `v(t) \le v(t₀) e^{-d₃(t - t₀)} + \frac{1}{d₃} \sigma_w(\bar w)`. -/
 theorem lyapunov_exp_decay_bound {v v' : ℝ → ℝ} {w' : ℝ → E_w} {d₃ : ℝ} {σ_w : ℝ → ℝ}
@@ -613,7 +610,7 @@ private lemma sqrt_add_le_sqrt_add_sqrt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b
     _ = (Real.sqrt a + Real.sqrt b) ^ 2 := by ring
 
 /-- Constant-input exponential input-to-state stability consequence of Assumption 3
-(`main-corrected-2.tex`, lines 294–302): with `k := \sqrt{d₂ / d₁}`, `a := d₃ / 2`, and
+(`main-corrected-2.tex`, lines 318–325): with `k := \sqrt{d₂ / d₁}`, `a := d₃ / 2`, and
 `\gamma := 1 / \sqrt{d₁ d₃}`, any constant-control plant trajectory satisfying Assumption 3
 satisfies
 `\|\tilde x(t)\| \le k \|\tilde x(0)\| e^{-a t} + \gamma \sqrt{\sigma_w(\bar w)}`. -/
@@ -684,7 +681,7 @@ theorem constant_input_iss_bound {f : E_x → E_u → E_w → E_x}
 
 end PlantModel
 
-/-! ### Section 2.2: Generative and Perception Maps (`\label{SS:perceptionMaps}`) -/
+/-! ### Subsection 2.1: Generative and Perception Maps -/
 
 section PerceptionMaps
 
@@ -692,7 +689,7 @@ variable {E_x E_z : Type*}
   [NormedAddCommGroup E_x]
   [TopologicalSpace E_z]
 
-/-- **Assumption 4** (`\label{as:observable-Map}`, lines 298–302): the generative map
+/-- **Assumption 4** (`main-corrected-2.tex:348–352`): the generative map
 `q : E_x → E_z` maps every compact subset `\mathcal{X}' \subseteq \mathcal{X}` to a compact image
 `q(\mathcal{X}')`, and the perception map `p : E_z → E_x` satisfies
 `p(q(x)) = x + \varepsilon(x)` with `\|\varepsilon(x)\| \le \bar\varepsilon` for all
@@ -711,7 +708,7 @@ theorem isPerceptionObservationPair_def (X : Set E_x) (q : E_x → E_z) (p : E_z
         ∀ x ∈ X, ‖p (q x) - x‖ ≤ ε_bar) := by
   rfl
 
-@[simp] theorem isPerceptionObservationPair_iff {X : Set E_x} {q : E_x → E_z} {p : E_z → E_x}
+theorem isPerceptionObservationPair_iff {X : Set E_x} {q : E_x → E_z} {p : E_z → E_x}
     {ε_bar : ℝ} :
     IsPerceptionObservationPair X q p ε_bar ↔
       0 ≤ ε_bar ∧
@@ -719,8 +716,8 @@ theorem isPerceptionObservationPair_def (X : Set E_x) (q : E_x → E_z) (p : E_z
         ∀ x ∈ X, ‖p (q x) - x‖ ≤ ε_bar :=
   Iff.rfl
 
-/-- Intrinsic perception error `\varepsilon(x) := p(q(x)) - x` (`main-corrected-2.tex`, line
-325). -/
+/-- Intrinsic perception error `\varepsilon(x) := p(q(x)) - x` (`main-corrected-2.tex`, lines
+350–351). -/
 def perceptionNoise (q : E_x → E_z) (p : E_z → E_x) (x : E_x) : E_x :=
   p (q x) - x
 

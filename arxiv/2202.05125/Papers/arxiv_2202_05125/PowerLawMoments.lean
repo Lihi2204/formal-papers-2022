@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jonas Berx, "Hierarchical deposition and scale-free networks: a visibility algorithm approach",
-arXiv:2202.05125 (v1), https://arxiv.org/abs/2202.05125, published in Phys. Rev. E 106, 064305
+arXiv:2202.05125 (v3), https://arxiv.org/abs/2202.05125, published in Phys. Rev. E 106, 064305
 (2022), https://doi.org/10.1103/PhysRevE.106.064305. Original paper copyright (c) 2022 Jonas Berx,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,7 +37,7 @@ import Mathlib.Tactic.Ring
 # Power-Law Degree Moments, Exponential Baseline, and Hurwitz-Zeta MLE
 
 Formalization of Section III.A and Appendix C of Jonas Berx, *"Hierarchical deposition and
-scale-free networks: a visibility algorithm approach"* (`arXiv:2202.05125v1`), proved under
+scale-free networks: a visibility algorithm approach"* (`arXiv:2202.05125v3`), proved under
 standard Lean axioms:
 
 1. **Exponential HVG degree distribution**: `expHvgDecayRate`,

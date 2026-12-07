@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sam Armon, "A proof of the $\frac{n!}{2}$
-   conjecture for hook shapes", arXiv:2203.15146 (v1), https://arxiv.org/abs/2203.15146.
+   conjecture for hook shapes", arXiv:2203.15146 (v2), https://arxiv.org/abs/2203.15146.
    Original paper copyright (c) 2022 Sam Armon, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.NormNum
 
 This module establishes the upper bound and exact monomial basis for the intersection of two hook
 Artin subspaces, completing the proof of the $\frac{n!}{2}$ and $\frac{n!}{k}$ theorems for hook
-shapes in Section 4 of `arXiv:2203.15146v1`:
+shapes in Section 4 of `arXiv:2203.15146v2`:
 
 1. **Forbidden divisors (`badMonomialMu`, `badMonomialRho`)**: constructs $m_S(Y)$ for
    $S \in \mathrm{SF}_>(\mu)$ and $m_T(X)$ for $T \in \mathrm{SF}_>(\rho)$, proves divisibility
@@ -65,8 +65,8 @@ shapes in Section 4 of `arXiv:2203.15146v1`:
 
 ## Source correspondence
 
-* Section 4 (, lines 298–312, 597–650 of `half-n-fact-hooks-short.tex`,
-  `arXiv:2203.15146v1`):
+* Section 4 (lines 298–312, 597–650 of `half-n-fact-hooks-short.tex`,
+  `arXiv:2203.15146v2`):
   - Conjecture 4.1 for hook shapes: `erase_hookDiagram_corner`,
     `finrank_iInf_cornerArtinSubspace`, `mul_finrank_iInf_cornerArtinSubspace`.
   - Theorem 4.1: `finrank_artinSubspace_inf_eq_half_factorial`,

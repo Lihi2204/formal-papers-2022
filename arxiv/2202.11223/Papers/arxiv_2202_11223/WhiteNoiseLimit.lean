@@ -40,10 +40,10 @@ with standard Lean axioms:
 
 ## Source correspondence
 
-- `MomentClosure.tex`, Section 5 (,
-  lines 348–404), Equations (24)–(26): `isAdjacentPairing`, `adjacentCollapseMap`,
-  `tendsto_pairing_setIntegral_ite`, `tendsto_wickPairingWeight_setIntegral`,
-  `expectation_dysonTermLeft_fourth`, `integrable_dysonSeriesLeft_multiplicativeNoiseOp`,
+- `MomentClosure.tex`, Section 5 (lines 348–404), Equations (24)–(30): `isAdjacentPairing`,
+  `adjacentCollapseMap`, `tendsto_pairing_setIntegral_ite`,
+  `tendsto_wickPairingWeight_setIntegral`, `expectation_dysonTermLeft_fourth`,
+  `integrable_dysonSeriesLeft_multiplicativeNoiseOp`,
   `integral_dysonSeriesLeft_multiplicativeNoiseOp_eq_tsum`.
 
 ## Formalization Notes
@@ -51,7 +51,7 @@ with standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -67,7 +67,7 @@ section PairingContraction
 /-- A pairing partition `P'` on `S : Finset (Fin n)` is **adjacent** if every 2-element block
 of `P'` consists of consecutive indices `{j, j + 1}` (i.e., whenever `u < v` in `B`,
 `v.1 = u.1 + 1`). -/
-def isAdjacentPairing {n : ℕ} {S : Finset (Fin n)} (P' : Finpartition S) : Prop :=
+@[expose] def isAdjacentPairing {n : ℕ} {S : Finset (Fin n)} (P' : Finpartition S) : Prop :=
   P'.IsPairing ∧ ∀ B ∈ P'.parts, ∀ u ∈ B, ∀ v ∈ B, u < v → v.1 = u.1 + 1
 
 theorem isAdjacentPairing_def {n : ℕ} {S : Finset (Fin n)} (P' : Finpartition S) :
@@ -80,13 +80,9 @@ theorem isAdjacentPairing_iff {n : ℕ} {S : Finset (Fin n)} {P' : Finpartition 
       P'.IsPairing ∧ ∀ B ∈ P'.parts, ∀ u ∈ B, ∀ v ∈ B, u < v → v.1 = u.1 + 1 := Iff.rfl
 
 /-- Decidability of the finite pairing predicate `isAdjacentPairing P'`. -/
-scoped instance instDecidableIsAdjacentPairing {n : ℕ} {S : Finset (Fin n)} (P' : Finpartition S) :
-    Decidable (isAdjacentPairing P') :=
+scoped instance instDecidableIsAdjacentPairing {n : ℕ} {S : Finset (Fin n)}
+    (P' : Finpartition S) : Decidable (isAdjacentPairing P') :=
   inferInstanceAs (Decidable (_ ∧ _))
-
-theorem isPairing_card_eq {n : ℕ} {S : Finset (Fin n)} {P' : Finpartition S}
-    (hP : P'.IsPairing) {B : Finset (Fin n)} (hB : B ∈ P'.parts) : B.card = 2 :=
-  Finpartition.isPairing_iff.mp hP B hB
 
 private lemma exists_nonadjacent_pair_of_not_isAdjacentPairing {n : ℕ} {S : Finset (Fin n)}
     {P' : Finpartition S} (hP : P'.IsPairing) (hnadj : ¬ isAdjacentPairing P') :
@@ -99,11 +95,11 @@ private lemma exists_nonadjacent_pair_of_not_isAdjacentPairing {n : ℕ} {S : Fi
   omega
 
 /-- Lower endpoint of a 2-element block `B : Finset (Fin n)`. -/
-def pairMin {n : ℕ} (B : Finset (Fin n)) (hB : B.card = 2) : Fin n :=
+@[expose] def pairMin {n : ℕ} (B : Finset (Fin n)) (hB : B.card = 2) : Fin n :=
   B.min' (Finset.card_pos.mp (by omega))
 
 /-- Upper endpoint of a 2-element block `B : Finset (Fin n)`. -/
-def pairMax {n : ℕ} (B : Finset (Fin n)) (hB : B.card = 2) : Fin n :=
+@[expose] def pairMax {n : ℕ} (B : Finset (Fin n)) (hB : B.card = 2) : Fin n :=
   B.max' (Finset.card_pos.mp (by omega))
 
 theorem pairMin_mem {n : ℕ} {B : Finset (Fin n)} (hB : B.card = 2) :
@@ -133,32 +129,33 @@ theorem pair_eq_pairMin_pairMax {n : ℕ} {B : Finset (Fin n)} (hB : B.card = 2)
   · rw [Finset.card_pair (pairMin_lt_pairMax hB).ne, hB]
 
 /-- Lower-endpoint index set `U` of a pairing `P'` on `S ⊆ Fin n`. -/
-def pairingLowerSet {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S) (hP : P'.IsPairing) :
-    Finset (Fin n) :=
-  P'.parts.attach.image fun B ↦ pairMin B.1 (isPairing_card_eq hP B.2)
+@[expose] def pairingLowerSet {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
+    (hP : P'.IsPairing) : Finset (Fin n) :=
+  P'.parts.attach.image fun B ↦ pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2)
 
 theorem pairingLowerSet_def {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
     (hP : P'.IsPairing) :
     pairingLowerSet S P' hP =
-      P'.parts.attach.image fun B ↦ pairMin B.1 (isPairing_card_eq hP B.2) := rfl
+      P'.parts.attach.image fun B ↦ pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2) := rfl
 
 theorem pairingLower_injective {n : ℕ} {S : Finset (Fin n)} {P' : Finpartition S}
     (hP : P'.IsPairing) :
-    Function.Injective (fun B : P'.parts ↦ pairMin B.1 (isPairing_card_eq hP B.2)) := by
+    Function.Injective
+      (fun B : P'.parts ↦ pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2)) := by
   intro B₁ B₂ heq
   dsimp only at heq
   by_contra hne
   have hdisj : Disjoint B₁.1 B₂.1 := P'.disjoint B₁.2 B₂.2 (Subtype.coe_ne_coe.mpr hne)
-  have hm : pairMin B₁.1 (isPairing_card_eq hP B₁.2) ∈ B₂.1 :=
-    heq ▸ pairMin_mem (isPairing_card_eq hP B₂.2)
-  exact Finset.disjoint_left.mp hdisj (pairMin_mem (isPairing_card_eq hP B₁.2)) hm
+  have hm : pairMin B₁.1 (Finpartition.isPairing_iff.mp hP _ B₁.2) ∈ B₂.1 :=
+    heq ▸ pairMin_mem (Finpartition.isPairing_iff.mp hP _ B₂.2)
+  exact Finset.disjoint_left.mp hdisj (pairMin_mem (Finpartition.isPairing_iff.mp hP _ B₁.2)) hm
 
 /-- Canonical bijection between blocks of `P'` and
 `{u : Fin n // u ∈ pairingLowerSet S P' hP}`. -/
-def pairingLowerEquiv {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S) (hP : P'.IsPairing) :
-    P'.parts ≃ {u : Fin n // u ∈ pairingLowerSet S P' hP} :=
+@[expose] def pairingLowerEquiv {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
+    (hP : P'.IsPairing) : P'.parts ≃ {u : Fin n // u ∈ pairingLowerSet S P' hP} :=
   Equiv.ofBijective
-    (fun B ↦ ⟨pairMin B.1 (isPairing_card_eq hP B.2),
+    (fun B ↦ ⟨pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2),
       Finset.mem_image_of_mem _ (Finset.mem_attach _ B)⟩)
     ⟨fun _ _ h ↦ pairingLower_injective hP (Subtype.mk.inj h), fun ⟨_, hu⟩ ↦ by
       obtain ⟨B, _, rfl⟩ := Finset.mem_image.mp hu; exact ⟨B, rfl⟩⟩
@@ -174,34 +171,36 @@ theorem card_pairingLowerSet {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S
 
 theorem pairMax_notMem_pairingLowerSet {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
     (hP : P'.IsPairing) (B : P'.parts) :
-    pairMax B.1 (isPairing_card_eq hP B.2) ∉ pairingLowerSet S P' hP := by
+    pairMax B.1 (Finpartition.isPairing_iff.mp hP _ B.2) ∉ pairingLowerSet S P' hP := by
   intro hu
   obtain ⟨B', _, hB'⟩ := Finset.mem_image.mp hu
   by_cases hBB' : B = B'
-  · subst hBB'; exact (pairMin_lt_pairMax (isPairing_card_eq hP B.2)).ne hB'
+  · subst hBB'; exact (pairMin_lt_pairMax (Finpartition.isPairing_iff.mp hP _ B.2)).ne hB'
   · have hdisj : Disjoint B.1 B'.1 := P'.disjoint B.2 B'.2 (Subtype.coe_ne_coe.mpr hBB')
-    have hm : pairMin B'.1 (isPairing_card_eq hP B'.2) ∈ B.1 :=
-      hB' ▸ pairMax_mem (isPairing_card_eq hP B.2)
-    exact Finset.disjoint_left.mp hdisj hm (pairMin_mem (isPairing_card_eq hP B'.2))
+    have hm : pairMin B'.1 (Finpartition.isPairing_iff.mp hP _ B'.2) ∈ B.1 :=
+      hB' ▸ pairMax_mem (Finpartition.isPairing_iff.mp hP _ B.2)
+    exact Finset.disjoint_left.mp hdisj hm (pairMin_mem (Finpartition.isPairing_iff.mp hP _ B'.2))
 
 /-- Coordinate projection `Fin n → {j : Fin n // j ∉ pairingLowerSet S P' hP}` sending each
 lower block endpoint `pairMin B` to its paired upper endpoint `pairMax B` and fixing all other
 indices. -/
-def adjacentCollapseProj {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
+@[expose] def adjacentCollapseProj {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
     (hP : P'.IsPairing) (i : Fin n) : {j : Fin n // j ∉ pairingLowerSet S P' hP} :=
   if hi : i ∈ pairingLowerSet S P' hP then
     let B := (pairingLowerEquiv S P' hP).symm ⟨i, hi⟩
-    ⟨pairMax B.1 (isPairing_card_eq hP B.2), pairMax_notMem_pairingLowerSet S P' hP B⟩
+    ⟨pairMax B.1 (Finpartition.isPairing_iff.mp hP _ B.2), pairMax_notMem_pairingLowerSet S P' hP B⟩
   else ⟨i, hi⟩
 
 theorem adjacentCollapseProj_pairMin {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
     (hP : P'.IsPairing) (B : P'.parts) :
-    adjacentCollapseProj S P' hP (pairMin B.1 (isPairing_card_eq hP B.2)) =
-      ⟨pairMax B.1 (isPairing_card_eq hP B.2), pairMax_notMem_pairingLowerSet S P' hP B⟩ := by
-  have hm : pairMin B.1 (isPairing_card_eq hP B.2) ∈ pairingLowerSet S P' hP :=
+    adjacentCollapseProj S P' hP (pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2)) =
+      ⟨pairMax B.1 (Finpartition.isPairing_iff.mp hP _ B.2),
+        pairMax_notMem_pairingLowerSet S P' hP B⟩ := by
+  have hm : pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2) ∈ pairingLowerSet S P' hP :=
     Finset.mem_image_of_mem _ (Finset.mem_attach _ B)
   apply Subtype.ext
-  have hsub : (pairingLowerEquiv S P' hP).symm ⟨pairMin B.1 (isPairing_card_eq hP B.2), hm⟩ = B :=
+  have hsub : (pairingLowerEquiv S P' hP).symm
+      ⟨pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2), hm⟩ = B :=
     (pairingLowerEquiv S P' hP).symm_apply_apply B
   simp [adjacentCollapseProj, hm, hsub]
 
@@ -212,7 +211,7 @@ theorem adjacentCollapseProj_of_notMem {n : ℕ} (S : Finset (Fin n)) (P' : Finp
 
 /-- Collapsed coordinate map embedding `y : {j : Fin n // j ∉ U} → ℝ` into `Fin n → ℝ` by
 duplicating the upper endpoint `pairMax B` onto its paired lower endpoint `pairMin B ∈ U`. -/
-def adjacentCollapseMap {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
+@[expose] def adjacentCollapseMap {n : ℕ} (S : Finset (Fin n)) (P' : Finpartition S)
     (hP : P'.IsPairing) (y : {j : Fin n // j ∉ pairingLowerSet S P' hP} → ℝ) (i : Fin n) : ℝ :=
   y (adjacentCollapseProj S P' hP i)
 
@@ -388,8 +387,8 @@ private lemma pairing_shear_integrable_and_integral {E : Type*} [NormedAddCommGr
             (fun s ↦ (∏ u : {u : Fin n // u ∈ pairingLowerSet S P' hP}, ρ (p.1 u)) • F s)
             (pairingShearedPoint S P' hP ε p.1 p.2) ∂(volume.prod volume) := by
   classical
-  let lowerOf (B : P'.parts) : Fin n := pairMin B.1 (isPairing_card_eq hP B.2)
-  let upperOf (B : P'.parts) : Fin n := pairMax B.1 (isPairing_card_eq hP B.2)
+  let lowerOf (B : P'.parts) : Fin n := pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2)
+  let upperOf (B : P'.parts) : Fin n := pairMax B.1 (Finpartition.isPairing_iff.mp hP _ B.2)
   let U : Finset (Fin n) := pairingLowerSet S P' hP
   let eU : P'.parts ≃ {u : Fin n // u ∈ U} := pairingLowerEquiv S P' hP
   let π : Fin n → {j : Fin n // j ∉ U} := adjacentCollapseProj S P' hP
@@ -409,8 +408,8 @@ private lemma pairing_shear_integrable_and_integral {E : Type*} [NormedAddCommGr
     have hterm (B : P'.parts) :
         pairBlockWeight (fun (u v : Fin n) ↦ g ^ 2 * rescaledKernel ρ ε (s u - s v)) B.1 =
           g ^ 2 * rescaledKernel ρ ε (s (upperOf B) - s (lowerOf B)) := by
-      have hBeq := pair_eq_pairMin_pairMax (isPairing_card_eq hP B.2)
-      have hne := (pairMin_lt_pairMax (isPairing_card_eq hP B.2)).ne
+      have hBeq := pair_eq_pairMin_pairMax (Finpartition.isPairing_iff.mp hP _ B.2)
+      have hne := (pairMin_lt_pairMax (Finpartition.isPairing_iff.mp hP _ B.2)).ne
       change pairBlockWeight (fun u v ↦ g ^ 2 * rescaledKernel ρ ε (s u - s v)) B.1 = _
       conv_lhs => rw [hBeq]
       rw [pairBlockWeight_pair hne (by rw [rescaledKernel_sub_comm hρ]),
@@ -580,8 +579,8 @@ theorem tendsto_pairing_setIntegral_ite {E : Type*} [NormedAddCommGroup E]
             F (adjacentCollapseMap S P' hP y)
         else 0)) := by
   classical
-  let lowerOf (B : P'.parts) : Fin n := pairMin B.1 (isPairing_card_eq hP B.2)
-  let upperOf (B : P'.parts) : Fin n := pairMax B.1 (isPairing_card_eq hP B.2)
+  let lowerOf (B : P'.parts) : Fin n := pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2)
+  let upperOf (B : P'.parts) : Fin n := pairMax B.1 (Finpartition.isPairing_iff.mp hP _ B.2)
   have hdisj : ∀ B₁ B₂ : P'.parts, B₁ ≠ B₂ → Disjoint B₁.1 B₂.1 := fun B₁ B₂ hne ↦
     P'.disjoint B₁.2 B₂.2 (Subtype.coe_ne_coe.mpr hne)
   let U : Finset (Fin n) := pairingLowerSet S P' hP
@@ -619,7 +618,7 @@ theorem tendsto_pairing_setIntegral_ite {E : Type*} [NormedAddCommGroup E]
     obtain ⟨B, rfl⟩ := eU.surjective u
     have hdiff : 0 ≤ ε * w (eU B) := by
       rw [← hsOf_diff ε w y B]
-      exact sub_nonneg.mpr (hs.2 (pairMin_lt_pairMax (isPairing_card_eq hP B.2)).le)
+      exact sub_nonneg.mpr (hs.2 (pairMin_lt_pairMax (Finpartition.isPairing_iff.mp hP _ B.2)).le)
     exact nonneg_of_mul_nonneg_right hdiff hε
   obtain ⟨M₀, hM₀⟩ := ((isCompact_orderedTimeSimplex n t).image
     (continuous_norm.comp hF)).isBounded.exists_norm_le
@@ -833,16 +832,16 @@ theorem tendsto_pairing_setIntegral_ite {E : Type*} [NormedAddCommGroup E]
             rw [tendsto_congr' hev_eq]; exact tendsto_const_nhds
           · obtain ⟨B₀, hB₀, u₀, hu₀, v₀, hv₀, hgap⟩ :=
               exists_nonadjacent_pair_of_not_isAdjacentPairing hP hadj
-            have hBeq := pair_eq_pairMin_pairMax (isPairing_card_eq hP hB₀)
-            have hlt_mm : (pairMin B₀ (isPairing_card_eq hP hB₀)).1 <
-                (pairMax B₀ (isPairing_card_eq hP hB₀)).1 :=
-              pairMin_lt_pairMax (isPairing_card_eq hP hB₀)
+            have hBeq := pair_eq_pairMin_pairMax (Finpartition.isPairing_iff.mp hP _ hB₀)
+            have hlt_mm : (pairMin B₀ (Finpartition.isPairing_iff.mp hP _ hB₀)).1 <
+                (pairMax B₀ (Finpartition.isPairing_iff.mp hP _ hB₀)).1 :=
+              pairMin_lt_pairMax (Finpartition.isPairing_iff.mp hP _ hB₀)
             have ⟨hu_min, hv_max⟩ : u₀ = lowerOf ⟨B₀, hB₀⟩ ∧ v₀ = upperOf ⟨B₀, hB₀⟩ := by
-              have h1 : u₀ = pairMin B₀ (isPairing_card_eq hP hB₀) ∨
-                  u₀ = pairMax B₀ (isPairing_card_eq hP hB₀) := by
+              have h1 : u₀ = pairMin B₀ (Finpartition.isPairing_iff.mp hP _ hB₀) ∨
+                  u₀ = pairMax B₀ (Finpartition.isPairing_iff.mp hP _ hB₀) := by
                 have := hBeq ▸ hu₀; simpa using this
-              have h2 : v₀ = pairMin B₀ (isPairing_card_eq hP hB₀) ∨
-                  v₀ = pairMax B₀ (isPairing_card_eq hP hB₀) := by
+              have h2 : v₀ = pairMin B₀ (Finpartition.isPairing_iff.mp hP _ hB₀) ∨
+                  v₀ = pairMax B₀ (Finpartition.isPairing_iff.mp hP _ hB₀) := by
                 have := hBeq ▸ hv₀; simpa using this
               rcases h1 with rfl | rfl <;> rcases h2 with rfl | rfl <;> try omega
               exact ⟨rfl, rfl⟩
@@ -858,9 +857,9 @@ theorem tendsto_pairing_setIntegral_ite {E : Type*} [NormedAddCommGroup E]
                 by_cases hBB : Bm = ⟨B₀, hB₀⟩
                 · subst hBB; exact hum.ne (hu_min.trans hBm)
                 · have hm2 : upperOf Bm ∈ B₀ := by
-                    rw [hu_eq]; exact pairMax_mem (isPairing_card_eq hP hB₀)
+                    rw [hu_eq]; exact pairMax_mem (Finpartition.isPairing_iff.mp hP _ hB₀)
                   exact Finset.disjoint_left.mp (hdisj Bm ⟨B₀, hB₀⟩ hBB)
-                    (pairMax_mem (isPairing_card_eq hP Bm.2)) hm2
+                    (pairMax_mem (Finpartition.isPairing_iff.mp hP _ Bm.2)) hm2
               · rw [hπ_nonlower hmU]; intro heq
                 exact hmv.ne ((congrArg Subtype.val heq).trans hv_max.symm)
             have hev_nmem : ∀ᶠ ε in 𝓝[>] (0 : ℝ), sOf ε w y ∉ orderedTimeSimplex n t := by
@@ -1241,11 +1240,11 @@ theorem exists_bound_integral_abs_prod_gaussian {Ω : Type*} [MeasurableSpace Ω
       have hP : P'.IsPairing := (Finset.mem_filter.mp hP').2
       have hcard_p : P'.parts.card = r := by
         have := Finpartition.sum_card_parts P'
-        rw [Finset.sum_congr rfl fun B hB ↦ isPairing_card_eq hP hB, Finset.sum_const,
+        rw [Finset.sum_congr rfl fun B hB ↦ Finpartition.isPairing_iff.mp hP _ hB, Finset.sum_const,
           smul_eq_mul, Finset.card_univ, Fintype.card_fin] at this; omega
       have hB_bd : ∀ B ∈ P'.parts, |pairBlockWeight (fun k l ↦ R2 (s2 k) (s2 l)) B| ≤ c0 := by
         intro B hB
-        let hb := isPairing_card_eq hP hB
+        let hb := Finpartition.isPairing_iff.mp hP _ hB
         conv_lhs => rw [pair_eq_pairMin_pairMax hb]
         rw [pairBlockWeight_pair (pairMin_lt_pairMax hb).ne (hR2_sym _ _)]
         exact hcov_bd (hs2_mem _) (hs2_mem _)

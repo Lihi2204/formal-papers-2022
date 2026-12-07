@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Hart, Bart van Bloemen Waanders,
    "Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution
-   updating", arXiv:2210.09044 (v1), https://arxiv.org/abs/2210.09044v1, DOI:
+   updating", arXiv:2210.09044 (v3), https://arxiv.org/abs/2210.09044v3, DOI:
    https://doi.org/10.1016/j.cma.2023.116082. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.PosDef
 # Kronecker Factorization, Generalized SVD, and Woodbury Posterior Covariance
 
 This module formalizes Stages 1 ("Factorize `A`") and 2 ("Invert `Σ⁻¹`") of Section 4.3 of
-`arXiv:2210.09044v1` under standard Lean axioms:
+`arXiv:2210.09044v3` under standard Lean axioms:
 1. Controller sample matrix `Z` (`controllerDataMatrix`), centered matrix `Z - z̃ eᵀ`
    (`centeredControllerMatrix`), and Gram matrix `G` (`controllerGram`), with positive
    definiteness (`controllerGram_posDef`) under linear independence of `{z_ℓ}` (Assumption 1).
@@ -45,7 +45,7 @@ This module formalizes Stages 1 ("Factorize `A`") and 2 ("Invert `Σ⁻¹`") of 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2210.09044v1`): Section 4.3, lines 311–375.
+* `main.tex` (`arXiv:2210.09044v3`): Section 4.3, lines 311–375.
 
 ## Formalization Notes
 

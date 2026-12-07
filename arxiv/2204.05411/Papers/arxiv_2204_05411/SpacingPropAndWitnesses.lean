@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jixiang Qing, Henry B. Moss, Tom Dhaene,
    Ivo Couckuyt, "$\{\text{PF}\}^2$ES: Parallel Feasible Pareto Frontier Entropy Search for
-   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v1),
+   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v2),
    https://arxiv.org/abs/2204.05411. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 Formalizes Appendix D Proposition 1 (pointwise, expectation, constrained MOO, and strong-law
 Monte Carlo limit as `|F̃| → ∞`), Algorithms 1–2 (`{PF}²ES-c` and `{PF}²ES-lb`), the `M = 3`
 counterexample showing that `maxSpacingShift` fails to preserve the lower-bound inclusion for
-`M > 2` (L955), and a continuous 2D Gaussian non-vacuity witness for `arXiv:2204.05411v1`, under
+`M > 2` (L955), and a continuous 2D Gaussian non-vacuity witness for `arXiv:2204.05411v2`, under
 standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Formalized from `sample_paper.tex` (`arXiv:2204.05411v1`):
+Formalized from `sample_paper.tex` (`arXiv:2204.05411v2`):
 - Appendix D Proposition 1 (, L913–916, L953–955),
   Algorithms 1–2 (, , L976–1017), and the `M > 2`
   remark (L955).

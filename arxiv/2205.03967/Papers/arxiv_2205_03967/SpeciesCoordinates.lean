@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Flint, Nick Golding, Peter Vesk, Yan
    Wang, Aihua Xia, "The saturated pairwise interaction Gibbs point process as a joint species
-   distribution model", arXiv:2205.03967 (v1), https://arxiv.org/abs/2205.03967, DOI:
+   distribution model", arXiv:2205.03967 (v2), https://arxiv.org/abs/2205.03967, DOI:
    https://doi.org/10.1111/rssc.12596. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2205_03967.ConditionalFactorization
 public import Papers.arxiv_2205_03967.PointProcessMeasures
 
 /-!
-# Species Coordinate Splits and Conditional Factor Measurability (`arXiv:2205.03967v1`, Supp. §2)
+# Species Coordinate Splits and Conditional Factor Measurability (`arXiv:2205.03967v2`, Supp. §2)
 
 Formalizes the measure-preserving single-species and two-species coordinate decompositions on
 `Fin p → PointConfig (Plane × ℝ)`, finite-configuration set reconstructions (`speciesFinset`,

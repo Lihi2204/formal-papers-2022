@@ -13,13 +13,13 @@ module
 public import Papers.arxiv_2207_14575.StageTwoChannel
 
 /-!
-# Proposition 6 Rank-One BTI-I Feasibility, Power Optimality, and Eq. (34b) Sharpness
+# Proposition 6 Rank-One BTI-I Feasibility, Power Optimality, and Eq. (31b) Sharpness
 
 This module proves Proposition 6 (`FINAL_VERSION.tex`, Section III.B.1, lines 590–592, and
 Appendix F, lines 882–896) of Jiale Bai, Hui-Ming Wang, and Peng Liu, *Robust IRS-aided Secrecy
 Transmission with Location Optimization* (`arXiv:2207.14575v1`):
 
-* **Exact Rank-One Feasibility & Power Optimality for Eq. (30) / `btiSlackFeasible`**:
+* **Exact Rank-One Feasibility & Power Optimality for Eq. (27) / `btiSlackFeasible`**:
   Although $\|\widetilde{\mathbf{F}}^* \mathbf{v}\|_2$ can exceed $\|\mathbf{F}^* \mathbf{v}\|_2$
   in isolation (`exists_rankOneRecovery_btiLin_increase`), testing $\mathbf{F}^* -
   \widetilde{\mathbf{F}}^* \succeq \mathbf{0}$ on $(\mathbf{e}, \mathbf{v})$ with
@@ -30,10 +30,11 @@ Transmission with Location Optimization* (`arXiv:2207.14575v1`):
   (`btiDeterministicMargin_rankOneRecovery_le`).
   Consequently, any feasible solution `(F^*, ζ, υ)` of `btiSlackFeasible` yields a rank-one PSD
   beamforming matrix `rankOneRecoveryMatrix F^* h_b` with non-increasing transmit power and valid
-  BTI-I slack variables `(ζ', υ')` (`btiSlackFeasible_rankOneRecovery`), and the same rank-one
-  margin monotonicity holds for the physical Stage-2 BTI-I margin
-  (`stageTwoBtiDeterministicMargin_rankOneRecovery_le`).
-* **Breakdown Under the Misprinted `2 a_{AE}` (`4 ‖a_{AE}‖₂²`) SOC Constraint in Eq. (34b)**:
+  BTI-I slack variables `(ζ', υ')` (`btiSlackFeasible_rankOneRecovery`, and
+  `btiSlackFeasible_rankOneRecovery_of_pos_rate` which derives `0 < Re(h_b^H F^* h_b)` from
+  `0 < R` and `0 < σ²`), and the same rank-one margin monotonicity holds for the physical Stage-2
+  BTI-I margin (`stageTwoBtiDeterministicMargin_rankOneRecovery_le`).
+* **Breakdown Under the Misprinted `2 a_{AE}` (`4 ‖a_{AE}‖₂²`) SOC Constraint in Eq. (31b)**:
   Doubling the variance weight on $\|\mathbf{a}_{AE}\|_2^2$ from $2$ to $4$ breaks the AM–GM
   balance (`erratum_btiSlackConservative_rankOneRecovery`).
 
@@ -41,27 +42,30 @@ Transmission with Location Optimization* (`arXiv:2207.14575v1`):
 
 * `Papers.arxiv_2207_14575.btiDeterministicMargin_rankOneRecovery_le`,
   `Papers.arxiv_2207_14575.btiSlackFeasible_rankOneRecovery`,
+  `Papers.arxiv_2207_14575.btiSlackFeasible_rankOneRecovery_of_pos_rate`,
   `Papers.arxiv_2207_14575.stageTwoBtiDeterministicMargin_rankOneRecovery_le`,
   `Papers.arxiv_2207_14575.erratum_btiSlackConservative_rankOneRecovery`.
 
 ## Source correspondence
 
 * `FINAL_VERSION.tex` (`arXiv:2207.14575v1`):
-  * Section III.B.1 (`\eqref{beam4}`, Proposition 6, lines 569–595) & Appendix F (lines 882–896):
-    `btiDeterministicMargin_rankOneRecovery_le`, `btiSlackFeasible_rankOneRecovery`,
+  * Section III.B.1 (`FINAL_VERSION.tex`, eq. (31), Proposition 6, lines 569–595) &
+    Appendix F (lines 882–896): `btiDeterministicMargin_rankOneRecovery_le`,
+    `btiSlackFeasible_rankOneRecovery`, `btiSlackFeasible_rankOneRecovery_of_pos_rate`,
     `stageTwoBtiDeterministicMargin_rankOneRecovery_le`,
     `erratum_btiSlackConservative_rankOneRecovery`.
 
 ## Formalization Notes
 
-* Equation (34b) (`FINAL_VERSION.tex`, line 580) writes $2\mathbf{a}_{AE}$
+* Equation (31b) (`FINAL_VERSION.tex`, line 580) writes $2\mathbf{a}_{AE}$
   ($4\|\mathbf{a}_{AE}\|_2^2$) in place of $\sqrt{2}\mathbf{a}_{AE}$ ($2\|\mathbf{a}_{AE}\|_2^2$
-  from eq. (30)): Proposition 6 holds unconditionally for eq. (30) / `btiSlackFeasible`
-  (`btiSlackFeasible_rankOneRecovery`), whereas the $4\|\mathbf{a}_{AE}\|_2^2$ variant can be
-  violated by `rankOneRecoveryMatrix` (`erratum_btiSlackConservative_rankOneRecovery`).
+  from eq. (27)): Proposition 6 holds unconditionally for eq. (27) / `btiSlackFeasible`
+  (`btiSlackFeasible_rankOneRecovery`, `btiSlackFeasible_rankOneRecovery_of_pos_rate`), whereas
+  the $4\|\mathbf{a}_{AE}\|_2^2$ variant can be violated by `rankOneRecoveryMatrix`
+  (`erratum_btiSlackConservative_rankOneRecovery`).
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ComplexConjugate ComplexOrder Kronecker Matrix
@@ -363,7 +367,7 @@ private lemma re_trace_mul_conjTranspose_outerSelf {M N_t : ℕ}
   congr 1; ext n₁; congr 1; ext n₂; congr 1; ext m₂; congr 1; ext m₁
   ring
 
-/-- **Proposition 6 Rank-One BTI-I Margin Monotonicity (`FINAL_VERSION.tex`, Eq. (30))**:
+/-- **Proposition 6 Rank-One BTI-I Margin Monotonicity (`FINAL_VERSION.tex`, Eq. (27))**:
 for any positive semidefinite SDR matrix `F ⪰ 0`, any IRS phase vector `ϕ : Fin M → ℂ`,
 `0 < p_out ≤ 1`, and `h_b = G_ABᴴ *ᵥ ϕ` with `0 < Re(h_b^H F h_b)`, the rank-one recovered
 beamformer `rankOneRecoveryVec F h_b` satisfies
@@ -771,6 +775,56 @@ theorem btiSlackFeasible_rankOneRecovery {M N_t : ℕ}
   rw [rankOneRecoveryMatrix_def, re_trace_outerSelf]
   exact re_trace_rankOneRecoveryMatrix_le hF hpos
 
+/-- **Proposition 6 Rank-One Exactness under Positive Target Secrecy Rate (`R > 0`, `σ² > 0`)**:
+derives the non-degeneracy condition `0 < Re(h_b^H F h_b)` automatically from `btiSlackFeasible`
+whenever `0 < σ_sq` and `0 < R` (as assumed in `FINAL_VERSION.tex:564`), and invokes
+`btiSlackFeasible_rankOneRecovery`. -/
+theorem btiSlackFeasible_rankOneRecovery_of_pos_rate {M N_t : ℕ}
+    {σ_sq R δ p_out ζ υ : ℝ} (hσ : 0 < σ_sq) (hR : 0 < R) (hp0 : 0 < p_out) (hp1 : p_out ≤ 1)
+    (G_AB G_bar : Matrix (Fin M) (Fin N_t) ℂ) (ϕ : Fin M → ℂ)
+    {F : Matrix (Fin N_t) (Fin N_t) ℂ} (hF : F.PosSemidef)
+    (hfeas : btiSlackFeasible σ_sq R δ p_out G_AB G_bar F (outerSelf ϕ) ζ υ) :
+    let h_b := G_ABᴴ *ᵥ ϕ
+    let F_tilde := rankOneRecoveryMatrix F h_b
+    F_tilde.PosSemidef ∧
+      F_tilde.rank = 1 ∧
+      F_tilde.trace.re ≤ F.trace.re ∧
+      ∃ ζ' υ' : ℝ, btiSlackFeasible σ_sq R δ p_out G_AB G_bar F_tilde (outerSelf ϕ) ζ' υ' := by
+  rcases hfeas with ⟨hυ0, hpsd, hζ, hlin⟩
+  have hϱ : 0 ≤ -Real.log p_out := neg_nonneg.mpr (Real.log_nonpos hp0.le hp1)
+  have hζ_nonneg : 0 ≤ ζ := le_trans (Real.sqrt_nonneg _) hζ
+  have hA_psd : (btiQuadMatrix δ F (outerSelf ϕ)).PosSemidef :=
+    posSemidef_btiQuadMatrix δ hF (posSemidef_outerSelf ϕ)
+  have hA_tr : 0 ≤ (btiQuadMatrix δ F (outerSelf ϕ)).trace.re :=
+    hA_psd.isHermitian.maxEigenvaluePosPart_nonneg.trans
+      (maxEigenvaluePosPart_le_re_trace_of_posSemidef hA_psd)
+  have hGbar_nonneg : 0 ≤ ((G_bar * F * G_barᴴ * outerSelf ϕ).trace).re := by
+    rw [re_trace_mul_conjTranspose_outerSelf]
+    have hq := hF.dotProduct_mulVec_nonneg (G_barᴴ *ᵥ ϕ)
+    rw [Complex.nonneg_iff] at hq
+    exact hq.1
+  have hc1_nonneg : 0 ≤ stageTwoConstTerm σ_sq R G_AB G_bar F (outerSelf ϕ) := by
+    have h1 : 0 ≤ Real.sqrt (2 * (-Real.log p_out)) * ζ :=
+      mul_nonneg (Real.sqrt_nonneg _) hζ_nonneg
+    have h2 : 0 ≤ (-Real.log p_out) * υ := mul_nonneg hϱ hυ0
+    linarith
+  have hconst_rew :
+      stageTwoConstTerm σ_sq R G_AB G_bar F (outerSelf ϕ) =
+        (2 : ℝ) ^ (-R) * (star (G_ABᴴ *ᵥ ϕ) ⬝ᵥ (F *ᵥ (G_ABᴴ *ᵥ ϕ))).re -
+          (1 - (2 : ℝ) ^ (-R)) * σ_sq - ((G_bar * F * G_barᴴ * outerSelf ϕ).trace).re := by
+    rw [stageTwoConstTerm_def, re_trace_mul_conjTranspose_outerSelf]
+    ring
+  have h2R_lt_one : (2 : ℝ) ^ (-R) < 1 :=
+    Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (neg_lt_zero.mpr hR)
+  have h2R_pos : 0 < (2 : ℝ) ^ (-R) := Real.rpow_pos_of_pos (by norm_num) (-R)
+  have hmul_pos : 0 < (2 : ℝ) ^ (-R) * (star (G_ABᴴ *ᵥ ϕ) ⬝ᵥ (F *ᵥ (G_ABᴴ *ᵥ ϕ))).re := by
+    have hrem : 0 < (1 - (2 : ℝ) ^ (-R)) * σ_sq := mul_pos (sub_pos.mpr h2R_lt_one) hσ
+    linarith
+  have hpos : 0 < (star (G_ABᴴ *ᵥ ϕ) ⬝ᵥ (F *ᵥ (G_ABᴴ *ᵥ ϕ))).re :=
+    pos_of_mul_pos_right hmul_pos h2R_pos.le
+  exact btiSlackFeasible_rankOneRecovery hp0 hp1 G_AB G_bar ϕ hF hpos
+    ⟨hυ0, hpsd, hζ, hlin⟩
+
 /-- **Proposition 6 Rank-One Margin Monotonicity for Physical Stage-2 BTI-I**:
 under the exact post-deployment `M × M` BTI-I model (`stageTwoBtiDeterministicMargin`), the
 rank-one recovered beamformer `rankOneRecoveryVec F (G_ABᴴ *ᵥ ϕ)` also never increases the
@@ -1133,14 +1187,14 @@ theorem stageTwoBtiDeterministicMargin_rankOneRecovery_le {M N_t : ℕ}
     have heig2 := mul_le_mul_of_nonneg_left heig_F hϱ
     linarith [hvFt_v]
 
-/-- **Counterexample for the Misprinted `2 a_{AE}` (`4 ‖a_{AE}‖₂²`) SOC Constraint in Eq. (34b)**:
+/-- **Counterexample for the Misprinted `2 a_{AE}` (`4 ‖a_{AE}‖₂²`) SOC Constraint in Eq. (31b)**:
 unlike the exact `2 ‖a_{AE}‖₂²` BTI-I formulation (`btiSlackFeasible_rankOneRecovery`), the printed
-eq. (34b) SOC constraint with `4 ‖a_{AE}‖₂²` can be satisfied by a positive definite SDR matrix `F`
+eq. (31b) SOC constraint with `4 ‖a_{AE}‖₂²` can be satisfied by a positive definite SDR matrix `F`
 while NO slack pair `(ζ', υ')` satisfies it at `rankOneRecoveryMatrix F (G_ABᴴ *ᵥ ϕ)`. -/
 theorem erratum_btiSlackConservative_rankOneRecovery :
     ∃ (σ_sq R δ p_out : ℝ) (G_AB G_bar : Matrix (Fin 1) (Fin 2) ℂ)
       (ϕ : Fin 1 → ℂ) (F : Matrix (Fin 2) (Fin 2) ℂ) (ζ υ : ℝ),
-      0 < σ_sq ∧ 0 < p_out ∧ p_out ≤ 1 ∧ (∀ m, ‖ϕ m‖ = 1) ∧
+      0 < σ_sq ∧ 0 < R ∧ 0 < p_out ∧ p_out ≤ 1 ∧ (∀ m, ‖ϕ m‖ = 1) ∧
       F.PosSemidef ∧ 0 < (star (G_ABᴴ *ᵥ ϕ) ⬝ᵥ (F *ᵥ (G_ABᴴ *ᵥ ϕ))).re ∧
       0 ≤ υ ∧
       ((υ : ℂ) • (1 : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℂ) -
@@ -1177,6 +1231,7 @@ theorem erratum_btiSlackConservative_rankOneRecovery :
   have hlog_p : -Real.log p_out = 8 := by dsimp [p_out]; rw [Real.log_exp]; norm_num
   have hsqrt_2ϱ : √(2 * (-Real.log p_out)) = 4 := by
     rw [hlog_p, show (2 : ℝ) * 8 = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hR : 0 < R := neg_pos.mpr (Real.logb_neg one_lt_two (by norm_num) (by norm_num))
   have h2R : (2 : ℝ) ^ (-R) = 997 / 1002 := by
     dsimp [R]; rw [neg_neg, Real.rpow_logb zero_lt_two (by norm_num) (by norm_num)]
   have hhb : G_ABᴴ *ᵥ ϕ = ![(10 : ℂ), 0] := by
@@ -1264,7 +1319,7 @@ theorem erratum_btiSlackConservative_rankOneRecovery :
     rw [hd, hmul]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [outerSelf_def] <;> norm_num
-  refine ⟨σ_sq, R, δ, p_out, G_AB, G_bar, ϕ, F, ζ, υ, zero_lt_one, hp0, hp1,
+  refine ⟨σ_sq, R, δ, p_out, G_AB, G_bar, ϕ, F, ζ, υ, zero_lt_one, hR, hp0, hp1,
     fun m ↦ by fin_cases m; simp [ϕ], hF_psd, hpos, by dsimp [υ]; norm_num,
     hpsd_9, hζ_F, hlin_F, ?_⟩
   rintro ⟨ζ', υ', _, hpsd', hζ', hlin'⟩

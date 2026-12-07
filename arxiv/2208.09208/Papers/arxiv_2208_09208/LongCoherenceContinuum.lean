@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,9 +34,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Long Coherence Continuum Limit: Second Magnetic, Electric, and Lorentz-Force Wigner Equation
 
 This module formalizes the remaining long-coherence-length (`L → ∞`) discrete-to-continuous
-momentum limits in Section III.B.2–3 and Appendix E (`\label{AAE}`,
-`\eqref{CLEE}`, `\eqref{lform}`) of *Gauge-Invariant Semi-Discrete Wigner Theory*
-(`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213 (2022)) on canonical `Mathlib`,
+momentum limits in Section III.B.2–3 and Appendix E (Appendix E,
+Eq. (E1), Eq. (25)) of *Gauge-Invariant Semi-Discrete Wigner Theory*
+(`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213 (2022)) on canonical `Mathlib`,
 `PaperLib.Analysis.Fourier.BoxMomentLimits`, and
 `Papers.arxiv_2208_09208.LongCoherenceLimit` carriers under standard Lean axioms.
 
@@ -61,27 +61,27 @@ momentum limits in Section III.B.2–3 and Appendix E (`\label{AAE}`,
   `Papers.arxiv_2208_09208.continuousLinearEMEq_iff_lorentzForceWignerEq`,
   `Papers.arxiv_2208_09208.lorentzForceWignerEq_homogeneousMagneticField_iff`,
   `Papers.arxiv_2208_09208.exists_nontrivial_longCoherenceLimit_witness`:
-  the continuous linear-electromagnetic Wigner evolution equation (`\eqref{CLEE}`), equivalence
-  with the classical Lorentz-force Liouville operator (`\eqref{lform}`), reduction to the
+  the continuous linear-electromagnetic Wigner evolution equation (Eq. (E1)), equivalence
+  with the classical Lorentz-force Liouville operator (Eq. (25)), reduction to the
   collisionless Boltzmann equation when `B₁ = 0`, and a smooth compactly supported 2D phase-space
   witness.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
+In `main.tex` (`arXiv:2208.09208v3`):
 * Section III.B.2–3: `tendsto_boxMoment_one_prod_sum`,
   `discreteSecondMagneticTerm2D`, `tendsto_discreteSecondMagneticTerm2D`,
   `discreteElectricTerm2D`, `tendsto_discreteElectricTerm2D`, `quantumMagneticOp`,
   `wignerLiouvilleOp`, `lorentzForceWignerEq`, `lorentzForceWignerEq_homogeneousMagneticField_iff`.
-* Appendix E (`\label{AAE}`, `\eqref{CLEE}`): `continuousLinearEMEq`,
+* Appendix E (Appendix E, Eq. (E1)): `continuousLinearEMEq`,
   `linearLorentzForce2D_eq_electric_add_cross`, `continuousLinearEMEq_iff_lorentzForceWignerEq`,
   `exists_nontrivial_longCoherenceLimit_witness`.
 
 ## Formalization Notes
 
-None for the second-magnetic, electric, `\eqref{CLEE}`, and `\eqref{lform}` equations in this
+None for the second-magnetic, electric, Eq. (E1), and Eq. (25) equations in this
 module; see `LongCoherenceLimit.lean` and `README.md#formalization-notes` for
-`\eqref{firstmagnetic1_org}` and `\eqref{IbyParts}`.
+Eq. (24) and Eq. (D2).
 -/
 
 public noncomputable section
@@ -781,8 +781,8 @@ end MixedMomentAndSecondMagnetic
 
 section ContinuousWignerAndLorentzForm
 
-/-- Third-order quantum-magnetic operator appearing on the right-hand side of `\eqref{CLEE}` and
-`\eqref{lform}`: `(B₁ ℏ² e / (12 m)) (∂_{P_y}² ∂_x f_w - ∂_{P_x} ∂_{P_y} ∂_y f_w)(t, P, x)`. -/
+/-- Third-order quantum-magnetic operator appearing on the right-hand side of Eq. (E1) and
+Eq. (25): `(B₁ ℏ² e / (12 m)) (∂_{P_y}² ∂_x f_w - ∂_{P_x} ∂_{P_y} ∂_y f_w)(t, P, x)`. -/
 def quantumMagneticOp (B₁ ℏ e m : ℝ) (fw : ℝ → Vec2 → Vec2 → ℂ) (t : ℝ) (P x : Vec2) : ℂ :=
   ((B₁ * ℏ ^ 2 * e / (12 * m) : ℝ) : ℂ) *
     (fderiv ℝ (fun q : Vec2 ↦ fderiv ℝ (fun r : Vec2 ↦
@@ -803,7 +803,7 @@ theorem quantumMagneticOp_def (B₁ ℏ e m : ℝ) (fw : ℝ → Vec2 → Vec2 �
           (Pi.single 1 1)) := by
   rw [quantumMagneticOp]
 
-/-- Continuous linear-electromagnetic Wigner evolution equation `\eqref{CLEE}` (Appendix E). -/
+/-- Continuous linear-electromagnetic Wigner evolution equation Eq. (E1) (Appendix E). -/
 def continuousLinearEMEq (ℏ e m Ex Ey B₀ B₁ : ℝ) (fw : ℝ → Vec2 → Vec2 → ℂ)
     (t : ℝ) (P x : Vec2) : Prop :=
   deriv (fun u ↦ fw u P x) t +
@@ -828,7 +828,7 @@ theorem continuousLinearEMEq_iff (ℏ e m Ex Ey B₀ B₁ : ℝ) (fw : ℝ → V
           ((e * Ey * x 1 : ℝ) : ℂ) * fderiv ℝ (fun p ↦ fw t p x) P (Pi.single 1 1) := by
   rw [continuousLinearEMEq]
 
-/-- Classical Wigner--Liouville operator on the left-hand side of `\eqref{lform}`:
+/-- Classical Wigner--Liouville operator on the left-hand side of Eq. (25):
 `∂_t f_w + (P / m) · ∇_x f_w + F(P, x) · ∇_P f_w`. -/
 def wignerLiouvilleOp (e m Ex Ey B₀ B₁ : ℝ) (fw : ℝ → Vec2 → Vec2 → ℂ)
     (t : ℝ) (P x : Vec2) : ℂ :=
@@ -846,7 +846,7 @@ theorem wignerLiouvilleOp_def (e m Ex Ey B₀ B₁ : ℝ) (fw : ℝ → Vec2 →
           fderiv ℝ (fun p ↦ fw t p x) P (Pi.single i 1) := by
   rw [wignerLiouvilleOp]
 
-/-- Lorentz-force Wigner equation `\eqref{lform}` (Section III.B.3). -/
+/-- Lorentz-force Wigner equation Eq. (25) (Section III.B.3). -/
 def lorentzForceWignerEq (ℏ e m Ex Ey B₀ B₁ : ℝ) (fw : ℝ → Vec2 → Vec2 → ℂ)
     (t : ℝ) (P x : Vec2) : Prop :=
   wignerLiouvilleOp e m Ex Ey B₀ B₁ fw t P x = quantumMagneticOp B₁ ℏ e m fw t P x
@@ -857,7 +857,7 @@ theorem lorentzForceWignerEq_iff (ℏ e m Ex Ey B₀ B₁ : ℝ) (fw : ℝ → V
       wignerLiouvilleOp e m Ex Ey B₀ B₁ fw t P x = quantumMagneticOp B₁ ℏ e m fw t P x := by
   rw [lorentzForceWignerEq]
 
-/-- Vector cross-product identification of the planar linear Lorentz force (`\eqref{lform}`):
+/-- Vector cross-product identification of the planar linear Lorentz force (Eq. (25)):
 `F(P, x) = e (E(x) + (P × B(y)) / m)` in 3D embedded form. -/
 theorem linearLorentzForce2D_eq_electric_add_cross (e m Ex Ey B₀ B₁ : ℝ) (P x : Vec2)
     (i : Fin 2) :
@@ -872,7 +872,7 @@ theorem linearLorentzForce2D_eq_electric_add_cross (e m Ex Ey B₀ B₁ : ℝ) (
       dsimp
       ring
 
-/-- Exact equivalence `\eqref{CLEE} ↔ \eqref{lform}` (Appendix E). -/
+/-- Exact equivalence `Eq. (E1) ↔ Eq. (25)` (Appendix E). -/
 theorem continuousLinearEMEq_iff_lorentzForceWignerEq (ℏ e m Ex Ey B₀ B₁ : ℝ)
     (fw : ℝ → Vec2 → Vec2 → ℂ) (t : ℝ) (P x : Vec2) :
     continuousLinearEMEq ℏ e m Ex Ey B₀ B₁ fw t P x ↔
@@ -883,7 +883,7 @@ theorem continuousLinearEMEq_iff_lorentzForceWignerEq (ℏ e m Ex Ey B₀ B₁ :
   constructor <;> intro h <;> push_cast at h ⊢ <;> linear_combination h
 
 /-- When the magnetic field is homogeneous (`B₁ = 0`), the quantum-magnetic operator vanishes and
-`\eqref{lform}` reduces identically to the collisionless Boltzmann equation
+Eq. (25) reduces identically to the collisionless Boltzmann equation
 `wignerLiouvilleOp = 0`. -/
 theorem lorentzForceWignerEq_homogeneousMagneticField_iff (ℏ e m Ex Ey B₀ : ℝ)
     (fw : ℝ → Vec2 → Vec2 → ℂ) (t : ℝ) (P x : Vec2) :
@@ -895,7 +895,7 @@ theorem lorentzForceWignerEq_homogeneousMagneticField_iff (ℏ e m Ex Ey B₀ : 
 supported 2D phase-space state built from `ContDiffBump` and quadratic momentum factor
 `fw t P x = b(P₀) b(P₁) P₁² x₀ b(x₀) b(x₁)` (`rIn = 1/2`, `rOut = 1`), where `quantumMagneticOp`
 is nonzero at `(P, x) = (0, 0)`, both `discreteSecondMagneticTerm2D` and `discreteElectricTerm2D`
-converge to their continuum limits, and `\eqref{CLEE} ↔ \eqref{lform}` holds. -/
+converge to their continuum limits, and `Eq. (E1) ↔ Eq. (25)` holds. -/
 theorem exists_nontrivial_longCoherenceLimit_witness {ℏ e m Ex Ey B₀ B₁ : ℝ}
     (hℏ : 0 < ℏ) (he : e ≠ 0) (hm : m ≠ 0) (hB₁ : B₁ ≠ 0) :
     let b : ContDiffBump (0 : ℝ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩

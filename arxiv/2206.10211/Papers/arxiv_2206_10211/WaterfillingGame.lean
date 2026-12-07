@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Majed Haddad, Piotr Wiecek, Oussama
    Habachi, Samir M. Perlaza, Shahid M. Shah, "FEAT: Fair Coordinated Iterative Water-Filling
-   Algorithm", arXiv:2206.10211 (v1), https://arxiv.org/abs/2206.10211. Original paper copyright
+   Algorithm", arXiv:2206.10211 (v2), https://arxiv.org/abs/2206.10211. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the water-filling Nash equilibrium characterization, sum-rate chain-rule
 identities, successive interference cancellation (SIC) rate bounds, and interference-free
-subset water-filling formulas of `arXiv:2206.10211v1`.
+subset water-filling formulas of `arXiv:2206.10211v2`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ subset water-filling formulas of `arXiv:2206.10211v1`.
 
 ## Source correspondence
 
-Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
+Anchored to `arxiv.tex` (`arXiv:2206.10211v2`):
 - Section 3, Lemma 1 (`arxiv.tex:205–237`, Eqs. (5)–(6)):
   `isBestResponseOn_mac_iff_waterfilling`, `lemma_ne_eq_waterfilling`,
   `isMacWaterfilling_imp_ne`, `isNashEquilibriumOn_mac_iff_waterfilling`.

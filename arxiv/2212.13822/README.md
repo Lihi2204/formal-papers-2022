@@ -1,14 +1,16 @@
 # Hypergraphs with Polynomial Representation: Introducing $r$-splits
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of François Pitois, Mohammed Haddad, Hamida Seba, and Olivier Togni,
-*Hypergraphs with Polynomial Representation: Introducing $r$-splits* (`arXiv:2212.13822v1`;
+*Hypergraphs with Polynomial Representation: Introducing $r$-splits* (`arXiv:2212.13822v3`;
 published in *Discrete Mathematics & Theoretical Computer Science*, vol. 25:3, special issue
 ICGT'22, `dmtcs:10751`, DOI `10.46298/dmtcs.10751`).
 
 ## Scope & Conventions
 
 This formalization covers all definitions, examples, observations, lemmas, corollaries, and
-theorems in Sections 1–4 of the compiled paper (`arXiv:2212.13822v1`), proved completely with zero
+theorems in Sections 1–4 of the compiled paper (`arXiv:2212.13822v3`), proved completely with zero
 `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Formalization conventions:
@@ -61,7 +63,7 @@ Formalization conventions:
 * **Authors / Creators**: François Pitois, Mohammed Haddad, Hamida Seba, Olivier Togni
 * **Copyright**: Copyright © 2022–2023 François Pitois, Mohammed Haddad, Hamida Seba, and
   Olivier Togni (retained under the Creative Commons Attribution 4.0 International license)
-* **Source Preprint & Publication**: `arXiv:2212.13822` (`arXiv:2212.13822v1`), available at
+* **Source Preprint & Publication**: `arXiv:2212.13822` (`arXiv:2212.13822v3`), available at
   `https://arxiv.org/abs/2212.13822`; journal version in *Discrete Mathematics & Theoretical
   Computer Science*, vol. 25:3, special issue ICGT'22 (`dmtcs:10751`), DOI
   `https://doi.org/10.46298/dmtcs.10751`
@@ -73,7 +75,7 @@ Formalization conventions:
   `https://creativecommons.org/licenses/by/4.0/legalcode`)
 * **Modification / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2212_13822.lean`
   and `Papers/arxiv_2212_13822/*.lean`) and companion documentation (`README.md`) are
-  an AI-generated formalization adapted from `arXiv:2212.13822v1` by translating the definitions,
+  an AI-generated formalization adapted from `arXiv:2212.13822v3` by translating the definitions,
   statements, and proofs into Lean 4.
 * **Non-Endorsement Notice**: Neither the original authors nor their affiliated institutions
   endorse or sponsor this adapted formalization.

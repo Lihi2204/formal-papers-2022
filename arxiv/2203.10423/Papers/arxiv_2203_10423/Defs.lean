@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thang Pham, Steven Senger, Dung The Tran,
-   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v1),
+   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v3),
    https://arxiv.org/abs/2203.10423. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module develops the foundational definitions, isotropic-line fiber bounds, pinned tree
 edge-length vector spaces, and inductive tree decomposition and gluing bounds from
-Pham–Senger–Tran (`arXiv:2203.10423v1`) over arbitrary commutative rings and fields, proved
+Pham–Senger–Tran (`arXiv:2203.10423v3`) over arbitrary commutative rings and fields, proved
 completely under standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ completely under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2203.10423v1` (`main.tex`), Section 1 (tree edge-length
+- `arXiv:2203.10423v3` (`main.tex`), Section 1 (tree edge-length
   vectors and pinned tree isomorphisms), Section 2 (pinned nonzero distance set $\Delta^*_x(E)$
   and zero-distance bounds), Section 3 (`\label{techP}`, `\label{techPP}`, `\label{techPPF_Q}`
   inductive tree decomposition), and Section 4 (`\label{techArbi}` isotropic line and tree

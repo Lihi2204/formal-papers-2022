@@ -14,7 +14,7 @@ public import Papers.arxiv_2205_03161.FourierSpecializations
 /-!
 # Closed-Form Infinite Summation Formulas (Section 5)
 
-This module formalizes Section 5 (`\label{e51}`--`\label{e58}`) of S. A. Dar, M. Kamarujjama, and
+This module formalizes Section 5 (`(5.1)`--`(5.8)`) of S. A. Dar, M. Kamarujjama, and
 R. B. Paris, `arXiv:2205.03161v1`, specializing $\Theta(k) = k!$, $\eta = m + 1$, $y = \pi n$,
 and $b = c = 2\pi$ in `(4.1)`--`(4.6)` to obtain infinite Fox--Wright series representations for
 Ramanujan's Bose--Einstein integrals $\phi_C(m, n)$ and $\phi_S(m, n)$ (`(5.1)`--`(5.6)`) and
@@ -33,7 +33,8 @@ evaluating two infinite ${}_1\Psi_1$ sums in closed form at $m = 1$ (`(5.7)`--`(
   `(4.3)`--`(4.6)` at $\eta = m + 1$, $y = \pi n$, and $b = c = 2\pi$ (retaining the required $k!$
   denominator from the power-series definitions of ${}_r\Psi_s$ and ${}_rF_s$).
 * `tsum_foxWright_two_two_half_one` (`(5.7)`) and
-  `tsum_foxWright_three_two_three_halves_one` (`(5.8)`): closed-form evaluations of
+  `tsum_foxWright_three_two_three_halves_one` (`(5.8)`): closed-form evaluations for
+  $0 < |n| < 2$ of
   $\sum_{k=0}^\infty (1 + k)^{-2}\,{}_1\Psi_1[(2, 2); (1/2, 1) \mid -n^2 / (16(1 + k)^2)]$ and
   $\sum_{k=0}^\infty (1 + k)^{-3}\,{}_1\Psi_1[(3, 2); (3/2, 1) \mid -n^2 / (16(1 + k)^2)]$.
 * `counterexample_boseEinsteinFoxWrightCosine_missing_factorial`,
@@ -45,7 +46,7 @@ evaluating two infinite ${}_1\Psi_1$ sums in closed form at $m = 1$ (`(5.7)`--`(
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.03161v1`, Section 5):
-  `\label{e51}`--`\label{e58}` (lines 287--333). Note that the unnumbered left-hand side display of
+  `(5.1)`--`(5.8)` (lines 287--333). Note that the unnumbered left-hand side display of
   `(5.6)` on line 319 prints
   `${}_rF_s[(\alpha_j, A_j)_{1,r}; (\beta_j, B_j)_{1,s} \mid e^{-2\pi x}]$` with dummy $A_j, B_j$
   parameters alongside ${}_rF_s$; the mathematical kernel is the ordinary generalized
@@ -54,7 +55,7 @@ evaluating two infinite ${}_1\Psi_1$ sums in closed form at $m = 1$ (`(5.7)`--`(
 
 ## Formalization Notes
 
-* `arXiv:2205.03161v1`, Section 5, `\label{e53}`--`\label{e56}` (lines 306, 311, 314--321): when
+* `arXiv:2205.03161v1`, Section 5, `(5.3)`--`(5.6)` (lines 306, 311, 314--321): when
   copying the right-hand sides from `(5.1)`--`(5.2)` (where $\Theta(k) = k!$ canceled the $k!$
   denominator of `(4.1)`--`(4.2)`), the preprint omitted the $k!$ factor in the denominator of
   `(5.3)`--`(5.6)`, and in `(5.5)`--`(5.6)` (lines 314--321) also repeated the square-bracket
@@ -64,10 +65,10 @@ evaluating two infinite ${}_1\Psi_1$ sums in closed form at $m = 1$ (`(5.7)`--`(
   true right-hand sides retain $k!$ in the denominator and the bare Pochhammer ratio
   $(\alpha_j)_k / (\beta_j)_k$ (`counterexample_boseEinsteinFoxWrightCosine_missing_factorial`
   witnesses the strict inequality at $r = s = 0, m = 1, n = 1$).
-* `arXiv:2205.03161v1`, Section 5, `\label{e57}`--`\label{e58}`, line 332: the prose following
+* `arXiv:2205.03161v1`, Section 5, `(5.7)`--`(5.8)`, line 332: the prose following
   `(5.7)` and `(5.8)` states *"where $n$ is free to be chosen"*. Because `(5.7)` and `(5.8)` arise
   from `(4.1)` and `(4.2)` at $y = \pi n$ and $b = c = 2\pi$, the Fourier derivation requires
-  $0 < n < 2$ (extending by evenness/oddness to $0 < |n| < 2$, with $n \ne 0$ for the
+  $0 < n < 2$ (extending by evenness to $0 < |n| < 2$, with $n \ne 0$ for the
   $1 / (\pi n^2)$ and $1 / (\sqrt{\pi}\,n)$ terms). For $|n| > 2$ (such as $n = 3$), even the
   $k = 0$ Fox--Wright series ${}_1\Psi_1[(2, 2); (1/2, 1) \mid -n^2/16]$ and
   ${}_1\Psi_1[(3, 2); (3/2, 1) \mid -n^2/16]$ diverge because $\Delta = -1$ and the radius of
@@ -75,7 +76,7 @@ evaluating two infinite ${}_1\Psi_1$ sums in closed form at $m = 1$ (`(5.7)`--`(
   `not_summable_foxWrightTerm_five_eight_at_three`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -226,8 +227,8 @@ private lemma hasSum_boseEinstein_trig {m : ℂ} {p C : ℝ} (hp : 0 < m.re + p)
     have hcos : IntegrableOn (fun x : ℝ ↦
         ‖(x : ℂ) ^ ((((m.re + p : ℝ) : ℂ) + 1) - 1) * Complex.cos (0 * (x : ℂ)) /
           (Complex.exp (((2 * Real.pi : ℝ) : ℂ) * (x : ℂ)) - 1)‖) (Set.Ioi 0) :=
-      (integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi (a := 2 * Real.pi) (b := 0)
-        (μ := ((m.re + p : ℝ) : ℂ) + 1) h2pi (by simp; linarith) (by simp; linarith)).norm
+      (integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi (a := ((2 * Real.pi : ℝ) : ℂ)) (b := 0)
+        (μ := ((m.re + p : ℝ) : ℂ) + 1) (by simpa using h2pi) (by simp; linarith)).norm
     refine IntegrableOn.congr_fun (hcos.const_mul C) (fun x (hx : 0 < x) ↦ ?_) measurableSet_Ioi
     dsimp only [B]
     have hexp_pos : 0 < Real.exp (2 * Real.pi * x) - 1 :=
@@ -696,11 +697,7 @@ end BoseEinsteinExpansions
 
 section ClosedFormSums
 
-/-- **Equation `(5.7)`**: for $0 < n < 2$,
-$$\sum_{k=0}^\infty \frac{1}{(1 + k)^2} \,{}_1\Psi_1\left[\begin{array}{c}(2, 2)\\(1/2, 1)
-  \end{array}\middle|-\frac{n^2}{16(1 + k)^2}\right] =
-  \sqrt{\pi}\left(\frac{2}{\pi n^2} + \frac{\pi}{1 - \cosh(\pi n)}\right).$$ -/
-theorem tsum_foxWright_two_two_half_one {n : ℝ} (hn0 : 0 < n) (hn2 : n < 2) :
+private lemma tsum_foxWright_two_two_half_one_pos {n : ℝ} (hn0 : 0 < n) (hn2 : n < 2) :
     ∑' k : ℕ, (1 / (1 + (k : ℂ)) ^ 2) *
         Complex.genWright 1 1 ![2] ![2] ![1 / 2] ![1]
           (-((n : ℂ) ^ 2) / (16 * (1 + (k : ℂ)) ^ 2)) =
@@ -749,12 +746,25 @@ theorem tsum_foxWright_two_two_half_one {n : ℝ} (hn0 : 0 < n) (hn2 : n < 2) :
   field_simp [hsqrt_pi_ne, hn_ne, hcosh_ne]
   ring
 
-/-- **Equation `(5.8)`**: for $0 < n < 2$,
-$$\sum_{k=0}^\infty \frac{1}{(1 + k)^3} \,{}_1\Psi_1\left[\begin{array}{c}(3, 2)\\(3/2, 1)
+/-- **Equation `(5.7)`**: for $0 < |n| < 2$ ($n \ne 0$ and $|n| < 2$),
+$$\sum_{k=0}^\infty \frac{1}{(1 + k)^2} \,{}_1\Psi_1\left[\begin{array}{c}(2, 2)\\(1/2, 1)
   \end{array}\middle|-\frac{n^2}{16(1 + k)^2}\right] =
-  \frac{2 i}{\sqrt{\pi}\,n}
-    \bigl(\psi'(1 + \tfrac{1}{2} i n) - \psi'(1 - \tfrac{1}{2} i n)\bigr).$$ -/
-theorem tsum_foxWright_three_two_three_halves_one {n : ℝ} (hn0 : 0 < n) (hn2 : n < 2) :
+  \sqrt{\pi}\left(\frac{2}{\pi n^2} + \frac{\pi}{1 - \cosh(\pi n)}\right).$$ -/
+theorem tsum_foxWright_two_two_half_one {n : ℝ} (hn0 : n ≠ 0) (hn2 : |n| < 2) :
+    ∑' k : ℕ, (1 / (1 + (k : ℂ)) ^ 2) *
+        Complex.genWright 1 1 ![2] ![2] ![1 / 2] ![1]
+          (-((n : ℂ) ^ 2) / (16 * (1 + (k : ℂ)) ^ 2)) =
+      (Real.sqrt Real.pi : ℂ) *
+        (2 / ((Real.pi : ℂ) * (n : ℂ) ^ 2) +
+          (Real.pi : ℂ) / (1 - Complex.cosh ((Real.pi : ℂ) * (n : ℂ)))) := by
+  rcases lt_or_gt_of_ne hn0 with hn_neg | hn_pos
+  · have h := tsum_foxWright_two_two_half_one_pos (neg_pos.mpr hn_neg)
+      (by linarith [(abs_lt.mp hn2).1])
+    simp only [Complex.ofReal_neg, neg_sq, mul_neg, Complex.cosh_neg] at h
+    exact h
+  · exact tsum_foxWright_two_two_half_one_pos hn_pos (abs_lt.mp hn2).2
+
+private lemma tsum_foxWright_three_two_three_halves_one_pos {n : ℝ} (hn0 : 0 < n) (hn2 : n < 2) :
     ∑' k : ℕ, (1 / (1 + (k : ℂ)) ^ 3) *
         Complex.genWright 1 1 ![3] ![2] ![3 / 2] ![1]
           (-((n : ℂ) ^ 2) / (16 * (1 + (k : ℂ)) ^ 2)) =
@@ -794,6 +804,29 @@ theorem tsum_foxWright_three_two_three_halves_one {n : ℝ} (hn0 : 0 < n) (hn2 :
     show 1 - Complex.I * (n : ℂ) / 2 = 1 - (1 / 2 : ℂ) * Complex.I * (n : ℂ) by ring]
   field_simp [hsqrt_pi_ne, hn_ne]
   ring
+
+/-- **Equation `(5.8)`**: for $0 < |n| < 2$ ($n \ne 0$ and $|n| < 2$),
+$$\sum_{k=0}^\infty \frac{1}{(1 + k)^3} \,{}_1\Psi_1\left[\begin{array}{c}(3, 2)\\(3/2, 1)
+  \end{array}\middle|-\frac{n^2}{16(1 + k)^2}\right] =
+  \frac{2 i}{\sqrt{\pi}\,n}
+    \bigl(\psi'(1 + \tfrac{1}{2} i n) - \psi'(1 - \tfrac{1}{2} i n)\bigr).$$ -/
+theorem tsum_foxWright_three_two_three_halves_one {n : ℝ} (hn0 : n ≠ 0) (hn2 : |n| < 2) :
+    ∑' k : ℕ, (1 / (1 + (k : ℂ)) ^ 3) *
+        Complex.genWright 1 1 ![3] ![2] ![3 / 2] ![1]
+          (-((n : ℂ) ^ 2) / (16 * (1 + (k : ℂ)) ^ 2)) =
+      (2 * Complex.I / ((Real.sqrt Real.pi : ℂ) * (n : ℂ))) *
+        (deriv Complex.digamma (1 + (1 / 2 : ℂ) * Complex.I * (n : ℂ)) -
+          deriv Complex.digamma (1 - (1 / 2 : ℂ) * Complex.I * (n : ℂ))) := by
+  rcases lt_or_gt_of_ne hn0 with hn_neg | hn_pos
+  · have h := tsum_foxWright_three_two_three_halves_one_pos (neg_pos.mpr hn_neg)
+      (by linarith [(abs_lt.mp hn2).1])
+    simp only [Complex.ofReal_neg, neg_sq, mul_neg] at h
+    rw [h, show (1 + -((1 / 2 : ℂ) * Complex.I * (n : ℂ))) =
+        1 - (1 / 2 : ℂ) * Complex.I * (n : ℂ) by ring,
+      show (1 - -((1 / 2 : ℂ) * Complex.I * (n : ℂ))) =
+        1 + (1 / 2 : ℂ) * Complex.I * (n : ℂ) by ring]
+    ring
+  · exact tsum_foxWright_three_two_three_halves_one_pos hn_pos (abs_lt.mp hn2).2
 
 private lemma ofReal_five_seven_term (k : ℕ) :
     (((1 / ((k : ℝ) + 1) ^ 2) *

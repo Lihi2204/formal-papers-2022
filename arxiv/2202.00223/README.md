@@ -1,12 +1,14 @@
 # Characterizing Oscillations in Heterogeneous Populations of Coordinators and Anticoordinators (`arXiv:2202.00223`)
 
-Formalization in Lean 4 of Pouria Ramazi and Mohammad Hossein Roohi, *"Characterizing Oscillations in Heterogeneous Populations of Coordinators and Anticoordinators"*, `arXiv:2202.00223v1` (`arXiv:2202.00223`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Pouria Ramazi and Mohammad Hossein Roohi, *"Characterizing Oscillations in Heterogeneous Populations of Coordinators and Anticoordinators"*, `arXiv:2202.00223v2` (`arXiv:2202.00223`).
 
 All definitions, constructions, lemmas, propositions, theorems, corollaries, and explicit 42-agent benchmark analyses in the compiled preprint (`main.tex`, lines 1–2466) are verified unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero open conjectures.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies and boundary edge cases identified during the Lean 4 formalization of Pouria Ramazi and Mohammad Hossein Roohi, *"Characterizing Oscillations in Heterogeneous Populations of Coordinators and Anticoordinators"*, `arXiv:2202.00223v1` (`main.tex`). Every discrepancy listed below is backed by a compiling counterexample on genuine domain objects (`PayoffMatrix`, `Population`, `State`) satisfying all standing assumptions of the paper, together with the verified sharp theorem.
+The notes below record mathematical statement discrepancies and boundary edge cases identified during the Lean 4 formalization of Pouria Ramazi and Mohammad Hossein Roohi, *"Characterizing Oscillations in Heterogeneous Populations of Coordinators and Anticoordinators"*, `arXiv:2202.00223v2` (`main.tex`). Every discrepancy listed below is backed by a compiling counterexample on genuine domain objects (`PayoffMatrix`, `Population`, `State`) satisfying all standing assumptions of the paper, together with the verified sharp theorem.
 
 ---
 
@@ -120,7 +122,7 @@ and at line 2360, lists the attraction basin of $\mathcal{C}_1 = \{9, 10\}$ unde
 - **Title**: *Characterizing Oscillations in Heterogeneous Populations of Coordinators and Anticoordinators*
 - **Author(s)**: Pouria Ramazi, Mohammad Hossein Roohi
 - **Copyright**: Copyright © 2022 Pouria Ramazi, Mohammad Hossein Roohi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.00223 (`arXiv:2202.00223`, formalized version `arXiv:2202.00223v1`); arXiv math.DS (2022)
+- **Source**: https://arxiv.org/abs/2202.00223 (`arXiv:2202.00223`, formalized version `arXiv:2202.00223v2`); arXiv math.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -169,4 +171,4 @@ Key results formalized in `namespace Papers.arxiv_2202_00223`:
 
 ## Formalization Context
 
-Formal verification identified six concrete statement discrepancies and boundary edge cases in `arXiv:2202.00223v1` (in Section 2 payoff reductions, Lemma 5, Section 5 $\Delta(0)/\Psi$, Section 6 Proposition 1 / Theorem 2, Section 7 stability of $\mathcal{I}_{0,2,5,3}$, and Section 8 synchronous vs. asynchronous equilibria). Full details, amended theorem statements, and compiling counterexamples on genuine `Population` instances are documented in `## Formalization Notes`.
+Formal verification identified six concrete statement discrepancies and boundary edge cases in `arXiv:2202.00223v2` (in Section 2 payoff reductions, Lemma 5, Section 5 $\Delta(0)/\Psi$, Section 6 Proposition 1 / Theorem 2, Section 7 stability of $\mathcal{I}_{0,2,5,3}$, and Section 8 synchronous vs. asynchronous equilibria). Full details, amended theorem statements, and compiling counterexamples on genuine `Population` instances are documented in `## Formalization Notes`.

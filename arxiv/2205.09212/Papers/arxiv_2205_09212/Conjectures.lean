@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Marrero and Eduardo J. Acuña T.,
-   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v1),
+   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v2),
    https://arxiv.org/abs/2205.09212 (DOI: 10.5281/zenodo.6595095). Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 
 This module formalizes the conjectures and modular problem resolutions from Sections 11, 12.5,
 and 13 of Paul Marrero and Eduardo J. Acuña T., *Primal Conjecture in Matrix $E_\phi^9$*
-(`main.tex`, `arXiv:2205.09212v1`).
+(`main.tex`, `arXiv:2205.09212v2`).
 
 ## Main declarations
 
@@ -87,20 +87,20 @@ and 13 of Paul Marrero and Eduardo J. Acuña T., *Primal Conjecture in Matrix $E
 
 ## Formalization notes
 
-- In Section 11 (line 632 of `arXiv:2205.09212v1`), the existential lifting of Conjecture Primal
+- In Section 11 (line 632 of `arXiv:2205.09212v2`), the existential lifting of Conjecture Primal
   holds for every preselected target $z_c \in \Phi^c$ under addition and subtraction, and for
   exact integer division when $b \cdot c \equiv a \pmod 9$. For multiplication, existential lifting
   holds when $z_c \in \Phi^c$ is chosen existentially (`primalConjecture_mul_exists_target`), but
   fails when $z_c \in \Phi^c$ is fixed arbitrarily in advance
   (`primalConjecture_mul_fixed_target_counterexample`).
-- In Section 12.5 (line 982 of `arXiv:2205.09212v1`), Proposal Conjecture 2 states
+- In Section 12.5 (line 982 of `arXiv:2205.09212v2`), Proposal Conjecture 2 states
   $(\phi^Z)^n \equiv (\phi^Z)^{n+6}$ without an explicit lower bound on $n$. In Table 9
   (lines 945–978), powers begin at $n = 2$, and for all $n \ge 2$ the congruence modulo $9$ holds
   unconditionally (`pow_add_six_modEq_nine_of_two_le`). At $n = 0$ and $n = 1$ it fails when
   $3 \mid z$ and $9 \nmid z$ (and at $n = 0$ whenever $3 \mid z$), as shown by
   `pow_add_six_modEq_nine_counterexample_one`, `pow_add_six_modEq_nine_counterexample_zero`, and
   `pow_add_six_modEq_nine_iff`.
-- In Section 13, Problem 3 (line 997 of `arXiv:2205.09212v1`), the right-hand side of the
+- In Section 13, Problem 3 (line 997 of `arXiv:2205.09212v2`), the right-hand side of the
   period-$6$ congruence is written as $K$ instead of $K^{n+6}$. With $K^{n+6}$ on the right-hand
   side, the equivalence modulo $9$ holds for all $n \ge 2$ (`fermat_pow_add_six_modEq_nine`); with
   literal $K$ it fails modulo $9$ (`problem3_rhs_exponent_counterexample`).

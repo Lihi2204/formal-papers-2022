@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamas G. Molnar, Anil Alan,
    Adam K. Kiss, Aaron D. Ames, and Gábor Orosz, "Input-to-State Safety with Input Delay in
-   Longitudinal Vehicle Control", arXiv:2205.14567 (v1), https://arxiv.org/abs/2205.14567.
+   Longitudinal Vehicle Control", arXiv:2205.14567 (v2), https://arxiv.org/abs/2205.14567.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Normed.Module.Ball.Retraction
 /-!
 # Predictor Feedback Input-to-State Safety with Input Delay
 
-Formalization of Section 4.2, Remark 1, and Appendix A of `arXiv:2205.14567v1` (*Input-to-State
+Formalization of Section 4.2, Remark 1, and Appendix A of `arXiv:2205.14567v2` (*Input-to-State
 Safety with Input Delay in Longitudinal Vehicle Control*):
 
 1. **Disturbed Predictor Semi-Flow $\Psi_d$ (`disturbedPredictorFlow`) and Delayed TISSf
@@ -79,7 +79,7 @@ Safety with Input Delay in Longitudinal Vehicle Control*):
 
 ## Formalization Notes
 
-- Appendix A, unnumbered display Eq. `(A.4)` (`tds2022.tex`, lines 759–764 of `arXiv:2205.14567v1`):
+- Appendix A, unnumbered display Eq. `(A.4)` (`tds2022.tex`, lines 759–764 of `arXiv:2205.14567v2`):
   claims $\frac{\partial \gamma}{\partial h}(h(x_{\rm p}), \delta) > 0$. This fails at $\delta = 0$,
   where $\sigma'(h(x_{\rm p})) = 0$, and at points where $(\alpha^{-1})'$ vanishes even when
   $\delta > 0$ and $\sigma' < 0$ everywhere (`appendix_eq_A4_strict_pos_counterexample`). The

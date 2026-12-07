@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefano Favaro, Sandra Fortini, Stefano
    Peluchetti, "Large-width asymptotics for ReLU neural networks with $\alpha$-Stable
-   initializations", arXiv:2206.08065 (v1), https://arxiv.org/abs/2206.08065. Original paper
+   initializations", arXiv:2206.08065 (v3), https://arxiv.org/abs/2206.08065. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.Portmanteau
 # Large-Width Gradient Flow Stability and Linear Convergence (`teo_ntk0`, `teo_ntk`)
 
 This module completes Section 3.2 (`\label{sec:lower_bound}`, lines 384–435) and Appendix B.4
-(`\label{proofTh4}`, lines 1169–1469) of Favaro, Fortini, and Peluchetti (`arXiv:2206.08065v1`):
+(`\label{proofTh4}`, lines 1169–1469) of Favaro, Fortini, and Peluchetti (`arXiv:2206.08065v3`):
 
 * `lem_stab4`: uniform high-probability stability of `rescaledNTKTwo` and strict positive lower
   bound `lam / 2` on `minEigenvalue (rescaledNTK α m X W)` throughout the ball

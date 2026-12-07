@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,17 +11,21 @@ module
    README.md.
 -/
 
+public import Papers.arxiv_2207_14152.Basic
 public import Papers.arxiv_2207_14152.OverlapMeasure
 public import Papers.arxiv_2207_14152.IntervalQuantization
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import PaperLib.Probability.Quantization.VoronoiCVT
+import PaperLib.Probability.StochasticGeometry.VoronoiTessellation
+import Papers.arxiv_2207_14152.VoronoiConditions
 import TauCeti.Probability.Density
 
 /-!
 # Symmetry, Remark 3.1, and Optimal 2-Means and 3-Means for `p = 1/2`
 
-This module formalizes Section 3 (`\label{rem111}`, and `\label{prop2}`) of
-`arXiv:2207.14152` for the symmetric overlap uniform mixture `overlapUniformMeasure (1 / 2)`:
+This module formalizes Section 3 (Remark 3.1 and Propositions 3.2–3.3) of
+`arXiv:2207.14152v2` for the symmetric overlap uniform mixture `overlapUniformMeasure (1 / 2)`:
 reflection-symmetric codebooks, optimal symmetric quantizers, the parity and counterexample
 analysis of Remark 3.1, and unconditional optimality and uniqueness of the optimal $2$-means
 (`{7 / 16, 17 / 16}`) and $3$-means (`{1 / 4, 3 / 4, 5 / 4}`).
@@ -43,12 +47,12 @@ analysis of Remark 3.1, and unconditional optimality and uniqueness of the optim
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Remark 3.1: `isSymmetricCodebook_left_right_card`,
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Remark 3.1 (lines 451–453): `isSymmetricCodebook_left_right_card`,
     `isSymmetricCodebook_card_odd_iff`, `exists_isOptimalSymmetricQuantizer_overlapUniform`,
     `remark31_symmetry_counterexample`.
-  - Proposition 3.2: `prop1_two_means`.
-  - Proposition 3.3: `prop2_three_means`.
+  - Proposition 3.2 (lines 464–466): `prop1_two_means`.
+  - Proposition 3.3 (lines 477–479): `prop2_three_means`.
 
 ## Formalization Notes
 
@@ -120,7 +124,7 @@ private lemma minSqDist_reflect (α : Finset ℝ) (x : ℝ) :
 theorem distortionError_reflect_overlapUniform (α : Finset ℝ) :
     distortionError (overlapUniformMeasure (1 / 2)) (α.image fun x : ℝ ↦ 3 / 2 - x) =
       distortionError (overlapUniformMeasure (1 / 2)) α := by
-  rw [distortionError_def, distortionError_def]
+  rw [distortionError_eq_integral_minSqDist, distortionError_eq_integral_minSqDist]
   conv_lhs => rw [← overlapUniformMeasure_map_reflect]
   have hrefl : Measurable (fun x : ℝ ↦ 3 / 2 - x) := measurable_const.sub measurable_id
   rw [integral_map hrefl.aemeasurable (continuous_minSqDist _).aestronglyMeasurable]
@@ -133,7 +137,7 @@ theorem distortionError_overlapUniformHalf_eq_half_left (α : Finset ℝ)
     distortionError (overlapUniformMeasure (1 / 2)) α =
       2 * ((1 / 2) * (∫ x in (0 : ℝ)..(1 / 2), minSqDist α x) +
         ∫ x in (1 / 2 : ℝ)..(3 / 4), minSqDist α x) := by
-  rw [distortionError_def,
+  rw [distortionError_eq_integral_minSqDist,
     integral_overlapUniformMeasure (by norm_num) (by norm_num) (continuous_minSqDist α)]
   have hmin_symm : ∀ x : ℝ, minSqDist α (3 / 2 - x) = minSqDist α x := fun x ↦ by
     have h := minSqDist_reflect α x
@@ -320,7 +324,7 @@ theorem exists_isOptimalSymmetricQuantizer_overlapUniform {n : ℕ} (hn : 1 ≤ 
             minSqDist (Finset.univ.image (F f)) x) ∂P| := by
           rw [Real.dist_eq]
           dsimp only [Φ, P]
-          rw [distortionError_def, distortionError_def,
+          rw [distortionError_eq_integral_minSqDist, distortionError_eq_integral_minSqDist,
             ← integral_sub (integrable_minSqDist_half _) (integrable_minSqDist_half _)]
       _ ≤ ∫ x, ‖minSqDist (Finset.univ.image (F g)) x -
             minSqDist (Finset.univ.image (F f)) x‖ ∂P := by
@@ -364,7 +368,7 @@ theorem exists_isOptimalSymmetricQuantizer_overlapUniform {n : ℕ} (hn : 1 ≤ 
   have hβ'_card1 : 1 ≤ β'.card := Finset.one_le_card.mpr ((Finset.card_pos.mp hβ1).image clamp)
   have hβ'_cardn : β'.card ≤ n := Finset.card_image_le.trans hβn
   have hle_clamp : distortionError P β' ≤ distortionError P β := by
-    rw [distortionError_def, distortionError_def]
+    rw [distortionError_eq_integral_minSqDist, distortionError_eq_integral_minSqDist]
     refine integral_mono_ae (integrable_minSqDist_half β') (integrable_minSqDist_half β) ?_
     filter_upwards [ae_iff.mpr hsupp] with x hx
     obtain ⟨a, haβ, hmin⟩ := exists_mem_minSqDist_eq (Finset.card_pos.mp hβ1) x
@@ -475,7 +479,7 @@ theorem exists_isOptimalSymmetricQuantizer_overlapUniform {n : ℕ} (hn : 1 ≤ 
             simp only [F, hn1, h2, ↓reduceDIte, Nat.add_sub_cancel, g, i.2]
             rw [show (e.symm i).1 = 3 / 2 - y by simp [i]]; ring
     have hle_ins : distortionError P (insert (3 / 4) β') ≤ distortionError P β' := by
-      rw [distortionError_def, distortionError_def]
+      rw [distortionError_eq_integral_minSqDist, distortionError_eq_integral_minSqDist]
       refine integral_mono (integrable_minSqDist_half _) (integrable_minSqDist_half _) fun x ↦ ?_
       obtain ⟨b, hb, hmin⟩ := exists_mem_minSqDist_eq (Finset.card_pos.mp hβ'_card1) x
       rw [hmin]
@@ -528,7 +532,7 @@ theorem remark31_symmetry_counterexample :
     simp only [α, Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with h | h | h | h | h | h <;> norm_num at h
   have hdist : distortionError (overlapUniformMeasure (1 / 2)) α = 7961 / 1536000 := by
-    rw [distortionError_def,
+    rw [distortionError_eq_integral_minSqDist,
       integral_overlapUniformMeasure (by norm_num) (by norm_num) (continuous_minSqDist α)]
     have hI1 : ∫ x in (0 : ℝ)..(1 / 2), minSqDist α x = 41 / 12000 := by
       rw [intervalIntegral_split_minSqDist α 0 (3 / 10) (1 / 2),
@@ -778,14 +782,17 @@ private lemma setIntegral_Ici_overlapUniformHalf {u : ℝ} (hu0 : 0 ≤ u) (hu32
   linarith
 
 private lemma optimal_centroid_mul_eq {n : ℕ} {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n α) {a : ℝ} (ha : a ∈ α) :
+    (hopt : IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α) {a : ℝ} (ha : a ∈ α) :
     a * (overlapUniformMeasure (1 / 2)).real (Metric.voronoiCell (α : Set ℝ) a) =
       ∫ x in Metric.voronoiCell (α : Set ℝ) a, x ∂(overlapUniformMeasure (1 / 2)) := by
   have := isProbabilityMeasure_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)
   have hP2 := memLp_id_two_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)
   have hsupp := support_overlapUniformMeasure_infinite (1 / 2)
   have hcent := optimal_quantizer_centroid_of_inner hP2 hsupp hopt ha
-  have hpos := voronoi_measure_pos_of_inner hP2 hsupp hopt ha
+  have hpos : 0 < overlapUniformMeasure (1 / 2) (Metric.voronoiCell (α : Set ℝ) a) := by
+    rw [← voronoiRegion_eq_voronoiCell]
+    exact hopt.measure_voronoiRegion_pos hP2.norm.integrable_sq
+      (by rw [hsupp.encard_eq]; exact le_top) ha
   have hm_pos : 0 < (overlapUniformMeasure (1 / 2)).real (Metric.voronoiCell (α : Set ℝ) a) :=
     ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)
   rw [ProbabilityTheory.cond, integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul] at hcent
@@ -795,11 +802,11 @@ private lemma optimal_centroid_mul_eq {n : ℕ} {α : Finset ℝ}
   rw [mul_comm, ← mul_assoc, mul_inv_cancel₀ hm_pos.ne', one_mul]
 
 private lemma card_eq_of_isOptimalQuantizer_half {n : ℕ} {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n α) : α.card = n := by
+    (hopt : IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α) : α.card = n := by
   have := isProbabilityMeasure_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)
-  exact card_eq_of_isOptimalQuantizer_of_inner
-    (memLp_id_two_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num))
-    (support_overlapUniformMeasure_infinite (1 / 2)) hopt
+  exact hopt.card_eq_of_infinite_support
+    (memLp_id_two_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)).norm.integrable_sq
+    (support_overlapUniformMeasure_infinite (1 / 2))
 
 private lemma abs_sub_le_iff_le_mid {a b x : ℝ} (hab : a < b) :
     |x - a| ≤ |x - b| ↔ x ≤ (a + b) / 2 := by
@@ -826,7 +833,7 @@ private lemma two_means_centroid_no_left {a₁ a₂ : ℝ} (h0 : 0 < a₁) (h12 
   linarith [show 2 * m ^ 2 - 6 * m + 3 = 2 * (m - 1 / 2) ^ 2 + 4 * (1 / 2 - m) + 1 / 2 by ring]
 
 private lemma eq_pair_of_isOptimalQuantizer_two {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 2 α) :
+    (hopt : IsOptimalNMeans 2 (overlapUniformMeasure (1 / 2)) α) :
     α = {7 / 16, 17 / 16} := by
   have hcard : α.card = 2 := card_eq_of_isOptimalQuantizer_half hopt
   let c := α.orderEmbOfFin hcard
@@ -911,12 +918,12 @@ private lemma eq_pair_of_isOptimalQuantizer_two {α : Finset ℝ}
 `{7 / 16, 17 / 16}` is the unique optimal set of $2$-means, with exact $2$-nd quantization error
 $V_2 = 37 / 768$. -/
 theorem prop1_two_means :
-    IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 2 ({7 / 16, 17 / 16} : Finset ℝ) ∧
-      quantizationError (overlapUniformMeasure (1 / 2)) 2 = 37 / 768 ∧
-      ∀ α : Finset ℝ, IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 2 α →
+    IsOptimalNMeans 2 (overlapUniformMeasure (1 / 2)) ({7 / 16, 17 / 16} : Finset ℝ) ∧
+      quantizationError 2 (overlapUniformMeasure (1 / 2)) = 37 / 768 ∧
+      ∀ α : Finset ℝ, IsOptimalNMeans 2 (overlapUniformMeasure (1 / 2)) α →
         α = {7 / 16, 17 / 16} := by
   obtain ⟨α₀, hopt₀, -⟩ :=
-    exists_isOptimalQuantizer_overlapUniform (p := 1 / 2) (by norm_num) (by norm_num)
+    exists_isOptimalNMeans_overlapUniform (p := 1 / 2) (by norm_num) (by norm_num)
       (by norm_num : 1 ≤ 2)
   rw [eq_pair_of_isOptimalQuantizer_two hopt₀] at hopt₀
   have hsymm : IsSymmetricCodebook ({7 / 16, 17 / 16} : Finset ℝ) := by
@@ -931,7 +938,8 @@ theorem prop1_two_means :
       intervalIntegral_minSqDist_of_midpoints (a := 7 / 16) (by simp) (by norm_num)
         (by simp; norm_num)]
     norm_num
-  exact ⟨hopt₀, hopt₀.2.2.symm.trans hdist, fun α hopt ↦ eq_pair_of_isOptimalQuantizer_two hopt⟩
+  exact ⟨hopt₀, hopt₀.distortionError_eq_quantizationError.symm.trans hdist,
+    fun α hopt ↦ eq_pair_of_isOptimalQuantizer_two hopt⟩
 
 /-! ### Proposition 3.3: Optimal 3-Means -/
 
@@ -991,7 +999,7 @@ private lemma three_means_centroid_no_left {a₁ a₂ a₃ : ℝ}
     linarith
 
 private lemma eq_triple_of_isOptimalQuantizer_three {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 3 α) :
+    (hopt : IsOptimalNMeans 3 (overlapUniformMeasure (1 / 2)) α) :
     α = {1 / 4, 3 / 4, 5 / 4} := by
   have hcard : α.card = 3 := card_eq_of_isOptimalQuantizer_half hopt
   let c := α.orderEmbOfFin hcard
@@ -1122,12 +1130,12 @@ private lemma eq_triple_of_isOptimalQuantizer_three {α : Finset ℝ}
 `{1 / 4, 3 / 4, 5 / 4}` is the unique optimal set of $3$-means, with exact $3$-rd quantization error
 $V_3 = 1 / 48$. -/
 theorem prop2_three_means :
-    IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 3 ({1 / 4, 3 / 4, 5 / 4} : Finset ℝ) ∧
-      quantizationError (overlapUniformMeasure (1 / 2)) 3 = 1 / 48 ∧
-      ∀ α : Finset ℝ, IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 3 α →
+    IsOptimalNMeans 3 (overlapUniformMeasure (1 / 2)) ({1 / 4, 3 / 4, 5 / 4} : Finset ℝ) ∧
+      quantizationError 3 (overlapUniformMeasure (1 / 2)) = 1 / 48 ∧
+      ∀ α : Finset ℝ, IsOptimalNMeans 3 (overlapUniformMeasure (1 / 2)) α →
         α = {1 / 4, 3 / 4, 5 / 4} := by
   obtain ⟨α₀, hopt₀, -⟩ :=
-    exists_isOptimalQuantizer_overlapUniform (p := 1 / 2) (by norm_num) (by norm_num)
+    exists_isOptimalNMeans_overlapUniform (p := 1 / 2) (by norm_num) (by norm_num)
       (by norm_num : 1 ≤ 3)
   rw [eq_triple_of_isOptimalQuantizer_three hopt₀] at hopt₀
   have hsymm : IsSymmetricCodebook ({1 / 4, 3 / 4, 5 / 4} : Finset ℝ) := by
@@ -1145,7 +1153,7 @@ theorem prop2_three_means :
       intervalIntegral_minSqDist_of_midpoints (a := 3 / 4) (by simp) (by norm_num)
         (by simp; norm_num)]
     norm_num
-  exact ⟨hopt₀, hopt₀.2.2.symm.trans hdist,
+  exact ⟨hopt₀, hopt₀.distortionError_eq_quantizationError.symm.trans hdist,
     fun α hopt ↦ eq_triple_of_isOptimalQuantizer_three hopt⟩
 
 end Papers.arxiv_2207_14152

@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2203_05110.Defs
+public import TauCeti.Analysis.Semigroups.GrowthBound
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -24,16 +25,16 @@ kernel $H(t, \tau)$ (Lemmas 2.5, 2.6, 2.7, and 2.8):
 - `norm_impulseProd_le` and `exp_integral_bound`: operator-norm bounds on ordered impulse
   subproducts and exact exponential kernel integrals.
 - `sum_norm_greenKernel_impulse_le`, `sum_norm_greenKernel_apply_impulse_le` (Lemma 2.5,
-  ) and `sum_norm_greenKernelComm_impulse_le`,
-  `sum_norm_greenKernelComm_apply_impulse_le` (Lemma 2.6, ): impulse-sum bounds
-  $C_1$ and $C'_1$.
+  `main.tex`, lines 366–423) and `sum_norm_greenKernelComm_impulse_le`,
+  `sum_norm_greenKernelComm_apply_impulse_le` (Lemma 2.6, `main.tex`, lines 426–472):
+  impulse-sum bounds $C_1$ and $C'_1$.
 - `measurable_opNorm_of_strongContinuous`, `intervalIntegrable_norm_greenKernel`, and
   `intervalIntegrable_norm_greenKernelComm`: lower semicontinuity / measurability of operator
   norms for strongly continuous families and interval integrability of $\tau \mapsto \|H(t,
   \tau)\|$.
-- `norm_greenKernel_le`, `integral_norm_greenKernel_le` (Lemma 2.7, ), and
-  `integral_norm_greenKernelComm_le` (Lemma 2.8, ): uniform pointwise and $L^1$
-  kernel bounds $C_2$ and $C'_2$.
+- `norm_greenKernel_le`, `integral_norm_greenKernel_le` (Lemma 2.7, `main.tex`, lines 476–524),
+  and `integral_norm_greenKernelComm_le` (Lemma 2.8, `main.tex`, lines 527–573): uniform pointwise
+  and $L^1$ kernel bounds $C_2$ and $C'_2$.
 
 ## Main declarations
 
@@ -56,7 +57,7 @@ kernel $H(t, \tau)$ (Lemmas 2.5, 2.6, 2.7, and 2.8):
   lines 364–573).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -356,7 +357,7 @@ lemma boundC1_nonneg (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] 
   · exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
   · exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
 
-/-- **Lemma 2.5 (, lines 366–423)**: bound on the weighted impulse sum
+/-- **Lemma 2.5 (`main.tex`, lines 366–423)**: bound on the weighted impulse sum
 $\sum_{i=1}^m \|H(t, \tau_i)\| \|d_i\| \le C_1$ for all $t \in [0, \omega]$. -/
 theorem sum_norm_greenKernel_impulse_le (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
@@ -483,7 +484,7 @@ lemma boundC1'_nonneg (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ]
   · exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
   · exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
 
-/-- **Lemma 2.6 (, lines 426–472)**: sharper impulse-sum bound
+/-- **Lemma 2.6 (`main.tex`, lines 426–472)**: sharper impulse-sum bound
 $\sum_{i=1}^m \|H(t, \tau_i)\| \|d_i\| \le C'_1$ for the commuting-resolvent Green's kernel. -/
 theorem sum_norm_greenKernelComm_impulse_le (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
@@ -876,7 +877,7 @@ lemma integral_exp_kernel_combo_le (G : ImpulsiveGrid)
     exact (by gcongr : c₁ * G.omega + c₂ * t ≤ c₁ * G.omega + c₂ * G.omega).trans_eq
       (by dsimp [c₁, c₂]; ring)
 
-/-- **Lemma 2.7 (, lines 476–524)**: $L^1$ bound on Green's kernel
+/-- **Lemma 2.7 (`main.tex`, lines 476–524)**: $L^1$ bound on Green's kernel
 $\int_0^\omega \|H(t, \tau)\|\, d\tau \le C_2$ for all $t \in [0, \omega]$. -/
 theorem integral_norm_greenKernel_le (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
@@ -906,7 +907,7 @@ lemma boundC2'_nonneg (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ]
   · have := (exp_div_pos hγ G.omega_pos).le; positivity
   · have := G.omega_pos.le; positivity
 
-/-- **Lemma 2.8 (, lines 527–573)**: sharper $L^1$ bound
+/-- **Lemma 2.8 (`main.tex`, lines 527–573)**: sharper $L^1$ bound
 $\int_0^\omega \|H(t, \tau)\|\, d\tau \le C'_2$ for the commuting-resolvent Green's kernel. -/
 theorem integral_norm_greenKernelComm_le (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)

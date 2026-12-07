@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,10 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2210_00462.Defs
-public import Papers.arxiv_2210_00462.MatrixLogDet
-public import Papers.arxiv_2210_00462.RKHSBounds
 
 import PaperLib.InformationTheory.Renyi.DataProcessing
+import Papers.arxiv_2210_00462.MatrixLogDet
+import Papers.arxiv_2210_00462.RKHSBounds
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.Rademacher
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
 Analytical machinery for the population-limit $\beta$-SVGD map
 $\phi_n(x) = x - \gamma g_n(x)$ in *Improved Stein Variational Gradient Descent with Importance
-Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik), proved under standard Lean
+Weights* (`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -37,7 +37,7 @@ axioms.
 * `frobeniusNorm_jacobian_popLimitVecField_le`, `ae_differentiableAt_min_weight`,
   `ae_frobeniusNorm_jacobian_popLimitVecField_le`: pointwise and almost-everywhere Jacobian
   Frobenius bound $\|\nabla g_n(x)\|_F \le (C + M) B \sqrt{I_{\mathrm{Stein}}(\rho \mid \pi)}$
-  (`iclr2023_conference.tex:783-789`, `\label{eq:uiui}`) via Rademacher's theorem.
+  (`iclr2023_conference.tex:783-789`, Eq. (44)) via Rademacher's theorem.
 * `popLimitMapHomeomorph`, `popLimitMapHomeomorph_apply`, `lipschitzWith_popLimitMap`,
   `popLimitMap_homeomorph`, `jacobianMatrix_popLimitMap`: contraction homeomorphism and
   bilipschitz bounds for $\phi_n(x) = x - \gamma g_n(x)$.
@@ -52,7 +52,7 @@ axioms.
 ## Source correspondence
 
 * `iclr2023_conference.tex:674-681`: pushforward Rényi change-of-variables identity.
-* `iclr2023_conference.tex:782-789` (`\label{eq:uiui}`): Jacobian Frobenius norm bound on
+* `iclr2023_conference.tex:782-789` (Eq. (44)): Jacobian Frobenius norm bound on
   the truncated vector field $g_n$.
 -/
 
@@ -87,7 +87,7 @@ private lemma norm_gradient_min_le_of_differentiableAt {d : ℕ}
       exact min_eq_right hy.le
     rw [hev.gradient_eq, gradient_fun_const, norm_zero]; exact hC0
 
-/-- Jacobian Frobenius norm bound on `popLimitVecField` (`\label{eq:uiui}`):
+/-- Jacobian Frobenius norm bound on `popLimitVecField` (Eq. (44)):
 at every point where `x ↦ min ((π x / ρ x)^β) M` is differentiable, `popLimitVecField` is
 differentiable and satisfies
 $\|\nabla g_n(x)\|_F \le (C + M) B \sqrt{I_{\mathrm{Stein}}(\rho \mid \pi)}$. -/
@@ -156,7 +156,7 @@ theorem ae_differentiableAt_min_weight {d : ℕ}
   exact (lipschitzWith_min_of_grad_bound
     (contDiff_importanceWeight hρ hπ β) hC0 hgrad_bd).ae_differentiableAt
 
-/-- Almost-everywhere Jacobian Frobenius norm bound on `popLimitVecField` (`\label{eq:uiui}`). -/
+/-- Almost-everywhere Jacobian Frobenius norm bound on `popLimitVecField` (Eq. (44)). -/
 theorem ae_frobeniusNorm_jacobian_popLimitVecField_le {d : ℕ} {H₀ : Type*}
     [NormedAddCommGroup H₀] [InnerProductSpace ℝ H₀] [CompleteSpace H₀]
     [RKHS ℝ H₀ (EuclideanSpace ℝ (Fin d)) ℝ]

@@ -1,23 +1,25 @@
-# Uniformly Optimal Search Plans (`arXiv:2206.06450v1`)
+# Uniformly Optimal Search Plans (`arXiv:2206.06450v2`)
 
-Lean 4 formalization of Liang Hong (2022), *"On several properties of uniformly optimal search plans"* (`arXiv:2206.06450v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Liang Hong (2022), *"On several properties of uniformly optimal search plans"* (`arXiv:2206.06450v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes
 
-### Statement and Formula Discrepancies (`arXiv:2206.06450v1`)
+### Statement and Formula Discrepancies (`arXiv:2206.06450v2`)
 
-This note documents minor mathematical and typographical discrepancies identified during the Lean 4 formalization of Liang Hong (2022), *"On several properties of uniformly optimal search plans"* (`arXiv:2206.06450v1`, compiled source `MOR2022-035_Rv1.tex`, lines 1–600). Each item cites the exact compiled source location, explains the discrepancy, and identifies the corresponding compiling Lean counterexample and sharp amended theorem in `namespace Papers.arxiv_2206_06450`.
+This note documents minor mathematical and typographical discrepancies identified during the Lean 4 formalization of Liang Hong (2022), *"On several properties of uniformly optimal search plans"* (`arXiv:2206.06450v2`, compiled source `MOR2022-035_Rv1.tex`, lines 1–600). Each item cites the exact compiled source location, explains the discrepancy, and identifies the corresponding compiling Lean counterexample and sharp amended theorem in `namespace Papers.arxiv_2206_06450`.
 
 ### 1. Theorem 3.1: Exhaustiveness Hypothesis on Regular Detection Functions
 
-- **Source location**: `arXiv:2206.06450v1`, Section 3, Theorem 3.1 (`MOR2022-035_Rv1.tex`, lines 235–254).
+- **Source location**: `arXiv:2206.06450v2`, Section 3, Theorem 3.1 (`MOR2022-035_Rv1.tex`, lines 235–254).
 - **Note**: Theorem 3.1 states that if $\pi$ is continuous, $d$ is regular, and $\lim_{T \to \infty} E(T) = \infty$, then $\lim_{T \to \infty} P[\varphi^\star(\cdot, T)] = 1$. At line 250–251 of the proof, the evaluation $\int_X d(x, q_x^{-1}(Q^{-1}(\lim_{T \to \infty} E(T))))\,\pi(x)\,dx = 1$ tacitly assumes that $d$ is *exhaustive* ($\lim_{y \to \infty} d(x, y) = 1$ for $x \in X$), which holds for exponential detection $d(x, y) = 1 - e^{-\alpha y}$ ($\alpha > 0$) but is not implied by regularity ($d(x, 0) = 0$ and $\partial_y d(x, y)$ continuous, positive, and strictly decreasing).
 - **Lean counterexample**: `Papers.arxiv_2206_06450.counterexample_theorem_3_1` in `Counterexamples.lean` takes $X = \mathbb{R}$, standard normal density $\pi(x) = (2\pi)^{-1/2} e^{-x^2/2}$, linear effort $E(t) = t$, and regular detection $d(x, y) = \frac{1}{2}(1 - e^{-y})$, proving $P[\varphi^\star(\cdot, T)] \le 1/2$ for all $T$ and $\neg \lim_{T \to \infty} P[\varphi^\star(\cdot, T)] = 1$.
 - **Formalized statement**: `Papers.arxiv_2206_06450.theorem_3_1` (adding `Optimization.IsExhaustiveDetection X d`) and `Papers.arxiv_2206_06450.theorem_3_1_expDetection` (for homogeneous exponential detection `Optimization.expDetection α` with `α > 0`, where exhaustiveness holds automatically).
 
 ### 2. Theorem 3.2(i): Scaling Factor and Normalization Denominator of the Posterior Plateau
 
-- **Source location**: `arXiv:2206.06450v1`, Section 3, Theorem 3.2(i) (`MOR2022-035_Rv1.tex`, line 268).
+- **Source location**: `arXiv:2206.06450v2`, Section 3, Theorem 3.2(i) (`MOR2022-035_Rv1.tex`, line 268).
 - **Note**: For $d(x, y) = 1 - e^{-\alpha y}$ ($\alpha > 0$), the statement writes that the posterior density $\pi_T$ equals $Q^{-1}(E(T))$ on $D_T = \{x \mid Q^{-1}(E(T)) \le q_x(0)\}$. By the definition of $\pi_T$ at line 258 and the numerator calculation at line 293, the unnormalized numerator on $D_T$ is $[1 - d(x, \varphi^\star(x, T))]\pi(x) = Q^{-1}(E(T))/\alpha$, so the normalized posterior density on $D_T$ is
   \[
     \pi_T(x) = \frac{Q^{-1}(E(T)) / \alpha}{\int_X [1 - d(y, \varphi^\star(y, T))]\pi(y)\,dy},
@@ -28,14 +30,14 @@ This note documents minor mathematical and typographical discrepancies identifie
 
 ### 3. Theorem 3.2(ii): Non-Uniformity of the Prior Outside the Searched Region
 
-- **Source location**: `arXiv:2206.06450v1`, Section 3, Theorem 3.2(ii) (`MOR2022-035_Rv1.tex`, line 269).
+- **Source location**: `arXiv:2206.06450v2`, Section 3, Theorem 3.2(ii) (`MOR2022-035_Rv1.tex`, line 269).
 - **Note**: Theorem 3.2(ii) states that if $d$ is regular and $\pi$ is non-uniform on $X$, then $\pi_T$ is not constant outside $D_T$. Since $\pi_T(x) = \pi(x)/Z_T$ for $x \in X \setminus D_T$, $\pi_T$ is non-constant on $X \setminus D_T$ if and only if $\pi$ is non-constant on $X \setminus D_T$ itself; if $\pi$ varies only inside $D_T$ while remaining constant on $X \setminus D_T$, then $\pi_T$ is constant on $X \setminus D_T$ even when $X$ is connected and $\pi$ is continuous and non-uniform on $X$.
 - **Lean counterexample**: `Papers.arxiv_2206_06450.counterexample_theorem_3_2_ii` in `Counterexamples.lean` constructs a continuous piecewise-linear non-uniform density on $[0, 1]$ that equals $3/4$ on $[0, 1/2]$ and $2x - 1/4$ on $[1/2, 1]$, with regular detection $d(x, y) = 1 - e^{-(1 + x)y}$, proving that $X \setminus D_1$ is nonempty and $\pi_1$ is constant on $X \setminus D_1$.
 - **Formalized statement**: `Papers.arxiv_2206_06450.theorem_3_2_ii_iff` (exact equivalence with non-constancy of $\pi$ on $X \setminus D_T$), `Papers.arxiv_2206_06450.theorem_3_2_ii_of_nonconst_compl`, and `Papers.arxiv_2206_06450.theorem_3_2_ii_connected` (sufficient geometric condition when $X$ is preconnected with $\mu(X) = \infty$, $\pi$ is continuous and non-constant on $X$, and $d$ is homogeneous exponential).
 
 ### 4. Theorem 3.3: Unbounded Effort and Infinite Positive-Support Measure Hypotheses
 
-- **Source location**: `arXiv:2206.06450v1`, Section 3, Theorem 3.3 (`MOR2022-035_Rv1.tex`, lines 312–315).
+- **Source location**: `arXiv:2206.06450v2`, Section 3, Theorem 3.3 (`MOR2022-035_Rv1.tex`, lines 312–315).
 - **Note**: The statement of Theorem 3.3 assumes $\mu(X) = \infty$, continuous PDF $\pi$, and $d(x, y) = 1 - e^{-\alpha y}$ ($\alpha > 0$), omitting two conditions needed for $\lim_{T \to \infty} \pi_T(x) = 0$:
   1. Unbounded cumulative effort $\lim_{T \to \infty} E(T) = \infty$ (used in the proof at line 347 to deduce $\lim_{T \to \infty} Q^{-1}(E(T)) = 0$).
   2. Infinite measure of the positive-density locus $\mu(\{x \in X \mid \pi(x) > 0\}) = \infty$ (rather than $\mu(X) = \infty$ alone, since $D_T \subseteq \{x \in X \mid \pi(x) > 0\}$ whenever $E(T) > 0$).
@@ -46,7 +48,7 @@ This note documents minor mathematical and typographical discrepancies identifie
 
 ### 5. Section 4, Example 1: Exponent in the Closed-Form Detection Probability
 
-- **Source location**: `arXiv:2206.06450v1`, Section 4, Example 1 (`MOR2022-035_Rv1.tex`, line 485).
+- **Source location**: `arXiv:2206.06450v2`, Section 4, Example 1 (`MOR2022-035_Rv1.tex`, line 485).
 - **Note**: Evaluating $\int_{D_T} [1 - e^{-(6WvT)^{1/3} + (x_1 + x_2)}] e^{-(x_1 + x_2)}\,dx_1\,dx_2$ yields
   \[
     P[\varphi^\star(\cdot, T)] = 1 - e^{-(6WvT)^{1/3}} - (6WvT)^{1/3} e^{-(6WvT)^{1/3}} - \frac{1}{2}(6WvT)^{2/3} e^{-(6WvT)^{1/3}}.
@@ -57,7 +59,7 @@ This note documents minor mathematical and typographical discrepancies identifie
 
 ### 6. Section 4, Example 1: Exponential Shift in the Posterior Density Outside $D_T$
 
-- **Source location**: `arXiv:2206.06450v1`, Section 4, Example 1 (`MOR2022-035_Rv1.tex`, line 501).
+- **Source location**: `arXiv:2206.06450v2`, Section 4, Example 1 (`MOR2022-035_Rv1.tex`, line 501).
 - **Note**: For $x_1 > 0$, $x_2 > 0$, and $x_1 + x_2 > (6WvT)^{1/3}$, dividing the unnormalized numerator $[1 - d(x, \varphi^\star(x, T))]\pi(x) = e^{-(x_1 + x_2)}$ by the non-detection denominator $Z_T = (1 + (6WvT)^{1/3} + \frac{1}{2}(6WvT)^{2/3}) e^{-(6WvT)^{1/3}}$ cancels $e^{-(6WvT)^{1/3}}$, yielding
   \[
     \pi_T(x_1, x_2) = \frac{e^{-(x_1 + x_2 - (6WvT)^{1/3})}}{1 + (6WvT)^{1/3} + \frac{1}{2}(6WvT)^{2/3}},
@@ -68,7 +70,7 @@ This note documents minor mathematical and typographical discrepancies identifie
 
 ### 7. Remark after Theorem 3.3: Finite-Time Normalization Denominator and Origin Closure
 
-- **Source location**: `arXiv:2206.06450v1`, Section 3, Remark after Theorem 3.3 (`MOR2022-035_Rv1.tex`, lines 354–369).
+- **Source location**: `arXiv:2206.06450v2`, Section 3, Remark after Theorem 3.3 (`MOR2022-035_Rv1.tex`, lines 354–369).
 - **Note**: While the Remark rightly observes that Theorem 3.3 fails for the regular quadratic-rate detection function $d(x, y) = 1 - e^{-x^2 y}$ (`Papers.arxiv_2206_06450.remark_3_3_regular_nonvanishing`), its justification writes
   \[
     \pi_T(x) = \frac{Q^{-1}(E(T))/x^2}{\int_X Q^{-1}(E(T))/x^2\,dx} = \frac{1/x^2}{\int_X 1/x^2\,dx}
@@ -83,14 +85,14 @@ This note documents minor mathematical and typographical discrepancies identifie
 - **Title**: *On several properties of uniformly optimal search plans*
 - **Author(s)**: Liang Hong
 - **Copyright**: Copyright © 2022 Liang Hong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.06450 (`arXiv:2206.06450v1`); arXiv stat.AP (2022)
+- **Source**: https://arxiv.org/abs/2206.06450 (`arXiv:2206.06450v2`); arXiv stat.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Overview
 
-This formalization covers all mathematical definitions, propositions, theorems, remarks, and worked examples in the compiled manuscript `MOR2022-035_Rv1.tex` (`arXiv:2206.06450v1`, lines 1–600 up to `\end{document}`):
+This formalization covers all mathematical definitions, propositions, theorems, remarks, and worked examples in the compiled manuscript `MOR2022-035_Rv1.tex` (`arXiv:2206.06450v2`, lines 1–600 up to `\end{document}`):
 
 1. **Stationary-Target Optimal Search & Stone's Characterization (Section 2)**:
    - General measure-theoretic definitions of target probability densities (`Optimization.IsTargetPDF`), effort allocations (`Optimization.IsAllocation`), linear effort cost (`Optimization.allocationCost`), detection probability (`Optimization.detectionProb`), search plans (`Optimization.IsSearchPlan`), budget classes (`Optimization.IsBudgetSearchPlan`), uniform optimality (`Optimization.IsUniformlyOptimal`), regular and exhaustive detection functions (`Optimization.IsRegularDetection`, `Optimization.IsExhaustiveDetection`), marginal attractiveness (`Optimization.marginalAttractiveness`, `Optimization.invMarginalAttractiveness`), total effort (`Optimization.totalEffort`, `Optimization.invTotalEffort`), Stone search plans (`Optimization.stoneSearchPlan`), searched regions (`Optimization.searchedRegion`), Bayesian posterior target densities (`Optimization.posteriorDenom`, `Optimization.posteriorDensity`), and additional effort density (`Optimization.additionalEffort`) are proved in `PaperLib/Optimization/OptimalSearch/Defs.lean` and `PaperLib/Optimization/OptimalSearch/Stone.lean`.
@@ -116,4 +118,4 @@ This formalization covers all mathematical definitions, propositions, theorems, 
 - [`Papers/arxiv-2206.06450/Remarks.lean`](Papers/arxiv_2206_06450/Remarks.lean): Section 3 regular-detection remarks (`d(x, y) = 1 - exp(-x₁² y)`) showing failure of Theorems 3.2(i), 3.3, and 3.4 beyond homogeneous exponential detection, together with `circularNormal_properties_witness`.
 - [`Papers/arxiv-2206.06450/Example.lean`](Papers/arxiv_2206_06450/Example.lean): Section 4 worked example (`π(x₁, x₂) = exp(-(x₁ + x₂))` on the open first quadrant), plotted specializations for `W = 1`, `v = 5`, `T ∈ {10, 50}`, and disproofs of the Section 4 formula typos.
 - [`Papers/arxiv-2206.06450/Counterexamples.lean`](Papers/arxiv_2206_06450/Counterexamples.lean): Explicit Lean counterexamples demonstrating sharpness of the hypotheses in Theorems 3.1, 3.2(i)–(ii), and 3.3.
-- [Formalization Notes](#formalization-notes): Documentation of statement and formula discrepancies in `arXiv:2206.06450v1` together with compiling counterexamples and sharp amended formulations.
+- [Formalization Notes](#formalization-notes): Documentation of statement and formula discrepancies in `arXiv:2206.06450v2` together with compiling counterexamples and sharp amended formulations.

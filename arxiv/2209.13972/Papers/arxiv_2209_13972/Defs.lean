@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Bisewski and Grigori Jasnovidov,
-   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v1,
+   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v2,
    https://arxiv.org/abs/2209.13972. Original paper copyright (c) 2022 Krzysztof Bisewski and
    Grigori Jasnovidov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode for the
@@ -18,11 +18,11 @@ import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.Probability.Process.FiniteDimensionalLaws
 
 /-!
-# Core Definitions and Exact Brownian Piterbarg Constants (`arXiv:2209.13972v1`)
+# Core Definitions and Exact Brownian Piterbarg Constants (`arXiv:2209.13972v2`)
 
 This module formalizes the core lattice and stochastic-process definitions of Krzysztof Bisewski
 and Grigori Jasnovidov, *On the speed of convergence of Piterbarg constants*
-(`arXiv:2209.13972v1`, Sections 1–3), together with complete proofs under standard Lean axioms of
+(`arXiv:2209.13972v2`, Sections 1–3), together with complete proofs under standard Lean axioms of
 the exact Brownian (`α = 1`) supremum tail laws, classical Piterbarg constants on `[0, ∞)` and `ℝ`,
 and the discrete-grid reduction at `α = 1`:
 
@@ -81,7 +81,7 @@ and the discrete-grid reduction at `α = 1`:
   * Section 1 (lines 138–178): `piterbargConst`, `discretePiterbargConst`, `piterbargGrid`,
     `discretePiterbargConst_zero`, `piterbargConst_one_univ`, `piterbargConst_one_Ici`.
   * Section 2 (lines 217–226): `truncatedPiterbargConst`, `discretizedIcc`, `discretizedIcc_zero`.
-  * Section 3, Eq.  (lines 286–289): `piterbargDriftProcess`, `piterbargSup`.
+  * Section 3, Eq. (1) (lines 286–289): `piterbargDriftProcess`, `piterbargSup`.
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Low Rank Approximation of Dual Complex Matrices (`arXiv:2201.12781v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Liqun Qi, David M. Alexander, Zhongming Chen, Chen Ling, and Ziyan Luo, *Low Rank Approximation of Dual Complex Matrices* (`arXiv:2201.12781v1`). All declarations live in `namespace Papers.arxiv_2201_12781` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external megatheorems or conjecture axioms.
 
 ## Source & Attribution

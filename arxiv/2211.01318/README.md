@@ -1,10 +1,12 @@
 # Proving Taylor's Theorem from the Fundamental Theorem of Calculus by Fixed-Point Iteration
 
-Lean 4 formalization of Christopher Thron, *"Proving Taylor's Theorem from the Fundamental Theorem of Calculus by Fixed-point Iteration"* (`arXiv:2211.01318v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Christopher Thron, *"Proving Taylor's Theorem from the Fundamental Theorem of Calculus by Fixed-point Iteration"* (`arXiv:2211.01318v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-1. **Cross-section simplex volume factor in Section 3.2, Eq. (34) (`TaylorLatex.tex`, line 304 of `arXiv:2211.01318v1`)**:
+1. **Cross-section simplex volume factor in Section 3.2, Eq. (34) (`TaylorLatex.tex`, line 304 of `arXiv:2211.01318v2`)**:
    - **Source statement**: In evaluating the cross-section volume integral over $\mathtt{S}'_N(t) = \{t \le t_N \le t_{N-1} \le \dots \le t_1 \le x\}$, Eq. (34) writes
      $$\mathcal{I}_a^{N+1}\mathcal{D}^{N+1}f = \int_a^x f^{(N+1)}(t)\,\frac{(t-a)^N}{N!}\,dt,$$
      attributing the factor to substituting $n \to N$ and $x \to t$ in the simplex volume formula $(x-a)^n/n!$.
@@ -24,14 +26,14 @@ Lean 4 formalization of Christopher Thron, *"Proving Taylor's Theorem from the F
 - **Title**: *Proving Taylor's Theorem from the Fundamental Theorem of Calculus by Fixed-point Iteration*
 - **Author(s)**: Christopher Thron
 - **Copyright**: Copyright © 2022 Christopher Thron (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.01318 (`arXiv:2211.01318v1`); arXiv math.GM (2022)
+- **Source**: https://arxiv.org/abs/2211.01318 (`arXiv:2211.01318v2`); arXiv math.GM (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all mathematical statements and proofs in Sections 2 and 3 of `arXiv:2211.01318v1` (Sections 1 and 4 are expository introduction and pedagogical discussion):
+This formalization covers all mathematical statements and proofs in Sections 2 and 3 of `arXiv:2211.01318v2` (Sections 1 and 4 are expository introduction and pedagogical discussion):
 
 - **Section 2 — Linear Operators and the Lebesgue Fundamental Theorem of Calculus** (`Papers/arxiv_2211_01318/Operators.lean`):
   - Defines the constant-one function $\mathbf{1}$ (`oneFn`), differentiation operator $\mathcal{D}$ (`diffOp`), definite integral operator $\mathcal{I}_a$ (`intOp`), evaluation operator $f \mapsto f(a)\mathbf{1}$ (`evalOp`), and affine-linear FTOC operator $\mathcal{L}f = f(a)\mathbf{1} + \mathcal{I}_a\mathcal{D}f$ (`ftocOp`).

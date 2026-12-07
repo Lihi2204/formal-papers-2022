@@ -1,7 +1,9 @@
 # Formalization of `arXiv:2209.08639` — *Distributionally Robust Trading Strategies for Renewable Energy Producers*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Pierre Pinson, *Distributionally Robust Trading Strategies for Renewable Energy
-  Producers* ([`arXiv:2209.08639v2`](https://arxiv.org/abs/2209.08639v2))
+  Producers* ([`arXiv:2209.08639v3`](https://arxiv.org/abs/2209.08639v3))
 - **Root module**: `Papers/arxiv_2209_08639.lean` (`Papers.arxiv_2209_08639`)
 - **Supporting probability infrastructure**: `PaperLib/Probability/Cdf/{Basic,Distortion}.lean`
   and `TauCeti/Probability/{Cdf,Quantile}.lean`
@@ -12,7 +14,7 @@
 
 The notes below record minor formula and prose discrepancies identified while formalizing Pierre
 Pinson, *Distributionally Robust Trading Strategies for Renewable Energy Producers*
-([`arXiv:2209.08639v2`](https://arxiv.org/abs/2209.08639v2)), together with machine-checked
+([`arXiv:2209.08639v3`](https://arxiv.org/abs/2209.08639v3)), together with machine-checked
 counterexamples and the amended statements proved in Lean 4. None of these items alters the
 paper's main analytical optimization formulas (Proposition 1, Theorem 1, Corollary 1, Theorem 2,
 and Corollary 2) on the normalized opportunity cost $\mathcal{L}$.
@@ -21,7 +23,7 @@ and Corollary 2) on the normalized opportunity cost $\mathcal{L}$.
 
 ### 1. Unmultiplied Penalty Equalities in Equations (3a)–(3b)
 
-- **Location (`arXiv:2209.08639v2`)**: Section II-B, Definition 2, equations (3a)–(3b)
+- **Location (`arXiv:2209.08639v3`)**: Section II-B, Definition 2, equations (3a)–(3b)
   (`main.tex`, lines 209–213).
 - **Note**: Equation (1b) defines the two-price effective balancing price as
   $\tilde{\pi}_b = \pi_b$ when $(\omega - y) s_L > 0$ and $\tilde{\pi}_b = \pi_s$ when
@@ -54,7 +56,7 @@ and Corollary 2) on the normalized opportunity cost $\mathcal{L}$.
 
 ### 2. Typographical Exponent Placement in Upper Double-Power Operator (Equation (13a))
 
-- **Location (`arXiv:2209.08639v2`)**: Section III-A, Definition 6, equation (13a)
+- **Location (`arXiv:2209.08639v3`)**: Section III-A, Definition 6, equation (13a)
   (`main.tex`, line 344).
 - **Note**: Equation (13a) prints the upper double-power deformation operator as
   $$\overline{\mathcal{O}}_\rho(F_\omega) = \left(1 - \left(1 - F_\omega^{\frac{1}{1-\rho}}\right)\right)^{1-\rho}.$$
@@ -82,7 +84,7 @@ and Corollary 2) on the normalized opportunity cost $\mathcal{L}$.
 
 ### 3. Reflection Duality vs. Pointwise Vertical Symmetry of Double-Power Deformations
 
-- **Location (`arXiv:2209.08639v2`)**: Section III-A, prose immediately following Definition 6
+- **Location (`arXiv:2209.08639v3`)**: Section III-A, prose immediately following Definition 6
   (`main.tex`, line 351).
 - **Note**: The commentary after Definition 6 states that the double-power deformation
   operator satisfies $\overline{F}_\omega(x) - F_\omega(x) = F_\omega(x) - \underline{F}_\omega(x)$
@@ -109,7 +111,7 @@ and Corollary 2) on the normalized opportunity cost $\mathcal{L}$.
 
 ### 4. Sign of Forward-Revenue Shift in Remark 2 (`main.tex`, lines 394–395)
 
-- **Location (`arXiv:2209.08639v2`)**: Section III-A, Remark 2 (`main.tex`, lines 394–395; cross-referenced
+- **Location (`arXiv:2209.08639v3`)**: Section III-A, Remark 2 (`main.tex`, lines 394–395; cross-referenced
   in Remark 1, line 306).
 - **Note**: Remark 2 defines the worst-case distribution $F^{\mathrm{ws}}$ for the
   normalized opportunity cost $\mathcal{L}$ over an FSD-ambiguity set $[\underline{F}_\omega, \overline{F}_\omega]$
@@ -142,7 +144,7 @@ and Corollary 2) on the normalized opportunity cost $\mathcal{L}$.
 - **Title**: *Distributionally Robust Trading Strategies for Renewable Energy Producers*
 - **Author(s)**: Pierre Pinson
 - **Source**: [https://arxiv.org/abs/2209.08639](https://arxiv.org/abs/2209.08639) (formalized
-  version: [`arXiv:2209.08639v2`](https://arxiv.org/abs/2209.08639v2), 2023-01-29)
+  version: [`arXiv:2209.08639v3`](https://arxiv.org/abs/2209.08639v3), 2023-01-29)
 - **Copyright**: Copyright © 2022 Pierre Pinson (retained by the original author(s) / copyright
   holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
@@ -161,7 +163,7 @@ and Corollary 2) on the normalized opportunity cost $\mathcal{L}$.
 ## Mathematical Scope
 
 This formalization covers all analytical definitions, optimization models, closed-form theorems,
-corollaries, appendix proofs, and evaluation formulas in `arXiv:2209.08639v2`:
+corollaries, appendix proofs, and evaluation formulas in `arXiv:2209.08639v3`:
 
 1. **Two-price electricity market settlement & Bernoulli newsvendor model (`Market.lean`)**:
    Formalizes the two-price effective balancing price, producer revenue, overage/underage penalties,
@@ -205,7 +207,7 @@ corollaries, appendix proofs, and evaluation formulas in `arXiv:2209.08639v2`:
 
 ## Paper-to-Lean Correspondence
 
-| Paper Item (`arXiv:2209.08639v2`) | Primary Lean Module(s) | Key Declarations |
+| Paper Item (`arXiv:2209.08639v3`) | Primary Lean Module(s) | Key Declarations |
 |:--- |:--- |:--- |
 | Sec. II-B, Def. 1 (`eq:revenue`) | `Papers/arxiv_2209_08639/Market.lean` | `Papers.arxiv_2209_08639.effectiveBalancingPrice`, `Papers.arxiv_2209_08639.producerRevenue`, `Papers.arxiv_2209_08639.producerRevenue_zero_systemLength` |
 | Sec. II-B, Def. 2 (`eq:overage`, `eq:underage`) & eqs. (4)–(9) (`eq:scaledopcost`) | `Papers/arxiv_2209_08639/Market.lean` | `Papers.arxiv_2209_08639.overagePenalty`, `Papers.arxiv_2209_08639.underagePenalty`, `Papers.arxiv_2209_08639.neg_producerRevenue_eq`, `Papers.arxiv_2209_08639.neg_producerRevenue_eq_penalties`, `Papers.arxiv_2209_08639.penaltyRatio`, `Papers.arxiv_2209_08639.scaledOpportunityCost`, `Papers.arxiv_2209_08639.scaledOpportunityCost_eq_bernoulliLoss` |

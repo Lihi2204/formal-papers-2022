@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando H. C. Dias, Lucia Williams,
    Brendan Mumey, Alexandru I. Tomescu, "Minimum Flow Decomposition in Graphs with Cycles using
-   Integer Linear Programming", arXiv:2209.00042 (v1), https://arxiv.org/abs/2209.00042.
+   Integer Linear Programming", arXiv:2209.00042 (v4), https://arxiv.org/abs/2209.00042.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Papers.arxiv_2209_00042.WalkDecomposition
 /-!
 # Figures 5–6: Algorithm 1 Constraint-Generation Trace and Walk-Reachability Spanning Tree
 
-Formalizes Figures 5 and 6 of Dias, Williams, Mumey, and Tomescu (`arXiv:2209.00042v1`):
+Formalizes Figures 5 and 6 of Dias, Williams, Mumey, and Tomescu (`arXiv:2209.00042v4`):
 
 1. **Figure 5 (, `fig5Net`)**: 10-vertex flow network
    `{0=s, 1=a, 2=b, 3=c, 4=d, 5=e, 6=f, 7=g, 8=h, 9=t}` admitting a 4-FDT (`fig5_hasFDT_4`),
@@ -38,7 +38,7 @@ Formalizes Figures 5 and 6 of Dias, Williams, Mumey, and Tomescu (`arXiv:2209.00
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): Figure 5 and Figure 6.
+- `main.tex` (`arXiv:2209.00042v4`): Figure 5 and Figure 6.
 -/
 
 public section

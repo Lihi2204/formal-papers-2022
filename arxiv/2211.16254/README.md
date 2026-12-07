@@ -1,5 +1,7 @@
 # Positivity-Preserving and Entropy-Bounded Discontinuous Galerkin Method for the Chemically Reacting, Compressible Euler Equations (Part I: 1D)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eric J. Ching, Ryan F. Johnson, and Andrew D. Kercher, *"Positivity-preserving and entropy-bounded discontinuous Galerkin method for the chemically reacting, compressible Euler equations. Part I: The one-dimensional case"* (`arXiv:2211.16254`, *J. Comput. Phys.* 505 (2024) 112881).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Eric J. Ching, Ryan F. Johnson, and Andrew D. Kercher, *
 - **Title**: *Positivity-preserving and entropy-bounded discontinuous Galerkin method for the chemically reacting, compressible Euler equations. Part I: The one-dimensional case*
 - **Author(s)**: Eric J. Ching, Ryan F. Johnson, Andrew D. Kercher
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2211.16254 (`arXiv:2211.16254`); DOI: https://doi.org/10.1016/j.jcp.2024.112881; J. Comput. Phys. 505 (2024) 112881
+- **Source**: https://arxiv.org/abs/2211.16254 (`arXiv:2211.16254v3`); DOI: https://doi.org/10.1016/j.jcp.2024.112881; J. Comput. Phys. 505 (2024) 112881
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Matrix.Symmetric
 /-!
 # Exponential Family Formulation and Compound Symmetry as a Linear Submodel
 
-Formalizes Section 3.1 and Section 3.2 of `arXiv:2212.13612v1`, establishing:
+Formalizes Section 3.1 and Section 3.2 of `arXiv:2212.13612v2`, establishing:
 
 1. **Canonical $k$-rank exponential families and linearly nested submodels** (Section 3.1):
    `CanonicalExpFamily`, likelihood and product-density formulas, Diaconis–Ylvisaker conjugate
@@ -54,7 +54,7 @@ Formalizes Section 3.1 and Section 3.2 of `arXiv:2212.13612v1`, establishing:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`):
+* `main.tex` (`arXiv:2212.13612v2`):
   * Section 3.1: `CanonicalExpFamily`,
     `CanonicalExpFamily.diaconisYlvisaker_conjugate_update`, `CanonicalExpFamily.linearSubmodel`,
     `CanonicalExpFamily.linearSubmodel_conjugate_update`.

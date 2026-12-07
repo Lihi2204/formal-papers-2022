@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 Formalizes convergence in the $r$-th mean for random square tensors, Markov tail probability
 bounds, deterministic and $L^1(\Omega)$ continuity of parametrization double tensor integrals
 $T_\psi$ for symbols $\psi \in \Psi_U$, and the repaired derivative-limit theorem under $T_\psi$
-(Section 5 of `arXiv:2205.03523v2`), together with an explicit counterexample to the unguarded
+(Section 5 of `arXiv:2205.03523v1`), together with an explicit counterexample to the unguarded
 finite-support symbol formula in the derivative lemma.
 
 ## Main declarations
@@ -58,14 +58,14 @@ finite-support symbol formula in the derivative lemma.
 ## Formalization Notes
 
 - In `\label{def:conv in mean}` (Section 5, Definition 1, Eqs. (43)–(45), lines 756, 762, 768 of
-  `arXiv:2205.03523v2`), convergence in the $r$-th mean ($\mathcal{X}_n \xrightarrow{r}
+  `arXiv:2205.03523v1`), convergence in the $r$-th mean ($\mathcal{X}_n \xrightarrow{r}
   \mathcal{X}$) is stated with $\mathbb{E}(\|\mathcal{X}_n\|)$, $\mathbb{E}(\|\mathcal{X}\|)$, and
   $\lim_{n \to \infty} \mathbb{E}(\|\mathcal{X}_n - \mathcal{X}\|) = 0$, typographically omitting
   the exponent $r$ (line 775 then restricts all random limits in the paper to $r = 1$, where both
   coincide via `convergesInRthMean_one_iff`). `ConvergesInRthMean` restores the $r$-th power
   $\|\cdot\|^r$ while `ConvergesInMean` formalizes the $r = 1$ notion used throughout Section 5.
 - In `\label{lma:derivative after T psi action}` (Section 5, Eq. (60) /
-  `\label{eq3:lma:derivative after T psi action}`, lines 1006–1010 of `arXiv:2205.03523v2`), the
+  `\label{eq3:lma:derivative after T psi action}`, lines 1006–1010 of `arXiv:2205.03523v1`), the
   symbol $\psi$ is defined to equal the divided-difference quotient on $\mathrm{Sp}(\mathcal{E}_0)
   \times \mathrm{Sp}(\mathcal{E}_0)$ and $0$ otherwise. However, the proof applies Theorem 2 at
   $t \neq 0$ to obtain $\mathcal{B}_t = T_{\psi, t}(

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengyuan Lee, Guanding Yu, Huaiyu Dai,
    "Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks",
-   arXiv:2208.06963 (v1), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
+   arXiv:2208.06963 (v2), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 # Orthogonal (Non-AirComp) Signaling, Theorem 2, and AirComp Advantage
 
 This module formalizes Section 6 and Appendix C of Lee, Yu, and Dai, *Privacy-Preserving
-Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v1`),
+Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v2`),
 proved entirely under standard Lean axioms:
 
 1. **Orthogonal Communication Model (`Section 6.1–6.2`, `(23)-(26)`)**: `orthoReceivedFirstMean`,
@@ -63,7 +63,7 @@ proved entirely under standard Lean axioms:
   `exists_intended_directed_aircomp_advantage`.
 - `Papers.arxiv_2208_06963.orthoTrainingAgg`, `orthoTrainingAgg_first_eq_receivedDiv`.
 
-## Source correspondence (`main.tex`, `arXiv:2208.06963v1`)
+## Source correspondence (`main.tex`, `arXiv:2208.06963v2`)
 
 - `Section 6.2` (`(23)`), `Theorem 2`, `Appendix C` (`(32)`): `orthoReceivedFirstMean`,
   `orthoLinkNoiseVariance`, `orthoPrivacyBudget`, `orthoFirstSensitivity_le`,

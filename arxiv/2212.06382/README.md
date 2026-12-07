@@ -1,5 +1,7 @@
 # New Orders Among Hilbert Space Operators (`arXiv:2212.06382v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohammad Sababheh and Hamid Reza Moradi, *"New Orders Among Hilbert Space Operators"* ([`arXiv:2212.06382`](https://arxiv.org/abs/2212.06382), v2, `main.tex`).
 
 > **Scope notice:** All definitions, lemmas, propositions, theorems, corollaries, remarks, and Example 2.1 of `arXiv:2212.06382v2` (`main.tex`) are faithfully formalized inside `namespace Papers.arxiv_2212_06382` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero `megatheorem` or conjecture axioms. For three localized source notes on `arXiv:2212.06382v2` (the invertibility conclusion `A, B > O` in Lemma 1.2 at `main.tex:118-126`, Remark 2.4 citing `[10]` at `main.tex:688-691`, and an intermediate norm-monotonicity proof step in Theorem 3.1 / Eq. (3.6) at `main.tex:773-774`) together with our counterexamples, direct proofs, and valid counterparts, see [Formalization Notes](#formalization-notes).

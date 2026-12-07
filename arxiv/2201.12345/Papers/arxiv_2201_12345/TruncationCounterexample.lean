@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 Genuine infinite-dimensional $\ell^2(\mathbb{N}, \mathbb{R})$ Ball-beam counterexamples with
 unbounded coercive self-adjoint operators $A = \mathrm{diag}(n+1)$ and
 $B = \mathrm{diag}((n+1)^2)$ and $\psi_2 = \mathtt{lacunaryPsi2} \in C^2([0, \infty))$ for
-Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v1`,
+Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`).
 
 ## Main declarations
@@ -60,7 +60,7 @@ Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v1`,
 
 ## Formalization Notes
 
-* **Erratum 4 (`theorem6.1`, `eq_R`, `Th`):** Section 1 assumes only
+* **Note 4 (`theorem6.1`, `eq_R`, `Th`):** Section 1 assumes only
   $\psi_1, \psi_2, \psi_3 \in C^2([0, \infty))$ with $\psi_2$ nonnegative and increasing, and
   Theorem 6.1 claims $\|r_\tau(t_k)\| \le c\tau^2$ (`eq_R`) and $O(\tau^2)$ convergence (`Th`)
   without requiring $\psi_2''$ to be locally Lipschitz. Both `eq_R` and `Th` fail at rate

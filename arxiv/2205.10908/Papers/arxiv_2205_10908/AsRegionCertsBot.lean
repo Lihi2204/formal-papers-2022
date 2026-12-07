@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_10908.AsRegionCertsLeft
 
 Pure-rational interval certificates (`GSegCert`) covering the lower horizontal segment
 `[-1/4, 1] × {11/4}` of the L-shaped separator in Remark `\label{remark:connect}` of
-`arXiv:2205.10908v1`.
+`arXiv:2205.10908v2`.
 -/
 
 @[expose] public section

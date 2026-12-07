@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,8 +26,8 @@ import TauCeti.Analysis.Semigroups.Generator.Invariance
 /-!
 # Admissible Controller Output Operators, Weiss's Regularity Theorem, and Hurwitz Semigroups
 
-Operator-theoretic foundations for Lemma 3.3 and Theorem 3.2 of Paunonen and Humaloja (2022),
-*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v1`):
+Operator-theoretic foundations for Lemma 3.4 and Theorem 3.2 of Paunonen and Humaloja (2022),
+*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v2`):
 
 1. **Admissible observation operators (`AdmissibleControllerOutput`) and $\Lambda$-extensions**:
    For an abstract controller `(\mathcal{G}_1, \mathcal{G}_2, K)` on a Hilbert space $Z$ and an
@@ -52,7 +52,7 @@ Operator-theoretic foundations for Lemma 3.3 and Theorem 3.2 of Paunonen and Hum
    stable semigroup $t \mapsto \exp(t M)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -346,11 +346,12 @@ theorem resolvent_realOperator_comm {lambda : ℂ}
 
 /-- Yosida identity approximation $J_r = r R(r, \mathcal{G}_1) \in \mathcal{L}(Z)$ for $r \in
 \mathbb{R}$. -/
-def yosidaId (r : ℝ) : Z →L[ℂ] Z :=
+@[expose] def yosidaId (r : ℝ) : Z →L[ℂ] Z :=
   (r : ℂ) • LinearPMap.resolvent ctrl.generator (r : ℂ)
 
 theorem yosidaId_def (r : ℝ) :
-    ctrl.yosidaId r = (r : ℂ) • LinearPMap.resolvent ctrl.generator (r : ℂ) := rfl
+    ctrl.yosidaId r = (r : ℂ) • LinearPMap.resolvent ctrl.generator (r : ℂ) := by
+  unfold yosidaId; rfl
 
 theorem yosidaId_mem_domain {r : ℝ} (hr : (r : ℂ) ∈ LinearPMap.resolventSet ctrl.generator)
     (z : Z) : ctrl.yosidaId r z ∈ ctrl.generator.domain :=
@@ -483,7 +484,7 @@ end AbstractController
 /-! ### 3. Admissible Controller Output Operators and Weiss's Regularity Theorem -/
 
 /-- Genuine operator-theoretic admissible output operator $Q \in \mathcal{L}(D(\mathcal{G}_1), V)$
-for the controller semigroup $\mathcal{T}_1(t)$ (`Lemma 3.3`,
+for the controller semigroup $\mathcal{T}_1(t)$ (`Lemma 3.4`,
 `[Wei94, Thm. 5.5]`, `[TW09, Def. 4.3.1]`). -/
 structure AdmissibleControllerOutput {Z U Y : Type*}
     [NormedAddCommGroup Z] [InnerProductSpace ℂ Z] [CompleteSpace Z]
@@ -515,12 +516,13 @@ variable {Z U Y V : Type*}
 
 /-- Classical output trajectory $t \mapsto Q(\mathcal{T}_1(t) z_0)$ for $z_0 \in
 D(\mathcal{G}_1)$. -/
-def classicalOrbit (z0 : ctrl.generator.domain) (t : ℝ) : V :=
+@[expose] def classicalOrbit (z0 : ctrl.generator.domain) (t : ℝ) : V :=
   Q.obsOp ⟨ctrl.semigroup.realOperator t (z0 : Z), ctrl.domain_invariant t z0⟩
 
 theorem classicalOrbit_def (z0 : ctrl.generator.domain) (t : ℝ) :
     Q.classicalOrbit z0 t =
-      Q.obsOp ⟨ctrl.semigroup.realOperator t (z0 : Z), ctrl.domain_invariant t z0⟩ := rfl
+      Q.obsOp ⟨ctrl.semigroup.realOperator t (z0 : Z), ctrl.domain_invariant t z0⟩ := by
+  unfold classicalOrbit; rfl
 
 /-- Joint continuity of $(t, z) \mapsto Q(\mathcal{T}_1(t) (L z))$ when $L \in \mathcal{L}(Z)$ maps
 into $D(\mathcal{G}_1)$ with bounded $\mathcal{G}_1 \circ L$. -/
@@ -717,7 +719,7 @@ theorem exists_yosidaApprox (r : ℝ) :
 
 /-- Bounded Yosida output approximation $Q_r = Q(r R(r, \mathcal{G}_1) \cdot) \in \mathcal{L}(Z,
 V)$ for $r \in \mathbb{R}$. -/
-def yosidaApprox (r : ℝ) : Z →L[ℂ] V :=
+@[expose] def yosidaApprox (r : ℝ) : Z →L[ℂ] V :=
   (Q.exists_yosidaApprox r).choose
 
 theorem yosidaApprox_apply_of_mem {r : ℝ}
@@ -736,7 +738,7 @@ theorem yosidaApprox_realOperator_eq_classicalOrbit {r : ℝ}
 
 /-- The $\Lambda$-extension $Q_\Lambda : D(Q_\Lambda) \subset Z \to V$ defined by
 $Q_\Lambda z = \lim_{r \to +\infty,\, r \in \mathbb{R}} Q(r R(r, \mathcal{G}_1) z)$
-(`Lemma 3.3`, line 500). -/
+(`Lemma 3.4`, line 500). -/
 def obsLambda : Z →ₗ.[ℂ] V where
   domain :=
     { carrier := {z : Z | ∃ v : V, Tendsto (fun r : ℝ ↦ Q.yosidaApprox r z) atTop (nhds v)}

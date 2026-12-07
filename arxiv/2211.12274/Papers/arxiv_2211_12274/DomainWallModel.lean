@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,10 +42,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Straight-Interface Domain Wall Model, Bernal Graphene, and FWHM Scaling (`arXiv:2211.12274v1`)
+# Straight-Interface Domain Wall Model, Bernal Graphene, and FWHM Scaling (`arXiv:2211.12274v2`)
 
 Formalization of Sections 3.1, 3.2, and 5.2 of Cazeaux, Clark, Engelke, Kim, and Luskin,
-"Relaxation and domain wall structure of bilayer moiré systems" (`arXiv:2211.12274v1`),
+"Relaxation and domain wall structure of bilayer moiré systems" (`arXiv:2211.12274v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -1190,17 +1190,11 @@ theorem isDomainWallKink_normalizedDWPotential_iff_rescaled {Φ : ℝ → ℝ} {
       ContDiff ℝ 2 u ∧ (∀ y, l ^ 2 * k_min * deriv (deriv u) y = deriv Φ (u y)) ∧
         u 0 = 0 ∧ Tendsto u atTop (nhds 1) ∧ Tendsto u atBot (nhds (-1)) := by
   have hl0 : l ≠ 0 := hl.ne'
-  have hk0 : k_min ≠ 0 := hk.ne'
   have hψ_eq : ∀ t, ψ t = u (l * t) := fun t ↦ by rw [hu_eq (l * t), mul_div_cancel_left₀ t hl0]
-  have hU_deriv : ∀ s, deriv (normalizedDWPotential Φ Φ_min k_min) s = deriv Φ s / k_min := by
-    intro s
-    by_cases hs : DifferentiableAt ℝ Φ s
-    · exact ((hs.hasDerivAt.sub_const Φ_min).div_const k_min).deriv
-    · have hnot : ¬ DifferentiableAt ℝ (normalizedDWPotential Φ Φ_min k_min) s := fun hdiff ↦
-        hs ((show (fun x ↦ normalizedDWPotential Φ Φ_min k_min x * k_min + Φ_min) = Φ from
-          funext fun x ↦ by simp [normalizedDWPotential, div_mul_cancel₀ _ hk0]) ▸
-          (hdiff.mul_const k_min).add_const Φ_min)
-      rw [deriv_zero_of_not_differentiableAt hnot, deriv_zero_of_not_differentiableAt hs, zero_div]
+  have hU_deriv : ∀ s, deriv (normalizedDWPotential Φ Φ_min k_min) s = deriv Φ s / k_min :=
+    fun s ↦ by
+      rw [show normalizedDWPotential Φ Φ_min k_min = fun x ↦ (Φ x - Φ_min) / k_min from rfl,
+        deriv_div_const, deriv_sub_const]
   rw [isDomainWallKink_iff]
   constructor
   · rintro ⟨hψ2, hode, h0, htTop, htBot⟩

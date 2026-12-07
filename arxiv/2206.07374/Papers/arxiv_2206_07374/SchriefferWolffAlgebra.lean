@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2206_07374.MatrixCalculus
+public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 import Mathlib.Topology.Algebra.Module.FiniteDimension

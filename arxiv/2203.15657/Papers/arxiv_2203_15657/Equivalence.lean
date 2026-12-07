@@ -50,10 +50,10 @@ permutation-equivalent to the standard code $H_p^{t_1, t_2}$.
     `ArePermEquivCodes.symm`, `ArePermEquivCodes.trans`, `ArePermEquivCodes.natCard_eq`,
     `ArePermEquivCodes.hammingMinDist_eq`, `ArePermEquivCodes.codeRank_eq`,
     `ArePermEquivCodes.codeKernelDim_eq`.
-  * Section 4: `prop_case11`.
-  * Section 4 (Theorem on $A_{p, a}^{t_1, t_2}$, ):
+  * Section 4 (Proposition 4.1, Eq. (11)): `prop_case11`.
+  * Section 4 (Theorem 4.1 on $A_{p, a}^{t_1, t_2}$, Eq. (12)):
     `arePermEquivCodes_ghLinearCodeWith`, `theorem_equiv_ghLinearCodeWith`.
-  * Section 4 (Example on permuting coordinates of $a$):
+  * Section 4 (Example 4.1 on permuting coordinates of $a$):
     `arePermEquivCodes_ghLinearCodeWith_of_valid`, `IsValidGenTuple.comp_perm`,
     `arePermEquivCodes_ghLinearCodeWith_comp_perm`.
 
@@ -777,7 +777,7 @@ theorem arePermEquivCodes_ghLinearCodeWith {p : ℕ} [Fact p.Prime] (t₁ t₂ :
     rw [SetLike.mem_coe, ← range_rowComboHomWith t₁ t₂ a ht₁ ht₂]
     exact ⟨cd, rfl⟩
 
-/-- Theorem (Section 4, ): for $p$ prime, $t_1, t_2 \ge 1$, and any
+/-- Theorem 4.1 (Section 4, `main.tex:513-525`): for $p$ prime, $t_1, t_2 \ge 1$, and any
 valid generator tuple $a$, $\mathcal{H}_{p, a}^{t_1, t_2}$ is a
 $\mathbb{Z}_p\mathbb{Z}_{p^2}$-additive GH code of type $(\alpha_1, \alpha_2; t_1, t_2)$ whose
 Gray image $H_{p, a}^{t_1, t_2}$ is permutation-equivalent to $H_p^{t_1, t_2}$. -/
@@ -789,7 +789,7 @@ theorem theorem_equiv_ghLinearCodeWith {p : ℕ} [Fact p.Prime] (t₁ t₂ : ℕ
   ⟨isZpZp2AdditiveGHCodeOfType_ghAdditiveCodeWith t₁ t₂ ha ht₁ ht₂,
     arePermEquivCodes_ghLinearCodeWith t₁ t₂ ha ht₁ ht₂⟩
 
-/-- Proposition: for $p$ prime and any valid generator tuple $a$,
+/-- Proposition 4.1 (`main.tex:497-510`): for $p$ prime and any valid generator tuple $a$,
 $\mathcal{H}_{p, a}^{1, 1}$ is a $\mathbb{Z}_p\mathbb{Z}_{p^2}$-additive GH code of type
 $(p, p - 1; 1, 1)$, and $H_{p, a}^{1, 1} = \Phi(\mathcal{H}_{p, a}^{1, 1})$ is
 permutation-equivalent to $H_p^{1, 1} = \Phi(\mathcal{H}_p^{1, 1})$. -/

@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupam Das, Z. E. Musielak, "New Role of
    Null Lagrangians in Derivation of Equations of Motion for Dynamical Systems",
-   arXiv:2210.09105 (v1), https://arxiv.org/abs/2210.09105, DOI:
+   arXiv:2210.09105 (v2), https://arxiv.org/abs/2210.09105, DOI:
    https://doi.org/10.1088/1402-4896/acbdcf. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Non-Standard Lagrangians for Harmonic, Sine, and Bateman Oscillators
 
 Formalization of Sections 4.2 and 4.3 of R. Das and Z. E. Musielak, *New Role of Null Lagrangians
-in Derivation of Equations of Motion for Dynamical Systems* (`arXiv:2210.09105v1`,
+in Derivation of Equations of Motion for Dynamical Systems* (`arXiv:2210.09105v2`,
 `HO_rd_zm_v12.tex`, lines 564–630), built on `Papers.arxiv_2210_09105.NonStandardConstruction`
 and `PaperLib.Analysis.Variational.NullLagrangian` (`TauCeti` namespace).
 
@@ -79,7 +79,7 @@ and `PaperLib.Analysis.Variational.NullLagrangian` (`TauCeti` namespace).
 
 ## Source correspondence & errata
 
-`HO_rd_zm_v12.tex` (`arXiv:2210.09105v1`, lines 564–630):
+`HO_rd_zm_v12.tex` (`arXiv:2210.09105v2`, lines 564–630):
 `\label{HO}`, and `\label{expanded-eom-damped-oscillator}`.
 * **Erratum 3b (line 573)**: Claiming `G = -√(1 + u^2) + c₀` for `\label{HO}` breaks E–L vanishing
   along nontrivial harmonic motions whenever `c₀ ≠ 0` (`erratum_sho_G_additive_const_breaks_el`).

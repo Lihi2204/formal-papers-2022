@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Formalizes projective symbol-norm bounds and $\Psi_U$ membership for bivariate functions of
 logarithmic ratios $(x, y) \mapsto g(\log(\gamma(x) / \kappa(y)))$ represented via Fourier and
-bilateral Laplace integrals in `arXiv:2205.03523v2`:
+bilateral Laplace integrals in `arXiv:2205.03523v1`:
 
 * `fourierChar`, `logRatioChar`, `logRatioChar_eq_cpow`, `fourierChar_log_div`, `posClamp`,
   `lipschitzWith_log_posClamp`, `uniformContinuous_log_posClamp`: oscillatory characters,
@@ -47,7 +47,7 @@ bilateral Laplace integrals in `arXiv:2205.03523v2`:
 ## Formalization Notes
 
 * In `\label{thm:bound for psi norm Laplace}` (`\label{eq1:thm:bound for psi norm Laplace}`,
-  line 511, and step $\le_2$ on line 536 of `arXiv:2205.03523v2`),
+  line 511, and step $\le_2$ on line 536 of `arXiv:2205.03523v1`),
   $g(t) = \int_{\mathbb{R}} \tilde{g}(s) e^{\alpha t + i t s}\,\mathrm{d}s$ makes $\tilde{g}$ the
   Fourier synthesis density of $h(t) = e^{-\alpha t} g(t)$, whereas step $\le_2$ applies
   `\label{lma:FT bound}` to $g$ itself. Taking $\alpha = 1$,

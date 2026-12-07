@@ -13,16 +13,18 @@ module
 public import Papers.arxiv_2212_02314.Errata
 public import Papers.arxiv_2212_02314.ErrorBounds
 public import Papers.arxiv_2212_02314.QuantumRadar
+public import Papers.arxiv_2212_02314.CoherentQuantumRadar
 
+import PaperLib.Analysis.Matrix.SkewHermitianSpectral
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 /-!
-# Adversarial Sanov–DRO Analysis on the Quantum Radar Benchmark
+# Adversarial Sanov–DRO and Quantum Chernoff Analysis on the Quantum Radar Benchmark
 
-Connects the commuting distributionally robust Sanov bounds of `ErrorBounds` and the acceptance-set
-diagnostics of `Errata` directly to the concrete photonic quantum radar states, threshold schedule,
-and amplitude-damping spoofing channels of `QuantumRadar` (`arXiv:2212.02314v1`), proved under
-standard Lean axioms.
+Connects the commuting distributionally robust Sanov bounds and noncommuting Audenaert quantum
+Chernoff bounds of `ErrorBounds`, together with the acceptance-set diagnostics of `Errata`, to
+both the Fock-basis quantum radar benchmark of `QuantumRadar` and the coherent-state quantum radar
+benchmark of `CoherentQuantumRadar` (`arXiv:2212.02314v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,28 +36,38 @@ standard Lean axioms.
   closed form to `Real.log 5 > 0`, matching the exact untainted miss rate `(1 / 5) ^ n`.
 - `paperRadar_eventually_missRate_le_exp_adversarialSanov`,
   `paperRadar_spoofing_eventually_inv_mul_log_missRate_le`: joint intended-domain instantiation of
-  the repaired commuting Sanov–DRO theorems on the benchmark quantum radar system and physical
+  the repaired commuting Sanov–DRO theorems on the Fock-basis quantum radar system and physical
   locally robust amplitude-damping spoofing channels.
+- `coherentPaperRadar_literalTheoremOneRegion_eq_empty`, `coherentPaperRadarBhattacharyya`,
+  `coherentPaperRadarBhattacharyya_pos`, `coherentPaperRadarBhattacharyya_lt_one`,
+  `coherentPaperRadar_falseAlarmRate_le_rpow`, `tendsto_coherentPaperRadar_falseAlarmRate_zero`,
+  `coherentPaperRadar_untainted_missRate_le_rpow`,
+  `tendsto_coherentPaperRadar_untainted_missRate_zero`,
+  `coherentPaperRadar_spoofing_missRate_le_rpow`,
+  `coherentPaperRadar_spoofing_eventually_inv_mul_log_missRate_le`: noncommuting Audenaert quantum
+  Chernoff exponential decay for the false-alarm rate, untainted miss rate, and locally robust
+  spoofing miss rate on the coherent-state radar benchmark (`K = 4`, `ζ₀ = 1`, `ζ₁ = 2`).
 
 ## Source correspondence
 
-- Section 3 (`MAIN_IFAC_draft.tex`, lines 448–493) specialized to the Section 4 quantum radar
-  case study (`MAIN_IFAC_draft.tex`, lines 503–537).
+- Section 3, Theorem 1 (`MAIN_IFAC_draft.tex`, lines 448–493) specialized to the Section 4 quantum
+  radar case study (`MAIN_IFAC_draft.tex`, lines 503–537).
 
 ## Formalization Notes
 
-- `paperRadar_literalTheoremOneRegion_eq_empty` confirms that the literal acceptance-boundary
-  region in `\label{sec:error_bound}` (`MAIN_IFAC_draft.tex`, line 451) is empty for every `n : ℕ`
-  under the Section 4 radar schedule `radarThreshold n`, whereas `sanovMissRegion` is nonempty and
-  recovers the exact rate `Real.log 5` (`paperRadar_adversarialSanovExponent_zero_eq`).
+- `paperRadar_literalTheoremOneRegion_eq_empty` and
+  `coherentPaperRadar_literalTheoremOneRegion_eq_empty` confirm that the literal acceptance-boundary
+  region in Section 3 (`MAIN_IFAC_draft.tex`, line 451) is empty for every `n : ℕ` under the
+  Section 4 radar schedule `radarThreshold n`, whereas `sanovMissRegion` is nonempty and recovers
+  the exact rate `Real.log 5` (`paperRadar_adversarialSanovExponent_zero_eq`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open Filter Topology
-open scoped ComplexOrder Matrix MatrixOrder
+open scoped ComplexOrder Matrix MatrixOrder Kronecker
 
 namespace Papers.arxiv_2212_02314
 
@@ -179,9 +191,10 @@ theorem paperRadar_adversarialSanovExponent_zero_eq :
   refine le_antisymm ?_ ?_
   · refine csInf_le ⟨0, by
       rintro r ⟨ν, hν, rfl⟩
-      exact EReal.toReal_nonneg (hν.1.posSemidef.relativeEntropy_nonneg
+      have hνd := (mem_sanovMissRegion_iff.mp hν).1
+      exact EReal.toReal_nonneg (hνd.posSemidef.relativeEntropy_nonneg
         isDensityMatrix_paperRadarAlt.posSemidef
-        (hν.1.trace.trans isDensityMatrix_paperRadarAlt.trace.symm))⟩
+        (hνd.trace.trans isDensityMatrix_paperRadarAlt.trace.symm))⟩
       ⟨ρ₀, self_mem_sanovMissRegion isDensityMatrix_paperRadarAlt isDensityMatrix_paperRadarNull,
         by rw [hrel_upper, EReal.toReal_coe]⟩
   · refine le_csInf ⟨_, ρ₀,
@@ -300,8 +313,9 @@ theorem paperRadar_spoofing_eventually_inv_mul_log_missRate_le
   have hrob : IsLocallyRobust ε (krausChannelLM (radarSpoofingKraus γ)) :=
     isLocallyRobust_radarSpoofingKraus hγ hε_bound
   have hK := isTracePreservingKraus_radarSpoofingKraus hγ
-  have hE_dens : (krausChannelLM (radarSpoofingKraus γ) paperRadarAlt).IsDensityMatrix :=
-    IsDensityMatrix.krausAction hK isDensityMatrix_paperRadarAlt
+  have hE_dens : (krausChannelLM (radarSpoofingKraus γ) paperRadarAlt).IsDensityMatrix := by
+    rw [krausChannelLM_apply]
+    exact IsDensityMatrix.krausAction hK isDensityMatrix_paperRadarAlt
   filter_upwards [eventually_inv_mul_log_missRate_le hcomm
     isDensityMatrix_paperRadarAlt posDef_paperRadarAlt isDensityMatrix_paperRadarNull
     hε_nonneg radarThreshold_pos hlim hδ] with n hn
@@ -321,5 +335,394 @@ theorem paperRadar_spoofing_eventually_inv_mul_log_missRate_le
   simpa only [krausChannelLM_apply] using hspec (by simpa only [krausChannelLM_apply] using hpos)
 
 end RadarSanovSynthesis
+
+section CoherentPaperRadarChernoff
+
+/-- On the coherent-state benchmark radar parameters (`coherentPaperRadarAlt`,
+`coherentPaperRadarNull`, `radarThreshold n`), `literalTheoremOneRegion` is empty for every sample
+size `n : ℕ`. -/
+theorem coherentPaperRadar_literalTheoremOneRegion_eq_empty (n : ℕ) :
+    literalTheoremOneRegion n (radarThreshold n)
+      coherentPaperRadarAlt coherentPaperRadarNull = ∅ :=
+  literalTheoremOneRegion_empty_of_ne_one n (radarThreshold_pos n) (radarThreshold_ne_one n)
+    isDensityMatrix_coherentPaperRadarAlt isDensityMatrix_coherentPaperRadarNull
+
+/-- Quantum Bhattacharyya overlap `Re Tr(coherentPaperRadarAlt^{1/2} *
+coherentPaperRadarNull^{1/2})` governing
+the symmetric Chernoff upper bound on the coherent-state radar benchmark. -/
+def coherentPaperRadarBhattacharyya : ℝ :=
+  RCLike.re (cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) coherentPaperRadarAlt *
+    cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) coherentPaperRadarNull).trace
+
+/-- Definitional unfolding of `coherentPaperRadarBhattacharyya`. -/
+theorem coherentPaperRadarBhattacharyya_def :
+    coherentPaperRadarBhattacharyya =
+      RCLike.re (cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) coherentPaperRadarAlt *
+        cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) coherentPaperRadarNull).trace := by rfl
+
+private lemma cfc_rpow_half_posSemidef {m : Type*} [Fintype m] [DecidableEq m]
+    {A : Matrix m m ℂ} (hA : A.PosSemidef) :
+    (cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) A).PosSemidef := by
+  have hnonneg : (0 : Matrix m m ℂ) ≤ cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) A :=
+    cfc_nonneg fun t ht ↦ Real.rpow_nonneg
+      ((StarOrderedRing.nonneg_iff_spectrum_nonneg _ hA.isHermitian.isSelfAdjoint).mp
+        hA.nonneg t ht) _
+  exact Matrix.nonneg_iff_posSemidef.mp hnonneg
+
+private lemma cfc_rpow_half_sq {m : Type*} [Fintype m] [DecidableEq m]
+    {A : Matrix m m ℂ} (hA : A.PosSemidef) :
+    cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) A * cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) A = A := by
+  have hfin := A.finite_real_spectrum
+  rw [← cfc_mul _ _ A (hfin.continuousOn _) (hfin.continuousOn _)]
+  have hcongr : cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ) * t ^ (1 / 2 : ℝ)) A =
+      cfc (fun t : ℝ ↦ t) A := by
+    refine cfc_congr fun t ht ↦ ?_
+    have ht0 : 0 ≤ t :=
+      (StarOrderedRing.nonneg_iff_spectrum_nonneg _ hA.isHermitian.isSelfAdjoint).mp
+        hA.nonneg t ht
+    rw [← Real.rpow_add' ht0 (by norm_num)]
+    norm_num
+  exact hcongr.trans (cfc_id' ℝ A hA.isHermitian.isSelfAdjoint)
+
+/-- Nonnegativity of `coherentPaperRadarBhattacharyya`. -/
+theorem coherentPaperRadarBhattacharyya_nonneg : 0 ≤ coherentPaperRadarBhattacharyya := by
+  let A := cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) coherentPaperRadarAlt
+  let B := cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) coherentPaperRadarNull
+  have hA := cfc_rpow_half_posSemidef isDensityMatrix_coherentPaperRadarAlt.posSemidef
+  have hB := cfc_rpow_half_posSemidef isDensityMatrix_coherentPaperRadarNull.posSemidef
+  exact Matrix.PosSemidef.re_trace_mul_nonneg hA hB
+
+/-- Strict upper bound `coherentPaperRadarBhattacharyya < 1`, proved via
+`‖√coherentPaperRadarAlt - √coherentPaperRadarNull‖_HS² =
+  2 - 2 * coherentPaperRadarBhattacharyya > 0`. -/
+theorem coherentPaperRadarBhattacharyya_lt_one : coherentPaperRadarBhattacharyya < 1 := by
+  let A := cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) coherentPaperRadarAlt
+  let B := cfc (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) coherentPaperRadarNull
+  have hA_psd := cfc_rpow_half_posSemidef isDensityMatrix_coherentPaperRadarAlt.posSemidef
+  have hB_psd := cfc_rpow_half_posSemidef isDensityMatrix_coherentPaperRadarNull.posSemidef
+  have hA_sq := cfc_rpow_half_sq isDensityMatrix_coherentPaperRadarAlt.posSemidef
+  have hB_sq := cfc_rpow_half_sq isDensityMatrix_coherentPaperRadarNull.posSemidef
+  have hAB_ne : A ≠ B := fun h ↦ by
+    dsimp only [A, B] at h
+    exact coherentPaperRadarAlt_ne_coherentPaperRadarNull (by rw [← hA_sq, ← hB_sq, h])
+  have hdiff_ne : A - B ≠ 0 := sub_ne_zero.mpr hAB_ne
+  have hprod_psd : ((A - B)ᴴ * (A - B)).PosSemidef := Matrix.posSemidef_conjTranspose_mul_self _
+  have hne_zero : (A - B)ᴴ * (A - B) ≠ 0 := by
+    intro h0
+    have htr0 : RCLike.re ((A - B)ᴴ * (A - B)).trace = 0 := by rw [h0, Matrix.trace_zero, map_zero]
+    have hsum : (∑ i : Fin 5, ∑ j : Fin 5, ‖(A - B) i j‖ ^ 2) = 0 := by
+      have hre : RCLike.re ((A - B)ᴴ * (A - B)).trace =
+          ∑ i : Fin 5, ∑ j : Fin 5, ‖(A - B) i j‖ ^ 2 := by
+        simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+          map_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, RCLike.re_to_complex,
+          Complex.ofReal_re]
+      rwa [← hre]
+    rw [Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ by positivity)] at hsum
+    have hij (i j : Fin 5) : (A - B) i j = 0 := by
+      have hi := hsum i (Finset.mem_univ i)
+      rw [Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ by positivity)] at hi
+      have hij' := hi j (Finset.mem_univ j)
+      exact norm_eq_zero.mp (sq_eq_zero_iff.mp hij')
+    exact hdiff_ne (Matrix.ext hij)
+  have hpos_tr : 0 < RCLike.re ((A - B)ᴴ * (A - B)).trace :=
+    hprod_psd.re_trace_pos_of_ne_zero hne_zero
+  have hexpand : ((A - B)ᴴ * (A - B)) =
+      coherentPaperRadarAlt + coherentPaperRadarNull - A * B - B * A := by
+    rw [Matrix.conjTranspose_sub, hA_psd.isHermitian.eq, hB_psd.isHermitian.eq]
+    rw [sub_mul, mul_sub, mul_sub, hA_sq, hB_sq]
+    abel
+  have htr_eq : RCLike.re ((A - B)ᴴ * (A - B)).trace = 2 - 2 * coherentPaperRadarBhattacharyya := by
+    rw [hexpand, Matrix.trace_sub, Matrix.trace_sub, Matrix.trace_add, map_sub, map_sub, map_add,
+      isDensityMatrix_coherentPaperRadarAlt.re_trace,
+        isDensityMatrix_coherentPaperRadarNull.re_trace,
+      Matrix.trace_mul_comm B A]
+    change 1 + 1 - coherentPaperRadarBhattacharyya - coherentPaperRadarBhattacharyya = _
+    ring
+  linarith
+
+/-- Noncommuting Audenaert quantum Chernoff upper bound on the benchmark false-alarm rate `P_F^n`:
+`falseAlarmRate P_n (coherentPaperRadarNull^{⊗ n}) ≤
+  (10 / 7) ^ (1 / 2) * coherentPaperRadarBhattacharyya ^ n`. -/
+theorem coherentPaperRadar_falseAlarmRate_le_rpow (n : ℕ) :
+    falseAlarmRate
+        (helstromProj (radarThreshold n)
+          (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull))
+        (tensorState n coherentPaperRadarNull) ≤
+      (10 / 7 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^ n := by
+  have hbound := falseAlarmRate_helstromProj_le_rpow n (radarThreshold_pos n)
+    isDensityMatrix_coherentPaperRadarAlt isDensityMatrix_coherentPaperRadarNull (s := 1 / 2)
+    (by constructor <;> norm_num)
+  rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← coherentPaperRadarBhattacharyya_def] at hbound
+  have hτ_le : (radarThreshold n) ^ ((1 / 2 : ℝ) - 1) ≤ (10 / 7 : ℝ) ^ (1 / 2 : ℝ) := by
+    have hpow : (radarThreshold n) ^ ((1 / 2 : ℝ) - 1) = (radarThreshold n)⁻¹ ^ (1 / 2 : ℝ) := by
+      have hneg : (1 / 2 : ℝ) - 1 = -(1 / 2 : ℝ) := by norm_num
+      rw [hneg, Real.rpow_neg (radarThreshold_pos n).le, Real.inv_rpow (radarThreshold_pos n).le]
+    rw [hpow]
+    have hinv : (radarThreshold n)⁻¹ ≤ 10 / 7 := by
+      have hgt := radarThreshold_gt_seven_tenths n
+      exact (inv_le_comm₀ (radarThreshold_pos n) (by norm_num)).mpr (by norm_num; exact hgt.le)
+    exact Real.rpow_le_rpow (inv_nonneg.mpr (radarThreshold_pos n).le) hinv (by norm_num)
+  have hbh_nn : 0 ≤ coherentPaperRadarBhattacharyya ^ n :=
+    pow_nonneg coherentPaperRadarBhattacharyya_nonneg n
+  have hmul := mul_le_mul_of_nonneg_right hτ_le hbh_nn
+  exact hbound.trans hmul
+
+/-- Strict positivity `0 < coherentPaperRadarBhattacharyya`, deduced from
+`coherentPaperRadar_falseAlarmRate_one_pos`. -/
+theorem coherentPaperRadarBhattacharyya_pos : 0 < coherentPaperRadarBhattacharyya := by
+  have hw := weighted_helstrom_error_le_rpow (radarThreshold_pos 1)
+    isDensityMatrix_coherentPaperRadarAlt.posSemidef
+    isDensityMatrix_coherentPaperRadarNull.posSemidef
+    (s := 1 / 2) (by constructor <;> norm_num)
+  rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← coherentPaperRadarBhattacharyya_def] at hw
+  have h1_nn : 0 ≤ falseAlarmRate
+      (1 - helstromProj (radarThreshold 1) coherentPaperRadarAlt coherentPaperRadarNull)
+        coherentPaperRadarAlt := by
+    rw [falseAlarmRate_def]
+    exact Matrix.PosSemidef.re_trace_mul_nonneg
+      (Matrix.isEffect_iff.mp (isEffect_helstromProj _ _ _)).2
+      isDensityMatrix_coherentPaperRadarAlt.posSemidef
+  have hfa : 0 < radarThreshold 1 *
+      falseAlarmRate (helstromProj (radarThreshold 1) coherentPaperRadarAlt coherentPaperRadarNull)
+        coherentPaperRadarNull :=
+    mul_pos (radarThreshold_pos 1) coherentPaperRadar_falseAlarmRate_one_pos
+  rw [← falseAlarmRate_def, ← falseAlarmRate_def] at hw
+  have hrpow : 0 < (radarThreshold 1) ^ (1 / 2 : ℝ) :=
+    Real.rpow_pos_of_pos (radarThreshold_pos 1) _
+  nlinarith
+
+/-- Exponential convergence of the coherent-state benchmark false-alarm rate `P_F^n → 0` as
+`n → ∞`, matching Figure 3 (`Sequential_hypo_passive.png`). -/
+theorem tendsto_coherentPaperRadar_falseAlarmRate_zero :
+    Tendsto (fun n : ℕ ↦
+      falseAlarmRate
+        (helstromProj (radarThreshold n)
+          (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull))
+        (tensorState n coherentPaperRadarNull))
+      atTop (𝓝 0) := by
+  have h0 : Tendsto (fun n : ℕ ↦ (10 / 7 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^ n)
+      atTop (𝓝 ((10 / 7 : ℝ) ^ (1 / 2 : ℝ) * 0)) :=
+    tendsto_const_nhds.mul
+      (tendsto_pow_atTop_nhds_zero_of_lt_one coherentPaperRadarBhattacharyya_nonneg
+        coherentPaperRadarBhattacharyya_lt_one)
+  rw [mul_zero] at h0
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
+    (fun n ↦ (falseAlarmRate_mem_Icc (isEffect_helstromProj _ _ _)
+      (IsDensityMatrix.tensorState n isDensityMatrix_coherentPaperRadarNull)).1)
+    coherentPaperRadar_falseAlarmRate_le_rpow
+
+/-- Noncommuting Audenaert quantum Chernoff upper bound on the untainted benchmark miss rate
+`1 - P_D^n`:
+`1 - detectionRate P_n (coherentPaperRadarAlt^{⊗ n}) ≤
+  (3 / 2) ^ (1 / 2) * coherentPaperRadarBhattacharyya ^ n`. -/
+theorem coherentPaperRadar_untainted_missRate_le_rpow (n : ℕ) :
+    1 - detectionRate
+        (helstromProj (radarThreshold n)
+          (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull))
+        (tensorState n coherentPaperRadarAlt) ≤
+      (3 / 2 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^ n := by
+  have hbound := untainted_missRate_helstromProj_le_rpow n (radarThreshold_pos n)
+    isDensityMatrix_coherentPaperRadarAlt isDensityMatrix_coherentPaperRadarNull (s := 1 / 2)
+    (by constructor <;> norm_num)
+  rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← coherentPaperRadarBhattacharyya_def] at hbound
+  have hτ_le : (radarThreshold n) ^ (1 / 2 : ℝ) ≤ (3 / 2 : ℝ) ^ (1 / 2 : ℝ) :=
+    Real.rpow_le_rpow (radarThreshold_pos n).le (radarThreshold_le_three_halves n) (by norm_num)
+  have hbh_nn : 0 ≤ coherentPaperRadarBhattacharyya ^ n :=
+    pow_nonneg coherentPaperRadarBhattacharyya_nonneg n
+  exact hbound.trans (mul_le_mul_of_nonneg_right hτ_le hbh_nn)
+
+/-- Exponential convergence of the untainted coherent-state benchmark miss rate `1 - P_D^n → 0` as
+`n → ∞`, matching Figure 3 (`Sequential_hypo_passive.png`). -/
+theorem tendsto_coherentPaperRadar_untainted_missRate_zero :
+    Tendsto (fun n : ℕ ↦
+      1 - detectionRate
+        (helstromProj (radarThreshold n)
+          (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull))
+        (tensorState n coherentPaperRadarAlt))
+      atTop (𝓝 0) := by
+  have h0 : Tendsto (fun n : ℕ ↦ (3 / 2 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^ n)
+      atTop (𝓝 ((3 / 2 : ℝ) ^ (1 / 2 : ℝ) * 0)) :=
+    tendsto_const_nhds.mul
+      (tendsto_pow_atTop_nhds_zero_of_lt_one coherentPaperRadarBhattacharyya_nonneg
+        coherentPaperRadarBhattacharyya_lt_one)
+  rw [mul_zero] at h0
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 ?_
+    coherentPaperRadar_untainted_missRate_le_rpow
+  intro n
+  have hmem := (detectionRate_mem_Icc (isEffect_helstromProj (radarThreshold n)
+    (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull))
+    (IsDensityMatrix.tensorState n isDensityMatrix_coherentPaperRadarAlt)).2
+  linarith
+
+/-- Noncommuting multi-pulse spoofing miss-rate upper bound under `coherentRadarSpoofingKraus γ`:
+`1 - P_D^n(E_γ(ρ₁)^{⊗ n}) ≤ (1 + 4 * γ)^n * (3/2)^(1/2) * coherentPaperRadarBhattacharyya^n`. -/
+theorem coherentPaperRadar_spoofing_missRate_le_rpow {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) :
+    1 - detectionRate
+        (helstromProj (radarThreshold n)
+          (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull))
+        (tensorState n (krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt)) ≤
+      (1 + 4 * γ) ^ n * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^ n := by
+  have hK := isTracePreservingKraus_coherentRadarSpoofingKraus hγ
+  have hE_dens : (krausAction (coherentRadarSpoofingKraus γ)
+    coherentPaperRadarAlt).IsDensityMatrix :=
+    IsDensityMatrix.krausAction hK isDensityMatrix_coherentPaperRadarAlt
+  have hdom : ∀ _ : Fin n,
+      krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt ≤
+        (1 + 4 * γ) • coherentPaperRadarAlt :=
+    fun _ ↦ krausAction_coherentRadarSpoofingKraus_coherentPaperRadarAlt_le hγ
+  have hbound := missRate_piKronecker_le_of_smul_le (n := n) (radarThreshold_pos n)
+    (by linarith [hγ.1]) isDensityMatrix_coherentPaperRadarAlt
+    isDensityMatrix_coherentPaperRadarNull
+    (fun _ ↦ hE_dens) hdom (s := 1 / 2) (by constructor <;> norm_num)
+  rw [← tensorState_def, show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num,
+    ← coherentPaperRadarBhattacharyya_def] at hbound
+  have hτ_le : (radarThreshold n) ^ (1 / 2 : ℝ) ≤ (3 / 2 : ℝ) ^ (1 / 2 : ℝ) :=
+    Real.rpow_le_rpow (radarThreshold_pos n).le (radarThreshold_le_three_halves n) (by norm_num)
+  have hmul : (1 + 4 * γ) ^ n * (radarThreshold n) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya
+    ^ n ≤
+      (1 + 4 * γ) ^ n * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^ n := by
+    have h1 : 0 ≤ (1 + 4 * γ) ^ n := pow_nonneg (by linarith [hγ.1]) n
+    have h2 : 0 ≤ coherentPaperRadarBhattacharyya ^ n :=
+      pow_nonneg coherentPaperRadarBhattacharyya_nonneg n
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hτ_le h1) h2
+  exact hbound.trans hmul
+
+private lemma piKronecker_le_piKronecker_radar {m : Type*} [Finite m]
+    {ι : Type*} [Fintype ι] {M N : ι → Matrix m m ℂ}
+    (hM : ∀ i, (M i).PosSemidef) (hMN : ∀ i, M i ≤ N i) :
+    Matrix.piKronecker M ≤ Matrix.piKronecker N := by
+  cases nonempty_fintype m
+  classical
+  have hN : ∀ i, (N i).PosSemidef := fun i ↦ by
+    simpa only [add_sub_cancel] using (hM i).add (Matrix.le_iff.mp (hMN i))
+  rw [Matrix.le_iff]
+  induction hk : Fintype.card ι generalizing ι with
+  | zero =>
+      have : IsEmpty ι := Fintype.card_eq_zero_iff.mp hk
+      rw [show Matrix.piKronecker N = Matrix.piKronecker M by
+        ext σ τ; simp [Matrix.piKronecker_apply], sub_self]
+      exact Matrix.PosSemidef.zero
+  | succ k ih =>
+      obtain ⟨i₀⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card ι)
+      rw [← Matrix.posSemidef_sitePerm_iff i₀, Matrix.sitePerm_sub,
+        Matrix.sitePerm_piKronecker, Matrix.sitePerm_piKronecker]
+      set M' := Matrix.piKronecker fun j : {j : ι // j ≠ i₀} ↦ M j.1
+      set N' := Matrix.piKronecker fun j : {j : ι // j ≠ i₀} ↦ N j.1
+      rw [show N' ⊗ₖ N i₀ - M' ⊗ₖ M i₀ = (N' - M') ⊗ₖ N i₀ + M' ⊗ₖ (N i₀ - M i₀) by
+        ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩; simp [Matrix.kroneckerMap_apply]; ring]
+      have hih : (N' - M').PosSemidef := ih (fun j ↦ hM j.1) (fun j ↦ hMN j.1)
+        (fun j ↦ hN j.1) (by rw [Fintype.card_subtype_compl, hk]; simp)
+      exact (hih.kronecker (hN i₀)).add
+        ((Matrix.PosSemidef.piKronecker fun j : {j : ι // j ≠ i₀} ↦ hM j.1).kronecker
+          (Matrix.le_iff.mp (hMN i₀)))
+
+private lemma piKronecker_const_smul {m : Type*} (n : ℕ) (c : ℝ)
+    (A : Matrix m m ℂ) :
+    Matrix.piKronecker (fun _ : Fin n ↦ c • A) = (c ^ n) • tensorState n A := by
+  ext σ τ
+  simp only [Matrix.piKronecker_apply, tensorState_def, Matrix.smul_apply, Complex.real_smul]
+  rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  push_cast
+  rfl
+
+/-- Asymptotic normalized log-miss-rate bound on the coherent-state quantum radar under the
+spoofing channel `coherentRadarSpoofingKraus γ`, discharging the strictly positive miss-rate guard
+`0 < 1 - P_D^n` unconditionally for all `γ ∈ [0, 1]`. -/
+theorem coherentPaperRadar_spoofing_eventually_inv_mul_log_missRate_le
+    {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop,
+      (n : ℝ)⁻¹ * Real.log
+        (1 - detectionRate
+          (helstromProj (radarThreshold n)
+            (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull))
+          (tensorState n (krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt))) ≤
+        Real.log ((1 + 4 * γ) * coherentPaperRadarBhattacharyya) + δ := by
+  have hK := isTracePreservingKraus_coherentRadarSpoofingKraus hγ
+  have hE_dens : (krausAction (coherentRadarSpoofingKraus γ)
+    coherentPaperRadarAlt).IsDensityMatrix :=
+    IsDensityMatrix.krausAction hK isDensityMatrix_coherentPaperRadarAlt
+  have hfa_lt : ∀ᶠ n : ℕ in atTop,
+      falseAlarmRate
+        (helstromProj (radarThreshold n)
+          (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull))
+        (tensorState n coherentPaperRadarNull) < 1 :=
+    tendsto_coherentPaperRadar_falseAlarmRate_zero.eventually (gt_mem_nhds one_pos)
+  have hconst_tendsto :
+      Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * Real.log ((3 / 2 : ℝ) ^ (1 / 2 : ℝ))) atTop (𝓝 0) := by
+    have h0 : Tendsto (fun n : ℕ ↦ ((n : ℝ)⁻¹) * Real.log ((3 / 2 : ℝ) ^ (1 / 2 : ℝ)))
+        atTop (𝓝 (0 * Real.log ((3 / 2 : ℝ) ^ (1 / 2 : ℝ)))) :=
+      (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).mul tendsto_const_nhds
+    simpa using h0
+  have hconst_lt : ∀ᶠ n : ℕ in atTop,
+      (n : ℝ)⁻¹ * Real.log ((3 / 2 : ℝ) ^ (1 / 2 : ℝ)) < δ :=
+    hconst_tendsto.eventually (gt_mem_nhds hδ)
+  filter_upwards [eventually_ge_atTop 1, hfa_lt, hconst_lt] with n hn hfa hcd
+  set P_n := helstromProj (radarThreshold n)
+    (tensorState n coherentPaperRadarAlt) (tensorState n coherentPaperRadarNull)
+  have hP_compl : (1 - P_n).PosSemidef :=
+    (Matrix.isEffect_iff.mp (isEffect_helstromProj _ _ _)).2
+  have hlo : ((1 + 4 * γ) / 5 : ℝ) ^ n • tensorState n coherentPaperRadarNull ≤
+      tensorState n (krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt) := by
+    rw [← piKronecker_const_smul n ((1 + 4 * γ) / 5) coherentPaperRadarNull, tensorState_def]
+    exact piKronecker_le_piKronecker_radar
+      (fun _ ↦ isDensityMatrix_coherentPaperRadarNull.posSemidef.smul
+        (div_nonneg (by linarith [hγ.1]) (by norm_num)))
+      (fun _ ↦ coherentPaperRadarNull_le_spoofing_coherentPaperRadarAlt hγ)
+  have hmiss_pos : 0 < 1 - detectionRate P_n
+      (tensorState n (krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt)) := by
+    have hsub_tr : 0 ≤ RCLike.re ((1 - P_n) *
+        (tensorState n (krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt) -
+          ((1 + 4 * γ) / 5 : ℝ) ^ n • tensorState n coherentPaperRadarNull)).trace := by
+      have hdiff_psd := Matrix.le_iff.mp hlo
+      exact Matrix.PosSemidef.re_trace_mul_nonneg hP_compl hdiff_psd
+    have h1 : RCLike.re ((1 - P_n) *
+        tensorState n (krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt)).trace =
+        1 - detectionRate P_n
+          (tensorState n (krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt)) :=
+      (one_sub_detectionRate_eq (IsDensityMatrix.tensorState n hE_dens)).symm
+    have h2 : RCLike.re ((1 - P_n) *
+        (((1 + 4 * γ) / 5 : ℝ) ^ n • tensorState n coherentPaperRadarNull)).trace =
+        ((1 + 4 * γ) / 5 : ℝ) ^ n * (1 - falseAlarmRate P_n (tensorState n
+          coherentPaperRadarNull)) := by
+      rw [mul_smul_comm, Matrix.trace_smul, RCLike.smul_re, falseAlarmRate_def, sub_mul,
+        one_mul, Matrix.trace_sub, map_sub,
+        (IsDensityMatrix.tensorState n isDensityMatrix_coherentPaperRadarNull).re_trace]
+    rw [mul_sub, Matrix.trace_sub, map_sub, h1, h2] at hsub_tr
+    have hc_pos : 0 < ((1 + 4 * γ) / 5 : ℝ) ^ n := pow_pos (by linarith [hγ.1]) n
+    have hfa_pos : 0 < 1 - falseAlarmRate P_n (tensorState n coherentPaperRadarNull) :=
+      sub_pos.mpr hfa
+    linarith [mul_pos hc_pos hfa_pos]
+  have hup := coherentPaperRadar_spoofing_missRate_le_rpow hγ n
+  have hlog_le : Real.log (1 - detectionRate P_n
+        (tensorState n (krausAction (coherentRadarSpoofingKraus γ) coherentPaperRadarAlt))) ≤
+      Real.log ((1 + 4 * γ) ^ n * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^ n)
+        :=
+    Real.log_le_log hmiss_pos hup
+  have h1γ_pos : 0 < 1 + 4 * γ := by linarith [hγ.1]
+  have h32_pos : (0 : ℝ) < (3 / 2 : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos (by norm_num) _
+  have hrhs_eq :
+      Real.log ((1 + 4 * γ) ^ n * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^ n) =
+        (n : ℝ) * Real.log ((1 + 4 * γ) * coherentPaperRadarBhattacharyya) +
+          Real.log ((3 / 2 : ℝ) ^ (1 / 2 : ℝ)) := by
+    have hmul_eq : (1 + 4 * γ) ^ n * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) * coherentPaperRadarBhattacharyya ^
+      n =
+        ((1 + 4 * γ) * coherentPaperRadarBhattacharyya) ^ n * (3 / 2 : ℝ) ^ (1 / 2 : ℝ) := by
+      rw [mul_pow]; ring
+    rw [hmul_eq, Real.log_mul (pow_pos (mul_pos h1γ_pos coherentPaperRadarBhattacharyya_pos) n).ne'
+        h32_pos.ne', Real.log_pow]
+  have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hscaled := mul_le_mul_of_nonneg_left (hlog_le.trans_eq hrhs_eq) (inv_nonneg.mpr hn_pos.le)
+  have hinv_eq : (n : ℝ)⁻¹ * ((n : ℝ) * Real.log ((1 + 4 * γ) * coherentPaperRadarBhattacharyya) +
+      Real.log ((3 / 2 : ℝ) ^ (1 / 2 : ℝ))) =
+      Real.log ((1 + 4 * γ) * coherentPaperRadarBhattacharyya) +
+        (n : ℝ)⁻¹ * Real.log ((3 / 2 : ℝ) ^ (1 / 2 : ℝ)) := by
+    rw [mul_add, ← mul_assoc, inv_mul_cancel₀ hn_pos.ne', one_mul]
+  rw [hinv_eq] at hscaled
+  linarith
+
+end CoherentPaperRadarChernoff
 
 end Papers.arxiv_2212_02314

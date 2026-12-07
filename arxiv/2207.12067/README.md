@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2207.12067v1`
+# Formalization of `arXiv:2207.12067v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two minor mathematical discrepancies identified in the compiled LaTeX source of Hamza Keurti, Hsiao-Ru Pan, Michel Besserve, Benjamin F. Grewe, and Bernhard Schölkopf, *Homomorphism Autoencoder -- Learning Group Structured Representations from Observed Transitions* (`arXiv:2207.12067v1`), together with compiling Lean counterexamples and sharp amended formulations.
+The notes below record two minor mathematical discrepancies identified in the compiled LaTeX source of Hamza Keurti, Hsiao-Ru Pan, Michel Besserve, Benjamin F. Grewe, and Bernhard Schölkopf, *Homomorphism Autoencoder -- Learning Group Structured Representations from Observed Transitions* (`arXiv:2207.12067v3`), together with compiling Lean counterexamples and sharp amended formulations.
 
 ### 1. Definition of Faithful Group Action (Appendix A, `supplement.tex`, lines 168–172)
 
-- **Source statement (`arXiv:2207.12067v1`)**:
+- **Source statement (`arXiv:2207.12067v3`)**:
   Appendix A (*Background on group theory*, Definition *Faithful Group Action*, `supplement.tex`, lines 168–172) states:
   > The action of $G$ on $X$ is *faithful* if the homomorphism $G \to \mathrm{Sym}(X)$ corresponding to the action is bijective (an isomorphism). In that case, $\forall g_1 \neq g_2 \in G,\; \exists x \in X;\; g_1 \cdot x \neq g_2 \cdot x$.
 - **Note**:
@@ -18,7 +20,7 @@ The notes below record two minor mathematical discrepancies identified in the co
 
 ### 2. Non-Triviality Conclusion in Proposition 1 (Section 4, `main.tex`, lines 526–530; Appendix B.1, `supplement.tex`, lines 219–224 and 316)
 
-- **Source statement (`arXiv:2207.12067v1`)**:
+- **Source statement (`arXiv:2207.12067v3`)**:
   Proposition 1 (`prop:twosteps`, formal version in `supplement.tex`, lines 219–224; informal statement in `main.tex`, lines 526–530) assumes Assumption 1 (`assum:linearworld`), a smooth positive manifold density $\mu$ on $W$, a generative rollout distribution whose $(w_t, g_t, g_{t+1})$-marginal has density $p$ with respect to $\mu \times \mu_G \times \mu_G$ of support $\mathrm{supp}(p) = S_i \times G \times G$ for a $G$-invariant set $S_i$, and $\gamma > 0$. It concludes that if $(\rho, h, d)$ are continuous and minimize $\mathbb{E}[\mathcal{L}_{\mathrm{pred}}^2(\rho, h) + \gamma \mathcal{L}_{\mathrm{rec}}^k(\rho, h, d)]$ ($k \ge 0$), then $\rho$ restricts to a vector subspace $V$ such that $\rho_V : G \to \mathrm{GL}(V)$ is a **non-trivial** group representation and $(\rho_V, h)$ is a symmetry-based representation.
 - **Note**:
   In the proof (`supplement.tex`, line 316), injectivity of $h$ on $b(S_i)$ ensures that the latent image $h(b(S_i))$ does not collapse to a single element whenever $|S_i| \ge 2$, but does not prevent $\rho_V$ from being the trivial representation $\rho_V(g) = \mathrm{id}_V$ when $G$ acts trivially on $S_i$. Even when $G$ is a non-trivial compact Lie group acting smoothly, faithfully, and linearly on a compact manifold $W$ satisfying Assumption 1, a $G$-invariant support $S_i \subseteq W$ can consist of fixed points of $G$ while spanning a positive-dimensional latent subspace $V$.
@@ -34,14 +36,14 @@ The notes below record two minor mathematical discrepancies identified in the co
 - **Title**: *Homomorphism Autoencoder -- Learning Group Structured Representations from Observed Transitions*
 - **Author(s)**: Hamza Keurti, Hsiao-Ru Pan, Michel Besserve, Benjamin F. Grewe, Bernhard Schölkopf
 - **Copyright**: Copyright © 2022 Hamza Keurti, Hsiao-Ru Pan, Michel Besserve, Benjamin F. Grewe, Bernhard Schölkopf (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.12067 (`arXiv:2207.12067v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2207.12067 (`arXiv:2207.12067v3`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all theoretical definitions, mathematical constructions, and propositions of `arXiv:2207.12067v1` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with every declaration isolated inside `namespace Papers.arxiv_2207_12067` and exported via `Papers/arxiv_2207_12067.lean`.
+This formalization covers all theoretical definitions, mathematical constructions, and propositions of `arXiv:2207.12067v3` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with every declaration isolated inside `namespace Papers.arxiv_2207_12067` and exported via `Papers/arxiv_2207_12067.lean`.
 
 - **Formalized**:
   - Group actions, orbits, transitivity, faithfulness, group-structured representations, and disentangled block representations (Section 2.1, Appendix A).
@@ -55,7 +57,7 @@ This formalization covers all theoretical definitions, mathematical construction
 
 ## Module Structure & Source Mapping
 
-| Source section / result (`arXiv:2207.12067v1`) | Lean module | Main declarations |
+| Source section / result (`arXiv:2207.12067v3`) | Lean module | Main declarations |
 |:--- |:--- |:--- |
 | Sec. 3.2, Sec. 4, App. B.1 (`prop:trivial`) | `Papers/arxiv_2207_12067/Losses.lean` | `prefixProd`, `latentPredLoss`, `reconLoss`, `haeLoss`, `subseqPredLoss`, `subseqReconLoss`, `theoryLoss`, `prop_trivial_pointwise`, `prop_trivial_expectation` |
 | Sec. 2.2, App. A (Lie exponential, `SO(2)`) | `Papers/arxiv_2207_12067/LieExponential.lean` | `expGL`, `expRepParam`, `expRepMonoidHom`, `expRepParam_of_compact_connected`, `so2Generator`, `so2RotMatrix`, `matrixExp_smul_so2Generator`, `so2Rot_surjective` |

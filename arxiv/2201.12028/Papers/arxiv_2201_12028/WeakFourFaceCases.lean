@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,13 +29,12 @@ used in the proof of Lemma 4.8 of Zhou–Zhu under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `2021-10-16.tex`:
-* Lemma 4.8: lines 789–820 and Figures `1.png` `(a)`, `(b)`.
+* Lemma 4.8: lines 789–820 and Figures `1.png` `(a)` and `2.png` `(b)`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_12028/WeakFourFaceErratum.lean` and `Papers/arxiv_2201_12028/README.md`
-(`## Formalization Notes`) for allowed chords omitted by the unqualified induced-subgraph claim
-at line 808.
+See `WeakFourFaceErratum.lean` and `README.md` (`## Formalization Notes`) for allowed chords
+omitted by the unqualified induced-subgraph claim at line 808.
 -/
 
 public section

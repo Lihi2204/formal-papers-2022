@@ -9,9 +9,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2207_14110.SpecialFunctions
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.FirstKind
+public import PaperLib.Probability.JumpDirichletHeatKernel.StableSubordinator
+public import TauCeti.Analysis.SpecialFunctions.BesselI
+
+import Papers.arxiv_2207_14110.SpecialFunctions
 
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Analytic.Uniqueness
@@ -68,18 +72,18 @@ and integer-order modified Bessel identities from Appendices A.2 and A.3 of Jorg
 
 ## Source correspondence
 
-* `main.tex` (Appendix A.2, lines 758–783): `levyDensity`,
+* `main.tex` (Appendix A.2, lines 753–778): `levyDensity`,
   `bromwichLevyIntegral`, `levyDensity_nonneg`, `levyDensity_of_nonpos`, `levyDensity_pos_iff`,
   `continuous_levyDensity`, `measurable_levyDensity`, `integrable_levyDensity`,
   `integrableOn_levyDensity`, `integral_levyDensity_Ioi`, `laplace_levyDensity`,
   `levyDensity_convolution`, `complex_laplace_levyDensity`,
   `integrableOn_levyDensity_smul_exp_Ioi`, and `bromwichLevyIntegral_eq_levyDensity`.
-* `main.tex` (Appendix A.3, lines 786–799):
+* `main.tex` (Appendix A.3, lines 781–793):
   `besselI_int_nonneg`, `hasSum_besselI_mul_zpow`, `hasSum_real_besselI_mul_zpow`,
   `hasSum_besselI_int`, `hasSum_besselI_mul_besselI`, and `hasSum_real_besselI_mul_besselI`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Interval Nat Real Topology
@@ -95,7 +99,7 @@ noncomputable def levyDensity (α t lam : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `levyDensity`. -/
 lemma levyDensity_def (α t lam : ℝ) :
-    levyDensity α t lam = ProbabilityTheory.stableSubDensity (2 * α) t lam := rfl
+    levyDensity α t lam = ProbabilityTheory.stableSubDensity (2 * α) t lam := by rfl
 
 /-- Bromwich vertical-line contour integral
 $$\frac{1}{2\pi\mathrm{i}} \int_{\sigma - \mathrm{i}\infty}^{\sigma + \mathrm{i}\infty}
@@ -112,7 +116,7 @@ noncomputable def bromwichLevyIntegral (α t σ lam : ℝ) : ℂ :=
 lemma bromwichLevyIntegral_def (α t σ lam : ℝ) :
     bromwichLevyIntegral α t σ lam = (2 * (Real.pi : ℂ))⁻¹ * ∫ y : ℝ,
       Complex.exp (((σ : ℂ) + (y : ℂ) * Complex.I) * (lam : ℂ) -
-        (t : ℂ) * ((σ : ℂ) + (y : ℂ) * Complex.I) ^ (α : ℂ)) := rfl
+        (t : ℂ) * ((σ : ℂ) + (y : ℂ) * Complex.I) ^ (α : ℂ)) := by rfl
 
 /-- Nonnegativity of the stable Lévy density $f_{t,\alpha}(\lambda) \ge 0$. -/
 theorem levyDensity_nonneg (α t lam : ℝ) : 0 ≤ levyDensity α t lam := by

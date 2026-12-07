@@ -1,4 +1,6 @@
-# Unit Reducible Fields and Perfect Unary Forms (`arXiv:2207.06385v1`)
+# Unit Reducible Fields and Perfect Unary Forms (`arXiv:2207.06385v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Alar Leibak, Christian Porter, and Cong Ling, *"Unit Reducible Fields and Perfect Unary Forms"*, proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -7,14 +9,14 @@ Lean 4 formalization of Alar Leibak, Christian Porter, and Cong Ling, *"Unit Red
 - **Title**: *Unit Reducible Fields and Perfect Unary Forms*
 - **Author(s)**: Alar Leibak, Christian Porter, Cong Ling
 - **Copyright**: Copyright © 2022 Alar Leibak, Christian Porter, Cong Ling (arXiv preprint; published version © 2024, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.06385v1 (`arXiv:2207.06385v1`, 2022; later published in *Journal de Théorie des Nombres de Bordeaux*, 2024, DOI: https://doi.org/10.5802/jtnb.1267)
+- **Source**: https://arxiv.org/abs/2207.06385v2 (`arXiv:2207.06385v2`, 2022; later published in *Journal de Théorie des Nombres de Bordeaux*, 2024, DOI: https://doi.org/10.5802/jtnb.1267)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source version**: `main.tex` (`arXiv:2207.06385v1`, 2022; 987 compiled lines; text after `\end{document}` excluded; no figures).
+- **Source version**: `main.tex` (`arXiv:2207.06385v2`, 2022; 987 compiled lines; text after `\end{document}` excluded; no figures).
 - **Discrepancies & Repairs**: Four compiled statements in the source manuscript require side conditions or sign adjustments (`Theorem 3`, `Lemma 8`, `Lemma 10`, and the Appendix Corollary). All four are formally refuted on genuine number-field carriers in [`Errata.lean`](Papers/arxiv_2207_06385/Errata.lean) and proved in repaired form alongside the literal Section 3 Minkowski bound (`Theorem 12`); see [Formalization Notes](#formalization-notes) for full details.
 
 ## Module Map
@@ -37,7 +39,7 @@ Lean 4 formalization of Alar Leibak, Christian Porter, and Cong Ling, *"Unit Red
 
 ## Formalization Notes
 
-This section records statement discrepancies observed when formalizing compiled sections of Alar Leibak, Christian Porter, and Cong Ling, *"Unit Reducible Fields and Perfect Unary Forms"* (`main.tex`, `arXiv:2207.06385v1`, 2022; published version DOI `10.5802/jtnb.1267`, 2024), together with compiling counterexamples on genuine number-field carriers in [`Errata.lean`](Papers/arxiv_2207_06385/Errata.lean) (verified under standard Lean axioms).
+This section records statement discrepancies observed when formalizing compiled sections of Alar Leibak, Christian Porter, and Cong Ling, *"Unit Reducible Fields and Perfect Unary Forms"* (`main.tex`, `arXiv:2207.06385v2`, 2022; published version DOI `10.5802/jtnb.1267`, 2024), together with compiling counterexamples on genuine number-field carriers in [`Errata.lean`](Papers/arxiv_2207_06385/Errata.lean) (verified under standard Lean axioms).
 
 ---
 

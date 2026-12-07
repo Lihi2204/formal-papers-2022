@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov,
    "Safe and Stable Control Synthesis for Uncertain System Models via Distributionally Robust
-   Optimization", arXiv:2210.01341 (v1), https://arxiv.org/abs/2210.01341v1.
+   Optimization", arXiv:2210.01341 (v2), https://arxiv.org/abs/2210.01341v2.
    Copyright (c) 2022 Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -25,7 +25,7 @@ Formalization of the control-affine system foundations, certificate conditions, 
 program, Kronecker perturbation vectorization, and rotated second-order cone objective equivalence
 from Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov, *Safe and Stable Control
 Synthesis for Uncertain System Models via Distributionally Robust Optimization*
-(`arXiv:2210.01341v1`):
+(`arXiv:2210.01341v2`):
 
 1. **Augmented input space and control-affine dynamics**:
    `Papers.arxiv_2210_01341.augmentedControl`, `Papers.arxiv_2210_01341.augmentedInputSet`,

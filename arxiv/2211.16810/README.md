@@ -1,7 +1,9 @@
 # `arxiv-2211.16810` — *A note on additive complements of the squares*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Authors:** Yuchen Ding, Yu-Chen Sun, Li-Yuan Wang, and Yutong Xia
-**Source:** `main.tex` (`arXiv:2211.16810v1`, also published in *Discrete Mathematics*, 2026, `https://doi.org/10.1016/j.disc.2025.114763`)
+**Source:** `main.tex` (`arXiv:2211.16810v3`, also published in *Discrete Mathematics*, 2026, `https://doi.org/10.1016/j.disc.2025.114763`)
 **Umbrella module:** `Papers.arxiv_2211_16810` (`Papers/arxiv_2211_16810.lean`)
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ None (see `## Formalization Notes`).
 - **Title**: *A note on additive complements of the squares*
 - **Author(s)**: Yuchen Ding, Yu-Chen Sun, Li-Yuan Wang, Yutong Xia
 - **Copyright**: Copyright © 2022 Yuchen Ding, Yu-Chen Sun, Li-Yuan Wang, Yutong Xia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.16810 (`arXiv:2211.16810v1`); arXiv math.NT (2022)
+- **Source**: https://arxiv.org/abs/2211.16810 (`arXiv:2211.16810v3`); arXiv math.NT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

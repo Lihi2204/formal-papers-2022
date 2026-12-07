@@ -1,18 +1,20 @@
-# Local Characteristic Decomposition Based Central-Upwind Scheme (`arXiv:2206.08803v1`)
+# Local Characteristic Decomposition Based Central-Upwind Scheme (`arXiv:2206.08803v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Local Characteristic Decomposition Based Central-Upwind Scheme*
 - **Author(s)**: Alina Chertock, Shaoshuai Chu, Michael Herty, Alexander Kurganov, Maria Lukacova-Medvidova
 - **Copyright**: Copyright © 2022 Alina Chertock, Shaoshuai Chu, Michael Herty, Alexander Kurganov, Maria Lukacova-Medvidova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.08803 (`arXiv:2206.08803v1`); DOI: https://doi.org/10.1016/j.jcp.2022.111718; arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2206.08803 (`arXiv:2206.08803v2`); DOI: https://doi.org/10.1016/j.jcp.2022.111718; arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This Lean 4 formalization covers all analytical definitions, numerical scheme constructions, algebraic decompositions, spectral eigenvector factorizations, and theoretical proofs in *Local Characteristic Decomposition Based Central-Upwind Scheme* (`arXiv:2206.08803v1`, compiled source `Chertock-Chu-Herty-Kurganov-Lukacova.tex`), built directly on canonical finite-volume and time-integration infrastructure in `PaperLib.NumericalAnalysis.FiniteVolume` (`CentralUpwind`, `ThreeArgMinmod`, `RiemannSolver`, `LaxFriedrichs`) and verified unconditionally under standard Lean axioms:
+This Lean 4 formalization covers all analytical definitions, numerical scheme constructions, algebraic decompositions, spectral eigenvector factorizations, and theoretical proofs in *Local Characteristic Decomposition Based Central-Upwind Scheme* (`arXiv:2206.08803v2`, compiled source `Chertock-Chu-Herty-Kurganov-Lukacova.tex`), built directly on canonical finite-volume and time-integration infrastructure in `PaperLib.NumericalAnalysis.FiniteVolume` (`CentralUpwind`, `ThreeArgMinmod`, `RiemannSolver`, `LaxFriedrichs`) and verified unconditionally under standard Lean axioms:
 
 1. **Section 2 & Section 2.1 (`MinmodReconstruction.lean`, `CentralUpwind1D.lean`)**:
    - Original 1-D second-order semi-discrete central-upwind (CU) scheme, one-sided local propagation speeds $a^\pm_{j+1/2}$, and numerical flux $\bm{\mathcal{F}}_{j+1/2}$ (reusing canonical `hllStarFlux`, `cuSemiDiscreteRhs`, and `TauCeti.PDE.HyperbolicGTV.jacobianMatrix`), plus discrete conservation for the three-stage third-order SSP Runge–Kutta time integrator (`shuOsherRK3_lcdSemiDiscreteRhs1D_sum_eq`).
@@ -30,7 +32,7 @@ Section 5 consists of empirical numerical experiments (1-D and 2-D Euler benchma
 
 ## Formalization Notes
 
-The following minor notation and sign discrepancies in the compiled LaTeX source `Chertock-Chu-Herty-Kurganov-Lukacova.tex` (`arXiv:2206.08803v1`) were identified during formalization and resolved with formal Lean 4 counterexamples under standard Lean axioms:
+The following minor notation and sign discrepancies in the compiled LaTeX source `Chertock-Chu-Herty-Kurganov-Lukacova.tex` (`arXiv:2206.08803v2`) were identified during formalization and resolved with formal Lean 4 counterexamples under standard Lean axioms:
 
 1. **Desingularization cutoff condition in Lemma 3.1** (`Chertock-Chu-Herty-Kurganov-Lukacova.tex:451–480`, Eqs. `(3.8)`–`(3.9)` and Lemma 3.1):
    - Equation `(3.8)` sets $((P^{\mathrm{LCD}}_i)_{j+1/2}, (M^{\mathrm{LCD}}_i)_{j+1/2}, (Q^{\mathrm{LCD}}_i)_{j+1/2}) = (0, 0, 0)$ whenever $(\lambda^+_i)_{j+1/2} - (\lambda^-_i)_{j+1/2} \le \varepsilon$ (e.g., $\varepsilon = 10^{-10}$ on line `468`). For a linear system $\mathbf{F}(\mathbf{U}) = A\mathbf{U}$ (Eq. `(3.9)`) with eigenvalues $\lambda_1, \dots, \lambda_d$, $(\lambda^+_i)_{j+1/2} - (\lambda^-_i)_{j+1/2} = |\lambda_i|$, so reduction of `(3.5)`–`(3.7)` to the upwind scheme requires $0 \le \varepsilon < |\lambda_i|$ for every nonzero eigenvalue $\lambda_i$.

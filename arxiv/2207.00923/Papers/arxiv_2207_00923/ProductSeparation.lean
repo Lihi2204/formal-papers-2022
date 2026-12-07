@@ -11,13 +11,14 @@ module
 -/
 
 public import Papers.arxiv_2207_00923.DyadicDecomposition
-public import Papers.arxiv_2207_00923.Lemmas
+
+import Papers.arxiv_2207_00923.Lemmas
 
 /-!
 # Balanced Exponent Threshold and General-Cutoff Vaaler Product Separation
 
 This module establishes two analytic ingredients used in the Case II & Case III estimation of
-Section 2 of Wei Zhang, *On fractional sums of the divisor functions*, `arXiv:2207.00923v1`:
+Section 2 of Wei Zhang, *On fractional sums of the divisor functions*, `arXiv:2207.00923v2`:
 
 1. **Balanced exponent `exponentPairTheta`**:
    $\theta(\kappa, \lambda) = \frac{2\kappa + \lambda + 3}{4\kappa + \lambda + 7}$, its
@@ -39,7 +40,7 @@ Section 2 of Wei Zhang, *On fractional sums of the divisor functions*, `arXiv:22
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2207.00923v1`), Remark 1 (lines 176--195) and
+`main.tex` (`arXiv:2207.00923v2`), Remark 1 (lines 176--195) and
 Section 2, Case II & Case III (lines 348--388).
 
 ## Formalization Notes

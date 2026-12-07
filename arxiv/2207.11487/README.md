@@ -1,5 +1,7 @@
 # Convergence in Mean for $d$-Dimensional Arrays of Random Vectors in Hilbert Spaces under Cesàro Uniform Integrability
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source checked: `Dat.tex` (`arXiv:2207.11487v1`, submitted 2022-07-23).

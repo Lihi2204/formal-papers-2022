@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,14 +30,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Jacobi Elliptic One-Phase Solutions
 
-Formalizes Section 3.1 of `arXiv:2211.12895v1`: smooth regularity and second derivatives of the
+Formalizes Section 3.1 of `arXiv:2211.12895v2`: smooth regularity and second derivatives of the
 Jacobi elliptic functions `jacobiSn`, `jacobiCn`, `jacobiDn`, the Jacobi elliptic Weierstrass
 potential `u` and integration constants `\widehat{c}_1, \widehat{c}_2`, the component intensities
 `u_1, u_2`, Lamé stationary Schrödinger equations, the Wronskian cubic identity connected to the
 Ermakov–Pinney phase-amplitude representation, all three explicit two-component Jacobi elliptic
 solution families (`(dn, cn)`, `(dn, sn)`, `(cn, sn)`) of the vector Kundu–Eckhaus and Manakov
 systems, and counterexamples showing that the single-phase `\theta` expressions in
-`arXiv:2211.12895v1` do not satisfy the PDE when `c_2 \ne c_3`, all proved under standard Lean
+`arXiv:2211.12895v2` do not satisfy the PDE when `c_2 \ne c_3`, all proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -69,7 +69,7 @@ axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Section 3.1 (`\label{u.sn}`, `\label{uj.sn}`, `\label{eq.whp.sn}`, `\label{whpq.u}`,
     `\label{eq.Wj}`, `\label{sol.1}`, `\label{sol.2}`, `\label{sol.3}`): `ellipticPotentialU`,
     `ellipticConstHc1`, `ellipticConstHc2`, `isWeierstrassODE_ellipticPotentialU`, `ellipticU1`,

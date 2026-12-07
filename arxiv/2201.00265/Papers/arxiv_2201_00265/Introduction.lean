@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Section 1 (Part I): The $b$-Family PDE, Galilean Removal, and Helmholtz Identity
 
 This module formalizes Section 1.1–1.2 (lines 199–243) of Lucy E. Barnes and Andrew N. W. Hone,
-*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v1`).
+*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v5`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ This module formalizes Section 1.1–1.2 (lines 199–243) of Lucy E. Barnes and
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.00265v1`, Section 1, lines 199–243):
+* `main.tex` (`arXiv:2201.00265v5`, Section 1, lines 199–243):
   -  (eq. 1.1): `bFamilyResidual`, `IsBFamilySolOn`, `IsBFamilySol`.
   -  (eq. 1.2): `momentumDensity`, `spacetimeMomentum`,
     `momentumEquationResidual`, `IsMomentumDensitySolOn`, `IsMomentumDensitySol`,

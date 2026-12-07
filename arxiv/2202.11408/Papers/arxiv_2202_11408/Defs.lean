@@ -45,11 +45,11 @@ Order Elliptic Operators* (`arXiv:2202.11408v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` Section 1 (`\eqref{elliticity}`,
+Corresponds to `main.tex` Section 1 (equation `(1.1)`,
 standing coefficient assumptions `(i)`–`(ii)`, and the standing Carathéodory nonlinearity
-assumption on line 287), Section 2 (`\eqref{eq:13}`, `\eqref{eq:1}`, `\eqref{poplynomial:1}`),
-and Section 3 (`\eqref{coeff_reg}`, `\eqref{divergence}`, `\label{lem_weak}`, `\label{thm:2}`,
-`\label{thm:3}`, Corollary 3.4).
+assumption on line 287), Section 2 (equations `(2.1)`, `(2.2)`, `(2.3)`),
+and Section 3 (equations `(3.1)`, `(3.4)`, Lemma 3.1, Theorem 3.2,
+Theorem 3.3, Corollary 3.4).
 
 ## Formalization notes
 

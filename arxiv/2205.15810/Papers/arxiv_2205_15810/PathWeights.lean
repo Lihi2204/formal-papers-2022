@@ -20,11 +20,11 @@ public import Mathlib.Analysis.MeanInequalities
 public import PaperLib.Combinatorics.PlanarExtremal.EdgeWeights
 
 /-!
-# Path Weights and Inductive Degree Inequalities (Section 3 of `arXiv:2205.15810v1`)
+# Path Weights and Inductive Degree Inequalities (Section 3 of `arXiv:2205.15810v2`)
 
 This module formalizes the path-weight functions $f_H(j, u, v)$ and $f_H(j, u)$ and the
 weighted vertex degree $d_H(v)$ from Section 3 of Lv, Győri, He, Salia, Tompkins, and Zhu
-(`arXiv:2205.15810v1`), together with:
+(`arXiv:2205.15810v2`), together with:
 - Lemma 3 (`\ref{thm2}`, `exists_greedy_vertex_seq_pathWeight_le`): greedy choice of vertices
   $v_2, \dots, v_{r-1}$ bounding $f_{G_1}(r, v_1, u)$ by products of residual weighted degrees;
 - Lemma 4 (`\ref{thm3}`, `pathWeightFrom_le_pow`): the inductive AM--GM upper bound
@@ -563,7 +563,7 @@ lemma weightedDegree_add_totalEdgeWeight_deleteVerts_le {H : SimpleGraph V} {w :
   rw [hsum_Ev, ← Finset.sum_union hdisj]
   exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun e he _ ↦ hw e (mem_edgeFinset.mp he)
 
-/-- **Lemma 4 (`\ref{thm3}` in `arXiv:2205.15810v1`)**: for every graph `H`, non-negative edge
+/-- **Lemma 4 (`\ref{thm3}` in `arXiv:2205.15810v2`)**: for every graph `H`, non-negative edge
 weight `w`, vertex `v`, and integer `r ≥ 2`,
 $$f_H(r, v) \le \left(\frac{\sum_{e \in E(H)} w(e)}{r - 1}\right)^{r - 1}.$$ -/
 theorem pathWeightFrom_le_pow {r : ℕ} (hr : 2 ≤ r) (H : SimpleGraph V) {w : Sym2 V → ℝ}
@@ -924,7 +924,7 @@ private lemma exists_partial_greedy_seq {r : ℕ} (hr : 3 ≤ r) (hrn : r ≤ Fi
         · exact weightedDegree_nonneg
             (fun e he ↦ hw e (SimpleGraph.edgeSet_mono (residualGraph_le_top v₁ u vp i) he)) _
 
-/-- **Lemma 3 (`\ref{thm2}` in `arXiv:2205.15810v1`)**: for `3 ≤ r ≤ |V|` and distinct vertices
+/-- **Lemma 3 (`\ref{thm2}` in `arXiv:2205.15810v2`)**: for `3 ≤ r ≤ |V|` and distinct vertices
 `v₁ ≠ u`, there exists a sequence `v_1, v_2, ..., v_{r-1}` of distinct vertices avoiding `u` with
 `v_1 = v₁` such that for every `1 ≤ t ≤ r - 1`,
 $$f_{G_1}(r, v_1, u) \le d_{G_1}(v_1) \cdots d_{G_{t-1}}(v_{t-1}) f_{G_t}(r - t + 1, v_t, u).$$ -/

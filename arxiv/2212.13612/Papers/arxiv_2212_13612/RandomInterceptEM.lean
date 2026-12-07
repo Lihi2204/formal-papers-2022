@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Random-Intercept Hypothesis Test and EM Algorithm for Compound-Symmetric Models
 
-Formalizes Section 5 and Appendix D of `arXiv:2212.13612v1`: the conditional versus marginal
+Formalizes Section 5 and Appendix D of `arXiv:2212.13612v2`: the conditional versus marginal
 parameterizations of the two-level random-intercept model, the positive-definiteness cone domain
 for $\sigma_\mu$, the hypothesis test $H_0 : \sigma_\mu \le 0$ versus $H_a : \sigma_\mu > 0$,
 block-diagonal half-precision entries, complete-data augmentation to length $d_{\max}$, the
@@ -45,7 +45,7 @@ likelihood updates.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`):
+* `main.tex` (`arXiv:2212.13612v2`):
   * Section 5 (lines 493--531):
     `randomInterceptCorr`, `randomInterceptToCsCov`, `randomIntercept_mem_csCone_iff`,
     `riNullHypothesis`, `riAltHypothesis`, `riBlockCov`, `riMarginalCov`,

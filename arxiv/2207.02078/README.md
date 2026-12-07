@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2207.02078v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Conor McMeel and Panos Parpas, *"Uncertainty quantification for subgradient descent, with applications to relaxations of discrete problems"* (`arXiv:2207.02078v1`), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

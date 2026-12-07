@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nick Dimou, "An Introduction to Complex
-   Game Theory", arXiv:2204.02277 (v1), https://arxiv.org/abs/2204.02277, DOI:
+   Game Theory", arXiv:2204.02277 (v2), https://arxiv.org/abs/2204.02277, DOI:
    https://doi.org/10.48550/arXiv.2204.02277. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,11 +19,11 @@ public import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Core Geometric and Game Definitions for Complex Game Theory (`arXiv:2204.02277v1`)
+# Core Geometric and Game Definitions for Complex Game Theory (`arXiv:2204.02277v2`)
 
 This module defines the core geometric, optimization, strategy-set, and two-player zero-sum matrix
 game objects studied in Sections 2–5 of Nick Dimou, *An Introduction to Complex Game Theory*
-(`arXiv:2204.02277v1`), under standard Lean axioms on canonical `Mathlib` and `PaperLib`
+(`arXiv:2204.02277v2`), under standard Lean axioms on canonical `Mathlib` and `PaperLib`
 carriers:
 
 - **Complex Euclidean real inner product, dual cones, supporting hyperplanes, and complex LCP**:

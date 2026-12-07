@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Matrix.Diagonal
 
 Finite-order diagonalizability targeting canonical `Matrix.IsDiagonalizable`, linear conjugation
 transport, formal compositional iteration (`Papers.arxiv_2206_05525.substCompIter`), diagonal
-reduction, and bundled `MvPowerSeries.CoordAuto` power bridges for `arXiv:2206.05525v1`.
+reduction, and bundled `MvPowerSeries.CoordAuto` power bridges for `arXiv:2206.05525v2`.
 All declarations live in `namespace Papers.arxiv_2206_05525` and are proved under standard Lean
 axioms.
 

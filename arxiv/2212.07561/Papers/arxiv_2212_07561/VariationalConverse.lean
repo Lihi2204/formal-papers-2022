@@ -25,27 +25,27 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Converse Variational Minimization for Positive Periodic Waves (`\label{lemamin}`)
+# Converse Variational Minimization for Positive Periodic Waves (Lemma 3.6)
 
-Formalization of the converse part of Lemma `\label{lemamin}` (Section 3, line 441 & line 465) of
+Formalization of the converse part of Lemma 3.6 (`lemamin`, Section 3, lines 440 & 464) of
 Giovana Alves and Fábio Natali, *Monotonicity of the period map for the equation
 $-\varphi''+\varphi-\varphi^{k}=0$* (`arXiv:2212.07561`), proved under standard Lean axioms.
 
 Given any strictly positive, non-constant periodic solution `φ` of `-φ'' + φ - φ^k = 0` (`1 < k`)
 with least positive period `L` (necessarily `L > 2π / √(k - 1)`), its `L^{k+1}`-normalized
-rescaling `u_φ` attains `minEnergyValue L k` (`\eqref{minP1}`) and the linearized quadratic form
+rescaling `u_φ` attains `minEnergyValue L k` (Eq. (3.9)) and the linearized quadratic form
 `linearizedHillForm` is nonnegative on `H¹_per([0, L])` perturbations orthogonal to `φ^k`.
 
 ## Main declarations
 
 * `Papers.«arxiv-2212.07561».lemamin_converse`: converse variational characterization and
   nonnegative second variation for positive non-constant periodic solutions.
-* `Papers.«arxiv-2212.07561».lemamin`: complete forward-and-converse Lemma `\label{lemamin}`.
+* `Papers.«arxiv-2212.07561».lemamin`: complete forward-and-converse Lemma 3.6 (`lemamin`).
 
 ## Source correspondence
 
-* `monot-per-map3-ip.tex`, Section 3 (lines 432–466):
-  Lemma `\label{lemamin}`, `\label{minP1}`, `\label{funcB1}` (using exact scaling
+* `monot-per-map3-ip.tex`, Section 3 (lines 431–465):
+  Lemma 3.6 (`lemamin`), Eq. (3.9), and Eq. (3.10) (using exact scaling
   `ψ = (2ν)^{1/(k-1)} u₀` and sharp period threshold `2π / √(k - 1)` documented in
   `README.md#formalization-notes`).
 -/
@@ -167,7 +167,7 @@ private lemma energy_and_constraint_shift {L : ℝ} [hL : Fact (0 < L)] (k : ℝ
             simpa [zero_add] using hp.intervalIntegral_add_eq r 0
   exact ⟨hcon, hen⟩
 
-/-- **Converse of Lemma `\label{lemamin}`**: if `φ` is a strictly positive, non-constant periodic
+/-- **Converse of Lemma 3.6 (`lemamin`)**: if `φ` is a strictly positive, non-constant periodic
 solution of `-φ'' + φ - φ^k = 0` (`1 < k`) with least positive period `L`, then its
 `L^{k+1}`-normalized rescaling attains `minEnergyValue L k` and `linearizedHillForm` is nonnegative
 on `H¹_per([0, L])` perturbations orthogonal to `φ^k`. -/
@@ -200,7 +200,7 @@ theorem lemamin_converse {k L : ℝ} [hL : Fact (0 < L)] {φ : ℝ → ℝ} (hk 
       rw [← image_posPeriodMap hk]
       exact ⟨Bφ, hBφ, hL_eq_Bφ.symm⟩
     exact him
-  obtain ⟨hν_pos, u₀, hu₀_int, hu₀_en, hu_pos, hψ_sol, hψ_per, hψ_pos, h2nd_ψ⟩ :=
+  obtain ⟨hν_pos, u₀, hu₀_int, hu₀_en, hu_pos, _, hψ_sol, _, hψ_per, hψ_pos, h2nd_ψ⟩ :=
     lemamin_forward L hk
   set ν := minEnergyValue L k
   set u_abs := u₀.abs L
@@ -483,7 +483,7 @@ theorem lemamin_converse {k L : ℝ} [hL : Fact (0 < L)] {φ : ℝ → ℝ} (hk 
     dsimp [uφ]; rw [hcScale_eq, hφ_scale, smul_smul, inv_mul_cancel₀ hα_pos.ne', one_smul]
   have huφ_int : powerConstraintInt L k uφ = 1 := huφ_eq ▸ hu_s_int
   have huφ_en : energyFunctionalD L uφ = minEnergyValue L k := huφ_eq ▸ hu_s_en
-  obtain ⟨_, _, _, _, _, _, h2nd_res⟩ := minimizer_abs_smooth_sol L hk huφ_int huφ_en
+  obtain ⟨_, _, _, _, _, _, _, _, h2nd_res⟩ := minimizer_abs_smooth_sol L hk huφ_int huφ_en
   have hcScale_pos : 0 < cScale := by rw [hcScale_eq]; exact inv_pos.2 hα_pos
   have huφ_abs : uφ.abs L = uφ := by
     apply PeriodicH.toContinuousMap_injective L le_rfl
@@ -557,9 +557,11 @@ theorem lemamin_converse {k L : ℝ} [hL : Fact (0 < L)] {φ : ℝ → ℝ} (hk 
   rw [hform]
   exact h2_v
 
-/-- **Full Lemma `\label{lemamin}`**: combines constrained minimization existence/positivity
-(`lemamin_forward`) with the converse attainment and second-variation nonnegativity for any
-positive non-constant periodic solution of `-φ'' + φ - φ^k = 0` (`lemamin_converse`). -/
+/-- **Full Lemma 3.6 (`lemamin`)**: combines constrained minimization existence, positivity,
+and `C^∞` smoothness (`lemamin_forward`, `contDiff_infty_of_isPowerWaveSol_of_pos`) with the
+converse attainment and second-variation nonnegativity for any positive non-constant periodic
+solution of `-φ'' + φ - φ^k = 0` (`lemamin_converse`; note any positive `IsPowerWaveSol k φ` is
+also automatically `C^∞` by `contDiff_infty_of_isPowerWaveSol_of_pos`). -/
 theorem lemamin {k L : ℝ} [hL : Fact (0 < L)] (hk : 1 < k) :
     (0 < minEnergyValue L k ∧
       ∃ u₀ : PeriodicH L 1,
@@ -570,7 +572,9 @@ theorem lemamin {k L : ℝ} [hL : Fact (0 < L)] (hk : 1 < k) :
         let ν : ℝ := minEnergyValue L k
         let ψ : ℝ → ℝ := fun x ↦ (2 * ν) ^ (1 / (k - 1)) * u_fn x
         (∀ x : ℝ, 0 < u_fn x) ∧
+        ContDiff ℝ ∞ u_fn ∧
         IsPowerWaveSol k ψ ∧
+        ContDiff ℝ ∞ ψ ∧
         Function.Periodic ψ L ∧
         (∀ x : ℝ, 0 < ψ x)) ∧
     (∀ {φ : ℝ → ℝ} (hsol : IsPowerWaveSol k φ), (∀ x : ℝ, 0 < φ x) →
@@ -580,8 +584,8 @@ theorem lemamin {k L : ℝ} [hL : Fact (0 < L)] (hk : 1 < k) :
       let uφ : PeriodicH L 1 := (powerConstraintInt L k φH1) ^ (-(1 / (k + 1))) • φH1
       powerConstraintInt L k uφ = 1 ∧ energyFunctionalD L uφ = minEnergyValue L k) := by
   refine ⟨?_, fun hsol hpos hper hne ↦ ?_⟩
-  · obtain ⟨hpos, u₀, hu_int, hu_en, h1, h2, h3, h4, _⟩ := lemamin_forward L hk
-    exact ⟨hpos, u₀, hu_int, hu_en, h1, h2, h3, h4⟩
+  · obtain ⟨hpos, u₀, hu_int, hu_en, h1, h2, h3, h4, h5, h6, _⟩ := lemamin_forward L hk
+    exact ⟨hpos, u₀, hu_int, hu_en, h1, h2, h3, h4, h5, h6⟩
   · exact ⟨(lemamin_converse hk hsol hpos hper hne).1,
       (lemamin_converse hk hsol hpos hper hne).2.1⟩
 

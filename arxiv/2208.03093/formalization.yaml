@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2208.03093"
     source_category: "arxiv"
     arxiv: "2208.03093"
+    arxiv_version: "v1"
     submitted_date: "2022-08-05"
     doi: "10.4204/EPTCS.364.9"
     venue: "EPTCS 364, 2022, pp. 93-106"

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yasaman Omid, S. M. Mahdi Shahabi, Cunhua
    Pan, Yansha Deng, Arumugam Nallanathan, "Low-Complexity Beamforming Design for IRS-Aided NOMA
-   Communication System with Imperfect CSI", arXiv:2203.03004 (v1),
+   Communication System with Imperfect CSI", arXiv:2203.03004 (v2),
    https://arxiv.org/abs/2203.03004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 /-!
 # Achievable Sum Rate Theorem, Médard Bound, and Appendix A Identities
 
-This module formalizes Theorem 1 and Appendix A of `arXiv:2203.03004v1` under standard Lean
+This module formalizes Theorem 1 and Appendix A of `arXiv:2203.03004v2` under standard Lean
 axioms:
 
 1. **Appendix A matrix identities and rank-1 degeneracy**: the Woodbury matrix identity (74)-(75)

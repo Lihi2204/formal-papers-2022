@@ -1,5 +1,7 @@
 # Formalization of *Dual adaptive MPC using an exact set-membership reformulation* (`arXiv:2211.16300v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the paper:
 
 > Anilkumar Parsi, Diyou Liu, Andrea Iannelli, and Roy S. Smith,

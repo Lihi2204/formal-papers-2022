@@ -17,7 +17,7 @@ public import Papers.arxiv_2209_04664.StrongDuality
 # Optimality Characterizations: Backward and Forward Evolution (Section 2)
 
 This module proves the main optimality characterizations of Section 2 (`\label{sec:3}`) of
-Kramkov and Sîrbu (`arXiv:2209.04664v1`):
+Kramkov and Sîrbu (`arXiv:2209.04664v3`):
 
 - **Support characterization (`optimal_iff_mem_sProj_support`)**:
   Lemma 5 (`\label{lem:5}`): $\gamma \in \Gamma(\nu)$ and $G \in \mathfrak{M}(S)$ are jointly
@@ -30,7 +30,7 @@ Kramkov and Sîrbu (`arXiv:2209.04664v1`):
 
 ## Source correspondence
 
-Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v1`), Section 2
+Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v3`), Section 2
 (`\label{sec:3}`): Lemma 5 (`\label{lem:5}`), Lemma 8 (`\label{lem:8}`), Theorem 1
 (`\label{th:1}`), and Remark 1 (`\label{rem:1}`).
 

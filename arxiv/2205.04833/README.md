@@ -1,5 +1,7 @@
 # Envelopes and Waves: Safe Multivehicle Collision Avoidance for Horizontal Non-deterministic Turns
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`Papers.arxiv_2205_04833`) of Yanni Kouskoulas, T. J. Machado, Daniel
 Genin, Aurora Schmidt, Ivan Papusha, and Joshua Brulé, *Envelopes and Waves: Safe Multivehicle
 Collision Avoidance for Horizontal Non-deterministic Turns* (`arXiv:2205.04833v1`).

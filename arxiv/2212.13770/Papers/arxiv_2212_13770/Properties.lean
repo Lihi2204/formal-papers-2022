@@ -3,8 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentina Grazian, Carmine Monetta,
    Marialaura Noce, "On the structure of finite groups determined by the arithmetic and
-   geometric means of element orders", arXiv:2212.13770, https://arxiv.org/abs/2212.13770, DOI:
-   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2024 the
+   geometric means of element orders", arXiv:2212.13770v2, https://arxiv.org/abs/2212.13770v2,
+   published in Comm. Algebra 52 (2024), no. 7, 2715-2723, DOI:
+   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2022-2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,18 +27,16 @@ Formalization under standard Lean axioms of the preliminary properties of $\psi'
 in Section 2 and the auxiliary $p$-nilpotency, core-containment, and dihedral lower-bound lemmas in
 Section 3 of Valentina Grazian, Carmine Monetta, and Marialaura Noce, *On the structure of finite
 groups determined by the arithmetic and geometric means of element orders*, *Comm. Algebra* **52**
-(2024), 2461–2468 (`arXiv:2212.13770`).
+(2024), no. 7, 2715–2723 (`arXiv:2212.13770v2`).
 
 ## Main declarations & source correspondence (`main.tex`)
 
-* Section 2 (`lem:limit`, `lem:strict.quotient`, `prop`, `cyclic.group`, `cyclic.few.divisors`,
-  `cyclic.sylow`, Notation, `lem:semidirect`): `lemma_2_1_bounds`,
+* Section 2 (Lemmas 2.1–2.6, Notation 2.7, Lemma 2.8): `lemma_2_1_bounds`,
   `lemma_2_2_strict_quotient_{sum,prod}`, `lemma_2_3_part{1,2,3}_{sum,prod}`,
   `lemma_2_4_cyclic_prime_pow`, `lemma_2_4_cyclic_prime_pow_odd_dihedral`,
   `lemma_2_5_cyclic_few_divisors`, `lemma_2_6_cyclic_sylow_{sum,prod}`, `theta_eq`,
-  `theta_strictAnti`, `lemma_2_7_semidirect_formula`, `lemma_2_7_semidirect_prime_complement`.
-* Section 3 lemmas (`quotients`, `lem:Op-Frat`, `p.smaller`):
-  `lemma_3_1_pNilpotent_of_quotient_{frattini,piCore}`,
+  `theta_strictAnti`, `lemma_2_8_semidirect_formula`, `lemma_2_8_semidirect_prime_complement`.
+* Section 3 (Lemmas 3.1–3.3): `lemma_3_1_pNilpotent_of_quotient_{frattini,piCore}`,
   `lemma_3_2_{piCore,frattini}_normal_le`, `lemma_3_3_inv_lt_dihedral_{prod,sum}`.
 
 ## Formalization Notes
@@ -446,9 +445,9 @@ theorem theta_strictAnti {p : ℕ} (hp : p.Prime) :
     StrictAntiOn (elementOrderTheta p) (Set.Ioi (0 : ℝ)) :=
   strictAntiOn_elementOrderTheta hp.two_le
 
-/-- Exact semidirect-product evaluation $l(G) = \theta_p(|H|) \cdot l(H)$ when
+/-- Exact semidirect-product evaluation $l(G) = \theta_p(|H|) \cdot l(H)$ (Lemma 2.8(1)) when
 $P \in \mathrm{Syl}_p(G)$ is normal of prime order $p$ with $C_G(P) = P$ and complement $H$. -/
-theorem lemma_2_7_semidirect_formula {G : Type*} [Group G] [Finite G] {p : ℕ}
+theorem lemma_2_8_semidirect_formula {G : Type*} [Group G] [Finite G] {p : ℕ}
     (hp : p.Prime) (P : Sylow p G) [(P : Subgroup G).Normal]
     {H : Subgroup G} (hcardP : Nat.card P = p)
     (hcent : Subgroup.centralizer ((P : Subgroup G) : Set G) = P)
@@ -457,10 +456,10 @@ theorem lemma_2_7_semidirect_formula {G : Type*} [Group G] [Finite G] {p : ℕ}
       elementOrderTheta p (Nat.card H) * elementOrderProdRatio H :=
   elementOrderProdRatio_eq_theta_mul_of_prime_selfCentralizing P hp hcardP hcent hcompl
 
-/-- Dichotomy for $G = P H$ with normal self-centralizing Sylow $p$-subgroup $P \cong C_p$ ($p > 2$)
-and prime-order complement $H$ ($|H| = q$): either $q = 2$ and $G \cong D_{2 p}$, or $q \ge 3$ and
-$p^{-1} < l(G) < l(D_{2 p})$. -/
-theorem lemma_2_7_semidirect_prime_complement {G : Type*} [Group G] [Finite G]
+/-- Dichotomy for $G = P H$ (Lemma 2.8(2)) with normal self-centralizing Sylow $p$-subgroup
+$P \cong C_p$ ($p > 2$) and prime-order complement $H$ ($|H| = q$): either $q = 2$ and
+$G \cong D_{2 p}$, or $q \ge 3$ and $p^{-1} < l(G) < l(D_{2 p})$. -/
+theorem lemma_2_8_semidirect_prime_complement {G : Type*} [Group G] [Finite G]
     {p q : ℕ} (hp : p.Prime) (hp2 : 2 < p) (P : Sylow p G) [(P : Subgroup G).Normal]
     {H : Subgroup G} (hcardP : Nat.card P = p)
     (hcent : Subgroup.centralizer ((P : Subgroup G) : Set G) = P)

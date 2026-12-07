@@ -13,12 +13,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.ODE.DichotomyInequality
 public import PaperLib.Analysis.ODE.HyperbolicLinear
 public import PaperLib.Analysis.ODE.NonautonomousDichotomy.Basic
 public import PaperLib.Analysis.ODE.NonautonomousDichotomy.Conjecture
 public import PaperLib.Analysis.ODE.NonautonomousDichotomy.Green
 public import PaperLib.Analysis.ODE.NonautonomousDichotomy.Semilinear
+
+import PaperLib.Analysis.ODE.DichotomyInequality
 
 /-!
 # Foundational Bridges, Dichotomy Inequalities, and Canonical Linearization Maps
@@ -62,7 +63,7 @@ Hartman-Grobman theorem and a conjecture on its sharpness"* (`arXiv:2201.12945`)
 * Lemma 2.9: `coppel_expKernelOp_bound`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +76,7 @@ section ConjugacyAndDichotomy
 
 /-- Global nonautonomous topological conjugacy between `x' = f(t, x)` and `y' = g(t, y)` on
 `EuclideanSpace ℝ (Fin n)` (Definition 2.1). -/
-def isTopConjugate {n : ℕ}
+@[expose] def isTopConjugate {n : ℕ}
     (f g H G : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) : Prop :=
   ODE.IsNonautonomousTopologicalConjugacy f g H G
 
@@ -88,7 +89,7 @@ theorem isTopConjugate_iff {n : ℕ}
 
 /-- Local nonautonomous topological conjugacy on the closed ball `Metric.closedBall 0 ε` in
 `EuclideanSpace ℝ (Fin n)` (Theorem 2.7). -/
-def isLocalTopConjugate {n : ℕ} (ε : ℝ)
+@[expose] def isLocalTopConjugate {n : ℕ} (ε : ℝ)
     (f g H G : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) : Prop :=
   ODE.IsLocalNonautonomousTopologicalConjugacy (Metric.closedBall 0 ε) f g H G
 
@@ -103,7 +104,8 @@ theorem isLocalTopConjugate_iff {n : ℕ} {ε : ℝ}
 /-- Exponential dichotomy of a continuous matrix system `x' = A(t) x` in terms of a fundamental
 matrix `U(t)` (`U'(t) = A(t) U(t)`, `det U(0) ≠ 0`) and invariant projection family `P(s)`
 (Definition 2.2). -/
-def HasMatrixExpDichotomy {n : ℕ} (A U P : ℝ → Matrix (Fin n) (Fin n) ℝ) (K α : ℝ) : Prop :=
+@[expose] def HasMatrixExpDichotomy {n : ℕ} (A U P : ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (K α : ℝ) : Prop :=
   Continuous A ∧
   (∀ t : ℝ, HasDerivAt U (A t * U t) t) ∧
   (U 0).det ≠ 0 ∧
@@ -298,7 +300,7 @@ section CanonicalLinearization
 exponential dichotomy `(P, K, α)` on `EuclideanSpace ℝ (Fin n)`, and `f(t, x)` is jointly
 continuous with locally integrable Lipschitz weight `r(t)` and bound `μ(t)` satisfying
 `sup_t ℒ_α(μ)(t) ≤ M_μ < ∞` and `sup_t ℒ_α(r)(t) ≤ θ < K⁻¹`. -/
-def IsGlobalPerturbation {n : ℕ}
+@[expose] def IsGlobalPerturbation {n : ℕ}
     (A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (r μ : ℝ → ℝ) (K α θ M_μ : ℝ) : Prop :=
@@ -316,7 +318,7 @@ def IsGlobalPerturbation {n : ℕ}
   θ < K⁻¹
 
 /-- Unique global classical solution `X(t, τ, ξ)` of `x' = A(t) x + f(t, x)` with `X(τ) = ξ`. -/
-def solX {n : ℕ}
+@[expose] def solX {n : ℕ}
     (A : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (r : ℝ → ℝ) (t τ : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -330,7 +332,7 @@ theorem solX_def {n : ℕ}
     solX A f r t τ ξ = ODE.nonautSemilinearSol A f r t τ ξ := rfl
 
 /-- Unique global solution `Y(t, τ, ξ)` of the linear system `y' = A(t) y` with `Y(τ) = ξ`. -/
-def solY {n : ℕ}
+@[expose] def solY {n : ℕ}
     (A : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (t τ : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   TauCeti.linearPropagator A t τ ξ
@@ -343,7 +345,7 @@ theorem solY_def {n : ℕ}
 
 /-- Bounded displacement `h(t, (τ, ξ)) = -𝒦(f(·, X(·, τ, ξ)))(t)` solving
 `Z' = A(t) Z - f(t, X(t, τ, ξ))` (Lemma 3.1). -/
-def dispH {n : ℕ}
+@[expose] def dispH {n : ℕ}
     (A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (r : ℝ → ℝ) (t τ : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -359,7 +361,7 @@ theorem dispH_def {n : ℕ}
 
 /-- Predicate stating that `Z : ℝ → EuclideanSpace ℝ (Fin n)` is a globally bounded fixed point
 of the Green operator `Z ↦ 𝒦(f(·, Y(·, τ, ξ) + Z(·)))` (Lemma 3.2). -/
-def IsGreenFixedPoint {n : ℕ}
+@[expose] def IsGreenFixedPoint {n : ℕ}
     (A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (τ : ℝ) (ξ : EuclideanSpace ℝ (Fin n))
@@ -369,7 +371,7 @@ def IsGreenFixedPoint {n : ℕ}
 
 /-- Canonical bounded displacement `g(t, (τ, ξ))` solving `Z' = A(t) Z + f(t, Y(t, τ, ξ) + Z)`
 via the unique bounded fixed point of the Green contraction (Lemma 3.2). -/
-def dispG {n : ℕ}
+@[expose] def dispG {n : ℕ}
     (A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (t τ : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -386,7 +388,7 @@ theorem dispG_def {n : ℕ}
         (Classical.dec _) (fun h ↦ h.choose t) (fun _ ↦ 0) := rfl
 
 /-- Canonical forward conjugacy map `H(t, x) = x + h(t, (t, x))`. -/
-def conjH {n : ℕ}
+@[expose] def conjH {n : ℕ}
     (A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (r : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -400,7 +402,7 @@ theorem conjH_def {n : ℕ}
     conjH A P f r t x = x + dispH A P f r t t x := rfl
 
 /-- Canonical inverse conjugacy map `G(t, y) = y + g(t, (t, y))`. -/
-def conjG {n : ℕ}
+@[expose] def conjG {n : ℕ}
     (A P : ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (f : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (t : ℝ) (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=

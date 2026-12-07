@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki,
-   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v2,
+   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v4,
    https://arxiv.org/abs/2212.07630. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ asymmetry coefficients.
 
 ## Source correspondence
 
-- `RO_LV-RM.tex` (`arXiv:2212.07630v2`, Section 1):
+- `RO_LV-RM.tex` (`arXiv:2212.07630v4`, Section 1):
   - Eq. `(eq1)` (L88–94): `dimLVRMField`.
   - Eq. `(eq5)` (L99–105) & L134–136: `populationSize`, `averagedSuccess`,
     `averagedSuccess_nonneg`, `averagedSuccess_eq_zero_of_ae`.

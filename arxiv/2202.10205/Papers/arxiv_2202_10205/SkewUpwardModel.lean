@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v1),
+   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v2),
    https://arxiv.org/abs/2202.10205. Original paper copyright (c) 2022
    Helmut Prodinger, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Upward-Shifted Three-Layer Algebraic Model for Skew Dyck Paths with Air Pockets
 
 Complete formal verification of the upward-shifted three-layer algebraic system of Section 4 of
-Helmut Prodinger, *Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v1`), corresponding to
+Helmut Prodinger, *Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v2`), corresponding to
 the bivariate equation $C(u) = z u B(u) + z u C(u)$ (equivalently $c_0 = 0$,
 $c_{k+1} = z b_k + z c_k$, paired with $a_0 = 1$, $a_{k+1} = z a_k + z b_k$, and
 $b_k = z \sum_{j > k} (a_j + c_j)$):

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -48,9 +48,9 @@ gaps `(lam₂, -lam₂)` for 2D and 3D regular bipartite contact bilayers under 
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Sec. 3.3 (lines 886–937): Lemma 3.5 (`\label{lemma:bipartite_neq_min}`)
+* `arXiv:2209.06753v2`, Sec. 3.3 (lines 886–937): Lemma 3.5 (`\label{lemma:bipartite_neq_min}`)
   and staggered contact bilayer spectral minimum.
-* `arXiv:2209.06753v1`, Appendix C (`\label{Appendix:spec_gap}`, lines 1292–1427): Lemma C.1
+* `arXiv:2209.06753v2`, Appendix C (`\label{Appendix:spec_gap}`, lines 1292–1427): Lemma C.1
   (`\label{lemma: biadj_lower_bound}`, `\label{eqn:biadj_form}`, `\label{eqn:X2d}`) and
   Theorem C.1 (lines 1421–1426).
 -/

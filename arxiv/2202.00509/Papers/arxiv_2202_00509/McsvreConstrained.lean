@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luo Luo, Haishan Ye, "Decentralized
-   Stochastic Variance Reduced Extragradient Method", arXiv:2202.00509v1,
+   Stochastic Variance Reduced Extragradient Method", arXiv:2202.00509v2,
    https://arxiv.org/abs/2202.00509v1. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

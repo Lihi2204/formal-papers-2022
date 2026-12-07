@@ -23,13 +23,13 @@ sliding-window update operators for structured quasi-Newton optimization.
 ## Main declarations
 
 * **History column matrices and bordering**:
-  `Papers.«arxiv-2208.00057».colMatrix`, `Papers.«arxiv-2208.00057».appendCol`, and
-  `Papers.«arxiv-2208.00057».borderMatrix`, together with column-appending algebraic identities
+  `Papers.arxiv_2208_00057.colMatrix`, `Papers.arxiv_2208_00057.appendCol`, and
+  `Papers.arxiv_2208_00057.borderMatrix`, together with column-appending algebraic identities
   (`colMatrix_succ`, `mul_appendCol`, `add_appendCol`, `appendCol_mulVec_snoc`,
   `transpose_appendCol_mulVec`, `mul_fromCols_appendCol`, `transpose_fromCols_appendCol_mul`).
 * **Triangular and diagonal decompositions**:
-  `Papers.«arxiv-2208.00057».strictLowerPart`, `Papers.«arxiv-2208.00057».upperTriPart`, and
-  `Papers.«arxiv-2208.00057».diagPart`, with additive decompositions
+  `Papers.arxiv_2208_00057.strictLowerPart`, `Papers.arxiv_2208_00057.upperTriPart`, and
+  `Papers.arxiv_2208_00057.diagPart`, with additive decompositions
   (`strictLowerPart_add_upperTriPart`, `diagPart_add_strictLowerPart_add_transpose_of_isSymm`),
   determinant and invertibility characterizations (`det_upperTriPart`, `det_diagPart`,
   `isUnit_upperTriPart_iff`, `isUnit_diagPart_iff`, `posDef_diagPart_iff`), and `Fin (k + 1)`
@@ -39,19 +39,19 @@ sliding-window update operators for structured quasi-Newton optimization.
   `diagPart_transpose_appendCol_mul_appendCol`,
   `symmPart_transpose_appendCol_mul_appendCol`).
 * **Standard and structured BFGS recurrences (S-BFGS-M and S-BFGS-P)**:
-  `Papers.«arxiv-2208.00057».bfgsStep`, `Papers.«arxiv-2208.00057».bfgsSeq`,
-  `Papers.«arxiv-2208.00057».sbfgsHessVec`, `Papers.«arxiv-2208.00057».sbfgsSecantVec`,
-  `Papers.«arxiv-2208.00057».sbfgsmStep`, `Papers.«arxiv-2208.00057».sbfgsmSeq`,
-  `Papers.«arxiv-2208.00057».sbfgsmFullSeq`, `Papers.«arxiv-2208.00057».sbfgspStep`,
-  `Papers.«arxiv-2208.00057».sbfgspSeq`, `Papers.«arxiv-2208.00057».sbfgspHatSeq`, and
-  `Papers.«arxiv-2208.00057».sbfgspFullSeq`, bridging directly to `Optimization.bfgsUpdate`
+  `Papers.arxiv_2208_00057.bfgsStep`, `Papers.arxiv_2208_00057.bfgsSeq`,
+  `Papers.arxiv_2208_00057.sbfgsHessVec`, `Papers.arxiv_2208_00057.sbfgsSecantVec`,
+  `Papers.arxiv_2208_00057.sbfgsmStep`, `Papers.arxiv_2208_00057.sbfgsmSeq`,
+  `Papers.arxiv_2208_00057.sbfgsmFullSeq`, `Papers.arxiv_2208_00057.sbfgspStep`,
+  `Papers.arxiv_2208_00057.sbfgspSeq`, `Papers.arxiv_2208_00057.sbfgspHatSeq`, and
+  `Papers.arxiv_2208_00057.sbfgspFullSeq`, bridging directly to `Optimization.bfgsUpdate`
   (`bfgsStep_eq_bfgsUpdate`) and proving symmetry, hereditary positive definiteness, secant
   equations, rank-at-most-two structure (`rank_sbfgspStep_sub_le_two`), and coincidence of
   S-BFGS-P with S-BFGS-M for constant known Hessians (`sbfgspSeq_eq_sbfgsmSeq_of_const`).
 * **Limited-memory window operators**:
-  `Papers.«arxiv-2208.00057».dropFirstCol`, `Papers.«arxiv-2208.00057».dropFirstRow`,
-  `Papers.«arxiv-2208.00057».dropFirstRowCol`, `Papers.«arxiv-2208.00057».colUpdate`,
-  `Papers.«arxiv-2208.00057».prodUpdate`, and `Papers.«arxiv-2208.00057».lmColSeq`, together with
+  `Papers.arxiv_2208_00057.dropFirstCol`, `Papers.arxiv_2208_00057.dropFirstRow`,
+  `Papers.arxiv_2208_00057.dropFirstRowCol`, `Papers.arxiv_2208_00057.colUpdate`,
+  `Papers.arxiv_2208_00057.prodUpdate`, and `Papers.arxiv_2208_00057.lmColSeq`, together with
   branch characterizations (`colUpdate_of_lt`, `colUpdate_of_ge`, `prodUpdate_of_lt`,
   `prodUpdate_of_ge`), exact product-update identities
   (`transpose_colUpdate_mul_colUpdate_eq_prodUpdate`, `diagPart_prodUpdate`,
@@ -61,22 +61,20 @@ sliding-window update operators for structured quasi-Newton optimization.
 ## Source correspondence
 
 Anchored to `main_coap.tex` (`arXiv:2208.00057v1`):
-* Section 1 (`\label{sec:intro}`), equations `\label{eq:intro_bfgs}`, `\label{eq:intro_cbfgs}`,
-  `\label{eq:intro_sbfgsm}`, and `\label{eq:intro_sbfgsp}` (lines 262–415):
+* Section 1, Eqs. (2), (3), (5), and (6) (lines 262–415):
   `colMatrix`, `strictLowerPart`, `upperTriPart`, `diagPart`, `bfgsStep`, `bfgsSeq`,
   `sbfgsSecantVec`, `sbfgsmStep`, `sbfgsmSeq`, `sbfgsmFullSeq`, `sbfgspStep`, `sbfgspSeq`,
   `sbfgspHatSeq`, `sbfgspFullSeq`, and their symmetry, positive definiteness, secant, and rank-2
   properties.
-* Section 2 preamble (`\label{sec:compact}`), equations `\label{eq:comp_usu}` and
-  `\label{eq:comp_vsv}` (lines 417–432, 570–583):
+* Section 2 preamble, Eqs. (7) and (10) (lines 417–432, 570–583):
   `sbfgsHessVec`, history column matrices, and triangular/diagonal Gram decompositions.
-* Section 2.3 (`\label{subsec:limitedmemory}`) and Algorithms 1–2 (lines 814–861, 1050–1078,
+* Section 2.3 and Algorithms 1–2 (lines 814–861, 1050–1078,
   1165–1218):
   `dropFirstCol`, `dropFirstRow`, `dropFirstRowCol`, `colUpdate`, `prodUpdate`, `lmColSeq`, and
   the `prodUpdate` formulas for `Sᵀ U`, `D`, `R`, and `L`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -88,6 +86,7 @@ section HistoryMatrices
 
 /-- Collect the first `k` vectors `v 0, …, v (k - 1)` of a sequence `v : ℕ → ι → ℝ` as the columns
 of an `ι × Fin k` real matrix `[ v₀, …, v_{k-1} ]`. -/
+@[expose]
 def colMatrix {ι : Type*} (v : ℕ → ι → ℝ) (k : ℕ) : Matrix ι (Fin k) ℝ :=
   Matrix.of fun i j ↦ v j.val i
 
@@ -107,6 +106,7 @@ theorem colMatrix_zero {ι : Type*} (v : ℕ → ι → ℝ) : colMatrix v 0 = 0
 
 /-- Append a single column vector `v : ι → ℝ` to the right of an `ι × Fin k` matrix `A`, forming
 `[ A, v ] : Matrix ι (Fin (k + 1)) ℝ`. -/
+@[expose]
 def appendCol {ι : Type*} {k : ℕ} (A : Matrix ι (Fin k) ℝ) (v : ι → ℝ) :
     Matrix ι (Fin (k + 1)) ℝ :=
   Matrix.of fun i j ↦ Fin.lastCases (v i) (fun j' ↦ A i j') j
@@ -192,6 +192,7 @@ section TriangularDecompositions
 
 /-- Strictly lower triangular part $L_k$ of a `Fin k × Fin k` matrix `A`, retaining entries with
 `j < i` and setting entries on and above the diagonal to zero. -/
+@[expose]
 def strictLowerPart {k : ℕ} (A : Matrix (Fin k) (Fin k) ℝ) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.of fun i j ↦ if j < i then A i j else 0
 
@@ -212,6 +213,7 @@ theorem strictLowerPart_zero (k : ℕ) :
 
 /-- Upper triangular part $R_k$ (including the main diagonal) of a `Fin k × Fin k` matrix `A`,
 retaining entries with `i ≤ j` and setting strictly lower entries to zero. -/
+@[expose]
 def upperTriPart {k : ℕ} (A : Matrix (Fin k) (Fin k) ℝ) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.of fun i j ↦ if i ≤ j then A i j else 0
 
@@ -232,6 +234,7 @@ theorem upperTriPart_zero (k : ℕ) :
 
 /-- Diagonal part $D_k = \mathrm{diag}(A_{00}, \dots, A_{k-1,k-1})$ of a `Fin k × Fin k` matrix
 `A`. -/
+@[expose]
 def diagPart {k : ℕ} (A : Matrix (Fin k) (Fin k) ℝ) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.diagonal (Matrix.diag A)
 
@@ -337,6 +340,7 @@ theorem posDef_diagPart_iff {k : ℕ} {A : Matrix (Fin k) (Fin k) ℝ} :
 /-- Border a `Fin k × Fin k` matrix `M` by a right column `c : Fin k → ℝ`, a bottom row
 `r : Fin k → ℝ`, and a bottom-right corner scalar `d : ℝ` to form `[ M, c ; rᵀ, d ]` on
 `Fin (k + 1) × Fin (k + 1)`. -/
+@[expose]
 def borderMatrix {k : ℕ} (M : Matrix (Fin k) (Fin k) ℝ) (c r : Fin k → ℝ) (d : ℝ) :
     Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ :=
   Matrix.of fun i j ↦
@@ -543,6 +547,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Single primal BFGS Hessian update step
 `B_{k+1} = B_k - (1 / (s_kᵀ B_k s_k)) (B_k s_k)(s_kᵀ B_k) + (1 / (s_kᵀ y_k)) y_k y_kᵀ`. -/
+@[expose]
 noncomputable def bfgsStep (B : Matrix ι ι ℝ) (s y : ι → ℝ) : Matrix ι ι ℝ :=
   B - (1 / (s ⬝ᵥ (B *ᵥ s))) • Matrix.vecMulVec (B *ᵥ s) (s ᵥ* B) +
     (1 / (s ⬝ᵥ y)) • Matrix.vecMulVec y y
@@ -591,6 +596,7 @@ theorem bfgsStep_mulVec_secant {B : Matrix ι ι ℝ} {s y : ι → ℝ}
   simp only [one_div, inv_mul_cancel₀ hs, inv_mul_cancel₀ hsy, one_smul, sub_self, zero_add]
 
 /-- Iterated primal BFGS matrix sequence starting from `B₀` along step-secant pairs `(s k, y k)`. -/
+@[expose]
 noncomputable def bfgsSeq (B₀ : Matrix ι ι ℝ) (s y : ℕ → ι → ℝ) : ℕ → Matrix ι ι ℝ
   | 0 => B₀
   | k + 1 => bfgsStep (bfgsSeq B₀ s y k) (s k) (y k)
@@ -643,6 +649,7 @@ theorem bfgsSeq_succ_mulVec_secant_of_posDef {B₀ : Matrix ι ι ℝ} {s y : �
 
 /-- Known-Hessian action vector $v_k = K_{k+1} s_k$ used in structured BFGS compact
 representations. -/
+@[expose]
 def sbfgsHessVec (KNext : Matrix ι ι ℝ) (s : ι → ℝ) : ι → ℝ :=
   KNext *ᵥ s
 
@@ -657,6 +664,7 @@ theorem sbfgsHessVec_apply (KNext : Matrix ι ι ℝ) (s : ι → ℝ) (i : ι) 
 
 /-- Structured secant vector $u_k = K_{k+1} s_k + \widehat{u}_k$, combining the known next-iterate
 Hessian action $K_{k+1} s_k$ with the unknown-component gradient difference $\widehat{u}_k$. -/
+@[expose]
 def sbfgsSecantVec (KNext : Matrix ι ι ℝ) (s uHat : ι → ℝ) : ι → ℝ :=
   KNext *ᵥ s + uHat
 
@@ -677,6 +685,7 @@ theorem sbfgsSecantVec_eq_add (KNext : Matrix ι ι ℝ) (s uHat : ι → ℝ) :
 $A_{k+1}^{\mathrm{M}} = B_k^{\mathrm{M}} - K_{k+1} - \frac{1}{s_k^T B_k^{\mathrm{M}} s_k}
 B_k^{\mathrm{M}} s_k s_k^T B_k^{\mathrm{M}} + \frac{1}{s_k^T u_k} u_k u_k^T$ with
 $B_k^{\mathrm{M}} = A_k^{\mathrm{M}} + K_k$. -/
+@[expose]
 noncomputable def sbfgsmStep (A KCurr KNext : Matrix ι ι ℝ) (s u : ι → ℝ) : Matrix ι ι ℝ :=
   let B := A + KCurr
   B - KNext - (1 / (s ⬝ᵥ (B *ᵥ s))) • Matrix.vecMulVec (B *ᵥ s) (s ᵥ* B) +
@@ -698,6 +707,7 @@ theorem sbfgsmStep_apply (A KCurr KNext : Matrix ι ι ℝ) (s u : ι → ℝ) (
         (1 / (s ⬝ᵥ u)) * (u i * u j) := rfl
 
 /-- Iterated S-BFGS-M unknown-Hessian approximation sequence $A_k^{\mathrm{M}}$. -/
+@[expose]
 noncomputable def sbfgsmSeq (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) (s u : ℕ → ι → ℝ) :
     ℕ → Matrix ι ι ℝ
   | 0 => A₀
@@ -715,6 +725,7 @@ theorem sbfgsmSeq_succ (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) 
       sbfgsmStep (sbfgsmSeq A₀ K s u k) (K k) (K (k + 1)) (s k) (u k) := rfl
 
 /-- Full S-BFGS-M Hessian approximation sequence $B_k^{\mathrm{M}} = A_k^{\mathrm{M}} + K_k$. -/
+@[expose]
 noncomputable def sbfgsmFullSeq (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) (s u : ℕ → ι → ℝ)
     (k : ℕ) : Matrix ι ι ℝ :=
   sbfgsmSeq A₀ K s u k + K k
@@ -804,6 +815,7 @@ theorem sbfgsmFullSeq_succ_mulVec_secant_of_posDef {A₀ : Matrix ι ι ℝ} {K 
 $A_{k+1}^{\mathrm{P}} = A_k^{\mathrm{P}} - \frac{1}{s_k^T \widehat{B}_k^{\mathrm{P}} s_k}
 \widehat{B}_k^{\mathrm{P}} s_k s_k^T \widehat{B}_k^{\mathrm{P}} + \frac{1}{s_k^T u_k} u_k u_k^T$
 with $\widehat{B}_k^{\mathrm{P}} = A_k^{\mathrm{P}} + K_{k+1}$. -/
+@[expose]
 noncomputable def sbfgspStep (A KNext : Matrix ι ι ℝ) (s u : ι → ℝ) : Matrix ι ι ℝ :=
   let BHat := A + KNext
   A - (1 / (s ⬝ᵥ (BHat *ᵥ s))) • Matrix.vecMulVec (BHat *ᵥ s) (s ᵥ* BHat) +
@@ -825,6 +837,7 @@ theorem sbfgspStep_apply (A KNext : Matrix ι ι ℝ) (s u : ι → ℝ) (i j : 
         (1 / (s ⬝ᵥ u)) * (u i * u j) := rfl
 
 /-- Iterated S-BFGS-P unknown-Hessian approximation sequence $A_k^{\mathrm{P}}$. -/
+@[expose]
 noncomputable def sbfgspSeq (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) (s u : ℕ → ι → ℝ) :
     ℕ → Matrix ι ι ℝ
   | 0 => A₀
@@ -843,6 +856,7 @@ theorem sbfgspSeq_succ (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) 
 
 /-- Intermediate shifted S-BFGS-P Hessian matrix
 $\widehat{B}_k^{\mathrm{P}} = A_k^{\mathrm{P}} + K_{k+1}$. -/
+@[expose]
 noncomputable def sbfgspHatSeq (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) (s u : ℕ → ι → ℝ)
     (k : ℕ) : Matrix ι ι ℝ :=
   sbfgspSeq A₀ K s u k + K (k + 1)
@@ -858,6 +872,7 @@ theorem sbfgspHatSeq_apply (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι �
     sbfgspHatSeq A₀ K s u k i j = sbfgspSeq A₀ K s u k i j + K (k + 1) i j := rfl
 
 /-- Full S-BFGS-P Hessian approximation sequence $B_k^{\mathrm{P}} = A_k^{\mathrm{P}} + K_k$. -/
+@[expose]
 noncomputable def sbfgspFullSeq (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) (s u : ℕ → ι → ℝ)
     (k : ℕ) : Matrix ι ι ℝ :=
   sbfgspSeq A₀ K s u k + K k
@@ -978,6 +993,7 @@ end StructuredBFGS
 section LimitedMemory
 
 /-- Remove the first column (index `0`) of an `ι × Fin (c + 1)` matrix, written $\underline{S}$. -/
+@[expose]
 def dropFirstCol {ι : Type*} {c : ℕ} (A : Matrix ι (Fin (c + 1)) ℝ) : Matrix ι (Fin c) ℝ :=
   A.submatrix id Fin.succ
 
@@ -992,6 +1008,7 @@ theorem dropFirstCol_apply {ι : Type*} {c : ℕ} (A : Matrix ι (Fin (c + 1)) �
     dropFirstCol A i j = A i j.succ := rfl
 
 /-- Remove the first row (index `0`) of a `Fin (c + 1) × ι` matrix, written $\overline{M}$. -/
+@[expose]
 def dropFirstRow {ι : Type*} {c : ℕ} (A : Matrix (Fin (c + 1)) ι ℝ) : Matrix (Fin c) ι ℝ :=
   A.submatrix Fin.succ id
 
@@ -1007,6 +1024,7 @@ theorem dropFirstRow_apply {ι : Type*} {c : ℕ} (A : Matrix (Fin (c + 1)) ι �
 
 /-- Remove both the first row and first column of a `Fin (c + 1) × Fin (c + 1)` matrix, written
 $\underline{\overline{M}}$. -/
+@[expose]
 def dropFirstRowCol {c : ℕ} (A : Matrix (Fin (c + 1)) (Fin (c + 1)) ℝ) :
     Matrix (Fin c) (Fin c) ℝ :=
   A.submatrix Fin.succ Fin.succ
@@ -1028,6 +1046,7 @@ theorem dropFirstCol_dropFirstRow {c : ℕ} (A : Matrix (Fin (c + 1)) (Fin (c + 
 /-- Limited-memory column-window update $\mathrm{colUpdate}(S_k, s_k)$ with memory parameter `m` at
 iteration `k`: appends `s` when `k < m`, and drops the oldest column before appending `s` when
 `k ≥ m`. -/
+@[expose]
 def colUpdate {ι : Type*} (m k : ℕ) (S : Matrix ι (Fin (min k m)) ℝ) (s : ι → ℝ) :
     Matrix ι (Fin (min (k + 1) m)) ℝ :=
   Matrix.of fun i j ↦
@@ -1059,6 +1078,7 @@ theorem colUpdate_apply {ι : Type*} (m k : ℕ) (S : Matrix ι (Fin (min k m)) 
 iteration `k`: borders `M` by `(Sᵀ *ᵥ u, Uᵀ *ᵥ s, s ⬝ᵥ u)` when `k < m`, and borders the shifted
 interior submatrix $\underline{\overline{M}}$ by
 $(\underline{S}^T u, s^T \underline{U}, s^T u)$ when `k ≥ m`. -/
+@[expose]
 def prodUpdate {ι : Type*} [Fintype ι] (m k : ℕ)
     (M : Matrix (Fin (min k m)) (Fin (min k m)) ℝ)
     (S U : Matrix ι (Fin (min k m)) ℝ) (s u : ι → ℝ) :
@@ -1339,6 +1359,7 @@ theorem isSymm_prodUpdate {ι : Type*} [Fintype ι] (m k : ℕ)
 
 /-- Iterated limited-memory column-history matrix sequence of window size `m` built from
 `v : ℕ → ι → ℝ` by repeated `colUpdate`. -/
+@[expose]
 def lmColSeq {ι : Type*} (m : ℕ) (v : ℕ → ι → ℝ) : (k : ℕ) → Matrix ι (Fin (min k m)) ℝ
   | 0 => 0
   | k + 1 => colUpdate m k (lmColSeq m v k) (v k)

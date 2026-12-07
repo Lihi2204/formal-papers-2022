@@ -1,16 +1,18 @@
-# On the Ergodic Rate of Cognitive Radio Inspired Uplink Multiple Access (`arXiv:2204.05825v1`)
+# On the Ergodic Rate of Cognitive Radio Inspired Uplink Multiple Access (`arXiv:2204.05825v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, decompositions, closed-form integral
 evaluations, Gauss–Laguerre quadrature approximations, and protocol comparisons in
 *"On the Ergodic Rate of Cognitive Radio Inspired Uplink Multiple Access"*
-(`arXiv:2204.05825v1`).
+(`arXiv:2204.05825v3`).
 
 ## Source & Attribution
 
 - **Title**: *On the Ergodic Rate of Cognitive Radio Inspired Uplink Multiple Access*
 - **Author(s)**: Xiao Yue, Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Zheng Ma, George K. Karagiannidis
 - **Copyright**: Copyright © 2022 Xiao Yue, Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Zheng Ma, George K. Karagiannidis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.05825 (`arXiv:2204.05825v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2204.05825 (`arXiv:2204.05825v3`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -22,7 +24,7 @@ evaluations, Gauss–Laguerre quadrature approximations, and protocol comparison
 
 ## Formalization Notes
 
-In `ergodic.tex` (`arXiv:2204.05825v1`), lines 254–288 are enclosed in
+In `ergodic.tex` (`arXiv:2204.05825v3`), lines 254–288 are enclosed in
 `\iffalse ... \fi` and are not compiled, so the Section III numbered displays run from `eq. (10)`
 (the CR-RSMA ergodic-rate decomposition) through `eq. (27)` (the ergodic-rate difference). Several
 intermediate or printed closed-form displays in `ergodic.tex` contain algebraic sign, factor, or

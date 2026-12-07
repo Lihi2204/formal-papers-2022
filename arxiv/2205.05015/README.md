@@ -1,5 +1,7 @@
 # Robust Optimization for Local Differential Privacy (`arXiv:2205.05015v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jasper Goseling and Milan Lopuhaä-Zwakenberg, *Robust Optimization for Local Differential Privacy* (`arXiv:2205.05015v1`, 10 May 2022; categories `cs.IT`, `cs.CR`, `math.IT`, `math.OC`), inside `namespace Papers.arxiv_2205_05015`.
 
 ## Mathematical Scope

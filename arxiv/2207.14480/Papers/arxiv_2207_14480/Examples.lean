@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,12 +15,13 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Papers.arxiv_2207_14480.RelativeSubdiff
-public import TauCeti.Analysis.Convex.Differentiability
 
 import Mathlib.Analysis.Convex.Deriv
+import TauCeti.Analysis.Convex.Differentiability
 
 /-!
 # Examples, Dependence on `φ`, and Double-Well Convex Relaxation (`arxiv-2207.14480`)
@@ -48,18 +49,17 @@ Formalization of Sections 4.1, 4.2, and 4.3 of Obmann–Haltmeier,
   `doubleWellConvex_critPoint_coord_of_half_lt`, `doubleWell_critPoint_ne_convex_of_half_lt`.
 * Section 4.3: `le_add_phi_iff_isMinOn_max`, `forall_le_add_phi_iff_isMinOn_max`.
 
-## Source correspondence & errata
+## Source correspondence
 
-* `main.tex`: Section 4.1 (`\label{ssec:convex}`, lines 706–733), Section 4.2 (lines 735–802),
-  and Section 4.3
-  (lines 805–817).
+* `main.tex`: Section 4.1 (`main.tex:706-733`), Section 4.2 (`main.tex:735-802`),
+  and Section 4.3 (`main.tex:805-817`).
 * Remark (lines 762–764): global relative subdifferentiability requires `Memℓp w 2`.
 * Critical points (lines 766–779): `k i ≠ 0` second branch needs
   `q * w i < (α * w i + k i * y i) / (k i ^ 2 + α)`.
 * Convex envelope (lines 786–794): uses repaired middle branch from `Defs.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14480
 
@@ -210,9 +210,11 @@ noncomputable def posPartLp (x : lp (fun _ : ℕ ↦ ℝ) 2) : lp (fun _ : ℕ �
     simpa only [Real.norm_eq_abs] using abs_max_zero_le_abs (x i)⟩
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.posPartLp`. -/
-theorem posPartLp_def (x : lp (fun _ : ℕ ↦ ℝ) 2) : ⇑(posPartLp x) = fun i ↦ max 0 (x i) := rfl
+theorem posPartLp_def (x : lp (fun _ : ℕ ↦ ℝ) 2) : ⇑(posPartLp x) = fun i ↦ max 0 (x i) := by
+  unfold posPartLp; rfl
 @[simp, grind =] theorem posPartLp_apply (x : lp (fun _ : ℕ ↦ ℝ) 2) (i : ℕ) :
-    posPartLp x i = max 0 (x i) := rfl
+    posPartLp x i = max 0 (x i) := by
+  unfold posPartLp; rfl
 
 /-- Pointwise negative part `i ↦ max 0 (-x i)` on `ℓ²(ℕ) = lp (fun _ : ℕ ↦ ℝ) 2`. -/
 noncomputable def negPartLp (x : lp (fun _ : ℕ ↦ ℝ) 2) : lp (fun _ : ℕ ↦ ℝ) 2 :=
@@ -220,9 +222,11 @@ noncomputable def negPartLp (x : lp (fun _ : ℕ ↦ ℝ) 2) : lp (fun _ : ℕ �
     simpa only [Real.norm_eq_abs, abs_neg] using abs_max_zero_le_abs (-x i)⟩
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.negPartLp`. -/
-theorem negPartLp_def (x : lp (fun _ : ℕ ↦ ℝ) 2) : ⇑(negPartLp x) = fun i ↦ max 0 (-x i) := rfl
+theorem negPartLp_def (x : lp (fun _ : ℕ ↦ ℝ) 2) : ⇑(negPartLp x) = fun i ↦ max 0 (-x i) := by
+  unfold negPartLp; rfl
 @[simp, grind =] theorem negPartLp_apply (x : lp (fun _ : ℕ ↦ ℝ) 2) (i : ℕ) :
-    negPartLp x i = max 0 (-x i) := rfl
+    negPartLp x i = max 0 (-x i) := by
+  unfold negPartLp; rfl
 
 private lemma summable_sq_lp (x : lp (fun _ : ℕ ↦ ℝ) 2) : Summable fun i ↦ x i ^ 2 := by
   simpa only [ENNReal.toReal_ofNat, Real.norm_eq_abs, Real.rpow_two, sq_abs] using
@@ -534,7 +538,8 @@ noncomputable def doubleWellReg (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _ : ℕ
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.doubleWellReg`. -/
 theorem doubleWellReg_def (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _ : ℕ ↦ ℝ) 2) :
-    doubleWellReg q w x = ∑' i : ℕ, doubleWellAtom q (w i) (x i) := rfl
+    doubleWellReg q w x = ∑' i : ℕ, doubleWellAtom q (w i) (x i) := by
+  rw [doubleWellReg]
 
 /-- Coordinatewise generalized gradient `(doubleWellDeriv q (w i) (x i))_{i ∈ ℕ}` on `ℓ²(ℕ)`. -/
 noncomputable def doubleWellGrad (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _ : ℕ ↦ ℝ) 2) :
@@ -547,7 +552,8 @@ noncomputable def doubleWellGrad (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _ : �
 theorem doubleWellGrad_def (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _ : ℕ ↦ ℝ) 2) :
     doubleWellGrad q w x = @dite _ (1 / 2 ≤ q ∧ ∀ i : ℕ, 0 < w i) (Classical.propDecidable _)
       (fun h ↦ ⟨fun i ↦ doubleWellDeriv q (w i) (x i), memℓp_doubleWellDeriv h.1 h.2 x⟩)
-      (fun _ ↦ 0) := rfl
+      (fun _ ↦ 0) := by
+  unfold doubleWellGrad; rfl
 @[simp, grind =] theorem doubleWellGrad_apply {q : ℝ} (hq : 1 / 2 ≤ q) {w : ℕ → ℝ}
     (hw : ∀ i : ℕ, 0 < w i) (x : lp (fun _ : ℕ ↦ ℝ) 2) (i : ℕ) :
     doubleWellGrad q w x i = doubleWellDeriv q (w i) (x i) := by
@@ -593,7 +599,7 @@ private lemma diagMulLpCLM_crit_coord (k : ℕ → ℝ) (hk : ∃ C : ℝ, ∀ i
     adjoint_diagMulLpCLM k hk, diagMulLpCLM_apply, smul_eq_mul, lp.coeFn_sub, Pi.sub_apply,
     diagMulLpCLM_apply, smul_eq_mul]
 
-/-- Repaired componentwise characterization (`\label{eq:critpoint}`, lines 766–779) of critical
+/-- Repaired componentwise characterization (Equation (4.2), `main.tex:756-779`) of critical
 points of the nonconvex double-well Tikhonov equation `K† (K x - y) + α • ∇R(x) = 0`. -/
 theorem doubleWell_critPoint_iff {α q : ℝ} (hα : 0 < α) (hq : 1 / 2 ≤ q) (hq1 : q < 1)
     {w : ℕ → ℝ} (hw : ∀ i : ℕ, 0 < w i) (k : ℕ → ℝ) (hk : ∃ C : ℝ, ∀ i : ℕ, |k i| ≤ C)
@@ -650,7 +656,8 @@ noncomputable def doubleWellConvexEnvelopeDeriv (q w t : ℝ) : ℝ :=
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.doubleWellConvexEnvelopeDeriv`. -/
 theorem doubleWellConvexEnvelopeDeriv_def (q w t : ℝ) :
     doubleWellConvexEnvelopeDeriv q w t = if t ≤ (q - 1 / 2) * w then t
-      else if (q + 1 / 2) * w ≤ t then t - w else (q - 1 / 2) * w := rfl
+      else if (q + 1 / 2) * w ≤ t then t - w else (q - 1 / 2) * w := by
+  rw [doubleWellConvexEnvelopeDeriv]
 
 private lemma doubleWellConvexEnvelopeDeriv_of_le {q w t : ℝ} (h : t ≤ (q - 1 / 2) * w) :
     doubleWellConvexEnvelopeDeriv q w t = t := by
@@ -866,7 +873,8 @@ noncomputable def doubleWellConvexReg (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.doubleWellConvexReg`. -/
 theorem doubleWellConvexReg_def (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _ : ℕ ↦ ℝ) 2) :
-    doubleWellConvexReg q w x = ∑' i : ℕ, doubleWellConvexEnvelope q (w i) (x i) := rfl
+    doubleWellConvexReg q w x = ∑' i : ℕ, doubleWellConvexEnvelope q (w i) (x i) := by
+  rw [doubleWellConvexReg]
 
 /-- Coordinatewise gradient `(doubleWellConvexEnvelopeDeriv q (w i) (x i))_{i ∈ ℕ}` on `ℓ²(ℕ)`. -/
 noncomputable def doubleWellConvexGrad (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _ : ℕ ↦ ℝ) 2) :
@@ -881,7 +889,8 @@ theorem doubleWellConvexGrad_def (q : ℝ) (w : ℕ → ℝ) (x : lp (fun _ : �
     doubleWellConvexGrad q w x = @dite _ (1 / 2 ≤ q ∧ ∀ i : ℕ, 0 < w i) (Classical.propDecidable _)
       (fun h ↦ ⟨fun i ↦ doubleWellConvexEnvelopeDeriv q (w i) (x i),
         memℓp_doubleWellConvexEnvelopeDeriv h.1 h.2 x⟩)
-      (fun _ ↦ 0) := rfl
+      (fun _ ↦ 0) := by
+  unfold doubleWellConvexGrad; rfl
 
 @[simp, grind =] theorem doubleWellConvexGrad_apply {q : ℝ} (hq : 1 / 2 ≤ q) {w : ℕ → ℝ}
     (hw : ∀ i : ℕ, 0 < w i) (x : lp (fun _ : ℕ ↦ ℝ) 2) (i : ℕ) :

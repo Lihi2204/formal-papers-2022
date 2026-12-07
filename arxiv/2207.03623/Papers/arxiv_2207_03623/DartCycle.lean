@@ -35,7 +35,7 @@ runs, round-trip conversions (`toDartSeq`, `ofDartSeq`), and the bijection
 
 ## Source correspondence
 
-Source: `main.tex` (arXiv:2207.03623v1):
+Source: `main.tex` (arXiv:2207.03623v2):
 
 * Section 3 (cyclic representation of closed dynamic `H`-trails): `DynamicStep`,
   `IsValidDartCycle`, `DynamicDartSeq`, `toDartSeq`, `ofDartSeq`, `ClosedDynamicHTrailClass`,

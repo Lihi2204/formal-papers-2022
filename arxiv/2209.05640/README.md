@@ -1,5 +1,7 @@
 # On MDS Condition and Erased Lines Recovery of Generalized Expanded-Blaum-Roth Codes and Generalized Blaum-Roth Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Hanxu Hou and Mario Blaum**, *"On MDS Condition and Erased Lines Recovery of Generalized Expanded-Blaum-Roth Codes and Generalized Blaum-Roth Codes"*, `arXiv:2209.05640v1` (2022).
 
 All declarations live in `namespace Papers.arxiv_2209_05640` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems or conjecture hypotheses. Every definition, construction, lemma, proposition, theorem, and corollary in `main.tex` (Sections I–IV) is formalized faithfully, including three local source-statement discrepancies (the general GBR zero-padding toroidal slope parity remark in Section II-B, the literal phrasing of Corollary 3(ii) when $\ell > 1$, and the residue-class coverage requirement in Lemma 6) proved alongside their explicit counterexamples and sharp repaired theorems; see [Formalization Notes](#formalization-notes).

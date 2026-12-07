@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qi Cai, Zhuoran Yang, Zhaoran Wang,
    "Reinforcement Learning from Partial Observation: Linear Function Approximation with Provable
-   Sample Efficiency", arXiv:2204.09787 (v1), https://arxiv.org/abs/2204.09787. Original paper
+   Sample Efficiency", arXiv:2204.09787 (v2), https://arxiv.org/abs/2204.09787. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module constructs a concrete non-uniform two-state, two-observation, two-ac
 horizon-two episodic POMDP witness (`concretePOMDP`) together with explicit Assumptions 2.1, 2.2,
 and 3.4 witnesses (`concreteAsmp1`, `concreteAsmp2`, `concreteAsmp3`) and a genuinely stochastic
 one-round inhabitant `concreteAlgorithm1Run : concretePOMDP.Algorithm1Run ... ConcreteOmega` of
-Algorithm 1 from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean axioms.
+Algorithm 1 from Cai, Yang, and Wang (`arXiv:2204.09787v2`), under standard Lean axioms.
 
 ## Main declarations
 

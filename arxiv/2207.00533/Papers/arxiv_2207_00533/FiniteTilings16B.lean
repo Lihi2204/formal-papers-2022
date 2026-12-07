@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Feller, Robert Hochberg,
-   "T-Tetrominos in Arithmetic Progression", arXiv:2207.00533 (v1),
+   "T-Tetrominos in Arithmetic Progression", arXiv:2207.00533 (v2),
    https://arxiv.org/abs/2207.00533, DOI:
    https://doi.org/10.1016/j.disc.2024.113922. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
@@ -31,7 +31,7 @@ Explicit chain-graph-certified T-tetromino tilings of `16 × 4b` (`21 ≤ b ≤ 
 
 Formalizes the width-16 lower-bound witnesses for lengths `84` through `136` in Section 4
 (`\ref{thm-4812}`, `\ref{fig-16x136}`) of `TileRamseyNumbers.tex`
-(`arXiv:2207.00533v1`).
+(`arXiv:2207.00533v2`).
 
 ## Formalization Notes
 

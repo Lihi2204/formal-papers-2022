@@ -1,10 +1,12 @@
-# Mathematical modelling of decision cycles in a competitive environment with neutral parties (`arXiv:2212.07029v1`)
+# Mathematical modelling of decision cycles in a competitive environment with neutral parties (`arXiv:2212.07029v2`)
 
-Formalization in Lean 4 (`v4.36.0`, under standard Lean axioms: `propext`, `Classical.choice`, and `Quot.sound`) of the analytical results in Timothy McLennan-Smith, Alexander Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, and Isaac Towers, *Mathematical modelling of decision cycles in a competitive environment with neutral parties* (`arXiv:2212.07029v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`, under standard Lean axioms: `propext`, `Classical.choice`, and `Quot.sound`) of the analytical results in Timothy McLennan-Smith, Alexander Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, and Isaac Towers, *Mathematical modelling of decision cycles in a competitive environment with neutral parties* (`arXiv:2212.07029v2`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified between the printed displays in `arXiv:2212.07029v1` (*Mathematical modelling of decision cycles in a competitive environment with neutral parties*, `main.tex` and the companion `supplement.tex`) and the underlying ODE/algebraic derivations. Each discrepancy has a compiling counterexample theorem inside `Papers.arxiv_2212_07029` and is amended in the corresponding formal definitions and theorems.
+The notes below record mathematical statement discrepancies identified between the printed displays in `arXiv:2212.07029v2` (*Mathematical modelling of decision cycles in a competitive environment with neutral parties*, `main.tex` and the companion `supplement.tex`) and the underlying ODE/algebraic derivations. Each discrepancy has a compiling counterexample theorem inside `Papers.arxiv_2212_07029` and is amended in the corresponding formal definitions and theorems.
 
 ---
 
@@ -68,7 +70,7 @@ The notes below record mathematical statement discrepancies identified between t
 - **Title**: *Mathematical modelling of decision cycles in a competitive environment with neutral parties*
 - **Author(s)**: Timothy McLennan-Smith, Alexander Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers
 - **Copyright**: Copyright © 2022 Timothy McLennan-Smith, Alexander Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.07029 (`arXiv:2212.07029v1`, 2022-12-13); arXiv math.DS (2022)
+- **Source**: https://arxiv.org/abs/2212.07029 (`arXiv:2212.07029v2`, 2022-12-13); arXiv math.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

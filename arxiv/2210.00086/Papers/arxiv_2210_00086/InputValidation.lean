@@ -19,7 +19,7 @@ import PaperLib.Computability.Complexity.PolynomialTime.Basic
 import PaperLib.Computability.Complexity.PolynomialTime.Composition
 
 /-!
-# Polynomial-Time Syntactic Input Validation (`arXiv:2210.00086`, §1.2 & §5)
+# Polynomial-Time Syntactic Input Validation (`arXiv:2210.00086`, §1.1 & §5)
 
 This module constructs the deterministic polynomial-time structural validator for raw binary
 encodings `encodeRawExpSystem : RawExpSystemInput → List Bool` under standard Lean axioms alone

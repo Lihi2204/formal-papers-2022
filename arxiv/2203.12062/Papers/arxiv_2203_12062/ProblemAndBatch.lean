@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anushri Dixit, Mohamadreza Ahmadi, and Joel W. Burdick, "Distributionally Robust Model Predictive
-Control with Total Variation Distance", arXiv:2203.12062 (v1), https://arxiv.org/abs/2203.12062.
+Control with Total Variation Distance", arXiv:2203.12062 (v3), https://arxiv.org/abs/2203.12062.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,11 +16,11 @@ public import PaperLib.Probability.ProbabilityMassFunction.Subdistribution
 import Mathlib.Tactic.Linarith
 
 /-!
-# Problem Formulation and Batch Trajectory Unwinding (`arXiv:2203.12062v1`)
+# Problem Formulation and Batch Trajectory Unwinding (`arXiv:2203.12062v3`)
 
 Formalization of Section 3 (`Problem formulation`) and Appendix A (`Batch matrices`) of
 Anushri Dixit, Mohamadreza Ahmadi, and Joel W. Burdick, *"Distributionally Robust Model
-Predictive Control with Total Variation Distance"* (`arXiv:2203.12062v1`,
+Predictive Control with Total Variation Distance"* (`arXiv:2203.12062v3`,
 `main.tex`).
 
 ## Main declarations

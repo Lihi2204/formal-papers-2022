@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2212_08630.SpanningSpecialOrthogonal
 
 This module formalizes the classical-group feature-augmented diagram matrices and spanning/basis
 theorems of Section 7.1 (Eq. (38)) of Edward Pearce-Crump, *"Brauer's Group Equivariant Neural
-Networks"* (`arXiv:2212.08630v1`), specializing the hom-feature factorization from
+Networks"* (`arXiv:2212.08630v2`), specializing the hom-feature factorization from
 `Papers.arxiv_2212_08630.Features` to $O(n)$, $Sp(2m)$, and $SO(n)$.
 
 ## Main declarations
@@ -48,7 +48,7 @@ Networks"* (`arXiv:2212.08630v1`), specializing the hom-feature factorization fr
 
 ## Source correspondence
 
-* Section 7.1 (Eq. (38)) of `arXiv:2212.08630v1`:
+* Section 7.1 (Eq. (38)) of `arXiv:2212.08630v2`:
   `orthogonalFeatureDiagramMatrix`, `symplecticFeatureDiagramMatrix`, `groodFeatureDiagramMatrix`,
   `span_orthogonalFeatureDiagramHom_eq`, `span_symplecticFeatureDiagramHom_eq`,
   `span_specialOrthogonalFeatureDiagramHom_eq`.

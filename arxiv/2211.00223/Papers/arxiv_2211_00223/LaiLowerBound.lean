@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Liang, Venugopal V. Veeravalli,
-   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v1),
+   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v2),
    https://arxiv.org/abs/2211.00223. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Lai's Asymptotic Lower Bound on Worst-Case Average Detection Delay
 
 This module proves Lai's (1998) asymptotic lower bound on Lorden's Worst-Case Average Detection
-Delay (WADD), cited in Section III-A (, line 321) and the proof of
-Theorem III.3 (, line 684) of Yuchen Liang and Venugopal V. Veeravalli,
-*"Quickest Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v1`),
+Delay (WADD), cited in Section III-A (Eq. (15), `main.tex:321`) and the proof of
+Theorem III.3 (`main.tex:684`) of Yuchen Liang and Venugopal V. Veeravalli,
+*"Quickest Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v2`),
 unconditionally under standard Lean axioms from the change-of-measure identity and Lai's upper-tail
-condition `\eqref{eq:lai_upper}` (`SatisfiesLaiUpper`).
+condition Eq. (12) (`main.tex:300`, `SatisfiesLaiUpper`).
 
 ## Main declarations
 
@@ -34,9 +34,8 @@ condition `\eqref{eq:lai_upper}` (`SatisfiesLaiUpper`).
 
 ## Source correspondence
 
-- , ,
-  (`main.tex`, lines 299–323 and 675–685; citing Lai 1998,
-  Theorem 1).
+- Eq. (12) (`main.tex:300`), Eq. (15) (`main.tex:319–323`), and Theorem III.3
+  (`main.tex:675–685`; citing Lai 1998, Theorem 1).
 -/
 
 public section
@@ -259,7 +258,7 @@ for a stopping time `τ` adapted to `obsFiltration X hX`, change-point `ν ≥ 1
 `P_inf {ν ≤ τ < ν + m} ≤ ENNReal.ofReal (2 * α_fa * m) * P_inf {τ ≥ ν}`, then
 `waddAt P (obsFiltration X hX) ν τ` is bounded below by
 `ENNReal.ofReal (m * (1 - (P ν).real G - 2 * α_fa * m * exp ((1 + η) * m * I)))`, where `G` is the
-upper-tail event from `\eqref{eq:lai_upper}`. -/
+upper-tail event from Eq. (12) (`main.tex:300`). -/
 theorem lai_waddENNReal_lower_bound_step {m0 : MeasurableSpace Ω} [MeasurableSpace α]
     {P_inf : Measure Ω} [IsProbabilityMeasure P_inf]
     {P : ℕ → Measure Ω} [∀ ν, IsProbabilityMeasure (P ν)]
@@ -586,11 +585,11 @@ private lemma tendsto_abs_log_nhdsGT_zero :
     Tendsto (fun α : ℝ ↦ |Real.log α|) (𝓝[>] (0 : ℝ)) atTop :=
   tendsto_abs_atBot_atTop.comp Real.tendsto_log_nhdsGT_zero
 
-/-- **Lai (1998) Theorem 1** (asymptotic WADD lower bound,  and
-, lines 321 and 684 of `arXiv:2211.00223v1`), proved unconditionally under
+/-- **Lai (1998) Theorem 1** (asymptotic WADD lower bound, Eq. (15) and Theorem III.3,
+`main.tex:321` and `684` of `arXiv:2211.00223v2`), proved unconditionally under
 standard Lean axioms: under the independent QCD model with known pre-change density `p₀`,
 post-change density `p₁` absolutely continuous with respect to `p₀`, and Lai's upper-tail condition
-`\eqref{eq:lai_upper}` with rate `I > 0`, for every `ε > 0`, eventually as `α → 0^+`, EVERY
+Eq. (12) (`main.tex:300`) with rate `I > 0`, for every `ε > 0`, eventually as `α → 0^+`, EVERY
 stopping time `τ ∈ falseAlarmClass (obsFiltration X hX) P_inf α` satisfies
 `ENNReal.ofReal ((1 - ε) * (|log α| / I)) ≤ waddENNReal P (obsFiltration X hX) τ`. -/
 theorem lai_waddENNReal_lower_bound {m0 : MeasurableSpace Ω} [MeasurableSpace α]

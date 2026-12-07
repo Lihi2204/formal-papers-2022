@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Marsic, Christophe Geuzaine,
    Herbert De Gersem, "Transmission operators for the non-overlapping Schwarz method for solving
    Helmholtz problems in rectangular cavities", arXiv:2205.06518,
-   https://arxiv.org/abs/2205.06518v2, DOI: https://doi.org/10.1016/j.camwa.2023.02.019. Original
+   https://arxiv.org/abs/2205.06518v3, DOI: https://doi.org/10.1016/j.camwa.2023.02.019. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 This module formalizes Section 7 (`Numerical validation and comparison between the different
 operators`) of N. Marsic, C. Geuzaine, and H. De Gersem, *Transmission operators for the
 non-overlapping Schwarz method for solving Helmholtz problems in rectangular cavities*
-(`arXiv:2205.06518v2`), under standard Lean axioms.
+(`arXiv:2205.06518v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ non-overlapping Schwarz method for solving Helmholtz problems in rectangular cav
 ## Formalization Notes
 
 * **Transverse argument and horizontal coordinate shift in `\eqref{eq:pAna:rect}`
-  (`ddm.tex:1326–1330`, `arXiv:2205.06518v2`)**: `\eqref{eq:pAna:rect}` prints
+  (`ddm.tex:1326–1330`, `arXiv:2205.06518v3`)**: `\eqref{eq:pAna:rect}` prints
   $p_{\mathrm{CF}} = \sum_{m=1}^K \frac{\sin[k_x(m)(\ell - x)]}{\sin[k_x(m)\ell]} \sin[k_y(m)]$,
   omitting $y$ in $\sin[k_y(m) y]$ and using $\ell - x$ ($[0, \ell]$) rather than $\ell/2 - x$ on
   $\Omega = [-\ell/2, +\ell/2] \times [0, h]$ (`\eqref{eq:num:bc}`). Both printed and $y$-restored

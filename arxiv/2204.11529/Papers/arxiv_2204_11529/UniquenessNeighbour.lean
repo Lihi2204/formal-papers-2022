@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob Führer, "Filling space with
-   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529,
-   https://arxiv.org/abs/2204.11529, DOI: https://doi.org/10.1112/mtk.12152. Original paper
+   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529v2,
+   https://arxiv.org/abs/2204.11529v2, DOI: https://doi.org/10.1112/mtk.12152. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,15 +16,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2204_11529.UniquenessLocal
+public import PaperLib.Geometry.HypercubeTiling.Basic
+public import Papers.arxiv_2204_11529.Defs
 
+import Papers.arxiv_2204_11529.UniquenessLocal
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Section 4 (Part 2): Complementarity, Lemma 6, and the Neighbour Relation
 
 Continuation of Section 4 of Jakob Führer, *Filling space with hypercubes of two sizes -- The
-pythagorean tiling in higher dimensions* (`arXiv:2204.11529`), building on
+pythagorean tiling in higher dimensions* (`arXiv:2204.11529v2`), building on
 `Papers.arxiv_2204_11529.UniquenessLocal`:
 
 - **Complementarity relation (`touching_small_coords_normalized`,
@@ -47,15 +49,15 @@ and both sizes occurring, and are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `paper.tex`: Section 4 (complementarity relation, Lemma 6
-  , and neighbour relation preparing `ν`).
+- `paper.tex`: Section 4 (complementarity relation, Lemma 6,
+  and neighbour relation preparing `ν`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,6 +67,11 @@ open EuclideanGeometry Set
 open scoped Matrix Pointwise
 
 variable {n : ℕ}
+
+private lemma disjoint_open_of_mem {𝒯 : Set ((Fin n → ℝ) × ℝ)} (h𝒯 : IsHypercubeTiling 𝒯)
+    {t₁ t₂ : (Fin n → ℝ) × ℝ} (h₁ : t₁ ∈ 𝒯) (h₂ : t₂ ∈ 𝒯) (hne : t₁ ≠ t₂) (x : Fin n → ℝ)
+    (hx₁ : x ∈ openHypercube t₁.1 t₁.2) (hx₂ : x ∈ openHypercube t₂.1 t₂.2) : False :=
+  Set.disjoint_left.mp (h𝒯.disjoint_openHypercube h₁ h₂ hne) hx₁ hx₂
 
 /-! ### Complementarity relation for big cubes touching `S` -/
 
@@ -621,7 +628,7 @@ theorem lemma6_unique_neighbour {𝒯 : Set ((Fin n → ℝ) × ℝ)} {p q : ℝ
 `(s, p)` along axis `k` with sign `σk` and shares a corner with `(s, p)`, and `b'` is obtained by
 shifting `b` by `(-σk * q) • e_k + (σj * p) • e_j` along an axis `j ≠ k` with
 `b j - s j = σj * (q - p) / 2`. -/
-def IsNuNeighbour (p q : ℝ) (s b b' : Fin n → ℝ) : Prop :=
+@[expose] def IsNuNeighbour (p q : ℝ) (s b b' : Fin n → ℝ) : Prop :=
   ∃ (k j : Fin n) (σk σj : ℝ),
     k ≠ j ∧ (σk = 1 ∨ σk = -1) ∧ (σj = 1 ∨ σj = -1) ∧
     b k - s k = σk * (p + q) / 2 ∧ b j - s j = σj * (q - p) / 2 ∧

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixiang Ren, Xianxin Song, Yuan Fang, Ling
    Qiu, Jie Xu, "Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC",
-   arXiv:2205.15615 (v1), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
+   arXiv:2205.15615 (v2), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,7 +51,7 @@ proves its orthogonal sensing/ISAC subspace and rank decomposition under standar
 
 Corresponds to Section III-B.3 (Proposition 1 and Remark 1) of Zixiang Ren, Xianxin Song, Yuan
 Fang, Ling Qiu, and Jie Xu, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with
-ISAC* (`arXiv:2205.15615v1`):
+ISAC* (`arXiv:2205.15615v2`):
 * Positivity of `λ₁⋆`, full rank of `A(λ₂⋆, μ⋆)`, and Proposition 1 for `(P1.1)`
   and `(D1.1)`:
   `MulticastISACChannel.lam1Star_pos_of_lt_crbCom`,

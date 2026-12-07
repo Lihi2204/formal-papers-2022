@@ -46,18 +46,18 @@ The estimates combine:
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.04613».oscIntegrand`, `Papers.«arxiv-2204.04613».oscIntegrand_def`:
+- `Papers.arxiv_2204_04613.oscIntegrand`, `Papers.arxiv_2204_04613.oscIntegrand_def`:
   the oscillatory integrand $u^{\sigma - 1 + it}\,e(\gamma u)$.
-- `Papers.«arxiv-2204.04613».continuousOn_oscIntegrand`,
-  `Papers.«arxiv-2204.04613».continuous_integral_oscIntegrand`:
+- `Papers.arxiv_2204_04613.continuousOn_oscIntegrand`,
+  `Papers.arxiv_2204_04613.continuous_integral_oscIntegrand`:
   continuity in $u > 0$ and parametric continuity of $t \mapsto \int_1^y \mathrm{oscIntegrand}$.
-- `Papers.«arxiv-2204.04613».norm_integral_oscIntegrand_le_trivial`:
+- `Papers.arxiv_2204_04613.norm_integral_oscIntegrand_le_trivial`:
   trivial bound $|J(t)| \le 2 y^\sigma$ for $\sigma \ge 1/2$ and $y \ge 1$.
-- `Papers.«arxiv-2204.04613».norm_integral_oscIntegrand_le_of_phase_deriv_ge`:
+- `Papers.arxiv_2204_04613.norm_integral_oscIntegrand_le_of_phase_deriv_ge`:
   first-derivative integration-by-parts bound on $[u_1, u_2]$.
-- `Papers.«arxiv-2204.04613».norm_integral_oscIntegrand_le_of_one_le_abs_t`:
+- `Papers.arxiv_2204_04613.norm_integral_oscIntegrand_le_of_one_le_abs_t`:
   dyadic stationary-phase bound for $|t| \ge 1$.
-- `Papers.«arxiv-2204.04613».norm_integral_oscIntegrand_l1_le`:
+- `Papers.arxiv_2204_04613.norm_integral_oscIntegrand_l1_le`:
   integrated $L^1$ bound over $t \in [-T, T]$.
 
 ## Source correspondence

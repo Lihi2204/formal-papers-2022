@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ This module formalizes the ellipsoidal and polyhedral demand perturbation uncert
 multivariate Gaussian chance-constraint equivalence for ellipsoidal demand uncertainty, and
 intersected and polyhedral support-function duality from Baichuan Mo, Haris N. Koutsopoulos, Max
 Zuo-Jun Shen, and Jinhua Zhao, *Robust Path Recommendations During Public Transit Disruptions Under
-Demand Uncertainty* (`arXiv:2201.01437`).
+Demand Uncertainty* (`arXiv:2201.01437v2`).
 
 ## Main declarations
 
@@ -51,25 +51,24 @@ Demand Uncertainty* (`arXiv:2201.01437`).
 
 ## Source correspondence
 
-- `main.tex`, Section 3.4 (,
-  lines 386–515):
-  - Lines 386–443: `zEllipsoid`, `perturbedDemand`,
+- `main.tex`, Section 3.4 (Demand uncertainty, lines 393–524):
+  - Lines 393–447 (Proposition 1, Eqs. (10)–(13)): `zEllipsoid`, `perturbedDemand`,
     `map_demandCost_multivariateGaussian`, `prop_demand_uncertain_step1_of_pos_var`,
     `prop_demand_uncertain_step1`, `supportFun_zEllipsoid`,
     `fenchelConjugate_charIndicator_zEllipsoid`, `prop_demand_uncertain_step2`,
     `prop_demand_uncertain`.
-  - Lines 445–487:
+  - Lines 455–497 (Eqs. (18)–(24), polyhedral and combined uncertainty sets):
     `zPolyBox`, `mem_zPolyBox_iff_perturbedDemand`, `periodSumMatrix`, `periodSumMatrix_mulVec`,
     `zPolyPeriod`, `mem_zPolyPeriod_iff_sum_bounds`, `zPolyBudget`, `mem_zPolyBudget_iff_sum_le`,
     `mem_zPolyBudget_iff_vecMul_le`, `mem_zPolyBudget_one_iff`, `combinedUncertaintySet`,
     `convex_combinedUncertaintySet`, `isCompact_combinedUncertaintySet`.
-  - Lines 491–515 (, , line 512): `lemma_rc_supportFun_min`,
+  - Lines 501–524 (Lemma 1, Eq. (25), and support-function duality): `lemma_rc_supportFun_min`,
     `lemma_rc_constraint_iff`, `supportFun_polyhedral_eq_iInf`,
     `exists_dual_eq_supportFun_polyhedral`, `supportFun_zPolyBudget_eq`.
 
 ## Formalization Notes
 
-- `arXiv:2201.01437`, Section 3.4, Proposition 1 (, lines 386–437):
+- `arXiv:2201.01437v2`, Section 3.4, Proposition 1 (lines 393–447):
   1. Proposition 1 states $\mathbb{P}[\boldsymbol{a}^T \boldsymbol{p} \le b] \ge 1 - \varepsilon$ is
      equivalent to $(\boldsymbol{A}\bar{\boldsymbol{d}} + \boldsymbol{A}\boldsymbol{D}
      \boldsymbol{z})^T \boldsymbol{p} \le b$ for all $\boldsymbol{z} \in \mathcal{Z}_{\mathrm{E}} =
@@ -78,9 +77,9 @@ Demand Uncertainty* (`arXiv:2201.01437`).
      \Phi^{-1}(1 - \varepsilon) < 0$, making $\mathcal{Z}_{\mathrm{E}} = \emptyset$ so the robust
      constraint holds vacuously while the chance constraint fails
      (`prop_demand_uncertain_counterexample_gt_half`). For $\varepsilon \in (0, 1/2]$,
-     $\rho_{1-\varepsilon} \ge 0$ (matching line 708) and exact equivalence holds unconditionally
+     $\rho_{1-\varepsilon} \ge 0$ (matching line 732) and exact equivalence holds unconditionally
      (`prop_demand_uncertain_step1`, `prop_demand_uncertain`).
-  2. Lines 419–431 write $\delta(\boldsymbol{z} \mid \mathcal{Z}_{\mathrm{E}}) \in \{1, 0\}$ instead
+  2. Lines 428–441 write $\delta(\boldsymbol{z} \mid \mathcal{Z}_{\mathrm{E}}) \in \{1, 0\}$ instead
      of the $\{0, +\infty\}$ characteristic indicator; its Legendre–Fenchel conjugate is $+\infty$
      at every $\boldsymbol{y} \ne 0$ (`prop_demand_uncertain_zeroOneIndicator_fenchel_eq_top`),
      whereas `VariationalAnalysis.charIndicator` has conjugate

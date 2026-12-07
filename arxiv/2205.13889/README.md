@@ -1,18 +1,20 @@
-# Non-exponential decay in classical stochastic processes with memory (`arXiv:2205.13889v1`)
+# Non-exponential decay in classical stochastic processes with memory (`arXiv:2205.13889v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Non-exponential decay in classical stochastic processes with memory*
 - **Author(s)**: Maciej Rybczyński, Zbigniew Włodarczyk
 - **Copyright**: Copyright © 2022 Maciej Rybczyński, Zbigniew Włodarczyk (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.13889 (`arXiv:2205.13889v1`); DOI: https://doi.org/10.5506/APhysPolB.54.2-A2; Acta Phys. Pol. B 54, 2-A2 (2023)
+- **Source**: https://arxiv.org/abs/2205.13889 (`arXiv:2205.13889v3`); DOI: https://doi.org/10.5506/APhysPolB.54.2-A2; Acta Phys. Pol. B 54, 2-A2 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical definitions, derivations, and quantitative bounds of `arXiv:2205.13889v1` (`zeno_par_APPB.tex`, Sections 2–5, Appendix A, and the analytical inequalities illustrated in Figures 1–2) inside `namespace Papers.arxiv_2205_13889`. Section 1 summarizes background literature and Section 6 summarizes the physical interpretation of Sections 2–5; every mathematical definition, derivation, identity, asymptotic expansion, and Figure 1–2 bound (`FIG1_S-v3.pdf`, `FIG1_S-v3-add3.pdf`) in Sections 2–5 and Appendix A is formally proved, and six statement discrepancies in the preprint are documented with formal counterexamples and verified repairs under [## Formalization Notes](#formalization-notes).
+This directory formalizes the mathematical definitions, derivations, and quantitative bounds of `arXiv:2205.13889v3` (`zeno_par_APPB.tex`, Sections 2–5, Appendix A, and the analytical inequalities illustrated in Figures 1–2) inside `namespace Papers.arxiv_2205_13889`. Section 1 summarizes background literature and Section 6 summarizes the physical interpretation of Sections 2–5; every mathematical definition, derivation, identity, asymptotic expansion, and Figure 1–2 bound (`FIG1_S-v3.pdf`, `FIG1_S-v3-add3.pdf`) in Sections 2–5 and Appendix A is formally proved, and six statement discrepancies in the preprint are documented with formal counterexamples and verified repairs under [## Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -28,7 +30,7 @@ This directory formalizes the mathematical definitions, derivations, and quantit
 
 ## Formalization Notes
 
-The items below record six Case-1 statement discrepancies identified in the compiled LaTeX source of Maciej Rybczyński and Zbigniew Włodarczyk, *Non-exponential decay in classical stochastic processes with memory*, `arXiv:2205.13889v1` (`zeno_par_APPB.tex`), together with the verified repairs and compiling counterexamples inside `namespace Papers.arxiv_2205_13889` (all downstream formulas in the paper use the repaired expressions):
+The items below record six Case-1 statement discrepancies identified in the compiled LaTeX source of Maciej Rybczyński and Zbigniew Włodarczyk, *Non-exponential decay in classical stochastic processes with memory*, `arXiv:2205.13889v3` (`zeno_par_APPB.tex`), together with the verified repairs and compiling counterexamples inside `namespace Papers.arxiv_2205_13889` (all downstream formulas in the paper use the repaired expressions):
 
 1. **Lorentzian Noise Correlator Integral and Exponent Sign (Footnote 3, `zeno_par_APPB.tex:94`)**:
    - **Compiled statement**: Footnote 3 writes

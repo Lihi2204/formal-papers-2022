@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otfried Cheong, Xavier Goaoc, Andreas F.
-   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v12),
+   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v3),
    https://arxiv.org/abs/2202.02719, DOI: https://doi.org/10.1007/s00454-023-00573-2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.Compact
 /-!
 # No Weak $\varepsilon$-Nets for Lines and Convex Sets in Space
 
-This module completes the proof of the main counterexample from `arXiv:2202.02719v12`
+This module completes the proof of the main counterexample from `arXiv:2202.02719v3`
 (*No weak $\varepsilon$-nets for lines and convex sets in space* by Otfried Cheong, Xavier Goaoc,
 and Andreas F. Holmsen), establishing that in every dimension $d \ge 3$ and for every
 $0 < \varepsilon < 1$ and integer $k$, there exist a finite family $F$ of convex sets and a finite
@@ -782,7 +782,7 @@ theorem not_isPointWeakEpsNet_empty (ε : ℝ) (T : Finset E) :
 end PointWeakEpsNet
 
 /-- **Weak `ε`-net theorem for finite point sets** (Alon–Bárány–Füredi–Kleitman; Section 1 of
-`arXiv:2202.02719v12`), deduced in any finite-dimensional real vector space `E` with
+`arXiv:2202.02719v3`), deduced in any finite-dimensional real vector space `E` with
 `0 < Module.finrank ℝ E` from `Convex.exists_weak_eps_net_points`. The tacit nonemptiness
 hypothesis `X.Nonempty` excludes `X = ∅`, for which `K = ∅` satisfies `ε * |∅| = 0 ≤ 0`. -/
 theorem weak_epsilon_net_points {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
@@ -838,7 +838,7 @@ theorem weak_epsilon_net_points {E : Type*} [AddCommGroup E] [Module ℝ E] [Fin
     linarith
 
 /-- Euclidean specialization of `weak_epsilon_net_points` (`ℝ^d`, `0 < d`), matching the
-unnumbered Weak `ε`-net theorem of `arXiv:2202.02719v12` (Section 1). -/
+unnumbered Weak `ε`-net theorem of `arXiv:2202.02719v3` (Section 1). -/
 theorem weak_epsilon_net_euclidean {d : ℕ} (hd : 0 < d) {ε : ℝ} (hε : 0 < ε) :
     ∃ k : ℕ, ∀ X : Finset (EuclideanSpace ℝ (Fin d)), X.Nonempty →
       ∃ T : Finset (EuclideanSpace ℝ (Fin d)), T.card = k ∧ IsPointWeakEpsNet X ε T :=

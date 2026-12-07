@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natalia L. Oliveira, Jing Lei, Ryan J.
    Tibshirani, "Unbiased Test Error Estimation in the Poisson Means Problem via Coupled
-   Bootstrap Techniques", arXiv:2212.01943 (v1), https://arxiv.org/abs/2212.01943. Original
+   Bootstrap Techniques", arXiv:2212.01943 (v3), https://arxiv.org/abs/2212.01943. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 # Poisson Means Problem, Bregman Test Error, Risk, and Optimism
 
 This module establishes the foundational mathematical setting for test error estimation in the
-Poisson many means problem (`arXiv:2212.01943v1`, Section 1):
+Poisson many means problem (`arXiv:2212.01943v3`, Section 1):
 
 - Embedding of count vectors `Fin n → ℕ` and rate vectors `Fin n → ℝ≥0` into `EuclideanSpace ℝ
   (Fin n)`, together with the product Poisson law `poissonVecMeasure μ`.
@@ -56,7 +56,7 @@ Poisson many means problem (`arXiv:2212.01943v1`, Section 1):
 
 ## Source correspondence
 
-- `arXiv:2212.01943v1`, Section 1 (Sections 1.1–1.4): Equations (1)–(7) and (9)–(10).
+- `arXiv:2212.01943v3`, Section 1 (Sections 1.1–1.4): Equations (1)–(7) and (9)–(10).
 - Efron's optimism identity (Equation (9)) and `testError_sub_risk` make explicit the
   integrability of `φ(Y)` and `⟨∇ φ(g(Y)), g(Y)⟩` needed for finite expectations.
 -/

@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -47,23 +47,23 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Gauge-Invariant Semi-Discrete Wigner Evolution Equation and Properties
 
 Formalizes the derivation and properties of the gauge-invariant semi-discrete Wigner evolution
-equation `\eqref{IWE}` (Sections II.B–II.C of *Gauge-Invariant Semi-Discrete Wigner Theory*,
-`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213 (2022)) on `Mathlib`,
+equation Eq. (18) (Sections II.B–II.C of *Gauge-Invariant Semi-Discrete Wigner Theory*,
+`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213 (2022)) on `Mathlib`,
 `PaperLib.Analysis.Fourier.BoxFourier`, and `Papers.arxiv_2208_09208.KineticConjugation`
 under standard Lean axioms.
 
 ## Main declarations and source correspondence (`main.tex` lines 393–616)
 
 All declarations below are in `Papers.arxiv_2208_09208`
-(`main.tex`, `arXiv:2208.09208v1`):
-* `\eqref{IF}` (lines 393–413): `kernelIF_eq_discreteConvolution`,
+(`main.tex`, `arXiv:2208.09208v3`):
+* Eq. (11) (lines 393–413): `kernelIF_eq_discreteConvolution`,
   `kernelIF_eq_sum_discreteConvolution`.
-* `\eqref{De}`, `\eqref{Ddetailed}` (lines 420–455): `partialCoord_discreteWigner_eq`,
+* Eq. (9), Eq. (12) (lines 420–455): `partialCoord_discreteWigner_eq`,
   `kineticDriftRHS`, `kineticDriftIntegralDe_eq_discreteSum`.
-* `\eqref{calP}`, `\eqref{rhs}`, `\eqref{phiV}`, `\eqref{tau}` (lines 458–541): `calPIntegral`,
-  `calPIntegral_eq_tsum_discreteWignerPotential`, `rhsTimeDerivIntegral_eq_sub`,
+* Eqs. (13)–(15) and the scalar-potential identity following Eq. (14) (`main.tex:458–541`):
+  `calPIntegral`, `calPIntegral_eq_tsum_discreteWignerPotential`, `rhsTimeDerivIntegral_eq_sub`,
   `wilsonLine_scalarPotential_eq_sub`, `mathcalTIntegral`, `mathcalT_eq_dt_sub_electricSum`.
-* `\eqref{IWE}` (`\eqref{main}`), `\eqref{harmonic}`, witness (lines 542–616):
+* Eq. (18) (combined with Eq. (17)), Eq. (19), witness (lines 542–616):
   `wignerEvolutionEqIWE`, `wignerEvolutionEqIWE_of_vonNeumannComEq`,
   `wignerEvolutionEqIWE_gauge_invariant`, `wignerEvolutionEqIWE_electrostatic`,
   `kernelDF_const_electric`, `not_summable_norm_harmonic_axis`,
@@ -332,7 +332,7 @@ private lemma hasSum_kernelHF_coord {ℏ : ℝ} (hℏ : ℏ ≠ 0) {L : Vec3} (h
     (memLp_two_centeredBox_of_continuous (hmc τ)) m).congr_fun fun _ ↦ by
       rw [kernelHF_eq_boxFourierCoeff hℏ, kernelHF_eq_boxFourierCoeff hℏ]
 
-/-- Discrete-momentum Fourier convolution identity `\eqref{IF}` (`main.tex:401–413`) expressing
+/-- Discrete-momentum Fourier convolution identity Eq. (11) (`main.tex:401–413`) expressing
 `I^F(x, m, η, τ)` as the convolution `(H^F * H^F)` over integer modes `k : Mode3`. -/
 theorem kernelIF_eq_discreteConvolution {ℏ : ℝ} (hℏ : ℏ ≠ 0) {L : Vec3} (hL : ∀ i, 0 < L i)
     {B : Vec3 → Vec3} (hB : ∀ j, Continuous fun y ↦ B y j) (x : Vec3) (m : Mode3) (η τ : ℝ) :
@@ -350,7 +350,7 @@ theorem kernelIF_eq_discreteConvolution {ℏ : ℝ} (hℏ : ℏ ≠ 0) {L : Vec3
   refine boxAvg_congr fun _ ↦ ?_; rw [exp_neg_div_hbar_eq_star_boxFourierMode hℏ, smul_eq_mul]
   congr 1; simp only [p, dotProduct, Complex.ofReal_sum, Complex.ofReal_mul]
 
-/-- Coordinate-sum form of the discrete convolution identity `\eqref{IF}`. -/
+/-- Coordinate-sum form of the discrete convolution identity Eq. (11). -/
 theorem kernelIF_eq_sum_discreteConvolution {ℏ : ℝ} (hℏ : ℏ ≠ 0) {L : Vec3} (hL : ∀ i, 0 < L i)
     {B : Vec3 → Vec3} (hB : ∀ j, Continuous fun y ↦ B y j) (x : Vec3) (m : Mode3) (η τ : ℝ) :
     kernelIF ℏ L B x m η τ =
@@ -384,7 +384,7 @@ theorem partialCoord_discreteWigner_eq (ℏ e : ℝ) (L : Vec3) {A : Vec3 → Ve
     partialCoord_def, hfd.fderiv, smul_apply, smul_eq_mul, ContinuousLinearMap.integral_apply hint]
   exact boxAvg_congr fun _ ↦ (partialCoord_def l _ x).symm
 
-/-- Decoupled discrete-momentum right-hand side of `\eqref{Ddetailed}` (`main.tex:425–454`). -/
+/-- Decoupled discrete-momentum right-hand side of Eq. (12) (`main.tex:425–454`). -/
 def kineticDriftRHS (ℏ mass e : ℝ) (L : Vec3) (B : Vec3 → Vec3) (M : Mode3)
     (fw : Mode3 → Vec3 → ℂ) (x : Vec3) : ℂ :=
   ∑' m : Mode3, (-(if m = 0 then
@@ -591,7 +591,7 @@ private lemma hasSum_kineticDriftRHS_of_kineticDriftIntegralDe {ℏ : ℝ} (hℏ
         dsimp only [c2, c3, c4, dp, f2, f3, f4, dΨ, Ψ, B]; ring] at htot
   exact htot.congr_fun fun _ ↦ by dsimp only [c2, c3, c4, dp, B]; ring
 
-/-- Decoupled discrete-momentum identity `\eqref{Ddetailed}` (`main.tex:420–455`):
+/-- Decoupled discrete-momentum identity Eq. (12) (`main.tex:420–455`):
 `kineticDriftIntegralDe = kineticDriftRHS`. -/
 theorem kineticDriftIntegralDe_eq_discreteSum {ℏ : ℝ} (hℏ : ℏ ≠ 0) (mass e : ℝ) {L : Vec3}
     (hL : ∀ i, 0 < L i) {A : Vec3 → Vec3} (hA : ∀ j, ContDiff ℝ 2 fun y ↦ A y j)
@@ -605,7 +605,7 @@ end DecoupledKineticDrift
 
 section TimeDerivAndPotential
 
-/-- Potential-energy box integral `{\cal P}` (`\eqref{calP}`, `main.tex:460–474`). -/
+/-- Potential-energy box integral `{\cal P}` (Eq. (13), `main.tex:460–474`). -/
 def calPIntegral (ℏ e : ℝ) (L : Vec3) (A : Vec3 → Vec3) (V : Vec3 → ℝ)
     (ρ : Vec3 → Vec3 → ℂ) (M : Mode3) (x : Vec3) : ℂ :=
   (Fourier.boxVolume L : ℂ)⁻¹ * ∫ s in Fourier.centeredBox L, wilsonLineFullPhase ℏ e L A M x s *
@@ -641,7 +641,7 @@ private lemma hasSum_calPIntegral {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ) {L : 
     exact setIntegral_congr_fun (Fourier.measurableSet_centeredBox L) fun _ _ ↦ by
       rw [← exp_neg_div_hbar_eq_star_boxFourierMode hℏ, smul_eq_mul]; dsimp only [fP]; ring]
 
-/-- Discrete-momentum convolution identity `\eqref{calP}` (`main.tex:460–474`). -/
+/-- Discrete-momentum convolution identity Eq. (13) (`main.tex:460–474`). -/
 theorem calPIntegral_eq_tsum_discreteWignerPotential {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ) {L : Vec3}
     (hL : ∀ i, 0 < L i) {A : Vec3 → Vec3} (hA : ∀ j, Continuous fun y ↦ A y j)
     {V : Vec3 → ℝ} (hV : Continuous V) {ρ : Vec3 → Vec3 → ℂ}
@@ -670,7 +670,7 @@ private lemma contDiff_dressedRhoCom_time (ℏ e : ℝ) (L : Vec3) {A : ℝ → 
   simp_rw [dressedRhoCom_def, wilsonLineFullPhase_def]
   exact (hexp.mul hW).mul (contDiff_rhoCom_time hρt x)
 
-/-- Time-derivative integral identity `\eqref{rhs}` (`main.tex:478–500`). -/
+/-- Time-derivative integral identity Eq. (14) (`main.tex:478–500`). -/
 theorem rhsTimeDerivIntegral_eq_sub {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ) (L : Vec3)
     {A : ℝ → Vec3 → Vec3} (hAt : ∀ j, ContDiff ℝ 1 (fun p : ℝ × Vec3 ↦ A p.1 p.2 j))
     {ρ : ℝ → Vec3 → Vec3 → ℂ}
@@ -759,7 +759,7 @@ theorem rhsTimeDerivIntegral_eq_sub {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ) (L 
       ∫ s in Fourier.centeredBox L, cE * (dA s : ℂ) * dressedRhoCom ℏ e L (A t) (ρ t) M x s from by
       rw [mul_assoc cE, const_mul_boxAvg]; exact boxAvg_congr fun _ ↦ (mul_assoc _ _ _).symm]; ring
 
-/-- Scalar-potential cancellation identity `\eqref{phiV}` (`main.tex:506–515`). -/
+/-- Scalar-potential cancellation identity following Eq. (14) (`main.tex:506–515`). -/
 theorem wilsonLine_scalarPotential_eq_sub {e : ℝ} {φ V : Vec3 → ℝ} (hφ : ContDiff ℝ 1 φ)
     (hV : ∀ y, V y = e * φ y) (x s : Vec3) :
     (e / 2) * ∫ τ in (-1 : ℝ)..1,
@@ -777,7 +777,7 @@ theorem wilsonLine_scalarPotential_eq_sub {e : ℝ} {φ V : Vec3 → ℝ} (hφ :
       rw [intervalIntegral.integral_const_mul]; simp [partialReal_def],
     integral_line_grad_eq_sub hφ x s, hV, hV]; ring
 
-/-- Right-hand side box integral `{\cal T}` (`\eqref{generic2}`, `\eqref{tau}`,
+/-- Right-hand side box integral `{\cal T}` (Eq. (8), Eq. (15),
 `main.tex:458–530`). -/
 def mathcalTIntegral (ℏ e : ℝ) (L : Vec3) (A : ℝ → Vec3 → Vec3) (V : ℝ → Vec3 → ℝ)
     (ρ : ℝ → Vec3 → Vec3 → ℂ) (M : Mode3) (t : ℝ) (x : Vec3) : ℂ :=
@@ -896,7 +896,7 @@ private lemma hasSum_mathcalT_electric {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ) 
     exact intervalIntegral.integral_congr fun _ _ ↦ by
       rw [kernelDF_eq_neg_boxFourierCoeff hℏ, neg_neg] ]; dsimp only [cE]; ring
 
-/-- Electric-field reduction `\eqref{tau}` (`main.tex:520–530`). -/
+/-- Electric-field reduction Eq. (15) (`main.tex:520–530`). -/
 theorem mathcalT_eq_dt_sub_electricSum {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ) {L : Vec3} (hL : ∀ i, 0 < L i)
     {A : ℝ → Vec3 → Vec3} (hAt : ∀ j, ContDiff ℝ 1 (fun p : ℝ × Vec3 ↦ A p.1 p.2 j)) (t : ℝ)
     {φ : ℝ → Vec3 → ℝ} (hφ : ContDiff ℝ 1 (φ t)) {E : ℝ → Vec3 → Vec3}
@@ -916,7 +916,7 @@ end TimeDerivAndPotential
 
 section EvolutionEquationAndProperties
 
-/-- Gauge-invariant semi-discrete Wigner evolution equation `\eqref{IWE}` (`main.tex:549–588`). -/
+/-- Gauge-invariant semi-discrete Wigner evolution equation Eq. (18) (`main.tex:549–588`). -/
 def wignerEvolutionEqIWE (ℏ mass e : ℝ) (L : Vec3) (E B : Vec3 → Vec3)
     (fw : ℝ → Mode3 → Vec3 → ℂ) (M : Mode3) (t : ℝ) (x : Vec3) : Prop :=
   deriv (fun u ↦ fw u M x) t +
@@ -948,8 +948,8 @@ def wignerEvolutionEqIWE (ℏ mass e : ℝ) (L : Vec3) (E B : Vec3 → Vec3)
             ((τ / 2 : ℝ) : ℂ) * kernelIF ℏ L B x m η τ) * fw t (M - m) x) := by
   rw [wignerEvolutionEqIWE]
 
-/-- Derivation of `\eqref{IWE}` (`\eqref{main}`, `main.tex:542–588`) from the center-of-mass
-minimal-coupling von Neumann equation `\eqref{generic2}`. -/
+/-- Derivation of Eq. (18) (combined with Eq. (17), `main.tex:542–588`) from the center-of-mass
+minimal-coupling von Neumann equation Eq. (8). -/
 theorem wignerEvolutionEqIWE_of_vonNeumannComEq {ℏ mass : ℝ} (hℏ : ℏ ≠ 0) (hm : mass ≠ 0) (e : ℝ)
     {L : Vec3} (hL : ∀ i, 0 < L i) {A : ℝ → Vec3 → Vec3}
     (hAt : ∀ j, ContDiff ℝ 1 (fun p : ℝ × Vec3 ↦ A p.1 p.2 j)) (t : ℝ)
@@ -1032,7 +1032,7 @@ theorem kernelIF_curl3D_add_grad (ℏ : ℝ) (L : Vec3) {A : Vec3 → Vec3}
   rw [show curl3D (fun y i ↦ A y i + partialReal i χ y) = curl3D A from
     funext fun y ↦ curl3D_add_grad_eq_self hA hχ y]
 
-/-- Gauge invariance of `\eqref{IWE}` (`\label{PoE}`, `main.tex:591–593`). -/
+/-- Gauge invariance of Eq. (18) (Section II.C, `main.tex:591–593`). -/
 theorem wignerEvolutionEqIWE_gauge_invariant {ℏ : ℝ} (hℏ : ℏ ≠ 0) (mass e : ℝ) (L : Vec3)
     {A : ℝ → Vec3 → Vec3} (hA : ∀ u i, Continuous fun y ↦ A u y i) (t : ℝ)
     (hAd : ∀ i, Differentiable ℝ fun y ↦ A t y i)
@@ -1071,7 +1071,7 @@ theorem wignerEvolutionEqIWE_gauge_invariant {ℏ : ℝ} (hℏ : ℏ ≠ 0) (mas
 @[simp] theorem kernelIF_zero_magnetic (ℏ : ℝ) (L : Vec3) (x : Vec3) (m : Mode3) (η τ : ℝ) :
     kernelIF ℏ L (fun _ _ ↦ 0) x m η τ = 0 := by simp [kernelIF_def, cross_apply]
 
-/-- Electrostatic (`B = 0`) specialization of `\eqref{IWE}`. -/
+/-- Electrostatic (`B = 0`) specialization of Eq. (18). -/
 theorem wignerEvolutionEqIWE_electrostatic (ℏ mass e : ℝ) (L : Vec3) (E : Vec3 → Vec3)
     (fw : ℝ → Mode3 → Vec3 → ℂ) (M : Mode3) (t : ℝ) (x : Vec3) :
     wignerEvolutionEqIWE ℏ mass e L E (fun _ _ ↦ 0) fw M t x ↔ deriv (fun u ↦ fw u M x) t +
@@ -1104,7 +1104,7 @@ theorem kernelDF_const_electric {ℏ : ℝ} (hℏ : ℏ ≠ 0) {L : Vec3} (hL : 
         [pow_one] using Fourier.boxMoment_eq_waveVector_integral (L i) 1 (m i),
     Fourier.boxMoment_one (hL i) (m i)]; by_cases hm : m i = 0 <;> simp [hm]
 
-/-- Alternating harmonic mode formula `\eqref{harmonic}` (`main.tex:597–603`) for a uniform
+/-- Alternating harmonic mode formula Eq. (19) (`main.tex:597–603`) for a uniform
 electric field `E₀` along coordinate axis `i` at mode `m = Function.update 0 i k` (`k ≠ 0`). -/
 theorem kernelDF_const_electric_axis {ℏ : ℝ} (hℏ : ℏ ≠ 0) {L : Vec3} (hL : ∀ j, 0 < L j)
     (E₀ x : Vec3) (i : Fin 3) {k : ℤ} (hk : k ≠ 0) (τ : ℝ) :
@@ -1125,7 +1125,7 @@ theorem kernelDF_const_electric_axis {ℏ : ℝ} (hℏ : ℏ ≠ 0) {L : Vec3} (
     Complex.ofReal_ne_zero.2 Real.pi_ne_zero, Complex.ofReal_ne_zero.2 (hL i).ne']
 
 /-- Non-absolute summability of the alternating harmonic electric kernel series
-`\eqref{harmonic}` (`main.tex:605–606`) along axis `i` when `E₀ i ≠ 0`. -/
+Eq. (19) (`main.tex:605–606`) along axis `i` when `E₀ i ≠ 0`. -/
 theorem not_summable_norm_harmonic_axis {ℏ : ℝ} (hℏ : ℏ ≠ 0) {L : Vec3} (hL : ∀ j, 0 < L j)
     {E₀ : Vec3} {i : Fin 3} (hEi : E₀ i ≠ 0) (x : Vec3) :
     ¬Summable fun k : ℤ ↦
@@ -1178,7 +1178,7 @@ theorem tendsto_norm_kernelDF_const_electric_atTop {ℏ : ℝ} (hℏ : ℏ ≠ 0
       simp only [c]; field_simp [(abs_pos.2 hℏ).ne']
   exact (tendsto_id.const_mul_atTop hc_pos).congr' (hev.mono fun _ h ↦ h.symm)
 
-/-- Vanishing of the second curly-bracket kernel integral in `\eqref{IWE}` for any homogeneous
+/-- Vanishing of the second curly-bracket kernel integral in Eq. (18) for any homogeneous
 magnetic field `B(x) = B₀` (`main.tex:611`). -/
 theorem integral_tau_kernelHF_const_magnetic_eq_zero (ℏ : ℝ) (L : Vec3) (B₀ x : Vec3)
     (m : Mode3) (l : Fin 3) :
@@ -1187,7 +1187,7 @@ theorem integral_tau_kernelHF_const_magnetic_eq_zero (ℏ : ℝ) (L : Vec3) (B�
     from fun _ ↦ by rw [kernelHF_apply, kernelHF_apply], intervalIntegral.integral_mul_const,
     integral_tau_half, zero_mul]
 
-/-- Vanishing of the fourth curly-bracket double kernel integral in `\eqref{IWE}` for any
+/-- Vanishing of the fourth curly-bracket double kernel integral in Eq. (18) for any
 homogeneous magnetic field `B(x) = B₀` (`main.tex:611`). -/
 theorem integral_tau_eta_kernelIF_const_magnetic_eq_zero (ℏ : ℝ) (L : Vec3) (B₀ x : Vec3)
     (m : Mode3) : (∫ τ in (-1 : ℝ)..1, ∫ η in (-1 : ℝ)..1,
@@ -1198,7 +1198,7 @@ theorem integral_tau_eta_kernelIF_const_magnetic_eq_zero (ℏ : ℝ) (L : Vec3) 
     zero_mul]
 
 /-- In a homogeneous magnetic field `B(x) = B₀`, both the second (`H^F`-gradient) and fourth
-(`I^F`) terms of `\eqref{IWE}` vanish identically (`main.tex:611`). -/
+(`I^F`) terms of Eq. (18) vanish identically (`main.tex:611`). -/
 theorem wignerEvolutionEqIWE_homogeneous_magnetic_iff (ℏ mass e : ℝ) (L : Vec3)
     (E : Vec3 → Vec3) (B₀ : Vec3) (fw : ℝ → Mode3 → Vec3 → ℂ) (M : Mode3) (t : ℝ) (x : Vec3) :
     wignerEvolutionEqIWE ℏ mass e L E (fun _ ↦ B₀) fw M t x ↔ deriv (fun u ↦ fw u M x) t +
@@ -1233,7 +1233,7 @@ private lemma contDiff_partialCoord_snd {n : ℕ} {F : Vec3 × Vec3 → ℂ} (hF
       rw [partialCoord_def, hfd.fderiv]; rfl]
   exact (ContinuousLinearMap.apply ℝ ℂ _).contDiff.comp (hF.fderiv_right le_rfl)
 
-/-- Intended-domain non-vacuity witness for `\eqref{IWE}`: an explicit smooth compactly supported
+/-- Intended-domain non-vacuity witness for Eq. (18): an explicit smooth compactly supported
 Hermitian pure-state density matrix family `ρ` in a linear magnetic field `B = curl3D A` and
 uniform electric field `E = (1, 0, 0)` on `L = (4, 4, 4)` satisfying `wignerEvolutionEqIWE` for
 every mode `M`, with strictly positive zero-mode Wigner density and simultaneously nonzero electric

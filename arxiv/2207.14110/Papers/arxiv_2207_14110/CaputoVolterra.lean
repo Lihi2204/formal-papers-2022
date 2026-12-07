@@ -44,9 +44,10 @@ including the coordinatewise $\ell^\infty(\mathbb{Z})$ formulation.
 
 ## Source correspondence
 
-* `main.tex`: Section 1 (`\eqref{Main1}`, `\eqref{Main2}`,
-  `\eqref{solutionlinearcase}`, `\eqref{caputo}`) and Section 3 (`\eqref{Mainequation}`,
-  Gronwall uniqueness step in the proof of `\eqref{MainTheorem}`).
+* `main.tex`: Section 1 (Eq. (1.2), lines 127–131; linear transport equation, line 138;
+  linear mild formula, lines 154–156; Caputo derivative, lines 121–123) and Section 3
+  (Eq. (1.1), lines 115–119; Gronwall uniqueness step in the proof of Theorem 3.3,
+  lines 558–569).
 -/
 
 public section

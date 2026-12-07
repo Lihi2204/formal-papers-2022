@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import PaperLib.RingTheory.StanleyReisner.FVector
 
 This module formalizes the algebraic and formal power series constructions of Section 3 of
 Wayne A. Johnson's *Exponential Hilbert series and hierarchical log-linear models*
-(`arXiv:2211.03765v1`), building on the combinatorial `e`-polynomial and `e`-vector infrastructure
+(`arXiv:2211.03765v2`), building on the combinatorial `e`-polynomial and `e`-vector infrastructure
 in `PaperLib.RingTheory.StanleyReisner.EVector`:
 
 1. **$\mathbb{N}^\iota$-multigraded Stanley–Reisner face ring**:
@@ -65,10 +65,10 @@ in `PaperLib.RingTheory.StanleyReisner.EVector`:
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 3 ($\mathbb{N}^m$-graded Stanley–Reisner ring $SR_\Gamma$):
+- `arXiv:2211.03765v2`, Section 3 ($\mathbb{N}^m$-graded Stanley–Reisner ring $SR_\Gamma$):
   `stanleyReisnerGradedPiece`, `iSup_stanleyReisnerGradedPiece_eq_top`,
   `iSupIndep_stanleyReisnerGradedPiece`, `finrank_stanleyReisnerGradedPiece`.
-- `arXiv:2211.03765v1`, Section 3 (coarse and fine exponential Hilbert series and Equation `(3.1)`):
+- `arXiv:2211.03765v2`, Section 3 (coarse and fine exponential Hilbert series and Equation `(3.1)`):
   `coarseExpHilbertSeries`, `fineExpHilbertSeries`, `coarseExpHilbertSeries_eq_sum_faces`,
   `fineExpHilbertSeries_eq_sum_faces`, `fineExpHilbertSeries_eq_sum_faceDim`,
   `fineExpHilbertSeries_eq_sum_eCoeff`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly Roman'kov, "Multi-recipient and
-   threshold encryption based on hidden multipliers", arXiv:2210.06889 (v1),
+   threshold encryption based on hidden multipliers", arXiv:2210.06889 (v3),
    https://arxiv.org/abs/2210.06889, DOI: https://doi.org/10.46298/jgcc.2023.14.2.10150.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 # Multi-Recipient Encryption Protocol and Coalition Digital Signatures
 
 Formalization of Section 3 (, lines 222–322) of Vitaly Roman'kov,
-*Multi-recipient and threshold encryption based on hidden multipliers* (`arXiv:2210.06889v1`),
+*Multi-recipient and threshold encryption based on hidden multipliers* (`arXiv:2210.06889v3`),
 under standard Lean axioms.
 
 ## Main declarations

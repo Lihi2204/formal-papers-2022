@@ -26,11 +26,11 @@ This module formalizes Section 3.1 of `arXiv:2203.14269v1`:
    `steadyStateTerminal_isTerminalInvariant`.
 3. **Upper-layer moving horizon optimization problem `\mathcal{P}(x(k_p M))`**:
    $\ell_\infty$-norm cost `upperPlanCost`, nonnegativity `upperPlanCost_nonneg`, and full
-   constraint feasibility `IsUpperPlanFeasible` (Eqs. (8b)–(8i)).
-4. **Inter-sampled reference trajectory**: repaired Eq. (12) `interSampleRef` (`m = 0..j-1` with
+   constraint feasibility `IsUpperPlanFeasible` (Eqs. (7c)–(7i)).
+4. **Inter-sampled reference trajectory**: repaired Eq. (10) `interSampleRef` (`m = 0..j-1` with
    `A^m` instead of the off-by-one `m = 0..j` with `A^{m-1}`), boundary identities
    `interSampleRef_zero`, `interSampleRef_succ`, `interSampleRef_period`, and robust inter-sample
-   obstacle avoidance `interSampleRef_robust_obstacle_avoidance` (Eq. (13)).
+   obstacle avoidance `interSampleRef_state_and_obstacle_safe` (Eq. (11)).
 5. **Recursive feasibility of the upper-layer planner (Proposition 1 & Remark 1)**:
    `shiftedPlanState`, `shiftedPlanInput`, `upperPlan_recursive_feasible`,
    and `openLoopPlan_recursive_feasible`.
@@ -39,35 +39,37 @@ This module formalizes Section 3.1 of `arXiv:2203.14269v1`:
 
 - `IsInterSampleConsistent`, `directInterSampleSet`, `isInterSampleConsistent_directInterSampleSet`.
 - `IsTerminalInvariant`, `steadyStateTerminal_isTerminalInvariant`.
-- `upperPlanCost`, `upperPlanCost_nonneg`, `IsUpperPlanFeasible`, `UpperPlanProblemFeasible`.
+- `upperPlanCost`, `upperPlanCost_nonneg`, `IsUpperPlanFeasible`, `UpperPlanProblemFeasible`,
+  `IsOpenLoopUpperPlanFeasible`.
 - `interSampleRef`, `interSampleRef_zero`, `interSampleRef_succ`, `interSampleRef_period`,
-  `interSampleRef_robust_obstacle_avoidance`.
+  `interSampleRef_state_and_obstacle_safe`.
 - `shiftedPlanState`, `shiftedPlanInput`, `upperPlan_recursive_feasible`,
-  `openLoopPlan_recursive_feasible`.
+  `openLoopPlan_recursive_feasible`, `openLoopPlan_recursive_feasible_step`,
+  `isUpperPlanFeasible_of_isOpenLoopUpperPlanFeasible`.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2203.14269v1` (`paper.tex`), Section 3.1:
-- Assumption 3, Eqs. (10a)–(10b): `IsInterSampleConsistent`,
+- Assumption 3, Eqs. (8a)–(8b): `IsInterSampleConsistent`,
   `directInterSampleSet`, `isInterSampleConsistent_directInterSampleSet`.
-- Assumption 4, Eqs. (11a)–(11e): `IsTerminalInvariant`,
+- Assumption 4, Eqs. (9a)–(9e): `IsTerminalInvariant`,
   `steadyStateTerminal_isTerminalInvariant`.
-- Eqs. (8a)–(8i), (9): `upperPlanCost`,
+- Eqs. (7a)–(7i) and unnumbered objective `J_p`: `upperPlanCost`,
   `upperPlanCost_nonneg`, `IsUpperPlanFeasible`, `UpperPlanProblemFeasible`.
-- Eqs. (12)–(13): `interSampleRef`,
-  `interSampleRef_robust_obstacle_avoidance`.
+- Eqs. (10)–(11): `interSampleRef`,
+  `interSampleRef_state_and_obstacle_safe`.
 - Proposition 1: `upperPlan_recursive_feasible`.
 - Remark 1: `openLoopPlan_recursive_feasible`.
 
 ## Formalization Notes
 
-In `arXiv:2203.14269v1`, Section 3.1, Eq. (12) writes
+In `arXiv:2203.14269v1`, Section 3.1, Eq. (10) writes
 `∑_{m=0}^j A^{m-1} B u_p^\star(k_p | k_p)`, which uses `A^{-1}` at `m = 0` (undefined when `A`
 is singular) and shifts the horizon index by one. `interSampleRef` implements the intended
 zero-order hold propagation `A^j x_p^\star + (∑_{m=0}^{j-1} A^m B) u_p^\star`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped Pointwise
@@ -78,7 +80,7 @@ section UpperCost
 
 variable {n m : Type*} [Fintype n] [Fintype m]
 
-/-- Upper-layer planning $\ell_\infty$-norm objective `J_p` (Eq. (9)):
+/-- Upper-layer planning $\ell_\infty$-norm objective `J_p` (Section 3.1, unnumbered):
 `‖x_goal - x_p(N)‖_∞ + ∑_{j=0}^{N-1} (α_x ‖x_p(j)‖_∞ + α_u ‖u_p(j)‖_∞)`. -/
 def upperPlanCost (x_goal : n → ℝ) (α_x α_u : ℝ) (N : ℕ)
     (x_p : ℕ → n → ℝ) (u_p : ℕ → m → ℝ) : ℝ :=
@@ -88,7 +90,7 @@ def upperPlanCost (x_goal : n → ℝ) (α_x α_u : ℝ) (N : ℕ)
 theorem upperPlanCost_def (x_goal : n → ℝ) (α_x α_u : ℝ) (N : ℕ)
     (x_p : ℕ → n → ℝ) (u_p : ℕ → m → ℝ) :
     upperPlanCost x_goal α_x α_u N x_p u_p =
-      ‖x_goal - x_p N‖ + ∑ j ∈ Finset.range N, (α_x * ‖x_p j‖ + α_u * ‖u_p j‖) := rfl
+      ‖x_goal - x_p N‖ + ∑ j ∈ Finset.range N, (α_x * ‖x_p j‖ + α_u * ‖u_p j‖) := by rfl
 
 /-- Nonnegativity of `upperPlanCost` whenever stage weights `α_x ≥ 0` and `α_u ≥ 0`. -/
 theorem upperPlanCost_nonneg {x_goal : n → ℝ} {α_x α_u : ℝ}
@@ -110,6 +112,7 @@ variable {n m p : Type*} [Fintype n] [DecidableEq n] [Fintype m] [Fintype p]
 /-- Inter-sample consistency (Assumption 3): membership `(x_p, u_p) ∈ 𝕀_i` implies that at every
 fast intermediate step `1 ≤ ℓ < M`, the nominal state `A^ℓ x_p + (∑_{r=0}^{ℓ-1} A^r B) u_p` lies
 in `𝕏_i ⊖ ℤ_i` and its output avoids `𝕆 ⊕ (-C) ℤ_i`. -/
+@[expose]
 def IsInterSampleConsistent (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix p n ℝ)
     (Oset : Set (p → ℝ)) (M : ℕ) (mode : OperatingMode n m) (Z : ContractSet n)
     (Iset : Set ((n → ℝ) × (m → ℝ))) : Prop :=
@@ -120,7 +123,8 @@ def IsInterSampleConsistent (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matri
         C *ᵥ (planStateMat A l *ᵥ x_p + planInputMat A B l *ᵥ u_p) ∉
           Oset + ((fun z : n → ℝ ↦ -(C *ᵥ z)) '' Z.set)
 
-/-- Direct specification of the inter-sample constraint set `𝕀_i` by Eqs. (10a)–(10b). -/
+/-- Direct specification of the inter-sample constraint set `𝕀_i` by Eqs. (8a)–(8b). -/
+@[expose]
 def directInterSampleSet (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix p n ℝ)
     (Oset : Set (p → ℝ)) (M : ℕ) (mode : OperatingMode n m) (Z : ContractSet n) :
     Set ((n → ℝ) × (m → ℝ)) :=
@@ -135,14 +139,17 @@ omit [Fintype p] in
 theorem isInterSampleConsistent_directInterSampleSet
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix p n ℝ)
     (Oset : Set (p → ℝ)) (M : ℕ) (mode : OperatingMode n m) (Z : ContractSet n) :
-    IsInterSampleConsistent A B C Oset M mode Z (directInterSampleSet A B C Oset M mode Z) :=
-  fun _ _ h ↦ h
+    IsInterSampleConsistent A B C Oset M mode Z (directInterSampleSet A B C Oset M mode Z) := by
+  intro _ _ h l hl1 hlM
+  have hmem := h l hl1 hlM
+  exact ⟨(hmem.1 : _ ∈ Set.minkowskiSub mode.stateSet Z.set), hmem.2⟩
 
 /-! ### 2. Terminal sets and terminal control laws (Assumption 4) -/
 
 /-- Terminal positive invariance and constraint compatibility (Assumption 4) for mode `i`:
 every `x_p ∈ 𝕏_i^f` is mapped into `𝕏_i^f` by `A_p x_p + B_p κ_i^f(x_p)` and satisfies the
 tightened state, input, inter-sample, and enlarged-obstacle constraints. -/
+@[expose]
 def IsTerminalInvariant (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix p n ℝ)
     (K : Matrix m n ℝ) (Oset : Set (p → ℝ)) (M : ℕ) (mode : OperatingMode n m)
     (Z : ContractSet n) (Iset : Set ((n → ℝ) × (m → ℝ)))
@@ -178,7 +185,8 @@ theorem steadyStateTerminal_isTerminalInvariant
 /-! ### 3. Upper-layer moving horizon planning problem -/
 
 /-- Feasibility of a candidate triple `(i, x_p, u_p)` for the upper-layer moving horizon planning
-problem `\mathcal{P}(x_init)` (Eqs. (8b)–(8i)). -/
+problem `\mathcal{P}(x_init)` (Eqs. (7c)–(7i)). -/
+@[expose]
 def IsUpperPlanFeasible {Nw : ℕ} (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix p n ℝ)
     (K : Matrix m n ℝ) (Oset : Set (p → ℝ)) (M N : ℕ)
     (modes : Fin Nw → OperatingMode n m) (Z : Fin Nw → ContractSet n)
@@ -195,6 +203,7 @@ def IsUpperPlanFeasible {Nw : ℕ} (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C 
 
 /-- Existence of a feasible operating mode and nominal plan `(i, x_p, u_p)` for
 `\mathcal{P}(x_init)`. -/
+@[expose]
 def UpperPlanProblemFeasible {Nw : ℕ} (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix p n ℝ)
     (K : Matrix m n ℝ) (Oset : Set (p → ℝ)) (M N : ℕ)
     (modes : Fin Nw → OperatingMode n m) (Z : Fin Nw → ContractSet n)
@@ -203,10 +212,28 @@ def UpperPlanProblemFeasible {Nw : ℕ} (A : Matrix n n ℝ) (B : Matrix n m ℝ
   ∃ (i : Fin Nw) (x_p : ℕ → n → ℝ) (u_p : ℕ → m → ℝ),
     IsUpperPlanFeasible A B C K Oset M N modes Z Iset Xf x_init i x_p u_p
 
+/-- Feasibility of a candidate triple `(i, x_p, u_p)` for the open-loop upper-layer planning
+problem without plant feedback (`k_p > 0`, Remark 1), replacing the initial feedback inclusion
+`x(k_p M) - x_p(0) ∈ ℤ_i` with the continuity equality `x_p(0) = x_prev_next`. -/
+@[expose]
+def IsOpenLoopUpperPlanFeasible {Nw : ℕ} (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+    (C : Matrix p n ℝ) (K : Matrix m n ℝ) (Oset : Set (p → ℝ)) (M N : ℕ)
+    (modes : Fin Nw → OperatingMode n m) (Z : Fin Nw → ContractSet n)
+    (Iset : Fin Nw → Set ((n → ℝ) × (m → ℝ))) (Xf : Fin Nw → Set (n → ℝ))
+    (x_prev_next : n → ℝ) (i : Fin Nw) (x_p : ℕ → n → ℝ) (u_p : ℕ → m → ℝ) : Prop :=
+  x_p 0 = x_prev_next ∧
+  (∀ j < N, x_p (j + 1) = planStateMat A M *ᵥ x_p j + planInputMat A B M *ᵥ u_p j) ∧
+  (∀ j < N, x_p j ∈ Set.minkowskiSub (modes i).stateSet (Z i).set) ∧
+  (∀ j < N, u_p j ∈ Set.minkowskiSub (modes i).inputSet
+    ((fun z : n → ℝ ↦ K *ᵥ z) '' (Z i).set)) ∧
+  (∀ j < N, C *ᵥ x_p j ∉ Oset + ((fun z : n → ℝ ↦ -(C *ᵥ z)) '' (Z i).set)) ∧
+  (∀ j < N, (x_p j, u_p j) ∈ Iset i) ∧
+  x_p N ∈ Xf i
+
 /-! ### 4. Inter-sampled reference trajectory -/
 
 /-- Inter-sampled reference trajectory over one planning interval `j ∈ {0, ..., M}` (repaired
-Eq. (12)): `x_ref(j) = A^j x_p(0) + (∑_{r=0}^{j-1} A^r B) u_p(0)`. -/
+Eq. (10)): `x_ref(j) = A^j x_p(0) + (∑_{r=0}^{j-1} A^r B) u_p(0)`. -/
 def interSampleRef (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x_p0 : n → ℝ) (u_p0 : m → ℝ) (j : ℕ) : n → ℝ :=
   planStateMat A j *ᵥ x_p0 + planInputMat A B j *ᵥ u_p0
@@ -215,7 +242,7 @@ def interSampleRef (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 theorem interSampleRef_def (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x_p0 : n → ℝ) (u_p0 : m → ℝ) (j : ℕ) :
     interSampleRef A B x_p0 u_p0 j =
-      planStateMat A j *ᵥ x_p0 + planInputMat A B j *ᵥ u_p0 := rfl
+      planStateMat A j *ᵥ x_p0 + planInputMat A B j *ᵥ u_p0 := by rfl
 
 /-- At `j = 0`, `interSampleRef` equals the initial planned state `x_p0`. -/
 @[simp, grind =]
@@ -239,11 +266,11 @@ lemma interSampleRef_succ (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 lemma interSampleRef_period (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x_p0 : n → ℝ) (u_p0 : m → ℝ) (M : ℕ) :
     interSampleRef A B x_p0 u_p0 M =
-      planStateMat A M *ᵥ x_p0 + planInputMat A B M *ᵥ u_p0 := rfl
+      planStateMat A M *ᵥ x_p0 + planInputMat A B M *ᵥ u_p0 := by rfl
 
 omit [Fintype p] in
 /-- Guaranteed tightened state inclusion and robust obstacle avoidance along the entire
-inter-sampled reference `j ∈ {0, ..., M}` (Eq. (13)). -/
+inter-sampled reference `j ∈ {0, ..., M}` (Eq. (11)). -/
 theorem interSampleRef_state_and_obstacle_safe {Nw : ℕ}
     {A : Matrix n n ℝ} {B : Matrix n m ℝ} {C : Matrix p n ℝ}
     {K : Matrix m n ℝ} {Oset : Set (p → ℝ)} {M N : ℕ}
@@ -284,11 +311,25 @@ def shiftedPlanState (A : Matrix n n ℝ) (B : Matrix n m ℝ) (M N : ℕ)
   if j < N then x_p (j + 1)
   else planStateMat A M *ᵥ x_p N + planInputMat A B M *ᵥ κf (x_p N)
 
+/-- Definitional expression for `shiftedPlanState`. -/
+theorem shiftedPlanState_def (A : Matrix n n ℝ) (B : Matrix n m ℝ) (M N : ℕ)
+    (κf : (n → ℝ) → m → ℝ) (x_p : ℕ → n → ℝ) (j : ℕ) :
+    shiftedPlanState A B M N κf x_p j =
+      if j < N then x_p (j + 1)
+      else planStateMat A M *ᵥ x_p N + planInputMat A B M *ᵥ κf (x_p N) := by rfl
+
 /-- Shifted input sequence for the next planning instant `k_p + 1`, appending `κ_i^f(x_p(N))`
 at index `N - 1`. -/
 def shiftedPlanInput (N : ℕ) (κf : (n → ℝ) → m → ℝ)
     (x_p : ℕ → n → ℝ) (u_p : ℕ → m → ℝ) (j : ℕ) : m → ℝ :=
   if j + 1 < N then u_p (j + 1) else κf (x_p N)
+
+omit [Fintype n] [DecidableEq n] [Fintype m] in
+/-- Definitional expression for `shiftedPlanInput`. -/
+theorem shiftedPlanInput_def (N : ℕ) (κf : (n → ℝ) → m → ℝ)
+    (x_p : ℕ → n → ℝ) (u_p : ℕ → m → ℝ) (j : ℕ) :
+    shiftedPlanInput N κf x_p u_p j =
+      if j + 1 < N then u_p (j + 1) else κf (x_p N) := by rfl
 
 omit [Fintype p] in
 /-- **Proposition 1: Recursive feasibility of the upper-layer planner.**
@@ -350,10 +391,70 @@ theorem upperPlan_recursive_feasible {Nw : ℕ}
     exact hf_inv
 
 omit [Fintype p] in
+private theorem openLoopPlan_recursive_feasible_core {Nw : ℕ}
+    {A : Matrix n n ℝ} {B : Matrix n m ℝ} {C : Matrix p n ℝ}
+    {K : Matrix m n ℝ} {Oset : Set (p → ℝ)} {M N : ℕ}
+    {modes : Fin Nw → OperatingMode n m} {Z : Fin Nw → ContractSet n}
+    {Iset : Fin Nw → Set ((n → ℝ) × (m → ℝ))} {Xf : Fin Nw → Set (n → ℝ)}
+    {κf : Fin Nw → (n → ℝ) → m → ℝ}
+    {i : Fin Nw} {x_p : ℕ → n → ℝ} {u_p : ℕ → m → ℝ}
+    (hN : 0 < N)
+    (hterm : IsTerminalInvariant A B C K Oset M (modes i) (Z i) (Iset i) (Xf i) (κf i))
+    (hdyn : ∀ j < N, x_p (j + 1) = planStateMat A M *ᵥ x_p j + planInputMat A B M *ᵥ u_p j)
+    (hX : ∀ j < N, x_p j ∈ Set.minkowskiSub (modes i).stateSet (Z i).set)
+    (hU : ∀ j < N, u_p j ∈ Set.minkowskiSub (modes i).inputSet
+      ((fun z : n → ℝ ↦ K *ᵥ z) '' (Z i).set))
+    (hY : ∀ j < N, C *ᵥ x_p j ∉ Oset + ((fun z : n → ℝ ↦ -(C *ᵥ z)) '' (Z i).set))
+    (hI : ∀ j < N, (x_p j, u_p j) ∈ Iset i)
+    (hXf : x_p N ∈ Xf i) :
+    IsOpenLoopUpperPlanFeasible A B C K Oset M N modes Z Iset Xf (x_p 1) i
+      (shiftedPlanState A B M N (κf i) x_p) (shiftedPlanInput N (κf i) x_p u_p) := by
+  obtain ⟨hf_inv, _, hf_U, _, _⟩ := hterm (x_p N) hXf
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [shiftedPlanState, hN]
+  · intro j hj
+    by_cases hj1 : j + 1 < N
+    · simp only [shiftedPlanState, shiftedPlanInput, hj, hj1, ↓reduceIte]
+      exact hdyn (j + 1) hj1
+    · have hjN : j + 1 = N := by omega
+      simp only [shiftedPlanState, shiftedPlanInput, hj, hj1, ↓reduceIte]
+      rw [hjN]
+  · intro j hj
+    simp only [shiftedPlanState, hj, ↓reduceIte]
+    by_cases hj1 : j + 1 < N
+    · exact hX (j + 1) hj1
+    · have hjN : j + 1 = N := by omega
+      rwa [hjN]
+  · intro j hj
+    simp only [shiftedPlanInput]
+    by_cases hj1 : j + 1 < N
+    · simp only [hj1, ↓reduceIte]
+      exact hU (j + 1) hj1
+    · simp only [hj1, ↓reduceIte]
+      exact hf_U
+  · intro j hj
+    simp only [shiftedPlanState, hj, ↓reduceIte]
+    by_cases hj1 : j + 1 < N
+    · exact hY (j + 1) hj1
+    · have hjN : j + 1 = N := by omega
+      rwa [hjN]
+  · intro j hj
+    simp only [shiftedPlanState, shiftedPlanInput, hj, ↓reduceIte]
+    by_cases hj1 : j + 1 < N
+    · simp only [hj1, ↓reduceIte]
+      exact hI (j + 1) hj1
+    · have hjN : j + 1 = N := by omega
+      simp only [hj1, ↓reduceIte]
+      rwa [hjN]
+  · simp only [shiftedPlanState, lt_irrefl, ↓reduceIte]
+    exact hf_inv
+
+omit [Fintype p] in
 /-- **Remark 1: Open-loop planning without state feedback.**
 Replacing the initial state-feedback inclusion `x((k_p + 1) M) - x_p'(0) ∈ ℤ_i` by the exact
-nominal continuity condition `x_p'(0) = x_p(1)` preserves feasibility of the shifted plan
-without requiring plant state measurements at `k_p > 0`. -/
+nominal continuity condition `x_p'(0) = x_p(1)` (`IsOpenLoopUpperPlanFeasible`) preserves
+feasibility of the shifted plan from `k_p = 0` (`IsUpperPlanFeasible`) without requiring plant
+state measurements or `0 ∈ ℤ_i`. -/
 theorem openLoopPlan_recursive_feasible {Nw : ℕ}
     {A : Matrix n n ℝ} {B : Matrix n m ℝ} {C : Matrix p n ℝ}
     {K : Matrix m n ℝ} {Oset : Set (p → ℝ)} {M N : ℕ}
@@ -364,11 +465,45 @@ theorem openLoopPlan_recursive_feasible {Nw : ℕ}
     (hN : 0 < N)
     (hterm : IsTerminalInvariant A B C K Oset M (modes i) (Z i) (Iset i) (Xf i) (κf i))
     (hfeas : IsUpperPlanFeasible A B C K Oset M N modes Z Iset Xf x_curr i x_p u_p) :
-    IsUpperPlanFeasible A B C K Oset M N modes Z Iset Xf (x_p 1) i
+    IsOpenLoopUpperPlanFeasible A B C K Oset M N modes Z Iset Xf (x_p 1) i
       (shiftedPlanState A B M N (κf i) x_p) (shiftedPlanInput N (κf i) x_p u_p) := by
-  refine upperPlan_recursive_feasible hN hterm hfeas ?_
-  rw [satisfiesContract_iff, sub_self]
-  exact (Z i).zero_mem
+  rcases hfeas with ⟨_, hdyn, hX, hU, hY, hI, hXf⟩
+  exact openLoopPlan_recursive_feasible_core hN hterm hdyn hX hU hY hI hXf
+
+omit [Fintype p] in
+/-- **Remark 1 (open-loop step):** Recursive feasibility of `IsOpenLoopUpperPlanFeasible` from
+step `k_p > 0` to `k_p + 1`. -/
+theorem openLoopPlan_recursive_feasible_step {Nw : ℕ}
+    {A : Matrix n n ℝ} {B : Matrix n m ℝ} {C : Matrix p n ℝ}
+    {K : Matrix m n ℝ} {Oset : Set (p → ℝ)} {M N : ℕ}
+    {modes : Fin Nw → OperatingMode n m} {Z : Fin Nw → ContractSet n}
+    {Iset : Fin Nw → Set ((n → ℝ) × (m → ℝ))} {Xf : Fin Nw → Set (n → ℝ)}
+    {κf : Fin Nw → (n → ℝ) → m → ℝ}
+    {x_prev_next : n → ℝ} {i : Fin Nw} {x_p : ℕ → n → ℝ} {u_p : ℕ → m → ℝ}
+    (hN : 0 < N)
+    (hterm : IsTerminalInvariant A B C K Oset M (modes i) (Z i) (Iset i) (Xf i) (κf i))
+    (hfeas : IsOpenLoopUpperPlanFeasible A B C K Oset M N modes Z Iset Xf x_prev_next i x_p u_p) :
+    IsOpenLoopUpperPlanFeasible A B C K Oset M N modes Z Iset Xf (x_p 1) i
+      (shiftedPlanState A B M N (κf i) x_p) (shiftedPlanInput N (κf i) x_p u_p) := by
+  rcases hfeas with ⟨_, hdyn, hX, hU, hY, hI, hXf⟩
+  exact openLoopPlan_recursive_feasible_core hN hterm hdyn hX hU hY hI hXf
+
+omit [Fintype p] in
+/-- An open-loop feasible plan `IsOpenLoopUpperPlanFeasible` with `x_p(0) = x_prev_next`
+satisfies `IsUpperPlanFeasible` at plant state `x_curr` whenever the tracking error satisfies
+`SatisfiesContract (Z i) x_curr x_prev_next`. -/
+theorem isUpperPlanFeasible_of_isOpenLoopUpperPlanFeasible {Nw : ℕ}
+    {A : Matrix n n ℝ} {B : Matrix n m ℝ} {C : Matrix p n ℝ}
+    {K : Matrix m n ℝ} {Oset : Set (p → ℝ)} {M N : ℕ}
+    {modes : Fin Nw → OperatingMode n m} {Z : Fin Nw → ContractSet n}
+    {Iset : Fin Nw → Set ((n → ℝ) × (m → ℝ))} {Xf : Fin Nw → Set (n → ℝ)}
+    {x_curr x_prev_next : n → ℝ} {i : Fin Nw} {x_p : ℕ → n → ℝ} {u_p : ℕ → m → ℝ}
+    (hcontract : SatisfiesContract (Z i) x_curr x_prev_next)
+    (hopen : IsOpenLoopUpperPlanFeasible A B C K Oset M N modes Z Iset Xf x_prev_next i x_p u_p) :
+    IsUpperPlanFeasible A B C K Oset M N modes Z Iset Xf x_curr i x_p u_p := by
+  rcases hopen with ⟨hx0, hdyn, hX, hU, hY, hI, hXf⟩
+  refine ⟨?_, hdyn, hX, hU, hY, hI, hXf⟩
+  simpa [hx0] using hcontract
 
 end UpperPlanner
 

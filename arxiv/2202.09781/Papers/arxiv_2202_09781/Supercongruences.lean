@@ -18,7 +18,7 @@ import PaperLib.RingTheory.HabiroRing.Cyclotomic
 /-!
 # Cyclotomic $q$-Supercongruences for Andrews–Baxter $q$-Trinomial Coefficients
 Formalization of Sections 1 and 2 of Yifan Chen, Chang Xu, and Xiaoxia Wang, *"Some new results
-about $q$-trinomial coefficients"* (`arXiv:2202.09781v1`), proving cyclotomic $q$-supercongruences
+about $q$-trinomial coefficients"* (`arXiv:2202.09781v2`), proving cyclotomic $q$-supercongruences
 modulo $\Phi_n(q)^2$ for $\binom{an}{an - n}_q$ and $\binom{an}{an - 2n}_q$ and their $a = 1, 2$
 specializations under standard Lean axioms.
 ## Main declarations
@@ -36,7 +36,7 @@ specializations under standard Lean axioms.
   `eq4_liu_qTrinom_two_mul`, `thm3_qTrinom_mod_cyclotomic_sq`,
   `thm8_qTrinom_two_mul_zero`: Section 2 splits, $\Phi_n(q)^2$ supercongruences, and corollaries.
 ## Source correspondence
-`main.tex` (`arXiv:2202.09781v1`), Section 1 (Eqs. (1.2)–(1.4), Theorems 1.1–1.3 / Eqs. (1.5)–(1.7))
+`main.tex` (`arXiv:2202.09781v2`), Section 1 (Eqs. (1.2)–(1.4), Theorems 1.1–1.3 / Eqs. (1.5)–(1.7))
 and Section 2 (Lemmas 2.1–2.2, Eqs. (2.1)–(2.10)).
 -/
 

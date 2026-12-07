@@ -1,5 +1,7 @@
 # Optimal Strategies for the Game of Protecting a Plane in 3-D
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eloy Garcia, Isaac Weintraub, David W. Casbeer, and Meir Pachter, *"Optimal Strategies for the Game of Protecting a Plane in 3-D"* (`arXiv:2202.01826v1`).
 
 ## Formalization Notes

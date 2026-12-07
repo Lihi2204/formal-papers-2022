@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Salez, "Universality of cutoff for
-   exclusion with reservoirs", arXiv:2201.03463 (v1), https://arxiv.org/abs/2201.03463, DOI:
+   exclusion with reservoirs", arXiv:2201.03463 (v2), https://arxiv.org/abs/2201.03463, DOI:
    https://doi.org/10.1214/22-aop1600. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 Formalizes the mixing-time bounds, five-metric cutoff theorems, and explicit `O(n²)` hypercube and
 hybrid-grid asymptotics of Section 1.3 (Corollary 9 `\label{co:ex}`, `lines 362–385`) of Justin
-Salez, *Universality of cutoff for exclusion with reservoirs* (`arXiv:2201.03463v1`,
+Salez, *Universality of cutoff for exclusion with reservoirs* (`arXiv:2201.03463v2`,
 `draft.tex`):
 
 1. **Dimension-uniform two-sided mixing-time bounds and five-metric cutoff (`lines 362–379`)**:
@@ -62,7 +62,7 @@ Salez, *Universality of cutoff for exclusion with reservoirs* (`arXiv:2201.03463
 
 ## Source correspondence
 
-- `draft.tex` (`arXiv:2201.03463v1`):
+- `draft.tex` (`arXiv:2201.03463v2`):
   - Section 1.3 (`lines 362–379`, Corollary 9 `\label{co:ex}`):
     `le_exclMixTime_hybridBoxNetwork`, `exclMixTime_hybridBoxNetwork_le`,
     `hasContinuousCutoff_exclMaxTvDist_hybridBoxNetwork`,

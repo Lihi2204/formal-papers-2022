@@ -1,5 +1,7 @@
 # Multi-Model Federated Learning with Provable Guarantees (`arXiv:2207.04330v6`)
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Neelkamal Bhuyan, Sharayu Moharir, and Gauri Joshi, *"Multi-Model Federated Learning with Provable Guarantees"* (`arXiv:2207.04330v6`, `samplepaper.tex`), verified by the Lean 4 kernel under standard Lean axioms.
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlo Janna, Andrea Franceschini,
    Jacob B. Schroder, and Luke Olson, "Parallel Energy-Minimization Prolongation for Algebraic
-   Multigrid", arXiv:2208.02995, https://arxiv.org/abs/2208.02995 (SIAM J. Sci. Comput.,
+   Multigrid", arXiv:2208.02995v1, https://arxiv.org/abs/2208.02995v1 (SIAM J. Sci. Comput.,
    2023-09-26, DOI: https://doi.org/10.1137/22m1513794). Original paper copyright (c) 2022-2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,9 +19,9 @@ public import Papers.arxiv_2208_02995.ConstrainedMinimization
 
 Companion module to `Papers.«arxiv-2208.02995».ClassicalAMG` and
 `Papers.«arxiv-2208.02995».ConstrainedMinimization` completing Section 2 (`AMG_General.tex:13-86`)
-and Section 3.0 (`EMIN.tex:122-149`) of `arXiv:2208.02995`:
+and Section 3.0 (`EMIN.tex:122-149`) of `arXiv:2208.02995v1`:
 
-1. **Arbitrary `Finset V` C-F partition (`AMG_General.tex:13-25`, `\eqref{CFspl}`)**:
+1. **Arbitrary `Finset V` C-F partition (`AMG_General.tex:13-25`, Eq. (2.1))**:
    given any finite unknown index set `V` and coarse subset `C_set : Finset V`, constructs the
    F-first, C-second reindexing equivalence
    `cfOrderingEquiv C_set : {v : V // v ∉ C_set} ⊕ {v : V // v ∈ C_set} ≃ V` and proves that
@@ -31,7 +31,7 @@ and Section 3.0 (`EMIN.tex:122-149`) of `arXiv:2208.02995`:
    specializes `falgoutVassilevski_twoGrid_ideal_optimal_scalar` to the exact operator-norm
    metric `X = ‖A.toEuclideanLin.toContinuousLinearMap‖ • 1`
    (`falgoutVassilevski_twoGrid_ideal_optimal_opNorm`).
-3. **Two-grid symmetrized error-propagation optimality (`AMG_General.tex:74-86`, `\eqref{popt}`)**:
+3. **Two-grid symmetrized error-propagation optimality (`AMG_General.tex:74-86`, Eq. (2.4))**:
    defines the symmetrized smoother `symmRelaxationMat A M = M * (M + Mᵀ - A)⁻¹ * Mᵀ` and the
    coarse-grid error operator `twoGridCoarseError A P = 1 - P (Pᵀ A P)⁻¹ Pᵀ A`, and proves
    that `span P = range(v_0, ..., v_{n_c - 1})` achieves the exact two-grid approximation
@@ -65,14 +65,14 @@ and Section 3.0 (`EMIN.tex:122-149`) of `arXiv:2208.02995`:
 - `Papers.«arxiv-2208.02995».twoGridConvergence_fin_two_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02995
 
 open Matrix
 open scoped InnerProductSpace
 
-/-! ### 1. Arbitrary `Finset V` C-F Partition Bridge (`\eqref{CFspl}`) -/
+/-! ### 1. Arbitrary `Finset V` C-F Partition Bridge (Eq. (2.1)) -/
 
 section ArbitraryCFPartition
 
@@ -97,15 +97,15 @@ theorem cfOrderingEquiv_def [DecidableEq V] (C_set : Finset V) :
       { toFun := Sum.elim Subtype.val Subtype.val
         invFun := fun v ↦ if hv : v ∈ C_set then Sum.inr ⟨v, hv⟩ else Sum.inl ⟨v, hv⟩
         left_inv := fun x ↦ by rcases x with ⟨v, hv⟩ | ⟨v, hv⟩ <;> simp [hv]
-        right_inv := fun v ↦ by by_cases hv : v ∈ C_set <;> simp [hv] } := rfl
+        right_inv := fun v ↦ by by_cases hv : v ∈ C_set <;> simp [hv] } := by rfl
 
 @[simp, grind =] theorem cfOrderingEquiv_apply_inl [DecidableEq V] (C_set : Finset V)
     (f : {v : V // v ∉ C_set}) :
-    cfOrderingEquiv C_set (Sum.inl f) = f.1 := rfl
+    cfOrderingEquiv C_set (Sum.inl f) = f.1 := by rfl
 
 @[simp, grind =] theorem cfOrderingEquiv_apply_inr [DecidableEq V] (C_set : Finset V)
     (c : {v : V // v ∈ C_set}) :
-    cfOrderingEquiv C_set (Sum.inr c) = c.1 := rfl
+    cfOrderingEquiv C_set (Sum.inr c) = c.1 := by rfl
 
 /-- C-F block matrix induced by `A : Matrix V V R` and coarse point subset `C_set : Finset V`. -/
 def cfBlockMatrixOfSubset (A : Matrix V V R) (C_set : Finset V) :
@@ -121,10 +121,10 @@ theorem cfBlockMatrixOfSubset_def (A : Matrix V V R) (C_set : Finset V) :
       cfBlockMatrix
         (A.submatrix Subtype.val Subtype.val)
         (A.submatrix Subtype.val Subtype.val)
-        (A.submatrix Subtype.val Subtype.val) := rfl
+        (A.submatrix Subtype.val Subtype.val) := by rfl
 
 /-- Reindexing a symmetric matrix `A : Matrix V V R` by `cfOrderingEquiv C_set` yields
-`cfBlockMatrixOfSubset A C_set` (`\eqref{CFspl}`). -/
+`cfBlockMatrixOfSubset A C_set` (Eq. (2.1)). -/
 theorem submatrix_cfOrderingEquiv_eq_cfBlockMatrix [DecidableEq V] {A : Matrix V V R}
     (hA : A.IsSymm) (C_set : Finset V) :
     A.submatrix (cfOrderingEquiv C_set) (cfOrderingEquiv C_set) =
@@ -190,7 +190,7 @@ theorem falgoutVassilevski_twoGrid_ideal_optimal_opNorm {A_ff : Matrix F F ℝ}
 
 end FalgoutVassilevskiOpNorm
 
-/-! ### 3. Two-Grid Error Operator Optimality (`\eqref{popt}`, Brannick et al. / Xu–Zikatanov) -/
+/-! ### 3. Two-Grid Error Operator Optimality (Eq. (2.4), Brannick et al. / Xu–Zikatanov) -/
 
 section TwoGridErrorOperator
 
@@ -203,7 +203,7 @@ noncomputable def symmRelaxationMat (A M : Matrix I I ℝ) : Matrix I I ℝ :=
   M * (M + Mᵀ - A)⁻¹ * Mᵀ
 
 theorem symmRelaxationMat_def (A M : Matrix I I ℝ) :
-    symmRelaxationMat A M = M * (M + Mᵀ - A)⁻¹ * Mᵀ := rfl
+    symmRelaxationMat A M = M * (M + Mᵀ - A)⁻¹ * Mᵀ := by rfl
 
 /-- For Jacobi relaxation `M = diagonal A.diag`, `symmRelaxationMat A M` simplifies to
 `M * (2 • M - A)⁻¹ * M`. -/
@@ -224,7 +224,7 @@ theorem twoGridCoarseError_def {C : Type*} [Fintype C] [DecidableEq C]
   rw [twoGridCoarseError, Matrix.amgErrorPropagation_def, Matrix.amgCoarseCorrection_def,
     Matrix.amgCoarseMatrix_def]
 
-/-- **Optimal two-grid error-operator bound (`\eqref{popt}`)**: when
+/-- **Optimal two-grid error-operator bound (Eq. (2.4))**: when
 `span P = range(v_0, ..., v_{n_c - 1})` for the lowest `n_c` generalized eigenmodes of
 `A x = λ M_tilde x`, `twoGridCoarseError A P = 1 - P (Pᵀ A P)⁻¹ Pᵀ A` satisfies the sharp two-grid
 energy bound `‖twoGridCoarseError A P *ᵥ x‖_{M_tilde}^2 ≤ (1 / μ_{n_c}) * ‖x‖_A^2`. -/
@@ -240,7 +240,7 @@ theorem twoGridErrorOp_optimal_le {C : Type*} [Fintype C] [DecidableEq C]
           (genEigenvalue hM hA ⟨Fintype.card C, hlt⟩)⁻¹ * (x ⬝ᵥ (A *ᵥ x)) :=
   twoGrid_approx_le_of_range_eq hM hA hlt P hrange
 
-/-- **Minimax optimality converse (`\eqref{popt}`)**: for any `P : Matrix I C ℝ` with
+/-- **Minimax optimality converse (Eq. (2.4))**: for any `P : Matrix I C ℝ` with
 `Fintype.card C < Fintype.card I`, there exists `e ≠ 0` whose best `M_tilde`-norm approximation
 error from `range P` (and `twoGridCoarseError A P *ᵥ e` when `P.mulVec` is injective) is at least
 `(1 / μ_{n_c}) * (e ⬝ᵥ (A *ᵥ e))`. -/
@@ -287,7 +287,7 @@ private lemma quad_pythagorean {α : Type*} [Fintype α] {K : Matrix α α ℝ} 
     hsym, hwStar, dotProduct_comm f wStar, dotProduct_comm f (w - wStar)]
   ring
 
-/-- **Columnwise energy quadratic identity (`\eqref{mincol}`)**: for any column `c : C` and vector
+/-- **Columnwise energy quadratic identity (Eq. (3.9))**: for any column `c : C` and vector
 `w_c : {i : F // (i, c) ∈ pat} → ℝ`, expanding `W` by `0` off `pat` gives
 `p_cᵀ A p_c = w_cᵀ A(I_c, I_c) w_c + 2 * A_fc(I_c, c)ᵀ w_c + A_cc c c`. -/
 theorem colEnergy_eq (A_ff : Matrix F F ℝ) (A_fc : Matrix F C ℝ) (A_cc : Matrix C C ℝ)
@@ -355,7 +355,7 @@ theorem colEnergy_eq (A_ff : Matrix F F ℝ) (A_fc : Matrix F C ℝ) (A_cc : Mat
   rw [hblock, h1, h2, h3, h4]
   ring
 
-/-- **Columnwise energy `IsLeast` equivalence (`\eqref{mincol}` ↔ `\eqref{minblk}`)**: when
+/-- **Columnwise energy `IsLeast` equivalence (Eq. (3.9) ↔ Eq. (3.10))**: when
 `A_ff.PosDef`, `w_c` minimizes the column energy `p_cᵀ A p_c` over all vectors supported in
 `colSupport pat c` if and only if `localEnergyBlock A_ff pat c *ᵥ w_c = -A_fc(I_c, c)`. -/
 theorem isLeast_colEnergy_iff {A_ff : Matrix F F ℝ} (hff : A_ff.PosDef)
@@ -400,7 +400,7 @@ theorem isLeast_colEnergy_iff {A_ff : Matrix F F ℝ} (hff : A_ff.PosDef)
       simpa using hKc.posSemidef.dotProduct_mulVec_nonneg (w' - w_c)
     linarith
 
-/-- **Trace-to-column decomposition (`\eqref{trace}` = `\sum_{c \in C} p_c^T A p_c`)**: for any
+/-- **Trace-to-column decomposition (Eq. (3.2) = `\sum_{c \in C} p_c^T A p_c`)**: for any
 `W ∈ Matrix.sparsitySubmodule ℝ (pat : Set (F × C))`,
 `((prolongationMat W)ᵀ * A * prolongationMat W).trace = ∑ c : C, colEnergy c (fun i ↦ W i.1 c)`. -/
 theorem energyTrace_decompose_cols (A_ff : Matrix F F ℝ) (A_fc : Matrix F C ℝ)
@@ -453,11 +453,11 @@ theorem energyTrace_decompose_cols (A_ff : Matrix F F ℝ) (A_fc : Matrix F C �
         (-A_fc p.2.1 p.1) * W p.2.1 p.1)
       (fun _ ↦ rfl), Fintype.sum_sigma]
     rfl
-  have h3 : A_cc.trace = ∑ c : C, A_cc c c := rfl
+  have h3 : A_cc.trace = ∑ c : C, A_cc c c := by rfl
   rw [h1, h2, h3]
 
 /-- **Unconstrained trace-to-block-diagonal equivalence
-(`\eqref{trace}` ↔ `\eqref{minblk}` ↔ `\eqref{11blk}`)**:
+(Eq. (3.2) ↔ Eq. (3.10) ↔ Eq. (3.11))**:
 when `A_ff.PosDef` and `W ∈ Matrix.sparsitySubmodule ℝ (pat : Set (F × C))`, the following are
 equivalent:
 1. `W` minimizes `((prolongationMat W')ᵀ * A * prolongationMat W').trace` over
@@ -613,7 +613,7 @@ theorem twoGridConvergence_fin_two_witness :
         (Matrix.sparsitySubmodule ℝ
           (pat : Set ({v : Fin 4 // v ∉ C_set} × {v : Fin 4 // v ∈ C_set})) : Set _))
       (((prolongationMat WStar)ᵀ * A_cf * prolongationMat WStar).trace) := by
-    have hcf_eq : A_cf = Matrix.fromBlocks A_ff A_fc A_fcᵀ A_cc := rfl
+    have hcf_eq : A_cf = Matrix.fromBlocks A_ff A_fc A_fcᵀ A_cc := by rfl
     rw [hcf_eq]
     exact (htfae.out 1 2).mpr hcol
   exact ⟨hA, hAcf, submatrix_cfOrderingEquiv_eq_cfBlockMatrix hSymm C_set, hopNorm,

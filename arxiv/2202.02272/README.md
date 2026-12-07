@@ -1,7 +1,9 @@
-# Multi-Model Ensemble Kalman Filter (`arXiv:2202.02272v1`)
+# Multi-Model Ensemble Kalman Filter (`arXiv:2202.02272v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory in Eviatar Bach and Michael Ghil, *A multi-model
-ensemble Kalman filter for data assimilation and forecasting*, `arXiv:2202.02272v1`, compiled from
+ensemble Kalman filter for data assimilation and forecasting*, `arXiv:2202.02272v2`, compiled from
 `mmda_arxiv_final.tex`.
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ ensemble Kalman filter for data assimilation and forecasting*, `arXiv:2202.02272
 - **Title**: *A multi-model ensemble Kalman filter for data assimilation and forecasting*
 - **Author(s)**: Eviatar Bach, Michael Ghil
 - **Copyright**: Copyright © 2022 Eviatar Bach, Michael Ghil (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.02272 (`arXiv:2202.02272v1`); DOI: https://doi.org/10.1029/2022MS003123; Journal of Advances in Modeling Earth Systems, 15(1), 2023, e2022MS003123
+- **Source**: https://arxiv.org/abs/2202.02272 (`arXiv:2202.02272v2`); DOI: https://doi.org/10.1029/2022MS003123; Journal of Advances in Modeling Earth Systems, 15(1), 2023, e2022MS003123
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -151,14 +153,14 @@ ensemble Kalman filter for data assimilation and forecasting*, `arXiv:2202.02272
 ## Formalization Notes
 
 This section documents mathematical discrepancies identified between the compiled LaTeX source
-`mmda_arxiv_final.tex` (`arXiv:2202.02272v1`) and the formalized
+`mmda_arxiv_final.tex` (`arXiv:2202.02272v2`) and the formalized
 statements in `Papers/arxiv_2202_02272/`. Each item records a compiling Lean 4 counterexample on
 genuine carriers satisfying all standing assumptions of the paper, together with the verified repair
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Missing transpose in iterative observation-assimilation gain (Section 1.2.2, Eq. (10a))
 
-- **Source location**: `mmda_arxiv_final.tex:242`, Eq. (10a) (`arXiv:2202.02272v1`, Section 1.2.2).
+- **Source location**: `mmda_arxiv_final.tex:242`, Eq. (10a) (`arXiv:2202.02272v2`, Section 1.2.2).
 - **Discrepancy**: The compiled equation writes
   $$\mathbf{K} = \mathbf{P}_{1:M}^{\text{f}'}\mathbf{H}\left(\mathbf{H}\mathbf{P}_{1:M}^{\text{f}'}\mathbf{H}^T + \mathbf{R}\right)^\dagger,$$
   omitting the transpose on the first $\mathbf{H}$ factor (compare with the model-assimilation gain
@@ -182,7 +184,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Reversed factor order in model observation operator (Section 2.1.2, Eq. (15))
 
-- **Source location**: `mmda_arxiv_final.tex:315`, Eq. (15) (`arXiv:2202.02272v1`, Section 2.1.2).
+- **Source location**: `mmda_arxiv_final.tex:315`, Eq. (15) (`arXiv:2202.02272v2`, Section 2.1.2).
 - **Discrepancy**: For an injective mapping $\mathbf{G}_m : \mathbb{R}^{n_{m_r}} \to \mathbb{R}^{n_m}$
   and reference observation operator $\mathbf{H} : \mathbb{R}^{n_{m_r}} \to \mathbb{R}^p$, the text
   states that $\mathbf{H}_m : \mathbb{R}^{n_m} \to \mathbb{R}^p$ is given by
@@ -211,7 +213,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ### 3. Multivariate non-positivity of optimal fusion weights $\mathbf{A}_\ell \mathbf{G}_\ell$ (Appendix A post-proof remark)
 
 - **Source location**: `mmda_arxiv_final.tex:1027`, remark
-  immediately following the proof of Theorem 1 in Appendix A (`arXiv:2202.02272v1`).
+  immediately following the proof of Theorem 1 in Appendix A (`arXiv:2202.02272v2`).
 - **Discrepancy**: After proving the optimal matrix weight formula in Appendix A, Theorem 1,
   $$\mathbf{A}_\ell = \left(\sum_{\ell'=1}^L \mathbf{G}_{\ell'}^T \mathbf{P}_{\ell'}^{-1} \mathbf{G}_{\ell'}\right)^{-1} \mathbf{G}_\ell^T \mathbf{P}_\ell^{-1},$$
   the remark states: *"Note that the $\mathbf{A}_\ell \mathbf{G}_\ell$ are positive semidefinite matrices."*

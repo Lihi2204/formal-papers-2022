@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anilkumar Parsi, Andrea Iannelli, and Roy S. Smith, "Scalable tube model predictive control of
-uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v1),
+uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v3),
 https://arxiv.org/abs/2204.02134. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,10 +16,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Online Constraint Reformulations (`arXiv:2204.02134v1`)
+# Online Constraint Reformulations (`arXiv:2204.02134v3`)
 
 Formalization of Section 3.2 (and Appendix A.1–A.2) of *Scalable tube model predictive control of
-uncertain linear systems using ellipsoidal sets* (`arXiv:2204.02134v1`):
+uncertain linear systems using ellipsoidal sets* (`arXiv:2204.02134v3`):
 
 1. **Initial state second-order cone constraint (`\eqref{eq:InitCond}`)**:
    `Papers.«arxiv-2204.02134».initCondConstraint` and its equivalence with initial state

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Refik Mansuroglu, Hanno Sahlmann, "No
-   invariant perfect qubit codes", arXiv:2210.02483 (v1), https://arxiv.org/abs/2210.02483, DOI:
+   invariant perfect qubit codes", arXiv:2210.02483 (v2), https://arxiv.org/abs/2210.02483, DOI:
    https://doi.org/10.1007/JHEP02(2023)062. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 This module formalizes the qubit bridge-state calculus and master-equation characterization of
 `SU(2)`-invariant perfect tensors from Section 4 (`Chapters/sufficient_cond.tex`, lines 1–68) and
 Appendix B (`Chapters/thetaNet.tex`, lines 64–110, and `Chapters/master_eq.tex`, lines 1–43) of
-Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under standard Lean axioms.
+Mansuroglu and Sahlmann (`arXiv:2210.02483v2`) under standard Lean axioms.
 
 Throughout, `d : ℕ` denotes twice the coupled `SU(2)` spin quantum number (`d = 2j`), while
 `m₁ + 1` and `m₂ + 1` denote the numbers of input and output spin-`1/2` legs across a bipartition.
@@ -85,7 +85,7 @@ Throughout, `d : ℕ` denotes twice the coupled `SU(2)` spin quantum number (`d 
 
 ## Formalization Notes
 
-* In Remark B.7 (`Chapters/master_eq.tex`, lines 32–43 of `arXiv:2210.02483v1`), the illustrative
+* In Remark B.7 (`Chapters/master_eq.tex`, lines 32–43 of `arXiv:2210.02483v2`), the illustrative
   list of intermediate spin pairs `(j, k)` for a 5-valent spin-`1` `SU(2)`-invariant tensor includes
   `(0, 2)` and states that there are seven coefficients. At the central trivalent vertex coupling
   `(j, 1, k)`, Clebsch–Gordan selection (`|j - k| ≤ 1 ≤ j + k`) excludes `(0, 2)` just as it
@@ -1317,7 +1317,7 @@ theorem fiveValentSpinOnePairs_eq :
   decide
 
 /-- The number of admissible intermediate spin pairs for a 5-valent spin-`1` bridge coupling is `6`
-(correcting the illustrative count of `7` in Remark B.7 of `arXiv:2210.02483v1`). -/
+(correcting the illustrative count of `7` in Remark B.7 of `arXiv:2210.02483v2`). -/
 @[simp]
 theorem card_fiveValentSpinOnePairs : fiveValentSpinOnePairs.card = 6 := by
   decide

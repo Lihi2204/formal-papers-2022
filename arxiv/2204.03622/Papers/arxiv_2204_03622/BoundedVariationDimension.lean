@@ -67,7 +67,7 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 539–609):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped ENNReal NNReal Topology
@@ -81,7 +81,7 @@ section BoundedVariationSpace
 /-- Real-valued total variation `V(g, [a, b]) := (eVariationOn g (Set.Icc a b)).toReal` of
 `g : ℝ → ℂ` over `Set.Icc a b` (taking value `0` when the extended variation is `⊤`, so
 quantitative bounds guard `g` with `BoundedVariationOn g (Set.Icc a b)`). -/
-noncomputable def totalVariationIcc (a b : ℝ) (g : ℝ → ℂ) : ℝ :=
+@[expose] noncomputable def totalVariationIcc (a b : ℝ) (g : ℝ → ℂ) : ℝ :=
   (eVariationOn g (Icc a b)).toReal
 theorem totalVariationIcc_def (a b : ℝ) (g : ℝ → ℂ) :
     totalVariationIcc a b g = (eVariationOn g (Icc a b)).toReal := rfl
@@ -96,7 +96,7 @@ theorem norm_sub_le_totalVariationIcc {a b : ℝ} {g : ℝ → ℂ} (hg : Bounde
     {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) : ‖g s - g t‖ ≤ totalVariationIcc a b g := by
   rw [← dist_eq_norm, totalVariationIcc_def]; exact hg.dist_le hs ht
 /-- Bounded-variation norm `‖g‖_{BV} := ‖g a‖ + V(g, [a, b])` of `g : ℝ → ℂ` on `Set.Icc a b`. -/
-noncomputable def bvNormIcc (a b : ℝ) (g : ℝ → ℂ) : ℝ := ‖g a‖ + totalVariationIcc a b g
+@[expose] noncomputable def bvNormIcc (a b : ℝ) (g : ℝ → ℂ) : ℝ := ‖g a‖ + totalVariationIcc a b g
 theorem bvNormIcc_def (a b : ℝ) (g : ℝ → ℂ) : bvNormIcc a b g = ‖g a‖ + totalVariationIcc a b g :=
   rfl
 /-- `bvNormIcc a b g` is always nonnegative. -/
@@ -142,7 +142,7 @@ instance instFunLike : DFunLike (BVFunctionIcc a b) (Icc a b) (fun _ ↦ ℂ) wh
 theorem boundedVariationOn (g : BVFunctionIcc a b) : BoundedVariationOn g univ :=
   g.boundedVariationOn'
 /-- Real-valued total variation `(eVariationOn g Set.univ).toReal` of `g : BVFunctionIcc a b`. -/
-noncomputable def variation (g : BVFunctionIcc a b) : ℝ := (eVariationOn g univ).toReal
+@[expose] noncomputable def variation (g : BVFunctionIcc a b) : ℝ := (eVariationOn g univ).toReal
 theorem variation_def (g : BVFunctionIcc a b) : g.variation = (eVariationOn g univ).toReal := rfl
 /-- `g.variation` is always nonnegative. -/
 theorem variation_nonneg (g : BVFunctionIcc a b) : 0 ≤ g.variation := ENNReal.toReal_nonneg
@@ -158,7 +158,7 @@ theorem eVariationOn_domRestrict_eq (a b : ℝ) (g : ℝ → ℂ) :
   rw [show (Icc a b).domRestrict g = g ∘ (Subtype.val : Icc a b → ℝ) from rfl,
     eVariationOn.comp_eq_of_monotoneOn g Subtype.val (fun _ _ _ _ h ↦ h), Subtype.coe_image_univ]
 /-- Restricts `g : ℝ → ℂ` with `BoundedVariationOn g (Set.Icc a b)` to `BVFunctionIcc a b`. -/
-noncomputable def ofFunction (g : ℝ → ℂ) (hg : BoundedVariationOn g (Icc a b)) :
+@[expose] noncomputable def ofFunction (g : ℝ → ℂ) (hg : BoundedVariationOn g (Icc a b)) :
     BVFunctionIcc a b :=
   ⟨(Icc a b).domRestrict g, by rw [BoundedVariationOn, eVariationOn_domRestrict_eq]; exact hg⟩
 @[simp, grind =] theorem ofFunction_apply (g : ℝ → ℂ) (hg : BoundedVariationOn g (Icc a b))
@@ -473,7 +473,7 @@ section AlphaBVNorm
 
 /-- Maximum scaling bounded-variation norm `‖α‖_{BV} := max_{k ∈ Fin M} ‖α_k‖_{BV}` over
 `[x₀, x_M]`. -/
-noncomputable def alphaBVNorm {M : ℕ} (x : Fin (M + 1) → ℝ) (α : Fin M → ℝ → ℂ) : ℝ :=
+@[expose] noncomputable def alphaBVNorm {M : ℕ} (x : Fin (M + 1) → ℝ) (α : Fin M → ℝ → ℂ) : ℝ :=
   ↑(Finset.univ.sup fun k : Fin M ↦ Real.toNNReal (bvNormIcc (x 0) (x (Fin.last M)) (α k)))
 theorem alphaBVNorm_def {M : ℕ} (x : Fin (M + 1) → ℝ) (α : Fin M → ℝ → ℂ) :
     alphaBVNorm x α = ↑(Finset.univ.sup fun k : Fin M ↦

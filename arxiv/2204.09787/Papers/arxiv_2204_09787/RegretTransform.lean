@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qi Cai, Zhuoran Yang, Zhaoran Wang,
    "Reinforcement Learning from Partial Observation: Linear Function Approximation with Provable
-   Sample Efficiency", arXiv:2204.09787 (v1), https://arxiv.org/abs/2204.09787. Original paper
+   Sample Efficiency", arXiv:2204.09787 (v2), https://arxiv.org/abs/2204.09787. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Regret Transformation Lemma (Lemma F.5)
 
 This module formalizes Lemma F.5 (`appendix.tex:1696-1833`) from Cai, Yang,
-and Wang (`arXiv:2204.09787v1`), bounding the mixing-policy expectation of the state-dependent
+and Wang (`arXiv:2204.09787v2`), bounding the mixing-policy expectation of the state-dependent
 Bellman error $e_h(\mathbf{s}_{h-1})$ by the $L^1$ estimating-equation discrepancy of
 $\mathbb{V}^\theta_{h, a'}$ summed over action pairs $(a, a') \in \mathcal{A}^2$, under standard
 Lean axioms.

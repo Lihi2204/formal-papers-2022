@@ -1,5 +1,7 @@
 # Triangle Counting Through Cover-Edges (`arXiv:2210.00389`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all compiled mathematical definitions, lemmas, theorems, algorithms, and analytic cost bounds in *"Triangle Counting Through Cover-Edges"* (`arXiv:2210.00389`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of all compiled mathematical definitions, lemma
 - **Title**: *Triangle Counting Through Cover-Edges*
 - **Author(s)**: David A. Bader, Fuhuan Li, Anya Ganeshan, Ahmet Gundogdu, Jason Lew, Oliver Alvarado Rodriguez, Zhihui Du
 - **Copyright**: Copyright © 2022 David A. Bader, Fuhuan Li, Anya Ganeshan, Ahmet Gundogdu, Jason Lew, Oliver Alvarado Rodriguez, Zhihui Du (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.00389 (`arXiv:2210.00389`)
+- **Source**: https://arxiv.org/abs/2210.00389 (`arXiv:2210.00389v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: Apache License 2.0 (Apache-2.0) (https://www.apache.org/licenses/LICENSE-2.0)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

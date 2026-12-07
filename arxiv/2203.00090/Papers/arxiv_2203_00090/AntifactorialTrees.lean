@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Damnjanović,
-   "Assigned rational functions of a rooted tree", arXiv:2203.00090 (v1),
+   "Assigned rational functions of a rooted tree", arXiv:2203.00090 (v2),
    https://arxiv.org/abs/2203.00090 (Appl. Math. Comput. Sci. 7 (2023) 1-16).
    Original paper copyright (c) 2022 the author, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -19,7 +19,7 @@ import TauCeti.RingTheory.Polynomial.Hermite.Derivative
 # Spectral Properties of Anti-Factorial Trees
 
 Formalizes Subsection 3.3 and the anti-factorial tree definition
-from `main.tex` (`arXiv:2203.00090v1`): the anti-factorial trees
+from `main.tex` (`arXiv:2203.00090v2`): the anti-factorial trees
 $\mathcal{A}_k$, their level cardinalities and Rojo–Soto multiplicity exponents, realization of the
 balanced-tree recurrence polynomials via probabilists' Hermite polynomials `Polynomial.hermite`,
 the Hermite characteristic polynomial factorization, the distinct real eigenvalue characterization,
@@ -55,7 +55,7 @@ and concrete low-order witnesses.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2203.00090v1`):
+Corresponds to `main.tex` (`arXiv:2203.00090v2`):
 - Section 1 (lines 84–88), definition of $\mathcal{A}_k$: `antifactorialBranching`,
   `antifactorialTree`, `antifactorialTree_isTree`, `antifactorialTree_isBalancedTree`.
 - Subsection 3.3 (, lines 891–912), Hermite recurrence Eq.

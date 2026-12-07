@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 # Heading-Only Iterative IOD Scheme (`arXiv:2210.10120`, Section 3.2.2)
 
 Formalizes Section 3.2.2 (*"Developing the Iterative Scheme"*, Equations 33–42b) of John A.
-Christian, *"Initial Orbit Determination from Only Heading Measurements"* (`arXiv:2210.10120v1`):
+Christian, *"Initial Orbit Determination from Only Heading Measurements"* (`arXiv:2210.10120v2`):
 
 1. **Low-eccentricity regularization and numeric eccentric anomaly (Equations 33–34)**:
    - `paramCenterPrime`, `defaultRefDir`, `regularizedRefDir`: Equation (33) defining the reference

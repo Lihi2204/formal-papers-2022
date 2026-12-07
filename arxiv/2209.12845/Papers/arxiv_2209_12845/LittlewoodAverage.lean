@@ -26,9 +26,9 @@ import TauCeti.Analysis.Contour.Residue.LogDeriv
 import TauCeti.NumberTheory.LSeries.RiemannZeta.LogDerivNearOne
 
 /-!
-# Smoothed Average of $\psi_k(u) - u^{k+1}/(k+1)$ (`Lemma \ref{Lemma6}`)
+# Smoothed Average of $\psi_k(u) - u^{k+1}/(k+1)$ (Lemma 7)
 
-This module formalizes `Lemma \ref{Lemma6}` (`main.tex:258–265`) of Lawrence C. Washington,
+This module formalizes Lemma 7 (`main.tex:258–265`) of Lawrence C. Washington,
 *"Sums of Powers of Primes II"* (`arXiv:2209.12845`), expressing the logarithmic-interval average
 $$\frac{1}{(e^{\delta} - e^{-\delta}) x} \int_{e^{-\delta} x}^{e^{\delta} x}
   \left(\psi_k(u) - \frac{u^{k+1}}{k+1}\right) du$$
@@ -49,12 +49,12 @@ constant-$s=0$-residue form for $-1 < k < 0$ (`exists_bound_smoothed_psiPow_sub_
   for $\psi_k(u) - u^{k+1}/(k+1)$ on $[e^{-\delta} x, e^{\delta} x]$ with remainder
   $O_k(x^{k + 1/2} + 1)$ for all $k > -1$.
 - `Papers.arxiv_2209_12845.lemma6_smoothed_psiPow`: uniform RH explicit average formula for
-  $\psi_k(u) - u^{k+1}/(k+1)$ on $[e^{-\delta} x, e^{\delta} x]$ (`Lemma \ref{Lemma6}`) for
+  $\psi_k(u) - u^{k+1}/(k+1)$ on $[e^{-\delta} x, e^{\delta} x]$ (Lemma 7) for
   $k \ge -1/2$.
 
 ## Source correspondence
 
-- `main.tex` (lines 258–265, `Lemma \ref{Lemma6}`):
+- `main.tex` (lines 258–265, Lemma 7):
   `lemma6_smoothed_psiPow`, `lemma6_smoothed_psiPow_general`,
   `exists_bound_smoothed_psiPow_sub_residue_const`.
 
@@ -71,7 +71,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 /-! ### 1. Elementary Exponential and Hyperbolic Bounds on `(0, 1/2]` -/
 
@@ -861,7 +861,7 @@ private lemma abs_residueTerm_diff_div_le_general {k : ℝ} (hk : -1 < k) :
         have : 0 ≤ x ^ (k + 1 / 2 : ℝ) + 1 := by positivity
         nlinarith [abs_nonneg B₁]
 
-/-! ### 4. Proof of `Lemma \ref{Lemma6}` (`main.tex:258–265`) -/
+/-! ### 4. Proof of Lemma 7 (`main.tex:258–265`) -/
 
 private lemma one_le_upperHalfZetaZero_im (i : Complex.UpperHalfZetaZeroIdx) :
     1 ≤ (Complex.zetaZeroVal i.1).im := by
@@ -1427,7 +1427,7 @@ theorem lemma6_smoothed_psiPow_general (hRH : RiemannHypothesis) {k : ℝ} (hk :
   exact (htri _ _).trans
     ((add_le_add (hbd₁ hx hδ_lo hδ_hi) (hC_res hx hδ_lo hδ_hi)).trans (by nlinarith))
 
-/-- **Smoothed average formula for $\psi_k(u) - u^{k+1}/(k+1)$ (`Lemma \ref{Lemma6}`,
+/-- **Smoothed average formula for $\psi_k(u) - u^{k+1}/(k+1)$ (Lemma 7,
 `main.tex:258–265`)**: assuming the Riemann Hypothesis and $k \ge -1/2$, there exists a constant
 $C > 0$ depending only on $k$ such that uniformly for all $x \ge 4$ and
 $\frac{1}{2x} \le \delta \le \frac{1}{2}$,

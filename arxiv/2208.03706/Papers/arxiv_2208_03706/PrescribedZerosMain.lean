@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ $\mathbb{D}$ with prescribed separated $s$-Carleson zero sequences and $N_{q, s}
 analytic potentials $A$, $H^\infty_2$ pointwise growth comparisons, and concrete intended-domain
 non-vacuity benchmarks on the dyadic radial sequence $z_n = 1 - 2^{-(n+1)}$, proved in Lean with
 standard axioms for Guanlong Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius
-invariant function spaces"* (`arXiv:2208.03706v1`).
+invariant function spaces"* (`arXiv:2208.03706v2`).
 
 ## Main declarations
 - **Zero-sequence nontriviality & $Q_s$ / $N_{2, s}$ weight identities**:
@@ -52,7 +52,7 @@ invariant function spaces"* (`arXiv:2208.03706v1`).
   `exists_secondOrderODESolution_dyadicRadialSeq`.
 
 ## Source correspondence
-`main.tex` (`arXiv:2208.03706v1`), Section 4:
+`main.tex` (`arXiv:2208.03706v2`), Section 4:
 - Theorem F (`\label{JGranne}`, lines 666–668): `exists_secondOrderODESolution_qSpace`.
 - Theorem G (`\label{Ye}`, lines 683–685): `exists_secondOrderODESolution_of_one_lt`.
 - Proposition 4.1 verification for $X = F(p, p-2, s)$ (lines 703–716):

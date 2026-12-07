@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 Invariance of stability, semi-dissipativity, accretivity, hypocoercivity, and hypocoercivity index
 under conjugate transposition, unitary congruence, positive real scaling, and matrix inversion,
 plus the continuous-time Lyapunov matrix inequality characterization and concrete `2 × 2` examples
-from Subsection 2.1 of `arXiv:2204.13033v2`, proved under standard Lean axioms.
+from Subsection 2.1 of `arXiv:2204.13033v3`, proved under standard Lean axioms.
 - **Source correspondence**: `\label{sec:trafo}`, `\eqref{stable0:P}`–`\eqref{ODE:hatB}`,
   `\label{lemma:Inversion}`.
 - **Source discrepancies**: None. -/

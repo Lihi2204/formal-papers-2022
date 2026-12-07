@@ -18,7 +18,7 @@ public import Papers.arxiv_2206_14323.FresnelAsymptotics
 
 This module formalizes Section IV-A and the aperture-halving bandwidth
 scaling of Section V of Deshpande et al., *A wideband generalization of
-the near-field region for extremely large phased-arrays* (`arXiv:2206.14323v1`), covering:
+the near-field region for extremely large phased-arrays* (`arXiv:2206.14323v2`), covering:
 
 * the inverse normalized frequency relation
   $\bar{f} = -\frac{\gamma_1 \gamma_2}{\bar{L} \sin\theta}$ (Equation (11)) and
@@ -59,7 +59,7 @@ the near-field region for extremely large phased-arrays* (`arXiv:2206.14323v1`),
 
 ## Source correspondence
 
-* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v1`):
+* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v2`):
   - Section IV-A Equations (11)–(13) (`\label{eqn: bar f}`, `L750-776`):
     `fracBandwidth`, `normFreq_eq_neg_gamma1_mul_gamma2_div`,
     `abs_fracBandwidth_mul_normAperture_mul_sin_eq`, `abs_gamma1_mul_gamma2_le_worst`,

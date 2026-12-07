@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Mathlib.Topology.Sets.Opens
 # Open Covers and Pointed Open Covers
 
 Foundational carriers for open covers and pointed open covers of a topological space `X` from
-Section 2.2 of Aceti–Brazas (`arXiv:2208.06645v1`), avoiding universe-level bumps by bundling
+Section 2.2 of Aceti–Brazas (`arXiv:2208.06645v2`), avoiding universe-level bumps by bundling
 subsets of `TopologicalSpace.Opens X`. Empty open sets are permitted as members of an open cover so
 that continuous pullbacks `𝒰.comap f` and pairwise intersection covers `𝒰₁.inter 𝒰₂` are defined
 unconditionally.
@@ -40,7 +40,7 @@ unconditionally.
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 2.2, lines 241–243): open covers `O(X)`, refinement `𝒰 ≼ 𝒱`, pointed open covers
   `(𝒰, U₀) ∈ O(X, x₀)`, and pointed refinement `(𝒰, U₀) ≼ (𝒱, V₀)`.
 

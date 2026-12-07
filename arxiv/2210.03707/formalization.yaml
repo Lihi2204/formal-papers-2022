@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv-2210.03707"
-  description: "Lean 4 formalization of **John Man Shun Ma, Yuan Shyong Ooi, and Juncheol Pyo**, *\"Rigidity results for mean curvature flow graphical translators moving in non-graphical direction\"*, `arXiv:2210.03707` (*Proceedings of the American Mathematical Society*, 2023, DOI: `https://doi.org/10.1090/proc/16546`)."
+  description: "Lean 4 formalization of **John Man Shun Ma, Yuan Shyong Ooi, and Juncheol Pyo**, *\"Rigidity results for mean curvature flow graphical translators moving in non-graphical direction\"*, `arXiv:2210.03707v1` (submitted 2022-10-07; published in *Proceedings of the American Mathematical Society*, 2023, DOI: `https://doi.org/10.1090/proc/16546`)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,16 +14,19 @@ sources:
       - "John Man Shun Ma"
       - "Yuan Shyong Ooi"
       - "Juncheol Pyo"
-    id: "https://arxiv.org/abs/2210.03707"
+    id: "https://arxiv.org/abs/2210.03707v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2210.03707"
+    url: "https://arxiv.org/abs/2210.03707v1"
     source_category: "arxiv"
     arxiv: "2210.03707"
+    arxiv_version: "v1"
+    submitted_date: "2022-10-07"
+    doi: "10.1090/proc/16546"
     language: "en"
 
 related_formalizations:

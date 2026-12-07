@@ -72,20 +72,19 @@ scalarization, comparative statics in `ω`, `λ₁`, and `λ₂`, and joint inte
 ## Source correspondence
 
 Corresponds to `main.tex` Sections 3.2, 3.3, 4.1, and 4.2:
-- Robust objectives and Yu–Li auxiliary constraints:
-  through .
-- Two-step normalized deviation procedure:  and .
-- Sensitivity on `ω` and `λ₁, λ₂`: ,
-  , and .
-- Numerical example data and allocation witness:  and
-  .
+- Robust objectives and Yu–Li auxiliary constraints: Eqs. (18)–(22) (`main.tex:423-434`).
+- Two-step normalized deviation procedure: Section 3.3 and Eq. (43) (`main.tex:471-478`).
+- Sensitivity on `ω` and `λ₁, λ₂`: Section 4.1 (`main.tex:720-733`), Section 4.2
+  (`main.tex:737-748`), and Table 4 (`main.tex:752-775`).
+- Numerical example data and allocation witness: Table 2 (`main.tex:482-637`) and Table 3
+  (`main.tex:642-714`).
 
 ## Formalization Notes
 
 Recorded separately in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02926
 
@@ -109,7 +108,7 @@ lemma robustCostObj_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M) 
       ∑ s, P.Pr s * costScenario P u s +
         lam1 * ∑ s, P.Pr s * ((costScenario P u s - ∑ s', P.Pr s' * costScenario P u s') +
           2 * u.theta1 s) +
-        omega * expectedInfeasibility P u := rfl
+        omega * expectedInfeasibility P u := by rfl
 
 /-- Bridge expressing `robustCostObj` in terms of `linSolRobust` and `expectedInfeasibility`. -/
 theorem robustCostObj_eq_linSolRobust {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
@@ -150,7 +149,7 @@ lemma robustEmissionObj_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S
       ∑ s, P.Pr s * emissionScenario P u s +
         lam2 * ∑ s, P.Pr s *
           ((emissionScenario P u s - ∑ s', P.Pr s' * emissionScenario P u s') + 2 * u.theta2 s) +
-        omega * expectedInfeasibility P u := rfl
+        omega * expectedInfeasibility P u := by rfl
 
 /-- Bridge expressing `robustEmissionObj` in terms of `linSolRobust` and
 `expectedInfeasibility`. -/
@@ -192,10 +191,10 @@ lemma isCoreConstraintFeasible_def {I J T K S M : ℕ} [NeZero M]
     IsCoreConstraintFeasible P u =
       (IsDecisionNonneg u ∧ IsYuLiAux P.Pr (costScenario P u) u.theta1 ∧
         IsYuLiAux P.Pr (emissionScenario P u) u.theta2 ∧ IsCapFeasible P u ∧
-        IsPriceDetected P u ∧ IsInventoryBalanced P u) := rfl
+        IsPriceDetected P u ∧ IsInventoryBalanced P u) := by rfl
 
 /-- Logical characterization of `IsCoreConstraintFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma isCoreConstraintFeasible_iff {I J T K S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
     IsCoreConstraintFeasible P u ↔
@@ -243,10 +242,10 @@ def IsLiteralSupplyChainFeasible {I J T m S M : ℕ} [NeZero M]
 lemma isLiteralSupplyChainFeasible_def {I J T m S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T (m + 2) S M) (u : DecisionState I J T (m + 2) S) :
     IsLiteralSupplyChainFeasible P u =
-      (IsCoreConstraintFeasible P u ∧ IsLiteralTruckFeasible P u) := rfl
+      (IsCoreConstraintFeasible P u ∧ IsLiteralTruckFeasible P u) := by rfl
 
 /-- Logical characterization of `IsLiteralSupplyChainFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma isLiteralSupplyChainFeasible_iff {I J T m S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T (m + 2) S M) (u : DecisionState I J T (m + 2) S) :
     IsLiteralSupplyChainFeasible P u ↔
@@ -281,14 +280,15 @@ def IsAnchoredSupplyChainFeasible {I J T m S M : ℕ} [NeZero M]
 lemma isAnchoredSupplyChainFeasible_def {I J T m S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T (m + 1) S M) (st : AnchoredDecisionState I J T (m + 1) S) :
     IsAnchoredSupplyChainFeasible P st =
-      (IsCoreConstraintFeasible P st.base ∧ IsAnchoredTruckFeasible P st) := rfl
+      (IsCoreConstraintFeasible P st.base ∧ IsAnchoredTruckFeasible P st) := by rfl
 
 /-- Logical characterization of `IsAnchoredSupplyChainFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma isAnchoredSupplyChainFeasible_iff {I J T m S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T (m + 1) S M) (st : AnchoredDecisionState I J T (m + 1) S) :
     IsAnchoredSupplyChainFeasible P st ↔
-      IsCoreConstraintFeasible P st.base ∧ IsAnchoredTruckFeasible P st := Iff.rfl
+      IsCoreConstraintFeasible P st.base ∧ IsAnchoredTruckFeasible P st := by
+  rw [isAnchoredSupplyChainFeasible_def P st]
 
 /-- Core constraint feasibility extracted from `IsAnchoredSupplyChainFeasible`. -/
 theorem IsAnchoredSupplyChainFeasible.core {I J T m S M : ℕ} [NeZero M]
@@ -313,96 +313,104 @@ lemma withYuLiTheta_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     withYuLiTheta P u =
       { u with
         theta1 := yuLiOptTheta P.Pr (costScenario P u)
-        theta2 := yuLiOptTheta P.Pr (emissionScenario P u) } := rfl
+        theta2 := yuLiOptTheta P.Pr (emissionScenario P u) } := by rfl
 
 /-- `withYuLiTheta` preserves `x`. -/
 @[simp, grind =] lemma withYuLiTheta_x {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).x = u.x := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).x = u.x := by rfl
 
 /-- `withYuLiTheta` preserves `r`. -/
 @[simp, grind =] lemma withYuLiTheta_r {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).r = u.r := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).r = u.r := by rfl
 
 /-- `withYuLiTheta` preserves `b`. -/
 @[simp, grind =] lemma withYuLiTheta_b {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).b = u.b := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).b = u.b := by rfl
 
 /-- `withYuLiTheta` preserves `alpha`. -/
 @[simp, grind =] lemma withYuLiTheta_alpha {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).alpha = u.alpha := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).alpha = u.alpha := by rfl
 
 /-- `withYuLiTheta` preserves `beta`. -/
 @[simp, grind =] lemma withYuLiTheta_beta {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).beta = u.beta := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).beta = u.beta := by rfl
 
 /-- `withYuLiTheta` preserves `tau`. -/
 @[simp, grind =] lemma withYuLiTheta_tau {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).tau = u.tau := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).tau = u.tau := by rfl
 
 /-- `withYuLiTheta` preserves `phi`. -/
 @[simp, grind =] lemma withYuLiTheta_phi {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).phi = u.phi := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).phi = u.phi := by rfl
 
 /-- `withYuLiTheta` preserves `q`. -/
 @[simp, grind =] lemma withYuLiTheta_q {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).q = u.q := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).q = u.q := by rfl
 
 /-- `withYuLiTheta` preserves `W`. -/
 @[simp, grind =] lemma withYuLiTheta_W {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).W = u.W := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).W = u.W := by rfl
 
 /-- `withYuLiTheta` preserves `deltaPos`. -/
 @[simp, grind =] lemma withYuLiTheta_deltaPos {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).deltaPos = u.deltaPos := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).deltaPos = u.deltaPos := by rfl
 
 /-- `withYuLiTheta` preserves `deltaNeg`. -/
 @[simp, grind =] lemma withYuLiTheta_deltaNeg {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
-    (u : DecisionState I J T K S) : (withYuLiTheta P u).deltaNeg = u.deltaNeg := rfl
+    (u : DecisionState I J T K S) : (withYuLiTheta P u).deltaNeg = u.deltaNeg := by rfl
 
 /-- `withYuLiTheta` sets `theta1` to `yuLiOptTheta P.Pr (costScenario P u)`. -/
 @[simp, grind =] lemma withYuLiTheta_theta1 {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
-    (withYuLiTheta P u).theta1 = yuLiOptTheta P.Pr (costScenario P u) := rfl
+    (withYuLiTheta P u).theta1 = yuLiOptTheta P.Pr (costScenario P u) := by rfl
 
 /-- `withYuLiTheta` sets `theta2` to `yuLiOptTheta P.Pr (emissionScenario P u)`. -/
 @[simp, grind =] lemma withYuLiTheta_theta2 {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
-    (withYuLiTheta P u).theta2 = yuLiOptTheta P.Pr (emissionScenario P u) := rfl
+    (withYuLiTheta P u).theta2 = yuLiOptTheta P.Pr (emissionScenario P u) := by rfl
 
 /-- `withYuLiTheta` preserves `costScenario`. -/
 @[simp, grind =] theorem costScenario_withYuLiTheta {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) (s : Fin S) :
-    costScenario P (withYuLiTheta P u) s = costScenario P u s := rfl
+    costScenario P (withYuLiTheta P u) s = costScenario P u s := by
+  simp [costScenario_def]
 
 /-- `withYuLiTheta` preserves `periodEmission`. -/
 @[simp, grind =] theorem periodEmission_withYuLiTheta {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) (t : Fin T) (s : Fin S) :
-    periodEmission P (withYuLiTheta P u) t s = periodEmission P u t s := rfl
+    periodEmission P (withYuLiTheta P u) t s = periodEmission P u t s := by
+  simp [periodEmission_def]
 
 /-- `withYuLiTheta` preserves `emissionScenario`. -/
 @[simp, grind =] theorem emissionScenario_withYuLiTheta {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) (s : Fin S) :
-    emissionScenario P (withYuLiTheta P u) s = emissionScenario P u s := rfl
+    emissionScenario P (withYuLiTheta P u) s = emissionScenario P u s := by
+  simp [emissionScenario_def]
 
 /-- `withYuLiTheta` preserves `qualitativeGreenObj`. -/
 @[simp, grind =] theorem qualitativeGreenObj_withYuLiTheta {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
-    qualitativeGreenObj P (withYuLiTheta P u) = qualitativeGreenObj P u := rfl
+    qualitativeGreenObj P (withYuLiTheta P u) = qualitativeGreenObj P u := by
+  simp [qualitativeGreenObj_def]
 
 /-- `withYuLiTheta` preserves `totalInfeasibility`. -/
 @[simp, grind =] theorem totalInfeasibility_withYuLiTheta {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) (s : Fin S) :
-    totalInfeasibility (withYuLiTheta P u) s = totalInfeasibility u s := rfl
+    totalInfeasibility (withYuLiTheta P u) s = totalInfeasibility u s := by
+  simp [totalInfeasibility_def]
 
 /-- `withYuLiTheta` preserves `expectedInfeasibility`. -/
 @[simp, grind =] theorem expectedInfeasibility_withYuLiTheta {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
-    expectedInfeasibility P (withYuLiTheta P u) = expectedInfeasibility P u := rfl
+    expectedInfeasibility P (withYuLiTheta P u) = expectedInfeasibility P u := by
+  simp [expectedInfeasibility_def]
 
 /-- `withYuLiTheta` is idempotent. -/
 @[simp, grind =] theorem withYuLiTheta_idempotent {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
-    withYuLiTheta P (withYuLiTheta P u) = withYuLiTheta P u := by ext <;> rfl
+    withYuLiTheta P (withYuLiTheta P u) = withYuLiTheta P u := by
+  ext <;> simp [funext (costScenario_withYuLiTheta P u),
+    funext (emissionScenario_withYuLiTheta P u)]
 
 /-- `withYuLiTheta` preserves `IsDecisionNonneg`. -/
 theorem isDecisionNonneg_withYuLiTheta_iff {I J T K S M : ℕ}
@@ -414,7 +422,7 @@ theorem isDecisionNonneg_withYuLiTheta_iff {I J T K S M : ℕ}
 theorem isCapFeasible_withYuLiTheta_iff {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
     IsCapFeasible P (withYuLiTheta P u) ↔ IsCapFeasible P u := by
-  rw [isCapFeasible_iff, isCapFeasible_iff]; rfl
+  rw [isCapFeasible_iff, isCapFeasible_iff]; simp
 
 /-- `withYuLiTheta` preserves `IsPriceDetected`. -/
 theorem isPriceDetected_withYuLiTheta_iff {I J T K S M : ℕ} [NeZero M]
@@ -449,10 +457,13 @@ theorem isCoreConstraintFeasible_withYuLiTheta_iff {I J T K S M : ℕ} [NeZero M
   rw [isCoreConstraintFeasible_iff, isDecisionNonneg_withYuLiTheta_iff,
     isCapFeasible_withYuLiTheta_iff, isPriceDetected_withYuLiTheta_iff,
     isInventoryBalanced_withYuLiTheta_iff]
-  have h1 : IsYuLiAux P.Pr (costScenario P (withYuLiTheta P u)) (withYuLiTheta P u).theta1 :=
-    isYuLiAux_yuLiOptTheta P.Pr (costScenario P u)
-  have h2 : IsYuLiAux P.Pr (emissionScenario P (withYuLiTheta P u)) (withYuLiTheta P u).theta2 :=
-    isYuLiAux_yuLiOptTheta P.Pr (emissionScenario P u)
+  have h1 : IsYuLiAux P.Pr (costScenario P (withYuLiTheta P u)) (withYuLiTheta P u).theta1 := by
+    rw [funext (costScenario_withYuLiTheta P u), withYuLiTheta_theta1]
+    exact isYuLiAux_yuLiOptTheta P.Pr (costScenario P u)
+  have h2 : IsYuLiAux P.Pr (emissionScenario P (withYuLiTheta P u))
+      (withYuLiTheta P u).theta2 := by
+    rw [funext (emissionScenario_withYuLiTheta P u), withYuLiTheta_theta2]
+    exact isYuLiAux_yuLiOptTheta P.Pr (emissionScenario P u)
   tauto
 
 /-- `withYuLiTheta` preserves `IsCoreConstraintFeasible`. -/
@@ -483,21 +494,20 @@ theorem robustCostObj_withYuLiTheta {I J T K S M : ℕ} (P : SupplyChainParams I
     (lam1 omega : ℝ) (u : DecisionState I J T K S) :
     robustCostObj P lam1 omega (withYuLiTheta P u) =
       absSolRobust P.Pr lam1 (costScenario P u) + omega * expectedInfeasibility P u := by
-  rw [robustCostObj_eq_linSolRobust, expectedInfeasibility_withYuLiTheta]
-  change linSolRobust P.Pr lam1 (costScenario P u) (yuLiOptTheta P.Pr (costScenario P u)) +
-    omega * expectedInfeasibility P u = _
-  rw [linSolRobust_yuLiOptTheta]
+  rw [robustCostObj_eq_linSolRobust, expectedInfeasibility_withYuLiTheta, withYuLiTheta_theta1]
+  have hcost : costScenario P (withYuLiTheta P u) = costScenario P u :=
+    funext (costScenario_withYuLiTheta P u)
+  rw [hcost, linSolRobust_yuLiOptTheta]
 
 /-- At `withYuLiTheta P u`, `robustEmissionObj` achieves exact `absSolRobust` equality. -/
 theorem robustEmissionObj_withYuLiTheta {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (lam2 omega : ℝ) (u : DecisionState I J T K S) :
     robustEmissionObj P lam2 omega (withYuLiTheta P u) =
       absSolRobust P.Pr lam2 (emissionScenario P u) + omega * expectedInfeasibility P u := by
-  rw [robustEmissionObj_eq_linSolRobust, expectedInfeasibility_withYuLiTheta]
-  change linSolRobust P.Pr lam2 (emissionScenario P u)
-      (yuLiOptTheta P.Pr (emissionScenario P u)) +
-    omega * expectedInfeasibility P u = _
-  rw [linSolRobust_yuLiOptTheta]
+  rw [robustEmissionObj_eq_linSolRobust, expectedInfeasibility_withYuLiTheta, withYuLiTheta_theta2]
+  have hem : emissionScenario P (withYuLiTheta P u) = emissionScenario P u :=
+    funext (emissionScenario_withYuLiTheta P u)
+  rw [hem, linSolRobust_yuLiOptTheta]
 
 /-- `withYuLiTheta` improves or preserves `robustCostObj` for any Yu–Li feasible state. -/
 theorem robustCostObj_withYuLiTheta_le {I J T K S M : ℕ} {P : SupplyChainParams I J T K S M}
@@ -531,22 +541,22 @@ def triObjVec {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M) (lam1 lam2
 lemma triObjVec_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M) (lam1 lam2 omega : ℝ)
     (u : DecisionState I J T K S) :
     triObjVec P lam1 lam2 omega u = ![robustCostObj P lam1 omega u,
-      robustEmissionObj P lam2 omega u, -qualitativeGreenObj P u] := rfl
+      robustEmissionObj P lam2 omega u, -qualitativeGreenObj P u] := by rfl
 
 /-- Coordinate `0` of `triObjVec` is `robustCostObj`. -/
 @[simp, grind =] lemma triObjVec_zero {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (lam1 lam2 omega : ℝ) (u : DecisionState I J T K S) :
-    triObjVec P lam1 lam2 omega u 0 = robustCostObj P lam1 omega u := rfl
+    triObjVec P lam1 lam2 omega u 0 = robustCostObj P lam1 omega u := by rfl
 
 /-- Coordinate `1` of `triObjVec` is `robustEmissionObj`. -/
 @[simp, grind =] lemma triObjVec_one {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (lam1 lam2 omega : ℝ) (u : DecisionState I J T K S) :
-    triObjVec P lam1 lam2 omega u 1 = robustEmissionObj P lam2 omega u := rfl
+    triObjVec P lam1 lam2 omega u 1 = robustEmissionObj P lam2 omega u := by rfl
 
 /-- Coordinate `2` of `triObjVec` is `-qualitativeGreenObj`. -/
 @[simp, grind =] lemma triObjVec_two {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (lam1 lam2 omega : ℝ) (u : DecisionState I J T K S) :
-    triObjVec P lam1 lam2 omega u 2 = -qualitativeGreenObj P u := rfl
+    triObjVec P lam1 lam2 omega u 2 = -qualitativeGreenObj P u := by rfl
 
 /-- `withYuLiTheta` componentwise improves or preserves `triObjVec` under Yu–Li feasibility. -/
 theorem triObjVec_withYuLiTheta_le {I J T K S M : ℕ} {P : SupplyChainParams I J T K S M}
@@ -568,7 +578,7 @@ noncomputable def literalTotalObj (z1Star z2Star z3Star z1 z2 z3 : ℝ) : ℝ :=
 /-- Definitional equality for `literalTotalObj`. -/
 lemma literalTotalObj_def (z1Star z2Star z3Star z1 z2 z3 : ℝ) :
     literalTotalObj z1Star z2Star z3Star z1 z2 z3 =
-      (z1 - z1Star) / z1Star + (z2 - z2Star) / z2Star + (z3Star - z3) / z3Star := rfl
+      (z1 - z1Star) / z1Star + (z2 - z2Star) / z2Star + (z3Star - z3) / z3Star := by rfl
 
 /-- Sign-safe Step-2 normalized total deviation objective dividing by `|z_k^*|`. -/
 noncomputable def absNormTotalObj (z1Star z2Star z3Star z1 z2 z3 : ℝ) : ℝ :=
@@ -577,7 +587,7 @@ noncomputable def absNormTotalObj (z1Star z2Star z3Star z1 z2 z3 : ℝ) : ℝ :=
 /-- Definitional equality for `absNormTotalObj`. -/
 lemma absNormTotalObj_def (z1Star z2Star z3Star z1 z2 z3 : ℝ) :
     absNormTotalObj z1Star z2Star z3Star z1 z2 z3 =
-      (z1 - z1Star) / |z1Star| + (z2 - z2Star) / |z2Star| + (z3Star - z3) / |z3Star| := rfl
+      (z1 - z1Star) / |z1Star| + (z2 - z2Star) / |z2Star| + (z3Star - z3) / |z3Star| := by rfl
 
 /-- Evaluation of `literalTotalObj` on a supply chain decision state `u`. -/
 noncomputable def evalLiteralTotalObj {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
@@ -590,7 +600,7 @@ lemma evalLiteralTotalObj_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K
     (lam1 lam2 omega z1Star z2Star z3Star : ℝ) (u : DecisionState I J T K S) :
     evalLiteralTotalObj P lam1 lam2 omega z1Star z2Star z3Star u =
       literalTotalObj z1Star z2Star z3Star (robustCostObj P lam1 omega u)
-        (robustEmissionObj P lam2 omega u) (qualitativeGreenObj P u) := rfl
+        (robustEmissionObj P lam2 omega u) (qualitativeGreenObj P u) := by rfl
 
 /-- Evaluation of `absNormTotalObj` on a supply chain decision state `u`. -/
 noncomputable def evalAbsNormTotalObj {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
@@ -603,7 +613,7 @@ lemma evalAbsNormTotalObj_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K
     (lam1 lam2 omega z1Star z2Star z3Star : ℝ) (u : DecisionState I J T K S) :
     evalAbsNormTotalObj P lam1 lam2 omega z1Star z2Star z3Star u =
       absNormTotalObj z1Star z2Star z3Star (robustCostObj P lam1 omega u)
-        (robustEmissionObj P lam2 omega u) (qualitativeGreenObj P u) := rfl
+        (robustEmissionObj P lam2 omega u) (qualitativeGreenObj P u) := by rfl
 
 /-- For strictly positive ideal values, `literalTotalObj` equals `absNormTotalObj`. -/
 theorem literalTotalObj_eq_absNormTotalObj_of_pos {z1Star z2Star z3Star : ℝ}
@@ -823,6 +833,22 @@ theorem evalLiteralTotalObj_mono_omega {I J T K S M : ℕ} {P : SupplyChainParam
     (sub_le_sub_right (robustCostObj_mono_omega (lam1 := lam1) hInf hOmega) z1Star) hz1.le
   have hE := div_le_div_of_nonneg_right
     (sub_le_sub_right (robustEmissionObj_mono_omega (lam2 := lam2) hInf hOmega) z2Star) hz2.le
+  linarith
+
+/-- Pointwise monotonicity of `evalAbsNormTotalObj` in `omega` for nonnegative expected
+infeasibility. -/
+theorem evalAbsNormTotalObj_mono_omega {I J T K S M : ℕ} {P : SupplyChainParams I J T K S M}
+    {lam1 lam2 omega₁ omega₂ z1Star z2Star z3Star : ℝ} {u : DecisionState I J T K S}
+    (hInf : 0 ≤ expectedInfeasibility P u) (hOmega : omega₁ ≤ omega₂) :
+    evalAbsNormTotalObj P lam1 lam2 omega₁ z1Star z2Star z3Star u ≤
+      evalAbsNormTotalObj P lam1 lam2 omega₂ z1Star z2Star z3Star u := by
+  rw [evalAbsNormTotalObj_def, evalAbsNormTotalObj_def, absNormTotalObj_def, absNormTotalObj_def]
+  have hC := div_le_div_of_nonneg_right
+    (sub_le_sub_right (robustCostObj_mono_omega (lam1 := lam1) hInf hOmega) z1Star)
+    (abs_nonneg z1Star)
+  have hE := div_le_div_of_nonneg_right
+    (sub_le_sub_right (robustEmissionObj_mono_omega (lam2 := lam2) hInf hOmega) z2Star)
+    (abs_nonneg z2Star)
   linarith
 
 /-- Optimal robust cost is nondecreasing in the infeasibility penalty `omega`. -/
@@ -1100,44 +1126,60 @@ noncomputable def table23FullAnchoredState : AnchoredDecisionState 4 5 4 3 3 :=
     Wanchor := table3AnchoredState.Wanchor }
 
 @[simp, grind =] lemma table23FullAnchoredState_base_x :
-    table23FullAnchoredState.base.x = table3Orders := rfl
+    table23FullAnchoredState.base.x = table3Orders := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_r :
-    table23FullAnchoredState.base.r = 0 := rfl
+    table23FullAnchoredState.base.r = 0 := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_b :
-    table23FullAnchoredState.base.b = 0 := rfl
+    table23FullAnchoredState.base.b = 0 := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_alpha :
-    table23FullAnchoredState.base.alpha = 0 := rfl
+    table23FullAnchoredState.base.alpha = 0 := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_beta (t : Fin 4) :
     table23FullAnchoredState.base.beta t = Finset.univ.sup' Finset.univ_nonempty
       (fun s ↦ max 0 (periodEmission table2Params table3AnchoredState.base t s -
-        table2Params.CAP t)) := rfl
+        table2Params.CAP t)) := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_tau :
-    table23FullAnchoredState.base.tau = maxBuyerPrice table2Params := rfl
+    table23FullAnchoredState.base.tau = maxBuyerPrice table2Params := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_phi :
-    table23FullAnchoredState.base.phi = minSellerPrice table2Params := rfl
+    table23FullAnchoredState.base.phi = minSellerPrice table2Params := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_q (j : Fin 5) (t : Fin 4) :
-    table23FullAnchoredState.base.q j t = (table3Slot (∑ i, table3Orders i j t)).2 := rfl
+    table23FullAnchoredState.base.q j t = (table3Slot (∑ i, table3Orders i j t)).2 := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_W :
-    table23FullAnchoredState.base.W = 0 := rfl
+    table23FullAnchoredState.base.W = 0 := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_deltaPos
     (s : Fin 3) (i : Fin 4) (j : Fin 5) (t : Fin 4) :
     table23FullAnchoredState.base.deltaPos s i j t =
       if j = 0 then max (inventoryDiscrepancy table2Params table3AnchoredState.base s i t) 0
-      else 0 := rfl
+      else 0 := by
+  unfold table23FullAnchoredState; simp
 @[simp, grind =] lemma table23FullAnchoredState_base_deltaNeg
     (s : Fin 3) (i : Fin 4) (j : Fin 5) (t : Fin 4) :
     table23FullAnchoredState.base.deltaNeg s i j t =
       if j = 0 then max (-inventoryDiscrepancy table2Params table3AnchoredState.base s i t) 0
-      else 0 := rfl
+      else 0 := by
+  unfold table23FullAnchoredState; simp
 lemma table23FullAnchoredState_base_theta1 :
     table23FullAnchoredState.base.theta1 =
-      yuLiOptTheta table2Params.Pr (costScenario table2Params table23FullAnchoredState.base) := rfl
+      yuLiOptTheta table2Params.Pr (costScenario table2Params table23FullAnchoredState.base) := by
+  unfold table23FullAnchoredState; dsimp only
+  rw [withYuLiTheta_theta1, funext (costScenario_withYuLiTheta table2Params _)]
 lemma table23FullAnchoredState_base_theta2 :
     table23FullAnchoredState.base.theta2 =
       yuLiOptTheta table2Params.Pr
-        (emissionScenario table2Params table23FullAnchoredState.base) := rfl
+        (emissionScenario table2Params table23FullAnchoredState.base) := by
+  unfold table23FullAnchoredState; dsimp only
+  rw [withYuLiTheta_theta2, funext (emissionScenario_withYuLiTheta table2Params _)]
 @[simp, grind =] lemma table23FullAnchoredState_Wanchor (j : Fin 5) (t : Fin 4) :
-    table23FullAnchoredState.Wanchor j t = (table3Slot (∑ i, table3Orders i j t)).1 := rfl
+    table23FullAnchoredState.Wanchor j t = (table3Slot (∑ i, table3Orders i j t)).1 := by
+  unfold table23FullAnchoredState; simp
 
 /-- Joint non-vacuity of the full anchored robust closed-loop supply chain model on the
 `4 × 5 × 4 × 3 × 3 × 3` numerical benchmark (`table2Params` and `table3Orders`). -/
@@ -1157,11 +1199,16 @@ theorem table23_full_model_nonvacuous :
     · rw [table23FullAnchoredState_Wanchor, table23FullAnchoredState_base_q]
       exact (table3Slot_spec (table3Orders_load_mem_Icc j t).1
         (table3Orders_load_mem_Icc j t).2).1
+  have htruckUnfold := (isAnchoredTruckFeasible_iff table2Params table23FullAnchoredState).mp htruck
   have hnonneg : IsDecisionNonneg table23FullAnchoredState.base := by
     rw [isDecisionNonneg_iff]
-    refine ⟨fun i j t ↦ ?_, fun _ _ ↦ le_rfl, fun _ _ ↦ le_rfl, fun _ ↦ le_rfl, fun t ↦ ?_,
-      fun s i j t ↦ ?_, fun s i j t ↦ ?_, fun j t k n ↦ (htruck.2 j t).2.1 k n⟩
+    refine ⟨fun i j t ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ ↦ ?_, fun t ↦ ?_,
+      fun s i j t ↦ ?_, fun s i j t ↦ ?_,
+      fun j t k n ↦ ((isAnchoredTruckSlot_iff _ _).mp (htruckUnfold.2 j t)).2.1 k n⟩
     · rw [table23FullAnchoredState_base_x]; exact table3Orders_nonneg i j t
+    · rw [table23FullAnchoredState_base_r]; exact le_rfl
+    · rw [table23FullAnchoredState_base_b]; exact le_rfl
+    · rw [table23FullAnchoredState_base_alpha]; exact le_rfl
     · rw [table23FullAnchoredState_base_beta]
       exact le_trans (le_max_left 0 _) (Finset.le_sup' (fun s ↦ max 0
         (periodEmission table2Params table3AnchoredState.base t s - table2Params.CAP t))

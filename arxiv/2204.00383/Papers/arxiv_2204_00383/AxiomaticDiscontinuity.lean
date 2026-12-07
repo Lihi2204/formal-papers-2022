@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 # Axiomatic Discontinuity of Iterative Eigenvalue Algorithms
 
 Formalization under standard Lean axioms of Section 5 (`Axiomatic development of the theory of
-iterative eigenvalue algorithms`, Axioms 1–5 and Theorem 1 `\label{must-be-discontinuous}`) from
+iterative eigenvalue algorithms`, Axioms 1–5 and Theorem 1 `must-be-discontinuous`) from
 `paper2.tex` (lines 346–404), together with sharp repairs of
 Theorem 1, a compiling counterexample to the literal unamended statement, and `2 × 2` QR/LR
 instability witnesses:
@@ -38,7 +38,7 @@ instability witnesses:
   `orbitBasinOfAttraction`, `orbitBasinOfAttraction_isOpen`, `orbitBasinOfAttraction_disjoint`,
   and `not_continuousOn_of_two_attractive_fixedPoints` (disjoint nonempty open basins disconnect
   `OrthogonalOrbit M` via `connectedSpace_orthogonalOrbit`).
-- **Sharp repairs of Theorem 1 (`\label{must-be-discontinuous}`, `lines 380–404`)**:
+- **Sharp repairs of Theorem 1 (`must-be-discontinuous`, `lines 380–404`)**:
   - `not_continuousOn_of_axioms_with_diag_fixed`: Axioms 1–5 plus diagonal fixed-point
     preservation (`∀ D, D.PosSemidef → D.IsDiag → f D = D`) rule out continuity on the PSD cone for
     `2 ≤ n`.
@@ -76,7 +76,7 @@ instability witnesses:
 ## Formalization Notes
 
 - `paper2.tex`, Section 5, Theorem 1
-  (`\label{must-be-discontinuous}`, lines 380–383): the literal statement omits a hypothesis
+  (`must-be-discontinuous`, lines 380–383): the literal statement omits a hypothesis
   ruling out constant/degree-zero maps collapsing each non-scalar orthogonal similarity orbit onto
   a single sorted diagonal fixed point (`spectralSortMap2` in
   `exists_continuous_axiomsOneToFive_counterexample` is continuous and satisfies Axioms 1–5), and
@@ -327,7 +327,7 @@ end Basins
 /-! ### 3. Local Cayley contraction and sharp repairs of Theorem 1 -/
 section TheoremOneRepairs
 
-/-- **Sharp repair 1 of Theorem 1** (`\label{must-be-discontinuous}`, `paper2.tex`, lines 380–383):
+/-- **Sharp repair 1 of Theorem 1** (`must-be-discontinuous`, `paper2.tex`, lines 380–383):
 in any dimension `2 ≤ n`, any algorithm `f` satisfying Axioms 1–5 that fixes all PSD diagonal
 matrices (such as QR or Cholesky/LR) must have discontinuities on the PSD cone. -/
 theorem not_continuousOn_of_axioms_with_diag_fixed {n : ℕ} (hn : 2 ≤ n)
@@ -371,8 +371,7 @@ def orbitSelfMap {n : ℕ} (f : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (F
 theorem orbitSelfMap_apply {n : ℕ} (f : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
     {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosSemidef) (hax : IterativeEigenvalueAxioms f)
     (hcont : ContinuousOn f {A : Matrix (Fin n) (Fin n) ℝ | A.PosSemidef})
-    (Y : OrthogonalOrbit M) : (orbitSelfMap f hM hax hcont Y).1 = f Y.1 := by
-  unfold orbitSelfMap; rfl
+    (Y : OrthogonalOrbit M) : (orbitSelfMap f hM hax hcont Y).1 = f Y.1 := by rfl
 
 private lemma orbitSelfMap_iterate_val {n : ℕ}
     (f : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ)
@@ -956,7 +955,7 @@ private lemma exists_local_cayley_contraction {n : ℕ}
       dsimp only [Q_hom]; simp only [Set.Icc.coe_one, sub_self, invCayley_zero]
     rw [hQ1, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
 
-/-- **Sharp repair 2 of Theorem 1** (`\label{must-be-discontinuous}`, `paper2.tex`, lines 380–404):
+/-- **Sharp repair 2 of Theorem 1** (`must-be-discontinuous`, `paper2.tex`, lines 380–404):
 for any non-scalar PSD matrix `M` (which necessarily has dimension `2 ≤ n`), if `f` satisfies
 Axioms 1–5 together with Lyapunov stability at fixed points and is continuous on the PSD cone with
 its induced self-map `orbitSelfMap f hM hax hcont` homotopic to

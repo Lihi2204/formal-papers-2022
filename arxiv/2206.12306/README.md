@@ -1,5 +1,7 @@
 # Maximum Independent Set of Cliques and The Generalized Mantel's Theorem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hossein Teimoori Faal, *Maximum Independent Set of Cliques and The Generalized Mantel's Theorem* (`arXiv:2206.12306v1`, 2022-06-24), verified completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 
 All formalizable definitions, examples, lemmas, propositions, and theorems of the compiled source paper (`MaximumIndepCliqueMantelJune2022.tex`) are covered: edge and clique values, the four-vertex example $G_1$ (Figure 1), the clique handshaking lemma, Mantel's theorem via maximum independent sets, Edge Mantel's theorem (with a counterexample to an intermediate proof step and an unconditional proof via single-vertex deletion), the Clique Mantel theorem, and Kelly's lemma.

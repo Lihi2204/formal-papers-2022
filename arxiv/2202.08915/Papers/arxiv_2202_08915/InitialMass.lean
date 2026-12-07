@@ -28,7 +28,7 @@ Exact evaluation of the initial spatial mass `∫₀^L u(x, 0) dx` of `exactSolu
 `[0, exactDomainLength β]`, equivalence with the Bessel–Struve matching condition
 `1 / β + 1 = I₀(ln((β + u₀) / β)) + L₀(ln((β + u₀) / β))`, global existence and uniqueness of a
 positive mass-matching peak height `u₀ > 0` for every `β > 0` (together with `u₀ > 1`), and
-disproof of the published typo in `\eqref{eq:initialmasssolution}` containing `J₀` instead
+disproof of the published typo in `(14)` containing `J₀` instead
 of `I₀`.
 
 ## Main declarations
@@ -44,21 +44,22 @@ of `I₀`.
 * `Papers.arxiv_2202_08915.existsUnique_initialPeak_mass_eq`,
   `Papers.arxiv_2202_08915.one_lt_of_initialMass_eq_length`: existence and uniqueness of the
   positive peak height `u₀ > 0` for every `β > 0`, and lower bound `1 < u₀`.
-* `Papers.arxiv_2202_08915.one_lt_besselI_zero_of_pos`,
+* `Papers.arxiv_2202_08915.besselI_zero_add_modStruveL_zero_at_zero`,
+  `Papers.arxiv_2202_08915.one_lt_besselI_zero_of_pos`,
   `Papers.arxiv_2202_08915.besselJ_zero_add_modStruveL_zero_lt_of_mass_eq`,
   `Papers.arxiv_2202_08915.besselJ_zero_add_modStruveL_zero_ne_of_mass_eq`,
   `Papers.arxiv_2202_08915.counterexample_eq_initialmasssolution_beta_one`: proof that every
   mass-matching `(β, u₀)` with `β > 0`, `u₀ > 0` violates the printed `J₀` equation
-  `\eqref{eq:initialmasssolution}`, with explicit witness at `β = 1`.
+  `(14)`, with explicit witness at `β = 1`.
 
 ## Source correspondence
 
-* `McCue__arXiv2020.tex` (`arXiv:2202.08915v1`, Section 2.4
-  , lines 173–181, `\eqref{eq:initialmasssolution}`, and Figure 1(d)–(f)).
+* `McCue__arXiv2020.tex` (`arXiv:2202.08915v1`, Section 2.4,
+  lines 173–181, `(14)`, and Figure 1(d)–(f)).
 
 ## Formalization Notes
 
-Equation `\eqref{eq:initialmasssolution}` prints `J_0` (Bessel function of the first kind) instead
+Equation `(14)` prints `J_0` (Bessel function of the first kind) instead
 of `I_0` (modified Bessel function of the first kind). Since `J_0(a) ≤ 1 < I_0(a)` for every
 `a > 0`, `J_0(a) + L_0(a) < 1 / β + 1` holds for every mass-matching `u₀ > 0`.
 -/
@@ -381,7 +382,7 @@ theorem one_lt_of_initialMass_eq_length {β u₀ : ℝ} (hβ : 0 < β) (hu₀ : 
   rw [hmass, integral_const_one_eq_exactDomainLength] at hint_lt
   exact lt_irrefl _ hint_lt
 
-/-! ### Disproof of `\eqref{eq:initialmasssolution}` (printed `J₀` typo) -/
+/-! ### Disproof of `(14)` (printed `J₀` typo) -/
 
 /-- Strict lower bound `1 < I₀(a)` for every `a > 0`. -/
 theorem one_lt_besselI_zero_of_pos {a : ℝ} (ha : 0 < a) : 1 < Real.besselI 0 a := by
@@ -401,7 +402,7 @@ theorem one_lt_besselI_zero_of_pos {a : ℝ} (ha : 0 < a) : 1 < Real.besselI 0 a
   linarith
 
 /-- For every `β > 0` and `u₀ > 0` with initial mass equal to `exactDomainLength β`, the printed
-left/right-hand side of `\eqref{eq:initialmasssolution}` with `J₀` is strictly less than
+left/right-hand side of `(14)` with `J₀` is strictly less than
 `1 / β + 1`. -/
 theorem besselJ_zero_add_modStruveL_zero_lt_of_mass_eq {β u₀ : ℝ} (hβ : 0 < β) (hu₀ : 0 < u₀)
     (hmass : ∫ x in (0 : ℝ)..(exactDomainLength β), exactSolution β u₀ x 0 =
@@ -422,7 +423,7 @@ theorem besselJ_zero_add_modStruveL_zero_lt_of_mass_eq {β u₀ : ℝ} (hβ : 0 
   linarith
 
 /-- For every `β > 0` and `u₀ > 0` matching the initial mass `exactDomainLength β`, the printed
-`J₀` equation `\eqref{eq:initialmasssolution}` fails. -/
+`J₀` equation `(14)` fails. -/
 theorem besselJ_zero_add_modStruveL_zero_ne_of_mass_eq {β u₀ : ℝ} (hβ : 0 < β) (hu₀ : 0 < u₀)
     (hmass : ∫ x in (0 : ℝ)..(exactDomainLength β), exactSolution β u₀ x 0 =
       exactDomainLength β) :
@@ -432,7 +433,7 @@ theorem besselJ_zero_add_modStruveL_zero_ne_of_mass_eq {β u₀ : ℝ} (hβ : 0 
   (besselJ_zero_add_modStruveL_zero_lt_of_mass_eq hβ hu₀ hmass).ne
 
 /-- Explicit counterexample at `β = 1` witnessing the failure of the printed `J₀` form of
-`\eqref{eq:initialmasssolution}`. -/
+`(14)`. -/
 theorem counterexample_eq_initialmasssolution_beta_one :
     ∃ u₀ > (0 : ℝ),
       ∫ x in (0 : ℝ)..(exactDomainLength 1), exactSolution 1 u₀ x 0 = exactDomainLength 1 ∧

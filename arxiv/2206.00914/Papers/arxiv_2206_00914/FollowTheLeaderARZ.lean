@@ -50,7 +50,7 @@ Section 3 (`sect:approx.hydro`) of Chiarello and Tosin:
 
 ## Source correspondence
 
-- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v1`), Section 3:
+- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v2`), Section 3:
   `eq:kinetic.strong.eps-2nd.ord`, `eq:int.v^2Q`, `eq:feps-balance.laws`, `eq:ARZ`.
 
 ## Formalization notes

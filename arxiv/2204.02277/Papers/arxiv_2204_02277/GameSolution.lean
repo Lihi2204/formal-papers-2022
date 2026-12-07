@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nick Dimou, "An Introduction to Complex
-   Game Theory", arXiv:2204.02277 (v1), https://arxiv.org/abs/2204.02277, DOI:
+   Game Theory", arXiv:2204.02277 (v2), https://arxiv.org/abs/2204.02277, DOI:
    https://doi.org/10.48550/arXiv.2204.02277. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,10 +24,10 @@ import Papers.arxiv_2204_02277.StrategyDomination
 import Papers.arxiv_2204_02277.StrategyPolytope
 
 /-!
-# Solution Method for Complex Matrix Games and Example 8.1 (`arXiv:2204.02277v1`)
+# Solution Method for Complex Matrix Games and Example 8.1 (`arXiv:2204.02277v2`)
 
 This module formalizes Section 8 of Nick Dimou, *An Introduction to Complex Game Theory*
-(`arXiv:2204.02277v1`), under standard Lean axioms:
+(`arXiv:2204.02277v2`), under standard Lean axioms:
 
 - **Step 3**: equivalence of unconstrained linear systems,
   with argument bounds and equalizing systems, plus submatrix lifts.

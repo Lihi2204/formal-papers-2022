@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 
 This module formalizes the deformed configuration $BC_n(q,r,s;\underline{m}) \subset \mathbb{C}^n$
 (`\eqref{rest of BCn.orthogonal}`, `main.tex:1247-1274`) of Maali Alkadhem and Misha Feigin,
-*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v2`), under standard
+*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v1`), under standard
 Lean axioms: `deformedBCConfig μ`, `deformedBCMultiplicity q r s m μ`, commutativity of
 $\widetilde{F}$ (`satisfiesCommutativityOn_deformedBC`) for $\mu_i^2 m_i = 1$ and
 $r = -8s - 2q(\sum_i m_i - 2)$, and the bilinear cotangent identity `\eqref{new identity for e}`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Proves that all seven prior-art reference low-redundancy linear array families i
 ULA degrees of freedom `generalUDOF` coincide with `uDOF (aperture D)` and match the closed-form
 rational expressions in Table I of Shidong Zhang et al.,
 "Enhanced Low-Redundancy Restricted Array for Direction of Arrival Estimation"
-(`arXiv:2208.05263v1`), under standard Lean axioms.
+(`arXiv:2208.05263v3`), under standard Lean axioms.
 ## Main declarations
 - `isHoleFree_sna`, `generalUDOF_sna`, `isHoleFree_misc`, `generalUDOF_misc`: hole-freeness and
   closed-form general uDOF of `snaSpacings N` and `miscSpacings N`.

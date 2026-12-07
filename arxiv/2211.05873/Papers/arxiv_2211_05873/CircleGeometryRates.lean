@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sadaf Ul Zuhra, Samir M. Perlaza, H.
    Vincent Poor, Mikael Skoglund, "Information-Energy Regions in the Finite Block-Length Regime
-   with Finite Channel Inputs", arXiv:2211.05873 (v1), https://arxiv.org/abs/2211.05873.
+   with Finite Channel Inputs", arXiv:2211.05873 (v2), https://arxiv.org/abs/2211.05873.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ block-length SIET over concentric circular constellations under standard Lean ax
 ## Source correspondence
 
 `SIETjournalv10_nocolor.tex` ( and
-Appendices A and D, `arXiv:2211.05873v1`):
+Appendices A and D, `arXiv:2211.05873v2`):
 - , , , :
   `angle_S_O_T_add_angle_T_O_U`, `angle_S_O_U`, `lemma_lc`.
 - , , ,
@@ -53,7 +53,7 @@ Appendices A and D, `arXiv:2211.05873v1`):
 
 ## Formalization Notes
 
-In `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v1`):
+In `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v2`):
 -  claims `=` for constant-composition codes; any
   proper constant-composition subcodebook satisfies strict `<`
   (`exists_counterexample_achievableR_strict`).

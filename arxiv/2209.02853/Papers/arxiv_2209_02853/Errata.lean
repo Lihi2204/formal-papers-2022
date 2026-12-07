@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 Under standard Lean axioms, this module supplies explicit, non-vacuous counterexamples on
 canonical carriers for the three repairable source discrepancies documented under
-`## Formalization Notes` in `Papers/arxiv_2209_02853/README.md`:
+`## Formalization Notes` in `README.md`:
 
 1. `erratum1_unrepaired_ibp_missing_viscous_counterexample` (`MHD_submit.tex`, lines 330–331):
    omitting `ν_j Δ u_j - ∇ p_j` and `γ_j Δ B_j - ∇ λ_j` from the LHS of the continuous IBP
@@ -37,7 +37,7 @@ canonical carriers for the three repairable source discrepancies documented unde
    general-forcing formula omits `Δt` in the numerator term `|S₀|`, failing when `dt = 2` and
    `S₀ > 0`.
 4. `erratum3_quadratic_gpav_strict_pos_counterexample` (`MHD_submit.tex`, line 643): for
-   `F(χ) = χ²` and `R*^{1/2}_{j,h} = 0`, `\eqref{FineqBDF}`'s strict positivity `0 < F(R*)` fails
+   `F(χ) = χ²` and `R*^{1/2}_{j,h} = 0`, `FineqBDF`'s strict positivity `0 < F(R*)` fails
    since `(R*^{n+3/2})² = 0` at every step.
 -/
 
@@ -369,7 +369,7 @@ private lemma integral_stabTestU0_dirConv_quad_B :
   rw [integral_sub h1x h2x, integral_const_mul, integral_const_mul, hP, hR]
   norm_num
 
-/-- Case-1 counterexample for `MHD_submit.tex`, lines 315, 319, 325, 330, 342: even after
+/-- Counterexample for `MHD_submit.tex`, lines 315, 319, 325, 330, 342: even after
 restoring `ν Δ u - ∇ p` and `γ Δ B - ∇ λ`, omitting the coupling coefficient `s` on `B · ∇ B`
 breaks the continuous IBP identity by `(1 - s) ∫ u · (B · ∇ B) = 1 / 1800 ≠ 0` for `s = 2`,
 `u = stabTestU0 0`, and `B(x, y) = (y², x)`. -/
@@ -686,7 +686,7 @@ private lemma erratum2_bdf2_missing_dt_generic {d : ℕ} (Ω : Opens (EuclideanS
     zero_lt_one, zero_lt_one, zero_lt_two, zero_lt_one, zero_lt_one, zero_le_one, zero_le_one,
     zero_lt_one, hstep, err2_step_contradiction Ω hb hd1 hd3 Xh Qh hstep hS0_pos⟩
 
-/-- Case-1 counterexample for `MHD_submit.tex`, line 630: the printed BDF2 general-forcing
+/-- Counterexample for `MHD_submit.tex`, line 630: the printed BDF2 general-forcing
 formula omits `Δt` on `|S₀|` in the numerator, which fails when `dt = 2` and `S₀ > 0`. -/
 theorem erratum2_bdf2_missing_dt_counterexample :
     ∃ (Xh : Submodule ℝ (SobolevH10Vec unitBall2))
@@ -815,9 +815,9 @@ private lemma err3StepFn_isStep
       0 0 0 0 0 0 out.2.1 out.2.2 0 0 0 :=
   err3Step_isAlgoBDFDStep Xh Qh st (err3Sol Xh Qh hBB st) (err3Sol_spec Xh Qh hBB st)
 
-/-- Case-1 counterexample for `MHD_submit.tex`, line 643: for `quadraticGPAVPair` (`F(χ) = χ²`)
+/-- Counterexample for `MHD_submit.tex`, line 643: for `quadraticGPAVPair` (`F(χ) = χ²`)
 and `R*^{1/2}_{j,h} = 0`, `(R*^{n+3/2})² = 0` at every timestep, falsifying the strict positivity
-assertion `0 < F(R_j^{n+3/2})` in `\eqref{FineqBDF}`. -/
+assertion `0 < F(R_j^{n+3/2})` in `FineqBDF`. -/
 theorem erratum3_quadratic_gpav_strict_pos_counterexample :
     ∃ (Xh : Submodule ℝ (SobolevH10Vec unitBall2))
       (Qh : Submodule ℝ (l2ZeroMeanSubmodule unitBall2))

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qi Cai, Zhuoran Yang, Zhaoran Wang,
    "Reinforcement Learning from Partial Observation: Linear Function Approximation with Provable
-   Sample Efficiency", arXiv:2204.09787 (v1), https://arxiv.org/abs/2204.09787. Original paper
+   Sample Efficiency", arXiv:2204.09787 (v2), https://arxiv.org/abs/2204.09787. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 This module formalizes the empirical observation-triple distribution $\hat{\mathcal{D}}^k_{h,a,a'}$,
 empirical minimax risk $L^k(\theta)$, confidence set $\Theta_k$, the online interaction carrier
 `Algorithm1Run` for Algorithm 1, and the RKHS-valued martingale concentration proof
-of Lemma E.2, from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean
+of Lemma E.2, from Cai, Yang, and Wang (`arXiv:2204.09787v2`), under standard Lean
 axioms.
 
 ## Main declarations

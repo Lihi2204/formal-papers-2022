@@ -15,6 +15,7 @@ public import Papers.arxiv_2210_05124.OrderStrata
 public import Papers.arxiv_2210_05124.ReducedIntersections
 public import Papers.arxiv_2210_05124.SimplexPairing
 public import Papers.arxiv_2210_05124.SubmanifoldTransversality
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 public import TauCeti.Geometry.Manifold.RegularValue
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -44,15 +45,16 @@ lemmas and canonical `witnessComplex` / `simplex2Complex` indexings used by
 - `Papers.arxiv_2210_05124.witnessFiltration`,
   `Papers.arxiv_2210_05124.witnessA`,
   `Papers.arxiv_2210_05124.isOrderStrataRegular_witness`,
+  `Papers.arxiv_2210_05124.submanifoldTangentSubspace_eq_bot_of_dim_zero`,
   `Papers.arxiv_2210_05124.exists_circle_stratification_witness`.
 
 ## Source correspondence (`theory.tex`)
-- `\label{thm:stratified}` (lines 640–645): `exists_circle_stratification_witness`.
+- Theorem 4.15 (lines 640–645): `exists_circle_stratification_witness`.
 
 ## Formalization notes
 Explicit counterexamples for boundary codimension refinements 1A,
 1B, and 2 appear in `StratificationErrata`, `StratificationErrataTwo`,
-and `Papers/arxiv_2210_05124/README.md` (`## Formalization Notes`).
+and `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -857,7 +859,7 @@ private lemma witness_prefix_one_eq_ofVertex {v : Fin 2} {fp : Finset (Fin 2) �
     exact ⟨ofVertex_le_witnessComplex v (PreAbstractSimplicialComplex.mem_ofVertex_iff.2 rfl),
       by rw [hv0]; norm_num⟩
 
-/-- **Non-vacuity witness for `\label{thm:stratified}` on `Circle`:** applying
+/-- **Non-vacuity witness for Theorem 4.15 on `Circle`:** applying
 `stratification_of_isOrderStrataRegular` to `(witnessIdx₀, witnessFiltration, witnessA)` produces a
 finite `ManifoldStratification (𝓡 1) Circle 1` having a `0`-dimensional stratum `Y₀` and two
 distinct `1`-dimensional strata `YPos, YNeg` with distinct degree-`0` `birthDeathTemplate`s. -/
@@ -881,6 +883,14 @@ theorem exists_circle_stratification_witness :
         (fun σ ↦ perturbedFiltration witnessIdx₀ witnessFiltration witnessA σ p) = precPos) ∧
       (∀ p ∈ YNeg, simplexOrder witnessComplex
         (fun σ ↦ perturbedFiltration witnessIdx₀ witnessFiltration witnessA σ p) = precNeg) ∧
+      (∀ p ∈ YPos, ∀ q : ℕ,
+        birthDeathTemplate (isFaceCompatibleOrder_induced isFaceCompatibleOrder_witnessIdx₀
+          (isFaceMonotone_perturbedFiltration isFaceCompatibleOrder_witnessIdx₀
+            (isFaceMonotone_witnessFiltration p) witnessA_mem_perturbationCone)) q = TPos q) ∧
+      (∀ p ∈ YNeg, ∀ q : ℕ,
+        birthDeathTemplate (isFaceCompatibleOrder_induced isFaceCompatibleOrder_witnessIdx₀
+          (isFaceMonotone_perturbedFiltration isFaceCompatibleOrder_witnessIdx₀
+            (isFaceMonotone_witnessFiltration p) witnessA_mem_perturbationCone)) q = TNeg q) ∧
       (⟨({0} : Finset (Fin 2)), by
           rw [witnessComplex_def, PreAbstractSimplicialComplex.mem_simplex]
           exact ⟨Finset.singleton_nonempty 0, by decide⟩⟩,
@@ -1102,7 +1112,8 @@ theorem exists_circle_stratification_witness :
     omega
   refine ⟨S, Y₀, YPos, YNeg, prec₀, precPos, precNeg, TPos, TNeg, hskel, hfin, hY₀_mem,
     hYPos_mem, hYNeg_mem, hY₀_ne_YPos, hY₀_ne_YNeg, hYPos_ne_YNeg, hY₀_sub, hYPos_sub, hYNeg_sub,
-    ⟨z₀, hz₀Y₀⟩, ⟨zPos, hzPosY⟩, ⟨zNeg, hzNegY⟩, hconst₀, hconstPos, hconstNeg, hσ₀_mem_TPos,
+    ⟨z₀, hz₀Y₀⟩, ⟨zPos, hzPosY⟩, ⟨zNeg, hzNegY⟩, hconst₀, hconstPos, hconstNeg,
+    fun p hp q ↦ (hpdPos p hp q).1, fun p hp q ↦ (hpdNeg p hp q).1, hσ₀_mem_TPos,
     hσ₁_mem_TNeg, fun hEq ↦ hσ₀_notMem_TNeg (hEq ▸ hσ₀_mem_TPos)⟩
 
 end CircleWitness

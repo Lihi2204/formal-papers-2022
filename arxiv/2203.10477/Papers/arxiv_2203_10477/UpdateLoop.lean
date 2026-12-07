@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fei Wei, Anna Zhao, "A Non-iterative
-   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v1,
+   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v2,
    https://arxiv.org/abs/2203.10477. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,12 @@ public import Papers.arxiv_2203_10477.Defs
 import PaperLib.Analysis.PDE.Wave1D.Cone
 
 /-!
-# Subdomain Update and Multi-Step Time-Marching Loop for Two-Subdomain RSWR (`arXiv:2203.10477v1`)
+# Subdomain Update and Multi-Step Time-Marching Loop for Two-Subdomain RSWR (`arXiv:2203.10477v2`)
 
 This module formalizes the subdomain update step, piecewise combination, literal subscript-typo
 counterexample, and multi-step time-marching induction from Section 2.5 and Section 2.6 of Fei Wei
 and Anna Zhao, *A Non-iterative Overlapping Schwarz Waveform Relaxation Algorithm for Wave
-Equation*, `arXiv:2203.10477v1`.
+Equation*, `arXiv:2203.10477v2`.
 
 All results are proved under standard Lean axioms using the characteristic cone uniqueness and
 gluing theory from `PaperLib.Analysis.PDE.Wave1D`.

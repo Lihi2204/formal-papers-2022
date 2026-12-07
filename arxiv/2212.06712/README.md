@@ -1,5 +1,7 @@
 # Analysis of the Outage Probability of Ground-Based Relaying for Satellite Systems (`arXiv:2212.06712v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record typographical discrepancies identified in the source preprint *Analysis of the Outage Probability of Ground-Based Relaying for Satellite Systems* (`arXiv:2212.06712v1`, Hadi Hashemi, Beatriz Soret, and M. Carmen Aguayo-Torres) during formal verification.

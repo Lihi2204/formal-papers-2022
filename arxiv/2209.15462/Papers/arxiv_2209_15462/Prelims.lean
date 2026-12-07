@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Edelman, Avigayil Helman,
    "Asymptotically periodic points, bifurcations, and transition to chaos in fractional
-   difference maps", arXiv:2209.15462 (v1), https://arxiv.org/abs/2209.15462. Original paper
+   difference maps", arXiv:2209.15462 (v2), https://arxiv.org/abs/2209.15462. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 # Preliminaries on Generalized Fractional Difference Maps
 
 This module formalizes the Section 2 operator, kernel, and initial-value-problem preliminaries
-of Edelman and Helman (`arXiv:2209.15462v1`): the forward difference operator, the sequence
+of Edelman and Helman (`arXiv:2209.15462v2`): the forward difference operator, the sequence
 spaces $\mathbb{D}^i(\mathbb{N}_1)$, falling factorials $t^{(\alpha)}$ and $h$-falling
 factorials $t^{(\alpha)}_h$, the Gamma-ratio power asymptotic
 $\lim_{t\to\infty} \Gamma(t+1)/(\Gamma(t+1-\alpha)t^\alpha) = 1$, the Caputo
@@ -46,7 +46,7 @@ of maps together with its equivalence with the Caputo $h$-difference initial val
 
 ## Source correspondence
 
-* `PerPointLetCorr.tex` (`arXiv:2209.15462v1`, Section 2):
+* `PerPointLetCorr.tex` (`arXiv:2209.15462v2`, Section 2):
   - Eq.: `gZero`, `univAlphaOrbit`.
   - Eq.: `MemDDeltaSpace`.
   - Eq.: `forwardDiff`.

@@ -18,7 +18,6 @@ module
 -/
 
 public import Papers.lipics_icalp_2022_10.Defs
-public import Papers.lipics_icalp_2022_10.ReedMullerBias
 public import Papers.lipics_icalp_2022_10.ReedMullerConcentrate
 public import Papers.lipics_icalp_2022_10.UpperBound
 import CslibFrontier.Foundations.Analysis.SpecialFunctions.Logb
@@ -31,6 +30,7 @@ import Mathlib.LinearAlgebra.Projection
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.lipics_icalp_2022_10.ReedMullerBias
 
 /-!
 # Tightness of the Affine Lower Bound (`Theorem 3`)
@@ -587,21 +587,21 @@ private lemma theorem_3_tightness_main {n r d : ℕ} (hn : 2 ≤ n) (hd : 1 ≤ 
   exact hP_all k hk
 
 /-- **Theorem 3 (Tightness for local affine sources)**:
-There exist universal constants `C, c > 0` such that for all `n, r, d : ℕ`, there exists a
-degree-`≤ r` polynomial `g` over `𝔽₂` that is a `2^(-c k / r)`-extractor for all `d`-local affine
-sources of dimension `k ≥ C r (d n log₂ n)^(1/r)`. -/
+There exist universal constants `C, c > 0` such that for all `n, r, d : ℕ` with `1 ≤ r`, there
+exists a degree-`≤ r` polynomial `g` over `𝔽₂` that is a `2^(-c k / r)`-extractor for all `d`-local
+affine sources of dimension `k ≥ C r (d n log₂ n)^(1/r)`. -/
 theorem theorem_3_tightness :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (n r d : ℕ),
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (n r d : ℕ), 1 ≤ r →
       ∃ g : MvPolynomial (Fin n) (ZMod 2), g.totalDegree ≤ r ∧
         ∀ k : ℕ, C * (r : ℝ) * ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k →
           IsExtractor (polyEval g) {X : PMF (BitString n) | IsLocalAffineSource d k X}
             ((2 : ℝ) ^ (-c * (k : ℝ) / (r : ℝ))) := by
   classical
-  refine ⟨16384, 1 / 64, by norm_num, by norm_num, fun n r d => ?_⟩
-  by_cases hcase : 2 ≤ n ∧ 1 ≤ d ∧ 1 ≤ r
-  · exact theorem_3_tightness_main hcase.1 hcase.2.1 hcase.2.2
-  · by_cases h1rn1 : 1 ≤ r ∧ n = 1
-    · rcases h1rn1 with ⟨hr, rfl⟩
+  refine ⟨16384, 1 / 64, by norm_num, by norm_num, fun n r d hr => ?_⟩
+  by_cases hcase : 2 ≤ n ∧ 1 ≤ d
+  · exact theorem_3_tightness_main hcase.1 hcase.2 hr
+  · by_cases hn1 : n = 1
+    · subst hn1
       refine ⟨MvPolynomial.X 0, (MvPolynomial.totalDegree_X 0).le.trans hr, fun k _ => ?_⟩
       intro X hX
       rcases hX with ⟨A, hA_ne, hA_sub, rfl⟩
@@ -679,31 +679,27 @@ theorem theorem_3_tightness :
         norm_num
         positivity
     · refine ⟨0, by simp, fun k _ X ⟨A, _, hA_sub, _⟩ => ?_⟩
-      have hk0 : r = 0 ∨ k = 0 := by
-        by_cases hr0 : r = 0
-        · exact Or.inl hr0
-        · right
-          have hnd : n = 0 ∨ d = 0 := by omega
-          rcases hnd with rfl | rfl
-          · have hfin : finrank Bool A.direction ≤ finrank Bool (BitString 0) :=
-              Submodule.finrank_le A.direction
-            rw [hA_sub.finrank_eq] at hfin
-            have hb : finrank Bool (BitString 0) = 0 := by simp
-            omega
-          · by_contra hk_ne
-            have hk_pos : 0 < k := Nat.pos_of_ne_zero hk_ne
-            rcases hA_sub with ⟨_, v, hli, _, hloc⟩
-            let j₀ : Fin k := ⟨0, hk_pos⟩
-            have hv0 : v j₀ = 0 := by
-              funext i
-              have hcard0 : #{j : Fin k | v j i = true} = 0 := Nat.le_zero.mp (hloc i)
-              rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hcard0
-              exact Bool.eq_false_iff.mpr (@hcard0 j₀ (Finset.mem_univ _))
-            exact hli.ne_zero j₀ hv0
+      have hk0 : k = 0 := by
+        have hnd : n = 0 ∨ d = 0 := by omega
+        rcases hnd with rfl | rfl
+        · have hfin : finrank Bool A.direction ≤ finrank Bool (BitString 0) :=
+            Submodule.finrank_le A.direction
+          rw [hA_sub.finrank_eq] at hfin
+          have hb : finrank Bool (BitString 0) = 0 := by simp
+          omega
+        · by_contra hk_ne
+          have hk_pos : 0 < k := Nat.pos_of_ne_zero hk_ne
+          rcases hA_sub with ⟨_, v, hli, _, hloc⟩
+          let j₀ : Fin k := ⟨0, hk_pos⟩
+          have hv0 : v j₀ = 0 := by
+            funext i
+            have hcard0 : #{j : Fin k | v j i = true} = 0 := Nat.le_zero.mp (hloc i)
+            rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hcard0
+            exact Bool.eq_false_iff.mpr (@hcard0 j₀ (Finset.mem_univ _))
+          exact hli.ne_zero j₀ hv0
       have herr1 : (1 / 2 : ℝ) ≤ (2 : ℝ) ^ (-(1 / 64 : ℝ) * (k : ℝ) / (r : ℝ)) := by
-        rcases hk0 with rfl | rfl
-        · simp [Real.rpow_zero]; norm_num
-        · simp [Real.rpow_zero]; norm_num
+        subst hk0
+        simp [Real.rpow_zero]; norm_num
       have h01 : 0 ≤ (((X.map (polyEval 0)) true).toReal) ∧
           (((X.map (polyEval 0)) true).toReal) ≤ 1 :=
         ⟨ENNReal.toReal_nonneg, by

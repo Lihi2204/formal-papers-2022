@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel W. Cranston, Hudson LaFayette, "The
-   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v1,
+   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v2,
    https://arxiv.org/abs/2212.00610. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Concatenation lemmas for constructing $t$-tone $k$-colorings of long cycles from
 blocks satisfying $P_{2t}$-seam or $C_{2t}$-seam compatibility, path-subgraph lower bounds
 $K_t(m) \le \tau_t(C_n)$, computable list-based cycle and seam verifiers, and exact $t$-tone
 chromatic numbers of small cycles $C_3, C_4, C_5, C_6, C_7$ needed in Section 4 of
-`arXiv:2212.00610v1`.
+`arXiv:2212.00610v2`.
 
 ## Main declarations
 

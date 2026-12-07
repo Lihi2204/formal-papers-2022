@@ -1236,7 +1236,7 @@ theorem buildRoleNFAsUpTo_eq2 (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : �
 theorem revNFA_def (A : RoleNFA) :
     revNFA A = (
   ⟨A.numStates, A.edges.map fun e => (swap01 e.2.2, e.2.1.map invRole, swap01 e.1)⟩
-) := rfl
+  ) := rfl
 
 theorem singleRoleNFA_def (r : ℕ) : singleRoleNFA r = ⟨2, [(0, some r, 1)]⟩ := rfl
 

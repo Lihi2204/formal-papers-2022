@@ -1,5 +1,7 @@
 # Large $k$-gons in a 1.5D Terrain
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Vahideh Keikha, *"Large $k$-gons in a 1.5D Terrain"* (`arXiv:2206.02396`). All 14 compiled items in `main.tex` (Problems 1–2, Lemmas 1–8, and Theorems 1–4) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2206_02396` and exported via `Papers/arxiv_2206_02396.lean`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Vahideh Keikha, *"Large $k$-gons in a 1.5D T
 - **Title**: *Large $k$-gons in a 1.5D Terrain*
 - **Author(s)**: Vahideh Keikha
 - **Copyright**: Copyright © 2022 Vahideh Keikha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.02396 (`arXiv:2206.02396`)
+- **Source**: https://arxiv.org/abs/2206.02396 (`arXiv:2206.02396v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

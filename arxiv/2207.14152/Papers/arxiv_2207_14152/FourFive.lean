@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -14,13 +14,16 @@ module
 public import Papers.arxiv_2207_14152.SmallN
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import PaperLib.Probability.Quantization.VoronoiCVT
+import PaperLib.Probability.StochasticGeometry.VoronoiTessellation
+import Papers.arxiv_2207_14152.VoronoiConditions
 import TauCeti.Probability.Density
 
 /-!
 # Optimal 4-Means and 5-Means for `p = 1/2`
 
 This module formalizes Propositions 3.4 and 3.5 of
-`arXiv:2207.14152` for the symmetric overlap uniform mixture `overlapUniformMeasure (1 / 2)`,
+`arXiv:2207.14152v2` for the symmetric overlap uniform mixture `overlapUniformMeasure (1 / 2)`,
 proving unconditional optimality and uniqueness without assuming reflection symmetry from
 Remark 3.1.
 
@@ -35,9 +38,9 @@ Remark 3.1.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Proposition 3.4: `optimalFourCodebook`, `prop3_four_means`.
-  - Proposition 3.5: `optimalFiveCodebook`, `prop4_five_means`.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Proposition 3.4 (lines 507–509): `optimalFourCodebook`, `prop3_four_means`.
+  - Proposition 3.5 (lines 558–560): `optimalFiveCodebook`, `prop4_five_means`.
 
 ## Formalization Notes
 
@@ -270,22 +273,26 @@ private lemma isSymmetricCodebook_of_forall_reflect {α : Finset ℝ}
   exact ⟨fun ⟨a, ha, hya⟩ ↦ hya ▸ h a ha, fun hy ↦ ⟨3 / 2 - y, h y hy, by ring⟩⟩
 
 private lemma isOptimalQuantizer_reflect {n : ℕ} {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n α) :
-    IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n (α.image fun x : ℝ ↦ 3 / 2 - x) := by
+    (hopt : IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α) :
+    IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) (α.image fun x : ℝ ↦ 3 / 2 - x) := by
   have hcard : (α.image fun x : ℝ ↦ 3 / 2 - x).card = α.card :=
     Finset.card_image_of_injective α fun _ _ h ↦ by linarith
-  exact ⟨hcard ▸ hopt.1, hcard ▸ hopt.2.1,
-    (distortionError_reflect_overlapUniform α).trans hopt.2.2⟩
+  exact isOptimalNMeans_iff_distortionError_eq_quantizationError.mpr
+    ⟨hopt.nonempty.image _, hcard ▸ hopt.card_le,
+      (distortionError_reflect_overlapUniform α).trans hopt.distortionError_eq_quantizationError⟩
 
 private lemma optimal_centroid_mul_eq {n : ℕ} {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n α) {a : ℝ} (ha : a ∈ α) :
+    (hopt : IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α) {a : ℝ} (ha : a ∈ α) :
     a * (overlapUniformMeasure (1 / 2)).real (Metric.voronoiCell (α : Set ℝ) a) =
       ∫ x in Metric.voronoiCell (α : Set ℝ) a, x ∂(overlapUniformMeasure (1 / 2)) := by
   have := isProbabilityMeasure_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)
   have hP2 := memLp_id_two_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)
   have hsupp := support_overlapUniformMeasure_infinite (1 / 2)
   have hcent := optimal_quantizer_centroid_of_inner hP2 hsupp hopt ha
-  have hpos := voronoi_measure_pos_of_inner hP2 hsupp hopt ha
+  have hpos : 0 < overlapUniformMeasure (1 / 2) (Metric.voronoiCell (α : Set ℝ) a) := by
+    rw [← voronoiRegion_eq_voronoiCell]
+    exact hopt.measure_voronoiRegion_pos hP2.norm.integrable_sq
+      (by rw [hsupp.encard_eq]; exact le_top) ha
   have hm_pos : 0 < (overlapUniformMeasure (1 / 2)).real (Metric.voronoiCell (α : Set ℝ) a) :=
     ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)
   rw [ProbabilityTheory.cond, integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul] at hcent
@@ -295,11 +302,11 @@ private lemma optimal_centroid_mul_eq {n : ℕ} {α : Finset ℝ}
   rw [mul_comm, ← mul_assoc, mul_inv_cancel₀ hm_pos.ne', one_mul]
 
 private lemma card_eq_of_isOptimalQuantizer_half {n : ℕ} {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n α) : α.card = n := by
+    (hopt : IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α) : α.card = n := by
   have := isProbabilityMeasure_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)
-  exact card_eq_of_isOptimalQuantizer_of_inner
-    (memLp_id_two_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num))
-    (support_overlapUniformMeasure_infinite (1 / 2)) hopt
+  exact hopt.card_eq_of_infinite_support
+    (memLp_id_two_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)).norm.integrable_sq
+    (support_overlapUniformMeasure_infinite (1 / 2))
 
 private lemma intervalIntegral_minSqDist_of_midpoints {α : Finset ℝ} {a u v : ℝ}
     (ha : a ∈ α) (huv : u ≤ v)
@@ -618,7 +625,7 @@ private lemma distortionError_optimalFourCodebook :
   linear_combination (Real.sqrt 2 / 64) * hsq
 
 private lemma eq_of_isOptimalQuantizer_four_le {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 4 α)
+    (hopt : IsOptimalNMeans 4 (overlapUniformMeasure (1 / 2)) α)
     (hmid2 : ((α.orderEmbOfFin (card_eq_of_isOptimalQuantizer_half hopt)) 1 +
       (α.orderEmbOfFin (card_eq_of_isOptimalQuantizer_half hopt)) 2) / 2 ≤ 3 / 4) :
     α = optimalFourCodebook := by
@@ -842,14 +849,14 @@ private lemma eq_of_isOptimalQuantizer_four_le {α : Finset ℝ}
         rw [hα_eq, optimalFourCodebook_def, ha1_val, ha2_val, ha3_val, ha4_val]
 
 private lemma eq_of_isOptimalQuantizer_four {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 4 α) :
+    (hopt : IsOptimalNMeans 4 (overlapUniformMeasure (1 / 2)) α) :
     α = optimalFourCodebook := by
   have hcard : α.card = 4 := card_eq_of_isOptimalQuantizer_half hopt
   let c := α.orderEmbOfFin hcard
   by_cases hmid : (c 1 + c 2) / 2 ≤ 3 / 4
   · exact eq_of_isOptimalQuantizer_four_le hopt hmid
   · let α' := α.image fun x : ℝ ↦ 3 / 2 - x
-    have hopt' : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 4 α' :=
+    have hopt' : IsOptimalNMeans 4 (overlapUniformMeasure (1 / 2)) α' :=
       isOptimalQuantizer_reflect hopt
     have hcard' : α'.card = 4 := card_eq_of_isOptimalQuantizer_half hopt'
     have hmono : StrictMono (fun j : Fin 4 ↦ 3 / 2 - c ⟨3 - j.1, by omega⟩) := by
@@ -883,15 +890,16 @@ private lemma eq_of_isOptimalQuantizer_four {α : Finset ℝ}
 `optimalFourCodebook` as the optimal set of $4$-means for `overlapUniformMeasure (1 / 2)`, with
 exact $4$-th quantization error $V_4 = (19 - 12\sqrt{2}) / 192$. -/
 theorem prop3_four_means :
-    IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 4 optimalFourCodebook ∧
-      quantizationError (overlapUniformMeasure (1 / 2)) 4 = (19 - 12 * Real.sqrt 2) / 192 ∧
-      ∀ α : Finset ℝ, IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 4 α →
+    IsOptimalNMeans 4 (overlapUniformMeasure (1 / 2)) optimalFourCodebook ∧
+      quantizationError 4 (overlapUniformMeasure (1 / 2)) = (19 - 12 * Real.sqrt 2) / 192 ∧
+      ∀ α : Finset ℝ, IsOptimalNMeans 4 (overlapUniformMeasure (1 / 2)) α →
         α = optimalFourCodebook := by
   obtain ⟨α₀, hopt₀, -⟩ :=
-    exists_isOptimalQuantizer_overlapUniform (p := 1 / 2) (by norm_num) (by norm_num)
+    exists_isOptimalNMeans_overlapUniform (p := 1 / 2) (by norm_num) (by norm_num)
       (by norm_num : 1 ≤ 4)
   rw [eq_of_isOptimalQuantizer_four hopt₀] at hopt₀
-  exact ⟨hopt₀, hopt₀.2.2.symm.trans distortionError_optimalFourCodebook,
+  exact ⟨hopt₀,
+    hopt₀.distortionError_eq_quantizationError.symm.trans distortionError_optimalFourCodebook,
     fun _ hopt ↦ eq_of_isOptimalQuantizer_four hopt⟩
 
 /-! ### Proposition 3.5: Unconditional Optimal 5-Means -/
@@ -1043,7 +1051,7 @@ private lemma five_means_no_two_left_one_right {a b : ℝ} (ha0 : 0 < a) (ha_hi 
   linarith
 
 private lemma eq_of_isOptimalQuantizer_five_le {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 5 α)
+    (hopt : IsOptimalNMeans 5 (overlapUniformMeasure (1 / 2)) α)
     (hmid : (α.orderEmbOfFin (card_eq_of_isOptimalQuantizer_half hopt)) 2 ≤ 3 / 4) :
     α = optimalFiveCodebook := by
   have hcard : α.card = 5 := card_eq_of_isOptimalQuantizer_half hopt
@@ -1406,14 +1414,14 @@ private lemma eq_of_isOptimalQuantizer_five_le {α : Finset ℝ}
           hE1' hE2').elim
 
 private lemma eq_of_isOptimalQuantizer_five {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 5 α) :
+    (hopt : IsOptimalNMeans 5 (overlapUniformMeasure (1 / 2)) α) :
     α = optimalFiveCodebook := by
   have hcard : α.card = 5 := card_eq_of_isOptimalQuantizer_half hopt
   let c := α.orderEmbOfFin hcard
   by_cases hmid : c 2 ≤ 3 / 4
   · exact eq_of_isOptimalQuantizer_five_le hopt hmid
   · let α' := α.image fun x : ℝ ↦ 3 / 2 - x
-    have hopt' : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 5 α' :=
+    have hopt' : IsOptimalNMeans 5 (overlapUniformMeasure (1 / 2)) α' :=
       isOptimalQuantizer_reflect hopt
     have hcard' : α'.card = 5 := card_eq_of_isOptimalQuantizer_half hopt'
     have hmono : StrictMono (fun j : Fin 5 ↦ 3 / 2 - c ⟨4 - j.1, by omega⟩) := by
@@ -1445,15 +1453,16 @@ private lemma eq_of_isOptimalQuantizer_five {α : Finset ℝ}
 `optimalFiveCodebook` as the optimal set of $5$-means for `overlapUniformMeasure (1 / 2)`, with
 exact $5$-th quantization error $V_5 = (109 - 30\sqrt{5}) / 5808$. -/
 theorem prop4_five_means :
-    IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 5 optimalFiveCodebook ∧
-      quantizationError (overlapUniformMeasure (1 / 2)) 5 = (109 - 30 * Real.sqrt 5) / 5808 ∧
-      ∀ α : Finset ℝ, IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 5 α →
+    IsOptimalNMeans 5 (overlapUniformMeasure (1 / 2)) optimalFiveCodebook ∧
+      quantizationError 5 (overlapUniformMeasure (1 / 2)) = (109 - 30 * Real.sqrt 5) / 5808 ∧
+      ∀ α : Finset ℝ, IsOptimalNMeans 5 (overlapUniformMeasure (1 / 2)) α →
         α = optimalFiveCodebook := by
   obtain ⟨α₀, hopt₀, -⟩ :=
-    exists_isOptimalQuantizer_overlapUniform (p := 1 / 2) (by norm_num) (by norm_num)
+    exists_isOptimalNMeans_overlapUniform (p := 1 / 2) (by norm_num) (by norm_num)
       (by norm_num : 1 ≤ 5)
   rw [eq_of_isOptimalQuantizer_five hopt₀] at hopt₀
-  exact ⟨hopt₀, hopt₀.2.2.symm.trans distortionError_optimalFiveCodebook,
+  exact ⟨hopt₀,
+    hopt₀.distortionError_eq_quantizationError.symm.trans distortionError_optimalFiveCodebook,
     fun _ hopt ↦ eq_of_isOptimalQuantizer_five hopt⟩
 
 end Papers.arxiv_2207_14152

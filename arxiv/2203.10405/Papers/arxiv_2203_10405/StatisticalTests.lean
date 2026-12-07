@@ -16,7 +16,7 @@ public import Papers.arxiv_2203_10405.WhitenedMatrixSlutsky
 # Whitened CLTs and Portmanteau Statistical Tests (Lemma 4, Theorem 5, Corollaries 6–8)
 
 This module completes the formalization of Andrey Sarantsev, *"IID Time Series Testing"*
-(`arXiv:2203.10405v1`, Sections 2.2 and 3, `testing.tex:226-378`) under standard Lean axioms:
+(`arXiv:2203.10405v2`, Sections 2.2 and 3, `testing.tex:226-378`) under standard Lean axioms:
 
 1. **Lemma 4 (`\label{lemma:CLT-iid}`, `testing.tex:228-243`)**:
    `tendstoInDistribution_whitened_empiricalCovMultiVec` and

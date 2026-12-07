@@ -120,7 +120,7 @@ Following the four-step proof in Section 2 verbatim:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -451,7 +451,7 @@ section ConcreteWitness
 /-- A concrete two-subtorus toric arrangement in `(Fin 3 → ℂ)ˣ` with subtori
 $z_1^2 z_2 z_3^3 = 2$ and $z_2^3 z_3^{-1} = 5$, having maximal rank `2` (`1 ≤ 2 ≤ 3`) and
 non-unit-circle parameters (`‖(2 : ℂ)‖ = 2 ≠ 1`, `‖(5 : ℂ)‖ = 5 ≠ 1`). -/
-def exampleMaximalRankArrangement : ToricArrangement 2 3 where
+@[expose] def exampleMaximalRankArrangement : ToricArrangement 2 3 where
   matrix := Matrix.of ![![2, 1, 3], ![0, 3, -1]]
   param := ![Units.mk0 2 two_ne_zero, Units.mk0 5 (by norm_num)]
 

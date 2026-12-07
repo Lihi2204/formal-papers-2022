@@ -43,7 +43,9 @@ namespace Papers.arxiv_2201_07504
 universe u
 
 /-- If `C` is a finite `p`-group of exponent dividing `p ^ e`, `2 < p ^ s`, and
-`Ω_s(C) ≤ Z(C)`, then `|C| / |Ω_s(C)| ≤ |Ω_1(C)| ^ (e - s)`. -/
+`Ω_s(C) ≤ Z(C)`, then `|C| / |Ω_s(C)| ≤ |Ω_1(C)| ^ (e - s)`.
+Note: In the source proof (`Revised.tex:623-629`), `s ≤ e` is implicitly assumed; on `e < s`,
+`Nat.sub` evaluates `e - s = 0` and `|C| ≤ |Ω_s(C)|` gives `|C| / |Ω_s(C)| ≤ 1 = |Ω_1(C)| ^ 0`. -/
 theorem lemma_I_laffey {p : ℕ} [Fact p.Prime] {C : Type u} [Group C] [Finite C]
     (hC : IsPGroup p C) {e s : ℕ} (hexp : Monoid.exponent C ∣ p ^ e)
     (hs : 2 < p ^ s) (hΩ : (⊤ : Subgroup C).ohm p s ≤ Subgroup.center C) :

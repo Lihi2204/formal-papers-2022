@@ -122,7 +122,7 @@ computational properties from Chau–Leung (`arXiv:2212.12647v1`, Section 3.2):
   labels when $k \gg M$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_12647
 
@@ -141,7 +141,7 @@ private lemma frobenius_norm_sq {d m : ℕ} (A : Matrix (Fin d) (Fin m) ℝ) :
 /-- Empirical within-cluster variance
 $\frac{1}{|C|} \sum_{j \in C} \|\mathbf{X}_j - \mathbf{m}\|_2^2$ around `clusterMean C X`
 (totalized to `0` when `C = ∅`). -/
-noncomputable def clusterVar {M d n : ℕ} (C : Finset (Fin M))
+@[expose] noncomputable def clusterVar {M d n : ℕ} (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   trajClusterWCSS C X (clusterMean C X) / (C.card : ℝ)
 lemma clusterVar_def {M d n : ℕ} (C : Finset (Fin M))
@@ -155,7 +155,7 @@ lemma clusterVar_apply {M d n : ℕ} (C : Finset (Fin M))
 /-- Sample within-cluster standard deviation
 $\sqrt{\frac{1}{|C| - 1} \sum_{j \in C} \|\mathbf{X}_j - \mathbf{m}\|_2^2}$ around
 `clusterMean C X` (totalized to `0` when `C.card ≤ 1`). -/
-noncomputable def clusterSD {M d n : ℕ} (C : Finset (Fin M))
+@[expose] noncomputable def clusterSD {M d n : ℕ} (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   Real.sqrt (trajClusterWCSS C X (clusterMean C X) / ((C.card : ℝ) - 1))
 lemma clusterSD_def {M d n : ℕ} (C : Finset (Fin M))
@@ -169,7 +169,7 @@ lemma clusterSD_apply {M d n : ℕ} (C : Finset (Fin M))
 /-- Within-cluster mean absolute deviation
 $\frac{1}{|C|} \sum_{j \in C} \|\mathbf{X}_j - \mathbf{m}\|_2$ around `clusterMean C X` under the
 Frobenius norm (totalized to `0` when `C = ∅`). -/
-noncomputable def clusterMAD {M d n : ℕ} (C : Finset (Fin M))
+@[expose] noncomputable def clusterMAD {M d n : ℕ} (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   (∑ j ∈ C, ‖X j - clusterMean C X‖) / (C.card : ℝ)
 lemma clusterMAD_def {M d n : ℕ} (C : Finset (Fin M))
@@ -181,7 +181,7 @@ lemma clusterMAD_apply {M d n : ℕ} (C : Finset (Fin M))
     clusterMAD C X = (∑ j ∈ C, ‖X j - clusterMean C X‖) / (C.card : ℝ) := rfl
 
 /-- Time-normalized pre-logarithmic SD scale $\frac{1}{n + 1}\,\mathrm{SD}(C, \mathbf{X})$. -/
-noncomputable def wcveSDScale {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
+@[expose] noncomputable def wcveSDScale {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   (1 / ((n : ℝ) + 1)) * clusterSD C X
 lemma wcveSDScale_def {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
@@ -193,7 +193,7 @@ lemma wcveSDScale_apply {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
     wcveSDScale n C X = (1 / ((n : ℝ) + 1)) * clusterSD C X := rfl
 
 /-- Time-normalized pre-logarithmic MAD scale $\frac{1}{n + 1}\,\mathrm{MAD}(C, \mathbf{X})$. -/
-noncomputable def wcveMADScale {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
+@[expose] noncomputable def wcveMADScale {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   (1 / ((n : ℝ) + 1)) * clusterMAD C X
 lemma wcveMADScale_def {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
@@ -206,7 +206,7 @@ lemma wcveMADScale_apply {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
 
 /-- Cluster-level Within-Cluster Variability Exponent based on sample standard deviation:
 $\log\left(\frac{1}{n + 1}\,\mathrm{SD}(C, \mathbf{X})\right)$. -/
-noncomputable def wcveSD {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
+@[expose] noncomputable def wcveSD {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   Real.log (wcveSDScale n C X)
 lemma wcveSD_def {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
@@ -219,7 +219,7 @@ lemma wcveSD_apply {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
 
 /-- Cluster-level Within-Cluster Variability Exponent based on mean absolute deviation:
 $\log\left(\frac{1}{n + 1}\,\mathrm{MAD}(C, \mathbf{X})\right)$. -/
-noncomputable def wcveMAD {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
+@[expose] noncomputable def wcveMAD {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   Real.log (wcveMADScale n C X)
 lemma wcveMAD_def {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
@@ -232,7 +232,7 @@ lemma wcveMAD_apply {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
 
 /-- Trajectory-point SD-based WCVE at takeoff index `j`, evaluating `wcveSD` on the assigned
 cluster `clusterSet assign (assign j)`. -/
-noncomputable def pointWCVESD {M k d : ℕ} (n : ℕ)
+@[expose] noncomputable def pointWCVESD {M k d : ℕ} (n : ℕ)
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) (assign : Fin M → Fin k) (j : Fin M) : ℝ :=
   wcveSD n (clusterSet assign (assign j)) X
 lemma pointWCVESD_def {M k d : ℕ} (n : ℕ)
@@ -245,7 +245,7 @@ lemma pointWCVESD_apply {M k d : ℕ} (n : ℕ)
 
 /-- Trajectory-point MAD-based WCVE at takeoff index `j`, evaluating `wcveMAD` on the assigned
 cluster `clusterSet assign (assign j)`. -/
-noncomputable def pointWCVEMAD {M k d : ℕ} (n : ℕ)
+@[expose] noncomputable def pointWCVEMAD {M k d : ℕ} (n : ℕ)
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) (assign : Fin M → Fin k) (j : Fin M) : ℝ :=
   wcveMAD n (clusterSet assign (assign j)) X
 lemma pointWCVEMAD_def {M k d : ℕ} (n : ℕ)
@@ -391,7 +391,7 @@ end Definitions
 section L1Comparison
 
 /-- Entrywise $\ell_1$ norm $\sum_{r, c} |A_{r, c}|$ on `Matrix (Fin d) (Fin (n + 1)) ℝ`. -/
-def matrixL1Norm {d n : ℕ} (A : Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
+@[expose] def matrixL1Norm {d n : ℕ} (A : Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   ∑ r : Fin d, ∑ c : Fin (n + 1), |A r c|
 lemma matrixL1Norm_def {d n : ℕ} (A : Matrix (Fin d) (Fin (n + 1)) ℝ) :
     matrixL1Norm A = ∑ r : Fin d, ∑ c : Fin (n + 1), |A r c| := rfl
@@ -406,7 +406,7 @@ theorem matrixL1Norm_nonneg {d n : ℕ} (A : Matrix (Fin d) (Fin (n + 1)) ℝ) :
   exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
 
 /-- Within-cluster MAD measured in the entrywise $\ell_1$ matrix norm. -/
-noncomputable def clusterL1MAD {M d n : ℕ} (C : Finset (Fin M))
+@[expose] noncomputable def clusterL1MAD {M d n : ℕ} (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   (∑ j ∈ C, matrixL1Norm (X j - clusterMean C X)) / (C.card : ℝ)
 lemma clusterL1MAD_def {M d n : ℕ} (C : Finset (Fin M))
@@ -418,7 +418,7 @@ lemma clusterL1MAD_apply {M d n : ℕ} (C : Finset (Fin M))
     clusterL1MAD C X = (∑ j ∈ C, matrixL1Norm (X j - clusterMean C X)) / (C.card : ℝ) := rfl
 
 /-- Time-normalized pre-logarithmic $\ell_1$ MAD scale. -/
-noncomputable def wcveL1MADScale {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
+@[expose] noncomputable def wcveL1MADScale {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   (1 / ((n : ℝ) + 1)) * clusterL1MAD C X
 lemma wcveL1MADScale_def {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
@@ -430,7 +430,7 @@ lemma wcveL1MADScale_apply {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
     wcveL1MADScale n C X = (1 / ((n : ℝ) + 1)) * clusterL1MAD C X := rfl
 
 /-- Within-Cluster Variability Exponent defined via the entrywise $\ell_1$ MAD. -/
-noncomputable def wcveL1MAD {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
+@[expose] noncomputable def wcveL1MAD {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   Real.log (wcveL1MADScale n C X)
 lemma wcveL1MAD_def {M d : ℕ} (n : ℕ) (C : Finset (Fin M))
@@ -1060,7 +1060,7 @@ section MonotonicityAndBounds
 
 /-- Global minimum of the $k$-means within-cluster sum of squares over all label assignments
 `assign : Fin M → Fin k`. -/
-noncomputable def minWCSS {M d n : ℕ} (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ)
+@[expose] noncomputable def minWCSS {M d n : ℕ} (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ)
     (k : ℕ) [NeZero k] : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun assign : Fin M → Fin k ↦ lloydEnergy X assign)
 lemma minWCSS_def {M d n : ℕ} (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ)
@@ -1376,7 +1376,7 @@ clusters `Finset.univ.image assign`:
 - `3 * d * (n + 1) * M` operations to evaluate all trajectory deviations and norms,
 - `3 * M + 3 * (Finset.univ.image assign).card` scalar count, normalization, logarithm, and
   takeoff-grid assignment operations. -/
-def wcveClusterEvalOps (d n : ℕ) {M k : ℕ} (assign : Fin M → Fin k) : ℕ :=
+@[expose] def wcveClusterEvalOps (d n : ℕ) {M k : ℕ} (assign : Fin M → Fin k) : ℕ :=
   4 * d * (n + 1) * M + d * (n + 1) * (Finset.univ.image assign).card +
     3 * M + 3 * (Finset.univ.image assign).card
 lemma wcveClusterEvalOps_def (d n : ℕ) {M k : ℕ} (assign : Fin M → Fin k) :
@@ -1391,7 +1391,7 @@ lemma wcveClusterEvalOps_apply (d n : ℕ) {M k : ℕ} (assign : Fin M → Fin k
 
 /-- Worst-case $k$-independent operation budget `5 * d * (n + 1) * M + 6 * M` for evaluating WCVE
 given precomputed cluster labels on `M` trajectories in $\mathbb{R}^{d \times (n + 1)}$. -/
-def wcveEvalOps (d n M : ℕ) : ℕ :=
+@[expose] def wcveEvalOps (d n M : ℕ) : ℕ :=
   5 * d * (n + 1) * M + 6 * M
 lemma wcveEvalOps_def (d n M : ℕ) :
     wcveEvalOps d n M = 5 * d * (n + 1) * M + 6 * M := rfl

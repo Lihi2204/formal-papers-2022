@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ public import Papers.arxiv_2205_03428.ThreeFlavor
 # Inclusion of Hypercharge and Mixed Anomaly Cancellation
 
 Formalizes Section 4 (`\label{sec:hypercharge}`, lines 392–477) of Podo and Revello
-(`arXiv:2205.03428v1`) under standard Lean axioms, treating mixed gauge anomalies for
+(`arXiv:2205.03428v3`) under standard Lean axioms, treating mixed gauge anomalies for
 `G_SM = SU(3)_QCD × SU(2)_EW × U(1)_Y`:
 1. **General mixed hypercharge anomaly cancellation (`\label{eq:general_y}`, lines 399–404)**:
    `IsHyperchargeAnomalyFree`, automatic satisfaction for vectorlike charges

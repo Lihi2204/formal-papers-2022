@@ -30,7 +30,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 # Preliminaries: Subspace Verification, Hypergraph Matchings, and Frustration-Free Hamiltonians
 
 This module formalizes Section 2 of Zhu, Li, and Chen
-(`arXiv:2206.15292v1`): quantum state and subspace verification operators, spectral gaps,
+(`arXiv:2206.15292v3`): quantum state and subspace verification operators, spectral gaps,
 worst-case pass probability attainment, sample complexity bounds, hypergraph matching covers and
 edge colorings, Vizing's bounds, and frustration-free local Hamiltonians.
 
@@ -55,18 +55,17 @@ edge colorings, Vizing's bounds, and frustration-free local Hamiltonians.
 
 ## Source correspondence
 
-- `\label{sec:Pre}`,
-  `\label{eq:PassProbSS}` (`EVGS.tex`): `pureStateProj`,
+- Section 2 (`EVGS.tex:518-573`): `pureStateProj`,
   `isSubspaceTest_pureStateProj_iff`, `IsSubspaceTest`, `verificationOp`, `subspaceBeta`,
   `subspaceSpectralGap`, `isHomogeneousVerificationOp`, `infidelity_passProb_le`,
   `exists_state_infidelity_passProb_eq`, `minSampleCount`, `minSampleCount_le_div`.
-- `\label{sec:Pre}` (Hypergraphs & Vizing bounds): `IsHypergraphMatching`,
+- Section 2 (`EVGS.tex:574-599`, Hypergraphs & Vizing bounds): `IsHypergraphMatching`,
   `IsHypergraphMatchingCover`, `chromaticIndex_le_of_matchingCover`,
   `exists_pairwiseDisjoint_matchingCover_of_isProperEdgeColoring`,
   `hypergraphOfSimpleGraph`, `exists_matchingCover_simpleGraph_le_maxDegree_add_one`,
   `exists_pairwiseDisjoint_matchingCover_chromaticIndex`, `chromaticIndex_eq_sInf_matchingCover`,
   `vizing_chromaticIndex_bounds`.
-- `\label{sec:Pre}`, `\label{eq:Hamiltonian}`: `FrustrationFreeHam`,
+- Section 2 (`EVGS.tex:600-613`): `FrustrationFreeHam`,
   `FrustrationFreeHam.op`, `FrustrationFreeHam.groundSpace`,
   `FrustrationFreeHam.groundProjector`, `FrustrationFreeHam.spectralGap`,
   `FrustrationFreeHam.nonCommuteIndex`.
@@ -76,7 +75,7 @@ edge colorings, Vizing's bounds, and frustration-free local Hamiltonians.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset Hypergraph
 
@@ -88,6 +87,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The Loewner partial order `A ≤ B` on bounded operators on a complex Hilbert space:
 `0 ≤ Re (inner ℂ x ((B - A) x))` for all `x : H`. -/
+@[expose]
 def loewnerLE (A B : H →L[ℂ] H) : Prop :=
   ∀ x : H, 0 ≤ Complex.re (inner ℂ x ((B - A) x))
 
@@ -132,6 +132,7 @@ variable [CompleteSpace H]
 
 /-- An orthogonal projector on a complex Hilbert space `H`: a self-adjoint idempotent bounded
 linear operator `P : H →L[ℂ] H`. -/
+@[expose]
 def IsOrthProj (P : H →L[ℂ] H) : Prop :=
   IsSelfAdjoint P ∧ P * P = P
 
@@ -272,30 +273,34 @@ section SubspaceVerification
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The verification operator `Ω = ∑ l, p_l T_l` built from tests `T_l` and weights `p_l`. -/
+@[expose]
 def verificationOp {ι : Type*} [Fintype ι] (p : ι → ℝ) (T : ι → (H →L[ℂ] H)) :
     H →L[ℂ] H :=
   ∑ l : ι, (p l : ℂ) • T l
 
 /-- Definitional unfolding of `verificationOp`. -/
 lemma verificationOp_def {ι : Type*} [Fintype ι] (p : ι → ℝ) (T : ι → (H →L[ℂ] H)) :
-    verificationOp p T = ∑ l : ι, (p l : ℂ) • T l := rfl
+    verificationOp p T = ∑ l : ι, (p l : ℂ) • T l := by rfl
 
 /-- For a subspace verification operator `Ω` and target projector `Q`, `β(Ω) = ‖Ω - Q‖`. -/
+@[expose]
 noncomputable def subspaceBeta (Q Ω : H →L[ℂ] H) : ℝ :=
   ‖Ω - Q‖
 
 /-- Definitional unfolding of `subspaceBeta`. -/
-lemma subspaceBeta_def (Q Ω : H →L[ℂ] H) : subspaceBeta Q Ω = ‖Ω - Q‖ := rfl
+lemma subspaceBeta_def (Q Ω : H →L[ℂ] H) : subspaceBeta Q Ω = ‖Ω - Q‖ := by rfl
 
 /-- The spectral gap `ν(Ω) = 1 - β(Ω) = 1 - ‖Ω - Q‖`. -/
+@[expose]
 noncomputable def subspaceSpectralGap (Q Ω : H →L[ℂ] H) : ℝ :=
   1 - subspaceBeta Q Ω
 
 /-- Definitional unfolding of `subspaceSpectralGap`. -/
 lemma subspaceSpectralGap_def (Q Ω : H →L[ℂ] H) :
-    subspaceSpectralGap Q Ω = 1 - subspaceBeta Q Ω := rfl
+    subspaceSpectralGap Q Ω = 1 - subspaceBeta Q Ω := by rfl
 
 /-- A verification operator `Ω` is homogeneous if `Ω = Q + λ (1 - Q)` for some `0 ≤ λ < 1`. -/
+@[expose]
 def isHomogeneousVerificationOp (Q Ω : H →L[ℂ] H) (lam : ℝ) : Prop :=
   Ω = Q + (lam : ℂ) • (1 - Q) ∧ 0 ≤ lam ∧ lam < 1
 
@@ -305,11 +310,12 @@ lemma isHomogeneousVerificationOp_def (Q Ω : H →L[ℂ] H) (lam : ℝ) :
   Iff.rfl
 
 /-- Rank-one projector `|ψ⟩⟨ψ|` associated with a vector `ψ : H` for pure-state verification. -/
+@[expose]
 noncomputable def pureStateProj (ψ : H) : H →L[ℂ] H :=
   InnerProductSpace.rankOne ℂ ψ ψ
 
 /-- Definitional unfolding of `pureStateProj`. -/
-lemma pureStateProj_def (ψ : H) : pureStateProj ψ = InnerProductSpace.rankOne ℂ ψ ψ := rfl
+lemma pureStateProj_def (ψ : H) : pureStateProj ψ = InnerProductSpace.rankOne ℂ ψ ψ := by rfl
 
 /-- On a finite-dimensional Hilbert space, `tr(|ψ⟩⟨ψ| σ) = ⟨ψ, σ ψ⟩`. -/
 theorem trace_pureStateProj_mul [FiniteDimensional ℂ H] (ψ : H) (σ : H →L[ℂ] H) :
@@ -338,6 +344,7 @@ theorem isOrthProj_pureStateProj {ψ : H} (hψ : ‖ψ‖ = 1) : IsOrthProj (pur
 
 /-- A subspace test operator `T` for a target projector `Q` satisfies `0 ≤ T ≤ 1` and
 `T * Q = Q`. -/
+@[expose]
 def IsSubspaceTest (Q T : H →L[ℂ] H) : Prop :=
   IsSelfAdjoint T ∧ loewnerLE 0 T ∧ loewnerLE T 1 ∧ T * Q = Q
 
@@ -776,12 +783,13 @@ end CompleteVerification
 
 /-- Minimum number of tests `N = ⌈ln δ / ln(1 - ν ε)⌉` required to achieve infidelity `ε` and
 significance level `δ`. -/
+@[expose]
 noncomputable def minSampleCount (ν ε δ : ℝ) : ℕ :=
   Nat.ceil (Real.log δ / Real.log (1 - ν * ε))
 
 /-- Definitional unfolding of `minSampleCount`. -/
 lemma minSampleCount_def (ν ε δ : ℝ) :
-    minSampleCount ν ε δ = Nat.ceil (Real.log δ / Real.log (1 - ν * ε)) := rfl
+    minSampleCount ν ε δ = Nat.ceil (Real.log δ / Real.log (1 - ν * ε)) := by rfl
 
 /-- Sample complexity upper bound `N ≤ ⌈ln(δ⁻¹) / (ν ε)⌉`. -/
 theorem minSampleCount_le_div {ν ε δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
@@ -808,6 +816,7 @@ variable {V : Type*}
 
 /-- A subset `M` of hyperedges of `G : Hypergraph V` is a matching if no two distinct hyperedges in
 `M` intersect (`EVGS.tex:584`). -/
+@[expose]
 def IsHypergraphMatching (G : Hypergraph V) (M : Set (Set V)) : Prop :=
   M ⊆ E(G) ∧ M.PairwiseDisjoint id
 
@@ -817,6 +826,7 @@ lemma isHypergraphMatching_def (G : Hypergraph V) (M : Set (Set V)) :
 
 /-- A family `M : Fin m → Set (Set V)` is a matching cover of `G` if each `M l` is a matching and
 `⋃ l, M l = E(G)` (`EVGS.tex:584-585`). -/
+@[expose]
 def IsHypergraphMatchingCover (G : Hypergraph V) (m : ℕ) (M : Fin m → Set (Set V)) : Prop :=
   (∀ l : Fin m, IsHypergraphMatching G (M l)) ∧ (⋃ l : Fin m, M l) = E(G)
 
@@ -869,6 +879,7 @@ theorem exists_pairwiseDisjoint_matchingCover_of_isProperEdgeColoring (G : Hyper
     exact hne (hc₁.symm.trans hc₂)
 
 /-- The canonical 2-uniform hypergraph associated with a simple graph `G' : SimpleGraph V`. -/
+@[expose]
 def hypergraphOfSimpleGraph (G' : SimpleGraph V) : Hypergraph V where
   vertexSet := Set.univ
   edgeSet := {e : Set V | ∃ u v : V, G'.Adj u v ∧ e = {u, v}}
@@ -1005,21 +1016,24 @@ structure FrustrationFreeHam (ι : Type*) [Fintype ι] (H : Type*)
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- Total Hamiltonian operator `H_op = ∑ k, P k` (`EVGS.tex:603`). -/
+@[expose]
 def FrustrationFreeHam.op {ι : Type*} [Fintype ι] (ham : FrustrationFreeHam ι H) :
     H →L[ℂ] H :=
   ∑ k : ι, ham.proj k
 
 /-- Definitional unfolding of `FrustrationFreeHam.op`. -/
 lemma FrustrationFreeHam.op_def {ι : Type*} [Fintype ι] (ham : FrustrationFreeHam ι H) :
-    ham.op = ∑ k : ι, ham.proj k := rfl
+    ham.op = ∑ k : ι, ham.proj k := by rfl
 
 /-- Ground state subspace `⨅ k, ker P_k` of a frustration-free Hamiltonian. -/
+@[expose]
 def FrustrationFreeHam.groundSpace {ι : Type*} [Fintype ι] (ham : FrustrationFreeHam ι H) :
     Submodule ℂ H :=
   ⨅ k : ι, (ham.proj k).ker
 
 /-- Orthogonal projector `Q₀` onto the ground state space of a frustration-free Hamiltonian
 (`EVGS.tex:655`). -/
+@[expose]
 noncomputable def FrustrationFreeHam.groundProjector {ι : Type*} [Fintype ι]
     [FiniteDimensional ℂ H] (ham : FrustrationFreeHam ι H) : H →L[ℂ] H :=
   ham.groundSpace.starProjection
@@ -1054,6 +1068,7 @@ theorem FrustrationFreeHam.commute_proj_groundProjector {ι : Type*} [Fintype ι
 
 /-- Spectral gap `γ(H)` of a frustration-free Hamiltonian: infimum of positive eigenvalues of `H`
 (`EVGS.tex:607`). -/
+@[expose]
 noncomputable def FrustrationFreeHam.spectralGap {ι : Type*} [Fintype ι]
     (ham : FrustrationFreeHam ι H) : ℝ :=
   sInf {μ : ℝ | 0 < μ ∧ Module.End.HasEigenvalue ham.op.toLinearMap (μ : ℂ)}
@@ -1150,6 +1165,7 @@ theorem FrustrationFreeHam.spectralGap_mul_norm_sq_le {ι : Type*} [Fintype ι]
 
 /-- Non-commutation index `g(H)` of a projector Hamiltonian `H = ∑ k, P k` (`EVGS.tex:607`):
 maximum over `k` of the number of other terms `j ≠ k` that do not commute with `P k`. -/
+@[expose]
 noncomputable def FrustrationFreeHam.nonCommuteIndex {ι : Type*} [Fintype ι]
     (ham : FrustrationFreeHam ι H) : ℕ := by
   classical
@@ -1163,8 +1179,7 @@ lemma FrustrationFreeHam.nonCommuteIndex_def {ι : Type*} [Fintype ι]
       classical
       exact Finset.univ.sup fun k : ι ↦
         #{j ∈ (Finset.univ : Finset ι) |
-          j ≠ k ∧ ham.proj j * ham.proj k ≠ ham.proj k * ham.proj j} := by
-  rfl
+          j ≠ k ∧ ham.proj j * ham.proj k ≠ ham.proj k * ham.proj j} := by rfl
 
 end FrustrationFreeHamiltonians
 

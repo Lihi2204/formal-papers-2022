@@ -1,5 +1,7 @@
 # Representability of the Direct Sum of $q$-Matroids (`arXiv:2211.11626`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Heide Gluesing-Luerssen and Benjamin Jany, *"Representability of the Direct Sum of $q$-Matroids"*, `arXiv:2211.11626` (DOI `10.1007/s10801-025-01438-y`, Journal of Algebraic Combinatorics, 2025).
 
 All compiled definitions, examples, remarks, propositions, and theorems from `main.tex` are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2211_11626`, built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers. Two boundary discrepancies at rank $k = 1$ (and $k = 0$) in `P-PavDS` and `T-SuppCPerp` are documented with verified counterexamples and sharp repairs (`k ≠ 1` and `2 ≤ k`) in [Formalization Notes](#formalization-notes); all downstream results apply these at $k = 2$ and hold unconditionally. The open questions stated in `Open Problem` (`main.tex`, lines 898–905) are posed as open research questions in the paper rather than theorems.
@@ -9,7 +11,7 @@ All compiled definitions, examples, remarks, propositions, and theorems from `ma
 - **Title**: *Representability of the Direct Sum of $q$-Matroids*
 - **Author(s)**: Heide Gluesing-Luerssen, Benjamin Jany
 - **Copyright**: Copyright © 2025 Heide Gluesing-Luerssen, Benjamin Jany (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.11626 (`arXiv:2211.11626`); DOI: https://doi.org/10.1007/s10801-025-01438-y; Journal of Algebraic Combinatorics (Rank #208)
+- **Source**: https://arxiv.org/abs/2211.11626 (`arXiv:2211.11626v2`); DOI: https://doi.org/10.1007/s10801-025-01438-y; Journal of Algebraic Combinatorics (Rank #208)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

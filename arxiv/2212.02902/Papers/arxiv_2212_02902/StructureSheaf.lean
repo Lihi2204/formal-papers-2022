@@ -13,10 +13,14 @@ module
 
 public import PaperLib.Order.Lattice.LatticeSheaf
 public import PaperLib.RingTheory.Spectrum.ZariskiLattice.Basic
-public import Papers.arxiv_2212_02902.KanExtension
+public import Mathlib.Algebra.Category.Ring.Under.Basic
+public import Mathlib.RingTheory.Localization.Away.Basic
 public import Papers.arxiv_2212_02902.UniversalPresheaf
 
 import Mathlib.RingTheory.Ideal.Span
+import Papers.arxiv_2212_02902.KanExtension
+import Papers.arxiv_2212_02902.Localizations
+import Papers.arxiv_2212_02902.ZariskiSpectrum
 
 /-!
 # Sheaf Property of the Structure Sheaf on the Zariski Lattice
@@ -35,11 +39,11 @@ lattice sheaf on `RingTheory.ZariskiLattice R`, together with concrete gluing wi
   `Papers.arxiv_2212_02902.awaySheafConeUnder`, `Papers.arxiv_2212_02902.awaySheafCone`:
   diagrams and cones of localizations $A \to A_{f_i} \to A_{f_i f_j}$.
 - `Papers.arxiv_2212_02902.oneIdealToLimLemma`: `oneIdealToLimLemma`
-  (`structuresheaf.tex`, ), proving that any ring `A` covered by
+  (`structuresheaf.tex`, Lemma 7), proving that any ring `A` covered by
   `f : Fin n → A` with `1 ∈ Ideal.span (Set.range f)` is the limit of `A_{f_i} → A_{f_i f_j}`.
 - `Papers.arxiv_2212_02902.structureBasisPresheaf_isBasisSheaf`: `mainThm`
-  (`structuresheaf.tex`, ), proving `Order.IsBasisSheaf` for $\mathcal{O}^B$.
-- `Papers.arxiv_2212_02902.structureSheaf_isLatticeSheaf`: final corollary
+  (`structuresheaf.tex`, Theorem 2), proving `Order.IsBasisSheaf` for $\mathcal{O}^B$.
+- `Papers.arxiv_2212_02902.structureSheaf_isLatticeSheaf`: Corollary 2
   (`structuresheaf.tex`, lines 316–318), proving `Order.IsLatticeSheaf (structureSheaf R)`.
 - `Papers.arxiv_2212_02902.intSectionsInvTwoRingEquiv`,
   `Papers.arxiv_2212_02902.intGlobalSectionsRingEquiv`,
@@ -48,13 +52,16 @@ lattice sheaf on `RingTheory.ZariskiLattice R`, together with concrete gluing wi
 ## Source correspondence
 
 - `structuresheaf.tex`, Section 5:
-  -  (lines 188–202).
-  -  and general diagram transfer (lines 211–329).
-  - Final lattice-sheaf corollary (lines 316–318).
+  - Lemma 7 (`oneIdealToLimLemma`, lines 188–202).
+  - Theorem 2 (`mainThm`) and general diagram transfer (lines 211–329).
+  - Corollary 2 (lattice-sheaf corollary, lines 316–318).
 
 ## Formalization Notes
 
-None.
+- In `structureBasisPresheaf_isBasisSheaf` (`Theorem 2`), dependent `PathP` transport along
+  localization squares is formalized via `isLimitOfUnderConeIso` in `Under (CommRingCat.of R)`
+  using subsingleton hom-types between localizations, proved uniformly for arbitrary finite covers
+  `Fin n`.
 -/
 
 public section
@@ -95,15 +102,27 @@ private lemma isUnit_away_mul_right (x y : A) :
 
 /-- Diagram `Order.SheafDiagOb n ⥤ Under (CommRingCat.of A)` assigning `A_{f_i}` and
 `A_{f_i f_j}` to a finite tuple `f : Fin n → A`. -/
-noncomputable def awaySheafDiagUnder {n : ℕ} (f : Fin n → A) :
+noncomputable abbrev awaySheafDiagUnder {n : ℕ} (f : Fin n → A) :
     Order.SheafDiagOb n ⥤ Under (CommRingCat.of A) where
   obj
     | .sing i => CommRingCat.mkUnder (CommRingCat.of A) (Localization.Away (f i))
     | .pair i j _ => CommRingCat.mkUnder (CommRingCat.of A) (Localization.Away (f i * f j))
   map
     | .id _ => 𝟙 _
-    | .singPairLeft _ => awayLiftUnder (isUnit_away_mul_left _ _)
-    | .singPairRight _ => awayLiftUnder (isUnit_away_mul_right _ _)
+    | @Order.SheafDiagHom.singPairLeft _ i j _ =>
+        (IsLocalization.Away.liftAlgHom (A := A) (R := A)
+          (S := Localization.Away (f i)) (P := Localization.Away (f i * f j))
+          (f i) (f := Algebra.ofId A (Localization.Away (f i * f j)))
+          (isUnit_of_mul_isUnit_left
+            (map_mul (algebraMap A (Localization.Away (f i * f j))) (f i) (f j) ▸
+              IsLocalization.Away.algebraMap_isUnit (f i * f j)))).toUnder
+    | @Order.SheafDiagHom.singPairRight _ i j _ =>
+        (IsLocalization.Away.liftAlgHom (A := A) (R := A)
+          (S := Localization.Away (f j)) (P := Localization.Away (f i * f j))
+          (f j) (f := Algebra.ofId A (Localization.Away (f i * f j)))
+          (isUnit_of_mul_isUnit_right
+            (map_mul (algebraMap A (Localization.Away (f i * f j))) (f i) (f j) ▸
+              IsLocalization.Away.algebraMap_isUnit (f i * f j)))).toUnder
   map_id _ := rfl
   map_comp {x y z} g h := by
     cases g with
@@ -112,12 +131,12 @@ noncomputable def awaySheafDiagUnder {n : ℕ} (f : Fin n → A) :
     | singPairRight => cases h with | id => rfl
 
 /-- Underlying `CommRingCat` diagram `A_{f_i} → A_{f_i f_j} ← A_{f_j}` for `oneIdealToLimLemma`. -/
-noncomputable def awaySheafDiag {n : ℕ} (f : Fin n → A) :
+noncomputable abbrev awaySheafDiag {n : ℕ} (f : Fin n → A) :
     Order.SheafDiagOb n ⥤ CommRingCat.{u} :=
   awaySheafDiagUnder f ⋙ Under.forget (CommRingCat.of A)
 
 /-- Canonical `Under (CommRingCat.of A)` cone with vertex `A` over `awaySheafDiagUnder f`. -/
-noncomputable def awaySheafConeUnder {n : ℕ} (f : Fin n → A) :
+noncomputable abbrev awaySheafConeUnder {n : ℕ} (f : Fin n → A) :
     Cone (awaySheafDiagUnder f) where
   pt := CommRingCat.mkUnder (CommRingCat.of A) A
   π :=
@@ -134,16 +153,142 @@ noncomputable def awaySheafConeUnder {n : ℕ} (f : Fin n → A) :
             rename_i i j _
             apply CommRingCat.mkUnder_ext
             intro a
-            exact ((awayLiftAlgHom (isUnit_away_mul_left (f i) (f j))).commutes a).symm
+            exact ((IsLocalization.Away.liftAlgHom (A := A) (R := A)
+              (S := Localization.Away (f i)) (P := Localization.Away (f i * f j))
+              (f i) (f := Algebra.ofId A (Localization.Away (f i * f j)))
+              (isUnit_of_mul_isUnit_left
+                (map_mul (algebraMap A (Localization.Away (f i * f j))) (f i) (f j) ▸
+                  IsLocalization.Away.algebraMap_isUnit (f i * f j)))).commutes a).symm
         | singPairRight =>
             rename_i i j _
             apply CommRingCat.mkUnder_ext
             intro a
-            exact ((awayLiftAlgHom (isUnit_away_mul_right (f i) (f j))).commutes a).symm }
+            exact ((IsLocalization.Away.liftAlgHom (A := A) (R := A)
+              (S := Localization.Away (f j)) (P := Localization.Away (f i * f j))
+              (f j) (f := Algebra.ofId A (Localization.Away (f i * f j)))
+              (isUnit_of_mul_isUnit_right
+                (map_mul (algebraMap A (Localization.Away (f i * f j))) (f i) (f j) ▸
+                  IsLocalization.Away.algebraMap_isUnit (f i * f j)))).commutes a).symm }
 
 /-- Canonical `CommRingCat` cone with vertex `A` over `awaySheafDiag f`. -/
-noncomputable def awaySheafCone {n : ℕ} (f : Fin n → A) : Cone (awaySheafDiag f) :=
+noncomputable abbrev awaySheafCone {n : ℕ} (f : Fin n → A) : Cone (awaySheafDiag f) :=
   (Under.forget (CommRingCat.of A)).mapCone (awaySheafConeUnder f)
+
+/-- Value of `awaySheafDiagUnder f` on singleton object `.sing i`. -/
+lemma awaySheafDiagUnder_obj_sing {n : ℕ} (f : Fin n → A) (i : Fin n) :
+    (awaySheafDiagUnder f).obj (.sing i) =
+      CommRingCat.mkUnder (CommRingCat.of A) (Localization.Away (f i)) := by
+  rfl
+
+/-- Value of `awaySheafDiagUnder f` on ordered pair object `.pair i j hlt`. -/
+lemma awaySheafDiagUnder_obj_pair {n : ℕ} (f : Fin n → A) (i j : Fin n) (hlt : i < j) :
+    (awaySheafDiagUnder f).obj (.pair i j hlt) =
+      CommRingCat.mkUnder (CommRingCat.of A) (Localization.Away (f i * f j)) := by
+  rfl
+
+/-- Action of `awaySheafDiagUnder f` on `.singPairLeft hlt`. -/
+lemma awaySheafDiagUnder_map_singPairLeft {n : ℕ} (f : Fin n → A)
+    {i j : Fin n} (hlt : i < j) :
+    (awaySheafDiagUnder f).map (Order.SheafDiagHom.singPairLeft hlt) =
+      (IsLocalization.Away.liftAlgHom (A := A) (R := A)
+        (S := Localization.Away (f i)) (P := Localization.Away (f i * f j))
+        (f i) (f := Algebra.ofId A (Localization.Away (f i * f j)))
+        (isUnit_of_mul_isUnit_left
+          (map_mul (algebraMap A (Localization.Away (f i * f j))) (f i) (f j) ▸
+            IsLocalization.Away.algebraMap_isUnit (f i * f j)))).toUnder := by
+  rfl
+
+/-- Action of `awaySheafDiagUnder f` on `.singPairRight hlt`. -/
+lemma awaySheafDiagUnder_map_singPairRight {n : ℕ} (f : Fin n → A)
+    {i j : Fin n} (hlt : i < j) :
+    (awaySheafDiagUnder f).map (Order.SheafDiagHom.singPairRight hlt) =
+      (IsLocalization.Away.liftAlgHom (A := A) (R := A)
+        (S := Localization.Away (f j)) (P := Localization.Away (f i * f j))
+        (f j) (f := Algebra.ofId A (Localization.Away (f i * f j)))
+        (isUnit_of_mul_isUnit_right
+          (map_mul (algebraMap A (Localization.Away (f i * f j))) (f i) (f j) ▸
+            IsLocalization.Away.algebraMap_isUnit (f i * f j)))).toUnder := by
+  rfl
+
+/-- Definitional unfolding of `awaySheafDiag`. -/
+lemma awaySheafDiag_def {n : ℕ} (f : Fin n → A) :
+    awaySheafDiag f = awaySheafDiagUnder f ⋙ Under.forget (CommRingCat.of A) := by
+  rfl
+
+/-- Value of `awaySheafDiag f` on singleton object `.sing i`. -/
+lemma awaySheafDiag_obj_sing {n : ℕ} (f : Fin n → A) (i : Fin n) :
+    (awaySheafDiag f).obj (.sing i) = CommRingCat.of (Localization.Away (f i)) := by
+  rfl
+
+/-- Value of `awaySheafDiag f` on ordered pair object `.pair i j hlt`. -/
+lemma awaySheafDiag_obj_pair {n : ℕ} (f : Fin n → A) (i j : Fin n) (hlt : i < j) :
+    (awaySheafDiag f).obj (.pair i j hlt) = CommRingCat.of (Localization.Away (f i * f j)) := by
+  rfl
+
+/-- Action of `awaySheafDiag f` on `.singPairLeft hlt`. -/
+lemma awaySheafDiag_map_singPairLeft {n : ℕ} (f : Fin n → A)
+    {i j : Fin n} (hlt : i < j) :
+    (awaySheafDiag f).map (Order.SheafDiagHom.singPairLeft hlt) =
+      CommRingCat.ofHom
+        (IsLocalization.Away.liftAlgHom (A := A) (R := A)
+          (S := Localization.Away (f i)) (P := Localization.Away (f i * f j))
+          (f i) (f := Algebra.ofId A (Localization.Away (f i * f j)))
+          (isUnit_of_mul_isUnit_left
+            (map_mul (algebraMap A (Localization.Away (f i * f j))) (f i) (f j) ▸
+              IsLocalization.Away.algebraMap_isUnit (f i * f j)))).toRingHom := by
+  rfl
+
+/-- Action of `awaySheafDiag f` on `.singPairRight hlt`. -/
+lemma awaySheafDiag_map_singPairRight {n : ℕ} (f : Fin n → A)
+    {i j : Fin n} (hlt : i < j) :
+    (awaySheafDiag f).map (Order.SheafDiagHom.singPairRight hlt) =
+      CommRingCat.ofHom
+        (IsLocalization.Away.liftAlgHom (A := A) (R := A)
+          (S := Localization.Away (f j)) (P := Localization.Away (f i * f j))
+          (f j) (f := Algebra.ofId A (Localization.Away (f i * f j)))
+          (isUnit_of_mul_isUnit_right
+            (map_mul (algebraMap A (Localization.Away (f i * f j))) (f i) (f j) ▸
+              IsLocalization.Away.algebraMap_isUnit (f i * f j)))).toRingHom := by
+  rfl
+
+/-- Vertex of `awaySheafConeUnder f`. -/
+lemma awaySheafConeUnder_pt {n : ℕ} (f : Fin n → A) :
+    (awaySheafConeUnder f).pt = CommRingCat.mkUnder (CommRingCat.of A) A := by
+  rfl
+
+/-- Singleton leg of `awaySheafConeUnder f`. -/
+lemma awaySheafConeUnder_π_sing {n : ℕ} (f : Fin n → A) (i : Fin n) :
+    (awaySheafConeUnder f).π.app (.sing i) =
+      (Algebra.ofId A (Localization.Away (f i))).toUnder := by
+  rfl
+
+/-- Pairwise-product leg of `awaySheafConeUnder f`. -/
+lemma awaySheafConeUnder_π_pair {n : ℕ} (f : Fin n → A) (i j : Fin n) (hlt : i < j) :
+    (awaySheafConeUnder f).π.app (.pair i j hlt) =
+      (Algebra.ofId A (Localization.Away (f i * f j))).toUnder := by
+  rfl
+
+/-- Definitional unfolding of `awaySheafCone`. -/
+lemma awaySheafCone_def {n : ℕ} (f : Fin n → A) :
+    awaySheafCone f = (Under.forget (CommRingCat.of A)).mapCone (awaySheafConeUnder f) := by
+  rfl
+
+/-- Vertex of `awaySheafCone f`. -/
+lemma awaySheafCone_pt {n : ℕ} (f : Fin n → A) :
+    (awaySheafCone f).pt = CommRingCat.of A := by
+  rfl
+
+/-- Singleton leg of `awaySheafCone f`. -/
+lemma awaySheafCone_π_sing {n : ℕ} (f : Fin n → A) (i : Fin n) :
+    (awaySheafCone f).π.app (.sing i) =
+      CommRingCat.ofHom (algebraMap A (Localization.Away (f i))) := by
+  rfl
+
+/-- Pairwise-product leg of `awaySheafCone f`. -/
+lemma awaySheafCone_π_pair {n : ℕ} (f : Fin n → A) (i j : Fin n) (hlt : i < j) :
+    (awaySheafCone f).π.app (.pair i j hlt) =
+      CommRingCat.ofHom (algebraMap A (Localization.Away (f i * f j))) := by
+  rfl
 
 private lemma exists_coeff_pow_sum_eq_one {n : ℕ} {f : Fin n → A}
     (hunit : (1 : A) ∈ Ideal.span (Set.range f)) (m : Fin n → ℕ) :
@@ -422,7 +567,7 @@ private lemma glueConeSection_spec {n : ℕ} {f : Fin n → A}
   Classical.choose_spec (glue_away_sections hunit (fun i ↦ (s.π.app (.sing i)).hom b)
     (awayDiag_compat s b)) i
 
-/-- `oneIdealToLimLemma` (`structuresheaf.tex`, ): if `A` is a
+/-- `oneIdealToLimLemma` (`structuresheaf.tex`, Lemma 7): if `A` is a
 commutative ring and `f : Fin n → A` generates the unit ideal `1 ∈ ⟨f₁, …, fₙ⟩`, then
 `awaySheafCone f` (with vertex `A` over `A_{f_i} → A_{f_i f_j} ← A_{f_j}`) is a limiting cone
 in `CommRingCat`. -/
@@ -631,7 +776,7 @@ end MainTheoremHelpers
 
 section MainTheorem
 
-/-- `mainThm` (`structuresheaf.tex`, ): `structureBasisPresheaf R`
+/-- `mainThm` (`structuresheaf.tex`, Theorem 2): `structureBasisPresheaf R`
 is a basis sheaf on `ZariskiLattice.basicOpenSet R`. -/
 theorem structureBasisPresheaf_isBasisSheaf (R : Type u) [CommRing R] :
     Order.IsBasisSheaf (ZariskiLattice.basicOpenSet R) (structureBasisPresheaf R) := by
@@ -728,8 +873,8 @@ theorem structureBasisPresheaf_isBasisSheaf (R : Type u) [CommRing R] :
           rfl
   exact ⟨IsLimit.ofIsoLimit hforget hiso⟩
 
-/-- Main corollary (`structuresheaf.tex`, Section 5): the structure sheaf `structureSheaf R`
-($\mathcal{O}$) is a lattice sheaf on `ZariskiLattice R`. -/
+/-- Corollary 2 (`structuresheaf.tex`, Section 5, lines 316–318): the structure sheaf
+`structureSheaf R` ($\mathcal{O}$) is a lattice sheaf on `ZariskiLattice R`. -/
 theorem structureSheaf_isLatticeSheaf (R : Type u) [CommRing R] :
     Order.IsLatticeSheaf (structureSheaf R) := by
   rw [structureSheaf_def]

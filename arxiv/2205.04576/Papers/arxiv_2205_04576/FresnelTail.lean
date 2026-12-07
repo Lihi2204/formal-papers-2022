@@ -19,9 +19,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Improper Fresnel Tail Asymptotics and Rescaled Fresnel Evaluations (Lemma 3.3)
 
-This module formalizes Lemma 3.3 (`\label{lem:funnyexpint}`) of Section 3
-(`\label{sec:integralbounds}`) of Banks (`arXiv:2205.04576`), together with the rescaled full-line
-and off-center tail Fresnel evaluations used in the stationary-phase proof of Lemma 3.4:
+This module formalizes Lemma 3.3 of Section 3 of Banks (`arXiv:2205.04576`), together with the
+rescaled full-line and off-center tail Fresnel evaluations used in the stationary-phase proof of
+Lemma 3.4:
 - **Improper tail convergence** (`tendsto_integral_exp_neg_I_sq_abs_gt`): symmetric improper
   convergence of $\int_{|u| > \lambda} e^{-i u^2}\,du$ to `fresnelNegTailTwo lam`.
 - **Repaired Lemma 3.3 identity** (`fresnelNegTailTwo_eq`): integrability of $e^{-i u^2} u^{-2}$
@@ -51,12 +51,12 @@ and off-center tail Fresnel evaluations used in the stationary-phase proof of Le
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Lemma 3.3 (`\label{lem:funnyexpint}`, lines 408–416) and rescaled Fresnel steps in Lemma 3.4
+  Lemma 3.3 (lines 408–416) and rescaled Fresnel steps in Lemma 3.4
   (lines 593–620).
 
 ## Formalization notes
 
-- Lemma 3.3 (`\label{lem:funnyexpint}`, lines 411–414) states the identity with coefficient `+ i`
+- Lemma 3.3 (lines 411–414) states the identity with coefficient `+ i`
   instead of `+ i / 2` on $\int_{|u| > \lambda} e^{-i u^2} u^{-2}\,du$. The repaired identity is
   proved in `fresnelNegTailTwo_eq`, and the literal identity is disproved at $\lambda = 2$ in
   `not_literal_lem_funnyexpint`.

@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Eustasio del Barrio, Alberto Gonzalez-Sanz,
 Jean-Michel Loubes, Jonathan Niles-Weed, "An improved central limit theorem and fast convergence
-rates for entropic transportation costs", arXiv:2204.09105 (v1), https://arxiv.org/abs/2204.09105
+rates for entropic transportation costs", arXiv:2204.09105 (v2), https://arxiv.org/abs/2204.09105
 (SIAM Journal on Mathematics of Data Science, 2023, DOI: 10.1137/22m149260x). Original paper
 copyright (c) 2022-2023 Eustasio del Barrio, Alberto Gonzalez-Sanz, Jean-Michel Loubes, Jonathan
 Niles-Weed, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
@@ -24,10 +24,10 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Counterexamples for Statement Discrepancies in `arXiv:2204.09105v1`
+# Counterexamples for Statement Discrepancies in `arXiv:2204.09105v2`
 
 Public counterexample theorems proved under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`) for the five repairable statement discrepancies in `arXiv:2204.09105v1` documented in
+`Quot.sound`) for the five repairable statement discrepancies in `arXiv:2204.09105v2` documented in
 `README.md#formalization-notes` (`\eqref{bound1}`–`\eqref{bound2}`, ,
 , small-diameter pure-$D_\Omega$ power bounds in Sections 4–5, and the
 Section 6 isotropic Gaussian closed-form cost normalization).

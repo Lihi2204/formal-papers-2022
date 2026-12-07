@@ -36,8 +36,11 @@ under standard Lean axioms:
      `switchCellsFloorLowerBound` proving that any $M$-slope-limited transition from $0$ to $1$
      requires at least $1 / M$ (and hence $\lfloor 1 / M \rfloor$) mesh cells.
 2. **Godunov flux entropy inequality predictor and Lemma 9 (`gtscheme.tex:419–485`)**:
-   - `godunovEntropyProduction`, `godunovStep`, `godunovCellDissipation`, and
-     `godunovEntropyProduction_nonpos` proved via `godunov_cell_entropy_ineq` and convexity of $U$.
+   - `godunovEntropyProduction`, `godunovStep`, `godunovCellDissipation`,
+     `godunov_halfCell_discrete_right`, `godunov_halfCell_discrete_left`, and
+     `godunovEntropyProduction_nonpos` proved unconditionally under standard half-CFL
+     $(\Delta t / \Delta x) |f'(w)| \le 1 / 2$ via half-cell discrete entropy inequalities and
+     Jensen convexity of $U$.
    - `godunovPaperSwappedProduction_pos_counterexample`: Burgers counterexample
      $(u_{k-1}, u_k, u_{k+1}) = (0, 0, 2)$ showing that the reversed flux-argument order
      $F^G(u_{k+1}, u_k) - F^G(u_k, u_{k-1})$ in `gtscheme.tex:422` gives $+8 / (3 \Delta x) > 0$.
@@ -62,14 +65,18 @@ under standard Lean axioms:
 
 - `Papers.arxiv_2202_13999.stencilValues`, `stencilInterval`,
   `IsEntropyInequalityPredictor`, `IsPaperLiteralEntropyInequalityPredictor`,
-  `not_isPaperLiteral_of_isEntropyInequalityPredictor`, `IsSlopeLimited`,
-  `IsStrictlySlopeLimited`, `switchCellsLowerBound`, `switchCellsFloorLowerBound`.
+  `not_isPaperLiteral_of_isEntropyInequalityPredictor`, `isEntropyInequalityPredictor_witness`,
+  `IsSlopeLimited`, `IsStrictlySlopeLimited`, `switchCellsLowerBound`,
+  `switchCellsFloorLowerBound`.
 - `Papers.arxiv_2202_13999.godunovEntropyProduction`, `godunovStep`, `godunovCellDissipation`,
-  `godunovEntropyProduction_nonpos`, `godunovEntropyProduction_nonpos_linear`,
-  `godunovPaperSwappedProduction`, `godunovPaperSwappedProduction_pos_counterexample`,
-  `godunovRefDissipation`, `rawEntropyIndicator`, `godunovEntropyPredictor`,
-  `godunovEntropyPredictor_mem_Icc`, `godunovEntropyPredictor_slopeLimited`,
-  `le_godunovEntropyPredictor_of_shock`, `godunovEntropyPredictor_locallyLipschitz`.
+  `godunov_halfCell_discrete_right`, `godunov_halfCell_discrete_left`,
+  `godunovEntropyProduction_nonpos`, `godunovCellDissipation_nonpos`,
+  `godunovEntropyProduction_nonpos_linear`, `godunovPaperSwappedProduction`,
+  `godunovPaperSwappedProduction_pos_counterexample`, `godunovRefDissipation`,
+  `godunovRefDissipation_le_cellDissipation`, `rawEntropyIndicator`,
+  `godunovEntropyPredictor`, `godunovEntropyPredictor_mem_Icc`,
+  `godunovEntropyPredictor_slopeLimited`, `le_godunovEntropyPredictor_of_shock`,
+  `godunovEntropyPredictor_locallyLipschitz`.
 - `Papers.arxiv_2202_13999.laxFriedrichsNumericalEntropyFlux`, `laxFriedrichsUpdate`,
   `laxFriedrichsEntropyProduction`, `laxFriedrichsEntropyProduction_nonpos`,
   `laxFriedrichsEntropyPredictor`, `laxFriedrichsEntropyPredictor_slopeLimited`.
@@ -86,7 +93,7 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `gtscheme.tex` (`arXiv:2202.13999v1`), Section 3:
-  - Definition 1 & slope-limiting remark (lines 210–225): `stencilValues`, `stencilInterval`,
+  - Definition 3 & slope-limiting remark (lines 210–225): `stencilValues`, `stencilInterval`,
     `IsEntropyInequalityPredictor`, `IsPaperLiteralEntropyInequalityPredictor`,
     `IsSlopeLimited`, `IsStrictlySlopeLimited`, `switchCellsLowerBound`,
     `switchCellsFloorLowerBound`.
@@ -98,7 +105,7 @@ under standard Lean axioms:
   - Example 2 (lines 487–501): `laxFriedrichsNumericalEntropyFlux`,
     `laxFriedrichsEntropyProduction`, `laxFriedrichsEntropyProduction_nonpos`,
     `laxFriedrichsEntropyPredictor`, `laxFriedrichsEntropyPredictor_slopeLimited`.
-  - Example 3 & Figure 2 (, lines 504–578): `eno2Slope`, `eno2Recon`,
+  - Example 3 & subcell-averaging figure (lines 504–578): `eno2Slope`, `eno2Recon`,
     `eno2SubcellAvgLeft`, `eno2SubcellAvgMid`, `eno2SubcellAvgRight`,
     `eno2SubcellAvgLeft_eq`, `eno2SubcellAvgRight_eq`, `eno2LaxFriedrichsDissipation`,
     `eno2LaxFriedrichsDissipationLimit`, `tendsto_eno2LaxFriedrichsDissipation`,
@@ -107,22 +114,23 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-1. **Definition 1 (`gtscheme.tex:213–214`)**: swaps the target values `0` and `1` in the
+1. **Definition 3 (`gtscheme.tex:213–214`)**: swaps the target values `0` and `1` in the
    piecewise limit (`0` when entropy is dissipated, `1` under entropy equality), opposite to
    Examples 1–3 (`gtscheme.tex:444–481`) where shocks map to `1` and smooth regions to `0`
    (`not_isPaperLiteral_of_isEntropyInequalityPredictor`).
 2. **Example 1 (`gtscheme.tex:422`)**: writes the Godunov entropy flux difference with reversed
    arguments $F(u^n_{k+1}, u^n_k) - F(u^n_k, u^n_{k-1})$, which is positive on a right-moving
    Burgers shock (`godunovPaperSwappedProduction_pos_counterexample`); standard interface
-   orientation $F^G(u^n_k, u^n_{k+1}) - F^G(u^n_{k-1}, u^n_k)$ restores $\le 0$
+   orientation $F^G(u^n_k, u^n_{k+1}) - F^G(u^n_{k-1}, u^n_k)$ restores $\le 0$ under CFL
    (`godunovEntropyProduction_nonpos`).
-3. **Example 3 (`gtscheme.tex:532, 539`)**: writes $+\lambda (F(v_l) - F(v_r)) / 2$ instead of
-   $+\lambda (F(v_r) - F(v_l)) / 2$, yielding $+19 / 24 > 0$ on a Burgers shock
-   (`eno2PaperDissipation_pos_counterexample`); the corrected flux sign gives $\le 0$ under CFL
-   (`repairedEno2LaxFriedrichsDissipation_nonpos`).
+3. **Example 3 (`gtscheme.tex:507–510, 532, 539`)**: writes $+\lambda (F(v_l) - F(v_r)) / 2$
+   instead of $+\lambda (F(v_r) - F(v_l)) / 2$ (yielding $+19 / 24 > 0$ on a Burgers shock) and
+   selects slope $a_l$ when $a_l < a_r$ rather than comparing $|a_l|$ and $|a_r|$ (giving zero jump
+   on a downward step in `eno2PaperDissipation_pos_counterexample`); the corrected flux sign gives
+   $\le 0$ under CFL (`repairedEno2LaxFriedrichsDissipation_nonpos`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -141,11 +149,11 @@ def stencilValues {m : ℕ} (p : ℕ) (u : ℤ → Fin m → ℝ) (i : ℤ) :
   fun k ↦ u (i - (p : ℤ) + 1 + (k.1 : ℤ))
 
 theorem stencilValues_def {m : ℕ} (p : ℕ) (u : ℤ → Fin m → ℝ) (i : ℤ) :
-    stencilValues p u i = fun k ↦ u (i - (p : ℤ) + 1 + (k.1 : ℤ)) := rfl
+    stencilValues p u i = fun k ↦ u (i - (p : ℤ) + 1 + (k.1 : ℤ)) := by rfl
 
 @[simp, grind =]
 theorem stencilValues_apply {m : ℕ} (p : ℕ) (u : ℤ → Fin m → ℝ) (i : ℤ) (k : Fin (2 * p)) :
-    stencilValues p u i k = u (i - (p : ℤ) + 1 + (k.1 : ℤ)) := rfl
+    stencilValues p u i k = u (i - (p : ℤ) + 1 + (k.1 : ℤ)) := by rfl
 
 /-- Physical stencil interval `[xᵢ - (p - 1) * dx, xᵢ + p * dx]` spanned by a `2 * p`-point
 stencil (`gtscheme.tex:213–214`). -/
@@ -153,7 +161,7 @@ def stencilInterval (p : ℕ) (xᵢ dx : ℝ) : Set ℝ :=
   Set.Icc (xᵢ - ((p : ℝ) - 1) * dx) (xᵢ + (p : ℝ) * dx)
 
 theorem stencilInterval_def (p : ℕ) (xᵢ dx : ℝ) :
-    stencilInterval p xᵢ dx = Set.Icc (xᵢ - ((p : ℝ) - 1) * dx) (xᵢ + (p : ℝ) * dx) := rfl
+    stencilInterval p xᵢ dx = Set.Icc (xᵢ - ((p : ℝ) - 1) * dx) (xᵢ + (p : ℝ) * dx) := by rfl
 
 /-- Convention-aligned asymptotic entropy-inequality predictor on a `2 * p`-point stencil:
 takes values in `[0, 1]`, converges to `1` as `h → 0⁺` when entropy dissipation
@@ -174,9 +182,9 @@ theorem isEntropyInequalityPredictor_def {m : ℕ} (p : ℕ) (α : (Fin (2 * p) 
         ((∀ᶠ h in 𝓝[>] (0 : ℝ), ∃ x ∈ stencilInterval p xᵢ (dx h), entropyProd x < 0) →
           Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 1)) ∧
         ((∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ x ∈ stencilInterval p xᵢ (dx h), entropyProd x = 0) →
-          Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 0))) := rfl
+          Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 0))) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isEntropyInequalityPredictor_iff {m : ℕ} (p : ℕ) (α : (Fin (2 * p) → Fin m → ℝ) → ℝ)
     (uGrid : ℝ → ℤ → Fin m → ℝ) (dx : ℝ → ℝ) (xᵢ : ℝ) (i : ℤ) (entropyProd : ℝ → ℝ) :
     IsEntropyInequalityPredictor p α uGrid dx xᵢ i entropyProd ↔
@@ -184,7 +192,7 @@ theorem isEntropyInequalityPredictor_iff {m : ℕ} (p : ℕ) (α : (Fin (2 * p) 
         ((∀ᶠ h in 𝓝[>] (0 : ℝ), ∃ x ∈ stencilInterval p xᵢ (dx h), entropyProd x < 0) →
           Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 1)) ∧
         ((∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ x ∈ stencilInterval p xᵢ (dx h), entropyProd x = 0) →
-          Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 0)) := Iff.rfl
+          Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 0)) := by rfl
 
 /-- Literal transcription of `gtscheme.tex:213–214`, where the asymptotic targets `0` and `1`
 are swapped relative to Examples 1–3 (`gtscheme.tex:444–481`). -/
@@ -205,9 +213,9 @@ theorem isPaperLiteralEntropyInequalityPredictor_def {m : ℕ} (p : ℕ)
         ((∀ᶠ h in 𝓝[>] (0 : ℝ), ∃ x ∈ stencilInterval p xᵢ (dx h), entropyProd x < 0) →
           Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 0)) ∧
         ((∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ x ∈ stencilInterval p xᵢ (dx h), entropyProd x = 0) →
-          Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 1))) := rfl
+          Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 1))) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPaperLiteralEntropyInequalityPredictor_iff {m : ℕ} (p : ℕ)
     (α : (Fin (2 * p) → Fin m → ℝ) → ℝ) (uGrid : ℝ → ℤ → Fin m → ℝ) (dx : ℝ → ℝ)
     (xᵢ : ℝ) (i : ℤ) (entropyProd : ℝ → ℝ) :
@@ -216,7 +224,7 @@ theorem isPaperLiteralEntropyInequalityPredictor_iff {m : ℕ} (p : ℕ)
         ((∀ᶠ h in 𝓝[>] (0 : ℝ), ∃ x ∈ stencilInterval p xᵢ (dx h), entropyProd x < 0) →
           Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 0)) ∧
         ((∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ x ∈ stencilInterval p xᵢ (dx h), entropyProd x = 0) →
-          Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 1)) := Iff.rfl
+          Tendsto (fun h ↦ α (stencilValues p (uGrid h) i)) (𝓝[>] 0) (nhds 1)) := by rfl
 
 /-- On any grid family exhibiting asymptotic entropy dissipation, `IsEntropyInequalityPredictor`
 and `IsPaperLiteralEntropyInequalityPredictor` are mutually exclusive (`gtscheme.tex:213–214`). -/
@@ -231,16 +239,51 @@ theorem not_isPaperLiteral_of_isEntropyInequalityPredictor {m : ℕ} {p : ℕ}
   have h0 := hlit.2.1 hdiss
   exact zero_ne_one (tendsto_nhds_unique h0 h1)
 
+/-- Non-vacuity witness for `IsEntropyInequalityPredictor` and
+`not_isPaperLiteral_of_isEntropyInequalityPredictor` on a concrete dissipative jump stencil. -/
+theorem isEntropyInequalityPredictor_witness :
+    let α : (Fin 2 → Fin 2 → ℝ) → ℝ := fun v ↦ smoothStep5 (v 0 0 - v 1 0)
+    let uGrid : ℝ → ℤ → Fin 2 → ℝ := fun _ k ↦ if k ≤ 0 then ![1, 0] else ![0, 0]
+    let entropyProd : ℝ → ℝ := fun x ↦ if x = 0 then -1 else 0
+    IsEntropyInequalityPredictor 1 α uGrid id 0 0 entropyProd ∧
+      (∀ᶠ h in 𝓝[>] (0 : ℝ), ∃ x ∈ stencilInterval 1 0 h, entropyProd x < 0) ∧
+      ¬ IsPaperLiteralEntropyInequalityPredictor 1 α uGrid id 0 0 entropyProd := by
+  intro α uGrid entropyProd
+  have h0_mem : ∀ h ∈ Set.Ioi (0 : ℝ), (0 : ℝ) ∈ stencilInterval 1 0 h := fun h hh ↦ by
+    rw [stencilInterval_def, Nat.cast_one, sub_self, zero_mul, sub_zero, one_mul, zero_add]
+    exact ⟨le_rfl, hh.le⟩
+  have hdiss : ∀ᶠ h in 𝓝[>] (0 : ℝ), ∃ x ∈ stencilInterval 1 0 h, entropyProd x < 0 := by
+    filter_upwards [self_mem_nhdsWithin] with h hh
+    exact ⟨0, h0_mem h hh, by simp [entropyProd]⟩
+  have hcons_false :
+      ¬ (∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ x ∈ stencilInterval 1 0 h, entropyProd x = 0) := by
+    intro hcons
+    have hev : ∀ᶠ h in 𝓝[>] (0 : ℝ),
+        (0 ∈ stencilInterval 1 0 h ∧ entropyProd 0 < 0) ∧
+        (∀ x ∈ stencilInterval 1 0 h, entropyProd x = 0) := by
+      filter_upwards [self_mem_nhdsWithin, hcons] with h hh hc
+      exact ⟨⟨h0_mem h hh, by simp [entropyProd]⟩, hc⟩
+    obtain ⟨h, ⟨hm, hlt⟩, hc⟩ := hev.exists
+    linarith [hc 0 hm]
+  have hval : ∀ h : ℝ, α (stencilValues 1 (uGrid h) 0) = 1 := fun h ↦ by
+    simp [α, stencilValues_apply, uGrid, smoothStep5_one]
+  have hpred : IsEntropyInequalityPredictor 1 α uGrid id 0 0 entropyProd := by
+    refine ⟨fun v ↦ ⟨smoothStep5_nonneg _, smoothStep5_le_one _⟩, fun _ ↦ ?_, fun hc ↦ ?_⟩
+    · simp only [hval]
+      exact tendsto_const_nhds
+    · exact absurd hc hcons_false
+  exact ⟨hpred, hdiss, not_isPaperLiteral_of_isEntropyInequalityPredictor hpred hdiss⟩
+
 /-- Grid-index slope limiting with bound `M`: `∀ i : ℤ, |α (i + 1) - α i| ≤ M`. -/
 def IsSlopeLimited (M : ℝ) (α : ℤ → ℝ) : Prop :=
   ∀ i : ℤ, |α (i + 1) - α i| ≤ M
 
 theorem isSlopeLimited_def (M : ℝ) (α : ℤ → ℝ) :
-    IsSlopeLimited M α = (∀ i : ℤ, |α (i + 1) - α i| ≤ M) := rfl
+    IsSlopeLimited M α = (∀ i : ℤ, |α (i + 1) - α i| ≤ M) := by rfl
 
 @[simp, grind =]
 theorem isSlopeLimited_iff (M : ℝ) (α : ℤ → ℝ) :
-    IsSlopeLimited M α ↔ ∀ i : ℤ, |α (i + 1) - α i| ≤ M := Iff.rfl
+    IsSlopeLimited M α ↔ ∀ i : ℤ, |α (i + 1) - α i| ≤ M := by rfl
 
 /-- Strict grid-index slope limiting with bound `M`: `∀ i : ℤ, |α (i + 1) - α i| < M`
 (`gtscheme.tex:217`). -/
@@ -248,11 +291,11 @@ def IsStrictlySlopeLimited (M : ℝ) (α : ℤ → ℝ) : Prop :=
   ∀ i : ℤ, |α (i + 1) - α i| < M
 
 theorem isStrictlySlopeLimited_def (M : ℝ) (α : ℤ → ℝ) :
-    IsStrictlySlopeLimited M α = (∀ i : ℤ, |α (i + 1) - α i| < M) := rfl
+    IsStrictlySlopeLimited M α = (∀ i : ℤ, |α (i + 1) - α i| < M) := by rfl
 
 @[simp, grind =]
 theorem isStrictlySlopeLimited_iff (M : ℝ) (α : ℤ → ℝ) :
-    IsStrictlySlopeLimited M α ↔ ∀ i : ℤ, |α (i + 1) - α i| < M := Iff.rfl
+    IsStrictlySlopeLimited M α ↔ ∀ i : ℤ, |α (i + 1) - α i| < M := by rfl
 
 theorem IsStrictlySlopeLimited.isSlopeLimited {M : ℝ} {α : ℤ → ℝ}
     (h : IsStrictlySlopeLimited M α) : IsSlopeLimited M α :=
@@ -318,7 +361,7 @@ theorem godunovEntropyProduction_def (f U F : ℝ → ℝ) (dx dt : ℝ)
     godunovEntropyProduction f U F dx dt uCurr uNext k =
       (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) -
         godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k)) / dx +
-        (U (uNext k) - U (uCurr k)) / dt := rfl
+        (U (uNext k) - U (uCurr k)) / dt := by rfl
 
 @[simp, grind =]
 theorem godunovEntropyProduction_apply (f U F : ℝ → ℝ) (dx dt : ℝ)
@@ -326,7 +369,7 @@ theorem godunovEntropyProduction_apply (f U F : ℝ → ℝ) (dx dt : ℝ)
     godunovEntropyProduction f U F dx dt uCurr uNext k =
       (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) -
         godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k)) / dx +
-        (U (uNext k) - U (uCurr k)) / dt := rfl
+        (U (uNext k) - U (uCurr k)) / dt := by rfl
 
 /-- One forward-Euler conservative step of Osher's scalar Godunov scheme. -/
 def godunovStep (f : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ) (k : ℤ) : ℝ :=
@@ -336,13 +379,13 @@ def godunovStep (f : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ) (k : ℤ) : �
 theorem godunovStep_def (f : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ) (k : ℤ) :
     godunovStep f dx dt u k =
       u k - (dt / dx) *
-        (godunovFlux f (u k) (u (k + 1)) - godunovFlux f (u (k - 1)) (u k)) := rfl
+        (godunovFlux f (u k) (u (k + 1)) - godunovFlux f (u (k - 1)) (u k)) := by rfl
 
 @[simp, grind =]
 theorem godunovStep_apply (f : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ) (k : ℤ) :
     godunovStep f dx dt u k =
       u k - (dt / dx) *
-        (godunovFlux f (u k) (u (k + 1)) - godunovFlux f (u (k - 1)) (u k)) := rfl
+        (godunovFlux f (u k) (u (k + 1)) - godunovFlux f (u (k - 1)) (u k)) := by rfl
 
 /-- Single-step Godunov cell entropy dissipation `s^n_k` (`gtscheme.tex:422`). -/
 def godunovCellDissipation (f U F : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ) (k : ℤ) : ℝ :=
@@ -350,100 +393,220 @@ def godunovCellDissipation (f U F : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ)
 
 theorem godunovCellDissipation_def (f U F : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ) (k : ℤ) :
     godunovCellDissipation f U F dx dt u k =
-      godunovEntropyProduction f U F dx dt u (godunovStep f dx dt u) k := rfl
+      godunovEntropyProduction f U F dx dt u (godunovStep f dx dt u) k := by rfl
 
-private lemma bregman_sub_le_half_mul_sq {U : ℝ → ℝ} {M : NNReal}
-    (hU : Differentiable ℝ U) (hU_lip : LipschitzWith M (deriv U)) (a b : ℝ) :
-    U b - U a - deriv U a * (b - a) ≤ ((M : ℝ) / 2) * (b - a) ^ 2 := by
-  let φ : ℝ → ℝ := fun t ↦ ((M : ℝ) / 2) * (t - a) ^ 2 - (U t - U a - deriv U a * (t - a))
-  let φ' : ℝ → ℝ := fun t ↦ (M : ℝ) * (t - a) - (deriv U t - deriv U a)
-  have hφ_deriv : ∀ t : ℝ, HasDerivAt φ (φ' t) t := fun t ↦ by
-    have h1 : HasDerivAt (fun s : ℝ ↦ ((M : ℝ) / 2) * (s - a) ^ 2) ((M : ℝ) * (t - a)) t := by
-      convert HasDerivAt.const_mul ((M : ℝ) / 2)
-        ((hasDerivAt_pow 2 (t - a)).comp t ((hasDerivAt_id' t).sub_const a)) using 1
-      · ext s; dsimp
-      · ring
-    have h2 : HasDerivAt (fun s : ℝ ↦ U s - U a - deriv U a * (s - a))
-        (deriv U t - deriv U a) t := by
-      convert ((hU t).hasDerivAt.sub_const (U a)).sub
-        (HasDerivAt.const_mul (deriv U a) ((hasDerivAt_id' t).sub_const a)) using 1
-      ring
-    exact h1.sub h2
-  have hφ_a : φ a = 0 := by simp [φ]
-  have hφ_nonneg : 0 ≤ φ b := by
-    rcases lt_trichotomy a b with hlt | rfl | hgt
-    · obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope φ φ' hlt
-        (fun t _ ↦ (hφ_deriv t).continuousAt.continuousWithinAt)
-        (fun t _ ↦ hφ_deriv t)
-      have hlip : |deriv U c - deriv U a| ≤ (M : ℝ) * |c - a| := by
-        simpa [Real.dist_eq] using hU_lip.dist_le_mul c a
-      have hca : 0 ≤ c - a := sub_nonneg.mpr hc.1.le
-      rw [abs_of_nonneg hca] at hlip
-      have hderiv_nn : 0 ≤ φ' c := by
-        dsimp only [φ']; linarith [(abs_le.mp hlip).2]
-      have hba_pos : 0 < b - a := sub_pos.mpr hlt
-      rw [eq_div_iff hba_pos.ne'] at hslope
-      linarith [mul_nonneg hderiv_nn hba_pos.le]
-    · simp [φ]
-    · obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope φ φ' hgt
-        (fun t _ ↦ (hφ_deriv t).continuousAt.continuousWithinAt)
-        (fun t _ ↦ hφ_deriv t)
-      have hlip : |deriv U c - deriv U a| ≤ (M : ℝ) * |c - a| := by
-        simpa [Real.dist_eq] using hU_lip.dist_le_mul c a
-      have hac : 0 ≤ a - c := sub_nonneg.mpr hc.2.le
-      rw [abs_sub_comm c a, abs_of_nonneg hac] at hlip
-      have hderiv_np : φ' c ≤ 0 := by
-        dsimp only [φ']; linarith [(abs_le.mp hlip).1]
-      have hab_pos : 0 < a - b := sub_pos.mpr hgt
-      rw [eq_div_iff hab_pos.ne'] at hslope
-      linarith [mul_nonpos_of_nonpos_of_nonneg hderiv_np hab_pos.le]
-  dsimp only [φ] at hφ_nonneg
-  linarith
+private lemma midpoint_le_avg_of_monotone_deriv {U : ℝ → ℝ}
+    (hU : Differentiable ℝ U) (hU_mono : Monotone (deriv U)) (a b : ℝ) :
+    U ((a + b) / 2) ≤ (U a + U b) / 2 := by
+  have hord : ∀ x y : ℝ, x ≤ y → U ((x + y) / 2) ≤ (U x + U y) / 2 := fun x y hxy ↦ by
+    rcases hxy.eq_or_lt with rfl | hlt
+    · ring_nf; rfl
+    · set m : ℝ := (x + y) / 2
+      have hxm : x < m := by dsimp [m]; linarith
+      have hmy : m < y := by dsimp [m]; linarith
+      obtain ⟨c₁, hc₁, hs₁⟩ := exists_hasDerivAt_eq_slope U (deriv U) hxm
+        (fun t _ ↦ (hU t).continuousAt.continuousWithinAt) (fun t _ ↦ (hU t).hasDerivAt)
+      obtain ⟨c₂, hc₂, hs₂⟩ := exists_hasDerivAt_eq_slope U (deriv U) hmy
+        (fun t _ ↦ (hU t).continuousAt.continuousWithinAt) (fun t _ ↦ (hU t).hasDerivAt)
+      rw [eq_div_iff (sub_pos.mpr hxm).ne'] at hs₁
+      rw [eq_div_iff (sub_pos.mpr hmy).ne'] at hs₂
+      have hdiff : U m - U x ≤ U y - U m := by
+        rw [← hs₁, ← hs₂, show m - x = y - m by dsimp [m]; ring]
+        exact mul_le_mul_of_nonneg_right (hU_mono (hc₁.2.trans hc₂.1).le) (sub_pos.mpr hmy).le
+      linarith
+  rcases le_total a b with hab | hba
+  · exact hord a b hab
+  · rw [add_comm a b, add_comm (U a) (U b)]; exact hord b a hba
 
-/-- Nonpositivity of discrete Godunov cell entropy production (`gtscheme.tex:422`), proved via
-`godunov_cell_entropy_ineq` and convexity of `U` (`Monotone (deriv U)` with `M_U`-Lipschitz
-derivative) whenever the forward-Euler Bregman remainder does not exceed the Osher–Tadmor
-semidiscrete dissipation. -/
-theorem godunovEntropyProduction_nonpos {f U F : ℝ → ℝ} {M_U : NNReal}
-    (hf : Differentiable ℝ f) (hU : Differentiable ℝ U)
-    (hU_deriv : Differentiable ℝ (deriv U))
-    (hU_mono : Monotone (deriv U)) (hU_lip : LipschitzWith M_U (deriv U))
+/-- Right half-cell discrete Godunov entropy inequality for any differentiable flux `f` and
+convex differentiable entropy `U` under half-cell CFL `μ * |deriv f w| ≤ 1` on
+`Set.uIcc uL uR`. -/
+theorem godunov_halfCell_discrete_right {f U F : ℝ → ℝ}
+    (hf : Differentiable ℝ f) (hU : Differentiable ℝ U) (hU_mono : Monotone (deriv U))
+    (hF : ∀ u, HasDerivAt F (deriv U u * deriv f u) u)
+    {μ uL uR : ℝ} (hμ : 0 ≤ μ)
+    (hcfl : ∀ w ∈ Set.uIcc uL uR, μ * |deriv f w| ≤ 1) :
+    U (uR + μ * (godunovFlux f uL uR - f uR)) - U uR +
+      μ * (F uR - godunovEntropyFlux f F uL uR) ≤ 0 := by
+  set uStar := godunovInterfaceState f uL uR
+  have huStar_mem : uStar ∈ Set.uIcc uL uR := godunovInterfaceState_mem_uIcc f uL uR
+  have huStar_flux : f uStar = godunovFlux f uL uR :=
+    apply_godunovInterfaceState_eq_godunovFlux hf.continuous.continuousOn
+  let m : ℝ → ℝ := fun w ↦ w + μ * (f uStar - f w)
+  let Φ : ℝ → ℝ := fun w ↦ U (m w) - U w + μ * (F w - F uStar)
+  have hΦ_star : Φ uStar = 0 := by simp [Φ, m]
+  have hm_deriv : ∀ w : ℝ, HasDerivAt m (1 - μ * deriv f w) w := fun w ↦ by
+    convert (hasDerivAt_id' w).add (((hf w).hasDerivAt.const_sub (f uStar)).const_mul μ) using 1
+    ring
+  have hΦ_deriv : ∀ w : ℝ,
+      HasDerivAt Φ ((1 - μ * deriv f w) * (deriv U (m w) - deriv U w)) w := fun w ↦ by
+    rw [show (1 - μ * deriv f w) * (deriv U (m w) - deriv U w) =
+      deriv U (m w) * (1 - μ * deriv f w) - deriv U w + μ * (deriv U w * deriv f w) by ring]
+    exact (((hU (m w)).hasDerivAt.comp w (hm_deriv w)).fun_sub (hU w).hasDerivAt).fun_add
+      (((hF w).sub_const (F uStar)).const_mul μ)
+  have hcfl_nn : ∀ w ∈ Set.uIcc uL uR, 0 ≤ 1 - μ * deriv f w := fun w hw ↦ by
+    have habs : |μ * deriv f w| ≤ 1 := by rw [abs_mul, abs_of_nonneg hμ]; exact hcfl w hw
+    linarith [(abs_le.mp habs).2]
+  have hΦ_uR : Φ uR ≤ 0 := by
+    by_cases hle : uL ≤ uR
+    · rw [Set.uIcc_of_le hle] at huStar_mem
+      have hanti : AntitoneOn Φ (Set.Icc uStar uR) :=
+        antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc uStar uR)
+          (fun w _ ↦ (hΦ_deriv w).hasDerivWithinAt.continuousWithinAt)
+          (fun w _ ↦ (hΦ_deriv w).hasDerivWithinAt) fun w hw ↦ by
+            have hw_int := interior_subset hw
+            have hw_uIcc : w ∈ Set.uIcc uL uR :=
+              (Set.uIcc_of_le hle).symm ▸ ⟨huStar_mem.1.trans hw_int.1, hw_int.2⟩
+            have hflux : f uStar ≤ f w := huStar_flux.trans_le
+              (godunovFlux_le_of_le hf.continuous.continuousOn (Set.uIcc_of_le hle ▸ hw_uIcc))
+            have hm_le : m w ≤ w := by
+              dsimp only [m]; linarith [mul_nonpos_of_nonneg_of_nonpos hμ (sub_nonpos.mpr hflux)]
+            exact mul_nonpos_of_nonneg_of_nonpos (hcfl_nn w hw_uIcc)
+              (sub_nonpos.mpr (hU_mono hm_le))
+      linarith [hanti ⟨le_rfl, huStar_mem.2⟩ ⟨huStar_mem.2, le_rfl⟩ huStar_mem.2, hΦ_star]
+    · have hlt : uR < uL := lt_of_not_ge hle
+      rw [Set.uIcc_of_ge hlt.le] at huStar_mem
+      have hmono : MonotoneOn Φ (Set.Icc uR uStar) :=
+        monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc uR uStar)
+          (fun w _ ↦ (hΦ_deriv w).hasDerivWithinAt.continuousWithinAt)
+          (fun w _ ↦ (hΦ_deriv w).hasDerivWithinAt) fun w hw ↦ by
+            have hw_int := interior_subset hw
+            have hw_uIcc : w ∈ Set.uIcc uL uR :=
+              (Set.uIcc_of_ge hlt.le).symm ▸ ⟨hw_int.1, hw_int.2.trans huStar_mem.2⟩
+            have hflux : f w ≤ f uStar := (le_godunovFlux_of_le hf.continuous.continuousOn
+              (Set.uIcc_of_ge hlt.le ▸ hw_uIcc)).trans_eq huStar_flux.symm
+            have hw_le : w ≤ m w := by
+              dsimp only [m]; linarith [mul_nonneg hμ (sub_nonneg.mpr hflux)]
+            exact mul_nonneg (hcfl_nn w hw_uIcc) (sub_nonneg.mpr (hU_mono hw_le))
+      linarith [hmono ⟨le_rfl, huStar_mem.1⟩ ⟨huStar_mem.1, le_rfl⟩ huStar_mem.1, hΦ_star]
+  rw [godunovEntropyFlux_def, ← huStar_flux]
+  exact hΦ_uR
+
+/-- Left half-cell discrete Godunov entropy inequality for any differentiable flux `f` and
+convex differentiable entropy `U` under half-cell CFL `μ * |deriv f w| ≤ 1` on
+`Set.uIcc uL uR`. -/
+theorem godunov_halfCell_discrete_left {f U F : ℝ → ℝ}
+    (hf : Differentiable ℝ f) (hU : Differentiable ℝ U) (hU_mono : Monotone (deriv U))
+    (hF : ∀ u, HasDerivAt F (deriv U u * deriv f u) u)
+    {μ uL uR : ℝ} (hμ : 0 ≤ μ)
+    (hcfl : ∀ w ∈ Set.uIcc uL uR, μ * |deriv f w| ≤ 1) :
+    U (uL - μ * (godunovFlux f uL uR - f uL)) - U uL +
+      μ * (godunovEntropyFlux f F uL uR - F uL) ≤ 0 := by
+  set uStar := godunovInterfaceState f uL uR
+  have huStar_mem : uStar ∈ Set.uIcc uL uR := godunovInterfaceState_mem_uIcc f uL uR
+  have huStar_flux : f uStar = godunovFlux f uL uR :=
+    apply_godunovInterfaceState_eq_godunovFlux hf.continuous.continuousOn
+  let n : ℝ → ℝ := fun w ↦ w - μ * (f uStar - f w)
+  let Ψ : ℝ → ℝ := fun w ↦ U (n w) - U w + μ * (F uStar - F w)
+  have hΨ_star : Ψ uStar = 0 := by simp [Ψ, n]
+  have hn_deriv : ∀ w : ℝ, HasDerivAt n (1 + μ * deriv f w) w := fun w ↦ by
+    convert (hasDerivAt_id' w).sub (((hf w).hasDerivAt.const_sub (f uStar)).const_mul μ) using 1
+    ring
+  have hΨ_deriv : ∀ w : ℝ,
+      HasDerivAt Ψ ((1 + μ * deriv f w) * (deriv U (n w) - deriv U w)) w := fun w ↦ by
+    rw [show (1 + μ * deriv f w) * (deriv U (n w) - deriv U w) =
+      deriv U (n w) * (1 + μ * deriv f w) - deriv U w + μ * -(deriv U w * deriv f w) by ring]
+    exact (((hU (n w)).hasDerivAt.comp w (hn_deriv w)).fun_sub (hU w).hasDerivAt).fun_add
+      (((hF w).const_sub (F uStar)).const_mul μ)
+  have hcfl_nn : ∀ w ∈ Set.uIcc uL uR, 0 ≤ 1 + μ * deriv f w := fun w hw ↦ by
+    have habs : |μ * deriv f w| ≤ 1 := by rw [abs_mul, abs_of_nonneg hμ]; exact hcfl w hw
+    linarith [(abs_le.mp habs).1]
+  have hΨ_uL : Ψ uL ≤ 0 := by
+    by_cases hle : uL ≤ uR
+    · rw [Set.uIcc_of_le hle] at huStar_mem
+      have hmono : MonotoneOn Ψ (Set.Icc uL uStar) :=
+        monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc uL uStar)
+          (fun w _ ↦ (hΨ_deriv w).hasDerivWithinAt.continuousWithinAt)
+          (fun w _ ↦ (hΨ_deriv w).hasDerivWithinAt) fun w hw ↦ by
+            have hw_int := interior_subset hw
+            have hw_uIcc : w ∈ Set.uIcc uL uR :=
+              (Set.uIcc_of_le hle).symm ▸ ⟨hw_int.1, hw_int.2.trans huStar_mem.2⟩
+            have hflux : f uStar ≤ f w := huStar_flux.trans_le
+              (godunovFlux_le_of_le hf.continuous.continuousOn (Set.uIcc_of_le hle ▸ hw_uIcc))
+            have hw_le : w ≤ n w := by
+              dsimp only [n]; linarith [mul_nonpos_of_nonneg_of_nonpos hμ (sub_nonpos.mpr hflux)]
+            exact mul_nonneg (hcfl_nn w hw_uIcc) (sub_nonneg.mpr (hU_mono hw_le))
+      linarith [hmono ⟨le_rfl, huStar_mem.1⟩ ⟨huStar_mem.1, le_rfl⟩ huStar_mem.1, hΨ_star]
+    · have hlt : uR < uL := lt_of_not_ge hle
+      rw [Set.uIcc_of_ge hlt.le] at huStar_mem
+      have hanti : AntitoneOn Ψ (Set.Icc uStar uL) :=
+        antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc uStar uL)
+          (fun w _ ↦ (hΨ_deriv w).hasDerivWithinAt.continuousWithinAt)
+          (fun w _ ↦ (hΨ_deriv w).hasDerivWithinAt) fun w hw ↦ by
+            have hw_int := interior_subset hw
+            have hw_uIcc : w ∈ Set.uIcc uL uR :=
+              (Set.uIcc_of_ge hlt.le).symm ▸ ⟨huStar_mem.1.trans hw_int.1, hw_int.2⟩
+            have hflux : f w ≤ f uStar := (le_godunovFlux_of_le hf.continuous.continuousOn
+              (Set.uIcc_of_ge hlt.le ▸ hw_uIcc)).trans_eq huStar_flux.symm
+            have hn_le : n w ≤ w := by
+              dsimp only [n]; linarith [mul_nonneg hμ (sub_nonneg.mpr hflux)]
+            exact mul_nonpos_of_nonneg_of_nonpos (hcfl_nn w hw_uIcc)
+              (sub_nonpos.mpr (hU_mono hn_le))
+      linarith [hanti ⟨le_rfl, huStar_mem.2⟩ ⟨huStar_mem.2, le_rfl⟩ huStar_mem.2, hΨ_star]
+  rw [godunovEntropyFlux_def, ← huStar_flux]
+  exact hΨ_uL
+
+/-- Nonpositivity of discrete Godunov cell entropy production (`gtscheme.tex:422`) for any
+differentiable scalar flux `f` and convex differentiable entropy `U` under the standard CFL
+condition `(dt / dx) * |deriv f w| ≤ 1 / 2` across both cell-interface Riemann intervals. -/
+theorem godunovEntropyProduction_nonpos {f U F : ℝ → ℝ}
+    (hf : Differentiable ℝ f) (hU : Differentiable ℝ U) (hU_mono : Monotone (deriv U))
     (hF : ∀ u, HasDerivAt F (deriv U u * deriv f u) u)
     {dx dt : ℝ} (hdx : 0 < dx) (hdt : 0 < dt)
     {uCurr uNext : ℤ → ℝ} (k : ℤ)
     (huNext : uNext k = uCurr k - (dt / dx) *
       (godunovFlux f (uCurr k) (uCurr (k + 1)) - godunovFlux f (uCurr (k - 1)) (uCurr k)))
-    (hcfl : ((M_U : ℝ) / 2) * (uNext k - uCurr k) ^ 2 / dt ≤
-      (godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k) -
-        godunovEntropyFlux f F (uCurr k) (uCurr (k + 1))) / dx -
-      deriv U (uCurr k) * (godunovFlux f (uCurr (k - 1)) (uCurr k) -
-        godunovFlux f (uCurr k) (uCurr (k + 1))) / dx) :
+    (hcfl : ∀ w ∈ Set.uIcc (uCurr (k - 1)) (uCurr k) ∪ Set.uIcc (uCurr k) (uCurr (k + 1)),
+      (dt / dx) * |deriv f w| ≤ 1 / 2) :
     godunovEntropyProduction f U F dx dt uCurr uNext k ≤ 0 := by
-  have hot := godunov_cell_entropy_ineq hf hU_deriv
-    (fun _ ↦ hU_mono.deriv_nonneg) hF (uCurr (k - 1)) (uCurr k) (uCurr (k + 1))
-  have hbreg := bregman_sub_le_half_mul_sq hU hU_lip (uCurr k) (uNext k)
-  have hbreg_dt : (U (uNext k) - U (uCurr k) - deriv U (uCurr k) * (uNext k - uCurr k)) / dt ≤
-      ((M_U : ℝ) / 2) * (uNext k - uCurr k) ^ 2 / dt :=
-    div_le_div_of_nonneg_right hbreg hdt.le
-  have hlin : deriv U (uCurr k) * (uNext k - uCurr k) / dt =
-      deriv U (uCurr k) * (godunovFlux f (uCurr (k - 1)) (uCurr k) -
-        godunovFlux f (uCurr k) (uCurr (k + 1))) / dx := by
-    rw [huNext]
-    field_simp [hdx.ne', hdt.ne']
-    ring
-  rw [godunovEntropyProduction_apply]
-  have hflip : (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) -
-      godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k)) / dx =
-      -((godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k) -
-        godunovEntropyFlux f F (uCurr k) (uCurr (k + 1))) / dx) := by ring
-  have hsplit : (U (uNext k) - U (uCurr k)) / dt =
-      (U (uNext k) - U (uCurr k) - deriv U (uCurr k) * (uNext k - uCurr k)) / dt +
-      deriv U (uCurr k) * (uNext k - uCurr k) / dt := by ring
-  linarith [hot, hbreg_dt, hlin]
+  let μ : ℝ := 2 * (dt / dx)
+  have hμ : 0 ≤ μ := by positivity
+  have hright := godunov_halfCell_discrete_right hf hU hU_mono hF hμ
+    (fun w hw ↦ by dsimp [μ]; linarith [hcfl w (Set.mem_union_left _ hw)])
+  have hleft := godunov_halfCell_discrete_left hf hU hU_mono hF hμ
+    (fun w hw ↦ by dsimp [μ]; linarith [hcfl w (Set.mem_union_right _ hw)])
+  let vL : ℝ := uCurr k + μ * (godunovFlux f (uCurr (k - 1)) (uCurr k) - f (uCurr k))
+  let vR : ℝ := uCurr k - μ * (godunovFlux f (uCurr k) (uCurr (k + 1)) - f (uCurr k))
+  have hjensen : U (uNext k) ≤ (U vL + U vR) / 2 :=
+    (show (vL + vR) / 2 = uNext k by rw [huNext]; dsimp [vL, vR, μ]; ring) ▸
+      midpoint_le_avg_of_monotone_deriv hU hU_mono vL vR
+  have hdt_bound : U (uNext k) - U (uCurr k) +
+      (dt / dx) * (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) -
+        godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k)) ≤ 0 := by
+    have havg : (U vL - U (uCurr k) +
+          μ * (F (uCurr k) - godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k)) +
+        (U vR - U (uCurr k) +
+          μ * (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) - F (uCurr k)))) / 2 ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg (add_nonpos hright hleft) (by norm_num)
+    have hid : (U vL - U (uCurr k) +
+          μ * (F (uCurr k) - godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k)) +
+        (U vR - U (uCurr k) +
+          μ * (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) - F (uCurr k)))) / 2 =
+        (U vL + U vR) / 2 - U (uCurr k) +
+          (dt / dx) * (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) -
+            godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k)) := by dsimp [μ]; ring
+    linarith
+  rw [godunovEntropyProduction_apply, show (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) -
+      godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k)) / dx + (U (uNext k) - U (uCurr k)) / dt =
+    (U (uNext k) - U (uCurr k) + (dt / dx) * (godunovEntropyFlux f F (uCurr k) (uCurr (k + 1)) -
+      godunovEntropyFlux f F (uCurr (k - 1)) (uCurr k))) / dt by
+        field_simp [hdx.ne', hdt.ne']; ring]
+  exact div_nonpos_of_nonpos_of_nonneg hdt_bound hdt.le
 
-/-- Concrete CFL verification for `godunovEntropyProduction_nonpos`: linear advection
-`f u = c * u` with quadratic entropy `U u = u ^ 2 / 2` and flux `F u = c * u ^ 2 / 2` under
-the standard CFL condition `(dt / dx) * |c| ≤ 1`. -/
+/-- Discrete Godunov cell dissipation `godunovCellDissipation` is nonpositive under standard
+CFL (`gtscheme.tex:422`). -/
+theorem godunovCellDissipation_nonpos {f U F : ℝ → ℝ}
+    (hf : Differentiable ℝ f) (hU : Differentiable ℝ U) (hU_mono : Monotone (deriv U))
+    (hF : ∀ u, HasDerivAt F (deriv U u * deriv f u) u)
+    {dx dt : ℝ} (hdx : 0 < dx) (hdt : 0 < dt)
+    (u : ℤ → ℝ) (k : ℤ)
+    (hcfl : ∀ w ∈ Set.uIcc (u (k - 1)) (u k) ∪ Set.uIcc (u k) (u (k + 1)),
+      (dt / dx) * |deriv f w| ≤ 1 / 2) :
+    godunovCellDissipation f U F dx dt u k ≤ 0 :=
+  godunovEntropyProduction_nonpos hf hU hU_mono hF hdx hdt k (godunovStep_apply f dx dt u k) hcfl
+
+/-- Sharper CFL = 1 verification for linear advection `f u = c * u` with quadratic entropy
+`U u = u ^ 2 / 2` and flux `F u = c * u ^ 2 / 2` under `(dt / dx) * |c| ≤ 1`. -/
 theorem godunovEntropyProduction_nonpos_linear (c : ℝ) {dx dt : ℝ}
     (hdx : 0 < dx) (hdt : 0 < dt) (hcfl : (dt / dx) * |c| ≤ 1)
     (uCurr : ℤ → ℝ) (k : ℤ) :
@@ -452,115 +615,57 @@ theorem godunovEntropyProduction_nonpos_linear (c : ℝ) {dx dt : ℝ}
   let f : ℝ → ℝ := fun u ↦ c * u
   let U : ℝ → ℝ := fun u ↦ u ^ 2 / 2
   let F : ℝ → ℝ := fun u ↦ c * u ^ 2 / 2
-  have hf : Differentiable ℝ f := Differentiable.const_mul differentiable_id c
-  have hU : Differentiable ℝ U := (differentiable_pow 2).div_const 2
-  have hU_deriv : deriv U = id := by
-    ext u
-    have hd : HasDerivAt U u u := by
-      convert (hasDerivAt_pow 2 u).div_const 2 using 1; ring
-    exact hd.deriv
-  have hU_deriv_diff : Differentiable ℝ (deriv U) := by
-    rw [hU_deriv]; exact differentiable_id
-  have hU_mono : Monotone (deriv U) := by rw [hU_deriv]; exact monotone_id
-  have hU_lip : LipschitzWith 1 (deriv U) := by rw [hU_deriv]; exact LipschitzWith.id
-  have hF : ∀ u, HasDerivAt F (deriv U u * deriv f u) u := fun u ↦ by
-    rw [hU_deriv]
-    have hdf : deriv f u = c := by
-      have hd : HasDerivAt f c u := by simpa using HasDerivAt.const_mul c (hasDerivAt_id u)
-      exact hd.deriv
-    rw [hdf]
-    convert HasDerivAt.const_mul c ((hasDerivAt_pow 2 u).div_const 2) using 1
-    · ext s; dsimp [F]; ring
-    · simp only [id_eq]; ring
-  refine godunovEntropyProduction_nonpos hf hU hU_deriv_diff hU_mono hU_lip hF hdx hdt k rfl ?_
-  have hlam_pos : 0 < dt / dx := div_pos hdt hdx
-  have hdt_eq : dt = (dt / dx) * dx := by field_simp [hdx.ne']
+  have hf_cont : Continuous f := by fun_prop
   set uL := uCurr (k - 1)
   set uM := uCurr k
   set uR := uCurr (k + 1)
+  rw [godunovEntropyProduction_apply, godunovStep_apply]
   rcases le_or_gt 0 c with hc | hc
   · rw [abs_of_nonneg hc] at hcfl
     have hflx : ∀ a b : ℝ, godunovFlux f a b = c * a := fun a b ↦ by
-      rcases lt_trichotomy a b with hab | rfl | hab
-      · rw [godunovFlux_of_le f hab.le]
-        have hleast : IsLeast (f '' Set.Icc a b) (c * a) :=
-          ⟨Set.mem_image_of_mem f ⟨le_rfl, hab.le⟩, by
-            rintro _ ⟨x, hx, rfl⟩; exact mul_le_mul_of_nonneg_left hx.1 hc⟩
-        exact hleast.csInf_eq
-      · rw [godunovFlux_self]
-      · rw [godunovFlux_of_lt f hab]
-        have hgr : IsGreatest (f '' Set.Icc b a) (c * a) :=
-          ⟨Set.mem_image_of_mem f ⟨hab.le, le_rfl⟩, by
-            rintro _ ⟨x, hx, rfl⟩; exact mul_le_mul_of_nonneg_left hx.2 hc⟩
-        exact hgr.csSup_eq
+      dsimp [f]
+      rw [godunovFlux_mul_left, max_eq_left hc, min_eq_right hc, zero_mul, add_zero]
     have hist : ∀ a b : ℝ, godunovEntropyFlux f F a b = c * a ^ 2 / 2 := fun a b ↦ by
       rw [godunovEntropyFlux_def]
       have hat := apply_godunovInterfaceState_eq_godunovFlux (f := f) (uL := a) (uR := b)
-        hf.continuous.continuousOn
+        hf_cont.continuousOn
       rw [hflx a b] at hat
       rcases hc.eq_or_lt with rfl | hc_pos
       · simp [F]
-      · have heq : godunovInterfaceState f a b = a := mul_left_cancel₀ hc_pos.ne' hat
-        rw [heq]
-    rw [godunovStep_apply, hflx, hflx, hist, hist, hU_deriv]
-    simp only [NNReal.coe_one, id_eq]
-    change ((1 : ℝ) / 2) *
-        (uM - (dt / dx) * (c * uM - c * uL) - uM) ^ 2 / dt ≤
-      (c * uL ^ 2 / 2 - c * uM ^ 2 / 2) / dx -
-        uM * (c * uL - c * uM) / dx
-    have hnum : ((1 : ℝ) / 2) *
-        (uM - (dt / dx) * (c * uM - c * uL) - uM) ^ 2 / dt =
-        ((dt / dx) * c ^ 2 * (uM - uL) ^ 2 / 2) / dx := by
-      rw [hdt_eq]
-      field_simp [hdx.ne', hlam_pos.ne']
+      · rw [mul_left_cancel₀ hc_pos.ne' hat]
+    rw [hflx, hflx, hist, hist]
+    have hid : (c * uM ^ 2 / 2 - c * uL ^ 2 / 2) / dx +
+        ((uM - (dt / dx) * (c * uM - c * uL)) ^ 2 / 2 - uM ^ 2 / 2) / dt =
+        (c * ((dt / dx) * c - 1) * (uM - uL) ^ 2) / (2 * dx) := by
+      field_simp [hdx.ne', hdt.ne']
       ring
-    have hrhs : (c * uL ^ 2 / 2 - c * uM ^ 2 / 2) / dx -
-        uM * (c * uL - c * uM) / dx = (c * (uM - uL) ^ 2 / 2) / dx := by ring
-    rw [hnum, hrhs]
-    refine div_le_div_of_nonneg_right ?_ hdx.le
-    have hsq : 0 ≤ (uM - uL) ^ 2 / 2 := by positivity
-    have hprod := mul_nonneg (mul_nonneg hc (sub_nonneg.mpr hcfl)) hsq
-    linarith
+    rw [hid]
+    exact div_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonneg_of_nonpos hc (sub_nonpos.mpr hcfl)) (sq_nonneg _))
+      (by positivity)
   · rw [abs_of_neg hc] at hcfl
     have hflx : ∀ a b : ℝ, godunovFlux f a b = c * b := fun a b ↦ by
-      rcases lt_trichotomy a b with hab | rfl | hab
-      · rw [godunovFlux_of_le f hab.le]
-        have hleast : IsLeast (f '' Set.Icc a b) (c * b) :=
-          ⟨Set.mem_image_of_mem f ⟨hab.le, le_rfl⟩, by
-            rintro _ ⟨x, hx, rfl⟩; exact mul_le_mul_of_nonpos_left hx.2 hc.le⟩
-        exact hleast.csInf_eq
-      · rw [godunovFlux_self]
-      · rw [godunovFlux_of_lt f hab]
-        have hgr : IsGreatest (f '' Set.Icc b a) (c * b) :=
-          ⟨Set.mem_image_of_mem f ⟨le_rfl, hab.le⟩, by
-            rintro _ ⟨x, hx, rfl⟩; exact mul_le_mul_of_nonpos_left hx.1 hc.le⟩
-        exact hgr.csSup_eq
+      dsimp [f]
+      rw [godunovFlux_mul_left, max_eq_right hc.le, min_eq_left hc.le, zero_mul, zero_add]
     have hist : ∀ a b : ℝ, godunovEntropyFlux f F a b = c * b ^ 2 / 2 := fun a b ↦ by
       rw [godunovEntropyFlux_def]
       have hat := apply_godunovInterfaceState_eq_godunovFlux (f := f) (uL := a) (uR := b)
-        hf.continuous.continuousOn
+        hf_cont.continuousOn
       rw [hflx a b] at hat
-      have heq : godunovInterfaceState f a b = b := mul_left_cancel₀ hc.ne hat
-      rw [heq]
-    rw [godunovStep_apply, hflx, hflx, hist, hist, hU_deriv]
-    simp only [NNReal.coe_one, id_eq]
-    change ((1 : ℝ) / 2) *
-        (uM - (dt / dx) * (c * uR - c * uM) - uM) ^ 2 / dt ≤
-      (c * uM ^ 2 / 2 - c * uR ^ 2 / 2) / dx -
-        uM * (c * uM - c * uR) / dx
-    have hnum : ((1 : ℝ) / 2) *
-        (uM - (dt / dx) * (c * uR - c * uM) - uM) ^ 2 / dt =
-        ((dt / dx) * (-c) ^ 2 * (uR - uM) ^ 2 / 2) / dx := by
-      rw [hdt_eq]
-      field_simp [hdx.ne', hlam_pos.ne']
+      rw [mul_left_cancel₀ hc.ne hat]
+    rw [hflx, hflx, hist, hist]
+    have hid : (c * uR ^ 2 / 2 - c * uM ^ 2 / 2) / dx +
+        ((uM - (dt / dx) * (c * uR - c * uM)) ^ 2 / 2 - uM ^ 2 / 2) / dt =
+        ((-c) * ((dt / dx) * (-c) - 1) * (uR - uM) ^ 2) / (2 * dx) := by
+      field_simp [hdx.ne', hdt.ne']
       ring
-    have hrhs : (c * uM ^ 2 / 2 - c * uR ^ 2 / 2) / dx -
-        uM * (c * uM - c * uR) / dx = ((-c) * (uR - uM) ^ 2 / 2) / dx := by ring
-    rw [hnum, hrhs]
-    refine div_le_div_of_nonneg_right ?_ hdx.le
-    have hsq : 0 ≤ (uR - uM) ^ 2 / 2 := by positivity
-    have hprod := mul_nonneg (mul_nonneg (neg_nonneg.mpr hc.le) (sub_nonneg.mpr hcfl)) hsq
-    linarith
+    rw [hid]
+    exact div_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonneg_of_nonpos (neg_nonneg.mpr hc.le) (sub_nonpos.mpr hcfl))
+        (sq_nonneg _))
+      (by positivity)
 
 /-- Literal formula from `gtscheme.tex:422` with swapped interface arguments
 `F^G(u_{k+1}, u_k) - F^G(u_k, u_{k-1})`. -/
@@ -569,6 +674,13 @@ def godunovPaperSwappedProduction (f U F : ℝ → ℝ) (dx dt : ℝ)
   (godunovEntropyFlux f F (uCurr (k + 1)) (uCurr k) -
     godunovEntropyFlux f F (uCurr k) (uCurr (k - 1))) / dx +
     (U (uNext k) - U (uCurr k)) / dt
+
+theorem godunovPaperSwappedProduction_def (f U F : ℝ → ℝ) (dx dt : ℝ)
+    (uCurr uNext : ℤ → ℝ) (k : ℤ) :
+    godunovPaperSwappedProduction f U F dx dt uCurr uNext k =
+      (godunovEntropyFlux f F (uCurr (k + 1)) (uCurr k) -
+        godunovEntropyFlux f F (uCurr k) (uCurr (k - 1))) / dx +
+        (U (uNext k) - U (uCurr k)) / dt := by rfl
 
 /-- Burgers counterexample (`f u = u ^ 2 / 2`, `U u = u ^ 2 / 2`, `F u = u ^ 3 / 3`,
 `u_{k-1} = 0, u_k = 0, u_{k+1} = 2`) showing that the swapped interface order in
@@ -618,31 +730,31 @@ theorem godunovPaperSwappedProduction_pos_counterexample {dx dt : ℝ}
 def riemannStepUp (uMinus uPlus : ℝ) (k : ℤ) : ℝ :=
   if k < 0 then uMinus else uPlus
 
+theorem riemannStepUp_def (uMinus uPlus : ℝ) (k : ℤ) :
+    riemannStepUp uMinus uPlus k = if k < 0 then uMinus else uPlus := by rfl
+
 /-- Downward Riemann step initial grid `u_2(x, 0)` (`uPlus` for `k < 0`, `uMinus` for `0 ≤ k`),
 `gtscheme.tex:436`. -/
 def riemannStepDown (uMinus uPlus : ℝ) (k : ℤ) : ℝ :=
   if k < 0 then uPlus else uMinus
+
+theorem riemannStepDown_def (uMinus uPlus : ℝ) (k : ℤ) :
+    riemannStepDown uMinus uPlus k = if k < 0 then uPlus else uMinus := by rfl
 
 theorem godunovCellDissipation_riemannStepUp_eq_zero (f U F : ℝ → ℝ) {dx dt : ℝ}
     (_hdx : dx ≠ 0) (_hdt : dt ≠ 0) (uMinus uPlus : ℝ) {k : ℤ} (hk1 : k ≠ -1) (hk0 : k ≠ 0) :
     godunovCellDissipation f U F dx dt (riemannStepUp uMinus uPlus) k = 0 := by
   rw [godunovCellDissipation_def, godunovEntropyProduction_apply, godunovStep_apply]
   rcases lt_or_gt_of_ne hk0 with hlt | hgt
-  · have hkm1 : riemannStepUp uMinus uPlus (k - 1) = uMinus :=
-      ite_eq_left_iff.mpr (fun h ↦ by omega)
-    have hk : riemannStepUp uMinus uPlus k = uMinus :=
-      ite_eq_left_iff.mpr (fun h ↦ by omega)
-    have hkp1 : riemannStepUp uMinus uPlus (k + 1) = uMinus :=
-      ite_eq_left_iff.mpr (fun h ↦ by omega)
-    rw [hkm1, hk, hkp1, godunovFlux_self, godunovEntropyFlux_self]
+  · have hstep : ∀ j : ℤ, j < 0 → riemannStepUp uMinus uPlus j = uMinus :=
+      fun j hj ↦ ite_eq_left_iff.mpr (fun h ↦ absurd hj h)
+    rw [hstep (k - 1) (by omega), hstep (k + 1) (by omega), hstep k hlt,
+      godunovFlux_self, godunovEntropyFlux_self]
     simp only [sub_self, mul_zero, sub_zero, zero_div, add_zero]
-  · have hkm1 : riemannStepUp uMinus uPlus (k - 1) = uPlus :=
-      ite_eq_right_iff.mpr (fun h ↦ by omega)
-    have hk : riemannStepUp uMinus uPlus k = uPlus :=
-      ite_eq_right_iff.mpr (fun h ↦ by omega)
-    have hkp1 : riemannStepUp uMinus uPlus (k + 1) = uPlus :=
-      ite_eq_right_iff.mpr (fun h ↦ by omega)
-    rw [hkm1, hk, hkp1, godunovFlux_self, godunovEntropyFlux_self]
+  · have hstep : ∀ j : ℤ, 0 ≤ j → riemannStepUp uMinus uPlus j = uPlus :=
+      fun j hj ↦ ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hj))
+    rw [hstep (k - 1) (by omega), hstep (k + 1) (by omega), hstep k hgt.le,
+      godunovFlux_self, godunovEntropyFlux_self]
     simp only [sub_self, mul_zero, sub_zero, zero_div, add_zero]
 
 theorem godunovCellDissipation_riemannStepDown_eq_zero (f U F : ℝ → ℝ) {dx dt : ℝ}
@@ -650,21 +762,15 @@ theorem godunovCellDissipation_riemannStepDown_eq_zero (f U F : ℝ → ℝ) {dx
     godunovCellDissipation f U F dx dt (riemannStepDown uMinus uPlus) k = 0 := by
   rw [godunovCellDissipation_def, godunovEntropyProduction_apply, godunovStep_apply]
   rcases lt_or_gt_of_ne hk0 with hlt | hgt
-  · have hkm1 : riemannStepDown uMinus uPlus (k - 1) = uPlus :=
-      ite_eq_left_iff.mpr (fun h ↦ by omega)
-    have hk : riemannStepDown uMinus uPlus k = uPlus :=
-      ite_eq_left_iff.mpr (fun h ↦ by omega)
-    have hkp1 : riemannStepDown uMinus uPlus (k + 1) = uPlus :=
-      ite_eq_left_iff.mpr (fun h ↦ by omega)
-    rw [hkm1, hk, hkp1, godunovFlux_self, godunovEntropyFlux_self]
+  · have hstep : ∀ j : ℤ, j < 0 → riemannStepDown uMinus uPlus j = uPlus :=
+      fun j hj ↦ ite_eq_left_iff.mpr (fun h ↦ absurd hj h)
+    rw [hstep (k - 1) (by omega), hstep (k + 1) (by omega), hstep k hlt,
+      godunovFlux_self, godunovEntropyFlux_self]
     simp only [sub_self, mul_zero, sub_zero, zero_div, add_zero]
-  · have hkm1 : riemannStepDown uMinus uPlus (k - 1) = uMinus :=
-      ite_eq_right_iff.mpr (fun h ↦ by omega)
-    have hk : riemannStepDown uMinus uPlus k = uMinus :=
-      ite_eq_right_iff.mpr (fun h ↦ by omega)
-    have hkp1 : riemannStepDown uMinus uPlus (k + 1) = uMinus :=
-      ite_eq_right_iff.mpr (fun h ↦ by omega)
-    rw [hkm1, hk, hkp1, godunovFlux_self, godunovEntropyFlux_self]
+  · have hstep : ∀ j : ℤ, 0 ≤ j → riemannStepDown uMinus uPlus j = uMinus :=
+      fun j hj ↦ ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hj))
+    rw [hstep (k - 1) (by omega), hstep (k + 1) (by omega), hstep k hgt.le,
+      godunovFlux_self, godunovEntropyFlux_self]
     simp only [sub_self, mul_zero, sub_zero, zero_div, add_zero]
 
 /-- Reference strong-shock dissipation `s^ref` obtained from the two extreme Riemann problems
@@ -682,7 +788,44 @@ theorem godunovRefDissipation_def (f U F : ℝ → ℝ) (dx dt uMinus uPlus : �
         (min (godunovCellDissipation f U F dx dt (riemannStepUp uMinus uPlus) (-1))
           (godunovCellDissipation f U F dx dt (riemannStepUp uMinus uPlus) 0))
         (min (godunovCellDissipation f U F dx dt (riemannStepDown uMinus uPlus) (-1))
-          (godunovCellDissipation f U F dx dt (riemannStepDown uMinus uPlus) 0)) := rfl
+          (godunovCellDissipation f U F dx dt (riemannStepDown uMinus uPlus) 0)) := by rfl
+
+private lemma riemannStepUp_mem_uIcc (uMinus uPlus : ℝ) (j : ℤ) :
+    riemannStepUp uMinus uPlus j ∈ Set.uIcc uMinus uPlus := by
+  dsimp [riemannStepUp]; split_ifs <;> [exact Set.left_mem_uIcc; exact Set.right_mem_uIcc]
+
+private lemma riemannStepDown_mem_uIcc (uMinus uPlus : ℝ) (j : ℤ) :
+    riemannStepDown uMinus uPlus j ∈ Set.uIcc uMinus uPlus := by
+  dsimp [riemannStepDown]; split_ifs <;> [exact Set.right_mem_uIcc; exact Set.left_mem_uIcc]
+
+/-- Under standard half-CFL on `Set.uIcc uMinus uPlus`, `godunovRefDissipation` is a global
+lower bound for `godunovCellDissipation` over all cells `k : ℤ` of both Riemann problems. -/
+theorem godunovRefDissipation_le_cellDissipation {f U F : ℝ → ℝ}
+    (hf : Differentiable ℝ f) (hU : Differentiable ℝ U) (hU_mono : Monotone (deriv U))
+    (hF : ∀ u, HasDerivAt F (deriv U u * deriv f u) u)
+    {dx dt uMinus uPlus : ℝ} (hdx : 0 < dx) (hdt : 0 < dt)
+    (hcfl : ∀ w ∈ Set.uIcc uMinus uPlus, (dt / dx) * |deriv f w| ≤ 1 / 2) (k : ℤ) :
+    godunovRefDissipation f U F dx dt uMinus uPlus ≤
+        godunovCellDissipation f U F dx dt (riemannStepUp uMinus uPlus) k ∧
+      godunovRefDissipation f U F dx dt uMinus uPlus ≤
+        godunovCellDissipation f U F dx dt (riemannStepDown uMinus uPlus) k := by
+  have href_nonpos : godunovRefDissipation f U F dx dt uMinus uPlus ≤ 0 :=
+    (min_le_left _ _).trans ((min_le_left _ _).trans
+      (godunovCellDissipation_nonpos hf hU hU_mono hF hdx hdt _ (-1) fun w hw ↦ hcfl w <| by
+        rcases hw with hw | hw <;>
+          exact Set.uIcc_subset_uIcc (riemannStepUp_mem_uIcc _ _ _)
+            (riemannStepUp_mem_uIcc _ _ _) hw))
+  refine ⟨?_, ?_⟩
+  · by_cases hk1 : k = -1
+    · subst hk1; exact (min_le_left _ _).trans (min_le_left _ _)
+    · by_cases hk0 : k = 0
+      · subst hk0; exact (min_le_left _ _).trans (min_le_right _ _)
+      · rwa [godunovCellDissipation_riemannStepUp_eq_zero f U F hdx.ne' hdt.ne' _ _ hk1 hk0]
+  · by_cases hk1 : k = -1
+    · subst hk1; exact (min_le_right _ _).trans (min_le_left _ _)
+    · by_cases hk0 : k = 0
+      · subst hk0; exact (min_le_right _ _).trans (min_le_right _ _)
+      · rwa [godunovCellDissipation_riemannStepDown_eq_zero f U F hdx.ne' hdt.ne' _ _ hk1 hk0]
 
 /-- Raw smoothstep entropy-dissipation indicator `r^n_k = H_sm((s^n_k / s^ref - a) / b)`
 (`gtscheme.tex:444`). -/
@@ -690,11 +833,11 @@ def rawEntropyIndicator (s : ℤ → ℝ) (sRef a b : ℝ) (k : ℤ) : ℝ :=
   smoothStep5 ((s k / sRef - a) / b)
 
 theorem rawEntropyIndicator_def (s : ℤ → ℝ) (sRef a b : ℝ) (k : ℤ) :
-    rawEntropyIndicator s sRef a b k = smoothStep5 ((s k / sRef - a) / b) := rfl
+    rawEntropyIndicator s sRef a b k = smoothStep5 ((s k / sRef - a) / b) := by rfl
 
 @[simp, grind =]
 theorem rawEntropyIndicator_apply (s : ℤ → ℝ) (sRef a b : ℝ) (k : ℤ) :
-    rawEntropyIndicator s sRef a b k = smoothStep5 ((s k / sRef - a) / b) := rfl
+    rawEntropyIndicator s sRef a b k = smoothStep5 ((s k / sRef - a) / b) := by rfl
 
 theorem rawEntropyIndicator_mem_Icc (s : ℤ → ℝ) (sRef a b : ℝ) (k : ℤ) :
     rawEntropyIndicator s sRef a b k ∈ Set.Icc (0 : ℝ) 1 :=
@@ -702,17 +845,11 @@ theorem rawEntropyIndicator_mem_Icc (s : ℤ → ℝ) (sRef a b : ℝ) (k : ℤ)
 
 theorem rawEntropyIndicator_eq_one_of_le {s : ℤ → ℝ} {sRef a b : ℝ} (hb : 0 < b) {k : ℤ}
     (hk : a + b ≤ s k / sRef) : rawEntropyIndicator s sRef a b k = 1 := by
-  rw [rawEntropyIndicator_apply]
-  apply smoothStep5_of_one_le
-  rw [le_div_iff₀ hb]
-  linarith
+  rw [rawEntropyIndicator_apply]; apply smoothStep5_of_one_le; rw [le_div_iff₀ hb]; linarith
 
 theorem rawEntropyIndicator_eq_zero_of_le {s : ℤ → ℝ} {sRef a b : ℝ} (hb : 0 < b) {k : ℤ}
     (hk : s k / sRef ≤ a) : rawEntropyIndicator s sRef a b k = 0 := by
-  rw [rawEntropyIndicator_apply]
-  apply smoothStep5_of_le_zero
-  rw [div_le_iff₀ hb]
-  linarith
+  rw [rawEntropyIndicator_apply]; apply smoothStep5_of_le_zero; rw [div_le_iff₀ hb]; linarith
 
 /-- Discrete sup-mollified entropy inequality predictor `α^n = r^n ⊛ h_R`
 (`gtscheme.tex:466`). -/
@@ -722,47 +859,47 @@ def godunovEntropyPredictor (s : ℤ → ℝ) (sRef a b R : ℝ) (i : ℤ) : ℝ
 theorem godunovEntropyPredictor_def (s : ℤ → ℝ) (sRef a b R : ℝ) (i : ℤ) :
     godunovEntropyPredictor s sRef a b R i =
       gridSupMollify (rawEntropyIndicator s sRef a b)
-        (fun k : ℤ ↦ rescaledCutHat R (k : ℝ)) i := rfl
+        (fun k : ℤ ↦ rescaledCutHat R (k : ℝ)) i := by rfl
 
 @[simp, grind =]
 theorem godunovEntropyPredictor_apply (s : ℤ → ℝ) (sRef a b R : ℝ) (i : ℤ) :
     godunovEntropyPredictor s sRef a b R i =
       gridSupMollify (rawEntropyIndicator s sRef a b)
-        (fun k : ℤ ↦ rescaledCutHat R (k : ℝ)) i := rfl
+        (fun k : ℤ ↦ rescaledCutHat R (k : ℝ)) i := by rfl
 
 private lemma isBounded_range_rawEntropyIndicator (s : ℤ → ℝ) (sRef a b : ℝ) :
     Bornology.IsBounded (Set.range (rawEntropyIndicator s sRef a b)) :=
-  (Metric.isBounded_Icc (0 : ℝ) 1).subset (by
-    rintro _ ⟨k, rfl⟩; exact rawEntropyIndicator_mem_Icc s sRef a b k)
+  (Metric.isBounded_Icc (0 : ℝ) 1).subset <| by
+    rintro _ ⟨k, rfl⟩; exact rawEntropyIndicator_mem_Icc s sRef a b k
 
 private lemma isBounded_range_rescaledCutHat_int (R : ℝ) :
     Bornology.IsBounded (Set.range (fun k : ℤ ↦ rescaledCutHat R (k : ℝ))) :=
-  (Metric.isBounded_Icc (0 : ℝ) 1).subset (by
-    rintro _ ⟨k, rfl⟩; exact ⟨cutHat_nonneg _, cutHat_le_one _⟩)
+  (Metric.isBounded_Icc (0 : ℝ) 1).subset <| by
+    rintro _ ⟨k, rfl⟩
+    dsimp only; rw [rescaledCutHat_def]; exact ⟨cutHat_nonneg _, cutHat_le_one _⟩
 
 private lemma sSup_abs_rawEntropyIndicator_le_one (s : ℤ → ℝ) (sRef a b : ℝ) :
-    sSup (Set.range (fun j : ℤ ↦ |rawEntropyIndicator s sRef a b j|)) ≤ 1 := by
-  refine csSup_le (Set.range_nonempty _) ?_
-  rintro _ ⟨j, rfl⟩
-  dsimp only
-  have hmem := rawEntropyIndicator_mem_Icc s sRef a b j
-  rw [abs_of_nonneg hmem.1]
-  exact hmem.2
+    sSup (Set.range (fun j : ℤ ↦ |rawEntropyIndicator s sRef a b j|)) ≤ 1 :=
+  csSup_le (Set.range_nonempty _) <| by
+    rintro _ ⟨j, rfl⟩
+    dsimp only
+    have hm := rawEntropyIndicator_mem_Icc s sRef a b j
+    exact (abs_of_nonneg hm.1).symm ▸ hm.2
 
 private lemma sSup_abs_rescaledCutHat_int_le_one (R : ℝ) :
-    sSup (Set.range (fun k : ℤ ↦ |rescaledCutHat R (k : ℝ)|)) ≤ 1 := by
-  refine csSup_le (Set.range_nonempty _) ?_
-  rintro _ ⟨k, rfl⟩
-  dsimp only
-  have hnn : 0 ≤ rescaledCutHat R (k : ℝ) := cutHat_nonneg _
-  rw [abs_of_nonneg hnn]
-  exact cutHat_le_one _
+    sSup (Set.range (fun k : ℤ ↦ |rescaledCutHat R (k : ℝ)|)) ≤ 1 :=
+  csSup_le (Set.range_nonempty _) <| by
+    rintro _ ⟨k, rfl⟩
+    dsimp only
+    rw [rescaledCutHat_def, abs_of_nonneg (cutHat_nonneg _)]
+    exact cutHat_le_one _
 
 /-- `godunovEntropyPredictor` always takes values in `[0, 1]`. -/
 theorem godunovEntropyPredictor_mem_Icc (s : ℤ → ℝ) (sRef a b R : ℝ) (i : ℤ) :
-    godunovEntropyPredictor s sRef a b R i ∈ Set.Icc (0 : ℝ) 1 :=
-  gridSupMollify_mem_Icc (fun j ↦ rawEntropyIndicator_mem_Icc s sRef a b j)
-    (fun _ ↦ ⟨cutHat_nonneg _, cutHat_le_one _⟩) i
+    godunovEntropyPredictor s sRef a b R i ∈ Set.Icc (0 : ℝ) 1 := by
+  rw [godunovEntropyPredictor_def]
+  exact gridSupMollify_mem_Icc (fun j ↦ rawEntropyIndicator_mem_Icc s sRef a b j)
+    (fun k ↦ by rw [rescaledCutHat_def]; exact ⟨cutHat_nonneg _, cutHat_le_one _⟩) i
 
 /-- **Lemma 9 (`gtscheme.tex:473–485`)**: for `0 < R`, `godunovEntropyPredictor` is
 `(2 / R)`-slope-limited on `ℤ`; in particular, for `2 < R` it is strictly `1`-slope-limited
@@ -771,21 +908,16 @@ theorem godunovEntropyPredictor_slopeLimited (s : ℤ → ℝ) (sRef a b : ℝ)
     {R : ℝ} (hR : 0 < R) :
     IsSlopeLimited (2 / R) (godunovEntropyPredictor s sRef a b R) ∧
       (2 < R → IsStrictlySlopeLimited 1 (godunovEntropyPredictor s sRef a b R)) := by
-  have hlim : IsSlopeLimited (2 / R) (godunovEntropyPredictor s sRef a b R) := by
-    intro i
+  have hlim : IsSlopeLimited (2 / R) (godunovEntropyPredictor s sRef a b R) := fun i ↦ by
     have hstep := abs_gridSupMollify_add_one_sub_le
       (isBounded_range_rawEntropyIndicator s sRef a b)
       (isBounded_range_rescaledCutHat_int R)
       (fun k : ℤ ↦ by
-        have hcast : ((k + 1 : ℤ) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
-        rw [hcast]
+        rw [show ((k + 1 : ℤ) : ℝ) = (k : ℝ) + 1 by push_cast; ring]
         exact abs_rescaledCutHat_add_one_sub_le hR (k : ℝ)) i
-    have hr1 := sSup_abs_rawEntropyIndicator_le_one s sRef a b
-    have h2R : 0 ≤ 2 / R := by positivity
-    exact hstep.trans (mul_le_of_le_one_right h2R hr1)
-  refine ⟨hlim, fun hR2 i ↦ ?_⟩
-  have hlt : 2 / R < 1 := by rw [div_lt_one hR]; exact hR2
-  exact (hlim i).trans_lt hlt
+    exact hstep.trans (mul_le_of_le_one_right (by positivity)
+      (sSup_abs_rawEntropyIndicator_le_one s sRef a b))
+  exact ⟨hlim, fun hR2 i ↦ (hlim i).trans_lt (by rw [div_lt_one hR]; exact hR2)⟩
 
 /-- Shock plateau persistence (`gtscheme.tex:448–466`): if `0 < R` and `|(i - j₀ : ℝ)| ≤ R / 2`,
 then `rawEntropyIndicator s sRef a b j₀ ≤ godunovEntropyPredictor s sRef a b R i`; if in addition
@@ -793,12 +925,11 @@ then `rawEntropyIndicator s sRef a b j₀ ≤ godunovEntropyPredictor s sRef a b
 theorem le_godunovEntropyPredictor_of_shock (s : ℤ → ℝ) (sRef a b : ℝ) {R : ℝ} (hR : 0 < R)
     {j₀ i : ℤ} (hdist : |((i - j₀ : ℤ) : ℝ)| ≤ R / 2) :
     rawEntropyIndicator s sRef a b j₀ ≤ godunovEntropyPredictor s sRef a b R i := by
-  have hplat : (1 : ℝ) ≤ rescaledCutHat R ((i - j₀ : ℤ) : ℝ) := by
-    rw [rescaledCutHat_eq_one_of_abs_le hR hdist]
   have hmul := le_gridSupMollify_of_plateau
     (isBounded_range_rawEntropyIndicator s sRef a b)
     (isBounded_range_rescaledCutHat_int R)
-    (rawEntropyIndicator_mem_Icc s sRef a b j₀).1 hplat
+    (rawEntropyIndicator_mem_Icc s sRef a b j₀).1
+    (by rw [rescaledCutHat_eq_one_of_abs_le hR hdist])
   rwa [one_mul] at hmul
 
 /-- Quantitative `ℓ^∞`-Lipschitz continuity of `godunovEntropyPredictor` with respect to the
@@ -811,15 +942,14 @@ theorem godunovEntropyPredictor_locallyLipschitz {s₁ s₂ : ℤ → ℝ}
       (15 / (8 * |sRef| * |b|)) * sSup (Set.range (fun j : ℤ ↦ |s₁ j - s₂ j|)) := by
   have hbdd_s : BddAbove (Set.range (fun j : ℤ ↦ |s₁ j - s₂ j|)) := by
     obtain ⟨C, hC⟩ := hs12.subset_closedBall (0 : ℝ)
-    refine ⟨C, ?_⟩
-    rintro _ ⟨j, rfl⟩
-    simpa [Real.dist_eq] using hC ⟨j, rfl⟩
+    exact ⟨C, by rintro _ ⟨j, rfl⟩; simpa [Real.dist_eq] using hC ⟨j, rfl⟩⟩
   let S := sSup (Set.range (fun j : ℤ ↦ |s₁ j - s₂ j|))
-  have hS_nn : 0 ≤ S :=
-    (abs_nonneg (s₁ 0 - s₂ 0)).trans (le_csSup hbdd_s ⟨0, rfl⟩)
-  have hpt : ∀ j : ℤ,
-      |rawEntropyIndicator s₁ sRef a b j - rawEntropyIndicator s₂ sRef a b j| ≤
-        (15 / (8 * |sRef| * |b|)) * S := fun j ↦ by
+  have hsub : sSup (Set.range (fun j : ℤ ↦
+      |rawEntropyIndicator s₁ sRef a b j - rawEntropyIndicator s₂ sRef a b j|)) ≤
+      (15 / (8 * |sRef| * |b|)) * S := by
+    refine csSup_le (Set.range_nonempty _) ?_
+    rintro _ ⟨j, rfl⟩
+    dsimp only
     have hlip : |smoothStep5 ((s₁ j / sRef - a) / b) - smoothStep5 ((s₂ j / sRef - a) / b)| ≤
         ((15 / 8 : NNReal) : ℝ) * |(s₁ j / sRef - a) / b - (s₂ j / sRef - a) / b| := by
       simpa [Real.dist_eq] using
@@ -832,43 +962,31 @@ theorem godunovEntropyPredictor_locallyLipschitz {s₁ s₂ : ℤ → ℝ}
     refine hlip.trans ?_
     rw [harg]
     push_cast
-    have h1 : (15 / 8 : ℝ) * (|s₁ j - s₂ j| / (|sRef| * |b|)) =
-        (15 / (8 * |sRef| * |b|)) * |s₁ j - s₂ j| := by ring
-    rw [h1]
-    exact mul_le_mul_of_nonneg_left
-      (le_csSup hbdd_s ⟨j, rfl⟩) (by positivity)
-  have hsub : sSup (Set.range (fun j : ℤ ↦
-      |rawEntropyIndicator s₁ sRef a b j - rawEntropyIndicator s₂ sRef a b j|)) ≤
-      (15 / (8 * |sRef| * |b|)) * S := by
-    refine csSup_le (Set.range_nonempty _) ?_
-    rintro _ ⟨j, rfl⟩; exact hpt j
+    rw [show (15 / 8 : ℝ) * (|s₁ j - s₂ j| / (|sRef| * |b|)) =
+      (15 / (8 * |sRef| * |b|)) * |s₁ j - s₂ j| by ring]
+    exact mul_le_mul_of_nonneg_left (le_csSup hbdd_s ⟨j, rfl⟩) (by positivity)
   have hgrid := sSup_abs_gridSupMollify_sub_le
     (isBounded_range_rawEntropyIndicator s₁ sRef a b)
     (isBounded_range_rawEntropyIndicator s₂ sRef a b)
     (isBounded_range_rescaledCutHat_int R)
   have hbdd_diff : BddAbove (Set.range (fun k : ℤ ↦
-      |godunovEntropyPredictor s₁ sRef a b R k - godunovEntropyPredictor s₂ sRef a b R k|)) := by
-    refine ⟨2, ?_⟩
-    rintro _ ⟨k, rfl⟩
-    have h1 := godunovEntropyPredictor_mem_Icc s₁ sRef a b R k
-    have h2 := godunovEntropyPredictor_mem_Icc s₂ sRef a b R k
-    rw [abs_le]; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
-  have hi_le : |godunovEntropyPredictor s₁ sRef a b R i - godunovEntropyPredictor s₂ sRef a b R i| ≤
-      sSup (Set.range (fun k : ℤ ↦
-        |godunovEntropyPredictor s₁ sRef a b R k - godunovEntropyPredictor s₂ sRef a b R k|)) :=
-    le_csSup hbdd_diff ⟨i, rfl⟩
-  have hbdd_raw_diff : BddAbove (Set.range (fun j : ℤ ↦
-      |rawEntropyIndicator s₁ sRef a b j - rawEntropyIndicator s₂ sRef a b j|)) := by
-    refine ⟨2, ?_⟩
-    rintro _ ⟨j, rfl⟩
-    have h1 := rawEntropyIndicator_mem_Icc s₁ sRef a b j
-    have h2 := rawEntropyIndicator_mem_Icc s₂ sRef a b j
-    rw [abs_le]; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+      |godunovEntropyPredictor s₁ sRef a b R k - godunovEntropyPredictor s₂ sRef a b R k|)) :=
+    ⟨2, by rintro _ ⟨k, rfl⟩
+           have h1 := godunovEntropyPredictor_mem_Icc s₁ sRef a b R k
+           have h2 := godunovEntropyPredictor_mem_Icc s₂ sRef a b R k
+           rw [abs_le]; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]⟩
+  have hbdd_raw : BddAbove (Set.range (fun j : ℤ ↦
+      |rawEntropyIndicator s₁ sRef a b j - rawEntropyIndicator s₂ sRef a b j|)) :=
+    ⟨2, by rintro _ ⟨j, rfl⟩
+           have h1 := rawEntropyIndicator_mem_Icc s₁ sRef a b j
+           have h2 := rawEntropyIndicator_mem_Icc s₂ sRef a b j
+           rw [abs_le]; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]⟩
   have hdiff_nn : 0 ≤ sSup (Set.range (fun j : ℤ ↦
       |rawEntropyIndicator s₁ sRef a b j - rawEntropyIndicator s₂ sRef a b j|)) :=
-    (abs_nonneg _).trans (le_csSup hbdd_raw_diff ⟨0, rfl⟩)
-  exact hi_le.trans (hgrid.trans ((mul_le_of_le_one_left hdiff_nn
-    (sSup_abs_rescaledCutHat_int_le_one R)).trans hsub))
+    (abs_nonneg _).trans (le_csSup hbdd_raw ⟨0, rfl⟩)
+  exact (le_csSup hbdd_diff ⟨i, rfl⟩).trans
+    (hgrid.trans ((mul_le_of_le_one_left hdiff_nn
+      (sSup_abs_rescaledCutHat_int_le_one R)).trans hsub))
 
 /-! ### 3. Lax–Friedrichs Entropy Inequality Predictor -/
 
@@ -879,12 +997,12 @@ def laxFriedrichsNumericalEntropyFlux (U F : ℝ → ℝ) (lam uL uR : ℝ) : �
 
 theorem laxFriedrichsNumericalEntropyFlux_def (U F : ℝ → ℝ) (lam uL uR : ℝ) :
     laxFriedrichsNumericalEntropyFlux U F lam uL uR =
-      (F uL + F uR) / 2 + (U uL - U uR) / (2 * lam) := rfl
+      (F uL + F uR) / 2 + (U uL - U uR) / (2 * lam) := by rfl
 
 @[simp, grind =]
 theorem laxFriedrichsNumericalEntropyFlux_apply (U F : ℝ → ℝ) (lam uL uR : ℝ) :
     laxFriedrichsNumericalEntropyFlux U F lam uL uR =
-      (F uL + F uR) / 2 + (U uL - U uR) / (2 * lam) := rfl
+      (F uL + F uR) / 2 + (U uL - U uR) / (2 * lam) := by rfl
 
 /-- Three-point Lax–Friedrichs cell update
 `uNext k = (u (k - 1) + u (k + 1)) / 2 + lam * (f (u (k - 1)) - f (u (k + 1))) / 2`. -/
@@ -893,12 +1011,12 @@ def laxFriedrichsUpdate (f : ℝ → ℝ) (lam : ℝ) (u : ℤ → ℝ) (k : ℤ
 
 theorem laxFriedrichsUpdate_def (f : ℝ → ℝ) (lam : ℝ) (u : ℤ → ℝ) (k : ℤ) :
     laxFriedrichsUpdate f lam u k =
-      (u (k - 1) + u (k + 1)) / 2 + lam * (f (u (k - 1)) - f (u (k + 1))) / 2 := rfl
+      (u (k - 1) + u (k + 1)) / 2 + lam * (f (u (k - 1)) - f (u (k + 1))) / 2 := by rfl
 
 @[simp, grind =]
 theorem laxFriedrichsUpdate_apply (f : ℝ → ℝ) (lam : ℝ) (u : ℤ → ℝ) (k : ℤ) :
     laxFriedrichsUpdate f lam u k =
-      (u (k - 1) + u (k + 1)) / 2 + lam * (f (u (k - 1)) - f (u (k + 1))) / 2 := rfl
+      (u (k - 1) + u (k + 1)) / 2 + lam * (f (u (k - 1)) - f (u (k + 1))) / 2 := by rfl
 
 /-- Conservative flux-difference form of `laxFriedrichsUpdate` for `lam ≠ 0`. -/
 theorem laxFriedrichsUpdate_eq_conservative (f : ℝ → ℝ) {lam : ℝ} (hlam : lam ≠ 0)
@@ -925,7 +1043,7 @@ theorem laxFriedrichsEntropyProduction_def (U F : ℝ → ℝ) (dx dt : ℝ)
     laxFriedrichsEntropyProduction U F dx dt uCurr uNext k =
       (laxFriedrichsNumericalEntropyFlux U F (dt / dx) (uCurr k) (uCurr (k + 1)) -
         laxFriedrichsNumericalEntropyFlux U F (dt / dx) (uCurr (k - 1)) (uCurr k)) / dx +
-        (U (uNext k) - U (uCurr k)) / dt := rfl
+        (U (uNext k) - U (uCurr k)) / dt := by rfl
 
 @[simp, grind =]
 theorem laxFriedrichsEntropyProduction_apply (U F : ℝ → ℝ) (dx dt : ℝ)
@@ -933,7 +1051,7 @@ theorem laxFriedrichsEntropyProduction_apply (U F : ℝ → ℝ) (dx dt : ℝ)
     laxFriedrichsEntropyProduction U F dx dt uCurr uNext k =
       (laxFriedrichsNumericalEntropyFlux U F (dt / dx) (uCurr k) (uCurr (k + 1)) -
         laxFriedrichsNumericalEntropyFlux U F (dt / dx) (uCurr (k - 1)) (uCurr k)) / dx +
-        (U (uNext k) - U (uCurr k)) / dt := rfl
+        (U (uNext k) - U (uCurr k)) / dt := by rfl
 
 /-- Nonpositivity of discrete Lax–Friedrichs cell entropy production (`gtscheme.tex:495`)
 under the CFL condition `(dt / dx) * |deriv f w| ≤ 1` on `Set.uIcc (uCurr (k - 1)) (uCurr (k + 1))`,
@@ -964,10 +1082,20 @@ theorem laxFriedrichsEntropyProduction_nonpos {f U F : ℝ → ℝ}
 def laxFriedrichsCellDissipation (f U F : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ) (k : ℤ) : ℝ :=
   laxFriedrichsEntropyProduction U F dx dt u (laxFriedrichsUpdate f (dt / dx) u) k
 
+theorem laxFriedrichsCellDissipation_def (f U F : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ) (k : ℤ) :
+    laxFriedrichsCellDissipation f U F dx dt u k =
+      laxFriedrichsEntropyProduction U F dx dt u (laxFriedrichsUpdate f (dt / dx) u) k := by rfl
+
 /-- Lax–Friedrichs entropy inequality predictor (`gtscheme.tex:499`). -/
 def laxFriedrichsEntropyPredictor (f U F : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ)
     (sRef a b R : ℝ) (i : ℤ) : ℝ :=
   godunovEntropyPredictor (laxFriedrichsCellDissipation f U F dx dt u) sRef a b R i
+
+theorem laxFriedrichsEntropyPredictor_def (f U F : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ)
+    (sRef a b R : ℝ) (i : ℤ) :
+    laxFriedrichsEntropyPredictor f U F dx dt u sRef a b R i =
+      godunovEntropyPredictor (laxFriedrichsCellDissipation f U F dx dt u) sRef a b R i := by
+  rfl
 
 theorem laxFriedrichsEntropyPredictor_mem_Icc (f U F : ℝ → ℝ) (dx dt : ℝ) (u : ℤ → ℝ)
     (sRef a b R : ℝ) (i : ℤ) :
@@ -994,14 +1122,14 @@ theorem eno2Slope_def (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) :
     eno2Slope u dx k =
       let aL := (u k - u (k - 1)) / dx
       let aR := (u (k + 1) - u k) / dx
-      if aL < aR then aL else aR := rfl
+      if aL < aR then aL else aR := by rfl
 
 @[simp, grind =]
 theorem eno2Slope_apply (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) :
     eno2Slope u dx k =
       let aL := (u k - u (k - 1)) / dx
       let aR := (u (k + 1) - u k) / dx
-      if aL < aR then aL else aR := rfl
+      if aL < aR then aL else aR := by rfl
 
 /-- ENO2 piecewise-linear cell reconstruction `ũ^n_k(x) = u_k + σ_k (x - x_k)` with cell center
 `x_k = k * dx` (`gtscheme.tex:507`). -/
@@ -1009,11 +1137,11 @@ def eno2Recon (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) (x : ℝ) : ℝ :=
   u k + eno2Slope u dx k * (x - (k : ℝ) * dx)
 
 theorem eno2Recon_def (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) (x : ℝ) :
-    eno2Recon u dx k x = u k + eno2Slope u dx k * (x - (k : ℝ) * dx) := rfl
+    eno2Recon u dx k x = u k + eno2Slope u dx k * (x - (k : ℝ) * dx) := by rfl
 
 @[simp, grind =]
 theorem eno2Recon_apply (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) (x : ℝ) :
-    eno2Recon u dx k x = u k + eno2Slope u dx k * (x - (k : ℝ) * dx) := rfl
+    eno2Recon u dx k x = u k + eno2Slope u dx k * (x - (k : ℝ) * dx) := by rfl
 
 theorem eno2Recon_at_rightHalf (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) :
     eno2Recon u dx k (((k : ℝ) + 1 / 2) * dx) = u k + eno2Slope u dx k * (dx / 2) := by
@@ -1025,9 +1153,14 @@ theorem eno2Recon_at_leftHalf (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) :
   rw [eno2Recon_apply]; push_cast; congr 1; ring
 
 /-- Two-cell ENO2 piecewise-linear reconstruction across interface `x_{k+1/2} = (k + 1/2) * dx`
-(`gtscheme.tex:541–577`, ). -/
+(`gtscheme.tex:541–577`). -/
 def eno2CompositeRecon (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) (x : ℝ) : ℝ :=
   if x < ((k : ℝ) + 1 / 2) * dx then eno2Recon u dx k x else eno2Recon u dx (k + 1) x
+
+theorem eno2CompositeRecon_def (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) (x : ℝ) :
+    eno2CompositeRecon u dx k x =
+      if x < ((k : ℝ) + 1 / 2) * dx then eno2Recon u dx k x else eno2Recon u dx (k + 1) x := by
+  rfl
 
 /-- Left sub-cell average `v_l` on `[x_{k+1/2} - 3 * ε, x_{k+1/2} - ε]` (`gtscheme.tex:528`). -/
 def eno2SubcellAvgLeft (u : ℤ → ℝ) (dx : ℝ) (k : ℤ) (ε : ℝ) : ℝ :=
@@ -1163,6 +1296,14 @@ def eno2LaxFriedrichsDissipation (f U F : ℝ → ℝ) (lam dx : ℝ)
   let vR := eno2SubcellAvgRight u dx k ε
   U ((vL + vR) / 2 + lam * (f vL - f vR) / 2) - (U vL + U vR) / 2 + lam * (F vL - F vR) / 2
 
+theorem eno2LaxFriedrichsDissipation_def (f U F : ℝ → ℝ) (lam dx : ℝ)
+    (u : ℤ → ℝ) (k : ℤ) (ε : ℝ) :
+    eno2LaxFriedrichsDissipation f U F lam dx u k ε =
+      let vL := eno2SubcellAvgLeft u dx k ε
+      let vR := eno2SubcellAvgRight u dx k ε
+      U ((vL + vR) / 2 + lam * (f vL - f vR) / 2) - (U vL + U vR) / 2 +
+        lam * (F vL - F vR) / 2 := by rfl
+
 /-- Zero-subcell-width limit `s_{k+1/2}` literally as written in `gtscheme.tex:537–539`. -/
 def eno2LaxFriedrichsDissipationLimit (f U F : ℝ → ℝ) (lam dx : ℝ)
     (u : ℤ → ℝ) (k : ℤ) : ℝ :=
@@ -1170,6 +1311,15 @@ def eno2LaxFriedrichsDissipationLimit (f U F : ℝ → ℝ) (lam dx : ℝ)
   let uL := eno2Recon u dx k xHalf
   let uR := eno2Recon u dx (k + 1) xHalf
   U ((uL + uR) / 2 + lam * (f uL - f uR) / 2) - (U uL + U uR) / 2 + lam * (F uL - F uR) / 2
+
+theorem eno2LaxFriedrichsDissipationLimit_def (f U F : ℝ → ℝ) (lam dx : ℝ)
+    (u : ℤ → ℝ) (k : ℤ) :
+    eno2LaxFriedrichsDissipationLimit f U F lam dx u k =
+      let xHalf := ((k : ℝ) + 1 / 2) * dx
+      let uL := eno2Recon u dx k xHalf
+      let uR := eno2Recon u dx (k + 1) xHalf
+      U ((uL + uR) / 2 + lam * (f uL - f uR) / 2) - (U uL + U uR) / 2 +
+        lam * (F uL - F uR) / 2 := by rfl
 
 /-- Sub-cell limit theorem (`gtscheme.tex:535–540`): as `ε → 0⁺`,
 `eno2LaxFriedrichsDissipation` converges to `eno2LaxFriedrichsDissipationLimit` whenever `f`, `U`,
@@ -1181,44 +1331,21 @@ theorem tendsto_eno2LaxFriedrichsDissipation {f U F : ℝ → ℝ}
       (nhds (eno2LaxFriedrichsDissipationLimit f U F lam dx u k)) := by
   let vL : ℝ → ℝ := fun ε ↦ u k + eno2Slope u dx k * (dx / 2 - 2 * ε)
   let vR : ℝ → ℝ := fun ε ↦ u (k + 1) + eno2Slope u dx (k + 1) * (-dx / 2 + 2 * ε)
-  let uL : ℝ := u k + eno2Slope u dx k * (dx / 2)
-  let uR : ℝ := u (k + 1) + eno2Slope u dx (k + 1) * (-dx / 2)
-  have hvL : Tendsto vL (𝓝[>] 0) (nhds uL) := by
-    have hcont : Continuous vL :=
-      continuous_const.add
-        (continuous_const.mul (continuous_const.sub (continuous_const.mul continuous_id)))
-    simpa [vL, uL] using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
-  have hvR : Tendsto vR (𝓝[>] 0) (nhds uR) := by
-    have hcont : Continuous vR :=
-      continuous_const.add
-        (continuous_const.mul (continuous_const.add (continuous_const.mul continuous_id)))
-    simpa [vR, uR] using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
-  have hformula : Tendsto (fun ε : ℝ ↦
-      U ((vL ε + vR ε) / 2 + lam * (f (vL ε) - f (vR ε)) / 2) -
-        (U (vL ε) + U (vR ε)) / 2 + lam * (F (vL ε) - F (vR ε)) / 2)
-      (𝓝[>] 0)
-      (nhds (U ((uL + uR) / 2 + lam * (f uL - f uR) / 2) -
-        (U uL + U uR) / 2 + lam * (F uL - F uR) / 2)) := by
-    refine (((hU.tendsto _).comp
-      (((hvL.add hvR).div_const 2).add
-        ((((hf.tendsto _).comp hvL).sub ((hf.tendsto _).comp hvR)).const_mul lam |>.div_const 2))
-      ).sub ((((hU.tendsto _).comp hvL).add ((hU.tendsto _).comp hvR)).div_const 2)).add
-      ((((hF.tendsto _).comp hvL).sub ((hF.tendsto _).comp hvR)).const_mul lam |>.div_const 2)
-  have hev : eno2LaxFriedrichsDissipation f U F lam dx u k =ᶠ[𝓝[>] 0] fun ε : ℝ ↦
-      U ((vL ε + vR ε) / 2 + lam * (f (vL ε) - f (vR ε)) / 2) -
-        (U (vL ε) + U (vR ε)) / 2 + lam * (F (vL ε) - F (vR ε)) / 2 := by
+  let g : ℝ → ℝ := fun ε ↦
+    U ((vL ε + vR ε) / 2 + lam * (f (vL ε) - f (vR ε)) / 2) -
+      (U (vL ε) + U (vR ε)) / 2 + lam * (F (vL ε) - F (vR ε)) / 2
+  have hg : Continuous g := by dsimp only [g, vL, vR]; fun_prop
+  have hev : eno2LaxFriedrichsDissipation f U F lam dx u k =ᶠ[𝓝[>] 0] g := by
     filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     simp only [eno2LaxFriedrichsDissipation, eno2SubcellAvgLeft_eq u dx k hε,
-      eno2SubcellAvgRight_eq u dx k hε, vL, vR]
-  have hlim_eq : eno2LaxFriedrichsDissipationLimit f U F lam dx u k =
-      U ((uL + uR) / 2 + lam * (f uL - f uR) / 2) -
-        (U uL + U uR) / 2 + lam * (F uL - F uR) / 2 := by
+      eno2SubcellAvgRight_eq u dx k hε, g, vL, vR]
+  have hlim_eq : eno2LaxFriedrichsDissipationLimit f U F lam dx u k = g 0 := by
     simp only [eno2LaxFriedrichsDissipationLimit, eno2Recon_at_rightHalf,
-      eno2Recon_at_leftHalf, uL, uR]
+      eno2Recon_at_leftHalf, g, vL, vR, mul_zero, sub_zero, add_zero]
   rw [hlim_eq]
-  exact hformula.congr' hev.symm
+  exact ((hg.tendsto 0).mono_left nhdsWithin_le_nhds).congr' hev.symm
 
-/-- Sign erratum counterexample for `gtscheme.tex:532, 539`: on Burgers' equation
+/-- Sign counterexample for `gtscheme.tex:532, 539`: on Burgers' equation
 `f u = u ^ 2 / 2`, `U u = u ^ 2 / 2`, `F u = u ^ 3 / 3` with `vL = 2`, `vR = 0`, and
 `lam = 1 / 2` (CFL `lam * max |u| = 1 ≤ 1`), the paper's `+ lam * (F vL - F vR) / 2` sign
 evaluates to `+19 / 24 > 0` (while on a downward step grid `uShock`, the literal `aL < aR`
@@ -1258,6 +1385,14 @@ def repairedEno2LaxFriedrichsDissipation (f U F : ℝ → ℝ) (lam dx : ℝ)
   let vR := eno2SubcellAvgRight u dx k ε
   U ((vL + vR) / 2 + lam * (f vL - f vR) / 2) - (U vL + U vR) / 2 + lam * (F vR - F vL) / 2
 
+theorem repairedEno2LaxFriedrichsDissipation_def (f U F : ℝ → ℝ) (lam dx : ℝ)
+    (u : ℤ → ℝ) (k : ℤ) (ε : ℝ) :
+    repairedEno2LaxFriedrichsDissipation f U F lam dx u k ε =
+      let vL := eno2SubcellAvgLeft u dx k ε
+      let vR := eno2SubcellAvgRight u dx k ε
+      U ((vL + vR) / 2 + lam * (f vL - f vR) / 2) - (U vL + U vR) / 2 +
+        lam * (F vR - F vL) / 2 := by rfl
+
 /-- Sign-repaired zero-subcell-width limit with `+ lam * (F uR - F uL) / 2`
 (`gtscheme.tex:537–539`). -/
 def repairedEno2LaxFriedrichsDissipationLimit (f U F : ℝ → ℝ) (lam dx : ℝ)
@@ -1266,6 +1401,15 @@ def repairedEno2LaxFriedrichsDissipationLimit (f U F : ℝ → ℝ) (lam dx : �
   let uL := eno2Recon u dx k xHalf
   let uR := eno2Recon u dx (k + 1) xHalf
   U ((uL + uR) / 2 + lam * (f uL - f uR) / 2) - (U uL + U uR) / 2 + lam * (F uR - F uL) / 2
+
+theorem repairedEno2LaxFriedrichsDissipationLimit_def (f U F : ℝ → ℝ) (lam dx : ℝ)
+    (u : ℤ → ℝ) (k : ℤ) :
+    repairedEno2LaxFriedrichsDissipationLimit f U F lam dx u k =
+      let xHalf := ((k : ℝ) + 1 / 2) * dx
+      let uL := eno2Recon u dx k xHalf
+      let uR := eno2Recon u dx (k + 1) xHalf
+      U ((uL + uR) / 2 + lam * (f uL - f uR) / 2) - (U uL + U uR) / 2 +
+        lam * (F uR - F uL) / 2 := by rfl
 
 /-- Nonpositivity of `repairedEno2LaxFriedrichsDissipation` under CFL via
 `staggeredLaxFriedrichs_entropy_ineq`. -/
@@ -1296,6 +1440,12 @@ def eno2EntropyPredictor (f U F : ℝ → ℝ) (lam dx : ℝ) (u : ℤ → ℝ)
     (sRef a b R : ℝ) (i : ℤ) : ℝ :=
   godunovEntropyPredictor (repairedEno2LaxFriedrichsDissipationLimit f U F lam dx u)
     sRef a b R i
+
+theorem eno2EntropyPredictor_def (f U F : ℝ → ℝ) (lam dx : ℝ) (u : ℤ → ℝ)
+    (sRef a b R : ℝ) (i : ℤ) :
+    eno2EntropyPredictor f U F lam dx u sRef a b R i =
+      godunovEntropyPredictor (repairedEno2LaxFriedrichsDissipationLimit f U F lam dx u)
+        sRef a b R i := by rfl
 
 theorem eno2EntropyPredictor_mem_Icc (f U F : ℝ → ℝ) (lam dx : ℝ) (u : ℤ → ℝ)
     (sRef a b R : ℝ) (i : ℤ) :

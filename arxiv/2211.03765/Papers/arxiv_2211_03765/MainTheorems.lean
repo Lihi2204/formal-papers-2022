@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2211_03765.HierarchicalModels
 /-!
 # Exponential Hilbert Series Formulas for Hierarchical Log-Linear Model Rank
 
-This module establishes the main results of Section 4 of `arXiv:2211.03765v1`, connecting the
+This module establishes the main results of Section 4 of `arXiv:2211.03765v2`, connecting the
 design-matrix rank, embedded submanifold dimension, and degrees of freedom of a hierarchical
 log-linear model $\mathcal{M}_\Gamma$ to the coarse and fine exponential Hilbert series,
 $e$-vector, double-sum face-vector expansion, and Dehn–Sommerville symmetry of $\Gamma$,
@@ -53,14 +53,14 @@ all proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 4, Theorem 1 ($\mathrm{rank}(A_\Gamma) =
+- `arXiv:2211.03765v2`, Section 4, Theorem 1 ($\mathrm{rank}(A_\Gamma) =
   E(\Gamma; \log r_1, \dots, \log r_m)$ and model dimension / degrees of freedom):
   `finrank_realRowSpan_hierarchicalMatrix_eq_evalCoarseExpHilbertSeries`,
   `rank_hierarchicalMatrix_eq_evalCoarseExpHilbertSeries`,
   `rank_hierarchicalMatrix_fin_eq_evalCoarseExpHilbertSeries`,
   `finrank_tangent_hierarchicalModel_eq_evalCoarseExpHilbertSeries`,
   `codim_tangent_hierarchicalModel_eq_evalCoarseExpHilbertSeries`.
-- `arXiv:2211.03765v1`, Section 4, Theorem 2 ($\mathrm{rank}(A_\Gamma) = E(\Gamma; \log r) =
+- `arXiv:2211.03765v2`, Section 4, Theorem 2 ($\mathrm{rank}(A_\Gamma) = E(\Gamma; \log r) =
   \sum_{k=0}^d E_k r^k$ with $d = \dim(\Gamma) + 1$):
   `rank_hierarchicalMatrix_const_eq_evalFineExpHilbertSeries`,
   `rank_hierarchicalMatrix_fin_const_eq_evalFineExpHilbertSeries`,
@@ -68,13 +68,13 @@ all proved under standard Lean axioms.
   `rank_hierarchicalMatrix_const_eq_eval_ePolynomial`,
   `rank_hierarchicalMatrix_const_eq_sum_eCoeff_of_dimension_eq`,
   `rank_hierarchicalMatrix_fin_const_eq_sum_eCoeff`.
-- `arXiv:2211.03765v1`, Section 4, Corollary 1 (double-sum face-vector formula for
+- `arXiv:2211.03765v2`, Section 4, Corollary 1 (double-sum face-vector formula for
   $\mathrm{rank}(A_\Gamma)$):
   `rank_hierarchicalMatrix_const_eq_double_sum`,
   `rank_hierarchicalMatrix_const_eq_double_sum_factored`,
   `rank_hierarchicalMatrix_const_eq_double_sum_of_dimension_eq`,
   `rank_hierarchicalMatrix_fin_const_eq_double_sum`.
-- `arXiv:2211.03765v1`, Section 4, Definition of DS-hierarchical log-linear models and Corollary 2
+- `arXiv:2211.03765v2`, Section 4, Definition of DS-hierarchical log-linear models and Corollary 2
   (alternating face-vector formula $\mathrm{rank}(A_\Gamma) = \sum_{i=0}^d (-1)^{d-i} f_{i-1} r^i$
   and model dimension / degrees of freedom):
   `IsDSHierarchical`, `isDSHierarchical_iff_hVector_eq`, `isDSHierarchical_iff_eCoeff_eq`,
@@ -87,7 +87,7 @@ all proved under standard Lean axioms.
 
 ## Formalization notes
 
-- **Upper summation index in Section 4, Theorem 2 (`main.tex` line 216, `arXiv:2211.03765v1`)**:
+- **Upper summation index in Section 4, Theorem 2 (`main.tex` line 216, `arXiv:2211.03765v2`)**:
   Theorem 2 writes $E(\Gamma; \log r) = E_0 + E_1 r + \dots + E_d r^d$ "where $d = \dim(\Gamma)$",
   whereas both Section 3 (`main.tex` line 179, defining $E_0, \dots, E_d$ with
   $d = \dim(\Gamma) + 1$) and Corollary 1 (`main.tex` line 235, setting $d = \dim(\Gamma) + 1$)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ estimates (`forelliRudin_diskArea_le`, `forelliRudin_diskArea_lt_le`,
 `forelliRudin_diskArea_eq_le`), together with weighted inner-function defect/derivative integral
 definitions and elementary Schwarz–Pick lower bounds, under standard Lean axioms for Guanlong
 Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius invariant function spaces"*
-(`arXiv:2208.03706v1`).
+(`arXiv:2208.03706v2`).
 
 ## Main declarations
 - **Polar integration on `Complex.diskArea`**: `lintegral_diskArea_polar`.
@@ -42,7 +42,7 @@ Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius invariant 
   `fSpaceEnergy_mono_of_norm_le_one`, `innerDerivIntegral_le_innerDefectIntegral`.
 
 ## Source correspondence
-`main.tex` (`arXiv:2208.03706v1`), Section 2 (lines 255–270) and
+`main.tex` (`arXiv:2208.03706v2`), Section 2 (lines 255–270) and
 Section 3 (lines 377–415).
 
 ## Formalization notes

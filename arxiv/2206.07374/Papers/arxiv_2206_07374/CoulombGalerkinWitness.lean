@@ -63,10 +63,12 @@ theorem exists_nonzero_threeBodyCoulomb_galerkin_solution {P R : ℝ} (hP : 0 < 
     ∃ (modes : Fin 2 → ℕ) (deg : Fin 2 → ℕ) (F : ℝ → Matrix (Fin 2) (Fin 2) ℂ),
       Function.Injective modes ∧
       (∀ i : Fin 2, completeHypersphericalHarmonics.deg (modes i) = deg i) ∧
-      let C := coulombChargeMatrix canonicalJacobiFrame completeHypersphericalHarmonics
-        (![(1 : ℝ), 0, 0]) modes
-      let L := centrifugalMatrix deg
-      C * L ≠ L * C ∧ F R = 1 ∧ (∀ i j : Fin 2, ContDiffAt ℝ 2 (fun r ↦ F r i j) R) ∧
+      coulombChargeMatrix canonicalJacobiFrame completeHypersphericalHarmonics
+          (![(1 : ℝ), 0, 0]) modes * centrifugalMatrix deg ≠
+        centrifugalMatrix deg *
+          coulombChargeMatrix canonicalJacobiFrame completeHypersphericalHarmonics
+            (![(1 : ℝ), 0, 0]) modes ∧
+      F R = 1 ∧ (∀ i j : Fin 2, ContDiffAt ℝ 2 (fun r ↦ F r i j) R) ∧
       (∀ i j : Fin 2, ∫ u : HyperSphere, star (completeHypersphericalHarmonics.Y (modes i) u) *
         (threeBodyHamiltonian canonicalJacobiFrame (coulombPairPotential (![(1 : ℝ), 0, 0]))
             (hypersphericalWave completeHypersphericalHarmonics (Finset.image modes Finset.univ)
@@ -76,7 +78,10 @@ theorem exists_nonzero_threeBodyCoulomb_galerkin_solution {P R : ℝ} (hP : 0 < 
             hypersphericalWave completeHypersphericalHarmonics (Finset.image modes Finset.univ)
               (fun K r ↦ if h : ∃ l : Fin 2, modes l = K then F r h.choose j else 0) P
               (R • (u : ConfigSpace))) ∂hyperSphereMeasure = 0) ∧
-      coulombMatrixResidual C L P F R = 0 := by
+      coulombMatrixResidual
+        (coulombChargeMatrix canonicalJacobiFrame completeHypersphericalHarmonics
+          (![(1 : ℝ), 0, 0]) modes)
+        (centrifugalMatrix deg) P F R = 0 := by
   obtain ⟨K₀, K₁, _, _, hK_ne, hrest⟩ :=
     exists_noncommuting_threeBody_coulomb_twoChannel
   dsimp only at hrest

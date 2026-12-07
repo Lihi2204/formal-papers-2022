@@ -38,10 +38,11 @@ This module proves the main theorems of Pillichshammer (`arXiv:2212.05747v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».seqPeriodicL2Discrepancy_le_of_orderFive`: general order-$\alpha$
+- `Papers.arxiv_2212_05747.seqPeriodicL2Discrepancy_le_of_orderFive`: general order-$\alpha$
   ($\alpha \ge 5$) upper-triangular periodic $L_2$-discrepancy upper bound.
 - `theorem_two_periodicL2Discrepancy`, `theorem_one_periodicL2Discrepancy`: main periodic
-  $L_2$-discrepancy theorems (`\label{thm2}`, `\label{thm1}`).
+  $L_2$-discrepancy theorems (compiled Theorem 9 / paper Theorem 2, and compiled Theorem 2 /
+  paper Theorem 1).
 - `zinterhofRho1D`, `zinterhofRho`, `zinterhofDiaphony`, `seqZinterhofDiaphony`,
   `periodicL2Discrepancy_asymp_zinterhofDiaphony`, `theorem_one_diaphony`: Zinterhof diaphony
   equivalence and optimal diaphony bounds.
@@ -52,10 +53,12 @@ This module proves the main theorems of Pillichshammer (`arXiv:2212.05747v1`):
 - `main.tex` (`arXiv:2212.05747v1`):
   - Section 1 (lines 111--131): `zinterhofRho1D`, `zinterhofRho`, `zinterhofDiaphony`,
     `periodicL2Discrepancy_asymp_zinterhofDiaphony`.
-  - Section 1, `\label{thm1}` (lines 153--159): `theorem_one_periodicL2Discrepancy`,
-    `theorem_one_diaphony`.
-  - Section 2, `\label{thm2}` (lines 282--287): `theorem_two_periodicL2Discrepancy`.
-  - Section 3, proof of `\label{thm2}` (lines 491--498): `seqPeriodicL2Discrepancy_le_of_orderFive`.
+  - Section 1, compiled Theorem 2 / paper Theorem 1 (lines 153--159):
+    `theorem_one_periodicL2Discrepancy`, `theorem_one_diaphony`.
+  - Section 2, compiled Theorem 9 / paper Theorem 2 (lines 282--287):
+    `theorem_two_periodicL2Discrepancy`.
+  - Section 3, proof of compiled Theorem 9 / paper Theorem 2 (lines 491--498):
+    `seqPeriodicL2Discrepancy_le_of_orderFive`.
 
 -/
 
@@ -283,11 +286,11 @@ theorem theorem_two_periodicL2Discrepancy {d α : ℕ} (hd : 1 ≤ d) (hα : 5 �
     · by_cases hj : j.1 = 0
       · have hj0 : j = ⟨0, hαd_pos⟩ := Fin.ext hj
         rw [hj0, hp_spec.1 hαd_pos]; simp
-      · exact (hp_spec.2.1 j hj).1
+      · exact ((isPrimitivePoly_def _).mp (hp_spec.2.1 j hj)).1
     · by_cases hj : j.1 = 0
       · have hj0 : j = ⟨0, hαd_pos⟩ := Fin.ext hj
         rw [hj0, hp_spec.1 hαd_pos]; exact Polynomial.irreducible_X
-      · exact (hp_spec.2.1 j hj).2.2.1
+      · exact ((isPrimitivePoly_def _).mp (hp_spec.2.1 j hj)).2.2.1
     · exact hp_spec.2.2.1 hab
   have hordα := interlaceSeqMatrix_isOrderAlpha (by omega : 1 ≤ α) hord1
   have ht_eq : α * (∑ j : Fin (α * d), ((p j).natDegree - 1)) + d * α.choose 2 = t := by
@@ -314,14 +317,12 @@ theorem theorem_one_periodicL2Discrepancy {d : ℕ} (hd : 1 ≤ d) :
             C₂ * ((Real.log N) ^ ((d : ℝ) / 2) / (N : ℝ)) := by
   intro S
   refine ⟨fun n ↦ digitalSeqPoint_mem_unitCube _ n, ?_⟩
-  obtain ⟨K, hKpos, hK⟩ := theorem_two_periodicL2Discrepancy (d := d) (α := 5) hd le_rfl
+  obtain ⟨K, hKpos, hK⟩ := seqPeriodicL2Discrepancy_le_of_orderFive hd
+    (5 * (∑ j : Fin (5 * d), ((sobolPoly j.1).natDegree - 1)) + d * Nat.choose 5 2)
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   refine ⟨K, Real.sqrt (2 / Real.log 2), hKpos, by positivity, fun N hN ↦ ⟨?_, ?_⟩⟩
-  · have hS_eq : S = fun n ↦ QMC.digitInterlaceMulti 2 5
-        (digitalSeqPoint (niederreiterSeq (fun j : Fin (5 * d) ↦ sobolPoly j.1)) n) :=
-      funext fun n ↦ digitalSeqPoint_interlaceSeqMatrix (by norm_num : 1 ≤ 5) _ n
-    rw [hS_eq]
-    exact hK _ (sobolPoly_isSobolPrimitiveTuple (5 * d)) N hN
+  · exact hK le_rfl (interlacedSobolSeq_isOrderAlpha d 5 (by omega))
+      (fun j k l hkl ↦ interlacedSobolSeq_entry_eq_zero (by omega) j hkl) N hN
   · have hlogN_pos : 0 < Real.log N := Real.log_pos (by exact_mod_cast (by omega : 1 < N))
     have hsqrt_le : Real.sqrt (binaryDigitSum N) ≤
         Real.sqrt (2 / Real.log 2) * Real.sqrt (Real.log N) := by

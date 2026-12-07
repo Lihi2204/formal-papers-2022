@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2204.02201"
     source_category: "arxiv"
     arxiv: "2204.02201"
+    arxiv_version: "v2"
     submitted_date: "2022-04-05"
     updated_date: "2024-02-23"
     note: "Formalized from the 2024-02-23 TeX revision (initial submission 2022-04-05, updated 2024-02-23); arxiv_version is omitted because the offline metadata snapshot retains a stale latest_version: v1 without recording the post-v1 version tag."

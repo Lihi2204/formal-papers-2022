@@ -45,7 +45,7 @@ This module formalizes Section 3.2 of Sonntag and Peitz (`arXiv:2207.12707v1`) o
 
 ## Source correspondence
 
-* Section 3.2 (`\label{thm:DI_sol_is_CP_sol}`, Theorem 3.9, Remark 3.10) in
+* Section 3.2 (Theorem 3.8, Theorem 3.9, Remark 3.10) in
   `paper_arXiv.tex` (`arXiv:2207.12707v1`).
 -/
 

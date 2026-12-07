@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.HadamardMatrix.BentSequence
 # Section 2 Definitions, Order Conditions, and Hadamard Code Covering Radius
 
 This module formalizes the background definitions and results of Section 2 of Shi et al.,
-"Self-dual Hadamard bent sequences" (`arXiv:2203.16439v1`), on top of
+"Self-dual Hadamard bent sequences" (`arXiv:2203.16439v2`), on top of
 `PaperLib.Combinatorics.HadamardMatrix.BentSequence`:
 
 1. **Bent and self-dual bent sequence sets**: `bentSeqSet`, `selfDualBentSet`, and the scoped

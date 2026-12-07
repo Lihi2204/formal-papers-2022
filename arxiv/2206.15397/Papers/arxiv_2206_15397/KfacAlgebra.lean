@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Constantin Octavian Puiu, "Randomized
-   K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra", arXiv:2206.15397 (v1),
+   K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra", arXiv:2206.15397 (v3),
    https://arxiv.org/abs/2206.15397. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Formalization of the matrix-algebraic foundations of Kronecker-Factored Approximate Curvature
 (K-FAC), Randomized SVD K-FAC (`RS-KFAC`), and Symmetric Randomized EVD K-FAC (`SRE-KFAC`) from
 Sections 2.1, 4.1, and 4.2 of Constantin Octavian Puiu, *Randomized K-FACs: Speeding up K-FAC with
-Randomized Numerical Linear Algebra* (`arXiv:2206.15397v1`).
+Randomized Numerical Linear Algebra* (`arXiv:2206.15397v3`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Randomized Numerical Linear Algebra* (`arXiv:2206.15397v1`).
 ## Source correspondence
 
 Compiled source `Randomized_KFACS_arxiv_v3.tex`
-(`arXiv:2206.15397v1`):
+(`arXiv:2206.15397v3`):
 - Section 2.1 (`\label{KFAC_matrix_defn}` and Kronecker inverse identity): `kfacBlock`,
   `kfacBlock_isSymm`, `kfacBlock_posSemidef`, `kfacFisherMatrix`, `kfacFisherMatrix_isSymm`,
   `kronecker_inv_mulVec_vec`, `kronecker_symm_inv_mulVec_vec`, `kronecker_damped_inv_mulVec_vec`.

@@ -1,26 +1,28 @@
-# Iséki spaces of semirings (`arXiv:2212.14769v1`)
+# Iséki spaces of semirings (`arXiv:2212.14769v3`)
 
-Lean 4 formalization of Amartya Goswami's *Iséki spaces of semirings* (`arXiv:2212.14769v1`; *Bollettino dell'Unione Matematica Italiana* 16 (2023), 677–686).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Amartya Goswami's *Iséki spaces of semirings* (`arXiv:2212.14769v3`; *Bollettino dell'Unione Matematica Italiana* 16 (2023), 677–686).
 
 ## Source & Attribution
 
 - **Title**: *Is\'{e}ki spaces of semirings*
 - **Author(s)**: Amartya Goswami
 - **Copyright**: Copyright © 2022 Amartya Goswami (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.14769 (`arXiv:2212.14769v1`); Bollettino dell'Unione Matematica Italiana 16(2023) 677-686
+- **Source**: https://arxiv.org/abs/2212.14769 (`arXiv:2212.14769v3`); Bollettino dell'Unione Matematica Italiana 16(2023) 677-686
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, propositions, lemmas, theorems, and corollaries of Sections 2 and 3 of `iss.tex` (`arXiv:2212.14769v1`). Every declaration is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical `Mathlib` and `PaperLib` carriers (`Ideal S`, `CommSemiring S`, `CommRing R`, `RingHom.ker`, `TopologicalSpace`, `Topology.WithLower`, `PrimeSpectrum`, `MaximalSpectrum`, `BoolSemifield`, and `Polynomial (ZMod 2) ⧸ Ideal.span {Polynomial.X}`), and all paper-specific definitions, theorems, and instances live inside `namespace Papers.arxiv_2212_14769`.
+This formalization covers all definitions, propositions, lemmas, theorems, and corollaries of Sections 2 and 3 of `iss.tex` (`arXiv:2212.14769v3`). Every declaration is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical `Mathlib` and `PaperLib` carriers (`Ideal S`, `CommSemiring S`, `CommRing R`, `RingHom.ker`, `TopologicalSpace`, `Topology.WithLower`, `PrimeSpectrum`, `MaximalSpectrum`, `BoolSemifield`, and `Polynomial (ZMod 2) ⧸ Ideal.span {Polynomial.X}`), and all paper-specific definitions, theorems, and instances live inside `namespace Papers.arxiv_2212_14769`.
 
 Five Section 3 statements whose literal compiled formulations admit counterexamples on commutative semirings or rings are paired with compiling counterexamples in `Counterexamples.lean` and sharp repaired theorems in `CompactnessAndSobriety.lean`, `ConnectednessAndMaps.lean`, and `RangeDensity.lean`; see `## Formalization Notes` below.
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `iss.tex` (`arXiv:2212.14769v1`). Each item records the literal compiled formulation, a compiling Lean 4 counterexample in [`Counterexamples.lean`](Papers/arxiv_2212_14769/Counterexamples.lean), and the corresponding sharp repaired statement proved in the main modules.
+All references below are to the compiled LaTeX source `iss.tex` (`arXiv:2212.14769v3`). Each item records the literal compiled formulation, a compiling Lean 4 counterexample in [`Counterexamples.lean`](Papers/arxiv_2212_14769/Counterexamples.lean), and the corresponding sharp repaired statement proved in the main modules.
 
 1. **Sobriety characterization (, eq. `(\ref{soc})`, `iss.tex:216–231`)**:
    - Literal compiled claim:  states that an Iséki space $\sigma_{\mathfrak{S}}$ is sober iff $\mathfrak{a}^{\uparrow} \supseteq \bigcap_{\mathfrak{a} \subseteq \mathfrak{x},\,\mathfrak{x} \in \sigma_{\mathfrak{S}}} \mathfrak{x}^{\uparrow}$ for every nonempty irreducible subbasic closed set $\mathfrak{a}^{\uparrow}$.

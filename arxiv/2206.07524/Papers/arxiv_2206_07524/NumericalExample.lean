@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sajal Chakroborty, "Solving Fuzzy Quadratic
-   Programming Problems with a Proposed Algorithm", arXiv:2206.07524 (v1),
+   Programming Problems with a Proposed Algorithm", arXiv:2206.07524 (v2),
    https://arxiv.org/abs/2206.07524. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Papers.arxiv_2206_07524.Defs
 
 This module formalizes the two-variable triangular fuzzy quadratic programming (FQP) benchmark
 originally introduced by Liu (2009) and analyzed in Sections 5 and 6 of Chakroborty
-(`arXiv:2206.07524v1`). We construct `liuExampleFQP : FuzzyQP (Fin 2) (Fin 2)`, derive closed-form
+(`arXiv:2206.07524v2`). We construct `liuExampleFQP : FuzzyQP (Fin 2) (Fin 2)`, derive closed-form
 parametric formulas for its $\alpha$-cut costs, Hessians, constraint matrices, right-hand sides,
 and expanded quadratic objective polynomials, establish spectral definiteness regimes and joint
 feasibility of the origin across $\alpha \in [0, 1]$, and verify the exact global optima and
@@ -26,7 +26,7 @@ objective values at $\alpha = 0$ and $\alpha = 1$ reported in Table 1.
 ## Main declarations
 
 - `Papers.arxiv_2206_07524.liuExampleFQP`: Liu's two-variable triangular FQP instance
-  (`eqn: EXAMPLE 1.1`).
+  (Section 5 example).
 - `Papers.arxiv_2206_07524.liuExampleFQP_lowerCost_zero`,
   `Papers.arxiv_2206_07524.liuExampleFQP_lowerCost_one`,
   `Papers.arxiv_2206_07524.liuExampleFQP_upperCost_zero`,
@@ -37,7 +37,7 @@ objective values at $\alpha = 0$ and $\alpha = 1$ reported in Table 1.
   `Papers.arxiv_2206_07524.liuExampleFQP_upperMat_apply`,
   `Papers.arxiv_2206_07524.liuExampleFQP_lowerRhs_apply`,
   `Papers.arxiv_2206_07524.liuExampleFQP_upperRhs_apply`: exact matrix and right-hand side
-  $\alpha$-cuts (`eqn: EXAMPLE 1.2`, `eqn: EXAMPLE 1.3`).
+  $\alpha$-cuts (Eq. (8), Eq. (9)).
 - `Papers.arxiv_2206_07524.liuExampleFQP_lowerObj_apply`,
   `Papers.arxiv_2206_07524.liuExampleFQP_upperObj_apply`: expanded coordinate polynomials for
   $z_\alpha^L(x)$ and $z_\alpha^U(x)$.
@@ -50,41 +50,44 @@ objective values at $\alpha = 0$ and $\alpha = 1$ reported in Table 1.
   $\alpha$-cut feasible regions across $\alpha \in [0, 1]$.
 - `Papers.arxiv_2206_07524.liuExampleFQP_lower_zero_opt`,
   `Papers.arxiv_2206_07524.liuExampleFQP_upper_zero_opt`,
+  `Papers.arxiv_2206_07524.liuExampleFQP_upper_zero_eight_opt`,
   `Papers.arxiv_2206_07524.liuExampleFQP_one_opt`: exact global optimality and objective values at
-  $\alpha = 0$ and $\alpha = 1$ (`Table 1`).
+  $\alpha = 0$, $\alpha = 0.8$, and $\alpha = 1$ (Table 1).
 
 ## Source correspondence
 
-All anchors refer to `SajalFQP.tex` (`arXiv:2206.07524v1`):
+All anchors refer to `SajalFQP.tex` (`arXiv:2206.07524v2`):
 
-- Section 5 (`\label{eqn: EXAMPLE 1.1}`, lines 233–244): `liuExampleFQP`.
-- Section 5 (`\label{eqn: EXAMPLE 1.2}`, lines 246–271): `liuExampleFQP_lowerCost_zero`,
+- Section 5 example (`SajalFQP.tex:233–244`): `liuExampleFQP`.
+- Section 5, Eq. (8) (`SajalFQP.tex:246–271`): `liuExampleFQP_lowerCost_zero`,
   `liuExampleFQP_lowerCost_one`, `liuExampleFQP_lowerQuad_apply`, `liuExampleFQP_lowerMat_apply`,
   `liuExampleFQP_lowerRhs_apply`, and `liuExampleFQP_lowerObj_apply`.
-- Section 5 (`\label{eqn: EXAMPLE 1.3}`, lines 273–298): `liuExampleFQP_upperCost_zero`,
+- Section 5, Eq. (9) (`SajalFQP.tex:273–298`): `liuExampleFQP_upperCost_zero`,
   `liuExampleFQP_upperCost_one`, `liuExampleFQP_upperQuad_apply`, `liuExampleFQP_upperMat_apply`,
   `liuExampleFQP_upperRhs_apply`, and `liuExampleFQP_upperObj_apply`.
-- Section 6 (`Table 1`, lines 304–322): `liuExampleFQP_lower_zero_opt` ($z_0^L = -49/12 \approx
-  -4.0833$), `liuExampleFQP_upper_zero_opt` ($z_0^U = -1$), and `liuExampleFQP_one_opt`
+- Section 6, Table 1 (`SajalFQP.tex:304–322`): `liuExampleFQP_lower_zero_opt`
+  ($z_0^L = -49/12 \approx -4.0833$), `liuExampleFQP_upper_zero_opt` ($z_0^U = -1$),
+  `liuExampleFQP_upper_zero_eight_opt` ($z_{0.8}^U = -9/5 = -1.8$), and `liuExampleFQP_one_opt`
   ($z_1^L = z_1^U = -167/80 = -2.0875$).
 
 ## Formalization Notes
 
-- In Section 5 (`\label{eqn: EXAMPLE 1.2}`, line 267), the second constraint right-hand side is
-  printed as $2 + 2\alpha$; from $\tilde{b}_2 = (3, 4, 5)$ in `\label{eqn: EXAMPLE 1.1}`, the true
-  lower $\alpha$-cut is $b_{2,\alpha}^L = 3 + \alpha$ (proved in `liuExampleFQP_lowerRhs_apply`).
-  At $\alpha = 0$, the constraint $x_1 - 2x_2 \le 2$ vs. $x_1 - 2x_2 \le 3$ is inactive at the
-  minimizer $(11/12, 1/6)$, so the optimal value $-49/12$ is unaffected.
-- In Section 5 (`\label{eqn: EXAMPLE 1.3}`, lines 286 and 294), the $(2, 2)$ constraint matrix entry
+- In Section 5, Eq. (8) (`SajalFQP.tex:267`), the second constraint right-hand side is
+  printed as $2 + 2\alpha$; from $\tilde{b}_2 = (3, 4, 5)$ in the Section 5 example
+  (`SajalFQP.tex:241`), the true lower $\alpha$-cut is $b_{2,\alpha}^L = 3 + \alpha$ (proved in
+  `liuExampleFQP_lowerRhs_apply`). At $\alpha = 0$, the constraint $x_1 - 2x_2 \le 2$ vs.
+  $x_1 - 2x_2 \le 3$ is inactive at the minimizer $(11/12, 1/6)$, so the optimal value $-49/12$
+  is unaffected.
+- In Section 5, Eq. (9) (`SajalFQP.tex:286, 294`), the $(2, 2)$ constraint matrix entry
   and second right-hand side entry are printed as $0.5 - 0.5\alpha$ and $6 - 2\alpha$; from
   $\tilde{a}_{22} = (-2, -1, -0.5)$ and $\tilde{b}_2 = (3, 4, 5)$, the true upper $\alpha$-cuts are
   $a_{22,\alpha}^U = -1/2 - (1/2)\alpha$ and $b_{2,\alpha}^U = 5 - \alpha$ (proved in
   `liuExampleFQP_upperMat_apply` and `liuExampleFQP_upperRhs_apply`). At $\alpha = 0$, the second
   constraint is inactive at $(1/2, 0)$, so the optimal value $-1$ is unaffected.
-- In Section 6 (`Table 1`, lines 310 and 312), the proposed numerical algorithm reports
+- In Section 6, Table 1 (`SajalFQP.tex:310, 312`), the proposed numerical algorithm reports
   $z_1^L = z_1^U = -2.0872$ at $\alpha = 1$, whereas the exact unconstrained minimizer
   $(17/20, 1/20)$ of the strictly convex quadratic objective yields $z_1^L = z_1^U = -167/80 =
-  -2.0875$ (as recorded in Mansoori's row of `Table 1`).
+  -2.0875$ (as recorded in Mansoori's row of Table 1).
 -/
 
 public section
@@ -93,9 +96,9 @@ namespace Papers.arxiv_2206_07524
 
 open scoped Matrix
 
-/-! ### Section 5: Liu's Two-Variable Fuzzy Quadratic Program (`eqn: EXAMPLE 1.1`) -/
+/-! ### Section 5: Liu's Two-Variable Fuzzy Quadratic Program -/
 
-/-- Liu's (2009) two-variable triangular fuzzy quadratic programming problem (`eqn: EXAMPLE 1.1`,
+/-- Liu's (2009) two-variable triangular fuzzy quadratic programming problem (Section 5 example,
 `SajalFQP.tex:235–243`), with symmetric fuzzy quadratic matrix encoding
 `(1/2)[(4, 6, 8) x₁² + (-6, -4, -2) x₁ x₂ + (2, 4, 6) x₂²]`. -/
 @[expose] noncomputable def liuExampleFQP : FuzzyQP (Fin 2) (Fin 2) where
@@ -169,7 +172,7 @@ lemma liuExampleFQP_quad_symm (i j : Fin 2) :
     liuExampleFQP.quad i j = liuExampleFQP.quad j i := by
   fin_cases i <;> fin_cases j <;> rfl
 
-/-! ### Parametric $\alpha$-Cut Coefficients (`eqn: EXAMPLE 1.2` and `eqn: EXAMPLE 1.3`) -/
+/-! ### Parametric $\alpha$-Cut Coefficients (Eq. (8) and Eq. (9)) -/
 
 /-- Lower $\alpha$-cut linear cost coefficient $c_{1,\alpha}^L = -6 + \alpha$. -/
 lemma liuExampleFQP_lowerCost_zero (α : ℝ) :
@@ -195,25 +198,25 @@ lemma liuExampleFQP_upperCost_one (α : ℝ) :
   simp only [FuzzyQP.upperCost_apply, liuExampleFQP_cost_one]
   ring
 
-/-- Lower $\alpha$-cut quadratic Hessian $Q_\alpha^L$ (`eqn: EXAMPLE 1.2`). -/
+/-- Lower $\alpha$-cut quadratic Hessian $Q_\alpha^L$ (Eq. (8)). -/
 lemma liuExampleFQP_lowerQuad_apply (α : ℝ) :
     liuExampleFQP.lowerQuad α = !![4 + 2 * α, -3 + α; -3 + α, 2 + 2 * α] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [TriangularFuzzyNum.alphaLower_def] <;> ring
 
-/-- Upper $\alpha$-cut quadratic Hessian $Q_\alpha^U$ (`eqn: EXAMPLE 1.3`). -/
+/-- Upper $\alpha$-cut quadratic Hessian $Q_\alpha^U$ (Eq. (9)). -/
 lemma liuExampleFQP_upperQuad_apply (α : ℝ) :
     liuExampleFQP.upperQuad α = !![8 - 2 * α, -1 - α; -1 - α, 6 - 2 * α] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [TriangularFuzzyNum.alphaUpper_def] <;> ring
 
-/-- Lower $\alpha$-cut constraint matrix $A_\alpha^L$ (`eqn: EXAMPLE 1.2`). -/
+/-- Lower $\alpha$-cut constraint matrix $A_\alpha^L$ (Eq. (8)). -/
 lemma liuExampleFQP_lowerMat_apply (α : ℝ) :
     liuExampleFQP.lowerMat α = !![1, 1 / 2 + (1 / 2 : ℝ) * α; 1 + α, -2 + α] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [TriangularFuzzyNum.alphaLower_def] <;> ring
 
-/-- Upper $\alpha$-cut constraint matrix $A_\alpha^U$ (`eqn: EXAMPLE 1.3`). -/
+/-- Upper $\alpha$-cut constraint matrix $A_\alpha^U$ (Eq. (9)). -/
 lemma liuExampleFQP_upperMat_apply (α : ℝ) :
     liuExampleFQP.upperMat α = !![1, 3 / 2 - (1 / 2 : ℝ) * α; 3 - α, -1 / 2 - (1 / 2 : ℝ) * α] := by
   ext i j
@@ -232,7 +235,7 @@ lemma liuExampleFQP_upperRhs_apply (α : ℝ) :
   fin_cases i <;> simp <;> ring
 
 /-- Verification of the true $\alpha$-cut parameters against the typographical expressions
-`2 + 2α`, `1/2 - (1/2)α`, and `6 - 2α` in `eqn: EXAMPLE 1.2` and `eqn: EXAMPLE 1.3`. -/
+`2 + 2α`, `1/2 - (1/2)α`, and `6 - 2α` in Eq. (8) and Eq. (9). -/
 lemma liuExampleFQP_alphaCut_errata_check (α : ℝ) :
     liuExampleFQP.lowerRhs α 1 = 3 + α ∧
       (α ≠ 1 → liuExampleFQP.lowerRhs α 1 ≠ 2 + 2 * α) ∧
@@ -556,5 +559,49 @@ theorem liuExampleFQP_one_opt :
       linarith
     ext i
     fin_cases i <;> simp [hx0_eq, hx1_eq]
+
+private lemma liuExampleFQP_upperObj_zero_eight_decomp (x : Fin 2 → ℝ) :
+    liuExampleFQP.upperObj (4 / 5) x =
+      -9 / 5 + (16 / 5 : ℝ) * (x 0 - 3 / 4 - (9 / 32 : ℝ) * x 1) ^ 2 +
+        (623 / 320 : ℝ) * (x 1) ^ 2 + (1 / 4 : ℝ) * x 1 := by
+  rw [liuExampleFQP_upperObj_apply]
+  ring
+
+/-- Exact global optimality at $\alpha = 0.8$ for the upper QP (`Table 1`, `SajalFQP.tex:312`):
+$x^* = (3/4, 0)$ is feasible and achieves the exact minimum value $z_{0.8}^U(x^*) = -9/5 = -1.8$. -/
+theorem liuExampleFQP_upper_zero_eight_opt :
+    ![(3 / 4 : ℝ), 0] ∈ liuExampleFQP.upperFeasibleSet (4 / 5) ∧
+      liuExampleFQP.upperObj (4 / 5) ![(3 / 4 : ℝ), 0] = -9 / 5 ∧
+      (∀ x ∈ liuExampleFQP.upperFeasibleSet (4 / 5),
+        (-9 / 5 : ℝ) ≤ liuExampleFQP.upperObj (4 / 5) x) ∧
+      ∀ x ∈ liuExampleFQP.upperFeasibleSet (4 / 5),
+        liuExampleFQP.upperObj (4 / 5) x = -9 / 5 → x = ![(3 / 4 : ℝ), 0] := by
+  have hfeas : ![(3 / 4 : ℝ), 0] ∈ liuExampleFQP.upperFeasibleSet (4 / 5) := by
+    rw [mem_liuExampleFQP_upperFeasibleSet_iff]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    norm_num
+  have hval : liuExampleFQP.upperObj (4 / 5) ![(3 / 4 : ℝ), 0] = -9 / 5 := by
+    rw [liuExampleFQP_upperObj_zero_eight_decomp]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    norm_num
+  refine ⟨hfeas, hval, ?_, ?_⟩
+  · intro x hx
+    rw [mem_liuExampleFQP_upperFeasibleSet_iff] at hx
+    rcases hx with ⟨_, _, _, hx1⟩
+    rw [liuExampleFQP_upperObj_zero_eight_decomp]
+    nlinarith [sq_nonneg (x 0 - 3 / 4 - (9 / 32 : ℝ) * x 1), sq_nonneg (x 1)]
+  · intro x hx hopt
+    rw [mem_liuExampleFQP_upperFeasibleSet_iff] at hx
+    rcases hx with ⟨_, _, _, hx1⟩
+    rw [liuExampleFQP_upperObj_zero_eight_decomp] at hopt
+    have hx1_zero : x 1 = 0 := by
+      nlinarith [sq_nonneg (x 0 - 3 / 4 - (9 / 32 : ℝ) * x 1), sq_nonneg (x 1)]
+    have hsq_zero : (x 0 - 3 / 4 - (9 / 32 : ℝ) * x 1) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (x 0 - 3 / 4 - (9 / 32 : ℝ) * x 1), sq_nonneg (x 1)]
+    have hx0_eq : x 0 = 3 / 4 := by
+      have h0 := sub_eq_zero.mp (sq_eq_zero_iff.mp hsq_zero)
+      linarith
+    ext i
+    fin_cases i <;> simp [hx0_eq, hx1_zero]
 
 end Papers.arxiv_2206_07524

@@ -1,16 +1,18 @@
 # Existence and Stability of the Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations
 
-Lean 4 formalization of `arXiv:2206.02174v1` (`main.tex`) inside `namespace Papers.arxiv_2206_02174`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2206.02174v2` (`main.tex`) inside `namespace Papers.arxiv_2206_02174`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Verified mathematical discrepancies encountered while formalizing `arXiv:2206.02174v1` (`main.tex`, Shanfa Lai, Guolin Qin, and Weicheng Zhan, *"Existence and Stability of the Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations"*), each accompanied by a compiling Lean 4 counterexample on canonical carriers satisfying the standing assumptions of the paper and by a proved adjusted formulation.
+Verified mathematical discrepancies encountered while formalizing `arXiv:2206.02174v2` (`main.tex`, Shanfa Lai, Guolin Qin, and Weicheng Zhan, *"Existence and Stability of the Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations"*), each accompanied by a compiling Lean 4 counterexample on canonical carriers satisfying the standing assumptions of the paper and by a proved adjusted formulation.
 
 ---
 
 ### 1. Whole-Plane vs. Half-Plane Fluid Impulse Normalization (`main.tex` line 519 vs. Proposition 2.1 and Corollary 4.6)
 
-- **Compiled source location (`arXiv:2206.02174v1`)**: Section 2, `main.tex` line 519 (display defining $I(\omega) = \int_{\mathbb{R}^2} x_2 \omega(x)\,\mathrm{d}x$), compared with line 485 (odd-in-$x_2$ extension $\omega(x_1, x_2) = -\omega(x_1, -x_2)$), line 523 ($\mathcal{A}_{\mu,\nu}$ constraint $\int_\Pi x_2 \omega(x)\,\mathrm{d}x = \mu$), Proposition 2.1 (line 550), Section 3 line 665 ($\varrho(\lambda) := \frac{1}{I(\omega_L^{\lambda, 1})} \int_\Pi \omega_L^{\lambda, 1}\,\mathrm{d}x$), line 683, and Section 4 Corollary 4.6 (line 1060).
+- **Compiled source location (`arXiv:2206.02174v2`)**: Section 2, `main.tex` line 519 (display defining $I(\omega) = \int_{\mathbb{R}^2} x_2 \omega(x)\,\mathrm{d}x$), compared with line 485 (odd-in-$x_2$ extension $\omega(x_1, x_2) = -\omega(x_1, -x_2)$), line 523 ($\mathcal{A}_{\mu,\nu}$ constraint $\int_\Pi x_2 \omega(x)\,\mathrm{d}x = \mu$), Proposition 2.1 (line 550), Section 3 line 665 ($\varrho(\lambda) := \frac{1}{I(\omega_L^{\lambda, 1})} \int_\Pi \omega_L^{\lambda, 1}\,\mathrm{d}x$), line 683, and Section 4 Corollary 4.6 (line 1060).
 - **Note**: Under the standing odd reflection identification $\omega(x_1, -x_2) = -\omega(x_1, x_2)$ on $\mathbb{R}^2$ (`main.tex` line 485), the integrand $x_2 \omega(x)$ is even in $x_2$, so the whole-plane integral on line 519 satisfies
   $$\int_{\mathbb{R}^2} x_2 \omega(x)\,\mathrm{d}x = 2 \int_\Pi x_2 \omega(x)\,\mathrm{d}x.$$
   However, Proposition 2.1 and Corollary 4.6 state that $\Sigma_{\mu,\nu,\lambda}$ consists of horizontal translates of $\omega_L^{\lambda, W}$ with $W = \mu / I(\omega_L^{\lambda, 1})$, where elements of $\mathcal{A}_{\mu,\nu}$ satisfy the half-plane constraint $\int_\Pi x_2 \omega(x)\,\mathrm{d}x = \mu$. If $I(\omega_L^{\lambda, 1})$ is evaluated using the whole-plane integral of line 519, then $\omega_L^{\lambda, W}$ has half-plane impulse $\mu / 2 \ne \mu$ for every $\mu > 0$, so $\omega_L^{\lambda, W} \notin \mathcal{A}_{\mu,\nu}$ and $\omega_L^{\lambda, W} \notin \Sigma_{\mu,\nu,\lambda}$.
@@ -21,7 +23,7 @@ Verified mathematical discrepancies encountered while formalizing `arXiv:2206.02
 
 ### 2. Eventual-in-$k$ vs. Uniform-in-All-$k$ Interior Mass Lower Bound in Lemma 5.2(i) (`main.tex` lines 1090–1115)
 
-- **Compiled source location (`arXiv:2206.02174v1`)**: Section 5, Lemma 5.2, `main.tex` lines 1090–1115 (specifically line 1099).
+- **Compiled source location (`arXiv:2206.02174v2`)**: Section 5, Lemma 5.2, `main.tex` lines 1090–1115 (specifically line 1099).
 - **Note**: Lemma 5.2 considers nonnegative sequences $\{\xi_n\}_{n=1}^\infty \subset L^1(\Pi)$ whose total integrals converge to $\mu > 0$ ($\int_\Pi \xi_n\,\mathrm{d}x \to \mu$, written on line 1093 as $\limsup_{n \to \infty} \int_\Pi \xi_n\,\mathrm{d}x \to \mu$ and applied on line 1120 to $\xi_n = x_2 \omega_n$ with $\mu_n = \int_\Pi x_2 \omega_n\,\mathrm{d}x \to \mu$), rather than sequences of constant mass $\int_\Pi \xi_n\,\mathrm{d}x = \mu$. In case (i) (Compactness, line 1099), the lemma asserts that after passing to a subsequence $\{\xi_{n_k}\}_{k \ge 1}$ and centers $\{y_k\}$, for every $\varepsilon > 0$ there exists $R > 0$ such that
   $$\int_{\Pi \cap B_R(y_k)} \xi_{n_k}\,\mathrm{d}x \ge \mu - \varepsilon \quad \forall k \ge 1.$$
   Because $R$ is chosen after the subsequence $\{\xi_{n_k}\}$ is fixed, whenever $\int_\Pi \xi_n\,\mathrm{d}x < \mu$ for all $n$ (for instance $\int_\Pi \xi_n\,\mathrm{d}x = (1 - \frac{1}{n+2})\mu \to \mu$), choosing $\varepsilon = \frac{\mu}{2(n_1 + 2)} > 0$ makes $\int_{\Pi \cap B_R(y_1)} \xi_{n_1}\,\mathrm{d}x \le \int_\Pi \xi_{n_1}\,\mathrm{d}x = \mu - \frac{\mu}{n_1 + 2} < \mu - \varepsilon$ for every $R > 0$, while vanishing (ii) and dichotomy (iii) also fail when $\xi_n$ is supported on a single fixed ball in $\Pi$.
@@ -33,20 +35,20 @@ Verified mathematical discrepancies encountered while formalizing `arXiv:2206.02
 - **Title**: *Existence and Stability of the Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations*
 - **Author(s)**: Shanfa Lai, Guolin Qin, Weicheng Zhan
 - **Copyright**: Copyright © 2022 Shanfa Lai, Guolin Qin, Weicheng Zhan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.02174 (`arXiv:2206.02174v1`, submitted 2022-06-05); arXiv math.AP (2022)
+- **Source**: https://arxiv.org/abs/2206.02174 (`arXiv:2206.02174v2`, submitted 2022-06-05); arXiv math.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, remark, lemma, proposition, corollary, and theorem in `arXiv:2206.02174v1` is formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no unproved conjecture hypotheses (all references below follow the compiled section, theorem, and equation numbering of `main.tex`):
+Every definition, remark, lemma, proposition, corollary, and theorem in `arXiv:2206.02174v2` is formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no unproved conjecture hypotheses (all references below follow the compiled section, theorem, and equation numbering of `main.tex`):
 
 - **Planar QGSW dynamics and explicit Lamb dipole (§1.1–§1.3, §4 Remark 4.5)**: The screened-Poisson stream operator $(-\Delta + I)^{-1}$ on $\mathbb{R}^2$ and Dirichlet half-plane Bessel Green operator $\mathcal{G}$ on $\Pi = \{x \in \mathbb{R}^2 \mid x_2 > 0\}$, the Bessel matching root $a = \text{lambRadius}(\lambda)$ solving `(1.8)` / `(4.10)`, the explicit stream function $\Psi_L$ and vorticity $\omega_L = \lambda (\Psi_L - W x_2)_+$, $C^2(\mathbb{R}^2)$ regularity across the circle $\{\|x\| = a\}$, the stationary transport identity $(v_L - W e_1) \cdot \nabla q_L = 0$ in `(1.2)` and `(1.5)` in the sense of distributions, and verification that the translating dipole $q_L(t, x) = q_L(x - W t e_1)$ is an $L^p$-regular weak solution (Definition 1.1) of the QGSW equations for every $1 \le p < \infty$.
 - **Variational existence, uniqueness, and compactness (§2–§5)**: Estimates and cocompact decay for $\mathcal{G}\omega$ (Lemmas 3.1–3.2), Steiner symmetrization in $x_1$ and horizontal potential decay (Lemmas 3.3–3.4), positivity and finiteness of $S_{\mu,\nu,\lambda}$, existence of maximizers of $\mathcal{E}_\lambda(\omega) = \frac{1}{2}\int_\Pi \omega \mathcal{G}\omega - \frac{1}{2\lambda}\int_\Pi \omega^2$ over $\mathcal{A}_{\mu,\nu}$, and strict monotonicity of $S_{\mu,\nu,\lambda}$ in $\mu$ (Lemmas 3.5–3.7), Euler–Lagrange multipliers $(W, \gamma)$ with $\gamma = 0$ and $W > 0$ for $\nu \ge \nu_0$ and compact support of maximizers (Lemmas 4.1–4.3), whole-space $C_b^{2,\alpha}(\mathbb{R}^2)$ Schauder bootstrap, 4D axisymmetric lift, Gidas–Ni–Nirenberg differential moving planes, and Bessel ODE uniqueness (Lemma 4.4), characterization of $\Sigma_{\mu,\nu,\lambda}$ as the horizontal translation orbit of $\omega_L^{\lambda, W}$ (Proposition 2.1 and Corollary 4.6), and concentration-compactness of maximizing sequences up to $x_1$-translations in $L^2(\Pi)$ and $x_2$-weighted $L^1(\Pi)$ (Theorem 5.1 and Lemma 5.2).
 - **Nonlinear orbital stability (§1.3, §6)**: Orbital stability of $\Sigma_{\mu,\nu,\lambda}$ (Theorem 6.1, noting the display `(6.1)` typographical slip $\le \delta$ for $\le \varepsilon$) and nonlinear orbital stability of the QGSW Lamb dipole $\omega_L^{\lambda, W}$ under $L^2$-regular perturbations (Theorem 1.2), together with an explicit non-vacuity theorem instantiating every hypothesis of Theorem 1.2 on the translating Lamb dipole.
 
-Two minor discrepancies in the compiled preprint (`arXiv:2206.02174v1`) — a factor-of-2 convention mismatch between whole-plane impulse on `main.tex:519` and half-plane impulse in $\mathcal{A}_{\mu,\nu}$ / Proposition 2.1 / Corollary 4.6, and an `atTop`-eventual vs. all-$k$ quantifier in Lemma 5.2(i) under converging mass $\int_\Pi \xi_n \to \mu$ — are documented with compiling Lean counterexamples in `## Formalization Notes`.
+Two minor discrepancies in the compiled preprint (`arXiv:2206.02174v2`) — a factor-of-2 convention mismatch between whole-plane impulse on `main.tex:519` and half-plane impulse in $\mathcal{A}_{\mu,\nu}$ / Proposition 2.1 / Corollary 4.6, and an `atTop`-eventual vs. all-$k$ quantifier in Lemma 5.2(i) under converging mass $\int_\Pi \xi_n \to \mu$ — are documented with compiling Lean counterexamples in `## Formalization Notes`.
 
 ## Reusable Upstream Background Modules
 

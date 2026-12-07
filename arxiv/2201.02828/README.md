@@ -1,5 +1,7 @@
 # Discrete-Time Risk-Sensitive Portfolio Optimization with Proportional Transaction Costs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marcin Pitera and Łukasz Stettner, *"Discrete-time risk sensitive portfolio optimization with proportional transaction costs"*, `arXiv:2201.02828v1`.
 
 ## Overview & Scope

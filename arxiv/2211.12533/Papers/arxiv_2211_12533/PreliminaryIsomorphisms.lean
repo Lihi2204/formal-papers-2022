@@ -20,7 +20,7 @@ import TauCeti.Analysis.Fredholm.CompactPerturbation
 /-!
 # Section 4: Preliminary Isomorphism Results
 
-This module formalizes Section 4 (`\label{preliminaryresults}`) of Riccardo Molinarolo,
+This module formalizes Section 4 of Riccardo Molinarolo,
 *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
 (`arXiv:2211.12533v1`), proving the two Fredholm layer-potential representation isomorphisms on
 perforated and inner boundaries.
@@ -56,7 +56,7 @@ open scoped ENNReal NNReal Pointwise RealInnerProductSpace
 
 section HelpersAndExteriorRestriction
 
-/-- Equation `\eqref{Sn<0}` of Section 4: for a bounded `C^{1,α}` transmission domain pair,
+/-- Equation (2) of Section 4: for a bounded `C^{1,α}` transmission domain pair,
 the surface integral of the fundamental solution `S_n` over `∂Ωi` is strictly negative. -/
 theorem integral_laplaceFundamentalSolution_frontier_neg {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi) :
@@ -189,12 +189,6 @@ theorem toClosureC1Holder_restrictCLM_eq {n : ℕ} {α : ℝ≥0}
     ← HarmonicClosureC1Holder.toClosureC1Holder_apply]
   exact HarmonicClosureC1Holder.restrictCLM_apply hV hVU u z
 
-theorem harmonicRestrictCLM_apply_eucl {n : ℕ} {α : ℝ≥0}
-    {V U : Set (EuclideanSpace ℝ (Fin n))} (hV : IsOpen V) (hVU : V ⊆ U)
-    (u : HarmonicClosureC1Holder α U) (z : closure V) :
-    HarmonicClosureC1Holder.restrictCLM hV hVU u z = u ⟨z.1, closure_mono hVU z.2⟩ :=
-  HarmonicClosureC1Holder.restrictCLM_apply hV hVU u z
-
 theorem gradHolder_harmonicRestrictCLM_apply {n : ℕ} {α : ℝ≥0}
     {V U : Set (EuclideanSpace ℝ (Fin n))} (hV : IsOpen V) (hVU : V ⊆ U)
     (u : HarmonicClosureC1Holder α U) (z : closure V) :
@@ -211,7 +205,7 @@ theorem doubleLayerMinusOnCLM_apply_of_compl_closure {n : ℕ} {α : ℝ≥0}
     doubleLayerMinusOnCLM hn hα₀ hα₁ hΩh hV hV_bdd hV_sub μ z =
       doubleLayerPotential (by omega) Ωh (extFrontierFun Ωh fun w ↦ μ w) z.1 := by
   dsimp only [doubleLayerMinusOnCLM]
-  rw [ContinuousLinearMap.comp_apply, harmonicRestrictCLM_apply_eucl]
+  rw [ContinuousLinearMap.comp_apply, HarmonicClosureC1Holder.restrictCLM_apply]
   exact doubleLayerMinusShellCLM_apply_of_compl_closure hn hα₀ hα₁ hΩh _ _ _ μ hz
 
 theorem doubleLayerMinusOnCLM_apply_of_frontier {n : ℕ} {α : ℝ≥0}
@@ -222,7 +216,7 @@ theorem doubleLayerMinusOnCLM_apply_of_frontier {n : ℕ} {α : ℝ≥0}
     doubleLayerMinusOnCLM hn hα₀ hα₁ hΩh hV hV_bdd hV_sub μ z =
       -(2 : ℝ)⁻¹ * μ ⟨z.1, hz⟩ + doubleLayerBoundaryCLM hn hα₀ hα₁ hΩh μ ⟨z.1, hz⟩ := by
   dsimp only [doubleLayerMinusOnCLM]
-  rw [ContinuousLinearMap.comp_apply, harmonicRestrictCLM_apply_eucl]
+  rw [ContinuousLinearMap.comp_apply, HarmonicClosureC1Holder.restrictCLM_apply]
   exact doubleLayerMinusShellCLM_apply_of_frontier hn hα₀ hα₁ hΩh _ _ _ μ hz
 
 theorem gradHolder_doubleLayerMinusOnCLM_normal {n : ℕ} {α : ℝ≥0}
@@ -441,7 +435,7 @@ private lemma meanZeroSnSplitCLE_apply {n : ℕ} {α : ℝ≥0}
     smul_eq_mul]
   ring
 
-/-- Operator of Lemma 4.2 (`\label{isolem2}`):
+/-- Operator of Lemma 4.2:
 `J(μ, ξ) = (-1/2 I + W_{∂Ωi})[μ] + ξ S_n|_{∂Ωi}`. -/
 def innerBoundaryRepCLM {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))}
     (hdom : IsTransmissionDomainPair α Ωo Ωi) :
@@ -748,7 +742,7 @@ private lemma innerBoundaryRep_injective {n : ℕ} {α : ℝ≥0}
   have hμ0 : μ = 0 := boundaryIntegral_const_eq_zero_imp hdom.hΩi hc
   exact Prod.ext hμ0 hξ0
 
-/-- **Lemma 4.2** (`\label{isolem2}` of `arXiv:2211.12533v1`):
+/-- **Lemma 4.2** (`arXiv:2211.12533v1`):
 The map `(μ, ξ) ↦ (-1/2 I + W_{∂Ωi})[μ] + ξ S_n|_{∂Ωi}` is a topological linear isomorphism
 `C^{1,α}_0(∂Ωi) × ℝ ≃L[ℝ] C^{1,α}(∂Ωi)`. -/
 def innerBoundaryRepCLE {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))}
@@ -781,7 +775,7 @@ theorem notMem_closure_sdiff_of_mem {n : ℕ} {α : ℝ≥0}
   rw [closure_sdiff_closure_of_isC1Domain hdom.hC1o hdom.hC1i hcl]
   exact fun h0 ↦ h0.2 hdom.h0_mem_Ωi
 
-/-- Continuous linear map of Lemma 4.1 (`\label{isolem}`):
+/-- Continuous linear map of Lemma 4.1:
 `(μo, μh, ξ) ↦ (w^+_{Ωo}[μo] + w^-_{Ωh}[μh] + ρ ξ S_n)|_{\overline{Ωo \ \overline{Ωh}}}`. -/
 @[expose] def perforatedHarmonicRepCLM {n : ℕ} {α : ℝ≥0} {Ωo Ωh : Set (EuclideanSpace ℝ (Fin n))}
     (hdom : IsTransmissionDomainPair α Ωo Ωh) (hcl : closure Ωh ⊆ Ωo) (ρ : ℝ) :
@@ -835,7 +829,8 @@ private lemma perforatedHarmonicRepCLM_eval {n : ℕ} {α : ℝ≥0}
         ρ * ξ * laplaceFundamentalSolution n z.1 := by
   rw [perforatedHarmonicRepCLM_apply_tuple]
   simp only [HarmonicClosureC1Holder.add_apply, HarmonicClosureC1Holder.smul_apply,
-    harmonicRestrictCLM_apply_eucl, laplaceFundamentalSolutionClosureC1Holder_apply, smul_eq_mul]
+    HarmonicClosureC1Holder.restrictCLM_apply, laplaceFundamentalSolutionClosureC1Holder_apply,
+    smul_eq_mul]
   ring
 
 theorem perforatedHarmonicRepCLM_apply_interior {n : ℕ} {α : ℝ≥0}
@@ -1187,7 +1182,7 @@ private lemma perforated_injective_of_rep_eq_zero {n : ℕ} {α : ℝ≥0}
   have hμh_zero : μh = 0 := boundaryIntegral_const_eq_zero_imp hdom.hΩi hμh_const
   exact Prod.ext hμo_zero (Prod.ext hμh_zero hξ0)
 
-/-- **Lemma 4.1** (`\label{isolem}` of `arXiv:2211.12533v1`):
+/-- **Lemma 4.1** (`arXiv:2211.12533v1`):
 For `ρ ≠ 0`, the map
 `(μo, μh, ξ) ↦ (w^+_{Ωo}[μo] + w^-_{Ωh}[μh] + ρ ξ S_n)|_{\overline{Ωo \ \overline{Ωh}}}`
 is a topological linear isomorphism

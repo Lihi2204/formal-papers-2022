@@ -1,5 +1,7 @@
 # The Evolutionary Stability of Partial Migration with Allee Effects
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yogesh Trivedi, Ram Singh, and Anushaya Mohapatra, *"The evolutionary stability of partial migration with Allee effects"* (`arXiv:2203.00321v1`).
 
 ## Source & Attribution

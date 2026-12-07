@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,13 +33,13 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Operator Conjugation and Kinetic Drift Integral `\eqref{De}`
+# Operator Conjugation and Kinetic Drift Integral Eq. (9)
 
 This module formalizes the Wilson-line operator conjugation in Section II.B of *Gauge-Invariant
-Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213 (2022)): passing
-the full Weyl--Stratonovich phase past the minimal-coupling kinetic operator `\eqref{generic2}`,
+Semi-Discrete Wigner Theory* (`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213 (2022)): passing
+the full Weyl--Stratonovich phase past the minimal-coupling kinetic operator Eq. (8),
 canceling the mixed second derivatives and cross-term residuals via box Fubini vanishing and
-integration by parts, and obtaining the kinetic drift integral `\eqref{De}` under standard Lean
+integration by parts, and obtaining the kinetic drift integral Eq. (9) under standard Lean
 axioms.
 
 ## Main declarations
@@ -55,22 +55,22 @@ axioms.
   `Papers.arxiv_2208_09208.wilsonLineFullPhase_mul_minCouplingOuterOp`,
   `Papers.arxiv_2208_09208.wilsonLineFullPhase_mul_minCouplingOuter_inner`,
   `Papers.arxiv_2208_09208.wilsonLineFullPhase_mul_minimalCouplingKineticLHS`: pointwise operator
-  conjugation identities for `\eqref{generic2}`.
+  conjugation identities for Eq. (8).
 * `Papers.arxiv_2208_09208.integral_centeredBox_partialCoord_eq_zero`,
   `Papers.arxiv_2208_09208.integral_centeredBox_mul_partialCoord_eq_neg`: coherence-box
   Fubini vanishing and integration by parts in relative coordinates.
 * `Papers.arxiv_2208_09208.kineticDriftIntegralDe`,
-  `Papers.arxiv_2208_09208.kineticIntegral_eq_De`: exact derivation of `\eqref{De}`.
+  `Papers.arxiv_2208_09208.kineticIntegral_eq_De`: exact derivation of Eq. (9).
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
-* Section II.B (`\eqref{De}`, lines 348–387): `wilsonLineFullPhase`, `dressedRhoCom`,
+In `main.tex` (`arXiv:2208.09208v3`):
+* Section II.B (Eq. (9), lines 348–387): `wilsonLineFullPhase`, `dressedRhoCom`,
   `posFieldResidual`, `relFieldResidual`, `kineticDriftIntegralDe`, `kineticIntegral_eq_De`.
 
 ## Formalization Notes
 
-None for `\eqref{De}` in this module; see `README.md#formalization-notes`.
+None for Eq. (9) in this module; see `README.md#formalization-notes`.
 -/
 
 public noncomputable section
@@ -84,7 +84,7 @@ section PhaseAndResiduals
 
 /-- Full Weyl--Stratonovich phase factor
 `exp (-i s · P_m / ℏ) * exp (-i e / (2 ℏ) s · ∫_{-1}^1 A(x + s τ / 2) dτ)` appearing in
-`\eqref{WWSdis}` and `\eqref{De}`. -/
+Eq. (7) and Eq. (9). -/
 def wilsonLineFullPhase (ℏ e : ℝ) (L : Vec3) (A : Vec3 → Vec3) (m : Mode3) (x s : Vec3) : ℂ :=
   Complex.exp (-Complex.I * (((∑ i : Fin 3, s i * discreteMomentum ℏ L m i) / ℏ : ℝ) : ℂ)) *
     wilsonLinePhase ℏ e A x s
@@ -1053,7 +1053,7 @@ end BoxIntegrationByParts
 
 section KineticDriftDe
 
-/-- Kinetic drift integral `\eqref{De}` (`main.tex` lines 353–387) obtained after operator
+/-- Kinetic drift integral Eq. (9) (`main.tex` lines 353–387) obtained after operator
 conjugation and box integration by parts:
 `{\cal D} = |Q_L|⁻¹ ∫_{Q_L} { -(P_M/m)·∂_x - (e/2m) ∫_{-1}^1 (τ/2) (s × B(x+sτ/2))·∂_x
   + (e/2iℏ) ∫_{-1}^1 (s × B(x+sτ/2))·(P_M/m)
@@ -1186,7 +1186,7 @@ private lemma setIntegral_five_reduce {S : Set Vec3} (f1 f2 f3 f4 f5 : Vec3 → 
     hmix, hibp, integral_add h3n h5, integral_neg]
   ring
 
-/-- Derivation of `\eqref{De}`: multiplying the minimal-coupling kinetic operator
+/-- Derivation of Eq. (9): multiplying the minimal-coupling kinetic operator
 `minimalCouplingKineticLHS` by `wilsonLineFullPhase` and integrating over `Fourier.centeredBox L`
 yields `kineticDriftIntegralDe`, whenever `L` is positive, `ℏ ≠ 0`, `m ≠ 0`, `A` and `ρ` are
 `C²`, and `rhoCom ρ y` vanishes outside `Fourier.centeredBox L` for `y` in a neighborhood of `x`.

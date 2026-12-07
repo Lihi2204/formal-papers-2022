@@ -49,7 +49,7 @@ under standard Lean axioms:
    `iff_showalterMean_sq_le_spectralTail_le_sarMildSolutionL2`, `boundedHolderIndex`,
    `iff_sarMildSolutionL2_boundedHolderIndex`, `boundedLogIndex`,
    `iff_sarMildSolutionL2_boundedLogIndex`.
-4. **Variational inequalities**: Remark
+4. **Variational inequalities**: Remark 2
    (`spectralTail_le_of_variational_ineq`, `variational_ineq_of_spectralTail_le`,
    `iff_spectralTail_le_variational_ineq`, `variational_ineq_of_hasSourceCondition`,
    `range_cfc_of_variational_ineq`, `hasSourceCondition_of_variational_ineq`) lives in
@@ -463,7 +463,7 @@ theorem iff_showalterMean_sq_le_spectralTail_le {A : X →L[ℝ] Y}
 
 end ConverseBiasTail
 
-/-! ### 4. Noise-Rate Equivalence `(i) ↔ (iii)`: Literal Errata & Sharp Repairs -/
+/-! ### 4. Noise-Rate Equivalence `(i) ↔ (iii)`: Literal Counterexamples & Sharp Repairs -/
 
 section ConverseStochastic
 

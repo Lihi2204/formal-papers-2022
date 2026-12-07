@@ -1,5 +1,7 @@
 # Localization Operators On Discrete Modulation Spaces (`arXiv:2202.10791v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Aparajita Dasgupta and Anirudha Poria, *Localization Operators On Discrete Modulation Spaces*, `main.tex` (`arXiv:2202.10791v2`, updated `2023-08-19`). Theorem numbers below follow the compiled LaTeX numbering in `main.tex:43-61`, where `Def`, `proposition`, `theorem`, and `remark` share a single per-section counter.
@@ -46,11 +48,7 @@ All counterexamples and disproofs below are formally proved in Lean 4 strictly u
 This formalization verifies the sound definitions, propositions, theorems, and applications of `arXiv:2202.10791v2` in Lean 4 inside `namespace Papers.arxiv_2202_10791`, strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms. (Note: in `main.tex:43-61`, `Def`, `proposition`, `theorem`, and `remark` share a single per-section counter; compiled LaTeX numbers below reflect this shared numbering alongside the source labels and line numbers.)
 
 - One Section 3 remark (`main.tex:227`, asserting $M^p(\mathbb{Z}^n) \neq \ell^p(\mathbb{Z}^n)$ for $p \neq 2$) is clarified and refuted in [Formalization Notes](#formalization-notes) (Item 1) with an exact Banach isomorphism $M^p(\mathbb{Z}^n) \simeq \ell^p(\mathbb{Z}^n)$ for all $1 \le p \le \infty$.
-- One key theorem — **Theorem 5.2** (`main.tex:695-718`, claiming $Q_{2T} P_\Omega Q_{2T} = \mathfrak{L}^{g_1, g_2}_\varsigma$) — is refuted as stated for every dimension $n \ge 1$ under all standing hypotheses; see **Refuted Key Results** below and [Formalization Notes](#formalization-notes) (Item 2). All other sections (Sections 1–4, Proposition 5.1, and Section 6 / Subsections 6.1–6.3) are formalized in full.
-
-## Refuted Key Results
-
-- **Theorem 5.2** (`main.tex:695-718`, `arXiv:2202.10791v2`): Claims that for $T > 0$, $\Omega > 0$, $g_1 = g_2 = |B_T|^{-1/2} \chi_{B_T}$, and $\varsigma = \chi_{B_T \times B_\Omega}$, the operator $Q_{2T} P_\Omega Q_{2T}$ equals $\mathfrak{L}^{g_1, g_2}_\varsigma$ on $\ell^2(\mathbb{Z}^n)$. Disproved strictly under standard Lean axioms for every $n \ge 1$ (at $T = 1$, $\Omega = 1/2$, tested on $f = \delta_{2 e_1}$) by `Papers.arxiv_2202_10791.thm5_2_counterexample`, with joint standing-hypothesis non-vacuity verified by `Papers.arxiv_2202_10791.thm5_2_counterexample_nonvacuous` (in `LandauPollakSlepian.lean`; see [Formalization Notes](#formalization-notes), Item 2). In addition, `Papers.arxiv_2202_10791.locOp_lps_shifted_average_formula` proves the exact shifted-average formula $\mathfrak{L}^{g,g}_\varsigma = |B_T|^{-1} \sum_{m \in B_T} Q_{m + B_T} P_\Omega Q_{m + B_T}$, and `Papers.arxiv_2202_10791.locOp_lps_eq_of_T_lt_half` verifies equality in the degenerate regime $0 \le T < 1/2$. Downstream impact: None — Section 6 (Subsections 6.1–6.3) is independent of Theorem 5.2 and is formalized in full.
+- One key theorem — **Theorem 5.2** (`main.tex:695-718`, claiming $Q_{2T} P_\Omega Q_{2T} = \mathfrak{L}^{g_1, g_2}_\varsigma$) — is refuted as stated for every dimension $n \ge 1$ under all standing hypotheses; see [Formalization Notes](#formalization-notes) (Item 2). All other sections (Sections 1–4, Proposition 5.1, and Section 6 / Subsections 6.1–6.3) are formalized in full.
 
 ## Module Map
 

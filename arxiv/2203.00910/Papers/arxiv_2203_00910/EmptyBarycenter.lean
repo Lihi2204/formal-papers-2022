@@ -11,7 +11,8 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Papers.arxiv_2203_00910.FamilyObjectives
-public import Papers.arxiv_2203_00910.MetricSpaces
+
+import Papers.arxiv_2203_00910.MetricSpaces
 
 /-!
 # Comparing $\mathrm{Bar}_C$ with $\mathrm{Bar}_{C,\alpha}$ and Cluster Subproblems
@@ -44,11 +45,12 @@ $\mathrm{Bar}_{C,\alpha}(\mathcal{A})$:
   the $\varepsilon > \frac{1}{2} C$ impossibility proof in `Counterexamples.lean`).
 * Example 6: $\mathrm{mpd}(\mathcal{A}) = C - \varepsilon$ arbitrarily
   close to $C$ with $\emptyset \notin \mathcal{X}_{C,\alpha}^*$ for $\alpha \ge 1/2$.
-* Sections 7 and 8.1: point-pattern cluster subproblem `\eqref{eq:the_problem_prime}` with virtual
-  points $\aleph$ and monotone active-set heuristic descent.
+* Sections 7 and 8.1: point-pattern cluster subproblem Eq. (10)
+  (`MSS_Location_problems.tex:L1328`) with virtual points $\aleph$ and monotone active-set
+  heuristic descent.
 -/
 
-@[expose] public section
+public section
 
 open Finset Metric Set
 
@@ -106,7 +108,7 @@ theorem none_not_mem_emptyOptSol_of_pred_div_lt {q C α : ℝ} (hq : 0 < q) (hC 
       cutoffObj q C A a ≤ ((A.card : ℝ) - 1) * C := cutoffObj_mem_le_pred_card_mul hq hC.le ha
       _ < (α * A.card) * C := mul_lt_mul_of_pos_right hmul hC
       _ = A.card * (α * C) := by ring
-  exact not_lt_of_ge (hnone (some a)) hlt
+  exact not_lt_of_ge ((mem_emptyOptSol_iff ..).mp hnone (some a)) hlt
 
 end DensityAndAlpha
 
@@ -370,7 +372,7 @@ theorem exists_mem_emptyObj_lt_none_and_not_opt_of_mpdNorm_mul_lt {q C α : ℝ}
     linarith
   refine ⟨hex, fun hnone ↦ ?_⟩
   obtain ⟨a, _, hlt⟩ := hex
-  exact not_lt_of_ge (hnone (some a)) hlt
+  exact not_lt_of_ge ((mem_emptyOptSol_iff ..).mp hnone (some a)) hlt
 
 /-- Corollary 25 (`MSS_Location_problems.tex:L1022`): if $|\mathcal{A}| \ge 2$, $q > 0$, $C > 0$,
 and $\alpha > \frac{\mathrm{diam}(\mathcal{A})^q}{C} \cdot \frac{|\mathcal{A}| - 1}{|\mathcal{A}|}$,
@@ -514,7 +516,7 @@ private lemma sum_range_abs_sub (n : ℕ) :
     push_cast
     ring
 
-/-- Lemma 27 (, repaired with the sharp upper bound
+/-- Lemma 27 (`MSS_Location_problems.tex:L1056`, repaired with the sharp upper bound
 $\varepsilon \le \frac{1}{2} C$ required by Lemma 23): for $\alpha = 1/2$, $q = 1$, $C > 0$, and
 every $0 < \varepsilon \le \frac{1}{2} C$, on any nontrivial real normed space $E$ (in particular
 $\mathbb{R}^k$ for every $k \ge 1$) there exists a finite set $\mathcal{A} \subseteq E$ with
@@ -884,17 +886,17 @@ theorem example6_large_mpd_none_not_opt {q C ε α : ℝ} (hq : 0 < q) (hC : 0 <
   have hlt : emptyObj q C α A (some 0) < emptyObj q C α A none := by
     rw [hval0, hval_none]
     nlinarith
-  exact ⟨hmpd, hval0, hlt, fun h ↦ not_lt_of_ge (h (some 0)) hlt⟩
+  exact ⟨hmpd, hval0, hlt, fun h ↦ not_lt_of_ge ((mem_emptyOptSol_iff ..).mp h (some 0)) hlt⟩
 
 end IntermediateMpd
 
-/-! ### 4. Section 7 Cluster Subproblem (`\eqref{eq:the_problem_prime}`) and Heuristic Descent -/
+/-! ### 4. Section 7 Cluster Subproblem (Eq. (10)) and Heuristic Descent -/
 
 section Applications
 
 variable {X : Type*} [MetricSpace X]
 
-/-- Section 7 cluster objective `\eqref{eq:the_problem_prime}` (`MSS_Location_problems.tex:L1328`):
+/-- Section 7 cluster objective Eq. (10) (`MSS_Location_problems.tex:L1328`):
 for a cluster $x : \mathrm{Fin}\; m \to \mathrm{Option}\; X$ (where `none` represents the virtual
 point $\aleph$), $F_{\mathrm{cluster}}(z) = \sum_{j=1}^m d'(x_j, z)^q$ with $\alpha = 1/2$. -/
 noncomputable def clusterObj {m : ℕ} (q C : ℝ) (x : Fin m → Option X) (z : Option X) : ℝ :=
@@ -978,7 +980,7 @@ theorem cutoffObj_le_of_mem_optSol_activePts {q C : ℝ} {A : Finset X} {x ξ : 
       cutoffObj_le_barycenterObj_add_sdiff q C (activePts_subset q C A x) ξ
     _ ≤ barycenterObj q (activePts q C A x) x + C * (constPts q C A x).card := by
       rw [hconst]
-      linarith [hξ x]
+      linarith [(mem_optSol_iff ..).mp hξ x]
     _ = cutoffObj q C A x := (cutoffObj_eq_barycenterObj_activePts_add q C A x).symm
 
 end Applications

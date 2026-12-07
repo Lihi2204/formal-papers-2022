@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Lifespan Lower Bound for Zero-Mass Initial Velocity (`thm:lower-bound_zero`)
 
-Proves Theorem `thm:lower-bound_zero` (Section 5 of `arXiv:2205.07198v3`): for `A, B > 0`,
+Proves Theorem `thm:lower-bound_zero` (Section 5 of `arXiv:2205.07198v4`): for `A, B > 0`,
 `p, q > 1`, `R ≥ 1`, and compactly supported `(f, g) ∈ C^2(ℝ) × C^1(ℝ)` with
 `supp f, supp g ⊆ [-R, R]` and `\int_{\mathbb{R}} g(x)\,dx = 0`, there exist `ε₂ > 0` and
 `c > 0` independent of `ε` such that a classical `C^2(ℝ × [0, T])` solution of
@@ -37,7 +37,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 - Theorem `thm:lower-bound_zero` (lines 419–442) and Section 5 (lines 1173–1970) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 
@@ -298,7 +298,7 @@ private lemma zero_limit_isSol {A B p q R T ε M B_nrm B_pt r₀ : ℝ} {f g : �
 
 /-! ### Main Theorem (`thm:lower-bound_zero`) -/
 
-/-- **Theorem `thm:lower-bound_zero`** (Section 5 of `arXiv:2205.07198v3`):
+/-- **Theorem `thm:lower-bound_zero`** (Section 5 of `arXiv:2205.07198v4`):
 For `A, B > 0`, `p, q > 1`, `R ≥ 1`, and compactly supported `(f, g) ∈ C^2(ℝ) × C^1(ℝ)` with
 `supp f, supp g ⊆ [-R, R]` and `\int_{\mathbb{R}} g(x)\,dx = 0`, there exist `ε₂ > 0` and
 `c > 0` independent of `ε` such that for every `0 < ε ≤ ε₂` and `0 < T` satisfying

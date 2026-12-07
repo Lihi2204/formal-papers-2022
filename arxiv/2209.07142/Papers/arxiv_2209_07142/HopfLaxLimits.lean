@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2209_07142.RegionRepresentations
 # Hopf–Lax Tie Finiteness, Exponent Comparisons, and Universal 3-Mode Limits
 
 This module formalizes three core ingredients for the vanishing-viscosity limit analysis of the
-two-point-source adhesion system in Abhishek Das's paper `arXiv:2209.07142v1`:
+two-point-source adhesion system in Abhishek Das's paper `arXiv:2209.07142v2`:
 
 1. Finiteness of the set of Hopf–Lax tie points (`finite_hopfLax_ties`).
 2. The 18 interval-specific equivalence characterizations comparing `expLeft`, `expMid`, and
@@ -40,7 +40,7 @@ two-point-source adhesion system in Abhishek Das's paper `arXiv:2209.07142v1`:
 
 ## Source correspondence
 
-* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`):
+* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`):
   Section 2 and Cases 1–5 vanishing-viscosity limit analysis (lines 961–1124 and Section 3).
 
 ## Formalization Notes

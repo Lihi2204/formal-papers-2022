@@ -1,13 +1,15 @@
-# Operator Inequalities via Accretive Transforms (`arXiv:2204.07618v1`)
+# Operator Inequalities via Accretive Transforms (`arXiv:2204.07618v2`)
 
-Lean 4 formalization of *Operator inequalities via accretive transforms* by Ibrahim Halil Gümüş, Hamid Reza Moradi, and Mohammad Sababheh (`arXiv:2204.07618v1`, math.FA, 2022).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Operator inequalities via accretive transforms* by Ibrahim Halil Gümüş, Hamid Reza Moradi, and Mohammad Sababheh (`arXiv:2204.07618v2`, math.FA, 2022).
 
 ## Source & Attribution
 
 - **Title**: *Operator inequalities via accretive transforms*
 - **Author(s)**: Ibrahim Halil Gümüş, Hamid Reza Moradi, and Mohammad Sababheh
 - **Copyright**: Copyright © 2022 Ibrahim Halil Gümüş, Hamid Reza Moradi, and Mohammad Sababheh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.07618 (`arXiv:2204.07618v1`); arXiv math.FA (2022)
+- **Source**: https://arxiv.org/abs/2204.07618 (`arXiv:2204.07618v2`); arXiv math.FA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` and `formalization.yaml` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ For real parameters $0 < m < M$ and a bounded linear operator $A \in \mathcal{B}
 $$C_{M,m}(A) = (MI - A^*)(A - mI).$$
 Writing $\mathfrak{R}A = \frac{1}{2}(A + A^*)$, $\mathfrak{I}A = \frac{1}{2\mathrm{i}}(A - A^*)$, and $|A| = (A^*A)^{1/2}$, an operator $X \in \mathcal{B}(\mathcal{H})$ is *accretive* if $\mathfrak{R}X \ge 0$ (equivalently $\mathrm{Re}\langle x, Xx\rangle \ge 0$ for all $x \in \mathcal{H}$, `ContinuousLinearMap.IsAccretive`), *dissipative* if $\mathfrak{I}X \ge 0$, and *accretive-dissipative* if both hold. Under accretivity assumptions on $C_{M,m}(A)$, $C_{M,m}(\mathrm{i}A^*)$, $C_{M,m}(A^{-1})$, or $C_{M,m}(|A|)$, the paper establishes inequalities comparing $|A|, |A^*|$ with $\mathfrak{R}A, \mathfrak{I}A$ via the square-root Kantorovich factor $\frac{M+m}{2\sqrt{Mm}}$, and derives numerical radius bounds for $\omega(A)$.
 
-Every proposition, lemma, theorem, corollary, remark, and numerical example in `arXiv:2204.07618v1` is formalized on bounded operators `H →L[ℂ] H` over an arbitrary complete complex Hilbert space `H` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Four statement discrepancies in the source preprint are repaired in the main modules and accompanied by explicit machine-checked counterexamples on `WithLp 2 (ℂ × ℂ)` in [`Counterexamples.lean`](Papers/arxiv_2204_07618/Counterexamples.lean) (detailed under `## Formalization Notes` below).
+Every proposition, lemma, theorem, corollary, remark, and numerical example in `arXiv:2204.07618v2` is formalized on bounded operators `H →L[ℂ] H` over an arbitrary complete complex Hilbert space `H` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Four statement discrepancies in the source preprint are repaired in the main modules and accompanied by explicit machine-checked counterexamples on `WithLp 2 (ℂ × ℂ)` in [`Counterexamples.lean`](Papers/arxiv_2204_07618/Counterexamples.lean) (detailed under `## Formalization Notes` below).
 
 ## Section-to-Module Mapping
 
@@ -76,11 +78,11 @@ Every proposition, lemma, theorem, corollary, remark, and numerical example in `
 
 ## Formalization Notes
 
-This section records four mathematical statement discrepancies in the compiled LaTeX source `main.tex` (`arXiv:2204.07618v1`), together with machine-checked counterexamples in [`Counterexamples.lean`](Papers/arxiv_2204_07618/Counterexamples.lean), repaired theorems in [`OperatorInequalities.lean`](Papers/arxiv_2204_07618/OperatorInequalities.lean), [`ReverseOperatorInequalities.lean`](Papers/arxiv_2204_07618/ReverseOperatorInequalities.lean), and [`NumericalRadius.lean`](Papers/arxiv_2204_07618/NumericalRadius.lean), and notes on standing hypotheses and arithmetic displays.
+This section records four mathematical statement discrepancies in the compiled LaTeX source `main.tex` (`arXiv:2204.07618v2`), together with machine-checked counterexamples in [`Counterexamples.lean`](Papers/arxiv_2204_07618/Counterexamples.lean), repaired theorems in [`OperatorInequalities.lean`](Papers/arxiv_2204_07618/OperatorInequalities.lean), [`ReverseOperatorInequalities.lean`](Papers/arxiv_2204_07618/ReverseOperatorInequalities.lean), and [`NumericalRadius.lean`](Papers/arxiv_2204_07618/NumericalRadius.lean), and notes on standing hypotheses and arithmetic displays.
 
 ### 1. Left-Hand Lower Bound `0 ≤` in Corollary 2.1(i)–(iii)
 
-- **Source location**: `main.tex`, Section 2, Corollary 2.1 (lines 187–199, `arXiv:2204.07618v1`).
+- **Source location**: `main.tex`, Section 2, Corollary 2.1 (lines 187–199, `arXiv:2204.07618v2`).
 - **Printed statement**: Under $0 < m < M$ and accretivity of $C_{M,m}(A)$ (respectively $C_{M,m}(\mathrm{i}A^*)$ and $C_{M,m}(A^{-1})$), the corollary states
   $$0 \le |A| - \mathfrak{R}A \le \frac{(\sqrt{M}-\sqrt{m})^2}{M+m}\|A\|I,$$
   with analogous double inequalities for $|A^*| - \mathfrak{I}A$ and $|A^{-1}| - \mathfrak{R}(A^{-1})$.
@@ -96,7 +98,7 @@ This section records four mathematical statement discrepancies in the compiled L
 
 ### 2. Middle Norm Comparison in Remark 2.1 (Following Corollary 2.2, Eq. (2.4))
 
-- **Source location**: `main.tex`, Section 2, Remark 2.1 (following Corollary 2.2, Eq. (2.4), lines 315–338, `arXiv:2204.07618v1`).
+- **Source location**: `main.tex`, Section 2, Remark 2.1 (following Corollary 2.2, Eq. (2.4), lines 315–338, `arXiv:2204.07618v2`).
 - **Printed statement**: Following Corollary 2.2, Remark 2.1 invokes the Bhatia–Kittaneh inequality (Eq. (2.4)) $\|XY\| \le \frac{1}{4}\|X+Y\|^2$ (for positive $X, Y \ge 0$) with $X = |A|(\mathfrak{R}A)^{-1}$ and $Y = (\mathfrak{R}A)^{-1}|A|$ to write
   $$4|A|(\mathfrak{R}A)^{-2}|A| \le 4\big\||A|(\mathfrak{R}A)^{-2}|A|\big\| I \le \big\||A|(\mathfrak{R}A)^{-1} + (\mathfrak{R}A)^{-1}|A|\big\|^2 I \le \left(\frac{M+m}{\sqrt{Mm}}\right)^2 I,$$
   and deduces intermediate bounds involving $\big\|\frac{|A|(\mathfrak{R}A)^{-1} + (\mathfrak{R}A)^{-1}|A|}{2}\big\|^2 |A|^{-2}$ and $\big\|\frac{|A|(\mathfrak{R}A)^{-1} + (\mathfrak{R}A)^{-1}|A|}{2}\big\|^{-2} |A|^2$.
@@ -112,7 +114,7 @@ This section records four mathematical statement discrepancies in the compiled L
 
 ### 3. Numerator `(M - m)^2` Instead of `(√M - √m)^2` in Corollary 2.3(i)–(ii)
 
-- **Source location**: `main.tex`, Section 2, Corollary 2.3 (lines 384–395, `arXiv:2204.07618v1`).
+- **Source location**: `main.tex`, Section 2, Corollary 2.3 (lines 384–395, `arXiv:2204.07618v2`).
 - **Printed statement**: Under $0 < m < M$ and accretivity of $C_{M,m}(|A|)$ (respectively $C_{M,m}(|\mathrm{i}A^*|)$), the corollary states
   $$\mathfrak{R}A - |A| \le \frac{(M - m)^2}{2\sqrt{Mm}}\|A\|I \quad \text{and} \quad \mathfrak{I}A - |A^*| \le \frac{(M - m)^2}{2\sqrt{Mm}}\|A\|I.$$
 - **Discrepancy**: Subtracting $|A|$ from Theorem 2.5(i) ($\mathfrak{R}A \le \frac{M+m}{2\sqrt{Mm}}|A|$) yields the coefficient
@@ -129,7 +131,7 @@ This section records four mathematical statement discrepancies in the compiled L
 
 ### 4. Factor `B^* A` Instead of `B A^*` in Theorem 3.3(ii) and Corollary 3.2
 
-- **Source location**: `main.tex`, Section 3, Theorem 3.3(ii) (lines 509–511) and Corollary 3.2 (lines 545–562, `arXiv:2204.07618v1`).
+- **Source location**: `main.tex`, Section 3, Theorem 3.3(ii) (lines 509–511) and Corollary 3.2 (lines 545–562, `arXiv:2204.07618v2`).
 - **Printed statement**:
   - Theorem 3.3(ii): If $C_{M,m}(\mathrm{i}A)$ is accretive, then $\omega(AB + B^*A) \le (M - m)\omega(B)$.
   - Corollary 3.2: If $C_{M,m}(A)$ and $C_{M,m}(\mathrm{i}A)$ are accretive, then

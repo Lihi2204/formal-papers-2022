@@ -74,9 +74,8 @@ theorem weighted_iteratedDeriv_two_genStevicSharmaFun_le_norm_clm {α : ℝ} {m 
 /-- Pointwise weighted second-derivative bound from `SatisfiesZygmundBound` and a
 `zygmundNorm` bound. -/
 theorem weighted_iteratedDeriv_two_le_of_zygmundNorm_le {α : ℝ} {g : ℂ → ℂ}
-    (hg : SatisfiesZygmundBound α g) {B : ℝ} (hB : zygmundNorm α g ≤ B)
-    {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
-    (1 - ‖z‖ ^ 2) ^ α * ‖iteratedDeriv 2 g z‖ ≤ B := by
+    (hg : SatisfiesZygmundBound α g) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
+    (1 - ‖z‖ ^ 2) ^ α * ‖iteratedDeriv 2 g z‖ ≤ zygmundNorm α g := by
   rcases satisfiesZygmundBound_iff.mp hg with ⟨C, hC⟩
   have hbdd : BddAbove (Set.range fun w : ball (0 : ℂ) 1 ↦
       (1 - ‖(w : ℂ)‖ ^ 2) ^ α * ‖iteratedDeriv 2 g (w : ℂ)‖) := by
@@ -89,7 +88,7 @@ theorem weighted_iteratedDeriv_two_le_of_zygmundNorm_le {α : ℝ} {g : ℂ → 
   have hle : zygmundSeminorm α g ≤ zygmundNorm α g := by
     rw [zygmundNorm_def]
     linarith [norm_nonneg (g 0), norm_nonneg (deriv g 0)]
-  exact (hsemi.trans hle).trans hB
+  exact hsemi.trans hle
 
 /-- Additivity of `genStevicSharmaFun` on $\mathbb{D}$ when
 $\varphi(\mathbb{D}) \subseteq \mathbb{D}$. -/
@@ -363,7 +362,7 @@ for all $i \in S$ and $z \in \mathbb{D}$. -/
 theorem iteratedDeriv_two_genStevicSharmaFun_interpTestFun (m : ℕ) {u v φ : ℂ → ℂ}
     (hφ_maps : MapsTo φ (ball (0 : ℂ) 1) (ball (0 : ℂ) 1))
     (S : Finset ℕ) (C : ℕ → ℂ → ℂ)
-    (hderiv2 : ∀ (f : MinimalMoebiusSpace) {z : ℂ}, z ∈ ball (0 : ℂ) 1 →
+    (hderiv2 : ∀ f : MinimalMoebiusSpace, ∀ {z : ℂ}, z ∈ ball (0 : ℂ) 1 →
       iteratedDeriv 2 (genStevicSharmaFun m u v φ f) z =
         ∑ k ∈ S, C k z * iteratedDeriv k f (φ z))
     {i : ℕ} (hi : i ∈ S) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
@@ -392,7 +391,7 @@ in terms of the second derivative of $T^m_{u,v,\varphi}(g_{S, 1, i, \varphi(z)})
 theorem weighted_coeff_mul_norm_pow_le_seminorm_interpTestFun (α : ℝ) (m : ℕ)
     {u v φ : ℂ → ℂ} (hφ_maps : MapsTo φ (ball (0 : ℂ) 1) (ball (0 : ℂ) 1))
     (S : Finset ℕ) (C : ℕ → ℂ → ℂ)
-    (hderiv2 : ∀ (f : MinimalMoebiusSpace) {z : ℂ}, z ∈ ball (0 : ℂ) 1 →
+    (hderiv2 : ∀ f : MinimalMoebiusSpace, ∀ {z : ℂ}, z ∈ ball (0 : ℂ) 1 →
       iteratedDeriv 2 (genStevicSharmaFun m u v φ f) z =
         ∑ k ∈ S, C k z * iteratedDeriv k f (φ z))
     {i : ℕ} (hi : i ∈ S) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
@@ -762,8 +761,7 @@ theorem card_indexSetQ {m : ℕ} (hm : 2 < m) : (indexSetQ m).card = 6 := by
 
 /-! ## Theorem 2.5: Boundedness of $T^m_{u,v,\varphi}$ for $m > 2$ -/
 
-/-- **Theorem 2.5 (Test-Function Index Variant `j ∈ {1, ..., 6}`)** (`\label{th10}`,
-`main.tex:211-223`):
+/-- **Theorem 2.5 (Test-Function Index Variant `j ∈ {1, ..., 6}`)** (`main.tex:211-223`):
 Let $\alpha \in \mathbb{R}$ (in particular $\alpha > 0$), $u, v, \varphi \in H(\mathbb{D})$,
 $\varphi : \mathbb{D} \to \mathbb{D}$, and $m > 2$. The following conditions are equivalent:
 - `(i)` $T^m_{u,v,\varphi} : B_1 \to \mathcal{Z}_\alpha$ is bounded;
@@ -833,7 +831,8 @@ theorem theorem_2_5_Icc {α : ℝ} {m : ℕ} (hm : 2 < m) {u v φ : ℂ → ℂ}
     have hj : 1 + r ∈ Finset.Icc 1 6 := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
     rcases (htest (1 + r) hj).2 with ⟨B, hB⟩
     exact ⟨B, fun a ha z hz ↦
-      weighted_iteratedDeriv_two_le_of_zygmundNorm_le ((htest (1 + r) hj).1 a ha) (hB a ha) hz⟩
+      (weighted_iteratedDeriv_two_le_of_zygmundNorm_le ((htest (1 + r) hj).1 a ha) hz).trans
+        (hB a ha)⟩
   have hiii_imp_i :
       (∀ k ∈ indexSetQ m, ∃ M : ℝ, ∀ z ∈ ball (0 : ℂ) 1,
         (1 - ‖z‖ ^ 2) ^ α * ‖coeffI m u v φ k z‖ / (1 - ‖φ z‖ ^ 2) ^ k ≤ M) →
@@ -845,7 +844,7 @@ theorem theorem_2_5_Icc {α : ℝ} {m : ℕ} (hm : 2 < m) {u v φ : ℂ → ℂ}
 
 /-! ## Theorem 2.6: Boundedness of $T^2_{u,v,\varphi}$ ($m = 2$) -/
 
-/-- **Theorem 2.6** (`\label{th11}`, `main.tex:282-297`):
+/-- **Theorem 2.6** (`main.tex:282-297`):
 Let $\alpha \in \mathbb{R}$ (in particular $\alpha > 0$), $u, v, \varphi \in H(\mathbb{D})$, and
 $\varphi : \mathbb{D} \to \mathbb{D}$. The following conditions are equivalent:
 - `(i)` $T^2_{u,v,\varphi} : B_1 \to \mathcal{Z}_\alpha$ is bounded;
@@ -914,7 +913,8 @@ theorem theorem_2_6 {α : ℝ} {u v φ : ℂ → ℂ}
     have hj : 1 + r ∈ Finset.Icc 1 5 := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
     rcases (htest (1 + r) hj).2 with ⟨B, hB⟩
     exact ⟨B, fun a ha z hz ↦
-      weighted_iteratedDeriv_two_le_of_zygmundNorm_le ((htest (1 + r) hj).1 a ha) (hB a ha) hz⟩
+      (weighted_iteratedDeriv_two_le_of_zygmundNorm_le ((htest (1 + r) hj).1 a ha) hz).trans
+        (hB a ha)⟩
   have hiii_imp_i :
       (∀ k ∈ Finset.range 5, ∃ M : ℝ, ∀ z ∈ ball (0 : ℂ) 1,
         (1 - ‖z‖ ^ 2) ^ α * ‖coeffM2 u v φ k z‖ / (1 - ‖φ z‖ ^ 2) ^ k ≤ M) →
@@ -926,7 +926,7 @@ theorem theorem_2_6 {α : ℝ} {u v φ : ℂ → ℂ}
 
 /-! ## Theorem 2.7: Boundedness of $T_{u,v,\varphi}$ ($m = 1$) -/
 
-/-- **Theorem 2.7** (`\label{th11z}`, `main.tex:299-314`):
+/-- **Theorem 2.7** (`main.tex:299-314`):
 Let $\alpha \in \mathbb{R}$ (in particular $\alpha > 0$), $u, v, \varphi \in H(\mathbb{D})$, and
 $\varphi : \mathbb{D} \to \mathbb{D}$. The following conditions are equivalent:
 - `(i)` $T_{u,v,\varphi} = T^1_{u,v,\varphi} : B_1 \to \mathcal{Z}_\alpha$ is bounded;
@@ -995,7 +995,8 @@ theorem theorem_2_7 {α : ℝ} {u v φ : ℂ → ℂ}
     have hj : 1 + r ∈ Finset.Icc 1 4 := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
     rcases (htest (1 + r) hj).2 with ⟨B, hB⟩
     exact ⟨B, fun a ha z hz ↦
-      weighted_iteratedDeriv_two_le_of_zygmundNorm_le ((htest (1 + r) hj).1 a ha) (hB a ha) hz⟩
+      (weighted_iteratedDeriv_two_le_of_zygmundNorm_le ((htest (1 + r) hj).1 a ha) hz).trans
+        (hB a ha)⟩
   have hiii_imp_i :
       (∀ k ∈ Finset.range 4, ∃ M : ℝ, ∀ z ∈ ball (0 : ℂ) 1,
         (1 - ‖z‖ ^ 2) ^ α * ‖coeffM1 u v φ k z‖ / (1 - ‖φ z‖ ^ 2) ^ k ≤ M) →

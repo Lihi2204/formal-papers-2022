@@ -1,6 +1,8 @@
 # Filling Space with Hypercubes of Two Sizes — The Pythagorean Tiling in Higher Dimensions
 
-Formalization in Lean 4 of Jakob Führer, *"Filling space with hypercubes of two sizes -- The pythagorean tiling in higher dimensions"* (`arXiv:2204.11529`, DOI `10.1112/mtk.12152`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) together with the allowlisted Minkowski–Hajós theorem (`PaperLib.EuclideanGeometry.minkowski_hajos` in `PaperLib.Geometry.Convex.HypercubeTiling.MinkowskiHajos`; G. Hajós, *Mathematische Zeitschrift* 47 (1942), 427–467, Satz 9).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Jakob Führer, *"Filling space with hypercubes of two sizes -- The pythagorean tiling in higher dimensions"* (`arXiv:2204.11529v2`, DOI `10.1112/mtk.12152`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) together with the allowlisted Minkowski–Hajós theorem (`PaperLib.EuclideanGeometry.minkowski_hajos` in `PaperLib.Geometry.Convex.HypercubeTiling.MinkowskiHajos`; G. Hajós, *Mathematische Zeitschrift* 47 (1942), 427–467, Satz 9).
 
 ## Axioms
 
@@ -10,7 +12,7 @@ Single-size exclusion at the start of Section 4 (`exists_both_sizes_of_unilatera
 
 ## Formalization Notes
 
-1. **Cycle length in Section 4, Lemma 7 (`paper.tex`, lines 1185–1200, `arXiv:2204.11529`)**
+1. **Cycle length in Section 4, Lemma 7 (`paper.tex`, lines 1185–1200, `arXiv:2204.11529v2`)**
    - **Statement in source**: Section 4, Lemma 7 (`paper.tex:1185–1187`) states *"$G$ is a cycle of length $n$ and $\nu^n(T_i^\pm) = T_i^\mp$"*, and the final line of its proof (`paper.tex:1200`) deduces $k/2 = n$ for a cycle $C = (\bar{T}_1, \dots, \bar{T}_k)$ with $\bar{T}_{k/2 + 1} = T_1^+$.
    - **Note**: Because the vertex set $V = \mathcal{T} = \{T_1^-, \dots, T_n^-, T_1^+, \dots, T_n^+\}$ has $2n$ vertices and $\nu^n(T_i^-) = T_i^+ \neq T_i^-$, the directed functional graph $G$ is a single directed cycle of length $2n$ rather than $n$; indeed $k/2 = n$ in the proof gives $k = 2n$. (Figure 4 at `paper.tex:1170–1173` likewise illustrates a 4-cycle $T_2^- \to T_1^- \to T_2^+ \to T_1^+ \to T_2^-$ in dimension $n = 2$.)
    - **Lean counterexample & corrected formalization**: `Papers.arxiv_2204_11529.erratum_lemma7_cycle_length_ne_n` (`Papers/arxiv_2204_11529/UniquenessGlobal.lean`) verifies on the unilateral two-size lattice tiling `standardPythagoreanTiling 2 1 2` ($n = 2$, $p = 1$, $q = 2$) that for every vertex $u \in \mathrm{Fin}\,2 \times \mathrm{Bool}$, `nuStep^[2] u ≠ u` and `nuStep^[4] u = u` (with no $0 < k < 4$ fixing $u$). The general corrected $2n$-cycle theorem is proved in `Papers.arxiv_2204_11529.lemma7_nu_cycle`.
@@ -20,14 +22,14 @@ Single-size exclusion at the start of Section 4 (`exists_both_sizes_of_unilatera
 - **Title**: *Filling space with hypercubes of two sizes -- The pythagorean tiling in higher dimensions*
 - **Author(s)**: Jakob Führer
 - **Copyright**: Copyright © 2022 Jakob Führer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.11529 (`arXiv:2204.11529`); DOI: `10.1112/mtk.12152`
+- **Source**: https://arxiv.org/abs/2204.11529v2 (`arXiv:2204.11529v2`); DOI: `10.1112/mtk.12152`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Conditional Hypotheses
 
-All definitions, lemmas, propositions, theorems, and remarks of `arXiv:2204.11529` are formalized in Lean 4 on canonical Euclidean hypercube tiling, signed-permutation symmetry group $B'_n$, and matrix lattice fundamental-domain carriers (`PaperLib/Geometry/HypercubeTiling/Basic.lean`):
+All definitions, lemmas, propositions, theorems, and remarks of `arXiv:2204.11529v2` are formalized in Lean 4 on canonical Euclidean hypercube tiling, signed-permutation symmetry group $B'_n$, and matrix lattice fundamental-domain carriers (`PaperLib/Geometry/HypercubeTiling/Basic.lean`):
 
 - **Formalized results**:
   - **Shared constructions** (`Defs.lean`): negacyclic shift matrix, Pythagorean lattice matrix $A$, fundamental domain $C$, and standard Pythagorean tiling.

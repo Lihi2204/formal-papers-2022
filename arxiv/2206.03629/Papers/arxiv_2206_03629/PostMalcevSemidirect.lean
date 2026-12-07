@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_03629.Defs
 # $A$-Module Malcev Algebras, Weighted Semidirect Products, and Weighted $\mathcal{O}$-Operators
 
 Formalization under standard Lean axioms of Section 4.1 of Harrathi, Mabrouk, Ncib, and
-Silvestrov (`arXiv:2206.03629`):
+Silvestrov (`arXiv:2206.03629v1`):
 
 - **Weighted semidirect products of $A$-module Malcev algebras**:
   `MalcevSemidirect.satisfiesSagle_iff`, `MalcevSemidirect.semidirectMalcevRing`,
@@ -40,19 +40,19 @@ Silvestrov (`arXiv:2206.03629`):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.1, Proposition 4.1 (`\eqref{semidirectproductMalcev}`) —
+  - Section 4.1, Proposition 4.1 (Eq. (4.4)) —
     `MalcevSemidirect.satisfiesSagle_iff`, `MalcevSemidirect.semidirectMalcevRing`,
     `MalcevSemidirect.semidirectWeightedMalcevRing`,
     `isMalcevModuleAlgebra_iff_semidirect_malcevRing`
   - Section 4.1, Example 4.1 — `adRep_isMalcevModuleAlgebra`
-  - Section 4.1, Proposition 4.2 (`\label{repalt=repmalc}`) —
+  - Section 4.1, Proposition 4.2 —
     `altSubRep`, `IsAltBimoduleAlgebra.isMalcevModuleAlgebra_sub`
-  - Section 4.1, Example 4.2 (`\label{exam-wrb}`) — `isMalcevRotaBaxterOp_zero_iff_isMalcevOOp` (in
-    `Papers.«arxiv-2206.03629».MalcevYBE.Basic`), `isWeightedMalcevOOp_neg_one_adRep_id`,
+  - Section 4.1, Example 4.2 — `isMalcevRotaBaxterOp_zero_iff_isMalcevOOp` (in
+    `Papers.arxiv_2206_03629.MalcevYBE.Basic`), `isWeightedMalcevOOp_neg_one_adRep_id`,
     `isWeightedMalcevOOp_neg_one_of_idem_hom`, `IsWeightedMalcevOOp.smul`,
     `IsMalcevRotaBaxterOp.neg_wt_sub`
   - Section 4.1, Proposition 4.3 — `graphSubmodule`, `isWeightedMalcevOOp_iff_graph_closed`
-  - Section 4.1, Corollary 4.1 (`\label{cor:induced-malc}`) — `InducedMalcev`
+  - Section 4.1, Corollary 4.1 — `InducedMalcev`
   - Section 4.1, Proposition 4.4 — `WeightedMalcevOOpHom.inducedMalcevHom`,
     `WeightedMalcevOOpEquiv.inducedMalcevEquiv`
   - Section 4.1, Proposition 4.5 — `isWeightedMalcevOOp_iff_semidirectNijenhuisMap`
@@ -64,7 +64,7 @@ Silvestrov (`arXiv:2206.03629`):
   and `isWeightedMalcevOOp_iff_semidirectNijenhuisMap` uses `MalcevSemidirect ρ (-wt)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03629
 
@@ -302,7 +302,7 @@ namespace MalcevSemidirect
 
 /-- Characteristic-free `MalcevRing` structure on the unweighted semidirect product
 `MalcevSemidirect ρ 1` for any `A`-module Malcev algebra `(V, ρ)`. -/
-@[instance_reducible] def semidirectMalcevRing (hρ : IsMalcevModuleAlgebra R ρ) :
+@[expose, instance_reducible] def semidirectMalcevRing (hρ : IsMalcevModuleAlgebra R ρ) :
     MalcevRing (MalcevSemidirect ρ (1 : R)) where
   add_lie := add_lie
   lie_add := lie_add
@@ -319,14 +319,14 @@ namespace MalcevSemidirect
 
 /-- Characteristic-free `MalcevAlgebra R` structure on `MalcevSemidirect ρ 1` associated to
 `semidirectMalcevRing hρ`. -/
-@[instance_reducible] def semidirectMalcevAlgebra (hρ : IsMalcevModuleAlgebra R ρ) :
+@[expose, instance_reducible] def semidirectMalcevAlgebra (hρ : IsMalcevModuleAlgebra R ρ) :
     @MalcevAlgebra R (MalcevSemidirect ρ (1 : R)) _ (semidirectMalcevRing hρ) :=
   let _ := semidirectMalcevRing hρ
   { toModule := instModule, smul_lie := smul_lie, lie_smul := lie_smul }
 
 /-- Canonical `R`-linear equivalence identifying `MalcevSemidirect (scaledRep wt ρ) 1` with the
 `wt`-weighted semidirect product `MalcevSemidirect ρ wt`. -/
-def scaleEquiv (wt : R) (ρ : A →ₗ[R] Module.End R V) :
+@[expose] def scaleEquiv (wt : R) (ρ : A →ₗ[R] Module.End R V) :
     MalcevSemidirect (scaledRep wt ρ) (1 : R) ≃ₗ[R] MalcevSemidirect ρ wt where
   toFun p := ⟨p.fst, p.snd.toMalcev⟩
   invFun p := ⟨p.fst, ScaledMalcev.of wt p.snd⟩
@@ -369,7 +369,8 @@ theorem satisfiesSagle_weighted_of_sagle (wt : R) (hA : SatisfiesSagle A) (hV : 
 
 /-- Characteristic-free `MalcevRing` structure on the `wt`-weighted semidirect product
 `MalcevSemidirect ρ wt` for any `A`-module Malcev algebra `(V, ρ)`. -/
-@[instance_reducible] def semidirectWeightedMalcevRing (wt : R) (hρ : IsMalcevModuleAlgebra R ρ) :
+@[expose, instance_reducible]
+def semidirectWeightedMalcevRing (wt : R) (hρ : IsMalcevModuleAlgebra R ρ) :
     MalcevRing (MalcevSemidirect ρ wt) where
   add_lie := add_lie
   lie_add := lie_add
@@ -384,7 +385,7 @@ theorem satisfiesSagle_weighted_of_sagle (wt : R) (hA : SatisfiesSagle A) (hV : 
 
 /-- Characteristic-free `MalcevAlgebra R` structure on the `wt`-weighted semidirect product
 `MalcevSemidirect ρ wt`. -/
-@[instance_reducible] def semidirectWeightedMalcevAlgebra (wt : R)
+@[expose, instance_reducible] def semidirectWeightedMalcevAlgebra (wt : R)
     (hρ : IsMalcevModuleAlgebra R ρ) :
     @MalcevAlgebra R (MalcevSemidirect ρ wt) _ (semidirectWeightedMalcevRing wt hρ) :=
   let _ := semidirectWeightedMalcevRing wt hρ
@@ -526,7 +527,7 @@ variable [NonUnitalNonAssocRing V] [Module R V]
 
 /-- Linear map `(l - r)` transported from an alternative bimodule `(l, r)` on `V` to an action of
 `AltMalcev A` on `AltMalcev V`. -/
-def altSubRep (l r : A →ₗ[R] Module.End R V) :
+@[expose] def altSubRep (l r : A →ₗ[R] Module.End R V) :
     AltMalcev A →ₗ[R] Module.End R (AltMalcev V) where
   toFun x :=
     ⟨⟨fun a ↦ AltMalcev.of (l x.toRing a.toRing - r x.toRing a.toRing),
@@ -729,7 +730,7 @@ theorem IsWeightedMalcevOOp.neg_wt_sub {wt : R} {P : A →ₗ[R] A}
 
 /-- The graph submodule `{⟨T a, a⟩ | a : V}` inside the `wt`-weighted semidirect product
 `MalcevSemidirect ρ wt`. -/
-def graphSubmodule (ρ : A →ₗ[R] Module.End R V) (wt : R) (T : V →ₗ[R] A) :
+@[expose] def graphSubmodule (ρ : A →ₗ[R] Module.End R V) (wt : R) (T : V →ₗ[R] A) :
     Submodule R (MalcevSemidirect ρ wt) where
   carrier := {p | p.fst = T p.snd}
   zero_mem' := by simp
@@ -796,7 +797,7 @@ theorem exists_weightedOOp_unweighted_graph_not_closed_octonion :
 
 /-- Induced Malcev algebra carrier on `V` associated to a `wt`-weighted $\mathcal{O}$-operator
 `T : V →ₗ[R] A` with respect to `(V, ρ)`. -/
-def InducedMalcev {ρ : A →ₗ[R] Module.End R V} (wt : R)
+@[expose] def InducedMalcev {ρ : A →ₗ[R] Module.End R V} (wt : R)
     (T : V →ₗ[R] A) (_hρ : IsMalcevModuleAlgebra R ρ)
     (_hT : IsWeightedMalcevOOp ρ wt T) : Type _ := V
 
@@ -808,10 +809,10 @@ variable {ρ : A →ₗ[R] Module.End R V} {wt : R} {T : V →ₗ[R] A}
 variable {hρ : IsMalcevModuleAlgebra R ρ} {hT : IsWeightedMalcevOOp ρ wt T}
 
 /-- Wraps an element of `V` into `InducedMalcev wt T hρ hT`. -/
-def of (a : V) : InducedMalcev wt T hρ hT := a
+@[expose] def of (a : V) : InducedMalcev wt T hρ hT := a
 
 /-- Extracts the underlying element of `V` from `InducedMalcev wt T hρ hT`. -/
-def toMod (a : InducedMalcev wt T hρ hT) : V := a
+@[expose] def toMod (a : InducedMalcev wt T hρ hT) : V := a
 
 @[simp] theorem toMod_of (a : V) : toMod (of a : InducedMalcev wt T hρ hT) = a := rfl
 @[simp] theorem of_toMod (a : InducedMalcev wt T hρ hT) : of (toMod a) = a := rfl
@@ -896,7 +897,7 @@ instance instMalcevAlgebra : MalcevAlgebra R (InducedMalcev wt T hρ hT) where
     simp only [map_smul, toGraph_map_lie, MalcevSemidirect.lie_smul]
 
 /-- `T` lifts to a Malcev algebra homomorphism `InducedMalcev wt T hρ hT → A`. -/
-def toTargetHom : MalcevHom R (InducedMalcev wt T hρ hT) A where
+@[expose] def toTargetHom : MalcevHom R (InducedMalcev wt T hρ hT) A where
   toFun a := T a.toMod
   map_add' _ _ := by simp
   map_smul' _ _ := by simp
@@ -919,7 +920,7 @@ variable {hT : IsWeightedMalcevOOp ρ wt T} {hT' : IsWeightedMalcevOOp ρ' wt T'
 
 /-- A homomorphism `f : WeightedMalcevOOpHom ρ T ρ' T'` induces a Malcev algebra homomorphism
 between the induced Malcev algebras `InducedMalcev wt T hρ hT → InducedMalcev wt T' hρ' hT'`. -/
-def WeightedMalcevOOpHom.inducedMalcevHom (f : WeightedMalcevOOpHom ρ T ρ' T') :
+@[expose] def WeightedMalcevOOpHom.inducedMalcevHom (f : WeightedMalcevOOpHom ρ T ρ' T') :
     MalcevHom R (InducedMalcev wt T hρ hT) (InducedMalcev wt T' hρ' hT') where
   toFun a := InducedMalcev.of (f.modHom a.toMod)
   map_add' _ _ := by simp
@@ -935,7 +936,7 @@ def WeightedMalcevOOpHom.inducedMalcevHom (f : WeightedMalcevOOpHom ρ T ρ' T')
 
 /-- An isomorphism `e : WeightedMalcevOOpEquiv ρ T ρ' T'` induces a Malcev algebra equivalence
 between `InducedMalcev wt T hρ hT` and `InducedMalcev wt T' hρ' hT'`. -/
-def WeightedMalcevOOpEquiv.inducedMalcevEquiv (e : WeightedMalcevOOpEquiv ρ T ρ' T') :
+@[expose] def WeightedMalcevOOpEquiv.inducedMalcevEquiv (e : WeightedMalcevOOpEquiv ρ T ρ' T') :
     MalcevEquiv R (InducedMalcev wt T hρ hT) (InducedMalcev wt T' hρ' hT') where
   toFun a := InducedMalcev.of (e.modEquiv a.toMod)
   invFun b := InducedMalcev.of (e.modEquiv.symm b.toMod)

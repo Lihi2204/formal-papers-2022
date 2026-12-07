@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Weiqi Zhang, Philip A. Tominac, Victor M.
    Zavala, "Pricing and Remunerating Electricity Storage Flexibility Using Virtual Links",
-   arXiv:2204.07281 (v1), https://arxiv.org/abs/2204.07281. Original paper copyright (c) 2022
+   arXiv:2204.07281 (v3), https://arxiv.org/abs/2204.07281. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 4.1 (`3-time, single-node system`, `main_v4.tex:448-509`, Equation
 `(4.24)`, Tables 1 and 2) of Weiqi Zhang, Philip A. Tominac, and Victor M. Zavala, *Pricing and
-Remunerating Electricity Storage Flexibility Using Virtual Links* (`arXiv:2204.07281v1`), together
+Remunerating Electricity Storage Flexibility Using Virtual Links* (`arXiv:2204.07281v3`), together
 with genuine-carrier boundary counterexamples supporting `README.md#formalization-notes`.
 
 ## Main declarations

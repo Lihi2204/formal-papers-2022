@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Salez, "Universality of cutoff for
-   exclusion with reservoirs", arXiv:2201.03463 (v1), https://arxiv.org/abs/2201.03463, DOI:
+   exclusion with reservoirs", arXiv:2201.03463 (v2), https://arxiv.org/abs/2201.03463, DOI:
    https://doi.org/10.1214/22-aop1600. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2201_03463.SegmentSpectrum
 Formalizes the sequence-level cutoff characterizations and delocalization theorems of Section 1.2
 (`\label{co:cutoff}`, `\label{co:smooth}`, `\label{co:metrics}`) and Section 3.3
 (`\label{sec:coro}`) of Justin Salez, *Universality of cutoff for exclusion with reservoirs*
-(`arXiv:2201.03463v1`, `draft.tex`, lines 286–351 and 706–756):
+(`arXiv:2201.03463v2`, `draft.tex`, lines 286–351 and 706–756):
 
 1. **Discrepancy profile initial values, strict unit upper bound, and antitonicity**:
    - `exclMaxTvDist_zero`: exact initial worst-case total-variation distance
@@ -80,7 +80,7 @@ Formalizes the sequence-level cutoff characterizations and delocalization theore
 
 ## Source correspondence
 
-- `draft.tex` (`arXiv:2201.03463v1`):
+- `draft.tex` (`arXiv:2201.03463v2`):
   - Sections 1.2 & 3.3 (`lines 289–302, 706–712`, Corollary 4 `\label{co:cutoff}`,
     `\label{def:cutoff}`, `\label{def:product}`):
     `tendsto_spectralParam_mul_exclMixTime_iff`, `exclCutoff_iff_product_condition_quarter`,
@@ -104,7 +104,7 @@ Formalizes the sequence-level cutoff characterizations and delocalization theore
 
 ## Formalization notes
 
-- `draft.tex` (`arXiv:2201.03463v1`, Section 1.2, `lines 322–332`,
+- `draft.tex` (`arXiv:2201.03463v2`, Section 1.2, `lines 322–332`,
   Corollary 7 `\label{co:smooth}`): the asymptotic delocalization statement leaves the diverging
   size condition `|V_n| → ∞` implicit; on the constant 2-vertex open segment `G_n = openSegment1D 2`
   one has exact balance `⟨ψ_n, 1⟩² = |V_n| = 2` (`isPerronDelocalized_const_openSegment1D_two`) yet

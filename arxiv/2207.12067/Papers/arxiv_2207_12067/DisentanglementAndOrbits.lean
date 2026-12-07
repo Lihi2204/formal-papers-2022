@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamza Keurti, Hsiao-Ru Pan, Michel
    Besserve, Benjamin F. Grewe, Bernhard Schölkopf, "Homomorphism Autoencoder -- Learning Group
-   Structured Representations from Observed Transitions", arXiv:2207.12067 (v1),
-   https://arxiv.org/abs/2207.12067v1. Original paper copyright (c) 2022 the author(s), licensed
+   Structured Representations from Observed Transitions", arXiv:2207.12067 (v3),
+   https://arxiv.org/abs/2207.12067v3. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,13 +29,13 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Disentanglement, Orbit Separation, and $\mathrm{SO}(3)$ Conjugation (`arXiv:2207.12067v1`)
+# Disentanglement, Orbit Separation, and $\mathrm{SO}(3)$ Conjugation (`arXiv:2207.12067v3`)
 
 This module formalizes the disentanglement constraints, multi-object orbit quotient separation,
 and three-dimensional rotation conjugation representation from Sections 5 and 6 of Hamza Keurti,
 Hsiao-Ru Pan, Michel Besserve, Benjamin F. Grewe, and Bernhard Schölkopf, *"Homomorphism
 Autoencoder -- Learning Group Structured Representations from Observed Transitions"*
-(`arXiv:2207.12067v1`):
+(`arXiv:2207.12067v3`):
 
 1. **Strong block-diagonal exponential constraint (Section 5.1, Eq. (4))**:
    Given block dimensions `d : Fin n → ℕ` and Lie-algebra blocks `ϕ i : Matrix (Fin (d i))

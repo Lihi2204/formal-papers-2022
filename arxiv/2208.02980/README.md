@@ -1,5 +1,7 @@
 # A Fock Space Approach to the Theory of Strictly Positive Kernels (`arXiv:2208.02980v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michio Seto, *An unbounded approach to the theory of kernel functions*
 (arXiv metadata title: *A Fock space approach to the theory of strictly positive kernels*,
 `arXiv:2208.02980v2`, revising `v1`), proved under standard Lean axioms (`propext`,

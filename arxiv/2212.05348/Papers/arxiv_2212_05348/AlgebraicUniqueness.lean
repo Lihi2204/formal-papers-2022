@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Veliz-Cuba, Vanessa Newsome-Slade,
    Elena S. Dimitrova, "A unified approach to reverse engineering and data selection for unique
-   network identification", arXiv:2212.05348 (v1), https://arxiv.org/abs/2212.05348, DOI:
+   network identification", arXiv:2212.05348 (v2), https://arxiv.org/abs/2212.05348, DOI:
    https://doi.org/10.1137/22m1540570. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalization of the signed and unsigned candidate monomial families $\mathcal{M
 $\mathcal{M}(V)$, the Type 1 / Type 2 / Type 3a / Type 3b classification, conjugate-pair
 inconsistency for signed pseudomonomial and extended ideals, the characteristic-$2$ counterexample,
 and the algebraic sufficient conditions for unique signed and unsigned min-sets from Section 3.3 of
-`arXiv:2212.05348v1` (`main.tex`, lines 495–578).
+`arXiv:2212.05348v2` (`main.tex`, lines 495–578).
 
 ## Main declarations
 
@@ -110,7 +110,7 @@ and the algebraic sufficient conditions for unique signed and unsigned min-sets 
 
 ## Formalization Notes
 
-In  (`main.tex:510–517`, `arXiv:2212.05348v1`), the statement is
+In  (`main.tex:510–517`, `arXiv:2212.05348v2`), the statement is
 given over an arbitrary field $\mathbb{F}$ while the proof computes $(x_k + 1) - (x_k - 1)$ in
 $\mathbb{F}_3$; in characteristic $2$, $x_k - 1 = x_k + 1$, so a unate dataset can satisfy
 $x_k - 1 \in I^{\mathrm{sgn}}$ and $x_k + 1 \in I^{\mathrm{sgn}}$ simultaneously

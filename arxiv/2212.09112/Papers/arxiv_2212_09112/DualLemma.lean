@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yury A. Neretin, "On the Dotsenko-Fateev
-   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v1),
+   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v2),
    https://arxiv.org/abs/2212.09112, DOI: https://doi.org/10.1007/s11139-023-00804-3. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Papers.arxiv_2212_09112.Jacobians
 # Neretin's Dual Complex Selberg Lemma
 
 This module proves Neretin's Dual Lemma from
-`arXiv:2212.09112v1`, establishing sharp integrability, non-integrability on colliding nodes, the
+`arXiv:2212.09112v2`, establishing sharp integrability, non-integrability on colliding nodes, the
 exact `ENNReal` norm integral, the closed-form Gamma-quotient evaluation for all `n : ℕ`, and
 concrete nonzero-spin evaluation and sharpness witnesses.
 
@@ -50,7 +50,7 @@ concrete nonzero-spin evaluation and sharpness witnesses.
 ## Source correspondence
 
 - Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its
-  extensions*, `arXiv:2212.09112v1`: Lemma `\label{l:dual}` and Eq. `\label{eq:int-dual}`.
+  extensions*, `arXiv:2212.09112v2`: Lemma `\label{l:dual}` and Eq. `\label{eq:int-dual}`.
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Charpenay, Maël le Treust, Aline
    Roumy, "Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information",
-   arXiv:2211.03649 (v1), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
+   arXiv:2211.03649 (v2), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Full-Support Analytic Optimal Rate Formula
 
-Section 4 (full-support refinement) of Charpenay–le Treust–Roumy (`arXiv:2211.03649v1`): when
+Section 4 (full-support refinement) of Charpenay–le Treust–Roumy (`arXiv:2211.03649v2`): when
 $P_{X, Y}$ has full support on $\mathcal{X} \times \mathcal{Y}$, every auxiliary graph $G^f_z$ is a
 complete multipartite pullback along $x \mapsto j(x, z) = (f(x, y'))_{y' \in g^{-1}(z)}$, and the
 optimal rate equals the conditional entropy $R^* = H_2(j(X, g(Y)) \mid g(Y))$.
@@ -37,7 +37,7 @@ optimal rate equals the conditional entropy $R^* = H_2(j(X, g(Y)) \mid g(Y))$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2211.03649v1`), Section 4:
+Corresponds to `main.tex` (`arXiv:2211.03649v2`), Section 4:
 - `\label{cor:fullsupp}`: `fullSupportWord`, `fullSupportCode`,
   `auxGraph_eq_comap_top_of_fullSupport`, `auxGraph_isCompleteMultipartite_of_fullSupport`,
   `optimalRate_of_fullSupport_eq_sum`, `optimalRate_of_fullSupport`.

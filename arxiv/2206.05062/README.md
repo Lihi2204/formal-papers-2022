@@ -1,20 +1,22 @@
-# Distinct Partitions and Some $q$-Binomial Summation Identities (`arXiv:2206.05062v1`)
+# Distinct Partitions and Some $q$-Binomial Summation Identities (`arXiv:2206.05062v4`)
 
-Lean 4 formalization of M. J. Kronenburg, *Distinct Partitions and Some q-Binomial Summation Identities* (`arXiv:2206.05062v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of M. J. Kronenburg, *Distinct Partitions and Some q-Binomial Summation Identities* (`arXiv:2206.05062v4`).
 
 ## Source & Attribution
 
 - **Title**: *Distinct Partitions and Some q-Binomial Summation Identities*
 - **Author(s)**: M. J. Kronenburg
 - **Copyright**: Copyright © 2022 M. J. Kronenburg (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.05062 (`arXiv:2206.05062v1`); arXiv math.GM (2022)
+- **Source**: https://arxiv.org/abs/2206.05062 (`arXiv:2206.05062v4`); arXiv math.GM (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, identity, and theorem in `arXiv:2206.05062v1` (Sections 1–4) is formalized inside `namespace Papers.arxiv_2206_05062` on canonical `Nat.Partition`, `QAnalogue.qBinom` / `polyQBinom`, `PowerSeries`, and `Polynomial` carriers, and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every definition, identity, and theorem in `arXiv:2206.05062v4` (Sections 1–4) is formalized inside `namespace Papers.arxiv_2206_05062` on canonical `Nat.Partition`, `QAnalogue.qBinom` / `polyQBinom`, `PowerSeries`, and `Polynomial` carriers, and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
 
@@ -26,7 +28,7 @@ Every definition, identity, and theorem in `arXiv:2206.05062v1` (Sections 1–4)
 | `Papers/arxiv-2206.05062/QBinomialIdentities.lean` | Polynomial coefficient extraction and all Section 4 $q$-binomial identities (Theorems 4.1–4.8 and Eqs. (1.1)–(1.11), (4.40)–(4.45)). |
 | `Papers/arxiv-2206.05062/BinomialSpecializations.lean` | Triangular sign-parity rules (Eqs. (4.46)–(4.47)), Merca Corollaries 2.4 and 3.4 (Eqs. (4.48)–(4.49)), and all 23 $q = 1$ combinatorial identities (Eqs. (1.12)–(1.34)). |
 
-## Correspondence with `arXiv:2206.05062v1`
+## Correspondence with `arXiv:2206.05062v4`
 
 - **Definitions & Section 2 (`Defs.lean`)**:
   - $P(n), Q(n), P(n, m), Q(n, m), P(n, m, p), P^*(n, m, p), Q(n, m, p), Q^*(n, m, p), P_{\mathrm{most}}(n, p), Q_{\mathrm{most}}(n, p)$: `partCount`, `distinctPartCount`, `exactPartCount`, `exactDistinctPartCount`, `boundedExactPartCount`, `boundedAtMostPartCount`, `boundedExactDistinctPartCount`, `boundedAtMostDistinctPartCount`, `maxPartCount`, `maxDistinctPartCount`.

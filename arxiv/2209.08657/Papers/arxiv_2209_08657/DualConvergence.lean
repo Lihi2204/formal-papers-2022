@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -10,7 +10,7 @@ See README.md. -/
 public import Papers.arxiv_2209_08657.DiscreteRegenerative
 public import Papers.arxiv_2209_08657.DualConcentration
 public import Papers.arxiv_2209_08657.DualConcentrationUniform
-public import Papers.arxiv_2209_08657.TailIntegrals
+import Papers.arxiv_2209_08657.TailIntegrals
 public import TauCeti.Probability.Distributions.Uniform.Basic
 public import TauCeti.Probability.Independence.InfinitePi
 
@@ -24,7 +24,7 @@ Proof of the Regenerative Dual Convergence Theorem (`dual_convergence_regenerati
 1.2 / 3.7), the i.i.d. Online Linear Programming specialization (`IsIIDOLP`,
 `IsIIDOLP.to_isRegenerativeOLP`, `dual_convergence_iid`, Theorem 3.3), and 2-dimensional
 non-vacuity witnesses (`exists_isIIDOLP_dimTwo`, `exists_isRegenerativeOLP_dimTwo`) for Owen Shen,
-*Online Regenerative Learning* (`arXiv:2209.08657v1`), under standard Lean axioms.
+*Online Regenerative Learning* (`arXiv:2209.08657v2`), under standard Lean axioms.
 
 ## Main declarations
 - Regenerative convergence: `dual_convergence_regenerative`.
@@ -35,10 +35,10 @@ non-vacuity witnesses (`exists_isIIDOLP_dimTwo`, `exists_isRegenerativeOLP_dimTw
 - Non-vacuity witnesses: `exists_isIIDOLP_dimTwo`, `exists_isRegenerativeOLP_dimTwo`.
 
 ## Source correspondence
-Anchored to `main.tex` (`arXiv:2209.08657v1`):
+Anchored to `main.tex` (`arXiv:2209.08657v2`):
 - Dual Convergence Theorem for Regenerative Processes (L219–229, L475–485, L564–573, L1435–1487):
   `dual_convergence_regenerative`.
-- I.I.D. OLP Assumptions 3.1–3.2 (L397–419) and Dual Convergence Theorem `\ref{thm:conv}`
+- I.I.D. OLP Assumptions 3.1–3.2 (L397–419) and Dual Convergence Theorem 3.3
   (L422–430): `IsIIDOLP`, `IsIIDOLP.to_isRegenerativeOLP`, `dual_convergence_iid`.
 -/
 
@@ -363,13 +363,329 @@ theorem dual_convergence_regenerative {d_under rbar abar lamMin lamDens muDens :
           mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.sqrt_nonneg S)
   exact ⟨hL2_C, hL1⟩
 
+private lemma setIntegral_Ioc_split_exp_le_dc {f : ℝ → ℝ} {M u₀ B r : ℝ}
+    (hM : 0 ≤ M) (hu₀ : 0 ≤ u₀) (hB : 0 ≤ B) (hr : 0 < r) (hf : Measurable f)
+    (h0 : ∀ u ∈ Ioc 0 M, 0 ≤ f u) (h1 : ∀ u ∈ Ioc 0 M, f u ≤ 1)
+    (hdom : ∀ u ∈ Ioc u₀ M, f u ≤ B * Real.exp (-r * u)) :
+    ∫ u in Ioc 0 M, f u ≤ u₀ + B * Real.exp (-r * u₀) / r := by
+  by_cases hMu : M ≤ u₀
+  · have hleft : ∫ u in Ioc 0 M, f u ≤ M := by
+      have hint := integrableOn_Ioc_zero_bound hf h0 h1
+      calc ∫ u in Ioc 0 M, f u ≤ ∫ _ in Ioc 0 M, (1 : ℝ) :=
+            setIntegral_mono_on hint (integrableOn_const (hs := measure_Ioc_lt_top.ne))
+              measurableSet_Ioc h1
+        _ = M := by
+            rw [setIntegral_const, Measure.real, Real.volume_Ioc,
+              ENNReal.toReal_ofReal (sub_nonneg.mpr hM), smul_eq_mul, sub_zero, mul_one]
+    exact hleft.trans (le_add_of_le_of_nonneg hMu (by positivity))
+  · push Not at hMu
+    have hint := integrableOn_Ioc_zero_bound hf h0 h1
+    rw [(Ioc_union_Ioc_eq_Ioc hu₀ hMu.le).symm, setIntegral_union
+      (disjoint_left.mpr fun (_ : ℝ) (hx : _ ∈ Ioc 0 u₀) (hy : _ ∈ Ioc u₀ M) ↦
+        (hx.2.trans_lt hy.1).false) measurableSet_Ioc
+      (hint.mono_set (Ioc_subset_Ioc_right hMu.le)) (hint.mono_set (Ioc_subset_Ioc_left hu₀))]
+    have hleft : ∫ u in Ioc 0 u₀, f u ≤ u₀ := by
+      have h0' : ∀ u ∈ Ioc 0 u₀, 0 ≤ f u := fun u hu ↦ h0 u ⟨hu.1, hu.2.trans hMu.le⟩
+      have h1' : ∀ u ∈ Ioc 0 u₀, f u ≤ 1 := fun u hu ↦ h1 u ⟨hu.1, hu.2.trans hMu.le⟩
+      calc ∫ u in Ioc 0 u₀, f u ≤ ∫ _ in Ioc 0 u₀, (1 : ℝ) :=
+            setIntegral_mono_on (integrableOn_Ioc_zero_bound hf h0' h1')
+              (integrableOn_const (hs := measure_Ioc_lt_top.ne)) measurableSet_Ioc h1'
+        _ = u₀ := by
+            rw [setIntegral_const, Measure.real, Real.volume_Ioc,
+              ENNReal.toReal_ofReal (sub_nonneg.mpr hu₀), smul_eq_mul, sub_zero, mul_one]
+    have hderiv : ∀ x ∈ Ici u₀,
+        HasDerivAt (fun y : ℝ ↦ -Real.exp (-r * y) / r) (Real.exp (-r * x)) x := fun x _ ↦
+      (((hasDerivAt_id x).const_mul (-r)).exp.neg.div_const r).congr_deriv (by simp [hr.ne'])
+    have htend : Tendsto (fun y : ℝ ↦ -Real.exp (-r * y) / r) atTop (𝓝 0) := by
+      simpa using (Real.tendsto_exp_atBot.comp
+        (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hr))).neg.div_const r
+    have heval : ∫ x in Ioi u₀, Real.exp (-r * x) = Real.exp (-r * u₀) / r := by
+      rw [integral_Ioi_of_hasDerivAt_of_nonneg' hderiv (fun _ _ ↦ (Real.exp_pos _).le) htend]; ring
+    have hg_int : IntegrableOn (fun u ↦ B * Real.exp (-r * u)) (Ioi u₀) :=
+      (exp_neg_integrableOn_Ioi u₀ hr).const_mul B
+    have hright : ∫ u in Ioc u₀ M, f u ≤ B * Real.exp (-r * u₀) / r := calc
+      ∫ u in Ioc u₀ M, f u ≤ ∫ u in Ioc u₀ M, B * Real.exp (-r * u) :=
+        setIntegral_mono_on (hint.mono_set (Ioc_subset_Ioc_left hu₀))
+          (hg_int.mono_set Ioc_subset_Ioi_self) measurableSet_Ioc hdom
+      _ ≤ ∫ u in Ioi u₀, B * Real.exp (-r * u) :=
+        setIntegral_mono_set hg_int (Eventually.of_forall fun _ ↦ by positivity)
+          Ioc_subset_Ioi_self.eventuallySubset
+      _ = B * Real.exp (-r * u₀) / r := by rw [integral_const_mul, heval, mul_div_assoc]
+    exact add_le_add hleft hright
+
+/-- **1-Dimensional Regenerative Dual Convergence Theorem**: for `m = 1` and `n ≥ 3`,
+under standing assumptions 1*–3* (`IsRegenerativeOLP`), there exists `C > 0` depending only on
+`(d_under, rbar, abar, lamMin, lamDens, muDens, T)` such that
+`E[‖p_n* - p*‖₂²] ≤ C log (log n) / n` and `E[‖p_n* - p*‖₂] ≤ C √(log (log n) / n)`. -/
+theorem dual_convergence_regenerative_one {d_under rbar abar lamMin lamDens muDens : ℝ} {T : ℕ}
+    (hd_under : 0 < d_under) (hrbar : 0 < rbar) (habar : 0 < abar) (hlamMin : 0 < lamMin)
+    (hlamDens : 0 < lamDens) (hmuDens : 0 < muDens) (hT : 1 ≤ T) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {d_bar : ℝ} {n : ℕ}, 3 ≤ n →
+        ∀ {Ω : Type u} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+          (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin 1) × ℝ) T)
+          (d pStar : EuclideanSpace ℝ (Fin 1)),
+          IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens →
+          (∫ ω, ‖olpDualOptSelector d d_under rbar
+              (fun j : Fin n ↦ (P.value j.1 ω).1)
+              (fun j : Fin n ↦ (P.value j.1 ω).2) - pStar‖ ^ 2 ∂μ ≤
+            C * (Real.log (Real.log n) / (n : ℝ))) ∧
+          (∫ ω, ‖olpDualOptSelector d d_under rbar
+              (fun j : Fin n ↦ (P.value j.1 ω).1)
+              (fun j : Fin n ↦ (P.value j.1 ω).2) - pStar‖ ∂μ ≤
+            C * Real.sqrt (Real.log (Real.log n) / (n : ℝ))) := by
+  let κ : ℝ := (2 * abar + 1 +
+    Real.sqrt ((2 * abar + 1) ^ 2 + lamDens * lamMin / 8)) / (lamDens * lamMin / 16)
+  have hlamP : 0 < lamDens * lamMin / 16 := div_pos (mul_pos hlamDens hlamMin) (by norm_num)
+  have hκ_pos : 0 < κ := by dsimp only [κ]; positivity
+  have hT_pos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
+  let B : ℝ := 2 * (rbar / d_under)
+  have hB_pos : 0 < B := by dsimp only [B]; positivity
+  let M_lim : ℝ := B ^ 2
+  have hM_nn : 0 ≤ M_lim := sq_nonneg B
+  let c₁ : ℝ := 1 / (4 * κ ^ 2 * abar ^ 2 * (T : ℝ) ^ 2)
+  let c₂ : ℝ := 1 / (κ ^ 2 * (T : ℝ) ^ 2)
+  let A : ℝ := 2 * Real.exp 2
+  have hc₁ : 0 < c₁ := by dsimp only [c₁]; positivity
+  have hc₂ : 0 < c₂ := by dsimp only [c₂]; positivity
+  have hA : 1 ≤ A := by linarith [Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 2)]
+  let K₁ : ℝ := dualConcDepthCoeff d_under rbar lamDens lamMin muDens abar
+  have hK₁ : 1 ≤ K₁ :=
+    (by norm_num : (1 : ℝ) ≤ 4).trans (four_le_dualConcDepthCoeff hlamDens hlamMin hmuDens.le)
+  let K₂ : ℝ := max κ 1
+  have hK₂ : 1 ≤ K₂ := le_max_right κ 1
+  have hlog3_gt1 : 1 < Real.log 3 := by
+    have hexp1 : Real.exp 1 < (3 : ℝ) := by linarith [Real.exp_one_lt_d9]
+    simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos 1) hexp1
+  have hll3_pos : 0 < Real.log (Real.log 3) := Real.log_pos hlog3_gt1
+  let L₂ : ℝ := 1 + Real.log (K₂ * Real.sqrt (c₂ / 2) + 1)
+  have hL₂_ge1 : 1 ≤ L₂ := by
+    dsimp only [L₂]
+    linarith [Real.log_nonneg (le_add_of_nonneg_left (by positivity) :
+      (1 : ℝ) ≤ K₂ * Real.sqrt (c₂ / 2) + 1)]
+  let C_t1 : ℝ := A / (c₁ * Real.log (Real.log 3))
+  let C_t2 : ℝ := max (20 * M_lim / Real.log (Real.log 3))
+    (2 / c₂ + A * K₁ * (L₂ + 1) / c₂)
+  let C_sq : ℝ := C_t1 + C_t2
+  have hC_sq_pos : 0 < C_sq := by
+    have h1 : 0 < C_t1 := by dsimp only [C_t1]; positivity
+    have h2 : 0 < C_t2 := lt_of_lt_of_le (by positivity) (le_max_right _ _)
+    exact add_pos h1 h2
+  let C : ℝ := max C_sq (Real.sqrt C_sq)
+  have hC_pos : 0 < C := lt_of_lt_of_le hC_sq_pos (le_max_left _ _)
+  refine ⟨C, hC_pos, fun {d_bar n} hn {Ω} _ {μ} _ P d pStar hOLP ↦ ?_⟩
+  have hn1 : 1 ≤ n := by omega
+  let pHat : Ω → EuclideanSpace ℝ (Fin 1) := fun ω ↦
+    olpDualOptSelector d d_under rbar
+      (fun j : Fin n ↦ (P.value j.1 ω).1) (fun j : Fin n ↦ (P.value j.1 ω).2)
+  let X : Ω → ℝ := fun ω ↦ ‖pHat ω - pStar‖
+  have hpHat_meas : Measurable pHat := by
+    have hz : Measurable (fun ω : Ω ↦
+        ((fun j : Fin n ↦ (P.value j.1 ω).1), (fun j : Fin n ↦ (P.value j.1 ω).2))) :=
+      (measurable_pi_iff.mpr fun j : Fin n ↦
+          measurable_fst.comp (P.measurable_value j.1)).prodMk
+        (measurable_pi_iff.mpr fun j : Fin n ↦
+          measurable_snd.comp (P.measurable_value j.1))
+    exact (measurable_olpDualOptSelector d d_under rbar).comp hz
+  have hX_meas : Measurable X := continuous_norm.measurable.comp (hpHat_meas.sub measurable_const)
+  have hX_nn : ∀ ω, 0 ≤ X ω := fun ω ↦ norm_nonneg _
+  have hX_le : ∀ ω, X ω ≤ B := fun ω ↦ by
+    have hp1 : ‖pHat ω‖ ≤ rbar / d_under :=
+      norm_le_div_of_mem_omegaP hd_under hrbar.le
+        (olpDualOptSelector_mem_omegaP d hd_under hrbar.le _ _)
+    have hp2 : ‖pStar‖ ≤ rbar / d_under :=
+      norm_le_div_of_mem_omegaP hd_under hrbar.le hOLP.pStar_mem_omegaP
+    exact (norm_sub_le (pHat ω) pStar).trans (by dsimp only [B]; linarith)
+  let f : ℝ → ℝ := fun u ↦ μ.real {ω | u < (X ω) ^ 2}
+  let t₁ : ℝ → ℝ := fun u ↦ min 1 (A * Real.exp (-c₁ * (n : ℝ) * u))
+  let t₂ : ℝ → ℝ := fun u ↦ min 1 (A * Real.exp (-c₂ * (n : ℝ) * u) *
+    (K₁ * (1 + max (Real.log (K₂ / Real.sqrt u)) 0)))
+  have hf_anti : Antitone f := fun u₁ u₂ hu ↦
+    measureReal_mono (fun _ hω ↦ hu.trans_lt hω) (measure_ne_top μ _)
+  have hf_int : IntegrableOn f (Ioc 0 M_lim) :=
+    integrableOn_Ioc_zero_bound hf_anti.measurable (fun _ _ ↦ measureReal_nonneg)
+      fun _ _ ↦ (measureReal_mono (Set.subset_univ _)).trans_eq (probReal_univ (μ := μ))
+  have ht₁_int : IntegrableOn t₁ (Ioc 0 M_lim) :=
+    integrableOn_Ioc_zero_bound (by dsimp only [t₁]; fun_prop)
+      (fun _ _ ↦ le_min zero_le_one (by positivity)) (fun _ _ ↦ min_le_left _ _)
+  have ht₂_int : IntegrableOn t₂ (Ioc 0 M_lim) :=
+    integrableOn_Ioc_zero_bound (by dsimp only [t₂]; fun_prop)
+      (fun u _ ↦ le_min zero_le_one (mul_nonneg (by positivity)
+        (mul_nonneg (by linarith)
+          (by linarith [le_max_right (Real.log (K₂ / Real.sqrt u)) 0]))))
+      (fun _ _ ↦ min_le_left _ _)
+  have hlayer : ∫ ω, (X ω) ^ 2 ∂μ = ∫ u in Ioc 0 M_lim, f u :=
+    integral_sq_le_integral_tail hX_meas hX_nn hX_le
+  have hmono : ∫ u in Ioc 0 M_lim, f u ≤ ∫ u in Ioc 0 M_lim, (t₁ u + t₂ u) :=
+    setIntegral_mono_on hf_int (ht₁_int.add ht₂_int) measurableSet_Ioc fun u hu ↦ by
+      have htb := dual_conv_tail_bound hOLP le_rfl hn1 hu.1
+      simpa [t₁, t₂, A, κ, c₁, c₂, K₁, K₂] using htb
+  have hadd : ∫ u in Ioc 0 M_lim, (t₁ u + t₂ u) =
+      (∫ u in Ioc 0 M_lim, t₁ u) + ∫ u in Ioc 0 M_lim, t₂ u :=
+    integral_add ht₁_int ht₂_int
+  have hn_pos : (0 : ℝ) < n := by positivity
+  have hlln_ge : Real.log (Real.log 3) ≤ Real.log (Real.log n) := by
+    have hlog_mono : Real.log 3 ≤ Real.log n := Real.log_le_log (by norm_num) (by exact_mod_cast hn)
+    exact Real.log_le_log (zero_lt_one.trans hlog3_gt1) hlog_mono
+  let S : ℝ := Real.log (Real.log n) / (n : ℝ)
+  have hS_nn : 0 ≤ S := div_nonneg (hll3_pos.le.trans hlln_ge) hn_pos.le
+  have ht₁_le : ∫ u in Ioc 0 M_lim, t₁ u ≤ C_t1 * S := by
+    have hsplit1 := setIntegral_Ioc_split_exp_le_dc (f := t₁) (B := A) hM_nn le_rfl (by positivity)
+      (mul_pos hc₁ hn_pos) (by dsimp only [t₁]; fun_prop)
+      (fun _ _ ↦ le_min zero_le_one (by positivity)) (fun _ _ ↦ min_le_left _ _)
+      (fun u _ ↦ (min_le_right _ _).trans_eq
+        (by rw [show -c₁ * (n : ℝ) * u = -(c₁ * (n : ℝ)) * u by ring]))
+    simp only [zero_add, mul_zero, Real.exp_zero, mul_one] at hsplit1
+    calc ∫ u in Ioc 0 M_lim, t₁ u ≤ A / (c₁ * (n : ℝ)) := hsplit1
+      _ = (A / (c₁ * Real.log (Real.log 3))) * (Real.log (Real.log 3) / (n : ℝ)) := by
+          field_simp [hc₁.ne', hll3_pos.ne', hn_pos.ne']
+      _ ≤ C_t1 * S := by
+          dsimp only [C_t1, S]
+          exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hlln_ge hn_pos.le)
+            (by positivity)
+  have ht₂_le : ∫ u in Ioc 0 M_lim, t₂ u ≤ C_t2 * S := by
+    by_cases hn21 : n < 21
+    · have hle_M : ∫ u in Ioc 0 M_lim, t₂ u ≤ M_lim := calc
+        ∫ u in Ioc 0 M_lim, t₂ u ≤ ∫ _ in Ioc 0 M_lim, (1 : ℝ) :=
+          setIntegral_mono_on ht₂_int (integrableOn_const (hs := measure_Ioc_lt_top.ne))
+            measurableSet_Ioc (fun _ _ ↦ min_le_left _ _)
+        _ = M_lim := by
+          rw [setIntegral_const, Measure.real, Real.volume_Ioc, sub_zero,
+            ENNReal.toReal_ofReal hM_nn, smul_eq_mul, mul_one]
+      have hn_le20 : (n : ℝ) ≤ 20 := by exact_mod_cast (by omega : n ≤ 20)
+      have hdiv_le : Real.log (Real.log 3) / 20 ≤ Real.log (Real.log n) / (n : ℝ) :=
+        (div_le_div_of_nonneg_right hlln_ge (by norm_num)).trans
+          (div_le_div_of_nonneg_left (hll3_pos.le.trans hlln_ge) hn_pos hn_le20)
+      calc ∫ u in Ioc 0 M_lim, t₂ u ≤ M_lim := hle_M
+        _ = (20 * M_lim / Real.log (Real.log 3)) * (Real.log (Real.log 3) / 20) := by
+            field_simp [hll3_pos.ne']
+        _ ≤ C_t2 * (Real.log (Real.log n) / (n : ℝ)) :=
+            mul_le_mul (le_max_left _ _) hdiv_le (by positivity) (by positivity)
+    · push Not at hn21
+      have hlln_gt1 : 1 < Real.log (Real.log n) := by
+        have hexp_e_lt : Real.exp (Real.exp 1) < (n : ℝ) := by
+          have h1 : Real.exp 1 < (2.72 : ℝ) := by linarith [Real.exp_one_lt_d9]
+          have h2 : Real.exp (Real.exp 1) < Real.exp 3 := Real.exp_lt_exp.mpr (by linarith)
+          have h3 : Real.exp 3 = (Real.exp 1) ^ 3 := by
+            rw [pow_three, ← Real.exp_add, ← Real.exp_add]; norm_num
+          have h4 : (Real.exp 1) ^ 3 < (2.72 : ℝ) ^ 3 :=
+            pow_lt_pow_left₀ h1 (Real.exp_pos 1).le (by norm_num)
+          have h5 : (2.72 : ℝ) ^ 3 < 21 := by norm_num
+          have h6 : (21 : ℝ) ≤ n := by exact_mod_cast hn21
+          linarith
+        have h1 : 1 < Real.exp 1 := by linarith [Real.add_one_lt_exp (by norm_num : (1 : ℝ) ≠ 0)]
+        have hln_gt_e : Real.exp 1 < Real.log n := by
+          simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos _) hexp_e_lt
+        simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos 1) hln_gt_e
+      have hln_gt1 : 1 < Real.log n := by
+        have hexp1 : Real.exp 1 < (n : ℝ) := by
+          have : (21 : ℝ) ≤ n := by exact_mod_cast hn21
+          linarith [Real.exp_one_lt_d9]
+        simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos 1) hexp1
+      let u₀ : ℝ := (2 / c₂) * Real.log (Real.log n) / (n : ℝ)
+      let B₂ : ℝ := A * K₁ * (L₂ + 1) * Real.log n
+      have hu₀_nn : 0 ≤ u₀ := by dsimp only [u₀]; positivity
+      have hB₂_nn : 0 ≤ B₂ := by
+        dsimp only [B₂]; have : 0 ≤ Real.log n := (zero_lt_one.trans hln_gt1).le; positivity
+      have hsplit2 := setIntegral_Ioc_split_exp_le_dc (f := t₂) hM_nn hu₀_nn hB₂_nn
+        (mul_pos hc₂ hn_pos) (by dsimp only [t₂]; fun_prop)
+        (fun u _ ↦ le_min zero_le_one (mul_nonneg (by positivity)
+          (mul_nonneg (by linarith) (by linarith [le_max_right (Real.log (K₂ / Real.sqrt u)) 0]))))
+        (fun _ _ ↦ min_le_left _ _) (fun u hu ↦ by
+          refine (min_le_right _ _).trans ?_
+          have hu_ge : (2 / c₂) / (n : ℝ) ≤ u :=
+            (div_le_div_of_nonneg_right (le_mul_of_one_le_right (by positivity)
+              hlln_gt1.le) hn_pos.le).trans hu.1.le
+          have hu_pos : 0 < u := lt_of_lt_of_le (by positivity) hu_ge
+          have hratio_le : K₂ / Real.sqrt u ≤ (K₂ * Real.sqrt (c₂ / 2) + 1) * (n : ℝ) := by
+            have hinv : 1 / Real.sqrt u ≤ Real.sqrt (c₂ / 2) * Real.sqrt n := by
+              rw [div_le_iff₀ (Real.sqrt_pos.mpr hu_pos)]
+              have hsq_eq :
+                  Real.sqrt (c₂ / 2) * Real.sqrt n * Real.sqrt ((2 / c₂) / (n : ℝ)) = 1 := by
+                rw [← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (by positivity)]
+                have : c₂ / 2 * (n : ℝ) * (2 / c₂ / (n : ℝ)) = 1 := by
+                  field_simp [hc₂.ne', hn_pos.ne']
+                rw [this, Real.sqrt_one]
+              exact hsq_eq.symm.trans_le (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hu_ge)
+                (by positivity))
+            have hsn_le_n : Real.sqrt n ≤ n := by
+              have h1 : 1 ≤ Real.sqrt n :=
+                Real.one_le_sqrt.mpr (by exact_mod_cast (by omega : 1 ≤ n))
+              nlinarith [Real.mul_self_sqrt hn_pos.le]
+            calc K₂ / Real.sqrt u = K₂ * (1 / Real.sqrt u) := by ring
+              _ ≤ K₂ * (Real.sqrt (c₂ / 2) * Real.sqrt n) := by gcongr
+              _ ≤ (K₂ * Real.sqrt (c₂ / 2)) * (n : ℝ) :=
+                  (mul_le_mul_of_nonneg_left hsn_le_n (by positivity)).trans_eq' (by ring)
+              _ ≤ (K₂ * Real.sqrt (c₂ / 2) + 1) * (n : ℝ) :=
+                  mul_le_mul_of_nonneg_right (by linarith) hn_pos.le
+          have hlog_le : 1 + max (Real.log (K₂ / Real.sqrt u)) 0 ≤ (L₂ + 1) * Real.log n := by
+            have harg_gt1 : 1 < (K₂ * Real.sqrt (c₂ / 2) + 1) * (n : ℝ) := by
+              have h1 : 1 ≤ K₂ * Real.sqrt (c₂ / 2) + 1 := le_add_of_nonneg_left (by positivity)
+              have h2 : (1 : ℝ) < n := by exact_mod_cast (by omega : 1 < n)
+              nlinarith
+            have hml : max (Real.log (K₂ / Real.sqrt u)) 0 ≤
+                Real.log ((K₂ * Real.sqrt (c₂ / 2) + 1) * (n : ℝ)) :=
+              max_le (Real.log_le_log (by positivity) hratio_le) (Real.log_pos harg_gt1).le
+            rw [Real.log_mul (by positivity) hn_pos.ne'] at hml
+            have h1 : 1 + Real.log (K₂ * Real.sqrt (c₂ / 2) + 1) = L₂ := rfl
+            calc 1 + max (Real.log (K₂ / Real.sqrt u)) 0
+                ≤ L₂ + Real.log n := by linarith
+              _ ≤ L₂ * Real.log n + Real.log n := by
+                  linarith [le_mul_of_one_le_right (zero_le_one.trans hL₂_ge1) hln_gt1.le]
+              _ = (L₂ + 1) * Real.log n := by ring
+          rw [show -c₂ * (n : ℝ) * u = -(c₂ * (n : ℝ)) * u by ring]
+          have hle_mul : K₁ * (1 + max (Real.log (K₂ / Real.sqrt u)) 0) ≤
+              K₁ * ((L₂ + 1) * Real.log n) := mul_le_mul_of_nonneg_left hlog_le (by linarith)
+          exact (mul_le_mul_of_nonneg_left hle_mul (by positivity)).trans_eq (by
+            dsimp only [B₂]; ring))
+      have hexp_u₀ : Real.exp (-(c₂ * (n : ℝ)) * u₀) = 1 / (Real.log n) ^ 2 := by
+        have harg : -(c₂ * (n : ℝ)) * u₀ = -(Real.log (Real.log n) + Real.log (Real.log n)) := by
+          dsimp only [u₀]; field_simp [hc₂.ne', hn_pos.ne']; ring
+        rw [harg, Real.exp_neg, Real.exp_add, Real.exp_log (zero_lt_one.trans hln_gt1), sq, one_div]
+      have htail2 : B₂ * Real.exp (-(c₂ * (n : ℝ)) * u₀) / (c₂ * (n : ℝ)) ≤
+          (A * K₁ * (L₂ + 1) / c₂) * S := by
+        rw [hexp_u₀]
+        have heq : B₂ * (1 / (Real.log n) ^ 2) / (c₂ * (n : ℝ)) =
+            (A * K₁ * (L₂ + 1) / c₂) * (1 / Real.log n) * (1 / (n : ℝ)) := by
+          dsimp only [B₂]; field_simp [(zero_lt_one.trans hln_gt1).ne', hc₂.ne', hn_pos.ne']
+        rw [heq]
+        have hinv_ln : 1 / Real.log n ≤ Real.log (Real.log n) :=
+          (div_le_one (zero_lt_one.trans hln_gt1)).mpr hln_gt1.le |>.trans hlln_gt1.le
+        have hmul1 : (A * K₁ * (L₂ + 1) / c₂) * (1 / Real.log n) ≤
+            (A * K₁ * (L₂ + 1) / c₂) * Real.log (Real.log n) :=
+          mul_le_mul_of_nonneg_left hinv_ln (by positivity)
+        calc (A * K₁ * (L₂ + 1) / c₂) * (1 / Real.log n) * (1 / (n : ℝ))
+            ≤ (A * K₁ * (L₂ + 1) / c₂) * Real.log (Real.log n) * (1 / (n : ℝ)) :=
+              mul_le_mul_of_nonneg_right hmul1 (by positivity)
+          _ = (A * K₁ * (L₂ + 1) / c₂) * S := by dsimp only [S]; ring
+      have hu₀_eq : u₀ = (2 / c₂) * S := by dsimp only [u₀, S]; ring
+      calc ∫ u in Ioc 0 M_lim, t₂ u
+          ≤ u₀ + B₂ * Real.exp (-(c₂ * (n : ℝ)) * u₀) / (c₂ * (n : ℝ)) := hsplit2
+        _ ≤ C_t2 * S := by
+            calc u₀ + B₂ * Real.exp (-(c₂ * (n : ℝ)) * u₀) / (c₂ * (n : ℝ))
+                ≤ (2 / c₂ + A * K₁ * (L₂ + 1) / c₂) * S := by linarith
+              _ ≤ C_t2 * S := mul_le_mul_of_nonneg_right (le_max_right _ _) hS_nn
+  have hL2 : ∫ ω, (X ω) ^ 2 ∂μ ≤ C_sq * S := calc
+    ∫ ω, (X ω) ^ 2 ∂μ = ∫ u in Ioc 0 M_lim, f u := hlayer
+    _ ≤ ∫ u in Ioc 0 M_lim, (t₁ u + t₂ u) := hmono
+    _ = (∫ u in Ioc 0 M_lim, t₁ u) + ∫ u in Ioc 0 M_lim, t₂ u := hadd
+    _ ≤ C_sq * S := by dsimp only [C_sq]; linarith
+  have hL2_C : ∫ ω, (X ω) ^ 2 ∂μ ≤ C * S :=
+    hL2.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hS_nn)
+  have hL1 : ∫ ω, X ω ∂μ ≤ C * Real.sqrt S := calc
+    ∫ ω, X ω ∂μ ≤ Real.sqrt (∫ ω, (X ω) ^ 2 ∂μ) := integral_le_sqrt_integral_sq hX_meas hX_nn hX_le
+    _ ≤ Real.sqrt (C_sq * S) := Real.sqrt_le_sqrt hL2
+    _ = Real.sqrt C_sq * Real.sqrt S := Real.sqrt_mul hC_sq_pos.le S
+    _ ≤ C * Real.sqrt S := mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.sqrt_nonneg S)
+  exact ⟨hL2_C, hL1⟩
+
 end RegenerativeDualConvergence
 
 /-! ### 2. I.I.D. Online Linear Programming Specialization -/
 
 section IIDSpecialization
 
-/-- Standing Assumptions 3.1–3.2 (`\ref{ass:1}`, `\ref{ass:2}`) for i.i.d. Online Linear
+/-- Standing Assumptions 3.1–3.2 (i.i.d. boundedness/capacity and non-degeneracy) for Online Linear
 Programming on a sequence `X : ℕ → Ω → EuclideanSpace ℝ (Fin m) × ℝ`. -/
 structure IsIIDOLP {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {m : ℕ}
@@ -888,7 +1204,7 @@ theorem IsIIDOLP.to_isRegenerativeOLP
       hpStar_min := fun p hp ↦ by rw [hobj_eq pStar, hobj_eq p]; exact hIID.hpStar_min p hp
       hstrict_comp := fun i ↦ by rw [hsubg_eq i]; exact hIID.hstrict_comp i }
 
-/-- **I.I.D. Dual Convergence Theorem** (Theorem 3.3 / `\ref{thm:conv}` of Shen 2022, following
+/-- **I.I.D. Dual Convergence Theorem** (Theorem 3.3 of Shen 2022, following
 Li–Lu–Yu): under `IsIIDOLP`, there exists `C > 0` depending only on
 `(d_under, rbar, abar, lamMin, lamDens, muDens)` such that for all `d_bar`, `m ≥ 2`, `n ≥ max m 3`,
 and every compatible i.i.d. OLP instance,

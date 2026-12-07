@@ -29,7 +29,7 @@ This module formalizes unitary equivalence, random-unitary quantum majorization,
 entropy (alongside canonical `Matrix.vonNeumannEntropyTwo` and `Matrix.traceDist`), the marginal
 average set $S_n(\rho)$ with its subsystem-permutation symmetrization characterization, and
 trace-distance partial-trace contraction from Henrik Wilming, *"Correlations in typicality and an
-affirmative solution to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v1`.
+affirmative solution to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v2`.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ affirmative solution to the exact catalytic entropy conjecture"*, `arXiv:2205.08
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Lines 167–188 (von Neumann entropy base 2, unitary equivalence, and random-unitary majorization):
   `UnitarilyEquiv`, `QuantumMajorizes`, `quantumMajorizes_iff_exists_unitary_weights`,

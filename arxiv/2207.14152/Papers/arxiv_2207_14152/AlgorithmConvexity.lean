@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -43,8 +43,8 @@ convexity of `v1Cost n ·` on `inV1Locus n` via 1D calculus along straddling seg
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4 (`\label{defi000}`, Subsection 4.1): `V1` critical locus and
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 4 (Definition 4.6 and Subsection 4.9, lines 868–908): `V1` critical locus and
     convexity of the optimal `V1(k, m)` branch.
 
 ## Formalization Notes

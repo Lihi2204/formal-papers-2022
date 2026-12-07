@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -70,8 +70,8 @@ topologies on $\mathbb{Q}^{(\kappa)}$ and a Wallace semigroup whose cube is coun
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`):
-  - Section 1.1: `suppSubmodule`, `constSeq`, `chi`, `chiInt`
+- `main.tex` (`arXiv:2210.08688v2`):
+  - Section 1.2: `suppSubmodule`, `constSeq`, `chi`, `chiInt`
   - Section 3 (Definitions 3.1–3.4): `IsOpenArc`, `IsOpenArcOfLen`, `ArcFun`, `ArcFun.IsDelta`,
     `ArcFun.Le`, `ArcFun.scale`, `ArcFun.eval`, `ArcEquation`, `ArcEquation.IsNSolution`,
     `RationalStack`
@@ -82,7 +82,7 @@ topologies on $\mathbb{Q}^{(\kappa)}$ and a Wallace semigroup whose cube is coun
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -96,7 +96,7 @@ variable {κ : Type*}
 
 /-- The $\mathbb{Q}$-submodule $\mathbb{Q}^{(Y)} \subseteq \mathbb{Q}^{(\kappa)}$ consisting of
 finitely supported functions whose support is contained in `Y`. -/
-def suppSubmodule (Y : Set κ) : Submodule ℚ (κ →₀ ℚ) where
+@[expose] def suppSubmodule (Y : Set κ) : Submodule ℚ (κ →₀ ℚ) where
   carrier := {f : κ →₀ ℚ | (f.support : Set κ) ⊆ Y}
   add_mem' {f g} hf hg := by
     classical
@@ -113,7 +113,7 @@ lemma mem_suppSubmodule_iff {Y : Set κ} {f : κ →₀ ℚ} :
 
 /-- The canonical additive group homomorphism embedding $\mathbb{Z}^{(\kappa)}$ into
 $\mathbb{Q}^{(\kappa)}$. -/
-noncomputable def intToRatFinsupp : (κ →₀ ℤ) →+ (κ →₀ ℚ) :=
+@[expose] noncomputable def intToRatFinsupp : (κ →₀ ℤ) →+ (κ →₀ ℚ) :=
   Finsupp.mapRange.addMonoidHom (Int.castAddHom ℚ)
 
 @[simp]
@@ -127,13 +127,13 @@ lemma intToRatFinsupp_support (f : κ →₀ ℤ) : (intToRatFinsupp f).support 
   ext a; simp
 
 /-- A positive common denominator for `d : κ →₀ ℚ`: the product of its support denominators. -/
-def ratCommonDenom (d : κ →₀ ℚ) : ℕ := ∏ a ∈ d.support, (d a).den
+@[expose] def ratCommonDenom (d : κ →₀ ℚ) : ℕ := ∏ a ∈ d.support, (d a).den
 
 lemma ratCommonDenom_pos (d : κ →₀ ℚ) : 0 < ratCommonDenom d :=
   Finset.prod_pos fun a _ ↦ (d a).pos
 
 /-- The integer-valued function obtained by clearing denominators of `d : κ →₀ ℚ`. -/
-noncomputable def ratClearDenom (d : κ →₀ ℚ) : κ →₀ ℤ :=
+@[expose] noncomputable def ratClearDenom (d : κ →₀ ℚ) : κ →₀ ℤ :=
   Finsupp.onFinset d.support
     (fun a ↦ (d a).num * ((ratCommonDenom d / (d a).den : ℕ) : ℤ))
     (fun a ha ↦ by by_contra h; simp [Finsupp.notMem_support_iff.mp h] at ha)
@@ -170,16 +170,16 @@ lemma ratClearDenom_support (d : κ →₀ ℚ) : (ratClearDenom d).support = d.
   ext a; simp [hq]
 
 /-- The constant sequence `n ↦ x` in `ℕ → X`. -/
-def constSeq {X : Type*} (x : X) : ℕ → X := fun _ ↦ x
+@[expose] def constSeq {X : Type*} (x : X) : ℕ → X := fun _ ↦ x
 
 @[simp]
 lemma constSeq_apply {X : Type*} (x : X) (n : ℕ) : constSeq x n = x := rfl
 
 /-- The rational characteristic function $\chi_a \in \mathbb{Q}^{(\kappa)}$. -/
-noncomputable def chi (a : κ) : κ →₀ ℚ := Finsupp.single a 1
+@[expose] noncomputable def chi (a : κ) : κ →₀ ℚ := Finsupp.single a 1
 
 /-- The integer characteristic function $\chi_a \in \mathbb{Z}^{(\kappa)}$. -/
-noncomputable def chiInt (a : κ) : κ →₀ ℤ := Finsupp.single a 1
+@[expose] noncomputable def chiInt (a : κ) : κ →₀ ℤ := Finsupp.single a 1
 
 @[simp]
 lemma intToRatFinsupp_chiInt (a : κ) : intToRatFinsupp (chiInt a) = chi a := by
@@ -193,12 +193,12 @@ section OpenArcs
 
 /-- A nonempty open arc in $\mathbb{T} = \mathbb{R} / \mathbb{Z}$, the image of a nonempty
 open real interval $(a, b)$ under `ℝ → UnitAddCircle`. -/
-def IsOpenArc (U : Set UnitAddCircle) : Prop :=
+@[expose] def IsOpenArc (U : Set UnitAddCircle) : Prop :=
   ∃ a b : ℝ, a < b ∧ U = ((↑) : ℝ → UnitAddCircle) '' Set.Ioo a b
 
 /-- An open arc of length `δ > 0` in $\mathbb{T} = \mathbb{R} / \mathbb{Z}$, the image of
 `(a, a + δ)` under `ℝ → UnitAddCircle`. -/
-def IsOpenArcOfLen (δ : ℝ) (U : Set UnitAddCircle) : Prop :=
+@[expose] def IsOpenArcOfLen (δ : ℝ) (U : Set UnitAddCircle) : Prop :=
   0 < δ ∧ ∃ a : ℝ, U = ((↑) : ℝ → UnitAddCircle) '' Set.Ioo a (a + δ)
 
 lemma IsOpenArc.isOpen {U : Set UnitAddCircle} (hU : IsOpenArc U) : IsOpen U := by
@@ -509,7 +509,7 @@ lemma nonempty (φ : ArcFun κ) (α : κ) : (φ α).Nonempty := (φ.isOpenArc α
 
 /-- The finite support $\mathrm{supp}(\varphi) = \{\alpha \in \kappa \mid \varphi(\alpha) \neq
 \mathbb{T}\}$ of an arc function `φ`. -/
-noncomputable def support (φ : ArcFun κ) : Finset κ := φ.finite_support'.toFinset
+@[expose] noncomputable def support (φ : ArcFun κ) : Finset κ := φ.finite_support'.toFinset
 
 @[simp]
 lemma mem_support_iff (φ : ArcFun κ) (α : κ) : α ∈ φ.support ↔ φ α ≠ Set.univ := by simp [support]
@@ -519,12 +519,12 @@ lemma apply_eq_univ_of_notMem_support {φ : ArcFun κ} {α : κ} (h : α ∉ φ.
 
 /-- A $\delta$-arc function: $\delta \in (0, 1/2)$ and $\varphi(\alpha)$ has length $\delta$
 for every $\alpha \in \mathrm{supp}(\varphi)$. -/
-def IsDelta (δ : ℝ) (φ : ArcFun κ) : Prop :=
+@[expose] def IsDelta (δ : ℝ) (φ : ArcFun κ) : Prop :=
   0 < δ ∧ δ < 1 / 2 ∧ ∀ α ∈ φ.support, IsOpenArcOfLen δ (φ α)
 
 /-- The refinement preorder on arc functions: `ψ ≤ φ` iff for every `α`, either `ψ α = φ α` or
 `closure (ψ α) ⊆ φ α`. -/
-def Le (ψ φ : ArcFun κ) : Prop := ∀ α : κ, ψ α = φ α ∨ closure (ψ α) ⊆ φ α
+@[expose] def Le (ψ φ : ArcFun κ) : Prop := ∀ α : κ, ψ α = φ α ∨ closure (ψ α) ⊆ φ α
 
 lemma Le.refl (φ : ArcFun κ) : φ.Le φ := fun _ ↦ Or.inl rfl
 
@@ -545,7 +545,7 @@ lemma Le.support_subset {ψ φ : ArcFun κ} (h : ψ.Le φ) : φ.support ⊆ ψ.s
   intro hψ; exact hα (Set.univ_subset_iff.mp (hψ ▸ h.subset α))
 
 /-- Scaling an arc function `φ` by a positive integer `S`: `(φ.scale S hS) α = S • φ α`. -/
-def scale (S : ℕ) (hS : 0 < S) (φ : ArcFun κ) : ArcFun κ where
+@[expose] def scale (S : ℕ) (hS : 0 < S) (φ : ArcFun κ) : ArcFun κ where
   toFun α := S • φ α
   isOpenArc' α := (φ.isOpenArc α).nsmul hS
   finite_support' := φ.finite_support'.subset fun α hα ↦ by
@@ -571,7 +571,7 @@ lemma scale_one (φ : ArcFun κ) : φ.scale 1 Nat.one_pos = φ := ArcFun.ext fun
 
 /-- Pointwise evaluation of `φ` on $a \in \mathbb{Z}^{(\kappa)}$:
 $\varphi(a) = \sum_{\xi \in \mathrm{supp}(a)} a(\xi) \cdot \varphi(\xi)$. -/
-def eval (φ : ArcFun κ) (a : κ →₀ ℤ) : Set UnitAddCircle := ∑ ξ ∈ a.support, (a ξ) • φ ξ
+@[expose] def eval (φ : ArcFun κ) (a : κ →₀ ℤ) : Set UnitAddCircle := ∑ ξ ∈ a.support, (a ξ) • φ ξ
 
 @[simp]
 lemma eval_zero (φ : ArcFun κ) : φ.eval 0 = {0} := rfl
@@ -756,6 +756,7 @@ structure ArcEquation (κ : Type*) where
 
 /-- An arc function `ψ` is an $n$-solution for the arc equation `E` if `n ∈ E.A`,
 `E.S • ψ ≤ E.phi`, and `ψ(f n) ⊆ E.U f` for every `f ∈ E.mathcalA`. -/
+@[expose]
 def ArcEquation.IsNSolution {κ : Type*} (E : ArcEquation κ) (n : ℕ) (ψ : ArcFun κ) : Prop :=
   n ∈ E.A ∧ (ψ.scale E.S E.hS).Le E.phi ∧ ∀ f : E.mathcalA, ψ.eval (f.1 n) ⊆ E.U f
 
@@ -841,7 +842,7 @@ structure RationalStack (κ : Type*) where
 
 /-- The literal strict constancy condition for (xi) on all of `A` (which fails for sequences
 such as `n ↦ ∑ k ≤ n, χ_k`). -/
-def RationalStack.HasStrictConstCoord {κ : Type*} (S : RationalStack κ) : Prop :=
+@[expose] def RationalStack.HasStrictConstCoord {κ : Type*} (S : RationalStack κ) : Prop :=
   ∀ (μ : κ) (i : Fin S.k1), S.k0 ≤ i.1 → ∀ (j : Fin (S.l i)) (g : ℕ → (κ →₀ ℤ)),
     g ∈ S.B i j → {n : ℕ | n ∈ S.A ∧ μ ∈ (g n).support}.Infinite →
     ∃ c : ℚ, ∀ n ∈ S.A, (g n μ : ℚ) / (S.K n : ℚ) = c
@@ -855,7 +856,7 @@ section Wallace
 /-- An additive Wallace semigroup: a nonempty, Hausdorff, both-sided cancellative, countably
 compact topological semigroup `(S, +)` that does not admit a continuous additive group
 structure. -/
-def IsAddWallaceSemigroup (S : Type*) [AddSemigroup S] [TopologicalSpace S] : Prop :=
+@[expose] def IsAddWallaceSemigroup (S : Type*) [AddSemigroup S] [TopologicalSpace S] : Prop :=
   Nonempty S ∧ T2Space S ∧ ContinuousAdd S ∧ IsCancelAdd S ∧ CountablyCompactSpace S ∧
     ¬ ∃ (e : S) (neg : S → S), Continuous neg ∧
       (∀ x : S, e + x = x ∧ x + e = x) ∧ ∀ x : S, x + neg x = e ∧ neg x + x = e
@@ -867,7 +868,7 @@ lemma isAddWallaceSemigroup_def (S : Type*) [AddSemigroup S] [TopologicalSpace S
           (∀ x : S, e + x = x ∧ x + e = x) ∧ ∀ x : S, x + neg x = e ∧ neg x + x = e) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isAddWallaceSemigroup_iff (S : Type*) [AddSemigroup S] [TopologicalSpace S] :
     IsAddWallaceSemigroup S ↔
       Nonempty S ∧ T2Space S ∧ ContinuousAdd S ∧ IsCancelAdd S ∧ CountablyCompactSpace S ∧

@@ -67,7 +67,7 @@ Corresponds to `arXiv:2203.14269v1` (`paper.tex`), Section 3.3:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped Pointwise
@@ -104,6 +104,7 @@ structure PolyhedralModeData (n m : Type*) where
 
 /-- Exact agreement between the H-polyhedra of `PolyhedralModeData` and the sets `ℤ_i`,
 `𝕏_i ⊖ ℤ_i`, and `𝕌_i ⊖ K ℤ_i`. -/
+@[expose]
 def PolyhedralModeData.MatchesSets (P : PolyhedralModeData n m)
     (K : Matrix m n ℝ) (mode : OperatingMode n m) (Z : ContractSet n) : Prop :=
   {x : n → ℝ | ∀ r : Fin P.qz, (P.Fz *ᵥ x) r ≤ P.Gz r} = Z.set ∧
@@ -114,6 +115,7 @@ def PolyhedralModeData.MatchesSets (P : PolyhedralModeData n m)
 
 /-- Big-M mode scheduling MILP constraints (Section 3.3) with binary mode indicators `d_i`
 summing to `1`. -/
+@[expose]
 def IsBigMModeFeasible {Nw : ℕ} (poly : Fin Nw → PolyhedralModeData n m)
     (Mbig : ℝ) (N : ℕ) (x_init : n → ℝ) (x_p : ℕ → n → ℝ) (u_p : ℕ → m → ℝ)
     (d : Fin Nw → ℝ) : Prop :=
@@ -218,6 +220,7 @@ variable {n p : Type*} [Fintype n] [Fintype p]
 /-- Validity of enlarged obstacle thresholds `f_{ℓ, a}^i`: whenever a face `a` of obstacle `ℓ`
 satisfies `f_{ℓ, a}^i ≤ (E_ℓ y)_a`, the perturbed output `y + C z` satisfies
 `f_{ℓ, a} ≤ (E_ℓ (y + C z))_a` for every `z ∈ ℤ_i`. -/
+@[expose]
 def EnlargedObstacleTightened {H Nw : ℕ} (O : Fin H → PolytopeObstacle p)
     (C : Matrix p n ℝ) (Z : Fin Nw → ContractSet n)
     (f_enlarged : Fin Nw → (l : Fin H) → Fin (O l).q → ℝ) : Prop :=
@@ -243,6 +246,7 @@ theorem not_mem_enlarged_obstacle_of_tightened {H Nw : ℕ}
 
 /-- Big-M obstacle avoidance MILP constraints (Section 3.3) with binary face selectors
 `b_{\ell, a}^i(j)` and coupling `∑_{a=1}^{q_\ell} b_{\ell, a}^i(j) ≤ q_\ell - d_i`. -/
+@[expose]
 def IsBigMObstacleFeasible {H Nw : ℕ} (O : Fin H → PolytopeObstacle p)
     (C : Matrix p n ℝ) (f_enlarged : Fin Nw → (l : Fin H) → Fin (O l).q → ℝ)
     (Mbig : ℝ) (N : ℕ) (x_p : ℕ → n → ℝ) (d : Fin Nw → ℝ)
@@ -353,6 +357,7 @@ section InfNormEpigraph
 variable {n m : Type*} [Fintype n] [Fintype m]
 
 /-- Linear epigraph constraints bounding the `\ell_\infty` norms in the upper-layer cost `J_p`. -/
+@[expose]
 def IsInfNormEpigraphFeasible (x_goal : n → ℝ) (N : ℕ)
     (x_p : ℕ → n → ℝ) (u_p : ℕ → m → ℝ)
     (t_goal : ℝ) (t_x t_u : ℕ → ℝ) : Prop :=
@@ -394,6 +399,7 @@ theorem exists_infNormEpigraph_le_iff_upperPlanCost_le {x_goal : n → ℝ}
     rw [upperPlanCost_def]
     linarith
   · intro hcost
+    rw [upperPlanCost_def] at hcost
     refine ⟨‖x_goal - x_p N‖, fun j ↦ ‖x_p j‖, fun j ↦ ‖u_p j‖, ?_, hcost⟩
     refine ⟨norm_nonneg _, fun k ↦ ?_, fun j _ ↦ ⟨norm_nonneg _, fun k ↦ ?_⟩,
       fun j _ ↦ ⟨norm_nonneg _, fun k ↦ ?_⟩⟩

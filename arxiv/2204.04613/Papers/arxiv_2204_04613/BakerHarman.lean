@@ -53,11 +53,11 @@ The proof combines:
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.04613».half_le_of_generalizedQuasiRiemannHypothesis`:
+- `Papers.arxiv_2204_04613.half_le_of_generalizedQuasiRiemannHypothesis`:
   `GeneralizedQuasiRiemannHypothesis a` forces `1 / 2 ≤ a`.
-- `Papers.«arxiv-2204.04613».exists_norm_sum_moebius_mul_char_mul_stdExp_le`:
+- `Papers.arxiv_2204_04613.exists_norm_sum_moebius_mul_char_mul_stdExp_le`:
   conditional bound on Dirichlet-character-twisted Möbius exponential sums.
-- `Papers.«arxiv-2204.04613».exists_norm_moebiusExpSum_le_bakerHarman`:
+- `Papers.arxiv_2204_04613.exists_norm_moebiusExpSum_le_bakerHarman`:
   Baker–Harman conditional rational-approximation bound on `moebiusExpSum`.
 
 ## Source correspondence

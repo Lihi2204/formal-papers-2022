@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -64,8 +64,8 @@ subspaces of $(\mathbb{Q}^{(\kappa)})^\mathbb{N}$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 3:
-  - Proposition, Archimedean layer filtration, non-constant coordinate
+- `main.tex` (`arXiv:2210.08688v2`), Section 3:
+  - Proposition 3.5, Archimedean layer filtration, non-constant coordinate
     elimination, and moving-pivot extraction for rational stacks ->
     `Papers.arxiv_2210_08688.archLt`,
     `Papers.arxiv_2210_08688.archLe`,
@@ -98,7 +98,6 @@ lemma archLt_def (p : Ultrafilter ℕ) (x y : ℕ → ℝ) :
       ({n : ℕ | y n = 0} ∉ p ∧
         Filter.Tendsto (fun n : ℕ ↦ x n / y n) (p : Filter ℕ) (nhds 0)) := rfl
 
-@[simp]
 lemma archLt_iff {p : Ultrafilter ℕ} {x y : ℕ → ℝ} :
     archLt p x y ↔
       {n : ℕ | y n = 0} ∉ p ∧
@@ -117,7 +116,6 @@ lemma archLe_def (p : Ultrafilter ℕ) (x y : ℕ → ℝ) :
       ({n : ℕ | y n = 0} ∉ p ∧
         ∃ L : ℝ, Filter.Tendsto (fun n : ℕ ↦ x n / y n) (p : Filter ℕ) (nhds L)) := rfl
 
-@[simp]
 lemma archLe_iff {p : Ultrafilter ℕ} {x y : ℕ → ℝ} :
     archLe p x y ↔
       {n : ℕ | y n = 0} ∉ p ∧

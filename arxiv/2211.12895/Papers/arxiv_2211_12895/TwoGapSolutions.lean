@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -38,7 +38,7 @@ Constructs the hyperbolic two-soliton Schrödinger potential, proves global deno
 derives the stationary ODEs, integration constants, and degenerate genus-two spectral curve
 factorization, resolves the printed exponent and sign discrepancies at the spectral branch points,
 and establishes the explicit two-gap one-phase vector Kundu–Eckhaus and Manakov solutions for
-`arXiv:2211.12895v1` under standard Lean axioms.
+`arXiv:2211.12895v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -77,7 +77,7 @@ and establishes the explicit two-gap one-phase vector Kundu–Eckhaus and Manako
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Section 3.3
+* `manres.tex` (`arXiv:2211.12895v2`), Section 3.3
   (`\label{u.twosol}`–`\label{figsol.3}`, lines 846–923):
   * `\eqref{u.twosol}` and stationary constants: `twoGapDenom`, `twoSolitonU`, `twoSolitonUShift`,
     `isTwoGapODE_twoSolitonU`, `isTwoGapODE_twoSolitonUShift`.
@@ -91,7 +91,7 @@ and establishes the explicit two-gap one-phase vector Kundu–Eckhaus and Manako
 
 ## Formalization notes
 
-* In `manres.tex` (`arXiv:2211.12895v1`), lines 867–868 omit the outer square on
+* In `manres.tex` (`arXiv:2211.12895v2`), lines 867–868 omit the outer square on
   $((a^2 - b^2)^2 - B^2)^2$ when evaluating $\nu^2(E_{1,2}) = E_{1,2}(E_{1,2} - a^2)^2
   (E_{1,2} - b^2)^2$; the exact squared identity and equivalence $\nu^2(E_1) \le 0 \land
   \nu^2(E_2) \le 0 \iff B = \pm(b^2 - a^2)$ are proved in `twoSoliton_nu_sq_at_spectral_points`

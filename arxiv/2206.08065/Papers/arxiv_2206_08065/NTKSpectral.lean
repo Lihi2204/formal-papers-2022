@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefano Favaro, Sandra Fortini, Stefano
    Peluchetti, "Large-width asymptotics for ReLU neural networks with $\alpha$-Stable
-   initializations", arXiv:2206.08065 (v1), https://arxiv.org/abs/2206.08065. Original paper
+   initializations", arXiv:2206.08065 (v3), https://arxiv.org/abs/2206.08065. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module defines the conic activation-region partition, first- and second-lay
 matrices, and the exact limiting $(\alpha/2)$-stable spectral measures $\Gamma_1^\ast$,
 $\Gamma_2^\ast$, and $\Gamma_{\mathrm{joint}}^\ast$ from Section 3.1 (`\label{grad_asy}`, eqs.
 `\eqref{spectral_1}`, `\eqref{spectral2}`) and Appendix B.2 of Favaro,
-Fortini, and Peluchetti (`arXiv:2206.08065v1`).
+Fortini, and Peluchetti (`arXiv:2206.08065v3`).
 
 It also provides scoped Frobenius topological-measure-space compatibility instances
 (`BorelSpace`, `SecondCountableTopology`, `HasOuterApproxClosed`) on finite real matrices for

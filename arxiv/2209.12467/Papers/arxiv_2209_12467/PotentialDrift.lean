@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 Formalizes all-dimension (`0 < d`) integrability of logarithmic progress and potential increments
 together with Corollary 3 (`cor:expected_potential_decrease`, L1490–1539; proof
 `apdx:cor:expected_potential_decrease`, L3773–3906) of Morinaga, Fukuchi, Sakuma, and Akimoto
-(`arXiv:2209.12467v1`).
+(`arXiv:2209.12467v4`).
 
 ## Main declarations
 - `integrable_logProgress_of_pos`, `ae_esNext_fst_ne_zero`, `integrable_potential_next_sub`:
@@ -50,7 +50,7 @@ together with Corollary 3 (`cor:expected_potential_decrease`, L1490–1539; proo
   `cor_expected_potential_decrease_reasonable`, `cor_expected_potential_decrease`:
   `{ℱ_t}`-conditional expected potential drift bounds for the `(1+1)`-ES Markov chain.
 
-## Source correspondence (`template.tex`, `arXiv:2209.12467v1`)
+## Source correspondence (`template.tex`, `arXiv:2209.12467v4`)
 - Corollary 3 (`cor:expected_potential_decrease`, L1490–1539; proof
   `apdx:cor:expected_potential_decrease`, L3773–3906)
 

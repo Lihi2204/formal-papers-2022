@@ -1,5 +1,7 @@
 # Lower Bounds for Subset Sum in Resolution with Modular Counting
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Standalone Lean 4 (`v4.36.0`) formalization of Fedor Part, *Lower Bounds for Subset Sum in
 Resolution with Modular Counting* (`arXiv:2202.08214v1`; compiled TeX title *Resolution with
 Counting: Lower Bounds for Proofs of Membership in the Complement of a Linear Map Image of the

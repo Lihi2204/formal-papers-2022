@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ignacio Fernandez-Hernandez, Simon Cancela,
    Rafael Terris-Gallego, Gonzalo Seco-Granados, José A. López-Salcedo, C. O'Driscoll, J.
    Winkel, A. dalla Chiara, C. Sarto, Vincent Rijmen, Daniel Blonski, Javier de Blas,
-   "Semi-Assisted Signal Authentication Based on Galileo ACAS", arXiv:2204.14026v1,
+   "Semi-Assisted Signal Authentication Based on Galileo ACAS", arXiv:2204.14026v3,
    https://arxiv.org/abs/2204.14026. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section "ECS and Snapshot Signal Correlation" (Equations (8)–(21)) and the algebraic
 pseudorange residual derivation in Annex A (`paper.md:357–365`) of *Semi-Assisted Signal
-Authentication Based on Galileo ACAS* (`arXiv:2204.14026v1`).
+Authentication Based on Galileo ACAS* (`arXiv:2204.14026v3`).
 
 ## Main definitions
 

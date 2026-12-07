@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yury A. Neretin, "On the Dotsenko-Fateev
-   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v1),
+   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v2),
    https://arxiv.org/abs/2212.09112, DOI: https://doi.org/10.1007/s11139-023-00804-3. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -71,7 +71,7 @@ together with explicit counterexamples for source Jacobian discrepancies.
 ## Source correspondence
 
 * Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its
-  extensions*, `arXiv:2212.09112v1`:
+  extensions*, `arXiv:2212.09112v2`:
   - `\label{l:main}` (Steps 1–5) and `\label{eq:sum-res}`: `prod_u_sub_zero`, `prod_one_sub_u`,
     `prod_u_sub_z`, `neretinStep5Equiv`, `integral_neretinPrimary_step5`.
   - `\label{eq:Jacobian1}`: `neretinPrimaryJacobianDet`.
@@ -80,12 +80,12 @@ together with explicit counterexamples for source Jacobian discrepancies.
 
 ## Formalization Notes
 
-* In `arXiv:2212.09112v1`, `\label{eq:Jacobian1}` writes `1 ≤ p ≤ q ≤ n` instead of `1 ≤ p < q ≤ n`,
+* In `arXiv:2212.09112v2`, `\label{eq:Jacobian1}` writes `1 ≤ p ≤ q ≤ n` instead of `1 ≤ p < q ≤ n`,
   making the numerator vanish identically
   (`not_det_neretinPrimaryJacobianMatrix_eq_le_formula`). After replacing `p ≤ q` by `p < q`, the
   formula still omits `(-1) ^ (m * (m - 1) / 2)` (`m = n - 1`,
   `not_det_neretinPrimaryJacobianMatrix_eq_unsigned_lt_formula` at `n = 3`).
-* In `arXiv:2212.09112v1`, `\label{l:Jacobian2}` omits `(-1) ^ (n * (n + 1) / 2)`
+* In `arXiv:2212.09112v2`, `\label{l:Jacobian2}` omits `(-1) ^ (n * (n + 1) / 2)`
   (`not_det_neretinDualJacobianMatrix_eq_unsigned_formula` at `n = 1`).
 -/
 

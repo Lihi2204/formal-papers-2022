@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Sadeghi, Sebastian Banert, Pontus
    Giselsson, "Incorporating History and Deviations in Forward--Backward Splitting",
-   arXiv:2208.05498 (v1), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
+   arXiv:2208.05498 (v2), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import PaperLib.Optimization.MonotoneOperator.PreconditionedForwardBackwa
 Formalization under standard Lean axioms of the preliminaries, general preconditioned
 forward--backward algorithm with history and deviations, auxiliary parameter identities, and
 fundamental Lyapunov identity from Sadeghi--Banert--Giselsson (*Incorporating History and
-Deviations in Forward--Backward Splitting*, `arXiv:2208.05498v1`).
+Deviations in Forward--Backward Splitting*, `arXiv:2208.05498v2`).
 
 ## Main declarations
 

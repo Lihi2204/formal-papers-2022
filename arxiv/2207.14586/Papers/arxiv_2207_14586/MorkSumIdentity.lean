@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_14586.MorkBessenrodt
 
 Formalization of the bivariate generating function identities for strict partitions with parts
 summed at indices $i \equiv 1 \pmod{4}$ and length restricted modulo $4$ (Theorem 1.5 of Hunter
-Waldron, *Bijective Approaches for Schmidt-Type Theorems*, `arXiv:2207.14586v1`), proved via Mork's
+Waldron, *Bijective Approaches for Schmidt-Type Theorems*, `arXiv:2207.14586v2`), proved via Mork's
 bijection and Durfee square / Frobenius hook decomposition under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ bijection and Durfee square / Frobenius hook decomposition under standard Lean a
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (`Introduction`, Theorem 1.5, eqs. (7) and (10)) & Section 3
+- `arXiv:2207.14586v2`, Section 1 (`Introduction`, Theorem 1.5, eqs. (7) and (10)) & Section 3
   (`Mork's bijection`, Proof of Theorem 1.5): Durfee-parity transport across Mork's bijection,
   triangular-number Durfee hook contribution, and bounded-row generating function factorization.
 

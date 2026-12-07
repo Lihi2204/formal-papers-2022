@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitri Martila, Stefan Groote, "Evaluation
-   of the Gauss integral", arXiv:2202.12394 (v1), https://arxiv.org/abs/2202.12394, DOI:
+   of the Gauss integral", arXiv:2202.12394 (v2), https://arxiv.org/abs/2202.12394, DOI:
    https://doi.org/10.3390/stats5020032. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 # Section 6: Ternary 12-Gon Procedure (`gauss.tex` lines 334–351, Fig. 2)
 
 Formalizes Section 6 (*A similar ternary procedure*, `gauss.tex` lines 334–351, Fig. 2) of
-Dmitri Martila and Stefan Groote, *Evaluation of the Gauss integral* (`arXiv:2202.12394v1`,
+Dmitri Martila and Stefan Groote, *Evaluation of the Gauss integral* (`arXiv:2202.12394v2`,
 *Stats* 2022, 5(2), 538–545), under standard Lean axioms:
 
 - Exact ternary partition boundaries (`partitionKMax_three_two`, `partitionKMax_three_three`,

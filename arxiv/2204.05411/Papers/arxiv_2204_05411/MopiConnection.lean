@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jixiang Qing, Henry B. Moss, Tom Dhaene,
    Ivo Couckuyt, "$\{\text{PF}\}^2$ES: Parallel Feasible Pareto Frontier Entropy Search for
-   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v1),
+   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v2),
    https://arxiv.org/abs/2204.05411. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ Appendix E.2 Eq. (22) out-of-sample tail sign discrepancy.
 
 ## Source correspondence & errata
 
-From `sample_paper.tex` (`arXiv:2204.05411v1`):
+From `sample_paper.tex` (`arXiv:2204.05411v2`):
 - Section 3.1 Remark 1, Section 4 Eq. (7)–(9) & Fig. 1b–c, Section 4.1 (L479), Appendix A
   Eq. (15), Appendix C.1 Fig. 7 (`Demonstration_of_Batch.png`), Appendix E.2 Eq. (22) (L1086).
 - **Erratum (Appendix E.2 Eq. 22, L1086)**: writes

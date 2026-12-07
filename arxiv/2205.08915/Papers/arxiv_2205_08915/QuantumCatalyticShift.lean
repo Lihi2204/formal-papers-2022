@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 
 This module formalizes two constructions of exact finite-dimensional quantum catalysts and
 bipartite unitaries from Henrik Wilming, *"Correlations in typicality and an affirmative solution
-to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v1`:
+to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v2`:
 
 1. `exists_catalyst_unitary_of_marginal_quantumMajorizes`: direct quantum shift-catalyst reduction
    from multi-copy uniform-marginal quantum majorization to exact catalytic state conversion.
@@ -34,7 +34,7 @@ to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v1`:
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 * Line 178 (`[Wilming2021]` quantum shift-catalyst reduction from `\label{lemma:main}` to
   `Conjecture 1 [CEC]`): `exists_catalyst_unitary_of_marginal_quantumMajorizes`.
 * Line 212 (implication from `\label{thm:classical}` to the quantum catalytic entropy conjecture):

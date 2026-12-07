@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gérsica Freitas, Jean Lelis, Elaine Silva,
    "A Jacobi Symbol Criterion Involving k-Fibonacci and k-Lucas numbers and Integer Points on
-   Elliptic Curves", arXiv:2203.11755 (v1), https://arxiv.org/abs/2203.11755v1.
+   Elliptic Curves", arXiv:2203.11755 (v2), https://arxiv.org/abs/2203.11755v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2203_11755.Mod67
 
 This module completes Section 3 of Gérsica Freitas, Jean Lelis, and Elaine Silva,
 *A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas numbers and Integer Points on
-Elliptic Curves* (`arXiv:2203.11755v1`), under standard Lean axioms.
+Elliptic Curves* (`arXiv:2203.11755v2`), under standard Lean axioms.
 
 Combining the quartic Pell reduction (`LinearRecurrence.sq_eq_mul_sq_add_four_mul_neg_one_pow_iff`),
 the master Jacobi symbol criterion (`LinearRecurrence.jacobiSym_four_mul_fib_two_mul_add_nine`,
@@ -54,7 +54,7 @@ elliptic curves $y^2 = 5 x^2 (x + 3)^2 + 4 (-1)^n$.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2203.11755v1`, Section 3,
+From `main.tex` (`arXiv:2203.11755v2`, Section 3,
 `\label{section 3}`):
 * Lines 269–270, 276 (`-F_n = x(x + 3)` and `+F_n = x(x + 3)`):
   `Nat.neg_fib_eq_mul_add_three_iff`, `Nat.exists_nat_neg_fib_eq_mul_add_three_iff`,

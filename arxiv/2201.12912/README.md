@@ -1,5 +1,7 @@
 # Fixed Product Preserving Mappings on Banach Algebras (`arXiv:2201.12912`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms of Hayden Julius, *Fixed product preserving mappings on Banach algebras* (`arXiv:2201.12912v2`, `main2.tex` and `intro.tex`).
 
 ## Formalization Notes

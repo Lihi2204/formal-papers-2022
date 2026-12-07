@@ -17,16 +17,12 @@ module
    implied. See README.md.
 -/
 
-public import Papers.lipics_icalp_2022_10.Defs
 public import Papers.lipics_icalp_2022_10.Barrier
 public import Papers.lipics_icalp_2022_10.PolyDecomp
 public import Papers.lipics_icalp_2022_10.ReductionLocal
 public import Papers.lipics_icalp_2022_10.Reduction
-public import Papers.lipics_icalp_2022_10.LowWeightCWBound
 public import Papers.lipics_icalp_2022_10.LowWeightCW
-public import Papers.lipics_icalp_2022_10.LowerBoundArith
 public import Papers.lipics_icalp_2022_10.LowerBound
-public import Papers.lipics_icalp_2022_10.ReedMullerBias
 public import Papers.lipics_icalp_2022_10.ReedMullerConcentrate
 public import Papers.lipics_icalp_2022_10.UpperBound
 public import Papers.lipics_icalp_2022_10.Disperser
@@ -34,13 +30,17 @@ public import Papers.lipics_icalp_2022_10.AffineTightness
 import CslibFrontier.Foundations.Analysis.SpecialFunctions.Logb
 import CslibFrontier.Foundations.Data.BitString.AffineSubspace
 import CslibFrontier.Probability.MinEntropy
+import Papers.lipics_icalp_2022_10.Defs
+import Papers.lipics_icalp_2022_10.LowWeightCWBound
+import Papers.lipics_icalp_2022_10.LowerBoundArith
+import Papers.lipics_icalp_2022_10.ReedMullerBias
 
 /-!
 # Low-Degree Polynomials Extract From Local Sources
 
-Complete Lean 4 formalization of Omar Alrabiah □ A (i), *"Low-Degree Polynomials Extract From Local
-Sources"* (ICALP 2022, LIPIcs vol. 229, Article No. 10), under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`):
+Complete Lean 4 formalization of Omar Alrabiah, Eshan Chattopadhyay, Jesse Goodman, Xin Li, and
+João Ribeiro, *"Low-Degree Polynomials Extract From Local Sources"* (ICALP 2022, LIPIcs vol. 229,
+Article No. 10), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * **Definitions & Structural Primitives** (`Defs.lean`): `IsExtractor`, `IsDisperser`,
   `InConvexHull`, `DependsOn`, `IsLocalSource`, `IsBiasedLocalNOBFSource`, `IsLocalNOBFSource`,
@@ -56,13 +56,13 @@ Sources"* (ICALP 2022, LIPIcs vol. 229, Article No. 10), under standard Lean axi
   `lemma_5_4`, `lemma_5_3`, `theorem_5_2`, repaired `theorem_4_repaired` (with `+ 2` additive
   offset), and counterexample `theorem_4_counterexample` (`n = 5, D = 1, Δ = 0`).
 * **Lower Bounds** (`LowerBoundArith.lean`, `LowerBound.lean`): `theorem_3_main` and
-  `theorem_1_2_repaired` (for `r ≠ 1`), with impossibility witnesses
+  `theorem_1_2_repaired` (for `1 ≤ d`, `2 ≤ r`), with impossibility witnesses
   `theorem_3_counterexample_r_eq_one` and `theorem_1_2_counterexample_r_eq_one` at `r = 1`.
 * **Reed-Muller Bias Concentration & Upper Bounds** (`ReedMullerBias.lean`,
   `ReedMullerConcentrate.lean`, `UpperBound.lean`): `behl_bias_concentration`,
   `finrank_lowDegree_restrict_ge`, `exists_linearIndependent_eval_of_card_ge`, `theorem_4_2`,
-  `theorem_1_1`, `theorem_1_upper_repaired`, `theorem_1_counterexample_r_eq_zero`, and combined
-  headline theorem `theorem_1_repaired`.
+  `theorem_1_1`, `theorem_1_upper_repaired`, `theorem_1_counterexample_r_eq_zero` (degree-`0`
+  impossibility), and combined headline theorem `theorem_1_repaired`.
 * **Dispersers & Affine Tightness** (`Disperser.lean`, `AffineTightness.lean`):
   `remark_1_3_general`, `remark_1_3`, `remark_1_3_r_eq_one`, `remark_1_3_asymp`, and
   `theorem_3_tightness`.
@@ -165,19 +165,22 @@ example : ∃ x : BitString 3, x ≠ 0 ∧
           Real.logb 2 ((3 : ℝ) / cumulativeDegree (fun _ : Fin 1 =>
             (MvPolynomial.X 0 : MvPolynomial (Fin 3) (ZMod 2)))) + 2 := by
   refine theorem_4_repaired (n := 3) (by norm_num)
-    (fun _ : Fin 1 => MvPolynomial.X 0) (fun _ => by simp [evalZMod_X, bitVal]) ?_
-  have hdeg : (MvPolynomial.X 0 : MvPolynomial (Fin 3) (ZMod 2)).totalDegree ≤ 1 :=
-    (MvPolynomial.totalDegree_X 0).le
-  simp only [cumulativeDegree_eq_sum, Finset.univ_unique, Fin.default_eq_zero,
-    Finset.sum_singleton]
-  omega
+    (fun _ : Fin 1 => MvPolynomial.X 0) (fun _ => by simp [evalZMod_X, bitVal]) ?_ ?_
+  · have hdeg : (MvPolynomial.X 0 : MvPolynomial (Fin 3) (ZMod 2)).totalDegree ≤ 1 :=
+      (MvPolynomial.totalDegree_X 0).le
+    simp only [cumulativeDegree_eq_sum, Finset.univ_unique, Fin.default_eq_zero,
+      Finset.sum_singleton]
+    omega
+  · have hdeg : (MvPolynomial.X 0 : MvPolynomial (Fin 3) (ZMod 2)).totalDegree = 1 :=
+      MvPolynomial.totalDegree_X 0
+    simp only [cumulativeDegree_eq_sum, Finset.univ_unique, Fin.default_eq_zero,
+      Finset.sum_singleton, hdeg]
+    omega
 
 -- Witness instantiating `remark_1_3` at `n = 2, d = 1, r = 1` and `theorem_1_repaired` at `d = 1, r
 -- = 2`.
 example :
     (∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ n : ℕ,
-      ((2 : ℕ) : ℝ) ≤ lbc * Real.logb 2 n →
-      ((1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 n) →
       (∀ k : ℝ, C * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / ((2 : ℕ) : ℝ)) ≤ k →
         ∃ f : MvPolynomial (Fin n) (ZMod 2), f.totalDegree ≤ 2 ∧
           IsExtractor (polyEval f) {X : PMF (BitString n) | IsLocalSource 1 X ∧ k ≤ minEntropy X}

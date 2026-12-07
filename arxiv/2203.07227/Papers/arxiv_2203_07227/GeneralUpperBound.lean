@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Onnis, "On the general Smarandache's
-   sigma product of digits", arXiv:2203.07227 (v1), https://arxiv.org/abs/2203.07227. Original
+   sigma product of digits", arXiv:2203.07227 (v2), https://arxiv.org/abs/2203.07227. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Papers.arxiv_2203_07227.UpperBounds
 # Exact Exception Characterization for the General Upper Bound
 
 This module resolves the conjecture in Section 4.3 of Luca Onnis, *On the general Smarandache's
-sigma product of digits* (`arXiv:2203.07227v1`), proving unconditionally that
+sigma product of digits* (`arXiv:2203.07227v2`), proving unconditionally that
 `generalSigmaProd n ≤ generalUpperBound n` holds for every positive integer `n ≥ 1` not of the form
 $10^k - 1$ ($k \ge 1$), and establishing the strict reversal
 `generalUpperBound (10 ^ k - 1) < generalSigmaProd (10 ^ k - 1)` for every $k \ge 1$, all under
@@ -51,7 +51,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Formalizes the Section 4.3 Conjecture and Table 3 exception comparison (`main.tex`, lines 588–633)
-of Luca Onnis, *On the general Smarandache's sigma product of digits*, `arXiv:2203.07227v1`,
+of Luca Onnis, *On the general Smarandache's sigma product of digits*, `arXiv:2203.07227v2`,
 `main.tex`.
 
 ## Formalization Notes

@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2210.06119"
     source_category: "arxiv"
     arxiv: "2210.06119"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2022-10-12"
     doi: "10.1016/j.aml.2023.108671"
     venue: "Applied Mathematics Letters, 143:108671, 2023"

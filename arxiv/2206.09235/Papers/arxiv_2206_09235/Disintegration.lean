@@ -37,14 +37,11 @@ axioms).
 
 ## Source correspondence
 
-* Section 3.1 (`\label{s:filters}`, Definition `\label{basic-prop-pomdp}`): $\mathcal{P}_{t+1,T}$
-  and $\mathrm{supp}_s(P_{t+1,T})$.
-* Section 3.2 (`\label{s:param-consist}`, `\label{eq:ker}`–`\label{eq:delta}`,
-  Remark `\label{rem:formal}`): $P_\Theta$, $P_{\cdot \mid \Theta}$, $\mu \circledast \kappa$,
-  $\delta_\theta \circledast \kappa$, and
+* Section 3.1 (Definition 3.2): $\mathcal{P}_{t+1,T}$ and $\mathrm{supp}_s(P_{t+1,T})$.
+* Section 3.2 (Eqs. (3.1)–(3.4), Remark 3.5): $P_\Theta$, $P_{\cdot \mid \Theta}$,
+  $\mu \circledast \kappa$, $\delta_\theta \circledast \kappa$, and
   $\mathcal{P}_{T+1,T} \simeq \mathcal{P}(\boldsymbol{\Theta})$.
-* Section 3.3 (`\label{s:time-consist}`, Definition `\label{def:wr}`): slice probability
-  measures $\mu_{t+1}(\cdot \Vert x)$.
+* Section 3.3 (Definition 3.11): slice probability measures $\mu_{t+1}(\cdot \Vert x)$.
 
 ## Formalization Notes
 

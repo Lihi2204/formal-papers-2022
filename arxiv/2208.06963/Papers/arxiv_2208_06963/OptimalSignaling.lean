@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengyuan Lee, Guanding Yu, Huaiyu Dai,
    "Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks",
-   arXiv:2208.06963 (v1), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
+   arXiv:2208.06963 (v2), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2208_06963.Defs
 
 This module formalizes Section 4.2, Appendix B, and Algorithm 1 of Lee, Yu, and Dai,
 *Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks*
-(`arXiv:2208.06963v1`), proved entirely under standard Lean axioms:
+(`arXiv:2208.06963v2`), proved entirely under standard Lean axioms:
 
 1. **Problem Reformulation (`Section 4.2`, `(11)-(13)`)**: Equivalence between the original
    AirComp power-allocation problem (`AircompFeasible`) and its reduced `(C, β)` formulation
@@ -63,7 +63,7 @@ This module formalizes Section 4.2, Appendix B, and Algorithm 1 of Lee, Yu, and 
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2208.06963v1`):
+From `main.tex` (`arXiv:2208.06963v2`):
 
 - `Section 4.1.2` (`(11)`), `Section 4.2` (`(12)`, `(13)`): `aircompFeasible_iff_reformulated`.
 - `Section 4.2` (`main.tex:346-356`, `391`): `aircompSNR_le_powerBound`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import PaperLib.Analysis.SpecialFunctions.ErfcAsymptotics
 
 This module formalizes the unnormalized complementary error function
 `paperErfc z = ∫ t in Set.Ioi z, Real.exp (-t ^ 2)` used throughout Abhishek Das's paper
-`arXiv:2209.07142v1`, together with its bridge to `TauCeti.Real.erfc`, reflection and calculus
+`arXiv:2209.07142v2`, together with its bridge to `TauCeti.Real.erfc`, reflection and calculus
 identities, `C^n` smoothness for all `n : ℕ∞`, quantitative and little-`o` asymptotic expansions,
 and the scaled asymptotic factor `erfcFactor z = z * paperErfc z * Real.exp (z ^ 2)`.
 

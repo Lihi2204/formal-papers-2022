@@ -55,12 +55,12 @@ under standard Lean axioms, with the three-dimensional Kirchhoff representation 
 ## Source correspondence
 
 * `template.tex`:
-  * Section 1 (, , , ,
+  * Section 1 (Eqs. (1.1)–(1.4),
     lines 107–143): `exteriorDomain`, `ExteriorH1`, `SolvesExteriorWaveIBVP`, `totalWave`,
     `totalWave_soundSoft_scattering`, `waveFundKernel2D`, `retardedSingleLayer2D`,
     `SolvesRetardedSingleLayerBIE2D`, `retardedSingleLayer3D_unit_eq`,
     `kirchhoff_representation_exterior_unit_speed`.
-  * Section 4 intro (, lines 259–293): `laplaceWaveKernel2D`,
+  * Section 4 intro (Eq. (4.1), lines 259–293): `laplaceWaveKernel2D`,
     `laplaceWaveKernel3D`, `laplace_waveFundKernel2D`, `laplace_retardedShift3D`,
     `norm_exp_mul_laplaceWaveKernel3D`, `norm_exp_mul_laplaceWaveKernel2D_le`,
     `exists_re_pos_lt_norm_exp_mul_laplaceWaveKernel2D`, `laplaceSingleLayer2D`,
@@ -69,7 +69,7 @@ under standard Lean axioms, with the three-dimensional Kirchhoff representation 
 
 ## Formalization Notes
 
-* In Section 4 (, lines 276–279 of `arXiv:2203.00996v1`), the bound
+* In Section 4 (Eq. (4.1), lines 276–279 of `arXiv:2203.00996v1`), the bound
   `|e^{sr} K(s, r)| ≤ C(r)` is stated on the unshifted open half-plane `Re s > 0` with `C(r)`
   independent of `s`. For `d = 3`, `|e^{sr} K(s, r)| = (4 π r)⁻¹` holds identically for all
   `s ∈ ℂ` (`norm_exp_mul_laplaceWaveKernel3D`). For `d = 2`, however,

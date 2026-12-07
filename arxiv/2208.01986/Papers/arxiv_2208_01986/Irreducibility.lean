@@ -14,7 +14,7 @@ public import Papers.arxiv_2208_01986.SFlatCompactness
 /-!
 # Closures, Irreducibility, Generic Points, and $T_0$ Separation in the $S$-Flat Topology
 
-This file formalizes the second half of Section 4 of `arXiv:2208.01986v1`:
+This file formalizes the second half of Section 4 of `arXiv:2208.01986v2`:
 
 * explicit algebraic description of the $S$-flat closure $\Lambda(P)$ of a point
   $P \in \mathrm{Spec}_S R$;

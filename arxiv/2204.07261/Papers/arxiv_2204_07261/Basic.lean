@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rama Cont, Alain Rossier, RenYuan Xu,
    "Convergence and Implicit Regularization Properties of Gradient Descent for Deep Residual
-   Networks", arXiv:2204.07261 (v1), https://arxiv.org/abs/2204.07261. Original paper copyright
+   Networks", arXiv:2204.07261 (v4), https://arxiv.org/abs/2204.07261. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ the auxiliary matrix, Hessian Taylor, and discrete Grönwall inequalities from t
 
 ## Source correspondence
 
-Corresponds to `arXiv:2204.07261v1`:
+Corresponds to `arXiv:2204.07261v4`:
 - `sec/2_setting.tex`: forward pass `\eqref{resnets_wo_bias}`, MSE `\eqref{mean_squared_error}`,
   GD dynamics `\eqref{eq:A_dot}`, Assumption `\ref{3_4_assumptions_1}`, and `tanh` verification.
 - `sec/3_results.tex`: max layerwise Frobenius norm `\eqref{def:norm-weights}`.

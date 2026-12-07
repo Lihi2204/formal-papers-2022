@@ -90,7 +90,7 @@ theorem sharpCovector_smul (H : (V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) �
   simp [sharpCovector, mul_smul, Finset.smul_sum]
 
 /-- Elementary basis `p`-covector `e^{c₀} ∧ ⋯ ∧ e^{c_{p-1}}` associated to a basis `e` of `V` and
-an index tuple `c : Fin p → Fin (n + 1)` (`\eqref{*nabaze}`). -/
+an index tuple `c : Fin p → Fin (n + 1)` (`Eq. (77)`). -/
 def basisCovectorWedge {n p : ℕ} (e : Basis (Fin (n + 1)) ℝ V) (c : Fin p → Fin (n + 1)) :
     V [⋀^Fin p]→L[ℝ] ℝ :=
   AlternatingMap.toContinuousAlternatingMap
@@ -183,7 +183,7 @@ theorem eq_sum_basisCovectorWedge {n p : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
 
 /-- Mixed tensor `ω^{a₁…a_p}_{b₁…b_q} := H^{a₁â₁}⋯H^{a_pâ_p} Ω_{â₁…â_p b₁…b_q}` obtained by
 raising the first `p` indices of a top-degree form `Ω` with a type-`(2, 0)` tensor `H`
-(`\eqref{defHodge2}`, `\eqref{omegaabcdviahab}`, `\eqref{omegaabcdviatildekab1}`). -/
+(`Eq. (2)`, `Eq. (81)`, `Eq. (109)`). -/
 def raisedMixedTensor {n p q : ℕ} (H : (V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) →L[ℝ] ℝ)
     (Ω : V [⋀^Fin (n + 1)]→L[ℝ] ℝ) (e : Basis (Fin (n + 1)) ℝ V)
     (hpq : p + q = n + 1) (a : Fin p → Fin (n + 1)) (b : Fin q → Fin (n + 1)) : ℝ :=
@@ -202,7 +202,7 @@ theorem raisedMixedTensor_def {n p q : ℕ} (H : (V →L[ℝ] ℝ) →L[ℝ] (V 
 
 /-- Mixed tensor `ω^{a₁…a_p}_{b₁…b_q} := Ω̃^{a₁…a_p b̂₁…b̂_q} h̃_{b₁b̂₁}⋯h̃_{b_qb̂_q}` obtained by
 lowering the last `q` indices of a top-degree polyvector `Ω̃` with a type-`(0, 2)` tensor `h̃`
-(`\eqref{omegaabcdviatildehab}`, `\eqref{omegaabcdviakab1}`). -/
+(`Eq. (87)`, `Eq. (96)`). -/
 def loweredMixedTensor {n p q : ℕ} (hTilde : V →L[ℝ] V →L[ℝ] ℝ)
     (ΩTilde : (V →L[ℝ] ℝ) [⋀^Fin (n + 1)]→L[ℝ] ℝ) (e : Basis (Fin (n + 1)) ℝ V)
     (hpq : p + q = n + 1) (a : Fin p → Fin (n + 1)) (b : Fin q → Fin (n + 1)) : ℝ :=
@@ -345,7 +345,7 @@ private def hodgeRaiseAlt {n p q : ℕ} (H : (V →L[ℝ] ℝ) →L[ℝ] (V →L
       α (e ∘ a) • topPrefixAlt Ω hpq (sharpCovector H ∘ continuousDualBasis e ∘ a)
 
 /-- Pointwise Hodge raising operator `*_{H, Ω} : Λ^p(V*) → Λ^q(V*)` (`p + q = n + 1`) formed
-by raising indices of `Ω` via `H` (`\eqref{defHodge2}`). -/
+by raising indices of `Ω` via `H` (`Eq. (2)`). -/
 def hodgeRaiseAt {n p q : ℕ} (hV : finrank ℝ V = n + 1)
     (H : (V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) →L[ℝ] ℝ) (Ω : V [⋀^Fin (n + 1)]→L[ℝ] ℝ)
     (hpq : p + q = n + 1) (α : V [⋀^Fin p]→L[ℝ] ℝ) : V [⋀^Fin q]→L[ℝ] ℝ :=
@@ -383,7 +383,7 @@ theorem hodgeRaiseAt_eq_of_basis {n p q : ℕ} (hV : finrank ℝ V = n + 1)
     | @insert d s hd ih =>
       rw [Finset.sum_insert hd, sharpCovector_add, sharpCovector_smul, ih, Finset.sum_insert hd]
 
-/-- Action of `hodgeRaiseAt` on elementary basis forms `\eqref{*nabaze}`:
+/-- Action of `hodgeRaiseAt` on elementary basis forms `Eq. (77)`:
 `*_{H,Ω}(e^{c₀} ∧ ⋯ ∧ e^{c_{p-1}}) =
 (1 / q!) ∑_{b} ω^{c₀…c_{p-1}}_{b₀…b_{q-1}} e^{b₀} ∧ ⋯ ∧ e^{b_{q-1}}`. -/
 theorem hodgeRaiseAt_apply_basis {n p q : ℕ} (hV : finrank ℝ V = n + 1)
@@ -462,7 +462,7 @@ private def hodgeLowerAlt {n p q : ℕ} (hTilde : V →L[ℝ] V →L[ℝ] ℝ)
 
 /-- Pointwise Hodge lowering operator `*_{h̃, Ω̃} : Λ^p(V*) → Λ^q(V*)` (`p + q = n + 1`) formed
 by lowering indices of a top-degree polyvector `Ω̃` via `h̃`
-(`\eqref{omegaabcdviatildehab}`, `\eqref{omegaabcdviakab1}`). -/
+(`Eq. (87)`, `Eq. (96)`). -/
 def hodgeLowerAt {n p q : ℕ} (hV : finrank ℝ V = n + 1)
     (hTilde : V →L[ℝ] V →L[ℝ] ℝ) (ΩTilde : (V →L[ℝ] ℝ) [⋀^Fin (n + 1)]→L[ℝ] ℝ)
     (hpq : p + q = n + 1) (α : V [⋀^Fin p]→L[ℝ] ℝ) : V [⋀^Fin q]→L[ℝ] ℝ :=
@@ -495,7 +495,7 @@ theorem hodgeLowerAt_eq_of_basis {n p q : ℕ} (hV : finrank ℝ V = n + 1)
     change (b.repr (e r)) c • b c = (b.toMatrix e) c r • b c; rw [Basis.toMatrix_apply]
   · intro r; exact continuousDualBasis_changeOfBasis b e r
 
-/-- Action of `hodgeLowerAt` on elementary basis forms `\eqref{*nabaze}`:
+/-- Action of `hodgeLowerAt` on elementary basis forms `Eq. (77)`:
 `*_{h̃,Ω̃}(e^{c₀} ∧ ⋯ ∧ e^{c_{p-1}}) =
 (1 / q!) ∑_{b} ω^{c₀…c_{p-1}}_{b₀…b_{q-1}} e^{b₀} ∧ ⋯ ∧ e^{b_{q-1}}`. -/
 theorem hodgeLowerAt_apply_basis {n p q : ℕ} (hV : finrank ℝ V = n + 1)
@@ -569,8 +569,8 @@ theorem hodgeLowerAt_apply_basis {n p q : ℕ} (hV : finrank ℝ V = n + 1)
   rw [sub_eq_add_neg, hodgeLowerAt_add, hodgeLowerAt_neg, sub_eq_add_neg]
 
 /-- Pointwise Minkowski/Lorentzian cometric `g⁻¹(α, β) = α(e₀) β(e₀) - ∑_{i=1}^n α(eᵢ) β(eᵢ)`
-with mostly-minus signature `(+, -, ..., -)` associated to a basis `e` (`\eqref{starMinkowski1}`,
-`\eqref{fixlambdaandhij}`, `\eqref{needfulfill3}`). -/
+with mostly-minus signature `(+, -, ..., -)` associated to a basis `e` (`Eq. (18)`,
+`Eq. (85)`, `Eq. (94)`). -/
 def minkowskiCometricAt {n : ℕ} (e : Basis (Fin (n + 1)) ℝ V) :
     (V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
@@ -615,7 +615,7 @@ theorem minkowskiCometricAt_symm {n : ℕ} (e : Basis (Fin (n + 1)) ℝ V) (α �
 
 /-- Pointwise Lorentzian/Minkowski Hodge star operator `*` associated to a frame `e`
 (`(+, -, ..., -)` signature), defined genuinely by raising indices of `frameVolumeForm e`
-via `minkowskiCometricAt e` (`\eqref{starMinkowski1}`). -/
+via `minkowskiCometricAt e` (`Eq. (18)`). -/
 def minkowskiHodgeStarAt {n p q : ℕ} (e : Basis (Fin (n + 1)) ℝ V)
     (hpq : p + q = n + 1) (α : V [⋀^Fin p]→L[ℝ] ℝ) : V [⋀^Fin q]→L[ℝ] ℝ :=
   hodgeRaiseAt ((Module.finrank_eq_card_basis e).trans (Fintype.card_fin (n + 1)))

@@ -16,7 +16,7 @@ public import Papers.arxiv_2208_06254.PrelimTheorems
 
 Formalization of Theorems `th2.1`, `th2.2`, `th3.2`, `th3.4` and Remarks `411`, `412`, `re3.3`,
 `re3.4` from Zhen-Yu Xiu and Yu-Xiu Jiang, *New structures for uninorms on bounded lattices*
-(`arXiv:2208.06254v1`, `main.tex`): sharp characterizations and
+(`arXiv:2208.06254v2`, `main.tex`): sharp characterizations and
 sufficient conditions for $U_1^e$, $U_2^e$, $U_R^e$, $U_F^e$ (`isUninorm_u1e*`, `isUninorm_u2e*`,
 `isUninorm_uRe*`, `isUninorm_uFe*`) and boundary comparisons (`Remark 412`, `Remark re3.4`). -/
 

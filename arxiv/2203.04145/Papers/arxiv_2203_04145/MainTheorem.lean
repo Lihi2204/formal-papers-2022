@@ -67,7 +67,7 @@ intended-domain instantiations:
 
 ## Source correspondence
 
-* `main.tex`, lines 57--59 (`\eqref{Mdec}`, `arXiv:2203.04145v4`):
+* `main.tex`, lines 57--59 (equation (1), `arXiv:2203.04145v4`):
   `PaperLib.ComplexLieGroup.morimoto_abelian_decomposition`
   (applied in `theorem1_complexLinearizer_structure`).
 * `main.tex`, lines 69--72 and 155--188 (Theorem 1, `arXiv:2203.04145v4`):

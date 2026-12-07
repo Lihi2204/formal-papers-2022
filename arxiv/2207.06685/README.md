@@ -1,5 +1,7 @@
 # Spectral Radius of Biased Random Walks on Regular Trees (`arXiv:2207.06685v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The items below document statement discrepancies in the compiled source `Spectral.tex` (`arXiv:2207.06685v1`, 2022-07-14). Each item is paired with a compiling counterexample on genuine graphs satisfying all standing paper assumptions in `Papers/arxiv_2207_06685/ErrataCounterexamples.lean` and an amended theorem proved in Lean under standard Lean axioms.

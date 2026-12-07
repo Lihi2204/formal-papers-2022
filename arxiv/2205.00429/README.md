@@ -1,24 +1,26 @@
-# Closed-Form Max-Min Power Control for Cellular and Cell-Free Massive MIMO Networks (`arXiv:2205.00429v1`)
+# Closed-Form Max-Min Power Control for Cellular and Cell-Free Massive MIMO Networks (`arXiv:2205.00429v2`)
 
-Lean 4 formalization of the mathematical theory and cell-free/cellular massive MIMO power control applications in Miretti et al. (`arXiv:2205.00429v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory and cell-free/cellular massive MIMO power control applications in Miretti et al. (`arXiv:2205.00429v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All five formal propositions and corollaries of `arXiv:2205.00429v1` (Propositions 1–4 and Corollary 1), together with Assumption 1, Remarks 1–6, Examples 1–2, and the Section III cell-free and cellular MIMO power-control results, are formalized faithfully with no mathematical divergences or source discrepancies. Minor formalization conventions (such as stating Proposition 2 for arbitrary `lam : ℝ`, where nonnegativity follows from `M ≥ 0` and `x > 0`, and parameterizing Corollary 1 by `PowerConstraintAssumption A 1`, which is equivalent to `PowerConstraintAssumption A pMax` for every `pMax > 0`) are equivalent to or strictly generalize the paper's statements.
+All five formal propositions and corollaries of `arXiv:2205.00429v2` (Propositions 1–4 and Corollary 1), together with Assumption 1, Remarks 1–6, Examples 1–2, and the Section III cell-free and cellular MIMO power-control results, are formalized faithfully with no mathematical divergences or source discrepancies. Minor formalization conventions (such as stating Proposition 2 for arbitrary `lam : ℝ`, where nonnegativity follows from `M ≥ 0` and `x > 0`, and parameterizing Corollary 1 by `PowerConstraintAssumption A 1`, which is equivalent to `PowerConstraintAssumption A pMax` for every `pMax > 0`) are equivalent to or strictly generalize the paper's statements.
 
 ## Source & Attribution
 
 - **Title**: *Closed-form max-min power control for some cellular and cell-free massive MIMO networks*
 - **Author(s)**: Lorenzo Miretti, Renato L. G. Cavalcante, Slawomir Stanczak, Martin Schubert, Ronald Boehnke, Wen Xu
 - **Copyright**: Copyright © 2022 Lorenzo Miretti, Renato L. G. Cavalcante, Slawomir Stanczak, Martin Schubert, Ronald Boehnke, Wen Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.00429 (`arXiv:2205.00429v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2205.00429 (`arXiv:2205.00429v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all mathematical definitions, propositions, remarks, examples, and corollaries of Sections I-B, II, and III-A–III-C of `arXiv:2205.00429v1` (including the weak-Pareto boundary recovery characterizations for UL and DL power control and the Remark 4 boundary-point separation), together with positive definiteness and invertibility of the regularized MMSE Gram matrices appearing in the combiner constructions of Section III-D. Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms, conjectures, or `sorry` placeholders. The empirical Monte Carlo simulations, 3GPP path-loss parameters, and numerical plots in Section III-D (Figures 1–3) are outside the formalization scope.
+This formalization covers all mathematical definitions, propositions, remarks, examples, and corollaries of Sections I-B, II, and III-A–III-C of `arXiv:2205.00429v2` (including the weak-Pareto boundary recovery characterizations for UL and DL power control and the Remark 4 boundary-point separation), together with positive definiteness and invertibility of the regularized MMSE Gram matrices appearing in the combiner constructions of Section III-D. Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms, conjectures, or `sorry` placeholders. The empirical Monte Carlo simulations, 3GPP path-loss parameters, and numerical plots in Section III-D (Figures 1–3) are outside the formalization scope.
 
 Supporting foundational theory on monotone norms, polyhedral weighted-`ℓ¹` maximum seminorms, positive concave mappings, and Nuzman's conditional eigenvalue theorem (proved via Brouwer's fixed-point theorem) is provided in `PaperLib.Optimization.MonotoneOperator.ConditionalEigenvalue`, building on standard interference function axioms and fixed-point uniqueness from `PaperLib.Optimization.MonotoneOperator.StandardInterference`. Spectral radius and nonnegative matrix theory reuse `PaperLib.LinearAlgebra.Matrix.PerronReducible`, `PaperLib.LinearAlgebra.Matrix.SmallGain`, and `TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Nonnegative`.
 

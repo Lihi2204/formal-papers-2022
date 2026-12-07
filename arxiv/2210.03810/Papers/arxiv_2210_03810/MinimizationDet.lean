@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Kuruzov, Mohammad Alkousa, Fedor
    Stonyakin, Alexander Gasnikov, "Gradient-Type Methods For Decentralized Optimization Problems
-   With Polyak-{\L}ojasiewicz Condition Over Time-Varying Networks", arXiv:2210.03810 (v1),
+   With Polyak-{\L}ojasiewicz Condition Over Time-Varying Networks", arXiv:2210.03810 (v2),
    https://arxiv.org/abs/2210.03810. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Optimization.Minimax.InexactDescent
 Formalizes deterministic decentralized gradient descent with multi-round consensus, its average
 inexact Polyak–Łojasiewicz convergence rate, the repaired communication-round consensus bound,
 the main deterministic complexity guarantees, and counterexamples on genuine carriers for the
-unamended consensus bound formula under standard Lean axioms (`arXiv:2210.03810v1`, §2.4).
+unamended consensus bound formula under standard Lean axioms (`arXiv:2210.03810v2`, §2.4).
 -/
 
 public section

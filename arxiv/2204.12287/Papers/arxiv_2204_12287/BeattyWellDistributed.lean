@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -47,13 +47,13 @@ All results in this module are proved unconditionally under standard Lean axioms
   lower bound $\mathcal{P}_{L, \mathcal{A}}[x] \ge \frac{u}{2 \beta \varphi(u)} \frac{x}{\log x}$
   for coprime linear forms along `Beatty.shiftedSet β γ`.
 - `Beatty.shiftedSet_proposition_pro_uniform`, `Beatty.shiftedSet_proposition_pro`: Section 5
-  analogue of Proposition `\ref{Pro}` verifying `Int.IsMaynardWellDistributed 4 (shiftedSet β γ)`
+  analogue of Proposition 2.1 verifying `Int.IsMaynardWellDistributed 4 (shiftedSet β γ)`
   at level $\theta \in (0, 1/4]$ uniformly in $\gamma \in [0, \beta)$.
 
 ## Source correspondence
 
 - `main.tex`, Section 5 (lines 1002–1076): verification of
-  Proposition `\ref{Pro}` (`{\bf Hypothesis 1}`) for
+  Proposition 2.1 (Hypothesis 1) for
   $\mathcal{A} = \{\lfloor \beta k + \gamma \rfloor\}_{k=1}^\infty$.
 
 ## Formalization Notes
@@ -747,7 +747,7 @@ theorem shiftedSet_linearFormPrimeCount_lower_bound_uniform {α η β : ℝ}
       (1 / (2 * β)) * T by dsimp [T]; ring, hdiff_coef]
   linarith only [h1, herr_small, hgap, hNZ_scaled]
 
-/-- **Section 5 analogue of Proposition `\ref{Pro}` (uniform in $\gamma \in [0, \beta)$)**
+/-- **Section 5 analogue of Proposition 2.1 (uniform in $\gamma \in [0, \beta)$)**
 (`main.tex` lines 1002–1003): for $0 < \alpha < 1/4$, $\eta > 0$, and $\beta > 1$ with bounded
 partial quotients, there exist $\theta \in (0, 1/4]$, $c_1, C_B > 0$, and $x_0 \ge e^{e^2}$
 depending only on $\alpha, \eta, \beta$ such that for all $0 \le \gamma < \beta$ and $x \ge x_0$,
@@ -860,7 +860,7 @@ theorem shiftedSet_proposition_pro_uniform {α η β : ℝ}
       _ = (2 * (u i : ℝ) / (3 * ((u i).totient : ℝ))) * (x / Real.log x) := by ring
       _ ≤ _ := hlb_i
 
-/-- Fixed-shift Section 5 analogue of Proposition `\ref{Pro}` (`main.tex` line 1003) for
+/-- Fixed-shift Section 5 analogue of Proposition 2.1 (`main.tex` line 1003) for
 $\mathcal{A} = \{\lfloor \beta k + \gamma \rfloor\}_{k=1}^\infty$ with $0 \le \gamma < \beta$. -/
 theorem shiftedSet_proposition_pro {α η β γ : ℝ}
     (hα0 : 0 < α) (hα4 : α < 1 / 4) (hη0 : 0 < η)

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 
 This module formalizes the dyadic interval decomposition $T_{w, n} = [w, w + 2^{n+1})$ and the
 undirected stage request graphs on $T_{w, n}$ and $B^s$ from Lemma 2.3 of Yuke Liao's paper
-(`arXiv:2206.06859v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2206.06859v6`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 - `treeInterval` models $T_{w, n} = \{w + x : 0 \le x < 2^{n+1}\}$, establishes its injective
@@ -49,7 +49,7 @@ undirected stage request graphs on $T_{w, n}$ and $B^s$ from Lemma 2.3 of Yuke L
 
 ## Source correspondence
 
-- Lemma 2.3 (`\label{lem:main0}`, `mypaper_test.tex:225–261`, `arXiv:2206.06859v1`):
+- Lemma 2.3 (`mypaper_test.tex:225–261`, `arXiv:2206.06859v6`):
   `treeInterval`, `treeInterval_inj`, `treeInterval_split`, `treeInterval_crossing_unique`,
   `requestSimpleGraph`, `requestIntervalGraph`, `requestBlockGraph`,
   `requestIntervalGraph_isTree`, `requestBlockGraph_isTree`.

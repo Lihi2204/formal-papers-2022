@@ -41,8 +41,8 @@ yields a local test for `k`-direct-sums over `ℤ/2ℤ`.
 * `reconstructOdd`, `reconstructEven0`, `reconstructEven1`, `reconstructOddList`,
   `reconstructEvenList`: Algorithms `alg:reconstruct-origin-function-for-odd-values-of-k` and
   `alg:reconstruct-origin-function-for-even-values-of-k` (`main.tex:2027-2061`).
-* `directSumParityNorm`: weighted norm of `k`-faces violating the zero-extra-query local parity
-  identity `∑ σ ∈ τ.powersetCard k, F σ = 0` for even `k`.
+* `directSumParityNorm`: weighted norm of `k`-faces violating the local parity identity
+  `∑ σ ∈ τ.powersetCard k, F σ = 0` for even `k` (within the `k + 1` queries per `k`-face).
 * `directSumQueryCount`: query complexity `3 * (k + 1)` (`main.tex:2148`).
 
 ## Main results
@@ -93,7 +93,7 @@ def IsOriginFunction (K : PureComplex V d) (k : ℕ) (F : Finset V → ZMod 2)
 
 theorem isOriginFunction_iff (K : PureComplex V d) (k : ℕ) (F : Finset V → ZMod 2)
     (f : V → ZMod 2) :
-    IsOriginFunction K k F f ↔ ∀ σ ∈ K.facesOfCard k, F σ = ∑ v ∈ σ, f v := Iff.rfl
+    IsOriginFunction K k F f ↔ ∀ σ ∈ K.facesOfCard k, F σ = ∑ v ∈ σ, f v := by rfl
 
 /-- `F` is a `k`-direct-sum on `K` if it admits an origin function `f : V → ZMod 2`
 (Definition in Section 7, `main.tex:1988-1995`). -/
@@ -101,7 +101,7 @@ def IsDirectSum (K : PureComplex V d) (k : ℕ) (F : Finset V → ZMod 2) : Prop
   ∃ f : V → ZMod 2, IsOriginFunction K k F f
 
 theorem isDirectSum_iff (K : PureComplex V d) (k : ℕ) (F : Finset V → ZMod 2) :
-    IsDirectSum K k F ↔ ∃ f : V → ZMod 2, IsOriginFunction K k F f := Iff.rfl
+    IsDirectSum K k F ↔ ∃ f : V → ZMod 2, IsOriginFunction K k F f := by rfl
 
 theorem isDirectSum_directSumOf (K : PureComplex V d) (k : ℕ) (f : V → ZMod 2) :
     IsDirectSum K k (directSumOf f) :=
@@ -118,7 +118,8 @@ theorem directSumDist_eq (K : PureComplex V d) (k : ℕ) (F G : Finset V → ZMo
     [DecidablePred (fun σ : Finset V => F σ ≠ G σ)] :
     directSumDist K k F G = K.faceNorm ((K.facesOfCard k).filter (fun σ => F σ ≠ G σ)) := by
   unfold directSumDist
-  congr 1; ext σ; simp
+  refine congrArg K.faceNorm ?_
+  ext σ; simp
 
 theorem directSumDist_nonneg (K : PureComplex V d) (k : ℕ) (F G : Finset V → ZMod 2) :
     0 ≤ directSumDist K k F G := by
@@ -874,8 +875,10 @@ theorem directSumDistToSet_le_odd [DecidableEq V] (K : PureComplex V d) {k : ℕ
     (K.faceNorm_mono hcont_sub)
 
 /-- Local parity-violation norm `‖B‖` for even `k`: the `K(k)`-norm of `k`-faces `τ` on which
-`∑ σ ∈ τ.powersetCard k, F σ ≠ 0`. Checking this condition on a `k`-face `τ` uses ONLY the `k + 1`
-values `F(σ)` (`σ ∈ τ.powersetCard k`) already queried by `reconstructEven0`. -/
+`∑ σ ∈ τ.powersetCard k, F σ ≠ 0`. Checking this condition on a `k`-face `τ` queries all `k + 1`
+subfaces `σ ∈ τ.powersetCard k` (adding `τ.erase v₀` to the `k` subfaces queried by
+`reconstructEven0`, matching the `k + 1` queries per `k`-face in Corollary
+`querying-origin-functions`). -/
 noncomputable def directSumParityNorm (K : PureComplex V d) (k : ℕ)
     (F : Finset V → ZMod 2) : ℝ :=
   K.faceNorm ((K.facesOfDim k).filter (fun τ => ∑ σ ∈ τ.powersetCard k, F σ ≠ 0))
@@ -1098,10 +1101,11 @@ theorem directSum_test_odd [DecidableEq V] (K : PureComplex V d) {k : ℕ}
 /-- Repaired Theorem `thm:direct-sum` (even `k ≥ 2`, `main.tex:2147-2152`):
 given a `γ`-list-agreement test `rej` on `2`-locally-differing `2`-assignments over `K(k)` (`k ≥ 2`
 even, `k ≤ d`) and any valid anchor choice `anchor τ ∈ τ`, combining `rej` (weight `1 / (1 + γ)`)
-with the zero-extra-query local parity check `directSumParityNorm K k F` (weight `γ / (1 + γ)`)
-yields a `(3 * (k + 1), γ / (1 + γ))`-test for `k`-direct-sums with completeness `1`. Moreover,
-on locally parity-consistent functions (`directSumParityNorm K k F = 0`), the unaugmented test
-`F ↦ rej (reconstructEvenList k anchor F)` achieves the exact constant `γ`. -/
+with the local parity check `directSumParityNorm K k F` (weight `γ / (1 + γ)`, querying
+`k + 1 ≤ 3 * (k + 1)` subfaces on one `k`-face) yields a `(3 * (k + 1), γ / (1 + γ))`-test for
+`k`-direct-sums with completeness `1`. Moreover, on locally parity-consistent functions
+(`directSumParityNorm K k F = 0`), the unaugmented test `F ↦ rej (reconstructEvenList k anchor F)`
+achieves the exact constant `γ`. -/
 theorem directSum_test_even [DecidableEq V] (K : PureComplex V d) {k : ℕ}
     (heven : Even k) (hk : 2 ≤ k) (hkd : k ≤ d) {γ : ℝ} (hγ : 0 < γ)
     {anchor : Finset V → V} (hanchor : ∀ τ ∈ K.facesOfDim k, anchor τ ∈ τ)

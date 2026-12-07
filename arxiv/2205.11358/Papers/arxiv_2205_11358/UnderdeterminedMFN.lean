@@ -23,7 +23,7 @@ import PaperLib.Optimization.NonlinearProgramming.MeritFunction
 
 This module formalizes the error analysis of underdetermined quadratic interpolation models,
 minimum Frobenius norm (MFN) KKT systems, MFN Lagrange polynomials, relaxed MFN models, and MFN
-$\Lambda$-poisedness from Schwertner and Sobral (`arXiv:2205.11358v1`), proved under standard Lean
+$\Lambda$-poisedness from Schwertner and Sobral (`arXiv:2205.11358v2`), proved under standard Lean
 axioms:
 
 1. **Underdetermined model and gradient error bounds** (`underdetermined_quadratic_error_bounds`):
@@ -62,7 +62,7 @@ axioms:
 
 ## Source correspondence
 
-- `arxiv_paper.tex` (`arXiv:2205.11358v1`):
+- `arxiv_paper.tex` (`arXiv:2205.11358v2`):
   - Section 3 (`\label{sec:underdetermined}`, L264–284): `\label{teo_limitantes_subdeterminada}`
     (`underdetermined_quadratic_error_bounds`).
   - Section 3.1 (L286–339): `\eqref{eq_definicao_alpha_mfn}`, $\mathbf{F}(\overline{\phi},

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Markov Chain Scenario Trees (`MarkovScenarioTree`)
 
 This module formalizes the Markov chain scenario tree structure of Section 2.4 of Castro, Bodur,
-and Song (`arXiv:2207.14779v1`) under standard Lean axioms:
+and Song (`arXiv:2207.14779v2`) under standard Lean axioms:
 
 1. **Markov chain scenario trees** (`MarkovScenarioTree`): scenario trees equipped with an
    $s$-dimensional Markov chain state vector $m_t(n) \in \mathbb{R}^s$ at each node `n`, satisfying
@@ -43,7 +43,7 @@ and Song (`arXiv:2207.14779v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-* `sec-modeling.tex`, Section 2.4 of `arXiv:2207.14779v1` (Markov chain scenario tree assumptions
+* `sec-modeling.tex`, Section 2.4 of `arXiv:2207.14779v2` (Markov chain scenario tree assumptions
   and history vector $m^t(n) \in \mathbb{R}^{st}$).
 
 ## Formalization Notes

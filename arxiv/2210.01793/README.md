@@ -1,5 +1,7 @@
 # On the Critical Group of Hinge Graphs (`arXiv:2210.01793v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the critical group of hinge graphs*
@@ -41,8 +43,8 @@ the three individual constructions of Theorem 4.6(i)–(iii) (`\label{thm:diffcy
 (`Papers.arxiv_2210_01793.example_4_10_H4_4_4_6_6_24_7`,
 `Papers.arxiv_2210_01793.example_4_10_divisor_orders`) are all proved unconditionally. Meanwhile,
 the general direct-sum structure formula Theorem 4.9 (`\label{thm:critical}`,
-`arxiv.tex:1001-1008`) does not hold in full generality as stated: it is refuted by public
-standard-Lean-axioms counterexamples (`## Refuted Key Results` and `## Formalization Notes`) and
+`arxiv.tex:1001-1008`) does not hold in full generality as stated: it is negated by public
+standard-Lean-axioms counterexamples (`## Formalization Notes`) and
 replaced by the exact Smith normal form invariant-factor decomposition
 (`Papers.arxiv_2210_01793.criticalGroup_hingeGraph_equiv` and
 `Papers.arxiv_2210_01793.invariantFactors_criticalGroup_hingeGraph`).
@@ -55,41 +57,6 @@ illustrated in those figures (including `H_{5,3}`, `H_{2,3,4}`, `H_{4,4}`, `H_{4
 (`Figures/figconjecture.pdf` is an unreferenced leftover file not included in `arxiv.tex`.)
 Section 5 (`Further Directions`) consists solely of open research questions rather than mathematical
 claims.
-
-## Refuted Key Results
-
-- **Theorem 4.9 (`\label{thm:critical}`, `arxiv.tex:1001-1008`, `arXiv:2210.01793v3`)**:
-  Claims that for every hinge graph `H_{k_1-1, …, k_n-1}`, `K(H)` is isomorphic to the direct sum
-  `⨁_p Z/α_p Z ⊕ ⨁_q Z/β_q Z ⊕ ⨁_r Z/γ_r Z ⊕ Z/(lcm(|ε_{x,y,i}|))Z` formed by combining all
-  three bullets of Theorem 4.6. Refuted in general in both directions by
-  `Papers.arxiv_2210_01793.not_thm_critical_H4_6_12`
-  (`Papers.arxiv_2210_01793.critical_counterexample_H4_6_12`: for `k = ![5, 7, 13]` with
-  `d = [4, 6, 12]`, unique-cycle factors `γ = [2, 2, 2]` and `lcm(|ε_{x,y,i}|) = 216` overcount
-  the group as `(ZMod 2)^3 × ZMod 216` of rank `4` and order `1728`, whereas
-  `AddCommGroup.invariantFactors (hingeGraph k).criticalGroup = [2, 216]`,
-  `AddGroup.rank = 2`, and `Nat.card = 432`),
-  `Papers.arxiv_2210_01793.not_thm_critical_H6_10_15_30`
-  (`Papers.arxiv_2210_01793.critical_counterexample_H6_10_15_30`: for `k = ![7, 11, 16, 31]` with
-  `d = [6, 10, 15, 30]`, `γ = [6, 10, 15, 30]` and `lcm(|ε_{x,y,i}|) = 1230` overcount the group
-  as `(ZMod 6 × ZMod 10 × ZMod 15 × ZMod 30) × ZMod 1230` of rank `5` and order `33210000`,
-  whereas `AddCommGroup.invariantFactors (hingeGraph k).criticalGroup = [30, 1230]`,
-  `AddGroup.rank = 2`, and `Nat.card = 36900`), and
-  `Papers.arxiv_2210_01793.not_thm_critical_H4_4_6_6_12_12`
-  (`Papers.arxiv_2210_01793.critical_counterexample_H4_4_6_6_12_12`: for
-  `k = ![5, 5, 7, 7, 13, 13]` with `d = [4, 4, 6, 6, 12, 12]`, pair factors `β = [4, 6, 12]` and
-  `lcm(|ε_{x,y,i}|) = 288` undercount the group as `(ZMod 4 × ZMod 6 × ZMod 12) × ZMod 288` of
-  rank `4` and order `82944`, whereas
-  `AddCommGroup.invariantFactors (hingeGraph k).criticalGroup = [2, 2, 12, 12, 288]`,
-  `AddGroup.rank = 5`, and `Nat.card = 165888`). Replaced by the exact Smith normal form
-  invariant-factor decomposition in `Papers.arxiv_2210_01793.criticalGroup_hingeGraph_equiv`
-  and `Papers.arxiv_2210_01793.invariantFactors_criticalGroup_hingeGraph`, with
-  standing-hypothesis positive witnesses
-  `Papers.arxiv_2210_01793.diffcyclebasis_three_witness_H456` and
-  `Papers.arxiv_2210_01793.invariantFactors_criticalGroup_H446`. Downstream results depending on
-  refuted Theorem 4.9: None (`Theorem 4.9` is the final theorem of Section
-  4; the concrete group isomorphism of Example 4.10 holds and is proved independently in
-  `Papers.arxiv_2210_01793.example_4_10_H4_4_4_6_6_24_7` and
-  `Papers.arxiv_2210_01793.example_4_10_divisor_orders`).
 
 ## Formalization Notes
 
@@ -130,15 +97,32 @@ Lean 4:
    4.10 (`d = {4, 4, 4, 6, 6, 24, 7}`) holds as proved in
    `Papers.arxiv_2210_01793.example_4_10_H4_4_4_6_6_24_7` (where the authors manually restrict to
    `gcd(4, 4, 6) = 2` and `gcd(4, 6, 6) = 2` rather than applying item (ii)'s full `lcm` over all
-   other values). In full generality, however, taking the direct sum `⨁_p ⊕ ⨁_q ⊕ ⨁_r ⊕ Z/(lcm(|ε_{x,y,i}|))Z`
-   stated in Theorem 4.9 can both overcount rank/order when distinct unique cycles share factors
-   and undercount rank/order when multiple pairs share factors.
-   - **Counterexamples**: `Papers.arxiv_2210_01793.critical_counterexample_H4_6_12` /
-     `Papers.arxiv_2210_01793.not_thm_critical_H4_6_12` (`k = ![5, 7, 13]`),
-     `Papers.arxiv_2210_01793.critical_counterexample_H6_10_15_30` /
-     `Papers.arxiv_2210_01793.not_thm_critical_H6_10_15_30` (`k = ![7, 11, 16, 31]`), and
-     `Papers.arxiv_2210_01793.critical_counterexample_H4_4_6_6_12_12` /
-     `Papers.arxiv_2210_01793.not_thm_critical_H4_4_6_6_12_12` (`k = ![5, 5, 7, 7, 13, 13]`).
+   other values). In full generality, however, Theorem 4.9 claims that for every hinge graph
+   `H_{k_1-1, …, k_n-1}`, `K(H)` is isomorphic to the direct sum
+   `⨁_p Z/α_p Z ⊕ ⨁_q Z/β_q Z ⊕ ⨁_r Z/γ_r Z ⊕ Z/(lcm(|ε_{x,y,i}|))Z` formed by combining all
+   three bullets of Theorem 4.6, which can both overcount rank/order when distinct unique cycles
+   share factors and undercount rank/order when multiple pairs share factors.
+   - **Counterexamples**:
+     - `Papers.arxiv_2210_01793.not_thm_critical_H4_6_12`
+       (`Papers.arxiv_2210_01793.critical_counterexample_H4_6_12`: for `k = ![5, 7, 13]` with
+       `d = [4, 6, 12]`, unique-cycle factors `γ = [2, 2, 2]` and `lcm(|ε_{x,y,i}|) = 216` overcount
+       the group as `(ZMod 2)^3 × ZMod 216` of rank `4` and order `1728`, whereas
+       `AddCommGroup.invariantFactors (hingeGraph k).criticalGroup = [2, 216]`,
+       `AddGroup.rank = 2`, and `Nat.card = 432`),
+     - `Papers.arxiv_2210_01793.not_thm_critical_H6_10_15_30`
+       (`Papers.arxiv_2210_01793.critical_counterexample_H6_10_15_30`: for `k = ![7, 11, 16, 31]`
+       with `d = [6, 10, 15, 30]`, `γ = [6, 10, 15, 30]` and `lcm(|ε_{x,y,i}|) = 1230` overcount
+       the group as `(ZMod 6 × ZMod 10 × ZMod 15 × ZMod 30) × ZMod 1230` of rank `5` and order
+       `33210000`, whereas
+       `AddCommGroup.invariantFactors (hingeGraph k).criticalGroup = [30, 1230]`,
+       `AddGroup.rank = 2`, and `Nat.card = 36900`), and
+     - `Papers.arxiv_2210_01793.not_thm_critical_H4_4_6_6_12_12`
+       (`Papers.arxiv_2210_01793.critical_counterexample_H4_4_6_6_12_12`: for
+       `k = ![5, 5, 7, 7, 13, 13]` with `d = [4, 4, 6, 6, 12, 12]`, pair factors `β = [4, 6, 12]`
+       and `lcm(|ε_{x,y,i}|) = 288` undercount the group as `(ZMod 4 × ZMod 6 × ZMod 12) × ZMod 288`
+       of rank `4` and order `82944`, whereas
+       `AddCommGroup.invariantFactors (hingeGraph k).criticalGroup = [2, 2, 12, 12, 288]`,
+       `AddGroup.rank = 5`, and `Nat.card = 165888`).
    - **Positive witnesses & exact replacement**:
      `Papers.arxiv_2210_01793.diffcyclebasis_three_witness_H456`,
      `Papers.arxiv_2210_01793.invariantFactors_criticalGroup_H446`,
@@ -146,6 +130,10 @@ Lean 4:
      `Papers.arxiv_2210_01793.invariantFactors_criticalGroup_hingeGraph` using the minor-gcd step
      quotients `Papers.arxiv_2210_01793.hingeSmallFactor` and
      `Papers.arxiv_2210_01793.hingeLargeFactor`.
+   - **Downstream results**: None (`Theorem 4.9` is the final theorem of Section 4; the concrete
+     group isomorphism of Example 4.10 holds and is proved independently in
+     `Papers.arxiv_2210_01793.example_4_10_H4_4_4_6_6_24_7` and
+     `Papers.arxiv_2210_01793.example_4_10_divisor_orders`).
 
 ## Module Inventory
 

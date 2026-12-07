@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -34,7 +34,7 @@ This module formalizes Claim  (bridge-freeness of minimal FFMS counterexamples),
 the repaired non-trivial vertex-set bound $|T| \le 2(\ell' - 1)$ together with a counterexample to
 the stronger bound $|T| \le \frac{3}{2}(\ell - 1)$ on multigraphs with $2$-cycles, and the w.h.p.
 parallel-pair bound in $G_{k\text{-out}}(n)$ from Deepak Bal, Alan Frieze, and Paweł Prałat,
-*Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`):
+*Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `no_bridges_of_min_badColorEvent`: Claim  — a minimal $\ell \ge 1$
   witnessing $\mathcal{A}_\ell$ induces a bridgeless subgraph $G_S$.

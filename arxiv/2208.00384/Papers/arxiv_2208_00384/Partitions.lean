@@ -74,7 +74,7 @@ partition join (`π ∨ σ`), and `partitionMeet π σ` is the partition meet (`
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -99,8 +99,8 @@ def inditSet (π : Finpartition (univ : Finset U)) : Finset (U × U) :=
 
 /-- Definitional unfolding of `inditSet`. -/
 theorem inditSet_def (π : Finpartition (univ : Finset U)) :
-    inditSet π = univ.filter fun p ↦ π.part p.1 = π.part p.2 :=
-  rfl
+    inditSet π = univ.filter fun p ↦ π.part p.1 = π.part p.2 := by
+  unfold inditSet; rfl
 
 /-- An ordered pair `p : U × U` belongs to `inditSet π` iff `π.part p.1 = π.part p.2`. -/
 @[simp, grind =]
@@ -115,8 +115,8 @@ def ditSet (π : Finpartition (univ : Finset U)) : Finset (U × U) :=
 
 /-- Definitional unfolding of `ditSet`. -/
 theorem ditSet_def (π : Finpartition (univ : Finset U)) :
-    ditSet π = univ.filter fun p ↦ π.part p.1 ≠ π.part p.2 :=
-  rfl
+    ditSet π = univ.filter fun p ↦ π.part p.1 ≠ π.part p.2 := by
+  unfold ditSet; rfl
 
 /-- An ordered pair `p : U × U` belongs to `ditSet π` iff `π.part p.1 ≠ π.part p.2`. -/
 @[simp, grind =]
@@ -220,8 +220,8 @@ def partitionSetoid (π : Finpartition (univ : Finset U)) : Setoid U where
 /-- Definitional unfolding of `partitionSetoid`. -/
 theorem partitionSetoid_def (π : Finpartition (univ : Finset U)) :
     partitionSetoid π = ⟨fun a b ↦ π.part a = π.part b, ⟨fun _ ↦ rfl, fun h ↦ h.symm,
-      fun h₁ h₂ ↦ h₁.trans h₂⟩⟩ :=
-  rfl
+      fun h₁ h₂ ↦ h₁.trans h₂⟩⟩ := by
+  unfold partitionSetoid; rfl
 
 /-- Decidability of the equivalence relation `(partitionSetoid π).r`. -/
 instance instDecidableRelPartitionSetoid (π : Finpartition (univ : Finset U)) :
@@ -512,8 +512,8 @@ noncomputable def canonicalSurj {π σ : Finpartition (univ : Finset U)} (h : π
 
 /-- Definitional unfolding of `canonicalSurj`. -/
 theorem canonicalSurj_def {π σ : Finpartition (univ : Finset U)} (h : π ≤ σ) :
-    canonicalSurj h = Finpartition.refinementParent h :=
-  rfl
+    canonicalSurj h = Finpartition.refinementParent h := by
+  unfold canonicalSurj; rfl
 
 /-- Every block `B : π.parts` is contained in `canonicalSurj h B`. -/
 theorem subset_canonicalSurj {π σ : Finpartition (univ : Finset U)} (h : π ≤ σ) (B : π.parts) :
@@ -560,8 +560,9 @@ noncomputable def partitionMeet (π σ : Finpartition (univ : Finset U)) :
 /-- Definitional unfolding of `partitionMeet`. -/
 theorem partitionMeet_def (π σ : Finpartition (univ : Finset U)) :
     partitionMeet π σ =
-      @Finpartition.ofSetoid U _ _ (partitionSetoid π ⊔ partitionSetoid σ) (Classical.decRel _) :=
-  rfl
+      @Finpartition.ofSetoid U _ _ (partitionSetoid π ⊔ partitionSetoid σ)
+        (Classical.decRel _) := by
+  unfold partitionMeet; rfl
 
 /-- `b` belongs to the block `(partitionMeet π σ).part a` iff `a` and `b` are equivalent under
 `partitionSetoid π ⊔ partitionSetoid σ`. -/
@@ -631,8 +632,8 @@ def IsUnionOfBlocks (π : Finpartition (univ : Finset U)) (M : Finset U) : Prop 
 
 /-- Definitional unfolding of `IsUnionOfBlocks`. -/
 theorem isUnionOfBlocks_def (π : Finpartition (univ : Finset U)) (M : Finset U) :
-    IsUnionOfBlocks π M = (∃ S ⊆ π.parts, S.biUnion id = M) :=
-  rfl
+    IsUnionOfBlocks π M = (∃ S ⊆ π.parts, S.biUnion id = M) := by
+  unfold IsUnionOfBlocks; rfl
 
 /-- `IsUnionOfBlocks π M` holds iff `M` is the union of some subfamily `S ⊆ π.parts`. -/
 @[simp, grind =]
@@ -849,45 +850,45 @@ theorem card_finpartition_fin_three :
   decide
 
 /-- The indiscrete partition `{{a, b, c}}` (`0_U`) on `Fin 3`. -/
-def part3_abc : Finpartition (univ : Finset (Fin 3)) :=
+def part3Abc : Finpartition (univ : Finset (Fin 3)) :=
   ⊤
 
 /-- The two-block partition `{{a, b}, {c}}` on `Fin 3` (`0 = a, 1 = b, 2 = c`). -/
-def part3_ab_c : Finpartition (univ : Finset (Fin 3)) :=
+def part3AbC : Finpartition (univ : Finset (Fin 3)) :=
   Finpartition.ker (![0, 0, 1] : Fin 3 → Fin 2)
 
 /-- The two-block partition `{{a}, {b, c}}` on `Fin 3`. -/
-def part3_a_bc : Finpartition (univ : Finset (Fin 3)) :=
+def part3ABc : Finpartition (univ : Finset (Fin 3)) :=
   Finpartition.ker (![0, 1, 1] : Fin 3 → Fin 2)
 
 /-- The two-block partition `{{a, c}, {b}}` on `Fin 3`. -/
-def part3_ac_b : Finpartition (univ : Finset (Fin 3)) :=
+def part3AcB : Finpartition (univ : Finset (Fin 3)) :=
   Finpartition.ker (![0, 1, 0] : Fin 3 → Fin 2)
 
 /-- The discrete partition `{{a}, {b}, {c}}` (`1_U`) on `Fin 3`. -/
-def part3_a_b_c : Finpartition (univ : Finset (Fin 3)) :=
+def part3ABC : Finpartition (univ : Finset (Fin 3)) :=
   ⊥
 
-/-- The blocks of `part3_ab_c` are `{0, 1}` and `{2}`. -/
-theorem parts_part3_ab_c : part3_ab_c.parts = {{0, 1}, {2}} := by
-  rw [part3_ab_c, parts_ker_eq_image]
+/-- The blocks of `part3AbC` are `{0, 1}` and `{2}`. -/
+theorem parts_part3_ab_c : part3AbC.parts = {{0, 1}, {2}} := by
+  rw [part3AbC, parts_ker_eq_image]
   decide
 
-/-- The blocks of `part3_a_bc` are `{0}` and `{1, 2}`. -/
-theorem parts_part3_a_bc : part3_a_bc.parts = {{0}, {1, 2}} := by
-  rw [part3_a_bc, parts_ker_eq_image]
+/-- The blocks of `part3ABc` are `{0}` and `{1, 2}`. -/
+theorem parts_part3_a_bc : part3ABc.parts = {{0}, {1, 2}} := by
+  rw [part3ABc, parts_ker_eq_image]
   decide
 
-/-- The blocks of `part3_ac_b` are `{0, 2}` and `{1}`. -/
-theorem parts_part3_ac_b : part3_ac_b.parts = {{0, 2}, {1}} := by
-  rw [part3_ac_b, parts_ker_eq_image]
+/-- The blocks of `part3AcB` are `{0, 2}` and `{1}`. -/
+theorem parts_part3_ac_b : part3AcB.parts = {{0, 2}, {1}} := by
+  rw [part3AcB, parts_ker_eq_image]
   decide
 
-/-- On `Fin 3`, `part3_ab_c` lies strictly between `⊥` and `⊤`. -/
+/-- On `Fin 3`, `part3AbC` lies strictly between `⊥` and `⊤`. -/
 theorem part3_bot_lt_ab_c_lt_top :
-    (⊥ : Finpartition (univ : Finset (Fin 3))) < part3_ab_c ∧ part3_ab_c < ⊤ := by
+    (⊥ : Finpartition (univ : Finset (Fin 3))) < part3AbC ∧ part3AbC < ⊤ := by
   refine ⟨lt_of_le_of_ne bot_le fun h ↦ ?_, Finpartition.lt_top_of_two_le_card_parts _ ?_⟩
-  · have hmem : ({0, 1} : Finset (Fin 3)) ∈ part3_ab_c.parts := by
+  · have hmem : ({0, 1} : Finset (Fin 3)) ∈ part3AbC.parts := by
       rw [parts_part3_ab_c]
       simp
     rw [← h] at hmem
@@ -898,20 +899,20 @@ theorem part3_bot_lt_ab_c_lt_top :
   · rw [parts_part3_ab_c]
     decide
 
-/-- On `Fin 3`, `part3_ab_c` and `part3_a_bc` are incomparable, their partition join (`⊓`) is
+/-- On `Fin 3`, `part3AbC` and `part3ABc` are incomparable, their partition join (`⊓`) is
 `⊥` (`1_U`), and their partition meet is `⊤` (`0_U`). -/
 theorem part3_ab_c_a_bc_relations :
-    ¬ (part3_ab_c ≤ part3_a_bc) ∧ ¬ (part3_a_bc ≤ part3_ab_c) ∧
-      part3_ab_c ⊓ part3_a_bc = ⊥ ∧ partitionMeet part3_ab_c part3_a_bc = ⊤ := by
+    ¬ (part3AbC ≤ part3ABc) ∧ ¬ (part3ABc ≤ part3AbC) ∧
+      part3AbC ⊓ part3ABc = ⊥ ∧ partitionMeet part3AbC part3ABc = ⊤ := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_, ?_, ?_⟩
-  · have hmem : (1 : Fin 3) ∈ part3_a_bc.part 0 :=
-      Finpartition.part_mono h 0 (by rw [part3_ab_c, Finpartition.mem_part_ker_iff]; decide)
+  · have hmem : (1 : Fin 3) ∈ part3ABc.part 0 :=
+      Finpartition.part_mono h 0 (by rw [part3AbC, Finpartition.mem_part_ker_iff]; decide)
     have hneq : (![0, 1, 1] : Fin 3 → Fin 2) 0 = (![0, 1, 1] : Fin 3 → Fin 2) 1 :=
       Finpartition.mem_part_ker_iff.1 hmem
     revert hneq
     decide
-  · have hmem : (2 : Fin 3) ∈ part3_ab_c.part 1 :=
-      Finpartition.part_mono h 1 (by rw [part3_a_bc, Finpartition.mem_part_ker_iff]; decide)
+  · have hmem : (2 : Fin 3) ∈ part3AbC.part 1 :=
+      Finpartition.part_mono h 1 (by rw [part3ABc, Finpartition.mem_part_ker_iff]; decide)
     have hneq : (![0, 0, 1] : Fin 3 → Fin 2) 1 = (![0, 0, 1] : Fin 3 → Fin 2) 2 :=
       Finpartition.mem_part_ker_iff.1 hmem
     revert hneq
@@ -919,22 +920,22 @@ theorem part3_ab_c_a_bc_relations :
   · apply le_antisymm _ bot_le
     refine Finpartition.le_iff_forall_part_subset.2 fun x y hy ↦ ?_
     rw [Finpartition.part_bot (mem_univ x), mem_singleton]
-    rw [Finpartition.part_inf, mem_inter, part3_ab_c, part3_a_bc,
+    rw [Finpartition.part_inf, mem_inter, part3AbC, part3ABc,
       Finpartition.mem_part_ker_iff, Finpartition.mem_part_ker_iff] at hy
     fin_cases x <;> fin_cases y <;> revert hy <;> decide
   · refine le_antisymm le_top (Finpartition.le_iff_forall_part_subset.2 fun x y _ ↦ ?_)
     rw [Finpartition.part_top (mem_univ x)] at *
     rw [mem_part_partitionMeet_iff]
-    let r := partitionSetoid part3_ab_c ⊔ partitionSetoid part3_a_bc
-    have h01 : r.r 0 1 := le_sup_left (a := partitionSetoid part3_ab_c)
-      (b := partitionSetoid part3_a_bc) (by
-        rw [partitionSetoid_r_iff, ← part3_ab_c.mem_part_iff_part_eq_part (mem_univ 0) (mem_univ 1),
-          part3_ab_c, Finpartition.mem_part_ker_iff]
+    let r := partitionSetoid part3AbC ⊔ partitionSetoid part3ABc
+    have h01 : r.r 0 1 := le_sup_left (a := partitionSetoid part3AbC)
+      (b := partitionSetoid part3ABc) (by
+        rw [partitionSetoid_r_iff, ← part3AbC.mem_part_iff_part_eq_part (mem_univ 0) (mem_univ 1),
+          part3AbC, Finpartition.mem_part_ker_iff]
         decide)
-    have h12 : r.r 1 2 := le_sup_right (a := partitionSetoid part3_ab_c)
-      (b := partitionSetoid part3_a_bc) (by
-        rw [partitionSetoid_r_iff, ← part3_a_bc.mem_part_iff_part_eq_part (mem_univ 1) (mem_univ 2),
-          part3_a_bc, Finpartition.mem_part_ker_iff]
+    have h12 : r.r 1 2 := le_sup_right (a := partitionSetoid part3AbC)
+      (b := partitionSetoid part3ABc) (by
+        rw [partitionSetoid_r_iff, ← part3ABc.mem_part_iff_part_eq_part (mem_univ 1) (mem_univ 2),
+          part3ABc, Finpartition.mem_part_ker_iff]
         decide)
     have h02 : r.r 0 2 := r.trans' h01 h12
     fin_cases x <;> fin_cases y
@@ -1055,79 +1056,79 @@ theorem card_finpartition_fin_four :
   decide
 
 /-- The partition `{ac, bd}` (`{{0, 2}, {1, 3}}`) on `Fin 4` (`0 = a, 1 = b, 2 = c, 3 = d`). -/
-def part4_ac_bd : Finpartition (univ : Finset (Fin 4)) :=
+def part4AcBd : Finpartition (univ : Finset (Fin 4)) :=
   Finpartition.ker (![0, 1, 0, 1] : Fin 4 → Fin 2)
 
 /-- The partition `{a, bcd}` (`{{0}, {1, 2, 3}}`) on `Fin 4`. -/
-def part4_a_bcd : Finpartition (univ : Finset (Fin 4)) :=
+def part4ABcd : Finpartition (univ : Finset (Fin 4)) :=
   Finpartition.ker (![0, 1, 1, 1] : Fin 4 → Fin 2)
 
 /-- The partition `{abc, d}` (`{{0, 1, 2}, {3}}`) on `Fin 4`. -/
-def part4_abc_d : Finpartition (univ : Finset (Fin 4)) :=
+def part4AbcD : Finpartition (univ : Finset (Fin 4)) :=
   Finpartition.ker (![0, 0, 0, 1] : Fin 4 → Fin 2)
 
-/-- Definitional unfolding of `part4_abc_d`. -/
+/-- Definitional unfolding of `part4AbcD`. -/
 theorem part4_abc_d_def :
-    part4_abc_d = Finpartition.ker (![0, 0, 0, 1] : Fin 4 → Fin 2) :=
-  rfl
+    part4AbcD = Finpartition.ker (![0, 0, 0, 1] : Fin 4 → Fin 2) := by
+  unfold part4AbcD; rfl
 
 /-- The partition `{a, bd, c}` (`{{0}, {1, 3}, {2}}`) on `Fin 4`. -/
-def part4_a_bd_c : Finpartition (univ : Finset (Fin 4)) :=
+def part4ABdC : Finpartition (univ : Finset (Fin 4)) :=
   Finpartition.ker (![0, 1, 2, 1] : Fin 4 → Fin 3)
 
 /-- The partition `{ac, b, d}` (`{{0, 2}, {1}, {3}}`) on `Fin 4`. -/
-def part4_ac_b_d : Finpartition (univ : Finset (Fin 4)) :=
+def part4AcBD : Finpartition (univ : Finset (Fin 4)) :=
   Finpartition.ker (![0, 1, 0, 2] : Fin 4 → Fin 3)
 
-/-- Definitional unfolding of `part4_ac_b_d`. -/
+/-- Definitional unfolding of `part4AcBD`. -/
 theorem part4_ac_b_d_def :
-    part4_ac_b_d = Finpartition.ker (![0, 1, 0, 2] : Fin 4 → Fin 3) :=
-  rfl
+    part4AcBD = Finpartition.ker (![0, 1, 0, 2] : Fin 4 → Fin 3) := by
+  unfold part4AcBD; rfl
 
-/-- The blocks of `part4_ac_bd` are `{0, 2}` and `{1, 3}`. -/
-theorem parts_part4_ac_bd : part4_ac_bd.parts = {{0, 2}, {1, 3}} := by
-  rw [part4_ac_bd, parts_ker_eq_image]
+/-- The blocks of `part4AcBd` are `{0, 2}` and `{1, 3}`. -/
+theorem parts_part4_ac_bd : part4AcBd.parts = {{0, 2}, {1, 3}} := by
+  rw [part4AcBd, parts_ker_eq_image]
   decide
 
-/-- The blocks of `part4_a_bcd` are `{0}` and `{1, 2, 3}`. -/
-theorem parts_part4_a_bcd : part4_a_bcd.parts = {{0}, {1, 2, 3}} := by
-  rw [part4_a_bcd, parts_ker_eq_image]
+/-- The blocks of `part4ABcd` are `{0}` and `{1, 2, 3}`. -/
+theorem parts_part4_a_bcd : part4ABcd.parts = {{0}, {1, 2, 3}} := by
+  rw [part4ABcd, parts_ker_eq_image]
   decide
 
-/-- The blocks of `part4_abc_d` are `{0, 1, 2}` and `{3}`. -/
-theorem parts_part4_abc_d : part4_abc_d.parts = {{0, 1, 2}, {3}} := by
-  rw [part4_abc_d, parts_ker_eq_image]
+/-- The blocks of `part4AbcD` are `{0, 1, 2}` and `{3}`. -/
+theorem parts_part4_abc_d : part4AbcD.parts = {{0, 1, 2}, {3}} := by
+  rw [part4AbcD, parts_ker_eq_image]
   decide
 
-/-- The blocks of `part4_a_bd_c` are `{0}`, `{1, 3}`, and `{2}`. -/
-theorem parts_part4_a_bd_c : part4_a_bd_c.parts = {{0}, {1, 3}, {2}} := by
-  rw [part4_a_bd_c, parts_ker_eq_image]
+/-- The blocks of `part4ABdC` are `{0}`, `{1, 3}`, and `{2}`. -/
+theorem parts_part4_a_bd_c : part4ABdC.parts = {{0}, {1, 3}, {2}} := by
+  rw [part4ABdC, parts_ker_eq_image]
   decide
 
-/-- The blocks of `part4_ac_b_d` are `{0, 2}`, `{1}`, and `{3}`. -/
-theorem parts_part4_ac_b_d : part4_ac_b_d.parts = {{0, 2}, {1}, {3}} := by
-  rw [part4_ac_b_d, parts_ker_eq_image]
+/-- The blocks of `part4AcBD` are `{0, 2}`, `{1}`, and `{3}`. -/
+theorem parts_part4_ac_b_d : part4AcBD.parts = {{0, 2}, {1}, {3}} := by
+  rw [part4AcBD, parts_ker_eq_image]
   decide
 
 /-- On `Fin 4`, the partition join `{ac, bd} ⊓ {a, bcd}` equals `{a, bd, c}` (Section 3 of the
 source paper). -/
-theorem part4_ac_bd_inf_a_bcd : part4_ac_bd ⊓ part4_a_bcd = part4_a_bd_c := by
+theorem part4_ac_bd_inf_a_bcd : part4AcBd ⊓ part4ABcd = part4ABdC := by
   refine Finpartition.ext_of_part fun x _ ↦ Finset.ext fun y ↦ ?_
-  rw [Finpartition.part_inf, mem_inter, part4_ac_bd, part4_a_bcd, part4_a_bd_c,
+  rw [Finpartition.part_inf, mem_inter, part4AcBd, part4ABcd, part4ABdC,
     Finpartition.mem_part_ker_iff, Finpartition.mem_part_ker_iff, Finpartition.mem_part_ker_iff]
   fin_cases x <;> fin_cases y <;> decide
 
 /-- On `Fin 4`, the partition join `{ac, bd} ⊓ {abc, d}` equals `{ac, b, d}` (Section 5 and
 Figure 6 of the source paper). -/
-theorem part4_ac_bd_inf_abc_d : part4_ac_bd ⊓ part4_abc_d = part4_ac_b_d := by
+theorem part4_ac_bd_inf_abc_d : part4AcBd ⊓ part4AbcD = part4AcBD := by
   refine Finpartition.ext_of_part fun x _ ↦ Finset.ext fun y ↦ ?_
-  rw [Finpartition.part_inf, mem_inter, part4_ac_bd, part4_abc_d, part4_ac_b_d,
+  rw [Finpartition.part_inf, mem_inter, part4AcBd, part4AbcD, part4AcBD,
     Finpartition.mem_part_ker_iff, Finpartition.mem_part_ker_iff, Finpartition.mem_part_ker_iff]
   fin_cases x <;> fin_cases y <;> decide
 
 /-- The three nontrivial two-block partitions of `Fin 3` in Figure 1 are pairwise distinct. -/
 theorem part3_atoms_pairwise_ne :
-    part3_ab_c ≠ part3_a_bc ∧ part3_ab_c ≠ part3_ac_b ∧ part3_a_bc ≠ part3_ac_b := by
+    part3AbC ≠ part3ABc ∧ part3AbC ≠ part3AcB ∧ part3ABc ≠ part3AcB := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_, fun h ↦ ?_⟩
   · have hp := congrArg Finpartition.parts h
     rw [parts_part3_ab_c, parts_part3_a_bc] at hp
@@ -1142,14 +1143,14 @@ theorem part3_atoms_pairwise_ne :
     revert hp
     decide
 
-/-- On `Fin 3`, `ditSet part3_ab_c` is a strict subset of `ditSet ⊥` (duality in Table 2). -/
+/-- On `Fin 3`, `ditSet part3AbC` is a strict subset of `ditSet ⊥` (duality in Table 2). -/
 theorem ditSet_part3_ab_c_ssubset_bot :
-    ditSet part3_ab_c ⊂ ditSet (⊥ : Finpartition (univ : Finset (Fin 3))) := by
+    ditSet part3AbC ⊂ ditSet (⊥ : Finpartition (univ : Finset (Fin 3))) := by
   refine Finset.ssubset_iff_subset_ne.2 ⟨le_iff_ditSet_subset.1 bot_le, fun heq ↦ ?_⟩
   have hmem : ((0 : Fin 3), (1 : Fin 3)) ∈ ditSet (⊥ : Finpartition (univ : Finset (Fin 3))) := by
     rw [ditSet_bot]
     decide
-  rw [← heq, part3_ab_c, mem_ditSet_ker_iff] at hmem
+  rw [← heq, part3AbC, mem_ditSet_ker_iff] at hmem
   revert hmem
   decide
 
@@ -1157,42 +1158,42 @@ theorem ditSet_part3_ab_c_ssubset_bot :
 and the distinction sets of `{a, bd, c}` and `{ac, b, d}` equal the corresponding unions of
 distinction sets. -/
 theorem part4_ac_bd_a_bcd_relations :
-    ¬ (part4_ac_bd ≤ part4_a_bcd) ∧ ¬ (part4_a_bcd ≤ part4_ac_bd) ∧
-      partitionMeet part4_ac_bd part4_a_bcd = ⊤ ∧
-      ditSet part4_a_bd_c = ditSet part4_ac_bd ∪ ditSet part4_a_bcd ∧
-      ditSet part4_ac_b_d = ditSet part4_ac_bd ∪ ditSet part4_abc_d := by
+    ¬ (part4AcBd ≤ part4ABcd) ∧ ¬ (part4ABcd ≤ part4AcBd) ∧
+      partitionMeet part4AcBd part4ABcd = ⊤ ∧
+      ditSet part4ABdC = ditSet part4AcBd ∪ ditSet part4ABcd ∧
+      ditSet part4AcBD = ditSet part4AcBd ∪ ditSet part4AbcD := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_, ?_, ?_, ?_⟩
-  · have hmem : ((0 : Fin 4), (2 : Fin 4)) ∈ inditSet part4_a_bcd :=
-      le_iff_inditSet_subset.1 h (by rw [part4_ac_bd, mem_inditSet_ker_iff]; decide)
-    rw [part4_a_bcd, mem_inditSet_ker_iff] at hmem
+  · have hmem : ((0 : Fin 4), (2 : Fin 4)) ∈ inditSet part4ABcd :=
+      le_iff_inditSet_subset.1 h (by rw [part4AcBd, mem_inditSet_ker_iff]; decide)
+    rw [part4ABcd, mem_inditSet_ker_iff] at hmem
     revert hmem
     decide
-  · have hmem : ((1 : Fin 4), (2 : Fin 4)) ∈ inditSet part4_ac_bd :=
-      le_iff_inditSet_subset.1 h (by rw [part4_a_bcd, mem_inditSet_ker_iff]; decide)
-    rw [part4_ac_bd, mem_inditSet_ker_iff] at hmem
+  · have hmem : ((1 : Fin 4), (2 : Fin 4)) ∈ inditSet part4AcBd :=
+      le_iff_inditSet_subset.1 h (by rw [part4ABcd, mem_inditSet_ker_iff]; decide)
+    rw [part4AcBd, mem_inditSet_ker_iff] at hmem
     revert hmem
     decide
   · refine le_antisymm le_top (Finpartition.le_iff_forall_part_subset.2 fun x y _ ↦ ?_)
     rw [Finpartition.part_top (mem_univ x)] at *
     rw [mem_part_partitionMeet_iff]
-    let r := partitionSetoid part4_ac_bd ⊔ partitionSetoid part4_a_bcd
-    have h02 : r.r 0 2 := le_sup_left (a := partitionSetoid part4_ac_bd)
-      (b := partitionSetoid part4_a_bcd) (by
+    let r := partitionSetoid part4AcBd ⊔ partitionSetoid part4ABcd
+    have h02 : r.r 0 2 := le_sup_left (a := partitionSetoid part4AcBd)
+      (b := partitionSetoid part4ABcd) (by
         rw [partitionSetoid_r_iff,
-          ← part4_ac_bd.mem_part_iff_part_eq_part (mem_univ 0) (mem_univ 2),
-          part4_ac_bd, Finpartition.mem_part_ker_iff]
+          ← part4AcBd.mem_part_iff_part_eq_part (mem_univ 0) (mem_univ 2),
+          part4AcBd, Finpartition.mem_part_ker_iff]
         decide)
-    have h12 : r.r 1 2 := le_sup_right (a := partitionSetoid part4_ac_bd)
-      (b := partitionSetoid part4_a_bcd) (by
+    have h12 : r.r 1 2 := le_sup_right (a := partitionSetoid part4AcBd)
+      (b := partitionSetoid part4ABcd) (by
         rw [partitionSetoid_r_iff,
-          ← part4_a_bcd.mem_part_iff_part_eq_part (mem_univ 1) (mem_univ 2),
-          part4_a_bcd, Finpartition.mem_part_ker_iff]
+          ← part4ABcd.mem_part_iff_part_eq_part (mem_univ 1) (mem_univ 2),
+          part4ABcd, Finpartition.mem_part_ker_iff]
         decide)
-    have h23 : r.r 2 3 := le_sup_right (a := partitionSetoid part4_ac_bd)
-      (b := partitionSetoid part4_a_bcd) (by
+    have h23 : r.r 2 3 := le_sup_right (a := partitionSetoid part4AcBd)
+      (b := partitionSetoid part4ABcd) (by
         rw [partitionSetoid_r_iff,
-          ← part4_a_bcd.mem_part_iff_part_eq_part (mem_univ 2) (mem_univ 3),
-          part4_a_bcd, Finpartition.mem_part_ker_iff]
+          ← part4ABcd.mem_part_iff_part_eq_part (mem_univ 2) (mem_univ 3),
+          part4ABcd, Finpartition.mem_part_ker_iff]
         decide)
     have h01 : r.r 0 1 := r.trans' h02 (r.symm' h12)
     have h03 : r.r 0 3 := r.trans' h02 h23

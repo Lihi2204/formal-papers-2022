@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 # Shared Definitions for 3D Multi-Patch Helmholtz IgA-BEM
 
 This module defines the shared geometric, analytic, and boundary-integral carriers and kernels
-used across the formalization of `arXiv:2204.03940v1` on canonical `Mathlib`, `TauCeti`, and
+used across the formalization of `arXiv:2204.03940v2` on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` types (`EuclideanSpace ℝ (Fin 2)`, `EuclideanSpace ℝ (Fin 3)`, `μHE[2]`, `Δ`,
 `ParametricSurface`, `BSpline`, and `NURBS`):
 
@@ -61,7 +61,7 @@ used across the formalization of `arXiv:2204.03940v1` on canonical `Mathlib`, `T
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`):
+`Main_rev_all.tex` (`arXiv:2204.03940v2`):
 * Section 2 (, lines 197–283, , ,
   , , , , ,
   ): `IsHelmholtzSolution`, `radialDeriv`, `SatisfiesSommerfeld`, `helmholtzGreen`,

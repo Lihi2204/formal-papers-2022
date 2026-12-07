@@ -1,5 +1,7 @@
 # Dual Quaternion Matrices in Multi-Agent Formation Control
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Liqun Qi, Xiangke Wang, and Ziyan Luo, *"Dual Quaternion Matrices in Multi-Agent Formation Control"* (`arXiv:2204.01229v2`, math.OC; v1 submitted 2022-04-04, v2 updated 2022-12-20).
 
 ## Source & Attribution

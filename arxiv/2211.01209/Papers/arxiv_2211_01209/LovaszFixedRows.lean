@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mason R. Calbert, Ryan E. Dougherty, "Upper
-   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v1),
-   https://arxiv.org/abs/2211.01209v1. Original paper copyright (c) 2022 the author(s), licensed
+   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v2),
+   https://arxiv.org/abs/2211.01209v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Data.Finset.Powerset
 This module formalizes under standard Lean axioms the Lovász local lemma upper bounds on
 higher-index covering array numbers $\mathsf{CAN}_\lambda(t, k, v)$ and the fixed-row coverage
 index lower bounds from Mason R. Calbert and Ryan E. Dougherty, *Upper Bounds for Covering Arrays
-of Higher Index* (`arXiv:2211.01209v1`).
+of Higher Index* (`arXiv:2211.01209v2`).
 
 1. **Symmetric Lovász local lemma on finite event families**:
    `measureReal_iInter_compl_pos_of_symmetric_lll` and `exists_notMem_of_symmetric_lll` under
@@ -74,7 +74,7 @@ of Higher Index* (`arXiv:2211.01209v1`).
 
 ## Source correspondence
 
-Source file: `ex_article.tex` (`arXiv:2211.01209v1`):
+Source file: `ex_article.tex` (`arXiv:2211.01209v2`):
 - Section 5, Lemma 5.1 (lines 399–406):
   `measureReal_iInter_compl_pos_of_symmetric_lll`, `exists_notMem_of_symmetric_lll`.
 - Section 5, Equation (5.1) and proof of Theorem 5.2 (lines 408–436):

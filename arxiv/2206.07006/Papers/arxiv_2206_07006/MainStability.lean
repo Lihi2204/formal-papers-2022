@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaap Storm, Wouter Kager, Michel Mandjes,
-   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v1),
+   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v2),
    https://arxiv.org/abs/2206.07006, DOI: https://doi.org/10.1016/j.peva.2023.102355. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ and Figure 1 (`StableRegion.pdf`, `Stability1_9_sec3.tex:109-123, 200-228`) spec
 intended-domain witnesses, unconditional global stability corollaries for the related models of
 Section 6 (`Stability1_9_sec6.tex:65-69, 151-158`), and the supercritical divergence, transience,
 and fixed-point properties of Section 7 (`Stability1_9_sec7.tex:38-76`, `\eqref{Eqn: unstable
-system}`) of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v1`, Pieter Jacob Storm,
+system}`) of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v2`, Pieter Jacob Storm,
 Wouter Kager, Michel Mandjes, Sem Borst), proved under standard Lean axioms.
 
 ## Main declarations

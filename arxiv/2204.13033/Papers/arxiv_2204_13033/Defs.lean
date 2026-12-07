@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 /-!
 # Continuous-Time Stability, Semi-Dissipativity, Logarithmic Norm, and Hypocoercivity Definitions
 
-Core continuous-time definitions and foundational identities for `arXiv:2204.13033v2`
+Core continuous-time definitions and foundational identities for `arXiv:2204.13033v3`
 (`AAM-2022-HCIndex_rev.tex`) proved under standard Lean axioms: Hermitian and skew-Hermitian
 decompositions, (semi-)dissipativity and accretivity bridges, linear ODE trajectories and
 Lyapunov/asymptotic stability characterizations, spectral abscissa and Euclidean logarithmic
@@ -71,7 +71,7 @@ norm bounds, and (shifted) hypocoercivity Gramians, indices, and trajectory resc
 
 ## Source correspondence
 
-- `arXiv:2204.13033v2`, `\eqref{ODE:B}`,
+- `arXiv:2204.13033v3`, `\eqref{ODE:B}`,
   `\eqref{energy:estimate}`: `IsLinearODESolution`, `IsLyapunovStableODE`,
   `IsAsymptoticallyStableODE`, `IsStrictlyDissipative`, `IsSemiDissipative`,
   `hasDerivWithinAt_norm_sq_of_isLinearODESolution`,

@@ -82,24 +82,22 @@ Constructs two-variable box-constrained equality optimization trajectories on
 
 ## Source correspondence
 Anchored to `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` (under standard Lean axioms):
-- `\label{lem:bounded-lp}`, `\label{thm:simp-KKT}`:
+- Lemma 3.7 (lines 678–713), Theorem 3.8 (lines 716–779):
   `counterexample_theta_stabilization_and_witness_bundleConvergence`.
-- `\label{lem:bounded-penalty}`, `\label{thm:simp-KKT-consistency-bounded}`:
+- Lemma 3.14 (lines 1543–1579), Theorem 3.16 (lines 1598–1641):
   `counterexample_pi_stabilization_and_witness_infiniteRestoration`,
   `counterexample_lemma_bounded_penalty_and_theorem_consistency_bounded`.
-- `\label{thm:simp-KKT-consistency-finite}`: `counterexample_theorem_consistency_finite`.
+- Theorem 3.15 (lines 1588–1593): `counterexample_theorem_consistency_finite`.
 
 ## Formalization notes
-In `arXiv:2204.09631v1` (`Sections_journal/Algorithm2.tex`), `\label{lem:bounded-lp}` and
-`\label{lem:bounded-penalty}` infer from boundedness of `‖λ^{k+1}‖_∞` that `θ_t = θ_k` and
-`π_t = π_k` hold for all `t ≥ k`; when `‖λ^{k+1}‖_∞` approaches its supremum strictly from below,
-`θ_k` and `π_k` instead increase strictly at infinitely many steps while converging to a finite
-limit (`stabBundleTraj`, and `stabCombinedTraj` under permissive `IsCombinedBundleRun`).
-Furthermore, `\label{lem:bounded-penalty}`, `\label{thm:simp-KKT-consistency-finite}`, and
-`\label{thm:simp-KKT-consistency-bounded}` inherit the trial-point active-set gap from
-`\label{lem:bounded-lp}` under ordinary accumulation-point `HasLICQ` (`ceTraj.toCombined` under
-`UsesStrictInconsistencyTrigger`, and `ceCombinedTraj` under permissive `IsCombinedBundleRun`).
-See `README.md#formalization-notes`.
+In `arXiv:2204.09631v1` (`Sections_journal/Algorithm2.tex`), Lemma 3.7 and Lemma 3.14 infer from
+boundedness of `‖λ^{k+1}‖_∞` that `θ_t = θ_k` and `π_t = π_k` hold for all `t ≥ k`; when
+`‖λ^{k+1}‖_∞` approaches its supremum strictly from below, `θ_k` and `π_k` instead increase
+strictly at infinitely many steps while converging to a finite limit (`stabBundleTraj`, and
+`stabCombinedTraj` under permissive `IsCombinedBundleRun`). Furthermore, Lemma 3.14, Theorem 3.15,
+and Theorem 3.16 inherit the trial-point active-set gap from Lemma 3.7 under ordinary
+accumulation-point `HasLICQ` (`ceTraj.toCombined` under `UsesStrictInconsistencyTrigger`, and
+`ceCombinedTraj` under permissive `IsCombinedBundleRun`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -301,14 +299,16 @@ theorem isCompact_feasibleSet_stabProblem : IsCompact stabProblem.feasibleSet :=
     rw [heq]
     exact (isClosed_eq ((PiLp.continuous_apply 2 _ 1).sub continuous_const) continuous_const).inter
       (isClosed_zeroBox stabProblem.xUpper)
-  exact (isCompact_zeroBox stabProblem.xUpper).of_isClosed_subset hclosed fun _ hx ↦
-    ((BoxEqProblem.mem_feasibleSet_iff stabProblem).1 hx).2
+  exact (isCompact_zeroBox stabProblem.xUpper).of_isClosed_subset hclosed fun x hx ↦
+    ((BoxEqProblem.isFeasible_iff stabProblem x).1
+      ((BoxEqProblem.mem_feasibleSet_iff stabProblem).1 hx)).2
 
 /-- Every feasible point `x ∈ stabProblem.feasibleSet` satisfies `HasLICQ`. -/
 theorem hasLICQ_of_mem_feasibleSet_stabProblem {x : EuclideanSpace ℝ (Fin 2)}
     (hx : x ∈ stabProblem.feasibleSet) : stabProblem.toNonlinearProgram.HasLICQ x := by
   have hx1 : x 1 = 1 := by
-    have h := congr_fun ((BoxEqProblem.mem_feasibleSet_iff stabProblem).1 hx).1 0
+    have h := congr_fun ((BoxEqProblem.isFeasible_iff stabProblem x).1
+      ((BoxEqProblem.mem_feasibleSet_iff stabProblem).1 hx)).1 0
     simp only [stabProblem_c, Pi.zero_apply] at h; linarith
   rw [stabProblem.toNonlinearProgram_hasLICQ_iff_forall_sum_eq_zero]
   intro lam zetaL zetaU hL hU hsum
@@ -338,7 +338,7 @@ theorem isCalmAt_stabLimit : stabProblem.IsCalmAt stabLimit := by
     Eventually.of_forall fun y hy ↦ ?_⟩
   have hy0 := (mem_zeroBox_iff.1 hy) 0
   simp only [stabProblem_xUpper, toLp_two_zero] at hy0
-  rw [stabProblem_r, stabLimit_zero, stabLimit_one, stabProblem_r, Matrix.vecL1Norm_def,
+  rw [stabProblem_r, stabLimit_zero, stabLimit_one, stabProblem_r, PaperLib.Matrix.vecL1Norm_def,
     Fin.sum_univ_one, stabProblem_c]
   have hmul : (3 - y 0) * (y 1 - 1) ≤ 3 * |y 1 - 1| :=
     (mul_le_mul_of_nonneg_left (le_abs_self _) (by linarith [hy0.2])).trans
@@ -350,8 +350,9 @@ theorem isCalmAt_of_isLocalMinOn_stabProblem {x : EuclideanSpace ℝ (Fin 2)}
     (hx : x ∈ stabProblem.feasibleSet)
     (hmin : IsLocalMinOn stabProblem.r stabProblem.feasibleSet x) : stabProblem.IsCalmAt x := by
   have hfeas := (BoxEqProblem.mem_feasibleSet_iff stabProblem).1 hx
+  have hfeas' := (BoxEqProblem.isFeasible_iff stabProblem x).1 hfeas
   have hlip : IsLocallyLipschitzAt stabProblem.r x :=
-    ⟨10, ((isUpperC2OnBox_iff _ _ _ _).1 isUpperC2OnBox_stabProblem).2.2.1 x hfeas.2⟩
+    ⟨10, ((isUpperC2OnBox_iff _ _ _ _).1 isUpperC2OnBox_stabProblem).2.2.1 x hfeas'.2⟩
   have hc1 : ∀ j : Fin 1, ContDiffAt ℝ 1 (fun z ↦ stabProblem.c z j) x := fun _ ↦
     ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).contDiff.sub contDiff_const).contDiffAt
   exact stabProblem.isCalmAt_of_isLocalMinOn_hasLICQ hmin hfeas hlip hc1
@@ -368,7 +369,7 @@ theorem isClarkeKKTAt_stabLimit : stabProblem.IsClarkeKKTAt stabLimit (fun _ ↦
 
 /-- `stabLimit = (1, 1)` is a Clarke KKT point of `stabProblem`. -/
 theorem isClarkeKKTPoint_stabLimit : stabProblem.IsClarkeKKTPoint stabLimit :=
-  ⟨fun _ ↦ 2, 0, 0, isClarkeKKTAt_stabLimit⟩
+  (stabProblem.isClarkeKKTPoint_iff stabLimit).2 ⟨fun _ ↦ 2, 0, 0, isClarkeKKTAt_stabLimit⟩
 
 end StabProblem
 
@@ -488,7 +489,7 @@ theorem isBundleRun_stabBundleTraj : IsBundleRun stabProblem ceThresholds stabBu
           ring
     · rw [isAltBundleLineSearchStep_iff, stabBundleTraj_β, one_smul, ceThresholds_ηgm,
         ceThresholds_ηβ, stabBundleTraj_α, stab_c_zero, stab_c_add_zero]
-      simp [Matrix.vecL1Norm_def]
+      simp [PaperLib.Matrix.vecL1Norm_def]
     · ext i; revert i; rw [Fin.forall_fin_two]; refine ⟨?_, by simp⟩
       change 1 + (3 / 4 : ℝ) ^ (k + 1) =
         1 + (3 / 4 : ℝ) ^ k + (1 : ℝ) * (-(1 / 4 : ℝ) * (3 / 4 : ℝ) ^ k)
@@ -706,11 +707,11 @@ theorem isCombinedBundleRun_stabCombinedTraj :
           max_eq_right (by linarith [three_quarters_pow_succ_lt m])]
         ring
   · have hπ_pos : 0 < stabCombinedTraj.π k := by change 0 < stabPi k; linarith
-    change IsPenaltyLineSearchStep stabProblem (stabBundleTraj.x k) (stabBundleTraj.d k)
-      (stabCombinedTraj.lam k) (stabCombinedTraj.π k) 4 1 (1 / 2)
-    rw [isPenaltyLineSearchStep_iff_mul_of_pos _ _ _ _ hπ_pos, one_smul, Fin.sum_univ_one,
+    rw [stabCombinedTraj_x, stabCombinedTraj_d, stabCombinedThresholds_base, ceThresholds_ηβ,
+      show stabCombinedTraj.α k = 4 by rfl, show stabCombinedTraj.β k = 1 by rfl,
+      isPenaltyLineSearchStep_iff_mul_of_pos _ _ _ _ hπ_pos, one_smul, Fin.sum_univ_one,
       stab_c_zero, stab_c_add_zero, gradient_stabProblem_c, stabBundleTraj_d, inner_withLp_two]
-    simp [Matrix.vecL1Norm_def]
+    simp [PaperLib.Matrix.vecL1Norm_def]
 
 /-- Consistency restoration is invoked at infinitely many iterations along `stabCombinedTraj`. -/
 theorem infinite_inRestoration_stabCombinedTraj :
@@ -908,17 +909,22 @@ private lemma gradient_ceProblem_c_xk (k : ℕ) (j : Fin 1) :
     exact hfun ▸ L1.hasFDerivAt
   have hkink : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ ceCubicKink (z 0))
       ((1 : ℝ) • L0) (ceTraj.x k) := by
-    have hd := hasDerivAt_ceCubicKink (ceUSeq k)
-    rw [max_eq_left (sub_nonpos.2 (ceULimit_lt_ceUSeq k).le),
-      show 1 - 3 * (0 : ℝ) ^ 2 = 1 by ring] at hd
-    exact hd.comp_hasFDerivAt (ceTraj.x k) hp0
+    have hx0 : (ceTraj.x k) 0 = ceUSeq k := by rw [ceTraj_x]; rfl
+    have hd := hasDerivAt_ceCubicKink ((ceTraj.x k) 0)
+    have hderiv : 1 - 3 * max 0 (ceULimit - (ceTraj.x k) 0) ^ 2 = 1 := by
+      rw [hx0, max_eq_left (sub_nonpos.2 (ceULimit_lt_ceUSeq k).le)]
+      ring
+    exact (hderiv ▸ hd).comp_hasFDerivAt (ceTraj.x k) hp0
   have hsq : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ (z 1) ^ 2)
       ((0 : ℝ) • L1) (ceTraj.x k) := by
     have hd2 : HasDerivAt (fun s : ℝ ↦ s ^ 2) (2 * (0 : ℝ)) ((ceTraj.x k) 1) := by
       simpa [ceTraj_x] using hasDerivAt_pow 2 (0 : ℝ)
     rw [mul_zero] at hd2; exact hd2.comp_hasFDerivAt (ceTraj.x k) hp1
+  have hfn : (fun z : EuclideanSpace ℝ (Fin 2) ↦ ceProblem.c z j) =
+      fun z ↦ ceCubicKink (z 0) - z 1 ^ 2 := funext fun z ↦ ceProblem_c z j
   have hfd : fderiv ℝ (fun z : EuclideanSpace ℝ (Fin 2) ↦ ceProblem.c z j) (ceTraj.x k) =
-      (1 : ℝ) • L0 - (0 : ℝ) • L1 := (hkink.fun_sub hsq).fderiv
+      (1 : ℝ) • L0 - (0 : ℝ) • L1 := by
+    rw [hfn]; exact (hkink.fun_sub hsq).fderiv
   refine ext_inner_right ℝ fun v ↦ ?_
   rw [inner_gradient_left, hfd]
   simp only [sub_apply, smul_apply, L0, L1, innerSL_apply_apply, smul_eq_mul,
@@ -927,18 +933,18 @@ private lemma gradient_ceProblem_c_xk (k : ℕ) (j : Fin 1) :
   ring
 
 private lemma vecL1Norm_ceProblem_xk (k : ℕ) :
-    Matrix.vecL1Norm (ceProblem.c (ceTraj.x k)) = ceUSeq k := by
-  rw [Matrix.vecL1Norm_def, Fin.sum_univ_one, ceProblem_c]
+    PaperLib.Matrix.vecL1Norm (ceProblem.c (ceTraj.x k)) = ceUSeq k := by
+  rw [PaperLib.Matrix.vecL1Norm_def, Fin.sum_univ_one, ceProblem_c]
   simp [ceTraj_x, ceCubicKink_eq_self_of_le (ceULimit_lt_ceUSeq k).le, abs_of_pos (ceUSeq_pos k)]
 
 private lemma vecL1Norm_ceProblem_step (k : ℕ) {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
-    Matrix.vecL1Norm (ceProblem.c (ceTraj.x k + b • ceTraj.d k)) =
+    PaperLib.Matrix.vecL1Norm (ceProblem.c (ceTraj.x k + b • ceTraj.d k)) =
       (1 - b) * ceUSeq k + (max 0 (ceULimit - (1 - b) * ceUSeq k)) ^ 3 := by
   have hmem : (1 - b) * ceUSeq k ∈ Icc 0 2 :=
     ⟨mul_nonneg (sub_nonneg.2 hb1) (ceUSeq_pos k).le, by
       linarith [mul_le_mul (by linarith : 1 - b ≤ 1) (ceUSeq_le_one k)
         (ceUSeq_pos k).le zero_le_one]⟩
-  rw [Matrix.vecL1Norm_def, Fin.sum_univ_one, ceProblem_c]
+  rw [PaperLib.Matrix.vecL1Norm_def, Fin.sum_univ_one, ceProblem_c]
   have hs0 : (ceTraj.x k + b • ceTraj.d k) 0 = (1 - b) * ceUSeq k := by
     simp [ceTraj_x, ceTraj_d]; ring
   have hs1 : (ceTraj.x k + b • ceTraj.d k) 1 = 0 := by simp [ceTraj_x, ceTraj_d]
@@ -1002,9 +1008,17 @@ theorem isCombinedBundleRun_ceCombinedTraj :
   refine ⟨one_pos, le_rfl, one_pos, zero_le_one, hbase.2.2.1, fun k ↦ ?_⟩
   have hbk := hbase.2.2.2 k; have hser_k := hbk.2.2.2.2.2.2.1 (by simp)
   have hu_pos := ceUSeq_pos k
+  have hkkt_k := (isBundleSubproblemKKT_iff _ _ _ _ _ _ _ _).1 hbk.2.2.2.1
   have hlin : ∀ j : Fin 1, ceProblem.c (ceTraj.x k) j +
-      ⟪∇ (fun z ↦ ceProblem.c z j) (ceTraj.x k), ceTraj.d k⟫_ℝ = 0 := hbk.2.2.2.1.2.2.2.2.2
-  refine ⟨hbk.1, one_pos, hbk.2.2.1, fun hinc ↦ absurd ⟨ceTraj.d k, hbk.2.2.2.1.feasible⟩ hinc,
+      ⟪∇ (fun z ↦ ceProblem.c z j) (ceTraj.x k), ceTraj.d k⟫_ℝ = 0 := hkkt_k.2.2.2.2.2
+  have hgx : ∀ t, ceCombinedTraj.g t = ceTraj.g t := fun t ↦ by rw [ceTraj_g]; rfl
+  have hαx : ∀ t, ceCombinedTraj.α t = ceTraj.α t := fun t ↦ by rw [ceTraj_α]; rfl
+  have hβx : ∀ t, ceCombinedTraj.β t = ceTraj.β t := fun t ↦ by rw [ceTraj_β]; rfl
+  refine ⟨by rw [ceCombinedTraj_x, hgx]; exact hbk.1,
+    by rw [hαx, ceTraj_α]; exact one_pos,
+    by rw [ceCombinedTraj_d]; exact hbk.2.2.1,
+    fun hinc ↦ False.elim
+      (by rw [ceCombinedTraj_x] at hinc; exact hinc ⟨ceTraj.d k, hbk.2.2.2.1.feasible⟩),
     fun hmode ↦ ?_, fun hmode ↦ ?_⟩
   · obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m := ⟨k / 2, by have := of_decide_eq_false hmode; omega⟩
     have hM_nn : 0 ≤ ceMAlt (2 * m) := (by norm_num : (0 : ℝ) ≤ 2).trans (two_le_ceMAlt (2 * m))
@@ -1017,8 +1031,9 @@ theorem isCombinedBundleRun_ceCombinedTraj :
     have hθ_succ : ceCombinedTraj.θ (2 * m + 1) = ceAltLevel m := by
       change ceAltLevel ((2 * m) / 2) = ceAltLevel m; simp
     have hπ_succ : ceCombinedTraj.π (2 * m + 1) = ceAltLevel m := ceAltPi_odd m
-    refine ⟨?_, ?_, ?_, fun _ ↦ ⟨2 * (2 * m + 2), rfl, ?_, fun i hi ↦ ?_⟩,
-      fun _ ↦ ⟨hser_k.1, hser_k.2.1, hser_k.2.2.1, rfl⟩, Bool.noConfusion⟩
+    refine ⟨?_, ?_, ?_,
+      fun _ ↦ ⟨2 * (2 * m + 2), by rw [hβx, ceTraj_β, ceBeta_def], ?_, fun i hi ↦ ?_⟩,
+      fun _ ↦ ?_, Bool.noConfusion⟩
     · rw [isBundleSubproblemKKT_iff]
       refine ⟨?_, fun _ ↦ by simp [ceCombinedTraj], fun i ↦ ?_,
         fun j ↦ by simp only [ceCombinedTraj]; rw [mul_eq_zero]; right; exact hlin j,
@@ -1033,8 +1048,10 @@ theorem isCombinedBundleRun_ceCombinedTraj :
         have hzeta0 : ceCombinedTraj.zetaL (2 * m) 0 = ceMAlt (2 * m) := by simp [ceCombinedTraj]
         rw [hzeta0]
         refine ⟨hM_nn, le_rfl, ?_, ?_⟩
-        · change 0 ≤ -ceUSeq (2 * m) - -ceUSeq (2 * m); linarith
-        · change 0 ≤ (2 : ℝ) - ceUSeq (2 * m) - -ceUSeq (2 * m); linarith
+        · rw [ceCombinedTraj_d, ceCombinedTraj_x, ceTraj_d, ceTraj_x]
+          change 0 ≤ -ceUSeq (2 * m) - -ceUSeq (2 * m); linarith
+        · rw [ceProblem_xUpper, ceCombinedTraj_d, ceCombinedTraj_x, ceTraj_d, ceTraj_x]
+          change 0 ≤ (2 : ℝ) - ceUSeq (2 * m) - -ceUSeq (2 * m); linarith
     · rw [hθ_succ, stabCombinedThresholds_base, ceThresholds_ηgm, ceThresholds_γ, one_mul,
         hnorm_lam]
       cases m with
@@ -1077,6 +1094,8 @@ theorem isCombinedBundleRun_ceCombinedTraj :
           exact pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
         linarith [halving_step_le_ceULimit_sub hi]
       exact ceCombined_ls_fail_of_sep hb1 hb1 hsep
+    · rw [ceCombinedTraj_x, hgx, ceCombinedTraj_d, hαx, hβx, stabCombinedThresholds_base]
+      exact ⟨hser_k.1, hser_k.2.1, hser_k.2.2.1, by rw [hαx]; exact hser_k.2.2.2⟩
   · have hpar : k % 2 = 1 := of_decide_eq_true hmode
     obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
     have hπ_eq : ceAltPi (2 * m + 1) = ceAltLevel m := ceAltPi_odd m
@@ -1085,8 +1104,9 @@ theorem isCombinedBundleRun_ceCombinedTraj :
     have hπ_gt2 : 2 < ceAltPi (2 * m + 1) := hπ_eq ▸ two_lt_ceAltLevel m
     have hlam_eq : ceCombinedTraj.lam (2 * m + 1) = fun _ ↦ ceAltPi (2 * m + 1) := by
       ext; simp [ceCombinedTraj, hpar]
-    refine ⟨?_, ?_, ?_, fun _ ↦ ⟨2 * ((2 * m + 1) + 2), rfl, ?_, fun i hi ↦ ?_⟩,
-      fun _ ↦ ⟨hser_k.1, hser_k.2.1, hser_k.2.2.1, rfl⟩, Bool.noConfusion⟩
+    refine ⟨?_, ?_, ?_,
+      fun _ ↦ ⟨2 * ((2 * m + 1) + 2), by rw [hβx, ceTraj_β, ceBeta_def], ?_, fun i hi ↦ ?_⟩,
+      fun _ ↦ ?_, Bool.noConfusion⟩
     · rw [isPenaltySubproblemKKT_iff]
       have hres : ∀ j : Fin 1, ceProblem.c (ceTraj.x (2 * m + 1)) j +
           ⟪∇ (fun z ↦ ceProblem.c z j) (ceTraj.x (2 * m + 1)), ceTraj.d (2 * m + 1)⟫_ℝ -
@@ -1117,8 +1137,10 @@ theorem isCombinedBundleRun_ceCombinedTraj :
             ceAltPi (2 * m + 1) - ceUSeq (2 * m + 1) := by simp [ceCombinedTraj, hpar]
         rw [hzeta0]
         refine ⟨le_rfl, by linarith [ceUSeq_le_one (2 * m + 1)], ?_, ?_⟩
-        · change 0 ≤ -ceUSeq (2 * m + 1) + ceUSeq (2 * m + 1); linarith
-        · change 0 ≤ (2 : ℝ) - ceUSeq (2 * m + 1) - -ceUSeq (2 * m + 1); linarith
+        · rw [ceCombinedTraj_d, ceCombinedTraj_x, ceTraj_d, ceTraj_x]
+          change 0 ≤ -ceUSeq (2 * m + 1) + ceUSeq (2 * m + 1); linarith
+        · rw [ceProblem_xUpper, ceCombinedTraj_d, ceCombinedTraj_x, ceTraj_d, ceTraj_x]
+          change 0 ≤ (2 : ℝ) - ceUSeq (2 * m + 1) - -ceUSeq (2 * m + 1); linarith
     · rw [hlam_eq, norm_const_fin_one, abs_of_pos (by linarith), stabCombinedThresholds_γf]
       change ceAltPi (2 * (m + 1)) =
         max (ceAltPi (2 * m + 1)) (max (ceAltTheta (2 * m + 1)) (ceAltPi (2 * m + 1) + 1))
@@ -1144,6 +1166,9 @@ theorem isCombinedBundleRun_ceCombinedTraj :
         (by linarith [halving_step_le_ceULimit_sub hi] :
           (1 / 4 : ℝ) * ceBeta (2 * m + 1) ≤ ceULimit - (1 - b) * ceUSeq (2 * m + 1))
       simpa only [zero_mul, zero_add] using hfail
+    · rw [ceCombinedTraj_x, hgx, ceCombinedTraj_d, hαx, hβx]
+      rw [ceThresholds_ηlp, ceThresholds_ηlm, ceThresholds_ηgp, ceThresholds_ηgm] at hser_k
+      exact ⟨hser_k.1, hser_k.2.1, hser_k.2.2.1, by rw [hαx]; exact hser_k.2.2.2⟩
 
 /-- Consistency restoration is invoked infinitely often along `ceCombinedTraj`. -/
 theorem infinite_inRestoration_ceCombinedTraj :

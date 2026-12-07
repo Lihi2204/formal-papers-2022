@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2202.02110v1`
+# Formalization of `arXiv:2202.02110v2`
 
-Lean 4 (`v4.36.0`) formalization of **New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints** (`arXiv:2202.02110v1`, `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of **New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints** (`arXiv:2202.02110v2`, `main.tex`).
 
 All declarations live strictly inside `namespace Papers.arxiv_2202_02110` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes
 
-Formalization notes for `main.tex` (`arXiv:2202.02110v1`: Marcel Mross, Pin-Hsun Lin, and Eduard A. Jorswieck, *New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints*).
+Formalization notes for `main.tex` (`arXiv:2202.02110v2`: Marcel Mross, Pin-Hsun Lin, and Eduard A. Jorswieck, *New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints*).
 
-Every item below cites compiled lines of `main.tex` (`arXiv:2202.02110v1`) and is resolved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2202_02110`.
+Every item below cites compiled lines of `main.tex` (`arXiv:2202.02110v2`) and is resolved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2202_02110`.
 
 ---
 
 ### 1. User-2 single-user bound (8) (`k = 2`) under full-block sum power constraint when $p < 1$
 
-- **Source location**: Theorem 1, Eq. (8) (`main.tex:183`), Corollary 1 (`main.tex:202–207`), and Eq. (3) (`main.tex:145`, `arXiv:2202.02110v1`).
+- **Source location**: Theorem 1, Eq. (8) (`main.tex:183`), Corollary 1 (`main.tex:202–207`), and Eq. (3) (`main.tex:145`, `arXiv:2202.02110v2`).
 - **Note**: Theorem 1 (and by cross-reference Corollary 1) states Eq. (8) for both $k = 1, 2$ under the full-block sum power constraint $\mathcal{F}_{\mathrm{max}}^{n_1}(\mathsf{P}) = \{x^{n_1} : \|x^{n_1}\|^2 \le n_1 \mathsf{P}\}$ (`spcSet n₁ P`). When $n_2 < n_1$ ($p = n_2 / n_1 < 1$), a full-block code in $\mathcal{F}_{\mathrm{max}}^{n_1}(\mathsf{P})$ can place up to $n_1 \mathsf{P} = n_2 (\mathsf{P} / p)$ energy in the first $n_2$ symbols and zero energy in the remaining $n_1 - n_2$ symbols, achieving an effective per-symbol SNR of $h_2 \mathsf{P} / p > h_2 \mathsf{P}$ for user 2. Consequently, Eq. (8) at power $\mathsf{P}$ does not hold as stated for arbitrary codes in `spcSet n₁ P`.
 - **Lean counterexample**: `exists_spcSet_exceeding_m2_singleUser_bound` (`Papers/arxiv_2202_02110/SatoOuterBound.lean`) constructs, for every $0 < h_2$, $0 < \mathsf{P}$, $\varepsilon \in (0, 1/2)$, and arbitrary additive constant $C_0 \in \mathbb{R}$, an achievable $(n_1, 1)$ code in `spcSet n₁ P` concentrating energy in coordinate `0` whose user-2 message size $M_2$ strictly exceeds
   $$\mathsf{C}(h_2 \mathsf{P}) - \sqrt{\mathsf{V}(h_2 \mathsf{P})}\,Q^{-1}(\varepsilon) + C_0.$$
@@ -24,7 +26,7 @@ Every item below cites compiled lines of `main.tex` (`arXiv:2202.02110v1`) and i
 
 ### 2. Suffix energy bound (43) and $Q^{-1}(\epsilon)$ vs. $Q^{-1}(2\epsilon)$ in Appendix B
 
-- **Source location**: Appendix B, Eqs. (43)–(46) (`main.tex:430–442`, `arXiv:2202.02110v1`).
+- **Source location**: Appendix B, Eqs. (43)–(46) (`main.tex:430–442`, `arXiv:2202.02110v2`).
 - **Discrepancies**:
   1. `main.tex:430–433` bounds $0 \le \sum_{i=n_2+1}^{n_1} x_i^2 \le (n_1 - n_2) \mathsf{P}$ in the denominator of $r_{m,\rho}(n_1)$ when $\mathsf{V}_{\rho,2} < 0$ (which occurs whenever $\mathsf{P}^2 < 1 / (h_1 h_\rho)$). Under `spcSet n₁ P` alone, the suffix energy $S_2 := \sum_{i=n_2+1}^{n_1} x_i^2$ can be as large as $n_1 \mathsf{P}$ rather than $(1 - p) n_1 \mathsf{P}$, making $\mathsf{V}_{\rho_1, 1} + \mathsf{V}_{\rho_1, 2} (S_2 / n_1)$ smaller than $\mathsf{V}_{\mathrm{s}}^*$ (even potentially non-positive if $(1-p)n_1 \mathsf{P}$ is replaced by $n_1 \mathsf{P}$ directly without compensating for the mean).
   2. `main.tex:436` writes $2\epsilon \ge Q(\cdot) - \bar{\mathsf{B}} / \sqrt{n_1}$, after which `main.tex:441–442` writes $Q^{-1}(\epsilon + \bar{\mathsf{B}} / \sqrt{n_1})$ and $Q^{-1}(\epsilon)$, whereas Theorem 1, Eq. (9) (`main.tex:184`) states the intended $Q^{-1}(2\epsilon)$.
@@ -34,7 +36,7 @@ Every item below cites compiled lines of `main.tex` (`arXiv:2202.02110v1`) and i
 
 ### 3. Asymptotic prefactor evaluation in Lemma 2
 
-- **Source location**: Lemma 2 and Appendix C.2 (`main.tex:527–532, 720, 748–755`, `arXiv:2202.02110v1`).
+- **Source location**: Lemma 2 and Appendix C.2 (`main.tex:527–532, 720, 748–755`, `arXiv:2202.02110v2`).
 - **Note**: In Appendix C.2 (`main.tex:720–755`), the Radon–Nikodym upper envelope,
   $$\Phi(n_1, \mathsf{P}, t_{\mathrm{I}}, t_{\mathrm{II}}, p) := \mathsf{K}_1(\mathsf{P}, t_{\mathrm{I}}, t_{\mathrm{II}}) \exp\!\left(-\frac{n_1}{2} f(\mathsf{P}, t_{\mathrm{I}}, t_{\mathrm{II}}, p)\right),$$
   is minimized in the exponent $f$ at $t_{\mathrm{I}} = t_{\mathrm{II}} = 1 + \mathsf{P}$ (where $f = 0$ and $\nabla f = 0$), and the paper then evaluates the non-constant prefactor $\mathsf{K}_1$ at $t_{\mathrm{I}} = t_{\mathrm{II}} = 1 + \mathsf{P}$ to obtain $c^2 (1 + \mathsf{P})^2 / (1 + 2\mathsf{P})$. However, for **every** fixed blocklength $n_1 \ge 1$, $\mathsf{P} > 0$, and $p \in \mathbb{R}$, $\partial_1 f(\mathsf{P}, 1+\mathsf{P}, 1+\mathsf{P}, p) = 0$ while $\partial_1 \mathsf{K}_1(\mathsf{P}, 1+\mathsf{P}, 1+\mathsf{P}) > 0$, so small perturbations $t_{\mathrm{I}} > 1 + \mathsf{P}$ strictly violate the bound $\Phi \le c^2 (1 + \mathsf{P})^2 / (1 + 2\mathsf{P})$.
@@ -46,7 +48,7 @@ Every item below cites compiled lines of `main.tex` (`arXiv:2202.02110v1`) and i
 
 ### 4. Appendix C.1 SIC Phase 1 typographical slips and $O(1/\sqrt{n_2})$ quadratic residual
 
-- **Source location**: Appendix C.1 (`main.tex:559, 596, 601–602, 606–609, 619`, `arXiv:2202.02110v1`).
+- **Source location**: Appendix C.1 (`main.tex:559, 596, 601–602, 606–609, 619`, `arXiv:2202.02110v2`).
 - **Discrepancies**:
   1. `main.tex:559` writes that user 2 "subtracts $x_1^{n_2}(\hat{m}_1)$ from $y_2^{n_2}$ to obtain $\tilde{y}_2^{n_2} = \sqrt{h_2} x_2^{n_2} + z_2^{n_2}$," omitting the gain factor $\sqrt{h_2}$ from Eq. (1) (`p2pChannelKernel_awgn_map_sub` subtracts $\sqrt{h_2}\,x_1^{n_2}$).
   2. `main.tex:596` writes $n \mathsf{C}(g_2 \mathsf{P}_1)$ instead of $n_2 \mathsf{C}(g_2 \mathsf{P}_1)$; `main.tex:601–602` writes $\mathsf{V}(\mathsf{P}_1)$ and $\mathsf{B}(\mathsf{P}_1)$ (and `main.tex:619` writes $\mathsf{V}(\mathsf{P}_1)$ inside the inner square root) instead of $\mathsf{V}(g_2 \mathsf{P}_1)$ and $\mathsf{B}(g_2 \mathsf{P}_1)$.
@@ -57,7 +59,7 @@ Every item below cites compiled lines of `main.tex` (`arXiv:2202.02110v1`) and i
 
 ### 5. Appendix C.1 User-1 noise variance notation and power typo
 
-- **Source location**: Appendix C.1 (`main.tex:630, 647`, `arXiv:2202.02110v1`).
+- **Source location**: Appendix C.1 (`main.tex:630, 647`, `arXiv:2202.02110v2`).
 - **Discrepancies**:
   1. `main.tex:630` writes $\tilde{Z}_{1,i} \sim \mathcal{N}(0, \sigma_i)$ where `main.tex:631–634` defines $\sigma_i = 1 + h_1 \bar{\mathsf{P}}_2$ ($i \le n_2$) and $\sigma_i = 1$ ($i > n_2$), which is the **variance** (matching `main.tex:638` and Eq. (87)) rather than the standard deviation.
   2. `main.tex:647` writes $\bar{\mathsf{C}}_1 := p \mathsf{C}(g_1 \bar{\mathsf{P}}_1) + (1 - p) \mathsf{C}(h_1 \bar{\mathsf{P}}_1)$ as a typo for $\mathsf{P}_1$, whereas User 1's composite shell power is $\mathsf{P}_1$ in Theorem 2 (`main.tex:253`) and throughout `main.tex:642–662`.
@@ -68,17 +70,17 @@ Every item below cites compiled lines of `main.tex` (`arXiv:2202.02110v1`) and i
 - **Title**: *New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints*
 - **Author(s)**: Marcel Mross, Pin-Hsun Lin, Eduard A. Jorswieck
 - **Copyright**: Copyright © 2022 Marcel Mross, Pin-Hsun Lin, Eduard A. Jorswieck (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.02110 (`arXiv:2202.02110v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2202.02110 (`arXiv:2202.02110v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Notes
 
-- **Target source**: `main.tex` (`arXiv:2202.02110v1`, 761 compiled lines).
+- **Target source**: `main.tex` (`arXiv:2202.02110v2`, 761 compiled lines).
 - **Axioms**: Every theorem and lemma is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Numerical figures**: Section 6 (`main.tex:335–368`) and Figure 1 (`main.tex:325–331`) consist of numerical evaluation curves plotted in `figures/*.pgf` comparing Theorems 1–3 and Corollary 1 against prior schemes. All underlying mathematical formulas and non-convexity results (`singleUserCornerRate`, `time_sharing_fbl_singleUserCorners`, `satoCOpt_lt_gaussianCap`, `heterogeneous_sato_outer_bound`, `earlyDecoding_composite_shell_ratio`) are formalized in Lean 4.
-- **Formalization notes**: Five source discrepancies in `arXiv:2202.02110v1` (including two backed by formal counterexamples) are documented and repaired in `## Formalization Notes`.
+- **Formalization notes**: Five source discrepancies in `arXiv:2202.02110v2` (including two backed by formal counterexamples) are documented and repaired in `## Formalization Notes`.
 
 ## Canonical Upstream Carriers
 

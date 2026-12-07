@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianliang Zhang, Feiqi Deng, Peng Shi,
    "Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems",
-   arXiv:2208.01414v1 (2022-08-02), https://arxiv.org/abs/2208.01414. Original paper copyright
+   arXiv:2208.01414v3 (2022-08-02), https://arxiv.org/abs/2208.01414. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ State transition matrix (STM) and recursive second-moment characterizations of f
 and non-fragile finite-time stabilizability for linear discrete mean-field stochastic (LDMFS)
 systems from Section 3 of Tianliang Zhang, Feiqi Deng, and Peng Shi, *Non-fragile Finite-time
 Stabilization for Discrete Mean-field Stochastic Systems* (`ss.tex`,
-`arXiv:2208.01414v1`).
+`arXiv:2208.01414v3`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Stabilization for Discrete Mean-field Stochastic Systems* (`ss.tex`,
 
 ## Formalization Notes
 
-- In `\label{2019finite-th1}` of `ss.tex` (`arXiv:2208.01414v1`),
+- In `\label{2019finite-th1}` of `ss.tex` (`arXiv:2208.01414v3`),
   items `(b)`–`(f)` impose `2n × 2n` full-space matrix bounds on `\tilde{x}_0 \in \mathbb{R}^{2n}`,
   whereas the LDMFS system in `(a)` starts at `\tilde{x}_0 = [\xi', 0]' = E_1 \xi` with
   `\hat{x}_0 = 0`. Thus `(b)`–`(f)` are sufficient for `(a)` and characterize full-space stability

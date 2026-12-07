@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Bailleul, H. Eulry, T. Robert,
-   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v1,
+   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v2,
    https://arxiv.org/abs/2202.09628. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Mountain Pass Minimax Principles and the Palais-Smale Condition (`arXiv:2202.09628v1`)
+# Mountain Pass Minimax Principles and the Palais-Smale Condition (`arXiv:2202.09628v2`)
 
 Formalization of Section 3.2 and Section 3.3 of I. Bailleul, H. Eulry, and T. Robert,
-*Variational methods for some singular stochastic elliptic PDEs* (`arXiv:2202.09628v1`).
+*Variational methods for some singular stochastic elliptic PDEs* (`arXiv:2202.09628v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Formalization of Section 3.2 and Section 3.3 of I. Bailleul, H. Eulry, and T. Ro
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.09628v1`):
+- `main.tex` (`arXiv:2202.09628v2`):
   - Section 3.2, Rabinowitz's linking theorem (, lines 906–918):
     `thm_rabinowitz_linking`, `thm_rabinowitz_linking_low_high`.
   - Section 3.2, Bartsch's fountain theorem (, lines 927–935):

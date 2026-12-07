@@ -43,8 +43,8 @@ stability estimates from Section 6 of `arXiv:2205.05864v1`, proved under standar
 
 ## Formalization notes
 
-See `Papers/arxiv_2205_05864/README.md` (`### Minor Typographical Notes`, Section 6,
-lines 604, 627, 677).
+See `README.md` (`## Formalization Notes`, Section 6 minor notes at lines 604, 627, 677, and the
+`1 ≤ k ≤ n` 3D Dirichlet boundary indexing matching $t \in (0, T]$ in Eq. (6.1c)).
 -/
 
 public section
@@ -56,7 +56,7 @@ open scoped Topology
 
 /-! ### 3D Linear Convection-Diffusion PDE, Closure Extension, and $u_{tt}$ Identity -/
 
-/-- Three-dimensional linear convection-diffusion PDE `\eqref{3Deqn2a}` on $\Omega \times (0, T]$:
+/-- Three-dimensional linear convection-diffusion PDE Eq. (6.1a) on $\Omega \times (0, T]$:
 $u_t = \kappa_1 u_{xx} + \kappa_2 u_{yy} + \kappa_3 u_{zz} + \lambda_1 u_x + \lambda_2 u_y +
 \lambda_3 u_z + f(\mathbf{x}, t)$. -/
 def SatisfiesLinearPDE3D (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ)
@@ -80,7 +80,7 @@ theorem satisfiesLinearPDE3D_def (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ
           lam₁ * pderivX3 L₁ R₁ u p t + lam₂ * pderivY3 L₂ R₂ u p t +
           lam₃ * pderivZ3 L₃ R₃ u p t + f p t := by rfl
 
-/-- Three-dimensional initial-boundary value problem `\eqref{3D_diffu1}`. -/
+/-- Three-dimensional initial-boundary value problem Eq. (6.1). -/
 def SatisfiesLinearIBVP3D (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ)
     (φ : (ℝ × ℝ × ℝ) → ℝ) (α f u : (ℝ × ℝ × ℝ) → ℝ → ℝ) : Prop :=
   SatisfiesLinearPDE3D L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ f u ∧
@@ -467,7 +467,7 @@ theorem source3D_eq_constConv_zero (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ 
       source3DConstConv L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ 0 0 0 m₁ m₂ m₃ n f k ijl := by
   simp [source3D, source3DConstConv]
 
-/-- Spatial operator of the 3D corrected pure-diffusion scheme `\eqref{3D_diffu2}`. -/
+/-- Spatial operator of the 3D corrected pure-diffusion scheme Eq. (6.2). -/
 noncomputable def correctedScheme3DOp (hx hy hz τ κ₁ κ₂ κ₃ : ℝ)
     (w : (ℤ × ℤ × ℤ) → ℝ) (ijl : ℤ × ℤ × ℤ) : ℝ :=
   κ₁ * δxSq3D hx w ijl + κ₂ * δySq3D hy w ijl + κ₃ * δzSq3D hz w ijl +
@@ -475,7 +475,7 @@ noncomputable def correctedScheme3DOp (hx hy hz τ κ₁ κ₂ κ₃ : ℝ)
     τ * κ₂ * κ₃ * δySq3D hy (fun q ↦ δzSq3D hz w q) ijl +
     τ * κ₁ * κ₃ * δxSq3D hx (fun q ↦ δzSq3D hz w q) ijl
 
-/-- Spatial operator of the 3D constant-convection corrected scheme (Remark 6.3). -/
+/-- Spatial operator of the 3D constant-convection corrected scheme (Remark 3). -/
 noncomputable def constConvCorrectedScheme3DOp (hx hy hz τ κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ)
     (w : (ℤ × ℤ × ℤ) → ℝ) (ijl : ℤ × ℤ × ℤ) : ℝ :=
   (κ₁ + (τ / 2) * lam₁ ^ 2) * δxSq3D hx w ijl +
@@ -540,7 +540,7 @@ theorem correctedScheme3DOp_eq_constConv_zero (hx hy hz τ κ₁ κ₂ κ₃ : �
       constConvCorrectedScheme3DOp hx hy hz τ κ₁ κ₂ κ₃ 0 0 0 w ijl := by
   simp only [correctedScheme3DOp, constConvCorrectedScheme3DOp]; ring
 
-/-- Spatial operator of the classical 3D explicit Euler scheme `\eqref{scheme_3D_class}`. -/
+/-- Spatial operator of the classical 3D explicit Euler scheme Eq. (6.4). -/
 noncomputable def classicalEuler3DOp (hx hy hz κ₁ κ₂ κ₃ : ℝ)
     (w : (ℤ × ℤ × ℤ) → ℝ) (ijl : ℤ × ℤ × ℤ) : ℝ :=
   κ₁ * δxSq3D hx w ijl + κ₂ * δySq3D hy w ijl + κ₃ * δzSq3D hz w ijl
@@ -557,7 +557,7 @@ theorem classicalEuler3DOp_def (hx hy hz κ₁ κ₂ κ₃ : ℝ) (w : (ℤ × �
     classicalEuler3DOp hx hy hz κ₁ κ₂ κ₃ w ijl =
       κ₁ * δxSq3D hx w ijl + κ₂ * δySq3D hy w ijl + κ₃ * δzSq3D hz w ijl := by rfl
 
-/-- Solution predicate for the 3D corrected pure-diffusion scheme `\eqref{3D_diffu2}`. -/
+/-- Solution predicate for the 3D corrected pure-diffusion scheme Eq. (6.2). -/
 def IsCorrectedScheme3DSol (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : ℝ) (m₁ m₂ m₃ n : ℕ)
     (φ : (ℝ × ℝ × ℝ) → ℝ) (α f : (ℝ × ℝ × ℝ) → ℝ → ℝ) (v : ℕ → (ℤ × ℤ × ℤ) → ℝ) : Prop :=
   (∀ k < n, ∀ ijl ∈ omega3D m₁ m₂ m₃,
@@ -569,7 +569,7 @@ def IsCorrectedScheme3DSol (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : 
   (∀ k, 1 ≤ k → k ≤ n → ∀ ijl ∈ gamma3D m₁ m₂ m₃,
     v k ijl = α (gridPoint3D L₁ R₁ L₂ R₂ L₃ R₃ m₁ m₂ m₃ ijl) (gridTime T n k))
 
-/-- Solution predicate for the 3D constant-convection corrected scheme (Remark 6.3). -/
+/-- Solution predicate for the 3D constant-convection corrected scheme (Remark 3). -/
 def IsConstConvCorrectedScheme3DSol (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ)
     (m₁ m₂ m₃ n : ℕ) (φ : (ℝ × ℝ × ℝ) → ℝ) (α f : (ℝ × ℝ × ℝ) → ℝ → ℝ)
     (v : ℕ → (ℤ × ℤ × ℤ) → ℝ) : Prop :=
@@ -582,7 +582,7 @@ def IsConstConvCorrectedScheme3DSol (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂
   (∀ k, 1 ≤ k → k ≤ n → ∀ ijl ∈ gamma3D m₁ m₂ m₃,
     v k ijl = α (gridPoint3D L₁ R₁ L₂ R₂ L₃ R₃ m₁ m₂ m₃ ijl) (gridTime T n k))
 
-/-- Solution predicate for the classical 3D Euler scheme `\eqref{scheme_3D_class}`. -/
+/-- Solution predicate for the classical 3D Euler scheme Eq. (6.4). -/
 def IsClassicalEuler3DSol (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : ℝ) (m₁ m₂ m₃ n : ℕ)
     (φ : (ℝ × ℝ × ℝ) → ℝ) (α : (ℝ × ℝ × ℝ) → ℝ → ℝ) (p : ℕ → (ℤ × ℤ × ℤ) → ℝ)
     (v : ℕ → (ℤ × ℤ × ℤ) → ℝ) : Prop :=
@@ -633,7 +633,7 @@ theorem isClassicalEuler3DSol_def (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ �
       (∀ k, 1 ≤ k → k ≤ n → ∀ ijl ∈ gamma3D m₁ m₂ m₃,
         v k ijl = α (gridPoint3D L₁ R₁ L₂ R₂ L₃ R₃ m₁ m₂ m₃ ijl) (gridTime T n k))) := by rfl
 
-/-- 3D corrected pure-diffusion CFL condition `\eqref{3d_CFL}`: $\max\{r_x, r_y, r_z\} \le 1/4$. -/
+/-- 3D corrected pure-diffusion CFL condition Eq. (6.3): $\max\{r_x, r_y, r_z\} \le 1/4$. -/
 def CFL3DPureDiff (rx ry rz : ℝ) : Prop := max rx (max ry rz) ≤ 1 / 4
 
 theorem cfl3DPureDiff_def (rx ry rz : ℝ) :
@@ -644,13 +644,13 @@ theorem cfl3DPureDiff_iff {rx ry rz : ℝ} :
     CFL3DPureDiff rx ry rz ↔ rx ≤ 1 / 4 ∧ ry ≤ 1 / 4 ∧ rz ≤ 1 / 4 := by
   simp [cfl3DPureDiff_def, max_le_iff]
 
-/-- Classical 3D Euler CFL condition (Remark 6.3): $r_x + r_y + r_z \le 1/2$. -/
+/-- Classical 3D Euler CFL condition (Remark 3): $r_x + r_y + r_z \le 1/2$. -/
 def ClassicalCFL3D (rx ry rz : ℝ) : Prop := rx + ry + rz ≤ 1 / 2
 
 theorem classicalCFL3D_def (rx ry rz : ℝ) :
     ClassicalCFL3D rx ry rz = (rx + ry + rz ≤ 1 / 2) := by rfl
 
-/-- 3D constant-convection CFL condition (Remark 6.3, lines 686--689). -/
+/-- 3D constant-convection CFL condition (Remark 3, lines 686--689). -/
 def CFL3DConstConv (hx hy hz τ κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ) : Prop :=
   let rx := stepRatio κ₁ τ hx; let ry := stepRatio κ₂ τ hy; let rz := stepRatio κ₃ τ hz
   let S := Real.sqrt ((1 - 2 * rx) * (1 - 2 * ry) * (1 - 2 * rz) / 3)
@@ -776,7 +776,7 @@ private lemma constConv_weights19 {hx hy hz τ κ₁ κ₂ κ₃ lam₁ lam₂ l
           (by assumption)
 
 /-- Discrete $L^\infty$ a priori stability estimate for the 3D constant-convection corrected scheme
-under `CFL3DConstConv` (Remark 6.3). -/
+under `CFL3DConstConv` (Remark 3). -/
 theorem apriori_estimate_3D_constConv {hx hy hz τ κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ}
     {m₁ m₂ m₃ n : ℕ} (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂) (hκ₃ : 0 < κ₃)
     (hhx : 0 < hx) (hhy : 0 < hy) (hhz : 0 < hz) (hτ : 0 < τ)
@@ -826,7 +826,7 @@ theorem apriori_estimate_3D_constConv {hx hy hz τ κ₁ κ₂ κ₃ lam₁ lam�
     rw [Finset.sum_range_succ, mul_add]; linarith [ih (by omega)]
 
 /-- Discrete $L^\infty$ a priori stability estimate for the 3D pure-diffusion corrected scheme
-`\eqref{3D_diffu2}` under `\eqref{3d_CFL}` ($\max\{r_x, r_y, r_z\} \le 1/4$). -/
+Eq. (6.2) under Eq. (6.3) ($\max\{r_x, r_y, r_z\} \le 1/4$). -/
 theorem apriori_estimate_3D {hx hy hz τ κ₁ κ₂ κ₃ : ℝ} {m₁ m₂ m₃ n : ℕ}
     (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂) (hκ₃ : 0 < κ₃)
     (hhx : 0 < hx) (hhy : 0 < hy) (hhz : 0 < hz) (hτ : 0 < τ)

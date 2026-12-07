@@ -1,14 +1,16 @@
 # A Note on the Canonical Ramsey Theorem and Ramsey Ultrafilters (`arXiv:2203.10293`)
 
-Lean 4 (`v4.36.0`) formalization of N. L. Polyakov's preprint *A note on the Canonical Ramsey Theorem and Ramsey ultrafilters* (`arXiv:2203.10293v1`, submitted 2022-03-19).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of N. L. Polyakov's preprint *A note on the Canonical Ramsey Theorem and Ramsey ultrafilters* (`arXiv:2203.10293v2`, submitted 2022-03-19).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies observed when formalizing N. L. Polyakov, *A note on the Canonical Ramsey Theorem and Ramsey ultrafilters* (`arXiv:2203.10293v1`, `main.tex`).
+The notes below record mathematical discrepancies observed when formalizing N. L. Polyakov, *A note on the Canonical Ramsey Theorem and Ramsey ultrafilters* (`arXiv:2203.10293v2`, `main.tex`).
 
 ### 1. Gap-Radius Bound in Fact 7 (Item 1) at `n = 2`
 
-- **Source location**: `main.tex` (`arXiv:2203.10293v1`), Section 1, Fact 7, Item 1 (line 338) and its proof (lines 343–348, also invoked on lines 360 and 505).
+- **Source location**: `main.tex` (`arXiv:2203.10293v2`), Section 1, Fact 7, Item 1 (line 338) and its proof (lines 343–348, also invoked on lines 360 and 505).
 - **Source statement**: Under the standing assumption $n \ge 2$ (line 153), every $t$-cascade $\bm{x}_0, \bm{x}_1, \ldots, \bm{x}_l$ is asserted to satisfy
   $$r(\bm{x}_0, \bm{x}_i) < \frac{n^t}{2} \quad \text{for all } 1 \le i \le l.$$
 - **Note**: For $n = 2$, the geometric series
@@ -23,7 +25,7 @@ The notes below record mathematical discrepancies observed when formalizing N. L
 
 ### 2. Minor Domain Typo in Fact 10
 
-- **Source location**: `main.tex` (`arXiv:2203.10293v1`), Section 1, Fact 10 (line 451).
+- **Source location**: `main.tex` (`arXiv:2203.10293v2`), Section 1, Fact 10 (line 451).
 - **Note**: The source prints $\bm{x} \in [X]^n$ instead of $\bm{x} \in [X^-]^n$, although sparsity $d(\bm{x})$ (line 161) and cascades (Definition 3, line 319) are defined on subsets of $X^- = X \setminus \{\min(X)\}$. In [`exists_fullCascade_inter_set_eq`](Papers/arxiv_2203_10293/Cascade.lean) and [`exists_fullCascade_inter_eq`](Papers/arxiv_2203_10293/Cascade.lean), the formalization accordingly takes `x ∈ Finset.kSubsets (minusMin X) n`.
 
 ## Source & Attribution
@@ -31,14 +33,14 @@ The notes below record mathematical discrepancies observed when formalizing N. L
 - **Title**: *A note on the Canonical Ramsey Theorem and Ramsey ultrafilters*
 - **Author(s)**: N. L. Polyakov
 - **Copyright**: Copyright © 2022 N. L. Polyakov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.10293 (`arXiv:2203.10293v1`); arXiv math.LO (2022)
+- **Source**: https://arxiv.org/abs/2203.10293 (`arXiv:2203.10293v2`); arXiv math.LO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all compiled definitions, lemmas, facts, propositions, and theorems in Sections 1 and 2 of `arXiv:2203.10293v1` (`main.tex`). Commented-out draft material in the source TeX is excluded.
+- **Scope**: Formalizes all compiled definitions, lemmas, facts, propositions, and theorems in Sections 1 and 2 of `arXiv:2203.10293v2` (`main.tex`). Commented-out draft material in the source TeX is excluded.
 - **Axioms**: Every theorem and lemma is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms. The existence of Ramsey ultrafilters on $\mathbb{N}$ (`exists_isRamsey_of_continuumHypothesis`) explicitly takes the Continuum Hypothesis (`Cardinal.ContinuumHypothesis`) as an argument, matching the paper.
 - **Note**: One intermediate bound in Section 1 (Fact 7, Item 1) fails at $n = 2$ and is formalized via a sharp replacement valid for all $n \ge 2$ together with a compiling Lean counterexample at $n = 2$; see `## Formalization Notes`.
 

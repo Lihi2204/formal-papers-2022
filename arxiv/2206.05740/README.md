@@ -1,7 +1,9 @@
 # Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2 x + q^2$ (`arXiv:2206.05740`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of M. Khazali, H. Daghigh, and A. Alidadi, *"Generators for the elliptic curve
-$E_{(p,q)} : y^2 = x^3 - p^2 x + q^2$"* (`arXiv:2206.05740v1`).
+$E_{(p,q)} : y^2 = x^3 - p^2 x + q^2$"* (`arXiv:2206.05740v2`).
 
 All definitions and theorems are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with `sorry`-free proofs built on canonical `Mathlib` and `TauCeti` carriers
@@ -24,7 +26,7 @@ source estimate).
 - **Title**: *Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$*
 - **Author(s)**: M. Khazali, H. Daghigh, A. Alidadi
 - **Copyright**: Copyright © 2022 M. Khazali, H. Daghigh, A. Alidadi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.05740 (`arXiv:2206.05740v1`); arXiv math.NT (2022)
+- **Source**: https://arxiv.org/abs/2206.05740 (`arXiv:2206.05740v2`); arXiv math.NT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -68,7 +70,7 @@ source estimate).
 ## Formalization Notes
 
 This section records verified statement discrepancies between the compiled source preprint
-(`main.tex`, `arXiv:2206.05740v1`) and the formalized theorems,
+(`main.tex`, `arXiv:2206.05740v2`) and the formalized theorems,
 together with machine-checked counterexamples and repairs in [`Errata.lean`](Papers/arxiv_2206_05740/Errata.lean) and
 [`BasisExtension.lean`](Papers/arxiv_2206_05740/BasisExtension.lean), proved under standard Lean axioms.
 

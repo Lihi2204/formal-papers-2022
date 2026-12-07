@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengyuan Lee, Guanding Yu, Huaiyu Dai,
    "Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks",
-   arXiv:2208.06963 (v1), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
+   arXiv:2208.06963 (v2), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 
 This module formalizes the AirComp wireless signaling equations and client-level local
 differential privacy analysis of Lee, Yu, and Dai, *Privacy-Preserving Decentralized Inference
-with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v1`):
+with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v2`):
 
 1. **Subsequent Iterations (`k ≥ 2`)**: phase shift cancellation via `phaseFactor`, range and
    amplitude alignment of `aircompOptimalGamma`, maximality of the aligned amplitude
@@ -61,7 +61,7 @@ with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v1`):
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2208.06963v1`):
+From `main.tex` (`arXiv:2208.06963v2`):
 
 - `Section 4.1.1` (`(4)`, `(5)`, `(6)`):
   `mul_phaseFactor_eq_norm`, `aircompOptimalGamma_mem_Ioc`, `aircompOptimalGamma_align`,

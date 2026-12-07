@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Igor V. Kravchenko,
    Michiel E. Hochstenbach, M. Rosário Oliveira, "On the trace ratio method and Fisher's
-   discriminant analysis for robust multigroup classification", arXiv:2211.08120v1,
+   discriminant analysis for robust multigroup classification", arXiv:2211.08120v2,
    https://arxiv.org/abs/2211.08120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ to formalize:
 
 ## Source correspondence
 
-From `arXiv:2211.08120v1` (`RobTRatios_v2.tex`, Section 3.1):
+From `arXiv:2211.08120v2` (`RobTRatios_v2.tex`, Section 3.1):
 
 * `\label{eq:Bc_5}`: `Papers.«arxiv-2211.08120».mixtureMean_contaminatedRV_eq_contamOverallMean`,
   `Papers.«arxiv-2211.08120».integral_finiteMixtureMeasure_contaminatedRV`.
@@ -74,7 +74,7 @@ From `arXiv:2211.08120v1` (`RobTRatios_v2.tex`, Section 3.1):
 
 ## Formalization notes
 
-In `arXiv:2211.08120v1` (`RobTRatios_v2.tex`, `\label{eq:cont-oneclass}`), the first-order expansion
+In `arXiv:2211.08120v2` (`RobTRatios_v2.tex`, `\label{eq:cont-oneclass}`), the first-order expansion
 for the single-class contaminated within-class covariance matrix writes
 $({}^c\boldsymbol{\Sigma}_1 - \boldsymbol{\Sigma})$ rather than
 $({}^c\boldsymbol{\Sigma}_1 - \boldsymbol{\Sigma}_1)$, omitting the subscript $1$ on the

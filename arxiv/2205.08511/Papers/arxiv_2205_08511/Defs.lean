@@ -19,7 +19,7 @@ public import Mathlib.NumberTheory.Primorial
 # Core Definitions for Ding's Counterexample to Chen's Romanov-Type Conjectures
 
 Core definitions and basic unfolding lemmas for Yuchen Ding's paper *"A counterexample of two
-Romanov type conjectures"* (`arXiv:2205.08511v1`, `main.tex`):
+Romanov type conjectures"* (`arXiv:2205.08511v2`, `main.tex`):
 
 * Positive-integer counting function `posCount` ($A(x) = |A \cap [1, x]|$).
 * Romanov sumset `romanovSumset` ($2^A + B$) and Chen's conjectures `ChenConjectureA`

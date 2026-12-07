@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucas Blakeslee,
-"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v1),
+"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v2),
 https://arxiv.org/abs/2210.15162. Original paper copyright (c) 2022 Lucas Blakeslee,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
@@ -20,7 +20,7 @@ import Papers.arxiv_2210_15162.FacialSubcycles
 # Short-Face to Short-Cycle Multiplicity Bound and Triangle Sharpness
 
 Bridge between facial boundary counts on graph rotation systems and unoriented simple cycle counts
-for `arXiv:2210.15162v1` (Section 2):
+for `arXiv:2210.15162v2` (Section 2):
 
 1. **Universal $2$-to-$1$ short-face bound**
    (`Papers.arxiv_2210_15162.shortFaceCount_le_two_mul_shortCycleCount`): on any finite simple
@@ -44,7 +44,7 @@ for `arXiv:2210.15162v1` (Section 2):
 
 ## Source correspondence
 
-* `arXiv:2210.15162v1`, Section 2 (`\label{thm:two}`, reduction from $c(m)$ to short cycles):
+* `arXiv:2210.15162v2`, Section 2 (`\label{thm:two}`, reduction from $c(m)$ to short cycles):
   * Bound on $c(m)$ in terms of cycles of length at most $m$ ->
     `Papers.arxiv_2210_15162.shortFaceCount_le_two_mul_shortCycleCount`,
     `Papers.arxiv_2210_15162.cycleGraph_three_shortFaceCount_gt_shortCycleCount`

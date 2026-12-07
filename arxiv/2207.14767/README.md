@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2207.14767`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to Jaap Eising, Shenyu Liu, Sonia Martínez, and Jorge Cortés, *Using data informativity for online stabilization of unknown switched linear systems*, **`arXiv:2207.14767v2` (2022-09-12)** (`root.tex`). Each statement discrepancy is accompanied by a machine-checked counterexample on genuine domain carriers under the paper's standing assumptions and a sharp amended theorem in `namespace Papers.arxiv_2207_14767` (proved using only standard Lean axioms).

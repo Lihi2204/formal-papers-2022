@@ -36,7 +36,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Formalization of the finite-dimensional constitutive theory, pressure-dependent elastic domains,
 Helmholtz free energy, stress tensor gradient, and positive-homogeneous indicator dissipation
 potential for non-associated pressure-dependent elastoplasticity following
-`arXiv:2212.11783v1` (Sections 2 and 3.1).
+`arXiv:2212.11783v1` (Sections 2 and 3, lines 183--316).
 
 ## Main declarations
 
@@ -68,21 +68,21 @@ potential for non-associated pressure-dependent elastoplasticity following
 ## Source correspondence
 
 Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`):
-- `\label{sec2}` (lines 183--250): spherical--deviatoric orthogonal splitting,
+- Section 2 (lines 183--250): spherical--deviatoric orthogonal splitting,
   pressure-dependent elastic domains `⋃ π ∈ I, π • 1 ⊕ K(π)`, cylindrical coincidence,
   quasistatic systems `(i)--(iv)` and `(i)--(iv')`, and Drucker--Prager separation.
-- `\label{sec3}` (`\eqref{eq3}`--`\eqref{eq4a}`, lines 251--316): Helmholtz free energy
+- Section 3 (Eqs. (3.3)--(3.8), lines 251--316): Helmholtz free energy
   `freeEnergy`, Frobenius gradient `stressTensor = ∂_ε ψ`, alternative consolidation and
   decoupled potentials, and positive-homogeneous indicator dissipation potentials.
 
 ## Formalization Notes
 
-None in the definitions and potentials of Sections 2 and 3.1. Section 3.2 incremental update
-discrepancies (`\eqref{eq15}`, `\eqref{eq17}`) are formalized in
+None in the definitions and potentials of Sections 2 and 3 (lines 251--316). Section 3
+incremental update discrepancies (Eqs. (3.17) and (3.19), lines 365--378) are formalized in
 `Papers.arxiv_2212_11783.IncrementalCondensation`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_11783.VariationalPlasticity
 
@@ -119,7 +119,7 @@ variable {ι : Type*} [Fintype ι]
 def IsSymmTraceFree (E : Matrix ι ι ℝ) : Prop := E.IsSymm ∧ E.trace = 0
 
 theorem isSymmTraceFree_def (E : Matrix ι ι ℝ) :
-    IsSymmTraceFree E = (E.IsSymm ∧ E.trace = 0) := rfl
+    IsSymmTraceFree E = (E.IsSymm ∧ E.trace = 0) := by rfl
 
 @[simp, grind =]
 theorem isSymmTraceFree_iff {E : Matrix ι ι ℝ} :
@@ -164,7 +164,7 @@ def symmTraceFreeSubmodule (ι : Type*) [Fintype ι] : Submodule ℝ (Matrix ι 
   smul_mem' c _ hA := IsSymmTraceFree.smul hA c
 
 theorem symmTraceFreeSubmodule_def (ι : Type*) [Fintype ι] :
-    (symmTraceFreeSubmodule ι : Set (Matrix ι ι ℝ)) = {E | IsSymmTraceFree E} := rfl
+    (symmTraceFreeSubmodule ι : Set (Matrix ι ι ℝ)) = {E | IsSymmTraceFree E} := by rfl
 
 @[simp, grind =]
 theorem mem_symmTraceFreeSubmodule_iff {ι : Type*} [Fintype ι] {E : Matrix ι ι ℝ} :
@@ -221,7 +221,7 @@ def cylinderElasticDomain (K : Set (Matrix ι ι ℝ)) : Set (Matrix ι ι ℝ) 
   ⋃ π : ℝ, {σ | ∃ E ∈ K, π • (1 : Matrix ι ι ℝ) + E = σ}
 
 theorem cylinderElasticDomain_def (K : Set (Matrix ι ι ℝ)) :
-    cylinderElasticDomain K = ⋃ π : ℝ, {σ | ∃ E ∈ K, π • (1 : Matrix ι ι ℝ) + E = σ} := rfl
+    cylinderElasticDomain K = ⋃ π : ℝ, {σ | ∃ E ∈ K, π • (1 : Matrix ι ι ℝ) + E = σ} := by rfl
 
 @[simp, grind =]
 theorem mem_cylinderElasticDomain_iff {K : Set (Matrix ι ι ℝ)} {σ : Matrix ι ι ℝ} :
@@ -233,7 +233,7 @@ def elasticSlice (K : ℝ → Set (Matrix ι ι ℝ)) (π : ℝ) : Set (Matrix �
   {σ | ∃ E ∈ K π, π • (1 : Matrix ι ι ℝ) + E = σ}
 
 theorem elasticSlice_def (K : ℝ → Set (Matrix ι ι ℝ)) (π : ℝ) :
-    elasticSlice K π = {σ | ∃ E ∈ K π, π • (1 : Matrix ι ι ℝ) + E = σ} := rfl
+    elasticSlice K π = {σ | ∃ E ∈ K π, π • (1 : Matrix ι ι ℝ) + E = σ} := by rfl
 
 @[simp, grind =]
 theorem mem_elasticSlice_iff {K : ℝ → Set (Matrix ι ι ℝ)} {π : ℝ} {σ : Matrix ι ι ℝ} :
@@ -244,7 +244,7 @@ def pressureElasticDomain (I : Set ℝ) (K : ℝ → Set (Matrix ι ι ℝ)) : S
   ⋃ π ∈ I, elasticSlice K π
 
 theorem pressureElasticDomain_def (I : Set ℝ) (K : ℝ → Set (Matrix ι ι ℝ)) :
-    pressureElasticDomain I K = ⋃ π ∈ I, elasticSlice K π := rfl
+    pressureElasticDomain I K = ⋃ π ∈ I, elasticSlice K π := by rfl
 
 @[simp, grind =]
 theorem mem_pressureElasticDomain_iff {I : Set ℝ} {K : ℝ → Set (Matrix ι ι ℝ)}
@@ -320,7 +320,7 @@ def druckerPragerCapSlice (π : ℝ) : Set (Matrix (Fin 3) (Fin 3) ℝ) :=
   {E | IsSymmTraceFree E ∧ ‖E‖ ≤ min (1 + π) 1}
 
 theorem druckerPragerCapSlice_def (π : ℝ) :
-    druckerPragerCapSlice π = {E | IsSymmTraceFree E ∧ ‖E‖ ≤ min (1 + π) 1} := rfl
+    druckerPragerCapSlice π = {E | IsSymmTraceFree E ∧ ‖E‖ ≤ min (1 + π) 1} := by rfl
 
 @[simp, grind =]
 theorem mem_druckerPragerCapSlice_iff {π : ℝ} {E : Matrix (Fin 3) (Fin 3) ℝ} :
@@ -332,7 +332,7 @@ def druckerPragerCapDomain : Set (Matrix (Fin 3) (Fin 3) ℝ) :=
 
 theorem druckerPragerCapDomain_def :
     druckerPragerCapDomain =
-      pressureElasticDomain (Set.Icc (-1 : ℝ) 2) druckerPragerCapSlice := rfl
+      pressureElasticDomain (Set.Icc (-1 : ℝ) 2) druckerPragerCapSlice := by rfl
 
 /-- The 3D capped Drucker–Prager domain is convex. -/
 theorem convex_druckerPragerCapDomain : Convex ℝ druckerPragerCapDomain := by
@@ -373,7 +373,7 @@ def HasElasticPlasticSplit (ε ε_e ε_p : Matrix ι ι ℝ) : Prop :=
   ε = ε_e + ε_p ∧ IsSymmTraceFree ε_p
 
 theorem hasElasticPlasticSplit_def (ε ε_e ε_p : Matrix ι ι ℝ) :
-    HasElasticPlasticSplit ε ε_e ε_p = (ε = ε_e + ε_p ∧ IsSymmTraceFree ε_p) := rfl
+    HasElasticPlasticSplit ε ε_e ε_p = (ε = ε_e + ε_p ∧ IsSymmTraceFree ε_p) := by rfl
 
 @[simp, grind =]
 theorem hasElasticPlasticSplit_iff {ε ε_e ε_p : Matrix ι ι ℝ} :
@@ -401,7 +401,7 @@ noncomputable def continuumStrain (y : EuclideanSpace ℝ ι → EuclideanSpace 
 
 theorem continuumStrain_def (y : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (x : EuclideanSpace ℝ ι) :
-    continuumStrain y x = Matrix.infinitesimalStrain (Matrix.displacementMatrix y x) := rfl
+    continuumStrain y x = Matrix.infinitesimalStrain (Matrix.displacementMatrix y x) := by rfl
 
 /-- The continuum strain field is always symmetric. -/
 theorem isSymm_continuumStrain (y : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
@@ -412,7 +412,8 @@ theorem isSymm_continuumStrain (y : EuclideanSpace ℝ ι → EuclideanSpace ℝ
 def IsQuasistaticAssociated (Ω : Set (EuclideanSpace ℝ ι)) (C : Elasticity.FourthOrderTensor ι)
     (K : Set (Matrix ι ι ℝ)) (f y : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (σ ε_e ε_p ε_p_dot : EuclideanSpace ℝ ι → Matrix ι ι ℝ) : Prop :=
-  ∀ x ∈ Ω, HasElasticPlasticSplit (continuumStrain y x) (ε_e x) (ε_p x) ∧
+  ∀ x ∈ Ω, DifferentiableAt ℝ y x ∧ (∀ i j, DifferentiableAt ℝ (fun z ↦ σ z i j) x) ∧
+    HasElasticPlasticSplit (continuumStrain y x) (ε_e x) (ε_p x) ∧
     IsSymmTraceFree (ε_p_dot x) ∧ σ x = Elasticity.applyMatrix C (ε_e x) ∧
     -Elasticity.tensorDiv σ x = f x ∧ σ x ∈ K ∧ ∀ ξ ∈ K, ⟪ξ - σ x, ε_p_dot x⟫_ℝ ≤ 0
 
@@ -421,17 +422,19 @@ theorem isQuasistaticAssociated_def (Ω : Set (EuclideanSpace ℝ ι))
     (f y : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (σ ε_e ε_p ε_p_dot : EuclideanSpace ℝ ι → Matrix ι ι ℝ) :
     IsQuasistaticAssociated Ω C K f y σ ε_e ε_p ε_p_dot =
-      (∀ x ∈ Ω, HasElasticPlasticSplit (continuumStrain y x) (ε_e x) (ε_p x) ∧
+      (∀ x ∈ Ω, DifferentiableAt ℝ y x ∧ (∀ i j, DifferentiableAt ℝ (fun z ↦ σ z i j) x) ∧
+        HasElasticPlasticSplit (continuumStrain y x) (ε_e x) (ε_p x) ∧
         IsSymmTraceFree (ε_p_dot x) ∧ σ x = Elasticity.applyMatrix C (ε_e x) ∧
         -Elasticity.tensorDiv σ x = f x ∧ σ x ∈ K ∧
-        ∀ ξ ∈ K, ⟪ξ - σ x, ε_p_dot x⟫_ℝ ≤ 0) := rfl
+        ∀ ξ ∈ K, ⟪ξ - σ x, ε_p_dot x⟫_ℝ ≤ 0) := by rfl
 
 /-- Quasistatic non-associated pressure-dependent elastoplastic system `(i)–(iv')` on `Ω`. -/
 def IsQuasistaticNonAssoc (Ω : Set (EuclideanSpace ℝ ι)) (C : Elasticity.FourthOrderTensor ι)
     (I : Set ℝ) (K_slice : ℝ → Set (Matrix ι ι ℝ))
     (f y : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (σ ε_e ε_p ε_p_dot : EuclideanSpace ℝ ι → Matrix ι ι ℝ) : Prop :=
-  ∀ x ∈ Ω, HasElasticPlasticSplit (continuumStrain y x) (ε_e x) (ε_p x) ∧
+  ∀ x ∈ Ω, DifferentiableAt ℝ y x ∧ (∀ i j, DifferentiableAt ℝ (fun z ↦ σ z i j) x) ∧
+    HasElasticPlasticSplit (continuumStrain y x) (ε_e x) (ε_p x) ∧
     IsSymmTraceFree (ε_p_dot x) ∧ σ x = Elasticity.applyMatrix C (ε_e x) ∧
     -Elasticity.tensorDiv σ x = f x ∧ σ x ∈ pressureElasticDomain I K_slice ∧
     ∀ ξ ∈ elasticSlice K_slice ((Fintype.card ι : ℝ)⁻¹ * (σ x).trace),
@@ -442,11 +445,12 @@ theorem isQuasistaticNonAssoc_def (Ω : Set (EuclideanSpace ℝ ι))
     (f y : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (σ ε_e ε_p ε_p_dot : EuclideanSpace ℝ ι → Matrix ι ι ℝ) :
     IsQuasistaticNonAssoc Ω C I K_slice f y σ ε_e ε_p ε_p_dot =
-      (∀ x ∈ Ω, HasElasticPlasticSplit (continuumStrain y x) (ε_e x) (ε_p x) ∧
+      (∀ x ∈ Ω, DifferentiableAt ℝ y x ∧ (∀ i j, DifferentiableAt ℝ (fun z ↦ σ z i j) x) ∧
+        HasElasticPlasticSplit (continuumStrain y x) (ε_e x) (ε_p x) ∧
         IsSymmTraceFree (ε_p_dot x) ∧ σ x = Elasticity.applyMatrix C (ε_e x) ∧
         -Elasticity.tensorDiv σ x = f x ∧ σ x ∈ pressureElasticDomain I K_slice ∧
         ∀ ξ ∈ elasticSlice K_slice ((Fintype.card ι : ℝ)⁻¹ * (σ x).trace),
-          ⟪ξ - σ x, ε_p_dot x⟫_ℝ ≤ 0) := rfl
+          ⟪ξ - σ x, ε_p_dot x⟫_ℝ ≤ 0) := by rfl
 
 /-- Frobenius pairing against a symmetric trace-free rate annihilates the spherical offset. -/
 theorem frobenius_inner_smul_one_add_sub_of_isSymmTraceFree
@@ -481,8 +485,9 @@ theorem isQuasistaticAssociated_cylinder_iff_isQuasistaticNonAssoc
       IsQuasistaticNonAssoc Ω C Set.univ (fun _ ↦ K_dev) f y σ ε_e ε_p ε_p_dot := by
   refine forall₂_congr fun x _ ↦ ?_
   rw [cylinderElasticDomain_eq_pressureElasticDomain]
-  refine and_congr_right fun _ ↦ and_congr_right fun hdot ↦ and_congr_right fun _ ↦
-    and_congr_right fun _ ↦ and_congr_right fun _ ↦ ⟨fun h ξ hξ ↦ ?_, fun h ξ hξ ↦ ?_⟩
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    and_congr_right fun hdot ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    and_congr_right fun _ ↦ ⟨fun h ξ hξ ↦ ?_, fun h ξ hξ ↦ ?_⟩
   · exact h ξ (mem_pressureElasticDomain_iff.mpr ⟨_, mem_univ _, mem_elasticSlice_iff.mp hξ⟩)
   · rcases mem_pressureElasticDomain_iff.mp hξ with ⟨π, _, E, hE, rfl⟩
     rw [frobenius_inner_smul_one_add_sub_of_isSymmTraceFree π hdot]
@@ -497,6 +502,12 @@ noncomputable def unitDevWitness3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then (1 / 2 : ℝ)
     else if i = 1 ∧ j = 1 then (-1 / 2 : ℝ) else 0
+
+theorem unitDevWitness3_def :
+    unitDevWitness3 =
+      Matrix.of fun i j : Fin 3 ↦
+        if (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then (1 / 2 : ℝ)
+        else if i = 1 ∧ j = 1 then (-1 / 2 : ℝ) else 0 := by rfl
 
 private lemma isSymmTraceFree_unitDevWitness3 : IsSymmTraceFree unitDevWitness3 := by
   refine ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [unitDevWitness3], ?_⟩
@@ -556,14 +567,18 @@ theorem exists_quasistaticNonAssoc_not_associated_fin_three :
         inner_sub_left, real_inner_self_eq_norm_sq, frobenius_norm_sq_unitDevWitness3]
       have hcs := real_inner_le_norm E unitDevWitness3
       rw [frobenius_norm_unitDevWitness3, mul_one] at hcs; linarith
-    exact ⟨⟨by rw [hstrain]; simp only [σ, add_zero], isSymmTraceFree_zero⟩,
+    have hy_diff : DifferentiableAt ℝ y x :=
+      differentiableAt_id.add (Matrix.toEuclideanCLM (𝕜 := ℝ) unitDevWitness3).differentiableAt
+    have hσ_diff : ∀ i j, DifferentiableAt ℝ (fun z ↦ σ z i j) x := fun i j ↦
+      differentiableAt_const _
+    exact ⟨hy_diff, hσ_diff, ⟨by rw [hstrain]; simp only [σ, add_zero], isSymmTraceFree_zero⟩,
       isSymmTraceFree_unitDevWitness3, hC.symm, hdiv, hσ_mem, hslice_norm⟩
   · let ξ : Matrix (Fin 3) (Fin 3) ℝ := (1 : ℝ) • 1 + (2 : ℝ) • unitDevWitness3
     have hξ_mem : ξ ∈ pressureElasticDomain (Set.Icc (0 : ℝ) 2) K_slice := by
       refine mem_pressureElasticDomain_iff.mpr ⟨1, ⟨by norm_num, by norm_num⟩,
         (2 : ℝ) • unitDevWitness3, ⟨isSymmTraceFree_unitDevWitness3.smul 2, ?_⟩, rfl⟩
       rw [norm_smul, Real.norm_of_nonneg (by norm_num), frobenius_norm_unitDevWitness3]; norm_num
-    have hle := (hassoc 0 (mem_univ 0)).2.2.2.2.2 ξ hξ_mem
+    have hle := (hassoc 0 (mem_univ 0)).2.2.2.2.2.2.2 ξ hξ_mem
     have hcalc : ⟪ξ - σ 0, σ 0⟫_ℝ = 1 := by
       dsimp only [ξ, σ]
       rw [frobenius_inner_smul_one_add_sub_of_isSymmTraceFree 1 isSymmTraceFree_unitDevWitness3,
@@ -608,7 +623,7 @@ noncomputable def freeEnergy (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_p : Matri
 theorem freeEnergy_def (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_p : Matrix ι ι ℝ) (p : ℝ) :
     freeEnergy K μ β ρ ε ε_p p =
       (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε - ε_p‖ ^ 2 +
-        ρ ε.trace * p + (β / 2) * ‖ε_p‖ ^ 2 := rfl
+        ρ ε.trace * p + (β / 2) * ‖ε_p‖ ^ 2 := by rfl
 
 /-- Joint continuity of `freeEnergy` whenever the yield profile `ρ` is continuous. -/
 theorem continuous_freeEnergy (K μ β : ℝ) {ρ : ℝ → ℝ} (hρ : Continuous ρ) :
@@ -633,7 +648,7 @@ noncomputable def stressTensor (K μ : ℝ) (ρ : ℝ → ℝ) (ε ε_p : Matrix
 theorem stressTensor_def (K μ : ℝ) (ρ : ℝ → ℝ) (ε ε_p : Matrix ι ι ℝ) (p : ℝ) :
     stressTensor K μ ρ ε ε_p p =
       (K * ε.trace + deriv ρ ε.trace * p) • (1 : Matrix ι ι ℝ) +
-        (2 * μ) • (Elasticity.deviatoric ε - ε_p) := rfl
+        (2 * μ) • (Elasticity.deviatoric ε - ε_p) := by rfl
 
 /-- The deviatoric part of `stressTensor` is `(2 * μ) • (deviatoric ε - ε_p)`. -/
 theorem deviatoric_stressTensor [Nonempty ι] (K μ : ℝ) (ρ : ℝ → ℝ) {ε ε_p : Matrix ι ι ℝ}
@@ -745,7 +760,7 @@ theorem consolidationFreeEnergy_def (K μ β : ℝ) (ρ : ℝ → ℝ) (ε ε_p 
     (θ_p p : ℝ) :
     consolidationFreeEnergy K μ β ρ ε ε_p θ_p p =
       (K / 2) * (ε.trace - θ_p) ^ 2 + μ * ‖Elasticity.deviatoric ε - ε_p‖ ^ 2 +
-        ρ θ_p * p + (β / 2) * ‖ε_p‖ ^ 2 := rfl
+        ρ θ_p * p + (β / 2) * ‖ε_p‖ ^ 2 := by rfl
 
 /-- Alternative free energy decoupling the `ρ(tr ε)` factor into the dissipation potential. -/
 noncomputable def altFreeEnergy (K μ β : ℝ) (ε ε_p : Matrix ι ι ℝ) (p : ℝ) : ℝ :=
@@ -755,7 +770,7 @@ noncomputable def altFreeEnergy (K μ β : ℝ) (ε ε_p : Matrix ι ι ℝ) (p 
 theorem altFreeEnergy_def (K μ β : ℝ) (ε ε_p : Matrix ι ι ℝ) (p : ℝ) :
     altFreeEnergy K μ β ε ε_p p =
       (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε - ε_p‖ ^ 2 +
-        p + (β / 2) * ‖ε_p‖ ^ 2 := rfl
+        p + (β / 2) * ‖ε_p‖ ^ 2 := by rfl
 
 end FreeEnergy
 
@@ -769,7 +784,7 @@ noncomputable def dissipationPotential (ε_p_dot : Matrix ι ι ℝ) (p_dot : �
 
 theorem dissipationPotential_def (ε_p_dot : Matrix ι ι ℝ) (p_dot : ℝ) :
     dissipationPotential ε_p_dot p_dot = by
-      classical exact if ‖ε_p_dot‖ ≤ p_dot then (0 : EReal) else ⊤ := rfl
+      classical exact if ‖ε_p_dot‖ ≤ p_dot then (0 : EReal) else ⊤ := by rfl
 
 @[simp]
 theorem dissipationPotential_of_le {ε_p_dot : Matrix ι ι ℝ} {p_dot : ℝ}
@@ -852,7 +867,7 @@ noncomputable def altDissipationPotential (ρ : ℝ → ℝ) (ε ε_p_dot : Matr
 
 theorem altDissipationPotential_def (ρ : ℝ → ℝ) (ε ε_p_dot : Matrix ι ι ℝ) (p_dot : ℝ) :
     altDissipationPotential ρ ε ε_p_dot p_dot =
-      (ρ ε.trace : EReal) * dissipationPotential ε_p_dot p_dot := rfl
+      (ρ ε.trace : EReal) * dissipationPotential ε_p_dot p_dot := by rfl
 
 /-- Positive homogeneity of `altDissipationPotential` for `c ≥ 0`. -/
 theorem altDissipationPotential_smul {ρ : ℝ → ℝ} {ε : Matrix ι ι ℝ} {c : ℝ}

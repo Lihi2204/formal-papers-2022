@@ -24,7 +24,7 @@ $m \ge 2$, establishing the exact off-diagonal Ramsey formula
 $$R(T, 2 K_m) = (n - 1)(m - 1) + 2$$
 and confirming the conjecture of Sudarsana, Adiwijaya, and Musdalifah (2010), formalizing
 Section 1 (Theorem 1.1 and Theorem 1.2) and Section 2.1 of Sinan Hu and Yuejian Peng,
-*The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs* (`arXiv:2201.04884v2`).
+*The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs* (`arXiv:2201.04884v1`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Section 1 (Theorem 1.1 and Theorem 1.2) and Section 2.1 of Sinan Hu and Yuejian 
 
 ## Source correspondence
 
-Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v2`):
+Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v1`):
 - Theorem 1.1 (`\label{Burr}`, lines 131–136): recalled from
   `PaperLib.Combinatorics.Ramsey.BurrGoodness` as
   `burr_le_edgeRamseyNumber₂` and `IsRamseyGood`.

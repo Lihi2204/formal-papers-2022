@@ -49,27 +49,42 @@ section StructuredLinearAlgebra
 
 /-- Diagonal matrix structure $\mathcal{D}$ (`fig:structla`, `main.tex:185`): all off-diagonal
 entries vanish. -/
-public def IsDiagonal {ι : Type*} (A : Matrix ι ι ℝ) : Prop :=
+@[expose] public def IsDiagonal {ι : Type*} (A : Matrix ι ι ℝ) : Prop :=
   ∀ i j, i ≠ j → A i j = 0
+
+public theorem isDiagonal_iff {ι : Type*} (A : Matrix ι ι ℝ) :
+    IsDiagonal A ↔ ∀ i j, i ≠ j → A i j = 0 := by rfl
 
 /-- Row-matrix structure $\mathcal{R}_r$ (`fig:structla`, `main.tex:186`): non-zeros occur only in
 row `r`. -/
-public def IsRowOnly {ι κ : Type*} (r : ι) (A : Matrix ι κ ℝ) : Prop :=
+@[expose] public def IsRowOnly {ι κ : Type*} (r : ι) (A : Matrix ι κ ℝ) : Prop :=
   ∀ i j, i ≠ r → A i j = 0
+
+public theorem isRowOnly_iff {ι κ : Type*} (r : ι) (A : Matrix ι κ ℝ) :
+    IsRowOnly r A ↔ ∀ i j, i ≠ r → A i j = 0 := by rfl
 
 /-- Column-matrix structure $\mathcal{C}_c$ (`fig:structla`, `main.tex:187`): non-zeros occur only
 in column `c`. -/
-public def IsColOnly {ι κ : Type*} (c : κ) (A : Matrix ι κ ℝ) : Prop :=
+@[expose] public def IsColOnly {ι κ : Type*} (c : κ) (A : Matrix ι κ ℝ) : Prop :=
   ∀ i j, j ≠ c → A i j = 0
+
+public theorem isColOnly_iff {ι κ : Type*} (c : κ) (A : Matrix ι κ ℝ) :
+    IsColOnly c A ↔ ∀ i j, j ≠ c → A i j = 0 := by rfl
 
 /-- Single-entry matrix structure $\mathcal{H}_{r,c}$ (`fig:structla`, `main.tex:188`): non-zeros
 occur only at position `(r, c)`. -/
-public def IsSingleEntry {ι κ : Type*} (r : ι) (c : κ) (A : Matrix ι κ ℝ) : Prop :=
+@[expose] public def IsSingleEntry {ι κ : Type*} (r : ι) (c : κ) (A : Matrix ι κ ℝ) : Prop :=
   ∀ i j, (i ≠ r ∨ j ≠ c) → A i j = 0
 
+public theorem isSingleEntry_iff {ι κ : Type*} (r : ι) (c : κ) (A : Matrix ι κ ℝ) :
+    IsSingleEntry r c A ↔ ∀ i j, (i ≠ r ∨ j ≠ c) → A i j = 0 := by rfl
+
 /-- All-zeros matrix structure $\mathcal{Z}$ (`fig:structla`, `main.tex:189`). -/
-public def IsZeroMatrix {ι κ : Type*} (A : Matrix ι κ ℝ) : Prop :=
+@[expose] public def IsZeroMatrix {ι κ : Type*} (A : Matrix ι κ ℝ) : Prop :=
   A = 0
+
+public theorem isZeroMatrix_iff {ι κ : Type*} (A : Matrix ι κ ℝ) :
+    IsZeroMatrix A ↔ A = 0 := by rfl
 
 /-- Figure 2 Rule 1 (`main.tex:194-196`): for a column-only matrix `e : C_n`, `e * eᵀ` is
 symmetric (`S`) and equals the outer product of column `n` with itself. -/
@@ -242,20 +257,38 @@ section PolyRegressionDegree2
 
 /-- Augmented feature vector `x = f ⊕ vec(f ⊗ f)` for polynomial regression degree-2
 (`main.tex:313`). -/
-public def polyReg2Feature {n : ℕ} (f : Fin n → ℝ) : Fin n ⊕ (Fin n × Fin n) → ℝ :=
+@[expose] public def polyReg2Feature {n : ℕ} (f : Fin n → ℝ) : Fin n ⊕ (Fin n × Fin n) → ℝ :=
   Sum.elim f (fun p ↦ f p.1 * f p.2)
 
+@[simp]
+public theorem polyReg2Feature_inl {n : ℕ} (f : Fin n → ℝ) (i : Fin n) :
+    polyReg2Feature f (Sum.inl i) = f i := by rfl
+
+@[simp]
+public theorem polyReg2Feature_inr {n : ℕ} (f : Fin n → ℝ) (p : Fin n × Fin n) :
+    polyReg2Feature f (Sum.inr p) = f p.1 * f p.2 := by rfl
+
 /-- Degree-2 interaction block `M1 = f ⊗ f` (`main.tex:345`). -/
-public def polyReg2M1 {n : ℕ} (f : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] public def polyReg2M1 {n : ℕ} (f : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ f i * f j
 
+public theorem polyReg2M1_apply {n : ℕ} (f : Fin n → ℝ) (i j : Fin n) :
+    polyReg2M1 f i j = f i * f j := by rfl
+
 /-- Degree-3 interaction block `M2 = f ⊗ vec(f ⊗ f)` (`main.tex:346`). -/
-public def polyReg2M2 {n : ℕ} (f : Fin n → ℝ) : Matrix (Fin n) (Fin n × Fin n) ℝ :=
+@[expose] public def polyReg2M2 {n : ℕ} (f : Fin n → ℝ) : Matrix (Fin n) (Fin n × Fin n) ℝ :=
   Matrix.of fun i p ↦ f i * (f p.1 * f p.2)
 
+public theorem polyReg2M2_apply {n : ℕ} (f : Fin n → ℝ) (i : Fin n) (p : Fin n × Fin n) :
+    polyReg2M2 f i p = f i * (f p.1 * f p.2) := by rfl
+
 /-- Degree-4 interaction block `M3 = vec(f ⊗ f) ⊗ vec(f ⊗ f)` (`main.tex:347`). -/
-public def polyReg2M3 {n : ℕ} (f : Fin n → ℝ) : Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
+@[expose] public def polyReg2M3 {n : ℕ} (f : Fin n → ℝ) :
+    Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   Matrix.of fun p q ↦ (f p.1 * f p.2) * (f q.1 * f q.2)
+
+public theorem polyReg2M3_apply {n : ℕ} (f : Fin n → ℝ) (p q : Fin n × Fin n) :
+    polyReg2M3 f p q = (f p.1 * f p.2) * (f q.1 * f q.2) := by rfl
 
 /-- Section 3 covariance decomposition (`main.tex:321-349`): the covariance matrix
 `Σ(x) = x ⊗ x` equals the `2 × 2` block matrix with blocks `M1, M2, M2ᵀ, M3`, justifying the
@@ -299,7 +332,7 @@ end PolyRegressionDegree2
 section MatrixStructureSolutions
 
 /-- Flatten a matrix `A : Matrix ι κ ℝ` into a 2-way tensor `ι × κ → ℝ`. -/
-public def matrixToTensor {ι κ : Type*} (A : Matrix ι κ ℝ) : ι × κ → ℝ :=
+@[expose] public def matrixToTensor {ι κ : Type*} (A : Matrix ι κ ℝ) : ι × κ → ℝ :=
   fun p ↦ A p.1 p.2
 
 public theorem matrixToTensor_apply {ι κ : Type*} (A : Matrix ι κ ℝ) (i : ι) (j : κ) :
@@ -626,6 +659,54 @@ public theorem identicalRowMatrixSolution_projImpl {m n : ℕ} [NeZero m]
         by_cases hdiag : (i, j) = (i', j')
         · simp only [hi, hq, hdiag, hcond, ↓reduceIte, sub_self]
         · simp only [hq, hdiag, hcond, ↓reduceIte, sub_self]
+
+/-- Verification that `projImpl (zeroMatrixSolution hA)` gives `T_U = 0` and `T_R = 0`. -/
+public theorem zeroMatrixSolution_projImpl {m n : ℕ}
+    {A : Matrix (Fin m) (Fin n) ℝ} (hA : IsZeroMatrix A) :
+    (projImpl (zeroMatrixSolution hA)).U = 0 ∧
+    (projImpl (zeroMatrixSolution hA)).R = 0 := by
+  constructor
+  · ext p
+    simp [projImpl_U, zeroMatrixSolution, diagZeroRedSolution]
+  · ext p q
+    simp [projImpl_R, zeroMatrixSolution, diagZeroRedSolution]
+
+/-- Verification that `projImpl (generalMatrixSolution A)` gives `T_U = 1` and `T_R = 0`. -/
+public theorem generalMatrixSolution_projImpl {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
+    (∀ (i : Fin m) (j : Fin n),
+      (projImpl (generalMatrixSolution A)).U (i, j) = 1) ∧
+    (projImpl (generalMatrixSolution A)).R = 0 := by
+  constructor
+  · intro i j
+    simp [projImpl_U, generalMatrixSolution, diagZeroRedSolution]
+  · ext p q
+    simp [projImpl_R, generalMatrixSolution, diagZeroRedSolution]
+
+/-- Verification that `projImpl (singleEntryMatrixSolution hA)` gives
+`T_U(i, j) = (i = r ∧ j = c)` and `T_R = 0`. -/
+public theorem singleEntryMatrixSolution_projImpl {m n : ℕ} {r : Fin m} {c : Fin n}
+    {A : Matrix (Fin m) (Fin n) ℝ} (hA : IsSingleEntry r c A) :
+    (∀ (i : Fin m) (j : Fin n),
+      (projImpl (singleEntryMatrixSolution hA)).U (i, j) = if i = r ∧ j = c then 1 else 0) ∧
+    (projImpl (singleEntryMatrixSolution hA)).R = 0 := by
+  constructor
+  · intro i j
+    simp [projImpl_U, singleEntryMatrixSolution, diagZeroRedSolution]
+  · ext p q
+    simp [projImpl_R, singleEntryMatrixSolution, diagZeroRedSolution]
+
+/-- Verification that `projImpl (colOnlyMatrixSolution hA)` gives `T_U(i, j) = (j = c)` and
+`T_R = 0`. -/
+public theorem colOnlyMatrixSolution_projImpl {m n : ℕ} {c : Fin n}
+    {A : Matrix (Fin m) (Fin n) ℝ} (hA : IsColOnly c A) :
+    (∀ (i : Fin m) (j : Fin n),
+      (projImpl (colOnlyMatrixSolution hA)).U (i, j) = if j = c then 1 else 0) ∧
+    (projImpl (colOnlyMatrixSolution hA)).R = 0 := by
+  constructor
+  · intro i j
+    simp [projImpl_U, colOnlyMatrixSolution, diagZeroRedSolution]
+  · ext p q
+    simp [projImpl_R, colOnlyMatrixSolution, diagZeroRedSolution]
 
 end MatrixStructureSolutions
 

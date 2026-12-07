@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Sadeghi, Sebastian Banert, Pontus
    Giselsson, "Incorporating History and Deviations in Forward--Backward Splitting",
-   arXiv:2208.05498 (v1), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
+   arXiv:2208.05498 (v2), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 This module formalizes under standard Lean axioms the parametric family of relaxation sequences
 `lam n = f n * lam₀` used in the special-case forward--backward splitting algorithms of Sadeghi,
 Banert, and Giselsson (*Incorporating History and Deviations in Forward--Backward Splitting*,
-`arXiv:2208.05498v1`).
+`arXiv:2208.05498v2`).
 
 ## Main declarations
 
@@ -51,11 +51,11 @@ Banert, and Giselsson (*Incorporating History and Deviations in Forward--Backwar
 ## Source correspondence
 
 Corresponds to Section 5 (`\label{eq:lambda-bounds}`, and `\label{ex:lambda-sequence-examples}`) of
-`ms_revision1.tex` (`arXiv:2208.05498v1`).
+`ms_revision1.tex` (`arXiv:2208.05498v2`).
 
 ## Formalization Notes
 
-In `\label{eq:lambda-bounds}` of `ms_revision1.tex` (`arXiv:2208.05498v1`), `=` is written between
+In `\label{eq:lambda-bounds}` of `ms_revision1.tex` (`arXiv:2208.05498v2`), `=` is written between
 `lam n + lam₀ - ε₁ / γ` and `(2 + n) * lam₀ - (n + 1) * (ε₁ / γ)`. For general concave
 non-decreasing `f` (witnessed by `erratum_lambda_bounds_eq_counterexample` both at `ε₁ = 0` for
 `f = 1` and across all `ε₁ : ℝ` for `f(x) = (1 + x) ^ (1 / 2)`), this holds with `≤` rather than

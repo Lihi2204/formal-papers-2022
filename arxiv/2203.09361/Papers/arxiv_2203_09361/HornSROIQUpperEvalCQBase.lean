@@ -33,10 +33,12 @@ namespace Papers.arxiv_2203_09361
   | .var v => if cq.exVars.contains v then none else some (envLookup env v)
 
 theorem termGroundValB_eq (cq : CQ) (env : List (ℕ × ℕ)) (t : Term) :
-    termGroundValB cq env t = termGroundVal cq (envLookup env) t := by
-  cases t with
-  | const c => rfl
-  | var v => simp [termGroundValB, termGroundVal_eq2]
+    termGroundValB cq env t = termGroundVal cq (envLookup env) t :=
+  (by
+    cases t with
+    | const c => rfl
+    | var v => simp [termGroundValB, termGroundVal_eq2] :
+    termGroundValB cq env t = termGroundVal cq (envLookup env) t)
 
 /-- List of all term occurrences in a CQ (length `≤ 2 * cq.atoms.length`). -/
 @[expose] def cqTerms (cq : CQ) : List Term :=
@@ -894,21 +896,21 @@ theorem atomRoleNFAB_eq2 :
     ∀ (T : HornSROIQTBox) (nfaTbl : List RoleNFA) (a : CQAtom),
       (∀ (r : ℕ) (t₁ t₂ : Term), a = CQAtom.role r t₁ t₂ → False) →
         atomRoleNFAB T nfaTbl a = singleRoleNFA 0 :=
-  atomRoleNFAB.eq_2
+  fun T => atomRoleNFAB.eq_2 T
 
 theorem edgeDnAtomB_eq2 :
     ∀ (T : HornSROIQTBox) (P N parCode termCode h2Code i j : ℕ) (terms : List Term)
       (a : CQAtom) (k : ℕ),
       (∀ (r : ℕ) (t₁ t₂ : Term), a = CQAtom.role r t₁ t₂ → False) →
         edgeDnAtomB T P N parCode termCode h2Code i j terms a k = false :=
-  edgeDnAtomB.eq_2
+  fun T => edgeDnAtomB.eq_2 T
 
 theorem edgeUpAtomB_eq2 :
     ∀ (T : HornSROIQTBox) (P N parCode termCode h1Code i j : ℕ) (terms : List Term)
       (a : CQAtom) (k : ℕ),
       (∀ (r : ℕ) (t₁ t₂ : Term), a = CQAtom.role r t₁ t₂ → False) →
         edgeUpAtomB T P N parCode termCode h1Code i j terms a k = false :=
-  edgeUpAtomB.eq_2
+  fun T => edgeUpAtomB.eq_2 T
 
 theorem atomRoleNFAB_eq1 (T : HornSROIQTBox) (nfaTbl : List RoleNFA) (r : ℕ) (t₁ t₂ : Term) :
     atomRoleNFAB T nfaTbl (CQAtom.role r t₁ t₂) =
@@ -1082,7 +1084,7 @@ theorem evalUCQB_def (T : HornSROIQTBox) (T' : HornALCHOIQTBox) (nfaTbl : List R
     evalUCQB T T' nfaTbl s OList P invTbl st roots reach uq env = (
   satGetBot st || uq.any fun cq =>
     evalCQB T T' nfaTbl s OList P invTbl st roots reach cq env
-) := rfl
+  ) := rfl
 
 theorem termGroundValB_eq1 (cq : CQ) (env : List (ℕ × ℕ)) (c : ℕ) :
     termGroundValB cq env (Term.const c) = some c := rfl

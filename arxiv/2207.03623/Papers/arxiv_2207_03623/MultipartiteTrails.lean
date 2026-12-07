@@ -31,14 +31,14 @@ multigraphs with complete multipartite transition graphs.
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2207.03623v1`), Section 3:
+Source: `main.tex` (`arXiv:2207.03623v2`), Section 3:
 
 *  (lines 695–736): `merge_closedDynamicHTrails_of_completeKPartite`,
   `hasClosedEulerDynamicHTrail_iff_matching_of_completeKPartite`.
 
 ## Formalization Notes
 
-In Section 3 (, `main.tex` lines 695--697, `arXiv:2207.03623v1`), the hypothesis
+In Section 3 (, `main.tex` lines 695--697, `arXiv:2207.03623v2`), the hypothesis
 `k_u ∈ ℕ \ {1}` permits `k_u = 0` when `0 ∈ ℕ` (despite "positive integer" in Section 2 line
 105). On connected `K₁` (`k1Graph` in `Counterexamples.lean`,
 `k1Graph_zeroPartite_matching_without_trail`), `G_0` is empty `0`-partite and `M = ⊥` satisfies

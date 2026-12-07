@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: U. U. Jamilov, "A family of non-Volterra
    quadratic operators corresponding to permutations", arXiv:2210.05107,
-   https://arxiv.org/abs/2210.05107v1, DOI: https://doi.org/10.46298/cm.10135. Original paper
+   https://arxiv.org/abs/2210.05107v2, DOI: https://doi.org/10.46298/cm.10135. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_04804.ExamplesLinear
 /-!
 # Nonlinear Linearization Examples, Intended-Domain Instantiations, and Counterexamples
 
-Completes the formalization of Example 1 (`\label{example: main theo discrete}`, `main.tex:951-974`)
+Completes the formalization of Example 1 (`main.tex:951-974`)
 and Example 2 (`main.tex:1542-1568`) of Backes, Dragičević, and Zhang (`arXiv:2210.04804v1`) by
 instantiating Theorems 1–6 on concrete planar nonautonomous polynomial systems, proving the
 continuous-time exponential-dichotomy comparison of Example 2, and establishing compiling
@@ -46,9 +46,8 @@ standard metric ceiling `α₁ ≤ 1`.
 
 ## Formalization Notes
 
-* Theorems 2 (`\label{t1}`, `main.tex:662-690`), 4 (`\label{theo: diff+holder linearization}`,
-  `main.tex:980-995`), and 6 (`\label{theo: diff+holder linearization continuous}`,
-  `main.tex:1572-1588`) state `0 < α₁ < min((ln a_{k+1} - ln b_k) / ln b_r,
+* Theorems 2 (`main.tex:662-690`), 4 (`main.tex:980-995`), and 6
+  (`main.tex:1572-1588`) state `0 < α₁ < min((ln a_{k+1} - ln b_k) / ln b_r,
   (ln a_{k+1} - ln b_k) / ln(a_1⁻¹))` without recording `α₁ ≤ 1` (present as `α₁ ∈ (0, 1]` in the
   cited lemma `[DZZ20, Lemma 4]`). In Examples 1 and 2 (`a_1 = b_1 = 1/2`, `a_2 = b_2 = 2`), the
   formula upper bound equals `2`, so `α₁ = 3/2` satisfies the stated strict inequality while no
@@ -57,7 +56,7 @@ standard metric ceiling `α₁ ≤ 1`.
   `counterexample_theorem6_alpha1_gt_one`).
 * In Examples 1 (`main.tex:973`) and 2 (`main.tex:1567-1568`), non-existence of a nonuniform strong
   exponential dichotomy holds under the standard Barreira–Pesin condition `ε < λ` (omitted in
-  Definition 2 `\label{ED-1}`, `main.tex:195-214`), whereas unconstrained `ε ≥ λ` admits the
+  Definition 2, Eqs. (2.5)–(2.6), `main.tex:195-214`), whereas unconstrained `ε ≥ λ` admits the
   degenerate witness `P = 0, K = a = λ = 1, ε = 2`.
 -/
 
@@ -213,7 +212,7 @@ theorem exampleDyadic_holder_diff_linearization :
   refine ⟨h, L_hol, ϱ, ρ, hL_hol, hϱ_pos, hϱ_lt, hρ, hconj, fun n x y hx hy ↦ ?_⟩
   simpa [S] using hhol n x y (by simpa [S] using hx) (by simpa [S] using hy)
 
-/-- Example 1 (`\label{example: main theo discrete}`, `main.tex:971-974`): Theorem 3 applies to
+/-- Example 1 (`main.tex:971-974`): Theorem 3 applies to
 `exampleDiscreteOp` and `exampleDiscretePerturbation c` for sufficiently small `c > 0`. -/
 theorem exampleDiscrete_c1_linearization :
     ∃ c₀ > 0, ∀ {c : ℝ}, 0 < c → c ≤ c₀ →
@@ -504,7 +503,7 @@ end ContinuousExpDichotomyComparison
 
 section AlphaOneGtOneCounterexamples
 
-/-- Counterexample to the unconstrained `α₁` range of Theorem 2 (`\label{t1}`, `main.tex:662-690`):
+/-- Counterexample to the unconstrained `α₁` range of Theorem 2 (`main.tex:662-690`):
 on `ℝ²`, `B := dyadicBlockOp exampleDiscreteOp` with Euclidean norms satisfies all hypotheses of
 Theorem 2 and `0 < 3 / 2 < spectralHolderBound = 2`, yet no sequence of homeomorphisms `h_n` can be
 locally `(3 / 2)`-Hölder on any closed ball of positive radius `ρ`. -/
@@ -557,7 +556,7 @@ theorem counterexample_theorem2_alpha1_gt_one :
     simpa using hhol 0 x y hx' hy'
 
 /-- Counterexample to the unconstrained `α₁` range of Theorem 4
-(`\label{theo: diff+holder linearization}`, `main.tex:980-995`) on Example 1 at `α₁ = 3 / 2`. -/
+(`main.tex:980-995`) on Example 1 at `α₁ = 3 / 2`. -/
 theorem counterexample_theorem4_alpha1_gt_one :
     HasNonunifStrongPolyDichotomyWith exampleDiscreteOp (fun _ ↦ exampleProj) 1 1 1 0 ∧
       IsSpectralBandFamily 2 1 exampleBandEndpoint exampleBandEndpoint ∧
@@ -589,7 +588,7 @@ theorem counterexample_theorem4_alpha1_gt_one :
       simpa using hhol 1 x y (by simpa using hx) (by simpa using hy)⟩
 
 /-- Counterexample to the unconstrained `α₁` range of Theorem 6
-(`\label{theo: diff+holder linearization continuous}`, `main.tex:1572-1588`) on Example 2 at
+(`main.tex:1572-1588`) on Example 2 at
 `α₁ = 3 / 2`. -/
 theorem counterexample_theorem6_alpha1_gt_one :
     ContinuousOn exampleContGen (Ici 1) ∧

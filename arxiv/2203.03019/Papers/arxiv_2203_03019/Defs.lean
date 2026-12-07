@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamid Reza Daneshpajouh, "A counterexample
-   to a conjecture on the chromatic number of r-stable Kneser hypergraphs", arXiv:2203.03019 (v1),
+   to a conjecture on the chromatic number of r-stable Kneser hypergraphs", arXiv:2203.03019 (v2),
    https://arxiv.org/abs/2203.03019. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.Hypergraph.ZieglerKneser
 
 This module formalizes the conjecture statements, closing remark, and counterexample hypergraph
 families from Hamid Reza Daneshpajouh, *A counterexample to a conjecture on the chromatic number of
-$r$-stable Kneser hypergraphs* (`arXiv:2203.03019v1`), stated on the canonical shared carriers
+$r$-stable Kneser hypergraphs* (`arXiv:2203.03019v2`), stated on the canonical shared carriers
 `Hypergraph (Fin n)`, `Hypergraph.completeUniform`, `Hypergraph.sStableSub`,
 `Hypergraph.almostSStableSub`, `Hypergraph.kneserHypergraph`, `Hypergraph.colorabilityDefect`,
 `Hypergraph.chromaticNumber`, and `Hypergraph.chromaticNum`.
@@ -67,7 +67,7 @@ Working on `Fin n` (the `0`-indexed ground set `{0, ..., n - 1}` corresponding t
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2203.03019v1`):
+- `main.tex` (`arXiv:2203.03019v2`):
   - Abstract unnumbered conjecture (lines 91–94) and Section 1 Conjecture
     (lines 124–129): `FrickStableKneserBound`, `FrickStableKneserConjecture`,
     `frickStableKneserConjecture_iff_forall_hypergraph`,
@@ -278,7 +278,7 @@ theorem FrickStableKneserBound.daneshpajouhAlmostStableBound {n r : ℕ} {G : Hy
   h.trans (chromaticNumber_kneserHypergraph_mono
     (sStableSub_isSubhypergraph_almostSStableSub G r).2)
 
-/-- **Daneshpajouh's almost-`r`-stable Kneser conjecture (`arXiv:2203.03019v1`)**: for all
+/-- **Daneshpajouh's almost-`r`-stable Kneser conjecture (`arXiv:2203.03019v2`)**: for all
 `n, r : ℕ` with `2 ≤ r`, `Hypergraph.AlmostStableKneserConjectureAt n r r` holds. -/
 def DaneshpajouhAlmostStableConjecture : Prop :=
   ∀ n r : ℕ, 2 ≤ r → Hypergraph.AlmostStableKneserConjectureAt n r r

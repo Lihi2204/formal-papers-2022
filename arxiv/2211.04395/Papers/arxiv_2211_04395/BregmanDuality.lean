@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anand Rangarajan, Pan He, Jaemoon Lee,
    Tania Banerjee, Sanjay Ranka, "Expressing linear equality constraints in feedforward neural
-   networks", arXiv:2211.04395 (v1), https://arxiv.org/abs/2211.04395. Original paper copyright
+   networks", arXiv:2211.04395 (v2), https://arxiv.org/abs/2211.04395. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 # Difference of Bregman Divergences Lagrangian and Dual Minimization
 
 This module formalizes the core saddle-point Lagrangian and dual minimization theory of
-`arXiv:2211.04395v1` (Section 2 and Section 3.3):
+`arXiv:2211.04395v2` (Section 2 and Section 3.3):
 
 1. **Single-layer constraint-satisfaction dual objective**:
    `linearPredictor W A x lam = Wᵀ *ᵥ x + Aᵀ *ᵥ lam` and `singleLayerLoss φ W A x y lam`,
@@ -61,7 +61,7 @@ are formalized in `Papers.arxiv_2211_04395.ConstraintOptimality`.
 
 ## Source correspondence
 
-- `arXiv:2211.04395v1`, Section 2 & Section 3.3:
+- `arXiv:2211.04395v2`, Section 2 & Section 3.3:
   - Eq.  and stationarity: `linearPredictor`, `singleLayerLoss`,
     `hasGradientAt_singleLayerLoss_lam_eq_zero_iff`.
   - Eq. : `bregmanDiv_sub_bregmanDiv`,

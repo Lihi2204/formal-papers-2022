@@ -1,5 +1,7 @@
 # Formalization of *Evaluation of Computational Approaches of Short Weierstrass Elliptic Curves for Cryptography* (`arXiv:2208.01634`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes the mathematical definitions, cryptographic selection criteria, quadratic-twist theory, and Atkin–Morain complex multiplication (CM) existence theorem from Kunal Abhishek and E. George Dharma Prakash Raj, *"Evaluation of Computational Approaches of Short Weierstrass Elliptic Curves for Cryptography"* (`arXiv:2208.01634v1`, DOI: `10.2478/cait-2021-0045`).
 
 All formalized results live under `namespace Papers.arxiv_2208_01634` (re-exported by [`Papers/arxiv_2208_01634.lean`](Papers/arxiv_2208_01634/)) and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. Sections 3 (Tables 1–2), 4.1.2–4.2, and 5–7 of the paper are largely descriptive surveys of ECC standards, empirical benchmarks, and historical timelines; every formal mathematical definition, equation, criterion, and theorem in Sections 2, 3 (Table 3), and 4.1.1 (Equations (1)–(5), Definitions 1–6, Conditions C1–C3, Theorems 1–2, and Algorithm 1 Step 10) is formalized alongside concrete intended-domain witnesses (including a cryptographic-scale `L = 160` prime-field witness).

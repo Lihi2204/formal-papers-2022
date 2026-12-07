@@ -1,5 +1,7 @@
 # Mean-square consistency of the $f$-truncated $\mathrm{M}^2$-periodogram
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lucia Falconi, Augusto Ferrante, and Mattia Zorzi,
 *Mean-square consistency of the $f$-truncated $\mathrm{M}^2$-periodogram*
 (`arXiv:2208.11980`, 2022).
@@ -74,7 +76,7 @@ are repaired in the Lean 4 formalization:
 - **Title**: *Mean-square consistency of the $f$-truncated $\text{M}^2$-periodogram*
 - **Author(s)**: Lucia Falconi, Augusto Ferrante, Mattia Zorzi
 - **Copyright**: Copyright © 2022 Lucia Falconi, Augusto Ferrante, Mattia Zorzi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.11980 (`arXiv:2208.11980`); arXiv math.ST (2022)
+- **Source**: https://arxiv.org/abs/2208.11980 (`arXiv:2208.11980v1`); arXiv math.ST (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md`/`## Formalization Notes` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

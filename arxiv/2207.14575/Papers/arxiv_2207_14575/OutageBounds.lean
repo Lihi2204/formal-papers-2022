@@ -67,23 +67,23 @@ Optimization* (`arXiv:2207.14575v1`):
 ## Source correspondence
 
 * `FINAL_VERSION.tex` (`arXiv:2207.14575v1`):
-  * Section II.B (`\eqref{AllError}`, `\eqref{EveError}`, Proposition 1, Appendix A):
+  * Section II.B (`FINAL_VERSION.tex`, lines 225–256, eqs. (3)–(4), Proposition 1, Appendix A):
     `hasLaw_smallRandCascaded_apply`, `hasLaw_randCascaded_apply`,
     `hasLaw_stageTwo_randCascaded_apply`.
-  * Section III.A (`\eqref{AO_method1}`, Proposition 2, Appendix B):
+  * Section III.A (`FINAL_VERSION.tex`, lines 307–340, eqs. (8)–(9), Proposition 2, Appendix B):
     `secrecyOutage_le_subset_union`, `measureReal_secrecyOutage_le_add`,
     `measureReal_secrecyOutage_le_of_bounds`, `hasLaw_proj_iid_cscg`,
     `hasLaw_proj_randCascaded_exact`, `hasLaw_proj_randCascaded_single_antenna`.
-  * Section III.A (Propositions 3–5, `\eqref{outE}`, `\eqref{outB}`, `\eqref{max_location}`,
+  * Section III.A (`FINAL_VERSION.tex`, lines 343–394, Propositions 3–5, eqs. (12)–(14),
     Appendices C–E): `losAlignedBeamformer`, `losAlignedPhase`, `norm_proj_detCascaded_le`,
     `norm_proj_detCascaded_losAligned`, `measureReal_eve_outage_le`,
     `measureReal_bob_outage_losAligned_le`, `rate_constraints_iff_logb`.
 
 ## Formalization Notes
 
-* Equation (9) (`FINAL_VERSION.tex`, Section III-A, `\label{AO_method1}` / `\label{out}`,
-  lines 311–314) asserts that $\Pr\{C_E \ge R_E\} \le p_{\mathrm{out}}$ and
-  $\Pr\{C_B \le R_B\} \le p_{\mathrm{out}}$ imply $\Pr\{R_s \le R_B - R_E\} \le p_{\mathrm{out}}$;
+* Equation (9) (`FINAL_VERSION.tex`, Section III-A, lines 311–314) asserts that
+  $\Pr\{C_E \ge R_E\} \le p_{\mathrm{out}}$ and $\Pr\{C_B \le R_B\} \le p_{\mathrm{out}}$ imply
+  $\Pr\{R_s \le R_B - R_E\} \le p_{\mathrm{out}}$;
   because the two failure events can be disjoint, their union probability can reach
   $\min(1, 2 p_{\mathrm{out}}) > p_{\mathrm{out}}$ for every $p_{\mathrm{out}} \in (0, 1)$
   (`erratum_decoupled_outage_union_bound`), whereas choosing $p_E + p_B \le p_{\mathrm{out}}$
@@ -112,12 +112,16 @@ Optimization* (`arXiv:2207.14575v1`):
 * Proposition 4 (`FINAL_VERSION.tex`, Section III-A, eq. (13), lines 362–375;
   Appendix D, lines 833–868) omits the LoS-alignment restriction on
   $(\mathbf{f}, \boldsymbol{\phi})$ in eq. (13); when $\mathbf{f} \perp \boldsymbol{\alpha}_A
-  (\varphi_{AI})$ ($N_t \ge 2$), the deterministic LoS signal vanishes (`norm_proj_detCascaded_le`
-  is attained at `losAlignedBeamformer` and `losAlignedPhase` in
-  `norm_proj_detCascaded_losAligned` and `measureReal_bob_outage_losAligned_le`).
+  (\varphi_{AI})$ ($N_t \ge 2$), the deterministic LoS signal vanishes, whereas
+  `norm_proj_detCascaded_le` is attained at `losAlignedBeamformer` and `losAlignedPhase` in
+  `norm_proj_detCascaded_losAligned` and `measureReal_bob_outage_losAligned_le`.
+* Propositions 3 and 4 (`FINAL_VERSION.tex`, lines 351 and 370) misprint the entrywise variance of
+  $\widetilde{\mathbf{G}}_{AJ}^{\mathrm{small}}$ with a spurious factor $M$; the exact entrywise
+  law is $\mathcal{CN}\!\left(0, \frac{2\kappa}{(\kappa + 1)^2}\right)$
+  (`hasLaw_smallRandCascaded_apply`).
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory ProbabilityTheory Real Set TauCeti TauCeti.Probability
 open scoped BigOperators ComplexConjugate ComplexOrder ENNReal Matrix NNReal
@@ -258,7 +262,7 @@ end OutageDecoupling
 section CascadedGaussianLaws
 
 /-- Entrywise `1 × 1` proper complex Gaussian covariance matrix `v • 1` on `Fin 1`. -/
-def scalarCscgCov (v : ℝ) : Matrix (Fin 1) (Fin 1) ℂ :=
+@[expose] def scalarCscgCov (v : ℝ) : Matrix (Fin 1) (Fin 1) ℂ :=
   (v : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ)
 
 private lemma posSemidef_scalarCscgCov {v : ℝ} (hv : 0 ≤ v) :
@@ -992,11 +996,21 @@ noncomputable def losAlignedBeamformer (N_t : ℕ) (P : ℝ)
     (ω_I : EuclideanSpace ℝ (Fin 2)) : Fin N_t → ℂ :=
   (√(P / N_t) : ℂ) • ulaResponse N_t (cosAod 0 ω_I)
 
+/-- Definitional unfolding of `losAlignedBeamformer`. -/
+theorem losAlignedBeamformer_def (N_t : ℕ) (P : ℝ) (ω_I : EuclideanSpace ℝ (Fin 2)) :
+    losAlignedBeamformer N_t P ω_I = (√(P / N_t) : ℂ) • ulaResponse N_t (cosAod 0 ω_I) := by
+  rfl
+
 /-- LoS-aligned IRS phase shift vector `ϕ^* = diag(α_I(φ_{IJ})^*) α_I(θ_{AI})` (Appendix D,
 lines 857–858, with conjugation matching `cascadedChannel = diag(h_{IJ}^*) H_{AI}`). -/
 noncomputable def losAlignedPhase (M : ℕ)
     (ω_I ω_J : EuclideanSpace ℝ (Fin 2)) : Fin M → ℂ :=
   fun m ↦ star (losChannelIJ M ω_I ω_J m) * ulaResponse M (-cosAod 0 ω_I) m
+
+/-- Definitional unfolding of `losAlignedPhase`. -/
+theorem losAlignedPhase_def (M : ℕ) (ω_I ω_J : EuclideanSpace ℝ (Fin 2)) (m : Fin M) :
+    losAlignedPhase M ω_I ω_J m =
+      star (losChannelIJ M ω_I ω_J m) * ulaResponse M (-cosAod 0 ω_I) m := by rfl
 
 /-- Every entry of `losAlignedPhase` has unit modulus. -/
 @[simp]

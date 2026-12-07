@@ -1,5 +1,7 @@
 # Hu–Liu (`arXiv:2206.04844v1`): Exact $\ell_1$ Penalty for MPGCCs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Yukuan Hu and Xin Liu
 - **Title**: *The Exactness of the $\ell_1$ Penalty Function for a Class of Mathematical Programs with Generalized Complementarity Constraints*
 - **Source**: `L1EP-submit.tex` (`arXiv:2206.04844v1`, submitted 2022-06-09; published in *Fundamental Research* (2023), DOI `10.1016/j.fmre.2023.04.006`, as recorded in `.source/NOTICE`)

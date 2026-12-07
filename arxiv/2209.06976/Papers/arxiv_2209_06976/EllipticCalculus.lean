@@ -10,14 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_06976.Defs
 public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Basic
+public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.ImaginaryTransformExt
 
+import Papers.arxiv_2209_06976.Defs
+import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.Identities
+import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -916,5 +920,281 @@ theorem deriv2_jacobiCn_mul_jacobiDn_div_one_add_mul_jacobiCn_sq {k B : ℝ} (hk
         (B * jacobiCn k ξ ^ 2 + 1) ^ 3 :=
   deriv2_eq_of_hasDerivAt (hasDerivAt_jacobiCn_mul_jacobiDn_div_denom hk hB)
     (hasDerivAt_jacobiCn_mul_jacobiDn_div_denom' hk hB) ξ
+
+/-! ### Complex shift `Δ = K(k) + i K'(k) / 2` for `JacobiElliptic.complexSn` -/
+
+private lemma comp_modulus_sq_lt_one {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+    Real.sqrt (1 - k ^ 2) ^ 2 < 1 := by
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  rw [Real.sq_sqrt (by linarith)]
+  nlinarith [sq_pos_of_pos hk0]
+
+private lemma sqrt_one_sub_comp_sq {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+    Real.sqrt (1 - Real.sqrt (1 - k ^ 2) ^ 2) = k := by
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  rw [Real.sq_sqrt (by linarith), show 1 - (1 - k ^ 2) = k ^ 2 by ring, Real.sqrt_sq hk0.le]
+
+private lemma jacobiDn_comp_halfK' {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+    jacobiDn (Real.sqrt (1 - k ^ 2)) (legendreK (Real.sqrt (1 - k ^ 2)) / 2) =
+      Real.sqrt k := by
+  rw [Real.jacobiDn_legendreK_div_two (comp_modulus_sq_lt_one hk0 hk1),
+    sqrt_one_sub_comp_sq hk0 hk1]
+
+private lemma jacobiSn_comp_halfK' {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+    jacobiSn (Real.sqrt (1 - k ^ 2)) (legendreK (Real.sqrt (1 - k ^ 2)) / 2) =
+      1 / Real.sqrt (1 + k) := by
+  rw [Real.jacobiSn_legendreK_div_two (comp_modulus_sq_lt_one hk0 hk1),
+    sqrt_one_sub_comp_sq hk0 hk1]
+
+private lemma jacobiCn_comp_halfK' {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+    jacobiCn (Real.sqrt (1 - k ^ 2)) (legendreK (Real.sqrt (1 - k ^ 2)) / 2) =
+      Real.sqrt k / Real.sqrt (1 + k) := by
+  rw [Real.jacobiCn_legendreK_div_two (comp_modulus_sq_lt_one hk0 hk1),
+    sqrt_one_sub_comp_sq hk0 hk1, Real.sqrt_div hk0.le (1 + k)]
+
+private lemma complexDen_real_add_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
+    (ξ : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I
+    JacobiElliptic.complexDen k ((ξ : ℂ) + Δ) =
+      k * (1 - k) * (1 + (k / (1 - k)) * jacobiCn k ξ ^ 2) / jacobiDn k ξ ^ 2 := by
+  intro Δ
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have h1pk : 0 < 1 + k := by linarith
+  have hdn : jacobiDn k ξ ≠ 0 := (jacobiDn_pos hk2 ξ).ne'
+  have hdn_sq : jacobiDn k ξ ^ 2 = 1 - k ^ 2 + k ^ 2 * jacobiCn k ξ ^ 2 := by
+    have h1 := jacobiDn_sq hk2.le ξ
+    have h2 := jacobiSn_sq_eq k ξ
+    nlinarith
+  have hre : ((ξ : ℂ) + Δ).re = ξ + legendreK k := by
+    simp [Δ, Complex.add_re, Complex.mul_re]
+  have him : ((ξ : ℂ) + Δ).im = legendreK (Real.sqrt (1 - k ^ 2)) / 2 := by
+    simp [Δ, Complex.add_im, Complex.mul_im]
+  rw [JacobiElliptic.complexDen_def, hre, him,
+    JacobiElliptic.jacobiSn_add_quarterPeriod hk2 ξ,
+    jacobiSn_comp_halfK' hk0 hk1, jacobiCn_comp_halfK' hk0 hk1]
+  have hsk : Real.sqrt k ^ 2 = k := Real.sq_sqrt hk0.le
+  have hs1k : Real.sqrt (1 + k) ^ 2 = 1 + k := Real.sq_sqrt h1pk.le
+  have hs1k_ne : Real.sqrt (1 + k) ≠ 0 := (Real.sqrt_pos.mpr h1pk).ne'
+  field_simp [hdn, h1k.ne', h1pk.ne', hs1k_ne]
+  rw [hsk, hs1k, hdn_sq]
+  ring
+
+private lemma complexDen_real_sub_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
+    (ξ : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I
+    JacobiElliptic.complexDen k ((ξ : ℂ) - Δ) =
+      k * (1 - k) * (1 + (k / (1 - k)) * jacobiCn k ξ ^ 2) / jacobiDn k ξ ^ 2 := by
+  intro Δ
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have h1pk : 0 < 1 + k := by linarith
+  have hdn : jacobiDn k ξ ≠ 0 := (jacobiDn_pos hk2 ξ).ne'
+  have hdn_sq : jacobiDn k ξ ^ 2 = 1 - k ^ 2 + k ^ 2 * jacobiCn k ξ ^ 2 := by
+    have h1 := jacobiDn_sq hk2.le ξ
+    have h2 := jacobiSn_sq_eq k ξ
+    nlinarith
+  have hre : ((ξ : ℂ) - Δ).re = ξ - legendreK k := by
+    simp [Δ, Complex.sub_re, Complex.mul_re]
+  have him : ((ξ : ℂ) - Δ).im = -(legendreK (Real.sqrt (1 - k ^ 2)) / 2) := by
+    simp [Δ, Complex.sub_im, Complex.mul_im]
+  rw [JacobiElliptic.complexDen_def, hre, him, jacobiCn_neg, jacobiSn_neg, neg_sq,
+    JacobiElliptic.jacobiSn_sub_quarterPeriod hk2 ξ,
+    jacobiSn_comp_halfK' hk0 hk1, jacobiCn_comp_halfK' hk0 hk1]
+  have hsk : Real.sqrt k ^ 2 = k := Real.sq_sqrt hk0.le
+  have hs1k : Real.sqrt (1 + k) ^ 2 = 1 + k := Real.sq_sqrt h1pk.le
+  have hs1k_ne : Real.sqrt (1 + k) ≠ 0 := (Real.sqrt_pos.mpr h1pk).ne'
+  field_simp [hdn, h1k.ne', h1pk.ne', hs1k_ne]
+  rw [hsk, hs1k, hdn_sq]
+  ring
+
+/-- The complex shift `Δ = K(k) + i K'(k) / 2` is not a pole of `JacobiElliptic.complexSn k`
+when `0 < k < 1`. -/
+theorem not_isComplexPole_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+    ¬ JacobiElliptic.IsComplexPole k
+      ((legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I) := by
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have hden := complexDen_real_add_quarterHalfShift hk0 hk1 0
+  simp only [Complex.ofReal_zero, zero_add, jacobiCn_zero, one_pow, mul_one,
+    jacobiDn_zero] at hden
+  rw [JacobiElliptic.isComplexPole_iff_den_eq_zero, hden]
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have hB : 0 < 1 + k / (1 - k) := by positivity
+  positivity
+
+/-- For every real `ξ`, `ξ + (K(k) + i K'(k) / 2)` is not a pole of `JacobiElliptic.complexSn k`.
+-/
+theorem not_isComplexPole_real_add_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
+    (ξ : ℝ) :
+    ¬ JacobiElliptic.IsComplexPole k
+      ((ξ : ℂ) +
+        ((legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I)) := by
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have hdn : 0 < jacobiDn k ξ ^ 2 := sq_pos_of_pos (jacobiDn_pos hk2 ξ)
+  have hden : 0 < 1 + (k / (1 - k)) * jacobiCn k ξ ^ 2 := by positivity
+  rw [JacobiElliptic.isComplexPole_iff_den_eq_zero, complexDen_real_add_quarterHalfShift hk0 hk1 ξ]
+  positivity
+
+/-- For every real `ξ`, `ξ - (K(k) + i K'(k) / 2)` is not a pole of `JacobiElliptic.complexSn k`.
+-/
+theorem not_isComplexPole_real_sub_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
+    (ξ : ℝ) :
+    ¬ JacobiElliptic.IsComplexPole k
+      ((ξ : ℂ) -
+        ((legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I)) := by
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have hdn : 0 < jacobiDn k ξ ^ 2 := sq_pos_of_pos (jacobiDn_pos hk2 ξ)
+  have hden : 0 < 1 + (k / (1 - k)) * jacobiCn k ξ ^ 2 := by positivity
+  rw [JacobiElliptic.isComplexPole_iff_den_eq_zero, complexDen_real_sub_quarterHalfShift hk0 hk1 ξ]
+  positivity
+
+/-- Exact value of `JacobiElliptic.complexSn` at `Δ = K(k) + i K'(k) / 2`:
+`sn(Δ, k) = 1 / √k` (so `sn(Δ, k)² = 1 / k`, equivalently `sn(√m Δ, 1/m) = m^{1/4}`). -/
+theorem complexSn_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+    JacobiElliptic.complexSn k
+      ((legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I) =
+      ((Real.sqrt k)⁻¹ : ℂ) := by
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have hden_val : JacobiElliptic.complexDen k
+      ((legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I) = k := by
+    have h0 := complexDen_real_add_quarterHalfShift hk0 hk1 0
+    simp only [Complex.ofReal_zero, zero_add, jacobiCn_zero, one_pow, mul_one,
+      jacobiDn_zero] at h0
+    rw [h0]
+    have h1k : 1 - k ≠ 0 := (sub_pos.mpr hk1).ne'
+    field_simp [h1k]
+    ring
+  have hre : ((legendreK k : ℂ) +
+      (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I).re = legendreK k := by
+    simp [Complex.add_re, Complex.mul_re]
+  have him : ((legendreK k : ℂ) +
+      (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I).im =
+      legendreK (Real.sqrt (1 - k ^ 2)) / 2 := by
+    simp [Complex.add_im, Complex.mul_im]
+  rw [JacobiElliptic.complexSn_def, hden_val, hre, him,
+    jacobiSn_legendreK hk2, jacobiCn_legendreK hk2, jacobiDn_comp_halfK' hk0 hk1]
+  have hsk : (Real.sqrt k : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr hk0).ne'
+  have hk_eq : (k : ℂ) = (Real.sqrt k : ℂ) * (Real.sqrt k : ℂ) := by
+    exact_mod_cast (Real.mul_self_sqrt hk0.le).symm
+  simp only [zero_mul, Complex.ofReal_zero, add_zero]
+  rw [hk_eq]
+  field_simp [hsk]
+
+/-- Explicit real-and-imaginary decomposition of `JacobiElliptic.complexSn k (ξ + Δ)` for real
+`ξ` and `Δ = K(k) + i K'(k) / 2`. -/
+theorem complexSn_real_add_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (ξ : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I
+    JacobiElliptic.complexSn k ((ξ : ℂ) + Δ) =
+      (((Real.sqrt k)⁻¹ / (1 - k) * (jacobiDn k ξ * jacobiCn k ξ /
+        (1 + (k / (1 - k)) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ) -
+      Complex.I * (((Real.sqrt k)⁻¹ * (jacobiSn k ξ /
+        (1 + (k / (1 - k)) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ) := by
+  intro Δ
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have h1pk : 0 < 1 + k := by linarith
+  have hdn : jacobiDn k ξ ≠ 0 := (jacobiDn_pos hk2 ξ).ne'
+  have hden_pos : 0 < 1 + (k / (1 - k)) * jacobiCn k ξ ^ 2 := by positivity
+  have hre : ((ξ : ℂ) + Δ).re = ξ + legendreK k := by simp [Δ, Complex.add_re, Complex.mul_re]
+  have him : ((ξ : ℂ) + Δ).im = legendreK (Real.sqrt (1 - k ^ 2)) / 2 := by
+    simp [Δ, Complex.add_im, Complex.mul_im]
+  rw [JacobiElliptic.complexSn_def, complexDen_real_add_quarterHalfShift hk0 hk1 ξ, hre, him,
+    JacobiElliptic.jacobiSn_add_quarterPeriod hk2 ξ,
+    JacobiElliptic.jacobiCn_add_quarterPeriod hk2 ξ,
+    JacobiElliptic.jacobiDn_add_quarterPeriod hk2 ξ,
+    jacobiDn_comp_halfK' hk0 hk1, jacobiSn_comp_halfK' hk0 hk1, jacobiCn_comp_halfK' hk0 hk1]
+  have hsqrt1k2 : Real.sqrt (1 - k ^ 2) ^ 2 = (1 - k) * (1 + k) := by
+    rw [Real.sq_sqrt (by linarith)]; ring
+  have hsk2 : Real.sqrt k ^ 2 = k := Real.sq_sqrt hk0.le
+  have hs1pk2 : Real.sqrt (1 + k) ^ 2 = 1 + k := Real.sq_sqrt h1pk.le
+  have hsk_ne : Real.sqrt k ≠ 0 := (Real.sqrt_pos.mpr hk0).ne'
+  have hs1pk_ne : Real.sqrt (1 + k) ≠ 0 := (Real.sqrt_pos.mpr h1pk).ne'
+  apply Complex.ext <;> simp only [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,
+    Complex.div_ofReal_re, Complex.div_ofReal_im, Complex.add_re, Complex.add_im, Complex.I_re,
+    Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, mul_one, zero_mul, sub_zero,
+    add_zero]
+  · field_simp [hk0.ne', h1k.ne', hdn, hden_pos.ne', hsk_ne]
+    rw [hsk2]
+  · field_simp [hk0.ne', h1k.ne', hdn, hden_pos.ne', hsk_ne, hs1pk_ne]
+    rw [hsqrt1k2]
+    ring_nf
+    rw [hsk2, hs1pk2]
+    ring
+
+/-- Explicit real-and-imaginary decomposition of `JacobiElliptic.complexSn k (ξ - Δ)` for real
+`ξ` and `Δ = K(k) + i K'(k) / 2`. -/
+theorem complexSn_real_sub_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (ξ : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I
+    JacobiElliptic.complexSn k ((ξ : ℂ) - Δ) =
+      -(((Real.sqrt k)⁻¹ / (1 - k) * (jacobiDn k ξ * jacobiCn k ξ /
+        (1 + (k / (1 - k)) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ) -
+      Complex.I * (((Real.sqrt k)⁻¹ * (jacobiSn k ξ /
+        (1 + (k / (1 - k)) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ) := by
+  intro Δ
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have h1pk : 0 < 1 + k := by linarith
+  have hdn : jacobiDn k ξ ≠ 0 := (jacobiDn_pos hk2 ξ).ne'
+  have hden_pos : 0 < 1 + (k / (1 - k)) * jacobiCn k ξ ^ 2 := by positivity
+  have hre : ((ξ : ℂ) - Δ).re = ξ - legendreK k := by simp [Δ, Complex.sub_re, Complex.mul_re]
+  have him : ((ξ : ℂ) - Δ).im = -(legendreK (Real.sqrt (1 - k ^ 2)) / 2) := by
+    simp [Δ, Complex.sub_im, Complex.mul_im]
+  rw [JacobiElliptic.complexSn_def, complexDen_real_sub_quarterHalfShift hk0 hk1 ξ, hre, him,
+    jacobiDn_neg, jacobiSn_neg, jacobiCn_neg,
+    JacobiElliptic.jacobiSn_sub_quarterPeriod hk2 ξ,
+    JacobiElliptic.jacobiCn_sub_quarterPeriod hk2 ξ,
+    JacobiElliptic.jacobiDn_sub_quarterPeriod hk2 ξ,
+    jacobiDn_comp_halfK' hk0 hk1, jacobiSn_comp_halfK' hk0 hk1, jacobiCn_comp_halfK' hk0 hk1]
+  have hsqrt1k2 : Real.sqrt (1 - k ^ 2) ^ 2 = (1 - k) * (1 + k) := by
+    rw [Real.sq_sqrt (by linarith)]; ring
+  have hsk2 : Real.sqrt k ^ 2 = k := Real.sq_sqrt hk0.le
+  have hs1pk2 : Real.sqrt (1 + k) ^ 2 = 1 + k := Real.sq_sqrt h1pk.le
+  have hsk_ne : Real.sqrt k ≠ 0 := (Real.sqrt_pos.mpr hk0).ne'
+  have hs1pk_ne : Real.sqrt (1 + k) ≠ 0 := (Real.sqrt_pos.mpr h1pk).ne'
+  apply Complex.ext <;> simp only [Complex.sub_re, Complex.sub_im, Complex.neg_re, Complex.neg_im,
+    Complex.mul_re, Complex.mul_im, Complex.div_ofReal_re, Complex.div_ofReal_im, Complex.add_re,
+    Complex.add_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
+    mul_one, zero_mul, sub_zero, add_zero]
+  · field_simp [hk0.ne', h1k.ne', hdn, hden_pos.ne', hsk_ne]
+    rw [hsk2]
+  · field_simp [hk0.ne', h1k.ne', hdn, hden_pos.ne', hsk_ne, hs1pk_ne]
+    rw [hsqrt1k2]
+    ring_nf
+    rw [hsk2, hs1pk2]
+    ring
+
+/-- Complex-shift difference identity at `Δ = K(k) + i K'(k) / 2` and `B = k / (1 - k)`:
+`sn(ξ + Δ, k) - sn(ξ - Δ, k) = (2 / (√k * (1 - k))) * dn(ξ, k) * cn(ξ, k) / (1 + B cn(ξ, k)²)`.
+-/
+theorem complexSn_add_sub_sub_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (ξ : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I
+    JacobiElliptic.complexSn k ((ξ : ℂ) + Δ) - JacobiElliptic.complexSn k ((ξ : ℂ) - Δ) =
+      ((2 / (Real.sqrt k * (1 - k)) * (jacobiDn k ξ * jacobiCn k ξ /
+        (1 + (k / (1 - k)) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ) := by
+  intro Δ
+  rw [complexSn_real_add_quarterHalfShift hk0 hk1 ξ,
+    complexSn_real_sub_quarterHalfShift hk0 hk1 ξ]
+  have hsk_ne : (Real.sqrt k : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr hk0).ne'
+  have h1k_ne : (1 - (k : ℂ)) ≠ 0 := by exact_mod_cast (sub_pos.mpr hk1).ne'
+  push_cast
+  field_simp [hsk_ne, h1k_ne]
+  ring
+
+/-- Complex-shift sum identity at `Δ = K(k) + i K'(k) / 2` and `B = k / (1 - k)`:
+`sn(ξ + Δ, k) + sn(ξ - Δ, k) = -(2 i / √k) * sn(ξ, k) / (1 + B cn(ξ, k)²)`. -/
+theorem complexSn_add_add_sub_quarterHalfShift {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (ξ : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK (Real.sqrt (1 - k ^ 2)) / 2 : ℂ) * Complex.I
+    JacobiElliptic.complexSn k ((ξ : ℂ) + Δ) + JacobiElliptic.complexSn k ((ξ : ℂ) - Δ) =
+      -Complex.I * ((2 / Real.sqrt k * (jacobiSn k ξ /
+        (1 + (k / (1 - k)) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ) := by
+  intro Δ
+  rw [complexSn_real_add_quarterHalfShift hk0 hk1 ξ,
+    complexSn_real_sub_quarterHalfShift hk0 hk1 ξ]
+  have hsk_ne : (Real.sqrt k : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr hk0).ne'
+  push_cast
+  field_simp [hsk_ne]
+  ring
 
 end Papers.arxiv_2209_06976

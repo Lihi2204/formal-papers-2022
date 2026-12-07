@@ -1,5 +1,7 @@
 # Formalization of *Geometric Approach For Majorizing Measures* (`arXiv:2208.03398`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shih-Yu Chang, *Geometric Approach For Majorizing Measures*
 (`arXiv:2208.03398`, `GeometricApproach_GC_v2.tex`, submitted 2022-08-05), verified under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms
@@ -23,21 +25,6 @@ results depending on it.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 4** (`thm:the existence of L`, `GeometricApproach_GC_v2.tex:505`,
-  `arXiv:2208.03398`): Refuted under standard Lean axioms by
-  `Papers.arxiv_2208_03398.disproof_thm_the_existence_of_L` (with joint standing-hypothesis
-  witness `Papers.arxiv_2208_03398.nonvacuity_counterSet_standing`) in
-  [InfiniteDimRefutation.lean](Papers/arxiv_2208_03398/InfiniteDimRefutation.lean); see [Formalization Notes](#formalization-notes). In
-  `L1Seq = lp (fun _ : ℕ ↦ ℝ) 1`, the compact set `counterSet = counterT1 ∪ counterT2` has
-  positive diameter and `0 < γ₂(counterSet) < ∞`, satisfies both internal and external
-  log-covering-ratio bounds `log N(conv(counterSet), ε) / log N(counterSet, ε) ≤ C ε^(-3/4)`
-  with `ε ↦ C ε^(-3/4)` integrable on `(0, diam(counterSet)]`, yet `γ₂(conv(counterSet)) = ∞`
-  and finite subsets of `conv(counterSet)` attain arbitrarily large finite `gamma2`.
-
-Downstream results not formalized (depend on refuted `thm:the existence of L`): None.
 
 ## Formalization Notes
 
@@ -125,29 +112,29 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) against the c
     via dyadic Euclidean grid covers, yielding `theorem2_majorizing_measures_polyhedra` and
     `theorem3_majorizing_measures_general`.
 
-### 4. Theorem 4: Covering-Ratio Integrability Criterion in Infinite Dimension (Refuted)
+### 4. Theorem 4: Covering-Ratio Integrability Criterion in Infinite Dimension (Negated)
 
 - **Source location**: `GeometricApproach_GC_v2.tex:505-528` (`thm:the existence of L`,
-  Theorem 4).
+  Theorem 4, `arXiv:2208.03398`).
 - **Discrepancy**: Theorem 4 asserts that in an infinite-dimensional Banach or Hilbert space
   (`GeometricApproach_GC_v2.tex:470`), if `f(ε)` bounds `(log N(T_h, ε)) / (log N(T, ε))` for
   `0 < ε ≤ Δ(T)` and `∫₀^{Δ(T)} f(ε) dε` exists, then there exists a constant `L` satisfying
   `γ₂(T_h) ≤ L γ₂(T)` (Eq. (3) / Talagrand Theorem 2.11.1). Both the proof (which reuses the
   invalid reverse-Dudley argument of Theorems 2–3) and the statement itself fail.
-- **Formal refutation** (`Papers/arxiv_2208_03398/InfiniteDim{Setup,Gamma2,ConvexCover,Refutation}.lean`):
+- **Formal refutation** (`Papers/arxiv_2208_03398/InfiniteDim{Setup,Gamma2,ConvexCover,Refutation}.lean`, [InfiniteDimRefutation.lean](Papers/arxiv_2208_03398/InfiniteDimRefutation.lean)):
   - **Standing-hypothesis non-vacuity**: `Papers.arxiv_2208_03398.nonvacuity_counterSet_standing`
     verifies on `L1Seq = lp (fun _ : ℕ ↦ ℝ) 1` and `counterSet = counterT1 ∪ counterT2` that
     `L1Seq` is an infinite-dimensional Banach space and `counterSet` is compact, nonempty, has
     `0 < diam(counterSet)`, and satisfies `0 < γ₂(counterSet) < ∞`.
   - **Refutation theorem**: `Papers.arxiv_2208_03398.disproof_thm_the_existence_of_L` proves
     that with `f(ε) = C * ε ^ (-3/4)` (non-negative and integrable on `(0, diam(counterSet)]`),
-    both the internal and external log-covering ratios `(log N(conv(counterSet), ε)) /
-    (log N(counterSet, ε))` are bounded above by `f(ε)` for all `0 < ε ≤ diam(counterSet)` (and
+    both the internal and external log-covering ratios `log N(conv(counterSet), ε) /
+    log N(counterSet, ε)` are bounded above by `f(ε)` for all `0 < ε ≤ diam(counterSet)` (and
     `log N(conv(counterSet), ε) ≤ f(ε) * log N(counterSet, ε)` everywhere on that interval), yet
-    `ennrealGamma2 (convexHull ℝ counterSet) dist = ⊤`, finite subsets `S ⊆ conv(counterSet)`
-    achieve arbitrarily large finite `gamma2`, and no `L : ℝ` satisfies
-    `γ₂(conv(counterSet)) ≤ L γ₂(counterSet)`.
-- **Downstream results not formalized (depend on refuted `thm:the existence of L`)**: None.
+    `γ₂(conv(counterSet)) = ∞` (`ennrealGamma2 (convexHull ℝ counterSet) dist = ⊤`), finite
+    subsets `S ⊆ conv(counterSet)` achieve arbitrarily large finite `gamma2`, and no `L : ℝ`
+    satisfies `γ₂(conv(counterSet)) ≤ L γ₂(counterSet)`.
+- **Downstream results not formalized (depend on negated `thm:the existence of L`)**: None.
   Theorem 4 is the concluding theorem of `GeometricApproach_GC_v2.tex`, and no subsequent claims
   depend on it.
 

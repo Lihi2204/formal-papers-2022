@@ -2,12 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhonghua Li, Zhenlu Wang, "Integrality and
-   some evaluations of odd multiple harmonic sums", arXiv:2204.01347,
-   https://arxiv.org/abs/2204.01347. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   some evaluations of odd multiple harmonic sums", arXiv:2204.01347v1,
+   https://arxiv.org/abs/2204.01347v1. Original paper copyright (c) 2022 Zhonghua Li, Zhenlu Wang,
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2204_01347.Defs
@@ -27,11 +27,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Basic Integrality Results for `arXiv:2204.01347`
+# Basic Integrality Results for `arXiv:2204.01347v1`
 
 Foundational non-integrality theorems, comparison inequalities, and $p$-adic valuation lemmas
 for Zhonghua Li and Zhenlu Wang, *Integrality and some evaluations of odd multiple harmonic sums*
-(`arXiv:2204.01347`, Section 2).
+(`arXiv:2204.01347v1`, Section 2).
 
 ## Main results
 

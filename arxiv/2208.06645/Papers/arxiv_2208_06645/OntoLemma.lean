@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import TauCeti.Topology.Homotopy.HomotopyGroup.Homotopy
 
 Pointwise nerve-projection surjectivity on paracompact Hausdorff $LC^{n-1}$ spaces, the higher
 Hawaiian earring spaces $\mathbb{E}_n$, and the direct-sum inverse-limit non-surjectivity
-obstruction from Aceti–Brazas (`arXiv:2208.06645v1`):
+obstruction from Aceti–Brazas (`arXiv:2208.06645v2`):
 
 - For $n \ge 1$, a paracompact Hausdorff $LC^{n-1}$ space $X$, $y \in \check{\pi}_n(X, x_0)$, and
   $(\mathcal{U}, U_0) \in \Lambda$, there exists $g \in \pi_n(X, x_0)$ with
@@ -65,7 +65,7 @@ All declarations below reside in `namespace Papers.arxiv_2208_06645`:
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 3, line 365; Section 6, , lines 525–545; Section 7,
   , lines 570–576).
 

@@ -27,7 +27,7 @@ import TauCeti.NumberTheory.DiophantineApproximation.Dirichlet
 # Littlewood's $\Omega_{\pm}$ Oscillation for $\psi_k(x)$ (`arXiv:2209.12845`)
 
 This module formalizes Littlewood's $\Omega_{\pm}$ oscillation for $\psi_k(x) - x^{k+1}/(k+1)$
-under the Riemann Hypothesis (`main.tex:267–272`) using `Lemma \ref{Lemma6}` (`LittlewoodAverage`)
+under the Riemann Hypothesis (`main.tex:267–272`) using Lemma 7 (`LittlewoodAverage`)
 and Dirichlet's simultaneous Diophantine approximation theorem (`TauCeti.simultaneous_dirichlet`).
 
 ## Main declarations

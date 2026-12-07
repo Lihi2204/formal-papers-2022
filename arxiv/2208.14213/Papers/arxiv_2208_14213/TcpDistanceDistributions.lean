@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Harpreet
    S. Dhillon, Leandros Tassiulas, "Fundamentals of Clustered Molecular Nanonetworks",
-   arXiv:2208.14213 (v1), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
+   arXiv:2208.14213 (v2), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Three-Dimensional Thomas Cluster Process Distance Distributions and Tail Integrability
 
-Specializes `DistanceDistributions` to the 3D Thomas cluster process (TCP) (`arXiv:2208.14213v1`,
+Specializes `DistanceDistributions` to the 3D Thomas cluster process (TCP) (`arXiv:2208.14213v2`,
 Section III & Appendix A): closed-form PDFs `tcpConditionalDistancePdf` (Eq. (7)) and
 `tcpOriginDistancePdf` (Eq. (9)), Theorem 1, Corollary 1 (L'Hôpital limit `r → 0`), unit
 normalization and tail positivity on `(0, ∞)` and `(r₀, ∞)`, uniform tail lower bound for
@@ -41,7 +41,7 @@ IV–V.
 
 ## Source correspondence
 
-- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v1`, Section III &
+- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v2`, Section III &
   Appendix A): Theorem 1 Eq. (7) and Corollary 1 Eq. (9).
 
 ## Formalization notes

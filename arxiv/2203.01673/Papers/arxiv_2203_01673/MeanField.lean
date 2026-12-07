@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charo I. del Genio, Sergio Faci-Lázaro,
    Jesús Gómez-Gardeñes, Stefano Boccaletti, "Mean-field nature of synchronization stability in
-   networks with multiple interaction layers", arXiv:2203.01673 (v1),
+   networks with multiple interaction layers", arXiv:2203.01673 (v2),
    https://arxiv.org/abs/2203.01673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ exact commutativity on disjoint 2-planes vs. $N = 4$ non-commutativity when shar
 mean-field spectral overlap matrix $\boldsymbol\Gamma^{(\alpha),\mathrm{MF}}(\varepsilon)$
 (`\eqref{GammaMF}`), its additive Lie-algebra decomposition, its first-order orthogonality, and
 the rotation-angle calibration $\varepsilon^{(\alpha)} = \sqrt{\ell_{\alpha,1}/((N-1)(N-2))}$
-(`\eqref{epsi}`) of del Genio et al. (`arXiv:2203.01673v1`).
+(`\eqref{epsi}`) of del Genio et al. (`arXiv:2203.01673v2`).
 
 ## Main declarations
 

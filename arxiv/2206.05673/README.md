@@ -1,5 +1,7 @@
 # On a Side Condition for Wronskian-Involving Differential Equations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nicoleta Bîlă's paper *"On a Side Condition for Wronskian-Involving Differential Equations"*, formalized from `NBila_v2.tex` (`arXiv:2206.05673v2`).
 
 ## Formalization Notes

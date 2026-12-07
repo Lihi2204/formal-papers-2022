@@ -17,17 +17,17 @@ import PaperLib.Combinatorics.StructuralDecomposition.PerfectGraph
 import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
-# $\overline{C_9}$-Free and $C_5$-Free Cases (`thm:c7bar`, `thm:c5k5-free`, `thm:c5-free`)
+# $\overline{C_9}$-Free and $C_5$-Free Cases (Lemmas 6, 4, and 2)
 
-This module formalizes Lemmas `\label{thm:c7bar}`, and
-`\label{thm:c5-free}` of `arXiv:2204.08631v1` (*Coloring ($P_5$, kite)-free graphs*,
+This module formalizes Lemmas 6, 4, and 2
+of `arXiv:2204.08631v1` (*Coloring ($P_5$, kite)-free graphs*,
 Huang–Ju–Karthick):
 
 - Every finite `(2K_2, K_3 + K_1, C_5, K_5, \overline{C_9})`-free graph is `5`-colorable
-  (`\label{thm:c7bar}`, via `IsBerge.colorable_cliqueNum` in the
+  (Lemma 6, via `IsBerge.colorable_cliqueNum` in the
   `(\overline{C_7} \vee K_1)`-free case, and structural decomposition otherwise).
-- Every finite `(2K_2, K_3 + K_1, C_5, K_5)`-free graph is `5`-colorable.
-- Every finite `(2K_2, K_3 + K_1, C_5, K_6)`-free graph is `7`-colorable.
+- Every finite `(2K_2, K_3 + K_1, C_5, K_5)`-free graph is `5`-colorable (Lemma 4).
+- Every finite `(2K_2, K_3 + K_1, C_5, K_6)`-free graph is `7`-colorable (Lemma 2).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Huang–Ju–Karthick):
 
 ## Source correspondence
 
-- `main.tex`, Section 2 (`\label{thm:c5-free}`, and `\label{thm:c7bar}`, ll. 263–284, 415–536).
+- `main.tex`, Section 2 (Lemmas 2, 4, and 6, ll. 263–284, 415–536).
 
 ## Formalization Notes
 
@@ -1181,15 +1181,15 @@ theorem colorable_five_of_twoK2_k3P1_c5_k5_c9BarFree [Finite V]
         · refine .inl fun j hj ↦ ?_
           rcases refl_D7_cov h0123 j hj with rfl | rfl | rfl | rfl <;> simp
 
-/-- Convenience wrapper for `\label{thm:c7bar}` from `IsReducedP5KiteFree G`. -/
+/-- Convenience wrapper for Lemma 6 from `IsReducedP5KiteFree G`. -/
 theorem colorable_five_of_isReducedP5KiteFree_of_c5Free_of_cliqueFree_five_of_c9BarFree
     [Finite V] (hG : IsReducedP5KiteFree G)
     (hC5 : G.IsInducedSubgraphFree (cycleGraph 5)) (hK5 : G.CliqueFree 5)
     (hC9bar : G.IsInducedSubgraphFree (cycleGraph 9)ᶜ) : G.Colorable 5 :=
   colorable_five_of_twoK2_k3P1_c5_k5_c9BarFree hG.twoK2 hG.k3PlusP1 hC5 hK5 hC9bar
 
-/-- **Lemma**: Every finite `(2K_2, K_3 + K_1, C_5, K_5)`-free graph
-is `5`-colorable (via `\label{thm:c9bar}` and `\label{thm:c7bar}`). -/
+/-- **Lemma 4**: Every finite `(2K_2, K_3 + K_1, C_5, K_5)`-free graph
+is `5`-colorable (via Lemma 5 and Lemma 6). -/
 theorem colorable_five_of_twoK2_k3P1_c5_k5 [Finite V]
     (h2K2 : G.IsInducedSubgraphFree twoK2Graph) (hK3P1 : G.IsInducedSubgraphFree k3PlusP1Graph)
     (hC5 : G.IsInducedSubgraphFree (cycleGraph 5)) (hK5 : G.CliqueFree 5) : G.Colorable 5 := by
@@ -1198,8 +1198,8 @@ theorem colorable_five_of_twoK2_k3P1_c5_k5 [Finite V]
   · exact colorable_five_of_twoK2_k3P1_c5_k5_c9BarFree h2K2 hK3P1 hC5 hK5
       ((isInducedSubgraphFree_iff _ _).mpr (not_nonempty_iff.mp hC9bar))
 
-/-- **Lemma**: Every finite `(2K_2, K_3 + K_1, C_5, K_6)`-free graph is
-`7`-colorable (via `\label{lem:omega+2}` and `\label{thm:c5k5-free}`). -/
+/-- **Lemma 2**: Every finite `(2K_2, K_3 + K_1, C_5, K_6)`-free graph is
+`7`-colorable (via Lemma 1 and Lemma 4). -/
 theorem colorable_seven_of_twoK2_k3P1_c5_k6 [Finite V]
     (h2K2 : G.IsInducedSubgraphFree twoK2Graph) (hK3P1 : G.IsInducedSubgraphFree k3PlusP1Graph)
     (hC5 : G.IsInducedSubgraphFree (cycleGraph 5)) (hK6 : G.CliqueFree 6) : G.Colorable 7 := by
@@ -1214,7 +1214,7 @@ theorem colorable_seven_of_twoK2_k3P1_c5_k6 [Finite V]
     exact colorable_of_union_induce (neighbor_union_nonNeighbor G v) hN_col
       (colorable_two_induce_insert_nonNeighborSet hRed v)
 
-/-- Convenience wrapper for `\label{thm:c5-free}` from `IsReducedP5KiteFree G`. -/
+/-- Convenience wrapper for Lemma 2 from `IsReducedP5KiteFree G`. -/
 theorem colorable_seven_of_isReducedP5KiteFree_of_c5Free_of_cliqueFree_six [Finite V]
     (hG : IsReducedP5KiteFree G)
     (hC5 : G.IsInducedSubgraphFree (cycleGraph 5)) (hK6 : G.CliqueFree 6) : G.Colorable 7 :=

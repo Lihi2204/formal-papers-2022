@@ -46,14 +46,14 @@ import TauCeti.LinearAlgebra.Eigenspace.Semisimple
 # Toric Rank Bound for Quotients by the Nilradical
 
 This module formalizes Theorem 1 of V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie
-algebras* (`arXiv:2203.10271v1`), bounding the toric rank of $L / N$ by $\dim(N / [N, N])$ for
+algebras* (`arXiv:2203.10271`), bounding the toric rank of $L / N$ by $\dim(N / [N, N])$ for
 exact finite-dimensional Lie algebras $L$ with nilradical $N$ over an algebraically closed field of
 characteristic zero, together with its specialization to solvable Lie algebras.
 
 ## Main results
 
 * `Papers.arxiv_2203_10271.toricRank_quotient_nilradical_le`: Theorem 1 of Gorbatsevich
-  (`arXiv:2203.10271v1`), proving $r_t(L / N) \le \dim(N / [N, N])$ for any exact
+  (`arXiv:2203.10271`), proving $r_t(L / N) \le \dim(N / [N, N])$ for any exact
   finite-dimensional Lie algebra $L$ with nilradical $N$ over an algebraically closed field of
   characteristic zero.
 * `Papers.arxiv_2203_10271.finrank_quotient_nilradical_le_of_isSolvable`: the solvable
@@ -63,7 +63,7 @@ characteristic zero, together with its specialization to solvable Lie algebras.
 
 ## Source correspondence
 
-* Section 2, Theorem 1 of Gorbatsevich (`arXiv:2203.10271v1`,
+* Section 2, Theorem 1 of Gorbatsevich (`arXiv:2203.10271`,
   `main.tex`, lines 75–93): reductivity of $L / N$, the toric rank
   bound $r_t(L / N) \le \dim(N / [N, N])$ via Malcev splittings and weight decompositions of
   $N / [N, N]$, and the solvable case.
@@ -910,8 +910,8 @@ theorem toricRank_quotient_nilradical_le {K L : Type*} [Field K] [CharZero K] [I
           LieAlgebra.derivedSeries K (TauCeti.LieAlgebra.nilradical K L) 1) := by
   classical
   obtain ⟨M, _, _, α, hα⟩ := exists_isMalcevSplitting K L
-  rcases hα with ⟨hinj, hMsplit, ⟨I_L, hI_L⟩, hsup_IU, T_ext, hT_ext_ab, _, hcompl_IT⟩
-  rcases hMsplit with ⟨hfinM, S_M, T_M, hS_M, hT_M, hsup_STU, hcomm_TS, had_TM⟩
+  rcases hα with ⟨hinj, hfinM, ⟨I_L, hI_L⟩, hsup_IU, S_M, T_M, hS_M, hT_M, hsup_STU,
+    hcomm_TS, had_TM, hcompl_IT⟩
   have _ : FiniteDimensional K M := hfinM
   have _ : LieAlgebra.IsSemisimple K S_M := hS_M
   have _ : IsLieAbelian T_M := hT_M
@@ -1026,11 +1026,11 @@ theorem toricRank_quotient_nilradical_le {K L : Type*} [Field K] [CharZero K] [I
           congrArg LieSubalgebra.toSubmodule hI_L
         obtain ⟨i₁, hi₁, t₁, ht₁, rfl⟩ := Submodule.mem_sup.mp
           (by rw [hI_sub]; exact hcompl_IT.codisjoint.eq_top ▸ Submodule.mem_top :
-            x ∈ I_L.toSubmodule ⊔ T_ext.toSubmodule)
+            x ∈ I_L.toSubmodule ⊔ T_M.toSubmodule)
         obtain ⟨i₂, hi₂, t₂, ht₂, rfl⟩ := Submodule.mem_sup.mp
           (by rw [hI_sub]; exact hcompl_IT.codisjoint.eq_top ▸ Submodule.mem_top :
-            y ∈ I_L.toSubmodule ⊔ T_ext.toSubmodule)
-        have ht12 : ⁅t₁, t₂⁆ = 0 := congrArg Subtype.val (hT_ext_ab.trivial ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩)
+            y ∈ I_L.toSubmodule ⊔ T_M.toSubmodule)
+        have ht12 : ⁅t₁, t₂⁆ = 0 := congrArg Subtype.val (hT_M.trivial ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩)
         rw [add_lie, lie_add, lie_add, ht12, add_zero, ← lie_skew i₁ t₂]
         exact I_L.add_mem (I_L.add_mem (I_L.lie_mem hi₂) (I_L.neg_mem (I_L.lie_mem hi₁)))
           (I_L.lie_mem hi₂)

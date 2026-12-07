@@ -19,6 +19,8 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 /-!
@@ -41,13 +43,19 @@ interaction* (`arXiv:2206.07374`).
   and potential matrix $V_{K,K'}(R)$.
 * `exists_nonzero_threeBodySchrodinger_galerkin_solution`: non-degenerate two-channel witness
   with a strictly nonzero Gaussian pairwise potential.
+* `integral_star_Y_mul_potential_hasSum`, `integral_star_Y_mul_potential_tsum`,
+  `threeBodySchrodinger_infinite_eq_coupledChannel`,
+  `exists_nonzero_threeBodyGaussian_infinite_potential_hasSum`: unconditional infinite-series
+  $L^2(S^5)$ Parseval potential coupling and full coupled-channel radial Schrödinger projection
+  over `completeHypersphericalHilbertBasis`.
 
 ## Source correspondence
 
 * `3B-Coulomb-en.tex` (Section 2, lines 144–170):
   - Eqs. (`Psi-pw`, `CCE`, lines 144–163): `integral_star_Y_mul_schrodinger_eq`,
     `radialSchrodinger_projection`, `threeBodySchrodinger_eq_coupledChannel`,
-    `threeBodyScatteringWave_eq_coupledChannel`.
+    `threeBodyScatteringWave_eq_coupledChannel`, `integral_star_Y_mul_potential_hasSum`,
+    `threeBodySchrodinger_infinite_eq_coupledChannel`.
 -/
 
 public section
@@ -449,5 +457,507 @@ theorem exists_nonzero_threeBodySchrodinger_galerkin_solution {P R : ℝ} (hP : 
       S ψ V hP hR (fun K' _ ↦ (hquad K').1.contDiffAt) hV_int hK,
     (hquad K).2, hψR K, Finset.sum_congr rfl fun K' _ ↦ by rw [hψR K'], add_assoc]
   exact mul_eq_zero_of_right _ (neg_add_cancel (b K))
+
+/-! ### Infinite-series $L^2(S^5)$ coupled-channel expansion (`Eq. CCE`) -/
+
+private lemma cpow_neg_five_div_two_mul_pos {r : ℝ} (hr : 0 < r) :
+    ((r : ℂ) ^ (-(5 : ℂ) / 2)) * ((r : ℂ) ^ ((5 : ℂ) / 2)) = 1 := by
+  have h0 : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
+  rw [← Complex.cpow_add _ _ h0]
+  norm_num
+
+private lemma memLp_Y_mul_star_potential {V : ConfigSpace → ℂ} {R : ℝ} (K : ℕ)
+    (hV : MemLp (fun u : HyperSphere ↦ V (R • (u : ConfigSpace))) 2 hyperSphereMeasure) :
+    MemLp (fun u : HyperSphere ↦
+      completeHypersphericalHarmonics.Y K u * star (V (R • (u : ConfigSpace)))) 2
+      hyperSphereMeasure := by
+  obtain ⟨CK, _, hCK⟩ := completeHypersphericalHarmonics.exists_norm_le K
+  have hY_top : MemLp (completeHypersphericalHarmonics.Y K) ⊤ hyperSphereMeasure :=
+    memLp_top_of_bound (completeHypersphericalHarmonics.continuous K).aestronglyMeasurable CK
+      (Eventually.of_forall hCK)
+  have hV_star : MemLp (fun u : HyperSphere ↦ star (V (R • (u : ConfigSpace)))) 2
+      hyperSphereMeasure := hV.star
+  exact hY_top.mul hV_star
+
+/-- **Infinite-series $L^2(S^5)$ potential matrix expansion**: whenever $V(R\hat X) \in L^2(S^5)$
+and $\varphi \in L^2(S^5; \mathbb{C})$, the channel coupling integral expands unconditionally as
+the convergent infinite Parseval series over all hyperspherical harmonic modes
+$\{Y_{K'}\}_{K' \in \mathbb{N}}$:
+$$\int_{S^5} Y_K^*(\hat X) V(R\hat X)\varphi(\hat X)\,d\hat X =
+\sum_{K'=0}^{\infty} V_{K, K'}(R)\,\langle Y_{K'}, \varphi \rangle_{L^2(S^5)}.$$ -/
+theorem integral_star_Y_mul_potential_hasSum
+    (V : ConfigSpace → ℂ) {R : ℝ}
+    (hV : MemLp (fun u : HyperSphere ↦ V (R • (u : ConfigSpace))) 2 hyperSphereMeasure)
+    (φ : Lp ℂ 2 hyperSphereMeasure) (K : ℕ) :
+    HasSum
+      (fun K' : ℕ ↦
+        channelPotential completeHypersphericalHarmonics V K K' R *
+          ⟪completeHypersphericalHilbertBasis K', φ⟫_ℂ)
+      (∫ u : HyperSphere, star (completeHypersphericalHarmonics.Y K u) *
+        V (R • (u : ConfigSpace)) * φ u ∂hyperSphereMeasure) := by
+  let b := completeHypersphericalHilbertBasis
+  let fMem := memLp_Y_mul_star_potential K hV
+  let fLp : Lp ℂ 2 hyperSphereMeasure := fMem.toLp _
+  have hf_inner : ⟪fLp, φ⟫_ℂ = ∫ u : HyperSphere,
+      star (completeHypersphericalHarmonics.Y K u) * V (R • (u : ConfigSpace)) * φ u
+        ∂hyperSphereMeasure := by
+    rw [MeasureTheory.L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [fMem.coeFn_toLp] with u hu
+    rw [hu, RCLike.inner_apply', ← Complex.star_def, star_mul', star_star]
+  have hf_basis : ∀ K' : ℕ, ⟪fLp, b K'⟫_ℂ =
+      channelPotential completeHypersphericalHarmonics V K K' R := fun K' ↦ by
+    rw [MeasureTheory.L2.inner_def, channelPotential_def]
+    refine integral_congr_ae ?_
+    let YK' : C(HyperSphere, ℂ) :=
+      ⟨completeHypersphericalHarmonics.Y K', completeHypersphericalHarmonics.continuous K'⟩
+    filter_upwards [fMem.coeFn_toLp, YK'.coeFn_toLp (p := 2) (𝕜 := ℂ) hyperSphereMeasure] with u
+      hu1 hu2
+    have hbK' : b K' u = YK' u := by
+      rw [completeHypersphericalHilbertBasis_apply]; exact hu2
+    rw [hu1, RCLike.inner_apply', ← Complex.star_def, star_mul', star_star, hbK']; rfl
+  have hsum := b.hasSum_inner_mul_inner fLp φ
+  rw [hf_inner] at hsum
+  refine hsum.congr_fun fun K' ↦ ?_
+  rw [hf_basis K']
+
+/-- Convergent `tsum` form of `integral_star_Y_mul_potential_hasSum`. -/
+theorem integral_star_Y_mul_potential_tsum
+    (V : ConfigSpace → ℂ) {R : ℝ}
+    (hV : MemLp (fun u : HyperSphere ↦ V (R • (u : ConfigSpace))) 2 hyperSphereMeasure)
+    (φ : Lp ℂ 2 hyperSphereMeasure) (K : ℕ) :
+    Summable (fun K' : ℕ ↦
+      channelPotential completeHypersphericalHarmonics V K K' R *
+        ⟪completeHypersphericalHilbertBasis K', φ⟫_ℂ) ∧
+    (∫ u : HyperSphere, star (completeHypersphericalHarmonics.Y K u) *
+      V (R • (u : ConfigSpace)) * φ u ∂hyperSphereMeasure) =
+      ∑' K' : ℕ, channelPotential completeHypersphericalHarmonics V K K' R *
+        ⟪completeHypersphericalHilbertBasis K', φ⟫_ℂ :=
+  let hs := integral_star_Y_mul_potential_hasSum V hV φ K
+  ⟨hs.summable, hs.tsum_eq.symm⟩
+
+/-- **Infinite-series coupled-channel radial Schrödinger projection (`Eq. CCE`)**: for any
+three-body wave function $\Psi$ whose $S^5$-slice $(PR)^{5/2} \Psi(R \hat X)$ belongs to
+$L^2(S^5; \mathbb{C})$ with hyperspherical coefficients $\psi_{K'}(R)$ and whose $Y_K$-projected
+radial kinetic operator is the limit of its finite-mode partial sums, if $V(R \cdot) \in L^2(S^5)$
+and $\int_{S^5} Y_K^*(\hat X)(H\Psi - P^2\Psi)(R\hat X)\,d\hat X = 0$, then the full infinite
+coupled-channel sum converges and satisfies
+$$-\psi_K''(R) + \left(\frac{\ell_{k(K)}(\ell_{k(K)} + 1)}{R^2} - P^2\right)\psi_K(R) =
+-\sum_{K'=0}^{\infty} V_{K, K'}(R)\,\psi_{K'}(R).$$ -/
+theorem threeBodySchrodinger_infinite_eq_coupledChannel
+    (frame : JacobiFrame) (Ψ : ConfigSpace → ℂ) (ψ : ℕ → ℝ → ℂ)
+    (V : Fin 3 → EuclideanSpace ℝ (Fin 3) → ℂ) {P R : ℝ} (hP : 0 < P) (hR : 0 < R)
+    (hψ : ∀ K' : ℕ, ContDiffAt ℝ 2 (ψ K') R)
+    (φ : Lp ℂ 2 hyperSphereMeasure)
+    (hφ_coeff : ∀ K' : ℕ, ⟪completeHypersphericalHilbertBasis K', φ⟫_ℂ = ψ K' R)
+    (hΨ_L2 : (fun u : HyperSphere ↦
+      ((P : ℂ) ^ ((5 : ℂ) / 2)) * ((R : ℂ) ^ ((5 : ℂ) / 2)) *
+        Ψ (R • (u : ConfigSpace))) =ᵐ[hyperSphereMeasure] φ)
+    (hV : MemLp (fun u : HyperSphere ↦
+      threeBodyPotential frame V (R • (u : ConfigSpace))) 2 hyperSphereMeasure)
+    (K : ℕ)
+    (hLap_int : Integrable (fun u : HyperSphere ↦
+      star (completeHypersphericalHarmonics.Y K u) *
+        (-Laplacian.laplacian Ψ (R • (u : ConfigSpace)))) hyperSphereMeasure)
+    (hLap_lim : Tendsto (fun N : ℕ ↦
+      ∫ u : HyperSphere, star (completeHypersphericalHarmonics.Y K u) *
+        (-Laplacian.laplacian
+          (hypersphericalWave completeHypersphericalHarmonics (Finset.range N) ψ P)
+          (R • (u : ConfigSpace))) ∂hyperSphereMeasure)
+      atTop (𝓝 (∫ u : HyperSphere, star (completeHypersphericalHarmonics.Y K u) *
+        (-Laplacian.laplacian Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure)))
+    (hGal : ∫ u : HyperSphere, star (completeHypersphericalHarmonics.Y K u) *
+      (threeBodyHamiltonian frame V Ψ (R • (u : ConfigSpace)) -
+        (P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure = 0) :
+    Summable (fun K' : ℕ ↦
+      channelPotential completeHypersphericalHarmonics (threeBodyPotential frame V) K K' R *
+        ψ K' R) ∧
+    -deriv (deriv (ψ K)) R +
+      (((hyperEll (completeHypersphericalHarmonics.deg K) *
+          (hyperEll (completeHypersphericalHarmonics.deg K) + 1) : ℝ) : ℂ) / (R : ℂ) ^ 2 -
+        (P : ℂ) ^ 2) * ψ K R =
+      - ∑' K' : ℕ,
+        channelPotential completeHypersphericalHarmonics (threeBodyPotential frame V) K K' R *
+          ψ K' R := by
+  let B := completeHypersphericalHarmonics
+  let b := completeHypersphericalHilbertBasis
+  let cPR : ℂ := ((P : ℂ) ^ (-(5 : ℂ) / 2)) * ((R : ℂ) ^ (-(5 : ℂ) / 2))
+  have hcPR_ne : cPR ≠ 0 :=
+    mul_ne_zero (cpow_neg_five_div_two_ne_zero hP) (cpow_neg_five_div_two_ne_zero hR)
+  have hΨ_ae : (fun u : HyperSphere ↦ Ψ (R • (u : ConfigSpace))) =ᵐ[hyperSphereMeasure]
+      fun u : HyperSphere ↦ cPR * φ u := by
+    filter_upwards [hΨ_L2] with u hu
+    have hmul := congrArg (fun z : ℂ ↦ cPR * z) hu
+    have hc1 : cPR * (((P : ℂ) ^ ((5 : ℂ) / 2)) * ((R : ℂ) ^ ((5 : ℂ) / 2)) *
+        Ψ (R • (u : ConfigSpace))) = Ψ (R • (u : ConfigSpace)) := by
+      dsimp only [cPR]
+      calc (((P : ℂ) ^ (-(5 : ℂ) / 2)) * ((R : ℂ) ^ (-(5 : ℂ) / 2))) *
+            (((P : ℂ) ^ ((5 : ℂ) / 2)) * ((R : ℂ) ^ ((5 : ℂ) / 2)) *
+              Ψ (R • (u : ConfigSpace)))
+          = (((P : ℂ) ^ (-(5 : ℂ) / 2)) * ((P : ℂ) ^ ((5 : ℂ) / 2))) *
+              (((R : ℂ) ^ (-(5 : ℂ) / 2)) * ((R : ℂ) ^ ((5 : ℂ) / 2))) *
+              Ψ (R • (u : ConfigSpace)) := by ring
+        _ = 1 * 1 * Ψ (R • (u : ConfigSpace)) := by
+            rw [cpow_neg_five_div_two_mul_pos hP, cpow_neg_five_div_two_mul_pos hR]
+        _ = Ψ (R • (u : ConfigSpace)) := by ring
+    exact hc1.symm.trans hmul
+  have hLap_val : (∫ u : HyperSphere, star (B.Y K u) *
+        (-Laplacian.laplacian Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure) =
+      cPR * (-deriv (deriv (ψ K)) R +
+        (((hyperEll (B.deg K) * (hyperEll (B.deg K) + 1) : ℝ) : ℂ) / (R : ℂ) ^ 2) * ψ K R) := by
+    have hconst : ∀ᶠ N : ℕ in atTop,
+        (∫ u : HyperSphere, star (B.Y K u) *
+          (-Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P)
+            (R • (u : ConfigSpace))) ∂hyperSphereMeasure) =
+        cPR * (-deriv (deriv (ψ K)) R +
+          (((hyperEll (B.deg K) * (hyperEll (B.deg K) + 1) : ℝ) : ℂ) / (R : ℂ) ^ 2) *
+            ψ K R) := by
+      filter_upwards [eventually_gt_atTop K] with N hKN
+      have hK_mem : K ∈ Finset.range N := Finset.mem_range.mpr hKN
+      have hS := integral_star_Y_mul_schrodinger_eq B (Finset.range N) ψ 0 hP hR
+        (fun K' _ ↦ hψ K') (integrable_zero _ _ _) hK_mem
+      have hV0 : ∀ K' ∈ Finset.range N, channelPotential B (0 : ConfigSpace → ℂ) K K' R = 0 :=
+        fun K' _ ↦ by simp [channelPotential_def]
+      rw [Finset.sum_congr rfl fun K' hK' ↦ by rw [hV0 K' hK', zero_mul], Finset.sum_const_zero,
+        add_zero] at hS
+      have hwave_int : Integrable (fun u : HyperSphere ↦
+          star (B.Y K u) * hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace)))
+          hyperSphereMeasure := by
+        have hint0 : ∀ K' : ℕ, Integrable (fun u : HyperSphere ↦
+            star (B.Y K u) * B.Y K' u) hyperSphereMeasure := fun K' ↦ by
+          obtain ⟨CK, _, hCK⟩ := B.exists_norm_le K
+          exact (B.integrable K').bdd_mul (B.continuous K).star.aestronglyMeasurable
+            (Eventually.of_forall fun u ↦ by simpa [norm_star] using hCK u)
+        have hcongr : (fun u : HyperSphere ↦
+            star (B.Y K u) * hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace))) =
+            fun u : HyperSphere ↦ cPR * ∑ K' ∈ Finset.range N,
+              ψ K' R * (star (B.Y K u) * B.Y K' u) := by
+          ext u
+          have hnorm : ‖R • (u : ConfigSpace)‖ = R := by
+            rw [norm_smul, mem_sphere_zero_iff_norm.mp u.2, mul_one, Real.norm_of_nonneg hR.le]
+          rw [hypersphericalWave_def, hnorm, unitSphereProj_smul hR u,
+            cpow_mul_neg_five_div_two hP.le hR.le]
+          simp_rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun K' _ ↦ ?_
+          dsimp only [cPR]; ring
+        rw [hcongr]
+        exact (integrable_finsetSum _ fun K' _ ↦ (hint0 K').const_mul _).const_mul cPR
+      have hwave_proj : (∫ u : HyperSphere, star (B.Y K u) *
+            ((-(P : ℂ) ^ 2) * hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace)))
+            ∂hyperSphereMeasure) = cPR * (-((P : ℂ) ^ 2) * ψ K R) := by
+        have hcongr : (fun u : HyperSphere ↦ star (B.Y K u) *
+              ((-(P : ℂ) ^ 2) *
+                hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace)))) =
+            fun u : HyperSphere ↦ (cPR * (-(P : ℂ) ^ 2)) *
+              (star (B.Y K u) * (∑ K' ∈ Finset.range N, ψ K' R * B.Y K' u)) := by
+          ext u
+          have hnorm : ‖R • (u : ConfigSpace)‖ = R := by
+            rw [norm_smul, mem_sphere_zero_iff_norm.mp u.2, mul_one, Real.norm_of_nonneg hR.le]
+          rw [hypersphericalWave_def, hnorm, unitSphereProj_smul hR u,
+            cpow_mul_neg_five_div_two hP.le hR.le]
+          dsimp only [cPR]; ring
+        have hsum_int : Integrable (fun u : HyperSphere ↦
+            star (B.Y K u) * ∑ K' ∈ Finset.range N, ψ K' R * B.Y K' u) hyperSphereMeasure := by
+          have hsum_eq : (fun u : HyperSphere ↦
+              star (B.Y K u) * ∑ K' ∈ Finset.range N, ψ K' R * B.Y K' u) =
+              fun u : HyperSphere ↦
+                ∑ K' ∈ Finset.range N, ψ K' R * (star (B.Y K u) * B.Y K' u) := by
+            ext u; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun K' _ ↦ by ring
+          rw [hsum_eq]
+          refine integrable_finsetSum _ fun K' _ ↦ ?_
+          obtain ⟨CK, _, hCK⟩ := B.exists_norm_le K
+          exact ((B.integrable K').bdd_mul (B.continuous K).star.aestronglyMeasurable
+            (Eventually.of_forall fun u ↦ by simpa [norm_star] using hCK u)).const_mul _
+        rw [hcongr, integral_const_mul]
+        have hsum_eq : (∫ u : HyperSphere,
+              star (B.Y K u) * ∑ K' ∈ Finset.range N, ψ K' R * B.Y K' u ∂hyperSphereMeasure) =
+            ψ K R := by
+          have hfun_eq : (fun u : HyperSphere ↦
+              star (B.Y K u) * ∑ K' ∈ Finset.range N, ψ K' R * B.Y K' u) =
+              fun u : HyperSphere ↦
+                ∑ K' ∈ Finset.range N, ψ K' R * (star (B.Y K u) * B.Y K' u) := by
+            ext u; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun K' _ ↦ by ring
+          rw [hfun_eq, integral_finsetSum _ fun K' _ ↦ by
+            obtain ⟨CK, _, hCK⟩ := B.exists_norm_le K
+            exact ((B.integrable K').bdd_mul (B.continuous K).star.aestronglyMeasurable
+              (Eventually.of_forall fun u ↦ by simpa [norm_star] using hCK u)).const_mul _]
+          simp_rw [integral_const_mul, B.orthonormal]
+          simp [hK_mem]
+        rw [hsum_eq]; ring
+      have hlap_int_N : Integrable (fun u : HyperSphere ↦ star (B.Y K u) *
+          (-Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P)
+            (R • (u : ConfigSpace)))) hyperSphereMeasure := by
+        have hlap_eq_pt : (fun u : HyperSphere ↦ star (B.Y K u) *
+              (-Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P)
+                (R • (u : ConfigSpace)))) =
+            fun u : HyperSphere ↦ star (B.Y K u) *
+              (-Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P)
+                (R • (u : ConfigSpace)) +
+                ((0 : ConfigSpace → ℂ) (R • (u : ConfigSpace)) - (P : ℂ) ^ 2) *
+                  hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace))) -
+              star (B.Y K u) * ((-(P : ℂ) ^ 2) *
+                hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace))) := by
+          ext u; simp only [Pi.zero_apply]; ring
+        have hschr_int : Integrable (fun u : HyperSphere ↦ star (B.Y K u) *
+              (-Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P)
+                (R • (u : ConfigSpace)) +
+                ((0 : ConfigSpace → ℂ) (R • (u : ConfigSpace)) - (P : ℂ) ^ 2) *
+                  hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace))))
+            hyperSphereMeasure := by
+          have hcongr2 : (fun u : HyperSphere ↦ star (B.Y K u) *
+                (-Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P)
+                  (R • (u : ConfigSpace)) +
+                  ((0 : ConfigSpace → ℂ) (R • (u : ConfigSpace)) - (P : ℂ) ^ 2) *
+                    hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace)))) =
+              fun u : HyperSphere ↦ cPR * ∑ K' ∈ Finset.range N,
+                (-deriv (deriv (ψ K')) R +
+                  (((hyperEll (B.deg K') * (hyperEll (B.deg K') + 1) : ℝ) : ℂ) / (R : ℂ) ^ 2 -
+                    (P : ℂ) ^ 2) * ψ K' R) * (star (B.Y K u) * B.Y K' u) := by
+            ext u
+            set X : ConfigSpace := R • (u : ConfigSpace)
+            have hX_norm : ‖X‖ = R := by
+              rw [norm_smul, mem_sphere_zero_iff_norm.mp u.2, mul_one, Real.norm_of_nonneg hR.le]
+            have hX_ne : X ≠ 0 := norm_pos_iff.mp (hX_norm ▸ hR)
+            have hmode : ∀ K' ∈ Finset.range N, ContDiffAt ℝ 2
+                  (fun y : ConfigSpace ↦ ((‖y‖ : ℂ) ^ (-(5 : ℂ) / 2)) * ψ K' ‖y‖ *
+                    B.Y K' (unitSphereProj y)) X ∧
+                Laplacian.laplacian (fun y : ConfigSpace ↦ ((‖y‖ : ℂ) ^ (-(5 : ℂ) / 2)) *
+                    ψ K' ‖y‖ * B.Y K' (unitSphereProj y)) X =
+                  ((R : ℂ) ^ (-(5 : ℂ) / 2)) * (deriv (deriv (ψ K')) R -
+                    ((hyperEll (B.deg K') * (hyperEll (B.deg K') + 1) : ℝ) : ℂ) / (R : ℂ) ^ 2 *
+                      ψ K' R) * B.Y K' u := fun K' _ ↦ by
+              obtain ⟨hcd', hlap'⟩ := radialMode_laplacian B K' hX_ne (hX_norm ▸ hψ K')
+              rw [hX_norm, unitSphereProj_smul hR u] at hlap'; exact ⟨hcd', hlap'⟩
+            have hwave_eq : hypersphericalWave B (Finset.range N) ψ P =ᶠ[𝓝 X]
+                ((P : ℂ) ^ (-(5 : ℂ) / 2)) • (fun y : ConfigSpace ↦ ∑ K' ∈ Finset.range N,
+                  ((‖y‖ : ℂ) ^ (-(5 : ℂ) / 2)) * ψ K' ‖y‖ * B.Y K' (unitSphereProj y)) := by
+              filter_upwards [isOpen_ne.mem_nhds hX_ne] with y hy
+              rw [hypersphericalWave_def, cpow_mul_neg_five_div_two hP.le (norm_nonneg y)]
+              simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+              exact Finset.sum_congr rfl fun K' _ ↦ by ring
+            have hlap_wave : Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P) X =
+                ((P : ℂ) ^ (-(5 : ℂ) / 2)) * ((R : ℂ) ^ (-(5 : ℂ) / 2)) *
+                  ∑ K' ∈ Finset.range N, (deriv (deriv (ψ K')) R -
+                    ((hyperEll (B.deg K') * (hyperEll (B.deg K') + 1) : ℝ) : ℂ) / (R : ℂ) ^ 2 *
+                      ψ K' R) * B.Y K' u := by
+              rw [(laplacian_congr_nhds hwave_eq).eq_of_nhds,
+                laplacian_smul ((P : ℂ) ^ (-(5 : ℂ) / 2))
+                  (ContDiffAt.sum fun K' hK' ↦ (hmode K' hK').1),
+                laplacian_finset_sum (Finset.range N) _ X (fun K' hK' ↦ (hmode K' hK').1),
+                smul_eq_mul, Finset.sum_congr rfl fun K' hK' ↦ (hmode K' hK').2]
+              simp_rw [mul_assoc ((R : ℂ) ^ (-(5 : ℂ) / 2)), ← Finset.mul_sum]; ring
+            rw [hlap_wave, hypersphericalWave_def, hX_norm, unitSphereProj_smul hR u,
+              cpow_mul_neg_five_div_two hP.le hR.le]
+            simp only [Pi.zero_apply, zero_sub, Finset.mul_sum, ← Finset.sum_neg_distrib,
+              ← Finset.sum_add_distrib]
+            refine Finset.sum_congr rfl fun K' _ ↦ ?_
+            dsimp only [cPR]; ring
+          rw [hcongr2]
+          refine (integrable_finsetSum _ fun K' _ ↦ ?_).const_mul cPR
+          obtain ⟨CK, _, hCK⟩ := B.exists_norm_le K
+          exact ((B.integrable K').bdd_mul (B.continuous K).star.aestronglyMeasurable
+            (Eventually.of_forall fun u ↦ by simpa [norm_star] using hCK u)).const_mul _
+        rw [hlap_eq_pt]
+        exact hschr_int.sub (hwave_int.const_mul (-(P : ℂ) ^ 2) |>.congr
+          (Eventually.of_forall fun u ↦ by ring))
+      have hsplit_int : (∫ u : HyperSphere, star (B.Y K u) *
+            (-Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P)
+              (R • (u : ConfigSpace))) ∂hyperSphereMeasure) +
+          (∫ u : HyperSphere, star (B.Y K u) *
+            ((-(P : ℂ) ^ 2) * hypersphericalWave B (Finset.range N) ψ P
+              (R • (u : ConfigSpace))) ∂hyperSphereMeasure) =
+          ∫ u : HyperSphere, star (B.Y K u) *
+            (-Laplacian.laplacian (hypersphericalWave B (Finset.range N) ψ P)
+              (R • (u : ConfigSpace)) +
+              ((0 : ConfigSpace → ℂ) (R • (u : ConfigSpace)) - (P : ℂ) ^ 2) *
+                hypersphericalWave B (Finset.range N) ψ P (R • (u : ConfigSpace)))
+            ∂hyperSphereMeasure := by
+        rw [← integral_add hlap_int_N (hwave_int.const_mul (-(P : ℂ) ^ 2) |>.congr
+          (Eventually.of_forall fun u ↦ by ring))]
+        refine integral_congr_ae (Eventually.of_forall fun u ↦ ?_)
+        simp only [Pi.zero_apply]; ring
+      rw [hwave_proj, hS] at hsplit_int
+      linear_combination hsplit_int
+    exact tendsto_nhds_unique hLap_lim (tendsto_const_nhds.congr' (hconst.mono fun _ h ↦ h.symm))
+  have hpot_hasSum := integral_star_Y_mul_potential_hasSum (threeBodyPotential frame V) hV φ K
+  have hpot_int : Integrable (fun u : HyperSphere ↦
+      star (B.Y K u) * threeBodyPotential frame V (R • (u : ConfigSpace)) *
+        Ψ (R • (u : ConfigSpace))) hyperSphereMeasure := by
+    have hV_int1 : Integrable (fun u : HyperSphere ↦
+        star (B.Y K u) * threeBodyPotential frame V (R • (u : ConfigSpace)) * (cPR * φ u))
+        hyperSphereMeasure := by
+      obtain ⟨CK, _, hCK⟩ := B.exists_norm_le K
+      have hYK_top : MemLp (B.Y K) ⊤ hyperSphereMeasure :=
+        memLp_top_of_bound (B.continuous K).aestronglyMeasurable CK (Eventually.of_forall hCK)
+      have hf : MemLp (fun u : HyperSphere ↦
+          (star (B.Y K u) * threeBodyPotential frame V (R • (u : ConfigSpace))) * φ u) 1
+          hyperSphereMeasure :=
+        ((hYK_top.star.mul hV : MemLp _ 2 hyperSphereMeasure).mul (Lp.memLp φ))
+      exact ((hf.integrable le_rfl).const_mul cPR).congr
+        (Eventually.of_forall fun u ↦ by ring)
+    exact hV_int1.congr (hΨ_ae.mono fun u hu ↦ by
+      change star (B.Y K u) * threeBodyPotential frame V (R • (u : ConfigSpace)) * (cPR * φ u) =
+        star (B.Y K u) * threeBodyPotential frame V (R • (u : ConfigSpace)) *
+          Ψ (R • (u : ConfigSpace))
+      rw [show Ψ (R • (u : ConfigSpace)) = cPR * φ u from hu])
+  have hpot_val : (∫ u : HyperSphere, star (B.Y K u) *
+        threeBodyPotential frame V (R • (u : ConfigSpace)) * Ψ (R • (u : ConfigSpace))
+        ∂hyperSphereMeasure) =
+      cPR * ∑' K' : ℕ, channelPotential B (threeBodyPotential frame V) K K' R * ψ K' R := by
+    have hcongr : (∫ u : HyperSphere, star (B.Y K u) *
+          threeBodyPotential frame V (R • (u : ConfigSpace)) * Ψ (R • (u : ConfigSpace))
+          ∂hyperSphereMeasure) =
+        cPR * ∫ u : HyperSphere, star (B.Y K u) *
+          threeBodyPotential frame V (R • (u : ConfigSpace)) * φ u ∂hyperSphereMeasure := by
+      rw [← integral_const_mul]
+      refine integral_congr_ae (hΨ_ae.mono fun u hu ↦ ?_)
+      change star (B.Y K u) * threeBodyPotential frame V (R • (u : ConfigSpace)) *
+          Ψ (R • (u : ConfigSpace)) =
+        cPR * (star (B.Y K u) * threeBodyPotential frame V (R • (u : ConfigSpace)) * φ u)
+      rw [show Ψ (R • (u : ConfigSpace)) = cPR * φ u from hu]; ring
+    rw [hcongr]
+    dsimp only [B]
+    rw [← hpot_hasSum.tsum_eq]
+    congr 1; refine tsum_congr fun K' ↦ ?_; rw [hφ_coeff K']
+  have hp2_int : Integrable (fun u : HyperSphere ↦
+      star (B.Y K u) * (-(P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace)))) hyperSphereMeasure := by
+    obtain ⟨CK, _, hCK⟩ := B.exists_norm_le K
+    have hYK_top : MemLp (B.Y K) ⊤ hyperSphereMeasure :=
+      memLp_top_of_bound (B.continuous K).aestronglyMeasurable CK (Eventually.of_forall hCK)
+    have h1 := ((hYK_top.star.mul (Lp.memLp φ)).integrable one_le_two).const_mul
+      (cPR * (-(P : ℂ) ^ 2))
+    exact h1.congr (hΨ_ae.mono fun u hu ↦ by
+      change cPR * -(P : ℂ) ^ 2 * (star (B.Y K u) * φ u) =
+        star (B.Y K u) * (-(P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace)))
+      rw [show Ψ (R • (u : ConfigSpace)) = cPR * φ u from hu]; ring)
+  have hp2_val : (∫ u : HyperSphere, star (B.Y K u) *
+        (-(P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure) =
+      cPR * (-((P : ℂ) ^ 2) * ψ K R) := by
+    have hcongr : (∫ u : HyperSphere, star (B.Y K u) *
+          (-(P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure) =
+        cPR * (-(P : ℂ) ^ 2) * ⟪b K, φ⟫_ℂ := by
+      rw [MeasureTheory.L2.inner_def, ← integral_const_mul]
+      refine integral_congr_ae ?_
+      let YK : C(HyperSphere, ℂ) := ⟨B.Y K, B.continuous K⟩
+      filter_upwards [hΨ_ae, YK.coeFn_toLp (p := 2) (𝕜 := ℂ) hyperSphereMeasure] with u hu1 hu2
+      have hbK : b K u = YK u := by
+        rw [completeHypersphericalHilbertBasis_apply]; exact hu2
+      rw [RCLike.inner_apply', ← Complex.star_def, hbK,
+        show Ψ (R • (u : ConfigSpace)) = cPR * φ u from hu1]
+      change star (B.Y K u) * (-(P : ℂ) ^ 2 * (cPR * φ u)) =
+        cPR * -(P : ℂ) ^ 2 * (star (B.Y K u) * φ u)
+      ring
+    rw [hcongr, hφ_coeff K]; ring
+  have h12 : (∫ u : HyperSphere, star (B.Y K u) *
+        (-Laplacian.laplacian Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure) +
+      (∫ u : HyperSphere, star (B.Y K u) *
+        (-(P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure) =
+      ∫ u : HyperSphere, (star (B.Y K u) * (-Laplacian.laplacian Ψ (R • (u : ConfigSpace))) +
+        star (B.Y K u) * (-(P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace)))) ∂hyperSphereMeasure :=
+    (integral_add hLap_int hp2_int).symm
+  have h123 : (∫ u : HyperSphere,
+        (star (B.Y K u) * (-Laplacian.laplacian Ψ (R • (u : ConfigSpace))) +
+          star (B.Y K u) * (-(P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace)))) ∂hyperSphereMeasure) +
+      (∫ u : HyperSphere, star (B.Y K u) *
+        threeBodyPotential frame V (R • (u : ConfigSpace)) * Ψ (R • (u : ConfigSpace))
+        ∂hyperSphereMeasure) = 0 := by
+    have hadd := integral_add (hLap_int.add hp2_int) hpot_int
+    simp only [Pi.add_apply] at hadd
+    rw [← hadd]
+    refine (integral_congr_ae (Eventually.of_forall fun u ↦ ?_)).trans hGal
+    rw [threeBodyHamiltonian_def]; ring
+  have hsum_gal : (∫ u : HyperSphere, star (B.Y K u) *
+        (-Laplacian.laplacian Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure) +
+      (∫ u : HyperSphere, star (B.Y K u) *
+        (-(P : ℂ) ^ 2 * Ψ (R • (u : ConfigSpace))) ∂hyperSphereMeasure) +
+      (∫ u : HyperSphere, star (B.Y K u) *
+        threeBodyPotential frame V (R • (u : ConfigSpace)) * Ψ (R • (u : ConfigSpace))
+        ∂hyperSphereMeasure) = 0 := by
+    rw [h12, h123]
+  rw [hLap_val, hp2_val, hpot_val] at hsum_gal
+  have hs_summable : Summable (fun K' : ℕ ↦
+      channelPotential B (threeBodyPotential frame V) K K' R * ψ K' R) := by
+    simpa only [hφ_coeff] using hpot_hasSum.summable
+  refine ⟨hs_summable, ?_⟩
+  have hzero : cPR * (-deriv (deriv (ψ K)) R +
+      (((hyperEll (B.deg K) * (hyperEll (B.deg K) + 1) : ℝ) : ℂ) / (R : ℂ) ^ 2 -
+        (P : ℂ) ^ 2) * ψ K R +
+      ∑' K' : ℕ, channelPotential B (threeBodyPotential frame V) K K' R * ψ K' R) = 0 := by
+    linear_combination hsum_gal
+  exact eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp hzero).resolve_left hcPR_ne)
+
+/-- **Non-vacuity witness** for the infinite-series $L^2(S^5)$ potential coupling identity
+`integral_star_Y_mul_potential_hasSum`: for the nonzero Gaussian three-body potential
+$V_\beta(\bm{x}) = e^{-\|\bm{x}\|^2}$ and the nonvanishing smooth state
+$\varphi(\hat X) = e^{-\|\bm{x}_0(\hat X)\|^2} \in L^2(S^5)$, the coupling integral expands as the
+convergent infinite Parseval series over all modes $K' \in \mathbb{N}$. -/
+theorem exists_nonzero_threeBodyGaussian_infinite_potential_hasSum {R : ℝ} (_hR : 0 < R) :
+    let V : Fin 3 → EuclideanSpace ℝ (Fin 3) → ℂ := fun _ x ↦ ((Real.exp (-(‖x‖ ^ 2)) : ℝ) : ℂ)
+    let φcont : C(HyperSphere, ℂ) :=
+      ⟨fun u ↦ ((Real.exp (-(‖jacobiX (u : ConfigSpace)‖ ^ 2)) : ℝ) : ℂ), by
+        have hX : Continuous fun u : HyperSphere ↦ jacobiX (u : ConfigSpace) :=
+          (((WithLp.prod_continuous_ofLp 2 (EuclideanSpace ℝ (Fin 3))
+            (EuclideanSpace ℝ (Fin 3))).comp
+            (jacobiSplit.continuous.comp continuous_subtype_val)).fst).congr
+            fun u ↦ by rw [jacobiX_def]; rfl
+        exact Complex.continuous_ofReal.comp
+          (Real.continuous_exp.comp ((continuous_norm.comp hX).pow 2).neg)⟩
+    let φ : Lp ℂ 2 hyperSphereMeasure := ContinuousMap.toLp 2 hyperSphereMeasure ℂ φcont
+    MemLp (fun u : HyperSphere ↦
+      threeBodyPotential canonicalJacobiFrame V (R • (u : ConfigSpace))) 2 hyperSphereMeasure ∧
+    φ ≠ 0 ∧
+    HasSum
+      (fun K' : ℕ ↦
+        channelPotential completeHypersphericalHarmonics (threeBodyPotential canonicalJacobiFrame V)
+          0 K' R * ⟪completeHypersphericalHilbertBasis K', φ⟫_ℂ)
+      (∫ u : HyperSphere, star (completeHypersphericalHarmonics.Y 0 u) *
+        threeBodyPotential canonicalJacobiFrame V (R • (u : ConfigSpace)) * φ u
+          ∂hyperSphereMeasure) := by
+  intro V φcont φ
+  have hV_cont : Continuous fun u : HyperSphere ↦
+      threeBodyPotential canonicalJacobiFrame V (R • (u : ConfigSpace)) := by
+    have hterm : ∀ γ : Fin 3, Continuous fun u : HyperSphere ↦
+        ((Real.exp (-(‖jacobiXβ canonicalJacobiFrame γ (R • (u : ConfigSpace))‖ ^ 2)) : ℝ) :
+          ℂ) := fun γ ↦ by
+      have hX : Continuous fun u : HyperSphere ↦
+          jacobiXβ canonicalJacobiFrame γ (R • (u : ConfigSpace)) := by
+        have h1 : Continuous fun u : HyperSphere ↦
+            canonicalJacobiFrame.rot γ (R • (u : ConfigSpace)) :=
+          (canonicalJacobiFrame.rot γ).continuous.comp
+            ((continuous_const_smul R).comp continuous_subtype_val)
+        have h2 : Continuous fun u : HyperSphere ↦
+            (jacobiSplit (canonicalJacobiFrame.rot γ (R • (u : ConfigSpace)))).fst :=
+          ((WithLp.prod_continuous_ofLp 2 (EuclideanSpace ℝ (Fin 3))
+            (EuclideanSpace ℝ (Fin 3))).comp (jacobiSplit.continuous.comp h1)).fst
+        exact h2.congr fun u ↦ by rw [jacobiXβ_def, jacobiX_def]
+      exact Complex.continuous_ofReal.comp
+        (Real.continuous_exp.comp ((continuous_norm.comp hX).pow 2).neg)
+    have hsum : (fun u : HyperSphere ↦
+        threeBodyPotential canonicalJacobiFrame V (R • (u : ConfigSpace))) =
+        fun u : HyperSphere ↦
+          ((Real.exp (-(‖jacobiXβ canonicalJacobiFrame 0 (R • (u : ConfigSpace))‖ ^ 2)) : ℝ) :
+            ℂ) +
+          ((Real.exp (-(‖jacobiXβ canonicalJacobiFrame 1 (R • (u : ConfigSpace))‖ ^ 2)) : ℝ) :
+            ℂ) +
+          ((Real.exp (-(‖jacobiXβ canonicalJacobiFrame 2 (R • (u : ConfigSpace))‖ ^ 2)) : ℝ) :
+            ℂ) := by
+      ext u; rw [threeBodyPotential_def, Fin.sum_univ_three, add_assoc]
+    exact (((hterm 0).add (hterm 1)).add (hterm 2)).congr fun u ↦ (congrFun hsum u).symm
+  have hV_mem : MemLp (fun u : HyperSphere ↦
+      threeBodyPotential canonicalJacobiFrame V (R • (u : ConfigSpace))) 2 hyperSphereMeasure :=
+    ContinuousMap.memLp hyperSphereMeasure ℂ (⟨_, hV_cont⟩ : C(HyperSphere, ℂ))
+  have hφ_ne : φ ≠ 0 := by
+    intro h0
+    have hφ_eq : ContinuousMap.toLp 2 hyperSphereMeasure ℂ φcont = 0 := h0
+    have hpt : (φcont : HyperSphere → ℂ) = 0 := by
+      have hae : (φcont : HyperSphere → ℂ) =ᵐ[hyperSphereMeasure] 0 :=
+        (φcont.coeFn_toLp (p := 2) (𝕜 := ℂ) hyperSphereMeasure).symm.trans
+          (hφ_eq ▸ Lp.coeFn_zero ℂ 2 hyperSphereMeasure)
+      exact Continuous.ae_eq_iff_eq hyperSphereMeasure φcont.continuous continuous_zero |>.mp hae
+    let u₀ : HyperSphere := ⟨EuclideanSpace.single 0 1, by simp⟩
+    have hval := congrFun hpt u₀
+    simp [φcont] at hval
+  exact ⟨hV_mem, hφ_ne,
+    integral_star_Y_mul_potential_hasSum (threeBodyPotential canonicalJacobiFrame V) hV_mem φ 0⟩
 
 end Papers.arxiv_2206_07374

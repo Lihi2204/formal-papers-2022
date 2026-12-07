@@ -23,7 +23,8 @@ sources:
     year: 2022
     url: "https://arxiv.org/abs/2203.10911v1"
     source_category: "arxiv"
-    arxiv: "2203.10911v1"
+    arxiv: "2203.10911"
+    arxiv_version: "v1"
     submitted_date: "2022-03-21"
     doi: "10.1016/j.na.2022.112881"
     venue: "Nonlinear Analysis, 221 (2022) Article Ref No 112881"

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nick Dimou, "An Introduction to Complex
-   Game Theory", arXiv:2204.02277 (v1), https://arxiv.org/abs/2204.02277, DOI:
+   Game Theory", arXiv:2204.02277 (v2), https://arxiv.org/abs/2204.02277, DOI:
    https://doi.org/10.48550/arXiv.2204.02277. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,10 +25,10 @@ import Papers.arxiv_2204_02277.StrategyPolytope
 import TauCeti.Analysis.Complex.Euclidean.Space
 
 /-!
-# Section 5: The Complex Minimax Theorem via Conic Duality (`arXiv:2204.02277v1`)
+# Section 5: The Complex Minimax Theorem via Conic Duality (`arXiv:2204.02277v2`)
 
 Formalizes Section 5 of Nick Dimou, *An Introduction to Complex Game Theory*
-(`arXiv:2204.02277v1`) under standard Lean axioms via constructive conic duality: Lemma 5.1,
+(`arXiv:2204.02277v2`) under standard Lean axioms via constructive conic duality: Lemma 5.1,
 `(P1)`–`(P*)`, `(D1)`–`(D*)`, literal `(P6)` counterexample (`main.tex`
 line 605), Slater conic strong duality on zero-imaginary-sum subspaces (`main.tex` lines 706–708),
 and Theorem 5.2 (`main.tex` lines 496–708). See `README.md#formalization-notes`.

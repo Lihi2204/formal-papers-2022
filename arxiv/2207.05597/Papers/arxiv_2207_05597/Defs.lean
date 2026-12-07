@@ -44,20 +44,20 @@ recovery operators for Song, Xia, and Zheng (`arXiv:2207.05597`).
 
 ## Source correspondence
 
-- `TRS_Solving_0711.tex` (`arXiv:2207.05597`):
-  - `\label{eq:TRS}`: `trsObj`, `trsOptVal`, `IsTrsGlobalMin`, `unitBall`.
-  - `\label{eq:C}`: `convexReformObj`, `convexReformOptVal`, `IsConvexReformGlobalMin`.
-  - `\label{eq:pro}`: `pgStep`, `pgStep_eq_ite`, `pgSeq`.
-  - `\label{eq:TRS_e}`, `\label{eq:proe}`: `trseOptVal`, `IsTrseGlobalMin`, `unitSphere`,
-    `pgeStep`, `pgeSeq`.
-  - `\label{eq:stationary}`–`\label{eq:com}`, `\label{tab:tab1}`: `IsTrsKKT`, `IsTrsStationary`,
+- `TRS_Solving_0711.tex` (`arXiv:2207.05597v1`):
+  - Problem `(TRS)` (line 97): `trsObj`, `trsOptVal`, `IsTrsGlobalMin`, `unitBall`.
+  - Problem `(C)` (line 103): `convexReformObj`, `convexReformOptVal`, `IsConvexReformGlobalMin`.
+  - Method `(PG)` (line 112): `pgStep`, `pgStep_eq_ite`, `pgSeq`.
+  - Problem `(TRSe)` (line 148) & Method `(PGe)` (line 153): `trseOptVal`, `IsTrseGlobalMin`,
+    `unitSphere`, `pgeStep`, `pgeSeq`.
+  - Equations `(2.1)`–`(2.2)` (line 190) & Table 1: `IsTrsKKT`, `IsTrsStationary`,
     `IsTrsSaddle`, `IsEasyCase`, `IsHardCase`, `IsHardCaseI`, `IsHardCaseII`, `IsIllCase`,
     `IsWellCase`.
-  - `\label{eq:C1}`, `\label{al:1}`:
+  - Problem `(D)` (line 334) & Algorithm 1 (line 576):
     `liftMat`, `liftVec`, `liftedObj`, `liftedOptVal`, `IsLiftedGlobalMin`,
     `IsLiftedSecondOrderStationary`, `liftedPgSeq`, `recoverTrsSol`, `algorithm1Seq`,
     `algorithm1Out`.
-  - `\label{eq:fg}`, `\label{eq:proe2}`: `gpgStep`, `gpgSeq`,
+  - Problem `(4.1)` (line 670) & Method `(PGe2)` (line 752): `gpgStep`, `gpgSeq`,
     `IsTrseKKT`, `IsTrseStationary`, `IsTrseSecondOrderStationary`, `liftedPgeSeq`.
 
 ## Formalization Notes
@@ -65,7 +65,7 @@ recovery operators for Song, Xia, and Zheng (`arXiv:2207.05597`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped Matrix.Norms.L2Operator Topology
@@ -79,7 +79,7 @@ section FeasibleAndSpectral
 variable (ι : Type*) [Fintype ι]
 
 /-- The closed unit Euclidean ball `B_n = {x ∈ EuclideanSpace ℝ ι | ‖x‖ ≤ 1}`. -/
-noncomputable def unitBall : Set (EuclideanSpace ℝ ι) :=
+@[expose] noncomputable def unitBall : Set (EuclideanSpace ℝ ι) :=
   Metric.closedBall 0 1
 
 lemma unitBall_def : unitBall ι = Metric.closedBall 0 1 := rfl
@@ -89,7 +89,7 @@ lemma mem_unitBall_iff (x : EuclideanSpace ℝ ι) : x ∈ unitBall ι ↔ ‖x�
   simp [unitBall]
 
 /-- The unit Euclidean sphere `∂B_n = {x ∈ EuclideanSpace ℝ ι | ‖x‖ = 1}`. -/
-noncomputable def unitSphere : Set (EuclideanSpace ℝ ι) :=
+@[expose] noncomputable def unitSphere : Set (EuclideanSpace ℝ ι) :=
   Metric.sphere 0 1
 
 lemma unitSphere_def : unitSphere ι = Metric.sphere 0 1 := rfl
@@ -127,7 +127,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Minimum eigenvalue `λ₁ = λ_min(H)` of a real symmetric matrix `H` on a nonempty index type `ι`.
 Uses `sInf (Set.range hH.eigenvalues)` so no extra `[Nonempty ι]` is needed in the signature;
 when `[Nonempty ι]` holds, it equals `⨅ i, hH.eigenvalues i`. -/
-noncomputable def minEig (H : Matrix ι ι ℝ) : ℝ :=
+@[expose] noncomputable def minEig (H : Matrix ι ι ℝ) : ℝ :=
   if hH : H.IsHermitian then sInf (Set.range hH.eigenvalues) else 0
 
 lemma minEig_def (H : Matrix ι ι ℝ) :
@@ -142,7 +142,7 @@ lemma minEig_eq_ciInf {H : Matrix ι ι ℝ} (hH : H.IsHermitian) :
   rw [minEig_of_isHermitian hH, sInf_range]
 
 /-- Spectral (Euclidean operator) norm `L = ‖H‖₂` of a matrix `H : Matrix ι ι ℝ`. -/
-noncomputable def opNormMat (H : Matrix ι ι ℝ) : ℝ :=
+@[expose] noncomputable def opNormMat (H : Matrix ι ι ℝ) : ℝ :=
   ‖H‖
 
 lemma opNormMat_def (H : Matrix ι ι ℝ) : opNormMat H = ‖H‖ := rfl
@@ -160,7 +160,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Quadratic objective `q(x) = (1/2) xᵀ H x + cᵀ x` of `(TRS)` on `EuclideanSpace ℝ ι`,
 delegating directly to `Optimization.trQuadModel`. -/
-noncomputable def trsObj (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def trsObj (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   Optimization.trQuadModel H c x.ofLp
 
 lemma trsObj_def (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
@@ -172,7 +172,7 @@ lemma trsObj_zero (H : Matrix ι ι ℝ) (c : ι → ℝ) : trsObj H c 0 = 0 := 
 
 /-- Euclidean gradient `∇q(x) = H x + c` of the quadratic objective `trsObj H c` for symmetric
 `H`. -/
-noncomputable def trsGrad (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
+@[expose] noncomputable def trsGrad (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (H.mulVec x.ofLp + c)
 
@@ -183,14 +183,14 @@ lemma trsGrad_apply (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace 
     (trsGrad H c x).ofLp i = H.mulVec x.ofLp i + c i := rfl
 
 /-- Optimal value `v(TRS) = inf { q(x) | x ∈ B_n }`. -/
-noncomputable def trsOptVal (H : Matrix ι ι ℝ) (c : ι → ℝ) : ℝ :=
+@[expose] noncomputable def trsOptVal (H : Matrix ι ι ℝ) (c : ι → ℝ) : ℝ :=
   sInf (trsObj H c '' unitBall ι)
 
 lemma trsOptVal_def (H : Matrix ι ι ℝ) (c : ι → ℝ) :
     trsOptVal H c = sInf (trsObj H c '' unitBall ι) := rfl
 
 /-- `x*` is a global minimizer of `(TRS)`: `x* ∈ B_n` and `q(x*) ≤ q(x)` for all `x ∈ B_n`. -/
-def IsTrsGlobalMin (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) : Prop :=
+@[expose] def IsTrsGlobalMin (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) : Prop :=
   x ∈ unitBall ι ∧ ∀ y ∈ unitBall ι, trsObj H c x ≤ trsObj H c y
 
 lemma isTrsGlobalMin_def (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
@@ -202,7 +202,7 @@ lemma isTrsGlobalMin_iff (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanS
   Iff.rfl
 
 /-- Objective function `q(x) + min{λ₁/2, 0}(1 - xᵀ x)` of the convex reformulation `(C)`. -/
-noncomputable def convexReformObj [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] noncomputable def convexReformObj [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x : EuclideanSpace ℝ ι) : ℝ :=
   trsObj H c x + min (minEig H / 2) 0 * (1 - ‖x‖ ^ 2)
 
@@ -211,11 +211,12 @@ lemma convexReformObj_def [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → �
     convexReformObj H c x = trsObj H c x + min (minEig H / 2) 0 * (1 - ‖x‖ ^ 2) := rfl
 
 /-- Optimal value `v(C)` of the convex reformulation `(C)`. -/
-noncomputable def convexReformOptVal [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ) : ℝ :=
+@[expose] noncomputable def convexReformOptVal [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ) :
+    ℝ :=
   sInf (convexReformObj H c '' unitBall ι)
 
 /-- `x*` is a global minimizer of `(C)`. -/
-def IsConvexReformGlobalMin [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] def IsConvexReformGlobalMin [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x : EuclideanSpace ℝ ι) : Prop :=
   x ∈ unitBall ι ∧ ∀ y ∈ unitBall ι, convexReformObj H c x ≤ convexReformObj H c y
 
@@ -226,7 +227,7 @@ lemma isConvexReformGlobalMin_def [DecidableEq ι] (H : Matrix ι ι ℝ) (c : �
 
 /-- KKT optimality condition for `(TRS)` with multiplier `lam / 2` (`lam ≥ 0`), delegating to
 `Optimization.IsTrBallKKT H c 1 x.ofLp lam`. -/
-def IsTrsKKT [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] def IsTrsKKT [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x : EuclideanSpace ℝ ι) (lam : ℝ) : Prop :=
   Optimization.IsTrBallKKT H c 1 x.ofLp lam
 
@@ -242,7 +243,7 @@ lemma isTrsKKT_iff [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
   rw [isTrsKKT_def, Optimization.isTrBallKKT_iff]
 
 /-- `x` is a first-order stationary point of `(TRS)` if there exists `lam ≥ 0` satisfying KKT. -/
-def IsTrsStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] def IsTrsStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x : EuclideanSpace ℝ ι) : Prop :=
   ∃ lam : ℝ, IsTrsKKT H c x lam
 
@@ -252,7 +253,7 @@ lemma isTrsStationary_def [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → �
 
 /-- `x` is a saddle point of `(TRS)` if it is stationary on `B_n` without being a local minimizer
 on `B_n`. -/
-def IsTrsSaddle [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] def IsTrsSaddle [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x : EuclideanSpace ℝ ι) : Prop :=
   IsTrsStationary H c x ∧ ¬ IsLocalMinOn (trsObj H c) (unitBall ι) x
 
@@ -269,21 +270,21 @@ section CaseClassification
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Range membership `c ∈ Range(H - λ₁ I)` expressed via matrix-vector multiplication. -/
-def inShiftedRange (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
+@[expose] def inShiftedRange (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
   ∃ u : ι → ℝ, (H - minEig H • 1).mulVec u = c
 
 lemma inShiftedRange_def (H : Matrix ι ι ℝ) (c : ι → ℝ) :
     inShiftedRange H c = ∃ u : ι → ℝ, (H - minEig H • 1).mulVec u = c := rfl
 
 /-- The "easy case" of `(TRS)`: `c ∉ Range(H - λ₁ I)`. -/
-def IsEasyCase (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
+@[expose] def IsEasyCase (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
   ¬ inShiftedRange H c
 
 lemma isEasyCase_def (H : Matrix ι ι ℝ) (c : ι → ℝ) :
     IsEasyCase H c = ¬ inShiftedRange H c := rfl
 
 /-- The "hard case" of `(TRS)`: `c ∈ Range(H - λ₁ I)`. -/
-def IsHardCase (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
+@[expose] def IsHardCase (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
   inShiftedRange H c
 
 lemma isHardCase_def (H : Matrix ι ι ℝ) (c : ι → ℝ) :
@@ -291,25 +292,25 @@ lemma isHardCase_def (H : Matrix ι ι ℝ) (c : ι → ℝ) :
 
 /-- Subcase (i) of the hard case: `c ∈ Range(H - λ₁ I)` and every global minimizer has KKT
 multiplier `λ* > -λ₁`. -/
-def IsHardCaseI (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
+@[expose] def IsHardCaseI (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
   IsHardCase H c ∧ ∀ x lam, IsTrsGlobalMin H c x → IsTrsKKT H c x lam → -minEig H < lam
 
 /-- Subcase (ii) of the hard case: `c ∈ Range(H - λ₁ I)`, global KKT multiplier satisfies
 `λ* = -λ₁`, and `‖(H - λ₁ I)† c‖ < 1`. -/
-def IsHardCaseII (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
+@[expose] def IsHardCaseII (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
   IsHardCase H c ∧
     (∃ x lam, IsTrsGlobalMin H c x ∧ IsTrsKKT H c x lam ∧ lam = -minEig H) ∧
     ‖WithLp.toLp 2 ((H - minEig H • 1).pinv.mulVec c)‖ < 1
 
 /-- Subcase (iii) of the hard case ("ill case"): `c ∈ Range(H - λ₁ I)`, global KKT multiplier
 satisfies `λ* = -λ₁`, and `‖(H - λ₁ I)† c‖ = 1`. -/
-def IsIllCase (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
+@[expose] def IsIllCase (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
   IsHardCase H c ∧
     (∃ x lam, IsTrsGlobalMin H c x ∧ IsTrsKKT H c x lam ∧ lam = -minEig H) ∧
     ‖WithLp.toLp 2 ((H - minEig H • 1).pinv.mulVec c)‖ = 1
 
 /-- The "well case" of `(TRS)`: either the easy case or hard case (i) or hard case (ii). -/
-def IsWellCase (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
+@[expose] def IsWellCase (H : Matrix ι ι ℝ) (c : ι → ℝ) : Prop :=
   IsEasyCase H c ∨ IsHardCaseI H c ∨ IsHardCaseII H c
 
 lemma isWellCase_def (H : Matrix ι ι ℝ) (c : ι → ℝ) :
@@ -325,7 +326,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- One step of the classical projected gradient method `(PG)` on the closed unit ball `B_n`:
 `x ↦ P_{B_n}(x - η ∇q(x))`. -/
-noncomputable def pgStep (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
+@[expose] noncomputable def pgStep (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
     (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   Optimization.metricProj (unitBall ι) (x - η • trsGrad H c x)
 
@@ -371,7 +372,7 @@ lemma pgStep_mem_unitBall (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ) (x 
   Optimization.metricProj_mem (nonempty_unitBall ι) (isClosed_unitBall ι) (convex_unitBall ι) _
 
 /-- Sequence `{x^k}_{k=0}^∞` generated by `(PG)` initialized at `x₀`. -/
-noncomputable def pgSeq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
+@[expose] noncomputable def pgSeq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
     (x₀ : EuclideanSpace ℝ ι) : ℕ → EuclideanSpace ℝ ι
   | 0 => x₀
   | k + 1 => pgStep H c η (pgSeq H c η x₀ k)
@@ -391,7 +392,7 @@ lemma pgSeq_mem_unitBall {H : Matrix ι ι ℝ} {c : ι → ℝ} {η : ℝ} {x�
   | succ k => exact pgStep_mem_unitBall H c η _
 
 /-- One step of `(PGe)` on the unit sphere `∂B_n`, staying fixed if `x - η ∇q(x) = 0`. -/
-noncomputable def pgeStep (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
+@[expose] noncomputable def pgeStep (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
     (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   let s := x - η • trsGrad H c x
   if s = 0 then x else ‖s‖⁻¹ • s
@@ -412,7 +413,7 @@ lemma pgeStep_mem_unitSphere {H : Matrix ι ι ℝ} {c : ι → ℝ} {η : ℝ}
     simp [norm_smul, inv_mul_cancel₀ hpos.ne']
 
 /-- Sequence `{x^k}_{k=0}^∞` generated by `(PGe)` initialized at `x₀`. -/
-noncomputable def pgeSeq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
+@[expose] noncomputable def pgeSeq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
     (x₀ : EuclideanSpace ℝ ι) : ℕ → EuclideanSpace ℝ ι
   | 0 => x₀
   | k + 1 => pgeStep H c η (pgeSeq H c η x₀ k)
@@ -441,13 +442,13 @@ section LiftedVectors
 variable {ι : Type*}
 
 /-- Block-diagonal lifted Hessian `A = diag(H, H)` on `ι ⊕ ι`. -/
-def liftMat (H : Matrix ι ι ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
+@[expose] def liftMat (H : Matrix ι ι ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   Matrix.fromBlocks H 0 0 H
 
 lemma liftMat_def (H : Matrix ι ι ℝ) : liftMat H = Matrix.fromBlocks H 0 0 H := rfl
 
 /-- Lifted linear vector `a = (c, 0)` on `ι ⊕ ι`. -/
-def liftVec (c : ι → ℝ) : ι ⊕ ι → ℝ :=
+@[expose] def liftVec (c : ι → ℝ) : ι ⊕ ι → ℝ :=
   Sum.elim c 0
 
 lemma liftVec_def (c : ι → ℝ) : liftVec c = Sum.elim c 0 := rfl
@@ -459,21 +460,21 @@ lemma liftVec_inl (c : ι → ℝ) (i : ι) : liftVec c (Sum.inl i) = c i := rfl
 lemma liftVec_inr (c : ι → ℝ) (i : ι) : liftVec c (Sum.inr i) = 0 := rfl
 
 /-- Pair-to-sum Euclidean embedding `(x, y) ↦ z ∈ EuclideanSpace ℝ (ι ⊕ ι)`. -/
-def pairToLifted (x y : EuclideanSpace ℝ ι) : EuclideanSpace ℝ (ι ⊕ ι) :=
+@[expose] def pairToLifted (x y : EuclideanSpace ℝ ι) : EuclideanSpace ℝ (ι ⊕ ι) :=
   WithLp.toLp 2 (Sum.elim x.ofLp y.ofLp)
 
 lemma pairToLifted_def (x y : EuclideanSpace ℝ ι) :
     pairToLifted x y = WithLp.toLp 2 (Sum.elim x.ofLp y.ofLp) := rfl
 
 /-- First component `x` of a lifted vector `z ∈ EuclideanSpace ℝ (ι ⊕ ι)`. -/
-def liftedFst (z : EuclideanSpace ℝ (ι ⊕ ι)) : EuclideanSpace ℝ ι :=
+@[expose] def liftedFst (z : EuclideanSpace ℝ (ι ⊕ ι)) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (fun i ↦ z.ofLp (Sum.inl i))
 
 lemma liftedFst_def (z : EuclideanSpace ℝ (ι ⊕ ι)) :
     liftedFst z = WithLp.toLp 2 (fun i ↦ z.ofLp (Sum.inl i)) := rfl
 
 /-- Second component `y` of a lifted vector `z ∈ EuclideanSpace ℝ (ι ⊕ ι)`. -/
-def liftedSnd (z : EuclideanSpace ℝ (ι ⊕ ι)) : EuclideanSpace ℝ ι :=
+@[expose] def liftedSnd (z : EuclideanSpace ℝ (ι ⊕ ι)) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (fun i ↦ z.ofLp (Sum.inr i))
 
 lemma liftedSnd_def (z : EuclideanSpace ℝ (ι ⊕ ι)) :
@@ -512,7 +513,7 @@ lemma norm_lifted_sq (z : EuclideanSpace ℝ (ι ⊕ ι)) :
   exact norm_pairToLifted_sq _ _
 
 /-- Objective `f(z) = (1/2) zᵀ A z + aᵀ z` of the lifted problem `(D')`. -/
-noncomputable def liftedObj (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] noncomputable def liftedObj (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (z : EuclideanSpace ℝ (ι ⊕ ι)) : ℝ :=
   trsObj (liftMat H) (liftVec c) z
 
@@ -531,16 +532,16 @@ lemma liftedObj_pairToLifted (H : Matrix ι ι ℝ) (c : ι → ℝ) (x y : Eucl
   ring
 
 /-- Optimal value `v(D)` of the lifted problem `(D')`. -/
-noncomputable def liftedOptVal (H : Matrix ι ι ℝ) (c : ι → ℝ) : ℝ :=
+@[expose] noncomputable def liftedOptVal (H : Matrix ι ι ℝ) (c : ι → ℝ) : ℝ :=
   trsOptVal (liftMat H) (liftVec c)
 
 /-- `z*` is a global minimizer of `(D')`. -/
-def IsLiftedGlobalMin (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] def IsLiftedGlobalMin (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (z : EuclideanSpace ℝ (ι ⊕ ι)) : Prop :=
   IsTrsGlobalMin (liftMat H) (liftVec c) z
 
-/-- Second-order stationarity predicate (Proposition 3.1) for `(D)` at `(x*, y*) ∈ B_{2n}`. -/
-def IsLiftedSecondOrderStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+/-- Second-order stationarity predicate (Proposition 3.3) for `(D)` at `(x*, y*) ∈ B_{2n}`. -/
+@[expose] def IsLiftedSecondOrderStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x y : EuclideanSpace ℝ ι) : Prop :=
   ∃ lam : ℝ, IsTrsKKT (liftMat H) (liftVec c) (pairToLifted x y) lam ∧
     (‖x‖ ^ 2 + ‖y‖ ^ 2 < 1 → H.PosSemidef) ∧
@@ -549,12 +550,12 @@ def IsLiftedSecondOrderStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : �
         0 ≤ dotProduct u ((H + lam • 1).mulVec u) + dotProduct v ((H + lam • 1).mulVec v))
 
 /-- Sequence `{z^k}_{k=0}^∞` generated by `(PG2)` on `(D')`. -/
-noncomputable def liftedPgSeq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
+@[expose] noncomputable def liftedPgSeq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
     (z₀ : EuclideanSpace ℝ (ι ⊕ ι)) : ℕ → EuclideanSpace ℝ (ι ⊕ ι) :=
   pgSeq (liftMat H) (liftVec c) η z₀
 
 /-- Closed-form recovery formula (3.3) mapping a point `(x̃, ỹ) ∈ B_{2n}` to `x* ∈ B_n`. -/
-noncomputable def recoverTrsSol (x y : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def recoverTrsSol (x y : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   if y = 0 then x
   else
     let xy := inner ℝ x y
@@ -574,12 +575,12 @@ lemma recoverTrsSol_of_ne_zero {x y : EuclideanSpace ℝ ι} (hy : y ≠ 0) :
   simp [recoverTrsSol, hy]
 
 /-- Iterates of Algorithm 1 on `B_{2n}`. -/
-noncomputable def algorithm1Seq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
+@[expose] noncomputable def algorithm1Seq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
     (z₀ : EuclideanSpace ℝ (ι ⊕ ι)) (k : ℕ) : EuclideanSpace ℝ (ι ⊕ ι) :=
   liftedPgSeq H c η z₀ k
 
 /-- Recovered `(TRS)` candidate after `k` iterations of Algorithm 1. -/
-noncomputable def algorithm1Out (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
+@[expose] noncomputable def algorithm1Out (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
     (z₀ : EuclideanSpace ℝ (ι ⊕ ι)) (k : ℕ) : EuclideanSpace ℝ ι :=
   let zk := algorithm1Seq H c η z₀ k
   recoverTrsSol (liftedFst zk) (liftedSnd zk)
@@ -593,11 +594,11 @@ section EqualityConstrainedDefs
 variable {ι : Type*} [Fintype ι]
 
 /-- Optimal value `v(TRSe) = inf { q(x) | x ∈ ∂B_n }`. -/
-noncomputable def trseOptVal (H : Matrix ι ι ℝ) (c : ι → ℝ) : ℝ :=
+@[expose] noncomputable def trseOptVal (H : Matrix ι ι ℝ) (c : ι → ℝ) : ℝ :=
   sInf (trsObj H c '' unitSphere ι)
 
 /-- `x*` is a global minimizer of `(TRSe)`. -/
-def IsTrseGlobalMin (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) : Prop :=
+@[expose] def IsTrseGlobalMin (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) : Prop :=
   x ∈ unitSphere ι ∧ ∀ y ∈ unitSphere ι, trsObj H c x ≤ trsObj H c y
 
 lemma isTrseGlobalMin_def (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
@@ -611,7 +612,7 @@ lemma isTrseGlobalMin_iff (H : Matrix ι ι ℝ) (c : ι → ℝ) (x : Euclidean
 
 /-- KKT condition for `(TRSe)` with multiplier `lam / 2`: `(H + lam I) x + c = 0` and `‖x‖ = 1`
 (note `lam ∈ ℝ` may be negative for equality constraints). -/
-def IsTrseKKT [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] def IsTrseKKT [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x : EuclideanSpace ℝ ι) (lam : ℝ) : Prop :=
   (H + lam • 1).mulVec x.ofLp = -c ∧ ‖x‖ = 1
 
@@ -626,29 +627,29 @@ lemma isTrseKKT_iff [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
   Iff.rfl
 
 /-- `x` is a first-order stationary point of `(TRSe)`. -/
-def IsTrseStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] def IsTrseStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x : EuclideanSpace ℝ ι) : Prop :=
   ∃ lam : ℝ, IsTrseKKT H c x lam
 
 /-- Second-order stationarity predicate for `(TRSe)` at `x* ∈ ∂B_n`. -/
-def IsTrseSecondOrderStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
+@[expose] def IsTrseSecondOrderStationary [DecidableEq ι] (H : Matrix ι ι ℝ) (c : ι → ℝ)
     (x : EuclideanSpace ℝ ι) : Prop :=
   ∃ lam : ℝ, IsTrseKKT H c x lam ∧
     ∀ u : ι → ℝ, dotProduct u x.ofLp = 0 → 0 ≤ dotProduct u ((H + lam • 1).mulVec u)
 
 /-- Sequence `{z^k}_{k=0}^∞` generated by `(PGe2)` on `(De)`. -/
-noncomputable def liftedPgeSeq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
+@[expose] noncomputable def liftedPgeSeq (H : Matrix ι ι ℝ) (c : ι → ℝ) (η : ℝ)
     (z₀ : EuclideanSpace ℝ (ι ⊕ ι)) : ℕ → EuclideanSpace ℝ (ι ⊕ ι) :=
   pgeSeq (liftMat H) (liftVec c) η z₀
 
 /-- Metric projection set `P_Q(y) = {x ∈ Q | ∀ z ∈ Q, ‖x - y‖ ≤ ‖z - y‖}` onto a general
 closed nonempty set `Q`. -/
-def metricProjSet {E : Type*} [PseudoMetricSpace E] (Q : Set E) (y : E) : Set E :=
+@[expose] def metricProjSet {E : Type*} [PseudoMetricSpace E] (Q : Set E) (y : E) : Set E :=
   {x ∈ Q | ∀ z ∈ Q, dist x y ≤ dist z y}
 
-/-- Generalized projected gradient `(GPG)` next-iterate relation (4.2):
+/-- Generalized projected gradient `(GPG)` next-iterate relation (`TRS_Solving_0711.tex:677`):
 `x' ∈ argmin { ‖x - xₖ‖² | x ∈ P_Q(xₖ - η_e ∇h(xₖ)) }`. -/
-def IsGpgStep {E : Type*} [PseudoMetricSpace E] (gradH : E → E) (Q : Set E)
+@[expose] def IsGpgStep {E : Type*} [PseudoMetricSpace E] (gradH : E → E) (Q : Set E)
     (η : ℝ) [SMul ℝ E] [Sub E] (x x' : E) : Prop :=
   let s := x - η • gradH x
   x' ∈ metricProjSet Q s ∧ ∀ z ∈ metricProjSet Q s, dist x' x ≤ dist z x

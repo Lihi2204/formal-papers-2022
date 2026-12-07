@@ -1,5 +1,7 @@
 # Larger Greedy Sums for Reverse Partially Greedy Bases (`arXiv:2208.13291v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Hùng Việt Chu, *Larger greedy sums for reverse partially greedy bases* (`arXiv:2208.13291v3`), verified with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

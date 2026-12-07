@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Invariance Properties, Martingale Rate Criterion, and `f`-to-Norm Equivalence
 
 Formalizes Propositions 1, 2, and 3 of Morinaga, Fukuchi, Sakuma, and Akimoto
-(`arXiv:2209.12467v1`), together with almost-sure non-hitting of any fixed point by the
+(`arXiv:2209.12467v4`), together with almost-sure non-hitting of any fixed point by the
 `(1+1)`-ES Markov chain under isotropic Gaussian perturbations.
 
 ## Main declarations
@@ -47,7 +47,7 @@ Formalizes Propositions 1, 2, and 3 of Morinaga, Fukuchi, Sakuma, and Akimoto
   `limsup_logDistRate_eq_limsup_log_obj`, `prop_f_norm_liminf`, `prop_f_norm_limsup`,
   `prop_f_norm`: Proposition 3 (`prop:f-norm`).
 
-## Source correspondence (`template.tex`, `arXiv:2209.12467v1`)
+## Source correspondence (`template.tex`, `arXiv:2209.12467v4`)
 - Proposition 1 (`prop:invariance`, L385–394; proof `apdx:prop:invariance`, L2376–2383)
 - Proposition 2 (`prop:convergence_rate`, L429–449; proof `apdx:prop:convergence_rate`, L2384–2399)
 - Proposition 3 (`prop:f-norm`, L558–580; proof `apdx:prop:f-norm`, L2400–2416)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ Establishes the flat-surface Dirichlet–Neumann operator $\hat\partial_y$, the 
 $(\beta, \zeta)$ system and its equivalence with `SatisfiesWeaklyNonlinearSystem`, refutations of
 the source sign/boundary-bracket/parity errata, even-subspace invariance, exact `(1, 1, 2)`
 cubic interaction formulas refuting odd-subspace invariance, and index symmetry of $\mathcal{B}$
-for Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v1`).
+for Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v2`).
 
 ## Main declarations
 

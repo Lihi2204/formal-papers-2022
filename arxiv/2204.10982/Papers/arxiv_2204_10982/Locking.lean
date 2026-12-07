@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Rauh, Pradeep Kr. Banerjee,
    Eckehard Olbrich, Guido Montúfar, and Jürgen Jost, "Continuity and Additivity Properties
-   of Information Decompositions", arXiv:2204.10982 (v1), https://arxiv.org/abs/2204.10982.
+   of Information Decompositions", arXiv:2204.10982 (v2), https://arxiv.org/abs/2204.10982.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2204_10982.BrojaAndDep
 /-!
 # Non-Locking Properties of Conditional Mutual Information and $I_{\BROJA}$
 
-Formalizes the non-locking bounds from  of `arXiv:2204.10982v1` for
+Formalizes the non-locking bounds from  of `arXiv:2204.10982v2` for
 conditional mutual information (`\eqref{eq:SKlockingproperty}`) and the $I_{\BROJA}$ unique
 information, together with data-processing monotonicity and
 sharp Boolean cryptographic witnesses.

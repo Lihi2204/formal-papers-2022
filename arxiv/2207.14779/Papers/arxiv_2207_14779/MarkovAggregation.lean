@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Markov Chain Structural Policy Aggregations (`Table 1`)
 
 This module formalizes Section 2.4 (including Table 1) and the Markov chain specialization of
-Section 2.5 of Castro, Bodur, and Song (`arXiv:2207.14779v1`) under standard Lean axioms:
+Section 2.5 of Castro, Bodur, and Song (`arXiv:2207.14779v2`) under standard Lean axioms:
 
 1. **Integer linear history transformations** (`tailProjMatrix`, `hnMatrix`, `maMatrix`,
    `mmMatrix`, `pmMatrix`, `fhMatrix`, `MarkovScenarioTree.matrixAggregation`): all five Table 1
@@ -51,7 +51,7 @@ Section 2.5 of Castro, Bodur, and Song (`arXiv:2207.14779v1`) under standard Lea
 ## Source correspondence
 
 * `\label{eq:generalRestricition}`, `\label{tab:transformations}`
-  (`sec-modeling.tex`, Sections 2.4–2.5 of `arXiv:2207.14779v1`).
+  (`sec-modeling.tex`, Sections 2.4–2.5 of `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Analysis.Convex.Strong
 
 /-!
-# Perturbed Online Mirror Descent Regret Analysis (`arXiv:2205.15235v1`)
+# Perturbed Online Mirror Descent Regret Analysis (`arXiv:2205.15235v2`)
 
 This module formalizes Lemma 2 and its proof in Appendix A
-of Ghai–Lu–Hazan (`arXiv:2205.15235v1`): Online Mirror Descent with bounded per-round
+of Ghai–Lu–Hazan (`arXiv:2205.15235v2`): Online Mirror Descent with bounded per-round
 perturbations `‖x_{t+1} - x_t^R‖ ≤ C` achieves online convex optimization regret at most
 `C * T * G / η + D / η + η * G_F ^ 2 * T / 2`.
 

@@ -27,14 +27,13 @@ refutation for `1`-periodic 2D incompressible Toner–Tu solutions under standar
 
 ## Source correspondence (`arXiv:2206.00414v2`, `arxiv-2.tex`)
 
-* `\label{P2b}`–`\label{P2f}`, `\label{P1ma}`–`\label{P1mc}`,
-  `\label{P10}`–`\label{P13}`.
+* Eqs. (6.4)–(6.9), Eqs. (B.10)–(B.12), Eqs. (B.13)–(B.16).
 
 ## Formalization Notes
 
-* `\label{P1mc}` / `\label{P2d1}` fails: `c_m` diverges and `H^2(\mathbb{T}^2) \not\hookrightarrow
+* Eqs. (B.12) and (6.6) fail as derived: `c_m` diverges and `H^2(\mathbb{T}^2) \not\hookrightarrow
   W^{1,\infty}(\mathbb{T}^2)` (`not_exists_unitSupNorm_grad_le_h2_planar`).
-* In `\label{P12}` and `\label{P13}`, without zero mean on `u`,
+* In Eqs. (B.15) and (B.16), without zero mean on `u`,
   `\mathcal{A}_0^{m/(m-1)}` (resp. `\mathcal{A}_0`) enters; absorbed when
   `1 \le \alpha_0 \mathrm{Re}_\nu`.
 -/
@@ -108,10 +107,10 @@ private lemma tendsto_add_rpow_atTop {a e : ℝ} (ha : 0 < a) {g : ℝ → ℝ}
   ((Real.continuousAt_rpow_const a e (Or.inl ha.ne')).tendsto).comp
     (by simpa only [add_zero] using tendsto_const_nhds.add hg)
 private lemma tendsto_l4_init_rpow (P : DimensionlessITT) (c e : ℝ) :
-    Tendsto (fun T : ℝ ↦ (P.activityParam ^ 2 + c / (P.Re_β * T)) ^ e)
+    Tendsto (fun T : ℝ ↦ (P.activityParam ^ 2 + c / (P.Reβ * T)) ^ e)
       atTop (𝓝 ((P.activityParam ^ 2) ^ e)) :=
   tendsto_add_rpow_atTop (sq_pos_of_pos P.activityParam_pos)
-    (by simpa only [div_div] using tendsto_div_atTop_zero (c / P.Re_β))
+    (by simpa only [div_div] using tendsto_div_atTop_zero (c / P.Reβ))
 private lemma IsPeriodicITTSolutionOn.u_c2 {d : ℕ} {P U} {u p}
     (hsol : IsPeriodicITTSolutionOn d P U u p) {t : ℝ} (ht : t ∈ U) : ContDiff ℝ 2 (u t) :=
   (hsol.u_spatial_smooth t ht).of_le (by simp)
@@ -229,8 +228,8 @@ private lemma IsPeriodicITTSolutionOn.timeAvg_p21_l4 {P U} (hU : IsOpen U) {u p'
     (hf_le : ∀ t ∈ Icc 0 T, f t ≤ C * (planarNormP 2 1 (u t) ^ p *
       (∫ x in unitPeriodicBox 2, ‖u t x‖ ^ (4 : ℝ)) ^ q +
       c * (∫ x in unitPeriodicBox 2, ‖u t x‖ ^ (4 : ℝ)) ^ r)) :
-    timeAvg T f ≤ C * (B21 ^ p * (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^ q +
-      c * (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^ r) := by
+    timeAvg T f ≤ C * (B21 ^ p * (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^ q +
+      c * (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^ r) := by
   have hP21 := hsol.continuousOn_planarNormP hU 2 zero_lt_one (by norm_num) hsub
   have hL4 := hsol.continuousOn_integral_norm_pow_four hU hsub
   have ht1 := (hP21.rpow_const fun _ _ ↦ Or.inr hp.le).fun_mul
@@ -243,10 +242,10 @@ private lemma IsPeriodicITTSolutionOn.timeAvg_p21_l4 {P U} (hU : IsOpen U) {u p'
   have hP_nn := timeAvg_nonneg hT fun t _ ↦ planarNormP_nonneg 2 1 (u t)
   have hL4_nn := timeAvg_nonneg hT fun t _ ↦ l4Int_nonneg (u t)
   have hL4_le : timeAvg T (fun t ↦ ∫ x in unitPeriodicBox 2, ‖u t x‖ ^ (4 : ℝ)) ≤
-      P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T) :=
+      P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T) :=
     (hsol.timeAvg_integral_norm_pow_four_le hU hT hsub).trans (add_le_add_right
       (div_le_div_of_nonneg_right (max_le (by linarith [sobolevH_nonneg 0 (u T)])
-        (sobolevH_nonneg 0 (u 0))) (mul_pos P.Re_β_pos hT).le) _)
+        (sobolevH_nonneg 0 (u 0))) (mul_pos P.Reβ_pos hT).le) _)
   refine hmono.trans (mul_le_mul_of_nonneg_left (add_le_add
     ((timeAvg_mul_rpow_le hT hp hq hpq hP21 hL4 (fun _ _ ↦ planarNormP_nonneg 2 1 _)
       fun _ _ ↦ l4Int_nonneg _).trans (mul_le_mul (Real.rpow_le_rpow hP_nn h21 hp.le)
@@ -263,8 +262,8 @@ private lemma IsPeriodicITTSolutionOn.limsup_p21_l4 {P U} (hU : IsOpen U) {u p'}
       (∫ x in unitPeriodicBox 2, ‖u t x‖ ^ (4 : ℝ)) ^ q +
       c * (∫ x in unitPeriodicBox 2, ‖u t x‖ ^ (4 : ℝ)) ^ r)) :
     limsup (fun T ↦ timeAvg T f) atTop ≤ C * (P.activityParam ^ (p / 2 + 2 * q) *
-      (P.α₀ * P.Re_ν) ^ p + c * P.activityParam ^ (2 * r)) := by
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
+      (P.α₀ * P.Reν) ^ p + c * P.activityParam ^ (2 * r)) := by
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
   refine (limsup_timeAvg_le_of_tendsto (fun hT ↦ timeAvg_nonneg hT fun _ _ ↦ hf_nn _)
     (fun {T} hT ↦ hsol.timeAvg_p21_l4 hU hC hc hp hq hpq hr0 hr1 hT (fun _ hτ ↦ hsub hτ.1)
       (hsol.timeAvg_planarNormP_two_one_le_sharp hU hT (fun _ hτ ↦ hsub hτ.1)) (hf_c hT)
@@ -279,15 +278,15 @@ private lemma IsPeriodicITTSolutionOn.limsup_p21_l4 {P U} (hU : IsOpen U) {u p'}
   congr 2; congr 2; push_cast; ring
 private lemma IsPeriodicITTSolutionOn.limsup_p21_l4_le_of_lt {P U} (hU : IsOpen U) {u p'}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p') (hsub : Ici (0 : ℝ) ⊆ U)
-    (hlt : P.α₀ * P.Re_ν < (2 * Real.pi) ^ 2) {f : ℝ → ℝ} {C p q : ℝ} (hC : 0 ≤ C)
+    (hlt : P.α₀ * P.Reν < (2 * Real.pi) ^ 2) {f : ℝ → ℝ} {C p q : ℝ} (hC : 0 ≤ C)
     (hp : 0 < p) (hq : 0 < q) (hpq : p + q = 1) (hf_nn : ∀ t, 0 ≤ f t)
     (hf_c : ∀ {T : ℝ}, 0 < T → ContinuousOn f (Icc 0 T)) (hf_le : ∀ t ∈ Ici (0 : ℝ),
       f t ≤ C * planarNormP 2 1 (u t) ^ p * (∫ x in unitPeriodicBox 2, ‖u t x‖ ^ (4 : ℝ)) ^ q) :
     limsup (fun T ↦ timeAvg T f) atTop ≤ 0 := by
-  let Ksub := P.Re_ν * sobolevH 1 (u 0) / (2 * (1 - P.α₀ * P.Re_ν / (2 * Real.pi) ^ 2))
+  let Ksub := P.Reν * sobolevH 1 (u 0) / (2 * (1 - P.α₀ * P.Reν / (2 * Real.pi) ^ 2))
   have hlimB : Tendsto (fun T : ℝ ↦ C * (Real.sqrt (Ksub / T) ^ p *
-      (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^ q +
-      0 * (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^ (1 : ℝ))) atTop (𝓝 0) := by
+      (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^ q +
+      0 * (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^ (1 : ℝ))) atTop (𝓝 0) := by
     simpa only [zero_mul, add_zero, mul_zero] using
       (tendsto_const_nhds (x := C)).mul (((tendsto_sqrt_div_rpow_zero Ksub hp).mul
         (tendsto_l4_init_rpow P (sobolevH 0 (u 0)) q)).add ((tendsto_const_nhds (x := (0 : ℝ))).mul
@@ -426,17 +425,17 @@ private lemma IsPeriodicITTSolutionOn.timeAvg_p1m_from_p21 {m : ℕ} (hm : 1 ≤
         timeAvg T (fun t ↦ sobolevH 1 (u t)) ^ (1 / (2 * (m : ℝ) - 1)))
     (h21 : timeAvg T (fun t ↦ planarNormP 2 1 (u t)) ≤ B21) :
     timeAvg T (fun t ↦ planarNormP 1 m (u t)) ≤ C * B21 ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
-      (P.α₀ * P.activityParam * P.Re_ν + P.Re_ν * sobolevH 0 (u 0) / T) ^
+      (P.α₀ * P.activityParam * P.Reν + P.Reν * sobolevH 0 (u 0) / T) ^
         (1 / (2 * (m : ℝ) - 1)) := by
   have hm_ge1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hden : 0 < 2 * (m : ℝ) - 1 := by linarith
   have hP_nn := timeAvg_nonneg hT fun t _ ↦ planarNormP_nonneg 2 1 (u t)
   have hH1_nn := timeAvg_nonneg hT fun t _ ↦ sobolevH_nonneg 1 (u t)
   have hH1_le : timeAvg T (fun t ↦ sobolevH 1 (u t)) ≤
-      P.α₀ * P.activityParam * P.Re_ν + P.Re_ν * sobolevH 0 (u 0) / T :=
+      P.α₀ * P.activityParam * P.Reν + P.Reν * sobolevH 0 (u 0) / T :=
     (hsol.timeAvg_sobolevH_one_le hU hT hsub).trans (add_le_add_right (div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_left (max_le (by linarith [sobolevH_nonneg 0 (u T)])
-        (sobolevH_nonneg 0 (u 0))) P.Re_ν_pos.le) hT.le) _)
+        (sobolevH_nonneg 0 (u 0))) P.Reν_pos.le) hT.le) _)
   exact hmul.trans (mul_le_mul (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hP_nn h21
     (div_nonneg (mul_nonneg zero_le_two (by linarith)) hden.le)) hC_pos.le)
     (Real.rpow_le_rpow hH1_nn hH1_le (one_div_nonneg.mpr hden.le)) (Real.rpow_nonneg hH1_nn _)
@@ -447,10 +446,10 @@ theorem exists_timeAvg_planarNormP_one_le {m : ℕ} (hm : 1 ≤ m) :
     ∃ C > 0, ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
         timeAvg T (fun t ↦ planarNormP 1 m (u t)) ≤
-          C * (P.α₀ * P.Re_ν * Real.sqrt P.activityParam +
-            Real.sqrt ((P.α₀ * P.Re_ν ^ 2 * sobolevH 0 (u 0) +
-              P.Re_ν * sobolevH 1 (u 0) / 2) / T)) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
-            (P.α₀ * P.activityParam * P.Re_ν + P.Re_ν * sobolevH 0 (u 0) / T) ^
+          C * (P.α₀ * P.Reν * Real.sqrt P.activityParam +
+            Real.sqrt ((P.α₀ * P.Reν ^ 2 * sobolevH 0 (u 0) +
+              P.Reν * sobolevH 1 (u 0) / 2) / T)) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
+            (P.α₀ * P.activityParam * P.Reν + P.Reν * sobolevH 0 (u 0) / T) ^
               (1 / (2 * (m : ℝ) - 1)) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_timeAvg_planarNormP_one_le_mul hm
   exact ⟨C, hC_pos, fun {P U} hU {u p} hsol {T} hT hsub ↦ hsol.timeAvg_p1m_from_p21 hm hC_pos hU
@@ -460,17 +459,17 @@ theorem exists_timeAvg_planarNormP_one_le {m : ℕ} (hm : 1 ≤ m) :
 (`m \ge 1`). -/
 theorem exists_timeAvg_planarNormP_one_le_of_one_le {m : ℕ} (hm : 1 ≤ m) :
     ∃ C > 0, ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
-      ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U → 1 ≤ P.α₀ * P.Re_ν →
+      ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U → 1 ≤ P.α₀ * P.Reν →
         timeAvg T (fun t ↦ planarNormP 1 m (u t)) ≤
-          C * (Real.sqrt P.activityParam * (P.α₀ * P.Re_ν) ^ (3 / 2 : ℝ) +
-            Real.sqrt ((P.α₀ * P.Re_ν ^ 2 * sobolevH 0 (u 0) +
-              P.Re_ν * sobolevH 1 (u 0) / 2) / T)) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
-            (P.α₀ * P.activityParam * P.Re_ν + P.Re_ν * sobolevH 0 (u 0) / T) ^
+          C * (Real.sqrt P.activityParam * (P.α₀ * P.Reν) ^ (3 / 2 : ℝ) +
+            Real.sqrt ((P.α₀ * P.Reν ^ 2 * sobolevH 0 (u 0) +
+              P.Reν * sobolevH 1 (u 0) / 2) / T)) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
+            (P.α₀ * P.activityParam * P.Reν + P.Reν * sobolevH 0 (u 0) / T) ^
               (1 / (2 * (m : ℝ) - 1)) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_timeAvg_planarNormP_one_le hm
   have hm_ge1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   refine ⟨C, hC_pos, fun {P U} hU {u p} hsol {T} hT hsub hRe ↦ ?_⟩
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
   have hpow := le_rpow_of_one_le hRe (by norm_num : (1 : ℝ) ≤ 3 / 2)
   exact (hC hU hsol hT hsub).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow (by positivity) (add_le_add (by nlinarith [Real.sqrt_nonneg P.activityParam])
@@ -483,21 +482,21 @@ theorem exists_limsup_timeAvg_planarNormP_one_le_sharp {m : ℕ} (hm : 1 ≤ m) 
     ∃ C > 0, ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 1 m (u t))) Filter.atTop ≤
-          C * (P.α₀ * P.Re_ν) * P.activityParam ^ ((m : ℝ) / (2 * m - 1)) := by
+          C * (P.α₀ * P.Reν) * P.activityParam ^ ((m : ℝ) / (2 * m - 1)) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_timeAvg_planarNormP_one_le hm
   have hm_ge1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hden0 : 2 * (m : ℝ) - 1 ≠ 0 := by linarith
   refine ⟨C, hC_pos, fun {P U} hU {u p} hsol hsub ↦ ?_⟩
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
   refine (limsup_timeAvg_le_of_tendsto (fun hT ↦ timeAvg_nonneg hT fun _ _ ↦ planarNormP_nonneg 1
     m _) (fun hT ↦ hC hU hsol hT (fun _ hτ ↦ hsub hτ.1)) (((tendsto_const_nhds (x := C)).mul
       (tendsto_add_rpow_atTop (by positivity) (tendsto_sqrt_div_atTop_zero _))).mul
       (tendsto_add_rpow_atTop (by positivity) (tendsto_div_atTop_zero _)))).trans_eq ?_
   rw [Real.mul_rpow (mul_pos hα hν).le (Real.sqrt_nonneg _), Real.sqrt_eq_rpow,
-    ← Real.rpow_mul hA.le, show P.α₀ * P.activityParam * P.Re_ν = (P.α₀ * P.Re_ν) *
+    ← Real.rpow_mul hA.le, show P.α₀ * P.activityParam * P.Reν = (P.α₀ * P.Reν) *
       P.activityParam by ring, Real.mul_rpow (mul_pos hα hν).le hA.le]
-  calc _ = C * ((P.α₀ * P.Re_ν) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
-        (P.α₀ * P.Re_ν) ^ (1 / (2 * (m : ℝ) - 1))) *
+  calc _ = C * ((P.α₀ * P.Reν) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
+        (P.α₀ * P.Reν) ^ (1 / (2 * (m : ℝ) - 1))) *
       (P.activityParam ^ (1 / 2 * (2 * ((m : ℝ) - 1) / (2 * m - 1))) *
         P.activityParam ^ (1 / (2 * (m : ℝ) - 1))) := by ring
     _ = _ := by
@@ -508,15 +507,15 @@ theorem exists_limsup_timeAvg_planarNormP_one_le_sharp {m : ℕ} (hm : 1 ≤ m) 
 /-- Subcritical zero asymptotic limit for `\langle P_{1,m} \rangle_T` (`m \ge 2`). -/
 theorem exists_limsup_timeAvg_planarNormP_one_eq_zero_of_lt {m : ℕ} (hm : 2 ≤ m) {P U}
     (hU : IsOpen U) {u p} (hsol : IsPeriodicITTSolutionOn 2 P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U)
-    (hlt : P.α₀ * P.Re_ν < (2 * Real.pi) ^ 2) :
+    (hlt : P.α₀ * P.Reν < (2 * Real.pi) ^ 2) :
     Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 1 m (u t))) Filter.atTop = 0 := by
   obtain ⟨C, hC_pos, hC⟩ := exists_timeAvg_planarNormP_one_le_mul (by omega : 1 ≤ m)
   have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hp_pos : 0 < 2 * ((m : ℝ) - 1) / (2 * m - 1) := div_pos (by linarith) (by linarith)
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
-  let Ksub := P.Re_ν * sobolevH 1 (u 0) / (2 * (1 - P.α₀ * P.Re_ν / (2 * Real.pi) ^ 2))
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
+  let Ksub := P.Reν * sobolevH 1 (u 0) / (2 * (1 - P.α₀ * P.Reν / (2 * Real.pi) ^ 2))
   have hlimB : Tendsto (fun T : ℝ ↦ C * Real.sqrt (Ksub / T) ^ (2 * ((m : ℝ) - 1) / (2 * m - 1)) *
-      (P.α₀ * P.activityParam * P.Re_ν + P.Re_ν * sobolevH 0 (u 0) / T) ^
+      (P.α₀ * P.activityParam * P.Reν + P.Reν * sobolevH 0 (u 0) / T) ^
         (1 / (2 * (m : ℝ) - 1))) atTop (𝓝 0) := by
     simpa only [mul_zero, zero_mul] using ((tendsto_const_nhds (x := C)).mul
       (tendsto_sqrt_div_rpow_zero Ksub hp_pos)).mul (tendsto_add_rpow_atTop (by positivity)
@@ -535,7 +534,7 @@ theorem exists_limsup_timeAvg_planarNormP_one_le {m : ℕ} (hm : 1 ≤ m) :
     ∃ C > 0, ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 1 m (u t))) Filter.atTop ≤
-          C * (P.α₀ * P.Re_ν) ^ ((3 * (m : ℝ) - 2) / (2 * m - 1)) *
+          C * (P.α₀ * P.Reν) ^ ((3 * (m : ℝ) - 2) / (2 * m - 1)) *
             P.activityParam ^ ((m : ℝ) / (2 * m - 1)) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_limsup_timeAvg_planarNormP_one_le_sharp hm
   refine ⟨C, hC_pos, fun {P U} hU {u p} hsol hsub ↦ ?_⟩
@@ -543,10 +542,10 @@ theorem exists_limsup_timeAvg_planarNormP_one_le {m : ℕ} (hm : 1 ≤ m) :
   · subst hm1; simpa only [Nat.cast_one, show (3 * (1 : ℝ) - 2) / (2 * 1 - 1) = 1 by norm_num,
       Real.rpow_one] using hC hU hsol hsub
   · have hm2 : 2 ≤ m := by omega
-    rcases lt_or_ge (P.α₀ * P.Re_ν) ((2 * Real.pi) ^ 2) with hlt | hge
+    rcases lt_or_ge (P.α₀ * P.Reν) ((2 * Real.pi) ^ 2) with hlt | hge
     · rw [exists_limsup_timeAvg_planarNormP_one_eq_zero_of_lt hm2 hU hsol hsub hlt]
       exact mul_nonneg (mul_nonneg hC_pos.le (Real.rpow_nonneg
-        (mul_pos P.α₀_pos P.Re_ν_pos).le _)) (Real.rpow_nonneg P.activityParam_nonneg _)
+        (mul_pos P.α₀_pos P.Reν_pos).le _)) (Real.rpow_nonneg P.activityParam_nonneg _)
     · have hm_ge2 : (2 : ℝ) ≤ m := by exact_mod_cast hm2
       exact (hC hU hsol hsub).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
         (le_rpow_of_one_le (by nlinarith [Real.two_le_pi]) ((one_le_div (by linarith)).mpr
@@ -653,10 +652,10 @@ theorem exists_timeAvg_planarNormP_zero_le_of_zeroMean :
     ∃ C > 0, ∀ {m : ℝ}, 2 < m → ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       (∀ t ∈ U, IsPeriodicZeroMean 1 (u t)) → ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
         timeAvg T (fun t ↦ planarNormP 0 m (u t)) ≤
-          C * (P.α₀ * P.Re_ν * Real.sqrt P.activityParam +
-            Real.sqrt ((P.α₀ * P.Re_ν ^ 2 * sobolevH 0 (u 0) +
-              P.Re_ν * sobolevH 1 (u 0) / 2) / T)) ^ (2 * (m - 2) / (3 * (m - 1))) *
-            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^
+          C * (P.α₀ * P.Reν * Real.sqrt P.activityParam +
+            Real.sqrt ((P.α₀ * P.Reν ^ 2 * sobolevH 0 (u 0) +
+              P.Reν * sobolevH 1 (u 0) / 2) / T)) ^ (2 * (m - 2) / (3 * (m - 1))) *
+            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^
               ((m + 1) / (3 * (m - 1))) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_planarNormP_zero_le_of_zeroMean
   refine ⟨C, hC_pos, fun {m} hm {P U} hU {u p} hsol huzm {T} hT hsub ↦ ?_⟩
@@ -671,12 +670,12 @@ theorem exists_timeAvg_planarNormP_zero_le :
     ∃ C > 0, ∀ {m : ℝ}, 2 < m → ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
         timeAvg T (fun t ↦ planarNormP 0 m (u t)) ≤
-          C * ((P.α₀ * P.Re_ν * Real.sqrt P.activityParam +
-            Real.sqrt ((P.α₀ * P.Re_ν ^ 2 * sobolevH 0 (u 0) +
-              P.Re_ν * sobolevH 1 (u 0) / 2) / T)) ^ (2 * (m - 2) / (3 * (m - 1))) *
-            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^
+          C * ((P.α₀ * P.Reν * Real.sqrt P.activityParam +
+            Real.sqrt ((P.α₀ * P.Reν ^ 2 * sobolevH 0 (u 0) +
+              P.Reν * sobolevH 1 (u 0) / 2) / T)) ^ (2 * (m - 2) / (3 * (m - 1))) *
+            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^
               ((m + 1) / (3 * (m - 1))) +
-            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^
+            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^
               (m / (2 * (m - 1)))) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_planarNormP_zero_le
   refine ⟨C, hC_pos, fun {m} hm {P U} hU {u p} hsol {T} hT hsub ↦ ?_⟩
@@ -692,7 +691,7 @@ theorem exists_limsup_timeAvg_planarNormP_zero_le_sharp_of_zeroMean :
       (∀ t ∈ U, IsPeriodicZeroMean 1 (u t)) → Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 0 m (u t))) Filter.atTop ≤
           C * P.activityParam ^ (m / (m - 1)) *
-            (P.α₀ * P.Re_ν) ^ (2 * (m - 2) / (3 * (m - 1))) := by
+            (P.α₀ * P.Reν) ^ (2 * (m - 2) / (3 * (m - 1))) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_planarNormP_zero_le_of_zeroMean
   refine ⟨C, hC_pos, fun {m} hm {P U} hU {u p} hsol huzm hsub ↦ ?_⟩
   have hm1 : m - 1 ≠ 0 := by linarith
@@ -709,22 +708,22 @@ theorem exists_limsup_timeAvg_planarNormP_zero_le_of_zeroMean :
     ∃ C > 0, ∀ {m : ℝ}, 2 < m → ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       (∀ t ∈ U, IsPeriodicZeroMean 1 (u t)) → Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 0 m (u t))) Filter.atTop ≤
-          C * P.activityParam ^ (m / (m - 1)) * (P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1)) := by
+          C * P.activityParam ^ (m / (m - 1)) * (P.α₀ * P.Reν) ^ ((m - 2) / (m - 1)) := by
   obtain ⟨C₀, hC₀_pos, hC₀⟩ := exists_planarNormP_zero_le_of_zeroMean
   obtain ⟨C₁, hC₁_pos, hC₁⟩ := exists_limsup_timeAvg_planarNormP_zero_le_sharp_of_zeroMean
   refine ⟨max C₀ C₁, lt_of_lt_of_le hC₀_pos (le_max_left _ _),
     fun {m} hm {P U} hU {u p} hsol huzm hsub ↦ ?_⟩
   obtain ⟨_, _, hp_pos, hq_pos, hpq, _, _, hexp⟩ := planar_zero_exponents hm
-  rcases lt_or_ge (P.α₀ * P.Re_ν) ((2 * Real.pi) ^ 2) with hlt | hge
+  rcases lt_or_ge (P.α₀ * P.Reν) ((2 * Real.pi) ^ 2) with hlt | hge
   · refine (hsol.limsup_p21_l4_le_of_lt hU hsub hlt hC₀_pos.le hp_pos hq_pos hpq
       (fun _ ↦ planarNormP_nonneg 0 m _) (fun {T} _ ↦ hsol.continuousOn_planarNormP_zero hU hm
         fun _ hτ ↦ hsub hτ.1) fun t ht ↦
           hC₀ hm (u t) (huzm t (hsub ht)) (hsol.u_c2 (hsub ht))).trans ?_
-    have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos; positivity
+    have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos; positivity
   · exact (hC₁ hm hU hsol huzm hsub).trans (mul_le_mul (mul_le_mul_of_nonneg_right
       (le_max_right C₀ C₁) (Real.rpow_nonneg P.activityParam_nonneg _))
       (Real.rpow_le_rpow_of_exponent_le (by nlinarith [Real.two_le_pi]) hexp)
-      (Real.rpow_nonneg (mul_pos P.α₀_pos P.Re_ν_pos).le _) (mul_nonneg
+      (Real.rpow_nonneg (mul_pos P.α₀_pos P.Reν_pos).le _) (mul_nonneg
         (le_trans hC₀_pos.le (le_max_left _ _)) (Real.rpow_nonneg P.activityParam_nonneg _)))
 
 /-- Sharp unconditional arbitrary-mean asymptotic `P_{0,m}` bound (`m > 2`). -/
@@ -733,7 +732,7 @@ theorem exists_limsup_timeAvg_planarNormP_zero_le_sharp :
       Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 0 m (u t))) Filter.atTop ≤
           C * P.activityParam ^ (m / (m - 1)) *
-            ((P.α₀ * P.Re_ν) ^ (2 * (m - 2) / (3 * (m - 1))) + 1) := by
+            ((P.α₀ * P.Reν) ^ (2 * (m - 2) / (3 * (m - 1))) + 1) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_planarNormP_zero_le
   refine ⟨C, hC_pos, fun {m} hm {P U} hU {u p} hsol hsub ↦ ?_⟩
   have hm1 : m - 1 ≠ 0 := by linarith
@@ -748,15 +747,15 @@ theorem exists_limsup_timeAvg_planarNormP_zero_le_sharp :
 
 /-- Arbitrary-mean asymptotic `P_{0,m}` bound (`m > 2`) when `1 \le \alpha_0 \mathrm{Re}_\nu`. -/
 theorem exists_limsup_timeAvg_planarNormP_zero_le_of_one_le :
-    ∃ C > 0, ∀ {m : ℝ}, 2 < m → ∀ {P U}, IsOpen U → 1 ≤ P.α₀ * P.Re_ν →
+    ∃ C > 0, ∀ {m : ℝ}, 2 < m → ∀ {P U}, IsOpen U → 1 ≤ P.α₀ * P.Reν →
       ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p → Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 0 m (u t))) Filter.atTop ≤
-          C * P.activityParam ^ (m / (m - 1)) * (P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1)) := by
+          C * P.activityParam ^ (m / (m - 1)) * (P.α₀ * P.Reν) ^ ((m - 2) / (m - 1)) := by
   obtain ⟨C, hC_pos, hC⟩ := exists_limsup_timeAvg_planarNormP_zero_le_sharp
   refine ⟨2 * C, by positivity, fun {m} hm {P U} hU hRe {u p} hsol hsub ↦ ?_⟩
   obtain ⟨_, _, _, _, _, _, hexp_pos, hexp_le⟩ := planar_zero_exponents hm
-  have hsum : (P.α₀ * P.Re_ν) ^ (2 * (m - 2) / (3 * (m - 1))) + 1 ≤
-      2 * (P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1)) := by
+  have hsum : (P.α₀ * P.Reν) ^ (2 * (m - 2) / (3 * (m - 1))) + 1 ≤
+      2 * (P.α₀ * P.Reν) ^ ((m - 2) / (m - 1)) := by
     linarith [Real.one_le_rpow hRe hexp_pos.le, Real.rpow_le_rpow_of_exponent_le hRe hexp_le]
   exact ((hC hm hU hsol hsub).trans (mul_le_mul_of_nonneg_left hsum
     (mul_nonneg hC_pos.le (Real.rpow_nonneg P.activityParam_nonneg _)))).trans_eq (by ring)
@@ -767,12 +766,12 @@ theorem exists_limsup_timeAvg_planarNormP_zero_le :
       Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 0 m (u t))) Filter.atTop ≤
           C * P.activityParam ^ (m / (m - 1)) *
-            max ((P.α₀ * P.Re_ν) ^ ((m - 2) / (m - 1))) 1 := by
+            max ((P.α₀ * P.Reν) ^ ((m - 2) / (m - 1))) 1 := by
   obtain ⟨C, hC_pos, hC⟩ := exists_limsup_timeAvg_planarNormP_zero_le_sharp
   refine ⟨2 * C, by positivity, fun {m} hm {P U} hU {u p} hsol hsub ↦ ?_⟩
   obtain ⟨_, _, hp_pos, _, _, _, _, hexp_le⟩ := planar_zero_exponents hm
   exact ((hC hm hU hsol hsub).trans (mul_le_mul_of_nonneg_left (rpow_add_one_le_max
-    (mul_pos P.α₀_pos P.Re_ν_pos) hp_pos hexp_le) (mul_nonneg hC_pos.le
+    (mul_pos P.α₀_pos P.Reν_pos) hp_pos hexp_le) (mul_nonneg hC_pos.le
       (Real.rpow_nonneg P.activityParam_nonneg _)))).trans_eq (by ring)
 
 /-! ### 4. Planar `\|u\|_\infty^2` and `P_{0,\infty}` Bounds -/
@@ -810,11 +809,11 @@ theorem exists_timeAvg_unitSupNorm_sq_two_le :
     ∃ C > 0, ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       ∀ {T : ℝ}, 0 < T → Set.Icc 0 T ⊆ U →
         timeAvg T (fun t ↦ unitSupNorm (u t) ^ 2) ≤
-          C * ((P.α₀ * P.Re_ν * Real.sqrt P.activityParam +
-            Real.sqrt ((P.α₀ * P.Re_ν ^ 2 * sobolevH 0 (u 0) +
-              P.Re_ν * sobolevH 1 (u 0) / 2) / T)) ^ (2 / 3 : ℝ) *
-            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^ (1 / 3 : ℝ) +
-            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)) ^ (1 / 2 : ℝ)) := by
+          C * ((P.α₀ * P.Reν * Real.sqrt P.activityParam +
+            Real.sqrt ((P.α₀ * P.Reν ^ 2 * sobolevH 0 (u 0) +
+              P.Reν * sobolevH 1 (u 0) / 2) / T)) ^ (2 / 3 : ℝ) *
+            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^ (1 / 3 : ℝ) +
+            (P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)) ^ (1 / 2 : ℝ)) := by
   obtain ⟨C, hC_pos, hC⟩ := unitSupNorm_sq_le
   exact ⟨C, hC_pos, fun {P U} hU {u p} hsol {T} hT hsub ↦
     (hsol.timeAvg_p21_l4 (p := 2 / 3) (q := 1 / 3) (r := 1 / 2) hU hC_pos.le zero_le_one
@@ -829,7 +828,7 @@ theorem exists_limsup_timeAvg_unitSupNorm_sq_two_le_sharp :
     ∃ C > 0, ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ unitSupNorm (u t) ^ 2)) Filter.atTop ≤
-          C * (P.activityParam * (P.α₀ * P.Re_ν) ^ (2 / 3 : ℝ) + P.activityParam) := by
+          C * (P.activityParam * (P.α₀ * P.Reν) ^ (2 / 3 : ℝ) + P.activityParam) := by
   obtain ⟨C, hC_pos, hC⟩ := unitSupNorm_sq_le
   refine ⟨C, hC_pos, fun {P U} hU {u p} hsol hsub ↦ ?_⟩
   refine (hsol.limsup_p21_l4 (r := 1 / 2) hU hsub hC_pos.le zero_le_one
@@ -845,10 +844,10 @@ theorem exists_limsup_timeAvg_unitSupNorm_sq_two_le_of_zeroMean :
     ∃ C > 0, ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       (∀ t ∈ U, IsPeriodicZeroMean 1 (u t)) → Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ unitSupNorm (u t) ^ 2)) Filter.atTop ≤
-          C * P.α₀ * P.activityParam * P.Re_ν := by
+          C * P.α₀ * P.activityParam * P.Reν := by
   obtain ⟨C, hC_pos, hC⟩ := exists_unitSupNorm_le_h2_l4_of_zeroMean (k := 2)
   refine ⟨C ^ 2, sq_pos_of_pos hC_pos, fun {P U} hU {u p} hsol huzm hsub ↦ ?_⟩
-  have hα := P.α₀_pos; have hν := P.Re_ν_pos; have hA := P.activityParam_pos
+  have hα := P.α₀_pos; have hν := P.Reν_pos; have hA := P.activityParam_pos
   have hpt : ∀ t ∈ Ici (0 : ℝ), unitSupNorm (u t) ^ 2 ≤
       C ^ 2 * planarNormP 2 1 (u t) ^ (2 / 3 : ℝ) *
         (∫ x in unitPeriodicBox 2, ‖u t x‖ ^ (4 : ℝ)) ^ (1 / 3 : ℝ) := fun t ht ↦ by
@@ -856,7 +855,7 @@ theorem exists_limsup_timeAvg_unitSupNorm_sq_two_le_of_zeroMean :
       (hsol.u_c2 (hsub ht))) 2
     rw [mul_pow, mul_pow C, mul_assoc (C ^ 2), ← mul_pow, unitSobolev_unitLp4_sq] at hsq
     exact hsq.trans_eq (mul_assoc _ _ _).symm
-  rcases lt_or_ge (P.α₀ * P.Re_ν) ((2 * Real.pi) ^ 2) with hlt | hge
+  rcases lt_or_ge (P.α₀ * P.Reν) ((2 * Real.pi) ^ 2) with hlt | hge
   · exact (hsol.limsup_p21_l4_le_of_lt (p := 2 / 3) (q := 1 / 3) hU hsub hlt (sq_nonneg C)
       (by norm_num) (by norm_num) (by norm_num) (fun _ ↦ sq_nonneg _)
       (fun {T} _ ↦ hsol.continuousOn_unitSupNorm_sq hU fun _ hτ ↦ hsub hτ.1) hpt).trans
@@ -867,7 +866,7 @@ theorem exists_limsup_timeAvg_unitSupNorm_sq_two_le_of_zeroMean :
         fun _ hτ ↦ hsub hτ.1) fun t ht ↦ (hpt t ht).trans_eq (by ring)
     rw [zero_mul, add_zero, show (2 / 3 : ℝ) / 2 + 2 * (1 / 3 : ℝ) = 1 by norm_num,
       Real.rpow_one] at hls
-    have hpow := rpow_le_of_one_le (by nlinarith [Real.two_le_pi] : 1 ≤ P.α₀ * P.Re_ν)
+    have hpow := rpow_le_of_one_le (by nlinarith [Real.two_le_pi] : 1 ≤ P.α₀ * P.Reν)
       (by norm_num : (2 / 3 : ℝ) ≤ 1)
     exact (hls.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hpow hA.le)
       (sq_nonneg C))).trans_eq (by ring)
@@ -875,15 +874,15 @@ theorem exists_limsup_timeAvg_unitSupNorm_sq_two_le_of_zeroMean :
 /-- Arbitrary-mean asymptotic bound on `\langle \|u\|_\infty^2 \rangle_T` when
 `1 \le \alpha_0 \mathrm{Re}_\nu`. -/
 theorem exists_limsup_timeAvg_unitSupNorm_sq_two_le_of_one_le :
-    ∃ C > 0, ∀ {P U}, IsOpen U → 1 ≤ P.α₀ * P.Re_ν → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
+    ∃ C > 0, ∀ {P U}, IsOpen U → 1 ≤ P.α₀ * P.Reν → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ unitSupNorm (u t) ^ 2)) Filter.atTop ≤
-          C * P.α₀ * P.activityParam * P.Re_ν := by
+          C * P.α₀ * P.activityParam * P.Reν := by
   obtain ⟨C, hC_pos, hC⟩ := exists_limsup_timeAvg_unitSupNorm_sq_two_le_sharp
   refine ⟨2 * C, by positivity, fun {P U} hU hRe {u p} hsol hsub ↦ ?_⟩
   have hpow := rpow_le_of_one_le hRe (by norm_num : (2 / 3 : ℝ) ≤ 1)
-  have hsum : P.activityParam * (P.α₀ * P.Re_ν) ^ (2 / 3 : ℝ) + P.activityParam ≤
-      2 * (P.activityParam * (P.α₀ * P.Re_ν)) := by
+  have hsum : P.activityParam * (P.α₀ * P.Reν) ^ (2 / 3 : ℝ) + P.activityParam ≤
+      2 * (P.activityParam * (P.α₀ * P.Reν)) := by
     linarith [mul_le_mul_of_nonneg_left hpow P.activityParam_nonneg,
       mul_le_mul_of_nonneg_left hRe P.activityParam_nonneg]
   exact ((hC hU hsol hsub).trans (mul_le_mul_of_nonneg_left hsum hC_pos.le)).trans_eq (by ring)
@@ -894,15 +893,15 @@ theorem exists_limsup_timeAvg_unitSupNorm_sq_two_le :
     ∃ C > 0, ∀ {P U}, IsOpen U → ∀ {u p}, IsPeriodicITTSolutionOn 2 P U u p →
       Set.Ici (0 : ℝ) ⊆ U →
         Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormPInfty 0 (u t))) Filter.atTop ≤
-          C * max (P.α₀ * P.Re_ν) 1 * P.activityParam := by
+          C * max (P.α₀ * P.Reν) 1 * P.activityParam := by
   obtain ⟨C, hC_pos, hC⟩ := exists_limsup_timeAvg_unitSupNorm_sq_two_le_sharp
   refine ⟨2 * C, by positivity, fun {P U} hU {u p} hsol hsub ↦ ?_⟩
   simp_rw [planarNormPInfty_zero_eq]
-  have hmax := rpow_add_one_le_max (mul_pos P.α₀_pos P.Re_ν_pos) (by norm_num : (0 : ℝ) < 2 / 3)
+  have hmax := rpow_add_one_le_max (mul_pos P.α₀_pos P.Reν_pos) (by norm_num : (0 : ℝ) < 2 / 3)
     (by norm_num : (2 / 3 : ℝ) ≤ 1)
   rw [Real.rpow_one] at hmax
-  have hsum : P.activityParam * (P.α₀ * P.Re_ν) ^ (2 / 3 : ℝ) + P.activityParam ≤
-      2 * (max (P.α₀ * P.Re_ν) 1 * P.activityParam) := by nlinarith [P.activityParam_nonneg]
+  have hsum : P.activityParam * (P.α₀ * P.Reν) ^ (2 / 3 : ℝ) + P.activityParam ≤
+      2 * (max (P.α₀ * P.Reν) 1 * P.activityParam) := by nlinarith [P.activityParam_nonneg]
   exact ((hC hU hsol hsub).trans (mul_le_mul_of_nonneg_left hsum hC_pos.le)).trans_eq (by ring)
 
 end Papers.arxiv_2206_00414

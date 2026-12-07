@@ -22,7 +22,7 @@ This module formalizes the joint Gaussian matrix law reduction, universal standa
 operator-norm tail bounds, sample-covariance trace mean and variance bounds, and both repaired
 asymptotic forms of the operator-norm and trace lemma from Florent
 Benaych-Georges, *A short proof of Ledoit-Péché's RIE formula for covariance matrices*,
-`arXiv:2201.05690v1`.
+`arXiv:2201.05690v5`.
 
 ## Main declarations (in `Papers.arxiv_2201_05690`)
 
@@ -52,7 +52,7 @@ Benaych-Georges, *A short proof of Ledoit-Péché's RIE formula for covariance m
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.05690v1`, lines 611–614,
+* `main.tex` (`arXiv:2201.05690v5`, lines 611–614,
   ):
   * Gaussian matrix factorization `X =ᵈ Σ^{1/2} Y` and sample covariance representation:
     `aemeasurable_of_columns`, `map_sqrt_mul_stdGaussianMatrix_eq`,
@@ -71,7 +71,7 @@ Benaych-Georges, *A short proof of Ledoit-Péché's RIE formula for covariance m
 
 ## Formalization Notes
 
-* In `arXiv:2201.05690v1`, Lemma  (lines 611–614) assumes only that `n, T → ∞`
+* In `arXiv:2201.05690v5`, Lemma  (lines 611–614) assumes only that `n, T → ∞`
   with `q = n / T` bounded above and `‖Σ‖` bounded above, while stating `‖E‖ ≤ q ‖Σ‖ C` with
   probability tending to `1`. As the author's own proof shows (`T ‖E‖ ≤ ‖Σ‖ · C₀ (n + T)`, i.e.
   `‖E‖ ≤ C₀ (q + 1) ‖Σ‖`), when `n → ∞` and `T → ∞` with `q = n / T → 0` (for example `Σ = I_n`

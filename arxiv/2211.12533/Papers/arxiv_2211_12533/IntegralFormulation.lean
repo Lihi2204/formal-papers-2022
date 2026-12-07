@@ -27,11 +27,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Section 5: Formulation of the Problem in Terms of Integral Equations
 
-This module formalizes Section 5 (`\label{formulation}`) of Riccardo Molinarolo,
+This module formalizes Section 5 of Riccardo Molinarolo,
 *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
 (`arXiv:2211.12533v1`), establishing the layer-potential ansatz bijection, second-order integral
-Taylor expansions of `F` and `u^o`, and equivalence of the transmission problem `\eqref{princeq}`
-with the boundary integral system `\eqref{equivsol3}`–`\eqref{equivsol2}`.
+Taylor expansions of `F` and `u^o`, and equivalence of the transmission problem (1)
+with the boundary integral system (21)–(23).
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ abbrev DensityQuadruple {n : ℕ} (α : ℝ≥0)
     (Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))) : Type :=
   BoundaryC1Holder α Ωo × BoundaryC1HolderZero α Ωi × ℝ × BoundaryC1Holder α Ωi
 
-/-- Outer layer-potential ansatz `U^o_ε[φ^o, φ^i, ζ, ψ^i]` (`\eqref{rappsol}`) in
+/-- Outer layer-potential ansatz `U^o_ε[φ^o, φ^i, ζ, ψ^i]` ((12)) in
 `C^{1,α}_{harm}(\overline{Ω(ε)})`. -/
 @[expose] def outerAnsatzOp {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))}
     (hdom : IsTransmissionDomainPair α Ωo Ωi) (fo : BoundaryC1Holder α Ωo)
@@ -86,7 +86,7 @@ abbrev DensityQuadruple {n : ℕ} (α : ℝ≥0)
       (ε ^ (n - 2))
       (q.1, (BoundaryC1HolderZero.rescalingCLE hdom.hΩi hε0).symm q.2.1, q.2.2.1)
 
-/-- Inner layer-potential ansatz `U^i_ε[φ^o, φ^i, ζ, ψ^i]` (`\eqref{rappsol}`) in
+/-- Inner layer-potential ansatz `U^i_ε[φ^o, φ^i, ζ, ψ^i]` ((12)) in
 `C^{1,α}_{harm}(\overline{ε • Ωi})`. -/
 @[expose] def innerAnsatzOp {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))}
     (hdom : IsTransmissionDomainPair α Ωo Ωi) (ζi : ℝ)
@@ -119,7 +119,7 @@ theorem outerAnsatzOp_apply_interior {n : ℕ} {α : ℝ≥0}
           z.1 +
         ε ^ (n - 1) * q.2.2.1 * laplaceFundamentalSolution n z.1 := by
   dsimp only [outerAnsatzOp]
-  rw [HarmonicClosureC1Holder.add_apply, harmonicRestrictCLM_apply_eucl,
+  rw [HarmonicClosureC1Holder.add_apply, HarmonicClosureC1Holder.restrictCLM_apply,
     HarmonicClosureC1Holder.smul_apply,
     perforatedHarmonicRepCLM_apply_interior (hdom.smul_inner hε0)
       (closure_smul_subset_Ωo hε0 hε1) (ε ^ (n - 2)) _ _ _ hz, smul_eq_mul]
@@ -217,7 +217,7 @@ theorem smul_gradHolder_doubleLayerPlus_rescaling {n : ℕ} {α : ℝ≥0}
   rw [ClosureC1Holder.gradHolder_rescalingCLE_apply] at hgrad
   simpa only [HarmonicClosureC1Holder.gradHolder_eq] using hgrad
 
-/-- **Proposition 5.1** (`\label{rappresentsol}` of `arXiv:2211.12533v1`):
+/-- **Proposition 5.1** (`arXiv:2211.12533v1`):
 For every `ε ∈ (0, ε₀)`, the ansatz map `(U^o_ε, U^i_ε)` is a bijection from
 `C^{1,α}(∂Ωo) × C^{1,α}_0(∂Ωi) × ℝ × C^{1,α}(∂Ωi)` onto
 `C^{1,α}_{harm}(\overline{Ω(ε)}) × C^{1,α}_{harm}(\overline{ε • Ωi})`. -/
@@ -297,7 +297,7 @@ end Proposition5_1
 
 section TaylorExpansions
 
-/-- Second-order integral Taylor remainder `\tilde{F}(ε, t, a, b)` (`\eqref{Taylem.eq1}`). -/
+/-- Second-order integral Taylor remainder `\tilde{F}(ε, t, a, b)` ((17)). -/
 def taylorRemF {n : ℕ} (F : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (ε : ℝ) (t : EuclideanSpace ℝ (Fin n)) (a b : ℝ) : ℝ :=
   ∫ τ in Set.Ioo (0 : ℝ) 1,
@@ -315,8 +315,8 @@ theorem taylorRemF_eq_intervalIntegral {n : ℕ} (F : ℝ → EuclideanSpace ℝ
   rw [taylorRemF, intervalIntegral.integral_of_le zero_le_one,
     setIntegral_congr_set Ioo_ae_eq_Ioc]
 
-/-- **Lemma 5.2** (`\label{Taylem}` of `arXiv:2211.12533v1`):
-Under `\eqref{F1}` (`HasC2BoundaryData`), for all `a, b ∈ ℝ`, `ε ∈ (-ε₀, ε₀)`, and `t ∈ ∂Ωi`,
+/-- **Lemma 5.2** (`arXiv:2211.12533v1`):
+Under (16) (`HasC2BoundaryData`), for all `a, b ∈ ℝ`, `ε ∈ (-ε₀, ε₀)`, and `t ∈ ∂Ωi`,
 `F(ε, t, a + ε b) = F(0, t, a) + ε ∂_ε F(0, t, a) + ε b ∂_ζ F(0, t, a) + ε² \tilde{F}(ε, t, a, b)`.
 -/
 theorem taylor_expansion_F {n : ℕ} {ε₀ : ℝ} {Ωi : Set (EuclideanSpace ℝ (Fin n))}
@@ -472,7 +472,7 @@ private lemma evalQuadBoundaryCLM_apply {n : ℕ} {α : ℝ≥0}
     ContinuousLinearMap.id_apply, idClosureC1Holder_apply hdom]
 
 /-- Boundary-valued second-order integral Taylor remainder `ε ↦ \tilde{u}^o(ε, ·) ∈ C^{1,α}(∂Ωi)`
-(`\eqref{tayuo.eq2}`) of Lemma 5.3. -/
+((20)) of Lemma 5.3. -/
 def taylorRemOuterSolOp {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))}
     (hdom : IsTransmissionDomainPair α Ωo Ωi) (fo : BoundaryC1Holder α Ωo) (ε : ℝ) :
     BoundaryC1Holder α Ωi :=
@@ -482,7 +482,7 @@ def taylorRemOuterSolOp {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace 
   ∫ τ in Set.Ioo (0 : ℝ) 1,
     (1 - τ) • evalQuadBoundaryCLM hdom (dilationPullback α Ωi Ωo H₂ (τ * ε))
 
-/-- **Lemma 5.3 (Real Analyticity)** (`\label{tayuo}` of `arXiv:2211.12533v1`):
+/-- **Lemma 5.3 (Real Analyticity)** (`arXiv:2211.12533v1`):
 The map `ε ↦ \tilde{u}^o(ε, ·)` is real analytic from `(-ε₀, ε₀)` into `C^{1,α}(∂Ωi)`. -/
 theorem analyticOnNhd_taylorRemOuterSolOp {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -547,7 +547,7 @@ theorem taylorRemOuterSolOp_apply {n : ℕ} {α : ℝ≥0}
       (analyticOnNhd_fderiv2_outerDirichletSol hdom fo)
       (fun _ hw ↦ smul_mem_open_of_mem_Ioo hτε hw)]
 
-/-- Coordinate-sum representation `\eqref{tayuo.eq2}` of `taylorRemOuterSolOp`. -/
+/-- Coordinate-sum representation (20) of `taylorRemOuterSolOp`. -/
 theorem taylorRemOuterSolOp_eq_coord_sum {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     (fo : BoundaryC1Holder α Ωo)
@@ -571,8 +571,8 @@ theorem taylorRemOuterSolOp_eq_coord_sum {n : ℕ} {α : ℝ≥0}
     smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **Lemma 5.3 (Taylor Expansion)** (`\label{tayuo}`, `\eqref{tayuo.eq1}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}` (`HasZeroOrderMatch`), for every `ε ∈ (-ε₀, ε₀)` and `t ∈ ∂Ωi`,
+/-- **Lemma 5.3 (Taylor Expansion)** (equation (19) of `arXiv:2211.12533v1`):
+Under (11) (`HasZeroOrderMatch`), for every `ε ∈ (-ε₀, ε₀)` and `t ∈ ∂Ωi`,
 `u^o(ε t) - F(0, t, ζi) = ε (t · ∇ u^o(0)) + ε² \tilde{u}^o(ε, t)`. -/
 theorem taylor_expansion_outerDirichletSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -645,7 +645,7 @@ end TaylorExpansions
 
 section Proposition5_4
 
-/-- System of integral equations `\eqref{equivsol3}`, `\eqref{equivsol1}`, and `\eqref{equivsol2}`
+/-- System of integral equations (21), (22), and (23)
 of Proposition 5.4 for `ε ∈ (-ε₀, ε₀)` and `(φ^o, φ^i, ζ, ψ^i)`. -/
 def IsIntegralSystemSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -776,11 +776,11 @@ private lemma rescalingCLE_symm_toBoundaryC1Holder {n : ℕ} {α : ℝ≥0}
     BoundaryC1Holder.rescalingCLE_symm_apply,
     BoundaryC1HolderZero.toBoundaryC1Holder_apply]
 
-/-- **Proposition 5.4** (`\label{equivsol}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}` and `\eqref{F1}`, for `ε ∈ (0, ε₀)` and `(φ^o, φ^i, ζ, ψ^i)`,
-the ansatz pair `(U^o_ε[φ^o, φ^i, ζ, ψ^i], U^i_ε[φ^o, φ^i, ζ, ψ^i])` solves `\eqref{princeq}`
-if and only if `(φ^o, φ^i, ζ, ψ^i)` solves `\eqref{equivsol3}`, `\eqref{equivsol1}`, and
-`\eqref{equivsol2}`. -/
+/-- **Proposition 5.4** (`arXiv:2211.12533v1`):
+Under (11) and (16), for `ε ∈ (0, ε₀)` and `(φ^o, φ^i, ζ, ψ^i)`,
+the ansatz pair `(U^o_ε[φ^o, φ^i, ζ, ψ^i], U^i_ε[φ^o, φ^i, ζ, ψ^i])` solves (1)
+if and only if `(φ^o, φ^i, ζ, ψ^i)` solves (21), (22), and
+(23). -/
 theorem isTransmissionSolution_ansatz_iff {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
@@ -820,7 +820,7 @@ theorem isTransmissionSolution_ansatz_iff {n : ℕ} {α : ℝ≥0}
       have hx := h x.1 x.2
       dsimp only [Uo, outerAnsatzOp] at hx
       rw [HarmonicClosureC1Holder.toClosureC1Holder_apply, HarmonicClosureC1Holder.add_apply,
-        harmonicRestrictCLM_apply_eucl, outerDirichletSol_frontier hdom fo x,
+        HarmonicClosureC1Holder.restrictCLM_apply, outerDirichletSol_frontier hdom fo x,
         HarmonicClosureC1Holder.smul_apply, smul_eq_mul,
         perforatedHarmonicRepCLM_apply_outer (hdom.smul_inner hε0) hcl_ε (ε ^ (n - 2)) _ _ _ x.2,
         doubleLayerPotential_dilated_eq_smul_integral hdom hε0 q.2.1 x.1] at hx
@@ -836,7 +836,7 @@ theorem isTransmissionSolution_ansatz_iff {n : ℕ} {α : ℝ≥0}
       have h0 := h ⟨x, hx⟩
       dsimp only [Uo, outerAnsatzOp]
       rw [HarmonicClosureC1Holder.toClosureC1Holder_apply, HarmonicClosureC1Holder.add_apply,
-        harmonicRestrictCLM_apply_eucl, outerDirichletSol_frontier hdom fo ⟨x, hx⟩,
+        HarmonicClosureC1Holder.restrictCLM_apply, outerDirichletSol_frontier hdom fo ⟨x, hx⟩,
         HarmonicClosureC1Holder.smul_apply, smul_eq_mul,
         perforatedHarmonicRepCLM_apply_outer (hdom.smul_inner hε0) hcl_ε (ε ^ (n - 2)) _ _ _ hx,
         doubleLayerPotential_dilated_eq_smul_integral hdom hε0 q.2.1 x]
@@ -903,7 +903,7 @@ theorem isTransmissionSolution_ansatz_iff {n : ℕ} {α : ℝ≥0}
       Subtype.ext (by simp [smul_smul, inv_mul_cancel₀ hε0.ne'])
     dsimp only [Uo, outerAnsatzOp]
     rw [HarmonicClosureC1Holder.toClosureC1Holder_apply, HarmonicClosureC1Holder.add_apply,
-      harmonicRestrictCLM_apply_eucl, HarmonicClosureC1Holder.smul_apply, smul_eq_mul,
+      HarmonicClosureC1Holder.restrictCLM_apply, HarmonicClosureC1Holder.smul_apply, smul_eq_mul,
       perforatedHarmonicRepCLM_apply_inner (hdom.smul_inner hε0) hcl_ε (ε ^ (n - 2)) _ _ _ htε,
       BoundaryC1HolderZero.rescalingCLE_symm_apply,
       rescalingCLE_symm_toBoundaryC1Holder hdom.hΩi hε0 q.2.1,
@@ -1199,7 +1199,7 @@ private lemma harmonicOnNhd_dilationPullback_outerDirichletSol {n : ℕ} {α : �
     rw [hy', smul_zero, Pi.zero_apply]
 
 /-- Boundary-integral identity `ζ = ∫_{∂Ωi} G(ε, t, ε(1/2 I + W_{∂Ωi})[ψ^i](t) + ζi) dσ_t`
-(`main.tex:546–550`) for `ε ∈ (0, ε₀)`, obtained by integrating `\eqref{equivsol2}` over `∂Ωi`. -/
+(`main.tex:546–550`) for `ε ∈ (0, ε₀)`, obtained by integrating (23) over `∂Ωi`. -/
 theorem integralSystemSol_zeta_eq_integral {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}

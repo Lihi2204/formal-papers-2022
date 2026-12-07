@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zheng Shi, Haichuan Ding, Shaodan Ma,
    Kam-Weng Tam, Su Pan, "Inverse Moment Matching Based Analysis of Cooperative HARQ-IR over
-   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v1),
+   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v2),
    https://arxiv.org/abs/2209.10946. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 # Statement-Discrepancy Counterexamples for Cooperative HARQ-IR Analysis
 
 Formalizes concrete, genuine-carrier counterexamples for the six mathematical discrepancies
-identified in `TVT_round2.tex` (`arXiv:2209.10946v1`), under
+identified in `TVT_round2.tex` (`arXiv:2209.10946v2`), under
 standard Lean axioms:
 
 1. **Boundary rate `R = 0` (Eq. (15), `\label{eqn:out_rel_def_1}`, line 234)**: with `Y_0^R = 0`,

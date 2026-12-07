@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2211.13215v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the two compiled statements in Milo Moses, *Partial Liouville sums over divisors* (`arXiv:2211.13215v2`, `Partial-Liouville-Sums.tex`) where the printed statement differs from the identity or equivalence used in the proof of Theorem 1.1, together with compiling Lean 4 counterexamples and amended statements in [`Errata.lean`](Papers/arxiv_2211_13215/Errata.lean).

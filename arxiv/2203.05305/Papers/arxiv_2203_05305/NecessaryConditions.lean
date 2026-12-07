@@ -46,9 +46,9 @@ under standard Lean axioms.
 ## Source correspondence
 
 * `alex_hs80.tex:496-507`: `devDist`, `isSemimetric_devDist`.
-* `alex_hs80.tex:205-296` (–): `groupOne_eq6_of_naturalDevelopment`,
+* `alex_hs80.tex:205-296` (Eqs. (6)–(10)): `groupOne_eq6_of_naturalDevelopment`,
   `GroupOneConditions`.
-* `alex_hs80.tex:298-406` (repaired –): `cayleyMengerDetZeroPair`,
+* `alex_hs80.tex:298-406` (repaired Matrix (11) and Eq. (12)): `cayleyMengerDetZeroPair`,
   `cayleyMengerDetZeroPair_add_eq`, `GroupTwoConditions`,
   `printedEq12_regularOctahedron_counterexample`.
 * `alex_hs80.tex:408-460` and `alex_hs80.tex:475-491`: `GroupThreeConditions`,
@@ -92,7 +92,7 @@ theorem devDist_def (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : ℝ) 
 @[simp]
 theorem devDist_self (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : ℝ) (i : Fin 6) :
     devDist R δ₀₅ δ₁₄ δ₂₃ i i = 0 := by
-  simp [devDist_def]
+  simp [devDist_def R]
 
 /-- `devDist` is symmetric in its vertex arguments. -/
 theorem devDist_comm (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : ℝ) (i j : Fin 6) :
@@ -114,7 +114,7 @@ theorem devDist_comm (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : ℝ)
 theorem devDist_edge (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : ℝ) {i j : Fin 6}
     (h : isOctEdge i j) : devDist R δ₀₅ δ₁₄ δ₂₃ i j = R.edgeLength i j := by
   have hne : i ≠ j := ((isOctEdge_iff i j).mp h).1
-  simp [devDist_def, hne, h]
+  simp [devDist_def R, hne, h]
 
 /-- `devDist` evaluates to `δ₀₅` on `(0, 5)`. -/
 @[simp]
@@ -122,13 +122,13 @@ theorem devDist_diag05 (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : �
     devDist R δ₀₅ δ₁₄ δ₂₃ 0 5 = δ₀₅ := by
   have hne : (0 : Fin 6) ≠ 5 := by decide
   have hne_edge : ¬isOctEdge 0 5 := by decide
-  simp [devDist_def, hne, hne_edge]
+  simp [devDist_def R, hne, hne_edge]
 
 /-- `devDist` evaluates to `δ₀₅` on `(5, 0)`. -/
 @[simp]
 theorem devDist_diag50 (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : ℝ) :
     devDist R δ₀₅ δ₁₄ δ₂₃ 5 0 = δ₀₅ := by
-  rw [devDist_comm, devDist_diag05]
+  rw [devDist_comm R, devDist_diag05 R]
 
 /-- `devDist` evaluates to `δ₁₄` on `(1, 4)`. -/
 @[simp]
@@ -136,13 +136,13 @@ theorem devDist_diag14 (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : �
     devDist R δ₀₅ δ₁₄ δ₂₃ 1 4 = δ₁₄ := by
   have hne : (1 : Fin 6) ≠ 4 := by decide
   have hne_edge : ¬isOctEdge 1 4 := by decide
-  simp [devDist_def, hne, hne_edge]
+  simp [devDist_def R, hne, hne_edge]
 
 /-- `devDist` evaluates to `δ₁₄` on `(4, 1)`. -/
 @[simp]
 theorem devDist_diag41 (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : ℝ) :
     devDist R δ₀₅ δ₁₄ δ₂₃ 4 1 = δ₁₄ := by
-  rw [devDist_comm, devDist_diag14]
+  rw [devDist_comm R, devDist_diag14 R]
 
 /-- `devDist` evaluates to `δ₂₃` on `(2, 3)`. -/
 @[simp]
@@ -150,13 +150,13 @@ theorem devDist_diag23 (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : �
     devDist R δ₀₅ δ₁₄ δ₂₃ 2 3 = δ₂₃ := by
   have hne : (2 : Fin 6) ≠ 3 := by decide
   have hne_edge : ¬isOctEdge 2 3 := by decide
-  simp [devDist_def, hne, hne_edge]
+  simp [devDist_def R, hne, hne_edge]
 
 /-- `devDist` evaluates to `δ₂₃` on `(3, 2)`. -/
 @[simp]
 theorem devDist_diag32 (R : NaturalDevelopment) (δ₀₅ δ₁₄ δ₂₃ : ℝ) :
     devDist R δ₀₅ δ₁₄ δ₂₃ 3 2 = δ₂₃ := by
-  rw [devDist_comm, devDist_diag23]
+  rw [devDist_comm R, devDist_diag23 R]
 
 private lemma devDist_pos_of_ne (R : NaturalDevelopment) {δ₀₅ δ₁₄ δ₂₃ : ℝ}
     (h05 : 0 < δ₀₅) (h14 : 0 < δ₁₄) (h23 : 0 < δ₂₃) {i j : Fin 6} (hij : i ≠ j) :

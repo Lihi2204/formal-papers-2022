@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Marques Alves, "Projective splitting
-   with backward, half-forward and proximal-Newton steps", arXiv:2208.10680v1,
+   with backward, half-forward and proximal-Newton steps", arXiv:2208.10680v2,
    https://arxiv.org/abs/2208.10680. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ backward, half-forward, and proximal-Newton steps under standard Lean axioms:
 ## Source correspondence
 
 Anchored to M. Marques Alves, *Projective splitting with backward, half-forward and proximal-Newton
-steps*, `arXiv:2208.10680v1` (`main.tex`, Section 4):
+steps*, `arXiv:2208.10680v2` (`main.tex`, Section 4):
 * , , :
   `AlgMainTrace.separatorCLM`, `AlgMainTrace.separator`, `AlgMainTrace.separator_eq_sum_block`,
   `AlgMainTrace.phiVal_eq_sum_delta`,

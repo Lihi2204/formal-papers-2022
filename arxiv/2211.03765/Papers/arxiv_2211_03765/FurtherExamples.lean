@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2211_03765.SimplicialExamples
 
 This module formalizes the three families of hierarchical log-linear models from Section 5 of
 Wayne A. Johnson's *Exponential Hilbert series and hierarchical log-linear models*
-(`arXiv:2211.03765v1`), proved under standard Lean axioms:
+(`arXiv:2211.03765v2`), proved under standard Lean axioms:
 
 1. **Main effect model (`⊥`)**: coarse and fine exponential Hilbert series evaluations give
    heterogeneous rank $1 - m + \sum_{i=1}^m r_i$, uniform rank $1 - m + mr = 1 + m(r - 1)$,
@@ -56,18 +56,18 @@ Wayne A. Johnson's *Exponential Hilbert series and hierarchical log-linear model
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 5, Example 1 (The Main Effect Model, `main.tex` lines 291–309):
+- `arXiv:2211.03765v2`, Section 5, Example 1 (The Main Effect Model, `main.tex` lines 291–309):
   `isDSHierarchical_bot_iff`, `isDSHierarchical_bot_fin_two`,
   `not_isDSHierarchical_bot_fin_of_ne_two`, `isDSHierarchicalModel_bot_fin_two`,
   `not_isDSHierarchicalModel_bot_fin_of_ne_two`, `rank_hierarchicalMatrix_bot_fin`,
   `rank_hierarchicalMatrix_bot_const`, `rank_hierarchicalMatrix_bot_const_nat`,
   `isEmbeddedSubmanifold_hierarchicalModel_bot_const`,
   `finrank_tangent_hierarchicalModel_bot_const`, `codim_tangent_hierarchicalModel_bot_const`.
-- `arXiv:2211.03765v1`, Section 5, Example 2 (The Saturated Model, `main.tex` lines 291,
+- `arXiv:2211.03765v2`, Section 5, Example 2 (The Saturated Model, `main.tex` lines 291,
   311–328): `not_isDSHierarchical_top`, `not_isDSHierarchicalModel_top`,
   `rank_hierarchicalMatrix_top_const`, `isEmbeddedSubmanifold_hierarchicalModel_top_const`,
   `finrank_tangent_hierarchicalModel_top_const`, `codim_tangent_hierarchicalModel_top`.
-- `arXiv:2211.03765v1`, Section 5, final example (boundary of the saturated model, `main.tex`
+- `arXiv:2211.03765v2`, Section 5, final example (boundary of the saturated model, `main.tex`
   lines 330–338): `isDSHierarchical_simplexBoundaryUniv`,
   `isDSHierarchicalModel_simplexBoundaryUniv`,
   `rank_hierarchicalMatrix_simplexBoundaryUniv_eq_sum`,
@@ -82,7 +82,7 @@ Wayne A. Johnson's *Exponential Hilbert series and hierarchical log-linear model
 
 ## Formalization notes
 
-- **Main effect model Dehn–Sommerville criterion (`main.tex` line 291, `arXiv:2211.03765v1`)**:
+- **Main effect model Dehn–Sommerville criterion (`main.tex` line 291, `arXiv:2211.03765v2`)**:
   Section 5 remarks unconditionally that neither the main effect model nor the saturated model is
   a DS-hierarchical model. While `⊤` is never DS-hierarchical on a nonempty finite vertex type
   (`not_isDSHierarchical_top`, `not_isDSHierarchicalModel_top`) and `⊥` on `Fin m` is not
@@ -92,7 +92,7 @@ Wayne A. Johnson's *Exponential Hilbert series and hierarchical log-linear model
   (`isDSHierarchical_bot_iff`, `isDSHierarchical_bot_fin_two`,
   `isDSHierarchicalModel_bot_fin_two`).
 - **Sign parity on the boundary of the saturated model (`main.tex` lines 332–336,
-  `arXiv:2211.03765v1`)**: For $\Gamma = \partial\Delta_{m-1}$ ($m \ge 2$, $d = m - 1$),
+  `arXiv:2211.03765v2`)**: For $\Gamma = \partial\Delta_{m-1}$ ($m \ge 2$, $d = m - 1$),
   Corollary 2 gives $\mathrm{rank}(A_\Gamma) = \sum_{i=0}^{m-1} (-1)^{m-1-i} \binom{m}{i} r^i =
   r^m - (r - 1)^m$ (`rank_hierarchicalMatrix_simplexBoundaryUniv_eq_sum`,
   `rank_hierarchicalMatrix_simplexBoundaryUniv`). The sign $(-1)^{i+1}$ written on line 336

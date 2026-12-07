@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Backes, Davor Dragičević, "Multiscale
-   linearization of nonautonomous systems", arXiv:2203.03694, https://arxiv.org/abs/2203.03694,
+   linearization of nonautonomous systems", arXiv:2203.03694v1, https://arxiv.org/abs/2203.03694,
    DOI: https://doi.org/10.1017/prm.2022.63. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Examples 2.1, 3.1, and Infinite-Dimensional Hilbert-Space Witnesses
 
-Formalization of Examples 2.1 (`\label{EXM}`, `main.tex:275–291`) and 3.1 (`main.tex:866–882`)
+Formalization of Examples 2.1 (`main.tex:275–291`) and 3.1 (`main.tex:866–882`)
 on `EuclideanSpace ℝ (Fin 5)` and infinite-dimensional witnesses on `lp (fun _ : ℕ ↦ ℝ) 2`,
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -263,7 +263,7 @@ private lemma abs_clip01_sub (a b : ℝ) : |min (max a 0) 1 - min (max b 0) 1| �
 
 end SharedHelpers
 
-/-! ### Part 1: Example 2.1 (`\label{EXM}`) on `EuclideanSpace ℝ (Fin 5)` -/
+/-! ### Part 1: Example 2.1 (`main.tex:275–291`) on `EuclideanSpace ℝ (Fin 5)` -/
 
 section Example2
 
@@ -393,7 +393,7 @@ theorem exm2_isDiscreteMultiscale : IsDiscreteMultiscale exmKs exmKu exmKc exm2P
   rw [← exmProj_sum_eq_id, Fin.sum_univ_five]
   simp [Finset.sum_insert, Finset.sum_singleton]; abel
 
-/-- Standing Green-sum assumptions hold for Example 2.1 (`\label{EXM}`). -/
+/-- Standing Green-sum assumptions hold for Example 2.1. -/
 theorem exm2_hasDiscreteStandingAssumptions :
     HasDiscreteStandingAssumptions exm2A exmKs exmKu exm2P exm2Lam exm2Mu exm2Nu := by
   rw [hasDiscreteStandingAssumptions_iff]
@@ -428,7 +428,7 @@ theorem exm2_hasDiscreteStandingAssumptions :
         (fun _ ↦ ⟨(summable_tsum_half_pow 1).1.congr (fun j ↦ by simp [exm2Nu_apply]),
           by simpa [exm2Nu_apply, pow_one] using le_of_eq (summable_tsum_half_pow 1).2⟩)
 
-/-- General Example 2.1 (`\label{EXM}`) linearization theorem including the omitted homeomorphism
+/-- General Example 2.1 linearization theorem including the omitted homeomorphism
 hypothesis along `K^c`. -/
 theorem exm2_linearization {f : ℕ → EuclideanSpace ℝ (Fin 5) → EuclideanSpace ℝ (Fin 5)}
     (hf_homeo : ∀ n, IsHomeomorph (fun x ↦ exm2A n x + f n x))
@@ -617,7 +617,7 @@ theorem exm3_isContinuousMultiscale : IsContinuousMultiscale exmKs exmKu exmKc e
   rw [← exmProj_sum_eq_id, Fin.sum_univ_five]
   simp [Finset.sum_insert, Finset.sum_singleton]; abel
 
-/-- Standing Green-integral assumptions `\eqref{c1}`–`\eqref{c4}` hold for Example 3.1. -/
+/-- Standing Green-integral assumptions Eq. (24)–Eq. (27) hold for Example 3.1. -/
 theorem exm3_hasContinuousStandingAssumptions :
     HasContinuousStandingAssumptions exm3A exmKs exmKu exm3P exm3Lam exm3Mu exm3Nu := by
   rw [hasContinuousStandingAssumptions_iff]
@@ -657,7 +657,7 @@ theorem exm3_hasContinuousStandingAssumptions :
         (by norm_num [exm3Lam_apply])
         (fun _ _ ↦ by simpa [exm3Nu_apply] using int_Ioi_exp_sub_le)
 
-/-- Forward quasi-conjugacy for Example 3.1, upgraded to classical solutions of `\eqref{sde1}`. -/
+/-- Forward quasi-conjugacy for Example 3.1, upgraded to classical solutions of Eq. (30). -/
 theorem exm3_forward_quasi_conjugacy
     {f : ℝ → EuclideanSpace ℝ (Fin 5) → EuclideanSpace ℝ (Fin 5)}
     (hf_cont : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin 5) ↦ f p.1 p.2) (Ici 0 ×ˢ univ))

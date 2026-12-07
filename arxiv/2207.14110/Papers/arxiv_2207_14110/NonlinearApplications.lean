@@ -19,8 +19,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Nonlinear Applications and Intended-Domain Well-Posedness (Section 4.2)
 
-Formalization of Section 4.2 (`\eqref{Nonlinear1}`, `\eqref{Nonlinear2}`, `\eqref{Nonlinear3}`,
-and Remark 4.4) of Jorge González-Camus (`arXiv:2207.14110v2`), in Lean with standard Lean axioms:
+Formalization of Section 4.2 (Eqs. (4.1)–(4.3) and Remark 4.4) of Jorge González-Camus
+(`arXiv:2207.14110v2`), in Lean with standard Lean axioms:
 
 1. Cubic bistable / Allen–Cahn / Newell–Whitehead–Segel nonlinearity $f(s) = s(a^2 - s^2)$
    (`cubicAllenCahnNonlin`) on $[0, a]$ with shift $\rho = 3 a^2$.
@@ -43,9 +43,8 @@ and Remark 4.4) of Jorge González-Camus (`arXiv:2207.14110v2`), in Lean with st
 
 ## Source correspondence
 
-* Section 4.2 (`main.tex`, lines 695–723): `\eqref{Nonlinear1}`,
-  `\eqref{Nonlinear2}`, `\eqref{Nonlinear3}`, and Remark 4.4 (discrete fractional Fisher–KPP,
-  delayed Fisher–KPP, and Newell–Whitehead–Segel equations).
+* Section 4.2 (`main.tex`, lines 691–719): Eqs. (4.1)–(4.3) and Remark 4.4 (discrete fractional
+  Fisher–KPP, delayed Fisher–KPP, and Newell–Whitehead–Segel equations).
 -/
 
 public section
@@ -57,10 +56,10 @@ open scoped ENNReal Interval Real
 
 namespace Papers.arxiv_2207_14110
 
-/-! ### 1. Cubic Bistable / Newell–Whitehead–Segel Nonlinearity (`\eqref{Nonlinear1}`) -/
+/-! ### 1. Cubic Bistable / Newell–Whitehead–Segel Nonlinearity (Eq. (4.1)) -/
 
-/-- Cubic bistable nonlinearity $f(x, s) = s(a^2 - s^2)$ from `\eqref{Nonlinear1}` (`main.tex`,
-line 701). -/
+/-- Cubic bistable nonlinearity $f(x, s) = s(a^2 - s^2)$ from Eq. (4.1) (`main.tex`,
+lines 696–698). -/
 def cubicAllenCahnNonlin (a _ s : ℝ) : ℝ := s * (a ^ 2 - s ^ 2)
 
 /-- Definitional unfolding of `cubicAllenCahnNonlin`. -/
@@ -85,8 +84,8 @@ private lemma derivWithin_cubicAllenCahnNonlin {a s : ℝ} (ha : 0 < a) (hs : s 
       (Eventually.of_forall fun t ↦ (cubicAllenCahnNonlin_def a x t).symm)
   exact hd.hasDerivWithinAt.derivWithin ((uniqueDiffOn_Icc ha) s hs)
 
-/-- Verification of all hypotheses of Theorem `MainTheorem` for `cubicAllenCahnNonlin a` on
-$[0, a]$ ($a > 0$) with shift $\rho = 3 a^2$. -/
+/-- Verification of all hypotheses of Theorem 3.3 (`mainTheorem_mild`) for
+`cubicAllenCahnNonlin a` on $[0, a]$ ($a > 0$) with shift $\rho = 3 a^2$. -/
 theorem cubicAllenCahnNonlin_hypotheses {a : ℝ} (ha : 0 < a) :
     Measurable (Function.uncurry (cubicAllenCahnNonlin a)) ∧
       (∀ x : ℝ, ContDiffOn ℝ 1 (cubicAllenCahnNonlin a x) (Set.Icc 0 a)) ∧
@@ -137,7 +136,7 @@ theorem cubicAllenCahnNonlin_hypotheses {a : ℝ} (ha : 0 < a) :
     ring_nf
     exact le_rfl
 
-/-- Well-posedness of `\eqref{Auxequation}` for the cubic bistable nonlinearity
+/-- Well-posedness of Eq. (3.5) for the cubic bistable nonlinearity
 `cubicAllenCahnNonlin a` ($a > 0$) on $\mathcal{L}_a$ under any Markovian discrete convolution
 generator $B$. -/
 theorem wellPosed_cubicAllenCahn {b : ConvL1}
@@ -157,7 +156,7 @@ theorem wellPosed_cubicAllenCahn {b : ConvL1}
     h1 h2 h3 h4 h5 h6 h7 h8 hφ
 
 /-- Well-posedness of the discrete fractional Newell–Whitehead–Segel model (`a = 1`, `c = 0`,
-Remark 4.4, line 722) on $\mathcal{L}_1$. -/
+Remark 4.4, `main.tex`, line 718) on $\mathcal{L}_1$. -/
 theorem wellPosed_newellWhiteheadSegel {b : ConvL1}
     (hb : IsMarkovSemigroup Measure.count (convLpOneSemigroup b)) {β : ℝ} (hβ0 : 0 < β)
     (hβ1 : β ≤ 1) {φ : lpSeq ∞} (hφ : φ ∈ LSet 1) :
@@ -172,15 +171,14 @@ theorem wellPosed_newellWhiteheadSegel {b : ConvL1}
         ∀ t ≥ 0, u' t = u t) :=
   wellPosed_cubicAllenCahn hb zero_lt_one hβ0 hβ1 hφ
 
-/-! ### 2. Delayed and Generalized Fisher–KPP Nonlinearities (`\eqref{Nonlinear2}`,
-`\eqref{Nonlinear3}`) -/
+/-! ### 2. Delayed and Generalized Fisher–KPP Nonlinearities (Eqs. (4.2)–(4.3)) -/
 
-/-- Generalized delayed Fisher–KPP nonlinearity $f(x, s) = s(r(x) - s^p)$ from
-`\eqref{Nonlinear3}` (`main.tex`, line 715). -/
+/-- Generalized delayed Fisher–KPP nonlinearity $f(x, s) = s(r(x) - s^p)$ from Eq. (4.3)
+(`main.tex`, lines 710–712). -/
 def fisherKppGenNonlin (r : ℝ → ℝ) (p x s : ℝ) : ℝ := s * (r x - s ^ p)
 
-/-- Delayed Fisher–KPP nonlinearity $f(x, s) = s(r(x) - s)$ from `\eqref{Nonlinear2}`
-(`main.tex`, line 708). -/
+/-- Delayed Fisher–KPP nonlinearity $f(x, s) = s(r(x) - s)$ from Eq. (4.2)
+(`main.tex`, lines 703–705). -/
 def fisherKppNonlin (r : ℝ → ℝ) (x s : ℝ) : ℝ := s * (r x - s)
 
 /-- Definitional unfolding of `fisherKppGenNonlin`. -/
@@ -230,8 +228,8 @@ private lemma derivWithin_fisherKppGenNonlin {r : ℝ → ℝ} {p γ s : ℝ} (h
   (hasDerivAt_fisherKppGenNonlin hp x hs.1).hasDerivWithinAt.derivWithin
     ((uniqueDiffOn_Icc hγ) s hs)
 
-/-- Verification of all hypotheses of Theorem `MainTheorem` for `fisherKppGenNonlin r p` on
-$[0, \gamma]$ ($p \ge 1$, $\gamma > 0$) with shift $\rho = (p + 2) \gamma^p$, whenever $r$ is
+/-- Verification of all hypotheses of Theorem 3.3 (`mainTheorem_mild`) for `fisherKppGenNonlin r p`
+on $[0, \gamma]$ ($p \ge 1$, $\gamma > 0$) with shift $\rho = (p + 2) \gamma^p$, whenever $r$ is
 measurable and satisfies $-\gamma^p \le r(x) \le \gamma^p$ for all $x \in \mathbb{R}$. -/
 theorem fisherKppGenNonlin_hypotheses {r : ℝ → ℝ} {p γ : ℝ} (hp : 1 ≤ p) (hγ : 0 < γ)
     (hr_meas : Measurable r) (hr_lower : ∀ x : ℝ, -γ ^ p ≤ r x)
@@ -307,7 +305,7 @@ theorem fisherKppGenNonlin_hypotheses {r : ℝ → ℝ} {p γ : ℝ} (hp : 1 ≤
     rw [derivWithin_fisherKppGenNonlin hp hγ ⟨le_rfl, hγ.le⟩ x, Real.zero_rpow hp_pos.ne']
     linarith [hr_upper x]
 
-/-- Verification of all hypotheses of Theorem `MainTheorem` for `fisherKppNonlin r` on
+/-- Verification of all hypotheses of Theorem 3.3 (`mainTheorem_mild`) for `fisherKppNonlin r` on
 $[0, \gamma]$ ($\gamma > 0$) with shift $\rho = 3 \gamma$. -/
 theorem fisherKppNonlin_hypotheses {r : ℝ → ℝ} {γ : ℝ} (hγ : 0 < γ)
     (hr_meas : Measurable r) (hr_lower : ∀ x : ℝ, -γ ≤ r x) (hr_upper : ∀ x : ℝ, r x ≤ γ) :
@@ -326,7 +324,7 @@ theorem fisherKppNonlin_hypotheses {r : ℝ → ℝ} {γ : ℝ} (hγ : 0 < γ)
     fun x ↦ by simpa only [Real.rpow_one, show (1 : ℝ) + 2 = 3 by norm_num] using h5 x,
     h6, h7⟩
 
-/-- Well-posedness of `\eqref{Auxequation}` for the generalized delayed Fisher–KPP nonlinearity
+/-- Well-posedness of Eq. (3.5) for the generalized delayed Fisher–KPP nonlinearity
 `fisherKppGenNonlin r p` ($p \ge 1$) on $\mathcal{L}_\gamma$. -/
 theorem wellPosed_fisherKppGen {b : ConvL1}
     (hb : IsMarkovSemigroup Measure.count (convLpOneSemigroup b)) {r : ℝ → ℝ} {p β c γ : ℝ}
@@ -348,9 +346,9 @@ theorem wellPosed_fisherKppGen {b : ConvL1}
     mainTheorem_mild hb hβ0 hβ1 hγ hρ0 h1 h2 h3 h4 h5 h6 h7 hφ
   exact ⟨u, u1, u2, u3, u5⟩
 
-/-- Well-posedness of `\eqref{Auxequation}` for the delayed Fisher–KPP nonlinearity
+/-- Well-posedness of Eq. (3.5) for the delayed Fisher–KPP nonlinearity
 `fisherKppNonlin r` on $\mathcal{L}_\gamma$ (including classical Fisher–KPP when $r \equiv \gamma$,
-Remark 4.4, line 720). -/
+Remark 4.4, `main.tex`, line 716). -/
 theorem wellPosed_fisherKpp {b : ConvL1}
     (hb : IsMarkovSemigroup Measure.count (convLpOneSemigroup b)) {r : ℝ → ℝ} {β c γ : ℝ}
     (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hγ : 0 < γ) (hr_meas : Measurable r)

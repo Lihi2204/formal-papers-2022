@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 Formalization of rank-one outer products, empirical sample second-moment matrices, the spectral
 quadratic-form lower bound, the repaired Matrix Chernoff lower-tail bound (Lemma A.5), and the
 counterexample to the verbatim exponent in Owen Shen, *Online Regenerative Learning*
-(`arXiv:2209.08657v1`).
+(`arXiv:2209.08657v2`).
 
 ## Main declarations
 - Outer products & sample second moment: `outerProd`, `outerProd_def`, `outerProd_apply`,
@@ -29,12 +29,12 @@ counterexample to the verbatim exponent in Owen Shen, *Online Regenerative Learn
 - Concentration & counterexample: `lemma_A5_matrix_chernoff`, `not_lemmaA5_verbatim`.
 
 ## Source correspondence
-- Appendix Lemma `\ref{A 5}` (L1738–1745 of `main.tex`,
-  `arXiv:2209.08657v1`): `outerProd`, `sampleSecondMoment`, `lambdaMin_le_quadForm`,
+- Appendix Lemma A.6 (L1738–1745 of `main.tex`,
+  `arXiv:2209.08657v2`): `outerProd`, `sampleSecondMoment`, `lambdaMin_le_quadForm`,
   `lemma_A5_matrix_chernoff`, `not_lemmaA5_verbatim`.
 
 ## Formalization notes
-- Lemma `\ref{A 5}` (L1742) writes `\exp(-n \lambda_{\min}^2 / (4 \bar{a}^2))` instead of
+- Lemma A.6 (L1742) writes `\exp(-n \lambda_{\min}^2 / (4 \bar{a}^2))` instead of
   `\exp(-n \lambda_{\min} / (8 \bar{a}^2))`. Refuted on `m = 2, n = 3` in `not_lemmaA5_verbatim`
   and repaired in `lemma_A5_matrix_chernoff`.
 -/

@@ -31,7 +31,7 @@ import TauCeti.Probability.Process.Predictable.Basic
 # Main Disproofs and Standing-Hypothesis Non-Vacuity Witness for `arXiv:2203.02460`
 
 Collects the boundary and formula counterexamples together with the joint non-vacuity witness
-for `arXiv:2203.02460v1`:
+for `arXiv:2203.02460v2`:
 
 1. **Boundary degeneracy and counterexamples at $t = 0$ and ungridded $t = 1/2$**
    (`main.tex:162–167, 194–204, 512–520`):

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zahra Esmaeilbeig, Kumar Vijay Mishra,
    Arian Eamaz, Mojtaba Soltanalian, "Cramer-Rao Lower Bound Optimization for Hidden Moving
-   Target Sensing via Multi-IRS-Aided Radar", arXiv:2210.05812 (v1),
+   Target Sensing via Multi-IRS-Aided Radar", arXiv:2210.05812 (v3),
    https://arxiv.org/abs/2210.05812, DOI: https://doi.org/10.1109/LSP.2022.3224681. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2210_05812.MeanDerivatives
 # Fisher Information Matrix Submatrices and Theorem 1
 
 This module formalizes the second half of Section III (`\label{sec_2}`, lines 223–325) of
-Esmaeilbeig, Mishra, Eamaz, and Soltanalian (`arXiv:2210.05812v1`), constructing the Slepian–Bangs
+Esmaeilbeig, Mishra, Eamaz, and Soltanalian (`arXiv:2210.05812v3`), constructing the Slepian–Bangs
 Fisher information matrix (FIM) submatrices `\mathbf{F}_{\tilde{\boldsymbol{\alpha}},
 \tilde{\boldsymbol{\alpha}}}`, `\mathbf{F}_{\tilde{\boldsymbol{\alpha}},\boldsymbol{\nu}}`,
 `\mathbf{F}_{\boldsymbol{\nu},\tilde{\boldsymbol{\alpha}}}`, and

@@ -1,19 +1,21 @@
 # The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$ User Interference Networks Is $\Theta(\sqrt{K})$
 
-Lean 4 formalization of `arXiv:2205.02216v1` inside `namespace Papers.arxiv_2205_02216`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2205.02216v2` inside `namespace Papers.arxiv_2205_02216`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-**Paper**: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua Geng, and Syed A. Jafar, *"The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$ User Interference Networks Is $\Theta(\sqrt{K})$"*, `arXiv:2205.02216v1` (`BPC_ArXiv.tex`).
+**Paper**: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua Geng, and Syed A. Jafar, *"The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$ User Interference Networks Is $\Theta(\sqrt{K})$"*, `arXiv:2205.02216v2` (`BPC_ArXiv.tex`).
 
-All main GDoF characterizations in `arXiv:2205.02216v1` (Theorem 1, Theorem 2, Lemmas 1, 2, 4, and 5) hold verbatim as stated. Below we record two minor statement discrepancies encountered during formalization, together with compiling counterexamples on the paper's canonical carriers and the sharp amended statements used in the proofs.
+All main GDoF characterizations in `arXiv:2205.02216v2` (Theorem 1, Theorem 2, Lemmas 1, 2, 4, and 5) hold verbatim as stated. Below we record two minor statement discrepancies encountered during formalization, together with compiling counterexamples on the paper's canonical carriers and the sharp amended statements used in the proofs.
 
 ---
 
 ### 1. Thermal Noise-Floor Boundary in Uniform Power Shifting (Lemma 3)
 
 - **Source location**: Section IV (Key Lemmas), Lemma 3, Eq. (20) (`BPC_ArXiv.tex` lines 594–607).
-- **Statement in `arXiv:2205.02216v1`**: For *any* topology $\boldsymbol{\alpha} \in \mathcal{A}_K$ and *any* power allocation vector $\boldsymbol{r} = (r_1, \dots, r_K) \in \Omega^K$, setting $r_{\max} \triangleq \max_{k \in [K]} r_k$ and $r'_k = r_k - r_{\max}$ yields $\boldsymbol{r}' \in \Omega^K$ and $d_k(\boldsymbol{\alpha}, \boldsymbol{r}) = d_k(\boldsymbol{\alpha}, \boldsymbol{r}')$ for all $k \in [K]$.
+- **Statement in `arXiv:2205.02216v2`**: For *any* topology $\boldsymbol{\alpha} \in \mathcal{A}_K$ and *any* power allocation vector $\boldsymbol{r} = (r_1, \dots, r_K) \in \Omega^K$, setting $r_{\max} \triangleq \max_{k \in [K]} r_k$ and $r'_k = r_k - r_{\max}$ yields $\boldsymbol{r}' \in \Omega^K$ and $d_k(\boldsymbol{\alpha}, \boldsymbol{r}) = d_k(\boldsymbol{\alpha}, \boldsymbol{r}')$ for all $k \in [K]$.
 - **Note**:
   1. When every user is switched off ($r_k = -\infty$ for all $k$), $r_{\max} = -\infty$ and $r_k - r_{\max}$ is indeterminate unless at least one user is active ($r_{\max} > -\infty$).
   2. Even for finite $\boldsymbol{r} \in \Omega^K$ on a strictly active topology $\boldsymbol{\alpha} \in \mathcal{A}_K^+$, the GDoF formula (Eq. (6)) clips each interferer against the normalized unit thermal noise floor $0$ via $(\alpha_{kj} + r_j)^+ = \max\{0, \alpha_{kj} + r_j\}$. Raising all active transmit powers by $c = -r_{\max} \ge 0$ raises each desired signal $\alpha_{kk} + r_k$ by exactly $c$, while raising $\max_{j \ne k} (\alpha_{kj} + r_j)^+$ by *at most* $c$. When all interferers lie below the noise floor (for instance on the $2$-user identity topology $\boldsymbol{\alpha} = \boldsymbol{I}_2 \in \mathcal{A}_2^+$ with $\boldsymbol{r} = (-1/2, -1/2)$ and $\boldsymbol{r}' = (0, 0)$), $d_k(\boldsymbol{I}_2, \boldsymbol{r}) = 1/2 < 1 = d_k(\boldsymbol{I}_2, \boldsymbol{r}')$.
@@ -28,7 +30,7 @@ All main GDoF characterizations in `arXiv:2205.02216v1` (Theorem 1, Theorem 2, L
 ### 2. Sub-Unit-SNR Range $0 < P < 1$ in Extremal Sum-Rate Gain (Corollary 1)
 
 - **Source location**: Section III (Results: Extremal GDoF Gain), Corollary 1, Eq. (14) (`BPC_ArXiv.tex` lines 435–450), and Section V-F (lines 1131 and 1140).
-- **Statement in `arXiv:2205.02216v1`**: Defines the extremal finite-SNR sum-rate gain by taking the supremum over $\boldsymbol{\alpha} \in \mathcal{A}_K$ and $P \ge 0$:
+- **Statement in `arXiv:2205.02216v2`**: Defines the extremal finite-SNR sum-rate gain by taking the supremum over $\boldsymbol{\alpha} \in \mathcal{A}_K$ and $P \ge 0$:
   $$\eta_K = \sup_{\boldsymbol{\alpha} \in \mathcal{A}_K,\, P \ge 0} \frac{R_{\Sigma, o}(\boldsymbol{\alpha}, P)}{R_{\Sigma, b}(\boldsymbol{\alpha}, P)},$$
   and states that $\eta_K = \mu_K$ for $K = 2, 3, 4$ ($1, 3/2, 2$, respectively).
 - **Note**: In Section II (`BPC_ArXiv.tex` line 191), the power allocation variables $r_i \le 0$ ($\boldsymbol{r} \in \Omega^K$) parameterize the unit transmit power constraint via $\mathbb{E}[\lvert X_i\rvert^2] = P^{r_i} \le 1$. That equivalence holds for $P \ge 1$ ($\ge 0\,\mathrm{dB}$), where $r_i \in [-\infty, 0]$ maps $P^{r_i}$ onto $[0, 1]$. For $0 < P < 1$, however, $x \mapsto P^x$ is strictly decreasing: negative exponents $r_1 \to -\infty$ in $\Omega^K$ send $P^{r_1} \to +\infty$, driving $R_\Sigma(\boldsymbol{\alpha}, P, \boldsymbol{r}) \to +\infty$ while $R_{\Sigma, b}(\boldsymbol{\alpha}, P)$ remains bounded (for example, on the zero topology $\mathbf{0} \in \mathcal{A}_K$ at $P = 1 / 2$, $1 \le R_{\Sigma, b}(\mathbf{0}, 1 / 2) \le K$ whereas $R_\Sigma(\mathbf{0}, 1 / 2, \boldsymbol{r})$ is unbounded above over $\boldsymbol{r} \in \Omega^K$).
@@ -40,18 +42,18 @@ All main GDoF characterizations in `arXiv:2205.02216v1` (Theorem 1, Theorem 2, L
 - **Title**: *The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$ User Interference Networks Is $\Theta(\sqrt{K})$*
 - **Author(s)**: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua Geng, Syed A. Jafar
 - **Copyright**: Copyright © 2022 Yao-Chia Chan, Pouya Pezeshkpour, Chunhua Geng, Syed A. Jafar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.02216 (`arXiv:2205.02216v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2205.02216 (`arXiv:2205.02216v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every mathematical definition, network construction, lemma, theorem, corollary, and proof in `arXiv:2205.02216v1` (`BPC_ArXiv.tex`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or conditional hypotheses:
+Every mathematical definition, network construction, lemma, theorem, corollary, and proof in `arXiv:2205.02216v2` (`BPC_ArXiv.tex`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or conditional hypotheses:
 
 - **Two-user TIN binary power-control foundation (`PaperLib`)**: The classical two-user treating-interference-as-noise (TIN) sum-rate maximization result of Ebrahimi, Maddah-Ali, and Khandani (2006) and Gjendemsjø, Gesbert, Øien, and Kiani (2008) cited in Corollary 1 is proved from scratch under standard Lean axioms in `PaperLib.InformationTheory.ChannelCapacity.BinaryPowerControl` (`InformationTheory.twoUserTinSumRate_le_four_corners`, `InformationTheory.isGreatest_twoUserTinSumRate_Icc`).
 - **Non-theorem simulation figure**: The numerical finite-SNR plot for $K = 9$ in Section VII is an illustrative numerical comparison rather than a theorem statement; the underlying $m^2$-user hierarchical topology and its asymptotic high-SNR sum-rate ratio limit are formalized in `HierarchicalNetwork.lean`, `Defs.lean`, and `SumRateGain.lean`.
-- **Formalization notes**: Two statement discrepancies in `arXiv:2205.02216v1` (the thermal noise-floor boundary on non-optimal power shifts in Lemma 3 and the $P \ge 1$ transmit-power normalization range in Corollary 1) are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
+- **Formalization notes**: Two statement discrepancies in `arXiv:2205.02216v2` (the thermal noise-floor boundary on non-optimal power shifts in Lemma 3 and the $P \ge 1$ transmit-power normalization range in Corollary 1) are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map & Main Results
 

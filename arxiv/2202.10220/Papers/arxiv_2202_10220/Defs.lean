@@ -17,11 +17,11 @@ public import Mathlib.MeasureTheory.Function.EssSup
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 /-!
-# Definitions and Carriers for Time-Fractional Parabolic Equations (`arXiv:2202.10220v1`)
+# Definitions and Carriers for Time-Fractional Parabolic Equations (`arXiv:2202.10220v2`)
 
 This module defines the shared mathematical objects and operators for Natalia Kopteva,
 *Maximum principle for time-fractional parabolic equations with a reaction coefficient of
-arbitrary sign* (`arXiv:2202.10220v1`):
+arbitrary sign* (`arXiv:2202.10220v2`):
 
 1. **Caputo time derivative (`caputoTimeDeriv`)**: $D_t^\alpha v(t)$ of order $\alpha \in (0, 1)$
    with basepoint $0$, defined via the canonical `MeasureTheory.caputoDeriv α 0 v t`.

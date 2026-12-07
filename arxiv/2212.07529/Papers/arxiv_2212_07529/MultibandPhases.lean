@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph E. Avron, Ari M. Turner, "Homotopy
-   of periodic two by two matrices", arXiv:2212.07529 (v1), https://arxiv.org/abs/2212.07529.
+   of periodic two by two matrices", arXiv:2212.07529 (v3), https://arxiv.org/abs/2212.07529.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import TauCeti.Topology.Covering.Convex
 
 This module formalizes Section 6.1 (`\label{sec:fragile}` — Fragile phases) of Section 6 of
 Avron and Turner's *Homotopy of periodic two by two matrices*
-(`arXiv:2212.07529v1`):
+(`arXiv:2212.07529v3`):
 
 - **Real rank-1 projections and `B ∘ (σ_x ∘ *)` reality** (`\ref{e:sa}`):
   Real `n × n` rank-1 projections `RealRankOneProj n`, their homeomorphism with complex

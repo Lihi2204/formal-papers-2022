@@ -1,5 +1,7 @@
 # Ramsey-type problems on induced covers and induced partitions toward the Gyárfás–Sumner conjecture (`arXiv:2205.14466`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper by Shuya Chiba and Michitaka Furuya, *"Ramsey-type problems on induced covers and induced partitions toward the Gyárfás–Sumner conjecture"*, `arXiv:2205.14466v2` (*Journal of Graph Theory*, 2024, `DOI: https://doi.org/10.1002/jgt.23124`).
 
 ## Formalization Notes
@@ -11,9 +13,9 @@ Lean 4 formalization of the paper by Shuya Chiba and Michitaka Furuya, *"Ramsey-
      - **Claim 3.5** (`h₀_le_two`, `sum_card_Iset_le_h₀`, `sum_card_Iset_le` in [`LayerDecomp.lean`](Papers/arxiv_2205_14466/LayerDecomp.lean)) formalizes the `v2` bounds $h_0 \le 2$, $\sum_{1 \le h \le h_0} |I_h| \le 2(n+1)$, and $\sum_{1 \le h \le h_0 + 1} |I_h| \le 4n + 3$.
      - **Claim 3.8** (`cl2_5_one`–`cl2_5_four` in [`InducedSP.lean`](Papers/arxiv_2205_14466/InducedSP.lean)) formalizes the exact `v2` bounds $2\nu\,c_1(n, 4n+4)$, $c_1(n, 8n+4)$, $2\nu\,c_2(n, 4n+4)$, and $c_2(n, 8n+4)$, together with the tightened $\{F^{(4)}_n, F^{(5)}_n\}$-free variant `cl2_5_three_of_F4_F5` ($2\,c_2(n, 4n+4)$, avoiding $F^{(3)}_n$-freeness in Proposition 3.1(ii)).
 
-2. **Bounded-eccentricity variants and historical `v1` note**:
+2. **Bounded-eccentricity variants and historical preprint-revision note**:
    - Lemma 2.1 and Proposition 2.4 rely on BFS layering from a chosen root vertex and therefore hold under the weaker hypothesis $\exists x_0,\, {\rm ecc}_H(x_0) \le l_0$. The formalization proves these bounded-eccentricity versions directly in [`DominationLemma.lean`](Papers/arxiv_2205_14466/DominationLemma.lean) (`furuya_domination_le_of_exists_ecc_le`) and [`LayerDecomp.lean`](Papers/arxiv_2205_14466/LayerDecomp.lean) (`prop_indstar_one_of_exists_ecc_le`, `prop_indstar_two_of_exists_ecc_le`), and deduces the diameter-hypothesis statements (`furuya_domination_le`, `prop_indstar_one`, `prop_indstar_two`) from them.
-   - In `arXiv:2205.14466v1`, intermediate steps wrote ${\rm diam}(H) \le {\rm ecc}_H(x_0)$ (fixed in `arXiv:2205.14466v2` via Claim 3.2 using ${\rm diam}(G_h) \le 2\,{\rm ecc}_{G_h}(u_h)$). As a historical check, `Papers.arxiv_2205_14466.errata_diam_gt_bfsEcc_path3` in [`Main.lean`](Papers/arxiv_2205_14466/Main.lean) verifies on $P_3$ (`pathGraph 3`) rooted at `1` that `bfsEcc (pathGraph 3) 1 = 1 < 2 ≤ (pathGraph 3).diam`.
+   - In an earlier preprint revision, intermediate steps wrote ${\rm diam}(H) \le {\rm ecc}_H(x_0)$ (resolved in `arXiv:2205.14466v2` via Claim 3.2 using ${\rm diam}(G_h) \le 2\,{\rm ecc}_{G_h}(u_h)$). As a historical check, `Papers.arxiv_2205_14466.errata_diam_gt_bfsEcc_path3` in [`Main.lean`](Papers/arxiv_2205_14466/Main.lean) verifies on $P_3$ (`pathGraph 3`) rooted at `1` that `bfsEcc (pathGraph 3) 1 = 1 < 2 ≤ (pathGraph 3).diam`.
 
 ## Source & Attribution
 
@@ -42,4 +44,4 @@ All headline theorems, propositions, claims, and lemmas of `arXiv:2205.14466v2` 
 | Section 4 (Lemma 4.1) | [`LowerBoundsComplete.lean`](Papers/arxiv_2205_14466/LowerBoundsComplete.lean) | Exact cover/partition formulas for $K_n$, $S^*_n$, $\tilde{S}_n$, $K_{1,n}$, and $P_n$ ($n \ge 2$). |
 | Section 4 (Lemma 4.2) & Section 5 | [`LowerBoundsPath.lean`](Papers/arxiv_2205_14466/LowerBoundsPath.lean) | Path-chain graphs $H^{(1)}_{m,n}$–$H^{(5)}_{m,n}$, Lemma 4.2 lower bounds, and bounded-order induced embeddings into $F^{(1)}_n$–$F^{(5)}_n$. |
 | Section 5 (Theorems 1.1, 5.1, 5.2) | [`Main.lean`](Papers/arxiv_2205_14466/Main.lean) | Theorems 1.1, 5.1, and 5.2, concrete `n = 4` / $K_{3,3}$ non-vacuity checks, and `pathGraph 3` eccentricity witness. |
-| Formalization notes | `## Formalization Notes` | Summarizes `arXiv:2205.14466v2` alignment, bounded-eccentricity variants, and the historical `v1` `diam ≤ ecc` note. |
+| Formalization notes | `## Formalization Notes` | Summarizes `arXiv:2205.14466v2` alignment, bounded-eccentricity variants, and the historical `diam ≤ ecc` note. |

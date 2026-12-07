@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph O'Rourke, "Every Combinatorial
-   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v1), https://arxiv.org/abs/2212.14721.
+   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v2), https://arxiv.org/abs/2212.14721.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Dual
 # Metric Polyhedral Realizations, Cut-Trees, and Isometric Planar Edge-Unfoldings
 
 Formalizes the geometric and combinatorial foundations for edge-unfoldings of convex polyhedra in
-$\mathbb{R}^3$ (`arXiv:2212.14721v1`, Sections 1–3) under standard Lean axioms:
+$\mathbb{R}^3$ (`arXiv:2212.14721v2`, Sections 1–3) under standard Lean axioms:
 
 ## Main declarations
 

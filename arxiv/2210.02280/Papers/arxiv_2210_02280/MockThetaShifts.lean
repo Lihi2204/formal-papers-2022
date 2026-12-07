@@ -16,7 +16,7 @@ public import Papers.arxiv_2210_02280.MockThetaPhi
 # Quasi-Periodicity and Parameter-Shift Identities for $\Phi^{\ast}$
 
 This module formalizes the remaining Section 2 shift identities of Minoru Wakimoto,
-*Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`):
+*Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`):
 
 - **Lemma 2.1** (`\label{m1:lemma:2022-917a}`, Eq. (2.1) `\label{m1:eqn:2022-917a}`):
   simultaneous shift $(z_1, z_2) \mapsto (z_1 + a\tau, z_2 - a\tau)$ for $a \in \mathbb{Z}$.
@@ -34,12 +34,12 @@ This module formalizes the remaining Section 2 shift identities of Minoru Wakimo
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 2,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 2,
 lines 194--338.
 
 ## Formalization Notes
 
-Lemma 2.3 is stated in `arXiv:2210.02280v1` for both signs
+Lemma 2.3 is stated in `arXiv:2210.02280v2` for both signs
 `(\pm)` and all $p \in \mathbb{Z}$ with $mp \in \mathbb{Z}$; for `(-)`, $\Phi_2$ acquires a
 factor $(-1)^p$, so the stated formula holds for `(+)` (all $p$) and for `(-)` when $p$ is even
 (and fails for odd $p$; see `Errata`).

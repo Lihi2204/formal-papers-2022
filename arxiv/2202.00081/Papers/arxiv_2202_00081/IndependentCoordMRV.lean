@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Standard coordinate unit vectors on the Euclidean unit sphere $\mathbb{S}^{d-1}$
 spectral probability measures and their half-space limit measure evaluations, and multivariate
 regular variation for random vectors in $\mathbb{R}^d$ with independent regularly varying
 coordinates in Section 3.3 of Julian Gerstenberg, Ralph Neininger, and Denis Spiegel, *On
-solutions of the distributional Bellman equation* (`arXiv:2202.00081v1`), formalized in Lean with
+solutions of the distributional Bellman equation* (`arXiv:2202.00081v3`), formalized in Lean with
 standard axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ standard axioms.
 ## Source correspondence
 
 - `on_solutions_to_distributional_bellmann_equations_arxiv.tex`
-  (Section 3.3, `sec:regularly_varying_tails`, `arXiv:2202.00081v1`):
+  (Section 3.3, `sec:regularly_varying_tails`, `arXiv:2202.00081v3`):
   - Radial norm tail asymptotic (`eq:betrag`): `tendsto_norm_piLp_div_of_indep`.
   - Axis spectral measure, spherical test-function limit, and multivariate regular variation of
     independent coordinate vectors: `axisSpectralMeasure`,

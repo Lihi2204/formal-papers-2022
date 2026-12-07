@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to
-relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v1),
+relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v2),
 https://arxiv.org/abs/2203.08747. Original paper copyright (c) 2022 Yuanyang Hu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -44,7 +44,7 @@ exponential, Jensen, and Cauchy–Schwarz moment estimates on finite weighted gr
 
 ## Source correspondence
 
-Formalizes the functional-analytic preliminaries of `arXiv:2203.08747v1`:
+Formalizes the functional-analytic preliminaries of `arXiv:2203.08747v2`:
 - Section 2 definitions (`\|u\|_{L^p(V)}` and `\|u\|_{W^{1,2}(V)}`) and preliminary lemmas;
 - Section 4 Cauchy–Schwarz and Jensen moment bounds (Eq. (4.23) and `main.tex:487`) and the
   exponential gradient consequence.

@@ -66,7 +66,7 @@ plane `WithLp 2 (ℝ × ℝ)`, proved under standard Lean axioms:
 
 ## Source correspondence
 
-- Section V-B, 2D thorax disk and 10 lung-ellipse models (lines 360–363, `\label{experiments}`):
+- Section V-B, 2D thorax disk and 10 lung-ellipse models (Section V, lines 360–363):
   `Papers.«arxiv-2203.00250».thoraxDisk2D`,
   `Papers.«arxiv-2203.00250».isSmoothConnectedDomain_thoraxDisk2D`,
   `Papers.«arxiv-2203.00250».leftLungEllipse`, `Papers.«arxiv-2203.00250».rightLungEllipse`,

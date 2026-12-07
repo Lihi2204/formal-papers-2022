@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Refik Mansuroglu, Hanno Sahlmann, "No
-   invariant perfect qubit codes", arXiv:2210.02483 (v1), https://arxiv.org/abs/2210.02483, DOI:
+   invariant perfect qubit codes", arXiv:2210.02483 (v2), https://arxiv.org/abs/2210.02483, DOI:
    https://doi.org/10.1007/JHEP02(2023)062. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Monoid
 # Basic Definitions: SU(2)-Invariant Tensors, Bipartitions, and Perfect Tensors
 
 This module formalizes Section 2 (`Chapters/Basic_Def.tex`) of Mansuroglu and Sahlmann
-(`arXiv:2210.02483v1`), establishing the canonical `SU(2)` spin-`1/2` representation,
+(`arXiv:2210.02483v2`), establishing the canonical `SU(2)` spin-`1/2` representation,
 multipartite tensor-product actions, ordered and subset bipartitions, composition of compatible
 bipartitioned tensors, leg-permutation repartitions, and perfect tensors under standard Lean
 axioms.

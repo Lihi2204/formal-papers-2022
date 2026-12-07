@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jyong-Hao Chen, "Lower bounds for adiabatic
-   quantum algorithms by quantum speed limits", arXiv:2207.01604,
+   quantum algorithms by quantum speed limits", arXiv:2207.01604v1,
    https://arxiv.org/abs/2207.01604, DOI: https://doi.org/10.1103/physrevresearch.5.033175.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 This file formalizes the $k$-clique adiabatic algorithm results of Jyong-Hao Chen,
 *Lower bounds for adiabatic quantum algorithms by quantum speed limits*
-(`arXiv:2207.01604`, main text `main.tex:609-772` and Supplemental Material Section S5,
+(`arXiv:2207.01604v1`, main text `main.tex:609-772` and Supplemental Material Section S5,
 `main.tex:1190-1555`):
 
 - Dicke initial state `|Φ₀⟩` on the Hamming-weight-`k` subspace `S_k = weightLayer n k`

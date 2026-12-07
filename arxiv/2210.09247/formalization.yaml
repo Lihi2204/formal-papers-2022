@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2210.09247"
     source_category: "arxiv"
     arxiv: "2210.09247"
+    arxiv_version: "v1"
     submitted_date: "2022-10-17"
     doi: "10.1016/j.ifacol.2023.10.1405"
     venue: "IFAC-PapersOnLine Volume 56, Issue 2, 2023, Pages 2877-2882"

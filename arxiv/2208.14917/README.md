@@ -1,5 +1,7 @@
 # `arXiv:2208.14917v1` — Varadhan's Decomposition on General Crystal Lattices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (inside `namespace Papers.arxiv_2208_14917`, under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`) of Kenichi Bannai and Makiko Sasada, *"Varadhan's Decomposition of Shift-Invariant Closed Uniform Forms for Large Scale Interacting Systems on General Crystal Lattices"* (`arXiv:2208.14917v1`).
 
 ## Source & Attribution

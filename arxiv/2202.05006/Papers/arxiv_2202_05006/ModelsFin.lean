@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niklas Hörnedal, Nicoletta Carabba,
    Apollonas S. Matsoukas-Roubeas, Adolfo del Campo, "Ultimate Speed Limits to the Growth of
-   Operator Complexity", arXiv:2202.05006 (v1), https://arxiv.org/abs/2202.05006, DOI:
+   Operator Complexity", arXiv:2202.05006 (v2), https://arxiv.org/abs/2202.05006, DOI:
    https://doi.org/10.1038/s42005-022-00985-1. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Data.Nat.Choose.Sum
 # Finite-Dimensional Explicit Models Saturating the Krylov Dispersion Bound
 
 Formalization of the finite-dimensional explicit models in Supplementary Note 1 of
-*Ultimate Speed Limits to the Growth of Operator Complexity* (`arXiv:2202.05006v1`,
+*Ultimate Speed Limits to the Growth of Operator Complexity* (`arXiv:2202.05006v2`,
 `KCbound.tex:705–746`):
 1. The $\mathrm{SU}(2)$ spin-$j$ model ($D = 2j + 1$, integer `twoJ := 2j`) with Lanczos
    coefficients $b_n = \nu\sqrt{n(2j + 1 - n)}$, coherent-state amplitudes $\varphi_n(t)$,

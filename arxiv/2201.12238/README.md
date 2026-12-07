@@ -1,5 +1,7 @@
 # Coding Schemes for Locally Balanced Constraints (`arXiv:2201.12238v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Chen Wang, Ziyang Lu, Zhaojun Lan, Gennian Ge, and Yiwei Zhang**,
 *"Coding schemes for locally balanced constraints"*, `arXiv:2201.12238v1` (2022), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms,

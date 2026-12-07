@@ -1,6 +1,8 @@
-# Stability of a Stochastic Ring Network (`arXiv:2206.07006v1`)
+# Stability of a Stochastic Ring Network (`arXiv:2206.07006v2`)
 
-Lean 4 formalization of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v1`, submitted
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v2`, submitted
 2022-06-14; DOI `10.1016/j.peva.2023.102355`; *Performance Evaluation* 162 (2023) 102355), proved
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 external megatheorem axioms and zero conditional conjecture hypotheses.
@@ -8,12 +10,12 @@ external megatheorem axioms and zero conditional conjecture hypotheses.
 ## Formalization Notes
 
 None. Every mathematical definition, lemma, proposition, theorem, and equation in the compiled
-LaTeX source of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v1`, submitted
+LaTeX source of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v2`, submitted
 2022-06-14; DOI `10.1016/j.peva.2023.102355`) holds as stated under standard Lean axioms.
 
 ### Formalization Convention Notes
 
-- **Boundary-parameter state-space restriction (`arXiv:2206.07006v1`, `Stability1_9_sec3.tex`, lines 17–21)**:
+- **Boundary-parameter state-space restriction (`arXiv:2206.07006v2`, `Stability1_9_sec3.tex`, lines 17–21)**:
   Following the paper's parenthetical convention omitting unreachable cell configurations when
   boundary parameters $p_j = 0$ or $q_{ij} = 1$ occur, irreducibility
   (`isIrreducible_roundaboutSubtype`) and aperiodicity (`isAperiodic_roundaboutSubtype`) are stated
@@ -27,7 +29,7 @@ LaTeX source of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v1`, 
 - **Title**: *Stability of a Stochastic Ring Network*
 - **Author(s)**: Pieter Jacob Storm (Jaap Storm), Wouter Kager, Michel Mandjes, Sem Borst
 - **Copyright**: Copyright © 2022 Jaap Storm, Wouter Kager, Michel Mandjes, Sem Borst (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.07006 (`arXiv:2206.07006v1`, staged 2022-06-14 source archive); DOI: https://doi.org/10.1016/j.peva.2023.102355; Performance Evaluation 162 (2023) 102355
+- **Source**: https://arxiv.org/abs/2206.07006 (`arXiv:2206.07006v2`, staged 2022-06-14 source archive); DOI: https://doi.org/10.1016/j.peva.2023.102355; Performance Evaluation 162 (2023) 102355
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -35,7 +37,7 @@ LaTeX source of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v1`, 
 ## Mathematical Scope
 
 All formalizable mathematical definitions, lemmas, propositions, theorems, and equations of
-`arXiv:2206.07006v1` across Sections 1–7 and Appendices A–B are formalized inside
+`arXiv:2206.07006v2` across Sections 1–7 and Appendices A–B are formalized inside
 `namespace Papers.arxiv_2206_07006` under standard Lean axioms:
 
 1. **Cellular-automaton roundabout model & sojourn/visit distributions (`Model.lean`, Sections 2 & 3.1)**:

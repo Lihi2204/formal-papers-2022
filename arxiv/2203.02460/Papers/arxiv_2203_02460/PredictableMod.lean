@@ -39,7 +39,7 @@ preserving measurability with respect to any sub-$\sigma$-algebra.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Supporting regularity and Banach-contraction infrastructure for `\eqref{volterra}`
     (`L107–111`, `L213–221`) and `\eqref{prop45}` (`L1621`).
 -/

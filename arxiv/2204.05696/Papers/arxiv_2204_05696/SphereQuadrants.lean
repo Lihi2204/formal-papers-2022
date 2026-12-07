@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Buhmann, Yuan Xu, "Positive definite
-   functions on a regular domain", arXiv:2204.05696v1, https://arxiv.org/abs/2204.05696, DOI:
+   functions on a regular domain", arXiv:2204.05696v3, https://arxiv.org/abs/2204.05696, DOI:
    https://doi.org/10.1093/imanum/drae074. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ Formalizes the sphere-quadrant geometry, sign-folding surface integration, doubl
 nonnegativity, sufficiency of nonnegative Fourier--Gegenbauer coefficients on $\mathbb{S}^d_{k,+}$,
 and the repaired even-profile necessity on the closed upper hemisphere $\mathbb{S}^d_{d+1,+}$ from
 Section 3 of Buhmann and Xu, *Positive definite functions on a regular domain*
-(`arXiv:2204.05696v1`, `main.tex`, `\label{thm: PDF-Sk}`,
+(`arXiv:2204.05696v3`, `main.tex`, `\label{thm: PDF-Sk}`,
 `\label{eq:intSS=intS}`), under standard Lean axioms.
 
 Strict positive definiteness (`\label{thm: SPDF-Sk}`) and the compiling counterexamples for
@@ -48,7 +48,7 @@ All declarations reside in `namespace Papers.«arxiv-2204.05696»`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.05696v1`), Section 3 (lines 452--530):
+* `main.tex` (`arXiv:2204.05696v3`), Section 3 (lines 452--530):
   - Sphere quadrants $\mathbb{S}^d_{k,+}$ (lines 455--464):
     `sphereQuadrant`, `openSphereQuadrant`.
   - Equation `\label{eq:intSS=intS}` (lines 480--515):
@@ -63,7 +63,7 @@ All declarations reside in `namespace Papers.«arxiv-2204.05696»`:
 
 ## Formalization notes
 
-* **Theorem `\label{thm: PDF-Sk}` (`arXiv:2204.05696v1`, `main.tex`, lines 470--530)**: The
+* **Theorem `\label{thm: PDF-Sk}` (`arXiv:2204.05696v3`, `main.tex`, lines 470--530)**: The
   converse claim $\Phi(\mathbb{S}^d_{d+1,+}) = \Phi(\mathbb{S}^d)$ for arbitrary continuous
   functions $f$ on $[-1, 1]$ fails even for $d = 2$ because splitting $f = f_e + f_o$ (lines
   524--528) does not preserve membership in $\Phi(\mathbb{S}^d_{d+1,+})$ (counterexample proved in

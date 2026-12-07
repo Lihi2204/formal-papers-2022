@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph O'Rourke, "Every Combinatorial
-   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v1), https://arxiv.org/abs/2212.14721.
+   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v2), https://arxiv.org/abs/2212.14721.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_14721.FaceSharingTetrahedron
 
 Develops the linear, orthogonal, and projective transformations on `PolyhedralRealization M`, the
 2D cyclic fan angle-sum theorem, and strict positivity of vertex curvature (`0 < R.vertexCurvature`)
-for `arXiv:2212.14721v1` (Sections 2–5) under standard Lean axioms:
+for `arXiv:2212.14721v2` (Sections 2–5) under standard Lean axioms:
 
 1. **3D Coordinate & Projection Helpers** (`mkE3`, `proj2D`, `conjE2`): explicit 3D coordinate
    constructor, horizontal projection `EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)`,

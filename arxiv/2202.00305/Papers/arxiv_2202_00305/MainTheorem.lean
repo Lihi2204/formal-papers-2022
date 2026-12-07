@@ -17,7 +17,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Main Theorem: Local Derivations on Semisimple Right Leibniz Algebras
 
 This module completes the formalization of Ivan Kaygorodov, Karimbergen Kudaybergenov, and
-Inomjon Yuldashev, *Local derivations of semisimple Leibniz algebras* (`arXiv:2202.00305v1`):
+Inomjon Yuldashev, *Local derivations of semisimple Leibniz algebras* (`arXiv:2202.00305v2`):
 
 - The finite product decomposition of any finite-dimensional semisimple right Leibniz algebra into
   indecomposable semisimple summands (`\eqref{semisimplest}`, proved in

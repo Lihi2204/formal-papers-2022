@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 This module formalizes the complex- and real-valued Wu--Zhai fractional sum theorem recalled in
 Section 1 (lines 78--91) of Wei Zhang, *On fractional sums of the divisor functions*,
-`arXiv:2207.00923v1`: for any fixed $\eta \in (0, 1)$ and arithmetic function $f$ with
+`arXiv:2207.00923v2`: for any fixed $\eta \in (0, 1)$ and arithmetic function $f$ with
 $f(n) = O(n^\eta)$,
 $$S_f(x) = C_f x + O\!\left(x^{(1 + \eta) / 2}\right).$$
 
@@ -34,7 +34,7 @@ $$S_f(x) = C_f x + O\!\left(x^{(1 + \eta) / 2}\right).$$
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2207.00923v1`), Section 1 (lines 78--91).
+`main.tex` (`arXiv:2207.00923v2`), Section 1 (lines 78--91).
 
 ## Formalization Notes
 

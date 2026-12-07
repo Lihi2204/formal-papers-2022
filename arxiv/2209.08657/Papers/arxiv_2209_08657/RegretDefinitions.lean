@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,7 +14,7 @@ public import Papers.arxiv_2209_08657.OLPLocalConvexity
 # Offline Optimal Revenue, Dual-Based Policies, and Regret Definitions
 
 Core definitions and measurability API for Section 4 of Owen Shen,
-*Online Regenerative Learning* (`arXiv:2209.08657v1`), under standard Lean axioms:
+*Online Regenerative Learning* (`arXiv:2209.08657v2`), under standard Lean axioms:
 
 - Offline optimal revenue `offlineOptRev`, weak/strong duality, and Borel measurability
   (`measurable_offlineOptRev`).
@@ -24,8 +24,8 @@ Core definitions and measurability API for Section 4 of Owen Shen,
   (Definition 4.1).
 
 ## Source correspondence
-- `main.tex` (`arXiv:2209.08657v1`):
-  - Defs. 4.1–4.2 (`\label{6.1}`, L591–636): `offlineOptRev`, `DualBasedPolicy`,
+- `main.tex` (`arXiv:2209.08657v2`):
+  - Defs. 4.1–4.2 (L591–636): `offlineOptRev`, `DualBasedPolicy`,
     `dualPolicyAction`, `dualPolicyPrice`, `dualPolicyLeftover`, `dualPolicyRev`,
     `depletionTime`, `regret`.
 -/

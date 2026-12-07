@@ -1,5 +1,7 @@
 # Formalization of *A Counterexample to a Directed KKL Inequality* (`arXiv:2210.02035v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Quentin Dubroff, Shivam Nadimpalli, and Bhargav Narayanan
 - **Source**: `directed-kkl-is-false.tex` (`arXiv:2210.02035v1`)
 - **Umbrella module**: [`Papers/arxiv_2210_02035.lean`](Papers/arxiv_2210_02035/) (`Papers.arxiv_2210_02035`)

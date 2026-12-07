@@ -16,7 +16,7 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# Extended Moore Matrices, Theorem 2, Lemma 1, and Finite-Field Norm Lemmas
+# Extended Moore Matrices, Theorem 2, Lemma 5, and Finite-Field Norm Lemmas
 
 Core Section 4 theory of Umberto Martínez-Peñas, *Doubly and triply extended MSRD codes*
 (`arXiv:2212.05528v1`), proved under standard Lean axioms:
@@ -31,12 +31,12 @@ Core Section 4 theory of Umberto Martínez-Peñas, *Doubly and triply extended M
 2. **Twisted Ore evaluation and root bound**: `evalTwistedQPoly`, `polyOfVec`,
    `vecMul_extendedMooreMatrix_apply`, `blockSumRankWeight_vecMul_extendedMooreMatrix`,
    and `sum_finrank_ker_evalTwistedQPoly_le`.
-3. **Theorem 2 (`\label{th extended moore matrix is msrd sufficient}`, `main.tex:256-269`)**:
+3. **Theorem 2 (`main.tex:256-269`)**:
    `mooreMSRDConditions_mono`, `linearIndependent_row_extendedMooreMatrix_of_mooreMSRDConditions`,
    `finrank_extendedMooreCode_of_mooreMSRDConditions`,
    `isBlockMSRD_extendedMooreCode_of_mooreMSRDConditions`,
    `mooreMSRDConditions_of_isBlockMSRD_extendedMooreCode`, `isBlockMSRD_extendedMooreCode_iff`.
-4. **Inclusion lattice (`main.tex:282-289`) and Lemma 1 (`main.tex:292-305`)**:
+4. **Inclusion lattice (`main.tex:282-289`) and Lemma 5 (`main.tex:292-305`)**:
    `extendedMooreCode_mono`, `shiftedMooreCode_le_extendedMooreCode`,
    `shiftedMooreCode_le_extendedMooreCode_pred`, `shiftedMooreCode_mono`,
    `extendedMooreCode_sup_shiftedMooreCode`, `extendedMooreCode_inf_shiftedMooreCode`,
@@ -838,9 +838,8 @@ theorem finrank_extendedMooreCode_of_mooreMSRDConditions [Finite L] {ℓ μ r k 
     (Matrix.isGeneratorMatrix_generatedBy (extendedMooreMatrix K L k a β)) hli
   rw [extendedMooreCode_def, ← hcard, Fintype.card_fin]
 
-/-- Sufficiency direction of Theorem 2 (`\label{th extended moore matrix is msrd sufficient}`,
-`main.tex:256-269`): under Conditions 1 and 2, $\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ is
-MSRD for the length partition $(\ell \mu, r)$. -/
+/-- Sufficiency direction of Theorem 2 (`main.tex:256-269`): under Conditions 1 and 2,
+$\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ is MSRD for the length partition $(\ell \mu, r)$. -/
 theorem isBlockMSRD_extendedMooreCode_of_mooreMSRDConditions [Finite L] {ℓ μ r k : ℕ}
     (hk : 1 ≤ k) (hkle : k ≤ ℓ * μ * r)
     {a : Fin ℓ → L} (ha_ne : ∀ i, a i ≠ 0)
@@ -855,8 +854,9 @@ theorem isBlockMSRD_extendedMooreCode_of_mooreMSRDConditions [Finite L] {ℓ μ 
     rw [extendedMooreCode_def, Matrix.mem_generatedBy_iff] at hc; rcases hc with ⟨f, rfl⟩
     exact le_blockSumRankWeight_vecMul_of_mooreMSRDConditions K L hk hkle ha_ne ha_norm hcond
       fun h0 ↦ hc0 (by simp [h0])
-  have hsing := (satisfiesSingletonBound_iff _).mp
-    (satisfiesSingletonBound_blockSumRankWeight K L ℓ μ r) (extendedMooreCode K L k a β) hne
+  have hsing := (satisfiesLinearSingletonBound_iff _).mp
+    (satisfiesLinearSingletonBound_blockSumRankWeight K L ℓ μ r)
+    (extendedMooreCode K L k a β) hne
   have hcard : Fintype.card ((Fin ℓ × Fin μ) × Fin r) = ℓ * μ * r := by
     simp [Fintype.card_prod, Fintype.card_fin]
   rw [isBlockMSRD_iff, attainsSingletonBound_iff]; exact ⟨hne, by omega⟩
@@ -989,7 +989,8 @@ private lemma blockSubspace_finrank_eq_of_wt_lb {ℓ μ r k : ℕ}
   have hc_ne : c.1 ≠ 0 := fun h0 ↦ hc'_ne (by ext p; exact congrFun h0 p.1)
   have hlb : ℓ * μ * r - k + 1 ≤ hammingNorm (π c) :=
     (hwt_lb c.1 c.2 hc_ne).trans (hwt_le_ham c)
-  have hsing' := (satisfiesSingletonBound_iff _).mp satisfiesSingletonBound_hammingNorm C' hC'_ne
+  have hsing' :=
+    (satisfiesLinearSingletonBound_iff _).mp satisfiesLinearSingletonBound_hammingNorm C' hC'_ne
   rw [hC'_dim, hcard_I, ← hmin'] at hsing'
   have hℓ_le : ℓ ≤ ℓ * μ * r := by
     calc ℓ = ℓ * 1 := (mul_one ℓ).symm
@@ -997,9 +998,9 @@ private lemma blockSubspace_finrank_eq_of_wt_lb {ℓ μ r k : ℕ}
       _ = ℓ * μ * r := (mul_assoc ℓ μ r).symm
   omega
 
-/-- Necessity direction of Theorem 2 (`\label{th extended moore matrix is msrd sufficient}`,
-`main.tex:256-269`): if $\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ has dimension $k$ and is
-MSRD for $(\ell \mu, r)$, then Conditions 1 and 2 hold. -/
+/-- Necessity direction of Theorem 2 (`main.tex:256-269`): if
+$\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ has dimension $k$ and is MSRD for $(\ell \mu, r)$,
+then Conditions 1 and 2 hold. -/
 theorem mooreMSRDConditions_of_isBlockMSRD_extendedMooreCode [FiniteDimensional K L] {ℓ μ r k : ℕ}
     (hℓ : 1 ≤ ℓ) (hμ : 1 ≤ μ) (hr : 1 ≤ r) (hk : 1 ≤ k) (hkle : k ≤ ℓ * μ * r)
     {a : Fin ℓ → L} {β : Fin μ × Fin r → L}
@@ -1135,9 +1136,9 @@ theorem mooreMSRDConditions_of_isBlockMSRD_extendedMooreCode [FiniteDimensional 
   have hlb := hwt_lb_code _ hc_mem hc_ne
   omega
 
-/-- **Theorem 2** (`\label{th extended moore matrix is msrd sufficient}`, `main.tex:256-269`):
-$\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ is a $k$-dimensional MSRD code over $K$ for the
-length partition $(\ell \mu, r)$ if and only if Conditions 1 and 2 (`MooreMSRDConditions`) hold. -/
+/-- **Theorem 2** (`main.tex:256-269`): $\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ is a
+$k$-dimensional MSRD code over $K$ for the length partition $(\ell \mu, r)$ if and only if
+Conditions 1 and 2 (`MooreMSRDConditions`) hold. -/
 theorem isBlockMSRD_extendedMooreCode_iff [Finite L] {ℓ μ r k : ℕ}
     (hℓ : 1 ≤ ℓ) (hμ : 1 ≤ μ) (hr : 1 ≤ r) (hk : 1 ≤ k) (hkle : k ≤ ℓ * μ * r)
     {a : Fin ℓ → L} (ha_ne : ∀ i, a i ≠ 0)
@@ -1153,7 +1154,7 @@ theorem isBlockMSRD_extendedMooreCode_iff [Finite L] {ℓ μ r k : ℕ}
 
 end TheoremTwo
 
-/-! ### Part 4: Inclusion Lattice and Lemma 1 -/
+/-! ### Part 4: Inclusion Lattice and Lemma 5 -/
 
 section InclusionLattice
 
@@ -1304,7 +1305,7 @@ scoped instance instRingHomInvPairFrobeniusSymm :
   comp_eq₂ := by ext x; exact (FiniteField.frobeniusAlgEquivOfAlgebraic K L).symm_apply_apply x
 
 /-- The $\sigma$-semilinear shift isometry
-$\phi(c)_{(i, u), v} = c_{(i, u), v}^q \cdot a_i$ of Lemma 1 (`main.tex:302-304`), where
+$\phi(c)_{(i, u), v} = c_{(i, u), v}^q \cdot a_i$ of Lemma 5 (`main.tex:302-304`), where
 $\sigma = \mathrm{FiniteField.frobeniusAlgHom}\ K\ L$. -/
 def semilinearShiftEquiv {ℓ μ r : ℕ} (a : Fin ℓ → L) (ha_ne : ∀ i, a i ≠ 0) :
     ((Fin ℓ × Fin μ) × Fin r → L) ≃ₛₗ[(FiniteField.frobeniusAlgHom K L).toRingHom]
@@ -1458,9 +1459,9 @@ theorem minWeight_shiftedMooreCode_eq {ℓ μ r k : ℕ} (a : Fin ℓ → L) (ha
     exact ⟨φ c, hmem, fun h0 ↦ hc0 (φ.injective (h0.trans (map_zero φ).symm)),
       blockSumRankWeight_semilinearShiftEquiv K L a ha_ne c⟩
 
-/-- **Lemma 1** (`\label{lemma for doubly extended lin RS codes}`, `main.tex:292-305`):
-$\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ is MSRD over $K$ for the length partition
-$(\ell \mu, r)$ if and only if $\mathcal{D}_k(\mathbf{a}, \boldsymbol\beta)$ is. -/
+/-- **Lemma 5** (`main.tex:292-305`): $\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ is MSRD over
+$K$ for the length partition $(\ell \mu, r)$ if and only if
+$\mathcal{D}_k(\mathbf{a}, \boldsymbol\beta)$ is. -/
 theorem isBlockMSRD_extendedMooreCode_iff_shiftedMooreCode {ℓ μ r k : ℕ} (a : Fin ℓ → L)
     (ha_ne : ∀ i, a i ≠ 0) (β : Fin μ × Fin r → L) :
     IsBlockMSRD K L ℓ μ r (extendedMooreCode K L k a β) ↔

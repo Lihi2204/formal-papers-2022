@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liang Hong, "On several properties of
-   uniformly optimal search plans", arXiv:2206.06450 (v1), https://arxiv.org/abs/2206.06450.
+   uniformly optimal search plans", arXiv:2206.06450 (v2), https://arxiv.org/abs/2206.06450.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 worked two-dimensional search model in Section 4 of Liang Hong (2022), *On several properties of
-uniformly optimal search plans* (`arXiv:2206.06450v1`), together with explicit disproofs of two
+uniformly optimal search plans* (`arXiv:2206.06450v2`), together with explicit disproofs of two
 closed-form typographical discrepancies in the source text:
 
 1. **First-quadrant exponential target density**: `ex1PDF`, `ex1PDF_def`, `ex1PDF_apply_pos`,

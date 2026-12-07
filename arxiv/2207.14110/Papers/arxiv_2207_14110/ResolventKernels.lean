@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge González-Camus, "Well-posedness for
-   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110,
+   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110v2,
    https://arxiv.org/abs/2207.14110. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,8 +25,8 @@ import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Fractional Resolvent Kernels, Shifted Nonlinearity, and Scalar Resolvents
 
-Section 3 preliminaries of Jorge González-Camus (`arXiv:2207.14110`), in Lean with standard Lean
-axioms: the order interval $\mathcal{L}_\gamma$ (`LSet`), shifted nonlinearity
+Section 3 preliminaries of Jorge González-Camus (`arXiv:2207.14110v2`), in Lean with standard
+Lean axioms: the order interval $\mathcal{L}_\gamma$ (`LSet`), shifted nonlinearity
 $F(x, s) = \rho s + f(x, s)$ (`shiftedNonlin`, `lemmaF`, `shiftedNonlin_sub_le_mvt`), subordinated
 discrete convolution kernels `resolventKernel` ($S_\beta$) and `integralResolventKernel` ($P_\beta$)
 for $0 < \beta \le 1$, their Mittag–Leffler expansions, reparameterizations, operator-norm bounds,
@@ -50,16 +50,14 @@ $\rho \int_0^t P_\beta^\rho(t - s)\,\mathrm{d}s = 1 - S_\beta^\rho(t)$.
 
 ## Source correspondence
 
-* Section 3 (`main.tex`, lines 391–432, 517–526):
-  `\mathcal{L}_\gamma`, `\eqref{Definition F}`, Lemma `\ref{lemmaF}`, `\eqref{Resolvent}`–
-  `\eqref{IntegralResolvent}`, `\eqref{Resolventchange}`–`\eqref{IntegralResolventchange}`, and
-  `\eqref{relationresolventeintresolvente}`.
+* Section 3 (`main.tex`, lines 387–427, 514–516):
+  $\mathcal{L}_\gamma$, Eq. (3.1), Lemma 3.1, Eqs. (3.3)–(3.4), Eqs. (3.6)–(3.7), and
+  $\frac{d}{dt} S_\beta^\rho(t) = -\rho P_\beta^\rho(t)$.
 
 ## Formalization notes
 
-* Equations `\eqref{Resolvent}`, `\eqref{IntegralResolvent}`, `\eqref{Resolventchange}`, and
-  `\eqref{IntegralResolventchange}` print upper limit $t$ instead of $\infty$ and omit
-  $t^{\beta - 1}$ in `\eqref{IntegralResolvent}`; `resolventKernel` and `integralResolventKernel`
+* Equations (3.3), (3.4), (3.6), and (3.7) (`main.tex:408-427`) print upper limit $t$ instead of
+  $\infty$ and omit $t^{\beta - 1}$ in Eq. (3.4); `resolventKernel` and `integralResolventKernel`
   use the half-line integral with $t^{\beta - 1}$, matching the Mittag–Leffler series and the
   reparameterizations `resolventKernel_eq_integral_reparam` and
   `integralResolventKernel_eq_integral_reparam`.

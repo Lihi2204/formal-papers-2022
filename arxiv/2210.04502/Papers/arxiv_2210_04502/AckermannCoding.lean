@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Salehi, "A Reunion of Gödel,
-   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v1), https://arxiv.org/abs/2210.04502.
+   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v2), https://arxiv.org/abs/2210.04502.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Algebra.BigOperators.Fin
 Constructs Ackermann's (1937) computable injective coding `ackermannCode` on finite syntactic
 expressions `List (SyntaxSym LStar)` from Definitions  and Lemma
  of Saeed Salehi, *A Reunion of Gödel, Tarski, Carnap, and Rosser*
-(`arXiv:2210.04502v1`), establishes its explicit iterated-exponent sum representation, odd symbol
+(`arXiv:2210.04502v2`), establishes its explicit iterated-exponent sum representation, odd symbol
 encoding ($\neg \mapsto 3$), injectivity, computability, non-surjectivity (neither $0$ nor $4$ is
 in the range), the negation shift $\llceil \neg \eta \rrceil = 16(1 + \llceil \eta \rrceil)$ for
 nonempty $\eta$, and the counterexample at the empty string $\eta = []$ ($16 \ne 32$).

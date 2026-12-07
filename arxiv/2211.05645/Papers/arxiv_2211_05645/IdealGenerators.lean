@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,7 +30,7 @@ import TauCeti.RingTheory.KrullDimension.Quotient
 # Different Generators of the Same Ideal (Section 2.1–2.4)
 
 This module formalizes the first half of Section 2 of Julia Lindberg and Jose Israel Rodriguez,
-"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v1`), under standard Lean
+"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v2`), under standard Lean
 axioms:
 
 1. **Linear-span invariance**: `spectrahedralShadow_subset_of_range_subset_span`,
@@ -78,7 +78,7 @@ axioms:
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - Linear-span invariance (Section 2, lines 354–364):
   `spectrahedralShadow_subset_of_range_subset_span`, `spectrahedralShadow_eq_of_span_eq`,
   `sdpExactRegion_subset_of_range_subset_span`, `sdpExactRegion_eq_of_span_eq`.

@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ import TauCeti.Probability.Independence.CondExp
 # Conditional Variance Summability of the Potential Function
 
 Formalizes Lemma 7 (`lemma:v_variance_bound`, L1632–1635; proof `apdx:lemma:v_variance_bound`,
-L4201–4294) of Morinaga, Fukuchi, Sakuma, and Akimoto (`arXiv:2209.12467v1`), establishing `L²`
+L4201–4294) of Morinaga, Fukuchi, Sakuma, and Akimoto (`arXiv:2209.12467v4`), establishing `L²`
 regularity of the potential sequence `V(θ_t)` and almost-sure summability of
 `Var[V(θ_{t+1}) | ℱ_t] / (t + 1)^2` for `3 < d`.
 
@@ -50,7 +50,7 @@ regularity of the potential sequence `V(θ_t)` and almost-sure summability of
   `V(θ_t)` and its martingale differences.
 - `condVar_potential_ae_le`, `lemma_v_variance_bound`: Lemma 7 (`lemma:v_variance_bound`).
 
-## Source correspondence (`template.tex`, `arXiv:2209.12467v1`)
+## Source correspondence (`template.tex`, `arXiv:2209.12467v4`)
 - Lemma 7 (`lemma:v_variance_bound`, L1632–1635; proof `apdx:lemma:v_variance_bound`, L4201–4294)
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # A Newman Type Bound for $L_p[-1,1]$-Means of the Logarithmic Derivative of Polynomials Having All Zeros on the Unit Circle
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Mikhail A. Komarov, *A Newman type bound for $L_p[-1,1]$-means of the logarithmic derivative of polynomials having all zeros on the unit circle*, `arXiv:2209.06689` (`main.tex`).
@@ -11,7 +13,7 @@ None.
 - **Title**: *A Newman type bound for $L_p[-1,1]$-means of the logarithmic derivative of polynomials having all zeros on the unit circle*
 - **Author(s)**: Mikhail A. Komarov
 - **Copyright**: Copyright © 2023 Mikhail A. Komarov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.06689 (`arXiv:2209.06689`); DOI: https://doi.org/10.1007/s00365-023-09622-8; *Constructive Approximation* (2023)
+- **Source**: https://arxiv.org/abs/2209.06689 (`arXiv:2209.06689v1`); DOI: https://doi.org/10.1007/s00365-023-09622-8; *Constructive Approximation* (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

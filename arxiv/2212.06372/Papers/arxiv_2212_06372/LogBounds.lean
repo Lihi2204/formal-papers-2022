@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kisan Bhoi and Prasanta Kumar Ray,
 "On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$",
-arXiv:2212.06372 (v1), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
+arXiv:2212.06372 (v2), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
 Original paper copyright (c) 2022-2023 Kisan Bhoi and Prasanta Kumar Ray, arXiv source licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -67,7 +67,7 @@ floor and ceiling recurrences and structural divide-and-conquer range verificati
 
 ## Source correspondence
 
-* `arXiv:2212.06372v1`, Section 2 (`le:1`, `le:2.2`) and Section 3.1 (numerical constants in Steps
+* `arXiv:2212.06372v2`, Section 2 (Lemma 1, Lemma 3) and Section 3.1 (numerical constants in Steps
   1--7).
 
 ## Formalization notes

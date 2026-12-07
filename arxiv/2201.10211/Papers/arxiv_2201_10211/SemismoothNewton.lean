@@ -12,7 +12,6 @@ module
 -/
 
 public import PaperLib.Optimization.VariationalAnalysis.ClarkeJacobian
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Matrix.Block
 public import Papers.arxiv_2201_10211.ProximalMultiplier
 
@@ -64,8 +63,7 @@ Anchored to `SSN_PMM_report.tex` (`arXiv:2201.10211v2`):
   `clarkeSubdiff_scalarSoftThreshold`.
 - Section 3 (`(3.4)` & Algorithm `SSN`): `ssnSmoothMerit`, `ssnCompMerit`,
   `isMinOn_ssnCompMerit_iff_zero_mem_pmmSubproblemMap`, `ssnNormMerit`, `pairToSumVec`,
-  `IsSSNStep`, `IsSSNStep.ssnNormMerit_lt`, `IsSSNTrajectory` (see `README.md` for the Krylov
-  tolerance disclosure).
+  `IsSSNStep`, `IsSSNStep.ssnNormMerit_lt`, `IsSSNTrajectory`.
 - Section 3.1 (`(3.5)`–`(3.7)`):
   `diag_box_mem_bouligandJacobian_extendedEuclideanBoxProj`,
   `hessian_choice_mem_clarkeJacobian_pmmResidual`, `diag_prox_mem_clarkeJacobian_softThreshold`,
@@ -1151,17 +1149,18 @@ theorem ssn_saddle_form_eq_iff (c : Euc n) (Q D : SqMat n) (l u : Fin n → ERea
 
 /-- Single inexact Krylov–Armijo semismooth Newton step `(x, y) ↦ (xNext, yNext)` of Algorithm
 `SSN`: selects $M \in \mathscr{M}_{k_j}$, computes `(dx, dy)` within the Krylov residual tolerance
-$\min\{\eta_1, \|\widehat{F}\|^{1 + \eta_2}\}$, finds the smallest backtracking integer
-`mArmijo : ℕ` satisfying the Armijo sufficient decrease inequality on `ssnNormMerit`, and sets
-`xNext = x + (δ ^ mArmijo) • dx`, `yNext = y + (δ ^ mArmijo) • dy`. -/
+$\eta \in (0, 1)$, i.e., $\|M d + \widehat{F}\| \le \eta \|\widehat{F}\|$, finds the smallest
+backtracking integer `mArmijo : ℕ` satisfying the Armijo sufficient decrease inequality on
+`ssnNormMerit`, and sets `xNext = x + (δ ^ mArmijo) • dx`, `yNext = y + (δ ^ mArmijo) • dy`. -/
 def IsSSNStep (c : Euc n) (Q D : SqMat n) (l u : Fin n → EReal) (A : Mat[m, n]) (b : Euc m)
-    (ρ β ζ η₁ η₂ μ δ : ℝ) (xk : Euc n) (yk : Euc m) (zk x : Euc n) (y : Euc m)
+    (ρ β ζ η μ δ : ℝ) (xk : Euc n) (yk : Euc m) (zk x : Euc n) (y : Euc m)
     (xNext : Euc n) (yNext : Euc m) : Prop :=
-  η₁ ∈ Set.Ioo 0 1 ∧ η₂ ∈ Set.Ioc 0 1 ∧ μ ∈ Set.Ioo 0 (1 / 2) ∧ δ ∈ Set.Ioo 0 1 ∧ 0 < ζ ∧
-    ∃ M ∈ ssnClarkeMatrixSet c Q D l u A ρ β ζ xk zk x y, ∃ (dx : Euc n) (dy : Euc m) (mArmijo : ℕ),
+  η ∈ Set.Ioo 0 1 ∧ μ ∈ Set.Ioo 0 (1 / 2) ∧ δ ∈ Set.Ioo 0 1 ∧ 0 < ζ ∧
+    ∃ M ∈ ssnClarkeMatrixSet c Q D l u A ρ β ζ xk zk x y,
+    ∃ (dx : Euc n) (dy : Euc m) (mArmijo : ℕ),
       ‖M.toEuclideanLin (pairToSumVec (mkPair dx dy)) +
           pairToSumVec (ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y)‖ ≤
-        min η₁ (‖ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y‖ ^ (1 + η₂)) ∧
+        η * ‖ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y‖ ∧
       ssnNormMerit c Q D l u A b ρ β ζ xk yk zk (x + (δ ^ mArmijo) • dx) (y + (δ ^ mArmijo) • dy) ≤
         (1 - 2 * μ * δ ^ mArmijo) * ssnNormMerit c Q D l u A b ρ β ζ xk yk zk x y ∧
       (∀ m' < mArmijo, ¬ (ssnNormMerit c Q D l u A b ρ β ζ xk yk zk
@@ -1170,15 +1169,15 @@ def IsSSNStep (c : Euc n) (Q D : SqMat n) (l u : Fin n → EReal) (A : Mat[m, n]
       xNext = x + (δ ^ mArmijo) • dx ∧ yNext = y + (δ ^ mArmijo) • dy
 
 theorem isSSNStep_def (c : Euc n) (Q D : SqMat n) (l u : Fin n → EReal) (A : Mat[m, n])
-    (b : Euc m) (ρ β ζ η₁ η₂ μ δ : ℝ) (xk : Euc n) (yk : Euc m) (zk x : Euc n) (y : Euc m)
+    (b : Euc m) (ρ β ζ η μ δ : ℝ) (xk : Euc n) (yk : Euc m) (zk x : Euc n) (y : Euc m)
     (xNext : Euc n) (yNext : Euc m) :
-    IsSSNStep c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk x y xNext yNext =
-      (η₁ ∈ Set.Ioo 0 1 ∧ η₂ ∈ Set.Ioc 0 1 ∧ μ ∈ Set.Ioo 0 (1 / 2) ∧ δ ∈ Set.Ioo 0 1 ∧ 0 < ζ ∧
+    IsSSNStep c Q D l u A b ρ β ζ η μ δ xk yk zk x y xNext yNext =
+      (η ∈ Set.Ioo 0 1 ∧ μ ∈ Set.Ioo 0 (1 / 2) ∧ δ ∈ Set.Ioo 0 1 ∧ 0 < ζ ∧
         ∃ M ∈ ssnClarkeMatrixSet c Q D l u A ρ β ζ xk zk x y,
         ∃ (dx : Euc n) (dy : Euc m) (mArmijo : ℕ),
           ‖M.toEuclideanLin (pairToSumVec (mkPair dx dy)) +
               pairToSumVec (ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y)‖ ≤
-            min η₁ (‖ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y‖ ^ (1 + η₂)) ∧
+            η * ‖ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y‖ ∧
           ssnNormMerit c Q D l u A b ρ β ζ xk yk zk
               (x + (δ ^ mArmijo) • dx) (y + (δ ^ mArmijo) • dy) ≤
             (1 - 2 * μ * δ ^ mArmijo) * ssnNormMerit c Q D l u A b ρ β ζ xk yk zk x y ∧
@@ -1187,15 +1186,15 @@ theorem isSSNStep_def (c : Euc n) (Q D : SqMat n) (l u : Fin n → EReal) (A : M
             (1 - 2 * μ * δ ^ m') * ssnNormMerit c Q D l u A b ρ β ζ xk yk zk x y)) ∧
           xNext = x + (δ ^ mArmijo) • dx ∧ yNext = y + (δ ^ mArmijo) • dy) := rfl
 @[simp, grind =] theorem isSSNStep_iff {c : Euc n} {Q D : SqMat n} {l u : Fin n → EReal}
-    {A : Mat[m, n]} {b : Euc m} {ρ β ζ η₁ η₂ μ δ : ℝ} {xk : Euc n} {yk : Euc m} {zk x : Euc n}
+    {A : Mat[m, n]} {b : Euc m} {ρ β ζ η μ δ : ℝ} {xk : Euc n} {yk : Euc m} {zk x : Euc n}
     {y : Euc m} {xNext : Euc n} {yNext : Euc m} :
-    IsSSNStep c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk x y xNext yNext ↔
-      η₁ ∈ Set.Ioo 0 1 ∧ η₂ ∈ Set.Ioc 0 1 ∧ μ ∈ Set.Ioo 0 (1 / 2) ∧ δ ∈ Set.Ioo 0 1 ∧ 0 < ζ ∧
+    IsSSNStep c Q D l u A b ρ β ζ η μ δ xk yk zk x y xNext yNext ↔
+      η ∈ Set.Ioo 0 1 ∧ μ ∈ Set.Ioo 0 (1 / 2) ∧ δ ∈ Set.Ioo 0 1 ∧ 0 < ζ ∧
         ∃ M ∈ ssnClarkeMatrixSet c Q D l u A ρ β ζ xk zk x y,
         ∃ (dx : Euc n) (dy : Euc m) (mArmijo : ℕ),
           ‖M.toEuclideanLin (pairToSumVec (mkPair dx dy)) +
               pairToSumVec (ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y)‖ ≤
-            min η₁ (‖ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y‖ ^ (1 + η₂)) ∧
+            η * ‖ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y‖ ∧
           ssnNormMerit c Q D l u A b ρ β ζ xk yk zk
               (x + (δ ^ mArmijo) • dx) (y + (δ ^ mArmijo) • dy) ≤
             (1 - 2 * μ * δ ^ mArmijo) * ssnNormMerit c Q D l u A b ρ β ζ xk yk zk x y ∧
@@ -1207,13 +1206,13 @@ theorem isSSNStep_def (c : Euc n) (Q D : SqMat n) (l u : Fin n → EReal) (A : M
 /-- **Strict merit decrease**: every `IsSSNStep` from a non-root point
 `ssnNaturalMap ... x y ≠ 0` strictly decreases the merit function `ssnNormMerit`. -/
 theorem IsSSNStep.ssnNormMerit_lt {c : Euc n} {Q D : SqMat n} {l u : Fin n → EReal}
-    {A : Mat[m, n]} {b : Euc m} {ρ β ζ η₁ η₂ μ δ : ℝ} {xk : Euc n} {yk : Euc m} {zk x : Euc n}
+    {A : Mat[m, n]} {b : Euc m} {ρ β ζ η μ δ : ℝ} {xk : Euc n} {yk : Euc m} {zk x : Euc n}
     {y : Euc m} {xNext : Euc n} {yNext : Euc m}
-    (hStep : IsSSNStep c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk x y xNext yNext)
+    (hStep : IsSSNStep c Q D l u A b ρ β ζ η μ δ xk yk zk x y xNext yNext)
     (hne : ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y ≠ 0) :
     ssnNormMerit c Q D l u A b ρ β ζ xk yk zk xNext yNext <
       ssnNormMerit c Q D l u A b ρ β ζ xk yk zk x y := by
-  obtain ⟨_, _, hμ, hδ, _, _, _, dx, dy, mArmijo, _, harm, _, rfl, rfl⟩ := hStep
+  obtain ⟨_, hμ, hδ, _, _, _, dx, dy, mArmijo, _, harm, _, rfl, rfl⟩ := hStep
   have hΘ_pos : 0 < ssnNormMerit c Q D l u A b ρ β ζ xk yk zk x y :=
     sq_pos_of_pos (norm_pos_iff.mpr hne)
   exact harm.trans_lt (mul_lt_of_lt_one_left hΘ_pos
@@ -1222,13 +1221,13 @@ theorem IsSSNStep.ssnNormMerit_lt {c : Euc n} {Q D : SqMat n} {l u : Fin n → E
 /-- Unconditional merit non-increase `ssnNormMerit ... xNext yNext ≤ ssnNormMerit ... x y` along
 any `IsSSNStep`. -/
 theorem IsSSNStep.ssnNormMerit_le {c : Euc n} {Q D : SqMat n} {l u : Fin n → EReal}
-    {A : Mat[m, n]} {b : Euc m} {ρ β ζ η₁ η₂ μ δ : ℝ} {xk : Euc n} {yk : Euc m} {zk x : Euc n}
+    {A : Mat[m, n]} {b : Euc m} {ρ β ζ η μ δ : ℝ} {xk : Euc n} {yk : Euc m} {zk x : Euc n}
     {y : Euc m} {xNext : Euc n} {yNext : Euc m}
-    (hStep : IsSSNStep c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk x y xNext yNext) :
+    (hStep : IsSSNStep c Q D l u A b ρ β ζ η μ δ xk yk zk x y xNext yNext) :
     ssnNormMerit c Q D l u A b ρ β ζ xk yk zk xNext yNext ≤
       ssnNormMerit c Q D l u A b ρ β ζ xk yk zk x y := by
   by_cases hne : ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y = 0
-  · obtain ⟨_, _, _, _, _, _, _, dx, dy, mArmijo, _, harm, _, rfl, rfl⟩ := hStep
+  · obtain ⟨_, _, _, _, _, _, dx, dy, mArmijo, _, harm, _, rfl, rfl⟩ := hStep
     have h0 := (ssnNormMerit_eq_zero_iff_ssnNaturalMap_eq_zero c Q D l u A b ρ β ζ xk yk zk
       x y).mpr hne
     rw [h0] at harm ⊢; linarith
@@ -1239,55 +1238,55 @@ theorem IsSSNStep.ssnNormMerit_le {c : Euc n} {Q D : SqMat n} {l u : Fin n → E
 `IsSSNStep` with zero direction `(dx, dy) = (0, 0)` and unit step `mArmijo = 0`. -/
 theorem isSSNStep_self_of_zero_mem_pmmSubproblemMap (c : Euc n) (Q : SqMat n) {D : SqMat n}
     (hD_psd : D.PosSemidef) (hD_diag : D.IsDiag) {l u : Fin n → EReal} (hBox : IsExtendedBox l u)
-    (A : Mat[m, n]) (b : Euc m) (ρ β : ℝ) {ζ η₁ η₂ μ δ : ℝ}
-    (hη₁ : η₁ ∈ Set.Ioo 0 1) (hη₂ : η₂ ∈ Set.Ioc 0 1) (hμ : μ ∈ Set.Ioo 0 (1 / 2))
+    (A : Mat[m, n]) (b : Euc m) (ρ β : ℝ) {ζ η μ δ : ℝ}
+    (hη : η ∈ Set.Ioo 0 1) (hμ : μ ∈ Set.Ioo 0 (1 / 2))
     (hδ : δ ∈ Set.Ioo 0 1) (hζ : 0 < ζ) (xk : Euc n) (yk : Euc m) (zk xStar : Euc n) (yStar : Euc m)
     (hSol : (0 : PrimalDualPair n m) ∈
       pmmSubproblemMap c Q D l u A b ρ β xk yk zk (mkPair xStar yStar)) :
-    IsSSNStep c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk xStar yStar xStar yStar := by
+    IsSSNStep c Q D l u A b ρ β ζ η μ δ xk yk zk xStar yStar xStar yStar := by
   obtain ⟨M, hM⟩ := nonempty_ssnClarkeMatrixSet c Q hD_psd hBox A ρ β hζ xk zk xStar yStar
   have hF0 := (ssnNaturalMap_eq_zero_iff c Q hD_psd hD_diag l u A b ρ β hζ xk yk zk
     xStar yStar).mpr hSol
   have hΘ0 := (ssnNormMerit_eq_zero_iff_ssnNaturalMap_eq_zero c Q D l u A b ρ β ζ xk yk zk
     xStar yStar).mpr hF0
-  refine ⟨hη₁, hη₂, hμ, hδ, hζ, M, hM, 0, 0, 0, ?_, by simp [hΘ0],
+  refine ⟨hη, hμ, hδ, hζ, M, hM, 0, 0, 0, ?_, by simp [hΘ0],
     fun m' hm' ↦ absurd hm' (Nat.not_lt_zero m'), by simp, by simp⟩
-  rw [hF0, mkPair_zero, map_zero, map_zero, add_zero, norm_zero, norm_zero,
-    Real.zero_rpow (by linarith [hη₂.1] : 1 + η₂ ≠ 0), min_eq_right hη₁.1.le]
+  rw [hF0, mkPair_zero, map_zero, map_zero, add_zero, norm_zero, norm_zero, mul_zero]
 
-/-- Trajectory predicate for Algorithm `SSN` initialized at `(xk, yk)`. -/
+/-- Trajectory predicate for Algorithm `SSN` initialized at `(xk, yk)` with Krylov tolerance
+sequence `η : ℕ → ℝ`. -/
 def IsSSNTrajectory (c : Euc n) (Q D : SqMat n) (l u : Fin n → EReal) (A : Mat[m, n]) (b : Euc m)
-    (ρ β ζ η₁ η₂ μ δ : ℝ) (xk : Euc n) (yk : Euc m) (zk : Euc n) (xSeq : ℕ → Euc n)
-    (ySeq : ℕ → Euc m) : Prop :=
-  xSeq 0 = xk ∧ ySeq 0 = yk ∧ ∀ j : ℕ, IsSSNStep c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk
+    (ρ β ζ : ℝ) (η : ℕ → ℝ) (μ δ : ℝ) (xk : Euc n) (yk : Euc m) (zk : Euc n)
+    (xSeq : ℕ → Euc n) (ySeq : ℕ → Euc m) : Prop :=
+  xSeq 0 = xk ∧ ySeq 0 = yk ∧ ∀ j : ℕ, IsSSNStep c Q D l u A b ρ β ζ (η j) μ δ xk yk zk
     (xSeq j) (ySeq j) (xSeq (j + 1)) (ySeq (j + 1))
 
 theorem isSSNTrajectory_def (c : Euc n) (Q D : SqMat n) (l u : Fin n → EReal) (A : Mat[m, n])
-    (b : Euc m) (ρ β ζ η₁ η₂ μ δ : ℝ) (xk : Euc n) (yk : Euc m) (zk : Euc n) (xSeq : ℕ → Euc n)
-    (ySeq : ℕ → Euc m) :
-    IsSSNTrajectory c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk xSeq ySeq =
-      (xSeq 0 = xk ∧ ySeq 0 = yk ∧ ∀ j : ℕ, IsSSNStep c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk
+    (b : Euc m) (ρ β ζ : ℝ) (η : ℕ → ℝ) (μ δ : ℝ) (xk : Euc n) (yk : Euc m) (zk : Euc n)
+    (xSeq : ℕ → Euc n) (ySeq : ℕ → Euc m) :
+    IsSSNTrajectory c Q D l u A b ρ β ζ η μ δ xk yk zk xSeq ySeq =
+      (xSeq 0 = xk ∧ ySeq 0 = yk ∧ ∀ j : ℕ, IsSSNStep c Q D l u A b ρ β ζ (η j) μ δ xk yk zk
         (xSeq j) (ySeq j) (xSeq (j + 1)) (ySeq (j + 1))) := rfl
 @[simp, grind =] theorem isSSNTrajectory_iff {c : Euc n} {Q D : SqMat n} {l u : Fin n → EReal}
-    {A : Mat[m, n]} {b : Euc m} {ρ β ζ η₁ η₂ μ δ : ℝ} {xk : Euc n} {yk : Euc m} {zk : Euc n}
-    {xSeq : ℕ → Euc n} {ySeq : ℕ → Euc m} :
-    IsSSNTrajectory c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk xSeq ySeq ↔
-      xSeq 0 = xk ∧ ySeq 0 = yk ∧ ∀ j : ℕ, IsSSNStep c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk
+    {A : Mat[m, n]} {b : Euc m} {ρ β ζ : ℝ} {η : ℕ → ℝ} {μ δ : ℝ} {xk : Euc n} {yk : Euc m}
+    {zk : Euc n} {xSeq : ℕ → Euc n} {ySeq : ℕ → Euc m} :
+    IsSSNTrajectory c Q D l u A b ρ β ζ η μ δ xk yk zk xSeq ySeq ↔
+      xSeq 0 = xk ∧ ySeq 0 = yk ∧ ∀ j : ℕ, IsSSNStep c Q D l u A b ρ β ζ (η j) μ δ xk yk zk
         (xSeq j) (ySeq j) (xSeq (j + 1)) (ySeq (j + 1)) := Iff.rfl
 
 /-- Monotone non-increase of `ssnNormMerit` along any `IsSSNTrajectory`. -/
 theorem IsSSNTrajectory.ssnNormMerit_antitone {c : Euc n} {Q D : SqMat n}
-    {l u : Fin n → EReal} {A : Mat[m, n]} {b : Euc m} {ρ β ζ η₁ η₂ μ δ : ℝ}
+    {l u : Fin n → EReal} {A : Mat[m, n]} {b : Euc m} {ρ β ζ : ℝ} {η : ℕ → ℝ} {μ δ : ℝ}
     {xk : Euc n} {yk : Euc m} {zk : Euc n} {xSeq : ℕ → Euc n} {ySeq : ℕ → Euc m}
-    (hTraj : IsSSNTrajectory c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk xSeq ySeq) :
+    (hTraj : IsSSNTrajectory c Q D l u A b ρ β ζ η μ δ xk yk zk xSeq ySeq) :
     Antitone (fun j : ℕ ↦ ssnNormMerit c Q D l u A b ρ β ζ xk yk zk (xSeq j) (ySeq j)) :=
   antitone_nat_of_succ_le fun j ↦ (hTraj.2.2 j).ssnNormMerit_le
 
 /-- Convergence of the nonnegative monotone merit sequence along any `IsSSNTrajectory`. -/
 theorem IsSSNTrajectory.exists_tendsto_ssnNormMerit {c : Euc n} {Q D : SqMat n}
-    {l u : Fin n → EReal} {A : Mat[m, n]} {b : Euc m} {ρ β ζ η₁ η₂ μ δ : ℝ}
+    {l u : Fin n → EReal} {A : Mat[m, n]} {b : Euc m} {ρ β ζ : ℝ} {η : ℕ → ℝ} {μ δ : ℝ}
     {xk : Euc n} {yk : Euc m} {zk : Euc n} {xSeq : ℕ → Euc n} {ySeq : ℕ → Euc m}
-    (hTraj : IsSSNTrajectory c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk xSeq ySeq) :
+    (hTraj : IsSSNTrajectory c Q D l u A b ρ β ζ η μ δ xk yk zk xSeq ySeq) :
     ∃ L ≥ 0, Tendsto
       (fun j : ℕ ↦ ssnNormMerit c Q D l u A b ρ β ζ xk yk zk (xSeq j) (ySeq j)) atTop (𝓝 L) := by
   have hb : BddBelow (Set.range fun j : ℕ ↦
@@ -1302,12 +1301,12 @@ theorem IsSSNTrajectory.exists_tendsto_ssnNormMerit {c : Euc n} {Q D : SqMat n}
 zero of `kktOperator c Q D l u A b`. -/
 theorem exists_stationary_isSSNTrajectory (c : Euc n) (Q : SqMat n)
     {D : SqMat n} (hD_psd : D.PosSemidef) (hD_diag : D.IsDiag) {l u : Fin n → EReal}
-    (hBox : IsExtendedBox l u) (A : Mat[m, n]) (b : Euc m) (ρ : ℝ) {β ζ η₁ η₂ μ δ : ℝ}
-    (hβ : 0 < β) (hη₁ : η₁ ∈ Set.Ioo 0 1) (hη₂ : η₂ ∈ Set.Ioc 0 1)
+    (hBox : IsExtendedBox l u) (A : Mat[m, n]) (b : Euc m) (ρ : ℝ) {β ζ : ℝ}
+    {η : ℕ → ℝ} {μ δ : ℝ} (hβ : 0 < β) (hη : ∀ j, η j ∈ Set.Ioo 0 1)
     (hμ : μ ∈ Set.Ioo 0 (1 / 2)) (hδ : δ ∈ Set.Ioo 0 1) (hζ : 0 < ζ)
     {xk : Euc n} {yk : Euc m} {zk : Euc n}
     (hKKT : mkTriple xk yk zk ∈ MonotoneOperator.zeroSet (kktOperator c Q D l u A b)) :
-    IsSSNTrajectory c Q D l u A b ρ β ζ η₁ η₂ μ δ xk yk zk (fun _ ↦ xk) (fun _ ↦ yk) ∧
+    IsSSNTrajectory c Q D l u A b ρ β ζ η μ δ xk yk zk (fun _ ↦ xk) (fun _ ↦ yk) ∧
       ∀ {ε : ℝ}, 0 ≤ ε → Metric.infDist (0 : PrimalDualPair n m)
         (pmmSubproblemMap c Q D l u A b ρ β xk yk zk (mkPair xk yk)) ≤ ε := by
   obtain ⟨hopt_grad, hAx, hbox_sub⟩ := mem_zeroSet_kktOperator_iff.mp hKKT
@@ -1331,9 +1330,9 @@ theorem exists_stationary_isSSNTrajectory (c : Euc n) (Q : SqMat n)
     rwa [show pmmResidual c Q l u A ρ β xk zk xk yk =
         Q.toEuclideanLin xk + c - Aᵀ.toEuclideanLin yk + zk by
       rw [pmmResidual_def, sub_self, smul_zero, add_zero, hproj_eq]; abel]
-  have hStep := isSSNStep_self_of_zero_mem_pmmSubproblemMap c Q hD_psd hD_diag hBox A b ρ β
-    hη₁ hη₂ hμ hδ hζ xk yk zk xk yk hSol
-  exact ⟨⟨rfl, rfl, fun _ ↦ hStep⟩, fun {_} hε ↦ (Metric.infDist_zero_of_mem hSol).le.trans hε⟩
+  exact ⟨⟨rfl, rfl, fun j ↦ isSSNStep_self_of_zero_mem_pmmSubproblemMap c Q hD_psd hD_diag hBox
+    A b ρ β (hη j) hμ hδ hζ xk yk zk xk yk hSol⟩,
+    fun {_} hε ↦ (Metric.infDist_zero_of_mem hSol).le.trans hε⟩
 
 /-- **Concrete 2D non-stationary intended-domain SSN witness**: on `n = 2`, `m = 1` with mixed
 extended box `[-2, 2] × [0, ∞)` and separable $\ell_1$ regularizer `D = diag(1, 0)`, all standing
@@ -1349,7 +1348,7 @@ theorem exists_nontrivial_isSSNStep_witness :
       IsPrimalFeasible l u A b ∧ IsDualFeasible c Q D l u A b ∧
       ssnNaturalMap c Q D l u A b 1 1 1 0 0 0 x y ≠ 0 ∧
       ssnNormMerit c Q D l u A b 1 1 1 0 0 0 x y = 20 ∧
-      IsSSNStep c Q D l u A b 1 1 1 (1 / 2) 1 (1 / 4) (1 / 2) 0 0 0 x y 0 0 ∧
+      IsSSNStep c Q D l u A b 1 1 1 (1 / 2) (1 / 4) (1 / 2) 0 0 0 x y 0 0 ∧
       ssnNormMerit c Q D l u A b 1 1 1 0 0 0 0 0 = 0 := by
   intro c Q D l u A b x y
   have hQ : Q.PosSemidef := posSemidef_one
@@ -1425,13 +1424,13 @@ theorem exists_nontrivial_isSSNStep_witness :
     | inr j =>
       fin_cases j
       simp [Matrix.toLpLin_apply, Matrix.fromBlocks_mulVec, ofLp_pairToSumVec_mkPair, dx, dy, A]
-  have hStep : IsSSNStep c Q D l u A b 1 1 1 (1 / 2) 1 (1 / 4) (1 / 2) 0 0 0 x y 0 0 := by
+  have hStep : IsSSNStep c Q D l u A b 1 1 1 (1 / 2) (1 / 4) (1 / 2) 0 0 0 x y 0 0 := by
     refine ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩,
-      ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, zero_lt_one,
+      ⟨by norm_num, by norm_num⟩, zero_lt_one,
       ssnClarkeMatrix 1 1 A BHat H, hmem_M, dx, dy, 0, ?_, ?_,
       fun m' hm' ↦ absurd hm' (Nat.not_lt_zero m'),
       by ext i; fin_cases i <;> simp [x, dx], by simp [y, dy]⟩
-    · rw [hexact, norm_zero]; exact le_min (by norm_num) (Real.rpow_nonneg (norm_nonneg _) _)
+    · rw [hexact, norm_zero]; exact mul_nonneg (by norm_num) (norm_nonneg _)
     · have hx_add : x + ((1 / 2 : ℝ) ^ 0) • dx = 0 := by ext i; fin_cases i <;> simp [x, dx]
       have hy_add : y + ((1 / 2 : ℝ) ^ 0) • dy = 0 := by simp [y, dy]
       rw [hx_add, hy_add, hΘ_0, hΘ_x]; norm_num

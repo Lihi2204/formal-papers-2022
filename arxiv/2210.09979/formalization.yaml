@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2210.09979"
     source_category: "arxiv"
     arxiv: "2210.09979"
+    arxiv_version: "v1"
     submitted_date: "2022-10-18"
     venue: "arXiv math.OC"
     note: "Staged LaTeX source version is unrecorded in source provenance (submitted 2022-10-18); arxiv_version is intentionally omitted rather than unverified."

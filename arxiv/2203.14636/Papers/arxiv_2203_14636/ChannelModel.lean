@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaoshen Cui, Haifan Yin, Li Tan, Marco Di
    Renzo, "A 3D Positioning-based Channel Estimation Method for RIS-aided mmWave
-   Communications", arXiv:2203.14636 (v1), https://arxiv.org/abs/2203.14636v1. Original paper
+   Communications", arXiv:2203.14636 (v3), https://arxiv.org/abs/2203.14636v3. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ geometry, reflection coefficient model, base-station-to-RIS (BS-RIS) and user-eq
 reflection coefficient design, and Reflecting Unit Set (RUS) 3GPP discrete Fourier transform (DFT)
 beamforming codebook from Sections II, III-A, III-C, and IV of Yaoshen Cui, Haifan Yin, Li Tan,
 and Marco Di Renzo, *A 3D Positioning-based Channel Estimation Method for RIS-aided mmWave
-Communications* (`arXiv:2203.14636v1`), proved under standard Lean axioms.
+Communications* (`arXiv:2203.14636v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -107,7 +107,7 @@ Communications* (`arXiv:2203.14636v1`), proved under standard Lean axioms.
 ## Formalization Notes
 
 * Section IV, Eq. (54): the second piecewise branch in
-  `arXiv:2203.14636v1` is printed with domain $\vartheta \in (0, \pi / 2]$, overlapping the first
+  `arXiv:2203.14636v3` is printed with domain $\vartheta \in (0, \pi / 2]$, overlapping the first
   branch $[0, \pi / 2]$ where $\cos^3(\vartheta) > 0$. `cosCubedRadiationPattern` uses the intended
   front-half-space support $[0, \pi / 2] \times [0, 2\pi]$ and $0$ outside; see
   `README.md#formalization-notes` and `Papers/arxiv_2203_14636/SourceErrata.lean`.

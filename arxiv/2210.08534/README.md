@@ -1,5 +1,7 @@
 # Rainbow Powers of a Hamilton Cycle in $G_{n,p}$ (`arXiv:2210.08534`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Rainbow powers of a Hamilton cycle in $G_{n,p}$** by Tolson Bell and Alan Frieze (`arXiv:2210.08534v2`, published in *Journal of Graph Theory*, 2023, DOI `10.1002/jgt.23054`), proved under standard Lean axioms inside `namespace Papers.arxiv_2210_08534`.
 
 ## Source & Attribution

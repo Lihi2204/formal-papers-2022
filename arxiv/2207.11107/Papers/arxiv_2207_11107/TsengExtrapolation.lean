@@ -27,15 +27,15 @@ operator and variable-metric carriers from `PaperLib`.
 ## Source correspondence
 
 Anchored to `arXiv_Upload_var_metric_Tseng.tex`:
-- Section 1, `\label{Tseng_Algor}` and Eq. (12) (`Tseng-General`, lines 126–146):
+- Section 1, Eq. (8) and Eq. (9) (`Tseng-General`, lines 126–146):
   `tsengGeneralY`, `tsengGeneralNextX`, `tsengClassicalStep`, `tsengGeneralNextX_self`,
   `tsengGeneralY_extrapolation_succ`.
-- Section 3, Eq. (13) (`\label{set_para1}`, lines 312–320):
+- Section 3, Eq. (25) (lines 312–320):
   `tsengEPState`, `tsengEPX`, `tsengEPPPrev`, `tsengEPY`, `tsengEPP`, `tsengEPQ`,
   `tsengEP_resolvent_eq`, `tsengEPP_eq_resolvent_gamma`, `tsengEPX_succ_eq`.
-- Section 3, Theorem 10 (`\label{Thm_TengEP_variable_Error}`, lines 306–327
-  and proof lines 357–855): `tsengEP_convergence_of_opNorm_le`, `tsengEP_convergence`.
-- Section 3, Remark 11 (`\label{Alg to OGDA}`, lines 329–353):
+- Section 3, Theorem 10 (lines 306–327 and proof lines 357–855):
+  `tsengEP_convergence_of_opNorm_le`, `tsengEP_convergence`.
+- Section 3, Remark 11 (lines 329–353):
   `tsengEPP_zero_ac`, `tsengEPX_succ_zero_ac`, `resolvent_smul_id_image_one`,
   `tsengEPP_zero_id_succ`, `tsengEPP_ogda_const_succ`,
   `tsengEP_errorFree_convergence_of_opNorm_le`, `tsengEP_errorFree_convergence`,
@@ -46,15 +46,15 @@ Anchored to `arXiv_Upload_var_metric_Tseng.tex`:
 
 ## Formalization Notes
 
-- Section 3, Remark 11(iii) (`\label{Alg to OGDA}`, line 349): the source asserts error-free
-  convergence under $0 < \gamma_n < (2\mu\beta)^{-1}$ and $\liminf_n \gamma_n > 0$. Lean's
+- Section 3, Remark 11(iii) (line 349): the source asserts error-free convergence under
+  $0 < \gamma_n < (2\mu\beta)^{-1}$ and $\liminf_n \gamma_n > 0$. Lean's
   `tsengEP_errorFree_convergence*` theorems require a uniform strict ceiling
   $\gamma_n \le \lambda < (2\mu\beta)^{-1}$ (or constant $0 < \gamma < (2\mu\beta)^{-1}$);
   `tsengEP_remark11_iii_counterexample` (`StepSizeSharpness.lean`) proves that the un-uniformized
   bound fails even on $\mathbb{R}^2$ (`README.md#formalization-notes` §3).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_11107
 
@@ -73,11 +73,11 @@ noncomputable def tsengGeneralY (A : H → Set H) (B : H → H) (γ : ℝ) (x z 
 
 /-- Definitional unfolding of `tsengGeneralY`. -/
 theorem tsengGeneralY_def (A : H → Set H) (B : H → H) (γ : ℝ) :
-    tsengGeneralY A B γ = fun x z ↦ resolvent A γ (x - γ • B z) := rfl
+    tsengGeneralY A B γ = fun x z ↦ resolvent A γ (x - γ • B z) := by rfl
 
 /-- Pointwise evaluation of `tsengGeneralY`. -/
 @[simp, grind =] theorem tsengGeneralY_apply (A : H → Set H) (B : H → H) (γ : ℝ) (x z : H) :
-    tsengGeneralY A B γ x z = resolvent A γ (x - γ • B z) := rfl
+    tsengGeneralY A B γ x z = resolvent A γ (x - γ • B z) := by rfl
 
 /-- Next iterate $x_+ = y + \gamma(B(z) - B(y))$ of the general extrapolated Tseng update, where
 $y = J_{\gamma A}(x - \gamma B(z))$. -/
@@ -88,17 +88,17 @@ noncomputable def tsengGeneralNextX (A : H → Set H) (B : H → H) (γ : ℝ) (
 /-- Definitional unfolding of `tsengGeneralNextX`. -/
 theorem tsengGeneralNextX_def (A : H → Set H) (B : H → H) (γ : ℝ) :
     tsengGeneralNextX A B γ =
-      fun x z ↦ tsengGeneralY A B γ x z + γ • (B z - B (tsengGeneralY A B γ x z)) := rfl
+      fun x z ↦ tsengGeneralY A B γ x z + γ • (B z - B (tsengGeneralY A B γ x z)) := by rfl
 
 /-- Pointwise evaluation of `tsengGeneralNextX`. -/
 @[simp, grind =] theorem tsengGeneralNextX_apply (A : H → Set H) (B : H → H) (γ : ℝ) (x z : H) :
     tsengGeneralNextX A B γ x z =
-      resolvent A γ (x - γ • B z) + γ • (B z - B (resolvent A γ (x - γ • B z))) := rfl
+      resolvent A γ (x - γ • B z) + γ • (B z - B (resolvent A γ (x - γ • B z))) := by rfl
 
 /-- Representation of `tsengGeneralNextX` directly in terms of `tsengGeneralY`. -/
 theorem tsengGeneralNextX_eq_add (A : H → Set H) (B : H → H) (γ : ℝ) (x z : H) :
     tsengGeneralNextX A B γ x z =
-      tsengGeneralY A B γ x z + γ • (B z - B (tsengGeneralY A B γ x z)) := rfl
+      tsengGeneralY A B γ x z + γ • (B z - B (tsengGeneralY A B γ x z)) := by rfl
 
 /-- Classical forward-backward-forward Tseng update (`z = x` specialization):
 $x_+ = J_{\gamma A}(x - \gamma B x) + \gamma (B x - B(J_{\gamma A}(x - \gamma B x)))$. -/
@@ -107,16 +107,16 @@ noncomputable def tsengClassicalStep (A : H → Set H) (B : H → H) (γ : ℝ) 
 
 /-- Definitional unfolding of `tsengClassicalStep`. -/
 theorem tsengClassicalStep_def (A : H → Set H) (B : H → H) (γ : ℝ) :
-    tsengClassicalStep A B γ = fun x ↦ tsengGeneralNextX A B γ x x := rfl
+    tsengClassicalStep A B γ = fun x ↦ tsengGeneralNextX A B γ x x := by rfl
 
 /-- Pointwise evaluation of `tsengClassicalStep`. -/
 @[simp, grind =] theorem tsengClassicalStep_apply (A : H → Set H) (B : H → H) (γ : ℝ) (x : H) :
     tsengClassicalStep A B γ x =
-      resolvent A γ (x - γ • B x) + γ • (B x - B (resolvent A γ (x - γ • B x))) := rfl
+      resolvent A γ (x - γ • B x) + γ • (B x - B (resolvent A γ (x - γ • B x))) := by rfl
 
 /-- Setting the anchor point $z = x$ in `tsengGeneralNextX` recovers `tsengClassicalStep`. -/
 theorem tsengGeneralNextX_self (A : H → Set H) (B : H → H) (γ : ℝ) (x : H) :
-    tsengGeneralNextX A B γ x x = tsengClassicalStep A B γ x := rfl
+    tsengGeneralNextX A B γ x x = tsengClassicalStep A B γ x := by rfl
 
 /-- Extrapolation-from-the-past (`z = y_prev`) specialization: substituting
 $x_+ = y + \gamma(B(y_{\mathrm{prev}}) - B(y))$ into the next `tsengGeneralY` evaluation yields
@@ -161,13 +161,13 @@ theorem tsengEPState_def (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ
         let p := resolvent (fun z ↦ (γ m • U m) '' A z) 1 y + b m
         let q := p - γ m • U m (B p + c m)
         (xp.1 - y + q, p)
-  | 0 => rfl
-  | _ + 1 => rfl
+  | 0 => by rfl
+  | _ + 1 => by rfl
 
 /-- Initial state `tsengEPState ... 0 = (x₀, p_init)`. -/
 @[simp, grind =] theorem tsengEPState_zero (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) :
-    tsengEPState A B U γ a b c x₀ p_init 0 = (x₀, p_init) := rfl
+    tsengEPState A B U γ a b c x₀ p_init 0 = (x₀, p_init) := by rfl
 
 /-- Primary iterate sequence $(x_n)_{n \in \mathbb{N}}$ of the variable-metric extrapolated Tseng
 algorithm with error terms. -/
@@ -178,7 +178,7 @@ noncomputable def tsengEPX (A : H → Set H) (B : H → H) (U : ℕ → H →L[�
 /-- Definitional unfolding of `tsengEPX`. -/
 theorem tsengEPX_def (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) :
-    tsengEPX A B U γ a b c x₀ p_init = fun n ↦ (tsengEPState A B U γ a b c x₀ p_init n).1 := rfl
+    tsengEPX A B U γ a b c x₀ p_init = fun n ↦ (tsengEPState A B U γ a b c x₀ p_init n).1 := by rfl
 
 /-- Lagged resolvent iterate $p_{n-1}$ (equal to $p_{\mathrm{init}}$ at $n = 0$ and $p_m$ at
 $n = m + 1$). -/
@@ -190,7 +190,7 @@ noncomputable def tsengEPPPrev (A : H → Set H) (B : H → H) (U : ℕ → H �
 theorem tsengEPPPrev_def (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) :
     tsengEPPPrev A B U γ a b c x₀ p_init =
-      fun n ↦ (tsengEPState A B U γ a b c x₀ p_init n).2 := rfl
+      fun n ↦ (tsengEPState A B U γ a b c x₀ p_init n).2 := by rfl
 
 /-- Extrapolated forward iterate $y_n = x_n - \gamma_n U_n (B(p_{n-1}) + a_n)$. -/
 noncomputable def tsengEPY (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
@@ -203,14 +203,14 @@ theorem tsengEPY_def (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) :
     tsengEPY A B U γ a b c x₀ p_init = fun n ↦
       tsengEPX A B U γ a b c x₀ p_init n -
-        γ n • U n (B (tsengEPPPrev A B U γ a b c x₀ p_init n) + a n) := rfl
+        γ n • U n (B (tsengEPPPrev A B U γ a b c x₀ p_init n) + a n) := by rfl
 
 /-- Pointwise formula for `tsengEPY`. -/
 @[simp, grind =] theorem tsengEPY_apply (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) (n : ℕ) :
     tsengEPY A B U γ a b c x₀ p_init n =
       tsengEPX A B U γ a b c x₀ p_init n -
-        γ n • U n (B (tsengEPPPrev A B U γ a b c x₀ p_init n) + a n) := rfl
+        γ n • U n (B (tsengEPPPrev A B U γ a b c x₀ p_init n) + a n) := by rfl
 
 /-- Inexact preconditioned resolvent iterate $p_n = J_{\gamma_n U_n A}(y_n) + b_n$. -/
 noncomputable def tsengEPP (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
@@ -221,13 +221,13 @@ noncomputable def tsengEPP (A : H → Set H) (B : H → H) (U : ℕ → H →L[�
 theorem tsengEPP_def (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) :
     tsengEPP A B U γ a b c x₀ p_init = fun n ↦
-      resolvent (fun z ↦ (γ n • U n) '' A z) 1 (tsengEPY A B U γ a b c x₀ p_init n) + b n := rfl
+      resolvent (fun z ↦ (γ n • U n) '' A z) 1 (tsengEPY A B U γ a b c x₀ p_init n) + b n := by rfl
 
 /-- Pointwise formula for `tsengEPP`. -/
 @[simp, grind =] theorem tsengEPP_apply (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) (n : ℕ) :
     tsengEPP A B U γ a b c x₀ p_init n =
-      resolvent (fun z ↦ (γ n • U n) '' A z) 1 (tsengEPY A B U γ a b c x₀ p_init n) + b n := rfl
+      resolvent (fun z ↦ (γ n • U n) '' A z) 1 (tsengEPY A B U γ a b c x₀ p_init n) + b n := by rfl
 
 /-- Second forward iterate $q_n = p_n - \gamma_n U_n (B(p_n) + c_n)$. -/
 noncomputable def tsengEPQ (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
@@ -240,36 +240,36 @@ theorem tsengEPQ_def (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) :
     tsengEPQ A B U γ a b c x₀ p_init = fun n ↦
       tsengEPP A B U γ a b c x₀ p_init n -
-        γ n • U n (B (tsengEPP A B U γ a b c x₀ p_init n) + c n) := rfl
+        γ n • U n (B (tsengEPP A B U γ a b c x₀ p_init n) + c n) := by rfl
 
 /-- Pointwise formula for `tsengEPQ`. -/
 @[simp, grind =] theorem tsengEPQ_apply (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) (n : ℕ) :
     tsengEPQ A B U γ a b c x₀ p_init n =
       tsengEPP A B U γ a b c x₀ p_init n -
-        γ n • U n (B (tsengEPP A B U γ a b c x₀ p_init n) + c n) := rfl
+        γ n • U n (B (tsengEPP A B U γ a b c x₀ p_init n) + c n) := by rfl
 
 /-- Initial value `tsengEPX ... 0 = x₀`. -/
 @[simp, grind =] theorem tsengEPX_zero (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) :
-    tsengEPX A B U γ a b c x₀ p_init 0 = x₀ := rfl
+    tsengEPX A B U γ a b c x₀ p_init 0 = x₀ := by rfl
 
 /-- Initial lagged iterate `tsengEPPPrev ... 0 = p_init`. -/
 @[simp, grind =] theorem tsengEPPPrev_zero (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) :
-    tsengEPPPrev A B U γ a b c x₀ p_init 0 = p_init := rfl
+    tsengEPPPrev A B U γ a b c x₀ p_init 0 = p_init := by rfl
 
 /-- Lagged iterate shift `tsengEPPPrev ... (n + 1) = tsengEPP ... n`. -/
 @[simp, grind =] theorem tsengEPPPrev_succ (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) (n : ℕ) :
-    tsengEPPPrev A B U γ a b c x₀ p_init (n + 1) = tsengEPP A B U γ a b c x₀ p_init n := rfl
+    tsengEPPPrev A B U γ a b c x₀ p_init (n + 1) = tsengEPP A B U γ a b c x₀ p_init n := by rfl
 
 /-- Step equation $x_{n+1} = x_n - y_n + q_n$ for `tsengEPX`. -/
 @[simp, grind =] theorem tsengEPX_succ (A : H → Set H) (B : H → H) (U : ℕ → H →L[ℝ] H)
     (γ : ℕ → ℝ) (a b c : ℕ → H) (x₀ p_init : H) (n : ℕ) :
     tsengEPX A B U γ a b c x₀ p_init (n + 1) =
       tsengEPX A B U γ a b c x₀ p_init n - tsengEPY A B U γ a b c x₀ p_init n +
-        tsengEPQ A B U γ a b c x₀ p_init n := rfl
+        tsengEPQ A B U γ a b c x₀ p_init n := by rfl
 
 /-- Expanded update formula
 $x_{n+1} = p_n + \gamma_n U_n ((B(p_{n-1}) + a_n) - (B(p_n) + c_n))$. -/
@@ -1331,11 +1331,11 @@ noncomputable def tsengSkewRot (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace
 /-- Definitional unfolding of `tsengSkewRot`. -/
 theorem tsengSkewRot_def :
     tsengSkewRot = fun x : EuclideanSpace ℝ (Fin 2) ↦
-      WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then -x 1 else x 0 := rfl
+      WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then -x 1 else x 0 := by rfl
 
 /-- Coordinate evaluation of `tsengSkewRot`. -/
 @[simp, grind =] theorem tsengSkewRot_apply (x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
-    tsengSkewRot x i = if i = 0 then -x 1 else x 0 := rfl
+    tsengSkewRot x i = if i = 0 then -x 1 else x 0 := by rfl
 
 /-- Non-degenerate intended-domain witness instantiating `tsengEP_convergence` end-to-end on
 `EuclideanSpace ℝ (Fin 2)` with:

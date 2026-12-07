@@ -1,5 +1,7 @@
 # On the Outcome Map of MVP Parking Functions: Permutations Avoiding 321 and 3412, and Motzkin Paths
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2207.13041` (publication date `2022-07-26`, *Enumerative
 Combinatorics and Applications* 3:2 (2023), Article #S2R11) in `namespace Papers.arxiv_2207_13041`.
 
@@ -81,7 +83,7 @@ subscript and tail-notation typo in Corollary 4.3 that is repaired to match the 
 - **Title**: *On the Outcome Map of MVP Parking Functions: Permutations Avoiding 321 and 3412, and Motzkin Paths*
 - **Author(s)**: Pamela E. Harris, Brian M. Kamau, J. Carlos Martínez Mori, Roger Tian
 - **Copyright**: Copyright © 2022 Pamela E. Harris, Brian M. Kamau, J. Carlos Martínez Mori, Roger Tian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.13041 (`arXiv:2207.13041`); DOI: https://doi.org/10.54550/ECA2023V3S2R11; Enumerative Combinatorics and Applications 3:2 (2023) Article #S2R11
+- **Source**: https://arxiv.org/abs/2207.13041 (`arXiv:2207.13041v2`); DOI: https://doi.org/10.54550/ECA2023V3S2R11; Enumerative Combinatorics and Applications 3:2 (2023) Article #S2R11
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

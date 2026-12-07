@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 This module formalizes Section III-B, Section III-C, Algorithm 1, Lemma 1, and Appendix A of
 *Hierarchical Beam Training for Extremely Large-Scale MIMO: From Far-Field to Near-Field*
-(`arXiv:2212.14705v1`), establishing the unit-phase operator, coordinatewise amplitude projection,
+(`arXiv:2212.14705v2`), establishing the unit-phase operator, coordinatewise amplitude projection,
 codeword normalization, Algorithm 1 iteration dynamics, least-squares orthogonal projection
 Pythagoras identity, far-field DFT submatrix energy lower bound, the repaired non-strict Lemma 1
 and sharpness characterization, the unitary convergence chain, and an explicit overcomplete

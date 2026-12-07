@@ -1,5 +1,7 @@
 # Online and Semi-Online Scheduling on Two Hierarchical Machines with a Common Due Date to Maximize the Total Early Work
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Online and semi-online scheduling on two hierarchical machines with a common due date to maximize the total early work* (`arXiv:2209.08704v1`).
 
 ## Source & Attribution

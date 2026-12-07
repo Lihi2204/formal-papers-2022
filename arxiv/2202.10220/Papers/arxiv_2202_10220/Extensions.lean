@@ -17,12 +17,14 @@ public import Papers.arxiv_2202_10220.WeakSolutions
 # Further Extensions: Robin/Mixed Boundary Conditions, Multiterm, and Variable-Order Equations
 
 This module formalizes Section 4 of Natalia Kopteva, *Maximum principle for time-fractional
-parabolic equations with a reaction coefficient of arbitrary sign* (`arXiv:2202.10220v1`):
+parabolic equations with a reaction coefficient of arbitrary sign* (`arXiv:2202.10220v2`):
 
-1. **Section 4.1: Periodic, Neumann/Robin, and Mixed Boundary Conditions (`main.tex:709-741`)**:
+1. **Section 4.1: Neumann and Robin Boundary Conditions (`main.tex:709-738`)**:
    the weak maximum principle `robin_weak_maximum_principle` extending Theorem 3.1 to
-   Neumann, Robin, and mixed boundary conditions using the modified Lemma 3.2 bound
-   `weakEllipticPairing_posPartAbove_add_robin_boundary_ge` from `WeakTruncation.lean`.
+   Neumann and Robin boundary conditions using the modified Lemma 3.2 bound
+   `weakEllipticPairing_posPartAbove_add_robin_boundary_ge` from `WeakTruncation.lean`
+   (see `BoundaryAndVariableOrder.lean` for mixed Dirichlet--Robin and periodic boundary
+   conditions).
 2. **Section 4.2: Multiterm Time-Fractional Parabolic Problem (Equation (4.1),
    `main.tex:743-763`)**:
    - the multiterm Caputo operator `multitermCaputoDeriv` ($\sum_{i=1}^\ell q_i(t) D_t^{\alpha_i}$)
@@ -38,8 +40,8 @@ parabolic equations with a reaction coefficient of arbitrary sign* (`arXiv:2202.
    - the multiterm versions of Theorem 2.3 (`multiterm_strong_maximum_principle` and
      `multiterm_strong_maximum_principle_with_first_order`) and Theorem 3.1
      (`multiterm_weak_maximum_principle`),
-   - the errata witnesses `multiterm_alpha_lt_zero_vacuous` and
-     `multiterm_alpha_lt_one_nonvacuous` for the typographical condition $\alpha_1 < 0$ vs.
+   - the discrepancy witnesses `multiterm_alpha_lt_zero_vacuous` and
+     `multiterm_alpha_lt_one_nonvacuous` for the condition $\alpha_1 < 0$ vs.
      $\alpha_1 < 1$ on `main.tex:760`.
 3. **Section 4.3: Variable-Order Time-Fractional Parabolic Equations (`main.tex:766-794`)**:
    - the Zheng--Wang variable-order drift-Caputo operator `variableOrderDriftCaputo`
@@ -49,12 +51,13 @@ parabolic equations with a reaction coefficient of arbitrary sign* (`arXiv:2202.
    - the variable-order multiterm Caputo operator `variableOrderMultitermCaputo`
      ($\sum_{i=1}^\ell q_i(t) D_t^{\alpha_i(t)} v$), its Lemma 2.1 extension
      `not_isMaxOn_expRescale_of_variableOrderMultitermCaputo_sub_mul_nonpos`, and the strong
-     maximum principle `variableOrder_multiterm_strong_maximum_principle`.
+     maximum principle `variableOrder_multiterm_strong_maximum_principle` (with weak-solution and
+     $\alpha_1(t) = 1$ extensions in `BoundaryAndVariableOrder.lean`).
 
 ## Main declarations
 
 * `Papers.arxiv_2202_10220.robin_weak_maximum_principle`: Section 4.1 weak maximum principle for
-  Neumann/Robin and mixed boundary conditions.
+  Neumann and Robin boundary conditions.
 * `Papers.arxiv_2202_10220.multitermCaputoDeriv`: $\sum_{i=1}^\ell q_i(t) D_t^{\alpha_i} v(t)$.
 * `Papers.arxiv_2202_10220.singleOrFracTimeDeriv`: $\partial_t v(t)$ if $\alpha = 1$, else
   $D_t^\alpha v(t)$.
@@ -72,7 +75,7 @@ parabolic equations with a reaction coefficient of arbitrary sign* (`arXiv:2202.
   Theorem 2.3 allowing $\alpha_1 = 1$.
 * `Papers.arxiv_2202_10220.multiterm_weak_maximum_principle`: multiterm Theorem 3.1 for
   $0 < \alpha_i < 1$.
-* `Papers.arxiv_2202_10220.multiterm_alpha_lt_zero_vacuous`: errata witness for `main.tex:760`.
+* `Papers.arxiv_2202_10220.multiterm_alpha_lt_zero_vacuous`: vacuity witness for `main.tex:760`.
 * `Papers.arxiv_2202_10220.multiterm_alpha_lt_one_nonvacuous`: non-vacuity witness for
   $0 < \alpha_i < 1$.
 * `Papers.arxiv_2202_10220.variableOrderDriftCaputo`:
@@ -411,7 +414,7 @@ theorem not_isMaxOn_expRescale_of_multitermGeneralTimeDeriv_sub_mul_nonpos {ℓ 
 
 /-- Core strong-solution maximum principle engine on $\bar\Omega \times [0, T]$ for any time
 operator $D_t$ satisfying a single-point rescaled maximum principle with parameter $\mu$. -/
-private theorem strong_maximum_principle_core {d : ℕ}
+theorem strong_maximum_principle_core {d : ℕ}
     {Omega : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ_bdd : Bornology.IsBounded (Omega : Set (EuclideanSpace ℝ (Fin d))))
     {T lam μ : ℝ}
@@ -593,7 +596,7 @@ theorem multiterm_strong_maximum_principle_with_first_order {d ℓ : ℕ}
       (hu_time xStar hx_in) (hu_diff_t xStar hx_in tStar ht_Ioc)
       (hu_init xStar hx_in) hcap_sub
 
-/-- **Errata Witness (`main.tex:760`)**: under the paper's standing
+/-- **Discrepancy Witness (`main.tex:760`)**: under the paper's standing
 Section 4.2 order condition $0 < \alpha_i \le 1$ (`main.tex:752`), the literal typographical
 condition $\alpha_1 < 0$ on line 760 is unsatisfiable (`¬ (α i₀ < 0)`). -/
 theorem multiterm_alpha_lt_zero_vacuous {ℓ : ℕ}
@@ -655,17 +658,6 @@ private lemma isCoboundedUnder_le_ae_of_memLp_top' {α : Type*} [MeasurableSpace
   obtain ⟨B, _, hB⟩ := exists_ae_abs_le_of_memLp_top' hf
   exact Filter.isCoboundedUnder_le_of_eventually_le (ae ν) (x := -B)
     (hB.mono fun _ hx ↦ neg_le_of_abs_le hx)
-
-private lemma essSup_nonpos_of_ae_nonpos' {α : Type*} [MeasurableSpace α]
-    (ν : Measure α) {f : α → ℝ} (hf : ∀ᵐ x ∂ν, f x ≤ 0) :
-    essSup f ν ≤ 0 := by
-  rw [essSup_eq_sInf]
-  have h0 : (0 : ℝ) ∈ {a : ℝ | ν {x | a < f x} = 0} := by
-    change ν {x | 0 < f x} = 0
-    simpa only [not_le] using ae_iff.mp hf
-  by_cases hbdd : BddBelow {a : ℝ | ν {x | a < f x} = 0}
-  · exact csInf_le hbdd h0
-  · rw [Real.sInf_of_not_bddBelow hbdd]
 
 private lemma ae_abs_value_exp_smul_sub_le' {d : ℕ}
     {mu : Measure (EuclideanSpace ℝ (Fin d))} [mu.IsAddHaarMeasure]
@@ -776,29 +768,20 @@ private lemma continuousOn_essSup_value_exp_smul' {d : ℕ}
   exact (((Real.continuous_exp.comp
     (continuous_const.mul continuous_id)).continuousOn).mul hcont_u).congr hess_smul
 
-private lemma tendsto_finset_sum_nhds {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
-    {a : Filter ℝ} {g : ι → ℝ} (h : ∀ i ∈ s, Tendsto (f i) a (𝓝 (g i))) :
-    Tendsto (fun x ↦ ∑ i ∈ s, f i x) a (𝓝 (∑ i ∈ s, g i)) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [tendsto_const_nhds]
-  | insert j s hj ih =>
-    simp only [Finset.sum_insert hj]
-    exact (h j (Finset.mem_insert_self j s)).add
-      (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
-
-/-- Core weak-solution maximum principle engine unifying the Section 4.1 Neumann/Robin extension
-and the Section 4.2 multiterm extension of Theorem 3.1 (`main.tex:618-701, 709-763`). -/
-private theorem weak_maximum_principle_core {d ℓ : ℕ}
+/-- Core weak-solution maximum principle engine unifying the Section 4.1 boundary extensions,
+Section 4.2 multiterm extension, and Section 4.3 variable-order multiterm extension of
+Theorem 3.1 (`main.tex:618-701, 709-793`). -/
+theorem variableOrder_weak_maximum_principle_core {d ℓ : ℕ}
     {mu : Measure (EuclideanSpace ℝ (Fin d))} [mu.IsAddHaarMeasure]
     {Omega : Opens (EuclideanSpace ℝ (Fin d))}
     [IsFiniteMeasure (mu.restrict Omega)]
-    {α : Fin ℓ → ℝ} {q : Fin ℓ → ℝ → ℝ} {C_L T lam μ : ℝ}
-    (hα0 : ∀ i : Fin ℓ, 0 < α i) (hα1 : ∀ i : Fin ℓ, α i < 1)
+    {α : Fin ℓ → ℝ → ℝ} {q : Fin ℓ → ℝ → ℝ} {C_L T lam μ : ℝ}
+    (hα0 : ∀ t ∈ Ioc 0 T, ∀ i : Fin ℓ, 0 < α i t)
+    (hα1 : ∀ t ∈ Ioc 0 T, ∀ i : Fin ℓ, α i t < 1)
     (hT : 0 < T) (hμ : 0 ≤ μ)
     (hq_nonneg : ∀ t ∈ Ioc 0 T, ∀ i : Fin ℓ, 0 ≤ q i t)
     (hq_pos : ∀ t ∈ Ioc 0 T, 0 < ∑ i : Fin ℓ, q i t)
-    (hlamμ : ∀ t ∈ Ioc 0 T, lam ≤ ∑ i : Fin ℓ, q i t * μ ^ (α i))
+    (hlamμ : ∀ t ∈ Ioc 0 T, lam ≤ ∑ i : Fin ℓ, q i t * μ ^ (α i t))
     {u : ℝ → W1p mu Omega 2}
     (hu_init : ∀ᵐ x ∂mu.restrict Omega, W1p.value (u 0) x ≤ 0)
     (hu_memLp : ∀ t ∈ Icc 0 T, MemLp (W1p.value (u t)) ⊤ (mu.restrict Omega))
@@ -812,15 +795,15 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
       let uHat₀ := Real.exp (-μ * t₀) • u t₀
       let χ := normalizedPosPartAbove hM' uHat₀
       (∀ᵐ x ∂mu.restrict Omega, W1p.value uHat₀ x ≤ M) →
-      (∀ i : Fin ℓ, IsCaputoAdmissible (α i) T (spatialPairing u χ)) ∧
-      multitermCaputoDeriv α q (spatialPairing u χ) t₀ - lam * spatialPairing u χ t₀ ≤
-        Real.exp (μ * t₀) * ε * C_L) :
+      (∀ i : Fin ℓ, IsCaputoAdmissible (α i t₀) T (spatialPairing u χ)) ∧
+      (∑ i : Fin ℓ, q i t₀ * caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀) -
+        lam * spatialPairing u χ t₀ ≤ Real.exp (μ * t₀) * ε * C_L) :
     ∀ t ∈ Icc 0 T,
       (∀ᵐ x ∂mu.restrict Omega, W1p.value (u t) x ≤ 0) ∧
       essSup (W1p.value (u t)) (mu.restrict Omega) ≤ 0 := by
   intro t ht
   suffices hae_nonpos : ∀ᵐ x ∂mu.restrict Omega, W1p.value (u t) x ≤ 0 by
-    exact ⟨hae_nonpos, essSup_nonpos_of_ae_nonpos' (mu.restrict Omega) hae_nonpos⟩
+    exact ⟨hae_nonpos, essSup_nonpos_of_ae_nonpos (mu.restrict Omega) hae_nonpos⟩
   let ν := mu.restrict Omega
   by_cases hν_zero : ν = 0
   · simp [ν, hν_zero]
@@ -831,7 +814,7 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
       continuousOn_essSup_value_exp_smul' hν_ne μ hu_memLp hu_cont
     have hS0 : S 0 ≤ 0 := by
       dsimp [S, uHat]
-      refine essSup_nonpos_of_ae_nonpos' ν ?_
+      refine essSup_nonpos_of_ae_nonpos ν ?_
       filter_upwards [W1p.value_smul_ae (Real.exp (-μ * 0)) (u 0), hu_init] with x hsmul h0
       rw [hsmul, Pi.smul_apply, smul_eq_mul, mul_zero, Real.exp_zero, one_mul]
       exact h0
@@ -862,8 +845,9 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
         have hest : ∀ ε ∈ Ioo 0 δ₀,
             ∑ i : Fin ℓ,
               q i t₀ *
-                ((luchkoOmega (α i) μ t₀ * (M - ε) - ε ^ (1 - α i) -
-                  C₀ * (α i / (1 - α i)) * ε ^ (1 - α i)) / Real.Gamma (1 - α i)) ≤
+                ((luchkoOmega (α i t₀) μ t₀ * (M - ε) - ε ^ (1 - α i t₀) -
+                  C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀)) /
+                  Real.Gamma (1 - α i t₀)) ≤
               ε * C_L := by
           intro ε hε
           have hε0 : 0 < ε := hε.1
@@ -905,18 +889,22 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
             linarith [neg_le_of_abs_le habs]
           have hterm_le : ∀ i : Fin ℓ,
               q i t₀ *
-                ((luchkoOmega (α i) μ t₀ * (M - ε) - ε ^ (1 - α i) -
-                  C₀ * (α i / (1 - α i)) * ε ^ (1 - α i)) / Real.Gamma (1 - α i)) +
-              (q i t₀ * μ ^ (α i)) * expRescale μ (spatialPairing u χ) t₀ ≤
-              q i t₀ * (Real.exp (-μ * t₀) * caputoTimeDeriv (α i) (spatialPairing u χ) t₀) :=
+                ((luchkoOmega (α i t₀) μ t₀ * (M - ε) - ε ^ (1 - α i t₀) -
+                  C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀)) /
+                  Real.Gamma (1 - α i t₀)) +
+              (q i t₀ * μ ^ (α i t₀)) * expRescale μ (spatialPairing u χ) t₀ ≤
+              q i t₀ *
+                (Real.exp (-μ * t₀) * caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀) :=
             fun i ↦ by
-              have hG : 0 < Real.Gamma (1 - α i) := Real.Gamma_pos_of_pos (by linarith [hα1 i])
-              let R := caputoTimeDeriv (α i) (spatialPairing u χ) t₀ -
-                μ ^ (α i) * spatialPairing u χ t₀
+              have hα0i := hα0 t₀ ht₀_Ioc i
+              have hα1i := hα1 t₀ ht₀_Ioc i
+              have hG : 0 < Real.Gamma (1 - α i t₀) := Real.Gamma_pos_of_pos (by linarith)
+              let R := caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ -
+                μ ^ (α i t₀) * spatialPairing u χ t₀
               let C_eff := Real.exp (-μ * t₀) * ε⁻¹ * R
               have hsub_eff :
-                  caputoTimeDeriv (α i) (spatialPairing u χ) t₀ -
-                    μ ^ (α i) * spatialPairing u χ t₀ ≤
+                  caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ -
+                    μ ^ (α i t₀) * spatialPairing u χ t₀ ≤
                   Real.exp (μ * t₀) * ε * C_eff := by
                 have hexp : Real.exp (μ * t₀) * Real.exp (-μ * t₀) = 1 := by
                   rw [← Real.exp_add, show μ * t₀ + -μ * t₀ = 0 by ring, Real.exp_zero]
@@ -927,46 +915,49 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
                     _ = R := by rw [hexp, mul_inv_cancel₀ hε0.ne', one_mul, one_mul]
                 rw [hEq]
               have hest_i := perturbed_luchkoOmega_estimate
-                (hα0 i) (hα1 i) hμ le_rfl hC₀ (hv_adm i) hv0 ht₀_Ioc hε0 hεt hM'
+                hα0i hα1i hμ le_rfl hC₀ (hv_adm i) hv0 ht₀_Ioc hε0 hεt hM'
                 hsub_eff hvt₀ hfar hnear
               have hRHS_i :
-                  Real.Gamma (1 - α i) * ε * C_eff =
-                    Real.Gamma (1 - α i) *
-                      (Real.exp (-μ * t₀) * caputoTimeDeriv (α i) (spatialPairing u χ) t₀ -
-                        μ ^ (α i) * expRescale μ (spatialPairing u χ) t₀) := by
+                  Real.Gamma (1 - α i t₀) * ε * C_eff =
+                    Real.Gamma (1 - α i t₀) *
+                      (Real.exp (-μ * t₀) * caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ -
+                        μ ^ (α i t₀) * expRescale μ (spatialPairing u χ) t₀) := by
                 dsimp [C_eff, R]
                 rw [expRescale_apply]
                 have hε_c : ε * (Real.exp (-μ * t₀) * ε⁻¹) = Real.exp (-μ * t₀) := by
                   calc ε * (Real.exp (-μ * t₀) * ε⁻¹) = (ε * ε⁻¹) * Real.exp (-μ * t₀) := by ring
                     _ = Real.exp (-μ * t₀) := by rw [mul_inv_cancel₀ hε0.ne', one_mul]
-                calc Real.Gamma (1 - α i) * ε *
+                calc Real.Gamma (1 - α i t₀) * ε *
                       (Real.exp (-μ * t₀) * ε⁻¹ *
-                        (caputoTimeDeriv (α i) (spatialPairing u χ) t₀ -
-                          μ ^ (α i) * spatialPairing u χ t₀))
-                    = Real.Gamma (1 - α i) * (ε * (Real.exp (-μ * t₀) * ε⁻¹)) *
-                        (caputoTimeDeriv (α i) (spatialPairing u χ) t₀ -
-                          μ ^ (α i) * spatialPairing u χ t₀) := by ring
-                  _ = Real.Gamma (1 - α i) * Real.exp (-μ * t₀) *
-                        (caputoTimeDeriv (α i) (spatialPairing u χ) t₀ -
-                          μ ^ (α i) * spatialPairing u χ t₀) := by rw [hε_c]
-                  _ = Real.Gamma (1 - α i) *
-                        (Real.exp (-μ * t₀) * caputoTimeDeriv (α i) (spatialPairing u χ) t₀ -
-                          μ ^ (α i) * (Real.exp (-μ * t₀) * spatialPairing u χ t₀)) := by ring
+                        (caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ -
+                          μ ^ (α i t₀) * spatialPairing u χ t₀))
+                    = Real.Gamma (1 - α i t₀) * (ε * (Real.exp (-μ * t₀) * ε⁻¹)) *
+                        (caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ -
+                          μ ^ (α i t₀) * spatialPairing u χ t₀) := by ring
+                  _ = Real.Gamma (1 - α i t₀) * Real.exp (-μ * t₀) *
+                        (caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ -
+                          μ ^ (α i t₀) * spatialPairing u χ t₀) := by rw [hε_c]
+                  _ = Real.Gamma (1 - α i t₀) *
+                        (Real.exp (-μ * t₀) * caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ -
+                          μ ^ (α i t₀) *
+                            (Real.exp (-μ * t₀) * spatialPairing u χ t₀)) := by ring
               rw [hRHS_i] at hest_i
               have hdiv_i :
-                  (luchkoOmega (α i) μ t₀ * (M - ε) - ε ^ (1 - α i) -
-                    C₀ * (α i / (1 - α i)) * ε ^ (1 - α i)) / Real.Gamma (1 - α i) +
-                  μ ^ (α i) * expRescale μ (spatialPairing u χ) t₀ ≤
-                  Real.exp (-μ * t₀) * caputoTimeDeriv (α i) (spatialPairing u χ) t₀ := by
+                  (luchkoOmega (α i t₀) μ t₀ * (M - ε) - ε ^ (1 - α i t₀) -
+                    C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀)) /
+                      Real.Gamma (1 - α i t₀) +
+                  μ ^ (α i t₀) * expRescale μ (spatialPairing u χ) t₀ ≤
+                  Real.exp (-μ * t₀) * caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ := by
                 have h1 :
-                    (luchkoOmega (α i) μ t₀ * (M - ε) - ε ^ (1 - α i) -
-                      C₀ * (α i / (1 - α i)) * ε ^ (1 - α i)) / Real.Gamma (1 - α i) +
-                    μ ^ (α i) * expRescale μ (spatialPairing u χ) t₀ =
-                    (luchkoOmega (α i) μ t₀ * (M - ε) - ε ^ (1 - α i) -
-                      C₀ * (α i / (1 - α i)) * ε ^ (1 - α i) +
-                      Real.Gamma (1 - α i) *
-                        (μ ^ (α i) * expRescale μ (spatialPairing u χ) t₀)) /
-                      Real.Gamma (1 - α i) := by
+                    (luchkoOmega (α i t₀) μ t₀ * (M - ε) - ε ^ (1 - α i t₀) -
+                      C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀)) /
+                        Real.Gamma (1 - α i t₀) +
+                    μ ^ (α i t₀) * expRescale μ (spatialPairing u χ) t₀ =
+                    (luchkoOmega (α i t₀) μ t₀ * (M - ε) - ε ^ (1 - α i t₀) -
+                      C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀) +
+                      Real.Gamma (1 - α i t₀) *
+                        (μ ^ (α i t₀) * expRescale μ (spatialPairing u χ) t₀)) /
+                      Real.Gamma (1 - α i t₀) := by
                   field_simp [hG.ne']
                 rw [h1, div_le_iff₀ hG]
                 linarith
@@ -976,13 +967,15 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
           rw [Finset.sum_add_distrib, ← Finset.sum_mul] at hsum_le
           have hRHS :
               ∑ i : Fin ℓ,
-                q i t₀ * (Real.exp (-μ * t₀) * caputoTimeDeriv (α i) (spatialPairing u χ) t₀) =
-              Real.exp (-μ * t₀) * multitermCaputoDeriv α q (spatialPairing u χ) t₀ := by
-            rw [multitermCaputoDeriv_def, Finset.mul_sum]
+                q i t₀ * (Real.exp (-μ * t₀) * caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀) =
+              Real.exp (-μ * t₀) *
+                ∑ i : Fin ℓ, q i t₀ * caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀ := by
+            rw [Finset.mul_sum]
             refine Finset.sum_congr rfl fun i _ ↦ by ring
           rw [hRHS] at hsum_le
           have hsub_exp :
-              Real.exp (-μ * t₀) * multitermCaputoDeriv α q (spatialPairing u χ) t₀ -
+              Real.exp (-μ * t₀) *
+                  (∑ i : Fin ℓ, q i t₀ * caputoTimeDeriv (α i t₀) (spatialPairing u χ) t₀) -
                 lam * expRescale μ (spatialPairing u χ) t₀ ≤ ε * C_L := by
             have h1 := mul_le_mul_of_nonneg_left hmulti_le (Real.exp_pos (-μ * t₀)).le
             have hexp_cancel :
@@ -1001,33 +994,35 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
               (fun ε : ℝ ↦
                 ∑ i : Fin ℓ,
                   q i t₀ *
-                    ((luchkoOmega (α i) μ t₀ * (M - ε) - ε ^ (1 - α i) -
-                      C₀ * (α i / (1 - α i)) * ε ^ (1 - α i)) / Real.Gamma (1 - α i)))
+                    ((luchkoOmega (α i t₀) μ t₀ * (M - ε) - ε ^ (1 - α i t₀) -
+                      C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀)) /
+                      Real.Gamma (1 - α i t₀)))
               (𝓝[>] 0)
               (𝓝 (∑ i : Fin ℓ,
-                q i t₀ * ((luchkoOmega (α i) μ t₀ * M) / Real.Gamma (1 - α i)))) := by
-          refine tendsto_finset_sum_nhds Finset.univ fun i _ ↦ ?_
-          have h1α : 0 < 1 - α i := by linarith [hα1 i]
-          have hrpow_lim : Tendsto (fun ε : ℝ ↦ ε ^ (1 - α i)) (𝓝[>] 0) (𝓝 0) := by
-            have hc : ContinuousAt (fun ε : ℝ ↦ ε ^ (1 - α i)) 0 :=
+                q i t₀ * ((luchkoOmega (α i t₀) μ t₀ * M) / Real.Gamma (1 - α i t₀)))) := by
+          refine tendsto_finsetSum Finset.univ fun i _ ↦ ?_
+          have h1α : 0 < 1 - α i t₀ := by linarith [hα1 t₀ ht₀_Ioc i]
+          have hrpow_lim : Tendsto (fun ε : ℝ ↦ ε ^ (1 - α i t₀)) (𝓝[>] 0) (𝓝 0) := by
+            have hc : ContinuousAt (fun ε : ℝ ↦ ε ^ (1 - α i t₀)) 0 :=
               continuousAt_id.rpow_const (Or.inr h1α.le)
             simpa [Real.zero_rpow h1α.ne'] using hc.continuousWithinAt.tendsto
           have hid_lim : Tendsto (fun ε : ℝ ↦ ε) (𝓝[>] 0) (𝓝 0) :=
             continuous_id.continuousWithinAt
-          have h1 : Tendsto (fun ε : ℝ ↦ luchkoOmega (α i) μ t₀ * (M - ε)) (𝓝[>] 0)
-              (𝓝 (luchkoOmega (α i) μ t₀ * (M - 0))) :=
+          have h1 : Tendsto (fun ε : ℝ ↦ luchkoOmega (α i t₀) μ t₀ * (M - ε)) (𝓝[>] 0)
+              (𝓝 (luchkoOmega (α i t₀) μ t₀ * (M - 0))) :=
             tendsto_const_nhds.mul (tendsto_const_nhds.sub hid_lim)
-          have h2 : Tendsto (fun ε : ℝ ↦ C₀ * (α i / (1 - α i)) * ε ^ (1 - α i)) (𝓝[>] 0)
-              (𝓝 (C₀ * (α i / (1 - α i)) * 0)) :=
+          have h2 :
+              Tendsto (fun ε : ℝ ↦ C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀))
+                (𝓝[>] 0) (𝓝 (C₀ * (α i t₀ / (1 - α i t₀)) * 0)) :=
             tendsto_const_nhds.mul hrpow_lim
           have hnum :
               Tendsto
                 (fun ε : ℝ ↦
-                  luchkoOmega (α i) μ t₀ * (M - ε) - ε ^ (1 - α i) -
-                    C₀ * (α i / (1 - α i)) * ε ^ (1 - α i))
-                (𝓝[>] 0) (𝓝 (luchkoOmega (α i) μ t₀ * M)) := by
+                  luchkoOmega (α i t₀) μ t₀ * (M - ε) - ε ^ (1 - α i t₀) -
+                    C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀))
+                (𝓝[>] 0) (𝓝 (luchkoOmega (α i t₀) μ t₀ * M)) := by
             simpa using (h1.sub hrpow_lim).sub h2
-          exact tendsto_const_nhds.mul (hnum.div_const (Real.Gamma (1 - α i)))
+          exact tendsto_const_nhds.mul (hnum.div_const (Real.Gamma (1 - α i t₀)))
         have hRHS_lim : Tendsto (fun ε : ℝ ↦ ε * C_L) (𝓝[>] 0) (𝓝 0) := by
           have hid_lim : Tendsto (fun ε : ℝ ↦ ε) (𝓝[>] 0) (𝓝 0) :=
             continuous_id.continuousWithinAt
@@ -1035,15 +1030,17 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
         have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
             ∑ i : Fin ℓ,
               q i t₀ *
-                ((luchkoOmega (α i) μ t₀ * (M - ε) - ε ^ (1 - α i) -
-                  C₀ * (α i / (1 - α i)) * ε ^ (1 - α i)) / Real.Gamma (1 - α i)) ≤
+                ((luchkoOmega (α i t₀) μ t₀ * (M - ε) - ε ^ (1 - α i t₀) -
+                  C₀ * (α i t₀ / (1 - α i t₀)) * ε ^ (1 - α i t₀)) /
+                  Real.Gamma (1 - α i t₀)) ≤
               ε * C_L := by
           filter_upwards [Ioo_mem_nhdsGT hδ₀] with ε hε
           exact hest ε hε
         have h_le_zero := le_of_tendsto_of_tendsto hLHS_lim hRHS_lim hev
         have h_factor :
-            ∑ i : Fin ℓ, q i t₀ * ((luchkoOmega (α i) μ t₀ * M) / Real.Gamma (1 - α i)) =
-              (∑ i : Fin ℓ, q i t₀ * (luchkoOmega (α i) μ t₀ / Real.Gamma (1 - α i))) * M := by
+            ∑ i : Fin ℓ, q i t₀ * ((luchkoOmega (α i t₀) μ t₀ * M) / Real.Gamma (1 - α i t₀)) =
+              (∑ i : Fin ℓ,
+                q i t₀ * (luchkoOmega (α i t₀) μ t₀ / Real.Gamma (1 - α i t₀))) * M := by
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun i _ ↦ by ring
         rw [h_factor] at h_le_zero
@@ -1056,14 +1053,14 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
           linarith [hq_pos t₀ ht₀_Ioc]
         obtain ⟨j, hj_mem, hj_pos⟩ := hex_pos
         have hω_pos :
-            0 < ∑ i : Fin ℓ, q i t₀ * (luchkoOmega (α i) μ t₀ / Real.Gamma (1 - α i)) := by
+            0 < ∑ i : Fin ℓ, q i t₀ * (luchkoOmega (α i t₀) μ t₀ / Real.Gamma (1 - α i t₀)) := by
           refine Finset.sum_pos' (fun i _ ↦ ?_) ⟨j, hj_mem, ?_⟩
           · exact mul_nonneg (hq_nonneg t₀ ht₀_Ioc i)
-              (div_nonneg (luchkoOmega_pos (hα0 i) hμ ht₀_pos).le
-                (Real.Gamma_pos_of_pos (by linarith [hα1 i])).le)
+              (div_nonneg (luchkoOmega_pos (hα0 t₀ ht₀_Ioc i) hμ ht₀_pos).le
+                (Real.Gamma_pos_of_pos (by linarith [hα1 t₀ ht₀_Ioc i])).le)
           · exact mul_pos hj_pos
-              (div_pos (luchkoOmega_pos (hα0 j) hμ ht₀_pos)
-                (Real.Gamma_pos_of_pos (by linarith [hα1 j])))
+              (div_pos (luchkoOmega_pos (hα0 t₀ ht₀_Ioc j) hμ ht₀_pos)
+                (Real.Gamma_pos_of_pos (by linarith [hα1 t₀ ht₀_Ioc j])))
         nlinarith
     have hSt : S t ≤ 0 := (ht₀_max ht).trans hM_nonpos
     have hmem_hat : MemLp (W1p.value (uHat t)) ⊤ ν :=
@@ -1077,7 +1074,7 @@ private theorem weak_maximum_principle_core {d ℓ : ℕ}
 
 /-- Normalized test-function form of the Section 4.1 modified Lemma 3.2 bound
 (`weakEllipticPairing_posPartAbove_add_robin_boundary_ge`). -/
-private lemma weakEllipticPairing_normalizedPosPartAbove_add_robin_boundary_ge {d : ℕ}
+theorem weakEllipticPairing_normalizedPosPartAbove_add_robin_boundary_ge {d : ℕ}
     {mu : Measure (EuclideanSpace ℝ (Fin d))} [mu.IsAddHaarMeasure]
     {Omega : Opens (EuclideanSpace ℝ (Fin d))}
     [IsFiniteMeasure (mu.restrict Omega)]
@@ -1134,14 +1131,15 @@ private lemma weakEllipticPairing_normalizedPosPartAbove_add_robin_boundary_ge {
       _ = (I⁻¹ * weakEllipticPairing a b t w χ₀ - I⁻¹ * ∫ x, Bw x * tr χ₀ x ∂mu_bdry) +
             I⁻¹ * ∫ x, (Bw x + g x * tr w x) * tr χ₀ x ∂mu_bdry := by ring
 
-/-- **Section 4.1 Weak Maximum Principle for Neumann, Robin, and Mixed Boundary Conditions**
-(`main.tex:709-741`): extending Theorem 3.1 when the Dirichlet
+/-- **Section 4.1 Weak Maximum Principle for Neumann and Robin Boundary Conditions**
+(`main.tex:709-738`): extending Theorem 3.1 when the Dirichlet
 condition $u \le 0$ on $\partial\Omega$ is replaced by the Robin/Neumann condition
 $\mathcal{B} u + g u \le 0$ on $\partial\Omega$ with weight $g \ge 0$, understood in the weak sense
 $\langle (D_t^\alpha + \mathcal{L}(t) + c(\cdot, t)) u(\cdot, t), \chi \rangle
 + \int_{\partial\Omega} (\mathcal{B} u + g u)\chi \le 0$ for all nonnegative $\chi \in H^1(\Omega)$,
 using the modified Lemma 3.2 bound `weakEllipticPairing_posPartAbove_add_robin_boundary_ge` from
-`WeakTruncation.lean`. -/
+`WeakTruncation.lean` (see `mixed_weak_maximum_principle` and `periodic_weak_maximum_principle`
+in `BoundaryAndVariableOrder.lean` for mixed Dirichlet--Robin and periodic boundary conditions). -/
 theorem robin_weak_maximum_principle {d : ℕ}
     {mu : Measure (EuclideanSpace ℝ (Fin d))} [mu.IsAddHaarMeasure]
     {Omega : Opens (EuclideanSpace ℝ (Fin d))}
@@ -1189,9 +1187,9 @@ theorem robin_weak_maximum_principle {d : ℕ}
   have hμ : 0 ≤ μ := Real.rpow_nonneg hlam (1 / α)
   have hμα : μ ^ α = lam := by
     dsimp [μ]; rw [← Real.rpow_mul hlam, one_div_mul_cancel hα0.ne', Real.rpow_one]
-  refine weak_maximum_principle_core (ℓ := 1) (α := fun _ ↦ α) (q := fun _ _ ↦ 1)
+  refine variableOrder_weak_maximum_principle_core (ℓ := 1) (α := fun _ _ ↦ α) (q := fun _ _ ↦ 1)
     (C_L := C_L) (lam := lam) (μ := μ)
-    (fun _ ↦ hα0) (fun _ ↦ hα1) hT hμ
+    (fun _ _ _ ↦ hα0) (fun _ _ _ ↦ hα1) hT hμ
     (fun _ _ _ ↦ zero_le_one) (fun _ _ ↦ by simp)
     (fun _ _ ↦ by simp [hμα]) hu_init hu_memLp hu_cont hu_lip ?_
   intro t₀ ht₀_Ioc M hM_pos ε hε0 hεM2 hM' w χ hw_le
@@ -1242,11 +1240,7 @@ theorem robin_weak_maximum_principle {d : ℕ}
     integral_reaction_mul_normalizedPosPartAbove_exp_smul_ge hM'
       (hc_int t₀ ht₀_Ioc χ) (hc_ge t₀ ht₀_Ioc)
   have hsub_t₀ := hsub t₀ ht₀_Ioc χ (value_normalizedPosPartAbove_nonneg_ae hM' w)
-  have hmulti_one :
-      multitermCaputoDeriv (fun _ : Fin 1 ↦ α) (fun _ _ ↦ 1) (spatialPairing u χ) t₀ =
-        caputoTimeDeriv α (spatialPairing u χ) t₀ := by
-    simp [multitermCaputoDeriv_def]
-  rw [hmulti_one]
+  simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton, one_mul]
   linarith
 
 /-- **Multiterm Theorem 3.1** (maximum principle for weak solutions of multiterm fractional
@@ -1302,8 +1296,9 @@ theorem multiterm_weak_maximum_principle {d ℓ : ℕ}
         (fun j _ ↦ Real.rpow_nonneg hbase_nonneg _) (Finset.mem_univ i)
     dsimp [μ]
     linarith
-  refine weak_maximum_principle_core (C_L := C_L) (lam := lam) (μ := μ)
-    hα0 hα1 hT hμ hq_nonneg
+  refine variableOrder_weak_maximum_principle_core (α := fun i _ ↦ α i)
+    (C_L := C_L) (lam := lam) (μ := μ)
+    (fun _ _ ↦ hα0) (fun _ _ ↦ hα1) hT hμ hq_nonneg
     (fun t ht ↦ hCq_pos.trans_le (hq_sum t ht))
     (fun t ht ↦ (multiterm_lambda_lt_sum_q_mul_rpow
       hα0 (hq_nonneg t ht) hCq_pos (hq_sum t ht) hlam hμ_gt).le)
@@ -1322,6 +1317,7 @@ theorem multiterm_weak_maximum_principle {d ℓ : ℕ}
   have hreact := integral_reaction_mul_normalizedPosPartAbove_exp_smul_ge
     hM' (hc_int t₀ ht₀_Ioc χ hχ_mem) (hc_ge t₀ ht₀_Ioc)
   have hsub_t₀ := hsub t₀ ht₀_Ioc χ hχ_mem hχ_nonneg
+  rw [multitermCaputoDeriv_def] at hsub_t₀
   linarith
 
 /-! ### 4. Variable-Order Time-Fractional Parabolic Equations (Section 4.3) -/

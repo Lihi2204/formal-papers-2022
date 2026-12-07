@@ -27,13 +27,13 @@ Section 6 of Umberto Martínez-Peñas, *Doubly and triply extended MSRD codes*
    `exists_tau_not_linearIndependent_of_nonzero_rows_cols`,
    `blockSumRankWeight_row0_add_smul_row1_le`, `blockSumRankWeight_row0_add_smul_row1_ge`,
    and `blockSumRankWeight_row0_add_smul_row1_lt_iff`.
-2. **Repaired Proposition 3 and unconditional impossibility**:
+2. **Repaired Proposition 10 and unconditional impossibility**:
    `isRankExtendedMSRD_rankDoublyExtendedCode_iff`,
    `isRankExtendedMSRD_rankDoublyExtendedCode_iff_of_det_ne_zero`,
    `not_isRankExtendedMSRD_rankDoublyExtendedCode_of_iUnion_eq_univ`, and the concrete finite-field
    counterexample `counterexample_literal_prop3` over $\mathbb{F}_2 \subset \mathbb{F}_8$ showing
    that the determinant condition $a_0 d_0 - b_0 c_0 \neq 0$ is necessary for the equivalence.
-3. **Lemma 2 (field reduction union criterion)**:
+3. **Lemma 11 (field reduction union criterion)**:
    `blockSubspace_fieldReduction_eq`, `mooreMSRDConditions_two_of_fieldReduction`,
    `pow_finrank_sub_one_dvd`, and `iUnion_blockSubspace_eq_univ_iff_fieldReduction`.
 -/
@@ -383,7 +383,7 @@ theorem blockSumRankWeight_row0_add_smul_row1_lt_iff [FiniteDimensional K L] {�
 
 end RankPairAndTwoRow
 
-/-! ### Part 2: Sharp Repaired Proposition 3, Unconditional Impossibility, and Counterexample -/
+/-! ### Part 2: Sharp Repaired Proposition 10, Unconditional Impossibility, and Counterexample -/
 
 section PropositionThree
 
@@ -421,7 +421,7 @@ private lemma linearIndependent_row_rankDoublyExtendedMatrix {ℓ μ r : ℕ} (a
   simpa [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using congrFun hf (Sum.inl p)
 
 /-- Sharp characterization of when `rankDoublyExtendedCode` is MSRD for the rank-extended sum-rank
-metric (`Proposition 3` repaired with the necessary invertibility condition
+metric (`Proposition 10` repaired with the necessary invertibility condition
 $a_0 d_0 - b_0 c_0 \neq 0$). -/
 theorem isRankExtendedMSRD_rankDoublyExtendedCode_iff [Finite L] {ℓ μ r : ℕ}
     (h2 : 2 ≤ ℓ * μ * r) {a : Fin ℓ → L} (ha_ne : ∀ i, a i ≠ 0)
@@ -455,8 +455,8 @@ theorem isRankExtendedMSRD_rankDoublyExtendedCode_iff [Finite L] {ℓ μ r : ℕ
         congrFun h0 col) s)
   have hmsrd_iff : IsRankExtendedMSRD K L ℓ μ r C ↔
       ∀ f : Fin 2 → L, f ≠ 0 → ℓ * μ * r + 1 ≤ rankExtWeight K L ℓ μ r (f ᵥ* G) := by
-    have hsing := (satisfiesSingletonBound_iff _).mp
-      (satisfiesSingletonBound_rankExtWeight K L ℓ μ r) C hC_ne
+    have hsing := (satisfiesLinearSingletonBound_iff _).mp
+      (satisfiesLinearSingletonBound_rankExtWeight K L ℓ μ r) C hC_ne
     rw [hdim_C, hcard_amb] at hsing
     rw [isRankExtendedMSRD_iff, attainsSingletonBound_iff, and_iff_right hC_ne, hdim_C, hcard_amb]
     constructor
@@ -590,7 +590,7 @@ theorem isRankExtendedMSRD_rankDoublyExtendedCode_iff [Finite L] {ℓ μ r : ℕ
           dsimp only [M] at hnot_lt
           omega
 
-/-- Direct repaired form of Proposition 3 under the determinant condition
+/-- Direct repaired form of Proposition 10 under the determinant condition
 $a_0 d_0 - b_0 c_0 \neq 0$. -/
 theorem isRankExtendedMSRD_rankDoublyExtendedCode_iff_of_det_ne_zero [Finite L] {μ r : ℕ}
     (h2 : 2 ≤ (Fintype.card K - 1) * μ * r)
@@ -606,7 +606,7 @@ theorem isRankExtendedMSRD_rankDoublyExtendedCode_iff_of_det_ne_zero [Finite L] 
   rw [isRankExtendedMSRD_rankDoublyExtendedCode_iff K L h2 ha_ne ha_norm hcond,
     and_iff_right hdet]
 
-/-- Unconditional second statement of Proposition 3: when $\bigcup_{u=1}^\mu \mathcal{H}_u = L$
+/-- Unconditional second statement of Proposition 10: when $\bigcup_{u=1}^\mu \mathcal{H}_u = L$
 and $\ell = q - 1$, `rankDoublyExtendedCode` is never MSRD for the rank-extended sum-rank metric,
 for all $a_0, b_0, c_0, d_0 \in L$. -/
 theorem not_isRankExtendedMSRD_rankDoublyExtendedCode_of_iUnion_eq_univ [Finite L] {μ r : ℕ}
@@ -706,11 +706,11 @@ private lemma irreducible_f8Poly : Irreducible f8Poly := by
       exact Polynomial.isUnit_C.mpr
         (Ne.isUnit fun hc ↦ hq0 (by rw [Polynomial.eq_C_of_natDegree_eq_zero hqz, hc, map_zero]))
 
-/-- Counterexample showing that the literal equivalence in Proposition 3 without
+/-- Counterexample showing that the literal equivalence in Proposition 10 without
 $a_0 d_0 - b_0 c_0 \neq 0$ fails: over $K = \mathbb{F}_2 \subset L = \mathbb{F}_2[\alpha]/
 (\alpha^3 + \alpha + 1)$ with $\mu = 1$, $r = 2$, $a_1 = 1$, $\mathcal{H}_0 = \langle 1, \alpha
 \rangle_{\mathbb{F}_2}$, and $(a_0, b_0, c_0, d_0) = (\alpha^2, 1, \alpha^3, \alpha)$, every
-literal hypothesis and the avoidance condition of Proposition 3 hold, yet the code is not MSRD. -/
+literal hypothesis and the avoidance condition of Proposition 10 hold, yet the code is not MSRD. -/
 theorem counterexample_literal_prop3 :
     ∃ (K L : Type) (_ : Field K) (_ : Field L) (_ : Algebra K L)
       (_ : Fintype K) (_ : Fintype L) (μ r : ℕ)
@@ -855,7 +855,7 @@ theorem counterexample_literal_prop3 :
 
 end CounterexampleProp3
 
-/-! ### Part 3: Lemma 2 -/
+/-! ### Part 3: Lemma 11 -/
 
 section FieldReduction
 
@@ -943,11 +943,10 @@ theorem pow_finrank_sub_one_dvd [Fintype K] :
     (Nat.one_le_pow (Module.finrank K M) (Fintype.card K) Fintype.card_pos),
     ← pow_mul, Module.finrank_mul_finrank K M L]
 
-/-- **Lemma 2**: in the field-reduction
-setting over $K \subseteq M \subseteq L$ with $\alpha$ a $K$-basis of $M$ and pairwise
-$M$-linearly independent nonzero multipliers $\gamma_1, \ldots, \gamma_\mu \in L^*$, the subspaces
-$\mathcal{H}_j = \gamma_j M$ cover $L$ if and only if
-$\mu = (q^m - 1) / (q^r - 1)$. -/
+/-- **Lemma 11** (`main.tex:471-473`): in the field-reduction setting over
+$K \subseteq M \subseteq L$ with $\alpha$ a $K$-basis of $M$ and pairwise $M$-linearly
+independent nonzero multipliers $\gamma_1, \ldots, \gamma_\mu \in L^*$, the subspaces
+$\mathcal{H}_j = \gamma_j M$ cover $L$ if and only if $\mu = (q^m - 1) / (q^r - 1)$. -/
 theorem iUnion_blockSubspace_eq_univ_iff_fieldReduction [Fintype K] [Finite M] [Finite L] {μ : ℕ}
     {α : Fin (Module.finrank K M) → M} (hα : LinearIndependent K α)
     {γ : Fin μ → L} (hγ_ne : ∀ j, γ j ≠ 0)

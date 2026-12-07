@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ildebrando Magnani, "Monte Carlo with Soft
-   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v1),
+   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v4),
    https://arxiv.org/abs/2206.05644. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 # Flat-Surface Scaling and Exact Detailed Balance
 
 Formalization of Section 3 (including Section 3.1) of Ildebrando Magnani's *Surface Augmented
-Sampler* (`arXiv:2206.05644v1`): linear constraint maps $q(x) = A^T x$, tangent and normal
+Sampler* (`arXiv:2206.05644v4`): linear constraint maps $q(x) = A^T x$, tangent and normal
 subspaces on flat constraints, multivariate positive-definite Gaussian integration and the
 normal-subspace normalizing constant $Z_\varepsilon = \sqrt{(2\pi)^m \varepsilon^{2m} / \det(A^T
 A)}$,
@@ -56,7 +56,7 @@ detailed balance with $100\%$ acceptance probability on flat constraint surfaces
 
 ## Source correspondence
 
-* `arXiv:2206.05644v1`, Section 3 and Section 3.1 (Equations (3.1)–(3.11)).
+* `arXiv:2206.05644v4`, Section 3 and Section 3.1 (Equations (3.1)–(3.11)).
 
 ## Formalization notes
 

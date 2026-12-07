@@ -1,11 +1,13 @@
 # Uniform Boundedness for the Optimal Controls of a Discontinuous, Non-Convex Bolza Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper:
 
 - **Authors**: Piernicola Bettiol, Carlo Mariconda
 - **Title**: *Uniform boundedness for the optimal controls of a discontinuous, non-convex Bolza problem*
 - **Preprint**: `arXiv:2201.06158v1` (https://arxiv.org/abs/2201.06158)
-- **Umbrella module**: `Papers/arxiv_2201_06158.lean` (`namespace Papers.arxiv_2201_06158`)
+- **Namespace**: `namespace Papers.arxiv_2201_06158` (concrete modules under `Papers/arxiv_2201_06158/`)
 
 ## Source & Attribution
 
@@ -15,7 +17,7 @@ Lean 4 formalization of the paper:
 - **Source**: https://arxiv.org/abs/2201.06158 (`arXiv:2201.06158v1`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -30,10 +32,13 @@ optimal-control definitions in `PaperLib/Optimization/Control/BolzaProblem.lean`
   (`OptimalControl.duBoisReymond_bolza`, `OptimalControl.duBoisReymond_bolza_of_finite`,
   relying on `RadialSubdiffExtension.lean`, `BolzaReparam.lean`, and
   `BolzaTimeVariation.lean`), the Section 4 uniform $L^\infty$ control bounds
-  (`uniform_boundedness_finite_explicit`, `uniform_boundedness_finite`,
+  (`uniform_boundedness_finite_explicit`, `uniform_boundedness_finite_explicit_literal`,
+  `uniform_boundedness_finite`, `uniform_boundedness_finite_literal`,
   `uniform_boundedness_extended`, `coro_uniform_boundedness_case1`,
-  `coro_uniform_boundedness_case2`), the Section 5 local Lipschitz regularity of the value function
-  (`locallyLipschitzOn_valueFunction`, `intended_domain_dim2_valueFunction_locallyLipschitz`), and
+  `coro_uniform_boundedness_case1_literal`, `coro_uniform_boundedness_case2`,
+  `coro_uniform_boundedness_case2_literal`), the Section 5 local Lipschitz regularity of the value function
+  (`locallyLipschitzOn_valueFunction`, `locallyLipschitzOn_valueFunction_literal`,
+  `intended_domain_dim2_valueFunction_locallyLipschitz`), and
   the counterexamples in `ErrataWitnesses.lean` and `ControlErrataWitnesses.lean`—is proved
   solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -77,8 +82,9 @@ self-contained counterexamples proved under standard Lean axioms, are documented
     (`IsBoundedOnWellInside`).
   - Constants $c_t(B)$ (`cParam`) and $\Phi(B)$ (`phiParam`), subgradient value sets
     (`highPValues`, `lowPValues`), and growth condition `(H_B^\delta(\chi))` (`ConditionHWitness`,
-    `ConditionH`, `ConditionHLiteralWitness`, `ConditionHLiteral`, plus monotonicity across
-    $\chi \in \{\infty, u, e\}$).
+    `ConditionH`, `ConditionHLiteralWitness`, `ConditionHLiteral`,
+    `conditionHWitness_iff_literal_of_finite`, `conditionH_iff_literal_of_finite`, plus
+    monotonicity across $\chi \in \{\infty, u, e\}$).
 - `Papers/arxiv_2201_06158/DomainGeometry.lean` (Section 3.3):
   - Properties of $\mathrm{dist}_\chi$, triangle and reverse-triangle inequalities
     (`distChiPair_euclid_triangle`, `distChiPair_control_triangle`, `distChi_le_add_distChiPair`,
@@ -101,7 +107,8 @@ self-contained counterexamples proved under standard Lean axioms, are documented
     supremum in `(H)` (`inf_lowPValues_ne_bot_of_conditionHWitness`, `inf_lowPValues_gt_bot`,
     `sup_highPValues_lt_top`), and Condition `(G)` implies `(H_B^\delta(\chi))`
     (`conditionH_gap_of_conditionG_for_rho`, `conditionH_of_conditionG_of_uniform_dist`,
-    `conditionH_of_conditionG_of_smallControl_finite`, `conditionH_of_conditionG_of_finite`).
+    `conditionH_of_conditionG_of_smallControl_finite`, `conditionH_of_conditionG_of_finite`,
+    `conditionH_of_conditionG_of_finite_any`, `conditionHLiteral_of_conditionG_of_finite`).
 - `Papers/arxiv_2201_06158/BoundedCost.lean` (Section 4):
   - Direct proofs of the uniform running-cost upper bounds across $(t, x) \in [t_0, \delta] \times
     \overline{B}_{\delta_*}^n(x_*)$ for global minimizers in Case 1 (calculus of variations) and
@@ -109,22 +116,28 @@ self-contained counterexamples proved under standard Lean axioms, are documented
     `integral_cost_uniform_bound_case1` and `integral_cost_uniform_bound_case2`.
 - `Papers/arxiv_2201_06158/UniformBoundedness.lean` (Section 4):
   - Uniform Grönwall state bound (`gronwall_state_bound`), Theorem 4.1 (`uniform_boundedness_finite`,
-    `uniform_boundedness_extended`, which generalizes the extended-real case without requiring
-    assumption `(a)`), Remark 4.2 (`uniform_boundedness_indicator_of_bounded`),
-    Remark 4.3 (`wellInside_control_of_open_ray_dim_one`, `wellInside_infty_of_admissible`,
+    `uniform_boundedness_finite_literal`, `uniform_boundedness_extended`, which generalizes the
+    extended-real case without requiring assumption `(a)`), Remark 4.2
+    (`uniform_boundedness_indicator_of_bounded`), Remark 4.3
+    (`wellInside_control_of_open_ray_dim_one`, `wellInside_infty_of_admissible`,
     `open_domLambda_implies_open_ray_and_wellInside_euclid`,
-    `wellInside_of_tendsto_top_at_boundary`), Remark 4.4 (`uniform_boundedness_finite_explicit`),
-    and Corollary 4.5 (`coro_uniform_boundedness_case1`, `coro_uniform_boundedness_case2`).
+    `wellInside_of_tendsto_top_at_boundary`), Remark 4.4 (`uniform_boundedness_finite_explicit`,
+    `uniform_boundedness_finite_explicit_literal`), and Corollary 4.5
+    (`coro_uniform_boundedness_case1`, `coro_uniform_boundedness_case1_literal`,
+    `coro_uniform_boundedness_case2`, `coro_uniform_boundedness_case2_literal`).
 - `Papers/arxiv_2201_06158/ValueFunction.lean` (Section 5):
   - Value function $V(t, x)$ (`valueFunction`, `valueFunction_lt_top_of_finite`,
     `valueFunction_ne_bot`), Corollary 5.1 local Lipschitz continuity on $[t_0, T) \times
-    \mathbb{R}^n$ (`locallyLipschitzOn_valueFunction`), and a non-autonomous two-dimensional joint
-    non-vacuity witness (`intended_domain_dim2_quadratic_bolza_hypotheses`,
+    \mathbb{R}^n$ (`locallyLipschitzOn_valueFunction`, `locallyLipschitzOn_valueFunction_literal`),
+    and a non-autonomous two-dimensional joint non-vacuity witness
+    (`intended_domain_dim2_quadratic_bolza_hypotheses`,
     `intended_domain_dim2_valueFunction_locallyLipschitz`).
 - `Papers/arxiv_2201_06158/ErrataWitnesses.lean` and
   `Papers/arxiv_2201_06158/ControlErrataWitnesses.lean`:
   - Compiling counterexample theorems on `EuclideanSpace ℝ (Fin n)` corresponding to each item in
-    [Formalization Notes](#formalization-notes).
+    [Formalization Notes](#formalization-notes) (including
+    `errata_uniform_boundedness_extended_requires_domainPropagation` for extended-valued
+    Theorem 4.1 without time-domain propagation).
 
 ## Formalization Notes
 
@@ -139,7 +152,7 @@ the main formalization.
 
 ---
 
-### 1. Section 2.2, Condition `(S)`
+### 1. Section 2.2, Condition `(S)` & Section 4, Extended-Valued Theorem 4.1
 
 - **Compiled statement**: Condition `(S)` bounds $|\Lambda(s_2, y, u) - \Lambda(s_1, y, u)|$ only
   when both $(s_1, y, u)$ and $(s_2, y, u)$ already belong to $\mathrm{Dom}(\Lambda)$, without
@@ -151,22 +164,35 @@ the main formalization.
   implication $(s_1, y, u), (s_2, y, u) \in \mathrm{Dom}(\Lambda) \Rightarrow
   |\Lambda(s_2, y, u) - \Lambda(s_1, y, u)| \le (\kappa \Lambda(s, y, u) + A \|u\| + \gamma(s))
   |s_2 - s_1|$ holds vacuously whenever $\{s : (s, y, u) \in \mathrm{Dom}(\Lambda)\}$ is a
-  moving ray, even when $(s, u) \mapsto \Lambda(s, y, u)$ is lower semicontinuous on
+  moving domain, even when $(s, u) \mapsto \Lambda(s, y, u)$ is lower semicontinuous on
   $\mathrm{Dom}(\Lambda)$ and $\{r > 0 : \Lambda(s, y, r u) < +\infty\}$ is open. Under this
-  literal formulation alone, the $W^{1,1}$ Du Bois--Reymond--Erdmann multiplier inclusion need not
-  hold.
-- **Counterexample**: `Papers.arxiv_2201_06158.errata_conditionS_requires_domainPropagation` in
-  `Papers/arxiv_2201_06158/ErrataWitnesses.lean` (also `OptimalControl.not_duBoisReymond_without_domainPropagation`
-  in `PaperLib/Optimization/Control/DuBoisReymond.lean`), using a moving half-line domain in
-  dimension $n = m = 1$ satisfying `BasicAssumptions`, `IsStarShapedDom`,
-  `ConditionSLiteralWitness`, lower semicontinuity on `domLambda`, and open radial sections, whose
-  unique global minimizer admits no $p \in W^{1,1}([0, 1]; \mathbb{R})$ with
-  $p(s) \in \partial_\mu(\Lambda(s, y_*(s), u_*(s) / \mu)\mu)|_{\mu=1}$ a.e.
+  literal formulation alone, both the $W^{1,1}$ Du Bois--Reymond--Erdmann multiplier inclusion and
+  extended-valued Theorem 4.1 itself can fail.
+- **Counterexamples**:
+  - `Papers.arxiv_2201_06158.errata_conditionS_requires_domainPropagation` in
+    `Papers/arxiv_2201_06158/ErrataWitnesses.lean` (also `OptimalControl.not_duBoisReymond_without_domainPropagation`
+    in `PaperLib/Optimization/Control/DuBoisReymond.lean`), using a moving half-line domain in
+    dimension $n = m = 1$ satisfying `BasicAssumptions`, `IsStarShapedDom`,
+    `ConditionSLiteralWitness`, lower semicontinuity on `domLambda`, and open radial sections, whose
+    unique global minimizer admits no $p \in W^{1,1}([0, 1]; \mathbb{R})$ with
+    $p(s) \in \partial_\mu(\Lambda(s, y_*(s), u_*(s) / \mu)\mu)|_{\mu=1}$ a.e.
+  - `Papers.arxiv_2201_06158.errata_uniform_boundedness_extended_requires_domainPropagation` in
+    `Papers/arxiv_2201_06158/ControlErrataWitnesses.lean`, constructing an extended-real Bolza
+    problem on $[0, 1]$ satisfying `BasicAssumptions`, `IsStarShapedDom`, `ConditionHLiteral`
+    (with literal Condition `(S)`) for every $\chi \in \{e, u, \infty\}$ at $B = 110, \delta = 0$,
+    lower semicontinuity `(a)`, open radial sections `(b)`, and `(c)` $\mathrm{dist}_\chi > 0$ a.e.
+    along a sequence of global minimizers $(y_k, u_k)$ at $(0, 0)$ with running cost $100.8 \le 110$,
+    yet having $\mathrm{ess\,sup} \|u_k\| = 100 + k \to +\infty$.
 - **Formalization repair**: `OptimalControl.ConditionSWitness` includes local time-domain
   propagation $(s, y, u) \in \mathrm{Dom}(\Lambda) \Rightarrow (s_1, y, u) \in
   \mathrm{Dom}(\Lambda)$ for $|s_1 - s| \le \varepsilon_*$, while
   `OptimalControl.ConditionSLiteralWitness` retains the literal formulation and is shown equivalent
-  whenever $\Lambda < +\infty$ everywhere (`OptimalControl.conditionS_iff_literal_of_finite`).
+  whenever $\Lambda < +\infty$ everywhere (`OptimalControl.conditionS_iff_literal_of_finite`,
+  `Papers.arxiv_2201_06158.conditionH_iff_literal_of_finite`). In the finite-valued setting,
+  `uniform_boundedness_finite_literal`, `uniform_boundedness_finite_explicit_literal`,
+  `coro_uniform_boundedness_case1_literal`, `coro_uniform_boundedness_case2_literal`, and
+  `locallyLipschitzOn_valueFunction_literal` also directly accept the literal formulation without
+  domain propagation.
 
 ---
 
@@ -303,7 +329,10 @@ the main formalization.
   small-control finiteness on $[t_0, T] \times \overline{B}_K^n \times \overline{B}_{r_K}^m$
   (`Papers.arxiv_2201_06158.conditionH_of_conditionG_of_smallControl_finite` for $\chi = u$),
   and everywhere finite locally bounded Lagrangians
-  (`Papers.arxiv_2201_06158.conditionH_of_conditionG_of_finite` for $\chi \in \{e, u\}$).
+  (`Papers.arxiv_2201_06158.conditionH_of_conditionG_of_finite` for $\chi \in \{e, u\}$, and
+  `Papers.arxiv_2201_06158.conditionH_of_conditionG_of_finite_any` /
+  `Papers.arxiv_2201_06158.conditionHLiteral_of_conditionG_of_finite` for all
+  $\chi \in \{e, u, \infty\}$).
 
 ---
 
@@ -351,8 +380,9 @@ the main formalization.
   Corollary 4.5 Case 1 hold, yet at $(t, x) = (0, 0)$ every constant control $u_c(s) \equiv c$
   ($c \in \mathbb{R}$) is a global minimizer with zero Bolza cost and $\|u_c\|_\infty = |c|$
   unbounded.
-- **Formalization repair**: `Papers.arxiv_2201_06158.integral_cost_uniform_bound_case1` and
-  `Papers.arxiv_2201_06158.coro_uniform_boundedness_case1` add the hypothesis
+- **Formalization repair**: `Papers.arxiv_2201_06158.integral_cost_uniform_bound_case1`,
+  `Papers.arxiv_2201_06158.coro_uniform_boundedness_case1`, and
+  `Papers.arxiv_2201_06158.coro_uniform_boundedness_case1_literal` add the hypothesis
   `hg_lb : ∃ m_g : ℝ, ∀ z ∈ S, (m_g : EReal) ≤ g z`.
 
 ---
@@ -378,8 +408,9 @@ the main formalization.
   $g(y) = \sqrt{\max(y, 0)}$ on $[0, 1]$: all hypotheses of Corollary 4.5 Case 2 and global
   minimizer existence on $[0, 1] \times \mathbb{R}$ hold, yet $V(t, x) = \sqrt{\max(x, 0)}$ fails
   to be locally Lipschitz on $[0, 1) \times \mathbb{R}$ at $(0, 0)$.
-- **Formalization repair**: `Papers.arxiv_2201_06158.locallyLipschitzOn_valueFunction` in
-  `Papers/arxiv_2201_06158/ValueFunction.lean` states Corollary 5.1 with $\mathcal{U} =
+- **Formalization repair**: `Papers.arxiv_2201_06158.locallyLipschitzOn_valueFunction` and
+  `Papers.arxiv_2201_06158.locallyLipschitzOn_valueFunction_literal` in
+  `Papers/arxiv_2201_06158/ValueFunction.lean` state Corollary 5.1 with $\mathcal{U} =
   \mathbb{R}^n$ (`univ`) and $g$ bounded from below on $\mathcal{S}$ (note that existence of a
   solution for every $(t, x) \in [t_0, T] \times \mathbb{R}^n$ automatically forces $\mathcal{S} =
   \mathbb{R}^n$, which is convex).

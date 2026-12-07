@@ -1,17 +1,19 @@
-# Formalization of `arXiv:2210.14217v1`
+# Formalization of `arXiv:2210.14217v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 > Jacobo Ayensa-Jiménez, Mohamed H. Doweidar, Manuel Doblaré, and Eamonn A. Gaffney,  
 > *Cell dynamics in microfluidic devices under heterogeneous chemotaxis and growth conditions: a mathematical study*,  
-> [`arXiv:2210.14217v1`](https://arxiv.org/abs/2210.14217) (`math.AP`, 2022; compiled source `template_v1.2.tex`).
+> [`arXiv:2210.14217v2`](https://arxiv.org/abs/2210.14217) (`math.AP`, 2022; compiled source `template_v1.2.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Cell dynamics in microfluidic devices under heterogeneous chemotaxis and growth conditions: a mathematical study*
 - **Author(s)**: Jacobo Ayensa-Jiménez, Mohamed H. Doweidar, Manuel Doblaré, Eamonn A. Gaffney
 - **Copyright**: Copyright © 2022 Jacobo Ayensa-Jiménez, Mohamed H. Doweidar, Manuel Doblaré, Eamonn A. Gaffney (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.14217 (`arXiv:2210.14217v1`); arXiv math.AP
+- **Source**: https://arxiv.org/abs/2210.14217 (`arXiv:2210.14217v2`); arXiv math.AP
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,7 +45,7 @@ The source paper develops an analytical and asymptotic study of chemotactic cell
 
 ## Formalization Notes
 
-Every repairable discrepancy observed in the compiled source `template_v1.2.tex` (`arXiv:2210.14217v1`) is preserved alongside its repaired formulation, and each divergence is proved as a zero-`sorry`, standard-Lean-axioms theorem in `Papers.arxiv_2210_14217`:
+Every repairable discrepancy observed in the compiled source `template_v1.2.tex` (`arXiv:2210.14217v2`) is preserved alongside its repaired formulation, and each divergence is proved as a zero-`sorry`, standard-Lean-axioms theorem in `Papers.arxiv_2210_14217`:
 
 1. **Sec. 2.2.2 (`template_v1.2.tex:298`, moving-frame PDE)**: The transformed equation omits the factor $U$ on $-\alpha_x$ and writes $u_{XX}$ for $U_{XX}$ (`inner_chemotaxis_term_ne_of_ne_one`, `inner_pde_rhs_and_second_deriv_discrepancy` in `Discrepancies.lean`).
 2. **Sec. 2.3.2 (`template_v1.2.tex:519`, `eq:app1`, $\Delta < 0$)**: For the Figure 6b parameters $a = b = c = 2$ at $t = 1/4$, $\frac{1}{3}(t\sqrt{-\Delta}/2)^2 = \frac{1}{16} = 0.0625 > 0.06$ (`quadNeg_app1_at_quarter` in `Discrepancies.lean`).

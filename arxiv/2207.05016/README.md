@@ -1,5 +1,7 @@
 # Capacity Management in a Pandemic with Endogenous Patient Choices and Flows (`arXiv:2207.05016v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 > **Important Scope & Refutation Notice:** All single-period definitions, decomposition theorems,
 > tractability characterizations, and the full preference-order theorem (Sections 2–4), together
 > with the sound multi-period carryover, restricted-linearity, and switching-point lemmas of
@@ -8,8 +10,8 @@
 > end-of-horizon objective `(eqn: 2periodobjective)`), **Lemma `lem: thefinallemma`**,
 > **Proposition `prop: 2periods`**, and **Theorem `thm: nperiods`** — are **false** under the
 > paper's standing hypotheses. Explicit counterexamples are formally proved under standard Lean
-> axioms in `Papers/arxiv-2207.05016/MultiPeriodDisproof.lean` (see **Refuted Key Results** below
-> and [Formalization Notes](#formalization-notes)).
+> axioms in `Papers/arxiv-2207.05016/MultiPeriodDisproof.lean` (see
+> [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -20,20 +22,6 @@
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-During formalization of `arxivsubmission.tex` (`arXiv:2207.05016v1`),
-we formally refuted four central multi-period extreme-point claims in Section 5.2 under all
-standing and local hypotheses of the model, using only standard Lean axioms (with a joint
-standing-hypothesis non-vacuity witness
-`Papers.arxiv_2207_05016.nonvacuity_disproof_witness`):
-
-- **Lemma 2 (`lem: extptperiod2`, arxivsubmission.tex:1372, under `(eqn: 2periodobjective)` at arxivsubmission.tex:1349, `arXiv:2207.05016v1`)** — refuted by `Papers.arxiv_2207_05016.disproof_literal_extptperiod2`: because `(eqn: 2periodobjective)` adds the end-of-horizon weighted queue and repository penalty `terminalPenalty P2 x2` to the Period-2 flow-weighted cost, allocating capacity in Period 2 can increase the terminal queue term more than it reduces flow cost. We construct well-posed parameters with `Gam2 < (carryoverParams P1 P2 t2 x1).lam` for every feasible Period-1 state `x1` such that no full-capacity Period-2 state (and in particular no single-period optimal Period-2 state and no state in `extPts6to8 ++ extPts9to16`) is two-period optimal. (Under the alternative objective that omits the terminal queue penalty, the positive statement holds and is proved in `Papers.arxiv_2207_05016.lem_extptperiod2_noTerminal`.)
-- **Lemma 5 (`lem: thefinallemma`, arxivsubmission.tex:1410, `arXiv:2207.05016v1`) and Proposition 1 (`prop: 2periods`, arxivsubmission.tex:1365, `arXiv:2207.05016v1`)** — refuted by `Papers.arxiv_2207_05016.disproof_lem_thefinallemma_and_prop_2periods`: even when Period-2 capacity is fully utilized, switching points on the interior of a Period-1 combination polytope are not dominated by extreme points. We construct well-posed parameters (`0 < Gam1 < P1.lam`, `0 < Gam2 < (carryoverParams P1 P2 t2 x1).lam` for all feasible `x1`, `0 < t1, t2`) and a strictly interior Period-1 state in Combination 16 paired with a feasible Period-2 state that achieves strictly lower `twoPeriodObj` than every two-period feasible trajectory whose Period-1 state is an extreme point of any linear combination polytope, lies in `extPts6to8 ++ extPts9to16`, or allocates zero capacity.
-- **Theorem 5 (`thm: nperiods`, arxivsubmission.tex:1360, proof arxivsubmission.tex:1431, `arXiv:2207.05016v1`)** — refuted by `Papers.arxiv_2207_05016.disproof_thm_nperiods`: instantiating `n = 2` in `MultiPeriodOptimal` via `twoPeriodObj_eq_multiPeriodObj` shows that an optimal `n`-period trajectory need not take extreme-point Period-1 decisions.
-
-Downstream results not formalized (depend on refuted Lemma 2 `lem: extptperiod2`, Lemma 5 `lem: thefinallemma`, Proposition 1 `prop: 2periods`, and Theorem 5 `thm: nperiods`): none beyond these four terminal analytical claims of Section 5.2 (no conditional wrappers are proved for the refuted claims). See [Formalization Notes](#formalization-notes) for full details of both these refutations and seven minor repairable discrepancies in Sections 3–5.
 
 ## Scope
 
@@ -70,7 +58,7 @@ disproof below is formally proved in Lean 4 under standard Lean axioms only.
 
 ---
 
-### Refuted Key Results (Section 5.2)
+### Multi-Period Extreme-Point Claims (Section 5.2)
 
 ### 1. Lemma `lem: extptperiod2` (`arxivsubmission.tex:1372-1379`, under `(eqn: 2periodobjective)` at `arxivsubmission.tex:1349-1351`)
 
@@ -82,7 +70,8 @@ disproof below is formally proved in Lean 4 under standard Lean axioms only.
   allocating capacity in Period 2 can increase the steady-state LPED/clinic queues and thereby
   increase `terminalPenalty P2 x2` by more than it reduces flow cost, an optimal Period-2 state
   need not utilize full capacity $\Gamma_2$, need not be single-period optimal, and need not lie
-  in $\mathcal{E}^2$.
+  in $\mathcal{E}^2$ (even under well-posed parameters with
+  `Gam2 < (carryoverParams P1 P2 t2 x1).lam` for every feasible Period-1 state `x1`).
 - **Lean disproof**: `Papers.arxiv_2207_05016.disproof_literal_extptperiod2` (with standing
   non-vacuity witness `Papers.arxiv_2207_05016.nonvacuity_disproof_witness`).
 - **Repaired positive variant**: When the terminal queue penalty is omitted from the two-period
@@ -117,6 +106,8 @@ disproof below is formally proved in Lean 4 under standard Lean axioms only.
 - **Lean disproof**: `Papers.arxiv_2207_05016.disproof_thm_nperiods` (instantiates `n = 2` in
   `MultiPeriodOptimal` via `twoPeriodObj_eq_multiPeriodObj`, proving no trajectory with an
   extreme-point or zero-capacity Period-1 state is `MultiPeriodOptimal`).
+
+Downstream results not formalized (depend on Lemma 2 `lem: extptperiod2`, Lemma 5 `lem: thefinallemma`, Proposition 1 `prop: 2periods`, and Theorem 5 `thm: nperiods`): none beyond these four terminal analytical claims of Section 5.2 (no conditional wrappers are proved for them).
 
 ---
 

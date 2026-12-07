@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2201.10087v1`: Tree Representation, Growth Rate, and Reward Allocation in Multi-Pool PoW Ethereum
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sections 2–9 of Quan-Lin Li, Yan-Xia Chang, and Chi Zhang, *"Tree Representation, Growth Rate of Blockchain and Reward Allocation in Ethereum with Multiple Mining Pools"*, `arXiv:2201.10087v1` (2022). All definitions, lemmas, and theorems are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using shared renewal, renewal-reward, and probability foundations from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes

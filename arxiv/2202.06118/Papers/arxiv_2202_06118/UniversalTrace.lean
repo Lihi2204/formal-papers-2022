@@ -63,7 +63,7 @@ Correspondence with `confusion.tex` (`arXiv:2202.06118v1`, Section 4,
   `jonesOcneanuTrace_factors_through_universalTrace`,
   `jonesOcneanuTrace_eq_universalTraceLift_apply`.
 - Lines 957–963 (spanning `Λ_n` by Coxeter cycle-block words and the rank-`6` Coxeter combination
-  of ranks `3`, `2`, and `1` depicted in Figure 17):
+  of ranks `3`, `2`, and `1` depicted in Figure 19):
   `heckeCycleBlock`, `toInfinite_heckeCycleBlock`,
   `span_heckeCycleBlock_sup_commutatorSubmodule_eq_top`,
   `span_universalTrace_heckeCycleBlock_eq_top`, `traceFunction_eq_of_heckeCycleBlock_values`,

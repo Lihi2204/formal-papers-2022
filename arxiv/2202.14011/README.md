@@ -1,5 +1,7 @@
 # Classification Under Partial Reject Options (`arXiv:2202.14011v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Måns Karlsson and Ola Hössjer,
 *Classification Under Partial Reject Options* (`arXiv:2202.14011v1`, 28 February 2022), proved in
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -55,6 +57,36 @@ and the formal Lean 4 statements, together with compiling counterexamples and ad
   functional equality with the indifference-zone reward
   (`Papers.arxiv_2202_14011.wrongCountReward_eq_indiffReward`).
 
+### 3. Ripley's reject-option reward equivalence in Section 3, Example 1 (`Class_part_reject_6.tex`, lines 208--237)
+
+* **Compiled source statement (`arXiv:2202.14011v1`, Section 3, Example 1, lines 208--237)**:
+  With $1/N < r < 1$, equation `(15)` defines Ripley's reward function
+  $R(\mathcal{I}, i) = 1(i = j)$ for $\mathcal{I} = \{j\}$, $r$ for $\mathcal{I} = \mathcal{N}$,
+  and $0$ for $|\mathcal{I}| \in \{0, 2, 3, \ldots, N - 1\}$. Line 218 states that `(15)` is
+  equivalent to `(10)` ($R(\mathcal{I}, i) = 1(i \in \mathcal{I}) - g(|\mathcal{I}|)$) with
+  penalty `(16)`: $g(1) = 0$, $g(m) = 1$ for $m = 2, \ldots, N - 1$, and $g(N) = 1 - r$.
+* **Note**: Three clarifications are needed:
+  1. Equation `(16)` omits $g(0)$; setting $g(0) = 0$ (matching Corollary 1, line 242) gives
+     agreement at $|\mathcal{I}| = 0$, where $R(\emptyset, i) = 0 = 1(i \in \emptyset) - g(0)$.
+  2. When $N = 1$, the branches $m = 1$ and $m = N$ in `(16)` collide and $1/N < r < 1$ is empty;
+     requiring $N \ge 2$ excludes this degenerate case.
+  3. When $N \ge 3$ and $2 \le |\mathcal{I}| \le N - 1$, equation `(15)` evaluates to $0$, whereas
+     `(10)` with `(16)` evaluates to $1(i \in \mathcal{I}) - 1$ (which equals $-1$ whenever
+     $i \notin \mathcal{I}$). Hence the two reward functions are not pointwise equal for $N \ge 3$,
+     although they agree pointwise for $|\mathcal{I}| \in \{0, 1, N\}$ ($N \ge 2$) and identically
+     for $N = 2$, and induce the exact same Bayes-optimal classifiers for $N \ge 2$ and $1/N < r$.
+* **Lean counterexample**: `Papers.arxiv_2202_14011.exists_ne_ripleyReward_sizePenalizedReward` in
+  `Papers/arxiv_2202_14011/OneBlock.lean` proves that for $N = 3$ and any `r : ℝ`,
+  `ripleyReward r {0, 1} 2 ≠ sizePenalizedReward (ripleyPenalty 3 r) {0, 1} 2`.
+* **Formalization**: `Papers.arxiv_2202_14011.ripleyPenalty` sets `ripleyPenalty N r 0 = 0`;
+  `Papers.arxiv_2202_14011.ripleyReward_eq_sizePenalizedReward_of_card_mem` and
+  `Papers.arxiv_2202_14011.ripleyReward_eq_sizePenalizedReward_two` prove pointwise equality on
+  $|\mathcal{I}| \in \{0, 1, N\}$ ($2 \le N$) and at $N = 2$;
+  `Papers.arxiv_2202_14011.sizePenalizedReward_ripleyPenalty_le_ripleyReward` gives
+  `sizePenalizedReward (ripleyPenalty N r) ≤ ripleyReward r`; and
+  `Papers.arxiv_2202_14011.isBayesOptimalAt_ripleyReward_iff_sizePenalizedReward` establishes
+  exact equivalence at the level of Bayes optimality for `2 ≤ N` and `1 / N < r`.
+
 ## Source & Attribution
 
 - **Title**: *Classification Under Partial Reject Options*
@@ -63,7 +95,7 @@ and the formal Lean 4 statements, together with compiling counterexamples and ad
 - **Source**: https://arxiv.org/abs/2202.14011 (`arXiv:2202.14011v1`); arXiv math.ST (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -74,8 +106,8 @@ with the species sample counts (`warblerCounts`, Table 1 `datatab`) and the four
 rewards (`binaryPointReward`, `binaryBlockExactReward`, `binaryInclReward`, `binaryBlockInclReward`,
 Table 2 `tab:reward`).
 
-The empirical ornithological data-analysis computations in Section 5 and Appendix A (,
-*Optimising $\tilde{R}_1$ and $\tilde{R}_2$*) — namely raw `warbler` trait measurements, MCMC runs
+The empirical ornithological data-analysis computations in Section 5 and Appendix A (*Optimising
+$\tilde{R}_1$ and $\tilde{R}_2$*) — namely raw `warbler` trait measurements, MCMC runs
 and `optim` Nelder–Mead optimization in `R`/`mvtnorm`, numerical result tables (Tables 3–4:
 `Tab:bdelta`, `Tab:bopt`), and empirical figures (Figure 1 `bbig`: `w1.pdf`, `w2.pdf`, `w3.pdf`;
 Figure 2 `abig`: `w12.pdf`, `w22.pdf`, `w32.pdf`; Figure 3 `fig:2d`: `cp.pdf`) — are external
@@ -88,12 +120,12 @@ monotonicity/non-monotonicity, and CV weighting normalizations) are formalized i
 
 | Source Section | Module | Summary of Contents |
 |:--- |:--- |:--- |
-| Sections 2–6 umbrella | [`Papers/arxiv_2202_14011.lean`](Papers/arxiv_2202_14011/) | Public re-export of all six section modules |
+| Sections 2–6 | [`Papers/arxiv_2202_14011/`](Papers/arxiv_2202_14011/) | Six standalone section modules (no umbrella file) |
 | Section 2 | [`StatisticalModel.lean`](Papers/arxiv_2202_14011/StatisticalModel.lean) | Bayesian finite-class model, simplex bounds on `bayesPosterior`, descending order statistics `orderedDesc`, value function `condValue`, expected reward disintegration, MAP optimality and $p_{(N)} < 1/2$ error dominance, and concrete 3-class witness |
-| Section 3 (, Examples 1–3) | [`OneBlock.lean`](Papers/arxiv_2202_14011/OneBlock.lean) | Permutation-invariant and size-penalized rewards, $m$-MP classifiers, top-$m$ majorization and Bayes optimality, Ripley reject option, discrete-convex penalty simplification, proportion-based rules, and conformal mixture score CDF / quantile coverage guarantees |
-| Section 4 (, Example 4) | [`MultiBlock.lean`](Papers/arxiv_2202_14011/MultiBlock.lean) | Block-partition projections, adjacent block intervals, block-invariant/block-penalized rewards, composite classifiers $\hat{I}_{\mathbf{m}}$, composite proportion-based rules, nonemptiness criteria, equal-cost reduction, and known-block ($P_k = 1$) behavior |
-| Section 4 (, Example 5) | [`IndifferenceZones.lean`](Papers/arxiv_2202_14011/IndifferenceZones.lean) | Normal unit-variance product likelihood and normalization, margin/indifference-zone Borel partition of $\mathbb{R}^N$, conditional class densities and Fubini unit-integral proof, non-membership of `indiffReward` in `blockPenalizedReward` ($N \ge 2$), Bayes optimality of `indiffOptClassifier`, and 3-block 4-category Bayesian witness |
+| Section 3 (Examples 1–3) | [`OneBlock.lean`](Papers/arxiv_2202_14011/OneBlock.lean) | Permutation-invariant and size-penalized rewards, $m$-MP classifiers, top-$m$ majorization and Bayes optimality, Ripley reject option, discrete-convex penalty simplification, proportion-based rules, and conformal mixture score CDF / quantile coverage guarantees |
+| Section 4 (Example 4) | [`MultiBlock.lean`](Papers/arxiv_2202_14011/MultiBlock.lean) | Block-partition projections, adjacent block intervals, block-invariant/block-penalized rewards, composite classifiers $\hat{I}_{\mathbf{m}}$, composite proportion-based rules, nonemptiness criteria, equal-cost reduction, and known-block ($P_k = 1$) behavior |
+| Section 4 (Example 5) | [`IndifferenceZones.lean`](Papers/arxiv_2202_14011/IndifferenceZones.lean) | Normal unit-variance product likelihood and normalization, margin/indifference-zone Borel partition of $\mathbb{R}^N$, conditional class densities and Fubini unit-integral proof, non-membership of `indiffReward` in `blockPenalizedReward` ($N \ge 2$), Bayes optimality of `indiffOptClassifier`, and 3-block 4-category Bayesian witness |
 | Section 5 | [`OrnithologicalCaseStudy.lean`](Papers/arxiv_2202_14011/OrnithologicalCaseStudy.lean) | Warbler counts (`409, 414, 41, 18`) and block partition (`![2, 1, 1]`), posterior tilted priors, MVN likelihood integrability, simultaneous SLLN Monte Carlo predictive and Bayes posterior convergence, LOO CV rates, binary reward chain $\tilde{R}_1 \le \dots \le \tilde{R}_4$, monotonicity for $\tilde{R}_3, \tilde{R}_4$, non-monotonicity counterexamples for $\tilde{R}_1, \tilde{R}_2$, $K = 1$ conformal link, $a = 0$ optimality for $\tilde{R}_2$, and CV weights |
 | Section 6 | [`DiscussionExtensions.lean`](Papers/arxiv_2202_14011/DiscussionExtensions.lean) | Covariate-dependent quantile-regression cost monotonicity, wrong-category-count rewards with repaired indifference penalty `indiffPenaltyTwo` and compiling disproof of compiled line-822 `g₂`, multi-label MAP/inclusion Bayes optimality, and concrete witness |
 | Appendix A | External empirical artifact (`fig:2d`, `cp.pdf`) | Empirical `R` `optim` Nelder–Mead contour plots of $\tilde{R}_1, \tilde{R}_2$ (theoretical $a = 0$ optimality for $\tilde{R}_2$ formalized in [`OrnithologicalCaseStudy.lean`](Papers/arxiv_2202_14011/OrnithologicalCaseStudy.lean)) |
-| Formalization notes & formalization notes | `## Formalization Notes` | Documented discrepancies (`b = 0` known-block case in Section 4; `g₂` indicator in Section 6) with Lean counterexamples and adjusted formulations |
+| Formalization notes | `## Formalization Notes` | Documented discrepancies (Ripley reward in Section 3 Example 1; $b = 0$ known-block case in Section 4; $g_2$ indicator in Section 6) with Lean counterexamples and adjusted formulations |

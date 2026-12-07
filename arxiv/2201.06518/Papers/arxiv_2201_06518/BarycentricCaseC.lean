@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quirin Aumann, Steffen W. R. Werner,
    "Structured model order reduction for vibro-acoustic problems using interpolation and
-   balancing methods", arXiv:2201.06518, https://arxiv.org/abs/2201.06518, DOI:
+   balancing methods", arXiv:2201.06518v1, https://arxiv.org/abs/2201.06518, DOI:
    https://doi.org/10.1016/j.jsv.2022.117363. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,15 +37,16 @@ benchmark witness under standard Lean axioms.
 ## Source correspondence
 
 Formalizes the quadratic series truncation and second-order Arnoldi (`soa`) reduction of
-Subsection 3.3 (, `sections/mor.tex` lines 406–415) of Q. Aumann and
+Subsection 3.3 (Equation (16), `sections/mor.tex`, lines 406–415) of Q. Aumann and
 S. W. R. Werner, *Structured model order reduction for vibro-acoustic problems using interpolation
-and balancing methods* (`arXiv:2201.06518`):
+and balancing methods* (`arXiv:2201.06518v1`):
 * Quadratic truncation of the AAA Case C stiffness series (`sections/mor.tex`, lines 406–415):
   `aaaCaseCQuadStiff`, `aaaCaseCQuadStiff_eq_quadPencil`, `analyticAt_aaaCaseCQuadStiff`,
   `iteratedDeriv_aaaCaseCQuadStiff_eq_aaaCaseCDynStiff`,
   `iteratedDeriv_aaaCaseC_resolvent_eq_quadStiff`.
 * Second-order Arnoldi (`soa`) moment matching for Case C transfer functions (`sections/mor.tex`,
-  lines 406–413, combined with  and ):
+  lines 406–413, combined with Subsubsection 3.2.1 Equation (13) and Subsubsection 3.2.2
+  Proposition 1):
   `aaaCaseCTransfer_soa_moment_match_right`,
   `aaaCaseCTransfer_soa_moment_match_two_sided`,
   `aaaCaseCTransfer_soa_moment_match`,
@@ -54,7 +55,7 @@ and balancing methods* (`arXiv:2201.06518`):
 ## Formalization notes
 
 None (see `Papers.arxiv_2201_06518.BarycentricSeries` for the series exponent-base analysis of
-Equation (11)).
+Equation (16)).
 -/
 
 public section

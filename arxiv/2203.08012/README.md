@@ -1,5 +1,7 @@
 # A Refinement of Ternary Boolean Algebras (`arXiv:2203.08012v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of J. P. Fatelo and N. Martins-Ferreira, *A refinement of ternary Boolean algebras* (`arXiv:2203.08012v1`, dated `2022-03-15`).
 
 ## Source & Attribution

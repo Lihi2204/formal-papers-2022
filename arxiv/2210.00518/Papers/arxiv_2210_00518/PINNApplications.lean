@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marat S. Mukhametzhanov, "High Precision
    Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed
-   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v1. Original
+   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v2. Original
    paper copyright (c) 2022 Marat S. Mukhametzhanov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalizes Sections 5.1 and 5.2 (Burgers and Allen–Cahn equations) of Marat S. Mukhametzhanov,
 *High Precision Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by
-Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, lines 375–459), building on the
+Physics-Informed Neural Networks* (`arXiv:2210.00518v2`, lines 375–459), building on the
 5-hidden-layer PINN architecture and Taylor `PointSetBC` loss functionals in
 `Papers.arxiv_2210_00518.PINNLoss`.
 
@@ -51,7 +51,7 @@ Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, lines 375–459), build
 
 ## Source correspondence
 
-`pde_diff.tex` (`arXiv:2210.00518v1`):
+`pde_diff.tex` (`arXiv:2210.00518v2`):
 - Section 5.1, Eqs. (32)–(33) (lines 375–415): Burgers equation
   ($\nu = 0.01 / \pi$, Dirichlet BCs at $x = \pm 1$, initial data $-\sin(\pi x)$), field/ANN
   PINN and Taylor losses, Algorithm 1 time derivatives, Wood Cole–Hopf bridge, and witnesses.

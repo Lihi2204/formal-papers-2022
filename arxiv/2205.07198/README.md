@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2205.07198v3`: *The combined effect in one space dimension beyond the general theory for nonlinear wave equations*
+# Formalization of `arXiv:2205.07198v4`: *The combined effect in one space dimension beyond the general theory for nonlinear wave equations*
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All items below concern the compiled LaTeX source `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+All items below concern the compiled LaTeX source `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ### 1. Typographical Support Condition in Proposition `prop:apriori_linear` (`MST_arXiv3.tex:1247`)
 
@@ -25,14 +27,14 @@ The following proof-level details in Section 8 alter only positive constants ind
 - **Title**: *The combined effect in one space dimension beyond the general theory for nonlinear wave equations*
 - **Author(s)**: Katsuaki Morisawa, Takiko Sasaki, Hiroyuki Takamura
 - **Copyright**: Copyright © 2022 Katsuaki Morisawa, Takiko Sasaki, Hiroyuki Takamura (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.07198 (`arXiv:2205.07198v3`, compiled source `MST_arXiv3.tex`); DOI: https://doi.org/10.3934/cpaa.2023040; *Communications on Pure and Applied Analysis* (2023).
+- **Source**: https://arxiv.org/abs/2205.07198 (`arXiv:2205.07198v4`, compiled source `MST_arXiv3.tex`); DOI: https://doi.org/10.3934/cpaa.2023040; *Communications on Pure and Applied Analysis* (2023).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This formalization covers all compiled definitions, propositions, lemmas, remarks, and theorems of `arXiv:2205.07198v3` (`MST_arXiv3.tex`) inside `namespace Papers.arxiv_2205_07198`, using only **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s or custom axioms.
+This formalization covers all compiled definitions, propositions, lemmas, remarks, and theorems of `arXiv:2205.07198v4` (`MST_arXiv3.tex`) inside `namespace Papers.arxiv_2205_07198`, using only **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s or custom axioms.
 
 For the initial value problem in one space dimension:
 

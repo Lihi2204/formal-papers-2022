@@ -25,8 +25,8 @@ import Mathlib.Tactic.Ring
 # Translation Kernel, Non-Linearity, and Non-Equivalence of $\mathbb{Z}_p\mathbb{Z}_{p^2}$ GH Codes
 
 This module determines the translation kernel $\mathrm{K}(H_p^{t_1, t_2})$ and kernel dimension
-$k(H_p^{t_1, t_2}) = t_1 + t_2$ for $p \ge 3$ prime and $t_1, t_2 \ge 1$, proves Theorem
- that $H_p^{t_1, t_2}$ is non-linear for all $t_1, t_2 \ge 1$ and $p \ge 3$
+$k(H_p^{t_1, t_2}) = t_1 + t_2$ for $p \ge 3$ prime and $t_1, t_2 \ge 1$, proves Theorem 5.1
+(`main.tex:546-548`) that $H_p^{t_1, t_2}$ is non-linear for all $t_1, t_2 \ge 1$ and $p \ge 3$
 prime, evaluates the concrete non-linear families of lengths $p^5$ and $p^6$ in Section 5, and
 establishes pairwise non-equivalence (under coordinate permutations and monomial equivalences) of
 same-length codes $H_p^{t_1, t_2}$ in Section 6.
@@ -46,7 +46,7 @@ same-length codes $H_p^{t_1, t_2}$ in Section 6.
 ## Source correspondence
 
 * `arXiv:2203.15657v1`:
-  * Section 5 (, Theorem ): `orderPRowComboMap`,
+  * Section 5 (Theorem 5.1): `orderPRowComboMap`,
     `mem_codeKernel_ghLinearCode_iff`, `zmodCodeKernelSubmodule_ghLinearCode_eq`,
     `codeKernelDim_ghLinearCode`, `not_isLinearCode_ghLinearCode`.
   * Section 5 (examples for $5 = 2t_1 + t_2 - 1$ and $6 = 2t_1 + t_2 - 1$):
@@ -686,11 +686,11 @@ theorem codeKernelDim_ghLinearCode (p : ℕ) [Fact p.Prime] (hp : 3 ≤ p)
 
 end KernelCharacterization
 
-/-! ### 4. Non-linearity (`th:linear`), Section 5 examples, and Section 6 non-equivalence -/
+/-! ### 4. Non-linearity (Theorem 5.1), Section 5 examples, and Section 6 non-equivalence -/
 
 section NonLinearityAndNonEquivalence
 
-/-- Theorem: for $p \ge 3$ prime and $t_1, t_2 \ge 1$, the
+/-- Theorem 5.1 (`main.tex:546-548`): for $p \ge 3$ prime and $t_1, t_2 \ge 1$, the
 $\mathbb{Z}_p\mathbb{Z}_{p^2}$-linear generalized Hadamard code $H_p^{t_1, t_2}$ is non-linear. -/
 theorem not_isLinearCode_ghLinearCode (p : ℕ) [Fact p.Prime] (hp : 3 ≤ p)
     (t₁ t₂ : ℕ) (ht₁ : 1 ≤ t₁) (ht₂ : 1 ≤ t₂) :

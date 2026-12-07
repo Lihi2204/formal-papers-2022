@@ -1,13 +1,15 @@
 # Tetrahedralization of a Hexahedral Mesh
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Aman Timalsina and Matthew G. Knepley, *Tetrahedralization of a
-Hexahedral Mesh* (`arXiv:2208.07128v1`), verified entirely under standard Lean axioms (`propext`,
+Hexahedral Mesh* (`arXiv:2208.07128v2`), verified entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Statement discrepancies and formalization notes relative to the compiled preprint
-`main.tex` (`arXiv:2208.07128v1`):
+`main.tex` (`arXiv:2208.07128v2`):
 
 ### 1. Section 3.1.5: Six Predetermined Cuts and Isolated-Cut Characterization
 
@@ -76,7 +78,7 @@ Statement discrepancies and formalization notes relative to the compiled preprin
 - **Title**: *Tetrahedralization of a Hexahedral Mesh*
 - **Author(s)**: Aman Timalsina, Matthew G. Knepley
 - **Copyright**: Copyright © 2022 Aman Timalsina, Matthew G. Knepley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.07128 (`arXiv:2208.07128v1`); arXiv cs.CG (2022)
+- **Source**: https://arxiv.org/abs/2208.07128 (`arXiv:2208.07128v2`); arXiv cs.CG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -84,7 +86,7 @@ Statement discrepancies and formalization notes relative to the compiled preprin
 ## Scope & Overview
 
 The formalization covers all mathematical definitions, geometric simplicial-complex realizations,
-observations, counterexamples, and mesh algorithms of `arXiv:2208.07128v1` in Euclidean 3-space
+observations, counterexamples, and mesh algorithms of `arXiv:2208.07128v2` in Euclidean 3-space
 (`Euclid3 := EuclideanSpace ℝ (Fin 3)` and `Geometry.SimplicialComplex ℝ Euclid3`), affine
 transports (`toAffineSimplicialComplex`), and unstructured face-glued hexahedral meshes
 (`HexMesh`), using only standard Lean axioms:

@@ -1,13 +1,15 @@
-# Closedness of Convex Cones and Farkas' Lemma (`arXiv:2208.11678v1`)
+# Closedness of Convex Cones and Farkas' Lemma (`arXiv:2208.11678v2`)
 
-Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Wouter Kager, *A Short Simple Proof of Closedness of Convex Cones and Farkas' Lemma* (`arXiv:2208.11678v1`, `main.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Wouter Kager, *A Short Simple Proof of Closedness of Convex Cones and Farkas' Lemma* (`arXiv:2208.11678v2`, `main.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: A short simple proof of closedness of convex cones and Farkas' lemma
 - **Author**: Wouter Kager
 - **Copyright**: Copyright © 2022 Wouter Kager (retained by the author under the CC BY 4.0 license)
-- **Source**: `https://arxiv.org/abs/2208.11678` (`arXiv:2208.11678v1`), published in *The American Mathematical Monthly* 131:1 (2024), 74–75, DOI `10.1080/00029890.2023.2261816`
+- **Source**: `https://arxiv.org/abs/2208.11678` (`arXiv:2208.11678v2`), published in *The American Mathematical Monthly* 131:1 (2024), 74–75, DOI `10.1080/00029890.2023.2261816`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), `https://creativecommons.org/licenses/by/4.0/` (full legal code: `https://creativecommons.org/licenses/by/4.0/legalcode`)
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at `https://creativecommons.org/licenses/by/4.0/legalcode`).
 - **Modifications / Adaptation Notice**: This directory (`Papers/arxiv_2208_11678.lean` and `Papers/arxiv_2208_11678/*`) is an AI-generated Lean 4 formalization adapted from the source preprint, translating and formalizing its mathematical definitions, counterexamples, lemmas, remarks, and theorems. No endorsement by or affiliation with the original author is implied.

@@ -872,26 +872,28 @@ theorem rootToRoot_sound {T' : HornALCHOIQTBox} {s : State} {O' : Finset ℕ}
 theorem MStep_eq3 :
     ∀ (T' : HornALCHOIQTBox) (s : State) (O' : Finset ℕ) (x : MState T' s O')
       (q : NamedRoot T' s O'), MStep T' s O' x (MState.root q) = False :=
-  MStep.eq_3
+  fun T' s O' x q =>
+    (MStep.eq_3 T' s O' x q :
+      MStep { T' with concepts := T'.concepts } s O' x (MState.root q) = False)
 
 theorem EdgeDown_def (T' : HornALCHOIQTBox) (A : RoleNFA) (R : Finset (Fin T'.roles.length))
     (p₁ p₂ : ℕ) :
     EdgeDown T' A R p₁ p₂ = (
   ∃ r jr, (p₁, some r, p₂) ∈ A.edges ∧ T'.rIdx r = some jr ∧ jr ∈ R
-) := rfl
+  ) := rfl
 
 theorem EdgeNamedToAnon_def (T' : HornALCHOIQTBox) (s : State) (O' : Finset ℕ) (A : RoleNFA)
     (q₁ : NamedRoot T' s O') (Y : Finset (Fin T'.concepts.length)) (p₁ p₂ : ℕ) :
     EdgeNamedToAnon T' s O' A q₁ Y p₁ p₂ = (
   ∃ r jr, (p₁, some r, p₂) ∈ A.edges ∧ T'.rIdx r = some jr ∧
     SatFact T' s O' (.role (T'.invFin jr) (.anon Y) q₁.rep)
-) := rfl
+  ) := rfl
 
 theorem EdgeUp_def (T' : HornALCHOIQTBox) (A : RoleNFA) (R : Finset (Fin T'.roles.length))
     (p₁ p₂ : ℕ) :
     EdgeUp T' A R p₁ p₂ = (
   ∃ r jr, (p₁, some r, p₂) ∈ A.edges ∧ T'.rIdx r = some jr ∧ T'.invFin jr ∈ R
-) := rfl
+  ) := rfl
 
 theorem MState.node_eq1 {T' : HornALCHOIQTBox} {s : State} {O' : Finset ℕ} (q : NamedRoot T' s O') :
     (MState.root q).node = q.rep := rfl

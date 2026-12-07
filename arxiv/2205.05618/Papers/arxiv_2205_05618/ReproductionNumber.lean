@@ -54,7 +54,7 @@ COVID-19 With Reference to Immigration from Urban to Rural Population* (`arXiv:2
      `p₂ / (k + μ_c) > p₁ / (k + m + μ_c)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_05618
 
@@ -80,21 +80,24 @@ theorem dfe_def (params : Params) :
       (params.b₁ / (params.μc + params.m)) 0 0 0
       (params.p * params.b₁ * params.m / (params.d₁ * (params.μc + params.m)))
       ((1 - params.p) * params.b₁ * params.m / (params.μc * (params.μc + params.m)))
-      0 0 0 := rfl
+      0 0 0 := by rfl
 
 section DFEEval
 variable (params : Params)
-@[simp, grind =] theorem dfe_Su : dfe params .Su = params.b₁ / (params.μc + params.m) := rfl
-@[simp, grind =] theorem dfe_Eu : dfe params .Eu = 0 := rfl
-@[simp, grind =] theorem dfe_Iu : dfe params .Iu = 0 := rfl
-@[simp, grind =] theorem dfe_Ru : dfe params .Ru = 0 := rfl
+@[simp, grind =] theorem dfe_Su : dfe params .Su = params.b₁ / (params.μc + params.m) := by
+  rw [dfe_def, mkState_Su]
+@[simp, grind =] theorem dfe_Eu : dfe params .Eu = 0 := by rw [dfe_def, mkState_Eu]
+@[simp, grind =] theorem dfe_Iu : dfe params .Iu = 0 := by rw [dfe_def, mkState_Iu]
+@[simp, grind =] theorem dfe_Ru : dfe params .Ru = 0 := by rw [dfe_def, mkState_Ru]
 @[simp, grind =] theorem dfe_Qr :
-    dfe params .Qr = params.p * params.b₁ * params.m / (params.d₁ * (params.μc + params.m)) := rfl
+    dfe params .Qr = params.p * params.b₁ * params.m / (params.d₁ * (params.μc + params.m)) := by
+  rw [dfe_def, mkState_Qr]
 @[simp, grind =] theorem dfe_Sr : dfe params .Sr =
-    (1 - params.p) * params.b₁ * params.m / (params.μc * (params.μc + params.m)) := rfl
-@[simp, grind =] theorem dfe_Er : dfe params .Er = 0 := rfl
-@[simp, grind =] theorem dfe_Ir : dfe params .Ir = 0 := rfl
-@[simp, grind =] theorem dfe_Rr : dfe params .Rr = 0 := rfl
+    (1 - params.p) * params.b₁ * params.m / (params.μc * (params.μc + params.m)) := by
+  rw [dfe_def, mkState_Sr]
+@[simp, grind =] theorem dfe_Er : dfe params .Er = 0 := by rw [dfe_def, mkState_Er]
+@[simp, grind =] theorem dfe_Ir : dfe params .Ir = 0 := by rw [dfe_def, mkState_Ir]
+@[simp, grind =] theorem dfe_Rr : dfe params .Rr = 0 := by rw [dfe_def, mkState_Rr]
 end DFEEval
 
 private lemma add_m_pos {params : Params} (hp : params.IsBiological) :
@@ -187,8 +190,9 @@ theorem seirFieldFixedN_dfe {params : Params} (hp : params.IsBiological) (N : �
 
 /-- `dfe params` is an equilibrium of `seirField params`. -/
 theorem seirField_dfe {params : Params} (hp : params.IsBiological) :
-    seirField params (dfe params) = 0 :=
-  seirFieldFixedN_dfe hp (totalPop (dfe params))
+    seirField params (dfe params) = 0 := by
+  rw [seirField_def]
+  exact seirFieldFixedN_dfe hp (totalPop (dfe params))
 
 /-- Uniqueness of the disease-free equilibrium among equilibria of `seirFieldFixedN params N`
 with `x .Iu = 0` and `x .Ir = 0` whenever `0 < params.k`, `0 < params.μc`, `0 < params.d₁`,
@@ -266,10 +270,10 @@ noncomputable def dfePropRural (params : Params) : ℝ :=
   dfe params .Sr / totalPop (dfe params)
 
 theorem dfePropUrban_def (params : Params) :
-    dfePropUrban params = dfe params .Su / totalPop (dfe params) := rfl
+    dfePropUrban params = dfe params .Su / totalPop (dfe params) := by rfl
 
 theorem dfePropRural_def (params : Params) :
-    dfePropRural params = dfe params .Sr / totalPop (dfe params) := rfl
+    dfePropRural params = dfe params .Sr / totalPop (dfe params) := by rfl
 
 /-- Explicit rational formula for `p₁ = S_u^* / N(E₀)` independent of `b₁ > 0`. -/
 theorem dfePropUrban_eq_explicit {params : Params} (hp : params.IsBiological)
@@ -302,12 +306,14 @@ theorem dfePropRural_eq_explicit {params : Params} (hp : params.IsBiological)
   field_simp [hb₁.ne', hμ.ne', hd.ne', (add_pos_of_pos_of_nonneg hμ hm).ne', hden]
 
 theorem dfePropUrban_pos {params : Params} (hp : params.IsBiological) (hb₁ : 0 < params.b₁) :
-    0 < dfePropUrban params :=
-  div_pos (div_pos hb₁ (add_m_pos hp)) (totalPop_dfe_pos hp hb₁)
+    0 < dfePropUrban params := by
+  rw [dfePropUrban_def, dfe_Su]
+  exact div_pos (div_pos hb₁ (add_m_pos hp)) (totalPop_dfe_pos hp hb₁)
 
 theorem dfePropRural_nonneg {params : Params} (hp : params.IsBiological) (hb₁ : 0 < params.b₁) :
     0 ≤ dfePropRural params := by
   have h1p := hp.one_sub_p_nonneg
+  rw [dfePropRural_def, dfe_Sr]
   exact div_nonneg (div_nonneg (mul_nonneg (mul_nonneg h1p hb₁.le) hp.2.2.2.1)
     (mul_nonneg hp.2.2.1.le (add_m_pos hp).le)) (totalPop_dfe_pos hp hb₁).le
 
@@ -325,14 +331,26 @@ theorem dfePropUrban_add_dfePropRural_le_one {params : Params} (hp : params.IsBi
 def infectedIndex : Fin 4 → Compartment
   | 0 => .Eu | 1 => .Er | 2 => .Iu | 3 => .Ir
 
-@[simp, grind =] theorem infectedIndex_0 : infectedIndex 0 = .Eu := rfl
-@[simp, grind =] theorem infectedIndex_1 : infectedIndex 1 = .Er := rfl
-@[simp, grind =] theorem infectedIndex_2 : infectedIndex 2 = .Iu := rfl
-@[simp, grind =] theorem infectedIndex_3 : infectedIndex 3 = .Ir := rfl
+/-- Defining equality for `infectedIndex`. -/
+theorem infectedIndex_def (i : Fin 4) :
+    infectedIndex i = match i with
+      | 0 => .Eu | 1 => .Er | 2 => .Iu | 3 => .Ir := by
+  fin_cases i <;> rfl
+
+@[simp, grind =] theorem infectedIndex_0 : infectedIndex 0 = .Eu := by rfl
+@[simp, grind =] theorem infectedIndex_1 : infectedIndex 1 = .Er := by rfl
+@[simp, grind =] theorem infectedIndex_2 : infectedIndex 2 = .Iu := by rfl
+@[simp, grind =] theorem infectedIndex_3 : infectedIndex 3 = .Ir := by rfl
 
 /-- Exact `4 × 4` Jacobian of the infected compartments `(Eu, Er, Iu, Ir)` at `dfe params`. -/
 noncomputable def infectedJacobianAtDFE (params : Params) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦ seirJacobian params (dfe params) (infectedIndex i) (infectedIndex j)
+
+/-- Defining equality for `infectedJacobianAtDFE`. -/
+theorem infectedJacobianAtDFE_def (params : Params) :
+    infectedJacobianAtDFE params =
+      Matrix.of fun i j ↦ seirJacobian params (dfe params) (infectedIndex i) (infectedIndex j) := by
+  exact (rfl : infectedJacobianAtDFE params = _)
 
 /-- Exact new-infection transmission matrix `T` in the `(Eu, Er, Iu, Ir)` basis. -/
 noncomputable def ngmTransmission (params : Params) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -340,6 +358,13 @@ noncomputable def ngmTransmission (params : Params) : Matrix (Fin 4) (Fin 4) ℝ
     | 0, 2 => params.β * dfePropUrban params
     | 1, 3 => params.β * dfePropRural params
     | _, _ => 0
+
+/-- Defining equality for `ngmTransmission`. -/
+theorem ngmTransmission_def (params : Params) :
+    ngmTransmission params = Matrix.of fun i j ↦ match i, j with
+      | 0, 2 => params.β * dfePropUrban params
+      | 1, 3 => params.β * dfePropRural params
+      | _, _ => 0 := by rfl
 
 /-- Exact transition matrix `Σ` in the `(Eu, Er, Iu, Ir)` basis (`(1, 1)` entry is `-(k + μc)`). -/
 def ngmTransition (params : Params) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -352,6 +377,18 @@ def ngmTransition (params : Params) : Matrix (Fin 4) (Fin 4) ℝ :=
     | 3, 1 => params.k
     | 3, 3 => -(params.γ + params.μc)
     | _, _ => 0
+
+/-- Defining equality for `ngmTransition`. -/
+theorem ngmTransition_def (params : Params) :
+    ngmTransition params = Matrix.of fun i j ↦ match i, j with
+      | 0, 0 => -(params.k + params.μc + params.m)
+      | 1, 0 => (1 - params.p) * params.m
+      | 1, 1 => -(params.k + params.μc)
+      | 2, 0 => params.k
+      | 2, 2 => -(params.γ + params.μc)
+      | 3, 1 => params.k
+      | 3, 3 => -(params.γ + params.μc)
+      | _, _ => 0 := by rfl
 
 /-- Exact inverse `Σ⁻¹` of the transition matrix `ngmTransition params`. -/
 noncomputable def ngmTransitionInv (params : Params) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -370,14 +407,40 @@ noncomputable def ngmTransitionInv (params : Params) : Matrix (Fin 4) (Fin 4) �
     | 3, 3 => -1 / c
     | _, _ => 0
 
+/-- Defining equality for `ngmTransitionInv`. -/
+theorem ngmTransitionInv_def (params : Params) :
+    ngmTransitionInv params =
+      let a := params.k + params.μc + params.m
+      let b := params.k + params.μc
+      let c := params.γ + params.μc
+      let q := (1 - params.p) * params.m
+      Matrix.of fun i j ↦ match i, j with
+        | 0, 0 => -1 / a
+        | 1, 0 => -q / (a * b)
+        | 1, 1 => -1 / b
+        | 2, 0 => -params.k / (a * c)
+        | 2, 2 => -1 / c
+        | 3, 0 => -params.k * q / (a * b * c)
+        | 3, 1 => -params.k / (b * c)
+        | 3, 3 => -1 / c
+        | _, _ => 0 := by rfl
+
 /-- Full-domain `4 × 4` next-generation matrix `K_L = -T * Σ⁻¹`. -/
 noncomputable def ngmFull (params : Params) : Matrix (Fin 4) (Fin 4) ℝ :=
   -(ngmTransmission params * ngmTransitionInv params)
+
+/-- Defining equality for `ngmFull`. -/
+theorem ngmFull_def (params : Params) :
+    ngmFull params = -(ngmTransmission params * ngmTransitionInv params) := by rfl
 
 /-- Exact `2 × 2` small-domain next-generation matrix `K_S = E * (-T Σ⁻¹) * Eᵀ` on `(Eu, Er)`
 (retaining the `(1, 0)` urban-to-rural cross-entry). -/
 noncomputable def ngmSmall (params : Params) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ ngmFull params (i.castAdd 2) (j.castAdd 2)
+
+/-- Defining equality for `ngmSmall`. -/
+theorem ngmSmall_def (params : Params) :
+    ngmSmall params = Matrix.of fun i j ↦ ngmFull params (i.castAdd 2) (j.castAdd 2) := by rfl
 
 /-- Urban basic reproduction number
 `ℛ_{0,u} = β * p₁ * k / ((γ + μc) * (k + m + μc))`. -/
@@ -395,12 +458,12 @@ noncomputable def R0r (params : Params) : ℝ :=
 noncomputable def R0 (params : Params) : ℝ := max (R0u params) (R0r params)
 
 theorem R0u_def (params : Params) : R0u params = params.β * dfePropUrban params * params.k /
-    ((params.γ + params.μc) * (params.k + params.m + params.μc)) := rfl
+    ((params.γ + params.μc) * (params.k + params.m + params.μc)) := by rfl
 
 theorem R0r_def (params : Params) : R0r params = params.β * dfePropRural params * params.k /
-    ((params.γ + params.μc) * (params.k + params.μc)) := rfl
+    ((params.γ + params.μc) * (params.k + params.μc)) := by rfl
 
-theorem R0_def (params : Params) : R0 params = max (R0u params) (R0r params) := rfl
+theorem R0_def (params : Params) : R0 params = max (R0u params) (R0r params) := by rfl
 
 /-- Explicit rational formula for `R0u params` when `params.IsBiological` and `0 < params.b₁`. -/
 theorem R0u_eq_explicit {params : Params} (hp : params.IsBiological) (hb₁ : 0 < params.b₁) :
@@ -449,8 +512,8 @@ theorem infectedJacobianAtDFE_eq_transmission_add_transition (params : Params) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     dsimp [infectedJacobianAtDFE, ngmTransmission, ngmTransition, infectedIndex] <;>
-    simp only [dfePropUrban_def, dfePropRural_def, zero_add, add_zero, sub_zero, zero_sub,
-      mul_zero, zero_div]
+    simp only [seirJacobian_apply, dfe_Iu, dfe_Ir, dfePropUrban_def, dfePropRural_def,
+      zero_add, add_zero, sub_zero, zero_sub, mul_zero, zero_div]
   · rw [show (dfe params).ofLp .Su = dfe params .Su from rfl, dfe_Su]
     linear_combination (params.β * (params.b₁ / (params.μc + params.m))) * hN
   · rw [show (dfe params).ofLp .Sr = dfe params .Sr from rfl, dfe_Sr]
@@ -603,7 +666,7 @@ theorem erratum_chapter03_dfe_discrepancy {params : Params} (hp : params.IsBiolo
     · right; simp only [dfe_Qr]
       exact div_pos (mul_pos (mul_pos (lt_of_le_of_ne hp0 (Ne.symm hp_zero)) hb₁) hm)
         (mul_pos hd (add_pos hμ hm))
-  refine ⟨⟨rfl, rfl⟩, h_sr_or_qr, fun hne heq ↦ ?_⟩
+  refine ⟨⟨dfe_Eu params, dfe_Iu params⟩, h_sr_or_qr, fun hne heq ↦ ?_⟩
   rw [div_eq_div_iff (add_pos hμ hm).ne' (add_pos hm hm).ne'] at heq
   exact hne (mul_right_cancel₀ hb₁.ne' (by linarith) |>.symm)
 

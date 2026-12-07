@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Polekhin, "Asymptotically Stable
-   Non-Falling Solutions of the Kapitza-Whitney Pendulum", arXiv:2205.12057 (v1),
+   Non-Falling Solutions of the Kapitza-Whitney Pendulum", arXiv:2205.12057 (v2),
    https://arxiv.org/abs/2205.12057. Original paper copyright (c) 2022 Ivan Polekhin, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.ODE.Gronwall.TwoSided
 import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 
 /-!
-# Proposition 2 Periodic Branches for the Averaged System (`arXiv:2205.12057v1`)
+# Proposition 2 Periodic Branches for the Averaged System (`arXiv:2205.12057v2`)
 
 Formalization of Proposition 2 of Section 3.1 of Ivan Polekhin's preprint
 (`main.tex`, lines 215--232) on the averaged Kapitza--Whitney

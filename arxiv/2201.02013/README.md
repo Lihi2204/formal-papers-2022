@@ -1,8 +1,10 @@
-# List-Decodable Codes for Single-Deletion Single-Substitution with List-Size Two (`arXiv:2201.02013v1`)
+# List-Decodable Codes for Single-Deletion Single-Substitution with List-Size Two (`arXiv:2201.02013v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source of `arXiv:2201.02013v1` (`List-decodable_Codes_for_Single-deletion_Single-substitution_with_List-size_Two_-_Full.tex`).
+All citations below refer to the compiled LaTeX source of `arXiv:2201.02013v2` (`List-decodable_Codes_for_Single-deletion_Single-substitution_with_List-size_Two_-_Full.tex`).
 
 ### 1. Initial Cutpoint $p_0 = 1$ in Lemma 2 (Section IV, lines 403–412)
 
@@ -23,22 +25,22 @@ All citations below refer to the compiled LaTeX source of `arXiv:2201.02013v1` (
 - **Title**: *List-decodable Codes for Single-deletion Single-substitution with List-size Two*
 - **Authors**: Wentu Song, Kui Cai, and Tuan Thanh Nguyen
 - **Copyright**: Copyright © 2022 the author(s) (no separate copyright line supplied in the compiled LaTeX preprint; retained by the author(s) under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2201.02013> (`arXiv:2201.02013v1`, submitted 2022-01-06, revised 2022-01-26)
+- **Source**: <https://arxiv.org/abs/2201.02013> (`arXiv:2201.02013v2`, submitted 2022-01-06, revised 2022-01-26)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legal text: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is without warranties of any kind, as set forth in Section 5 of the CC BY 4.0 license (<https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: This directory (`Papers/arxiv_2201_02013/`), `Papers/arxiv_2201_02013.lean`, and `PaperLib/InformationTheory/Coding/VarshamovTenengolts.lean` are an AI-generated Lean 4 formalization adapting the mathematical definitions, lemmas, and theorems of `arXiv:2201.02013v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This directory (`Papers/arxiv_2201_02013/`), `Papers/arxiv_2201_02013.lean`, and `PaperLib/InformationTheory/Coding/VarshamovTenengolts.lean` are an AI-generated Lean 4 formalization adapting the mathematical definitions, lemmas, and theorems of `arXiv:2201.02013v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Mathematical Scope
 
-This formalization covers all definitions, remarks, claims, lemmas, theorems, and worked numerical examples of `arXiv:2201.02013v1` in Lean 4 (`v4.36.0`, `module` system), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, remarks, claims, lemmas, theorems, and worked numerical examples of `arXiv:2201.02013v2` in Lean 4 (`v4.36.0`, `module` system), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 In particular:
 - Every block length $n \ge 2$ admits parameters $(c_0, c_1, c_2) \in \mathbb{Z}_4 \times \mathbb{Z}_{2n} \times \mathbb{Z}_{2n^2}$ such that the code $\mathscr{C}_n(c_0, c_1, c_2)$ of non-constant binary words satisfies $\lvert \mathscr{C}_n(c_0, c_1, c_2) \rvert \ge 2^n / (16n^3)$ (hence is nonempty with exact redundancy $n - \log_2 \lvert \mathscr{C}_n(c_0, c_1, c_2) \rvert \le 3\log_2 n + 4$) and is list-decodable for single-deletion and single-substitution with list size $2$.
-- Two minor statement discrepancies in `arXiv:2201.02013v1` (the initial cutpoint $p_0 = 1$ in Lemma 2 and the strict sum inequality `< M n^j` at $j = 1$) are documented with compiling counterexamples on genuine binary word carriers and repaired in `## Formalization Notes` and `Papers/arxiv_2201_02013/Errata.lean`.
+- Two minor statement discrepancies in `arXiv:2201.02013v2` (the initial cutpoint $p_0 = 1$ in Lemma 2 and the strict sum inequality `< M n^j` at $j = 1$) are documented with compiling counterexamples on genuine binary word carriers and repaired in `## Formalization Notes` and `Papers/arxiv_2201_02013/Errata.lean`.
 
 ## Module Mapping
 
-| Source Location (`arXiv:2201.02013v1`) | Lean Module | Key Declarations |
+| Source Location (`arXiv:2201.02013v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section II, Remark 1 (Table 1) | `PaperLib/InformationTheory/Coding/VarshamovTenengolts.lean`, `Papers/arxiv_2201_02013/Defs.lean` | `TauCeti.delSub`, `TauCeti.delSubBall`, `TauCeti.decodeDelSubBits`, `Papers.arxiv_2201_02013.remark1_delSub_of_mem_delSubBall` |
 | Section III, Equations (1)–(2) | `PaperLib/InformationTheory/Coding/VarshamovTenengolts.lean`, `Papers/arxiv_2201_02013/Defs.lean` | `TauCeti.vtSyndrome`, `Papers.arxiv_2201_02013.vtSyndrome_eq_sum_tail`, `TauCeti.vtSyndrome_sub_vtSyndrome_eq` |

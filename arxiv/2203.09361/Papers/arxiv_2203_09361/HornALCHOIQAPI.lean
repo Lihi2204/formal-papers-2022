@@ -48,7 +48,7 @@ theorem CQ.terms_def (cq : CQ) :
   (cq.atoms.flatMap fun
     | .top t | .bot t | .concept _ t => [t]
     | .role _ t₁ t₂ => [t₁, t₂]).dedup
-) := rfl
+  ) := rfl
 
 theorem HornALCHOIQAxiom.toFO_eq1 (lhs : List ℕ) (d : ℕ) :
     (HornALCHOIQAxiom.conj lhs (some d)).toFO =

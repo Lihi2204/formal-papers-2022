@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Bisewski and Grigori Jasnovidov,
-   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v1,
+   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v2,
    https://arxiv.org/abs/2209.13972. Original paper copyright (c) 2022 Krzysztof Bisewski and
    Grigori Jasnovidov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode for the
@@ -16,11 +16,11 @@ import PaperLib.Probability.BrownianMotion.ReflectionHitting.IncrementTail
 import Mathlib.MeasureTheory.Integral.Layercake
 
 /-!
-# Exact Brownian Speed of Convergence of Piterbarg Constants (`arXiv:2209.13972v1`)
+# Exact Brownian Speed of Convergence of Piterbarg Constants (`arXiv:2209.13972v2`)
 
 This module formalizes under standard Lean axioms the exact `√δ` small-mesh asymptotic expansion
-of discrete Piterbarg constants in the Brownian case `α = 1` (`arXiv:2209.13972v1`, Section 2.2
-and Section 3):
+of discrete Piterbarg constants in the Brownian case `α = 1` (`arXiv:2209.13972v2`, Sections 2
+and 3):
 
 1. **Positivity of the Euler–Riemann zeta constant**: `0 < -(riemannZeta (1 / 2)).re / √Real.pi`
    (`neg_riemannZeta_half_re_div_sqrt_pi_pos`), with `(riemannZeta (1 / 2)).im = 0`
@@ -52,7 +52,7 @@ and Section 3):
 ## Source correspondence
 
 * `speed_of_convergence_piterbarg_01_11_2022.tex`
-  (`arXiv:2209.13972v1`), Theorem 2.3 (, lines 262–271) and lines 449–517:
+  (`arXiv:2209.13972v2`), Theorem 2.3 (lines 262–271) and lines 449–517:
   `neg_riemannZeta_half_re_div_sqrt_pi_pos`, `tendsto_piterbargConst_one_Ici_sub_div_sqrt`,
   `piterbargConst_one_Ici_sub_discrete_isEquivalent`,
   `tendsto_piterbargConst_one_univ_sub_div_sqrt`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Ju, Xiao Li, Zhonghua Qiao,
    "Stabilized Exponential-SAV Schemes Preserving Energy Dissipation Law and Maximum Bound
-   Principle for The Allen–Cahn Type Equations", arXiv:2203.06829 (arXiv:2203.06829v2),
+   Principle for The Allen–Cahn Type Equations", arXiv:2203.06829 (arXiv:2203.06829v1),
    https://arxiv.org/abs/2203.06829, DOI: https://doi.org/10.1007/s10915-022-01921-9. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Formulation and unconditional stability analysis of the first-order stabilized exponential scalar
 auxiliary variable (`sESAV1`) scheme for the two-dimensional periodic Allen–Cahn equation on
-$\Omega = (0, L)^2$, following Ju–Li–Qiao (`arXiv:2203.06829v2`, Section 3 and Section 3.1).
+$\Omega = (0, L)^2$, following Ju–Li–Qiao (`arXiv:2203.06829v1`, Section 3 and Section 3.1).
 
 All regularity hypotheses on the nonlinear potential $F$ and reaction $f = -F'$ are stated locally
 on $[-\beta, \beta]$ (`ContinuousOn F (Set.Icc (-β) β)`,

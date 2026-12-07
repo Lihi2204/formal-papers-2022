@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, "On a conjecture on shifted
-   primes with large prime factors", arXiv:2208.11316, https://arxiv.org/abs/2208.11316.
+   primes with large prime factors", arXiv:2208.11316v2, https://arxiv.org/abs/2208.11316v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -80,13 +80,13 @@ $x^{1/2}$ derived from `PaperLib.NumberTheory.Sieve.mikawa_progression_equidistr
   `Papers.arxiv_2208_11316.shiftedPrimeUniformLargeFactorFinset_subset`,
   `Papers.arxiv_2208_11316.shiftedPrimeUniformLargeFactorCount_le`,
   `Papers.arxiv_2208_11316.shiftedPrimeLargeFactorCount_half_five`.
-- Conjecture 1.1 (`\label{conje1}`, lines 118–120):
+- Conjecture 1.1 (lines 118–120):
   `Papers.arxiv_2208_11316.ChenChenShiftedPrimeConjectureAt`,
   `Papers.arxiv_2208_11316.chenChenShiftedPrimeConjectureAt_def`,
   `Papers.arxiv_2208_11316.chenChenShiftedPrimeConjectureAt_iff_eventually_ge`,
   `Papers.arxiv_2208_11316.ChenChenShiftedPrimeConjecture`,
   `Papers.arxiv_2208_11316.chenChenShiftedPrimeConjecture_def`.
-- Lemma 2.3 (`\label{lem3}`, lines 158–162) and Display `\label{eq2-1}` (lines 178–185, recording
+- Lemma 2.3 (lines 158–162) and Equation `(2.1)` (lines 178–185, recording
   the sharp $1 / (c \log x)$ prefactor from $\log q \ge c \log x$ used at line 238):
   `Papers.arxiv_2208_11316.shiftedPrimeUniformLargeFactorCount_le_sum_primeCountingMod`,
   `Papers.arxiv_2208_11316.shiftedPrimeUniformLargeFactorCount_eq_sum_primeCountingMod`,
@@ -94,14 +94,14 @@ $x^{1/2}$ derived from `PaperLib.NumberTheory.Sieve.mikawa_progression_equidistr
   `Papers.arxiv_2208_11316.exists_abs_shiftedPrimeLargeFactorCount_sub_uniform_le`,
   `Papers.arxiv_2208_11316.isBigO_shiftedPrimeLargeFactorCount_sub_uniform`,
   `Papers.arxiv_2208_11316.exists_shiftedPrimeLargeFactorCount_le_inv_mul_log_sum_add`.
-- Lemma 2.4 (`\label{lem4}`, lines 165–171):
+- Lemma 2.4 (lines 165–171):
   `Papers.arxiv_2208_11316.exists_mikawa_band_functions_of_mem_Ioo`,
   `Papers.arxiv_2208_11316.exists_mikawa_band_functions`,
   `Papers.arxiv_2208_11316.not_exists_mikawa_band_functions_of_one_le`.
 
 ## Formalization notes
 
-In Lemma 2.4 (`\label{lem4}`, lines 168–170), the `"Moreover, for any fixed \varepsilon > 0"`
+In Lemma 2.4 (lines 168–170), the `"Moreover, for any fixed \varepsilon > 0"`
 refinement combining $K_1(\theta) > 0$ on $(0, 17 / 32)$ with $K_1(1 / 2) = 1 - \varepsilon$
 requires $\varepsilon < 1$, because $1 / 2 \in (0, 17 / 32)$ forces $1 - \varepsilon = K_1(1 / 2) >
 0$. This boundary condition is witnessed by

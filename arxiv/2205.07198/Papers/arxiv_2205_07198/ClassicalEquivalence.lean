@@ -57,7 +57,7 @@ solutions, and proves the converse d'Alembert representation (`classicalSol_to_i
 ## Source correspondence
 
 - Proposition `prop:system` (lines 367–388) and equations `(2.2)`, `(2.4)`–`(2.8)` in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 
@@ -466,7 +466,7 @@ theorem isC1IntegralWaveSol_of_spatial_partials {A B p q ε T : ℝ} {f g : ℝ 
 
 /-! ### Proposition `prop:system` and Classical d'Alembert Representation -/
 
-/-- **Proposition `prop:system`** (line 367 in `arXiv:2205.07198v3`):
+/-- **Proposition `prop:system`** (line 367 in `arXiv:2205.07198v4`):
 If `(f, g) ∈ C^2(ℝ) × C^1(ℝ)` and `(u, w)` is a `C^1` solution of the coupled integral system
 `system` on `ℝ × [0, T]` (`T > 0`), then `w = u_t` on `ℝ × [0, T]` and `u` is a classical `C^2`
 solution of `IVP_combined` on `ℝ × [0, T]`. -/
@@ -624,7 +624,7 @@ theorem prop_system {A B p q ε T : ℝ} {f g : ℝ → ℝ} {u w : ℝ × ℝ �
 
 /-! ### Converse: Every Classical `C^2` Solution Solves the Integral System -/
 
-/-- **Section 2 d'Alembert Equivalence** (equations `(2.4)`–`(2.6)` in `arXiv:2205.07198v3`):
+/-- **Section 2 d'Alembert Equivalence** (equations `(2.4)`–`(2.6)` in `arXiv:2205.07198v4`):
 Every classical `C^2` solution `u` of `IVP_combined` on `ℝ × [0, T]` (`T > 0`) yields a `C^1`
 (and hence continuous) solution `(u, fun r ↦ partialT T u r.1 r.2)` of `system`. -/
 theorem classicalSol_to_integralSystem {A B p q ε T : ℝ} {f g : ℝ → ℝ} {u : ℝ × ℝ → ℝ}
@@ -1068,7 +1068,7 @@ theorem integralSol_inLightConeOn {A B p q ε T R : ℝ} {f g : ℝ → ℝ} {u 
   · rw [inLightConeOn_iff]; intro x t ht hgt; exact (hpoint x t ht hgt).1
   · rw [inLightConeOn_iff]; intro x t ht hgt; exact (hpoint x t ht hgt).2
 
-/-- **Finite speed of propagation (`support_sol`, equation (2.2) in `arXiv:2205.07198v3`)**:
+/-- **Finite speed of propagation (`support_sol`, equation (2.2) in `arXiv:2205.07198v4`)**:
 any classical `C^2` solution `u` of `IVP_combined` on `ℝ × [0, T]` with initial data supported in
 `{|x| ≤ R}` satisfies `InLightConeOn R T u` and
 `InLightConeOn R T (fun r ↦ partialT T u r.1 r.2)`. -/

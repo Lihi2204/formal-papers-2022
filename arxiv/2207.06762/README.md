@@ -1,5 +1,7 @@
 # A Short Note on the Pell-Lucas-Eisenstein Series (`arXiv:2207.06762v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory and the umbrella module `Papers/arxiv_2207_06762.lean` contain a complete,
 unconditional Lean 4 formalization of *A Short Note on the Pell-Lucas-Eisenstein Series* by
 Mine Uysal, Ilker Inam, and Engin Özkan (`arXiv:2207.06762v1`).

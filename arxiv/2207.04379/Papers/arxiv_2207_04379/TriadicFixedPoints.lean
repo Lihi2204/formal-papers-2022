@@ -10,6 +10,8 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors or copyright holders is implied. See README.md. -/
 
+public import Papers.arxiv_2207_04379.OperatorEquations
+public import Papers.arxiv_2207_04379.PadicPrelims
 public import Papers.arxiv_2207_04379.TriadicCylinders
 
 import Mathlib.NumberTheory.Padics.Hensel
@@ -21,7 +23,7 @@ import TauCeti.NumberTheory.Padics.PadicIntegers
 This module establishes the unconditional solvability and fixed-point cardinality classification
 for the nonlinear $3$-adic Hard-Core operator
 $F_\lambda : C_0(\mathbb{N}, \mathbb{Q}_3) \to C_0(\mathbb{N}, \mathbb{Q}_3)$ from §3.1
-(`arXiv:2207.04379v1`, Lemma 3 `\label{exsolp3}` and Theorem 6 `\label{unique}`, lines 363–394),
+(`arXiv:2207.04379v1`, Lemma 3 and Theorem 6, lines 363–394),
 building on the triadic unit cylinders and integral cubic results of `TriadicCylinders`:
 
 1. **Unconditional classification of $t^3 - t/3 = \theta + 2/27$ and `fixedPointSet lam` over
@@ -56,7 +58,7 @@ building on the triadic unit cylinders and integral cubic results of `TriadicCyl
 ## Source correspondence
 
 - `main.tex` (`arXiv:2207.04379v1`):
-  - §3.1, Lemma 3 and Theorem 6 (`\label{unique}`, lines 363–394):
+  - §3.1, Lemma 3 and Theorem 6 (lines 363–394):
     `exists_hcDepressedCubic_three_iff`, `natCard_depressedCubicSet_three`,
     `natCard_fixedPointSet_three`, `natCard_fixedPointSet_three_of_norm_sq_lt_twentySeven`,
     `natCard_fixedPointSet_three_of_twentySeven_lt_norm`, and the four shell-$27$ witnesses at
@@ -64,7 +66,7 @@ building on the triadic unit cylinders and integral cubic results of `TriadicCyl
 
 ## Source formalization notes
 
-- **Lemma 3 and Theorem 6 (`\label{unique}`, lines 368–394 of
+- **Lemma 3 and Theorem 6 (lines 368–394 of
   `arXiv:2207.04379v1`)**:
   In the proof of Lemma 3 (line 379), the shell $|\theta + 2/27|_3 = 27$ is dismissed on the
   ground that $(a^*, b^*) \notin \Delta$ for $a^* = -1 = 2 + 2 \cdot 3 + 2 \cdot 3^2 + \cdots$.

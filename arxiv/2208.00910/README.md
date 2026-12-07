@@ -1,7 +1,9 @@
 # Spherical Functions and Spectrum of the Laplacian on Semi-Homogeneous Trees
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the full paper *"Spherical functions and spectrum of the Laplacian on
-semi-homogeneous trees"* (`arXiv:2208.00910v1`, Enrico Casadio Tarabusi & Massimo A. Picardello).
+semi-homogeneous trees"* (`arXiv:2208.00910v2`, Enrico Casadio Tarabusi & Massimo A. Picardello).
 All definitions, lemmas, propositions, theorems, and corollaries are formalized with zero `sorry`s
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) strictly inside
 `namespace Papers.arxiv_2208_00910`, built over canonical `Mathlib`, `TauCeti`, and shared
@@ -11,7 +13,7 @@ under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) str
 
 This document records typographical and mathematical discrepancies found during the formalization of
 Enrico Casadio Tarabusi and Massimo A. Picardello, *"Spherical functions and spectrum of the
-Laplacian on semi-homogeneous trees"* (`arXiv:2208.00910v1`, DOI `10.1007/s11118-025-10244-x`),
+Laplacian on semi-homogeneous trees"* (`arXiv:2208.00910v2`, DOI `10.1007/s11118-025-10244-x`),
 reference source `ArxiV-Semihomogeneous_spectra_2022-12-18.tex`.
 Every discrepancy below admits a sharp mathematical repair under which all downstream theorems of
 the paper hold and are formalized in `Papers/arxiv_2208_00910/`. Concrete counterexamples on
@@ -238,7 +240,7 @@ infinite semi-homogeneous trees (`semiHomogeneousTree 2 5`, `semiHomogeneousTree
 - **Title**: *Spherical functions and spectrum of the Laplacian on semi-homogeneous trees*
 - **Author(s)**: Enrico Casadio Tarabusi, Massimo A. Picardello
 - **Copyright**: Copyright © 2025 Enrico Casadio Tarabusi, Massimo A. Picardello (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.00910 (`arXiv:2208.00910v1`); DOI: https://doi.org/10.1007/s11118-025-10244-x; Potential Analysis
+- **Source**: https://arxiv.org/abs/2208.00910 (`arXiv:2208.00910v2`); DOI: https://doi.org/10.1007/s11118-025-10244-x; Potential Analysis
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -246,9 +248,9 @@ infinite semi-homogeneous trees (`semiHomogeneousTree 2 5`, `semiHomogeneousTree
 ## Scope
 
 - **Scope**: All compiled definitions, lemmas, propositions, theorems, and corollaries of
-  `arXiv:2208.00910v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`,
+  `arXiv:2208.00910v2` are formalized under standard Lean axioms (`propext`, `Classical.choice`,
   `Quot.sound`).
-- **Formalization notes**: Several typographical and mathematical inaccuracies in `arXiv:2208.00910v1`
+- **Formalization notes**: Several typographical and mathematical inaccuracies in `arXiv:2208.00910v2`
   are concretely refuted on genuine infinite semi-homogeneous tree models (`semiHomogeneousTree 2 5`,
   `5 2`, and `2 3`) in [`Papers/arxiv_2208_00910/Errata.lean`](Papers/arxiv_2208_00910/Errata.lean) and documented with
   exact line references and adjusted formulations in [Formalization Notes](#formalization-notes).

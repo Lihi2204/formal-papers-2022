@@ -26,7 +26,7 @@ surrogate predictor), and Appendix E (the four robust constrained Bayesian optim
 `REF`, `SMCS`, `MMCU`, and `MMCS`, their sample-budget and Gram-dimension invariants, uncoupled
 hypersphere equivalences, and intended-domain non-vacuity on the 2-dimensional analytical test
 case) in Pelamatti, Le Riche, Helbert, and Blanchet-Scalliet, *Coupling and selecting constraints
-in Bayesian optimization under uncertainties* (`arXiv:2204.00527v1`).
+in Bayesian optimization under uncertainties* (`arXiv:2204.00527v2`).
 
 ## Main declarations
 

@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.Exponential
 # Two-State Markov Chain Model: Complex Contour Integral and Residue Analysis
 
 Formalizes the complex contour integral and residue evaluation of the two-state Markov chain
-cycle and path moment generating functions from Section 4.2 of `arXiv:2201.00582v1` under
+cycle and path moment generating functions from Section 4.2 of `arXiv:2201.00582v2` under
 standard Lean axioms:
 
 * `kroneckerDelta_eq_circleIntegral`: Kronecker delta contour integral.
@@ -36,7 +36,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`), Section 4.2: `eq:2StateCyclesC`,
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`), Section 4.2: `eq:2StateCyclesC`,
   `eq:2StatePathsC`, `eq:z1*`, `eq:z2*`, `eq:2StateCyclesR`, `eq:2StatePathsR`,
   `eq:2StateCyclesFin`, `eq:2StatePathsFin`, and lines 505–550.
 -/

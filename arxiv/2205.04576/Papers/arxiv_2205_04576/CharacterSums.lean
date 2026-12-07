@@ -11,9 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2205_04576.CharacterSumsAux
+public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import PaperLib.NumberTheory.RiemannHypothesis.DirichletQuasi
+public import Papers.arxiv_2205_04576.Defs
 
-import PaperLib.NumberTheory.DirichletCharacter.RamanujanSum
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -22,18 +25,20 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.MellinTransform
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 import Mathlib.NumberTheory.LSeries.Nonvanishing
+import PaperLib.NumberTheory.DirichletCharacter.RamanujanSum
+import Papers.arxiv_2205_04576.CharacterSumsAux
 import TauCeti.NumberTheory.DirichletCharacter.LFunction.LogDeriv
 
 /-!
 # Smooth Twisted von Mangoldt Sums and Quasi-GRH Equivalence (Section 5)
 
 This module formalizes Section 5's main character-sum lemmas:
-- Lemma 5.1 (`\label{lem:ultraclean}`): the equivalence between
+- Lemma 5.1: the equivalence between
   `DirichletCharacter.QuasiRiemannHypothesis` at $\beta_0 \in [1 / 2, 1)$ for a nonprincipal
   character $\chi$ modulo $q$ and smooth test-function bounds
   $\sum_{n \ge 1} \Lambda(n) \chi(n) B(n / X) \ll_{q, B, \varepsilon} X^{\beta_0 + \varepsilon}$,
   together with its `cutoffX B < X` variant;
-- Lemma 5.2 (`\label{lem:aloevera}`): the additive-twist expansion of
+- Lemma 5.2: the additive-twist expansion of
   $\sum_{n \ge 1} \Lambda(n) \mathbf{e}(-n m / q) B(n / X)$ with main term
   $\frac{\mu(q)}{\varphi(q)} \sum_{n \ge 1} \Lambda(n) B(n / X)$ under
   `DirichletCharacter.ModQuasiRiemannHypothesis q β₀`.
@@ -50,19 +55,19 @@ This module formalizes Section 5's main character-sum lemmas:
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Section 5 (`\label{sec:pfThm1}`, lines 741–877):
-  - `\label{lem:ultraclean}` (lines 757–788):
+  Section 5 (lines 741–877):
+  - Lemma 5.1 (lines 757–788):
     `quasiRiemannHypothesis_iff_forall_testFunction_bound`,
     `quasiRiemannHypothesis_iff_forall_testFunction_bound_cutoffX`.
-  - `\label{lem:aloevera}` (lines 790–820):
+  - Lemma 5.2 (lines 790–820):
     `exists_norm_vonMangoldt_fourierChar_sub_moebius_le`.
-  - Equations `\label{eq:chi-basic}`–`\label{eq:calcu}` and line 868 (lines 838–870):
-    re-exported from `CharacterSumsAux` (`sum_conj_dirichletCharacter_coprime_eq_zero`,
+  - Equations `(5.3)`–`(5.4)` and line 868 (lines 838–870):
+    proved in `CharacterSumsAux` (`sum_conj_dirichletCharacter_coprime_eq_zero`,
     `primitive_dirichletCharacter_eq_gaussSum_div_mul_sum_fourierChar`).
 
 ## Formalization notes
 
-- In the proof of `\label{lem:ultraclean}` (line 784), the displayed real inequality
+- In the proof of Lemma 5.1 (line 784), the displayed real inequality
   $\sum_{X/2 < n \le X} \Lambda(n) \chi(n) B(n/X) \le \sum_{n \ge 1} \Lambda(n) \chi(n) B(n/X)$ is
   written as if $\chi(n)$ were real and nonnegative; here direction `(ii) → (i)` is proved directly
   for arbitrary complex nonprincipal characters via Mellin inversion and analytic continuation.

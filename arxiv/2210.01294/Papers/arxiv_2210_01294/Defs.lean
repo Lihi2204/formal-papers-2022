@@ -27,21 +27,21 @@ monitoring functions, Skorokhod-reflected uncertainty dynamics, average uncertai
 and standing assumptions for `arXiv:2210.01294v1`.
 
 ## Main declarations
-- `Papers.«arxiv-2210.01294».AdmissibleControl`: measurable controls `u : ℝ → ℝ` valued in
+- `Papers.arxiv_2210_01294.AdmissibleControl`: measurable controls `u : ℝ → ℝ` valued in
   `[-1, 1]` on `[0, T]`.
-- `Papers.«arxiv-2210.01294».agentTraj`: first-order agent trajectory `s_j(t) = s₀ j + ∫_0^t u_j`.
-- `Papers.«arxiv-2210.01294».monitoringFun`: individual sensing function `p_{ij}(ϑ_i, s_j)`.
-- `Papers.«arxiv-2210.01294».jointMonitoring`: joint sensing function `P(ϑ_i, s)`.
-- `Papers.«arxiv-2210.01294».uncertaintyTraj`: nonnegative uncertainty trajectory `R_i(t)` via
+- `Papers.arxiv_2210_01294.agentTraj`: first-order agent trajectory `s_j(t) = s₀ j + ∫_0^t u_j`.
+- `Papers.arxiv_2210_01294.monitoringFun`: individual sensing function `p_{ij}(ϑ_i, s_j)`.
+- `Papers.arxiv_2210_01294.jointMonitoring`: joint sensing function `P(ϑ_i, s)`.
+- `Papers.arxiv_2210_01294.uncertaintyTraj`: nonnegative uncertainty trajectory `R_i(t)` via
   Skorokhod reflection at `0`.
-- `Papers.«arxiv-2210.01294».cost`: finite-horizon average uncertainty objective `J(u)`.
-- `Papers.«arxiv-2210.01294».StandingAssumptions`: bounded target speeds and target separation.
-- `Papers.«arxiv-2210.01294».errata_lemma2_count_counterexample`: counterexample showing that up to
+- `Papers.arxiv_2210_01294.cost`: finite-horizon average uncertainty objective `J(u)`.
+- `Papers.arxiv_2210_01294.StandingAssumptions`: bounded target speeds and target separation.
+- `Papers.arxiv_2210_01294.errata_lemma2_count_counterexample`: counterexample showing that up to
   `⌈2 * T / Δmin⌉ + 1` (rather than `⌈T / Δmin⌉`) target-sensing phases can occur.
 
 ## Source correspondence
-- `sec:problem:formulation`, Eqs. (1)–(4), Remark 1 (`sections/problem_formulation.tex`).
-- `assumptions:one` (`sections/optimal_control_characterization.tex`).
+- Section II, Eqs. (1)–(4b), Remark 1 (`sections/problem_formulation.tex:1-35`).
+- Assumption 1 (`sections/optimal_control_characterization.tex:9-11`).
 
 ## Formalization notes
 - Remark 1 states that the monitoring function is monotonically increasing with distance, whereas
@@ -903,8 +903,8 @@ theorem eqOn_uncertaintyTraj_of_hasDerivWithinAt {N M : ℕ} {T : ℝ}
   rw [heq ht, uncertaintyTraj_eq_skorokhodReflect hr hA hAB R₀ hϑ hs ht]
 
 
-/-- Standing Assumption 1 (`assumptions:one`): target speeds bounded by `1` and minimum separation
-`2 max_j r_j + Δmin` between distinct targets. -/
+/-- Standing Assumption 1 (`sections/optimal_control_characterization.tex:9-11`): target speeds
+bounded by `1` and minimum separation `2 max_j r_j + Δmin` between distinct targets. -/
 structure StandingAssumptions {N M : ℕ} (T : ℝ) (r : Fin N → ℝ)
     (dϑ ϑ : Fin M → ℝ → ℝ) (Δmin : ℝ) : Prop where
   pos_T : 0 < T

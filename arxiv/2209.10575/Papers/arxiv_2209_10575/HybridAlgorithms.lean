@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Variable-Metric Gauss-Newton Hessian and Hybrid MSR3 / MSR3-fast Algorithms
 
 Formalization under standard Lean axioms of Section 7 (`\label{sec:hybrid alg}`, L2151–2318) of
-Aravkin, Burke, Sholokhov, and Zheng (`arXiv:2209.10575v1`):
+Aravkin, Burke, Sholokhov, and Zheng (`arXiv:2209.10575v2`):
 
 - **Gauss-Newton metric**: `lmeGaussNewtonHessian`, exact Hadamard difference
   `hessLmeDiagNegLogLik_eq_lmeGaussNewtonHessian_sub`, `posSemidef_lmeGaussNewtonHessian`,
@@ -66,7 +66,7 @@ variable {m p q : ℕ} (n : Fin m → ℕ)
 
 /-- Positive semidefinite Gauss-Newton Hessian approximation
 $\sum_{i=1}^m S_i^T [X_i^T;\; -Z_i^T]^T \Omega_i(\gamma)^{-1} [X_i\;\; -Z_i] S_i$
-from Section 7 (L2205–2213) of `arXiv:2209.10575v1`. -/
+from Section 7 (L2205–2213) of `arXiv:2209.10575v2`. -/
 noncomputable def lmeGaussNewtonHessian (β : Euc p) (γ : Euc q) :
     Matrix (Fin p ⊕ Fin q) (Fin p ⊕ Fin q) ℝ :=
   ∑ i : Fin m,
@@ -188,7 +188,7 @@ section HybridInteriorPoint
 
 /-- Fraction-to-boundary primal step size
 $\tau \min\left(1, \{-\gamma_i / d\gamma_i : d\gamma_i < 0\}\right)$ from L2263 and L2300 of
-`arXiv:2209.10575v1`. -/
+`arXiv:2209.10575v2`. -/
 noncomputable def fractionToBoundaryStep {q : ℕ} (τ : ℝ) (γ dγ : Euc q) : ℝ := by
   classical
   exact τ * Finset.univ.fold min (1 : ℝ) fun i ↦ if dγ i < 0 then -(γ i / dγ i) else 1
@@ -249,7 +249,7 @@ theorem add_fractionToBoundaryStep_pos {q : ℕ} {τ : ℝ} (hτ₀ : 0 < τ) (h
 
 /-- Central-path proximity neighborhood condition
 $\|\gamma \odot v - q^{-1} (\gamma^T v)\mathbf{1}\|_2 \le \frac{1}{2} q^{-1} (v^T \gamma)$
-from L2265 and L2302 of `arXiv:2209.10575v1`. -/
+from L2265 and L2302 of `arXiv:2209.10575v2`. -/
 noncomputable def centralPathProxNeighborhood {q : ℕ} (γ v : Euc q) : Prop :=
   let mean := (∑ i : Fin q, v i * γ i) / (q : ℝ)
   ‖WithLp.toLp 2 fun i : Fin q ↦ γ i * v i - mean‖ ≤ (1 / 2 : ℝ) * mean
@@ -342,7 +342,7 @@ variable {m p q : ℕ} (n : Fin m → ℕ)
   (X : ∀ i, Matrix (Fin (n i)) (Fin p) ℝ) (Z : ∀ i, Matrix (Fin (n i)) (Fin q) ℝ)
   (Y : ∀ i, EuclideanSpace ℝ (Fin (n i))) (Λ : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ)
 
-/-- Literal (unnegated) Newton direction from L2262 and L2298 of `arXiv:2209.10575v1`,
+/-- Literal (unnegated) Newton direction from L2262 and L2298 of `arXiv:2209.10575v2`,
 $(\nabla G_{\eta,\mu})^{-1} G_{\eta,\mu}$ using the Gauss-Newton Jacobian. -/
 noncomputable def kktNewtonDirUnnegated (η μ : ℝ) (z : Euc p × Euc q × Euc q)
     (w : Euc p × Euc q) : Euc p × Euc q × Euc q :=

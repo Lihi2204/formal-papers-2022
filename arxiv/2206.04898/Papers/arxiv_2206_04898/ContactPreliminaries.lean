@@ -47,7 +47,7 @@ satisfying `Q φ = φ Q`, establishing Section 2 and Lemma 3.2 of Venkatesha and
 - `Papers.arxiv_2206_04898.trace_lOp_eq_ricciTensor_ξ_ξ`.
 
 ## Source correspondence
-- `484.tex` (`arXiv:2206.04898v1`):
+- `484.tex` (`arXiv:2206.04898v2`):
   - Section 2 (Eqs. (4)–(7), `484.tex:73-84`): `covDeriv_ξ_eq`, `hOp_φ`, `inner_hOp_symm`,
     `trace_hOp`, `trace_φ_comp_hOp`.
 

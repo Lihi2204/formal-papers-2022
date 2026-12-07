@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Example 3.4 (Part I): Degasperis–Procesi ($b = 3$) Painlevé III & Table 2
 
 Formalization of Section 3, Example 3.4 (lines 984–1086) of Lucy E. Barnes and Andrew N. W. Hone,
-*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v1`):
+*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v5`):
 * **Painlevé III `(0, 4a/3, 1, -1)` transformation**: localization, global
   equivalence on `(0, ∞)`, lift lemma, and discrete reflection symmetry $(P, a) \mapsto (-P, -a)$.
 * **Bäcklund transformations $w^{(1)}, w^{(2)}$**: composite shifts

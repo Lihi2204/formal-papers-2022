@@ -1,9 +1,11 @@
-# Localized Eigenvectors on Metric Graphs (`arXiv:2203.09635v1`)
+# Localized Eigenvectors on Metric Graphs (`arXiv:2203.09635v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the analytical definitions, spectral equations, exact localization
 theorems, obstruction theorems, localization criterion $\mathcal{L}_q$, Inverse Participation
 Ratio $\mathrm{IPR}_q$, and boundary-condition preservation results of H. Kravitz, M. Brio, and
-J.-G. Caputo, *"Localized eigenvectors on metric graphs"* (`arXiv:2203.09635v1`), proved under
+J.-G. Caputo, *"Localized eigenvectors on metric graphs"* (`arXiv:2203.09635v3`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -11,7 +13,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Localized eigenvectors on metric graphs*
 - **Author(s)**: H. Kravitz, M. Brio, J. -G. Caputo
 - **Copyright**: Copyright © 2022 H. Kravitz, M. Brio, J. -G. Caputo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.09635 (`arXiv:2203.09635v1`); arXiv math-ph (2022)
+- **Source**: https://arxiv.org/abs/2203.09635 (`arXiv:2203.09635v3`); arXiv math-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Scope & Formalization Boundaries
 
 - **Formalized results**: Every mathematical definition, identity, theorem, table formula, and
-  analytical proof in `arXiv:2203.09635v1` (Sections 2, 3, 4, Appendix A, and Appendix B) is
+  analytical proof in `arXiv:2203.09635v3` (Sections 2, 3, 4, Appendix A, and Appendix B) is
   formalized on canonical finite rayless metric multigraphs `G : MetricGraph V BEdge Empty`,
   bridged directly to `MetricGraph.InKirchhoffDomain`, `MetricGraph.GraphL2`, and
   `MetricGraph.pointedWedgeRayless`, under standard Lean axioms (`propext`, `Classical.choice`,
@@ -42,5 +44,5 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Standing-wave quantization on active arcs**: In `localizationCriterion_le_half_of_two_equal_arcs` (Section 4), the half-wavelength quantization condition $2 k l_e \in \pi \mathbb{Z}$ is assumed only on active arcs ($A_e \neq 0$), allowing inactive arcs ($A_e = B_e = 0$) in the ambient graph to have arbitrary incommensurable lengths.
 - **Two-leaf resonance parametrization**: Following Appendix A.1 (`two_leaves_exists_localized_eigenvector` and `table6_two_leaves`), the odd-integer condition $(2p + 1) l_1 - (2q + 1) l_2 = 0$ ($p, q \in \mathbb{Z}$) is used directly, corresponding to odd integers $n_1 = 2q + 1$ and $n_2 = 2p + 1$ in Table 4.
-- **Manuscript typo in proof of Theorem 3.1**: In the proof body of Theorem 3.1 (`arXiv:2203.09635v1`), the ansatz is printed as $V_j = A_j \sin kx + B_j \sin kx$ (typo for $B_j \cos kx$ as in Eq. (6)); the formalization uses the intended ansatz $A_j \sin kx + B_j \cos kx$ (`edgeWave`) throughout.
+- **Manuscript typo in proof of Theorem 3.1**: In the proof body of Theorem 3.1 (`arXiv:2203.09635v3`), the ansatz is printed as $V_j = A_j \sin kx + B_j \sin kx$ (typo for $B_j \cos kx$ as in Eq. (6)); the formalization uses the intended ansatz $A_j \sin kx + B_j \cos kx$ (`edgeWave`) throughout.
 

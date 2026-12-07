@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 This module formalizes in Lean under standard Lean axioms the combinatorial generating-series
 identifications for Ramanujan's third-order mock theta function $\phi(q)$ and its bivariate
-extensions $B_\phi(z; q)$ and $A_\phi(z; q)$ from Section 5 of `arXiv:2202.03329v1`.
+extensions $B_\phi(z; q)$ and $A_\phi(z; q)$ from Section 5 of `arXiv:2202.03329v2`.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ extensions $B_\phi(z; q)$ and $A_\phi(z; q)$ from Section 5 of `arXiv:2202.03329
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.03329v1`), Section 5
+Source file: `main.tex` (`arXiv:2202.03329v2`), Section 5
 (, lines 552--568):
 
 - `\eqref{phi_defn}` (line 554): `mockThetaPhi_eq_tsum_scEven_sub_scOdd`.

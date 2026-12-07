@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ Formalization of the analytical four-component (`m = 2`, `Fin 4`) carbonated-wat
 solutions and wave-speed compatibility witnesses from Section 7.1.1
 (`Surfacecomplexx1.tex`, lines 922–1005) of A. C. Alvarez,
 J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical modeling*
-(`arXiv:2207.05625v1`), proved under standard Lean axioms:
+(`arXiv:2207.05625v2`), proved under standard Lean axioms:
 
 1. **Cross-plane four-wave Riemann–Goursat witness**: explicit smooth four-component
    carbonated-water system (`carbWaterDensities`, `carbOilDensities`, `carbRockAdsorption`) at
@@ -60,6 +60,9 @@ J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical model
   four-wave Riemann–Goursat witness, transversal $\Lambda_2 = 0$ contact integral curve and
   coinciding chemical shock, characteristic Buckley–Leverett shock speed comparison, and open
   strict $3$-Lax right-state family.
+- `Papers.arxiv_2207_05625.exists_carb_fourWave_contact_riemann_witness`: non-degenerate
+  constant-speed `WaveKind.contact` (`IsChemicalContactCurve`, `U_B ≠ U_C`) four-wave
+  Riemann–Goursat solution via `riemannSolution_fourWave_contact_of_compatible`.
 - `Papers.arxiv_2207_05625.exists_carb_threeWave_riemann_witness`: same-plane four-component
   three-wave Riemann–Goursat witness in $y_1 = 0$ with characteristic shock tangency.
 - `Papers.arxiv_2207_05625.exists_not_isRiemannSolution_speed_reversal`: negative non-tautology
@@ -69,14 +72,15 @@ J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical model
 
 - Linearly degenerate $\Lambda_2 = 0$ contact coincidence, invariant $y_1$-planes, and transversal
   $y_1$-displacement (`Surfacecomplexx1.tex`, Section 7.1.1,
-  lines 922–929, 966): `exists_carb_fourWave_riemann_witness`.
+  lines 922–929, 966): `exists_carb_fourWave_riemann_witness`,
+  `exists_carb_fourWave_contact_riemann_witness`.
 - Cross-plane four-wave Riemann–Goursat construction $L \to A \to B \to C \to R$ and open strict
-  $3$-Lax perturbation family $C \to R^*$ (`\eqref{riemandata}`, lines 930–983):
-  `exists_carb_fourWave_riemann_witness`.
+  $3$-Lax perturbation family $C \to R^*$ (Eq. (69), lines 930–983):
+  `exists_carb_fourWave_riemann_witness`, `exists_carb_fourWave_contact_riemann_witness`.
 - Same-plane three-wave Riemann–Goursat construction $L \to A \to B \to R$ with characteristic
   Buckley–Leverett shock $\sigma(B, R) = \lambda_s(B)$ (lines 984–1005):
   `exists_carb_threeWave_riemann_witness`.
-- Geometrical wave-speed compatibility necessity (`\eqref{sequence}`, lines 842–845, 982):
+- Geometrical wave-speed compatibility necessity (Eq. (66), lines 842–845, 982):
   `exists_not_isRiemannSolution_speed_reversal`.
 
 ## Formalization Notes
@@ -520,6 +524,38 @@ private lemma w_inv_eig_11 (y : EuclideanSpace ℝ (Fin 2)) (hy0 : y.ofLp 0 = 0)
     norm_num [wφ]
     ring
 
+private lemma w_chemMatA_11 (y : EuclideanSpace ℝ (Fin 2)) :
+    chemMatA wφ wrw wro y 1 1 = -(25 / 2 : ℝ) * (wρw1 y) ^ 2 * wρo4 y := by
+  rw [chemMatA_apply, elimVarsigma_def, elimVarrho_def, elimVarrho_def,
+    show (1 : Fin 2).succ.castSucc = (2 : Fin 4) from rfl,
+    show (Fin.last (2 + 1) : Fin 4) = 3 from rfl]
+  have hnu2 : elimNu wrw wro y 2 = wρw1 y := by
+    rw [elimNu_def]
+    simp [wrw, wro, carbWaterDensities_zero, carbOilDensities_two,
+      carbWaterDensities_two, carbOilDensities_zero]
+  have hnu3 : elimNu wrw wro y 3 = wρw1 y * wρo4 y :=
+    carb_elimNu_last_eq wρw1 wρw2 wρw3 (fun _ ↦ 1 / 4) wρo4 y
+  rw [hnu2, hnu3, wro_0, wro_2, wro_3, w_fderiv_ρo4]
+  simp only [rhoJump_def, wrw, wro, carbWaterDensities_zero, carbOilDensities_zero,
+    fderiv_const_apply, zero_apply, ↓reduceIte, mul_one, zero_mul, sub_zero, zero_sub]
+  norm_num [wφ]
+  ring
+
+private lemma w_chemMatB_ne_zero (y : EuclideanSpace ℝ (Fin 2)) (hy0 : y.ofLp 0 = 0) :
+    chemMatB wφ wrw wro y ≠ 0 := by
+  intro h
+  have h11 : (chemMatA wφ wrw wro y - (25 / 18 : ℝ) • chemMatB wφ wrw wro y) 1 1 = 0 := by
+    have := congrFun (w_inv_eig_11 y hy0) 1
+    rw [mulVec, dotProduct, Fin.sum_univ_two] at this
+    simpa using this
+  have hB11 : chemMatB wφ wrw wro y 1 1 = 0 := congrFun (congrFun h 1) 1
+  rw [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, hB11, mul_zero, sub_zero,
+    w_chemMatA_11] at h11
+  have hne : -(25 / 2 : ℝ) * (wρw1 y) ^ 2 * wρo4 y ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 (Real.exp_pos _).ne'))
+      (Real.exp_pos _).ne'
+  exact hne h11
+
 private lemma w_hw2 : IsElementaryWave wφ wrw wro wrr wf wΛ (.chemical 0) .rarefaction
     wUA wUB (5 / 6) (wuHat * 35 / 39) := by
   rw [isElementaryWave_chemical_rarefaction_iff]
@@ -549,7 +585,7 @@ private lemma w_hw2 : IsElementaryWave wφ wrw wro wrr wf wΛ (.chemical 0) .rar
       simpa [mul_comm] using (w_hasDerivAt_gFn ξ).exp.const_mul (1 / 2 : ℝ)
     exact hs'.prodMk (hy'.prodMk hu')
   have hφ : wφ ≠ 0 := by norm_num [wφ]
-  refine ⟨0, 1, γ₂, v₂, zero_le_one, hγ₂_0, hγ₂_1, ?_, ?_, ?_⟩
+  refine ⟨0, 1, γ₂, v₂, zero_lt_one, hγ₂_0, hγ₂_1, ?_, ?_, ?_⟩
   · rw [isChemicalRarefactionCurve_iff]
     refine ⟨ordConnected_Icc, fun ξ hξ ↦ ?_, fun ξ _ ↦ ?_, ?_⟩
     · refine ⟨(-(1 / 3 : ℝ) * ξ, WithLp.toLp 2 ![0, 1],
@@ -735,24 +771,109 @@ private lemma w_chemShock_BC :
 
 private lemma w_hw3_shock : IsElementaryWave wφ wrw wro wrr wf wΛ (.chemical 1) .shock
     wUB wUC (wuHat * 10 / 9) (wuHat * 10 / 9) := by
-  rw [isElementaryWave_chemical_shock_iff]
-  exact ⟨rfl, w_chemShock_BC⟩
+  rw [isElementaryWave_chemical_shock_iff, isChemicalLaxShock_def]
+  have huHat_pos : 0 < wuHat := zero_lt_one.trans w_wuHat_gt1
+  refine ⟨rfl, w_chemShock_BC, ?_, ?_, Or.inr ⟨?_, ?_⟩, fun j hj ↦ ?_⟩
+  · exact (w_γ3_contact_curve.2.2 (1 / 2) (by norm_num)).2.2.2.le
+  · exact (w_γ3_contact_curve.2.2 0 (by norm_num)).2.2.2.ge
+  · rw [saturationSpeed_def]
+    dsimp only [wUB, wf, wuB, wφ]
+    rw [ConservationLaw.deriv_cubicBuckleyLeverett]
+    linarith [huHat_pos]
+  · rw [saturationSpeed_def]
+    dsimp only [wUC, wf, wuB, wφ]
+    rw [ConservationLaw.deriv_cubicBuckleyLeverett]
+    linarith [huHat_pos]
+  · fin_cases j
+    · left
+      have hlam0_B : chemicalSpeed wφ wf wUB.1 wUB.2.1 wUB.2.2 (wΛ 0 wUB.1 wUB.2.1) =
+          wuHat * 35 / 39 := by
+        rw [chemicalSpeed_def]; dsimp only [wUB, wf, wΛ, wuB, wφ]
+        rw [Matrix.cons_val_zero, ConservationLaw.cubicBuckleyLeverett_def]; ring
+      have hlam0_C : chemicalSpeed wφ wf wUC.1 wUC.2.1 wUC.2.2 (wΛ 0 wUC.1 wUC.2.1) =
+          wuHat * 35 / 39 := by
+        rw [chemicalSpeed_def]; dsimp only [wUC, wf, wΛ, wuB, wφ]
+        rw [Matrix.cons_val_zero, ConservationLaw.cubicBuckleyLeverett_def]; ring
+      change chemicalSpeed wφ wf wUB.1 wUB.2.1 wUB.2.2 (wΛ 0 wUB.1 wUB.2.1) ≤ wuHat * 10 / 9 ∧
+        chemicalSpeed wφ wf wUC.1 wUC.2.1 wUC.2.2 (wΛ 0 wUC.1 wUC.2.1) ≤ wuHat * 10 / 9
+      rw [hlam0_B, hlam0_C]
+      exact ⟨by linarith [huHat_pos], by linarith [huHat_pos]⟩
+    · exact False.elim (hj rfl)
+
+private lemma w_hw3_contact : IsElementaryWave wφ wrw wro wrr wf wΛ (.chemical 1) .contact
+    wUB wUC (wuHat * 10 / 9) (wuHat * 10 / 9) := by
+  rw [isElementaryWave_chemical_contact_iff]
+  refine ⟨0, 1 / 2, wγ3, fun _ ↦ ![1, 0], by norm_num, ?_,
+    w_γ3_contact_curve.1, w_γ3_contact_curve.2.1, ?_, rfl⟩
+  · intro h
+    have h0 : wUB.2.1.ofLp 0 = wUC.2.1.ofLp 0 :=
+      congrFun (congrArg WithLp.ofLp (congrArg (fun x : StateSpace 2 ↦ x.2.1) h)) 0
+    norm_num [wUB, wUC, wyB, wyC] at h0
+  rw [isChemicalContactCurve_def]
+  refine ⟨ordConnected_Icc, fun ξ hξ ↦ ?_, fun ξ hξ ↦ ?_, fun ξ hξ ↦ ?_⟩
+  · exact ⟨(0, WithLp.toLp 2 ![1, 0], 0), (w_γ3_contact_curve.2.2 ξ hξ).1, rfl,
+      (w_γ3_contact_curve.2.2 ξ hξ).2.1⟩
+  · exact (w_γ3_contact_curve.2.2 ξ hξ).2.2.1
+  · exact (w_γ3_contact_curve.2.2 ξ hξ).2.2.2
+
+private lemma w_pivots_ne_zero (y : EuclideanSpace ℝ (Fin 2)) :
+    0 < wρw1 y ∧ 0 < (1 / 4 : ℝ) ∧ 0 < wρo4 y ∧
+      rhoJump wrw wro y 0 ≠ 0 ∧ elimNu wrw wro y (Fin.last 3) ≠ 0 := by
+  refine ⟨Real.exp_pos _, by norm_num, Real.exp_pos _, ?_, ?_⟩
+  · rw [rhoJump_def, wrw, wro, carbWaterDensities_zero, carbOilDensities_zero, sub_zero]
+    exact (Real.exp_pos _).ne'
+  · dsimp only [wrw, wro]
+    rw [carb_elimNu_last_eq wρw1 wρw2 wρw3 (fun _ ↦ 1 / 4) wρo4 y]
+    exact mul_ne_zero (Real.exp_pos _).ne' (Real.exp_pos _).ne'
+
+private lemma w_eig_01 (s : ℝ) (y : EuclideanSpace ℝ (Fin 2)) (hy0 : y.ofLp 0 = 0) :
+    ((chemMatA wφ wrw wro y + chemMatA1 wφ wrw wro wrr wf s y) -
+      wΛ 0 s y • (chemMatB wφ wrw wro y + chemMatB1 wφ wrw wro wrr wf s y)) *ᵥ ![0, 1] = 0 := by
+  rw [chemPencil_eq_of_fderiv_eq_zero wφ wrw wro wf s (wrr_fderiv_zero y)]
+  exact w_inv_eig_11 y hy0
 
 private lemma w_sat_shock {sL sR σ : ℝ} (y : EuclideanSpace ℝ (Fin 2)) (u : ℝ)
-    (hs : sR ≠ sL) (hσ : u * (wf sR y - wf sL y) / (wφ * (sR - sL)) = σ) :
+    (hs : sR ≠ sL) (hσ : u * (wf sR y - wf sL y) / (wφ * (sR - sL)) = σ)
+    (hRL : saturationSpeed wφ wf sR y u ≤ σ) (hLL : σ ≤ saturationSpeed wφ wf sL y u)
+    (hchem : ∀ j : Fin 2,
+      (chemicalSpeed wφ wf sL y u (wΛ j sL y) ≤ σ ∧
+        chemicalSpeed wφ wf sR y u (wΛ j sR y) ≤ σ) ∨
+      (σ ≤ chemicalSpeed wφ wf sL y u (wΛ j sL y) ∧
+        σ ≤ chemicalSpeed wφ wf sR y u (wΛ j sR y))) :
     IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock (sL, y, u) (sR, y, u) σ σ := by
-  rw [isElementaryWave_saturation_shock_iff, isSaturationShock_iff]
-  refine ⟨rfl, by norm_num [wφ], rfl, rfl, hs, ?_⟩
+  rw [isElementaryWave_saturation_shock_iff, isSaturationLaxShock_def, isSaturationShock_iff]
   have hsat := rankineHugoniot_saturationBranch (φ := wφ) wrw wro wrr wf y u
     (by norm_num [wφ]) hs
   rw [hσ] at hsat
-  exact hsat
+  exact ⟨rfl, ⟨by norm_num [wφ], rfl, rfl, hs, hsat⟩, hRL, hLL, hchem⟩
+
+private lemma w_sat_shock_two_thirds_to_sixth (y : EuclideanSpace ℝ (Fin 2)) :
+    IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock
+      (2 / 3, y, wuB) (1 / 6, y, wuB) (wuHat * 4 / 3) (wuHat * 4 / 3) := by
+  have huHat_pos : 0 < wuHat := zero_lt_one.trans w_wuHat_gt1
+  refine w_sat_shock y wuB (by norm_num) (by
+    simp [wf, wφ, wuB, ConservationLaw.cubicBuckleyLeverett_def]; ring) ?_ ?_ ?_
+  · rw [saturationSpeed_def]; dsimp only [wf, wuB, wφ]
+    rw [ConservationLaw.deriv_cubicBuckleyLeverett]; linarith [huHat_pos]
+  · rw [saturationSpeed_def]; dsimp only [wf, wuB, wφ]
+    rw [ConservationLaw.deriv_cubicBuckleyLeverett]; linarith [huHat_pos]
+  · rw [Fin.forall_fin_two]
+    constructor
+    · left
+      simp only [chemicalSpeed_def, wf, wΛ, wuB, wφ, Matrix.cons_val_zero,
+        ConservationLaw.cubicBuckleyLeverett_def]
+      exact ⟨by linarith [huHat_pos], by linarith [huHat_pos]⟩
+    · left
+      simp only [chemicalSpeed_def, wf, wΛ, wuB, wφ, Matrix.cons_val_one, Matrix.cons_val_zero,
+        ConservationLaw.cubicBuckleyLeverett_def]
+      exact ⟨by linarith [huHat_pos], by linarith [huHat_pos]⟩
 
 /-- Explicit concrete 4-component (`m = 2`, `Fin 4`) carbonated-water analytical Riemann–Goursat
 witness at physical porosity `0 < φ < 1` (`φ = 1 / 2`), active rock adsorption, and compositional
 S-shaped fractional flow `IsParamSShapedFlow f sStar`, exhibiting:
 1. cross-plane composition shift from $y_1 = 0$ ($L, A, B$) to $y_1 = 1 / 2$ ($C, R$) with $A$ on
-   `coincidenceLocus` ($\lambda_s(A) = \lambda_{\Lambda_1}(A)$);
+   `coincidenceLocus` ($\lambda_s(A) = \lambda_{\Lambda_1}(A)$) and genuine nondegenerate
+   reduced chemical pencil equations;
 2. coincidence of the transversal linearly degenerate $\Lambda_2 = 0$ contact curve $B \to C$
    (realized both as an exact constant-speed lifted characteristic integral curve $\gamma_3$ on
    $[0, 1 / 2]$ with reduced eigenvector $v_3 = (1, 0)$ annihilating the chemical pencil and lifting
@@ -783,6 +904,21 @@ theorem exists_carb_fourWave_riemann_witness :
          (.chemical 1, .shock, U_C, σ₃, σ₃),
          (.saturation, .shock, U_R, σ₄, σ₄)]
       0 < φ ∧ φ < 1 ∧ IsParamSShapedFlow f sStar ∧ (1 - φ) * rr U_L.2.1 2 ≠ 0 ∧
+      U_L.1 ∈ Ioo 0 1 ∧ U_A.1 ∈ Ioo 0 1 ∧ U_B.1 ∈ Ioo 0 1 ∧
+      U_C.1 ∈ Ioo 0 1 ∧ U_R.1 ∈ Ioo 0 1 ∧
+      0 < U_L.2.2 ∧ 0 < U_A.2.2 ∧ 0 < U_B.2.2 ∧ 0 < U_C.2.2 ∧ 0 < U_R.2.2 ∧
+      U_L ≠ U_A ∧ U_A ≠ U_B ∧ U_B ≠ U_C ∧ U_C ≠ U_R ∧
+      σ₁Min < σ₁Max ∧ σ₂Min < σ₂Max ∧
+      (∀ y, 0 < ρw1 y ∧ 0 < ρo3 y ∧ 0 < ρo4 y ∧
+        rhoJump rw ro y 0 ≠ 0 ∧ elimNu rw ro y (Fin.last 3) ≠ 0) ∧
+      chemMatB φ rw ro U_A.2.1 ≠ 0 ∧ chemMatB φ rw ro U_B.2.1 ≠ 0 ∧
+      ((chemMatA φ rw ro U_A.2.1 + chemMatA1 φ rw ro rr f U_A.1 U_A.2.1) -
+        Λfam 0 U_A.1 U_A.2.1 •
+          (chemMatB φ rw ro U_A.2.1 + chemMatB1 φ rw ro rr f U_A.1 U_A.2.1)) *ᵥ ![0, 1] = 0 ∧
+      ((chemMatA φ rw ro U_B.2.1 + chemMatA1 φ rw ro rr f U_B.1 U_B.2.1) -
+        Λfam 0 U_B.1 U_B.2.1 •
+          (chemMatB φ rw ro U_B.2.1 + chemMatB1 φ rw ro rr f U_B.1 U_B.2.1)) *ᵥ ![0, 1] = 0 ∧
+      Λfam 0 U_A.1 U_A.2.1 ≠ Λfam 1 U_A.1 U_A.2.1 ∧
       U_L.2.1 0 = 0 ∧ U_A.2.1 0 = 0 ∧ U_B.2.1 0 = 0 ∧
       U_C.2.1 0 = 1 / 2 ∧ U_R.2.1 0 = 1 / 2 ∧
       (U_A.1, U_A.2.1) ∈ coincidenceLocus f (Λfam 0) ∧
@@ -816,10 +952,11 @@ theorem exists_carb_fourWave_riemann_witness :
            (.chemical 1, .shock, U_C, σ₃, σ₃),
            (.saturation, .shock, R_star, σ_star, σ_star)]) := by
   let U_R : StateSpace 2 := (1 / 6, wyC, wuB)
+  have huHat_pos : 0 < wuHat := zero_lt_one.trans w_wuHat_gt1
+  have huB_pos : 0 < wuB := by dsimp only [wuB, wuHat]; positivity
   have hw₄ : IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock
       wUC U_R (wuHat * 4 / 3) (wuHat * 4 / 3) :=
-    w_sat_shock wyC wuB (by norm_num) (by
-      simp [wf, wφ, wuB, ConservationLaw.cubicBuckleyLeverett_def]; ring)
+    w_sat_shock_two_thirds_to_sixth wyC
   have hσ4_eq : wuHat * 4 / 3 = saturationSpeed wφ wf wUC.1 wUC.2.1 wUC.2.2 := by
     rw [saturationSpeed_def]
     dsimp only [wUC, wf, wuB, wφ]
@@ -831,13 +968,30 @@ theorem exists_carb_fourWave_riemann_witness :
     dsimp only [wUC, wf, wuB, wφ]
     rw [ConservationLaw.cubicBuckleyLeverett_def]
     ring
-  have huHat_pos : 0 < wuHat := zero_lt_one.trans w_wuHat_gt1
+  have hBC_ne : wUB ≠ wUC := fun h ↦ by
+    have h0 : wUB.2.1.ofLp 0 = wUC.2.1.ofLp 0 :=
+      congrFun (congrArg WithLp.ofLp (congrArg (fun x : StateSpace 2 ↦ x.2.1) h)) 0
+    norm_num [wUB, wUC, wyB, wyC] at h0
   refine ⟨wφ, wρw1, wρw2, wρw3, fun _ ↦ 1 / 4, wρo4, fun _ ↦ 1 / 100, fun _ ↦ 1 / 50,
     wf, fun _ ↦ 1 / 2, wΛ, wUL, wUA, wUB, wUC, U_R, wγ3,
     27 / 50, 5 / 6, 5 / 6, wuHat * 35 / 39, wuHat * 10 / 9, wuHat * 4 / 3,
     by norm_num [wφ], by norm_num [wφ],
     (isParamSShapedFlow_iff ..).mpr fun _ ↦ ConservationLaw.isSShapedFlow_cubicBuckleyLeverett,
     by rw [carbRockAdsorption_two]; norm_num [wφ],
+    ⟨by norm_num [wUL], by norm_num [wUL]⟩, ⟨by norm_num [wUA], by norm_num [wUA]⟩,
+    ⟨by norm_num [wUB], by norm_num [wUB]⟩, ⟨by norm_num [wUC], by norm_num [wUC]⟩,
+    ⟨by norm_num [U_R], by norm_num [U_R]⟩,
+    by norm_num [wUL], by norm_num [wUA], huB_pos, huB_pos, huB_pos,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUL, wUA] at h1,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUA, wUB] at h1,
+    hBC_ne,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUC, U_R] at h1,
+    by norm_num, by linarith [w_wuHat_gt1], w_pivots_ne_zero,
+    w_chemMatB_ne_zero wUA.2.1 (by simp [wUA, wy0]),
+    w_chemMatB_ne_zero wUB.2.1 (by simp [wUB, wyB]),
+    w_eig_01 wUA.1 wUA.2.1 (by simp [wUA, wy0]),
+    w_eig_01 wUB.1 wUB.2.1 (by simp [wUB, wyB]),
+    by norm_num [wΛ],
     by simp [wUL, wy0], by simp [wUA, wy0], by simp [wUB, wyB], by simp [wUC, wyC],
     by simp [U_R, wyC], w_hA_coinc, w_γ3_contact_curve.1, w_γ3_contact_curve.2.1,
     w_γ3_contact_curve.2.2, w_chemShock_BC,
@@ -852,9 +1006,6 @@ theorem exists_carb_fourWave_riemann_witness :
   have hS : IsSaturationShock wφ wrw wro wrr wf wUC R_star σ_star :=
     (isSaturationShock_iff ..).mpr
       ⟨by norm_num [wφ], rfl, rfl, hsC_eq, by simpa only [R_star, wUC, σ_star] using hsat⟩
-  have hw₄_star : IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock
-      wUC R_star σ_star σ_star :=
-    (isElementaryWave_saturation_shock_iff ..).mpr ⟨rfl, hS⟩
   obtain ⟨hsR_mem, h_char, _⟩ := characteristicShockPoint_cubicBuckleyLeverett_sixth
   have h3lax := strictLaxThreeShock_of_lt_characteristicShockPoint
     ConservationLaw.isSShapedFlow_cubicBuckleyLeverett hsR_mem hs_star
@@ -881,22 +1032,138 @@ theorem exists_carb_fourWave_riemann_witness :
     rw [saturationSpeed_def]
     dsimp only [wf, wuB, wφ]
     ring
-  refine ⟨hS, by rwa [hlam2_C], ?_, ?_,
+  have hR_lt : saturationSpeed wφ wf R_star.1 R_star.2.1 R_star.2.2 < σ_star := by
+    change saturationSpeed wφ wf s_star wyC wuB < σ_star
+    rw [hsat_eq, hσ_eq]
+    exact mul_lt_mul_of_pos_left h3lax.1 huHat_pos
+  have hL_gt : σ_star < saturationSpeed wφ wf wUC.1 wUC.2.1 wUC.2.2 := by
+    change σ_star < saturationSpeed wφ wf (2 / 3) wyC wuB
+    rw [hsat_eq, hσ_eq]
+    exact mul_lt_mul_of_pos_left h3lax.2 huHat_pos
+  have hw₄_star : IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock
+      wUC R_star σ_star σ_star := by
+    rw [isElementaryWave_saturation_shock_iff, isSaturationLaxShock_def]
+    refine ⟨rfl, hS, hR_lt.le, hL_gt.le, ?_⟩
+    rw [Fin.forall_fin_two]
+    constructor
+    · left
+      have hC0 : chemicalSpeed wφ wf wUC.1 wUC.2.1 wUC.2.2 (wΛ 0 wUC.1 wUC.2.1) =
+          wuHat * 35 / 39 := by
+        rw [chemicalSpeed_def]; dsimp only [wUC, wf, wΛ, wuB, wφ]
+        rw [Matrix.cons_val_zero, ConservationLaw.cubicBuckleyLeverett_def]; ring
+      have hR0_le : chemicalSpeed wφ wf R_star.1 R_star.2.1 R_star.2.2
+          (wΛ 0 R_star.1 R_star.2.1) ≤ wuHat * 10 / 9 := by
+        simp only [chemicalSpeed_def, R_star, wUC, wf, wΛ, wφ, Matrix.cons_val_zero,
+          ConservationLaw.cubicBuckleyLeverett_def]
+        have hdiv : (3 * s_star ^ 2 - 2 * s_star ^ 3 - 25 / 18) / (s_star - 25 / 18) ≤
+            (10 / 9 : ℝ) := by
+          rw [div_le_iff_of_neg (by linarith [hs_star.2])]
+          have hsq : 0 ≤ (s_star - 5 / 24) ^ 2 := sq_nonneg _
+          have hcub : 0 ≤ s_star ^ 2 * (1 / 3 - 2 * s_star) :=
+            mul_nonneg (sq_nonneg _) (by linarith [hs_star.2])
+          nlinarith
+        have hmul : wuB / (1 / 2 : ℝ) *
+            ((3 * s_star ^ 2 - 2 * s_star ^ 3 - 25 / 18) / (s_star - 25 / 18)) ≤
+            wuHat * (10 / 9) := by
+          rw [show wuB / (1 / 2 : ℝ) = wuHat by dsimp only [wuB]; ring]
+          exact mul_le_mul_of_nonneg_left hdiv huHat_pos.le
+        linarith
+      exact ⟨by rw [hC0]; linarith [huHat_pos, hσ_gt_lam0], le_trans hR0_le hσ_gt_lam0.le⟩
+    · left
+      have hR1_le : chemicalSpeed wφ wf R_star.1 R_star.2.1 R_star.2.2
+          (wΛ 1 R_star.1 R_star.2.1) ≤ wuHat * 1 / 2 := by
+        simp only [chemicalSpeed_def, R_star, wUC, wf, wΛ, wφ, Matrix.cons_val_one,
+          Matrix.cons_val_zero, ConservationLaw.cubicBuckleyLeverett_def, sub_zero]
+        have hne0 : s_star ≠ 0 := hs_star.1.ne'
+        have hfrac : (3 * s_star ^ 2 - 2 * s_star ^ 3) / s_star ≤ (1 / 2 : ℝ) := by
+          rw [show (3 * s_star ^ 2 - 2 * s_star ^ 3) / s_star = 3 * s_star - 2 * s_star ^ 2 by
+            field_simp [hne0]]
+          nlinarith [hs_star.1, hs_star.2]
+        rw [show wuB / (1 / 2 : ℝ) = wuHat by dsimp only [wuB]; ring]
+        nlinarith [mul_le_mul_of_nonneg_left hfrac huHat_pos.le]
+      exact ⟨by rw [hlam2_C]; exact hσ_gt_lam0.le,
+        le_trans hR1_le (by linarith [huHat_pos, hσ_gt_lam0])⟩
+  exact ⟨hS, by rwa [hlam2_C], hR_lt, hL_gt,
     riemannSolution_fourWave_shock_of_compatible w_hw1 w_hw2 w_hw3_shock hw₄_star
       (by norm_num) le_rfl (by linarith [w_wuHat_gt1]) (by linarith [w_wuHat_gt1])
       hσ_gt_lam0.le⟩
-  · change saturationSpeed wφ wf s_star wyC wuB < σ_star
-    rw [hsat_eq, hσ_eq]
-    exact mul_lt_mul_of_pos_left h3lax.1 huHat_pos
-  · change σ_star < saturationSpeed wφ wf (2 / 3) wyC wuB
-    rw [hsat_eq, hσ_eq]
-    exact mul_lt_mul_of_pos_left h3lax.2 huHat_pos
+
+/-- Non-degenerate analytical 4-component (`m = 2`, `Fin 4`) carbonated-water Riemann–Goursat
+witness assembling the constant-speed linearly degenerate contact wave `B → C` (`U_B ≠ U_C`,
+`WaveKind.contact`, `IsChemicalContactCurve`) via `riemannSolution_fourWave_contact_of_compatible`.
+-/
+theorem exists_carb_fourWave_contact_riemann_witness :
+    ∃ (φ : ℝ) (ρw1 ρw2 ρw3 ρo3 ρo4 ρr3 ρr4 : EuclideanSpace ℝ (Fin 2) → ℝ)
+      (f : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ)
+      (sStar : EuclideanSpace ℝ (Fin 2) → ℝ)
+      (Λfam : Fin 2 → ℝ → EuclideanSpace ℝ (Fin 2) → ℝ)
+      (U_L U_A U_B U_C U_R : StateSpace 2)
+      (σ₁Min σ₁Max σ₂Min σ₂Max σ₃ σ₄ : ℝ),
+      let rw := carbWaterDensities ρw1 ρw2 ρw3
+      let ro := carbOilDensities ρo3 ρo4
+      let rr := carbRockAdsorption ρr3 ρr4
+      0 < φ ∧ φ < 1 ∧ IsParamSShapedFlow f sStar ∧ (1 - φ) * rr U_L.2.1 2 ≠ 0 ∧
+      U_L.1 ∈ Ioo 0 1 ∧ U_A.1 ∈ Ioo 0 1 ∧ U_B.1 ∈ Ioo 0 1 ∧
+      U_C.1 ∈ Ioo 0 1 ∧ U_R.1 ∈ Ioo 0 1 ∧
+      0 < U_L.2.2 ∧ 0 < U_A.2.2 ∧ 0 < U_B.2.2 ∧ 0 < U_C.2.2 ∧ 0 < U_R.2.2 ∧
+      U_L ≠ U_A ∧ U_A ≠ U_B ∧ U_B ≠ U_C ∧ U_C ≠ U_R ∧
+      σ₁Min < σ₁Max ∧ σ₂Min < σ₂Max ∧
+      (U_A.1, U_A.2.1) ∈ coincidenceLocus f (Λfam 0) ∧
+      Λfam 0 U_A.1 U_A.2.1 ≠ Λfam 1 U_A.1 U_A.2.1 ∧
+      IsElementaryWave φ rw ro rr f Λfam (.chemical 1) .contact U_B U_C σ₃ σ₃ ∧
+      chemMatB φ rw ro U_A.2.1 ≠ 0 ∧ chemMatB φ rw ro U_B.2.1 ≠ 0 ∧
+      ((chemMatA φ rw ro U_A.2.1 + chemMatA1 φ rw ro rr f U_A.1 U_A.2.1) -
+        Λfam 0 U_A.1 U_A.2.1 •
+          (chemMatB φ rw ro U_A.2.1 + chemMatB1 φ rw ro rr f U_A.1 U_A.2.1)) *ᵥ ![0, 1] = 0 ∧
+      (∀ y, 0 < ρw1 y ∧ 0 < ρo3 y ∧ 0 < ρo4 y ∧
+        rhoJump rw ro y 0 ≠ 0 ∧ elimNu rw ro y (Fin.last 3) ≠ 0) ∧
+      ((chemMatA φ rw ro U_B.2.1 + chemMatA1 φ rw ro rr f U_B.1 U_B.2.1) -
+        Λfam 0 U_B.1 U_B.2.1 •
+          (chemMatB φ rw ro U_B.2.1 + chemMatB1 φ rw ro rr f U_B.1 U_B.2.1)) *ᵥ ![0, 1] = 0 ∧
+      IsRiemannSolution φ rw ro rr f Λfam U_L U_R
+        [(.saturation, .rarefaction, U_A, σ₁Min, σ₁Max),
+         (.chemical 0, .rarefaction, U_B, σ₂Min, σ₂Max),
+         (.chemical 1, .contact, U_C, σ₃, σ₃),
+         (.saturation, .shock, U_R, σ₄, σ₄)] := by
+  let U_R : StateSpace 2 := (1 / 6, wyC, wuB)
+  have huB_pos : 0 < wuB := by dsimp only [wuB, wuHat]; positivity
+  have hw₄ : IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock
+      wUC U_R (wuHat * 4 / 3) (wuHat * 4 / 3) :=
+    w_sat_shock_two_thirds_to_sixth wyC
+  have hBC_ne : wUB ≠ wUC := fun h ↦ by
+    have h0 : wUB.2.1.ofLp 0 = wUC.2.1.ofLp 0 :=
+      congrFun (congrArg WithLp.ofLp (congrArg (fun x : StateSpace 2 ↦ x.2.1) h)) 0
+    norm_num [wUB, wUC, wyB, wyC] at h0
+  exact ⟨wφ, wρw1, wρw2, wρw3, fun _ ↦ 1 / 4, wρo4, fun _ ↦ 1 / 100, fun _ ↦ 1 / 50,
+    wf, fun _ ↦ 1 / 2, wΛ, wUL, wUA, wUB, wUC, U_R,
+    27 / 50, 5 / 6, 5 / 6, wuHat * 35 / 39, wuHat * 10 / 9, wuHat * 4 / 3,
+    by norm_num [wφ], by norm_num [wφ],
+    (isParamSShapedFlow_iff ..).mpr fun _ ↦ ConservationLaw.isSShapedFlow_cubicBuckleyLeverett,
+    by rw [carbRockAdsorption_two]; norm_num [wφ],
+    ⟨by norm_num [wUL], by norm_num [wUL]⟩, ⟨by norm_num [wUA], by norm_num [wUA]⟩,
+    ⟨by norm_num [wUB], by norm_num [wUB]⟩, ⟨by norm_num [wUC], by norm_num [wUC]⟩,
+    ⟨by norm_num [U_R], by norm_num [U_R]⟩,
+    by norm_num [wUL], by norm_num [wUA], huB_pos, huB_pos, huB_pos,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUL, wUA] at h1,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUA, wUB] at h1,
+    hBC_ne,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUC, U_R] at h1,
+    by norm_num, by linarith [w_wuHat_gt1], w_hA_coinc, by norm_num [wΛ],
+    w_hw3_contact,
+    w_chemMatB_ne_zero wUA.2.1 (by simp [wUA, wy0]),
+    w_chemMatB_ne_zero wUB.2.1 (by simp [wUB, wyB]),
+    w_eig_01 wUA.1 wUA.2.1 (by simp [wUA, wy0]),
+    w_pivots_ne_zero,
+    w_eig_01 wUB.1 wUB.2.1 (by simp [wUB, wyB]),
+    riemannSolution_fourWave_contact_of_compatible w_hw1 w_hw2 w_hw3_contact hw₄
+      (by norm_num) le_rfl (by linarith [w_wuHat_gt1]) (by linarith [w_wuHat_gt1])
+      (by linarith [w_wuHat_gt1])⟩
 
 /-- Explicit concrete 4-component (`m = 2`, `Fin 4`) carbonated-water analytical 3-wave same-plane
 Riemann–Goursat witness (`L →[R_s] A →[R_{Λ₁}] B →[H_s] R`) at physical porosity `0 < φ < 1`,
 active rock adsorption, and `IsParamSShapedFlow f sStar`, staying inside the invariant composition
-plane `y₁ = 0` with `A` on `coincidenceLocus` and characteristic Buckley–Leverett shock tangency
-`σ₃ = saturationSpeed φ f U_B.1 U_B.2.1 U_B.2.2`. -/
+plane `y₁ = 0` with `A` on `coincidenceLocus`, nondegenerate reduced chemical pencil equations, and
+characteristic Buckley–Leverett shock tangency `σ₃ = saturationSpeed φ f U_B.1 U_B.2.1 U_B.2.2`. -/
 theorem exists_carb_threeWave_riemann_witness :
     ∃ (φ : ℝ) (ρw1 ρw2 ρw3 ρo3 ρo4 ρr3 ρr4 : EuclideanSpace ℝ (Fin 2) → ℝ)
       (f : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -912,14 +1179,28 @@ theorem exists_carb_threeWave_riemann_witness :
          (.chemical 0, .rarefaction, U_B, σ₂Min, σ₂Max),
          (.saturation, .shock, U_R, σ₃, σ₃)]
       0 < φ ∧ φ < 1 ∧ IsParamSShapedFlow f sStar ∧ (1 - φ) * rr U_L.2.1 2 ≠ 0 ∧
+      U_L.1 ∈ Ioo 0 1 ∧ U_A.1 ∈ Ioo 0 1 ∧ U_B.1 ∈ Ioo 0 1 ∧ U_R.1 ∈ Ioo 0 1 ∧
+      0 < U_L.2.2 ∧ 0 < U_A.2.2 ∧ 0 < U_B.2.2 ∧ 0 < U_R.2.2 ∧
+      U_L ≠ U_A ∧ U_A ≠ U_B ∧ U_B ≠ U_R ∧
+      σ₁Min < σ₁Max ∧ σ₂Min < σ₂Max ∧
       U_L.2.1 0 = 0 ∧ U_A.2.1 0 = 0 ∧ U_B.2.1 0 = 0 ∧ U_R.2.1 0 = 0 ∧
+      chemMatB φ rw ro U_A.2.1 ≠ 0 ∧ chemMatB φ rw ro U_B.2.1 ≠ 0 ∧
+      ((chemMatA φ rw ro U_A.2.1 + chemMatA1 φ rw ro rr f U_A.1 U_A.2.1) -
+        Λfam 0 U_A.1 U_A.2.1 •
+          (chemMatB φ rw ro U_A.2.1 + chemMatB1 φ rw ro rr f U_A.1 U_A.2.1)) *ᵥ ![0, 1] = 0 ∧
       (U_A.1, U_A.2.1) ∈ coincidenceLocus f (Λfam 0) ∧
+      ((chemMatA φ rw ro U_B.2.1 + chemMatA1 φ rw ro rr f U_B.1 U_B.2.1) -
+        Λfam 0 U_B.1 U_B.2.1 •
+          (chemMatB φ rw ro U_B.2.1 + chemMatB1 φ rw ro rr f U_B.1 U_B.2.1)) *ᵥ ![0, 1] = 0 ∧
+      (∀ y, 0 < ρw1 y ∧ 0 < ρo3 y ∧ 0 < ρo4 y ∧
+        rhoJump rw ro y 0 ≠ 0 ∧ elimNu rw ro y (Fin.last 3) ≠ 0) ∧
+      Λfam 0 U_A.1 U_A.2.1 ≠ Λfam 1 U_A.1 U_A.2.1 ∧
       σ₃ = saturationSpeed φ f U_B.1 U_B.2.1 U_B.2.2 ∧
       IsRiemannSolution φ rw ro rr f Λfam U_L U_R steps ∧ steps.length = 3 := by
+  have huB_pos : 0 < wuB := by dsimp only [wuB, wuHat]; positivity
   have hw₃ : IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock
       wUB wUR3 (wuHat * 4 / 3) (wuHat * 4 / 3) :=
-    w_sat_shock wyB wuB (by norm_num) (by
-      simp [wf, wφ, wuB, ConservationLaw.cubicBuckleyLeverett_def]; ring)
+    w_sat_shock_two_thirds_to_sixth wyB
   have hσ3_eq : wuHat * 4 / 3 = saturationSpeed wφ wf wUB.1 wUB.2.1 wUB.2.2 := by
     rw [saturationSpeed_def]
     dsimp only [wUB, wf, wuB, wφ]
@@ -931,15 +1212,29 @@ theorem exists_carb_threeWave_riemann_witness :
     by norm_num [wφ], by norm_num [wφ],
     (isParamSShapedFlow_iff ..).mpr fun _ ↦ ConservationLaw.isSShapedFlow_cubicBuckleyLeverett,
     by rw [carbRockAdsorption_two]; norm_num [wφ],
+    ⟨by norm_num [wUL], by norm_num [wUL]⟩, ⟨by norm_num [wUA], by norm_num [wUA]⟩,
+    ⟨by norm_num [wUB], by norm_num [wUB]⟩, ⟨by norm_num [wUR3], by norm_num [wUR3]⟩,
+    by norm_num [wUL], by norm_num [wUA], huB_pos, huB_pos,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUL, wUA] at h1,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUA, wUB] at h1,
+    fun h ↦ by have h1 := congrArg Prod.fst h; norm_num [wUB, wUR3] at h1,
+    by norm_num, by linarith [w_wuHat_gt1],
     by simp [wUL, wy0], by simp [wUA, wy0], by simp [wUB, wyB], by simp [wUR3, wyB],
-    w_hA_coinc, hσ3_eq,
+    w_chemMatB_ne_zero wUA.2.1 (by simp [wUA, wy0]),
+    w_chemMatB_ne_zero wUB.2.1 (by simp [wUB, wyB]),
+    w_eig_01 wUA.1 wUA.2.1 (by simp [wUA, wy0]),
+    w_hA_coinc,
+    w_eig_01 wUB.1 wUB.2.1 (by simp [wUB, wyB]),
+    w_pivots_ne_zero,
+    by norm_num [wΛ],
+    hσ3_eq,
     riemannSolution_threeWave_of_compatible w_hw1 w_hw2 hw₃
       (by norm_num) le_rfl (by linarith [w_wuHat_gt1]) (by linarith [w_wuHat_gt1]), rfl⟩
 
 /-- Negative non-tautology witness: reversing the shock speed order (`σ₂ < σ₁`) between two
-genuine Rankine–Hugoniot Buckley–Leverett saturation shocks (`U_L → U_M` followed by `U_M → U_R`)
-at physical porosity `0 < φ < 1` and S-shaped fractional flow `IsParamSShapedFlow f sStar` violates
-`IsRiemannSolution`. -/
+genuine Lax-admissible Rankine–Hugoniot Buckley–Leverett saturation shocks (`U_L → U_M` followed by
+`U_M → U_R`) at physical porosity `0 < φ < 1` and S-shaped fractional flow
+`IsParamSShapedFlow f sStar` violates `IsRiemannSolution`. -/
 theorem exists_not_isRiemannSolution_speed_reversal :
     ∃ (φ : ℝ) (rw ro rr : EuclideanSpace ℝ (Fin 2) → Fin 4 → ℝ)
       (f : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -952,17 +1247,47 @@ theorem exists_not_isRiemannSolution_speed_reversal :
       IsElementaryWave φ rw ro rr f Λfam .saturation .shock U_L U_M σ₁ σ₁ ∧
       IsElementaryWave φ rw ro rr f Λfam .saturation .shock U_M U_R σ₂ σ₂ ∧
       ¬ IsRiemannSolution φ rw ro rr f Λfam U_L U_R steps := by
-  let U_L : StateSpace 2 := (3 / 4, wy0, 1 / 2)
-  let U_M : StateSpace 2 := (1 / 2, wy0, 1 / 2)
-  let U_R : StateSpace 2 := (0, wy0, 1 / 2)
-  have hw₁ : IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock U_L U_M (11 / 8) (11 / 8) :=
-    w_sat_shock wy0 (1 / 2) (by norm_num) (by
-      simp [wf, wφ, ConservationLaw.cubicBuckleyLeverett_def]; norm_num)
-  have hw₂ : IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock U_M U_R 1 1 :=
-    w_sat_shock wy0 (1 / 2) (by norm_num) (by
-      simp [wf, wφ, ConservationLaw.cubicBuckleyLeverett_def]; norm_num)
-  exact ⟨wφ, wrw, wro, wrr, wf, fun _ ↦ 1 / 2, wΛ, U_L, U_M, U_R, 11 / 8, 1,
-    [(.saturation, .shock, U_M, 11 / 8, 11 / 8), (.saturation, .shock, U_R, 1, 1)],
+  let U_L : StateSpace 2 := (1 / 2, wy0, 1 / 2)
+  let U_M : StateSpace 2 := (3 / 4, wy0, 1 / 2)
+  let U_R : StateSpace 2 := (1, wy0, 1 / 2)
+  have hw₁ :
+      IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock U_L U_M (11 / 8) (11 / 8) := by
+    refine w_sat_shock wy0 (1 / 2) (by norm_num) (by
+      simp [wf, wφ, ConservationLaw.cubicBuckleyLeverett_def]; norm_num) ?_ ?_ ?_
+    · rw [saturationSpeed_def]; dsimp only [wf, wφ]
+      rw [ConservationLaw.deriv_cubicBuckleyLeverett]; norm_num
+    · rw [saturationSpeed_def]; dsimp only [wf, wφ]
+      rw [ConservationLaw.deriv_cubicBuckleyLeverett]; norm_num
+    · rw [Fin.forall_fin_two]
+      constructor
+      · left
+        simp only [chemicalSpeed_def, wf, wΛ, wφ, Matrix.cons_val_zero,
+          ConservationLaw.cubicBuckleyLeverett_def]
+        norm_num
+      · left
+        simp only [chemicalSpeed_def, wf, wΛ, wφ, Matrix.cons_val_one,
+          ConservationLaw.cubicBuckleyLeverett_def]
+        norm_num
+  have hw₂ :
+      IsElementaryWave wφ wrw wro wrr wf wΛ .saturation .shock U_M U_R (5 / 8) (5 / 8) := by
+    refine w_sat_shock wy0 (1 / 2) (by norm_num) (by
+      simp [wf, wφ, ConservationLaw.cubicBuckleyLeverett_def]; norm_num) ?_ ?_ ?_
+    · rw [saturationSpeed_def]; dsimp only [wf, wφ]
+      rw [ConservationLaw.deriv_cubicBuckleyLeverett]; norm_num
+    · rw [saturationSpeed_def]; dsimp only [wf, wφ]
+      rw [ConservationLaw.deriv_cubicBuckleyLeverett]; norm_num
+    · rw [Fin.forall_fin_two]
+      constructor
+      · right
+        simp only [chemicalSpeed_def, wf, wΛ, wφ, Matrix.cons_val_zero,
+          ConservationLaw.cubicBuckleyLeverett_def]
+        norm_num
+      · right
+        simp only [chemicalSpeed_def, wf, wΛ, wφ, Matrix.cons_val_one,
+          ConservationLaw.cubicBuckleyLeverett_def]
+        norm_num
+  exact ⟨wφ, wrw, wro, wrr, wf, fun _ ↦ 1 / 2, wΛ, U_L, U_M, U_R, 11 / 8, 5 / 8,
+    [(.saturation, .shock, U_M, 11 / 8, 11 / 8), (.saturation, .shock, U_R, 5 / 8, 5 / 8)],
     by norm_num [wφ], by norm_num [wφ],
     (isParamSShapedFlow_iff ..).mpr fun _ ↦ ConservationLaw.isSShapedFlow_cubicBuckleyLeverett,
     by norm_num, rfl, hw₁, hw₂, not_riemannSolution_speed_drop (by norm_num)⟩

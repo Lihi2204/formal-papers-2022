@@ -31,7 +31,7 @@ import TauCeti.Analysis.ODE.InitialCondition
 /-!
 # Derivative of the Period Map via Floquet Monodromy
 
-Formalization of Lemma `\ref{teo1}` in Section 3 of Giovana Alves and Fábio Natali,
+Formalization of Lemma 3.2 (`∂L/∂B = -θ`) in Section 3 of Giovana Alves and Fábio Natali,
 *Monotonicity of the period map for the equation $-\varphi''+\varphi-\varphi^{k}=0$*
 (`arXiv:2212.07561`), built in Lean under standard Lean axioms on top of
 `Papers.«arxiv-2212.07561».PlanarOrbits` and `PaperLib.Analysis.ODE.Hill.FloquetMonodromy`.
@@ -47,17 +47,17 @@ companion solution `ȳ` satisfying `W(p, ȳ) ≡ 1` and `ȳ'(0) = 0`.
 * `floquetShift_neg_eq`, `normalizedFloquetSol_neg_eq`: invariance of the normalized Floquet
   monodromy shift under `p ↦ -p`.
 * `isHillSol_deriv_posPeriodicProfile`, `hasDerivAt_posPeriodMap`,
-  `deriv_posPeriodMap_eq_neg_floquetShift`: linearized kernel element and Lemma `\ref{teo1}`
+  `deriv_posPeriodMap_eq_neg_floquetShift`: linearized kernel element and Lemma 3.2
   (`∂L/∂B = -θ`) for the positive periodic family.
 * `isHillSol_deriv_signChangingPeriodicProfile`, `hasDerivAt_signChangingPeriodMap`,
-  `deriv_signChangingPeriodMap_eq_neg_floquetShift`: linearized kernel element and Lemma
-  `\ref{teo1}` (`∂L/∂B = -θ`) for the sign-changing periodic family.
+  `deriv_signChangingPeriodMap_eq_neg_floquetShift`: linearized kernel element and Lemma 3.2
+  (`∂L/∂B = -θ`) for the sign-changing periodic family.
 
 ## Source correspondence
 
 * `monot-per-map3-ip.tex`, Section 3 (lines 279–363):
-  linearized Hill operator `\label{operator}`, `\label{y}`, `\label{theta}`, and Lemma
-  `\label{teo1}` (`\frac{\partial L}{\partial B} = -\theta`).
+  linearized Hill operator Eq. (3.3), companion IVP (lines 286–294), Floquet shift (line 301),
+  and Lemma 3.2 (`\frac{\partial L}{\partial B} = -\theta`).
 
 ## Source note
 

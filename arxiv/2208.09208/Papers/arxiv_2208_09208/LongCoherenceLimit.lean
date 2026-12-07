@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,9 +35,9 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 # Long Coherence Length Limit: First Magnetic Limit and 2D Alternating Sample Limit
 
 This module formalizes the first-magnetic-term long-coherence-length (`L → ∞`)
-discrete-to-continuous momentum limits in Section III.B.1 (`\label{LCLL}`,
-`\eqref{firstmagnetic1_org}`) and Appendix D (`\label{AAC}`, `\eqref{firstmagneticI}`,
-`\eqref{firstmagneticII}`) of *Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`,
+discrete-to-continuous momentum limits in Section III.B.1 (Section III.B,
+Eq. (24)) and Appendix D (Appendix D, Eq. (D5),
+Eq. (D6)) of *Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v3`,
 Phys. Rev. A 106, 052213 (2022)), together with the uniform two-dimensional alternating sample
 sum convergence theorem needed for the mixed two-axis magnetic moment in
 `LongCoherenceContinuum.lean`, on canonical `Mathlib`,
@@ -61,19 +61,19 @@ sum convergence theorem needed for the mixed two-axis magnetic moment in
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
-* Section III.B.1, `\eqref{firstmagnetic1_org}`: `discreteFirstMagneticTerm2D`,
+In `main.tex` (`arXiv:2208.09208v3`):
+* Section III.B.1, Eq. (24): `discreteFirstMagneticTerm2D`,
   `tendsto_discreteFirstMagneticTerm2D`.
-* Appendix D, `\eqref{firstmagneticI}`, `\eqref{firstmagneticII}`:
+* Appendix D, Eq. (D5), Eq. (D6):
   `tendsto_firstMagneticI`, `tendsto_firstMagneticII`.
 
 ## Formalization Notes
 
-* `\eqref{firstmagnetic1_org}` (`main.tex` line 801) prints `P_{M_x} s_y - P_{M_y} s_y` as a
-  typographical slip for `P_{M_x} s_y - P_{M_y} s_x`, whereas `\eqref{Deafter}` (line 685) and
-  `\eqref{firstmagneticII}` (line 1361) write `-P_{M_y} s_x`; `discreteFirstMagneticTerm2D` uses
+* Eq. (24) (`main.tex` line 801) prints `P_{M_x} s_y - P_{M_y} s_y` as a
+  typographical slip for `P_{M_x} s_y - P_{M_y} s_x`, whereas Eq. (22) (line 685) and
+  Eq. (D6) (line 1361) write `-P_{M_y} s_x`; `discreteFirstMagneticTerm2D` uses
   `P_x s_y - P_y s_x`. See `SokhotskiRegularization.lean` and `README.md#formalization-notes` for
-  `\eqref{IbyParts}`.
+  Eq. (D2).
 -/
 
 public noncomputable section

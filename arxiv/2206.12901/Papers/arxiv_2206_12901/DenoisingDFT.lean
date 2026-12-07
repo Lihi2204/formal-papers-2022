@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pongpisit Thanasutives, Takashi Morita,
    Masayuki Numao, Ken-ichi Fukui, "Noise-aware Physics-informed Machine Learning for Robust PDE
-   Discovery", arXiv:2206.12901v2, https://arxiv.org/abs/2206.12901, DOI:
+   Discovery", arXiv:2206.12901v5, https://arxiv.org/abs/2206.12901, DOI:
    https://doi.org/10.1088/2632-2153/acb1f0. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

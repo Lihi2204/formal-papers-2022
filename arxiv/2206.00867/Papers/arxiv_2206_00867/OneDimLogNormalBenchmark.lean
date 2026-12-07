@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Authors: Ting Wang, Jaroslaw Knap
 Title: Stochastic Deep-Ritz for Parametric Uncertainty Quantification
-Source: arXiv:2206.00867 (v1), https://arxiv.org/abs/2206.00867
+Source: arXiv:2206.00867 (v3), https://arxiv.org/abs/2206.00867
 Copyright © 2022 Ting Wang, Jaroslaw Knap. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # One-Dimensional Log-Normal Diffusion Stochastic Benchmark
 
-Formalization of Section 4.1 of `arXiv:2206.00867v1`: the
+Formalization of Section 4.1 of `arXiv:2206.00867v3`: the
 one-dimensional log-normal diffusion stochastic variational problem on $D = (-1, 1) \subset
 \mathbb{R}$, its truncated Fourier Gaussian random field $V(x, Z)$, mean and covariance kernel,
 exact closed-form solution $u(x, Z)$, constant-flux property, and deterministic and stochastic
@@ -36,7 +36,7 @@ variational optimality.
 
 ## Source correspondence
 
-From `arXiv:2206.00867v1` (`stochastic_deep_Ritz_final.tex`):
+From `arXiv:2206.00867v3` (`stochastic_deep_Ritz_final.tex`):
 - `\label{sec:1d_problem}`, `\label{eqn:1d-Lagrangian}` (lines 679–702): 1D quadratic Lagrangian on
   $D = (-1, 1)$, log-normal Fourier diffusivity $\kappa = \mathrm{e}^{\beta V}$ ($\beta = 0.1$,
   $n = 5$), mean/covariance of $V(x, Z)$, and exact solution $u(x, Z)$.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Fioresi and J. Petkovic,
    "A precortical module for robust CNNs to light variations",
-   arXiv:2202.07432 (v1), https://arxiv.org/abs/2202.07432. Original paper copyright (c) 2022 the
+   arXiv:2202.07432 (v2), https://arxiv.org/abs/2202.07432. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,12 +26,12 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
-# Hemiretinal and Ganglionic Receptive Fields (`arXiv:2202.07432v1`, Section 3 & Appendix A)
+# Hemiretinal and Ganglionic Receptive Fields (`arXiv:2202.07432v2`, Section 3 & Appendix A)
 
 This module formalizes the mathematical model of the early visual pathway (hemiretinal
 receptorial layer, ganglionic layer, and center-surround integral transform) from Section 3
 (`\label{vp-sec}`) and Appendix A (`\label{app-sec1}`) of R. Fioresi and J. Petkovic,
-*"A precortical module for robust CNNs to light variations"* (`arXiv:2202.07432v1`):
+*"A precortical module for robust CNNs to light variations"* (`arXiv:2202.07432v2`):
 
 1. **Planar domains and receptorial activation fields (`\label{hem-rec}`)**:
    - Models the planar retinal and ganglionic layers inside `Euc2 := EuclideanSpace ℝ (Fin 2)`

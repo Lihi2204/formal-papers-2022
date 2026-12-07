@@ -1,5 +1,7 @@
 # Minimal Joint Entropy and Order-Preserving Couplings (`arXiv:2206.03676v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Minimal Joint Entropy and Order-Preserving Couplings* by Ya-Jing Ma, Feng Wang, Xian-Yuan Wu, and Kai-Yuan Cai (`arXiv:2206.03676v1`).
 
 ## Source & Attribution

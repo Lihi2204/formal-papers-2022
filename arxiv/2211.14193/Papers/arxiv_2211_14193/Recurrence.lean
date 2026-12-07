@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luiz Renato Fontes, Fabio P. Machado,
    Rinaldo B. Schinazi, "Null recurrence and transience for a binomial catastrophe model in
-   random environment", arXiv:2211.14193v1, https://arxiv.org/abs/2211.14193. Original paper
+   random environment", arXiv:2211.14193v2, https://arxiv.org/abs/2211.14193. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Probability.Independence.Integration
 /-!
 # Section 4.1: Proof of Theorem 1 (Recurrence Criterion, Lemmas 2 and 3)
 Formalizes Section 4.1 (`main.tex:236-398`) and Theorem 1 (`main.tex:83-90`) of Fontes, Machado,
-and Schinazi (`arXiv:2211.14193v1`): Lemma 2 (`laplace_transform_nat_eq_one_sub_tsum`), Lemma 3
+and Schinazi (`arXiv:2211.14193v2`): Lemma 2 (`laplace_transform_nat_eq_one_sub_tsum`), Lemma 3
 (`lemma3_series_tail_le`, `limsup_full_series_le`), the lower-tail Chernoff and Harris-FKG steps
 (`exists_lowerTail_meanLogSurvival_bound`, `returnIntegral_ge_setIntegral_mul_tail`), and Theorem 1
 (`thm1_not_summable_returnIntegral`, `thm1_isRecurrent`) under standard Lean axioms.

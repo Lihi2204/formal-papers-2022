@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kwok-Kun Kwong and Hojoo Lee,
-"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v1),
+"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v2),
 https://arxiv.org/abs/2202.00942. Original paper copyright (c) 2022 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 /-!
 # Grim Reaper Calibration for the Translating Soliton Length Density `e^y`
 
-This module formalizes the grim reaper calibration example of Kwong and Lee (`arXiv:2202.00942v1`,
+This module formalizes the grim reaper calibration example of Kwong and Lee (`arXiv:2202.00942v2`,
 lines 370–392 of `main.tex`):
 
 1. **Domains and level-set formulation**: on the open half-strip
@@ -52,7 +52,7 @@ lines 370–392 of `main.tex`):
 
 ## Source correspondence
 
-* `arXiv:2202.00942v1`, Grim reaper length density `e^y` (lines 370–392 of `main.tex`):
+* `arXiv:2202.00942v2`, Grim reaper length density `e^y` (lines 370–392 of `main.tex`):
   `grimReaperDensity`, `grimReaperBox`, `grimReaperLevelFn`, `grimReaperCalibFn`,
   `grimReaperLevelFn_eq_zero_iff`, `gradient_grimReaperLevelFn`, `gradient_grimReaperCalibFn`,
   `inner_gradient_grimReaperCalibFn_levelFn`, `norm_gradient_grimReaperCalibFn`,

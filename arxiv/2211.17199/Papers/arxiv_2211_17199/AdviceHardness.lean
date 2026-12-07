@@ -11,7 +11,7 @@ module
 
 public import «Papers».arxiv_2211_17199.Defs
 public import «Papers».arxiv_2211_17199.AdviceNP
-public import «Papers».arxiv_2211_17199.SetCoverNP
+import «Papers».arxiv_2211_17199.SetCoverNP
 public import CslibFrontier.Computability.Complexity.Problems.SetCover
 import CslibFrontier.Computability.Complexity.Classes.NP.Witness
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.BitString
@@ -24,9 +24,9 @@ import CslibFrontier.Tactic.PolyTime
 import Mathlib.Data.List.GetD
 
 /-!
-# NP-Completeness of `AG-MRM` and `AG-MaxSA-MRM` (Section 6 / Theorem `thm:hardness`)
+# NP-Completeness of `AG-MRM` and `AG-MaxSA-MRM` (Section 5 / Theorem `thm:hardness`)
 
-Formalizes Section 6.1 (`main.tex:1370-1403`) and Supplement Section B.1 (`main.tex:2506-2582`) of
+Formalizes Section 5.1 (`main.tex:1370-1403`) and Supplement Section B.1 (`main.tex:2506-2582`) of
 Trabelsi, Adiga, Kraus, Ravi, and Rosenkrantz (*Resource Sharing Through Multi-Round Matchings*):
 
 1. **Theorem `thm:hardness`** (`AGMRMOneGtOneLang_npHard`, `AGMRMOneGtOneLang_npComplete`,
@@ -120,7 +120,9 @@ private theorem agOneYes_mem : agOneYes ∈ AGMRMOneGtOneLang := by
   refine ⟨⟨hwf, ?_⟩, hone⟩
   rw [AGInstance.isAGMRMSolvable_iff]
   refine ⟨fun _ => ∅, (AGInstance.isValidAdvice_iff _ _).2 fun i => by
-    rw [AGInstance.removalCost_eq_sum]; simp, ?_⟩
+    rw [AGInstance.removalCost_eq_sum]
+    simp only [Finset.sum_empty]
+    exact Nat.cast_nonneg _, ?_⟩
   let a0 : Fin (agOneYes.toAGInstance.inducedMRM fun _ => ∅).n := ⟨0, by decide⟩
   let b0 : Fin (agOneYes.toAGInstance.inducedMRM fun _ => ∅).m := ⟨0, by decide⟩
   let M : KRoundMatching (agOneYes.toAGInstance.inducedMRM fun _ => ∅) :=
@@ -487,7 +489,7 @@ theorem scToAGMRMOne_mem_iff (p : SetSystem × ℕ) :
         let x0 : Fin G.n := ⟨0, by simp [G, RawAGInstance.toAGInstance, scToRawAG]⟩
         have hnum0 : G.numLabels x0 = q := by
           simp [G, x0, RawAGInstance.toAGInstance, scToRawAG]; rfl
-        have hbud0 : G.budget x0 = α := rfl
+        have hbud0 : G.budget x0 = (α : ℝ) := rfl
         have hreq0 : G.req x0 = t := by
           have := (scToRawAG S α).toAGInstance_req_of_isWellFormed hwf x0
           simpa [G, x0, scToRawAG] using this
@@ -515,10 +517,10 @@ theorem scToAGMRMOne_mem_iff (p : SetSystem × ℕ) :
             rw [Finset.card_map]
             have hb := (AGInstance.isValidAdvice_iff G C).1 hC x0
             rw [AGInstance.removalCost_eq_sum] at hb
-            have hsum : ∑ l ∈ C x0, G.cost x0 l = (C x0).card := by
+            have hsum : ∑ l ∈ C x0, G.cost x0 l = ((C x0).card : ℝ) := by
               simp [hcost0]
             rw [hsum, hbud0] at hb
-            exact hb
+            exact_mod_cast hb
           -- For every block `j < t`, `x0` uses resources in block `j` in at most `1` round.
           have hblock_le_one : ∀ j (hj : j < t),
               ((univ : Finset (Fin G.k)).filter fun r =>
@@ -687,10 +689,11 @@ theorem scToAGMRMOne_mem_iff (p : SetSystem × ℕ) :
             by_cases hi : i.val = 0
             · have hi0 : i = x0 := Fin.ext hi
               subst hi0
-              simp only [C, x0, ↓reduceDIte, hcost0, Finset.sum_const, smul_eq_mul, mul_one,
-                Finset.card_map]
-              exact hcard₀
-            · simp [C, hi]
+              simp only [C, x0, ↓reduceDIte, hcost0, Finset.sum_const, nsmul_eq_mul, mul_one,
+                Finset.card_map, hbud0]
+              exact_mod_cast hcard₀
+            · simp only [C, hi, ↓reduceDIte, Finset.sum_empty]
+              exact Nat.cast_nonneg _
           -- For each `j < t`, choose a covered resource `chosenIdx j` in block `j`.
           have hpick : ∀ j : Fin t, ∃ idx : Fin G.m,
               ((scResources S)[idx.val]'idx.isLt).1 = j.val ∧

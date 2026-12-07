@@ -1,4 +1,6 @@
-# On Sub-optimality of Random Binning for Distributed Hypothesis Testing (`arXiv:2201.13005v1`)
+# On Sub-optimality of Random Binning for Distributed Hypothesis Testing (`arXiv:2201.13005v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -17,14 +19,14 @@
 - **Title**: *On Sub-optimality of Random Binning for Distributed Hypothesis Testing*
 - **Author(s)**: Shun Watanabe
 - **Copyright**: Copyright © 2022 Shun Watanabe (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.13005 (`arXiv:2201.13005v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2201.13005 (`arXiv:2201.13005v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Status
 
-This formalization covers all definitions, propositions, remarks, explicit examples, and critical-rate calculations in `isit2022hypo.tex` (`arXiv:2201.13005v1`) unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, propositions, remarks, explicit examples, and critical-rate calculations in `isit2022hypo.tex` (`arXiv:2201.13005v2`) unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section II (Problem Formulation)**: finite-alphabet distributed hypothesis testing schemes, Type I and Type II error probabilities, Stein-regime achievable rate-exponent pairs, maximum exponent $E(R)$, and critical rate $R_{\mathrm{cr}}$, formalized in `PaperLib/InformationTheory/DistributedTesting/SteinRegime.lean`.
 - **Section III (On Evaluation of SHA Scheme)**:

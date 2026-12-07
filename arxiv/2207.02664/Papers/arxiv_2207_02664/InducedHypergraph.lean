@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 This module formalizes induced signed hypergraphs `induceSub` (Definition 2.3), strict
 subhypergraphs `strictSub`, edge restrictions `restrictEdges`, their agreement on `2`-uniform
 signed hypergraphs, and the sharp `2`-uniform repair `l(H \ {y}) = l(H[V \ Y]) = l(H)` of
-Proposition 5.3(ii) of Zhang–Hou (`arXiv:2207.02664v1`).
+Proposition 5.3(ii) of Zhang–Hou (`arXiv:2207.02664v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Proposition 5.3(ii) of Zhang–Hou (`arXiv:2207.02664v1`).
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Definition 2.3: `SignedHypergraph.induceSub`.
   - Proposition 5.3:
     `SignedHypergraph.twoUniform_deleteVertexEdges_cyclomaticNum_eq`,

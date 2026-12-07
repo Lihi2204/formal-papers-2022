@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -70,8 +70,8 @@ partial-function equivalences, integral linearity laws, congruence lemmas, and c
 
 ## Source correspondence
 
-`main.tex` (Section 10, lines 3962–3978):
-- Canonical addition, scalar multiplication, and integral (lines 3962–3978): `canonIntegral`,
+`PetrakisZeuner.tex` (Section 10, lines 2955–2972):
+- Canonical addition, scalar multiplication, and integral (lines 2955–2972): `canonIntegral`,
   `canonIntegral_canonEmbed`, `canonAdd`, `canonPartialFun_canonAdd_equiv`,
   `canonIntegral_canonAdd`, `canonEmbed_addOp_equiv`, `canonSmul`,
   `canonPartialFun_canonSmul_equiv`, `canonIntegral_canonSmul`, `canonEmbed_smulOp_equiv`,
@@ -82,7 +82,7 @@ partial-function equivalences, integral linearity laws, congruence lemmas, and c
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -118,6 +118,7 @@ theorem canonRep_summable_integral (L : PreIntegrationSpace.{uᵢ, u, v} X I) (�
     (fun n ↦ abs_integral_le_integral_abs L (α n)) α.summable_abs).of_abs
 
 /-- The canonical integral `∫ α := ∑_{n ∈ ℕ+} ∫ α_n` on `CanonRep L`. -/
+@[expose]
 noncomputable def canonIntegral (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) : ℝ :=
   ∑' n : ℕ+, L.integral (α n)
 
@@ -137,6 +138,7 @@ theorem canonIntegral_canonEmbed (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i :
   rw [hfun, tsum_ite_eq]
 
 /-- Pointwise addition on `CanonRep L` via interleaving `(α₁, β₁, α₂, β₂, ...)`. -/
+@[expose]
 def canonAdd (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α β : CanonRep L) : CanonRep L where
   seq m := Sum.elim α β (pnatSumEquiv.symm m)
   summable_abs := by
@@ -295,7 +297,7 @@ section Block3Ops
 variable {I : Type uᵢ}
 
 /-- Interleave a `ℕ+ × Fin 3`-indexed block of `I`-elements into a single `ℕ+`-indexed sequence. -/
-def block3Seq (block : ℕ+ → Fin 3 → I) (m : ℕ+) : I :=
+@[expose] def block3Seq (block : ℕ+ → Fin 3 → I) (m : ℕ+) : I :=
   let p := pnatProdFin3Equiv.symm m; block p.1 p.2
 
 @[simp] lemma block3Seq_apply (block : ℕ+ → Fin 3 → I) (k : ℕ+) (r : Fin 3) :
@@ -316,6 +318,7 @@ variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [None
 /-- Scalar multiplication on `CanonRep L` via 3-term blocks
 `(a • α₁, α₁, (-1) • α₁, a • α₂, α₂, (-1) • α₂, ...)`, ensuring exact domain preservation
 even when `a = 0`. -/
+@[expose]
 def canonSmul (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ) (α : CanonRep L) : CanonRep L where
   seq := block3Seq (fun k r ↦ match r with
     | ⟨0, _⟩ => L.smulOp a (α k) | ⟨1, _⟩ => α k | ⟨2, _⟩ => L.smulOp (-1) (α k))
@@ -342,7 +345,7 @@ def canonSmul (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ) (α : CanonRe
   dsimp only [canonSmul]; rw [CanonRep.coe_mk, block3Seq_apply]
 
 /-- Extract the `(k, r)`-th block domain element from a `canonDom L γ` element. -/
-def block3Elt (L : PreIntegrationSpace.{uᵢ, u, v} X I) {blk : ℕ+ → Fin 3 → I}
+@[expose] def block3Elt (L : PreIntegrationSpace.{uᵢ, u, v} X I) {blk : ℕ+ → Fin 3 → I}
     {γ : CanonRep L} (hγ : ∀ k r, γ (pnatProdFin3Equiv (k, r)) = blk k r)
     (Φ : (canonDom L γ).Carrier) (k : ℕ+) (r : Fin 3) :
     (L.family.domFamily.subset (blk k r)).Carrier :=
@@ -364,7 +367,7 @@ lemma block3Elt_apply (L : PreIntegrationSpace.{uᵢ, u, v} X I) {blk : ℕ+ →
   (domCast_apply L (hγ k r) (canonDomElt L Φ (pnatProdFin3Equiv (k, r)))).symm
 
 /-- Reassemble a `3`-block collection of domain elements along `pnatProdFin3Equiv`. -/
-def block3Assemble (L : PreIntegrationSpace.{uᵢ, u, v} X I) {blk : ℕ+ → Fin 3 → I}
+@[expose] def block3Assemble (L : PreIntegrationSpace.{uᵢ, u, v} X I) {blk : ℕ+ → Fin 3 → I}
     {γ : CanonRep L}
     (hγ : ∀ m, blk (pnatProdFin3Equiv.symm m).1 (pnatProdFin3Equiv.symm m).2 = γ m)
     (col : ∀ (k : ℕ+) (r : Fin 3), (L.family.domFamily.subset (blk k r)).Carrier)
@@ -547,7 +550,7 @@ lemma canonSmul_congr (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ) {α �
       (PartialFun.equiv_symm (canonPartialFun_canonSmul_equiv L a β)))
 
 /-- Pointwise subtraction `α - β := α + (-1) • β` on `CanonRep L`. -/
-def canonSub (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α β : CanonRep L) : CanonRep L :=
+@[expose] def canonSub (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α β : CanonRep L) : CanonRep L :=
   canonAdd L α (canonSmul L (-1) β)
 
 /-- Definitional unfolding of `canonSub`. -/
@@ -575,7 +578,7 @@ lemma canonSub_congr (L : PreIntegrationSpace.{uᵢ, u, v} X I) {α₁ α₂ β�
   canonAdd_congr L hα (canonSmul_congr L (-1) hβ)
 
 /-- Finite sum `Γ 1 + ... + Γ K` in `CanonRep L` formed via `canonAdd`. -/
-def canonFinSum (L : PreIntegrationSpace.{uᵢ, u, v} X I) (Γ : ℕ+ → CanonRep L) (K : ℕ+) :
+@[expose] def canonFinSum (L : PreIntegrationSpace.{uᵢ, u, v} X I) (Γ : ℕ+ → CanonRep L) (K : ℕ+) :
     CanonRep L :=
   Nat.rec (Γ 1) (fun n acc ↦ canonAdd L acc (Γ (natEquivPNat (n + 1)))) ((K : ℕ) - 1)
 

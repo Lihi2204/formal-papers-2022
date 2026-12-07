@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitri Martila, Stefan Groote, "Evaluation
-   of the Gauss integral", arXiv:2202.12394 (v1), https://arxiv.org/abs/2202.12394, DOI:
+   of the Gauss integral", arXiv:2202.12394 (v2), https://arxiv.org/abs/2202.12394, DOI:
    https://doi.org/10.3390/stats5020032. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 # Definitions and Canonical Carrier Bridges for the Evaluation of the Gauss Integral
 
 This module defines the mathematical objects of Dmitri Martila and Stefan Groote,
-*Evaluation of the Gauss integral* (`arXiv:2202.12394v1`, *Stats* 2022, 5(2), 538–545), on top of
+*Evaluation of the Gauss integral* (`arXiv:2202.12394v2`, *Stats* 2022, 5(2), 538–545), on top of
 canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 - `stdNormalDensity`: the standard normal probability density $\rho(x) = \frac{1}{\sqrt{2\pi}}

@@ -61,8 +61,8 @@ $\gamma^{-1/2}$ perturbation hierarchy and exact linear-shear solution live in
 
 ## Source correspondence
 
-- Section 4 (, `MomentClosure.tex` lines 230–264):
-  - Lines 235–243 (Equation (10) ): `ouCorrelation`,
+- Section 4 (`MomentClosure.tex` lines 230–264):
+  - Lines 235–243 (Equation (10)): `ouCorrelation`,
     `variance_ornsteinUhlenbeckStationaryMeasure_eq_ouCorrelation`,
     `integral_compProd_ornsteinUhlenbeckKernel_eq_ouCorrelation`,
     `covariance_stationaryIndependentOU2D_eq_ouCorrelation`, `integral_ouCorrelation_whiteNoise`,
@@ -77,7 +77,7 @@ $\gamma^{-1/2}$ perturbation hierarchy and exact linear-shear solution live in
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,7 +94,7 @@ section StationaryOUWhiteNoise
 /-- Stationary Ornstein–Uhlenbeck two-time correlation kernel
 $R(t, s) = \frac{\sigma^2}{2\gamma} e^{-\gamma |t - s|}$ with damping rate $\gamma$ and dispersion
 $\sigma$. -/
-def ouCorrelation (γ σ t s : ℝ) : ℝ :=
+@[expose] def ouCorrelation (γ σ t s : ℝ) : ℝ :=
   (σ ^ 2 / (2 * γ)) * Real.exp (-γ * |t - s|)
 
 theorem ouCorrelation_def (γ σ : ℝ) :
@@ -408,7 +408,7 @@ section ResnickAugmentedPDE
 /-- Normalized 1D Gaussian expectation functional
 $\Psi(\mathbf{x}, t) = \frac{1}{\sqrt{\pi}} \int_{-\infty}^{+\infty} \psi(\mathbf{x}, z, t)
 e^{-z^2}\,\mathrm{d}z$ over the auxiliary stationary-OU initial variable $z$. -/
-def ouGaussianAvg {d : ℕ} (ψ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ → ℝ)
+@[expose] def ouGaussianAvg {d : ℕ} (ψ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) : ℝ :=
   (1 / Real.sqrt Real.pi) * ∫ z : ℝ, ψ x z t * Real.exp (-z ^ 2)
 
@@ -548,7 +548,7 @@ theorem contDiff_one_deriv_of_contDiff_two {f : ℝ → ℝ} (hf : ContDiff ℝ 
 
 /-- 1D Ornstein–Uhlenbeck Hermite differential operator
 $(L_z f)(z) = z f'(z) - \frac{1}{2} f''(z)$. -/
-def ouHermiteOp (f : ℝ → ℝ) (z : ℝ) : ℝ :=
+@[expose] def ouHermiteOp (f : ℝ → ℝ) (z : ℝ) : ℝ :=
   z * deriv f z - (1 / 2) * deriv (deriv f) z
 
 theorem ouHermiteOp_def (f : ℝ → ℝ) :
@@ -722,7 +722,7 @@ theorem integral_ouHermiteOp_mul_exp_neg_sq {f : ℝ → ℝ}
 /-- Resnick's general-flow augmented spatial-$z$ evolution operator
 $\kappa \Delta_{\mathbf{x}} \phi - \mathbf{v}(\mathbf{x}, g\sqrt{\gamma}z) \cdot \nabla_{\mathbf{x}}
 \phi - \gamma L_z \phi$. -/
-def resnickGeneralOp {d : ℕ} (κ g γ : ℝ)
+@[expose] def resnickGeneralOp {d : ℕ} (κ g γ : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (ϕ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (z : ℝ) : ℝ :=
@@ -760,7 +760,7 @@ structure SolvesResnickGeneralPDE {d : ℕ} (κ g γ : ℝ)
 /-- Resnick's multiplicative-flow spatial-$z$ evolution operator
 $\kappa \Delta_{\mathbf{x}} \phi - g\sqrt{\gamma}z (\mathbf{v}(\mathbf{x}) \cdot \nabla_{\mathbf{x}}
 \phi) - \gamma L_z \phi$. -/
-def resnickMultiplicativeOp {d : ℕ} (κ g γ : ℝ)
+@[expose] def resnickMultiplicativeOp {d : ℕ} (κ g γ : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (ϕ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (z : ℝ) : ℝ :=
@@ -823,7 +823,7 @@ theorem solvesResnickGeneralPDE_multiplicative_iff {d : ℕ} (κ g γ : ℝ)
 $\Psi(x, t) = \pi^{-M/2} \int_{\mathbb{R}^M} \psi(x, \mathbf{z}, t)
 \exp\bigl(-\sum_{m=1}^M z_m^2\bigr)\,\mathrm{d}\mathbf{z}$ for flows driven by $M$ independent
 stationary Ornstein–Uhlenbeck processes. -/
-def multiOUGaussianAvg {E : Type*} (M : ℕ) (ψ : E → (Fin M → ℝ) → ℝ → ℝ)
+@[expose] def multiOUGaussianAvg {E : Type*} (M : ℕ) (ψ : E → (Fin M → ℝ) → ℝ → ℝ)
     (x : E) (t : ℝ) : ℝ :=
   Real.pi ^ (-(M : ℝ) / 2) *
     ∫ zs : Fin M → ℝ, ψ x zs t * Real.exp (-∑ m : Fin M, (zs m) ^ 2)
@@ -907,7 +907,7 @@ theorem multiOUGaussianAvg_eq_integral_pi_gaussianReal {E : Type*} (M : ℕ)
 
 /-- $M$-variable Ornstein–Uhlenbeck Hermite operator
 $\sum_{m=1}^M \gamma_m (z_m \partial_{z_m} - \frac{1}{2} \partial_{z_m}^2)$. -/
-def multiOUHermiteOp {M : ℕ} (γ : Fin M → ℝ) (f : (Fin M → ℝ) → ℝ) (zs : Fin M → ℝ) : ℝ :=
+@[expose] def multiOUHermiteOp {M : ℕ} (γ : Fin M → ℝ) (f : (Fin M → ℝ) → ℝ) (zs : Fin M → ℝ) : ℝ :=
   ∑ m : Fin M, γ m * slotLiftOp m ouHermiteOp f zs
 
 @[simp, grind =]

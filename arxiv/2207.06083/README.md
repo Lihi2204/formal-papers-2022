@@ -1,5 +1,7 @@
 # Four-Splitting CGM Parallel Algorithm for the Optimal Binary Search Tree Problem (`arXiv:2207.06083`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, algorithms, correctness results,
 complexity bounds, and formal complexity analysis of Zeutouo, Kengne Tchendji, and Myoupo,
 *"Four-splitting based coarse-grained multicomputer parallel algorithm for the optimal binary search
@@ -53,21 +55,6 @@ axioms, with one refuted worst-case complexity claim and one repaired edge-set b
 - **Out of scope**: Section 5 (`main.tex:453–655`) reports empirical cluster timings on MPI/C
   hardware rather than mathematical theorems.
 
-## Refuted Key Results
-
-- **Theorem 4.1, worst-case execution-time bound $\mathcal{O}(n^2 / \sqrt{p})$**
-  (`main.tex:420–422`, `arXiv:2207.06083`): disproved under all standing and local hypotheses by
-  `Papers.arxiv_2207_06083.theorem41_worstCase_executionTime_refuted` (standard Lean axioms,
-  witnessed on the strictly positive probability family `(advP n, advQ n)` proved valid by
-  `Papers.arxiv_2207_06083.adv_isStrictOBSTProbDist` and jointly inhabited at `n = 31, p = 6,
-  k = 2` by `Papers.arxiv_2207_06083.joint_nonvacuity_witness`).
-- **Theorem 4.1 proof step, per-subblock time bound $\mathcal{O}(n^2 / (4^{l+1} p))$**
-  (`main.tex:433`, `arXiv:2207.06083`): disproved under all standing and local hypotheses by
-  `Papers.arxiv_2207_06083.line433_subblock_bound_refuted`.
-
-Downstream results not formalized (depend on refuted Theorem 4.1): None (Sections 5–6 contain
-empirical cluster benchmarks and conclusions, with no downstream theoretical claims).
-
 ## Module Structure
 
 | Module | Contents |
@@ -109,6 +96,8 @@ empirical cluster benchmarks and conclusions, with no downstream theoretical cla
    *entire* matrix diagonal, not from bounding each cell's window by $\mathcal{O}(1)$. On an
    isolated subblock, individual cells can still have $\Omega(n)$-wide Knuth windows.
    Concretely, for every $n \ge 2$, the strictly positive probability distribution `(advP n, advQ n)`
+   (proved valid by `Papers.arxiv_2207_06083.adv_isStrictOBSTProbDist` and jointly inhabited at
+   `n = 31, p = 6, k = 2` by `Papers.arxiv_2207_06083.joint_nonvacuity_witness`)
    defined by $B = 4(n+1)^2$, $p_1 = B^{n+2}/Z$, $p_k = B^k/Z$ ($2 \le k \le n$), and $q_g = 1/Z$
    ($0 \le g \le n$) has unique optimal roots $\mathrm{Cut}[0, j] = 1$ ($1 \le j \le n$) and
    $\mathrm{Cut}[1, j] = j$ ($2 \le j \le n$). Consequently every cell $(0, j)$ ($2 \le j \le n$)
@@ -117,18 +106,23 @@ empirical cluster benchmarks and conclusions, with no downstream theoretical cla
    is evaluated sequentially on one processor, Algorithm 3 performs at least
    $\sum_{j=2}^n j = n(n+1)/2 - 1 = \Omega(n^2)$ parallel Knuth comparisons regardless of $p$ and
    $k$ (`parallelKnuthTime_adv_ge`), disproving the worst-case $\mathcal{O}(n^2 / \sqrt{p})$ claim
-   even when restricted to strictly positive probability distributions and exact divisibility
-   $2^k f(p) \mid (n + 1)$ (`theorem41_worstCase_executionTime_refuted`). Moreover, the corner
+   under all standing and local hypotheses—even when restricted to strictly positive probability
+   distributions and exact divisibility $2^k f(p) \mid (n + 1)$
+   (`Papers.arxiv_2207_06083.theorem41_worstCase_executionTime_refuted`). Moreover, the corner
    block owning $(0, n)$ alone requires $\Omega(n^2 / (2^k \sqrt{p}))$ comparisons, disproving the
-   per-subblock $\mathcal{O}(n^2 / (4^{k+1} p))$ step at `main.tex:433`
-   (`line433_subblock_bound_refuted`). Matching this lower bound, `parallelKnuthTime_le_two_mul_sq`
-   establishes the tight $\le 2 n^2$ upper bound for every quadrangle-inequality weight function.
+   per-subblock $\mathcal{O}(n^2 / (4^{k+1} p))$ step at `main.tex:433` under all standing and
+   local hypotheses (`Papers.arxiv_2207_06083.line433_subblock_bound_refuted`). Matching this
+   lower bound, `parallelKnuthTime_le_two_mul_sq` establishes the tight $\le 2 n^2$ upper bound
+   for every quadrangle-inequality weight function.
    On the positive side, the paper's algebraic series $D$ (`main.tex:436–439`) does satisfy
    $D \le 6 n^2 / \sqrt{p}$ uniformly in $k$ (`paperSeriesD_le`), and any OBST instance whose
    Knuth windows are uniformly bounded by $W$ — exemplified by the strictly positive uniform
    distribution `(uniformP n, uniformQ n)` where $W = 2$ (`knuthCellWork_uniform_le_two`) — does
    achieve $\mathcal{O}(n^2 / \sqrt{p})$ parallel Knuth time (`parallelKnuthTime_of_bounded_window`,
    `parallelKnuthTime_uniform_le`).
+   Downstream results not formalized (depending on Theorem 4.1's worst-case execution-time bound):
+   None (Sections 5–6 contain empirical cluster benchmarks and conclusions, with no downstream
+   theoretical claims).
 
 2. **Definition 3.1 / Theorem 3.2 vertical jump boundary (`main.tex:225–226, 235–236, 258–262`,
    `arXiv:2207.06083`)**:

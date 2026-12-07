@@ -1,5 +1,7 @@
 # Joint Distribution Properties of Fully Conditional Specification under Normal Inverse-Gamma Priors (`arXiv:2208.12930v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of:
 
 > Mingyang Cai, Stef van Buuren, and Gerko Vink, *Joint distribution properties of Fully Conditional Specification under the normal linear model with normal inverse-gamma priors*, `arXiv:2208.12930v1`, DOI `10.1038/s41598-023-27786-y`, *Scientific Reports*, 2023, 13:644.

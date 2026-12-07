@@ -45,7 +45,7 @@ global-minimization theorems for Hermitian quadratic forms.
 ## Source correspondence
 
 Supports the Wirtinger gradient and optimality derivations in Sections III–V (`eq:uebf`,
-`eq:bsbf`, `eq:bsbf_mse`, `eq:msegradient`, `eq:BSUd`, `eq:gdEqu`) of `arXiv:2211.07172v1`
+`eq:bsbf`, `eq:bsbf_mse`, `eq:msegradient`, `eq:BSUd`, `eq:gdEqu`) of `arXiv:2211.07172v2`
 (`JournalSC.tex`).
 
 ## Formalization Notes

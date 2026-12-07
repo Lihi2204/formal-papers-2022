@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -26,7 +26,7 @@ import Mathlib.Topology.Sequences
 Formalization of the multi-objective filter acceptance and update mechanism together with the
 abstract filter-iteration feasibility convergence theorems from Manuel Berkemeier and Sebastian
 Peitz, *Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using Inexact
-Gradients* (`arXiv:2208.12094v1`).
+Gradients* (`arXiv:2208.12094v2`).
 
 ## Main declarations
 
@@ -52,28 +52,29 @@ Gradients* (`arXiv:2208.12094v1`).
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- `\label{def:filter}`: `IsAcceptablePair`, `addToFilter`, `mem_addToFilter_iff`,
+- Definition 4 (`.tex:1133-1156`): `IsAcceptablePair`, `addToFilter`, `mem_addToFilter_iff`,
   `isAcceptablePair_of_addToFilter`.
-- `\label{thm:infinite_filter_iters_imply_feasibility}` (Fletcher–Leyffer filter feasibility
-  lemma): `exists_forall_mem_filterIndices_lt`, `tendsto_nth_filterIndices_zero`,
+- Lemma 7 (`.tex:2164-2177`, Fletcher–Leyffer filter feasibility lemma):
+  `exists_forall_mem_filterIndices_lt`, `tendsto_nth_filterIndices_zero`,
   `tendsto_filterIndices_zero`.
-- `\label{mythm:infinite_filter_iters_imply_feasibility}` (full-sequence filter feasibility):
+- Lemma 8 (`.tex:2189-2198`, full-sequence filter feasibility):
   `tendsto_zero_of_infinite_filterIndices`.
 
 ## Formalization Notes
 
-1. **`\label{mythm:infinite_filter_iters_imply_feasibility}`**:
+1. **Lemma 8 (`.tex:2189-2361`)**:
    In the final step of the proof, the source invokes filter acceptability directly against the
-   earlier filter entry `(\theta_{\kappa_2(k)}, \Phi_{\kappa_2(k)})`, although intermediate filter
-   updates between `\kappa_2(k)` and `\kappa_1^*(k_+)` may have pruned that entry from the filter.
+   earlier filter entry `(θ_{κ₂(k)}, Φ_{κ₂(k)})`, although intermediate filter updates between
+   `κ₂(k)` and `κ₁^*(k_+)` may have pruned that entry from the filter.
    `isAcceptablePair_of_addToFilter` and `isAcceptablePair_of_le` establish rigorously that pruning
-   dominated entries never weakens acceptability, so acceptability against the later filter
-   still enforces the pairwise envelope condition against every earlier filter entry.
+   dominated entries never weakens acceptability, so acceptability against the later filter still
+   enforces the pairwise envelope condition against every earlier filter entry.
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology
 
@@ -97,7 +98,7 @@ lemma isAcceptablePair_empty (γθ θval fval : ℝ) :
   intro p hp
   simp at hp
 
-@[simp, grind =]
+@[grind =]
 lemma isAcceptablePair_insert_iff (γθ : ℝ) (p : ℝ × ℝ) (F : Finset (ℝ × ℝ))
     (θval fval : ℝ) :
     IsAcceptablePair γθ (insert p F) θval fval ↔
@@ -120,7 +121,7 @@ noncomputable def addToFilter (γθ : ℝ) (F : Finset (ℝ × ℝ)) (θval fval
   exact insert (θval, fval)
     (F.filter fun p ↦ ¬ (θval ≤ p.1 ∧ fval - γθ * θval ≤ p.2 - γθ * p.1))
 
-@[simp, grind =]
+@[grind =]
 lemma mem_addToFilter_iff (γθ : ℝ) (F : Finset (ℝ × ℝ)) (θval fval : ℝ) (p : ℝ × ℝ) :
     p ∈ addToFilter γθ F θval fval ↔
       p = (θval, fval) ∨

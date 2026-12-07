@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 /-!
 # $\ell^p$-Behavior of Spherical Functions on Semi-Homogeneous Trees
 
-Formalization of Sections 7.2–7.3 of Casadio Tarabusi and Picardello (`arXiv:2208.00910v1`) under
+Formalization of Sections 7.2–7.3 of Casadio Tarabusi and Picardello (`arXiv:2208.00910v2`) under
 standard Lean axioms:
 
 - Continuity of `γ ↦ sphericalFunc h γ v` at `γ = 0` for all `v` (`tendsto_sphericalFunc_zero`).
@@ -35,7 +35,7 @@ standard Lean axioms:
   `⋂_{p > 2} ℓ^p` (`forall_two_lt_memℓp_sphericalFunc_iff`), and `ℓ^∞`
   (`memℓp_top_sphericalFunc_iff`, `memℓp_top_sphericalFunc_iff_Icc`).
 
-Source correspondence: `ArxiV-Semihomogeneous_spectra_2022-12-18.tex` (`arXiv:2208.00910v1`,
+Source correspondence: `ArxiV-Semihomogeneous_spectra_2022-12-18.tex` (`arXiv:2208.00910v2`,
 Sections 7.2–7.3, `theo:the_Lp_behavior_of_the_zero-spherical_function`,
 `theo:boundedness_of_F+(gamma)F-(gamma)`).
 -/
@@ -82,7 +82,7 @@ private lemma sqrt_div_eq_qmean_div {qPlus qMinus : ℕ} (hp : 0 < qPlus) :
 section LpBehavior
 
 /-- Continuity of $\gamma \mapsto \phi(v, o \mid \gamma)$ at $\gamma = 0$ for every vertex
-$v \in V$ (including $v \in V_-$ when $q_+ < q_-$, repairing `arXiv:2208.00910v1`,
+$v \in V$ (including $v \in V_-$ when $q_+ < q_-$, repairing `arXiv:2208.00910v2`,
 Theorem `theo:the_Lp_behavior_of_the_zero-spherical_function`). -/
 theorem tendsto_sphericalFunc_zero {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
     {o : V} {qPlus qMinus : ℕ} (h : G.IsSemiHomogeneousTree o qPlus qMinus) (v : V) :

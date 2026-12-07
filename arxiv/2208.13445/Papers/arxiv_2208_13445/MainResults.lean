@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Biefel and Martin Schmidt,
    "On the Relation Between Affinely Adjustable Robust Linear Complementarity and Mixed-Integer
-   Linear Feasibility Problems", arXiv:2208.13445 (v2), https://arxiv.org/abs/2208.13445.
+   Linear Feasibility Problems", arXiv:2208.13445 (v3), https://arxiv.org/abs/2208.13445.
    Original paper copyright (c) 2022 Christian Biefel and Martin Schmidt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 This module formalizes Section 3 (*Main Results*) of Christian Biefel and Martin Schmidt,
 *"On the Relation Between Affinely Adjustable Robust Linear Complementarity and Mixed-Integer
-Linear Feasibility Problems"* (`arXiv:2208.13445v2`): the active-support and linear-hull basis
+Linear Feasibility Problems"* (`arXiv:2208.13445v3`): the active-support and linear-hull basis
 characterization of AAR-LCP solutions under $0 \in \mathrm{relint}(\mathcal{U})$, the big-$M$
 mixed-integer linear feasibility equivalence over polyhedral uncertainty sets with explicit
 threshold `Papers.arxiv_2208_13445.aarLCPBigM`, the implicit-equality kernel identification
@@ -77,7 +77,7 @@ uncertainty sets.
 
 ## Source correspondence
 
-- `arXiv:2208.13445v2`, Section 3 (`\label{sec:main-results}`, `main-results.tex`):
+- `arXiv:2208.13445v3`, Section 3 (`\label{sec:main-results}`, `main-results.tex`):
   `\label{thm:complementarity}`, `\label{eq:compl-linhull}` (lines 7–70);
   `\label{thm:main}`, `\label{eq:MIP-d1}`–`\label{eq:MIP-nonadj}` (lines 82–164);
   Remark 1 (lines 166–180); Example 1 (lines 189–222); box specialization (lines 224–226).

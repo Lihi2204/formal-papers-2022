@@ -48,12 +48,13 @@ integral identities.
 
 ## Source correspondence
 - `Schurer_stancu_operators.tex` (`arXiv:2208.12740v1`):
-  Section 1 (`\eqref{eqn1.1}`, `\eqref{eqn1.2}`, Remark at L185–187, `\eqref{eqn1.5}`,
-  `\eqref{eqn1.6}`, `\eqref{eqn1.411}`) and Section 6 (`\eqref{eqn1.211}`).
+  Section 1 (Eq. (1.3) at L175–177, Eq. (1.4) at L179–182, Remark 1.1 at L185–187,
+  Eq. (1.5) at L189–191, Eq. (1.6) at L194–196, Eq. (1.7) at L202–209) and
+  Section 6 (Eq. (6.1) at L479–487).
 
 ## Formalization Notes
 - The parameter range for positivity of the blending basis is $\lambda \in [0, 1]$ (matching
-  $\alpha \in [0, 1]$ in the abstract) rather than $[-1, 1]$ as written on line 174; see
+  $\alpha \in [0, 1]$ in the abstract at L159) rather than $[-1, 1]$ as written at L174; see
   `README.md#formalization-notes`.
 - The evaluation domain on which $K_{m,q,\lambda}^\rho$ is a positive operator is $[0, 1]$,
   while the input function domain is $[0, 1 + q]$; see `README.md#formalization-notes`.

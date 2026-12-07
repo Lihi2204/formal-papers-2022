@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Beugnot, Julien Mairal, Alessandro
-   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v1),
+   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v2),
    https://arxiv.org/abs/2202.13733. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Spectral coordinate trajectories, directional residual ratios, first-hitting stopping times,
 large- and small-step concentration bounds on `(α / 2, α)` empirical-loss level sets, and
-computational complexity lower bounds with `1 / gap` scaling for `arXiv:2202.13733v1` under
+computational complexity lower bounds with `1 / gap` scaling for `arXiv:2202.13733v2` under
 standard Lean axioms.
 
 ## Main declarations
@@ -35,7 +35,7 @@ standard Lean axioms.
   `small_step_complexity_inv_gap`, `big_step_complexity_inv_gap`: step-count and `1 / gap` bounds.
 
 ## Source correspondence
-- `arXiv:2202.13733v1`, `main.tex` (Remark 4 line 280, `\label{thm:main_body}`,
+- `arXiv:2202.13733v2`, `main.tex` (Remark 4 line 280, `\label{thm:main_body}`,
   `\label{lem:computational_complexity_ts_tb}`, `\label{sec:sketch_of_proof}`);
   `sections/new_proof.tex` (`\label{def:notation_estimator}`, `\label{eq:def_attenuation}`,
   `\label{lem:technical_bound_big_lr}`, `\label{eq:lower_bound_t_big}`,
@@ -43,12 +43,12 @@ standard Lean axioms.
   `\label{eq:lower_bound_t_small}`).
 
 ## Formalization notes
-1. **Small-step attenuation (`sections/new_proof.tex` lines 42, 72, 196, `arXiv:2202.13733v1`)**:
+1. **Small-step attenuation (`sections/new_proof.tex` lines 42, 72, 196, `arXiv:2202.13733v2`)**:
    uses repaired `barAs`, matching `1 - η_s σ_{n-2}` when `η_s * σ₀ ≤ 1`.
-2. **Target accuracy bound (`sections/new_proof.tex` `\label{def:alpha_1}`, `arXiv:2202.13733v1`)**:
+2. **Target accuracy bound (`sections/new_proof.tex` `\label{def:alpha_1}`, `arXiv:2202.13733v2`)**:
    uses repaired `alpha1Big` and `alpha1Small` (`alpha1`).
 3. **Complexity log display (`main.tex` `\label{lem:computational_complexity_ts_tb}` line 360,
-   `arXiv:2202.13733v1`)**: writes `O(log(...))` in the numerator rather than `1 / log(...)` in
+   `arXiv:2202.13733v2`)**: writes `O(log(...))` in the numerator rather than `1 / log(...)` in
    the denominator from `\label{eq:lower_bound_t_big}` and `\label{eq:lower_bound_t_small}`
    (`computational_complexity_bounds`, `small_step_complexity_inv_gap`,
    `big_step_complexity_inv_gap`), guarding `0 < barAs` and `0 < barAb` at `n = 2` deadbeat step

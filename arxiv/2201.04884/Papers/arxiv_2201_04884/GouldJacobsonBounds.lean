@@ -25,7 +25,7 @@ with its sharp repair under $s(H) \le j_0$ and counterexample without $s(H) \le 
 disconnected Ramsey goodness (together with its consistency with Burr's connected definition and
 counterexamples to the literal reversed inequality $s(H) \ge j_0$) from Section 4 of Sinan Hu and
 Yuejian Peng, *The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs*
-(`arXiv:2201.04884v2`).
+(`arXiv:2201.04884v1`).
 
 ## Main declarations
 
@@ -44,13 +44,13 @@ Yuejian Peng, *The Ramsey Number for a Forest versus Disjoint Union of Complete 
 
 ## Source correspondence
 
-Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v2`):
+Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v1`):
 - Theorem 4.1 (`\label{GJ}`, lines 537–543) lower bound and counterexample.
 - Section 4 disconnected Ramsey goodness and consistency with Burr's definition (lines 545–546).
 
 ## Formalization notes
 
-Documents two repairable Section 4 discrepancies in `arXiv:2201.04884v2` (see
+Documents two repairable Section 4 discrepancies in `arXiv:2201.04884v1` (see
 `Papers/arxiv-2201.04884/README.md` under `## Formalization Notes`): missing $s(H) \le j_0$ in
 Theorem 4.1 (`4 K_2` vs `S_{2,2}`) and reversed $s(H) \ge j_0$ in Section 4 goodness (`P_3` and
 `P_3 ⊕_g P_4` vs `K_3`).

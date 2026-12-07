@@ -916,7 +916,7 @@ private lemma euler_scalar_rem_le {lam_m normA : ℝ} (hlam_sq : lam_m ^ 2 ≤ n
         (Nat.cast_nonneg k)).trans_eq (by ring))
   exact (abs_sub_le _ _ _).trans ((add_le_add h1 h2).trans_eq (by ring))
 
-/-- **Proposition 5 for Explicit Euler (, , lines 852–922)**:
+/-- **Proposition 5 for Explicit Euler (Eqs. (68), (70), lines 852–922)**:
 for `f` with `IsBoundedAuxFun f` and `LipschitzWith L f`, `0 < Δt < 2 / ‖A‖²`, and
 `SummableInvGramTrace lam q`, explicit Euler satisfies `𝔼‖x^δ(t_k) - x_k^δ‖² ≤ C Δt²`. -/
 theorem eulerSarStep_mse_le {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -976,7 +976,7 @@ theorem eulerSarStep_mse_le {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure �
       hΔt_le hj hs_ge hs_le) (eulerSarStep_eq hA hq hq_sum x₀ yδ hβ f Δt k) hdet_sq).trans_eq ?_
   rw [eulerErrorConst_apply]; ring
 
-/-- **Proposition 5 for Exponential Euler (, , lines 852–936)**:
+/-- **Proposition 5 for Exponential Euler (Eqs. (69), (70), lines 852–936)**:
 for `f` with `IsBoundedAuxFun f` and `LipschitzWith L f`, arbitrary `0 < Δt`, and
 `SummableInvGramTrace lam q`, exponential Euler satisfies `𝔼‖x^δ(t_k) - x_k^δ‖² ≤ C Δt²`. -/
 theorem expEulerSarStep_mse_le {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω}

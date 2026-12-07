@@ -1,5 +1,7 @@
 # Bispectrality of $AG_2$ Calogero–Moser–Sutherland system (`arXiv:2204.03677v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Misha Feigin and Martin Vrabec, *"Bispectrality of $AG_2$ Calogero–Moser–Sutherland system"* (`arXiv:2204.03677v1`, [https://arxiv.org/abs/2204.03677](https://arxiv.org/abs/2204.03677), DOI: [https://doi.org/10.1007/s11040-022-09440-7](https://doi.org/10.1007/s11040-022-09440-7)).
 
 All declarations in this formalization live inside `namespace Papers.arxiv_2204_03677` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.

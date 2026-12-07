@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2208.00910"
     source_category: "arxiv"
     arxiv: "2208.00910"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1007/s11118-025-10244-x"
     venue: "Potential Analysis"
 

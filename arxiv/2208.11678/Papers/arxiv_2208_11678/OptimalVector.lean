@@ -17,7 +17,7 @@ public import Mathlib.Geometry.Convex.Cone.Pointed
 
 Formalization of the optimal-vector construction, the Bolzano--Weierstrass closedness lemma, and the
 Bonnans--Shapiro uniform lower-bound remark in Wouter Kager, *A Short Simple Proof of Closedness of
-Convex Cones and Farkas' Lemma* (`arXiv:2208.11678v1`).
+Convex Cones and Farkas' Lemma* (`arXiv:2208.11678v2`).
 
 Given a real `m × n` matrix `A`, a vector `u ∈ [0, 1] ^ n` with `‖u‖ = 1` is called *optimal* for
 `A` if there is no vector `z ∈ ℝ₊ ^ n` satisfying `A z = A u` with strictly fewer non-zero

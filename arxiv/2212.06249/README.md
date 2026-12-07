@@ -1,5 +1,7 @@
 # Formalization of *Zeta Functions for Tensor Codes* (`arXiv:2212.06249v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giuseppe Cotardo, *Zeta Functions for Tensor Codes* (`arXiv:2212.06249v1`, Sections 2–7), built on canonical tensor-product, linear-code, Gaussian $q$-binomial, Möbius-inversion, and ordinary Bell-polynomial carriers.
 
 ## Source & Attribution

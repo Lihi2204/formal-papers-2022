@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -27,7 +27,7 @@ public import Papers.arxiv_2205_03428.Errata
 # Integer Solutions to the Anomaly Equations for a Class of Chiral Gauge Theories
 
 Complete Lean 4 formalization of Alessandro Podo and Filippo Revello, *"Integer solutions to the
-anomaly equations for a class of chiral gauge theories"*, `arXiv:2205.03428v1`
+anomaly equations for a class of chiral gauge theories"*, `arXiv:2205.03428v3`
 (`https://arxiv.org/abs/2205.03428`), published in *Physical Review D* 106 (2022) 116020
 (`https://doi.org/10.1103/PhysRevD.106.116020`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).

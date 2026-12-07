@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarina M. Sutter, Klaas J. H. Giesbertz,
    "One-body reduced density-matrix functional theory for the canonical ensemble",
-   arXiv:2209.11663 (v1), https://arxiv.org/abs/2209.11663, DOI:
+   arXiv:2209.11663 (v3), https://arxiv.org/abs/2209.11663, DOI:
    https://doi.org/10.1103/PhysRevA.107.022210. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import TauCeti.Analysis.Convex.Intrinsic
 This module defines the fundamental spaces, states, operators, and thermodynamic functionals
 for one-body reduced density-matrix functional theory (1RDMFT) in the canonical ensemble at
 finite basis size `Nb` and inverse temperature `β > 0`, following Sutter and Giesbertz
-(`arXiv:2209.11663v1`, Sections II–V).
+(`arXiv:2209.11663v3`, Sections II–V).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ finite basis size `Nb` and inverse temperature `β > 0`, following Sutter and Gi
 
 ## Source correspondence
 
-- `CanonicalRDMFT.tex` (`arXiv:2209.11663v1`):
+- `CanonicalRDMFT.tex` (`arXiv:2209.11663v3`):
   - Section II (, lines 224–276): `ParticleStatistics`, `ConfigIndex`,
     `basisState`, `densityOperators` (Eq. (2),
     `\eqref{definition set of density-matrix operators}`), `hilbertSchmidtNorm` (Eq. (3),
@@ -64,7 +64,7 @@ finite basis size `Nb` and inverse temperature `β > 0`, following Sutter and Gi
 
 ## Formalization Notes
 
-- In `arXiv:2209.11663v1`, Section IV, Eqs. (19)–(20) (`lines 384–387`) write `𝒩_{N,+}` and
+- In `arXiv:2209.11663v3`, Section IV, Eqs. (19)–(20) (`lines 384–387`) write `𝒩_{N,+}` and
   `𝒩_{N,-}` without repeating the particle-number normalization `tr(γ) = N` from Eqs. (6a)–(6b);
   `openNRepresentable1RDMs` includes `γ.trace = (N : ℂ)` to match `ri(𝒩̄_{N,±})` and Theorem V.2(i)
   (see `README.md#formalization-notes`).

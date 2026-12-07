@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Timothy McLennan-Smith, Alexander
    Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers,
    "Mathematical modelling of decision cycles in a competitive environment with neutral
-   parties", arXiv:2212.07029 (v1), https://arxiv.org/abs/2212.07029. Original paper copyright
+   parties", arXiv:2212.07029 (v2), https://arxiv.org/abs/2212.07029. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Population Networks, Non-Trophic Rates, and Full Hybrid ODE
 
-This module formalizes Sections 5.1–5.2 of `arXiv:2212.07029v1` under standard Lean axioms: the
+This module formalizes Sections 5.1–5.2 of `arXiv:2212.07029v2` under standard Lean axioms: the
 concrete `Fin 21` organisational networks (`blueTreeGraph`, `greenRingGraph`, and
 `threePopCombinedGraph`), the $3 \times 3$ block coupling matrices and graph Laplacians bridged to
 Mathlib's `SimpleGraph.lapMatrix`, the non-trophic ecological and Holling tactical-agility rate
@@ -66,7 +66,7 @@ Lanchester–Kuramoto ODE as an exact specialisation of `generalLanchesterRHS` a
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2212.07029v1):
+* `main.tex` (arXiv:2212.07029v2):
   * Section 5.1, `\eqref{eq:matrices}` (lines 293–305): `blueTreeGraph`, `greenRingGraph`,
     `threePopCombinedGraph`, `threePopWeightMatrix`, `threePopFrustrationMatrix`.
   * Section 5.2, `\eqref{eq:fullcombatmodel}`–`\eqref{eq:nontrophic3}` and line 421:

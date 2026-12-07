@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto De Marchi, Xiaoxi Jia, Christian
    Kanzow, Patrick Mehlitz, "Constrained composite optimization and augmented Lagrangian
-   methods", arXiv:2203.05276 (v1), https://arxiv.org/abs/2203.05276, DOI:
+   methods", arXiv:2203.05276 (v4), https://arxiv.org/abs/2203.05276, DOI:
    https://doi.org/10.1007/s10107-022-01922-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Proximal Gradient Subproblem Solver PANOC+ and Convergence Theory
 
 Formalization of Appendix A (`TeX/Text/FB/PANOC.tex` and `TeX/Alg/PANOC+.tex`) of
-De Marchi–Jia–Kanzow–Mehlitz (`arXiv:2203.05276v1`), analyzing the proximal gradient-type method
+De Marchi–Jia–Kanzow–Mehlitz (`arXiv:2203.05276v4`), analyzing the proximal gradient-type method
 `PANOC+` (De Marchi & Themelis, 2022) applied to unconstrained composite problems
 `min_z ω(z) := φ(z) + ψ(z)` under standing Assumption 2 (`ass:PANOC`), completely under standard
 Lean axioms.
@@ -45,7 +45,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv:2203.05276v1`:
+Anchored to `arXiv:2203.05276v4`:
 
 - `eq:composite_problem`, `ass:PANOC` (`TeX/Text/FB/PANOC.tex:5-23`): smooth `C¹` `φ` with locally
   Lipschitz gradient, proper lower semicontinuous prox-bounded `ψ`, and `inf ω > -∞`.

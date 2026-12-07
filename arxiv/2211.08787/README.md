@@ -1,5 +1,7 @@
 # On Minimization and Learning of Deterministic $\omega$-Automata in the Presence of Don't Care Words (`arXiv:2211.08787`)
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of all 20 compiled definitions, propositions, lemmas,
 theorems, and corollaries of Christof Löding and Max Philip Stachon, *"On Minimization and Learning
 of Deterministic $\omega$-Automata in the Presence of Don't Care Words"* (`arXiv:2211.08787`),

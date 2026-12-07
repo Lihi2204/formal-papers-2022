@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2212.13770"
-  description: "Lean 4 formalization of \"On the structure of finite groups determined by the arithmetic and geometric means of element orders\" (arXiv:2212.13770)."
+  description: "Lean 4 formalization of \"On the structure of finite groups determined by the arithmetic and geometric means of element orders\" (arXiv:2212.13770v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -21,10 +21,14 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2212.13770"
+    url: "https://arxiv.org/abs/2212.13770v2"
     source_category: "arxiv"
     arxiv: "2212.13770"
+    arxiv_version: "v2"
+    submitted_date: "2022-12-28"
+    updated_date: "2023-03-06"
     doi: "10.1080/00927872.2024.2305283"
+    venue: "Communications in Algebra 52 (2024), no. 7, 2715-2723"
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"

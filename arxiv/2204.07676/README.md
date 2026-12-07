@@ -1,5 +1,7 @@
 # Limit Theorems for Patterns in Ranked Tree-Child Networks (`arXiv:2204.07676v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael Fuchs, Hexuan Liu, and Tsan-Cheng Yu, *Limit theorems for patterns in ranked tree‐child networks* (`arXiv:2204.07676v1`, DOI `10.1002/rsa.21177`, *Random Structures & Algorithms*).
 
 ## Source & Attribution

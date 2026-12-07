@@ -22,9 +22,9 @@ import Mathlib.Topology.Order.DenselyOrdered
 # Quadtree 2:1 AMR Mesh, Spatial Transfer, and Multirate Subcycling (Section 3)
 
 Formalization of the quadtree mesh, spatial transfer operators, and multirate subcycling
-framework from Section 3 (`\label{sec:3}`, Sections 3.1–3.2 and Figures 2–6) of Donna Calhoun,
+framework from Section 3 (Sections 3.1–3.2 and Figures 2–6) of Donna Calhoun,
 Erik Chudzik, and Christiane Helzel, "The Cartesian Grid Active Flux Method with Adaptive Mesh
-Refinement" (`arXiv:2205.07572`, CC BY 4.0).
+Refinement" (`arXiv:2205.07572v2`, CC BY 4.0).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Refinement" (`arXiv:2205.07572`, CC BY 4.0).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
@@ -81,28 +81,28 @@ structure Quadrant where
 
 /-- Side length $L / 2^\ell$ of a quadrant at refinement level $\ell$ relative to base domain
 width `L`. -/
-noncomputable def quadrantWidth (L : ℝ) (q : Quadrant) : ℝ :=
+@[expose] noncomputable def quadrantWidth (L : ℝ) (q : Quadrant) : ℝ :=
   L / (2 : ℝ) ^ q.level
 
 theorem quadrantWidth_def (L : ℝ) (q : Quadrant) :
-    quadrantWidth L q = L / (2 : ℝ) ^ q.level := rfl
+    quadrantWidth L q = L / (2 : ℝ) ^ q.level := by rfl
 
 theorem quadrantWidth_nonneg {L : ℝ} (hL : 0 ≤ L) (q : Quadrant) : 0 ≤ quadrantWidth L q :=
-  div_nonneg hL (pow_nonneg (by norm_num) _)
+  div_nonneg hL (pow_nonneg (by norm_num) q.level)
 
 theorem quadrantWidth_pos {L : ℝ} (hL : 0 < L) (q : Quadrant) : 0 < quadrantWidth L q :=
-  div_pos hL (pow_pos (by norm_num) _)
+  div_pos hL (pow_pos (by norm_num) q.level)
 
 /-- Physical area $(L / 2^\ell)^2$ of a quadrant `q` on base domain width `L`. -/
 noncomputable def quadrantArea (L : ℝ) (q : Quadrant) : ℝ :=
   quadrantWidth L q ^ 2
 
 theorem quadrantArea_def (L : ℝ) (q : Quadrant) :
-    quadrantArea L q = quadrantWidth L q ^ 2 := rfl
+    quadrantArea L q = quadrantWidth L q ^ 2 := by rfl
 
 /-- Closed physical rectangle $[i_x w, (i_x + 1) w] \times [i_y w, (i_y + 1) w]$ occupied by
 quadrant `q` with width $w = L / 2^{q.\mathrm{level}}$. -/
-noncomputable def quadrantRect (L : ℝ) (q : Quadrant) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def quadrantRect (L : ℝ) (q : Quadrant) : Set (ℝ × ℝ) :=
   let w := quadrantWidth L q
   Set.Icc ((q.ix : ℝ) * w) (((q.ix : ℝ) + 1) * w) ×ˢ
     Set.Icc ((q.iy : ℝ) * w) (((q.iy : ℝ) + 1) * w)
@@ -110,16 +110,16 @@ noncomputable def quadrantRect (L : ℝ) (q : Quadrant) : Set (ℝ × ℝ) :=
 theorem quadrantRect_def (L : ℝ) (q : Quadrant) :
     quadrantRect L q =
       Set.Icc ((q.ix : ℝ) * quadrantWidth L q) (((q.ix : ℝ) + 1) * quadrantWidth L q) ×ˢ
-        Set.Icc ((q.iy : ℝ) * quadrantWidth L q) (((q.iy : ℝ) + 1) * quadrantWidth L q) := rfl
+        Set.Icc ((q.iy : ℝ) * quadrantWidth L q) (((q.iy : ℝ) + 1) * quadrantWidth L q) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_quadrantRect_iff (L : ℝ) (q : Quadrant) (p : ℝ × ℝ) :
     p ∈ quadrantRect L q ↔
       (q.ix : ℝ) * quadrantWidth L q ≤ p.1 ∧
         p.1 ≤ ((q.ix : ℝ) + 1) * quadrantWidth L q ∧
         (q.iy : ℝ) * quadrantWidth L q ≤ p.2 ∧
         p.2 ≤ ((q.iy : ℝ) + 1) * quadrantWidth L q := by
-  rw [quadrantRect_def, Set.mem_prod, Set.mem_Icc, Set.mem_Icc, and_assoc]
+  rw [quadrantRect_def L q, Set.mem_prod, Set.mem_Icc, Set.mem_Icc, and_assoc]
 
 /-- The child quadrant at level `q.level + 1` indexed by local offsets `(ox, oy) ∈ Fin 2 × Fin 2`
 within parent quadrant `q`. -/
@@ -127,7 +127,7 @@ def childQuadrant (q : Quadrant) (ox oy : Fin 2) : Quadrant :=
   ⟨q.level + 1, 2 * q.ix + ox, 2 * q.iy + oy⟩
 
 theorem childQuadrant_def (q : Quadrant) (ox oy : Fin 2) :
-    childQuadrant q ox oy = ⟨q.level + 1, 2 * q.ix + ox, 2 * q.iy + oy⟩ := rfl
+    childQuadrant q ox oy = ⟨q.level + 1, 2 * q.ix + ox, 2 * q.iy + oy⟩ := by rfl
 
 theorem childQuadrant_injective (q : Quadrant) :
     Function.Injective (fun p : Fin 2 × Fin 2 ↦ childQuadrant q p.1 p.2) := by
@@ -161,24 +161,24 @@ private lemma refineQuadrant_eq_map (q : Quadrant) :
   simp [mem_refineQuadrant_iff, Finset.mem_map, eq_comm]
 
 theorem card_refineQuadrant (q : Quadrant) : (refineQuadrant q).card = 4 := by
-  rw [refineQuadrant_eq_map, Finset.card_map]
+  rw [refineQuadrant_eq_map q, Finset.card_map]
   decide
 
 theorem quadrantWidth_childQuadrant (L : ℝ) (q : Quadrant) (ox oy : Fin 2) :
     quadrantWidth L (childQuadrant q ox oy) = quadrantWidth L q / 2 := by
-  simp only [quadrantWidth, childQuadrant, pow_succ]
+  rw [childQuadrant_def, quadrantWidth_def, quadrantWidth_def L q, pow_succ]
   ring
 
 theorem quadrantArea_childQuadrant (L : ℝ) (q : Quadrant) (ox oy : Fin 2) :
     quadrantArea L (childQuadrant q ox oy) = quadrantArea L q / 4 := by
-  rw [quadrantArea_def, quadrantWidth_childQuadrant, quadrantArea_def]
+  rw [quadrantArea_def, quadrantWidth_childQuadrant L q, quadrantArea_def]
   ring
 
 /-- Algebraic area conservation under quadrant refinement: the sum of the areas of the four
 children equals the parent quadrant area. -/
 theorem sum_refineQuadrant_quadrantArea (L : ℝ) (q : Quadrant) :
     ∑ c ∈ refineQuadrant q, quadrantArea L c = quadrantArea L q := by
-  rw [refineQuadrant_eq_map, Finset.sum_map]
+  rw [refineQuadrant_eq_map q, Finset.sum_map]
   simp only [Function.Embedding.coeFn_mk, quadrantArea_childQuadrant, Finset.sum_const,
     Finset.card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul]
   norm_num; ring
@@ -261,12 +261,12 @@ theorem volume_quadrantRect_eq_sum_refineQuadrant {L : ℝ} (hL : 0 ≤ L) (q : 
       ∑ c ∈ refineQuadrant q, MeasureTheory.volume (quadrantRect L c) := by
   simp_rw [volume_quadrantRect hL]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun c _ ↦ by rw [quadrantArea_def]; positivity),
-    sum_refineQuadrant_quadrantArea]
+    sum_refineQuadrant_quadrantArea L q]
 
 /-- A finite set of leaf quadrants `mesh` partitions a root quadrant `root` at scale `L` if the
 union of its rectangles equals `quadrantRect L root` and distinct leaves have disjoint interiors.
 -/
-def IsQuadtreePartition (L : ℝ) (root : Quadrant) (mesh : Finset Quadrant) : Prop :=
+@[expose] def IsQuadtreePartition (L : ℝ) (root : Quadrant) (mesh : Finset Quadrant) : Prop :=
   (⋃ q ∈ mesh, quadrantRect L q) = quadrantRect L root ∧
     ∀ q₁ ∈ mesh, ∀ q₂ ∈ mesh, q₁ ≠ q₂ →
       interior (quadrantRect L q₁) ∩ interior (quadrantRect L q₂) = ∅
@@ -385,7 +385,7 @@ instance decidableQuadrantAdjacent : DecidableRel QuadrantAdjacent := fun q₁ q
 
 /-- A quadtree mesh `mesh` is well-balanced (satisfies the 2:1 refinement ratio) if every pair of
 adjacent quadrants in `mesh` differs in refinement level by at most `1`. -/
-def IsWellBalanced (mesh : Finset Quadrant) : Prop :=
+@[expose] def IsWellBalanced (mesh : Finset Quadrant) : Prop :=
   ∀ q₁ ∈ mesh, ∀ q₂ ∈ mesh, QuadrantAdjacent q₁ q₂ →
     q₁.level ≤ q₂.level + 1 ∧ q₂.level ≤ q₁.level + 1
 
@@ -412,11 +412,11 @@ theorem IsWellBalanced.width_ratio {mesh : Finset Quadrant} (hbal : IsWellBalanc
 
 /-- Non-degenerate 2-level well-balanced mesh on the unit square (levels `1` and `2`, obtained
 by refining the root quadrant once and refining its top-right child once). -/
-def twoLevelBalancedMesh : Finset Quadrant :=
+@[expose] def twoLevelBalancedMesh : Finset Quadrant :=
   {⟨1, 0, 0⟩, ⟨1, 1, 0⟩, ⟨1, 0, 1⟩, ⟨2, 2, 2⟩, ⟨2, 3, 2⟩, ⟨2, 2, 3⟩, ⟨2, 3, 3⟩}
 
 theorem twoLevelBalancedMesh_def : twoLevelBalancedMesh =
-    {⟨1, 0, 0⟩, ⟨1, 1, 0⟩, ⟨1, 0, 1⟩, ⟨2, 2, 2⟩, ⟨2, 3, 2⟩, ⟨2, 2, 3⟩, ⟨2, 3, 3⟩} := rfl
+    {⟨1, 0, 0⟩, ⟨1, 1, 0⟩, ⟨1, 0, 1⟩, ⟨2, 2, 2⟩, ⟨2, 3, 2⟩, ⟨2, 2, 3⟩, ⟨2, 3, 3⟩} := by rfl
 
 theorem twoLevelBalancedMesh_partition {L : ℝ} (hL : 0 < L) :
     IsQuadtreePartition L ⟨0, 0, 0⟩ twoLevelBalancedMesh := by
@@ -506,7 +506,7 @@ noncomputable def coarseToFineLattice (d : CellDofs) (k l : Fin 5) : ℝ :=
 
 theorem coarseToFineLattice_def (d : CellDofs) (k l : Fin 5) :
     coarseToFineLattice d k l =
-      evalBiquadratic (reconstructBiquadratic d) ((k : ℝ) / 2 - 1) ((l : ℝ) / 2 - 1) := rfl
+      evalBiquadratic (reconstructBiquadratic d) ((k : ℝ) / 2 - 1) ((l : ℝ) / 2 - 1) := by rfl
 
 /-- Coarse-to-fine transfer operator: evaluates the coarse reconstructed biquadratic polynomial
 `evalBiquadratic (reconstructBiquadratic d)` at the `5 × 5` fine lattice
@@ -617,7 +617,7 @@ theorem coarseToFineCell_evalBiquadratic (d : CellDofs) (ix iy : Fin 2) (ξ η :
     evalBiquadratic (reconstructBiquadratic (coarseToFineCell d ix iy)) ξ η =
       evalBiquadratic (reconstructBiquadratic d)
         ((ix : ℝ) - 1 / 2 + (1 / 2) * ξ) ((iy : ℝ) - 1 / 2 + (1 / 2) * η) := by
-  rw [coarseToFineCell_eq_dofsOfBiquadratic_shift, reconstructBiquadratic_dofsOfBiquadratic,
+  rw [coarseToFineCell_eq_dofsOfBiquadratic_shift d, reconstructBiquadratic_dofsOfBiquadratic,
     evalBiquadratic_shiftBiquadratic]
 
 /-- **Exactness of 2D Simpson fine cell averages**: each fine cell average `(coarseToFineCell d
@@ -734,7 +734,7 @@ theorem isCompatibleCellDofs_refineGrid {d : ℤ → ℤ → CellDofs} (hd : IsC
           by convert hH (1 / 2) using 2 <;> norm_num, by simpa using hH 1⟩
 
 private lemma witnessQuadratic_eval (x y : ℝ) :
-    witnessQuadratic x y = x ^ 2 * y ^ 2 + 2 * x - 3 * y + 5 := rfl
+    witnessQuadratic x y = x ^ 2 * y ^ 2 + 2 * x - 3 * y + 5 := by rfl
 
 /-- Concrete verification of `coarseToFineCell` and `fineToCoarseCell` on the non-degenerate
 biquadratic benchmark `sampleCellDofs witnessQuadratic 2 2 0 0`: exact fine cell averages,
@@ -778,7 +778,7 @@ for a base coarse time step `dt₀`. -/
 noncomputable def subcycleDt (dt₀ : ℝ) (r : ℕ) : ℝ :=
   dt₀ / (2 : ℝ) ^ r
 
-theorem subcycleDt_def (dt₀ : ℝ) (r : ℕ) : subcycleDt dt₀ r = dt₀ / (2 : ℝ) ^ r := rfl
+theorem subcycleDt_def (dt₀ : ℝ) (r : ℕ) : subcycleDt dt₀ r = dt₀ / (2 : ℝ) ^ r := by rfl
 
 theorem subcycleDt_succ (dt₀ : ℝ) (r : ℕ) : subcycleDt dt₀ (r + 1) = subcycleDt dt₀ r / 2 := by
   simp only [subcycleDt, pow_succ]

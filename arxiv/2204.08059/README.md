@@ -1,5 +1,7 @@
 # Large Deviations for Quadratic Functionals of Stable Gauss–Markov Chains and Entropy Production
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marco Zamparo and Massimiliano Semeraro, *Large deviations for quadratic
 functionals of stable Gauss–Markov chains and entropy production*
 (`main.tex`, `arXiv:2204.08059v1`, DOI

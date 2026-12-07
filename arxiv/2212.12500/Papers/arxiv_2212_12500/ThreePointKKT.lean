@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 Compactness of feasible pairs `(m, r, a)` on `[0, 1/2] × ℝ`, existence of a minimizer for the
 variational Sawin objective `sawinPhi`, boundary zero-support estimate, and separating-hyperplane
-KKT optimality conditions (`kkt_multipliers`) for `UCconj.tex:362-380`, under standard Lean axioms.
+KKT optimality conditions (`kkt_multipliers`) for `main.tex:412-437`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ KKT optimality conditions (`kkt_multipliers`) for `UCconj.tex:362-380`, under st
 
 ## Source correspondence
 
-* `UCconj.tex:362-380`: compact minimization and first-variation
+* `main.tex:412-437`: compact minimization and first-variation
   KKT conditions.
 -/
 

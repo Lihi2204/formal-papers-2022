@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -26,7 +26,7 @@ import TauCeti.Topology.Homeomorph.CompactQuotient
 # Solid Torus Structure of $B_{14} = B_1 \cap B_4$
 
 This module formalizes Lemma 5.2 (`\label{lem}`: "$B_{14}$ is a solid torus") of Section 5 of
-Richard Evan Schwartz's *Trisecting the $9$-vertex complex projective plane* (`arXiv:2205.00595v1`).
+Richard Evan Schwartz's *Trisecting the $9$-vertex complex projective plane* (`arXiv:2205.00595v4`).
 
 Following Schwartz's proof, $B_{14} = B_{14}' \cup B_{14}''$ decomposes into:
 1. $B_{14}'$, the $3$-tetrahedron join of the $3$-edge path $5\text{--}2\text{--}3\text{--}6$
@@ -62,7 +62,7 @@ onto $B_{147} = \partial B_{14}$.
 
 ## Source correspondence
 
-* `CP2paper.tex` (`arXiv:2205.00595v1`), Section 5, Lemma 5.2
+* `CP2paper.tex` (`arXiv:2205.00595v4`), Section 5, Lemma 5.2
   (`\label{lem}`, lines 515–541).
 
 ## Formalization Notes

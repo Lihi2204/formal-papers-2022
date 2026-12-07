@@ -1,5 +1,7 @@
 # A Simple Proof of the Fundamental Theorem of Galois Theory (`arXiv:2211.07508v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Martin Brandenburg's direct proof of the Fundamental Theorem of Galois
 Theory, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no
 extra axioms and no `sorry`s.

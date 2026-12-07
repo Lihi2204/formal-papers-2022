@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# End-to-End Rate and Complexity Specialization on the 3-Agent Witness (`arXiv:2212.02376v1`)
+# End-to-End Rate and Complexity Specialization on the 3-Agent Witness (`arXiv:2212.02376v4`)
 
 Specialization of Theorem 1 and Corollary 1 to the concrete 3-agent heterogeneous stochastic
 witness `(witnessProblem, witnessNet, witnessPiF, witnessPiG, witnessFStoch, witnessGStoch)`
@@ -51,9 +51,9 @@ and joint non-vacuity theorem proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec5_ConvergenceAnalysis.tex:58-172` (`\label{asmp_up}`–`\label{asmp_sg}`,
+* `Sec5_ConvergenceAnalysis.tex:58-172` (Assumptions 1–4,
   Corollary 1): `witness_theorem1_rate`, `witness_comm_complexity`, `witness_sample_complexity`,
   `witness_complexity_of_le_one`, `witness_joint_satisfiability`.
 -/
@@ -61,7 +61,7 @@ Anchored to compiled `arXiv:2212.02376v1`:
 public section
 
 open Filter MeasureTheory Optimization.Bilevel Set
-open scoped InnerProductSpace Matrix
+open scoped InnerProductSpace Matrix Papers.arxiv_2212_02376
 
 namespace Papers.arxiv_2212_02376
 
@@ -531,8 +531,9 @@ theorem witness_reaches_polylogHorizon6 (init : DiamondInit (Fin 3) ℝ ℝ)
 `O(ε^{-3/2} (log(max 1 (1/ε)) + 1)^9)` communication rounds. -/
 theorem witness_comm_complexity (init : DiamondInit (Fin 3) ℝ ℝ) :
     ∃ C_comm > 0, ∀ {ε : ℝ}, 0 < ε →
-      (commComplexity diamondCommRounds (witnessReaches init) ε : ℝ) ≤
-        C_comm * max 1 (1 / ε) ^ (3 / 2 : ℝ) * (Real.log (max 1 (1 / ε)) + 1) ^ 9 := by
+      (∃ T : ℕ, 1 ≤ T ∧ witnessReaches init T ε) ∧
+        (commComplexity diamondCommRounds (witnessReaches init) ε : ℝ) ≤
+          C_comm * max 1 (1 / ε) ^ (3 / 2 : ℝ) * (Real.log (max 1 (1 / ε)) + 1) ^ 9 := by
   set C := witnessTotalCoeff init
   set A : ℝ := (3 / 2 : ℝ) * Real.log (max 1 C) + 3 / 2
   have hA : 0 < A := by
@@ -561,6 +562,7 @@ theorem witness_comm_complexity (init : DiamondInit (Fin 3) ℝ ℝ) :
       (by norm_num : (0 : ℝ) ≤ 3 / 2))]
   have h1e : 0 ≤ Real.log (max 1 (1 / ε)) + 1 := by
     linarith [Real.log_nonneg (le_max_left (1 : ℝ) (1 / ε))]
+  refine ⟨⟨T₀, hT₀, hreach⟩, ?_⟩
   calc (commComplexity diamondCommRounds (witnessReaches init) ε : ℝ)
       ≤ (2 : ℝ) ^ 58 * max 1 (C / ε) ^ (3 / 2 : ℝ) *
           (Real.log (max 1 (C / ε) ^ (3 / 2 : ℝ)) + 1) ^ 9 := hcomm
@@ -573,9 +575,10 @@ theorem witness_comm_complexity (init : DiamondInit (Fin 3) ℝ ℝ) :
 `O(ε^{-3/2} (log(max 1 (1/ε)) + 1)^{10})` stochastic oracle calls per node. -/
 theorem witness_sample_complexity (init : DiamondInit (Fin 3) ℝ ℝ) :
     ∃ C_samp > 0, ∀ {ε : ℝ}, 0 < ε →
-      (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK (witnessParams 1) T) T)
-          (witnessReaches init) ε : ℝ) ≤
-        C_samp * max 1 (1 / ε) ^ (3 / 2 : ℝ) * (Real.log (max 1 (1 / ε)) + 1) ^ 10 := by
+      (∃ T : ℕ, 1 ≤ T ∧ witnessReaches init T ε) ∧
+        (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK (witnessParams 1) T) T)
+            (witnessReaches init) ε : ℝ) ≤
+          C_samp * max 1 (1 / ε) ^ (3 / 2 : ℝ) * (Real.log (max 1 (1 / ε)) + 1) ^ 10 := by
   set pm1 := witnessParams 1
   set C := witnessTotalCoeff init
   set A : ℝ := (3 / 2 : ℝ) * Real.log (max 1 C) + 3 / 2
@@ -630,6 +633,7 @@ theorem witness_sample_complexity (init : DiamondInit (Fin 3) ℝ ℝ) :
   have h1u : 0 ≤ Real.log u + 1 := by linarith
   have h1e : 0 ≤ Real.log (max 1 (1 / ε)) + 1 := by
     linarith [Real.log_nonneg (le_max_left (1 : ℝ) (1 / ε))]
+  refine ⟨⟨T₀, hT₀, hreach⟩, ?_⟩
   calc (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK pm1 T) T)
           (witnessReaches init) ε : ℝ)
       ≤ (2 : ℝ) ^ 58 * (59 * pm1.kLogFactor + 3) * u * (Real.log u + 1) ^ 10 := hsamp
@@ -642,11 +646,12 @@ theorem witness_sample_complexity (init : DiamondInit (Fin 3) ℝ ℝ) :
 /-- Specialized `Õ(ε^{-3/2})` witness complexity bounds for `0 < ε ≤ 1`. -/
 theorem witness_complexity_of_le_one (init : DiamondInit (Fin 3) ℝ ℝ) :
     ∃ C_comm > 0, ∃ C_samp > 0, ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
-      (commComplexity diamondCommRounds (witnessReaches init) ε : ℝ) ≤
-        C_comm * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 9 ∧
-      (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK (witnessParams 1) T) T)
-          (witnessReaches init) ε : ℝ) ≤
-        C_samp * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 10 := by
+      (∃ T : ℕ, 1 ≤ T ∧ witnessReaches init T ε) ∧
+        (commComplexity diamondCommRounds (witnessReaches init) ε : ℝ) ≤
+          C_comm * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 9 ∧
+        (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK (witnessParams 1) T) T)
+            (witnessReaches init) ε : ℝ) ≤
+          C_samp * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 10 := by
   obtain ⟨C_comm, hCc, hcomm⟩ := witness_comm_complexity init
   obtain ⟨C_samp, hCs, hsamp⟩ := witness_sample_complexity init
   refine ⟨C_comm, hCc, C_samp, hCs, fun {ε} hε hε1 ↦ ?_⟩
@@ -654,12 +659,14 @@ theorem witness_complexity_of_le_one (init : DiamondInit (Fin 3) ℝ ℝ) :
   have hmax : max 1 (1 / ε) = 1 / ε := max_eq_right h1e
   have hrpow : (1 / ε) ^ (3 / 2 : ℝ) = ε ^ (-(3 / 2 : ℝ)) := by
     rw [one_div, Real.rpow_neg hε.le, Real.inv_rpow hε.le]
-  refine ⟨?_, ?_⟩
-  · simpa only [hmax, hrpow] using hcomm hε
-  · simpa only [hmax, hrpow] using hsamp hε
+  obtain ⟨hex, hcommε⟩ := hcomm hε
+  obtain ⟨_, hsampε⟩ := hsamp hε
+  refine ⟨hex, ?_, ?_⟩
+  · simpa only [hmax, hrpow] using hcommε
+  · simpa only [hmax, hrpow] using hsampε
 
 /-- Joint non-vacuity and non-degeneracy certificate confirming that every assumption of
-`arXiv:2212.02376v1`, nontrivial network contraction, heterogeneity, stochasticity, initial
+`arXiv:2212.02376v4`, nontrivial network contraction, heterogeneity, stochasticity, initial
 consensus/lower-level gaps, and `Õ(T^{-2/3})` / `Õ(ε^{-3/2})` guarantees hold simultaneously on
 the 3-agent witness. -/
 theorem witness_joint_satisfiability :
@@ -689,11 +696,12 @@ theorem witness_joint_satisfiability :
           witnessTotalCoeff witnessInit * (Real.log (T : ℝ) + 1) ^ 6 /
             (T : ℝ) ^ (2 / 3 : ℝ)) ∧
       (∃ C_comm > 0, ∃ C_samp > 0, ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
-        (commComplexity diamondCommRounds (witnessReaches witnessInit) ε : ℝ) ≤
-          C_comm * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 9 ∧
-        (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK (witnessParams 1) T) T)
-            (witnessReaches witnessInit) ε : ℝ) ≤
-          C_samp * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 10) := by
+        (∃ T : ℕ, 1 ≤ T ∧ witnessReaches witnessInit T ε) ∧
+          (commComplexity diamondCommRounds (witnessReaches witnessInit) ε : ℝ) ≤
+            C_comm * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 9 ∧
+          (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK (witnessParams 1) T) T)
+              (witnessReaches witnessInit) ε : ℝ) ≤
+            C_samp * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 10) := by
   refine ⟨witnessNet_lam_pos, witnessNet_lam_lt_one,
     fun K ↦ ⟨witness_upperLevel K, witness_lowerLevel K, witness_μ_g_lt_L_g K,
       witness_L_f_pos K, witness_stochObj K⟩,

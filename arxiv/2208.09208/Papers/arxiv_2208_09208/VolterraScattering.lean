@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,12 +29,13 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Volterra Neumann Series, Resolvent Bridge, and Scattering Densities
 
-This module formalizes Section III.C.2 following `\eqref{final}` of
-*Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213
+This module formalizes Section III.C.2 following Eq. (27) of
+*Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213
 (2022)) under standard Lean axioms:
 * Direct Banach-space Neumann series convergence, global existence for arbitrary `T > 0`,
   uniqueness among bounded continuous solutions, and real-valuedness (`main.tex:1032-1044`) for
-  `IsFreeVolterraSolutionOn`.
+  `IsFreeVolterraSolutionOn` (see `LinearLorentzVolterra.lean` for bounded-domain clamping of
+  `linearLorentzForce2D` and an explicit nontrivial `B₁ ≠ 0` solution witness).
 * Canonical `PaperLib.Analysis.IntegralEquation.Volterra` resolvent bridge on
   `BoundedContinuousFunction Mode2 ℝ` for spatially uniform data and force (`[Dimov2007]`).
 * Scattering density `γ(t') exp(-∫_{t'}^t γ)` normalization, `t → ∞` saturation, and
@@ -42,7 +43,7 @@ This module formalizes Section III.C.2 following `\eqref{final}` of
 
 ## Main declarations
 
-* Direct Neumann series for `\eqref{final}`:
+* Direct Neumann series for Eq. (27):
   `Papers.arxiv_2208_09208.freeVolterraZeroTerm`,
   `Papers.arxiv_2208_09208.freeVolterraKernelOp`,
   `Papers.arxiv_2208_09208.freeVolterraNeumannTerm`,
@@ -74,15 +75,23 @@ This module formalizes Section III.C.2 following `\eqref{final}` of
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
-* Section III.C.2, `\eqref{final}` (`main.tex:1032-1044`): Neumann series
+In `main.tex` (`arXiv:2208.09208v3`):
+* Section III.C.2, Eq. (27) (`main.tex:1032-1044`): Neumann series
   solvability, uniqueness, real-valuedness, and canonical Volterra resolvent representation.
 * Section III.C.2 (`main.tex:1045-1056`): scattering density `γ(t') exp(-∫_{t'}^t γ)` and
   probabilistic expectation reformulation.
 
 ## Formalization Notes
 
-None for the results in this module.
+* **Bounded force hypothesis**: `isFreeVolterraSolutionOn_freeVolterraNeumannSolution`,
+  `eq_of_isFreeVolterraSolutionOn`, and `im_eq_zero_of_isComplexFreeVolterraSolutionOn` assume
+  `|F M x i| ≤ M_F` (matching the bounded domain `Ω` and finite momentum mesh in
+  `main.tex:255-278, 1143-1146`, since untruncated `linearLorentzForce2D` grows with `M, x`
+  and prevents arbitrary-`T` Neumann convergence); see `LinearLorentzVolterra.lean`.
+* **Spatially uniform resolvent bridge**: `PaperLib.Analysis.IntegralEquation.Volterra` requires
+  operator-norm continuity in `E →L[ℝ] E`, whereas spatial translations are only strongly
+  continuous (`‖T_h - T_{h'}‖ = 2`). Thus `volterra_resolvent_bridge` specializes to
+  `Mode2 →ᵇ ℝ`, while Section 1 proves the full spatially non-local `B₁ ≠ 0` equation directly.
 -/
 
 public noncomputable section
@@ -92,11 +101,11 @@ open scoped BigOperators BoundedContinuousFunction Nat Interval
 
 namespace Papers.arxiv_2208_09208
 
-/-! ### 1. Direct Neumann Series Solvability, Uniqueness, and Real-Valuedness for `\eqref{final}` -/
+/-! ### 1. Direct Neumann Series Solvability, Uniqueness, and Real-Valuedness for Eq. (27) -/
 
 section FreeVolterraNeumann
 
-/-- Free term of the Volterra equation `\eqref{final}` propagated backward along the
+/-- Free term of the Volterra equation Eq. (27) propagated backward along the
 free-streaming characteristic: `exp(-∫_0^t γ) f₀(M, x - t P_M / m)`. -/
 def freeVolterraZeroTerm (γ : ℝ → ℝ) (f₀ : Mode2 → Vec2 → ℝ) (m : ℝ) (L : Vec2)
     (ℏ t : ℝ) (M : Mode2) (x : Vec2) : ℝ :=
@@ -108,7 +117,7 @@ theorem freeVolterraZeroTerm_def (γ : ℝ → ℝ) (f₀ : Mode2 → Vec2 → �
       dampingFactor γ 0 t * f₀ M (freeTrajectoryPos m (discreteMomentum2D ℏ L M) x t 0) := by
   rw [freeVolterraZeroTerm]
 
-/-- Integral kernel operator of `\eqref{final}` acting on a time-dependent phase-space profile
+/-- Integral kernel operator of Eq. (27) acting on a time-dependent phase-space profile
 `u : ℝ → Mode2 → Vec2 → ℝ`. -/
 def freeVolterraKernelOp (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2) (F : Mode2 → Vec2 → Vec2)
     (γ : ℝ → ℝ) (u : ℝ → Mode2 → Vec2 → ℝ) (t : ℝ) (M : Mode2) (x : Vec2) : ℝ :=
@@ -126,7 +135,7 @@ theorem freeVolterraKernelOp_def (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2) (F : Mo
             (freeTrajectoryPos m (discreteMomentum2D ℏ L M) x t t') := by
   rw [freeVolterraKernelOp]
 
-/-- `n`-th iterated Neumann series term `K^n g` for `\eqref{final}`. -/
+/-- `n`-th iterated Neumann series term `K^n g` for Eq. (27). -/
 def freeVolterraNeumannTerm (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2) (F : Mode2 → Vec2 → Vec2)
     (γ : ℝ → ℝ) (n : ℕ) (g : ℝ → Mode2 → Vec2 → ℝ) (t : ℝ) (M : Mode2) (x : Vec2) : ℝ :=
   Nat.rec g (fun _ ih ↦ freeVolterraKernelOp B₁ ℏ e m L ΔP Δx F γ ih) n t M x
@@ -151,7 +160,7 @@ theorem freeVolterraNeumannTerm_def (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2) (F :
         (freeVolterraNeumannTerm B₁ ℏ e m L ΔP Δx F γ n g) t M x := by
   rw [freeVolterraNeumannTerm_def]; rfl
 
-/-- Neumann / resolvent series solution `∑' n, K^n g` for `\eqref{final}`. -/
+/-- Neumann / resolvent series solution `∑' n, K^n g` for Eq. (27). -/
 def freeVolterraNeumannSolution (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2) (F : Mode2 → Vec2 → Vec2)
     (γ : ℝ → ℝ) (g : ℝ → Mode2 → Vec2 → ℝ) (t : ℝ) (M : Mode2) (x : Vec2) : ℝ :=
   ∑' n : ℕ, freeVolterraNeumannTerm B₁ ℏ e m L ΔP Δx F γ n g t M x
@@ -624,7 +633,7 @@ private lemma abs_freeVolterraKernelOp_le_Icc_zero (B₁ ℏ e m : ℝ) (L ΔP �
     Nat.factorial_succ]
   simp only [B, mul_pow]; push_cast; field_simp
 
-/-- **Factorial bound on iterated Volterra Neumann terms (`\eqref{final}`)** on `[0, T]`:
+/-- **Factorial bound on iterated Volterra Neumann terms (Eq. (27))** on `[0, T]`:
 if `|F M x i| ≤ M_F`, `|γ τ| ≤ M_γ` on `[0, T]`, and `|u t M x| ≤ C` on `[0, T]`, then
 `|freeVolterraNeumannTerm ... n u t M x| ≤ C * (K_op * t) ^ n / n!` where
 `K_op := Real.exp (M_γ * T) * discreteSemiLocalOpBound B₁ ℏ e m ΔP Δx M_F M_γ`. -/
@@ -655,7 +664,7 @@ theorem abs_freeVolterraNeumannTerm_le (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
     rw [freeVolterraNeumannTerm_succ]
     exact abs_freeVolterraKernelOp_le_Icc_zero B₁ ℏ e m L ΔP Δx F hT hMF hMγ hC0 m' ih.2 hs N y
 
-/-- Pointwise summability of the Volterra Neumann series terms for `\eqref{final}`. -/
+/-- Pointwise summability of the Volterra Neumann series terms for Eq. (27). -/
 theorem summable_freeVolterraNeumannTerm (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
     (F : Mode2 → Vec2 → Vec2) {γ : ℝ → ℝ} (hγ : Continuous γ) (hF : ∀ M, Continuous (F M))
     {M_F C : ℝ} (hMF : ∀ M x i, |F M x i| ≤ M_F) {u : ℝ → Mode2 → Vec2 → ℝ}
@@ -759,7 +768,7 @@ theorem continuous_freeVolterraNeumannSolution (B₁ ℏ e m : ℝ) (L ΔP Δx :
     exact abs_lt.1 (by simp [R])
   exact hcontOn.continuousAt hnhds
 
-/-- **Global existence for `\eqref{final}` for arbitrary `T > 0` (`main.tex:1036-1040`):**
+/-- **Global existence for Eq. (27) for arbitrary `T > 0` (`main.tex:1036-1040`):**
 the Volterra Neumann series `freeVolterraNeumannSolution` solves `IsFreeVolterraSolutionOn`
 on `[0, T]` for bounded continuous `f₀` and `F`. -/
 theorem isFreeVolterraSolutionOn_freeVolterraNeumannSolution (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
@@ -887,7 +896,7 @@ private lemma discreteSemiLocalOp_sub (B₁ ℏ e m : ℝ) (ΔP Δx : Vec2)
         discreteSemiLocalOp B₁ ℏ e m ΔP Δx F γ₀ f₂ M x := by
   simp only [discreteSemiLocalOp_eq_kronecker_sum, mul_sub, Finset.sum_sub_distrib]
 
-/-- **Uniqueness for `\eqref{final}` (`main.tex:1036-1040`):** any two bounded continuous
+/-- **Uniqueness for Eq. (27) (`main.tex:1036-1040`):** any two bounded continuous
 solutions `u, v` of `IsFreeVolterraSolutionOn` with the same initial state `f₀` on `[0, T]`
 (`T > 0`) coincide everywhere on `[0, T] × Mode2 × Vec2`. -/
 theorem eq_of_isFreeVolterraSolutionOn (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
@@ -953,7 +962,7 @@ theorem eq_of_isFreeVolterraSolutionOn (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
       simpa only [mul_div_assoc] using hiter n t ht M x)
   exact sub_eq_zero.mp (abs_nonpos_iff.mp hle0)
 
-/-- Complex-valued semi-local finite-difference bracket operator in `\eqref{final}` acting on
+/-- Complex-valued semi-local finite-difference bracket operator in Eq. (27) acting on
 `f : Mode2 → Vec2 → ℂ` with real coefficients (`main.tex:1044`). -/
 def discreteSemiLocalOpℂ (B₁ ℏ e m : ℝ) (ΔP Δx : Vec2) (F : Mode2 → Vec2 → Vec2) (γ₀ : ℝ)
     (f : Mode2 → Vec2 → ℂ) (M : Mode2) (x : Vec2) : ℂ :=
@@ -1019,7 +1028,7 @@ theorem im_discreteSemiLocalOpℂ (B₁ ℏ e m : ℝ) (ΔP Δx : Vec2) (F : Mod
   simp only [Complex.add_im, Complex.sub_im, Complex.div_ofReal_im, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat, zero_mul, add_zero]
 
-/-- Complex-valued Volterra integral equation `\eqref{final}` on `[0, T]`. -/
+/-- Complex-valued Volterra integral equation Eq. (27) on `[0, T]`. -/
 def IsComplexFreeVolterraSolutionOn (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
     (F : Mode2 → Vec2 → Vec2) (γ : ℝ → ℝ) (f₀ : Mode2 → Vec2 → ℂ) (T : ℝ)
     (f : ℝ → Mode2 → Vec2 → ℂ) : Prop :=
@@ -1046,7 +1055,7 @@ theorem isComplexFreeVolterraSolutionOn_iff (B₁ ℏ e m : ℝ) (L ΔP Δx : Ve
                   (freeTrajectoryPos m (discreteMomentum2D ℏ L M) x t t') :=
   Iff.rfl
 
-/-- **Real-valuedness of `\eqref{final}` (`main.tex:1044`):** if the initial condition `f₀` is
+/-- **Real-valuedness of Eq. (27) (`main.tex:1044`):** if the initial condition `f₀` is
 real-valued, then any bounded continuous complex solution `u` of `IsComplexFreeVolterraSolutionOn`
 on `[0, T]` has vanishing imaginary part everywhere on `[0, T]`. -/
 theorem im_eq_zero_of_isComplexFreeVolterraSolutionOn (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
@@ -1439,7 +1448,7 @@ theorem tendsto_integral_scatteringDensity_one_const {c : ℝ} (hc : 0 < c) :
   exact Filter.Tendsto.const_mul_atTop hc tendsto_id
 
 /-- **Expectation factorization (`main.tex:1045-1048`):** whenever `γ ≠ 0` on `[[0, t]]`, the
-integral kernel in `\eqref{final}` factors as the scattering density `scatteringDensity γ t' t`
+integral kernel in Eq. (27) factors as the scattering density `scatteringDensity γ t' t`
 times the normalized after-scattering state `discreteSemiLocalOp / γ(t')`. -/
 theorem volterra_scattering_expectation_form (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
     (F : Mode2 → Vec2 → Vec2) {γ : ℝ → ℝ} {t : ℝ} (hγ_ne : ∀ τ ∈ [[(0 : ℝ), t]], γ τ ≠ 0)
@@ -1456,7 +1465,7 @@ theorem volterra_scattering_expectation_form (B₁ ℏ e m : ℝ) (L ΔP Δx : V
   refine intervalIntegral.integral_congr fun t' ht' ↦ ?_
   rw [scatteringDensity_def, mul_comm (γ t') _, mul_assoc, mul_div_cancel₀ _ (hγ_ne t' ht')]
 
-/-- **Probabilistic expectation reformulation of `\eqref{final}` (`main.tex:1045-1048`):** when
+/-- **Probabilistic expectation reformulation of Eq. (27) (`main.tex:1045-1048`):** when
 `γ` is nowhere zero on `[0, T]`, `IsFreeVolterraSolutionOn` holds iff `f` satisfies the
 scattering-density expectation form on `[0, T]`. -/
 theorem isFreeVolterraSolutionOn_iff_scattering_expectation (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Branka
    Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of Multiple Systems
-   over Semi-Markov Fading Channels", arXiv:2203.16826 (v1), https://arxiv.org/abs/2203.16826.
+   over Semi-Markov Fading Channels", arXiv:2203.16826 (v3), https://arxiv.org/abs/2203.16826.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module provides multi-step Markov kernel channel marginals, sub-Markov fail
 recursions, and Cesàro `limsup` tail lower bounds for the multi-sensor remote state estimation
 system of Wanchun Liu, Daniel E. Quevedo, Branka Vucetic, and Yonghui Li, *"Stability Conditions
 for Remote State Estimation of Multiple Systems over Semi-Markov Fading Channels"*
-(`arXiv:2203.16826v1`), proved under standard Lean axioms:
+(`arXiv:2203.16826v3`), proved under standard Lean axioms:
 
 1. **Kernel-power channel marginals and AoI invariance**: `kernel_pow_lintegral_snd`,
    `currentCSIKernel_pow_lintegral_channel`, `delayedCSIKernel_pow_lintegral_channel`,

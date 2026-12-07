@@ -1,12 +1,14 @@
 # Further Properties of PPT and Hyponormal Matrices (`arXiv:2212.08288v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hamid Reza Moradi, Ibrahim Halil Gümüş, and Mohammad Sababheh,
 *"Further Properties of PPT and Hyponormal Matrices"* (`arXiv:2212.08288v1`, 2022). All sound
 definitions, literature preliminaries, theorems, corollaries, and remarks (together with two local
 Section 2 statement repairs) are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), while **Proposition 3.1** (`main.tex:776-779`) and **Inequality (3.7)**
 (`\eqref{22}`, `main.tex:786-788`) are formally refuted as false in general via concrete $3 \times 3$
-counterexamples (see `## Refuted Key Results` and `## Formalization Notes`).
+counterexamples (see `## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -30,8 +32,7 @@ hypotheses.
 - **Refuted key claims**: The reverse arithmetic–geometric mean `Proposition` (`main.tex:776-779`)
   and both inequalities of `(3.7)` (`\eqref{22}`, `main.tex:786-788`) are false in general on
   $(\alpha, \beta)$-normal matrices; explicit $3 \times 3$ invertible non-normal counterexamples
-  and standard-Lean-axioms disproofs are provided (see `## Refuted Key Results` and
-  `## Formalization Notes`).
+  and standard-Lean-axioms disproofs are provided (see `## Formalization Notes`).
 - **Repaired local discrepancies**: Two local discrepancies in Section 2—the off-diagonal block
   orientation in `Theorem \ref{5}` (`main.tex:190-204`, matching its proof at `main.tex:211-212`)
   and an extraneous factor of $2$ at `main.tex:475` in the Furuta norm `Remark`—are refuted on
@@ -42,22 +43,17 @@ hypotheses.
   Sections 1–3—extended to positive semidefinite blocks via `posSemidefWeightedGeometricMean` and
   without implicit invertibility assumptions—is proved in full.
 
-## Refuted Key Results
-
-- **Proposition 3.1** (`main.tex:776`, `arXiv:2212.08288v1`): refuted under all standing and local hypotheses (`0 < α`, `IsAlphaBetaNormal α β T`) by `Papers.arxiv_2212_08288.proposition_l776_disproof` and `Papers.arxiv_2212_08288.proposition_l776_fin3_counterexample` (paired with non-vacuity witness `Papers.arxiv_2212_08288.nonvacuity_alphaBetaNormal`); details under `## Formalization Notes`.
-- **Inequality (3.7)** (`main.tex:786`, `arXiv:2212.08288v1`): both inequalities of `\eqref{22}` are refuted under all standing and local hypotheses by `Papers.arxiv_2212_08288.eq_22_part1_disproof` and `Papers.arxiv_2212_08288.eq_22_part2_disproof` (paired with `Papers.arxiv_2212_08288.nonvacuity_alphaBetaNormal`); details under `## Formalization Notes`.
-
 ## Formalization Notes
 
-1. **Reverse Arithmetic–Geometric Mean Bound (`Proposition` at `main.tex:776-779` and `\eqref{22}` at `main.tex:786-788`, `arXiv:2212.08288v1`)**:
-   - **Compiled claim**: For any $(\alpha, \beta)$-normal matrix $T \in \mathcal{M}_n$ (with $0 < \alpha \le 1 \le \beta$), `Proposition` (`main.tex:776-779`) states
+1. **Reverse Arithmetic–Geometric Mean Bound (`Proposition` 3.1 at `main.tex:776-779` and Inequality (3.7) / `\eqref{22}` at `main.tex:786-788`, `arXiv:2212.08288v1`)**:
+   - **Compiled claim**: For any $(\alpha, \beta)$-normal matrix $T \in \mathcal{M}_n$ (with $0 < \alpha \le 1 \le \beta$, i.e. `0 < α`, `IsAlphaBetaNormal α β T`), `Proposition` 3.1 (`main.tex:776-779`) states
      $$\frac{|T| + |T^*|}{2} \le \min\left\{\frac{1}{\sqrt{\alpha}}, \sqrt{\beta}\right\}\bigl(|T| \sharp |T^*|\bigr),$$
-     relying in its proof on `\eqref{22}` (`main.tex:786-788`):
+     relying in its proof on Inequality (3.7) (`\eqref{22}`, `main.tex:786-788`):
      $$|T^*| \le \frac{1}{\sqrt{\alpha}}\bigl(|T| \sharp |T^*|\bigr) \quad\text{and}\quad |T| \le \sqrt{\beta}\bigl(|T| \sharp |T^*|\bigr).$$
    - **Reason for divergence**: Conjugating the valid bounds `\eqref{21}` (`main.tex:782-784`, proved in `Papers.arxiv_2212_08288.eq_21_abs_le_geometricMean`) by the polar unitary $U$ in $T = U|T|$ maps $|T| \mapsto |T^*|$ on the left, but sends $|T| \sharp |T^*| \mapsto |T^*| \sharp (U|T^*|U^*)$, which generally differs from $|T| \sharp |T^*|$ when $T$ is non-normal.
    - **Counterexamples and Lean disproofs** (`Papers/arxiv_2212_08288/AlphaBetaBounds.lean`, standard Lean axioms):
-     - For $T_1 = \begin{bsmallmatrix} 0 & 0 & 64 \\ 1 & 0 & 0 \\ 0 & 4 & 0 \end{bsmallmatrix}$ with $\alpha_1 = 1/16$, $\beta_1 = 64$ (invertible, non-normal, witnessed by `Papers.arxiv_2212_08288.nonvacuity_alphaBetaNormal`), $|T_1| = \mathrm{diag}(1, 4, 64)$, $|T_1^*| = \mathrm{diag}(64, 1, 4)$, and $|T_1| \sharp |T_1^*| = \mathrm{diag}(8, 2, 16)$. At the $(0, 0)$ entry, $(1 + 64)/2 = 65/2 > 32 = \min\{\alpha_1^{-1/2}, \beta_1^{1/2}\} \cdot 8$ and $64 > 32 = \alpha_1^{-1/2} \cdot 8$, refuting `Proposition` (`Papers.arxiv_2212_08288.proposition_l776_fin3_counterexample`, `Papers.arxiv_2212_08288.proposition_l776_disproof`) and the first inequality of `\eqref{22}` (`Papers.arxiv_2212_08288.eq_22_part1_disproof`).
-     - For $T_2 = \begin{bsmallmatrix} 0 & 0 & 1/16 \\ 16 & 0 & 0 \\ 0 & 1 & 0 \end{bsmallmatrix}$ with $\alpha_2 = 1/256$, $\beta_2 = 16$, $|T_2| = \mathrm{diag}(16, 1, 1/16)$, $|T_2^*| = \mathrm{diag}(1/16, 16, 1)$, and $|T_2| \sharp |T_2^*| = \mathrm{diag}(1, 4, 1/4)$. At the $(0, 0)$ entry, $16 > 4 = \sqrt{\beta_2} \cdot 1$, refuting the second inequality of `\eqref{22}` (`Papers.arxiv_2212_08288.eq_22_part2_disproof`).
+     - For $T_1 = \begin{bsmallmatrix} 0 & 0 & 64 \\ 1 & 0 & 0 \\ 0 & 4 & 0 \end{bsmallmatrix}$ with $\alpha_1 = 1/16$, $\beta_1 = 64$ (invertible, non-normal, witnessed by `Papers.arxiv_2212_08288.nonvacuity_alphaBetaNormal`), $|T_1| = \mathrm{diag}(1, 4, 64)$, $|T_1^*| = \mathrm{diag}(64, 1, 4)$, and $|T_1| \sharp |T_1^*| = \mathrm{diag}(8, 2, 16)$. At the $(0, 0)$ entry, $(1 + 64)/2 = 65/2 > 32 = \min\{\alpha_1^{-1/2}, \beta_1^{1/2}\} \cdot 8$ and $64 > 32 = \alpha_1^{-1/2} \cdot 8$, refuting `Proposition` 3.1 under all standing and local hypotheses (`Papers.arxiv_2212_08288.proposition_l776_fin3_counterexample`, `Papers.arxiv_2212_08288.proposition_l776_disproof`) and the first inequality of `\eqref{22}` (`Papers.arxiv_2212_08288.eq_22_part1_disproof`).
+     - For $T_2 = \begin{bsmallmatrix} 0 & 0 & 1/16 \\ 16 & 0 & 0 \\ 0 & 1 & 0 \end{bsmallmatrix}$ with $\alpha_2 = 1/256$, $\beta_2 = 16$, $|T_2| = \mathrm{diag}(16, 1, 1/16)$, $|T_2^*| = \mathrm{diag}(1/16, 16, 1)$, and $|T_2| \sharp |T_2^*| = \mathrm{diag}(1, 4, 1/4)$. At the $(0, 0)$ entry, $16 > 4 = \sqrt{\beta_2} \cdot 1$, refuting the second inequality of `\eqref{22}` under all standing and local hypotheses (`Papers.arxiv_2212_08288.eq_22_part2_disproof`, paired with `Papers.arxiv_2212_08288.nonvacuity_alphaBetaNormal`).
      - `Remark` (`main.tex:796-803`) mentions `\eqref{22}` alongside `\eqref{21}` in prose while proving only the first inequality of `\eqref{21}` (`Papers.arxiv_2212_08288.remark_21_loewner_alt`). All subsequent Section 3 results depend only on `\eqref{21}`, `\eqref{11}`, and `Theorem \ref{18}`, and are proved in full.
 
 2. **Off-Diagonal Block Orientation in `Theorem \ref{5}` (`main.tex:190-204`, `main.tex:235`, `arXiv:2212.08288v1`)**:

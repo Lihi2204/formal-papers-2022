@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2205_03428.AnomalySystem
 # Complete Classification of Integer Anomaly Solutions for `n_f = 2`
 
 Formalizes Section 3.1 (`\label{eq:lin}`–`\label{eq:gn2}`) of Podo and Revello
-(`arXiv:2205.03428v1`) under standard Lean axioms, completely classifying all integer solutions
+(`arXiv:2205.03428v3`) under standard Lean axioms, completely classifying all integer solutions
 `(p₁, p₂, q₁, q₂)` to the `n_f = 2` gauge anomaly cancellation system:
 
 1. Explicit two-flavor expansion `isAnomalyCancelled_two_iff`, linear compatibility

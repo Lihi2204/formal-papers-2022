@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import TauCeti.Algebra.Lie.TraceForm
 /-!
 # Gauge Anomaly Cancellation System for `G × U(1) × G_SM` Chiral Theories
 
-Formalizes Section 2 of Podo and Revello (`arXiv:2205.03428v1`), deriving the integer
+Formalizes Section 2 of Podo and Revello (`arXiv:2205.03428v3`), deriving the integer
 Diophantine anomaly cancellation equations from finite-dimensional unitary representations of
 compact semisimple gauge Lie algebras `𝔤 × 𝔲(1) × 𝔤_SM`, together with basic `𝔰𝔲(N)`
 representations (`1`, `N`, `N̄`) and their dimensions and normalized Dynkin indices.

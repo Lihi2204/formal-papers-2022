@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -28,7 +28,7 @@ Local entry invariance, global R-linear convergence, asymptotic optimizer Lyapun
 periodic convex contraction bounds, R-superlinear convergence under sublinear-gap exact spectral
 matching, concrete periodic and `Fib-SHED` superlinear instantiations (including federated
 `ℓ²`-regularized logistic regression), and a 3D counterexample clarifying the optimum-eigenvalue
-condition in the asymptotic Lyapunov bound (`arXiv:2202.05800v1`, under standard Lean axioms).
+condition in the asymptotic Lyapunov bound (`arXiv:2202.05800v2`, under standard Lean axioms).
 
 ## Main declarations
 
@@ -51,26 +51,25 @@ condition in the asymptotic Lyapunov bound (`arXiv:2202.05800v1`, under standard
 * **Part 3**: `shed_superlinear_convergence_of_card_exactMatch`,
   `shed_superlinear_convergence_of_forall_card_exactMatch`, `mem_shedExactMatchSet_of_forall_ge`,
   `shed_superlinear_of_periodic_ge_dim`, `shed_superlinear_of_fibRenewalSet`,
-  `logistic_fibSHED_superlinear`.
+  `logistic_fibSHED_superlinear`, `gnShed_eventually_linear`.
 
-## Source correspondence and errata
+## Source correspondence
 
-Corresponds to `section_5.tex` (`lines 116–158`) and `Appendix_A.tex` (`lines 29–81`) in
-`arXiv:2202.05800v1` ( Parts 1–3, ,
-, , ,
-, , , and
-).
+Corresponds to `JMLR/section_5.tex` (`lines 116–158`) and `JMLR/Appendix_A.tex` (`lines 29–81`) in
+`arXiv:2202.05800v2` (Theorem 10 Parts 1–3, Eqs. (33)–(36), Eqs. (42)–(45), and Section 5.1).
 
-In `section_5.tex:130–138` and `Appendix_A.tex:70–74` ( Part 2),
-`section_5.tex:130` writes $|\mathcal{X}_t| = 0$ on $\mathcal{X}_t = \{k \le t :
-\bar{\rho}_k = \bar{\lambda}_{n,k}\}$, whereas `Appendix_A.tex:72–74` factors out
-$1 - \bar{\lambda}_n^o / \bar{\rho}_k^o$ at $\boldsymbol{\theta}^*$. Under a repeated trailing
-eigenvalue at $\boldsymbol{\theta}^*$, $|\mathcal{X}_t| = 0$ can hold for all $t$ while the
-Part 2 bound is $0 < 4/5 \le a_*$ (`shed_part2_iterate_vs_optimum_counterexample`); using
-`shedOptExactMatchSet` yields `shed_rootConvergenceFactor_le_optLyapunovBound`.
+## Formalization Notes
+
+* **`JMLR/section_5.tex:130–138` and `JMLR/Appendix_A.tex:70–74` (Theorem 10, Part 2)**:
+  `section_5.tex:130` writes $|\mathcal{X}_t| = 0$ on $\mathcal{X}_t = \{k \le t :
+  \bar{\rho}_k = \bar{\lambda}_{n,k}\}$, whereas `Appendix_A.tex:72–74` factors out
+  $1 - \bar{\lambda}_n^o / \bar{\rho}_k^o$ at $\boldsymbol{\theta}^*$. Under a repeated trailing
+  eigenvalue at $\boldsymbol{\theta}^*$, $|\mathcal{X}_t| = 0$ can hold for all $t$ while the
+  Part 2 bound is $0 < 4/5 \le a_*$ (`shed_part2_iterate_vs_optimum_counterexample`); using
+  `shedOptExactMatchSet` yields `shed_rootConvergenceFactor_le_optLyapunovBound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -87,7 +86,8 @@ variable {M n : ℕ} [NeZero M] [NeZero n]
 
 /-- Unit-step error contraction factor $c_t$ of SHED at iteration `t`, bounding
 `‖θ (t + 1) - θ*‖ ≤ c_t * ‖θ t - θ*‖` whenever `shedStepSize ... t = 1`. -/
-noncomputable def shedUnitStepRate (α β : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) : ℝ :=
+@[expose] noncomputable def shedUnitStepRate
+    (α β : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) : ℝ :=
   let θStar := minimizerOfStrongConvex (fedCost f) hf.isLocalSmoothStronglyConvex
   (1 - shedMinEigBar hf I d α β θ₀ t / shedRhoBar hf I d α β θ₀ t) +
     (avgLip L / shedRhoBar hf I d α β θ₀ t) *
@@ -524,7 +524,7 @@ theorem shed_eventually_linear_of_boundedDelay {M n : ℕ} [NeZero M] [NeZero n]
 section MatchDefs
 variable {M n : ℕ} [NeZero n] {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
 /-- Prefix subset of iterations `k < t` where `shedRhoBar ... k = shedMinEigBar ... k`. -/
-noncomputable def shedExactMatchSet (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
+@[expose] noncomputable def shedExactMatchSet (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
     (d : ℕ → Fin M → ℕ) (α β : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) : Finset ℕ :=
   (Finset.range t).filter (fun k ↦ shedRhoBar hf I d α β θ₀ k = shedMinEigBar hf I d α β θ₀ k)
 /-- Definitional expansion of `shedExactMatchSet`. -/
@@ -541,7 +541,7 @@ theorem mem_shedExactMatchSet (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set
   rw [shedExactMatchSet_def, Finset.mem_filter, Finset.mem_range]
 variable [NeZero M]
 /-- Average tail approximation parameter $\bar{\rho}_k^o$ at the global minimizer `θStar`. -/
-noncomputable def shedOptRhoBar (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
+@[expose] noncomputable def shedOptRhoBar (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
     (d : ℕ → Fin M → ℕ) (k : ℕ) : ℝ :=
   let θStar := minimizerOfStrongConvex (fedCost f) hf.isLocalSmoothStronglyConvex
   cvxRhoBar (fun i ↦ hessianMat (f i) θStar) (fun i ↦ (hf i).posDef_hessianMat θStar)
@@ -554,7 +554,7 @@ theorem shedOptRhoBar_def (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ
       cvxRhoBar (fun i ↦ hessianMat (f i) θStar) (fun i ↦ (hf i).posDef_hessianMat θStar)
         (shedEEPCount I d k) := rfl
 /-- Average smallest local eigenvalue $\bar{\lambda}_n^o$ at the global minimizer `θStar`. -/
-noncomputable def shedOptMinEigBar (hf : IsFedSmoothStronglyConvex f κ K L) : ℝ :=
+@[expose] noncomputable def shedOptMinEigBar (hf : IsFedSmoothStronglyConvex f κ K L) : ℝ :=
   let θStar := minimizerOfStrongConvex (fedCost f) hf.isLocalSmoothStronglyConvex
   cvxMinEigBar (fun i ↦ hessianMat (f i) θStar) (fun i ↦ (hf i).posDef_hessianMat θStar)
 /-- Definitional expansion of `shedOptMinEigBar`. -/
@@ -564,7 +564,8 @@ theorem shedOptMinEigBar_def (hf : IsFedSmoothStronglyConvex f κ K L) :
       cvxMinEigBar (fun i ↦ hessianMat (f i) θStar)
         (fun i ↦ (hf i).posDef_hessianMat θStar) := rfl
 /-- Prefix subset of iterations `k < t` where `shedOptRhoBar hf I d k = shedOptMinEigBar hf`. -/
-noncomputable def shedOptExactMatchSet (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
+@[expose] noncomputable def shedOptExactMatchSet
+    (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
     (d : ℕ → Fin M → ℕ) (t : ℕ) : Finset ℕ :=
   (Finset.range t).filter (fun k ↦ shedOptRhoBar hf I d k = shedOptMinEigBar hf)
 /-- Definitional expansion of `shedOptExactMatchSet`. -/
@@ -1443,5 +1444,29 @@ theorem logistic_fibSHED_superlinear {M n : ℕ} [NeZero M] [NeZero n] (hn : 2 �
   intro hf θStar θ
   obtain ⟨hrcf, hsup⟩ := shed_superlinear_of_fibRenewalSet hn hf hα₀ hα₁ hβ₀ hβ₁ θ₀
   exact ⟨hsup.tendsto, hrcf, hsup⟩
+
+/-- Under the coupled `GN-SHED` schedule (`JMLR/section_5.tex:151`), the `n`-iteration renewal cap
+ensures bounded renewal delay `n` and guarantees eventual unit step sizes, a global geometric error
+bound `‖gnShedTrajectory ... t - θStar‖ ≤ C * a ^ t`, and R-linear convergence to `θStar` from
+any initial `θ₀` and threshold parameter `b : ℝ`. -/
+theorem gnShed_eventually_linear {M n : ℕ} [NeZero M] [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    {α β : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1 / 2) (hβ₀ : 0 < β) (hβ₁ : β < 1)
+    (b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) :
+    let θStar := minimizerOfStrongConvex (fedCost f) hf.isLocalSmoothStronglyConvex
+    HasBoundedRenewalDelay (gnShedRenewalSet hf d α β b θ₀) n ∧
+      ∃ tBar : ℕ, ∃ C > 0, ∃ a ∈ Set.Ioo (0 : ℝ) 1,
+        (∀ t ≥ tBar, shedStepSize hf (gnShedRenewalSet hf d α β b θ₀) d α β θ₀ t = 1) ∧
+        (∀ t : ℕ, ‖gnShedTrajectory hf d α β b θ₀ t - θStar‖ ≤ C * a ^ t) ∧
+        Optimization.ConvergesRLinearlyTo (gnShedTrajectory hf d α β b θ₀) θStar := by
+  have hdelay := hasBoundedRenewalDelay_gnShedRenewalSet hf d α β b θ₀
+  have hlin := shed_eventually_linear_of_boundedDelay hf hdelay d hα₀ hα₁ hβ₀ hβ₁ θ₀
+  have htraj : gnShedTrajectory hf d α β b θ₀ =
+      shedTrajectory hf (gnShedRenewalSet hf d α β b θ₀) d α β θ₀ :=
+    funext (gnShedTrajectory_eq_shedTrajectory hf d α β b θ₀)
+  refine ⟨hdelay, ?_⟩
+  rw [htraj]
+  exact hlin
 
 end Papers.arxiv_2202_05800

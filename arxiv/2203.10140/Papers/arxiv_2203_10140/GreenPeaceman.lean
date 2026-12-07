@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akif Ibragimov, Ernest Zakirov, Ilya
    Indrupskiy, Daniil Anikeev, "Fundamentals in Peaceman Model for Well-Block radius For
-   Non-Linear Flows Near Well", arXiv:2203.10140, https://arxiv.org/abs/2203.10140. Original
+   Non-Linear Flows Near Well", arXiv:2203.10140v1, https://arxiv.org/abs/2203.10140v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module formalizes the Green's function interpretation of the Peaceman well-block radius
 from Ibragimov, Zakirov, Indrupskiy, and Anikeev, *Fundamentals in Peaceman Model for Well-Block
-radius For Non-Linear Flows Near Well* (`arXiv:2203.10140`, `AAPeaceman_Find_Arch.tex`):
+radius For Non-Linear Flows Near Well* (`arXiv:2203.10140v1`, `AAPeaceman_Find_Arch.tex`):
 
 1. **Exterior sphere regularity of `squareDomain L`**: characterization of
    `closure (squareDomain L)` as `gridDomain L` and `frontier (squareDomain L)`, together with
@@ -62,27 +62,26 @@ radius For Non-Linear Flows Near Well* (`arXiv:2203.10140`, `AAPeaceman_Find_Arc
 
 ## Source correspondence
 
-* `AAPeaceman_Find_Arch.tex` (Section `Green-sec`, lines 385–508):
-  * Eqs. `\eqref{green-function}`–`\eqref{total-rate-green}` and convergence theorem (lines
-    426–435): `hasPlanarExteriorSphere_squareDomain`,
+* `AAPeaceman_Find_Arch.tex` (Section 5.2):
+  * Theorem 2 and Eqs. (5.10)–(5.11): `hasPlanarExteriorSphere_squareDomain`,
     `discretePlanarGreen_squareDomain_tendsto_planarDirichletGreen`,
     `fdWellMatrix_tendsto_planarDirichletGreen`, `planarDirichletGreen_splitting`,
     `darcyScaledGreen_integral_normalDerivFlux_circleMap`,
     `integral_inwardFlux_planarDirichletGreen_circleMap`,
     `planarDirichletGreen_squareDomain_splitting`.
-  * Theorem `\ref{Peaceman-for-Green}` (lines 482–508):
+  * Theorem 3 and Eqs. (5.12)–(5.16):
     `planarDirichletGreen_sub_eq_log_div_add_corrector`, `corrector_oscillation_bound_on_disk`,
     `peaceman_for_green_asymptotic`, `peaceman_for_green_witness`, `peaceman_for_green_ball_exact`,
     `peaceman_for_green_squareDomain`.
 
 ## Formalization Notes
 
-* In `AAPeaceman_Find_Arch.tex` (Section `Green-sec`), eq. `\eqref{total-rate-green}` writes the
+* In `AAPeaceman_Find_Arch.tex` (Section 5.2), Theorem 2, Eq. (5.11) writes the
   total contour flux `+q⁰` for `G` using the inward unit normal into the pole (equivalently, the
   outward normal flux of the scaled pressure `-(μ * q₀ / (k * h)) * G` multiplied by `h * (k / μ)`
   equals `+q₀`, while the outward normal flux of `G` itself is `-1`).
-* In Theorem `\ref{Peaceman-for-Green}` (eq. `\eqref{G-Delta-G-R0}`), the signs of `G(x)|_{|x|=Δ}`
-  and `G(y)|_{|y|=R₀}` are reversed relative to eq. `\eqref{green-function}`: since
+* In Theorem 3 (Section 5.2, Eq. (5.12)), the signs of `G(x)|_{|x|=Δ}`
+  and `G(y)|_{|y|=R₀}` are reversed relative to Eq. (5.10): since
   `G(z) = (2π)⁻¹ log (1 / ‖z‖) + g(z)` grows as `‖z‖ → 0`, for `R₀ = Δ e^{-π/2} < Δ` one has
   `4 (G|_{|y|=R₀} - G|_{|x|=Δ}) = 1 + O(Δ)` rather than `4 (G|_{|x|=Δ} - G|_{|y|=R₀}) = 1 + O(Δ)`.
   We also repair the existential implication into a two-sided asymptotic equivalence (`↔`) on

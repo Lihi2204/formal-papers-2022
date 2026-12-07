@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v1),
+Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v2),
 https://arxiv.org/abs/2212.07735. Original paper copyright (c) 2022–2023 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2212_07735.TicTacToeOutcome
 This module re-exports the order-quantifier and Tic-Tac-Toe / Anti-Tic-Tac-Toe formalization
 from `Papers.«arxiv-2212.07735».TicTacToe` and formalizes the existential quantifier, existential
 selection function, and Eight Queens higher-order game from Sections 3 and 4 of Martín Escardó
-and Paulo Oliva, *"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v1`):
+and Paulo Oliva, *"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v2`):
 
 ## Main declarations
 
@@ -82,7 +82,7 @@ theorem existsQuantifier_eq_true_iff {X : Type u} [Fintype X] (p : X → Bool) :
   decide_eq_true_iff
 
 /-- Boolean existential selection function `(X → Bool) → X` over a finite nonempty move type `X`,
-choosing a witness `x` with `p x = true` when one exists (`arXiv:2212.07735v1`). -/
+choosing a witness `x` with `p x = true` when one exists (`arXiv:2212.07735v2`). -/
 noncomputable def existsSelection {X : Type u} [Fintype X] [Nonempty X] : Selection Bool X :=
   fun p ↦ if h : ∃ x : X, p x = true then Classical.choose h else Classical.arbitrary X
 
@@ -169,7 +169,7 @@ theorem nonAttackingList_eq_true_iff (ps : List (Fin 8 × Fin 8)) :
       List.pairwise_cons, ih]
 
 /-- Dependent type tree of remaining depth `rem` over unused chessboard squares `Fin 8 × Fin 8`
-(`arXiv:2212.07735v1`, Example `\label{def:eight-queens-game}`). -/
+(`arXiv:2212.07735v2`, Example `\label{def:eight-queens-game}`). -/
 def eightQueensTreeAt : Nat → List (Fin 8 × Fin 8) → TypeTree.{0}
   | 0, _ => .empty
   | rem + 1, used =>
@@ -322,7 +322,7 @@ noncomputable def eightQueensSTreeAt :
     Structure.cons (existsSelection (X := { p : Fin 8 × Fin 8 // p ∉ used }))
       fun p ↦ eightQueensSTreeAt rem (p.1 :: used) (by simp only [List.length_cons]; omega)
 
-/-- Existential selection function tree for Eight Queens (`arXiv:2212.07735v1`). -/
+/-- Existential selection function tree for Eight Queens (`arXiv:2212.07735v2`). -/
 noncomputable def eightQueensSTree : SelectionTree Bool eightQueensTree :=
   eightQueensSTreeAt 8 [] (by decide)
 
@@ -367,7 +367,7 @@ private theorem isExists_eightQueensQTreeAt :
   | rem + 1, used =>
     ⟨fun _ ↦ existsQuantifier_eq_true_iff _, fun p ↦ isExists_eightQueensQTreeAt rem (p.1 :: used)⟩
 
-/-- Higher-order game of Eight Queens (`arXiv:2212.07735v1`,
+/-- Higher-order game of Eight Queens (`arXiv:2212.07735v2`,
 Example `\label{def:eight-queens-game}`). -/
 def eightQueensGame : Game eightQueensTree Bool where
   outcome := eightQueensOutcome
@@ -406,7 +406,7 @@ theorem eightQueensGame_optimalOutcome : eightQueensGame.optimalOutcome = true :
     eightQueensOutcome).mpr ⟨eightQueensSolutionPath, eightQueensOutcome_solutionPath⟩
 
 /-- Optimal strategy for Eight Queens computed from `eightQueensSTree`
-(`arXiv:2212.07735v1`). -/
+(`arXiv:2212.07735v2`). -/
 theorem eightQueens_strategy_isOptimal :
     eightQueensGame.IsOptimal (SelectionTree.strategy eightQueensSTree eightQueensOutcome) :=
   Game.isOptimal_strategy_of_attains eightQueensSTree_attains

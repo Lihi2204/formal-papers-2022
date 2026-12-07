@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rachna Aggarwal, Krishnendu Gongopadhyay,
    Mukund Madhav Mishra, "Fixed points and normal automorphisms of the unit ball of bounded
-   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v1), https://arxiv.org/abs/2210.16759, DOI:
+   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v4), https://arxiv.org/abs/2210.16759, DOI:
    https://doi.org/10.1007/s43037-023-00255-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ Defines the Krein indefinite Hermitian form `indefiniteForm`, the predicate `IsP
 subgroup `pseudoUnitaryGroup`, proves automatic continuity of form-preserving linear equivalences,
 establishes the block characterization (`\label{eq:1}`) and explicit inverse formula (`main.tex`
 line 225), and formalizes timelike/lightlike vectors together with the rank-greater-than-one
-remark (`main.tex` lines 896–898) for `arXiv:2210.16759v1`.
+remark (`main.tex` lines 896–898) for `arXiv:2210.16759v4`.
 
 ## Main declarations
 * `Papers.arxiv_2210_16759.indefiniteForm`, `Papers.arxiv_2210_16759.IsPseudoUnitary`,

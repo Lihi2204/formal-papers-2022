@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
-   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v1),
+   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v2),
    https://arxiv.org/abs/2201.01422. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -46,7 +46,7 @@ Formalization in Lean 4 under standard Lean axioms of the joint complex Gaussian
 almost-sure full column rank of the channel submatrices, exact Gamma and exponential post-combining
 channel-gain laws, mutual independence of near and cell-edge gains, and expected interference-plus-
 noise power for Ouyang, Liu, and Yang, "On the Performance of Uplink ISAC Systems"
-(`arXiv:2201.01422v1`), re-exporting `ZeroForcingModel`.
+(`arXiv:2201.01422v2`), re-exporting `ZeroForcingModel`.
 
 ## Main declarations
 - **Probability space**: `ChannelSpace`, `channelMat`, `channelMeasure`, `ISACSampleSpace`,

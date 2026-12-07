@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Liang, Venugopal V. Veeravalli,
-   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v1),
+   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v2),
    https://arxiv.org/abs/2211.00223. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.InfinitePi
 
 This module formalizes Section III-B of Yuchen Liang and
 Venugopal V. Veeravalli, *"Quickest Change Detection with Leave-one-out Density Estimation"*
-(`arXiv:2211.00223v1`):
+(`arXiv:2211.00223v2`):
 
 1. **Leave-One-Out CuSum Test and Window Schedule**:
    - `looLLR`, `looWindowRange`, `looWindowSum`, `looCusumStat`, `looAuxStoppingTime`,
@@ -83,8 +83,8 @@ section LooCusumDefinitions
 variable {Ω α : Type*}
 
 /-- The leave-one-out log-likelihood ratio
-`Ẑ^{n,k}_i(ω) = log(p̂^{n,k}_{-i}(ω, X_i(ω)) / p₀(X_i(ω)))` (, line 330 of
-`arXiv:2211.00223v1`). -/
+`Ẑ^{n,k}_i(ω) = log(p̂^{n,k}_{-i}(ω, X_i(ω)) / p₀(X_i(ω)))` (Eq. (16), `main.tex:330` of
+`arXiv:2211.00223v2`). -/
 def looLLR (p₀ : α → ℝ) (pHat : ℕ → ℕ → ℕ → Ω → α → ℝ) (X : ℕ → Ω → α)
     (n k i : ℕ) (ω : Ω) : ℝ :=
   Real.log (pHat n k i ω (X i ω) / p₀ (X i ω))
@@ -95,7 +95,7 @@ lemma looLLR_def (p₀ : α → ℝ) (pHat : ℕ → ℕ → ℕ → Ω → α �
     looLLR p₀ pHat X n k i ω = Real.log (pHat n k i ω (X i ω) / p₀ (X i ω)) := by rfl
 
 /-- The candidate change-point index set `k ∈ [max 1 (n - m), n - 1]` for the window-limited
-LOO-CuSum test (, line 335). -/
+LOO-CuSum test (Eq. (17), `main.tex:335`). -/
 def looWindowRange (m n : ℕ) : Finset ℕ :=
   Finset.Icc (max 1 (n - m)) (n - 1)
 
@@ -161,7 +161,7 @@ private lemma sInf_image_natCast_le_iff {S : Set ℕ} {N : ℕ} :
       (WithTop.coe_le_coe.mpr hle)
 
 /-- The auxiliary stopping time `τ_k(b) = inf {n ≥ k + 1 | ∑_{i = k}^n Ẑ^{n,k}_i ≥ b}` from
-the proof of Lemma III.1 (, line 379). -/
+the proof of Lemma III.1 (`main.tex:379`). -/
 def looAuxStoppingTime (p₀ : α → ℝ) (pHat : ℕ → ℕ → ℕ → Ω → α → ℝ) (X : ℕ → Ω → α)
     (k : ℕ) (b : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | k + 1 ≤ n ∧ b ≤ looWindowSum p₀ pHat X n k ω})
@@ -185,7 +185,7 @@ theorem looAuxStoppingTime_le_iff {p₀ : α → ℝ} {pHat : ℕ → ℕ → �
 
 /-- The leave-one-out (LOO) CuSum stopping rule
 `τ̂(b) = inf {n | max_{(n - m)^+ ≤ k ≤ n - 1} ∑_{i = k}^n Ẑ^{n,k}_i ≥ b}`
-(, line 335). -/
+(Eq. (17), `main.tex:335`). -/
 def looCusumStoppingTime (p₀ : α → ℝ) (pHat : ℕ → ℕ → ℕ → Ω → α → ℝ) (X : ℕ → Ω → α)
     (m : ℕ) (b : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) ''
@@ -239,7 +239,7 @@ theorem looCusumStoppingTime_le_iff {p₀ : α → ℝ} {pHat : ℕ → ℕ → 
   exact ⟨fun ⟨n, hk, hn⟩ ↦ ⟨n, hn, hk⟩, fun ⟨n, hn, hk⟩ ↦ ⟨n, hk, hn⟩⟩
 
 /-- **Structural definition of a shift-invariant window leave-one-out density estimator**
-(Section II and Section III-B, lines 105–115 and 329–336 of `arXiv:2211.00223v1`):
+(Section II and Section III-B, lines 105–115 and 329–336 of `arXiv:2211.00223v2`):
 for every window `[k, k + L]` and hold-out position `r ∈ Fin (L + 1)`, `pHat (k + L) k (k + r) ω x`
 is given by a jointly measurable functional `Φ L r` of the window observations
 `(X_{k + j}(ω))_{j : Fin (L + 1)}` that does not depend on the held-out coordinate `r`. -/
@@ -385,7 +385,7 @@ theorem isStoppingTime_looCusumStoppingTime {m0 : MeasurableSpace Ω} [Measurabl
     measurable_looWindowSum_obsFiltration hp₀ hX hwin hb.1 hb.2.1.le
   exact (obsFiltration X hX).mono hn_le _ (hmeas_n measurableSet_Ici)
 
-/-- Window size design condition `\eqref{eq:malpha}` (lines 339–342 of `arXiv:2211.00223v1`):
+/-- Window size design condition Eq. (18) (`main.tex:338–342` of `arXiv:2211.00223v2`):
 for `f > 1` and `I > 0`, `m_α / |log α|` eventually exceeds `f * I⁻¹` and
 `log m_α / |log α| → 0` as `α → 0^+`. -/
 def IsValidWindowSchedule (m : ℝ → ℕ) (f I : ℝ) : Prop :=
@@ -400,8 +400,8 @@ lemma isValidWindowSchedule_def (m : ℝ → ℕ) (f I : ℝ) :
         (∃ c > f * I⁻¹, ∀ᶠ α in 𝓝[>] (0 : ℝ), c ≤ (m α : ℝ) / |Real.log α|) ∧
         Tendsto (fun α : ℝ ↦ Real.log (m α : ℝ) / |Real.log α|) (𝓝[>] (0 : ℝ)) (𝓝 0)) := by rfl
 
-/-- The LOO-CuSum threshold rule `b_α = |log α| + log(8 * m_α)` (,
-line 360). -/
+/-- The LOO-CuSum threshold rule `b_α = |log α| + log(8 * m_α)`
+(Eq. (19), `main.tex:358–360`). -/
 def looThreshold (α : ℝ) (m : ℕ) : ℝ :=
   |Real.log α| + Real.log (8 * (m : ℝ))
 
@@ -420,8 +420,9 @@ theorem exp_looThreshold_div_eight_mul {α : ℝ} (hα_pos : 0 < α) (hα_le : �
     Real.exp_log hα_pos, Real.exp_log h8m_pos]
   field_simp [h8m_pos.ne']
 
-/-- **Remark after Lemma III.1** (line 368 of `arXiv:2211.00223v1`): if `m_α` satisfies
-`\eqref{eq:malpha}`, then `b_α / |log α| → 1` as `α → 0^+` (i.e. `b_α = |log α| (1 + o(1))`). -/
+/-- **Remark after Lemma III.1** (`main.tex:367–369` of `arXiv:2211.00223v2`): if `m_α` satisfies
+Eq. (18) (`main.tex:338`), then `b_α / |log α| → 1` as `α → 0^+` (i.e.
+`b_α = |log α| (1 + o(1))`). -/
 theorem tendsto_looThreshold_div_abs_log {m : ℝ → ℕ} {f I : ℝ}
     (hm : IsValidWindowSchedule m f I) :
     Tendsto (fun α : ℝ ↦ looThreshold α (m α) / |Real.log α|) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
@@ -482,7 +483,7 @@ private lemma lintegral_finset_sum_eq [MeasurableSpace Ω] (μ : Measure Ω) {ι
     rw [lintegral_add_left hfa, ih hfs]
 
 /-- **Single-sample leave-one-out likelihood ratio identity** (lines 390–392 of
-`arXiv:2211.00223v1`): under `P_inf`, if `X_i` has probability density `p₀` with respect to `μ`,
+`arXiv:2211.00223v2`): under `P_inf`, if `X_i` has probability density `p₀` with respect to `μ`,
 `p̂^{n,k}_{-i}(ω, x) = Φ(Y(ω), x)` where `Y` is independent of `X_i`, and `Φ(y, ·)` integrates to
 `1` over `densitySupport p₀` with respect to `μ`, then
 `𝔼_∞[exp(Ẑ^{n,k}_i)] = 𝔼_∞[p̂^{n,k}_{-i}(X_i) / p₀(X_i)] = 1`. -/
@@ -513,7 +514,7 @@ theorem integral_exp_looLLR_eq_one [MeasurableSpace Ω] [MeasurableSpace α]
     rw [hcongr, integral_indicator (measurableSet_densitySupport hp₀.measurable), hΦ_int_one (Y ω)]
   simp [hinner]
 
-/-- **Window false-alarm event inclusion** (lines 374–375 of `arXiv:2211.00223v1`):
+/-- **Window false-alarm event inclusion** (lines 374–375 of `arXiv:2211.00223v2`):
 any false alarm of `looCusumStoppingTime p₀ pHat X m b` in `[ν, ν + m)` implies that for some
 `k ∈ Ico (max 1 (ν - m)) (ν + m)`, the auxiliary stopping time satisfies `τ_k(b) ≤ k + m`. -/
 theorem looCusumStoppingTime_mem_Ico_subset_biUnion_looAuxStoppingTime
@@ -631,7 +632,7 @@ theorem measureReal_looAuxStoppingTime_le_of_lintegral_prod_le_one [MeasurableSp
     _ = (m : ℝ) * Real.exp (-b) := by
         rw [Nat.card_Icc]; congr 1; exact_mod_cast (by omega : k + m + 1 - (k + 1) = m)
 
-/-- **Window false-alarm probability upper bound** (line 394 of `arXiv:2211.00223v1`). -/
+/-- **Window false-alarm probability upper bound** (line 394 of `arXiv:2211.00223v2`). -/
 theorem measureReal_looCusumStoppingTime_window_le [MeasurableSpace Ω] {P_inf : Measure Ω}
     [IsFiniteMeasure P_inf] (p₀ : α → ℝ) (pHat : ℕ → ℕ → ℕ → Ω → α → ℝ) (X : ℕ → Ω → α)
     (ν m : ℕ) (b : ℝ)
@@ -734,7 +735,7 @@ private lemma prefix_lt_subset_biUnion_blocks {τ : Ω → WithTop ℕ}
   exact ⟨WithTop.coe_le_coe.mpr hj_low, WithTop.coe_lt_coe.mpr hj_high⟩
 
 /-- **Tartakovsky's block-window ARL lower bound** ([21, Lemma 2.2(ii)], lines 395–396 of
-`arXiv:2211.00223v1`), proved unconditionally under standard Lean axioms. -/
+`arXiv:2211.00223v2`), proved unconditionally under standard Lean axioms. -/
 theorem tartakovsky_block_arl_lower_bound [MeasurableSpace Ω] {P_inf : Measure Ω}
     [IsProbabilityMeasure P_inf] {τ : Ω → WithTop ℕ} (hτ_meas : Measurable τ)
     (hτ1 : ∀ ω, (1 : WithTop ℕ) ≤ τ ω) {m : ℕ} (hm : 1 ≤ m) {q : ℝ}
@@ -854,7 +855,7 @@ theorem tartakovsky_block_arl_lower_bound [MeasurableSpace Ω] {P_inf : Measure 
     exact lintegral_mono fun ω ↦ sum_Icc_indicator_le_toENNReal hm M (τ ω)
   exact (ENNReal.ofReal_le_ofReal hsum_real).trans (hsum_enn.trans hlint_sum)
 
-/-- **Tartakovsky's ARL lower bound (, line 396)**. -/
+/-- **Tartakovsky's ARL lower bound (`main.tex:396`)**. -/
 theorem tartakovsky_exp_arl_lower_bound [MeasurableSpace Ω] {P_inf : Measure Ω}
     [IsProbabilityMeasure P_inf] {τ : Ω → WithTop ℕ} (hτ_meas : Measurable τ)
     (hτ1 : ∀ ω, (1 : WithTop ℕ) ≤ τ ω) {m : ℕ} (hm : 1 ≤ m) {b : ℝ}
@@ -1057,7 +1058,7 @@ private lemma lemma_fa_tail_sum {m0 : MeasurableSpace Ω} [MeasurableSpace α]
     exact lintegral_mono fun ω ↦ sum_range_indicator_gt_le_toENNReal M (τ ω)
   exact (ENNReal.ofReal_le_ofReal hsum_real).trans (hsum_enn.trans hlint_sum)
 
-/-- **Repaired Lemma III.1 (, lines 355–398 of `arXiv:2211.00223v1`)**:
+/-- **Repaired Lemma III.1 (`main.tex:355–398` of `arXiv:2211.00223v2`)**:
 for a pre-change probability density `p₀` with respect to `μ`, a window LOO density estimator `pHat`
 (`IsWindowLOOEstimator X pHat`) positive on `densitySupport p₀` whose window likelihood ratio
 products satisfy the e-variable bound
@@ -1179,8 +1180,8 @@ private lemma toENNReal_le_two_mul_tsum_even (t : WithTop ℕ) :
             (fun _ ↦ (2 : ℝ≥0∞)) (k : WithTop ℕ) := hsum_eq.symm
       _ ≤ _ := sum_le_tsum (Finset.range R)
 
-/-- **Direct counterexample to the literal ARL statement of Lemma III.1 (,
-lines 355–398 of `arXiv:2211.00223v1`)**:
+/-- **Direct counterexample to the literal ARL statement of Lemma III.1
+(`main.tex:355–398` of `arXiv:2211.00223v2`)**:
 on the infinite i.i.d. probability space `Ω = ℕ → Fin 30` with `μ = unifFin30`,
 `P_inf = Measure.infinitePi (fun _ ↦ unifFin30)`, coordinate observations `X i ω = ω i`,
 pre-change density `p₀ ≡ 1`, and the strictly positive, bounded, shift-invariant window LOO

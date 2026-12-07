@@ -437,10 +437,10 @@ theorem dfaTupleFitness_apply {Sym : Type*} {d : ℕ} {Q_f : Fin d → Type*}
 
 /-! ### Compatibility and Lemma 2 (`thm_rate_sat_pred`) -/
 
-/-- Compatibility of a conditional representation `h` (representing `@` subject to `Ψ`) and a
-fitness function `f` (Definition `defcondcomposep`): `h` conditionally represents `@` subject to
-`Ψ`, and `Ψ(f ⊙ M_n)` holds for every finite LTS `M` (over any finite state space in universe `u`)
-and every `n ∈ ℕ`. -/
+/-- Compatibility of a conditional representation `h` (a scalar arithmetic function representing `@`
+subject to `Ψ`) and a fitness function `f` (Definition `defcondcomposep`): `h` conditionally
+represents `@` subject to `Ψ` (in particular `IsScalarArithFunc h`), and `Ψ(f ⊙ M_n)` holds for
+every finite LTS `M` (over any finite state space in universe `u`) and every `n ∈ ℕ`. -/
 def IsCompatible.{u, v} {Sym : Type v} [Finite Sym] {d d' : ℕ}
     (Ψ : Multiset (Fin d → ℕ) → Prop)
     (agg : Multiset (Fin d → ℕ) → (Fin d' → ℚ))
@@ -510,7 +510,8 @@ theorem not_isCompatible_rateDollarPerZero :
 
 /-- An instance of the Fitness Evaluation Problem (Section 3.2, Problem 1 `prob_`):
 a finite LTS `M`, a `d`-tuple of DFAs `fs`, an aggregate function `agg`, a predicate `Ψ`, a
-scalar arithmetic representation `h`, and a proof that `h` and `f` are compatible. -/
+scalar arithmetic representation `h`, and a proof that `h` and `f` are compatible (which includes
+`IsScalarArithFunc h`). -/
 structure FitnessEvaluationInstance.{u, v, w} (Sym : Type v) [Finite Sym] (d d' : ℕ) where
   /-- State space of the finite LTS. -/
   State : Type u
@@ -530,7 +531,16 @@ structure FitnessEvaluationInstance.{u, v, w} (Sym : Type v) [Finite Sym] (d d' 
   pred : Set (Multiset (Fin d → ℕ))
   /-- Scalar arithmetic representation `h : ℕ^d → ℚ^{d'}`. -/
   repr : (Fin d → ℕ) → (Fin d' → ℚ)
-  /-- Compatibility of `h` (representing `agg` subject to `pred`) with `dfaTupleFitness dfas`. -/
+  /-- Compatibility of `h` (representing `agg` subject to `pred`) with `dfaTupleFitness dfas`,
+  including `IsScalarArithFunc repr`. -/
   compatible : IsCompatible.{u} (· ∈ pred) agg repr (dfaTupleFitness dfas)
+
+/-- The representation `inst.repr` of a `FitnessEvaluationInstance` is a scalar arithmetic
+function (`IsScalarArithFunc`). -/
+theorem FitnessEvaluationInstance.isScalarArithFunc_repr.{u, v, w}
+    {Sym : Type v} [Finite Sym] {d d' : ℕ}
+    (inst : FitnessEvaluationInstance.{u, v, w} Sym d d') :
+    IsScalarArithFunc inst.repr :=
+  ((isConditionalRepr_iff _ _ _).mp inst.compatible.1).1
 
 end Papers.arxiv_2212_12455

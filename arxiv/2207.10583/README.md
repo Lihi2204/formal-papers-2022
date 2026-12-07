@@ -1,5 +1,7 @@
 # Correlated Boolean Operators for Uncertainty Logic (`arXiv:2207.10583`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Enrique Miralles-Dolz, Ander Gray, Edoardo Patelli, and Scott Ferson,
 *"Correlated Boolean Operators for Uncertainty Logic"* (`arXiv:2207.10583`, IPMU 2022, DOI
 `10.1007/978-3-031-08971-8_64`), built on `Mathlib`, `TauCeti`, and `PaperLib` under **standard
@@ -100,7 +102,7 @@ all downstream theorems intact.
 - **Title**: *Correlated Boolean Operators for Uncertainty Logic*
 - **Author(s)**: Enrique Miralles-Dolz, Ander Gray, Edoardo Patelli, Scott Ferson
 - **Copyright**: Copyright © 2022 Enrique Miralles-Dolz, Ander Gray, Edoardo Patelli, Scott Ferson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.10583 (`arXiv:2207.10583`, compiled from `samplepaper.tex`; no version suffix in the staged metadata); DOI: https://doi.org/10.1007/978-3-031-08971-8_64; *Information Processing and Management of Uncertainty in Knowledge-Based Systems (IPMU 2022)*, Communications in Computer and Information Science.
+- **Source**: https://arxiv.org/abs/2207.10583 (`arXiv:2207.10583v1`, compiled from `samplepaper.tex`; no version suffix in the staged metadata); DOI: https://doi.org/10.1007/978-3-031-08971-8_64; *Information Processing and Management of Uncertainty in Knowledge-Based Systems (IPMU 2022)*, Communications in Computer and Information Science.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

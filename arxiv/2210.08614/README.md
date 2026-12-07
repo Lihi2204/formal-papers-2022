@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2210.08614` — *Prime Counting Function Identity*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Suyash Garg, *Prime Counting Function Identity* ([arXiv:2210.08614](https://arxiv.org/abs/2210.08614))
 - **Source**: `conference_101719.tex`
 - **Root umbrella**: `Papers/arxiv_2210_08614.lean` (`Papers.arxiv_2210_08614`)
@@ -9,7 +11,7 @@
 
 - **Title**: *Prime Counting Function Identity* (source TeX title: *Prime Counting Function identity*)
 - **Author(s)**: Suyash Garg
-- **Source**: [https://arxiv.org/abs/2210.08614](https://arxiv.org/abs/2210.08614) (`arXiv:2210.08614`, publication date `2022-10-16` per `SOURCE_LICENSE.txt`; no separate version suffix `vN` is recorded in the offline staged bundle)
+- **Source**: [https://arxiv.org/abs/2210.08614](https://arxiv.org/abs/2210.08614) (`arXiv:2210.08614v1`, publication date `2022-10-16` per `SOURCE_LICENSE.txt`; no separate version suffix `vN` is recorded in the offline staged bundle)
 - **Copyright**: Copyright © 2022 Suyash Garg (retained by the original author under CC BY 4.0)
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).

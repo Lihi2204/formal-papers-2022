@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gustaaf B. Jacobs, Hareshram Natarajan,
 Pavel Popov, and David A. Kopriva, "Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
-Method", arXiv:2212.11407 (v1), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
+Method", arXiv:2212.11407 (v2), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Papers.arxiv_2212_11407.FirstOrderModifiedEq
 This module formalizes in Lean with standard Lean axioms the Sections 3.2, 3.3.3, and 4 nodal
 conditioning, general-to-first-order equivalence, and joint sine-benchmark results from Gustaaf B.
 Jacobs, Hareshram Natarajan, Pavel Popov, and David A. Kopriva, *Analysis of an Explicit,
-High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v1`).
+High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v2`).
 
 ## Main declarations
 
@@ -41,9 +41,9 @@ High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v1`).
 
 ## Source correspondence
 
-- `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v1`, Sec. 3.3.3,
+- `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v2`, Sec. 3.3.3,
   lines 700–703): normal matrix structure and advected Vandermonde conditioning.
-- `numericaltests.tex` (`arXiv:2212.11407v1`, Sec. 4, lines 8–18):
+- `numericaltests.tex` (`arXiv:2212.11407v2`, Sec. 4, lines 8–18):
   $P = 1$ Chebyshev upwind weight $\omega = 68.28$ at $\mathrm{cfl} = 1 / 10$ and sine benchmark.
 
 ## Formalization Notes

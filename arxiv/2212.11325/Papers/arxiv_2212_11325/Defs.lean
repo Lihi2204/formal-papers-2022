@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentino Smaldore, "Bent functions and
-   strongly regular graphs", arXiv:2212.11325 (v1), https://arxiv.org/abs/2212.11325v1. Original
+   strongly regular graphs", arXiv:2212.11325 (v2), https://arxiv.org/abs/2212.11325v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Cayley
 # Boolean Functions, Bent Nonlinearity, and Cayley Graph Carriers
 
 This module formalizes the foundational definitions and basic algebraic identities from Sections 2
-and 3 of Valentino Smaldore, *Bent functions and strongly regular graphs* (`arXiv:2212.11325v1`),
+and 3 of Valentino Smaldore, *Bent functions and strongly regular graphs* (`arXiv:2212.11325v2`),
 connecting them directly to the canonical `Mathlib` and `PaperLib` carriers for Hamming
 distance, Walsh transforms, bent Boolean functions, and additive Cayley graphs.
 

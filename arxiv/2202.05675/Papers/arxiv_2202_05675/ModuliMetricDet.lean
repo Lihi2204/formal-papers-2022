@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.Reindex
 This module formalizes the determinant formula, singularity structure, flat-segment block
 decoupling, and exponential spacing coordinates for the collective-coordinate moduli-space metric
 from Section II.E of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v1`):
+*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v2`):
 
 * **Exact general determinant formula for all `N ≥ 1` (`moduliMetricMatrix_det`)**:
   exact closed-form determinant of `g^{XX}` in slope (`moduliMetricMatrix_det_slope`) and
@@ -47,12 +47,12 @@ from Section II.E of Filip Blaschke and Ondřej Nicolas Karpíšek,
 
 ## Source correspondence
 
-* `master2.tex` (`arXiv:2202.05675v1`), Section II.E,
+* `master2.tex` (`arXiv:2202.05675v2`), Section II.E,
   Eqs. (39) and (40) (lines 420–429).
 
 ## Formalization Notes
 
-* In `master2.tex` (`arXiv:2202.05675v1`), Section II.E, Eq. (40)
+* In `master2.tex` (`arXiv:2202.05675v2`), Section II.E, Eq. (40)
   (lines 427–429) displays the determinant formula with $(\Delta\phi_a)^4$ inside the product over
   $a = 0, \dots, N - 1$ (and with out-of-range $\Delta x_N, \Delta\phi_N$ in the $a = N - 1$
   factor), and concludes that the determinant vanishes whenever *any* $\Delta\phi_a = 0$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 
 This module formalizes the general feature-space construction and hom-space factorization from
 Section 7.1 (Eq. (38)) of Edward Pearce-Crump, *"Brauer's Group Equivariant Neural Networks"*
-(`arXiv:2212.08630v1`), together with generic lifting lemmas for feature diagram homomorphisms
+(`arXiv:2212.08630v2`), together with generic lifting lemmas for feature diagram homomorphisms
 and matrices.
 
 ## Main declarations
@@ -43,7 +43,7 @@ and matrices.
 
 ## Source correspondence
 
-* Section 7.1 (Eq. (38)) of `arXiv:2212.08630v1`: `featureTensorRep`,
+* Section 7.1 (Eq. (38)) of `arXiv:2212.08630v2`: `featureTensorRep`,
   `featureTensorStdBasis`, `toFeatureTensorMatrix`, `featureMatrixUnit`,
   `intertwiningMapTprodTrivialEquiv`, `intertwiningMapFeatureEquiv`,
   `intertwiningMapFeatureTensorEquiv`.

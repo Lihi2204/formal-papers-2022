@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalizes the non-Hamiltonian portion of Section 2.3
 (`\eqref{momap-wcifs}`--`\eqref{PV-sys-Bdyn}`, lines 537–611) of Holm–Hu–Street
-(`arXiv:2202.04446v1`): the sign discrepancy between `\eqref{var-derivs}`
+(`arXiv:2202.04446v2`): the sign discrepancy between `\eqref{var-derivs}`
 (`SatisfiesComVariations`) and `\eqref{PV-sys-Bdyn}`, separation of the fluid and wave momentum
 `1`-forms (`\eqref{eq:momap-dyn wcifs}`), TPV `2`-form decomposition (`\eqref{Q-PV-def}`),
 `2`-form dynamics (`\eqref{QFW-dyn}`), decoupling under constant buoyancy (line 577), the full
@@ -54,7 +54,7 @@ Hamiltonian block-diagonal Poisson formulation and Casimir functions (Theorems 3
 ## Source correspondence
 
 * Section 2.3 (`\eqref{momap-wcifs}`--`\eqref{PV-sys-Bdyn}`, lines 537–611) of
-  `main.tex` (`arXiv:2202.04446v1`).
+  `main.tex` (`arXiv:2202.04446v2`).
 -/
 
 public section

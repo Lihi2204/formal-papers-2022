@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,8 +17,8 @@ public import Papers.arxiv_2203_09871.ObserverDynamics
 # Generator Characterization, Admissible Output `Q`, and Weak PDE Equation of the Observer
 
 Second half of the operator-theoretic analysis of `generalObserverController`
-(`\eqref{eq:maincontroller}`, Theorem 3.2 and Lemma 3.3) of Paunonen and Humaloja (2022),
-*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v1`):
+(Eq. (4), `Theorem 3.2` and `Lemma 3.4`) of Paunonen and Humaloja (2022),
+*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v2`):
 
 - Complete characterization of $D(\mathcal{G}_1) \subseteq Z_0 \oplus_2 D(C_\Lambda)$, weak
   generator formula, and exact resolvent output identity (`generalObserver_generator_spec`,
@@ -29,7 +29,7 @@ Second half of the operator-theoretic analysis of `generalObserverController`
   and unconditional proof of the weak PDE observer integral equation (`generalObserver_mild_weak`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -703,8 +703,8 @@ def generalObserverAdmissibleQ :
           (stab.transferFunPL 0 - sys.feedthrough)
             (ctrl.outputOp (z : GeneralObserverSpace Z0 X)) := by
       have h0 := hPL0 h0_res
-      dsimp only [ctrl, generalObserverController_outputOp,
-        generalObserverOutputOp_apply] at h0 ⊢
+      dsimp only [ctrl] at h0 ⊢
+      simp only [generalObserverController_outputOp, generalObserverOutputOp_apply] at h0 ⊢
       simp only [zero_smul, zero_sub, sub_apply] at h0 ⊢
       rw [eq_sub_of_add_eq h0, add_sub_assoc]
     have hnorm_C : ‖sys.obsLambda ⟨(WithLp.ofLp (z : GeneralObserverSpace Z0 X)).2, hx⟩‖ ≤
@@ -826,7 +826,8 @@ def generalObserverAdmissibleQ :
         ⟨ctrl.semigroup.realOperator t (z0 : _), ctrl.domain_invariant t z0⟩
       have h0 := hPL_t h0_res
       rw [ctrl.generator_realOperator_comm t z0] at h0
-      dsimp only [ctrl, generalObserverController_outputOp, generalObserverOutputOp_apply] at h0 ⊢
+      dsimp only [ctrl] at h0 ⊢
+      simp only [generalObserverController_outputOp, generalObserverOutputOp_apply] at h0 ⊢
       simp only [zero_smul, zero_sub, sub_apply] at h0 ⊢
       rw [eq_sub_of_add_eq h0, add_sub_assoc]
     have hm : (∫ t in Ioc 0 1,
@@ -859,7 +860,8 @@ def generalObserverAdmissibleQ :
                 yhat t -
                   sys.feedthrough (ctrl.outputOp (ctrl.semigroup.realOperator t (z0 : _))) := by
             rw [hsub, hy_v]
-            dsimp only [ctrl, generalObserverController_semigroup,
+            dsimp only [ctrl]
+            simp only [generalObserverController_semigroup,
               generalObserverController_outputOp, generalObserverOutputOp_apply]
             rw [hzt]; abel
           change ‖ctrl.outputOp (ctrl.semigroup.realOperator t (z0 : _))‖ ^ 2 +
@@ -887,8 +889,8 @@ theorem generalObserverAdmissibleQ_obsOp_apply
     (z : (generalObserverController stab G1 G2 K1 K2).generator.domain) :
     (generalObserverAdmissibleQ stab G1 G2 K1 K2).obsOp z =
       generalObserverQOp sys K1 K2 ⟨(z : GeneralObserverSpace Z0 X),
-        generalObserver_generator_domain_le_Q stab G1 G2 K1 K2 z.2⟩ :=
-  rfl
+        generalObserver_generator_domain_le_Q stab G1 G2 K1 K2 z.2⟩ := by
+  unfold generalObserverAdmissibleQ; rfl
 
 /-- Inclusion `generalObserverQOp ≤ generalObserverAdmissibleQ.obsLambda`: on $Z_0 \oplus_2
 D(C_\Lambda)$, the $\Lambda$-extension of `generalObserverAdmissibleQ` agrees with
@@ -1244,8 +1246,8 @@ theorem generalObserverController_mildState_eq_volterra
         change ⟪(WithLp.ofLp (zm s)).2 - (-stab.L (E s)), (phi : X)⟫_ℂ = _ at hw_phi
         rw [sub_neg_eq_add, inner_add_left] at hw_phi
         rw [map_sub, inner_sub_left]
-        dsimp only [RegularLinearSystem.generator_def, ctrl, generalObserverController_outputOp,
-          generalObserverOutputOp_apply] at hw_phi ⊢
+        dsimp only [RegularLinearSystem.generator_def, ctrl] at hw_phi ⊢
+        simp only [generalObserverController_outputOp, generalObserverOutputOp_apply] at hw_phi ⊢
         linear_combination hw_phi
     -- Verify `Zv` also satisfies `hsol_E`:
     have hZv_eq : EqOn Zv (observerVolterraMap stab G1 G2 K1 K2 0 E) (Ici 0) := by
@@ -1421,7 +1423,7 @@ theorem generalObserverController_mildState_eq_volterra
     hzero_case ht]
   exact hvol_sum ht
 
-/-- **Weak PDE Observer Equation (`\eqref{eq:maincontroller}`, Theorem 3.2)**: every mild controller
+/-- **Weak PDE Observer Equation (Eq. (4), `Theorem 3.2`)**: every mild controller
 trajectory $z = (z_1, \hat{x})$ of `generalObserverController` satisfies the weak PDE integral
 equation against all $\phi \in D(A^*)$, together with a.e. membership $\hat{x}(t) \in D(C_\Lambda)$
 and $L^2_{\mathrm{loc}}$ observer output $\hat{y} = C_\Lambda \hat{x} + D u$. -/

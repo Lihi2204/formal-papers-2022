@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2207.04413v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, variational theory, Hessian rank and slice reductions, analytic continuation results, and symmetry properties from the preprint *A numerical analysis of planar central and balanced configurations in the $(n+1)$-body problem with a small mass* (`AlgorithmNmasZeroFinal.tex`).
 
 ## Formalization Notes

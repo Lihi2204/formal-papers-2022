@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2212.11949"
-  description: "Lean 4 formalization of \"On a new class of 2-orthogonal polynomials, II : The integral representations\" (arXiv:2212.11949v1)."
+  description: "Lean 4 formalization of \"On a new class of 2-orthogonal polynomials, II : The integral representations\" (arXiv:2212.11949v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
     authors:
       - "Khalfa Douak"
       - "Pascal Maroni"
-    id: "https://arxiv.org/abs/2212.11949v1"
+    id: "https://arxiv.org/abs/2212.11949v2"
     type: "article"
     relationship: "formalizes"
     license: "CC0-1.0"
     license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2212.11949v1"
+    url: "https://arxiv.org/abs/2212.11949v2"
     source_category: "arxiv"
-    arxiv: "2212.11949v1"
+    arxiv: "2212.11949"
+    arxiv_version: "v2"
     venue: "arXiv math.CA (2022)"
 
 related_formalizations:
@@ -41,9 +42,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hugo Melchers, Daan Crommelin, Barry Koren,
    Vlado Menkovski, Benjamin Sanderse, "Comparison of neural closure models for discretised
-   PDEs", arXiv:2210.14675 (v1), https://arxiv.org/abs/2210.14675, DOI:
+   PDEs", arXiv:2210.14675 (v2), https://arxiv.org/abs/2210.14675, DOI:
    https://doi.org/10.1016/j.camwa.2023.04.030. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2210_14675.DiscretisedPDEs
 
 This module formalizes the convolutional neural network closure architectures from Section 4 and
 Appendix B.1 of Melchers, Crommelin, Koren, Menkovski, and Sanderse, *Comparison of neural closure
-models for discretised PDEs* (`arXiv:2210.14675v1`), under standard Lean axioms:
+models for discretised PDEs* (`arXiv:2210.14675v2`), under standard Lean axioms:
 
 1. **Quadratic feature lift and periodic 1D convolutional evaluation**: the non-trainable first
    layer $\mathbf{u} \mapsto [(\mathbf{u}_i)_i, (\mathbf{u}_i^2)_i]$ lifting a scalar periodic grid

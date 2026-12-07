@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack Noonan, Anatoly Zhigljavsky,
    "Improving exploration strategies in large dimensions and rate of convergence of global
-   random search algorithms", arXiv:2208.11542 (v1), https://arxiv.org/abs/2208.11542. Original
+   random search algorithms", arXiv:2208.11542 (v2), https://arxiv.org/abs/2208.11542. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes the moment and cumulant structure of the squared Euclidea
 limit bound for `ballCubeProb d δ U r`, and defines the standardized cumulants, partition sets,
 Chebyshev–Hermite terms, and partial sums of Petrov's Edgeworth expansion for Noonan and
 Zhigljavsky, *Improving exploration strategies in large dimensions and rate of convergence of
-global random search algorithms*, `arXiv:2208.11542v1`, under standard Lean axioms.
+global random search algorithms*, `arXiv:2208.11542v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ global random search algorithms*, `arXiv:2208.11542v1`, under standard Lean axio
 
 ## Source correspondence
 
-Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`),
+Corresponds to `global_random_search.tex` (`arXiv:2208.11542v2`),
 Section 5 (`\label{Petrov_section}`, lines 1135–1226), Equations `(5.1)–(5.8)`:
 `Eq. (5.1)` (`\label{eq:prob_u}`), `Eq. (5.2)` (`\label{Beta_density}`),
 `Eq. (5.3)` (`\label{1eq:inters1c}`), `Eq. (5.4)` (`\label{1eq:inters1c2}`),
@@ -53,7 +53,7 @@ Section 5 (`\label{Petrov_section}`, lines 1135–1226), Equations `(5.1)–(5.8
 
 ## Formalization notes
 
-In `arXiv:2208.11542v1`, Section 5, `Eq. (5.5)` (`\label{1eq:inters1c3}`, lines 1160–1163) writes
+In `arXiv:2208.11542v2`, Section 5, `Eq. (5.5)` (`\label{1eq:inters1c3}`, lines 1160–1163) writes
 the prefactor of `μ_u^{(3)}` as `4 δ^4 / 15`, whereas the exact prefactor (used consistently in
 `Eq. (5.6)`, `\label{third_central}`, lines 1186–1189) is `δ^4 / 15`; see
 `counterexample_coordCentralMoment_three_paper_formula`, `coordCentralMoment_three_eq`, and

@@ -17,7 +17,7 @@ public import Papers.arxiv_2209_14579.OrthogonalACI.ZeroFieldOfValues
 # Ideal Arnoldi Problem and Optimality of Orthogonal $\mathrm{ACI}(1)$ Limits
 
 Formalization of the $s = 1$ ideal Arnoldi minimax characterization (`lines 988–1013` of
-`arXiv:2209.14579v1`, Section 4.3 ):
+`arXiv:2209.14579v1`, Section 4.3):
 
 - For every matrix $A \in \mathbb{R}^{n \times n}$,
   $\min_{\alpha \in \mathbb{R}} \|A - \alpha I\| =
@@ -43,7 +43,7 @@ All proofs run under standard Lean axioms.
 ## Source correspondence
 
 - `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 4.3
-  (, lines 988–1013):
+  (lines 988–1013):
   - Minimax identity (`lines 992–994`): `idealArnoldi_one_eq_sup_rayleigh`.
   - Positive-real-part attainment (`lines 1002–1008`): `orth_pos_limit_attains_idealArnoldi`.
   - Zero-in-field-of-values attainment (`line 1010`):
@@ -394,6 +394,9 @@ theorem orth_pos_limit_attains_idealArnoldi {m : ℕ} (hm : 0 < m) (c s : Fin m 
         Module.End ℝ (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖) =
       ‖((A - c ⟨0, hm⟩ • 1).toEuclideanLin :
         Module.End ℝ (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖ ∧
+    ‖((A - c ⟨0, hm⟩ • 1).toEuclideanLin :
+      Module.End ℝ (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖ =
+      ‖A.toEuclideanLin v_star - c ⟨0, hm⟩ • v_star‖ ∧
     ‖A.toEuclideanLin v_star - c ⟨0, hm⟩ • v_star‖ = Real.sqrt (1 - c ⟨0, hm⟩ ^ 2) := by
   have : NeZero m := ⟨hm.ne'⟩
   let A := orthBlockDiag c s hasNegOne hasOne
@@ -519,7 +522,19 @@ theorem orth_pos_limit_attains_idealArnoldi {m : ℕ} (hm : 0 < m) (c s : Fin m 
         Module.End ℝ
           (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖) :=
     ⟨0, fun _ ⟨α, h⟩ ↦ h ▸ norm_nonneg _⟩
-  exact ⟨le_antisymm (ciInf_le hb (c ⟨0, hm⟩)) (hop_le.trans hle_inf), hres_star⟩
+  have hle_c0 : Real.sqrt (1 - c ⟨0, hm⟩ ^ 2) ≤
+      ‖((A - c ⟨0, hm⟩ • 1).toEuclideanLin :
+        Module.End ℝ
+          (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖ :=
+    hle_inf.trans (ciInf_le hb (c ⟨0, hm⟩))
+  have hop_eq_sqrt :
+      ‖((A - c ⟨0, hm⟩ • 1).toEuclideanLin :
+        Module.End ℝ
+          (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖ =
+        Real.sqrt (1 - c ⟨0, hm⟩ ^ 2) :=
+    le_antisymm hop_le hle_c0
+  exact ⟨le_antisymm (ciInf_le hb (c ⟨0, hm⟩)) (hop_le.trans hle_inf),
+    hop_eq_sqrt.trans hres_star.symm, hres_star⟩
 
 /-- Ideal Arnoldi optimality when $0 \in F(A)$ (`line 1010`):
 any limit vector $v_* \in \Sigma_*^A$ satisfies $v_*^T A v_* = 0$ and attains
@@ -540,11 +555,15 @@ theorem orth_zero_fieldOfValues_limit_attains_idealArnoldi {m : ℕ} (hm : 0 < m
         (∃ j : Fin m, orthBlockVec v₀ j ≠ 0 ∧ 0 ≤ c j))))
     (hv_star : v_star ∈ aciLimitSet (orthBlockDiag c s hasNegOne hasOne) 1 v₀) :
     let A := orthBlockDiag c s hasNegOne hasOne
+    ⟪v_star, A.toEuclideanLin v_star⟫_ℝ = 0 ∧
     (⨅ α : ℝ,
       ‖((A - α • 1).toEuclideanLin :
         Module.End ℝ (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖) =
       ‖(A.toEuclideanLin :
         Module.End ℝ (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖ ∧
+    ‖(A.toEuclideanLin :
+      Module.End ℝ (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖ =
+      ‖A.toEuclideanLin v_star‖ ∧
     ‖A.toEuclideanLin v_star‖ = 1 := by
   let A := orthBlockDiag c s hasNegOne hasOne
   have hA := orthBlockDiag_mem_orthogonalGroup c s hasNegOne hasOne hc_unit
@@ -609,7 +628,12 @@ theorem orth_zero_fieldOfValues_limit_attains_idealArnoldi {m : ℕ} (hm : 0 < m
         Module.End ℝ
           (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap := by
     ext x i; simp
-  exact ⟨le_antisymm (by rw [← hA0]; exact ciInf_le hb 0) (hop_le.trans hle_inf), hAv_norm⟩
+  have hop_eq_one : ‖(A.toEuclideanLin :
+      Module.End ℝ
+        (EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne))).toContinuousLinearMap‖ = 1 :=
+    le_antisymm hop_le (hle_inf.trans (by rw [← hA0]; exact ciInf_le hb 0))
+  exact ⟨hinner0, le_antisymm (by rw [← hA0]; exact ciInf_le hb 0) (hop_le.trans hle_inf),
+    hop_eq_one.trans hAv_norm.symm, hAv_norm⟩
 
 end IdealArnoldi
 

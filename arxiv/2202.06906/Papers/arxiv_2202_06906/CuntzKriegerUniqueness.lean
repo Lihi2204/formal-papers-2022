@@ -21,7 +21,7 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 # Section 5 (Part 3): Dense Embedding into $\mathcal{O}_{G, \Lambda}$ and Cuntz-Krieger Uniqueness
 
 This module formalizes the remaining results of Section 5 of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`, `main.tex:511-555`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`, `main.tex:511-555`):
 
 * **Part 1 (Left Regular $*$-Representation and Corollary 5.6, `main.tex:511-515`)**:
   - `RegularHilbertSpace S := lp (fun _ : EPGroupoid S ↦ ℂ) 2`: the Hilbert space

@@ -1,5 +1,7 @@
 # Formalization of Cariñena & Fernández-Núñez (`arXiv:2211.14264v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of José F. Cariñena and José Fernández-Núñez, *"Some Applications of Affine in Velocities Lagrangians in Two-dimensional Systems"*, `arXiv:2211.14264v1` (`math-ph`), covering Sections 2–6 of the compiled manuscript (`main.tex`, lines 1–1132).
 
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

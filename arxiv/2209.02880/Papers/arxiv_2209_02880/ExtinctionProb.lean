@@ -12,9 +12,9 @@ module
 -/
 
 public import PaperLib.Probability.BranchingProcess.Extinction
-public import Mathlib.Analysis.Complex.AbelLimit
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
+import Mathlib.Analysis.Complex.AbelLimit
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -29,37 +29,39 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Large-Population Extinction Probability in the Stochastic SARV Model (`arXiv:2209.02880`)
 
 Formalization of Section 4.3 (*Extinction Probability in a Large Population*) and the numerical
-extinction-probability evaluation in Section 5.4 of Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen, and
-Jann-Long Chern, *"Data Forecasts of the Epidemic COVID-19 by Deterministic and Stochastic
-Time-Dependent Models"* (`arXiv:2209.02880v1`, CC BY 4.0), proved under standard Lean axioms.
+extinction-probability evaluation in Sections 5.3 and 5.5 of Bo-Sheng Chen, Zong-Ying Wu,
+Yen-Jia Chen, and Jann-Long Chern, *"Data Forecasts of the Epidemic COVID-19 by Deterministic and
+Stochastic Time-Dependent Models"* (`arXiv:2209.02880v1`, CC BY 4.0), proved under standard Lean
+axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02880».sarvR0` — basic reproduction number
+- `Papers.arxiv_2209_02880.sarvR0` — basic reproduction number
   `R_0^{\mathrm{SARV}} = \lambda (1 - \theta) / \alpha`.
-- `Papers.«arxiv-2209.02880».sarvOffspringPMF` & `Papers.«arxiv-2209.02880».sarvOffspringMeasure` —
+- `Papers.arxiv_2209_02880.sarvOffspringPMF` & `Papers.arxiv_2209_02880.sarvOffspringMeasure` —
   Poisson-exponential geometric offspring distribution `X` (`main.tex:501`) and its derivation
   `integral_exp_poisson_pmf_eq_sarvOffspringPMF`.
-- `Papers.«arxiv-2209.02880».tendsto_sarvForceOfInfection_atTop` — large-population limit
+- `Papers.arxiv_2209_02880.tendsto_sarvForceOfInfection_atTop` — large-population limit
   `\lambda T (N - a)(1 - \theta) / N \to \lambda T (1 - \theta)` as `N \to \infty` (`main.tex:501`).
-- `Papers.«arxiv-2209.02880».sarvOffspringPGF` &
-  `Papers.«arxiv-2209.02880».integral_exp_offspringPGF` — offspring PGF `G(u)` and Laplace
+- `Papers.arxiv_2209_02880.sarvOffspringPGF` &
+  `Papers.arxiv_2209_02880.integral_exp_offspringPGF` — offspring PGF `G(u)` and Laplace
   formula.
-- `Papers.«arxiv-2209.02880».sarvOffspringPGF_fixedPoint_iff` &
-  `Papers.«arxiv-2209.02880».isLeast_sarvOffspringPGF_fixedPoint` — characterization of the
+- `Papers.arxiv_2209_02880.sarvOffspringPGF_fixedPoint_iff` &
+  `Papers.arxiv_2209_02880.isLeast_sarvOffspringPGF_fixedPoint` — characterization of the
   smallest fixed point of `G(u)` on `[0, 1]` as `\min(1, 1 / R_0^{\mathrm{SARV}})`.
-- `Papers.«arxiv-2209.02880».gwExtinctionProb_sarvOffspringMeasure` &
-  `Papers.«arxiv-2209.02880».sarvExtinctionProb_eq_gwExtinctionProb` — equivalence with
+- `Papers.arxiv_2209_02880.gwExtinctionProb_sarvOffspringMeasure` &
+  `Papers.arxiv_2209_02880.sarvExtinctionProb_eq_gwExtinctionProb` — equivalence with
   `ProbabilityTheory.gwExtinctionProb`.
-- `Papers.«arxiv-2209.02880».sarvOmegaGen`, `Papers.«arxiv-2209.02880».sarvOmegaInfty`,
-  `Papers.«arxiv-2209.02880».tendsto_sarvOmegaGen_atTop`, &
-  `Papers.«arxiv-2209.02880».tendsto_sarvOmegaInfty_nhdsWithin_lt` — generation-`g` PGF
+- `Papers.arxiv_2209_02880.sarvOmegaGen`, `Papers.arxiv_2209_02880.sarvOmegaInfty`,
+  `Papers.arxiv_2209_02880.tendsto_sarvOmegaGen_atTop`, &
+  `Papers.arxiv_2209_02880.tendsto_sarvOmegaInfty_nhdsWithin_lt` — generation-`g` PGF
   `\Omega_g(z)`, pointwise limit `\Omega_\infty(z)`, and radial limit as `z \to 1^-`.
 
 ## Source correspondence
 
 - Section 4 (`R_0^{\mathrm{SARV}}`), Section 4.3 (*Extinction Probability in a Large Population*),
-  and Section 5.4 (`\label{dis}`, `R_0^{\mathrm{SARV}}` and extinction probability `u`).
+  Section 5.3 (*Distributions With Time-Independent Parameters*: USA parameter values), and
+  Section 5.5 (*Results and Discussions*: `R_0^{\mathrm{SARV}}` and extinction probability `u`).
 -/
 
 public section
@@ -430,15 +432,13 @@ theorem sarvExtinctionProb_eq_gwExtinctionProb {lam alpha theta : ℝ}
   rw [hrec, ProbabilityTheory.min_one_div_eq_gwExtinctionProb_embedded halpha hlt]
 
 /-- Generation-`g` probability generating function
-`\Omega_g(z) = \sum_{r=0}^\infty \omega_g(r) z^r + \omega_{g,\infty} z^\infty`
-(`main.tex:503`). -/
-noncomputable def sarvOmegaGen (ω_gen : ℕ → ℕ → ℝ) (ω_infty_gen : ℕ → ℝ) (g : ℕ) (z : ℝ) : ℝ :=
-  (∑' r : ℕ, ω_gen g r * z ^ r) + ω_infty_gen g * (if z = 1 then 1 else 0)
+`\Omega_g(z) = \sum_{r=0}^\infty \omega_g(r) z^r` (`main.tex:503`). -/
+noncomputable def sarvOmegaGen (ω_gen : ℕ → ℕ → ℝ) (g : ℕ) (z : ℝ) : ℝ :=
+  ∑' r : ℕ, ω_gen g r * z ^ r
 
 /-- Definition unfolding lemma for `sarvOmegaGen`. -/
-theorem sarvOmegaGen_def (ω_gen : ℕ → ℕ → ℝ) (ω_infty_gen : ℕ → ℝ) (g : ℕ) (z : ℝ) :
-    sarvOmegaGen ω_gen ω_infty_gen g z =
-      (∑' r : ℕ, ω_gen g r * z ^ r) + ω_infty_gen g * (if z = 1 then 1 else 0) := by
+theorem sarvOmegaGen_def (ω_gen : ℕ → ℕ → ℝ) (g : ℕ) (z : ℝ) :
+    sarvOmegaGen ω_gen g z = ∑' r : ℕ, ω_gen g r * z ^ r := by
   rw [sarvOmegaGen]
 
 /-- Limit generating function
@@ -447,34 +447,123 @@ where `z^\infty = 1` if `z = 1` and `z^\infty = 0` otherwise. -/
 noncomputable def sarvOmegaInfty (ω : ℕ → ℝ) (ω_infty z : ℝ) : ℝ :=
   (∑' r : ℕ, ω r * z ^ r) + ω_infty * (if z = 1 then 1 else 0)
 
+/-- Definition unfolding lemma for `sarvOmegaInfty`. -/
+theorem sarvOmegaInfty_def (ω : ℕ → ℝ) (ω_infty z : ℝ) :
+    sarvOmegaInfty ω ω_infty z =
+      (∑' r : ℕ, ω r * z ^ r) + ω_infty * (if z = 1 then 1 else 0) := by
+  rw [sarvOmegaInfty]
+
+/-- Fatou-type mass bound for pointwise limits of generation-`g` probability distributions: if
+`\omega_g` sums to `1` for every `g` and converges pointwise to `\omega`, then `\omega` is summable
+with `\sum_{r=0}^\infty \omega_r \le 1` (leaving non-negative escaping mass
+`\omega_\infty = 1 - \sum_{r=0}^\infty \omega_r \ge 0`). -/
+theorem hasSum_omega_of_tendsto {ω_gen : ℕ → ℕ → ℝ} {ω : ℕ → ℝ}
+    (hnonneg : ∀ g r, 0 ≤ ω_gen g r) (hgen_sum : ∀ g, HasSum (ω_gen g) 1)
+    (htend : ∀ r, Tendsto (fun g ↦ ω_gen g r) atTop (nhds (ω r))) :
+    Summable ω ∧ ∑' r : ℕ, ω r ≤ 1 := by
+  have hω_nonneg : ∀ r, 0 ≤ ω r := fun r ↦
+    ge_of_tendsto (htend r) (Filter.Eventually.of_forall fun g ↦ hnonneg g r)
+  have hfin_le : ∀ s : Finset ℕ, ∑ r ∈ s, ω r ≤ 1 := by
+    intro s
+    have hsum_tend : Tendsto (fun g ↦ ∑ r ∈ s, ω_gen g r) atTop (nhds (∑ r ∈ s, ω r)) := by
+      induction s using Finset.induction_on with
+      | empty => simp
+      | @insert a s ha ih =>
+        simpa [Finset.sum_insert ha] using (htend a).add ih
+    refine le_of_tendsto hsum_tend (Filter.Eventually.of_forall fun g ↦ ?_)
+    calc
+      ∑ r ∈ s, ω_gen g r ≤ ∑' r : ℕ, ω_gen g r :=
+        (hgen_sum g).summable.sum_le_tsum s (fun r _ ↦ hnonneg g r)
+      _ = 1 := (hgen_sum g).tsum_eq
+  have hsumm : Summable ω := summable_of_sum_le hω_nonneg hfin_le
+  exact ⟨hsumm, hsumm.tsum_le_of_sum_le hfin_le⟩
+
 /-- Pointwise convergence `\lim_{g \to \infty} \Omega_g(z) = \Omega_\infty(z)` for every
-`z \in [0, 1]` (`main.tex:503`). -/
-theorem tendsto_sarvOmegaGen_atTop {ω_gen : ℕ → ℕ → ℝ} {ω_infty_gen : ℕ → ℝ}
+`z \in [0, 1]` (`main.tex:503`), without assuming monotonicity or domination by `\omega`. -/
+theorem tendsto_sarvOmegaGen_atTop {ω_gen : ℕ → ℕ → ℝ}
     {ω : ℕ → ℝ} {ω_infty : ℝ}
-    (hnonneg : ∀ g r, 0 ≤ ω_gen g r) (hle : ∀ g r, ω_gen g r ≤ ω r)
+    (hnonneg : ∀ g r, 0 ≤ ω_gen g r) (hgen_sum : ∀ g, HasSum (ω_gen g) 1)
     (htend : ∀ r, Tendsto (fun g ↦ ω_gen g r) atTop (nhds (ω r)))
-    (hsum : HasSum ω (1 - ω_infty)) (hinfty : ∀ g, ω_infty_gen g = 1 - ∑' r : ℕ, ω_gen g r)
+    (hsum : HasSum ω (1 - ω_infty))
     {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
-    Tendsto (fun g ↦ sarvOmegaGen ω_gen ω_infty_gen g z) atTop
+    Tendsto (fun g ↦ sarvOmegaGen ω_gen g z) atTop
       (nhds (sarvOmegaInfty ω ω_infty z)) := by
-  have hseries : ∀ {w : ℝ}, w ∈ Icc (0 : ℝ) 1 →
-      Tendsto (fun g ↦ ∑' r : ℕ, ω_gen g r * w ^ r) atTop (nhds (∑' r : ℕ, ω r * w ^ r)) := by
-    intro w hw
-    refine tendsto_tsum_of_dominated_convergence hsum.summable
-      (fun r ↦ (htend r).mul_const (w ^ r)) (Filter.Eventually.of_forall fun g r ↦ ?_)
-    have hw_pow0 : 0 ≤ w ^ r := pow_nonneg hw.1 r
-    rw [Real.norm_of_nonneg (mul_nonneg (hnonneg g r) hw_pow0)]
-    exact mul_le_of_le_one_right (le_trans (hnonneg g r) (hle g r))
-      (pow_le_one₀ hw.1 hw.2) |>.trans'
-      (mul_le_mul_of_nonneg_right (hle g r) hw_pow0)
-  have hsum_one : Tendsto (fun g ↦ ∑' r : ℕ, ω_gen g r) atTop (nhds (1 - ω_infty)) := by
-    simpa [one_pow, mul_one, hsum.tsum_eq] using hseries (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1)
-  have hlim_infty : Tendsto ω_infty_gen atTop (nhds ω_infty) := by
-    have hsub : Tendsto (fun g ↦ (1 : ℝ) - ∑' r : ℕ, ω_gen g r) atTop
-        (nhds ((1 : ℝ) - (1 - ω_infty))) := tendsto_const_nhds.sub hsum_one
-    rw [funext hinfty]
-    simpa [sub_sub_cancel] using hsub
-  exact (hseries hz).add (hlim_infty.mul_const _)
+  rcases eq_or_lt_of_le hz.2 with rfl | hz1
+  · have hconst : (fun g ↦ sarvOmegaGen ω_gen g 1) = fun _ ↦ 1 := by
+      ext g
+      simpa [sarvOmegaGen] using (hgen_sum g).tsum_eq
+    have hone : sarvOmegaInfty ω ω_infty 1 = 1 := by
+      simp only [sarvOmegaInfty, one_pow, mul_one, ↓reduceIte, hsum.tsum_eq]
+      ring
+    rw [hconst, hone]
+    exact tendsto_const_nhds
+  · have hne : z ≠ 1 := ne_of_lt hz1
+    have hin : sarvOmegaInfty ω ω_infty z = ∑' r : ℕ, ω r * z ^ r := by
+      simp [sarvOmegaInfty, hne]
+    rw [hin]
+    refine tendsto_tsum_of_dominated_convergence (summable_geometric_of_lt_one hz.1 hz1)
+      (fun r ↦ (htend r).mul_const (z ^ r)) (Filter.Eventually.of_forall fun g r ↦ ?_)
+    have hz_pow0 : 0 ≤ z ^ r := pow_nonneg hz.1 r
+    have hle1 : ω_gen g r ≤ 1 := by
+      calc
+        ω_gen g r ≤ ∑' k : ℕ, ω_gen g k :=
+          (hgen_sum g).summable.le_tsum r (fun k _ ↦ hnonneg g k)
+        _ = 1 := (hgen_sum g).tsum_eq
+    rw [Real.norm_of_nonneg (mul_nonneg (hnonneg g r) hz_pow0)]
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right hle1 hz_pow0
+
+/-- Unconditional escaping-mass witness for `sarvOmegaGen` and `tendsto_sarvOmegaGen_atTop`
+(`main.tex:503`): `\omega_g(r) = 2^{-(r+2)} + \frac{1}{2}\mathbf{1}_{r=g}` sums to `1` for every
+`g`, strictly exceeds its pointwise limit `\omega_r = 2^{-(r+2)}` at `r = g` (non-dominated),
+and leaves escaping mass `\omega_\infty = 1/2 > 0` as `z \to 1^-`. -/
+theorem sarvOmegaGen_escapingMass_witness :
+    let ω_gen : ℕ → ℕ → ℝ :=
+      fun g r ↦ (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ (r + 1) + if r = g then (1 / 2 : ℝ) else 0
+    let ω : ℕ → ℝ := fun r ↦ (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ (r + 1)
+    let ω_infty : ℝ := 1 / 2
+    (∀ g r, 0 ≤ ω_gen g r) ∧
+    (∀ g, HasSum (ω_gen g) 1) ∧
+    (∀ g, ω g < ω_gen g g) ∧
+    (∀ r, Tendsto (fun g ↦ ω_gen g r) atTop (nhds (ω r))) ∧
+    HasSum ω (1 - ω_infty) ∧
+    (∀ z ∈ Icc (0 : ℝ) 1,
+      Tendsto (fun g ↦ sarvOmegaGen ω_gen g z) atTop (nhds (sarvOmegaInfty ω ω_infty z))) ∧
+    Tendsto (sarvOmegaInfty ω ω_infty) (nhdsWithin 1 (Iio 1)) (nhds (1 - ω_infty)) := by
+  intro ω_gen ω ω_infty
+  have hω_sum : HasSum ω (1 / 2) := by
+    have hgeom := (hasSum_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      (by norm_num : (1 / 2 : ℝ) < 1)).mul_left ((1 / 2 : ℝ) * (1 / 2 : ℝ))
+    have hval : (1 / 2 : ℝ) * (1 / 2 : ℝ) * (1 - 1 / 2 : ℝ)⁻¹ = 1 / 2 := by norm_num
+    have hfun : (fun r : ℕ ↦ (1 / 2 : ℝ) * (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ r) = ω := by
+      ext r; simp only [ω, pow_succ]; ring
+    rwa [hval, hfun] at hgeom
+  have hnonneg : ∀ g r, 0 ≤ ω_gen g r := fun g r ↦ by
+    dsimp only [ω_gen]
+    exact add_nonneg (mul_nonneg (by norm_num) (pow_nonneg (by norm_num) _))
+      (by split_ifs <;> norm_num)
+  have hgen_sum : ∀ g, HasSum (ω_gen g) 1 := fun g ↦ by
+    have hdirac : HasSum (fun r : ℕ ↦ if r = g then (1 / 2 : ℝ) else 0) (1 / 2) :=
+      hasSum_ite_eq g (1 / 2 : ℝ)
+    simpa only [ω_gen, ω, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num] using hω_sum.add hdirac
+  have hlt : ∀ g, ω g < ω_gen g g := fun g ↦ by
+    simp [ω_gen, ω]
+  have htend : ∀ r, Tendsto (fun g ↦ ω_gen g r) atTop (nhds (ω r)) := fun r ↦ by
+    have hev : (fun g ↦ ω_gen g r) =ᶠ[atTop] fun _ ↦ ω r := by
+      filter_upwards [Filter.eventually_gt_atTop r] with g hg
+      have hne : r ≠ g := ne_of_lt hg
+      simp [ω_gen, ω, hne]
+    exact tendsto_const_nhds.congr' hev.symm
+  have hsum : HasSum ω (1 - ω_infty) := by
+    simpa only [ω_infty, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] using hω_sum
+  have hgen_tend : ∀ z ∈ Icc (0 : ℝ) 1,
+      Tendsto (fun g ↦ sarvOmegaGen ω_gen g z) atTop (nhds (sarvOmegaInfty ω ω_infty z)) :=
+    fun z hz ↦ tendsto_sarvOmegaGen_atTop hnonneg hgen_sum htend hsum hz
+  have hrad : Tendsto (sarvOmegaInfty ω ω_infty) (nhdsWithin 1 (Iio 1)) (nhds (1 - ω_infty)) := by
+    simpa only [ω_infty, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] using
+      Real.tendsto_tsum_powerSeries_nhdsWithin_lt hω_sum.tendsto_sum_nat |>.congr' (by
+        filter_upwards [self_mem_nhdsWithin] with z hz
+        simp [sarvOmegaInfty, ne_of_lt hz])
+  exact ⟨hnonneg, hgen_sum, hlt, htend, hsum, hgen_tend, hrad⟩
 
 /-- At `z = 1`, `\Omega_\infty(1) = \sum_{r=0}^\infty \omega_r + \omega_\infty = 1`. -/
 theorem sarvOmegaInfty_one {ω : ℕ → ℝ} {ω_infty : ℝ}

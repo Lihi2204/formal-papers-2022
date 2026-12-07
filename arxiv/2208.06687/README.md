@@ -1,17 +1,19 @@
-# Formalization of *Avoider-Enforcer Game is NP-hard* (`arXiv:2208.06687v1`)
+# Formalization of *Avoider-Enforcer Game is NP-hard* (`arXiv:2208.06687v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-During the formalization of Tillmann Miltzow and Miloš Stojaković, *"Avoider-Enforcer Game is NP-hard"* (`arXiv:2208.06687v1`, `main.tex`), we identified a repairable subset-inclusion direction slip in Section 2 together with two minor typographical/notation points. All downstream results in Section 3 (Lemmas 5 and 6, and Theorem 1) hold unconditionally under the repaired dominance definitions.
+During the formalization of Tillmann Miltzow and Miloš Stojaković, *"Avoider-Enforcer Game is NP-hard"* (`arXiv:2208.06687v2`, `main.tex`), we identified a repairable subset-inclusion direction slip in Section 2 together with two minor typographical/notation points. All downstream results in Section 3 (Lemmas 5 and 6, and Theorem 1) hold unconditionally under the repaired dominance definitions.
 
-### 1. Hypergraph dominance direction in Lemma 3 (`main.tex:166–177`, `arXiv:2208.06687v1`)
+### 1. Hypergraph dominance direction in Lemma 3 (`main.tex:166–177`, `arXiv:2208.06687v2`)
 
 - **Compiled statement**: Lines 166–169 define $(X, \mathcal{F}) \prec (X, \mathcal{G})$ by requiring that for every losing pair $(f, i_f) \in \mathcal{F}$ there exists $(g, i_g) \in \mathcal{G}$ with $g \subseteq f$ and $i_g \le i_f$. Lemma 3 (lines 174–177) then asserts that if $(X, \mathcal{F}) \prec (X, \mathcal{G})$ and Avoider has a winning strategy for $(X, \mathcal{G})$, then Avoider also has a winning strategy for $(X, \mathcal{F})$.
 - **Counterexample**: Under the literal inclusion $g \subseteq f$ with $i_g \le i_f$, shrinking a losing set while keeping its cardinality threshold fixed makes the constraint *easier* rather than harder for Avoider to avoid. For `avoiderFirst = true` on $X = \{0, 1\}$, and for `avoiderFirst = false` on $X = \{0, 1, 2\}$, taking $\mathcal{F} = \{(X, 1)\}$ and $\mathcal{G} = \{(\{0\}, 1)\}$ (where every losing pair satisfies $f \subseteq X$ and $1 \le i_f \le |f|$) gives $g \subseteq f$ and $i_g \le i_f$, Avoider has a winning strategy in $(X, \mathcal{G})$, yet Avoider has no winning strategy in $(X, \mathcal{F})$.
   - Formalized disproof (standard Lean axioms only): `Papers.arxiv_2208_06687.counterexample_lem_GraphMonotonicity` (`Papers/arxiv_2208_06687/BoxLemma.lean`).
 - **Formalization**: Requiring $f \subseteq g$ and $i_g \le i_f$ (`Combinatorics.SubsetGameDominates`, formalized in `Papers.arxiv_2208_06687.hypergraphDominanceMonotonicity`), or more generally $i_g + |f \setminus g| \le i_f$ (`Papers.arxiv_2208_06687.GeneralizedSubsetGameDominates` and `Papers.arxiv_2208_06687.avoiderWins_of_generalizedSubsetGameDominates`), makes every losing set of $\mathcal{F}$ imply a losing set of $\mathcal{G}$ and restores Lemma 3. Note that $i_g + |f \setminus g| \le i_f$ simultaneously subsumes both strict Avoider–Enforcer games (where $i_f = |f|$, $i_g = |g|$, and $g \subseteq f$) and Subset Avoider–Enforcer dominance ($f \subseteq g$ and $i_g \le i_f$).
 
-### 2. Vertex dominance condition in Lemma 2 (`main.tex:150–156`, `arXiv:2208.06687v1`)
+### 2. Vertex dominance condition in Lemma 2 (`main.tex:150–156`, `arXiv:2208.06687v2`)
 
 - **Compiled statement**: Line 150 writes: *"We say $L(a) \prec L(b)$, if for every losing tuple $(f, i_f)$ in $L(a)$ there is a losing tuple $(g, i_g)$ such that $g \subseteq f$ and $i_g \le i_f$,"* omitting *"in $L(b)$"* and using the same $g \subseteq f$ direction as lines 166–169.
 - **Counterexample under bijection identification**: If $L(a) \prec L(b)$ is interpreted via the bijection $a \leftrightarrow b$ (lines 170–172) with the reversed subset inclusion $g \setminus \{a, b\} \subseteq f \setminus \{a, b\}$ and $i_g \le i_f$, then Lemma 2 fails even when every pair satisfies $1 \le i_f \le |f|$: on $X = \{0, 1, 2, 3\}$ with $a = 0$, $b = 1$, and $\mathcal{F} = \{(\{0, 2, 3\}, 2), (\{1, 2\}, 2)\}$, Avoider wins after claiming $1$ (and wins the unrestricted Avoider-first game), yet loses after claiming $0$ and has no winning strategy that prefers claiming $0$ over $1$ (in either the one-sided or two-sided restricted game).
@@ -27,14 +29,14 @@ During the formalization of Tillmann Miltzow and Miloš Stojaković, *"Avoider-E
 - **Title**: *Avoider-Enforcer Game is NP-hard*
 - **Author(s)**: Tillmann Miltzow, Miloš Stojaković
 - **Copyright**: Copyright © 2022 Tillmann Miltzow, Miloš Stojaković (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06687 (`arXiv:2208.06687v1`); arXiv cs.CC (2022)
+- **Source**: https://arxiv.org/abs/2208.06687 (`arXiv:2208.06687v2`); arXiv cs.CC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification
 
-This formalization covers all compiled mathematical definitions, lemmas, observations, and the main theorem of `arXiv:2208.06687v1` (`main.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all compiled mathematical definitions, lemmas, observations, and the main theorem of `arXiv:2208.06687v2` (`main.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **General Avoider–Enforcer and Subset Avoider–Enforcer theory** (`PaperLib.Combinatorics.PositionalGame.AvoiderEnforcer` and `PaperLib.Combinatorics.PositionalGame.AvoiderEnforcerMonotonicity`): inductive winning predicates for alternating strict and Subset Avoider–Enforcer games, finite Zermelo determinacy, anti-monotonicity, bijection equivariance, dummy-vertex first-player equivalence, induced subgame equivalence, hypergraph dominance monotonicity, one-step vertex dominance preferences, and precedence-restricted strategy equivalence.
 - **3-SAT to Avoider–Enforcer construction & precedence restriction** (`Papers/arxiv_2208_06687/Construction.lean`): $4n$-vertex variable-box decomposition $\{a_i, x_i, \overline{x_i}, s_i\}$, $6$-element clause losing sets, polynomial-time reduction hypergraphs (`threeSATToAvoiderEnforcer` and `threeSATToAvoiderEnforcerAvoiderFirst`) on canonical `Computability.SetCoverInstance` carriers, Avoider-first vs. Enforcer-first win equivalence, Subset Avoider–Enforcer reformulation, and intra-box precedence restriction (`boxPrec`, `restrictedAvoiderWins_iff_avoiderWins_construction`, `restrictedAvoiderWins_strict_iff_avoiderWins_construction`, corresponding to Lemma 6).

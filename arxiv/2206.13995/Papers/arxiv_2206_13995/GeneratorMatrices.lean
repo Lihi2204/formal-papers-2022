@@ -14,7 +14,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Generator Matrices and Arbitrary-Dimension Hull Scaling
 
 This module formalizes Section 2 of Hao Chen, "New MDS Entanglement-Assisted Quantum Codes from
-MDS Hermitian Self-Orthogonal Codes" (`arXiv:2206.13995v1`):
+MDS Hermitian Self-Orthogonal Codes" (`arXiv:2206.13995v5`):
 
 1. **Systematic generator matrices of self-dual and Hermitian self-orthogonal codes**
    (`proposition_2_1_euclidean`, `proposition_2_1_hermitian`, `proposition_2_2`): if `(I_k, P)` is

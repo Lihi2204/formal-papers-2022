@@ -1,12 +1,14 @@
 # Partial Sums of Generalized Rabotnov Function
 
-Lean 4 formalization of Basem Aref Frasin, *"Partial sums of generalized Rabotnov function"* (`arXiv:2210.14294v1`, October 2022).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Basem Aref Frasin, *"Partial sums of generalized Rabotnov function"* (`arXiv:2210.14294v3`, October 2022).
 
 ## Formalization Notes
 
 ### 1. Typographical substitution of $\mathrm{sech}$ for $\mathrm{csch}$ in Corollary 2.4
 
-- **Source location**: `main.tex` (`arXiv:2210.14294v1`), Section 2 (*Special cases*), Corollary 2.4, line 800.
+- **Source location**: `main.tex` (`arXiv:2210.14294v3`), Section 2 (*Special cases*), Corollary 2.4, line 800.
 - **Note**: Taking $m = 0$, $\gamma = 1$, $\alpha = 1$, and $\beta = 1$ in Theorem 1.4(ii) (Eq. (7)) gives $\mathbb{R}_{1,1,1}(z) = \sqrt{z}\sinh\sqrt{z}$ and $(\mathbb{R}_{1,1,1})_0(z) = z$, so the quotient $(\mathbb{R}_{1,1,1})_0(z) / \mathbb{R}_{1,1,1}(z)$ is
   $$\frac{z}{\sqrt{z}\sinh\sqrt{z}} = \frac{\sqrt{z}}{\sinh\sqrt{z}} = \sqrt{z}\mathrm{csch}\sqrt{z},$$
   yielding $\mathrm{Re}\{\sqrt{z}\mathrm{csch}\sqrt{z}\} \ge \frac{3}{5}$ on $\mathfrak{U} \setminus \{0\}$. In the second displayed inequality of Corollary 2.4 (line 800), the source text prints $\mathrm{sech}$ (`\sec h`) in place of $\mathrm{csch}$:
@@ -21,14 +23,14 @@ Lean 4 formalization of Basem Aref Frasin, *"Partial sums of generalized Rabotno
 - **Title**: *Partial sums of generalized Rabotnov function*
 - **Author(s)**: Basem Aref Frasin
 - **Copyright**: Copyright © 2022 Basem Aref Frasin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.14294 (`arXiv:2210.14294v1`); arXiv math.CV (2022)
+- **Source**: https://arxiv.org/abs/2210.14294 (`arXiv:2210.14294v3`); arXiv math.CV (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, theorems, corollaries, and remarks in Sections 1–2 of `arXiv:2210.14294v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with every declaration placed inside `namespace Papers.arxiv_2210_14294`:
+All definitions, lemmas, theorems, corollaries, and remarks in Sections 1–2 of `arXiv:2210.14294v3` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with every declaration placed inside `namespace Papers.arxiv_2210_14294`:
 
 - **Section 1 (Definitions, Remark 1.1, Lemmas 1.2–1.3)**:
   - Classical Rabotnov function $R_{\alpha,\beta}(z)$, generalized Rabotnov function $R_{\alpha,\beta,\gamma}(z)$, Mittag-Leffler representations via `Complex.mittagLeffler`, and normalized entire function $\mathbb{R}_{\alpha,\beta,\gamma}(z) = z^{\frac{\gamma}{\gamma+\alpha}} \Gamma(\gamma+\alpha) R_{\alpha,\beta,\gamma}(z^{\frac{1}{\gamma+\alpha}}) \in \mathcal{A}$ (`Complex.IsNormalizedAnalytic`).

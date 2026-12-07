@@ -1,5 +1,7 @@
 # Group Divisible Designs with Block Size Five: Direct Constructions (`arXiv:2211.14124`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Anthony D. Forbes, *Group divisible designs with block size five:
 direct constructions* (`arXiv:2211.14124`, submitted 2022-11-25, source TeX header `version 2.1`),
 verifying all 233 direct component-wise cyclic-shift constructions of Theorem 1.1 under standard
@@ -62,7 +64,7 @@ interval partitions, shift-orbit invariants, and certified cyclic GDD validators
 - **Title**: *Group divisible designs with block size five: direct constructions*
 - **Author(s)**: Anthony D. Forbes
 - **Copyright**: Copyright © 2022 Anthony D. Forbes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.14124 (`arXiv:2211.14124`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2211.14124 (`arXiv:2211.14124v3`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

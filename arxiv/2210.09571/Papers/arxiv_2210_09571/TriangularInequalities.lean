@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomohiro Nishiyama, "On Relations Between
-   Tight Bounds for Symmetric $f$-Divergences and Binary Divergences", arXiv:2210.09571 (v1),
+   Tight Bounds for Symmetric $f$-Divergences and Binary Divergences", arXiv:2210.09571 (v2),
    https://arxiv.org/abs/2210.09571. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,21 +20,21 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 Formalizes Section 4.1 (`Inequalities for the triangular discrimination`, lines 301–347) of
 Tomohiro Nishiyama, *On Relations Between Tight Bounds for Symmetric $f$-Divergences and Binary
-Divergences* (`arXiv:2210.09571v1`):
+Divergences* (`arXiv:2210.09571v2`):
 
-* **Squared Hellinger distance & Bhattacharyya coefficient (`\label{ex_1}`, eqs. 305–314)**:
+* **Squared Hellinger distance & Bhattacharyya coefficient (Eqs. (27)–(28), lines 305–314)**:
   - `hellingerGen`, `strictConvexOn_hellingerGen`, `binaryFDivReal_hellingerGen`,
     `binaryFDiv_hellingerGen`, `monotoneOn_deriv_binaryFDivReal_hellingerGen_div`: properties of
     the Hellinger generator `f(t) = (1 / 2) * (√t - 1)^2` and binary Hellinger distance
     `g(t) = 1 - √(1 - t^2)`.
   - `ehellingerSq_ge_one_sub_sqrt_triangularDisc`, `div_one_add_sqrt_one_sub_eq`,
     `half_hellingerSq_ge_one_sub_sqrt_triangularDisc`: sharp lower bound
-    `H^2(P, Q) ≥ 1 - √(1 - Δ(P, Q)) = Δ(P, Q) / (1 + √(1 - Δ(P, Q)))` (eq. 308).
+    `H^2(P, Q) ≥ 1 - √(1 - Δ(P, Q)) = Δ(P, Q) / (1 + √(1 - Δ(P, Q)))` (Eq. (27)).
   - `half_le_one_sub_sqrt_one_sub`, `half_triangularDisc_le_ehellingerSq`: tightness
-    comparison with Le Cam's bound `H^2(P, Q) ≥ (1 / 2) Δ(P, Q)` (eq. 310).
+    comparison with Le Cam's bound `H^2(P, Q) ≥ (1 / 2) Δ(P, Q)`.
   - `triangularDisc_add_hellingerAffinity_sq_le_one`: Bhattacharyya coefficient inequality
-    `Δ(P, Q) + Z(P, Q)^2 ≤ 1` (eq. 312).
-* **Jensen–Shannon divergence in arbitrary base `b > 1` (`\label{ex_2}`, eqs. 317–323)**:
+    `Δ(P, Q) + Z(P, Q)^2 ≤ 1` (Eq. (28)).
+* **Jensen–Shannon divergence in arbitrary base `b > 1` (Eq. (29), lines 317–323)**:
   - `jsGenBase`, `binaryEntropyBase`, `strictConvexOn_jsGenBase`, `symmFDiv_jsGenBase`,
     `binaryFDivReal_jsGenBase`, `binaryFDiv_jsGenBase`,
     `monotoneOn_deriv_binaryFDivReal_jsGenBase_div`: properties of the base-`b` Jensen–Shannon

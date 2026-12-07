@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yang Liu and Robert J. B. Goudie, "A General Framework for Cutting Feedback within Modularised
-Bayesian Inference", arXiv:2211.03274 (v1), https://arxiv.org/abs/2211.03274 (published in J R Stat
+Bayesian Inference", arXiv:2211.03274 (v3), https://arxiv.org/abs/2211.03274 (published in J R Stat
 Soc Series B Stat Methodol (2025) 87(4):1171-1199, https://doi.org/10.1093/jrsssb/qkaf012).
 Original paper copyright (c) 2022-2025 Yang Liu and Robert J. B. Goudie, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes concrete DAG and Markov-density examples from Yang Liu and
 Robert J. B. Goudie, *"A General Framework for Cutting Feedback within Modularised Bayesian
-Inference"* (`arXiv:2211.03274v1`), under standard Lean axioms:
+Inference"* (`arXiv:2211.03274v3`), under standard Lean axioms:
 
 1. **Generic two-module model (Appendix B, Fig. 8)**: `genericTwoModDAG` on `GenericTwoModNode`,
 Rule 1
@@ -82,7 +82,7 @@ Rule 1
 ## Formalization Notes
 
 - **Item 2** (`README.md#formalization-notes`): in Rule 3 (`\label{Ar3}`, Section 2.3.3,
-  line 597 of `arXiv:2211.03274v1`), `cutSubgraph G (ruleOneModule G X X_A)ᶜ` retains edges inside
+  line 597 of `arXiv:2211.03274v3`), `cutSubgraph G (ruleOneModule G X X_A)ᶜ` retains edges inside
   `ruleOneModule G X X_A` into boundary observables $X_A \setminus X_A^\ast$, so the standard
   conditional density under the cut-sub-graph can differ from `modulePosterior`
   (`exists_fin_four_cutSubgraph_condDensity_ne_modulePosterior`, proved on `Fin 4` under strict

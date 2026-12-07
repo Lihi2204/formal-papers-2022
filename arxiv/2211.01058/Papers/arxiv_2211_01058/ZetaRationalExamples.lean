@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes all 23 pure rational, Riemann zeta, logarithm, and rational-shift digamma
 continued-fraction identities from Section 3 of Brier, Naccache, and Yifrach-Stav, *A Note on the
-Ramanujan Machine* (`arXiv:2211.01058v1`), together with the odd-denominator quartic example
+Ramanujan Machine* (`arXiv:2211.01058v2`), together with the odd-denominator quartic example
 `f(v) = v⁴`, `g(v) = 2v + 1` of Section 2 (`thm:pythagoras`) and its sign separation from the
 header expression `ζ(4) + 4ζ(3) - 8`, under standard Lean axioms.
 

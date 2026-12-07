@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2209.05391`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title:** Post-selection-free preparation of high-quality physical qubits
 - **Authors:** Ben Barber, Neil I. Gillespie, J. M. Taylor
-- **Source:** [https://arxiv.org/abs/2209.05391v2](https://arxiv.org/abs/2209.05391v2) (`arXiv:2209.05391v2`), *Quantum* 7, 994 (2023), DOI: [https://doi.org/10.22331/q-2023-05-04-994](https://doi.org/10.22331/q-2023-05-04-994)
+- **Source:** [https://arxiv.org/abs/2209.05391v3](https://arxiv.org/abs/2209.05391v3) (`arXiv:2209.05391v3`), *Quantum* 7, 994 (2023), DOI: [https://doi.org/10.22331/q-2023-05-04-994](https://doi.org/10.22331/q-2023-05-04-994)
 - **Primary compiled TeX:** `purification.tex` (1,112 lines)
 - **Root module:** `Papers/arxiv-2209.05391.lean` (`namespace Papers.arxiv_2209_05391`)
 
@@ -10,7 +12,7 @@
 
 - **Original work:** *Post-selection-free preparation of high-quality physical qubits*, by Ben Barber, Neil I. Gillespie, and J. M. Taylor
 - **Copyright:** Original paper copyright © 2022 the author(s)
-- **Source URL:** [https://arxiv.org/abs/2209.05391v2](https://arxiv.org/abs/2209.05391v2) (`arXiv:2209.05391v2`)
+- **Source URL:** [https://arxiv.org/abs/2209.05391v3](https://arxiv.org/abs/2209.05391v3) (`arXiv:2209.05391v3`)
 - **DOI:** [https://doi.org/10.22331/q-2023-05-04-994](https://doi.org/10.22331/q-2023-05-04-994)
 - **Original license:** Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Warranty disclaimer (§5):** Provided as-is without warranties of any kind; see CC BY 4.0 §5 in [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).

@@ -23,7 +23,7 @@ import Mathlib.Order.ULift
 
 This module formalizes Section 4 (Intuitionistic Logic) of Sophia Knight, Pavel Naumov, Qi Shi,
 and Vigasan Suntharraj, *"Truth Set Algebra: A New Way to Prove Undefinability"*
-(`arXiv:2208.04422v1`), proving via truth-set algebra over finite Kripke posets that each of the
+(`arXiv:2208.04422v2`), proving via truth-set algebra over finite Kripke posets that each of the
 four intuitionistic connectives `→`, `¬`, `∨`, and `∧` is undefinable in terms of the remaining
 three connectives.
 
@@ -54,7 +54,7 @@ three connectives.
 
 ## Source correspondence
 
-All anchors refer to `main.tex` (`arXiv:2208.04422v1`):
+All anchors refer to `main.tex` (`arXiv:2208.04422v2`):
 
 - Section 4 (`\section{Intuitionistic Logic}`, lines 382–420):
   - Definition 5 (, lines 390–397): Kripke models `(W, ≤, π)`

@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 This module formalizes the convex geometry ingredients from Henrik Wilming,
 *"Correlations in typicality and an affirmative solution to the exact catalytic entropy
-conjecture"*, `arXiv:2205.08915v1`, showing that if every point in an open ball of radius `\delta`
+conjecture"*, `arXiv:2205.08915v2`, showing that if every point in an open ball of radius `\delta`
 around `y` has distance at most `\varepsilon < \delta` (in particular `\varepsilon < \delta / 2`)
 to a nonempty closed convex set `S`, then `y \in S`, together with the interior-point corollary in
 real normed spaces and an affine-subspace variant used for trace-preserving quantum states.
@@ -49,7 +49,7 @@ real normed spaces and an affine-subspace variant used for trace-preserving quan
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Lemma 6 (`\label{lemma:convex}`, lines 280–292) ->
   `Papers.arxiv_2205_08915.mem_of_ball_infDist_le_euclidean`,

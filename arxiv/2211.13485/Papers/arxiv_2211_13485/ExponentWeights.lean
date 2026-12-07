@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolay Kaleyski, Kjetil Nesheim,
    Pantelimon Stănică, "An infinite family of 0-APN monomials with two parameters",
-   arXiv:2211.13485 (v1), https://arxiv.org/abs/2211.13485. Original paper copyright (c) 2022
+   arXiv:2211.13485 (v2), https://arxiv.org/abs/2211.13485. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -63,7 +63,7 @@ $e(l, k) = \sum_{j=0}^{l-1} 2^{jk}$ modulo $2^n - 1$, proved under standard Lean
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.13485v1`):
+* `main.tex` (`arXiv:2211.13485v2`):
   * Section 2, `\label{tableMonomials}` (`main.tex:288-312`) — Algebraic degrees of Gold, Kasami,
     Welch, Niho, Inverse, and Dobbertin APN monomials.
   * Section 4 (`main.tex:445-450`), `\label{lemUniqueExpansion}` (`main.tex:453-468`),

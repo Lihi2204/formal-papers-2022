@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v2, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the active-state convergence theorem (`thm:Markov_game_converge
 `Appendix.tex` lines 1562–1576) and unregularized `ε`-in-class Nash equilibrium corollary
 (`cor:MG_relation_unreg` FA generalization, `Appendix.tex` lines 1536–1716) for Algorithm 7
 (`faHetMGONPGIter`) from Pattathil, Zhang, and Ozdaglar, *Symmetric (Optimistic) Natural Policy
-Gradient for Multi-agent Learning with Parameter Convergence* (`arXiv:2210.12812v1`).
+Gradient for Multi-agent Learning with Parameter Convergence* (`arXiv:2210.12812v2`).
 
 ## Main declarations
 

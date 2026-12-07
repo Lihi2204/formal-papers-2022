@@ -17,7 +17,7 @@ public import Papers.arxiv_2209_04664.OptimalityChar
 # Uniqueness of Dual Solutions over the Target Support (Section 3, Theorem 5)
 
 This module formalizes Theorem 5 (`\label{th:5}`) from Section 3 (`\label{sec:prop-an-optim}`)
-of Kramkov and Sîrbu (`arXiv:2209.04664v1`):
+of Kramkov and Sîrbu (`arXiv:2209.04664v3`):
 
 - **Dual uniqueness over $\mathrm{supp}(\nu)$ (`unique_dual_solution_on_support`)**:
   If $\mathrm{supp}(\nu)$ is bounded or convex, then for any two optimal maximal
@@ -30,7 +30,7 @@ of Kramkov and Sîrbu (`arXiv:2209.04664v1`):
 
 ## Source correspondence
 
-Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v1`), Section 3
+Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v3`), Section 3
 (`\label{sec:prop-an-optim}`): Theorem 5 (`\label{th:5}`).
 
 ## Formalization notes

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Igor V. Kravchenko,
    Michiel E. Hochstenbach, M. Rosário Oliveira, "On the trace ratio method and Fisher's
-   discriminant analysis for robust multigroup classification", arXiv:2211.08120v1,
+   discriminant analysis for robust multigroup classification", arXiv:2211.08120v2,
    https://arxiv.org/abs/2211.08120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ identity, formalized in `namespace Papers.«arxiv-2211.08120»` under standard L
   `sum_totalScatter_eq_smul_add`.
 
 ## Source correspondence
-Corresponds to `arXiv:2211.08120v1` (`RobTRatios_v2.tex`), Section 1 and Section 2:
+Corresponds to `arXiv:2211.08120v2` (`RobTRatios_v2.tex`), Section 1 and Section 2:
 - `\label{eq:E(X)}`, `\label{eq:Var(X)}`: `integral_finiteMixtureMeasure_eq_mixtureMean`,
   `covMatrix_finiteMixtureMeasure_eq_within_add_between`
 - Section 1 (subspace angle): `subspaceAngle`, `subspaceAngle_mem_Icc`,

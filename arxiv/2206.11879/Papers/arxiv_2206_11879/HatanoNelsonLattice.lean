@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikashkali Midya, "Topological directed
-   amplification", arXiv:2206.11879 (v1), https://arxiv.org/abs/2206.11879, DOI:
+   amplification", arXiv:2206.11879 (v2), https://arxiv.org/abs/2206.11879, DOI:
    https://doi.org/10.1103/PhysRevA.106.053513. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,10 +34,10 @@ import TauCeti.Analysis.Contour.LogDerivFTC
 import TauCeti.Analysis.Contour.Winding.Number.Circle.Basic
 
 /-!
-# Topological Hatano--Nelson Lattice (`arXiv:2206.11879v1`, Section II)
+# Topological Hatano--Nelson Lattice (`arXiv:2206.11879v2`, Section II)
 
 Formalization of Section II of Bikashkali Midya, *Topological directed amplification*
-(`arXiv:2206.11879v1`, Physical Review A 106, 053513, 2022), proved under standard Lean axioms:
+(`arXiv:2206.11879v2`, Physical Review A 106, 053513, 2022), proved under standard Lean axioms:
 
 1. **Self-commutator and nonnormality**: exact boundary commutator
    `[H_g, H_g†] = 2 sinh(2g) diag(1, 0, ..., 0, -1)` for `2 ≤ N`, yielding
@@ -58,7 +58,7 @@ Formalization of Section II of Bikashkali Midya, *Topological directed amplifica
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2206.11879v1`, Section II):
+- `manuscript.tex` (`arXiv:2206.11879v2`, Section II):
   - Eq. & commutator: `hatanoNelson_commutator_conjTranspose`,
     `hatanoNelson_selfCommutator`, `isStarNormal_hatanoNelson_iff`.
   - Gauge similarity & OBC spectrum/eigenvectors: `hatanoNelson_mul_gaugeMatrix`,
@@ -73,7 +73,7 @@ Formalization of Section II of Bikashkali Midya, *Topological directed amplifica
 
 ## Formalization Notes
 
-- In `manuscript.tex` (`arXiv:2206.11879v1`), Section II asserts both `W = +1` (for the
+- In `manuscript.tex` (`arXiv:2206.11879v2`), Section II asserts both `W = +1` (for the
   counterclockwise Bloch dispersion `σ^{PBC}(k) = 2 cos(k - i g) - i γ`, `g > 0`) and
   `ind H_g = -W`. Under the Toeplitz convention `T_{m,n} = a_{m-n}` matching `Eq-1`
   (`hatanoToeplitz`), `ind(T_a - z I) = +1` for `g > 0` and any `z ∈ pbcEllipseInterior g γ`

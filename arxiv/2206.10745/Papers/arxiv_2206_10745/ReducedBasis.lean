@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Thomas O'Leary-Roseberry, Peng Chen,
 Umberto Villa, and Omar Ghattas, "Derivative-Informed Neural Operator: An Efficient Framework
-for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v2),
+for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v4),
 https://arxiv.org/abs/2206.10745. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ bounds and subsampling expectations, projected automatic differentiation, reduce
 operator calculus and nullspace orthogonality, dimension-independent derivative training, and
 derivative-informed input/output subspace matrices for Thomas O'Leary-Roseberry, Peng Chen,
 Umberto Villa, and Omar Ghattas, *Derivative-Informed Neural Operator: An Efficient Framework for
-High-Dimensional Parametric Derivative Learning* (`arXiv:2206.10745v2`).
+High-Dimensional Parametric Derivative Learning* (`arXiv:2206.10745v4`).
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ High-Dimensional Parametric Derivative Learning* (`arXiv:2206.10745v2`).
 
 ## Source correspondence
 
-Source: `jcp_dino_rev2.tex` (`arXiv:2206.10745v2`).
+Source: `jcp_dino_rev2.tex` (`arXiv:2206.10745v4`).
 
 * Section 2 & Section 3.1 (`\label{eq:matern_covariance}`): `integrable_norm_sq_of_isGaussian`,
   `MemBochnerH1.of_isGaussian_contDiff_bounded_jacobian`.

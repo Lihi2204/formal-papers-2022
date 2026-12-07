@@ -21,7 +21,7 @@ This module formalizes the forward-invariant domains $L_\alpha$ and $L$, the ite
 bounds, the telescoping coordinate-difference formula, the locally uniform convergence of
 iterates on $L$ and on the Baker domain $U$, Theorem 1 (`\label{T1}`), and the absorbing union
 $A = \bigcup_{n \in \mathbb{N}} F^{-n}(L)$ from Ramanpreet Kaur, *Baker domain for a
-transcendental skew-product* (`arXiv:2212.04426v1`, Section 1 Theorem 1, lines 69--71, and
+transcendental skew-product* (`arXiv:2212.04426v2`, Section 1 Theorem 1, lines 69--71, and
 Section 2, lines 83--116), under standard Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ Section 2, lines 83--116), under standard Lean axioms.
 
 ## Formalization notes
 
-* In `arXiv:2212.04426v1`, Section 2, Lemma 1 (`\label{l1}`, lines 103--111) states that $F^n$
+* In `arXiv:2212.04426v2`, Section 2, Lemma 1 (`\label{l1}`, lines 103--111) states that $F^n$
   converges uniformly on compact subsets of $L$ to $[2 : 1 : 0]$ and that $w_n / z_n \to 2$.
   Because $w_{n+1} = e^{-2w_n} + 2w_n + 1$ grows exponentially ($\mathrm{Re}\,w_n \ge 2^n
   \mathrm{Re}\,w_0$) whereas $w_n - z_n = w_0 - z_0 + n + O(1)$ grows only linearly, the ratio

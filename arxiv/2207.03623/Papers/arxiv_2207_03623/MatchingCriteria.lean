@@ -33,7 +33,7 @@ with the matching characterization of partitioning `E(G)` into non-single-block 
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2207.03623v1`), Section 3:
+Source: `main.tex` (`arXiv:2207.03623v2`), Section 3:
 
 * Definition of `M_x` and `A_{xy}^M, B_{xy}^M, C_{xy}^M, D_{xy}^M` (lines 542–544):
   `matchingAt`, `parallelEdges`, `matchingSetA`, `matchingSetB`, `matchingSetC`, `matchingSetD`.
@@ -42,7 +42,7 @@ Source: `main.tex` (`arXiv:2207.03623v1`), Section 3:
 
 ## Formalization Notes
 
-In Section 3 (, `main.tex` lines 546--548, `arXiv:2207.03623v1`), the statement
+In Section 3 (, `main.tex` lines 546--548, `arXiv:2207.03623v2`), the statement
 asks for a nonempty matching `M` in `L₂^H(G)` without assuming `E(G).Nonempty`. On `K₁`
 (`k1Graph` in `Counterexamples.lean`, `k1Graph_partition_and_no_nonempty_matching`), `E(K₁) = ∅`
 admits the trivial `0`-part partition while `L₂^H(K₁)` has no edges and hence no nonempty

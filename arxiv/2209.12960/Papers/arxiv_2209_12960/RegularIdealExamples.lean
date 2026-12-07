@@ -32,7 +32,7 @@ import Mathlib.RingTheory.KrullDimension.PID
 # Regular Ideal Space Examples and Counterexamples (Section 4.4)
 
 Formalization of Section 4.4 (`ideal_spectral_spaces.tex`,
-`arXiv:2209.12960v1`, lines 334–348) on quasi-compactness of `Papers.arxiv_2209_12960.regSet R`:
+`arXiv:2209.12960v2`, lines 334–348) on quasi-compactness of `Papers.arxiv_2209_12960.regSet R`:
 1. Canonical direct-sum unitization `Unitization D (ℕ →₀ (D ⧸ m)) ≃+* regNonCompactRing D m`
    realizing `R = D × (D ⧸ m)^{(ℕ)}` with multiplication `(a, k)(b, l) = (ab, al + bk + kl)`, and
    failure of quasi-compactness of `regSet (Unitization D (ℕ →₀ (D ⧸ m)))`.

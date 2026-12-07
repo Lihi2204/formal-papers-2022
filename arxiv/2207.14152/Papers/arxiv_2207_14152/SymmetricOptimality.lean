@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -36,8 +36,8 @@ right-fixed partitions of $[0, 3/4]$, the distortion functions `FEven` and `FOdd
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4: symmetric optimality reduction to `F(k, m)`
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 4 (lines 720–908): symmetric optimality reduction to `F(k, m)`
     and optimality verification of left-interval counts `(k, m)`.
 
 ## Formalization Notes

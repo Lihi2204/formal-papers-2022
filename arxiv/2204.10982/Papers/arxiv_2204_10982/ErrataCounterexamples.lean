@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Rauh, Pradeep Kr. Banerjee,
    Eckehard Olbrich, Guido Montúfar, and Jürgen Jost, "Continuity and Additivity Properties
-   of Information Decompositions", arXiv:2204.10982 (v1), https://arxiv.org/abs/2204.10982.
+   of Information Decompositions", arXiv:2204.10982 (v2), https://arxiv.org/abs/2204.10982.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ public import Papers.arxiv_2204_10982.CommonInfoStar
 import Papers.arxiv_2204_10982.DepContinuity
 
 /-!
-# Concrete Counterexamples for the Additivity Errata in `arXiv:2204.10982v1`
+# Concrete Counterexamples for the Additivity Errata in `arXiv:2204.10982v2`
 
 Constructs explicit non-degenerate finite-alphabet counterexamples establishing three mathematical
-discrepancies in Section 4 of `arXiv:2204.10982v1`:
+discrepancies in Section 4 of `arXiv:2204.10982v2`:
 
 1. **UI-construction additivity**: Without the crossing
    hypothesis of , a non-zero subadditive `δ` satisfying

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ Formalization under standard Lean axioms of the primal-dual KKT solution mapping
 $\widehat{\mathcal{S}}_{\eta,\mu}$, local $C^r$ smoothness and explicit Jacobian formulas under
 strict complementary slackness, global $C^r$ smoothness for $\mu > 0$, $\ell^2$ Fréchet derivative
 norm estimates, and an explicit counterexample refuting global differentiability when $\mu = 0$
-(Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v1`).
+(Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ norm estimates, and an explicit counterexample refuting global differentiability
 
 ## Source correspondence
 
-`FS-Theory.tex` (`arXiv:2209.10575v1`), Section 5.4:
+`FS-Theory.tex` (`arXiv:2209.10575v2`), Section 5.4:
 `\eqref{eq:hSS}` (L1739–1743), `thm:diff sol map` (L1734–1774), `\eqref{eq:grad S bound}`,
 `\eqref{eq:S lip bd 1}`, and `\eqref{eq:S lip bd 2}` (L1811–1887).
 

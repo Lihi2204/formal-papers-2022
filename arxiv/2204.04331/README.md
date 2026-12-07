@@ -1,5 +1,7 @@
 # Boundedness of the Fractional Hardy–Littlewood Maximal Operator on Variable $\ell^{p(\cdot)}(\mathbb{Z})$ Spaces
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms) of the definitions, modular and norm estimates,
 discrete Calderón–Zygmund decomposition, and strong/weak variable-exponent maximal inequalities
 from A. Sri Sakti Swarup and A. Michael Alphonse, *The boundedness of Fractional Hardy-Littlewood
@@ -156,7 +158,7 @@ formalization.
 
 * **Title**: The boundedness of Fractional Hardy-Littlewood maximal operator on variable `lp(Z)` spaces using Calderon-Zygmund decomposition
 * **Authors**: A. Sri Sakti Swarup, A. Michael Alphonse
-* **Source**: `arXiv:2204.04331` — <https://arxiv.org/abs/2204.04331> (compiled from `main.tex`, preprint dated May 19, 2022)
+* **Source**: `arXiv:2204.04331v3` — <https://arxiv.org/abs/2204.04331> (compiled from `main.tex`, preprint dated May 19, 2022)
 * **Source License**: Public Domain Dedication under **CC0 1.0 Universal**
   * Canonical URL: <https://creativecommons.org/publicdomain/zero/1.0/>
   * Legal code: <https://creativecommons.org/publicdomain/zero/1.0/legalcode>

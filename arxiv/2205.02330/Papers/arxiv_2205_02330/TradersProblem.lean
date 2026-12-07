@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 This module formalizes the stochastic optimal control solution and global Pontryagin optimality
 verification for the finite-horizon continuous-time Trader's Problem from Section 5.2 and
-Appendix B.2 of Angiuli, Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v1`), building on
+Appendix B.2 of Angiuli, Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v4`), building on
 `Papers.arxiv_2205_02330.TradersRiccati` (see `Papers.arxiv_2205_02330.TradersWealth` for the
 finite-player self-financing portfolio wealth identity):
 
@@ -70,7 +70,7 @@ finite-player self-financing portfolio wealth identity):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.02330v1`):
+* `main.tex` (`arXiv:2205.02330v4`):
   *  (Section 5.2, eq. (571)): LQ MFCG cost functional (`traderMFCGCost`).
   *  (Appendix B.2): FBSDE solution `(traderOptimalX,
     traderOptimalY, traderOptimalZ, traderOptimalControl)`, expectation formulas, variance

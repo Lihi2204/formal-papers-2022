@@ -1,21 +1,24 @@
 # Fast Multiobjective Gradient Methods with Nesterov Acceleration via Inertial Gradient-like Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Konstantin Sonntag and Sebastian Peitz, *"Fast Multiobjective Gradient
-Methods with Nesterov Acceleration via Inertial Gradient-like Systems"* (`arXiv:2207.12707`),
+Methods with Nesterov Acceleration via Inertial Gradient-like Systems"* (`arXiv:2207.12707v1`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) across arbitrary
 and finite-dimensional real Hilbert spaces.
 
 ## Formalization Notes
 
 All notes below refer strictly to the compiled text of `paper_arXiv.tex`
-(`arXiv:2207.12707`), each backed by a compiling counterexample and verified repair under standard
-Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2207.12707v1`), with every mathematical discrepancy backed by a compiling counterexample
+and verified repair under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
+together with explicit regularity and sublevel hypotheses surfaced in the Lean statements.
 
-### 1. Section 3.2, Theorem 3.8 (`\label{thm:DI_sol_is_CP_sol}`, lines 399–418): Sign of `v` in `(DI)`
+### 1. Section 3.2, Theorem 3.8 (`paper_arXiv.tex:399–418`): Sign of `v` in `(DI)`
 
 - **Source statement**: Section 3.1 defines the first-order set-valued map
-  `F(u, v) = {v} × ((-argMin_{z ∈ C(u)} ⟨z, v⟩) - α v)` (`\label{eq:set_valued_F}`, line 281).
-  In Section 3.2, Theorem 3.8 (`\label{thm:DI_sol_is_CP_sol}`, lines 399–418) claims that any
+  `F(u, v) = {v} × ((-argMin_{z ∈ C(u)} ⟨z, v⟩) - α v)` (Eq. (2), line 281).
+  In Section 3.2, Theorem 3.8 (lines 399–418) claims that any
   solution `(u, v)` of `(DI)` satisfies `x'' + α x' + proj_{C(x)}(-x'') = 0`, citing Lemma A.1 to rewrite `v'(t) ∈ (-argMin_{z ∈ C(u(t))} ⟨z, v(t)⟩) - α v(t)` as
   `-α v(t) = proj_{C(u(t)) + v'(t)}(0)`.
 - **Note**: By Lemma A.1 (`eq_metricProj_add_singleton_zero_iff`),
@@ -59,9 +62,9 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `exists_global_isCPSolution_of_coercive`) proves global Carathéodory existence `IsCPSolution`
   on `[0, +∞)` matching the paper's proof mechanism via Aubin–Cellina existence and `IsRepairedDISolution`.
 
-### 3. Section 6.4, Theorem 6.6 (`\label{thm:convergence_sigma_k_z}`, lines 1038–1115): Initial Step Bound at `k = 1` and Sign-Free Lyapunov Constant
+### 3. Section 6.4, Theorem 6.6 (`paper_arXiv.tex:1038–1115`): Initial Step Bound at `k = 1` and Sign-Free Lyapunov Constant
 
-- **Source statement**: Theorem 6.6 (`\label{thm:convergence_sigma_k_z}`, lines 1038–1044) states
+- **Source statement**: Theorem 6.6 (`paper_arXiv.tex:1038–1044`) states
   for all `k ≥ 1` and all `z ∈ H` that
   `σ_k(z) ≤ 2 (‖x¹ - z‖² + ‖x² - z‖²) / (s (k + 1)²)`.
   In the proof (lines 1099–1114), the step `k(k + 2) ≤ (k + 1)²` is combined with
@@ -73,40 +76,52 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
      even for a single linear-quadratic convex function on `ℝ`.
   2. In the telescoping step `(k + 2)² σ_{k+1}(z) - (k + 1)² σ_k(z)` (line 1101), replacing
      `k(k + 2) σ_k(z)` by `(k + 1)² σ_k(z)` requires `0 ≤ σ_k(z)` (which can fail for points `z`
-     not weakly dominating `x^k`). Moreover, even when `σ_k(z) ≥ 0` everywhere, the `k = 1` term
-     `4 σ_1(z) ≤ (2/s) ‖x² - z‖²` adds `(2/s) ‖x¹ - z‖² + (2/s) ‖x² - z‖²` for `k ≥ 2`, while at
-     `k = 1` the denominator `(1 + 1)² = 4` gives coefficient `1/2`, not `2/4`, when `σ_1(z) = (‖x¹-z‖² - ‖x²-z‖² + ‖x²-x¹‖²)/(2s)` is large relative to `(‖x¹-z‖² + ‖x²-z‖²)/2`.
+     not weakly dominating `x^k`). Moreover, the bound
+     `σ_1(z) ≤ (1 / (2 s)) ‖x² - z‖² - (1 / (2 s)) ‖x² - x¹‖²` claimed in line 1109 is false even
+     when `σ_1(z) ≥ 0`: Lemma 6.3 (`paper_arXiv.tex:950–956`) bounds `σ_{k+1}(z)` (hence `σ_2(z)`
+     at `k = 1`, where `y¹ = x¹`), not `σ_1(z)`. On the counterexample below (`z = -1`),
+     `σ_1(-1) = 199 / 200 ≥ 0`, yet `(1 / (2 s)) ‖x² - (-1)‖² - (1 / (2 s)) ‖x² - x¹‖² = -1 / 2`
+     and `4 σ_1(-1) = 199 / 50 > 0 = (2 / s) ‖x² - (-1)‖²`.
 - **Compiling counterexample**: `Papers.arxiv_2207_12707.sigmaSeq_one_gt_paper_bound_counterexample`
   in `Papers/arxiv_2207_12707/AcceleratedMethod.lean` constructs `H = ℝ`, `ι = Fin 1`,
   `J x 0 = x + (1 / 200) x²` (convex, `(1 / 100)`-Lipschitz gradient), `s = 1` (`s L = 1 / 100 ≤ 1`),
   `x⁰ = x¹ = 0`, `x² = -1`, and `z = -1`, proving `σ_1(-1) = 199 / 200 > 1 / 2 = 2 (‖x¹ - (-1)‖² + ‖x² - (-1)‖²) / (1 · (1 + 1)²)`.
 - **Verified repair**:
-  - Conditional literal constant `2` for `k ≥ 2` when `0 ≤ σ_k(z)` holds is proved in
-    `sigmaSeq_le_two_div_sq_of_nonpos_of_nonneg`.
+  - Conditional literal constant `2` for `k ≥ 2` assuming `σ_1(z) ≤ 0` (`sigmaSeq J x 1 z ≤ 0`)
+    and nonnegativity on intermediate steps `2 ≤ j < k`
+    (`∀ j, 2 ≤ j → j < k → 0 ≤ sigmaSeq J x j z`) is proved in
+    `sigmaSeq_le_two_div_sq_of_nonpos_of_nonneg`, yielding the tighter bound
+    `σ_k(z) ≤ 2 ‖x¹ - z‖² / (s (k + 1)²)`.
   - An unconditional positive-semidefinite quadratic Lyapunov repair (proved in
     `sigmaSeq_le_eleven_init_div_sq` and `sigmaSeq_le_eleven_div_sq`) establishes
     `σ_k(z) ≤ 11 (‖x¹ - z‖² + ‖x² - z‖²) / (s (k + 1)²)` for **all** `k : ℕ` and **all** `z ∈ H`
     without any sign assumption on `σ_k(z)`, preserving Theorem 6.7 (`exists_meritU0_rate_accGrad`)
     and its backtracking counterpart (`exists_meritU0_rate_backtrackAccMOG`) unconditionally.
 
+### 4. Explicit Regularity and Sublevel Hypotheses in Sections 4, 5, and 7
+
+- **Proposition 5.4 and Theorem 5.6 (`InertialAlgorithm.lean`)**: `antitone_discreteInertialEnergy_of_hasLipschitzGradOn`, `discreteInertialEnergy_tendsto_and_summable`, and `tendsto_toWeakSpace_paretoCritical_of_isInertialMOGSeq` require the bounded set `B` containing the iterates to be convex (`Convex ℝ B`) so the local quadratic descent inequality holds on line segments between consecutive iterates; this hypothesis is discharged automatically in the global Lipschitz + bounded component sublevel corollary `tendsto_toWeakSpace_paretoCritical_of_isBounded_componentSublevelSet`.
+- **Lemma 4.6 (`ContinuousAsymptotics.lean`)**: `exists_tendsto_of_dissipative_second_order_ineq` and `exists_tendsto_of_classical_dissipative_second_order_ineq` assume nonnegativity `∀ t ≥ 0, 0 ≤ h t`, generalizing the paper's "positive" condition (matching `h_z(t) = (1/2)‖x(t) - z‖² ≥ 0`), while `PaperLib.Optimization.FirstOrder.InertialOpial` proves the `BddBelow` generalization.
+- **Section 7.2 backtracking merit-function rate (`NumericalEfficiency.lean`)**: `exists_meritU0_rate_backtrackAccMOG` assumes global weak-Pareto domination (`∀ y, ...`) and bounded Pareto fibers on every sublevel level `U` (`∀ U, ...`), accounting for pre-stabilization backtracking iterates (`s_k > 1 / L`) that may temporarily exceed `J (x 0) i` before the step size stabilizes and all iterates remain uniformly bounded by `U`.
+
 ## Source & Attribution
 
 - **Title**: *Fast Multiobjective Gradient Methods with Nesterov Acceleration via Inertial Gradient-like Systems*
 - **Author(s)**: Konstantin Sonntag, Sebastian Peitz
 - **Copyright**: Copyright © 2022 Konstantin Sonntag, Sebastian Peitz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.12707 (`arXiv:2207.12707`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2207.12707 (`arXiv:2207.12707v1`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 Every formalizable mathematical definition, lemma, proposition, theorem, corollary, algorithm
 specification, and test-problem construction in `paper_arXiv.tex`
-(`arXiv:2207.12707`) is formalized inside `namespace Papers.arxiv_2207_12707` under standard
+(`arXiv:2207.12707v1`) is formalized inside `namespace Papers.arxiv_2207_12707` under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with three compiled-source statement
-discrepancies documented and proved alongside compiling counterexamples and amended formulations in
-`## Formalization Notes`.
+repairs and explicit regularity/sublevel hypotheses documented alongside compiling counterexamples
+in `## Formalization Notes`.
 
 Paper-independent mathematical infrastructure extracted into reusable domain modules (under standard
 Lean axioms):
@@ -131,7 +146,6 @@ an intended-domain joint non-vacuity witness (`EuclideanSpace ℝ (Fin 2)`) are 
 
 ## Module Map
 
-- `Papers/arxiv_2207_12707.lean`: top-level umbrella importing all modules below.
 - `Papers/arxiv_2207_12707/Defs.lean`: Appendix A convex projection characterizations
   (`metricProj_add_singleton`, `eq_metricProj_add_singleton_zero_iff`,
   `neg_smul_add_eq_metricProj_add_singleton_zero_iff`), Section 2 `unitSimplex`, `gradHull`,

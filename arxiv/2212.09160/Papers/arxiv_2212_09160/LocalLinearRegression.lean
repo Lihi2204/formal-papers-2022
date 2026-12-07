@@ -19,7 +19,7 @@ public import TauCeti.Probability.Process.EmpiricalMeasure
 
 Formalization under standard Lean axioms of the local linear regression (LLR) learning step and
 random affine surrogate construction for decision-dependent demand-response uncertainty in
-`arXiv:2212.09160v1`. Accepted demand-response commitments $p \in \mathbb{R}^{N_{\mathrm{DRP}}}$ and
+`arXiv:2212.09160v2`. Accepted demand-response commitments $p \in \mathbb{R}^{N_{\mathrm{DRP}}}$ and
 realized endogenous responses $y \in \mathbb{R}^{N_{\mathrm{DRP}}}$ are represented on the canonical
 Euclidean space `EuclideanSpace ℝ (Fin nDRP)` equipped with its genuine $L^2$ norm and inner
 product.
@@ -70,7 +70,7 @@ product.
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2212.09160v1`, Section III):
+From `conference_101719.tex` (`arXiv:2212.09160v2`, Section III):
 
 - Equation (12) (lines 219--221): `endogenousAffineOutput`, `endogenousAffineOutput_def`,
   `endogenousAffineOutput_apply`.

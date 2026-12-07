@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 
 Formalization of Theorem 10 (`\label{th:10}`) from Section 4 (`\label{sec:linear}`) of Kramkov
 and Sîrbu, *Backward martingale transport and Fitzpatrick functions in pseudo-Euclidean spaces*
-(`arXiv:2209.04664v1`), under standard Lean axioms:
+(`arXiv:2209.04664v3`), under standard Lean axioms:
 
 - **Theorem 10 (`\label{th:10}`, `gaussian_optimal_decomposition`)**: If $Y$ is a centered
   $d$-dimensional Gaussian random variable with covariance matrix $\Sigma > 0$, then
@@ -33,7 +33,7 @@ and Sîrbu, *Backward martingale transport and Fitzpatrick functions in pseudo-E
 
 ## Source correspondence
 
-Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v1`), Section 4
+Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v3`), Section 4
 (`\label{sec:linear}`): Theorem 10 (`\label{th:10}`, `\eqref{eq:23}`).
 
 ## Formalization notes

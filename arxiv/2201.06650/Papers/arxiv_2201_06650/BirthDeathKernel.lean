@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 # Birth-Death and Kernel Functions of Persistence Modules
 
 This module formalizes Subsection 5.1 of Gülen and McCleary, *Galois Connections in Persistent
-Homology* (`arXiv:2201.06650`), under standard Lean axioms:
+Homology* (`arXiv:2201.06650v4`), under standard Lean axioms:
 
 - **Birth-death and kernel functions** (`main.tex:673–737`):
   `birthDeathSubmodule`, `birthDeathFun` ($m_\varphi$), `kernelFun` ($\ker_M$), and Lemma 5.3
-  (`kernelFun_eq_birthDeathFun_sub`, ).
+  (`kernelFun_eq_birthDeathFun_sub`).
 - **Constructibility and Möbius inversion**:
   constructibility of `kernelFun` (`isConstructibleFun_kernelFun`) and of `birthDeathFun` on
   bounded join-semilattices and finite posets (`isConstructibleFun_birthDeathFun_of_semilatticeSup`,
@@ -47,8 +47,8 @@ Homology* (`arXiv:2201.06650`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.06650`):
-  - Subsection 5.1 (`main.tex:673–737`, ): `birthDeathSubmodule`,
+- `main.tex` (`arXiv:2201.06650v4`):
+  - Subsection 5.1 (`main.tex:673–737`): `birthDeathSubmodule`,
     `birthDeathFun`, `kernelFun`, `kernelFun_eq_birthDeathFun_sub`,
     `isConstructibleFun_kernelFun`, `isConstructibleFun_birthDeathFun_of_semilatticeSup`,
     `isMoebiusInversion_birthDeathFun`.
@@ -94,22 +94,21 @@ theorem birthDeathSubmodule_def {M : P ⥤ FGModuleCat.{u} K} (φ : FreePresenta
     (I : ProdInterval P) :
     birthDeathSubmodule φ I =
       Submodule.map (φ.free.map (homOfLE I.fst_le_snd)).hom.hom ⊤ ⊓
-        LinearMap.ker (φ.hom.app I.snd).hom.hom := by
-  unfold birthDeathSubmodule; rfl
+        LinearMap.ker (φ.hom.app I.snd).hom.hom := by rfl
 
 theorem birthDeathSubmodule_eq_range_inf_ker {M : P ⥤ FGModuleCat.{u} K} (φ : FreePresentation M)
     (I : ProdInterval P) :
     birthDeathSubmodule φ I =
       LinearMap.range (φ.free.map (homOfLE I.fst_le_snd)).hom.hom ⊓
         LinearMap.ker (φ.hom.app I.snd).hom.hom := by
-  rw [birthDeathSubmodule_def, LinearMap.range_eq_map]
+  rw [birthDeathSubmodule_def φ I, LinearMap.range_eq_map]
 
 theorem mem_birthDeathSubmodule_iff {M : P ⥤ FGModuleCat.{u} K} (φ : FreePresentation M)
     (I : ProdInterval P) (y : φ.free.obj I.snd) :
     y ∈ birthDeathSubmodule φ I ↔
       y ∈ LinearMap.range (φ.free.map (homOfLE I.fst_le_snd)).hom.hom ∧
         (φ.hom.app I.snd).hom.hom y = 0 := by
-  rw [birthDeathSubmodule_eq_range_inf_ker, Submodule.mem_inf, LinearMap.mem_ker]
+  rw [birthDeathSubmodule_eq_range_inf_ker φ I, Submodule.mem_inf, LinearMap.mem_ker]
 
 private theorem range_map_homOfLE_eq_top {F : P ⥤ FGModuleCat.{u} K} {a b : P} (h : a = b) :
     LinearMap.range (F.map (homOfLE h.le)).hom.hom = ⊤ := by
@@ -132,12 +131,11 @@ noncomputable def birthDeathFun {M : P ⥤ FGModuleCat.{u} K} (φ : FreePresenta
 
 theorem birthDeathFun_def {M : P ⥤ FGModuleCat.{u} K} (φ : FreePresentation M)
     (I : ProdInterval P) :
-    birthDeathFun φ I = (Module.finrank K (birthDeathSubmodule φ I) : ℤ) := by
-  unfold birthDeathFun; rfl
+    birthDeathFun φ I = (Module.finrank K (birthDeathSubmodule φ I) : ℤ) := by rfl
 
 theorem birthDeathFun_nonneg {M : P ⥤ FGModuleCat.{u} K} (φ : FreePresentation M)
     (I : ProdInterval P) : 0 ≤ birthDeathFun φ I := by
-  rw [birthDeathFun_def]
+  rw [birthDeathFun_def φ I]
   exact Int.natCast_nonneg _
 
 private theorem finrank_ker_app_congr {M : P ⥤ FGModuleCat.{u} K} (φ : FreePresentation M)
@@ -178,12 +176,11 @@ noncomputable def kernelFun (M : P ⥤ FGModuleCat.{u} K) (I : ProdInterval P) :
 
 theorem kernelFun_def (M : P ⥤ FGModuleCat.{u} K) (I : ProdInterval P) :
     kernelFun M I =
-      (Module.finrank K (LinearMap.ker (M.map (homOfLE I.fst_le_snd)).hom.hom) : ℤ) := by
-  unfold kernelFun; rfl
+      (Module.finrank K (LinearMap.ker (M.map (homOfLE I.fst_le_snd)).hom.hom) : ℤ) := by rfl
 
 theorem kernelFun_nonneg (M : P ⥤ FGModuleCat.{u} K) (I : ProdInterval P) :
     0 ≤ kernelFun M I := by
-  rw [kernelFun_def]
+  rw [kernelFun_def M I]
   exact Int.natCast_nonneg _
 
 theorem kernelFun_of_isDiag (M : P ⥤ FGModuleCat.{u} K) {I : ProdInterval P} (hI : I.IsDiag) :
@@ -510,7 +507,7 @@ theorem moebiusInv_birthDeathFun_eq_add_diag {M : PersistenceModule.{u, v} K}
 theorem isMoebiusInversion_birthDeathFun (M : PersistenceModule.{u, v} K)
     (φ : FreePresentation M.functor) :
     IsMoebiusInversion (birthDeathFun φ) (moebiusInv (birthDeathFun φ)) :=
-  (moebiusInv_birthDeathFun_eq_add_diag φ).choose_spec.2
+  (moebiusInv_birthDeathFun_eq_add_diag (M := M) φ).choose_spec.2
 
 end Constructibility
 
@@ -684,9 +681,9 @@ private noncomputable def twoBotZeroProjLinear (p : TwoBotZeroPoset) :
       map_smul' := fun _ _ ↦ rfl }
   | .minGen false | .topAntichain _ => 0
 
-/-- **Source erratum (`main.tex:736`)**: on a poset without finite joins (`TwoBotZeroPoset`, with
-bottom `bot`, two incomparable elements `minGen false`, `minGen true`, and an infinite antichain
-`topAntichain n` above both), the persistence module $M$ equal to $\mathbb{Q}$ on
+/-- **Source discrepancy (`main.tex:736`)**: on a poset without finite joins (`TwoBotZeroPoset`,
+with bottom `bot`, two incomparable elements `minGen false`, `minGen true`, and an infinite
+antichain `topAntichain n` above both), the persistence module $M$ equal to $\mathbb{Q}$ on
 $\{\mathrm{bot}, \mathrm{minGen\ true}\}$ and $0$ elsewhere is `Bool`-constructible, and its free
 presentation by
 $F = \mathbb{Q}^{\uparrow \mathrm{bot}} \oplus \mathbb{Q}^{\uparrow \mathrm{minGen\ true}}$

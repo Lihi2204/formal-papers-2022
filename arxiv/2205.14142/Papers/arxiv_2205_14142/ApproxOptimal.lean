@@ -793,4 +793,71 @@ theorem exists_locallyOptimal_of_classical_on_subset {p : ℕ} {ι : Type*}
       _ = quantumRisk ρ L F estF θ := by
               simp only [quantumRisk_eq_sum, hprob_F]
 
+/-- Nonzero evaluation witness for `lossDiameter`: `lossDiameter [0, 1] leastSquaresLoss = 1`. -/
+theorem lossDiameter_Icc_witness :
+    lossDiameter (Set.Icc (0 : ℝ) 1) leastSquaresLoss = 1 := by
+  refine le_antisymm ?_ ?_
+  · refine csSup_le ⟨1, 0, ⟨le_rfl, zero_le_one⟩, 1, ⟨zero_le_one, le_rfl⟩, by
+        rw [leastSquaresLoss_real]; norm_num⟩ ?_
+    rintro r ⟨θ, hθ, φ, hφ, rfl⟩
+    rw [leastSquaresLoss_real]
+    nlinarith [hθ.1, hθ.2, hφ.1, hφ.2]
+  · refine le_csSup ?_ ⟨0, ⟨le_rfl, zero_le_one⟩, 1, ⟨zero_le_one, le_rfl⟩, by
+        rw [leastSquaresLoss_real]; norm_num⟩
+    refine ⟨1, ?_⟩
+    rintro r ⟨θ, hθ, φ, hφ, rfl⟩
+    rw [leastSquaresLoss_real]
+    nlinarith [hθ.1, hθ.2, hφ.1, hφ.2]
+
+/-- Nonzero finite evaluation witness for `maxRelativeEntropy` on diagonal qubit density
+matrices: `D_max(diag(3/4, 1/4) ‖ diag(1/2, 1/2)) = log(3/2) ∈ (0, ⊤)`. -/
+theorem maxRelativeEntropy_diagonal_witness :
+    let ρ : Matrix (Fin 2) (Fin 2) ℂ :=
+      Matrix.diagonal ![((3 / 4 : ℝ) : ℂ), ((1 / 4 : ℝ) : ℂ)]
+    let σ : Matrix (Fin 2) (Fin 2) ℂ :=
+      Matrix.diagonal ![((1 / 2 : ℝ) : ℂ), ((1 / 2 : ℝ) : ℂ)]
+    IsDensityMatrix ρ ∧ IsDensityMatrix σ ∧
+      maxRelativeEntropy ρ σ = (Real.log (3 / 2) : EReal) ∧
+      (0 : EReal) < maxRelativeEntropy ρ σ ∧ maxRelativeEntropy ρ σ < ⊤ := by
+  intro ρ σ
+  have hρ : IsDensityMatrix ρ := by
+    refine ⟨Matrix.PosSemidef.diagonal fun i => ?_, ?_⟩
+    · fin_cases i <;> exact Complex.zero_le_real.mpr (by norm_num)
+    · simp only [ρ, Matrix.trace_diagonal, Fin.sum_univ_two, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      norm_num
+  have hσ : IsDensityMatrix σ := by
+    refine ⟨Matrix.PosSemidef.diagonal fun i => ?_, ?_⟩
+    · fin_cases i <;> exact Complex.zero_le_real.mpr (by norm_num)
+    · simp only [σ, Matrix.trace_diagonal, Fin.sum_univ_two, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      norm_num
+  have hle_log : maxRelativeEntropy ρ σ ≤ (Real.log (3 / 2) : EReal) := by
+    refine sInf_le ⟨Real.log (3 / 2), ?_, rfl⟩
+    change ρ ≤ Real.exp (Real.log (3 / 2)) • σ
+    rw [Real.exp_log (by norm_num : (0 : ℝ) < 3 / 2)]
+    rw [Matrix.le_iff]
+    rw [show (3 / 2 : ℝ) • σ - ρ = Matrix.diagonal ![((0 : ℝ) : ℂ), ((1 / 2 : ℝ) : ℂ)] by
+      ext a b
+      fin_cases a <;> fin_cases b <;> simp [ρ, σ] <;> norm_num]
+    exact Matrix.PosSemidef.diagonal fun i => by
+      fin_cases i <;> exact Complex.zero_le_real.mpr (by norm_num)
+  have hlog_le : (Real.log (3 / 2) : EReal) ≤ maxRelativeEntropy ρ σ := by
+    refine le_sInf ?_
+    rintro x ⟨γ, hγ, rfl⟩
+    rw [EReal.coe_le_coe_iff]
+    have hle_mat : ρ ≤ Real.exp γ • σ := hγ
+    have hquad := (le_smul_iff_forall_quad hρ.posSemidef.isHermitian
+      hσ.posSemidef.isHermitian (Real.exp γ)).mp hle_mat ![1, 0]
+    simp only [ρ, σ, dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_two,
+      Pi.star_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at hquad
+    norm_num at hquad
+    have hexp : (3 / 2 : ℝ) ≤ Real.exp γ := by linarith
+    exact (Real.log_le_iff_le_exp (by norm_num : (0 : ℝ) < 3 / 2)).mpr hexp
+  have heq : maxRelativeEntropy ρ σ = (Real.log (3 / 2) : EReal) := le_antisymm hle_log hlog_le
+  have hpos : (0 : EReal) < maxRelativeEntropy ρ σ := by
+    rw [heq, ← EReal.coe_zero, EReal.coe_lt_coe_iff]
+    exact Real.log_pos (by norm_num)
+  exact ⟨hρ, hσ, heq, hpos, by rw [heq]; exact EReal.coe_lt_top _⟩
+
 end Papers.arxiv_2205_14142

@@ -1,5 +1,7 @@
 # Augmented Newton Method for Optimization: Global Linear Rate and Momentum Interpretation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three minor statement-level discrepancies identified while formalizing Md Sarowar Morshed, *Augmented Newton Method for Optimization: Global Linear Rate and Momentum Interpretation* (`arXiv:2205.11033v1`, `ex_article.tex`), together with Lean 4 counterexamples under the paper's standing assumptions and the repaired formal statements.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia-Bao Liu, Lu-Lu Fang, Qian Zheng,
    Xin-Bei Peng, "The Laplacians, Kirchhoff index and complexity of linear M\"obius and cylinder
-   octagonal-quadrilateral networks", arXiv:2205.00866 (v1), https://arxiv.org/abs/2205.00866.
+   octagonal-quadrilateral networks", arXiv:2205.00866 (v2), https://arxiv.org/abs/2205.00866.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -62,21 +62,21 @@ automorphisms.
 
 ## Source correspondence
 
-- `arXiv:2205.00866v1`, Section 2, Equations (2.2)–(2.4) and Lemma 2.1: orthogonal block
+- `arXiv:2205.00866v2`, Section 2, Equations (2.2)–(2.4) and Lemma 2.1: orthogonal block
   diagonalization and characteristic-polynomial factorization under an involutive graph
   automorphism (`involutionDecompP`, `charpoly_involutionBlockMatrix`,
   `charpoly_lapMatrix_of_involutive_aut`, `charpoly_fromBlocks_symm_pair`).
-- `arXiv:2205.00866v1`, Section 2, Lemma 2.2: Gutman–Mohar Kirchhoff index formula in terms of
+- `arXiv:2205.00866v2`, Section 2, Lemma 2.2: Gutman–Mohar Kirchhoff index formula in terms of
   nonzero Laplacian eigenvalues (`kirchhoffIndex_eq_card_mul_sum_inv_lapEigenvaluesAsc`).
-- `arXiv:2205.00866v1`, Section 2, Lemma 2.3: spanning-tree complexity formula via the product of
+- `arXiv:2205.00866v2`, Section 2, Lemma 2.3: spanning-tree complexity formula via the product of
   nonzero Laplacian eigenvalues (`complexity_eq_inv_card_mul_prod_lapEigenvaluesAsc`).
-- `arXiv:2205.00866v1`, Section 2, Lemma 2.4: Laplacian spectrum and Kirchhoff index of the cycle
+- `arXiv:2205.00866v2`, Section 2, Lemma 2.4: Laplacian spectrum and Kirchhoff index of the cycle
   graph $C_n$ (`spectrum_lapMatrix_cycleGraph`, `roots_charpoly_lapMatrix_cycleGraph`,
   `kirchhoffIndex_cycleGraph`).
 
 ## Formalization Notes
 
-- In `arXiv:2205.00866v1`, Section 2, Lemma 2.3 writes the spanning-tree product with lower index
+- In `arXiv:2205.00866v2`, Section 2, Lemma 2.3 writes the spanning-tree product with lower index
   $i = 1$ ($\frac{1}{n}\prod_{i=1}^{n} \mu_i$). Under the paper's convention $0 = \mu_1 < \mu_2
   \le \cdots \le \mu_n$, the $i = 1$ factor vanishes identically
   (`prod_univ_lapEigenvaluesAsc_eq_zero` and `lemma2_3_literal_product_counterexample` on $C_3$),

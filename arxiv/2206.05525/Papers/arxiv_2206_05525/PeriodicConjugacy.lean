@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_05525.LinearDiag
 
 Formalizes Section 1 (`Theorem` on diagonalizable conjugacy, , and the complex
 `Corollary`) and Section 5.1 ( through ) of
-`main.tex` (`arXiv:2206.05525v1`) under standard Lean axioms.
+`main.tex` (`arXiv:2206.05525v2`) under standard Lean axioms.
 All declarations live in `namespace Papers.arxiv_2206_05525`:
 
 1. **Power perturbation calculus**: degree-`(k + 1)` recursive composition laws for iterates
@@ -58,7 +58,7 @@ All declarations live in `namespace Papers.arxiv_2206_05525`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.05525v1`): Section 1 (`lines 91–97`,
+* `main.tex` (`arXiv:2206.05525v2`): Section 1 (`lines 91–97`,
   `101–104`) and Section 5.1 (, `(\ref{relationpps33})`, `(\ref{iffppts56})`,
   , `Remark` on implicit equations, `ℂ` `Corollary`, `(\ref{impfordbsum})`,
   `(\ref{iffppcs})`, , , ).

@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Chi.Gaussian
 This module proves non-asymptotic probabilistic tail bounds on standard Gaussian Euclidean norms
 and standard Gaussian design Gram matrices (`stdGaussianMatrix n p`), establishing positive
 definiteness almost surely, upper singular-value tails, small-ball lower singular-value tails, and
-the `Ω_ν` operator-norm product event used in Section 5 of Gao and Wang (`arXiv:2208.06326v1`)
+the `Ω_ν` operator-norm product event used in Section 5 of Gao and Wang (`arXiv:2208.06326v2`)
 under standard Lean axioms.
 
 ## Main declarations

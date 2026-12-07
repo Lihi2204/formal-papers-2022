@@ -1,5 +1,7 @@
 # Reduce&chop: Shallow circuits for deeper problems (`arXiv:2212.11862`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 the mathematical definitions, algorithms, lemmas, and theoretical analysis in Adrián
 Pérez-Salinas, Radoica Draškić, Jordi Tura, and Vedran Dunjko, *"Reduce&chop: Shallow circuits
@@ -10,7 +12,7 @@ for deeper problems"* (`arXiv:2212.11862`).
 - **Title**: *Reduce&chop: Shallow circuits for deeper problems*
 - **Author(s)**: Adrián Pérez-Salinas, Radoica Draškić, Jordi Tura, Vedran Dunjko
 - **Copyright**: Copyright © 2022 Adrián Pérez-Salinas, Radoica Draškić, Jordi Tura, Vedran Dunjko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.11862 (`arXiv:2212.11862`); DOI: https://doi.org/10.1103/PhysRevA.108.062423
+- **Source**: https://arxiv.org/abs/2212.11862 (`arXiv:2212.11862v3`); DOI: https://doi.org/10.1103/PhysRevA.108.062423
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

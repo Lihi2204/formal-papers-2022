@@ -70,13 +70,13 @@ sums on countable product domains:
 ## Source correspondence
 
 * `CompactEmbedding3.tex` (`arXiv:2206.07432v1`):
-  - Section 1, `\label{contEmb}` (lines 153–158): `scalarKernel`, `rkhsToL2CLM`,
+  - Section 1, Eq. (1) (lines 153–158): `scalarKernel`, `rkhsToL2CLM`,
     `forall_memLp_iff_exists_clm_ae_eq`.
-  - Section 1.1, `\label{integralOperator}` and operator factorizations (lines 196–201, 253–254,
+  - Section 1.1, Eq. (3) and operator factorizations (lines 196–201, 253–254,
     285–288): `rkhsIntegralOpHH`, `rkhsIntegralOpHL2`, `rkhsIntegralOpL2L2`,
     `norm_sq_rkhsIntegralOpHL2`, `rkhsIntegralOpHH_eq_adjoint_comp`,
     `rkhsIntegralOpHL2_eq_comp_adjoint_comp`, `rkhsIntegralOpL2L2_eq_comp_adjoint`.
-  - Section 2, `\label{InfDim}`, `\label{InfDimKernel}`, `\label{InfDimEmb}` (lines 553–588):
+  - Section 2, Eqs. (4)–(5) (lines 553–588):
     `subsetKernel`, `SubsetSpace`, `activeSubsets`, `infiniteDomain`, `infiniteKernel`,
     `InfiniteVariateSpace`, `infiniteProductMeasure`, `infiniteDomainMeasure`, `IsAnovaKernel`.
 -/
@@ -827,7 +827,6 @@ theorem isAnovaKernel_def (μ : Measure Ω) :
   rfl
 
 /-- Equivalence characterization for `IsAnovaKernel`. -/
-@[simp, grind =]
 theorem isAnovaKernel_iff {μ : Measure Ω} :
     IsAnovaKernel H μ ↔ ∀ f : H, Integrable (⇑f) μ ∧ ∫ t, f t ∂μ = 0 :=
   Iff.rfl

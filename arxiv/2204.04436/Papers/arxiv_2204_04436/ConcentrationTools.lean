@@ -26,7 +26,7 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes the matrix-norm identities, Bernstein's inequality, coordinate complex
 Bernstein moment-generating function bounds, and the complex Matrix Chernoff inequality from
 Section 2 of Felix Bartel, *Error Guarantees for Least Squares Approximation with Noisy Samples
-in Domain Adaptation* (`arXiv:2204.04436v1`), under standard Lean axioms:
+in Domain Adaptation* (`arXiv:2204.04436v3`), under standard Lean axioms:
 
 - Spectral and Frobenius matrix norm characterizations (`l2_opNorm_eq_sqrt_maxEigenvalue`,
   `frobeniusNorm`, `frobeniusNorm_def`, `sq_frobeniusNorm`, `frobeniusNorm_mul_le_opNorm_mul`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Majed Haddad, Piotr Wiecek, Oussama
    Habachi, Samir M. Perlaza, Shahid M. Shah, "FEAT: Fair Coordinated Iterative Water-Filling
-   Algorithm", arXiv:2206.10211 (v1), https://arxiv.org/abs/2206.10211. Original paper copyright
+   Algorithm", arXiv:2206.10211 (v2), https://arxiv.org/abs/2206.10211. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the single-user channel-gain monotonicity observation, the reduced-carrier
 water-filling characterization of Nash equilibria in the disjoint-carrier water-filling game, and
-the equilibrium guarantee for the carrier assignment produced by `FEAT` from `arXiv:2206.10211v1`.
+the equilibrium guarantee for the carrier assignment produced by `FEAT` from `arXiv:2206.10211v2`.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ the equilibrium guarantee for the carrier assignment produced by `FEAT` from `ar
 
 ## Source correspondence
 
-Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
+Anchored to `arxiv.tex` (`arXiv:2206.10211v2`):
 - Section 5 Observation (c): `subsetUtility_waterfilling_mono_gain`,
   `subsetUtility_waterfilling_le_of_inj`, `subsetUtility_waterfilling_top_carriers`.
 - Proposition 1 (`arxiv.tex:366–372`): `prop_dcwg_equilibria`.
@@ -59,7 +59,7 @@ section GainMonotonicity
 variable {K : ℕ}
 
 /-- Monotonicity of interference-free single-user water-filling utility with respect to channel
-gains (`Section 5`, Observation `(c)` of `arXiv:2206.10211v1`): increasing channel gains on $S$
+gains (`Section 5`, Observation `(c)` of `arXiv:2206.10211v2`): increasing channel gains on $S$
 increases the optimal water-filling throughput on $S$. -/
 theorem subsetUtility_waterfilling_mono_gain {g₁ g₂ : Fin K → ℝ} {P sigmaSq : ℝ}
     {S : Finset (Fin K)} {q₁ q₂ : Fin K → ℝ}
@@ -85,7 +85,7 @@ theorem subsetUtility_waterfilling_mono_gain {g₁ g₂ : Fin K → ℝ} {P sigm
   exact hmono_q₁.trans (hq₂_max q₁ hq₁_mem)
 
 /-- Subset-gain comparison for interference-free single-user water-filling
-(`Section 5`, Observation `(c)` of `arXiv:2206.10211v1`): if an injective map
+(`Section 5`, Observation `(c)` of `arXiv:2206.10211v2`): if an injective map
 $\phi : T \to S$ satisfies $g(k) \le g(\phi(k))$ for all $k \in T$, then the optimal water-filling
 throughput on $S$ is at least that on $T$. -/
 theorem subsetUtility_waterfilling_le_of_inj {g : Fin K → ℝ} {P sigmaSq : ℝ}
@@ -172,7 +172,7 @@ theorem subsetUtility_waterfilling_le_of_inj {g : Fin K → ℝ} {P sigmaSq : �
     exact hstep1.trans hstep2
   exact hutil_le.trans (hqS_max q' hq'_mem)
 
-/-- Top-$L$ carrier optimality (`Section 5`, Observation `(c)` of `arXiv:2206.10211v1`): among
+/-- Top-$L$ carrier optimality (`Section 5`, Observation `(c)` of `arXiv:2206.10211v2`): among
 carrier subsets of size at most $|S|$, selecting a subset $S$ of the best channel gains
 ($g_k \le g_s$ for all $k \notin S, s \in S$) maximizes single-user water-filling throughput. -/
 theorem subsetUtility_waterfilling_top_carriers {g : Fin K → ℝ} {P sigmaSq : ℝ}
@@ -338,7 +338,7 @@ private lemma subsetUtility_eq_macUtility_update_of_mem {g : Fin N → Fin K →
     rw [Function.update_self, hsum0, add_zero]
 
 /-- Characterization of Nash equilibria of the disjoint-carrier water-filling game
-(`Proposition 1`, `arxiv.tex:366–369` of `arXiv:2206.10211v1`): a feasible power
+(`Proposition 1`, `arxiv.tex:366–369` of `arXiv:2206.10211v2`): a feasible power
 profile $\mathbf{p}$ with pairwise disjoint positive supports $\mathcal{L}_i$ and unassigned
 carrier set $\mathcal{L}_0$ is a Nash equilibrium of the disjoint-carrier water-filling game if
 and only if each user $i$ waterfills on $\mathcal{L}_i \cup \mathcal{L}_0$. -/
@@ -457,7 +457,7 @@ private lemma subsetWaterfilling_inv_lam_eq {g : Fin K → ℝ} {P sigmaSq lam :
   linarith
 
 /-- Nash equilibrium property of `FEAT` in the disjoint-carrier water-filling game
-(`Corollary 1`, `arxiv.tex:375–378` of `arXiv:2206.10211v1`): when $1 \le N \le K$,
+(`Corollary 1`, `arxiv.tex:375–378` of `arXiv:2206.10211v2`): when $1 \le N \le K$,
 $g_n^k > 0$, $\overline{P}_n > 0$, $\sigma^2 > 0$, and $\delta > 0$, the power profile $\mathbf{p}$
 obtained by water-filling on each user's `FEAT` carrier set $\mathcal{L}_i$ satisfies
 $\mathcal{L}_i = \{k \mid p_i^k > 0\}$ and is a Nash equilibrium of the disjoint-carrier

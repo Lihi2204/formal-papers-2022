@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
-# Exponentiated Gradient via Quadratic Reparameterization (`arXiv:2205.15235v1`)
+# Exponentiated Gradient via Quadratic Reparameterization (`arXiv:2205.15235v2`)
 
 This module formalizes the Exponentiated Gradient (EG) example over the filled-in simplex from
 Section 3.1 (`algorithm.tex`, lines 62–70, including Footnote 1) of Ghai–Lu–Hazan
-(`arXiv:2205.15235v1`), stated on the canonical negative Shannon entropy `Convex.negEntropy` and
+(`arXiv:2205.15235v2`), stated on the canonical negative Shannon entropy `Convex.negEntropy` and
 probability simplex `Convex.probSimplex` from `PaperLib.Analysis.Convex.SemiconvexSmooth`:
 
 1. **Domains and quadratic reparameterization (`algorithm.tex:64-68`)**:

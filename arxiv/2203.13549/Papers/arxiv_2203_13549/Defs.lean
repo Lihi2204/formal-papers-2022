@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikolai Karol, "An existence criterion for a cycle such that the vertex set beyond this cycle is
-independent", arXiv:2203.13549 (v2), https://arxiv.org/abs/2203.13549. Original paper copyright (c)
+independent", arXiv:2203.13549 (v3), https://arxiv.org/abs/2203.13549. Original paper copyright (c)
 2020 Nikolai Karol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Combinatorics.SimpleGraph.Paths
 # Independent-Complement Cycles, Cycle–Path Decompositions, and Preliminaries
 
 This module introduces the core definitions and preliminary results used in the formalization of
-Nikolai Karol's degree criterion for a cycle with independent complement (`arXiv:2203.13549v2`).
+Nikolai Karol's degree criterion for a cycle with independent complement (`arXiv:2203.13549v3`).
 
 ## Main declarations
 

@@ -1,11 +1,13 @@
-# On the Impossibility of Decomposing Binary Matroids (`arXiv:2206.12896v1`)
+# On the Impossibility of Decomposing Binary Matroids (`arXiv:2206.12896v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **On the Impossibility of Decomposing Binary Matroids** by Marilena
-Leichter, Benjamin Moseley, and Kirk Pruhs (`arXiv:2206.12896v1`).
+Leichter, Benjamin Moseley, and Kirk Pruhs (`arXiv:2206.12896v2`).
 
 ## Formalization Notes
 
-1. **Lemma 3 (`ArXiVmain.tex:224`, `arXiv:2206.12896v1`, `n = 1` boundary case)**:
+1. **Lemma 3 (`ArXiVmain.tex:224`, `arXiv:2206.12896v2`, `n = 1` boundary case)**:
    - **Compiled claim**: Lemma 3 (lines 220–225) asserts that taking `d = n` gives coloring number
      `k = ⌈2 ^ n / n⌉` for the binary vector matroid `binaryMatroid n`.
    - **Discrepancy and disproof**: For `n = 1`, `binaryMatroid 1` is a 1-element rank-1 loopless
@@ -18,7 +20,7 @@ Leichter, Benjamin Moseley, and Kirk Pruhs (`arXiv:2206.12896v1`).
      `⌈2 ^ n / n⌉` for every `n ≥ 2` since `n ∤ 2 ^ n - 1` (`not_dvd_two_pow_sub_one`,
      `chromaticNumber_binaryMatroid_eq_ceil`). All downstream results in Section 2 remain valid.
 
-2. **Proof of Theorem 5 (`ArXiVmain.tex:297`, `arXiv:2206.12896v1`, intermediate partition-length bound)**:
+2. **Proof of Theorem 5 (`ArXiVmain.tex:297`, `arXiv:2206.12896v2`, intermediate partition-length bound)**:
    - **Compiled proof step**: Line 297 in the proof of Theorem 5 asserts *"Then using the fact that
      $\ell$ is at most $n$..."* when bounding the number of rank-`d` flats covered across the `ℓ`
      parts `X₁, ..., X_ℓ` of an arbitrary `(b, c)`-decomposition of `binaryMatroid n`.
@@ -44,7 +46,7 @@ Leichter, Benjamin Moseley, and Kirk Pruhs (`arXiv:2206.12896v1`).
 - **Title**: *On the Impossibility of Decomposing Binary Matroids*
 - **Author(s)**: Marilena Leichter, Benjamin Moseley, Kirk Pruhs
 - **Copyright**: Copyright © 2022 Marilena Leichter, Benjamin Moseley, Kirk Pruhs (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.12896 (`arXiv:2206.12896v1`); arXiv cs.DS (2022)
+- **Source**: https://arxiv.org/abs/2206.12896 (`arXiv:2206.12896v2`); arXiv cs.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

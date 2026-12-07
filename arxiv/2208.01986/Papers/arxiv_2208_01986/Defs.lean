@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.Spectrum.Prime.Topology
 /-!
 # The $S$-Prime Spectrum and the $S$-Zariski Topology
 
-This file formalizes the foundational carriers of `arXiv:2208.01986v1`: $S$-prime ideals of a
+This file formalizes the foundational carriers of `arXiv:2208.01986v2`: $S$-prime ideals of a
 commutative ring $R$ with respect to a multiplicatively closed subset $S$, the $S$-prime spectrum
 $\mathrm{Spec}_S R$, the canonical colon-prime map $\mathrm{Spec}_S R \to \mathrm{Spec} R$, the
 $S$-variety operator $V_S$, the basic open subsets $D_S$, and the $S$-Zariski topology on

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luiz Renato Fontes, Fabio P. Machado,
    Rinaldo B. Schinazi, "Null recurrence and transience for a binomial catastrophe model in
-   random environment", arXiv:2211.14193v1, https://arxiv.org/abs/2211.14193. Original paper
+   random environment", arXiv:2211.14193v2, https://arxiv.org/abs/2211.14193. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2211_14193.Representation
 # The Binomial Catastrophe Model in Random Environment: Transience (Theorem 2)
 
 This module formalizes Section 4.2 ("Proof of Theorem 2", `main.tex:399-488`) and Theorem 2
-(`main.tex:96-102`) of Fontes, Machado, and Schinazi (`arXiv:2211.14193v1`) under standard Lean
+(`main.tex:96-102`) of Fontes, Machado, and Schinazi (`arXiv:2211.14193v2`) under standard Lean
 axioms.
 -/
 

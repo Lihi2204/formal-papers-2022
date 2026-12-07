@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2204.04613v2`: On an exponential sum related to the Möbius function
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Wei Zhang's paper *On an exponential sum related to the Möbius function* (`arXiv:2204.04613v2`, published in *Proc. Amer. Math. Soc.* 2023), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero external megatheorems.
 
 ## Formalization Notes
@@ -37,7 +39,7 @@ This note records minor statement adjustments and conventions adopted while form
 - **Source**: https://arxiv.org/abs/2204.04613 (`arXiv:2204.04613v2`); Proc. Amer. Math. Soc. 2023; DOI: https://doi.org/10.1090/proc/16270
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Conditional Hypotheses
 

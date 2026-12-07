@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2204.11483v1`
+# Formalization of `arXiv:2204.11483v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -28,14 +30,14 @@
 - **Title**: *Estimation of Strong Structural Controllable Subspace of Network: Equitable Partition Method*
 - **Author(s)**: Lanhao Zhao
 - **Copyright**: Copyright © 2022 Lanhao Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.11483 (`arXiv:2204.11483v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2204.11483 (`arXiv:2204.11483v2`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Module Map
 
-This formalization covers all definitions, examples, lemmas, theorems, and structural duality/invariance analyses in `arXiv:2204.11483v1` (`conference_101719.tex`, lines 1--241) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, examples, lemmas, theorems, and structural duality/invariance analyses in `arXiv:2204.11483v2` (`conference_101719.tex`, lines 1--241) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `Papers/arxiv_2204_11483/Defs.lean`: Matrix-weighted graphs $G = (V, E, \mathcal{A})$, neighbor sets, matrix-weighted degrees, block Laplacian $L = D - \mathcal{A}$, graph partitions $\pi$ and block characteristic matrices $P(\pi)$ (including Example 1), leader input matrices $M$, Kalman controllable subspaces $\mathcal{W} = \langle L \mid M \rangle$, admissible weight families, the strong structural controllable subspace $\mathcal{W}' = \bigcap_w \mathcal{W}_w$, equitable partitions (Definition 1), and quotient graphs $G/\pi$ and quotient Laplacians $L_\pi$ (Definition 2).
 - `Papers/arxiv_2204_11483/EquitableQuotient.lean`: Quotient Laplacian block formulas, Lemma 2 ($L P_\pi = P_\pi L_\pi$ and $L$-invariance of $\mathrm{im}(P_\pi)$), verification of the diagonal convention in $L_\pi$ (see `## Formalization Notes`), the four-node diamond equitable partition characterization from Figure 1, sub-cell coarsening inclusions, and exact rank/dimension formulas $\dim_K \mathrm{im}(P_\pi) = k d$.

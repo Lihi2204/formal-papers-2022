@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,15 +21,15 @@ public import PaperLib.Algebra.NonAssociative.Alternative
 Formalization under standard Lean axioms of the Section 3 theory of alternative,
 pre-alternative, and post-alternative algebras, alternative bimodule algebras, semidirect products,
 and weighted alternative $\mathcal{O}$-operators and Rota–Baxter operators from Harrathi, Mabrouk,
-Ncib, and Silvestrov (`arXiv:2206.03629`), covering polarized associators and Malcev admissibility,
-`PreAltTotal`, `IsAltBimodule.isMalcevRep_sub`, `PreAltToPreMalcev`, `AltSemidirect`,
-`PostAltZeroDot`, `PostAltDot`, `PostAltAssoc`, `WeightedAltOOpCarrier`, `AltRotaBaxterPostAlt`,
-and explicit split-octonion counterexamples to `SatisfiesLiteralPostAltEight` and
-`SatisfiesLiteralPreAltTwo`.
+Ncib, and Silvestrov (`arXiv:2206.03629v1`), covering polarized associators and Malcev
+admissibility, `PreAltTotal`, `IsAltBimodule.isMalcevRep_sub`, `PreAltToPreMalcev`,
+`AltSemidirect`, `PostAltZeroDot`, `PostAltDot`, `PostAltAssoc`, `WeightedAltOOpCarrier`,
+`AltRotaBaxterPostAlt`, and explicit split-octonion counterexamples to
+`SatisfiesLiteralPostAltEight` and `SatisfiesLiteralPreAltTwo`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03629».isAlternative_iff_associator_add_swap`, `IsMalcevAdmissible`,
+- `Papers.arxiv_2206_03629.isAlternative_iff_associator_add_swap`, `IsMalcevAdmissible`,
   `alt_isMalcevAdmissible`, `leftSuccEnd`, `rightPrecEnd`, `PreAltTotal.instIsAlternative`,
   `PreAltTotal.isAltBimodule`, `IsAltBimodule.isMalcevRep_sub`, `PreAltToPreMalcev`,
   `PreMalcevRing.ofPreAlt`, `AltSemidirect.isAlternative_iff`, `isAltBimoduleAlgebra_regular`,
@@ -40,13 +40,12 @@ and explicit split-octonion counterexamples to `SatisfiesLiteralPostAltEight` an
 
 ## Source correspondence
 
-- `main.tex`: Section 3.1, Remark 3.1 (`\label{remequivdef:altalg}`),
-  Example 3.1, Propositions 3.1–3.2 (`\label{prealt==>premal}`); Section 3.2, Proposition 3.3
-  (`\label{semidirectproductalt}`), Remark 3.2, Theorems 3.1–3.2 (`\label{thm:depostalt}`), and
-  Corollary 3.1 (`\label{cor:postaltRB}`).
+- `main.tex`: Section 3.1, Remark 3.1 (Eqs. (3.2)–(3.3)),
+  Example 3.1, Propositions 3.1–3.2; Section 3.2, Proposition 3.3,
+  Remark 3.2, Theorems 3.1–3.2 (Eq. (3.30)), and Corollary 3.1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03629
 universe u v w
@@ -95,7 +94,7 @@ theorem isAlternative_iff_associator_add_swap_of_isAddTorsionFree (A : Type*)
     fun x y ↦ eq_zero_of_add_self_eq_zero_of_isAddTorsionFree (hR y y x)⟩
 
 /-- Predicate asserting that a non-unital ring `A` is *Malcev admissible*. -/
-def IsMalcevAdmissible (A : Type*) [NonUnitalNonAssocRing A] : Prop :=
+@[expose] def IsMalcevAdmissible (A : Type*) [NonUnitalNonAssocRing A] : Prop :=
   ∀ x y z : AltMalcev A, malcevJacobian x y ⁅x, z⁆ = ⁅malcevJacobian x y z, x⁆
 
 theorem isMalcevAdmissible_def (A : Type*) [NonUnitalNonAssocRing A] :
@@ -106,7 +105,8 @@ theorem isMalcevAdmissible_def (A : Type*) [NonUnitalNonAssocRing A] :
       ∀ x y z : AltMalcev A, malcevJacobian x y ⁅x, z⁆ = ⁅malcevJacobian x y z, x⁆ := Iff.rfl
 
 /-- Constructs `MalcevRing (AltMalcev A)` from `IsMalcevAdmissible A`. -/
-@[instance_reducible] def IsMalcevAdmissible.toMalcevRing {A : Type*} [NonUnitalNonAssocRing A]
+@[expose, instance_reducible]
+def IsMalcevAdmissible.toMalcevRing {A : Type*} [NonUnitalNonAssocRing A]
     (h : IsMalcevAdmissible A) : MalcevRing (AltMalcev A) where
   add_lie x y z := by
     simp only [AltMalcev.lie_def, AltMalcev.toRing_add, ← AltMalcev.of_add]
@@ -118,7 +118,8 @@ theorem isMalcevAdmissible_def (A : Type*) [NonUnitalNonAssocRing A] :
   malcev_jacobi := h
 
 /-- Constructs `MalcevAlgebra R (AltMalcev A)` from `IsMalcevAdmissible A`. -/
-@[instance_reducible] def IsMalcevAdmissible.toMalcevAlgebra (R : Type u) {A : Type v} [CommRing R]
+@[expose, instance_reducible]
+def IsMalcevAdmissible.toMalcevAlgebra (R : Type u) {A : Type v} [CommRing R]
     [NonUnitalNonAssocRing A] [Module R A] [IsScalarTower R A A] [SMulCommClass R A A]
     (h : IsMalcevAdmissible A) : @MalcevAlgebra R (AltMalcev A) _ (h.toMalcevRing) :=
   let _ : MalcevRing (AltMalcev A) := h.toMalcevRing
@@ -144,7 +145,7 @@ private lemma preAltTotal_eq_zero_iff {A : Type*} [AddCommGroup A] (x : PreAltTo
   ⟨fun h ↦ by rw [h]; rfl, fun h ↦ by rw [← PreAltTotal.of_toPreAlt x, h]; rfl⟩
 
 /-- Left `succ`-multiplication operator `PreAltTotal A →ₗ[R] Module.End R (PreAltTotal A)`. -/
-def leftSuccEnd (R A : Type*) [CommRing R] [PreAltRing A] [PreAltAlgebra R A] :
+@[expose] def leftSuccEnd (R A : Type*) [CommRing R] [PreAltRing A] [PreAltAlgebra R A] :
     PreAltTotal A →ₗ[R] Module.End R (PreAltTotal A) where
   toFun x :=
     ⟨⟨fun y ↦ PreAltTotal.of (PreAltRing.succ x.toPreAlt y.toPreAlt),
@@ -163,7 +164,7 @@ theorem leftSuccEnd_def (R A : Type*) [CommRing R] [PreAltRing A] [PreAltAlgebra
     leftSuccEnd R A x y = PreAltTotal.of (PreAltRing.succ x.toPreAlt y.toPreAlt) := rfl
 
 /-- Right `prec`-multiplication operator `PreAltTotal A →ₗ[R] Module.End R (PreAltTotal A)`. -/
-def rightPrecEnd (R A : Type*) [CommRing R] [PreAltRing A] [PreAltAlgebra R A] :
+@[expose] def rightPrecEnd (R A : Type*) [CommRing R] [PreAltRing A] [PreAltAlgebra R A] :
     PreAltTotal A →ₗ[R] Module.End R (PreAltTotal A) where
   toFun x :=
     ⟨⟨fun y ↦ PreAltTotal.of (PreAltRing.prec y.toPreAlt x.toPreAlt),
@@ -342,14 +343,14 @@ theorem IsAltBimodule.isMalcevRep_sub {R A V : Type*} [CommRing R] [NonUnitalNon
   exact h.sub_malcevRep_id x.toRing y.toRing z.toRing v
 
 /-- Type wrapper equipping a `PreAltRing A` with `x ▷ y = x ≻ y - y ≺ x`. -/
-def PreAltToPreMalcev (A : Type v) : Type v := A
+@[expose] def PreAltToPreMalcev (A : Type v) : Type v := A
 
 namespace PreAltToPreMalcev
 
 /-- Wraps an element of `A` into `PreAltToPreMalcev A`. -/
-def of {A : Type v} (x : A) : PreAltToPreMalcev A := x
+@[expose] def of {A : Type v} (x : A) : PreAltToPreMalcev A := x
 /-- Extracts the underlying element of `A` from `PreAltToPreMalcev A`. -/
-def toPreAlt {A : Type v} (x : PreAltToPreMalcev A) : A := x
+@[expose] def toPreAlt {A : Type v} (x : PreAltToPreMalcev A) : A := x
 
 @[simp] theorem toPreAlt_of {A : Type v} (x : A) : toPreAlt (of x) = x := rfl
 @[simp] theorem of_toPreAlt {A : Type v} (x : PreAltToPreMalcev A) : of (toPreAlt x) = x := rfl
@@ -438,11 +439,11 @@ instance instPreMalcevAlgebra {R : Type u} {A : Type v} [CommRing R] [PreAltRing
 end PreAltToPreMalcev
 
 /-- Explicit `PreMalcevRing` constructor from any `PreAltRing A`. -/
-@[instance_reducible] def PreMalcevRing.ofPreAlt (A : Type v) [PreAltRing A] :
+@[expose, instance_reducible] def PreMalcevRing.ofPreAlt (A : Type v) [PreAltRing A] :
     PreMalcevRing (PreAltToPreMalcev A) := inferInstance
 
 /-- Explicit `PreMalcevAlgebra R` constructor from any `PreAltAlgebra R A`. -/
-@[instance_reducible] def PreMalcevAlgebra.ofPreAlt (R : Type u) (A : Type v) [CommRing R]
+@[expose, instance_reducible] def PreMalcevAlgebra.ofPreAlt (R : Type u) (A : Type v) [CommRing R]
     [PreAltRing A] [PreAltAlgebra R A] : PreMalcevAlgebra R (PreAltToPreMalcev A) := inferInstance
 
 /-! ### 3. $A$-bimodule alternative algebras and semidirect products -/
@@ -683,13 +684,13 @@ theorem isAltBimoduleAlgebra_regular (R A : Type*) [CommRing R] [NonUnitalNonAss
 /-! ### 4. Post-alternative algebras and associated alternative algebras -/
 
 /-- Type wrapper equipping a `PostAltRing A` with `dot = 0` with its `PreAltRing` structure. -/
-def PostAltZeroDot (A : Type v) : Type v := A
+@[expose] def PostAltZeroDot (A : Type v) : Type v := A
 
 namespace PostAltZeroDot
 /-- Wraps an element of `A` into `PostAltZeroDot A`. -/
-def of {A : Type v} (x : A) : PostAltZeroDot A := x
+@[expose] def of {A : Type v} (x : A) : PostAltZeroDot A := x
 /-- Extracts the underlying element of `A` from `PostAltZeroDot A`. -/
-def toPostAlt {A : Type v} (x : PostAltZeroDot A) : A := x
+@[expose] def toPostAlt {A : Type v} (x : PostAltZeroDot A) : A := x
 @[simp] theorem toPostAlt_of {A : Type v} (x : A) : toPostAlt (of x) = x := rfl
 @[simp] theorem of_toPostAlt {A : Type v} (x : PostAltZeroDot A) : of (toPostAlt x) = x := rfl
 instance instNonempty {A : Type v} [Nonempty A] : Nonempty (PostAltZeroDot A) := ‹_›
@@ -713,7 +714,7 @@ private lemma eq_zero_iff {A : Type v} [AddCommGroup A] (x : PostAltZeroDot A) :
   ⟨fun h ↦ by rw [h]; rfl, fun h ↦ by rw [← of_toPostAlt x, h]; rfl⟩
 
 /-- When `PostAltRing.dot = 0` on `A`, `(PostAltZeroDot A, prec, succ)` is a `PreAltRing`. -/
-@[instance_reducible] def toPreAltRing {A : Type v} [PostAltRing A]
+@[expose, instance_reducible] def toPreAltRing {A : Type v} [PostAltRing A]
     (hd : ∀ x y : A, PostAltRing.dot x y = 0) : PreAltRing (PostAltZeroDot A) where
   prec x y := of (PostAltRing.prec x.toPostAlt y.toPostAlt)
   succ x y := of (PostAltRing.succ x.toPostAlt y.toPostAlt)
@@ -740,7 +741,8 @@ private lemma eq_zero_iff {A : Type v} [AddCommGroup A] (x : PostAltZeroDot A) :
     (hd : ∀ x y : A, PostAltRing.dot x y = 0) (x y : PostAltZeroDot A) :
     @PreAltRing.succ _ (toPreAltRing hd) x y = of (PostAltRing.succ x.toPostAlt y.toPostAlt) := rfl
 /-- When `PostAltRing.dot = 0` on `A`, `(PostAltZeroDot A, prec, succ)` is a `PreAltAlgebra R`. -/
-@[instance_reducible] def toPreAltAlgebra (R : Type u) {A : Type v} [CommRing R] [PostAltRing A]
+@[expose, instance_reducible]
+def toPreAltAlgebra (R : Type u) {A : Type v} [CommRing R] [PostAltRing A]
     [PostAltAlgebra R A] (hd : ∀ x y : A, PostAltRing.dot x y = 0) :
     @PreAltAlgebra R (PostAltZeroDot A) _ (toPreAltRing hd) :=
   let _ : PreAltRing (PostAltZeroDot A) := toPreAltRing hd
@@ -858,7 +860,7 @@ end PostAltAssoc
 namespace PostAltRing
 
 /-- Left `succ`-multiplication operator `PostAltAssoc A →ₗ[R] Module.End R (PostAltDot A)`. -/
-def leftSuccEnd (R A : Type*) [CommRing R] [PostAltRing A] [PostAltAlgebra R A] :
+@[expose] def leftSuccEnd (R A : Type*) [CommRing R] [PostAltRing A] [PostAltAlgebra R A] :
     PostAltAssoc A →ₗ[R] Module.End R (PostAltDot A) where
   toFun x :=
     ⟨⟨fun y ↦ PostAltDot.of (succ x.toPostAlt y.toPostAlt),
@@ -877,7 +879,7 @@ theorem leftSuccEnd_def (R A : Type*) [CommRing R] [PostAltRing A] [PostAltAlgeb
     leftSuccEnd R A x y = PostAltDot.of (succ x.toPostAlt y.toPostAlt) := rfl
 
 /-- Right `prec`-multiplication operator `PostAltAssoc A →ₗ[R] Module.End R (PostAltDot A)`. -/
-def rightPrecEnd (R A : Type*) [CommRing R] [PostAltRing A] [PostAltAlgebra R A] :
+@[expose] def rightPrecEnd (R A : Type*) [CommRing R] [PostAltRing A] [PostAltAlgebra R A] :
     PostAltAssoc A →ₗ[R] Module.End R (PostAltDot A) where
   toFun x :=
     ⟨⟨fun y ↦ PostAltDot.of (prec y.toPostAlt x.toPostAlt),
@@ -923,6 +925,7 @@ end PostAltRing
 
 /-- Type wrapper equipping an $A$-bimodule alternative algebra `V` with the post-alternative
 operations induced by a `wt`-weighted alternative $\mathcal{O}$-operator `T : V →ₗ[R] A`. -/
+@[expose]
 def WeightedAltOOpCarrier {R A V : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
     [NonUnitalNonAssocRing V] [Module R V] (_l _r : A →ₗ[R] Module.End R V) (_wt : R)
     (_T : V →ₗ[R] A) : Type _ := V
@@ -932,10 +935,10 @@ variable {R A V : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
 variable [NonUnitalNonAssocRing V] [Module R V] {l r : A →ₗ[R] Module.End R V} {wt : R}
 variable {T : V →ₗ[R] A}
 /-- Wraps an element of `V` into `WeightedAltOOpCarrier l r wt T`. -/
-def of (l r : A →ₗ[R] Module.End R V) (wt : R) (T : V →ₗ[R] A) (v : V) :
+@[expose] def of (l r : A →ₗ[R] Module.End R V) (wt : R) (T : V →ₗ[R] A) (v : V) :
     WeightedAltOOpCarrier l r wt T := v
 /-- Extracts the underlying element of `V` from `WeightedAltOOpCarrier l r wt T`. -/
-def toMod (x : WeightedAltOOpCarrier l r wt T) : V := x
+@[expose] def toMod (x : WeightedAltOOpCarrier l r wt T) : V := x
 @[simp] theorem toMod_of (v : V) : toMod (of l r wt T v) = v := rfl
 @[simp] theorem of_toMod (x : WeightedAltOOpCarrier l r wt T) : of l r wt T (toMod x) = x := rfl
 instance instNonempty [Nonempty V] : Nonempty (WeightedAltOOpCarrier l r wt T) := ‹_›
@@ -972,7 +975,7 @@ variable {l r : A →ₗ[R] Module.End R V} {wt : R} {T : V →ₗ[R] A}
 
 /-- A `wt`-weighted alternative $\mathcal{O}$-operator `T` induces a `PostAltRing` structure on
 `WeightedAltOOpCarrier l r wt T`. -/
-@[instance_reducible] def toPostAltRing [IsAlternative V] (hV : IsAltBimoduleAlgebra R l r)
+@[expose, instance_reducible] def toPostAltRing [IsAlternative V] (hV : IsAltBimoduleAlgebra R l r)
     (hT : IsWeightedAltOOp l r wt T) : PostAltRing (WeightedAltOOpCarrier l r wt T) where
   prec a b := of l r wt T (r (T b.toMod) a.toMod)
   succ a b := of l r wt T (l (T a.toMod) b.toMod)
@@ -1019,7 +1022,8 @@ variable {l r : A →ₗ[R] Module.End R V} {wt : R} {T : V →ₗ[R] A}
     rw [← hV.isAltBimodule.right_alt_apply (T x.toMod) (T y.toMod) z.toMod]; abel
 
 /-- A `wt`-weighted $\mathcal{O}$-operator `T` induces a `PostAltAlgebra R` structure. -/
-@[instance_reducible] def toPostAltAlgebra [IsAlternative V] (hV : IsAltBimoduleAlgebra R l r)
+@[expose, instance_reducible]
+def toPostAltAlgebra [IsAlternative V] (hV : IsAltBimoduleAlgebra R l r)
     (hT : IsWeightedAltOOp l r wt T) :
     @PostAltAlgebra R (WeightedAltOOpCarrier l r wt T) _ (toPostAltRing hV hT) :=
   let _ : PostAltRing (WeightedAltOOpCarrier l r wt T) := toPostAltRing hV hT
@@ -1058,7 +1062,7 @@ theorem assocMul_apply (a b : WeightedAltOOpCarrier l r wt T) :
     add_comm (r (T b.toMod) a.toMod)]
 
 /-- The `wt`-weighted $\mathcal{O}$-operator `T` lifts to `→ₙₐ[R]`. -/
-def toAlgHom :
+@[expose] def toAlgHom :
     let _ : PostAltRing (WeightedAltOOpCarrier l r wt T) := toPostAltRing hV hT
     let _ : PostAltAlgebra R (WeightedAltOOpCarrier l r wt T) := toPostAltAlgebra hV hT
     PostAltAssoc (WeightedAltOOpCarrier l r wt T) →ₙₐ[R] A :=
@@ -1107,12 +1111,12 @@ abbrev of (wt : R) (P : A →ₗ[R] A) (x : A) : AltRotaBaxterPostAlt wt P :=
 /-- Extracts the underlying element of `A` from `AltRotaBaxterPostAlt wt P`. -/
 abbrev toAlg (x : AltRotaBaxterPostAlt wt P) : A := WeightedAltOOpCarrier.toMod x
 /-- A `wt`-weighted Rota–Baxter operator `P` induces a `PostAltRing` structure. -/
-@[instance_reducible] def toPostAltRing [IsAlternative A] (hP : IsAltRotaBaxterOp wt P) :
+@[expose, instance_reducible] def toPostAltRing [IsAlternative A] (hP : IsAltRotaBaxterOp wt P) :
     PostAltRing (AltRotaBaxterPostAlt wt P) :=
   WeightedAltOOpCarrier.toPostAltRing (isAltBimoduleAlgebra_regular R A)
     ((isAltRotaBaxterOp_iff_isWeightedAltOOp wt P).mp hP)
 /-- A `wt`-weighted Rota–Baxter operator `P` induces a `PostAltAlgebra R` structure. -/
-@[instance_reducible] def toPostAltAlgebra [IsAlternative A] (hP : IsAltRotaBaxterOp wt P) :
+@[expose, instance_reducible] def toPostAltAlgebra [IsAlternative A] (hP : IsAltRotaBaxterOp wt P) :
     @PostAltAlgebra R (AltRotaBaxterPostAlt wt P) _ (toPostAltRing hP) :=
   WeightedAltOOpCarrier.toPostAltAlgebra (isAltBimoduleAlgebra_regular R A)
     ((isAltRotaBaxterOp_iff_isWeightedAltOOp wt P).mp hP)
@@ -1126,7 +1130,7 @@ theorem succ_apply [IsAlternative A] (hP : IsAltRotaBaxterOp wt P)
     (x y : AltRotaBaxterPostAlt wt P) :
     @PostAltRing.dot _ (toPostAltRing hP) x y = of wt P (wt • (x.toAlg * y.toAlg)) := rfl
 /-- The `wt`-weighted Rota–Baxter operator `P` lifts to `→ₙₐ[R]`. -/
-def toAlgHom [IsAlternative A] (hP : IsAltRotaBaxterOp wt P) :
+@[expose] def toAlgHom [IsAlternative A] (hP : IsAltRotaBaxterOp wt P) :
     let _ : PostAltRing (AltRotaBaxterPostAlt wt P) := toPostAltRing hP
     let _ : PostAltAlgebra R (AltRotaBaxterPostAlt wt P) := toPostAltAlgebra hP
     PostAltAssoc (AltRotaBaxterPostAlt wt P) →ₙₐ[R] A :=
@@ -1141,18 +1145,19 @@ theorem id_isAltRotaBaxterOp_neg_one (R A : Type*) [CommRing R] [NonUnitalNonAss
     [Module R A] : IsAltRotaBaxterOp (-1 : R) (LinearMap.id : A →ₗ[R] A) := by
   rw [isAltRotaBaxterOp_iff]; intro x y; simp only [LinearMap.id_apply, neg_one_smul]; abel
 /-- `Invertible (2 : ℚ)` witness used for explicit rational octonion counterexamples. -/
-@[instance_reducible] def invTwoRat : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
+@[expose, instance_reducible]
+def invTwoRat : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
 /-- `PostAltRing` instance on `AltRotaBaxterPostAlt (-1) LinearMap.id` over `TauCeti.Octonion ℚ`. -/
-@[instance_reducible] noncomputable def octonionNegOneRB_postAltRing :
+@[expose, instance_reducible] noncomputable def octonionNegOneRBPostAltRing :
     PostAltRing (AltRotaBaxterPostAlt (-1 : ℚ)
       (LinearMap.id : TauCeti.Octonion ℚ →ₗ[ℚ] TauCeti.Octonion ℚ)) :=
   AltRotaBaxterPostAlt.toPostAltRing (id_isAltRotaBaxterOp_neg_one ℚ (TauCeti.Octonion ℚ))
 /-- `PostAltAlgebra ℚ` on `AltRotaBaxterPostAlt (-1) LinearMap.id` over `TauCeti.Octonion ℚ`. -/
-@[instance_reducible] noncomputable def octonionNegOneRB_postAltAlgebra :
+@[expose, instance_reducible] noncomputable def octonionNegOneRBPostAltAlgebra :
     @PostAltAlgebra ℚ
       (AltRotaBaxterPostAlt (-1 : ℚ)
         (LinearMap.id : TauCeti.Octonion ℚ →ₗ[ℚ] TauCeti.Octonion ℚ))
-      _ octonionNegOneRB_postAltRing :=
+      _ octonionNegOneRBPostAltRing :=
   AltRotaBaxterPostAlt.toPostAltAlgebra (id_isAltRotaBaxterOp_neg_one ℚ (TauCeti.Octonion ℚ))
 private def octX : TauCeti.Octonion ℚ := ⟨0, 0, ![1, 0, 0], 0⟩
 private def octY : TauCeti.Octonion ℚ := ⟨0, 0, 0, ![1, 0, 0]⟩
@@ -1174,10 +1179,10 @@ private lemma oct_assoc_sum_ne_zero
 identity operator on `TauCeti.Octonion ℚ`, the literal eighth post-alternative equation fails. -/
 theorem not_satisfiesLiteralPostAltEight_octonion :
     ¬ SatisfiesLiteralPostAltEight
-        (@PostAltRing.prec _ octonionNegOneRB_postAltRing)
-        (@PostAltRing.succ _ octonionNegOneRB_postAltRing)
-        (@PostAltRing.dot _ octonionNegOneRB_postAltRing) := by
-  let _ := octonionNegOneRB_postAltRing; rw [satisfiesLiteralPostAltEight_iff]; intro h
+        (@PostAltRing.prec _ octonionNegOneRBPostAltRing)
+        (@PostAltRing.succ _ octonionNegOneRBPostAltRing)
+        (@PostAltRing.dot _ octonionNegOneRBPostAltRing) := by
+  let _ := octonionNegOneRBPostAltRing; rw [satisfiesLiteralPostAltEight_iff]; intro h
   let mk (u : TauCeti.Octonion ℚ) : AltRotaBaxterPostAlt (-1 : ℚ)
       (LinearMap.id : TauCeti.Octonion ℚ →ₗ[ℚ] TauCeti.Octonion ℚ) :=
     AltRotaBaxterPostAlt.of (-1 : ℚ) _ u
@@ -1195,7 +1200,7 @@ theorem exists_postAltAlgebra_not_satisfiesLiteralPostAltEight :
       Nonempty (@PostAltAlgebra ℚ A _ hR) ∧
       ¬ SatisfiesLiteralPostAltEight (@PostAltRing.prec A hR) (@PostAltRing.succ A hR)
         (@PostAltRing.dot A hR) :=
-  ⟨_, octonionNegOneRB_postAltRing, ⟨octonionNegOneRB_postAltAlgebra⟩,
+  ⟨_, octonionNegOneRBPostAltRing, ⟨octonionNegOneRBPostAltAlgebra⟩,
     not_satisfiesLiteralPostAltEight_octonion⟩
 /-- Witness that `PostAltAssoc` on a post-alternative `ℚ`-algebra is alternative yet
 non-associative. -/
@@ -1204,9 +1209,9 @@ theorem exists_postAltAssoc_nonassoc :
       let _ := hR
       IsAlternative (PostAltAssoc A) ∧
       ¬ Std.Associative (· * · : PostAltAssoc A → PostAltAssoc A → PostAltAssoc A) := by
-  let _ := octonionNegOneRB_postAltRing; let _ := octonionNegOneRB_postAltAlgebra
+  let _ := octonionNegOneRBPostAltRing; let _ := octonionNegOneRBPostAltAlgebra
   let _ := invTwoRat
-  refine ⟨_, octonionNegOneRB_postAltRing, PostAltAssoc.isAlternativeOfInvertibleTwo ℚ, ?_⟩
+  refine ⟨_, octonionNegOneRBPostAltRing, PostAltAssoc.isAlternativeOfInvertibleTwo ℚ, ?_⟩
   intro ⟨hassoc⟩
   let C := AltRotaBaxterPostAlt (-1 : ℚ) (LinearMap.id : TauCeti.Octonion ℚ →ₗ[ℚ] _)
   let mk (u : TauCeti.Octonion ℚ) : PostAltAssoc C :=
@@ -1343,7 +1348,7 @@ instance instIsAlternative [NonUnitalNonAssocRing A] [IsAlternative A] :
         _root_.associator_add_swap_right, associator_self_right, add_zero, add_zero, add_zero]
 
 /-- Formal integration operator `f ↦ t * ∫ f dt` on `TruncPoly3 A`. -/
-def integOp (R A : Type*) [CommRing R] [Invertible (2 : R)] [NonUnitalNonAssocRing A]
+@[expose] def integOp (R A : Type*) [CommRing R] [Invertible (2 : R)] [NonUnitalNonAssocRing A]
     [Module R A] : TruncPoly3 A →ₗ[R] TruncPoly3 A where
   toFun x := ⟨0, x.c0, ⅟(2 : R) • x.c1⟩
   map_add' x y := by
@@ -1383,25 +1388,25 @@ noncomputable abbrev truncOctonionIntegOp :
     TruncPoly3 (TauCeti.Octonion ℚ) →ₗ[ℚ] TruncPoly3 (TauCeti.Octonion ℚ) :=
   @TruncPoly3.integOp ℚ (TauCeti.Octonion ℚ) _ invTwoRat _ _
 /-- `PostAltRing` instance on `AltRotaBaxterPostAlt 0 truncOctonionIntegOp`. -/
-@[instance_reducible] noncomputable def truncOctonionRB_postAltRing :
+@[expose, instance_reducible] noncomputable def truncOctonionRBPostAltRing :
     PostAltRing (AltRotaBaxterPostAlt (0 : ℚ) truncOctonionIntegOp) :=
   AltRotaBaxterPostAlt.toPostAltRing
     (@TruncPoly3.integOp_isAltRotaBaxterOp ℚ (TauCeti.Octonion ℚ) _ invTwoRat _ _)
-/-- Zero-dot property of `truncOctonionRB_postAltRing`. -/
+/-- Zero-dot property of `truncOctonionRBPostAltRing`. -/
 theorem truncOctonionRB_dot_eq_zero :
     ∀ x y : AltRotaBaxterPostAlt (0 : ℚ) truncOctonionIntegOp,
-      @PostAltRing.dot _ truncOctonionRB_postAltRing x y = 0 := fun _ _ ↦ by
+      @PostAltRing.dot _ truncOctonionRBPostAltRing x y = 0 := fun _ _ ↦ by
   simp only [AltRotaBaxterPostAlt.dot_apply, zero_smul, WeightedAltOOpCarrier.of_zero]
 /-- `PreAltRing` instance on `PostAltZeroDot (AltRotaBaxterPostAlt 0 truncOctonionIntegOp)`. -/
-@[instance_reducible] noncomputable def truncOctonionPreAltRing :
+@[expose, instance_reducible] noncomputable def truncOctonionPreAltRing :
     PreAltRing (PostAltZeroDot (AltRotaBaxterPostAlt (0 : ℚ) truncOctonionIntegOp)) :=
-  @PostAltZeroDot.toPreAltRing _ truncOctonionRB_postAltRing truncOctonionRB_dot_eq_zero
+  @PostAltZeroDot.toPreAltRing _ truncOctonionRBPostAltRing truncOctonionRB_dot_eq_zero
 /-- `PreAltAlgebra ℚ` on `PostAltZeroDot (AltRotaBaxterPostAlt 0 truncOctonionIntegOp)`. -/
-@[instance_reducible] noncomputable def truncOctonionPreAltAlgebra :
+@[expose, instance_reducible] noncomputable def truncOctonionPreAltAlgebra :
     @PreAltAlgebra ℚ (PostAltZeroDot (AltRotaBaxterPostAlt (0 : ℚ) truncOctonionIntegOp))
       _ truncOctonionPreAltRing :=
-  let _ := truncOctonionRB_postAltRing
-  let _ : @PostAltAlgebra ℚ _ _ truncOctonionRB_postAltRing :=
+  let _ := truncOctonionRBPostAltRing
+  let _ : @PostAltAlgebra ℚ _ _ truncOctonionRBPostAltRing :=
     AltRotaBaxterPostAlt.toPostAltAlgebra
       (@TruncPoly3.integOp_isAltRotaBaxterOp ℚ (TauCeti.Octonion ℚ) _ invTwoRat _ _)
   PostAltZeroDot.toPreAltAlgebra ℚ truncOctonionRB_dot_eq_zero

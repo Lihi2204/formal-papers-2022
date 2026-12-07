@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Bai, Saurabh Amin, Xudong Wang, Li
    Jin, "Securing Signal-free Intersections against Strategic Jamming Attacks: A Macroscopic
-   Approach", arXiv:2204.08187, https://arxiv.org/abs/2204.08187v1. Original paper copyright (c)
+   Approach", arXiv:2204.08187, https://arxiv.org/abs/2204.08187v2. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -58,7 +58,7 @@ rate $\mu \in [0, \bar{\mu}]$ against an attacker choosing $\lambda \in [0, \bar
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.08187v1`):
+Anchored to `main.tex` (`arXiv:2204.08187v2`):
 
 - Section III-C, Theorem 2 (lines 315–350, 372–395): `minStableRecovery` through
   `isRecoveryNashEquilibriumZeroIdle_iff`.
@@ -68,7 +68,7 @@ Anchored to `main.tex` (`arXiv:2204.08187v1`):
 
 ## Formalization Notes
 
-- In `arXiv:2204.08187v1` Section III-C, line 342 describes $\widehat{\mu}$ as solving
+- In `arXiv:2204.08187v2` Section III-C, line 342 describes $\widehat{\mu}$ as solving
   $\frac{\partial u_2(\bar{\lambda}, \mu)}{\partial \mu} = 0$ on $[0, \bar{\mu}]$, whereas the
   proof on line 385 defines $\widehat{\mu}$ as the unique stationary solution on the unconstrained
   stable ray $(\frac{\bar{\lambda}(r - f')}{f - r}, +\infty)$ so that the exhaustive-recovery

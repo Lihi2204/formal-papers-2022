@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ferenc Cole Thierrin, Fady Alajaji, Tamás
    Linder, "R\'{e}nyi Cross-Entropy Measures for Common Distributions and Processes with
-   Memory", arXiv:2208.06983 (v1), https://arxiv.org/abs/2208.06983v1, DOI:
+   Memory", arXiv:2208.06983 (v2), https://arxiv.org/abs/2208.06983v2, DOI:
    https://doi.org/10.3390/e24101417. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 # Rényi and Natural Rényi Differential Cross-Entropy Rates for Stationary Gaussian Processes
 
 Formalization of Section 4 (Table 3) of Thierrin, Alajaji, and Linder
-(`arXiv:2208.06983v1`): Shannon, Rényi, and Natural Rényi differential cross-entropy rates between
+(`arXiv:2208.06983v2`): Shannon, Rényi, and Natural Rényi differential cross-entropy rates between
 two stationary zero-mean Gaussian processes with bounded positive even spectral densities `f` and
 `g`, proved under standard Lean axioms via the Szegő eigenvalue distribution
 theorem, concavity of `log det`, and Loewner matrix inversion antitonicity.

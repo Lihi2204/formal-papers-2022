@@ -35,7 +35,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the 2D spatial and space-time differential operators, singular and angular
 spherical means, differentiation under the double integral, and the 2D Darboux PDE used in
-Section 2.3 (`\label{sec:2_2}`, Acoustics) of Calhoun, Chudzik, and Helzel (arXiv:2205.07572).
+Section 2.3 (Acoustics) of Calhoun, Chudzik, and Helzel (arXiv:2205.07572v2).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Section 2.3 (`\label{sec:2_2}`, Acoustics) of Calhoun, Chudzik, and Helzel (arXi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
@@ -73,71 +73,71 @@ open scoped ContDiff Interval
 section PartialDerivatives
 
 /-- Partial derivative with respect to the first spatial coordinate `x` for `f : ℝ → ℝ → ℝ`. -/
-noncomputable def dx2 (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := deriv (fun s ↦ f s y) x
+@[expose] noncomputable def dx2 (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := deriv (fun s ↦ f s y) x
 
 /-- Partial derivative with respect to the second spatial coordinate `y` for `f : ℝ → ℝ → ℝ`. -/
-noncomputable def dy2 (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := deriv (fun s ↦ f x s) y
+@[expose] noncomputable def dy2 (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := deriv (fun s ↦ f x s) y
 
 /-- Two-dimensional Laplacian `Δ f = ∂_{xx} f + ∂_{yy} f` for `f : ℝ → ℝ → ℝ`. -/
-noncomputable def laplacian2D (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+@[expose] noncomputable def laplacian2D (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   dx2 (dx2 f) x y + dy2 (dy2 f) x y
 
 /-- Two-dimensional divergence `∂_x u + ∂_y v` for spatial components `u, v : ℝ → ℝ → ℝ`. -/
-noncomputable def div2D (u v : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := dx2 u x y + dy2 v x y
+@[expose] noncomputable def div2D (u v : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := dx2 u x y + dy2 v x y
 
 /-- Two-dimensional scalar vorticity `∂_x v - ∂_y u` for spatial components `u, v : ℝ → ℝ → ℝ`. -/
-noncomputable def vorticity2D (u v : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := dx2 v x y - dy2 u x y
+@[expose] noncomputable def vorticity2D (u v : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := dx2 v x y - dy2 u x y
 
 /-- Time partial derivative `∂_t f` for a space-time field `f : ℝ → ℝ → ℝ → ℝ`. -/
-noncomputable def dt' (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ := deriv (fun s ↦ f x y s) t
+@[expose] noncomputable def dt' (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ := deriv (fun s ↦ f x y s) t
 
 /-- First spatial partial derivative `∂_x f` for a space-time field `f : ℝ → ℝ → ℝ → ℝ`. -/
-noncomputable def dx' (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ := deriv (fun s ↦ f s y t) x
+@[expose] noncomputable def dx' (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ := deriv (fun s ↦ f s y t) x
 
 /-- Second spatial partial derivative `∂_y f` for a space-time field `f : ℝ → ℝ → ℝ → ℝ`. -/
-noncomputable def dy' (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ := deriv (fun s ↦ f x s t) y
+@[expose] noncomputable def dy' (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ := deriv (fun s ↦ f x s t) y
 
 /-- Two-dimensional spatial Laplacian `∂_{xx} f + ∂_{yy} f` for a space-time field
 `f : ℝ → ℝ → ℝ → ℝ`. -/
-noncomputable def laplacian2D' (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
+@[expose] noncomputable def laplacian2D' (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
   dx' (dx' f) x y t + dy' (dy' f) x y t
 
 /-- Two-dimensional spatial divergence `∂_x u + ∂_y v` for space-time velocity components
 `u, v : ℝ → ℝ → ℝ → ℝ`. -/
-noncomputable def div2D' (u v : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
+@[expose] noncomputable def div2D' (u v : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
   dx' u x y t + dy' v x y t
 
 /-- Two-dimensional scalar vorticity `∂_x v - ∂_y u` for space-time velocity components
 `u, v : ℝ → ℝ → ℝ → ℝ`. -/
-noncomputable def vorticity2D' (u v : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
+@[expose] noncomputable def vorticity2D' (u v : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
   dx' v x y t - dy' u x y t
 
-theorem dx2_def (f : ℝ → ℝ → ℝ) (x y : ℝ) : dx2 f x y = deriv (fun s ↦ f s y) x := rfl
+theorem dx2_def (f : ℝ → ℝ → ℝ) (x y : ℝ) : dx2 f x y = deriv (fun s ↦ f s y) x := by rfl
 
-theorem dy2_def (f : ℝ → ℝ → ℝ) (x y : ℝ) : dy2 f x y = deriv (fun s ↦ f x s) y := rfl
+theorem dy2_def (f : ℝ → ℝ → ℝ) (x y : ℝ) : dy2 f x y = deriv (fun s ↦ f x s) y := by rfl
 
 theorem laplacian2D_def (f : ℝ → ℝ → ℝ) (x y : ℝ) :
-    laplacian2D f x y = deriv (fun s ↦ dx2 f s y) x + deriv (fun s ↦ dy2 f x s) y := rfl
+    laplacian2D f x y = deriv (fun s ↦ dx2 f s y) x + deriv (fun s ↦ dy2 f x s) y := by rfl
 
-theorem div2D_def (u v : ℝ → ℝ → ℝ) (x y : ℝ) : div2D u v x y = dx2 u x y + dy2 v x y := rfl
+theorem div2D_def (u v : ℝ → ℝ → ℝ) (x y : ℝ) : div2D u v x y = dx2 u x y + dy2 v x y := by rfl
 
 theorem vorticity2D_def (u v : ℝ → ℝ → ℝ) (x y : ℝ) :
-    vorticity2D u v x y = dx2 v x y - dy2 u x y := rfl
+    vorticity2D u v x y = dx2 v x y - dy2 u x y := by rfl
 
-theorem dt'_def (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : dt' f x y t = deriv (fun s ↦ f x y s) t := rfl
+theorem dt'_def (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : dt' f x y t = deriv (fun s ↦ f x y s) t := by rfl
 
-theorem dx'_def (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : dx' f x y t = deriv (fun s ↦ f s y t) x := rfl
+theorem dx'_def (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : dx' f x y t = deriv (fun s ↦ f s y t) x := by rfl
 
-theorem dy'_def (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : dy' f x y t = deriv (fun s ↦ f x s t) y := rfl
+theorem dy'_def (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : dy' f x y t = deriv (fun s ↦ f x s t) y := by rfl
 
 theorem laplacian2D'_def (f : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    laplacian2D' f x y t = dx' (dx' f) x y t + dy' (dy' f) x y t := rfl
+    laplacian2D' f x y t = dx' (dx' f) x y t + dy' (dy' f) x y t := by rfl
 
 theorem div2D'_def (u v : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    div2D' u v x y t = dx' u x y t + dy' v x y t := rfl
+    div2D' u v x y t = dx' u x y t + dy' v x y t := by rfl
 
 theorem vorticity2D'_def (u v : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    vorticity2D' u v x y t = dx' v x y t - dy' u x y t := rfl
+    vorticity2D' u v x y t = dx' v x y t - dy' u x y t := by rfl
 
 /-! #### Fréchet-derivative representations, regularity, and Schwarz symmetry -/
 
@@ -202,7 +202,7 @@ theorem contDiff_div2D {n : ℕ∞} {u v : ℝ → ℝ → ℝ}
     (hv : ContDiff ℝ (n + 1 : ℕ∞) (Function.uncurry v)) :
     ContDiff ℝ n (Function.uncurry (div2D u v)) := by
   have hfun : Function.uncurry (div2D u v) =
-      Function.uncurry (dx2 u) + Function.uncurry (dy2 v) := rfl
+      Function.uncurry (dx2 u) + Function.uncurry (dy2 v) := by rfl
   rw [hfun]
   exact (contDiff_dx2 hu).add (contDiff_dy2 hv)
 
@@ -210,7 +210,7 @@ theorem contDiff_laplacian2D {n : ℕ∞} {f : ℝ → ℝ → ℝ}
     (hf : ContDiff ℝ ((n + 1 : ℕ∞) + 1 : ℕ∞) (Function.uncurry f)) :
     ContDiff ℝ n (Function.uncurry (laplacian2D f)) := by
   have hfun : Function.uncurry (laplacian2D f) =
-      Function.uncurry (dx2 (dx2 f)) + Function.uncurry (dy2 (dy2 f)) := rfl
+      Function.uncurry (dx2 (dx2 f)) + Function.uncurry (dy2 (dy2 f)) := by rfl
   rw [hfun]
   exact (contDiff_dx2 (contDiff_dx2 hf)).add (contDiff_dy2 (contDiff_dy2 hf))
 
@@ -446,7 +446,7 @@ noncomputable def sphericalMean2D (f : ℝ → ℝ → ℝ) (R x y : ℝ) : ℝ 
 /-- Desingularized angular representation of the two-dimensional spherical mean via the substitution
 `s = R sin θ`:
 `M_R{f}(x, y) = (2π)⁻¹ ∫_0^{2π} ∫_0^{π/2} f(x + R sin θ cos φ, y + R sin θ sin φ) sin θ dθ dφ`. -/
-noncomputable def sphericalMean2DAng (f : ℝ → ℝ → ℝ) (R x y : ℝ) : ℝ :=
+@[expose] noncomputable def sphericalMean2DAng (f : ℝ → ℝ → ℝ) (R x y : ℝ) : ℝ :=
   (2 * Real.pi)⁻¹ *
     ∫ φ in (0 : ℝ)..(2 * Real.pi),
       ∫ θ in (0 : ℝ)..(Real.pi / 2),
@@ -458,7 +458,7 @@ theorem sphericalMean2D_def (f : ℝ → ℝ → ℝ) (R x y : ℝ) :
         ∫ φ in (0 : ℝ)..(2 * Real.pi),
           ∫ s in (0 : ℝ)..R,
             f (x + s * Real.cos φ) (y + s * Real.sin φ) *
-              (s / Real.sqrt (R ^ 2 - s ^ 2)) := rfl
+              (s / Real.sqrt (R ^ 2 - s ^ 2)) := by rfl
 
 theorem sphericalMean2DAng_def (f : ℝ → ℝ → ℝ) (R x y : ℝ) :
     sphericalMean2DAng f R x y =
@@ -466,7 +466,7 @@ theorem sphericalMean2DAng_def (f : ℝ → ℝ → ℝ) (R x y : ℝ) :
         ∫ φ in (0 : ℝ)..(2 * Real.pi),
           ∫ θ in (0 : ℝ)..(Real.pi / 2),
             f (x + R * Real.sin θ * Real.cos φ) (y + R * Real.sin θ * Real.sin φ) *
-              Real.sin θ := rfl
+              Real.sin θ := by rfl
 
 private lemma radialKernel_hasDerivAt {R s : ℝ} (hs : s ∈ Ico 0 R) :
     HasDerivAt (fun t ↦ -Real.sqrt (R ^ 2 - t ^ 2)) (s / Real.sqrt (R ^ 2 - s ^ 2)) s := by

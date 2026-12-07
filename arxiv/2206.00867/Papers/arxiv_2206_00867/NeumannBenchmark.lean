@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Authors: Ting Wang, Jaroslaw Knap
 Title: Stochastic Deep-Ritz for Parametric Uncertainty Quantification
-Source: arXiv:2206.00867 (v1), https://arxiv.org/abs/2206.00867
+Source: arXiv:2206.00867 (v3), https://arxiv.org/abs/2206.00867
 Copyright © 2022 Ting Wang, Jaroslaw Knap. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Sobolev.W1p.Zero
 /-!
 # Section 4.2: Quadratic and Semilinear Elliptic Neumann Benchmark
 
-Formalization of Section 4.2 of `arXiv:2206.00867v1`: the
+Formalization of Section 4.2 of `arXiv:2206.00867v3`: the
 $d$-dimensional semilinear and quadratic Neumann benchmark on $[0, 1]^d$ ($d = 2$ and $d = 10$)
 with random diffusivity $\kappa(x, Z) = d + 1 + \sum_{i=1}^d Z_i$.
 
@@ -53,7 +53,7 @@ with random diffusivity $\kappa(x, Z) = d + 1 + \sum_{i=1}^d Z_i$.
 
 ## Source correspondence
 
-From `arXiv:2206.00867v1` (`stochastic_deep_Ritz_final.tex`):
+From `arXiv:2206.00867v3` (`stochastic_deep_Ritz_final.tex`):
 - `\label{eqn:semilinear_Lagrangian}`, `\label{sec:Neumann_BC}` (lines 751–855).
 
 ## Source notes

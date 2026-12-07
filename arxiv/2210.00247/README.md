@@ -1,5 +1,7 @@
 # Evolutionary Behavior in a Two-Locus System (`arXiv:2210.00247v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of A. M. Diyorov and U. A. Rozikov,
 *"Evolutionary behavior in a two-locus system"* (`arXiv:2210.00247v1`).
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ This module defines irredundant bounded derivations (`app-decid-proof.tex:77`), 
 Lemma 3(2) (`app-decid-proof.tex:85`), establishes the computable branch-height upper bound from
 Appendix Lemma 2, and provides canonical fresh-label alpha-renaming preserving irredundancy and
 height for Tim S. Lyon, *"Nested Sequents for Intuitionistic Grammar Logics via Structural
-Refinement"* (`arXiv:2210.17139v1`), under standard Lean axioms.
+Refinement"* (`arXiv:2210.17139v2`), under standard Lean axioms.
 
 ## Main declarations
 

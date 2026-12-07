@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2208.12575v1`: Perov-Type $T$-Contractive Mappings on Cone $b$-Metric Spaces with Generalized $c$-Distance
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization—verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)—of the paper *"Perov type T-contractive Mappings on Cone b-Metric Spaces with Generalized c-Distance"* by Talat Nazir, Mujahid Abbas, and Sergei Silvestrov (`arXiv:2208.12575v1`).
 
 **Scope and Formalization notes**: Every mathematical definition, lemma, proposition, theorem, corollary, and example in `arXiv:2208.12575v1` is formalized under standard Lean axioms. Several fixed-point statements and unit-interval examples in the source preprint omit essential continuity, spectral-radius, or parameter hypotheses, omit $T$ on the right-hand side of a contraction inequality, or claim completeness / generalized $c$-distance properties for arbitrary metrics $\phi$ on $[0, 1]$ where counterexamples exist; this formalization proves the repaired and specialized versions under explicit hypotheses, constructs compiling counterexamples to the unmodified claims on genuine cone $b$-metric spaces with generalized $c$-distances, and records all discrepancies in `## Formalization Notes`.

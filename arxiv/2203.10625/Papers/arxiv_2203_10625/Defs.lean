@@ -20,7 +20,7 @@ public import PaperLib.LinearAlgebra.TraceNorm.DaySo
 This module formalizes the general finite-dimensional definitions, divisibility predicates,
 trace-norm contractivity, and generalized Gell-Mann / orthonormal Hermitian affine Bloch
 representation from Section I of Shrikant Utagi, Subhashish Banerjee, and R. Srikanth, *On the
-eternal non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v1`).
+eternal non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v2`).
 
 ## Main declarations
 

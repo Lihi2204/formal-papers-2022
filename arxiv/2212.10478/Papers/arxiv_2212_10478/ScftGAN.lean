@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao Xuan, Kris T. Delaney, Hector D.
    Ceniceros, Glenn H. Fredrickson, "Machine Learning and Polymer Self-Consistent Field Theory
-   in Two Spatial Dimensions", arXiv:2212.10478 (v1), https://arxiv.org/abs/2212.10478, DOI:
+   in Two Spatial Dimensions", arXiv:2212.10478 (v2), https://arxiv.org/abs/2212.10478, DOI:
    https://doi.org/10.1063/5.0142608. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the generative adversarial network architectures, measure-theoretic
 expected objectives, and minimum-gradient saddle-point selection pipeline of Xuan, Delaney,
-Ceniceros, and Fredrickson (`arXiv:2212.10478v1`, Section 4 Eqs. (14)–(18), Algorithm 1
+Ceniceros, and Fredrickson (`arXiv:2212.10478v2`, Section 4 Eqs. (14)–(18), Algorithm 1
 , and Appendix A.1–A.2):
 
 1. **Multi-channel transposed and strided 2D convolutions and full `ScftGenerator` /
@@ -87,7 +87,7 @@ Ceniceros, and Fredrickson (`arXiv:2212.10478v1`, Section 4 Eqs. (14)–(18), Al
 ## Source correspondence
 
 From `XDCF2020_v3.tex`
-(`arXiv:2212.10478v1`, Section 4 and Appendix A.1–A.2):
+(`arXiv:2212.10478v2`, Section 4 and Appendix A.1–A.2):
 
 - Section 4.1, Eq. (14) (, line 350): `vanillaGanValue`,
   `vanillaGanValue_le_optimal`, `vanillaGanValue_equilibrium`.

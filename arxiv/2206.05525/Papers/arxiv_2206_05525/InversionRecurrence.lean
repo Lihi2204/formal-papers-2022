@@ -16,7 +16,7 @@ public import PaperLib.RingTheory.MvPowerSeries.JetGroup
 # Jet-Group Structure, Period-Step Invariant, Universal Polynomials, and Inversion Recurrence
 
 Formalizes Sections 2 and 3 of Xue Zhang, *Periodic multivariate formal power series*,
-`arXiv:2206.05525v1` (`main.tex`,  and
+`arXiv:2206.05525v2` (`main.tex`,  and
 ), under standard Lean axioms in `namespace Papers.arxiv_2206_05525`,
 building on `PaperLib.RingTheory.MvPowerSeries.CoordAuto` and
 `PaperLib.RingTheory.MvPowerSeries.JetGroup`.
@@ -55,7 +55,7 @@ building on `PaperLib.RingTheory.MvPowerSeries.CoordAuto` and
 
 ## Formalization notes
 
--  (`main.tex:191–193`, `arXiv:2206.05525v1`): states `r(k, j) = max(j - k + 1,
+-  (`main.tex:191–193`, `arXiv:2206.05525v2`): states `r(k, j) = max(j - k + 1,
   0)` is always minimal across all `j ≥ k`, which requires either `2 ≤ |σ|` or `(k : K) ≠ 0`; in
   one variable over `𝔽₂`, `(x² ∘ ψ)_3 = 0` for all `ψ`, so `r = 0 < 3 - 2 + 1` suffices there.
 -/

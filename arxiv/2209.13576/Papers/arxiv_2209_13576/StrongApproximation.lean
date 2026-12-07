@@ -18,7 +18,7 @@ import TauCeti.Analysis.Fourier.Monomial
 # Strong Approximation Implies Levitan Normality and Almost Periodicity (`Proposition 2.11`)
 
 Non-vacuous Bochner precompactness and Bohr-neighborhood comparison theorems corresponding to all
-four branches of Proposition 2.11 (`\label{rep}`, `main.tex:435–489`) of B. Chaouchi, M. Kostić,
+four branches of Proposition 2.11 (`main.tex:435–489`) of B. Chaouchi, M. Kostić,
 and D. Velinov (`arXiv:2209.13576v1`).
 
 ## Main declarations
@@ -26,7 +26,7 @@ and D. Velinov (`arXiv:2209.13576v1`).
 - `uniformlyEquicontinuous_of_isMultiPeriodic_compact`: any continuous multi-periodic function on
   `ℝ^n × X` is uniformly equicontinuous in `t` on any subset `B ⊆ X` with compact closure.
 - `isLevitanNormal_of_uniformShiftApprox`: `Proposition 2.11(i)`, trigonometric-polynomial branch
-  under translation-uniform approximation (`\eqref{crisis}`).
+  under translation-uniform approximation (`Eq. (2.4)`).
 - `isLevitanNormal_of_uniformShiftApprox_multiPeriodic`: `Proposition 2.11(i)`, multi-periodic
   branch on `ℝ^n` under translation-uniform approximation.
 - `isLevitanAlmostPeriodic_of_uniformShiftApprox`: `Proposition 2.11(ii)`, trigonometric-polynomial
@@ -44,7 +44,8 @@ and D. Velinov (`arXiv:2209.13576v1`).
   `P_K` to the zero pseudometric whenever `Λ'' ≠ {0}`, and Part `(ii)` fails for general nonempty
   `Λ' ⊆ Λ''` (see `README.md#formalization-notes` and `Papers/arxiv_2209_13576/Errata.lean`);
   all four branches are proved here under non-vacuous translation-uniform approximation
-  (`\eqref{crisis}`), with `Λ = Λ' = ℝ^n` in Part `(ii)`.
+  (`Eq. (2.4)`), with `Λ = Λ' = ℝ^n` in Part `(ii)` (and `Λ = ℝ^n` in the multi-periodic branch
+  of Part `(i)`).
 -/
 
 public section

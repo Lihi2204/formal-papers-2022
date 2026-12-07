@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaap Storm, Wouter Kager, Michel Mandjes,
-   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v1),
+   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v2),
    https://arxiv.org/abs/2206.07006, DOI: https://doi.org/10.1016/j.peva.2023.102355. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2206_07006.Model
 # Stochastic Ring Network: Slotted-Ring Model (`n ≤ c` and `n > c`)
 
 Formalization of Section 6.1 (`\label{subsec: slotted-ring model}`) of
-*Stability of a Stochastic Ring Network* (`arXiv:2206.07006v1`, Pieter Jacob Storm, Wouter Kager,
+*Stability of a Stochastic Ring Network* (`arXiv:2206.07006v2`, Pieter Jacob Storm, Wouter Kager,
 Michel Mandjes, Sem Borst). Sections 6.2, 6.3, and Appendix A are formalized in the sibling module
 `Papers.«arxiv-2206.07006».RelatedModels`.
 

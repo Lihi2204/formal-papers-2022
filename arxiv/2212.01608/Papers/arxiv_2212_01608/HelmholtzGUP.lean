@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bijan Bagchi, Rahul Ghosh, Sauvik Sen,
    "Refractive index profiles for a $\mathcal{PT}$-symmetric optical structure",
-   arXiv:2212.01608 (v1), https://arxiv.org/abs/2212.01608, DOI:
+   arXiv:2212.01608 (v2), https://arxiv.org/abs/2212.01608, DOI:
    https://doi.org/10.1142/S0217732324500822. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Section 1: Scalar Helmholtz Factorization, Non-Paraxial Envelope, and GUP Correspondence
 
-Formalization of Section 1 (`Main.tex:103-170`) of Bagchi, Ghosh, and Sen (`arXiv:2212.01608v1`):
+Formalization of Section 1 (`Main.tex:103-170`) of Bagchi, Ghosh, and Sen (`arXiv:2212.01608v2`):
 
 * Factorization of the two-dimensional scalar Helmholtz equation on transverse plane-wave modes
   $e^{i k_x x} w(z)$.

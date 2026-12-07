@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to
-relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v1),
+relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v2),
 https://arxiv.org/abs/2203.08747. Original paper copyright (c) 2022 Yuanyang Hu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Non-Abelian Vortex Equations, Necessary Threshold, and Energy Functional
 
 This module formalizes Section 3 and the variational energy functional of Section 4 of Hu
-(`arXiv:2203.08747v1`):
+(`arXiv:2203.08747v2`):
 1. The relativistic non-Abelian Chern–Simons–Higgs system Eq. (1.1) (`main.tex:82-84`), the
    log-translation Eq. (3.1) (`main.tex:270-272`) and background subtraction $u_i = u_i^0 + v_i$
    yielding the reduced system Eqs. (3.4)–(3.5) (`main.tex:283-289`), and the integrated square

@@ -1,5 +1,7 @@
 # Spencer's Theorem in Nearly Input-Sparsity Time (`arXiv:2206.04549v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vishesh Jain, Ashwin Sah, and Mehtaab Sawhney, *"Spencer's theorem in
 nearly input-sparsity time"* (`arXiv:2206.04549v1`), inside `namespace Papers.arxiv_2206_04549`
 using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems

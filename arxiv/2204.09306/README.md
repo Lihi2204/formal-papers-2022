@@ -1,5 +1,7 @@
 # Formalization of *On the $\nu$-zeros of the Bessel functions of purely imaginary order* (`arXiv:2204.09306v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following four statement discrepancies appear in the compiled LaTeX source of R. B. Paris, *On the $\nu$-zeros of the Bessel functions of purely imaginary order* (`arXiv:2204.09306v1`, `main.tex`, compiled lines 1–388 up to `\end{document}`). All counterexamples and amended identities below are formally proved in [`Errata.lean`](Papers/arxiv_2204_09306/Errata.lean) under standard Lean axioms.

@@ -1,5 +1,7 @@
 # Algebraic Representation Counts for $x^2 + a y^2 = n$ (`arxiv-2208.02454`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of:
 
 > Thanathat Dechakulkamjorn and Nithi Rungtanapirom, *An algebraic approach to count the number of

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Complex.Conformal.Hyperbolic.Triangle
 Formalization under standard Lean axioms of J. Earl's constructive interpolation theorem
 (*"On the interpolation of bounded sequences by bounded functions"*, J. London Math. Soc. (2) 2
 (1970), 544–548), as invoked in Section 4 (lines 577–589) of Guanlong Bao and Fangqin Ye,
-*"A Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v1`).
+*"A Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v2`).
 
 ## Main declarations
 - `earl_interpolation`: given $\gamma_1 \in (0, 1)$, there exists a constant $c \in \mathbb{C}$

@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.EllipticCalculus
 public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
-public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
 
+import Papers.arxiv_2209_06976.EllipticCalculus
+import Papers.arxiv_2209_06976.HyperbolicCalculus
+import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -47,39 +48,41 @@ their superposed kink/pulse rewritings via `QuarterPeriod`, their `k → 1⁻` h
   `solutionXX_superposition_coupling`, `solutionXX_tendsto_hyperbolicI`,
   `solutionXX_witness`: Solution XX (`(2.50)`–`(2.53a)`).
 * `Papers.arxiv_2209_06976.solutionXXI_isCoupledNonlocalNLS`, `solutionXXI_superposition`,
-  `solutionXXI_not_valid_at_one`, `solutionXXI_witness`: Solution XXI (`(2.19)`–`(2.21a)`).
+  `solutionXXI_not_valid_at_one`, `solutionXXI_hyperbolic_ansatz_not_nls`,
+  `solutionXXI_witness`: Solution XXI (`(2.19)`–`(2.21a)`).
 * `Papers.arxiv_2209_06976.solutionXXII_isCoupledNonlocalNLS`, `solutionXXII_superposition`,
-  `solutionXXII_not_valid_at_one`, `solutionXXII_witness`: Solution XXII (`(2.25)`–`(2.27a)`).
+  `solutionXXII_not_valid_at_one`, `solutionXXII_hyperbolic_ansatz_not_nls`,
+  `solutionXXII_witness`: Solution XXII (`(2.25)`–`(2.27a)`).
 
 ## Source correspondence
 
 * `main.tex` (v1), Section 2.2:
-  - Eqs. – and Hyperbolic Limit: Solution XV.
-  - Eqs. –: Solution XVI.
-  - Eqs. – and Hyperbolic Limit: Solution XVII.
-  - Eqs. –: Solution XVIII.
-  - Eqs. – and Hyperbolic Limit: Solution XIX.
-  - Eqs. – and Hyperbolic Limit: Solution XX.
-  - Eqs. –: Solution XXI.
-  - Eqs. –: Solution XXII.
+  - Eqs. `(2.60)`–`(2.62a)` and Hyperbolic Limit: Solution XV.
+  - Eqs. `(2.40)`–`(2.42a)`: Solution XVI.
+  - Eqs. `(2.46)`–`(2.48a)` and Hyperbolic Limit: Solution XVII.
+  - Eqs. `(2.43)`–`(2.45a)`: Solution XVIII.
+  - Eqs. `(2.57)`–`(2.59a)` and Hyperbolic Limit: Solution XIX.
+  - Eqs. `(2.50)`–`(2.53a)` and Hyperbolic Limit: Solution XX.
+  - Eqs. `(2.19)`–`(2.21a)`: Solution XXI.
+  - Eqs. `(2.25)`–`(2.27a)`: Solution XXII.
 
 ## Formalization Notes
 
-* Eq.  (Solution XV): swaps `g_{22} A^2` and `g_{21} D^2` and misprints the
+* Eq. `(2.61)` (Solution XV): swaps `g_{22} A^2` and `g_{21} D^2` and misprints the
   polynomials for `g_{12} D^2` and `g_{22} D^2`.
-* Eq.  (Solution XVI): misprints `g_{12} D^2`, `g_{22} D^2`, and `g_{21} A^2`
-  (while `g_{11} A^2` is exact); Eq.  reverses the difference sign
+* Eq. `(2.41)` (Solution XVI): misprints `g_{12} D^2`, `g_{22} D^2`, and `g_{21} A^2`
+  (while `g_{11} A^2` is exact); Eq. `(2.42)` reverses the difference sign
   (`dn(βx + Δ) - dn(βx - Δ)`).
-* Eq.  (Solution XVII): misprints the coupling polynomials for `g_{11} A^2` and
+* Eq. `(2.47)` (Solution XVII): misprints the coupling polynomials for `g_{11} A^2` and
   `g_{21} A^2` (while `g_{12} D^2` and `g_{22} D^2` are exact).
-* Eq.  (Solution XVIII): ONLY the sign of `m(1 + B)g_{22} D^2` is misprinted
+* Eq. `(2.44)` (Solution XVIII): ONLY the sign of `m(1 + B)g_{22} D^2` is misprinted
   (`+` instead of `-`); `m(1 + B)g_{11} A^2`, `m(1 + B)g_{12} D^2`, and `m(1 + B)g_{21} A^2`
   in `(2.44)` are algebraically exact.
-* Eq.  (Solution XXI): omits `(1 - m)` on the LHS of `g_{11} A^2`, misprints the
+* Eq. `(2.20)` (Solution XXI): omits `(1 - m)` on the LHS of `g_{11} A^2`, misprints the
   polynomial in `g_{11} A^2`, and reverses signs in `g_{12} D^2`, `g_{21} A^2`, and `g_{22} D^2`.
-* Eq.  (Solution XXII): misprints `g_{11} A^2`, `g_{21} A^2`, and `g_{22} D^2`,
+* Eq. `(2.26)` (Solution XXII): misprints `g_{11} A^2`, `g_{21} A^2`, and `g_{22} D^2`,
   and flips the sign of `(1 - m)(B + 1)g_{12} D^2` (`-6[1 - (1 - m)(1 + B)^2]\beta^2` vs.
-  exact `+6[1 - (1 - m)(1 + B)^2]\beta^2`); Eq.  prints
+  exact `+6[1 - (1 - m)(1 + B)^2]\beta^2`); Eq. `(2.27a)` prints
   `cn(βx - Δ) - cn(βx - Δ)` instead of `cn(βx - Δ) - cn(βx + Δ)`.
 -/
 
@@ -1155,5 +1158,202 @@ theorem solutionXXII_not_valid_at_one {k B β g₁₂ D : ℝ} (hk : k ^ 2 = 1) 
     (1 - k ^ 2) * (B + 1) * (g₁₂ * D ^ 2) ≠
       6 * (k ^ 2 - 2 * (1 - k ^ 2) * B - (1 - k ^ 2) * B ^ 2) * β ^ 2 := by
   simpa [hk] using hβ
+
+private lemma quadratic_vanish_of_three {a b d t₁ t₂ t₃ : ℝ}
+    (h12 : t₁ ≠ t₂) (h23 : t₂ ≠ t₃) (h13 : t₁ ≠ t₃)
+    (hp1 : a * t₁ ^ 2 + b * t₁ + d = 0)
+    (hp2 : a * t₂ ^ 2 + b * t₂ + d = 0)
+    (hp3 : a * t₃ ^ 2 + b * t₃ + d = 0) :
+    a = 0 ∧ b = 0 ∧ d = 0 := by
+  have h21 : a * (t₂ + t₁) + b = 0 := by
+    apply mul_left_cancel₀ (sub_ne_zero.mpr h12.symm)
+    linear_combination hp2 - hp1
+  have h31 : a * (t₃ + t₁) + b = 0 := by
+    apply mul_left_cancel₀ (sub_ne_zero.mpr h13.symm)
+    linear_combination hp3 - hp1
+  have ha : a = 0 := by
+    apply mul_left_cancel₀ (sub_ne_zero.mpr h23.symm)
+    linear_combination h31 - h21
+  have hb : b = 0 := by linear_combination h21 - (t₂ + t₁) * ha
+  have hd : d = 0 := by linear_combination hp1 - t₁ ^ 2 * ha - t₁ * hb
+  exact ⟨ha, hb, hd⟩
+
+private lemma cosh_lt_cosh_of_nonneg {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
+    cosh a < cosh b := by
+  have hexp_pos : 0 < exp b - exp a := sub_pos.mpr (exp_lt_exp.mpr hab)
+  have hfac : 0 < 1 - exp (-(a + b)) :=
+    sub_pos.mpr (exp_lt_one_iff.mpr (by linarith))
+  have hid : 2 * (cosh b - cosh a) = (exp b - exp a) * (1 - exp (-(a + b))) := by
+    have ha' : exp (-a) = exp b * exp (-(a + b)) := by rw [← exp_add]; congr 1; ring
+    have hb' : exp (-b) = exp a * exp (-(a + b)) := by rw [← exp_add]; congr 1; ring
+    rw [cosh_eq, cosh_eq]
+    linarith [ha', hb']
+  nlinarith
+
+private lemma standing_wave_ode_of_isCoupledNonlocalNLS
+    {g₁₁ g₁₂ g₂₁ g₂₂ ω₁ ω₂ A D : ℝ} (ε : ℝ) {f : ℝ → ℝ}
+    (hf0 : Differentiable ℝ f) (hf1 : Differentiable ℝ (deriv f))
+    (hodd : ∀ x : ℝ, f (-x) = ε * f x) (hAD : A ≠ 0 ∨ D ≠ 0)
+    (hnls : IsCoupledNonlocalNLS g₁₁ g₁₂ g₂₁ g₂₂
+      (fun x t ↦ Complex.exp (Complex.I * (ω₁ : ℂ) * (t : ℂ)) * ((A * f x : ℝ) : ℂ))
+      (fun x t ↦ Complex.exp (Complex.I * (ω₂ : ℂ) * (t : ℂ)) * ((D * f x : ℝ) : ℂ))) :
+    ∃ ω G : ℝ, ∀ x : ℝ, deriv (deriv f) x - ω * f x + G * f x ^ 3 = 0 := by
+  have hdt : ∀ (ω c : ℝ),
+      deriv (fun τ : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) * (τ : ℂ)) * (c : ℂ)) 0 =
+        Complex.I * (ω : ℂ) * (c : ℂ) := fun ω c ↦ by
+    have h1 : HasDerivAt (fun τ : ℝ ↦ Complex.I * (ω : ℂ) * (τ : ℂ))
+        (Complex.I * (ω : ℂ) * 1) 0 := by
+      simpa using (Complex.ofRealCLM.hasDerivAt (x := (0 : ℝ))).const_mul (Complex.I * (ω : ℂ))
+    simpa [mul_assoc] using (h1.cexp.mul_const (c : ℂ)).deriv
+  have hdxx : ∀ (c : ℝ) (x : ℝ),
+      deriv (deriv (fun ξ : ℝ ↦ ((c * f ξ : ℝ) : ℂ))) x =
+        ((c * deriv (deriv f) x : ℝ) : ℂ) := fun c x ↦ by
+    have hf' : deriv (fun ξ : ℝ ↦ ((c * f ξ : ℝ) : ℂ)) =
+        fun ξ : ℝ ↦ ((c * deriv f ξ : ℝ) : ℂ) := by
+      ext ξ
+      have h1 : HasDerivAt (fun z : ℝ ↦ c * f z) (c * deriv f ξ) ξ :=
+        (hf0 ξ).hasDerivAt.const_mul c
+      simpa using h1.ofReal_comp.deriv
+    rw [hf']
+    have h2 : HasDerivAt (fun z : ℝ ↦ c * deriv f z) (c * deriv (deriv f) x) x :=
+      (hf1 x).hasDerivAt.const_mul c
+    simpa using h2.ofReal_comp.deriv
+  rcases hAD with hA | hD
+  · refine ⟨ω₁, ε * (g₁₁ * A ^ 2 + g₁₂ * D ^ 2), fun x ↦ ?_⟩
+    have h1 := (hnls.pde x 0).1
+    have ht1 : deriv (fun τ : ℝ ↦ Complex.exp (Complex.I * (ω₁ : ℂ) * (τ : ℂ)) *
+        ((A * f x : ℝ) : ℂ)) 0 = Complex.I * (ω₁ : ℂ) * ((A * f x : ℝ) : ℂ) :=
+      hdt ω₁ (A * f x)
+    have hx0 : (fun ξ : ℝ ↦ Complex.exp (Complex.I * (ω₁ : ℂ) * ((0 : ℝ) : ℂ)) *
+        ((A * f ξ : ℝ) : ℂ)) = fun ξ : ℝ ↦ ((A * f ξ : ℝ) : ℂ) := by
+      ext ξ; simp
+    rw [ht1, hx0, hdxx A x] at h1
+    simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, one_mul,
+      hodd x, Complex.star_def, Complex.conj_ofReal] at h1
+    have hI : Complex.I * (Complex.I * (ω₁ : ℂ) * ((A * f x : ℝ) : ℂ)) =
+        ((-(ω₁ * (A * f x)) : ℝ) : ℂ) := by
+      push_cast; linear_combination (ω₁ : ℂ) * (A : ℂ) * (f x : ℂ) * Complex.I_sq
+    rw [hI] at h1
+    norm_cast at h1
+    apply mul_left_cancel₀ hA
+    linear_combination h1
+  · refine ⟨ω₂, ε * (g₂₁ * A ^ 2 + g₂₂ * D ^ 2), fun x ↦ ?_⟩
+    have h2 := (hnls.pde x 0).2
+    have ht2 : deriv (fun τ : ℝ ↦ Complex.exp (Complex.I * (ω₂ : ℂ) * (τ : ℂ)) *
+        ((D * f x : ℝ) : ℂ)) 0 = Complex.I * (ω₂ : ℂ) * ((D * f x : ℝ) : ℂ) :=
+      hdt ω₂ (D * f x)
+    have hx0 : (fun ξ : ℝ ↦ Complex.exp (Complex.I * (ω₂ : ℂ) * ((0 : ℝ) : ℂ)) *
+        ((D * f ξ : ℝ) : ℂ)) = fun ξ : ℝ ↦ ((D * f ξ : ℝ) : ℂ) := by
+      ext ξ; simp
+    rw [ht2, hx0, hdxx D x] at h2
+    simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, one_mul,
+      hodd x, Complex.star_def, Complex.conj_ofReal] at h2
+    have hI : Complex.I * (Complex.I * (ω₂ : ℂ) * ((D * f x : ℝ) : ℂ)) =
+        ((-(ω₂ * (D * f x)) : ℝ) : ℂ) := by
+      push_cast; linear_combination (ω₂ : ℂ) * (D : ℂ) * (f x : ℂ) * Complex.I_sq
+    rw [hI] at h2
+    norm_cast at h2
+    apply mul_left_cancel₀ hD
+    linear_combination h2
+
+/-- PDE ansatz obstruction at `m = 1` for **Solution XXI**: for any `B > 0`, `β ≠ 0`, and
+`(A, D) ≠ (0, 0)`, the `m = 1` hyperbolic limit profile `cosh(β x) / (B + cosh(β x)²)` cannot
+solve `IsCoupledNonlocalNLS` for any coupling constants `(g₁₁, g₁₂, g₂₁, g₂₂)` or frequencies
+`(ω₁, ω₂)`. -/
+theorem solutionXXI_hyperbolic_ansatz_not_nls {B β A D ω₁ ω₂ g₁₁ g₁₂ g₂₁ g₂₂ : ℝ}
+    (hB : 0 < B) (hβ : β ≠ 0) (hAD : A ≠ 0 ∨ D ≠ 0) :
+    ¬ IsCoupledNonlocalNLS g₁₁ g₁₂ g₂₁ g₂₂
+      (fun x t ↦ Complex.exp (Complex.I * (ω₁ : ℂ) * (t : ℂ)) *
+        ((A * cosh (β * x) / (B + cosh (β * x) ^ 2) : ℝ) : ℂ))
+      (fun x t ↦ Complex.exp (Complex.I * (ω₂ : ℂ) * (t : ℂ)) *
+        ((D * cosh (β * x) / (B + cosh (β * x) ^ 2) : ℝ) : ℂ)) := by
+  intro hnls
+  have hnls' : IsCoupledNonlocalNLS g₁₁ g₁₂ g₂₁ g₂₂
+      (fun x t ↦ Complex.exp (Complex.I * (ω₁ : ℂ) * (t : ℂ)) *
+        ((A * hypCoshProfile B β x : ℝ) : ℂ))
+      (fun x t ↦ Complex.exp (Complex.I * (ω₂ : ℂ) * (t : ℂ)) *
+        ((D * hypCoshProfile B β x : ℝ) : ℂ)) := by
+    convert hnls using 3 <;> simp [hypCoshProfile_apply, mul_div_assoc]
+  obtain ⟨ω, G, hode⟩ := standing_wave_ode_of_isCoupledNonlocalNLS (1 : ℝ)
+    (differentiable_hypCoshProfile hB β) (differentiable_deriv_hypCoshProfile hB β)
+    (fun x ↦ by rw [hypCoshProfile_neg, one_mul]) hAD hnls'
+  have hpoly : ∀ y : ℝ,
+      (β ^ 2 - ω) * (cosh y ^ 2) ^ 2 +
+        (G - 2 * B * ω - (6 * B + 2) * β ^ 2) * (cosh y ^ 2) +
+        ((B ^ 2 + 6 * B) * β ^ 2 - B ^ 2 * ω) = 0 := fun y ↦ by
+    have hxy := hode (y / β)
+    have hby : β * (y / β) = y := mul_div_cancel₀ y hβ
+    rw [deriv_deriv_hypCoshProfile hB β (y / β), hypCoshProfile_apply, hby] at hxy
+    have hden : B + cosh y ^ 2 ≠ 0 := add_cosh_sq_ne_zero hB y
+    have hch : cosh y ≠ 0 := (cosh_pos y).ne'
+    field_simp [hden] at hxy
+    apply mul_left_cancel₀ hch
+    linear_combination hxy
+  have hc01 : cosh 0 < cosh 1 := cosh_lt_cosh_of_nonneg (by norm_num) (by norm_num)
+  have hc12 : cosh 1 < cosh 2 := cosh_lt_cosh_of_nonneg (by norm_num) (by norm_num)
+  have hc02 : cosh 0 < cosh 2 := hc01.trans hc12
+  have hs12 : cosh 0 ^ 2 ≠ cosh 1 ^ 2 :=
+    (sq_lt_sq' (by linarith [cosh_pos 0, cosh_pos 1]) hc01).ne
+  have hs23 : cosh 1 ^ 2 ≠ cosh 2 ^ 2 :=
+    (sq_lt_sq' (by linarith [cosh_pos 1, cosh_pos 2]) hc12).ne
+  have hs13 : cosh 0 ^ 2 ≠ cosh 2 ^ 2 :=
+    (sq_lt_sq' (by linarith [cosh_pos 0, cosh_pos 2]) hc02).ne
+  obtain ⟨ha, _, hd⟩ := quadratic_vanish_of_three hs12 hs23 hs13 (hpoly 0) (hpoly 1) (hpoly 2)
+  have hzero : 6 * B * β ^ 2 = 0 := by linear_combination hd - B ^ 2 * ha
+  have hpos : 0 < 6 * B * β ^ 2 := mul_pos (mul_pos (by norm_num) hB) (sq_pos_iff.mpr hβ)
+  exact hpos.ne' hzero
+
+/-- PDE ansatz obstruction at `m = 1` for **Solution XXII**: for any `B > 0`, `β ≠ 0`, and
+`(A, D) ≠ (0, 0)`, the `m = 1` hyperbolic limit profile `sinh(β x) / (B + cosh(β x)²)` cannot
+solve `IsCoupledNonlocalNLS` for any coupling constants `(g₁₁, g₁₂, g₂₁, g₂₂)` or frequencies
+`(ω₁, ω₂)`. -/
+theorem solutionXXII_hyperbolic_ansatz_not_nls {B β A D ω₁ ω₂ g₁₁ g₁₂ g₂₁ g₂₂ : ℝ}
+    (hB : 0 < B) (hβ : β ≠ 0) (hAD : A ≠ 0 ∨ D ≠ 0) :
+    ¬ IsCoupledNonlocalNLS g₁₁ g₁₂ g₂₁ g₂₂
+      (fun x t ↦ Complex.exp (Complex.I * (ω₁ : ℂ) * (t : ℂ)) *
+        ((A * sinh (β * x) / (B + cosh (β * x) ^ 2) : ℝ) : ℂ))
+      (fun x t ↦ Complex.exp (Complex.I * (ω₂ : ℂ) * (t : ℂ)) *
+        ((D * sinh (β * x) / (B + cosh (β * x) ^ 2) : ℝ) : ℂ)) := by
+  intro hnls
+  have hnls' : IsCoupledNonlocalNLS g₁₁ g₁₂ g₂₁ g₂₂
+      (fun x t ↦ Complex.exp (Complex.I * (ω₁ : ℂ) * (t : ℂ)) *
+        ((A * hypSinhProfile B β x : ℝ) : ℂ))
+      (fun x t ↦ Complex.exp (Complex.I * (ω₂ : ℂ) * (t : ℂ)) *
+        ((D * hypSinhProfile B β x : ℝ) : ℂ)) := by
+    convert hnls using 3 <;> simp [hypSinhProfile_apply, mul_div_assoc]
+  obtain ⟨ω, G, hode⟩ := standing_wave_ode_of_isCoupledNonlocalNLS (-1 : ℝ)
+    (differentiable_hypSinhProfile hB β) (differentiable_deriv_hypSinhProfile hB β)
+    (fun x ↦ by rw [hypSinhProfile_neg]; ring) hAD hnls'
+  have hpoly : ∀ y : ℝ, 0 < y →
+      (β ^ 2 - ω) * (cosh y ^ 2) ^ 2 +
+        (G - 2 * B * ω - (6 * B + 6) * β ^ 2) * (cosh y ^ 2) +
+        ((B ^ 2 + 2 * B) * β ^ 2 - B ^ 2 * ω - G) = 0 := fun y hy ↦ by
+    have hxy := hode (y / β)
+    have hby : β * (y / β) = y := mul_div_cancel₀ y hβ
+    rw [deriv_deriv_hypSinhProfile hB β (y / β), hypSinhProfile_apply, hby] at hxy
+    have hden : B + cosh y ^ 2 ≠ 0 := add_cosh_sq_ne_zero hB y
+    have hsh : sinh y ≠ 0 := (Real.sinh_pos_iff.mpr hy).ne'
+    have hsh2 : sinh y ^ 2 = cosh y ^ 2 - 1 := by linarith [cosh_sq_sub_sinh_sq y]
+    field_simp [hden] at hxy
+    rw [hsh2] at hxy
+    apply mul_left_cancel₀ hsh
+    linear_combination hxy
+  have hc12 : cosh 1 < cosh 2 := cosh_lt_cosh_of_nonneg (by norm_num) (by norm_num)
+  have hc23 : cosh 2 < cosh 3 := cosh_lt_cosh_of_nonneg (by norm_num) (by norm_num)
+  have hc13 : cosh 1 < cosh 3 := hc12.trans hc23
+  have hs12 : cosh 1 ^ 2 ≠ cosh 2 ^ 2 :=
+    (sq_lt_sq' (by linarith [cosh_pos 1, cosh_pos 2]) hc12).ne
+  have hs23 : cosh 2 ^ 2 ≠ cosh 3 ^ 2 :=
+    (sq_lt_sq' (by linarith [cosh_pos 2, cosh_pos 3]) hc23).ne
+  have hs13 : cosh 1 ^ 2 ≠ cosh 3 ^ 2 :=
+    (sq_lt_sq' (by linarith [cosh_pos 1, cosh_pos 3]) hc13).ne
+  obtain ⟨ha, hb, hd⟩ := quadratic_vanish_of_three hs12 hs23 hs13
+    (hpoly 1 (by norm_num)) (hpoly 2 (by norm_num)) (hpoly 3 (by norm_num))
+  have hzero : -6 * (B + 1) * β ^ 2 = 0 := by
+    linear_combination hb + hd - (B ^ 2 + 2 * B) * ha
+  have hneg : -6 * (B + 1) * β ^ 2 < 0 := by
+    have hpos : 0 < 6 * (B + 1) * β ^ 2 := by positivity
+    linarith
+  exact hneg.ne hzero
 
 end Papers.arxiv_2209_06976

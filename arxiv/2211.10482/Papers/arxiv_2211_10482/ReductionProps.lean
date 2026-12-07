@@ -254,13 +254,17 @@ satisfying `P * P = P` need not be an orthogonal projection, and can violate bot
 `P(A) ⊙ B = A ⊙ P(B)` and Proposition Property (2) (`P(T) = ⌊P(T)⌋ ⊙ T`) even with a matching
 partial injective relation `R` satisfying `R(P(T)) = T`. -/
 public theorem not_isOrthogonalProj_of_isPartialInjRel_idempotent :
-    ∃ (P R : Matrix (Fin 2) (Fin 2) ℝ) (T : Fin 2 → ℝ),
+    ∃ (P R : Matrix (Fin 2) (Fin 2) ℝ) (T A B : Fin 2 → ℝ),
       IsPartialInjRel P ∧ P * P = P ∧ IsPartialInjRel R ∧ R *ᵥ (P *ᵥ T) = T ∧
-      ¬ IsOrthogonalProj P ∧ P *ᵥ T ≠ tensorHadamard (forget (P *ᵥ T)) T := by
+      ¬ IsOrthogonalProj P ∧
+      tensorHadamard (P *ᵥ A) B ≠ tensorHadamard A (P *ᵥ B) ∧
+      P *ᵥ T ≠ tensorHadamard (forget (P *ᵥ T)) T := by
   let P : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ j ↦ if j = 0 then 1 else 0
   let R : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 1 else 0
   let T : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else 0
-  refine ⟨P, R, T, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  let A : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else 0
+  let B : Fin 2 → ℝ := fun i ↦ if i = 1 then 1 else 0
+  refine ⟨P, R, T, A, B, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · constructor
     · intro i j
       fin_cases i <;> fin_cases j <;> simp [P]
@@ -278,6 +282,9 @@ public theorem not_isOrthogonalProj_of_isPartialInjRel_idempotent :
   · intro h
     have h01 := congrFun (congrFun h.symm 0) 1
     simp [P] at h01
+  · intro h
+    have h1 := congrFun h 1
+    simp [P, A, B, tensorHadamard_apply, Matrix.mulVec, dotProduct] at h1
   · intro h
     have h1 := congrFun h 1
     have hPT1 : (P *ᵥ T) 1 = 1 := by
@@ -572,6 +579,14 @@ public def reductionSolutionOfValid {ι : Type*} [Fintype ι] [DecidableEq ι] {
     · rw [h0, zero_mul]
     · rw [h1, hs.redundancy_target_unique x x' h1, mul_one]
 
+public theorem reductionSolutionOfValid_R {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → ℝ} {s : TensorStructure ι} (hs : ValidTensorStructure T s) :
+    (reductionSolutionOfValid hs).R = Matrix.diagonal s.U + s.R := by rfl
+
+public theorem reductionSolutionOfValid_P {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → ℝ} {s : TensorStructure ι} (hs : ValidTensorStructure T s) :
+    (reductionSolutionOfValid hs).P = Matrix.diagonal s.U := by rfl
+
 /-- Round-trip identity: `projImpl (reductionSolutionOfValid hs) = s`. -/
 public theorem projImpl_reductionSolutionOfValid {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → ℝ} {s : TensorStructure ι} (hs : ValidTensorStructure T s) :
@@ -649,6 +664,16 @@ public noncomputable def ReductionSolution.tighten {ι : Type*} [Fintype ι] [De
         · rw [h0, mul_zero] at h1
           norm_num at h1
         · exact h1'⟩
+
+public theorem ReductionSolution.tighten_P {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → ℝ} (sol : ReductionSolution T) :
+    sol.tighten.P = Matrix.diagonal (forget (sol.P *ᵥ T)) := by rfl
+
+public theorem ReductionSolution.tighten_R {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → ℝ} (sol : ReductionSolution T) :
+    sol.tighten.R =
+      Matrix.diagonal (forget (sol.P *ᵥ T)) +
+        (sol.R - sol.P) * Matrix.diagonal (forget (sol.P *ᵥ T)) := by rfl
 
 /-- `sol.tighten` is tight: `sol.tighten.P.diag = forget (sol.tighten.P *ᵥ T)`. -/
 public theorem ReductionSolution.tighten_isTight {ι : Type*} [Fintype ι] [DecidableEq ι]

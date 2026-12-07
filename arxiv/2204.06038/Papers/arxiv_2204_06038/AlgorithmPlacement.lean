@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rory McClenagan, "Perfectly packing a cube
-   by cubes of nearly harmonic sidelength", arXiv:2204.06038, https://arxiv.org/abs/2204.06038v1,
+   by cubes of nearly harmonic sidelength", arXiv:2204.06038, https://arxiv.org/abs/2204.06038v3,
    DOI: https://doi.org/10.4153/s0008439523000140. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -55,7 +55,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Formalization notes
 
-* In `main.tex:231–279` (`arXiv:2204.06038v1`, Section 4), Claims (i)–(ii)
+* In `main.tex:231–279` (`arXiv:2204.06038v3`, Section 4), Claims (i)–(ii)
   establish disjoint interiors for adjacent pairs `\vec{i}` and `\vec{i} + \vec{e}`
   (`\vec{e} \in \{0, 1\}^d \setminus \{0\}`), and in fact hold unconditionally for all
   coordinatewise-comparable pairs `\vec{i} \le \vec{j}` (`algoCube_disjoint_interior_of_le`) as

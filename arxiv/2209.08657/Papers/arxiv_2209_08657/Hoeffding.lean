@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 
 Bounded-interval Hoeffding inequalities (upper, lower, and two-sided tails, in both sum and
 empirical-average forms) and finite-horizon maximal martingale tail helpers for Owen Shen,
-*Online Regenerative Learning* (`arXiv:2209.08657v1`).
+*Online Regenerative Learning* (`arXiv:2209.08657v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ empirical-average forms) and finite-horizon maximal martingale tail helpers for 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.08657v1`), Proposition 2.3 (L283–293):
+- `main.tex` (`arXiv:2209.08657v2`), Proposition 2.3 (L283–293):
   `hoeffding_ge_le`, `hoeffding_le_neg_le`, `hoeffding_abs_ge_le`.
 
 ## Formalization notes

@@ -73,7 +73,7 @@ of `ideal_spectral_spaces.tex`:
 
 ## Source correspondence
 
-- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v1`, Section 3 and
+- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v2`, Section 3 and
   Section 4.1):
   - Distinguished ideal spaces and spectrality of `Idl(R)` and `Prp(R)`:
     `Papers.arxiv_2209_12960.specSet`–`Papers.arxiv_2209_12960.irsSet`,

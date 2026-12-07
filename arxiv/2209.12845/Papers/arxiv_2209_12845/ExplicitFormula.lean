@@ -33,7 +33,7 @@ import TauCeti.NumberTheory.LSeries.RiemannZeta.LogDerivNearOne
 /-!
 # Explicit Formula for $\int_2^x \psi_k(t)\,dt$ (`arXiv:2209.12845`)
 
-This module formalizes Lemma 3 of Lawrence C. Washington, *"Sums of Powers of Primes II"*
+This module formalizes Lemma 4 of Lawrence C. Washington, *"Sums of Powers of Primes II"*
 (`arXiv:2209.12845`), giving the explicit formula over nontrivial zeros of $\zeta(s)$ for
 $\int_2^x \psi_k(t)\,dt$ under the Riemann Hypothesis.
 
@@ -41,11 +41,11 @@ $\int_2^x \psi_k(t)\,dt$ under the Riemann Hypothesis.
 
 - `Papers.arxiv_2209_12845.residueTerm`: combined residue contribution at $s = 0$ and $s = -1$.
 - `Papers.arxiv_2209_12845.lemma3_explicit_formula_integral_psiPow`: explicit formula for
-  $\int_2^x \psi_k(t)\,dt$ under the Riemann Hypothesis (`Lemma \ref{Lemma3}`).
+  $\int_2^x \psi_k(t)\,dt$ under the Riemann Hypothesis (Lemma 4).
 
 ## Source correspondence
 
-- `main.tex` (lines 186–198, `Lemma \ref{Lemma3}`):
+- `main.tex` (lines 186–198, Lemma 4):
   `residueTerm`, `lemma3_explicit_formula_integral_psiPow`.
 -/
 
@@ -54,14 +54,14 @@ open scoped BigOperators ArithmeticFunction ENNReal
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
-/-! ### Explicit Formula and Asymptotic for $\int_2^x \psi_k(t)\,dt$ (`Lemmas 3 & 4`) -/
+/-! ### Explicit Formula and Asymptotic for $\int_2^x \psi_k(t)\,dt$ (Lemmas 4 & 5) -/
 
 /-- Combined residue contribution at $s = 0$ and $s = -1$ of
-$-(\zeta'/\zeta)(s - k)\, x^{s + 1} / (s(s + 1))$ in `Lemma \ref{Lemma3}` (`main.tex:188, 192`).
+$-(\zeta'/\zeta)(s - k)\, x^{s + 1} / (s(s + 1))$ in Lemma 4 (`main.tex:188, 192`).
 For non-integer $k > -1$, both poles are simple and this equals $-Ax - B$. -/
-noncomputable def residueTerm (k x : ℝ) : ℝ :=
+@[expose] noncomputable def residueTerm (k x : ℝ) : ℝ :=
   (TauCeti.Contour.residue
       (fun s : ℂ ↦ -logDeriv riemannZeta (s - (k : ℂ)) * (x : ℂ) ^ (s + 1) / (s * (s + 1))) 0 +
     TauCeti.Contour.residue
@@ -887,7 +887,7 @@ private lemma tendsto_zetaZerosInBox_sum_re (hRH : RiemannHypothesis) (k x c₀ 
   exact (Complex.continuous_ofReal.continuousAt.tendsto.comp htends_sub).congr
     fun n ↦ (hrewrite n).symm
 
-/-- **Explicit formula for $\int_2^x \psi_k(t)\,dt$ (`Lemma \ref{Lemma3}`, `main.tex:186–198`)**:
+/-- **Explicit formula for $\int_2^x \psi_k(t)\,dt$ (Lemma 4, `main.tex:186–198`)**:
 assuming the Riemann Hypothesis and $k > -1$,
 $$\int_2^x \psi_k(t)\,dt = \frac{x^{k+2}}{(k+1)(k+2)} -
 \sum_{\rho} \frac{x^{\rho+k+1}}{(\rho+k)(\rho+k+1)} + \mathrm{Res}_{s=0,-1} + O(x^{k-1})$$

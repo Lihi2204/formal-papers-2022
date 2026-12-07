@@ -23,7 +23,7 @@ This module formalizes Schur's diagonal majorization theorem, Uhlmann's theorem 
 quantum majorization `QuantumMajorizes ρ σ` via classical majorization of eigenvalue vectors, and
 the eigenvalue-permutation characterization of unitary equivalence from Henrik Wilming,
 *"Correlations in typicality and an affirmative solution to the exact catalytic entropy
-conjecture"*, `arXiv:2205.08915v1`.
+conjecture"*, `arXiv:2205.08915v2`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ conjecture"*, `arXiv:2205.08915v1`.
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Line 187 (equivalence of random-unitary majorization $\sigma = \sum_i p_i U_i \rho U_i^\dagger$
   and eigenvalue permutation-convex-hull majorization $\vec\lambda_\sigma = \sum_i q_i \Pi_i

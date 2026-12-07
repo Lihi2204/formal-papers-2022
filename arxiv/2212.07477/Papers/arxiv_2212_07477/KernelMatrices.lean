@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadim Saad, Gaurav Gupta, Shima Alizadeh,
    Danielle C. Maddix, "Guiding continuous operator learning through Physics-based boundary
-   constraints", arXiv:2212.07477 (v1), https://arxiv.org/abs/2212.07477. Original paper
+   constraints", arXiv:2212.07477 (v2), https://arxiv.org/abs/2212.07477. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization of Section 3.2 (`thm:existence_operator`, `src/methods.tex:33-44`) and
 Appendix C.1 (`src/appendix.tex:93-265`) of Saad, Gupta, Alizadeh, and Maddix,
 *Guiding continuous operator learning through Physics-based boundary constraints*
-(`arXiv:2212.07477v1`), proved under standard Lean axioms.
+(`arXiv:2212.07477v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Appendix C.1 (`src/appendix.tex:93-265`) of Saad, Gupta, Alizadeh, and Maddix,
 
 ## Formalization notes
 
-- In `arXiv:2212.07477v1` (proof of Lemma 3, `src/appendix.tex:209`), the prose summary of the
+- In `arXiv:2212.07477v2` (proof of Lemma 3, `src/appendix.tex:209`), the prose summary of the
   off-diagonal row-0 entry of the Neumann-corrected kernel omits the leading minus sign; see
   `appendix_neumann_offdiag_sign_counterexample`.
 -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Partial Skew Motzkin
-   Paths", arXiv:2203.14999 (v1), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
+   Paths", arXiv:2203.14999 (v2), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Combinatorial Definitions for Partial Skew Motzkin Paths
 
 This file formalizes the combinatorial objects of Helmut Prodinger, *Partial Skew Motzkin Paths*
-(`arXiv:2203.14999v1`), Sections 1, 2, 3, and 5:
+(`arXiv:2203.14999v2`), Sections 1, 2, 3, and 5:
 
 - `SkewMotzkinStep`: the four steps `up` $(1, 1)$, `down` $(1, -1)$, `level` $(1, 0)$, and
   `left` $(-1, -1)$.

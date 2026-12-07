@@ -19,67 +19,67 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Measurability of Scoring Rules, CRPS, and Logarithmic Score
 
-This module formalizes Section 5 (`\label{sec:scoring rules}`, lines 699–804) of Tobias Fissler
+This module formalizes Section 5 (lines 699–804) of Tobias Fissler
 and Hajo Holzmann, *Measurability of functionals and of ideal point forecasts*
 (`arXiv:2203.08635v1`, `main.tex`).
 
 ## Main declarations
 
-- **Scoring rules, strict propriety, and forecast evaluation (`\eqref{eq:scorerule}`,
-  `\eqref{eq:expvalue}`)**:
-  `Papers.«arxiv-2203.08635».ScoringRule`,
-  `Papers.«arxiv-2203.08635».expectedScore`,
-  `Papers.«arxiv-2203.08635».expectedRealScore`,
-  `Papers.«arxiv-2203.08635».IsStrictlyProperScoringRule`,
-  `Papers.«arxiv-2203.08635».measurable_forecast_scoringRule`,
-  `Papers.«arxiv-2203.08635».measurable_forecast_scoringRule_of_regularCondProb`.
-- **Joint measurability from one-sided continuity (`\label{lem:measscore}`)**:
-  `Papers.«arxiv-2203.08635».measurable_scoringRule_of_rightContinuous`,
-  `Papers.«arxiv-2203.08635».measurable_scoringRule_of_leftContinuous`.
+- **Scoring rules, strict propriety, and forecast evaluation (eq. (3),
+  eq. (4))**:
+  `Papers.arxiv_2203_08635.ScoringRule`,
+  `Papers.arxiv_2203_08635.expectedScore`,
+  `Papers.arxiv_2203_08635.expectedRealScore`,
+  `Papers.arxiv_2203_08635.IsStrictlyProperScoringRule`,
+  `Papers.arxiv_2203_08635.measurable_forecast_scoringRule`,
+  `Papers.arxiv_2203_08635.measurable_forecast_scoringRule_of_regularCondProb`.
+- **Joint measurability from one-sided continuity (Lemma 5.1)**:
+  `Papers.arxiv_2203_08635.measurable_scoringRule_of_rightContinuous`,
+  `Papers.arxiv_2203_08635.measurable_scoringRule_of_leftContinuous`.
 - **Multivariate hyperrectangle extension (Remark, lines 758–760)**:
-  `Papers.«arxiv-2203.08635».measurable_scoringRule_hyperrectangle`.
-- **Continuous Ranked Probability Score (`\eqref{eq:brierscore}`)**:
-  `Papers.«arxiv-2203.08635».crpsIntegrand`,
-  `Papers.«arxiv-2203.08635».crpsScore`,
-  `Papers.«arxiv-2203.08635».integrable_crpsIntegrand`,
-  `Papers.«arxiv-2203.08635».lipschitzWith_crpsScore`,
-  `Papers.«arxiv-2203.08635».continuous_crpsScore`,
-  `Papers.«arxiv-2203.08635».measurable_crpsScore_left`,
-  `Papers.«arxiv-2203.08635».measurable_ereal_crpsScore`,
-  `Papers.«arxiv-2203.08635».measurable_crpsScore`,
-  `Papers.«arxiv-2203.08635».idealForecast_crpsScore_measurable_of_regularCondProb`.
-- **Logarithmic score (`\label{ex:log score}`)**:
-  `Papers.«arxiv-2203.08635».logScore`,
-  `Papers.«arxiv-2203.08635».IsRightContinuousDensity`,
-  `Papers.«arxiv-2203.08635».densityProbaMeasure`,
-  `Papers.«arxiv-2203.08635».continuousWithinAt_logScore`,
-  `Papers.«arxiv-2203.08635».tendsto_diffQuotient_cdf_density`,
-  `Papers.«arxiv-2203.08635».measurable_logScore`,
-  `Papers.«arxiv-2203.08635».expDensity`,
-  `Papers.«arxiv-2203.08635».isRightContinuousDensity_expDensity`.
+  `Papers.arxiv_2203_08635.measurable_scoringRule_hyperrectangle`.
+- **Continuous Ranked Probability Score (eq. (5))**:
+  `Papers.arxiv_2203_08635.crpsIntegrand`,
+  `Papers.arxiv_2203_08635.crpsScore`,
+  `Papers.arxiv_2203_08635.integrable_crpsIntegrand`,
+  `Papers.arxiv_2203_08635.lipschitzWith_crpsScore`,
+  `Papers.arxiv_2203_08635.continuous_crpsScore`,
+  `Papers.arxiv_2203_08635.measurable_crpsScore_left`,
+  `Papers.arxiv_2203_08635.measurable_ereal_crpsScore`,
+  `Papers.arxiv_2203_08635.measurable_crpsScore`,
+  `Papers.arxiv_2203_08635.idealForecast_crpsScore_measurable_of_regularCondProb`.
+- **Logarithmic score (Example 5.4)**:
+  `Papers.arxiv_2203_08635.logScore`,
+  `Papers.arxiv_2203_08635.IsRightContinuousDensity`,
+  `Papers.arxiv_2203_08635.densityProbaMeasure`,
+  `Papers.arxiv_2203_08635.continuousWithinAt_logScore`,
+  `Papers.arxiv_2203_08635.tendsto_diffQuotient_cdf_density`,
+  `Papers.arxiv_2203_08635.measurable_logScore`,
+  `Papers.arxiv_2203_08635.expDensity`,
+  `Papers.arxiv_2203_08635.isRightContinuousDensity_expDensity`.
 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2203.08635v1`, Section 5,
 lines 699–804):
-- Scoring rules, strict propriety, and forecast evaluation (`\eqref{eq:scorerule}`,
-  `\eqref{eq:expvalue}`, lines 703–735): `ScoringRule`, `expectedScore`, `expectedRealScore`,
+- Scoring rules, strict propriety, and forecast evaluation (eq. (3),
+  eq. (4), lines 703–735): `ScoringRule`, `expectedScore`, `expectedRealScore`,
   `IsStrictlyProperScoringRule`, `measurable_forecast_scoringRule`,
   `measurable_forecast_scoringRule_of_regularCondProb`.
-- Lemma (`\label{lem:measscore}`, lines 736–756):
+- Lemma (Lemma 5.1, lines 736–756):
   `measurable_scoringRule_of_rightContinuous`, `measurable_scoringRule_of_leftContinuous`.
 - Multivariate hyperrectangle remark (lines 758–760): `measurable_scoringRule_hyperrectangle`.
-- Continuous ranked probability score (`\eqref{eq:brierscore}`, lines 762–781):
+- Continuous ranked probability score (eq. (5), lines 762–781):
   `crpsIntegrand`, `crpsScore`, `integrable_crpsIntegrand`, `lipschitzWith_crpsScore`,
   `continuous_crpsScore`, `measurable_crpsScore_left`, `measurable_ereal_crpsScore`,
   `measurable_crpsScore`, `idealForecast_crpsScore_measurable_of_regularCondProb`.
-- Logarithmic score (`\label{ex:log score}`, lines 784–804): `logScore`,
+- Logarithmic score (Example 5.4, lines 784–804): `logScore`,
   `IsRightContinuousDensity`, `densityProbaMeasure`, `continuousWithinAt_logScore`,
   `tendsto_diffQuotient_cdf_density`, `measurable_logScore`, `expDensity`,
   `isRightContinuousDensity_expDensity`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08635
 
@@ -92,7 +92,7 @@ section ScoringRuleDefs
 
 /-- A scoring rule $\mathrm{S} : \mathcal{P} \times \mathcal{O} \to (-\infty, \infty]$ assigning an
 extended-real score $\mathrm{S}(P, y) \in (-\infty, \infty]$ to a predictive distribution `P` and an
-observation `y` (`\eqref{eq:scorerule}`). -/
+observation `y` (eq. (3)). -/
 abbrev ScoringRule (𝓨 : Type*) [MeasurableSpace 𝓨] : Type _ :=
   ProbabilityMeasure 𝓨 → 𝓨 → EReal
 
@@ -100,7 +100,7 @@ variable {𝓨 : Type*} [MeasurableSpace 𝓨]
 
 /-- Expected score $\mathbb{E}_Q[\mathrm{S}(P; Y)] = \int \mathrm{S}(P; y)\,dQ(y)$ in
 `EReal`, defined via the positive and negative extended-real Lebesgue integrals. -/
-noncomputable def expectedScore (S_rule : ScoringRule 𝓨)
+@[expose] noncomputable def expectedScore (S_rule : ScoringRule 𝓨)
     (P Q : ProbabilityMeasure 𝓨) : EReal :=
   ((∫⁻ y, (S_rule P y).toENNReal ∂(Q : Measure 𝓨)) : EReal) -
     ((∫⁻ y, (-S_rule P y).toENNReal ∂(Q : Measure 𝓨)) : EReal)
@@ -132,7 +132,7 @@ theorem expectedScore_eq_lintegral_of_nonneg {S_rule : ScoringRule 𝓨}
 
 /-- Real-valued expected score $\mathbb{E}_Q[\mathrm{S}(P; Y)] = \int \mathrm{S}(P; y)\,dQ(y)$ for
 a real-valued scoring rule `S_real`. -/
-noncomputable def expectedRealScore (S_real : ProbabilityMeasure 𝓨 → 𝓨 → ℝ)
+@[expose] noncomputable def expectedRealScore (S_real : ProbabilityMeasure 𝓨 → 𝓨 → ℝ)
     (P Q : ProbabilityMeasure 𝓨) : ℝ :=
   ∫ y, S_real P y ∂(Q : Measure 𝓨)
 
@@ -164,8 +164,8 @@ theorem expectedScore_coe_eq_expectedRealScore {S_real : ProbabilityMeasure 𝓨
   congr 1
 
 /-- A scoring rule `S_rule` is strictly `S`-proper if the true distribution `Q ∈ S` uniquely
-minimizes the expected score among all `P ∈ S` (`\eqref{eq:scorerule}`–line 721). -/
-def IsStrictlyProperScoringRule (S_rule : ScoringRule 𝓨)
+minimizes the expected score among all `P ∈ S` (eq. (3)–line 721). -/
+@[expose] def IsStrictlyProperScoringRule (S_rule : ScoringRule 𝓨)
     (S : Set (ProbabilityMeasure 𝓨)) : Prop :=
   ∀ P ∈ S, ∀ Q ∈ S, P ≠ Q → expectedScore S_rule Q Q < expectedScore S_rule P Q
 
@@ -177,7 +177,6 @@ theorem isStrictlyProperScoringRule_def (S_rule : ScoringRule 𝓨)
   rfl
 
 /-- Characterization of `IsStrictlyProperScoringRule`. -/
-@[simp, grind =]
 theorem isStrictlyProperScoringRule_iff (S_rule : ScoringRule 𝓨)
     (S : Set (ProbabilityMeasure 𝓨)) :
     IsStrictlyProperScoringRule S_rule S ↔
@@ -204,7 +203,7 @@ end ScoringRuleDefs
 
 section ForecastEvaluation
 
-/-- **Forecast evaluation measurability (`\eqref{eq:expvalue}`).** If `S_rule : ↥S → 𝓨 → EReal`
+/-- **Forecast evaluation measurability (eq. (4)).** If `S_rule : ↥S → 𝓨 → EReal`
 is jointly measurable, `mF ≤ mΩ`, `κ` is a Markov kernel from `(Ω, mF)` to `𝓨` taking values in
 `S`, and `Y : Ω → 𝓨` is `mΩ`-measurable, then the realized forecast score
 `ω ↦ S_rule ⟨κ.probabilityMeasure ω, hmem ω⟩ (Y ω)` is `mΩ`-measurable. -/
@@ -228,7 +227,7 @@ theorem measurable_forecast_scoringRule {Ω 𝓨 : Type*} [MeasurableSpace 𝓨]
   exact hS.comp hpair
 
 /-- Specialization of `measurable_forecast_scoringRule` to a regular conditional probability `κ`
-of `Y` given `mF ≤ mΩ` (`\eqref{eq:expvalue}`). -/
+of `Y` given `mF ≤ mΩ` (eq. (4)). -/
 theorem measurable_forecast_scoringRule_of_regularCondProb {Ω 𝓨 : Type*} [MeasurableSpace 𝓨]
     {mF : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] (hmF : mF ≤ mΩ)
     {P : Measure Ω} {Y : Ω → 𝓨} (hY : Measurable[mΩ] Y)
@@ -243,7 +242,7 @@ theorem measurable_forecast_scoringRule_of_regularCondProb {Ω 𝓨 : Type*} [Me
 
 end ForecastEvaluation
 
-/-! ### Section 2: Lemma `\label{lem:measscore}` and hyperrectangle extension -/
+/-! ### Section 2: Lemma 5.1 and hyperrectangle extension -/
 
 section LemmaMeasScore
 
@@ -492,7 +491,7 @@ private lemma measurable_of_rightContinuous_real {𝒳 : Type*} [MeasurableSpace
   rw [heq]
   exact hg.comp (measurable_fst.prodMk (measurable_snd.subtype_mk))
 
-/-- **Joint measurability from right-continuity (`\label{lem:measscore}`).** For any interval
+/-- **Joint measurability from right-continuity (Lemma 5.1).** For any interval
 `O : Set ℝ` (`O.OrdConnected`), any family `S : Set (ProbabilityMeasure ↥O)`, and any scoring rule
 `S_rule : ↥S → ↥O → EReal` that is trace-Giry measurable in `P` for every `y ∈ O` and
 right-continuous in `y` for every `P ∈ S`, `Function.uncurry S_rule` is jointly measurable. -/
@@ -503,7 +502,7 @@ theorem measurable_scoringRule_of_rightContinuous {O : Set ℝ} (hO : O.OrdConne
     Measurable (Function.uncurry S_rule) :=
   measurable_of_rightContinuous_interval hO hmeas hrc
 
-/-- **Joint measurability from left-continuity (`\label{lem:measscore}`).** Symmetric counterpart
+/-- **Joint measurability from left-continuity (Lemma 5.1).** Symmetric counterpart
 of `measurable_scoringRule_of_rightContinuous` for left-continuous scoring rules on an interval
 `O : Set ℝ`. -/
 theorem measurable_scoringRule_of_leftContinuous {O : Set ℝ} (hO : O.OrdConnected)
@@ -606,13 +605,13 @@ theorem measurable_scoringRule_hyperrectangle {d : ℕ} {O : Fin d → Set ℝ}
 
 end LemmaMeasScore
 
-/-! ### Section 3: Continuous Ranked Probability Score (`\eqref{eq:brierscore}`) -/
+/-! ### Section 3: Continuous Ranked Probability Score (eq. (5)) -/
 
 section CRPS
 
 /-- The CRPS integrand $z \mapsto (F(z) - \mathbf{1}\{y \le z\})^2$ for a probability measure `P`
-on `ℝ` and observation `y : ℝ` (`\eqref{eq:brierscore}`). -/
-noncomputable def crpsIntegrand (P : ProbabilityMeasure ℝ) (y z : ℝ) : ℝ :=
+on `ℝ` and observation `y : ℝ` (eq. (5)). -/
+@[expose] noncomputable def crpsIntegrand (P : ProbabilityMeasure ℝ) (y z : ℝ) : ℝ :=
   ((P : Measure ℝ).real (Set.Iic z) - Set.indicator (Set.Ici y) 1 z) ^ 2
 
 /-- Definitional unfolding of `crpsIntegrand`. -/
@@ -630,8 +629,8 @@ theorem crpsIntegrand_apply (P : ProbabilityMeasure ℝ) (y z : ℝ) :
 
 /-- The Continuous Ranked Probability Score
 $\mathrm{CRPS}(P, y) = \int_{-\infty}^{\infty} (F_P(z) - \mathbf{1}\{y \le z\})^2\,dz$
-(`\eqref{eq:brierscore}`). -/
-noncomputable def crpsScore (P : ProbabilityMeasure ℝ) (y : ℝ) : ℝ :=
+(eq. (5)). -/
+@[expose] noncomputable def crpsScore (P : ProbabilityMeasure ℝ) (y : ℝ) : ℝ :=
   ∫ z : ℝ, crpsIntegrand P y z
 
 /-- Definitional unfolding of `crpsScore`. -/
@@ -754,7 +753,7 @@ private lemma integrableOn_one_div_sq_Iio {R : ℝ} (hR : 0 < R) :
   simp
 
 /-- For every distribution `P ∈ integrableProbaSet ℝ` (finite first moment) and every `y : ℝ`,
-the CRPS integrand is Lebesgue integrable on `ℝ` (`\eqref{eq:brierscore}`). -/
+the CRPS integrand is Lebesgue integrable on `ℝ` (eq. (5)). -/
 theorem integrable_crpsIntegrand {P : ProbabilityMeasure ℝ}
     (hP : P ∈ integrableProbaSet ℝ) (y : ℝ) :
     Integrable (crpsIntegrand P y) volume := by
@@ -1153,9 +1152,9 @@ theorem measurable_crpsScore_left {S : Set (ProbabilityMeasure ℝ)}
       exact (Set.indicator_of_mem hzmem (crpsIntegrand P.1 y)).symm
   exact measurable_of_tendsto_metrizable (measurable_crpsTrunc y) (tendsto_pi_nhds.mpr htend)
 
-/-- **Joint extended-real measurability of CRPS (`\eqref{eq:brierscore}`).** For any subfamily
+/-- **Joint extended-real measurability of CRPS (eq. (5)).** For any subfamily
 `S ⊆ integrableProbaSet ℝ`, `q ↦ (crpsScore q.1.1 q.2 : EReal)` is jointly measurable on `↥S × ℝ`
-via Lemma `\label{lem:measscore}`. -/
+via Lemma 5.1. -/
 theorem measurable_ereal_crpsScore {S : Set (ProbabilityMeasure ℝ)}
     (hS : S ⊆ integrableProbaSet ℝ) :
     Measurable (fun q : ↥S × ℝ ↦ (crpsScore q.1.1 q.2 : EReal)) :=
@@ -1164,7 +1163,7 @@ theorem measurable_ereal_crpsScore {S : Set (ProbabilityMeasure ℝ)}
     (fun P _ ↦ continuous_coe_real_ereal.continuousWithinAt.comp
       (continuous_crpsScore (hS P.2)).continuousWithinAt (Set.mapsTo_univ _ _))
 
-/-- **Joint real measurability of CRPS (`\eqref{eq:brierscore}`).** For any subfamily
+/-- **Joint real measurability of CRPS (eq. (5)).** For any subfamily
 `S ⊆ integrableProbaSet ℝ`, `q ↦ crpsScore q.1.1 q.2` is jointly measurable on `↥S × ℝ`. -/
 theorem measurable_crpsScore {S : Set (ProbabilityMeasure ℝ)}
     (hS : S ⊆ integrableProbaSet ℝ) :
@@ -1176,8 +1175,8 @@ theorem measurable_crpsScore {S : Set (ProbabilityMeasure ℝ)}
   rw [heq]
   exact measurable_ereal_toReal.comp (measurable_ereal_crpsScore hS)
 
-/-- Ideal forecast evaluation measurability for CRPS (`\eqref{eq:expvalue}` +
-`\eqref{eq:brierscore}`). -/
+/-- Ideal forecast evaluation measurability for CRPS (eq. (4) +
+eq. (5)). -/
 theorem idealForecast_crpsScore_measurable_of_regularCondProb
     {Ω : Type*} {mF mΩ : MeasurableSpace Ω} (hmF : mF ≤ mΩ)
     {P : @Measure Ω mΩ} {Y : Ω → ℝ} (hY : @Measurable Ω ℝ mΩ Real.measurableSpace Y)
@@ -1196,13 +1195,13 @@ theorem idealForecast_crpsScore_measurable_of_regularCondProb
 
 end CRPS
 
-/-! ### Section 4: Logarithmic score (`\label{ex:log score}`) -/
+/-! ### Section 4: Logarithmic score (Example 5.4) -/
 
 section LogarithmicScore
 
 /-- The logarithmic score $\mathrm{LOGS}(p, y) = -\log p(y)$ for $p(y) > 0$ and $+\infty$ for
-$p(y) \le 0$ (`\label{ex:log score}`). -/
-noncomputable def logScore (p : ℝ → ℝ) (y : ℝ) : EReal :=
+$p(y) \le 0$ (Example 5.4). -/
+@[expose] noncomputable def logScore (p : ℝ → ℝ) (y : ℝ) : EReal :=
   if 0 < p y then ((-Real.log (p y) : ℝ) : EReal) else ⊤
 
 /-- Definitional unfolding of `logScore`. -/
@@ -1226,8 +1225,8 @@ theorem logScore_of_nonpos {p : ℝ → ℝ} {y : ℝ} (hpy : p y ≤ 0) :
     logScore p y = ⊤ :=
   ite_eq_right (not_lt.mpr hpy)
 
-/-- A right-continuous Lebesgue probability density on `ℝ` (`\label{ex:log score}`). -/
-def IsRightContinuousDensity (p : ℝ → ℝ) : Prop :=
+/-- A right-continuous Lebesgue probability density on `ℝ` (Example 5.4). -/
+@[expose] def IsRightContinuousDensity (p : ℝ → ℝ) : Prop :=
   (∀ x, 0 ≤ p x) ∧ (∀ x, ContinuousWithinAt p (Set.Ici x) x) ∧
     Integrable p volume ∧ ∫ x, p x = 1
 
@@ -1239,7 +1238,6 @@ theorem isRightContinuousDensity_def (p : ℝ → ℝ) :
   rfl
 
 /-- Characterization of `IsRightContinuousDensity`. -/
-@[simp, grind =]
 theorem isRightContinuousDensity_iff (p : ℝ → ℝ) :
     IsRightContinuousDensity p ↔
       (∀ x, 0 ≤ p x) ∧ (∀ x, ContinuousWithinAt p (Set.Ici x) x) ∧
@@ -1247,8 +1245,8 @@ theorem isRightContinuousDensity_iff (p : ℝ → ℝ) :
   Iff.rfl
 
 /-- The probability measure `volume.withDensity (fun x ↦ ENNReal.ofReal (p x))` induced by a
-right-continuous Lebesgue density `p` (`\label{ex:log score}`). -/
-noncomputable def densityProbaMeasure (p : ℝ → ℝ) (hp : IsRightContinuousDensity p) :
+right-continuous Lebesgue density `p` (Example 5.4). -/
+@[expose] noncomputable def densityProbaMeasure (p : ℝ → ℝ) (hp : IsRightContinuousDensity p) :
     ProbabilityMeasure ℝ :=
   ⟨volume.withDensity (fun x ↦ ENNReal.ofReal (p x)), ⟨by
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
@@ -1269,7 +1267,7 @@ theorem densityProbaMeasure_real_apply (p : ℝ → ℝ) (hp : IsRightContinuous
     ← ofReal_integral_eq_lintegral_ofReal hp.2.2.1.integrableOn (Eventually.of_forall hp.1),
     ENNReal.toReal_ofReal (setIntegral_nonneg hB fun x _ ↦ hp.1 x)]
 
-/-- **Right-continuity of the logarithmic score in `y` (`\label{ex:log score}`, line 796).**
+/-- **Right-continuity of the logarithmic score in `y` (Example 5.4, line 796).**
 For every right-continuous density `p` and `y : ℝ`, `logScore p` is right-continuous at `y`. -/
 theorem continuousWithinAt_logScore {p : ℝ → ℝ} (hp : IsRightContinuousDensity p) (y : ℝ) :
     ContinuousWithinAt (logScore p) (Set.Ici y) y := by
@@ -1301,7 +1299,7 @@ theorem continuousWithinAt_logScore {p : ℝ → ℝ} (hp : IsRightContinuousDen
     filter_upwards [hev] with t ht
     exact logScore_of_pos ht
 
-/-- **Difference-quotient density recovery (`\label{ex:log score}`, line 800).** For a
+/-- **Difference-quotient density recovery (Example 5.4, line 800).** For a
 right-continuous Lebesgue density `p` with associated probability measure
 `P = densityProbaMeasure p hp`, `(n + 1) * (F_P(y + 1 / (n + 1)) - F_P(y)) → p y` as `n → ∞`. -/
 theorem tendsto_diffQuotient_cdf_density {p : ℝ → ℝ} (hp : IsRightContinuousDensity p) (y : ℝ) :
@@ -1384,7 +1382,7 @@ theorem tendsto_diffQuotient_cdf_density {p : ℝ → ℝ} (hp : IsRightContinuo
   rw [Real.dist_eq, abs_lt]
   exact ⟨by linarith, by linarith⟩
 
-/-- **Joint measurability of the logarithmic score (`\label{ex:log score}`, lines 784–804).**
+/-- **Joint measurability of the logarithmic score (Example 5.4, lines 784–804).**
 For any family `S : Set (ProbabilityMeasure ℝ)` equipped with a density map `dens : ↥S → ℝ → ℝ`
 such that each `dens P` is a right-continuous Lebesgue density representing `P.1`, the
 logarithmic score `(P, y) ↦ logScore (dens P) y` is jointly measurable on `↥S × ℝ`. -/
@@ -1422,7 +1420,7 @@ theorem measurable_logScore {S : Set (ProbabilityMeasure ℝ)}
 
 /-- Standard exponential density $p(x) = \mathbf{1}_{[0, \infty)}(x) e^{-x}$, providing a
 right-continuous Lebesgue probability density with a jump discontinuity at $0$. -/
-noncomputable def expDensity (x : ℝ) : ℝ :=
+@[expose] noncomputable def expDensity (x : ℝ) : ℝ :=
   if 0 ≤ x then Real.exp (-x) else 0
 
 /-- `expDensity` is a right-continuous Lebesgue probability density on `ℝ`. -/

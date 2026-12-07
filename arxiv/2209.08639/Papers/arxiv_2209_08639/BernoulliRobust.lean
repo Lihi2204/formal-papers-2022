@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Pinson, "Distributionally Robust
-   Trading Strategies for Renewable Energy Producers", arXiv:2209.08639 (v1),
+   Trading Strategies for Renewable Energy Producers", arXiv:2209.08639 (v3),
    https://arxiv.org/abs/2209.08639. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ robust saturation limits:
 ## Source correspondence
 
 * Section 3.2 (`eq:DRnews2`, `theo:DRBnewsvendor2`, `eq:DROsol2`, `corr:robnewsvendor2`), Appendix C
-  (`app:proofDRnewsvendor2`), and Appendix D (`app:proofrobustnewsvendor2`) of `arXiv:2209.08639v1`
+  (`app:proofDRnewsvendor2`), and Appendix D (`app:proofrobustnewsvendor2`) of `arXiv:2209.08639v3`
   (`main.tex`, lines 439–491 and 663–713):
   `Papers.arxiv_2209_08639.bernoulliWorstCaseLoss`,
   `Papers.arxiv_2209_08639.bernoulliWorstCaseLoss_eq_ite`,

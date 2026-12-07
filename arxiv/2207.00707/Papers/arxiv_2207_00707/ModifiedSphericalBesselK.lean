@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Modified Spherical Bessel Functions of the Second Kind and Generalized Lambert $W$
 
-Core formalization of Section 5 of `arXiv:2207.00707v1`:
+Core formalization of Section 5 of `arXiv:2207.00707v4`:
 
 1. **Strict Laurent polynomial factors and $k_n(x)$**: recursive construction of the strict
    integer Laurent polynomials `modifiedSphericalBesselKPoly n` ($q_n(x)$) and
@@ -65,7 +65,7 @@ theorems continue in `ModifiedSphericalBesselKBranches` and `ModifiedSphericalBe
 
 ## Source correspondence
 
-* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v1`):
+* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v4`):
   - Table 6, Rayleigh formula & `x ↦ -s` substitution (L1166–1209): `modifiedSphericalBesselKPoly`,
     `modifiedSphericalBesselK`, `modifiedSphericalBesselK_eq_rayleigh`,
     `exists_strictLaurentPoly_neg_subst`.
@@ -137,7 +137,7 @@ theorem isStrictLaurentPoly_modifiedSphericalBesselKPoly :
         (isStrictLaurentPoly_modifiedSphericalBesselKPoly (n + 1))))
 
 /-- The modified spherical Bessel function of the second kind `k_n(x) = q_n(x) e^{-x}` in the
-exponential-Laurent normalization of `arXiv:2207.00707v1`. -/
+exponential-Laurent normalization of `arXiv:2207.00707v4`. -/
 def modifiedSphericalBesselK (n : ℕ) (x : ℝ) : ℝ :=
   evalLaurentReal (modifiedSphericalBesselKPoly n) x * Real.exp (-x)
 
@@ -401,7 +401,7 @@ private lemma sphericalDerivOp_exp_div (n : ℕ) {x : ℝ} (hx : x ≠ 0) :
             rw [hz1, hz2, hz3]
             ring
 
-/-- **Rayleigh's Formula for `k_n(x)`** (`arXiv:2207.00707v1`, Section 5, L1179):
+/-- **Rayleigh's Formula for `k_n(x)`** (`arXiv:2207.00707v4`, Section 5, L1179):
 for all `n : ℕ` and `x ≠ 0`, `k_n(x) = (-x)^n (x⁻¹ d/dx)^n (e^{-x}/x)`. -/
 theorem modifiedSphericalBesselK_eq_rayleigh (n : ℕ) {x : ℝ} (hx : x ≠ 0) :
     modifiedSphericalBesselK n x =

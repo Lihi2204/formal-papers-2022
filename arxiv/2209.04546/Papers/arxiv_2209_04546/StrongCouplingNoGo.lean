@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masao Hirokawa, "Can quantum Rabi model
-   with A^2-term avoid no-go theorem for spontaneous SUSY breaking?", arXiv:2209.04546 (v1),
+   with A^2-term avoid no-go theorem for spontaneous SUSY breaking?", arXiv:2209.04546 (v3),
    https://arxiv.org/abs/2209.04546. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Parseval
 # Zero-Point-Shifted Eq. `(eq:approx2)` and Strong-Coupling SUSY No-Go Theorem
 
 Formalizes the zero-point-shifted norm-resolvent convergence and spectral no-go theorem for the
-quantum Rabi model with $A^2$-term (`C > 0`, `g → +∞`) from Hirokawa (`arXiv:2209.04546v1`),
+quantum Rabi model with $A^2$-term (`C > 0`, `g → +∞`) from Hirokawa (`arXiv:2209.04546v3`),
 proved under standard Lean axioms:
 
 1. **Ground-state doublet `nogoGroundPlus`, `nogoGroundMinus` and rank-2 limiting resolvent
@@ -43,7 +43,7 @@ proved under standard Lean axioms:
 
 ## Source correspondence
 
-* `hirokawa_comment_rev2.tex` (`arXiv:2209.04546v1`):
+* `hirokawa_comment_rev2.tex` (`arXiv:2209.04546v3`):
   lines 258–313 and Fig. 1b (`eq:approx2` and the strong-coupling no-go theorem).
 
 ## Formalization notes

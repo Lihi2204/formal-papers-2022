@@ -1,5 +1,7 @@
 # Formalization of *On the Relationship Between Lozi Maps and Max-Type Difference Equations*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `Linero_Nieves_Lozi_max_eq.tex` of Antonio Linero Bas and Daniel Nieves Roldán, *On the relationship between Lozi maps and max-type difference equations* (`arXiv:2209.03582v1`). Each entry cites the exact location, provides a compiling Lean counterexample satisfying all standing and local hypotheses of the paper, and notes the amended theorem formalized in `Papers/arxiv_2209_03582/`.

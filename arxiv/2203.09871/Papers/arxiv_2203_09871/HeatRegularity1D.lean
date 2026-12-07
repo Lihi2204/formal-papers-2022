@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ $C_0$-semigroup `lpDiagSemigroup m` on `HeatState1D = lp (fun _ : ℕ ↦ ℂ) 2
 quadratically ($m_k \ge c_0 k^2$ for $k \ge 1$, $c_0 > 0$). These theorems apply simultaneously to
 both the open-loop 1D Neumann heat semigroup (`neumannMultiplier`) and the diagonalized
 output-injection semigroup (`shiftedHeatMultiplier`) in Section 5 of Paunonen and Humaloja (2022)
-(`arXiv:2203.09871v1`).
+(`arXiv:2203.09871v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ output-injection semigroup (`shiftedHeatMultiplier`) in Section 5 of Paunonen an
 
 ## Source correspondence
 
-Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
+Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v2`):
 - Section 5 (`lines 763–771, 799–800`): well-posedness and Weiss regularity of the 1D Neumann heat
   equation with Neumann boundary control/disturbance and Dirichlet boundary observation.
 
@@ -49,7 +49,7 @@ Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -298,7 +298,7 @@ private theorem mode_integral_weak {t : ℝ} (ht : 0 ≤ t) (a : ℝ) (βk : ℝ
 
 /-- Constructive admissible scalar boundary control and observation channel on `lpDiagSemigroup m`
 with zero feedthrough (`D = 0`). -/
-def lpBoundaryChannel (m : ℕ → ℝ≥0) {c0 : ℝ} (hc0 : 0 < c0)
+@[expose] def lpBoundaryChannel (m : ℕ → ℝ≥0) {c0 : ℝ} (hc0 : 0 < c0)
     (hm : ∀ k : ℕ, k ≠ 0 → c0 * ((k : ℝ) ^ 2) ≤ (m k : ℝ))
     (γ : ℕ → ℝ) {Γ : ℝ} (hΓ : 0 ≤ Γ) (hγ : ∀ k : ℕ, |γ k| ≤ Γ)
     (β : ℕ → ℝ) {B_w : ℝ} (hB : 0 ≤ B_w) (hβ : ∀ k : ℕ, |β k| ≤ B_w) :
@@ -438,7 +438,7 @@ def lpBoundaryChannel (m : ℕ → ℝ≥0) {c0 : ℝ} (hc0 : 0 < c0)
         ((lpDiagSemigroup m).complexGenerator
           (lpDiagSemigroup_isComplexLinear m)).adjoint phi k =
         -(m k : ℂ) * (phi : HeatState1D) k := fun k ↦ by
-      rw [linearPMap_apply_eq hadj phi phi_d rfl]; rfl
+      rw [linearPMap_apply_eq hadj phi phi_d rfl]; exact lpDiagGenerator_apply m phi_d k
     have hphi_sum : Summable fun k : ℕ ↦ ‖(phi : HeatState1D) k‖ :=
       summable_norm_iff.mpr (summable_of_mem_lpDiagGenerator_domain hc0 hm hphi_dom)
     let z := fun s ↦ lpInputMap m hc0 hm β hB hβ s u
@@ -1477,7 +1477,7 @@ theorem lpDiag_traj_obs_integral (m : ℕ → ℝ≥0) {c0 : ℝ} (hc0 : 0 < c0)
       filter_upwards [ae_restrict_of_ae_restrict_of_subset Ioc_subset_Ioi_self hy_ae] with s ⟨_, hs⟩
       rw [hs, lpWeightObsLambda_apply_zero]; rfl
     ext i; fin_cases i
-    dsimp only
-    exact (mul_one _).trans hzero_coord.symm
+    change (lpWeightObsLambda γ hγ ⟨_, hX⟩) 0 = (∫ s in Ioc 0 t, y s) 0
+    rw [lpWeightObsLambda_apply_zero, hzero_coord]; rfl
 
 end Papers.arxiv_2203_09871

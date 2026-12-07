@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # Moments, Higher-Moment Functionals, and Quantiles
 
-This module formalizes Examples `\ref{ex:moments}` and `\ref{ex:quantiles}` in Section 3 of
+This module formalizes Examples 3.3 and 3.4 in Section 3 of
 Tobias Fissler and Hajo Holzmann, *Measurability of functionals and of ideal point forecasts*
 (`arXiv:2203.08635v1`, `main.tex`, lines 463–512). Skewness,
 kurtosis, and the Sharpe ratio are guarded by `0 < varianceFunctional P` on their exact
@@ -29,47 +29,47 @@ positive-variance moment domains.
 
 ## Main declarations
 
-- **Moments (`\label{ex:moments}`)**: `Papers.«arxiv-2203.08635».momentProbaSet`,
-  `Papers.«arxiv-2203.08635».measurableSet_momentProbaSet`,
-  `Papers.«arxiv-2203.08635».momentFunctional`,
-  `Papers.«arxiv-2203.08635».measurable_momentFunctional_indicator_one`,
-  `Papers.«arxiv-2203.08635».measurable_momentFunctional_simpleFunc`,
-  `Papers.«arxiv-2203.08635».measurable_momentFunctional`,
-  `Papers.«arxiv-2203.08635».measurable_comp_momentFunctional`,
-  `Papers.«arxiv-2203.08635».varianceFunctional`,
-  `Papers.«arxiv-2203.08635».skewnessFunctional`,
-  `Papers.«arxiv-2203.08635».kurtosisFunctional`,
-  `Papers.«arxiv-2203.08635».sharpeRatioFunctional`,
-  `Papers.«arxiv-2203.08635».idealForecast_momentFunctional_measurable_of_regularCondProb`,
-  `Papers.«arxiv-2203.08635».ae_mem_momentProbaSet_of_integrable`,
-  `Papers.«arxiv-2203.08635».momentFunctional_regularCondProb_ae_eq_condExp`,
+- **Moments (Example 3.3)**: `Papers.arxiv_2203_08635.momentProbaSet`,
+  `Papers.arxiv_2203_08635.measurableSet_momentProbaSet`,
+  `Papers.arxiv_2203_08635.momentFunctional`,
+  `Papers.arxiv_2203_08635.measurable_momentFunctional_indicator_one`,
+  `Papers.arxiv_2203_08635.measurable_momentFunctional_simpleFunc`,
+  `Papers.arxiv_2203_08635.measurable_momentFunctional`,
+  `Papers.arxiv_2203_08635.measurable_comp_momentFunctional`,
+  `Papers.arxiv_2203_08635.varianceFunctional`,
+  `Papers.arxiv_2203_08635.skewnessFunctional`,
+  `Papers.arxiv_2203_08635.kurtosisFunctional`,
+  `Papers.arxiv_2203_08635.sharpeRatioFunctional`,
+  `Papers.arxiv_2203_08635.idealForecast_momentFunctional_measurable_of_regularCondProb`,
+  `Papers.arxiv_2203_08635.ae_mem_momentProbaSet_of_integrable`,
+  `Papers.arxiv_2203_08635.momentFunctional_regularCondProb_ae_eq_condExp`,
   and Gaussian witnesses.
-- **Quantiles (`\label{ex:quantiles}`)**:
-  `Papers.«arxiv-2203.08635».measurable_erealLowerQuantile_subtype`,
-  `Papers.«arxiv-2203.08635».measurable_erealVaR_subtype`,
-  `Papers.«arxiv-2203.08635».preimage_Ioi_erealLowerQuantile_eq`,
-  `Papers.«arxiv-2203.08635».preimage_Ici_erealVaR_eq`,
-  `Papers.«arxiv-2203.08635».erealQuantile_endpoints`,
-  `Papers.«arxiv-2203.08635».valueAtRiskFunctional`,
-  `Papers.«arxiv-2203.08635».measurable_valueAtRiskFunctional`,
-  `Papers.«arxiv-2203.08635».measurable_valueAtRiskFunctional_subtype`,
-  `Papers.«arxiv-2203.08635».isEffrosMeasurable_quantileInterval_subtype`,
-  `Papers.«arxiv-2203.08635».idealForecast_erealLowerQuantile_measurable_of_regularCondProb`,
-  `Papers.«arxiv-2203.08635».idealForecast_erealVaR_measurable_of_regularCondProb`,
-  `Papers.«arxiv-2203.08635».idealForecast_valueAtRiskFunctional_measurable_of_regularCondProb`,
-  `Papers.«arxiv-2203.08635».exists_idealForecast_measurableSelection_quantileInterval`,
-  `Papers.«arxiv-2203.08635».exists_idealForecast_measurableSelection_quantileInterval_condDistrib`.
+- **Quantiles (Example 3.4)**:
+  `Papers.arxiv_2203_08635.measurable_erealLowerQuantile_subtype`,
+  `Papers.arxiv_2203_08635.measurable_erealVaR_subtype`,
+  `Papers.arxiv_2203_08635.preimage_Ioi_erealLowerQuantile_eq`,
+  `Papers.arxiv_2203_08635.preimage_Ici_erealVaR_eq`,
+  `Papers.arxiv_2203_08635.erealQuantile_endpoints`,
+  `Papers.arxiv_2203_08635.valueAtRiskFunctional`,
+  `Papers.arxiv_2203_08635.measurable_valueAtRiskFunctional`,
+  `Papers.arxiv_2203_08635.measurable_valueAtRiskFunctional_subtype`,
+  `Papers.arxiv_2203_08635.isEffrosMeasurable_quantileInterval_subtype`,
+  `Papers.arxiv_2203_08635.idealForecast_erealLowerQuantile_measurable_of_regularCondProb`,
+  `Papers.arxiv_2203_08635.idealForecast_erealVaR_measurable_of_regularCondProb`,
+  `Papers.arxiv_2203_08635.idealForecast_valueAtRiskFunctional_measurable_of_regularCondProb`,
+  `Papers.arxiv_2203_08635.exists_idealForecast_measurableSelection_quantileInterval`,
+  `Papers.arxiv_2203_08635.exists_idealForecast_measurableSelection_quantileInterval_condDistrib`.
 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2203.08635v1`, Section 3,
 lines 463–512):
-- `\label{ex:moments}` (lines 463–476): `momentProbaSet`, `measurableSet_momentProbaSet`,
+- Example 3.3 (lines 463–476): `momentProbaSet`, `measurableSet_momentProbaSet`,
   `momentFunctional`, `measurable_momentFunctional*`, `measurable_comp_momentFunctional`,
   `varianceFunctional`, `skewnessFunctional`, `kurtosisFunctional`, `sharpeRatioFunctional`,
   `idealForecast_momentFunctional_measurable_of_regularCondProb`,
   `momentFunctional_regularCondProb_ae_eq_condExp`.
-- `\label{ex:quantiles}` (lines 479–512): `measurable_erealLowerQuantile_subtype`,
+- Example 3.4 (lines 479–512): `measurable_erealLowerQuantile_subtype`,
   `measurable_erealVaR_subtype`, `preimage_Ioi_erealLowerQuantile_eq`,
   `preimage_Ici_erealVaR_eq`, `erealQuantile_endpoints`, `valueAtRiskFunctional`,
   `measurable_valueAtRiskFunctional*`, `isEffrosMeasurable_quantileInterval_subtype`,
@@ -77,14 +77,14 @@ lines 463–512):
   `exists_idealForecast_measurableSelection_quantileInterval*`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08635
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal
 
-/-! ### Section 1: Moments and higher-moment functionals (`\label{ex:moments}`) -/
+/-! ### Section 1: Moments and higher-moment functionals (Example 3.3) -/
 
 section Moments
 
@@ -92,7 +92,7 @@ variable {𝓨 : Type*} [MeasurableSpace 𝓨]
 
 /-- The domain $\mathcal{P}_h$ of probability measures on $\mathcal{Y}$ for which $h$ is
 integrable. -/
-def momentProbaSet (h : 𝓨 → ℝ) : Set (ProbabilityMeasure 𝓨) :=
+@[expose] def momentProbaSet (h : 𝓨 → ℝ) : Set (ProbabilityMeasure 𝓨) :=
   {P : ProbabilityMeasure 𝓨 | Integrable h (P : Measure 𝓨)}
 
 /-- Definitional unfolding of `MeasureTheory.momentProbaSet`. -/
@@ -146,7 +146,7 @@ theorem measurableSet_momentProbaSet_euclidean {d : ℕ} {O : Set (EuclideanSpac
 
 /-- The moment functional $T_h(\mathbb{P}) = \int_{\mathcal{Y}} h(y)\,d\mathbb{P}(y)$ on
 `ProbabilityMeasure 𝓨`. -/
-noncomputable def momentFunctional (h : 𝓨 → ℝ) (P : ProbabilityMeasure 𝓨) : ℝ :=
+@[expose] noncomputable def momentFunctional (h : 𝓨 → ℝ) (P : ProbabilityMeasure 𝓨) : ℝ :=
   ∫ y, h y ∂(P : Measure 𝓨)
 
 /-- Definitional unfolding of `MeasureTheory.momentFunctional`. -/
@@ -181,7 +181,7 @@ theorem momentFunctional_indicator_one {B : Set 𝓨} (hB : MeasurableSet B)
       evalProba B P := by
   rw [momentFunctional_apply, integral_indicator_one hB, evalProba_apply]
 
-/-- Indicator step of `\label{ex:moments}`: `P ↦ momentFunctional (Set.indicator B 1) P.1` is
+/-- Indicator step of Example 3.3: `P ↦ momentFunctional (Set.indicator B 1) P.1` is
 trace-Giry measurable for any measurable `B`. -/
 @[fun_prop]
 theorem measurable_momentFunctional_indicator_one {S : Set (ProbabilityMeasure 𝓨)}
@@ -198,7 +198,7 @@ private lemma momentFunctional_simpleFunc_eq (φ : SimpleFunc 𝓨 ℝ)
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   rw [evalProba_apply, smul_eq_mul, mul_comm]
 
-/-- Simple-function step of `\label{ex:moments}`: for any `φ : SimpleFunc 𝓨 ℝ`,
+/-- Simple-function step of Example 3.3: for any `φ : SimpleFunc 𝓨 ℝ`,
 `P ↦ momentFunctional φ P.1` is a finite linear combination of evaluation maps and hence
 trace-Giry measurable. -/
 theorem measurable_momentFunctional_simpleFunc (S : Set (ProbabilityMeasure 𝓨))
@@ -233,7 +233,7 @@ private lemma measurable_momentFunctional_nonneg {S : Set (ProbabilityMeasure �
       (hS P.2) (fun n ↦ Eventually.of_forall (hφ_norm_le n)) (Eventually.of_forall hφ_tend)
   exact measurable_of_tendsto_metrizable hφ_meas (tendsto_pi_nhds.mpr htend)
 
-/-- **Measurability of moment functionals (`\label{ex:moments}`).** For any measurable function
+/-- **Measurability of moment functionals (Example 3.3).** For any measurable function
 `h : 𝓨 → ℝ` and any subfamily `S ⊆ momentProbaSet h`, `P ↦ momentFunctional h P.1` is
 measurable with respect to the trace Giry $\sigma$-algebra on `↥S`. -/
 @[fun_prop]
@@ -362,7 +362,7 @@ section HigherMoments
 
 /-- Variance functional on `ProbabilityMeasure ℝ`: $\mathrm{Var}(\mathbb{P}) =
 \int_{\mathbb{R}} (y - \mathbb{E}[\mathbb{P}])^2\,d\mathbb{P}(y)$. -/
-noncomputable def varianceFunctional (P : ProbabilityMeasure ℝ) : ℝ :=
+@[expose] noncomputable def varianceFunctional (P : ProbabilityMeasure ℝ) : ℝ :=
   ∫ y, (y - meanFunctional P) ^ 2 ∂(P : Measure ℝ)
 
 /-- Definitional unfolding of `MeasureTheory.varianceFunctional`. -/
@@ -383,7 +383,7 @@ theorem varianceFunctional_nonneg (P : ProbabilityMeasure ℝ) :
   integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Skewness functional on `ProbabilityMeasure ℝ`, guarded by `0 < varianceFunctional P`. -/
-noncomputable def skewnessFunctional (P : ProbabilityMeasure ℝ) : ℝ :=
+@[expose] noncomputable def skewnessFunctional (P : ProbabilityMeasure ℝ) : ℝ :=
   if 0 < varianceFunctional P then
     (∫ y, (y - meanFunctional P) ^ 3 ∂(P : Measure ℝ)) /
       (Real.sqrt (varianceFunctional P)) ^ 3
@@ -407,7 +407,7 @@ theorem skewnessFunctional_eq_of_pos {P : ProbabilityMeasure ℝ}
   dsimp only [skewnessFunctional]; split_ifs; rfl
 
 /-- Kurtosis functional on `ProbabilityMeasure ℝ`, guarded by `0 < varianceFunctional P`. -/
-noncomputable def kurtosisFunctional (P : ProbabilityMeasure ℝ) : ℝ :=
+@[expose] noncomputable def kurtosisFunctional (P : ProbabilityMeasure ℝ) : ℝ :=
   if 0 < varianceFunctional P then
     (∫ y, (y - meanFunctional P) ^ 4 ∂(P : Measure ℝ)) / (varianceFunctional P) ^ 2
   else 0
@@ -429,7 +429,7 @@ theorem kurtosisFunctional_eq_of_pos {P : ProbabilityMeasure ℝ}
 
 /-- Sharpe ratio functional with benchmark `r` on `ProbabilityMeasure ℝ`, guarded by
 `0 < varianceFunctional P`. -/
-noncomputable def sharpeRatioFunctional (r : ℝ) (P : ProbabilityMeasure ℝ) : ℝ :=
+@[expose] noncomputable def sharpeRatioFunctional (r : ℝ) (P : ProbabilityMeasure ℝ) : ℝ :=
   if 0 < varianceFunctional P then
     (meanFunctional P - r) / Real.sqrt (varianceFunctional P)
   else 0
@@ -727,7 +727,7 @@ end GaussianWitness
 
 end HigherMoments
 
-/-! ### Section 2: Quantiles (`\label{ex:quantiles}`) -/
+/-! ### Section 2: Quantiles (Example 3.4) -/
 
 section Quantiles
 
@@ -745,7 +745,7 @@ theorem measurable_erealVaR_subtype (S : Set (ProbabilityMeasure ℝ)) (α : ℝ
     Measurable (fun P : ↥S ↦ erealVaR (P.1 : Measure ℝ) α) :=
   (measurable_erealVaR α).comp measurable_subtype_coe
 
-/-- Explicit preimage identity from `\label{ex:quantiles}`: for `0 < α` and `p : ℝ`,
+/-- Explicit preimage identity from Example 3.4: for `0 < α` and `p : ℝ`,
 `{P : ↥S | (p : EReal) < q_α⁻(P)} = {P : ↥S | evalProba (Set.Iic p) P.1 < α}`. -/
 theorem preimage_Ioi_erealLowerQuantile_eq (S : Set (ProbabilityMeasure ℝ))
     {α : ℝ} (hα : 0 < α) (p : ℝ) :
@@ -783,7 +783,7 @@ theorem erealQuantile_endpoints (P : ProbabilityMeasure ℝ) :
 /-- Real-valued lower quantile / Value-at-Risk functional on `ProbabilityMeasure ℝ` at level `α`.
 For interior levels `α ∈ (0, 1)`, this is finite and equals the unique real quantile
 `ProbabilityTheory.valueAtRisk (P : Measure ℝ) α = (P : Measure ℝ).quantile α`. -/
-noncomputable def valueAtRiskFunctional (α : ℝ) (P : ProbabilityMeasure ℝ) : ℝ :=
+@[expose] noncomputable def valueAtRiskFunctional (α : ℝ) (P : ProbabilityMeasure ℝ) : ℝ :=
   valueAtRisk (P : Measure ℝ) α
 
 /-- Definitional unfolding of `MeasureTheory.valueAtRiskFunctional`. -/

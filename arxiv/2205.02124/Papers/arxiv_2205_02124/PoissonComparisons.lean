@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Moumanti Podder, Dhruv Bhasin,
    "Combinatorial games on Galton-Watson trees involving several-generation-jump moves",
-   arXiv:2205.02124 (v1), https://arxiv.org/abs/2205.02124, DOI:
+   arXiv:2205.02124 (v3), https://arxiv.org/abs/2205.02124, DOI:
    https://doi.org/10.2140/cnt.2024.13.1. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -44,7 +44,7 @@ distribution as $\lambda \to \infty$:
 
 ## Source correspondence
 
-- `Paper_draft_after_RSA_review.tex` (`arXiv:2205.02124v1`):
+- `Paper_draft_after_RSA_review.tex` (`arXiv:2205.02124v3`):
   Theorem `\label{lem:decay_rate_nl_{2,lambda}}` (L295–297),
   Theorem `\label{main:misere_normal_comparison}` (L300–301),
   Remark `\label{rem:ml_{2}_decay_rate}` (L302–304),

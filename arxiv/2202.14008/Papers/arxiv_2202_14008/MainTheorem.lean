@@ -39,7 +39,7 @@ equation `A_f[u] = 0` on `U`.
 - Section 3, Theorem 3.1 (lines 706–709): `main_theorem`.
 - Section 3, Step 1 (lines 712–718): reduction to viscosity subsolution at `x₀ = 0` and
   reflection symmetry for supersolutions.
-- Section 3, Step 5 (lines 863–930): ODE family `\eqref{ode}` via Peano's theorem, horizontal
+- Section 3, Step 5 (lines 863–930): ODE family Eq. (3.12) via Peano's theorem, horizontal
   differentiation along `γ_ε`, exit-time contradiction `γ_ε(t₀) ∈ N_ε \ B_{\sqrt{ε/μ}}(0)`.
 
 ## Formalization notes
@@ -50,7 +50,7 @@ equation `A_f[u] = 0` on `U`.
   `isViscositySupersolution_iff_neg_subsolution_reflect`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff ENNReal InnerProductSpace Matrix NNReal Topology
 open MeasureTheory Metric Set Filter

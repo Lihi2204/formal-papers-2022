@@ -1408,7 +1408,7 @@ theorem packingNumber_upper_bound_rat {a b m : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b
   rw [houter]
   exact packingNumber_upper_bound ha
 
-/-! ### 8. Erratum Witnesses for the Quoted Formula for `T_{2,b}(m)` -/
+/-! ### 8. Counterexample Witnesses for the Quoted Formula for `T_{2,b}(m)` -/
 
 /-- Exact packing number `T_{2,5}(4) = 8`, witnessing that the quoted formula
 `⌊((b - 1) / 3) * C(m, 2)⌋ - [m ≡ 5 mod 6 ∨ b ≡ 5 mod 6]` (which yields `7`) fails at

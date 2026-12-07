@@ -1,5 +1,7 @@
 # Positive Invariance Condition for Continuous Dynamical Systems Based on Nagumo Theorem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yunfei Song, *Positive Invariance Condition for Continuous Dynamical Systems Based on Nagumo Theorem* (`arXiv:2207.05429v1`).
 
 ## Formalization Notes

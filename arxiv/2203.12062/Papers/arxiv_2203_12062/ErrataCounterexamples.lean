@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anushri Dixit, Mohamadreza Ahmadi, and Joel W. Burdick, "Distributionally Robust Model Predictive
-Control with Total Variation Distance", arXiv:2203.12062 (v1), https://arxiv.org/abs/2203.12062.
+Control with Total Variation Distance", arXiv:2203.12062 (v3), https://arxiv.org/abs/2203.12062.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -11,11 +11,11 @@ See README.md. -/
 public import Papers.arxiv_2203_12062.MainTheorem
 
 /-!
-# Counterexamples for Multi-Row and Multi-Step Tightening Discrepancies (`arXiv:2203.12062v1`)
+# Counterexamples for Multi-Row and Multi-Step Tightening Discrepancies (`arXiv:2203.12062v3`)
 
 Compiling Lean 4 counterexamples on genuine discrete-time linear systems, polyhedral state
 constraints, and strictly positive probability distributions satisfying all standing assumptions of
-`arXiv:2203.12062v1`, demonstrating why the multi-row (`r > 1`) and multi-step (`k > 1`)
+`arXiv:2203.12062v3`, demonstrating why the multi-row (`r > 1`) and multi-step (`k > 1`)
 repairs in `ConstraintTightening.lean` and `MainTheorem.lean` are necessary.
 
 ## Main declarations

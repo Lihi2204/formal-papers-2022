@@ -1,5 +1,7 @@
 # Material Surfaces in Stochastic Flows: Integrals of Motion and Intermittency
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results of A. S. Il'yn, A. V. Kopyev, V. A. Sirota, and K. P. Zybin, *"Material surfaces in stochastic flows: integrals of motion and intermittency"* (`arXiv:2212.10253v1`).
 
 ## Source & Attribution

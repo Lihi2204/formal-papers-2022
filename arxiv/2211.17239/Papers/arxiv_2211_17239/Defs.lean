@@ -11,22 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.TimeIntegration.Parareal
 public import PaperLib.NumericalAnalysis.TimeIntegration.ModulationAveraging
-public import PaperLib.NumericalAnalysis.TimeIntegration.ModulationStability
-public import PaperLib.NumericalAnalysis.TimeIntegration.OscillatoryDamping
-public import PaperLib.NumericalAnalysis.TimeIntegration.Parareal.Convergence
-public import PaperLib.NumericalAnalysis.TimeIntegration.Parareal.Recurrence
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Definitions for Multilevel Parareal with Averaging (`arXiv:2211.17239v2`)
+# Definitions for Multilevel Parareal with Averaging (`arXiv:2211.17239v4`)
 
 Core definitions for Rosemeier, Haut, and Wingate, *"Multilevel Parareal Algorithm with Averaging
-for Oscillatory Problems"* (`arXiv:2211.17239v2`), stated on canonical `Mathlib`, `TauCeti`, and
+for Oscillatory Problems"* (`arXiv:2211.17239v4`), stated on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` carriers:
 
 1. **Oscillatory and modulation ODEs (§1–2, Appendix B)**: solution predicates
@@ -44,7 +39,7 @@ for Oscillatory Problems"* (`arXiv:2211.17239v2`), stated on canonical `Mathlib`
    six-dimensional swinging spring, and 1D rotating shallow water equations (RSWE).
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal
 
@@ -86,30 +81,30 @@ theorem isOscillatoryODESol_iff_isModulationSol [CompleteSpace E] (L : E →L[�
   · exact (NumericalAnalysis.hasDerivAt_modulationTransform_iff L hε N₀ u t).mpr (h t ht)
 
 /-- Slow-time rescaled modulation vector field `τ x ↦ ε • N τ x`. -/
-def slowRescaledVecField (N : ℝ → E → E) (ε : ℝ) : ℝ → E → E :=
+@[expose] def slowRescaledVecField (N : ℝ → E → E) (ε : ℝ) : ℝ → E → E :=
   fun τ x ↦ ε • N τ x
 
 @[simp]
 lemma slowRescaledVecField_apply (N : ℝ → E → E) (ε τ : ℝ) (x : E) :
-    slowRescaledVecField N ε τ x = ε • N τ x := rfl
+    slowRescaledVecField N ε τ x = ε • N τ x := by rfl
 
 /-- Slow-time rescaled averaged modulation vector field
 `τ x ↦ ε • averagedVecField N η τ x`. -/
-noncomputable def slowRescaledAvgVecField (N : ℝ → E → E) (ε η : ℝ) : ℝ → E → E :=
+@[expose] noncomputable def slowRescaledAvgVecField (N : ℝ → E → E) (ε η : ℝ) : ℝ → E → E :=
   fun τ x ↦ ε • NumericalAnalysis.averagedVecField N η τ x
 
 @[simp]
 lemma slowRescaledAvgVecField_apply (N : ℝ → E → E) (ε η τ : ℝ) (x : E) :
-    slowRescaledAvgVecField N ε η τ x = ε • NumericalAnalysis.averagedVecField N η τ x := rfl
+    slowRescaledAvgVecField N ε η τ x = ε • NumericalAnalysis.averagedVecField N η τ x := by rfl
 
 /-- Time-shifted vector field `τ x ↦ v (t₀ + τ) x`. -/
-def shiftedVecField (v : ℝ → E → E) (t₀ : ℝ) : ℝ → E → E :=
+@[expose] def shiftedVecField (v : ℝ → E → E) (t₀ : ℝ) : ℝ → E → E :=
   fun τ x ↦ v (t₀ + τ) x
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
 @[simp]
 lemma shiftedVecField_apply (v : ℝ → E → E) (t₀ τ : ℝ) (x : E) :
-    shiftedVecField v t₀ τ x = v (t₀ + τ) x := rfl
+    shiftedVecField v t₀ τ x = v (t₀ + τ) x := by rfl
 
 omit [NormedSpace ℝ E] in
 /-- Time shift preserves Lipschitzness of `TauCeti.timeDependentSuspension`. -/
@@ -169,12 +164,24 @@ noncomputable def modulationFlow [CompleteSpace E] (N : ℝ → E → E) (ε : �
     (s t : ℝ) (x : E) : E :=
   TauCeti.timeDependentFlow (slowRescaledVecField N ε) hN s t x
 
+lemma modulationFlow_def [CompleteSpace E] (N : ℝ → E → E) (ε : ℝ) {K : ℝ≥0}
+    (hN : LipschitzWith K (TauCeti.timeDependentSuspension (slowRescaledVecField N ε)))
+    (s t : ℝ) (x : E) :
+    modulationFlow N ε hN s t x =
+      TauCeti.timeDependentFlow (slowRescaledVecField N ε) hN s t x := by rfl
+
 /-- Exact slow-time averaged flow
 `timeDependentFlow (slowRescaledAvgVecField N ε η) hNavg s t x`. -/
 noncomputable def averagedModulationFlow [CompleteSpace E] (N : ℝ → E → E) (ε η : ℝ) {K : ℝ≥0}
     (hNavg : LipschitzWith K (TauCeti.timeDependentSuspension (slowRescaledAvgVecField N ε η)))
     (s t : ℝ) (x : E) : E :=
   TauCeti.timeDependentFlow (slowRescaledAvgVecField N ε η) hNavg s t x
+
+lemma averagedModulationFlow_def [CompleteSpace E] (N : ℝ → E → E) (ε η : ℝ) {K : ℝ≥0}
+    (hNavg : LipschitzWith K (TauCeti.timeDependentSuspension (slowRescaledAvgVecField N ε η)))
+    (s t : ℝ) (x : E) :
+    averagedModulationFlow N ε η hNavg s t x =
+      TauCeti.timeDependentFlow (slowRescaledAvgVecField N ε η) hNavg s t x := by rfl
 
 /-- Flow-shift invariance: evolving `v` from `s` to `s + δ` agrees with evolving
 `shiftedVecField v s` from `0` to `δ`. -/
@@ -237,7 +244,7 @@ def modErrorM0 (exactAvg coarse : E → E) (u₀ : E) : E :=
 omit [NormedSpace ℝ E] in
 @[simp]
 lemma modErrorM0_apply (exactAvg coarse : E → E) (u₀ : E) :
-    modErrorM0 exactAvg coarse u₀ = exactAvg u₀ - coarse u₀ := rfl
+    modErrorM0 exactAvg coarse u₀ = exactAvg u₀ - coarse u₀ := by rfl
 
 /-- Error decomposition operator `M₁(u₀) = exactUnavg u₀ - exactAvg u₀`. -/
 def modErrorM1 (exactUnavg exactAvg : E → E) (u₀ : E) : E :=
@@ -246,7 +253,7 @@ def modErrorM1 (exactUnavg exactAvg : E → E) (u₀ : E) : E :=
 omit [NormedSpace ℝ E] in
 @[simp]
 lemma modErrorM1_apply (exactUnavg exactAvg : E → E) (u₀ : E) :
-    modErrorM1 exactUnavg exactAvg u₀ = exactUnavg u₀ - exactAvg u₀ := rfl
+    modErrorM1 exactUnavg exactAvg u₀ = exactUnavg u₀ - exactAvg u₀ := by rfl
 
 omit [NormedSpace ℝ E] in
 lemma modErrorM1_add_modErrorM0 (exactUnavg exactAvg coarse : E → E) (u₀ : E) :
@@ -286,7 +293,7 @@ def binomLevelErrorTerm (γ α β : ℝ) (N k : ℕ) : ℝ :=
 @[simp]
 lemma binomLevelErrorTerm_apply (γ α β : ℝ) (N k : ℕ) :
     binomLevelErrorTerm γ α β N k =
-      (N.choose (k + 1) : ℝ) * γ * α ^ k * β ^ (N - k - 1) := rfl
+      (N.choose (k + 1) : ℝ) * γ * α ^ k * β ^ (N - k - 1) := by rfl
 
 /-- Binomial level amplification factor `N * β ^ (N - 1) * (1 + α₀) ^ (N - 1)`. -/
 def binomLevelAmpFactor (β α₀ : ℝ) (N : ℕ) : ℝ :=
@@ -294,7 +301,7 @@ def binomLevelAmpFactor (β α₀ : ℝ) (N : ℕ) : ℝ :=
 
 @[simp]
 lemma binomLevelAmpFactor_apply (β α₀ : ℝ) (N : ℕ) :
-    binomLevelAmpFactor β α₀ N = (N : ℝ) * β ^ (N - 1) * (1 + α₀) ^ (N - 1) := rfl
+    binomLevelAmpFactor β α₀ N = (N : ℝ) * β ^ (N - 1) * (1 + α₀) ^ (N - 1) := by rfl
 
 end MultilevelDefs
 
@@ -309,7 +316,7 @@ def twoLevelComplexity (N₀ N₁ k₁ : ℕ) : ℕ :=
 
 @[simp]
 lemma twoLevelComplexity_apply (N₀ N₁ k₁ : ℕ) :
-    twoLevelComplexity N₀ N₁ k₁ = k₁ * (N₁ + N₀) + N₁ := rfl
+    twoLevelComplexity N₀ N₁ k₁ = k₁ * (N₁ + N₀) + N₁ := by rfl
 
 /-- Serial step count for a three-level Parareal scheme:
 `k₂ * (N₂ + k₁ * (N₁ + N₀) + N₁) + N₂`. -/
@@ -318,7 +325,7 @@ def threeLevelComplexity (k₁ k₂ N₀ N₁ N₂ : ℕ) : ℕ :=
 
 @[simp]
 lemma threeLevelComplexity_apply (k₁ k₂ N₀ N₁ N₂ : ℕ) :
-    threeLevelComplexity k₁ k₂ N₀ N₁ N₂ = k₂ * (N₂ + k₁ * (N₁ + N₀) + N₁) + N₂ := rfl
+    threeLevelComplexity k₁ k₂ N₀ N₁ N₂ = k₂ * (N₂ + k₁ * (N₁ + N₀) + N₁) + N₂ := by rfl
 
 /-- Continuous real-valued V-cycle serial step count `f_L(N)` as a function of coarsening factor
 `N` and total fine steps `X̃`: `f_1(N) = X̃`, and
@@ -347,6 +354,10 @@ lemma vCycleStepsReal_three (Xtilde N : ℝ) :
 noncomputable def optimalCoarseningFactor (L : ℕ) (Xtilde : ℝ) : ℝ :=
   (Xtilde + Xtilde / (2 * (L : ℝ) - 3)) ^ ((1 : ℝ) / (L : ℝ))
 
+lemma optimalCoarseningFactor_def (L : ℕ) (Xtilde : ℝ) :
+    optimalCoarseningFactor L Xtilde =
+      (Xtilde + Xtilde / (2 * (L : ℝ) - 3)) ^ ((1 : ℝ) / (L : ℝ)) := by rfl
+
 /-- Total right-hand-side evaluation count on level `l` in a V-cycle with `X̃` finest steps and
 coarsening factor `N`: `X̃` on level `0`, and `2 * X̃ / N ^ l` on level `l ≥ 1`. -/
 noncomputable def vCycleLevelRhsEvals (Xtilde N : ℝ) (l : ℕ) : ℝ :=
@@ -370,8 +381,12 @@ section ExampleSystems
 /-- Right-hand side for the single-scale exponential decay problem `dx/dt = -x`. -/
 def singleScaleRHS (x : ℝ) : ℝ := -x
 
+lemma singleScaleRHS_def (x : ℝ) : singleScaleRHS x = -x := by rfl
+
 /-- Exact solution `x(t) = exp (-t)` for `dx/dt = -x`, `x(0) = 1`. -/
-noncomputable def singleScaleExact (t : ℝ) : ℝ := Real.exp (-t)
+@[expose] noncomputable def singleScaleExact (t : ℝ) : ℝ := Real.exp (-t)
+
+lemma singleScaleExact_def (t : ℝ) : singleScaleExact t = Real.exp (-t) := by rfl
 
 /-- Oscillatory scalar modulation right-hand side `dw/dt = -exp(i * r * t) * w^2`. -/
 noncomputable def oscScalarRHS (r t : ℝ) (w : ℂ) : ℂ :=
@@ -379,13 +394,18 @@ noncomputable def oscScalarRHS (r t : ℝ) (w : ℂ) : ℂ :=
 
 @[simp]
 lemma oscScalarRHS_apply (r t : ℝ) (w : ℂ) :
-    oscScalarRHS r t w = -Complex.exp (Complex.I * ((r * t : ℝ) : ℂ)) * w ^ 2 := rfl
+    oscScalarRHS r t w = -Complex.exp (Complex.I * ((r * t : ℝ) : ℂ)) * w ^ 2 := by rfl
 
 /-- Explicit exact solution `w(t) = r * w₀ / (-i * w₀ * exp(i * r * t) + i * w₀ + r)` of the
 oscillatory scalar modulation ODE. -/
-noncomputable def oscScalarExact (r : ℝ) (w₀ : ℂ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def oscScalarExact (r : ℝ) (w₀ : ℂ) (t : ℝ) : ℂ :=
   (r : ℂ) * w₀ / (-Complex.I * w₀ * Complex.exp (Complex.I * ((r * t : ℝ) : ℂ)) +
     Complex.I * w₀ + (r : ℂ))
+
+lemma oscScalarExact_def (r : ℝ) (w₀ : ℂ) (t : ℝ) :
+    oscScalarExact r w₀ t =
+      (r : ℂ) * w₀ / (-Complex.I * w₀ * Complex.exp (Complex.I * ((r * t : ℝ) : ℂ)) +
+        Complex.I * w₀ + (r : ℂ)) := by rfl
 
 /-- Diagonal linear oscillatory operator `j ↦ i * ω_j * u_j` on `Fin 3 → ℂ`. -/
 def threeScaleLinear (ω : Fin 3 → ℝ) (u : Fin 3 → ℂ) : Fin 3 → ℂ :=
@@ -399,11 +419,18 @@ def threeScaleNonlin (u : Fin 3 → ℂ) : Fin 3 → ℂ :=
 def threeScaleRHS (ω : Fin 3 → ℝ) (u : Fin 3 → ℂ) : Fin 3 → ℂ :=
   -(threeScaleLinear ω u + threeScaleNonlin u)
 
+lemma threeScaleRHS_def (ω : Fin 3 → ℝ) (u : Fin 3 → ℂ) (j : Fin 3) :
+    threeScaleRHS ω u j = -(Complex.I * (ω j : ℂ) * u j + u j ^ 2) := by rfl
+
 /-- Modulation right-hand side `dw_j/dt = -exp(i * ω_j * t) * w_j^2` for the three-scale system.
 -/
 noncomputable def threeScaleModulationRHS (ω : Fin 3 → ℝ) (t : ℝ) (w : Fin 3 → ℂ) :
     Fin 3 → ℂ :=
   fun j ↦ -Complex.exp (Complex.I * ((ω j * t : ℝ) : ℂ)) * w j ^ 2
+
+lemma threeScaleModulationRHS_def (ω : Fin 3 → ℝ) (t : ℝ) (w : Fin 3 → ℂ) (j : Fin 3) :
+    threeScaleModulationRHS ω t w j =
+      -Complex.exp (Complex.I * ((ω j * t : ℝ) : ℂ)) * w j ^ 2 := by rfl
 
 /-- Swinging spring linear operator as an `ℝ`-linear map on `Fin 6 → ℝ`. -/
 def swingingSpringLinear (ωR ωZ : ℝ) : (Fin 6 → ℝ) →ₗ[ℝ] (Fin 6 → ℝ) where
@@ -412,6 +439,10 @@ def swingingSpringLinear (ωR ωZ : ℝ) : (Fin 6 → ℝ) →ₗ[ℝ] (Fin 6 �
     ext i; fin_cases i <;> simp [Pi.add_apply] <;> ring
   map_smul' c x := by
     ext i; fin_cases i <;> simp [Pi.smul_apply, smul_eq_mul] <;> ring
+
+lemma swingingSpringLinear_def (ωR ωZ : ℝ) (w : Fin 6 → ℝ) :
+    swingingSpringLinear ωR ωZ w =
+      ![w 1, -(ωR ^ 2) * w 0, w 3, -(ωR ^ 2) * w 2, w 5, -(ωZ ^ 2) * w 4] := by rfl
 
 /-- Swinging spring quadratic nonlinearity on `Fin 6 → ℝ`. -/
 noncomputable def swingingSpringNonlin (lam : ℝ) (w : Fin 6 → ℝ) : Fin 6 → ℝ :=
@@ -423,14 +454,22 @@ noncomputable def swingingSpringRHS (ωR ωZ lam : ℝ) (w : Fin 6 → ℝ) : Fi
 
 /-- Raw height profile `exp(-4(x - π/4)^2) sin(3(x - π/2)) + exp(-2(x - π)^2) sin(8(x - π))`
 before scaling and zero-mean shift. -/
-noncomputable def rsweRawHeight (x : ℝ) : ℝ :=
+@[expose] noncomputable def rsweRawHeight (x : ℝ) : ℝ :=
   Real.exp (-4 * (x - Real.pi / 4) ^ 2) * Real.sin (3 * (x - Real.pi / 2)) +
     Real.exp (-2 * (x - Real.pi) ^ 2) * Real.sin (8 * (x - Real.pi))
 
+lemma rsweRawHeight_def (x : ℝ) :
+    rsweRawHeight x =
+      Real.exp (-4 * (x - Real.pi / 4) ^ 2) * Real.sin (3 * (x - Real.pi / 2)) +
+        Real.exp (-2 * (x - Real.pi) ^ 2) * Real.sin (8 * (x - Real.pi)) := by rfl
+
 /-- Initial surface height `h(x, 0) = c₁ * rsweRawHeight x + c₀` for the 1D rotating shallow
 water equations. -/
-noncomputable def rsweInitHeight (c₁ c₀ x : ℝ) : ℝ :=
+@[expose] noncomputable def rsweInitHeight (c₁ c₀ x : ℝ) : ℝ :=
   c₁ * rsweRawHeight x + c₀
+
+lemma rsweInitHeight_def (c₁ c₀ x : ℝ) :
+    rsweInitHeight c₁ c₀ x = c₁ * rsweRawHeight x + c₀ := by rfl
 
 /-- Pointwise 1D rotating shallow water equations (RSWE) right-hand side `(dv₁/dt, dv₂/dt, dh/dt)`
 in terms of spatial derivatives and hyperviscosity. -/

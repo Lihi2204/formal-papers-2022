@@ -1,9 +1,11 @@
-# Detecting Minimum Energy States and Multi-Stability in Nonlocal Advection-Diffusion Models (`arXiv:2206.07398v1`)
+# Detecting Minimum Energy States and Multi-Stability in Nonlocal Advection-Diffusion Models (`arXiv:2206.07398v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the analytical definitions, propositions, remarks, local-limit step-ansatz
 classifications, and Gröbner-basis steady-state constancy proofs from Valeria Giunta, Thomas Hillen,
 Mark A. Lewis, and Jonathan R. Potts, *"Detecting minimum energy states and multi-stability in
-nonlocal advection-diffusion models for interacting species"* (`arXiv:2206.07398v1`), verified
+nonlocal advection-diffusion models for interacting species"* (`arXiv:2206.07398v2`), verified
 under standard Lean axioms.
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ under standard Lean axioms.
 The notes below record mathematical statement discrepancies identified while formalizing
 Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
 *"Detecting minimum energy states and multi-stability in nonlocal advection-diffusion models for
-interacting species"* (`arXiv:2206.07398v1`, compiled source
+interacting species"* (`arXiv:2206.07398v2`, compiled source
 `ems_giuntaetal.tex`), together with the corresponding compiling
 counterexamples and amended theorems proved in Lean 4 under standard Lean axioms.
 
@@ -19,7 +21,7 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 
 ### 1. Lemma 6 (Case A.2) & Appendix A.1: Instability of $\mathcal{S}_H$ When $0 < \gamma_{11} < \gamma_{12} - 1$
 
-- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (Case A.2,
+- **Source location (`arXiv:2206.07398v2`)**: Section 4.3, Lemma 6 (Case A.2,
   `ems_giuntaetal.tex` lines 971–977) and Appendix A.1 (line 1505).
 - **Source statement**: For symmetric unit parameters ($\gamma_{22} = \gamma_{11} > 0$,
   $\gamma_{21} = \gamma_{12} > 0$, $p_1 = p_2 = D_1 = D_2 = L = 1$), Lemma 6 Case A.2 states that
@@ -53,7 +55,7 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 
 ### 2. Lemma 6 (Case B.1) & Appendix A.2: Co-Aggregation Spike $\mathcal{S}_A^\infty$ Requires $\gamma_{11} + \gamma_{12} < 0$
 
-- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (Case B.1,
+- **Source location (`arXiv:2206.07398v2`)**: Section 4.3, Lemma 6 (Case B.1,
   `ems_giuntaetal.tex` lines 978–982) and Appendix A.2 (line 1509).
 - **Source statement**: For mutual attraction ($\gamma_{12} < 0$) and unit parameters
   ($\gamma_{22} = \gamma_{11}$, $\gamma_{21} = \gamma_{12}$, $p_1 = p_2 = D_1 = D_2 = L = 1$),
@@ -88,7 +90,7 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 
 ### 3. Lemma 6 (Cases C.2–C.3) & Appendix A.3: Sharp Lower Threshold $-\frac{1}{2} < \gamma_{11}$ for $\mathcal{S}_S^{2,2}$
 
-- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (Cases C.2 and
+- **Source location (`arXiv:2206.07398v2`)**: Section 4.3, Lemma 6 (Cases C.2 and
   C.3, `ems_giuntaetal.tex` lines 986–987) and Appendix A.3 (lines 1546–1552, 1577, 1597).
 - **Source statement**: For self-attraction ($\gamma_{11} < 0$) and mutual avoidance
   ($\gamma_{12} > 0$), Appendix A.3 and Lemma 6 Cases C.2–C.3 assert that $\mathcal{M}_S = (2, 2)$
@@ -123,7 +125,7 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 
 ### 4. Section 5.2 & Appendix B: Decoupled Case $\gamma_{12}\gamma_{21} = 0$ in the Algebraic Root Bound vs Unconditional ODE Constancy
 
-- **Source location (`arXiv:2206.07398v1`)**: Section 5 (`ems_giuntaetal.tex` line 1033),
+- **Source location (`arXiv:2206.07398v2`)**: Section 5 (`ems_giuntaetal.tex` line 1033),
   Section 5.2 (lines 1104, 1112), and Appendix B (line 1623).
 - **Source statement**: For $N = 2$ and arbitrary parameter values $D_i$ and $\gamma_{ij}$, the
   paper states that the simultaneous polynomial system
@@ -155,7 +157,7 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 
 ### Display-Formula Typographical Notes
 
-The following minor typographical slips in intermediate displayed formulas of `arXiv:2206.07398v1`
+The following minor typographical slips in intermediate displayed formulas of `arXiv:2206.07398v2`
 do not affect the surrounding derivations (in particular, the Mathematica Gröbner basis leading
 monomials reported on lines 1189 and 1301 correspond to the exact symbolic matrix determinants
 formalized in `LocalLimitThreeSpecies.lean`):
@@ -178,23 +180,23 @@ formalized in `LocalLimitThreeSpecies.lean`):
 - **Title**: *Detecting minimum energy states and multi-stability in nonlocal advection-diffusion models for interacting species*
 - **Author(s)**: Valeria Giunta, Thomas Hillen, Mark A. Lewis, Jonathan R. Potts
 - **Copyright**: Copyright © 2022 Valeria Giunta, Thomas Hillen, Mark A. Lewis, Jonathan R. Potts (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.07398 (`arXiv:2206.07398v1`, submitted 2022-06-15; `arXiv math.AP`)
+- **Source**: https://arxiv.org/abs/2206.07398 (`arXiv:2206.07398v2`, submitted 2022-06-15; `arXiv math.AP`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2206.07398v1`). Mathematical statements and proofs have been translated and formalized in Lean 4, with statement boundary repairs documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2206.07398v2`). Mathematical statements and proofs have been translated and formalized in Lean 4, with statement boundary repairs documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Trajectory positivity convention (Section 3)**: Following Section 3 of `arXiv:2206.07398v1` (`ems_giuntaetal.tex` line 319, which explicitly assumes componentwise positivity $u_i(x, t) > 0$ along trajectories in arbitrary spatial dimensions), Propositions 2–4 and the accompanying stationarity remarks are formulated on positive classical trajectories (`IsPositiveClassicalTrajectory`).
+- **Trajectory positivity convention (Section 3)**: Following Section 3 of `arXiv:2206.07398v2` (`ems_giuntaetal.tex` line 319, which explicitly assumes componentwise positivity $u_i(x, t) > 0$ along trajectories in arbitrary spatial dimensions), Propositions 2–4 and the accompanying stationarity remarks are formulated on positive classical trajectories (`IsPositiveClassicalTrajectory`).
 - **Open conjecture (Conjecture 5)**: The paper's open problem on global long-time $(L^1(\mathbb{T}))^N$ convergence of every positive trajectory to a steady state (`ems_giuntaetal.tex` line 476) is formalized as the `Prop` definition `SteadyStateConvergenceConjecture` in `EnergyAsymptotics.lean` (not assumed as an axiom or hypothesis in any theorem).
 - **Numerical illustrations (Section 4)**: Numerical PDE continuation plots in Sections 4.1.2 and 4.2.2 and Figures 1 and 3–8 are computational illustrations rather than analytical claims; all analytical predictions underlying those bifurcation diagrams (Sections 2, 3, 4.1.1, 4.2.1, 4.3 Lemma 6, 5.1–5.3, Appendix A, and Appendix B) are formalized and proved.
-- **Statement discrepancies**: Four boundary discrepancies in Lemma 6 / Appendix A and Section 5.2 / Appendix B of `arXiv:2206.07398v1` are documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.
+- **Statement discrepancies**: Four boundary discrepancies in Lemma 6 / Appendix A and Section 5.2 / Appendix B of `arXiv:2206.07398v2` are documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`.
 
 ## Module Architecture
 
 All paper-specific declarations live inside `namespace Papers.arxiv_2206_07398` across the eight modules under `Papers/arxiv_2206_07398/`:
 
-| Module | Source Coverage (`arXiv:2206.07398v1`) | Main Results |
+| Module | Source Coverage (`arXiv:2206.07398v2`) | Main Results |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2206_07398/TorusCalculus.lean` | Section 1.1 | Periodic torus `PeriodicTorus L` ($\prod_j \mathbb{R}/L_j\mathbb{Z}$), set measure, vector $L^p$ and $L^\infty$ norms, periodic differential operators, integration by parts, `torusConv`, and admissible kernels (`topHatKernel`, `cosineKernel`). |
 | `Papers/arxiv_2206_07398/ModelAndLinearStability.lean` | Sections 1 & 2 | Nonlocal advection-diffusion operator `advectionDiffusionRHS`, chemical-potential flux identity, mass conservation, homogeneous steady states, Fourier dispersion matrix $\mathcal{L}(\bm{\kappa})$, symmetry and real-eigenvalue theorems, and $N = 2$ Turing instability criteria. |

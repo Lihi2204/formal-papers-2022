@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Sébastien Bubeck, Sinho
    Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang, "Learning threshold neurons via the "edge of
-   stability"", arXiv:2212.07469 (v1), https://arxiv.org/abs/2212.07469v1. Original paper
+   stability"", arXiv:2212.07469 (v2), https://arxiv.org/abs/2212.07469v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,13 +31,13 @@ after crossing $y_t^2 < 2/\eta$ and the $\beta = \top$ edge-of-stability theorem
 
 ## Source correspondence
 
-`main_neurips.tex` (`arXiv:2212.07469v1`, Section C.2):
+`main_neurips.tex` (`arXiv:2212.07469v2`, Section C.2):
 - Proposition 1: `singleNeuron_phase3_from_post`, `singleNeuron_phase3`.
 - Theorem 2 ($\beta = +\infty$): `singleNeuron_eos_top`.
 
 ## Formalization Notes
 
-4. `main_neurips.tex` (`arXiv:2212.07469v1`, Proposition 1, line 1186): the statement of
+4. `main_neurips.tex` (`arXiv:2212.07469v2`, Proposition 1, line 1186): the statement of
    Proposition 1 omits the pre-jump contribution $\rho_{t_{\mathrm{cr}}}/\eta =
    2/\eta - y_{t_{\mathrm{cr}}}^2 \le 2\eta s_{t_{\mathrm{cr}}-1}^2$ from
    Lemma 8. `singleNeuron_phase3` retains the full lower bound including

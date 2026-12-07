@@ -24,7 +24,7 @@ subadditivity with tensor-product equality characterizations, quantum mutual inf
 and tensor-power unitary cancellation, and the necessary conditions for multi-copy marginal
 majorization and exact catalytic state transitions from Henrik Wilming, *"Correlations in
 typicality and an affirmative solution to the exact catalytic entropy conjecture"*,
-`arXiv:2205.08915v1`.
+`arXiv:2205.08915v2`.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ typicality and an affirmative solution to the exact catalytic entropy conjecture
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 * Lines 170–188 (Lemma 1 `\label{lemma:main}`, catalytic unitary marginals, eigenvalue
   characterization): `isProbDist_eigenvalues_of_posSemidef_trace_one`,
   `rank_eq_vecRank_eigenvalues`, `vonNeumannEntropyTwo_eq_shannonEntropyBase2_eigenvalues`,

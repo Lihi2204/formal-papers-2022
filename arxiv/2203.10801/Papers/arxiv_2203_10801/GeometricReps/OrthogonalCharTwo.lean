@@ -76,7 +76,7 @@ of `arXiv:2203.10801`:
   embeddings (`geomOrthF2OddPlusEmbed`, `geomOrthF2OddMinusEmbed`).
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap TauCeti.QuadraticMap
 

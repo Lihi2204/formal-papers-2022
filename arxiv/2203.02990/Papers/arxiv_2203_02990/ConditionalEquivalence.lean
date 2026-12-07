@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Honghua Dai, Zipu Yan, Xuechuan Wang,
    Xiaokui Yue, Satya N. Atluri, "Collocation-based harmonic balance framework for highly
-   accurate periodic solution of nonlinear dynamical system", arXiv:2203.02990v1,
+   accurate periodic solution of nonlinear dynamical system", arXiv:2203.02990v2,
    https://arxiv.org/abs/2203.02990v1. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ composition closure, the exact high-order harmonic decomposition $\tilde{f} = \m
 $\mathbf{E}^+\tilde{f} = \hat{f} + \mathbf{E}_{\mathrm{A}}\hat{f}'$, the conditional identity
 $\mathbf{E}^+\tilde{f}(\tilde{\mathbf{x}}) = \hat{f}(\hat{\mathbf{x}})$ for
 $M > (\phi + 1)N$, Theorem 2 (conditional equivalence between RHB and classical HB),
-and the HDHB / RHB / AFT unification (Section 2.1, Fig. 1) of `arXiv:2203.02990v1`:
+and the HDHB / RHB / AFT unification (Section 2.1, Fig. 1) of `arXiv:2203.02990v2`:
 
 1. **Real trigonometric polynomials (`HarmonicBalance.IsRealTrigPolyDegLE`)**: bounded-degree
    real Fourier evaluations, bridge to `Complex.IsTrigPolyDegLE`, algebraic closure under
@@ -99,7 +99,7 @@ and the HDHB / RHB / AFT unification (Section 2.1, Fig. 1) of `arXiv:2203.02990v
 
 ## Source correspondence
 
-In `arXiv:2203.02990v1`:
+In `arXiv:2203.02990v2`:
 * Section 2.1 (Fig. 1): `hdhbCollocCount`, `rhbCollocCount`, `aftCollocCount`,
   `hdhbCollocCount_lt_rhbCollocCount`, `rhbCollocCount_lt_aftCollocCount`,
   `aliasingMatrix_hdhb_ne_zero`, `aliasingMatrix_rhb_eq_zero`, `aliasingMatrix_aft_eq_zero`.

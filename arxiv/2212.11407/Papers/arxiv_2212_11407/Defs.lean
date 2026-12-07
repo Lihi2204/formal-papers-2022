@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gustaaf B. Jacobs, Hareshram Natarajan,
 Pavel Popov, and David A. Kopriva, "Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
-Method", arXiv:2212.11407 (v1), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
+Method", arXiv:2212.11407 (v2), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Algebra.Order.Star.Real
 This module formalizes in Lean with standard axioms the continuous conservation-law setup and
 element-level semi-Lagrangian operators from Sections 1 and 2 of Gustaaf B. Jacobs, Hareshram
 Natarajan, Pavel Popov, and David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian
-Nodal Method* (`arXiv:2212.11407v1`).
+Nodal Method* (`arXiv:2212.11407v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Nodal Method* (`arXiv:2212.11407v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11407v1`, Sections 1–2):
+- `main.tex` (`arXiv:2212.11407v2`, Sections 1–2):
   - Eqs. (1)–(3) (lines 122–135):
     `advectionFlux`, `constAdvectionFlux`, `IsConservationLawOn`,
     `isConservationLawOn_constAdvectionFlux_iff`, `isConservationLawOn_const_along_characteristic`,
@@ -84,7 +84,7 @@ Nodal Method* (`arXiv:2212.11407v1`).
 
 ## Formalization Notes
 
-- In `arXiv:2212.11407v1`, Section 2, Eq. (5) (`main.tex` line 199), the
+- In `arXiv:2212.11407v2`, Section 2, Eq. (5) (`main.tex` line 199), the
   $(P + 1)$ Chebyshev–Gauss quadrature nodes on $[0, 1]$ are printed with denominator $P$ rather
   than $P + 1$. At $P = 1$, that literal expression (`chebyshevGaussPrintedNode 1`) evaluates to
   $1/2$ at both $m = 0$ and $m = 1$ (`not_injective_chebyshevGaussPrintedNode_one`). The standard

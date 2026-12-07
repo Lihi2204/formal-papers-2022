@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabet Edvardsson, J Lukas K König,
-   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v1),
+   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v2),
    https://arxiv.org/abs/2212.06004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2212_06004.BasisIndependentMetric
 
 /-!
-# Metric Observables, C*-Algebra Structure, and Associated Vectors (`arXiv:2212.06004v1`)
+# Metric Observables, C*-Algebra Structure, and Associated Vectors (`arXiv:2212.06004v2`)
 
 Formalization of Section `\label{sec:opalg}` and the mathematical associated-vector and
 pseudo-Hermiticity results of Section `\label{sec:discussion}` in *Biorthogonal Renormalization*
-(`arXiv:2212.06004v1`) under standard Lean axioms.
+(`arXiv:2212.06004v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ pseudo-Hermiticity results of Section `\label{sec:discussion}` in *Biorthogonal 
 
 ## Source correspondence
 
-Cites `main-IOP.tex` (`arXiv:2212.06004v1`):
+Cites `main-IOP.tex` (`arXiv:2212.06004v2`):
 * `\label{sec:opalg}` (lines 366–386, Eqs. `\label{eq:addef}`–`\label{eq:saO}`).
 * `\label{sec:discussion}` (lines 480–489, Eq. 482).
 

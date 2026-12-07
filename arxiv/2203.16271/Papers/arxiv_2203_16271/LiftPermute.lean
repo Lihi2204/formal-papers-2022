@@ -1,33 +1,34 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang,
-   "Alternating direction method of multipliers for convex programming: a lift-and-permute scheme",
-   arXiv:2203.16271, https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang, "Alternating
+   direction method of multipliers for convex programming: a lift-and-permute scheme",
+   arXiv:2203.16271 (v1), https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2203_16271.Core
 
 /-!
-# Lift-and-Permute Scheme of ADMM: Lifted Dual, Permutations, and Subproblems (`arXiv:2203.16271`)
+# Lift-and-Permute Scheme of ADMM: Lifted Dual, Permutations, and Subproblems (`arXiv:2203.16271v1`)
 
 Formalization of the Section 3 setup of Shiru Li, Yong Xia, and Tao Zhang, *Alternating direction
 method of multipliers for convex programming: a lift-and-permute scheme* (`arXiv:2203.16271v1`),
 under standard Lean axioms:
 
-- **Lifted dual formulation (`\eqref{dual1}`) & augmented Lagrangian**: feasible set
+- **Lifted dual formulation (Eq. (26)) & augmented Lagrangian**: feasible set
   `dualLiftFeasible`, lifted dual objective identity `dualLift_obj_eq_neg_dualObj`, augmented
   Lagrangian `dualLiftLag` ($\mathcal{L}_{\beta_1,\beta_2}$), and proximal-regularized objective
   `dualLiftProxLag` ($\mathcal{L}_{\beta_1,\beta_2}^k$).
-- **Five-block lift-and-permute framework (`\label{sche1}`) & Table 1 classification
-  (`\label{tab:1}`)**: block tags `DualLiftBlock`, five-block state `DualLiftState`, single-block
+- **Five-block lift-and-permute framework (Scheme 1) & Table 1 classification**:
+  block tags `DualLiftBlock`, five-block state `DualLiftState`, single-block
   and cycle transition predicates (`IsScheme1BlockStep`, `IsScheme1ListStep`,
   `IsScheme1CycleStep`), cyclic-shift equivalence `scheme1_cyclic_rotate` ($5! = 120 \to 4! = 24$),
-  block-independence commutation `isScheme1BlockStep_swap_ux_ly` (`\eqref{uyx:1}`–`\eqref{uyx:3}`),
+  block-independence commutation `isScheme1BlockStep_swap_ux_ly` (Eqs. (27)–(29)),
+  order-equivalence semantic trajectory theorem `scheme1OrderEquiv_exists_traj_iff`,
   and classification `scheme1_table1_classification` of the 20 Table 1 orders into the 4 canonical
   Column II update orders (`scheme1CanonicalOrders`).
 - **Subproblem first-order optimality characterizations**: `isMinOn_dualLiftLag_u_iff`,
@@ -35,7 +36,7 @@ under standard Lean axioms:
   and `isMaxOn_dualLiftProxLag_yBar_iff`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,30 +109,31 @@ private lemma forall_inner_add_quad_nonneg_iff {E : Type*} [NormedAddCommGroup E
 
 end PrivateHelpers
 
-/-! ### Lifted Dual Problem `\eqref{dual1}`, Augmented Lagrangian, and Scheme 1 -/
+/-! ### Lifted Dual Problem Eq. (26), Augmented Lagrangian, and Scheme 1 -/
 
 section LiftedDualAndScheme1
 
 variable {n m : ℕ}
 
 /-- Feasible set $\{(u, v, \lambda) \mid -A^\top v = u,\; v = \lambda\}$ of the lifted dual
-problem `\eqref{dual1}`. -/
+problem Eq. (26). -/
 def dualLiftFeasible (A : Matrix (Fin m) (Fin n) ℝ) :
     Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin m)) :=
   {p | -Aᵀ.toEuclideanLin p.2.1 = p.1 ∧ p.2.1 = p.2.2}
 
 /-- Definitional unfolding of `dualLiftFeasible`. -/
 theorem dualLiftFeasible_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    dualLiftFeasible A = {p | -Aᵀ.toEuclideanLin p.2.1 = p.1 ∧ p.2.1 = p.2.2} := rfl
+    dualLiftFeasible A = {p | -Aᵀ.toEuclideanLin p.2.1 = p.1 ∧ p.2.1 = p.2.2} := by
+  rfl
 
 /-- Membership characterization for `dualLiftFeasible`. -/
-@[simp, grind =]
 theorem mem_dualLiftFeasible_iff {A : Matrix (Fin m) (Fin n) ℝ}
     {u : EuclideanSpace ℝ (Fin n)} {v lam : EuclideanSpace ℝ (Fin m)} :
-    (u, v, lam) ∈ dualLiftFeasible A ↔ -Aᵀ.toEuclideanLin v = u ∧ v = lam := Iff.rfl
+    (u, v, lam) ∈ dualLiftFeasible A ↔ -Aᵀ.toEuclideanLin v = u ∧ v = lam := by
+  exact Iff.rfl
 
 /-- On `dualLiftFeasible A`, the lifted dual objective $f^*(u) + \langle \lambda, b \rangle$ in
-`\eqref{dual1}` equals the negated dual objective `-dualObj f A b lam` of `\eqref{dual}`. -/
+Eq. (26) equals the negated dual objective `-dualObj f A b lam` of Eq. (25). -/
 theorem dualLift_obj_eq_neg_dualObj {f : EuclideanSpace ℝ (Fin n) → EReal}
     {A : Matrix (Fin m) (Fin n) ℝ} (b : EuclideanSpace ℝ (Fin m))
     {u : EuclideanSpace ℝ (Fin n)} {v lam : EuclideanSpace ℝ (Fin m)}
@@ -141,7 +143,7 @@ theorem dualLift_obj_eq_neg_dualObj {f : EuclideanSpace ℝ (Fin n) → EReal}
   rw [mem_dualLiftFeasible_iff] at hfeas; rw [dualObj_def, neg_neg, ← hfeas.1, hfeas.2]
 
 /-- Augmented Lagrangian $\mathcal{L}_{\beta_1,\beta_2}(u, v, \lambda, \bar{x}, \bar{y})$ of the
-lifted dual problem `\eqref{dual1}`. -/
+lifted dual problem Eq. (26). -/
 def dualLiftLag (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (u : EuclideanSpace ℝ (Fin n))
     (v lam : EuclideanSpace ℝ (Fin m)) (xBar : EuclideanSpace ℝ (Fin n))
@@ -158,7 +160,8 @@ theorem dualLiftLag_def (f : EuclideanSpace ℝ (Fin n) → EReal)
     dualLiftLag f A b β₁ β₂ u v lam xBar yBar =
       TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f u +
         ((⟪lam, b⟫_ℝ + ⟪xBar, u + Aᵀ.toEuclideanLin v⟫_ℝ + ⟪yBar, v - lam⟫_ℝ +
-          (β₁ / 2) * ‖u + Aᵀ.toEuclideanLin v‖ ^ 2 + (β₂ / 2) * ‖v - lam‖ ^ 2 : ℝ) : EReal) := rfl
+          (β₁ / 2) * ‖u + Aᵀ.toEuclideanLin v‖ ^ 2 + (β₂ / 2) * ‖v - lam‖ ^ 2 : ℝ) : EReal) := by
+  rfl
 
 /-- Proximal-regularized lifted dual augmented Lagrangian $\mathcal{L}_{\beta_1,\beta_2}^k$ in the
 five-block lift-and-permute scheme. -/
@@ -180,7 +183,8 @@ theorem dualLiftProxLag_def (f : EuclideanSpace ℝ (Fin n) → EReal)
     dualLiftProxLag f A b β₁ β₂ xBarPrev yBarPrev u v lam xBar yBar =
       dualLiftLag f A b β₁ β₂ u v lam xBar yBar -
         (((1 / (2 * β₁)) * ‖xBar - xBarPrev‖ ^ 2 +
-          (1 / (2 * β₂)) * ‖yBar - yBarPrev‖ ^ 2 : ℝ) : EReal) := rfl
+          (1 / (2 * β₂)) * ‖yBar - yBarPrev‖ ^ 2 : ℝ) : EReal) := by
+  rfl
 
 /-- Coordinate block index $\{u, v, \lambda, \bar{x}, \bar{y}\}$ in the five-block
 lift-and-permute scheme. -/
@@ -234,6 +238,46 @@ def IsScheme1ListStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fi
       IsScheme1BlockStep f A b β₁ β₂ anchor s sMid blk ∧
       IsScheme1ListStep f A b β₁ β₂ anchor sMid s' rest
 
+/-- Definitional characterization of `IsScheme1BlockStep`. -/
+theorem isScheme1BlockStep_iff_match (f : EuclideanSpace ℝ (Fin n) → EReal)
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ)
+    (anchor s s' : DualLiftState n m) (blk : DualLiftBlock) :
+    IsScheme1BlockStep f A b β₁ β₂ anchor s s' blk ↔
+      match blk with
+      | .u => ∃ u', IsMinOn (fun u ↦
+          dualLiftProxLag f A b β₁ β₂ anchor.xBar anchor.yBar u s.v s.lam s.xBar s.yBar)
+          Set.univ u' ∧ s' = { s with u := u' }
+      | .v => ∃ v', IsMinOn (fun v ↦
+          dualLiftProxLag f A b β₁ β₂ anchor.xBar anchor.yBar s.u v s.lam s.xBar s.yBar)
+          Set.univ v' ∧ s' = { s with v := v' }
+      | .lam => ∃ lam', IsMinOn (fun lam ↦
+          dualLiftProxLag f A b β₁ β₂ anchor.xBar anchor.yBar s.u s.v lam s.xBar s.yBar)
+          Set.univ lam' ∧ s' = { s with lam := lam' }
+      | .xBar => ∃ xBar', IsMaxOn (fun xBar ↦
+          dualLiftProxLag f A b β₁ β₂ anchor.xBar anchor.yBar s.u s.v s.lam xBar s.yBar)
+          Set.univ xBar' ∧ s' = { s with xBar := xBar' }
+      | .yBar => ∃ yBar', IsMaxOn (fun yBar ↦
+          dualLiftProxLag f A b β₁ β₂ anchor.xBar anchor.yBar s.u s.v s.lam s.xBar yBar)
+          Set.univ yBar' ∧ s' = { s with yBar := yBar' } := by
+  cases blk <;> exact Iff.rfl
+
+/-- Definitional base case of `IsScheme1ListStep`. -/
+theorem isScheme1ListStep_iff_nil (f : EuclideanSpace ℝ (Fin n) → EReal)
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ)
+    (anchor s s' : DualLiftState n m) :
+    IsScheme1ListStep f A b β₁ β₂ anchor s s' [] ↔ s' = s := by
+  exact Iff.rfl
+
+/-- Definitional recursive case of `IsScheme1ListStep`. -/
+theorem isScheme1ListStep_iff_cons (f : EuclideanSpace ℝ (Fin n) → EReal)
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ)
+    (anchor s s' : DualLiftState n m) (blk : DualLiftBlock) (rest : List DualLiftBlock) :
+    IsScheme1ListStep f A b β₁ β₂ anchor s s' (blk :: rest) ↔
+      ∃ sMid : DualLiftState n m,
+        IsScheme1BlockStep f A b β₁ β₂ anchor s sMid blk ∧
+        IsScheme1ListStep f A b β₁ β₂ anchor sMid s' rest := by
+  exact Iff.rfl
+
 /-- One full cycle $s^k \mapsto s^{k+1}$ of the five-block lift-and-permute scheme along an
 update order `l : List DualLiftBlock`, using $s^k$ as the proximal anchor. -/
 def IsScheme1CycleStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -245,7 +289,8 @@ def IsScheme1CycleStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (F
 theorem isScheme1CycleStep_def (f : EuclideanSpace ℝ (Fin n) → EReal)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ)
     (l : List DualLiftBlock) (s s' : DualLiftState n m) :
-    IsScheme1CycleStep f A b β₁ β₂ l s s' = IsScheme1ListStep f A b β₁ β₂ s s s' l := rfl
+    IsScheme1CycleStep f A b β₁ β₂ l s s' = IsScheme1ListStep f A b β₁ β₂ s s s' l := by
+  rfl
 
 /-- Appending two block lists composes `IsScheme1ListStep`. -/
 theorem isScheme1ListStep_append {f : EuclideanSpace ℝ (Fin n) → EReal}
@@ -468,7 +513,7 @@ private lemma isMaxOn_dualLiftProxLag_yBar_indep {f : EuclideanSpace ℝ (Fin n)
   rw [isMinOn_const_add_coe_iff _ (by simpa using h₁.2) (by simpa using h₁.1),
     isMinOn_const_add_coe_iff _ (by simpa using h₂.2) (by simpa using h₂.1)]
 
-/-- Adjacent block-independence equivalence (`\eqref{uyx:1}`–`\eqref{uyx:3}`): updating $\lambda$ or
+/-- Adjacent block-independence equivalence (Eqs. (27)–(29)): updating $\lambda$ or
 $\bar{y}$ depends only on $(v, \lambda, \bar{y})$ and not on $(u, \bar{x})$, while updating $u$ or
 $\bar{x}$ depends only on $(u, v, \bar{x})$ and not on $(\lambda, \bar{y})$. -/
 theorem isScheme1BlockStep_swap_ux_ly {f : EuclideanSpace ℝ (Fin n) → EReal}
@@ -528,12 +573,12 @@ theorem isScheme1BlockStep_swap_ux_ly {f : EuclideanSpace ℝ (Fin n) → EReal}
 /-- Canonical four update orders of Column II in Table 1:
 `[u, xBar, v, lam, yBar]`, `[u, v, lam, xBar, yBar]`, `[u, xBar, lam, v, yBar]`, and
 `[u, lam, v, xBar, yBar]`. -/
-def scheme1CanonicalOrders : List (List DualLiftBlock) :=
+@[expose] def scheme1CanonicalOrders : List (List DualLiftBlock) :=
   [[.u, .xBar, .v, .lam, .yBar], [.u, .v, .lam, .xBar, .yBar],
    [.u, .xBar, .lam, .v, .yBar], [.u, .lam, .v, .xBar, .yBar]]
 
-/-- All twenty five-block update orders in Table 1 (`\label{tab:1}`) of Section 3. -/
-def scheme1Table1Orders : List (List DualLiftBlock) :=
+/-- All twenty five-block update orders in Table 1 (`main.tex:527-557`) of Section 3. -/
+@[expose] def scheme1Table1Orders : List (List DualLiftBlock) :=
   [ [.u, .xBar, .lam, .yBar, .v], [.u, .xBar, .yBar, .v, .lam],
     [.u, .lam, .xBar, .yBar, .v], [.u, .lam, .yBar, .xBar, .v],
     [.u, .yBar, .xBar, .v, .lam], [.u, .xBar, .v, .yBar, .lam],
@@ -545,9 +590,9 @@ def scheme1Table1Orders : List (List DualLiftBlock) :=
     [.u, .v, .yBar, .lam, .xBar], [.u, .v, .yBar, .xBar, .lam],
     [.u, .lam, .v, .yBar, .xBar], [.u, .yBar, .lam, .v, .xBar] ]
 
-/-- Equivalence relation on five-block update orders generated by cyclic shifts, adjacent
-commutation of `{u, x̄}` with `{λ, ȳ}` (`\eqref{uyx:1}`–`\eqref{uyx:3}`), and dual-ascent
-reordering of `(v, ȳ, λ)` vs `(λ, v, ȳ)`. -/
+/-- Equivalence relation on update orders generated solely by semantically proved cyclic shifts
+(`scheme1_cyclic_rotate`) and adjacent commutation of `{u, x̄}` with `{λ, ȳ}`
+(`isScheme1BlockStep_swap_ux_ly`, Eqs. (27)–(29)). -/
 inductive Scheme1OrderEquiv : List DualLiftBlock → List DualLiftBlock → Prop
   | refl (l) : Scheme1OrderEquiv l l
   | symm {l₁ l₂} : Scheme1OrderEquiv l₁ l₂ → Scheme1OrderEquiv l₂ l₁
@@ -557,15 +602,132 @@ inductive Scheme1OrderEquiv : List DualLiftBlock → List DualLiftBlock → Prop
   | swap_ux_ly (l₁ l₂ : List DualLiftBlock) (a c : DualLiftBlock)
       (ha : a = .u ∨ a = .xBar) (hc : c = .lam ∨ c = .yBar) :
       Scheme1OrderEquiv (l₁ ++ [a, c] ++ l₂) (l₁ ++ [c, a] ++ l₂)
-  | swap_v_ylam (l₁ l₂ : List DualLiftBlock) :
-      Scheme1OrderEquiv (l₁ ++ [.v, .yBar, .lam] ++ l₂) (l₁ ++ [.lam, .v, .yBar] ++ l₂)
 
-/-- Every permutation in Table 1 (`\label{tab:1}`) reduces under `Scheme1OrderEquiv` to one of
-the four canonical Column II update orders. -/
+private lemma isScheme1BlockStep_fenchelConjugate_ne_top
+    {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClosedProperConvex f)
+    {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
+    {anchor s s' : DualLiftState n m} {blk : DualLiftBlock}
+    (hs : TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f s.u ≠ ⊤)
+    (hstep : IsScheme1BlockStep f A b β₁ β₂ anchor s s' blk) :
+    TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f s'.u ≠ ⊤ := by
+  cases blk with
+  | u =>
+    rcases hstep with ⟨u', hu', rfl⟩
+    exact fenchelConjugate_ne_top_of_isMinOn_dualLiftProxLag hf hu'
+  | v | lam | xBar | yBar => rcases hstep with ⟨_, _, rfl⟩; exact hs
+
+private lemma isScheme1ListStep_fenchelConjugate_ne_top
+    {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClosedProperConvex f)
+    {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
+    {anchor s s' : DualLiftState n m} {l : List DualLiftBlock}
+    (hs : TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f s.u ≠ ⊤)
+    (hstep : IsScheme1ListStep f A b β₁ β₂ anchor s s' l) :
+    TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f s'.u ≠ ⊤ := by
+  induction l generalizing s with
+  | nil => simp only [IsScheme1ListStep] at hstep; rwa [hstep]
+  | cons blk rest ih =>
+    rcases hstep with ⟨sMid, hblk, hrest⟩
+    exact ih (isScheme1BlockStep_fenchelConjugate_ne_top hf hs hblk) hrest
+
+private lemma isScheme1ListStep_swap_ux_ly_ctx
+    {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClosedProperConvex f)
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ)
+    (anchor s s' : DualLiftState n m)
+    (hs_dom : TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f s.u ≠ ⊤)
+    (l₁ l₂ : List DualLiftBlock) {a c : DualLiftBlock}
+    (ha : a = .u ∨ a = .xBar) (hc : c = .lam ∨ c = .yBar) :
+    IsScheme1ListStep f A b β₁ β₂ anchor s s' (l₁ ++ [a, c] ++ l₂) ↔
+      IsScheme1ListStep f A b β₁ β₂ anchor s s' (l₁ ++ [c, a] ++ l₂) := by
+  simp only [List.append_assoc, isScheme1ListStep_append]
+  refine exists_congr fun s₁ ↦ ?_
+  by_cases hl₁ : IsScheme1ListStep f A b β₁ β₂ anchor s s₁ l₁
+  · have hs₁ := isScheme1ListStep_fenchelConjugate_ne_top hf hs_dom hl₁
+    refine and_congr_right fun _ ↦ exists_congr fun s₂ ↦ and_congr_left fun _ ↦
+      isScheme1BlockStep_swap_ux_ly hf A b β₁ β₂ anchor s₁ s₂ hs₁ (.inl ⟨ha, hc⟩)
+  · simp [hl₁]
+
+private lemma scheme1_cyclic_rotate_rev {f : EuclideanSpace ℝ (Fin n) → EReal}
+    {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
+    {blk : DualLiftBlock} {rest : List DualLiftBlock} (hnotmem : blk ∉ rest)
+    {t₀ tMid t₁ t₁Mid : DualLiftState n m}
+    (hfirst : IsScheme1ListStep f A b β₁ β₂ t₀ t₀ tMid rest)
+    (hlast : IsScheme1BlockStep f A b β₁ β₂ t₀ tMid t₁ blk)
+    (hnext : IsScheme1ListStep f A b β₁ β₂ t₁ t₁ t₁Mid rest) :
+    IsScheme1CycleStep f A b β₁ β₂ (blk :: rest) tMid t₁Mid := by
+  have hp₀ := isScheme1ListStep_preserves_not_mem hfirst
+  have hp₁ := isScheme1BlockStep_preserves_other hlast
+  refine ⟨t₁, ?_, ?_⟩
+  · exact (isScheme1BlockStep_anchor_congr
+      (fun hx ↦ (hp₀.2.2.2.1 (hx ▸ hnotmem)).symm)
+      (fun hy ↦ (hp₀.2.2.2.2 (hy ▸ hnotmem)).symm)).mp hlast
+  · exact (isScheme1ListStep_anchor_congr
+      (fun hx ↦ hp₁.2.2.2.1 (fun h ↦ hnotmem (h ▸ hx)))
+      (fun hy ↦ hp₁.2.2.2.2 (fun h ↦ hnotmem (h ▸ hy)))).mp hnext
+
+/-- **Semantic trajectory equivalence for `Scheme1OrderEquiv`**: whenever two update orders
+`l₁` and `l₂` satisfy `Scheme1OrderEquiv l₁ l₂`, the existence of an `IsScheme1CycleStep`
+trajectory with initial dual domain $f^*(u^0) < \infty$ is equivalent between `l₁` and `l₂`. -/
+theorem scheme1OrderEquiv_exists_traj_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
+    (hf : IsClosedProperConvex f) (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
+    (β₁ β₂ : ℝ) {l₁ l₂ : List DualLiftBlock} (heq : Scheme1OrderEquiv l₁ l₂) :
+    (∃ s : ℕ → DualLiftState n m,
+      TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f (s 0).u ≠ ⊤ ∧
+      ∀ k, IsScheme1CycleStep f A b β₁ β₂ l₁ (s k) (s (k + 1))) ↔
+    (∃ s : ℕ → DualLiftState n m,
+      TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f (s 0).u ≠ ⊤ ∧
+      ∀ k, IsScheme1CycleStep f A b β₁ β₂ l₂ (s k) (s (k + 1))) := by
+  induction heq with
+  | refl => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  | rotate blk rest hnotmem =>
+    refine ⟨?_, ?_⟩
+    · rintro ⟨s, hs0, hstep⟩
+      choose sMid hsMid_first hsMid_rest using fun k ↦ hstep k
+      refine ⟨sMid, isScheme1BlockStep_fenchelConjugate_ne_top hf hs0 (hsMid_first 0), fun k ↦ ?_⟩
+      exact (scheme1_cyclic_rotate hnotmem (hsMid_first k) (hsMid_rest k) (hsMid_first (k + 1))).2
+    · rintro ⟨t, ht0, hstep⟩
+      have hsplit : ∀ k, ∃ tMid,
+          IsScheme1ListStep f A b β₁ β₂ (t k) (t k) tMid rest ∧
+          IsScheme1BlockStep f A b β₁ β₂ (t k) tMid (t (k + 1)) blk := fun k ↦ by
+        rcases (isScheme1ListStep_append (l₁ := rest) (l₂ := [blk])).mp (hstep k) with
+          ⟨tMid, hrest, t', hblk, hnil⟩
+        simp only [IsScheme1ListStep] at hnil
+        exact ⟨tMid, hrest, hnil ▸ hblk⟩
+      choose tMid htMid_rest htMid_blk using hsplit
+      refine ⟨tMid, isScheme1ListStep_fenchelConjugate_ne_top hf ht0 (htMid_rest 0), fun k ↦ ?_⟩
+      exact scheme1_cyclic_rotate_rev hnotmem (htMid_rest k) (htMid_blk k) (htMid_rest (k + 1))
+  | swap_ux_ly l₁ l₂ a c ha hc =>
+    have hdir : ∀ {b₁ b₂ : DualLiftBlock},
+        (b₁ = .u ∨ b₁ = .xBar) → (b₂ = .lam ∨ b₂ = .yBar) →
+        ∀ s : ℕ → DualLiftState n m,
+        TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f (s 0).u ≠ ⊤ →
+        (∀ k, IsScheme1CycleStep f A b β₁ β₂ (l₁ ++ [b₁, b₂] ++ l₂) (s k) (s (k + 1))) →
+        ∀ k, IsScheme1CycleStep f A b β₁ β₂ (l₁ ++ [b₂, b₁] ++ l₂) (s k) (s (k + 1)) := by
+      intro b₁ b₂ hb₁ hb₂ s hs0 hstep k
+      have hdom : ∀ j, TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f (s j).u ≠ ⊤ :=
+        fun j ↦ by
+          induction j with
+          | zero => exact hs0
+          | succ j ih => exact isScheme1ListStep_fenchelConjugate_ne_top hf ih (hstep j)
+      exact (isScheme1ListStep_swap_ux_ly_ctx hf A b β₁ β₂ (s k) (s k) (s (k + 1)) (hdom k)
+        l₁ l₂ hb₁ hb₂).mp (hstep k)
+    refine ⟨fun ⟨s, hs0, hstep⟩ ↦ ⟨s, hs0, hdir ha hc s hs0 hstep⟩,
+      fun ⟨s, hs0, hstep⟩ ↦ ⟨s, hs0, fun k ↦ ?_⟩⟩
+    have hdom : ∀ j, TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f (s j).u ≠ ⊤ :=
+      fun j ↦ by
+        induction j with
+        | zero => exact hs0
+        | succ j ih => exact isScheme1ListStep_fenchelConjugate_ne_top hf ih (hstep j)
+    exact (isScheme1ListStep_swap_ux_ly_ctx hf A b β₁ β₂ (s k) (s k) (s (k + 1)) (hdom k)
+      l₁ l₂ ha hc).mpr (hstep k)
+
+/-- Every permutation in Table 1 (`main.tex:527-557`) reduces under `Scheme1OrderEquiv` (using
+only `rotate` and `swap_ux_ly`) to one of the four canonical Column II update orders. -/
 theorem scheme1_table1_classification :
     ∀ l ∈ scheme1Table1Orders, ∃ c ∈ scheme1CanonicalOrders, Scheme1OrderEquiv l c := by
   have hrot := Scheme1OrderEquiv.rotate; have hux := Scheme1OrderEquiv.swap_ux_ly
-  have hvyl := Scheme1OrderEquiv.swap_v_ylam; have htr := @Scheme1OrderEquiv.trans
+  have htr := @Scheme1OrderEquiv.trans
   have hxl := fun l₁ l₂ ↦ hux l₁ l₂ .xBar .lam (.inr rfl) (.inl rfl)
   have hxy := fun l₁ l₂ ↦ hux l₁ l₂ .xBar .yBar (.inr rfl) (.inr rfl)
   have hul := fun l₁ l₂ ↦ hux l₁ l₂ .u .lam (.inl rfl) (.inl rfl)
@@ -577,7 +739,24 @@ theorem scheme1_table1_classification :
   have h3 := htr (huy [] [.xBar, .lam, .v]) (hrot .yBar [.u, .xBar, .lam, .v] (by decide))
   have h4 := hxl [.u, .v] [.yBar]
   have h5 := (hxy [.u, .v, .lam] []).symm
-  have h6 := htr (hvyl [.u] [.xBar]) (hxy [.u, .lam, .v] []).symm
+  -- `[.u, .xBar, .v, .yBar, .lam] ~> [.u, .xBar, .lam, .v, .yBar]` via 3 rotations, 2 swaps,
+  -- 1 rotation
+  have hrow6 : Scheme1OrderEquiv [.u, .xBar, .v, .yBar, .lam] [.u, .xBar, .lam, .v, .yBar] :=
+    htr (hrot .u [.xBar, .v, .yBar, .lam] (by decide))
+      (htr (hrot .xBar [.v, .yBar, .lam, .u] (by decide))
+        (htr (hrot .v [.yBar, .lam, .u, .xBar] (by decide))
+          (htr (hul [.yBar] [.xBar, .v]).symm
+            (htr (hxl [.yBar, .u] [.v]).symm
+              (hrot .yBar [.u, .xBar, .lam, .v] (by decide))))))
+  -- `[.u, .v, .yBar, .lam, .xBar] ~> [.u, .lam, .v, .xBar, .yBar]` via rotations and swaps
+  have h6 : Scheme1OrderEquiv [.u, .v, .yBar, .lam, .xBar] [.u, .lam, .v, .xBar, .yBar] :=
+    htr (hrot .u [.v, .yBar, .lam, .xBar] (by decide))
+      (htr (hrot .v [.yBar, .lam, .xBar, .u] (by decide))
+        (htr (hxl [.yBar] [.u, .v]).symm
+          (htr (hul [.yBar, .xBar] [.v]).symm
+            (htr (hrot .yBar [.xBar, .u, .lam, .v] (by decide))
+              (htr (hrot .xBar [.u, .lam, .v, .yBar] (by decide))
+                (hxy [.u, .lam, .v] []).symm)))))
   have h7 := htr (huy [] [.v, .xBar, .lam]) (htr (hrot .yBar [.u, .v, .xBar, .lam] (by decide)) h4)
   intro l hl
   simp only [scheme1Table1Orders, List.mem_cons, List.not_mem_nil, or_false] at hl
@@ -588,7 +767,7 @@ theorem scheme1_table1_classification :
   · exact ⟨_, by decide, htr (hxl [.u] [.yBar, .v]).symm h2⟩
   · exact ⟨_, by decide, htr (hxy [.u, .lam] [.v]).symm (htr (hxl [.u] [.yBar, .v]).symm h2)⟩
   · exact ⟨_, by decide, htr (hxy [.u] [.v, .lam]).symm h1⟩
-  · exact ⟨_, by decide, hvyl [.u, .xBar] []⟩
+  · exact ⟨_, by decide, hrow6⟩
   · exact ⟨_, by decide, htr (hxy [.u] [.lam, .v]) h3⟩
   · exact ⟨_, by decide, (hxl [.u] [.v, .yBar]).symm⟩
   · exact ⟨_, by decide, h3⟩
@@ -861,5 +1040,92 @@ theorem isMaxOn_dualLiftProxLag_yBar_iff {f : EuclideanSpace ℝ (Fin n) → ERe
       congr 2; ring)
 
 end SubproblemOptimality
+
+section IntendedDomainWitness
+
+/-- Non-vacuity trajectory witness on `EuclideanSpace ℝ (Fin 2)` inhabiting
+`scheme1OrderEquiv_exists_traj_iff` for the canonical order `[.u, .xBar, .v, .lam, .yBar]`
+with `0 < β₁`, `0 < β₂`, `f^*(s 0).u ≠ ⊤`, `b ≠ 0`, and `(s 0).xBar ≠ 0`. -/
+theorem exists_nontrivial_scheme1_traj_fin2 :
+    ∃ (f : EuclideanSpace ℝ (Fin 2) → EReal) (A : Matrix (Fin 2) (Fin 2) ℝ)
+      (b : EuclideanSpace ℝ (Fin 2)) (β₁ β₂ : ℝ) (s : ℕ → DualLiftState 2 2),
+      IsClosedProperConvex f ∧ 0 < β₁ ∧ 0 < β₂ ∧ b ≠ 0 ∧ (s 0).xBar ≠ 0 ∧
+        TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin 2))) f (s 0).u ≠ ⊤ ∧
+        ∀ k, IsScheme1CycleStep f A b β₁ β₂ [.u, .xBar, .v, .lam, .yBar] (s k) (s (k + 1)) := by
+  let f : EuclideanSpace ℝ (Fin 2) → EReal := fun z ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal)
+  let A : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let b : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+  have hsc : VariationalAnalysis.IsStronglyConvexWith 1 f :=
+    VariationalAnalysis.isStronglyConvexWith_half_mul_norm_sq (H := EuclideanSpace ℝ (Fin 2)) 1
+  have hf : IsClosedProperConvex f :=
+    ⟨⟨fun _ ↦ EReal.coe_ne_bot _, ⟨0, EReal.coe_ne_top _⟩⟩, hsc.convex_epigraph zero_le_one,
+      Continuous.lowerSemicontinuous
+        (EReal.continuous_coe_iff.mpr (continuous_const.mul (continuous_norm.pow 2)))⟩
+  have hA_one : ∀ z : EuclideanSpace ℝ (Fin 2), A.toEuclideanLin z = z := fun z ↦ by
+    simp [A, Matrix.toEuclideanLin, Matrix.toLpLin_one]
+  have hAT_one : ∀ z : EuclideanSpace ℝ (Fin 2), Aᵀ.toEuclideanLin z = z := fun z ↦ by
+    simp [A, Matrix.transpose_one, Matrix.toEuclideanLin, Matrix.toLpLin_one]
+  have hsub_f : b ∈ TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin 2))) f b := by
+    rw [TauCeti.mem_subdifferential_coe_iff]
+    intro z
+    rw [innerₗ_apply_apply]
+    have hid : (1 / 2 : ℝ) * ‖b‖ ^ 2 + ⟪z - b, b⟫_ℝ + (1 / 2 : ℝ) * ‖z - b‖ ^ 2 =
+        (1 / 2 : ℝ) * ‖z‖ ^ 2 := by
+      rw [norm_sub_sq_real z b, inner_sub_left, real_inner_self_eq_norm_sq]; ring
+    have hsq : 0 ≤ (1 / 2 : ℝ) * ‖z - b‖ ^ 2 := by positivity
+    linarith
+  have hsub_conj :
+      b ∈ TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin 2)))
+        (TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin 2))) f) b :=
+    (mem_subdifferential_iff_mem_subdifferential_conjugate hf b b).mp hsub_f
+  let s₀ : DualLiftState 2 2 := ⟨b, -b, -b, -b, b⟩
+  let s : ℕ → DualLiftState 2 2 := fun _ ↦ s₀
+  have hu_min : IsMinOn
+      (fun u ↦ dualLiftProxLag f A b 1 1 s₀.xBar s₀.yBar u s₀.v s₀.lam s₀.xBar s₀.yBar)
+      Set.univ b := by
+    simp_rw [dualLiftProxLag_def, isMinOn_univ_sub_coe_iff]
+    refine (isMinOn_dualLiftLag_u_iff hf A b one_pos s₀.v s₀.lam s₀.xBar s₀.yBar b).mpr ?_
+    simpa [s₀, hAT_one] using hsub_conj
+  have hu_dom : TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin 2))) f s₀.u ≠ ⊤ :=
+    fenchelConjugate_ne_top_of_isMinOn_dualLiftProxLag hf hu_min
+  have hx_max : IsMaxOn
+      (fun xBar ↦ dualLiftProxLag f A b 1 1 s₀.xBar s₀.yBar s₀.u s₀.v s₀.lam xBar s₀.yBar)
+      Set.univ (-b) := by
+    refine (isMaxOn_dualLiftProxLag_xBar_iff hf A b one_pos s₀.xBar s₀.yBar hu_dom
+      s₀.v s₀.lam (-b) s₀.yBar).mpr ?_
+    simp [s₀, hAT_one]
+  have hv_min : IsMinOn
+      (fun v ↦ dualLiftProxLag f A b 1 1 s₀.xBar s₀.yBar s₀.u v s₀.lam s₀.xBar s₀.yBar)
+      Set.univ (-b) := by
+    simp_rw [dualLiftProxLag_def, isMinOn_univ_sub_coe_iff]
+    refine (isMinOn_dualLiftLag_v_iff hf A b one_pos one_pos hu_dom
+      s₀.lam s₀.xBar s₀.yBar (-b)).mpr ?_
+    simp [s₀, hA_one, hAT_one]
+  have hlam_min : IsMinOn
+      (fun lam ↦ dualLiftProxLag f A b 1 1 s₀.xBar s₀.yBar s₀.u s₀.v lam s₀.xBar s₀.yBar)
+      Set.univ (-b) := by
+    simp_rw [dualLiftProxLag_def, isMinOn_univ_sub_coe_iff]
+    refine (isMinOn_dualLiftLag_lam_iff hf A b 1 one_pos hu_dom
+      s₀.v s₀.xBar s₀.yBar (-b)).mpr ?_
+    simp [s₀]
+  have hy_max : IsMaxOn
+      (fun yBar ↦ dualLiftProxLag f A b 1 1 s₀.xBar s₀.yBar s₀.u s₀.v s₀.lam s₀.xBar yBar)
+      Set.univ b := by
+    refine (isMaxOn_dualLiftProxLag_yBar_iff hf A b 1 one_pos s₀.xBar s₀.yBar hu_dom
+      s₀.v s₀.lam s₀.xBar b).mpr ?_
+    simp [s₀]
+  have hb_ne : b ≠ 0 := by
+    intro hb0
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) hb0
+    simp [b] at h0
+  have hx_ne : (s 0).xBar ≠ 0 := neg_ne_zero.mpr hb_ne
+  refine ⟨f, A, b, 1, 1, s, hf, one_pos, one_pos, hb_ne, hx_ne, hu_dom, fun _ ↦ ?_⟩
+  exact ⟨s₀, ⟨b, hu_min, by ext <;> rfl⟩,
+    s₀, ⟨-b, hx_max, by ext <;> rfl⟩,
+    s₀, ⟨-b, hv_min, by ext <;> rfl⟩,
+    s₀, ⟨-b, hlam_min, by ext <;> rfl⟩,
+    s₀, ⟨b, hy_max, by ext <;> rfl⟩, rfl⟩
+
+end IntendedDomainWitness
 
 end Papers.arxiv_2203_16271

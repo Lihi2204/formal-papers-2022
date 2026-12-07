@@ -1,5 +1,7 @@
 # Conservative Hamiltonian Monte Carlo (`arXiv:2206.06901v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Geoffrey McGregor and Andy T. S. Wan, *Improving sampling efficacy on high dimensional distributions with thin high density regions using Conservative Hamiltonian Monte Carlo* (`arXiv:2206.06901v2`, DOI `10.1093/pnasnexus/pgag178`, PNAS Nexus, Vol. 5, Issue 6, June 2026).
 
 ## Scope & Verification Status

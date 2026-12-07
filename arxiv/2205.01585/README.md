@@ -1,20 +1,22 @@
-# Water Wave Problem with Inclined Walls (`arXiv:2205.01585v1`)
+# Water Wave Problem with Inclined Walls (`arXiv:2205.01585v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`module` system) formalization of *Water wave problem with inclined walls* by
-P. Panayotaros and R. M. Vargas-Magaña (`arXiv:2205.01585v1`, Section 2, Section 3, and Appendix),
+P. Panayotaros and R. M. Vargas-Magaña (`arXiv:2205.01585v2`, Section 2, Section 3, and Appendix),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 All entries below document typographical or sign/numerical discrepancies identified while formalizing
 the compiled source text `Beach-Model-1-May19-2022-Text.tex` of
-`arXiv:2205.01585v1` (*Water wave problem with inclined walls*, P. Panayotaros and
+`arXiv:2205.01585v2` (*Water wave problem with inclined walls*, P. Panayotaros and
 R. M. Vargas-Magaña). Each mathematical statement discrepancy has been proved explicitly under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers.arxiv_2205_01585`
 alongside the amended definition or statement.
 
 1. **Kinetic-energy sign in flat-surface dynamic equation** (`Beach-Model-1-May19-2022-Text.tex:1166–1171`,
-   Eq. `(2.50)` / , `arXiv:2205.01585v1`):
+   Eq. `(2.50)` / , `arXiv:2205.01585v2`):
    - **Printed text**: Line 1170 prints
      $+\frac{1}{2}\bigl((\partial_s \zeta)^2 + (\hat{\partial}_y \zeta)^2\bigr)$ on the right-hand
      side of $\partial_t \zeta$.
@@ -30,7 +32,7 @@ alongside the amended definition or statement.
      `Papers.arxiv_2205_01585.eq_2_50_sign_disproof` in `FlatSurfaceAndParity.lean`.
 
 2. **Variable symbol in flat-surface kinematic equation** (`Beach-Model-1-May19-2022-Text.tex:1162–1165`,
-   Eq. `(2.49)` / , `arXiv:2205.01585v1`):
+   Eq. `(2.49)` / , `arXiv:2205.01585v2`):
    - **Printed text**: Line 1165 prints $-(\partial_s^2 \psi)\,\hat{\partial}_y \beta$ alongside
      $\partial_s \hat{\partial}_y \zeta$, although line 1157 sets $\zeta(s, t) = \psi(s, B, t)$.
    - **Formalization note**: `Papers.arxiv_2205_01585.flatSurfaceEq1Rhs` uses $\partial_s^2 \zeta$
@@ -38,7 +40,7 @@ alongside the amended definition or statement.
 
 3. **Parity selection rule and odd–odd–even triple overlaps**
    (`Beach-Model-1-May19-2022-Text.tex:1135–1136`, Remark , and
-   `Beach-Model-1-May19-2022-Text.tex:1521–1523`, `arXiv:2205.01585v1`):
+   `Beach-Model-1-May19-2022-Text.tex:1521–1523`, `arXiv:2205.01585v2`):
    - **Printed text**: Line 1136 writes that the triple overlap integrals vanish "for $m$ even and
      odd $n_1, n_2$", and lines 1521–1523 write that "for $n_3$ even, and $n_1, n_2$ of opposite
      parity the triple integrals ... vanish, therefore
@@ -61,7 +63,7 @@ alongside the amended definition or statement.
      invariance).
 
 4. **Mode-index typo in the `{2, 4}` equation for $\dot{b}_4$**
-   (`Beach-Model-1-May19-2022-Text.tex:1535–1536`, Eq. , `arXiv:2205.01585v1`):
+   (`Beach-Model-1-May19-2022-Text.tex:1535–1536`, Eq. , `arXiv:2205.01585v2`):
    - **Printed text**: Line 1536 prints $\mathcal{A}(4, 2, 2)\,a_4 b_2$ in the equation for
      $\dot{b}_4$.
    - **Exact relation**: Galerkin projection onto mode $m = 4$ requires $\mathcal{A}(4, 2, 4)\,a_4 b_2$
@@ -73,7 +75,7 @@ alongside the amended definition or statement.
      $\epsilon \neq 0$, $a_4 \neq 0$, and $b_2 \neq 0$.
 
 5. **Sign and numerical discrepancies in printed entries of Tables  and **
-   (`Beach-Model-1-May19-2022-Text.tex:1573, 1594–1601, 1609`, `arXiv:2205.01585v1`):
+   (`Beach-Model-1-May19-2022-Text.tex:1573, 1594–1601, 1609`, `arXiv:2205.01585v2`):
    - **Printed text**: Table  (line 1573) prints a positive value
      $+0.173666012259148$ (analytic) / $+0.173673159164457$ (Clenshaw–Curtis) for
      $\mathcal{A}(4, 2, 4)$ at $B = h = \pi, g = 1$. Table  (lines 1594–1595,
@@ -89,7 +91,7 @@ alongside the amended definition or statement.
      $\mathcal{B}(4, 2, 4) = \mathcal{B}(2, 4, 4)$ for all $B, g \in \mathbb{R}$.
 
 6. **Gravity rescaling of the nonlinear spectral system in §3.1**
-   (`Beach-Model-1-May19-2022-Text.tex:1710–1712`, `arXiv:2205.01585v1`):
+   (`Beach-Model-1-May19-2022-Text.tex:1710–1712`, `arXiv:2205.01585v2`):
    - **Printed text**: Lines 1710–1712 state that results for $g \sim 9.8\,\mathrm{m}/\mathrm{s}^2$
      can be obtained from the $g = 1$ solutions of `(3.2)`–`(3.5)` "by dividing the time $t$ and $V$
      by $\sqrt{9.8}$, i.e. the value of $g$."
@@ -106,7 +108,7 @@ alongside the amended definition or statement.
      $S = \{2, 4\}$) and every $B > 0$, $g > 0$ with $g \neq 1$, and $\epsilon \neq 0$.
 
 7. **Omitted `1/2` factor on integration-by-parts boundary brackets in the Appendix**
-   (`Beach-Model-1-May19-2022-Text.tex:2305–2307, 2321–2325`, , `arXiv:2205.01585v1`):
+   (`Beach-Model-1-May19-2022-Text.tex:2305–2307, 2321–2325`, , `arXiv:2205.01585v2`):
    - **Printed text**: When integrating $\frac{1}{2}\int_{-h}^h (\cdots)\,ds$ by parts in the
      displays for $I_1$ (lines 2305–2307) and $I_2$ (lines 2324–2325), the factor $\frac{1}{2}$ is
      dropped from the boundary evaluation brackets (in $I_1$ the bracket vanishes by the wall
@@ -122,7 +124,7 @@ alongside the amended definition or statement.
 - **Title**: *Water wave problem with inclined walls*
 - **Author(s)**: P. Panayotaros, R. M. Vargas-Magaña
 - **Copyright**: Copyright © 2022 P. Panayotaros, R. M. Vargas-Magaña (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.01585 (`arXiv:2205.01585v1`); DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008; arXiv physics.flu-dyn (2022)
+- **Source**: https://arxiv.org/abs/2205.01585 (`arXiv:2205.01585v2`); DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008; arXiv physics.flu-dyn (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

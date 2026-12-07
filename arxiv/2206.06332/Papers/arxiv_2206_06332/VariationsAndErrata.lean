@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanessa Boily, Dominic Rochon, "On the
-   Algebraic Foundation of the Mandelbulb", arXiv:2206.06332 (v1),
+   Algebraic Foundation of the Mandelbulb", arXiv:2206.06332 (v3),
    https://arxiv.org/abs/2206.06332, DOI: https://doi.org/10.1142/S0218348X23500627. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_06332.SphericalMandelbrot
 # Variations of the Spherical Mandelbrot Set and Counterexample Witnesses
 
 Section 4.3 of Boily and Rochon, *On the Algebraic Foundation of the Mandelbulb*
-(`arXiv:2206.06332v1`), defining the two-parameter spherical squaring $\times_s^{(a,b)}$ and
+(`arXiv:2206.06332v3`), defining the two-parameter spherical squaring $\times_s^{(a,b)}$ and
 generalized Mandelbrot sets $\mathcal{M}_{\mathrm{Im}\,\mathbb{H}}^{(a,b)}$, proving that the
 $z = 0$ slice of $\mathcal{M}_{\mathrm{Im}\,\mathbb{H}}^{(1,2)}$ has the same dynamics as
 $\mathcal{M}$, proving the quaternionic conjugation formula for $\times_s^{(1,2)}$

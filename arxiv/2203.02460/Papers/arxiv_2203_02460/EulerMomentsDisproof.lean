@@ -36,7 +36,7 @@ $\mathbf{1}_{\alpha \ge 0} n^{-p\alpha} |t - s|^{p/2}$ term.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Section 3 `\eqref{rglo}` (`L229–231`): disproved literally by
     `not_eulerVolterra_literal_rglo` and `not_forall_eulerVolterra_literal_rglo`.
 -/

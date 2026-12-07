@@ -57,7 +57,7 @@ un-discretized Remark (`main.tex:514–520`) are formalized in `FirstTermLimit`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Section 4.2 `\eqref{ene}` (`L464`): `N_n_1`.
   - Section 4.2 `\eqref{problem}` (`L472–479`): `integral_psi1_sq_etaGrid_eq`,
     `tendsto_integral_psi1_sq_etaGrid`.

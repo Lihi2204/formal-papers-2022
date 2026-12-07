@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Probability.ConditionalProbability
 # Existence and Uniqueness of Solutions to Distributional Bellman Equations
 
 This module formalizes Sections 2 and 3.1 of Julian Gerstenberg, Ralph Neininger, and Denis
-Spiegel, *On solutions of the distributional Bellman equation* (`arXiv:2202.00081v1`), in Lean with
+Spiegel, *On solutions of the distributional Bellman equation* (`arXiv:2202.00081v3`), in Lean with
 standard axioms:
 
 1. **Canonical Markov-modulated Bellman process construction**: `BellmanProcessSpace d`,
@@ -49,7 +49,7 @@ standard axioms:
 
 ## Source correspondence
 
-- Section 2 (`arXiv:2202.00081v1`): canonical construction (`eq:construction`), $n$-fold
+- Section 2 (`arXiv:2202.00081v3`): canonical construction (`eq:construction`), $n$-fold
   iteration (`eq:composition`), and Theorem 2 (`thm:existence`).
 -/
 

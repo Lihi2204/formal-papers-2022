@@ -11,13 +11,14 @@ module
 
 public import PaperLib.Topology.MetricSpace.RoundMetric.Extremum
 public import PaperLib.Topology.MetricSpace.RoundMetric.MetricConvexity
-public import Papers.arxiv_2209_03101.LinearSubspaces
+
+import Papers.arxiv_2209_03101.LinearSubspaces
 
 /-!
 # Metric Subspaces, External Convexity, Open Subsets, and Segments (`arXiv:2209.03101v1`)
 
-This module formalizes the metric-space theorems of the second half of Section 3 (`\label{sec2}`,
-lines 274--328 and 342--369) of Jitender Singh and T. D. Narang, *"Round and sleek subspaces of
+This module formalizes the metric-space theorems of the second half of Section 3 (lines
+274--328 and 342--369) of Jitender Singh and T. D. Narang, *"Round and sleek subspaces of
 linear metric spaces and metric spaces"* (`arXiv:2209.03101v1`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -27,47 +28,47 @@ linear metric spaces and metric spaces"* (`arXiv:2209.03101v1`), under standard 
    (`isRoundMetricSpace_of_ball_inter_sequences`,
    `isSleekMetricSpace_of_externallyConvex_and_ball_inter_sequences`).
 2. **External convexity and sleekness**: sleekness of externally convex round metric spaces
-   (`\label{th3}`), of complete Menger-convex and externally convex metric spaces (`\label{cor2}`),
-   and of convex externally convex subsets of strictly convex linear metric spaces (`\label{cor3}`).
+   (Theorem 3.10), of complete Menger-convex and externally convex metric spaces (Corollary 3.11),
+   and of convex externally convex subsets of strictly convex linear metric spaces (Corollary 3.12).
 3. **Proper open-subset characterizations**: characterization on spaces without isolated points via
-   proper nonempty open subsets (`\label{th6}`), together with the topological open-subset
+   proper nonempty open subsets (Theorem 3.13), together with the topological open-subset
    obstructions (`not_isRoundSpace_of_isOpen_not_isRoundSpace`,
    `not_isSleekSpace_of_isOpen_not_isSleekSpace`).
 4. **Segment-ball intersection criteria**: nonemptiness of $S(x, y) \cap B(x, r)$,
    $S_c(x, y) \cap B(x, r)$, $S(x, y) \cap B(y, r)$, and $S_c(x, y) \cap B(y, r)$ in normed
-   spaces, and general metric segment-ball intersection criteria (`\label{th5}`).
+   spaces, and general metric segment-ball intersection criteria (Theorem 3.15).
 
-(The locally connected component-pair characterization `\label{th7}` and the $[0, 1] \cup [2, 3]$
-sharpness witness live in `Papers.«arxiv-2209.03101».ComponentCharacterizations`.)
+(The locally connected component-pair characterization Theorem 3.14 and the $[0, 1] \cup [2, 3]$
+sharpness witness live in `Papers.arxiv_2209_03101.ComponentCharacterizations`.)
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.03101».isRoundMetricSpace_connectedComponent`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_connectedComponent`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_of_ball_inter_sequences`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_of_externallyConvex_and_ball_inter_sequences`.
-- `Papers.«arxiv-2209.03101».isSleekMetricSpace_of_externallyConvex_round`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_of_metricallyConvex_externallyConvex_complete`,
-  `Papers.«arxiv-2209.03101».isSleek_of_convex_and_externallyConvex_strictlyConvexLinearMetric`,
-  `Papers.«arxiv-2209.03101».isSleek_of_convex_and_externallyConvexSet_strictlyConvexLinearMetric`.
-- `Papers.«arxiv-2209.03101».isRoundMetricSpace_iff_proper_nonempty_open`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_iff_proper_nonempty_open`,
-  `Papers.«arxiv-2209.03101».not_isRoundSpace_of_isOpen_not_isRoundSpace`,
-  `Papers.«arxiv-2209.03101».not_isSleekSpace_of_isOpen_not_isSleekSpace`.
-- `Papers.«arxiv-2209.03101».normed_openMetricSegment_and_externalSegment_inter_ball_nonempty`,
-  `Papers.«arxiv-2209.03101».isMengerConvex_of_segment_inter_ball`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_of_segment_inter_ball`,
-  `Papers.«arxiv-2209.03101».isExternallyConvex_of_externalSegment_inter_ball`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_of_externalSegment_inter_ball`.
+- `Papers.arxiv_2209_03101.isRoundMetricSpace_connectedComponent`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_connectedComponent`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_of_ball_inter_sequences`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_of_externallyConvex_and_ball_inter_sequences`.
+- `Papers.arxiv_2209_03101.isSleekMetricSpace_of_externallyConvex_round`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_of_metricallyConvex_externallyConvex_complete`,
+  `Papers.arxiv_2209_03101.isSleek_of_convex_and_externallyConvex_strictlyConvexLinearMetric`,
+  `Papers.arxiv_2209_03101.isSleek_of_convex_and_externallyConvexSet_strictlyConvexLinearMetric`.
+- `Papers.arxiv_2209_03101.isRoundMetricSpace_iff_proper_nonempty_open`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_iff_proper_nonempty_open`,
+  `Papers.arxiv_2209_03101.not_isRoundSpace_of_isOpen_not_isRoundSpace`,
+  `Papers.arxiv_2209_03101.not_isSleekSpace_of_isOpen_not_isSleekSpace`.
+- `Papers.arxiv_2209_03101.normed_openMetricSegment_and_externalSegment_inter_ball_nonempty`,
+  `Papers.arxiv_2209_03101.isMengerConvex_of_segment_inter_ball`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_of_segment_inter_ball`,
+  `Papers.arxiv_2209_03101.isExternallyConvex_of_externalSegment_inter_ball`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_of_externalSegment_inter_ball`.
 
 ## Source correspondence
 
 - `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 3
-  (`\label{sec2}`, lines 274--328 and 342--369): lines 276 and 278, `\label{th3}`, `\label{cor2}`,
-  `\label{cor3}`, `\label{th6}`, line 353, and `\label{th5}`.
+  (lines 274--328 and 342--369): lines 276 and 278, Theorem 3.10, Corollary 3.11,
+  Corollary 3.12, Theorem 3.13, line 353, and Theorem 3.15.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -113,9 +114,9 @@ theorem isRoundMetricSpace_of_ball_inter_sequences {X : Type*} [MetricSpace X]
   rw [dist_comm] at hvN_lt
   exact (hmin (v N) (hN N le_rfl)).not_gt hvN_lt
 
-/-! ### 2. External Convexity and Sleekness (`\label{th3}`, `\label{cor2}`, `\label{cor3}`) -/
+/-! ### 2. External Convexity and Sleekness (Theorem 3.10, Corollary 3.11, Corollary 3.12) -/
 
-/-- **Theorem `\label{th3}`**: every externally convex round metric space is sleek. -/
+/-- **Theorem 3.10**: every externally convex round metric space is sleek. -/
 theorem isSleekMetricSpace_of_externallyConvex_round {X : Type*} [MetricSpace X]
     [Metric.IsExternallyConvex X] [Metric.IsRoundMetricSpace X] :
     Metric.IsSleekMetricSpace X := by
@@ -152,14 +153,14 @@ theorem isSleekMetricSpace_of_externallyConvex_and_ball_inter_sequences {X : Typ
   have _ : Metric.IsRoundMetricSpace X := isRoundMetricSpace_of_ball_inter_sequences hseq
   exact isSleekMetricSpace_of_externallyConvex_round
 
-/-- **Corollary `\label{cor2}`**: every complete Menger-convex and externally convex metric
+/-- **Corollary 3.11**: every complete Menger-convex and externally convex metric
 space is sleek. -/
 theorem isSleekMetricSpace_of_metricallyConvex_externallyConvex_complete {X : Type*} [MetricSpace X]
     [CompleteSpace X] [Metric.IsMengerConvex X] [Metric.IsExternallyConvex X] :
     Metric.IsSleekMetricSpace X :=
   isSleekMetricSpace_of_externallyConvex_round
 
-/-- **Corollary `\label{cor3}` (induced metric/subspace form)**: every convex and metrically
+/-- **Corollary 3.12 (induced metric/subspace form)**: every convex and metrically
 externally convex subset of a strictly convex linear metric space is sleek in the induced metric and
 subspace topology. -/
 theorem isSleek_of_convex_and_externallyConvex_strictlyConvexLinearMetric {X : Type*}
@@ -171,7 +172,7 @@ theorem isSleek_of_convex_and_externallyConvex_strictlyConvexLinearMetric {X : T
   have hS : Metric.IsSleekMetricSpace C := isSleekMetricSpace_of_externallyConvex_round
   exact ⟨hS, inferInstance⟩
 
-/-- **Corollary `\label{cor3}` (subset-external-convexity form)**: every convex subset $C$ of a
+/-- **Corollary 3.12 (subset-external-convexity form)**: every convex subset $C$ of a
 strictly convex linear metric space satisfying `Metric.IsExternallyConvexSet C` is sleek in the
 induced metric and subspace topology. -/
 theorem isSleek_of_convex_and_externallyConvexSet_strictlyConvexLinearMetric {X : Type*}
@@ -182,9 +183,9 @@ theorem isSleek_of_convex_and_externallyConvexSet_strictlyConvexLinearMetric {X 
   have hExt : Metric.IsExternallyConvex C := (Metric.isExternallyConvexSet_iff.mp hC_ext).1
   exact isSleek_of_convex_and_externallyConvex_strictlyConvexLinearMetric hC_conv
 
-/-! ### 3. Proper Nonempty Open Subset Characterizations (`\label{th6}`) -/
+/-! ### 3. Proper Nonempty Open Subset Characterizations (Theorem 3.13) -/
 
-/-- **Theorem `\label{th6}` (roundness)**: on a metric space having no isolated points, the metric
+/-- **Theorem 3.13 (roundness)**: on a metric space having no isolated points, the metric
 is round on $X$ if and only if it is round on every proper nonempty open subset of $X$. -/
 theorem isRoundMetricSpace_iff_proper_nonempty_open {X : Type*} [MetricSpace X]
     (hno_iso : ∀ x : X, ¬ IsOpen ({x} : Set X)) :
@@ -214,7 +215,7 @@ theorem isRoundMetricSpace_iff_proper_nonempty_open {X : Type*} [MetricSpace X]
     ⟨(↑) ⁻¹' U, hU.preimage continuous_subtype_val, ⟨x, hxO⟩, hxU, ⟨y, hyO⟩, hyU,
       fun u hu ↦ hmin u.1 hu⟩ hO_round
 
-/-- **Theorem `\label{th6}` (sleekness)**: on a metric space having no isolated points, the metric
+/-- **Theorem 3.13 (sleekness)**: on a metric space having no isolated points, the metric
 is sleek on $X$ if and only if it is sleek on every proper nonempty open subset of $X$. -/
 theorem isSleekMetricSpace_iff_proper_nonempty_open {X : Type*} [MetricSpace X]
     (hno_iso : ∀ x : X, ¬ IsOpen ({x} : Set X)) :
@@ -259,7 +260,7 @@ theorem not_isSleekSpace_of_isOpen_not_isSleekSpace {X : Type*} [TopologicalSpac
     ¬ TopologicalSpace.IsSleekSpace X :=
   fun _ ↦ hnot (TopologicalSpace.isSleekSpace_of_isOpen hU)
 
-/-! ### 4. Local Segment-Ball Intersection Criteria (`\label{th5}`) -/
+/-! ### 4. Local Segment-Ball Intersection Criteria (Theorem 3.15) -/
 
 private lemma normed_open_and_external_inter_left {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] {x y : X} (hxy : x ≠ y) {r : ℝ} (hr : 0 < r) :
@@ -330,7 +331,7 @@ theorem isMengerConvex_of_segment_inter_ball {X : Type*} [MetricSpace X]
     let ⟨z, hz_seg, _⟩ := hseg _ _ hxy 1 zero_lt_one
     ⟨z, Metric.mem_openMetricSegment_iff.mp hz_seg⟩⟩
 
-/-- **Theorem `\label{th5}`(a)**: if $S(x, y) \cap B(y, r)$ is nonempty for all distinct $x \neq y$
+/-- **Theorem 3.15(a)**: if $S(x, y) \cap B(y, r)$ is nonempty for all distinct $x \neq y$
 and $r > 0$ in a metric space $X$ (making $X$ Menger-convex), then $X$ is a round metric space. -/
 theorem isRoundMetricSpace_of_segment_inter_ball {X : Type*} [MetricSpace X]
     (hseg : ∀ x y : X, x ≠ y → ∀ r : ℝ, 0 < r →
@@ -356,7 +357,7 @@ theorem isExternallyConvex_of_externalSegment_inter_ball {X : Type*} [MetricSpac
     · exact ⟨w, hwx, hwy, hsum⟩
     · rw [dist_comm y x] at hsum; linarith [dist_pos.mpr hwx.symm]
 
-/-- **Theorem `\label{th5}`(b)**: if $S_c(x, y) \cap B(y, r)$ is nonempty for all distinct
+/-- **Theorem 3.15(b)**: if $S_c(x, y) \cap B(y, r)$ is nonempty for all distinct
 $x \neq y$ and $r > 0$ in a metric space $X$ (making $X$ externally convex), then $X$ is a sleek
 metric space. -/
 theorem isSleekMetricSpace_of_externalSegment_inter_ball {X : Type*} [MetricSpace X]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaan Ul Haque, Vivek Borkar,
-   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v1),
+   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v2),
    https://arxiv.org/abs/2206.03328. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Formalizes the synchronous and asynchronous stochastic shortest path (SSP) Q-lea
 weighted supremum-norm contraction of the stationary-averaged asynchronous SSP drift with common
 `π`-independent fixed point `Q_λ^*`, conditional-mean-zero martingale difference noise, and
 synchronous and asynchronous relative value iteration (RVI) Q-learning from Sections 2.2, 3, and
-5.1 of `arXiv:2206.03328v1`.
+5.1 of `arXiv:2206.03328v2`.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ synchronous and asynchronous relative value iteration (RVI) Q-learning from Sect
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.03328v1`):
+* `main.tex` (`arXiv:2206.03328v2`):
   * Section 2.2 (lines 126–150) & Section 3 (`\label{Contraction}`, `\label{fixed_point}`,
     lines 185–190): `sspQOp`, `sspQStar`, `sspSlowDrift`, `sspAsyncDrift`, `sspAsyncMDS`,
     `norm_sum_smul_sspAsyncDrift_sub_le`, `sum_smul_sspAsyncDrift_eq_self_iff`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -41,11 +41,11 @@ import Papers.arxiv_2210_08688.UltrapowerPLim
 # A Wallace Semigroup Whose Cube Is Countably Compact
 
 This module formalizes the remaining main results of Section 5 of Fuentes-Maguiña and Tomita
-(`arXiv:2210.08688v1`), constructing a Hausdorff, both-sided cancellative, countably compact
+(`arXiv:2210.08688v2`), constructing a Hausdorff, both-sided cancellative, countably compact
 topological semigroup $S$ that is not a topological group while its cube $S^3$ is countably compact,
 assuming $\mathfrak{c}$ pairwise Rudin--Keisler incomparable selective ultrafilters:
 
-- `lema_w3` (Lemma 5.2, `\label{LemaW3}` on the strong family $\mathcal{H}^*$): constructs a
+- `lema_w3` (Lemma 5.2 on the strong family $\mathcal{H}^*$): constructs a
   Hausdorff topological group topology $\tau$ on $\mathbb{Q}^{(\mathfrak{c})}$ such that for every
   $\xi \in [\omega, \mathfrak{c})$, the hyperplane $\mathbb{Q}^{(\mathfrak{c} \setminus \{0\})}$
   is $p_\xi$-compact and every sequence $n \mapsto N^{-1} f(n) \chi_0$ ($f \in F_\xi$, $N > 0$)
@@ -62,14 +62,14 @@ assuming $\mathfrak{c}$ pairwise Rudin--Keisler incomparable selective ultrafilt
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 5:
-  - Lemma -> `Papers.arxiv_2210_08688.lema_w3`
+- `main.tex` (`arXiv:2210.08688v2`), Section 5:
+  - Lemma 5.2 -> `Papers.arxiv_2210_08688.lema_w3`
   - Theorem 5.3 -> `Papers.arxiv_2210_08688.wallace_cube_countably_compact`
 
 ## Formalization Notes
 
 - As documented in `Papers/arxiv_2210_08688/WallaceSeq.lean` (`counterexample_lemaW3_literal_H`),
-  Lemma fails as literally stated over $\mathcal{H}$, so `lema_w3` uses the
+  Lemma 5.2 fails as literally stated over $\mathcal{H}$, so `lema_w3` uses the
   repaired strong family `wallaceStronglyIndepFamily` ($\mathcal{H}^*$), which suffices for
   Theorem 5.3 via `prop_wallace_three_seq_strong`.
 -/
@@ -462,7 +462,7 @@ end LemmaW3Helpers
 
 section MainResults
 
-/-- Lemma 5.2 (`\label{LemaW3}`, over the strong monotone family $\mathcal{H}^*$): given any
+/-- Lemma 5.2 (over the strong monotone family $\mathcal{H}^*$): given any
 enumeration $(F_\xi)_{\omega \le \xi < \mathfrak{c}}$ in `wallaceStronglyIndepFamily` and any
 family $(p_\xi)_{\omega \le \xi < \mathfrak{c}}$ of pairwise Rudin--Keisler incomparable
 selective ultrafilters on $\mathbb{N}$, there exists a Hausdorff topological group topology $\tau$

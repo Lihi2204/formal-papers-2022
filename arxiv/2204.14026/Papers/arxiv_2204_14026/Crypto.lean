@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ignacio Fernandez-Hernandez, Simon Cancela,
    Rafael Terris-Gallego, Gonzalo Seco-Granados, José A. López-Salcedo, C. O'Driscoll, J.
    Winkel, A. Dalla Chiara, C. Sarto, Vincent Rijmen, Daniel Blonski, Javier de Blas,
-   "Semi-Assisted Signal Authentication Based on Galileo ACAS", arXiv:2204.14026v1,
+   "Semi-Assisted Signal Authentication Based on Galileo ACAS", arXiv:2204.14026v3,
    https://arxiv.org/abs/2204.14026. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the cryptographic operations described in Section "Cryptographic Operations"
 (Equations (1)–(7)) of *Semi-Assisted Signal Authentication Based on Galileo ACAS*
-(`arXiv:2204.14026v1`), instantiated concretely with `CslibFrontier`'s FIPS 180-4 SHA-256
+(`arXiv:2204.14026v3`), instantiated concretely with `CslibFrontier`'s FIPS 180-4 SHA-256
 (`Cslib.Crypto.SHA2.sha256`), concrete FIPS-197 AES-256 (`aes256`), big-endian byte/bit strings
 (`Cslib.Crypto.FixedBytes`, `Cslib.BitString`), and symmetric block-cipher modes of operation
 (`Cslib.Crypto.ofbEncryptBlocks`, `Cslib.Crypto.cbcEncryptBlocks`, `Cslib.Crypto.cbcDecryptBlocks`).

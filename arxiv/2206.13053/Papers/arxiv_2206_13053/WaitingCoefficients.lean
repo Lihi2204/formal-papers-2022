@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_13053.CoefficientDefs
 Two-sided composition-pair recurrences, classical $q = 1$ product evaluations, and base-case
 discrepancy witnesses for the 20 waiting-time $q$-coefficients (`coeffA`..`coeffL`) in Sections
 3.1, 3.2, 4.1.2, and 4.2.2 of Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"*
-(`arXiv:2206.13053v1`).
+(`arXiv:2206.13053v6`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ discrepancy witnesses for the 20 waiting-time $q$-coefficients (`coeffA`..`coeff
 ## Source correspondence
 
 Staged source: `q-sooner_and_laterf_combine_2022-12-03.tex`
-(`arXiv:2206.13053v1`): Section 3.1 (`\label{lemma:3.1}`–`\label{lemma:3.4}`, Remarks 1–4, lines
+(`arXiv:2206.13053v6`): Section 3.1 (`\label{lemma:3.1}`–`\label{lemma:3.4}`, Remarks 1–4, lines
 425–966), Section 3.2 (`\label{lemma:3.5}`–`\label{lemma:3.12}`, Remarks 6–13, lines 1636–2878),
 Section 4.1.2 (`\label{lemma:4.1}`–`\label{lemma:4.4}`, Remarks 16–19, lines 3886–4328), and
 Section 4.2.2 (`\label{lemma:4.5}`–`\label{lemma:4.8}`, Remarks 22–25, lines 5353–5778).
@@ -43,12 +43,12 @@ Section 4.2.2 (`\label{lemma:4.5}`–`\label{lemma:4.8}`, Remarks 22–25, lines
 
 - In `\label{lemma:3.4}` (line 889), `\label{lemma:3.11}` (line 2648), `\label{lemma:3.12}`
   (line 2792), `\label{lemma:4.3}` (line 4152), and `\label{lemma:4.4}` (line 4256) of
-  `arXiv:2206.13053v1`, the $(0, 1)$-type base case at $s = 1$ prints $1$, whereas the single pair
+  `arXiv:2206.13053v6`, the $(0, 1)$-type base case at $s = 1$ prints $1$, whereas the single pair
   $([x_1], [y_1])$ has weight $q^{y_1 x_1} = q^{x_1 y_1}$
   (`coeffD_counterexample_printed_lemma_3_4`, `coeffHBar_counterexample_printed_lemma_3_11`,
   `coeffH_counterexample_printed_lemma_3_12`, `coeffJBar_counterexample_printed_lemma_4_3`,
   `coeffJ_counterexample_printed_lemma_4_4`).
-- In Section 4.2.2 (line 5675 of `arXiv:2206.13053v1`), $L_{q, k_1, 0}(m, r, s)$ prints
+- In Section 4.2.2 (line 5675 of `arXiv:2206.13053v6`), $L_{q, k_1, 0}(m, r, s)$ prints
   $S_{m, s}^{k_1}$ instead of $S_{m, s}^{k_1 - 1}$; `coeffL_counterexample_printed_def_4_8` shows
   that $S_{m, s}^{k_1}$ yields $0 \ne 1$ at $s = k_1 = m = r = 1$, refuting `\label{lemma:4.8}`.
 -/

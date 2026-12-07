@@ -13,555 +13,82 @@ module
 
 public import Papers.arxiv_2205_07572.QuadtreeAMR
 public import Papers.arxiv_2205_07572.AdvectiveTransport
+public import Papers.arxiv_2205_07572.SwirlAMRCoarsening
 
 /-!
 # Constant-State Preservation for Swirl Active Flux on AMR Meshes (Section 4.3, Corollary 4.3)
 
 Formalization of Corollary 4.3 (`constantstateAMR-eps-converted-to.pdf`, Section 4.3, lines
-807–860 and 923–924) of Calhoun, Chudzik, and Helzel (`arXiv:2205.07572`, CC BY 4.0):
+807–860 and 923–924) of Calhoun, Chudzik, and Helzel (`arXiv:2205.07572v2`, CC BY 4.0);
+2:1 coarsening exactness and quadrant-geometry helpers are in `SwirlAMRCoarsening.lean`:
 
-1. **2:1 coarsening exactness**: `conservativeFixFlux_fdVelX/Y`, `swirlFaceFluxF/G`,
-   `conservativeFixFlux_swirlFaceFluxF/G`, `constantstateAMR_swirlFlux*`, and
-   `swirl_constantstateAMR_cell_preserved`.
-2. **Composite-mesh Corollary 4.3 (without subcycling)**: quadrant geometry
-   (`qLeftEdge`–`qCenterY`), `fdVel_discrete_div_free_quadrant`,
-   `swirl_amr_local_preserves_constant_states`, `amrSwirlFluxL/R/B/T`,
+1. **Composite-mesh Corollary 4.3 (without subcycling)**: `amrSwirlFluxL/R/B/T`,
    `amrSwirlFlux_isConservativeFixFluxes`, `amrSwirlFlux_total_mass`,
-   `swirlAMR_quadrant_preserves_constant_states`, and `N × N` patchwise Active Flux
-   preservation (`swirlAMR_preserves_constant_states`).
-3. **Subcycling counterexample & discrepancy**: `swirlAMR_twoLevel_witness`,
+   `swirlAMR_quadrant_preserves_constant_states`, `patchAMRSwirlFluxL/R/B/T`,
+   `patchAMROuterBoundaryFlux`, `patchAMRSwirlFlux_total_mass`, and `N × N` patchwise Active
+   Flux preservation (`swirlAMR_preserves_constant_states`).
+2. **Subcycling counterexample & discrepancy**: `swirlAMR_twoLevel_witness`,
    `swirlSubcycled_constant_state_discrepancy`,
    `swirlSubcycled_timeIndep_preserves_constant_states`, and
    `not_swirlSubcycled_preserves_constant_states` on `twoLevelBalancedMesh` with `swirlStream`.
 
-## Source correspondence & errata
+## Source correspondence
 
 - Source: `af_amr.tex`, Section 4.3, lines
-  807–860 and 923–924 (`constantstateAMR-eps-converted-to.pdf`). Errata: None.
+  807–860 and 923–924 (`constantstateAMR-eps-converted-to.pdf`).
+
+## Formalization Notes
+
+None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
 open NumericalAnalysis.FiniteVolume Quadrature
 
-/-! ### 1. Exactness of Staggered Velocities and Simpson Swirl Fluxes under 2:1 Coarsening -/
-
-section CoarseningExactness
-
-/-- Exactness of `fdVelX` under 2:1 vertical coarsening via `conservativeFixFlux`. -/
-theorem conservativeFixFlux_fdVelX (Ψ : ℝ → ℝ → ℝ → ℝ) {dy : ℝ} (hdy : dy ≠ 0)
-    (xFace yMid t : ℝ) :
-    conservativeFixFlux (fdVelX Ψ (dy / 2) xFace (yMid - dy / 4) t)
-        (fdVelX Ψ (dy / 2) xFace (yMid + dy / 4) t) = fdVelX Ψ dy xFace yMid t := by
-  simp only [conservativeFixFlux_def, fdVelX_def]
-  rw [show yMid - dy / 4 + (dy / 2) / 2 = yMid by ring,
-    show yMid - dy / 4 - (dy / 2) / 2 = yMid - dy / 2 by ring,
-    show yMid + dy / 4 + (dy / 2) / 2 = yMid + dy / 2 by ring,
-    show yMid + dy / 4 - (dy / 2) / 2 = yMid by ring]; field_simp [hdy]; ring
-
-/-- Exactness of `fdVelY` under 2:1 horizontal coarsening via `conservativeFixFlux`. -/
-theorem conservativeFixFlux_fdVelY (Ψ : ℝ → ℝ → ℝ → ℝ) {dx : ℝ} (hdx : dx ≠ 0)
-    (xMid yFace t : ℝ) :
-    conservativeFixFlux (fdVelY Ψ (dx / 2) (xMid - dx / 4) yFace t)
-        (fdVelY Ψ (dx / 2) (xMid + dx / 4) yFace t) = fdVelY Ψ dx xMid yFace t := by
-  simp only [conservativeFixFlux_def, fdVelY_def]
-  rw [show xMid - dx / 4 + (dx / 2) / 2 = xMid by ring,
-    show xMid - dx / 4 - (dx / 2) / 2 = xMid - dx / 2 by ring,
-    show xMid + dx / 4 + (dx / 2) / 2 = xMid + dx / 2 by ring,
-    show xMid + dx / 4 - (dx / 2) / 2 = xMid by ring]; field_simp [hdx]; ring
-
-/-- Space-time Simpson horizontal flux across `{xFace} × [yMid - dy / 2, yMid + dy / 2]`. -/
-noncomputable def swirlFaceFluxF (a : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (t0 dt xFace yMid dy : ℝ) : ℝ :=
-  let yM := yMid - dy / 2; let yP := yMid + dy / 2
-  (1 / 6 : ℝ) *
-    ((1 / 6 : ℝ) * a xFace yMid t0 * (q0 xFace yM + 4 * q0 xFace yMid + q0 xFace yP) +
-      (4 / 6 : ℝ) * a xFace yMid (t0 + dt / 2) *
-        (qHalf xFace yM + 4 * qHalf xFace yMid + qHalf xFace yP) +
-      (1 / 6 : ℝ) * a xFace yMid (t0 + dt) * (q1 xFace yM + 4 * q1 xFace yMid + q1 xFace yP))
-
-/-- Space-time Simpson vertical flux across `[xMid - dx / 2, xMid + dx / 2] × {yFace}`. -/
-noncomputable def swirlFaceFluxG (b : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (t0 dt xMid yFace dx : ℝ) : ℝ :=
-  let xM := xMid - dx / 2; let xP := xMid + dx / 2
-  (1 / 6 : ℝ) *
-    ((1 / 6 : ℝ) * b xMid yFace t0 * (q0 xM yFace + 4 * q0 xMid yFace + q0 xP yFace) +
-      (4 / 6 : ℝ) * b xMid yFace (t0 + dt / 2) *
-        (qHalf xM yFace + 4 * qHalf xMid yFace + qHalf xP yFace) +
-      (1 / 6 : ℝ) * b xMid yFace (t0 + dt) * (q1 xM yFace + 4 * q1 xMid yFace + q1 xP yFace))
-
-theorem swirlFaceFluxF_def (a : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (t0 dt xFace yMid dy : ℝ) :
-    let yM := yMid - dy / 2; let yP := yMid + dy / 2
-    swirlFaceFluxF a q0 qHalf q1 t0 dt xFace yMid dy = (1 / 6 : ℝ) *
-      ((1 / 6 : ℝ) * a xFace yMid t0 * (q0 xFace yM + 4 * q0 xFace yMid + q0 xFace yP) +
-        (4 / 6 : ℝ) * a xFace yMid (t0 + dt / 2) *
-          (qHalf xFace yM + 4 * qHalf xFace yMid + qHalf xFace yP) +
-        (1 / 6 : ℝ) * a xFace yMid (t0 + dt) * (q1 xFace yM + 4 * q1 xFace yMid + q1 xFace yP)) :=
-  rfl
-theorem swirlFaceFluxG_def (b : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (t0 dt xMid yFace dx : ℝ) :
-    let xM := xMid - dx / 2; let xP := xMid + dx / 2
-    swirlFaceFluxG b q0 qHalf q1 t0 dt xMid yFace dx = (1 / 6 : ℝ) *
-      ((1 / 6 : ℝ) * b xMid yFace t0 * (q0 xM yFace + 4 * q0 xMid yFace + q0 xP yFace) +
-        (4 / 6 : ℝ) * b xMid yFace (t0 + dt / 2) *
-          (qHalf xM yFace + 4 * qHalf xMid yFace + qHalf xP yFace) +
-        (1 / 6 : ℝ) * b xMid yFace (t0 + dt) * (q1 xM yFace + 4 * q1 xMid yFace + q1 xP yFace)) :=
-  rfl
-theorem swirlFaceFluxF_const (a : ℝ → ℝ → ℝ → ℝ) (C t0 dt xFace yMid dy : ℝ) :
-    swirlFaceFluxF a (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) t0 dt xFace yMid dy =
-      (C / 6) * (a xFace yMid t0 + 4 * a xFace yMid (t0 + dt / 2) + a xFace yMid (t0 + dt)) := by
-  rw [swirlFaceFluxF_def]; ring
-theorem swirlFaceFluxG_const (b : ℝ → ℝ → ℝ → ℝ) (C t0 dt xMid yFace dx : ℝ) :
-    swirlFaceFluxG b (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) t0 dt xMid yFace dx =
-      (C / 6) * (b xMid yFace t0 + 4 * b xMid yFace (t0 + dt / 2) + b xMid yFace (t0 + dt)) := by
-  rw [swirlFaceFluxG_def]; ring
-theorem swirlFaceFluxF_eq_iterated_simpsonAvg (a q : ℝ → ℝ → ℝ → ℝ) (t0 dt xFace yMid dy : ℝ) :
-    swirlFaceFluxF a (fun x y ↦ q x y t0) (fun x y ↦ q x y (t0 + dt / 2))
-        (fun x y ↦ q x y (t0 + dt)) t0 dt xFace yMid dy =
-      simpsonAvg (fun t ↦ a xFace yMid t *
-        simpsonAvg (fun y ↦ q xFace y t) (yMid - dy / 2) (yMid + dy / 2)) t0 (t0 + dt) := by
-  rw [swirlFaceFluxF_def, simpsonAvg_def]
-  simp only [simpsonAvg_def, show (yMid - dy / 2 + (yMid + dy / 2)) / 2 = yMid by ring,
-    show (t0 + (t0 + dt)) / 2 = t0 + dt / 2 by ring]; ring
-theorem swirlFaceFluxG_eq_iterated_simpsonAvg (b q : ℝ → ℝ → ℝ → ℝ) (t0 dt xMid yFace dx : ℝ) :
-    swirlFaceFluxG b (fun x y ↦ q x y t0) (fun x y ↦ q x y (t0 + dt / 2))
-        (fun x y ↦ q x y (t0 + dt)) t0 dt xMid yFace dx =
-      simpsonAvg (fun t ↦ b xMid yFace t *
-        simpsonAvg (fun x ↦ q x yFace t) (xMid - dx / 2) (xMid + dx / 2)) t0 (t0 + dt) := by
-  rw [swirlFaceFluxG_def, simpsonAvg_def]
-  simp only [simpsonAvg_def, show (xMid - dx / 2 + (xMid + dx / 2)) / 2 = xMid by ring,
-    show (t0 + (t0 + dt)) / 2 = t0 + dt / 2 by ring]; ring
-theorem swirlFluxF_eq_swirlFaceFluxF (a : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (t0 dt dx dy : ℝ) (i j : ℤ) : swirlFluxF a q0 qHalf q1 t0 dt dx dy i j =
-      swirlFaceFluxF a q0 qHalf q1 t0 dt (cellRightEdge dx i) (cellCenter dy j) dy := by
-  rw [swirlFluxF_def, swirlFaceFluxF_def,
-    show cellCenter dy j - dy / 2 = cellLeftEdge dy j by
-      rw [cellCenter_def, cellLeftEdge_def]; ring,
-    show cellCenter dy j + dy / 2 = cellRightEdge dy j by
-      rw [cellCenter_def, cellRightEdge_def]; ring]
-theorem swirlFluxF_pred_eq_swirlFaceFluxF (a : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (t0 dt dx dy : ℝ) (i j : ℤ) : swirlFluxF a q0 qHalf q1 t0 dt dx dy (i - 1) j =
-      swirlFaceFluxF a q0 qHalf q1 t0 dt (cellLeftEdge dx i) (cellCenter dy j) dy := by
-  rw [swirlFluxF_eq_swirlFaceFluxF, cellRightEdge_eq_succ_cellLeftEdge, sub_add_cancel]
-theorem swirlFluxG_eq_swirlFaceFluxG (b : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (t0 dt dx dy : ℝ) (i j : ℤ) : swirlFluxG b q0 qHalf q1 t0 dt dx dy i j =
-      swirlFaceFluxG b q0 qHalf q1 t0 dt (cellCenter dx i) (cellRightEdge dy j) dx := by
-  rw [swirlFluxG_def, swirlFaceFluxG_def,
-    show cellCenter dx i - dx / 2 = cellLeftEdge dx i by
-      rw [cellCenter_def, cellLeftEdge_def]; ring,
-    show cellCenter dx i + dx / 2 = cellRightEdge dx i by
-      rw [cellCenter_def, cellRightEdge_def]; ring]
-theorem swirlFluxG_pred_eq_swirlFaceFluxG (b : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (t0 dt dx dy : ℝ) (i j : ℤ) : swirlFluxG b q0 qHalf q1 t0 dt dx dy i (j - 1) =
-      swirlFaceFluxG b q0 qHalf q1 t0 dt (cellCenter dx i) (cellLeftEdge dy j) dx := by
-  rw [swirlFluxG_eq_swirlFaceFluxG, cellRightEdge_eq_succ_cellLeftEdge, sub_add_cancel]
-
-/-- Lifting `conservativeFixFlux_fdVelX` to `swirlFaceFluxF` on constant state `C`. -/
-theorem conservativeFixFlux_swirlFaceFluxF (Ψ : ℝ → ℝ → ℝ → ℝ) {dy : ℝ} (hdy : dy ≠ 0)
-    (C t0 dt xFace yMid : ℝ) : conservativeFixFlux
-      (swirlFaceFluxF (fdVelX Ψ (dy / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt xFace (yMid - dy / 4) (dy / 2))
-      (swirlFaceFluxF (fdVelX Ψ (dy / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt xFace (yMid + dy / 4) (dy / 2)) =
-      swirlFaceFluxF (fdVelX Ψ dy) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt xFace yMid dy := by
-  simp only [swirlFaceFluxF_const]
-  have h0 := conservativeFixFlux_fdVelX Ψ hdy xFace yMid t0
-  have hh := conservativeFixFlux_fdVelX Ψ hdy xFace yMid (t0 + dt / 2)
-  have h1 := conservativeFixFlux_fdVelX Ψ hdy xFace yMid (t0 + dt)
-  simp only [conservativeFixFlux_def] at h0 hh h1 ⊢; linear_combination (C / 6) * (h0 + 4 * hh + h1)
-
-/-- Lifting `conservativeFixFlux_fdVelY` to `swirlFaceFluxG` on constant state `C`. -/
-theorem conservativeFixFlux_swirlFaceFluxG (Ψ : ℝ → ℝ → ℝ → ℝ) {dx : ℝ} (hdx : dx ≠ 0)
-    (C t0 dt xMid yFace : ℝ) : conservativeFixFlux
-      (swirlFaceFluxG (fdVelY Ψ (dx / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt (xMid - dx / 4) yFace (dx / 2))
-      (swirlFaceFluxG (fdVelY Ψ (dx / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt (xMid + dx / 4) yFace (dx / 2)) =
-      swirlFaceFluxG (fdVelY Ψ dx) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt xMid yFace dx := by
-  simp only [swirlFaceFluxG_const]
-  have h0 := conservativeFixFlux_fdVelY Ψ hdx xMid yFace t0
-  have hh := conservativeFixFlux_fdVelY Ψ hdx xMid yFace (t0 + dt / 2)
-  have h1 := conservativeFixFlux_fdVelY Ψ hdx xMid yFace (t0 + dt)
-  simp only [conservativeFixFlux_def] at h0 hh h1 ⊢; linear_combination (C / 6) * (h0 + 4 * hh + h1)
-
-/-- Coarse-left / two-fine-right configuration at `(x_{i+1/2}, y_j)`. -/
-theorem constantstateAMR_swirlFluxF_right (Ψ : ℝ → ℝ → ℝ → ℝ) {dy : ℝ} (hdy : dy ≠ 0)
-    (C t0 dt dx : ℝ) (i j : ℤ) : let qC : ℝ → ℝ → ℝ := fun _ _ ↦ C
-    conservativeFixFlux
-        (swirlFaceFluxF (fdVelX Ψ (dy / 2)) qC qC qC t0 dt
-          (cellRightEdge dx i) (cellCenter dy j - dy / 4) (dy / 2))
-        (swirlFaceFluxF (fdVelX Ψ (dy / 2)) qC qC qC t0 dt
-          (cellRightEdge dx i) (cellCenter dy j + dy / 4) (dy / 2)) =
-      swirlFluxF (fdVelX Ψ dy) qC qC qC t0 dt dx dy i j := by
-  intro qC; rw [swirlFluxF_eq_swirlFaceFluxF]
-  exact conservativeFixFlux_swirlFaceFluxF Ψ hdy C _ _ _ _
-
-/-- Two-fine-left / coarse-right configuration at `(x_{i-1/2}, y_j)`. -/
-theorem constantstateAMR_swirlFluxF_left (Ψ : ℝ → ℝ → ℝ → ℝ) {dy : ℝ} (hdy : dy ≠ 0)
-    (C t0 dt dx : ℝ) (i j : ℤ) : let qC : ℝ → ℝ → ℝ := fun _ _ ↦ C
-    conservativeFixFlux
-        (swirlFaceFluxF (fdVelX Ψ (dy / 2)) qC qC qC t0 dt
-          (cellLeftEdge dx i) (cellCenter dy j - dy / 4) (dy / 2))
-        (swirlFaceFluxF (fdVelX Ψ (dy / 2)) qC qC qC t0 dt
-          (cellLeftEdge dx i) (cellCenter dy j + dy / 4) (dy / 2)) =
-      swirlFluxF (fdVelX Ψ dy) qC qC qC t0 dt dx dy (i - 1) j := by
-  intro qC; rw [swirlFluxF_pred_eq_swirlFaceFluxF]
-  exact conservativeFixFlux_swirlFaceFluxF Ψ hdy C _ _ _ _
-
-/-- Coarse-bottom / two-fine-top configuration at `(x_i, y_{j+1/2})`. -/
-theorem constantstateAMR_swirlFluxG_top (Ψ : ℝ → ℝ → ℝ → ℝ) {dx : ℝ} (hdx : dx ≠ 0)
-    (C t0 dt dy : ℝ) (i j : ℤ) : let qC : ℝ → ℝ → ℝ := fun _ _ ↦ C
-    conservativeFixFlux
-        (swirlFaceFluxG (fdVelY Ψ (dx / 2)) qC qC qC t0 dt
-          (cellCenter dx i - dx / 4) (cellRightEdge dy j) (dx / 2))
-        (swirlFaceFluxG (fdVelY Ψ (dx / 2)) qC qC qC t0 dt
-          (cellCenter dx i + dx / 4) (cellRightEdge dy j) (dx / 2)) =
-      swirlFluxG (fdVelY Ψ dx) qC qC qC t0 dt dx dy i j := by
-  intro qC; rw [swirlFluxG_eq_swirlFaceFluxG]
-  exact conservativeFixFlux_swirlFaceFluxG Ψ hdx C _ _ _ _
-
-/-- Two-fine-bottom / coarse-top configuration at `(x_i, y_{j-1/2})`. -/
-theorem constantstateAMR_swirlFluxG_bottom (Ψ : ℝ → ℝ → ℝ → ℝ) {dx : ℝ} (hdx : dx ≠ 0)
-    (C t0 dt dy : ℝ) (i j : ℤ) : let qC : ℝ → ℝ → ℝ := fun _ _ ↦ C
-    conservativeFixFlux
-        (swirlFaceFluxG (fdVelY Ψ (dx / 2)) qC qC qC t0 dt
-          (cellCenter dx i - dx / 4) (cellLeftEdge dy j) (dx / 2))
-        (swirlFaceFluxG (fdVelY Ψ (dx / 2)) qC qC qC t0 dt
-          (cellCenter dx i + dx / 4) (cellLeftEdge dy j) (dx / 2)) =
-      swirlFluxG (fdVelY Ψ dx) qC qC qC t0 dt dx dy i (j - 1) := by
-  intro qC; rw [swirlFluxG_pred_eq_swirlFaceFluxG]
-  exact conservativeFixFlux_swirlFaceFluxG Ψ hdx C _ _ _ _
-
-/-- Single-cell constant-state preservation on `(i, j)` when each face independently uses either
-the regular coarse swirl flux or the 2:1 Berger–Colella conservative fix without subcycling. -/
-theorem swirl_constantstateAMR_cell_preserved (Ψ : ℝ → ℝ → ℝ → ℝ) {dx dy : ℝ}
-    (hdx : dx ≠ 0) (hdy : dy ≠ 0) (C t0 dt : ℝ) (i j : ℤ) (fL fR gB gT : ℝ)
-    (hfL : fL = swirlFluxF (fdVelX Ψ dy) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt dx dy (i - 1) j ∨
-      fL = conservativeFixFlux
-        (swirlFaceFluxF (fdVelX Ψ (dy / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-          t0 dt (cellLeftEdge dx i) (cellCenter dy j - dy / 4) (dy / 2))
-        (swirlFaceFluxF (fdVelX Ψ (dy / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-          t0 dt (cellLeftEdge dx i) (cellCenter dy j + dy / 4) (dy / 2)))
-    (hfR : fR = swirlFluxF (fdVelX Ψ dy) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt dx dy i j ∨
-      fR = conservativeFixFlux
-        (swirlFaceFluxF (fdVelX Ψ (dy / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-          t0 dt (cellRightEdge dx i) (cellCenter dy j - dy / 4) (dy / 2))
-        (swirlFaceFluxF (fdVelX Ψ (dy / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-          t0 dt (cellRightEdge dx i) (cellCenter dy j + dy / 4) (dy / 2)))
-    (hgB : gB = swirlFluxG (fdVelY Ψ dx) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt dx dy i (j - 1) ∨
-      gB = conservativeFixFlux
-        (swirlFaceFluxG (fdVelY Ψ (dx / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-          t0 dt (cellCenter dx i - dx / 4) (cellLeftEdge dy j) (dx / 2))
-        (swirlFaceFluxG (fdVelY Ψ (dx / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-          t0 dt (cellCenter dx i + dx / 4) (cellLeftEdge dy j) (dx / 2)))
-    (hgT : gT = swirlFluxG (fdVelY Ψ dx) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-        t0 dt dx dy i j ∨
-      gT = conservativeFixFlux
-        (swirlFaceFluxG (fdVelY Ψ (dx / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-          t0 dt (cellCenter dx i - dx / 4) (cellRightEdge dy j) (dx / 2))
-        (swirlFaceFluxG (fdVelY Ψ (dx / 2)) (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C)
-          t0 dt (cellCenter dx i + dx / 4) (cellRightEdge dy j) (dx / 2))) :
-    subcycleCellUpdate 1 dt dx dy C (fun _ ↦ fL) (fun _ ↦ fR) (fun _ ↦ gB) (fun _ ↦ gT) = C := by
-  rw [hfL.elim id fun h ↦ h ▸ constantstateAMR_swirlFluxF_left Ψ hdy C t0 dt dx i j,
-    hfR.elim id fun h ↦ h ▸ constantstateAMR_swirlFluxF_right Ψ hdy C t0 dt dx i j,
-    hgB.elim id fun h ↦ h ▸ constantstateAMR_swirlFluxG_bottom Ψ hdx C t0 dt dy i j,
-    hgT.elim id fun h ↦ h ▸ constantstateAMR_swirlFluxG_top Ψ hdx C t0 dt dy i j,
-    subcycleCellUpdate_one]
-  simpa [fvUpdate2D_def] using swirl_preserves_constant_states Ψ hdx hdy C t0 dt i j
-
-end CoarseningExactness
-
-/-! ### 2. Quadrant-Level Swirl AMR Geometry and Constant-State Preservation -/
+/-! ### 1. Quadrant-Level Constructive AMR Swirl Fluxes and Constant-State Preservation -/
 
 section QuadrantSwirlAMR
 
-/-- Left physical $x$-coordinate `q.ix * quadrantWidth L q` of quadrant `q`. -/
-noncomputable def qLeftEdge (L : ℝ) (q : Quadrant) : ℝ := (q.ix : ℝ) * quadrantWidth L q
-/-- Right physical $x$-coordinate `(q.ix + 1) * quadrantWidth L q` of quadrant `q`. -/
-noncomputable def qRightEdge (L : ℝ) (q : Quadrant) : ℝ := ((q.ix : ℝ) + 1) * quadrantWidth L q
-/-- Bottom physical $y$-coordinate `q.iy * quadrantWidth L q` of quadrant `q`. -/
-noncomputable def qBottomEdge (L : ℝ) (q : Quadrant) : ℝ := (q.iy : ℝ) * quadrantWidth L q
-/-- Top physical $y$-coordinate `(q.iy + 1) * quadrantWidth L q` of quadrant `q`. -/
-noncomputable def qTopEdge (L : ℝ) (q : Quadrant) : ℝ := ((q.iy : ℝ) + 1) * quadrantWidth L q
-/-- Physical $x$-center `(q.ix + 1 / 2) * quadrantWidth L q` of quadrant `q`. -/
-noncomputable def qCenterX (L : ℝ) (q : Quadrant) : ℝ := ((q.ix : ℝ) + 1 / 2) * quadrantWidth L q
-/-- Physical $y$-center `(q.iy + 1 / 2) * quadrantWidth L q` of quadrant `q`. -/
-noncomputable def qCenterY (L : ℝ) (q : Quadrant) : ℝ := ((q.iy : ℝ) + 1 / 2) * quadrantWidth L q
-
-theorem qLeftEdge_def (L : ℝ) (q : Quadrant) :
-    qLeftEdge L q = (q.ix : ℝ) * quadrantWidth L q := rfl
-theorem qRightEdge_def (L : ℝ) (q : Quadrant) :
-    qRightEdge L q = ((q.ix : ℝ) + 1) * quadrantWidth L q := rfl
-theorem qBottomEdge_def (L : ℝ) (q : Quadrant) :
-    qBottomEdge L q = (q.iy : ℝ) * quadrantWidth L q := rfl
-theorem qTopEdge_def (L : ℝ) (q : Quadrant) :
-    qTopEdge L q = ((q.iy : ℝ) + 1) * quadrantWidth L q := rfl
-theorem qCenterX_def (L : ℝ) (q : Quadrant) :
-    qCenterX L q = ((q.ix : ℝ) + 1 / 2) * quadrantWidth L q := rfl
-theorem qCenterY_def (L : ℝ) (q : Quadrant) :
-    qCenterY L q = ((q.iy : ℝ) + 1 / 2) * quadrantWidth L q := rfl
-
-@[simp, grind =] theorem qRightEdge_sub_qLeftEdge (L : ℝ) (q : Quadrant) :
-    qRightEdge L q - qLeftEdge L q = quadrantWidth L q := by
-  rw [qRightEdge_def, qLeftEdge_def]; ring
-@[simp, grind =] theorem qTopEdge_sub_qBottomEdge (L : ℝ) (q : Quadrant) :
-    qTopEdge L q - qBottomEdge L q = quadrantWidth L q := by
-  rw [qTopEdge_def, qBottomEdge_def]; ring
-
-theorem qCenterX_sub_half_width (L : ℝ) (q : Quadrant) :
-    qCenterX L q - quadrantWidth L q / 2 = qLeftEdge L q := by
-  rw [qCenterX_def, qLeftEdge_def]; ring
-theorem qCenterX_add_half_width (L : ℝ) (q : Quadrant) :
-    qCenterX L q + quadrantWidth L q / 2 = qRightEdge L q := by
-  rw [qCenterX_def, qRightEdge_def]; ring
-theorem qCenterY_sub_half_width (L : ℝ) (q : Quadrant) :
-    qCenterY L q - quadrantWidth L q / 2 = qBottomEdge L q := by
-  rw [qCenterY_def, qBottomEdge_def]; ring
-theorem qCenterY_add_half_width (L : ℝ) (q : Quadrant) :
-    qCenterY L q + quadrantWidth L q / 2 = qTopEdge L q := by rw [qCenterY_def, qTopEdge_def]; ring
-
-theorem mem_quadrantRect_iff_edges (L : ℝ) (q : Quadrant) (p : ℝ × ℝ) :
-    p ∈ quadrantRect L q ↔
-      qLeftEdge L q ≤ p.1 ∧ p.1 ≤ qRightEdge L q ∧
-        qBottomEdge L q ≤ p.2 ∧ p.2 ≤ qTopEdge L q := mem_quadrantRect_iff L q p
-
-private lemma quadrantWidth_ne_zero' {L : ℝ} (hL : L ≠ 0) (q : Quadrant) :
-    quadrantWidth L q ≠ 0 := by
-  rw [quadrantWidth_def]; exact div_ne_zero hL (pow_ne_zero _ two_ne_zero)
-private lemma quadrantWidth_succ_mk (L : ℝ) (q : Quadrant) (ix' iy' : ℤ) :
-    quadrantWidth L ⟨q.level + 1, ix', iy'⟩ = quadrantWidth L q / 2 := by
-  simp only [quadrantWidth_def, pow_succ]; ring
-private lemma qLeftEdge_rightFine (L : ℝ) (q : Quadrant) (dy : ℤ) :
-    qLeftEdge L ⟨q.level + 1, 2 * (q.ix + 1), dy⟩ = qRightEdge L q := by
-  rw [qLeftEdge_def, qRightEdge_def, quadrantWidth_succ_mk]; push_cast; ring
-private lemma qCenterY_fineBot (L : ℝ) (q : Quadrant) (dx : ℤ) :
-    qCenterY L ⟨q.level + 1, dx, 2 * q.iy⟩ = qCenterY L q - quadrantWidth L q / 4 := by
-  rw [qCenterY_def, qCenterY_def, quadrantWidth_succ_mk]; push_cast; ring
-private lemma qCenterY_fineTop (L : ℝ) (q : Quadrant) (dx : ℤ) :
-    qCenterY L ⟨q.level + 1, dx, 2 * q.iy + 1⟩ = qCenterY L q + quadrantWidth L q / 4 := by
-  rw [qCenterY_def, qCenterY_def, quadrantWidth_succ_mk]; push_cast; ring
-private lemma qRightEdge_leftFine (L : ℝ) (q : Quadrant) (dy : ℤ) :
-    qRightEdge L ⟨q.level + 1, 2 * q.ix - 1, dy⟩ = qLeftEdge L q := by
-  rw [qRightEdge_def, qLeftEdge_def, quadrantWidth_succ_mk]; push_cast; ring
-private lemma qBottomEdge_topFine (L : ℝ) (q : Quadrant) (dx : ℤ) :
-    qBottomEdge L ⟨q.level + 1, dx, 2 * (q.iy + 1)⟩ = qTopEdge L q := by
-  rw [qBottomEdge_def, qTopEdge_def, quadrantWidth_succ_mk]; push_cast; ring
-private lemma qCenterX_fineLeft (L : ℝ) (q : Quadrant) (dy : ℤ) :
-    qCenterX L ⟨q.level + 1, 2 * q.ix, dy⟩ = qCenterX L q - quadrantWidth L q / 4 := by
-  rw [qCenterX_def, qCenterX_def, quadrantWidth_succ_mk]; push_cast; ring
-private lemma qCenterX_fineRight (L : ℝ) (q : Quadrant) (dy : ℤ) :
-    qCenterX L ⟨q.level + 1, 2 * q.ix + 1, dy⟩ = qCenterX L q + quadrantWidth L q / 4 := by
-  rw [qCenterX_def, qCenterX_def, quadrantWidth_succ_mk]; push_cast; ring
-private lemma qTopEdge_bottomFine (L : ℝ) (q : Quadrant) (dx : ℤ) :
-    qTopEdge L ⟨q.level + 1, dx, 2 * q.iy - 1⟩ = qBottomEdge L q := by
-  rw [qTopEdge_def, qBottomEdge_def, quadrantWidth_succ_mk]; push_cast; ring
-
-/-- Exact discrete divergence cancellation for `fdVelX` and `fdVelY` on any quadrant `q`. -/
-theorem fdVel_discrete_div_free_quadrant (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0)
-    (q : Quadrant) (t : ℝ) :
-    let w := quadrantWidth L q
-    (fdVelX Ψ w (qRightEdge L q) (qCenterY L q) t -
-        fdVelX Ψ w (qLeftEdge L q) (qCenterY L q) t) / w +
-      (fdVelY Ψ w (qCenterX L q) (qTopEdge L q) t -
-        fdVelY Ψ w (qCenterX L q) (qBottomEdge L q) t) / w = 0 := by
-  intro w; have hw : w ≠ 0 := quadrantWidth_ne_zero' hL q
-  simp only [fdVelX_def, fdVelY_def]
-  rw [qCenterY_add_half_width, qCenterY_sub_half_width, qCenterX_add_half_width,
-    qCenterX_sub_half_width]; field_simp [hw]; ring
-
-/-- Native swirl Active Flux left-face flux of quadrant `q`. -/
-noncomputable def qSwirlFluxL (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (L t0 dt : ℝ) (q : Quadrant) : ℝ :=
-  let w := quadrantWidth L q
-  swirlFaceFluxF (fdVelX Ψ w) q0 qHalf q1 t0 dt (qLeftEdge L q) (qCenterY L q) w
-/-- Native swirl Active Flux right-face flux of quadrant `q`. -/
-noncomputable def qSwirlFluxR (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (L t0 dt : ℝ) (q : Quadrant) : ℝ :=
-  let w := quadrantWidth L q
-  swirlFaceFluxF (fdVelX Ψ w) q0 qHalf q1 t0 dt (qRightEdge L q) (qCenterY L q) w
-/-- Native swirl Active Flux bottom-face flux of quadrant `q`. -/
-noncomputable def qSwirlFluxB (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (L t0 dt : ℝ) (q : Quadrant) : ℝ :=
-  let w := quadrantWidth L q
-  swirlFaceFluxG (fdVelY Ψ w) q0 qHalf q1 t0 dt (qCenterX L q) (qBottomEdge L q) w
-/-- Native swirl Active Flux top-face flux of quadrant `q`. -/
-noncomputable def qSwirlFluxT (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
-    (L t0 dt : ℝ) (q : Quadrant) : ℝ :=
-  let w := quadrantWidth L q
-  swirlFaceFluxG (fdVelY Ψ w) q0 qHalf q1 t0 dt (qCenterX L q) (qTopEdge L q) w
-
-theorem qSwirlFluxL_const (Ψ : ℝ → ℝ → ℝ → ℝ) (C L t0 dt : ℝ) (q : Quadrant) :
-    let w := quadrantWidth L q
-    qSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q = (C / 6) *
-      (fdVelX Ψ w (qLeftEdge L q) (qCenterY L q) t0 + 4 * fdVelX Ψ w (qLeftEdge L q)
-        (qCenterY L q) (t0 + dt / 2) + fdVelX Ψ w (qLeftEdge L q) (qCenterY L q) (t0 + dt)) := by
-  rw [qSwirlFluxL, swirlFaceFluxF_const]
-theorem qSwirlFluxR_const (Ψ : ℝ → ℝ → ℝ → ℝ) (C L t0 dt : ℝ) (q : Quadrant) :
-    let w := quadrantWidth L q
-    qSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q = (C / 6) *
-      (fdVelX Ψ w (qRightEdge L q) (qCenterY L q) t0 + 4 * fdVelX Ψ w (qRightEdge L q)
-        (qCenterY L q) (t0 + dt / 2) + fdVelX Ψ w (qRightEdge L q) (qCenterY L q) (t0 + dt)) := by
-  rw [qSwirlFluxR, swirlFaceFluxF_const]
-theorem qSwirlFluxB_const (Ψ : ℝ → ℝ → ℝ → ℝ) (C L t0 dt : ℝ) (q : Quadrant) :
-    let w := quadrantWidth L q
-    qSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q = (C / 6) *
-      (fdVelY Ψ w (qCenterX L q) (qBottomEdge L q) t0 + 4 * fdVelY Ψ w (qCenterX L q)
-        (qBottomEdge L q) (t0 + dt / 2) +
-        fdVelY Ψ w (qCenterX L q) (qBottomEdge L q) (t0 + dt)) := by
-  rw [qSwirlFluxB, swirlFaceFluxG_const]
-theorem qSwirlFluxT_const (Ψ : ℝ → ℝ → ℝ → ℝ) (C L t0 dt : ℝ) (q : Quadrant) :
-    let w := quadrantWidth L q
-    qSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q = (C / 6) *
-      (fdVelY Ψ w (qCenterX L q) (qTopEdge L q) t0 + 4 * fdVelY Ψ w (qCenterX L q)
-        (qTopEdge L q) (t0 + dt / 2) + fdVelY Ψ w (qCenterX L q) (qTopEdge L q) (t0 + dt)) := by
-  rw [qSwirlFluxT, swirlFaceFluxG_const]
-
-/-- Single-step constant-state preservation on any quadrant `q` using native swirl fluxes without
-subcycling. -/
-theorem swirl_quadrant_preserves_constant_states (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0)
-    (C t0 dt : ℝ) (q : Quadrant) :
-    let w := quadrantWidth L q; let qC : ℝ → ℝ → ℝ := fun _ _ ↦ C
-    subcycleCellUpdate 1 dt w w C
-        (fun _ ↦ qSwirlFluxL Ψ qC qC qC L t0 dt q) (fun _ ↦ qSwirlFluxR Ψ qC qC qC L t0 dt q)
-        (fun _ ↦ qSwirlFluxB Ψ qC qC qC L t0 dt q) (fun _ ↦ qSwirlFluxT Ψ qC qC qC L t0 dt q) =
-      C := by
-  intro w qC
-  rw [subcycleCellUpdate_one, qSwirlFluxL_const, qSwirlFluxR_const, qSwirlFluxB_const,
-    qSwirlFluxT_const]
-  have h0 := fdVel_discrete_div_free_quadrant Ψ hL q t0
-  have hh := fdVel_discrete_div_free_quadrant Ψ hL q (t0 + dt / 2)
-  have h1 := fdVel_discrete_div_free_quadrant Ψ hL q (t0 + dt)
-  dsimp only at h0 hh h1; linear_combination -(C * dt / 6) * (h0 + 4 * hh + h1)
-
-private lemma qSwirlFlux_cf_L (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) (C t0 dt : ℝ)
-    (q : Quadrant) : conservativeFixFlux
-      (qSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-        ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩)
-      (qSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-        ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩) =
-      qSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q := by
-  dsimp only [qSwirlFluxR, qSwirlFluxL]
-  rw [quadrantWidth_succ_mk, quadrantWidth_succ_mk, qRightEdge_leftFine,
-    qRightEdge_leftFine, qCenterY_fineBot, qCenterY_fineTop]
-  exact conservativeFixFlux_swirlFaceFluxF Ψ (quadrantWidth_ne_zero' hL q) C t0 dt _ _
-
-private lemma qSwirlFlux_cf_R (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) (C t0 dt : ℝ)
-    (q : Quadrant) : conservativeFixFlux
-      (qSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-        ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩)
-      (qSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-        ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩) =
-      qSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q := by
-  dsimp only [qSwirlFluxL, qSwirlFluxR]
-  rw [quadrantWidth_succ_mk, quadrantWidth_succ_mk, qLeftEdge_rightFine,
-    qLeftEdge_rightFine, qCenterY_fineBot, qCenterY_fineTop]
-  exact conservativeFixFlux_swirlFaceFluxF Ψ (quadrantWidth_ne_zero' hL q) C t0 dt _ _
-
-private lemma qSwirlFlux_cf_B (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) (C t0 dt : ℝ)
-    (q : Quadrant) : conservativeFixFlux
-      (qSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-        ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩)
-      (qSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-        ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩) =
-      qSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q := by
-  dsimp only [qSwirlFluxT, qSwirlFluxB]
-  rw [quadrantWidth_succ_mk, quadrantWidth_succ_mk, qTopEdge_bottomFine,
-    qTopEdge_bottomFine, qCenterX_fineLeft, qCenterX_fineRight]
-  exact conservativeFixFlux_swirlFaceFluxG Ψ (quadrantWidth_ne_zero' hL q) C t0 dt _ _
-
-private lemma qSwirlFlux_cf_T (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) (C t0 dt : ℝ)
-    (q : Quadrant) : conservativeFixFlux
-      (qSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-        ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩)
-      (qSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-        ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩) =
-      qSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q := by
-  dsimp only [qSwirlFluxB, qSwirlFluxT]
-  rw [quadrantWidth_succ_mk, quadrantWidth_succ_mk, qBottomEdge_topFine,
-    qBottomEdge_topFine, qCenterX_fineLeft, qCenterX_fineRight]
-  exact conservativeFixFlux_swirlFaceFluxG Ψ (quadrantWidth_ne_zero' hL q) C t0 dt _ _
-
-/-- Local constant-state preservation on any quadrant `q` when each face independently uses
-either its native swirl flux or the Berger–Colella conservative fix (`conservativeFixFlux`) of
-the two adjacent half-width fine swirl fluxes without subcycling. -/
-theorem swirl_amr_local_preserves_constant_states (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0)
-    (C t0 dt : ℝ) (q : Quadrant) (fL fR gB gT : ℝ)
-    (hfL : fL = qSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q ∨
-      fL = conservativeFixFlux
-        (qSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-          ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩)
-        (qSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-          ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩))
-    (hfR : fR = qSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q ∨
-      fR = conservativeFixFlux
-        (qSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-          ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩)
-        (qSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-          ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩))
-    (hgB : gB = qSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q ∨
-      gB = conservativeFixFlux
-        (qSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-          ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩)
-        (qSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-          ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩))
-    (hgT : gT = qSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q ∨
-      gT = conservativeFixFlux
-        (qSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-          ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩)
-        (qSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt
-          ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩)) :
-    let w := quadrantWidth L q
-    subcycleCellUpdate 1 dt w w C (fun _ ↦ fL) (fun _ ↦ fR) (fun _ ↦ gB) (fun _ ↦ gT) = C := by
-  rw [hfL.elim id (·.trans (qSwirlFlux_cf_L Ψ hL C t0 dt q)),
-    hfR.elim id (·.trans (qSwirlFlux_cf_R Ψ hL C t0 dt q)),
-    hgB.elim id (·.trans (qSwirlFlux_cf_B Ψ hL C t0 dt q)),
-    hgT.elim id (·.trans (qSwirlFlux_cf_T Ψ hL C t0 dt q))]
-  exact swirl_quadrant_preserves_constant_states Ψ hL C t0 dt q
 
 /-- Constructive left-face AMR swirl flux on `cells` using `conservativeFixFlux`. -/
-noncomputable def amrSwirlFluxL (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
+noncomputable def amrSwirlFluxL (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
     (L t0 dt : ℝ) (cells : Finset Quadrant) (q : Quadrant) : ℝ :=
   let qLB : Quadrant := ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩
   let qLT : Quadrant := ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩
   if qLB ∈ cells ∧ qLT ∈ cells then
-    conservativeFixFlux (qSwirlFluxR Ψ q0 qHalf q1 L t0 dt qLB)
-      (qSwirlFluxR Ψ q0 qHalf q1 L t0 dt qLT)
-  else qSwirlFluxL Ψ q0 qHalf q1 L t0 dt q
+    conservativeFixFlux (qSwirlFluxR Ψ (q0 qLB) (qHalf qLB) (q1 qLB) L t0 dt qLB)
+      (qSwirlFluxR Ψ (q0 qLT) (qHalf qLT) (q1 qLT) L t0 dt qLT)
+  else qSwirlFluxL Ψ (q0 q) (qHalf q) (q1 q) L t0 dt q
 /-- Constructive right-face AMR swirl flux on `cells` using `conservativeFixFlux`. -/
-noncomputable def amrSwirlFluxR (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
+noncomputable def amrSwirlFluxR (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
     (L t0 dt : ℝ) (cells : Finset Quadrant) (q : Quadrant) : ℝ :=
   let qRB : Quadrant := ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩
   let qRT : Quadrant := ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩
   if qRB ∈ cells ∧ qRT ∈ cells then
-    conservativeFixFlux (qSwirlFluxL Ψ q0 qHalf q1 L t0 dt qRB)
-      (qSwirlFluxL Ψ q0 qHalf q1 L t0 dt qRT)
-  else qSwirlFluxR Ψ q0 qHalf q1 L t0 dt q
+    conservativeFixFlux (qSwirlFluxL Ψ (q0 qRB) (qHalf qRB) (q1 qRB) L t0 dt qRB)
+      (qSwirlFluxL Ψ (q0 qRT) (qHalf qRT) (q1 qRT) L t0 dt qRT)
+  else qSwirlFluxR Ψ (q0 q) (qHalf q) (q1 q) L t0 dt q
 /-- Constructive bottom-face AMR swirl flux on `cells` using `conservativeFixFlux`. -/
-noncomputable def amrSwirlFluxB (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
+noncomputable def amrSwirlFluxB (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
     (L t0 dt : ℝ) (cells : Finset Quadrant) (q : Quadrant) : ℝ :=
   let qBL : Quadrant := ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩
   let qBR : Quadrant := ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩
   if qBL ∈ cells ∧ qBR ∈ cells then
-    conservativeFixFlux (qSwirlFluxT Ψ q0 qHalf q1 L t0 dt qBL)
-      (qSwirlFluxT Ψ q0 qHalf q1 L t0 dt qBR)
-  else qSwirlFluxB Ψ q0 qHalf q1 L t0 dt q
+    conservativeFixFlux (qSwirlFluxT Ψ (q0 qBL) (qHalf qBL) (q1 qBL) L t0 dt qBL)
+      (qSwirlFluxT Ψ (q0 qBR) (qHalf qBR) (q1 qBR) L t0 dt qBR)
+  else qSwirlFluxB Ψ (q0 q) (qHalf q) (q1 q) L t0 dt q
 /-- Constructive top-face AMR swirl flux on `cells` using `conservativeFixFlux`. -/
-noncomputable def amrSwirlFluxT (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
+noncomputable def amrSwirlFluxT (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
     (L t0 dt : ℝ) (cells : Finset Quadrant) (q : Quadrant) : ℝ :=
   let qTL : Quadrant := ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩
   let qTR : Quadrant := ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩
   if qTL ∈ cells ∧ qTR ∈ cells then
-    conservativeFixFlux (qSwirlFluxB Ψ q0 qHalf q1 L t0 dt qTL)
-      (qSwirlFluxB Ψ q0 qHalf q1 L t0 dt qTR)
-  else qSwirlFluxT Ψ q0 qHalf q1 L t0 dt q
+    conservativeFixFlux (qSwirlFluxB Ψ (q0 qTL) (qHalf qTL) (q1 qTL) L t0 dt qTL)
+      (qSwirlFluxB Ψ (q0 qTR) (qHalf qTR) (q1 qTR) L t0 dt qTR)
+  else qSwirlFluxT Ψ (q0 q) (qHalf q) (q1 q) L t0 dt q
 
 private lemma child_not_mem {L : ℝ} (hL : 0 < L) {root q : Quadrant} {cells : Finset Quadrant}
     (hpart : IsQuadtreePartition L root cells) (hq : q ∈ cells) (ox oy : Fin 2)
@@ -598,26 +125,34 @@ private lemma child2_not_mem {L : ℝ} (hL : 0 < L) {root q : Quadrant} {cells :
 
 private lemma amrSwirlFluxL_eq_native {Ψ q0 qHalf q1 L t0 dt cells q}
     (h : (⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩ : Quadrant) ∉ cells) :
-    amrSwirlFluxL Ψ q0 qHalf q1 L t0 dt cells q = qSwirlFluxL Ψ q0 qHalf q1 L t0 dt q := by
+    amrSwirlFluxL Ψ q0 qHalf q1 L t0 dt cells q =
+      qSwirlFluxL Ψ (q0 q) (qHalf q) (q1 q) L t0 dt q := by
   dsimp only [amrSwirlFluxL]; split_ifs with hc <;> [exact absurd hc.1 h; rfl]
 private lemma amrSwirlFluxR_eq_native {Ψ q0 qHalf q1 L t0 dt cells q}
     (h : (⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩ : Quadrant) ∉ cells) :
-    amrSwirlFluxR Ψ q0 qHalf q1 L t0 dt cells q = qSwirlFluxR Ψ q0 qHalf q1 L t0 dt q := by
+    amrSwirlFluxR Ψ q0 qHalf q1 L t0 dt cells q =
+      qSwirlFluxR Ψ (q0 q) (qHalf q) (q1 q) L t0 dt q := by
   dsimp only [amrSwirlFluxR]; split_ifs with hc <;> [exact absurd hc.1 h; rfl]
 private lemma amrSwirlFluxB_eq_native {Ψ q0 qHalf q1 L t0 dt cells q}
     (h : (⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩ : Quadrant) ∉ cells) :
-    amrSwirlFluxB Ψ q0 qHalf q1 L t0 dt cells q = qSwirlFluxB Ψ q0 qHalf q1 L t0 dt q := by
+    amrSwirlFluxB Ψ q0 qHalf q1 L t0 dt cells q =
+      qSwirlFluxB Ψ (q0 q) (qHalf q) (q1 q) L t0 dt q := by
   dsimp only [amrSwirlFluxB]; split_ifs with hc <;> [exact absurd hc.1 h; rfl]
 private lemma amrSwirlFluxT_eq_native {Ψ q0 qHalf q1 L t0 dt cells q}
     (h : (⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩ : Quadrant) ∉ cells) :
-    amrSwirlFluxT Ψ q0 qHalf q1 L t0 dt cells q = qSwirlFluxT Ψ q0 qHalf q1 L t0 dt q := by
+    amrSwirlFluxT Ψ q0 qHalf q1 L t0 dt cells q =
+      qSwirlFluxT Ψ (q0 q) (qHalf q) (q1 q) L t0 dt q := by
   dsimp only [amrSwirlFluxT]; split_ifs with hc <;> [exact absurd hc.1 h; rfl]
 
 /-- On any quadtree partition `IsQuadtreePartition L root cells` (`0 < L`), the constructive AMR
-swirl fluxes satisfy `IsConservativeFixFluxes cells` for arbitrary `Ψ`, `q0`, `qHalf`, `q1`. -/
+swirl fluxes satisfy `IsConservativeFixFluxes cells` whenever `q0, qHalf, q1` depend on `q` only
+through `q.level`. -/
 theorem amrSwirlFlux_isConservativeFixFluxes {L : ℝ} (hL : 0 < L) {root : Quadrant}
     {cells : Finset Quadrant} (hpart : IsQuadtreePartition L root cells)
-    (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ) (t0 dt : ℝ) :
+    (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
+    (hq0 : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → q0 q₁ = q0 q₂)
+    (hqHalf : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → qHalf q₁ = qHalf q₂)
+    (hq1 : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → q1 q₁ = q1 q₂) (t0 dt : ℝ) :
     IsConservativeFixFluxes cells
       (amrSwirlFluxL Ψ q0 qHalf q1 L t0 dt cells) (amrSwirlFluxR Ψ q0 qHalf q1 L t0 dt cells)
       (amrSwirlFluxB Ψ q0 qHalf q1 L t0 dt cells) (amrSwirlFluxT Ψ q0 qHalf q1 L t0 dt cells) := by
@@ -627,8 +162,10 @@ theorem amrSwirlFlux_isConservativeFixFluxes {L : ℝ} (hL : 0 < L) {root : Quad
       child_not_mem hL hpart hR 0 0 rfl (by simp) (by simp)
     have h2 : (⟨q.level + 1, 2 * (q.ix + 1) - 1, 2 * q.iy⟩ : Quadrant) ∉ cells :=
       child_not_mem hL hpart hq 1 0 rfl (by simp; ring) (by simp)
-    rw [amrSwirlFluxR_eq_native h1, amrSwirlFluxL_eq_native h2]
-    dsimp only [qSwirlFluxR, qSwirlFluxL]
+    rw [amrSwirlFluxR_eq_native h1, amrSwirlFluxL_eq_native h2,
+      hq0 ⟨q.level, q.ix + 1, q.iy⟩ q rfl, hqHalf ⟨q.level, q.ix + 1, q.iy⟩ q rfl,
+      hq1 ⟨q.level, q.ix + 1, q.iy⟩ q rfl]
+    rw [qSwirlFluxR_def, qSwirlFluxL_def]
     rw [show quadrantWidth L ⟨q.level, q.ix + 1, q.iy⟩ = quadrantWidth L q from rfl,
       show qLeftEdge L ⟨q.level, q.ix + 1, q.iy⟩ = qRightEdge L q by
         simp [qLeftEdge_def, qRightEdge_def, quadrantWidth_def],
@@ -647,8 +184,10 @@ theorem amrSwirlFlux_isConservativeFixFluxes {L : ℝ} (hL : 0 < L) {root : Quad
       child_not_mem hL hpart hT 0 0 rfl (by simp) (by simp)
     have h2 : (⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1) - 1⟩ : Quadrant) ∉ cells :=
       child_not_mem hL hpart hq 0 1 rfl (by simp) (by simp; ring)
-    rw [amrSwirlFluxT_eq_native h1, amrSwirlFluxB_eq_native h2]
-    dsimp only [qSwirlFluxT, qSwirlFluxB]
+    rw [amrSwirlFluxT_eq_native h1, amrSwirlFluxB_eq_native h2,
+      hq0 ⟨q.level, q.ix, q.iy + 1⟩ q rfl, hqHalf ⟨q.level, q.ix, q.iy + 1⟩ q rfl,
+      hq1 ⟨q.level, q.ix, q.iy + 1⟩ q rfl]
+    rw [qSwirlFluxT_def, qSwirlFluxB_def]
     rw [show quadrantWidth L ⟨q.level, q.ix, q.iy + 1⟩ = quadrantWidth L q from rfl,
       show qBottomEdge L ⟨q.level, q.ix, q.iy + 1⟩ = qTopEdge L q by
         simp [qBottomEdge_def, qTopEdge_def, quadrantWidth_def],
@@ -668,7 +207,10 @@ quadtree partition without subcycling. -/
 theorem amrSwirlFlux_total_mass {L dt : ℝ} (hL : 0 < L) {root : Quadrant}
     {cells : Finset Quadrant} (hpart : IsQuadtreePartition L root cells)
     (hbal : IsWellBalanced cells) (Ψ : ℝ → ℝ → ℝ → ℝ) (Q : Quadrant → ℝ)
-    (q0 qHalf q1 : ℝ → ℝ → ℝ) (t0 : ℝ) :
+    (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
+    (hq0 : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → q0 q₁ = q0 q₂)
+    (hqHalf : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → qHalf q₁ = qHalf q₂)
+    (hq1 : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → q1 q₁ = q1 q₂) (t0 : ℝ) :
     let fL := amrSwirlFluxL Ψ q0 qHalf q1 L t0 dt cells
     let fR := amrSwirlFluxR Ψ q0 qHalf q1 L t0 dt cells
     let gB := amrSwirlFluxB Ψ q0 qHalf q1 L t0 dt cells
@@ -679,26 +221,26 @@ theorem amrSwirlFlux_total_mass {L dt : ℝ} (hL : 0 < L) {root : Quadrant}
       (∑ q ∈ cells, quadrantArea L q * Q q) -
         dt * amrOuterBoundaryFlux L root cells fL fR gB gT :=
   amr_conservative_fix_total_mass hL hpart hbal Q
-    (amrSwirlFlux_isConservativeFixFluxes hL hpart Ψ q0 qHalf q1 t0 dt)
+    (amrSwirlFlux_isConservativeFixFluxes hL hpart Ψ q0 qHalf q1 hq0 hqHalf hq1 t0 dt)
 
 theorem amrSwirlFluxL_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) (C t0 dt : ℝ)
     (cells : Finset Quadrant) (q : Quadrant) :
-    amrSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt cells q =
+    amrSwirlFluxL Ψ (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) L t0 dt cells q =
       qSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q := by
   dsimp only [amrSwirlFluxL]; split_ifs <;> [exact qSwirlFlux_cf_L Ψ hL C t0 dt q; rfl]
 theorem amrSwirlFluxR_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) (C t0 dt : ℝ)
     (cells : Finset Quadrant) (q : Quadrant) :
-    amrSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt cells q =
+    amrSwirlFluxR Ψ (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) L t0 dt cells q =
       qSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q := by
   dsimp only [amrSwirlFluxR]; split_ifs <;> [exact qSwirlFlux_cf_R Ψ hL C t0 dt q; rfl]
 theorem amrSwirlFluxB_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) (C t0 dt : ℝ)
     (cells : Finset Quadrant) (q : Quadrant) :
-    amrSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt cells q =
+    amrSwirlFluxB Ψ (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) L t0 dt cells q =
       qSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q := by
   dsimp only [amrSwirlFluxB]; split_ifs <;> [exact qSwirlFlux_cf_B Ψ hL C t0 dt q; rfl]
 theorem amrSwirlFluxT_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) (C t0 dt : ℝ)
     (cells : Finset Quadrant) (q : Quadrant) :
-    amrSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt cells q =
+    amrSwirlFluxT Ψ (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) L t0 dt cells q =
       qSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt q := by
   dsimp only [amrSwirlFluxT]; split_ifs <;> [exact qSwirlFlux_cf_T Ψ hL C t0 dt q; rfl]
 
@@ -716,10 +258,10 @@ theorem swirlAMR_quadrant_preserves_constant_states {L : ℝ} (hL : 0 < L) {root
       (fdVelX Ψ (quadrantWidth L q)) (fdVelY Ψ (quadrantWidth L q)) nSteps t0 (dt / 2) x y
     let q1 : Quadrant → ℝ → ℝ → ℝ := fun q x y ↦ swirlPointVal qN
       (fdVelX Ψ (quadrantWidth L q)) (fdVelY Ψ (quadrantWidth L q)) nSteps t0 dt x y
-    let fL := amrSwirlFluxL Ψ qN qN qN L t0 dt cells
-    let fR := amrSwirlFluxR Ψ qN qN qN L t0 dt cells
-    let gB := amrSwirlFluxB Ψ qN qN qN L t0 dt cells
-    let gT := amrSwirlFluxT Ψ qN qN qN L t0 dt cells
+    let fL := amrSwirlFluxL Ψ q0 qHalf q1 L t0 dt cells
+    let fR := amrSwirlFluxR Ψ q0 qHalf q1 L t0 dt cells
+    let gB := amrSwirlFluxB Ψ q0 qHalf q1 L t0 dt cells
+    let gT := amrSwirlFluxT Ψ q0 qHalf q1 L t0 dt cells
     let QNext : Quadrant → ℝ := fun q ↦ subcycleCellUpdate 1 dt (quadrantWidth L q)
       (quadrantWidth L q) C (fun _ ↦ fL q) (fun _ ↦ fR q) (fun _ ↦ gB q) (fun _ ↦ gT q)
     IsConservativeFixFluxes cells fL fR gB gT ∧
@@ -728,12 +270,23 @@ theorem swirlAMR_quadrant_preserves_constant_states {L : ℝ} (hL : 0 < L) {root
           dt * amrOuterBoundaryFlux L root cells fL fR gB gT) ∧
       (∀ q ∈ cells, QNext q = C ∧ (∀ x y, q0 q x y = C ∧ qHalf q x y = C ∧ q1 q x y = C)) := by
   intro qN q0 qHalf q1 fL fR gB gT QNext
-  refine ⟨amrSwirlFlux_isConservativeFixFluxes hL hpart Ψ qN qN qN t0 dt,
-    amrSwirlFlux_total_mass hL hpart hbal Ψ (fun _ ↦ C) qN qN qN t0, fun q _ ↦ ⟨?_, fun x y ↦
-      ⟨swirlPointVal_const C _ _ nSteps t0 0 x y, swirlPointVal_const C _ _ nSteps t0 (dt / 2) x y,
-        swirlPointVal_const C _ _ nSteps t0 dt x y⟩⟩⟩
-  dsimp only [QNext, fL, fR, gB, gT, qN]
-  rw [amrSwirlFluxL_const_eq Ψ hL.ne', amrSwirlFluxR_const_eq Ψ hL.ne',
+  have hq0_eq : q0 = fun _ _ _ ↦ C := by
+    ext q x y; exact swirlPointVal_const C _ _ nSteps t0 0 x y
+  have hqHalf_eq : qHalf = fun _ _ _ ↦ C := by
+    ext q x y; exact swirlPointVal_const C _ _ nSteps t0 (dt / 2) x y
+  have hq1_eq : q1 = fun _ _ _ ↦ C := by
+    ext q x y; exact swirlPointVal_const C _ _ nSteps t0 dt x y
+  refine ⟨amrSwirlFlux_isConservativeFixFluxes hL hpart Ψ q0 qHalf q1
+      (fun _ _ _ ↦ by rw [hq0_eq]) (fun _ _ _ ↦ by rw [hqHalf_eq])
+      (fun _ _ _ ↦ by rw [hq1_eq]) t0 dt,
+    amrSwirlFlux_total_mass hL hpart hbal Ψ (fun _ ↦ C) q0 qHalf q1
+      (fun _ _ _ ↦ by rw [hq0_eq]) (fun _ _ _ ↦ by rw [hqHalf_eq])
+      (fun _ _ _ ↦ by rw [hq1_eq]) t0, fun q _ ↦ ⟨?_, fun x y ↦
+      ⟨congrFun (congrFun (congrFun hq0_eq q) x) y,
+        congrFun (congrFun (congrFun hqHalf_eq q) x) y,
+        congrFun (congrFun (congrFun hq1_eq q) x) y⟩⟩⟩
+  dsimp only [QNext, fL, fR, gB, gT]
+  rw [hq0_eq, hqHalf_eq, hq1_eq, amrSwirlFluxL_const_eq Ψ hL.ne', amrSwirlFluxR_const_eq Ψ hL.ne',
     amrSwirlFluxB_const_eq Ψ hL.ne', amrSwirlFluxT_const_eq Ψ hL.ne']
   exact swirl_quadrant_preserves_constant_states Ψ hL.ne' C t0 dt q
 
@@ -748,7 +301,7 @@ def constCellDofs (C : ℝ) : CellDofs where
   qMM := C; qPM := C; qMP := C; qPP := C
   qZM := C; qPZ := C; qZP := C; qMZ := C; qBar := C
 
-theorem constCellDofs_def (C : ℝ) : constCellDofs C = ⟨C, C, C, C, C, C, C, C, C⟩ := rfl
+theorem constCellDofs_def (C : ℝ) : constCellDofs C = ⟨C, C, C, C, C, C, C, C, C⟩ := by rfl
 
 /-- The biquadratic polynomial reconstructed from `constCellDofs C` equals `C` everywhere. -/
 theorem evalBiquadratic_reconstruct_constCellDofs (C ξ η : ℝ) :
@@ -765,7 +318,7 @@ theorem evalBiquadratic_reconstruct_constCellDofs (C ξ η : ℝ) :
 noncomputable def patchStep (L : ℝ) (N : ℕ) (q : Quadrant) : ℝ := quadrantWidth L q / (N : ℝ)
 
 theorem patchStep_def (L : ℝ) (N : ℕ) (q : Quadrant) :
-    patchStep L N q = quadrantWidth L q / (N : ℝ) := rfl
+    patchStep L N q = quadrantWidth L q / (N : ℝ) := by rfl
 theorem patchStep_pos {L : ℝ} (hL : 0 < L) {N : ℕ} (hN : 0 < N) (q : Quadrant) :
     0 < patchStep L N q := div_pos (quadrantWidth_pos hL q) (Nat.cast_pos.mpr hN)
 theorem patchStep_ne_zero {L : ℝ} (hL : L ≠ 0) {N : ℕ} (hN : N ≠ 0) (q : Quadrant) :
@@ -801,16 +354,16 @@ noncomputable def patchCellRect (L : ℝ) (N : ℕ) (q : Quadrant) (ci cj : Fin 
 
 theorem patchCellCenterX_sub_half_step (L : ℝ) (N : ℕ) (q : Quadrant) (ci : Fin N) :
     patchCellCenterX L N q ci - patchStep L N q / 2 = patchCellLeftEdge L N q ci := by
-  rw [patchCellCenterX, patchCellLeftEdge]; ring
+  cases q; dsimp only [patchCellCenterX, patchCellLeftEdge]; ring
 theorem patchCellCenterX_add_half_step (L : ℝ) (N : ℕ) (q : Quadrant) (ci : Fin N) :
     patchCellCenterX L N q ci + patchStep L N q / 2 = patchCellRightEdge L N q ci := by
-  rw [patchCellCenterX, patchCellRightEdge]; ring
+  cases q; dsimp only [patchCellCenterX, patchCellRightEdge]; ring
 theorem patchCellCenterY_sub_half_step (L : ℝ) (N : ℕ) (q : Quadrant) (cj : Fin N) :
     patchCellCenterY L N q cj - patchStep L N q / 2 = patchCellBottomEdge L N q cj := by
-  rw [patchCellCenterY, patchCellBottomEdge]; ring
+  cases q; dsimp only [patchCellCenterY, patchCellBottomEdge]; ring
 theorem patchCellCenterY_add_half_step (L : ℝ) (N : ℕ) (q : Quadrant) (cj : Fin N) :
     patchCellCenterY L N q cj + patchStep L N q / 2 = patchCellTopEdge L N q cj := by
-  rw [patchCellCenterY, patchCellTopEdge]; ring
+  cases q; dsimp only [patchCellCenterY, patchCellTopEdge]; ring
 
 private lemma patchCellRightEdge_last (L : ℝ) {N : ℕ} (hN : N ≠ 0) (q : Quadrant) (ci : Fin N)
     (hci : ci.val + 1 = N) : patchCellRightEdge L N q ci = qRightEdge L q := by
@@ -860,7 +413,7 @@ def fineEdgeCell (q0 q1 : Quadrant) (N m : ℕ) (hm : m < 2 * N) : Quadrant × F
   if hlt : m < N then (q0, ⟨m, hlt⟩) else (q1, ⟨m - N, by omega⟩)
 
 /-- Left-face patchwise AMR swirl flux on `(q, ci, cj)` with Berger–Colella conservative fix. -/
-noncomputable def patchAMRSwirlFluxL (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
+noncomputable def patchAMRSwirlFluxL (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
     (L : ℝ) {N : ℕ} (hN : 0 < N) (t0 dt : ℝ) (cells : Finset Quadrant)
     (q : Quadrant) (ci cj : Fin N) : ℝ :=
   let qLB : Quadrant := ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩
@@ -869,11 +422,13 @@ noncomputable def patchAMRSwirlFluxL (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHal
     let pB := fineEdgeCell qLB qLT N (2 * cj.val) (by omega)
     let pT := fineEdgeCell qLB qLT N (2 * cj.val + 1) (by omega)
     conservativeFixFlux
-      (patchSwirlFluxR Ψ q0 qHalf q1 L t0 dt N pB.1 ⟨N - 1, Nat.sub_lt hN one_pos⟩ pB.2)
-      (patchSwirlFluxR Ψ q0 qHalf q1 L t0 dt N pT.1 ⟨N - 1, Nat.sub_lt hN one_pos⟩ pT.2)
-  else patchSwirlFluxL Ψ q0 qHalf q1 L t0 dt N q ci cj
+      (patchSwirlFluxR Ψ (q0 pB.1) (qHalf pB.1) (q1 pB.1) L t0 dt N pB.1
+        ⟨N - 1, Nat.sub_lt hN one_pos⟩ pB.2)
+      (patchSwirlFluxR Ψ (q0 pT.1) (qHalf pT.1) (q1 pT.1) L t0 dt N pT.1
+        ⟨N - 1, Nat.sub_lt hN one_pos⟩ pT.2)
+  else patchSwirlFluxL Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ci cj
 /-- Right-face patchwise AMR swirl flux on `(q, ci, cj)` with Berger–Colella conservative fix. -/
-noncomputable def patchAMRSwirlFluxR (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
+noncomputable def patchAMRSwirlFluxR (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
     (L : ℝ) {N : ℕ} (hN : 0 < N) (t0 dt : ℝ) (cells : Finset Quadrant)
     (q : Quadrant) (ci cj : Fin N) : ℝ :=
   let qRB : Quadrant := ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩
@@ -881,11 +436,12 @@ noncomputable def patchAMRSwirlFluxR (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHal
   if ci.val + 1 = N ∧ qRB ∈ cells ∧ qRT ∈ cells then
     let pB := fineEdgeCell qRB qRT N (2 * cj.val) (by omega)
     let pT := fineEdgeCell qRB qRT N (2 * cj.val + 1) (by omega)
-    conservativeFixFlux (patchSwirlFluxL Ψ q0 qHalf q1 L t0 dt N pB.1 ⟨0, hN⟩ pB.2)
-      (patchSwirlFluxL Ψ q0 qHalf q1 L t0 dt N pT.1 ⟨0, hN⟩ pT.2)
-  else patchSwirlFluxR Ψ q0 qHalf q1 L t0 dt N q ci cj
+    conservativeFixFlux
+      (patchSwirlFluxL Ψ (q0 pB.1) (qHalf pB.1) (q1 pB.1) L t0 dt N pB.1 ⟨0, hN⟩ pB.2)
+      (patchSwirlFluxL Ψ (q0 pT.1) (qHalf pT.1) (q1 pT.1) L t0 dt N pT.1 ⟨0, hN⟩ pT.2)
+  else patchSwirlFluxR Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ci cj
 /-- Bottom-face patchwise AMR swirl flux on `(q, ci, cj)` with Berger–Colella conservative fix. -/
-noncomputable def patchAMRSwirlFluxB (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
+noncomputable def patchAMRSwirlFluxB (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
     (L : ℝ) {N : ℕ} (hN : 0 < N) (t0 dt : ℝ) (cells : Finset Quadrant)
     (q : Quadrant) (ci cj : Fin N) : ℝ :=
   let qBL : Quadrant := ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩
@@ -894,11 +450,13 @@ noncomputable def patchAMRSwirlFluxB (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHal
     let pL := fineEdgeCell qBL qBR N (2 * ci.val) (by omega)
     let pR := fineEdgeCell qBL qBR N (2 * ci.val + 1) (by omega)
     conservativeFixFlux
-      (patchSwirlFluxT Ψ q0 qHalf q1 L t0 dt N pL.1 pL.2 ⟨N - 1, Nat.sub_lt hN one_pos⟩)
-      (patchSwirlFluxT Ψ q0 qHalf q1 L t0 dt N pR.1 pR.2 ⟨N - 1, Nat.sub_lt hN one_pos⟩)
-  else patchSwirlFluxB Ψ q0 qHalf q1 L t0 dt N q ci cj
+      (patchSwirlFluxT Ψ (q0 pL.1) (qHalf pL.1) (q1 pL.1) L t0 dt N pL.1 pL.2
+        ⟨N - 1, Nat.sub_lt hN one_pos⟩)
+      (patchSwirlFluxT Ψ (q0 pR.1) (qHalf pR.1) (q1 pR.1) L t0 dt N pR.1 pR.2
+        ⟨N - 1, Nat.sub_lt hN one_pos⟩)
+  else patchSwirlFluxB Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ci cj
 /-- Top-face patchwise AMR swirl flux on `(q, ci, cj)` with Berger–Colella conservative fix. -/
-noncomputable def patchAMRSwirlFluxT (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
+noncomputable def patchAMRSwirlFluxT (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
     (L : ℝ) {N : ℕ} (hN : 0 < N) (t0 dt : ℝ) (cells : Finset Quadrant)
     (q : Quadrant) (ci cj : Fin N) : ℝ :=
   let qTL : Quadrant := ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩
@@ -906,9 +464,10 @@ noncomputable def patchAMRSwirlFluxT (Ψ : ℝ → ℝ → ℝ → ℝ) (q0 qHal
   if cj.val + 1 = N ∧ qTL ∈ cells ∧ qTR ∈ cells then
     let pL := fineEdgeCell qTL qTR N (2 * ci.val) (by omega)
     let pR := fineEdgeCell qTL qTR N (2 * ci.val + 1) (by omega)
-    conservativeFixFlux (patchSwirlFluxB Ψ q0 qHalf q1 L t0 dt N pL.1 pL.2 ⟨0, hN⟩)
-      (patchSwirlFluxB Ψ q0 qHalf q1 L t0 dt N pR.1 pR.2 ⟨0, hN⟩)
-  else patchSwirlFluxT Ψ q0 qHalf q1 L t0 dt N q ci cj
+    conservativeFixFlux
+      (patchSwirlFluxB Ψ (q0 pL.1) (qHalf pL.1) (q1 pL.1) L t0 dt N pL.1 pL.2 ⟨0, hN⟩)
+      (patchSwirlFluxB Ψ (q0 pR.1) (qHalf pR.1) (q1 pR.1) L t0 dt N pR.1 pR.2 ⟨0, hN⟩)
+  else patchSwirlFluxT Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ci cj
 
 private lemma patch_fine_offset (b w : ℝ) {N : ℕ} (hN : N ≠ 0) (m : ℕ) (hle : N ≤ m) :
     (b + w / 2) + (((m - N : ℕ) : ℝ) + 1 / 2) * (w / (N : ℝ) / 2) =
@@ -1010,7 +569,8 @@ private lemma patch_horiz_cf_const (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} 
 
 theorem patchAMRSwirlFluxL_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) {N : ℕ}
     (hN : 0 < N) (C t0 dt : ℝ) (cells : Finset Quadrant) (q : Quadrant) (ci cj : Fin N) :
-    patchAMRSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L hN t0 dt cells q ci cj =
+    patchAMRSwirlFluxL Ψ (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) L hN t0 dt cells q ci
+        cj =
       patchSwirlFluxL Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt N q ci cj := by
   dsimp only [patchAMRSwirlFluxL]; split_ifs with hc
   · dsimp only [patchSwirlFluxR, patchSwirlFluxL]
@@ -1022,7 +582,8 @@ theorem patchAMRSwirlFluxL_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ}
 
 theorem patchAMRSwirlFluxR_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) {N : ℕ}
     (hN : 0 < N) (C t0 dt : ℝ) (cells : Finset Quadrant) (q : Quadrant) (ci cj : Fin N) :
-    patchAMRSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L hN t0 dt cells q ci cj =
+    patchAMRSwirlFluxR Ψ (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) L hN t0 dt cells q ci
+        cj =
       patchSwirlFluxR Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt N q ci cj := by
   dsimp only [patchAMRSwirlFluxR]; split_ifs with hc
   · dsimp only [patchSwirlFluxL, patchSwirlFluxR]; rw [patchCellRightEdge_last L hN.ne' q ci hc.1]
@@ -1033,7 +594,8 @@ theorem patchAMRSwirlFluxR_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ}
 
 theorem patchAMRSwirlFluxB_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) {N : ℕ}
     (hN : 0 < N) (C t0 dt : ℝ) (cells : Finset Quadrant) (q : Quadrant) (ci cj : Fin N) :
-    patchAMRSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L hN t0 dt cells q ci cj =
+    patchAMRSwirlFluxB Ψ (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) L hN t0 dt cells q ci
+        cj =
       patchSwirlFluxB Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt N q ci cj := by
   dsimp only [patchAMRSwirlFluxB]; split_ifs with hc
   · dsimp only [patchSwirlFluxT, patchSwirlFluxB]
@@ -1045,7 +607,8 @@ theorem patchAMRSwirlFluxB_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ}
 
 theorem patchAMRSwirlFluxT_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ} (hL : L ≠ 0) {N : ℕ}
     (hN : 0 < N) (C t0 dt : ℝ) (cells : Finset Quadrant) (q : Quadrant) (ci cj : Fin N) :
-    patchAMRSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L hN t0 dt cells q ci cj =
+    patchAMRSwirlFluxT Ψ (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) (fun _ _ _ ↦ C) L hN t0 dt cells q ci
+        cj =
       patchSwirlFluxT Ψ (fun _ _ ↦ C) (fun _ _ ↦ C) (fun _ _ ↦ C) L t0 dt N q ci cj := by
   dsimp only [patchAMRSwirlFluxT]; split_ifs with hc
   · dsimp only [patchSwirlFluxB, patchSwirlFluxT]; rw [patchCellTopEdge_last L hN.ne' q cj hc.1]
@@ -1053,6 +616,439 @@ theorem patchAMRSwirlFluxT_const_eq (Ψ : ℝ → ℝ → ℝ → ℝ) {L : ℝ}
       (fun q' ↦ patchCellBottomEdge L N q' ⟨0, hN⟩) fun _ ↦ by
         simp [patchCellBottomEdge, qBottomEdge_topFine]
   · rfl
+
+/-- Net outward boundary flux over the perimeter of `root` summed over all outer-boundary
+patch cells of an `N × N` composite AMR mesh. -/
+noncomputable def patchAMROuterBoundaryFlux (L : ℝ) (root : Quadrant) (cells : Finset Quadrant)
+    {N : ℕ} (hN : 0 < N) (fL fR gB gT : Quadrant → Fin N → Fin N → ℝ) : ℝ :=
+  (∑ q ∈ cells with isRightBoundary root q, ∑ cj : Fin N,
+      patchStep L N q * fR q ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj) -
+    (∑ q ∈ cells with isLeftBoundary root q, ∑ cj : Fin N,
+      patchStep L N q * fL q ⟨0, hN⟩ cj) +
+    ((∑ q ∈ cells with isTopBoundary root q, ∑ ci : Fin N,
+        patchStep L N q * gT q ci ⟨N - 1, Nat.sub_lt hN one_pos⟩) -
+      (∑ q ∈ cells with isBottomBoundary root q, ∑ ci : Fin N,
+        patchStep L N q * gB q ci ⟨0, hN⟩))
+
+private lemma fin_sum_telescope : ∀ {N : ℕ} (hN : 0 < N) (A B : Fin N → ℝ),
+    (∀ k : ℕ, (hk : k + 1 < N) → A ⟨k, by omega⟩ = B ⟨k + 1, hk⟩) →
+    ∑ i : Fin N, (A i - B i) = A ⟨N - 1, Nat.sub_lt hN one_pos⟩ - B ⟨0, hN⟩
+  | 0, hN, _, _, _ => absurd hN (Nat.lt_irrefl 0)
+  | 1, _, A, B, _ => by simp
+  | n + 2, _, A, B, h => by
+    rw [Fin.sum_univ_castSucc, fin_sum_telescope (Nat.succ_pos n) (fun i ↦ A i.castSucc)
+      (fun i ↦ B i.castSucc) (fun k hk ↦ h k (by omega))]
+    have heq := h n (by omega); dsimp [Fin.castSucc, Fin.last] at heq ⊢; linarith
+
+private lemma sum_range_even_odd (N : ℕ) (F : ℕ → ℝ) :
+    ∑ c ∈ Finset.range N, (F (2 * c) + F (2 * c + 1)) = ∑ m ∈ Finset.range (2 * N), F m := by
+  induction N with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih, show 2 * (n + 1) = 2 * n + 1 + 1 by omega,
+      Finset.sum_range_succ, Finset.sum_range_succ]; ring
+
+private lemma sum_fineEdgeCell (q0 q1 : Quadrant) (N : ℕ) (g : Quadrant → Fin N → ℝ) :
+    ∑ c : Fin N,
+      ((let p := fineEdgeCell q0 q1 N (2 * c.val) (by omega); g p.1 p.2) +
+        (let p := fineEdgeCell q0 q1 N (2 * c.val + 1) (by omega); g p.1 p.2)) =
+      (∑ k : Fin N, g q0 k) + (∑ k : Fin N, g q1 k) := by
+  let F : ℕ → ℝ := fun m ↦
+    if h1 : m < N then g q0 ⟨m, h1⟩ else if h2 : m < 2 * N then g q1 ⟨m - N, by omega⟩ else 0
+  have hval : ∀ m (hm : m < 2 * N),
+      (let p := fineEdgeCell q0 q1 N m hm; g p.1 p.2) = F m := fun m hm ↦ by
+    dsimp only [fineEdgeCell, F]; split_ifs <;> rfl
+  have hsum : ∑ c : Fin N,
+      ((let p := fineEdgeCell q0 q1 N (2 * c.val) (by omega); g p.1 p.2) +
+        (let p := fineEdgeCell q0 q1 N (2 * c.val + 1) (by omega); g p.1 p.2)) =
+      ∑ c ∈ Finset.range N, (F (2 * c) + F (2 * c + 1)) := by
+    rw [← Fin.sum_univ_eq_sum_range]
+    exact Finset.sum_congr rfl fun c _ ↦ by rw [hval _ (by omega), hval _ (by omega)]
+  rw [hsum, sum_range_even_odd, two_mul, Finset.sum_range_add]
+  congr 1 <;> rw [← Fin.sum_univ_eq_sum_range] <;> refine Finset.sum_congr rfl fun k _ ↦ ?_
+  · have hk := k.isLt; dsimp only [F]; split_ifs; rfl
+  · have hk := k.isLt; dsimp only [F]; split_ifs with h1 h2
+    · omega
+    · exact congrArg (g q1) (Fin.ext (Nat.add_sub_cancel_left N k.val))
+    · omega
+
+/-- Global discrete mass conservation for the patchwise `N × N` swirl Active Flux method on any
+well-balanced quadtree partition without subcycling. -/
+theorem patchAMRSwirlFlux_total_mass {L dt : ℝ} (hL : 0 < L) {N : ℕ} (hN : 0 < N)
+    {root : Quadrant} {cells : Finset Quadrant} (hpart : IsQuadtreePartition L root cells)
+    (hbal : IsWellBalanced cells) (Ψ : ℝ → ℝ → ℝ → ℝ) (Q : Quadrant → Fin N → Fin N → ℝ)
+    (q0 qHalf q1 : Quadrant → ℝ → ℝ → ℝ)
+    (hq0 : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → q0 q₁ = q0 q₂)
+    (hqHalf : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → qHalf q₁ = qHalf q₂)
+    (hq1 : ∀ q₁ q₂ : Quadrant, q₁.level = q₂.level → q1 q₁ = q1 q₂) (t0 : ℝ) :
+    let fL := patchAMRSwirlFluxL Ψ q0 qHalf q1 L hN t0 dt cells
+    let fR := patchAMRSwirlFluxR Ψ q0 qHalf q1 L hN t0 dt cells
+    let gB := patchAMRSwirlFluxB Ψ q0 qHalf q1 L hN t0 dt cells
+    let gT := patchAMRSwirlFluxT Ψ q0 qHalf q1 L hN t0 dt cells
+    ∑ q ∈ cells, ∑ ci : Fin N, ∑ cj : Fin N,
+        patchStep L N q ^ 2 *
+          subcycleCellUpdate 1 dt (patchStep L N q) (patchStep L N q) (Q q ci cj)
+            (fun _ ↦ fL q ci cj) (fun _ ↦ fR q ci cj)
+            (fun _ ↦ gB q ci cj) (fun _ ↦ gT q ci cj) =
+      (∑ q ∈ cells, ∑ ci : Fin N, ∑ cj : Fin N, patchStep L N q ^ 2 * Q q ci cj) -
+        dt * patchAMROuterBoundaryFlux L root cells hN fL fR gB gT := by
+  intro fL fR gB gT
+  have hNR : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have hcell : ∀ q ∈ cells,
+      ∑ ci : Fin N, ∑ cj : Fin N,
+        patchStep L N q ^ 2 *
+          subcycleCellUpdate 1 dt (patchStep L N q) (patchStep L N q) (Q q ci cj)
+            (fun _ ↦ fL q ci cj) (fun _ ↦ fR q ci cj)
+            (fun _ ↦ gB q ci cj) (fun _ ↦ gT q ci cj) =
+      (∑ ci : Fin N, ∑ cj : Fin N, patchStep L N q ^ 2 * Q q ci cj) -
+        dt * patchStep L N q *
+          ((∑ cj : Fin N, (fR q ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj - fL q ⟨0, hN⟩ cj)) +
+            (∑ ci : Fin N, (gT q ci ⟨N - 1, Nat.sub_lt hN one_pos⟩ - gB q ci ⟨0, hN⟩))) := by
+    intro q _
+    have hh : patchStep L N q ≠ 0 := patchStep_ne_zero hL.ne' hN.ne' q
+    have hstep : ∀ ci cj : Fin N,
+        patchStep L N q ^ 2 *
+          subcycleCellUpdate 1 dt (patchStep L N q) (patchStep L N q) (Q q ci cj)
+            (fun _ ↦ fL q ci cj) (fun _ ↦ fR q ci cj)
+            (fun _ ↦ gB q ci cj) (fun _ ↦ gT q ci cj) =
+        patchStep L N q ^ 2 * Q q ci cj -
+          dt * patchStep L N q * ((fR q ci cj - fL q ci cj) + (gT q ci cj - gB q ci cj)) := by
+      intro ci cj; rw [subcycleCellUpdate_one]; field_simp [hh]; ring
+    have hsplit :
+        ∑ ci : Fin N, ∑ cj : Fin N,
+          (patchStep L N q ^ 2 * Q q ci cj -
+            dt * patchStep L N q * ((fR q ci cj - fL q ci cj) + (gT q ci cj - gB q ci cj))) =
+        (∑ ci : Fin N, ∑ cj : Fin N, patchStep L N q ^ 2 * Q q ci cj) -
+          dt * patchStep L N q *
+            ((∑ ci : Fin N, ∑ cj : Fin N, (fR q ci cj - fL q ci cj)) +
+              (∑ ci : Fin N, ∑ cj : Fin N, (gT q ci cj - gB q ci cj))) := by
+      have h1 : ∀ ci : Fin N, ∑ cj : Fin N,
+          (patchStep L N q ^ 2 * Q q ci cj -
+            dt * patchStep L N q * ((fR q ci cj - fL q ci cj) + (gT q ci cj - gB q ci cj))) =
+          (∑ cj : Fin N, patchStep L N q ^ 2 * Q q ci cj) - dt * patchStep L N q *
+            ((∑ cj : Fin N, (fR q ci cj - fL q ci cj)) +
+              (∑ cj : Fin N, (gT q ci cj - gB q ci cj))) := fun ci ↦ by
+        rw [Finset.sum_sub_distrib]; congr 1; rw [← Finset.mul_sum, Finset.sum_add_distrib]
+      simp_rw [h1]
+      rw [Finset.sum_sub_distrib]
+      congr 1
+      rw [← Finset.mul_sum, Finset.sum_add_distrib]
+    have hx : ∀ cj : Fin N, ∑ ci : Fin N, (fR q ci cj - fL q ci cj) =
+        fR q ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj - fL q ⟨0, hN⟩ cj := fun cj ↦
+      fin_sum_telescope hN _ _ fun k hk ↦ by
+        have hk1 : (⟨k, by omega⟩ : Fin N).val + 1 ≠ N := by dsimp; omega
+        have hk2 : (⟨k + 1, hk⟩ : Fin N).val ≠ 0 := by dsimp; omega
+        have hR_val : fR q ⟨k, by omega⟩ cj =
+            patchSwirlFluxR Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ⟨k, by omega⟩ cj := by
+          dsimp only [fR, patchAMRSwirlFluxR]
+          rw [ite_eq_right (mt And.left hk1)]
+        have hL_val : fL q ⟨k + 1, hk⟩ cj =
+            patchSwirlFluxL Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ⟨k + 1, hk⟩ cj := by
+          dsimp only [fL, patchAMRSwirlFluxL]
+          rw [ite_eq_right (mt And.left hk2)]
+        rw [hR_val, hL_val]
+        dsimp only [patchSwirlFluxR, patchSwirlFluxL]
+        rw [show patchCellRightEdge L N q ⟨k, by omega⟩ =
+              patchCellLeftEdge L N q ⟨k + 1, hk⟩ by
+            rw [patchCellRightEdge, patchCellLeftEdge]; push_cast; ring]
+    have hy : ∀ ci : Fin N, ∑ cj : Fin N, (gT q ci cj - gB q ci cj) =
+        gT q ci ⟨N - 1, Nat.sub_lt hN one_pos⟩ - gB q ci ⟨0, hN⟩ := fun ci ↦
+      fin_sum_telescope hN _ _ fun k hk ↦ by
+        have hk1 : (⟨k, by omega⟩ : Fin N).val + 1 ≠ N := by dsimp; omega
+        have hk2 : (⟨k + 1, hk⟩ : Fin N).val ≠ 0 := by dsimp; omega
+        have hT_val : gT q ci ⟨k, by omega⟩ =
+            patchSwirlFluxT Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ci ⟨k, by omega⟩ := by
+          dsimp only [gT, patchAMRSwirlFluxT]
+          rw [ite_eq_right (mt And.left hk1)]
+        have hB_val : gB q ci ⟨k + 1, hk⟩ =
+            patchSwirlFluxB Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ci ⟨k + 1, hk⟩ := by
+          dsimp only [gB, patchAMRSwirlFluxB]
+          rw [ite_eq_right (mt And.left hk2)]
+        rw [hT_val, hB_val]
+        dsimp only [patchSwirlFluxT, patchSwirlFluxB]
+        rw [show patchCellTopEdge L N q ⟨k, by omega⟩ =
+              patchCellBottomEdge L N q ⟨k + 1, hk⟩ by
+            rw [patchCellTopEdge, patchCellBottomEdge]; push_cast; ring]
+    have hx_sum : ∑ ci : Fin N, ∑ cj : Fin N, (fR q ci cj - fL q ci cj) =
+        ∑ cj : Fin N, (fR q ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj - fL q ⟨0, hN⟩ cj) := by
+      rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun cj _ ↦ hx cj
+    have hy_sum : ∑ ci : Fin N, ∑ cj : Fin N, (gT q ci cj - gB q ci cj) =
+        ∑ ci : Fin N, (gT q ci ⟨N - 1, Nat.sub_lt hN one_pos⟩ - gB q ci ⟨0, hN⟩) :=
+      Finset.sum_congr rfl fun ci _ ↦ hy ci
+    simp_rw [hstep, hsplit, hx_sum, hy_sum]
+  let avgFL : Quadrant → ℝ := fun q ↦ (1 / (N : ℝ)) * ∑ cj : Fin N, fL q ⟨0, hN⟩ cj
+  let avgFR : Quadrant → ℝ := fun q ↦
+    (1 / (N : ℝ)) * ∑ cj : Fin N, fR q ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj
+  let avgGB : Quadrant → ℝ := fun q ↦ (1 / (N : ℝ)) * ∑ ci : Fin N, gB q ci ⟨0, hN⟩
+  let avgGT : Quadrant → ℝ := fun q ↦
+    (1 / (N : ℝ)) * ∑ ci : Fin N, gT q ci ⟨N - 1, Nat.sub_lt hN one_pos⟩
+  have hcf : IsConservativeFixFluxes cells avgFL avgFR avgGB avgGT := by
+    refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
+    · intro q hq hR
+      dsimp only [avgFR, avgFL]; congr 1; refine Finset.sum_congr rfl fun cj _ ↦ ?_
+      have h1 : (⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩ : Quadrant) ∉ cells :=
+        child_not_mem hL hpart hR 0 0 rfl (by simp) (by simp)
+      have h2 : (⟨q.level + 1, 2 * (q.ix + 1) - 1, 2 * q.iy⟩ : Quadrant) ∉ cells :=
+        child_not_mem hL hpart hq 1 0 rfl (by simp; ring) (by simp)
+      have hfR : fR q ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj =
+          patchSwirlFluxR Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q
+            ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj := by
+        dsimp only [fR, patchAMRSwirlFluxR]; split_ifs with hA <;> [exact absurd hA.2.1 h1; rfl]
+      have hfL : fL ⟨q.level, q.ix + 1, q.iy⟩ ⟨0, hN⟩ cj =
+          patchSwirlFluxL Ψ (q0 ⟨q.level, q.ix + 1, q.iy⟩)
+            (qHalf ⟨q.level, q.ix + 1, q.iy⟩) (q1 ⟨q.level, q.ix + 1, q.iy⟩) L t0 dt N
+            ⟨q.level, q.ix + 1, q.iy⟩ ⟨0, hN⟩ cj := by
+        dsimp only [fL, patchAMRSwirlFluxL]; split_ifs with hB
+        · exact absurd hB.2.1 (by simpa [sub_eq_add_neg] using h2)
+        · rfl
+      rw [hfR, hfL]
+      dsimp only [patchSwirlFluxR, patchSwirlFluxL]
+      rw [hq0 ⟨q.level, q.ix + 1, q.iy⟩ q rfl, hqHalf ⟨q.level, q.ix + 1, q.iy⟩ q rfl,
+        hq1 ⟨q.level, q.ix + 1, q.iy⟩ q rfl,
+        patchCellRightEdge_last L hN.ne' q _ (by simp; omega),
+        show patchStep L N ⟨q.level, q.ix + 1, q.iy⟩ = patchStep L N q from rfl,
+        show patchCellLeftEdge L N ⟨q.level, q.ix + 1, q.iy⟩ ⟨0, hN⟩ = qRightEdge L q by
+          rw [patchCellLeftEdge, Nat.cast_zero, zero_mul, add_zero, qLeftEdge_def,
+            qRightEdge_def, show quadrantWidth L ⟨q.level, q.ix + 1, q.iy⟩ =
+              quadrantWidth L q from rfl]; push_cast; ring,
+        show patchCellCenterY L N ⟨q.level, q.ix + 1, q.iy⟩ cj = patchCellCenterY L N q cj by
+          rw [patchCellCenterY, patchCellCenterY, qBottomEdge_def, qBottomEdge_def]; rfl]
+    · intro q hq h0 h1
+      dsimp only [avgFR, avgFL]
+      have h0L : ∀ cj : Fin N, fL ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩ ⟨0, hN⟩ cj =
+          patchSwirlFluxL Ψ (q0 ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩)
+            (qHalf ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩)
+            (q1 ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩) L t0 dt N
+            ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩ ⟨0, hN⟩ cj := fun cj ↦ by
+        have hc : (⟨(q.level + 1) + 1, 2 * (2 * (q.ix + 1)) - 1, 2 * (2 * q.iy)⟩ : Quadrant) ∉
+            cells := child2_not_mem hL hpart hq 1 0 1 0 rfl (by simp; ring) (by simp)
+        dsimp only [fL, patchAMRSwirlFluxL]; split_ifs with ha
+        · exact absurd ha.2.1 hc
+        · rfl
+      have h1L : ∀ cj : Fin N, fL ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩ ⟨0, hN⟩ cj =
+          patchSwirlFluxL Ψ (q0 ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩)
+            (qHalf ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩)
+            (q1 ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩) L t0 dt N
+            ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩ ⟨0, hN⟩ cj := fun cj ↦ by
+        have hc : (⟨(q.level + 1) + 1, 2 * (2 * (q.ix + 1)) - 1,
+            2 * (2 * q.iy + 1)⟩ : Quadrant) ∉ cells :=
+          child2_not_mem hL hpart hq 1 1 1 0 rfl (by simp; ring) (by simp)
+        dsimp only [fL, patchAMRSwirlFluxL]; split_ifs with ha
+        · exact absurd ha.2.1 hc
+        · rfl
+      simp_rw [h0L, h1L]
+      have hR_eq : ∀ cj : Fin N, fR q ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj =
+          (1 / 2 : ℝ) *
+            ((let p := fineEdgeCell ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩
+                ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩ N (2 * cj.val) (by omega);
+              patchSwirlFluxL Ψ (q0 p.1) (qHalf p.1) (q1 p.1) L t0 dt N p.1 ⟨0, hN⟩ p.2) +
+            (let p := fineEdgeCell ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩
+                ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy + 1⟩ N (2 * cj.val + 1) (by omega);
+              patchSwirlFluxL Ψ (q0 p.1) (qHalf p.1) (q1 p.1) L t0 dt N p.1 ⟨0, hN⟩ p.2)) :=
+        fun cj ↦ by
+          dsimp only [fR, patchAMRSwirlFluxR]
+          split_ifs with hc
+          · rw [conservativeFixFlux_def]
+          · exact absurd ⟨by omega, h0, h1⟩ hc
+      simp_rw [hR_eq]
+      rw [← Finset.mul_sum,
+        sum_fineEdgeCell (g := fun r k ↦ patchSwirlFluxL Ψ (q0 r) (qHalf r) (q1 r) L t0 dt N r
+          ⟨0, hN⟩ k),
+        conservativeFixFlux_def]; ring
+    · intro q hq h0 h1
+      dsimp only [avgFL, avgFR]
+      have h0R : ∀ cj : Fin N, fR ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩
+            ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj =
+          patchSwirlFluxR Ψ (q0 ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩)
+            (qHalf ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩)
+            (q1 ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩) L t0 dt N
+            ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩ ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj :=
+        fun cj ↦ by
+          have hc : (⟨(q.level + 1) + 1, 2 * ((2 * q.ix - 1) + 1), 2 * (2 * q.iy)⟩ : Quadrant) ∉
+              cells := child2_not_mem hL hpart hq 0 0 0 0 rfl (by simp) (by simp)
+          dsimp only [fR, patchAMRSwirlFluxR]; split_ifs with ha
+          · exact absurd ha.2.1 hc
+          · rfl
+      have h1R : ∀ cj : Fin N, fR ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩
+            ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj =
+          patchSwirlFluxR Ψ (q0 ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩)
+            (qHalf ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩)
+            (q1 ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩) L t0 dt N
+            ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩ ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj :=
+        fun cj ↦ by
+          have hc : (⟨(q.level + 1) + 1, 2 * ((2 * q.ix - 1) + 1),
+              2 * (2 * q.iy + 1)⟩ : Quadrant) ∉ cells :=
+            child2_not_mem hL hpart hq 0 1 0 0 rfl (by simp) (by simp)
+          dsimp only [fR, patchAMRSwirlFluxR]; split_ifs with ha
+          · exact absurd ha.2.1 hc
+          · rfl
+      simp_rw [h0R, h1R]
+      have hL_eq : ∀ cj : Fin N, fL q ⟨0, hN⟩ cj =
+          (1 / 2 : ℝ) *
+            ((let p := fineEdgeCell ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩
+                ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩ N (2 * cj.val) (by omega);
+              patchSwirlFluxR Ψ (q0 p.1) (qHalf p.1) (q1 p.1) L t0 dt N p.1
+                ⟨N - 1, Nat.sub_lt hN one_pos⟩ p.2) +
+            (let p := fineEdgeCell ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy⟩
+                ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩ N (2 * cj.val + 1) (by omega);
+              patchSwirlFluxR Ψ (q0 p.1) (qHalf p.1) (q1 p.1) L t0 dt N p.1
+                ⟨N - 1, Nat.sub_lt hN one_pos⟩ p.2)) :=
+        fun cj ↦ by
+          dsimp only [fL, patchAMRSwirlFluxL]
+          split_ifs with hc
+          · rw [conservativeFixFlux_def]
+          · exact absurd ⟨rfl, h0, h1⟩ hc
+      simp_rw [hL_eq]
+      rw [← Finset.mul_sum,
+        sum_fineEdgeCell (g := fun r k ↦ patchSwirlFluxR Ψ (q0 r) (qHalf r) (q1 r) L t0 dt N r
+          ⟨N - 1, Nat.sub_lt hN one_pos⟩ k),
+        conservativeFixFlux_def]; ring
+    · intro q hq hT
+      dsimp only [avgGT, avgGB]; congr 1; refine Finset.sum_congr rfl fun ci _ ↦ ?_
+      have h1 : (⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩ : Quadrant) ∉ cells :=
+        child_not_mem hL hpart hT 0 0 rfl (by simp) (by simp)
+      have h2 : (⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1) - 1⟩ : Quadrant) ∉ cells :=
+        child_not_mem hL hpart hq 0 1 rfl (by simp) (by simp; ring)
+      have hgT : gT q ci ⟨N - 1, Nat.sub_lt hN one_pos⟩ =
+          patchSwirlFluxT Ψ (q0 q) (qHalf q) (q1 q) L t0 dt N q ci
+            ⟨N - 1, Nat.sub_lt hN one_pos⟩ := by
+        dsimp only [gT, patchAMRSwirlFluxT]; split_ifs with hA <;> [exact absurd hA.2.1 h1; rfl]
+      have hgB : gB ⟨q.level, q.ix, q.iy + 1⟩ ci ⟨0, hN⟩ =
+          patchSwirlFluxB Ψ (q0 ⟨q.level, q.ix, q.iy + 1⟩)
+            (qHalf ⟨q.level, q.ix, q.iy + 1⟩) (q1 ⟨q.level, q.ix, q.iy + 1⟩) L t0 dt N
+            ⟨q.level, q.ix, q.iy + 1⟩ ci ⟨0, hN⟩ := by
+        dsimp only [gB, patchAMRSwirlFluxB]; split_ifs with hB
+        · exact absurd hB.2.1 (by simpa [sub_eq_add_neg] using h2)
+        · rfl
+      rw [hgT, hgB]
+      dsimp only [patchSwirlFluxT, patchSwirlFluxB]
+      rw [hq0 ⟨q.level, q.ix, q.iy + 1⟩ q rfl, hqHalf ⟨q.level, q.ix, q.iy + 1⟩ q rfl,
+        hq1 ⟨q.level, q.ix, q.iy + 1⟩ q rfl, patchCellTopEdge_last L hN.ne' q _ (by simp; omega),
+        show patchStep L N ⟨q.level, q.ix, q.iy + 1⟩ = patchStep L N q from rfl,
+        show patchCellBottomEdge L N ⟨q.level, q.ix, q.iy + 1⟩ ⟨0, hN⟩ = qTopEdge L q by
+          rw [patchCellBottomEdge, Nat.cast_zero, zero_mul, add_zero, qBottomEdge_def,
+            qTopEdge_def, show quadrantWidth L ⟨q.level, q.ix, q.iy + 1⟩ =
+              quadrantWidth L q from rfl]; push_cast; ring,
+        show patchCellCenterX L N ⟨q.level, q.ix, q.iy + 1⟩ ci = patchCellCenterX L N q ci by
+          rw [patchCellCenterX, patchCellCenterX, qLeftEdge_def, qLeftEdge_def]; rfl]
+    · intro q hq h0 h1
+      dsimp only [avgGT, avgGB]
+      have h0B : ∀ ci : Fin N, gB ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩ ci ⟨0, hN⟩ =
+          patchSwirlFluxB Ψ (q0 ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩)
+            (qHalf ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩)
+            (q1 ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩) L t0 dt N
+            ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩ ci ⟨0, hN⟩ := fun ci ↦ by
+        have hc : (⟨(q.level + 1) + 1, 2 * (2 * q.ix), 2 * (2 * (q.iy + 1)) - 1⟩ : Quadrant) ∉
+            cells := child2_not_mem hL hpart hq 0 1 0 1 rfl (by simp) (by simp; ring)
+        dsimp only [gB, patchAMRSwirlFluxB]; split_ifs with ha
+        · exact absurd ha.2.1 hc
+        · rfl
+      have h1B : ∀ ci : Fin N, gB ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩ ci ⟨0, hN⟩ =
+          patchSwirlFluxB Ψ (q0 ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩)
+            (qHalf ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩)
+            (q1 ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩) L t0 dt N
+            ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩ ci ⟨0, hN⟩ := fun ci ↦ by
+        have hc : (⟨(q.level + 1) + 1, 2 * (2 * q.ix + 1),
+            2 * (2 * (q.iy + 1)) - 1⟩ : Quadrant) ∉ cells :=
+          child2_not_mem hL hpart hq 1 1 0 1 rfl (by simp) (by simp; ring)
+        dsimp only [gB, patchAMRSwirlFluxB]; split_ifs with ha
+        · exact absurd ha.2.1 hc
+        · rfl
+      simp_rw [h0B, h1B]
+      have hT_eq : ∀ ci : Fin N, gT q ci ⟨N - 1, Nat.sub_lt hN one_pos⟩ =
+          (1 / 2 : ℝ) *
+            ((let p := fineEdgeCell ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩
+                ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩ N (2 * ci.val) (by omega);
+              patchSwirlFluxB Ψ (q0 p.1) (qHalf p.1) (q1 p.1) L t0 dt N p.1 p.2 ⟨0, hN⟩) +
+            (let p := fineEdgeCell ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩
+                ⟨q.level + 1, 2 * q.ix + 1, 2 * (q.iy + 1)⟩ N (2 * ci.val + 1) (by omega);
+              patchSwirlFluxB Ψ (q0 p.1) (qHalf p.1) (q1 p.1) L t0 dt N p.1 p.2 ⟨0, hN⟩)) :=
+        fun ci ↦ by
+          dsimp only [gT, patchAMRSwirlFluxT]
+          split_ifs with hc
+          · rw [conservativeFixFlux_def]
+          · exact absurd ⟨by omega, h0, h1⟩ hc
+      simp_rw [hT_eq]
+      rw [← Finset.mul_sum,
+        sum_fineEdgeCell (g := fun r k ↦ patchSwirlFluxB Ψ (q0 r) (qHalf r) (q1 r) L t0 dt N r k
+          ⟨0, hN⟩),
+        conservativeFixFlux_def]; ring
+    · intro q hq h0 h1
+      dsimp only [avgGB, avgGT]
+      have h0T : ∀ ci : Fin N, gT ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩ ci
+            ⟨N - 1, Nat.sub_lt hN one_pos⟩ =
+          patchSwirlFluxT Ψ (q0 ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩)
+            (qHalf ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩)
+            (q1 ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩) L t0 dt N
+            ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩ ci ⟨N - 1, Nat.sub_lt hN one_pos⟩ :=
+        fun ci ↦ by
+          have hc : (⟨(q.level + 1) + 1, 2 * (2 * q.ix), 2 * ((2 * q.iy - 1) + 1)⟩ : Quadrant) ∉
+              cells := child2_not_mem hL hpart hq 0 0 0 0 rfl (by simp) (by simp)
+          dsimp only [gT, patchAMRSwirlFluxT]; split_ifs with ha
+          · exact absurd ha.2.1 hc
+          · rfl
+      have h1T : ∀ ci : Fin N, gT ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩ ci
+            ⟨N - 1, Nat.sub_lt hN one_pos⟩ =
+          patchSwirlFluxT Ψ (q0 ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩)
+            (qHalf ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩)
+            (q1 ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩) L t0 dt N
+            ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩ ci ⟨N - 1, Nat.sub_lt hN one_pos⟩ :=
+        fun ci ↦ by
+          have hc : (⟨(q.level + 1) + 1, 2 * (2 * q.ix + 1),
+              2 * ((2 * q.iy - 1) + 1)⟩ : Quadrant) ∉ cells :=
+            child2_not_mem hL hpart hq 1 0 0 0 rfl (by simp) (by simp)
+          dsimp only [gT, patchAMRSwirlFluxT]; split_ifs with ha
+          · exact absurd ha.2.1 hc
+          · rfl
+      simp_rw [h0T, h1T]
+      have hB_eq : ∀ ci : Fin N, gB q ci ⟨0, hN⟩ =
+          (1 / 2 : ℝ) *
+            ((let p := fineEdgeCell ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩
+                ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩ N (2 * ci.val) (by omega);
+              patchSwirlFluxT Ψ (q0 p.1) (qHalf p.1) (q1 p.1) L t0 dt N p.1 p.2
+                ⟨N - 1, Nat.sub_lt hN one_pos⟩) +
+            (let p := fineEdgeCell ⟨q.level + 1, 2 * q.ix, 2 * q.iy - 1⟩
+                ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩ N (2 * ci.val + 1) (by omega);
+              patchSwirlFluxT Ψ (q0 p.1) (qHalf p.1) (q1 p.1) L t0 dt N p.1 p.2
+                ⟨N - 1, Nat.sub_lt hN one_pos⟩)) :=
+        fun ci ↦ by
+          dsimp only [gB, patchAMRSwirlFluxB]
+          split_ifs with hc
+          · rw [conservativeFixFlux_def]
+          · exact absurd ⟨rfl, h0, h1⟩ hc
+      simp_rw [hB_eq]
+      rw [← Finset.mul_sum,
+        sum_fineEdgeCell (g := fun r k ↦ patchSwirlFluxT Ψ (q0 r) (qHalf r) (q1 r) L t0 dt N r k
+          ⟨N - 1, Nat.sub_lt hN one_pos⟩),
+        conservativeFixFlux_def]; ring
+  have hmacro := amr_conservative_fix_total_mass (dt := dt) hL hpart hbal (fun _ ↦ 0) hcf
+  have hbd : amrOuterBoundaryFlux L root cells avgFL avgFR avgGB avgGT =
+      patchAMROuterBoundaryFlux L root cells hN fL fR gB gT := by
+    have hmul : ∀ (q : Quadrant) (s : Fin N → ℝ),
+        quadrantWidth L q * ((1 / (N : ℝ)) * ∑ k : Fin N, s k) =
+          ∑ k : Fin N, patchStep L N q * s k :=
+      fun q s ↦ by rw [← Finset.mul_sum, patchStep_def]; field_simp [hNR]
+    change ((∑ q ∈ cells with isRightBoundary root q, quadrantWidth L q * avgFR q) -
+        (∑ q ∈ cells with isLeftBoundary root q, quadrantWidth L q * avgFL q)) +
+      ((∑ q ∈ cells with isTopBoundary root q, quadrantWidth L q * avgGT q) -
+        (∑ q ∈ cells with isBottomBoundary root q, quadrantWidth L q * avgGB q)) = _
+    dsimp only [avgFL, avgFR, avgGB, avgGT]
+    simp_rw [hmul]; rfl
+  have hq_eq : ∀ q ∈ cells,
+      dt * patchStep L N q *
+          ((∑ cj : Fin N, (fR q ⟨N - 1, Nat.sub_lt hN one_pos⟩ cj - fL q ⟨0, hN⟩ cj)) +
+            (∑ ci : Fin N, (gT q ci ⟨N - 1, Nat.sub_lt hN one_pos⟩ - gB q ci ⟨0, hN⟩))) =
+      -(quadrantArea L q *
+        subcycleCellUpdate 1 dt (quadrantWidth L q) (quadrantWidth L q) 0
+          (fun _ ↦ avgFL q) (fun _ ↦ avgFR q) (fun _ ↦ avgGB q) (fun _ ↦ avgGT q)) := by
+    intro q _
+    have hw : quadrantWidth L q ≠ 0 := quadrantWidth_ne_zero' hL.ne' q
+    rw [subcycleCellUpdate_one, quadrantArea_def]
+    simp only [avgFL, avgFR, avgGB, avgGT, Finset.sum_sub_distrib, patchStep_def]
+    field_simp [hw, hNR]; ring
+  rw [Finset.sum_congr rfl hcell, Finset.sum_sub_distrib, Finset.sum_congr rfl hq_eq,
+    Finset.sum_neg_distrib, hmacro]
+  simp only [mul_zero, Finset.sum_const_zero, zero_sub, neg_neg, hbd]
 
 /-- Local biquadratic reconstruction at `p` inside patch cell `(q, ci, cj)`. -/
 noncomputable def patchCellReconstruct (L : ℝ) (N : ℕ) (q : Quadrant) (ci cj : Fin N)
@@ -1080,7 +1076,9 @@ theorem amrPatchReconstruct_const (L : ℝ) (cells : Finset Quadrant) (N : ℕ)
     amrPatchReconstruct L cells N d qExt p = C := by
   classical
   dsimp only [amrPatchReconstruct]; split_ifs with hex
-  · rw [patchCellReconstruct, hd hex.choose hex.choose_spec.1 _ _]
+  · rw [patchCellReconstruct,
+      show d hex.choose hex.choose_spec.2.choose hex.choose_spec.2.choose_spec.choose =
+        constCellDofs C from hd hex.choose hex.choose_spec.1 _ _]
     exact evalBiquadratic_reconstruct_constCellDofs C _ _
   · exact hqExt p.1 p.2
 
@@ -1119,10 +1117,10 @@ theorem swirlAMR_preserves_constant_states {L : ℝ} (hL : 0 < L) {N : ℕ} (hN 
         nSteps t0 (dt / 2) x y
     let q1 : Quadrant → ℝ → ℝ → ℝ := fun q x y ↦
       swirlPointVal qN (fdVelX Ψ (patchStep L N q)) (fdVelY Ψ (patchStep L N q)) nSteps t0 dt x y
-    let fL := patchAMRSwirlFluxL Ψ qN qN qN L hN t0 dt cells
-    let fR := patchAMRSwirlFluxR Ψ qN qN qN L hN t0 dt cells
-    let gB := patchAMRSwirlFluxB Ψ qN qN qN L hN t0 dt cells
-    let gT := patchAMRSwirlFluxT Ψ qN qN qN L hN t0 dt cells
+    let fL := patchAMRSwirlFluxL Ψ q0 qHalf q1 L hN t0 dt cells
+    let fR := patchAMRSwirlFluxR Ψ q0 qHalf q1 L hN t0 dt cells
+    let gB := patchAMRSwirlFluxB Ψ q0 qHalf q1 L hN t0 dt cells
+    let gT := patchAMRSwirlFluxT Ψ q0 qHalf q1 L hN t0 dt cells
     let dNext : Quadrant → Fin N → Fin N → CellDofs := fun q ci cj ↦
       let h := patchStep L N q
       let xL := patchCellLeftEdge L N q ci; let xC := patchCellCenterX L N q ci
@@ -1137,46 +1135,48 @@ theorem swirlAMR_preserves_constant_states {L : ℝ} (hL : 0 < L) {N : ℕ} (hN 
       (∑ q ∈ cells, ∑ _ci : Fin N, ∑ _cj : Fin N,
           patchStep L N q ^ 2 * (dNext q _ci _cj).qBar =
         (∑ q ∈ cells, quadrantArea L q * C) -
-          dt * amrOuterBoundaryFlux L root cells
-            (amrSwirlFluxL Ψ qN qN qN L t0 dt cells)
-            (amrSwirlFluxR Ψ qN qN qN L t0 dt cells)
-            (amrSwirlFluxB Ψ qN qN qN L t0 dt cells)
-            (amrSwirlFluxT Ψ qN qN qN L t0 dt cells)) := by
+          dt * patchAMROuterBoundaryFlux L root cells hN fL fR gB gT) := by
   intro qN q0 qHalf q1 fL fR gB gT dNext
   have hqN : qN = fun _ _ ↦ C := by
     ext x y; exact amrPatchReconstruct_const L cells N d _ C hd (fun _ _ ↦ rfl) (x, y)
+  have hq0_eq : q0 = fun _ _ _ ↦ C := by
+    ext q x y; dsimp only [q0]; rw [hqN]; exact swirlPointVal_const C _ _ nSteps t0 0 x y
+  have hqHalf_eq : qHalf = fun _ _ _ ↦ C := by
+    ext q x y; dsimp only [qHalf]; rw [hqN]; exact swirlPointVal_const C _ _ nSteps t0 (dt / 2) x y
+  have hq1_eq : q1 = fun _ _ _ ↦ C := by
+    ext q x y; dsimp only [q1]; rw [hqN]; exact swirlPointVal_const C _ _ nSteps t0 dt x y
   have hdNext : ∀ q ∈ cells, ∀ ci cj : Fin N, dNext q ci cj = constCellDofs C := by
     intro q hq ci cj
-    have h1c : ∀ x y, q1 q x y = C := fun x y ↦ by
-      dsimp only [q1]; rw [hqN]; exact swirlPointVal_const C _ _ nSteps t0 dt x y
-    ext <;> first | exact h1c _ _ |
+    ext <;> first | exact congrFun (congrFun (congrFun hq1_eq q) _) _ |
       (dsimp only [dNext, fL, fR, gB, gT]
-       rw [congrArg CellDofs.qBar (hd q hq ci cj), hqN, patchAMRSwirlFluxL_const_eq Ψ hL.ne' hN,
-         patchAMRSwirlFluxR_const_eq Ψ hL.ne' hN, patchAMRSwirlFluxB_const_eq Ψ hL.ne' hN,
-         patchAMRSwirlFluxT_const_eq Ψ hL.ne' hN]
+       rw [congrArg CellDofs.qBar (hd q hq ci cj), hq0_eq, hqHalf_eq, hq1_eq,
+         patchAMRSwirlFluxL_const_eq Ψ hL.ne' hN, patchAMRSwirlFluxR_const_eq Ψ hL.ne' hN,
+         patchAMRSwirlFluxB_const_eq Ψ hL.ne' hN, patchAMRSwirlFluxT_const_eq Ψ hL.ne' hN]
        exact patch_swirl_preserves_const_cell Ψ hL.ne' hN.ne' C t0 dt q ci cj)
-  refine ⟨fun q hq ci cj ↦ ⟨hdNext q hq ci cj, fun x y ↦ ?_⟩, ?_⟩
-  · dsimp only [q0, qHalf, q1]; rw [hqN]; exact ⟨swirlPointVal_const C _ _ nSteps t0 0 x y,
-      swirlPointVal_const C _ _ nSteps t0 (dt / 2) x y, swirlPointVal_const C _ _ nSteps t0 dt x y⟩
-  · have hNR : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
-    have harea : ∀ q ∈ cells, ∑ _ci : Fin N, ∑ _cj : Fin N,
-        patchStep L N q ^ 2 * (dNext q _ci _cj).qBar = quadrantArea L q * C := fun q hq ↦ by
-      simp_rw [fun ci cj ↦ show patchStep L N q ^ 2 * (dNext q ci cj).qBar =
-          patchStep L N q ^ 2 * C by rw [congrArg CellDofs.qBar (hdNext q hq ci cj)]; rfl,
+  refine ⟨fun q hq ci cj ↦ ⟨hdNext q hq ci cj, fun x y ↦
+    ⟨congrFun (congrFun (congrFun hq0_eq q) x) y,
+      congrFun (congrFun (congrFun hqHalf_eq q) x) y,
+      congrFun (congrFun (congrFun hq1_eq q) x) y⟩⟩, ?_⟩
+  have hNR : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have hmass := patchAMRSwirlFlux_total_mass (dt := dt) hL hN hpart hbal Ψ
+    (fun q ci cj ↦ (d q ci cj).qBar) q0 qHalf q1
+    (fun _ _ _ ↦ by rw [hq0_eq]) (fun _ _ _ ↦ by rw [hqHalf_eq])
+    (fun _ _ _ ↦ by rw [hq1_eq]) t0
+  dsimp only at hmass
+  have hlhs : ∑ q ∈ cells, ∑ ci : Fin N, ∑ cj : Fin N,
+      patchStep L N q ^ 2 * (dNext q ci cj).qBar =
+      ∑ q ∈ cells, ∑ ci : Fin N, ∑ cj : Fin N,
+        patchStep L N q ^ 2 * subcycleCellUpdate 1 dt (patchStep L N q) (patchStep L N q)
+          (d q ci cj).qBar (fun _ ↦ fL q ci cj) (fun _ ↦ fR q ci cj)
+          (fun _ ↦ gB q ci cj) (fun _ ↦ gT q ci cj) := by rfl
+  have hrhs : (∑ q ∈ cells, ∑ ci : Fin N, ∑ cj : Fin N,
+      patchStep L N q ^ 2 * (d q ci cj).qBar) = ∑ q ∈ cells, quadrantArea L q * C :=
+    Finset.sum_congr rfl fun q hq ↦ by
+      simp_rw [fun ci cj ↦ show patchStep L N q ^ 2 * (d q ci cj).qBar =
+          patchStep L N q ^ 2 * C by rw [congrArg CellDofs.qBar (hd q hq ci cj)]; rfl,
         Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
         patchStep_def, quadrantArea_def]; field_simp [hNR]
-    rw [Finset.sum_congr rfl harea]
-    have hconst_mass := amrSwirlFlux_total_mass (dt := dt) hL hpart hbal Ψ (fun _ ↦ C) qN qN qN t0
-    have hquad_c : ∀ q ∈ cells, quadrantArea L q *
-        subcycleCellUpdate 1 dt (quadrantWidth L q) (quadrantWidth L q) C
-          (fun _ ↦ amrSwirlFluxL Ψ qN qN qN L t0 dt cells q)
-          (fun _ ↦ amrSwirlFluxR Ψ qN qN qN L t0 dt cells q)
-          (fun _ ↦ amrSwirlFluxB Ψ qN qN qN L t0 dt cells q)
-          (fun _ ↦ amrSwirlFluxT Ψ qN qN qN L t0 dt cells q) = quadrantArea L q * C := fun q hq ↦ by
-      have hqpres :=
-        (swirlAMR_quadrant_preserves_constant_states hL hpart hbal Ψ nSteps C t0 dt).2.2 q hq
-      dsimp only at hqpres; rw [← hqN] at hqpres; rw [hqpres.1]
-    dsimp only at hconst_mass; rw [Finset.sum_congr rfl hquad_c] at hconst_mass; exact hconst_mass
+  rw [hlhs, hmass, hrhs]
 
 end PatchSwirlAMR
 
@@ -1203,7 +1203,7 @@ with `swirlStream`: the Berger–Colella conservative fix flux across the interf
 `⟨1, 0, 1⟩` and `⟨2, 2, 2⟩, ⟨2, 2, 3⟩` is nonzero, yet without subcycling every `16 × 16` patch
 preserves `1` identically. -/
 theorem swirlAMR_twoLevel_witness :
-    let qC : ℝ → ℝ → ℝ := fun _ _ ↦ (1 : ℝ)
+    let qC : Quadrant → ℝ → ℝ → ℝ := fun _ _ _ ↦ (1 : ℝ)
     let fR101 := amrSwirlFluxR swirlStream qC qC qC 1 0 (1 / 4) twoLevelBalancedMesh ⟨1, 0, 1⟩
     let d : Quadrant → Fin 16 → Fin 16 → CellDofs := fun _ _ _ ↦ constCellDofs 1
     (⟨1, 0, 1⟩ : Quadrant) ∈ twoLevelBalancedMesh ∧
@@ -1235,7 +1235,8 @@ theorem swirlAMR_twoLevel_witness :
     ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
   have hc2 : 0 < Real.cos (Real.pi / 4) := Real.cos_pos_of_mem_Ioo
     ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-  refine ⟨by decide, by decide, by decide, hfR, ?_, ?_⟩
+  refine ⟨by simp [twoLevelBalancedMesh_def], by simp [twoLevelBalancedMesh_def],
+    by simp [twoLevelBalancedMesh_def], hfR, ?_, ?_⟩
   · rw [hfR]; exact mul_ne_zero
       (div_ne_zero one_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero)) (by linarith)
   · have hpres := swirlAMR_preserves_constant_states (L := 1) one_pos (N := 16) (by decide)
@@ -1247,7 +1248,9 @@ theorem swirlAMR_twoLevel_witness :
       ext x y; exact amrPatchReconstruct_const 1 twoLevelBalancedMesh 16 d _ 1 (fun _ _ _ _ ↦ rfl)
         (fun _ _ ↦ rfl) (x, y)
     have hqBar := congrArg CellDofs.qBar (hpres.1 q hq ci cj).1
-    dsimp only at hqBar; rw [hqN] at hqBar; exact hqBar
+    dsimp only [constCellDofs] at hqBar
+    simp_rw [hqN, swirlPointVal_const] at hqBar
+    exact hqBar
 
 /-- Exact discrepancy between 2:1 subcycled `conservativeFixFluxSubcycled` and single-step coarse
 `swirlFaceFluxF` on constant state `C`. -/
@@ -1316,7 +1319,8 @@ theorem swirlSubcycled_constant_state_discrepancy (Ψ : ℝ → ℝ → ℝ → 
   intro w qC qRB qRT fR_sub aR
   have hdisc : fR_sub - qSwirlFluxR Ψ qC qC qC L t0 dt q = (C / 12) * (-aR t0 +
       4 * aR (t0 + dt / 4) - 6 * aR (t0 + dt / 2) + 4 * aR (t0 + 3 * dt / 4) - aR (t0 + dt)) := by
-    dsimp only [fR_sub, qSwirlFluxL, qSwirlFluxR, qRB, qRT]
+    dsimp only [fR_sub, qRB, qRT]
+    rw [qSwirlFluxL_def, qSwirlFluxL_def, qSwirlFluxL_def, qSwirlFluxL_def, qSwirlFluxR_def]
     rw [quadrantWidth_succ_mk, quadrantWidth_succ_mk, qLeftEdge_rightFine, qLeftEdge_rightFine,
       qCenterY_fineBot, qCenterY_fineTop]
     exact conservativeFixFluxSubcycled_swirlFaceFluxF Ψ (quadrantWidth_ne_zero' hL q) C t0 dt _ _
@@ -1445,7 +1449,8 @@ theorem not_swirlSubcycled_preserves_constant_states :
           6 * fdVelY swirlStream (1 / 2) (3 / 4) (1 / 2) (0 + (1 / 4) / 2) +
           4 * fdVelY swirlStream (1 / 2) (3 / 4) (1 / 2) (0 + 3 * (1 / 4) / 4) -
           fdVelY swirlStream (1 / 2) (3 / 4) (1 / 2) (0 + 1 / 4)) := by
-      dsimp only [gT_sub, qSwirlFluxB, qSwirlFluxT, qC]
+      dsimp only [gT_sub, qC]
+      rw [qSwirlFluxB_def, qSwirlFluxB_def, qSwirlFluxB_def, qSwirlFluxB_def, qSwirlFluxT_def]
       rw [show q222 = ⟨q110.level + 1, 2 * q110.ix, 2 * (q110.iy + 1)⟩ from rfl,
         show (⟨2, 3, 2⟩ : Quadrant) = ⟨q110.level + 1, 2 * q110.ix + 1, 2 * (q110.iy + 1)⟩
           from rfl, quadrantWidth_succ_mk, quadrantWidth_succ_mk, qBottomEdge_topFine,
@@ -1477,8 +1482,9 @@ theorem not_swirlSubcycled_preserves_constant_states :
   have hdelta_pos : 0 < delta := mul_pos (mul_pos
     (div_pos one_pos (mul_pos (by norm_num) Real.pi_pos)) hcos8)
     (sq_pos_of_pos (sub_pos.mpr hcos16))
-  refine ⟨by decide, by decide, by decide, by decide, hfine, hQ101_eq, hQ110_eq, hdelta_pos,
-    by linarith, by linarith, by linarith⟩
+  refine ⟨by simp [twoLevelBalancedMesh_def, q101], by simp [twoLevelBalancedMesh_def, q110],
+    by simp [twoLevelBalancedMesh_def, q222], by simp [twoLevelBalancedMesh_def, q223], hfine,
+    hQ101_eq, hQ110_eq, hdelta_pos, by linarith, by linarith, by linarith⟩
 
 end SubcyclingCounterexample
 

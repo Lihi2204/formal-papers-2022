@@ -31,9 +31,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Active Flux Methods for Variable-Coefficient Advective Transport (Sections 4.2 and 4.3)
 
 Formalization of Sections 4.2 (Solid-body rotation, Remark 4.1) and
-4.3 (Swirl flow, Theorem 4.2 `\label{theo:constant}`) of Donna Calhoun,
+4.3 (Swirl flow, Theorem 4.2) of Donna Calhoun,
 Erik Chudzik, and Christiane Helzel, "The Cartesian Grid Active Flux Method with Adaptive Mesh
-Refinement" (`arXiv:2205.07572`, CC BY 4.0), carried directly on canonical `ℝ → ℝ → ℝ`,
+Refinement" (`arXiv:2205.07572v2`, CC BY 4.0), carried directly on canonical `ℝ → ℝ → ℝ`,
 `ℝ → ℝ → ℝ → ℝ`, `ℤ × ℤ`, and `GridCellStorage` carriers:
 
 1. **Variable-coefficient advective transport and stream-function velocities**:
@@ -42,17 +42,17 @@ Refinement" (`arXiv:2205.07572`, CC BY 4.0), carried directly on canonical `ℝ 
      equivalences (`isVarAdvConsSol2D_iff_adv`, `isSpaceTimeAdvConsSol2D_iff_adv`).
    - General stream-function velocities `streamVelX`, `streamVelY` and Schwarz symmetry proof
      `isSpatialDivFree_streamVel` for $C^2$ stream functions.
-2. **Solid-body rotation (`\label{sec:solidBody}`, Remark 4.1)**:
+2. **Solid-body rotation (Section 4.2, Remark 4.1)**:
    - Stream function `solidBodyStream`, velocity components `solidBodyVelX`, `solidBodyVelY`,
      stream-function derivatives, divergence-free property `isSpatialDivFree_solidBody`, and
-     equivalence of conservative `\label{eqn:solidbody}` and advective `\label{eqn:solidbody2}`.
+     equivalence of conservative Eq. (17) and advective Eq. (19).
    - Analytical characteristics `solidBodyCharX`, `solidBodyCharY` solving
-     `\label{eqn:characteristics_adv}` with existence, ODE uniqueness, semigroup law, radius
+     Eq. (20) with existence, ODE uniqueness, semigroup law, radius
      conservation, $2n$-periodicity, and exact PDE evolution `solidBody_exact_evolution`.
    - Solid-body Active Flux numerical fluxes `solidBodyFluxF` and `solidBodyFluxG` via
      `simpsonFlux2D`, closed-form constant-state flux formulas, and constant-state preservation
      `solidBody_preserves_constant_states` (and end-to-end `GridCellStorage` version).
-3. **Swirl flow (`\label{sec:swirl}`, Theorem 4.2 `\label{theo:constant}`)**:
+3. **Swirl flow (Section 4.3, Theorem 4.2)**:
    - Time-dependent swirl stream function `swirlStream`, staggered finite-difference velocities
      `fdVelX`, `fdVelY` for arbitrary `Ψ : ℝ → ℝ → ℝ → ℝ`, and exact
      discrete divergence cancellation `fdVel_discrete_div_free`.
@@ -92,13 +92,13 @@ Refinement" (`arXiv:2205.07572`, CC BY 4.0), carried directly on canonical `ℝ 
 
 ## Formalization Notes
 
-None in the theorem statements; in the proof display of `\label{theo:constant}` in Section 4.3
+None in the theorem statements; in the proof display of Theorem 4.2 in Section 4.3
 (line 799), the final term $\Psi(x_{i-\frac{1}{2}}, y_{j+\frac{1}{2}}, t_n)$ is a minor
 typographical subscript slip for $\Psi(x_{i-\frac{1}{2}}, y_{j-\frac{1}{2}}, t_n)$, leaving the
 theorem and equality untouched.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
@@ -177,10 +177,10 @@ $\Psi$. -/
 noncomputable def streamVelY (Ψ : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := deriv (fun s ↦ Ψ s y) x
 
 theorem streamVelX_def (Ψ : ℝ → ℝ → ℝ) (x y : ℝ) :
-    streamVelX Ψ x y = -deriv (fun s ↦ Ψ x s) y := rfl
+    streamVelX Ψ x y = -deriv (fun s ↦ Ψ x s) y := by rfl
 
 theorem streamVelY_def (Ψ : ℝ → ℝ → ℝ) (x y : ℝ) :
-    streamVelY Ψ x y = deriv (fun s ↦ Ψ s y) x := rfl
+    streamVelY Ψ x y = deriv (fun s ↦ Ψ s y) x := by rfl
 
 private lemma fderiv_fst_slice2 {f : ℝ × ℝ → ℝ} {x y : ℝ} (hf : DifferentiableAt ℝ f (x, y)) :
     deriv (fun s ↦ f (s, y)) x = fderiv ℝ f (x, y) (1, 0) := by
@@ -281,11 +281,11 @@ noncomputable def solidBodyVelX (_ y : ℝ) : ℝ := -Real.pi * y
 noncomputable def solidBodyVelY (x _ : ℝ) : ℝ := Real.pi * x
 
 theorem solidBodyStream_def (x y : ℝ) :
-    solidBodyStream x y = (Real.pi / 2) * (x ^ 2 + y ^ 2) := rfl
+    solidBodyStream x y = (Real.pi / 2) * (x ^ 2 + y ^ 2) := by rfl
 
-theorem solidBodyVelX_def (x y : ℝ) : solidBodyVelX x y = -Real.pi * y := rfl
+theorem solidBodyVelX_def (x y : ℝ) : solidBodyVelX x y = -Real.pi * y := by rfl
 
-theorem solidBodyVelY_def (x y : ℝ) : solidBodyVelY x y = Real.pi * x := rfl
+theorem solidBodyVelY_def (x y : ℝ) : solidBodyVelY x y = Real.pi * x := by rfl
 
 /-- Exact $x$-partial derivative $\partial_x \Psi(x, y) = \pi x$ of `solidBodyStream`. -/
 theorem hasDerivAt_solidBodyStream_x (x y : ℝ) :
@@ -355,10 +355,10 @@ noncomputable def solidBodyCharY (x₀ y₀ t : ℝ) : ℝ :=
   y₀ * Real.cos (Real.pi * t) + x₀ * Real.sin (Real.pi * t)
 
 theorem solidBodyCharX_def (x₀ y₀ t : ℝ) :
-    solidBodyCharX x₀ y₀ t = -y₀ * Real.sin (Real.pi * t) + x₀ * Real.cos (Real.pi * t) := rfl
+    solidBodyCharX x₀ y₀ t = -y₀ * Real.sin (Real.pi * t) + x₀ * Real.cos (Real.pi * t) := by rfl
 
 theorem solidBodyCharY_def (x₀ y₀ t : ℝ) :
-    solidBodyCharY x₀ y₀ t = y₀ * Real.cos (Real.pi * t) + x₀ * Real.sin (Real.pi * t) := rfl
+    solidBodyCharY x₀ y₀ t = y₀ * Real.cos (Real.pi * t) + x₀ * Real.sin (Real.pi * t) := by rfl
 
 @[simp, grind =]
 theorem solidBodyCharX_zero (x₀ y₀ : ℝ) : solidBodyCharX x₀ y₀ 0 = x₀ := by
@@ -656,14 +656,15 @@ noncomputable def solidBodyPointVal (qN : ℝ → ℝ → ℝ) (tau x y : ℝ) :
   qN (solidBodyCharX x y (-tau)) (solidBodyCharY x y (-tau))
 
 theorem solidBodyPointVal_def (qN : ℝ → ℝ → ℝ) (tau x y : ℝ) :
-    solidBodyPointVal qN tau x y = qN (solidBodyCharX x y (-tau)) (solidBodyCharY x y (-tau)) := rfl
+    solidBodyPointVal qN tau x y = qN (solidBodyCharX x y (-tau)) (solidBodyCharY x y (-tau)) :=
+      by rfl
 
 @[simp, grind =]
 theorem solidBodyPointVal_zero (qN : ℝ → ℝ → ℝ) (x y : ℝ) :
     solidBodyPointVal qN 0 x y = qN x y := by simp [solidBodyPointVal_def]
 
 theorem solidBodyPointVal_const (C tau x y : ℝ) :
-    solidBodyPointVal (fun _ _ ↦ C) tau x y = C := rfl
+    solidBodyPointVal (fun _ _ ↦ C) tau x y = C := by rfl
 
 /-- Active Flux numerical flux $F_{i+1/2, j}$ for solid-body rotation computed via the 9-point
 space-time Simpson rule `simpsonFlux2D` with characteristics traced back from $q^n$. -/
@@ -854,7 +855,7 @@ noncomputable def swirlStream (x y t : ℝ) : ℝ :=
 theorem swirlStream_def (x y t : ℝ) :
     swirlStream x y t =
       (1 / Real.pi) * Real.sin (Real.pi * x) ^ 2 * Real.sin (Real.pi * y) ^ 2 *
-        Real.cos (Real.pi * t) := rfl
+        Real.cos (Real.pi * t) := by rfl
 
 /-- Exact spatial $x$-derivative of `swirlStream`:
 $\partial_x \Psi(x, y, t) = \sin(2 \pi x) \sin^2(\pi y) \cos(\pi t)$. -/
@@ -914,7 +915,7 @@ theorem swirlStream_exact_div_free :
       (Real.sin (2 * Real.pi * y) * Real.cos (Real.pi * t))).fun_neg
     have h2 : Real.sin (2 * Real.pi * x) = 2 * Real.sin (Real.pi * x) * Real.cos (Real.pi * x) := by
       rw [show 2 * Real.pi * x = 2 * (Real.pi * x) by ring, Real.sin_two_mul]
-    have h21 : (2 - 1 : ℕ) = 1 := rfl
+    have h21 : (2 - 1 : ℕ) = 1 := by rfl
     have hd : -(((2 : ℕ) : ℝ) * Real.sin (Real.pi * x) ^ (2 - 1) *
           (Real.cos (Real.pi * x) * Real.pi) *
           (Real.sin (2 * Real.pi * y) * Real.cos (Real.pi * t))) =
@@ -933,7 +934,7 @@ theorem swirlStream_exact_div_free :
       (Real.cos (Real.pi * t))
     have h2 : Real.sin (2 * Real.pi * y) = 2 * Real.sin (Real.pi * y) * Real.cos (Real.pi * y) := by
       rw [show 2 * Real.pi * y = 2 * (Real.pi * y) by ring, Real.sin_two_mul]
-    have h21 : (2 - 1 : ℕ) = 1 := rfl
+    have h21 : (2 - 1 : ℕ) = 1 := by rfl
     have hd : Real.sin (2 * Real.pi * x) *
           (((2 : ℕ) : ℝ) * Real.sin (Real.pi * y) ^ (2 - 1) *
             (Real.cos (Real.pi * y) * Real.pi)) *
@@ -976,10 +977,10 @@ noncomputable def fdVelY (Ψ : ℝ → ℝ → ℝ → ℝ) (dx x y t : ℝ) : �
   (Ψ (x + dx / 2) y t - Ψ (x - dx / 2) y t) / dx
 
 theorem fdVelX_def (Ψ : ℝ → ℝ → ℝ → ℝ) (dy x y t : ℝ) :
-    fdVelX Ψ dy x y t = -(Ψ x (y + dy / 2) t - Ψ x (y - dy / 2) t) / dy := rfl
+    fdVelX Ψ dy x y t = -(Ψ x (y + dy / 2) t - Ψ x (y - dy / 2) t) / dy := by rfl
 
 theorem fdVelY_def (Ψ : ℝ → ℝ → ℝ → ℝ) (dx x y t : ℝ) :
-    fdVelY Ψ dx x y t = (Ψ (x + dx / 2) y t - Ψ (x - dx / 2) y t) / dx := rfl
+    fdVelY Ψ dx x y t = (Ψ (x + dx / 2) y t - Ψ (x - dx / 2) y t) / dx := by rfl
 
 /-- Evaluation of `fdVelX` at the cell-$j$ vertical edge midpoint `(x, cellCenter dy j)` in
 terms of the cell-$j$ bottom and top edges `cellLeftEdge dy j` and `cellRightEdge dy j`. -/
@@ -1078,7 +1079,7 @@ theorem swirlPointVal_def (qN : ℝ → ℝ → ℝ) (a b : ℝ → ℝ → ℝ 
     (t0 tau x y : ℝ) :
     swirlPointVal qN a b nSteps t0 tau x y =
       let p := rk4Back2D a b nSteps (t0 + tau) tau (x, y)
-      qN p.1 p.2 := rfl
+      qN p.1 p.2 := by rfl
 
 @[simp, grind =]
 theorem swirlPointVal_zero (qN : ℝ → ℝ → ℝ) (a b : ℝ → ℝ → ℝ → ℝ) (nSteps : ℕ)
@@ -1086,7 +1087,7 @@ theorem swirlPointVal_zero (qN : ℝ → ℝ → ℝ) (a b : ℝ → ℝ → ℝ
   simp [swirlPointVal_def]
 
 theorem swirlPointVal_const (C : ℝ) (a b : ℝ → ℝ → ℝ → ℝ) (nSteps : ℕ)
-    (t0 tau x y : ℝ) : swirlPointVal (fun _ _ ↦ C) a b nSteps t0 tau x y = C := rfl
+    (t0 tau x y : ℝ) : swirlPointVal (fun _ _ ↦ C) a b nSteps t0 tau x y = C := by rfl
 
 /-- Modified constant-state-preserving horizontal Active Flux Simpson flux $F_{i+1/2, j}$ for
 time-dependent advective transport, evaluating `a` at the edge midpoint $x_{i+1/2}, y_j$ at each
@@ -1120,7 +1121,7 @@ theorem swirlFluxF_def (a : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → 
       (1 / 6 : ℝ) *
         ((1 / 6 : ℝ) * a xE yC t0 * (q0 xE yM + 4 * q0 xE yC + q0 xE yP) +
           (4 / 6 : ℝ) * a xE yC (t0 + dt / 2) * (qHalf xE yM + 4 * qHalf xE yC + qHalf xE yP) +
-          (1 / 6 : ℝ) * a xE yC (t0 + dt) * (q1 xE yM + 4 * q1 xE yC + q1 xE yP)) := rfl
+          (1 / 6 : ℝ) * a xE yC (t0 + dt) * (q1 xE yM + 4 * q1 xE yC + q1 xE yP)) := by rfl
 
 theorem swirlFluxG_def (b : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → ℝ → ℝ)
     (t0 dt dx dy : ℝ) (i j : ℤ) :
@@ -1130,7 +1131,7 @@ theorem swirlFluxG_def (b : ℝ → ℝ → ℝ → ℝ) (q0 qHalf q1 : ℝ → 
       (1 / 6 : ℝ) *
         ((1 / 6 : ℝ) * b xC yE t0 * (q0 xM yE + 4 * q0 xC yE + q0 xP yE) +
           (4 / 6 : ℝ) * b xC yE (t0 + dt / 2) * (qHalf xM yE + 4 * qHalf xC yE + qHalf xP yE) +
-          (1 / 6 : ℝ) * b xC yE (t0 + dt) * (q1 xM yE + 4 * q1 xC yE + q1 xP yE)) := rfl
+          (1 / 6 : ℝ) * b xC yE (t0 + dt) * (q1 xM yE + 4 * q1 xC yE + q1 xP yE)) := by rfl
 
 /-- Iterated `Quadrature.simpsonAvg` characterization of `swirlFluxF` matching the separated
 space-time integral approximation. -/

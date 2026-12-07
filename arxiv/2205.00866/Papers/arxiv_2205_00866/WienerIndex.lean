@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia-Bao Liu, Lu-Lu Fang, Qian Zheng,
    Xin-Bei Peng, "The Laplacians, Kirchhoff index and complexity of linear M\"obius and cylinder
-   octagonal-quadrilateral networks", arXiv:2205.00866 (v1), https://arxiv.org/abs/2205.00866.
+   octagonal-quadrilateral networks", arXiv:2205.00866 (v2), https://arxiv.org/abs/2205.00866.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,24 +57,24 @@ $Q_n(8,4)$ (`mobiusOctQuadGraph n`) and cylinder octagonal-quadrilateral network
 
 ## Source correspondence
 
-- `arXiv:2205.00866v1`, Section 4, Theorem 4.1 and Equations (4.12)–(4.14): degree-`2` total
+- `arXiv:2205.00866v2`, Section 4, Theorem 4.1 and Equations (4.12)–(4.14): degree-`2` total
   transmission $\omega_1 = 4n(8n^2 + 4n + 3)$ (`2 ≤ n`), degree-`3` total transmission
   $\omega_2 = 4n(8n^2 + 4n - 1)$ (`1 ≤ n`), and Möbius Wiener index
   $W(Q_n(8,4)) = 32n^3 + 16n^2 + 4n$ (`2 ≤ n`).
-- `arXiv:2205.00866v1`, Section 4, Theorem 4.2 and Equations (4.15)–(4.17): degree-`2` total
+- `arXiv:2205.00866v2`, Section 4, Theorem 4.2 and Equations (4.15)–(4.17): degree-`2` total
   transmission $\omega_1 = 4n(8n^2 + 4n + 4)$ (`1 ≤ n`), degree-`3` total transmission
   $\omega_2 = 4n(8n^2 + 4n)$ (`1 ≤ n`), and cylinder Wiener index
   $W(Q'_n(8,4)) = 32n^3 + 16n^2 + 8n$ (`1 ≤ n`).
 
 ## Formalization Notes
 
-- In `arXiv:2205.00866v1`, Section 4, Theorem 4.1 states $W(Q_n(8,4)) = 32n^3 + 16n^2 + 4n$
+- In `arXiv:2205.00866v2`, Section 4, Theorem 4.1 states $W(Q_n(8,4)) = 32n^3 + 16n^2 + 4n$
   without writing a lower bound on $n$ in the theorem display, while line 809 of its proof notes
   $(n \ge 2)$. At $n = 1$, each degree-`2` vertex of $Q_1(8,4)$ has transmission $14$ rather than
   $15$, giving $W(Q_1(8,4)) = 50 \neq 52 = 32(1)^3 + 16(1)^2 + 4(1)$
   (`wienerIndex_mobiusOctQuadGraph_one`, `wienerIndex_mobiusOctQuadGraph_one_ne_formula`). Making
   the proof's condition `2 ≤ n` explicit yields `wienerIndex_mobiusOctQuadGraph`.
-- In `arXiv:2205.00866v1`, Section 4, Theorem 4.2 and Equation (4.17) display
+- In `arXiv:2205.00866v2`, Section 4, Theorem 4.2 and Equation (4.17) display
   $W(Q'_n(8,4)) = 32n^3 + 16n^2 - 8n$. However, the paper's displayed degree-`2` and degree-`3`
   sums in Equations (4.15) and (4.16) evaluate to $\omega_1 = 4n(8n^2 + 4n + 4)$ and
   $\omega_2 = 4n(8n^2 + 4n)$ (`cylinderOmega1_eq`, `cylinderOmega2_eq`), whose half-sum is

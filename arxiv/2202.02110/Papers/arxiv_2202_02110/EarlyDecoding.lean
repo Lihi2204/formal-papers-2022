@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Mross, Pin-Hsun Lin, Eduard A.
    Jorswieck, "New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-   Blocklength Constraints", arXiv:2202.02110 (v1), https://arxiv.org/abs/2202.02110. Original
+   Blocklength Constraints", arXiv:2202.02110 (v2), https://arxiv.org/abs/2202.02110. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ two-user HB-GBC under the individual power constraint `ipcSet n₁ n₂ hn P₁ 
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.02110v1`):
+`main.tex` (`arXiv:2202.02110v2`):
 - Section 4.2 (, `\eqref{eq:ed_symbols}`, lines 240–255):
   `earlyDecoding_composite_shell`, `earlyDecoding_composite_shell_ratio`.
 - Appendix C.1 (`\eqref{eq:n_ed_quadratic}`, lines 599–620, 650–666):

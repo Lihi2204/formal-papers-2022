@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ningning Wang, Guodong Li, Sihuang Hu, Min
    Ye, "Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes",
-   arXiv:2208.04159 (v1), https://arxiv.org/abs/2208.04159, DOI:
+   arXiv:2208.04159 (v2), https://arxiv.org/abs/2208.04159, DOI:
    https://doi.org/10.1109/TIT.2023.3238759. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2208_04159.Construction
 /-!
 # Repair Reduction Systems for $(n, k)$-MSR Array Codes
 
-This module formalizes the single-node repair reduction equations of `arXiv:2208.04159v1`,
+This module formalizes the single-node repair reduction equations of `arXiv:2208.04159v2`,
 reducing the parity-check equations of a failed node in group `0` (`\eqref{eq:repair0}`,
 `\eqref{eq:repair1}`, `\eqref{eq:repair2}`) to a unified hybrid parity-check system
 `Papers.arxiv_2208_04159.hybridCode` of subpacketization `2 ^ w` combining `3 * w` tail MSR
@@ -71,7 +71,7 @@ nodes with `4` scalar-diagonal nodes, together with the concrete `(9, 5)` repair
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2208.04159v1`):
+* `main.tex` (`arXiv:2208.04159v2`):
   - `Section \ref{example}` (`\eqref{eq:pceq0}`):
     `Papers.arxiv_2208_04159.mem_hybridCode_repairZeroMap_example`.
   - `Section \ref{example}` (`\eqref{eq:pceq8}`):

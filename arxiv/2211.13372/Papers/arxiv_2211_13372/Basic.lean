@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ting-Chun Lin, Isaac H. Kim, Min-Hsiu
    Hsieh, "A new operator extension of strong subadditivity of quantum entropy",
-   arXiv:2211.13372 (v1), https://arxiv.org/abs/2211.13372, DOI:
+   arXiv:2211.13372 (v3), https://arxiv.org/abs/2211.13372, DOI:
    https://doi.org/10.1007/s11005-023-01688-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 Foundational definitions and algebraic lemmas for finite-dimensional bipartite and tripartite
 quantum states on matrix spaces `Matrix n n 𝕜` over an `RCLike` scalar field `𝕜` ($\mathbb{R}$
 or $\mathbb{C}$), supporting the formalization of Lin, Kim, and Hsieh (*Lett. Math. Phys.* 113,
-68 (2023), `arXiv:2211.13372v1`, Sections 1–2):
+68 (2023), `arXiv:2211.13372v3`, Sections 1–2):
 
 1. `IsStrictDensityMatrix`: strictly positive definite density matrices
    $\mathcal{S}(\mathcal{H})_{++}$, combining `Matrix.IsDensityMatrix` and `Matrix.PosDef`.
@@ -61,7 +61,7 @@ or $\mathbb{C}$), supporting the formalization of Lin, Kim, and Hsieh (*Lett. Ma
 
 ## Source correspondence
 
-- `main_arxiv3.tex` (`arXiv:2211.13372v1`, lines 80–90, 249–291):
+- `main_arxiv3.tex` (`arXiv:2211.13372v3`, lines 80–90, 249–291):
   - $\mathcal{S}(\mathcal{H})_{++}$ (line 80): `IsStrictDensityMatrix`.
   - Marginal notation $\rho_{AB}, \rho_{BC}, \rho_A, \rho_B, \rho_C$ (line 82):
     `marginalAB`, `marginalBC`, `marginalA`, `marginalB`, `marginalC`.

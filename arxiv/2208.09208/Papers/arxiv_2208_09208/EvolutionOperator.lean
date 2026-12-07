@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,12 +38,12 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Center-of-Mass Minimal-Coupling Operator, Curl Identities, and Wilson-Line Gradients
 
-This module formalizes the minimal-coupling center-of-mass operator `\eqref{generic2}`, its
+This module formalizes the minimal-coupling center-of-mass operator Eq. (8), its
 exact equivalence with the two-point kinetic Hamiltonian commutator, curl gauge invariance, and
 exact spatial and relative gradients of the straight-line Wilson-line integral from Section II.B
-of *Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213
-(2022)) under standard Lean axioms. Downstream equations `\eqref{De}`, `\eqref{rhs}`,
-`\eqref{phiV}`, and `\eqref{IWE}` are formalized in `EvolutionEquation.lean`.
+of *Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213
+(2022)) under standard Lean axioms. Downstream Eqs. (9), (14), the scalar-potential identity
+following Eq. (14), and Eq. (18) are formalized in `EvolutionEquation.lean`.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ of *Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`, Phys. Re
   `Papers.arxiv_2208_09208.minimalCouplingKineticLHS_eq_twoPoint_commutator`,
   `Papers.arxiv_2208_09208.minimalCouplingKineticLHS_zero_vecPot`,
   `Papers.arxiv_2208_09208.vonNeumannComEq`: center-of-mass density matrix, minimal-coupling
-  kinetic operator (`\eqref{generic2}`), exact equivalence with the two-point minimal-coupling
+  kinetic operator (Eq. (8)), exact equivalence with the two-point minimal-coupling
   Hamiltonian commutator, and the electrostatic (`A = 0`) specialization.
 * `Papers.arxiv_2208_09208.wilsonLineIntegral`,
   `Papers.arxiv_2208_09208.wilsonLinePhase_eq_cexp_wilsonLineIntegral`,
@@ -67,18 +67,18 @@ of *Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`, Phys. Re
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
-* Section II.B (`\eqref{generic2}`): `rhoCom`, `minCouplingInnerOp`, `minCouplingOuterOp`,
+In `main.tex` (`arXiv:2208.09208v3`):
+* Section II.B (Eq. (8)): `rhoCom`, `minCouplingInnerOp`, `minCouplingOuterOp`,
   `minimalCouplingKineticLHS`, `twoPointKineticCommutator`,
   `minimalCouplingKineticLHS_eq_twoPoint_commutator`, `minimalCouplingKineticLHS_zero_vecPot`,
   `vonNeumannComEq`.
-* Section II.B (operator conjugation preparation for `\eqref{De}`): `wilsonLineIntegral`,
+* Section II.B (operator conjugation preparation for Eq. (9)): `wilsonLineIntegral`,
   `wilsonLinePhase_eq_cexp_wilsonLineIntegral`, `partialReal_wilsonLineIntegral_pos`,
   `partialReal_wilsonLineIntegral_rel`.
 
 ## Formalization Notes
 
-None for `\eqref{generic2}` and the Wilson-line gradient identities in this module; see
+None for Eq. (8) and the Wilson-line gradient identities in this module; see
 `README.md#formalization-notes` for downstream sign and index discrepancies.
 -/
 
@@ -303,7 +303,7 @@ def rhoCom (ρ : Vec3 → Vec3 → ℂ) (x s : Vec3) : ℂ :=
 theorem rhoCom_def (ρ : Vec3 → Vec3 → ℂ) (x s : Vec3) :
     rhoCom ρ x s = ρ (fun i ↦ x i + s i / 2) (fun i ↦ x i - s i / 2) := by rw [rhoCom]
 
-/-- Inner minimal-coupling `s`-operator in `\eqref{generic2}`:
+/-- Inner minimal-coupling `s`-operator in Eq. (8):
 `L_s(l)(f)(x, s) = i ℏ ∂_{s_l} f(x, s) + (e/2) (A_l(x - s/2) + A_l(x + s/2)) f(x, s)`. -/
 def minCouplingInnerOp (ℏ e : ℝ) (A : Vec3 → Vec3) (l : Fin 3) (f : Vec3 → Vec3 → ℂ)
     (x s : Vec3) : ℂ :=
@@ -317,7 +317,7 @@ theorem minCouplingInnerOp_def (ℏ e : ℝ) (A : Vec3 → Vec3) (l : Fin 3) (f 
         (((e / 2) * (A (fun j ↦ x j - s j / 2) l + A (fun j ↦ x j + s j / 2) l) : ℝ) : ℂ) *
           f x s := by rw [minCouplingInnerOp]
 
-/-- Outer minimal-coupling `x`-operator in `\eqref{generic2}`:
+/-- Outer minimal-coupling `x`-operator in Eq. (8):
 `L_x(l)(g)(x, s) = i ℏ ∂_{x_l} g(x, s) + e (A_l(x + s/2) - A_l(x - s/2)) g(x, s)`. -/
 def minCouplingOuterOp (ℏ e : ℝ) (A : Vec3 → Vec3) (l : Fin 3) (g : Vec3 → Vec3 → ℂ)
     (x s : Vec3) : ℂ :=
@@ -332,7 +332,7 @@ theorem minCouplingOuterOp_def (ℏ e : ℝ) (A : Vec3 → Vec3) (l : Fin 3) (g 
           g x s := by rw [minCouplingOuterOp]
 
 /-- Exact left-hand side kinetic operator of the center-of-mass von Neumann equation
-`\eqref{generic2}`:
+Eq. (8):
 `(2 m i ℏ)⁻¹ ∑_l 2 (i ℏ ∂_{x_l} + e (A_l(x+s/2) - A_l(x-s/2)))
   ((i ℏ ∂_{s_l} + (e/2)(A_l(x-s/2) + A_l(x+s/2))) (rhoCom ρ))`. -/
 def minimalCouplingKineticLHS (ℏ m e : ℝ) (A : Vec3 → Vec3) (ρ : Vec3 → Vec3 → ℂ)
@@ -436,7 +436,7 @@ private lemma partialCoord_prod_com_s {F : Vec3 × Vec3 → ℂ} {x s : Vec3}
   push_cast; ring
 
 /-- Exact equivalence between the center-of-mass minimal-coupling kinetic operator in
-`\eqref{generic2}` and the two-point minimal-coupling Hamiltonian commutator
+Eq. (8) and the two-point minimal-coupling Hamiltonian commutator
 `(i ℏ)⁻¹ (H_kin(r₁) - H_kin(r₂)^*) ρ(r₁, r₂)` under `r₁ = x + s/2`, `r₂ = x - s/2`. -/
 theorem minimalCouplingKineticLHS_eq_twoPoint_commutator (ℏ m e : ℝ)
     {A : Vec3 → Vec3} (hA : ∀ i, ContDiff ℝ 1 fun y ↦ A y i)
@@ -611,7 +611,7 @@ theorem minimalCouplingKineticLHS_eq_twoPoint_commutator (ℏ m e : ℝ)
   push_cast; ring
 
 /-- Electrostatic (`A = 0`) specialization of the minimal-coupling kinetic operator in
-`\eqref{generic2}`: `(i ℏ / m) ∑_l ∂_{x_l} ∂_{s_l} rhoCom ρ x s`. -/
+Eq. (8): `(i ℏ / m) ∑_l ∂_{x_l} ∂_{s_l} rhoCom ρ x s`. -/
 theorem minimalCouplingKineticLHS_zero_vecPot {ℏ m : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ)
     (ρ : Vec3 → Vec3 → ℂ) (x s : Vec3) :
     minimalCouplingKineticLHS ℏ m e (fun _ _ ↦ 0) ρ x s =
@@ -632,19 +632,13 @@ theorem minimalCouplingKineticLHS_zero_vecPot {ℏ m : ℝ} (hℏ : ℏ ≠ 0) (
           partialCoord l (fun u ↦ rhoCom ρ y u) s) x =
         (Complex.I * (ℏ : ℂ)) *
           partialCoord l (fun y ↦ partialCoord l (fun u ↦ rhoCom ρ y u) s) x := by
-      by_cases hd : DifferentiableAt ℝ (fun y ↦ partialCoord l (fun u ↦ rhoCom ρ y u) s) x
-      · exact partialCoord_const_mul _ hd l
-      · rw [partialCoord_def, partialCoord_def]
-        have hnd : ¬DifferentiableAt ℝ (fun y ↦ (Complex.I * (ℏ : ℂ)) *
-            partialCoord l (fun u ↦ rhoCom ρ y u) s) x := fun hmul ↦ hd (by
-          have hnz : Complex.I * (ℏ : ℂ) ≠ 0 :=
-            mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.2 hℏ)
-          have hinv : (fun y ↦ partialCoord l (fun u ↦ rhoCom ρ y u) s) =
-              fun y ↦ (Complex.I * (ℏ : ℂ))⁻¹ *
-                ((Complex.I * (ℏ : ℂ)) * partialCoord l (fun u ↦ rhoCom ρ y u) s) := by
-            ext y; rw [← mul_assoc, inv_mul_cancel₀ hnz, one_mul]
-          rw [hinv]; exact hmul.const_mul _)
-        rw [fderiv_zero_of_not_differentiableAt hd, fderiv_zero_of_not_differentiableAt hnd]; simp
+      rw [partialCoord_def, partialCoord_def]
+      have hsf := congrFun
+        (fderiv_const_smul_field (𝕜 := ℝ)
+          (f := fun y ↦ partialCoord l (fun u ↦ rhoCom ρ y u) s) (Complex.I * (ℏ : ℂ))) x
+      change fderiv ℝ ((Complex.I * (ℏ : ℂ)) • fun y ↦ partialCoord l (fun u ↦ rhoCom ρ y u) s) x
+          (Pi.single l 1) = _
+      simp only [hsf, Pi.smul_apply, smul_apply, smul_eq_mul]
     rw [hsmul]
     simp only [sub_self, mul_zero, Complex.ofReal_zero, zero_mul, add_zero]; ring
   simp_rw [hterm, ← Finset.mul_sum]
@@ -653,7 +647,7 @@ theorem minimalCouplingKineticLHS_zero_vecPot {ℏ m : ℝ} (hℏ : ℏ ≠ 0) (
   · simp [hm]
   · field_simp [hm, hℏC, Complex.I_ne_zero]
 
-/-- Center-of-mass minimal-coupling von Neumann PDE `\eqref{generic2}` at `(t, x, s)` for
+/-- Center-of-mass minimal-coupling von Neumann PDE Eq. (8) at `(t, x, s)` for
 time-dependent vector potential `A`, scalar potential energy `V = e φ`, and density matrix `ρ`. -/
 def vonNeumannComEq (ℏ m e : ℝ) (A : ℝ → Vec3 → Vec3) (V : ℝ → Vec3 → ℝ)
     (ρ : ℝ → Vec3 → Vec3 → ℂ) (t : ℝ) (x s : Vec3) : Prop :=

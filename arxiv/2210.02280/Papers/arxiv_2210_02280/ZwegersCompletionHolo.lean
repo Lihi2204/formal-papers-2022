@@ -36,7 +36,7 @@ in $z_1$ away from the period lattice $\mathbb{Z}\tau + \mathbb{Z}$.
 ## Source correspondence
 
 Corresponds to the holomorphy step in `\cite{W2022c}`, Lemma 2.1, cited in Section 8.1 of
-Minoru Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`),
+Minoru Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`),
 lines 4036--4091.
 
 ## Formalization Notes

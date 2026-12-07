@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengyuan Lee, Guanding Yu, Huaiyu Dai,
    "Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks",
-   arXiv:2208.06963 (v1), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
+   arXiv:2208.06963 (v2), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import PaperLib.InformationTheory.DifferentialPrivacy.MultivariateGaussianMechan
 This module instantiates the canonical isotropic multivariate Gaussian mechanism of
 `PaperLib.InformationTheory.DifferentialPrivacy.MultivariateGaussianMechanism` (`Definition 2`,
 `Section 2.2` of Lee, Yu, and Dai, *Privacy-Preserving Decentralized Inference with Graph Neural
-Networks in Wireless Networks*, `arXiv:2208.06963v1`) under the explicit square-root-logarithm
+Networks in Wireless Networks*, `arXiv:2208.06963v2`) under the explicit square-root-logarithm
 calibration $\sigma \ge \Delta \sqrt{2 \ln(1.25 / \delta)} / \varepsilon$, proved under standard
 Lean axioms.
 
@@ -34,7 +34,7 @@ Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2208.06963v1`):
+From `main.tex` (`arXiv:2208.06963v2`):
 
 - `Definition 2` (`Section 2.2`, `main.tex:194-200`):
   `isApproxIndistinguishable_multivariateGaussian_isotropic_sqrtLog`.

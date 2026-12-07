@@ -1,5 +1,7 @@
 # gcd-Pairs in $\mathbb{Z}_n$ and Their Graph Representations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Wanchai Tapanyo, Tanyaton Tongpikul, and Suphansa Kaewpradit, *gcd-Pairs in $\mathbb{Z}_n$ and their graph representations* (`arXiv:2206.01847v1`, June 3, 2022).
 
 ## Source & Attribution

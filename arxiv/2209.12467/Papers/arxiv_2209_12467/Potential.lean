@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ public import Papers.arxiv_2209_12467.SuccessProbability
 
 Formalizes Definition 4 (`def:potential`, L1330–1403) and Lemma 6 (`lemma:potential_decrease`,
 L1443–1485; proof `apdx:lemma:potential_decrease`, L3427–3770) of Morinaga, Fukuchi, Sakuma,
-and Akimoto (`arXiv:2209.12467v1`), together with the absolute one-step difference bound from
+and Akimoto (`arXiv:2209.12467v4`), together with the absolute one-step difference bound from
 Appendix H (Eq. 113, L4243–4247).
 
 ## Main declarations
@@ -40,7 +40,7 @@ Appendix H (Eq. 113, L4243–4247).
   `lemma_potential_decrease_small`, `lemma_potential_decrease_large`, `abs_potential_next_sub_le`:
   Lemma 6 (`lemma:potential_decrease`, Eqs. 36–39 and Eq. 113).
 
-## Source correspondence (`template.tex`, `arXiv:2209.12467v1`)
+## Source correspondence (`template.tex`, `arXiv:2209.12467v4`)
 - Definition 4 (`def:potential`, L1330–1403)
 - Lemma 6 (`lemma:potential_decrease`, L1443–1485; proof `apdx:lemma:potential_decrease`,
   L3427–3770)

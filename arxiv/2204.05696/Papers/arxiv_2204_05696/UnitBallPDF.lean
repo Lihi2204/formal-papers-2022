@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Buhmann, Yuan Xu, "Positive definite
-   functions on a regular domain", arXiv:2204.05696v1, https://arxiv.org/abs/2204.05696, DOI:
+   functions on a regular domain", arXiv:2204.05696v3, https://arxiv.org/abs/2204.05696, DOI:
    https://doi.org/10.1093/imanum/drae074. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2204_05696.SphereBridges
 Formalizes the first part of Section 4.1 (unit-ball geodesic distance, hemisphere bijections,
 opposite-hemisphere non-isometry, and positive-definite and strictly positive-definite
 characterizations together with their errata counterexamples) of Buhmann and Xu, *Positive
-definite functions on a regular domain* (`arXiv:2204.05696v1`,
+definite functions on a regular domain* (`arXiv:2204.05696v3`,
 `main.tex`, lines 633--668 and 739--743), under standard Lean
 axioms.
 
@@ -46,12 +46,12 @@ All declarations reside in `namespace Papers.«arxiv-2204.05696»`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.05696v1`), Section 4.1
+* `main.tex` (`arXiv:2204.05696v3`), Section 4.1
   (`\label{eq:mapB-S+}`, `\label{thm:PDF-Ball}`, lines 633--668 and 739--743).
 
 ## Formalization notes
 
-* **Theorem `\label{thm:PDF-Ball}` (`arXiv:2204.05696v1`, `main.tex`, lines 662--668)**: inherits
+* **Theorem `\label{thm:PDF-Ball}` (`arXiv:2204.05696v3`, `main.tex`, lines 662--668)**: inherits
   both Section 3 issues on $\mathbb{S}^d_{d+1,+}$; unguarded PDF necessity fails on $\mathbb{B}^2$
   (`isPosDefOnDomain_unitBall_hemisphereCounterexampleFn`) and closed-ball strict positive
   definiteness fails for `Real.cosh` (`not_isStrictlyPosDefOnDomain_cosh_unitBall`). Repaired by

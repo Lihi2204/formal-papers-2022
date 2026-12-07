@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jacobo Ayensa-Jiménez, Mohamed H. Doweidar,
    Manuel Doblaré, Eamonn A. Gaffney, "Cell dynamics in microfluidic devices under heterogeneous
-   chemotaxis and growth conditions: a mathematical study", arXiv:2210.14217 (v1),
-   https://arxiv.org/abs/2210.14217v1. Original paper copyright (c) 2022 the author(s), licensed
+   chemotaxis and growth conditions: a mathematical study", arXiv:2210.14217 (v2),
+   https://arxiv.org/abs/2210.14217v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,7 +38,7 @@ import Mathlib.Tactic.Positivity
 
 Formalization in Lean with standard Lean axioms of Section 3.1.1 (`twcl`) and the consumption
 kinetics and fast-transient PDE bridges of Section 3.1.2 (`ccoc`) of Ayensa-Jiménez, Doweidar,
-Doblaré, and Gaffney (`arXiv:2210.14217v1`):
+Doblaré, and Gaffney (`arXiv:2210.14217v2`):
 1. **Weak consumption limit** (`twcl`, Section 3.1.1): characteristic maps `weakConsF`,
    `weakConsG`, `weakConsFront`, growth kernel `weakConsK` via `outerLinearSol`, explicit profile
    `weakConsProfile` derived from `charDensitySol`, exact linear-growth integral without assuming

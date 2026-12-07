@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Blas, M. Cerna Maguiña, L. F. dos
    Santos, "Modified AKNS model, Riccati-type pseudo-potential approach and infinite towers of
-   quasi-conservation laws", arXiv:2203.14745 (v1), https://arxiv.org/abs/2203.14745, DOI:
+   quasi-conservation laws", arXiv:2203.14745 (v2), https://arxiv.org/abs/2203.14745, DOI:
    https://doi.org/10.1142/S0217979222500709. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,10 +20,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
 /-!
-# Section 1: Order-by-Order Conservation and Quasi-Conservation Laws (`n = 0..5`)
+# Section 2: Order-by-Order Conservation and Quasi-Conservation Laws (`n = 0..5`)
 
 This module formalizes all order-by-order (`n = 0, 1, 2, 3, 4, 5`) local and interval-integral
-conservation and quasi-conservation laws of Section 1 (`sec:riccati`) of `arXiv:2203.14745v1`,
+conservation and quasi-conservation laws of Section 2 (`sec:riccati`) of `arXiv:2203.14745v2`,
 built on the closed-form Appendix A–B expansions in `ExpansionCoefficients`:
 
 * Orders `n = 0, 1`: trivial zeroth order, field normalization law, and spatial flux balance.
@@ -51,12 +51,16 @@ built on the closed-form Appendix A–B expansions in `ExpansionCoefficients`:
 
 ## Source correspondence
 
-* Section 1 (`sec:riccati`): `anocons` specializations at `n = 0..5` (`n1`–`charge5a1`) and
-  parity-symmetric spacetime anomaly vanishing (`∫ dt ∫ dx = 0`) in `arXiv:2203.14745v1`.
+* Section 2 (`sec:riccati`): `anocons` specializations at `n = 0..5` (`n1`–`charge5a1`) and
+  parity-symmetric spacetime anomaly vanishing (`∫ dt ∫ dx = 0`) in `arXiv:2203.14745v2`.
+  For the corresponding improper spatial (`∫_{-∞}^∞ dx`), Leibniz time-derivative (`dQ/dt`),
+  improper spacetime (`∫_{-∞}^∞ dt ∫_{-∞}^∞ dx`), and asymptotic conservation theorems with
+  explicit decay and integrability hypotheses, see `Papers.arxiv_2203_14745.RiccatiImproperCharges`.
 
 ## Formalization Notes
 
-* Repaired terms: `-(i / 4) ∂ₓ(X q̄ q)` in `χ_2` (`chixt`); `(3 / 32) i q̄² ∂ₜ(q²)` and
+* Repaired terms: `+(i / 4) ∂ₓ[((1 / 2) V'(q̄ q) + q̄ q)(q̄ ∂ₓ q - q ∂ₓ q̄) - X q̄ q]` replacing
+  `-(i / 4) ∂ₓ[X q̄ q - X (q ∂ₓ q̄ - q̄ ∂ₓ q)]` in `χ_2` (`chixt`); `(3 / 32) i q̄² ∂ₜ(q²)` and
   `+(1 / 16) ∂ₓ² q ∂ₓ² q̄` in `χ₃ˣ` (`chi3xt`); factor `i / 4` on `Q^{(4)}_a` (`charge4a`);
   `-5 (q̄ q)² (1 + (1 / 2) V'') ∂ₓ(q̄ q)` in `(16 / i) χ₄ˣ` and `(i / 32)(2 q̄ q + V')` in `β₁`.
 -/
@@ -466,7 +470,8 @@ theorem makns_order_three {V' : ℂ → ℂ} {q qb : ℝ × ℝ → ℂ}
     ext z; rw [maknsAt_apply]; simp only [show (3 : ℕ) ≠ 0 by omega, ↓reduceIte, sub_zero]
   rwa [hax, hat, partialX_neg, ← sub_eq_add_neg] at h
 
-/-- Repaired local divergence identity for `χ_2` including the `-(i / 4) ∂ₓ(X q̄ q)` term. -/
+/-- Repaired local divergence identity for `χ_2` using
+`((1 / 2) V'(q̄ q) + q̄ q)(q̄ ∂ₓ q - q ∂ₓ q̄)` inside `+(i / 4) ∂ₓ[... - X q̄ q]` (`chixt`). -/
 theorem chiSeq_two_eq_xt {V V' : ℂ → ℂ} {q qb : ℝ × ℝ → ℂ} {p : ℝ × ℝ}
     (hq : ContDiff ℝ (⊤ : ℕ∞) q) (hqb : ContDiff ℝ (⊤ : ℕ∞) qb)
     (hV' : ContDiff ℝ (⊤ : ℕ∞) (fun z ↦ V' (qb z * q z)))

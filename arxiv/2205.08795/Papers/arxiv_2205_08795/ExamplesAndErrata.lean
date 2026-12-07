@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, "Degenerations and order of
-   graphs realized by finite abelian groups", arXiv:2205.08795 (v1),
+   graphs realized by finite abelian groups", arXiv:2205.08795 (v2),
    https://arxiv.org/abs/2205.08795. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ disproofs of Section 3 and Section 4 errata (`\label{prp1}`, degeneration vs.
 `SubgraphLE`, non-lattice structure of `PrimeFamilyGraphPosetWithBot`, fixed-order slice
 non-containment, rank generating function, and saturated chain counts), and unconditional
 standing-hypothesis non-vacuity witnesses for Rameez Raja, *"Degenerations and order of graphs
-realized by finite abelian groups"* (`Degenerations.tex`, `arXiv:2205.08795v1`), under standard
+realized by finite abelian groups"* (`Degenerations.tex`, `arXiv:2205.08795v2`), under standard
 Lean axioms inside `namespace Papers.arxiv_2205_08795`.
 -/
 

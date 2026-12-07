@@ -26,28 +26,28 @@ over a feasible set `𝒰 : Set U` with objective `J : U → ℝ`, two inequalit
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08548».primalFeasible`: the constraint-feasible subset
+- `Papers.arxiv_2204_08548.primalFeasible`: the constraint-feasible subset
   `{u ∈ 𝒰 | Js u ≤ εs ∧ Jo u ≤ εo}`.
-- `Papers.«arxiv-2204.08548».variationalLagrangian`: the variational Lagrangian
+- `Papers.arxiv_2204_08548.variationalLagrangian`: the variational Lagrangian
   `J u + μs * (Js u - εs) + μo * (Jo u - εo)`.
-- `Papers.«arxiv-2204.08548».dualFunction`: the extended-real dual function
+- `Papers.arxiv_2204_08548.dualFunction`: the extended-real dual function
   `⨅ u ∈ 𝒰, (variationalLagrangian J Js Jo εs εo u μs μo : EReal)`.
-- `Papers.«arxiv-2204.08548».primalOptVal`, `Papers.«arxiv-2204.08548».dualOptVal`:
+- `Papers.arxiv_2204_08548.primalOptVal`, `Papers.arxiv_2204_08548.dualOptVal`:
   the extended-real primal and dual optimal values.
-- `Papers.«arxiv-2204.08548».dualFunction_concave_ereal`,
-  `Papers.«arxiv-2204.08548».dualFunction_real_concaveOn`: concavity of the dual function in the
+- `Papers.arxiv_2204_08548.dualFunction_concave_ereal`,
+  `Papers.arxiv_2204_08548.dualFunction_real_concaveOn`: concavity of the dual function in the
   multipliers `(μs, μo)`.
-- `Papers.«arxiv-2204.08548».dualFunction_le_of_mem_primalFeasible`,
-  `Papers.«arxiv-2204.08548».dualOptVal_le_primalOptVal`: weak duality.
-- `Papers.«arxiv-2204.08548».optimality_conditions_of_lagrangian_saddle` (plus projections
+- `Papers.arxiv_2204_08548.dualFunction_le_of_mem_primalFeasible`,
+  `Papers.arxiv_2204_08548.dualOptVal_le_primalOptVal`: weak duality.
+- `Papers.arxiv_2204_08548.optimality_conditions_of_lagrangian_saddle` (plus projections
   `primal_optimal_of_kkt`, `dual_optimal_of_kkt`, `zero_duality_gap_of_kkt`): sufficient
   Karush–Kuhn–Tucker / saddle-point optimality conditions yielding primal optimality, dual
   optimality, and zero duality gap.
-- `Papers.«arxiv-2204.08548».primal_optimal_of_constraint_shift`: transfer of primal feasibility
+- `Papers.arxiv_2204_08548.primal_optimal_of_constraint_shift`: transfer of primal feasibility
   and optimality under constant additive shifts of the constraint functionals and tolerances.
-- `Papers.«arxiv-2204.08548».optimality_conditions_reverse_calibration`: reverse calibration of
+- `Papers.arxiv_2204_08548.optimality_conditions_reverse_calibration`: reverse calibration of
   tolerances `(Js uStar, Jo uStar)` from a Lagrangian minimizer for fixed nonnegative multipliers.
-- `Papers.«arxiv-2204.08548».exists_nondegenerate_saddle_witness`: concrete non-degenerate
+- `Papers.arxiv_2204_08548.exists_nondegenerate_saddle_witness`: concrete non-degenerate
   witness on `Fin 2 → ℝ` with strictly positive multipliers and both quadratic constraints active.
 
 ## Source correspondence
@@ -56,7 +56,7 @@ Corresponds to Section 3.1 (eqs. (11)–(12), Theorem 1, and the reverse calibra
 following Theorem 1) of `arXiv:2204.08548v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08548
 
@@ -66,7 +66,7 @@ variable {U : Type*}
 
 /-- The primal feasible set `{u ∈ 𝒰 | Js u ≤ εs ∧ Jo u ≤ εo}` of policies in `𝒰` satisfying
 both inequality constraints `Js u ≤ εs` and `Jo u ≤ εo`. -/
-def primalFeasible (𝒰 : Set U) (Js Jo : U → ℝ) (εs εo : ℝ) : Set U :=
+@[expose] def primalFeasible (𝒰 : Set U) (Js Jo : U → ℝ) (εs εo : ℝ) : Set U :=
   {u ∈ 𝒰 | Js u ≤ εs ∧ Jo u ≤ εo}
 
 /-- Unfolding lemma for `primalFeasible`. -/
@@ -88,7 +88,7 @@ lemma primalFeasible_subset (𝒰 : Set U) (Js Jo : U → ℝ) (εs εo : ℝ) :
 /-- The variational Lagrangian `J u + μs * (Js u - εs) + μo * (Jo u - εo)` associated with
 objective `J`, two constraint functionals `Js, Jo`, tolerances `εs, εo`, and multipliers
 `μs, μo`. -/
-def variationalLagrangian (J Js Jo : U → ℝ) (εs εo : ℝ) (u : U) (μs μo : ℝ) : ℝ :=
+@[expose] def variationalLagrangian (J Js Jo : U → ℝ) (εs εo : ℝ) (u : U) (μs μo : ℝ) : ℝ :=
   J u + μs * (Js u - εs) + μo * (Jo u - εo)
 
 /-- Unfolding lemma for `variationalLagrangian`. -/
@@ -142,6 +142,7 @@ lemma variationalLagrangian_le_obj {𝒰 : Set U} {J Js Jo : U → ℝ} {εs εo
 
 /-- The extended-real dual function `⨅ u ∈ 𝒰, (variationalLagrangian J Js Jo εs εo u μs μo : EReal)`
 of the two-constraint primal problem. -/
+@[expose]
 noncomputable def dualFunction (𝒰 : Set U) (J Js Jo : U → ℝ) (εs εo : ℝ) (μs μo : ℝ) : EReal :=
   ⨅ u ∈ 𝒰, (variationalLagrangian J Js Jo εs εo u μs μo : EReal)
 
@@ -165,7 +166,7 @@ lemma dualFunction_le_variationalLagrangian {𝒰 : Set U} {J Js Jo : U → ℝ}
   iInf₂_le u hu
 
 /-- The extended-real primal optimal value `⨅ u ∈ primalFeasible 𝒰 Js Jo εs εo, (J u : EReal)`. -/
-noncomputable def primalOptVal (𝒰 : Set U) (J Js Jo : U → ℝ) (εs εo : ℝ) : EReal :=
+@[expose] noncomputable def primalOptVal (𝒰 : Set U) (J Js Jo : U → ℝ) (εs εo : ℝ) : EReal :=
   ⨅ u ∈ primalFeasible 𝒰 Js Jo εs εo, (J u : EReal)
 
 /-- Unfolding lemma for `primalOptVal`. -/
@@ -188,7 +189,7 @@ lemma primalOptVal_le_of_mem {𝒰 : Set U} {J Js Jo : U → ℝ} {εs εo : ℝ
 
 /-- The extended-real dual optimal value obtained by maximizing `dualFunction` over all pairs of
 nonnegative multipliers `μs ≥ 0`, `μo ≥ 0`. -/
-noncomputable def dualOptVal (𝒰 : Set U) (J Js Jo : U → ℝ) (εs εo : ℝ) : EReal :=
+@[expose] noncomputable def dualOptVal (𝒰 : Set U) (J Js Jo : U → ℝ) (εs εo : ℝ) : EReal :=
   ⨆ μs : ℝ, ⨆ (_ : 0 ≤ μs), ⨆ μo : ℝ, ⨆ (_ : 0 ≤ μo), dualFunction 𝒰 J Js Jo εs εo μs μo
 
 /-- Unfolding lemma for `dualOptVal`. -/
@@ -448,8 +449,9 @@ with zero duality gap. -/
 theorem exists_nondegenerate_saddle_witness :
     ∃ (𝒰 : Set (Fin 2 → ℝ)) (J Js Jo : (Fin 2 → ℝ) → ℝ) (εs εo : ℝ)
       (uStar : Fin 2 → ℝ) (μsStar μoStar : ℝ),
-      0 < μsStar ∧ 0 < μoStar ∧
+      0 < μsStar ∧ 0 < μoStar ∧ 0 < εs ∧ 0 < εo ∧ 0 < J uStar ∧
       uStar ∈ 𝒰 ∧
+      (∃ u ∈ 𝒰, J u < J uStar) ∧
       Js uStar = εs ∧ Jo uStar = εo ∧
       (∀ u ∈ 𝒰, variationalLagrangian J Js Jo εs εo uStar μsStar μoStar ≤
         variationalLagrangian J Js Jo εs εo u μsStar μoStar) ∧
@@ -468,6 +470,11 @@ theorem exists_nondegenerate_saddle_witness :
   have huStar : uStar ∈ 𝒰 := Set.mem_univ uStar
   have hμs_pos : 0 < μsStar := by norm_num [μsStar]
   have hμo_pos : 0 < μoStar := by norm_num [μoStar]
+  have hεs_pos : 0 < εs := by norm_num [εs]
+  have hεo_pos : 0 < εo := by norm_num [εo]
+  have hJ_pos : 0 < J uStar := by norm_num [J, uStar]
+  have hunconstr : ∃ u ∈ 𝒰, J u < J uStar :=
+    ⟨![1, 1], Set.mem_univ _, by norm_num [J, uStar]⟩
   have hJs_eq : Js uStar = εs := by simp [Js, uStar, εs]
   have hJo_eq : Jo uStar = εo := by simp [Jo, uStar, εo]
   have hmin : ∀ u ∈ 𝒰, variationalLagrangian J Js Jo εs εo uStar μsStar μoStar ≤
@@ -485,7 +492,8 @@ theorem exists_nondegenerate_saddle_witness :
   have hkkt := optimality_conditions_of_lagrangian_saddle huStar hμs_pos.le hμo_pos.le hmin
     hJs_eq.le hJo_eq.le (by rw [hJs_eq]; ring) (by rw [hJo_eq]; ring)
   exact ⟨𝒰, J, Js, Jo, εs, εo, uStar, μsStar, μoStar,
-    hμs_pos, hμo_pos, huStar, hJs_eq, hJo_eq, hmin, hkkt.2.1, hkkt.2.2.2.2.2⟩
+    hμs_pos, hμo_pos, hεs_pos, hεo_pos, hJ_pos, huStar, hunconstr,
+    hJs_eq, hJo_eq, hmin, hkkt.2.1, hkkt.2.2.2.2.2⟩
 
 end ConcreteWitness
 

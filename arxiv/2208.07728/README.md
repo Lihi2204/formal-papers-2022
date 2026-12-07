@@ -1,13 +1,15 @@
 # Simple Deterministic $\mathcal{O}(n \log n)$ Algorithm Finding a Solution of Erdős–Ginzburg–Ziv Theorem
 
-Lean 4 formalization of `arXiv:2208.07728v1` by Seokhwan Choi, Hanpil Kang, and Dongjae Lim.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2208.07728v2` by Seokhwan Choi, Hanpil Kang, and Dongjae Lim.
 
 ## Source & Attribution
 
 - **Title**: *Simple deterministic O(n log n) algorithm finding a solution of Erd\H{o}s-Ginzburg-Ziv theorem*
 - **Author(s)**: Seokhwan Choi, Hanpil Kang, Dongjae Lim
 - **Copyright**: Copyright © 2022 Seokhwan Choi, Hanpil Kang, Dongjae Lim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.07728 (`arXiv:2208.07728v1`); arXiv cs.DS (2022)
+- **Source**: https://arxiv.org/abs/2208.07728 (`arXiv:2208.07728v2`); arXiv cs.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,7 +17,7 @@ Lean 4 formalization of `arXiv:2208.07728v1` by Seokhwan Choi, Hanpil Kang, and 
 ## Mathematical Scope
 
 This formalization covers all definitions, lemmas, theorems, algorithmic procedures, and the
-tree example of Figure 1 in `arXiv:2208.07728v1` under standard Lean axioms (`propext`,
+tree example of Figure 1 in `arXiv:2208.07728v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 - **Section 1 (`Papers/arxiv-2208.07728/Section1PrimeAndComposite.lean`)**:
@@ -74,7 +76,7 @@ tree example of Figure 1 in `arXiv:2208.07728v1` under standard Lean axioms (`pr
 
 ## Formalization Notes
 
-- **Lemma 2 (`egz.tex`, lines 128–136, `arXiv:2208.07728v1`)**:
+- **Lemma 2 (`egz.tex`, lines 128–136, `arXiv:2208.07728v2`)**:
   The displayed statement writes "For non-empty subset $S$ of $\{0, 1, \cdots, p-1\}$ and integer
   $a$ which is not multiple of $p$, $S \subsetneq S \oplus_p \{0, a\}$" without explicitly stating
   $S \neq \{0, 1, \dots, p - 1\}$ ($|S| < p$). In the proof on line 136, the authors explicitly
@@ -85,7 +87,7 @@ tree example of Figure 1 in `arXiv:2208.07728v1` under standard Lean axioms (`pr
   `Papers.arxiv_2208_07728.not_ssubset_modSumset_univ` and
   `Papers.arxiv_2208_07728.lemma2_literal_counterexample`, and the repaired theorem with
   `hproper : S ≠ Finset.univ` is proved in `Papers.arxiv_2208_07728.ssubset_modSumset_pair`.
-- **Figure 1 (`egz.tex`, line 264, `arXiv:2208.07728v1`)**: For
+- **Figure 1 (`egz.tex`, line 264, `arXiv:2208.07728v2`)**: For
   $p = 5$ and $A = \{0, 1, 6, 2, 7, 3, 8, 4, 9\}$, node $i = 5$ ($t_5 = 0$) is obtained from
   $C_3 = \{0, 8, 6, 2, 7\}$ by replacing $b_4 = 2$ with $b_9 = 9$, giving
   $C_5 = \{0, 8, 6, 9, 7\}$ with sum $30 \equiv 0 \pmod{5}$; the figure prints `4` instead of

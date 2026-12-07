@@ -11,31 +11,32 @@ module
 -/
 
 public import PaperLib.Probability.Concentration.ComplexGaussianQuadratic
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Papers.arxiv_2207_14575.LocationOptimization
 public import Papers.arxiv_2207_14575.OutageBounds
 
+import Mathlib.Analysis.Matrix.Order
 import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
 # Stage-2 BTI-I Robust Beamforming, Rank-One SDR Recovery, and Minimax Synthesis
 
 This module formalizes Section III.B, Section III.C (`Algorithm Analysis`),
-Section IV (`\label{worst_Eve}`–`\label{Eve_location}`), and Appendix F (`Proof of Proposition 6`)
-of Jiale Bai, Hui-Ming Wang, and Peng Liu, *Robust IRS-aided Secrecy Transmission with Location
-Optimization* (`arXiv:2207.14575v1`):
+Section IV (`FINAL_VERSION.tex`, lines 688–722, eqs. (35)–(38)), and Appendix F
+(`Proof of Proposition 6`) of Jiale Bai, Hui-Ming Wang, and Peng Liu, *Robust IRS-aided Secrecy
+Transmission with Location Optimization* (`arXiv:2207.14575v1`):
 
 * Kronecker-product vectorization of the Stage-2 eavesdropper channel uncertainty
   $\mathrm{Tr}(\widetilde{\mathbf{G}}_{AE}\mathbf{F}\widetilde{\mathbf{G}}_{AE}^H\mathbf{Q})
   + 2\,\mathrm{Re}\,\mathrm{Tr}(\overline{\mathbf{G}}_{AE}\mathbf{F}
-  \widetilde{\mathbf{G}}_{AE}^H\mathbf{Q}) \le c_1$ (`\label{trans}`–`\label{pout_final}`,
-  eqs. (24)–(28)).
-* Safe deterministic Bernstein-Type Inequality-I (BTI-I) reformulation (`\label{BTI}`, eq. (30)) via
+  \widetilde{\mathbf{G}}_{AE}^H\mathbf{Q}) \le c_1$ (`FINAL_VERSION.tex`, lines 499–525,
+  eqs. (22)–(26)).
+* Safe deterministic Bernstein-Type Inequality-I (BTI-I) reformulation (`FINAL_VERSION.tex`,
+  line 539, eq. (27)) via
   `ProbabilityTheory.HasLaw.measureReal_quadForm_add_two_re_dotProduct_gt_le` from
   `PaperLib.Probability.Concentration.ComplexGaussianQuadratic`, together with its SOC/LMI
-  slack-variable epigraph equivalence (`\label{beam4}`, eq. (34) and `\label{shift3}`, eq. (37)).
+  slack-variable epigraph equivalence (eq. (31) and eq. (34)).
 * Rank-one beamforming recovery $\widetilde{\mathbf{F}}^* = (\mathbf{F}^* \mathbf{h}_b)
   (\mathbf{F}^* \mathbf{h}_b)^H / (\mathbf{h}_b^H \mathbf{F}^* \mathbf{h}_b)$ from any positive
   semidefinite SDR solution $\mathbf{F}^* \succeq \mathbf{0}$ (Proposition 6, Appendix F), proving
@@ -43,11 +44,11 @@ Optimization* (`arXiv:2207.14575v1`):
   \preceq \mathbf{F}^*$, $\mathrm{Re}\,\mathrm{Tr}(\widetilde{\mathbf{F}}^*) \le
   \mathrm{Re}\,\mathrm{Tr}(\mathbf{F}^*)$, exact preservation of Bob's signal power,
   non-increasing Eve signal power for every realization, preservation of the secrecy outage
-  probability constraint eq. (22b), and monotonicity of the quadratic BTI-I matrix
+  probability constraint eq. (20b), and monotonicity of the quadratic BTI-I matrix
   terms.
 * Monotone convergence of the alternating optimization objective sequence (Section III.C,
   Algorithm 3), the end-to-end worst-case eavesdropper box minimax secrecy rate bound (Section IV,
-  eqs. (38)–(41)), and a joint intended-domain non-vacuity witness on the system parameters of
+  eqs. (35)–(38)), and a joint intended-domain non-vacuity witness on the system parameters of
   Table II.
 
 ## Main declarations
@@ -74,52 +75,52 @@ Optimization* (`arXiv:2207.14575v1`):
 ## Source correspondence
 
 * `FINAL_VERSION.tex` (`arXiv:2207.14575v1`):
-  * Section III.B (`\label{BeamPhase}`, `\eqref{trans}`–`\eqref{shift3}`):
+  * Section III.B (`FINAL_VERSION.tex`, lines 499–635, eqs. (22)–(34)):
     `colVec`, `stageTwoConstTerm`, `btiQuadMatrix`, `btiLinVector`,
     `secrecyRate_ge_iff_bti_quad`, `btiDeterministicMargin`,
     `measureReal_secrecyOutage_le_of_bti`, `btiSlackFeasible`,
     `btiDeterministicMargin_le_zero_iff_slack`.
-  * Proposition 6 & Appendix F (`\label{beam2}`, lines 590–595, 882–896):
+  * Proposition 6 & Appendix F (`FINAL_VERSION.tex`, lines 555–595, 882–896):
     `rankOneRecoveryVec`, `rankOneRecoveryMatrix`, `rank_rankOneRecoveryMatrix_eq_one`,
     `sub_rankOneRecoveryMatrix_posSemidef`, `re_trace_rankOneRecoveryMatrix_le`,
     `quadForm_hb_rankOneRecoveryMatrix_eq`, `re_quadForm_he_rankOneRecoveryMatrix_le`,
     `measureReal_secrecyRate_ge_rankOneRecovery`.
-  * Section III.C & Section IV (`Algorithm 3`, `\eqref{worst_Eve}`–`\eqref{Eve_location}`):
+  * Section III.C & Section IV (`Algorithm 3`, `FINAL_VERSION.tex`, lines 688–722, eqs. (35)–(38)):
     `ao_objective_monotone_convergent`, `minimax_worstCase_eve_secrecyRate_bound`,
     `exists_intended_domain_irs_secrecy_witness`.
 
 ## Formalization Notes
 
-* Equations (34b) and (37b) (`FINAL_VERSION.tex`, lines 580 and
-  633) write the SOC second block as `2 a_{AE}` instead of `√2 a_{AE}` (which matches eq. (30),
+* Equations (31b) and (34b) (`FINAL_VERSION.tex`, lines 580 and
+  633) write the SOC second block as `2 a_{AE}` instead of `√2 a_{AE}` (which matches eq. (27),
   line 539, where the variance term is `‖vec(A_{AE})‖² + 2‖a_{AE}‖²`). Using
   `√2 a_{AE}` yields exact equivalence (`btiDeterministicMargin_le_zero_iff_slack`), while the
   paper's `2 a_{AE}` SOC constraint is strictly stronger and still implies the BTI-I bound
   (`btiSlackConservative_implies_margin_le_zero`).
 * Appendix F (`FINAL_VERSION.tex`, lines 888–896) proves that $\widetilde{\mathbf{F}}^*$ preserves
   Bob's SNR, does not increase Eve's SNR or transmit power, and therefore satisfies the exact
-  outage probability constraint eq. (22b) (`\label{AOb}`, formalized in
-  `measureReal_secrecyRate_ge_rankOneRecovery`), while inferring eq. (30) directly
-  from. Although the linear-term norm `‖a_{AE}(\widetilde{\mathbf{F}}^*)‖₂` can
+  outage probability constraint eq. (20b) (`FINAL_VERSION.tex`, line 477, formalized in
+  `measureReal_secrecyRate_ge_rankOneRecovery`), while inferring eq. (27) directly from
+  eq. (20b). Although the linear-term norm `‖a_{AE}(\widetilde{\mathbf{F}}^*)‖₂` can
   exceed `‖a_{AE}(\mathbf{F}^*)‖₂` in isolation (`exists_rankOneRecovery_btiLin_increase`), the
-  companion module `Papers.arxiv_2207_14575.StageTwoOptimality` proves that the full eq. (30)
+  companion module `Papers.arxiv_2207_14575.StageTwoOptimality` proves that the full eq. (27)
   deterministic margin `btiDeterministicMargin` and SDP epigraph `btiSlackFeasible` (with exact
   variance term `2‖a_{AE}‖₂²`) DO satisfy Proposition 6 rank-one exactness
   (`btiDeterministicMargin_rankOneRecovery_le`, `btiSlackFeasible_rankOneRecovery`), whereas the
-  printed `4‖a_{AE}‖₂²` SOC variant in eq. (34b) can be violated
+  printed `4‖a_{AE}‖₂²` SOC variant in eq. (31b) can be violated
   (`erratum_btiSlackConservative_rankOneRecovery`). `Papers.arxiv_2207_14575.StageTwoChannel`
-  refutes the i.i.d. `M × N_t` Stage-2 noise assumption of eq. (25) and establishes the physical
-  `M × M` Stage-2 BTI-I outage guarantee (`measureReal_stageTwo_secrecyOutage_le_of_bti`).
+  refutes the i.i.d. `M × N_t` Stage-2 noise assumption of eqs. (23)–(25) and establishes the
+  physical `M × M` Stage-2 BTI-I outage guarantee (`measureReal_stageTwo_secrecyOutage_le_of_bti`).
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory ProbabilityTheory Real Set TauCeti TauCeti.Probability
 open scoped BigOperators ComplexConjugate ComplexOrder ENNReal Kronecker Matrix NNReal
 
 namespace Papers.arxiv_2207_14575
 
-/-! ### 1. Kronecker-Product Vectorization of Stage-2 Outage Condition (Eqs. (24)–(28)) -/
+/-! ### 1. Kronecker-Product Vectorization of Stage-2 Outage Condition (Eqs. (22)–(26)) -/
 
 section StageTwoVectorization
 
@@ -130,13 +131,13 @@ def colVec {M N_t : ℕ} (A : Matrix (Fin M) (Fin N_t) ℂ) : Fin N_t × Fin M �
 
 /-- Definitional unfolding of `colVec`. -/
 theorem colVec_def {M N_t : ℕ} (A : Matrix (Fin M) (Fin N_t) ℂ) (p : Fin N_t × Fin M) :
-    colVec A p = A p.2 p.1 := rfl
+    colVec A p = A p.2 p.1 := by rfl
 
 @[simp]
 theorem colVec_apply {M N_t : ℕ} (A : Matrix (Fin M) (Fin N_t) ℂ) (n : Fin N_t) (m : Fin M) :
-    colVec A (n, m) = A m n := rfl
+    colVec A (n, m) = A m n := by rfl
 
-/-- Deterministic right-hand side constant `c₁` in eq. (24):
+/-- Deterministic right-hand side constant `c₁` in eq. (22):
 `2^{-R} (σ² + Re Tr(G_{AB} F G_{AB}^H Q)) - σ² - Re Tr(\overline{G}_{AE} F \overline{G}_{AE}^H Q)`.
 -/
 noncomputable def stageTwoConstTerm {M N_t : ℕ} (σ_sq R : ℝ)
@@ -151,9 +152,9 @@ theorem stageTwoConstTerm_def {M N_t : ℕ} (σ_sq R : ℝ)
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (Q : Matrix (Fin M) (Fin M) ℂ) :
     stageTwoConstTerm σ_sq R G_AB G_bar_AE F Q =
       (2 : ℝ) ^ (-R) * (σ_sq + ((G_AB * F * G_ABᴴ * Q).trace).re) -
-        σ_sq - ((G_bar_AE * F * G_bar_AEᴴ * Q).trace).re := rfl
+        σ_sq - ((G_bar_AE * F * G_bar_AEᴴ * Q).trace).re := by rfl
 
-/-- Hermitian Kronecker matrix `A_{AE} = δ² (Fᵀ ⊗ₖ Q)` in eq. (25). -/
+/-- Hermitian Kronecker matrix `A_{AE} = δ² (Fᵀ ⊗ₖ Q)` in eq. (23). -/
 noncomputable def btiQuadMatrix {M N_t : ℕ} (δ : ℝ)
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (Q : Matrix (Fin M) (Fin M) ℂ) :
     Matrix (Fin N_t × Fin M) (Fin N_t × Fin M) ℂ :=
@@ -162,7 +163,7 @@ noncomputable def btiQuadMatrix {M N_t : ℕ} (δ : ℝ)
 /-- Definitional unfolding of `btiQuadMatrix`. -/
 theorem btiQuadMatrix_def {M N_t : ℕ} (δ : ℝ)
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (Q : Matrix (Fin M) (Fin M) ℂ) :
-    btiQuadMatrix δ F Q = ((δ ^ 2 : ℝ) : ℂ) • (Fᵀ ⊗ₖ Q) := rfl
+    btiQuadMatrix δ F Q = ((δ ^ 2 : ℝ) : ℂ) • (Fᵀ ⊗ₖ Q) := by rfl
 
 /-- `btiQuadMatrix δ F Q` is Hermitian whenever `F` and `Q` are Hermitian. -/
 theorem isHermitian_btiQuadMatrix {M N_t : ℕ} (δ : ℝ)
@@ -203,7 +204,7 @@ theorem posSemidef_btiQuadMatrix {M N_t : ℕ} (δ : ℝ)
   have hδ : (0 : ℂ) ≤ ((δ ^ 2 : ℝ) : ℂ) := Complex.nonneg_iff.mpr ⟨sq_nonneg δ, rfl⟩
   simpa [btiQuadMatrix_def] using (hFT.kronecker hQ).smul hδ
 
-/-- Linear coefficient vector `a_{AE} = δ (Fᵀ ⊗ₖ Q) vec(\overline{G}_{AE})` in eq. (26). -/
+/-- Linear coefficient vector `a_{AE} = δ (Fᵀ ⊗ₖ Q) vec(\overline{G}_{AE})` in eq. (24). -/
 noncomputable def btiLinVector {M N_t : ℕ} (δ : ℝ)
     (G_bar_AE : Matrix (Fin M) (Fin N_t) ℂ)
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (Q : Matrix (Fin M) (Fin M) ℂ) :
@@ -214,7 +215,7 @@ noncomputable def btiLinVector {M N_t : ℕ} (δ : ℝ)
 theorem btiLinVector_def {M N_t : ℕ} (δ : ℝ)
     (G_bar_AE : Matrix (Fin M) (Fin N_t) ℂ)
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (Q : Matrix (Fin M) (Fin M) ℂ) :
-    btiLinVector δ G_bar_AE F Q = ((δ : ℂ) • (Fᵀ ⊗ₖ Q)) *ᵥ colVec G_bar_AE := rfl
+    btiLinVector δ G_bar_AE F Q = ((δ : ℂ) • (Fᵀ ⊗ₖ Q)) *ᵥ colVec G_bar_AE := by rfl
 
 /-- Kronecker trace identity: `Tr(A * F * Bᴴ * Q) = vec(B)ᴴ * (Fᵀ ⊗ₖ Q) * vec(A)`. -/
 private lemma trace_mul_conjTranspose_mul_eq_kronecker {M N_t : ℕ}
@@ -242,7 +243,7 @@ private lemma trace_mul_conjTranspose_mul_eq_kronecker {M N_t : ℕ}
         Finset.sum_congr rfl fun (m₁ : Fin M) _ ↦ ?_
   ring
 
-/-- Quadratic form identity (eq. (25)):
+/-- Quadratic form identity (eq. (23)):
 `Re Tr((δ U) F (δ U)ᴴ Q) = Re (uᴴ A_{AE} u)` where `u = vec(U)`. -/
 theorem re_trace_quad_eq_quadForm {M N_t : ℕ} (δ : ℝ)
     (U : Matrix (Fin M) (Fin N_t) ℂ)
@@ -262,7 +263,7 @@ theorem re_trace_quad_eq_quadForm {M N_t : ℕ} (δ : ℝ)
   rw [htr, trace_mul_conjTranspose_mul_eq_kronecker, btiQuadMatrix_def, Matrix.smul_mulVec,
     dotProduct_smul, smul_eq_mul]
 
-/-- Linear cross-term identity (eq. (26)):
+/-- Linear cross-term identity (eq. (24)):
 `Re Tr(\overline{G} F (δ U)ᴴ Q) = Re (uᴴ a_{AE})`. -/
 theorem re_trace_cross_eq_dotProduct {M N_t : ℕ} (δ : ℝ)
     (G_bar U : Matrix (Fin M) (Fin N_t) ℂ)
@@ -281,7 +282,7 @@ theorem re_trace_cross_eq_dotProduct {M N_t : ℕ} (δ : ℝ)
   rw [htr1, trace_mul_conjTranspose_mul_eq_kronecker, btiLinVector_def,
     Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
 
-/-- **Exact Quadratic-Plus-Linear Equivalence (Eq. (27))**:
+/-- **Exact Quadratic-Plus-Linear Equivalence (Eqs. (22)–(25))**:
 for `G_{AE} = \overline{G}_{AE} + δ U` and `σ² > 0`,
 `R ≤ secrecyRate σ² G_{AB} G_{AE} ϕ f ↔ Re (uᴴ A_{AE} u + 2 uᴴ a_{AE}) ≤ c₁`. -/
 theorem secrecyRate_ge_iff_bti_quad {M N_t : ℕ} {σ_sq R δ : ℝ} (hσ : 0 < σ_sq)
@@ -330,13 +331,13 @@ theorem secrecyRate_ge_iff_bti_quad {M N_t : ℕ} {σ_sq R δ : ℝ} (hσ : 0 < 
 
 end StageTwoVectorization
 
-/-! ### 2. BTI-I Safe Outage Guarantee and SOC/LMI Slack Equivalence (Eqs. (29)–(37)) -/
+/-! ### 2. BTI-I Safe Outage Guarantee and SOC/LMI Slack Equivalence (Eqs. (26)–(34)) -/
 
 section BtiOutageGuarantee
 
-/-- Deterministic Bernstein-Type Inequality-I left-hand margin in eq. (30):
+/-- Deterministic Bernstein-Type Inequality-I left-hand margin in eq. (27):
 `Re Tr(A_{AE}) + √(2 ϱ) √(‖A_{AE}‖_F² + 2‖a_{AE}‖₂²) + ϱ λ⁺(A_{AE}) - c₁` with `ϱ = -log p_out`. -/
-noncomputable def btiDeterministicMargin {M N_t : ℕ} (σ_sq R δ p_out : ℝ)
+@[expose] noncomputable def btiDeterministicMargin {M N_t : ℕ} (σ_sq R δ p_out : ℝ)
     (G_AB G_bar : Matrix (Fin M) (Fin N_t) ℂ)
     {F : Matrix (Fin N_t) (Fin N_t) ℂ} (hF : F.IsHermitian)
     {Q : Matrix (Fin M) (Fin M) ℂ} (hQ : Q.IsHermitian) : ℝ :=
@@ -347,7 +348,7 @@ noncomputable def btiDeterministicMargin {M N_t : ℕ} (σ_sq R δ p_out : ℝ)
   A.trace.re + √(2 * ϱ) * √((∑ p, ∑ q, ‖A p q‖ ^ 2) + 2 * ∑ p, ‖a p‖ ^ 2) +
     ϱ * hA.maxEigenvaluePosPart - stageTwoConstTerm σ_sq R G_AB G_bar F Q
 
-/-- **Safe BTI-I Secrecy Outage Probability Theorem (Lemma 1 & Eq. (30))**:
+/-- **Safe BTI-I Secrecy Outage Probability Theorem (Lemma 1 & Eq. (27))**:
 when `u ~ 𝒞𝒩(0, I_{N_t × M})`, `0 < p_out ≤ 1`, and `btiDeterministicMargin ≤ 0`, the secrecy
 outage probability satisfies `P{R_s < R} ≤ p_out`. -/
 theorem measureReal_secrecyOutage_le_of_bti {Ω : Type*} [MeasurableSpace Ω]
@@ -396,9 +397,9 @@ theorem measureReal_secrecyOutage_le_of_bti {Ω : Type*} [MeasurableSpace Ω]
     rw [neg_neg, Real.exp_log hp0]
   exact ((measureReal_mono hsub (measure_ne_top P_meas _)).trans htail).trans_eq hexp
 
-/-- Slack-variable SOC + LMI feasibility predicate for eqs. (34) and (37) with exact variance
+/-- Slack-variable SOC + LMI feasibility predicate for eqs. (31) and (34) with exact variance
 coefficient `2` on `‖a_{AE}‖₂²`. -/
-def btiSlackFeasible {M N_t : ℕ} (σ_sq R δ p_out : ℝ)
+@[expose] def btiSlackFeasible {M N_t : ℕ} (σ_sq R δ p_out : ℝ)
     (G_AB G_bar : Matrix (Fin M) (Fin N_t) ℂ)
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (Q : Matrix (Fin M) (Fin M) ℂ)
     (ζ υ : ℝ) : Prop :=
@@ -516,7 +517,7 @@ private lemma maxEigenvaluePosPart_le_iff_sub_posSemidef
       rw [hquad, Complex.nonneg_iff, Complex.ofReal_re] at hv_nonneg
       linarith [hv_nonneg.1]
 
-/-- **Exact Slack-Variable Epigraph Equivalence (Eqs. (30), (34), (37))**:
+/-- **Exact Slack-Variable Epigraph Equivalence (Eqs. (27), (31), (34))**:
 for Hermitian `F, Q` and `0 < p_out ≤ 1`, `btiDeterministicMargin ≤ 0` holds iff there exist slack
 variables `ζ, υ` satisfying `btiSlackFeasible`. -/
 theorem btiDeterministicMargin_le_zero_iff_slack {M N_t : ℕ} {σ_sq R δ p_out : ℝ}
@@ -545,7 +546,7 @@ theorem btiDeterministicMargin_le_zero_iff_slack {M N_t : ℕ} {σ_sq R δ p_out
     have h2 : ϱ * hA.maxEigenvaluePosPart ≤ ϱ * υ := mul_le_mul_of_nonneg_left hυ hϱ
     linarith
 
-/-- Conservative implication from the paper's eqs. (34b)/(37b) variant with `4 ‖a_{AE}‖₂²`:
+/-- Conservative implication from the paper's eqs. (31b)/(34b) variant with `4 ‖a_{AE}‖₂²`:
 any `(ζ, υ)` satisfying the `2 a_{AE}` SOC constraint also satisfies `btiDeterministicMargin ≤ 0`.
 -/
 theorem btiSlackConservative_implies_margin_le_zero {M N_t : ℕ} {σ_sq R δ p_out : ℝ}
@@ -577,20 +578,20 @@ section RankOneRecovery
 
 /-- Rank-one recovered beamforming vector
 `\widetilde{f}^* = (h_b^H F^* h_b)^{-1/2} F^* h_b` in Appendix F. -/
-noncomputable def rankOneRecoveryVec {N_t : ℕ}
+@[expose] noncomputable def rankOneRecoveryVec {N_t : ℕ}
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (h_b : Fin N_t → ℂ) : Fin N_t → ℂ :=
   ((√((star h_b ⬝ᵥ (F *ᵥ h_b)).re))⁻¹ : ℂ) • (F *ᵥ h_b)
 
 /-- Rank-one recovered covariance matrix `\widetilde{F}^* = \widetilde{f}^* \widetilde{f}^{*H}`
 in Appendix F. -/
-noncomputable def rankOneRecoveryMatrix {N_t : ℕ}
+@[expose] noncomputable def rankOneRecoveryMatrix {N_t : ℕ}
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (h_b : Fin N_t → ℂ) : Matrix (Fin N_t) (Fin N_t) ℂ :=
   outerSelf (rankOneRecoveryVec F h_b)
 
 /-- Definitional unfolding of `rankOneRecoveryMatrix`. -/
 theorem rankOneRecoveryMatrix_def {N_t : ℕ}
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (h_b : Fin N_t → ℂ) :
-    rankOneRecoveryMatrix F h_b = outerSelf (rankOneRecoveryVec F h_b) := rfl
+    rankOneRecoveryMatrix F h_b = outerSelf (rankOneRecoveryVec F h_b) := by rfl
 
 /-- `rankOneRecoveryMatrix F h_b` is positive semidefinite. -/
 theorem posSemidef_rankOneRecoveryMatrix {N_t : ℕ}
@@ -863,7 +864,7 @@ theorem re_quadForm_he_rankOneRecoveryMatrix_le {N_t : ℕ}
   rw [Matrix.sub_mulVec, dotProduct_sub, Complex.sub_re] at h1
   linarith
 
-/-- **Secrecy Outage Constraint Preservation under Rank-One Recovery (`Proposition 6`, Eq. (22b))**:
+/-- **Secrecy Outage Constraint Preservation under Rank-One Recovery (`Proposition 6`, Eq. (20b))**:
 for any PSD SDR matrix `F^* ⪰ 0` with `0 < Re(h_b^H F^* h_b)`, the rank-one beamformer
 `\widetilde{f}^* = rankOneRecoveryVec F^* h_b` achieves at least the SDR secrecy rate on every
 channel realization, so its secrecy outage probability `Pr{R_s < R}` is at most the SDR outage
@@ -1043,7 +1044,7 @@ theorem ao_objective_monotone_convergent {R : ℕ → ℝ} {R_max : ℝ}
     Filter.Tendsto R Filter.atTop (nhds (⨆ n : ℕ, R n)) :=
   tendsto_atTop_ciSup (monotone_nat_of_le_succ hmono) ⟨R_max, Set.forall_mem_range.mpr hbdd⟩
 
-/-- **Section IV Worst-Case Eavesdropper Box Minimax Secrecy Bound (Eqs. (38)–(41))**:
+/-- **Section IV Worst-Case Eavesdropper Box Minimax Secrecy Bound (Eqs. (35)–(38))**:
 when `ω_I` lies outside the suspicious box `Ω_E`, evaluating the Stage-1 quantile bounds at the
 closest box point `ω_E^* = boxClosestPoint xMin xMax yMin yMax ω_I` upper-bounds `R_B - R_E`
 uniformly across all eavesdropper locations `ω_E ∈ Ω_E`. -/

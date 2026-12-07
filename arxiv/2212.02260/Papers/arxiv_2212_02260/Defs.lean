@@ -57,7 +57,7 @@ $\eta \in \mathbb{R}$):
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 1 (unnumbered displays): `monicCrrPoly`, `monicCrrPoly_eval_eq_ordinaryHypergeometric`.
   - Section 2, Eqs. (2.1)–(2.2): `crrCoeffC`, `crrCoeffD`, `crrPoly`.
   - Section 2, Eq. (2.3): `crrMatrixA`, `crrMatrixB`, `det_smul_crrMatrixB_sub_crrMatrixA`,

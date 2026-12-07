@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marat S. Mukhametzhanov, "High Precision
    Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed
-   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v1. Original
+   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v2. Original
    paper copyright (c) 2022 Marat S. Mukhametzhanov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Benchmarks: Shifted NRMSE and Heat, Diffusion, and Wave Propagation Equations
 
 Formalizes Section 4 of Marat S. Mukhametzhanov, *High Precision Differentiation Techniques for
-Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks* (`arXiv:2210.00518v1`,
+Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks* (`arXiv:2210.00518v2`,
 lines 191–361):
 1. **Shifted NRMSE** (Eq. (14), line 198): `paperNRMSE`, nonnegativity, strictly positive
    denominator, definiteness, RMSE bridge, $L^\infty$ bound, and constant-profile witness.
@@ -98,7 +98,7 @@ lines 191–361):
 
 ## Source correspondence
 
-`pde_diff.tex` (`arXiv:2210.00518v1`, Section 4, lines 191–361):
+`pde_diff.tex` (`arXiv:2210.00518v2`, Section 4, lines 191–361):
 - Eq. (14) (198): `paperNRMSE` and NRMSE properties.
 - Section 4.1, Eq. (15) (203–253): `heatRHS`, `heatIC`, `heatExact`,
   `heatExact_solves_pde`, `heatExact_dirichlet_bc`, `heatExact_iteratedDeriv_time`,
@@ -204,7 +204,7 @@ section PaperNRMSE
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
-/-- Shifted grid-size-normalized root mean square error from Eq. (14) of `arXiv:2210.00518v1`:
+/-- Shifted grid-size-normalized root mean square error from Eq. (14) of `arXiv:2210.00518v2`:
 `‖yTrue - yApprox‖₂ / (|ι| * (gridRange yTrue + 1))`. -/
 @[expose] noncomputable def paperNRMSE (yTrue yApprox : ι → ℝ) : ℝ :=
   NumericalAnalysis.l2GridNorm (yTrue - yApprox) /
@@ -624,7 +624,7 @@ theorem waveExact_def (C A : ℝ) (p : ℝ × ℝ) :
     waveExact C A p = Real.sin (Real.pi * p.2) * Real.cos (C * Real.pi * p.1) +
       Real.sin (A * Real.pi * p.2) * Real.cos (A * C * Real.pi * p.1) := rfl
 
-/-- Mod-4 periodic factor `f₁(t)` / `f₂(t)` from lines 340–347 of `arXiv:2210.00518v1`. -/
+/-- Mod-4 periodic factor `f₁(t)` / `f₂(t)` from lines 340–347 of `arXiv:2210.00518v2`. -/
 @[expose] noncomputable def waveCosFactor (i : ℕ) (w t : ℝ) : ℝ :=
   match i % 4 with
   | 0 => Real.cos (w * t)

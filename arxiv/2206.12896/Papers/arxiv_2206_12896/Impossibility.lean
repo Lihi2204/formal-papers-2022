@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marilena Leichter, Benjamin Moseley, Kirk
-   Pruhs, "On the Impossibility of Decomposing Binary Matroids", arXiv:2206.12896 (v1),
+   Pruhs, "On the Impossibility of Decomposing Binary Matroids", arXiv:2206.12896 (v2),
    https://arxiv.org/abs/2206.12896. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ $c : \mathbb{R}$, the refutation of `Matroid.BercziSchwarczYamaguchiPartitionRed
 partition-length bounds and the Erratum 2 counterexample to $\ell \le n$, and intended-domain
 non-vacuity and strict-separation witnesses on `binaryMatroid 2` and the Fano matroid
 `binaryMatroid 3`) of Marilena Leichter, Benjamin Moseley, and Kirk Pruhs,
-*On the Impossibility of Decomposing Binary Matroids* (`arXiv:2206.12896v1`):
+*On the Impossibility of Decomposing Binary Matroids* (`arXiv:2206.12896v2`):
 
 1. **Minimum uncolorable flat rank `minUncolorableRank b`**:
    - For any $b \in \mathbb{N}$, `minUncolorableRank b` is the minimum positive integer $d \ge 1$
@@ -82,7 +82,7 @@ non-vacuity and strict-separation witnesses on `binaryMatroid 2` and the Fano ma
 
 ## Source correspondence
 
-- `ArXiVmain.tex` (`arXiv:2206.12896v1`):
+- `ArXiVmain.tex` (`arXiv:2206.12896v2`):
   - Section 2, Theorem 3 (lines 269–308): `minUncolorableRank`, `FlatCoveredBy`,
     `exists_part_flatCoveredBy`, `ncard_rankDFlats_containing_pair_le_choose`,
     `ncard_rankDFlats_containing_pair_le_pow`, `ncard_rankDFlats_mul_le`,

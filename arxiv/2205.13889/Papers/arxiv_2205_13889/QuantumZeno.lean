@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Rybczyński, Zbigniew Włodarczyk,
-   "Non-exponential decay in classical stochastic processes with memory", arXiv:2205.13889 (v1),
+   "Non-exponential decay in classical stochastic processes with memory", arXiv:2205.13889 (v3),
    https://arxiv.org/abs/2205.13889, DOI: https://doi.org/10.5506/APhysPolB.54.2-A2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Normed.Algebra.Exponential
 # Quantum Zeno Effect and Short-Time Survival Probability
 
 This module formalizes the quantum mechanical survival probability analysis from Section 2
-(`sec:Quantum_Zeno_paradox`) of Rybczyński and Włodarczyk (`arXiv:2205.13889v1`), over an
+(`sec:Quantum_Zeno_paradox`) of Rybczyński and Włodarczyk (`arXiv:2205.13889v3`), over an
 arbitrary complex Hilbert space `H` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 

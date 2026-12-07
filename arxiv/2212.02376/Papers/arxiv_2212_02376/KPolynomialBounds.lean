@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,11 +19,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Polynomial `K`-Scaling and Initial Lyapunov Bounds (`arXiv:2212.02376v1`)
+# Polynomial `K`-Scaling and Initial Lyapunov Bounds (`arXiv:2212.02376v4`)
 
 Logarithmic-to-polynomial absorption bounds, exact `K`-scaling laws and cancellation invariants for
 the `DIAMOND` Lyapunov constants (`L_K²`, `\bar{c}_η`, `\bar{c}_u`, `c_η`, `c_γ`, `α_max`), and the
-initial `t = 0` expected base potential bound for `arXiv:2212.02376v1`, proved under standard Lean
+initial `t = 0` expected base potential bound for `arXiv:2212.02376v4`, proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
 * `Sec5_ConvergenceAnalysis.tex:140-163,312-321`: `K`-dependence of
   Lyapunov constants, step-size ceiling `α_max`, and initial base potential `𝔅_0`.
@@ -159,8 +159,9 @@ theorem BilevelParams.etaFactor_def (pm : BilevelParams) (m : ℕ) :
       max 32 (max (160 * (m : ℝ)) (24 * (pm.μ_g + pm.L_g) * pm.cBeta m / pm.cBarY m)) := by rfl
 
 /-- Uniform lower bound `32 ≤ etaFactor`. -/
-theorem BilevelParams.etaFactor_ge_32 (pm : BilevelParams) (m : ℕ) : 32 ≤ pm.etaFactor m :=
-  le_max_left _ _
+theorem BilevelParams.etaFactor_ge_32 (pm : BilevelParams) (m : ℕ) : 32 ≤ pm.etaFactor m := by
+  rw [BilevelParams.etaFactor_def pm m]
+  exact le_max_left _ _
 
 /-- Strict positivity `0 < etaFactor`. -/
 theorem BilevelParams.etaFactor_pos (pm : BilevelParams) (m : ℕ) : 0 < pm.etaFactor m :=

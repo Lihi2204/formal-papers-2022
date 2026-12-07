@@ -1,5 +1,7 @@
 # Reusing Comparator Networks in Pseudo-Boolean Encodings (`arXiv:2205.04129`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all mathematical definitions, algorithms, theorems, claims,
 and worked examples in Sections 2 and 3 of *Reusing Comparator Networks in Pseudo-Boolean
 Encodings* by Michał Karpiński and Marek Piotrów (`arXiv:2205.04129`), proved unconditionally

@@ -1,5 +1,7 @@
 # Embedding Kozen-Tiuryn Logic into Residuated One-Sorted Kleene Algebra with Tests
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Igor Sedlár and Johann J. Wannenburg, *"Embedding Kozen-Tiuryn Logic into
 Residuated One-Sorted Kleene Algebra with Tests"* (`arXiv:2209.10610`). All definitions,
 propositions, lemmas, counterexample figures, Kozen-Tiuryn relational completeness (Theorem 1),
@@ -12,7 +14,7 @@ custom axioms.
 - **Title**: *Embedding Kozen-Tiuryn Logic into Residuated One-Sorted Kleene Algebra with Tests*
 - **Author(s)**: Igor Sedlár, Johann J. Wannenburg
 - **Copyright**: Copyright © 2022 Igor Sedlár, Johann J. Wannenburg (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.10610 (`arXiv:2209.10610`); DOI: https://doi.org/10.1007/978-3-031-15298-6_14
+- **Source**: https://arxiv.org/abs/2209.10610 (`arXiv:2209.10610v1`); DOI: https://doi.org/10.1007/978-3-031-15298-6_14
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the pipelined 2-Packet zero-wait policy (`\ZWtwo`), its two-step busy-event
 partition, geometric residual/conditional moment identities, closed-form stationary average AoI,
-and exact dominance comparison against `\ZWone` in `arXiv:2208.06177v1`:
+and exact dominance comparison against `\ZWone` in `arXiv:2208.06177v2`:
 
 1. Sample-path Lindley recursion (`zwTwoStart`, `tSampZW2`, `tSinkZW2`), busy events
    `zwTwoBusyEvent`, residual service times `zwTwoResidual`, schedule validity, all four branches

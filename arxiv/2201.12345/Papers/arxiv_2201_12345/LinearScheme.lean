@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ public import Papers.arxiv_2201_12345.Defs
 
 Operator-theoretic functional-calculus representation and sharp fractional-power *a priori*
 estimates for the linear three-layer semi-discrete evolution scheme in Rogava, Tsiklauri, and
-Vashakidze (`arXiv:2201.12345v1`,
+Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`,
 Sections 3–4), proved under standard Lean axioms.
 
@@ -65,7 +65,7 @@ Sections 3–4), proved under standard Lean axioms.
   `PaperLib.Analysis.OrthogonalPolynomials.BivariateChebyshev` and lifted to `H →L[ℝ] H`.
 * Section 4 (`sec:section4`, `uklin`, `eq:three-layer_equation`, `rek`, `uk+1`, `uk.1`,
   `E3.1`–`E3.4`, `ELS`, `u15.1`, `u17`–`u20`, `u30`–`u32`, `lemma4.1`, `u1`, `u2`, `remark4.2`,
-  `remark4.3`, `remark4.4`, `u2.1`) and Errata 1–2 (`README.md#formalization-notes`): sharp
+  `remark4.3`, `remark4.4`, `u2.1`) and Notes 1–2 (`README.md#formalization-notes`): sharp
   universal factor `2 / (1 + τ (a₂ / a₁)) < 2` on unbounded coercive `B`, literal unit factor on
   `0 ≤ linearSchemeOpS B a₁ a₂ τ`, counterexamples at `k = 1`, and asymptotic sharpness on
   `natSqShiftDiag`.

@@ -20,7 +20,7 @@ public import Mathlib.Algebra.Star.NonUnitalSubalgebra
 # Kumjian-Pask Embedding (Corollary 5.7) and Enveloping $C^*$-Algebra $\mathcal{O}_{G, \Lambda}$
 
 This module formalizes two results from Section 5 of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`, `main.tex:511-527`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`, `main.tex:511-527`):
 
 * **Part A (Kumjian-Pask algebra $\mathrm{KP}_R(\Lambda)$ and Corollary 5.7,
   `main.tex:517-527`)**:

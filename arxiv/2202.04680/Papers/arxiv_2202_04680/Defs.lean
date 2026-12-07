@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Lifting-based variational multiclass segmentation
    algorithm: design, convergence analysis, and implementation with applications in medical
-   imaging", arXiv:2202.04680 (v1), https://arxiv.org/abs/2202.04680. Original paper copyright
+   imaging", arXiv:2202.04680 (v3), https://arxiv.org/abs/2202.04680. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # Variational Multiclass Segmentation Functional and Lifting Framework
 
 This module formalizes the continuous variational multiclass segmentation model of
-Gruber, Schwab, Court, Gizewski, and Haltmeier (`arXiv:2202.04680v1`), under standard Lean
+Gruber, Schwab, Court, Gizewski, and Haltmeier (`arXiv:2202.04680v3`), under standard Lean
 axioms.
 
 Given an open bounded domain `Ω` in a finite-dimensional real inner product space `E` (including

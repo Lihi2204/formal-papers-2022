@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pengyu Liu and Jingzhou Na,
-   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v1),
+   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v2),
    https://arxiv.org/abs/2204.01808. Original paper copyright (c) 2022 Pengyu Liu and
    Jingzhou Na, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Combinatorics.Pigeonhole
 # Maximal Generalized Hamming Distance of Sequence Patterns
 
 Formalizes the second half of Section 3.3 (lines 404–462) of Pengyu Liu and Jingzhou Na, *"A
-Generalized Hamming Distance of Sequence Patterns"*, `arXiv:2204.01808v1`: complete and
+Generalized Hamming Distance of Sequence Patterns"*, `arXiv:2204.01808v2`: complete and
 semi-complete sequence tuples, vertical concatenation and replication, the lexicographic extremal
 sequence tuple $M$ (`\eqref{mm}`) and its prefixes $M_r$, completeness of $M$ and
 semi-completeness of $M_r$ (Lemma ), and the exact formula for the maximal
@@ -61,7 +61,7 @@ generalized Hamming distance $D_{n,\ell,k} = n - \lceil n / \ell^{k-1} \rceil$ (
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.01808v1`):
+Anchored to `main.tex` (`arXiv:2204.01808v2`):
 
 - Section 3.3, completeness, semi-completeness, and Formula `\eqref{mm}` (lines 404–422):
   `Papers.arxiv_2204_01808.IsCompleteSeqTuple`,

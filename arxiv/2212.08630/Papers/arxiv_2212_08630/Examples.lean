@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Concrete Examples for $O(n)$, $Sp(2m)$, $SO(n)$, and Local Symmetries
 
 This module formalizes all concrete examples and diagram/matrix tables of Appendix D of Edward
-Pearce-Crump, *"Brauer's Group Equivariant Neural Networks"* (`arXiv:2212.08630v1`), together with
+Pearce-Crump, *"Brauer's Group Equivariant Neural Networks"* (`arXiv:2212.08630v2`), together with
 explicit diagram enumerations, exact matrix forms, kernel/linear-dependence checks outside the
 Lehrer–Zhang regime, and a full basis verification for the $SO(3) \times SO(3)$ local-symmetry
 example.
@@ -66,7 +66,7 @@ example.
 
 ## Source correspondence
 
-* Appendix D of `arXiv:2212.08630v1`.
+* Appendix D of `arXiv:2212.08630v2`.
 -/
 
 public section

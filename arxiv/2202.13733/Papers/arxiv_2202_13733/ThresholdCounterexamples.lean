@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Beugnot, Julien Mairal, Alessandro
-   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v1),
+   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v2),
    https://arxiv.org/abs/2202.13733. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Compiling counterexamples on canonical finite-dimensional real Hilbert spaces verifying the
 step-size attenuation and target-accuracy threshold discrepancies documented in
-`README.md#formalization-notes` for `arXiv:2202.13733v1` under standard Lean axioms.
+`README.md#formalization-notes` for `arXiv:2202.13733v2` under standard Lean axioms.
 
 ## Main declarations
 - `counterexample_paperAlpha1_big_lr`: refutes the literal `paperAlpha1` upper bound and both
@@ -29,16 +29,16 @@ step-size attenuation and target-accuracy threshold discrepancies documented in
   `(34 / κ_T) * (R(θ_s) - R(νStar))` under `paperAlpha1` on `EuclideanSpace ℝ (Fin 3)`.
 
 ## Source correspondence
-- `arXiv:2202.13733v1`, `main.tex` (`\label{thm:main_body}` line 323,
+- `arXiv:2202.13733v2`, `main.tex` (`\label{thm:main_body}` line 323,
   `\label{cor:numerical_bound_hilbert_norm}` line 486); `sections/new_proof.tex` (Definition 9
   line 42, `\label{def:alpha_1}` lines 63–81, lines 88–104, lines 177–193).
 
 ## Formalization notes
-1. **Small-step attenuation (`sections/new_proof.tex` line 42, `arXiv:2202.13733v1`)**:
+1. **Small-step attenuation (`sections/new_proof.tex` line 42, `arXiv:2202.13733v2`)**:
    `paperBarAs` writes `1 - η_s σ_{n-2}`, omitting `|1 - η_s σ₀|`; when `η_s` is close to
    `2 / (σ₀ + σ_{n-1})`, `|1 - η_s σ₀| > 1 - η_s σ_{n-2}` (`counterexample_paperAlpha1_main_thm`).
 2. **Accuracy threshold (`sections/new_proof.tex` `\label{def:alpha_1}`, `main.tex` lines 323 &
-   486, `arXiv:2202.13733v1`)**: `paperAlpha1` uses prefactor `(1 / 2) σ_{n-1} ι_{n-1}²` and adds
+   486, `arXiv:2202.13733v2`)**: `paperAlpha1` uses prefactor `(1 / 2) σ_{n-1} ι_{n-1}²` and adds
    `1 / (1 - η_s σ_{n-1}) + 1 / (η_b σ₀ - 1)` inside `log` rather than scaling the exponents
    (`counterexample_paperAlpha1_big_lr`, `counterexample_paperAlpha1_main_thm`,
    `counterexample_paperAlpha1_hilbert_norm_cor`).

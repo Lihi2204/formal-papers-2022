@@ -18,7 +18,7 @@ public import Papers.arxiv_2209_04664.FirstOrderOpt
 
 This module proves primal attainment (`exists_optimal_backwardMartingalePlan`) and strong duality
 with joint primal and dual attainment (Lemma 4, `\label{lem:4}`, `\eqref{eq:8}`) from Section 2
-(`\label{sec:3}`) of Kramkov and Sîrbu (`arXiv:2209.04664v1`):
+(`\label{sec:3}`) of Kramkov and Sîrbu (`arXiv:2209.04664v3`):
 
 - **Primal attainment (`exists_optimal_backwardMartingalePlan`)**:
   Existence of an optimal backward martingale plan $\gamma \in \Gamma(\nu)$ for `\eqref{eq:4}` by
@@ -31,7 +31,7 @@ with joint primal and dual attainment (Lemma 4, `\label{lem:4}`, `\eqref{eq:8}`)
 
 ## Source correspondence
 
-Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v1`), Section 2
+Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v3`), Section 2
 (`\label{sec:3}`): Lemma 4 (`\label{lem:4}`, `\eqref{eq:8}`, `\eqref{eq:14}`).
 
 ## Formalization notes

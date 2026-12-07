@@ -524,6 +524,10 @@ variable {A ι : Type*} [Fintype A] [Fintype ι] [DecidableEq ι]
     Matrix ι ι ℂ :=
   ((K.toPOVM.densityProb ρ a)⁻¹ : ℝ) • (K.op a * ρ * (K.op a)ᴴ)
 
+theorem postState_eq (K : KrausMeasurement A ι) (ρ : Matrix ι ι ℂ) (a : A) :
+    K.postState ρ a = ((K.toPOVM.densityProb ρ a)⁻¹ : ℝ) • (K.op a * ρ * (K.op a)ᴴ) :=
+  rfl
+
 theorem trace_op_mul_conjTranspose_re (K : KrausMeasurement A ι) (ρ : Matrix ι ι ℂ) (a : A) :
     (K.op a * ρ * (K.op a)ᴴ).trace.re = K.toPOVM.densityProb ρ a := by
   simp only [POVM.densityProb, toPOVM_effect]

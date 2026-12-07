@@ -18,7 +18,7 @@ public import Mathlib.Data.Finsupp.Basic
 # Section 2.3: Infinite-Path Representation and the Unital Case
 
 This module formalizes the infinite-path representation and Subsection 2.3 of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * Infinite-path representation of $\mathrm{EP}_R(G, \Lambda)$ on $\Lambda^\infty \to_0 R$ via
   adjointable endomorphisms (`AdjointableEnd`, `ExelPardoAlgebra.infinitePathRep`), establishing

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua
    Geng, Syed A. Jafar, "The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$
-   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v1),
+   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v2),
    https://arxiv.org/abs/2205.02216. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,14 +46,14 @@ shifting and ordered active optimal allocations, and lifted cross-link bounds $B
 
 ## Source correspondence
 
-* `arXiv:2205.02216v1`, Section `Key Lemmas`: examples following $\mathcal{A}_K^+$, Lemmas
+* `arXiv:2205.02216v2`, Section `Key Lemmas`: examples following $\mathcal{A}_K^+$, Lemmas
   `lemma:increase` (`eq:plusplus`), `lemma:mubound` (`eq:mubound`), `lemma:pwr` (`eq:gdofhold`,
   Figure `fig:pwr`), and `lemma:bo` (`eq:boundB`, `eq:boundB-single`, `eq:newAlpha`, `eq:newdb`,
   Figure `fig:newNet`).
 
 ## Formalization Notes
 
-* In `arXiv:2205.02216v1`, Lemma `lemma:pwr` (`eq:gdofhold`) claims unconditionally that
+* In `arXiv:2205.02216v2`, Lemma `lemma:pwr` (`eq:gdofhold`) claims unconditionally that
   $r'_k = r_k - r_{\max}$ preserves $d_k(\boldsymbol{\alpha}, \boldsymbol{r})$ on $\Omega^K$. For
   $\boldsymbol{r} = (-\infty, \dots, -\infty)$ one has $r_{\max} = -\infty$, and on
   $\boldsymbol{I}_2 \in \mathcal{A}_2^+$ with $\boldsymbol{r} = (-1/2, -1/2)$, $\boldsymbol{r}' =

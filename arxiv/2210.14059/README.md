@@ -1,5 +1,7 @@
 # IFS Measures on Generalized Bratteli Diagrams (`arXiv:2210.14059`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and scope clarifications observed while formalizing Sections 2–4 of Sergey Bezuglyi and Palle E. T. Jorgensen, *"IFS measures on generalized Bratteli diagrams"* (`arXiv:2210.14059`, compiled source `IFS.tex`, lines `1–1720` up to `\end{document}`). Every counterexample and amended theorem below is formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -126,7 +128,7 @@ $$\prod_{i=1}^\infty \frac{p^{(i+1)}_{s(e_i), r(e_i)}}{p^{(i)}_{s(e_i), r(e_i)}}
 - **Title**: *IFS measures on generalized Bratteli diagrams*
 - **Author(s)**: Sergey Bezuglyi, Palle E. T. Jorgensen
 - **Copyright**: Copyright © 2022 Sergey Bezuglyi, Palle E. T. Jorgensen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.14059 (`arXiv:2210.14059`); arXiv math.DS (2022)
+- **Source**: https://arxiv.org/abs/2210.14059 (`arXiv:2210.14059v1`); arXiv math.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

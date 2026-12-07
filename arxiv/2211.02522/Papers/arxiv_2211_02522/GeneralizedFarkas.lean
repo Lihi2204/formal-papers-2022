@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Minimum-Norm Separation and Generalized Farkas Alternatives
 
 This module formalizes the geometric separation results and non-closed cone Farkas alternatives of
-Section 3 of `arXiv:2211.02522v1` under standard Lean axioms.
+Section 3 of `arXiv:2211.02522v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,16 +40,16 @@ Section 3 of `arXiv:2211.02522v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `Lemma 3.3` (`arXiv:2211.02522v1`, `main.tex` lines 213–232): `min_bilin_imp_variational`,
+- `Lemma 3.3` (`arXiv:2211.02522v2`, `main.tex` lines 213–232): `min_bilin_imp_variational`,
   `variational_imp_min_bilin`, `min_bilin_iff_variational`,
   `errata_lemma33_converse_counterexample`.
-- `Proposition 3.4` (`arXiv:2211.02522v1`, `main.tex` lines 233–242):
+- `Proposition 3.4` (`arXiv:2211.02522v2`, `main.tex` lines 233–242):
   `exists_strict_separating_of_min_bilin`.
-- `Theorem 3.5` (`arXiv:2211.02522v1`, `main.tex` lines 244–267): `farkas_first_not_both`,
+- `Theorem 3.5` (`arXiv:2211.02522v2`, `main.tex` lines 244–267): `farkas_first_not_both`,
   `farkas_first`.
-- `Theorem 3.6` (`arXiv:2211.02522v1`, `main.tex` lines 284–294): `farkas_second_not_both`,
+- `Theorem 3.6` (`arXiv:2211.02522v2`, `main.tex` lines 284–294): `farkas_second_not_both`,
   `farkas_second`.
-- Conditions `(1.2)a–c` (`arXiv:2211.02522v1`, `main.tex` lines 137, 179):
+- Conditions `(1.2)a–c` (`arXiv:2211.02522v2`, `main.tex` lines 137, 179):
   `AttainsMaxBilinOn`, `attainsMinBilinOn_of_attainsMaxBilinOn`.
 
 ## Formalization Notes

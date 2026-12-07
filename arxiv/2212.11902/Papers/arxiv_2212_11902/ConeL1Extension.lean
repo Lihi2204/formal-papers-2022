@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Integral.Bind
 # `L¹` Extension of the Cone `K`-Transform, Dual Operator `K^*`, and `⋆`-Convolution
 
 This module formalizes the remaining `L¹`-extension, dual-operator, and `⋆`-convolution results of
-Sections 4.1–4.3 of *Classical gases with singular densities* (`arXiv:2212.11902v1`), covering both
+Sections 4.1–4.3 of *Classical gases with singular densities* (`arXiv:2212.11902v3`), covering both
 locally finite (`ℳ_lf(𝕂_0)`) and mark-locally finite (`ℳ_mlf(𝕂_0)`) correlation measures `ρ_μ` as
 well as the modified measure `ρ̃_μ`, all proved under standard Lean axioms.
 
@@ -68,7 +68,7 @@ well as the modified measure `ρ̃_μ`, all proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`):
+- `main.tex` (`arXiv:2212.11902v3`):
   - Section 4.1 (lines 1020–1022): `B_cm(𝕂_0) ⊂ B_ls(𝕂_0) ∩ ℛ B_ls(Π_0)`, density in `L¹` and
     `L¹(ρ̃)`, and the `L¹`-extension plan.
   - Section 4.2 (lines 1143–1189): `K^*`, duality on `B_cm(𝕂_0)` and `B_bs(𝕂_0)`, and `L¹`

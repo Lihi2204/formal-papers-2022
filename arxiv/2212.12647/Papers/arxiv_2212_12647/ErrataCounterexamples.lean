@@ -96,7 +96,7 @@ discrepancies in Chau–Leung (`arXiv:2212.12647v1`, Sections 3.2 and 3.3):
   (`repaired_subsample_col_count`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_12647
 

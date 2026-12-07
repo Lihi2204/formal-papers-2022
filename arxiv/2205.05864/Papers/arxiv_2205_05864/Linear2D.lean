@@ -15,12 +15,12 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Section 2: Linear 2D Convection-Diffusion PDEs, `u_tt` Identity, and Schemes
 
-Formalizes Section 2 (lines 157--219 and 241--307) and `\eqref{eqn2}` (lines 312--320) of
+Formalizes Section 2 (lines 157--219 and 241--307) and Eq. (3.1) (lines 312--320) of
 `arXiv:2205.05864v1` under standard Lean axioms: continuous 2D linear PDE/IBVP predicates and
-closed-cylinder density extension; the second temporal derivative identity `\eqref{2Deqn2}` and
+closed-cylinder density extension; the second temporal derivative identity Eq. (2.1) and
 Note 1 (`erratum1_counterexample`, line 185); and the corrected and classical explicit schemes
-`\eqref{2Deqn1}`, `\eqref{2Deqn5}`--`\eqref{2Deqn8}` and exact reductions. Local truncation error
-bounds (`\eqref{2Deqn4}`, `\eqref{Local_err}`, Note 2) live in `LinearTrunc2D`.
+Eq. (2.4), Eqs. (2.6)--(2.9) and exact reductions. Local truncation error
+bounds (Eq. (2.3), Eq. (2.5), Note 2) live in `LinearTrunc2D`.
 
 ## Source correspondence
 
@@ -29,7 +29,7 @@ bounds (`\eqref{2Deqn4}`, `\eqref{Local_err}`, Note 2) live in `LinearTrunc2D`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2205_05864/README.md` (`## Formalization Notes`, Note 1, line 185).
+See `README.md` (`## Formalization Notes`, Note 1, line 185).
 -/
 
 public section
@@ -41,7 +41,7 @@ open scoped Topology ContDiff
 
 /-! ### Continuous Linear 2D Convection-Diffusion Problems and Density Extension -/
 
-/-- The 2D linear convection-diffusion PDE `\eqref{eqn1a}` on $\Omega \times (0, T]$. -/
+/-- The 2D linear convection-diffusion PDE Eq. (1.1a) on $\Omega \times (0, T]$. -/
 def SatisfiesLinearPDE2D (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × ℝ) → ℝ)
     (f u : (ℝ × ℝ) → ℝ → ℝ) : Prop :=
   ∀ xy ∈ rectDomain2D L₁ R₁ L₂ R₂, ∀ t ∈ Ioc 0 T,
@@ -61,7 +61,7 @@ theorem satisfiesLinearPDE2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ �
           c xy * wordDeriv2D L₁ R₁ L₂ R₂ T [.x] u xy t +
           d xy * wordDeriv2D L₁ R₁ L₂ R₂ T [.y] u xy t + f xy t := by rfl
 
-/-- Full 2D linear convection-diffusion IBVP `\eqref{eqn1}`. -/
+/-- Full 2D linear convection-diffusion IBVP Eq. (1.1). -/
 def SatisfiesLinearIBVP2D (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × ℝ) → ℝ)
     (f : (ℝ × ℝ) → ℝ → ℝ) (φ : (ℝ × ℝ) → ℝ) (α u : (ℝ × ℝ) → ℝ → ℝ) : Prop :=
   SatisfiesLinearPDE2D L₁ R₁ L₂ R₂ T a b c d f u ∧
@@ -75,7 +75,7 @@ theorem satisfiesLinearIBVP2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ 
         (∀ xy ∈ Icc L₁ R₁ ×ˢ Icc L₂ R₂, u xy 0 = φ xy) ∧
         (∀ xy ∈ frontier (rectDomain2D L₁ R₁ L₂ R₂), ∀ t ∈ Ioc 0 T, u xy t = α xy t)) := by rfl
 
-/-- Constant-convection 2D linear PDE `\eqref{eqn2a}`. -/
+/-- Constant-convection 2D linear PDE Eq. (3.1a). -/
 def SatisfiesConstLinearPDE2D (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ) (f u : (ℝ × ℝ) → ℝ → ℝ) : Prop :=
   SatisfiesLinearPDE2D L₁ R₁ L₂ R₂ T a b (fun _ ↦ c₀) (fun _ ↦ d₀) f u
 
@@ -88,7 +88,7 @@ theorem satisfiesConstLinearPDE2D_iff {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ
     SatisfiesConstLinearPDE2D L₁ R₁ L₂ R₂ T a b c₀ d₀ f u ↔
       SatisfiesLinearPDE2D L₁ R₁ L₂ R₂ T a b (fun _ ↦ c₀) (fun _ ↦ d₀) f u := by rfl
 
-/-- Constant-convection 2D linear IBVP `\eqref{eqn2}`. -/
+/-- Constant-convection 2D linear IBVP Eq. (3.1). -/
 def SatisfiesConstLinearIBVP2D (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ)
     (f : (ℝ × ℝ) → ℝ → ℝ) (φ : (ℝ × ℝ) → ℝ) (α u : (ℝ × ℝ) → ℝ → ℝ) : Prop :=
   SatisfiesLinearIBVP2D L₁ R₁ L₂ R₂ T a b (fun _ ↦ c₀) (fun _ ↦ d₀) f φ α u
@@ -104,7 +104,7 @@ theorem satisfiesConstLinearIBVP2D_iff {L₁ R₁ L₂ R₂ T a b c₀ d₀ : �
     SatisfiesConstLinearIBVP2D L₁ R₁ L₂ R₂ T a b c₀ d₀ f φ α u ↔
       SatisfiesLinearIBVP2D L₁ R₁ L₂ R₂ T a b (fun _ ↦ c₀) (fun _ ↦ d₀) f φ α u := by rfl
 
-/-- Continuous extension of `\eqref{eqn1a}` to $\bar{\Omega} \times [0, T]$ by density. -/
+/-- Continuous extension of Eq. (1.1a) to $\bar{\Omega} \times [0, T]$ by density. -/
 theorem satisfiesLinearPDE2D_on_closedCylinder2D {L₁ R₁ L₂ R₂ T a b : ℝ}
     {c d : (ℝ × ℝ) → ℝ} {f u : (ℝ × ℝ) → ℝ → ℝ}
     (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T) (hu : MemSmooth2D L₁ R₁ L₂ R₂ T 2 2 1 u)
@@ -317,9 +317,9 @@ theorem memSpatialSmooth2D_const {L₁ R₁ L₂ R₂ : ℝ} (px py : ℕ) (c₀
   rw [memSpatialSmooth2D_def]
   exact memSmooth2D_of_contDiff px py 0 h₁ h₂ zero_lt_one contDiff_const
 
-/-! ### Second Temporal Derivative Identity `\eqref{2Deqn2}` and Erratum 1 -/
+/-! ### Second Temporal Derivative Identity Eq. (2.1) and Erratum 1 -/
 
-/-- Repaired right-hand side of `\eqref{2Deqn2}` expressing $u_{tt}(\mathbf{x}, t)$. -/
+/-- Repaired right-hand side of Eq. (2.1) expressing $u_{tt}(\mathbf{x}, t)$. -/
 noncomputable def linear2DSecondTimeDerivRHS (L₁ R₁ L₂ R₂ T a b : ℝ)
     (c d : (ℝ × ℝ) → ℝ) (f u : (ℝ × ℝ) → ℝ → ℝ) (xy : ℝ × ℝ) (t : ℝ) : ℝ :=
   let D := wordDeriv2D L₁ R₁ L₂ R₂ T
@@ -355,7 +355,7 @@ theorem linear2DSecondTimeDerivRHS_def (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : 
       a * D [.x, .x] f xy t + b * D [.y, .y] f xy t + c xy * D [.x] f xy t +
       d xy * D [.y] f xy t + D [.t] f xy t := by rfl
 
-/-- Exact second temporal derivative identity `\eqref{2Deqn2}` (repaired $d^2$ term). -/
+/-- Exact second temporal derivative identity Eq. (2.1) (repaired $d^2$ term). -/
 theorem linear2D_second_time_deriv_eq {L₁ R₁ L₂ R₂ T a b : ℝ} {c d : (ℝ × ℝ) → ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (hu : MemC664 L₁ R₁ L₂ R₂ T u)
@@ -501,7 +501,7 @@ theorem linear2D_second_time_deriv_eq {L₁ R₁ L₂ R₂ T a b : ℝ} {c d : (
     linear2DSecondTimeDerivRHS_def]
   dsimp only [D]; ring
 
-/-- Constant-convection specialization of `\eqref{2Deqn2}`. -/
+/-- Constant-convection specialization of Eq. (2.1). -/
 theorem constLinear2D_second_time_deriv_eq {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (hu : MemC664 L₁ R₁ L₂ R₂ T u) (hf : MemSmooth2D L₁ R₁ L₂ R₂ T 2 2 1 f)
@@ -596,7 +596,7 @@ theorem erratum1_counterexample :
 
 /-! ### Corrected and Classical Explicit 2D Difference Schemes -/
 
-/-- Corrected source term $p_{ij}^k$ for `\eqref{2Deqn1}` (line 217). -/
+/-- Corrected source term $p_{ij}^k$ for Eq. (2.4) (line 217). -/
 noncomputable def correctedSource2D (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × ℝ) → ℝ)
     (f : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
   let xy := gridPoint2D L₁ R₁ L₂ R₂ m₁ m₂ ij; let t := gridTime T n k
@@ -612,7 +612,7 @@ theorem correctedSource2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × �
       f xy t + (tauStep T n / 2) * (a * D [.x, .x] f xy t + b * D [.y, .y] f xy t +
         c xy * D [.x] f xy t + d xy * D [.y] f xy t + D [.t] f xy t) := by rfl
 
-/-- Pure-diffusion corrected source term $q_{ij}^k$ for `\eqref{2Deqn5}` (line 262). -/
+/-- Pure-diffusion corrected source term $q_{ij}^k$ for Eq. (2.6) (line 262). -/
 noncomputable def pureDiffSource2D (L₁ R₁ L₂ R₂ T a b : ℝ) (f : (ℝ × ℝ) → ℝ → ℝ)
     (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
   let xy := gridPoint2D L₁ R₁ L₂ R₂ m₁ m₂ ij; let t := gridTime T n k
@@ -626,7 +626,7 @@ theorem pureDiffSource2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (f : (ℝ × ℝ)
       f xy t + (tauStep T n / 2) *
         (a * D [.x, .x] f xy t + b * D [.y, .y] f xy t + D [.t] f xy t) := by rfl
 
-/-- Constant-convection corrected source term $r_{ij}^k$ for `\eqref{2Deqn7}` (line 290). -/
+/-- Constant-convection corrected source term $r_{ij}^k$ for Eq. (2.8) (line 290). -/
 noncomputable def constConvSource2D (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ) (f : (ℝ × ℝ) → ℝ → ℝ)
     (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
   correctedSource2D L₁ R₁ L₂ R₂ T a b (fun _ ↦ c₀) (fun _ ↦ d₀) f m₁ m₂ n k ij
@@ -652,7 +652,7 @@ theorem isGridIBVP2DSol_def (L₁ R₁ L₂ R₂ T : ℝ) (φ : (ℝ × ℝ) →
       (∀ k, 1 ≤ k → k ≤ n → ∀ ij ∈ gamma2D m₁ m₂,
         u k ij = α (gridPoint2D L₁ R₁ L₂ R₂ m₁ m₂ ij) (gridTime T n k))) := by rfl
 
-/-- Interior RHS of the corrected scheme `\eqref{2Deqn1a}` (with repaired $a d_{ij}$ term). -/
+/-- Interior RHS of the corrected scheme Eq. (2.4a) (with repaired $a d_{ij}$ term). -/
 noncomputable def correctedScheme2D (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × ℝ) → ℝ)
     (f : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   let hx := gridStep L₁ R₁ m₁; let hy := gridStep L₂ R₂ m₂; let τ := tauStep T n
@@ -692,7 +692,7 @@ theorem correctedScheme2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × �
         b * c xy * δySq hy (fun p ↦ ΔxCentered hx w p) ij) +
       correctedSource2D L₁ R₁ L₂ R₂ T a b c d f m₁ m₂ n k ij := by rfl
 
-/-- Discrete IBVP solution predicate for `\eqref{2Deqn1}`. -/
+/-- Discrete IBVP solution predicate for Eq. (2.4). -/
 def IsCorrectedScheme2DSol (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × ℝ) → ℝ)
     (f : (ℝ × ℝ) → ℝ → ℝ) (φ : (ℝ × ℝ) → ℝ) (α : (ℝ × ℝ) → ℝ → ℝ)
     (m₁ m₂ n : ℕ) (u : ℕ → ℤ × ℤ → ℝ) : Prop :=
@@ -705,7 +705,7 @@ theorem isCorrectedScheme2DSol_iff {L₁ R₁ L₂ R₂ T a b : ℝ} {c d : (ℝ
       IsGridIBVP2DSol L₁ R₁ L₂ R₂ T φ α m₁ m₂ n
         (correctedScheme2D L₁ R₁ L₂ R₂ T a b c d f m₁ m₂ n) u := by rfl
 
-/-- Interior RHS of the pure-diffusion corrected scheme `\eqref{2Deqn5a}`. -/
+/-- Interior RHS of the pure-diffusion corrected scheme Eq. (2.6a). -/
 noncomputable def pureDiffCorrectedScheme2D (L₁ R₁ L₂ R₂ T a b : ℝ) (f : (ℝ × ℝ) → ℝ → ℝ)
     (m₁ m₂ n k : ℕ) (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   a * δxSq (gridStep L₁ R₁ m₁) w ij + b * δySq (gridStep L₂ R₂ m₂) w ij +
@@ -719,7 +719,7 @@ theorem pureDiffCorrectedScheme2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (f : (�
         tauStep T n * a * b * δxSq (gridStep L₁ R₁ m₁) (fun p ↦ δySq (gridStep L₂ R₂ m₂) w p) ij +
         pureDiffSource2D L₁ R₁ L₂ R₂ T a b f m₁ m₂ n k ij := by rfl
 
-/-- Discrete IBVP solution predicate for `\eqref{2Deqn5}`. -/
+/-- Discrete IBVP solution predicate for Eq. (2.6). -/
 def IsPureDiffCorrectedSol (L₁ R₁ L₂ R₂ T a b : ℝ) (f : (ℝ × ℝ) → ℝ → ℝ)
     (φ : (ℝ × ℝ) → ℝ) (α : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n : ℕ) (u : ℕ → ℤ × ℤ → ℝ) : Prop :=
   IsGridIBVP2DSol L₁ R₁ L₂ R₂ T φ α m₁ m₂ n
@@ -732,7 +732,7 @@ theorem isPureDiffCorrectedSol_iff {L₁ R₁ L₂ R₂ T a b : ℝ} {f : (ℝ �
       IsGridIBVP2DSol L₁ R₁ L₂ R₂ T φ α m₁ m₂ n
         (pureDiffCorrectedScheme2D L₁ R₁ L₂ R₂ T a b f m₁ m₂ n) u := by rfl
 
-/-- Interior RHS of the classical pure-diffusion Euler scheme `\eqref{2Deqn6a}`. -/
+/-- Interior RHS of the classical pure-diffusion Euler scheme Eq. (2.7a). -/
 noncomputable def classicalEuler2D (L₁ R₁ L₂ R₂ T a b : ℝ) (f : (ℝ × ℝ) → ℝ → ℝ)
     (m₁ m₂ n k : ℕ) (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   a * δxSq (gridStep L₁ R₁ m₁) w ij + b * δySq (gridStep L₂ R₂ m₂) w ij +
@@ -744,7 +744,7 @@ theorem classicalEuler2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (f : (ℝ × ℝ)
       a * δxSq (gridStep L₁ R₁ m₁) w ij + b * δySq (gridStep L₂ R₂ m₂) w ij +
         f (gridPoint2D L₁ R₁ L₂ R₂ m₁ m₂ ij) (gridTime T n k) := by rfl
 
-/-- Discrete IBVP solution predicate for `\eqref{2Deqn6}`. -/
+/-- Discrete IBVP solution predicate for Eq. (2.7). -/
 def IsClassicalEuler2DSol (L₁ R₁ L₂ R₂ T a b : ℝ) (f : (ℝ × ℝ) → ℝ → ℝ)
     (φ : (ℝ × ℝ) → ℝ) (α : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n : ℕ) (u : ℕ → ℤ × ℤ → ℝ) : Prop :=
   IsGridIBVP2DSol L₁ R₁ L₂ R₂ T φ α m₁ m₂ n (classicalEuler2D L₁ R₁ L₂ R₂ T a b f m₁ m₂ n) u
@@ -756,7 +756,7 @@ theorem isClassicalEuler2DSol_iff {L₁ R₁ L₂ R₂ T a b : ℝ} {f : (ℝ ×
       IsGridIBVP2DSol L₁ R₁ L₂ R₂ T φ α m₁ m₂ n
         (classicalEuler2D L₁ R₁ L₂ R₂ T a b f m₁ m₂ n) u := by rfl
 
-/-- Interior RHS of the constant-convection corrected scheme `\eqref{2Deqn7a}`. -/
+/-- Interior RHS of the constant-convection corrected scheme Eq. (2.8a). -/
 noncomputable def constConvCorrectedScheme2D (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ)
     (f : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   let hx := gridStep L₁ R₁ m₁; let hy := gridStep L₂ R₂ m₂; let τ := tauStep T n
@@ -779,7 +779,7 @@ theorem constConvCorrectedScheme2D_def (L₁ R₁ L₂ R₂ T a b c₀ d₀ : �
         b * c₀ * δySq hy (fun p ↦ ΔxCentered hx w p) ij) +
       constConvSource2D L₁ R₁ L₂ R₂ T a b c₀ d₀ f m₁ m₂ n k ij := by rfl
 
-/-- Discrete IBVP solution predicate for `\eqref{2Deqn7}`. -/
+/-- Discrete IBVP solution predicate for Eq. (2.8). -/
 def IsConstConvCorrectedSol (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ) (f : (ℝ × ℝ) → ℝ → ℝ)
     (φ : (ℝ × ℝ) → ℝ) (α : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n : ℕ) (u : ℕ → ℤ × ℤ → ℝ) : Prop :=
   IsGridIBVP2DSol L₁ R₁ L₂ R₂ T φ α m₁ m₂ n
@@ -792,7 +792,7 @@ theorem isConstConvCorrectedSol_iff {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ} 
       IsGridIBVP2DSol L₁ R₁ L₂ R₂ T φ α m₁ m₂ n
         (constConvCorrectedScheme2D L₁ R₁ L₂ R₂ T a b c₀ d₀ f m₁ m₂ n) u := by rfl
 
-/-- Interior RHS of the classical constant-convection Euler scheme `\eqref{2Deqn8a}`. -/
+/-- Interior RHS of the classical constant-convection Euler scheme Eq. (2.9a). -/
 noncomputable def constConvClassicalEuler2D (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ)
     (f : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   a * δxSq (gridStep L₁ R₁ m₁) w ij + b * δySq (gridStep L₂ R₂ m₂) w ij +
@@ -806,7 +806,7 @@ theorem constConvClassicalEuler2D_def (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ
       c₀ * ΔxCentered (gridStep L₁ R₁ m₁) w ij + d₀ * ΔyCentered (gridStep L₂ R₂ m₂) w ij +
       f (gridPoint2D L₁ R₁ L₂ R₂ m₁ m₂ ij) (gridTime T n k) := by rfl
 
-/-- Discrete IBVP solution predicate for `\eqref{2Deqn8}`. -/
+/-- Discrete IBVP solution predicate for Eq. (2.9). -/
 def IsConstConvClassicalSol (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ) (f : (ℝ × ℝ) → ℝ → ℝ)
     (φ : (ℝ × ℝ) → ℝ) (α : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n : ℕ) (u : ℕ → ℤ × ℤ → ℝ) : Prop :=
   (∀ k < n, ∀ ij ∈ omega2D m₁ m₂, δtFwd (tauStep T n) u k ij =
@@ -823,7 +823,7 @@ theorem isConstConvClassicalSol_def (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ) 
       (∀ k ≤ n, ∀ ij ∈ gamma2D m₁ m₂,
         u k ij = α (gridPoint2D L₁ R₁ L₂ R₂ m₁ m₂ ij) (gridTime T n k))) := by rfl
 
-/-- Exact reduction of `\eqref{2Deqn1a}` to `\eqref{2Deqn7a}` when $c, d$ are constants. -/
+/-- Exact reduction of Eq. (2.4a) to Eq. (2.8a) when $c, d$ are constants. -/
 theorem correctedScheme2D_eq_constConv_when_const {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ}
     {f : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂)
     {m₁ m₂ n k : ℕ} (w : ℤ × ℤ → ℝ) {ij : ℤ × ℤ} (hij : ij ∈ barOmega2D m₁ m₂) :
@@ -839,7 +839,7 @@ theorem correctedScheme2D_eq_constConv_when_const {L₁ R₁ L₂ R₂ T a b c�
   rw [correctedScheme2D_def, constConvCorrectedScheme2D_def, constConvSource2D_def]
   dsimp only; rw [h1, h2, h3, h4, k1, k2, k3, k4]; ring
 
-/-- Exact reduction of `\eqref{2Deqn1a}` to `\eqref{2Deqn5a}` when $c = d = 0$. -/
+/-- Exact reduction of Eq. (2.4a) to Eq. (2.6a) when $c = d = 0$. -/
 theorem correctedScheme2D_eq_pureDiff_when_zero {L₁ R₁ L₂ R₂ T a b : ℝ}
     {f : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂)
     {m₁ m₂ n k : ℕ} (w : ℤ × ℤ → ℝ) {ij : ℤ × ℤ} (hij : ij ∈ barOmega2D m₁ m₂) :

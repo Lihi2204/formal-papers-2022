@@ -49,7 +49,7 @@ in an `H`-colored multigraph `G` to Hamiltonian cycles and factorizations:
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2207.03623v1`):
+Source: `main.tex` (`arXiv:2207.03623v2`):
 
 * Section 1 (line 54): `L2Vert`, `LnVert`, `L2Graph`, `LnGraph`, `lnGraph_two_iso`,
   `lnGraph_neighborSet_inr`.

@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob Führer, "Filling space with
-   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529,
-   https://arxiv.org/abs/2204.11529, DOI: https://doi.org/10.1112/mtk.12152. Original paper
+   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529v2,
+   https://arxiv.org/abs/2204.11529v2, DOI: https://doi.org/10.1112/mtk.12152. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 # Global Neighbour Cycle and Uniqueness of Unilateral Lattice Hypercube Tilings
 
 Formalization of the global uniqueness argument and Theorem 1 for higher-dimensional Pythagorean
-lattice hypercube tilings in `arXiv:2204.11529`, under standard Lean axioms (`propext`,
+lattice hypercube tilings in `arXiv:2204.11529v2`, under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) together with the allowlisted Minkowski–Hajós theorem
 (`PaperLib.EuclideanGeometry.minkowski_hajos`, G. Hajós, *Mathematische Zeitschrift* 47 (1942),
 427–467, Satz 9) invoked at the start of Section 4 (`paper.tex:889`) to exclude single-size
@@ -85,7 +85,7 @@ counterexample `erratum_lemma7_cycle_length_ne_n` on `standardPythagoreanTiling 
 proved in general in `lemma7_nu_cycle`; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,7 +97,7 @@ open scoped Matrix Pointwise
 /-! ### Facet signs and antipodal vertex involution -/
 
 /-- Sign `±1` associated with a facet orientation (`false ↦ -1`, `true ↦ 1`). -/
-def signBool (b : Bool) : ℝ := if b then 1 else -1
+@[expose] def signBool (b : Bool) : ℝ := if b then 1 else -1
 
 /-- Definitional equation for `signBool`. -/
 theorem signBool_def (b : Bool) : signBool b = if b then 1 else -1 := rfl
@@ -119,7 +119,7 @@ theorem signBool_injective : Function.Injective signBool := fun a b h ↦ by
   cases a <;> cases b <;> first | rfl | norm_num at h
 
 /-- Antipodal involution on facet vertices `Fin n × Bool`, flipping the facet orientation. -/
-def flipVertex {n : ℕ} (u : Fin n × Bool) : Fin n × Bool := (u.1, !u.2)
+@[expose] def flipVertex {n : ℕ} (u : Fin n × Bool) : Fin n × Bool := (u.1, !u.2)
 
 /-- Definitional equation for `flipVertex`. -/
 theorem flipVertex_def {n : ℕ} (u : Fin n × Bool) : flipVertex u = (u.1, !u.2) := rfl
@@ -155,7 +155,7 @@ variable {s : Fin n → ℝ} (hs : (s, p) ∈ 𝒯)
 
 /-- Center of the unique big cube `(c, q) ∈ 𝒯` properly touching the small cube `(s, p) ∈ 𝒯`
 along the facet indexed by `u = (i, b) : Fin n × Bool`. -/
-def touchingBigCenter (u : Fin n × Bool) : Fin n → ℝ :=
+@[expose] def touchingBigCenter (u : Fin n × Bool) : Fin n → ℝ :=
   (existsUnique_bigCube_touching_small_facet hlat hsides hp hpq hbig hs u.1 u.2).choose
 
 /-- Definitional equation for `touchingBigCenter`. -/
@@ -318,7 +318,7 @@ theorem existsUnique_nuStep (u : Fin n × Bool) :
 
 /-- The neighbour map `ν : Fin n × Bool → Fin n × Bool` sending each facet vertex `u` to the
 unique vertex `u'` with `IsNuNeighbour p q s (touchingBigCenter u) (touchingBigCenter u')`. -/
-def nuStep (u : Fin n × Bool) : Fin n × Bool :=
+@[expose] def nuStep (u : Fin n × Bool) : Fin n × Bool :=
   (existsUnique_nuStep hn hlat hsides hp hpq hbig hs u).choose
 
 /-- Definitional equation for `nuStep`. -/
@@ -390,7 +390,7 @@ theorem nuStep_iterate_flipVertex (k : ℕ) (u : Fin n × Bool) :
 
 /-- The directed edge set `{(u, ν(u)) | u ∈ Fin n × Bool}` of the functional graph `G` on the
 `2n` touching big-cube facets around `(s, p)`. -/
-def nuGraphEdges : Set ((Fin n × Bool) × (Fin n × Bool)) :=
+@[expose] def nuGraphEdges : Set ((Fin n × Bool) × (Fin n × Bool)) :=
   {e | e.2 = nuStep hn hlat hsides hp hpq hbig hs e.1}
 
 /-- Definitional equation for `nuGraphEdges`. -/

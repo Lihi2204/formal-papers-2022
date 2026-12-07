@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: H. Hajaiej, L. Song, "Comment on the
+   Adapted (AI-generated Lean 4 formalization) from: Hichem Hajaiej, Linjie Song, "Comment on the
    Uniqueness of the Ground State Solutions of a Fractional NLS with a Harmonic Potential",
-   arXiv:2209.05389, https://arxiv.org/abs/2209.05389. Original paper copyright (c) 2022 the
+   arXiv:2209.05389v1, https://arxiv.org/abs/2209.05389v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 
 This module formalizes Section 1 ($\lambda_{1,s} = \inf \sigma((-\Delta)^s + |x|^2) > 0$, ground
 state uniqueness up to global sign, $C^1$ branch regularity, and Vakhitov–Kolokolov /
-Grillakis–Shatah–Strauss stability criteria) of Hajaiej and Song (`arXiv:2209.05389`):
+Grillakis–Shatah–Strauss stability criteria) of Hajaiej and Song (`arXiv:2209.05389v1`):
 1. Variational characterization and strict positivity of
    $\lambda_{1,s} = \inf \sigma((-\Delta)^s + |x|^2) > 0$ on
    $W = \{u \in H^s(\mathbb{R}^N) : \int_{\mathbb{R}^N} |x|^2 u^2 \, dx < +\infty\}$.
@@ -1060,8 +1060,8 @@ theorem eq_groundStateBranch_of_isPositiveGroundState (hN : 1 ≤ N) {s q lam : 
       hs₁ hqh (lift_hnd hN hnd) (lift_hap hN hq hapriori) hlam hvh
   rw [← WeightedHs.ofHarmonic_toHarmonic hs v, heq, groundStateBranch_eq_ofHarmonic hN hs]
 
-/-- **Existence and uniqueness of positive ground states** (`arXiv:2209.05389`, Section 1 & 2): for
-`N ≥ 1`, `0 < s ≤ 1`, `2 < q < 2_s^*`, and `λ < firstEigenvalue N s`, (2.1) admits a unique
+/-- **Existence and uniqueness of positive ground states** (`arXiv:2209.05389v1`, Section 1 & 2):
+for `N ≥ 1`, `0 < s ≤ 1`, `2 < q < 2_s^*`, and `λ < firstEigenvalue N s`, (2.1) admits a unique
 positive ground state in `WeightedHs N s`. -/
 theorem existsUnique_positiveGroundState (hN : 1 ≤ N) {s q lam : ℝ} (hs : 0 < s) (hs₁ : s ≤ 1)
     (hq : IsSobolevSubcritical N s q)
@@ -1072,7 +1072,7 @@ theorem existsUnique_positiveGroundState (hN : 1 ≤ N) {s q lam : ℝ} (hs : 0 
   ⟨groundStateBranch N s q lam, isPositiveGroundState_groundStateBranch hN hs hs₁ hq hlam,
     fun _ hv ↦ eq_groundStateBranch_of_isPositiveGroundState hN hs hs₁ hq hnd hapriori hlam hv⟩
 
-/-- **Full ground-state uniqueness up to global sign** (`arXiv:2209.05389`, Section 1, lines
+/-- **Full ground-state uniqueness up to global sign** (`arXiv:2209.05389v1`, Section 1, lines
 63–65): every ground state `v ∈ W` of (2.1) (`N ≥ 1`, `0 < s ≤ 1`, `2 < q < 2_s^*`,
 `λ < firstEigenvalue N s`) satisfies `v = u_λ` or `v = -u_λ`. -/
 theorem eq_or_eq_neg_groundStateBranch_of_isGroundState (hN : 1 ≤ N) {s q lam : ℝ} (hs : 0 < s)
@@ -1154,7 +1154,7 @@ theorem differentiableAt_groundStateBranch_mass (hN : 1 ≤ N) {s q lam : ℝ} (
   exact PaperLib.RealFracSobolev.differentiableAt_harmonicGroundStateBranch_mass
     (E := EuclideanSpace ℝ (Fin N)) hs₁ hqh (lift_hnd hN hnd) (lift_hap hN hq hapriori) hlam
 
-/-- **Spectral bifurcation in `W`-norm** (`arXiv:2209.05389`, line 135): `‖u_λ‖_W → 0` as
+/-- **Spectral bifurcation in `W`-norm** (`arXiv:2209.05389v1`, line 135): `‖u_λ‖_W → 0` as
 `λ → (firstEigenvalue N s)⁻`. -/
 theorem tendsto_groundStateBranch_norm_nhdsLT (hN : 1 ≤ N) {s q : ℝ} (hs : 0 < s) (hs₁ : s ≤ 1)
     [Fact (0 ≤ s)] (hq : IsSobolevSubcritical N s q) :

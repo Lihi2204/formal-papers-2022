@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2203.10140"
-  description: "Lean 4 formalization of \"Fundamentals in Peaceman Model for Well-Block radius For Non-Linear Flows Near Well\" (arXiv:2203.10140)."
+  description: "Lean 4 formalization of \"Fundamentals in Peaceman Model for Well-Block radius For Non-Linear Flows Near Well\" (arXiv:2203.10140v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2203.10140"
     source_category: "arxiv"
     arxiv: "2203.10140"
+    arxiv_version: "v1"
     submitted_date: "2022-03-18"
 
 classification:

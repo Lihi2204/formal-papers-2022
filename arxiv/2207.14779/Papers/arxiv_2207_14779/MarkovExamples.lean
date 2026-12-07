@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the 4-stage Light/Dark Markov scenario tree of Section 2.4 and proves
 strict suboptimality across the Markov policy
-hierarchy in Section 2.5 of Castro, Bodur, and Song (`arXiv:2207.14779v1`) under standard Lean
+hierarchy in Section 2.5 of Castro, Bodur, and Song (`arXiv:2207.14779v2`) under standard Lean
 axioms: $1, 2, 4, 8$ stage nodes ($15$ total), $4, 7, 11, 15$ variable groups under `HN`, `MA`,
 `MM`, `FH`, concrete stage-3/4 node separations, and an explicit binary MSILP satisfying
 $Q_{\mathsf{r}} = Q^R_{\mathsf{r}} = Q^A_{\mathsf{r}}(\mathrm{FH}) = -7/8 <
@@ -43,8 +43,8 @@ Q^A_{\mathsf{r}}(\mathrm{HN}) = 0 < \top$.
 ## Source correspondence
 
 * `\label{fig:example_aggregation}` (`sec-modeling.tex`, Section 2.4, and
-  `figures/drawings/{scenario_tree,hn_tree,ma_tree,mm_tree}.tex` of `arXiv:2207.14779v1`).
-* `\label{mod:aggregated}` (`sec-modeling.tex`, Section 2.5 of `arXiv:2207.14779v1`).
+  `figures/drawings/{scenario_tree,hn_tree,ma_tree,mm_tree}.tex` of `arXiv:2207.14779v2`).
+* `\label{mod:aggregated}` (`sec-modeling.tex`, Section 2.5 of `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 

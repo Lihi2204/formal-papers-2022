@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -29,9 +29,9 @@ distortion `2 * straddleHalfCost p D u v`.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4 (`\label{prop71}`–`\label{defi000}`): converse construction of symmetric centroidal
-    solutions realizing `V1(k, m)` and `V2(k, m)`.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 4 (Propositions 4.1–4.3 and Definition 4.6, lines 720–872): converse construction of
+    symmetric centroidal solutions realizing `V1(k, m)` and `V2(k, m)`.
 
 ## Formalization Notes
 

@@ -48,12 +48,12 @@ Section 6 of Hickok (`arXiv:2210.05124v2`), proved under standard Lean axioms.
 
 ## Source correspondence
 - Source file: `theory.tex` (`arXiv:2210.05124v2`)
-- `\label{fig:inconsistent_K}`, `\label{fig:filtfunction}`: `monodromyComplex`, `monoA`, `monoB`,
+- Figure 4A, Figure 4B: `monodromyComplex`, `monoA`, `monoB`,
   `monoC`, `monoD`, `monodromyIdx0`, `IsMonodromyFiltration`, `monodromyFiltration`.
-- `\label{fig:inconsistent_pairings}`, `\label{ex:sheaf}`: `birthDeathTemplate_monodromy_q1`,
+- Figure 4C, Example 6.2: `birthDeathTemplate_monodromy_q1`,
   `birthDeathTemplate_monodromy_q2`, `birthDeathTemplate_monodromy_q3`,
   `birthDeathTemplate_monodromy_q4`, and half-axis/origin templates.
-- `\label{prop:monodromy}` (diagram fiber computations):
+- Proposition 5.3 (diagram fiber computations):
   `persistenceDiagramSet_monodromy_of_nonneg`, `persistenceDiagramSet_monodromy_of_nonpos`.
 
 ## Formalization notes
@@ -67,7 +67,7 @@ open scoped ContDiff Manifold
 
 /-! ### 1. The 11-Simplex Monodromy Complex and Intrinsic Indexing -/
 
-/-- The 11-simplex complex `K` of `\label{fig:inconsistent_K}` (`theory.tex:665`): union of the
+/-- The 11-simplex complex `K` of Figure 4A (`theory.tex:665`): union of the
 two 2-simplices `{0, 1, 2}` and `{0, 2, 3}` sharing the edge `{0, 2}`. -/
 @[expose] def monodromyComplex : PreAbstractSimplicialComplex (Fin 4) where
   faces := {σ : Finset (Fin 4) | σ.Nonempty ∧ (σ ⊆ {0, 1, 2} ∨ σ ⊆ {0, 2, 3})}

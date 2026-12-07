@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Honghua Dai, Zipu Yan, Xuechuan Wang,
    Xiaokui Yue, Satya N. Atluri, "Collocation-based harmonic balance framework for highly
-   accurate periodic solution of nonlinear dynamical system", arXiv:2203.02990v1,
+   accurate periodic solution of nonlinear dynamical system", arXiv:2203.02990v2,
    https://arxiv.org/abs/2203.02990v1. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Real Trigonometric Harmonic Basis, Differentiation Matrix, and Harmonic Balance Equivalence
 
 Formalizes the finite-dimensional real Fourier truncation framework and classical harmonic balance
-algebraic system (Eqs. (1)–(4) of `arXiv:2203.02990v1`):
+algebraic system (Eqs. (1)–(4) of `arXiv:2203.02990v2`):
 
 1. **Real trigonometric modes (`trigMode`)**: the `(2N + 1)`-element basis
    `{1, cos(ωt), sin(ωt), ..., cos(Nωt), sin(Nωt)}`, with periodicity, continuity, and analytic
@@ -83,7 +83,7 @@ algebraic system (Eqs. (1)–(4) of `arXiv:2203.02990v1`):
 
 ## Source correspondence
 
-In `arXiv:2203.02990v1`, Section 2.2:
+In `arXiv:2203.02990v2`, Section 2.2:
 * Eq. (1): nonautonomous ODE carrier via `HarmonicBalance.IsNonautPeriodicODESol`.
 * Eq. (2): `trigMode`, `fourierSeriesEval`, `fourierSeriesEval_eq_sum_Icc`.
 * Eq. (3): `hasDerivAt_fourierSeriesEval_sum_Icc`.

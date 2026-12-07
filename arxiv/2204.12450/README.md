@@ -1,5 +1,7 @@
 # On the Basic Theory of Some Generalized and Fractional Derivatives
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Leila Gholizadeh Zivlaei and Angelo B. Mingarelli, *"On the basic theory of some generalized and fractional derivatives"* (`arXiv:2204.12450`).
 
 ## Formalization Notes
@@ -89,7 +91,7 @@ This document records statement discrepancies identified during the formalizatio
 - **Title**: On the basic theory of some generalized and fractional derivatives
 - **Authors**: Leila Gholizadeh Zivlaei and Angelo B. Mingarelli (School of Mathematics and Statistics, Carleton University, Ottawa, Canada)
 - **Copyright**: Copyright © 2022 the authors, retained under the source license.
-- **Source**: <https://arxiv.org/abs/2204.12450> (`arXiv:2204.12450`; publication date 2022-04-26; staged source `main.tex` lines 1–664 dated 2022-08-24)
+- **Source**: <https://arxiv.org/abs/2204.12450> (`arXiv:2204.12450v3`; publication date 2022-04-26; staged source `main.tex` lines 1–664 dated 2022-08-24)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The source preprint is provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2204.12450/`, `Papers/arxiv-2204.12450.lean`, and `Papers/arxiv-2204.12450/README.md` constitute an AI-generated formalization adapted from the source preprint (mathematical statements, proofs, and repaired statements translated and formalized in Lean 4, licensed under Apache-2.0). No endorsement by or affiliation with the original authors or copyright holders is implied.

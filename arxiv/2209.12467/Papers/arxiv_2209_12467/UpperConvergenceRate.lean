@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -41,7 +41,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 Formalizes Section IV.C (`Upper Convergence Rate Bound`, Theorem 1 `theorem:lower`, Corollary 4
 `cor:upper`, and the quadratic trace identity) of Morinaga, Fukuchi, Sakuma, and Akimoto
-(`arXiv:2209.12467v1`), under standard Lean axioms.
+(`arXiv:2209.12467v4`), under standard Lean axioms.
 
 ## Main declarations
 - `IsAdmissiblePair`, `pairDrift`, `upperConvRateBound`: admissible `(q^low, q^high)` pairs,
@@ -58,7 +58,7 @@ Formalizes Section IV.C (`Upper Convergence Rate Bound`, Theorem 1 `theorem:lowe
   exact trace identity `L / E_𝒬 = L / Tr(H)` for symmetric quadratic forms `f(x) = (1/2) xᵀ H x`
   whose eigenvalues lie in `[L, U]` (`cor:upper`, L1765).
 
-## Source correspondence (`template.tex`, `arXiv:2209.12467v1`)
+## Source correspondence (`template.tex`, `arXiv:2209.12467v4`)
 - Section IV.C, Theorem 1 (`theorem:lower`, Eq. `eq:B`, L1680–1741)
 - Section IV.C, Corollary 4 (`cor:upper`, Eq. `eq:order_B`, L1744–1833)
 

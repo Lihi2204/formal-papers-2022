@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2202.00327v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 *On a hybrid continuum-kinetic model for complex fluids*, A. Chertock, P. Degond, G. Dimarco, M. Lukáčová-Medviďová, and A. Ruhi (`Hybrid_complex_fluids_submitted.tex`).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # On Robustness in Nonconvex Optimization with Application to Defense Planning
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Johannes O. Royset, *On Robustness in Nonconvex Optimization with Application to Defense Planning* (`arXiv:2208.09725`).
 
 ## Formalization Notes
@@ -10,7 +12,7 @@ None. See `## Formalization Notes`.
 
 - **Title**: On Robustness in Nonconvex Optimization with Application to Defense Planning
 - **Author**: Johannes O. Royset
-- **Source**: `arXiv:2208.09725` (<https://arxiv.org/abs/2208.09725>, submitted 2022-08-20; LaTeX source `Royset_elastic_rev_arxiv.tex`)
+- **Source**: `arXiv:2208.09725v2` (<https://arxiv.org/abs/2208.09725>, submitted 2022-08-20; LaTeX source `Royset_elastic_rev_arxiv.tex`)
 - **Copyright & License**: Original paper copyright © 2022 Johannes O. Royset, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>; legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>), provided without warranties.
 - **Adaptation Notice**: This Lean 4 formalization is an AI-generated adapted work translating and proving the mathematical definitions, propositions, theorems, corollaries, and model instantiations of `arXiv:2208.09725` in Lean 4. No endorsement by the original author is implied.
 

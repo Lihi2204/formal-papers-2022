@@ -17,7 +17,7 @@ public import Papers.arxiv_2201_09815.DirichletMoments
 
 This module formalizes Section 3 (`Theorem 3.1` , Equation (9)
 , `Corollary 3.2`) of Jae Oh Woo,
-*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v1`), together with a
+*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v3`), together with a
 concrete non-vacuous `C = 2` (`Beta(1, 1)`) Bayesian channel witness.
 
 ## Main definitions
@@ -46,7 +46,7 @@ concrete non-vacuous `C = 2` (`Beta(1, 1)`) Bayesian channel witness.
 
 * Section 3 (`Theorem 3.1` , Equation (9) ,
   `Corollary 3.2`, Figure 2  / ) of
-  `main.tex` (`arXiv:2201.09815v1`).
+  `main.tex` (`arXiv:2201.09815v3`).
 
 ## Formalization Notes
 

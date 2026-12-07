@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Linear-Quadratic Finite-Player Hamiltonian and Repaired Riccati ODE System
 
 This module formalizes Appendix A.1 of Angiuli,
-Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
+Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v4`):
 
 1. **Finite-player empirical means and group Hamiltonian**:
    empirical group and population means (`groupEmpMean`, `globalEmpMean`,
@@ -69,7 +69,7 @@ Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.02330v1`):
+* `main.tex` (`arXiv:2205.02330v4`):
   * , , , :
     finite-player Hamiltonian, general and diagonal adjoint BSDE drifts, and repaired Riccati ODE
     system.
@@ -86,7 +86,7 @@ Detering, Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
   the printed expression omits the $c_2 \bar{\mu}^m$ term (as well as the $c_1$ indicator at
   $k = n'$). See `hasDerivAt_finiteGroupHamiltonian_state_coord`,
   `neg_deriv_finiteGroupHamiltonian_coord_eq`, and `paper_nondiag_adjoint_discrepancy`.
-* In  (lines 700–712 of `arXiv:2205.02330v1`, equation ),
+* In  (lines 700–712 of `arXiv:2205.02330v4`, equation ),
   matching the ansatz drift for $Y^{m,n}_t = \eta_t X^{m,n}_t + \phi_t \bar{\mu}_t + \xi_t
   \bar{\mu}^m_t$ against  yields $\phi'_t - \phi_t^2 - 2\phi_t(\eta_t + \xi_t) =
   c_1(1 - 1/M)$ and $\xi'_t - \xi_t^2 - 2\eta_t\xi_t = -c_2 + c_1/M$, hence

@@ -1,7 +1,9 @@
-# Settling the Reward Hypothesis (`arXiv:2212.10420v1`)
+# Settling the Reward Hypothesis (`arXiv:2212.10420v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Settling the Reward Hypothesis** by Michael Bowling, John D. Martin,
-David Abel, and Will Dabney (`arXiv:2212.10420v1`).
+David Abel, and Will Dabney (`arXiv:2212.10420v2`).
 
 ## Source & Attribution
 
@@ -9,7 +11,7 @@ David Abel, and Will Dabney (`arXiv:2212.10420v1`).
 - **Authors**: Michael Bowling, John D. Martin, David Abel, Will Dabney
 - **Copyright**: Copyright © 2022 Michael Bowling, John D. Martin, David Abel, Will Dabney
   (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: https://arxiv.org/abs/2212.10420 (`arXiv:2212.10420v1`, submitted 2022-12-20;
+- **Source**: https://arxiv.org/abs/2212.10420 (`arXiv:2212.10420v2`, submitted 2022-12-20;
   published in *Proceedings of the 40th International Conference on Machine Learning (ICML 2023)*,
   PMLR 202:2993–3009)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
@@ -21,7 +23,7 @@ David Abel, and Will Dabney (`arXiv:2212.10420v1`).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2212_10420/`,
   `Papers/arxiv_2212_10420.lean`, and `Papers/arxiv_2212_10420/README.md` (including
   `## Formalization Notes`) constitute an AI-generated formalization adapted from the source
-  preprint `arXiv:2212.10420v1`, translating its mathematical definitions, axioms, assumptions,
+  preprint `arXiv:2212.10420v2`, translating its mathematical definitions, axioms, assumptions,
   theorems, proofs, counterexamples, and algorithms into Lean 4. No endorsement by or affiliation
   with the original authors or copyright holders is implied.
 
@@ -29,7 +31,7 @@ David Abel, and Will Dabney (`arXiv:2212.10420v1`).
 
 ## Mathematical Scope
 
-This formalization covers all sections, appendices, figures, and algorithms of `arXiv:2212.10420v1`
+This formalization covers all sections, appendices, figures, and algorithms of `arXiv:2212.10420v2`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), built on Mathlib's
 canonical finitely supported probability simplex `Convexity.StdSimplex ℝ`, the shared preference
 library `PaperLib.Order.Extension.PreferenceContour` (`Order.IsPreferenceRel`,
@@ -136,7 +138,7 @@ utility theorem promoted to `PaperLib.Optimization.GameTheory.VonNeumannMorgenst
 
 ## Formalization Notes
 
-The following items record statement nuances in `arXiv:2212.10420v1` (`icml_paper.tex` and
+The following items record statement nuances in `arXiv:2212.10420v2` (`icml_paper.tex` and
 `algorithms/*.tex`) where the literal compiled formulation requires a boundary condition or minor
 correction to match the proof and intended claim. In each case, the Lean 4 formalization proves
 both a standard-Lean-axioms counterexample to the literal formulation on genuine probability
@@ -144,7 +146,7 @@ distributions (`Papers.arxiv_2212_10420.FinDist = Convexity.StdSimplex ℝ`) sat
 standing hypotheses and the corresponding sharp repaired theorem (with all downstream results
 proved).
 
-1. **Section 5, Assumption 6 (`icml_paper.tex:430-433`, `icml_paper.tex:440`, `arXiv:2212.10420v1`) — Strict `>` vs. Weak `≥` in Objective Policy Preference**:
+1. **Section 5, Assumption 6 (`icml_paper.tex:430-433`, `icml_paper.tex:440`, `arXiv:2212.10420v2`) — Strict `>` vs. Weak `≥` in Objective Policy Preference**:
    Line 432 defines the weak objective-reward policy preference $\pi_1 \succsim_r \pi_2$ by
    requiring $\exists N$ such that $V^{\pi_1}_n > V^{\pi_2}_n$ for all $n \ge N$, and line 440
    asserts $\pi_1 \succsim_g \pi_2 \iff \pi_1 \succsim_r \pi_2$. Because strict inequality is
@@ -157,7 +159,7 @@ proved).
    matches eventual strict goal preference
    (`Papers.arxiv_2212_10420.objective_reward_hypothesis_of_axioms`).
 
-2. **Section 6.1, Theorem 6.1 (`icml_paper.tex:503-505` vs. Appendix B `icml_paper.tex:786,820`, `arXiv:2212.10420v1`) — Strict Positivity $\gamma(t) > 0$ vs. $\gamma(t) \in \mathbb{R}_{\ge 0}$**:
+2. **Section 6.1, Theorem 6.1 (`icml_paper.tex:503-505` vs. Appendix B `icml_paper.tex:786,820`, `arXiv:2212.10420v2`) — Strict Positivity $\gamma(t) > 0$ vs. $\gamma(t) \in \mathbb{R}_{\ge 0}$**:
    Theorem 6.1 states equivalence between Axioms 1–5 with $\gamma(t) \in \mathbb{R}_{\ge 0}$ and
    Axioms 1–4 plus the Memoryless axiom (Axiom 6). Appendix B (`icml_paper.tex:786`) explicitly
    assumes $\gamma(t) > 0$, and the converse (`icml_paper.tex:820`) invokes Lemma 9.1, yielding a
@@ -169,7 +171,7 @@ proved).
    for all $t$ yields the exact equivalence
    (`Papers.arxiv_2212_10420.memoryless_iff_temporalGammaIndifferent_pos`).
 
-3. **Section 6.2, Entailment Remark (`icml_paper.tex:587-589`, Figure 1b `figures/soap_inexpress.pdf`, `arXiv:2212.10420v1`) — Single-Prefix Pair vs. Two-Prefix Opposing Actions**:
+3. **Section 6.2, Entailment Remark (`icml_paper.tex:587-589`, Figure 1b `figures/soap_inexpress.pdf`, `arXiv:2212.10420v2`) — Single-Prefix Pair vs. Two-Prefix Opposing Actions**:
    Line 588 considers $A = (s_2, a_2)$, $B = (s_2, a_1)$, and a single transition $t = (s_1, a_1)$
    and notes that no $\gamma(t)$ satisfies Axiom 5 when $A \succsim B$. For a single pair and
    single transition with equal positive utility gaps
@@ -183,7 +185,7 @@ proved).
    `Papers.arxiv_2212_10420.not_isTemporalGammaIndifferent_entailmentPref`,
    `Papers.arxiv_2212_10420.entailmentEnv_opposing_policies_preferred`).
 
-4. **Section 7.2, Constrained MDP Continuity Example (`icml_paper.tex:675-680`, Figure 2 `figures/cmdp.pdf`, `arXiv:2212.10420v1`) — Choice of Infeasible Distribution $C$**:
+4. **Section 7.2, Constrained MDP Continuity Example (`icml_paper.tex:675-680`, Figure 2 `figures/cmdp.pdf`, `arXiv:2212.10420v2`) — Choice of Infeasible Distribution $C$**:
    Line 676 chooses $A = \frac{1}{2} RL + \frac{1}{2} RR$, $B = \frac{1}{2} LR + \frac{1}{2} RR$,
    and $C = RR$ while describing $C$ as infeasible. In Figure 2 (`figures/cmdp.pdf`), $RR$ has
    $r_1(RR) = 0$ and $r_2(RR) = 1 \ge 0$, so $C = RR$ is feasible and indifferent to $B$
@@ -193,7 +195,7 @@ proved).
    (`Papers.arxiv_2212_10420.cmdp_continuity_repaired_infeasible_C`,
    `Papers.arxiv_2212_10420.not_isContinuousPref_cmdpPref`).
 
-5. **Section 11, Algorithms 1–3 (`icml_paper.tex:1048-1072`, `algorithms/prefsort.tex:17-27`, `algorithms/prefscale.tex:14-27`, `algorithms/alg_prefs_to_reward.tex:24-27`, `arXiv:2212.10420v1`) — `PrefSort` Pivot Partition, `PrefScale` Update Rule, and Zero-Reward Discount Ratio**:
+5. **Section 11, Algorithms 1–3 (`icml_paper.tex:1048-1072`, `algorithms/prefsort.tex:17-27`, `algorithms/prefscale.tex:14-27`, `algorithms/alg_prefs_to_reward.tex:24-27`, `arXiv:2212.10420v2`) — `PrefSort` Pivot Partition, `PrefScale` Update Rule, and Zero-Reward Discount Ratio**:
    - In `algorithms/prefsort.tex:17-26`, although the prose (`icml_paper.tex:1050,1061`) specifies
      MergeSort, the pseudocode partitions around $t_{\lfloor n/2 \rfloor}$ without excluding the
      pivot before recursing on $\mathcal{K}$, causing a self-loop on 2-element inputs
@@ -217,7 +219,7 @@ proved).
      $u(h^*) \ne 0$ recovers $\gamma(t_i)$ for all transitions
      (`Papers.arxiv_2212_10420.algDiscount_recovered_via_reference_outcome`).
 
-6. **Section 12, Axiom 8 (`icml_paper.tex:1087-1101`, `arXiv:2212.10420v1`) — Positive Prefix Mass in Sequential Consistency**:
+6. **Section 12, Axiom 8 (`icml_paper.tex:1087-1101`, `arXiv:2212.10420v2`) — Positive Prefix Mass in Sequential Consistency**:
    When $C$ assigns zero probability mass to histories having prefix $h$
    ($\mathrm{prefixMass}(C, h) = 0$), prefix replacement leaves $C$ unchanged
    ($C[h \to A] = C = C[h \to B]$), refuting the unguarded equivalence whenever

@@ -64,6 +64,12 @@ in Quantum Mechanics* (`arXiv:2207.08623v1`), proved under standard Lean axioms:
   $|d_R\rangle|d_S\rangle$ is printed as $|na^2b^2|$ rather than $|na^2b^2|^2$ (as printed on line
   362; proved in `hardy_bornProb_dR_dS`, counterexample in `Errata.lean` and
   `README.md#formalization-notes`).
+* In Section 5 (line 337 of `arXiv:2207.08623v1`), the setup assumes $\alpha, \beta \in
+  \mathbb{R}$, $|\alpha| \neq |\beta|$, and $|\alpha|^2 + |\beta|^2 = 1$, leaving the
+  non-degeneracy conditions $\alpha \neq 0$ and $\beta \neq 0$ implicit. When $\alpha = 0$ or
+  $\beta = 0$, $a = 0$ and $P(d_R d_S) = 0$ (violating (H1), causing division by zero in Eq.
+  (34), and collapsing the QCR refutations of (H2) and (H4); see
+  `hardy_degenerate_zero_prob_counterexample` in `Errata.lean` and `README.md#formalization-notes`).
 -/
 
 public section

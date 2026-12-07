@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pagdame Tiebekabe, Serge Adonsou, "On
    Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci",
-   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v1, DOI:
+   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v2, DOI:
    https://doi.org/10.26637/mjm1003/003. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.NumberTheory.NumberField.AdjoinPair
 
 This module develops the transcendental Diophantine approximation and height-calculus
 infrastructure for Pagdame Tiebekabe and Serge Adonsou, *On Pillai's problem involving two linear
-recurrent sequences : Padovan and Fibonacci* (`arXiv:2207.11331v1`).
+recurrent sequences : Padovan and Fibonacci* (`arXiv:2207.11331v2`).
 
 All Mahler-measure height identities, algebraic height inequalities, Baker–Davenport continued
 fraction reductions, Legendre convergent identifications, logarithmic Taylor enclosures, and

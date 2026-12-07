@@ -34,20 +34,20 @@ applications*, `arXiv:2210.00466`) under standard Lean axioms:
 2. **Spectral coordinate equivalences**: `sumCoordAlgEquiv` and `mvPolySplitLastEquiv`, splitting
    the last spectral coordinate $\lambda_{m+1}$ into the polynomial coefficients of
    $\mathrm{CHom}(A, M)$.
-3. **Natural cochain map $\Phi$ (`\label{diagram}`)**: `cochainPhiFun`, `cochainPhi`, and
+3. **Natural cochain map $\Phi$ (`main.tex:371`)**: `cochainPhiFun`, `cochainPhi`, and
    `cochainPhi_apply`, mapping
    $C^{m+1}_{\mathrm{Lie}}(g(A), \mathrm{CHom}(A, M)) \to C^{m+2}(A, M)$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».LeftSymmCochain`,
-  `Papers.«arxiv-2210.00466».leftSymmCochainOneEquiv`,
-  `Papers.«arxiv-2210.00466».leftSymmCochainTwoEquiv`
-- `Papers.«arxiv-2210.00466».sumCoordAlgEquiv`,
-  `Papers.«arxiv-2210.00466».mvPolySplitLastEquiv`
-- `Papers.«arxiv-2210.00466».cochainPhiFun`,
-  `Papers.«arxiv-2210.00466».cochainPhi`,
-  `Papers.«arxiv-2210.00466».cochainPhi_apply`
+- `Papers.arxiv_2210_00466.LeftSymmCochain`,
+  `Papers.arxiv_2210_00466.leftSymmCochainOneEquiv`,
+  `Papers.arxiv_2210_00466.leftSymmCochainTwoEquiv`
+- `Papers.arxiv_2210_00466.sumCoordAlgEquiv`,
+  `Papers.arxiv_2210_00466.mvPolySplitLastEquiv`
+- `Papers.arxiv_2210_00466.cochainPhiFun`,
+  `Papers.arxiv_2210_00466.cochainPhi`,
+  `Papers.arxiv_2210_00466.cochainPhi_apply`
 -/
 
 public section

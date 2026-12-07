@@ -28,6 +28,8 @@ above and below `(0, 0)` whose persistence vines separate by strictly more than 
   `Papers.arxiv_2210_05124.instabilityVinePlus`, `Papers.arxiv_2210_05124.instabilityVineMinus`,
   `Papers.arxiv_2210_05124.hasVineDecomposition_instabilityFiltrationPlus`,
   `Papers.arxiv_2210_05124.hasVineDecomposition_instabilityFiltrationMinus`,
+  `Papers.arxiv_2210_05124.hasMultisetVineDecomposition_instabilityFiltrationPlus`,
+  `Papers.arxiv_2210_05124.hasMultisetVineDecomposition_instabilityFiltrationMinus`,
   `Papers.arxiv_2210_05124.vineyard_instability`.
 
 ## Source correspondence
@@ -381,6 +383,165 @@ theorem hasVineDecomposition_instabilityFiltrationMinus {f : Finset (Fin 4) → 
     rw [persistenceDiagramSet_monodromy_of_nonpos hf hx hy]; simp [ht]
   · rw [persistenceDiagramSet_monodromy_of_nonneg hf
       (instabilityPathMinus_nonneg_of_ge hδ (not_le.mp ht).le)]; simp [ht]
+
+private lemma offDiag_pullback_eq {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ}
+    (hf : IsMonodromyFiltration f) (γ : ℝ → ℝ × ℝ) (t : ℝ) (q : ℕ) :
+    offDiagPersistenceMultiset ((monodromyPullbackFiltration hf γ).finite_faces t)
+        ((monodromyPullbackFiltration hf γ).isFaceMonotone t) q =
+      offDiagPersistenceMultiset finite_faces_monodromyComplex (hf.faceMonotone (γ t)) q := by
+  rfl
+
+private lemma offDiag_monodromy_of_template {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ}
+    (hf : IsMonodromyFiltration f) (p : ℝ × ℝ) {e₁ e₂ : BirthDeathEntry monodromyComplex}
+    (he : e₁ ≠ e₂)
+    (ht : birthDeathTemplate (isFaceCompatibleOrder_induced isFaceCompatibleOrder_monodromyIdx0
+      (hf.faceMonotone p)) 1 = {e₁, e₂})
+    (h1 : evalBirthDeathEntry (fun σ ↦ f σ p) e₁ ∉ diagramDiagonal)
+    (h2 : evalBirthDeathEntry (fun σ ↦ f σ p) e₂ ∉ diagramDiagonal) :
+    offDiagPersistenceMultiset finite_faces_monodromyComplex (hf.faceMonotone p) 1 =
+      {evalBirthDeathEntry (fun σ ↦ f σ p) e₁,
+        evalBirthDeathEntry (fun σ ↦ f σ p) e₂} := by
+  classical
+  have hfm := filter_map_evalBirthDeathEntry_eq_offDiagPersistenceMultiset
+    finite_faces_monodromyComplex (hf.faceMonotone p)
+    (isCompatibleSimplexIndexing_induced isFaceCompatibleOrder_monodromyIdx0
+      (hf.faceMonotone p)) 1
+  rw [ht, Finset.insert_val_of_notMem (Finset.notMem_singleton.mpr he), Finset.singleton_val,
+    Multiset.map_cons, Multiset.map_singleton] at hfm
+  have hflt : Multiset.filter (· ∉ diagramDiagonal)
+      (evalBirthDeathEntry (fun σ ↦ f σ p) e₁ ::ₘ {evalBirthDeathEntry (fun σ ↦ f σ p) e₂}) =
+      {evalBirthDeathEntry (fun σ ↦ f σ p) e₁, evalBirthDeathEntry (fun σ ↦ f σ p) e₂} :=
+    Multiset.filter_eq_self.mpr fun z hz ↦ by
+      simp only [Multiset.mem_cons, Multiset.mem_singleton] at hz
+      rcases hz with rfl | rfl <;> assumption
+  exact hfm.symm.trans hflt
+
+private lemma multiset_fin2_eq {α : Type*} (g : Fin 2 → α) :
+    Finset.univ.val.map g = {g 0, g 1} := by
+  have huniv : (Finset.univ : Finset (Fin 2)) = insert 0 {1} := by decide
+  rw [huniv, Finset.insert_val_of_notMem (by decide), Finset.singleton_val, Multiset.map_cons,
+    Multiset.map_singleton]
+  rfl
+
+private lemma offDiag_monodromy_of_nonpos {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ}
+    (hf : IsMonodromyFiltration f) {p : ℝ × ℝ} (hx : p.1 ≤ 0) (hy : p.2 ≤ 0) :
+    offDiagPersistenceMultiset finite_faces_monodromyComplex (hf.faceMonotone p) 1 =
+      {((f monoA.1 p : EReal), (f monoD.1 p : EReal)),
+        ((f monoB.1 p : EReal), (f monoC.1 p : EReal))} := by
+  rcases p with ⟨x, y⟩
+  have hne : ((monoA, some monoD) : BirthDeathEntry monodromyComplex) ≠ (monoB, some monoC) :=
+    fun h ↦ monoA_ne_monoB (congrArg Prod.fst h)
+  have ht : birthDeathTemplate (isFaceCompatibleOrder_induced isFaceCompatibleOrder_monodromyIdx0
+      (hf.faceMonotone (x, y))) 1 = {(monoA, some monoD), (monoB, some monoC)} := by
+    rcases lt_or_eq_of_le hx with hx' | hx0 <;> rcases lt_or_eq_of_le hy with hy' | hy0
+    · exact birthDeathTemplate_monodromy_q3 hf hx' hy'
+    · exact birthDeathTemplate_monodromy_axis23 hf hx' hy0
+    · exact birthDeathTemplate_monodromy_axis34 hf hx0 hy'
+    · subst hx0; subst hy0; exact birthDeathTemplate_monodromy_origin hf
+  simpa using offDiag_monodromy_of_template hf (x, y) hne ht
+    (by rw [evalBirthDeathEntry_some, mem_diagramDiagonal_iff, EReal.coe_eq_coe_iff]
+        exact ne_of_lt (hf.a_lt_d (x, y)))
+    (by rw [evalBirthDeathEntry_some, mem_diagramDiagonal_iff, EReal.coe_eq_coe_iff]
+        exact ne_of_lt (hf.b_lt_c (x, y)))
+
+private lemma offDiag_monodromy_of_nonneg {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ}
+    (hf : IsMonodromyFiltration f) {p : ℝ × ℝ} (hp : 0 < p.1 ∨ 0 < p.2) :
+    offDiagPersistenceMultiset finite_faces_monodromyComplex (hf.faceMonotone p) 1 =
+      {((f monoA.1 p : EReal), (f monoC.1 p : EReal)),
+        ((f monoB.1 p : EReal), (f monoD.1 p : EReal))} := by
+  have hne : ((monoA, some monoC) : BirthDeathEntry monodromyComplex) ≠ (monoB, some monoD) :=
+    fun h ↦ monoA_ne_monoB (congrArg Prod.fst h)
+  have ht : birthDeathTemplate (isFaceCompatibleOrder_induced isFaceCompatibleOrder_monodromyIdx0
+      (hf.faceMonotone p)) 1 = {(monoA, some monoC), (monoB, some monoD)} := by
+    rcases hp with hx | hy
+    · rcases lt_trichotomy p.2 0 with hy | hy | hy
+      · exact birthDeathTemplate_monodromy_q4 hf hx hy
+      · exact birthDeathTemplate_monodromy_axis14 hf hx hy
+      · exact birthDeathTemplate_monodromy_q1 hf hx hy
+    · rcases lt_trichotomy p.1 0 with hx | hx | hx
+      · exact birthDeathTemplate_monodromy_q2 hf hx hy
+      · exact birthDeathTemplate_monodromy_axis12 hf hx hy
+      · exact birthDeathTemplate_monodromy_q1 hf hx hy
+  simpa using offDiag_monodromy_of_template hf p hne ht
+    (by rw [evalBirthDeathEntry_some, mem_diagramDiagonal_iff, EReal.coe_eq_coe_iff]
+        exact ne_of_lt (hf.a_lt_c p))
+    (by rw [evalBirthDeathEntry_some, mem_diagramDiagonal_iff, EReal.coe_eq_coe_iff]
+        exact ne_of_lt (hf.b_lt_d p))
+
+/-- The `1`-parameter filtration `instabilityFiltrationPlus hf δ` admits a multiset-level vine
+decomposition. -/
+theorem hasMultisetVineDecomposition_instabilityFiltrationPlus
+    {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ} (hf : IsMonodromyFiltration f) {δ : ℝ} (hδ : 0 < δ) :
+    HasMultisetVineDecomposition (instabilityFiltrationPlus hf δ) 1 := by
+  classical
+  refine ⟨2, instabilityVinePlus hf hδ, fun t ↦ ?_⟩
+  rw [multiset_fin2_eq]
+  change (Multiset.filter (· ∉ diagramDiagonal)
+      {(instabilityVinePlus hf hδ 0 t).1.2, (instabilityVinePlus hf hδ 1 t).1.2}) =
+    offDiagPersistenceMultiset
+      ((monodromyPullbackFiltration hf (instabilityPathPlus δ)).finite_faces t)
+      ((monodromyPullbackFiltration hf (instabilityPathPlus δ)).isFaceMonotone t) 1
+  rw [offDiag_pullback_eq hf (instabilityPathPlus δ) t 1, instabilityVinePlus_zero_snd,
+    instabilityVinePlus_one_snd]
+  by_cases ht : t ≤ -(δ / 2)
+  · obtain ⟨hx, hy⟩ := instabilityPathPlus_nonpos_of_le hδ ht
+    simp only [ht, ↓reduceIte, offDiag_monodromy_of_nonpos hf hx hy]
+    refine Multiset.filter_eq_self.mpr fun z hz ↦ ?_
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz
+    rcases hz with rfl | rfl <;> rw [mem_diagramDiagonal_iff, EReal.coe_eq_coe_iff]
+    · exact ne_of_lt (hf.a_lt_d _)
+    · exact ne_of_lt (hf.b_lt_c _)
+  · have hpos : 0 < (instabilityPathPlus δ t).1 ∨ 0 < (instabilityPathPlus δ t).2 := by
+      have hgt : -(δ / 2) < t := not_le.mp ht
+      dsimp only [instabilityPathPlus]; split_ifs with h1 h2 h3
+      · exfalso; linarith
+      · exact Or.inr (by linarith)
+      · exact Or.inr hδ
+      · exact Or.inl (by linarith)
+    simp only [ht, ↓reduceIte, offDiag_monodromy_of_nonneg hf hpos]
+    rw [Multiset.pair_comm]
+    refine Multiset.filter_eq_self.mpr fun z hz ↦ ?_
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz
+    rcases hz with rfl | rfl <;> rw [mem_diagramDiagonal_iff, EReal.coe_eq_coe_iff]
+    · exact ne_of_lt (hf.a_lt_c _)
+    · exact ne_of_lt (hf.b_lt_d _)
+
+/-- The `1`-parameter filtration `instabilityFiltrationMinus hf δ` admits a multiset-level vine
+decomposition. -/
+theorem hasMultisetVineDecomposition_instabilityFiltrationMinus
+    {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ} (hf : IsMonodromyFiltration f) {δ : ℝ} (hδ : 0 < δ) :
+    HasMultisetVineDecomposition (instabilityFiltrationMinus hf δ) 1 := by
+  classical
+  refine ⟨2, instabilityVineMinus hf hδ, fun t ↦ ?_⟩
+  rw [multiset_fin2_eq]
+  change (Multiset.filter (· ∉ diagramDiagonal)
+      {(instabilityVineMinus hf hδ 0 t).1.2, (instabilityVineMinus hf hδ 1 t).1.2}) =
+    offDiagPersistenceMultiset
+      ((monodromyPullbackFiltration hf (instabilityPathMinus δ)).finite_faces t)
+      ((monodromyPullbackFiltration hf (instabilityPathMinus δ)).isFaceMonotone t) 1
+  rw [offDiag_pullback_eq hf (instabilityPathMinus δ) t 1, instabilityVineMinus_zero_snd,
+    instabilityVineMinus_one_snd]
+  by_cases ht : t ≤ -(δ / 2)
+  · obtain ⟨hx, hy⟩ := instabilityPathMinus_nonpos_of_le hδ ht
+    simp only [ht, ↓reduceIte, offDiag_monodromy_of_nonpos hf hx hy]
+    refine Multiset.filter_eq_self.mpr fun z hz ↦ ?_
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz
+    rcases hz with rfl | rfl <;> rw [mem_diagramDiagonal_iff, EReal.coe_eq_coe_iff]
+    · exact ne_of_lt (hf.a_lt_d _)
+    · exact ne_of_lt (hf.b_lt_c _)
+  · have hpos : 0 < (instabilityPathMinus δ t).1 ∨ 0 < (instabilityPathMinus δ t).2 := by
+      have hgt : -(δ / 2) < t := not_le.mp ht
+      dsimp only [instabilityPathMinus]; split_ifs with h1 h2 h3
+      · exfalso; linarith
+      · exact Or.inl (by linarith)
+      · exact Or.inl hδ
+      · exact Or.inl (by linarith)
+    simp only [ht, ↓reduceIte, offDiag_monodromy_of_nonneg hf hpos]
+    refine Multiset.filter_eq_self.mpr fun z hz ↦ ?_
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz
+    rcases hz with rfl | rfl <;> rw [mem_diagramDiagonal_iff, EReal.coe_eq_coe_iff]
+    · exact ne_of_lt (hf.a_lt_c _)
+    · exact ne_of_lt (hf.b_lt_d _)
 
 /-- Real `(birth, death)` coordinates of an extended-plane persistence point. -/
 @[expose] noncomputable def realDiagCoords (z : EReal × EReal) : ℝ × ℝ := (z.1.toReal, z.2.toReal)

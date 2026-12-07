@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_13053.CoefficientDefs
 Exact probability mass functions, classical $q = 1$ specializations, $q \to 1^-$ left-limit
 theorems, and rational counterexamples for the sooner ($W_S$) and later ($W_L$) run-quota waiting
 times in Section 3 of Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"*
-(`arXiv:2206.13053v1`, `q-sooner_and_laterf_combine_2022-12-03.tex`).
+(`arXiv:2206.13053v6`, `q-sooner_and_laterf_combine_2022-12-03.tex`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ times in Section 3 of Jungtaek Oh, *"Run and Frequency quotas for $q$-binary tri
 
 ## Formalization Notes
 
-* `\label{thm:3.1}` (lines 1092–1093) and Remark 5 (line 1566) of `arXiv:2206.13053v1` start the
+* `\label{thm:3.1}` (lines 1092–1093) and Remark 5 (line 1566) of `arXiv:2206.13053v6` start the
   outer sum of $f_{q, S}^{(0)}(n; \theta)$ and $P_S^{(0)}(n)$ at $i = 1$ instead of $i = 0$
   (`soonerRunFailWaitingTime_counterexample_printed_thm_3_1`,
   `soonerRunFailWaitingTime_one_counterexample_printed_remark_5`).

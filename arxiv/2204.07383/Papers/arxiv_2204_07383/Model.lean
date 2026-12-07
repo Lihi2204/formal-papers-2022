@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Chistov, Ruslan Magdiev, "Geodesic
-   words in central extension of the Klein bottle group", arXiv:2204.07383 (v1),
+   words in central extension of the Klein bottle group", arXiv:2204.07383 (v2),
    https://arxiv.org/abs/2204.07383. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the group presentations, commutation identities, normal-form models,
 topological fundamental-group bridge, center characterization, and short exact sequence for the
 Klein bottle fundamental group $\pi_1(K)$ and its central extension $cK$ studied by Oleg Chistov
-and Ruslan Magdiev (`arXiv:2204.07383v1`), proved unconditionally under standard Lean axioms.
+and Ruslan Magdiev (`arXiv:2204.07383v2`), proved unconditionally under standard Lean axioms.
 
 ## Main declarations
 

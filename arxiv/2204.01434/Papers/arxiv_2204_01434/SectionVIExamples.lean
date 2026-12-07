@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Chaffey, Alberto Padoan, "Circuit
-   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v1),
+   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v2),
    https://arxiv.org/abs/2204.01434. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 Formalization on `L2Signal = MeasureTheory.Lp ℝ 2 (volume.restrict (Set.Ici 0))` of all Section VI
 examples (`paper.tex:344-346, 734-738`) of Thomas Chaffey and Alberto Padoan, *"Circuit Model
-Reduction with Scaled Relative Graphs"* (`arXiv:2204.01434v1`), under standard Lean axioms:
+Reduction with Scaled Relative Graphs"* (`arXiv:2204.01434v2`), under standard Lean axioms:
 
 1. **Unit ideal saturation (`paper.tex:735`)**: non-differentiable, non-invertible characteristic
    `unitSatFun`, Nemytskii relation `unitSatResistorL2`, functional lifting `unitSatFunL2`
@@ -49,7 +49,7 @@ Reduction with Scaled Relative Graphs"* (`arXiv:2204.01434v1`), under standard L
    `truncated_admittance_nonvacuity_dynamic_rc_tanh_l2Signal`).
 
 ## Source correspondence
-- Section VI (`paper.tex:734-738`) and Section III-C (`paper.tex:344-346`) of `arXiv:2204.01434v1`.
+- Section VI (`paper.tex:734-738`) and Section III-C (`paper.tex:344-346`) of `arXiv:2204.01434v2`.
 
 ## Formalization Notes
 None.

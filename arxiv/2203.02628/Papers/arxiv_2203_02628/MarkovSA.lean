@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zaiwei Chen, John Paul Clarke, Siva Theja
    Maguluri, "Target Network and Truncation Overcome The Deadly Triad in $Q$-Learning",
-   arXiv:2203.02628 (v1), https://arxiv.org/abs/2203.02628. Original paper copyright (c) 2022
+   arXiv:2203.02628 (v2), https://arxiv.org/abs/2203.02628. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 Finite-sample mean-square error bounds for constant-stepsize Markovian stochastic approximation
 $x_{k+1} = x_k + \alpha F(x_k, Y_k)$ on `EuclideanSpace ℝ (Fin d)` driven by a finite-state Markov
 chain (*Target Network and Truncation Overcome the Deadly Triad in $Q$-learning*, Zaiwei Chen,
-John-Paul Clarke, Siva Theja Maguluri, `arXiv:2203.02628v1`), under standard Lean axioms.
+John-Paul Clarke, Siva Theja Maguluri, `arXiv:2203.02628v2`), under standard Lean axioms.
 
 ## Main declarations
 * `Papers.arxiv_2203_02628.markovSAIter`, `Papers.arxiv_2203_02628.takePrefix`,
@@ -37,7 +37,7 @@ John-Paul Clarke, Siva Theja Maguluri, `arXiv:2203.02628v1`), under standard Lea
   `chen2019_cor_2_1`.
 
 ## Formalization Notes
-* Theorem B.1 (, `arXiv:2203.02628v1`) defines $\tau_\alpha$ over $k \ge 0$
+* Theorem B.1 (, `arXiv:2203.02628v2`) defines $\tau_\alpha$ over $k \ge 0$
   and omits $1 \le \max(L_1, L_2)$, permitting $\tau_\alpha = 0$
   (`chen2019_tau_zero_counterexample`) and $\tau_\alpha = 1$ with $\max(L_1, L_2) < 1$
   (`chen2019_small_lip_counterexample`) to violate the bound; repaired via $1 \le \tau_\alpha$

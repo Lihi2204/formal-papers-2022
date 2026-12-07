@@ -35,7 +35,7 @@ sample paths via explicit step-by-step construction and Kolmogorov–Chentsov.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - `\eqref{euler}` (`L117–120`): `IsEulerVolterraSolution`.
 -/
 

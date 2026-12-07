@@ -1,5 +1,7 @@
 # Correspondence and Canonicity Theory of Quasi-Inequalities and $\Pi_2$-Statements in Modal Subordination Algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer strictly to the compiled text of `Modal_Subord_Algebra.tex` (lines 1–2595, `arXiv:2206.05509v1`, Zhiguang Zhao, *Correspondence and Canonicity Theory of Quasi-Inequalities and $\Pi_2$-Statements in Modal Subordination Algebras*). Both discrepancies occur in Section 2.1 when recalling background definitions and propositions from Bezhanishvili, Bezhanishvili, and Harding (`[BeBeHa15]`).

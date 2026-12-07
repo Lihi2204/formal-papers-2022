@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # Displaced Poisson distributions, Section 8 numerical examples, and non-vacuity witnesses
 
 This module formalizes Section 8 (*Numerical examples*, lines 925–1478) of Gervė and Grigutis
-(`arXiv:2211.14629v3`), together with concrete non-vacuity witnesses for Theorem 3 (`\label{thm:2}`)
+(`arXiv:2211.14629v1`), together with concrete non-vacuity witnesses for Theorem 3 (`\label{thm:2}`)
 Parts 1, 2, and 3:
 
 1. **Displaced Poisson distribution `𝒫(λ, ξ)` (lines 929–940)**:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Woocheol Choi, Jimyeong Kim, "On the
    convergence of decentralized gradient descent with diminishing stepsize, revisited",
-   arXiv:2203.09079, https://arxiv.org/abs/2203.09079. Original paper copyright (c) 2022 the
+   arXiv:2203.09079v2, https://arxiv.org/abs/2203.09079v2. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ This module formalizes the coupled sequential inequalities for the consensus-ave
 error and consensus disagreement, uniform trajectory boundedness under small initial stepsize,
 the consensus-error convergence rate, and the two-agent non-convex quadratic sharpness analysis
 from Woocheol Choi and Jimyeong Kim, *On the convergence of decentralized gradient descent with
-diminishing stepsize, revisited* (`arXiv:2203.09079`, Sections 3 and 4, and Theorem 2.1).
+diminishing stepsize, revisited* (`arXiv:2203.09079v2`, Sections 3 and 4, and Theorem 2.1).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ diminishing stepsize, revisited* (`arXiv:2203.09079`, Sections 3 and 4, and Theo
     `Papers.arxiv_2203_09079.norm_dgdAvgVec_dgdIter_succ_sub_le`,
     `Papers.arxiv_2203_09079.norm_dgdStep_sub_dgdAvgVec_le`,
     `Papers.arxiv_2203_09079.norm_dgdIter_succ_sub_dgdAvgVec_le`.
-* **Uniform boundedness and consensus error estimate (Section 4, Theorem 2.1, Remark 2.1)**:
+* **Uniform boundedness and consensus error estimate (Section 4, Theorem 2.1, Remark 2.4)**:
   - `Papers.arxiv_2203_09079.dgdUniformBoundR`,
     `Papers.arxiv_2203_09079.dgdUniformBoundR_nonneg`,
     `Papers.arxiv_2203_09079.dgdIter_uniform_bound`,
@@ -55,37 +55,37 @@ diminishing stepsize, revisited* (`arXiv:2203.09079`, Sections 3 and 4, and Theo
 
 ## Source correspondence
 
-* `Unconstrained_DGD_with_general_stepsize.tex`
-  (`arXiv:2203.09079`):
+* `Unconstrained_DGD_with_general_stepsize.tex` (`arXiv:2203.09079v2`):
   - Section 3:
-    - Nesterov interpolation inequality and Eq. :
+    - Nesterov interpolation inequality and Eq. (3.5) (`line 381`):
       `inner_gradient_dgdTotalCost_sub_dgdOpt_ge`, `norm_dgdAvg_sub_stepsize_gradient_le`.
-    - Lemma 3.1 (, Eq. ):
+    - Lemma 3.1 (`line 349`, Eq. (3.3)):
       `norm_dgdAvgVec_dgdStep_sub_le`, `norm_dgdAvgVec_dgdIter_succ_sub_le`.
-    - Lemma 3.2 (, Eq. ):
+    - Lemma 3.2 (`line 407`, Eq. (3.7)):
       `norm_dgdStep_sub_dgdAvgVec_le`, `norm_dgdIter_succ_sub_dgdAvgVec_le`.
   - Section 4 and Section 2.1:
-    - Theorem 4.1 (, Eq. ):
+    - Theorem 4.1 (`line 450`, Eq. (4.1)):
       `dgdUniformBoundR`, `dgdIter_uniform_bound`.
-    - Theorem 2.1 (, Eq. ) and Remark 2.1:
+    - Theorem 2.1 (`line 267`, Eq. (2.5)) and Remark 2.4 (`line 328`):
       `consensus_error_bound_of_uniform_bound`, `consensus_error_bound`.
   - Subsection 4.1:
-    - Lemma 4.1 (, Eq. ):
+    - Lemma 4.1 (`line 538`, Eq. (4.5)):
       `sharpnessCost`, `sharpnessMatrix`, `sharpnessStepMatrix`, `sharpness_eigenvalue_gt_one`,
       `sharpness_dgd_diverges_of_not_orth`, `sharpness_dgd_converges_counterexample`.
-    - Corollary 4.1 (, Eqs. , ):
+    - Corollary 4.3 (`line 585`, Eqs. (4.6), (4.7)):
       `sharpness_threshold_instantiation`, `sharpness_threshold_tendsto_atTop`,
       `sharpness_threshold_tendsto_nhdsWithin_zero`.
 
 ## Formalization Notes
 
-* In Lemma 4.1, the statement asserts that the two-agent system with
-  `f₁(x) = a₁ x²`, `f₂(x) = -a₂ x²`, and `W = !![1 - γ, γ; γ, 1 - γ]` diverges for *any* initial
-  state `(x₁(0), x₂(0)) ∈ (ℝ \ {0})²` whenever `α > γ (a₁ - a₂) / (2 a₁ a₂)`. Because `M` is
-  symmetric with eigenvalues `λ_+ > 1` and `λ_- ∈ (-1, 1)` when `α` is close to the threshold,
-  initial states lying on the one-dimensional `λ_-`-eigenspace converge geometrically to `(0, 0)`
-  despite having nonzero coordinates; `sharpness_dgd_converges_counterexample` exhibits the
-  explicit witness `(a₁, a₂, γ, α) = (2, 1, 1/4, 1/8)` and `(x₁(0), x₂(0)) = (2, 3 - √13)`.
+* In Lemma 4.1 (`Unconstrained_DGD_with_general_stepsize.tex:538`), the statement asserts that
+  the two-agent system with `f₁(x) = a₁ x²`, `f₂(x) = -a₂ x²`, and `W = !![1 - γ, γ; γ, 1 - γ]`
+  diverges for *any* initial state `(x₁(0), x₂(0)) ∈ (ℝ \ {0})²` whenever
+  `α > γ (a₁ - a₂) / (2 a₁ a₂)`. Because `M` is symmetric with eigenvalues `λ_+ > 1` and
+  `λ_- ∈ (-1, 1)` when `α` is close to the threshold, initial states lying on the one-dimensional
+  `λ_-`-eigenspace converge geometrically to `(0, 0)` despite having nonzero coordinates;
+  `sharpness_dgd_converges_counterexample` exhibits the explicit witness
+  `(a₁, a₂, γ, α) = (2, 1, 1/4, 1/8)` and `(x₁(0), x₂(0)) = (2, 3 - √13)`.
 -/
 
 public section
@@ -244,9 +244,9 @@ theorem norm_dgdAvgVec_dgdStep_sub_le [NeZero m] {L_loc : Fin m → ℝ} {μ α 
   have hLα : 0 ≤ L * α := mul_nonneg hf.dgdMaxLip_pos.le hα0
   nlinarith
 
-/-- **Lemma 3.1 (, Eq. ):** sequential bound on the distance
-between the consensus-averaged iterate `dgdAvgVec (dgdIter W f α X₀ t)` and the replicated
-minimizer `dgdOptVec f`. -/
+/-- **Lemma 3.1 (`Unconstrained_DGD_with_general_stepsize.tex:349`, Eq. (3.3)):** sequential bound
+on the distance between the consensus-averaged iterate `dgdAvgVec (dgdIter W f α X₀ t)` and the
+replicated minimizer `dgdOptVec f`. -/
 theorem norm_dgdAvgVec_dgdIter_succ_sub_le [NeZero m] {L_loc : Fin m → ℝ} {μ : ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {W : Matrix (Fin m) (Fin m) ℝ}
     {α : ℕ → ℝ} (hf : IsSmoothCostFamily L_loc f) (hμ : 0 < μ)
@@ -258,11 +258,12 @@ theorem norm_dgdAvgVec_dgdIter_succ_sub_le [NeZero m] {L_loc : Fin m → ℝ} {�
       (1 - dgdEta μ (dgdMaxLip L_loc) * α t) *
         ‖dgdAvgVec (dgdIter W f α X₀ t) - dgdOptVec f‖ +
       dgdMaxLip L_loc * α t *
-        ‖dgdIter W f α X₀ t - dgdAvgVec (dgdIter W f α X₀ t)‖ :=
-  norm_dgdAvgVec_dgdStep_sub_le hf hμ hsc hW (hα_nonneg t)
-    ((hα_anti (Nat.zero_le t)).trans hα0) (dgdIter W f α X₀ t)
+        ‖dgdIter W f α X₀ t - dgdAvgVec (dgdIter W f α X₀ t)‖ := by
+  simpa [dgdIter_succ] using
+    norm_dgdAvgVec_dgdStep_sub_le hf hμ hsc hW (hα_nonneg t)
+      ((hα_anti (Nat.zero_le t)).trans hα0) (dgdIter W f α X₀ t)
 
-/-- Single-step consensus-disagreement bound (Lemma 3.2, Eq. ): for any doubly
+/-- Single-step consensus-disagreement bound (Lemma 3.2, Eq. (3.7)): for any doubly
 stochastic `W`, smooth cost family `f`, `0 ≤ α`, and reference point `xStar`,
 `‖dgdStep W f α X - dgdAvgVec (dgdStep W f α X)‖` is bounded linearly in `‖X - dgdAvgVec X‖`,
 `‖dgdAvgVec X - dgdReplicate m xStar‖`, and `√m * dgdGradBound f xStar * α`. -/
@@ -316,8 +317,8 @@ theorem norm_dgdStep_sub_dgdAvgVec_le [NeZero m] {L_loc : Fin m → ℝ}
   have hmix := norm_kronIdMap_sub_dgdAvgVec_le W X
   linarith
 
-/-- **Lemma 3.2 (, Eq. ):** sequential bound on the consensus
-error `‖dgdIter W f α X₀ (t + 1) - dgdAvgVec (dgdIter W f α X₀ (t + 1))‖`. -/
+/-- **Lemma 3.2 (`Unconstrained_DGD_with_general_stepsize.tex:407`, Eq. (3.7)):** sequential bound
+on the consensus error `‖dgdIter W f α X₀ (t + 1) - dgdAvgVec (dgdIter W f α X₀ (t + 1))‖`. -/
 theorem norm_dgdIter_succ_sub_dgdAvgVec_le [NeZero m] {L_loc : Fin m → ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {W : Matrix (Fin m) (Fin m) ℝ}
     {α : ℕ → ℝ} (hf : IsSmoothCostFamily L_loc f) (hW : W ∈ doublyStochastic ℝ (Fin m))
@@ -378,9 +379,9 @@ private lemma stepsize_le_two_div_add_of_uniform_cond {μ L β α0 : ℝ} (hμ :
     rw [div_le_div_iff₀ (mul_pos hL hsum) hsum]; nlinarith
   exact h1.trans (h2.trans (h3.trans (h4 ▸ h5.trans h6)))
 
-/-- **Theorem 4.1 (, Eq. ):** uniform boundedness of the
-consensus-average optimality error and consensus disagreement along the DGD trajectory when
-`α 0 < η * (1 - β) / (L * (η + L))`. -/
+/-- **Theorem 4.1 (`Unconstrained_DGD_with_general_stepsize.tex:450`, Eq. (4.1)):** uniform
+boundedness of the consensus-average optimality error and consensus disagreement along the DGD
+trajectory when `α 0 < η * (1 - β) / (L * (η + L))`. -/
 theorem dgdIter_uniform_bound [NeZero m] {L_loc : Fin m → ℝ} {μ : ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {G : SimpleGraph (Fin m)}
     {W : Matrix (Fin m) (Fin m) ℝ} {α : ℕ → ℝ} (hf : IsSmoothCostFamily L_loc f)
@@ -436,6 +437,7 @@ theorem dgdIter_uniform_bound [NeZero m] {L_loc : Fin m → ℝ} {μ : ℝ}
     intro k
     induction k with
     | zero =>
+      simp only [dgdIter_zero]
       refine ⟨le_max_left _ _, ?_⟩
       have h2 : L / η * ‖X₀ - dgdAvgVec X₀‖ ≤ R := le_max_of_le_right (le_max_left _ _)
       have hmul := mul_le_mul_of_nonneg_left h2 (div_pos hη hL).le
@@ -574,9 +576,9 @@ private lemma sum_pow_sub_mul_stepsize_le {β : ℝ} {α : ℕ → ℝ} (hβ0 : 
     exact h1.trans (mul_le_mul_of_nonneg_right h3 (hα_nonneg k))
   linarith
 
-/-- **Remark 2.1 & Theorem 2.1 under prior uniform boundedness:** given a uniform bound `R ≥ 0` on
-both the optimality error and consensus disagreement along the trajectory, the consensus error
-satisfies Eq.  for all `t : ℕ`. -/
+/-- **Remark 2.4 (`Unconstrained_DGD_with_general_stepsize.tex:328`) & Theorem 2.1 under prior
+uniform boundedness:** given a uniform bound `R ≥ 0` on both the optimality error and consensus
+disagreement along the trajectory, the consensus error satisfies Eq. (2.5) for all `t : ℕ`. -/
 theorem consensus_error_bound_of_uniform_bound [NeZero m] {L_loc : Fin m → ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {G : SimpleGraph (Fin m)}
     {W : Matrix (Fin m) (Fin m) ℝ} {α : ℕ → ℝ} {R : ℝ}
@@ -669,8 +671,8 @@ theorem consensus_error_bound_of_uniform_bound [NeZero m] {L_loc : Fin m → ℝ
       ring
     linarith
 
-/-- **Theorem 2.1 (, Eq. ):** unconditional consensus-error bound
-for diminishing stepsizes satisfying `α 0 < η * (1 - β) / (L * (η + L))`. -/
+/-- **Theorem 2.1 (`Unconstrained_DGD_with_general_stepsize.tex:267`, Eq. (2.5)):** unconditional
+consensus-error bound for diminishing stepsizes satisfying `α 0 < η * (1 - β) / (L * (η + L))`. -/
 theorem consensus_error_bound [NeZero m] {L_loc : Fin m → ℝ} {μ : ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {G : SimpleGraph (Fin m)}
     {W : Matrix (Fin m) (Fin m) ℝ} {α : ℕ → ℝ} (hf : IsSmoothCostFamily L_loc f)
@@ -741,6 +743,7 @@ theorem sharpnessLip_def (a₁ a₂ : ℝ) :
 `a₁, a₂`. -/
 theorem sharpnessCost_isSmoothCostFamily {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
     IsSmoothCostFamily (sharpnessLip a₁ a₂) (sharpnessCost a₁ a₂) := by
+  rw [isSmoothCostFamily_iff]
   intro i; fin_cases i
   · simp only [Fin.zero_eta]
     refine ⟨by simp; linarith, fun z ↦ ?_, fun x y ↦ ?_⟩
@@ -808,6 +811,7 @@ theorem sharpnessMatrix_def (γ : ℝ) : sharpnessMatrix γ = !![1 - γ, γ; γ,
 the connected complete graph `⊤ : SimpleGraph (Fin 2)`. -/
 theorem sharpnessMatrix_isMixingMatrix {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 1 / 2) :
     IsMixingMatrix (⊤ : SimpleGraph (Fin 2)) (sharpnessMatrix γ) := by
+  rw [isMixingMatrix_iff]
   refine ⟨?_, fun i ↦ ?_, fun i j hij ↦ ?_⟩
   · rw [mem_doublyStochastic_iff_sum]
     refine ⟨fun i j ↦ ?_, fun i ↦ ?_, fun j ↦ ?_⟩
@@ -860,10 +864,11 @@ theorem sharpnessMatrix_mixingSpectralNorm {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ
     have hbound := T.le_opNorm e
     rw [hTe] at hbound
     exact le_of_mul_le_mul_right hbound he_pos
+  rw [mixingSpectralNorm_def]
   exact le_antisymm hle hge
 
 /-- Iteration transition matrix `M = !![1 - γ - 2 * α * a₁, γ; γ, 1 - γ + 2 * α * a₂]` from
-Eq.  in Subsection 4.1. -/
+Eq. (4.5) in Subsection 4.1 (`Unconstrained_DGD_with_general_stepsize.tex:551`). -/
 @[expose] def sharpnessStepMatrix (a₁ a₂ γ α : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1 - γ - 2 * α * a₁, γ; γ, 1 - γ + 2 * α * a₂]
 
@@ -902,8 +907,8 @@ theorem norm_sq_eq_sharpnessState (X : PiLp 2 fun _ : Fin 2 ↦ EuclideanSpace �
     Finset.univ_unique, Finset.sum_singleton, Finset.sum_singleton]
   simp [Real.norm_eq_abs, sq_abs]
 
-/-- Exact matrix-vector evolution (Eq. ) for constant-stepsize DGD on
-`sharpnessCost a₁ a₂` and `sharpnessMatrix γ`. -/
+/-- Exact matrix-vector evolution (Eq. (4.5), `Unconstrained_DGD_with_general_stepsize.tex:551`) for
+constant-stepsize DGD on `sharpnessCost a₁ a₂` and `sharpnessMatrix γ`. -/
 theorem sharpness_dgdIter_eq_mulVec (a₁ a₂ γ α : ℝ)
     (X₀ : PiLp 2 fun _ : Fin 2 ↦ EuclideanSpace ℝ (Fin 1)) (t : ℕ) :
     sharpnessState (dgdIter (sharpnessMatrix γ) (sharpnessCost a₁ a₂) (fun _ ↦ α) X₀ t) =
@@ -923,7 +928,8 @@ theorem sharpness_dgdIter_eq_mulVec (a₁ a₂ γ α : ℝ)
       sharpnessState
           (dgdIter (sharpnessMatrix γ) (sharpnessCost a₁ a₂) (fun _ ↦ α) X₀ (t + 1))
           = sharpnessState (dgdStep (sharpnessMatrix γ) (sharpnessCost a₁ a₂) α
-              (dgdIter (sharpnessMatrix γ) (sharpnessCost a₁ a₂) (fun _ ↦ α) X₀ t)) := rfl
+              (dgdIter (sharpnessMatrix γ) (sharpnessCost a₁ a₂) (fun _ ↦ α) X₀ t)) := by
+            rw [dgdIter_succ]
       _ = sharpnessStepMatrix a₁ a₂ γ α *ᵥ
             sharpnessState
               (dgdIter (sharpnessMatrix γ) (sharpnessCost a₁ a₂) (fun _ ↦ α) X₀ t) := by
@@ -972,10 +978,10 @@ theorem sharpnessMaxEigVec_def (a₁ a₂ γ α : ℝ) :
     sharpnessMaxEigVec a₁ a₂ γ α 1 = sharpnessMaxEig a₁ a₂ γ α - (1 - γ - 2 * α * a₁) := by
   rw [sharpnessMaxEigVec_def]; rfl
 
-/-- **Lemma 4.1 (, eigenvalue part):** for `0 < a₂ < a₁`, `0 < γ ≤ 1 / 2`, and
-`α > γ * (a₁ - a₂) / (2 * a₁ * a₂)`, `sharpnessMaxEig a₁ a₂ γ α > 1` is an eigenvalue of
-`sharpnessStepMatrix a₁ a₂ γ α` with strictly positive eigenvector `sharpnessMaxEigVec a₁ a₂ γ α`.
--/
+/-- **Lemma 4.1 (`Unconstrained_DGD_with_general_stepsize.tex:538`, eigenvalue part):** for
+`0 < a₂ < a₁`, `0 < γ ≤ 1 / 2`, and `α > γ * (a₁ - a₂) / (2 * a₁ * a₂)`,
+`sharpnessMaxEig a₁ a₂ γ α > 1` is an eigenvalue of `sharpnessStepMatrix a₁ a₂ γ α` with strictly
+positive eigenvector `sharpnessMaxEigVec a₁ a₂ γ α`. -/
 theorem sharpness_eigenvalue_gt_one {a₁ a₂ γ α : ℝ} (ha₂ : 0 < a₂) (ha : a₂ < a₁)
     (hγ0 : 0 < γ) (hα : γ * (a₁ - a₂) / (2 * a₁ * a₂) < α) :
     1 < sharpnessMaxEig a₁ a₂ γ α ∧
@@ -1018,9 +1024,10 @@ theorem sharpness_eigenvalue_gt_one {a₁ a₂ γ α : ℝ} (ha₂ : 0 < a₂) (
       linear_combination -hchar
   exact ⟨hgt1, by simp [hγ0], hv1, heig⟩
 
-/-- **Lemma 4.1 (, divergence on complement of sub-eigenspace):** whenever
-`α > γ * (a₁ - a₂) / (2 * a₁ * a₂)` and the initial state `X₀` has nonzero inner product with
-the positive eigenvector `sharpnessMaxEigVec a₁ a₂ γ α`, the DGD trajectory diverges to `+∞`. -/
+/-- **Lemma 4.1 (`Unconstrained_DGD_with_general_stepsize.tex:538`, divergence on complement of
+sub-eigenspace):** whenever `α > γ * (a₁ - a₂) / (2 * a₁ * a₂)` and the initial state `X₀` has
+nonzero inner product with the positive eigenvector `sharpnessMaxEigVec a₁ a₂ γ α`, the DGD
+trajectory diverges to `+∞`. -/
 theorem sharpness_dgd_diverges_of_not_orth {a₁ a₂ γ α : ℝ} (ha₂ : 0 < a₂) (ha : a₂ < a₁)
     (hγ0 : 0 < γ) (hα : γ * (a₁ - a₂) / (2 * a₁ * a₂) < α)
     (X₀ : PiLp 2 fun _ : Fin 2 ↦ EuclideanSpace ℝ (Fin 1))
@@ -1172,8 +1179,8 @@ theorem sharpness_dgd_converges_counterexample
   simp_rw [hnorm_eq]
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hlam0 hlam1).const_mul ‖X₀‖
 
-/-- **Corollary 4.1 (, parameter instantiation):** setting `a₁ = L / 2`,
-`a₂ = L / 2 - μ` (`0 < μ`, `2 * μ < L`), and
+/-- **Corollary 4.3 (`Unconstrained_DGD_with_general_stepsize.tex:585`, parameter instantiation):**
+setting `a₁ = L / 2`, `a₂ = L / 2 - μ` (`0 < μ`, `2 * μ < L`), and
 `β = mixingSpectralNorm (sharpnessMatrix γ) = 1 - 2 * γ` yields a `μ`-strongly convex total cost
 with `L`-smooth local costs and divergence threshold
 `γ * (a₁ - a₂) / (2 * a₁ * a₂) = μ * (1 - β) / (L * (L - 2 * μ))`. -/
@@ -1202,9 +1209,9 @@ theorem sharpness_threshold_instantiation {L μ γ : ℝ} (hμ : 0 < μ) (hL : 2
     field_simp [hL_ne, hL2μ_ne]
     ring
 
-/-- **Corollary 4.1 (, large-`L` asymptotic sharpness):** for fixed `0 < μ` and
-`β ≠ 1`, the ratio of the sufficient stepsize bound to the two-agent divergence threshold tends
-to `1` as `L → +∞`. -/
+/-- **Corollary 4.3 (`Unconstrained_DGD_with_general_stepsize.tex:585`, large-`L` asymptotic
+sharpness):** for fixed `0 < μ` and `β ≠ 1`, the ratio of the sufficient stepsize bound to the
+two-agent divergence threshold tends to `1` as `L → +∞`. -/
 theorem sharpness_threshold_tendsto_atTop {μ β : ℝ} (hμ : 0 < μ) (hβ : β ≠ 1) :
     Tendsto (fun L ↦
       (dgdEta μ L * (1 - β) / (L * (dgdEta μ L + L))) /
@@ -1257,9 +1264,9 @@ theorem sharpness_threshold_tendsto_atTop {μ β : ℝ} (hμ : 0 < μ) (hβ : β
     conv_rhs => rw [show (1 : ℝ) = (1 - 2 * μ * 0) / (1 + μ * 0) ^ 2 by norm_num]
     exact Tendsto.congr' heq.symm hlim
 
-/-- **Corollary 4.1 (, small-`μ` asymptotic sharpness):** for fixed `0 < L` and
-`β ≠ 1`, the ratio of the sufficient stepsize bound to the two-agent divergence threshold tends
-to `1` as `μ → 0⁺`. -/
+/-- **Corollary 4.3 (`Unconstrained_DGD_with_general_stepsize.tex:585`, small-`μ` asymptotic
+sharpness):** for fixed `0 < L` and `β ≠ 1`, the ratio of the sufficient stepsize bound to the
+two-agent divergence threshold tends to `1` as `μ → 0⁺`. -/
 theorem sharpness_threshold_tendsto_nhdsWithin_zero {L β : ℝ} (hL : 0 < L) (hβ : β ≠ 1) :
     Tendsto (fun μ ↦
       (dgdEta μ L * (1 - β) / (L * (dgdEta μ L + L))) /

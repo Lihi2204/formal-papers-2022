@@ -1,5 +1,7 @@
 # Monadic Expressions and their Derivatives (`arXiv:2208.14724v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Samira Attou, Ludovic Mignot, Clément Miklarz, and
 Florent Nicart, *"Monadic Expressions and their Derivatives"* (`arXiv:2208.14724v1`, DOI
 `10.4204/EPTCS.367.4`, NCMA 2022).

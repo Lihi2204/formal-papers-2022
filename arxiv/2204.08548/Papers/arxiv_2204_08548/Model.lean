@@ -10,15 +10,15 @@ Tsiamis, and Dionysios Kalogerias, licensed under CC BY 4.0
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
-public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 public import Mathlib.Probability.ConditionalExpectation
 
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -33,39 +33,39 @@ risk-constrained LQ problem functionals and inflated weight matrices.
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08548».quadForm`: matrix-weighted quadratic form `v ⬝ᵥ (M *ᵥ v)` with
+- `Papers.arxiv_2204_08548.quadForm`: matrix-weighted quadratic form `v ⬝ᵥ (M *ᵥ v)` with
   algebraic, symmetry, positivity, congruence, and outer-product trace identities.
-- `Papers.«arxiv-2204.08548».stateProcess`, `Papers.«arxiv-2204.08548».outputProcess`,
-  `Papers.«arxiv-2204.08548».noiseStateProcess`,
-  `Papers.«arxiv-2204.08548».forcedStateProcess`,
-  `Papers.«arxiv-2204.08548».noiseOutputProcess`,
-  `Papers.«arxiv-2204.08548».forcedOutputProcess`, `stateProcess_eq_noise_add_forced`,
+- `Papers.arxiv_2204_08548.stateProcess`, `Papers.arxiv_2204_08548.outputProcess`,
+  `Papers.arxiv_2204_08548.noiseStateProcess`,
+  `Papers.arxiv_2204_08548.forcedStateProcess`,
+  `Papers.arxiv_2204_08548.noiseOutputProcess`,
+  `Papers.arxiv_2204_08548.forcedOutputProcess`, `stateProcess_eq_noise_add_forced`,
   `outputProcess_eq_noise_add_forced`.
-- `Papers.«arxiv-2204.08548».obsFiltration`, `Papers.«arxiv-2204.08548».extFiltration`,
-  `Papers.«arxiv-2204.08548».noiseObsFiltration`,
-  `Papers.«arxiv-2204.08548».IsAdmissibleControl`: filtrations, measurability, and `L²`
+- `Papers.arxiv_2204_08548.obsFiltration`, `Papers.arxiv_2204_08548.extFiltration`,
+  `Papers.arxiv_2204_08548.noiseObsFiltration`,
+  `Papers.arxiv_2204_08548.IsAdmissibleControl`: filtrations, measurability, and `L²`
   trajectory propagation.
-- `Papers.«arxiv-2204.08548».stateEstimate`, `Papers.«arxiv-2204.08548».statePredNext`,
-  `Papers.«arxiv-2204.08548».estError`, `Papers.«arxiv-2204.08548».predError`,
-  `Papers.«arxiv-2204.08548».estErrorCov`, `Papers.«arxiv-2204.08548».predErrorCov`,
-  `Papers.«arxiv-2204.08548».crossErrorCov`: conditional estimates, errors, zero conditional
+- `Papers.arxiv_2204_08548.stateEstimate`, `Papers.arxiv_2204_08548.statePredNext`,
+  `Papers.arxiv_2204_08548.estError`, `Papers.arxiv_2204_08548.predError`,
+  `Papers.arxiv_2204_08548.estErrorCov`, `Papers.arxiv_2204_08548.predErrorCov`,
+  `Papers.arxiv_2204_08548.crossErrorCov`: conditional estimates, errors, zero conditional
   mean, orthogonality, and conditional quadratic identities.
-- `Papers.«arxiv-2204.08548».HasFiniteFourthMoment`, `Papers.«arxiv-2204.08548».vecMean`,
-  `Papers.«arxiv-2204.08548».centeredVec`, `Papers.«arxiv-2204.08548».covMatrix`,
-  `Papers.«arxiv-2204.08548».crossCovMatrix`, `Papers.«arxiv-2204.08548».combinedNoise`,
-  `Papers.«arxiv-2204.08548».combinedNoiseCov`,
-  `Papers.«arxiv-2204.08548».IsNoiseProcessIndependent`,
-  `Papers.«arxiv-2204.08548».thirdMomentVec`,
-  `Papers.«arxiv-2204.08548».fourthCentralQuad`,
-  `Papers.«arxiv-2204.08548».combinedThirdMomentVec`,
-  `Papers.«arxiv-2204.08548».outputThirdMomentVec`,
-  `Papers.«arxiv-2204.08548».crossThirdMomentVec`,
-  `Papers.«arxiv-2204.08548».combinedFourthCentralQuad`,
-  `Papers.«arxiv-2204.08548».zetaSecondMoment`.
-- `Papers.«arxiv-2204.08548».lqCost`, `Papers.«arxiv-2204.08548».stateRiskCost`,
-  `Papers.«arxiv-2204.08548».outputRiskCost`,
-  `Papers.«arxiv-2204.08548».inflatedStateWeight`,
-  `Papers.«arxiv-2204.08548».riskLinearWeight`, `posSemidef_inflatedStateWeight`,
+- `Papers.arxiv_2204_08548.HasFiniteFourthMoment`, `Papers.arxiv_2204_08548.vecMean`,
+  `Papers.arxiv_2204_08548.centeredVec`, `Papers.arxiv_2204_08548.covMatrix`,
+  `Papers.arxiv_2204_08548.crossCovMatrix`, `Papers.arxiv_2204_08548.combinedNoise`,
+  `Papers.arxiv_2204_08548.combinedNoiseCov`,
+  `Papers.arxiv_2204_08548.IsNoiseProcessIndependent`,
+  `Papers.arxiv_2204_08548.thirdMomentVec`,
+  `Papers.arxiv_2204_08548.fourthCentralQuad`,
+  `Papers.arxiv_2204_08548.combinedThirdMomentVec`,
+  `Papers.arxiv_2204_08548.outputThirdMomentVec`,
+  `Papers.arxiv_2204_08548.crossThirdMomentVec`,
+  `Papers.arxiv_2204_08548.combinedFourthCentralQuad`,
+  `Papers.arxiv_2204_08548.zetaSecondMoment`.
+- `Papers.arxiv_2204_08548.lqCost`, `Papers.arxiv_2204_08548.stateRiskCost`,
+  `Papers.arxiv_2204_08548.outputRiskCost`,
+  `Papers.arxiv_2204_08548.inflatedStateWeight`,
+  `Papers.arxiv_2204_08548.riskLinearWeight`, `posSemidef_inflatedStateWeight`,
   `posSemidef_inflatedStateWeight_sub`.
 
 ## Source correspondence
@@ -79,12 +79,12 @@ following adjustments:
 - In Section 3.2 (proof of Stability), the inequality is printed as `Q > Q_{μ_{s,o}}`, whereas
   inflation adds positive semidefinite terms so `Q_{μ_{s,o}} - Q` is positive semidefinite
   (`posSemidef_inflatedStateWeight_sub`).
-- In Appendix `\label{lemma2appendix}`, the noise-only and control-only recursions omit `B` and
+- In Appendix 6.2 (`main.tex:816–820`), the noise-only and control-only recursions omit `B` and
   shift the noise index; `noiseStateProcess` and `forcedStateProcess` use the exact splitting of
   `x_{t+1} = A x_t + B u_t + w_{t+1}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08548
 
@@ -96,7 +96,7 @@ section QuadraticForms
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-- The matrix-weighted quadratic form `v ⬝ᵥ (M *ᵥ v)`. -/
-def quadForm (M : Matrix ι ι ℝ) (v : ι → ℝ) : ℝ := v ⬝ᵥ (M *ᵥ v)
+@[expose] def quadForm (M : Matrix ι ι ℝ) (v : ι → ℝ) : ℝ := v ⬝ᵥ (M *ᵥ v)
 
 lemma quadForm_def (M : Matrix ι ι ℝ) (v : ι → ℝ) : quadForm M v = v ⬝ᵥ (M *ᵥ v) := rfl
 @[simp, grind =] lemma quadForm_zero_vec (M : Matrix ι ι ℝ) : quadForm M 0 = 0 := by
@@ -184,7 +184,7 @@ section Dynamics
 variable {Ω n m q : Type*} [Fintype n] [Fintype m]
 
 /-- State trajectory evolving via `x_{t+1} = A x_t + B u_t + w_{t+1}` with `x_0 = x₀`. -/
-def stateProcess (A : Matrix n n ℝ) (B : Matrix n m ℝ) (x₀ : Ω → n → ℝ)
+@[expose] def stateProcess (A : Matrix n n ℝ) (B : Matrix n m ℝ) (x₀ : Ω → n → ℝ)
     (w : ℕ → Ω → n → ℝ) (u : ℕ → Ω → m → ℝ) : ℕ → Ω → n → ℝ
   | 0 => x₀
   | t + 1 => fun ω ↦ A *ᵥ stateProcess A B x₀ w u t ω + B *ᵥ u t ω + w (t + 1) ω
@@ -197,7 +197,7 @@ def stateProcess (A : Matrix n n ℝ) (B : Matrix n m ℝ) (x₀ : Ω → n → 
       A *ᵥ stateProcess A B x₀ w u t ω + B *ᵥ u t ω + w (t + 1) ω := rfl
 
 /-- Control-forced state trajectory `x^d_{t+1} = A x^d_t + B u_t` with `x^d_0 = 0`. -/
-def forcedStateProcess (A : Matrix n n ℝ) (B : Matrix n m ℝ) (u : ℕ → Ω → m → ℝ) :
+@[expose] def forcedStateProcess (A : Matrix n n ℝ) (B : Matrix n m ℝ) (u : ℕ → Ω → m → ℝ) :
     ℕ → Ω → n → ℝ
   | 0 => 0
   | t + 1 => fun ω ↦ A *ᵥ forcedStateProcess A B u t ω + B *ᵥ u t ω
@@ -210,7 +210,7 @@ def forcedStateProcess (A : Matrix n n ℝ) (B : Matrix n m ℝ) (u : ℕ → Ω
 
 omit [Fintype m] in
 /-- Noise-only state trajectory `x^r_{t+1} = A x^r_t + w_{t+1}` with `x^r_0 = x₀`. -/
-def noiseStateProcess (A : Matrix n n ℝ) (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) :
+@[expose] def noiseStateProcess (A : Matrix n n ℝ) (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) :
     ℕ → Ω → n → ℝ
   | 0 => x₀
   | t + 1 => fun ω ↦ A *ᵥ noiseStateProcess A x₀ w t ω + w (t + 1) ω
@@ -225,6 +225,7 @@ omit [Fintype m] in
 
 omit [Fintype m] in
 /-- Output process `y_t = C x_t + ε_t`. -/
+@[expose]
 def outputProcess (C : Matrix q n ℝ) (x : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ) : ℕ → Ω → q → ℝ :=
   fun t ω ↦ C *ᵥ x t ω + ε t ω
 
@@ -238,7 +239,7 @@ omit [Fintype m] in
 
 omit [Fintype m] in
 /-- Noise-only output process `y^r_t = C x^r_t + ε_t`. -/
-def noiseOutputProcess (C : Matrix q n ℝ) (A : Matrix n n ℝ) (x₀ : Ω → n → ℝ)
+@[expose] def noiseOutputProcess (C : Matrix q n ℝ) (A : Matrix n n ℝ) (x₀ : Ω → n → ℝ)
     (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ) : ℕ → Ω → q → ℝ :=
   outputProcess C (noiseStateProcess A x₀ w) ε
 
@@ -252,7 +253,7 @@ omit [Fintype m] in
     noiseOutputProcess C A x₀ w ε t ω = C *ᵥ noiseStateProcess A x₀ w t ω + ε t ω := rfl
 
 /-- Control-forced output process `y^d_t = C x^d_t`. -/
-def forcedOutputProcess (C : Matrix q n ℝ) (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] def forcedOutputProcess (C : Matrix q n ℝ) (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (u : ℕ → Ω → m → ℝ) : ℕ → Ω → q → ℝ := fun t ω ↦ C *ᵥ forcedStateProcess A B u t ω
 
 lemma forcedOutputProcess_def (C : Matrix q n ℝ) (A : Matrix n n ℝ) (B : Matrix n m ℝ)
@@ -287,7 +288,7 @@ section FiltrationsAndAdmissibility
 variable {Ω n m q : Type*}
 
 /-- Observation filtration `ℱ_t = σ(y_{0:t}, u_{0:t-1})`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def obsFiltration (y : ℕ → Ω → q → ℝ) (u : ℕ → Ω → m → ℝ) (t : ℕ) : MeasurableSpace Ω :=
   (⨆ k : Fin (t + 1), MeasurableSpace.comap (y k) inferInstance) ⊔
     (⨆ k : Fin t, MeasurableSpace.comap (u k) inferInstance)
@@ -297,7 +298,7 @@ lemma obsFiltration_def (y : ℕ → Ω → q → ℝ) (u : ℕ → Ω → m →
       (⨆ k : Fin t, MeasurableSpace.comap (u k) inferInstance) := rfl
 
 /-- Extended filtration `ℱ̄_t = σ(y_{0:t}, u_{0:t-1}, x_{0:t})`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def extFiltration (x : ℕ → Ω → n → ℝ) (y : ℕ → Ω → q → ℝ) (u : ℕ → Ω → m → ℝ) (t : ℕ) :
     MeasurableSpace Ω :=
   obsFiltration y u t ⊔ (⨆ k : Fin (t + 1), MeasurableSpace.comap (x k) inferInstance)
@@ -307,7 +308,7 @@ lemma extFiltration_def (x : ℕ → Ω → n → ℝ) (y : ℕ → Ω → q →
       obsFiltration y u t ⊔ (⨆ k : Fin (t + 1), MeasurableSpace.comap (x k) inferInstance) := rfl
 
 /-- Noise-only observation filtration `σ(y^r_{0:t})`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def noiseObsFiltration (yr : ℕ → Ω → q → ℝ) (t : ℕ) : MeasurableSpace Ω :=
   ⨆ k : Fin (t + 1), MeasurableSpace.comap (yr k) inferInstance
 
@@ -404,7 +405,7 @@ lemma stronglyMeasurable_extFiltration_control [Finite m] (x : ℕ → Ω → n 
 
 /-- Admissibility of a finite-horizon control policy `u` w.r.t. `obsFiltration y u`: for all
 `t < N`, `u t` is `obsFiltration y u t`-strongly measurable and in `L²(μ)`. -/
-def IsAdmissibleControl [MeasurableSpace Ω] [Fintype m] (μ : Measure Ω)
+@[expose] def IsAdmissibleControl [MeasurableSpace Ω] [Fintype m] (μ : Measure Ω)
     (y : ℕ → Ω → q → ℝ) (u : ℕ → Ω → m → ℝ) (N : ℕ) : Prop :=
   ∀ t < N, StronglyMeasurable[obsFiltration y u t] (u t) ∧ MemLp (u t) 2 μ
 
@@ -511,33 +512,33 @@ section EstimatesAndErrorCovariances
 variable {Ω n : Type*} [m₀ : MeasurableSpace Ω] [Fintype n]
 
 /-- Conditional state estimate `x̂_{t|t} = E[x_t | ℱ_t]`. -/
-noncomputable def stateEstimate (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def stateEstimate (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : Ω → n → ℝ := μ[x t | ℱ t]
 lemma stateEstimate_def (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : stateEstimate μ ℱ x t = μ[x t | ℱ t] := rfl
 
 /-- One-step conditional state prediction `x̂_{t+1|t} = E[x_{t+1} | ℱ_t]`. -/
-noncomputable def statePredNext (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def statePredNext (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : Ω → n → ℝ := μ[x (t + 1) | ℱ t]
 lemma statePredNext_def (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : statePredNext μ ℱ x t = μ[x (t + 1) | ℱ t] := rfl
 
 /-- State estimation error `e_t = x_t - x̂_{t|t}`. -/
-noncomputable def estError (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def estError (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : Ω → n → ℝ := fun ω ↦ x t ω - stateEstimate μ ℱ x t ω
 lemma estError_def (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) :
     estError μ ℱ x t = fun ω ↦ x t ω - stateEstimate μ ℱ x t ω := rfl
 
 /-- One-step prediction error `ρ_{t+1} = x_{t+1} - x̂_{t+1|t}`. -/
-noncomputable def predError (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def predError (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : Ω → n → ℝ := fun ω ↦ x (t + 1) ω - statePredNext μ ℱ x t ω
 lemma predError_def (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) :
     predError μ ℱ x t = fun ω ↦ x (t + 1) ω - statePredNext μ ℱ x t ω := rfl
 
 /-- Conditional estimation error covariance `Σ_{t|t} = E[e_t e_tᵀ | ℱ_t]`. -/
-noncomputable def estErrorCov (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def estErrorCov (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : Ω → Matrix n n ℝ :=
   fun ω i j ↦ μ[fun ω' ↦ estError μ ℱ x t ω' i * estError μ ℱ x t ω' j | ℱ t] ω
 @[simp, grind =] lemma estErrorCov_apply (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
@@ -545,7 +546,7 @@ noncomputable def estErrorCov (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace �
       μ[fun ω' ↦ estError μ ℱ x t ω' i * estError μ ℱ x t ω' j | ℱ t] ω := rfl
 
 /-- Conditional predicted estimation error covariance `Σ_{t+1|t} = E[e_{t+1} e_{t+1}ᵀ | ℱ_t]`. -/
-noncomputable def predErrorCov (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def predErrorCov (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : Ω → Matrix n n ℝ :=
   fun ω i j ↦ μ[fun ω' ↦ estError μ ℱ x (t + 1) ω' i * estError μ ℱ x (t + 1) ω' j | ℱ t] ω
 @[simp, grind =] lemma predErrorCov_apply (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
@@ -553,7 +554,7 @@ noncomputable def predErrorCov (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace 
       μ[fun ω' ↦ estError μ ℱ x (t + 1) ω' i * estError μ ℱ x (t + 1) ω' j | ℱ t] ω := rfl
 
 /-- Conditional cross error covariance `H_{t+1|t} = E[e_{t+1} ρ_{t+1}ᵀ | ℱ_t]`. -/
-noncomputable def crossErrorCov (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def crossErrorCov (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
     (x : ℕ → Ω → n → ℝ) (t : ℕ) : Ω → Matrix n n ℝ :=
   fun ω i j ↦ μ[fun ω' ↦ estError μ ℱ x (t + 1) ω' i * predError μ ℱ x t ω' j | ℱ t] ω
 @[simp, grind =] lemma crossErrorCov_apply (μ : Measure Ω) (ℱ : ℕ → MeasurableSpace Ω)
@@ -828,6 +829,7 @@ private lemma holderTriple_four_four_two : ENNReal.HolderTriple 4 4 2 := ⟨by
   norm_num⟩
 
 /-- Finite fourth-moment regularity (Assumption 1): `MemLp f 4 μ`. -/
+@[expose]
 def HasFiniteFourthMoment [Fintype ι] (μ : Measure Ω) (f : Ω → ι → ℝ) : Prop := MemLp f 4 μ
 
 lemma hasFiniteFourthMoment_def [Fintype ι] (μ : Measure Ω) (f : Ω → ι → ℝ) :
@@ -885,6 +887,7 @@ lemma hasFiniteFourthMoment_const [Fintype ι] {μ : Measure Ω} [IsFiniteMeasur
     (c : ι → ℝ) : HasFiniteFourthMoment μ (fun _ ↦ c) := memLp_const c
 
 /-- Mean vector `E[v] = ∫ ω, v ω ∂μ`. -/
+@[expose]
 noncomputable def vecMean [Fintype ι] (μ : Measure Ω) (v : Ω → ι → ℝ) : ι → ℝ := ∫ ω, v ω ∂μ
 lemma vecMean_def [Fintype ι] (μ : Measure Ω) (v : Ω → ι → ℝ) :
     vecMean μ v = ∫ ω, v ω ∂μ := rfl
@@ -893,7 +896,7 @@ lemma vecMean_apply [Fintype ι] {μ : Measure Ω} {v : Ω → ι → ℝ}
   eval_integral (integrable_pi_iff.mp hv) i
 
 /-- Centered random vector `v ω - E[v]`. -/
-noncomputable def centeredVec [Fintype ι] (μ : Measure Ω) (v : Ω → ι → ℝ) : Ω → ι → ℝ :=
+@[expose] noncomputable def centeredVec [Fintype ι] (μ : Measure Ω) (v : Ω → ι → ℝ) : Ω → ι → ℝ :=
   fun ω ↦ v ω - vecMean μ v
 lemma centeredVec_def [Fintype ι] (μ : Measure Ω) (v : Ω → ι → ℝ) :
     centeredVec μ v = fun ω ↦ v ω - vecMean μ v := rfl
@@ -910,13 +913,13 @@ lemma HasFiniteFourthMoment.centeredVec [Fintype ι] {μ : Measure Ω} [IsFinite
     HasFiniteFourthMoment μ (centeredVec μ v) := memLp_centeredVec hv
 
 /-- Covariance matrix `Cov(v) = E[(v - E[v]) (v - E[v])ᵀ]`. -/
-noncomputable def covMatrix [Fintype ι] (μ : Measure Ω) (v : Ω → ι → ℝ) : Matrix ι ι ℝ :=
+@[expose] noncomputable def covMatrix [Fintype ι] (μ : Measure Ω) (v : Ω → ι → ℝ) : Matrix ι ι ℝ :=
   fun i j ↦ ∫ ω, centeredVec μ v ω i * centeredVec μ v ω j ∂μ
 @[simp, grind =] lemma covMatrix_apply [Fintype ι] (μ : Measure Ω) (v : Ω → ι → ℝ) (i j : ι) :
     covMatrix μ v i j = ∫ ω, centeredVec μ v ω i * centeredVec μ v ω j ∂μ := rfl
 
 /-- Cross-covariance matrix `Cov(v₁, v₂) = E[(v₁ - E[v₁]) (v₂ - E[v₂])ᵀ]`. -/
-noncomputable def crossCovMatrix [Fintype ι] [Fintype κ] (μ : Measure Ω)
+@[expose] noncomputable def crossCovMatrix [Fintype ι] [Fintype κ] (μ : Measure Ω)
     (v₁ : Ω → ι → ℝ) (v₂ : Ω → κ → ℝ) : Matrix ι κ ℝ :=
   fun i j ↦ ∫ ω, centeredVec μ v₁ ω i * centeredVec μ v₂ ω j ∂μ
 @[simp, grind =] lemma crossCovMatrix_apply [Fintype ι] [Fintype κ] (μ : Measure Ω)
@@ -989,7 +992,7 @@ private lemma integral_mulVec_mul_mulVec [Fintype n] {μ : Measure Ω}
   exact Finset.sum_congr rfl fun b _ ↦ by rw [integral_mul_const, integral_const_mul]
 
 /-- Combined centered noise `p_t = C (w_t - w̄) + (ε_t - ε̄)`. -/
-noncomputable def combinedNoise [Fintype n] [Fintype q] (μ : Measure Ω)
+@[expose] noncomputable def combinedNoise [Fintype n] [Fintype q] (μ : Measure Ω)
     (C : Matrix q n ℝ) (w : Ω → n → ℝ) (ε : Ω → q → ℝ) : Ω → q → ℝ :=
   fun ω ↦ C *ᵥ centeredVec μ w ω + centeredVec μ ε ω
 
@@ -1018,7 +1021,7 @@ lemma vecMean_combinedNoise [Fintype n] [Fintype q] (μ : Measure Ω)
   rw [hCw0, zero_add]; exact vecMean_centeredVec μ hε
 
 /-- Algebraic combined noise covariance `P = C W Cᵀ + C H + (C H)ᵀ + E`. -/
-def combinedNoiseCov [Fintype n] (C : Matrix q n ℝ) (W : Matrix n n ℝ)
+@[expose] def combinedNoiseCov [Fintype n] (C : Matrix q n ℝ) (W : Matrix n n ℝ)
     (H : Matrix n q ℝ) (E : Matrix q q ℝ) : Matrix q q ℝ :=
   C * W * Cᵀ + C * H + (C * H)ᵀ + E
 
@@ -1129,7 +1132,7 @@ theorem posSemidef_combinedNoiseCov [Fintype n] [Fintype q] {μ : Measure Ω}
     ((memLp_mulVec_full C (memLp_centeredVec hw)).add (memLp_centeredVec hε))
 
 /-- Independence of initial state `x₀` and the time-indexed noise pairs `(w_t, ε_t)`. -/
-def IsNoiseProcessIndependent (μ : Measure Ω)
+@[expose] def IsNoiseProcessIndependent (μ : Measure Ω)
     (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ) : Prop :=
   ProbabilityTheory.iIndep
     (fun k : Option ℕ ↦
@@ -1258,7 +1261,7 @@ theorem indep_extFiltration_noise_of_admissible [Fintype n] [Fintype m]
     (le_iSup_of_le (some t) (le_iSup_of_le (Set.mem_singleton (some t)) le_rfl))
 
 /-- Weighted third-order noise vector `M_v = E[quadForm Q (v - v̄) • (v - v̄)]`. -/
-noncomputable def thirdMomentVec [Fintype ι] (μ : Measure Ω) (Q : Matrix ι ι ℝ)
+@[expose] noncomputable def thirdMomentVec [Fintype ι] (μ : Measure Ω) (Q : Matrix ι ι ℝ)
     (v : Ω → ι → ℝ) : ι → ℝ :=
   ∫ ω, quadForm Q (centeredVec μ v ω) • centeredVec μ v ω ∂μ
 
@@ -1288,7 +1291,7 @@ lemma thirdMomentVec_apply [Fintype ι] {μ : Measure Ω} [IsFiniteMeasure μ]
     simp [Pi.smul_apply, smul_eq_mul, mul_comm])
 
 /-- Fourth central quadratic moment `m_v = E[(quadForm Q (v - v̄) - tr(Q Cov(v)))^2]`. -/
-noncomputable def fourthCentralQuad [Fintype ι] (μ : Measure Ω) (Q : Matrix ι ι ℝ)
+@[expose] noncomputable def fourthCentralQuad [Fintype ι] (μ : Measure Ω) (Q : Matrix ι ι ℝ)
     (v : Ω → ι → ℝ) : ℝ :=
   ∫ ω, (quadForm Q (centeredVec μ v ω) - (Q * covMatrix μ v).trace) ^ 2 ∂μ
 
@@ -1297,7 +1300,7 @@ lemma fourthCentralQuad_def [Fintype ι] (μ : Measure Ω) (Q : Matrix ι ι ℝ
       ∫ ω, (quadForm Q (centeredVec μ v ω) - (Q * covMatrix μ v).trace) ^ 2 ∂μ := rfl
 
 /-- Combined third-order noise vector `M = E[p pᵀ Q_o p]`. -/
-noncomputable def combinedThirdMomentVec [Fintype n] [Fintype q] (μ : Measure Ω)
+@[expose] noncomputable def combinedThirdMomentVec [Fintype n] [Fintype q] (μ : Measure Ω)
     (C : Matrix q n ℝ) (Qo : Matrix q q ℝ) (w : Ω → n → ℝ) (ε : Ω → q → ℝ) : q → ℝ :=
   thirdMomentVec μ Qo (combinedNoise μ C w ε)
 
@@ -1306,7 +1309,7 @@ lemma combinedThirdMomentVec_def [Fintype n] [Fintype q] (μ : Measure Ω)
     combinedThirdMomentVec μ C Qo w ε = thirdMomentVec μ Qo (combinedNoise μ C w ε) := rfl
 
 /-- Pure output-noise third-order vector `M_ε`. -/
-noncomputable def outputThirdMomentVec [Fintype q] (μ : Measure Ω)
+@[expose] noncomputable def outputThirdMomentVec [Fintype q] (μ : Measure Ω)
     (Qo : Matrix q q ℝ) (ε : Ω → q → ℝ) : q → ℝ := thirdMomentVec μ Qo ε
 
 lemma outputThirdMomentVec_def [Fintype q] (μ : Measure Ω)
@@ -1314,7 +1317,7 @@ lemma outputThirdMomentVec_def [Fintype q] (μ : Measure Ω)
     outputThirdMomentVec μ Qo ε = thirdMomentVec μ Qo ε := rfl
 
 /-- Cross third-order noise vector `M_{wε} = M - M_ε`. -/
-noncomputable def crossThirdMomentVec [Fintype n] [Fintype q] (μ : Measure Ω)
+@[expose] noncomputable def crossThirdMomentVec [Fintype n] [Fintype q] (μ : Measure Ω)
     (C : Matrix q n ℝ) (Qo : Matrix q q ℝ) (w : Ω → n → ℝ) (ε : Ω → q → ℝ) : q → ℝ :=
   combinedThirdMomentVec μ C Qo w ε - outputThirdMomentVec μ Qo ε
 
@@ -1331,7 +1334,7 @@ theorem combinedThirdMomentVec_eq_cross_add_output [Fintype n] [Fintype q] (μ :
   simp [crossThirdMomentVec]
 
 /-- Combined fourth central quadratic moment `m_{wε} = E[(pᵀ Q_o p - tr(Q_o P))^2]`. -/
-noncomputable def combinedFourthCentralQuad [Fintype n] [Fintype q] (μ : Measure Ω)
+@[expose] noncomputable def combinedFourthCentralQuad [Fintype n] [Fintype q] (μ : Measure Ω)
     (C : Matrix q n ℝ) (Qo : Matrix q q ℝ) (w : Ω → n → ℝ) (ε : Ω → q → ℝ) : ℝ :=
   fourthCentralQuad μ Qo (combinedNoise μ C w ε)
 
@@ -1340,7 +1343,7 @@ lemma combinedFourthCentralQuad_def [Fintype n] [Fintype q] (μ : Measure Ω)
     combinedFourthCentralQuad μ C Qo w ε = fourthCentralQuad μ Qo (combinedNoise μ C w ε) := rfl
 
 /-- Auxiliary second-moment matrix `Z = E[(ε̄ - C δ)(ε̄ - C δ)ᵀ]`. -/
-noncomputable def zetaSecondMoment [Fintype n] [Fintype q] (μ : Measure Ω)
+@[expose] noncomputable def zetaSecondMoment [Fintype n] [Fintype q] (μ : Measure Ω)
     (C : Matrix q n ℝ) (w : Ω → n → ℝ) (ε : Ω → q → ℝ) : Matrix q q ℝ :=
   fun i j ↦ ∫ ω, (vecMean μ ε - C *ᵥ centeredVec μ w ω) i *
     (vecMean μ ε - C *ᵥ centeredVec μ w ω) j ∂μ
@@ -1402,7 +1405,7 @@ variable {Ω n m q : Type*} [MeasurableSpace Ω] [Fintype n] [Fintype m] [Fintyp
 
 /-- Expected finite-horizon linear-quadratic cost functional
 `J(u) = E[x_Nᵀ Q x_N + ∑_{t=0}^{N-1} (x_tᵀ Q x_t + u_tᵀ R u_t)]`. -/
-noncomputable def lqCost (μ : Measure Ω) (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
+@[expose] noncomputable def lqCost (μ : Measure Ω) (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
     (x : ℕ → Ω → n → ℝ) (u : ℕ → Ω → m → ℝ) (N : ℕ) : ℝ :=
   ∫ ω, (quadForm Q (x N ω) + ∑ t ∈ Finset.range N, (quadForm Q (x t ω) + quadForm R (u t ω))) ∂μ
 lemma lqCost_def (μ : Measure Ω) (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
@@ -1412,7 +1415,7 @@ lemma lqCost_def (μ : Measure Ω) (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
 
 /-- State predictive variance constraint functional
 `J_s(u) = E[∑_{t=1}^N (x_tᵀ Q_s x_t - E[x_tᵀ Q_s x_t | ℱ̄_{t-1}])^2]`. -/
-noncomputable def stateRiskCost (μ : Measure Ω) (ℱbar : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def stateRiskCost (μ : Measure Ω) (ℱbar : ℕ → MeasurableSpace Ω)
     (Qs : Matrix n n ℝ) (x : ℕ → Ω → n → ℝ) (N : ℕ) : ℝ :=
   ∫ ω, ∑ t ∈ Finset.Icc 1 N,
     (quadForm Qs (x t ω) - μ[fun ω' ↦ quadForm Qs (x t ω') | ℱbar (t - 1)] ω) ^ 2 ∂μ
@@ -1423,7 +1426,7 @@ lemma stateRiskCost_def (μ : Measure Ω) (ℱbar : ℕ → MeasurableSpace Ω)
 
 /-- Output predictive variance constraint functional
 `J_o(u) = E[∑_{t=1}^N (y_tᵀ Q_o y_t - E[y_tᵀ Q_o y_t | ℱ̄_{t-1}])^2]`. -/
-noncomputable def outputRiskCost (μ : Measure Ω) (ℱbar : ℕ → MeasurableSpace Ω)
+@[expose] noncomputable def outputRiskCost (μ : Measure Ω) (ℱbar : ℕ → MeasurableSpace Ω)
     (Qo : Matrix q q ℝ) (y : ℕ → Ω → q → ℝ) (N : ℕ) : ℝ :=
   ∫ ω, ∑ t ∈ Finset.Icc 1 N,
     (quadForm Qo (y t ω) - μ[fun ω' ↦ quadForm Qo (y t ω') | ℱbar (t - 1)] ω) ^ 2 ∂μ
@@ -1433,7 +1436,7 @@ lemma outputRiskCost_def (μ : Measure Ω) (ℱbar : ℕ → MeasurableSpace Ω)
       (quadForm Qo (y t ω) - μ[fun ω' ↦ quadForm Qo (y t ω') | ℱbar (t - 1)] ω) ^ 2 ∂μ := rfl
 
 /-- Inflated state penalty matrix `Q_{μ_{s,o}} = Q + 4 μ_s Q_s W Q_s + 4 μ_o Cᵀ Q_o P Q_o C`. -/
-def inflatedStateWeight (Q Qs : Matrix n n ℝ) (Qo : Matrix q q ℝ) (C : Matrix q n ℝ)
+@[expose] def inflatedStateWeight (Q Qs : Matrix n n ℝ) (Qo : Matrix q q ℝ) (C : Matrix q n ℝ)
     (W : Matrix n n ℝ) (P : Matrix q q ℝ) (μs μo : ℝ) : Matrix n n ℝ :=
   Q + (4 * μs) • (Qs * W * Qs) + (4 * μo) • (Cᵀ * Qo * P * Qo * C)
 lemma inflatedStateWeight_def (Q Qs : Matrix n n ℝ) (Qo : Matrix q q ℝ) (C : Matrix q n ℝ)
@@ -1443,7 +1446,7 @@ lemma inflatedStateWeight_def (Q Qs : Matrix n n ℝ) (Qo : Matrix q q ℝ) (C :
 
 /-- Linear risk-compensation vector
 `M_{μ_{s,o}} = 4 μ_s Q_s M_w + 4 μ_o (Cᵀ Q_o M + 2 Cᵀ Q_o P Q_o ε̄)`. -/
-def riskLinearWeight (Qs : Matrix n n ℝ) (Qo : Matrix q q ℝ) (C : Matrix q n ℝ)
+@[expose] def riskLinearWeight (Qs : Matrix n n ℝ) (Qo : Matrix q q ℝ) (C : Matrix q n ℝ)
     (P : Matrix q q ℝ) (Mw : n → ℝ) (M εbar : q → ℝ) (μs μo : ℝ) : n → ℝ :=
   (4 * μs) • (Qs *ᵥ Mw) +
     (4 * μo) • (Cᵀ *ᵥ (Qo *ᵥ M) + (2 : ℝ) • (Cᵀ *ᵥ (Qo *ᵥ (P *ᵥ (Qo *ᵥ εbar)))))

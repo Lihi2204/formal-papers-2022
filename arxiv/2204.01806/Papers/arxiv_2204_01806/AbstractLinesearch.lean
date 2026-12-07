@@ -29,13 +29,13 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Papers.arxiv_2204_01806.Preliminaries
 
 /-!
-# Abstract Convergence and Rates for Linesearch Methods (`arXiv:2204.01806v1`, Section 3)
+# Abstract Convergence and Rates for Linesearch Methods (`arXiv:2204.01806v2`, Section 3)
 
 This module formalizes Section 3 (abstract convergence results and Kurdyka–Łojasiewicz convergence
 rates for general linesearch methods) of:
 
 - Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran,
-  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v1` (2022).
+  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v2` (2022).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ rates for general linesearch methods) of:
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2204.01806v1`), Section 3
+Compiled `main.tex` (`arXiv:2204.01806v2`), Section 3
 (lines 312–659): Lemma `\ref{stationary point lemma}`, Remark 3.2, Lemma `\ref{lemma: ostrowski}`,
 Theorem `\ref{stationary point theorem}`, Corollary `\ref{convergence diminishing}`, Remark 3.6
 (Bertsekas Propositions 1.2.2 and 1.2.3), Proposition `\ref{general convergence under KL}`,

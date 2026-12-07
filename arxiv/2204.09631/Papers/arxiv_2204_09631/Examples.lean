@@ -13,6 +13,8 @@ public import PaperLib.Optimization.VariationalAnalysis.ProxRegularity
 public import Papers.arxiv_2204_09631.Problem
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Normed.Group.Uniform
 import Papers.arxiv_2204_09631.Subdifferential
 
 /-!
@@ -72,6 +74,8 @@ problems with upper-$C^2$ objective* by Jingyi Wang and Cosmin G. Petra (`arXiv:
 - **Canonical problem formulations & regularity witnesses**:
   `Papers.«arxiv-2204.09631».example1Problem`, `Papers.«arxiv-2204.09631».example2Problem`,
   `Papers.«arxiv-2204.09631».example1BoxProblem`, `Papers.«arxiv-2204.09631».example2BoxProblem`,
+  `Papers.«arxiv-2204.09631».exists_isUpperC2OnBox_example1BoxProblem_of_locallyLipschitz_deriv`,
+  `Papers.«arxiv-2204.09631».exists_isUpperC2OnBox_example2BoxProblem_of_locallyLipschitz_deriv`,
   `Papers.«arxiv-2204.09631».exists_isUpperC2OnBox_example1BoxProblem`,
   `Papers.«arxiv-2204.09631».exists_isUpperC2OnBox_example2BoxProblem`,
   `Papers.«arxiv-2204.09631».hasLICQ_of_xUpper_pos_m_zero`.
@@ -87,7 +91,7 @@ Lean axioms):
   `norm_sq_sub_sqDistToSet_eq_iSup`, `isWeaklyConcave_sqDistToSet`,
   `lipschitzOnWith_sqDistToSet_of_subset_closedBall`,
   `exists_lipschitzOnWith_sqDistToSet_of_isBounded`.
-- `Examples.tex` (`\label{exmp:1}`, `\eqref{prob:ex1-1st}`, `\eqref{prob:ex1-2nd}`, lines 12–39):
+- `Examples.tex` (Example 1, Eq. (4.1), Eq. (4.2), lines 12–39):
   `example1SecondStageSet`, `example1Recourse`, `example1FirstStageSet`, `example1Obj`,
   `example1Tilde`, `isWeaklyConcave_example1Recourse`,
   `lipschitzOnWith_example1Recourse_example1FirstStageSet`, `example1Recourse_example1Tilde`,
@@ -98,8 +102,9 @@ Lean axioms):
   `not_isWeaklyConvexOn_example1Recourse_example1Tilde`,
   `not_isProxRegularAt_example1Recourse_example1Tilde`,
   `exists_quadratic_taylor_ratio_gt_example1Recourse`, `example1Problem`, `example1BoxProblem`,
+  `exists_isUpperC2OnBox_example1BoxProblem_of_locallyLipschitz_deriv`,
   `exists_isUpperC2OnBox_example1BoxProblem`.
-- `Examples.tex` (`\label{exmp:2}`, `\eqref{prob:ex2-1st}`, `\eqref{prob:ex2-2nd}`, lines 62–88):
+- `Examples.tex` (Example 2, Eq. (4.3), Eq. (4.4), lines 62–88):
   `example2SecondStageSet`, `example2Recourse`, `example2FirstStageSet`, `example2Obj`,
   `isWeaklyConcave_example2Recourse`, `lipschitzOnWith_example2Recourse_example2FirstStageSet`,
   `example2Recourse_zero_slice`, `two_minimizers_example2Recourse_zero_slice`,
@@ -107,10 +112,11 @@ Lean axioms):
   `not_differentiableAt_example2Recourse_zero_slice`,
   `not_isWeaklyConvexOn_example2Recourse_zero_slice`,
   `not_isProxRegularAt_example2Recourse_zero_slice`, `example2Problem`, `example2BoxProblem`,
+  `exists_isUpperC2OnBox_example2BoxProblem_of_locallyLipschitz_deriv`,
   `exists_isUpperC2OnBox_example2BoxProblem`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal InnerProductSpace
@@ -127,10 +133,10 @@ variable {E : Type*} [PseudoMetricSpace E]
 /-- Squared metric distance `dist(x, S)^2` from a point `x : E` to a set `S : Set E`. -/
 noncomputable def sqDistToSet (S : Set E) (x : E) : ℝ := Metric.infDist x S ^ 2
 /-- Definitional unfolding of `sqDistToSet`. -/
-theorem sqDistToSet_def (S : Set E) (x : E) : sqDistToSet S x = Metric.infDist x S ^ 2 := rfl
+theorem sqDistToSet_def (S : Set E) (x : E) : sqDistToSet S x = Metric.infDist x S ^ 2 := by rfl
 /-- Pointwise evaluation of `sqDistToSet`. -/
 @[simp, grind =] theorem sqDistToSet_apply (S : Set E) (x : E) :
-    sqDistToSet S x = Metric.infDist x S ^ 2 := rfl
+    sqDistToSet S x = Metric.infDist x S ^ 2 := by rfl
 /-- Squared distance to any set is nonnegative. -/
 theorem sqDistToSet_nonneg (S : Set E) (x : E) : 0 ≤ sqDistToSet S x :=
   sq_nonneg (Metric.infDist x S)
@@ -401,12 +407,13 @@ def example1SecondStageSet : Set (EuclideanSpace ℝ (Fin 3)) :=
 theorem example1SecondStageSet_def :
     example1SecondStageSet =
       {y : EuclideanSpace ℝ (Fin 3) |
-        y 1 ≤ (y 2) ^ 2 ∧ -5 ≤ y 0 ∧ y 0 ≤ 5 ∧ -5 ≤ y 1 ∧ y 1 ≤ 5 ∧ 0 ≤ y 2 ∧ y 2 ≤ 10} := rfl
+        y 1 ≤ (y 2) ^ 2 ∧ -5 ≤ y 0 ∧ y 0 ≤ 5 ∧ -5 ≤ y 1 ∧ y 1 ≤ 5 ∧ 0 ≤ y 2 ∧ y 2 ≤ 10} := by
+  rfl
 /-- Coordinate membership characterization of `example1SecondStageSet`. -/
-@[simp, grind =] theorem mem_example1SecondStageSet_iff {y : EuclideanSpace ℝ (Fin 3)} :
+@[grind =] theorem mem_example1SecondStageSet_iff {y : EuclideanSpace ℝ (Fin 3)} :
     y ∈ example1SecondStageSet ↔
-      y 1 ≤ (y 2) ^ 2 ∧ -5 ≤ y 0 ∧ y 0 ≤ 5 ∧ -5 ≤ y 1 ∧ y 1 ≤ 5 ∧ 0 ≤ y 2 ∧ y 2 ≤ 10 :=
-  Iff.rfl
+      y 1 ≤ (y 2) ^ 2 ∧ -5 ≤ y 0 ∧ y 0 ≤ 5 ∧ -5 ≤ y 1 ∧ y 1 ≤ 5 ∧ 0 ≤ y 2 ∧ y 2 ≤ 10 := by
+  rfl
 
 private lemma mem_example1SecondStageSet_toLp {a b c : ℝ} :
     (WithLp.toLp 2 ![a, b, c] : EuclideanSpace ℝ (Fin 3)) ∈ example1SecondStageSet ↔
@@ -416,10 +423,10 @@ private lemma mem_example1SecondStageSet_toLp {a b c : ℝ} :
 noncomputable def example1Recourse : EuclideanSpace ℝ (Fin 3) → ℝ :=
   sqDistToSet example1SecondStageSet
 /-- Definitional unfolding of `example1Recourse`. -/
-theorem example1Recourse_def : example1Recourse = sqDistToSet example1SecondStageSet := rfl
+theorem example1Recourse_def : example1Recourse = sqDistToSet example1SecondStageSet := by rfl
 /-- Pointwise evaluation of `example1Recourse`. -/
 theorem example1Recourse_apply (x : EuclideanSpace ℝ (Fin 3)) :
-    example1Recourse x = sqDistToSet example1SecondStageSet x := rfl
+    example1Recourse x = sqDistToSet example1SecondStageSet x := by rfl
 
 /-- First-stage feasible box `[-5, 5] × [0, 50] × [-1, 10]` in `EuclideanSpace ℝ (Fin 3)`. -/
 def example1FirstStageSet : Set (EuclideanSpace ℝ (Fin 3)) :=
@@ -428,11 +435,11 @@ def example1FirstStageSet : Set (EuclideanSpace ℝ (Fin 3)) :=
 theorem example1FirstStageSet_def :
     example1FirstStageSet =
       {x : EuclideanSpace ℝ (Fin 3) |
-        -5 ≤ x 0 ∧ x 0 ≤ 5 ∧ 0 ≤ x 1 ∧ x 1 ≤ 50 ∧ -1 ≤ x 2 ∧ x 2 ≤ 10} := rfl
+        -5 ≤ x 0 ∧ x 0 ≤ 5 ∧ 0 ≤ x 1 ∧ x 1 ≤ 50 ∧ -1 ≤ x 2 ∧ x 2 ≤ 10} := by rfl
 /-- Coordinate membership characterization of `example1FirstStageSet`. -/
-@[simp, grind =] theorem mem_example1FirstStageSet_iff {x : EuclideanSpace ℝ (Fin 3)} :
+@[grind =] theorem mem_example1FirstStageSet_iff {x : EuclideanSpace ℝ (Fin 3)} :
     x ∈ example1FirstStageSet ↔
-      -5 ≤ x 0 ∧ x 0 ≤ 5 ∧ 0 ≤ x 1 ∧ x 1 ≤ 50 ∧ -1 ≤ x 2 ∧ x 2 ≤ 10 := Iff.rfl
+      -5 ≤ x 0 ∧ x 0 ≤ 5 ∧ 0 ≤ x 1 ∧ x 1 ≤ 50 ∧ -1 ≤ x 2 ∧ x 2 ≤ 10 := by rfl
 
 private lemma mem_example1FirstStageSet_toLp {a b c : ℝ} :
     (WithLp.toLp 2 ![a, b, c] : EuclideanSpace ℝ (Fin 3)) ∈ example1FirstStageSet ↔
@@ -444,23 +451,23 @@ noncomputable def example1Obj (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3))
 /-- Definitional unfolding of `example1Obj`. -/
 theorem example1Obj_def (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     example1Obj f x =
-      f (x 0) + (10 ^ 5 : ℝ) * ((x 1 - 1 / 2) ^ 2 + (x 2) ^ 2) + example1Recourse x := rfl
+      f (x 0) + (10 ^ 5 : ℝ) * ((x 1 - 1 / 2) ^ 2 + (x 2) ^ 2) + example1Recourse x := by rfl
 /-- Pointwise evaluation of `example1Obj`. -/
 @[simp, grind =] theorem example1Obj_apply (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     example1Obj f x =
-      f (x 0) + (10 ^ 5 : ℝ) * ((x 1 - 1 / 2) ^ 2 + (x 2) ^ 2) + example1Recourse x := rfl
+      f (x 0) + (10 ^ 5 : ℝ) * ((x 1 - 1 / 2) ^ 2 + (x 2) ^ 2) + example1Recourse x := by rfl
 
 /-- Critical locus `x1 ↦ (x1, 1 / 2, 0)` in `EuclideanSpace ℝ (Fin 3)`. -/
 noncomputable def example1Tilde (x1 : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![x1, 1 / 2, 0]
 /-- Definitional unfolding of `example1Tilde`. -/
-theorem example1Tilde_def (x1 : ℝ) : example1Tilde x1 = WithLp.toLp 2 ![x1, 1 / 2, 0] := rfl
+theorem example1Tilde_def (x1 : ℝ) : example1Tilde x1 = WithLp.toLp 2 ![x1, 1 / 2, 0] := by rfl
 /-- First coordinate of `example1Tilde x1`. -/
-@[simp, grind =] theorem example1Tilde_zero (x1 : ℝ) : example1Tilde x1 0 = x1 := rfl
+@[simp, grind =] theorem example1Tilde_zero (x1 : ℝ) : example1Tilde x1 0 = x1 := by rfl
 /-- Second coordinate of `example1Tilde x1`. -/
-@[simp, grind =] theorem example1Tilde_one (x1 : ℝ) : example1Tilde x1 1 = 1 / 2 := rfl
+@[simp, grind =] theorem example1Tilde_one (x1 : ℝ) : example1Tilde x1 1 = 1 / 2 := by rfl
 /-- Third coordinate of `example1Tilde x1`. -/
-@[simp, grind =] theorem example1Tilde_two (x1 : ℝ) : example1Tilde x1 2 = 0 := rfl
+@[simp, grind =] theorem example1Tilde_two (x1 : ℝ) : example1Tilde x1 2 = 0 := by rfl
 
 /-- The origin belongs to `example1SecondStageSet`. -/
 theorem zero_mem_example1SecondStageSet : (0 : EuclideanSpace ℝ (Fin 3)) ∈ example1SecondStageSet :=
@@ -885,12 +892,13 @@ def example2SecondStageSet : Set (EuclideanSpace ℝ (Fin 3)) :=
 theorem example2SecondStageSet_def :
     example2SecondStageSet =
       {y : EuclideanSpace ℝ (Fin 3) |
-        y 1 ≤ (y 2) ^ 2 ∧ -5 ≤ y 0 ∧ y 0 ≤ 5 ∧ -5 ≤ y 1 ∧ y 1 ≤ 5 ∧ -5 ≤ y 2 ∧ y 2 ≤ 5} := rfl
+        y 1 ≤ (y 2) ^ 2 ∧ -5 ≤ y 0 ∧ y 0 ≤ 5 ∧ -5 ≤ y 1 ∧ y 1 ≤ 5 ∧ -5 ≤ y 2 ∧ y 2 ≤ 5} := by
+  rfl
 /-- Coordinate membership characterization of `example2SecondStageSet`. -/
-@[simp, grind =] theorem mem_example2SecondStageSet_iff {y : EuclideanSpace ℝ (Fin 3)} :
+@[grind =] theorem mem_example2SecondStageSet_iff {y : EuclideanSpace ℝ (Fin 3)} :
     y ∈ example2SecondStageSet ↔
-      y 1 ≤ (y 2) ^ 2 ∧ -5 ≤ y 0 ∧ y 0 ≤ 5 ∧ -5 ≤ y 1 ∧ y 1 ≤ 5 ∧ -5 ≤ y 2 ∧ y 2 ≤ 5 :=
-  Iff.rfl
+      y 1 ≤ (y 2) ^ 2 ∧ -5 ≤ y 0 ∧ y 0 ≤ 5 ∧ -5 ≤ y 1 ∧ y 1 ≤ 5 ∧ -5 ≤ y 2 ∧ y 2 ≤ 5 := by
+  rfl
 
 private lemma mem_example2SecondStageSet_toLp {a b c : ℝ} :
     (WithLp.toLp 2 ![a, b, c] : EuclideanSpace ℝ (Fin 3)) ∈ example2SecondStageSet ↔
@@ -900,10 +908,10 @@ private lemma mem_example2SecondStageSet_toLp {a b c : ℝ} :
 noncomputable def example2Recourse : EuclideanSpace ℝ (Fin 3) → ℝ :=
   sqDistToSet example2SecondStageSet
 /-- Definitional unfolding of `example2Recourse`. -/
-theorem example2Recourse_def : example2Recourse = sqDistToSet example2SecondStageSet := rfl
+theorem example2Recourse_def : example2Recourse = sqDistToSet example2SecondStageSet := by rfl
 /-- Pointwise evaluation of `example2Recourse`. -/
 theorem example2Recourse_apply (x : EuclideanSpace ℝ (Fin 3)) :
-    example2Recourse x = sqDistToSet example2SecondStageSet x := rfl
+    example2Recourse x = sqDistToSet example2SecondStageSet x := by rfl
 
 /-- First-stage feasible box `[-5, 5] × [0, 50] × [-5, 5]` in `EuclideanSpace ℝ (Fin 3)`. -/
 def example2FirstStageSet : Set (EuclideanSpace ℝ (Fin 3)) :=
@@ -912,11 +920,11 @@ def example2FirstStageSet : Set (EuclideanSpace ℝ (Fin 3)) :=
 theorem example2FirstStageSet_def :
     example2FirstStageSet =
       {x : EuclideanSpace ℝ (Fin 3) |
-        -5 ≤ x 0 ∧ x 0 ≤ 5 ∧ 0 ≤ x 1 ∧ x 1 ≤ 50 ∧ -5 ≤ x 2 ∧ x 2 ≤ 5} := rfl
+        -5 ≤ x 0 ∧ x 0 ≤ 5 ∧ 0 ≤ x 1 ∧ x 1 ≤ 50 ∧ -5 ≤ x 2 ∧ x 2 ≤ 5} := by rfl
 /-- Coordinate membership characterization of `example2FirstStageSet`. -/
-@[simp, grind =] theorem mem_example2FirstStageSet_iff {x : EuclideanSpace ℝ (Fin 3)} :
+@[grind =] theorem mem_example2FirstStageSet_iff {x : EuclideanSpace ℝ (Fin 3)} :
     x ∈ example2FirstStageSet ↔
-      -5 ≤ x 0 ∧ x 0 ≤ 5 ∧ 0 ≤ x 1 ∧ x 1 ≤ 50 ∧ -5 ≤ x 2 ∧ x 2 ≤ 5 := Iff.rfl
+      -5 ≤ x 0 ∧ x 0 ≤ 5 ∧ 0 ≤ x 1 ∧ x 1 ≤ 50 ∧ -5 ≤ x 2 ∧ x 2 ≤ 5 := by rfl
 
 /-- First-stage objective `f(x₀) + 10⁵ ((x₁ - 1/2)² + x₂²) + example2Recourse(x)`. -/
 noncomputable def example2Obj (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
@@ -924,11 +932,11 @@ noncomputable def example2Obj (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3))
 /-- Definitional unfolding of `example2Obj`. -/
 theorem example2Obj_def (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     example2Obj f x =
-      f (x 0) + (10 ^ 5 : ℝ) * ((x 1 - 1 / 2) ^ 2 + (x 2) ^ 2) + example2Recourse x := rfl
+      f (x 0) + (10 ^ 5 : ℝ) * ((x 1 - 1 / 2) ^ 2 + (x 2) ^ 2) + example2Recourse x := by rfl
 /-- Pointwise evaluation of `example2Obj`. -/
 @[simp, grind =] theorem example2Obj_apply (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     example2Obj f x =
-      f (x 0) + (10 ^ 5 : ℝ) * ((x 1 - 1 / 2) ^ 2 + (x 2) ^ 2) + example2Recourse x := rfl
+      f (x 0) + (10 ^ 5 : ℝ) * ((x 1 - 1 / 2) ^ 2 + (x 2) ^ 2) + example2Recourse x := by rfl
 
 /-- The origin belongs to `example2SecondStageSet`. -/
 theorem zero_mem_example2SecondStageSet : (0 : EuclideanSpace ℝ (Fin 3)) ∈ example2SecondStageSet :=
@@ -1160,33 +1168,23 @@ noncomputable def example1Problem (f : ℝ → ℝ) : GeneralUpperC2Problem 3 0 
   d x := ![x 0 + 5, 5 - x 0, x 1, 50 - x 1, x 2 + 1, 10 - x 2]
 
 /-- Total objective of `example1Problem f` coincides with `example1Obj f`. -/
-@[grind =]
-theorem example1Problem_totalObj (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
-    (example1Problem f).totalObj x = example1Obj f x := rfl
-
+@[grind =] theorem example1Problem_totalObj (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    (example1Problem f).totalObj x = example1Obj f x := by
+  rw [GeneralUpperC2Problem.totalObj_apply]; rfl
 /-- Feasibility of `example1Problem f` coincides with membership in `example1FirstStageSet`. -/
 @[grind =]
 theorem example1Problem_isFeasible_iff (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     (example1Problem f).IsFeasible x ↔ x ∈ example1FirstStageSet := by
   rw [GeneralUpperC2Problem.isFeasible_iff, mem_example1FirstStageSet_iff]
-  constructor
-  · rintro ⟨_, hd⟩
-    have h0 : 0 ≤ x 0 + 5 := hd 0
-    have h1 : 0 ≤ 5 - x 0 := hd 1
-    have h2 : 0 ≤ x 1 := hd 2
-    have h3 : 0 ≤ 50 - x 1 := hd 3
-    have h4 : 0 ≤ x 2 + 1 := hd 4
-    have h5 : 0 ≤ 10 - x 2 := hd 5
-    exact ⟨by linarith, by linarith, h2, by linarith, by linarith, by linarith⟩
-  · rintro ⟨h0L, h0U, h1L, h1U, h2L, h2U⟩
-    refine ⟨funext fun j ↦ j.elim0, fun k ↦ ?_⟩
-    fin_cases k <;> simp [example1Problem] <;> linarith
-
+  refine ⟨fun ⟨_, hd⟩ ↦ ?_, fun ⟨_, _, _, _, _, _⟩ ↦
+      ⟨funext fun j ↦ j.elim0, fun k ↦ by fin_cases k <;> simp [example1Problem] <;> linarith⟩⟩
+  have h0 : 0 ≤ x 0 + 5 := hd 0; have h1 : 0 ≤ 5 - x 0 := hd 1; have h2 : 0 ≤ x 1 := hd 2
+  have h3 : 0 ≤ 50 - x 1 := hd 3; have h4 : 0 ≤ x 2 + 1 := hd 4; have h5 : 0 ≤ 10 - x 2 := hd 5
+  exact ⟨by linarith, by linarith, h2, by linarith, by linarith, by linarith⟩
 /-- Feasible set of `example1Problem f` equals `example1FirstStageSet`. -/
-@[simp]
-theorem example1Problem_feasibleSet (f : ℝ → ℝ) :
+@[simp] theorem example1Problem_feasibleSet (f : ℝ → ℝ) :
     (example1Problem f).feasibleSet = example1FirstStageSet := by
-  ext x; exact example1Problem_isFeasible_iff f x
+  ext x; rw [GeneralUpperC2Problem.mem_feasibleSet_iff]; exact example1Problem_isFeasible_iff f x
 
 /-- Second synthetic two-stage optimization problem with symmetric second-stage box bounds,
 expressed as a `GeneralUpperC2Problem 3 0 6`. -/
@@ -1195,110 +1193,98 @@ noncomputable def example2Problem (f : ℝ → ℝ) : GeneralUpperC2Problem 3 0 
   r := example2Recourse
   c _ := 0
   d x := ![x 0 + 5, 5 - x 0, x 1, 50 - x 1, x 2 + 5, 5 - x 2]
-
 /-- Total objective of `example2Problem f` coincides with `example2Obj f`. -/
-@[grind =]
-theorem example2Problem_totalObj (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
-    (example2Problem f).totalObj x = example2Obj f x := rfl
-
+@[grind =] theorem example2Problem_totalObj (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    (example2Problem f).totalObj x = example2Obj f x := by
+  rw [GeneralUpperC2Problem.totalObj_apply]; rfl
 /-- Feasibility of `example2Problem f` coincides with membership in `example2FirstStageSet`. -/
 @[grind =]
 theorem example2Problem_isFeasible_iff (f : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     (example2Problem f).IsFeasible x ↔ x ∈ example2FirstStageSet := by
   rw [GeneralUpperC2Problem.isFeasible_iff, mem_example2FirstStageSet_iff]
-  constructor
-  · rintro ⟨_, hd⟩
-    have h0 : 0 ≤ x 0 + 5 := hd 0
-    have h1 : 0 ≤ 5 - x 0 := hd 1
-    have h2 : 0 ≤ x 1 := hd 2
-    have h3 : 0 ≤ 50 - x 1 := hd 3
-    have h4 : 0 ≤ x 2 + 5 := hd 4
-    have h5 : 0 ≤ 5 - x 2 := hd 5
-    exact ⟨by linarith, by linarith, h2, by linarith, by linarith, by linarith⟩
-  · rintro ⟨h0L, h0U, h1L, h1U, h2L, h2U⟩
-    refine ⟨funext fun j ↦ j.elim0, fun k ↦ ?_⟩
-    fin_cases k <;> simp [example2Problem] <;> linarith
-
+  refine ⟨fun ⟨_, hd⟩ ↦ ?_, fun ⟨_, _, _, _, _, _⟩ ↦
+      ⟨funext fun j ↦ j.elim0, fun k ↦ by fin_cases k <;> simp [example2Problem] <;> linarith⟩⟩
+  have h0 : 0 ≤ x 0 + 5 := hd 0; have h1 : 0 ≤ 5 - x 0 := hd 1; have h2 : 0 ≤ x 1 := hd 2
+  have h3 : 0 ≤ 50 - x 1 := hd 3; have h4 : 0 ≤ x 2 + 5 := hd 4; have h5 : 0 ≤ 5 - x 2 := hd 5
+  exact ⟨by linarith, by linarith, h2, by linarith, by linarith, by linarith⟩
 /-- Feasible set of `example2Problem f` equals `example2FirstStageSet`. -/
-@[simp]
-theorem example2Problem_feasibleSet (f : ℝ → ℝ) :
+@[simp] theorem example2Problem_feasibleSet (f : ℝ → ℝ) :
     (example2Problem f).feasibleSet = example2FirstStageSet := by
-  ext x; exact example2Problem_isFeasible_iff f x
+  ext x; rw [GeneralUpperC2Problem.mem_feasibleSet_iff]; exact example2Problem_isFeasible_iff f x
 
 /-- Translation vector `(-5, 0, -1)` mapping `zeroBox example1BoxUpper` onto
 `example1FirstStageSet`. -/
 noncomputable def example1Shift : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![-5, 0, -1]
-
+theorem example1Shift_def : example1Shift = WithLp.toLp 2 ![-5, 0, -1] := by rfl
 /-- Coordinate upper bound `(10, 50, 11)` of the shifted box reformulation of `example1Problem`. -/
 noncomputable def example1BoxUpper : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![10, 50, 11]
-
+theorem example1BoxUpper_def : example1BoxUpper = WithLp.toLp 2 ![10, 50, 11] := by rfl
 /-- Shifted `BoxEqProblem 3 0` formulation of `example1Problem` over `zeroBox example1BoxUpper`. -/
 noncomputable def example1BoxProblem (f : ℝ → ℝ) : BoxEqProblem 3 0 where
   r y := example1Obj f (example1Shift + y)
   c _ j := j.elim0
   xUpper := example1BoxUpper
+theorem example1BoxProblem_r (f : ℝ → ℝ) :
+    (example1BoxProblem f).r = fun y ↦ example1Obj f (example1Shift + y) := by rfl
 
 /-- Box-shift equivalence for `example1BoxProblem`: `y ∈ zeroBox example1BoxUpper` iff
 `example1Shift + y ∈ example1FirstStageSet`. -/
 theorem mem_zeroBox_example1BoxUpper_iff {y : EuclideanSpace ℝ (Fin 3)} :
     y ∈ zeroBox example1BoxUpper ↔ example1Shift + y ∈ example1FirstStageSet := by
   rw [mem_zeroBox_iff, mem_example1FirstStageSet_iff]
-  have h0 : (example1Shift + y) 0 = -5 + y 0 := rfl
-  have h1 : (example1Shift + y) 1 = y 1 := by
-    change (example1Shift 1) + y 1 = y 1; change 0 + y 1 = y 1; ring
-  have h2 : (example1Shift + y) 2 = -1 + y 2 := rfl
-  rw [h0, h1, h2]
-  constructor
-  · intro h
-    have i0 := h 0; have i1 := h 1; have i2 := h 2
-    change 0 ≤ y 0 ∧ y 0 ≤ 10 at i0
-    change 0 ≤ y 1 ∧ y 1 ≤ 50 at i1
-    change 0 ≤ y 2 ∧ y 2 ≤ 11 at i2
-    exact ⟨by linarith, by linarith, i1.1, i1.2, by linarith, by linarith⟩
-  · rintro ⟨h0L, h0U, h1L, h1U, h2L, h2U⟩ i; fin_cases i
+  refine ⟨fun h ↦ ?_, fun h i ↦ ?_⟩
+  · have h0 := h 0; have h1 := h 1; have h2 := h 2
+    change 0 ≤ y 0 ∧ y 0 ≤ 10 at h0; change 0 ≤ y 1 ∧ y 1 ≤ 50 at h1
+    change 0 ≤ y 2 ∧ y 2 ≤ 11 at h2
+    change -5 ≤ -5 + y 0 ∧ -5 + y 0 ≤ 5 ∧ 0 ≤ 0 + y 1 ∧ 0 + y 1 ≤ 50 ∧
+      -1 ≤ -1 + y 2 ∧ -1 + y 2 ≤ 10
+    exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
+  · change -5 ≤ -5 + y 0 ∧ -5 + y 0 ≤ 5 ∧ 0 ≤ 0 + y 1 ∧ 0 + y 1 ≤ 50 ∧
+      -1 ≤ -1 + y 2 ∧ -1 + y 2 ≤ 10 at h
+    fin_cases i
     · change 0 ≤ y 0 ∧ y 0 ≤ 10; exact ⟨by linarith, by linarith⟩
-    · change 0 ≤ y 1 ∧ y 1 ≤ 50; exact ⟨h1L, h1U⟩
+    · change 0 ≤ y 1 ∧ y 1 ≤ 50; exact ⟨by linarith, by linarith⟩
     · change 0 ≤ y 2 ∧ y 2 ≤ 11; exact ⟨by linarith, by linarith⟩
 
 /-- Translation vector `(-5, 0, -5)` mapping `zeroBox example2BoxUpper` onto
 `example2FirstStageSet`. -/
 noncomputable def example2Shift : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![-5, 0, -5]
-
+theorem example2Shift_def : example2Shift = WithLp.toLp 2 ![-5, 0, -5] := by rfl
 /-- Coordinate upper bound `(10, 50, 10)` of the shifted box reformulation of `example2Problem`. -/
 noncomputable def example2BoxUpper : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![10, 50, 10]
-
+theorem example2BoxUpper_def : example2BoxUpper = WithLp.toLp 2 ![10, 50, 10] := by rfl
 /-- Shifted `BoxEqProblem 3 0` formulation of `example2Problem` over `zeroBox example2BoxUpper`. -/
 noncomputable def example2BoxProblem (f : ℝ → ℝ) : BoxEqProblem 3 0 where
   r y := example2Obj f (example2Shift + y)
   c _ j := j.elim0
   xUpper := example2BoxUpper
+theorem example2BoxProblem_r (f : ℝ → ℝ) :
+    (example2BoxProblem f).r = fun y ↦ example2Obj f (example2Shift + y) := by rfl
 
 /-- Box-shift equivalence for `example2BoxProblem`: `y ∈ zeroBox example2BoxUpper` iff
 `example2Shift + y ∈ example2FirstStageSet`. -/
 theorem mem_zeroBox_example2BoxUpper_iff {y : EuclideanSpace ℝ (Fin 3)} :
     y ∈ zeroBox example2BoxUpper ↔ example2Shift + y ∈ example2FirstStageSet := by
   rw [mem_zeroBox_iff, mem_example2FirstStageSet_iff]
-  have h0 : (example2Shift + y) 0 = -5 + y 0 := rfl
-  have h1 : (example2Shift + y) 1 = y 1 := by
-    change (example2Shift 1) + y 1 = y 1; change 0 + y 1 = y 1; ring
-  have h2 : (example2Shift + y) 2 = -5 + y 2 := rfl
-  rw [h0, h1, h2]
-  constructor
-  · intro h
-    have i0 := h 0; have i1 := h 1; have i2 := h 2
-    change 0 ≤ y 0 ∧ y 0 ≤ 10 at i0
-    change 0 ≤ y 1 ∧ y 1 ≤ 50 at i1
-    change 0 ≤ y 2 ∧ y 2 ≤ 10 at i2
-    exact ⟨by linarith, by linarith, i1.1, i1.2, by linarith, by linarith⟩
-  · rintro ⟨h0L, h0U, h1L, h1U, h2L, h2U⟩ i; fin_cases i
+  refine ⟨fun h ↦ ?_, fun h i ↦ ?_⟩
+  · have h0 := h 0; have h1 := h 1; have h2 := h 2
+    change 0 ≤ y 0 ∧ y 0 ≤ 10 at h0; change 0 ≤ y 1 ∧ y 1 ≤ 50 at h1
+    change 0 ≤ y 2 ∧ y 2 ≤ 10 at h2
+    change -5 ≤ -5 + y 0 ∧ -5 + y 0 ≤ 5 ∧ 0 ≤ 0 + y 1 ∧ 0 + y 1 ≤ 50 ∧
+      -5 ≤ -5 + y 2 ∧ -5 + y 2 ≤ 5
+    exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
+  · change -5 ≤ -5 + y 0 ∧ -5 + y 0 ≤ 5 ∧ 0 ≤ 0 + y 1 ∧ 0 + y 1 ≤ 50 ∧
+      -5 ≤ -5 + y 2 ∧ -5 + y 2 ≤ 5 at h
+    fin_cases i
     · change 0 ≤ y 0 ∧ y 0 ≤ 10; exact ⟨by linarith, by linarith⟩
-    · change 0 ≤ y 1 ∧ y 1 ≤ 50; exact ⟨h1L, h1U⟩
+    · change 0 ≤ y 1 ∧ y 1 ≤ 50; exact ⟨by linarith, by linarith⟩
     · change 0 ≤ y 2 ∧ y 2 ≤ 10; exact ⟨by linarith, by linarith⟩
 
 /-- Any equality-free `BoxEqProblem n 0` trivially satisfies `HasBoundedConstraintHessian 0`. -/
 theorem hasBoundedConstraintHessian_zero_of_m_zero {n : ℕ} (P : BoxEqProblem n 0) :
     P.HasBoundedConstraintHessian 0 :=
-  ⟨le_rfl, fun j ↦ j.elim0, fun j ↦ j.elim0, fun j ↦ j.elim0⟩
+  (BoxEqProblem.hasBoundedConstraintHessian_iff P 0).2
+    ⟨le_rfl, fun j ↦ j.elim0, fun j ↦ j.elim0, fun j ↦ j.elim0⟩
 
 /-- Any equality-free `BoxEqProblem n 0` with strictly positive coordinate upper bounds satisfies
 LICQ at every point `x : EuclideanSpace ℝ (Fin n)`. -/
@@ -1312,18 +1298,15 @@ theorem hasLICQ_of_xUpper_pos_m_zero {n : ℕ} {P : BoxEqProblem n 0}
   have hL0 : zetaL = 0 := by
     ext i
     by_cases h0 : x i = 0
-    · have hUi : P.xUpper i - x i ≠ 0 := by linarith [hpos i]
-      have hU0 := hU i hUi
+    · have hU0 := hU i (by linarith [hpos i])
       have hcoord : (zetaL - zetaU) i = 0 := congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v i) hsum
-      simp only [PiLp.sub_apply, hU0, sub_zero] at hcoord
-      exact hcoord
+      simp only [PiLp.sub_apply, hU0, sub_zero] at hcoord; exact hcoord
     · exact hL i h0
   have hU0 : zetaU = 0 := by
     ext i
     have hcoord : (zetaL - zetaU) i = 0 := congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v i) hsum
     have hLi : zetaL i = 0 := by rw [hL0]; rfl
-    simp only [PiLp.sub_apply, hLi, zero_sub, neg_eq_zero] at hcoord
-    exact hcoord
+    simp only [PiLp.sub_apply, hLi, zero_sub, neg_eq_zero] at hcoord; exact hcoord
   exact ⟨hlam, hL0, hU0⟩
 
 private lemma isWeaklyConcave_comp_add {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -1335,129 +1318,166 @@ private lemma isWeaklyConcave_comp_add {E : Type*} [NormedAddCommGroup E] [Inner
     have ha : a + (t₁ • x + t₂ • y) = t₁ • (a + x) + t₂ • (a + y) := by
       calc a + (t₁ • x + t₂ • y) = (t₁ + t₂) • a + (t₁ • x + t₂ • y) := by rw [ht12, one_smul]
         _ = t₁ • (a + x) + t₂ • (a + y) := by rw [add_smul, smul_add, smul_add]; abel
-    have hstep := hr.2 (Set.mem_univ (a + x)) (Set.mem_univ (a + y)) ht₁ ht₂ ht12
-    simpa only [Pi.neg_apply, ha] using hstep
+    simpa only [Pi.neg_apply, ha] using
+      hr.2 (Set.mem_univ (a + x)) (Set.mem_univ (a + y)) ht₁ ht₂ ht12
   have haff : ConvexOn ℝ Set.univ (fun y : E ↦ -ρ * ⟪a, y⟫_ℝ - (ρ / 2) * ‖a‖ ^ 2) := by
     refine ⟨convex_univ, fun x _ y _ t₁ t₂ _ _ ht12 ↦ ?_⟩
     simp only [smul_eq_mul, inner_add_right, inner_smul_right]
     have hc : (ρ / 2) * ‖a‖ ^ 2 = (t₁ + t₂) * ((ρ / 2) * ‖a‖ ^ 2) := by rw [ht12, one_mul]
     nlinarith
   refine (hcomp.add haff).congr fun y _ ↦ ?_
-  dsimp only [Pi.add_apply, Pi.neg_apply]
-  rw [norm_add_sq_real]
-  ring
+  dsimp only [Pi.add_apply, Pi.neg_apply]; rw [norm_add_sq_real]; ring
+
+private lemma locallyLipschitz_deriv_of_contDiff_two {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
+    LocallyLipschitz (deriv f) := by
+  have hfd : ContDiff ℝ 1 (fderiv ℝ f) := (contDiff_succ_iff_fderiv.1 hf).2.2
+  rw [show deriv f = fun t ↦ fderiv ℝ f t 1 from funext fun _ ↦ rfl]
+  exact (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).lipschitzWith.locallyLipschitz.comp
+    hfd.locallyLipschitz
 
 private lemma exists_isUpperC2OnBox_shifted_smooth_add_sqDist
     {xUpper shift : EuclideanSpace ℝ (Fin 3)}
     {S : Set (EuclideanSpace ℝ (Fin 3))} (hS0 : (0 : EuclideanSpace ℝ (Fin 3)) ∈ S)
-    {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {R : ℝ} (hR : 0 < R)
-    (hbox_sub : ∀ y ∈ zeroBox xUpper, ‖y‖ < R) :
+    {f : ℝ → ℝ} (hf_diff : Differentiable ℝ f) (hf_lip : LocallyLipschitz (deriv f))
+    {R : ℝ} (hR : 0 < R) (hbox_sub : ∀ y ∈ zeroBox xUpper, ‖y‖ < R) :
     ∃ C > (0 : ℝ), ∃ L : NNReal,
       IsUpperC2OnBox xUpper C L
         (fun y ↦ f ((shift + y) 0) + (10 ^ 5 : ℝ) * (((shift + y) 1 - 1 / 2) ^ 2 +
           ((shift + y) 2) ^ 2) + sqDistToSet S (shift + y)) := by
-  let g : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦
-    f ((shift + y) 0) + (10 ^ 5 : ℝ) * (((shift + y) 1 - 1 / 2) ^ 2 + ((shift + y) 2) ^ 2)
+  let g₁ : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦ f ((shift + y) 0)
+  let g₂ : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦
+    (10 ^ 5 : ℝ) * (((shift + y) 1 - 1 / 2) ^ 2 + ((shift + y) 2) ^ 2)
+  let g : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦ g₁ y + g₂ y
   let q : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦ sqDistToSet S (shift + y)
-  have hg_contDiff : ContDiff ℝ 2 g := by
+  let p₀ : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)
+  have hg₁_fd : ∀ y, HasFDerivAt g₁ (deriv f ((shift + y) 0) • p₀) y := fun y ↦
+    (hf_diff ((shift + y) 0)).hasDerivAt.comp_hasFDerivAt y
+      (by rw [show (fun x : EuclideanSpace ℝ (Fin 3) ↦ (shift + x) 0) =
+          fun x ↦ shift 0 + p₀ x from funext fun x ↦ by simp [p₀]]
+          exact p₀.hasFDerivAt.const_add (shift 0))
+  have hg₁_diff : Differentiable ℝ g₁ := fun y ↦ (hg₁_fd y).differentiableAt
+  have hcoord0_lip : LipschitzWith 1 (fun y : EuclideanSpace ℝ (Fin 3) ↦ (shift + y) 0) :=
+    LipschitzWith.of_dist_le_mul fun y z ↦ by
+      rw [NNReal.coe_one, one_mul, Real.dist_eq, dist_eq_norm,
+        show (shift + y) 0 - (shift + z) 0 = (y - z) 0 by simp]
+      simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (y - z) 0
+  have hg₁_lip : LocallyLipschitz (fderiv ℝ g₁) := by
+    rw [show fderiv ℝ g₁ = fun y ↦ deriv f ((shift + y) 0) • p₀ from
+      funext fun y ↦ (hg₁_fd y).fderiv]
+    exact (ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ)
+      p₀).lipschitzWith.locallyLipschitz.comp (hf_lip.comp hcoord0_lip.locallyLipschitz)
+  have hg₂_cd : ContDiff ℝ 2 g₂ := by
     have hadd : ContDiff ℝ 2 (fun y : EuclideanSpace ℝ (Fin 3) ↦ shift + y) :=
       contDiff_const.add contDiff_id
-    have hc0 : ContDiff ℝ 2 (fun y : EuclideanSpace ℝ (Fin 3) ↦ (shift + y) 0) :=
-      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.comp hadd
-    have hc1 : ContDiff ℝ 2 (fun y : EuclideanSpace ℝ (Fin 3) ↦ (shift + y) 1) :=
-      (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff.comp hadd
-    have hc2 : ContDiff ℝ 2 (fun y : EuclideanSpace ℝ (Fin 3) ↦ (shift + y) 2) :=
-      (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp hadd
-    exact (hf.comp hc0).add
-      (contDiff_const.mul (((hc1.sub contDiff_const).pow 2).add (hc2.pow 2)))
+    have hc1 := (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff.comp hadd
+    have hc2 := (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp hadd
+    exact contDiff_const.mul (((hc1.sub contDiff_const).pow 2).add (hc2.pow 2))
+  have hg₂_diff : Differentiable ℝ g₂ := hg₂_cd.differentiable (by norm_num)
+  have hg_diff : Differentiable ℝ g := fun y ↦ (hg₁_diff y).add (hg₂_diff y)
+  have hg_lip : LocallyLipschitz (fderiv ℝ g) := by
+    rw [show fderiv ℝ g = fderiv ℝ g₁ + fderiv ℝ g₂ from
+      funext fun y ↦ fderiv_add (hg₁_diff y) (hg₂_diff y)]
+    exact hg₁_lip.add ((contDiff_succ_iff_fderiv.1 hg₂_cd).2.2).locallyLipschitz
   let D : Set (EuclideanSpace ℝ (Fin 3)) := Metric.closedBall 0 (R + 1)
   let O : Set (EuclideanSpace ℝ (Fin 3)) := Metric.ball 0 R
   have hD_comp : IsCompact D := isCompact_closedBall 0 (R + 1)
   have hD_conv : Convex ℝ D := convex_closedBall 0 (R + 1)
-  have hD_ne : D.Nonempty := ⟨0, Metric.mem_closedBall_self (by positivity)⟩
-  have hO_open : IsOpen O := Metric.isOpen_ball
-  have hO_conv : Convex ℝ O := convex_ball 0 R
   have hO_sub_D : O ⊆ D := Metric.ball_subset_closedBall.trans
     (Metric.closedBall_subset_closedBall (by linarith))
   have hbox_sub_O : zeroBox xUpper ⊆ O := fun y hy ↦ by
     rw [Metric.mem_ball, dist_zero_right]; exact hbox_sub y hy
   obtain ⟨ρ₁, hρ₁, hwc₁_D⟩ :=
-    exists_pos_isWeaklyConcaveOn_of_contDiff_two hD_comp hD_conv hg_contDiff
+    exists_pos_isWeaklyConcaveOn_of_locallyLipschitz_fderiv hD_comp hD_conv hg_diff hg_lip
   have hwc₁_O : NonsmoothOptimization.IsWeaklyConcaveOn ρ₁ O g :=
-    ⟨hO_conv, fun x hx y hy a b ha hb hab ↦ hwc₁_D.2 (hO_sub_D hx) (hO_sub_D hy) ha hb hab⟩
+    ⟨convex_ball 0 R, fun x hx y hy a b ha hb hab ↦
+      hwc₁_D.2 (hO_sub_D hx) (hO_sub_D hy) ha hb hab⟩
   have hwc₂_O : NonsmoothOptimization.IsWeaklyConcaveOn 2 O q :=
     (isWeaklyConcave_comp_add (isWeaklyConcave_sqDistToSet ⟨0, hS0⟩) shift).isWeaklyConcaveOn
-      hO_conv
+      (convex_ball 0 R)
   have hwc_O : NonsmoothOptimization.IsWeaklyConcaveOn (ρ₁ + 2) O (g + q) := by
     have hneg := (hwc₁_O.neg.add hwc₂_O.neg).neg
     have hfn : -(-g + -q) = g + q := by ext y; simp; ring
     rwa [hfn] at hneg
-  have hg1 : ContDiff ℝ 1 g := hg_contDiff.of_le (by norm_num)
-  have hcont_fd : Continuous (fun y ↦ ‖fderiv ℝ g y‖) :=
-    continuous_norm.comp (hg1.continuous_fderiv one_ne_zero)
-  obtain ⟨y₀, _, hmax_fd⟩ := hD_comp.exists_isMaxOn hD_ne hcont_fd.continuousOn
+  obtain ⟨y₀, _, hmax_fd⟩ := hD_comp.exists_isMaxOn ⟨0, Metric.mem_closedBall_self (by positivity)⟩
+    (continuous_norm.comp hg_lip.continuous).continuousOn
   let Kg : NNReal := Real.toNNReal ‖fderiv ℝ g y₀‖
-  have hlip_g : LipschitzOnWith Kg g D := by
-    refine LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_
+  have hlip_g : LipschitzOnWith Kg g D := LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ by
     rw [Real.dist_eq, dist_eq_norm, Real.coe_toNNReal _ (ContinuousLinearMap.opNorm_nonneg _)]
-    have hm := hD_conv.norm_image_sub_le_of_norm_fderiv_le
-      (fun w _ ↦ hg1.differentiable one_ne_zero w) (fun w hw ↦ hmax_fd hw) hz hy
-    simpa [Real.norm_eq_abs] using hm
+    simpa [Real.norm_eq_abs] using hD_conv.norm_image_sub_le_of_norm_fderiv_le
+      (fun w _ ↦ hg_diff w) (fun w hw ↦ hmax_fd hw) hz hy
   let B : NNReal := Real.toNNReal (‖shift‖ + (R + 1))
   have hsub_S : (fun y ↦ shift + y) '' D ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) B := by
     rintro _ ⟨y, hy, rfl⟩
     rw [Metric.mem_closedBall, dist_zero_right, Real.coe_toNNReal _ (by positivity)]
     have hy_le : ‖y‖ ≤ R + 1 := by simpa [D, Metric.mem_closedBall, dist_zero_right] using hy
     exact (norm_add_le shift y).trans (by linarith)
-  have hlip_q : LipschitzOnWith (2 * B) q D := by
-    refine LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_
+  have hlip_q : LipschitzOnWith (2 * B) q D := LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ by
     have hsq := (lipschitzOnWith_sqDistToSet_of_subset_closedBall hS0 hsub_S).dist_le_mul
       (shift + y) ⟨y, hy, rfl⟩ (shift + z) ⟨z, hz, rfl⟩
     simpa [q, dist_eq_norm] using hsq
   have hlip_sum : LipschitzOnWith (Kg + 2 * B) (g + q) D := hlip_g.add hlip_q
-  have hloc : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt (g + q) x := fun x hx ↦
-    ⟨((Kg + 2 * B : NNReal) : ℝ), NNReal.coe_nonneg _, O, hO_open.mem_nhds hx, fun y hy z hz ↦ by
+  have hloc_ball : ∀ x ∈ O, ∃ U ∈ 𝓝 x, ∀ y ∈ U, ∀ z ∈ U,
+      |(g + q) y - (g + q) z| ≤ ((Kg + 2 * B : NNReal) : ℝ) * ‖y - z‖ := fun x hx ↦
+    ⟨O, Metric.isOpen_ball.mem_nhds hx, fun y hy z hz ↦ by
       have hd := hlip_sum.dist_le_mul y (hO_sub_D hy) z (hO_sub_D hz)
       rwa [Real.dist_eq, dist_eq_norm] at hd⟩
+  have hloc : ∀ x ∈ O, VariationalAnalysis.IsLocallyLipschitzAt (g + q) x := fun x hx ↦
+    ⟨((Kg + 2 * B : NNReal) : ℝ), NNReal.coe_nonneg _, hloc_ball x hx⟩
   refine ⟨(ρ₁ + 2) / 2, by positivity, Kg + 2 * B, ?_⟩
-  change IsUpperC2OnBox xUpper ((ρ₁ + 2) / 2) (Kg + 2 * B) (g + q)
-  refine ⟨by positivity, hlip_sum.mono (hbox_sub_O.trans hO_sub_D), fun x hx ↦ ?_,
-    fun x hx y hy gx hgx ↦ ?_⟩
-  · refine ⟨NNReal.coe_nonneg _, O, hO_open.mem_nhds (hbox_sub_O hx), fun y hy z hz ↦ ?_⟩
-    have hd := hlip_sum.dist_le_mul y (hO_sub_D hy) z (hO_sub_D hz)
-    rwa [Real.dist_eq, dist_eq_norm] at hd
-  · exact sub_inner_le_half_sq_of_isWeaklyConcaveOn hO_open hO_conv hloc hwc_O
-      (hbox_sub_O hx) (hbox_sub_O hy) hgx
+  refine (isUpperC2OnBox_iff xUpper ((ρ₁ + 2) / 2) (Kg + 2 * B) (g + q)).2
+    ⟨by positivity, hlip_sum.mono (hbox_sub_O.trans hO_sub_D),
+      fun x hx ↦ ⟨NNReal.coe_nonneg _, hloc_ball x (hbox_sub_O hx)⟩,
+      fun x hx y hy gx hgx ↦
+        sub_inner_le_half_sq_of_isWeaklyConcaveOn Metric.isOpen_ball (convex_ball 0 R) hloc hwc_O
+          (hbox_sub_O hx) (hbox_sub_O hy) hgx⟩
+
+private lemma norm_lt_55_of_mem_zeroBox {y xUpper : EuclideanSpace ℝ (Fin 3)}
+    (hy : y ∈ zeroBox xUpper) (h0 : xUpper 0 ≤ 10) (h1 : xUpper 1 ≤ 50) (h2 : xUpper 2 ≤ 11) :
+    ‖y‖ < 55 := by
+  rw [mem_zeroBox_iff] at hy
+  have hy0 := hy 0; have hy1 := hy 1; have hy2 := hy 2
+  rw [← Real.sqrt_sq (norm_nonneg y), norm_sq_eq_three]
+  exact (Real.sqrt_lt' (by norm_num)).2 (by nlinarith)
+
+/-- For any $C^{1+}$ function `f : ℝ → ℝ` (differentiable everywhere with locally Lipschitz
+derivative), `(example1BoxProblem f).r` satisfies `IsUpperC2OnBox` on `zeroBox example1BoxUpper`.
+-/
+theorem exists_isUpperC2OnBox_example1BoxProblem_of_locallyLipschitz_deriv {f : ℝ → ℝ}
+    (hf_diff : Differentiable ℝ f) (hf_lip : LocallyLipschitz (deriv f)) :
+    ∃ C > (0 : ℝ), ∃ L : NNReal,
+      IsUpperC2OnBox example1BoxUpper C L (example1BoxProblem f).r :=
+  exists_isUpperC2OnBox_shifted_smooth_add_sqDist zero_mem_example1SecondStageSet
+    hf_diff hf_lip (R := 55) (by norm_num) fun _ hy ↦
+      norm_lt_55_of_mem_zeroBox hy (by norm_num [example1BoxUpper])
+        (by norm_num [example1BoxUpper]) (by norm_num [example1BoxUpper])
 
 /-- For any $C^2$ function `f : ℝ → ℝ`, `(example1BoxProblem f).r` satisfies `IsUpperC2OnBox` on
 `zeroBox example1BoxUpper`. -/
 theorem exists_isUpperC2OnBox_example1BoxProblem {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
     ∃ C > (0 : ℝ), ∃ L : NNReal,
-      IsUpperC2OnBox example1BoxUpper C L (example1BoxProblem f).r := by
-  refine exists_isUpperC2OnBox_shifted_smooth_add_sqDist zero_mem_example1SecondStageSet hf
-    (R := 55) (by norm_num) fun y hy ↦ ?_
-  rw [mem_zeroBox_iff] at hy
-  have h0 := hy 0; have h1 := hy 1; have h2 := hy 2
-  change 0 ≤ y 0 ∧ y 0 ≤ 10 at h0
-  change 0 ≤ y 1 ∧ y 1 ≤ 50 at h1
-  change 0 ≤ y 2 ∧ y 2 ≤ 11 at h2
-  rw [← Real.sqrt_sq (norm_nonneg y), norm_sq_eq_three]
-  exact Real.sqrt_lt' (by norm_num) |>.2 (by nlinarith)
+      IsUpperC2OnBox example1BoxUpper C L (example1BoxProblem f).r :=
+  exists_isUpperC2OnBox_example1BoxProblem_of_locallyLipschitz_deriv
+    (hf.differentiable (by norm_num)) (locallyLipschitz_deriv_of_contDiff_two hf)
+
+/-- For any $C^{1+}$ function `f : ℝ → ℝ` (differentiable everywhere with locally Lipschitz
+derivative), `(example2BoxProblem f).r` satisfies `IsUpperC2OnBox` on `zeroBox example2BoxUpper`.
+-/
+theorem exists_isUpperC2OnBox_example2BoxProblem_of_locallyLipschitz_deriv {f : ℝ → ℝ}
+    (hf_diff : Differentiable ℝ f) (hf_lip : LocallyLipschitz (deriv f)) :
+    ∃ C > (0 : ℝ), ∃ L : NNReal,
+      IsUpperC2OnBox example2BoxUpper C L (example2BoxProblem f).r :=
+  exists_isUpperC2OnBox_shifted_smooth_add_sqDist zero_mem_example2SecondStageSet
+    hf_diff hf_lip (R := 55) (by norm_num) fun _ hy ↦
+      norm_lt_55_of_mem_zeroBox hy (by norm_num [example2BoxUpper])
+        (by norm_num [example2BoxUpper]) (by norm_num [example2BoxUpper])
 
 /-- For any $C^2$ function `f : ℝ → ℝ`, `(example2BoxProblem f).r` satisfies `IsUpperC2OnBox` on
 `zeroBox example2BoxUpper`. -/
 theorem exists_isUpperC2OnBox_example2BoxProblem {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
     ∃ C > (0 : ℝ), ∃ L : NNReal,
-      IsUpperC2OnBox example2BoxUpper C L (example2BoxProblem f).r := by
-  refine exists_isUpperC2OnBox_shifted_smooth_add_sqDist zero_mem_example2SecondStageSet hf
-    (R := 55) (by norm_num) fun y hy ↦ ?_
-  rw [mem_zeroBox_iff] at hy
-  have h0 := hy 0; have h1 := hy 1; have h2 := hy 2
-  change 0 ≤ y 0 ∧ y 0 ≤ 10 at h0
-  change 0 ≤ y 1 ∧ y 1 ≤ 50 at h1
-  change 0 ≤ y 2 ∧ y 2 ≤ 10 at h2
-  rw [← Real.sqrt_sq (norm_nonneg y), norm_sq_eq_three]
-  exact Real.sqrt_lt' (by norm_num) |>.2 (by nlinarith)
+      IsUpperC2OnBox example2BoxUpper C L (example2BoxProblem f).r :=
+  exists_isUpperC2OnBox_example2BoxProblem_of_locallyLipschitz_deriv
+    (hf.differentiable (by norm_num)) (locallyLipschitz_deriv_of_contDiff_two hf)
 
 end ProblemFormulationConnections
 

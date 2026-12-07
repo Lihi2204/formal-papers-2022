@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Mathlib.Data.Nat.Dist
 # Integer Lattice Balls, Geodesic Chaining, Boundaries, and Discrete Harmonic Functions
 
 Geometric and discrete potential-theoretic foundations on $\mathbb{Z}^d$ (`Fin d → ℤ`) for the
-elliptic Harnack inequality (`arXiv:2201.11947v3`), proved under standard Lean axioms:
+elliptic Harnack inequality (`arXiv:2201.11947v2`), proved under standard Lean axioms:
 1. **Graph and $\ell^1$ metric bridges**: `latticeGraph d = intLatticeGraph d`, the unit-$\ell^1$
    adjacency characterization, and scoped decidable adjacency on `SimpleGraph.latticeGraph d`.
 2. **Real-radius $\ell^1$ balls (`latticeBall`)**: polynomial volume bounds, geodesic convexity,
@@ -50,7 +50,7 @@ elliptic Harnack inequality (`arXiv:2201.11947v3`), proved under standard Lean a
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`): Section 1
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`): Section 1
   (lines 208–213), Equations (2.9), (3.5), and (3.12).
 -/
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 # Singularity Extraction, Asymptotic Kernel Series, and Inter-Patch Subtraction
 
 This module formalizes the singularity-extraction and regularization framework of Section 4.1 of
-`arXiv:2204.03940v1` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+`arXiv:2204.03940v2` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **Imaginary normal-kernel factor**: definition of the radial factor
    `imNormalKernelFactor κ r = sin(κ r) / r - κ cos(κ r)` (extended by `0` at `r = 0`), identity
@@ -81,7 +81,7 @@ This module formalizes the singularity-extraction and regularization framework o
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`), proved under standard
+`Main_rev_all.tex` (`arXiv:2204.03940v2`), proved under standard
 Lean axioms:
 * Section 4.1 (, lines 412–417, Remark 1): `imNormalKernelFactor`,
   `helmholtzNormalGreen_im_eq_mul_imNormalKernelFactor`, `abs_imNormalKernelFactor_le`,
@@ -104,7 +104,7 @@ Lean axioms:
 
 ## Formalization notes
 
-In `Main_rev_all.tex` (`arXiv:2204.03940v1`), Section 4.1, lines 461–462, the unnumbered $m = 1$
+In `Main_rev_all.tex` (`arXiv:2204.03940v2`), Section 4.1, lines 461–462, the unnumbered $m = 1$
 display writes $U^1_{\mathbf{s}}(\mathbf{z}) = \frac{1}{4\pi} R_{\mathbf{s}}(\mathbf{z})^{-1}$ for
 $U_{\mathrm{SL}}$ and
 $\frac{1}{4\pi} R_{\mathbf{s}}(\mathbf{z})^{-3} P^{[1]}_{\mathbf{s},2}(\mathbf{z})$ for

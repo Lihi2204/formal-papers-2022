@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to a
-   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v2,
+   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v3,
    https://arxiv.org/abs/2202.02525v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ This module formalizes the variational functional $I_\lambda(v)$ (`\eqref{ene}`,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02525v2`):
+Corresponds to `main.tex` (`arXiv:2202.02525v3`):
 - Section 3, `\eqref{ene}` (`main.tex:306-308`): `energyFunctional`, `energyFunctionalH1`
 - Section 3, Lemma 3.5 (`\label{ji}`, `main.tex:311-339`): `exists_localMin_reducedSolution`
 -/

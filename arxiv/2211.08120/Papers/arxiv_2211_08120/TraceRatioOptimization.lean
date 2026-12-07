@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Igor V. Kravchenko,
    Michiel E. Hochstenbach, M. Rosário Oliveira, "On the trace ratio method and Fisher's
-   discriminant analysis for robust multigroup classification", arXiv:2211.08120v1,
+   discriminant analysis for robust multigroup classification", arXiv:2211.08120v2,
    https://arxiv.org/abs/2211.08120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ Lean axioms.
   `isMinOn_trClassifierScore_mul_orth_iff`, `trClassifierScore_eq_of_isTraceRatioMax_of_gap`.
 
 ## Source correspondence
-Corresponds to `arXiv:2211.08120v1` (`RobTRatios_v2.tex`), Section 2.3:
+Corresponds to `arXiv:2211.08120v2` (`RobTRatios_v2.tex`), Section 2.3:
 - `\label{Sec:TR optimization}`, `\label{eq:TR.MaxProblem}`: `sum_proj_between_norm_sq_eq`,
   `sum_proj_within_norm_sq_eq`, `traceRatio_classical_eq`, `traceRatio_finOne_eq_fisherRayleigh`,
   `isTraceRatioMax_first_genEigenvector_normalized`, `traceRatioOpt_one_eq_genEigenvalues_zero`,

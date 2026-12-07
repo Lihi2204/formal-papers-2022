@@ -101,7 +101,7 @@ theorem exists_isP5KiteFree_cliqueNum_eq_chromaticNumber_eq (t : ℕ) :
     exists_isReducedP5KiteFree_cliqueNum_eq_chromaticNumber_eq t
   exact ⟨V, inst, G, isReducedP5KiteFree_imp_isP5KiteFree hRed, hω, hχ⟩
 
-/-- Lower-bound optimality for Conjecture `\label{con:bound}`: any $\chi$-binding function `g` for
+/-- Lower-bound optimality for Conjecture 1: any $\chi$-binding function `g` for
 the class of `(P_5, kite)`-free graphs (or for `reducedP5KiteGraphClass`) must satisfy
 `⌊3t / 2⌋ ≤ g t` for all `t : ℕ`. -/
 theorem optimal_chiBindingFunction_p5Kite_ge {g : ℕ → ℕ}

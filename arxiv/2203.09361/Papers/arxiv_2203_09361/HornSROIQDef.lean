@@ -327,14 +327,17 @@ def rboxClosure {Δ : Type*} (I : Interpretation Δ) (nfa : ℕ → RoleNFA) : I
 
 theorem rboxClosure_concept {Δ : Type*} (I : Interpretation Δ) (nfa : ℕ → RoleNFA)
     (c : ℕ) (x : Δ) :
-    (rboxClosure I nfa).interp (conceptPred c) [x] ↔ I.interp (conceptPred c) [x] := by
-  simp [rboxClosure, conceptPred_def]
+    (rboxClosure I nfa).interp (conceptPred c) [x] ↔ I.interp (conceptPred c) [x] :=
+  (by simp [rboxClosure, conceptPred_def] :
+    (rboxClosure I nfa).interp (conceptPred c) [x] ↔ I.interp (conceptPred c) [x])
 
 theorem rboxClosure_role {Δ : Type*} (I : Interpretation Δ) (nfa : ℕ → RoleNFA)
     (r : ℕ) (x y : Δ) :
     (rboxClosure I nfa).interp (rolePred r) [x, y] ↔
-      ∃ w, (nfa r).Accepts w ∧ RoleWalk I x w y := by
-  simp [rboxClosure, rolePred_def]
+      ∃ w, (nfa r).Accepts w ∧ RoleWalk I x w y :=
+  (by simp [rboxClosure, rolePred_def] :
+    (rboxClosure I nfa).interp (rolePred r) [x, y] ↔
+      ∃ w, (nfa r).Accepts w ∧ RoleWalk I x w y)
 
 theorem HornSROIQDomains_def :
     HornSROIQDomains = (
@@ -344,7 +347,7 @@ theorem HornSROIQDomains_def :
 theorem HornSROIQTBox.toTBox_def (T : HornSROIQTBox) :
     HornSROIQTBox.toTBox T = (
   T.base.toTBox ++ T.roleChains.map fun c => roleChainFO c.1 c.2.1 c.2.2
-) := rfl
+  ) := rfl
 
 theorem RoleNFA.Accepts_def (A : RoleNFA) (w : List ℕ) :
     RoleNFA.Accepts A w = RoleNFA.Steps A.edges 0 w 1 := rfl

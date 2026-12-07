@@ -72,7 +72,7 @@ Anchored to `SSN_PMM_report.tex` (`arXiv:2201.10211v2`):
   `ssnClarkeMatrix_activeSet_mem`, `ssn_clarke_system_iff_saddle_system`,
   `ssn_clarke_system_iff_reduced_sqd_system`, `isUnit_ssnClarkeMatrix_activeSet`,
   `existsUnique_ssn_clarke_system`, `ssn_reduced_sqd_sol_zero_krylov_residual`.
-- Section 5 (`(5.2)` `\label{generic inverse problem}`, Galerkin / nodal-quadrature discretization
+- Section 5 (`(5.2)`, Galerkin / nodal-quadrature discretization
   into `(P)`, penalty initialization $\beta = 10^2$, $\rho = 5 \cdot 10^2$, Section 5.2.1 Poisson
   optimal control with $u_a = -2$, $u_b = 1.5$, and Section 5.2.2 convection–diffusion optimal
   control): `pdeControlHessian`, `pdeControlCost`, `pdeControlL1Matrix`, `pdeControlLower`,
@@ -199,14 +199,13 @@ theorem existsUnique_ssn_clarke_system (c : Euc n) {Q : SqMat n} (hQ : Q.PosSemi
 /-- **Zero-residual Krylov admissibility of the reduced SQD Newton direction**: if `(dx, dy)` is
 assembled from `ssnInactiveDir` on `ssnInactiveIndices` and an exact solution of the reduced SQD
 system `ssnReducedMatrix ... *ᵥ ... = ssnReducedRHS ...`, then for `D.PosSemidef`,
-`IsExtendedBox l u`, `0 < ζ`, `0 < η₁`, and any `η₂ : ℝ`, the active-set matrix belongs to
-`ssnClarkeMatrixSet` and `(dx, dy)` satisfies the inexact Krylov tolerance of `IsSSNStep` with
-zero linear residual. -/
+`IsExtendedBox l u`, `0 < ζ`, and `0 < η`, the active-set matrix belongs to `ssnClarkeMatrixSet`
+and `(dx, dy)` satisfies the inexact Krylov tolerance of `IsSSNStep` with zero linear residual. -/
 theorem ssn_reduced_sqd_sol_zero_krylov_residual
     (c : Euc n) (Q : SqMat n) {D : SqMat n} (hD_psd : D.PosSemidef)
     {l u : Fin n → EReal} (hBox : IsExtendedBox l u)
-    (A : Mat[m, n]) (b : Euc m) (ρ β η₂ : ℝ) {ζ η₁ : ℝ}
-    (hζ : 0 < ζ) (hη₁ : 0 < η₁)
+    (A : Mat[m, n]) (b : Euc m) (ρ β : ℝ) {ζ η : ℝ}
+    (hζ : 0 < ζ) (hη : 0 < η)
     (xk : Euc n) (yk : Euc m) (zk x : Euc n) (y : Euc m)
     {dx : Euc n} {dy : Euc m}
     (hInact : (fun i : ssnInactiveIndices c Q D l u A ρ β ζ xk zk x y ↦ dx i.1) =
@@ -221,7 +220,7 @@ theorem ssn_reduced_sqd_sol_zero_krylov_residual
           pairToSumVec (ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y)‖ = 0 ∧
       ‖M.toEuclideanLin (pairToSumVec (mkPair dx dy)) +
           pairToSumVec (ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y)‖ ≤
-        min η₁ (‖ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y‖ ^ (1 + η₂)) := by
+        η * ‖ssnNaturalMap c Q D l u A b ρ β ζ xk yk zk x y‖ := by
   intro M
   have hM_mem := ssnClarkeMatrix_activeSet_mem c Q hD_psd hBox A ρ β hζ xk zk x y
   have hEq := (ssn_clarke_system_iff_reduced_sqd_system c Q D l u A b ρ β hζ
@@ -234,7 +233,7 @@ theorem ssn_reduced_sqd_sol_zero_krylov_residual
     rw [hsum_zero, norm_zero]
   refine ⟨hM_mem, hnorm_zero, ?_⟩
   rw [hnorm_zero]
-  exact le_min hη₁.le (Real.rpow_nonneg (norm_nonneg _) (1 + η₂))
+  exact mul_nonneg hη.le (norm_nonneg _)
 
 end ClarkeSQDBridge
 

@@ -18,6 +18,7 @@ public import Papers.arxiv_2201_08994.PocsAndUpgdNet
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -43,16 +44,29 @@ error (MMSE) beamforming receiver update from Section III.A of He et al. (`arXiv
   the MMSE beamforming matrix (Eq. (16)).
 - `Papers.arxiv_2201_08994.IsDecoupledConvexFeasible`: constraint set `\mathcal{C}_1`.
 - `Papers.arxiv_2201_08994.IsCoupledFeasible`: constraint set `\mathcal{C}_2`.
-- `Papers.arxiv_2201_08994.projectWsrMaxDecoupled_box_and_budget_feasible`: feasibility under
-  decoupled projection.
+- `Papers.arxiv_2201_08994.projectWsrMaxDecoupled_box_and_budget_feasible`: feasibility of the
+  five single-pass decoupled box/budget constraints.
+- `Papers.arxiv_2201_08994.projectWsrMaxDecoupled_isDecoupledConvexFeasible_iff`: sharp
+  necessary-and-sufficient condition for full `\mathcal{C}_1` feasibility.
+- `Papers.arxiv_2201_08994.counterexample_single_pass_pocs_not_feasible`: counterexample showing
+  single-pass clamp-then-sum POCS can yield negative `q_k`.
+- `Papers.arxiv_2201_08994.counterexample_sum_then_clamp_pocs_not_feasible`: counterexample showing
+  single-pass sum-then-clamp POCS can violate `∑ q_k ≤ P`.
 
 ## Source correspondence
 
 - `uRLLCUnfolding-v16-_OneColumn_.tex`: Equations (7), (8), (9), (10), and (16)
   (`arXiv:2201.08994v1`).
+
+## Formalization Notes
+
+See `README.md#formalization-notes` for the limitation of single-pass sequential POCS on the
+coupled power constraints `(10f)`–`(10g)`, illustrated by
+`counterexample_single_pass_pocs_not_feasible` and
+`counterexample_sum_then_clamp_pocs_not_feasible`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08994
 
@@ -60,7 +74,7 @@ open Finset Matrix
 open scoped ComplexOrder
 
 /-- Finite-blocklength channel dispersion `V(γ) = 1 - 1 / (1 + γ)^2` (Section III.A). -/
-noncomputable def channelDispersion (γ : ℝ) : ℝ :=
+@[expose] noncomputable def channelDispersion (γ : ℝ) : ℝ :=
   1 - 1 / (1 + γ) ^ 2
 
 lemma channelDispersion_def (γ : ℝ) :
@@ -81,20 +95,20 @@ lemma channelDispersion_lt_one {γ : ℝ} (hγ : 0 ≤ γ) : channelDispersion �
 
 /-- Finite-blocklength achievable rate `R←(γ) = ln(1 + γ) - ϑ √(V(γ))` where
 `ϑ = Q⁻¹(ε) / √n` (Section III.A). -/
-noncomputable def finiteBlocklengthRate (ϑ γ : ℝ) : ℝ :=
+@[expose] noncomputable def finiteBlocklengthRate (ϑ γ : ℝ) : ℝ :=
   Real.log (1 + γ) - ϑ * Real.sqrt (channelDispersion γ)
 
 lemma finiteBlocklengthRate_def (ϑ γ : ℝ) :
     finiteBlocklengthRate ϑ γ = Real.log (1 + γ) - ϑ * Real.sqrt (channelDispersion γ) := rfl
 
 /-- Noise-normalized channel matrix `H̄` with `k`-th row `h̄_k^H = h_k^H / σ_k`. -/
-noncomputable def normalizedChannelMatrix {K Nt : ℕ} (H : Matrix (Fin K) (Fin Nt) ℂ)
+@[expose] noncomputable def normalizedChannelMatrix {K Nt : ℕ} (H : Matrix (Fin K) (Fin Nt) ℂ)
     (σ : Fin K → ℝ) : Matrix (Fin K) (Fin Nt) ℂ :=
   Matrix.of fun k m ↦ H k m / (σ k : ℂ)
 
 /-- Uplink dual SINR `γ←_k`, where row `l` of `Hbar` is `h̄_l^H` and row `k` of `W` is `w_k^T`, so
 `h̄_l^H w_k = (Hbar * Wᵀ) l k`. -/
-noncomputable def uplinkSinr {K Nt : ℕ} (Hbar W : Matrix (Fin K) (Fin Nt) ℂ)
+@[expose] noncomputable def uplinkSinr {K Nt : ℕ} (Hbar W : Matrix (Fin K) (Fin Nt) ℂ)
     (q : Fin K → ℝ) (k : Fin K) : ℝ :=
   (q k * ‖(Hbar * Wᵀ) k k‖ ^ 2) /
     ((∑ l ∈ Finset.univ.erase k, q l * ‖(Hbar * Wᵀ) l k‖ ^ 2) + 1)
@@ -109,16 +123,16 @@ lemma uplinkSinr_nonneg {K Nt : ℕ} (Hbar W : Matrix (Fin K) (Fin Nt) ℂ)
   exact div_nonneg hnum (by linarith)
 
 /-- Weighted sum-rate objective `∑_{k ∈ K} α_k R←(γ←_k)`. -/
-noncomputable def weightedSumRate {K Nt : ℕ} (α : Fin K → ℝ) (ϑ : ℝ)
+@[expose] noncomputable def weightedSumRate {K Nt : ℕ} (α : Fin K → ℝ) (ϑ : ℝ)
     (Hbar W : Matrix (Fin K) (Fin Nt) ℂ) (q : Fin K → ℝ) : ℝ :=
   ∑ k : Fin K, α k * finiteBlocklengthRate ϑ (uplinkSinr Hbar W q k)
 
 /-- Column vector `h̄_k ∈ ℂ^{N_t}` extracted from the `k`-th row `h̄_k^H` of `Hbar`. -/
-def hbarCol {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ) (k : Fin K) : Fin Nt → ℂ :=
+@[expose] def hbarCol {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ) (k : Fin K) : Fin Nt → ℂ :=
   fun m ↦ star (Hbar k m)
 
 /-- MMSE interference-plus-noise covariance matrix `I_{N_t} + ∑_{l ∈ K} q_l h̄_l h̄_l^H`. -/
-noncomputable def mmseGramMatrix {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
+@[expose] noncomputable def mmseGramMatrix {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
     (q : Fin K → ℝ) : Matrix (Fin Nt) (Fin Nt) ℂ :=
   1 + ∑ l : Fin K, (q l : ℂ) • Matrix.vecMulVec (hbarCol Hbar l) (Hbar l)
 
@@ -160,18 +174,18 @@ theorem isUnit_mmseGramMatrix {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
   (posDef_mmseGramMatrix Hbar hq).isUnit
 
 /-- Unnormalized MMSE receiver direction `(I_{N_t} + ∑_l q_l h̄_l h̄_l^H)⁻¹ h̄_k`. -/
-noncomputable def mmseDirection {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
+@[expose] noncomputable def mmseDirection {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
     (q : Fin K → ℝ) (k : Fin K) : Fin Nt → ℂ :=
   (mmseGramMatrix Hbar q)⁻¹ *ᵥ hbarCol Hbar k
 
 /-- Normalized MMSE beamforming vector `w_k^*`. -/
-noncomputable def mmseBeamformer {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
+@[expose] noncomputable def mmseBeamformer {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
     (q : Fin K → ℝ) (k : Fin K) : Fin Nt → ℂ :=
   let d := mmseDirection Hbar q k
   ((1 / Real.sqrt (∑ m : Fin Nt, ‖d m‖ ^ 2) : ℝ) : ℂ) • d
 
 /-- Matrix `W^* = [(w_1^*)^T; ⋯; (w_K^*)^T] ∈ ℂ^{K × N_t}` of normalized MMSE beamformers. -/
-noncomputable def mmseBeamformerMatrix {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
+@[expose] noncomputable def mmseBeamformerMatrix {K Nt : ℕ} (Hbar : Matrix (Fin K) (Fin Nt) ℂ)
     (q : Fin K → ℝ) : Matrix (Fin K) (Fin Nt) ℂ :=
   Matrix.of fun k m ↦ mmseBeamformer Hbar q k m
 
@@ -319,7 +333,7 @@ theorem weightedSumRate_perm_invariant {K Nt : ℕ} (τ : Equiv.Perm (Fin K))
 
 /-- Canonical block index `(c, k) ↦ c * K + k` embedding `Fin 5 × Fin K` into `Fin (5 * K)`,
 representing `x = [q; φ; ϕ; ψ; θ] ∈ ℝ^{5K}`. -/
-def blockIdx {K : ℕ} (c : Fin 5) (k : Fin K) : Fin (5 * K) :=
+@[expose] def blockIdx {K : ℕ} (c : Fin 5) (k : Fin K) : Fin (5 * K) :=
   ⟨c.1 * K + k.1, by
     have hc : c.1 ≤ 4 := Nat.lt_succ_iff.mp c.2
     have hmul : c.1 * K ≤ 4 * K := Nat.mul_le_mul_right K hc
@@ -346,7 +360,7 @@ lemma blockIdx_injective {K : ℕ} {c₁ c₂ : Fin 5} {k₁ k₂ : Fin K}
 
 /-- Extract block `c : Fin 5` (`0 = q`, `1 = φ`, `2 = ϕ`, `3 = ψ`, `4 = θ`) from
 `x : Fin (5 * K) → ℝ`. -/
-def extractBlock {K : ℕ} (c : Fin 5) (x : Fin (5 * K) → ℝ) : Fin K → ℝ :=
+@[expose] def extractBlock {K : ℕ} (c : Fin 5) (x : Fin (5 * K) → ℝ) : Fin K → ℝ :=
   fun k ↦ x (blockIdx c k)
 
 @[simp]
@@ -359,7 +373,7 @@ lemma extractBlock_apply {K : ℕ} (c : Fin 5) (x : Fin (5 * K) → ℝ) (k : Fi
 
 /-- Decoupled convex constraint set `\mathcal{C}_1` (`ν₃ ≤ φ_k`, `ϕ_k ≤ γ̃_k`,
 `V(ν₃) ≤ ψ_k ≤ V(γ̃_k)`, `∑ q_k ≤ P`, `0 ≤ q_k`) of the reformulated WSRMax problem. -/
-def IsDecoupledConvexFeasible {K : ℕ} (ν3 : ℝ) (γTilde : Fin K → ℝ) (P : ℝ)
+@[expose] def IsDecoupledConvexFeasible {K : ℕ} (ν3 : ℝ) (γTilde : Fin K → ℝ) (P : ℝ)
     (x : Fin (5 * K) → ℝ) : Prop :=
   let q := extractBlock 0 x
   let varphi := extractBlock 1 x
@@ -374,7 +388,7 @@ def IsDecoupledConvexFeasible {K : ℕ} (ν3 : ℝ) (γTilde : Fin K → ℝ) (P
 
 /-- Coupled/non-convex constraint set `\mathcal{C}_2` (`φ_k ≤ γ←_k ≤ ϕ_k`, `V(ϕ_k) ≤ ψ_k`,
 `√ψ_k ≤ θ_k`) of the reformulated WSRMax problem. -/
-noncomputable def IsCoupledFeasible {K Nt : ℕ} (Hbar W : Matrix (Fin K) (Fin Nt) ℂ)
+@[expose] noncomputable def IsCoupledFeasible {K Nt : ℕ} (Hbar W : Matrix (Fin K) (Fin Nt) ℂ)
     (x : Fin (5 * K) → ℝ) : Prop :=
   let q := extractBlock 0 x
   let varphi := extractBlock 1 x
@@ -389,7 +403,7 @@ noncomputable def IsCoupledFeasible {K Nt : ℕ} (Hbar W : Matrix (Fin K) (Fin N
 /-- Coordinatewise box and budget POCS projection enforcing the decoupled convex constraints:
 clamps `q` to `[0, ∞)` and projects onto `∑ q_k ≤ P`, clamps `φ_k` to `[ν₃, ∞)`, clamps `ϕ_k` to
 `(-∞, γ̃_k]`, and clamps `ψ_k` to `[V(ν₃), V(γ̃_k)]`. -/
-noncomputable def projectWsrMaxDecoupled {K : ℕ} (ν3 : ℝ) (γTilde : Fin K → ℝ) (P : ℝ)
+@[expose] noncomputable def projectWsrMaxDecoupled {K : ℕ} (ν3 : ℝ) (γTilde : Fin K → ℝ) (P : ℝ)
     (x : Fin (5 * K) → ℝ) : Fin (5 * K) → ℝ :=
   let qNonneg : Fin K → ℝ := fun k ↦ max (extractBlock 0 x k) 0
   let qProj : Fin K → ℝ := pocsHalfspaceProj (fun _ ↦ 1) P qNonneg
@@ -461,5 +475,146 @@ theorem projectWsrMaxDecoupled_box_and_budget_feasible {K : ℕ} [NeZero K] {ν3
     rw [hq]
     have hfeas := pocsHalfspaceProj_feasible h1 P (fun k ↦ max (extractBlock 0 x k) 0)
     simpa [dotProduct] using hfeas
+
+/-- Sharp necessary-and-sufficient condition for single-pass POCS `projectWsrMaxDecoupled` to
+satisfy all six constraints of `IsDecoupledConvexFeasible` (in particular `0 ≤ q_k`). -/
+theorem projectWsrMaxDecoupled_isDecoupledConvexFeasible_iff {K : ℕ} [NeZero K] {ν3 : ℝ}
+    {γTilde : Fin K → ℝ} {P : ℝ}
+    (hV : ∀ k : Fin K, channelDispersion ν3 ≤ channelDispersion (γTilde k))
+    (x : Fin (5 * K) → ℝ) :
+    IsDecoupledConvexFeasible ν3 γTilde P (projectWsrMaxDecoupled ν3 γTilde P x) ↔
+      (∑ k : Fin K, max (extractBlock 0 x k) 0 ≤ P) ∨
+        (∀ k : Fin K,
+          (∑ j : Fin K, max (extractBlock 0 x j) 0 - P) / (K : ℝ) ≤
+            max (extractBlock 0 x k) 0) := by
+  have hfive := projectWsrMaxDecoupled_box_and_budget_feasible hV (P := P) x
+  dsimp only at hfive
+  have hq :
+      extractBlock 0 (projectWsrMaxDecoupled ν3 γTilde P x) =
+        pocsHalfspaceProj (fun _ ↦ 1) P (fun j ↦ max (extractBlock 0 x j) 0) := by
+    ext k
+    simp [extractBlock, projectWsrMaxDecoupled_blockIdx]
+  set q0 : Fin K → ℝ := fun j ↦ max (extractBlock 0 x j) 0
+  have hnonneg_iff :
+      (∀ k : Fin K, 0 ≤ extractBlock 0 (projectWsrMaxDecoupled ν3 γTilde P x) k) ↔
+        (∑ k : Fin K, q0 k ≤ P) ∨
+          (∀ k : Fin K, (∑ j : Fin K, q0 j - P) / (K : ℝ) ≤ q0 k) := by
+    rw [hq]
+    by_cases hS : ∑ j : Fin K, q0 j ≤ P
+    · constructor
+      · intro _
+        exact Or.inl hS
+      · intro _ k
+        simp only [pocsHalfspaceProj_sumUpper, hS, ↓reduceIte]
+        exact le_max_right _ _
+    · constructor
+      · intro hpos
+        refine Or.inr fun k ↦ ?_
+        have hk := hpos k
+        simp only [pocsHalfspaceProj_sumUpper, hS, ↓reduceIte] at hk
+        linarith [show (P - ∑ i : Fin K, q0 i) / (K : ℝ) =
+            -((∑ i : Fin K, q0 i - P) / (K : ℝ)) by ring]
+      · rintro (hbad | hcond) k
+        · exact absurd hbad hS
+        · simp only [pocsHalfspaceProj_sumUpper, hS, ↓reduceIte]
+          have hk := hcond k
+          linarith [show (P - ∑ i : Fin K, q0 i) / (K : ℝ) =
+              -((∑ i : Fin K, q0 i - P) / (K : ℝ)) by ring]
+  constructor
+  · intro hfeas
+    exact hnonneg_iff.mp hfeas.2.2.2.2.2
+  · intro hcond
+    exact ⟨hfive.1, hfive.2.1, hfive.2.2.1, hfive.2.2.2.1, hfive.2.2.2.2,
+      hnonneg_iff.mpr hcond⟩
+
+/-- Counterexample showing that single-pass POCS (`0 ≤ q_k` clamping followed by `∑ q_k ≤ P`
+half-space projection) does not in general satisfy `IsDecoupledConvexFeasible`: for `K = 2`,
+`P = 1`, and `q = (4, 0)`, the projected second coordinate is `-3 / 2 < 0`. -/
+theorem counterexample_single_pass_pocs_not_feasible :
+    let γTilde : Fin 2 → ℝ := fun _ ↦ 1
+    let x : Fin (5 * 2) → ℝ := fun i ↦ if i.1 = 0 then 4 else 0
+    ¬ IsDecoupledConvexFeasible 0 γTilde 1 (projectWsrMaxDecoupled 0 γTilde 1 x) := by
+  intro γTilde x hfeas
+  have hq1 : 0 ≤ extractBlock 0 (projectWsrMaxDecoupled 0 γTilde 1 x) 1 := hfeas.2.2.2.2.2 1
+  have hq0_eq : (fun j : Fin 2 ↦ max (x (blockIdx 0 j)) 0) = fun j ↦ if j = 0 then 4 else 0 := by
+    ext j
+    fin_cases j <;> simp [x, blockIdx]
+  have hval : extractBlock 0 (projectWsrMaxDecoupled 0 γTilde 1 x) 1 = (-3 / 2 : ℝ) := by
+    simp only [extractBlock_apply, projectWsrMaxDecoupled_blockIdx, ↓reduceIte]
+    rw [hq0_eq, pocsHalfspaceProj_sumUpper]
+    have hsum : (∑ i : Fin 2, (if i = 0 then (4 : ℝ) else 0)) = 4 := by
+      simp
+    rw [hsum]
+    norm_num
+  rw [hval] at hq1
+  norm_num at hq1
+
+/-- Counterexample showing that reversing the single-pass POCS order (`∑ q_k ≤ P` half-space
+projection followed by `0 ≤ q_k` clamping) also fails feasibility: for `K = 2`, `P = 1`, and
+`q = (4, -2)`, the clamped vector `(7 / 2, 0)` violates `∑ q_k ≤ 1`. -/
+theorem counterexample_sum_then_clamp_pocs_not_feasible :
+    let q : Fin 2 → ℝ := fun k ↦ if k = 0 then 4 else -2
+    let qProj : Fin 2 → ℝ := fun k ↦ max (pocsHalfspaceProj (fun _ ↦ 1) 1 q k) 0
+    ¬ (∑ k : Fin 2, qProj k ≤ 1) := by
+  intro q qProj hle
+  have hsum : ∑ k : Fin 2, q k = 2 := by
+    simp [q, Fin.sum_univ_two]
+    norm_num
+  have h0 : qProj 0 = (7 / 2 : ℝ) := by
+    dsimp [qProj]
+    rw [pocsHalfspaceProj_sumUpper, hsum]
+    simp [q]
+    norm_num
+  have h1 : qProj 1 = 0 := by
+    dsimp [qProj]
+    rw [pocsHalfspaceProj_sumUpper, hsum]
+    simp [q]
+    norm_num
+  have htotal : ∑ k : Fin 2, qProj k = (7 / 2 : ℝ) := by
+    rw [Fin.sum_univ_two, h0, h1]
+    norm_num
+  rw [htotal] at hle
+  norm_num at hle
+
+/-- Non-vacuity witness: `IsDecoupledConvexFeasible` and `IsCoupledFeasible` are jointly
+satisfiable and `normSq_mmseBeamformer_eq_one` is non-vacuous. -/
+private example :
+    let Hbar : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let W : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let γTilde : Fin 1 → ℝ := fun _ ↦ 1
+    let x : Fin (5 * 1) → ℝ := fun i ↦
+      if i.1 = 0 then 1
+      else if i.1 = 1 then 1
+      else if i.1 = 2 then 1
+      else if i.1 = 3 then channelDispersion 1
+      else Real.sqrt (channelDispersion 1)
+    IsDecoupledConvexFeasible 0 γTilde 1 x ∧
+      IsCoupledFeasible Hbar W x ∧
+      ∑ m : Fin 1, ‖mmseBeamformer Hbar (extractBlock 0 x) 0 m‖ ^ 2 = 1 := by
+  intro Hbar W γTilde x
+  have hx0 : x (blockIdx 0 0) = 1 := by simp [x, blockIdx]
+  have hx1 : x (blockIdx 1 0) = 1 := by simp [x, blockIdx]
+  have hx2 : x (blockIdx 2 0) = 1 := by simp [x, blockIdx]
+  have hx3 : x (blockIdx 3 0) = channelDispersion 1 := by simp [x, blockIdx]
+  have hx4 : x (blockIdx 4 0) = Real.sqrt (channelDispersion 1) := by simp [x, blockIdx]
+  have hsinr : uplinkSinr Hbar W (extractBlock 0 x) 0 = 1 := by
+    simp [uplinkSinr, hx0, Hbar, W]
+  refine ⟨?_, ?_, ?_⟩
+  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · intro k; fin_cases k; simp [hx1]
+    · intro k; fin_cases k; simp [hx2, γTilde]
+    · intro k; fin_cases k; simp [hx3, channelDispersion]; norm_num
+    · intro k; fin_cases k; simp [hx3, γTilde]
+    · simp [hx0]
+    · intro k; fin_cases k; simp [hx0]
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · intro k; fin_cases k; simp [hx1, hsinr]
+    · intro k; fin_cases k; simp [hx2, hsinr]
+    · intro k; fin_cases k; simp [hx2, hx3]
+    · intro k; fin_cases k; simp [hx3, hx4]
+  · refine normSq_mmseBeamformer_eq_one Hbar (fun k ↦ by fin_cases k; simp [hx0]) ?_
+    intro hzero
+    have h00 := congr_fun hzero 0
+    simp [Hbar] at h00
 
 end Papers.arxiv_2201_08994

@@ -1,5 +1,7 @@
 # Optimal Precoding Design for Monostatic ISAC Systems: MSE Lower Bound and DoF Completion
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, spectral MSE lower bounds, degrees-of-freedom (DoF) completion scheme, and semidefinite relaxation (SDR) rank-one optimality results of Yuanhao Cui, Fan Liu, Weijie Yuan, Junsheng Mu, Xiaojun Jing, and Derrick Wing Kwan Ng, *"Optimal Precoding Design for Monostatic ISAC Systems: MSE Lower Bound and DoF Completion"* (`arXiv:2203.06409v1`).
 
 ## Formalization Notes

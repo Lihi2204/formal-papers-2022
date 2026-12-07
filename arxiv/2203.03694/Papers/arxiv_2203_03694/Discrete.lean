@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Backes, Davor Dragičević, "Multiscale
-   linearization of nonautonomous systems", arXiv:2203.03694, https://arxiv.org/abs/2203.03694,
+   linearization of nonautonomous systems", arXiv:2203.03694v1, https://arxiv.org/abs/2203.03694,
    DOI: https://doi.org/10.1017/prm.2022.63. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,9 +20,9 @@ import Mathlib.Topology.MetricSpace.Contracting
 # Discrete-Time Multiscale Nonautonomous Linearization
 
 Formalization of the discrete-time multiscale linearization theory (Section 2; the concrete
-five-dimensional example `\label{EXM}` is formalized in `Papers.«arxiv-2203.03694».Examples`) of
-Lucas Backes and Davor Dragičević, *Multiscale linearization of nonautonomous systems*
-(`arXiv:2203.03694`).
+five-dimensional Example 2.1 (`main.tex:275–291`) is formalized in
+`Papers.arxiv_2203_03694.Examples`) of Lucas Backes and Davor Dragičević, *Multiscale linearization
+of nonautonomous systems* (`arXiv:2203.03694v1`).
 
 Given a sequence of continuous linear automorphisms $A_n : X \simeq_L X$ on a real Banach space $X$,
 a finite disjoint splitting $K = K^s \sqcup K^u \sqcup K^c$ with mutually orthogonal continuous
@@ -39,58 +39,56 @@ dichotomy recovers Palmer's discrete-time linearization theorem.
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.03694».discreteEvolEquiv_succ_left`,
-  `Papers.«arxiv-2203.03694».discreteEvolEquiv_succ_right`,
-  `Papers.«arxiv-2203.03694».discreteEvolEquiv_comp`: two-sided linear cocycle identities
+- `Papers.arxiv_2203_03694.discreteEvolEquiv_succ_left`,
+  `Papers.arxiv_2203_03694.discreteEvolEquiv_succ_right`,
+  `Papers.arxiv_2203_03694.discreteEvolEquiv_comp`: two-sided linear cocycle identities
   for `Dynamics.discreteEvolEquiv` across all `l, m, n : ℕ`.
-- `Papers.«arxiv-2203.03694».homeomorphCocycle`,
-  `Papers.«arxiv-2203.03694».homeomorphCocycle_succ_left`,
-  `Papers.«arxiv-2203.03694».homeomorphCocycle_succ_right`,
-  `Papers.«arxiv-2203.03694».homeomorphCocycle_comp`: two-sided homeomorphism cocycle
+- `Papers.arxiv_2203_03694.homeomorphCocycle`,
+  `Papers.arxiv_2203_03694.homeomorphCocycle_succ_left`,
+  `Papers.arxiv_2203_03694.homeomorphCocycle_succ_right`,
+  `Papers.arxiv_2203_03694.homeomorphCocycle_comp`: two-sided homeomorphism cocycle
   $\mathcal{F}(m, n)$ associated to a sequence of homeomorphisms $F_n : Y \to Y$.
-- `Papers.«arxiv-2203.03694».IsDiscreteMultiscale`,
-  `Papers.«arxiv-2203.03694».IsDiscreteMultiscale.isIdempotentElem`,
-  `Papers.«arxiv-2203.03694».IsDiscreteMultiscale.sup_range_eq_top`,
-  `Papers.«arxiv-2203.03694».IsDiscreteMultiscale.iSupIndep_range`: discrete multiscale
+- `Papers.arxiv_2203_03694.IsDiscreteMultiscale`,
+  `Papers.arxiv_2203_03694.IsDiscreteMultiscale.isIdempotentElem`,
+  `Papers.arxiv_2203_03694.IsDiscreteMultiscale.sup_range_eq_top`,
+  `Papers.arxiv_2203_03694.IsDiscreteMultiscale.iSupIndep_range`: discrete multiscale
   projection splitting and its derived idempotence and internal direct-sum range decomposition.
-- `Papers.«arxiv-2203.03694».HasDiscreteStandingAssumptions`: standing Green-sum
+- `Papers.arxiv_2203_03694.HasDiscreteStandingAssumptions`: standing Green-sum
   assumptions along stable and unstable scales with explicit `Summable` guards on infinite
   unstable series.
-- `Papers.«arxiv-2203.03694».discrete_multiscale_linearization`: main discrete-time
+- `Papers.arxiv_2203_03694.discrete_multiscale_linearization`: main discrete-time
   multiscale quasi-conjugacy and topological conjugacy theorem on an arbitrary real Banach space.
-- `Papers.«arxiv-2203.03694».palmer_discrete_linearization`: specialization to a
+- `Papers.arxiv_2203_03694.palmer_discrete_linearization`: specialization to a
   two-direction discrete exponential dichotomy recovering Palmer's discrete linearization theorem.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`\label{DT}`, lines 140–569;
-the concrete 5-dimensional example `\label{EXM}` in lines 275–291 is formalized in
-`Papers.«arxiv-2203.03694».Examples`):
+Corresponds to `main.tex`, Section 2 (`main.tex:140–569`;
+the concrete 5-dimensional Example 2.1 at `main.tex:275–291` is formalized in
+`Papers.arxiv_2203_03694.Examples`):
 
-- `\label{P}` (lines 141–150): `Dynamics.discreteEvolEquiv`,
-  `Papers.«arxiv-2203.03694».discreteEvolEquiv_succ_left`,
-  `Papers.«arxiv-2203.03694».discreteEvolEquiv_succ_left_apply`,
-  `Papers.«arxiv-2203.03694».discreteEvolEquiv_succ_right`,
-  `Papers.«arxiv-2203.03694».discreteEvolEquiv_succ_right_apply`,
-  `Papers.«arxiv-2203.03694».discreteEvolEquiv_comp_apply`,
-  `Papers.«arxiv-2203.03694».discreteEvolEquiv_comp`; and lines 426–433:
-  `Papers.«arxiv-2203.03694».homeomorphCocycle`,
-  `Papers.«arxiv-2203.03694».homeomorphCocycle_succ_left`,
-  `Papers.«arxiv-2203.03694».homeomorphCocycle_succ_right`,
-  `Papers.«arxiv-2203.03694».homeomorphCocycle_comp`.
-- `\label{Multi}` and `\label{split}` (lines 152–165):
-  `Papers.«arxiv-2203.03694».IsDiscreteMultiscale`,
-  `Papers.«arxiv-2203.03694».IsDiscreteMultiscale.isIdempotentElem`,
-  `Papers.«arxiv-2203.03694».IsDiscreteMultiscale.proj_idem_apply`,
-  `Papers.«arxiv-2203.03694».IsDiscreteMultiscale.sup_range_eq_top`,
-  `Papers.«arxiv-2203.03694».IsDiscreteMultiscale.iSupIndep_range`.
-- `\label{eq: multi c1}`, `\label{eq: multi c2}`, `\label{eq: multi c3}`, `\label{eq: multi c4}`
-  (lines 174–192): `Papers.«arxiv-2203.03694».HasDiscreteStandingAssumptions`.
-- `\label{theo: lienarization}` (lines 198–244 and proof in lines 295–569, including
-  `\label{eq: conjug proof}`, `\label{eq: Hn sol of Fn}`, `\label{eq: barHn sol of An}`):
-  `Papers.«arxiv-2203.03694».discrete_multiscale_linearization`.
-- `\label{remm}` (lines 256–266):
-  `Papers.«arxiv-2203.03694».palmer_discrete_linearization`.
+- Section 2.1 (`main.tex:141–150`): `Dynamics.discreteEvolEquiv`,
+  `Papers.arxiv_2203_03694.discreteEvolEquiv_succ_left`,
+  `Papers.arxiv_2203_03694.discreteEvolEquiv_succ_left_apply`,
+  `Papers.arxiv_2203_03694.discreteEvolEquiv_succ_right`,
+  `Papers.arxiv_2203_03694.discreteEvolEquiv_succ_right_apply`,
+  `Papers.arxiv_2203_03694.discreteEvolEquiv_comp_apply`,
+  `Papers.arxiv_2203_03694.discreteEvolEquiv_comp`; and `main.tex:426–433`:
+  `Papers.arxiv_2203_03694.homeomorphCocycle`,
+  `Papers.arxiv_2203_03694.homeomorphCocycle_succ_left`,
+  `Papers.arxiv_2203_03694.homeomorphCocycle_succ_right`,
+  `Papers.arxiv_2203_03694.homeomorphCocycle_comp`.
+- Section 2.2 and Eq. (3) (`main.tex:152–165`):
+  `Papers.arxiv_2203_03694.IsDiscreteMultiscale`,
+  `Papers.arxiv_2203_03694.IsDiscreteMultiscale.isIdempotentElem`,
+  `Papers.arxiv_2203_03694.IsDiscreteMultiscale.proj_idem_apply`,
+  `Papers.arxiv_2203_03694.IsDiscreteMultiscale.sup_range_eq_top`,
+  `Papers.arxiv_2203_03694.IsDiscreteMultiscale.iSupIndep_range`.
+- Eq. (4)–Eq. (7) (`main.tex:174–192`): `Papers.arxiv_2203_03694.HasDiscreteStandingAssumptions`.
+- Theorem 1 (`main.tex:198–244`, proof at `main.tex:295–569`, including Eq. (16)–Eq. (18)):
+  `Papers.arxiv_2203_03694.discrete_multiscale_linearization`.
+- Remark 2.4 (`main.tex:256–266`):
+  `Papers.arxiv_2203_03694.palmer_discrete_linearization`.
 -/
 
 public section

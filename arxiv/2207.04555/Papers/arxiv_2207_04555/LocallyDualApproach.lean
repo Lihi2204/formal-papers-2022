@@ -66,14 +66,14 @@ for the Locally Dual Fast Gradient Method and its Chebyshev-accelerated variant
 
 ## Source correspondence
 
-* `main.tex` (, lines 296–376).
+* `main.tex` (Section 6, lines 296–376).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix SimpleGraph Set
 open scoped InnerProductSpace Kronecker
@@ -94,7 +94,7 @@ noncomputable def nullDim {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ) : ℕ :=
   Module.finrank ℝ (LinearMap.ker B.toEuclideanLin)
 
 theorem nullDim_def {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ) :
-    nullDim B = Module.finrank ℝ (LinearMap.ker B.toEuclideanLin) := rfl
+    nullDim B = Module.finrank ℝ (LinearMap.ker B.toEuclideanLin) := by rfl
 
 /-- Dimension formula `d_t = d - \mathrm{rank}(B)` (`main.tex:343`). -/
 theorem nullDim_eq_sub_finrank_range {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ) :
@@ -214,12 +214,22 @@ noncomputable def liftedNullSpaceAdjCLM (m : ℕ) {p d : ℕ} (B : Matrix (Fin p
 @[simp] theorem unstackVec_liftedNullSpaceCLM (m : ℕ) {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
     (t : StackedVec m (nullDim B)) (i : Fin m) :
     unstackVec (liftedNullSpaceCLM m B t) i = nullSpaceBasisCLM B (unstackVec t i) := by
-  ext j; rfl
+  ext j; simp [liftedNullSpaceCLM]
 
 @[simp] theorem unstackVec_liftedNullSpaceAdjCLM (m : ℕ) {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
     (x : StackedVec m d) (i : Fin m) :
     unstackVec (liftedNullSpaceAdjCLM m B x) i = nullSpaceBasisAdjCLM B (unstackVec x i) := by
-  ext j; rfl
+  ext j; simp [liftedNullSpaceAdjCLM]
+
+theorem liftedNullSpaceCLM_apply (m : ℕ) {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
+    (t : StackedVec m (nullDim B)) :
+    liftedNullSpaceCLM m B t = stackVec fun i ↦ nullSpaceBasisCLM B (unstackVec t i) := by
+  ext ⟨i, j⟩; rfl
+
+theorem liftedNullSpaceAdjCLM_apply (m : ℕ) {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
+    (x : StackedVec m d) :
+    liftedNullSpaceAdjCLM m B x = stackVec fun i ↦ nullSpaceBasisAdjCLM B (unstackVec x i) := by
+  ext ⟨i, j⟩; rfl
 
 /-- `liftedNullSpaceCLM m B` is a linear isometry (`‖\mathbf{E} \mathbf{t}‖ = ‖\mathbf{t}‖`). -/
 theorem liftedNullSpaceCLM_isometry (m : ℕ) {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
@@ -293,12 +303,22 @@ noncomputable def reducedLocalObj {m p d : ℕ} (f : Fin m → EuclideanSpace �
     EuclideanSpace ℝ (Fin (nullDim B)) → ℝ :=
   Optimization.reducedObj (f i) (nullSpaceBasisCLM B)
 
+theorem reducedLocalObj_def {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
+    (B : Matrix (Fin p) (Fin d) ℝ) (i : Fin m) :
+    reducedLocalObj f B i = Optimization.reducedObj (f i) (nullSpaceBasisCLM B) := by rfl
+
 /-- Reduced local gradient `\nabla h_i(t) = E^\top \nabla f_i(E t)`. -/
 noncomputable def reducedLocalGrad {m p d : ℕ}
     (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (B : Matrix (Fin p) (Fin d) ℝ) (i : Fin m)
     (t : EuclideanSpace ℝ (Fin (nullDim B))) : EuclideanSpace ℝ (Fin (nullDim B)) :=
   nullSpaceBasisAdjCLM B (g i (nullSpaceBasisCLM B t))
+
+theorem reducedLocalGrad_def {m p d : ℕ}
+    (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (B : Matrix (Fin p) (Fin d) ℝ) (i : Fin m)
+    (t : EuclideanSpace ℝ (Fin (nullDim B))) :
+    reducedLocalGrad g B i t = nullSpaceBasisAdjCLM B (g i (nullSpaceBasisCLM B t)) := by rfl
 
 /-- Reduced global objective `H(\mathbf{t}) = F(\mathbf{E}\mathbf{t})` (`main.tex:322`). -/
 noncomputable def reducedLiftedObj {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -408,8 +428,8 @@ theorem isSymmetric_reducedHessian {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
     _ = ⟪u, nullSpaceBasisAdjCLM B (H.toEuclideanLin (nullSpaceBasisCLM B v))⟫_ℝ :=
           inner_nullSpaceBasisCLM B u (H.toEuclideanLin (nullSpaceBasisCLM B v))
 
-/-- Equivalence between reduced consensus problem `\eqref{eq:problem_t}` (`main.tex:324–327`) and
-original problem `\eqref{eq:problem_initial}`. -/
+/-- Equivalence between the reduced consensus problem (`main.tex:324–327`) and the
+original problem (Eq. (1)). -/
 theorem locallyDual_problem_equiv_initial {m p d : ℕ} (hm : 0 < m) {G : SimpleGraph (Fin m)}
     {W : Matrix (Fin m) (Fin m) ℝ} (hW : IsMixingMatrix G W) (B : Matrix (Fin p) (Fin d) ℝ)
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (t : StackedVec m (nullDim B)) :
@@ -470,6 +490,12 @@ noncomputable def locallyDualObj {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ
   Optimization.compositeDualObj (reducedLiftedObj f B)
     (commMatrix W (nullDim B)).toEuclideanLin.toContinuousLinearMap z
 
+theorem locallyDualObj_def {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
+    (B : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin m) (Fin m) ℝ)
+    (z : StackedVec m (nullDim B)) :
+    locallyDualObj f B W z = Optimization.compositeDualObj (reducedLiftedObj f B)
+      (commMatrix W (nullDim B)).toEuclideanLin.toContinuousLinearMap z := by rfl
+
 /-- Locally dual gradient `\nabla \Phi_{\mathrm{loc}}(\mathbf{z}) =
 \mathbf{W}_t \arg\max_{\mathbf{t}} \{\langle \mathbf{W}_t^\top \mathbf{z}, \mathbf{t} \rangle -
 F(\mathbf{E}\mathbf{t})\}` (`main.tex:334–337`). -/
@@ -482,12 +508,27 @@ noncomputable def locallyDualGrad {m p d : ℕ} (f : Fin m → EuclideanSpace �
     (commMatrix W (nullDim B)).toEuclideanLin.toContinuousLinearMap
     (commMatrix W (nullDim B)).toEuclideanLin.toContinuousLinearMap z
 
+theorem locallyDualGrad_def {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
+    (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (B : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin m) (Fin m) ℝ)
+    (z : StackedVec m (nullDim B)) :
+    locallyDualGrad f g B W z = Optimization.compositeDualGrad (reducedLiftedObj f B)
+      (commMatrix W (nullDim B)).toEuclideanLin.toContinuousLinearMap
+      (commMatrix W (nullDim B)).toEuclideanLin.toContinuousLinearMap z := by rfl
+
 /-- `k`-th dual iterate `\mathbf{z}^k` of Locally Dual FGM initialized at `0`. -/
 noncomputable def locallyDualIter {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (B : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin m) (Fin m) ℝ)
     (η β : ℝ) (k : ℕ) : StackedVec m (nullDim B) :=
   (Optimization.dualFGMIter η β (locallyDualGrad f g B W) 0 k).cur
+
+theorem locallyDualIter_def {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
+    (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (B : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin m) (Fin m) ℝ)
+    (η β : ℝ) (k : ℕ) :
+    locallyDualIter f g B W η β k =
+      (Optimization.dualFGMIter η β (locallyDualGrad f g B W) 0 k).cur := by rfl
 
 /-- Primal recovery `\mathbf{x}(\mathbf{z}) = \mathbf{E} \nabla H^*(\mathbf{W}_t^\top \mathbf{z})`
 at dual variable `\mathbf{z}`. -/
@@ -496,6 +537,12 @@ noncomputable def locallyDualPrimal {m p d : ℕ} (f : Fin m → EuclideanSpace 
     (z : StackedVec m (nullDim B)) : StackedVec m d :=
   liftedNullSpaceCLM m B (Optimization.dualPrimalMap (reducedLiftedObj f B)
     ((commMatrix W (nullDim B)).toEuclideanLin z))
+
+theorem locallyDualPrimal_def {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
+    (B : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin m) (Fin m) ℝ)
+    (z : StackedVec m (nullDim B)) :
+    locallyDualPrimal f B W z = liftedNullSpaceCLM m B (Optimization.dualPrimalMap
+      (reducedLiftedObj f B) ((commMatrix W (nullDim B)).toEuclideanLin z)) := by rfl
 
 private lemma isSymm_commMatrix {m : ℕ} {W : Matrix (Fin m) (Fin m) ℝ} (hW : W.IsSymm) (k : ℕ) :
     (commMatrix W k).IsSymm := by
@@ -825,6 +872,11 @@ noncomputable def chebyshevMixingMatrix {m : ℕ} (W : Matrix (Fin m) (Fin m) �
     (hW : W.IsSymm) (K : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
   Polynomial.aeval W (chebyshevFilterPoly (symmMinPosEig W hW) (symmMaxEig W hW) K)
 
+theorem chebyshevMixingMatrix_def {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ)
+    (hW : W.IsSymm) (K : ℕ) :
+    chebyshevMixingMatrix W hW K =
+      Polynomial.aeval W (chebyshevFilterPoly (symmMinPosEig W hW) (symmMaxEig W hW) K) := by rfl
+
 private lemma norm_toEuclideanLin_le_two_mul_of_same_ker {m : ℕ}
     {W PW : Matrix (Fin m) (Fin m) ℝ} (hW : W.PosSemidef) (hPW : PW.PosSemidef)
     (hker : ∀ v : EuclideanSpace ℝ (Fin m), PW.toEuclideanLin v = 0 ↔ W.toEuclideanLin v = 0)
@@ -881,8 +933,9 @@ private lemma norm_toEuclideanLin_le_two_mul_of_same_ker {m : ℕ}
     · rw [heig]; norm_num
     · have heig_pos : 0 < hHPW.eigenvalues i :=
         lt_of_le_of_ne (hHPW.posSemidef_iff_eigenvalues_nonneg.mp hPW i) (Ne.symm heig)
-      have hge : 1 / 2 ≤ hHPW.eigenvalues i :=
-        hPW_min.trans (csInf_le ⟨0, fun _ h ↦ h.1.le⟩ ⟨heig_pos, i, rfl⟩)
+      have hge : 1 / 2 ≤ hHPW.eigenvalues i := by
+        rw [symmMinPosEig_def] at hPW_min
+        exact hPW_min.trans (csInf_le ⟨0, fun _ h ↦ h.1.le⟩ ⟨heig_pos, i, rfl⟩)
       have hcoef : (1 : ℝ) ≤ 4 * hHPW.eigenvalues i ^ 2 := by nlinarith
       nlinarith [sq_nonneg ((b.repr v).ofLp i)]
   have hwMax_nn : 0 ≤ symmMaxEig W hW.isHermitian.isSymm :=

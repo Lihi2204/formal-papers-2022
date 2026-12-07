@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Béla Jónás, "Distribution of rooks on a chess-board representing a Latin
-   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v1),
+   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v2),
    https://arxiv.org/abs/2208.04113 (Ann. Univ. Sci. Budapest. Sect. Math. 65 (2022), 43-68).
    Copyright (c) 2022 Béla Jónás, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -40,7 +40,7 @@ and the rook Distribution, Deflection, and Main Theorems on `LatinSuperCube d n`
 
 Formalizes Section 4 Part 1 ("Hamming Bricks", items 4.1–4.23, lines 206–421) of Béla Jónás,
 *Distribution of rooks on a chess-board representing a Latin square partitioned by a subsystem
-(Part 1.)*, `arXiv:2208.04113v1`:
+(Part 1.)*, `arXiv:2208.04113v2`:
 - Definition 4.1, Remark 4.2, and origin permutations (lines 208–220): `Brick`, `Brick.IsVisible`,
   `Brick.isVisible_iff_sides_eq_Icc`, `Brick.origin`, `Brick.isVisible_origin`, `Brick.permute`,
   `Brick.card_rooks_inter_permuteLayers_permute`, `Brick.exists_permute_eq_origin`.

@@ -1,5 +1,7 @@
 # Formalization of *Continuity of the Roots of a Polynomial* (`arXiv:2206.13013v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 *Continuity of the roots of a polynomial* by Melvyn B. Nathanson and David A. Ross
 (`arXiv:2206.13013v3`, dated November 7, 2023 in `main.tex`; published in *Communications in

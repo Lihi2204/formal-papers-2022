@@ -1,5 +1,7 @@
 # Achieving Social Optimality for Energy Communities via Dynamic NEM Pricing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ahmed S. Alahmed and Lang Tong, *Achieving Social Optimality for Energy
 Communities via Dynamic NEM Pricing* (`arXiv:2211.09360v1`, IEEE Power & Energy Society General
 Meeting (PESGM), 2023, pp. 1–5).

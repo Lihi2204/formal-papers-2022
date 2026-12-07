@@ -39,7 +39,7 @@ dual action $S_H$. First variation and Euler--Lagrange recovery are developed in
 
 ## Source correspondence
 
-* `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 3
+* `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 3
   (`\label{sec:dual_finite_disloc}`, lines 123–208):
   - `\label{eq:FDM}` (lines 126–134): `incompatibilityResidual`, `distortionEvolutionResidual`,
     `massBalanceResidual`, `momentumBalanceResidual`, `IsNonlinearDislocationSolution`,

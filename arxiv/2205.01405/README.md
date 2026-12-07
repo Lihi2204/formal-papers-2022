@@ -1,5 +1,7 @@
 # Semigroups of Straight Left Inverse Quotients (`arXiv:2205.01405`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Victoria Gould and Georgia Schneider,
 *"Semigroups of straight left inverse quotients"*, `arXiv:2205.01405v1` (submitted `2022-05-03`,
 `main.tex`).

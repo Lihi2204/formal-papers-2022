@@ -1,7 +1,9 @@
-# Position of the Centroid of a Planar Convex Body (`arXiv:2202.01815v1`)
+# Position of the Centroid of a Planar Convex Body (`arXiv:2202.01815v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Marek Lassak, *Position of the centroid of a planar convex body*
-(`arXiv:2202.01815v1`, `arXivCentroid.tex`), proved entirely under
+(`arXiv:2202.01815v4`, `arXivCentroid.tex`), proved entirely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main Result
@@ -62,17 +64,17 @@ Steiner symmetral centroid projection) resides in `PaperLib/Geometry/Convex/Cent
 
 ## Scope
 
-- Every theorem, lemma, and sharpness statement in `arXiv:2202.01815v1` is formalized and verified
+- Every theorem, lemma, and sharpness statement in `arXiv:2202.01815v4` is formalized and verified
   under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external
   axioms or open conjectures.
-- Six intermediate algebraic or geometric proof steps in `arXiv:2202.01815v1` (Section 2, Parts 3,
+- Six intermediate algebraic or geometric proof steps in `arXiv:2202.01815v4` (Section 2, Parts 3,
   5, 7, and 8) do not hold as printed; each is documented with a compiling counterexample and
   replaced by a verified argument (see `## Formalization Notes`).
 
 ## Formalization Notes
 
 All main results of Marek Lassak, *Position of the centroid of a planar convex body*
-(`arXiv:2202.01815v1`, `arXivCentroid.tex`) hold as stated. During
+(`arXiv:2202.01815v4`, `arXivCentroid.tex`) hold as stated. During
 formalization, six intermediate algebraic or geometric claims in Section 2 (Parts 3, 5, 7, and 8)
 were found not to hold as printed; each is witnessed by a compiling counterexample in
 `Papers/arxiv-2202.01815/HeptagonAlgebra.lean` or `Papers/arxiv-2202.01815/MainTheorem.lean` and
@@ -80,7 +82,7 @@ repaired in the formal proof.
 
 ### 1. Missing factor $w$ in Eq. (4) (Section 2, Part 3)
 
-- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v1`,
+- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v4`,
   Section 2, Part 3, Eq. (4), line 221).
 - **Note**: For $w \in [w_0, 2]$, the numerator of the partial derivative
   $\bigl(\frac{\nu}{\delta}\bigr)'_z$ is printed as
@@ -95,7 +97,7 @@ repaired in the formal proof.
 
 ### 2. Wing centroid formula and direction of Eq. (8) (Section 2, Part 5)
 
-- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v1`,
+- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v4`,
   Section 2, Part 5, Eq. (8), lines 304–310).
 - **Note**: For $w \in [w_0, 2]$, Part 5 states
   $\mathrm{cen}_y(a_1 a_6 p_1) = \bigl(z_w \frac{2 - 2w}{w} + 1\bigr)/2$, deduces
@@ -122,7 +124,7 @@ repaired in the formal proof.
 
 ### 3. Linear lower bound for $z_w$ in Part 5 (Section 2, Part 5)
 
-- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v1`,
+- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v4`,
   Section 2, Part 5, lines 327–336).
 - **Note**: Part 5 asserts that the curve $z = z_w$ for $w \in [w_0, 2]$ lies above the
   line $z = -\frac{5}{7}w + \frac{15}{7}$, i.e., $-\frac{5}{7}w + \frac{15}{7} \le z_w$ on
@@ -138,7 +140,7 @@ repaired in the formal proof.
 
 ### 4. Algebraic simplification to $h(w) \ge 0$ in Part 7 (Section 2, Part 7)
 
-- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v1`,
+- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v4`,
   Section 2, Part 7, lines 394–399).
 - **Note**: For $w \in [w_0, 2]$, Part 7 asserts that substituting $z_w$ into
   $7 z_w (2 - 2w) \le 4w - 14$ simplifies to the equivalent inequality $h(w) \ge 0$, where
@@ -163,7 +165,7 @@ repaired in the formal proof.
 
 ### 5. Subset centroid inequality $\mathrm{cen}_y(A_1'') \le \mathrm{cen}_y(p_1 a_6 m_1)$ (Section 2, Part 7)
 
-- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v1`,
+- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v4`,
   Section 2, Part 7, lines 403–406).
 - **Note**: For $w \in [w_0, 2]$ and $A_1'' = A \cap p_1 a_6 m_1$, Part 7 asserts that
   $\mathrm{cen}_y(A_1'') \le \mathrm{cen}_y(p_1 a_6 m_1)$ (and symmetrically
@@ -187,7 +189,7 @@ repaired in the formal proof.
 
 ### 6. Wing centroid formula and reversed inequality in Part 8 (Section 2, Part 8)
 
-- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v1`,
+- **Compiled location**: `arXivCentroid.tex` (`arXiv:2202.01815v4`,
   Section 2, Part 8, lines 429–431).
 - **Note**: For $w \in [1, w_0]$, $P = G(w, 1)$, and right wing $W_1 = a_1 a_6 m_1$,
   Part 8 states $\mathrm{cen}_y(a_1 a_6 m_1) = \frac{4 - 2w}{3w}$ and deduces
@@ -214,7 +216,7 @@ repaired in the formal proof.
 
 - **Title**: Position of the centroid of a planar convex body
 - **Author**: Marek Lassak
-- **Source**: `arXiv:2202.01815v1` (https://arxiv.org/abs/2202.01815, submitted 2022-02-03)
+- **Source**: `arXiv:2202.01815v4` (https://arxiv.org/abs/2202.01815, submitted 2022-02-03)
 - **Copyright**: Copyright © 2022 Marek Lassak
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/ (legal code:

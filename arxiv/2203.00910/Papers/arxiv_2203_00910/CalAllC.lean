@@ -19,15 +19,17 @@ This module formalizes Algorithm 4 and Theorem 31
 (`MSS_Location_problems.tex:L1261`) of `arXiv:2203.00910v1`:
 
 * `TangentLine` and `CalAllCOutput`: representation of the affine tangent envelope
-  $g(C) = \min_{s \in \mathcal{S}} l_s(C)$ and associated optimal barycenters $\xi_s^*$.
-* `calAllCLoop` and `calAllC`: executable tangent-line refinement algorithm computing
-  $g(C) = \mathcal{Z}_C^*(\mathcal{A})$ simultaneously for all $C \ge 0$.
-* Theorem 31 (`calAllC_correct_and_oracleCalls_le`): exactness of the reconstructed curve
-  $\min_{s \in \mathcal{S}} l_s(C) = \mathcal{Z}_C^*(\mathcal{A})$ for all $C \ge 0$ using at most
+  $g(C) = \min_{s \in \mathcal{S}} l_s(C)$, explicit kink points
+  $\{(C_i, g(C_i)) \mid i \in \mathcal{S}\}$, and associated optimal barycenters $\xi_s^*$.
+* `calAllCLoop`, `computeKinks`, and `calAllC`: executable tangent-line refinement algorithm
+  computing $g(C) = \mathcal{Z}_C^*(\mathcal{A})$ and its kinks simultaneously for all $C \ge 0$.
+* Theorem 31 (`calAllC_correct_and_solverCalls_le`): exactness of the reconstructed curve
+  $\min_{s \in \mathcal{S}} l_s(C) = \mathcal{Z}_C^*(\mathcal{A})$ for all $C \ge 0$, exactness of
+  the computed kinks $(C_i, g(C_i))$ and segment-wise optimal barycenters $\xi_s^*$, using at most
   $\max\{1, n - 1\}$ solver calls ($\mathcal{O}(n \cdot h_C(n))$ time).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Metric Set Topology
 
@@ -55,23 +57,42 @@ def TangentLine.eval {X : Type*} (L : TangentLine X) (C : ℝ) : ℝ :=
 
 @[simp]
 lemma TangentLine.eval_apply {X : Type*} (L : TangentLine X) (C : ℝ) :
-    L.eval C = L.intercept + (L.slope : ℝ) * C := by
-  rfl
+    L.eval C = L.intercept + (L.slope : ℝ) * C := by rfl
 
 /-- Output of Algorithm 4: discovered slope indices $\mathcal{S}$,
-the indexed family of tangent lines and barycenters, and the number of calls made to
-$\mathtt{bar}$. -/
+the indexed family of tangent lines and barycenters, the computed kink points
+$(C_i, g(C_i))$ for $i \in \mathcal{S}$, and the number of calls made to $\mathtt{bar}$. -/
 structure CalAllCOutput (X : Type*) where
   /-- Discovered integer slopes $\mathcal{S} \subseteq \{0, \dots, n - 1\}$. -/
   slopes : Finset ℕ
   /-- Tangent line $l_s$ (with associated barycenter $\xi_s^*$) for each slope $s$. -/
   lines : ℕ → TangentLine X
+  /-- Computed kink points $(C_i, g(C_i))$ for each $i \in \mathcal{S}$
+  (Algorithm 4, lines 19–23). -/
+  kinks : ℕ → ℝ × ℝ
   /-- Total number of solver calls made to $\mathtt{bar}(\infty, \mathcal{A})$ and
   $\mathtt{bar}(C, \mathcal{A})$. -/
   solverCalls : ℕ
 
-/-- Inner `while` loop of Algorithm 4 (, lines 4–18), terminating by strict
-decrease of `openSlopes.card`. -/
+/-- Post-processing loop of Algorithm 4 (`MSS_Location_problems.tex:L1253-1257`, lines 19–23):
+computes $(C_i, g(C_i))$ as the intersection of $l_i$ and $l_j$ ($j = \min\{k \in \mathcal{S} :
+k > i\}$) for $i \in \mathcal{S} \setminus \{n - 1\}$, and sets $(C_{n-1}, g(C_{n-1})) := (0, 0)$.
+-/
+noncomputable def computeKinks {X : Type*} (n : ℕ) (S : Finset ℕ)
+    (lines : ℕ → TangentLine X) (i : ℕ) : ℝ × ℝ :=
+  if i = n - 1 then (0, 0)
+  else
+    let S_above := S.filter (fun k ↦ i < k)
+    if hSa : S_above.Nonempty then
+      let j := S_above.min' hSa
+      let Li := lines i
+      let Lj := lines j
+      let Ci := (Li.intercept - Lj.intercept) / ((j : ℝ) - (i : ℝ))
+      (Ci, Li.eval Ci)
+    else (0, 0)
+
+/-- Inner `while` loop of Algorithm 4 (`MSS_Location_problems.tex:L1238-1252`, lines 4–18),
+terminating by strict decrease of `openSlopes.card`. -/
 noncomputable def calAllCLoop (q : ℝ) (A : Finset X) (solveCutoff : ℝ → X) :
     Finset ℕ → Finset ℕ → (ℕ → TangentLine X) → ℕ → CalAllCOutput X
   | S, O, lines, calls =>
@@ -132,16 +153,16 @@ noncomputable def calAllCLoop (q : ℝ) (A : Finset X) (solveCutoff : ℝ → X)
                 exact (Finset.mem_sdiff.mp this).2 ho_ioo⟩)
           calAllCLoop q A solveCutoff S O' lines calls
       else
-        { slopes := S, lines := lines, solverCalls := calls }
+        { slopes := S, lines := lines, kinks := fun _ ↦ (0, 0), solverCalls := calls }
     else
-      { slopes := S, lines := lines, solverCalls := calls }
+      { slopes := S, lines := lines, kinks := fun _ ↦ (0, 0), solverCalls := calls }
 termination_by _ O _ _ => O.card
 decreasing_by all_goals exact hdec
 
-/-- Algorithm 4: computes the tangent-line representation of
-$g(C) = \mathcal{Z}_C^*(\mathcal{A})$ simultaneously for all $C \ge 0$, given a classical optimal
-solution `xiInf ∈ optSol q A` ($\mathtt{bar}(\infty, \mathcal{A})$) and a single-$C$ cutoff solver
-`solveCutoff` ($\mathtt{bar}(C, \mathcal{A})$). -/
+/-- Algorithm 4 (`MSS_Location_problems.tex:L1230-1259`): computes the tangent-line and kink-point
+representation of $g(C) = \mathcal{Z}_C^*(\mathcal{A})$ simultaneously for all $C \ge 0$, given a
+classical optimal solution `xiInf ∈ optSol q A` ($\mathtt{bar}(\infty, \mathcal{A})$) and a
+single-$C$ cutoff solver `solveCutoff` ($\mathtt{bar}(C, \mathcal{A})$). -/
 noncomputable def calAllC (q : ℝ) {A : Finset X} (hA : A.Nonempty) (xiInf : X)
     (solveCutoff : ℝ → X) : CalAllCOutput X :=
   let a₁ : X := hA.choose
@@ -151,10 +172,15 @@ noncomputable def calAllC (q : ℝ) {A : Finset X} (hA : A.Nonempty) (xiInf : X)
   let Ln1 : TangentLine X :=
     { intercept := 0, slope := A.card - 1, touchCutoff := 0, barycenter := a₁ }
   if _ : A.card ≤ 1 then
-    { slopes := {0}, lines := fun _ ↦ Ln1, solverCalls := 1 }
+    { slopes := {0}, lines := fun _ ↦ Ln1, kinks := fun _ ↦ (0, 0), solverCalls := 1 }
   else
     let initLines : ℕ → TangentLine X := fun s ↦ if s = 0 then L0 else Ln1
-    calAllCLoop q A solveCutoff {0, A.card - 1} (Finset.Ico 1 (A.card - 1)) initLines 1
+    let res :=
+      calAllCLoop q A solveCutoff {0, A.card - 1} (Finset.Ico 1 (A.card - 1)) initLines 1
+    { slopes := res.slopes
+      lines := res.lines
+      kinks := computeKinks A.card res.slopes res.lines
+      solverCalls := res.solverCalls }
 
 /-- Reconstructed piecewise-linear function $\min_{s \in \mathcal{S}} l_s(C)$ returned by
 Algorithm 4. -/
@@ -216,6 +242,7 @@ private structure LoopInv (q : ℝ) (A : Finset X) (S O : Finset ℕ)
   disj : Disjoint S O
   slope_eq : ∀ s ∈ S, (lines s).slope = s
   upper : ∀ s ∈ S, ∀ C : ℝ, 0 ≤ C → gOpt q A C ≤ (lines s).eval C
+  bary_upper : ∀ s ∈ S, ∀ C : ℝ, 0 ≤ C → cutoffObj q C A (lines s).barycenter ≤ (lines s).eval C
   touch_nonneg : ∀ s ∈ S, 0 ≤ (lines s).touchCutoff
   touch_eq : ∀ s ∈ S, gOpt q A (lines s).touchCutoff = (lines s).eval (lines s).touchCutoff
   touch_top : (lines (A.card - 1)).touchCutoff = 0 ∧ (lines (A.card - 1)).intercept = 0
@@ -285,13 +312,13 @@ private lemma inter_bounds_and_supergrad {q : ℝ} {A : Finset X}
   refine ⟨hCl_le, hCr_ge, heval_eq, fun ξ hξ hlt ↦ ?_⟩
   have hCint_nn : 0 ≤ Cint := htj_nn.trans hCl_le
   have hξ_val : cutoffObj q Cint A ξ = gOpt q A Cint :=
-    (mem_cutoffOptSol_iff_eq_cutoffOptVal hCint_nn q A ξ).mp hξ
+    ((mem_cutoffOptSol_iff_eq_cutoffOptVal hCint_nn q A ξ).mp hξ).trans (gOpt_apply ..).symm
   set sNew : ℕ := A.card - (activePts q Cint A ξ).card
   have hup_new : ∀ C : ℝ, 0 ≤ C →
       gOpt q A C ≤ gOpt q A Cint + (sNew : ℝ) * (C - Cint) := by
     intro C hC
     calc
-      gOpt q A C ≤ cutoffObj q C A ξ := cutoffOptVal_le_cutoffObj hC q A ξ
+      gOpt q A C ≤ cutoffObj q C A ξ := by rw [gOpt_apply]; exact cutoffOptVal_le_cutoffObj hC q A ξ
       _ ≤ cutoffObj q Cint A ξ - (sNew : ℝ) * Cint + (sNew : ℝ) * C :=
         newTangent_upper q A ξ
       _ = gOpt q A Cint + (sNew : ℝ) * (C - Cint) := by rw [hξ_val]; ring
@@ -317,11 +344,57 @@ private lemma inter_bounds_and_supergrad {q : ℝ} {A : Finset X}
     linarith [htj, heval_eq]
   exact ⟨hs_gt_i, hs_lt_j⟩
 
+private lemma adj_inter_exact {q : ℝ} {A : Finset X} (hA : A.Nonempty)
+    (solveCutoff : ℝ → X) (hsolve : ∀ C : ℝ, 0 < C → solveCutoff C ∈ cutoffOptSol q C A)
+    {S : Finset ℕ} {lines : ℕ → TangentLine X} (hinv : LoopInv q A S ∅ lines)
+    {i j : ℕ} (hi_S : i ∈ S) (hj_S : j ∈ S) (hij : i < j)
+    (hadj : ∀ k ∈ S, ¬ (i < k ∧ k < j)) :
+    let Ci : ℝ := ((lines i).intercept - (lines j).intercept) / ((j : ℝ) - (i : ℝ))
+    (lines j).touchCutoff ≤ Ci ∧ Ci ≤ (lines i).touchCutoff ∧ 0 ≤ Ci ∧
+      (lines i).eval Ci = (lines j).eval Ci ∧ gOpt q A Ci = (lines i).eval Ci := by
+  have _ : Nonempty X := ⟨hA.choose⟩
+  obtain ⟨hCl_le, hCi_le, heval_c, hsup⟩ :=
+    inter_bounds_and_supergrad hij (hinv.slope_eq i hi_S) (hinv.slope_eq j hj_S)
+      (hinv.upper i hi_S) (hinv.upper j hj_S)
+      (hinv.touch_nonneg i hi_S) (hinv.touch_nonneg j hj_S)
+      (hinv.touch_eq i hi_S) (hinv.touch_eq j hj_S)
+  set Ci : ℝ := ((lines i).intercept - (lines j).intercept) / ((j : ℝ) - (i : ℝ))
+  have hCi_nn : 0 ≤ Ci := (hinv.touch_nonneg j hj_S).trans hCl_le
+  refine ⟨hCl_le, hCi_le, hCi_nn, heval_c, ?_⟩
+  rcases hinv.adj_closed i hi_S j hj_S hij hadj with hsub_emp | ⟨_, Cint, hCint_nn, hev, hg_eq⟩
+  · have hj_eq : j = i + 1 := by
+      by_contra hne_succ
+      have hmem : i + 1 ∈ Finset.Ioo i j := Finset.mem_Ioo.mpr ⟨by omega, by omega⟩
+      exact Finset.notMem_empty _ (hsub_emp hmem)
+    by_contra hne_g
+    have hlt_g : gOpt q A Ci < (lines i).eval Ci :=
+      lt_of_le_of_ne (hinv.upper i hi_S Ci hCi_nn) hne_g
+    rcases eq_or_lt_of_le hCi_nn with hCi0 | hCi_pos
+    · have ht0 : (lines j).touchCutoff = 0 :=
+        le_antisymm (hCl_le.trans hCi0.symm.le) (hinv.touch_nonneg j hj_S)
+      have hg0 : gOpt q A 0 = (lines j).eval 0 := by
+        have := hinv.touch_eq j hj_S; rwa [ht0] at this
+      rw [← hCi0] at hlt_g heval_c
+      linarith
+    · obtain ⟨h1, h2⟩ := hsup (solveCutoff Ci) (hsolve Ci hCi_pos) hlt_g
+      omega
+  · have hdiff_pos : (0 : ℝ) < (j : ℝ) - (i : ℝ) := by
+      have : (i : ℝ) < (j : ℝ) := by exact_mod_cast hij
+      linarith
+    have hCi_eq : Cint = Ci := by
+      simp only [TangentLine.eval_apply, hinv.slope_eq i hi_S, hinv.slope_eq j hj_S] at hev
+      have hmul : ((j : ℝ) - (i : ℝ)) * Cint = (lines i).intercept - (lines j).intercept := by
+        linarith
+      dsimp [Ci]
+      exact (eq_div_iff hdiff_pos.ne').mpr (by linarith)
+    rwa [← hCi_eq]
+
 private lemma gOpt_eq_evalG_of_empty_open {q : ℝ} {A : Finset X} (hA : A.Nonempty)
     (solveCutoff : ℝ → X) (hsolve : ∀ C : ℝ, 0 < C → solveCutoff C ∈ cutoffOptSol q C A)
     {S : Finset ℕ} {lines : ℕ → TangentLine X}
     (hinv : LoopInv q A S ∅ lines) {C : ℝ} (hC : 0 ≤ C) :
-    let out : CalAllCOutput X := { slopes := S, lines := lines, solverCalls := 0 }
+    let out : CalAllCOutput X :=
+      { slopes := S, lines := lines, kinks := fun _ ↦ (0, 0), solverCalls := 0 }
     gOpt q A C = out.evalG C := by
   have _ : Nonempty X := ⟨hA.choose⟩
   intro out
@@ -392,35 +465,9 @@ private lemma gOpt_eq_evalG_of_empty_open {q : ℝ} {A : Finset X} (hA : A.Nonem
         have hadj : ∀ k ∈ S, ¬ (i < k ∧ k < j) := by
           intro k hk ⟨hik, hkj⟩
           exact not_le_of_gt hkj (Finset.min'_le S_above k (Finset.mem_filter.mpr ⟨hk, hik⟩))
-        obtain ⟨Cint, hCint_nn, heval_ij, hg_Cint⟩ :
-            ∃ Cint : ℝ, 0 ≤ Cint ∧ (lines i).eval Cint = (lines j).eval Cint ∧
-              gOpt q A Cint = (lines i).eval Cint := by
-          rcases hinv.adj_closed i hi_S j hj_S hij hadj with hsub_emp | ⟨_, hex⟩
-          · have hj_eq : j = i + 1 := by
-              by_contra hne_succ
-              have hmem : i + 1 ∈ Finset.Ioo i j := Finset.mem_Ioo.mpr ⟨by omega, by omega⟩
-              exact Finset.notMem_empty _ (hsub_emp hmem)
-            obtain ⟨hCl_le, _, heval_c, hsup⟩ :=
-              inter_bounds_and_supergrad hij (hinv.slope_eq i hi_S) (hinv.slope_eq j hj_S)
-                (hinv.upper i hi_S) (hinv.upper j hj_S)
-                (hinv.touch_nonneg i hi_S) (hinv.touch_nonneg j hj_S)
-                (hinv.touch_eq i hi_S) (hinv.touch_eq j hj_S)
-            set Ci := ((lines i).intercept - (lines j).intercept) / ((j : ℝ) - (i : ℝ))
-            have hCi_nn : 0 ≤ Ci := (hinv.touch_nonneg j hj_S).trans hCl_le
-            refine ⟨Ci, hCi_nn, heval_c, ?_⟩
-            by_contra hne_g
-            have hlt_g : gOpt q A Ci < (lines i).eval Ci :=
-              lt_of_le_of_ne (hinv.upper i hi_S Ci hCi_nn) hne_g
-            rcases eq_or_lt_of_le hCi_nn with hCi0 | hCi_pos
-            · have ht0 : (lines j).touchCutoff = 0 :=
-                le_antisymm (hCl_le.trans hCi0.symm.le) (hinv.touch_nonneg j hj_S)
-              have hg0 : gOpt q A 0 = (lines j).eval 0 := by
-                have := hinv.touch_eq j hj_S; rwa [ht0] at this
-              rw [← hCi0] at hlt_g heval_c
-              linarith
-            · obtain ⟨h1, h2⟩ := hsup (solveCutoff Ci) (hsolve Ci hCi_pos) hlt_g
-              omega
-          · exact hex
+        obtain ⟨_, _, hCint_nn, heval_ij, hg_Cint⟩ :=
+          adj_inter_exact hA solveCutoff hsolve hinv hi_S hj_S hij hadj
+        set Cint := ((lines i).intercept - (lines j).intercept) / ((j : ℝ) - (i : ℝ))
         have hCint_lt_C : Cint < C := by
           by_contra hge
           push Not at hge
@@ -429,22 +476,23 @@ private lemma gOpt_eq_evalG_of_empty_open {q : ℝ} {A : Finset X} (hA : A.Nonem
           exact not_le_of_gt hij (Finset.le_max' S_right j hj_Sr)
         exact hconc_seg hCint_nn hCint_lt_C.le hg_Cint
 
-private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
+private lemma calAllCLoop_loopInv {q : ℝ} {A : Finset X} (hA : A.Nonempty)
     (solveCutoff : ℝ → X) (hsolve : ∀ C : ℝ, 0 < C → solveCutoff C ∈ cutoffOptSol q C A) :
     ∀ (O : Finset ℕ) (S : Finset ℕ) (lines : ℕ → TangentLine X) (calls : ℕ),
       LoopInv q A S O lines →
-      ∀ C : ℝ, 0 ≤ C → (calAllCLoop q A solveCutoff S O lines calls).evalG C = gOpt q A C := by
+      LoopInv q A (calAllCLoop q A solveCutoff S O lines calls).slopes ∅
+        (calAllCLoop q A solveCutoff S O lines calls).lines := by
   have _ : Nonempty X := ⟨hA.choose⟩
   intro O
   induction O using Finset.strongInduction with
   | H O ih =>
-    intro S lines calls hinv C hC
+    intro S lines calls hinv
     rw [calAllCLoop]
     split_ifs with hO
     swap
     · have hO_emp : O = ∅ := Finset.not_nonempty_iff_eq_empty.mp hO
       subst hO_emp
-      exact (gOpt_eq_evalG_of_empty_open hA solveCutoff hsolve hinv hC).symm
+      exact hinv
     dsimp only
     split_ifs with hpair hCpos hz_eq hs_mem
     · set o := O.min' hO
@@ -466,9 +514,9 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
           (hinv.touch_eq i hi_f.1) (hinv.touch_eq j hj_f.1)
       set Cint := ((lines i).intercept - (lines j).intercept) / ((j : ℝ) - (i : ℝ))
       have hg_Cint : gOpt q A Cint = (lines i).eval Cint := by
-        rw [← hz_eq]
+        rw [← hz_eq, gOpt_apply]
         exact ((mem_cutoffOptSol_iff_eq_cutoffOptVal hCpos.le q A _).mp (hsolve Cint hCpos)).symm
-      refine ih (O \ Finset.Ioo i j) hssub S lines (calls + 1) ?_ C hC
+      refine ih (O \ Finset.Ioo i j) hssub S lines (calls + 1) ?_
       refine
         { mem_zero := hinv.mem_zero
           mem_top := hinv.mem_top
@@ -477,6 +525,7 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
           disj := hinv.disj.mono_right Finset.sdiff_subset
           slope_eq := hinv.slope_eq
           upper := hinv.upper
+          bary_upper := hinv.bary_upper
           touch_nonneg := hinv.touch_nonneg
           touch_eq := hinv.touch_eq
           touch_top := hinv.touch_top
@@ -530,7 +579,8 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
       have hsNew_not_S : sNew ∉ S := Finset.disjoint_right.mp hinv.disj hs_mem
       have hξC_opt : ξC ∈ cutoffOptSol q Cint A := hsolve Cint hCpos
       have hzC_eq : cutoffObj q Cint A ξC = gOpt q A Cint :=
-        (mem_cutoffOptSol_iff_eq_cutoffOptVal hCpos.le q A ξC).mp hξC_opt
+        ((mem_cutoffOptSol_iff_eq_cutoffOptVal hCpos.le q A ξC).mp hξC_opt).trans
+          (gOpt_apply ..).symm
       obtain ⟨_, _, _, hsup⟩ :=
         inter_bounds_and_supergrad hij (hinv.slope_eq i hi_f.1) (hinv.slope_eq j hj_f.1)
           (hinv.upper i hi_f.1) (hinv.upper j hj_f.1)
@@ -556,7 +606,7 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
         · exact hsub
         · exfalso
           exact Finset.disjoint_left.mp hd (Finset.mem_Ioo.mpr ⟨hi_f.2, hj_f.2⟩) ho_O
-      refine ih (O.erase sNew) hssub (insert sNew S) lines' (calls + 1) ?_ C hC
+      refine ih (O.erase sNew) hssub (insert sNew S) lines' (calls + 1) ?_
       refine
         { mem_zero := Finset.mem_insert_of_mem hinv.mem_zero
           mem_top := Finset.mem_insert_of_mem hinv.mem_top
@@ -576,9 +626,16 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
           upper := fun s hs C' hC' ↦ by
             rcases Finset.mem_insert.mp hs with rfl | hs'
             · simp only [lines', ↓reduceIte, Lnew, TangentLine.eval_apply]
-              exact (cutoffOptVal_le_cutoffObj hC' q A ξC).trans (newTangent_upper q A ξC)
+              exact ((gOpt_apply q A C').symm ▸ cutoffOptVal_le_cutoffObj hC' q A ξC).trans
+                (newTangent_upper q A ξC)
             · have hne : s ≠ sNew := fun h ↦ hsNew_not_S (h ▸ hs')
               simpa [lines', hne] using hinv.upper s hs' C' hC'
+          bary_upper := fun s hs C' hC' ↦ by
+            rcases Finset.mem_insert.mp hs with rfl | hs'
+            · simp only [lines', ↓reduceIte, Lnew, TangentLine.eval_apply]
+              exact newTangent_upper q A ξC
+            · have hne : s ≠ sNew := fun h ↦ hsNew_not_S (h ▸ hs')
+              simpa [lines', hne] using hinv.bary_upper s hs' C' hC'
           touch_nonneg := fun s hs ↦ by
             rcases Finset.mem_insert.mp hs with rfl | hs'
             · simp [lines', Lnew, hCpos.le]
@@ -649,7 +706,8 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
       set ξC := solveCutoff Cint
       have hξC_opt : ξC ∈ cutoffOptSol q Cint A := hsolve Cint hCpos
       have hzC_eq : cutoffObj q Cint A ξC = gOpt q A Cint :=
-        (mem_cutoffOptSol_iff_eq_cutoffOptVal hCpos.le q A ξC).mp hξC_opt
+        ((mem_cutoffOptSol_iff_eq_cutoffOptVal hCpos.le q A ξC).mp hξC_opt).trans
+          (gOpt_apply ..).symm
       obtain ⟨_, _, _, hsup⟩ :=
         inter_bounds_and_supergrad hij (hinv.slope_eq i hi_f.1) (hinv.slope_eq j hj_f.1)
           (hinv.upper i hi_f.1) (hinv.upper j hj_f.1)
@@ -693,7 +751,7 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
         have ht := hinv.touch_eq j hj_f.1
         rw [htj0] at ht
         rw [ht, ← hCint0, heval_ij]
-      refine ih (O \ Finset.Ioo i j) hssub S lines calls ?_ C hC
+      refine ih (O \ Finset.Ioo i j) hssub S lines calls ?_
       refine
         { mem_zero := hinv.mem_zero
           mem_top := hinv.mem_top
@@ -702,6 +760,7 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
           disj := hinv.disj.mono_right Finset.sdiff_subset
           slope_eq := hinv.slope_eq
           upper := hinv.upper
+          bary_upper := hinv.bary_upper
           touch_nonneg := hinv.touch_nonneg
           touch_eq := hinv.touch_eq
           touch_top := hinv.touch_top
@@ -740,6 +799,128 @@ private lemma calAllCLoop_correct {q : ℝ} {A : Finset X} (hA : A.Nonempty)
       exact hpair ⟨⟨0, Finset.mem_filter.mpr ⟨hinv.mem_zero, by omega⟩⟩,
         ⟨A.card - 1, Finset.mem_filter.mpr ⟨hinv.mem_top, by omega⟩⟩⟩
 
+private lemma calAllC_init_loopInv {q : ℝ} (hq : 0 < q) {A : Finset X} (hA : A.Nonempty)
+    (hcard1 : ¬ A.card ≤ 1) {xiInf : X} (hxiInf : xiInf ∈ optSol q A) :
+    let a₁ : X := hA.choose
+    let z0 : ℝ := barycenterObj q A xiInf
+    let L0 : TangentLine X :=
+      { intercept := z0, slope := 0, touchCutoff := z0, barycenter := xiInf }
+    let Ln1 : TangentLine X :=
+      { intercept := 0, slope := A.card - 1, touchCutoff := 0, barycenter := a₁ }
+    let initLines : ℕ → TangentLine X := fun s ↦ if s = 0 then L0 else Ln1
+    LoopInv q A {0, A.card - 1} (Finset.Ico 1 (A.card - 1)) initLines := by
+  have _ : Nonempty X := ⟨hA.choose⟩
+  intro a₁ z0 L0 Ln1 initLines
+  have ha₁A : a₁ ∈ A := hA.choose_spec
+  have hz0_nn : 0 ≤ z0 := barycenterObj_nonneg q A xiInf
+  have hz0_eq : z0 = optVal q A := (mem_optSol_iff_eq_optVal q A xiInf).mp hxiInf
+  have htop_ne0 : A.card - 1 ≠ 0 := by omega
+  have hg0_val : gOpt q A 0 = 0 :=
+    le_antisymm
+      (by
+        rw [gOpt_apply]
+        exact (cutoffOptVal_le_cutoffObj le_rfl q A a₁).trans
+          (by simpa using cutoffObj_le_card_mul q 0 A a₁))
+      (by
+        rw [gOpt_apply, cutoffOptVal_def]
+        exact le_ciInf fun x ↦ cutoffObj_nonneg le_rfl q A x)
+  have hconst_ge : ∀ C' : ℝ, z0 ≤ C' → gOpt q A C' = z0 := by
+    intro C' hC'
+    have hC'_nn : 0 ≤ C' := hz0_nn.trans hC'
+    rw [gOpt_apply]
+    refine le_antisymm ((cutoffOptVal_le_optVal hC'_nn q A).trans_eq hz0_eq.symm) ?_
+    rw [cutoffOptVal_def]
+    refine le_ciInf fun x ↦ ?_
+    by_cases hall : ∀ a ∈ A, dist x a ^ q ≤ C'
+    · have heq : cutoffObj q C' A x = barycenterObj q A x := by
+        rw [cutoffObj_def, barycenterObj_def]
+        exact Finset.sum_congr rfl fun a ha ↦ min_eq_left (hall a ha)
+      rw [heq, hz0_eq]
+      exact optVal_le_barycenterObj q A x
+    · push Not at hall
+      obtain ⟨a₀, ha₀A, hgt⟩ := hall
+      have hterm : C' ≤ min (dist x a₀ ^ q) C' := le_min hgt.le le_rfl
+      have hsum : min (dist x a₀ ^ q) C' ≤ cutoffObj q C' A x := by
+        rw [cutoffObj_def]
+        exact Finset.single_le_sum (f := fun b ↦ min (dist x b ^ q) C')
+          (fun b _ ↦ le_min (Real.rpow_nonneg dist_nonneg q) hC'_nn) ha₀A
+      linarith
+  refine
+    { mem_zero := by simp
+      mem_top := by simp
+      sub_range := fun s hs ↦ by
+        rcases Finset.mem_insert.mp hs with rfl | hs'
+        · omega
+        · rw [Finset.mem_singleton.mp hs']
+      open_sub := Finset.Subset.rfl
+      disj := by
+        rw [Finset.disjoint_left]
+        intro s hs hm
+        rw [Finset.mem_Ico] at hm
+        rcases Finset.mem_insert.mp hs with rfl | hs'
+        · omega
+        · have := Finset.mem_singleton.mp hs'; omega
+      slope_eq := fun s hs ↦ by
+        rcases Finset.mem_insert.mp hs with rfl | hs'
+        · simp [initLines, L0]
+        · rw [Finset.mem_singleton.mp hs']
+          simp [initLines, htop_ne0, Ln1]
+      upper := fun s hs C' hC' ↦ by
+        rcases Finset.mem_insert.mp hs with rfl | hs'
+        · simp only [initLines, ↓reduceIte, L0, TangentLine.eval_apply, CharP.cast_eq_zero,
+            zero_mul, add_zero]
+          rw [gOpt_apply]
+          exact (cutoffOptVal_le_optVal hC' q A).trans_eq hz0_eq.symm
+        · rw [Finset.mem_singleton.mp hs']
+          simp only [initLines, htop_ne0, ↓reduceIte, Ln1, TangentLine.eval_apply, zero_add]
+          rw [Nat.cast_sub hA.card_pos, Nat.cast_one, gOpt_apply]
+          exact cutoffOptVal_le_pred_card_mul hq hC' hA
+      bary_upper := fun s hs C' hC' ↦ by
+        rcases Finset.mem_insert.mp hs with rfl | hs'
+        · simp only [initLines, ↓reduceIte, L0, TangentLine.eval_apply, CharP.cast_eq_zero,
+            zero_mul, add_zero]
+          exact cutoffObj_le_barycenterObj q C' A xiInf
+        · rw [Finset.mem_singleton.mp hs']
+          simp only [initLines, htop_ne0, ↓reduceIte, Ln1, TangentLine.eval_apply, zero_add]
+          rw [Nat.cast_sub hA.card_pos, Nat.cast_one]
+          exact cutoffObj_mem_le_pred_card_mul hq hC' ha₁A
+      touch_nonneg := fun s hs ↦ by
+        rcases Finset.mem_insert.mp hs with rfl | hs'
+        · simp [initLines, L0, hz0_nn]
+        · rw [Finset.mem_singleton.mp hs']
+          simp [initLines, htop_ne0, Ln1]
+      touch_eq := fun s hs ↦ by
+        rcases Finset.mem_insert.mp hs with rfl | hs'
+        · simp only [initLines, ↓reduceIte, L0, TangentLine.eval_apply, CharP.cast_eq_zero,
+            zero_mul, add_zero]
+          exact hconst_ge z0 le_rfl
+        · rw [Finset.mem_singleton.mp hs']
+          simp only [initLines, htop_ne0, ↓reduceIte, Ln1, TangentLine.eval_apply, mul_zero,
+            add_zero]
+          exact hg0_val
+      touch_top := by simp [initLines, htop_ne0, Ln1]
+      const_zero := fun C' hC' ↦ by
+        simp only [initLines, ↓reduceIte, L0, TangentLine.eval_apply, CharP.cast_eq_zero,
+          zero_mul, add_zero] at hC' ⊢
+        exact hconst_ge C' hC'
+      adj_closed := fun i hi j hj hij _ ↦ ?_ }
+  have hi0 : i = 0 := by
+    rcases Finset.mem_insert.mp hi with rfl | hi'
+    · rfl
+    · have hi_eq := Finset.mem_singleton.mp hi'
+      rcases Finset.mem_insert.mp hj with rfl | hj'
+      · omega
+      · have hj_eq := Finset.mem_singleton.mp hj'
+        omega
+  have hj_top : j = A.card - 1 := by
+    rcases Finset.mem_insert.mp hj with rfl | hj'
+    · omega
+    · exact Finset.mem_singleton.mp hj'
+  subst hi0 hj_top
+  left
+  intro x hx
+  rw [Finset.mem_Ioo] at hx
+  exact Finset.mem_Ico.mpr ⟨by omega, hx.2⟩
 
 /-- Theorem 31 (`MSS_Location_problems.tex:L1261`): given an optimal solution `xiInf` of
 $\mathrm{Bar}(\mathcal{A})$ and a single-$C$ cutoff solver `solveCutoff`, Algorithm 4 (`calAllC`)
@@ -759,16 +940,16 @@ theorem calAllC_correct_and_solverCalls_le {q : ℝ} (hq : 0 < q) {A : Finset X}
     simp only [CalAllCOutput.evalG, Finset.singleton_nonempty, ↓reduceDIte, Finset.inf'_singleton,
       TangentLine.eval_apply, hcard_eq1, Nat.sub_self, CharP.cast_eq_zero, zero_mul, zero_add]
     symm
-    refine le_antisymm ?_ (le_ciInf fun x ↦ cutoffObj_nonneg hC q A x)
+    refine le_antisymm ?_
+      (by rw [gOpt_apply, cutoffOptVal_def]; exact le_ciInf fun x ↦ cutoffObj_nonneg hC q A x)
     calc
-      gOpt q A C ≤ cutoffObj q C A a₀ := cutoffOptVal_le_cutoffObj hC q A a₀
-      _ = 0 := by simp [ha₀_eq, Real.zero_rpow hq.ne', hC]
+      gOpt q A C ≤ cutoffObj q C A a₀ := by
+        rw [gOpt_apply]; exact cutoffOptVal_le_cutoffObj hC q A a₀
+      _ = 0 := by simp [cutoffObj_def, ha₀_eq, Real.zero_rpow hq.ne', hC]
   · push Not at hcard1
     dsimp only
     set a₁ : X := hA.choose
     set z0 : ℝ := barycenterObj q A xiInf
-    have hz0_nn : 0 ≤ z0 := barycenterObj_nonneg q A xiInf
-    have hz0_eq : z0 = optVal q A := (mem_optSol_iff_eq_optVal q A xiInf).mp hxiInf
     set L0 : TangentLine X :=
       { intercept := z0, slope := 0, touchCutoff := z0, barycenter := xiInf }
     set Ln1 : TangentLine X :=
@@ -778,98 +959,260 @@ theorem calAllC_correct_and_solverCalls_le {q : ℝ} (hq : 0 < q) {A : Finset X}
       calAllCLoop_calls_add_le q A solveCutoff (Finset.Ico 1 (A.card - 1)) {0, A.card - 1}
         initLines 1
     rw [Nat.card_Ico] at hcalls
+    have hinit := calAllC_init_loopInv hq hA (not_le.mpr hcard1) hxiInf
+    have hloop := calAllCLoop_loopInv hA solveCutoff hsolve _ _ _ 1 hinit
     refine ⟨by omega, fun C hC ↦ ?_⟩
-    refine calAllCLoop_correct hA solveCutoff hsolve _ _ _ 1 ?_ C hC
-    have htop_ne0 : A.card - 1 ≠ 0 := by omega
-    have hg0_val : gOpt q A 0 = 0 :=
+    exact (gOpt_eq_evalG_of_empty_open hA solveCutoff hsolve hloop hC).symm
+
+/-- Exactness of Algorithm 4's explicit kink-point list and segment-wise optimal barycenters
+(`MSS_Location_problems.tex:L1211-1259`, Algorithm 4 lines 19–24 and Theorem 31):
+* Every computed kink $(C_i, y_i) = \text{`out.kinks i`}$ ($i \in \text{`out.slopes`}$) satisfies
+  $0 \le C_i$ and $y_i = g(C_i)$, with `(out.kinks (n - 1)) = (0, 0)`.
+* On $[C_0, \infty)$, $g(C) = l_0(C)$ and `(out.lines 0).barycenter ∈ cutoffOptSol q C A`.
+* For every adjacent pair $i < j$ in `out.slopes`, $C_j \le C_i$, and for every
+  $C \in [C_j, C_i]$, $g(C) = l_j(C)$ and `(out.lines j).barycenter ∈ cutoffOptSol q C A`. -/
+theorem calAllC_kinks_and_segments_correct {q : ℝ} (hq : 0 < q) {A : Finset X} (hA : A.Nonempty)
+    {xiInf : X} (hxiInf : xiInf ∈ optSol q A) (solveCutoff : ℝ → X)
+    (hsolve : ∀ C : ℝ, 0 < C → solveCutoff C ∈ cutoffOptSol q C A) :
+    let out := calAllC q hA xiInf solveCutoff
+    0 ∈ out.slopes ∧
+      A.card - 1 ∈ out.slopes ∧
+      out.kinks (A.card - 1) = (0, 0) ∧
+      (∀ i ∈ out.slopes,
+        0 ≤ (out.kinks i).1 ∧ (out.kinks i).2 = gOpt q A (out.kinks i).1) ∧
+      (∀ C : ℝ, (out.kinks 0).1 ≤ C →
+        gOpt q A C = (out.lines 0).eval C ∧
+          (out.lines 0).barycenter ∈ cutoffOptSol q C A) ∧
+      (∀ i ∈ out.slopes, ∀ j ∈ out.slopes, i < j → (∀ k ∈ out.slopes, ¬ (i < k ∧ k < j)) →
+        (out.kinks j).1 ≤ (out.kinks i).1 ∧
+          ∀ C ∈ Icc (out.kinks j).1 (out.kinks i).1,
+            gOpt q A C = (out.lines j).eval C ∧
+              (out.lines j).barycenter ∈ cutoffOptSol q C A) := by
+  have _ : Nonempty X := ⟨hA.choose⟩
+  intro out
+  by_cases hcard1 : A.card ≤ 1
+  · have hcard_eq1 : A.card = 1 := le_antisymm hcard1 (Nat.succ_le_of_lt hA.card_pos)
+    obtain ⟨a₀, ha₀_eq⟩ := Finset.card_eq_one.mp hcard_eq1
+    have hout_eq : out =
+        { slopes := {0}
+          lines := fun _ ↦
+            { intercept := 0, slope := A.card - 1, touchCutoff := 0, barycenter := hA.choose }
+          kinks := fun _ ↦ (0, 0)
+          solverCalls := 1 } := by
+      simp [out, calAllC, hcard1]
+    have hg_zero : ∀ C : ℝ, 0 ≤ C → gOpt q A C = 0 := fun C hC ↦
       le_antisymm
-        ((cutoffOptVal_le_cutoffObj le_rfl q A a₁).trans
-          (by simpa using cutoffObj_le_card_mul q 0 A a₁))
-        (le_ciInf fun x ↦ cutoffObj_nonneg le_rfl q A x)
-    have hconst_ge : ∀ C' : ℝ, z0 ≤ C' → gOpt q A C' = z0 := by
-      intro C' hC'
-      have hC'_nn : 0 ≤ C' := hz0_nn.trans hC'
-      refine le_antisymm ((cutoffOptVal_le_optVal hC'_nn q A).trans_eq hz0_eq.symm) ?_
-      refine le_ciInf fun x ↦ ?_
-      by_cases hall : ∀ a ∈ A, dist x a ^ q ≤ C'
-      · have heq : cutoffObj q C' A x = barycenterObj q A x :=
-          Finset.sum_congr rfl fun a ha ↦ min_eq_left (hall a ha)
-        rw [heq, hz0_eq]
-        exact optVal_le_barycenterObj q A x
-      · push Not at hall
-        obtain ⟨a₀, ha₀A, hgt⟩ := hall
-        have hterm : C' ≤ min (dist x a₀ ^ q) C' := le_min hgt.le le_rfl
-        have hsum : min (dist x a₀ ^ q) C' ≤ cutoffObj q C' A x := by
-          rw [cutoffObj_def]
-          exact Finset.single_le_sum (f := fun b ↦ min (dist x b ^ q) C')
-            (fun b _ ↦ le_min (Real.rpow_nonneg dist_nonneg q) hC'_nn) ha₀A
-        linarith
-    refine
-      { mem_zero := by simp
-        mem_top := by simp
-        sub_range := fun s hs ↦ by
-          rcases Finset.mem_insert.mp hs with rfl | hs'
-          · omega
-          · rw [Finset.mem_singleton.mp hs']
-        open_sub := Finset.Subset.rfl
-        disj := by
-          rw [Finset.disjoint_left]
-          intro s hs hm
-          rw [Finset.mem_Ico] at hm
-          rcases Finset.mem_insert.mp hs with rfl | hs'
-          · omega
-          · have := Finset.mem_singleton.mp hs'; omega
-        slope_eq := fun s hs ↦ by
-          rcases Finset.mem_insert.mp hs with rfl | hs'
-          · simp [initLines, L0]
-          · rw [Finset.mem_singleton.mp hs']
-            simp [initLines, htop_ne0, Ln1]
-        upper := fun s hs C' hC' ↦ by
-          rcases Finset.mem_insert.mp hs with rfl | hs'
-          · simp only [initLines, ↓reduceIte, L0, TangentLine.eval_apply, CharP.cast_eq_zero,
-              zero_mul, add_zero]
-            exact (cutoffOptVal_le_optVal hC' q A).trans_eq hz0_eq.symm
-          · rw [Finset.mem_singleton.mp hs']
-            simp only [initLines, htop_ne0, ↓reduceIte, Ln1, TangentLine.eval_apply, zero_add]
-            rw [Nat.cast_sub hA.card_pos, Nat.cast_one]
-            exact cutoffOptVal_le_pred_card_mul hq hC' hA
-        touch_nonneg := fun s hs ↦ by
-          rcases Finset.mem_insert.mp hs with rfl | hs'
-          · simp [initLines, L0, hz0_nn]
-          · rw [Finset.mem_singleton.mp hs']
-            simp [initLines, htop_ne0, Ln1]
-        touch_eq := fun s hs ↦ by
-          rcases Finset.mem_insert.mp hs with rfl | hs'
-          · simp only [initLines, ↓reduceIte, L0, TangentLine.eval_apply, CharP.cast_eq_zero,
-              zero_mul, add_zero]
-            exact hconst_ge z0 le_rfl
-          · rw [Finset.mem_singleton.mp hs']
-            simp only [initLines, htop_ne0, ↓reduceIte, Ln1, TangentLine.eval_apply, mul_zero,
-              add_zero]
-            exact hg0_val
-        touch_top := by simp [initLines, htop_ne0, Ln1]
-        const_zero := fun C' hC' ↦ by
-          simp only [initLines, ↓reduceIte, L0, TangentLine.eval_apply, CharP.cast_eq_zero,
-            zero_mul, add_zero] at hC' ⊢
-          exact hconst_ge C' hC'
-        adj_closed := fun i hi j hj hij _ ↦ ?_ }
-    have hi0 : i = 0 := by
-      rcases Finset.mem_insert.mp hi with rfl | hi'
+        (by
+          rw [gOpt_apply]
+          exact (cutoffOptVal_le_cutoffObj hC q A a₀).trans
+            (by simp [cutoffObj_def, ha₀_eq, Real.zero_rpow hq.ne', hC]))
+        (by
+          rw [gOpt_apply, cutoffOptVal_def]
+          exact le_ciInf fun x ↦ cutoffObj_nonneg hC q A x)
+    have ha₀_eq_choose : hA.choose = a₀ := by
+      simpa [ha₀_eq] using hA.choose_spec
+    rw [hout_eq]
+    refine ⟨by simp, by simp [hcard_eq1], rfl, ?_, ?_, ?_⟩
+    · intro i hi
+      simp only [Finset.mem_singleton] at hi
+      subst hi
+      simpa using (hg_zero 0 le_rfl).symm
+    · intro C hC
+      simp only [TangentLine.eval_apply, hcard_eq1, Nat.sub_self, CharP.cast_eq_zero, zero_mul,
+        add_zero]
+      have hC0 : 0 ≤ C := by simpa using hC
+      refine ⟨hg_zero C hC0, ?_⟩
+      rw [mem_cutoffOptSol_iff_eq_cutoffOptVal hC0 q A, ← gOpt_apply, hg_zero C hC0, ha₀_eq_choose]
+      simp [cutoffObj_def, ha₀_eq, Real.zero_rpow hq.ne', hC0]
+    · intro i hi j hj hij
+      simp only [Finset.mem_singleton] at hi hj
+      omega
+  · have hcard1_not : ¬ A.card ≤ 1 := hcard1
+    have hinit := calAllC_init_loopInv hq hA hcard1_not hxiInf
+    have hloop := calAllCLoop_loopInv hA solveCutoff hsolve _ _ _ 1 hinit
+    set res := calAllCLoop q A solveCutoff {0, A.card - 1} (Finset.Ico 1 (A.card - 1))
+      (fun s ↦ if s = 0 then
+        { intercept := barycenterObj q A xiInf, slope := 0,
+          touchCutoff := barycenterObj q A xiInf, barycenter := xiInf }
+        else { intercept := 0, slope := A.card - 1, touchCutoff := 0, barycenter := hA.choose }) 1
+    have hout_slopes : out.slopes = res.slopes := by
+      simp [out, calAllC, hcard1_not, res]
+    have hout_lines : out.lines = res.lines := by
+      simp [out, calAllC, hcard1_not, res]
+    have hout_kinks : out.kinks = computeKinks A.card res.slopes res.lines := by
+      simp [out, calAllC, hcard1_not, res]
+    change LoopInv q A res.slopes ∅ res.lines at hloop
+    have hkink_top : out.kinks (A.card - 1) = (0, 0) := by
+      rw [hout_kinks, computeKinks]
+      split_ifs with h
       · rfl
-      · have hi_eq := Finset.mem_singleton.mp hi'
-        rcases Finset.mem_insert.mp hj with rfl | hj'
-        · omega
-        · have hj_eq := Finset.mem_singleton.mp hj'
-          omega
-    have hj_top : j = A.card - 1 := by
-      rcases Finset.mem_insert.mp hj with rfl | hj'
-      · omega
-      · exact Finset.mem_singleton.mp hj'
-    subst hi0 hj_top
-    left
-    intro x hx
-    rw [Finset.mem_Ioo] at hx
-    exact Finset.mem_Ico.mpr ⟨by omega, hx.2⟩
+      · exact absurd rfl h
+    have hkink_adj : ∀ {i j : ℕ}, i ∈ res.slopes → j ∈ res.slopes → i < j →
+        (∀ k ∈ res.slopes, ¬ (i < k ∧ k < j)) →
+        (out.kinks i).2 = (res.lines i).eval (out.kinks i).1 ∧
+          (res.lines j).touchCutoff ≤ (out.kinks i).1 ∧
+          (out.kinks i).1 ≤ (res.lines i).touchCutoff ∧
+          0 ≤ (out.kinks i).1 ∧
+          (res.lines i).eval (out.kinks i).1 = (res.lines j).eval (out.kinks i).1 ∧
+          (out.kinks i).2 = gOpt q A (out.kinks i).1 := by
+      intro i j hi hj hij hadj
+      have hi_lt_top : i < A.card - 1 := lt_of_lt_of_le hij (hloop.sub_range j hj)
+      have hi_ne : i ≠ A.card - 1 := hi_lt_top.ne
+      set S_above := res.slopes.filter (fun k ↦ i < k)
+      have hSa_ne : S_above.Nonempty := ⟨j, Finset.mem_filter.mpr ⟨hj, hij⟩⟩
+      have hmin_eq : S_above.min' hSa_ne = j := by
+        refine le_antisymm (Finset.min'_le S_above j (Finset.mem_filter.mpr ⟨hj, hij⟩)) ?_
+        have hm := Finset.mem_filter.mp (Finset.min'_mem S_above hSa_ne)
+        by_contra hlt
+        push Not at hlt
+        exact hadj _ hm.1 ⟨hm.2, hlt⟩
+      have hkd : out.kinks i =
+          (((res.lines i).intercept - (res.lines j).intercept) / ((j : ℝ) - (i : ℝ)),
+            (res.lines i).eval
+              (((res.lines i).intercept - (res.lines j).intercept) / ((j : ℝ) - (i : ℝ)))) := by
+        rw [hout_kinks, computeKinks]
+        split_ifs with h1
+        · exact absurd h1 hi_ne
+        · dsimp only
+          split_ifs with h2
+          · rw [hmin_eq]
+          · exact absurd hSa_ne h2
+      obtain ⟨h1, h2, h3, h4, h5⟩ := adj_inter_exact hA solveCutoff hsolve hloop hi hj hij hadj
+      have hkd1 : (out.kinks i).1 =
+          ((res.lines i).intercept - (res.lines j).intercept) / ((j : ℝ) - (i : ℝ)) := by
+        rw [hkd]
+      have hkd2 : (out.kinks i).2 = (res.lines i).eval (out.kinks i).1 := by
+        rw [hkd]
+      rw [← hkd1] at h1 h2 h3 h4 h5
+      exact ⟨hkd2, h1, h2, h3, h4, hkd2.trans h5.symm⟩
+    have hkink_prop : ∀ i ∈ out.slopes,
+        0 ≤ (out.kinks i).1 ∧ (out.kinks i).2 = gOpt q A (out.kinks i).1 := by
+      intro i hi
+      rw [hout_slopes] at hi
+      by_cases hi_top : i = A.card - 1
+      · subst hi_top
+        rw [hkink_top]
+        have ht := hloop.touch_eq (A.card - 1) hloop.mem_top
+        rw [hloop.touch_top.1, TangentLine.eval_apply, hloop.touch_top.2, mul_zero, add_zero] at ht
+        exact ⟨le_rfl, ht.symm⟩
+      · have hi_lt_top : i < A.card - 1 := lt_of_le_of_ne (hloop.sub_range i hi) hi_top
+        let S_above := res.slopes.filter (fun k ↦ i < k)
+        have hSa_ne : S_above.Nonempty :=
+          ⟨A.card - 1, Finset.mem_filter.mpr ⟨hloop.mem_top, hi_lt_top⟩⟩
+        let j := S_above.min' hSa_ne
+        have hj_mem := Finset.mem_filter.mp (Finset.min'_mem S_above hSa_ne)
+        have hadj : ∀ k ∈ res.slopes, ¬ (i < k ∧ k < j) := by
+          intro k hk ⟨hik, hkj⟩
+          exact not_le_of_gt hkj (Finset.min'_le S_above k (Finset.mem_filter.mpr ⟨hk, hik⟩))
+        obtain ⟨_, _, _, h3, _, h5⟩ := hkink_adj hi hj_mem.1 hj_mem.2 hadj
+        exact ⟨h3, h5⟩
+    have hkink_touch_le : ∀ {j : ℕ}, j ∈ res.slopes →
+        (out.kinks j).1 ≤ (res.lines j).touchCutoff := by
+      intro j hj
+      by_cases hj_top : j = A.card - 1
+      · subst hj_top
+        rw [hkink_top, hloop.touch_top.1]
+      · have hj_lt_top : j < A.card - 1 := lt_of_le_of_ne (hloop.sub_range j hj) hj_top
+        let S_above := res.slopes.filter (fun k ↦ j < k)
+        have hSa_ne : S_above.Nonempty :=
+          ⟨A.card - 1, Finset.mem_filter.mpr ⟨hloop.mem_top, hj_lt_top⟩⟩
+        let k := S_above.min' hSa_ne
+        have hk_mem := Finset.mem_filter.mp (Finset.min'_mem S_above hSa_ne)
+        have hadj : ∀ m ∈ res.slopes, ¬ (j < m ∧ m < k) := by
+          intro m hm ⟨hjm, hmk⟩
+          exact not_le_of_gt hmk (Finset.min'_le S_above m (Finset.mem_filter.mpr ⟨hm, hjm⟩))
+        obtain ⟨_, _, h2, _, _, _⟩ := hkink_adj hj hk_mem.1 hk_mem.2 hadj
+        exact h2
+    refine ⟨hout_slopes ▸ hloop.mem_zero, hout_slopes ▸ hloop.mem_top, hkink_top, hkink_prop,
+      ?_, ?_⟩
+    · intro C hC_ge
+      obtain ⟨h0_nn, _⟩ := hkink_prop 0 (hout_slopes ▸ hloop.mem_zero)
+      have hC_nn : 0 ≤ C := h0_nn.trans hC_ge
+      have h0_lt_top : 0 < A.card - 1 := by omega
+      let S_above0 := res.slopes.filter (fun k ↦ 0 < k)
+      have hSa0_ne : S_above0.Nonempty :=
+        ⟨A.card - 1, Finset.mem_filter.mpr ⟨hloop.mem_top, h0_lt_top⟩⟩
+      let j0 := S_above0.min' hSa0_ne
+      have hj0_mem := Finset.mem_filter.mp (Finset.min'_mem S_above0 hSa0_ne)
+      have hadj0 : ∀ k ∈ res.slopes, ¬ (0 < k ∧ k < j0) := by
+        intro k hk ⟨h0k, hkj⟩
+        exact not_le_of_gt hkj (Finset.min'_le S_above0 k (Finset.mem_filter.mpr ⟨hk, h0k⟩))
+      obtain ⟨hkd0, _, _, _, _, h0_g⟩ := hkink_adj hloop.mem_zero hj0_mem.1 hj0_mem.2 hadj0
+      have hC0_eval : (res.lines 0).eval (out.kinks 0).1 = (res.lines 0).eval C := by
+        simp only [TangentLine.eval_apply, hloop.slope_eq 0 hloop.mem_zero, CharP.cast_eq_zero,
+          zero_mul, add_zero]
+      have hg_C0 : gOpt q A (out.kinks 0).1 = (res.lines 0).eval (out.kinks 0).1 :=
+        h0_g.symm.trans hkd0
+      obtain ⟨_, hmono_g, _⟩ := gOpt_continuousOn_monotoneOn_concaveOn q A
+      have hg_eq : gOpt q A C = (out.lines 0).eval C := by
+        rw [hout_lines]
+        refine le_antisymm (hloop.upper 0 hloop.mem_zero C hC_nn) ?_
+        calc
+          (res.lines 0).eval C = (res.lines 0).eval (out.kinks 0).1 := hC0_eval.symm
+          _ = gOpt q A (out.kinks 0).1 := hg_C0.symm
+          _ ≤ gOpt q A C := hmono_g (mem_Ici.mpr h0_nn) (mem_Ici.mpr hC_nn) hC_ge
+      refine ⟨hg_eq, ?_⟩
+      rw [mem_cutoffOptSol_iff_eq_cutoffOptVal hC_nn q A, ← gOpt_apply, hg_eq]
+      exact le_antisymm (by rw [hout_lines]; exact hloop.bary_upper 0 hloop.mem_zero C hC_nn)
+        (by rw [← hg_eq, gOpt_apply]; exact cutoffOptVal_le_cutoffObj hC_nn q A _)
+    · intro i hi j hj hij hadj
+      rw [hout_slopes] at hi hj hadj
+      obtain ⟨hkdi, h1, _, _, h4, h5⟩ := hkink_adj hi hj hij hadj
+      have hCj_le_touch : (out.kinks j).1 ≤ (res.lines j).touchCutoff := hkink_touch_le hj
+      have hCj_le_Ci : (out.kinks j).1 ≤ (out.kinks i).1 := hCj_le_touch.trans h1
+      refine ⟨hCj_le_Ci, fun C hC_mem ↦ ?_⟩
+      obtain ⟨hCj_nn, hCj_eq⟩ := hkink_prop j (hout_slopes ▸ hj)
+      have hC_nn : 0 ≤ C := hCj_nn.trans hC_mem.1
+      have hCi_nn : 0 ≤ (out.kinks i).1 := hCj_nn.trans hCj_le_Ci
+      have hCj_eval : gOpt q A (out.kinks j).1 = (res.lines j).eval (out.kinks j).1 := by
+        by_cases hj_top : j = A.card - 1
+        · subst hj_top
+          rw [hkink_top]
+          have ht := hloop.touch_eq (A.card - 1) hloop.mem_top
+          rwa [hloop.touch_top.1] at ht
+        · have hj_lt_top : j < A.card - 1 := lt_of_le_of_ne (hloop.sub_range j hj) hj_top
+          let S_above := res.slopes.filter (fun k ↦ j < k)
+          have hSa_ne : S_above.Nonempty :=
+            ⟨A.card - 1, Finset.mem_filter.mpr ⟨hloop.mem_top, hj_lt_top⟩⟩
+          let k := S_above.min' hSa_ne
+          have hk_mem := Finset.mem_filter.mp (Finset.min'_mem S_above hSa_ne)
+          have hadj_jk : ∀ m ∈ res.slopes, ¬ (j < m ∧ m < k) := by
+            intro m hm ⟨hjm, hmk⟩
+            exact not_le_of_gt hmk (Finset.min'_le S_above m (Finset.mem_filter.mpr ⟨hm, hjm⟩))
+          obtain ⟨hkdj, _, _, _, _, hj_g⟩ := hkink_adj hj hk_mem.1 hk_mem.2 hadj_jk
+          exact hj_g.symm.trans hkdj
+      have hCi_eval : gOpt q A (out.kinks i).1 = (res.lines j).eval (out.kinks i).1 :=
+        h5.symm.trans (hkdi.trans h4)
+      obtain ⟨_, _, hconc_g⟩ := gOpt_continuousOn_monotoneOn_concaveOn q A
+      have hg_eq : gOpt q A C = (out.lines j).eval C := by
+        rw [hout_lines]
+        refine le_antisymm (hloop.upper j hj C hC_nn) ?_
+        rcases eq_or_lt_of_le hCj_le_Ci with h_eq | h_lt
+        · have hC_eq : C = (out.kinks j).1 := le_antisymm (hC_mem.2.trans h_eq.symm.le) hC_mem.1
+          rw [hC_eq, hCj_eval]
+        · have hspan : 0 < (out.kinks i).1 - (out.kinks j).1 := sub_pos.mpr h_lt
+          let θ : ℝ := (C - (out.kinks j).1) / ((out.kinks i).1 - (out.kinks j).1)
+          have hθ0 : 0 ≤ θ := div_nonneg (sub_nonneg.mpr hC_mem.1) hspan.le
+          have hθ1 : 0 ≤ 1 - θ := sub_nonneg.mpr ((div_le_one hspan).mpr (by linarith [hC_mem.2]))
+          have hcomb_C : (1 - θ) * (out.kinks j).1 + θ * (out.kinks i).1 = C := by
+            dsimp [θ]; field_simp [hspan.ne']; ring
+          have hconc_step := hconc_g.2 (mem_Ici.mpr hCj_nn) (mem_Ici.mpr hCi_nn) hθ1 hθ0 (by ring)
+          simp only [smul_eq_mul, hcomb_C, hCj_eval, hCi_eval] at hconc_step
+          have haff : (1 - θ) * (res.lines j).eval (out.kinks j).1 +
+              θ * (res.lines j).eval (out.kinks i).1 = (res.lines j).eval C := by
+            simp only [TangentLine.eval_apply]
+            calc
+              (1 - θ) * ((res.lines j).intercept + (res.lines j).slope * (out.kinks j).1) +
+                  θ * ((res.lines j).intercept + (res.lines j).slope * (out.kinks i).1) =
+                (res.lines j).intercept +
+                  (res.lines j).slope * ((1 - θ) * (out.kinks j).1 + θ * (out.kinks i).1) := by
+                  ring
+              _ = (res.lines j).intercept + (res.lines j).slope * C := by rw [hcomb_C]
+          linarith
+      refine ⟨hg_eq, ?_⟩
+      rw [mem_cutoffOptSol_iff_eq_cutoffOptVal hC_nn q A, ← gOpt_apply, hg_eq]
+      exact le_antisymm (by rw [hout_lines]; exact hloop.bary_upper j hj C hC_nn)
+        (by rw [← hg_eq, gOpt_apply]; exact cutoffOptVal_le_cutoffObj hC_nn q A _)
 
 end CalAllC
 

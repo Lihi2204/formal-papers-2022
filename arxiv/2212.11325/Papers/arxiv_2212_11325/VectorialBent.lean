@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentino Smaldore, "Bent functions and
-   strongly regular graphs", arXiv:2212.11325 (v1), https://arxiv.org/abs/2212.11325v1. Original
+   strongly regular graphs", arXiv:2212.11325 (v2), https://arxiv.org/abs/2212.11325v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2212_11325.SymmetricDifference
 # Vectorial Bent Functions and Strongly Regular Symmetric-Difference Cayley Graphs
 
 This module formalizes Section 5 of Valentino Smaldore, *Bent functions and strongly regular
-graphs* (`arXiv:2212.11325v1`), under standard Lean axioms. Building on
+graphs* (`arXiv:2212.11325v2`), under standard Lean axioms. Building on
 `Papers.arxiv_2212_11325.StronglyRegular` and `Papers.arxiv_2212_11325.SymmetricDifference`, it
 develops linear and affine vectorial Boolean functions $\mathcal{A}_{n,m}$, directional
 nonlinearity $nl(F)$ and vectorial Hamming nonlinearity $Nl(F)$ (with $m = 1$ scalar specialization

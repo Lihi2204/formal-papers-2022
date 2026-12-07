@@ -48,7 +48,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2206.11158v1` (`0templateArxiv.tex`).
+* Formalized version: `arXiv:2206.11158v2` (`0templateArxiv.tex`).
 * Overlap integral expansion and trigonometric sinc reduction (lines 436–443, 667–685):
   `cellAtomIntegral`, `cellAtomIntegral_eq_setIntegral_Icc`, `setIntegral_Icc_exp_ne_zero`,
   `inner_stepFunLpℂ_eq_sum_Icc_cellAtomIntegral`.

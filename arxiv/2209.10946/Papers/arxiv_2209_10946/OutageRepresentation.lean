@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zheng Shi, Haichuan Ding, Shaodan Ma,
    Kam-Weng Tam, Su Pan, "Inverse Moment Matching Based Analysis of Cooperative HARQ-IR over
-   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v1),
+   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v2),
    https://arxiv.org/abs/2209.10946. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Density
 
 Establishes level-set nullity, cumulative distribution function (CDF) and shifted-SNR product
 threshold reformulations, continuity with respect to the transmission rate `R`, and high-rate
-limits for conditional and total cooperative HARQ-IR outage probabilities (`arXiv:2209.10946v1`).
+limits for conditional and total cooperative HARQ-IR outage probabilities (`arXiv:2209.10946v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ limits for conditional and total cooperative HARQ-IR outage probabilities (`arXi
 
 ## Source correspondence
 
-* `TVT_round2.tex` (`arXiv:2209.10946v1`):
+* `TVT_round2.tex` (`arXiv:2209.10946v2`):
   - Section III (`\label{sec_out}`), `\label{eqn_out_def_re}`–`\label{eqn:out_rel_def_1}`:
     `condOutageProb_eq_lt`, `condOutageProb_eq_coopShiftedSNRProd_lt`,
     `condOutageProb_eq_cdf_coopShiftedSNRProd`, `condOutageProb_self_eq_shiftedSNRProd_lt`,
@@ -50,7 +50,7 @@ limits for conditional and total cooperative HARQ-IR outage probabilities (`arXi
 
 ## Formalization notes
 
-* In Section III (`\label{eqn:out_rel_def_1}`, line 234 of `TVT_round2.tex`, `arXiv:2209.10946v1`),
+* In Section III (`\label{eqn:out_rel_def_1}`, line 234 of `TVT_round2.tex`, `arXiv:2209.10946v2`),
   expressing $\Pr(BC = r)$ via $Y_0^R \triangleq 0$ requires $\mathcal{R} > 0$ (`hR : 0 < R` in
   `broadcastProb_eq_sub` and `broadcastProb_eq_last`) so that $\Pr(0 < 2^{\mathcal{R}}) = 1$
   matches $\Pr(0 < \mathcal{R})$.

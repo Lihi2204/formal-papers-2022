@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Numerical Initial Conditions, Phase–Buoyancy Alignment, and SVE Non-Vacuity
 
 Formalizes Section 3 (`Numerical implementation`, , lines 972–1016) of
-Holm–Hu–Street (`arXiv:2202.04446v1`): Stage-1 spin-up and Stage-2 wave initial data on
+Holm–Hu–Street (`arXiv:2202.04446v2`): Stage-1 spin-up and Stage-2 wave initial data on
 $[0, 1]^2$, periodicity and smoothness, unique weak Dirichlet solvability of $\nabla \cdot (\rho_0
 \nabla \psi) = -f$, Remark 3.1 on phase–buoyancy level-set coincidence, and
 a non-degenerate analytical witness of `SatisfiesSveVariations` and `SatisfiesSveTpvSystem`.
@@ -53,7 +53,7 @@ a non-degenerate analytical witness of `SatisfiesSveVariations` and `SatisfiesSv
 
 * Section 3 (, , lines 972–1016) and `\eqref{HP-WCI-SVE}` /
   `\eqref{var-derivs-SVE}` (lines 714, 742) of `main.tex`
-  (`arXiv:2202.04446v1`).
+  (`arXiv:2202.04446v2`).
 -/
 
 public section

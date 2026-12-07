@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei N. Soklakov, "Information Geometry
-   of Risks and Returns", arXiv:2206.08753 (v1), https://arxiv.org/abs/2206.08753. Original
+   of Risks and Returns", arXiv:2206.08753 (v3), https://arxiv.org/abs/2206.08753. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 Develops in Lean 4 under standard Lean axioms the measure-theoretic variational calculus and
 convex/concave integral optimality infrastructure underlying Andrei N. Soklakov,
-*Information Geometry of Risks and Returns* (`arXiv:2206.08753v1`, 2022).
+*Information Geometry of Risks and Returns* (`arXiv:2206.08753v3`, 2022).
 
 ## Main declarations
 

@@ -26,6 +26,8 @@ public import TauCeti.Analysis.Matrix.EuclideanLin
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import TauCeti.Analysis.Calculus.Gradient
+import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 /-!
 # Symmetry Groups, Representations, and Hemodynamic Wall Shear Stress
@@ -817,15 +819,341 @@ theorem wallShearStress_se3_equivariant (μ : ℝ) (u n : Euc3 → Euc3) (g : SE
     exact (so3ToLinearIsometryEquiv R).symm_apply_apply (n x)
   rw [hn', hjac, perpProj_so3Act, wallShearStress_def, so3Act_smul]
 
-/-- Incompressible Navier-Stokes system on a 3D lumen domain `Ω` with positive density `ϱ`,
-viscosity `μ`, velocity `u`, and pressure `p`, using `TauCeti.PDE.IsClassicalNavierStokesOn`
-with kinematic viscosity `μ / ϱ` and the no-slip boundary condition on `frontier Ω`. -/
-def IsIncompressibleNavierStokes (Ω : Set Euc3) (ϱ μ : ℝ)
+open scoped Gradient InnerProductSpace Laplacian
+
+/-- Incompressible Navier-Stokes system on a 3D lumen domain `Ω` with rigid arterial wall
+boundary `Γ_wall ⊆ frontier Ω`, positive density `ϱ`, positive dynamic viscosity `μ`, velocity
+`u`, and pressure `p`, using `TauCeti.PDE.IsClassicalNavierStokesOn` with kinematic viscosity
+`μ / ϱ` and the no-slip boundary condition only on `Γ_wall` (leaving inflow/outflow boundary
+segments unconstrained by no-slip). -/
+def IsIncompressibleNavierStokes (Ω Γ_wall : Set Euc3) (ϱ μ : ℝ)
     (u : ℝ → Euc3 → Euc3) (p : ℝ → Euc3 → ℝ) : Prop :=
   0 < ϱ ∧
+  0 < μ ∧
+  Γ_wall ⊆ frontier Ω ∧
   TauCeti.PDE.IsClassicalNavierStokesOn (μ / ϱ) 0 Set.univ Ω
     (fun q ↦ u q.1 q.2) (fun q ↦ ϱ⁻¹ * p q.1 q.2) ∧
-  (∀ t, ∀ x ∈ frontier Ω, u t x = 0)
+  (∀ t, ∀ x ∈ Γ_wall, u t x = 0)
+
+/-- Open 3D cylindrical arterial lumen `Ω = {x | 0 < x₀ < L, x₁² + x₂² < R²}`. -/
+def pipeLumen (L R : ℝ) : Set Euc3 :=
+  { x : Euc3 | 0 < x 0 ∧ x 0 < L ∧ (x 1) ^ 2 + (x 2) ^ 2 < R ^ 2 }
+
+/-- Rigid arterial wall `Γ_wall = {x | 0 ≤ x₀ ≤ L, x₁² + x₂² = R²}` of the cylindrical lumen. -/
+def pipeWall (L R : ℝ) : Set Euc3 :=
+  { x : Euc3 | 0 ≤ x 0 ∧ x 0 ≤ L ∧ (x 1) ^ 2 + (x 2) ^ 2 = R ^ 2 }
+
+/-- Open inflow cross-section `Γ_in = {x | x₀ = 0, x₁² + x₂² < R²}` of the cylindrical lumen. -/
+def pipeInlet (R : ℝ) : Set Euc3 :=
+  { x : Euc3 | x 0 = 0 ∧ (x 1) ^ 2 + (x 2) ^ 2 < R ^ 2 }
+
+/-- Open outflow cross-section `Γ_out = {x | x₀ = L, x₁² + x₂² < R²}` of the cylindrical lumen. -/
+def pipeOutlet (L R : ℝ) : Set Euc3 :=
+  { x : Euc3 | x 0 = L ∧ (x 1) ^ 2 + (x 2) ^ 2 < R ^ 2 }
+
+private lemma isOpen_pipeLumen (L R : ℝ) : IsOpen (pipeLumen L R) := by
+  have h0 : Continuous fun x : Euc3 ↦ x 0 := EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3) |>.continuous
+  have h1 : Continuous fun x : Euc3 ↦ x 1 := EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3) |>.continuous
+  have h2 : Continuous fun x : Euc3 ↦ x 2 := EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3) |>.continuous
+  have hr : Continuous fun x : Euc3 ↦ (x 1) ^ 2 + (x 2) ^ 2 := (h1.pow 2).add (h2.pow 2)
+  exact (isOpen_lt continuous_const h0).inter
+    ((isOpen_lt h0 continuous_const).inter (isOpen_lt hr continuous_const))
+
+private lemma mem_closure_pipeLumen {L R : ℝ} (hL : 0 < L) (hR : 0 < R) {x : Euc3}
+    (hx0 : 0 ≤ x 0) (hxL : x 0 ≤ L) (hxr : (x 1) ^ 2 + (x 2) ^ 2 ≤ R ^ 2) :
+    x ∈ closure (pipeLumen L R) := by
+  rw [Metric.mem_closure_iff]
+  intro ε hε
+  let c : Euc3 := (L / 2) • EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  let δ : ℝ := min (1 / 2) (ε / (2 * (‖c - x‖ + 1)))
+  have hδ_pos : 0 < δ := lt_min (by norm_num) (div_pos hε (by positivity))
+  have hδ_lt : δ < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
+  let y : Euc3 := (1 - δ) • x + δ • c
+  refine ⟨y, ⟨?_, ?_, ?_⟩, ?_⟩
+  · have hc0 : c 0 = L / 2 := by simp [c]
+    change 0 < (1 - δ) * x 0 + δ * c 0
+    rw [hc0]
+    nlinarith
+  · have hc0 : c 0 = L / 2 := by simp [c]
+    change (1 - δ) * x 0 + δ * c 0 < L
+    rw [hc0]
+    nlinarith
+  · have hc1 : c 1 = 0 := by simp [c]
+    have hc2 : c 2 = 0 := by simp [c]
+    have hy1 : y 1 = (1 - δ) * x 1 := by simp [y, hc1]
+    have hy2 : y 2 = (1 - δ) * x 2 := by simp [y, hc2]
+    rw [hy1, hy2]
+    have hsq_lt : (1 - δ) ^ 2 < 1 := by nlinarith
+    have hsq_nonneg : 0 ≤ (1 - δ) ^ 2 := sq_nonneg _
+    have hsum : ((1 - δ) * x 1) ^ 2 + ((1 - δ) * x 2) ^ 2 =
+        (1 - δ) ^ 2 * ((x 1) ^ 2 + (x 2) ^ 2) := by ring
+    rw [hsum]
+    calc (1 - δ) ^ 2 * ((x 1) ^ 2 + (x 2) ^ 2)
+        ≤ (1 - δ) ^ 2 * R ^ 2 := mul_le_mul_of_nonneg_left hxr hsq_nonneg
+      _ < 1 * R ^ 2 := mul_lt_mul_of_pos_right hsq_lt (sq_pos_of_pos hR)
+      _ = R ^ 2 := one_mul _
+  · have hxy : x - y = δ • (x - c) := by
+      simp only [y]
+      module
+    rw [dist_eq_norm, hxy, norm_smul, Real.norm_of_nonneg hδ_pos.le]
+    have hδ_le : δ ≤ ε / (2 * (‖c - x‖ + 1)) := min_le_right _ _
+    have hnorm : ‖x - c‖ = ‖c - x‖ := norm_sub_rev x c
+    rw [hnorm]
+    calc δ * ‖c - x‖
+        ≤ (ε / (2 * (‖c - x‖ + 1))) * ‖c - x‖ :=
+          mul_le_mul_of_nonneg_right hδ_le (norm_nonneg _)
+      _ ≤ (ε / (2 * (‖c - x‖ + 1))) * (‖c - x‖ + 1) :=
+          mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ = ε / 2 := by field_simp
+      _ < ε := half_lt_self hε
+
+theorem pipeWall_subset_frontier {L R : ℝ} (hL : 0 < L) (hR : 0 < R) :
+    pipeWall L R ⊆ frontier (pipeLumen L R) := by
+  intro x hx
+  refine ⟨mem_closure_pipeLumen hL hR hx.1 hx.2.1 (le_of_eq hx.2.2), ?_⟩
+  rw [(isOpen_pipeLumen L R).interior_eq]
+  intro hmem
+  exact absurd hx.2.2 hmem.2.2.ne
+
+theorem pipeInlet_subset_frontier {L R : ℝ} (hL : 0 < L) (hR : 0 < R) :
+    pipeInlet R ⊆ frontier (pipeLumen L R) := by
+  intro x hx
+  refine ⟨mem_closure_pipeLumen hL hR (by linarith [hx.1]) (by linarith [hx.1]) hx.2.le, ?_⟩
+  rw [(isOpen_pipeLumen L R).interior_eq]
+  intro hmem
+  linarith [hx.1, hmem.1]
+
+theorem pipeOutlet_subset_frontier {L R : ℝ} (hL : 0 < L) (hR : 0 < R) :
+    pipeOutlet L R ⊆ frontier (pipeLumen L R) := by
+  intro x hx
+  refine ⟨mem_closure_pipeLumen hL hR (by linarith [hx.1]) (by linarith [hx.1]) hx.2.le, ?_⟩
+  rw [(isOpen_pipeLumen L R).interior_eq]
+  intro hmem
+  linarith [hx.1, hmem.2.1]
+
+private def e0 : Euc3 := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+
+/-- Parabolic Poiseuille pipe velocity field `u(x) = U (1 - (x₁² + x₂²)/R²) e₀`. -/
+def poiseuilleVel (R U : ℝ) (x : Euc3) : Euc3 :=
+  (U * (1 - ((x 1) ^ 2 + (x 2) ^ 2) / R ^ 2)) • e0
+
+private def poiseuilleVelDeriv (R U : ℝ) (x : Euc3) : Euc3 →L[ℝ] Euc3 :=
+  (-(2 * U / R ^ 2) • (x 1 • EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3) +
+    x 2 • EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3))).smulRight e0
+
+private lemma hasFDerivAt_poiseuilleVel (R U : ℝ) (x : Euc3) :
+    HasFDerivAt (poiseuilleVel R U) (poiseuilleVelDeriv R U x) x := by
+  let p1 : Euc3 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)
+  let p2 : Euc3 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)
+  have hp1 : HasFDerivAt (fun y ↦ p1 y) p1 x := p1.hasFDerivAt
+  have hp2 : HasFDerivAt (fun y ↦ p2 y) p2 x := p2.hasFDerivAt
+  have hs1 : HasFDerivAt (fun y ↦ p1 y * p1 y) ((p1 x • p1) + (p1 x • p1)) x := hp1.mul hp1
+  have hs2 : HasFDerivAt (fun y ↦ p2 y * p2 y) ((p2 x • p2) + (p2 x • p2)) x := hp2.mul hp2
+  have hsum := hs1.add hs2
+  have hscal := ((hasFDerivAt_const (1 : ℝ) x).sub (hsum.mul_const (R ^ 2)⁻¹)).const_mul U
+  have hsmul := hscal.smul_const e0
+  refine hsmul.congr_fderiv ?_ |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
+  · ext v i
+    change ((U • (0 - (R ^ 2)⁻¹ • ((p1 x • p1 + p1 x • p1) +
+        (p2 x • p2 + p2 x • p2)))).smulRight e0 v).ofLp i =
+      (poiseuilleVelDeriv R U x v).ofLp i
+    simp only [poiseuilleVelDeriv, ContinuousLinearMap.smulRight_apply, smul_apply, sub_apply,
+      add_apply, zero_apply, PiLp.smul_apply, smul_eq_mul]
+    change (U * (0 - (R ^ 2)⁻¹ * (x 1 * v 1 + x 1 * v 1 + (x 2 * v 2 + x 2 * v 2)))) *
+        (e0 : Euc3) i =
+      (-(2 * U / R ^ 2) * (x 1 * v 1 + x 2 * v 2)) * (e0 : Euc3) i
+    ring
+  · change poiseuilleVel R U y =
+      (U * (1 - (y 1 * y 1 + y 2 * y 2) * (R ^ 2)⁻¹)) • e0
+    simp only [poiseuilleVel, pow_two, div_eq_mul_inv]
+
+private lemma fderiv_poiseuilleVel (R U : ℝ) (x : Euc3) :
+    fderiv ℝ (poiseuilleVel R U) x = poiseuilleVelDeriv R U x :=
+  (hasFDerivAt_poiseuilleVel R U x).fderiv
+
+private lemma trace_poiseuilleVelDeriv (R U : ℝ) (x : Euc3) :
+    LinearMap.trace ℝ Euc3 (poiseuilleVelDeriv R U x : Euc3 →ₗ[ℝ] Euc3) = 0 := by
+  let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+  rw [LinearMap.trace_eq_matrix_trace ℝ b, Matrix.trace_fin_three]
+  have he0 : ∀ i : Fin 3, (e0 : Euc3) i = if i = 0 then 1 else 0 := by
+    intro i; fin_cases i <;> simp [e0]
+  have hp1 : ∀ y : Euc3, EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3) y = y 1 := fun _ ↦ rfl
+  have hp2 : ∀ y : Euc3, EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3) y = y 2 := fun _ ↦ rfl
+  simp only [LinearMap.toMatrix_apply, ContinuousLinearMap.coe_coe,
+    poiseuilleVelDeriv, ContinuousLinearMap.smulRight_apply, smul_apply, add_apply,
+    PiLp.smul_apply, smul_eq_mul, hp1, hp2, b, OrthonormalBasis.coe_toBasis_repr_apply,
+    OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_repr, he0]
+  simp [EuclideanSpace.basisFun_apply]
+
+private lemma laplacian_poiseuilleVel (R U : ℝ) (x : Euc3) :
+    Δ (poiseuilleVel R U) x = (-(4 * U / R ^ 2)) • e0 := by
+  let D : Euc3 →L[ℝ] (Euc3 →L[ℝ] Euc3) :=
+    -(2 * U / R ^ 2) •
+      ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).smulRight
+          ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).smulRight e0) +
+        (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).smulRight
+          ((EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).smulRight e0))
+  have hD : fderiv ℝ (poiseuilleVel R U) = ⇑D := by
+    ext y v i
+    rw [fderiv_poiseuilleVel]
+    change (poiseuilleVelDeriv R U y v).ofLp i = (D y v).ofLp i
+    simp only [poiseuilleVelDeriv, D, ContinuousLinearMap.smulRight_apply, smul_apply,
+      add_apply, PiLp.smul_apply, smul_eq_mul]
+    change -(2 * U / R ^ 2) * (y 1 * v 1 + y 2 * v 2) * (e0 : Euc3) i =
+      -(2 * U / R ^ 2) * (y 1 * (v 1 * (e0 : Euc3) i) + y 2 * (v 2 * (e0 : Euc3) i))
+    ring
+  have hdiff : DifferentiableAt ℝ (fderiv ℝ (poiseuilleVel R U)) x := by
+    rw [hD]
+    exact D.differentiableAt
+  let b := EuclideanSpace.basisFun (Fin 3) ℝ
+  rw [TauCeti.laplacian_eq_sum_fderiv_fderiv_apply b hdiff]
+  simp_rw [hD]
+  have hstep : ∀ i : Fin 3,
+      fderiv ℝ (fun y ↦ D y (b i)) x (b i) = D (b i) (b i) := by
+    intro i
+    have hcomp : (fun y ↦ D y (b i)) = ⇑((ContinuousLinearMap.apply ℝ Euc3 (b i)).comp D) := rfl
+    rw [hcomp, ContinuousLinearMap.fderiv]
+    rfl
+  simp_rw [hstep]
+  rw [Fin.sum_univ_three]
+  have h0 : D (b 0) (b 0) = 0 := by
+    ext i
+    change (D (b 0) (b 0)).ofLp i = (0 : Euc3).ofLp i
+    simp only [D, smul_apply, add_apply, ContinuousLinearMap.smulRight_apply,
+      PiLp.smul_apply, smul_eq_mul]
+    have hb01 : (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)) (b 0) = 0 := by
+      change (b 0).ofLp 1 = 0
+      simp [b, EuclideanSpace.basisFun_apply]
+    have hb02 : (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)) (b 0) = 0 := by
+      change (b 0).ofLp 2 = 0
+      simp [b, EuclideanSpace.basisFun_apply]
+    rw [hb01, hb02]
+    simp
+  have h1 : D (b 1) (b 1) = (-(2 * U / R ^ 2)) • e0 := by
+    ext i
+    change (D (b 1) (b 1)).ofLp i = ((-(2 * U / R ^ 2)) • e0).ofLp i
+    simp only [D, smul_apply, add_apply, ContinuousLinearMap.smulRight_apply,
+      PiLp.smul_apply, smul_eq_mul]
+    have hb11 : (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)) (b 1) = 1 := by
+      change (b 1).ofLp 1 = 1
+      simp [b, EuclideanSpace.basisFun_apply]
+    have hb12 : (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)) (b 1) = 0 := by
+      change (b 1).ofLp 2 = 0
+      simp [b, EuclideanSpace.basisFun_apply]
+    rw [hb11, hb12]
+    simp
+  have h2 : D (b 2) (b 2) = (-(2 * U / R ^ 2)) • e0 := by
+    ext i
+    change (D (b 2) (b 2)).ofLp i = ((-(2 * U / R ^ 2)) • e0).ofLp i
+    simp only [D, smul_apply, add_apply, ContinuousLinearMap.smulRight_apply,
+      PiLp.smul_apply, smul_eq_mul]
+    have hb21 : (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)) (b 2) = 0 := by
+      change (b 2).ofLp 1 = 0
+      simp [b, EuclideanSpace.basisFun_apply]
+    have hb22 : (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)) (b 2) = 1 := by
+      change (b 2).ofLp 2 = 1
+      simp [b, EuclideanSpace.basisFun_apply]
+    rw [hb21, hb22]
+    simp
+  rw [h0, h1, h2, zero_add, ← add_smul]
+  congr 1
+  ring
+
+/-- Non-vacuity and proper-wall-subset witness: classical 3D Poiseuille pipe flow in the
+cylindrical lumen `pipeLumen L R` satisfies `IsIncompressibleNavierStokes` with no-slip on
+`pipeWall L R ⊂ frontier (pipeLumen L R)` and strictly nonzero velocity on the interior, inlet
+`pipeInlet R`, and outlet `pipeOutlet L R`. -/
+theorem poiseuille_isIncompressibleNavierStokes {L R ϱ μ U : ℝ}
+    (hL : 0 < L) (hR : 0 < R) (hϱ : 0 < ϱ) (hμ : 0 < μ) (hU : U ≠ 0) :
+    let Ω := pipeLumen L R
+    let Γ_wall := pipeWall L R
+    let u : ℝ → Euc3 → Euc3 := fun _ x ↦ poiseuilleVel R U x
+    let p : ℝ → Euc3 → ℝ := fun _ x ↦ -(4 * μ * U / R ^ 2) * x 0
+    IsIncompressibleNavierStokes Ω Γ_wall ϱ μ u p ∧
+      (∀ t, ∀ x ∈ Ω, u t x ≠ 0) ∧
+      (∀ t, ∀ x ∈ pipeInlet R, u t x ≠ 0) ∧
+      (∀ t, ∀ x ∈ pipeOutlet L R, u t x ≠ 0) := by
+  intro Ω Γ_wall u p
+  have hwall : Γ_wall ⊆ frontier Ω := pipeWall_subset_frontier hL hR
+  have hcont_u : ContDiff ℝ ⊤ (poiseuilleVel R U) := by
+    have h1 : ContDiff ℝ ⊤ (fun x : Euc3 ↦ x 1) :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff
+    have h2 : ContDiff ℝ ⊤ (fun x : Euc3 ↦ x 2) :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff
+    have hs : ContDiff ℝ ⊤ (fun x : Euc3 ↦ U * (1 - ((x 1) ^ 2 + (x 2) ^ 2) / R ^ 2)) :=
+      contDiff_const.mul (contDiff_const.sub (((h1.pow 2).add (h2.pow 2)).div_const (R ^ 2)))
+    exact hs.smul contDiff_const
+  have hns : TauCeti.PDE.IsClassicalNavierStokesOn (μ / ϱ) 0 Set.univ Ω
+      (fun q ↦ u q.1 q.2) (fun q ↦ ϱ⁻¹ * p q.1 q.2) := by
+    intro t _
+    have hdiff_p : Differentiable ℝ (fun y : Euc3 ↦ ϱ⁻¹ * (-(4 * μ * U / R ^ 2) * y 0)) := by
+      have hp0 : Differentiable ℝ (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)) :=
+        (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).differentiable
+      convert hp0.const_mul (ϱ⁻¹ * -(4 * μ * U / R ^ 2)) using 1
+      ext y
+      change ϱ⁻¹ * (-(4 * μ * U / R ^ 2) * y 0) = (ϱ⁻¹ * -(4 * μ * U / R ^ 2)) * y 0
+      ring
+    refine ⟨(hcont_u.of_le (by simp)).contDiffOn, ?_, hdiff_p.differentiableOn, fun x _ ↦ ?_⟩
+    · refine ⟨(hcont_u.differentiable (by simp)).differentiableOn, fun x _ ↦ ?_⟩
+      rw [TauCeti.PDE.pointwiseDiv_apply, fderiv_poiseuilleVel, trace_poiseuilleVelDeriv]
+    · refine ⟨differentiableAt_const (poiseuilleVel R U x), ?_⟩
+      have hdt : deriv (fun _ : ℝ ↦ poiseuilleVel R U x) t = 0 := deriv_const t _
+      have hconv :
+          TauCeti.PDE.directionalConvection (poiseuilleVel R U) (poiseuilleVel R U) x = 0 := by
+        rw [TauCeti.PDE.directionalConvection_apply, fderiv_poiseuilleVel]
+        change poiseuilleVelDeriv R U x (poiseuilleVel R U x) = 0
+        simp only [poiseuilleVelDeriv, ContinuousLinearMap.smulRight_apply,
+          smul_apply, add_apply, poiseuilleVel, smul_eq_mul]
+        have he1 : (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)) e0 = 0 := by
+          change (e0 : Euc3) 1 = 0; simp [e0]
+        have he2 : (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)) e0 = 0 := by
+          change (e0 : Euc3) 2 = 0; simp [e0]
+        simp [map_smul, he1, he2]
+      have hgrad : ∇ (fun y : Euc3 ↦ ϱ⁻¹ * (-(4 * μ * U / R ^ 2) * y 0)) x =
+          (ϱ⁻¹ * -(4 * μ * U / R ^ 2)) • e0 := by
+        let L : Euc3 →L[ℝ] ℝ :=
+          (ϱ⁻¹ * -(4 * μ * U / R ^ 2)) • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)
+        have hf : (fun y : Euc3 ↦ ϱ⁻¹ * (-(4 * μ * U / R ^ 2) * y 0)) = ⇑L := by
+          ext y
+          change ϱ⁻¹ * (-(4 * μ * U / R ^ 2) * y 0) = (ϱ⁻¹ * -(4 * μ * U / R ^ 2)) * y 0
+          ring
+        rw [hf, gradient, L.fderiv]
+        apply (InnerProductSpace.toDual ℝ Euc3).symm_apply_eq.mpr
+        ext y
+        simp only [InnerProductSpace.toDual_apply_apply, L, smul_apply, smul_eq_mul, e0,
+          PiLp.inner_apply, Fin.sum_univ_three]
+        change (ϱ⁻¹ * -(4 * μ * U / R ^ 2)) * y 0 = _
+        simp [mul_comm]
+      change deriv (fun _ : ℝ ↦ poiseuilleVel R U x) t +
+          TauCeti.PDE.directionalConvection (poiseuilleVel R U) (poiseuilleVel R U) x -
+          (μ / ϱ) • Δ (poiseuilleVel R U) x +
+          ∇ (fun y : Euc3 ↦ ϱ⁻¹ * (-(4 * μ * U / R ^ 2) * y 0)) x = 0
+      rw [hdt, hconv, laplacian_poiseuilleVel, hgrad, zero_add, zero_sub, smul_smul, ← neg_smul,
+        ← add_smul]
+      have hcoeff : -((μ / ϱ) * -(4 * U / R ^ 2)) + ϱ⁻¹ * -(4 * μ * U / R ^ 2) = 0 := by
+        field_simp
+        ring
+      rw [hcoeff, zero_smul]
+  have hnoslip : ∀ t, ∀ x ∈ Γ_wall, u t x = 0 := by
+    intro t x hx
+    simp only [u, poiseuilleVel, hx.2.2, div_self (sq_pos_of_pos hR).ne', sub_self, mul_zero,
+      zero_smul]
+  have hnonzero : ∀ (t : ℝ) {x : Euc3}, (x 1) ^ 2 + (x 2) ^ 2 < R ^ 2 → u t x ≠ 0 := by
+    intro t x hxr hzero
+    have hcoeff : U * (1 - ((x 1) ^ 2 + (x 2) ^ 2) / R ^ 2) = 0 := by
+      have h0 := congrArg (fun v : Euc3 ↦ v 0) hzero
+      simpa [u, poiseuilleVel, e0] using h0
+    have hpos : 1 - ((x 1) ^ 2 + (x 2) ^ 2) / R ^ 2 ≠ 0 := by
+      have hlt : ((x 1) ^ 2 + (x 2) ^ 2) / R ^ 2 < 1 :=
+        (div_lt_one (sq_pos_of_pos hR)).mpr hxr
+      linarith
+    rcases mul_eq_zero.mp hcoeff with hU0 | h10
+    · exact hU hU0
+    · exact hpos h10
+  refine ⟨⟨hϱ, hμ, hwall, hns, hnoslip⟩, ?_, ?_, ?_⟩
+  · intro t x hx; exact hnonzero t hx.2.2
+  · intro t x hx; exact hnonzero t hx.2
+  · intro t x hx; exact hnonzero t hx.2
 
 end
 

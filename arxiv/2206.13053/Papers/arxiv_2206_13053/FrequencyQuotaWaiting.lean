@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_13053.CoefficientDefs
 Exact probability mass functions, $q$-binomial tail-difference formulas, classical $q = 1$
 specializations, and $q \to 1^-$ left-limit theorems under standard Lean axioms for the sooner
 ($\overline{W}_S$) and later ($\overline{W}_L$) frequency-quota waiting times in Section 5 of
-Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"* (`arXiv:2206.13053v1`,
+Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"* (`arXiv:2206.13053v6`,
 `q-sooner_and_laterf_combine_2022-12-03.tex`).
 
 ## Main declarations

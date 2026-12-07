@@ -1,12 +1,14 @@
-# A New Perspective on Impartial and Unbiased Apportionment (`arXiv:2201.11787v1`)
+# A New Perspective on Impartial and Unbiased Apportionment (`arXiv:2201.11787v2`)
 
-Lean 4 formalization of Ross Hyman and Nicolaus Tideman, *A New Perspective on Impartial and Unbiased Apportionment* (`arXiv:2201.11787v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ross Hyman and Nicolaus Tideman, *A New Perspective on Impartial and Unbiased Apportionment* (`arXiv:2201.11787v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 None.
 
-All mathematical definitions, identities, optimality results, paradox immunity theorems, counterexamples, power-law limits, and lognormal results formalized from Ross Hyman and Nicolaus Tideman, *A New Perspective on Impartial and Unbiased Apportionment* (`arXiv:2201.11787v1`), hold as stated when standard positivity and non-degeneracy assumptions (such as positive divisor $D > 0$, positive state populations $v_c > 0$, positive family index $f \ge 1$ where singular formulas involve $\log f$ or $f^\beta$ for $\beta < 0$, and positive lognormal parameters $v_g, \sigma > 0$) are made explicit.
+All mathematical definitions, identities, optimality results, paradox immunity theorems, counterexamples, power-law limits, and lognormal results formalized from Ross Hyman and Nicolaus Tideman, *A New Perspective on Impartial and Unbiased Apportionment* (`arXiv:2201.11787v2`), hold as stated when standard positivity and non-degeneracy assumptions (such as positive divisor $D > 0$, positive state populations $v_c > 0$, positive family index $f \ge 1$ where singular formulas involve $\log f$ or $f^\beta$ for $\beta < 0$, and positive lognormal parameters $v_g, \sigma > 0$) are made explicit.
 
 ### Minor Presentation Notes
 
@@ -17,14 +19,14 @@ All mathematical definitions, identities, optimality results, paradox immunity t
 - **Title**: *A New Perspective on Impartial and Unbiased Apportionment*
 - **Author(s)**: Ross Hyman, Nicolaus Tideman
 - **Copyright**: Copyright © 2022 Ross Hyman, Nicolaus Tideman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.11787 (`arXiv:2201.11787v1`); arXiv econ.GN (2022)
+- **Source**: https://arxiv.org/abs/2201.11787 (`arXiv:2201.11787v2`); arXiv econ.GN (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers the mathematical theory developed in Sections 3–11, Figure 1, and Table 1 of `arXiv:2201.11787v1`, proved under standard Lean axioms:
+This formalization covers the mathematical theory developed in Sections 3–11, Figure 1, and Table 1 of `arXiv:2201.11787v2`, proved under standard Lean axioms:
 
 1. **The Apportionment Slide Rule (`SlideRule.lean`, Section 3 & Figure 1)**:
    - Divisor-method quotas $q_c = v_c / D$, valid rounding rules $r(f) \in [f, f+1]$, seat assignment via rounding marks (`slideRuleSeats`), equivalence with the Seats-Ruler segment condition $r(f-1) \le q_c < r(f)$, and standard rules (Adams, Huntington–Hill, Dean, Webster, Jefferson).

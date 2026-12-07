@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boxin Zhao, Boxiang Lyu, Mladen Kolar,
-   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v1),
+   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v3),
    https://arxiv.org/abs/2201.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Convex.Jensen
 
 This module formalizes the weakly convex ergodic convergence guarantees of Adaptive Sampling
 L-SVRG (AS-LSVRG) on finite-sum objectives over a real inner product space `E`, all proved under
-standard Lean axioms. Counterexamples to printed discrepancies in `arXiv:2201.13387v1` are
+standard Lean axioms. Counterexamples to printed discrepancies in `arXiv:2201.13387v3` are
 formalized in `Papers.arxiv_2201_13387.LSVRGCounterexamples`.
 
 ## Main declarations
@@ -37,7 +37,7 @@ formalized in `Papers.arxiv_2201_13387.LSVRGCounterexamples`.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2201.13387v1`):
+Anchored to `main.tex` (`arXiv:2201.13387v3`):
 *  (, proof in Appendix
   ): `asLsvrgWeakLyapunov`, `asLsvrgAvgIter`,
   `condExp_asLsvrgWeakLyapunov_step_le`, `asLsvrg_weakConvex_convergence_uninit`,

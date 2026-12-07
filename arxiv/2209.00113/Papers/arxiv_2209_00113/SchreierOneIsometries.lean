@@ -19,7 +19,7 @@ import Mathlib.Data.PNat.Interval
 # Classification of Linear Isometries on $T[\theta, \mathcal{S}_1]$
 
 This module formalizes Section 3 of Natalia Maślany, *Isometries of combinatorial Tsirelson
-spaces* (`arXiv:2209.00113v1`), classifying the linear isometries of the first-order combinatorial
+spaces* (`arXiv:2209.00113v3`), classifying the linear isometries of the first-order combinatorial
 Tsirelson spaces $T[\theta, \mathcal{S}_1]$ for $\theta \in (0, 1/2]$ and proving that the
 converse fails at $\theta = 10/21$.
 
@@ -48,7 +48,7 @@ converse fails at $\theta = 10/21$.
 ## Source correspondence
 
 - Source paper: Natalia Maślany, *Isometries of combinatorial Tsirelson spaces*,
-  `arXiv:2209.00113v1` (Proc. Amer. Math. Soc., DOI: `10.1090/proc/16465`).
+  `arXiv:2209.00113v3` (Proc. Amer. Math. Soc., DOI: `10.1090/proc/16465`).
 - Section 3, Claim 1: `schreierOne_isometry_preserves_initial_span`.
 - Section 3, Claim 2: `norm_eq_iSup_of_supp_le_ceilInv`,
   `schreierOne_isometry_initial_perm`.

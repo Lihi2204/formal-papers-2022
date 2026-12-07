@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Implicit hypergradient calculus, Lipschitz smoothness of surrogate and exact hypergradients,
 mean-square and expected-norm smoothness and exponential bias bounds for the truncated Neumann
-estimator, and strict positivity of the Lyapunov and step-size constants for `arXiv:2212.02376v1`,
+estimator, and strict positivity of the Lyapunov and step-size constants for `arXiv:2212.02376v4`,
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -52,17 +52,17 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
 * `Sec4_Algorithm.tex:28-36`:
   `isMinOn_yStar`, `partialGradY_yStar_eq_zero`, `hasGradientAt_localUpperObj`,
   `gradient_localUpperObj_eq`, `gradient_globalUpperObj_eq`.
-* `Sec5_ConvergenceAnalysis.tex:101-114` (`\label{lemma_Lip}`, Lemma 1):
+* `Sec5_ConvergenceAnalysis.tex:101-114` (Lemma 1):
   `lemma_lip_surrogate`, `lemma_lip_yStar`, `lemma_lip_hypergrad`, `lemma_lip`,
   `hasLipschitzGrad_globalUpperObj`.
-* `Sec5_ConvergenceAnalysis.tex:116-127` (`\label{lemma_Lip_sg}`, Lemma 2):
+* `Sec5_ConvergenceAnalysis.tex:116-127` (Lemma 2):
   `lemma_lip_sg_sq`, `lemma_lip_sg`.
-* `Sec5_ConvergenceAnalysis.tex:129-135` (`\label{lemma_Bias}`, Lemma 3) and `316`:
+* `Sec5_ConvergenceAnalysis.tex:129-135` (Lemma 3) and `316`:
   `lemma_bias`, `norm_biasVec_le`, `norm_biasVec_le_inv_T`.
 * `Sec5_ConvergenceAnalysis.tex:141-156`:
   `BilevelParams.one_sub_three_cBarU_cBarEta_ge_half`, `BilevelParams.alphaMax_pos`.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,8 +25,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Weiss's Regularity Theorem for Bounded-Input Admissible-Output Controller Systems
 
 Complete proof of Weiss (1994), *Regular linear systems with feedback*, Theorem 5.5
-(`AdmissibleControllerOutput.trajectory_obs_regular`), used in Lemma 3.3
-of Paunonen and Humaloja (2022) (`arXiv:2203.09871v1`):
+(`AdmissibleControllerOutput.trajectory_obs_regular`), used in Lemma 3.4
+of Paunonen and Humaloja (2022) (`arXiv:2203.09871v2`):
 
 For any abstract controller `(\mathcal{G}_1, \mathcal{G}_2, K)` on a Hilbert space $Z$ (where
 $\mathcal{G}_2 \in \mathcal{L}(Y, Z)$ is bounded) and any admissible output operator
@@ -40,7 +40,7 @@ $e \in L^2_{\mathrm{loc}}(0, \infty; Y)$,
    0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -444,7 +444,7 @@ private theorem exists_yosidaApprox_l2_limit {z0 : Z} {e : ℝ → Y} {z : ℝ �
           Q.yosidaApprox r' (ctrl.semigroup.realOperator t w) = _
       rw [Q.yosidaApprox_realOperator_eq_classicalOrbit hmem_r t w,
         Q.yosidaApprox_realOperator_eq_classicalOrbit hmem_r' t w]
-      dsimp only [classicalOrbit_def]
+      simp only [classicalOrbit_def]
       rw [← Q.obsOp.map_sub]
       exact congrArg Q.obsOp (Subtype.ext (map_sub (ctrl.semigroup.realOperator t) _ _).symm)
     have hdu := Q.classicalOrbit_duhamel_l2_bound L G_L hL_dom hGL QL hQL N hCN hf
@@ -1458,7 +1458,7 @@ theorem trajectory_obs_regular_with_integral {z0 : Z} {e : ℝ → Y} {z : ℝ �
   obtain ⟨hz_dom, hQ_eq⟩ := Q.obsLambda_spec htend_Qr
   exact ⟨hz_dom, hQ_eq.symm⟩
 
-/-- **Weiss's Regularity Theorem (`[Wei94, Thm. 5.5]`, `Lemma 3.3`)**:
+/-- **Weiss's Regularity Theorem (`[Wei94, Thm. 5.5]`, `Lemma 3.4`)**:
 for any admissible output operator $Q \in \mathcal{L}(D(\mathcal{G}_1), V)$ of $\mathcal{T}_1(t)$
 and any mild controller trajectory $z$ of $\dot{z} = \mathcal{G}_1 z + \mathcal{G}_2 e$ driven by
 $e \in L^2_{\mathrm{loc}}(0, \infty; Y)$, $z(t) \in D(Q_\Lambda)$ for a.e. $t > 0$ and

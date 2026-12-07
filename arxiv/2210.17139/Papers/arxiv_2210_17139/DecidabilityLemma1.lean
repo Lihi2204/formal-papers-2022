@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Logic.Equiv.Defs
 
 This module formalizes Appendix Lemma 1 (`app-decid-proof.tex:20-60`) from Tim S. Lyon,
 *"Nested Sequents for Intuitionistic Grammar Logics via Structural Refinement"*
-(`arXiv:2210.17139v1`), showing that in a simple intuitionistic grammar logic every
+(`arXiv:2210.17139v2`), showing that in a simple intuitionistic grammar logic every
 pseudo-derivation of $\Lambda_0$ transforms into a bounded pseudo-derivation of $\Lambda_0$
 satisfying the depth, subformula, and modal-depth invariants, under standard Lean axioms.
 

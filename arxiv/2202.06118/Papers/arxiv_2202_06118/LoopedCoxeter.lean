@@ -13,10 +13,10 @@ public import Papers.arxiv_2202_06118.BraidsAndHecke
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import PaperLib.KnotTheory.JonesPolynomial.Basic
 import TauCeti.Algebra.TypeAHeckeAlgebra.CosetBasis
 import TauCeti.Algebra.TypeAHeckeAlgebra.Reverse
 import TauCeti.Algebra.TypeAHeckeAlgebra.Tail
-import all TauCeti.KnotTheory.Markov.Basic
 
 /-!
 # Coxeter Braids, Looped Coxeter Braids, and Jones–Ocneanu Trace Recurrences
@@ -307,9 +307,6 @@ theorem permHom_loopedCoxeterBraid_succ (k : ℕ) (i : Fin (k + 1)) :
   rw [loopedCoxeterBraid_succ_succ, map_mul, Equiv.Perm.mul_apply, permHom_shiftOneBraid_succ,
     permHom_loopSweepRight_mul_coxeterBraid, Equiv.Perm.one_apply]
 
-private theorem componentCount_eq_orbitCount (β : MarkovBraid) :
-    β.componentCount = orbitCount (BraidGroup.permHom (β.predStrands + 1) β.braid) := rfl
-
 /-- The closure of `loopedCoxeterBraid (k + 2)` has `2` components (the outer unknot loop and the
 inner Coxeter closure). -/
 theorem closedBraidComponentCount_loopedCoxeterBraid (k : ℕ) :
@@ -322,7 +319,7 @@ theorem closedBraidComponentCount_loopedCoxeterBraid (k : ℕ) :
     (fun y hy ↦ Fin.exists_succ_eq.mpr hy)
     (fun i ↦ (permHom_loopedCoxeterBraid_succ k i).symm)
   have hinner := closedBraidComponentCount_coxeterBraid k
-  rw [closedBraidComponentCount_def, componentCount_eq_orbitCount] at hinner ⊢
+  rw [closedBraidComponentCount_def, MarkovBraid.componentCount_eq_orbitCount] at hinner ⊢
   rw [← horb, hinner]
 
 private theorem closedBraidWrithe_shiftOneBraid {k : ℕ} (b : BraidGrp (k + 1)) :
@@ -803,7 +800,7 @@ theorem closedBraidComponentCount_paperLoopedCoxeterBraid (k : ℕ) :
     (fun y hy ↦ Fin.eq_castSucc_of_ne_last hy)
     (fun i ↦ (permHom_paperLoopedCoxeterBraid_castSucc k i).symm)
   have hinner := closedBraidComponentCount_coxeterBraid k
-  rw [closedBraidComponentCount_def, componentCount_eq_orbitCount] at hinner ⊢
+  rw [closedBraidComponentCount_def, MarkovBraid.componentCount_eq_orbitCount] at hinner ⊢
   rw [← horb, hinner]
 
 /-- The literal Figure 17 looped Coxeter braid on `n = k + 2` strands has writhe `3n - 4`. -/

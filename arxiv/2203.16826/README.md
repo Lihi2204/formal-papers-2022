@@ -1,20 +1,22 @@
 # Stability Conditions for Remote State Estimation of Multiple Systems over Semi-Markov Fading Channels
 
-Lean 4 formalization of Wanchun Liu, Daniel E. Quevedo, Branka Vucetic, and Yonghui Li, *"Stability Conditions for Remote State Estimation of Multiple Systems over Semi-Markov Fading Channels"*, `arXiv:2203.16826v1`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Wanchun Liu, Daniel E. Quevedo, Branka Vucetic, and Yonghui Li, *"Stability Conditions for Remote State Estimation of Multiple Systems over Semi-Markov Fading Channels"*, `arXiv:2203.16826v3`.
 
 ## Source & Attribution
 
 - **Title**: Stability Conditions for Remote State Estimation of Multiple Systems over Semi-Markov Fading Channels
 - **Author(s)**: Wanchun Liu, Daniel E. Quevedo, Branka Vucetic, Yonghui Li
 - **Copyright**: Copyright © 2022 Wanchun Liu, Daniel E. Quevedo, Branka Vucetic, Yonghui Li (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2203.16826 (`arXiv:2203.16826v1`, submitted 31 March 2022)
+- **Source**: https://arxiv.org/abs/2203.16826 (`arXiv:2203.16826v3`, submitted 31 March 2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is provided "as-is" and "as-available", without representations or warranties of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2203.16826.lean` and `Papers/arxiv-2203.16826/*.lean`) and companion documentation (`README.md`) constitute an AI-generated mathematical formalization adapted from the original preprint `arXiv:2203.16826v1`. Mathematical definitions, lemmas, theorems, proofs, and numerical examples have been translated and formalized in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2203.16826.lean` and `Papers/arxiv-2203.16826/*.lean`) and companion documentation (`README.md`) constitute an AI-generated mathematical formalization adapted from the original preprint `arXiv:2203.16826v3`. Mathematical definitions, lemmas, theorems, proofs, and numerical examples have been translated and formalized in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope & Formalization Overview
 
-This directory formalizes the mathematical definitions, lemmas, theorems, remarks, and Section IV numerical system of `arXiv:2203.16826v1` (`draft_v1.tex`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero `megatheorem` or conjecture axioms:
+This directory formalizes the mathematical definitions, lemmas, theorems, remarks, and Section IV numerical system of `arXiv:2203.16826v3` (`draft_v1.tex`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero `megatheorem` or conjecture axioms:
 
 1. **Section II — System Model (`Papers/arxiv-2203.16826/SystemModel.lean`)**:
    - Discrete-time LTI state and measurement equations (`ltiNextState`, `ltiMeasurement`), local Kalman filter prediction and measurement-update recurrences (`kfPredictState`, `lyapunovStep`, `kalmanGain`, `kfUpdateState`, `kfUpdateCov`), and the steady-state local error covariance specification (`IsSteadyStateLocalKF`).
@@ -36,18 +38,18 @@ This directory formalizes the mathematical definitions, lemmas, theorems, remark
 
 ## Formalization Notes
 
-1. **Lemma 1 upper bound (Lemma 1, Eq. (17), `draft_v1.tex:389`, `arXiv:2203.16826v1`)**:
+1. **Lemma 1 upper bound (Lemma 1, Eq. (17), `draft_v1.tex:389`, `arXiv:2203.16826v3`)**:
    Literal Eq. (17) states unconditionally that for any $\epsilon > 0$, there exists $\kappa > 0$ with $c_n(i) < \kappa (\rho^2(\mathbf{A}_n) + \epsilon)^i$ for all $i$. When a process is open-loop stable ($\rho(\mathbf{A}_n) < 1$) with nonzero process noise ($\mathbf{W}_n \neq 0$) and $0 < \epsilon \le 1 - \rho^2(\mathbf{A}_n)$, the right-hand side $(\rho^2(\mathbf{A}_n) + \epsilon)^i$ decays or stays $\le 1$, whereas $c_n(i) \ge \mathrm{Tr}(\mathbf{W}_n) > 0$ for all $i \ge 1$. We prove an explicit 1D steady-state Kalman filter counterexample under all standing Section II assumptions in `Papers.arxiv_2203_16826.lemma1_upper_bound_counterexample_of_stable` ($\mathbf{A} = 0$, $\mathbf{W} = 1$, $\mathbf{C} = 1$, $\mathbf{Z} = 1$, $\bar{\mathbf{P}} = 1/2$, $\epsilon = 1/2$, where $c(i) = 1$ for all $i \ge 1$ while $(0^2 + 1/2)^i = (1/2)^i \to 0$). Alongside this counterexample, we prove the exact sharp upper bound `lemma1_estimationCost_upper_bound_of_one_lt` under the threshold $1 < \rho^2(\mathbf{A}_n) + \epsilon$ (which covers all $\epsilon > 0$ whenever $\rho(\mathbf{A}_n) \ge 1$, `lemma1_estimationCost_bounds`) and the uniform constant upper bound `exists_estimationCost_upper_bound_of_perronRoot_lt_one` for $\rho(\mathbf{A}_n) < 1$, which cleanly support the stability proofs in Theorems 1 and 2 for all $\rho_{\max} \ge 0$.
 
-2. **Remark 3 (`draft_v1.tex:608-615`, `arXiv:2203.16826v1`)**:
+2. **Remark 3 (`draft_v1.tex:608-615`, `arXiv:2203.16826v3`)**:
    In the proof of Remark 3 showing $\lambda \le \lambda_L$ and $\lambda \le \lambda_\infty$, the intermediate display writes the left-multiplied matrix inequality $\mathbf{V}(\mathbf{v}^\star)\tilde{\mathbf{M}} \preccurlyeq \mathbf{E}(\mathbf{v})$, i.e., $[\mathbf{V}(\mathbf{v}^\star)\tilde{\mathbf{M}}]_{i,j} = \tilde{\mathbf{M}}_{i,j} d_{i,v_i^\star} \le \tilde{\mathbf{M}}_{i,j} d_{j,v_i} = [\mathbf{E}(\mathbf{v})]_{i,j}$, which compares row $i$ of $d$ against row $j$ of $d$ and need not hold when $d_{i,v_i^\star} > d_{j,v_i}$. We prove a concrete counterexample on the Section IV $8 \times 8$ system in `Papers.arxiv_2203_16826.remark3_left_mul_counterexample_on_sectionIV_system` (`p = (3, 0)`, `q = (0, 0)`, `v = 0`, where `3/200 < 3/25`). Using the right-multiplied matrix $\tilde{\mathbf{M}}\mathbf{V}(\mathbf{v}^\star)$ gives $[\tilde{\mathbf{M}}\mathbf{V}(\mathbf{v}^\star)]_{i,j} = \tilde{\mathbf{M}}_{i,j} d_{j,v_j^\star} \le \tilde{\mathbf{M}}_{i,j} d_{j,v_i} = [\mathbf{E}(\mathbf{v})]_{i,j}$ (`mul_optimalPacketDropDiag_le_delayedFailureMatrix`), and cyclic invariance $\rho(\mathbf{V}(\mathbf{v}^\star)\tilde{\mathbf{M}}) = \rho(\tilde{\mathbf{M}}\mathbf{V}(\mathbf{v}^\star))$ (`perronRoot_mul_comm`) proves the full Remark 3 conclusions $\lambda \le \lambda_L$ and $\lambda \le \lambda_\infty$ (`remark3_criticalLambda_le_delayedLambdaL`, `remark3_criticalLambda_le_delayedLambdaInf`) under all standing hypotheses.
 
-3. **Lemma 3 (`draft_v1.tex:511,515`, `arXiv:2203.16826v1`)**:
+3. **Lemma 3 (`draft_v1.tex:511,515`, `arXiv:2203.16826v3`)**:
    - Line `draft_v1.tex:511` writes that a state $j$ cannot be a pre-cycle state iff $\min_m d_{j,m} = 1$, whereas in fact column $j$ of $\mathbf{G} = (\mathbf{I} - \mathbf{V}^\star\tilde{\mathbf{M}})^{-1}(\mathbf{I} - \mathbf{V}^\star)\tilde{\mathbf{M}}$ is zero iff every predecessor $r$ with $\tilde{\mathbf{M}}_{r,j} > 0$ has $\min_m d_{r,m} = 1$ (`preCycleMatrixG_col_eq_zero_of_not_mem`, `activePreCycleStates`).
    - Line `draft_v1.tex:515` calls $\{\mathbf{b}\}_{\mathbb{N}}$ ergodic/aperiodic with transition matrix $\mathbf{G}'$. Even when $\tilde{\mathbf{M}}$ is irreducible and aperiodic, $\mathbf{G}'$ need not be aperiodic (it can be cyclic of period $2$), and furthermore `preCycleSubmatrixG'` irreducibility follows as a theorem (`isIrreducible_preCycleSubmatrixG'`) whenever $\tilde{\mathbf{M}}$ is irreducible and $\lambda < 1$.
    - We prove the explicit 3-state irreducible aperiodic Section II-B semi-Markov realization counterexample `Papers.arxiv_2203_16826.lemma3_counterexample_zero_col_and_periodic` (and `lemma3_counterexample_semiMarkov_realization`), where state $2$ has $\min_m d_{2,m} = 1$ yet $\mathbf{G}_{1,2} = 1 > 0$, state $0$ has $\min_m d_{0,m} = 0 < 1$ yet column $0$ of $\mathbf{G}$ is zero, and $\mathbf{G}' = \begin{psmallmatrix}0 & 1 \\ 1 & 0\end{psmallmatrix}$ has period $2$. We prove `lemma3_preCycleSubmatrixG'_stationary` without assuming aperiodicity or assuming irreducibility of $\mathbf{G}'$.
 
-4. **Section IV verbatim base transition matrix $\mathbf{M}$ (Section IV, `draft_v1.tex:630`, `arXiv:2203.16826v1`)**:
+4. **Section IV verbatim base transition matrix $\mathbf{M}$ (Section IV, `draft_v1.tex:630`, `arXiv:2203.16826v3`)**:
    In `draft_v1.tex:630`, row 4 of $\mathbf{M}$ is printed verbatim as `[0.3, 0.1, 0.4, 0.3]`, whose sum is $1.1 \ne 1$ (`numericalBaseMatrixVerbatim_not_mem_rowStochastic`). In `numericalBaseMatrix`, entry $(4,4)$ is normalized to `0.2` so row 4 sums to $1$ (`numericalBaseMatrix_mem_rowStochastic`), restoring row-stochasticity and irreducibility of $\tilde{\mathbf{M}}$ (`numericalCascadedMatrix_isIrreducible`).
 
 5. **Standing covariance positivity & infimum notation (`draft_v1.tex:298,372,579`)**:

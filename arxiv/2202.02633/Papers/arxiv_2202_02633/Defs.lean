@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2202_02633.Spectrum
 # Hollow Symmetric Pattern Classes and Graph Spectral Invariants
 
 This module defines the graph-theoretic pattern classes, spectral invariants, and spectral
-arbitrariness predicates of `arXiv:2202.02633v1` on canonical `SimpleGraph` carriers, reusing
+arbitrariness predicates of `arXiv:2202.02633v2` on canonical `SimpleGraph` carriers, reusing
 `SimpleGraph.symmPattern` ($\mathcal{S}(G)$) and `SimpleGraph.minRank` ($\mathrm{mr}(G)$) from
 `PaperLib.Combinatorics.SimpleGraph.MinimumRank`.
 
@@ -40,7 +40,7 @@ arbitrariness predicates of `arXiv:2202.02633v1` on canonical `SimpleGraph` carr
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`):
+Corresponds to `main.tex` (`arXiv:2202.02633v2`):
 - Section 1 (`main.tex`, lines 190--231): $\mathcal{S}_0(G)$, $\mathrm{M}(G)$, $\mathrm{mr}_0(G)$,
   $\mathrm{M}_0(G)$, $\mathrm{MR}_0(G)$, $\mathrm{MM}_0(G)$, $q(G)$, $q_0(G)$, $\mathbf{m}(G)$,
   $\mathbf{m}_0(G)$, and hollow spectrally arbitrary multiplicity lists.

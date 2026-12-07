@@ -32,7 +32,7 @@ of `arXiv:2203.14269v1`:
    equivalence with half-space disjunctions `not_mem_obstacleSet_iff`, and Minkowski enlargement
    safety `not_mem_of_not_mem_add_neg_image` linking `C x_p ∉ 𝕆 ⊕ (-C) ℤ_i` to `C x ∉ 𝕆`.
 3. **Operating regions/modes**: `OperatingMode`, `ValidModeFamily`, and `ModeDisturbanceBounded`
-   (Assumption 2).
+   (Assumption 1).
 4. **Multi-rate planning dynamics and controllability**: `planStateMat`, `planInputMat`, exact
    multi-rate rollout identities `controlTrajectory_const_period` and `controlTrajectory_const_mul`,
    and the PBH proof `isControllable_of_isControllable_plan` that controllability of `(A_p, B_p)`
@@ -56,19 +56,19 @@ Corresponds to `arXiv:2203.14269v1` (`paper.tex`), Sections 2–3:
   `StateInputAdmissible`.
 - Section 2, Eqs. (2)–(3):
   `PolytopeObstacle`, `obstacleSet`, `not_mem_obstacleSet_iff`.
-- Section 2, Assumption 2: `OperatingMode`, `ValidModeFamily`,
+- Section 2, Assumption 1: `OperatingMode`, `ValidModeFamily`,
   `ModeDisturbanceBounded`.
-- Section 3, Eqs. (4), (6), Assumption 1:
+- Section 3, Eqs. (4), (5), Assumption 2:
   `planStateMat`, `planInputMat`, `controlTrajectory_const_period`,
   `controlTrajectory_const_mul`, `isControllable_of_isControllable_plan`.
-- Section 3, Eq. (7): `ContractSet`, `SatisfiesContract`.
+- Section 3, Eq. (6): `ContractSet`, `SatisfiesContract`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped Pointwise
@@ -89,10 +89,10 @@ def StateInputAdmissible (Xset : Set (n → ℝ)) (Uset : Set (m → ℝ))
 /-- Definitional equality for `StateInputAdmissible`. -/
 theorem stateInputAdmissible_def (Xset : Set (n → ℝ)) (Uset : Set (m → ℝ))
     (x : n → ℝ) (u : m → ℝ) :
-    StateInputAdmissible Xset Uset x u = (x ∈ Xset ∧ u ∈ Uset) := rfl
+    StateInputAdmissible Xset Uset x u = (x ∈ Xset ∧ u ∈ Uset) := by rfl
 
 /-- Characterization of `StateInputAdmissible`. -/
-@[simp, grind =]
+@[grind =]
 lemma stateInputAdmissible_iff (Xset : Set (n → ℝ)) (Uset : Set (m → ℝ))
     (x : n → ℝ) (u : m → ℝ) :
     StateInputAdmissible Xset Uset x u ↔ x ∈ Xset ∧ u ∈ Uset := Iff.rfl
@@ -109,12 +109,12 @@ def plantOutput (C : Matrix p n ℝ) (x : n → ℝ) : p → ℝ :=
 
 /-- Definitional expression for `plantOutput`. -/
 theorem plantOutput_def (C : Matrix p n ℝ) (x : n → ℝ) :
-    plantOutput C x = C *ᵥ x := rfl
+    plantOutput C x = C *ᵥ x := by rfl
 
 /-- Evaluation of `plantOutput`. -/
 @[simp, grind =]
 lemma plantOutput_apply (C : Matrix p n ℝ) (x : n → ℝ) :
-    plantOutput C x = C *ᵥ x := rfl
+    plantOutput C x = C *ᵥ x := by rfl
 
 end PlantOutput
 
@@ -130,13 +130,13 @@ def plantStep (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 /-- Definitional expression for `plantStep`. -/
 theorem plantStep_def (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x : n → ℝ) (u : m → ℝ) (w : n → ℝ) :
-    plantStep A B x u w = A *ᵥ x + B *ᵥ u + w := rfl
+    plantStep A B x u w = A *ᵥ x + B *ᵥ u + w := by rfl
 
 /-- Evaluation of `plantStep`. -/
 @[simp, grind =]
 lemma plantStep_apply (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x : n → ℝ) (u : m → ℝ) (w : n → ℝ) :
-    plantStep A B x u w = A *ᵥ x + B *ᵥ u + w := rfl
+    plantStep A B x u w = A *ᵥ x + B *ᵥ u + w := by rfl
 
 /-- Uncertain plant state trajectory `x(k)` starting at `x₀` under control sequence `u` and
 additive disturbance sequence `w`, represented via `Matrix.disturbanceTrajectory`. -/
@@ -144,11 +144,17 @@ def plantTraj [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x₀ : n → ℝ) (u : ℕ → m → ℝ) (w : ℕ → n → ℝ) (k : ℕ) : n → ℝ :=
   Matrix.disturbanceTrajectory A B (1 : Matrix n n ℝ) x₀ u w k
 
+/-- Definitional expression for `plantTraj`. -/
+theorem plantTraj_def [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+    (x₀ : n → ℝ) (u : ℕ → m → ℝ) (w : ℕ → n → ℝ) (k : ℕ) :
+    plantTraj A B x₀ u w k =
+      Matrix.disturbanceTrajectory A B (1 : Matrix n n ℝ) x₀ u w k := by rfl
+
 /-- At `k = 0`, `plantTraj` equals the initial state `x₀`. -/
 @[simp, grind =]
 lemma plantTraj_zero [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x₀ : n → ℝ) (u : ℕ → m → ℝ) (w : ℕ → n → ℝ) :
-    plantTraj A B x₀ u w 0 = x₀ := rfl
+    plantTraj A B x₀ u w 0 = x₀ := by rfl
 
 /-- One-step recurrence for `plantTraj`. -/
 @[simp, grind =]
@@ -193,7 +199,7 @@ def obstacleSet {H : ℕ} (O : Fin H → PolytopeObstacle p) : Set (p → ℝ) :
 
 /-- Definitional expression for `obstacleSet`. -/
 theorem obstacleSet_def {H : ℕ} (O : Fin H → PolytopeObstacle p) :
-    obstacleSet O = ⋃ l : Fin H, (O l).interior := rfl
+    obstacleSet O = ⋃ l : Fin H, (O l).interior := by rfl
 
 /-- Equivalence between obstacle avoidance `y ∉ 𝕆` and the disjunctive half-space condition
 `∀ ℓ, ∃ a, f_{ℓ, a} ≤ (E_ℓ y)_a`. -/
@@ -245,7 +251,7 @@ section OperatingModes
 variable {n m : Type*} [Fintype n] [Fintype m]
 
 /-- Low-layer controller operating region/mode `i` specified by convex polyhedral state and
-input regions `𝕏_i`, `𝕌_i` and compact convex polyhedral disturbance bound `𝕎_i` containing `0`. -/
+input regions `𝕏_i`, `𝕌_i` and compact convex polyhedral disturbance bound `𝕎_i`. -/
 @[ext]
 structure OperatingMode (n m : Type*) where
   /-- Mode state operating region `𝕏_i`. -/
@@ -262,17 +268,17 @@ structure OperatingMode (n m : Type*) where
   distSet_poly : TauCeti.IsConvexPolyhedron distSet
   /-- `𝕎_i` is compact. -/
   distSet_compact : IsCompact distSet
-  /-- Zero disturbance belongs to `𝕎_i`. -/
-  zero_mem_distSet : (0 : n → ℝ) ∈ distSet
 
 /-- Every operating mode `i` lies inside the global state and input constraint sets
 `Xset`, `Uset`. -/
+@[expose]
 def ValidModeFamily {Nw : ℕ} (Xset : Set (n → ℝ)) (Uset : Set (m → ℝ))
     (modes : Fin Nw → OperatingMode n m) : Prop :=
   ∀ i : Fin Nw, (modes i).stateSet ⊆ Xset ∧ (modes i).inputSet ⊆ Uset
 
-/-- Mode-dependent disturbance bound (Assumption 2): whenever `(x, u) ∈ 𝕏_i × 𝕌_i`, the realized
+/-- Mode-dependent disturbance bound (Assumption 1): whenever `(x, u) ∈ 𝕏_i × 𝕌_i`, the realized
 disturbance satisfies `w ∈ 𝕎_i`. -/
+@[expose]
 def ModeDisturbanceBounded {Nw : ℕ} (modes : Fin Nw → OperatingMode n m)
     (x : n → ℝ) (u : m → ℝ) (w : n → ℝ) : Prop :=
   ∀ i : Fin Nw, x ∈ (modes i).stateSet → u ∈ (modes i).inputSet → w ∈ (modes i).distSet
@@ -291,7 +297,7 @@ def planStateMat (A : Matrix n n ℝ) (M : ℕ) : Matrix n n ℝ :=
 
 /-- Definitional expression for `planStateMat`. -/
 theorem planStateMat_def (A : Matrix n n ℝ) (M : ℕ) :
-    planStateMat A M = A ^ M := rfl
+    planStateMat A M = A ^ M := by rfl
 
 /-- Zero-horizon planning state matrix `A ^ 0 = 1`. -/
 @[simp, grind =]
@@ -306,7 +312,7 @@ def planInputMat (A : Matrix n n ℝ) (B : Matrix n m ℝ) (M : ℕ) :
 
 /-- Definitional expression for `planInputMat`. -/
 theorem planInputMat_def (A : Matrix n n ℝ) (B : Matrix n m ℝ) (M : ℕ) :
-    planInputMat A B M = ∑ i ∈ Finset.range M, A ^ i * B := rfl
+    planInputMat A B M = ∑ i ∈ Finset.range M, A ^ i * B := by rfl
 
 /-- Zero-horizon planning input matrix `0`. -/
 @[simp, grind =]
@@ -435,8 +441,6 @@ structure ContractSet (n : Type*) where
   poly : TauCeti.IsConvexPolyhedron set
   /-- `ℤ_i` is compact. -/
   compact : IsCompact set
-  /-- Zero tracking error belongs to `ℤ_i`. -/
-  zero_mem : (0 : n → ℝ) ∈ set
 
 /-- Contract satisfaction at a planning instant: `x((k_p + 1) M) - x_p(k_p + 1) ∈ ℤ_i`. -/
 def SatisfiesContract (Z : ContractSet n) (x_plant x_plan : n → ℝ) : Prop :=
@@ -444,12 +448,12 @@ def SatisfiesContract (Z : ContractSet n) (x_plant x_plan : n → ℝ) : Prop :=
 
 /-- Definitional equality for `SatisfiesContract`. -/
 theorem satisfiesContract_def (Z : ContractSet n) (x_plant x_plan : n → ℝ) :
-    SatisfiesContract Z x_plant x_plan = (x_plant - x_plan ∈ Z.set) := rfl
+    SatisfiesContract Z x_plant x_plan = (x_plant - x_plan ∈ Z.set) := by rfl
 
 /-- Characterization of `SatisfiesContract`. -/
 @[simp, grind =]
 lemma satisfiesContract_iff (Z : ContractSet n) (x_plant x_plan : n → ℝ) :
-    SatisfiesContract Z x_plant x_plan ↔ x_plant - x_plan ∈ Z.set := Iff.rfl
+    SatisfiesContract Z x_plant x_plan ↔ x_plant - x_plan ∈ Z.set := by rfl
 
 end Contracts
 

@@ -24,9 +24,9 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 # Convergence Rates for Biased Risk Minimization (`thrm-pwc-rate` & `corollary-pwc-rate`)
 
 Formalizes the unconditional finite-sample and asymptotic (`Asymptotics.IsBigO` / `IsTheta`)
-excess-risk bounds for biased KDE risk minimization over `classD0` (Theorem `\ref{thrm-pwc-rate}`)
-and `classC0` (Corollary `\ref{corollary-pwc-rate}`) in `arXiv:2205.00336`, connects the
-explicit isotonic PAVA estimator (`\eqref{eq-penaltyabsorption}`) to Theorem `\ref{thrm-pwc-rate}`
+excess-risk bounds for biased KDE risk minimization over `classD0` (Theorem 4)
+and `classC0` (Corollary 1) in `arXiv:2205.00336`, connects the
+explicit isotonic PAVA estimator (Eq. (15)) to Theorem 4
 over almost-surely distinct Gaussian samples, and provides concrete non-degenerate joint
 non-vacuity witnesses, all under standard Lean axioms.
 
@@ -40,21 +40,21 @@ non-vacuity witnesses, all under standard Lean axioms.
   estimators (automatic measurability discharged via `BiasedMinimizerExistence.lean`).
 - `Papers.arxiv_2205_00336.pwc_d0_excess_risk_isBigO`,
   `Papers.arxiv_2205_00336.pwc_c0_excess_risk_isBigO`: asymptotic `Asymptotics.IsBigO` forms of
-  Theorem `\ref{thrm-pwc-rate}` and Corollary `\ref{corollary-pwc-rate}` under
+  Theorem 4 and Corollary 1 under
   $h_n \asymp \sigma n^{-1/6}$ (`IsTheta`).
 - `Papers.arxiv_2205_00336.ae_strictMono_sort_gaussian`,
   `Papers.arxiv_2205_00336.pavaBiasedD0Estimator`,
   `Papers.arxiv_2205_00336.pwc_pava_excess_risk_isBigO`: almost-sure distinctness of
-  independent Gaussian observations, explicit PAVA estimator from `\eqref{eq-penaltyabsorption}`,
+  independent Gaussian observations, explicit PAVA estimator from Eq. (15),
   and its $n^{-1/3}(C_n + \sqrt{\log n})^2$ regret rate.
 - `Papers.arxiv_2205_00336.exists_pwc_d0_rate_joint_witness`,
   `Papers.arxiv_2205_00336.exists_pwc_c0_rate_joint_witness`: concrete non-degenerate joint
-  non-vacuity witnesses for Theorem `\ref{thrm-pwc-rate}` and Corollary `\ref{corollary-pwc-rate}`.
+  non-vacuity witnesses for Theorem 4 and Corollary 1.
 
 ## Source correspondence
 
-Corresponds to Theorem `\ref{thrm-pwc-rate}`, Corollary `\ref{corollary-pwc-rate}`, and
-`\eqref{eq-penaltyabsorption}` in `paper.tex` (lines 301–349) and
+Corresponds to Theorem 4, Corollary 1, and
+Eq. (15) in `paper.tex` (lines 301–349) and
 Appendix B of `supplement.tex` (lines 754–915).
 
 ## Formalization notes
@@ -195,7 +195,7 @@ private lemma extract_bandwidth_constants {σ : ℝ} (hσ : 0 < σ) (h : ℕ →
       exact mul_le_mul_of_nonneg_right (le_max_left _ _) hrate_pos.le)
   exact ⟨hc₁_le, hc₂_le⟩
 
-/-- **Theorem `\ref{thrm-pwc-rate}` (`Asymptotics.IsBigO` form, exact ERM over `classD0`)**:
+/-- **Theorem 4 (`Asymptotics.IsBigO` form, exact ERM over `classD0`)**:
 for independent $X_i \sim N(\theta_i, \sigma^2)$ with $|\theta_i| \le C_n$,
 $b_n = \sqrt{(8/3)\sigma^2 \log n}$, and $h_n > 0$ satisfying $h_n \asymp \sigma n^{-1/6}$,
 any exact biased-risk minimizer $\tilde{d}_{h_n} \in \mathcal{D}_{0,n}$ achieves
@@ -226,7 +226,7 @@ theorem pwc_d0_excess_risk_isBigO {σ : ℝ} (hσ : 0 < σ)
   rw [Real.norm_eq_abs, Real.norm_of_nonneg hrate_nn]
   simpa only [mul_assoc] using habs
 
-/-- **Corollary `\ref{corollary-pwc-rate}` (`Asymptotics.IsBigO` form, exact ERM over `classC0`)**:
+/-- **Corollary 1 (`Asymptotics.IsBigO` form, exact ERM over `classC0`)**:
 any exact biased-risk minimizer $\bar{d}_{h_n} \in \mathcal{C}_{0,n}$ achieves
 $$R(\bar{d}_{h_n}; \theta) - R(d^*; \theta) =
   \mathcal{O}\left\{ n^{-1/3}\left(C_n + \log^{1/2} n\right)^2 \right\}.$$ -/
@@ -255,7 +255,7 @@ theorem pwc_c0_excess_risk_isBigO {σ : ℝ} (hσ : 0 < σ)
   rw [Real.norm_eq_abs, Real.norm_of_nonneg hrate_nn]
   simpa only [mul_assoc] using habs
 
-/-- **Theorem `\ref{thrm-pwc-rate}` (approximate $\varepsilon_n$-ERM version over `classD0`)**:
+/-- **Theorem 4 (approximate $\varepsilon_n$-ERM version over `classD0`)**:
 extends `pwc_d0_excess_risk_isBigO` to measurable $\varepsilon_n$-minimizers whenever
 $\varepsilon_n = \mathcal{O}(n^{-1/3}(C_n + \sqrt{\log n})^2)$. -/
 theorem pwc_d0_excess_risk_isBigO_approx {σ : ℝ} (hσ : 0 < σ)
@@ -293,7 +293,7 @@ theorem pwc_d0_excess_risk_isBigO_approx {σ : ℝ} (hσ : 0 < σ)
   rw [Real.norm_eq_abs, Real.norm_of_nonneg hrate_nn]
   nlinarith [habs, hε_le]
 
-/-- **Corollary `\ref{corollary-pwc-rate}` (approximate $\varepsilon_n$-ERM version over
+/-- **Corollary 1 (approximate $\varepsilon_n$-ERM version over
 `classC0`)**. -/
 theorem pwc_c0_excess_risk_isBigO_approx {σ : ℝ} (hσ : 0 < σ)
     (Ω : ℕ → Type*) [∀ n, MeasurableSpace (Ω n)] (P : ∀ n, Measure (Ω n))
@@ -398,8 +398,7 @@ private lemma biasedRisk_comp_perm' {σ h : ℝ} (hh : 0 < h) {n : ℕ} (d : ℝ
   congr 2; congr 1; exact Fintype.sum_equiv perm _ (fun i ↦ (x i - d (x i)) ^ 2) fun _ ↦ rfl
 
 /-- Choice of a continuous-KDE minimizer on the `k`-th consecutive sorted order-statistic
-interval `[y k, y (k + 1)]`, corresponding to the knot specification in Theorem
-`\ref{thrm-pwc-implementation}`. -/
+interval `[y k, y (k + 1)]`, corresponding to the knot specification in Theorem 3. -/
 def pwcSortedKnot {n : ℕ} (h : ℝ) (x : Fin n → ℝ) (k : Fin (n - 1)) :
     {t : ℝ //
       t ∈ Set.Icc ((x ∘ Tuple.sort x) ⟨k.1, by omega⟩)
@@ -416,7 +415,7 @@ def pwcSortedKnot {n : ℕ} (h : ℝ) (x : Fin n → ℝ) (k : Fin (n - 1)) :
   have hex := isCompact_Icc.exists_isMinOn hne (continuous_kdeEst h x).continuousOn
   exact ⟨hex.choose, hex.choose_spec⟩
 
-/-- Explicit PAVA-based biased-risk minimizer over `classD0` (`\eqref{eq-penaltyabsorption}`):
+/-- Explicit PAVA-based biased-risk minimizer over `classD0` (Eq. (15)):
 sorts the observations via `Tuple.sort x`, places knots at the minima of `kdeEst h x` between
 consecutive order statistics, and applies `isotoneStandardPava` to `pavaAbsorbedTarget` when all
 observations are distinct (falling back to `exists_isBiasedD0Minimizer` on tie sets of measure
@@ -456,8 +455,8 @@ theorem pavaBiasedD0Estimator_isBiasedD0Minimizer {σ h : ℝ} (hh : 0 < h) {n :
   · exact (exists_isBiasedD0Minimizer σ hh hn hb x).choose_spec
 
 /-- On an independent Gaussian sequence with $\sigma > 0$, `pavaBiasedD0Estimator` almost surely
-coincides with the explicit sorted PAVA estimator `pwcFromVec` of `\eqref{eq-penaltyabsorption}`
-and achieves the $n^{-1/3}(C_n + \sqrt{\log n})^2$ regret rate of Theorem `\ref{thrm-pwc-rate}`. -/
+coincides with the explicit sorted PAVA estimator `pwcFromVec` of Eq. (15)
+and achieves the $n^{-1/3}(C_n + \sqrt{\log n})^2$ regret rate of Theorem 4. -/
 theorem pwc_pava_excess_risk_isBigO {σ : ℝ} (hσ : 0 < σ)
     (Ω : ℕ → Type*) [∀ n, MeasurableSpace (Ω n)] (P : ∀ n, Measure (Ω n))
     (θ : ∀ n, Fin n → ℝ) (C : ℕ → ℝ) (hθ : ∀ n i, |θ n i| ≤ C n)
@@ -497,9 +496,9 @@ theorem pwc_pava_excess_risk_isBigO {σ : ℝ} (hσ : 0 < σ)
     exact pavaBiasedD0Estimator_isBiasedD0Minimizer (hh_pos n) hn
       (Real.sqrt_nonneg ((8 / 3 : ℝ) * σ ^ 2 * Real.log (n : ℝ))) (fun i ↦ X n i ω)
 
-/-- Concrete non-degenerate intended-domain joint non-vacuity witness for Theorem
-`\ref{thrm-pwc-rate}` using `pavaBiasedD0Estimator`, non-constant means
-$\theta_n(i) = (-1)^i$, $\sigma = 1$, and $h_n = n^{-1/6}$. -/
+/-- Concrete non-degenerate intended-domain joint non-vacuity witness for Theorem 4 using
+`pavaBiasedD0Estimator`, non-constant means $\theta_n(i) = (-1)^i$, $\sigma = 1$, and
+$h_n = n^{-1/6}$. -/
 theorem exists_pwc_d0_rate_joint_witness :
     ∃ (Ω : ℕ → Type) (_ : ∀ n, MeasurableSpace (Ω n)) (P : ∀ n, Measure (Ω n))
       (_ : ∀ n, IsProbabilityMeasure (P n)) (θ : ∀ n, Fin n → ℝ) (C : ℕ → ℝ)
@@ -551,8 +550,8 @@ theorem exists_pwc_d0_rate_joint_witness :
     pwc_d0_excess_risk_isBigO zero_lt_one Ω P θ C hθ X hindep hlaw h
       (Eventually.of_forall hh_pos) hh_theta dhat hd_erm⟩
 
-/-- Concrete non-degenerate intended-domain joint non-vacuity witness for Corollary
-`\ref{corollary-pwc-rate}` over `classC0`. -/
+/-- Concrete non-degenerate intended-domain joint non-vacuity witness for Corollary 1 over
+`classC0`. -/
 theorem exists_pwc_c0_rate_joint_witness :
     ∃ (Ω : ℕ → Type) (_ : ∀ n, MeasurableSpace (Ω n)) (P : ∀ n, Measure (Ω n))
       (_ : ∀ n, IsProbabilityMeasure (P n)) (θ : ∀ n, Fin n → ℝ) (C : ℕ → ℝ)

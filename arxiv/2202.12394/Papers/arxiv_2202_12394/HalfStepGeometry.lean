@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitri Martila, Stefan Groote, "Evaluation
-   of the Gauss integral", arXiv:2202.12394 (v1), https://arxiv.org/abs/2202.12394, DOI:
+   of the Gauss integral", arXiv:2202.12394 (v2), https://arxiv.org/abs/2202.12394, DOI:
    https://doi.org/10.3390/stats5020032. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Function.Jacobian
 
 Formalizes the geometric half-step construction (`gauss.tex` Section 5, lines 229–276) and the
 exact order-statistic region correspondences for $N = 2, 3, 4$ of Dmitri Martila and Stefan Groote,
-*Evaluation of the Gauss integral* (`arXiv:2202.12394v1`, *Stats* 2022, 5(2), 538–545), under
+*Evaluation of the Gauss integral* (`arXiv:2202.12394v2`, *Stats* 2022, 5(2), 538–545), under
 standard Lean axioms:
 
 - Definitions of the half-step 16-angle regions `halfStepInner16Gon`, `halfStepOuter16Gon`, their

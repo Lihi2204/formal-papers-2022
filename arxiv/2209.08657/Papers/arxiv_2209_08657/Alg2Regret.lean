@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,22 +17,22 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Theorem 7.2: `O(√n log n)` Regenerative Regret for Algorithm 2
+# Theorem 4.7: `O(√n log n)` Regenerative Regret for Algorithm 2
 
-Proof of Theorem `\ref{7.2}` (`main.tex` L752–757, L1598–1710) from Owen Shen,
-*Online Regenerative Learning* (`arXiv:2209.08657v1`), under standard Lean axioms:
+Proof of Theorem 4.7 (`main.tex` L752–757, L1598–1710) from Owen Shen,
+*Online Regenerative Learning* (`arXiv:2209.08657v2`), under standard Lean axioms:
 
 - Both the `DualBasedPolicy` execution `alg2Policy` and the literal warmup-zero rule
   `alg2LiteralAction` (`alg2LiteralRegret`) achieve `O(√n log n)` expected regret for all
-  horizons `n ≥ 2` under `IsRegenerativeOLP` (`m ≥ 2`, `T ≥ 1`).
+  horizons `n ≥ 2` under `IsRegenerativeOLP` (`m : ℕ`, `T ≥ 1`).
 - The martingale/Doob gap in `main.tex` L1679–1687 is replaced by direct pathwise depletion and
   leftover control (`Alg2ConsDepletion`) combined with `L¹`/`L²` regenerative dual convergence.
 
 ## Main declarations
 - Explicit parameterized bound: `alg2_regret_and_literal_of_dualConv`.
 - Horizon-zero identity: `alg2_regret_zero`.
-- Theorem `\ref{7.2}` (`DualBasedPolicy`): `thm_72_dynamicLearning_regret`.
-- Theorem `\ref{7.2}` (literal warmup-zero rule): `thm_72_dynamicLearning_regret_literal`.
+- Theorem 4.7 (`DualBasedPolicy`): `thm_72_dynamicLearning_regret`.
+- Theorem 4.7 (literal warmup-zero rule): `thm_72_dynamicLearning_regret_literal`.
 - 2-dimensional non-vacuity instantiation: `thm_72_dynamicLearning_regret_dimTwo_witness`.
 -/
 
@@ -287,8 +287,25 @@ private lemma dualPolicyPrice_alg2_match {Ω : Type*} [MeasurableSpace Ω] {μ :
         (fun j : Fin (alg2EpochStart n (alg2EpochIdx n (by omega) t.1).1) ↦ P.value j.1 ω) := by
   rw [dualPolicyPrice_alg2_eq hn]; rfl
 
+private def mLogScale (m : ℕ) : ℝ := max ((m : ℝ) * Real.log m) 1
+
+private lemma one_le_mLogScale (m : ℕ) : 1 ≤ mLogScale m := le_max_right _ _
+
+private lemma mLogScale_eq_of_two_le {m : ℕ} (hm : 2 ≤ m) :
+    mLogScale m = (m : ℝ) * Real.log m := by
+  have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by
+    have hexp : Real.exp (1 / 2 : ℝ) < 2 := by
+      have hsq : Real.exp (1 / 2 : ℝ) ^ 2 < 2 ^ 2 := by
+        rw [sq, ← Real.exp_add]; norm_num; linarith [Real.exp_one_lt_d9]
+      nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos _) hexp
+  have hlogm : (1 / 2 : ℝ) < Real.log m :=
+    hlog2.trans_le (Real.log_le_log (by norm_num) hm2)
+  exact max_eq_left (by nlinarith)
+
 private lemma alg2_l2_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {m T n : ℕ} (hm : 2 ≤ m) (hn : max m 3 ≤ n)
+    [IsProbabilityMeasure μ] {m T n : ℕ} (_hm : 1 ≤ m) (hn : max m 3 ≤ n)
     {P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T}
     {d pStar : EuclideanSpace ℝ (Fin m)} {d_under d_bar rbar abar lamMin lamDens muDens C_dc : ℝ}
     (hOLP : IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens)
@@ -297,11 +314,11 @@ private lemma alg2_l2_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
       ∫ ω, ‖olpDualOptSelector d d_under rbar
           (fun j : Fin u₀ ↦ (P.value j.1 ω).1) (fun j : Fin u₀ ↦ (P.value j.1 ω).2) -
           pStar‖ ^ 2 ∂μ ≤
-        C_dc * ((m : ℝ) * Real.log m * Real.log (Real.log u₀) / (u₀ : ℝ))) :
+        C_dc * (mLogScale m * Real.log (Real.log u₀) / (u₀ : ℝ))) :
     ∑ t : Fin n, ∫ ω, ‖dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
         (fun j : Fin n ↦ (P.value j.1 ω).2) d (alg2Policy d d_under rbar n) t - pStar‖ ^ 2 ∂μ ≤
       (4 * (max m 3 : ℝ) * (2 * (rbar / d_under)) ^ 2 +
-        24 * C_dc * (m : ℝ) * Real.log m) * (Real.sqrt n * Real.log n) := by
+        24 * C_dc * mLogScale m) * (Real.sqrt n * Real.log n) := by
   have hn3 : 3 ≤ n := le_trans (le_max_right m 3) hn
   have hn2 : 2 ≤ n := by omega
   let L := alg2NumEpochs n
@@ -342,11 +359,11 @@ private lemma alg2_l2_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
           mul_le_mul_of_nonneg_left hsqrtlog (by positivity)
       _ = 4 * (max m 3 : ℝ) * (2 * (rbar / d_under)) ^ 2 * (Real.sqrt n * Real.log n) := by ring
   let largeSet : Finset (Fin n) := Finset.univ.filter fun t : Fin n ↦ ¬ u (ep t).1 < max m 3
-  have hlog_m_nn : 0 ≤ Real.log m := (Real.log_pos (by exact_mod_cast (by omega : 1 < m))).le
+  have hml_nn : 0 ≤ mLogScale m := le_trans zero_le_one (one_le_mLogScale m)
   have hlog_m_le := sqrt_log_log_le_log_r2 hn3
   have hlarge_fiber (k : Fin L) :
       ∑ t ∈ largeSet.filter (fun t ↦ ep t = k), ∫ ω, ‖p_t t ω - pStar‖ ^ 2 ∂μ ≤
-        4 * C_dc * (m : ℝ) * Real.log m * Real.log n := by
+        4 * C_dc * mLogScale m * Real.log n := by
     by_cases hkn : max m 3 ≤ u k.1
     · have hk1 : 1 ≤ k.1 := by
         by_contra hk0
@@ -358,7 +375,7 @@ private lemma alg2_l2_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
         exact_mod_cast (by omega : 0 < u k.1)
       have hterm (t : Fin n) (ht : t ∈ largeSet.filter (fun t ↦ ep t = k)) :
           ∫ ω, ‖p_t t ω - pStar‖ ^ 2 ∂μ ≤
-            C_dc * ((m : ℝ) * Real.log m * Real.log n / (u k.1 : ℝ)) := by
+            C_dc * (mLogScale m * Real.log n / (u k.1 : ℝ)) := by
         have hep : ep t = k := (Finset.mem_filter.mp ht).2
         have hp_eq (ω : Ω) : p_t t ω = olpDualOptSelector d d_under rbar
             (fun j : Fin (u k.1) ↦ (P.value j.1 ω).1)
@@ -385,15 +402,15 @@ private lemma alg2_l2_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
         (Nat.cast_le.mpr (Finset.card_le_card hfib_sub)).trans (alg2_fiber_bounds hn3 k hk1).1
       calc ∑ t ∈ largeSet.filter (fun t ↦ ep t = k), ∫ ω, ‖p_t t ω - pStar‖ ^ 2 ∂μ
           ≤ ∑ _t ∈ largeSet.filter (fun t ↦ ep t = k),
-              C_dc * ((m : ℝ) * Real.log m * Real.log n / (u k.1 : ℝ)) :=
+              C_dc * (mLogScale m * Real.log n / (u k.1 : ℝ)) :=
             Finset.sum_le_sum hterm
         _ = ((largeSet.filter (fun t ↦ ep t = k)).card : ℝ) *
-              (C_dc * ((m : ℝ) * Real.log m * Real.log n / (u k.1 : ℝ))) := by
+              (C_dc * (mLogScale m * Real.log n / (u k.1 : ℝ))) := by
             rw [Finset.sum_const, nsmul_eq_mul]
         _ ≤ (4 * (u k.1 : ℝ)) *
-              (C_dc * ((m : ℝ) * Real.log m * Real.log n / (u k.1 : ℝ))) :=
+              (C_dc * (mLogScale m * Real.log n / (u k.1 : ℝ))) :=
             mul_le_mul_of_nonneg_right hcard_le (by positivity)
-        _ = 4 * C_dc * (m : ℝ) * Real.log m * Real.log n := by
+        _ = 4 * C_dc * mLogScale m * Real.log n := by
             field_simp [huk_pos.ne']
     · have hemp : largeSet.filter (fun t ↦ ep t = k) = ∅ := by
         ext t; simp only [largeSet, Finset.mem_filter, Finset.mem_univ, true_and,
@@ -403,35 +420,31 @@ private lemma alg2_l2_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
       have : 0 ≤ Real.log n := (zero_lt_one.trans (one_lt_log_of_three_le_r2 hn3)).le
       positivity
   have hlarge_le : ∑ t ∈ largeSet, ∫ ω, ‖p_t t ω - pStar‖ ^ 2 ∂μ ≤
-      24 * C_dc * (m : ℝ) * Real.log m * (Real.sqrt n * Real.log n) := by
+      24 * C_dc * mLogScale m * (Real.sqrt n * Real.log n) := by
     have hsplit_fib : ∑ t ∈ largeSet, ∫ ω, ‖p_t t ω - pStar‖ ^ 2 ∂μ =
         ∑ k : Fin L, ∑ t ∈ largeSet.filter (fun t ↦ ep t = k),
           ∫ ω, ‖p_t t ω - pStar‖ ^ 2 ∂μ := by
       rw [← Finset.sum_fiberwise_of_maps_to (g := ep) (fun _ _ ↦ Finset.mem_univ _)]
+    have hln_nn : 0 ≤ Real.log n := (zero_lt_one.trans (one_lt_log_of_three_le_r2 hn3)).le
     have hL_le : (L : ℝ) ≤ 3 * Real.log n := alg2NumEpochs_le_three_log hn3
-    have hlog_sq : Real.log n * Real.log n ≤ 2 * Real.sqrt n * Real.log n := by
-      have hln_nn : 0 ≤ Real.log n := (zero_lt_one.trans (one_lt_log_of_three_le_r2 hn3)).le
-      exact mul_le_mul_of_nonneg_right (log_le_two_sqrt_r2 (by positivity)) hln_nn
+    have hlog_sq : Real.log n * Real.log n ≤ 2 * Real.sqrt n * Real.log n :=
+      mul_le_mul_of_nonneg_right (log_le_two_sqrt_r2 (by positivity)) hln_nn
     calc ∑ t ∈ largeSet, ∫ ω, ‖p_t t ω - pStar‖ ^ 2 ∂μ
         = ∑ k : Fin L, ∑ t ∈ largeSet.filter (fun t ↦ ep t = k),
             ∫ ω, ‖p_t t ω - pStar‖ ^ 2 ∂μ := hsplit_fib
-      _ ≤ ∑ _k : Fin L, 4 * C_dc * (m : ℝ) * Real.log m * Real.log n :=
-          Finset.sum_le_sum fun k _ ↦ hlarge_fiber k
-      _ = (L : ℝ) * (4 * C_dc * (m : ℝ) * Real.log m * Real.log n) := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      _ ≤ (3 * Real.log n) * (4 * C_dc * (m : ℝ) * Real.log m * Real.log n) := by
-          have : 0 ≤ Real.log n := (zero_lt_one.trans (one_lt_log_of_three_le_r2 hn3)).le
-          exact mul_le_mul_of_nonneg_right hL_le (by positivity)
-      _ = 12 * C_dc * (m : ℝ) * Real.log m * (Real.log n * Real.log n) := by ring
-      _ ≤ 12 * C_dc * (m : ℝ) * Real.log m * (2 * Real.sqrt n * Real.log n) :=
-          mul_le_mul_of_nonneg_left hlog_sq (by positivity)
-      _ = 24 * C_dc * (m : ℝ) * Real.log m * (Real.sqrt n * Real.log n) := by ring
+      _ ≤ (L : ℝ) * (4 * C_dc * mLogScale m * Real.log n) :=
+          (Finset.sum_le_sum fun k _ ↦ hlarge_fiber k).trans_eq
+            (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul])
+      _ ≤ 12 * C_dc * mLogScale m * (Real.log n * Real.log n) :=
+          (mul_le_mul_of_nonneg_right hL_le (by positivity)).trans_eq (by ring)
+      _ ≤ 24 * C_dc * mLogScale m * (Real.sqrt n * Real.log n) :=
+          (mul_le_mul_of_nonneg_left hlog_sq (by positivity)).trans_eq (by ring)
   rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
     (fun t : Fin n ↦ u (ep t).1 < max m 3)]
   exact (add_le_add htiny_le hlarge_le).trans_eq (by ring)
 
 private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {m T n : ℕ} (hm : 2 ≤ m) (hT : 1 ≤ T) (hn : max m 3 ≤ n)
+    [IsProbabilityMeasure μ] {m T n : ℕ} (_hm : 1 ≤ m) (hT : 1 ≤ T) (hn : max m 3 ≤ n)
     {P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T}
     {d pStar : EuclideanSpace ℝ (Fin m)} {d_under d_bar rbar abar lamMin lamDens muDens C_dc : ℝ}
     (hOLP : IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens)
@@ -439,13 +452,13 @@ private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     (hDC_l1 : ∀ {u₀ : ℕ}, max m 3 ≤ u₀ →
       ∫ ω, ‖olpDualOptSelector d d_under rbar
           (fun j : Fin u₀ ↦ (P.value j.1 ω).1) (fun j : Fin u₀ ↦ (P.value j.1 ω).2) - pStar‖ ∂μ ≤
-        C_dc * Real.sqrt ((m : ℝ) * Real.log m * Real.log (Real.log u₀) / (u₀ : ℝ)))
+        C_dc * Real.sqrt (mLogScale m * Real.log (Real.log u₀) / (u₀ : ℝ)))
     (i : Fin m) :
     ∑ t : Fin n, ∫ ω, |alg2CoordCons (dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
         (fun j : Fin n ↦ (P.value j.1 ω).2) d (alg2Policy d d_under rbar n) t) i (P.value t.1 ω) -
         alg2CoordCons pStar i (P.value t.1 ω)| ∂μ ≤
       ((4 * (max m 3 : ℝ) + 6 * (T : ℝ)) * abar +
-        20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m)) *
+        20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m)) *
         (Real.sqrt n * Real.log n) := by
   have hn3 : 3 ≤ n := le_trans (le_max_right m 3) hn
   have hn2 : 2 ≤ n := by omega
@@ -541,13 +554,13 @@ private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
           mul_le_mul_of_nonneg_right hcard_r hOLP.habar_pos.le
       _ = (4 * (max m 3 : ℝ) + 6 * (T : ℝ)) * abar * (Real.sqrt n * Real.log n) := by ring
   let postSet := Finset.univ.filter fun t : Fin n ↦ ¬ (u (ep t).1 < max m 3 ∨ t.1 < u (ep t).1 + T)
-  have hlog_m_nn : 0 ≤ Real.log m := (Real.log_pos (by exact_mod_cast (by omega : 1 < m))).le
+  have hml_nn : 0 ≤ mLogScale m := le_trans zero_le_one (one_le_mLogScale m)
   have hlog_m_le := sqrt_log_log_le_log_r2 hn3
   have hmu_pos := hOLP.hmuDens_pos
   have ha_pos := hOLP.habar_pos
   have hpost_fiber (k : Fin L) :
       ∑ t ∈ postSet.filter (fun t ↦ ep t = k), ∫ ω, f t ω ∂μ ≤
-        2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) *
+        2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m) *
           Real.log n * (Real.sqrt (alg2Delta n)) ^ k.1 := by
     by_cases hkn : max m 3 ≤ u k.1
     · have hk1 : 1 ≤ k.1 := by
@@ -557,7 +570,7 @@ private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
         omega
       have hterm (t : Fin n) (ht : t ∈ postSet.filter (fun t ↦ ep t = k)) :
           ∫ ω, f t ω ∂μ ≤ muDens * abar ^ 2 *
-            (C_dc * Real.sqrt ((m : ℝ) * Real.log m) * Real.log n / Real.sqrt (u k.1 : ℝ)) := by
+            (C_dc * Real.sqrt (mLogScale m) * Real.log n / Real.sqrt (u k.1 : ℝ)) := by
         obtain ⟨ht_post, hep⟩ := Finset.mem_filter.mp ht
         have hpost_props : max m 3 ≤ u k.1 ∧ u k.1 + T ≤ t.1 := by
           simp only [postSet, Finset.mem_filter, Finset.mem_univ, true_and, not_or,
@@ -578,7 +591,7 @@ private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
           have hk0 : k.1 ≠ 0 := by omega
           rw [hmt, hep', alg2EpochPriceFn]; simp only [hk0, ↓reduceIte]; rfl
         have hl1 : ∫ ω, ‖p_t t ω - pStar‖ ∂μ ≤
-            C_dc * Real.sqrt ((m : ℝ) * Real.log m) * Real.log n / Real.sqrt (u k.1 : ℝ) := by
+            C_dc * Real.sqrt (mLogScale m) * Real.log n / Real.sqrt (u k.1 : ℝ) := by
           simp_rw [hp_eq]
           refine (hDC_l1 hkn).trans ?_
           have hu3 : 3 ≤ u k.1 := (le_max_right m 3).trans hkn
@@ -588,10 +601,10 @@ private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
           have hll_le : Real.log (Real.log (u k.1 : ℝ)) ≤ Real.log (Real.log n) :=
             Real.log_le_log (zero_lt_one.trans (one_lt_log_of_three_le_r2 hu3))
               (Real.log_le_log (by positivity) (by exact_mod_cast huk_le_n))
-          have hnum : Real.sqrt ((m : ℝ) * Real.log m * Real.log (Real.log (u k.1 : ℝ)) /
+          have hnum : Real.sqrt (mLogScale m * Real.log (Real.log (u k.1 : ℝ)) /
               (u k.1 : ℝ)) ≤
-              Real.sqrt ((m : ℝ) * Real.log m) * Real.log n / Real.sqrt (u k.1 : ℝ) := by
-            rw [Real.sqrt_div (by positivity), Real.sqrt_mul (by positivity)]
+              Real.sqrt (mLogScale m) * Real.log n / Real.sqrt (u k.1 : ℝ) := by
+            rw [Real.sqrt_div (by positivity), Real.sqrt_mul hml_nn]
             exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
               ((Real.sqrt_le_sqrt hll_le).trans hlog_m_le.2.2) (Real.sqrt_nonneg _))
               (Real.sqrt_nonneg _)
@@ -605,17 +618,17 @@ private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
         (alg2_fiber_bounds hn3 k hk1).2
       calc ∑ t ∈ postSet.filter (fun t ↦ ep t = k), ∫ ω, f t ω ∂μ
           ≤ ∑ _t ∈ postSet.filter (fun t ↦ ep t = k), muDens * abar ^ 2 *
-              (C_dc * Real.sqrt ((m : ℝ) * Real.log m) * Real.log n / Real.sqrt (u k.1 : ℝ)) :=
+              (C_dc * Real.sqrt (mLogScale m) * Real.log n / Real.sqrt (u k.1 : ℝ)) :=
             Finset.sum_le_sum hterm
         _ = ((postSet.filter (fun t ↦ ep t = k)).card : ℝ) / Real.sqrt (u k.1 : ℝ) *
-              (muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) * Real.log n) := by
+              (muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m) * Real.log n) := by
             rw [Finset.sum_const, nsmul_eq_mul]; ring
         _ ≤ (2 * Real.sqrt 2 * (Real.sqrt (alg2Delta n)) ^ k.1) *
-              (muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) * Real.log n) :=
+              (muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m) * Real.log n) :=
             mul_le_mul_of_nonneg_right hcard_div (by
               have : 0 ≤ Real.log n := (zero_lt_one.trans (one_lt_log_of_three_le_r2 hn3)).le
               positivity)
-        _ = 2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) *
+        _ = 2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m) *
               Real.log n * (Real.sqrt (alg2Delta n)) ^ k.1 := by ring
     · have hemp : postSet.filter (fun t ↦ ep t = k) = ∅ := by
         ext t; simp only [postSet, Finset.mem_filter, Finset.mem_univ, true_and, not_or, not_lt,
@@ -625,7 +638,7 @@ private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
       have : 0 ≤ Real.log n := (zero_lt_one.trans (one_lt_log_of_three_le_r2 hn3)).le
       positivity
   have hpost_sum : ∑ t ∈ postSet, ∫ ω, f t ω ∂μ ≤
-      20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) *
+      20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m) *
         (Real.sqrt n * Real.log n) := by
     have hsplit_fib : ∑ t ∈ postSet, ∫ ω, f t ω ∂μ =
         ∑ k : Fin L, ∑ t ∈ postSet.filter (fun t ↦ ep t = k), ∫ ω, f t ω ∂μ := by
@@ -633,26 +646,26 @@ private lemma alg2_consDiff_sum_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     have hgeom : ∑ k : Fin L, (Real.sqrt (alg2Delta n)) ^ k.1 ≤ 10 * Real.sqrt n := by
       rw [Fin.sum_univ_eq_sum_range]; exact alg2_geom_sqrt_delta_sum_le hn3
     have hcoeff_nn : 0 ≤ 2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc *
-        Real.sqrt ((m : ℝ) * Real.log m) * Real.log n := by
+        Real.sqrt (mLogScale m) * Real.log n := by
       have : 0 ≤ Real.log n := (zero_lt_one.trans (one_lt_log_of_three_le_r2 hn3)).le
       positivity
     calc ∑ t ∈ postSet, ∫ ω, f t ω ∂μ
         = ∑ k : Fin L, ∑ t ∈ postSet.filter (fun t ↦ ep t = k), ∫ ω, f t ω ∂μ := hsplit_fib
       _ ≤ ∑ k : Fin L, (2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc *
-            Real.sqrt ((m : ℝ) * Real.log m) * Real.log n) * (Real.sqrt (alg2Delta n)) ^ k.1 :=
+            Real.sqrt (mLogScale m) * Real.log n) * (Real.sqrt (alg2Delta n)) ^ k.1 :=
           Finset.sum_le_sum fun k _ ↦ hpost_fiber k
-      _ = (2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) *
+      _ = (2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m) *
             Real.log n) * ∑ k : Fin L, (Real.sqrt (alg2Delta n)) ^ k.1 := by rw [← Finset.mul_sum]
-      _ ≤ (2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) *
+      _ ≤ (2 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m) *
             Real.log n) * (10 * Real.sqrt n) := mul_le_mul_of_nonneg_left hgeom hcoeff_nn
-      _ = 20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) *
+      _ = 20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m) *
             (Real.sqrt n * Real.log n) := by ring
   rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
     (fun t : Fin n ↦ u (ep t).1 < max m 3 ∨ t.1 < u (ep t).1 + T)]
   exact (add_le_add hnonPost_sum hpost_sum).trans_eq (by ring)
 
 private lemma alg2_rem_and_leftover_integral_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {m T n : ℕ} (hm : 2 ≤ m) (hT : 1 ≤ T) (hn : max m 3 ≤ n)
+    [IsProbabilityMeasure μ] {m T n : ℕ} (_hm : 1 ≤ m) (hT : 1 ≤ T) (hn : max m 3 ≤ n)
     {P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T}
     {d pStar : EuclideanSpace ℝ (Fin m)} {d_under d_bar rbar abar lamMin lamDens muDens : ℝ}
     (hOLP : IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens)
@@ -773,9 +786,44 @@ private lemma alg2_rem_and_leftover_integral_le {Ω : Type*} [MeasurableSpace Ω
       _ = (2 * (m : ℝ) * abar * B_rem + B_sum) * (Real.sqrt n * Real.log n) := by ring
   exact ⟨hrem_le, hleft_le⟩
 
+private lemma alg2_leftoverSum_pathwise_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {m T n : ℕ} (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T)
+    (pStar : EuclideanSpace ℝ (Fin m)) {abar rem : ℝ} (habar_nn : 0 ≤ abar) (hrem_nn : 0 ≤ rem)
+    (p_t : Fin n → EuclideanSpace ℝ (Fin m)) (w : ℕ) (ω : Ω) (left_i : Fin m → ℝ)
+    (hbl : ∀ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
+      left_i i ≤ 2 * abar * rem + (alg2CoordMaxDev P pStar n i ω + ((w : ℝ) * abar +
+        ∑ t : Fin n, |alg2CoordCons (p_t t) i (P.value t.1 ω) -
+          alg2CoordCons pStar i (P.value t.1 ω)|))) :
+    ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i), left_i i ≤
+      2 * (m : ℝ) * abar * rem + ∑ i : Fin m, (alg2CoordMaxDev P pStar n i ω +
+        ((w : ℝ) * abar + ∑ t : Fin n, |alg2CoordCons (p_t t) i (P.value t.1 ω) -
+          alg2CoordCons pStar i (P.value t.1 ω)|)) := by
+  have hcard : ((Finset.univ.filter fun i : Fin m ↦ 0 < pStar i).card : ℝ) ≤ m := by
+    exact_mod_cast (Finset.card_filter_le _ _).trans (by simp)
+  have h2 : ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
+      (alg2CoordMaxDev P pStar n i ω + ((w : ℝ) * abar + ∑ t : Fin n,
+        |alg2CoordCons (p_t t) i (P.value t.1 ω) - alg2CoordCons pStar i (P.value t.1 ω)|)) ≤
+      ∑ i : Fin m, (alg2CoordMaxDev P pStar n i ω + ((w : ℝ) * abar + ∑ t : Fin n,
+        |alg2CoordCons (p_t t) i (P.value t.1 ω) - alg2CoordCons pStar i (P.value t.1 ω)|)) :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦
+      add_nonneg (alg2CoordMaxDev_nonneg _ _ _ _ _) (add_nonneg (by positivity)
+        (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
+  calc ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i), left_i i
+      ≤ ↑(Finset.univ.filter fun i : Fin m ↦ 0 < pStar i).card * (2 * abar * rem) +
+          ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
+            (alg2CoordMaxDev P pStar n i ω + ((w : ℝ) * abar + ∑ t : Fin n,
+              |alg2CoordCons (p_t t) i (P.value t.1 ω) -
+                alg2CoordCons pStar i (P.value t.1 ω)|)) := by
+        simpa only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] using
+          Finset.sum_le_sum hbl
+    _ ≤ 2 * (m : ℝ) * abar * rem + ∑ i : Fin m, (alg2CoordMaxDev P pStar n i ω +
+          ((w : ℝ) * abar + ∑ t : Fin n, |alg2CoordCons (p_t t) i (P.value t.1 ω) -
+            alg2CoordCons pStar i (P.value t.1 ω)|)) :=
+        add_le_add ((mul_le_mul_of_nonneg_right hcard (by positivity)).trans_eq (by ring)) h2
+
 end Alg2CoreBounds
 
-/-! ### 3. Main Theorems (`\ref{7.2}`) and Non-Vacuity Witness -/
+/-! ### 3. Main Theorems (Theorem 4.7) and Non-Vacuity Witness -/
 
 section MainTheorem
 
@@ -793,11 +841,7 @@ theorem alg2_regret_zero {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {m 
     rintro _ ⟨x, _, rfl⟩; simp [olpPrimalObj_def]
   simp [regret_def, alg2LiteralRegret_def, dualPolicyRev_def, alg2LiteralRev_def, hopt]
 
-/-- **Explicit Parameterized Regret Bound for Algorithm 2 (Theorem `\ref{7.2}`)**: given any
-`C_dc > 0` satisfying the `L²`/`L¹` bounds of `dual_convergence_regenerative`, both `alg2Policy`
-(`regret`) and the literal warmup-zero rule (`alg2LiteralRegret`) satisfy an explicit
-`C * (√n * log n)` bound for every horizon `n ≥ 2`. -/
-theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 ≤ T)
+private lemma alg2_regret_and_literal_of_dualConv_pos {m T : ℕ} (hm : 1 ≤ m) (hT : 1 ≤ T)
     {d_under rbar abar lamMin lamDens muDens C_dc : ℝ}
     (hd_under : 0 < d_under) (hrbar : 0 < rbar) (habar : 0 < abar) (hmuDens : 0 < muDens)
     (hC_dc_pos : 0 < C_dc)
@@ -809,15 +853,15 @@ theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 �
       (∫ ω, ‖olpDualOptSelector d d_under rbar
           (fun j : Fin u₀ ↦ (P.value j.1 ω).1) (fun j : Fin u₀ ↦ (P.value j.1 ω).2) -
           pStar‖ ^ 2 ∂μ ≤
-        C_dc * ((m : ℝ) * Real.log m * Real.log (Real.log u₀) / (u₀ : ℝ))) ∧
+        C_dc * (mLogScale m * Real.log (Real.log u₀) / (u₀ : ℝ))) ∧
       (∫ ω, ‖olpDualOptSelector d d_under rbar
           (fun j : Fin u₀ ↦ (P.value j.1 ω).1) (fun j : Fin u₀ ↦ (P.value j.1 ω).2) - pStar‖ ∂μ ≤
-        C_dc * Real.sqrt ((m : ℝ) * Real.log m * Real.log (Real.log u₀) / (u₀ : ℝ))))
+        C_dc * Real.sqrt (mLogScale m * Real.log (Real.log u₀) / (u₀ : ℝ))))
     {n : ℕ} (hn : 2 ≤ n) :
     let C_l2 : ℝ := 4 * (max m 3 : ℝ) * (2 * (rbar / d_under)) ^ 2 +
-      24 * C_dc * (m : ℝ) * Real.log m
+      24 * C_dc * mLogScale m
     let C_cd : ℝ := (4 * (max m 3 : ℝ) + 6 * (T : ℝ)) * abar +
-      20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m)
+      20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m)
     let B_sum : ℝ := (m : ℝ) * (6 * abar * (T : ℝ) + 4 * abar + C_cd)
     let B_rem : ℝ := (2 * abar + B_sum) / d_under
     let B_left : ℝ := 2 * (m : ℝ) * abar * B_rem + B_sum
@@ -855,6 +899,9 @@ theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 �
         rw [abs_mul, abs_of_nonneg (alg2LiteralAction_nonneg _ _ _ _ _ t)]
         exact (mul_le_of_le_one_right (abs_nonneg _)
           (alg2LiteralAction_le_one _ _ _ _ _ t)).trans (hω t.1 t.2).2)
+  have hml_nn : 0 ≤ mLogScale m := le_trans zero_le_one (one_le_mLogScale m)
+  let aF (ω : Ω) : Fin n → EuclideanSpace ℝ (Fin m) := fun j ↦ (P.value j.1 ω).1
+  let rF (ω : Ω) : Fin n → ℝ := fun j ↦ (P.value j.1 ω).2
   by_cases hn_big : max m 3 ≤ n
   · have hn3 : 3 ≤ n := le_trans (le_max_right m 3) hn_big
     let L := alg2NumEpochs n
@@ -870,12 +917,8 @@ theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 �
             alg2CoordCons pStar i (P.value t.1 ω)| ∂μ ≤
           C_cd * (Real.sqrt n * Real.log n) :=
       alg2_consDiff_sum_le hm hT hn_big hOLP hC_dc_pos (fun h ↦ (hDC h).2) i
-    have hC_cd_nn : 0 ≤ C_cd := by
-      have : 0 ≤ Real.log m := (Real.log_pos (by exact_mod_cast (by omega : 1 < m))).le
-      positivity
-    have hC_l2_nn : 0 ≤ C_l2 := by
-      have : 0 ≤ Real.log m := (Real.log_pos (by exact_mod_cast (by omega : 1 < m))).le
-      positivity
+    have hC_cd_nn : 0 ≤ C_cd := by positivity
+    have hC_l2_nn : 0 ≤ C_l2 := by positivity
     have hB_rem_nn : 0 ≤ B_rem := by positivity
     have hB_left_nn : 0 ≤ B_left := by positivity
     have hK_reg_nn : 0 ≤ K_reg := by positivity
@@ -927,47 +970,20 @@ theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 �
           · obtain ⟨_, i₀, hi₀⟩ := Finset.mem_filter.mp hfilt
             rw [← depletionTime_def, dualPolicyLeftover_apply_r2] at hi₀
             exact ⟨i₀, hi₀⟩)
-        (hae_all.mono fun ω hω ↦ by
-          have hcard : ((Finset.univ.filter fun i : Fin m ↦ 0 < pStar i).card : ℝ) ≤ m := by
-            exact_mod_cast (Finset.card_filter_le _ _).trans (by simp)
-          have hsum_b : leftPol ω ≤ 2 * (m : ℝ) * abar * ((n - τPol ω : ℕ) : ℝ) +
-              ∑ i : Fin m, (alg2CoordMaxDev P pStar n i ω + ((0 : ℕ) * abar + ∑ t : Fin n,
-                |alg2CoordCons (p_t t ω) i (P.value t.1 ω) -
-                  alg2CoordCons pStar i (P.value t.1 ω)|)) := by
-            calc leftPol ω
-                ≤ ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
-                    (2 * abar * ((n - τPol ω : ℕ) : ℝ) + (alg2CoordMaxDev P pStar n i ω +
-                      ((0 : ℝ) * abar + ∑ t : Fin n, |alg2CoordCons (p_t t ω) i (P.value t.1 ω) -
-                        alg2CoordCons pStar i (P.value t.1 ω)|))) :=
-                  Finset.sum_le_sum fun i hi ↦ by
-                    have hbl := alg2Pathwise_bindingLeftover_le hOLP (fun t ht ↦ (hω t ht).1)
-                      (dualPolicyAction (fun j : Fin n ↦ (P.value j.1 ω).1)
-                        (fun j : Fin n ↦ (P.value j.1 ω).2) d π) (fun t ↦ p_t t ω) 0 (τPol ω)
-                      (depletionTime_le _ _ _ _ _)
-                      (fun t ↦ dualPolicyAction_zero_or_one _ _ _ _ _)
-                      (fun _ ht ↦ absurd ht (Nat.not_lt_zero _))
-                      (fun t _ ht ↦
-                        dualPolicyAction_eq_candidate_of_lt_depletionTime ht (hω t.1 t.2).1)
-                      (Finset.mem_filter.mp hi).2
-                    rw [dualPolicyLeftover_apply_r2]
-                    simpa only [Fin.is_lt, ↓reduceIte, Nat.cast_zero, add_assoc] using hbl
-              _ = ((Finset.univ.filter fun i : Fin m ↦ 0 < pStar i).card : ℝ) *
-                    (2 * abar * ((n - τPol ω : ℕ) : ℝ)) +
-                    ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
-                      (alg2CoordMaxDev P pStar n i ω + ((0 : ℕ) * abar + ∑ t : Fin n,
-                        |alg2CoordCons (p_t t ω) i (P.value t.1 ω) -
-                          alg2CoordCons pStar i (P.value t.1 ω)|)) := by
-                  simp [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
-              _ ≤ (m : ℝ) * (2 * abar * ((n - τPol ω : ℕ) : ℝ)) +
-                    ∑ i : Fin m, (alg2CoordMaxDev P pStar n i ω + ((0 : ℕ) * abar + ∑ t : Fin n,
-                      |alg2CoordCons (p_t t ω) i (P.value t.1 ω) -
-                        alg2CoordCons pStar i (P.value t.1 ω)|)) :=
-                  add_le_add (mul_le_mul_of_nonneg_right hcard (by positivity))
-                    (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦
-                      add_nonneg (alg2CoordMaxDev_nonneg _ _ _ _ _) (add_nonneg (by simp)
-                        (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)))
-              _ = _ := by ring
-          exact hsum_b) hC_cd_nn hcd_bound
+        (hae_all.mono fun ω hω ↦
+          alg2_leftoverSum_pathwise_le P pStar habar.le (Nat.cast_nonneg _) (fun t ↦ p_t t ω)
+            0 ω _ fun i hi ↦ by
+              have hbl := alg2Pathwise_bindingLeftover_le hOLP (fun t ht ↦ (hω t ht).1)
+                (dualPolicyAction (fun j : Fin n ↦ (P.value j.1 ω).1)
+                  (fun j : Fin n ↦ (P.value j.1 ω).2) d π) (fun t ↦ p_t t ω) 0 (τPol ω)
+                (depletionTime_le _ _ _ _ _)
+                (fun t ↦ dualPolicyAction_zero_or_one _ _ _ _ _)
+                (fun _ ht ↦ absurd ht (Nat.not_lt_zero _))
+                (fun t _ ht ↦ dualPolicyAction_eq_candidate_of_lt_depletionTime ht (hω t.1 t.2).1)
+                (Finset.mem_filter.mp hi).2
+              rw [dualPolicyLeftover_apply_r2]
+              simpa only [Fin.is_lt, ↓reduceIte, Nat.cast_zero, add_assoc] using hbl) hC_cd_nn
+          hcd_bound
       have h0 : 0 ≤ (3 * K_reg * (T : ℝ) + 4 * K_reg + 4 * ((max m 3 : ℕ) : ℝ) * rbar) *
           (Real.sqrt n * Real.log n) := by
         have : 0 ≤ Real.log n := (zero_lt_one.trans (one_lt_log_of_three_le_r2 hn3)).le
@@ -977,8 +993,6 @@ theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 �
         mul_le_mul_of_nonneg_left hrl.2 (div_nonneg hrbar.le hd_under.le), hL_bound]
     -- Bound for `alg2LiteralRegret` via `alg2Literal_pathwise_decomp`
     have hlit : alg2LiteralRegret P d d_under rbar n ≤ C_big * (Real.sqrt n * Real.log n) := by
-      let aF (ω : Ω) : Fin n → EuclideanSpace ℝ (Fin m) := fun j ↦ (P.value j.1 ω).1
-      let rF (ω : Ω) : Fin n → ℝ := fun j ↦ (P.value j.1 ω).2
       let w := alg2EpochStart n 1
       let τLit (ω : Ω) := alg2LiteralDepletion (aF ω) (rF ω) d d_under rbar abar
       let leftLit (ω : Ω) := ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
@@ -1121,40 +1135,18 @@ theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 �
           fun hτn ↦ by
             obtain ⟨i₀, hi₀⟩ := exists_alg2LiteralLeftover_lt_of_lt _ _ _ hτn
             rw [alg2LiteralLeftover_def] at hi₀; exact ⟨i₀, hi₀⟩)
-        (hae_all.mono fun ω hω ↦ by
-          have hcard : ((Finset.univ.filter fun i : Fin m ↦ 0 < pStar i).card : ℝ) ≤ m := by
-            exact_mod_cast (Finset.card_filter_le _ _).trans (by simp)
-          calc leftLit ω
-              ≤ ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
-                  (2 * abar * ((n - τLit ω : ℕ) : ℝ) + (alg2CoordMaxDev P pStar n i ω +
-                    ((w : ℝ) * abar + ∑ t : Fin n, |alg2CoordCons (p_t t ω) i (P.value t.1 ω) -
-                      alg2CoordCons pStar i (P.value t.1 ω)|))) :=
-                Finset.sum_le_sum fun i hi ↦ by
-                  have hbl := alg2Pathwise_bindingLeftover_le hOLP (fun t ht ↦ (hω t ht).1)
-                    (alg2LiteralAction (aF ω) (rF ω) d d_under rbar) (fun t ↦ p_t t ω) w (τLit ω)
-                    (alg2LiteralDepletion_le _ _ _ _ _ _)
-                    (fun t ↦ alg2LiteralAction_zero_or_one _ _ _ _ _ t)
-                    (fun t ht ↦ alg2LiteralAction_eq_zero_of_lt _ _ _ _ _ ht)
-                    (fun t hw ht ↦ alg2LiteralAction_eq_cand_of_ge_lt _ _ _ hw ht (hω t.1 t.2).1)
-                    (Finset.mem_filter.mp hi).2
-                  rw [alg2LiteralLeftover_def]; dsimp only [aF]; rw [add_assoc] at hbl
-                  simpa only [Fin.is_lt, ↓reduceIte] using hbl
-            _ = ((Finset.univ.filter fun i : Fin m ↦ 0 < pStar i).card : ℝ) *
-                  (2 * abar * ((n - τLit ω : ℕ) : ℝ)) +
-                  ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
-                    (alg2CoordMaxDev P pStar n i ω + ((w : ℝ) * abar + ∑ t : Fin n,
-                      |alg2CoordCons (p_t t ω) i (P.value t.1 ω) -
-                        alg2CoordCons pStar i (P.value t.1 ω)|)) := by
-                simp [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
-            _ ≤ (m : ℝ) * (2 * abar * ((n - τLit ω : ℕ) : ℝ)) +
-                  ∑ i : Fin m, (alg2CoordMaxDev P pStar n i ω + ((w : ℝ) * abar + ∑ t : Fin n,
-                    |alg2CoordCons (p_t t ω) i (P.value t.1 ω) -
-                      alg2CoordCons pStar i (P.value t.1 ω)|)) :=
-                add_le_add (mul_le_mul_of_nonneg_right hcard (by positivity))
-                  (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦
-                    add_nonneg (alg2CoordMaxDev_nonneg _ _ _ _ _) (add_nonneg (by positivity)
-                      (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)))
-            _ = _ := by ring) hC_cd_nn hcd_bound
+        (hae_all.mono fun ω hω ↦
+          alg2_leftoverSum_pathwise_le P pStar habar.le (Nat.cast_nonneg _) (fun t ↦ p_t t ω)
+            w ω _ fun i hi ↦ by
+              have hbl := alg2Pathwise_bindingLeftover_le hOLP (fun t ht ↦ (hω t ht).1)
+                (alg2LiteralAction (aF ω) (rF ω) d d_under rbar) (fun t ↦ p_t t ω) w (τLit ω)
+                (alg2LiteralDepletion_le _ _ _ _ _ _)
+                (fun t ↦ alg2LiteralAction_zero_or_one _ _ _ _ _ t)
+                (fun t ht ↦ alg2LiteralAction_eq_zero_of_lt _ _ _ _ _ ht)
+                (fun t hw ht ↦ alg2LiteralAction_eq_cand_of_ge_lt _ _ _ hw ht (hω t.1 t.2).1)
+                (Finset.mem_filter.mp hi).2
+              rw [alg2LiteralLeftover_def]; dsimp only [aF]; rw [add_assoc] at hbl
+              simpa only [Fin.is_lt, ↓reduceIte] using hbl) hC_cd_nn hcd_bound
       have hint1 : Integrable (fun ω ↦ gap ω + K_reg * (2 : ℝ)) μ :=
         hint_gap.add (integrable_const (K_reg * 2))
       have hint2 : Integrable (fun ω ↦ gap ω + K_reg * (2 : ℝ) +
@@ -1188,17 +1180,11 @@ theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 �
         mul_le_mul_of_nonneg_left hrl.2 (div_nonneg hrbar.le hd_under.le)]
     exact ⟨hpol, hlit⟩
   · have hn_lt : n < max m 3 := not_le.mp hn_big
-    have hlog_m_nn : 0 ≤ Real.log m := (Real.log_pos (by exact_mod_cast (by omega : 1 < m))).le
     have hsqrt_2 : 0 ≤ Real.sqrt n * Real.log n :=
       mul_nonneg (Real.sqrt_nonneg _) (Real.log_pos (by exact_mod_cast (by omega : 1 < n))).le
     have hrem_nn : 0 ≤ (muDens * abar ^ 2) * C_l2 + K_reg * B_rem + (rbar / d_under) * B_left +
         6 * K_reg * (T : ℝ) + 4 * K_reg := by
-      have : 0 ≤ C_l2 := by positivity
-      have : 0 ≤ C_cd := by positivity
-      have : 0 ≤ B_sum := by positivity
-      have : 0 ≤ B_rem := by positivity
-      have : 0 ≤ B_left := by positivity
-      positivity
+      dsimp only [C_l2, C_cd, B_sum, B_rem, B_left, K_reg]; positivity
     have hbd_2n : 2 * (n : ℝ) * rbar ≤ C_big * (Real.sqrt n * Real.log n) := by
       have h1 : 2 * (n : ℝ) * rbar ≤ 2 * ((max m 3 : ℕ) : ℝ) * rbar :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by exact_mod_cast hn_lt.le)
@@ -1213,62 +1199,88 @@ theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 �
           6 * K_reg * (T : ℝ) + 4 * K_reg) * (Real.sqrt n * Real.log n) :=
         mul_nonneg hrem_nn hsqrt_2
       nlinarith
+    have hgap_triv (rev : (Fin n → EuclideanSpace ℝ (Fin m)) → (Fin n → ℝ) → ℝ)
+        (hrev_bd : ∀ a r, (∀ t, |r t| ≤ rbar) → -rev a r ≤ (n : ℝ) * rbar)
+        (ω : Ω) (hω : ∀ t < n, ‖(P.value t ω).1‖ ≤ abar ∧ |(P.value t ω).2| ≤ rbar) :
+        offlineOptRev (aF ω) (rF ω) d - rev (aF ω) (rF ω) ≤ 2 * (n : ℝ) * rbar := by
+      have hopt : offlineOptRev (aF ω) (rF ω) d ≤ (n : ℝ) * rbar :=
+        (offlineOptRev_le_sum_abs (aF ω) (rF ω) fun i ↦ (hd0 i).le).trans
+          ((Finset.sum_le_sum fun t _ ↦ (hω t.1 t.2).2).trans_eq (by simp))
+      linarith [hrev_bd (aF ω) (rF ω) fun t ↦ (hω t.1 t.2).2]
     have hpol :
         regret P d (alg2Policy d d_under rbar n) n ≤ C_big * (Real.sqrt n * Real.log n) := by
       rw [regret_def]
       refine ((integral_mono_ae ((integrable_offlineOptRev_proc P d hd0 hr_bdd).sub
         (integrable_dualPolicyRev_proc P d (alg2Policy d d_under rbar n) hr_bdd))
-        (integrable_const (2 * (n : ℝ) * rbar)) (hae_all.mono fun ω hω ↦ ?_)).trans_eq
-        (by simp)).trans hbd_2n
-      have hopt :=
-        (offlineOptRev_le_sum_abs (fun j : Fin n ↦ (P.value j.1 ω).1) _
-          (fun i ↦ (hd0 i).le)).trans
-          ((Finset.sum_le_sum fun t _ ↦ (hω t.1 t.2).2).trans_eq
-            (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]))
-      have hrev : -(dualPolicyRev (fun j : Fin n ↦ (P.value j.1 ω).1)
-          (fun j : Fin n ↦ (P.value j.1 ω).2) d (alg2Policy d d_under rbar n)) ≤
-          (n : ℝ) * rbar := by
-        rw [dualPolicyRev_def, ← Finset.sum_neg_distrib]
-        refine (Finset.sum_le_sum fun t _ ↦ ?_).trans_eq
-          (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul])
-        have h1 := neg_le_abs ((P.value t.1 ω).2 * dualPolicyAction
-          (fun j : Fin n ↦ (P.value j.1 ω).1) (fun j : Fin n ↦ (P.value j.1 ω).2) d
-          (alg2Policy d d_under rbar n) t)
-        rw [abs_mul, abs_of_nonneg (dualPolicyAction_nonneg _ _ _ _ _)] at h1
-        exact h1.trans ((mul_le_of_le_one_right (abs_nonneg _)
-          (dualPolicyAction_le_one _ _ _ _ _)).trans (hω t.1 t.2).2)
-      simp only [Pi.sub_apply]
-      linarith
+        (integrable_const (2 * (n : ℝ) * rbar)) (hae_all.mono fun ω hω ↦
+          hgap_triv (fun a r ↦ dualPolicyRev a r d (alg2Policy d d_under rbar n))
+            (fun a r hr ↦ by
+              rw [dualPolicyRev_def, ← Finset.sum_neg_distrib]
+              refine (Finset.sum_le_sum (g := fun _ ↦ rbar) fun t _ ↦ ?_).trans_eq (by simp)
+              have h1 := neg_le_abs
+                (r t * dualPolicyAction a r d (alg2Policy d d_under rbar n) t)
+              rw [abs_mul, abs_of_nonneg (dualPolicyAction_nonneg _ _ _ _ _)] at h1
+              exact h1.trans ((mul_le_of_le_one_right (abs_nonneg _)
+                (dualPolicyAction_le_one _ _ _ _ _)).trans (hr t)))
+            ω hω)).trans_eq (by simp)).trans hbd_2n
     have hlit : alg2LiteralRegret P d d_under rbar n ≤ C_big * (Real.sqrt n * Real.log n) := by
       rw [alg2LiteralRegret_def]
       refine ((integral_mono_ae ((integrable_offlineOptRev_proc P d hd0 hr_bdd).sub hint_lit_rev)
-        (integrable_const (2 * (n : ℝ) * rbar)) (hae_all.mono fun ω hω ↦ ?_)).trans_eq
-        (by simp)).trans hbd_2n
-      have hopt :=
-        (offlineOptRev_le_sum_abs (fun j : Fin n ↦ (P.value j.1 ω).1) _
-          (fun i ↦ (hd0 i).le)).trans
-          ((Finset.sum_le_sum fun t _ ↦ (hω t.1 t.2).2).trans_eq
-            (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]))
-      have hrev : -(alg2LiteralRev (fun j : Fin n ↦ (P.value j.1 ω).1)
-          (fun j : Fin n ↦ (P.value j.1 ω).2) d d_under rbar) ≤ (n : ℝ) * rbar := by
-        rw [alg2LiteralRev_def, ← Finset.sum_neg_distrib]
-        refine (Finset.sum_le_sum fun t _ ↦ ?_).trans_eq
-          (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul])
-        have h1 := neg_le_abs ((P.value t.1 ω).2 * alg2LiteralAction
-          (fun j : Fin n ↦ (P.value j.1 ω).1) (fun j : Fin n ↦ (P.value j.1 ω).2) d
-          d_under rbar t)
-        rw [abs_mul, abs_of_nonneg (alg2LiteralAction_nonneg _ _ _ _ _ _)] at h1
-        exact h1.trans ((mul_le_of_le_one_right (abs_nonneg _)
-          (alg2LiteralAction_le_one _ _ _ _ _ _)).trans (hω t.1 t.2).2)
-      simp only [Pi.sub_apply]
-      linarith
+        (integrable_const (2 * (n : ℝ) * rbar)) (hae_all.mono fun ω hω ↦
+          hgap_triv (fun a r ↦ alg2LiteralRev a r d d_under rbar)
+            (fun a r hr ↦ by
+              rw [alg2LiteralRev_def, ← Finset.sum_neg_distrib]
+              refine (Finset.sum_le_sum (g := fun _ ↦ rbar) fun t _ ↦ ?_).trans_eq (by simp)
+              have h1 := neg_le_abs (r t * alg2LiteralAction a r d d_under rbar t)
+              rw [abs_mul, abs_of_nonneg (alg2LiteralAction_nonneg _ _ _ _ _ _)] at h1
+              exact h1.trans ((mul_le_of_le_one_right (abs_nonneg _)
+                (alg2LiteralAction_le_one _ _ _ _ _ _)).trans (hr t)))
+            ω hω)).trans_eq (by simp)).trans hbd_2n
     exact ⟨hpol, hlit⟩
+
+/-- **Explicit Parameterized Regret Bound for Algorithm 2 (Theorem 4.7)**: given any
+`C_dc > 0` satisfying the `L²`/`L¹` bounds of `dual_convergence_regenerative`, both `alg2Policy`
+(`regret`) and the literal warmup-zero rule (`alg2LiteralRegret`) satisfy an explicit
+`C * (√n * log n)` bound for every horizon `n ≥ 2`. -/
+theorem alg2_regret_and_literal_of_dualConv {m T : ℕ} (hm : 2 ≤ m) (hT : 1 ≤ T)
+    {d_under rbar abar lamMin lamDens muDens C_dc : ℝ}
+    (hd_under : 0 < d_under) (hrbar : 0 < rbar) (habar : 0 < abar) (hmuDens : 0 < muDens)
+    (hC_dc_pos : 0 < C_dc)
+    {d_bar : ℝ} {Ω : Type u} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T)
+    (d pStar : EuclideanSpace ℝ (Fin m))
+    (hOLP : IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens)
+    (hDC : ∀ {u₀ : ℕ}, max m 3 ≤ u₀ →
+      (∫ ω, ‖olpDualOptSelector d d_under rbar
+          (fun j : Fin u₀ ↦ (P.value j.1 ω).1) (fun j : Fin u₀ ↦ (P.value j.1 ω).2) -
+          pStar‖ ^ 2 ∂μ ≤
+        C_dc * ((m : ℝ) * Real.log m * Real.log (Real.log u₀) / (u₀ : ℝ))) ∧
+      (∫ ω, ‖olpDualOptSelector d d_under rbar
+          (fun j : Fin u₀ ↦ (P.value j.1 ω).1) (fun j : Fin u₀ ↦ (P.value j.1 ω).2) - pStar‖ ∂μ ≤
+        C_dc * Real.sqrt ((m : ℝ) * Real.log m * Real.log (Real.log u₀) / (u₀ : ℝ))))
+    {n : ℕ} (hn : 2 ≤ n) :
+    let C_l2 : ℝ := 4 * (max m 3 : ℝ) * (2 * (rbar / d_under)) ^ 2 +
+      24 * C_dc * (m : ℝ) * Real.log m
+    let C_cd : ℝ := (4 * (max m 3 : ℝ) + 6 * (T : ℝ)) * abar +
+      20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m)
+    let B_sum : ℝ := (m : ℝ) * (6 * abar * (T : ℝ) + 4 * abar + C_cd)
+    let B_rem : ℝ := (2 * abar + B_sum) / d_under
+    let B_left : ℝ := 2 * (m : ℝ) * abar * B_rem + B_sum
+    let K_reg : ℝ := rbar + rbar * abar / d_under
+    let C_big : ℝ := (muDens * abar ^ 2) * C_l2 + K_reg * B_rem + (rbar / d_under) * B_left +
+      6 * K_reg * (T : ℝ) + 4 * K_reg + 4 * ((max m 3 : ℕ) : ℝ) * rbar
+    regret P d (alg2Policy d d_under rbar n) n ≤ C_big * (Real.sqrt n * Real.log n) ∧
+      alg2LiteralRegret P d d_under rbar n ≤ C_big * (Real.sqrt n * Real.log n) := by
+  have h := alg2_regret_and_literal_of_dualConv_pos (by omega : 1 ≤ m) hT hd_under hrbar habar
+    hmuDens hC_dc_pos P d pStar hOLP
+    (fun hu₀ ↦ by rw [mLogScale_eq_of_two_le hm]; exact hDC hu₀) hn
+  simpa only [mLogScale_eq_of_two_le hm, mul_assoc] using h
 
 private def alg2UniformBound (m T : ℕ) (d_under rbar abar muDens C_dc : ℝ) : ℝ :=
   let C_l2 : ℝ := 4 * (max m 3 : ℝ) * (2 * (rbar / d_under)) ^ 2 +
-    24 * C_dc * (m : ℝ) * Real.log m
+    24 * C_dc * mLogScale m
   let C_cd : ℝ := (4 * (max m 3 : ℝ) + 6 * (T : ℝ)) * abar +
-    20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m)
+    20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt (mLogScale m)
   let B_sum : ℝ := (m : ℝ) * (6 * abar * (T : ℝ) + 4 * abar + C_cd)
   let B_rem : ℝ := (2 * abar + B_sum) / d_under
   let B_left : ℝ := 2 * (m : ℝ) * abar * B_rem + B_sum
@@ -1276,25 +1288,107 @@ private def alg2UniformBound (m T : ℕ) (d_under rbar abar muDens C_dc : ℝ) :
   (muDens * abar ^ 2) * C_l2 + K_reg * B_rem + (rbar / d_under) * B_left +
     6 * K_reg * (T : ℝ) + 4 * K_reg + 4 * ((max m 3 : ℕ) : ℝ) * rbar
 
-private lemma alg2UniformBound_pos {m T : ℕ} (hm : 2 ≤ m)
+private lemma alg2UniformBound_pos (m T : ℕ)
     {d_under rbar abar muDens C_dc : ℝ} (hd_under : 0 < d_under) (hrbar : 0 < rbar)
     (habar : 0 < abar) (hmuDens : 0 < muDens) (hC_dc_pos : 0 < C_dc) :
     0 < alg2UniformBound m T d_under rbar abar muDens C_dc := by
-  have hlog_m_nn : 0 ≤ Real.log m := (Real.log_pos (by exact_mod_cast (by omega : 1 < m))).le
-  dsimp only [alg2UniformBound]
-  have h1 : 0 ≤ 4 * (max m 3 : ℝ) * (2 * (rbar / d_under)) ^ 2 +
-      24 * C_dc * (m : ℝ) * Real.log m := by positivity
-  have h2 : 0 ≤ (4 * (max m 3 : ℝ) + 6 * (T : ℝ)) * abar +
-      20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m) := by
-    positivity
-  have h3 : 0 ≤ (m : ℝ) * (6 * abar * (T : ℝ) + 4 * abar +
-      ((4 * (max m 3 : ℝ) + 6 * (T : ℝ)) * abar +
-        20 * Real.sqrt 2 * muDens * abar ^ 2 * C_dc * Real.sqrt ((m : ℝ) * Real.log m))) := by
-    positivity
-  have h4 : 0 < rbar + rbar * abar / d_under := by positivity
-  positivity
+  have hml : 0 ≤ mLogScale m := le_trans zero_le_one (one_le_mLogScale m)
+  dsimp only [alg2UniformBound]; positivity
 
-private lemma thm_72_dynamicLearning_regret_joint {m T : ℕ} (hm : 2 ≤ m) (hT : 1 ≤ T)
+private lemma thm_72_dynamicLearning_regret_joint_zero {T : ℕ} {rbar abar lamMin lamDens muDens : ℝ}
+    {d_under : ℝ} (hrbar : 0 < rbar) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {d_bar : ℝ} {Ω : Type u} [MeasurableSpace Ω] {μ : Measure Ω}
+      [IsProbabilityMeasure μ]
+      (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin 0) × ℝ) T)
+      (d pStar : EuclideanSpace ℝ (Fin 0)),
+      IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens →
+      ∀ {n : ℕ}, 2 ≤ n →
+        regret P d (alg2Policy d d_under rbar n) n ≤ C * (Real.sqrt n * Real.log n) ∧
+        alg2LiteralRegret P d d_under rbar n ≤ C * (Real.sqrt n * Real.log n) := by
+  refine ⟨4 * rbar, by positivity, fun {d_bar Ω} _ {μ} _ P d pStar hOLP {n} hn ↦ ?_⟩
+  have hae_r : ∀ᵐ ω ∂μ, ∀ t : Fin n, |(P.value t.1 ω).2| ≤ rbar :=
+    ((ae_ball_iff (Finset.countable_toSet (Finset.range n))).mpr
+      fun t _ ↦ (hOLP.value_ae_bounded t).mono fun _ h ↦ h.2).mono
+        fun ω hω t ↦ hω t.1 (Finset.mem_coe.mpr (Finset.mem_range.mpr t.2))
+  have hopt_le (a : Fin n → EuclideanSpace ℝ (Fin 0)) (r : Fin n → ℝ) :
+      offlineOptRev a r d ≤ ∑ t : Fin n, max (r t) 0 := by
+    rw [offlineOptRev_def]
+    refine csSup_le ⟨0, 0, olpPrimalFeasible_iff.mpr ⟨fun i ↦ Fin.elim0 i,
+      fun _ ↦ ⟨le_rfl, zero_le_one⟩⟩, by simp [olpPrimalObj_def]⟩ ?_
+    rintro _ ⟨x, hx, rfl⟩; rw [olpPrimalObj_def]
+    refine Finset.sum_le_sum fun t _ ↦ ?_
+    have h01 := (olpPrimalFeasible_iff.mp hx).2 t
+    rcases le_total (r t) 0 with hr | hr
+    · rw [max_eq_right hr]; exact mul_nonpos_of_nonpos_of_nonneg hr h01.1
+    · rw [max_eq_left hr]; exact mul_le_of_le_one_right hr h01.2
+  have hpol_rev (a : Fin n → EuclideanSpace ℝ (Fin 0)) (r : Fin n → ℝ) (π : DualBasedPolicy 0) :
+      dualPolicyRev a r d π = ∑ t : Fin n, max (r t) 0 := by
+    rw [dualPolicyRev_def]; refine Finset.sum_congr rfl fun t _ ↦ ?_
+    have hp0 : dualPolicyPrice a r d π t = 0 := by ext i; exact Fin.elim0 i
+    rw [dualPolicyAction_eq_ite_leftover, hp0, inner_zero_right]
+    simp only [IsEmpty.forall_iff, ↓reduceIte]
+    split_ifs with hlt <;> [simp [max_eq_left hlt.le]; simp [max_eq_right (not_lt.mp hlt)]]
+  have hpol : regret P d (alg2Policy d d_under rbar n) n ≤
+      4 * rbar * (Real.sqrt n * Real.log n) := by
+    rw [regret_def]
+    exact (integral_nonpos fun ω ↦ by
+      rw [hpol_rev]; exact sub_nonpos.mpr (hopt_le _ _)).trans (by positivity)
+  have hlit_act (a : Fin n → EuclideanSpace ℝ (Fin 0)) (r : Fin n → ℝ) (t : Fin n)
+      (ht : alg2EpochStart n 1 ≤ t.1) :
+      alg2LiteralAction a r d d_under rbar t = if 0 < r t then 1 else 0 := by
+    have ha0 : a t = 0 := by ext i; exact Fin.elim0 i
+    have hτ : t.1 < alg2LiteralDepletion a r d d_under rbar 0 := by
+      by_contra! hle
+      obtain ⟨i, _⟩ := exists_alg2LiteralLeftover_lt_of_lt a r d (hle.trans_lt t.2)
+      exact Fin.elim0 i
+    rw [alg2LiteralAction_eq_cand_of_ge_lt a r d ht hτ (by simp [ha0]), ha0, inner_zero_left]
+  have hint_lit : Integrable (fun ω ↦ alg2LiteralRev (fun j : Fin n ↦ (P.value j.1 ω).1)
+      (fun j : Fin n ↦ (P.value j.1 ω).2) d d_under rbar) μ := by
+    have hm_lit : Measurable (fun ω ↦ alg2LiteralRev (fun j : Fin n ↦ (P.value j.1 ω).1)
+        (fun j : Fin n ↦ (P.value j.1 ω).2) d d_under rbar) := by
+      simp_rw [alg2LiteralRev_def]
+      exact Finset.measurable_sum Finset.univ fun t _ ↦
+        (measurable_snd.comp (P.measurable_value t.1)).mul ((measurable_alg2LiteralAction
+          d d_under rbar t).comp (measurable_procPair P n))
+    exact Integrable.of_bound hm_lit.aestronglyMeasurable ((n : ℝ) * rbar)
+      (hae_r.mono fun ω hω ↦ by
+        rw [Real.norm_eq_abs, alg2LiteralRev_def]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun t _ ↦ ?_).trans_eq
+          (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]))
+        rw [abs_mul, abs_of_nonneg (alg2LiteralAction_nonneg _ _ _ _ _ t)]
+        exact (mul_le_of_le_one_right (abs_nonneg _)
+          (alg2LiteralAction_le_one _ _ _ _ _ t)).trans (hω t))
+  have hint_diff : Integrable (fun ω ↦ offlineOptRev (fun j : Fin n ↦ (P.value j.1 ω).1)
+      (fun j : Fin n ↦ (P.value j.1 ω).2) d - alg2LiteralRev (fun j : Fin n ↦ (P.value j.1 ω).1)
+        (fun j : Fin n ↦ (P.value j.1 ω).2) d d_under rbar) μ :=
+    (integrable_offlineOptRev_proc P d (fun i ↦ Fin.elim0 i)
+      (fun s _ ↦ (hOLP.value_ae_bounded s).mono fun _ h ↦ h.2)).sub hint_lit
+  have hbd_2r : alg2LiteralRegret P d d_under rbar n ≤ 2 * rbar := by
+    rw [alg2LiteralRegret_def]
+    refine (integral_mono_ae hint_diff (integrable_const (2 * rbar))
+      (hae_r.mono fun ω hω ↦ ?_)).trans_eq (by simp)
+    refine (sub_le_sub_right (hopt_le _ _) _).trans ?_
+    rw [alg2LiteralRev_def, ← Finset.sum_sub_distrib]
+    refine (Finset.sum_le_sum fun t _ ↦ show max (P.value t.1 ω).2 0 - (P.value t.1 ω).2 *
+        alg2LiteralAction _ _ d d_under rbar t ≤ if t.1 < 2 then rbar else 0 from ?_).trans ?_
+    · by_cases ht : t.1 < alg2EpochStart n 1
+      · have ht2 : t.1 < 2 := ht.trans_le (alg2EpochStart_one_le_two n)
+        rw [alg2LiteralAction_eq_zero_of_lt _ _ _ _ _ ht, mul_zero, sub_zero]
+        simp only [ht2, ↓reduceIte]; exact max_le ((le_abs_self _).trans (hω t)) hrbar.le
+      · rw [hlit_act _ _ t (not_lt.mp ht)]
+        have h0 : max (P.value t.1 ω).2 0 -
+            (P.value t.1 ω).2 * (if 0 < (P.value t.1 ω).2 then (1 : ℝ) else 0) = 0 := by
+          split_ifs with hlt <;> [simp [max_eq_left hlt.le]; simp [max_eq_right (not_lt.mp hlt)]]
+        rw [h0]; split_ifs <;> linarith [hrbar]
+    · rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
+      have hcard : (Finset.univ.filter fun t : Fin n ↦ t.1 < 2).card ≤ 2 :=
+        (Finset.card_le_card_of_injOn Fin.val
+          (fun t ht ↦ Finset.mem_coe.mpr (Finset.mem_range.mpr (Finset.mem_filter.mp ht).2))
+          (fun _ _ _ _ h ↦ Fin.ext h)).trans_eq (by simp)
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hrbar.le
+  exact ⟨hpol, hbd_2r.trans (by nlinarith [one_le_two_sqrt_mul_log_r2 hn, hrbar.le])⟩
+
+private lemma thm_72_dynamicLearning_regret_joint {m T : ℕ} (hT : 1 ≤ T)
     {d_under rbar abar lamMin lamDens muDens : ℝ} (hd_under : 0 < d_under) (hrbar : 0 < rbar)
     (habar : 0 < abar) (hlamMin : 0 < lamMin) (hlamDens : 0 < lamDens) (hmuDens : 0 < muDens) :
     ∃ C : ℝ, 0 < C ∧ ∀ {d_bar : ℝ} {Ω : Type u} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -1305,19 +1399,32 @@ private lemma thm_72_dynamicLearning_regret_joint {m T : ℕ} (hm : 2 ≤ m) (hT
       ∀ {n : ℕ}, 2 ≤ n →
         regret P d (alg2Policy d d_under rbar n) n ≤ C * (Real.sqrt n * Real.log n) ∧
         alg2LiteralRegret P d d_under rbar n ≤ C * (Real.sqrt n * Real.log n) := by
-  obtain ⟨C_dc, hC_dc_pos, hDC⟩ := dual_convergence_regenerative.{u}
-    hd_under hrbar habar hlamMin hlamDens hmuDens hT
-  refine ⟨alg2UniformBound m T d_under rbar abar muDens C_dc,
-    alg2UniformBound_pos hm hd_under hrbar habar hmuDens hC_dc_pos,
-    fun {d_bar Ω} _ {μ} _ P d pStar hOLP {n} hn ↦ ?_⟩
-  exact alg2_regret_and_literal_of_dualConv hm hT hd_under hrbar habar hmuDens hC_dc_pos P d pStar
-    hOLP (fun {u₀} hu₀ ↦ hDC hm hu₀ P d pStar hOLP) hn
+  rcases m with _ | _ | m'
+  · exact thm_72_dynamicLearning_regret_joint_zero.{u} hrbar
+  · obtain ⟨C_dc, hC_dc_pos, hDC⟩ := dual_convergence_regenerative_one.{u}
+      hd_under hrbar habar hlamMin hlamDens hmuDens hT
+    refine ⟨alg2UniformBound 1 T d_under rbar abar muDens C_dc,
+      alg2UniformBound_pos 1 T hd_under hrbar habar hmuDens hC_dc_pos,
+      fun {d_bar Ω} _ {μ} _ P d pStar hOLP {n} hn ↦ ?_⟩
+    exact alg2_regret_and_literal_of_dualConv_pos le_rfl hT hd_under hrbar habar hmuDens
+      hC_dc_pos P d pStar hOLP (fun {u₀} hu₀ ↦ by
+        have hm1 : mLogScale 1 = 1 := by simp [mLogScale]
+        rw [hm1, one_mul]; exact hDC (le_trans (le_max_right 1 3) hu₀) P d pStar hOLP) hn
+  · have hm : 2 ≤ m' + 2 := by omega
+    obtain ⟨C_dc, hC_dc_pos, hDC⟩ := dual_convergence_regenerative.{u}
+      hd_under hrbar habar hlamMin hlamDens hmuDens hT
+    refine ⟨alg2UniformBound (m' + 2) T d_under rbar abar muDens C_dc,
+      alg2UniformBound_pos (m' + 2) T hd_under hrbar habar hmuDens hC_dc_pos,
+      fun {d_bar Ω} _ {μ} _ P d pStar hOLP {n} hn ↦ ?_⟩
+    have h := alg2_regret_and_literal_of_dualConv hm hT hd_under hrbar habar hmuDens hC_dc_pos
+      P d pStar hOLP (fun {u₀} hu₀ ↦ hDC hm hu₀ P d pStar hOLP) hn
+    simpa only [alg2UniformBound, mLogScale_eq_of_two_le hm, mul_assoc] using h
 
-/-- **Theorem `\ref{7.2}` (Regenerative Regret for Algorithm 2)**: for fixed `m ≥ 2`, `T ≥ 1`, and
+/-- **Theorem 4.7 (Regenerative Regret for Algorithm 2)**: for fixed `T ≥ 1` and
 positive regularity constants `(d_under, rbar, abar, lamMin, lamDens, muDens)`, there exists a
 uniform constant `C > 0` such that every compatible `IsRegenerativeOLP` process satisfies
 `regret P d (alg2Policy d d_under rbar n) n ≤ C * (Real.sqrt n * Real.log n)` for all `n ≥ 2`. -/
-theorem thm_72_dynamicLearning_regret {m T : ℕ} (hm : 2 ≤ m) (hT : 1 ≤ T)
+theorem thm_72_dynamicLearning_regret {m T : ℕ} (hT : 1 ≤ T)
     {d_under rbar abar lamMin lamDens muDens : ℝ} (hd_under : 0 < d_under) (hrbar : 0 < rbar)
     (habar : 0 < abar) (hlamMin : 0 < lamMin) (hlamDens : 0 < lamDens) (hmuDens : 0 < muDens) :
     ∃ C : ℝ, 0 < C ∧ ∀ {d_bar : ℝ} {Ω : Type u} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -1327,15 +1434,15 @@ theorem thm_72_dynamicLearning_regret {m T : ℕ} (hm : 2 ≤ m) (hT : 1 ≤ T)
       IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens →
       ∀ {n : ℕ}, 2 ≤ n →
         regret P d (alg2Policy d d_under rbar n) n ≤ C * (Real.sqrt n * Real.log n) := by
-  obtain ⟨C, hC, hboth⟩ := thm_72_dynamicLearning_regret_joint.{u} hm hT
+  obtain ⟨C, hC, hboth⟩ := thm_72_dynamicLearning_regret_joint.{u} hT
     hd_under hrbar habar hlamMin hlamDens hmuDens
   exact ⟨C, hC, fun {d_bar Ω} _ {μ} _ P d pStar hOLP {n} hn ↦ (hboth P d pStar hOLP hn).1⟩
 
-/-- **Theorem `\ref{7.2}` (Literal Warmup-Zero Algorithm 2 Regret)**: for fixed `m ≥ 2`, `T ≥ 1`,
+/-- **Theorem 4.7 (Literal Warmup-Zero Algorithm 2 Regret)**: for fixed `T ≥ 1`
 and positive regularity constants `(d_under, rbar, abar, lamMin, lamDens, muDens)`, there exists a
 uniform constant `C > 0` such that the literal warmup-zero execution satisfies
 `alg2LiteralRegret P d d_under rbar n ≤ C * (Real.sqrt n * Real.log n)` for all `n ≥ 2`. -/
-theorem thm_72_dynamicLearning_regret_literal {m T : ℕ} (hm : 2 ≤ m) (hT : 1 ≤ T)
+theorem thm_72_dynamicLearning_regret_literal {m T : ℕ} (hT : 1 ≤ T)
     {d_under rbar abar lamMin lamDens muDens : ℝ} (hd_under : 0 < d_under) (hrbar : 0 < rbar)
     (habar : 0 < abar) (hlamMin : 0 < lamMin) (hlamDens : 0 < lamDens) (hmuDens : 0 < muDens) :
     ∃ C : ℝ, 0 < C ∧ ∀ {d_bar : ℝ} {Ω : Type u} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -1345,11 +1452,11 @@ theorem thm_72_dynamicLearning_regret_literal {m T : ℕ} (hm : 2 ≤ m) (hT : 1
       IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens →
       ∀ {n : ℕ}, 2 ≤ n →
         alg2LiteralRegret P d d_under rbar n ≤ C * (Real.sqrt n * Real.log n) := by
-  obtain ⟨C, hC, hboth⟩ := thm_72_dynamicLearning_regret_joint.{u} hm hT
+  obtain ⟨C, hC, hboth⟩ := thm_72_dynamicLearning_regret_joint.{u} hT
     hd_under hrbar habar hlamMin hlamDens hmuDens
   exact ⟨C, hC, fun {d_bar Ω} _ {μ} _ P d pStar hOLP {n} hn ↦ (hboth P d pStar hOLP hn).2⟩
 
-/-- Joint non-vacuity witness for Theorem `\ref{7.2}`: in dimension `m = 2`, `T = 1`, the
+/-- Joint non-vacuity witness for Theorem 4.7: in dimension `m = 2`, `T = 1`, the
 `Uniform[-1, 1]` basis-vector regenerative OLP process satisfies `IsRegenerativeOLP` and achieves
 `O(√n log n)` regret under both `alg2Policy` and `alg2LiteralRegret` for all `n ≥ 2`. -/
 theorem thm_72_dynamicLearning_regret_dimTwo_witness :
@@ -1361,10 +1468,10 @@ theorem thm_72_dynamicLearning_regret_dimTwo_witness :
         regret P d (alg2Policy d 1 1 n) n ≤ C * (Real.sqrt n * Real.log n) ∧
         alg2LiteralRegret P d 1 1 n ≤ C * (Real.sqrt n * Real.log n) := by
   obtain ⟨Ω, hM, μ, hP, P, d, pStar, hOLP⟩ := exists_isRegenerativeOLP_dimTwo
-  obtain ⟨C1, hC1, h1⟩ := thm_72_dynamicLearning_regret.{0} (m := 2) (T := 1) le_rfl le_rfl
+  obtain ⟨C1, hC1, h1⟩ := thm_72_dynamicLearning_regret.{0} (m := 2) (T := 1) le_rfl
     (d_under := 1) (rbar := 1) (abar := 1) (lamMin := 1 / 2) (lamDens := 1 / 2) (muDens := 1 / 2)
     one_pos one_pos one_pos (by norm_num) (by norm_num) (by norm_num)
-  obtain ⟨C2, hC2, h2⟩ := thm_72_dynamicLearning_regret_literal.{0} (m := 2) (T := 1) le_rfl le_rfl
+  obtain ⟨C2, hC2, h2⟩ := thm_72_dynamicLearning_regret_literal.{0} (m := 2) (T := 1) le_rfl
     (d_under := 1) (rbar := 1) (abar := 1) (lamMin := 1 / 2) (lamDens := 1 / 2) (muDens := 1 / 2)
     one_pos one_pos one_pos (by norm_num) (by norm_num) (by norm_num)
   refine ⟨Ω, hM, μ, hP, P, d, pStar, hOLP, max C1 C2, lt_max_of_lt_left hC1, fun {n} hn ↦ ?_⟩

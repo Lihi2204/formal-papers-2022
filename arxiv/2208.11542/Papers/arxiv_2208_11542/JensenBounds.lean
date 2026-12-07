@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack Noonan, Anatoly Zhigljavsky,
    "Improving exploration strategies in large dimensions and rate of convergence of global
-   random search algorithms", arXiv:2208.11542 (v1), https://arxiv.org/abs/2208.11542. Original
+   random search algorithms", arXiv:2208.11542 (v2), https://arxiv.org/abs/2208.11542. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Finite-Sample Coverage Representation and Sharp Jensen Bounds
 Formalizes finite-sample coverage formulas and non-asymptotic Jensen upper bounds for global
-random search in Noonan and Zhigljavsky (`arXiv:2208.11542v1`), under standard Lean axioms.
+random search in Noonan and Zhigljavsky (`arXiv:2208.11542v2`), under standard Lean axioms.
 
 ## Main declarations
 * `Papers.«arxiv-2208.11542».conditional_coverage_eq_one_sub_pow`,
@@ -36,7 +36,7 @@ random search in Noonan and Zhigljavsky (`arXiv:2208.11542v1`), under standard L
   `Papers.«arxiv-2208.11542».counterexample_refined_jensen_lt_half`.
 
 ## Source correspondence
-Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`),
+Corresponds to `global_random_search.tex` (`arXiv:2208.11542v2`),
 Sections 3.1–3.3 (lines 670–735 & 807; Equations `(3.6)`–`(3.7)`, `(3.8)` `\label{Jensen_naive}`,
 `(3.9)` `\label{Jensen_main}`, `(3.10)` `\label{Jensen_approx}`) and Section 4.1 (lines 909–910).
 Extending `(3.9)` to `C_δ` (lines 909–910) requires `1 / 2 ≤ δ` and fails for `0 < δ < 1 / 2`

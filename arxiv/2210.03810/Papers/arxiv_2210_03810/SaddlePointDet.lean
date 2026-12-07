@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Kuruzov, Mohammad Alkousa, Fedor
    Stonyakin, Alexander Gasnikov, "Gradient-Type Methods For Decentralized Optimization Problems
-   With Polyak-{\L}ojasiewicz Condition Over Time-Varying Networks", arXiv:2210.03810 (v1),
+   With Polyak-{\L}ojasiewicz Condition Over Time-Varying Networks", arXiv:2210.03810 (v2),
    https://arxiv.org/abs/2210.03810. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Ascent (MGDA) over time-varying networks with global communication clock, inner 
 inexactness analyses, explicit a-priori consensus and gap drift bounds, the main deterministic
 complexity theorem, gradient and communication count identities, and concrete counterexamples on
 genuine carriers under standard Lean axioms for Kuruzov–Alkousa–Stonyakin–Gasnikov
-(`arXiv:2210.03810v1`).
+(`arXiv:2210.03810v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ genuine carriers under standard Lean axioms for Kuruzov–Alkousa–Stonyakin–
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.03810v1`, Sections 1 and 2.5):
+Read against `main.tex` (`arXiv:2210.03810v2`, Sections 1 and 2.5):
 
 * `\label{base_saddle_point_problem_G}`, `\label{base_big_x_problem}` (lines 204–212):
   `stackedSaddle_consensusLift`, `stackedSaddle_consensusProj`,

@@ -25,7 +25,7 @@ Defines `S(g)` via `MvPolynomial.basicClosedSet`, optimal value `f^*`, polynomia
 Fritz John and KKT optimality conditions (bridged to `Optimization.NonlinearProgram`), lifted
 systems (`h_FJ`, `h_FJ^+`, `h_KKT`, `h_KKT^+`), sets `W_1, …, W_4`, critical point sets `C(g)`,
 `C^+(g)`, singularities of `S(g)`, and singular systems `h_sing`, `h_sing^+` for
-`arXiv:2206.02643v1`.
+`arXiv:2206.02643v2`.
 -/
 
 public section

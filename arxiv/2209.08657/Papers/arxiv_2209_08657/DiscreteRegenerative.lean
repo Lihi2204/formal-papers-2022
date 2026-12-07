@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ Discrete-time non-delayed regenerative processes with bounded cycle lengths `τ_
 exact cycle splitting, Hoeffding concentration bounds (thresholded and unconditional sub-Gaussian),
 maximal `L¹` bounds, strong Markov post-cycle independence, i.i.d. embedding, first-coordinate
 independence propagation, and a nontrivial `T = 2` existence witness for Owen Shen,
-*Online Regenerative Learning* (`arXiv:2209.08657v1`).
+*Online Regenerative Learning* (`arXiv:2209.08657v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ independence propagation, and a nontrivial `T = 2` existence witness for Owen Sh
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.08657v1`):
+- `main.tex` (`arXiv:2209.08657v2`):
   Discrete-time regenerative machinery underlying Sections 2–4 (Theorems 1.1–1.4, 2.4, 3.3, 3.7).
 
 ## Formalization notes

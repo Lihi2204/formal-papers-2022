@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Krishnendu De, Young Jin Suh, and Uday Chand De,
 "Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with
-different gradient solitons", arXiv:2202.03254 (v1), https://arxiv.org/abs/2202.03254 (DOI:
+different gradient solitons", arXiv:2202.03254 (v2), https://arxiv.org/abs/2202.03254 (DOI:
 10.1142/S0219887823501748). Original paper copyright (c) 2022 the author(s), licensed under CC BY
 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,7 +25,7 @@ constant-scalar-curvature Ricci decompositions and biconditional characterizatio
 equation-of-state eras ($\omega = p / \sigma$), kinematic vorticity $2$-forms, and four-dimensional
 Minkowski comoving witnesses for Krishnendu De, Young Jin Suh, and Uday Chand De, *Characterizations
 of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with different gradient
-solitons* (`arXiv:2202.03254v1`, Sections 1 and 3, plus Eq. (4.3)).
+solitons* (`arXiv:2202.03254v2`, Sections 1 and 3, plus Eq. (4.3)).
 
 ## Main declarations
 
@@ -72,7 +72,7 @@ solitons* (`arXiv:2202.03254v1`, Sections 1 and 3, plus Eq. (4.3)).
 
 ## Source correspondence
 
-- `arXiv:2202.03254v1` (`gradient_soliton_in_F_R_-gravity.tex`):
+- `arXiv:2202.03254v2` (`gradient_soliton_in_F_R_-gravity.tex`):
   - Section 1, lines 81–84 (4D Lorentzian signature and $f(\mathcal{R})$ functional models):
     `finrank_eq_four_of_isLorentzianMetric`, `starobinskyFR`, `powerLawFR`, `expFR`.
   - Section 1, Eqs. (1.1)–(1.2) and Section 3, Eq. (3.3): `ObeysEinsteinFieldEquation`,

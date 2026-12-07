@@ -22,7 +22,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 This module constructs genuine, non-degenerate infinite-dimensional witnesses on the real Hilbert
 space $\ell^2(\mathbb{N}, \mathbb{R})$ (`lp (fun _ : ℕ ↦ ℝ) 2`) verifying joint hypothesis
 consistency of the main linear-convergence theorems of Hui Ouyang, *Linear Convergence of
-Generalized Proximal Point Algorithms for Monotone Inclusion Problems* (`arXiv:2203.10720v1`),
+Generalized Proximal Point Algorithms for Monotone Inclusion Problems* (`arXiv:2203.10720v2`),
 under standard Lean axioms:
 
 - **Infinite dimensionality**: `not_finiteDimensional_lpTwo` proves
@@ -56,7 +56,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2203.10720v1`,
+Anchored to `main.tex` (`arXiv:2203.10720v2`,
 , lines 1589–1893): joint intended-domain non-vacuity witnesses on
 infinite-dimensional $\ell^2(\mathbb{N}, \mathbb{R})$ for ,
 , , and

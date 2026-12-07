@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2209_07142.DistributionBridge
 # Case 1 Vanishing-Viscosity and Distributional Limits (`u_a < 0`, `u_b > 0`)
 
 This module formalizes the Case 1 (`u_a < 0`, `u_b > 0`) vanishing-viscosity limits of the
-two-point-source adhesion system in Abhishek Das's paper `arXiv:2209.07142v1` under standard Lean
+two-point-source adhesion system in Abhishek Das's paper `arXiv:2209.07142v2` under standard Lean
 axioms:
 
 1. Five-region pointwise convergence of `(viscousVelocity, viscousPotentialR)` across
@@ -41,7 +41,7 @@ axioms:
 
 ## Source correspondence
 
-* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`):
+* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`):
   Case 1 curves and solution structure (lines 319–350) and five-region limit evaluation
   (lines 1127–1351).
 

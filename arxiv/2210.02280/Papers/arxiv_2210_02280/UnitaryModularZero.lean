@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 
 This module establishes under standard Lean axioms the weight-zero vector-valued modular
 vanishing theorem used in Section 11 of Minoru Wakimoto, *Mock theta functions and indefinite
-modular forms II* (`arXiv:2210.02280v1`).
+modular forms II* (`arXiv:2210.02280v2`).
 
 Given a finite tuple of holomorphic functions $d_0, \dots, d_{n-1} : \mathbb{H} \to \mathbb{C}$
 and positive weights $w_0, \dots, w_{n-1} > 0$ such that the weighted squared norm
@@ -57,7 +57,7 @@ weights can be omitted.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`):
+Corresponds to `main.tex` (`arXiv:2210.02280v2`):
 - Section 11, Lemma 11.1 (`\label{m1:lemma:2022-1002a}`, lines 5765--5825) and Lemma 11.2
   (`\label{m1:lemma:2022-1002b}`, lines 5890--5937): `wakimotoM1MatrixS`, `wakimotoM1Weights`,
   `sum_wakimotoM1Weights_norm_sq`.

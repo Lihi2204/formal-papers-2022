@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupam Das, Z. E. Musielak, "New Role of
    Null Lagrangians in Derivation of Equations of Motion for Dynamical Systems",
-   arXiv:2210.09105 (v1), https://arxiv.org/abs/2210.09105, DOI:
+   arXiv:2210.09105 (v2), https://arxiv.org/abs/2210.09105, DOI:
    https://doi.org/10.1088/1402-4896/acbdcf. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Potential-Type and Reciprocal Non-Standard Lagrangians, Havas Case, and Errata 5–6
 
 Formalization of Sections 4.5 and 5 of R. Das and Z. E. Musielak, *New Role of Null Lagrangians
-in Derivation of Equations of Motion for Dynamical Systems* (`arXiv:2210.09105v1`,
+in Derivation of Equations of Motion for Dynamical Systems* (`arXiv:2210.09105v2`,
 `HO_rd_zm_v12.tex`, lines 643–761), together with a joint intended-domain non-vacuity witness
 spanning all oscillator and potential constructions.
 
@@ -66,7 +66,7 @@ spanning all oscillator and potential constructions.
 
 ## Source correspondence & errata
 
-`HO_rd_zm_v12.tex` (`arXiv:2210.09105v1`, lines 643–761):
+`HO_rd_zm_v12.tex` (`arXiv:2210.09105v2`, lines 643–761):
 * **Erratum 5 (`\label{lns-potential}`, line 685)**: Drops the multiplier `m` from `+ m * U(x)`
   in `L_{ns}^{potential}`, breaking Euler–Lagrange equivalence whenever `m ≠ 0, 1`
   (`erratum_lnsPotential_missing_m_fails`, `repaired_shoPotentialNSLagrangian_eq_zero_iff`).

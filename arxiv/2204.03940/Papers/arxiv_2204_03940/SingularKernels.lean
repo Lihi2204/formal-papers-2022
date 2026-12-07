@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 This module formalizes the uniform off-diagonal boundedness, normal-derivative Helmholtz kernel
 decomposition, Bochner integrability, and linear subrectangle diameter bounds for weakly singular
-boundary element kernels on regular $C^2$ parametric surface patches from `arXiv:2204.03940v1`:
+boundary element kernels on regular $C^2$ parametric surface patches from `arXiv:2204.03940v2`:
 
 1. **Uniform boundedness of `g1` and `g2` and diagonal limit of the imaginary normal kernel**:
    uniform bi-Lipschitz chord lower bound on `unitSquare`, uniform boundedness of `g1` and `g2`
@@ -55,7 +55,7 @@ boundary element kernels on regular $C^2$ parametric surface patches from `arXiv
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`), proved under standard
+`Main_rev_all.tex` (`arXiv:2204.03940v2`), proved under standard
 Lean axioms:
 * Section 2 (, lines 241–244, ) and Section 4.1
   (, line 412, ): `helmholtzNormalGreen_re_im`,

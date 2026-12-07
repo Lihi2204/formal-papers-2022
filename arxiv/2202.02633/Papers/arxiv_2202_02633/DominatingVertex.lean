@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Dominating Vertex Constructions and Subspace-Avoidance Orthogonal Bases
 
 This module formalizes Section 2.2 ($\mathrm{M}_0(G)$ and $\mathrm{MM}_0(G)$) of
-`arXiv:2202.02633v1` together with a reusable subspace-avoidance orthonormal basis theorem used in
+`arXiv:2202.02633v2` together with a reusable subspace-avoidance orthonormal basis theorem used in
 the tripartite and complete-bipartite constructions.
 
 ## Main declarations
@@ -47,7 +47,7 @@ the tripartite and complete-bipartite constructions.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`), Section 2.2
+Corresponds to `main.tex` (`arXiv:2202.02633v2`), Section 2.2
 (lines 383--407): Lemma 2.14 (`\label{l:Zm-domvtx}`), Lemma 2.15 (`\label{l:MMo-domvtx}`), and
 Corollary 2.16 (`\label{c:domvtx}`).
 

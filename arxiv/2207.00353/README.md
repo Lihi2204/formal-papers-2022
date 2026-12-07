@@ -1,5 +1,7 @@
 # Vertex-Degree-Function Indices of Connected $(n,m)$-Graphs of Maximum Degree at Most Four
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the paper *On the Vertex-Degree-Function Indices of Connected $(n,m)$-Graphs of Maximum Degree at Most Four* (`arXiv:2207.00353v2`).
 
 ## Formalization Notes

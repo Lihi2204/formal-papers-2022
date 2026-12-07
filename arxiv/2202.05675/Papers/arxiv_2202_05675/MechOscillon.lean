@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of the topologically trivial mech-oscillon sector (`v_L = v_R = v`) and the reflection-symmetric
 `N = 2` mech-oscillon dynamics from Section IV.A of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
+*"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v2`):
 
 1. **Spatial reflection symmetry in the topologically trivial sector (`v_L = v_R = v`)**:
    joint reflection maps `reflectX` and `reflectPhiTrivial`, invariance of `mechLagrangian`
@@ -70,7 +70,7 @@ of the topologically trivial mech-oscillon sector (`v_L = v_R = v`) and the refl
 
 ## Source correspondence
 
-- `master2.tex` (`arXiv:2202.05675v1`), Section IV.A
+- `master2.tex` (`arXiv:2202.05675v2`), Section IV.A
   (lines 666–736):
   - Topologically trivial sector `v_L = v_R = v` and vanishing momentum `P_osc = 0`
     (lines 666 and 736);

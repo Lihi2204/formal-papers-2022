@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ expansions `(x - α^p)^{-m}`, proven under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2.4 (`arXiv:2202.09805v1`, `sec:mahler-coefficients`):
+* Section 2.4 (`arXiv:2202.09805v5`, `sec:mahler-coefficients`):
   - Equation `eq:mahler-coefficients`: `mahlerOp_inv_sub_pow_eq`,
     `mahlerOp_inv_sub_pow_eq_of_isPrimitiveRoot`, `mahlerOp_inv_sub_pow_inv_eq`.
   - Lemma `lem:mahler-coefficients` and Equation `eq:taylor-coefficients`:

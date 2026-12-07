@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Refik Mansuroglu, Hanno Sahlmann, "No
-   invariant perfect qubit codes", arXiv:2210.02483 (v1), https://arxiv.org/abs/2210.02483, DOI:
+   invariant perfect qubit codes", arXiv:2210.02483 (v2), https://arxiv.org/abs/2210.02483, DOI:
    https://doi.org/10.1007/JHEP02(2023)062. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 This module formalizes Theorem 3.5 (`Chapters/Limitations_on_spin.tex`, )
 and its irreducible spin-`0` / spin-`1` phase-walk proof in Appendix A
-(`Chapters/no_4_v_irred.tex`, Proof I) of Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under
+(`Chapters/no_4_v_irred.tex`, Proof I) of Mansuroglu and Sahlmann (`arXiv:2210.02483v2`) under
 standard Lean axioms.
 
 ## Main declarations

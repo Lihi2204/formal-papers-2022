@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Refik Mansuroglu, Hanno Sahlmann, "No
-   invariant perfect qubit codes", arXiv:2210.02483 (v1), https://arxiv.org/abs/2210.02483, DOI:
+   invariant perfect qubit codes", arXiv:2210.02483 (v2), https://arxiv.org/abs/2210.02483, DOI:
    https://doi.org/10.1007/JHEP02(2023)062. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Nonexistence of Six-Valent Invariant Perfect Qubit Tensors
 
 This module formalizes Theorem 5.1 (`Chapters/nogo.tex`, ) and Appendix E
-(`Chapters/no_6v.tex`, ) of Mansuroglu and Sahlmann (`arXiv:2210.02483v1`)
+(`Chapters/no_6v.tex`, ) of Mansuroglu and Sahlmann (`arXiv:2210.02483v2`)
 under standard Lean axioms.
 
 ## Main declarations
@@ -70,7 +70,7 @@ under standard Lean axioms.
 ## Formalization Notes
 
 * In Appendix E (`Chapters/no_6v.tex`, eq. (E.22), lines 97–149, RHS lines 134–148 of
-  `arXiv:2210.02483v1`), the evaluated product `S * P* * S` omits the right factor `S` on the
+  `arXiv:2210.02483v2`), the evaluated product `S * P* * S` omits the right factor `S` on the
   second and fifth rows (matching Rows 2 and 5 of `S * P*` itself), displaying
   `(4/9, -1/6, -1, 0, 0)` instead of `(4/9, 5/6, -1/3, 0, 0)` and `(0, 0, 0, -3/4, -1/2)` instead
   of `(0, 0, 0, 3/4, 1/2)`. The fourth row `(0, 0, 0, -1/2, 1)` used to obtain the final

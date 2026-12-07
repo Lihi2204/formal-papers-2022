@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.Probability.Quantile.Map
 # Risk Quadrangles, CVaR Norm Quadrangle, and Quantile Symmetric Average Quadrangle
 
 Formalizes Section 3 and Appendices A.1–A.2 of Anton Malandii and Stan Uryasev, *Support Vector
-Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Lean axioms.
+Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v6`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,10 +46,10 @@ Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Le
 
 ## Source correspondence & formalization notes
 
-Corresponds to `main.tex` (`arXiv:2212.09178v1`): Section 3.1
-(`\label{regular risk measure}`–`\label{dual superquantile remark}`), Section 3.2
-(`\label{reg error measure}`–`\label{singleton remark}`), and Appendices A.1–A.2
-(`\label{appendix1}`–`\label{proof of prop 3.4}`). See `Papers/arxiv_2212_09178/README.md`
+Corresponds to `main.tex` (`arXiv:2212.09178v6`): Section 3.1
+(Definitions 3.1–3.3, Theorems 3.1–3.2, Remark 3.2), Section 3.2
+(Definitions 3.4–3.6, Propositions 3.3–3.4, Remarks 1–3), and Appendices A.1–A.2
+(Definitions A.1–A.3, Theorem A.1). See `Papers/arxiv_2212_09178/README.md`
 (`## Formalization Notes`) for the discrepancies verified in
 `errata1_regret_aversity_counterexample` and `errata2_vapnik_statistic_counterexample`.
 -/
@@ -298,7 +298,7 @@ theorem argmin_rvRockafellarUryasev_eq_rvQuantileInterval (P : Measure Ω) [IsPr
   rw [← rockafellarUryasevObj_map_eq hX.aemeasurable α, rvQuantileInterval_def]
   exact argmin_rockafellarUryasevObj_eq_erealQuantileInterval (integrable_id_map hX) hα
 
-/-- **Remark (`\label{dual superquantile remark}`, concavity of `(1 - α) q̄_α(X)`)**:
+/-- **Remark 3.2 (concavity of `(1 - α) q̄_α(X)`)**:
 `α ↦ (1 - α) * rvExpectedShortfall P α X` is concave on `[0, 1]`. -/
 theorem concaveOn_one_sub_mul_rvExpectedShortfall (P : Measure Ω) [IsProbabilityMeasure P]
     {X : Ω → ℝ} (hX : Integrable X P) :

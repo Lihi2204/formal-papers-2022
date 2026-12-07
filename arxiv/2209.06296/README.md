@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2209.06296v1`
+# Formalization of `arXiv:2209.06296v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of J. Antonio García and R. Abraham Sánchez-Isidro,
-*$\sqrt{T\bar{T}}$-deformed oscillator inspired by ModMax* (`arXiv:2209.06296v1`).
+*$\sqrt{T\bar{T}}$-deformed oscillator inspired by ModMax* (`arXiv:2209.06296v2`).
 
 ## Source & Attribution
 
 - **Title**: *$\sqrt{T\bar{T}}$-deformed oscillator inspired by ModMax*
 - **Author(s)**: J. Antonio García, R. Abraham Sánchez-Isidro
 - **Copyright**: Copyright © 2022 J. Antonio García, R. Abraham Sánchez-Isidro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.06296 (`arXiv:2209.06296v1`); arXiv hep-th (2022)
+- **Source**: https://arxiv.org/abs/2209.06296 (`arXiv:2209.06296v2`); arXiv hep-th (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,18 +33,18 @@ Lean 4 formalization of J. Antonio García and R. Abraham Sánchez-Isidro,
 - **Coverage**: Formalizes the mathematical content of Sections 1–7, Footnotes 1–2, Appendices
   A–D, and the parameter regimes of Figures 1 and 2 (`figure1_joint_nonvacuity` and
   `figure2_joint_nonvacuity`). Numerical rendering of the trajectory and energy-transfer plots in
-  Figures 1–2 of `arXiv:2209.06296v1` is outside the theorem-proving scope, while the exact
+  Figures 1–2 of `arXiv:2209.06296v2` is outside the theorem-proving scope, while the exact
   initial-data regimes and qualitative dynamical properties plotted there are verified formally.
 
 ## Formalization Notes
 
 Ten minor typographical or sign/factor discrepancies in the compiled LaTeX source of
-`arXiv:2209.06296v1` (`2209.06296v1.tex`) were identified during
+`arXiv:2209.06296v2` (`2209.06296v2.tex`) were identified during
 formalization. For each item, a disproof on genuine intended-domain witnesses under all standing
 hypotheses is formalized in [`Errata.lean`](Papers/arxiv_2209_06296/Errata.lean) alongside the repaired theorem in the
 corresponding module:
 
-1. **`2209.06296v1.tex:224` (Section 2.2, Poisson bracket $[p^i, j_0]$)**:
+1. **`2209.06296v2.tex:224` (Section 2.2, Poisson bracket $[p^i, j_0]$)**:
    The preprint writes $[p^i, j_0] = -\epsilon^{ij} p^j$, whereas $j_0 = \epsilon^{kl} p^k q^l$
    (`rotCharge`, with $\epsilon^{01} = +1$ matching $[q^i, j_0] = +\epsilon^{ij} q^j$ on the same
    line) yields $[p^i, j_0] = +\epsilon^{ij} p^j = (\mathrm{rot90}\, p)_i$.
@@ -50,7 +52,7 @@ corresponding module:
    - Repaired theorem: `Papers.arxiv_2209_06296.poissonBracket_momObs_rotCharge`
      ([`HamiltonianSymmetries.lean`](Papers/arxiv_2209_06296/HamiltonianSymmetries.lean)).
 
-2. **`2209.06296v1.tex:397` (Section 3, linearized solution matrix equation)**:
+2. **`2209.06296v2.tex:397` (Section 3, linearized solution matrix equation)**:
    The preprint writes $\dot{z}^a = D^{ab} z_0^b$ with $D(t) = e^{C t}$, placing an extraneous
    time-derivative dot on the left-hand side; the solution $z(t) = D(t) z_0$ instead satisfies
    $\dot{z}(t) = C z(t) = (C D(t)) z_0$.
@@ -58,7 +60,7 @@ corresponding module:
    - Repaired theorem: `Papers.arxiv_2209_06296.hasDerivAt_hamPropD_mulVec`
      ([`HamiltonianIntegration.lean`](Papers/arxiv_2209_06296/HamiltonianIntegration.lean)).
 
-3. **`2209.06296v1.tex:604` (Section 6.2, Footnote 2, $2\gamma$ Lagrangian gradient identity)**:
+3. **`2209.06296v2.tex:604` (Section 6.2, Footnote 2, $2\gamma$ Lagrangian gradient identity)**:
    The footnote writes $L(2\gamma) = -\frac{1}{2}\left(\|\partial L/\partial \dot{q}\|^2 -
    \|\partial L/\partial q\|^2\right)$. Under $L_0 = \frac{1}{2}(\|v\|^2 - \|q\|^2)$ and
    $L(\gamma) = L_0\cosh\gamma + \sinh\gamma \sqrt{E_0^2 - J_0^2}$, the leading coefficient is
@@ -67,7 +69,7 @@ corresponding module:
    - Repaired theorem: `Papers.arxiv_2209_06296.deformedLagrangian_two_mul_eq_norm_grad`
      ([`DeformationMap.lean`](Papers/arxiv_2209_06296/DeformationMap.lean)).
 
-4. **`2209.06296v1.tex:818` (Section 7.2, configuration-space Hannay angle $\Theta_H$)**:
+4. **`2209.06296v2.tex:818` (Section 7.2, configuration-space Hannay angle $\Theta_H$)**:
    The preprint writes $\Theta_H = 2\pi\left(1 - \frac{\rho\sinh\gamma}{\sqrt{\sigma^2 - \rho^2}}\right)$
    in terms of $(\sigma, \rho) = (E_0, J_0)$. Because $C_2 = -B/A$ gives $1 + B/A = 1 - C_2$, the
    exact configuration-space expression has a plus sign:
@@ -77,7 +79,7 @@ corresponding module:
    - Repaired theorem: `Papers.arxiv_2209_06296.hannayAngle_lagrangianMomentum`
      ([`DynamicalProperties.lean`](Papers/arxiv_2209_06296/DynamicalProperties.lean)).
 
-5. **`2209.06296v1.tex:822` (Section 7.2, covariant derivative connection argument)**:
+5. **`2209.06296v2.tex:822` (Section 7.2, covariant derivative connection argument)**:
    The preprint writes $D v^i = \dot{v}^i + \frac{C_2}{C_1} \epsilon^{ij} q^j$ with $q^j$ in place
    of the differentiated vector $v^j$. The covariant time derivative satisfying $D^2 q =
    -(C_1^2)^{-1} q$ along solutions is $D u^i = \dot{u}^i + \frac{C_2}{C_1} \epsilon^{ij} u^j$.
@@ -85,14 +87,14 @@ corresponding module:
    - Repaired definition & theorem: `Papers.arxiv_2209_06296.covDerivCurve`,
      `covDeriv_twice_lagrangianSolQ` ([`DynamicalProperties.lean`](Papers/arxiv_2209_06296/DynamicalProperties.lean)).
 
-6. **`2209.06296v1.tex:826` (Section 7.2, covariant-derivative Lagrangian)**:
+6. **`2209.06296v2.tex:826` (Section 7.2, covariant-derivative Lagrangian)**:
    The preprint writes $L = C_1 \|D q\|^2 - \frac{1}{C_1} \|q\|^2$, omitting the factor $\frac{1}{2}$
    in both terms; the exact identity is $L = \frac{1}{2} C_1 \|D q\|^2 - \frac{1}{2 C_1} \|q\|^2$.
    - Witness: `Papers.arxiv_2209_06296.erratum_L826_covDeriv_lagrangian_factor` ([`Errata.lean`](Papers/arxiv_2209_06296/Errata.lean)).
    - Repaired theorem: `Papers.arxiv_2209_06296.deformedLagrangian_eq_covDerivVec`
      ([`DynamicalProperties.lean`](Papers/arxiv_2209_06296/DynamicalProperties.lean)).
 
-7. **`2209.06296v1.tex:974` (Appendix C, momentum continuity)**:
+7. **`2209.06296v2.tex:974` (Appendix C, momentum continuity)**:
    The equation writes $\mathcal{P}_i = -\partial_j T^j_{\ i}$, omitting the time-derivative dot on
    the momentum density $\mathcal{P}_i$.
    - Witness: `Papers.arxiv_2209_06296.erratum_L974_momentum_continuity_missing_dot`
@@ -100,7 +102,7 @@ corresponding module:
    - Repaired theorem: `Papers.arxiv_2209_06296.momentum_continuity_canonical`
      ([`ModMaxMaxwell.lean`](Papers/arxiv_2209_06296/ModMaxMaxwell.lean)).
 
-8. **`2209.06296v1.tex:979` (Appendix C, spatial stress-tensor index placement)**:
+8. **`2209.06296v2.tex:979` (Appendix C, spatial stress-tensor index placement)**:
    The printed spatial stress tensor uses $-D^i E_j - H^i B_j$ (`emStressTensor`) in place of the
    canonical $-D^i E_j - B^i H_j$ (`canonicalEmStressTensor`). For rotation-invariant 3D ModMax
    electrodynamics (`modMaxHamiltonian3D γ` with $\gamma \ne 0$), `emStressTensor` fails to be
@@ -115,7 +117,7 @@ corresponding module:
    - Repaired theorems: `Papers.arxiv_2209_06296.canonicalEmStressTensor_isSymm_iff`,
      `momentum_continuity_canonical` ([`ModMaxMaxwell.lean`](Papers/arxiv_2209_06296/ModMaxMaxwell.lean)).
 
-9. **`2209.06296v1.tex:1094` (Appendix D, 4D Gaillard–Zumino PDE)**:
+9. **`2209.06296v2.tex:1094` (Appendix D, 4D Gaillard–Zumino PDE)**:
    The printed PDE carries an extraneous factor of $4$ on the left-hand side:
    $4(\mathcal{L}_S^2 - \mathcal{L}_P^2) P - 8\mathcal{L}_S \mathcal{L}_P S = P$. Because
    $\tilde{E}_{\mu\nu} E^{\mu\nu} = 4\bigl[(\mathcal{L}_S^2 - \mathcal{L}_P^2) P -
@@ -125,7 +127,7 @@ corresponding module:
    - Repaired theorem: `Papers.arxiv_2209_06296.gaillard_zumino_duality_iff`
      ([`ModMaxLagrangian.lean`](Papers/arxiv_2209_06296/ModMaxLagrangian.lean)).
 
-10. **`2209.06296v1.tex:1099` (Appendix D, factorized 4D Gaillard–Zumino PDE)**:
+10. **`2209.06296v2.tex:1099` (Appendix D, factorized 4D Gaillard–Zumino PDE)**:
     Inheriting the factor of $4$ above, the conformal factorized PDE is printed as
     $4(\sqrt{S^2 + P^2}\,\mathcal{L}_S - \mathcal{L})(\sqrt{S^2 + P^2}\,\mathcal{L}_S +
     \mathcal{L}) = P^2$; the exact equation is
@@ -152,4 +154,4 @@ corresponding module:
 | [`ModMaxHamiltonian.lean`](Papers/arxiv_2209_06296/ModMaxHamiltonian.lean) | App. C (part 2): reduction to $(s, p)$ / $(u, v)$ PDEs, generalized Born–Infeld–ModMax family, strong/weak field limits, and symmetries of `modMaxHamiltonian3D` |
 | [`ModMaxLagrangian.lean`](Papers/arxiv_2209_06296/ModMaxLagrangian.lean) | App. D: 4D covariant formalism, Bessel–Hagen conformal trace, Bianchi identity, Gaillard–Zumino duality PDEs, Jacobian, hyperbolic ansatz, and 4D ModMax symmetries |
 | [`DynamicalProperties.lean`](Papers/arxiv_2209_06296/DynamicalProperties.lean) | Sec. 2.1 & Sec. 7: integral action flow, slow-envelope energy-transfer beat & quarter-period swap, Hannay angle, covariant derivative, and joint intended-domain non-vacuity |
-| [`Errata.lean`](Papers/arxiv_2209_06296/Errata.lean) | Compiling canonical-carrier counterexamples for all 10 statement discrepancies in `arXiv:2209.06296v1` |
+| [`Errata.lean`](Papers/arxiv_2209_06296/Errata.lean) | Compiling canonical-carrier counterexamples for all 10 statement discrepancies in `arXiv:2209.06296v2` |

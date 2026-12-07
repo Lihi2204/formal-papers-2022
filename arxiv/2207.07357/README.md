@@ -1,5 +1,7 @@
 # Generalization of Edge General Position Problem (`arXiv:2207.07357`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Paul Manuel, R. Prabha, and Sandi Klavžar, *"Generalization of edge general position problem"* (`arXiv:2207.07357`). Every compiled definition, construction, lemma, proposition, theorem, and corollary in `Generalization_of_edge_general_position_problem.tex` is formalized in `namespace Papers.arxiv_2207_07357` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiom dependencies.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Paul Manuel, R. Prabha, and Sandi Klavžar, *"Generaliza
 - **Title**: *Generalization of edge general position problem*
 - **Author(s)**: Paul Manuel, R. Prabha, Sandi Klavžar
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2207.07357 (`arXiv:2207.07357`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2207.07357 (`arXiv:2207.07357v1`); arXiv math.CO
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the general lower bounds on the induced matching number
 `im(G_{m,n}) = (stackedBookGraph m n).inducedMatchingNumber` for stacked-book graphs
-`G_{m,n} = S_m □ P_n` from `arXiv:2209.10855v1` across all even `n ≥ 2` and all odd `n ≥ 3`,
+`G_{m,n} = S_m □ P_n` from `arXiv:2209.10855v2` across all even `n ≥ 2` and all odd `n ≥ 3`,
 records the `n = 1` boundary counterexample for the odd-`n` formula, and formalizes both closing
 equality conjectures (`EvenStackedBookConjecture` and `OddStackedBookConjecture`) together with
 their verified positive instances (`n ∈ {2, 4, 5}` and `m = 3`), general counterexamples for
@@ -64,7 +64,7 @@ joint verification across the non-degenerate intended-domain family `m = 4`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2209.10855v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2209.10855v2`), Section 3:
 - Unlabeled even-`n` lower bound theorem (`main.tex:261-280`):
   `even_stackedBookGraph_inducedMatchingNumber_ge_mod_four_eq_two`,
   `even_stackedBookGraph_inducedMatchingNumber_ge_mod_four_eq_zero`,

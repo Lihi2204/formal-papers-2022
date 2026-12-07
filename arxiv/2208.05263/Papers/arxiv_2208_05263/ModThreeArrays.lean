@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalizes Section III-C (lines 1031–1140), the `(4r+3)`-Type-93 core from Tab
 (`\label{table:redundancy thickapprox2}`, row 3, line 326), and Table II (`\label{new repre}`,
 rows 1–2, lines 390–391) of Shidong Zhang, Zhengchun Zhou, Guolong Cui, Xiaohu Tang, and Pingzhi
 Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival Estimation"
-(`arXiv:2208.05263v1`).
+(`arXiv:2208.05263v3`).
 
 ## Main declarations
 - `Papers.arxiv_2208_05263.linebarger4r3Spacings`, `linebarger4r3Pattern`,
@@ -56,11 +56,11 @@ Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival Estimati
   `weight_new4r3Type1`, `weight_new4r3Type2`, `weight_new4r3_small`.
 
 ## Formalization Notes
-- In `arXiv:2208.05263v1`, Eq. (44) (`\label{position-rep32}`, line 1064) prints
+- In `arXiv:2208.05263v3`, Eq. (44) (`\label{position-rep32}`, line 1064) prints
   `10r^2 + 4kr + -3r + 3k - 10` at the start of the `2r + 1` progression after
   `10r^2 + 4rk - 5r + 3k - 10`, whereas adding `2r + 1` gives `10r^2 + 4rk - 3r + 3k - 9`
   (`not_mem_new4r3Type2Positions_typo`, `sensorFinset_new4r3Type2`).
-- In `arXiv:2208.05263v1`, Table II (`\label{new repre}`, rows 1–2, lines 390–391) prints `r ≥ 1`
+- In `arXiv:2208.05263v3`, Table II (`\label{new repre}`, rows 1–2, lines 390–391) prints `r ≥ 1`
   alongside `w(3) = 2r - 4`, which requires Section III-C's threshold `r ≥ 3` (line 1035;
   `weight_new4r3_small`, `weight_new4r3Type1`, `weight_new4r3Type2`).
 -/

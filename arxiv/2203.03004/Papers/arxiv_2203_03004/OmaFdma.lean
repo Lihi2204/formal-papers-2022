@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yasaman Omid, S. M. Mahdi Shahabi, Cunhua
    Pan, Yansha Deng, Arumugam Nallanathan, "Low-Complexity Beamforming Design for IRS-Aided NOMA
-   Communication System with Imperfect CSI", arXiv:2203.03004 (v1),
+   Communication System with Imperfect CSI", arXiv:2203.03004 (v2),
    https://arxiv.org/abs/2203.03004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 # IRS-Aided FDMA Benchmark: Achievable Rates, MRT Optimality, and Phase Updates
 
 Formalization of Section V.A (`main.tex:720-804`) of
-`arXiv:2203.03004v1`: FDMA achievable user and sum rates with mutual-information lower bounds,
+`arXiv:2203.03004v2`: FDMA achievable user and sum rates with mutual-information lower bounds,
 MRT beamforming optimality (`mrtBeamformer_optimal_rate`), coordinate-wise IRS phase updates
 (`fdmaPhaseCoordUpdate_isMax`), and the two Section V.A errata counterexamples
 (`fdma_phase_surrogate_not_equiv_counterexample`, `fdma_phase_literal_counterexample`).

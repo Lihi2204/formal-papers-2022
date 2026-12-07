@@ -1,5 +1,7 @@
 # Reduced CBC-DBD Construction of Lattice Point Sets (`arXiv:2211.12237v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peter Kritzer and Onyekachi Osisiogu, *"On a reduced digit-by-digit component-by-component construction of lattice point sets"* (`arXiv:2211.12237v1`, submitted 2022-11-22), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All paper declarations live inside `namespace Papers.arxiv_2211_12237`.
 
 ## Formalization Notes

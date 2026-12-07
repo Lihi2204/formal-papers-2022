@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 This module formalizes the real-analytic evaluation, unconditional summability, and closed-form
 exponential identities for the coarse and fine exponential Hilbert series of finite abstract
 simplicial complexes from Sections 3–4 of Wayne A. Johnson's *Exponential Hilbert series and
-hierarchical log-linear models* (`arXiv:2211.03765v1`):
+hierarchical log-linear models* (`arXiv:2211.03765v2`):
 
 1. **Coarse real evaluation**: `evalCoarseExpHilbertSeries` evaluates the multivariate Taylor
    series of `coarseExpHilbertSeries ℝ Γ` at `x : ι → ℝ`, establishing unconditional convergence
@@ -51,13 +51,13 @@ hierarchical log-linear models* (`arXiv:2211.03765v1`):
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 3 (real-analytic coarse and fine exponential Hilbert series):
+- `arXiv:2211.03765v2`, Section 3 (real-analytic coarse and fine exponential Hilbert series):
   `evalCoarseExpHilbertSeries`, `hasSum_coarseExpHilbertSeries`,
   `summable_coarseExpHilbertSeries`, `evalCoarseExpHilbertSeries_eq_sum_faces`,
   `evalFineExpHilbertSeries`, `hasSum_fineExpHilbertSeries`, `summable_fineExpHilbertSeries`,
   `evalFineExpHilbertSeries_eq_sum_eCoeff`, `evalFineExpHilbertSeries_eq_sum_faces`,
   `evalFineExpHilbertSeries_eq_sum_faceDim`, `evalFineExpHilbertSeries_eq_evalCoarse_const`.
-- `arXiv:2211.03765v1`, Section 4 (logarithmic evaluation at positive integer state counts):
+- `arXiv:2211.03765v2`, Section 4 (logarithmic evaluation at positive integer state counts):
   `evalFineExpHilbertSeries_log_eq_sum_eCoeff`.
 
 ## Formalization Notes

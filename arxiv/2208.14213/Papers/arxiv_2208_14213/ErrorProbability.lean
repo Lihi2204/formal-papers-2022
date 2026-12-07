@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Harpreet
    S. Dhillon, Leandros Tassiulas, "Fundamentals of Clustered Molecular Nanonetworks",
-   arXiv:2208.14213 (v1), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
+   arXiv:2208.14213 (v2), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -16,7 +16,7 @@ public import Papers.arxiv_2208_14213.InterferenceLaplace
 # Exact Error Probability Analysis and 3D TCP Laplace Expansions
 
 Formalizes Section V (exact symbol and average error probabilities, Eqs. (19)–(20), ,
-) of Azimi-Abarghouyi, Dhillon, and Tassiulas (`arXiv:2208.14213v1`), building on
+) of Azimi-Abarghouyi, Dhillon, and Tassiulas (`arXiv:2208.14213v2`), building on
 Lemma 2 and the higher-order derivative expansions in
 `Papers.arxiv_2208_14213.InterferenceLaplace` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Closed-form Alzer upper bounds (Theorem 2) live in

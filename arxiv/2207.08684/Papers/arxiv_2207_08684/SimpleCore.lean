@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ This module formalizes the foundation of Section 9 of Petrakis and Zeuner,
 the real-valued characteristic partial function `charReal` of a complemented subset,
 simple functions `SimpleFun`, the set `simpleSet` of strongly extensional simple partial
 functions, finite iterated lattice operations `finAndOp` and `finOrOp` on pre-measure spaces,
-and Lemma `prp: pre-10.2` under `(PMS_2^*)`.
+and Lemma 9.2 under `(PMS_2^*)`.
 
 ## Main declarations
 
@@ -76,13 +76,13 @@ and Lemma `prp: pre-10.2` under `(PMS_2^*)`.
 
 ## Source correspondence
 
-`main.tex` (Section 9, lines 3385–3507):
-- Section 9 introduction (lines 3407–3415): `charReal`, `charReal_isSE`.
-- `\label{def: simple}` (lines 3418–3472): `SimpleFun`, `SimpleFun.equivSigma`, `simpleDomFamily`,
+`PetrakisZeuner.tex` (Section 9, lines 2554–2659):
+- Section 9 introduction (lines 2566–2584): `charReal`, `charReal_isSE`.
+- Definition 9.1 (lines 2586–2623): `SimpleFun`, `SimpleFun.equivSigma`, `simpleDomFamily`,
   `simpleDom`, `simplePartialFun`, `simplePartialFun_isSE`, `simpleRawFamily`,
   `simpleIndexSetoid`, `simpleSet`, `simpleSet_isStronglyExtensional`,
   `simpleSet_isPartialFunSet`.
-- `\label{prp: pre-10.2}` and following remark (lines 3486–3506): `PreMeasureSpaceStar.pre10_2_i`,
+- Lemma 9.2 (lines 2641–2653) and Remark 9.3 (lines 2655–2659): `PreMeasureSpaceStar.pre10_2_i`,
   `PreMeasureSpaceStar.pre10_2_ii`, `PreMeasureSpaceStar.pre10_2_iii`,
   `PreMeasureSpaceStar.pre10_2_iv`, `PreMeasureSpace.pre10_2_i`, `PreMeasureSpace.pre10_2_ii`,
   `PreMeasureSpace.pre10_2_iii`, `PreMeasureSpace.pre10_2_iv`.
@@ -92,7 +92,7 @@ and Lemma `prp: pre-10.2` under `(PMS_2^*)`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -105,7 +105,7 @@ universe uᵢ u v v₁ v₂
 namespace BishopSubset
 
 /-- Universe-polymorphic empty Bishop subset of `X`, lifting `BishopSubset.empty X`. -/
-def emptyIn (X : Type u) [Setoid X] : BishopSubset.{u, v} X where
+@[expose] def emptyIn (X : Type u) [Setoid X] : BishopSubset.{u, v} X where
   Carrier := ULift.{v, 0} PEmpty
   setoid := ⟨fun _ _ ↦ True, ⟨fun _ ↦ trivial, fun h ↦ h, fun h _ ↦ h⟩⟩
   toFun a := PEmpty.elim a.down
@@ -138,15 +138,15 @@ section Membership
 variable {X : Type u} [Setoid X] [Inequality X]
 
 /-- Pointwise membership of `x : X` in `A.pos`. -/
-def InPos (A : ComplementedSubset.{u, v} X) (x : X) : Prop :=
+@[expose] def InPos (A : ComplementedSubset.{u, v} X) (x : X) : Prop :=
   ∃ a : A.pos.Carrier, A.pos.toFun a ≈ x
 
 /-- Pointwise membership of `x : X` in `A.neg`. -/
-def InNeg (A : ComplementedSubset.{u, v} X) (x : X) : Prop :=
+@[expose] def InNeg (A : ComplementedSubset.{u, v} X) (x : X) : Prop :=
   ∃ b : A.neg.Carrier, A.neg.toFun b ≈ x
 
 /-- Pointwise membership of `x : X` in `A.dom = A.pos ∪ A.neg`. -/
-def InDom (A : ComplementedSubset.{u, v} X) (x : X) : Prop :=
+@[expose] def InDom (A : ComplementedSubset.{u, v} X) (x : X) : Prop :=
   ∃ z : A.dom.Carrier, A.dom.toFun z ≈ x
 
 lemma inPos_iff (A : ComplementedSubset.{u, v} X) (x : X) :
@@ -283,7 +283,7 @@ variable {X : Type u} [Setoid X] [Inequality X]
 
 /-- The real-valued characteristic partial function `χ_A : A.dom → ℝ` of a complemented
 subset `A`, taking `1` on `A.pos` (`Sum.inl`) and `0` on `A.neg` (`Sum.inr`). -/
-def charReal (A : ComplementedSubset.{u, v} X) : PartialFun.{u, v, 0} X ℝ where
+@[expose] def charReal (A : ComplementedSubset.{u, v} X) : PartialFun.{u, v, 0} X ℝ where
   dom := A.dom
   toFun | Sum.inl _ => 1 | Sum.inr _ => 0
   map_equiv {z w} hzw := by
@@ -315,7 +315,7 @@ theorem charReal_isSE (A : ComplementedSubset.{u, v} X) : (charReal A).IsStrongl
     | inr _ => exact False.elim (hzw rfl)
 
 /-- The real-valued characteristic function bundled as a `StronglyExtPartialFun`. -/
-def seCharReal (A : ComplementedSubset.{u, v} X) : StronglyExtPartialFun.{u, v, 0} X ℝ :=
+@[expose] def seCharReal (A : ComplementedSubset.{u, v} X) : StronglyExtPartialFun.{u, v, 0} X ℝ :=
   ⟨charReal A, charReal_isSE A⟩
 
 @[simp] lemma seCharReal_val (A : ComplementedSubset.{u, v} X) :
@@ -371,7 +371,7 @@ theorem charReal_congr {A : ComplementedSubset.{u, v₁} X} {B : ComplementedSub
 
 end CharReal
 
-/-! ### 3. Simple Functions (`def: simple`) -/
+/-! ### 3. Simple Functions (Definition 9.1) -/
 
 /-- The index type `S(I, Λ(X)) := ∑_{n ∈ ℕ+} (ℝ × I)^n` of formal simple functions over `I`. -/
 @[ext]
@@ -386,7 +386,7 @@ structure SimpleFun (I : Type uᵢ) where
 namespace SimpleFun
 
 /-- Equivalence between `SimpleFun I` and `Σ n : ℕ+, Fin n → ℝ × I`. -/
-def equivSigma (I : Type uᵢ) : SimpleFun I ≃ Σ n : ℕ+, Fin n → ℝ × I where
+@[expose] def equivSigma (I : Type uᵢ) : SimpleFun I ≃ Σ n : ℕ+, Fin n → ℝ × I where
   toFun v := ⟨v.len, fun k ↦ (v.coeff k, v.idx k)⟩
   invFun p := ⟨p.1, fun k ↦ (p.2 k).1, fun k ↦ (p.2 k).2⟩
   left_inv v := by cases v; rfl
@@ -398,7 +398,7 @@ def equivSigma (I : Type uᵢ) : SimpleFun I ≃ Σ n : ℕ+, Fin n → ℝ × I
     (equivSigma I).symm p = ⟨p.1, fun k ↦ (p.2 k).1, fun k ↦ (p.2 k).2⟩ := rfl
 
 /-- A single-term simple function `a • χ_i` of length `1`. -/
-def single {I : Type uᵢ} (a : ℝ) (i : I) : SimpleFun I where
+@[expose] def single {I : Type uᵢ} (a : ℝ) (i : I) : SimpleFun I where
   len := 1; coeff _ := a; idx _ := i
 
 @[simp] lemma single_len {I : Type uᵢ} (a : ℝ) (i : I) : (single a i).len = 1 := rfl
@@ -408,7 +408,7 @@ def single {I : Type uᵢ} (a : ℝ) (i : I) : SimpleFun I where
     (single a i).idx k = i := rfl
 
 /-- Scalar multiplication `c • v` on `SimpleFun I`. -/
-def smul {I : Type uᵢ} (c : ℝ) (v : SimpleFun I) : SimpleFun I where
+@[expose] def smul {I : Type uᵢ} (c : ℝ) (v : SimpleFun I) : SimpleFun I where
   len := v.len; coeff k := c * v.coeff k; idx := v.idx
 
 @[simp] lemma smul_len {I : Type uᵢ} (c : ℝ) (v : SimpleFun I) : (smul c v).len = v.len := rfl
@@ -418,7 +418,7 @@ def smul {I : Type uᵢ} (c : ℝ) (v : SimpleFun I) : SimpleFun I where
     (smul c v).idx k = v.idx k := rfl
 
 /-- Addition `v + w` on `SimpleFun I` given by concatenating terms. -/
-def add {I : Type uᵢ} (v w : SimpleFun I) : SimpleFun I where
+@[expose] def add {I : Type uᵢ} (v w : SimpleFun I) : SimpleFun I where
   len := v.len + w.len; coeff := Fin.addCases v.coeff w.coeff; idx := Fin.addCases v.idx w.idx
 
 @[simp] lemma add_len {I : Type uᵢ} (v w : SimpleFun I) : (v.add w).len = v.len + w.len := rfl
@@ -467,7 +467,7 @@ section SimpleDomainAndFun
 variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
 
 /-- The `Fin n`-indexed family of domain subsets `k ↦ (C.complSubset (f k)).dom`. -/
-def domInterFamily (C : ComplementedFamily.{uᵢ, u, v} I X) {n : ℕ+} (f : Fin n → I) :
+@[expose] def domInterFamily (C : ComplementedFamily.{uᵢ, u, v} I X) {n : ℕ+} (f : Fin n → I) :
     @SubsetFamily.{0, u, v} (Fin n) X (eqSetoid (Fin n)) _ :=
   @SubsetFamily.mk (Fin n) X (eqSetoid (Fin n)) _ (fun k ↦ (C.complSubset (f k)).dom)
     (fun h ↦ (eqSetoid_r _ _).mp h ▸ SubsetEmbedding.id _) (fun _ a ↦ Setoid.refl a)
@@ -478,7 +478,7 @@ def domInterFamily (C : ComplementedFamily.{uᵢ, u, v} I X) {n : ℕ+} (f : Fin
       (C.complSubset (f k)).dom := rfl
 
 /-- The finite interior intersection `⋂_{k : Fin n} dom(C.complSubset (f k))`, anchored at `0`. -/
-def domInter (C : ComplementedFamily.{uᵢ, u, v} I X) {n : ℕ+} (f : Fin n → I) :
+@[expose] def domInter (C : ComplementedFamily.{uᵢ, u, v} I X) {n : ℕ+} (f : Fin n → I) :
     BishopSubset.{u, v} X :=
   @SubsetFamily.interiorInter (Fin n) X (eqSetoid (Fin n)) _ (domInterFamily C f) ⟨0, n.pos⟩
 
@@ -505,7 +505,7 @@ lemma exists_domInter_equiv_iff (C : ComplementedFamily.{uᵢ, u, v} I X) {n : �
       Classical.choose_spec (h ⟨0, n.pos⟩)⟩
 
 /-- The domain subset family `k ↦ (C.complSubset (v.idx k)).dom` attached to `v`. -/
-def simpleDomFamily (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I) :
+@[expose] def simpleDomFamily (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I) :
     @SubsetFamily.{0, u, v} (Fin v.len) X (eqSetoid (Fin v.len)) _ :=
   domInterFamily C v.idx
 
@@ -517,7 +517,7 @@ lemma simpleDomFamily_def (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleF
       (C.complSubset (v.idx k)).dom := rfl
 
 /-- The domain subset `dom₀(v) := ⋂_{k=1}^n dom_{i_k}` of a simple function `v`. -/
-def simpleDom (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I) :
+@[expose] def simpleDom (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I) :
     BishopSubset.{u, v} X :=
   @SubsetFamily.interiorInter (Fin v.len) X (eqSetoid (Fin v.len)) _
     (simpleDomFamily C v) ⟨0, v.len.pos⟩
@@ -566,6 +566,7 @@ lemma simpleDom_add (C : ComplementedFamily.{uᵢ, u, v} I X) (v w : SimpleFun I
         Fin.addCases v.idx w.idx (Fin.natAdd (v.len : ℕ) j) = w.idx j) ▸ hw j
 
 /-- The real-valued partial function `∑_{k=1}^n a_k χ_{i_k}` represented by `v : SimpleFun I`. -/
+@[expose]
 noncomputable def simplePartialFun (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I) :
     PartialFun.{u, v, 0} X ℝ where
   dom := simpleDom C v
@@ -678,7 +679,7 @@ theorem simplePartialFun_equiv_iff (C : ComplementedFamily.{uᵢ, u, v} I X) (v 
 
 /-- The raw `SimpleFun I`-indexed partial function family before quotienting by `PartialFun.Equiv`.
 -/
-noncomputable def simpleRawFamily (C : ComplementedFamily.{uᵢ, u, v} I X) :
+@[expose] noncomputable def simpleRawFamily (C : ComplementedFamily.{uᵢ, u, v} I X) :
     @PartialFunFamily.{uᵢ, u, v, 0} (SimpleFun I) X ℝ (eqSetoid (SimpleFun I)) _ _ :=
   @PartialFunFamily.mk (SimpleFun I) X ℝ (eqSetoid (SimpleFun I)) _ _
     (@SubsetFamily.mk (SimpleFun I) X (eqSetoid (SimpleFun I)) _ (simpleDom C)
@@ -700,7 +701,7 @@ lemma simpleRawFamily_isStronglyExtensional (C : ComplementedFamily.{uᵢ, u, v}
     fun v ↦ by rw [simpleRawFamily_partialFun]; exact simplePartialFun_isSE C v
 
 /-- The setoid on `SimpleFun I` identifying simple functions with equivalent partial functions. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def simpleIndexSetoid (C : ComplementedFamily.{uᵢ, u, v} I X) :
     Setoid (SimpleFun I) :=
   @partialFunIndexSetoid (SimpleFun I) X ℝ (eqSetoid (SimpleFun I)) _ _ (simpleRawFamily C)
@@ -710,7 +711,7 @@ lemma simpleIndexSetoid_r (C : ComplementedFamily.{uᵢ, u, v} I X) (v w : Simpl
       PartialFun.Equiv (simplePartialFun C v) (simplePartialFun C w) := Iff.rfl
 
 /-- The set `Simple(Λ(X))` of simple partial functions over `(SimpleFun I, simpleIndexSetoid C)`. -/
-noncomputable def simpleSet (C : ComplementedFamily.{uᵢ, u, v} I X) :
+@[expose] noncomputable def simpleSet (C : ComplementedFamily.{uᵢ, u, v} I X) :
     @PartialFunFamily.{uᵢ, u, v, 0} (SimpleFun I) X ℝ (simpleIndexSetoid C) _ _ :=
   @PartialFunFamily.reindexedSet (SimpleFun I) X ℝ (eqSetoid (SimpleFun I)) _ _
     (simpleRawFamily C)
@@ -744,7 +745,7 @@ section SimpleRawIntegral
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
 /-- The raw pre-integral `∑_{k=1}^n a_k μ(i_k)` of a simple function `v : SimpleFun I` over `M`. -/
-noncomputable def simpleRawIntegral (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
+@[expose] noncomputable def simpleRawIntegral (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
     (v : SimpleFun I) : ℝ :=
   ∑ k : Fin v.len, v.coeff k * M.mu (v.idx k)
 
@@ -778,12 +779,12 @@ end SimpleRawIntegral
 /-! ### 4. Iterated Lattice Operations on Pre-Measure Spaces -/
 
 /-- Left-associated fold of a binary operation `op` over a nonempty `Fin (m + 1)` tuple. -/
-def finFoldBinOp {α : Type*} (op : α → α → α) : (m : ℕ) → (Fin (m + 1) → α) → α
+@[expose] def finFoldBinOp {α : Type*} (op : α → α → α) : (m : ℕ) → (Fin (m + 1) → α) → α
   | 0, f => f 0
   | m + 1, f => op (finFoldBinOp op m (fun k ↦ f (Fin.castAdd 1 k))) (f (Fin.last (m + 1)))
 
 /-- Left-associated fold of a binary operation `op` over a `PNat`-indexed tuple `Fin n → α`. -/
-def pnatFoldBinOp {α : Type*} (op : α → α → α) : {n : ℕ+} → (Fin n → α) → α
+@[expose] def pnatFoldBinOp {α : Type*} (op : α → α → α) : {n : ℕ+} → (Fin n → α) → α
   | ⟨0, h⟩, _ => False.elim (Nat.lt_irrefl 0 h)
   | ⟨m + 1, _⟩, f => finFoldBinOp op m f
 
@@ -876,7 +877,7 @@ theorem dom_diffOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (i j : I) :
     (dom_cDiff (M.complSubset i) (M.complSubset j))
 
 /-- The finite interior intersection `⋂_{k : Fin n} dom(M.complSubset (f k))`. -/
-def domInter (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+} (f : Fin n → I) :
+@[expose] def domInter (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+} (f : Fin n → I) :
     BishopSubset.{u, v} X :=
   BishopMeasure.domInter M.family f
 
@@ -889,11 +890,11 @@ lemma exists_domInter_equiv_iff (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : 
   BishopMeasure.exists_domInter_equiv_iff M.family f x
 
 /-- Finite iterated conjunction `⋀_{k : Fin n} f k` in `M`. -/
-def finAndOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+} (f : Fin n → I) : I :=
+@[expose] def finAndOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+} (f : Fin n → I) : I :=
   pnatFoldBinOp M.andOp f
 
 /-- Finite iterated disjunction `⋁_{k : Fin n} f k` in `M`. -/
-def finOrOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+} (f : Fin n → I) : I :=
+@[expose] def finOrOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+} (f : Fin n → I) : I :=
   pnatFoldBinOp M.orOp f
 
 @[simp] lemma finAndOp_one (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (f : Fin (1 : ℕ+) → I) :
@@ -993,13 +994,13 @@ theorem dom_finOrOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+} (f : F
 
 end DomainsAndIteratedOps
 
-/-! ### 5. Lemma `prp: pre-10.2` -/
+/-! ### 5. Lemma 9.2 -/
 
 section Pre10_2
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
   (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
 
-/-- `prp: pre-10.2(i)`: if `λ₀¹(i) ≈ ∅_X`, then `μ(i) = 0`. -/
+/-- Lemma 9.2(i): if `λ₀¹(i) ≈ ∅_X`, then `μ(i) = 0`. -/
 theorem pre10_2_i {i : I}
     (h : SubsetEquiv (M.complSubset i).pos (BishopSubset.empty X)) : M.mu i = 0 := by
   have hnot : ∀ x : X, ¬ (M.complSubset i).InPos x :=
@@ -1014,7 +1015,7 @@ theorem pre10_2_i {i : I}
   rw [M.mu_congr (M.andOp_idem i), M.mu_congr hidx] at hpms2
   linarith
 
-/-- `prp: pre-10.2(ii)`: for `i : Fin n → I` with domain intersection `F = M.domInter i`, there
+/-- Lemma 9.2(ii): for `i : Fin n → I` with domain intersection `F = M.domInter i`, there
 exists `j : I` representing `(∅_X, F)` with `dom(j) ≈ F` and `μ(j) = 0`. -/
 theorem pre10_2_ii {n : ℕ+} (i : Fin n → I) :
     ∃ j : I,
@@ -1044,7 +1045,7 @@ theorem pre10_2_ii {n : ℕ+} (i : Fin n → I) :
     rw [ComplementedSubset.inPos_congr (M.complSubset_diffOp a a) x, inPos_cDiff]
     exact (M.complSubset a).not_inPos_and_inNeg x
 
-/-- `prp: pre-10.2(iii)`: restricting `λ₀(j)` to `F = M.domInter i` yields an index `k : I` with
+/-- Lemma 9.2(iii): restricting `λ₀(j)` to `F = M.domInter i` yields an index `k : I` with
 `λ₀(k) ≈ (pos(j) ∩ F, neg(j) ∩ F)` and `μ(k) = μ(j)`. -/
 theorem pre10_2_iii {n : ℕ+} (i : Fin n → I) (j : I) :
     ∃ k : I,
@@ -1081,7 +1082,7 @@ theorem pre10_2_iii {n : ℕ+} (i : Fin n → I) (j : I) :
     have hmu_and : M.mu (M.andOp j e) = 0 := M.pre10_2_i hand_pos
     have hadd := M.pms1_add j e; linarith
 
-/-- `prp: pre-10.2(iv)`: if `χ_{i₀} ≤ χ_{j₀}` everywhere on `dom(i₀) ∩ dom(j₀) ∩ M.domInter i`,
+/-- Lemma 9.2(iv): if `χ_{i₀} ≤ χ_{j₀}` everywhere on `dom(i₀) ∩ dom(j₀) ∩ M.domInter i`,
 then `μ(i₀) ≤ μ(j₀)`. -/
 theorem pre10_2_iv {n : ℕ+} (i : Fin n → I) {i₀ j₀ : I}
     (h : ∀ p : (((M.complSubset i₀).dom.inter (M.complSubset j₀).dom).inter (M.domInter i)).Carrier,

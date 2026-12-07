@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: José M. Zapata, "On the representation of
-weakly maxitive monetary risk measures and their rate functions", arXiv:2207.05982 (v1),
+weakly maxitive monetary risk measures and their rate functions", arXiv:2207.05982 (v2),
 https://arxiv.org/abs/2207.05982. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import TauCeti.Data.EReal.Operations
 
 This module formalizes Section 2 (*Preliminaries on maxitive integration*) of José M. Zapata,
 *"On the representation of weakly maxitive monetary risk measures and their rate functions"*
-(`arXiv:2207.05982v1`):
+(`arXiv:2207.05982v2`):
 
 1. **Borel extended-real function space `BorelBotFun E`** ($B(E)$): bundled measurable functions
    $f \colon E \to \mathbb{R} \cup \{-\infty\}$ (`f x ≠ ⊤`) with lattice, truncation, positive

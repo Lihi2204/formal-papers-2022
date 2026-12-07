@@ -575,7 +575,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
 @[expose] def sum01F3 (n : ℕ) : Fin n → ZMod 3 :=
   fun i ↦ (if i.1 = 0 then (1 : ZMod 3) else 0) + (if i.1 = 1 then 1 else 0)
 
-lemma sum_single_f3 {n : ℕ} (a : Fin n) (f : Fin n → ZMod 3)
+private lemma sum_single_f3 {n : ℕ} (a : Fin n) (f : Fin n → ZMod 3)
     (hzero : ∀ i : Fin n, i ≠ a → f i = 0) : ∑ i : Fin n, f i = f a :=
   Finset.sum_eq_single a (fun i _ hi ↦ hzero i hi) (fun h ↦ absurd (Finset.mem_univ _) h)
 

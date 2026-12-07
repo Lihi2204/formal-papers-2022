@@ -1,7 +1,9 @@
-# An Extremal Property of the Square Lattice (`arXiv:2212.01929v1`)
+# An Extremal Property of the Square Lattice (`arXiv:2212.01929v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Paige Helms, *An Extremal Property of the Square Lattice*
-(`arXiv:2212.01929v1`, Sections 1–3), verified under standard Lean axioms (`propext`,
+(`arXiv:2212.01929v2`, Sections 1–3), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ---
@@ -12,7 +14,7 @@ Lean 4 formalization of Paige Helms, *An Extremal Property of the Square Lattice
 - **Author**: Paige Helms
 - **Copyright**: Copyright © 2022 Paige Helms (retained under the Creative Commons Attribution 4.0
   International license).
-- **Source**: <https://arxiv.org/abs/2212.01929> (`arXiv:2212.01929v1`, posted 2022-12-04; staged
+- **Source**: <https://arxiv.org/abs/2212.01929> (`arXiv:2212.01929v2`, posted 2022-12-04; staged
   from `main.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -33,7 +35,7 @@ Lean 4 formalization of Paige Helms, *An Extremal Property of the Square Lattice
 
 - **Sections 1–3 formalized**: All formalizable definitions, symmetry lemmas, partial-derivative
   and Hessian computations, eigenvalue bounds, and shell growth theorems from Sections 1–3 of
-  `main.tex` (`arXiv:2212.01929v1`) are formalized and exported
+  `main.tex` (`arXiv:2212.01929v2`) are formalized and exported
   through `Papers.arxiv_2212_01929`, verified under standard Lean axioms (`propext`,
   `Classical.choice`, `Quot.sound`).
 - **Canonical carriers**: The formalization builds on `ZLattice.stdUnitLattice`,
@@ -48,7 +50,7 @@ Lean 4 formalization of Paige Helms, *An Extremal Property of the Square Lattice
 
 ## Formalization Notes
 
-All references below are to `main.tex` (`arXiv:2212.01929v1`).
+All references below are to `main.tex` (`arXiv:2212.01929v2`).
 Compiling counterexamples on the canonical lattice, matrix, and shell carriers are proved under
 standard Lean axioms in `Papers/arxiv_2212_01929/Errata.lean`.
 

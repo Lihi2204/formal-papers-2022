@@ -30,7 +30,7 @@ Gaussian lower-orthant cumulative distribution function, Fubini's identity for t
 constraint margin, the incumbent best feasible target value, and Monte Carlo
 probability-of-feasibility (PoF) estimation and error metrics in Pelamatti, Le Riche, Helbert, and
 Blanchet-Scalliet, *Coupling and selecting constraints in Bayesian optimization under
-uncertainties* (`arXiv:2204.00527v1`).
+uncertainties* (`arXiv:2204.00527v2`).
 
 ## Main declarations
 
@@ -88,7 +88,7 @@ uncertainties* (`arXiv:2204.00527v1`).
 
 ## Formalization Notes
 
-- **Section 4.1 (, line 398 of `arXiv:2204.00527v1`)**: Line 398 writes the integrated
+- **Section 4.1 (, line 398 of `arXiv:2204.00527v2`)**: Line 398 writes the integrated
   posterior covariance integrand with $\rho_{\mathbf{U}}(\mathbf{u}')\rho_{\mathbf{U}}(\mathbf{u}')$
   rather than $\rho_{\mathbf{U}}(\mathbf{u})\rho_{\mathbf{U}}(\mathbf{u}')$. As witnessed in
   `zgp_duplicate_density_ne_integratedObjCov`, for the genuine probability density
@@ -96,7 +96,7 @@ uncertainties* (`arXiv:2204.00527v1`).
   $k_F \equiv 1$, the duplicate-density integral equals $4 / 3 \ne 1$, whereas `integratedObjCov`
   uses the genuine bilinear expectation $\iint k_F^{(t)}(\mathbf{x}, \mathbf{u}, \mathbf{x}',
   \mathbf{u}')\, d\mu(\mathbf{u})\, d\mu(\mathbf{u}') = 1$.
-- **Appendix B (, line 1242 vs. line 1238 of `arXiv:2204.00527v1`)**:
+- **Appendix B (, line 1242 vs. line 1238 of `arXiv:2204.00527v2`)**:
   Line 1238 defines the discrete hypersphere covariance kernel via Euclidean inner products of the
   row feature mappings $k(z_m, z_{m'}) = \phi(z_m)^\top \phi(z_{m'})$ of the lower-triangular
   matrix $\mathbf{L}$ (lines 1246–1253), which equals $(\mathbf{L}\mathbf{L}^\top)_{m, m'}$

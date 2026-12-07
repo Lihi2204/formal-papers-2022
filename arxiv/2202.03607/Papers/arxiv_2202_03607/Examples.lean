@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Fullwood, Arthur J. Parzygnat, "On
-   quantum states over time", arXiv:2202.03607 (v1), https://arxiv.org/abs/2202.03607, DOI:
+   quantum states over time", arXiv:2202.03607 (v3), https://arxiv.org/abs/2202.03607, DOI:
    https://doi.org/10.1098/rspa.2022.0104. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 
 This module formalizes Example 2.15, Remark 2.16 (with Figure 1), and Remark 2.17 (with Equation
 (2.18) and Figure 2) from Fullwood and Parzygnat, *On quantum states over time*
-(`arXiv:2202.03607v1`):
+(`arXiv:2202.03607v3`):
 
 * **Example 2.15** (`mainv3.tex`, lines 1027–1038): for
   $\mathcal{A} = \mathcal{B} = \mathbb{M}_2(\mathbb{C})$, $\omega = \frac{1}{2}\mathrm{tr}$, and

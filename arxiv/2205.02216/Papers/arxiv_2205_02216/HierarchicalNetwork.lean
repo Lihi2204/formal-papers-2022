@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua
    Geng, Syed A. Jafar, "The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$
-   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v1),
+   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v2),
    https://arxiv.org/abs/2205.02216. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,9 +48,9 @@ lower bound on the extremal sum-GDoF gain $\mu_K$.
 
 ## Source correspondence
 
-* `arXiv:2205.02216v1`, Section `sec:results`: Observation 4 ($\lfloor\sqrt{K}\rfloor \le \mu_K$),
+* `arXiv:2205.02216v2`, Section `sec:results`: Observation 4 ($\lfloor\sqrt{K}\rfloor \le \mu_K$),
   Observation 5 and Figure `fig:extremalK`.
-* `arXiv:2205.02216v1`, Section `Key Lemmas`: first claim `eq:K^2lbd` of Lemma `lemma:K^2bounds`,
+* `arXiv:2205.02216v2`, Section `Key Lemmas`: first claim `eq:K^2lbd` of Lemma `lemma:K^2bounds`,
   group partition and power allocation `eq:KKpwr`, exact binary sum-GDoF analysis, and padding
   extension to $K \ge m^2$.
 

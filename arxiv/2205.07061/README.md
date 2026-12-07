@@ -1,20 +1,22 @@
-# MIND: Maximum Mutual Information Based Neural Decoder (`arXiv:2205.07061v1`)
+# MIND: Maximum Mutual Information Based Neural Decoder (`arXiv:2205.07061v2`)
 
-Lean 4 formalization of the mathematical definitions, variational discriminator theory, decoding criteria, information-rate and error-probability estimators, and analytical channel models of Andrea M. Tonello and Nunzio A. Letizia, *MIND: Maximum Mutual Information Based Neural Decoder* (`arXiv:2205.07061v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, variational discriminator theory, decoding criteria, information-rate and error-probability estimators, and analytical channel models of Andrea M. Tonello and Nunzio A. Letizia, *MIND: Maximum Mutual Information Based Neural Decoder* (`arXiv:2205.07061v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *MIND: Maximum Mutual Information Based Neural Decoder*
 - **Author(s)**: Andrea M. Tonello, Nunzio A. Letizia
 - **Copyright**: Copyright © 2022 Andrea M. Tonello, Nunzio A. Letizia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.07061 (`arXiv:2205.07061v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2205.07061 (`arXiv:2205.07061v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-- **Figure 2 (`pics/ND_supervised_new.pdf`, , `MIND.tex:329-334`, `arXiv:2205.07061v1`) vs. Eq. (12) (, `MIND.tex:297-301`)**:
+- **Figure 2 (`pics/ND_supervised_new.pdf`, , `MIND.tex:329-334`, `arXiv:2205.07061v2`) vs. Eq. (12) (, `MIND.tex:297-301`)**:
   In Section 4.2, Eq. (12) (, `MIND.tex:297-301`) derives the optimal supervised discriminator output for the $i$-th codeword $\mathbf{x}_i \in \mathcal{A}_x$ as
   $$D^*(\mathbf{x}_i, \mathbf{y}) = \frac{p_Y(\mathbf{y})}{p_Y(\mathbf{y}) + P_X(\mathbf{x}_i)\, p_{Y|X}(\mathbf{y} \mid \mathbf{x}_i)} = \frac{1}{1 + P_{X|Y}(\mathbf{x}_i \mid \mathbf{y})},$$
   matching the one-hot supervised objective in Eq. (16) (, `MIND.tex:323-327`). In the schematic architecture diagram of Figure 2 (`pics/ND_supervised_new.pdf`), the $M$ output arrows omit the codeword prior factor $P_X(\mathbf{x}_i)$ and print $p_Y(\mathbf{y}) / (p_Y(\mathbf{y}) + P_{Y|X}(\mathbf{y} \mid \mathbf{x}_i))$. Theorems `Papers.arxiv_2205_07061.fig2LabelDiscriminator_eq_optimal_iff`, `Papers.arxiv_2205_07061.exists_fig2LabelDiscriminator_ne_optimal`, and `Papers.arxiv_2205_07061.not_fig2LabelDiscriminator_optimal` (`Papers/arxiv_2205_07061/SupervisedDecoding.lean`) formally verify that the unweighted arrow formula agrees with $D^*$ only when $P_X(\mathbf{x}_i) = 1$, violates posterior mass normalization on equiprobable BPSK over unit-variance real AWGN, and achieves strictly lower supervised objective value than `optimalSupervisedDiscriminator`. All downstream theorems use the exact prior-weighted formula from Eq. (12).
@@ -35,7 +37,7 @@ Lean 4 formalization of the mathematical definitions, variational discriminator 
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2205_07061.lean` | Umbrella module re-exporting all 11 formalization modules for `arXiv:2205.07061v1`. |
+| `Papers/arxiv_2205_07061.lean` | Umbrella module re-exporting all 11 formalization modules for `arXiv:2205.07061v2`. |
 | `Papers/arxiv_2205_07061/Defs.lean` | Section 2 block encoders, codebooks, code rate, channel transfer kernels, LTI convolution, pointwise information quantities, and log-MAP / ML equivalences. |
 | `Papers/arxiv_2205_07061/Discriminator.lean` | Section 3 variational discriminator objective, binary KL gap, Lemma 1 global optimality and a.e. uniqueness of $D^*$, and canonical uniform support measure. |
 | `Papers/arxiv_2205_07061/BpskAwgn.lean` | Continuous-output BPSK over real AWGN witness for the unsupervised discriminator framework. |

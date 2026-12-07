@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eike Cramer, Leonard Paeleke, Alexander
    Mitsos, and Manuel Dahmen, "Normalizing Flow-based Day-Ahead Wind Power Scenario Generation for
-   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v1),
+   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v2),
    https://arxiv.org/abs/2204.02242. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -29,7 +29,7 @@ Objective decompositions, exact cross-hour battery state-of-charge telescoping, 
 energy loss, and curtailment–LP equivalence for Problem `(WP)` in Section 5.1 of Eike Cramer,
 Leonard Paeleke, Alexander Mitsos, and Manuel Dahmen, *Normalizing Flow-based Day-Ahead Wind Power
 Scenario Generation for Profitable and Reliable Delivery Commitments by Wind Farm Operators*
-(`arXiv:2204.02242v1`).
+(`arXiv:2204.02242v2`).
 
 All declarations live in `namespace Papers.arxiv_2204_02242` and use only standard Lean axioms.
 

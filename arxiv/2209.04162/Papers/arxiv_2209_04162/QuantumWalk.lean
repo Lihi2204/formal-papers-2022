@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the bipartite quantum walk operator `W(P) = V(P)† · S · V(P) · R_{v₀}`
 on `Λ_V ⊗ Λ_V` (`main.tex:144-156`) and its complete spectral decomposition in terms of the
-discriminant matrix `D(P)` (**Lemma 2**, `lem:spectrum`, `main.tex:403-411`):
+discriminant matrix `D(P)` (**Lemma 2**, `main.tex:403-411`):
 
 * Explicit real Householder unitary `householderUnitary` mapping `|v₀⟩` to any real unit vector
   `u` (also reused to construct the state-preparation unitary `V_q` in quantum fast-forwarding).
@@ -35,7 +35,7 @@ discriminant matrix `D(P)` (**Lemma 2**, `lem:spectrum`, `main.tex:403-411`):
   reflection operator `reflectInit` (`R_{v₀}`), and quantum walk operator `walkOperator` (`W(P)`).
 * Fundamental discriminant projection identity `projInit v₀ (W(P) (|ψ⟩ ⊗ |v₀⟩)) = D(P)|ψ⟩ ⊗ |v₀⟩`
   and the `1`-eigenvector identity `W(P) (|π⟩ ⊗ |v₀⟩) = |π⟩ ⊗ |v₀⟩` (`main.tex:170, 602-612`).
-* **Lemma 2 (`lem:spectrum`)**: Every real eigenvalue `λ_k` of `D(P)` lies in `[-1, 1]` (and in
+* **Lemma 2 (`main.tex:403-411`)**: Every real eigenvalue `λ_k` of `D(P)` lies in `[-1, 1]` (and in
   `[0, 1]` when `P` is positive semidefinite); writing `λ_k = cos φ_k`, `W(P)` leaves invariant
   the mutually orthogonal subspaces `ℬ_k = span{|v_k⟩|v₀⟩, |v_k^⊥⟩}` on which
   `W(P) |Ψ_k^±⟩ = e^{± i φ_k} |Ψ_k^±⟩` and
@@ -832,7 +832,7 @@ section SpectrumLemma
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- Complexified `k`-th orthonormal eigenvector `|v_k⟩ ∈ ℂ^V` of `D(P)` (`lem:spectrum`). -/
+/-- Complexified `k`-th orthonormal eigenvector `|v_k⟩ ∈ ℂ^V` of `D(P)` (Lemma 2). -/
 noncomputable def discEigenvector (P : MarkovChain V) (k : V) : EuclideanSpace ℂ V :=
   WithLp.toLp 2 fun x ↦ ((discriminantMatrix_isHermitian P).eigenvectorBasis k x : ℂ)
 
@@ -842,7 +842,7 @@ theorem discEigenvector_apply (P : MarkovChain V) (k x : V) :
       ((discriminantMatrix_isHermitian P).eigenvectorBasis k x : ℂ) := by
   rfl
 
-/-- Real `k`-th eigenvalue `λ_k` of `D(P)` (`lem:spectrum`). -/
+/-- Real `k`-th eigenvalue `λ_k` of `D(P)` (Lemma 2). -/
 noncomputable def discEigenvalue (P : MarkovChain V) (k : V) : ℝ :=
   (discriminantMatrix_isHermitian P).eigenvalues k
 
@@ -1003,7 +1003,7 @@ theorem discEigenvalue_nonneg {P : MarkovChain V} {π : PMF V} (hrev : P.IsRever
   rw [← hq]
   exact hpsd.nonneg f
 
-/-- Eigenphase `φ_k = arccos(λ_k) ∈ [0, π]` of the `k`-th eigenvalue of `D(P)` (`lem:spectrum`). -/
+/-- Eigenphase `φ_k = arccos(λ_k) ∈ [0, π]` of the `k`-th eigenvalue of `D(P)` (Lemma 2). -/
 noncomputable def discEigenphase (P : MarkovChain V) (k : V) : ℝ :=
   Real.arccos (discEigenvalue P k)
 
@@ -1022,7 +1022,7 @@ theorem discEigenphase_mem_Icc {P : MarkovChain V} {π : PMF V} (hrev : P.IsReve
   · exact Real.arccos_le_pi_div_two.mpr (discEigenvalue_nonneg hrev hpos hpsd k)
 
 /-- Orthogonal partner vector `|v_k^⊥⟩ ∈ Λ_V ⊗ (ℂ|v₀⟩)^⊥` in the 2D Szegedy invariant subspace
-`ℬ_k` (`lem:spectrum`, `main.tex:409-410`), defined for `|λ_k| < 1` (and `0` when `|λ_k| = 1`). -/
+`ℬ_k` (Lemma 2, `main.tex:409-410`), defined for `|λ_k| < 1` (and `0` when `|λ_k| = 1`). -/
 noncomputable def walkPartner (P : MarkovChain V) (v₀ k : V) : EuclideanSpace ℂ (V × V) :=
   if |discEigenvalue P k| < 1 then
     ((-(Real.sin (discEigenphase P k))⁻¹ : ℝ) : ℂ) •
@@ -1158,7 +1158,7 @@ theorem inner_walkPartner (P : MarkovChain V) (v₀ j k : V) :
     simp [hj]
 
 /-- Action of `W(P)` on `|v_k⟩ ⊗ |v₀⟩`:
-`W(P) (|v_k⟩ ⊗ |v₀⟩) = cos(φ_k) (|v_k⟩ ⊗ |v₀⟩) - sin(φ_k) |v_k^⊥⟩` (`lem:spectrum`). -/
+`W(P) (|v_k⟩ ⊗ |v₀⟩) = cos(φ_k) (|v_k⟩ ⊗ |v₀⟩) - sin(φ_k) |v_k^⊥⟩` (Lemma 2). -/
 theorem walkOperator_apply_eigenvector (P : MarkovChain V) (v₀ k : V) :
     applyMatrix (walkOperator P v₀ : Matrix (V × V) (V × V) ℂ)
       (prodState (discEigenvector P k) (ket v₀)) =
@@ -1206,7 +1206,7 @@ theorem walkOperator_apply_eigenvector (P : MarkovChain V) (v₀ k : V) :
     exact sub_eq_zero.mp hsub0
 
 /-- Action of `W(P)` on `|v_k^⊥⟩` for `|λ_k| < 1`:
-`W(P) |v_k^⊥⟩ = sin(φ_k) (|v_k⟩ ⊗ |v₀⟩) + cos(φ_k) |v_k^⊥⟩` (`lem:spectrum`). -/
+`W(P) |v_k^⊥⟩ = sin(φ_k) (|v_k⟩ ⊗ |v₀⟩) + cos(φ_k) |v_k^⊥⟩` (Lemma 2). -/
 theorem walkOperator_apply_walkPartner (P : MarkovChain V) (v₀ k : V)
     (hlt : |discEigenvalue P k| < 1) :
     applyMatrix (walkOperator P v₀ : Matrix (V × V) (V × V) ℂ) (walkPartner P v₀ k) =
@@ -1279,21 +1279,21 @@ theorem walkOperator_apply_walkPartner (P : MarkovChain V) (v₀ k : V)
           (walkPartner P v₀ k).ofLp p := by ring
   rw [halg, h1c, h2c]
 
-/-- The Szegedy eigenvector `|Ψ_k^+⟩ = (|v_k⟩|v₀⟩ + i |v_k^⊥⟩) / √2` (`lem:spectrum`,
+/-- The Szegedy eigenvector `|Ψ_k^+⟩ = (|v_k⟩|v₀⟩ + i |v_k^⊥⟩) / √2` (Lemma 2,
 `main.tex:409`). -/
 noncomputable def walkEigenvectorPlus (P : MarkovChain V) (v₀ k : V) :
     EuclideanSpace ℂ (V × V) :=
   ((Real.sqrt 2 : ℂ)⁻¹) •
     (prodState (discEigenvector P k) (ket v₀) + Complex.I • walkPartner P v₀ k)
 
-/-- The Szegedy eigenvector `|Ψ_k^-⟩ = (|v_k⟩|v₀⟩ - i |v_k^⊥⟩) / √2` (`lem:spectrum`,
+/-- The Szegedy eigenvector `|Ψ_k^-⟩ = (|v_k⟩|v₀⟩ - i |v_k^⊥⟩) / √2` (Lemma 2,
 `main.tex:409`). -/
 noncomputable def walkEigenvectorMinus (P : MarkovChain V) (v₀ k : V) :
     EuclideanSpace ℂ (V × V) :=
   ((Real.sqrt 2 : ℂ)⁻¹) •
     (prodState (discEigenvector P k) (ket v₀) - Complex.I • walkPartner P v₀ k)
 
-/-- **Lemma 2 (`lem:spectrum`, `main.tex:407`) — Plus eigenvector**:
+/-- **Lemma 2 (`main.tex:407`) — Plus eigenvector**:
 For `|λ_k| < 1`, `W(P) |Ψ_k^+⟩ = e^{i φ_k} |Ψ_k^+⟩`. -/
 theorem walkOperator_eigenvectorPlus (P : MarkovChain V) (v₀ k : V)
     (hlt : |discEigenvalue P k| < 1) :
@@ -1311,7 +1311,7 @@ theorem walkOperator_eigenvectorPlus (P : MarkovChain V) (v₀ k : V)
   rw [hI2]
   ring
 
-/-- **Lemma 2 (`lem:spectrum`, `main.tex:407`) — Minus eigenvector**:
+/-- **Lemma 2 (`main.tex:407`) — Minus eigenvector**:
 For `|λ_k| < 1`, `W(P) |Ψ_k^-⟩ = e^{-i φ_k} |Ψ_k^-⟩`. -/
 theorem walkOperator_eigenvectorMinus (P : MarkovChain V) (v₀ k : V)
     (hlt : |discEigenvalue P k| < 1) :
@@ -1386,7 +1386,7 @@ private theorem walkEigenvectorMinus_eq_add (P : MarkovChain V) (v₀ m : V) :
         (prodState (discEigenvector P m) (ket v₀) + (-Complex.I) • walkPartner P v₀ m) := by
   unfold walkEigenvectorMinus; rw [neg_smul, sub_eq_add_neg]
 
-/-- Mutual orthogonality of `|Ψ_j^+⟩` and `|Ψ_k^+⟩` (`lem:spectrum`, `main.tex:410, 436`). -/
+/-- Mutual orthogonality of `|Ψ_j^+⟩` and `|Ψ_k^+⟩` (Lemma 2, `main.tex:410, 436`). -/
 theorem inner_walkEigenvectorPlus_plus (P : MarkovChain V) (v₀ j k : V)
     (hj : |discEigenvalue P j| < 1) :
     inner ℂ (walkEigenvectorPlus P v₀ j) (walkEigenvectorPlus P v₀ k) =
@@ -1399,7 +1399,7 @@ theorem inner_walkEigenvectorPlus_plus (P : MarkovChain V) (v₀ j k : V)
     rw [show (1 : ℂ) + 1 = 2 by norm_num, inv_sqrt_two_mul_two]
   · simp [hjk]
 
-/-- Mutual orthogonality of `|Ψ_j^-⟩` and `|Ψ_k^-⟩` (`lem:spectrum`). -/
+/-- Mutual orthogonality of `|Ψ_j^-⟩` and `|Ψ_k^-⟩` (Lemma 2). -/
 theorem inner_walkEigenvectorMinus_minus (P : MarkovChain V) (v₀ j k : V)
     (hj : |discEigenvalue P j| < 1) :
     inner ℂ (walkEigenvectorMinus P v₀ j) (walkEigenvectorMinus P v₀ k) =
@@ -1412,7 +1412,7 @@ theorem inner_walkEigenvectorMinus_minus (P : MarkovChain V) (v₀ j k : V)
     rw [show (1 : ℂ) + 1 = 2 by norm_num, inv_sqrt_two_mul_two]
   · simp [hjk]
 
-/-- Orthogonality of `|Ψ_j^+⟩` and `|Ψ_k^-⟩` (`lem:spectrum`). -/
+/-- Orthogonality of `|Ψ_j^+⟩` and `|Ψ_k^-⟩` (Lemma 2). -/
 theorem inner_walkEigenvectorPlus_minus (P : MarkovChain V) (v₀ j k : V)
     (hj : |discEigenvalue P j| < 1) :
     inner ℂ (walkEigenvectorPlus P v₀ j) (walkEigenvectorMinus P v₀ k) = 0 := by

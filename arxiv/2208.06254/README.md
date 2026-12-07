@@ -1,10 +1,12 @@
 # New Structures for Uninorms on Bounded Lattices
 
-Lean 4 formalization of Zhen-Yu Xiu and Yu-Xiu Jiang, *"New structures for uninorms on bounded lattices"* (`arXiv:2208.06254v1`, submitted 2022-08-07), verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zhen-Yu Xiu and Yu-Xiu Jiang, *"New structures for uninorms on bounded lattices"* (`arXiv:2208.06254v2`, submitted 2022-08-07), verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
 ## Formalization Notes
 
-This document records the five compiled mathematical statement discrepancies identified in `main.tex` (`arXiv:2208.06254v1`, Zhen-Yu Xiu and Yu-Xiu Jiang, *"New structures for uninorms on bounded lattices"*, 2022-08-07), together with the machine-checked counterexamples in [`Papers/arxiv_2208_06254/Examples.lean`](Papers/arxiv_2208_06254/Examples.lean) and the sharp amended statements proved in the formalization.
+This document records the five compiled mathematical statement discrepancies identified in `main.tex` (`arXiv:2208.06254v2`, Zhen-Yu Xiu and Yu-Xiu Jiang, *"New structures for uninorms on bounded lattices"*, 2022-08-07), together with the machine-checked counterexamples in [`Papers/arxiv_2208_06254/Examples.lean`](Papers/arxiv_2208_06254/Examples.lean) and the sharp amended statements proved in the formalization.
 
 ### 1. Theorem `th2.0` (`main.tex:243`): $S_e$ stated as a $t$-norm rather than a $t$-conorm
 
@@ -64,15 +66,15 @@ This document records the five compiled mathematical statement discrepancies ide
 - **Title**: *New structures for uninorms on bounded lattices*
 - **Author(s)**: Zhen-Yu Xiu, Yu-Xiu Jiang (`Z. -Y. Xiu, Y. -X. Jiang`)
 - **Copyright**: Copyright © 2022 Zhen-Yu Xiu and Yu-Xiu Jiang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06254 (`arXiv:2208.06254v1`); arXiv `math.RA` (2022)
+- **Source**: https://arxiv.org/abs/2208.06254 (`arXiv:2208.06254v2`); arXiv `math.RA` (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Compiled coverage**: All compiled definitions, lemmas, propositions, theorems, corollaries, remarks, and finite-lattice examples in `main.tex` (`arXiv:2208.06254v1`) are formalized inside `namespace Papers.arxiv_2208_06254`.
-- **Statement discrepancies & repairs**: Five compiled statements in `arXiv:2208.06254v1` (`th2.0`, `th2.5`, `th3.2`, `th3.3`, and `th3.4`) require domain/parameter corrections or sharp necessity conditions when $I_e \cup ]0, e[$ (resp. $I_e \cup ]e, 1[$) is empty or when $R(x, y) = 1$ (resp. $F(x, y) = 0$) occurs on $I_e^2$. For each of these five items, `Examples.lean` provides a machine-checked counterexample to the literal formulation and the corresponding theorem module establishes both the sharp equivalence and the sufficient condition; see [Formalization Notes](#formalization-notes).
+- **Compiled coverage**: All compiled definitions, lemmas, propositions, theorems, corollaries, remarks, and finite-lattice examples in `main.tex` (`arXiv:2208.06254v2`) are formalized inside `namespace Papers.arxiv_2208_06254`.
+- **Statement discrepancies & repairs**: Five compiled statements in `arXiv:2208.06254v2` (`th2.0`, `th2.5`, `th3.2`, `th3.3`, and `th3.4`) require domain/parameter corrections or sharp necessity conditions when $I_e \cup ]0, e[$ (resp. $I_e \cup ]e, 1[$) is empty or when $R(x, y) = 1$ (resp. $F(x, y) = 0$) occurs on $I_e^2$. For each of these five items, `Examples.lean` provides a machine-checked counterexample to the literal formulation and the corresponding theorem module establishes both the sharp equivalence and the sufficient condition; see [Formalization Notes](#formalization-notes).
 
 ## Module Overview
 

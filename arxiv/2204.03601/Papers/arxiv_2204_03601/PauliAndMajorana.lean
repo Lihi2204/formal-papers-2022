@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Rogerson, Frank Pollmann, Ananda Roy,
-   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v1),
+   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v3),
    https://arxiv.org/abs/2204.03601, DOI: https://doi.org/10.1007/JHEP06(2022)165. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ This module provides the finite-dimensional Pauli matrices (`pauliX`, `pauliY`, 
 multi-qubit site tensor products (`tensorSite`) acting on `Fin m → Fin 2`, the abstract Majorana
 family predicate (`IsMajoranaFamily`), and the canonical $2^m \times 2^m$ Jordan–Wigner Majorana
 matrix construction (`majoranaSiteFactor`, `majoranaMatrix`, `isMajoranaFamily_majoranaMatrix`)
-used throughout the spin-chain and fermionic defect formalization of `arXiv:2204.03601v1`.
+used throughout the spin-chain and fermionic defect formalization of `arXiv:2204.03601v3`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ used throughout the spin-chain and fermionic defect formalization of `arXiv:2204
 ## Source correspondence
 
 Supports Section 2 (Eqs. (2.1), (2.4)–(2.8)) and Appendix A of
-`EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`).
+`EE_EN_TFI_defect.tex` (`arXiv:2204.03601v3`).
 -/
 
 public section

@@ -25,41 +25,44 @@ parameters (`arXiv:2206.09235v1`, Section 5.2, under standard Lean axioms).
 ## Main declarations
 
 * `Papers.arxiv_2206_09235.addBellmanV`, `Papers.arxiv_2206_09235.addActionObj`,
-  `Papers.arxiv_2206_09235.addOptSelector`, `Papers.arxiv_2206_09235.addOptPolicy`:
-  backward-recursive additive Bellman value function $V_t(x, \xi)$ ($V_{T+1} \equiv 0$), greedy
-  selector $\phi_t(x, \xi)$, and quasi-Markov policy $\pi^*$.
+  `Papers.arxiv_2206_09235.addOptSelector`, `Papers.arxiv_2206_09235.addOptPolicy`,
+  `Papers.arxiv_2206_09235.addGlobalOptPolicy`: backward-recursive additive Bellman value function
+  $V_t(x, \xi)$ ($V_{T+1} \equiv 0$), greedy selector $\phi_t(x, \xi)$, and quasi-Markov policies.
 * `Papers.arxiv_2206_09235.addBellmanV_eq_bellmanVal`,
-  `Papers.arxiv_2206_09235.addOptPolicy_eq_optPolicy`: equivalence between the direct additive
-  Bellman recursion and the general recursive Bellman framework instantiated at `expectationMap`.
+  `Papers.arxiv_2206_09235.addOptPolicy_eq_optPolicy`,
+  `Papers.arxiv_2206_09235.addGlobalOptPolicy_eq_optGlobalPolicy`: equivalence between the direct
+  additive Bellman recursion and the general recursive Bellman framework instantiated at
+  `expectationMap`.
 * `Papers.arxiv_2206_09235.mdpPolicyValue_additive_ge_addBellmanV`,
   `Papers.arxiv_2206_09235.mdpPolicyValue_additive_addOptPolicy_eq`,
+  `Papers.arxiv_2206_09235.mdpPolicyValue_additive_addGlobalOptPolicy_eq`,
   `Papers.arxiv_2206_09235.isLeast_mdpPolicyValue_additive`,
   `Papers.arxiv_2206_09235.isLeast_unconstrained_mdpPolicyValue_additive`: additive dynamic
-  programming verification theorem.
+  programming verification theorem with global quasi-Markov optimality.
 * `Papers.arxiv_2206_09235.invConsKernel`, `Papers.arxiv_2206_09235.invConsCost`,
   `Papers.arxiv_2206_09235.invCons_optimal_control`,
   `Papers.arxiv_2206_09235.invCons_nonvacuous_witness`,
   `Papers.arxiv_2206_09235.nonvacuous_exists_bellman_solution_of_isRecursiveDynamicFilter`:
   optimal investment–consumption formulation on wealth–happiness states and risk-aversion/Knightian
-  parameters together with standalone non-vacuity witnesses for
-  `ex:risk-averse-unknown` and `thm:RA`.
+  parameters together with standalone non-vacuity witnesses for Example 5.4 and Theorem 5.6.
 
 ## Source correspondence
 
-* Section 5.2 (`\label{sec:add}`, `\eqref{opt-T}`–`\eqref{xi-hat}`): additive Bellman backward
-  recursion $V_t$, greedy quasi-Markov control $\phi_t$, generated policy $\pi^*$, and operator
-  form via $\widehat{\rho}_t = E_\xi$, $\sigma_t = E_{K_\theta(x, u)}$.
-* Section 5.2: optimality verification
+* Section 5.2 (Eqs. (5.6)–(5.16)): additive Bellman backward recursion $V_t$, greedy
+  quasi-Markov control $\phi_t$, generated policy $\pi^*$, and operator form via
+  $\widehat{\rho}_t = E_\xi$, $\sigma_t = E_{K_\theta(x, u)}$.
+* Section 5.2 (Theorem 5.3): optimality verification
   $\min_{\pi \in \Pi} v_1^\pi(h_1) = v_1^{\pi^*}(h_1) = V_1(x_1, \xi_1)$.
-* Section 5.2: optimal investment–consumption under Knightian
-  model uncertainty $\boldsymbol{\Lambda}$ and unknown risk-aversion parameters
+* Section 5.2 (Example 5.4): optimal investment–consumption under Knightian model uncertainty
+  $\boldsymbol{\Lambda}$ and unknown risk-aversion parameters
   $(\beta, \gamma) \in \boldsymbol{\Gamma}$.
 
 ## Formalization notes
 
-None (all results in Section 5.2 are formalized cleanly using reachable-history agreement for
-posterior beliefs, together with concrete non-vacuous two-stage witnesses
-`invCons_nonvacuous_witness` and `nonvacuous_exists_bellman_solution_of_isRecursiveDynamicFilter`).
+None (`addGlobalOptPolicy` satisfies global `IsQuasiMarkovPolicy` at all histories without
+requiring positive reachability, agreeing with `addOptPolicy` on all positive-probability
+histories; concrete non-vacuous two-stage witnesses are provided in `invCons_nonvacuous_witness`
+and `nonvacuous_exists_bellman_solution_of_isRecursiveDynamicFilter`).
 -/
 
 public section
@@ -298,12 +301,49 @@ variable {X U Θ : Type*} [MeasurableSpace X] [MeasurableSpace Θ]
   [Finite X] [MeasurableSingletonClass X] [Nonempty X]
   [Finite Θ] [MeasurableSingletonClass Θ] [Finite U]
 
+/-- Globally quasi-Markov optimal additive policy `π^*` generated from `addOptSelector` using
+`posteriorBelief` at every state history. -/
+def addGlobalOptPolicy {T : ℕ} (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ t x, (U_adm t x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) : Policy X U T :=
+  globalQMPPolicy K (addOptSelector K U_adm hU c) hT x₁ ξ₁
+
+theorem addGlobalOptPolicy_def {T : ℕ} (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ t x, (U_adm t x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁ =
+      globalQMPPolicy K (addOptSelector K U_adm hU c) hT x₁ ξ₁ :=
+  (rfl)
+
+theorem addGlobalOptPolicy_eq_optGlobalPolicy {T : ℕ} (K : TransitionLaw X U Θ)
+    (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
+    (c : Set.Icc 1 T → X → U → Θ → ℝ) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁ =
+      optGlobalPolicy K U_adm hU c (fun _ ↦ expectationMap Θ)
+        (fun _ _ ↦ expectationMap X) hT x₁ ξ₁ := by
+  rw [addGlobalOptPolicy_def, optGlobalPolicy_def, addOptSelector_eq_optQMPSelector]
+
+/-- `addGlobalOptPolicy` satisfies the admissibility constraint `U_adm`. -/
+theorem isAdmissiblePolicy_addGlobalOptPolicy {T : ℕ} (K : TransitionLaw X U Θ)
+    (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
+    (c : Set.Icc 1 T → X → U → Θ → ℝ) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    IsAdmissiblePolicy U_adm (addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁) :=
+  isAdmissiblePolicy_globalQMPPolicy K hT x₁ ξ₁ (addOptSelector_mem K U_adm hU c)
+
 /-- `addOptPolicy` is quasi-Markov on all reachable histories. -/
 theorem isReachableQuasiMarkovPolicy_addOptPolicy {T : ℕ} (K : TransitionLaw X U Θ)
     (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
     (c : Set.Icc 1 T → X → U → Θ → ℝ) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
     IsReachableQuasiMarkovPolicy K hT x₁ ξ₁ (addOptPolicy K U_adm hU c ξ₁) :=
   isReachableQuasiMarkovPolicy_qmpPolicy K (addOptSelector K U_adm hU c) hT x₁ ξ₁
+
+/-- `addGlobalOptPolicy` satisfies global `IsQuasiMarkovPolicy`. -/
+theorem isQuasiMarkovPolicy_addGlobalOptPolicy {T : ℕ} (K : TransitionLaw X U Θ)
+    (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
+    (c : Set.Icc 1 T → X → U → Θ → ℝ) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    IsQuasiMarkovPolicy K hT x₁ ξ₁ (addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁) := by
+  rw [addGlobalOptPolicy_def]
+  exact isQuasiMarkovPolicy_globalQMPPolicy K (addOptSelector K U_adm hU c) hT x₁ ξ₁
 
 /-- Backward inequality for the additive criterion: for every admissible policy `π` and every
 reachable history `h_t`, `V_t(x_t, ξ^{π, h_t}_t) ≤ v_t^π(h_t)`. -/
@@ -340,16 +380,36 @@ theorem mdpPolicyValue_additive_addOptPolicy_eq {T : ℕ} (K : TransitionLaw X U
   exact mdpPolicyValue_optPolicy_eq_bellmanVal hU
     (isRecursiveWithOperators_additiveDynamicRiskFilter K c hT x₁ ξ₁) t h hpos'
 
+/-- Backward equality for `addGlobalOptPolicy`: at every reachable history `h_t`,
+`v_t^{π^*}(h_t) = V_t(x_t, ξ^{π^*, h_t}_t)`. -/
+theorem mdpPolicyValue_additive_addGlobalOptPolicy_eq {T : ℕ} (K : TransitionLaw X U Θ)
+    (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
+    (c : Set.Icc 1 T → X → U → Θ → ℝ) {hT : 1 ≤ T} {x₁ : X} {ξ₁ : ProbabilityMeasure Θ}
+    (t : Set.Icc 1 T) (h : StateHistory X t.val)
+    (hpos : historyProb K (addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁) hT x₁ ξ₁
+      (Set.mem_Icc.mp t.2).2 h ≠ 0) :
+    mdpPolicyValue (additiveDynamicRiskFilter X Θ T) K c
+        (addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁) hT x₁ ξ₁ t h =
+      addBellmanV K U_adm hU c t.val (currentState (Set.mem_Icc.mp t.2).1 h)
+        (posteriorBelief K (addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁) hT x₁ ξ₁
+          (Set.mem_Icc.mp t.2).2 h) := by
+  rw [addBellmanV_eq_bellmanVal, addGlobalOptPolicy_eq_optGlobalPolicy]
+  have hpos' : historyProb K (optGlobalPolicy K U_adm hU c (fun _ ↦ expectationMap Θ)
+      (fun _ _ ↦ expectationMap X) hT x₁ ξ₁) hT x₁ ξ₁ (Set.mem_Icc.mp t.2).2 h ≠ 0 := by
+    rwa [← addGlobalOptPolicy_eq_optGlobalPolicy]
+  exact mdpPolicyValue_optGlobalPolicy_eq_bellmanVal hU
+    (isRecursiveWithOperators_additiveDynamicRiskFilter K c hT x₁ ξ₁) t h hpos'
+
 /-- Verification theorem for the constrained additive uncertain MDP:
-`addOptPolicy` is admissible and quasi-Markov on reachable histories, and attains the minimum
-stage-1 expected total cost `V_1(x_1, ξ_1)` over all admissible policies. -/
+`addGlobalOptPolicy` is admissible and globally quasi-Markov, and attains the minimum stage-1
+expected total cost `V_1(x_1, ξ_1)` over all admissible policies. -/
 theorem isLeast_mdpPolicyValue_additive {T : ℕ} (K : TransitionLaw X U Θ)
     (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
     (c : Set.Icc 1 T → X → U → Θ → ℝ) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
     let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
-    let π_star := addOptPolicy K U_adm hU c ξ₁
+    let π_star := addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁
     IsAdmissiblePolicy U_adm π_star ∧
-      IsReachableQuasiMarkovPolicy K hT x₁ ξ₁ π_star ∧
+      IsQuasiMarkovPolicy K hT x₁ ξ₁ π_star ∧
       (∀ π, IsAdmissiblePolicy U_adm π →
         addBellmanV K U_adm hU c 1 x₁ ξ₁ ≤
           mdpPolicyValue (additiveDynamicRiskFilter X Θ T) K c π hT x₁ ξ₁ t₁
@@ -361,14 +421,13 @@ theorem isLeast_mdpPolicyValue_additive {T : ℕ} (K : TransitionLaw X U Θ)
         (addBellmanV K U_adm hU c 1 x₁ ξ₁) := by
   dsimp only
   let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
-  have hmain := isLeast_mdpPolicyValue_of_isRecursiveWithOperators hU
+  have hmain := isLeast_mdpPolicyValue_of_isRecursiveWithOperators_global hU
     (isRecursiveWithOperators_additiveDynamicRiskFilter K c hT x₁ ξ₁)
   dsimp only at hmain
-  obtain ⟨hadm, hlb, heq, hleast⟩ := hmain
-  rw [← addOptPolicy_eq_optPolicy] at hadm heq
+  obtain ⟨hadm, hqmp, hlb, heq, hleast⟩ := hmain
+  rw [← addGlobalOptPolicy_eq_optGlobalPolicy] at hadm hqmp heq
   rw [← addBellmanV_eq_bellmanVal K U_adm hU c t₁ x₁ ξ₁] at hlb heq hleast
-  exact ⟨hadm, isReachableQuasiMarkovPolicy_addOptPolicy K U_adm hU c hT x₁ ξ₁,
-    hlb, heq, hleast⟩
+  exact ⟨hadm, hqmp, hlb, heq, hleast⟩
 
 /-- Unconstrained specialization (`U_adm = fun _ _ ↦ Set.univ`, `[Nonempty U]`) of
 `isLeast_mdpPolicyValue_additive`:
@@ -379,8 +438,8 @@ theorem isLeast_unconstrained_mdpPolicyValue_additive [Nonempty U] {T : ℕ}
     let U_adm : Set.Icc 1 T → X → Set U := fun _ _ ↦ Set.univ
     let hU : ∀ t x, (U_adm t x).Nonempty := fun _ _ ↦ Set.univ_nonempty
     let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
-    let π_star := addOptPolicy K U_adm hU c ξ₁
-    IsReachableQuasiMarkovPolicy K hT x₁ ξ₁ π_star ∧
+    let π_star := addGlobalOptPolicy K U_adm hU c hT x₁ ξ₁
+    IsQuasiMarkovPolicy K hT x₁ ξ₁ π_star ∧
       mdpPolicyValue (additiveDynamicRiskFilter X Θ T) K c π_star hT x₁ ξ₁ t₁
         (singletonHistory x₁) = addBellmanV K U_adm hU c 1 x₁ ξ₁ ∧
       IsLeast (Set.range fun π : Policy X U T ↦
@@ -453,9 +512,9 @@ def invConsCost {XBar Y U Γ Λ : Type*} {T : ℕ}
   simp [invConsCost]
 
 /-- Solution of the optimal investment–consumption problem via
-`isLeast_mdpPolicyValue_additive`: `addOptPolicy` is admissible, quasi-Markov on reachable
-histories, and minimizes the expected cumulative consumption/terminal-wealth/deviation objective
-over all admissible trading–consumption strategies. -/
+`isLeast_mdpPolicyValue_additive`: `addGlobalOptPolicy` is admissible, globally quasi-Markov,
+and minimizes the expected cumulative consumption/terminal-wealth/deviation objective over all
+admissible trading–consumption strategies. -/
 theorem invCons_optimal_control {XBar Y U Γ Λ : Type*} [MeasurableSpace XBar] [MeasurableSpace Y]
     [Finite XBar] [MeasurableSingletonClass XBar] [Nonempty XBar]
     [Finite Y] [MeasurableSingletonClass Y] [Nonempty Y]
@@ -470,9 +529,9 @@ theorem invCons_optimal_control {XBar Y U Γ Λ : Type*} [MeasurableSpace XBar] 
     let K := invConsKernel K_asset K_happy
     let c := invConsCost riskParams wealth V_cons U_term z F
     let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
-    let π_star := addOptPolicy K U_adm hU c ξ₁
+    let π_star := addGlobalOptPolicy K U_adm hU c hT (xBar₁, y₁) ξ₁
     IsAdmissiblePolicy U_adm π_star ∧
-      IsReachableQuasiMarkovPolicy K hT (xBar₁, y₁) ξ₁ π_star ∧
+      IsQuasiMarkovPolicy K hT (xBar₁, y₁) ξ₁ π_star ∧
       (∀ π, IsAdmissiblePolicy U_adm π →
         addBellmanV K U_adm hU c 1 (xBar₁, y₁) ξ₁ ≤
           mdpPolicyValue (additiveDynamicRiskFilter (XBar × Y) (Γ × Λ) T) K c π hT
@@ -675,7 +734,15 @@ theorem invCons_nonvacuous_witness :
   have hopt := invCons_optimal_control K_asset K_happy U_adm hU riskParams wealth V_cons
     U_term z F hT x₀.1 x₀.2 ξ₁
   dsimp only at hopt
-  obtain ⟨hadm_star, _, hlb_star, heq_star, _⟩ := hopt
+  obtain ⟨_, _, hlb_star, _, _⟩ := hopt
+  have hadm_star : IsAdmissiblePolicy U_adm π_star :=
+    isAdmissiblePolicy_addOptPolicy K U_adm hU c ξ₁
+  have heq_star :
+      mdpPolicyValue (additiveDynamicRiskFilter (Fin 2 × Bool) (Bool × Bool) 2) K c π_star
+        hT x₀ ξ₁ t₁ (singletonHistory x₀) = addBellmanV K U_adm hU c 1 x₀ ξ₁ := by
+    simpa only [currentState_singletonHistory, posteriorBelief_singletonHistory] using
+      mdpPolicyValue_additive_addOptPolicy_eq K U_adm hU c (hT := hT) (x₁ := x₀) (ξ₁ := ξ₁)
+        t₁ (singletonHistory x₀) (by rw [bayesianPathLaw_singletonHistory]; exact one_ne_zero)
   have hsel2 : ∀ (x : Fin 2 × Bool) (ξ : ProbabilityMeasure (Bool × Bool)),
       addOptSelector K U_adm hU c t₂ x ξ = true := by
     intro x ξ
@@ -777,8 +844,8 @@ theorem invCons_nonvacuous_witness :
     exact hlb_star (fun _ _ ↦ true) ((isAdmissiblePolicy_iff U_adm _).mpr fun _ _ ↦ Set.mem_univ _)
   exact ⟨hc_nonneg, hbudget, hadm_star, hqmp_star, hprob_all π_star, hstar_le.trans_lt hlt_const⟩
 
-/-- Standalone non-vacuity witness for Theorem 5.5 (`\label{thm:RA}`,
-`exists_bellman_solution_of_isRecursiveDynamicFilter`): on the non-degenerate two-stage
+/-- Standalone non-vacuity witness for Theorem 5.6
+(`exists_bellman_solution_of_isRecursiveDynamicFilter`): on the non-degenerate two-stage
 multi-action uncertain MDP of `invCons_nonvacuous_witness`, the additive dynamic risk filter
 satisfies `IsRecursiveDynamicFilter`, and the optimal Bellman value strictly beats a competing
 admissible policy. -/
@@ -809,8 +876,8 @@ theorem nonvacuous_exists_bellman_solution_of_isRecursiveDynamicFilter :
       ∃ (ρHat : Set.Icc 1 2 → MarginalRiskMap (Bool × Bool))
         (σ : Set.Ico 1 2 → (Bool × Bool) → TransitionRiskMap (Fin 2 × Bool)),
         IsRecursiveWithOperators ρ ρHat σ K c hT x₀ ξ₁ ∧
-        IsAdmissiblePolicy U_adm (optPolicy K U_adm hU c ρHat σ ξ₁) ∧
-        IsReachableQuasiMarkovPolicy K hT x₀ ξ₁ (optPolicy K U_adm hU c ρHat σ ξ₁) ∧
+        IsAdmissiblePolicy U_adm (optGlobalPolicy K U_adm hU c ρHat σ hT x₀ ξ₁) ∧
+        IsQuasiMarkovPolicy K hT x₀ ξ₁ (optGlobalPolicy K U_adm hU c ρHat σ hT x₀ ξ₁) ∧
         IsLeast ((fun π ↦ mdpPolicyValue ρ K c π hT x₀ ξ₁ t₁ (singletonHistory x₀)) ''
             {π | IsAdmissiblePolicy U_adm π})
           (bellmanVal K U_adm hU c ρHat σ t₁ x₀ ξ₁) ∧

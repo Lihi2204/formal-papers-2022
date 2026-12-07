@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 This module formalizes the polynomial `L₂`-projection error bounds (both shifted Chebyshev and
 shifted Legendre, for both real- and complex-valued functions in `X^s([0, 1])`) from Felix Bartel,
 *Error Guarantees for Least Squares Approximation with Noisy Samples in Domain Adaptation*
-(`arXiv:2204.04436v1`, Subsection 4.2), under standard Lean axioms.
+(`arXiv:2204.04436v3`, Subsection 4.2), under standard Lean axioms.
 
 ## Main declarations
 

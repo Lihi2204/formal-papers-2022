@@ -14,6 +14,9 @@ public import Papers.arxiv_2203_02283.Bounds
 public import Papers.arxiv_2203_02283.CoveringsBase
 
 import Papers.arxiv_2203_02283.CoveringsGroups
+import Papers.arxiv_2203_02283.CoveringsPacking448
+import Papers.arxiv_2203_02283.CoveringsPacking449
+import Papers.arxiv_2203_02283.CoveringsUpperBounds
 
 /-!
 # Orbit-Generated Coverings and Exact Packing Numbers (`arXiv:2203.02283`)
@@ -23,9 +26,9 @@ computations from Section 2.1 of Jeremy Tan, *An attack on Zarankiewicz's proble
 solving* (`arXiv:2203.02283`), under standard Lean axioms:
 
 1. All 14 explicit orbit-generated coverings for `T_{3,3}(m)` and `T_{4,4}(m)` from Table 1.
-2. Exact optimality of the 9 coverings attaining the incidence-counting upper bound
-   (`packingNumber_upper_bound`), together with the exact optimality `T_{4,4}(6) = 7` via
-   complement counting.
+2. Exact optimality of all 14 coverings in Table 1: the 9 cases attaining the incidence-counting
+   upper bound (`packingNumber_upper_bound`), together with `T_{4,4}(6) = 7`, `T_{3,3}(7) = 15`,
+   `T_{3,3}(11) = 80`, `T_{4,4}(8) = 36`, and `T_{4,4}(9) = 69`.
 -/
 
 public section
@@ -293,5 +296,25 @@ theorem packingNumber_4_4_6_eq : packingNumber 4 4 6 = 7 := by
               have := hpair x₀ y (Ne.symm (Finset.mem_erase.mp hy).1); omega
           _ = 5 := by simp
       omega
+
+/-- Exact value `T_{3,3}(7) = 15`. -/
+theorem packingNumber_3_3_7_eq : packingNumber 3 3 7 = 15 :=
+  le_antisymm packingNumber_3_3_7_le packingNumber_3_3_7_ge
+
+/-- Exact value `T_{3,3}(11) = 80`. -/
+theorem packingNumber_3_3_11_eq : packingNumber 3 3 11 = 80 :=
+  le_antisymm packingNumber_3_3_11_le packingNumber_3_3_11_ge
+
+/-- Exact value `T_{4,4}(8) = 36`. -/
+theorem packingNumber_4_4_8_eq : packingNumber 4 4 8 = 36 :=
+  le_antisymm packingNumber_4_4_8_le packingNumber_4_4_8_ge
+
+/-- Exact value `T_{4,4}(9) = 69`. -/
+theorem packingNumber_4_4_9_eq : packingNumber 4 4 9 = 69 :=
+  le_antisymm packingNumber_4_4_9_le packingNumber_4_4_9_ge
+
+/-- Combinatorial bounds `69 ≤ T_{4,4}(9) ≤ 72` (superseded by `packingNumber_4_4_9_eq`). -/
+theorem packingNumber_4_4_9_bounds : 69 ≤ packingNumber 4 4 9 ∧ packingNumber 4 4 9 ≤ 72 :=
+  ⟨packingNumber_4_4_9_ge, packingNumber_4_4_9_le.trans (by omega)⟩
 
 end Papers.arxiv_2203_02283

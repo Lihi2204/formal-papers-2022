@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samuel Talkington, Daniel Turizo, Santiago
    Grijalva, Jorge Fernandez, Daniel K. Molzahn, "Conditions for Estimation of Sensitivities of
-   Voltage Magnitudes to Complex Power Injections", arXiv:2212.01471 (v1),
+   Voltage Magnitudes to Complex Power Injections", arXiv:2212.01471 (v2),
    https://arxiv.org/abs/2212.01471, DOI: https://doi.org/10.1109/TPWRS.2023.3237505. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -43,7 +43,7 @@ feasibility bounds.
 
 ## Source correspondence
 
-Corresponds to `main_final.tex` (`arXiv:2212.01471v1`), Sections
+Corresponds to `main_final.tex` (`arXiv:2212.01471v2`), Sections
 III.C, IV.A, IV.B, and Appendix A.3:
 - `\label{lemma:K_matrix}`,
   `\label{eq:introducing_stilde_dagger}`: `reactive_eq_powerFactorRatio_mul_iff`,
@@ -60,7 +60,7 @@ III.C, IV.A, IV.B, and Appendix A.3:
 
 ## Formalization Notes
 
-In `arXiv:2212.01471v1`, Section IV.A, proof of Theorem 1 (`\label{thm1:suff_cond}`, lines
+In `arXiv:2212.01471v2`, Section IV.A, proof of Theorem 1 (`\label{thm1:suff_cond}`, lines
 739–740), factoring `(S^v_q)⁻¹ S̃_† (∂p/∂θ) = M - ΔK (∂p/∂θ)` into
 `M (I - M⁻¹ ΔK ∂p/∂θ)` annotates `M = k_max (∂p/∂θ) - ∂q/∂θ` with `M ≻ 0` and applies `M⁻¹`, while
 Assumption 1 assumes nonsingularity of `J` and positive

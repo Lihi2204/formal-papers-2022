@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nasser Heydari, Kazuo Muroi, "Circular
-   Figures in Elamite Mathematics", arXiv:2212.12423 (v1), https://arxiv.org/abs/2212.12423.
+   Figures in Elamite Mathematics", arXiv:2212.12423 (v2), https://arxiv.org/abs/2212.12423.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Planar Lebesgue measure (`volume.real`) isometry invariance, convex-hull and nul
 and the exact area formulas `measureReal_closedBall_inter_planarWedge` and
 `measureReal_closedBall_inter_halfPlane_nonneg` for the intersection of an off-center closed disk
 with `planarWedge` or a half-plane, supporting `\S 2`–`\S 3` of Nasser Heydari and Kazuo Muroi,
-*Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v1`).
+*Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v2`).
 -/
 
 public section

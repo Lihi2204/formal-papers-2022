@@ -18,7 +18,7 @@ public import Mathlib.Probability.Independence.InfinitePi
 # Symmetric Distributions, Fourth-Moment Analysis, and Odd/Even Test Functions
 
 This module formalizes Section 3.1 (lines 332–350) of Andrey Sarantsev, *"IID Time Series
-Testing"* (`arXiv:2203.10405v1`):
+Testing"* (`arXiv:2203.10405v2`):
 
 1. **Erratum Analysis for Literal Assumption 3** (`\label{asmp:moment-4}`, `testing.tex:340`):
    * `ae_eq_zero_of_hasZeroFourthMomentRV` and `variance_eq_zero_of_hasZeroFourthMomentRV`:

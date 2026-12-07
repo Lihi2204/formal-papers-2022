@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2203_12704.BasicInequalities
 public import Papers.arxiv_2203_12704.NormalQuotientReduction
 
+import Papers.arxiv_2203_12704.BasicInequalities
 import Mathlib.Algebra.Group.TransferInstance
 import Mathlib.GroupTheory.GroupAction.Quotient
 import TauCeti.RepresentationTheory.Induction.Character

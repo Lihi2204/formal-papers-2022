@@ -1,5 +1,7 @@
 # Log-CCDM: Distribution Matching via Multiplication-free Arithmetic Coding (`arXiv:2207.04040v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yunus Can Gültekin, Frans M. J. Willems, and Alex Alvarado, *Log-CCDM: Distribution Matching via Multiplication-free Arithmetic Coding* (`arXiv:2207.04040v1`, DOI: `10.1109/ISIT50566.2022.9834834`).
 
 ## Formalization Notes

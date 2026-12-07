@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Timothy McLennan-Smith, Alexander
    Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers,
    "Mathematical modelling of decision cycles in a competitive environment with neutral
-   parties", arXiv:2212.07029 (v1), https://arxiv.org/abs/2212.07029. Original paper copyright
+   parties", arXiv:2212.07029 (v2), https://arxiv.org/abs/2212.07029. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -66,7 +66,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2212.07029v1):
+* `main.tex` (arXiv:2212.07029v2):
   * Section 1, equations `\eqref{eq:modelsimple1}`–`\eqref{eq:modelsimple3}`:
     `simplePop₁RHS`, `simplePop₂RHS`, `simplePhaseRHS`, `phaseCentroid₁`, `phaseCentroid₂`.
   * Section 3, equations `\eqref{eq:matrices_2pop}` and `\eqref{eq:networkproperties_2pop}`:
@@ -84,7 +84,7 @@ under standard Lean axioms.
     `\eqref{eq:special-K}`, and `\eqref{eq:delta0}`:
     `centroidDiscriminant`, `centroidSol`, `centroidFixedPoint`, `hasDerivAt_centroidSol`,
     `exists_centroidODE_eq_zero_iff`, `tendsto_centroidSol_atTop`.
-* `supplement.tex` (arXiv:2212.07029v1):
+* `supplement.tex` (arXiv:2212.07029v2):
   * Section 1.1, equations `\eqref{eq:linearsys}`–`\eqref{eq:projection}` (where $\xi_1, \xi_3$
     denote $\xi_{12}, \xi_{21}$ as written on lines 117–118): `twoClusterOmega`,
     `twoClusterLinMatrix`, `twoClusterProj`, `intraLaplacian₁_eq_lapMatrix`,

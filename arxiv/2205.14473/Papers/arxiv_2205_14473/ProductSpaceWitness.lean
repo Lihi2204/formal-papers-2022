@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Congliang Chen, Li Shen, Wei Liu, Zhi-Quan
-   Luo, "Efficient-Adam: Communication-Efficient Distributed Adam", arXiv:2205.14473 (v1),
+   Luo, "Efficient-Adam: Communication-Efficient Distributed Adam", arXiv:2205.14473 (v2),
    https://arxiv.org/abs/2205.14473. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Efficient-Adam: Product-Space Random Index Bridge and Non-Convex Witness (`arXiv:2205.14473v1`)
+# Efficient-Adam: Product-Space Random Index Bridge and Non-Convex Witness (`arXiv:2205.14473v2`)
 
 Connects the finite-horizon uniform time-average `(1 / T) ∑_{t=0}^{T-1} 𝔼[‖∇F(x_t)‖^2]` to the
 expectation `𝔼[‖∇F(x_τ^T)‖^2]` over an independent uniform random iterate index `τ ∈ Fin T` on

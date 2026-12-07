@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Birgit Hillebrecht, Benjamin Unger,
    "Certified machine learning: A posteriori error estimation for physics-informed neural
-   networks", arXiv:2203.17055 (v1), https://arxiv.org/abs/2203.17055, DOI:
+   networks", arXiv:2203.17055 (v3), https://arxiv.org/abs/2203.17055, DOI:
    https://doi.org/10.1109/IJCNN55064.2022.9892569. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Numerical Benchmark Examples: 1D Linear ODE and 4D Inverted Pendulum
 
 Formalization of the two application benchmarks in Section V of Hillebrecht & Unger
-(`arXiv:2203.17055v1`, `HilU22.tex:444-586`):
+(`arXiv:2203.17055v3`, `HilU22.tex:444-586`):
 
 1. **1D Linear ODE with Fixed Initial Condition** (`§V-A`, `eq::exampleprob`):
    $\dot{x}(t) = -2x(t)$, $x(0) = 2$, with exact solution $x(t) = 2\mathrm{e}^{-2t}$, Lipschitz

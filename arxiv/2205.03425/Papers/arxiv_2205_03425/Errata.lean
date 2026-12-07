@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhao Zhang, Giuseppe Mussardo, "Hidden
-   Bethe states in a partially integrable model", arXiv:2205.03425 (v1),
-   https://arxiv.org/abs/2205.03425v1, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
+   Bethe states in a partially integrable model", arXiv:2205.03425 (v3),
+   https://arxiv.org/abs/2205.03425v3, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Verified Source Discrepancy Counterexamples (`arXiv:2205.03425v1`)
+# Verified Source Discrepancy Counterexamples (`arXiv:2205.03425v3`)
 
 Formalization of verified counterexamples, sharpness checks, consistency identities, and joint
-non-vacuity for `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v1`) under
+non-vacuity for `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v3`) under
 standard Lean axioms:
 
 1. **Boundary wrap sign (`\eqref{eq:apbc}`, line 156) and translation signs (line 211)**:
@@ -47,7 +47,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v1`).
+- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v3`).
 - Section III.A (`\eqref{eq:apbc}` line 156, line 211), Section III.C (line 364),
   Section IV (lines 429, 446, 461–463), Appendix C (lines 625–667),
   Appendix D (lines 691–694, 707–712).

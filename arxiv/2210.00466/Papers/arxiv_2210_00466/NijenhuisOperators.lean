@@ -19,11 +19,11 @@ This module completes the formalization of Section 4 of Zhao and Hou
 (*The cohomology of left-symmetric conformal algebra and its applications*, `arXiv:2210.00466`):
 
 1. **Characterization of linear deformations (Definition 4.1)**: `isLinearDeformation_zero` and
-   `isLinearDeformation_iff` (`\eqref{defi3.1-1}`–`\eqref{defi3.1-2}`).
+   `isLinearDeformation_iff` (Eqs. (7)–(8), `main.tex:463-469`).
 2. **Equivalence of linear deformations and Theorem 4.3 (Definition 4.2)**:
    `deformHomLinearMap`, `deformHomLinearMapPoly`, `AreEquivalentLinearDeformations`,
    `IsTrivialLinearDeformation`, `areEquivalentLinearDeformations_iff`
-   (`\eqref{defi3.2-1}`–`\eqref{defi3.2-3}`), `equivalent_linearDeformations_sub_eq_coboundary`,
+   (Eqs. (9)–(11), `main.tex:484-488`), `equivalent_linearDeformations_sub_eq_coboundary`,
    and `equivalent_linearDeformations_cohomologyClass_eq`.
 3. **Nijenhuis operators on left-symmetric conformal algebras (Definition 4.4, Theorem 4.5,
    Corollary 4.6)**: `nijenhuisBilin`, `IsNijenhuisOperator`,
@@ -36,27 +36,27 @@ This module completes the formalization of Section 4 of Zhao and Hou
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».isLinearDeformation_zero`,
-  `Papers.«arxiv-2210.00466».isLinearDeformation_iff`
-- `Papers.«arxiv-2210.00466».AreEquivalentLinearDeformations`,
-  `Papers.«arxiv-2210.00466».IsTrivialLinearDeformation`,
-  `Papers.«arxiv-2210.00466».areEquivalentLinearDeformations_iff`,
-  `Papers.«arxiv-2210.00466».equivalent_linearDeformations_sub_eq_coboundary`,
-  `Papers.«arxiv-2210.00466».equivalent_linearDeformations_cohomologyClass_eq`
-- `Papers.«arxiv-2210.00466».nijenhuisBilin`, `Papers.«arxiv-2210.00466».IsNijenhuisOperator`,
-  `Papers.«arxiv-2210.00466».isTrivialLinearDeformation_iff_nijenhuis`,
-  `Papers.«arxiv-2210.00466».isLinearDeformation_of_nijenhuis`,
-  `Papers.«arxiv-2210.00466».isTrivialLinearDeformation_of_nijenhuis`,
-  `Papers.«arxiv-2210.00466».nijenhuisDeformedAlg`, `Papers.«arxiv-2210.00466».nijenhuisHom`
-- `Papers.«arxiv-2210.00466».lieNijenhuisBilin`, `Papers.«arxiv-2210.00466».IsLieNijenhuisOperator`,
-  `Papers.«arxiv-2210.00466».lieDeformBilin`, `Papers.«arxiv-2210.00466».IsLieLinearDeformation`,
-  `Papers.«arxiv-2210.00466».lieDeformedAlg`,
-  `Papers.«arxiv-2210.00466».IsLinearDeformation.toSubAdjacentLie`,
-  `Papers.«arxiv-2210.00466».subAdjacentLieEnd`,
-  `Papers.«arxiv-2210.00466».IsNijenhuisOperator.toSubAdjacentLie`
+- `Papers.arxiv_2210_00466.isLinearDeformation_zero`,
+  `Papers.arxiv_2210_00466.isLinearDeformation_iff`
+- `Papers.arxiv_2210_00466.AreEquivalentLinearDeformations`,
+  `Papers.arxiv_2210_00466.IsTrivialLinearDeformation`,
+  `Papers.arxiv_2210_00466.areEquivalentLinearDeformations_iff`,
+  `Papers.arxiv_2210_00466.equivalent_linearDeformations_sub_eq_coboundary`,
+  `Papers.arxiv_2210_00466.equivalent_linearDeformations_cohomologyClass_eq`
+- `Papers.arxiv_2210_00466.nijenhuisBilin`, `Papers.arxiv_2210_00466.IsNijenhuisOperator`,
+  `Papers.arxiv_2210_00466.isTrivialLinearDeformation_iff_nijenhuis`,
+  `Papers.arxiv_2210_00466.isLinearDeformation_of_nijenhuis`,
+  `Papers.arxiv_2210_00466.isTrivialLinearDeformation_of_nijenhuis`,
+  `Papers.arxiv_2210_00466.nijenhuisDeformedAlg`, `Papers.arxiv_2210_00466.nijenhuisHom`
+- `Papers.arxiv_2210_00466.lieNijenhuisBilin`, `Papers.arxiv_2210_00466.IsLieNijenhuisOperator`,
+  `Papers.arxiv_2210_00466.lieDeformBilin`, `Papers.arxiv_2210_00466.IsLieLinearDeformation`,
+  `Papers.arxiv_2210_00466.lieDeformedAlg`,
+  `Papers.arxiv_2210_00466.IsLinearDeformation.toSubAdjacentLie`,
+  `Papers.arxiv_2210_00466.subAdjacentLieEnd`,
+  `Papers.arxiv_2210_00466.IsNijenhuisOperator.toSubAdjacentLie`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -335,9 +335,9 @@ theorem isLinearDeformation_zero : IsLinearDeformation (0 : LeftSymmTwoCochain K
     sub_eq_zero.mpr (LeftSymmetricConformalAlgebra.lprod_assoc_symm (K := K) (A := A) a b c)
   rw [h0, leftSymmAssocCross_liftBilin, hS, map_zero]
 
-/-- Characterization of linear deformations (Definition 4.1, equations `\eqref{defi3.1-1}` and
-`\eqref{defi3.1-2}`): $\omega$ generates a linear deformation of $A$ if and only if
-$\omega \in Z^2(A, A)$ is a $2$-cocycle and $(A, \omega)$ is a left-symmetric conformal algebra. -/
+/-- Characterization of linear deformations (Definition 4.1, Eqs. (7)–(8), `main.tex:463-469`):
+$\omega$ generates a linear deformation of $A$ if and only if $\omega \in Z^2(A, A)$ is a
+$2$-cocycle and $(A, \omega)$ is a left-symmetric conformal algebra. -/
 theorem isLinearDeformation_iff (ω : LeftSymmTwoCochain K A A) :
     IsLinearDeformation ω ↔
       IsLeftSymmTwoCocycle ω ∧
@@ -400,6 +400,7 @@ theorem deformHomLinearMap_constDeform (N : A →ₗ[K[X]] A) (a : A) :
   simp [deformHomLinearMap]
 
 /-- Upgrade $T_t = \mathrm{id} + t N$ to a $K[t][\partial]$-linear map on $A[t]$. -/
+@[expose]
 def deformHomLinearMapPoly (N : A →ₗ[K[X]] A) :
     DeformSpace K A →ₗ[K[X][X]] DeformSpace K A where
   toFun := deformHomLinearMap N
@@ -518,8 +519,7 @@ private theorem liftPolyMod_cubic_eq_zero_iff (P₀ P₁ P₂ P₃ : PolynomialM
     · have := (hzero 3 d).symm.trans (heval 3 d); simp at this; exact this.symm
   · rintro ⟨rfl, rfl, rfl, rfl⟩; simp
 
-/-- Characterization of equivalent linear deformations (equations `\eqref{defi3.2-1}`,
-`\eqref{defi3.2-2}`, and `\eqref{defi3.2-3}`). -/
+/-- Characterization of equivalent linear deformations (Eqs. (9)–(11), `main.tex:484-488`). -/
 theorem areEquivalentLinearDeformations_iff {ω₁ ω₂ : LeftSymmTwoCochain K A A}
     (hω₁ : IsLinearDeformation ω₁) (hω₂ : IsLinearDeformation ω₂) :
     AreEquivalentLinearDeformations hω₁ hω₂ ↔
@@ -646,7 +646,7 @@ theorem areEquivalentLinearDeformations_iff {ω₁ ω₂ : LeftSymmTwoCochain K 
 
 /-- If $\omega^1$ and $\omega^2$ are equivalent linear deformations of $A$, then
 $\omega^2 - \omega^1 = \delta N$ for some $K[\partial]$-module homomorphism
-$N : A \to_{K[\partial]} A$ (equation `\eqref{defi3.2-3}`). -/
+$N : A \to_{K[\partial]} A$ (Eq. (11), `main.tex:487`). -/
 theorem equivalent_linearDeformations_sub_eq_coboundary {ω₁ ω₂ : LeftSymmTwoCochain K A A}
     {hω₁ : IsLinearDeformation ω₁} {hω₂ : IsLinearDeformation ω₂}
     (heq : AreEquivalentLinearDeformations hω₁ hω₂) :
@@ -681,7 +681,8 @@ variable {K A : Type*} [CommRing K] [AddCommGroup A] [Module K A]
 
 /-- The deformed $\lambda$-product $a \cdot^N_\lambda b = N(a)_\lambda b + a_\lambda N(b) -
 N(a_\lambda b) = (\delta N)_\lambda(a, b)$ associated to $N : A \to_{K[\partial]} A$
-(Definition 4.4, equation `\eqref{defi3.4-2}`). -/
+(Definition 4.4, Eq. (13), `main.tex:500`). -/
+@[expose]
 def nijenhuisBilin (N : A →ₗ[K[X]] A) : LeftSymmTwoCochain K A A :=
   leftSymmCoboundaryOne N
 
@@ -692,7 +693,7 @@ theorem nijenhuisBilin_def (N : A →ₗ[K[X]] A) :
 theorem nijenhuisBilin_apply (N : A →ₗ[K[X]] A) (a b : A) :
     nijenhuisBilin N a b = leftSymmCoboundaryOne N a b := rfl
 
-/-- Definition 4.4 (`\eqref{defi3.4-1}`): A $K[\partial]$-module homomorphism
+/-- Definition 4.4 (Eq. (12), `main.tex:496`): A $K[\partial]$-module homomorphism
 $N : A \to_{K[\partial]} A$ is a Nijenhuis operator on $A$ if
 $N(a)_\lambda N(b) = N(a \cdot^N_\lambda b)$ for all $a, b \in A$. -/
 def IsNijenhuisOperator (N : A →ₗ[K[X]] A) : Prop :=
@@ -720,7 +721,7 @@ theorem isTrivialLinearDeformation_iff_nijenhuis {ω : LeftSymmTwoCochain K A A}
     refine ⟨N, fun _ _ ↦ rfl, fun a b ↦ ?_, by simp [nijenhuisBilin]⟩
     simp only [LeftSymmTwoCochain.zero_apply, zero_add, hN a b, sub_self]
 
-/-- **Theorem 4.5** (`\label{thm3.5}`, part 1): If $N$ is a Nijenhuis operator on $A$, then
+/-- **Theorem 4.5** (`main.tex:503-507`, part 1): If $N$ is a Nijenhuis operator on $A$, then
 $\omega = \delta N$ ($\omega_\lambda(a, b) = a \cdot^N_\lambda b$) generates a linear deformation
 of $A$. -/
 theorem isLinearDeformation_of_nijenhuis (N : A →ₗ[K[X]] A) (hN : IsNijenhuisOperator N) :
@@ -828,7 +829,7 @@ theorem isLinearDeformation_of_nijenhuis (N : A →ₗ[K[X]] A) (hN : IsNijenhui
     abel
   simp only [hid, hS, map_zero, add_zero, sub_self]
 
-/-- **Theorem 4.5** (`\label{thm3.5}`, part 2): The linear deformation generated by a Nijenhuis
+/-- **Theorem 4.5** (`main.tex:503-507`, part 2): The linear deformation generated by a Nijenhuis
 operator $N$ on $A$ is trivial. -/
 theorem isTrivialLinearDeformation_of_nijenhuis (N : A →ₗ[K[X]] A) (hN : IsNijenhuisOperator N) :
     IsTrivialLinearDeformation (isLinearDeformation_of_nijenhuis N hN) :=
@@ -868,7 +869,8 @@ variable {K R : Type*} [CommRing K] [AddCommGroup R] [Module K R]
 
 /-- The deformed $\lambda$-bracket $[a_\lambda b]_N = [N(a)_\lambda b] + [a_\lambda N(b)] -
 N([a_\lambda b])$ associated to $N : R \to_{K[\partial]} R$ on a Lie conformal algebra $R$
-(Definition 4.7, equation `\eqref{defi3.7-2}`). -/
+(Definition 4.7, Eq. (15), `main.tex:542`). -/
+@[expose]
 def lieNijenhuisBilin (N : R →ₗ[K[X]] R) : LieTwoCochain K R R where
   toBilin :=
     { toFun := fun a ↦
@@ -904,7 +906,7 @@ theorem lieNijenhuisBilin_apply (N : R →ₗ[K[X]] R) (a b : R) :
       LieConformalAlgebra.bracket (N a) b + LieConformalAlgebra.bracket a (N b) -
         PolynomialModule.map K (N.restrictScalars K) (LieConformalAlgebra.bracket a b) := rfl
 
-/-- Definition 4.7 (`\eqref{defi3.7-1}`): A $K[\partial]$-module homomorphism
+/-- Definition 4.7 (Eq. (14), `main.tex:540`): A $K[\partial]$-module homomorphism
 $N : R \to_{K[\partial]} R$ is a Nijenhuis operator on a Lie conformal algebra $R$ if
 $[N(a)_\lambda N(b)] = N([a_\lambda b]_N)$ for all $a, b \in R$. -/
 def IsLieNijenhuisOperator (N : R →ₗ[K[X]] R) : Prop :=
@@ -1131,6 +1133,7 @@ theorem IsLinearDeformation.toSubAdjacentLie {ω : LeftSymmTwoCochain K A A}
 
 /-- Transport a $K[\partial]$-linear endomorphism $N : A \to_{K[\partial]} A$ to the
 sub-adjacent Lie conformal algebra $g(A)$. -/
+@[expose]
 def subAdjacentLieEnd (N : A →ₗ[K[X]] A) : SubAdjacentLie A →ₗ[K[X]] SubAdjacentLie A :=
   (SubAdjacentLie.equiv K A).symm.toLinearMap.comp
     (N.comp (SubAdjacentLie.equiv K A).toLinearMap)

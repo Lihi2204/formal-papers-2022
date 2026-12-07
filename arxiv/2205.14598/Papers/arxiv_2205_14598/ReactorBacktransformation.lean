@@ -11,6 +11,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2205_14598.Defs
 public import Papers.arxiv_2205_14598.ReactorDefs
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -25,12 +26,13 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Reactor-Separator Flat Backtransformation, Double-Arrhenius Analysis, and Second-Order DRC
 
-Formalization of the flat process reformulation (`supplement.tex` §3.3, `(S16)`–`(S26)`), Equation
-`(11)` double-Arrhenius analysis (`ms.tex` §4.3: same-sign uniqueness, opposite-sign two-root
+Formalization of the flat process reformulation (`supplement.tex` §3.3, `(S14)`–`(S25)`), Equation
+`(14)` double-Arrhenius analysis (`ms.tex` §4.3: same-sign uniqueness, opposite-sign two-root
 counterexample on `[410, 460]`, and derivative-dominance repair verified on `caseStudySimProcess`),
 6-state ODE trajectory reconstruction, Table 1 structural dependencies, rate-limit maps
-`(S27)`–`(S28)`, and second-order affine/PWA dynamic ramping constraints `(12)` with ramp duration
-bounds (`ms.tex` §4.3–4.4) for Baader et al. (`arXiv:2205.14598v1`), under standard Lean axioms.
+`(S26)`–`(S27)`, and second-order affine/PWA dynamic ramping constraints `(15)`–`(17)` with ramp
+duration bounds (`ms.tex` §4.3–4.4) for Baader et al. (`arXiv:2205.14598v3`), under standard Lean
+axioms.
 
 ## Main declarations
 
@@ -38,20 +40,20 @@ bounds (`ms.tex` §4.3–4.4) for Baader et al. (`arXiv:2205.14598v1`), under st
   `reactorFB`, `reactorCB1`, `reactorQ2`, `reactorFp`, `reactorPsi`, `reactorQ1`,
   `reactorNuFromQ1`, `reactor_operatingStrategy_solves_ode`,
   `caseStudy_operatingStrategy_nonconstant_solves_ode`, `reactor_table1_structural_dependencies`.
-- **Equation `(11)` analysis**: `doubleArrhenius`, `reactorPsi_eq_doubleArrhenius`,
+- **Equation `(14)` analysis**: `doubleArrhenius`, `reactorPsi_eq_doubleArrhenius`,
   `doubleArrhenius_unique_of_same_sign`, `doubleArrhenius_two_roots_counterexample`,
   `doubleArrhenius_unique_on_Icc_of_deriv_pos`, `doubleArrhenius_unique_on_Icc_of_deriv_neg`,
   `caseStudy_reactorPsi_deriv_neg_on_tableS4`, `caseStudy_reactorPsi_unique_on_tableS4`.
-- **Rate limits `(S27)`–`(S28)`, DRC `(12)`, and ramp bounds**: `reactorThetaT1`,
+- **Rate limits `(S26)`–`(S27)`, DRC `(15)`–`(17)`, and ramp bounds**: `reactorThetaT1`,
   `reactorTempFromQ2`, `reactorThetaQ2`, `IsSecondOrderAffinePWADRC`,
   `isSecondOrderAffinePWADRC_iff_isDynamicRamping`, `rampUp_duration_ge_of_deriv_le`,
   `rampDown_duration_ge_of_le_deriv`.
 
 ## Source correspondence
 
-- `ms.tex`: Eq. `(11)` (`ll. 604–609`), Table 1 (`ll. 617–639`),
-  Eq. `(12)` (`ll. 670–677`), and §4.4 (`ll. 680–717`).
-- `supplement.tex`: Eqs. `(S16)`–`(S30)` (`ll. 366–515`).
+- `ms.tex`: Eq. `(14)` (`ll. 604–609`), Table 1 (`ll. 617–639`),
+  Eqs. `(15)`–`(17)` (`ll. 670–677`), and §4.4 (`ll. 680–717`).
+- `supplement.tex`: Eqs. `(S14)`–`(S30)` (`ll. 366–515`).
 -/
 
 public section
@@ -61,15 +63,15 @@ namespace Papers.arxiv_2205_14598
 open Filter Set
 open scoped Topology ContDiff
 
-/-! ### Explicit algebraic backtransformation maps (`supplement.tex` §3.3, `(S16)`–`(S26)`) -/
+/-! ### Explicit algebraic backtransformation maps (`supplement.tex` §3.3, `(S14)`–`(S25)`) -/
 
-/-- Linear operating strategy `c_{A1}(ρ) = a₀ + a₁ ρ` (`(S15)`, `(S19)`). -/
+/-- Linear operating strategy `c_{A1}(ρ) = a₀ + a₁ ρ` (`(S13)`, `(S17)`). -/
 def reactorCA1 (a0 a1 ρ : ℝ) : ℝ := a0 + a1 * ρ
 theorem reactorCA1_def (a0 a1 ρ : ℝ) : reactorCA1 a0 a1 ρ = a0 + a1 * ρ := by rfl
 theorem hasDerivAt_reactorCA1 (a0 a1 ρ : ℝ) : HasDerivAt (reactorCA1 a0 a1) a1 ρ := by
   rw [show reactorCA1 a0 a1 = fun r ↦ a0 + a1 * r from rfl]
   exact (((hasDerivAt_id' ρ).const_mul a1).const_add a0).congr_deriv (by ring)
-/-- Operating strategy `π(ρ) = (cA2Nom, cB2Nom, T2Nom, a₀ + a₁ ρ)` (`(S16)`–`(S19)`). -/
+/-- Operating strategy `π(ρ) = (cA2Nom, cB2Nom, T2Nom, a₀ + a₁ ρ)` (`(S14)`–`(S17)`). -/
 def reactorOperatingStrategy (a0 a1 : ℝ) : Fin 4 → ℝ → ℝ :=
   ![fun _ ↦ cA2Nom, fun _ ↦ cB2Nom, fun _ ↦ T2Nom, reactorCA1 a0 a1]
 /-- `reactorOperatingStrategy` satisfies `IsNominalStrategy` with `l = 3` constant targets. -/
@@ -79,12 +81,12 @@ theorem isNominalStrategy_reactorOperatingStrategy (a0 a1 : ℝ) (d : ℕ) :
   · fin_cases k <;> first | rfl | simp at hk
   · fin_cases k <;>
       first | exact contDiff_const | exact contDiff_const.add (contDiff_const.mul contDiff_id)
-/-- Bottom stream `F_B(ρ)` solving `ẋ₃ = c'_{A2} = 0` (`(S20)`, `supplement.tex:388`). -/
+/-- Bottom stream `F_B(ρ)` solving `ẋ₃ = c'_{A2} = 0` (`(S18)`, `supplement.tex:388`). -/
 noncomputable def reactorFB (p : ReactorProcess) (a0 a1 ρ : ℝ) : ℝ :=
   ρ * ((vaporCAv p cA2Nom cB2Nom - cA2Nom) / (reactorCA1 a0 a1 ρ - cA2Nom) - 1)
 theorem reactorFB_def (p : ReactorProcess) (a0 a1 ρ : ℝ) : reactorFB p a0 a1 ρ =
     ρ * ((vaporCAv p cA2Nom cB2Nom - cA2Nom) / (reactorCA1 a0 a1 ρ - cA2Nom) - 1) := by rfl
-/-- Exact inversion of `ẋ₃ = 0` for `F_B` (`(S20)`). -/
+/-- Exact inversion of `ẋ₃ = 0` for `F_B` (`(S18)`). -/
 theorem reactorRHS_three_eq_zero_iff_FB {p : ReactorProcess} {a0 a1 ρ : ℝ} {x : Fin 6 → ℝ}
     {u : Fin 4 → ℝ} (hx0 : x 0 = reactorCA1 a0 a1 ρ) (hx3 : x 3 = cA2Nom) (hx4 : x 4 = cB2Nom)
     (hV₂ : p.V₂ ≠ 0) (hcA : reactorCA1 a0 a1 ρ ≠ cA2Nom) :
@@ -97,7 +99,7 @@ theorem reactorRHS_three_eq_zero_iff_FB {p : ReactorProcess} {a0 a1 ρ : ℝ} {x
 /-- VLE slope factor `(cB2Nom - c_{Bv}^{\mathrm{nom}}) / (cA2Nom - c_{Av}^{\mathrm{nom}})`. -/
 noncomputable def reactorCB1Factor (p : ReactorProcess) : ℝ :=
   (cB2Nom - vaporCBv p cA2Nom cB2Nom) / (cA2Nom - vaporCAv p cA2Nom cB2Nom)
-/-- Reactor concentration `c_{B1}(ρ)` solving `ẋ₄ = c'_{B2} = 0` (`(S22)`, `supplement.tex:404`). -/
+/-- Reactor concentration `c_{B1}(ρ)` solving `ẋ₄ = c'_{B2} = 0` (`(S20)`, `supplement.tex:404`). -/
 noncomputable def reactorCB1 (p : ReactorProcess) (a0 a1 ρ : ℝ) : ℝ :=
   (reactorCA1 a0 a1 ρ * cB2Nom - reactorCA1 a0 a1 ρ * vaporCBv p cA2Nom cB2Nom +
     cA2Nom * vaporCBv p cA2Nom cB2Nom - vaporCAv p cA2Nom cB2Nom * cB2Nom) /
@@ -106,7 +108,7 @@ theorem reactorCB1_def (p : ReactorProcess) (a0 a1 ρ : ℝ) : reactorCB1 p a0 a
     (reactorCA1 a0 a1 ρ * cB2Nom - reactorCA1 a0 a1 ρ * vaporCBv p cA2Nom cB2Nom +
       cA2Nom * vaporCBv p cA2Nom cB2Nom - vaporCAv p cA2Nom cB2Nom * cB2Nom) /
       (cA2Nom - vaporCAv p cA2Nom cB2Nom) := by rfl
-/-- Exact inversion of `ẋ₄ = 0` for `c_{B1}` (`(S21)`–`(S22)`). -/
+/-- Exact inversion of `ẋ₄ = 0` for `c_{B1}` (`(S19)`–`(S20)`). -/
 theorem reactorRHS_four_eq_zero_iff_CB1 {p : ReactorProcess} {a0 a1 ρ : ℝ} {x : Fin 6 → ℝ}
     {u : Fin 4 → ℝ} (hu0 : u 0 = reactorFB p a0 a1 ρ) (hx3 : x 3 = cA2Nom) (hx4 : x 4 = cB2Nom)
     (hV₂ : p.V₂ ≠ 0) (hρ : ρ ≠ 0) (hcA : reactorCA1 a0 a1 ρ ≠ cA2Nom)
@@ -129,12 +131,12 @@ theorem hasDerivAt_reactorCB1 (p : ReactorProcess) (a0 a1 ρ : ℝ) :
   rw [show reactorCB1 p a0 a1 = fun r ↦ m * r + b by
     ext r; dsimp [m, b]; rw [reactorCB1_def, reactorCA1_def]; ring]
   exact (((hasDerivAt_id' ρ).const_mul m).add_const b).congr_deriv (by ring)
-/-- Flash heating `Q₂(ρ, T₁)` solving `ẋ₅ = T'_2 = 0` (`(S23)`, `supplement.tex:410`). -/
+/-- Flash heating `Q₂(ρ, T₁)` solving `ẋ₅ = T'_2 = 0` (`(S21)`, `supplement.tex:410`). -/
 noncomputable def reactorQ2 (p : ReactorProcess) (a0 a1 ρ T1 : ℝ) : ℝ :=
   -p.ϱF * p.Cp * (ρ + reactorFB p a0 a1 ρ) * (T1 - T2Nom) + p.ΔHV * ρ
 theorem reactorQ2_def (p : ReactorProcess) (a0 a1 ρ T1 : ℝ) : reactorQ2 p a0 a1 ρ T1 =
     -p.ϱF * p.Cp * (ρ + reactorFB p a0 a1 ρ) * (T1 - T2Nom) + p.ΔHV * ρ := by rfl
-/-- Exact inversion of `ẋ₅ = 0` for `Q₂` (`(S23)`). -/
+/-- Exact inversion of `ẋ₅ = 0` for `Q₂` (`(S21)`). -/
 theorem reactorRHS_five_eq_zero_iff_Q2 {p : ReactorProcess} {a0 a1 ρ : ℝ} {x : Fin 6 → ℝ}
     {u : Fin 4 → ℝ} (hu0 : u 0 = reactorFB p a0 a1 ρ) (hx5 : x 5 = T2Nom)
     (hV₂ : p.V₂ ≠ 0) (hϱF : p.ϱF ≠ 0) (hCp : p.Cp ≠ 0) :
@@ -142,13 +144,13 @@ theorem reactorRHS_five_eq_zero_iff_Q2 {p : ReactorProcess} {a0 a1 ρ : ℝ} {x 
   rw [show reactorRHS p x u ρ 5 = (u 3 - reactorQ2 p a0 a1 ρ (x 2)) / (p.ϱF * p.Cp * p.V₂) by
     rw [reactorRHS_apply_five, hu0, hx5, reactorQ2_def]; field_simp [hϱF, hCp, hV₂]; ring,
     div_eq_zero_iff, or_iff_left (mul_ne_zero (mul_ne_zero hϱF hCp) hV₂), sub_eq_zero]
-/-- Constant denominator `(c_{B0} - cB2Nom) - γ_B (c_{A0} - cA2Nom)` of `(S25)`. -/
+/-- Constant denominator `(c_{B0} - cB2Nom) - γ_B (c_{A0} - cA2Nom)` of `(S23)`. -/
 noncomputable def reactorFpDenom (p : ReactorProcess) : ℝ :=
   (p.cB0 - cB2Nom) - reactorCB1Factor p * (p.cA0 - cA2Nom)
 theorem caseStudySimProcess_fpDenom_ne_zero : reactorFpDenom caseStudySimProcess ≠ 0 := by
   norm_num [reactorFpDenom, reactorCB1Factor, vaporCAv_def, vaporCBv_def,
     flashDenom_def, caseStudySimProcess_def, cA2Nom_def, cB2Nom_def]
-/-- Purge stream `F_p(ρ, T₁) = Ψ_{F_p}(ρ, T₁)` solving `ẋ₁ - γ_B ẋ₀ = 0` (`(S25)`). -/
+/-- Purge stream `F_p(ρ, T₁) = Ψ_{F_p}(ρ, T₁)` solving `ẋ₁ - γ_B ẋ₀ = 0` (`(S23)`). -/
 noncomputable def reactorFp (p : ReactorProcess) (a0 a1 ρ T1 : ℝ) : ℝ :=
   (-(ρ * ((p.cB0 - reactorCB1 p a0 a1 ρ) - reactorCB1Factor p * (p.cA0 - reactorCA1 a0 a1 ρ)) +
       reactorFB p a0 a1 ρ * ((cB2Nom - reactorCB1 p a0 a1 ρ) -
@@ -161,7 +163,7 @@ theorem reactorFp_def (p : ReactorProcess) (a0 a1 ρ T1 : ℝ) : reactorFp p a0 
           reactorCB1Factor p * (cA2Nom - reactorCA1 a0 a1 ρ)) +
         p.V₁ * ((1 + reactorCB1Factor p) * reactionRate₁ p (reactorCA1 a0 a1 ρ) T1 -
           reactionRate₂ p (reactorCB1 p a0 a1 ρ) T1))) / reactorFpDenom p := by rfl
-/-- Exact inversion of `ẋ₁ - γ_B ẋ₀ = 0` (`c_{B2}^{(2)} = 0` compatibility) for `F_p` (`(S25)`). -/
+/-- Exact inversion of `ẋ₁ - γ_B ẋ₀ = 0` (`c_{B2}^{(2)} = 0` compatibility) for `F_p` (`(S23)`). -/
 theorem reactor_cB1_compat_iff_Fp {p : ReactorProcess} {a0 a1 ρ : ℝ} {x : Fin 6 → ℝ}
     {u : Fin 4 → ℝ} (hx0 : x 0 = reactorCA1 a0 a1 ρ) (hx1 : x 1 = reactorCB1 p a0 a1 ρ)
     (hx3 : x 3 = cA2Nom) (hx4 : x 4 = cB2Nom) (hu0 : u 0 = reactorFB p a0 a1 ρ)
@@ -174,7 +176,7 @@ theorem reactor_cB1_compat_iff_Fp {p : ReactorProcess} {a0 a1 ρ : ℝ} {x : Fin
     have hd : reactorFpDenom p = (p.cB0 - cB2Nom) - reactorCB1Factor p * (p.cA0 - cA2Nom) := rfl
     field_simp [hV₁, hFpDen]; rw [hd]; ring
   rw [hfac, mul_eq_zero, or_iff_left (div_ne_zero hFpDen hV₁), sub_eq_zero]
-/-- Implicit temperature residual `Ψ(ρ, ρ', T₁)` (`(S24)`–`(S25)`, `supplement.tex:417, 435`). -/
+/-- Implicit temperature residual `Ψ(ρ, ρ', T₁)` (`(S22)`, `(S24)`, `supplement.tex:417, 435`). -/
 noncomputable def reactorPsi (p : ReactorProcess) (a0 a1 ρ dρ T1 : ℝ) : ℝ :=
   (ρ + reactorFp p a0 a1 ρ T1) / p.V₁ * (p.cA0 - reactorCA1 a0 a1 ρ) +
     (reactorFB p a0 a1 ρ - reactorFp p a0 a1 ρ T1) / p.V₁ * (cA2Nom - reactorCA1 a0 a1 ρ) -
@@ -183,33 +185,33 @@ theorem reactorPsi_def (p : ReactorProcess) (a0 a1 ρ dρ T1 : ℝ) : reactorPsi
     (ρ + reactorFp p a0 a1 ρ T1) / p.V₁ * (p.cA0 - reactorCA1 a0 a1 ρ) +
       (reactorFB p a0 a1 ρ - reactorFp p a0 a1 ρ T1) / p.V₁ * (cA2Nom - reactorCA1 a0 a1 ρ) -
       reactionRate₁ p (reactorCA1 a0 a1 ρ) T1 - a1 * dρ := by rfl
-/-- Along the substituted state/input expressions, `Ψ(ρ, dρ, T₁) = 0 ↔ ẋ₀ = a₁ dρ` (`(S24)`). -/
+/-- Along the substituted state/input expressions, `Ψ(ρ, dρ, T₁) = 0 ↔ ẋ₀ = a₁ dρ` (`(S22)`). -/
 theorem reactorPsi_eq_zero_iff_rhs_zero {p : ReactorProcess} {a0 a1 ρ dρ : ℝ} {x : Fin 6 → ℝ}
     {u : Fin 4 → ℝ} (hx0 : x 0 = reactorCA1 a0 a1 ρ) (hx3 : x 3 = cA2Nom)
     (hu0 : u 0 = reactorFB p a0 a1 ρ) (hu1 : u 1 = reactorFp p a0 a1 ρ (x 2)) :
     reactorPsi p a0 a1 ρ dρ (x 2) = 0 ↔ reactorRHS p x u ρ 0 = a1 * dρ := by
   rw [reactorPsi_def, reactorRHS_apply_zero, hx0, hx3, hu0, hu1, sub_eq_zero]
-/-! ### Double-Arrhenius decomposition `(11)` and total differential `(S26)` for `Q₁` and `ν` -/
-/-- Double-Arrhenius function `b₀ + b₁ exp(-E₁ / (R T)) + b₂ exp(-E₂ / (R T))` (Eq. `(11)`). -/
+/-! ### Double-Arrhenius decomposition `(14)` and total differential `(S25)` for `Q₁` and `ν` -/
+/-- Double-Arrhenius function `b₀ + b₁ exp(-E₁ / (R T)) + b₂ exp(-E₂ / (R T))` (Eq. `(14)`). -/
 noncomputable def doubleArrhenius (b0 b1 b2 E1 E2 R T : ℝ) : ℝ :=
   b0 + b1 * Real.exp (-E1 / (R * T)) + b2 * Real.exp (-E2 / (R * T))
 theorem doubleArrhenius_def (b0 b1 b2 E1 E2 R T : ℝ) : doubleArrhenius b0 b1 b2 E1 E2 R T =
     b0 + b1 * Real.exp (-E1 / (R * T)) + b2 * Real.exp (-E2 / (R * T)) := by rfl
-/-- Constant term `b₀(ρ, ρ')` of `reactorPsi` in Equation `(11)`. -/
+/-- Constant term `b₀(ρ, ρ')` of `reactorPsi` in Equation `(14)`. -/
 noncomputable def reactorPsiB0 (p : ReactorProcess) (a0 a1 ρ dρ : ℝ) : ℝ :=
   (ρ * (p.cA0 - reactorCA1 a0 a1 ρ) + reactorFB p a0 a1 ρ * (cA2Nom - reactorCA1 a0 a1 ρ) -
     (ρ * ((p.cB0 - reactorCB1 p a0 a1 ρ) - reactorCB1Factor p * (p.cA0 - reactorCA1 a0 a1 ρ)) +
       reactorFB p a0 a1 ρ * ((cB2Nom - reactorCB1 p a0 a1 ρ) -
         reactorCB1Factor p * (cA2Nom - reactorCA1 a0 a1 ρ))) /
       reactorFpDenom p * (p.cA0 - cA2Nom)) / p.V₁ - a1 * dρ
-/-- First Arrhenius coefficient `b₁(ρ)` of `reactorPsi` in Equation `(11)`. -/
+/-- First Arrhenius coefficient `b₁(ρ)` of `reactorPsi` in Equation `(14)`. -/
 noncomputable def reactorPsiB1 (p : ReactorProcess) (a0 a1 ρ : ℝ) : ℝ :=
   (-((1 + reactorCB1Factor p) * (p.cA0 - cA2Nom) / reactorFpDenom p) - 1) *
     p.k₁ * reactorCA1 a0 a1 ρ
-/-- Second Arrhenius coefficient `b₂(ρ)` of `reactorPsi` in Equation `(11)`. -/
+/-- Second Arrhenius coefficient `b₂(ρ)` of `reactorPsi` in Equation `(14)`. -/
 noncomputable def reactorPsiB2 (p : ReactorProcess) (a0 a1 ρ : ℝ) : ℝ :=
   ((p.cA0 - cA2Nom) / reactorFpDenom p) * p.k₂ * reactorCB1 p a0 a1 ρ
-/-- **Exact double-Arrhenius decomposition of `reactorPsi` (`ms.tex:605`, Equation `(11)`).** -/
+/-- **Exact double-Arrhenius decomposition of `reactorPsi` (`ms.tex:605`, Equation `(14)`).** -/
 theorem reactorPsi_eq_doubleArrhenius (p : ReactorProcess) (a0 a1 ρ dρ T1 : ℝ) (hV₁ : p.V₁ ≠ 0) :
     reactorPsi p a0 a1 ρ dρ T1 =
       doubleArrhenius (reactorPsiB0 p a0 a1 ρ dρ) (reactorPsiB1 p a0 a1 ρ)
@@ -246,39 +248,39 @@ noncomputable def reactorPsiDerivRho (p : ReactorProcess) (a1 T1 : ℝ) : ℝ :=
       p.k₁ * a1 * Real.exp (-p.E₁ / (p.R * T1)) +
     ((p.cA0 - cA2Nom) / reactorFpDenom p) *
       p.k₂ * (a1 * reactorCB1Factor p) * Real.exp (-p.E₂ / (p.R * T1))
-/-- Unheated reactor temperature drift in `(S10)` and `(S26)` (`supplement.tex:441–443`). -/
+/-- Unheated reactor temperature drift in `(S9)` and `(S25)` (`supplement.tex:441–443`). -/
 noncomputable def reactorThermalDrift (p : ReactorProcess) (a0 a1 ρ T1 : ℝ) : ℝ :=
   (ρ + reactorFp p a0 a1 ρ T1) / p.V₁ * (p.T₀ - T1) +
     (reactorFB p a0 a1 ρ - reactorFp p a0 a1 ρ T1) / p.V₁ * (T2Nom - T1) -
     p.ΔH₁ / p.Cp * reactionRate₁ p (reactorCA1 a0 a1 ρ) T1 -
     p.ΔH₂ / p.Cp * reactionRate₂ p (reactorCB1 p a0 a1 ρ) T1
-/-- Term `Ψ₀(ρ, ρ', T₁)` in total differential Equation `(S26)` (`supplement.tex:445–449`). -/
+/-- Term `Ψ₀(ρ, ρ', T₁)` in total differential Equation `(S25)` (`supplement.tex:445–449`). -/
 noncomputable def reactorPsi0 (p : ReactorProcess) (a0 a1 ρ dρ T1 : ℝ) : ℝ :=
   reactorPsiDerivRho p a1 T1 * dρ +
     reactorPsiDerivT1 p a0 a1 ρ T1 * reactorThermalDrift p a0 a1 ρ T1
-/-- Coefficient `Ψ_ν = ∂Ψ/∂ρ' = -a₁` of `ν` in Equation `(S26)` (`supplement.tex:447`). -/
+/-- Coefficient `Ψ_ν = ∂Ψ/∂ρ' = -a₁` of `ν` in Equation `(S25)` (`supplement.tex:447`). -/
 def reactorPsiNu (a1 : ℝ) : ℝ := -a1
 theorem hasDerivAt_reactorPsi_dρ (p : ReactorProcess) (a0 a1 ρ dρ T1 : ℝ) :
     HasDerivAt (fun w ↦ reactorPsi p a0 a1 ρ w T1) (reactorPsiNu a1) dρ := by
   rw [show (fun w ↦ reactorPsi p a0 a1 ρ w T1) =
     fun w ↦ reactorPsi p a0 a1 ρ 0 T1 - a1 * w by ext w; rw [reactorPsi_def, reactorPsi_def]; ring]
   exact (((hasDerivAt_id' dρ).const_mul a1).const_sub _).congr_deriv (by rw [reactorPsiNu]; ring)
-/-- Coefficient `Ψ_{Q₁} = (∂Ψ/∂T₁) / (ϱ_F C_p V₁)` of `Q₁` in `(S26)` (`supplement.tex:447`). -/
+/-- Coefficient `Ψ_{Q₁} = (∂Ψ/∂T₁) / (ϱ_F C_p V₁)` of `Q₁` in `(S25)` (`supplement.tex:447`). -/
 noncomputable def reactorPsiQ1 (p : ReactorProcess) (a0 a1 ρ T1 : ℝ) : ℝ :=
   reactorPsiDerivT1 p a0 a1 ρ T1 / (p.ϱF * p.Cp * p.V₁)
 
-/-- Reactor heating `Q₁(ρ, ρ', T₁, ν)` solving Equation `(S26)` (`supplement.tex:445, 451`). -/
+/-- Reactor heating `Q₁(ρ, ρ', T₁, ν)` solving Equation `(S25)` (`supplement.tex:445, 451`). -/
 noncomputable def reactorQ1 (p : ReactorProcess) (a0 a1 ρ dρ T1 ν : ℝ) : ℝ :=
   (-(reactorPsi0 p a0 a1 ρ dρ T1 + reactorPsiNu a1 * ν)) / reactorPsiQ1 p a0 a1 ρ T1
 theorem reactorQ1_def (p : ReactorProcess) (a0 a1 ρ dρ T1 ν : ℝ) : reactorQ1 p a0 a1 ρ dρ T1 ν =
     (-(reactorPsi0 p a0 a1 ρ dρ T1 + reactorPsiNu a1 * ν)) / reactorPsiQ1 p a0 a1 ρ T1 := by rfl
-/-- Inverse ramping map `ν(ρ, ρ', T₁, Q₁)` solving Equation `(S26)` (`supplement.tex:452`). -/
+/-- Inverse ramping map `ν(ρ, ρ', T₁, Q₁)` solving Equation `(S25)` (`supplement.tex:452`). -/
 noncomputable def reactorNuFromQ1 (p : ReactorProcess) (a0 a1 ρ dρ T1 Q1 : ℝ) : ℝ :=
   (-(reactorPsi0 p a0 a1 ρ dρ T1 + reactorPsiQ1 p a0 a1 ρ T1 * Q1)) / reactorPsiNu a1
 theorem reactorNuFromQ1_def (p : ReactorProcess) (a0 a1 ρ dρ T1 Q1 : ℝ) :
     reactorNuFromQ1 p a0 a1 ρ dρ T1 Q1 =
       (-(reactorPsi0 p a0 a1 ρ dρ T1 + reactorPsiQ1 p a0 a1 ρ T1 * Q1)) / reactorPsiNu a1 := by rfl
-/-- Linear inversion of Equation `(S26)` for `Q₁` (`supplement.tex:451`). -/
+/-- Linear inversion of Equation `(S25)` for `Q₁` (`supplement.tex:451`). -/
 theorem reactor_S26_eq_zero_iff_Q1 {p : ReactorProcess} {a0 a1 ρ dρ T1 ν Q1 : ℝ}
     (hPsiQ1 : reactorPsiQ1 p a0 a1 ρ T1 ≠ 0) :
     reactorPsi0 p a0 a1 ρ dρ T1 + reactorPsiNu a1 * ν +
@@ -287,7 +289,7 @@ theorem reactor_S26_eq_zero_iff_Q1 {p : ReactorProcess} {a0 a1 ρ dρ T1 ν Q1 :
     (Q1 - reactorQ1 p a0 a1 ρ dρ T1 ν) * reactorPsiQ1 p a0 a1 ρ T1 by
       rw [reactorQ1_def]; field_simp [hPsiQ1]; ring,
     mul_eq_zero, or_iff_left hPsiQ1, sub_eq_zero]
-/-- Linear inversion of Equation `(S26)` for `ν` (`supplement.tex:452`). -/
+/-- Linear inversion of Equation `(S25)` for `ν` (`supplement.tex:452`). -/
 theorem reactor_S26_eq_zero_iff_nu {p : ReactorProcess} {a0 a1 ρ dρ T1 ν Q1 : ℝ} (ha1 : a1 ≠ 0) :
     reactorPsi0 p a0 a1 ρ dρ T1 + reactorPsiNu a1 * ν +
         reactorPsiQ1 p a0 a1 ρ T1 * Q1 = 0 ↔ ν = reactorNuFromQ1 p a0 a1 ρ dρ T1 Q1 := by
@@ -444,7 +446,7 @@ theorem reactor_table1_structural_dependencies (p : ReactorProcess) (a0 a1 : ℝ
     fun _ _ _ ↦ by
       simp only [reactorInputBacktrans, Matrix.cons_val, reactorQ1_def, reactorPsiNu]; ring⟩
 
-/-! ### Equation `(11)` uniqueness, opposite-sign counterexample, and `[410, 460]` repair -/
+/-! ### Equation `(14)` uniqueness, opposite-sign counterexample, and `[410, 460]` repair -/
 private lemma strictMonoOn_exp_neg_div {E R : ℝ} (hE : 0 < E) (hR : 0 < R) :
     StrictMonoOn (fun T ↦ Real.exp (-E / (R * T))) (Set.Ioi 0) := fun _ hT₁ _ _ hlt ↦ by
   rw [Set.mem_Ioi] at hT₁; rw [Real.exp_lt_exp, neg_div, neg_div, neg_lt_neg_iff]
@@ -679,8 +681,8 @@ theorem caseStudy_operatingStrategy_nonconstant_solves_ode :
           (by linarith [(hIcc t ht).2, show cA2Nom = 0.4539 from cA2Nom_def]),
           (hdρ t).deriv, sub_self, mul_zero])
       (fun t ht ↦ ((caseStudy_reactorPsi_deriv_neg_on_tableS4 (hIcc t ht)).2.2 T₀ hT₀).2.ne)⟩
-/-! ### Rate limits `(S27)`–`(S28)`, second-order DRC `(12)`, and ramp duration bounds -/
-/-- Analytical `ρ'` rate-limit map `θ_{T₁}(ρ, T₁)` solving `Ψ(ρ, ρ', T₁) = 0` (`(S27)`). -/
+/-! ### Rate limits `(S26)`–`(S27)`, second-order DRC `(15)`–`(17)`, and ramp duration bounds -/
+/-- Analytical `ρ'` rate-limit map `θ_{T₁}(ρ, T₁)` solving `Ψ(ρ, ρ', T₁) = 0` (`(S26)`). -/
 noncomputable def reactorThetaT1 (p : ReactorProcess) (a0 a1 ρ T1 : ℝ) : ℝ :=
   reactorPsi p a0 a1 ρ 0 T1 / a1
 theorem reactorThetaT1_def (p : ReactorProcess) (a0 a1 ρ T1 : ℝ) :
@@ -690,7 +692,7 @@ theorem reactorPsi_eq_zero_iff_thetaT1 {p : ReactorProcess} {a0 a1 ρ dρ T1 : �
   rw [show reactorPsi p a0 a1 ρ dρ T1 = (reactorThetaT1 p a0 a1 ρ T1 - dρ) * a1 by
     rw [reactorThetaT1_def, reactorPsi_def, reactorPsi_def]; field_simp [ha1]; ring,
     mul_eq_zero, or_iff_left ha1, sub_eq_zero, eq_comm]
-/-- Linear inversion `T₁(Q₂, ρ)` of Equation `(S23)` (`supplement.tex:473`). -/
+/-- Linear inversion `T₁(Q₂, ρ)` of Equation `(S21)` (`supplement.tex:473`). -/
 noncomputable def reactorTempFromQ2 (p : ReactorProcess) (a0 a1 ρ Q2 : ℝ) : ℝ :=
   T2Nom + (p.ΔHV * ρ - Q2) / (p.ϱF * p.Cp * (ρ + reactorFB p a0 a1 ρ))
 theorem reactorTempFromQ2_def (p : ReactorProcess) (a0 a1 ρ Q2 : ℝ) :
@@ -704,7 +706,7 @@ theorem reactorQ2_eq_iff_tempFromQ2 {p : ReactorProcess} {a0 a1 ρ T1 Q2 : ℝ}
     (reactorTempFromQ2 p a0 a1 ρ Q2 - T1) * (p.ϱF * p.Cp * (ρ + reactorFB p a0 a1 ρ)) by
       rw [reactorQ2_def, reactorTempFromQ2_def]; field_simp [hden]; ring,
     mul_eq_zero, or_iff_left hden, sub_eq_zero, eq_comm]
-/-- Composite `Q₂`-induced rate limit `θ_{Q₂}(ρ, Q₂) = θ_{T₁}(ρ, T₁(Q₂, ρ))` (`(S28)`). -/
+/-- Composite `Q₂`-induced rate limit `θ_{Q₂}(ρ, Q₂) = θ_{T₁}(ρ, T₁(Q₂, ρ))` (`(S27)`). -/
 noncomputable def reactorThetaQ2 (p : ReactorProcess) (a0 a1 ρ Q2 : ℝ) : ℝ :=
   reactorThetaT1 p a0 a1 ρ (reactorTempFromQ2 p a0 a1 ρ Q2)
 theorem reactorThetaQ2_def (p : ReactorProcess) (a0 a1 ρ Q2 : ℝ) : reactorThetaQ2 p a0 a1 ρ Q2 =
@@ -716,7 +718,7 @@ theorem reactorPsi_and_Q2_iff_thetaQ2 {p : ReactorProcess} {a0 a1 ρ dρ T1 Q2 :
   rw [reactorPsi_eq_zero_iff_thetaT1 ha1, reactorQ2_eq_iff_tempFromQ2 hϱF hCp hFlow,
     reactorThetaQ2_def]
   exact ⟨fun ⟨hd, hT⟩ ↦ ⟨hT, hT ▸ hd⟩, fun ⟨hT, hd⟩ ↦ ⟨hT.symm ▸ hd, hT⟩⟩
-/-- **Second-order affine/PWA dynamic ramping constraints `(12)` (`ms.tex:670–677`).** -/
+/-- **Second-order affine/PWA dynamic ramping constraints `(15)`–`(17)` (`ms.tex:670–677`).** -/
 def IsSecondOrderAffinePWADRC (a0Min a1Min a0Max a1Max : ℝ)
     (νPWAMin νPWAMax : ℝ → ℝ → ℝ) (ρ ν : ℝ → ℝ) (T : Set ℝ) : Prop :=
   ∀ t ∈ T, (DifferentiableAt ℝ ρ t ∧ DifferentiableAt ℝ (deriv ρ) t) ∧
@@ -730,15 +732,15 @@ def IsSecondOrderAffinePWADRC (a0Min a1Min a0Max a1Max : ℝ)
         iteratedDeriv 2 ρ t = ν t ∧
         deriv ρ t ∈ Set.Icc (a0Min + a1Min * ρ t) (a0Max + a1Max * ρ t) ∧
         ν t ∈ Set.Icc (νPWAMin (ρ t) (deriv ρ t)) (νPWAMax (ρ t) (deriv ρ t)) := Iff.rfl
-/-- Lower bound family `rampMin` of order `δ = 2` corresponding to Equation `(12)`. -/
+/-- Lower bound family `rampMin` of order `δ = 2` corresponding to Equations `(15)`–`(17)`. -/
 def secondOrderRampMin (a0Min a1Min : ℝ) (νPWAMin : ℝ → ℝ → ℝ) :
     (k : Fin 2) → (Fin (k.1 + 1) → ℝ) → ℝ
   | ⟨0, _⟩, z => a0Min + a1Min * z 0 | ⟨1, _⟩, z => νPWAMin (z 0) (z 1)
-/-- Upper bound family `rampMax` of order `δ = 2` corresponding to Equation `(12)`. -/
+/-- Upper bound family `rampMax` of order `δ = 2` corresponding to Equations `(15)`–`(17)`. -/
 def secondOrderRampMax (a0Max a1Max : ℝ) (νPWAMax : ℝ → ℝ → ℝ) :
     (k : Fin 2) → (Fin (k.1 + 1) → ℝ) → ℝ
   | ⟨0, _⟩, z => a0Max + a1Max * z 0 | ⟨1, _⟩, z => νPWAMax (z 0) (z 1)
-/-- Equivalence between Equation `(12)` and `IsDynamicRamping 2` (`(DRCa)`–`(DRCd)`). -/
+/-- Equivalence between Equations `(15)`–`(17)` and `IsDynamicRamping 2` (`(DRCa)`–`(DRCd)`). -/
 theorem isSecondOrderAffinePWADRC_iff_isDynamicRamping {a0Min a1Min a0Max a1Max : ℝ}
     {νPWAMin νPWAMax : ℝ → ℝ → ℝ} {ρ ν : ℝ → ℝ} {T : Set ℝ} :
     IsSecondOrderAffinePWADRC a0Min a1Min a0Max a1Max νPWAMin νPWAMax ρ ν T ↔

@@ -1,8 +1,10 @@
-# Formalization of *Effective numerical computation of $p(x)-$Laplace equations in 2D* (`arXiv:2204.08054v1`)
+# Formalization of *Effective numerical computation of $p(x)-$Laplace equations in 2D* (`arXiv:2204.08054v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All items below apply to `aragon-bonder-rubio.tex` (`arXiv:2204.08054v1`, dated `2022-04-17`). Each entry has a compiling Lean 4 counterexample on canonical carriers satisfying the paper's standing assumptions together with the amended statement proved under standard Lean axioms.
+All items below apply to `aragon-bonder-rubio.tex` (`arXiv:2204.08054v2`, dated `2022-04-17`). Each entry has a compiling Lean 4 counterexample on canonical carriers satisfying the paper's standing assumptions together with the amended statement proved under standard Lean axioms.
 
 ### 1. Exponent in the Vector Algebraic Recovery Formula (Section 2, line 167)
 
@@ -47,14 +49,14 @@ All items below apply to `aragon-bonder-rubio.tex` (`arXiv:2204.08054v1`, dated 
 - **Title**: *Effective numerical computation of $p(x)-$Laplace equations in 2D*
 - **Author(s)**: Adriana Aragon, Julian Fernandez Bonder, Diana Rubio
 - **Copyright**: Copyright © 2022 Adriana Aragon, Julian Fernandez Bonder, Diana Rubio (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.08054 (`arXiv:2204.08054v1`, source `aragon-bonder-rubio.tex`, 2022-04-17); arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2204.08054 (`arXiv:2204.08054v2`, source `aragon-bonder-rubio.tex`, 2022-04-17); arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a formalization of the mathematical definitions, variational theory, convergence proofs, finite element discretization, and analytical PDE benchmarks from `arXiv:2204.08054v1` (`aragon-bonder-rubio.tex`), formalized in **Lean 4** (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using `Mathlib`, `TauCeti`, and `PaperLib` variable-exponent Sobolev, $p$-Laplace, and planar $P_1$ finite element infrastructure.
+This directory contains a formalization of the mathematical definitions, variational theory, convergence proofs, finite element discretization, and analytical PDE benchmarks from `arXiv:2204.08054v2` (`aragon-bonder-rubio.tex`), formalized in **Lean 4** (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using `Mathlib`, `TauCeti`, and `PaperLib` variable-exponent Sobolev, $p$-Laplace, and planar $P_1$ finite element infrastructure.
 
 ### Formalization Scope
 

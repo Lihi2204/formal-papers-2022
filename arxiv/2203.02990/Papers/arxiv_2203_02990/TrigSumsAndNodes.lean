@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Honghua Dai, Zipu Yan, Xuechuan Wang,
    Xiaokui Yue, Satya N. Atluri, "Collocation-based harmonic balance framework for highly
-   accurate periodic solution of nonlinear dynamical system", arXiv:2203.02990v1,
+   accurate periodic solution of nonlinear dynamical system", arXiv:2203.02990v2,
    https://arxiv.org/abs/2203.02990v1. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -80,7 +80,7 @@ one-based indexing equivalence for $2\pi$-periodic functions.
 
 ## Source correspondence
 
-* Source: `arXiv:2203.02990v1`, Section 2.2 (Eq. (6)), Section 2.4 (Theorem 2, Table 1, and
+* Source: `arXiv:2203.02990v2`, Section 2.2 (Eq. (6)), Section 2.4 (Theorem 2, Table 1, and
   items 1–6 for the entries of the aliasing matrix $\mathbf{E}_{\mathrm{A}}$).
 -/
 

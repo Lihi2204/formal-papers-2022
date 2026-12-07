@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Flint, Nick Golding, Peter Vesk, Yan
    Wang, Aihua Xia, "The saturated pairwise interaction Gibbs point process as a joint species
-   distribution model", arXiv:2205.03967 (v1), https://arxiv.org/abs/2205.03967, DOI:
+   distribution model", arXiv:2205.03967 (v2), https://arxiv.org/abs/2205.03967, DOI:
    https://doi.org/10.1111/rssc.12596. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.PointProcess.Poisson.LaplaceCharacterization
 
 Provides the canonical point-process infrastructure on `PointConfig (Plane × ℝ)` needed for the
 stochastic conditional distribution propositions in Supplementary §2 (`supplementary_material.tex`
-lines 94–195) of `arXiv:2205.03967v1`:
+lines 94–195) of `arXiv:2205.03967v2`:
 
 1. **Measurable finite-configuration decoding**: recovers the finite point set `configFinset ω`
    (and multi-species finite configuration `jointFinset ω` on `Fin p → PointConfig (Plane × ℝ)`)

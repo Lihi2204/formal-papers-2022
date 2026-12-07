@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge González-Camus, "Well-posedness for
-   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110,
+   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110v2,
    https://arxiv.org/abs/2207.14110. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,28 +17,31 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Well-Posedness, Differential Bridge, and Comparison Principles (Sections 1 and 3)
 
-Main well-posedness and comparison theorems of Jorge González-Camus (`arXiv:2207.14110`), in Lean
-with standard Lean axioms:
+Main well-posedness and comparison theorems of Jorge González-Camus (`arXiv:2207.14110v2`), in
+Lean with standard Lean axioms:
 
 1. Mittag–Leffler $\ell^p(\mathbb{Z})$ ($1 \le p \le \infty$) norm estimates and Caputo/classical
-   well-posedness for the linear semidiscrete Cauchy problems `\eqref{Main1}` and
-   `\eqref{Main2}` via `linearMild` (`\eqref{solutionlinearcase}`).
-2. Theorem 3.3 (`\label{MainTheorem}`): existence and uniqueness of a continuous
-   $\mathcal{L}_\gamma$-valued mild solution $u \in C([0, \infty), \mathcal{L}_\gamma)$ to the
-   unshifted nonlinear Volterra equation `\eqref{Auxequation}`, obtained by combining the
-   monotone iteration limits `lowerLimit` and `upperLimit` with the variation-of-constants
-   equivalence `mildCoord_eq_shiftedMildCoord_iff_of_measurable`.
-3. Forward and converse differential bridges between `\eqref{Auxequation}` and the nonlinear
-   Caputo/classical semidiscrete Cauchy problem `\eqref{Mainequation}` on $[0, T]$.
-4. Corollary 3.4 (`\label{Corollarycomparison1}`) and Corollary 3.5: comparison principles for
-   solutions ordered by initial values $\varphi \le \psi$ and for sub- and supersolutions of the
-   $-\rho I$-shifted mild operator $\mathcal{K}_\beta$.
+   well-posedness for the linear semidiscrete Cauchy problem Eq. (1.2) (`main.tex`, lines 127–131)
+   and the linear fractional transport equation (`main.tex`, line 138) via `linearMild` (`main.tex`,
+   lines 154–156).
+2. Theorem 3.3 (`main.tex`, lines 460–462): unconditional existence of lower and upper continuous
+   $\mathcal{L}_\gamma$-valued mild solutions $v \le w$ (`mainTheorem_mild_existence`), and
+   existence and uniqueness (`mainTheorem_mild`, `mainTheorem_mild_of_antitone`,
+   `mainTheorem_mild_of_monotone`) of $u \in C([0, \infty), \mathcal{L}_\gamma)$ to the
+   unshifted nonlinear Volterra equation Eq. (3.5), obtained by combining `lowerLimit` and
+   `upperLimit` with `mildCoord_eq_shiftedMildCoord_iff_of_measurable`.
+3. Forward and converse differential bridges between Eq. (3.5) and the nonlinear Caputo/classical
+   semidiscrete Cauchy problem Eq. (1.1) on $[0, T]$.
+4. Corollary 3.4 (`main.tex`, lines 574–576) and Corollary 3.5 (`main.tex`, lines 600–602):
+   comparison principles for solutions ordered by initial values $\varphi \le \psi$ and for sub-
+   and supersolutions of the $-\rho I$-shifted mild operator $\mathcal{K}_\beta$.
 
 ## Main declarations
 
 * `linearMild_norm_le`, `wellPosed_linear_caputo`, `wellPosed_linear_classical`,
   `wellPosed_linear_transport_caputo`.
-* `mainTheorem_mild`, `mainTheorem_mild_of_antitone`.
+* `mainTheorem_mild_existence`, `mainTheorem_mild`, `mainTheorem_mild_of_antitone`,
+  `mainTheorem_mild_of_monotone`.
 * `eq_mildCoord_of_coord_caputo`, `eq_mildCoord_one_of_coord_hasDerivAt`,
   `caputoDeriv_mildCoord_of_contDiffOn`, `hasDerivAt_mildCoord_one`.
 * `corollary_comparison_initial`, `corollary_comparison_sub_super`,
@@ -46,19 +49,20 @@ with standard Lean axioms:
 
 ## Source correspondence
 
-* Section 1 (`main.tex`, lines 118–156): `\eqref{Main1}`,
-  `\eqref{Main2}`, and `\eqref{solutionlinearcase}`.
-* Section 3 (`main.tex`, lines 383–387, 464–634):
-  `\eqref{Mainequation}`, Theorem `\ref{MainTheorem}`, Corollary `\ref{Corollarycomparison1}`,
-  and the sub- and supersolution comparison corollary (lines 604–634).
+* Section 1 (`main.tex`, lines 115–156): Eq. (1.1), Eq. (1.2), linear fractional transport
+  equation (line 138), and the linear Mittag–Leffler mild formula (lines 154–156).
+* Section 3 (`main.tex`, lines 379–383, 460–630): Eq. (1.1), Theorem 3.3, Corollary 3.4,
+  and Corollary 3.5 (lines 600–630).
 
 ## Formalization notes
 
-* Consistent with `Papers.«arxiv-2207.14110».MonotoneIteration`, uniqueness in `mainTheorem_mild`
-  uses a uniform upper bound `∃ L₀, ∀ x, derivWithin (f x) (Set.Icc 0 γ) 0 ≤ L₀` (implied when
-  $\partial_s f(\cdot, 0)$ is antitone and bounded above via `mainTheorem_mild_of_antitone`), and
-  Corollary 3.5 (`corollary_comparison_sub_super`) uses the $-\rho I$-shifted operator
-  `shiftedMildCoord` with the respective initial data $v(0)$ and $w(0)$.
+* Consistent with `Papers.arxiv_2207_14110.MonotoneIteration`, existence in
+  `mainTheorem_mild_existence` holds without any monotonicity or upper-bound assumption on
+  $\partial_s f(\cdot, 0)$, while uniqueness in `mainTheorem_mild` uses a uniform upper bound
+  `∃ L₀, ∀ x, derivWithin (f x) (Set.Icc 0 γ) 0 ≤ L₀` (implied when $\partial_s f(\cdot, 0)$ is
+  antitone or monotone and bounded above via `mainTheorem_mild_of_antitone` and
+  `mainTheorem_mild_of_monotone`), and Corollary 3.5 (`corollary_comparison_sub_super`) uses the
+  $-\rho I$-shifted operator `shiftedMildCoord` with the respective initial data $v(0)$ and $w(0)$.
 -/
 
 public section
@@ -70,11 +74,10 @@ open scoped ENNReal Interval Real
 
 namespace Papers.arxiv_2207_14110
 
-/-! ### 1. Linear Semidiscrete Problems (`\eqref{Main1}`, `\eqref{Main2}`,
-`\eqref{solutionlinearcase}`) -/
+/-! ### 1. Linear Semidiscrete Problems (Section 1, Eq. (1.2), lines 127–156) -/
 
 /-- Mittag–Leffler $\ell^p(\mathbb{Z})$ ($1 \le p \le \infty$) norm bound for the explicit linear
-mild solution formula `\eqref{solutionlinearcase}` on $[0, T]$. -/
+mild solution formula (`main.tex`, lines 154–156) on $[0, T]$. -/
 theorem linearMild_norm_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (b : ConvL1) {β T : ℝ}
     (hβ0 : 0 < β) (hβ1 : β ≤ 1) (φ : lpSeq p) {g : ℝ → lpSeq p}
     (hg : ContinuousOn g (Set.Icc 0 T)) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
@@ -181,10 +184,10 @@ theorem linearMild_norm_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (b : ConvL1) {β T 
       refine (norm_integral_le_integral_norm _).trans ?_
       exact setIntegral_mono_on hint1.norm hint2 measurableSet_Ioo hpt
 
-/-- Well-posedness of the linear Caputo semidiscrete Cauchy problem `\eqref{Main1}` on
-$\ell^p(\mathbb{Z})$ ($1 \le p \le \infty$) for $0 < \beta < 1$: `linearMild p b β φ g` satisfies
-the initial condition, solves the Caputo equation whenever it is $C^1$ on $[0, T]$, and is the
-unique $C^1$ solution on $[0, T]$. -/
+/-- Well-posedness of the linear Caputo semidiscrete Cauchy problem Eq. (1.2) (`main.tex`,
+lines 127–131) on $\ell^p(\mathbb{Z})$ ($1 \le p \le \infty$) for $0 < \beta < 1$:
+`linearMild p b β φ g` satisfies the initial condition, solves the Caputo equation whenever it is
+$C^1$ on $[0, T]$, and is the unique $C^1$ solution on $[0, T]$. -/
 theorem wellPosed_linear_caputo (p : ℝ≥0∞) [Fact (1 ≤ p)] (b : ConvL1) {β T : ℝ}
     (hβ0 : 0 < β) (hβ1 : β < 1) (hT : 0 ≤ T) (φ : lpSeq p) {g : ℝ → lpSeq p}
     (hg : ContinuousOn g (Set.Icc 0 T)) :
@@ -218,7 +221,7 @@ theorem wellPosed_linear_classical (p : ℝ≥0∞) [Fact (1 ≤ p)] (b : ConvL1
     fun _ ht ↦ hasDerivAt_linearMild_one p b φ hg ht,
     fun _ hu hu0 heq t ht ↦ eq_linearMild_one_of_hasDerivAt p b hT hg hu hu0 heq t ht⟩
 
-/-- Linear fractional semidiscrete transport equation `\eqref{Main2}`: specialization of
+/-- Linear fractional semidiscrete transport equation (`main.tex`, line 138): specialization of
 `wellPosed_linear_caputo` to the fractional backward/forward Euler generators $-(-\nabla)^\alpha$
 (`-fracBwdEulerKernel α`) and $-\Delta^\alpha$ (`-fracFwdEulerKernel α`). -/
 theorem wellPosed_linear_transport_caputo (p : ℝ≥0∞) [Fact (1 ≤ p)] {α β T : ℝ}
@@ -241,7 +244,7 @@ theorem wellPosed_linear_transport_caputo (p : ℝ≥0∞) [Fact (1 ≤ p)] {α 
       eq_linearMild_of_caputoDeriv p (-fracFwdEulerKernel α hα0 hα1) hβ0 hβ1 hT hg huC1 hu0 heq
         t ht⟩
 
-/-! ### 2. Main Theorem (`\ref{MainTheorem}`): Mild Well-Posedness for `\eqref{Auxequation}` -/
+/-! ### 2. Theorem 3.3 (`main.tex`, lines 460–462): Mild Well-Posedness for Eq. (3.5) -/
 
 private lemma abs_f_le_two_mul_of_hyp {γ ρ : ℝ} {f : ℝ → ℝ → ℝ} (hγ : 0 < γ) (hρ0 : 0 ≤ ρ)
     (hfC1 : ∀ x : ℝ, ContDiffOn ℝ 1 (f x) (Set.Icc 0 γ))
@@ -260,10 +263,60 @@ private lemma abs_f_le_two_mul_of_hyp {γ ρ : ℝ} {f : ℝ → ℝ → ℝ} (h
     _ ≤ |shiftedNonlin ρ f x y| + |ρ * y| := abs_sub _ _
     _ ≤ ρ * γ + ρ * γ := by rw [abs_of_nonneg hF0]; exact add_le_add hF_le hpy
 
-/-- Theorem 3.3 (`\label{MainTheorem}`): existence and uniqueness of a continuous
+/-- Unconditional existence of minimal and maximal continuous $\mathcal{L}_\gamma$-valued mild
+solutions $v \le w$ (`lowerLimit` and `upperLimit`) to the unshifted nonlinear Volterra equation
+Eq. (3.5) (`main.tex`, line 417) without any monotonicity or upper-bound hypothesis on
+$\partial_s f(\cdot, 0)$. -/
+theorem mainTheorem_mild_existence {b : ConvL1}
+    (hb : IsMarkovSemigroup Measure.count (convLpOneSemigroup b)) {ρ β c γ : ℝ} (hβ0 : 0 < β)
+    (hβ1 : β ≤ 1) (hγ : 0 < γ) (hρ0 : 0 < ρ) {f : ℝ → ℝ → ℝ}
+    (hf_meas : Measurable (Function.uncurry f))
+    (hfC1 : ∀ x : ℝ, ContDiffOn ℝ 1 (f x) (Set.Icc 0 γ))
+    (hfConc : ∀ x : ℝ, ConcaveOn ℝ (Set.Icc 0 γ) (f x)) (hfZero : ∀ x : ℝ, f x 0 = 0)
+    (hρ : ∀ x : ℝ, 0 ≤ ρ + derivWithin (f x) (Set.Icc 0 γ) γ) (hfγ : ∀ x : ℝ, f x γ ≤ 0)
+    {φ : lpSeq ∞} (hφ : φ ∈ LSet γ) :
+    ∃ v w : ℝ → lpSeq ∞,
+      (∀ t ≥ 0, v t ∈ LSet γ ∧ w t ∈ LSet γ) ∧
+      ContinuousOn v (Set.Ici 0) ∧
+      ContinuousOn w (Set.Ici 0) ∧
+      (∀ t ≥ 0, v t = mildCoord b β c f φ v t) ∧
+      (∀ t ≥ 0, w t = mildCoord b β c f φ w t) ∧
+      (∀ t ≥ 0, ∀ n : ℤ, v t n ≤ w t n) ∧
+      (∀ t ≥ 0, v t = lowerLimit b ρ β c f φ t ∧ w t = upperLimit b ρ β c γ f φ t) := by
+  let v := lowerLimit b ρ β c f φ
+  let w := upperLimit b ρ β c γ f φ
+  have hv_mem : ∀ t ≥ 0, v t ∈ LSet γ := fun _ hs ↦
+    lowerLimit_mem_LSet hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ hφ hs
+  have hw_mem : ∀ t ≥ 0, w t ∈ LSet γ := fun _ hs ↦
+    upperLimit_mem_LSet hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ hφ hs
+  have hv_cont : ContinuousOn v (Set.Ici 0) :=
+    continuousOn_lowerLimit hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ hφ
+  have hw_cont : ContinuousOn w (Set.Ici 0) :=
+    continuousOn_upperLimit hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ hφ
+  have hf_bdd := abs_f_le_two_mul_of_hyp hγ hρ0.le hfC1 hfConc hfZero hρ hfγ
+  have hv_meas : ∀ j : ℤ, AEStronglyMeasurable (fun s : ℝ ↦ v s j) (volume.restrict (Set.Ici 0)) :=
+    fun j ↦ ((lp.evalCLM ℝ (fun _ : ℤ ↦ ℝ) ∞ j).continuous.comp_continuousOn
+      hv_cont).aestronglyMeasurable measurableSet_Ici
+  have hw_meas : ∀ j : ℤ, AEStronglyMeasurable (fun s : ℝ ↦ w s j) (volume.restrict (Set.Ici 0)) :=
+    fun j ↦ ((lp.evalCLM ℝ (fun _ : ℤ ↦ ℝ) ∞ j).continuous.comp_continuousOn
+      hw_cont).aestronglyMeasurable measurableSet_Ici
+  have hv_mild : ∀ t ≥ 0, v t = mildCoord b β c f φ v t :=
+    (mildCoord_eq_shiftedMildCoord_iff_of_measurable b ρ β c γ (ρ * γ + ρ * γ) f φ v hβ0 hβ1
+      hv_mem hf_bdd hf_meas hv_meas).mpr fun _ hs ↦
+      lowerLimit_eq_shiftedMildCoord hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ hφ hs
+  have hw_mild : ∀ t ≥ 0, w t = mildCoord b β c f φ w t :=
+    (mildCoord_eq_shiftedMildCoord_iff_of_measurable b ρ β c γ (ρ * γ + ρ * γ) f φ w hβ0 hβ1
+      hw_mem hf_bdd hf_meas hw_meas).mpr fun _ hs ↦
+      upperLimit_eq_shiftedMildCoord hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ hφ hs
+  exact ⟨v, w, fun t ht ↦ ⟨hv_mem t ht, hw_mem t ht⟩, hv_cont, hw_cont, hv_mild, hw_mild,
+    fun _ ht n ↦ lowerLimit_le_upperLimit hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ
+      hφ ht n,
+    fun _ _ ↦ ⟨rfl, rfl⟩⟩
+
+/-- Theorem 3.3 (`main.tex`, lines 460–462): existence and uniqueness of a continuous
 $\mathcal{L}_\gamma$-valued mild solution $u \in C([0, \infty), \mathcal{L}_\gamma)$ to the
-unshifted nonlinear Volterra equation `\eqref{Auxequation}`, together with equality of the lower
-and upper monotone limits $v = u = w$. -/
+unshifted nonlinear Volterra equation Eq. (3.5), together with equality of the lower and upper
+monotone limits $v = u = w$. -/
 theorem mainTheorem_mild {b : ConvL1}
     (hb : IsMarkovSemigroup Measure.count (convLpOneSemigroup b)) {ρ β c γ : ℝ} (hβ0 : 0 < β)
     (hβ1 : β ≤ 1) (hγ : 0 < γ) (hρ0 : 0 < ρ) {f : ℝ → ℝ → ℝ}
@@ -337,8 +390,33 @@ theorem mainTheorem_mild_of_antitone {b : ConvL1}
       (hf_bdd0.mono (Set.image_subset_range _ _))) hφ
   exact ⟨u, h1, h2, h3, h5⟩
 
-/-! ### 3. Bridge Between `\eqref{Auxequation}` and the Nonlinear Cauchy Problem
-`\eqref{Mainequation}` -/
+/-- Specialization of `mainTheorem_mild` when $\partial_s f(\cdot, 0)$ is monotone and bounded
+above on $\mathbb{R}$ (matching `main.tex`, line 558 and Section 4.2, Examples 2–3). -/
+theorem mainTheorem_mild_of_monotone {b : ConvL1}
+    (hb : IsMarkovSemigroup Measure.count (convLpOneSemigroup b)) {ρ β c γ : ℝ} (hβ0 : 0 < β)
+    (hβ1 : β ≤ 1) (hγ : 0 < γ) (hρ0 : 0 < ρ) {f : ℝ → ℝ → ℝ}
+    (hf_meas : Measurable (Function.uncurry f))
+    (hfC1 : ∀ x : ℝ, ContDiffOn ℝ 1 (f x) (Set.Icc 0 γ))
+    (hfConc : ∀ x : ℝ, ConcaveOn ℝ (Set.Icc 0 γ) (f x)) (hfZero : ∀ x : ℝ, f x 0 = 0)
+    (hρ : ∀ x : ℝ, 0 ≤ ρ + derivWithin (f x) (Set.Icc 0 γ) γ) (hfγ : ∀ x : ℝ, f x γ ≤ 0)
+    (_hf_mono : Monotone (fun x : ℝ ↦ derivWithin (f x) (Set.Icc 0 γ) 0))
+    (hf_bdd0 : BddAbove (Set.range fun x : ℝ ↦ derivWithin (f x) (Set.Icc 0 γ) 0))
+    {φ : lpSeq ∞} (hφ : φ ∈ LSet γ) :
+    ∃ u : ℝ → lpSeq ∞,
+      (∀ t ≥ 0, u t ∈ LSet γ) ∧
+      ContinuousOn u (Set.Ici 0) ∧
+      (∀ t ≥ 0, u t = mildCoord b β c f φ u t) ∧
+      (∀ u' : ℝ → lpSeq ∞,
+        (∀ t ≥ 0, u' t ∈ LSet γ) →
+        (∀ j : ℤ, AEStronglyMeasurable (fun s : ℝ ↦ u' s j) (volume.restrict (Set.Ici 0))) →
+        (∀ t ≥ 0, u' t = mildCoord b β c f φ u' t) →
+        ∀ t ≥ 0, u' t = u t) := by
+  obtain ⟨L₀, hL₀⟩ := hf_bdd0
+  obtain ⟨u, h1, h2, h3, _, h5⟩ := mainTheorem_mild hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc
+    hfZero hρ hfγ ⟨L₀, fun x ↦ hL₀ ⟨x, rfl⟩⟩ hφ
+  exact ⟨u, h1, h2, h3, h5⟩
+
+/-! ### 3. Bridge Between Eq. (3.5) and the Nonlinear Cauchy Problem Eq. (1.1) -/
 
 private lemma mildOp_eq_linearMild (b : ConvL1) (β c : ℝ) (f : ℝ → ℝ → ℝ) (φ : lpSeq ∞)
     (u : ℝ → lpSeq ∞) (t : ℝ) :
@@ -347,8 +425,8 @@ private lemma mildOp_eq_linearMild (b : ConvL1) (β c : ℝ) (f : ℝ → ℝ �
 
 /-- Forward differential bridge (`0 < \beta < 1`): any continuous trajectory $u$ on $[0, T]$ with
 $u(0) = \varphi$, continuous Nemytskii forcing $s \mapsto N_c(f)(s, u(s))$ on $[0, T]$, and
-coordinatewise Caputo derivative solving `\eqref{Mainequation}` on $(0, T)$ satisfies the
-coordinatewise mild equation `\eqref{Auxequation}` on $[0, T]$. -/
+coordinatewise Caputo derivative solving Eq. (1.1) on $(0, T)$ satisfies the
+coordinatewise mild equation Eq. (3.5) on $[0, T]$. -/
 theorem eq_mildCoord_of_coord_caputo (b : ConvL1) {β c γ M T : ℝ}
     (hβ0 : 0 < β) (hβ1 : β < 1) (hT : 0 ≤ T) {f : ℝ → ℝ → ℝ} {φ : lpSeq ∞} {u : ℝ → lpSeq ∞}
     (hu : ContinuousOn u (Set.Icc 0 T)) (hu0 : u 0 = φ)
@@ -377,7 +455,7 @@ theorem eq_mildCoord_of_coord_caputo (b : ConvL1) {β c γ M T : ℝ}
 
 /-- Classical ($\beta = 1$) forward differential bridge: any continuous trajectory $u$ on $[0, T]$
 with $u(0) = \varphi$, continuous Nemytskii forcing on $[0, T]$, and coordinatewise time derivative
-solving `\eqref{Mainequation}` on $(0, T)$ satisfies `\eqref{Auxequation}` on $[0, T]$. -/
+solving Eq. (1.1) on $(0, T)$ satisfies Eq. (3.5) on $[0, T]$. -/
 theorem eq_mildCoord_one_of_coord_hasDerivAt (b : ConvL1) {c γ M T : ℝ} (hT : 0 ≤ T)
     {f : ℝ → ℝ → ℝ} {φ : lpSeq ∞} {u : ℝ → lpSeq ∞}
     (hu : ContinuousOn u (Set.Icc 0 T)) (hu0 : u 0 = φ)
@@ -402,10 +480,10 @@ theorem eq_mildCoord_one_of_coord_hasDerivAt (b : ConvL1) {c γ M T : ℝ} (hT :
       measurableSet_Ioc),
     mildOp_eq_linearMild]
 
-/-- Converse differential bridge (`0 < \beta < 1`): if $u$ solves `\eqref{Auxequation}` on $[0, T]$,
+/-- Converse differential bridge (`0 < \beta < 1`): if $u$ solves Eq. (3.5) on $[0, T]$,
 remains in $\mathcal{L}_\gamma$, has continuous Nemytskii forcing on $[0, T]$, and is $C^1$ on
-$[0, T]$, then $u(0) = \varphi$ and $u$ solves the nonlinear Caputo Cauchy problem
-`\eqref{Mainequation}` on $(0, T)$. -/
+$[0, T]$, then $u(0) = \varphi$ and $u$ solves the nonlinear Caputo Cauchy problem Eq. (1.1) on
+$(0, T)$. -/
 theorem caputoDeriv_mildCoord_of_contDiffOn (b : ConvL1) {β c γ M T : ℝ}
     (hβ0 : 0 < β) (hβ1 : β < 1) (hT : 0 ≤ T) {f : ℝ → ℝ → ℝ} {φ : lpSeq ∞} {u : ℝ → lpSeq ∞}
     (hu_mem : ∀ t ∈ Set.Icc 0 T, u t ∈ LSet γ)
@@ -442,9 +520,9 @@ theorem caputoDeriv_mildCoord_of_contDiffOn (b : ConvL1) {β c γ M T : ℝ}
     rw [hcap_eq, caputoDeriv_linearMild_of_contDiffOn ∞ b hβ0 hβ1 φ hN_cont huC1_lin ht,
       ← hu_lin (Ioo_subset_Icc_self ht)]
 
-/-- Classical ($\beta = 1$) converse differential bridge: if $u$ solves `\eqref{Auxequation}` on
-$[0, T]$, remains in $\mathcal{L}_\gamma$, and has continuous Nemytskii forcing on $[0, T]$, then
-$u(0) = \varphi$ and $u$ solves `\eqref{Mainequation}` classically on $(0, T)$. -/
+/-- Classical ($\beta = 1$) converse differential bridge: if $u$ solves Eq. (3.5) on $[0, T]$,
+remains in $\mathcal{L}_\gamma$, and has continuous Nemytskii forcing on $[0, T]$, then
+$u(0) = \varphi$ and $u$ solves Eq. (1.1) classically on $(0, T)$. -/
 theorem hasDerivAt_mildCoord_one (b : ConvL1) {c γ M T : ℝ} (hT : 0 ≤ T)
     {f : ℝ → ℝ → ℝ} {φ : lpSeq ∞} {u : ℝ → lpSeq ∞}
     (hu_mem : ∀ t ∈ Set.Icc 0 T, u t ∈ LSet γ)
@@ -520,11 +598,11 @@ private lemma lowerIter_le_of_initial_le {b : ConvL1}
     rw [map_sub, lp.coeFn_sub, Pi.sub_apply] at hconv
     linarith
 
-/-- Corollary 3.4 (`\label{Corollarycomparison1}`): comparison principle for solutions with ordered
+/-- Corollary 3.4 (`main.tex`, lines 574–576): comparison principle for solutions with ordered
 initial data. If $\varphi, \psi \in \mathcal{L}_\gamma$ satisfy $\varphi(n) \le \psi(n)$ for all
 $n \in \mathbb{Z}$, then the corresponding solutions $u_1, u_2 \in C([0, \infty),
-\mathcal{L}_\gamma)$ of `\eqref{Auxequation}` satisfy $u_1(t, n) \le u_2(t, n)$ for all $t \ge 0$
-and $n \in \mathbb{Z}$. -/
+\mathcal{L}_\gamma)$ of Eq. (3.5) satisfy $u_1(t, n) \le u_2(t, n)$ for all $t \ge 0$ and
+$n \in \mathbb{Z}$. -/
 theorem corollary_comparison_initial {b : ConvL1}
     (hb : IsMarkovSemigroup Measure.count (convLpOneSemigroup b)) {ρ β c γ : ℝ} (hβ0 : 0 < β)
     (hβ1 : β ≤ 1) (hγ : 0 < γ) (hρ0 : 0 < ρ) {f : ℝ → ℝ → ℝ}
@@ -780,7 +858,7 @@ theorem corollary_comparison_sub_super_same_initial {b : ConvL1}
       fun k ↦ (lowerIter_le_shiftOrbit hb hβ0 hβ1 hγ hρ0 hf_meas hfC1 hfConc hfZero hρ hfγ hφ
         hw_mem hw_cont k t ht n).trans (hw_anti k t ht n)
 
-/-- Corollary 3.5 (`main.tex`, lines 604–634): comparison principle for sub- and supersolutions
+/-- Corollary 3.5 (`main.tex`, lines 600–630): comparison principle for sub- and supersolutions
 with ordered initial values. If $v, w \in C([0, \infty), \mathcal{L}_\gamma)$ satisfy
 $v \le \mathcal{K}_{\beta, v(0)} v$ and $\mathcal{K}_{\beta, w(0)} w \le w$ on $[0, \infty)$ with
 $v(0, n) \le w(0, n)$ for all $n \in \mathbb{Z}$, then $v(t, n) \le w(t, n)$ for all $t \ge 0$

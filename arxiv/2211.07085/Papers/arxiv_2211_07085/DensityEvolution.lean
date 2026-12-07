@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
    Cheng-Shang Chang, Duan-Shin Lee, "Degree-degree Correlated Low-density Parity-check Codes
-   Over a Binary Erasure Channel", arXiv:2211.07085 (v1), https://arxiv.org/abs/2211.07085.
+   Over a Binary Erasure Channel", arXiv:2211.07085 (v2), https://arxiv.org/abs/2211.07085.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,12 +16,12 @@ public import Papers.arxiv_2211_07085.Defs
 import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
-# Density Evolution in Degree-Degree Correlated LDPC Codes (`arXiv:2211.07085v1`)
+# Density Evolution in Degree-Degree Correlated LDPC Codes (`arXiv:2211.07085v2`)
 
 Correlated density evolution recursions, classical independent edge-degree reduction, iteration
 and parameter monotonicity, and asymptotic fixed-point limit equations for Hsiao-Wen Yu, Cheng-En
 Lee, Ruhui Zhang, Cheng-Shang Chang, and Duan-Shin Lee, *Degree-degree Correlated Low-density
-Parity-check Codes Over a Binary Erasure Channel* (`arXiv:2211.07085v1`), formalized under
+Parity-check Codes Over a Binary Erasure Channel* (`arXiv:2211.07085v2`), formalized under
 standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv2023.tex` (`arXiv:2211.07085v1`), Section I
+Anchored to `arXiv2023.tex` (`arXiv:2211.07085v2`), Section I
 (lines 506, 519), Section III (`\label{sec:correlatedLDPC}`, `\label{eq:andor1111c}` through
 `\label{eq:andor8888}`), and Appendix B.
 -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfredo Braunstein, Louise Budzynski,
    Stefano Crotti, Federico Ricci-Tersenghi, "The closest vector problem and the
-   zero-temperature p-spin landscape for lossy compression", arXiv:2207.00504 (v1),
+   zero-temperature p-spin landscape for lossy compression", arXiv:2207.00504 (v2),
    https://arxiv.org/abs/2207.00504, DOI: https://doi.org/10.1103/PhysRevE.106.054101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # Exactness of Max-Sum Fixed Points on Cycle Codes and Figure Example
 This module completes the formalization of Section 3.2 (`subsec:proof_MS`,
 `sections/deg2_results.tex:54-164`) and Figure `fig:ct` (`images/computation_tree.tex`,
-`images/graph.pdf`) of Braunstein–Budzynski–Crotti–Ricci-Tersenghi (`arXiv:2207.00504v1`) under
+`images/graph.pdf`) of Braunstein–Budzynski–Crotti–Ricci-Tersenghi (`arXiv:2207.00504v2`) under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Main declarations
 * `Papers.arxiv_2207_00504.msFixedPoint_decision_eq_optimal`: every non-vanishing Max-Sum fixed

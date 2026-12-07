@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Inverses of Spherical Bessel Functions `j_n(x)` (Section 3)
 
-Formalization of Section 3 (`sec:SolvableViajn`, lines 707–985) of `arXiv:2207.00707v1`, using
+Formalization of Section 3 (`sec:SolvableViajn`, lines 707–985) of `arXiv:2207.00707v4`, using
 `Real.sphericalBesselJ` as the canonical carrier for `j_n(x)`:
 
 1. **Three-term recurrence, Rayleigh's formula supplemented at `0`, and parity**:
@@ -336,7 +336,7 @@ theorem sphericalBesselJ_two_closed_form {x : ℝ} (hx : x ≠ 0) :
 
 /-- **Table 3 closed form (`n = 3`)**:
 `j_3(x) = (15 / x^4 - 6 / x^2) * sin x + (-15 / x^3 + 1 / x) * cos x` for `x ≠ 0`
-(correcting the sign of the `sin x` term in Table 3 of `arXiv:2207.00707v1`). -/
+(correcting the sign of the `sin x` term in Table 3 of `arXiv:2207.00707v4`). -/
 theorem sphericalBesselJ_three_closed_form {x : ℝ} (hx : x ≠ 0) :
     Real.sphericalBesselJ 3 x =
       (15 / x ^ 4 - 6 / x ^ 2) * Real.sin x + (-15 / x ^ 3 + 1 / x) * Real.cos x := by

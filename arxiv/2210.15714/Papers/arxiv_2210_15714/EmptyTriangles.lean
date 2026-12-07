@@ -82,7 +82,7 @@ theorem isEmptyTriangle_iff [DecidableEq V] (K : PureComplex V d) {k' : ℕ} (hk
       (repComplex K (k' + 1) hk).toTwoComplex.Adj v w ∧
       (repComplex K (k' + 1) hk).toTwoComplex.Adj w u ∧
       ({u ∩ v, v ∩ w, w ∩ u} : Finset (Finset V)) ∈ (repComplex K k' (by omega)).facesOfDim 2 :=
-  Iff.rfl
+  by rfl
 
 /-- Helper: given a triangle `t = {a, b, c} ∈ R̂^{k'}(K)(2)` (`a, b, c` distinct), the pairwise
 unions `u = a ∪ b`, `v = b ∪ c`, `w = c ∪ a` satisfy `u ∩ v = b`, `v ∩ w = c`, `w ∩ u = a`,
@@ -999,7 +999,7 @@ noncomputable def emptyTriangleError [DecidableEq V] (K : PureComplex V d) :
 
 theorem emptyTriangleError_zero [DecidableEq V] (K : PureComplex V d)
     (f : TauCeti.Cochain (repComplex K 0 (Nat.zero_le d)).toTwoComplex G) :
-    emptyTriangleError K 0 (Nat.zero_le d) f = 0 := (rfl)
+    emptyTriangleError K 0 (Nat.zero_le d) f = 0 := by rfl
 
 theorem emptyTriangleError_succ_eq [DecidableEq V] (K : PureComplex V d) {k' : ℕ}
     (hk : k' + 1 ≤ d) (f : TauCeti.Cochain (repComplex K (k' + 1) hk).toTwoComplex G)
@@ -1012,7 +1012,7 @@ theorem emptyTriangleError_succ_eq [DecidableEq V] (K : PureComplex V d) {k' : �
           (fun t => ∃ a ∈ t, ∃ b ∈ t, ∃ c ∈ t, a ≠ b ∧ b ≠ c ∧ c ≠ a ∧
             f.holonomy (a ∪ b) (b ∪ c) (c ∪ a) ≠ 1)) := by
   simp only [emptyTriangleError]
-  congr 1
+  refine congrArg (repComplex K k' (by omega)).faceNorm ?_
   ext t
   simp
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. L. Polyakov, "A note on the Canonical
-   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v1),
+   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v2),
    https://arxiv.org/abs/2203.10293. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # The Canonical Partition Theorem and the Canonical Ramsey Theorem
 
 This module completes the formalization of Section 1 of N. L. Polyakov, *"A note on the Canonical
-Ramsey Theorem and Ramsey ultrafilters"* (`arXiv:2203.10293v1`), under standard Lean axioms,
+Ramsey Theorem and Ramsey ultrafilters"* (`arXiv:2203.10293v2`), under standard Lean axioms,
 building on `Defs`, `CascadeBase`, and `Cascade`:
 
 1. **Sparsity reduction on `IQ`** (`partEquiv_iff_forall_finsetNth_eq`): For `2 ≤ n`, an infinite
@@ -64,7 +64,7 @@ building on `Defs`, `CascadeBase`, and `Cascade`:
 
 ## Source correspondence
 
-Corresponds to Section 1 of `main.tex` (`arXiv:2203.10293v1`):
+Corresponds to Section 1 of `main.tex` (`arXiv:2203.10293v2`):
 - Lines 167–171 and 509–530: `partEquiv_iff_forall_finsetNth_eq`.
 - Lines 130–135, 142–150, and 531–542: `residueBlock`,
   `setSparsity_residueBlock`, `canonicalPartition_decomp_explicit`, `canonicalPartition_decomp`

@@ -41,7 +41,7 @@ and trilinear (`prop_apriori_zero_triple`) specializations used in the fixed-poi
 
 - Section 5 (, equation (5.5), lines 1270–1289) and Section 7
   (`Proof of Proposition \ref{prop:apriori_zero}`, lines 2096–2237) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

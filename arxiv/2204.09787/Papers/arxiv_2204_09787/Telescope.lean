@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qi Cai, Zhuoran Yang, Zhaoran Wang,
    "Reinforcement Learning from Partial Observation: Linear Function Approximation with Provable
-   Sample Efficiency", arXiv:2204.09787 (v1), https://arxiv.org/abs/2204.09787. Original paper
+   Sample Efficiency", arXiv:2204.09787 (v2), https://arxiv.org/abs/2204.09787. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 This module formalizes the uniform prefix mixing policy `prefixMix`, convex-hull invariance for
 expectations of functions taking values in the convex hull of a finite function family, state
 marginal membership in $\mathrm{conh}(\psi)$ under Assumption 2.1, and the error-telescoping
-lemma (Lemma 4.4) from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean axioms.
+lemma (Lemma 4.4) from Cai, Yang, and Wang (`arXiv:2204.09787v2`), under standard Lean axioms.
 
 ## Main declarations
 

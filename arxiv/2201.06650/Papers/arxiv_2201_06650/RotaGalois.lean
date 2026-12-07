@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import Mathlib.Order.UpperLower.Principal
 # Posets, Galois Connections, Constructible Functions, and Rota's Galois Connection Theorem
 
 This module formalizes Sections 2 and 3 of Gülen and McCleary, *Galois Connections in Persistent
-Homology* (`arXiv:2201.06650`), under standard Lean axioms:
+Homology* (`arXiv:2201.06650v4`), under standard Lean axioms:
 
 - **Posets, upsets, downsets, and interval posets**: the recurring four-element poset
   `DiamondYPoset`, principal upsets/downsets and the downset lattice embedding,
@@ -63,28 +63,26 @@ Homology* (`arXiv:2201.06650`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.06650`):
-  - Section 2.1 (`main.tex:218–272`, ): `DiamondYPoset`,
+- `main.tex` (`arXiv:2201.06650v4`):
+  - Section 2.1 (`main.tex:218–272`): `DiamondYPoset`,
     `lowerSetIicOrderEmbedding`, `ProdInterval`, `ProdInterval.equivDualNonemptyInterval`,
     `ennreal_add_top`, `ennreal_mul_top`.
-  - Section 2.2 (`main.tex:292–349`, ):
+  - Section 2.2 (`main.tex:292–349`):
     `isGreatest_of_galoisConnection`, `isLeast_of_galoisConnection`,
     `galoisConnection_ceil_intCast`, `galoisConnection_intCast_floor`,
     `ProdInterval.galoisConnection`, `ProdInterval.galoisInsertion`,
-    `galoisConnection_comp`, `galoisInsertion_comp`, `rangeOrderIso_of_galoisConnection`.
-  - Section 2.3–2.4 (`main.tex:361–428`, ,
-    ): `zetaSum`, `IsMoebiusInversion`,
+    `galoisConnection_comp`, `galoisInsertionComp`, `rangeOrderIsoOfGaloisConnection`.
+  - Section 2.3–2.4 (`main.tex:361–428`): `zetaSum`, `IsMoebiusInversion`,
     `IsMoebiusInversion.unique`, `isMoebiusInversion_moebiusInv_of_finite`,
     `moebiusInv_apply_eq_sum_mu`, `moebiusInv`, `pushforward`, `pullback`,
     `IsSConstructibleFun`, `IsConstructibleFun`, `isMoebiusInversion_pushforward_moebiusInv`,
     `moebiusInv_constructible_eq`.
-  - Section 3 (`main.tex:443–503`, , ,
-    ): `moebiusInv_pullback_eq_pushforward`,
+  - Section 3 (`main.tex:443–503`): `moebiusInv_pullback_eq_pushforward`,
     `rota_galois_connection_iff_fiber_sum`, `moebiusInv_pullback_constructible`.
 
 ## Formalization Notes
 
-- Remark 2.11 (`main.tex:348`, ) writes that for a Galois
+- Remark 2.11 (`main.tex:348`) writes that for a Galois
   insertion $f : P \leftrightarrows Q : g$, $P \cong \mathrm{im}(f) \subseteq Q$; in fact
   $Q \simeq_o \mathrm{im}(g) \subseteq P$ (`galoisInsertionRangeOrderIso`, refuted for $P$ by
   `erratum_rmk2_11_galoisInsertion_counterexample`).
@@ -207,13 +205,11 @@ def equivDualNonemptyInterval : ProdInterval P ≃ (NonemptyInterval P)ᵒᵈ wh
 
 @[simp]
 theorem equivDualNonemptyInterval_fst (I : ProdInterval P) :
-    (ofDual (equivDualNonemptyInterval I)).fst = I.fst := by
-  unfold equivDualNonemptyInterval; rfl
+    (ofDual (equivDualNonemptyInterval I)).fst = I.fst := by rfl
 
 @[simp]
 theorem equivDualNonemptyInterval_snd (I : ProdInterval P) :
-    (ofDual (equivDualNonemptyInterval I)).snd = I.snd := by
-  unfold equivDualNonemptyInterval; rfl
+    (ofDual (equivDualNonemptyInterval I)).snd = I.snd := by rfl
 
 @[simp]
 theorem equivDualNonemptyInterval_symm_fst (I : (NonemptyInterval P)ᵒᵈ) :
@@ -237,8 +233,7 @@ theorem dualNonemptyInterval_le_iff (I J : ProdInterval P) :
 def IsDiag (I : ProdInterval P) : Prop := I.fst = I.snd
 
 @[simp]
-theorem isDiag_iff (I : ProdInterval P) : I.IsDiag ↔ I.fst = I.snd := by
-  unfold IsDiag; rfl
+theorem isDiag_iff (I : ProdInterval P) : I.IsDiag ↔ I.fst = I.snd := by rfl
 
 end LE
 
@@ -274,12 +269,10 @@ def map (f : P →o Q) : ProdInterval P →o ProdInterval Q where
   monotone' _ _ h := ⟨f.monotone h.1, f.monotone h.2⟩
 
 @[simp]
-theorem map_fst (f : P →o Q) (I : ProdInterval P) : (map f I).fst = f I.fst := by
-  unfold map; rfl
+theorem map_fst (f : P →o Q) (I : ProdInterval P) : (map f I).fst = f I.fst := by rfl
 
 @[simp]
-theorem map_snd (f : P →o Q) (I : ProdInterval P) : (map f I).snd = f I.snd := by
-  unfold map; rfl
+theorem map_snd (f : P →o Q) (I : ProdInterval P) : (map f I).snd = f I.snd := by rfl
 
 @[simp]
 theorem map_mk (f : P →o Q) (a b : P) (h : a ≤ b) :
@@ -386,7 +379,7 @@ theorem galoisConnection_comp {P Q R : Type*} [Preorder P] [Preorder Q] [Preorde
 
 /-- Composition of Galois insertions $f : P \leftrightarrows Q : g$ and
 $h : Q \leftrightarrows R : \ell$. -/
-def galoisInsertion_comp {P Q R : Type*} [Preorder P] [PartialOrder Q] [PartialOrder R]
+def galoisInsertionComp {P Q R : Type*} [Preorder P] [PartialOrder Q] [PartialOrder R]
     {f : P → Q} {g : Q → P} {h : Q → R} {ℓ : R → Q}
     (gi₁ : GaloisInsertion f g) (gi₂ : GaloisInsertion h ℓ) :
     GaloisInsertion (h ∘ f) (g ∘ ℓ) :=
@@ -395,7 +388,7 @@ def galoisInsertion_comp {P Q R : Type*} [Preorder P] [PartialOrder Q] [PartialO
 
 /-- Idempotence of $f \circ g$ and $g \circ f$ and the induced order isomorphism
 $\mathrm{im}(f \circ g) \simeq_o \mathrm{im}(g \circ f)$ for any Galois connection $(f, g)$. -/
-def rangeOrderIso_of_galoisConnection {P Q : Type*} [PartialOrder P] [PartialOrder Q]
+def rangeOrderIsoOfGaloisConnection {P Q : Type*} [PartialOrder P] [PartialOrder Q]
     {f : P → Q} {g : Q → P} (gc : GaloisConnection f g) :
     Set.range (f ∘ g) ≃o Set.range (g ∘ f) where
   toFun y := ⟨g y.1, by
@@ -435,7 +428,7 @@ def rangeOrderIso_of_galoisConnection {P Q : Type*} [PartialOrder P] [PartialOrd
     exact hfg
 
 /-- For a Galois insertion $f : P \leftrightarrows Q : g$ ($f \circ g = \mathrm{id}_Q$), $Q$ is
-order-isomorphic to $\mathrm{im}(g) \subseteq P$ ( correction). -/
+order-isomorphic to $\mathrm{im}(g) \subseteq P$ (Remark 2.11 correction). -/
 def galoisInsertionRangeOrderIso {P Q : Type*} [PartialOrder P] [PartialOrder Q]
     {f : P → Q} {g : Q → P} (gi : GaloisInsertion f g) :
     Q ≃o Set.range g where
@@ -451,7 +444,7 @@ def galoisInsertionRangeOrderIso {P Q : Type*} [PartialOrder P] [PartialOrder Q]
     change g q₁ ≤ g q₂ ↔ q₁ ≤ q₂
     exact ⟨fun h ↦ by simpa [gi.l_u_eq] using gi.gc.monotone_l h, fun h ↦ gi.gc.monotone_u h⟩
 
-/-- **Source erratum (`main.tex:348`, )**: Remark 2.11 states that
+/-- **Source discrepancy (`main.tex:348`)**: Remark 2.11 states that
 for a Galois insertion $f : P \leftrightarrows Q : g$, $P$ is isomorphic to
 $\mathrm{im}(f) \subseteq Q$; in fact $Q \simeq_o \mathrm{im}(g) \subseteq P$, whereas
 $P = \mathrm{Fin}\,2$, $Q = \mathrm{Unit}$ admits a Galois insertion with

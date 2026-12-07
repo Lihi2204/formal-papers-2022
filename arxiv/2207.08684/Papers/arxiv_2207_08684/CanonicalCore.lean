@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,10 +21,10 @@ import Mathlib.Algebra.BigOperators.Fin
 This module formalizes the foundational portion of Section 10 of Petrakis and Zeuner,
 *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*:
 positive natural indexing equivalences and tail/block infinite-sum helpers, the basic integral
-monotonicity and continuity lemmas on a pre-integration space (`lem: pre-1.2`), and the space of
+monotonicity and continuity lemmas on a pre-integration space (Lemma 10.1), and the space of
 canonical representations `CanonRep L` with its canonical domains `canonDom`, partial functions
 `canonPartialFun`, partial function set `canonPartialFunFamily`, and canonical embedding
-`canonEmbed` (`def: canonical`).
+`canonEmbed` (Definition 10.2).
 
 ## Main declarations
 
@@ -55,13 +55,13 @@ canonical representations `CanonRep L` with its canonical domains `canonDom`, pa
 
 ## Source correspondence
 
-`main.tex` (Section 10, lines 3792–3926):
-- `\label{lem: pre-1.2}` (lines 3823–3837):
+`PetrakisZeuner.tex` (Section 10, lines 2855–2942):
+- Lemma 10.1 (lines 2886–2898):
   - `(i)`: `exists_pos_hasSum_of_integral_add_pos`
   - `(ii)`: `integral_nonneg_of_isNonneg`
   - `(iii)`: `abs_integral_le_integral_abs`
   - `(iv)`: `integral_le_of_le`
-- `\label{def: canonical}` (lines 3855–3926): `CanonRep`, `canonDom`, `canonPartialFun`,
+- Definition 10.2 (lines 2916–2942): `CanonRep`, `canonDom`, `canonPartialFun`,
   `canonPartialFun_isSE`, `canonSetoid`, `canonPartialFunFamily`, `canonEmbed`,
   `canonPartialFun_canonEmbed_equiv`, `canonEmbed_equiv_iff`.
 
@@ -70,7 +70,7 @@ canonical representations `CanonRep L` with its canonical domains `canonDom`, pa
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -83,7 +83,7 @@ universe uᵢ u v
 section PNatEquiv
 
 /-- The canonical equivalence `ℕ ≃ ℕ+` sending `n` to `n + 1`. -/
-def natEquivPNat : ℕ ≃ ℕ+ := Equiv.pnatEquivNat.symm
+@[expose] def natEquivPNat : ℕ ≃ ℕ+ := Equiv.pnatEquivNat.symm
 
 @[simp] lemma natEquivPNat_apply (n : ℕ) : natEquivPNat n = Nat.succPNat n := rfl
 @[simp] lemma natEquivPNat_symm_apply (m : ℕ+) : natEquivPNat.symm m = PNat.natPred m := rfl
@@ -101,7 +101,7 @@ lemma pnat_add_one_ne_one (k : ℕ+) : k + 1 ≠ 1 := by
   rw [pnat_coe_add_one, PNat.one_coe] at hc; have := k.pos; omega
 
 /-- Shift a positive natural number `m` up by `N : ℕ`. -/
-def pnatShift (N : ℕ) (m : ℕ+) : ℕ+ := Nat.succPNat (N + m.natPred)
+@[expose] def pnatShift (N : ℕ) (m : ℕ+) : ℕ+ := Nat.succPNat (N + m.natPred)
 
 /-- Coercion of `pnatShift N m` to `ℕ` equals `N + (m : ℕ)`. -/
 lemma pnatShift_coe (N : ℕ) (m : ℕ+) : (pnatShift N m : ℕ) = N + (m : ℕ) := by
@@ -119,7 +119,7 @@ private lemma pnatDiff_pnatShift (N m : ℕ+) : pnatDiff (pnatShift N m) N = m :
   PNat.coe_inj.mp (by have hm := m.pos; rw [pnatDiff, Nat.succPNat_coe, pnatShift_coe]; omega)
 
 /-- Equivalence `ℕ+ ⊕ ℕ+ ≃ ℕ+` interleaving two `ℕ+`-indexed sequences. -/
-def pnatSumEquiv : ℕ+ ⊕ ℕ+ ≃ ℕ+ where
+@[expose] def pnatSumEquiv : ℕ+ ⊕ ℕ+ ≃ ℕ+ where
   toFun
     | Sum.inl k => ⟨2 * (k : ℕ) - 1, by have hk := k.pos; omega⟩
     | Sum.inr k => ⟨2 * (k : ℕ), by have hk := k.pos; omega⟩
@@ -141,7 +141,7 @@ def pnatSumEquiv : ℕ+ ⊕ ℕ+ ≃ ℕ+ where
       · simp only [h, ↓reduceDIte]; exact PNat.coe_inj.mp (by simp; omega)
 
 /-- Equivalence `ℕ+ × Fin 3 ≃ ℕ+` indexing 3-term blocks. -/
-def pnatProdFin3Equiv : ℕ+ × Fin 3 ≃ ℕ+ where
+@[expose] def pnatProdFin3Equiv : ℕ+ × Fin 3 ≃ ℕ+ where
   toFun p := ⟨3 * ((p.1 : ℕ) - 1) + p.2.1 + 1, by omega⟩
   invFun m :=
     (⟨((m : ℕ) - 1) / 3 + 1, Nat.succ_pos _⟩, ⟨((m : ℕ) - 1) % 3, Nat.mod_lt _ (by omega)⟩)
@@ -289,13 +289,13 @@ lemma pnatProdFin3Equiv_tsum {f : ℕ+ → ℝ} (hf : Summable f) :
 
 end PNatEquiv
 
-/-! ### 2. Basic Pre-Integration Lemmas (`lem: pre-1.2`) -/
+/-! ### 2. Basic Pre-Integration Lemmas (Lemma 10.1) -/
 
 section PreIntegrationLemmas
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
 /-- Transport an element of `(L.family.domFamily.subset i).Carrier` along `i = j`. -/
-def domCast (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j : I} (h : i = j)
+@[expose] def domCast (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j : I} (h : i = j)
     (a : (L.family.domFamily.subset i).Carrier) : (L.family.domFamily.subset j).Carrier := h ▸ a
 
 /-- Transporting along `i = j` preserves the underlying `toFun` image in `X`. -/
@@ -310,7 +310,7 @@ lemma domCast_apply (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j : I} (h : i 
     L.family.apply j (domCast L h a) = L.family.apply i a := by subst h; rfl
 
 /-- Extract the `n`-th component of an `interiorInter` element. -/
-def interElt (L : PreIntegrationSpace.{uᵢ, u, v} X I) {κ : ℕ+ → I}
+@[expose] def interElt (L : PreIntegrationSpace.{uᵢ, u, v} X I) {κ : ℕ+ → I}
     (Φ : ((L.family.subseq κ).domFamily.interiorInter 1).Carrier) (n : ℕ+) :
     (L.family.domFamily.subset (κ n)).Carrier := Φ.1 n
 
@@ -416,7 +416,7 @@ lemma integral_absOp_smulOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ)
   rw [L.integral_congr (L.isSet.inj_equiv heq), L.pis1_int]
 
 /-- The finite partial sum `α 1 + α 2 + ... + α K` in `I` formed via `L.addOp`. -/
-def finSum (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : ℕ+ → I) (K : ℕ+) : I :=
+@[expose] def finSum (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : ℕ+ → I) (K : ℕ+) : I :=
   Nat.rec (α 1) (fun n acc ↦ L.addOp acc (α (natEquivPNat (n + 1)))) ((K : ℕ) - 1)
 
 @[simp] lemma finSum_one (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : ℕ+ → I) :
@@ -675,7 +675,7 @@ theorem exists_pos_hasSum_of_integral_add_pos (L : PreIntegrationSpace.{uᵢ, u,
 
 end PreIntegrationLemmas
 
-/-! ### 3. Canonical Representations and Partial Functions (`def: canonical`) -/
+/-! ### 3. Canonical Representations and Partial Functions (Definition 10.2) -/
 
 section CanonicalDefs
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
@@ -714,7 +714,7 @@ end CanonRep
 
 /-- The canonical domain `ν₀(α)` of `α : CanonRep L`: points in `⋂_{n ∈ ℕ+} dom(α_n)` where
 `∑_{n ∈ ℕ+} |f_{α_n}(x)|` is summable. -/
-def canonDom (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
+@[expose] def canonDom (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
     BishopSubset.{u, v} X where
   Carrier := { Φ : ((L.family.subseq α).domFamily.interiorInter 1).Carrier //
     Summable fun n : ℕ+ ↦ |L.family.apply (α n) (Φ.1 n)| }
@@ -728,7 +728,7 @@ def canonDom (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
   inj_of_equiv h := h
 
 /-- Domain element extraction for `(canonDom L α).Carrier`. -/
-def canonDomElt (L : PreIntegrationSpace.{uᵢ, u, v} X I) {α : CanonRep L}
+@[expose] def canonDomElt (L : PreIntegrationSpace.{uᵢ, u, v} X I) {α : CanonRep L}
     (Φ : (canonDom L α).Carrier) (n : ℕ+) : (L.family.domFamily.subset (α n)).Carrier :=
   Φ.1.1 n
 
@@ -770,7 +770,7 @@ lemma canonDom_equiv_iff (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonR
     ← BishopSubset.equiv_iff, SubsetFamily.interiorInter_equiv_iff_depOpEquiv]
 
 /-- Constructor for elements of `(canonDom L α).Carrier` without unfolding `canonDom`. -/
-def canonDomMk (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L)
+@[expose] def canonDomMk (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L)
     (Φ : ∀ n : ℕ+, (L.family.domFamily.subset (α n)).Carrier)
     (hcompat : ∀ m n : ℕ+,
       (L.family.domFamily.subset (α m)).toFun (Φ m) ≈
@@ -808,6 +808,7 @@ lemma canonDomMk_spec (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep 
 
 /-- The canonically integrable partial function `g_α(x) = ∑_{n ∈ ℕ+} f_{α_n}(x)` on
 `canonDom L α`. -/
+@[expose]
 noncomputable def canonPartialFun (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
     PartialFun.{u, v, 0} X ℝ where
   dom := canonDom L α
@@ -849,7 +850,7 @@ theorem canonPartialFun_isSE (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : Ca
 
 /-- The raw `CanonRep L`-indexed family of canonically integrable partial functions over
 `eqSetoid (CanonRep L)`. -/
-noncomputable def canonRawFamily (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
+@[expose] noncomputable def canonRawFamily (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     @PartialFunFamily (CanonRep L) X ℝ (eqSetoid (CanonRep L)) _ _ :=
   @PartialFunFamily.mk (CanonRep L) X ℝ (eqSetoid (CanonRep L)) _ _
     (@SubsetFamily.mk (CanonRep L) X (eqSetoid (CanonRep L)) _ (canonDom L)
@@ -866,7 +867,7 @@ noncomputable def canonRawFamily (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
 
 /-- The canonical setoid on `CanonRep L`, identifying sequences whose canonically integrable
 partial functions are equivalent. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def canonSetoid (L : PreIntegrationSpace.{uᵢ, u, v} X I) : Setoid (CanonRep L) :=
   @partialFunIndexSetoid (CanonRep L) X ℝ (eqSetoid (CanonRep L)) _ _ (canonRawFamily L)
 
@@ -889,7 +890,7 @@ functions. -/
     @partialFunIndexSetoid_r (CanonRep L) X ℝ (eqSetoid (CanonRep L)) _ _ (canonRawFamily L) α β
 
 /-- The `CanonRep L`-indexed set of canonically integrable partial functions. -/
-noncomputable def canonPartialFunFamily (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
+@[expose] noncomputable def canonPartialFunFamily (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     PartialFunFamily.{uᵢ, u, v, 0} (CanonRep L) X ℝ :=
   @PartialFunFamily.reindexedSet (CanonRep L) X ℝ (eqSetoid (CanonRep L)) _ _ (canonRawFamily L)
 
@@ -915,6 +916,7 @@ theorem canonPartialFunFamily_isPartialFunSet (L : PreIntegrationSpace.{uᵢ, u,
     (eqSetoid (CanonRep L)) _ _ (canonRawFamily L)
 
 /-- The canonical embedding `h : I → CanonRep L` sending `i` to `(i, 0 • i, 0 • i, ...)`. -/
+@[expose]
 noncomputable def canonEmbed (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) : CanonRep L where
   seq n := if n = 1 then i else L.smulOp 0 i
   summable_abs := by

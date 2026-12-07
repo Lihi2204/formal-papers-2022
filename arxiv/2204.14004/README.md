@@ -1,5 +1,7 @@
 # Lean 4 Formalization: *A simple algorithm for uniform sampling on the surface of a hypersphere*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Stefan Schnabel and Wolfhard Janke, *A simple algorithm for uniform sampling on the surface of a hypersphere* (`arXiv:2204.14004`), built on canonical `Mathlib` and `TauCeti` probability and Euclidean-geometry carriers (`EuclideanSpace ℝ (Fin n)`, `Metric.sphere`, `Metric.ball`, `TauCeti.Probability.uniformSphereMeasure`, `TauCeti.Probability.uniformBallMeasure`, `TauCeti.Probability.uniformMeasure`, `ProbabilityTheory.betaMeasure`, `TauCeti.Probability.dirichletMeasure`, `TauCeti.orderStatistic`, `TauCeti.tupleSpacings`, and `TauCeti.sphereDirection`).
 
 All mathematical claims and both derivations of the main algorithm in Sections 1–3, together with the mathematical equivalence of the Appendix A odd-dimensional normalization (`rand_vect_basic_odd`), are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. A minor statement discrepancy in Section 1.1 (an extra factor of $2\pi$ in the 3D polar method) is formally disproved and amended in both standard conventions (see `## Formalization Notes`). Empirical C++ runtime benchmark plots (Section 3, Figs. 1–4) and code performance measurements (Appendix A) are empirical evaluations outside mathematical theorem scope.
@@ -39,7 +41,7 @@ Two minor notation misprints in Section 2.3 do not affect the mathematical argum
 - **Title**: *A simple algorithm for uniform sampling on the surface of a hypersphere*
 - **Author(s)**: Stefan Schnabel, Wolfhard Janke
 - **Copyright**: Copyright © 2022 Stefan Schnabel, Wolfhard Janke (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.14004v2 (`arXiv:2204.14004v2`); arXiv math.NA
+- **Source**: https://arxiv.org/abs/2204.14004v1 (`arXiv:2204.14004v1`); arXiv math.NA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

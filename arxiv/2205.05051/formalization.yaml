@@ -23,9 +23,9 @@ sources:
     url: "https://arxiv.org/abs/2205.05051"
     source_category: "arxiv"
     arxiv: "2205.05051"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2022-05-10"
-    updated_date: "2022-05-10"
+    updated_date: "2022-05-20"
     doi: "10.1016/j.laa.2022.10.021"
 
 classification:

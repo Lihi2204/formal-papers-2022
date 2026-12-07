@@ -31,7 +31,9 @@ invariant spaces and Zygmund type spaces"* (`arXiv:2210.04336v1`):
   $\mathbb{D}$) whose first derivative belongs to `Complex.DiskDirichletSpace 1` (equivalently
   $f'' \in L^1(\mathbb{D}, dA) = \mathrm{DiskBergmanSpace}\ 1$), equipped with the norm
   $\|f\|_{B_1} = |f(0)| + |f'(0)| + \int_{\mathbb{D}} |f''(z)|\,dA(z)$, together with the atomic
-  Möbius representation `MinimalMoebiusSpace.HasMoebiusAtomicRep` (`main.tex:109-117`).
+  Möbius representation `MinimalMoebiusSpace.HasMoebiusAtomicRep` and infimum norm
+  `MinimalMoebiusSpace.moebiusAtomicNorm` (`main.tex:109-117`; see `MoebiusAtomic.lean` for
+  their equivalence and Eq. (2)).
 * `Papers.arxiv_2210_04336.ZygmundSpace`: the Zygmund-type Banach space $\mathcal{Z}_\alpha$
   ($\alpha > 0$) of analytic functions on $\mathbb{D} = \mathrm{ball}(0, 1)$ (normalized to `0`
   outside $\mathbb{D}$) whose second derivative belongs to `Complex.DiskGrowthSpace α`, equipped
@@ -287,8 +289,7 @@ def deriv2Bergman (f : MinimalMoebiusSpace) : DiskBergmanSpace 1 :=
 
 /-- Unfolding of `MinimalMoebiusSpace.deriv2Bergman`. -/
 theorem deriv2Bergman_def (f : MinimalMoebiusSpace) :
-    f.deriv2Bergman = f.derivDirichlet.derivBergman := by
-  rfl
+    f.deriv2Bergman = f.derivDirichlet.derivBergman := by rfl
 
 /-- On `Metric.ball (0 : ℂ) 1`, `iteratedDeriv 2 f` agrees with `f.deriv2Bergman`. -/
 @[simp]
@@ -647,6 +648,49 @@ theorem hasMoebiusAtomicRep_iff {f : ℂ → ℂ} :
         Summable (fun k : ℕ ↦ ‖c k‖) ∧
         ∀ z ∈ ball (0 : ℂ) 1, HasSum (fun k : ℕ ↦ c k * diskMoebius (a k) z) (f z) :=
   Iff.rfl
+
+/-- Atomic Möbius infimum norm (`main.tex:112`):
+$\|f\|_{B_1,\mathrm{at}} = \inf \left\{ \sum_{k=0}^\infty |c_k| :
+a_k \in \mathbb{D},\ \sum_{k=0}^\infty |c_k| < \infty,\
+\forall z \in \mathbb{D},\ \sum_{k=0}^\infty c_k \sigma_{a_k}(z) = f(z) \right\}$.
+(Totalized to `0` if `f` has no such representation.) -/
+def moebiusAtomicNorm (f : ℂ → ℂ) : ℝ :=
+  sInf { S : ℝ | ∃ (c a : ℕ → ℂ),
+    (∀ k : ℕ, a k ∈ ball (0 : ℂ) 1) ∧
+    Summable (fun k : ℕ ↦ ‖c k‖) ∧
+    (∀ z ∈ ball (0 : ℂ) 1, HasSum (fun k : ℕ ↦ c k * diskMoebius (a k) z) (f z)) ∧
+    S = ∑' k : ℕ, ‖c k‖ }
+
+theorem moebiusAtomicNorm_def (f : ℂ → ℂ) :
+    moebiusAtomicNorm f =
+      sInf { S : ℝ | ∃ (c a : ℕ → ℂ),
+        (∀ k : ℕ, a k ∈ ball (0 : ℂ) 1) ∧
+        Summable (fun k : ℕ ↦ ‖c k‖) ∧
+        (∀ z ∈ ball (0 : ℂ) 1, HasSum (fun k : ℕ ↦ c k * diskMoebius (a k) z) (f z)) ∧
+        S = ∑' k : ℕ, ‖c k‖ } := by
+  rfl
+
+theorem moebiusAtomicNorm_nonneg (f : ℂ → ℂ) : 0 ≤ moebiusAtomicNorm f := by
+  refine Real.sInf_nonneg ?_
+  rintro _ ⟨c, _, _, _, _, rfl⟩
+  exact tsum_nonneg fun _ ↦ norm_nonneg _
+
+theorem moebiusAtomicNorm_le_tsum {f : ℂ → ℂ} {c a : ℕ → ℂ}
+    (ha : ∀ k : ℕ, a k ∈ ball (0 : ℂ) 1) (hc : Summable (fun k : ℕ ↦ ‖c k‖))
+    (hf : ∀ z ∈ ball (0 : ℂ) 1, HasSum (fun k : ℕ ↦ c k * diskMoebius (a k) z) (f z)) :
+    moebiusAtomicNorm f ≤ ∑' k : ℕ, ‖c k‖ := by
+  refine csInf_le ⟨0, ?_⟩ ⟨c, a, ha, hc, hf, rfl⟩
+  rintro _ ⟨c', _, _, _, _, rfl⟩
+  exact tsum_nonneg fun _ ↦ norm_nonneg _
+
+theorem moebiusAtomicNorm_congr {f g : ℂ → ℂ} (h : ∀ z ∈ ball (0 : ℂ) 1, f z = g z) :
+    moebiusAtomicNorm f = moebiusAtomicNorm g := by
+  simp only [moebiusAtomicNorm_def]
+  congr 1
+  ext S
+  constructor <;> rintro ⟨c, a, ha, hc, hsum, rfl⟩ <;> refine ⟨c, a, ha, hc, fun z hz ↦ ?_, rfl⟩
+  · simpa [h z hz] using hsum z hz
+  · simpa [← h z hz] using hsum z hz
 
 end MinimalMoebiusSpace
 
@@ -1103,7 +1147,7 @@ theorem norm_eq (f : ZygmundSpace α) :
 
 theorem norm_eq_zygmundNorm (f : ZygmundSpace α) :
     ‖f‖ = zygmundNorm α f := by
-  rw [norm_eq, zygmundNorm_def, seminorm_eq_zygmundSeminorm]
+  rw [norm_eq f, zygmundNorm_def, seminorm_eq_zygmundSeminorm f]
 
 theorem seminorm_nonneg (f : ZygmundSpace α) : 0 ≤ f.seminorm :=
   norm_nonneg f.deriv2Growth

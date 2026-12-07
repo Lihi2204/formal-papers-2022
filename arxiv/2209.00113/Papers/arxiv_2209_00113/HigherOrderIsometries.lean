@@ -21,7 +21,7 @@ import Mathlib.Data.PNat.Interval
 # Classification of Linear Isometries on $T[\theta, \mathcal{S}_\alpha]$ ($\alpha \ge 2$)
 
 This module formalizes Section 4 and the surjectivity remark of Section 1 of Natalia Maślany,
-*Isometries of combinatorial Tsirelson spaces* (`arXiv:2209.00113v1`), proving that for
+*Isometries of combinatorial Tsirelson spaces* (`arXiv:2209.00113v3`), proving that for
 $\theta \in (0, 1/2]$ and every countable ordinal $2 \le \alpha < \omega_1$, the linear isometries
 of $T[\theta, \mathcal{S}_\alpha]$ are precisely the coordinatewise sign-change operators
 $U e_i = \varepsilon_i e_i$ ($\varepsilon_i \in \{-1, 1\}$), and deducing that every linear
@@ -53,7 +53,7 @@ surjective.
 ## Source correspondence
 
 - Source paper: Natalia Maślany, *Isometries of combinatorial Tsirelson spaces*,
-  `arXiv:2209.00113v1` (Proc. Amer. Math. Soc., DOI: `10.1090/proc/16465`).
+  `arXiv:2209.00113v3` (Proc. Amer. Math. Soc., DOI: `10.1090/proc/16465`).
 - Section 4, Claim 1 (Steps 1–2, Cases 1–2): `higherOrder_isometry_preserves_initial_span`.
 - Section 4, Claim 2: `higherOrder_isometry_basis_sign`.
 - `\label{Th:B}`: `theorem_B`, `signChangeLinearIsometryEquiv`.

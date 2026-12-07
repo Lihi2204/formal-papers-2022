@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Dumitrescu, "The
-   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101, https://arxiv.org/abs/2204.06101, DOI:
+   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101v3, https://arxiv.org/abs/2204.06101v3, DOI:
    https://doi.org/10.1007/s00454-023-00487-z. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # The Deltoid Line Arrangement Construction
 
 Formalization of Section 4, Lemma 3, and
-Theorem 10 from Adrian Dumitrescu, *The Dirac–Goodman–Pollack Conjecture*:
+Theorem 10 from Adrian Dumitrescu, *The Dirac–Goodman–Pollack Conjecture* (`arXiv:2204.06101v3`):
 
 - For each parameter $\theta \in \mathbb{R}$, `deltoidLine θ` is the line joining
   $e^{i\theta} = (\cos \theta, \sin \theta)$ and
@@ -48,26 +48,26 @@ Theorem 10 from Adrian Dumitrescu, *The Dirac–Goodman–Pollack Conjecture*:
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_06101
 
 /-! ### Unit circle parametrization and deltoid tangent/chord lines -/
 
 /-- The point $(\cos \theta, \sin \theta)$ on the unit circle in $\mathbb{R}^2$. -/
-noncomputable def unitCirclePoint (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def unitCirclePoint (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Real.cos θ, Real.sin θ]
 
 /-- The linear functional $(x, y) \mapsto x \sin(\theta / 2) + y \cos(\theta / 2)$ defining the
 direction of the deltoid line at angle $\theta$. -/
-noncomputable def deltoidLinearForm (θ : ℝ) : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ where
+@[expose] noncomputable def deltoidLinearForm (θ : ℝ) : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ where
   toFun p := p 0 * Real.sin (θ / 2) + p 1 * Real.cos (θ / 2)
   map_add' p q := by simp; ring
   map_smul' r p := by simp; ring
 
 /-- The deltoid line $\ell(\theta)$ in $\mathbb{R}^2$, defined as the locus of points
 $(x, y)$ satisfying $x \sin(\theta / 2) + y \cos(\theta / 2) = \sin(3\theta / 2)$. -/
-noncomputable def deltoidLine (θ : ℝ) : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def deltoidLine (θ : ℝ) : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) :=
   AffineSubspace.mk' (unitCirclePoint θ) (LinearMap.ker (deltoidLinearForm θ))
 
 private lemma deltoidLinearForm_unitCirclePoint (θ : ℝ) :
@@ -283,7 +283,7 @@ theorem coe_deltoidLine_eq_tangent {θ : ℝ}
 /-- Explicit hypocycloid formula for the intersection point of `deltoidLine α` and
 `deltoidLine β`: $(\cos \alpha + \cos \beta + \cos(\alpha + \beta),
 \sin \alpha + \sin \beta - \sin(\alpha + \beta))$. -/
-noncomputable def deltoidInterPoint (α β : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def deltoidInterPoint (α β : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Real.cos α + Real.cos β + Real.cos (α + β),
      Real.sin α + Real.sin β - Real.sin (α + β)]
 
@@ -468,12 +468,12 @@ theorem deltoidLine_concurrent_iff {α β γ : ℝ}
 /-! ### The regular $n$-gon deltoid arrangement (Theorem 10) -/
 
 /-- The angle $2\pi i / n$ associated with vertex index $i \in \mathrm{Fin}\,n$. -/
-noncomputable def deltoidAngle (n : ℕ) (i : Fin n) : ℝ :=
+@[expose] noncomputable def deltoidAngle (n : ℕ) (i : Fin n) : ℝ :=
   2 * Real.pi * (i : ℝ) / n
 
 /-- The $n$-line deltoid arrangement in $\mathbb{R}^2$, consisting of the lines `deltoidLine` at
 angles $2\pi i / n$ for $i \in \mathrm{Fin}\,n$. -/
-noncomputable def deltoidArrangement (n : ℕ) : Set (Set (EuclideanSpace ℝ (Fin 2))) :=
+@[expose] noncomputable def deltoidArrangement (n : ℕ) : Set (Set (EuclideanSpace ℝ (Fin 2))) :=
   Set.range (fun i : Fin n ↦
     (deltoidLine (2 * Real.pi * (i : ℝ) / n) : Set (EuclideanSpace ℝ (Fin 2))))
 

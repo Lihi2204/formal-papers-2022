@@ -5,7 +5,7 @@ public import PaperLib.Geometry.Convex.MeasureNetwork.Basic
 /-!
 # Measure Networks, Isomorphisms, and Classical Monge Distance
 
-Paper-local aliases and recalls for the core carriers and basic definitions of `arXiv:2212.14123v2`
+Paper-local aliases and recalls for the core carriers and basic definitions of `arXiv:2212.14123v3`
 (`\label{sec:gromov_monge_distances}`), backed by the general library module
 `PaperLib.Geometry.Convex.MeasureNetwork.Basic`: Polish measure networks, Polish metric measure
 spaces, strong and weak isomorphisms, couplings, transport maps, and classical Monge $p$-distance.

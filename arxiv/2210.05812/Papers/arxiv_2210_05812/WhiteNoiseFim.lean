@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zahra Esmaeilbeig, Kumar Vijay Mishra,
    Arian Eamaz, Mojtaba Soltanalian, "Cramer-Rao Lower Bound Optimization for Hidden Moving
-   Target Sensing via Multi-IRS-Aided Radar", arXiv:2210.05812 (v1),
+   Target Sensing via Multi-IRS-Aided Radar", arXiv:2210.05812 (v3),
    https://arxiv.org/abs/2210.05812, DOI: https://doi.org/10.1109/LSP.2022.3224681. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 # Schur-Complement A-Optimality Bound and White-Noise FIM Factorizations
 
 This module formalizes the first half of Section IV (`\label{sec_4}`, lines 350–398) of
-Esmaeilbeig, Mishra, Eamaz, and Soltanalian (`arXiv:2210.05812v1`):
+Esmaeilbeig, Mishra, Eamaz, and Soltanalian (`arXiv:2210.05812v3`):
 
 1. **Schur-complement A-optimality trace lower bound** (`\label{sec_4}`, line 371, citing
    Bobrovsky–Mayer-Wolf–Zakai 1987, Proposition 1): for any positive-definite real block matrix

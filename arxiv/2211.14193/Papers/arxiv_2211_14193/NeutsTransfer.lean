@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luiz Renato Fontes, Fabio P. Machado,
    Rinaldo B. Schinazi, "Null recurrence and transience for a binomial catastrophe model in
-   random environment", arXiv:2211.14193v1, https://arxiv.org/abs/2211.14193. Original paper
+   random environment", arXiv:2211.14193v2, https://arxiv.org/abs/2211.14193. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Transfers recurrence, transience, positive recurrence, and null recurrence betwe
 (`catastropheKernel (νβ.prod (compoundRandomSumMeasure (geometricMeasure ⟨1 - p, ...⟩) μZ))`),
 derives Theorems 1, 2, and 3 (`main.tex:83-109`, `144-151`, `584-615`) for `(Y_n)` in `(p, μZ)`
 and `pCat` forms, packages Section 5 coupling, and proves the phase separation theorem
-(`main.tex:612-615`) of Fontes, Machado, and Schinazi (`arXiv:2211.14193v1`) under standard Lean
+(`main.tex:612-615`) of Fontes, Machado, and Schinazi (`arXiv:2211.14193v2`) under standard Lean
 axioms.
 -/
 

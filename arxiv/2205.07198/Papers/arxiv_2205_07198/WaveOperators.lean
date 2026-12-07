@@ -50,7 +50,7 @@ velocity has zero integral, under standard Lean axioms.
 ## Source correspondence
 
 - Equations (2.1)–(2.13) (lines 251–348) and (5.1) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`, labels
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`, labels
   `supp_initial`, `support_sol`, `u`, `u^0`, `nonlinear`, `u_t`, `u^0_t`, `nonlinear_derivative`,
   `u_x`, `u^0_x`, `nonlinear_derivative_conjugate`, `u_tx`, `u^0_tx`, `Huygens`).
 
@@ -810,7 +810,7 @@ private lemma huygens_endpoints_ge {R x t : ℝ} (hD : R ≤ t - |x|) :
   have hneg : R ≤ -(x - t) := by linarith
   exact le_trans hneg (neg_le_abs (x - t))
 
-/-- **Strong Huygens' principle in 1D** (equation (5.1) in `arXiv:2205.07198v3`): when `f, g` are
+/-- **Strong Huygens' principle in 1D** (equation (5.1) in `arXiv:2205.07198v4`): when `f, g` are
 supported in `[-R, R]` and `\int_{-R}^R g(y)\,dy = 0`, the free wave `u⁰(x,t)`
 vanishes identically throughout the forward cone `D = {(x,t) : t - |x| ≥ R}`. -/
 theorem freeWave_eq_zero_of_inHuygensRegion {f g : ℝ → ℝ} {R : ℝ}

@@ -69,7 +69,7 @@ $$d\varphi^{(b;0)}(x) = w^{(b)}(x)\, dx =
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 3, Eq. (3.6) and Theorem 3.4 ($k = 0$):
     `crrMaxParamZero`, `crrOrthoConstZero`, `integral_pow_mul_crrPoly_div_mul_crrWeight`,
     `integral_pow_mul_crrPoly_div_crrMeasureZero`.

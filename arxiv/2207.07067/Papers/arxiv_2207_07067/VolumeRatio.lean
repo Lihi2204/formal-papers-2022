@@ -29,7 +29,7 @@ Formalizes the $T$-dimensional Lebesgue volume ratio, a posteriori approximation
 exact recovery characterization, determinant ratio formula, and first-order Fréchet
 derivatives of `det`, `|det|`, and `(det ·)⁻¹` at the identity from Feras Al Taha, Tyrone
 Vincent, and Eilyan Bitar, *"An Efficient Method for Quantifying the Aggregate Flexibility of
-Plug-in Electric Vehicle Populations"* (`arXiv:2207.07067v1`,
+Plug-in Electric Vehicle Populations"* (`arXiv:2207.07067v3`,
 `{model,Inner_Approximation,Outer_Approximation}.tex`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

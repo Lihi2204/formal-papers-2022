@@ -19,35 +19,42 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Equivalence of `(TRS)` with the eigenvalue-shifted convex relaxation `(C)` and recovery formula
 (Lemma 3.1), equivalence of `(TRS)` with the lifted $2n$-dimensional `(TRS)` reformulation `(D)`
-and explicit recovery in both `ỹ = 0` and `ỹ ≠ 0` regimes (Theorem 3.1), and absence of
-non-global second-order stationary points for `(D)` (Proposition 3.1).
+and explicit recovery in both `ỹ = 0` and `ỹ ≠ 0` regimes (Theorem 3.2), and absence of
+non-global second-order stationary points for `(D)` (Proposition 3.3).
 
 ## Main declarations
 
 - **Convex relaxation `(C)` (Lemma 3.1)**: `trsOptVal_eq_convexReformOptVal`,
-  `isTrsGlobalMin_recovery_of_convexReform`.
+  `isTrsGlobalMin_recovery_of_convexReform`,
+  `isTrsGlobalMin_recovery_of_convexReform_unaligned_false`.
 - **Lifted spectral & norm properties**: `liftMat_isHermitian`, `minEig_liftMat`,
   `opNormMat_liftMat`.
-- **Lifted reformulation `(D)` & solution recovery (Theorem 3.1)**:
+- **Lifted reformulation `(D)` & solution recovery (Theorem 3.2)**:
   `trsOptVal_eq_liftedOptVal`, `isTrsGlobalMin_recoverTrsSol`.
-- **Second-order stationary points of `(D)` (Proposition 3.1)**:
+- **Second-order stationary points of `(D)` (Proposition 3.3)**:
   `isLiftedGlobalMin_of_isLiftedSecondOrderStationary`.
 
 ## Source correspondence
 
-- `TRS_Solving_0711.tex` (`arXiv:2207.05597`):
-  - `\label{le:wang17}`, `\label{eq:sol}`: `trsOptVal_eq_convexReformOptVal`,
-    `isTrsGlobalMin_recovery_of_convexReform`.
-  - `\label{th:reformu}`, `\label{eq:ysol1}`: `trsOptVal_eq_liftedOptVal`,
+- `TRS_Solving_0711.tex` (`arXiv:2207.05597v1`):
+  - Lemma 3.1 (lines 302–308, Equation `(3.1)`): `trsOptVal_eq_convexReformOptVal`,
+    `isTrsGlobalMin_recovery_of_convexReform`,
+    `isTrsGlobalMin_recovery_of_convexReform_unaligned_false`.
+  - Theorem 3.2 (lines 343–354, Equation `(3.3)`): `trsOptVal_eq_liftedOptVal`,
     `isTrsGlobalMin_recoverTrsSol`.
-  - `\label{pr:ne}`: `isLiftedGlobalMin_of_isLiftedSecondOrderStationary`.
+  - Proposition 3.3 (lines 407–409): `isLiftedGlobalMin_of_isLiftedSecondOrderStationary`.
 
 ## Formalization Notes
 
-None.
+- In Lemma 3.1 (`TRS_Solving_0711.tex:302-308`), the recovery formula `(3.1)` is printed for an
+  arbitrary `λ₁`-eigenvector `v₁`, which fails when `cᵀ v₁ > 0` and `‖x̃‖ = 1` with positive
+  multiplier. `isTrsGlobalMin_recovery_of_convexReform` adds the necessary sign-alignment
+  hypothesis `dotProduct c v1 ≤ 0` (always achievable by replacing `v₁` with `-v₁`, without
+  excluding any `(TRS)` instance), and `isTrsGlobalMin_recovery_of_convexReform_unaligned_false`
+  formalizes the 1D counterexample (`H = (-1)`, `c = (1)`, `x̃ = (-1)`, `v₁ = (1)`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped Matrix.Norms.L2Operator Topology
@@ -255,6 +262,97 @@ theorem isTrsGlobalMin_recovery_of_convexReform [Nonempty ι] {H : Matrix ι ι 
   have h2 := convexReformObj_le_trsObj H c hy
   linarith
 
+/-- Counterexample showing that without the eigenvector sign-alignment condition `cᵀ v₁ ≤ 0`,
+formula `(3.1)` in Lemma 3.1 (`TRS_Solving_0711.tex:305-307`) can fail to recover a global
+minimizer of `(TRS)`: for `n = 1`, `H = (-1)`, `c = (1)`, `x̃ = (-1)` is the unique optimal
+solution of `(C)` and `v₁ = (1)` is a `(-1)`-eigenvector of `H` with `cᵀ v₁ = 1 > 0`, yet
+formula `(3.1)` yields `x* = (1)` which is not a global minimizer of `(TRS)`. -/
+theorem isTrsGlobalMin_recovery_of_convexReform_unaligned_false :
+    let H : Matrix (Fin 1) (Fin 1) ℝ := !![-1]
+    let c : Fin 1 → ℝ := ![1]
+    let xTilde : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![-1]
+    let v1 : Fin 1 → ℝ := ![1]
+    H.IsHermitian ∧ minEig H < 0 ∧ IsConvexReformGlobalMin H c xTilde ∧
+      v1 ≠ 0 ∧ H.mulVec v1 = minEig H • v1 ∧
+      ¬ IsTrsGlobalMin H c (recoverTrsSol xTilde (WithLp.toLp 2 v1)) := by
+  intro H c xTilde v1
+  have hH : H.IsHermitian := by
+    ext i j; fin_cases i; fin_cases j; simp [H]
+  have hv1_ne : v1 ≠ 0 := by
+    intro h0; have := congrFun h0 0; simp [v1] at this
+  have hHv1 : H.mulVec v1 = (-1 : ℝ) • v1 := by
+    ext i; fin_cases i; simp [H, v1, mulVec, dotProduct]
+  have hH00 : H 0 0 = -1 := rfl
+  have hc0 : c 0 = 1 := rfl
+  have hx0 : xTilde.ofLp 0 = -1 := rfl
+  have hv0 : v1 0 = 1 := rfl
+  have hminEig : minEig H = -1 := by
+    have hpsd1 : (H + (1 : ℝ) • 1).PosSemidef := by
+      have hzero : H + (1 : ℝ) • 1 = 0 := by
+        ext i j; fin_cases i; fin_cases j; simp [H]
+      rw [hzero]; exact Matrix.PosSemidef.zero
+    have hge : -1 ≤ minEig H := by
+      have h1 := (shifted_posSemidef_iff_ge_neg_minEig hH 1).mp hpsd1
+      linarith
+    have hle : minEig H ≤ -1 := by
+      have hpsd2 : (H + (-minEig H) • 1).PosSemidef :=
+        (shifted_posSemidef_iff_ge_neg_minEig hH (-minEig H)).mpr (le_refl _)
+      have hdot := hpsd2.dotProduct_mulVec_nonneg v1
+      rw [add_mulVec, smul_mulVec, one_mulVec, hHv1, dotProduct_add, dotProduct_smul,
+        dotProduct_smul, smul_eq_mul, smul_eq_mul] at hdot
+      have hvv : star v1 ⬝ᵥ v1 = 1 := by
+        simp only [star_trivial, dotProduct, Fin.sum_univ_one, Fin.isValue, hv0, mul_one]
+      rw [hvv] at hdot
+      linarith
+    exact le_antisymm hle hge
+  have hxTilde_mem : xTilde ∈ unitBall (Fin 1) := by
+    rw [mem_unitBall_iff]
+    have hsq : ‖xTilde‖ ^ 2 = 1 := by
+      rw [norm_euclidean_sq]
+      simp only [dotProduct, Fin.sum_univ_one, Fin.isValue, hx0]
+      norm_num
+    nlinarith [norm_nonneg xTilde]
+  have hxTilde_conv : IsConvexReformGlobalMin H c xTilde := by
+    refine ⟨hxTilde_mem, fun y hy ↦ ?_⟩
+    rw [mem_unitBall_iff] at hy
+    have hy_sq : y.ofLp 0 ^ 2 ≤ 1 := by
+      have hnsq : ‖y‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg y]
+      rw [norm_euclidean_sq] at hnsq
+      have hdot : dotProduct y.ofLp y.ofLp = y.ofLp 0 ^ 2 := by
+        simp only [dotProduct, Fin.sum_univ_one, Fin.isValue]; ring
+      linarith
+    have hy_ge : -1 ≤ y.ofLp 0 := by nlinarith
+    rw [convexReformObj_def, convexReformObj_def, hminEig]
+    have hmin_eq : min ((-1 : ℝ) / 2) 0 = -1 / 2 := min_eq_left (by norm_num)
+    rw [hmin_eq, trsObj_def, trsObj_def, norm_euclidean_sq, norm_euclidean_sq]
+    simp only [mulVec, dotProduct, Fin.sum_univ_one, Fin.isValue, hH00, hc0, hx0]
+    linarith
+  have hv_ne : WithLp.toLp 2 v1 ≠ 0 := by
+    intro h0; apply hv1_ne; ext i; exact congrFun (congrArg WithLp.ofLp h0) i
+  have hrec : recoverTrsSol xTilde (WithLp.toLp 2 v1) = WithLp.toLp 2 ![1] := by
+    rw [recoverTrsSol_of_ne_zero hv_ne]
+    have hin1 : inner ℝ xTilde (WithLp.toLp 2 v1) = -1 := by
+      rw [inner_euclidean_eq_dotProduct]
+      simp only [dotProduct, Fin.sum_univ_one, Fin.isValue, hx0, hv0]
+      norm_num
+    have hin2 : inner ℝ (WithLp.toLp 2 v1) (WithLp.toLp 2 v1) = 1 := by
+      rw [inner_euclidean_eq_dotProduct]
+      simp only [dotProduct, Fin.sum_univ_one, Fin.isValue, hv0]
+      norm_num
+    have hin3 : inner ℝ xTilde xTilde = 1 := by
+      rw [inner_euclidean_eq_dotProduct]
+      simp only [dotProduct, Fin.sum_univ_one, Fin.isValue, hx0]
+      norm_num
+    rw [hin1, hin2, hin3]
+    ext i; fin_cases i
+    dsimp [xTilde, v1]
+    norm_num
+  refine ⟨hH, by linarith, hxTilde_conv, hv1_ne, by rwa [hminEig], fun hgmin ↦ ?_⟩
+  have hle := hgmin.2 xTilde hxTilde_mem
+  rw [hrec, trsObj_def, trsObj_def] at hle
+  simp only [mulVec, dotProduct, Fin.sum_univ_one, Fin.isValue, hH00, hc0, hx0] at hle
+  norm_num at hle
+
 /-- **Lemma 3.1, part 2**: `v(TRS) = v(C)`. -/
 theorem trsOptVal_eq_convexReformOptVal [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
     (c : ι → ℝ) :
@@ -301,7 +399,7 @@ theorem trsOptVal_eq_convexReformOptVal [Nonempty ι] {H : Matrix ι ι ℝ} (hH
 
 end ConvexReformulation
 
-/-! ### Lifted Spectral Properties, Theorem 3.1, and Proposition 3.1 -/
+/-! ### Lifted Spectral Properties, Theorem 3.2, and Proposition 3.3 -/
 
 section LiftedReformulationResults
 
@@ -406,7 +504,7 @@ lemma opNormMat_liftMat (H : Matrix ι ι ℝ) : opNormMat (liftMat H) = opNormM
     exact h1
 
 omit [DecidableEq ι] in
-/-- **Theorem 3.1, part 1**: `v(TRS) = v(D)`. -/
+/-- **Theorem 3.2, part 1**: `v(TRS) = v(D)`. -/
 theorem trsOptVal_eq_liftedOptVal [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
     (c : ι → ℝ) :
     trsOptVal H c = liftedOptVal H c := by
@@ -529,7 +627,7 @@ private lemma norm_pinv_mul_self_mulVec_le (M : Matrix ι ι ℝ) (x : Euclidean
     linarith
   nlinarith [norm_nonneg (WithLp.toLp 2 (P.mulVec x.ofLp)), norm_nonneg x]
 
-/-- **Theorem 3.1, part 2**: recovery of a global minimizer `x*` of `(TRS)`
+/-- **Theorem 3.2, part 2**: recovery of a global minimizer `x*` of `(TRS)`
 from any global minimizer `(x̃, ỹ)` of `(D)`, showing `x* = x̃` if `ỹ = 0`, and otherwise proving
 that hard case (ii) holds and formula `(3.3)` produces a global minimizer of `(TRS)`. -/
 theorem isTrsGlobalMin_recoverTrsSol [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
@@ -615,7 +713,7 @@ theorem isTrsGlobalMin_recoverTrsSol [Nonempty ι] {H : Matrix ι ι ℝ} (hH : 
     exact ⟨hhard, ⟨recoverTrsSol xTilde yTilde, lamTilde, hxStar_gmin, hxStar_kkt, hlam_eq⟩,
       hpinv_lt1⟩
 
-/-- **Proposition 3.1**: any second-order stationary point `(x*, y*)` of `(D)` is
+/-- **Proposition 3.3**: any second-order stationary point `(x*, y*)` of `(D)` is
 globally optimal for `(D)`. -/
 theorem isLiftedGlobalMin_of_isLiftedSecondOrderStationary [Nonempty ι]
     {H : Matrix ι ι ℝ} (hH : H.IsHermitian) {c : ι → ℝ} {x y : EuclideanSpace ℝ ι}

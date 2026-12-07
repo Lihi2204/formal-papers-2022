@@ -19,7 +19,7 @@ import Papers.arxiv_2210_02280.ThetaDerivative
 # Zwegers Completion $\widetilde{\Phi}^{[m,0]\,\ast}$ and Shift Formulas (Section 6)
 
 This module formalizes Section 6 of Minoru Wakimoto, *Mock theta functions and indefinite modular
-forms II* (`arXiv:2210.02280v1`):
+forms II* (`arXiv:2210.02280v2`):
 
 - **Modified Appell--Lerch sum $\widetilde{\Phi}^{[m,0]\,\ast}$**: `phiTildeAst`, defined as
   `phiAst 1 m 0 τ z1 z2 0 + phiAdd m τ z1 z2`, and its antisymmetric variable-swap invariance
@@ -38,7 +38,7 @@ forms II* (`arXiv:2210.02280v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 6,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 6,
 lines 2324--3168.
 
 ## Formalization Notes

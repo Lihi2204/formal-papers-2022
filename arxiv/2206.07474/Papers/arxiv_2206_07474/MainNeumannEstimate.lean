@@ -23,7 +23,7 @@ expected $H^1 \times H(\mathrm{div})$ rate $O(m^{-1} + n^{-1/2})$ (`main_neumann
 `main_neumann_error_estimate_gradClass`, `main_neumann_error_estimate_of_barron_data`).
 
 See `Error_MRM_SINUMv0.tex` (`arXiv:2206.07474v1`, §§2.4, 4.3)
-and `Papers/arxiv_2206_07474/README.md` (`## Formalization Notes`).
+and `README.md` (`## Formalization Notes`).
 -/
 
 open Bornology Filter MeasureTheory Metric ProbabilityTheory Real Set TauCeti TauCeti.PDE
@@ -476,7 +476,7 @@ private theorem main_neumann_error_estimate_weighted_box {d m n nBar : ℕ} (hd 
   exact ⟨(integral_mono_ae hφ_int hU_int (hae_pt.mono fun _ h ↦ h.1)).trans hU_bd,
     (integral_mono_ae hψ_int hU_int (hae_pt.mono fun _ h ↦ h.2)).trans hU_bd⟩
 
-/-- **Theorem 2.4 (`\label{theorem:main_N}`, scalar-bound class $V^m_{u^*_N} \times W^m_{u^*_N}$)**:
+/-- **Theorem 2.4 (scalar-bound class $V^m_{u^*_N} \times W^m_{u^*_N}$)**:
 under $\bar{n} \ge n / d^2$ and $u^*_N \in \mathcal{B}^4((0, 1)^d)$, any measurable empirical
 minimizer $(\hat{\phi}(s), \hat{\boldsymbol{\psi}}(s))$ over `scalarWeightBox` $\times$
 `vecWeightBox` satisfies
@@ -540,7 +540,7 @@ theorem main_neumann_error_estimate {d m n nBar : ℕ} (hd : 0 < d) (hm : 0 < m)
       vecReQUClass_gradient_subset_vecReQUScalarBoundClass m hu)
     hθ_meas hΘ_meas hθ_mem hΘ_mem (by simpa only [hw] using hmin)
 
-/-- **Theorem 2.4 (`\label{theorem:main_N}`, gradient-class variant
+/-- **Theorem 2.4 (gradient-class variant
 $V^m_{u^*_N} \times W^m_{\nabla u^*_N}$)**. -/
 theorem main_neumann_error_estimate_gradClass {d m n nBar : ℕ} (hd : 0 < d) (hm : 0 < m)
     (hn : 0 < n) (hnBar : 0 < nBar) (hn_le : n ≤ d ^ 2 * nBar)
@@ -598,7 +598,7 @@ theorem main_neumann_error_estimate_gradClass {d m n nBar : ℕ} (hd : 0 < d) (h
     (fun j ↦ (barronNorm_coord_le_vecBarronNorm _ 3 (∇ u) j).trans hgu)
     (by rw [vecReQUClass_def]) hθ_meas hΘ_meas hθ_mem hΘ_mem (by simpa only [hw] using hmin)
 
-/-- **Theorem 2.4 (`\label{theorem:main_N}`, automatic $\mathcal{B}^4$ PDE data)**: when
+/-- **Theorem 2.4 (automatic $\mathcal{B}^4$ PDE data)**: when
 $f = -\Delta u + u$ and $g_1 = \langle \nabla u, \boldsymbol{n} \rangle$, both $L^\infty$ bounds
 follow automatically from `abs_neg_laplacian_add_self_le_barronNorm` and
 `abs_inner_gradient_le_barronNorm_four_of_mem_closure`. -/

@@ -1,18 +1,20 @@
-# An Empirical Analysis of the Laplace and Neural Tangent Kernels (`arXiv:2208.03761v1`)
+# An Empirical Analysis of the Laplace and Neural Tangent Kernels (`arXiv:2208.03761v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record minor formula discrepancies and formalization refinements identified during
 the Lean 4 formalization of Ronaldas Paulius Lencevičius, *"An Empirical Analysis of the Laplace and
-Neural Tangent Kernels"* (`arXiv:2208.03761v1`, `thesis.tex`, California State University's
+Neural Tangent Kernels"* (`arXiv:2208.03761v2`, `thesis.tex`, California State University's
 ScholarWorks, Summer 2022). For each item, the compiled source statement is compared with the
 mathematically exact identity proved in the Lean 4 modules.
 
 ---
 
-### 1. Exponent Denominator in the Laplace Kernel Reduction (`arXiv:2208.03761v1`, `thesis.tex`, Section 4.1, Eq. (4.5))
+### 1. Exponent Denominator in the Laplace Kernel Reduction (`arXiv:2208.03761v2`, `thesis.tex`, Section 4.1, Eq. (4.5))
 
-- **Source Location**: `arXiv:2208.03761v1` (`thesis.tex`), Chapter 4, Section 4.1 (*Matérn Class
+- **Source Location**: `arXiv:2208.03761v2` (`thesis.tex`), Chapter 4, Section 4.1 (*Matérn Class
   of Kernels*), Equations (4.3) and (4.5).
 - **Source Statement**: After defining the Matérn kernel in Eq. (4.3) with scaled distance argument
   $r = \sqrt{2\nu}\,\|\mathbf{x} - \mathbf{z}\|/\ell$, the text states that setting $\nu = 1/2$
@@ -40,9 +42,9 @@ mathematically exact identity proved in the Lean 4 modules.
 
 ---
 
-### 2. Unit Diagonal Normalization of $\ddot{k}_{\mathrm{NTK}}$ (`arXiv:2208.03761v1`, `thesis.tex`, Section 4.2, Eq. (4.13))
+### 2. Unit Diagonal Normalization of $\ddot{k}_{\mathrm{NTK}}$ (`arXiv:2208.03761v2`, `thesis.tex`, Section 4.2, Eq. (4.13))
 
-- **Source Location**: `arXiv:2208.03761v1` (`thesis.tex`), Chapter 4, Section 4.2 (*Neural Tangent
+- **Source Location**: `arXiv:2208.03761v2` (`thesis.tex`), Chapter 4, Section 4.2 (*Neural Tangent
   Kernel*), Definition 8.2, Equations (4.8)–(4.13).
 - **Source Statement**: Following Definition 8.2, the text introduces the normalized recursive neural
   tangent kernel in Eq. (4.13),
@@ -72,9 +74,9 @@ mathematically exact identity proved in the Lean 4 modules.
 
 ---
 
-### 3. Leading Product in the Factored $\beta$-Derivative of $\Theta^{(L)}$ (`arXiv:2208.03761v1`, `thesis.tex`, Appendix A, Proposition 2)
+### 3. Leading Product in the Factored $\beta$-Derivative of $\Theta^{(L)}$ (`arXiv:2208.03761v2`, `thesis.tex`, Appendix A, Proposition 2)
 
-- **Source Location**: `arXiv:2208.03761v1` (`thesis.tex`), Appendix A, Proposition 2.
+- **Source Location**: `arXiv:2208.03761v2` (`thesis.tex`), Appendix A, Proposition 2.
 - **Source Statement**: Proposition 2 states the partial derivative of $\Theta^{(L)}$ with respect
   to $\beta$ in factored form as
   $$\frac{\partial \Theta^{(L)}}{\partial \beta}
@@ -100,9 +102,9 @@ mathematically exact identity proved in the Lean 4 modules.
 
 ---
 
-### 4. Depth Normalization Factor in the Large-$\beta$ Limit (`arXiv:2208.03761v1`, `thesis.tex`, Appendix B, Proposition 3)
+### 4. Depth Normalization Factor in the Large-$\beta$ Limit (`arXiv:2208.03761v2`, `thesis.tex`, Appendix B, Proposition 3)
 
-- **Source Location**: `arXiv:2208.03761v1` (`thesis.tex`), Appendix B, Proposition 3 and its
+- **Source Location**: `arXiv:2208.03761v2` (`thesis.tex`), Appendix B, Proposition 3 and its
   derivation.
 - **Source Statement**: Proposition 3 writes the large-bias limit as
   $$\lim_{\beta \to \infty} \ddot{k}_{\mathrm{NTK}}(\mathbf{x}, \mathbf{z}; 1, \beta)
@@ -134,9 +136,9 @@ mathematically exact identity proved in the Lean 4 modules.
 
 ---
 
-### 5. Representer Theorem Regularization Strictness and KRR Specialization (`arXiv:2208.03761v1`, `thesis.tex`, Chapter 3, Section 3.3, Theorem 6.1)
+### 5. Representer Theorem Regularization Strictness and KRR Specialization (`arXiv:2208.03761v2`, `thesis.tex`, Chapter 3, Section 3.3, Theorem 6.1)
 
-- **Source Location**: `arXiv:2208.03761v1` (`thesis.tex`), Chapter 3, Section 3.3 (*Representer
+- **Source Location**: `arXiv:2208.03761v2` (`thesis.tex`), Chapter 3, Section 3.3 (*Representer
   Theorem*), Theorem 6.1 and the subsequent KRR discussion.
 - **Source Statement**: Theorem 6.1 allows $\lambda \ge 0$ while stating that the minimizer
   $f_{\mathrm{opt}} \in \mathcal{H}_k$ of $\sum_{i=1}^n L(y_i, f(\mathbf{x}_i)) + \lambda \|f\|_k^2$
@@ -166,9 +168,9 @@ mathematically exact identity proved in the Lean 4 modules.
 
 ---
 
-### 6. Additive White-Noise Covariance Bilinearity (`arXiv:2208.03761v1`, `thesis.tex`, Chapter 5, Section 5.1, Eq. (5.7))
+### 6. Additive White-Noise Covariance Bilinearity (`arXiv:2208.03761v2`, `thesis.tex`, Chapter 5, Section 5.1, Eq. (5.7))
 
-- **Source Location**: `arXiv:2208.03761v1` (`thesis.tex`), Chapter 5, Section 5.1 (*Setup*),
+- **Source Location**: `arXiv:2208.03761v2` (`thesis.tex`), Chapter 5, Section 5.1 (*Setup*),
   Equation (5.7).
 - **Source Statement**: The intermediate expansion of
   $\mathrm{cov}(f(\mathbf{s}) + \epsilon(\mathbf{s}), f(\mathbf{t}) + \epsilon(\mathbf{t}))$ repeats
@@ -184,7 +186,7 @@ mathematically exact identity proved in the Lean 4 modules.
 - **Title**: *An Empirical Analysis of the Laplace and Neural Tangent Kernels*
 - **Author(s)**: Ronaldas Paulius Lencevičius
 - **Copyright**: Copyright © 2022 Ronaldas Paulius Lencevičius (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.03761 (`arXiv:2208.03761v1`); California State University's ScholarWorks, Summer (2022)
+- **Source**: https://arxiv.org/abs/2208.03761 (`arXiv:2208.03761v2`); California State University's ScholarWorks, Summer (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -195,7 +197,7 @@ mathematically exact identity proved in the Lean 4 modules.
 
 This directory contains a Lean 4 formalization of the mathematical definitions, propositions,
 theorems, and analytical identities in Ronaldas Paulius Lencevičius, *"An Empirical Analysis of the
-Laplace and Neural Tangent Kernels"* (`arXiv:2208.03761v1`), proved under standard Lean axioms
+Laplace and Neural Tangent Kernels"* (`arXiv:2208.03761v2`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2208_03761`:
 
 - **Mathematical theory (Chapters 2–4 & Appendices A–B)**: All definitions, propositions, theorems,
@@ -220,7 +222,7 @@ Laplace and Neural Tangent Kernels"* (`arXiv:2208.03761v1`), proved under standa
 
 ## Section-to-Module Mapping
 
-| Source Chapter / Section (`arXiv:2208.03761v1`, `thesis.tex`) | Lean 4 Module | Key Formalized Declarations (`namespace Papers.arxiv_2208_03761`) |
+| Source Chapter / Section (`arXiv:2208.03761v2`, `thesis.tex`) | Lean 4 Module | Key Formalized Declarations (`namespace Papers.arxiv_2208_03761`) |
 |:--- |:--- |:--- |
 | **Chapter 2, Section 2.1**: Data Fitting Problem (Eqs. (2.1)–(2.7)) | `Papers/arxiv_2208_03761/Regression.lean` | `absErrorLoss`, `sqErrorLoss`, `empiricalLoss`, `linearModel`, `penalizedEmpiricalLoss`, `ridgePenalty`, `lassoPenalty` |
 | **Chapter 2, Section 2.2**: Gaussian Processes (Definitions 2.1–2.2, Theorem 2.1, Eqs. (2.8)–(2.12)) | `Papers/arxiv_2208_03761/Regression.lean` | `gpKernelQuadForm`, `gpKernelMatrix`, `IsPositiveDefiniteKernel`, `IsGaussianProcessWithMeanCov`, `exists_gaussianProcess_of_isPositiveDefiniteKernel`, `gpTrainCovMatrix`, `gpTestCovMatrix`, `gpTrainTestCovMatrix`, `gpTestTrainCovMatrix`, `gpNoisyTrainMatrix`, `gpJointPriorCovMatrix`, `gpPosteriorMean`, `gpPosteriorMeanFn`, `gpPosteriorCov`, `IsPositiveDefiniteKernel.posSemidef_gpPosteriorCov` |

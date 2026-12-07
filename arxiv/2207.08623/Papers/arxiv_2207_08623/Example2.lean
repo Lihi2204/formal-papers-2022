@@ -49,11 +49,11 @@ Mechanics* (`arXiv:2207.08623v1`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Example 2, Eq. (19) (,
-  line 240): `ex2InitSA`, `innerAmp_ex2InitSA_self`.
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Example 2, Eq. (19) (line 240):
+  `ex2InitSA`, `innerAmp_ex2InitSA_self`.
 * `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Example 2, Eqs. (20)–(21) (lines 244–249):
   `ex2UnitaryA`, `ex2GlobalU`, `ex2FinalSB_eq`.
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Figure 2 (, lines 262–265):
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Figure 2 (lines 262–265):
   `ex2_fig2_transition_probs`.
 * `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Example 2, Eq. (22) & QCR comparison (lines
   252–260): `ex2_classicalBayesRetrodiction`, `ex2_isClassicalDeterministicInference`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmay Singal, Che Chiang, Eugene Hsu,
    Eunsang Kim, Hsi-Sheng Goan, Min-Hsiu Hsieh, "Counting stabiliser codes for arbitrary
-   dimension", arXiv:2209.01449 (v1), https://arxiv.org/abs/2209.01449, DOI:
+   dimension", arXiv:2209.01449 (v2), https://arxiv.org/abs/2209.01449, DOI:
    https://doi.org/10.22331/q-2023-07-06-1048. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,10 +32,10 @@ import Papers.arxiv_2209_01449.TnkDecomposition
 import TauCeti.Data.ZMod.Divisibility
 
 /-!
-# Counting $[[n, k]]_d$ Stabilizer Codes (`arXiv:2209.01449v1`)
+# Counting $[[n, k]]_d$ Stabilizer Codes (`arXiv:2209.01449v2`)
 
 This module formalizes Section 5 (`sec:cardinality_nkd`) of "Counting stabiliser codes for
-arbitrary dimension" (`arXiv:2209.01449v1`) under standard Lean axioms:
+arbitrary dimension" (`arXiv:2209.01449v2`) under standard Lean axioms:
 
 - **Counting quantities**: `nStab n k d`, `nStabSpaces n k d`, `nStabStates n d`, and
   `zetaFactor p n k`.

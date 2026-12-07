@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Papers.arxiv_2212_12500.ThreePointKKT
 
 Completes the variational support reduction from finite distributions on `[0, 1]` to three-point
 distributions supported on `{a₁, a₂, 1}` with `0 ≤ a₁ ≤ 1/4` and `a₁ ≤ a₂ ≤ 1/2`
-(`\label{subsec:redSup_to4}` of Cambie 2022, `arXiv:2212.12500v1`), using only standard Lean axioms.
+(`subsec:redSup_to4` of Cambie 2022, `arXiv:2212.12500v2`), using only standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ distributions supported on `{a₁, a₂, 1}` with `0 ≤ a₁ ≤ 1/4` and `a₁
 
 ## Source correspondence
 
-* `UCconj.tex:362-396`: parametric derivatives of `sawinF`,
+* `main.tex:410-486`: parametric derivatives of `sawinF`,
   weighted second-derivative sign-change zero counting, and `discreteSawinInequality_of_threePoint`.
 -/
 

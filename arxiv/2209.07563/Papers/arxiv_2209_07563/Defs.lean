@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Bruce Pell, Samantha Brozak, Tin Phan,
    Fuqing Wu, Yang Kuang, "The emergence of a virus variant: dynamics of a competition model
    with cross-immunity time-delay validated by wastewater surveillance data for COVID-19",
-   arXiv:2209.07563 (v1), https://arxiv.org/abs/2209.07563v1. Original paper copyright (c) 2022
+   arXiv:2209.07563 (v2), https://arxiv.org/abs/2209.07563v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import PaperLib.Analysis.ODE.PlanarEquilibrium
 # Core Model Definitions, Equilibria, Reproduction Numbers, and Jacobians
 
 This module formalizes the mathematical objects introduced in Sections 2 and 3 of Pell, Brozak,
-Phan, Wu, and Kuang (`arXiv:2209.07563v1`):
+Phan, Wu, and Kuang (`arXiv:2209.07563v2`):
 
 1. **Four-dimensional two-strain competition model with cross-immunity delay**: vector fields on
    the canonical state carrier `Fin 4 → ℝ` (`0 ↦ S`, `1 ↦ I₁`, `2 ↦ I₂`, `3 ↦ Rₗ`) in step form
@@ -75,7 +75,7 @@ Phan, Wu, and Kuang (`arXiv:2209.07563v1`):
 
 ## Source correspondence
 
-* `Draft6.tex` (`arXiv:2209.07563v1`):
+* `Draft6.tex` (`arXiv:2209.07563v2`):
   - Section 2: `\label{eqn: model1}` (L196–204), initial histories (L217–218),
     total population $N$ (L285), basic reproduction numbers $R_i$ (L331–333), steady states
     `\label{eqn: E_0}` (L338), `\label{eqn: E_1}` (L343), `\label{eqn: E_2}` (L348),

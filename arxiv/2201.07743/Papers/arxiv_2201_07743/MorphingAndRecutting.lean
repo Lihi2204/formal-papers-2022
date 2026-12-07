@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module bridges the line-arrangement space `L(ρ, σ)` (`LineArrangement`,
 `ArrangementPolynomial`) and the circle-arc coordinate space `CyclicQuadCoords`
 (`CircleCoordinates`), proving invariance of `brahmaguptaRatio` under both morphing and recutting
 from Richard Evan Schwartz's *Conway's Nightmare: Brahmagupta and Butterflies*
-(`arXiv:2201.07743v1`, `brahma.tex` lines 169--173 and 204--207, `pic1.eps`):
+(`arXiv:2201.07743v4`, `brahma.tex` lines 169--173 and 204--207, `pic1.eps`):
 
 * **Morphing (`AreMorphs`) and generic cyclic quads (`IsGenericCyclicQuad`)**: two convex cyclic
   quadrilaterals are morphs if they have the same interior angles; `Q` is generic when neither

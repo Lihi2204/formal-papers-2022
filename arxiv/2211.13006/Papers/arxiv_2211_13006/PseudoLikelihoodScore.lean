@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiangming Meng, Yoshiyuki Kabashima,
-   "Quantized Compressed Sensing with Score-based Generative Models", arXiv:2211.13006 (v1),
+   "Quantized Compressed Sensing with Score-based Generative Models", arXiv:2211.13006 (v4),
    https://arxiv.org/abs/2211.13006. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,18 +63,18 @@ This module proves the main theoretical results of Meng and Kabashima (2022):
 
 ## Source correspondence
 
-* `iclr2023_conference.tex` (`arXiv:2211.13006v1`):
-  Theorem 1 (`\ref{theorem-noise-likelohood-score}`, eqs. (11)–(13)), Corollary 1
-  (`\ref{noise-likelohood-score-1bit}`, eqs. (14)–(15)), Corollary 2
-  (`\ref{noise-likelohood-score-linear}`, eqs. (16)–(18)), and Appendices A, C, and D
-  (including eq. (19)).
+* `iclr2023_conference.tex` (`arXiv:2211.13006v4`):
+  Theorem 1 (`iclr2023_conference.tex:218-235`, eqs. (11)–(13)), Corollary 1
+  (`iclr2023_conference.tex:238-253`, eqs. (14)–(15)), Corollary 2
+  (`iclr2023_conference.tex:256-273`, eqs. (16)–(18)), and Appendices A, C, and D
+  (including eq. (19) at `iclr2023_conference.tex:442-444`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Matrix Set
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -90,16 +90,16 @@ noncomputable def extendedExpNegHalfSq : EReal → ℝ
   | (t : ℝ) => Real.exp (-t ^ 2 / 2)
 
 @[simp]
-theorem extendedExpNegHalfSq_bot : extendedExpNegHalfSq ⊥ = 0 :=
+theorem extendedExpNegHalfSq_bot : extendedExpNegHalfSq ⊥ = 0 := by
   rfl
 
 @[simp]
-theorem extendedExpNegHalfSq_top : extendedExpNegHalfSq ⊤ = 0 :=
+theorem extendedExpNegHalfSq_top : extendedExpNegHalfSq ⊤ = 0 := by
   rfl
 
 @[simp]
 theorem extendedExpNegHalfSq_coe (t : ℝ) :
-    extendedExpNegHalfSq (t : EReal) = Real.exp (-t ^ 2 / 2) :=
+    extendedExpNegHalfSq (t : EReal) = Real.exp (-t ^ 2 / 2) := by
   rfl
 
 /-- Oriented extended-real Gaussian integral `∫_a^b exp(-t² / 2) dt` for `a, b ∈ [-∞, +∞]`,
@@ -109,7 +109,7 @@ noncomputable def extendedGaussianIntegral (a b : EReal) : ℝ :=
 
 /-- Unfolding lemma for `extendedGaussianIntegral`. -/
 theorem extendedGaussianIntegral_def (a b : EReal) :
-    extendedGaussianIntegral a b = Real.sqrt (2 * π) * (stdNormCDF b - stdNormCDF a) :=
+    extendedGaussianIntegral a b = Real.sqrt (2 * π) * (stdNormCDF b - stdNormCDF a) := by
   rfl
 
 /-- On finite real endpoints `a, b : ℝ`, `extendedGaussianIntegral` equals the interval integral
@@ -267,7 +267,7 @@ theorem quantizedBinProb_def {N : Type*} [Fintype N] (β σ : ℝ) (l u : EReal)
     (a : EuclideanSpace ℝ N) (xTilde : EuclideanSpace ℝ N) :
     quantizedBinProb β σ l u a xTilde =
       stdNormCDF (-uTilde ⟪a, xTilde⟫ u (effectiveNoiseStd β σ a)) -
-        stdNormCDF (-lTilde ⟪a, xTilde⟫ l (effectiveNoiseStd β σ a)) :=
+        stdNormCDF (-lTilde ⟪a, xTilde⟫ l (effectiveNoiseStd β σ a)) := by
   rfl
 
 /-- For `l < u` and `0 < effectiveNoiseVar β σ a`, the single-measurement pseudo-likelihood
@@ -312,7 +312,7 @@ noncomputable def quantizedPseudoLikelihood {M N : Type*} [Fintype M] [Fintype N
 theorem quantizedPseudoLikelihood_def {M N : Type*} [Fintype M] [Fintype N]
     (β σ : ℝ) (l u : M → EReal) (A : Matrix M N ℝ) (xTilde : EuclideanSpace ℝ N) :
     quantizedPseudoLikelihood β σ l u A xTilde =
-      ∏ m : M, quantizedBinProb β σ (l m) (u m) (rowVec A m) xTilde :=
+      ∏ m : M, quantizedBinProb β σ (l m) (u m) (rowVec A m) xTilde := by
   rfl
 
 /-- `m`-th coordinate `g_m` of the noise-perturbed pseudo-likelihood score vector `G(β, y, A, x̃)`:
@@ -332,7 +332,7 @@ theorem quantizedScoreCoord_def {N : Type*} [Fintype N] (β σ : ℝ) (l u : ERe
         extendedExpNegHalfSq (lTilde ⟪a, xTilde⟫ l (effectiveNoiseStd β σ a))) /
       (effectiveNoiseStd β σ a *
         extendedGaussianIntegral (lTilde ⟪a, xTilde⟫ l (effectiveNoiseStd β σ a))
-          (uTilde ⟪a, xTilde⟫ u (effectiveNoiseStd β σ a))) :=
+          (uTilde ⟪a, xTilde⟫ u (effectiveNoiseStd β σ a))) := by
   rfl
 
 /-- Noise-perturbed pseudo-likelihood score vector `G(β, y, A, x̃) ∈ ℝ^M`. -/
@@ -346,7 +346,7 @@ theorem quantizedScoreVec_apply {M N : Type*} [Fintype N]
     (β σ : ℝ) (l u : M → EReal) (A : Matrix M N ℝ)
     (xTilde : EuclideanSpace ℝ N) (m : M) :
     quantizedScoreVec β σ l u A xTilde m =
-      quantizedScoreCoord β σ (l m) (u m) (rowVec A m) xTilde :=
+      quantizedScoreCoord β σ (l m) (u m) (rowVec A m) xTilde := by
   rfl
 
 /-- Single-measurement log-pseudo-likelihood gradient:
@@ -416,7 +416,7 @@ theorem quantizedCondLikelihood_def {M N : Type*} [Fintype M] [Fintype N] [Decid
     quantizedCondLikelihood σ l u A x =
       (multivariateGaussian (0 : EuclideanSpace ℝ M) (σ ^ 2 • (1 : Matrix M M ℝ))).real
         {n | ∀ m, l m ≤ ((A.toEuclideanLin x + n) m : EReal) ∧
-          ((A.toEuclideanLin x + n) m : EReal) < u m} :=
+          ((A.toEuclideanLin x + n) m : EReal) < u m} := by
   rfl
 
 /-- Appendix A eq. (19) marginalization bridge under Assumption 1 (`IsUninformativePrior`):
@@ -514,15 +514,18 @@ theorem quantizedJointProb_eq_integral_of_uninformativePrior
     refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
     rfl
   have hX_cont : Continuous (fun z : EuclideanSpace ℝ N ↦ xTilde + β • z) := by fun_prop
+  have hps : perturbedSignal xTilde β w = (fun z : EuclideanSpace ℝ N ↦ xTilde + β • z) ∘ w :=
+    funext fun ω ↦ perturbedSignal_def xTilde β w ω
   have hX_law : HasLaw (perturbedSignal xTilde β w) μX P := by
+    rw [hps]
     refine ⟨hX_cont.measurable.comp_aemeasurable hw.aemeasurable, ?_⟩
-    change P.map ((fun z : EuclideanSpace ℝ N ↦ xTilde + β • z) ∘ w) = μX
     rw [← AEMeasurable.map_map_of_aemeasurable hX_cont.aemeasurable hw.aemeasurable, hw.map_eq,
       ← multivariateGaussian_zero_one]
     simpa [μX, S] using TauCeti.Probability.map_add_smul_multivariateGaussian
       (0 : EuclideanSpace ℝ N) Matrix.PosSemidef.one xTilde β
-  have hXn_indep : perturbedSignal xTilde β w ⟂ᵢ[P] n :=
-    hindep.comp hX_cont.measurable measurable_id
+  have hXn_indep : perturbedSignal xTilde β w ⟂ᵢ[P] n := by
+    rw [hps]
+    exact hindep.comp hX_cont.measurable measurable_id
   have hprod_law : HasLaw (fun ω ↦ (perturbedSignal xTilde β w ω, n ω)) (μX.prod μN) P :=
     hXn_indep.hasLaw_prod hX_law hn
   have h_pre : (μX.prod μN).real E =
@@ -593,7 +596,8 @@ theorem quantizedJointProb_eq_pseudoLikelihood {Ω M N : Type*} {mΩ : Measurabl
     have hs_pos := effectiveNoiseStd_pos_of_var_pos (hvar m)
     have hv_eq : effectiveNoiseVarNNReal β σ (rowVec A m) =
         ⟨(effectiveNoiseStd β σ (rowVec A m)) ^ 2, sq_nonneg _⟩ :=
-      Subtype.ext (effectiveNoiseStd_sq β σ (rowVec A m)).symm
+      Subtype.ext ((coe_effectiveNoiseVarNNReal β σ (rowVec A m)).trans
+        (effectiveNoiseStd_sq β σ (rowVec A m)).symm)
     rw [hS_eq, hv_eq, gaussianIntervalProb_eq_cdf_sub (hlu m) hs_pos, quantizedBinProb_def,
       inner_rowVec_eq_toEuclideanLin]
   rw [hset_eq, measureReal_def, hmeas_inter, ENNReal.toReal_prod, quantizedPseudoLikelihood_def]
@@ -770,7 +774,7 @@ noncomputable def oneBitScoreVec {M N : Type*} [Fintype N]
 theorem oneBitScoreVec_apply {M N : Type*} [Fintype N]
     (β σ : ℝ) (y : M → SignBit) (A : Matrix M N ℝ)
     (xTilde : EuclideanSpace ℝ N) (m : M) :
-    oneBitScoreVec β σ y A xTilde m = oneBitScoreCoord β σ (y m) (rowVec A m) xTilde :=
+    oneBitScoreVec β σ y A xTilde m = oneBitScoreCoord β σ (y m) (rowVec A m) xTilde := by
   rfl
 
 /-- Equivalence of `quantizedScoreCoord` specialized to `signQuantizer` and `oneBitScoreCoord`. -/
@@ -829,8 +833,8 @@ theorem corollary_noise_likelihood_score_1bit {Ω M N : Type*} {mΩ : Measurable
   have hlu : ∀ m : M, signQuantizer.lower (y m) < signQuantizer.upper (y m) := by
     intro m
     cases y m
-    · exact EReal.bot_lt_coe _
-    · exact EReal.coe_lt_top _
+    · simp
+    · simp
   rw [theorem_noise_likelihood_score_quantizer β signQuantizer y hlu hA hvar hw hn hindep xTilde]
   congr 1
   ext m
@@ -854,7 +858,7 @@ theorem linearPseudoLikelihood_def {M N : Type*} [Fintype M] [Fintype N]
     (A : Matrix M N ℝ) (xTilde : EuclideanSpace ℝ N) :
     linearPseudoLikelihood β σ y A xTilde =
       TauCeti.Probability.multivariateGaussianPDFReal (A.toEuclideanLin xTilde)
-        (effectiveNoiseCov β σ A) y :=
+        (effectiveNoiseCov β σ A) y := by
   rfl
 
 /-- Diagonal-case linear pseudo-likelihood score vector `G_linear(β, y, A, x̃)` with `m`-th entry
@@ -870,7 +874,7 @@ theorem linearDiagScoreVec_apply {M N : Type*} [Fintype N] [DecidableEq N]
     (β σ : ℝ) (y : EuclideanSpace ℝ M) (A : Matrix M N ℝ)
     (xTilde : EuclideanSpace ℝ N) (m : M) :
     linearDiagScoreVec β σ y A xTilde m =
-      (y m - (A.toEuclideanLin xTilde) m) / effectiveNoiseVar β σ (rowVec A m) :=
+      (y m - (A.toEuclideanLin xTilde) m) / effectiveNoiseVar β σ (rowVec A m) := by
   rfl
 
 /-- Unquantized linear noise-perturbed pseudo-likelihood score for general sensing matrices `A`:
@@ -1175,16 +1179,21 @@ theorem linearCondLikelihood_integral_eq_pseudoLikelihood {M N : Type*} [Fintype
         TauCeti.Probability.multivariateGaussianPDF_def]
       rfl
     have hX_cont : Continuous (fun z : EuclideanSpace ℝ N ↦ xTilde + β • z) := by fun_prop
+    have hps : perturbedSignal xTilde β
+        (Prod.fst : EuclideanSpace ℝ N × EuclideanSpace ℝ M → EuclideanSpace ℝ N) =
+        (fun z : EuclideanSpace ℝ N ↦ xTilde + β • z) ∘ Prod.fst :=
+      funext fun ω ↦ perturbedSignal_def xTilde β Prod.fst ω
     have hX_law : HasLaw (perturbedSignal xTilde β Prod.fst) μX P := by
+      rw [hps]
       refine ⟨hX_cont.measurable.comp_aemeasurable hw.aemeasurable, ?_⟩
-      change P.map ((fun z : EuclideanSpace ℝ N ↦ xTilde + β • z) ∘ Prod.fst) = μX
       rw [← AEMeasurable.map_map_of_aemeasurable hX_cont.aemeasurable hw.aemeasurable, hw.map_eq]
       dsimp only [μW]
       rw [← multivariateGaussian_zero_one]
       simpa [μX, Pmat] using TauCeti.Probability.map_add_smul_multivariateGaussian
         (0 : EuclideanSpace ℝ N) Matrix.PosSemidef.one xTilde β
-    have hXn_indep : perturbedSignal xTilde β Prod.fst ⟂ᵢ[P] Prod.snd :=
-      hindep.comp hX_cont.measurable measurable_id
+    have hXn_indep : perturbedSignal xTilde β Prod.fst ⟂ᵢ[P] Prod.snd := by
+      rw [hps]
+      exact hindep.comp hX_cont.measurable measurable_id
     have hprod_law : HasLaw (fun ω ↦ (perturbedSignal xTilde β Prod.fst ω, Prod.snd ω))
         (μX.prod μN) P :=
       hXn_indep.hasLaw_prod hX_law hn

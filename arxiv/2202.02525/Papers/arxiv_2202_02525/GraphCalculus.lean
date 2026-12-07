@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to a
-   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v2,
+   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v3,
    https://arxiv.org/abs/2202.02525v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 # Discrete Graph Calculus, Poincaré Inequality, and Maximum Principle
 
 This module develops the discrete analysis on connected finite weighted graphs needed for the
-generalized self-dual Chern–Simons equation of Yuanyang Hu (`arXiv:2202.02525v2`, Section 2):
+generalized self-dual Chern–Simons equation of Yuanyang Hu (`arXiv:2202.02525v3`, Section 2):
 
 - **Operators on weighted graphs**: positive weighted connected graphs `IsPositiveWeightedGraph`,
   vertex measure integration `graphIntegral`, graph volume `graphVol`, negative-semidefinite
@@ -43,7 +43,7 @@ generalized self-dual Chern–Simons equation of Yuanyang Hu (`arXiv:2202.02525v
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02525v2`):
+Corresponds to `main.tex` (`arXiv:2202.02525v3`):
 - Section 1, `\eqref{E1}`: `IsChernSimonsSolution`, `criticalLowerBound`
 - Section 2, `\eqref{1}`, `\label{2.2}`, `\label{22}`, `\label{24}`:
   `graphLaplacian`, `carreDuChamp`, `gradNorm`, `graphIntegral`, `graphVol`, `lpNorm`,

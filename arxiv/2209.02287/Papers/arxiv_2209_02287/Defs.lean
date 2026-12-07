@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kees van Berkel, Tim S. Lyon, Matteo
    Pascucci, "A logical analysis of instrumentality judgments: means-end relations in the
-   context of experience and expectations", arXiv:2209.02287 (v1),
+   context of experience and expectations", arXiv:2209.02287 (v2),
    https://arxiv.org/abs/2209.02287.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ public import Mathlib.Logic.Relation
 Formalizes the action algebra $\mathcal{L}_{\mathsf{Act}}$, logical language
 $\mathcal{L}_{\mathsf{TLAE}}$, recursive action translation, agentive modal abbreviations,
 relational frames and models, irreflexivity and acyclicity of frame relations, the Hilbert-style
-axiomatization, soundness, and consistency from `arXiv:2209.02287v1` under standard Lean axioms.
+axiomatization, soundness, and consistency from `arXiv:2209.02287v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ axiomatization, soundness, and consistency from `arXiv:2209.02287v1` under stand
 
 ## Source correspondence
 
-- `Resubmission2022.tex` (`arXiv:2209.02287v1`), Section 3.2 (,
+- `Resubmission2022.tex` (`arXiv:2209.02287v2`), Section 3.2 (,
   lines 673–725, , , ), Section 3.3,
   Section 3.4 (–), and Section 4 Soundness
   and Consistency theorems (lines 1013–1027).

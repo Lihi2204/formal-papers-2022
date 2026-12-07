@@ -15,15 +15,15 @@ public import PaperLib.Topology.MetricSpace.RoundMetric.MetricConvexity
 /-!
 # Connected-Component Pair Characterizations and Spider Gluing (`arXiv:2209.03101v1`)
 
-This module formalizes Theorem 3.14 (`\label{th7}`, lines 329--338) and Remark 2 (lines 339--341)
-of Section 3 (`\label{sec2}`) of Jitender Singh and T. D. Narang, *"Round and sleek subspaces of
+This module formalizes Theorem 3.14 (lines 329--338) and Remark 2 (lines 339--341)
+of Section 3 of Jitender Singh and T. D. Narang, *"Round and sleek subspaces of
 linear metric spaces and metric spaces"* (`arXiv:2209.03101v1`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Fixed-metric component-pair characterizations**:
    `isRoundMetricSpace_iff_pair_connectedComponents` and
    `isSleekMetricSpace_iff_pair_connectedComponents`.
-2. **Spider-metric gluing and topological component-pair characterizations (`\label{th7}`)**:
+2. **Spider-metric gluing and topological component-pair characterizations (Theorem 3.14)**:
    `isRoundSpace_iff_pair_connectedComponents` and `isSleekSpace_iff_pair_connectedComponents`
    (constructed by gluing compatible round/sleek metrics from component pairs along a hub vertex
    without requiring a pre-existing ambient metric).
@@ -34,25 +34,25 @@ linear metric spaces and metric spaces"* (`arXiv:2209.03101v1`), under standard 
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.03101».exists_open_separation_iff_exists_connectedComponent_ne`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_iff_pair_connectedComponents`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_iff_pair_connectedComponents`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_iff_pair_connectedComponents`,
-  `Papers.«arxiv-2209.03101».isSleekSpace_iff_pair_connectedComponents`.
-- `Papers.«arxiv-2209.03101».isRoundMetricSpace_Icc`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_Icc`,
-  `Papers.«arxiv-2209.03101».locallyConnectedSpace_Icc_union_Icc`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_connectedComponent_Icc_union_Icc`,
-  `Papers.«arxiv-2209.03101».not_isRoundSpace_Icc_union_Icc`,
-  `Papers.«arxiv-2209.03101».two_closed_intervals_locallyConnected_components_round_not_round`.
+- `Papers.arxiv_2209_03101.exists_open_separation_iff_exists_connectedComponent_ne`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_iff_pair_connectedComponents`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_iff_pair_connectedComponents`,
+  `Papers.arxiv_2209_03101.isRoundSpace_iff_pair_connectedComponents`,
+  `Papers.arxiv_2209_03101.isSleekSpace_iff_pair_connectedComponents`.
+- `Papers.arxiv_2209_03101.isRoundMetricSpace_Icc`,
+  `Papers.arxiv_2209_03101.isRoundSpace_Icc`,
+  `Papers.arxiv_2209_03101.locallyConnectedSpace_Icc_union_Icc`,
+  `Papers.arxiv_2209_03101.isRoundSpace_connectedComponent_Icc_union_Icc`,
+  `Papers.arxiv_2209_03101.not_isRoundSpace_Icc_union_Icc`,
+  `Papers.arxiv_2209_03101.two_closed_intervals_locallyConnected_components_round_not_round`.
 
 ## Source correspondence
 
-- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 3
-  (`\label{sec2}`): Theorem 3.14 (`\label{th7}`, lines 329--338) and Remark 2 (lines 339--341).
+- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 3:
+  Theorem 3.14 (lines 329--338) and Remark 2 (lines 339--341).
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Topology
@@ -91,7 +91,7 @@ private lemma exists_connectedComponent_ne_and_mem_union {X : Type*} [Topologica
     · exact ⟨a, hxa, Or.inl (hxy ▸ mem_connectedComponent)⟩
   · exact ⟨y, hxy, Or.inr mem_connectedComponent⟩
 
-/-- Fixed-metric counterpart of `\label{th7}` (roundness): on a locally connected metric space
+/-- Fixed-metric counterpart of Theorem 3.14 (roundness): on a locally connected metric space
 admitting an open separation, the metric is round iff it is round on the union of every pair of
 distinct connected components. -/
 theorem isRoundMetricSpace_iff_pair_connectedComponents {X : Type*} [MetricSpace X]
@@ -115,7 +115,7 @@ theorem isRoundMetricSpace_iff_pair_connectedComponents {X : Type*} [MetricSpace
   obtain ⟨w, hw_ball, hw_dist⟩ := Metric.mem_closure_iff.mp hy_cb ε hε
   exact ⟨w.1, hw_ball, hw_dist⟩
 
-/-- Fixed-metric counterpart of `\label{th7}` (sleekness): on a locally connected metric space
+/-- Fixed-metric counterpart of Theorem 3.14 (sleekness): on a locally connected metric space
 admitting an open separation, the metric is sleek iff it is sleek on the union of every pair of
 distinct connected components. -/
 theorem isSleekMetricSpace_iff_pair_connectedComponents {X : Type*} [MetricSpace X]
@@ -139,7 +139,7 @@ theorem isSleekMetricSpace_iff_pair_connectedComponents {X : Type*} [MetricSpace
       hV_open.preimage continuous_subtype_val, hyV⟩
   rwa [Metric.interior_closedBall_eq_ball (⟨x, hxS⟩ : S) hr] at hy_int
 
-/-! ### 2. Spider-Metric Gluing and Topological Component-Pair Characterizations (`\label{th7}`) -/
+/-! ### 2. Spider-Metric Gluing and Topological Component-Pair Characterizations (Theorem 3.14) -/
 
 section SpiderGluing
 
@@ -437,7 +437,7 @@ private lemma compRep_connectedComponent_ne {X : Type*} [TopologicalSpace X]
   have h1 := ConnectedComponents.coe_eq_coe.mpr hEq
   rw [mk_compRep c, mk_compRep (ν c)] at h1; exact hν c h1.symm
 
-/-- **Theorem `\label{th7}` (roundness)**: on a locally connected topological space (in particular,
+/-- **Theorem 3.14 (roundness)**: on a locally connected topological space (in particular,
 any locally connected metrizable space) admitting an open separation, the space is a round space iff
 the union of every pair of distinct connected components is a round space. -/
 theorem isRoundSpace_iff_pair_connectedComponents {X : Type*} [TopologicalSpace X]
@@ -460,7 +460,7 @@ theorem isRoundSpace_iff_pair_connectedComponents {X : Type*} [TopologicalSpace 
   exact ⟨⟨spiderMetricSpace hν m hm_top, rfl,
     isRoundMetricSpace_spiderMetricSpace hν m hm_top hm_round⟩⟩
 
-/-- **Theorem `\label{th7}` (sleekness)**: on a locally connected topological space (in particular,
+/-- **Theorem 3.14 (sleekness)**: on a locally connected topological space (in particular,
 any locally connected metrizable space) admitting an open separation, the space is a sleek space iff
 the union of every pair of distinct connected components is a sleek space. -/
 theorem isSleekSpace_iff_pair_connectedComponents {X : Type*} [TopologicalSpace X]
@@ -592,7 +592,7 @@ theorem not_isRoundSpace_Icc_union_Icc :
   exact TopologicalSpace.not_isRoundSpace_of_isOpen_isCompact isClopen_left_Icc_union_Icc.2
     isClopen_left_Icc_union_Icc.1.isCompact hK₁_ne hK₁_ne_univ
 
-/-- Sharpness witness for `\label{th7}` (Remark 2): $X = [0, 1] \cup [2, 3] \subseteq \mathbb{R}$ is
+/-- Sharpness witness for Theorem 3.14 (Remark 2): $X = [0, 1] \cup [2, 3] \subseteq \mathbb{R}$ is
 metrizable and locally connected, and every connected component of $X$ is a round space, yet $X$
 itself admits no compatible round metric. -/
 theorem two_closed_intervals_locallyConnected_components_round_not_round :

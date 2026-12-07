@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2209_07142.CurvesCase2
 /-!
 # Case 2 Vanishing-Viscosity and Distributional Limits (`u_a > 0`, `u_b > 0`)
 
-This module formalizes Case 2 (`u_a > 0`, `u_b > 0`) of Abhishek Das's paper `arXiv:2209.07142v1`
+This module formalizes Case 2 (`u_a > 0`, `u_b > 0`) of Abhishek Das's paper `arXiv:2209.07142v2`
 under standard Lean axioms: curve-ordering characterizations across `p_a`, `p_b`, `l`, and
 `case2GammaD`, five-region pointwise limits, global Lebesgue a.e. limits across all three subcases
 `d < x*`, `d = x*`, and `d > x*`, and spacetime distributional density limits.
@@ -36,13 +36,13 @@ under standard Lean axioms: curve-ordering characterizations across `p_a`, `p_b`
 
 ## Source correspondence
 
-* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`):
+* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`):
   Case 2 curves and theorem statement (lines 352–452) and five-region limit proof across Subcases
   1–3 (lines 1352–1672).
 
 ## Formalization Notes
 
-In Case 2 (`arXiv:2209.07142v1`, lines 358–391 and 431–435), the formulas for `γ_a`, `γ_c`, and
+In Case 2 (`arXiv:2209.07142v2`, lines 358–391 and 431–435), the formulas for `γ_a`, `γ_c`, and
 Subcase 3 `γ_d` write `(d - a)^2` and `(d - b)^2 / (2 u_b)` where `(b - a)^2` (`t*`) and
 `(d - a)^2 / (2 (u_a + u_b))` are required; this module proves the limits for the repaired curves
 `case2GammaA`, `case2GammaC`, and `case2GammaD`, while `Case2Errata.lean` provides compiling

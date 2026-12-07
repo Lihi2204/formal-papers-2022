@@ -1,20 +1,22 @@
 # Macroscopic Limits of Non-Local Kinetic Descriptions of Vehicular Traffic
 
-Lean 4 formalization of Felisia Angela Chiarello and Andrea Tosin, *Macroscopic limits of non-local kinetic descriptions of vehicular traffic* (`arXiv:2206.00914v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Felisia Angela Chiarello and Andrea Tosin, *Macroscopic limits of non-local kinetic descriptions of vehicular traffic* (`arXiv:2206.00914v2`).
 
 ## Source & Attribution
 
 - **Title**: *Macroscopic limits of non-local kinetic descriptions of vehicular traffic*
 - **Author(s)**: Felisia Angela Chiarello, Andrea Tosin
 - **Copyright**: Copyright © 2022 Felisia Angela Chiarello, Andrea Tosin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.00914 (`arXiv:2206.00914v1`); DOI: https://doi.org/10.3934/krm.2022038; Kinet. Relat. Models, 16(4):540-564, 2023
+- **Source**: https://arxiv.org/abs/2206.00914 (`arXiv:2206.00914v2`); DOI: https://doi.org/10.3934/krm.2022038; Kinet. Relat. Models, 16(4):540-564, 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All analytical results in Sections 2–4 and the concrete model families and analytical identities in Section 5 of `arXiv:2206.00914v1` are formalized and proved in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or unproven assumptions. Section 5 Monte Carlo simulations and numerical PDE plots (`alg:MC`, `alg:MC2`, Figures 1–12) are outside the scope of theorem formalization, while all analytical formulas and model comparisons in Section 5 (`eq:V1`, `eq:V2`, triangular kernel moments, finite-`ε` momentum balance, and Remark 5.1 reciprocity) are proved. See [Formalization Notes](#formalization-notes) for a minor typographical integration-limit note on `eq:feps-balance.laws-s`.
+All analytical results in Sections 2–4 and the concrete model families and analytical identities in Section 5 of `arXiv:2206.00914v2` are formalized and proved in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or unproven assumptions. Section 5 Monte Carlo simulations and numerical PDE plots (`alg:MC`, `alg:MC2`, Figures 1–12) are outside the scope of theorem formalization, while all analytical formulas and model comparisons in Section 5 (`eq:V1`, `eq:V2`, triangular kernel moments, finite-`ε` momentum balance, and Remark 5.1 reciprocity) are proved. See [Formalization Notes](#formalization-notes) for a minor typographical integration-limit note on `eq:feps-balance.laws-s`.
 
 ## Module Overview
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nasser Heydari, Kazuo Muroi, "Circular
-   Figures in Elamite Mathematics", arXiv:2212.12423 (v1), https://arxiv.org/abs/2212.12423.
+   Figures in Elamite Mathematics", arXiv:2212.12423 (v2), https://arxiv.org/abs/2212.12423.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 # Regular Polyarcs in the Euclidean Plane
 
 Formalization of Section 2 ("Circular Figures") of Nasser Heydari and Kazuo Muroi,
-*Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v1`), on canonical planar carriers
+*Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v2`), on canonical planar carriers
 in `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms:
 
 * **Section 2.1 (Regular concave polyarcs $\Psi^c_n$)**:
@@ -84,7 +84,7 @@ in `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms:
 
 ## Source correspondence
 
-* `CircularFigures.tex` (`arXiv:2212.12423v1`, `\S 2`):
+* `CircularFigures.tex` (`arXiv:2212.12423v2`, `\S 2`):
   - Footnote 2 (line 244): `concaveCenterRadius`, `dist_consecutive_concaveCenter_eq_two_mul`,
     `dist_consecutive_concaveCenter_eq_two_mul_iff`, `dist_concaveCenter_ge_two_mul`,
     `center_mem_regularConcavePolyarc`, `regularConcavePolyarc_nonempty`.

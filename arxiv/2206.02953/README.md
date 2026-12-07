@@ -1,14 +1,16 @@
 # Sampling without Replacement Leads to Faster Rates in Finite-Sum Minimax Optimization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Aniket Das, Bernhard Schölkopf, Michael Muehlebach
-- **arXiv**: `arXiv:2206.02953v1` (https://arxiv.org/abs/2206.02953, NeurIPS 2022)
+- **arXiv**: `arXiv:2206.02953v2` (https://arxiv.org/abs/2206.02953, NeurIPS 2022)
 - **Namespace**: `Papers.arxiv_2206_02953`
 - **Entrypoint**: `Papers/arxiv_2206_02953.lean`
 
 ## Scope & Foundations
 
 This directory formalizes the mathematical definitions, algorithms, lemmas, theorems, and
-structural remarks of `arXiv:2206.02953v1` (`neurips_2022.tex` and `supplement.tex`) in Lean 4
+structural remarks of `arXiv:2206.02953v2` (`neurips_2022.tex` and `supplement.tex`) in Lean 4
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional
 axioms or external megatheorems. Numerical benchmark plots in Section 5 and Appendix G and the
 narrative literature review in Appendix F contain no formalizable mathematical claims.
@@ -45,7 +47,7 @@ details:
 
 ## Formalization Notes
 
-This document records four places where compiled statements in `arXiv:2206.02953v1`
+This document records four places where compiled statements in `arXiv:2206.02953v2`
 (`neurips_2022.tex` and `supplement.tex`) omit a regime/ratio hypothesis or carry a factor-of-2
 slip. Each item is accompanied by a compiling counterexample on genuine Euclidean carriers in
 `Papers/arxiv_2206_02953/Counterexamples.lean` satisfying every standing assumption of the paper,
@@ -56,7 +58,7 @@ and `MainTheorems.lean`.
 
 ### 1. Missing Log-Positivity Threshold in Tuned GDA and PPM Convergence Rates
 
-- **Source locations (`arXiv:2206.02953v1`)**:
+- **Source locations (`arXiv:2206.02953v2`)**:
   - Theorem 1 (, `neurips_2022.tex:307-313`),
   - Theorem 2 (, `neurips_2022.tex:341-347`),
   - Theorem C.2 (, `supplement.tex:185-197`),
@@ -90,7 +92,7 @@ and `MainTheorems.lean`.
 
 ### 2. Missing Smoothness-Ratio Hypotheses `μ₁ ≤ l` and `μ₂ ≤ l` in AGDA-RR and AGDA-AS
 
-- **Source locations (`arXiv:2206.02953v1`)**:
+- **Source locations (`arXiv:2206.02953v2`)**:
   - Theorem 3 (, `neurips_2022.tex:474-483`),
   - Theorem E.1 (, `supplement.tex:1032-1042`, line 1328),
   - Theorem E.2 (, `supplement.tex:1404-1414`).
@@ -117,7 +119,7 @@ and `MainTheorems.lean`.
 
 ### 3. Missing Initial Lyapunov Thresholds in Tuned AGDA-RR and AGDA-AS Rates
 
-- **Source locations (`arXiv:2206.02953v1`)**:
+- **Source locations (`arXiv:2206.02953v2`)**:
   - Theorem 3 (, `neurips_2022.tex:474-483`),
   - Theorem E.1 (, `supplement.tex:1036-1041`, line 1374),
   - Theorem E.2 (, `supplement.tex:1408-1413`, line 1554).
@@ -145,7 +147,7 @@ and `MainTheorems.lean`.
 
 ### 4. Factor-of-2 Constant in Inner-Maximizer Set Lipschitz Continuity (`app-lem:2pl-argmax-lip`)
 
-- **Source locations (`arXiv:2206.02953v1`)**:
+- **Source locations (`arXiv:2206.02953v2`)**:
   - Lemma E.6 (, `supplement.tex:1587-1596`),
   - Lemma E.7 (, `supplement.tex:1598-1635`) and inline display
     (`supplement.tex:1399`, which additionally omits the square on `μ₂` in `l² / (2 μ₂) + 1`).
@@ -173,7 +175,7 @@ and `MainTheorems.lean`.
 - **Title**: *Sampling without Replacement Leads to Faster Rates in Finite-Sum Minimax Optimization*
 - **Author(s)**: Aniket Das, Bernhard Schölkopf, Michael Muehlebach
 - **Copyright**: Copyright © 2022 Aniket Das, Bernhard Schölkopf, Michael Muehlebach (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.02953 (`arXiv:2206.02953v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2206.02953 (`arXiv:2206.02953v2`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

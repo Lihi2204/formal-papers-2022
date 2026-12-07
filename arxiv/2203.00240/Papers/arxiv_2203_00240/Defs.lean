@@ -76,17 +76,17 @@ nonlinear equations $G(x) = 0$ between real Banach spaces (`arXiv:2203.00240v1`,
 ## Source correspondence
 
 * Nonlinear equation $G(x) = 0$, classical Newton iteration,
-  and three-step Newton–Traub iteration $\leftrightarrow$ `newtonStep`,
+  and three-step Newton–Traub iteration (Eqs. (1.1)–(1.3)) $\leftrightarrow$ `newtonStep`,
   `newtonTraubY`, `newtonTraubZ`, `newtonTraubStep`, `newtonTraubIter`.
-* Special and generalized Lipschitz definitions (–)
+* Special and generalized Lipschitz definitions (Definitions 1–4, Eqs. (2.1)–(2.4))
   $\leftrightarrow$ `IsOpLiteralRadiusLipschitz`, `IsOpCenterLipschitz`,
   `IsOpLiteralAverageRadiusLipschitz`, `IsOpAverageCenterLipschitz`, and normalized counterparts
   (`IsCenterLipschitz`, `IsAverageCenterLipschitz`, `IsLiteralAverageRadiusLipschitz`,
   `IsRayAverageLipschitz`, `IsCrossRayAverageLipschitz`, `IsPairwiseLipschitz`).
-* Integrated $\kappa$-average bounds (, –)
+* Integrated $\kappa$-average bounds (Lemma 2.1, Eqs. (2.5)–(2.8))
   $\leftrightarrow$ `lemma_2_1_i_literal`, `lemma_2_1_i_ray`, `lemma_2_1_i_crossRay`,
   `lemma_2_1_ii`.
-* Weak $\kappa$-average monotonicity
+* Weak $\kappa$-average monotonicity (Lemma 2.2, Eq. (2.9))
   $\leftrightarrow$ `weakAverageFn`, `varphi`, `lemma_2_2`.
 
 ## Formalization Notes
@@ -95,18 +95,20 @@ nonlinear equations $G(x) = 0$ between real Banach spaces (`arXiv:2203.00240v1`,
   independent ball points $x, y \in B(x^*, \delta)$
   and $\tau \in [0, 1]$ with lower integration limit $\tau (\rho(x) + \rho(y))$ and upper limit
   $\rho(x) + \rho(y)$. At $\tau = 1$, that integral vanishes identically for all $x, y$, forcing
-  $G'$ to be constant on $B(x^*, \delta)$ (whereas `(2.1)` explicitly restricts $\tau = 1$ to
-  $x = y$). Along a single radial ray $y = x$, the natural condition is `IsRayAverageLipschitz`;
-  for cross-point substeps comparing $G'(x_t)$ with $G'(y_t^\tau)$ or $G'(y_t)$ with
-  $G'(z_t^\tau)$, the triangle inequality $\|x - y^\tau\| \le \rho(x) + \tau \rho(y)$ motivates
-  `IsCrossRayAverageLipschitz` and `crossRayIntegral` (automatically satisfied by any genuine
-  pairwise Lipschitz operator via `IsPairwiseLipschitz.isCrossRayAverageLipschitz`). Both the
-  literal cross-point predicate `IsLiteralAverageRadiusLipschitz` and the single-ray / cross-ray
-  predicates `IsRayAverageLipschitz` / `IsCrossRayAverageLipschitz` are formalized here so
-  downstream modules can prove both repaired convergence theorems and literal implications.
+  $G'$ to be constant on $B(x^*, \delta)$; moreover, even `(2.1)` with its explicit restriction
+  $\tau = 1 \implies x = y$ still forces $G'$ to be constant on $B(x^*, \delta)$ for any $C^1$
+  operator by taking $\tau \to 1^-$. Along a single radial ray $y = x$, the natural condition is
+  `IsRayAverageLipschitz`; for cross-point substeps comparing $G'(x_t)$ with $G'(y_t^\tau)$ or
+  $G'(y_t)$ with $G'(z_t^\tau)$, the triangle inequality $\|x - y^\tau\| \le \rho(x) + \tau
+  \rho(y)$ motivates `IsCrossRayAverageLipschitz` and `crossRayIntegral` (automatically satisfied
+  by any genuine pairwise Lipschitz operator via
+  `IsPairwiseLipschitz.isCrossRayAverageLipschitz`). Both the literal cross-point predicate
+  `IsLiteralAverageRadiusLipschitz` and the single-ray / cross-ray predicates
+  `IsRayAverageLipschitz` / `IsCrossRayAverageLipschitz` are formalized here so downstream
+  modules can prove both repaired convergence theorems and literal implications.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 
@@ -117,7 +119,8 @@ namespace Papers.arxiv_2203_00240
 section Geometry
 
 /-- Radial distance $\rho(x) = \|x - x^*\|$ of a point $x$ from a center $x^*$. -/
-def radialDist {X : Type*} [SeminormedAddCommGroup X] (xStar x : X) : ℝ := ‖x - xStar‖
+@[expose] def radialDist {X : Type*} [SeminormedAddCommGroup X] (xStar x : X) : ℝ :=
+  ‖x - xStar‖
 
 theorem radialDist_def {X : Type*} [SeminormedAddCommGroup X] (xStar x : X) :
     radialDist xStar x = ‖x - xStar‖ := rfl
@@ -145,7 +148,7 @@ theorem mem_ball_iff_radialDist_lt {X : Type*} [SeminormedAddCommGroup X]
   rw [Metric.mem_ball, dist_eq_norm, radialDist]
 
 /-- Point $y^\tau = x^* + \tau (y - x^*)$ along the radial ray from $x^*$ to $y$. -/
-def rayPoint {X : Type*} [AddCommGroup X] [Module ℝ X] (xStar y : X) (τ : ℝ) : X :=
+@[expose] def rayPoint {X : Type*} [AddCommGroup X] [Module ℝ X] (xStar y : X) (τ : ℝ) : X :=
   xStar + τ • (y - xStar)
 
 theorem rayPoint_def {X : Type*} [AddCommGroup X] [Module ℝ X] (xStar y : X) (τ : ℝ) :
@@ -210,14 +213,14 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- Classical Newton step $x - [G'(x)]^{-1} G(x)$ using `ContinuousLinearMap.inverse` for the
 Fréchet derivative $G'(x)$. -/
-noncomputable def newtonStep (G : X → Y) (x : X) : X :=
+@[expose] noncomputable def newtonStep (G : X → Y) (x : X) : X :=
   x - (fderiv ℝ G x).inverse (G x)
 
 theorem newtonStep_def (G : X → Y) (x : X) :
     newtonStep G x = x - (fderiv ℝ G x).inverse (G x) := rfl
 
 /-- First substep $y_t = x_t - [G'(x_t)]^{-1} G(x_t)$ of the three-step Newton–Traub method. -/
-noncomputable def newtonTraubY (G : X → Y) (x : X) : X := newtonStep G x
+@[expose] noncomputable def newtonTraubY (G : X → Y) (x : X) : X := newtonStep G x
 
 theorem newtonTraubY_def (G : X → Y) (x : X) :
     newtonTraubY G x = newtonStep G x := rfl
@@ -227,14 +230,14 @@ theorem newtonTraubY_eq_sub (G : X → Y) (x : X) :
 
 /-- Second substep $z_t = y_t - [G'(x_t)]^{-1} G(y_t)$ of the three-step Newton–Traub method,
 reusing the inverse Fréchet derivative at $x_t$. -/
-noncomputable def newtonTraubZ (G : X → Y) (x : X) : X :=
+@[expose] noncomputable def newtonTraubZ (G : X → Y) (x : X) : X :=
   newtonTraubY G x - (fderiv ℝ G x).inverse (G (newtonTraubY G x))
 
 theorem newtonTraubZ_def (G : X → Y) (x : X) :
     newtonTraubZ G x = newtonTraubY G x - (fderiv ℝ G x).inverse (G (newtonTraubY G x)) := rfl
 
 /-- Complete three-step Newton–Traub map $x_{t+1} = z_t - [G'(y_t)]^{-1} G(z_t)$. -/
-noncomputable def newtonTraubStep (G : X → Y) (x : X) : X :=
+@[expose] noncomputable def newtonTraubStep (G : X → Y) (x : X) : X :=
   newtonTraubZ G x - (fderiv ℝ G (newtonTraubY G x)).inverse (G (newtonTraubZ G x))
 
 theorem newtonTraubStep_def (G : X → Y) (x : X) :
@@ -243,7 +246,7 @@ theorem newtonTraubStep_def (G : X → Y) (x : X) :
 
 /-- Sequence $x_t$ generated from initial guess $x_0$ by iterating the three-step Newton–Traub
 operator $t$ times. -/
-noncomputable def newtonTraubIter (G : X → Y) (x₀ : X) (t : ℕ) : X :=
+@[expose] noncomputable def newtonTraubIter (G : X → Y) (x₀ : X) (t : ℕ) : X :=
   (newtonTraubStep G)^[t] x₀
 
 theorem newtonTraubIter_def (G : X → Y) (x₀ : X) (t : ℕ) :
@@ -317,7 +320,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 /-- Unnormalized operator-norm radius Lipschitz condition with constant $\kappa$ on
 $B(x^*, \delta)$: for all $x, y \in B(x^*, \delta)$ and $\tau \in [0, 1]$ (requiring $x = y$ when
 $\tau = 1$), $\|G'(x) - G'(y^\tau)\| \le \kappa (1 - \tau) (\rho(x) + \rho(y))$. -/
-def IsOpLiteralRadiusLipschitz (G : X → Y) (xStar : X) (δ κ : ℝ) : Prop :=
+@[expose] def IsOpLiteralRadiusLipschitz (G : X → Y) (xStar : X) (δ κ : ℝ) : Prop :=
   ∀ x ∈ Metric.ball xStar δ, ∀ y ∈ Metric.ball xStar δ, ∀ τ ∈ Icc (0 : ℝ) 1,
     (τ = 1 → x = y) →
       ‖fderiv ℝ G x - fderiv ℝ G (rayPoint xStar y τ)‖ ≤
@@ -340,7 +343,7 @@ theorem isOpLiteralRadiusLipschitz_iff {G : X → Y} {xStar : X} {δ κ : ℝ} :
 
 /-- Unnormalized operator-norm center Lipschitz condition with constant $\kappa_0$ on
 $B(x^*, \delta)$: $\|G'(x) - G'(x^*)\| \le 2 \kappa_0 \rho(x)$ for all $x \in B(x^*, \delta)$. -/
-def IsOpCenterLipschitz (G : X → Y) (xStar : X) (δ κ₀ : ℝ) : Prop :=
+@[expose] def IsOpCenterLipschitz (G : X → Y) (xStar : X) (δ κ₀ : ℝ) : Prop :=
   ∀ x ∈ Metric.ball xStar δ, ‖fderiv ℝ G x - fderiv ℝ G xStar‖ ≤ 2 * κ₀ * radialDist xStar x
 
 theorem isOpCenterLipschitz_def (G : X → Y) (xStar : X) (δ κ₀ : ℝ) :
@@ -357,7 +360,8 @@ theorem isOpCenterLipschitz_iff {G : X → Y} {xStar : X} {δ κ₀ : ℝ} :
 /-- Unnormalized operator-norm literal radius $\kappa$-average condition on $B(x^*, \delta)$:
 $\|G'(x) - G'(y^\tau)\| \le \int_{\tau(\rho(x)+\rho(y))}^{\rho(x)+\rho(y)} \kappa(u)\,du$ for all
 $x, y \in B(x^*, \delta)$ and $\tau \in [0, 1]$. -/
-def IsOpLiteralAverageRadiusLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ : ℝ → ℝ) : Prop :=
+@[expose] def IsOpLiteralAverageRadiusLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ : ℝ → ℝ) :
+    Prop :=
   ∀ x ∈ Metric.ball xStar δ, ∀ y ∈ Metric.ball xStar δ, ∀ τ ∈ Icc (0 : ℝ) 1,
     ‖fderiv ℝ G x - fderiv ℝ G (rayPoint xStar y τ)‖ ≤
       ∫ u in (τ * (radialDist xStar x + radialDist xStar y))..
@@ -380,7 +384,7 @@ theorem isOpLiteralAverageRadiusLipschitz_iff {G : X → Y} {xStar : X} {δ : �
 
 /-- Unnormalized operator-norm center $\kappa_0$-average condition on $B(x^*, \delta)$:
 $\|G'(x) - G'(x^*)\| \le \int_0^{2\rho(x)} \kappa_0(u)\,du$ for all $x \in B(x^*, \delta)$. -/
-def IsOpAverageCenterLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ₀ : ℝ → ℝ) : Prop :=
+@[expose] def IsOpAverageCenterLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ₀ : ℝ → ℝ) : Prop :=
   ∀ x ∈ Metric.ball xStar δ,
     ‖fderiv ℝ G x - fderiv ℝ G xStar‖ ≤ ∫ u in (0 : ℝ)..(2 * radialDist xStar x), κ₀ u
 
@@ -398,7 +402,7 @@ theorem isOpAverageCenterLipschitz_iff {G : X → Y} {xStar : X} {δ : ℝ} {κ�
 
 /-- Normalized center Lipschitz condition with constant $\kappa_0$ on $B(x^*, \delta)$:
 $\|[G'(x^*)]^{-1} (G'(x) - G'(x^*))\| \le 2 \kappa_0 \rho(x)$ for all $x \in B(x^*, \delta)$. -/
-def IsCenterLipschitz (G : X → Y) (xStar : X) (δ κ₀ : ℝ) : Prop :=
+@[expose] def IsCenterLipschitz (G : X → Y) (xStar : X) (δ κ₀ : ℝ) : Prop :=
   ∀ x ∈ Metric.ball xStar δ,
     ‖(fderiv ℝ G xStar).inverse.comp (fderiv ℝ G x - fderiv ℝ G xStar)‖ ≤
       2 * κ₀ * radialDist xStar x
@@ -419,7 +423,7 @@ theorem isCenterLipschitz_iff {G : X → Y} {xStar : X} {δ κ₀ : ℝ} :
 /-- Normalized center $\kappa_0$-average condition on $B(x^*, \delta)$:
 $\|[G'(x^*)]^{-1} (G'(x) - G'(x^*))\| \le \int_0^{2\rho(x)} \kappa_0(u)\,du$ for all
 $x \in B(x^*, \delta)$. -/
-def IsAverageCenterLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ₀ : ℝ → ℝ) : Prop :=
+@[expose] def IsAverageCenterLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ₀ : ℝ → ℝ) : Prop :=
   ∀ x ∈ Metric.ball xStar δ,
     ‖(fderiv ℝ G xStar).inverse.comp (fderiv ℝ G x - fderiv ℝ G xStar)‖ ≤
       ∫ u in (0 : ℝ)..(2 * radialDist xStar x), κ₀ u
@@ -441,7 +445,8 @@ theorem isAverageCenterLipschitz_iff {G : X → Y} {xStar : X} {δ : ℝ} {κ₀
 $\|[G'(x^*)]^{-1} (G'(x) - G'(y^\tau))\| \le
 \int_{\tau(\rho(x)+\rho(y))}^{\rho(x)+\rho(y)} \kappa(u)\,du$ for all $x, y \in B(x^*, \delta)$
 and $\tau \in [0, 1]$. -/
-def IsLiteralAverageRadiusLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ : ℝ → ℝ) : Prop :=
+@[expose] def IsLiteralAverageRadiusLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ : ℝ → ℝ) :
+    Prop :=
   ∀ x ∈ Metric.ball xStar δ, ∀ y ∈ Metric.ball xStar δ, ∀ τ ∈ Icc (0 : ℝ) 1,
     ‖(fderiv ℝ G xStar).inverse.comp (fderiv ℝ G x - fderiv ℝ G (rayPoint xStar y τ))‖ ≤
       ∫ u in (τ * (radialDist xStar x + radialDist xStar y))..
@@ -465,7 +470,7 @@ theorem isLiteralAverageRadiusLipschitz_iff {G : X → Y} {xStar : X} {δ : ℝ}
 /-- Normalized single-ray $\kappa$-average condition on $B(x^*, \delta)$:
 $\|[G'(x^*)]^{-1} (G'(x) - G'(x^\tau))\| \le \int_{2\tau\rho(x)}^{2\rho(x)} \kappa(u)\,du$ for all
 $x \in B(x^*, \delta)$ and $\tau \in [0, 1]$. -/
-def IsRayAverageLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ : ℝ → ℝ) : Prop :=
+@[expose] def IsRayAverageLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ : ℝ → ℝ) : Prop :=
   ∀ x ∈ Metric.ball xStar δ, ∀ τ ∈ Icc (0 : ℝ) 1,
     ‖(fderiv ℝ G xStar).inverse.comp (fderiv ℝ G x - fderiv ℝ G (rayPoint xStar x τ))‖ ≤
       ∫ u in (2 * τ * radialDist xStar x)..(2 * radialDist xStar x), κ u
@@ -486,7 +491,7 @@ theorem isRayAverageLipschitz_iff {G : X → Y} {xStar : X} {δ : ℝ} {κ : ℝ
 /-- Normalized cross-ray $\kappa$-average condition on $B(x^*, \delta)$:
 $\|[G'(x^*)]^{-1} (G'(x) - G'(y^\tau))\| \le \int_0^{2(\rho(x) + \tau\rho(y))} \kappa(u)\,du$ for
 all $x, y \in B(x^*, \delta)$ and $\tau \in [0, 1]$. -/
-def IsCrossRayAverageLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ : ℝ → ℝ) : Prop :=
+@[expose] def IsCrossRayAverageLipschitz (G : X → Y) (xStar : X) (δ : ℝ) (κ : ℝ → ℝ) : Prop :=
   ∀ x ∈ Metric.ball xStar δ, ∀ y ∈ Metric.ball xStar δ, ∀ τ ∈ Icc (0 : ℝ) 1,
     ‖(fderiv ℝ G xStar).inverse.comp (fderiv ℝ G x - fderiv ℝ G (rayPoint xStar y τ))‖ ≤
       ∫ u in (0 : ℝ)..(2 * (radialDist xStar x + τ * radialDist xStar y)), κ u
@@ -506,7 +511,7 @@ theorem isCrossRayAverageLipschitz_iff {G : X → Y} {xStar : X} {δ : ℝ} {κ 
 
 /-- Standard normalized pairwise Lipschitz condition on $B(x^*, \delta)$ with constant $2\kappa$:
 $\|[G'(x^*)]^{-1} (G'(x) - G'(y))\| \le 2 \kappa \|x - y\|$ for all $x, y \in B(x^*, \delta)$. -/
-def IsPairwiseLipschitz (G : X → Y) (xStar : X) (δ κ : ℝ) : Prop :=
+@[expose] def IsPairwiseLipschitz (G : X → Y) (xStar : X) (δ κ : ℝ) : Prop :=
   ∀ x ∈ Metric.ball xStar δ, ∀ y ∈ Metric.ball xStar δ,
     ‖(fderiv ℝ G xStar).inverse.comp (fderiv ℝ G x - fderiv ℝ G y)‖ ≤ 2 * κ * ‖x - y‖
 
@@ -630,14 +635,15 @@ end LipschitzConditions
 section WeakAverageDefs
 
 /-- Weak $\kappa$-average auxiliary function $\kappa_a(P) = P^{1-a} \kappa(P)$. -/
-noncomputable def weakAverageFn (a : ℝ) (κ : ℝ → ℝ) (P : ℝ) : ℝ := P ^ (1 - a) * κ P
+@[expose] noncomputable def weakAverageFn (a : ℝ) (κ : ℝ → ℝ) (P : ℝ) : ℝ :=
+  P ^ (1 - a) * κ P
 
 theorem weakAverageFn_def (a : ℝ) (κ : ℝ → ℝ) (P : ℝ) :
     weakAverageFn a κ P = P ^ (1 - a) * κ P := rfl
 
 /-- Rescaled moment integral $\varphi_{\beta,a}(P) = P^{-(a+\beta)} \int_0^P u^\beta \kappa(u)\,du$
 associated with a $\kappa$-average function. -/
-noncomputable def varphi (β a : ℝ) (κ : ℝ → ℝ) (P : ℝ) : ℝ :=
+@[expose] noncomputable def varphi (β a : ℝ) (κ : ℝ → ℝ) (P : ℝ) : ℝ :=
   (1 / P ^ (a + β)) * ∫ u in (0 : ℝ)..P, u ^ β * κ u
 
 theorem varphi_def (β a : ℝ) (κ : ℝ → ℝ) (P : ℝ) :
@@ -650,7 +656,7 @@ theorem varphi_mul_rpow (β a : ℝ) (κ : ℝ → ℝ) {P : ℝ} (hP : 0 < P) :
 
 /-- Averaged cross-ray double integral $\int_0^1 \int_0^{2(r_x + \tau r_y)} \kappa(u)\,du\,d\tau$
 appearing in the substep remainder bounds under `IsCrossRayAverageLipschitz`. -/
-noncomputable def crossRayIntegral (κ : ℝ → ℝ) (rx ry : ℝ) : ℝ :=
+@[expose] noncomputable def crossRayIntegral (κ : ℝ → ℝ) (rx ry : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..1, ∫ u in (0 : ℝ)..(2 * (rx + τ * ry)), κ u
 
 theorem crossRayIntegral_def (κ : ℝ → ℝ) (rx ry : ℝ) :

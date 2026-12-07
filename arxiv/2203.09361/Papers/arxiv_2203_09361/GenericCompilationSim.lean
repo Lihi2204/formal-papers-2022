@@ -35,11 +35,41 @@ def liftState (O : Finset ℕ) (s : Set GroundAtom) (hasS : Bool) : Set GroundAt
 
 private theorem liftState_no_derived (O : Finset ℕ) (s : Set GroundAtom) (hasS : Bool)
     (a : GroundAtom) (ha : a ∈ liftState O s hasS) :
-    a.pred ≠ predPBot ∧ ∀ k p, a.pred ≠ renameRewPred k p := by
+    a.pred ≠ predPBot ∧ (∀ k p, a.pred ≠ renameRewPred k p) ∧ ∀ k, a.pred ≠ rwDomPred k := by
   rcases ha with ⟨a0, _, rfl⟩ | ⟨o, _, rfl⟩ | ⟨_, rfl⟩
-  · exact ⟨shiftBase_ne_predPBot a0.pred, fun k p => shiftBase_ne_renameRewPred k a0.pred p⟩
-  · exact ⟨predOrig_ne_predPBot, fun k p => predOrig_ne_renameRewPred k p⟩
-  · exact ⟨predS_ne_predPBot, fun k p => predS_ne_renameRewPred k p⟩
+  · exact ⟨shiftBase_ne_predPBot a0.pred, fun k p => shiftBase_ne_renameRewPred k a0.pred p,
+      fun k => shiftBase_ne_rwDomPred k a0.pred⟩
+  · exact ⟨predOrig_ne_predPBot, fun k p => predOrig_ne_renameRewPred k p,
+      fun k => predOrig_ne_rwDomPred k⟩
+  · exact ⟨predS_ne_predPBot, fun k p => predS_ne_renameRewPred k p,
+      fun k => predS_ne_rwDomPred k⟩
+
+private theorem compileDomain_rule_head_ne_base (Δ : EKABDomain) (D : DomainRewriting Δ)
+    {r : DatalogRule} (hr : r ∈ (compileDomain Δ D).rules) :
+    r.head.pred ≠ predS ∧ r.head.pred ≠ predOrig ∧ ∀ p, r.head.pred ≠ shiftBase p := by
+  simp only [compileDomain_def, List.mem_append, List.mem_map, guardRule_def, domRules_def,
+    List.mem_cons, copyRules_def, List.mem_flatMap, List.mem_attach, true_and, Subtype.exists,
+    List.not_mem_nil, or_false] at hr
+  rcases hr with (((((⟨_, _, rfl⟩ | (rfl | ⟨_, _, rfl⟩)) | ⟨_, _, rfl⟩) |
+      ⟨_, _, (⟨_, _, rfl⟩ | (rfl | ⟨_, _, rfl⟩)) | ⟨_, _, rfl⟩⟩) | rfl))
+  · exact ⟨(predS_ne_renameRewPred _ _).symm, (predOrig_ne_renameRewPred _ _).symm,
+      fun q => (shiftBase_ne_renameRewPred _ q _).symm⟩
+  · exact ⟨(predS_ne_rwDomPred _).symm, (predOrig_ne_rwDomPred _).symm,
+      fun q => (shiftBase_ne_rwDomPred _ q).symm⟩
+  · exact ⟨(predS_ne_rwDomPred _).symm, (predOrig_ne_rwDomPred _).symm,
+      fun q => (shiftBase_ne_rwDomPred _ q).symm⟩
+  · exact ⟨(predS_ne_renameRewPred _ _).symm, (predOrig_ne_renameRewPred _ _).symm,
+      fun q => (shiftBase_ne_renameRewPred _ q _).symm⟩
+  · exact ⟨(predS_ne_renameRewPred _ _).symm, (predOrig_ne_renameRewPred _ _).symm,
+      fun q => (shiftBase_ne_renameRewPred _ q _).symm⟩
+  · exact ⟨(predS_ne_rwDomPred _).symm, (predOrig_ne_rwDomPred _).symm,
+      fun q => (shiftBase_ne_rwDomPred _ q).symm⟩
+  · exact ⟨(predS_ne_rwDomPred _).symm, (predOrig_ne_rwDomPred _).symm,
+      fun q => (shiftBase_ne_rwDomPred _ q).symm⟩
+  · exact ⟨(predS_ne_renameRewPred _ _).symm, (predOrig_ne_renameRewPred _ _).symm,
+      fun q => (shiftBase_ne_renameRewPred _ q _).symm⟩
+  · exact ⟨predS_ne_predPBot.symm, predOrig_ne_predPBot.symm,
+      fun q => (shiftBase_ne_predPBot q).symm⟩
 
 /-- Base predicates (never in any rule head of `compileDomain`) are unchanged in `derivedModel`. -/
 theorem derivedModel_base_iff (Δ : EKABDomain) (D : DomainRewriting Δ)
@@ -61,23 +91,7 @@ theorem derivedModel_base_iff (Δ : EKABDomain) (D : DomainRewriting Δ)
         intro x hx
         rcases hx with hp | ⟨r, hr, -, θ, -, -, rfl⟩
         · exact Or.inl hp
-        · right
-          simp only [compileDomain_def, List.mem_append, List.mem_singleton,
-            DatalogProgram.mapPred_def,
-            List.mem_map, copyRules_def, List.mem_flatMap, List.mem_attach, true_and,
-            Subtype.exists] at hr
-          rcases hr with (((⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) |
-              ⟨_, _, (⟨_, _, rfl⟩ | ⟨_, _, rfl⟩)⟩) | rfl)
-          · exact ⟨(predS_ne_renameRewPred _ _).symm, (predOrig_ne_renameRewPred _ _).symm,
-              fun q => (shiftBase_ne_renameRewPred _ q _).symm⟩
-          · exact ⟨(predS_ne_renameRewPred _ _).symm, (predOrig_ne_renameRewPred _ _).symm,
-              fun q => (shiftBase_ne_renameRewPred _ q _).symm⟩
-          · exact ⟨(predS_ne_renameRewPred _ _).symm, (predOrig_ne_renameRewPred _ _).symm,
-              fun q => (shiftBase_ne_renameRewPred _ q _).symm⟩
-          · exact ⟨(predS_ne_renameRewPred _ _).symm, (predOrig_ne_renameRewPred _ _).symm,
-              fun q => (shiftBase_ne_renameRewPred _ q _).symm⟩
-          · exact ⟨predS_ne_predPBot.symm, predOrig_ne_predPBot.symm,
-              fun q => (shiftBase_ne_predPBot q).symm⟩
+        · exact Or.inr (compileDomain_rule_head_ne_base Δ D hr)
       rcases hle h with hprev | hne
       · exact ih.mp hprev
       · rcases hbase with hs | ho | ⟨p, hp⟩
@@ -103,15 +117,50 @@ private theorem exists_theta_varTerms {p : PredSym} {args : List ℕ} {O' : Fins
     simp only [List.getElem_map, List.getElem_range, Function.comp_apply,
       Term.eval_eq1, h2, ↓reduceDIte]
 
-private theorem vars_mapPred_rule (f : PredSym → PredSym) (r : DatalogRule) :
-    (r.mapPred f).vars = r.vars := by
-  dsimp only [DatalogRule.vars_def, DatalogRule.mapPred_def, Atom.mapPred_def, Atom.vars_def]
-  congr 1
-  generalize r.body = bs
+private theorem vars_foldr_append (bs₁ bs₂ : List Literal) :
+    (bs₁ ++ bs₂).foldr (fun l acc => l.atom.vars ∪ acc) ∅ =
+    bs₁.foldr (fun l acc => l.atom.vars ∪ acc) ∅ ∪
+    bs₂.foldr (fun l acc => l.atom.vars ∪ acc) ∅ := by
+  induction bs₁ with
+  | nil => simp
+  | cons b bs ih => simp only [List.cons_append, List.foldr_cons, ih, Finset.union_assoc]
+
+private theorem vars_mapPred_atom (f : PredSym → PredSym) (a : Atom) :
+    (a.mapPred f).vars = a.vars := rfl
+
+private theorem vars_mapPred_body (f : PredSym → PredSym) (bs : List Literal) :
+    (bs.map (Literal.mapPred f)).foldr (fun l acc => l.atom.vars ∪ acc) ∅ =
+    bs.foldr (fun l acc => l.atom.vars ∪ acc) ∅ := by
   induction bs with
   | nil => rfl
-  | cons b bs ih => simp only [List.map_cons, List.foldr_cons, Literal.mapPred_def,
-    Atom.mapPred_def, ih]
+  | cons b bs ih =>
+    simp only [List.map_cons, List.foldr_cons, Literal.mapPred_def, vars_mapPred_atom, ih]
+
+private theorem vars_guardRule (k : ℕ) (r : DatalogRule) :
+    (guardRule k r).vars = r.vars := by
+  have hvar : ∀ l : List ℕ, (l.map fun v => Literal.mk true ⟨rwDomPred k, [.var v]⟩).foldr
+      (fun l acc => l.atom.vars ∪ acc) ∅ = l.toFinset := by
+    intro l; induction l with
+    | nil => rfl
+    | cons v vs ih =>
+      simp only [List.map_cons, List.foldr_cons, List.toFinset_cons]
+      have hv : (Atom.mk (rwDomPred k) [.var v]).vars = {v} := by
+        simp [Atom.vars_def, Term.vars_eq1]
+      change (Atom.mk (rwDomPred k) [.var v]).vars ∪ _ = _
+      rw [hv, ih]; ext x; simp
+  change (r.head.mapPred (renameRewPred k)).vars ∪
+    ((r.body.map (Literal.mapPred (renameRewPred k)) ++
+      r.vars.toList.map fun v => Literal.mk true ⟨rwDomPred k, [.var v]⟩).foldr
+        (fun l acc => l.atom.vars ∪ acc) ∅) = r.vars
+  rw [vars_mapPred_atom, vars_foldr_append, vars_mapPred_body, hvar]
+  ext x
+  simp only [Finset.mem_union, List.mem_toFinset, Finset.mem_toList]
+  constructor
+  · rintro (h | h | h)
+    · exact Finset.mem_union_left _ h
+    · exact Finset.mem_union_right _ h
+    · exact h
+  · intro h; exact Or.inr (Or.inr h)
 
 private theorem evalStrata_clamped_eq {sig : Finset PredSym} {T : TBox} {q : UCQ} {fv : List ℕ}
     (rw : DatalogNegRewriting sig T q fv) (O' : Finset ℕ) (base : Set GroundAtom) :
@@ -158,6 +207,85 @@ private theorem evalStrata_step_idle {sig : Finset PredSym} {T : TBox} {q : UCQ}
     rw [← OrderHom.map_lfp]
     exact Or.inl ha
 
+private theorem rwDomPred_evalStrata_iff (Δ : EKABDomain) (D : DomainRewriting Δ)
+    (k : ℕ) (cs : Finset ℕ)
+    (hdom_in_orig : ⟨⟨rwDomPred k, [.var 0]⟩, [⟨true, ⟨predOrig, [.var 0]⟩⟩]⟩ ∈
+      (compileDomain Δ D).rules)
+    (hdom_in_const : ∀ c ∈ cs, ⟨⟨rwDomPred k, [.const c]⟩, []⟩ ∈ (compileDomain Δ D).rules)
+    (hdom_only : ∀ r ∈ (compileDomain Δ D).rules, r.head.pred = rwDomPred k →
+      r ∈ domRules k cs)
+    (hdom_str : (compileDomain Δ D).stratum (rwDomPred k) = 0)
+    {O O' : Finset ℕ} (hOO' : O ⊆ O') {s : Set GroundAtom} (hasS : Bool) :
+    ∀ m, (1 ≤ m → ∀ args,
+      ⟨rwDomPred k, args⟩ ∈ (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
+        (liftState O s hasS) m ↔ ∃ c ∈ O ∪ cs, args = [c]) := by
+  have hbase_step : ∀ args,
+      ⟨rwDomPred k, args⟩ ∈ (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
+        (liftState O s hasS) 1 ↔ ∃ c ∈ O ∪ cs, args = [c] := by
+    intro args
+    constructor
+    · intro h
+      have hle : OrderHom.lfp (stratumStep (compileDomain Δ D).rules
+            (compileDomain Δ D).stratum 0 O' (liftState O s hasS)) ≤
+          { x | (x.pred = predOrig → x ∈ liftState O s hasS) ∧
+                (∀ args', x = ⟨rwDomPred k, args'⟩ → ∃ c ∈ O ∪ cs, args' = [c]) } := by
+        apply OrderHom.lfp_le
+        intro x hx
+        rcases hx with hp | ⟨r, hr, -, θ, -, hbody, rfl⟩
+        · exact ⟨fun _ => hp, fun args' hxa =>
+            False.elim ((liftState_no_derived O s hasS x hp).2.2 k (congrArg GroundAtom.pred hxa))⟩
+        · refine ⟨fun hpo => False.elim ((compileDomain_rule_head_ne_base Δ D hr).2.1 hpo),
+            fun args' hxa => ?_⟩
+          have hrpred : r.head.pred = rwDomPred k := by
+            have := congrArg GroundAtom.pred hxa
+            simpa only [Atom.ground_def] using this
+          have hmem := hdom_only r hr hrpred
+          simp only [domRules_def, List.mem_cons, List.mem_map] at hmem
+          rcases hmem with rfl | ⟨c, hc, rfl⟩
+          · have hbl := hbody ⟨true, ⟨predOrig, [.var 0]⟩⟩ List.mem_cons_self
+            dsimp only [Literal.holdsAt_def] at hbl
+            simp only [↓reduceIte, Atom.ground_def, List.map_cons, List.map_nil,
+              Term.eval_eq1] at hbl
+            have horig := hbl.1 rfl
+            rcases horig with ⟨a0, _, heq⟩ | ⟨o, ho, heq⟩ | ⟨_, heq⟩
+            · exact False.elim (shiftBase_ne_predOrig a0.pred (congrArg GroundAtom.pred heq).symm)
+            · have hθ0 : θ 0 = o := by
+                simpa only [GroundAtom.mk.injEq, List.cons.injEq, and_true, true_and] using heq
+              refine ⟨o, Finset.mem_union_left _ ho, ?_⟩
+              have hargs : args' = [θ 0] := by
+                simpa [Atom.ground_def, Term.eval_eq1] using (congrArg GroundAtom.args hxa).symm
+              rw [hargs, hθ0]
+            · exact False.elim (predS_ne_predOrig (congrArg GroundAtom.pred heq).symm)
+          · refine ⟨c, Finset.mem_union_right _ (Finset.mem_toList.mp hc), ?_⟩
+            simpa [Atom.ground_def, Term.eval_eq2] using (congrArg GroundAtom.args hxa).symm
+      exact (hle h).2 args rfl
+    · rintro ⟨c, hc, rfl⟩
+      change ⟨rwDomPred k, [c]⟩ ∈ OrderHom.lfp (stratumStep (compileDomain Δ D).rules
+        (compileDomain Δ D).stratum 0 O' (liftState O s hasS))
+      rw [← OrderHom.map_lfp]
+      rcases Finset.mem_union.mp hc with hcO | hccs
+      · refine Or.inr ⟨⟨⟨rwDomPred k, [.var 0]⟩, [⟨true, ⟨predOrig, [.var 0]⟩⟩]⟩,
+          hdom_in_orig, hdom_str, fun _ => c, ?_, ?_,
+          by simp [Atom.ground_def, Term.eval_eq1]⟩
+        · intro v hv
+          simp only [DatalogRule.vars_def, Atom.vars_def, List.foldr_cons, List.foldr_nil,
+            Term.vars_eq1, Finset.union_empty, Finset.mem_union, Finset.mem_singleton] at hv
+          exact hOO' hcO
+        · intro l hl
+          simp only [List.mem_singleton] at hl; subst hl
+          dsimp only [Literal.holdsAt_def]
+          simp only [↓reduceIte, Atom.ground_def, List.map_cons, List.map_nil, Term.eval_eq1]
+          rw [← OrderHom.map_lfp]
+          exact Or.inl (Or.inr (Or.inl ⟨c, hcO, rfl⟩))
+      · refine Or.inr ⟨(⟨⟨rwDomPred k, [.const c]⟩, []⟩ : DatalogRule),
+          hdom_in_const c hccs, hdom_str,
+          fun _ => 0, (fun v hv => by
+            simp [DatalogRule.vars_def, Atom.vars_def, Term.vars_eq2] at hv),
+          (fun _ hl => nomatch hl), by simp [Atom.ground_def, Term.eval_eq2]⟩
+  intro m hm args
+  rw [evalStrata_iff_of_stratum_lt _ _ _ _ hm (by rw [hdom_str]; decide)]
+  exact hbase_step args
+
 private def augState (Δ : EKABDomain) (O : Finset ℕ) (s : Set GroundAtom) : Set GroundAtom :=
   s ∪ { a | ∃ o ∈ O, a = ⟨Δ.domPred, [o]⟩ }
 
@@ -181,32 +309,44 @@ private theorem namespace_simulation (Δ : EKABDomain) (D : DomainRewriting Δ)
     {T_q : UCQ} {fv : List ℕ} (k : ℕ) (rw : DatalogNegRewriting Δ.rewSig Δ.tbox T_q fv)
     (hstr_match : ∀ p, (p = rw.ansPred ∨ p ∈ rw.prog.preds ∨ p ∈ Δ.rewPreds) →
       (compileDomain Δ D).stratum (renameRewPred k p) = clampedStratum rw p)
-    (hrules_in : ∀ r ∈ rw.prog, r.mapPred (renameRewPred k) ∈ (compileDomain Δ D).rules)
+    (hrules_in : ∀ r ∈ rw.prog, guardRule k r ∈ (compileDomain Δ D).rules)
+    (hdom_in_orig : ⟨⟨rwDomPred k, [.var 0]⟩, [⟨true, ⟨predOrig, [.var 0]⟩⟩]⟩ ∈
+      (compileDomain Δ D).rules)
+    (hdom_in_const : ∀ c ∈ rw.prog.consts,
+      ⟨⟨rwDomPred k, [.const c]⟩, []⟩ ∈ (compileDomain Δ D).rules)
+    (hdom_only : ∀ r ∈ (compileDomain Δ D).rules, r.head.pred = rwDomPred k →
+      r ∈ domRules k rw.prog.consts)
+    (hdom_str : (compileDomain Δ D).stratum (rwDomPred k) = 0)
     (hcopy_in : ∀ p ∈ Δ.rewPreds, copyRule Δ k p ∈ (compileDomain Δ D).rules)
     (hrules_only : ∀ r ∈ (compileDomain Δ D).rules, ∀ p, r.head.pred = renameRewPred k p →
-      (∃ r0 ∈ rw.prog, r = r0.mapPred (renameRewPred k)) ∨ (p ∈ Δ.rewPreds ∧ r = copyRule Δ k p))
-    {O O' : Finset ℕ} (hOO' : O ⊆ O') {s : Set GroundAtom} (hasS : Bool)
+      (∃ r0 ∈ rw.prog, r = guardRule k r0) ∨ (p ∈ Δ.rewPreds ∧ r = copyRule Δ k p))
+    {O O' : Finset ℕ} (hOO' : O ⊆ O') (hRc : rw.prog.consts ⊆ O')
+    {s : Set GroundAtom} (hasS : Bool)
     (hs_wf : ∀ a ∈ s, a.pred ∈ Δ.preds ∧ a.args.length = a.pred.arity ∧ ∀ c ∈ a.args, c ∈ O) :
     ∀ m ≤ rw.strat.numStrata + 1, ∀ a : GroundAtom, (clampedStratum rw a.pred < m →
         (a.mapPred (renameRewPred k) ∈
           (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
             (liftState O s hasS) m ↔
-         a ∈ rw.prog.evalStrata (clampedStratum rw) O' (augState Δ O s) m)) ∧
+         a ∈ rw.prog.evalStrata (clampedStratum rw) (O ∪ rw.prog.consts) (augState Δ O s) m)) ∧
       (m ≤ clampedStratum rw a.pred →
         a.mapPred (renameRewPred k) ∉
           (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
             (liftState O s hasS) m) := by
   intro m hm
+  set Orw := O ∪ rw.prog.consts
+  have hOrwO' : Orw ⊆ O' := Finset.union_subset hOO' hRc
+  have hdom_iff := rwDomPred_evalStrata_iff Δ D k rw.prog.consts hdom_in_orig hdom_in_const
+    hdom_only hdom_str hOO' (s := s) hasS
   induction m with
   | zero =>
     intro a
     refine ⟨fun hlt => by omega, fun _ hin => ?_⟩
-    exact (liftState_no_derived O s hasS _ hin).2 k a.pred rfl
+    exact (liftState_no_derived O s hasS _ hin).2.1 k a.pred rfl
   | succ m ih =>
     have hm_le : m ≤ rw.strat.numStrata + 1 := Nat.le_of_succ_le hm
     set Pprev := (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
       (liftState O s hasS) m
-    set Rprev := rw.prog.evalStrata (clampedStratum rw) O' (augState Δ O s) m
+    set Rprev := rw.prog.evalStrata (clampedStratum rw) Orw (augState Δ O s) m
     have hge_not : ∀ a : GroundAtom, m + 1 ≤ clampedStratum rw a.pred →
         a.mapPred (renameRewPred k) ∉
           (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
@@ -239,12 +379,13 @@ private theorem namespace_simulation (Δ : EKABDomain) (D : DomainRewriting Δ)
         OrderHom.lfp (stratumStep (compileDomain Δ D).rules
           (compileDomain Δ D).stratum m O' Pprev) ≤
         { x | (∀ a0 : GroundAtom, x = ⟨Δ.srcPred a0.pred, a0.args⟩ → a0 ∈ augState Δ O s) ∧
+              (∀ args, x = ⟨rwDomPred k, args⟩ → ∃ c ∈ Orw, args = [c]) ∧
               (∀ a : GroundAtom, x = a.mapPred (renameRewPred k) →
                 clampedStratum rw a.pred < m + 1 →
-                a ∈ rw.prog.evalStrata (clampedStratum rw) O' (augState Δ O s) (m + 1)) } := by
+                a ∈ rw.prog.evalStrata (clampedStratum rw) Orw (augState Δ O s) (m + 1)) } := by
       apply OrderHom.lfp_le
       intro x hx
-      constructor
+      refine ⟨?_, ?_, ?_⟩
       · intro a0 hxa0
         subst hxa0
         have hsrc_base : Δ.srcPred a0.pred = predS ∨ Δ.srcPred a0.pred = predOrig ∨
@@ -272,31 +413,39 @@ private theorem namespace_simulation (Δ : EKABDomain) (D : DomainRewriting Δ)
             · exact False.elim (shiftBase_ne_predOrig a0.pred (congrArg GroundAtom.pred heq))
             · exact False.elim (shiftBase_ne_predS a0.pred (congrArg GroundAtom.pred heq))
         · exfalso
-          have hpred : r.head.pred = Δ.srcPred a0.pred := (congrArg GroundAtom.pred hhead).symm
-          simp only [compileDomain_def, List.mem_append, List.mem_singleton,
-            DatalogProgram.mapPred_def,
-            List.mem_map, copyRules_def, List.mem_flatMap, List.mem_attach, true_and,
-            Subtype.exists] at hr
-          have hnot : ∀ (p0 : PredSym), p0 = predPBot ∨ (∃ j q, p0 = renameRewPred j q) →
-              p0 ≠ Δ.srcPred a0.pred := by
-            intro p0 hp0 heq
-            rcases hsrc_base with h | h | ⟨q0, h⟩ <;> rw [h] at heq
-            · rcases hp0 with rfl | ⟨j, q, rfl⟩
-              · exact predS_ne_predPBot heq.symm
-              · exact predS_ne_renameRewPred j q heq.symm
-            · rcases hp0 with rfl | ⟨j, q, rfl⟩
-              · exact predOrig_ne_predPBot heq.symm
-              · exact predOrig_ne_renameRewPred j q heq.symm
-            · rcases hp0 with rfl | ⟨j, q, rfl⟩
-              · exact shiftBase_ne_predPBot q0 heq.symm
-              · exact shiftBase_ne_renameRewPred j q0 q heq.symm
-          rcases hr with (((⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) |
-              ⟨_, _, (⟨_, _, rfl⟩ | ⟨_, _, rfl⟩)⟩) | rfl)
-          · exact hnot _ (Or.inr ⟨_, _, rfl⟩) hpred
-          · exact hnot _ (Or.inr ⟨_, _, rfl⟩) hpred
-          · exact hnot _ (Or.inr ⟨_, _, rfl⟩) hpred
-          · exact hnot _ (Or.inr ⟨_, _, rfl⟩) hpred
-          · exact hnot _ (Or.inl rfl) hpred
+          have hne := compileDomain_rule_head_ne_base Δ D hr
+          have hphead : r.head.pred = Δ.srcPred a0.pred := (congrArg GroundAtom.pred hhead).symm
+          rcases hsrc_base with h | h | ⟨q0, h⟩
+          · exact hne.1 (hphead.trans h)
+          · exact hne.2.1 (hphead.trans h)
+          · exact hne.2.2 q0 (hphead.trans h)
+      · intro args hxa
+        subst hxa
+        rcases hx with hp | ⟨r, hr, hstr, θ, -, hbody, hhead⟩
+        · cases m with
+          | zero =>
+            exact False.elim ((liftState_no_derived O s hasS _ hp).2.2 k rfl)
+          | succ m' =>
+            exact (hdom_iff (m' + 1) (Nat.succ_pos m') args).mp hp
+        · have hrpred : r.head.pred = rwDomPred k := (congrArg GroundAtom.pred hhead).symm
+          have hmem := hdom_only r hr hrpred
+          simp only [domRules_def, List.mem_cons, List.mem_map] at hmem
+          rcases hmem with rfl | ⟨c, hc, rfl⟩
+          · have hbl := hbody ⟨true, ⟨predOrig, [.var 0]⟩⟩ List.mem_cons_self
+            dsimp only [Literal.holdsAt_def] at hbl
+            simp only [↓reduceIte, Atom.ground_def, List.map_cons, List.map_nil,
+              Term.eval_eq1] at hbl
+            have haug_dom := hbl.1 ⟨Δ.domPred, [θ 0]⟩ (by simp [EKABDomain.srcPred_def])
+            rcases haug_dom with hs_dom | ⟨o, ho, heq⟩
+            · exact False.elim (Δ.domPred_not_mem_preds ((hs_wf _ hs_dom).1))
+            · have hθ0 : θ 0 = o := by
+                simpa only [GroundAtom.mk.injEq, List.cons.injEq, and_true, true_and] using heq
+              refine ⟨o, Finset.mem_union_left _ ho, ?_⟩
+              have hargs : args = [θ 0] := by
+                simpa [Atom.ground_def, Term.eval_eq1] using congrArg GroundAtom.args hhead
+              rw [hargs, hθ0]
+          · refine ⟨c, Finset.mem_union_right _ (Finset.mem_toList.mp hc), ?_⟩
+            simpa [Atom.ground_def, Term.eval_eq2] using congrArg GroundAtom.args hhead
       · intro a hxa hlt
         subst hxa
         rcases hx with hp | ⟨r, hr, hstr, θ, hθ, hbody, hhead⟩
@@ -310,21 +459,32 @@ private theorem namespace_simulation (Δ : EKABDomain) (D : DomainRewriting Δ)
           · have haeq : a = r0.head.ground θ := by
               cases a with
               | mk pa argsa =>
-                simp only [GroundAtom.mapPred_def, DatalogRule.mapPred_def, Atom.mapPred_def,
+                simp only [GroundAtom.mapPred_def, guardRule_def, Atom.mapPred_def,
                   Atom.ground_def, GroundAtom.mk.injEq] at hhead
                 exact congrArg₂ GroundAtom.mk (renameRewPred_injective k hhead.1) hhead.2
+            have hθ_Orw : ∀ v ∈ r0.vars, θ v ∈ Orw := by
+              intro v hv
+              have hgl : Literal.mk true ⟨rwDomPred k, [.var v]⟩ ∈ (guardRule k r0).body := by
+                simp only [guardRule_def, List.mem_append, List.mem_map, Finset.mem_toList]
+                exact Or.inr ⟨v, hv, rfl⟩
+              have hbl := hbody _ hgl
+              dsimp only [Literal.holdsAt_def] at hbl
+              simp only [↓reduceIte, Atom.ground_def, List.map_cons, List.map_nil,
+                Term.eval_eq1] at hbl
+              obtain ⟨c, hc, heq⟩ := hbl.2.1 [θ v] rfl
+              simp only [List.cons.injEq, and_true] at heq
+              rw [heq]; exact hc
             rw [haeq]
             change r0.head.ground θ ∈
-              OrderHom.lfp (stratumStep rw.prog (clampedStratum rw) m O' Rprev)
+              OrderHom.lfp (stratumStep rw.prog (clampedStratum rw) m Orw Rprev)
             rw [← OrderHom.map_lfp]
-            refine Or.inr ⟨r0, hr0, ?_, θ, ?_, fun l0 hl0 => ?_, rfl⟩
+            refine Or.inr ⟨r0, hr0, ?_, θ, hθ_Orw, fun l0 hl0 => ?_, rfl⟩
             · rw [← hstr_match r0.head.pred (Or.inr (Or.inl (pred_mem_prog_preds_of_head hr0)))]
               exact hstr
-            · intro v hv
-              apply hθ v
-              rw [vars_mapPred_rule]; exact hv
-            · have hbl := hbody (l0.mapPred (renameRewPred k))
-                (List.mem_map.mpr ⟨l0, hl0, rfl⟩)
+            · have hgl : l0.mapPred (renameRewPred k) ∈ (guardRule k r0).body := by
+                simp only [guardRule_def, List.mem_append, List.mem_map]
+                exact Or.inl ⟨l0, hl0, rfl⟩
+              have hbl := hbody _ hgl
               dsimp only [Literal.holdsAt_def] at hbl ⊢
               have hhead_lt := rw.strat.head_lt r0 hr0
               have hm_eq : clampedStratum rw r0.head.pred = m := by
@@ -345,7 +505,7 @@ private theorem namespace_simulation (Δ : EKABDomain) (D : DomainRewriting Δ)
                   rw [clampedStratum_eq_of_lt rw (by omega)]
                   rw [clampedStratum_eq_of_lt rw hhead_lt] at hm_eq
                   omega
-                exact hbl.2 (l0.atom.ground θ) rfl hl_le
+                exact hbl.2.2 (l0.atom.ground θ) rfl hl_le
           · have hbl := hbody ⟨true, ⟨Δ.srcPred a.pred, varTerms a.pred.arity⟩⟩
               List.mem_cons_self
             dsimp only [Literal.holdsAt_def] at hbl
@@ -356,14 +516,14 @@ private theorem namespace_simulation (Δ : EKABDomain) (D : DomainRewriting Δ)
             have ha_mem : a ∈ augState Δ O s := by
               apply hbl.1 a
               simp only [Atom.ground_def, ha_args]
-            exact base_subset_evalStrata rw.prog (clampedStratum rw) O' (augState Δ O s) (m + 1)
+            exact base_subset_evalStrata rw.prog (clampedStratum rw) Orw (augState Δ O s) (m + 1)
               ha_mem
     have hbwd : ∀ a : GroundAtom, clampedStratum rw a.pred < m + 1 →
-        a ∈ rw.prog.evalStrata (clampedStratum rw) O' (augState Δ O s) (m + 1) →
+        a ∈ rw.prog.evalStrata (clampedStratum rw) Orw (augState Δ O s) (m + 1) →
         a.mapPred (renameRewPred k) ∈
           (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
             (liftState O s hasS) (m + 1) := by
-      have hle : OrderHom.lfp (stratumStep rw.prog (clampedStratum rw) m O' Rprev) ≤
+      have hle : OrderHom.lfp (stratumStep rw.prog (clampedStratum rw) m Orw Rprev) ≤
           { a | clampedStratum rw a.pred < m + 1 →
                 a.mapPred (renameRewPred k) ∈
                   (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
@@ -376,16 +536,16 @@ private theorem namespace_simulation (Δ : EKABDomain) (D : DomainRewriting Δ)
           · have heqm : clampedStratum rw a.pred = m := by omega
             have ha_in_aug : a ∈ augState Δ O s := by
               have hbase_or : ∀ j,
-                  a ∈ rw.prog.evalStrata (clampedStratum rw) O' (augState Δ O s) j →
+                  a ∈ rw.prog.evalStrata (clampedStratum rw) Orw (augState Δ O s) j →
                   j ≤ clampedStratum rw a.pred → a ∈ augState Δ O s := by
                 intro j
                 induction j with
                 | zero => intro h _; exact h
                 | succ j ihj =>
                   intro hj hle_j
-                  have hsub : OrderHom.lfp (stratumStep rw.prog (clampedStratum rw) j O'
-                        (rw.prog.evalStrata (clampedStratum rw) O' (augState Δ O s) j)) ≤
-                      { x | x ∈ rw.prog.evalStrata (clampedStratum rw) O' (augState Δ O s) j ∨
+                  have hsub : OrderHom.lfp (stratumStep rw.prog (clampedStratum rw) j Orw
+                        (rw.prog.evalStrata (clampedStratum rw) Orw (augState Δ O s) j)) ≤
+                      { x | x ∈ rw.prog.evalStrata (clampedStratum rw) Orw (augState Δ O s) j ∨
                             clampedStratum rw x.pred = j } := by
                     apply OrderHom.lfp_le
                     intro x hx
@@ -454,69 +614,41 @@ private theorem namespace_simulation (Δ : EKABDomain) (D : DomainRewriting Δ)
             OrderHom.lfp (stratumStep (compileDomain Δ D).rules
               (compileDomain Δ D).stratum m O' Pprev)
           rw [← OrderHom.map_lfp]
-          refine Or.inr ⟨r0.mapPred (renameRewPred k), hrules_in r0 hr0, ?_, θ, ?_, ?_, rfl⟩
+          refine Or.inr ⟨guardRule k r0, hrules_in r0 hr0, ?_, θ, ?_, ?_, rfl⟩
           · change (compileDomain Δ D).stratum (renameRewPred k r0.head.pred) = m
             rw [hstr_match r0.head.pred (Or.inr (Or.inl (pred_mem_prog_preds_of_head hr0)))]
             exact hstr
           · intro v hv
-            rw [vars_mapPred_rule] at hv
-            exact hθ v hv
+            rw [vars_guardRule] at hv
+            exact hOrwO' (hθ v hv)
           · intro l hl
-            simp only [DatalogRule.mapPred_def, List.mem_map] at hl
-            obtain ⟨l0, hl0, rfl⟩ := hl
-            have hbl := hbody l0 hl0
-            dsimp only [Literal.holdsAt_def] at hbl ⊢
-            have hhead_lt := rw.strat.head_lt r0 hr0
-            cases hpos : l0.pos
-            · simp only [Literal.mapPred_def, hpos, Bool.false_eq_true, ↓reduceIte] at hbl ⊢
-              have hneg_lt := rw.strat.neg_lt r0 hr0 l0 hl0 hpos
-              have hl_lt : clampedStratum rw l0.atom.pred < m := by
-                rw [clampedStratum_eq_of_lt rw (by omega)]
-                rw [clampedStratum_eq_of_lt rw hhead_lt] at hstr
-                omega
-              intro hin
-              exact hbl (((ih hm_le (l0.atom.ground θ)).1 hl_lt).mp hin)
-            · simp only [Literal.mapPred_def, hpos, ↓reduceIte] at hbl ⊢
-              have hpos_le := rw.strat.pos_le r0 hr0 l0 hl0 hpos
-              have hl_le : clampedStratum rw l0.atom.pred < m + 1 := by
-                rw [clampedStratum_eq_of_lt rw (by omega)]
-                rw [clampedStratum_eq_of_lt rw hhead_lt] at hstr
-                omega
-              exact hbl hl_le
+            simp only [guardRule_def, List.mem_append, List.mem_map, Finset.mem_toList] at hl
+            rcases hl with ⟨l0, hl0, rfl⟩ | ⟨v, hv, rfl⟩
+            · have hbl := hbody l0 hl0
+              dsimp only [Literal.holdsAt_def] at hbl ⊢
+              have hhead_lt := rw.strat.head_lt r0 hr0
+              cases hpos : l0.pos
+              · simp only [Literal.mapPred_def, hpos, Bool.false_eq_true, ↓reduceIte] at hbl ⊢
+                have hneg_lt := rw.strat.neg_lt r0 hr0 l0 hl0 hpos
+                have hl_lt : clampedStratum rw l0.atom.pred < m := by
+                  rw [clampedStratum_eq_of_lt rw (by omega)]
+                  rw [clampedStratum_eq_of_lt rw hhead_lt] at hstr
+                  omega
+                intro hin
+                exact hbl (((ih hm_le (l0.atom.ground θ)).1 hl_lt).mp hin)
+              · simp only [Literal.mapPred_def, hpos, ↓reduceIte] at hbl ⊢
+                have hpos_le := rw.strat.pos_le r0 hr0 l0 hl0 hpos
+                have hl_le : clampedStratum rw l0.atom.pred < m + 1 := by
+                  rw [clampedStratum_eq_of_lt rw (by omega)]
+                  rw [clampedStratum_eq_of_lt rw hhead_lt] at hstr
+                  omega
+                exact hbl hl_le
+            · dsimp only [Literal.holdsAt_def]
+              simp only [↓reduceIte, Atom.ground_def, List.map_cons, List.map_nil, Term.eval_eq1]
+              exact (hdom_iff (m + 1) (Nat.succ_pos m) [θ v]).mpr ⟨θ v, hθ v hv, rfl⟩
       exact fun a hlt hin => hle hin hlt
     intro a
-    exact ⟨fun hlt => ⟨fun h => (hfwd_all h).2 a rfl hlt, fun h => hbwd a hlt h⟩, hge_not a⟩
-
-private theorem namespace_final_iff (Δ : EKABDomain) (D : DomainRewriting Δ)
-    {T_q : UCQ} {fv : List ℕ} (k : ℕ) (rw : DatalogNegRewriting Δ.rewSig Δ.tbox T_q fv)
-    (hstr_match : ∀ p, (p = rw.ansPred ∨ p ∈ rw.prog.preds ∨ p ∈ Δ.rewPreds) →
-      (compileDomain Δ D).stratum (renameRewPred k p) = clampedStratum rw p)
-    (hrules_in : ∀ r ∈ rw.prog, r.mapPred (renameRewPred k) ∈ (compileDomain Δ D).rules)
-    (hcopy_in : ∀ p ∈ Δ.rewPreds, copyRule Δ k p ∈ (compileDomain Δ D).rules)
-    (hrules_only : ∀ r ∈ (compileDomain Δ D).rules, ∀ p, r.head.pred = renameRewPred k p →
-      (∃ r0 ∈ rw.prog, r = r0.mapPred (renameRewPred k)) ∨ (p ∈ Δ.rewPreds ∧ r = copyRule Δ k p))
-    (hnum_le : rw.strat.numStrata + 1 ≤ maxRewStrata D)
-    {objs : List ℕ} {O' : Finset ℕ} (hOO' : objs.toFinset ⊆ O') {s : State} (hasS : Bool)
-    (hs_wf : ∀ a ∈ s, a.pred ∈ Δ.preds ∧ a.args.length = a.pred.arity ∧
-      ∀ c ∈ a.args, c ∈ objs.toFinset)
-    (args : List ℕ) :
-    ⟨renameRewPred k rw.ansPred, args⟩ ∈
-        (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
-          (liftState objs.toFinset { a | a ∈ s } hasS) (compileDomain Δ D).numStrata ↔
-      ⟨rw.ansPred, args⟩ ∈ rw.prog.model rw.strat O' (augStateList Δ objs s) := by
-  have hlt : (compileDomain Δ D).stratum (renameRewPred k rw.ansPred) <
-      rw.strat.numStrata + 1 := by
-    rw [hstr_match rw.ansPred (Or.inl rfl)]
-    exact Nat.lt_succ_of_le (clampedStratum_le rw rw.ansPred)
-  have hle_num : rw.strat.numStrata + 1 ≤ (compileDomain Δ D).numStrata := by
-    change rw.strat.numStrata + 1 ≤ maxRewStrata D + 1; omega
-  rw [evalStrata_iff_of_stratum_lt _ _ _ _ hle_num hlt]
-  have hsim := (namespace_simulation Δ D k rw hstr_match hrules_in hcopy_in hrules_only
-    (s := { a | a ∈ s }) hOO' hasS hs_wf (rw.strat.numStrata + 1) le_rfl ⟨rw.ansPred, args⟩).1
-    (Nat.lt_succ_of_le (clampedStratum_le rw rw.ansPred))
-  change (GroundAtom.mk rw.ansPred args).mapPred (renameRewPred k) ∈ _ ↔ _
-  rw [hsim, evalStrata_step_idle, augState_eq_list]
-  rfl
+    exact ⟨fun hlt => ⟨fun h => (hfwd_all h).2.2 a rfl hlt, fun h => hbwd a hlt h⟩, hge_not a⟩
 
 private theorem state_adom_subset {s : State} {O : Finset ℕ}
     (h : ∀ a ∈ s, ∀ c ∈ a.args, c ∈ O) : s.adom ⊆ O := by
@@ -540,7 +672,7 @@ private theorem augStateList_wf {Δ : EKABDomain} {objs : List ℕ} {s : State}
     (hs_wf : ∀ a ∈ s, a.pred ∈ Δ.preds ∧ a.args.length = a.pred.arity ∧
       ∀ c ∈ a.args, c ∈ objs.toFinset) :
     (∀ a ∈ augStateList Δ objs s, a.pred ∈ Δ.rewSig ∧ a.args.length = a.pred.arity) ∧
-    (augStateList Δ objs s).adom ⊆ objs.toFinset := by
+    (augStateList Δ objs s).adom = objs.toFinset := by
   constructor
   · intro a ha
     rcases List.mem_append.mp ha with hs | hex
@@ -548,13 +680,57 @@ private theorem augStateList_wf {Δ : EKABDomain} {objs : List ℕ} {s : State}
       exact ⟨List.mem_toFinset.mpr (List.mem_cons_of_mem _ hp), har⟩
     · obtain ⟨o, _, rfl⟩ := List.mem_map.mp hex
       exact ⟨List.mem_toFinset.mpr List.mem_cons_self, rfl⟩
-  · apply state_adom_subset
-    intro a ha c hc
-    rcases List.mem_append.mp ha with hs | hex
-    · exact (hs_wf a hs).2.2 c hc
-    · obtain ⟨o, ho, rfl⟩ := List.mem_map.mp hex
-      simp only [List.mem_singleton] at hc; subst hc
-      exact List.mem_toFinset.mpr ho
+  · apply Finset.Subset.antisymm
+    · apply state_adom_subset
+      intro a ha c hc
+      rcases List.mem_append.mp ha with hs | hex
+      · exact (hs_wf a hs).2.2 c hc
+      · obtain ⟨o, ho, rfl⟩ := List.mem_map.mp hex
+        simp only [List.mem_singleton] at hc; subst hc
+        exact List.mem_toFinset.mpr ho
+    · intro o ho
+      exact augStateList_mem_adom ho
+
+private theorem namespace_final_iff (Δ : EKABDomain) (D : DomainRewriting Δ)
+    {T_q : UCQ} {fv : List ℕ} (k : ℕ) (rw : DatalogNegRewriting Δ.rewSig Δ.tbox T_q fv)
+    (hstr_match : ∀ p, (p = rw.ansPred ∨ p ∈ rw.prog.preds ∨ p ∈ Δ.rewPreds) →
+      (compileDomain Δ D).stratum (renameRewPred k p) = clampedStratum rw p)
+    (hrules_in : ∀ r ∈ rw.prog, guardRule k r ∈ (compileDomain Δ D).rules)
+    (hdom_in_orig : ⟨⟨rwDomPred k, [.var 0]⟩, [⟨true, ⟨predOrig, [.var 0]⟩⟩]⟩ ∈
+      (compileDomain Δ D).rules)
+    (hdom_in_const : ∀ c ∈ rw.prog.consts,
+      ⟨⟨rwDomPred k, [.const c]⟩, []⟩ ∈ (compileDomain Δ D).rules)
+    (hdom_only : ∀ r ∈ (compileDomain Δ D).rules, r.head.pred = rwDomPred k →
+      r ∈ domRules k rw.prog.consts)
+    (hdom_str : (compileDomain Δ D).stratum (rwDomPred k) = 0)
+    (hcopy_in : ∀ p ∈ Δ.rewPreds, copyRule Δ k p ∈ (compileDomain Δ D).rules)
+    (hrules_only : ∀ r ∈ (compileDomain Δ D).rules, ∀ p, r.head.pred = renameRewPred k p →
+      (∃ r0 ∈ rw.prog, r = guardRule k r0) ∨ (p ∈ Δ.rewPreds ∧ r = copyRule Δ k p))
+    (hnum_le : rw.strat.numStrata + 1 ≤ maxRewStrata D)
+    {objs : List ℕ} {O' : Finset ℕ} (hOO' : objs.toFinset ⊆ O') (hRc : rw.prog.consts ⊆ O')
+    {s : State} (hasS : Bool)
+    (hs_wf : ∀ a ∈ s, a.pred ∈ Δ.preds ∧ a.args.length = a.pred.arity ∧
+      ∀ c ∈ a.args, c ∈ objs.toFinset)
+    (args : List ℕ) :
+    ⟨renameRewPred k rw.ansPred, args⟩ ∈
+        (compileDomain Δ D).rules.evalStrata (compileDomain Δ D).stratum O'
+          (liftState objs.toFinset { a | a ∈ s } hasS) (compileDomain Δ D).numStrata ↔
+      ⟨rw.ansPred, args⟩ ∈ rw.prog.herbrandModel rw.strat (augStateList Δ objs s) := by
+  have hlt : (compileDomain Δ D).stratum (renameRewPred k rw.ansPred) <
+      rw.strat.numStrata + 1 := by
+    rw [hstr_match rw.ansPred (Or.inl rfl)]
+    exact Nat.lt_succ_of_le (clampedStratum_le rw rw.ansPred)
+  have hle_num : rw.strat.numStrata + 1 ≤ (compileDomain Δ D).numStrata := by
+    change rw.strat.numStrata + 1 ≤ maxRewStrata D + 1; omega
+  rw [evalStrata_iff_of_stratum_lt _ _ _ _ hle_num hlt]
+  have hsim := (namespace_simulation Δ D k rw hstr_match hrules_in hdom_in_orig hdom_in_const
+    hdom_only hdom_str hcopy_in hrules_only (s := { a | a ∈ s }) hOO' hRc hasS hs_wf
+    (rw.strat.numStrata + 1) le_rfl ⟨rw.ansPred, args⟩).1
+    (Nat.lt_succ_of_le (clampedStratum_le rw rw.ansPred))
+  change (GroundAtom.mk rw.ansPred args).mapPred (renameRewPred k) ∈ _ ↔ _
+  rw [hsim, evalStrata_step_idle, augState_eq_list]
+  have hadom_eq := (augStateList_wf hs_wf).2
+  rw [DatalogProgram.herbrandModel_def, DatalogProgram.model_def, hadom_eq]
 
 /-- `predPBot` holds in `derivedModel` iff `s ∪ T` is inconsistent. -/
 theorem derivedModel_pbot_iff (task : EKABTask) (D : DomainRewriting task.domain)
@@ -576,22 +752,44 @@ theorem derivedModel_pbot_iff (task : EKABTask) (D : DomainRewriting task.domain
       List.mem_toFinset]
     exact Or.inr (Or.inl (Finset.mem_toList.mpr hc))
   have haug := augStateList_wf hs_wf
-  have hs_adom : (augStateList task.domain task.objs s).adom ⊆ O' := haug.2.trans hOO'
+  have hdom_head : ∀ k cs r, r ∈ domRules k cs → r.head.pred = rwDomPred k := by
+    intro k cs r hr
+    simp only [domRules_def, List.mem_cons, List.mem_map] at hr
+    rcases hr with rfl | ⟨_, _, rfl⟩ <;> rfl
+  have hdom_only : ∀ r ∈ (compileDomain task.domain D).rules, r.head.pred = rwDomPred 0 →
+      r ∈ domRules 0 D.rwBot.prog.consts := by
+    intro r hr hp
+    simp only [compileDomain_def, List.mem_append, List.mem_singleton, List.mem_map, copyRules_def,
+      List.mem_flatMap, List.mem_attach, true_and, Subtype.exists] at hr
+    rcases hr with (((⟨r0, _, rfl⟩ | hdom) | ⟨p, _, rfl⟩) |
+        ⟨u, hu, (⟨r0, _, rfl⟩ | hdom) | ⟨p, _, rfl⟩⟩) | rfl
+    · exact False.elim ((rwDomPred_ne_renameRewPred 0 0 r0.head.pred).symm hp)
+    · exact hdom
+    · exact False.elim ((rwDomPred_ne_renameRewPred 0 0 p).symm hp)
+    · exact False.elim ((rwDomPred_ne_renameRewPred 0 _ r0.head.pred).symm hp)
+    · have hpos := (ucqIndex_pos hu).1
+      rw [hdom_head _ _ _ hdom] at hp
+      exact False.elim (rwDomPred_ne_of_ne (by omega) hp.symm)
+    · exact False.elim ((rwDomPred_ne_renameRewPred 0 _ p).symm hp)
+    · exact False.elim (predPBot_ne_rwDomPred 0 hp)
   have hbot_only : ∀ r ∈ (compileDomain task.domain D).rules, ∀ p, r.head.pred = renameRewPred 0 p →
-      (∃ r0 ∈ D.rwBot.prog, r = r0.mapPred (renameRewPred 0)) ∨
+      (∃ r0 ∈ D.rwBot.prog, r = guardRule 0 r0) ∨
         (p ∈ task.domain.rewPreds ∧ r = copyRule task.domain 0 p) := by
     intro r hr p hp
-    simp only [compileDomain_def, List.mem_append, List.mem_singleton, DatalogProgram.mapPred_def,
-      List.mem_map, copyRules_def, List.mem_flatMap, List.mem_attach, true_and,
-      Subtype.exists] at hr
-    rcases hr with (((⟨r0, hr0, rfl⟩ | ⟨q, hq, rfl⟩) | ⟨u, hu, hucq⟩) | rfl)
+    simp only [compileDomain_def, List.mem_append, List.mem_singleton, List.mem_map, copyRules_def,
+      List.mem_flatMap, List.mem_attach, true_and, Subtype.exists] at hr
+    rcases hr with (((⟨r0, hr0, rfl⟩ | hdom) | ⟨q, hq, rfl⟩) |
+        ⟨u, hu, (⟨r0, _, rfl⟩ | hdom) | ⟨q, _, rfl⟩⟩) | rfl
     · exact Or.inl ⟨r0, hr0, rfl⟩
+    · rw [hdom_head _ _ _ hdom] at hp
+      exact False.elim (rwDomPred_ne_renameRewPred 0 0 p hp)
     · have hqp := renameRewPred_injective 0 hp; subst hqp; exact Or.inr ⟨hq, rfl⟩
-    · exfalso
-      have hpos := (ucqIndex_pos hu).1
-      rcases hucq with ⟨r0, _, rfl⟩ | ⟨q, _, rfl⟩
-      · exact renameRewPred_ne_of_ne (by omega) r0.head.pred p hp
-      · exact renameRewPred_ne_of_ne (by omega) q p hp
+    · have hpos := (ucqIndex_pos hu).1
+      exact False.elim (renameRewPred_ne_of_ne (by omega) r0.head.pred p hp)
+    · rw [hdom_head _ _ _ hdom] at hp
+      exact False.elim (rwDomPred_ne_renameRewPred _ 0 p hp)
+    · have hpos := (ucqIndex_pos hu).1
+      exact False.elim (renameRewPred_ne_of_ne (by omega) q p hp)
     · exact False.elim (predPBot_ne_renameRewPred 0 p hp)
   have hpbot_iff_ans :
       ⟨predPBot, []⟩ ∈ pddlTask.derivedModel (liftState O { a | a ∈ s } hasS) ↔
@@ -607,7 +805,8 @@ theorem derivedModel_pbot_iff (task : EKABTask) (D : DomainRewriting task.domain
       omega
     have hprev_eq :
         ⟨renameRewPred 0 D.rwBot.ansPred, []⟩ ∈
-          (compileDomain task.domain D).rules.evalStrata (compileDomain task.domain D).stratum O'
+          (compileDomain task.domain D).rules.evalStrata
+            (compileDomain task.domain D).stratum O'
             (liftState O { a | a ∈ s } hasS) (maxRewStrata D + 1) ↔
         ⟨renameRewPred 0 D.rwBot.ansPred, []⟩ ∈ prev :=
       evalStrata_eq_of_stratum_lt _ _ _ _ hlt_ans
@@ -645,17 +844,19 @@ theorem derivedModel_pbot_iff (task : EKABTask) (D : DomainRewriting task.domain
         intro x hx
         rcases hx with hp | ⟨r, hr, hstr, θ, -, hbody, rfl⟩
         · exact ⟨fun _ => hp, fun heq => False.elim (hnot_pbot_prev x hp heq)⟩
-        · simp only [compileDomain_def, List.mem_append, List.mem_singleton,
-            DatalogProgram.mapPred_def,
-            List.mem_map, copyRules_def, List.mem_flatMap, List.mem_attach, true_and,
-            Subtype.exists] at hr
-          rcases hr with (((⟨r0, hr0, rfl⟩ | ⟨p, hp, rfl⟩) | ⟨u, hu, hucq⟩) | rfl)
+        · simp only [compileDomain_def, List.mem_append, List.mem_singleton, List.mem_map,
+            copyRules_def, List.mem_flatMap, List.mem_attach, true_and, Subtype.exists] at hr
+          rcases hr with (((⟨r0, hr0, rfl⟩ | hdom) | ⟨p, hp, rfl⟩) |
+              ⟨u, hu, (⟨r0, hr0, rfl⟩ | hdom) | ⟨p, hp, rfl⟩⟩) | rfl
           · exfalso
             change (compileDomain task.domain D).stratum (renameRewPred 0 r0.head.pred) =
               maxRewStrata D at hstr
             rw [compileDomain_stratum_bot task.domain D
               (Or.inr (Or.inl (pred_mem_prog_preds_of_head hr0)))] at hstr
             have h1 := clampedStratum_le D.rwBot r0.head.pred
+            have h2 := maxRewStrata_ge_bot D; omega
+          · exfalso
+            rw [hdom_head _ _ _ hdom, compileDomain_stratum_rwDomPred_bot] at hstr
             have h2 := maxRewStrata_ge_bot D; omega
           · exfalso
             change (compileDomain task.domain D).stratum (renameRewPred 0 p) =
@@ -665,16 +866,20 @@ theorem derivedModel_pbot_iff (task : EKABTask) (D : DomainRewriting task.domain
             have h2 := maxRewStrata_ge_bot D; omega
           · exfalso
             have h2 := maxRewStrata_ge_ucq D hu
-            rcases hucq with ⟨r0, hr0, rfl⟩ | ⟨p, hp, rfl⟩
-            · change (compileDomain task.domain D).stratum
-                (renameRewPred (ucqIndex task.domain u.1 u.2) r0.head.pred) = maxRewStrata D at hstr
-              rw [compileDomain_stratum_ucq task.domain D hu
-                (Or.inr (Or.inl (pred_mem_prog_preds_of_head hr0)))] at hstr
-              have h1 := clampedStratum_le (D.rwUCQ u hu) r0.head.pred; omega
-            · change (compileDomain task.domain D).stratum
-                (renameRewPred (ucqIndex task.domain u.1 u.2) p) = maxRewStrata D at hstr
-              rw [compileDomain_stratum_ucq task.domain D hu (Or.inr (Or.inr hp))] at hstr
-              have h1 := clampedStratum_le (D.rwUCQ u hu) p; omega
+            change (compileDomain task.domain D).stratum
+              (renameRewPred (ucqIndex task.domain u.1 u.2) r0.head.pred) = maxRewStrata D at hstr
+            rw [compileDomain_stratum_ucq task.domain D hu
+              (Or.inr (Or.inl (pred_mem_prog_preds_of_head hr0)))] at hstr
+            have h1 := clampedStratum_le (D.rwUCQ u hu) r0.head.pred; omega
+          · exfalso
+            rw [hdom_head _ _ _ hdom, compileDomain_stratum_rwDomPred_ucq task.domain D hu] at hstr
+            have h2 := maxRewStrata_ge_ucq D hu; omega
+          · exfalso
+            have h2 := maxRewStrata_ge_ucq D hu
+            change (compileDomain task.domain D).stratum
+              (renameRewPred (ucqIndex task.domain u.1 u.2) p) = maxRewStrata D at hstr
+            rw [compileDomain_stratum_ucq task.domain D hu (Or.inr (Or.inr hp))] at hstr
+            have h1 := clampedStratum_le (D.rwUCQ u hu) p; omega
           · refine ⟨fun hne => False.elim (hne rfl), fun _ => ?_⟩
             have hbl := hbody ⟨true, ⟨renameRewPred 0 D.rwBot.ansPred, []⟩⟩ List.mem_cons_self
             dsimp only [Literal.holdsAt_def] at hbl
@@ -688,26 +893,36 @@ theorem derivedModel_pbot_iff (task : EKABTask) (D : DomainRewriting task.domain
       rw [← OrderHom.map_lfp]
       refine Or.inr ⟨⟨⟨predPBot, []⟩, [⟨true, ⟨renameRewPred 0 D.rwBot.ansPred, []⟩⟩]⟩,
         by simp [compileDomain_def], compileDomain_stratum_pbot task.domain D,
-        fun _ => 0, fun v hv => by simp [DatalogRule.vars_def,
-          Atom.vars_def] at hv, fun l hl => ?_, rfl⟩
+        fun _ => 0, fun v hv => by simp [DatalogRule.vars_def, Atom.vars_def] at hv,
+        fun l hl => ?_, rfl⟩
       simp only [List.mem_singleton] at hl
       subst hl
       dsimp only [Literal.holdsAt_def]
       simp only [↓reduceIte, Atom.ground_def, List.map_nil]
       exact evalStrata_mono_step _ _ _ _ (maxRewStrata D) h'
   rw [hpbot_iff_ans]
-  dsimp only [PDDLTask.derivedModel_def]
-  dsimp only [pddlTask]
-  rw [namespace_final_iff task.domain D 0 D.rwBot
+  dsimp only [PDDLTask.derivedModel_def, pddlTask]
+  have hsim := namespace_final_iff task.domain D 0 D.rwBot
     (fun p hp => compileDomain_stratum_bot task.domain D hp)
     (fun r hr => by
-      simp only [compileDomain_def, List.mem_append, DatalogProgram.mapPred_def, List.mem_map]
-      exact Or.inl (Or.inl (Or.inl ⟨r, hr, rfl⟩)))
-    (fun p hp => by simp only [compileDomain_def, List.mem_append, copyRules_def, List.mem_map]
-                    exact Or.inl (Or.inl (Or.inr ⟨p, hp, rfl⟩)))
-    hbot_only (maxRewStrata_ge_bot D) hOO' hasS hs_wf []]
-  have hcorr := D.rwBot.correct (augStateList task.domain task.objs s) O' (fun _ => 0)
-    haug.1 hs_adom hRc (fun _ h => by cases h)
+      simp only [compileDomain_def, List.mem_append, List.mem_map]
+      exact Or.inl (Or.inl (Or.inl (Or.inl ⟨r, hr, rfl⟩))))
+    (by
+      simp only [compileDomain_def, List.mem_append]
+      exact Or.inl (Or.inl (Or.inl (Or.inr (by simp [domRules_def])))))
+    (fun c hc => by
+      simp only [compileDomain_def, List.mem_append]
+      refine Or.inl (Or.inl (Or.inl (Or.inr ?_)))
+      simp only [domRules_def, List.mem_cons, List.mem_map]
+      exact Or.inr ⟨c, Finset.mem_toList.mpr hc, rfl⟩)
+    hdom_only (compileDomain_stratum_rwDomPred_bot task.domain D)
+    (fun p hp => by
+      simp only [compileDomain_def, List.mem_append, copyRules_def, List.mem_map]
+      exact Or.inl (Or.inl (Or.inr ⟨p, hp, rfl⟩)))
+    hbot_only (maxRewStrata_ge_bot D) hOO' hRc hasS hs_wf []
+  rw [hsim]
+  have hcorr := D.rwBot.correct (augStateList task.domain task.objs s) (fun _ => 0)
+    haug.1 (fun _ h => by cases h)
   simp only [List.map_nil] at hcorr
   rw [← hcorr]
   have hfresh : EntailsUCQ (augStateList task.domain task.objs s) task.domain.tbox (fun _ => 0)
@@ -719,6 +934,72 @@ theorem derivedModel_pbot_iff (task : EKABTask) (D : DomainRewriting task.domain
       CQAtom.preds_eq2]⟩
   rw [hfresh]
   exact entails_botUCQ_iff_not_consistent s task.domain.tbox (fun _ => 0)
+
+private theorem compileDomain_ucq_mem (Δ : EKABDomain) (D : DomainRewriting Δ)
+    {q : UCQ} {fv : List ℕ} (hu : (q, fv) ∈ Δ.allUCQs) {x : DatalogRule}
+    (hx : x ∈ ((D.rwUCQ (q, fv) hu).prog.map (guardRule (ucqIndex Δ q fv)) ++
+        domRules (ucqIndex Δ q fv) (D.rwUCQ (q, fv) hu).prog.consts) ++
+        copyRules Δ (ucqIndex Δ q fv)) :
+    x ∈ (compileDomain Δ D).rules := by
+  simp only [compileDomain_def, List.mem_append, List.mem_flatMap, List.mem_attach, true_and,
+    Subtype.exists]
+  rw [List.mem_append, List.mem_append] at hx
+  exact Or.inl (Or.inr ⟨(q, fv), hu, hx⟩)
+
+private theorem compileDomain_ucq_domOnly (Δ : EKABDomain) (D : DomainRewriting Δ)
+    {q : UCQ} {fv : List ℕ} (hu : (q, fv) ∈ Δ.allUCQs)
+    (hdom_head : ∀ j cs r, r ∈ domRules j cs → r.head.pred = rwDomPred j) :
+    ∀ r ∈ (compileDomain Δ D).rules, r.head.pred = rwDomPred (ucqIndex Δ q fv) →
+      r ∈ domRules (ucqIndex Δ q fv) (D.rwUCQ (q, fv) hu).prog.consts := by
+  have huk_pos := (ucqIndex_pos hu).1
+  have huk_uniq := (ucqIndex_pos hu).2
+  intro r hr hp
+  simp only [compileDomain_def, List.mem_append, List.mem_singleton, List.mem_map, copyRules_def,
+    List.mem_flatMap, List.mem_attach, true_and, Subtype.exists] at hr
+  rcases hr with (((⟨r0, _, rfl⟩ | hdom) | ⟨p0, _, rfl⟩) |
+      ⟨u, hu', (⟨r0, _, rfl⟩ | hdom) | ⟨p0, _, rfl⟩⟩) | rfl
+  · exact False.elim ((rwDomPred_ne_renameRewPred _ 0 r0.head.pred).symm hp)
+  · rw [hdom_head _ _ _ hdom] at hp
+    exact False.elim (rwDomPred_ne_of_ne (by omega) hp.symm)
+  · exact False.elim ((rwDomPred_ne_renameRewPred _ 0 p0).symm hp)
+  · exact False.elim ((rwDomPred_ne_renameRewPred _ _ r0.head.pred).symm hp)
+  · by_cases heq : u = (q, fv)
+    · subst heq; exact hdom
+    · have hne := huk_uniq u hu' heq
+      rw [hdom_head _ _ _ hdom] at hp
+      exact False.elim (rwDomPred_ne_of_ne hne hp)
+  · exact False.elim ((rwDomPred_ne_renameRewPred _ _ p0).symm hp)
+  · exact False.elim (predPBot_ne_rwDomPred _ hp)
+
+private theorem compileDomain_ucq_rulesOnly (Δ : EKABDomain) (D : DomainRewriting Δ)
+    {q : UCQ} {fv : List ℕ} (hu : (q, fv) ∈ Δ.allUCQs)
+    (hdom_head : ∀ j cs r, r ∈ domRules j cs → r.head.pred = rwDomPred j) :
+    ∀ r ∈ (compileDomain Δ D).rules, ∀ p,
+      r.head.pred = renameRewPred (ucqIndex Δ q fv) p →
+      (∃ r0 ∈ (D.rwUCQ (q, fv) hu).prog, r = guardRule (ucqIndex Δ q fv) r0) ∨
+        (p ∈ Δ.rewPreds ∧ r = copyRule Δ (ucqIndex Δ q fv) p) := by
+  have huk_pos := (ucqIndex_pos hu).1
+  have huk_uniq := (ucqIndex_pos hu).2
+  intro r hr p hp
+  simp only [compileDomain_def, List.mem_append, List.mem_singleton, List.mem_map, copyRules_def,
+    List.mem_flatMap, List.mem_attach, true_and, Subtype.exists] at hr
+  rcases hr with (((⟨r0, _, rfl⟩ | hdom) | ⟨p0, _, rfl⟩) |
+      ⟨u, hu', (⟨r0, hr0, rfl⟩ | hdom) | ⟨p0, hp0, rfl⟩⟩) | rfl
+  · exact False.elim (renameRewPred_ne_of_ne (by omega) r0.head.pred p hp)
+  · rw [hdom_head _ _ _ hdom] at hp
+    exact False.elim (rwDomPred_ne_renameRewPred 0 _ p hp)
+  · exact False.elim (renameRewPred_ne_of_ne (by omega) p0 p hp)
+  · by_cases heq : u = (q, fv)
+    · subst heq; exact Or.inl ⟨r0, hr0, rfl⟩
+    · have hne := huk_uniq u hu' heq
+      exact False.elim (renameRewPred_ne_of_ne hne r0.head.pred p hp)
+  · rw [hdom_head _ _ _ hdom] at hp
+    exact False.elim (rwDomPred_ne_renameRewPred _ _ p hp)
+  · by_cases heq : u = (q, fv)
+    · subst heq; have hp_eq := renameRewPred_injective _ hp; subst hp_eq; exact Or.inr ⟨hp0, rfl⟩
+    · have hne := huk_uniq u hu' heq
+      exact False.elim (renameRewPred_ne_of_ne hne p0 p hp)
+  · exact False.elim (predPBot_ne_renameRewPred _ p hp)
 
 /-- Each UCQ answer predicate holds in `derivedModel` iff `s ∪ T ⊨ q(θ)`. -/
 theorem derivedModel_ucq_iff (task : EKABTask) (D : DomainRewriting task.domain)
@@ -735,62 +1016,66 @@ theorem derivedModel_ucq_iff (task : EKABTask) (D : DomainRewriting task.domain)
   intro pddlTask
   set O := task.objs.toFinset
   set O' := pddlTask.objs.toFinset
-  set k := ucqIndex task.domain q fv
-  set rw := D.rwUCQ (q, fv) hu
   have hOO' : O ⊆ O' := by
     simp only [O, O', pddlTask, List.toFinset_append]; exact Finset.subset_union_left
-  have hRc : rw.prog.consts ⊆ O' := by
+  have hRc : (D.rwUCQ (q, fv) hu).prog.consts ⊆ O' := by
     intro c hc
     simp only [O', pddlTask, List.toFinset_append, Finset.mem_union, DomainRewriting.allConsts_def,
       List.mem_toFinset, List.mem_flatMap, List.mem_attach, true_and, Subtype.exists]
     exact Or.inr (Or.inr ⟨(q, fv), hu, Finset.mem_toList.mpr hc⟩)
   have haug := augStateList_wf hs_wf
-  have hs_adom : (augStateList task.domain task.objs s).adom ⊆ O' := haug.2.trans hOO'
-  have huk_pos := (ucqIndex_pos hu).1
-  have huk_uniq := (ucqIndex_pos hu).2
-  have hrules_only : ∀ r ∈ (compileDomain task.domain D).rules, ∀ p,
-      r.head.pred = renameRewPred k p →
-      (∃ r0 ∈ rw.prog, r = r0.mapPred (renameRewPred k)) ∨
-        (p ∈ task.domain.rewPreds ∧ r = copyRule task.domain k p) := by
-    intro r hr p hp
-    simp only [compileDomain_def, List.mem_append, List.mem_singleton, DatalogProgram.mapPred_def,
-      List.mem_map, copyRules_def, List.mem_flatMap, List.mem_attach, true_and,
-      Subtype.exists] at hr
-    rcases hr with (((⟨r0, _, rfl⟩ | ⟨p0, _, rfl⟩) | ⟨u, hu', hucq⟩) | rfl)
-    · exact False.elim (renameRewPred_ne_of_ne (by omega) r0.head.pred p hp)
-    · exact False.elim (renameRewPred_ne_of_ne (by omega) p0 p hp)
-    · by_cases heq : u = (q, fv)
-      · subst heq
-        rcases hucq with ⟨r0, hr0, rfl⟩ | ⟨p0, hp0, rfl⟩
-        · exact Or.inl ⟨r0, hr0, rfl⟩
-        · have hp_eq := renameRewPred_injective k hp; subst hp_eq; exact Or.inr ⟨hp0, rfl⟩
-      · have hne := huk_uniq u hu' heq
-        rcases hucq with ⟨r0, _, rfl⟩ | ⟨p0, _, rfl⟩
-        · exact False.elim (renameRewPred_ne_of_ne hne r0.head.pred p hp)
-        · exact False.elim (renameRewPred_ne_of_ne hne p0 p hp)
-    · exact False.elim (predPBot_ne_renameRewPred k p hp)
-  have hans : ansPredOf D q fv = renameRewPred k rw.ansPred := by
-    dsimp only [ansPredOf_def]; simp only [hu, ↓reduceDIte]; rfl
+  have hdom_head : ∀ j cs r, r ∈ domRules j cs → r.head.pred = rwDomPred j := by
+    intro j cs r hr
+    simp only [domRules_def, List.mem_cons, List.mem_map] at hr
+    rcases hr with rfl | ⟨_, _, rfl⟩ <;> rfl
+  have hdom_only := compileDomain_ucq_domOnly task.domain D hu hdom_head
+  have hrules_only := compileDomain_ucq_rulesOnly task.domain D hu hdom_head
+  have hans : ansPredOf D q fv = renameRewPred (ucqIndex task.domain q fv)
+      (D.rwUCQ (q, fv) hu).ansPred := by
+    dsimp only [ansPredOf_def]; simp only [hu, ↓reduceDIte]
   rw [hans]
-  dsimp only [PDDLTask.derivedModel_def]
-  dsimp only [pddlTask]
-  rw [namespace_final_iff task.domain D k rw
-    (fun p hp => compileDomain_stratum_ucq task.domain D hu hp)
-    (fun r hr => by
-      simp only [compileDomain_def, List.mem_append, List.mem_flatMap, List.mem_attach, true_and,
-        Subtype.exists, DatalogProgram.mapPred_def, List.mem_map]
-      exact Or.inl (Or.inr ⟨(q, fv), hu, Or.inl ⟨r, hr, rfl⟩⟩))
-    (fun p hp => by
-      simp only [compileDomain_def, List.mem_append, List.mem_flatMap, List.mem_attach, true_and,
-        Subtype.exists, copyRules_def, List.mem_map]
-      exact Or.inl (Or.inr ⟨(q, fv), hu, Or.inr ⟨p, hp, rfl⟩⟩))
-    hrules_only (maxRewStrata_ge_ucq D hu) hOO' hasS hs_wf (fv.map θ)]
-  rw [← rw.correct (augStateList task.domain task.objs s) O' θ haug.1 hs_adom hRc
-    (fun v hv => augStateList_mem_adom (hθ v hv))]
-  apply entailsUCQ_append_fresh
-  intro a ha
-  obtain ⟨o, _, rfl⟩ := List.mem_map.mp ha
-  exact ⟨task.domain.domPred_not_mem_tbox, task.domain.domPred_not_mem_ucq hu⟩
+  dsimp only [PDDLTask.derivedModel_def, pddlTask]
+  have h1 : ∀ r ∈ (D.rwUCQ (q, fv) hu).prog,
+      guardRule (ucqIndex task.domain q fv) r ∈ (compileDomain task.domain D).rules :=
+    fun r hr => compileDomain_ucq_mem task.domain D hu
+      (List.mem_append_left _ (List.mem_append_left _ (List.mem_map.mpr ⟨r, hr, rfl⟩)))
+  have h2 : ⟨⟨rwDomPred (ucqIndex task.domain q fv), [.var 0]⟩,
+        [⟨true, ⟨predOrig, [.var 0]⟩⟩]⟩ ∈ (compileDomain task.domain D).rules :=
+    compileDomain_ucq_mem task.domain D hu
+      (List.mem_append_left _ (List.mem_append_right _ (by simp [domRules_def])))
+  have h3 : ∀ c ∈ (D.rwUCQ (q, fv) hu).prog.consts,
+      ⟨⟨rwDomPred (ucqIndex task.domain q fv), [.const c]⟩, []⟩ ∈
+        (compileDomain task.domain D).rules :=
+    fun c hc => compileDomain_ucq_mem task.domain D hu
+      (List.mem_append_left _ (List.mem_append_right _ (by
+        simp only [domRules_def, List.mem_cons, List.mem_map]
+        exact Or.inr ⟨c, Finset.mem_toList.mpr hc, rfl⟩)))
+  have h4 : ∀ p ∈ task.domain.rewPreds,
+      copyRule task.domain (ucqIndex task.domain q fv) p ∈ (compileDomain task.domain D).rules :=
+    fun p hp => compileDomain_ucq_mem task.domain D hu
+      (List.mem_append_right _ (by simp only [copyRules_def, List.mem_map]; exact ⟨p, hp, rfl⟩))
+  have hstr_u : ∀ p, (p = (D.rwUCQ (q, fv) hu).ansPred ∨
+      p ∈ (D.rwUCQ (q, fv) hu).prog.preds ∨ p ∈ task.domain.rewPreds) →
+      (compileDomain task.domain D).stratum (renameRewPred (ucqIndex task.domain q fv) p) =
+        clampedStratum (D.rwUCQ (q, fv) hu) p :=
+    fun p hp => @compileDomain_stratum_ucq task.domain D (q, fv) hu p hp
+  have hdom_str_u : (compileDomain task.domain D).stratum
+      (rwDomPred (ucqIndex task.domain q fv)) = 0 :=
+    @compileDomain_stratum_rwDomPred_ucq task.domain D (q, fv) hu
+  have hmax_u : (D.rwUCQ (q, fv) hu).strat.numStrata + 1 ≤ maxRewStrata D :=
+    @maxRewStrata_ge_ucq task.domain D (q, fv) hu
+  have hsim := namespace_final_iff task.domain D (ucqIndex task.domain q fv) (D.rwUCQ (q, fv) hu)
+    hstr_u h1 h2 h3 hdom_only hdom_str_u
+    h4 hrules_only hmax_u hOO' hRc hasS hs_wf (fv.map θ)
+  have hcorr := (D.rwUCQ (q, fv) hu).correct (augStateList task.domain task.objs s) θ haug.1
+    (fun v hv => augStateList_mem_adom (hθ v hv))
+  have hfresh : EntailsUCQ (augStateList task.domain task.objs s) task.domain.tbox θ q ↔
+      EntailsUCQ s task.domain.tbox θ q := by
+    apply entailsUCQ_append_fresh
+    intro a ha
+    obtain ⟨o, _, rfl⟩ := List.mem_map.mp ha
+    exact ⟨task.domain.domPred_not_mem_tbox, task.domain.domPred_not_mem_ucq hu⟩
+  exact hsim.trans (hcorr.symm.trans hfresh)
 
 theorem liftState_def (O : Finset ℕ) (s : Set GroundAtom) (hasS : Bool) :
     liftState O s hasS = (

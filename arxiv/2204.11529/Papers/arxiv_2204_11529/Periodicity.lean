@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob Führer, "Filling space with
-   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529,
-   https://arxiv.org/abs/2204.11529, DOI: https://doi.org/10.1112/mtk.12152. Original paper
+   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529v2,
+   https://arxiv.org/abs/2204.11529v2, DOI: https://doi.org/10.1112/mtk.12152. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Data.Set.Card
 
 Formalizes under standard Lean axioms the periodicity and discrete torus tiling part of Section 3
 of Jakob Führer, *Filling space with hypercubes of two sizes -- The pythagorean tiling in higher
-dimensions* (`arXiv:2204.11529`):
+dimensions* (`arXiv:2204.11529v2`):
 
 **Theorem 4** (coordinate periodicity and discrete torus tiling):
 For coprime positive integers `p, q : ℕ`, the minimal positive axis period of the Pythagorean
@@ -64,7 +64,7 @@ optimal packing of `(2 ^ n + 1) ^ (n - 1)` cubes of side `2` in `(ZMod (2 ^ n + 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,7 @@ open scoped Matrix Pointwise
 /-! ### Theorem 4 (Coordinate periodicity and discrete torus tiling) -/
 
 /-- The integer `n × n` negacyclic shift matrix `J_ℤ` over `ℤ`. -/
-def negacyclicShiftInt (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
+@[expose] def negacyclicShiftInt (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
   Matrix.of fun i j ↦
     if i.val = j.val + 1 then 1
     else if i.val = 0 ∧ j.val + 1 = n then -1
@@ -97,7 +97,7 @@ theorem negacyclicShiftInt_apply {n : ℕ} (i j : Fin n) :
       else 0 := rfl
 
 /-- The integer Pythagorean lattice matrix `A_ℤ = q I - p J_ℤ` over `ℤ`. -/
-def pythagoreanIntMatrix (n p q : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
+@[expose] def pythagoreanIntMatrix (n p q : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
   (q : ℤ) • (1 : Matrix (Fin n) (Fin n) ℤ) - (p : ℤ) • negacyclicShiftInt n
 
 theorem pythagoreanIntMatrix_def (n p q : ℕ) :
@@ -285,7 +285,7 @@ theorem theorem4_min_axis_period {n : ℕ} (hn : 1 ≤ n) {p q : ℕ} (hp : 0 < 
 
 /-- A discrete axis-aligned hypercube of side length `r` and lower corner `c` in the discrete
 torus `Fin n → ZMod N`. -/
-def torusHypercube {n : ℕ} (N : ℕ) (c : Fin n → ZMod N) (r : ℕ) : Set (Fin n → ZMod N) :=
+@[expose] def torusHypercube {n : ℕ} (N : ℕ) (c : Fin n → ZMod N) (r : ℕ) : Set (Fin n → ZMod N) :=
   {x | ∀ i, ∃ k : Fin r, x i = c i + (k.val : ZMod N)}
 
 theorem torusHypercube_def {n : ℕ} (N : ℕ) (c : Fin n → ZMod N) (r : ℕ) :
@@ -297,7 +297,7 @@ theorem mem_torusHypercube_iff {n : ℕ} {N : ℕ} {c x : Fin n → ZMod N} {r :
 
 /-- Two discrete hypercubes of equal side length `r` in `Fin n → ZMod N` share a full facet if
 their lower corners differ by `± r • e_i`. -/
-def torusShareFullFacet {n : ℕ} (N : ℕ) (c₁ c₂ : Fin n → ZMod N) (r : ℕ) : Prop :=
+@[expose] def torusShareFullFacet {n : ℕ} (N : ℕ) (c₁ c₂ : Fin n → ZMod N) (r : ℕ) : Prop :=
   ∃ i : Fin n,
     c₂ = c₁ + (r : ZMod N) • Pi.single i 1 ∨ c₁ = c₂ + (r : ZMod N) • Pi.single i 1
 
@@ -314,7 +314,7 @@ theorem torusShareFullFacet_iff {n : ℕ} {N : ℕ} {c₁ c₂ : Fin n → ZMod 
 
 /-- The image of the integer Pythagorean lattice `A_ℤ ℤⁿ` in the discrete torus
 `Fin n → ZMod (p ^ n + q ^ n)`. -/
-def pythagoreanTorusLattice (n p q : ℕ) : AddSubgroup (Fin n → ZMod (p ^ n + q ^ n)) where
+@[expose] def pythagoreanTorusLattice (n p q : ℕ) : AddSubgroup (Fin n → ZMod (p ^ n + q ^ n)) where
   carrier := Set.range fun z : Fin n → ℤ ↦
     fun i ↦ ((pythagoreanIntMatrix n p q *ᵥ z) i : ZMod (p ^ n + q ^ n))
   add_mem' := by
@@ -340,7 +340,7 @@ theorem mem_pythagoreanTorusLattice_iff {n p q : ℕ} {v : Fin n → ZMod (p ^ n
 
 /-- Lower corner of the base small hypercube `[0, p)^{n-1} × [q, q + p)` on the discrete torus
 `Fin n → ZMod (p ^ n + q ^ n)`. -/
-def pythagoreanTorusSmallCorner (n p q : ℕ) : Fin n → ZMod (p ^ n + q ^ n) :=
+@[expose] def pythagoreanTorusSmallCorner (n p q : ℕ) : Fin n → ZMod (p ^ n + q ^ n) :=
   fun i ↦ if i.val + 1 = n then (q : ZMod (p ^ n + q ^ n)) else 0
 
 theorem pythagoreanTorusSmallCorner_def (n p q : ℕ) :

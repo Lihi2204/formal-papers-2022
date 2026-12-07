@@ -1,14 +1,16 @@
-# Multi-Recipient and Threshold Encryption Based on Hidden Multipliers (`arXiv:2210.06889v1`)
+# Multi-Recipient and Threshold Encryption Based on Hidden Multipliers (`arXiv:2210.06889v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Vitaly Roman'kov, *"Multi-recipient and threshold encryption based on
-hidden multipliers"* (`arXiv:2210.06889v1`).
+hidden multipliers"* (`arXiv:2210.06889v3`).
 
 ## Source & Attribution
 
 - **Title**: *Multi-recipient and threshold encryption based on hidden multipliers*
 - **Author(s)**: Vitaly Roman'kov
 - **Copyright**: Copyright © 2022 Vitaly Roman'kov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.06889 (`arXiv:2210.06889v1`); DOI: https://doi.org/10.46298/jgcc.2023.14.2.10150; journal of Groups, complexity, cryptology, Volume 14, Issue 2 (March 21, 2023) `gcc:10150`
+- **Source**: https://arxiv.org/abs/2210.06889 (`arXiv:2210.06889v3`); DOI: https://doi.org/10.46298/jgcc.2023.14.2.10150; journal of Groups, complexity, cryptology, Volume 14, Issue 2 (March 21, 2023) `gcc:10150`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -33,11 +35,11 @@ All declarations live inside `namespace Papers.arxiv_2210_06889` and are re-expo
    - **$(m, s)$-threshold encryption scheme**: static key generation (`thresholdRawKey`, `thresholdKey`), CRT existence of coprime modular inverses (`exists_thresholdKey_inv_coprime`), dynamic-threshold encryption (`thresholdEncrypt`), authorized decryption for $|C| \ge m$ (`thresholdDecrypt_of_le`), unauthorized non-recovery for $|C| < m$ (`thresholdDecrypt_ne_of_lt`), concrete intended-domain instantiation on $(\mathbb{Z}/211\mathbb{Z})^\times$ (`instantiation211_authorized`, `instantiation211_unauthorized`), and counterexample on $(\mathbb{Z}/1021\mathbb{Z})^\times$ for unconstrained modular inverses (`thresholdDecrypt_unconstrained_inv_counterexample`).
    - **Properties and security**: exact element-order formulas for $c^{-1} m_1$ and $c^{-1} m_2$ (`orderOf_inv_mul_true`, `orderOf_inv_mul_false`), prime-divisor distinguishing criteria (`not_exists_prime_dvd_orderOf_true`, `exists_prime_dvd_orderOf_false`, `exists_prime_dvd_orderOf_false_iff`, `exists_prime_dvd_orderOf_false_of_prime_pow`), and composite-order counterexample on $(\mathbb{Z}/43\mathbb{Z})^\times$ (`semantic_secrecy_composite_counterexample`).
 
-See [Formalization Notes](#formalization-notes) for statement discrepancies (with committed counterexamples and sharp repairs) and minor typographical notes observed in `arXiv:2210.06889v1`.
+See [Formalization Notes](#formalization-notes) for statement discrepancies (with committed counterexamples and sharp repairs) and minor typographical notes observed in `arXiv:2210.06889v3`.
 
 ## Formalization Notes
 
-This document records minor statement discrepancies and typographical notes identified while formalizing Vitaly Roman'kov, *"Multi-recipient and threshold encryption based on hidden multipliers"* (`arXiv:2210.06889v1`, *Journal of Groups, Complexity, Cryptology* 14(2), 2023, `gcc:10150`).
+This document records minor statement discrepancies and typographical notes identified while formalizing Vitaly Roman'kov, *"Multi-recipient and threshold encryption based on hidden multipliers"* (`arXiv:2210.06889v3`, *Journal of Groups, Complexity, Cryptology* 14(2), 2023, `gcc:10150`).
 
 ### 1. Coalition Digital Signature Verification in Version 1 (Section 3, line 319)
 

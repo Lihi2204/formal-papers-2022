@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Shtoff, "Efficient algorithms for
-   implementing incremental proximal-point methods", arXiv:2205.01457 (v1),
+   implementing incremental proximal-point methods", arXiv:2205.01457 (v2),
    https://arxiv.org/abs/2205.01457. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_01457.RegularizedProx
 # Single-Sample Proximal Specializations and Regularized Loss Classes
 
 Formalization of the remaining single-sample convex-onto-linear models from Section 2.1 of
-`arXiv:2205.01457v1` (robust `absLoss` regression, the APROX piecewise-linear model, and the
+`arXiv:2205.01457v2` (robust `absLoss` regression, the APROX piecewise-linear model, and the
 prox-linear model with its binary cross-entropy neural specialization), together with the
 regularized `Logistic` and `Hinge` classes from Sections 3.2.2–3.2.3, the Lasso (`ℓ₁` +
 half-squared) and SVM (`ℓ₂²` + hinge) proximal corollaries, and a concrete 1D witness for the

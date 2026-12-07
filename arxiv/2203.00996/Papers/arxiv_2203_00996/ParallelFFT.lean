@@ -53,10 +53,10 @@ Aldahham and Banjai (`arXiv:2203.00996v1`, lines 439–487) under standard Lean 
 
 ## Source correspondence
 
-- Section 6 (`arXiv:2203.00996v1`, , lines 439–456): Cauchy circle and
+- Section 6 (`arXiv:2203.00996v1`, Eq. (6.6), lines 439–456): Cauchy circle and
   $[0, 1]$ periodic integral representations of $\widetilde{\omega}_j$, composite trapezoidal /
   inverse-DFT weight approximation, and $\mathcal{O}(\lambda^{N+1})$ error bounds.
-- Section 6 (`arXiv:2203.00996v1`, , lines 457–478): zero-extended negative
+- Section 6 (`arXiv:2203.00996v1`, Eq. (6.7), lines 457–478): zero-extended negative
   indices $j \in [-N, -1]$, scaled DFT/IDFT diagonalization into $N + 1$ decoupled linear systems,
   and conjugate symmetry between modes $k$ and $N + 1 - k$ for $1 \le k \le N$.
 - Remark 6.1 (`arXiv:2203.00996v1`, line 485): invertibility and unique solvability of the
@@ -69,7 +69,7 @@ None in the contour-integral and parallel FFT statements formalized in this modu
 `Papers/arxiv_2203_00996/ModifiedSystem.lean` for the Remark 6.1 (line 482) subscript erratum.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,6 +82,7 @@ open scoped Asymptotics ComplexOrder ContDiff Matrix Real
 
 /-- Zero-extended integer-indexed modified matrix CQ weights $\widetilde{\omega}_j$ ($j \in
 \mathbb{Z}$), equal to $0$ for $j < 0$ and `modSystemWeight V δ dt r j.toNat` for $j \ge 0$. -/
+@[expose]
 def modSystemWeightInt {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (j : ℤ) : Matrix (Fin M) (Fin K) ℂ :=
   if j < 0 then 0 else modSystemWeight V δ dt r j.toNat
@@ -198,6 +199,7 @@ theorem modSystemWeightInt_apply_eq_integrals {M K : ℕ} {V : ℂ → Matrix (F
 
 /-- Primitive $(N + 1)$-st complex root of unity
 $\zeta_{N + 1} = \exp\left(\frac{2\pi i}{N + 1}\right)$. -/
+@[expose]
 def primRootOfUnity (N : ℕ) : ℂ := Complex.exp (2 * Real.pi * Complex.I / (N + 1 : ℂ))
 
 /-- Definitional unfolding of `primRootOfUnity`. -/
@@ -258,6 +260,7 @@ theorem sum_primRootOfUnity_zpow (N : ℕ) (m : ℤ) :
 /-- Composite trapezoidal / inverse-DFT approximation of the modified CQ weight matrix:
 $\widetilde{\omega}_j^{\lambda, N} = \frac{\lambda^{-j}}{N + 1} \sum_{\ell = 0}^N
 \widetilde{V}(\lambda \zeta_{N + 1}^{-\ell}) \zeta_{N + 1}^{\ell j}$. -/
+@[expose]
 def approxModSystemWeight {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (lam : ℝ) (N : ℕ) (j : ℤ) : Matrix (Fin M) (Fin K) ℂ :=
   ((lam : ℂ) ^ (-j) / (N + 1 : ℂ)) • ∑ l ∈ Finset.range (N + 1),
@@ -504,6 +507,7 @@ theorem isBigO_approxModSystemWeight_sub {M K : ℕ}
 
 /-- Scaled DFT of `x : ℕ → Fin D → ℂ`:
 $\widehat{x}_\ell = \sum_{j = 0}^N \lambda^j x_j \zeta_{N + 1}^{-\ell j}$. -/
+@[expose]
 def scaledDFT {D : ℕ} (lam : ℝ) (N : ℕ) (x : ℕ → Fin D → ℂ) (l : ℕ) : Fin D → ℂ :=
   ∑ j ∈ Finset.range (N + 1), ((lam : ℂ) ^ j * primRootOfUnity N ^ (-((l : ℤ) * (j : ℤ)))) • x j
 
@@ -514,6 +518,7 @@ theorem scaledDFT_def {D : ℕ} (lam : ℝ) (N : ℕ) (x : ℕ → Fin D → ℂ
 
 /-- Scaled inverse DFT of `xh : ℕ → Fin D → ℂ`:
 $x_j = \frac{\lambda^{-j}}{N + 1} \sum_{\ell = 0}^N \widehat{x}_\ell \zeta_{N + 1}^{\ell j}$. -/
+@[expose]
 def scaledIDFT {D : ℕ} (lam : ℝ) (N : ℕ) (xh : ℕ → Fin D → ℂ) (j : ℕ) : Fin D → ℂ :=
   ((lam : ℂ) ^ (-(j : ℤ)) / (N + 1 : ℂ)) •
     ∑ l ∈ Finset.range (N + 1), (primRootOfUnity N ^ ((l : ℤ) * (j : ℤ))) • xh l
@@ -615,6 +620,7 @@ theorem scaledDFT_scaledIDFT {D : ℕ} {lam : ℝ} (hlam : lam ≠ 0) {N : ℕ}
 /-- Full-range $(N + 1)$-step discrete convolution built from `approxModSystemWeight`:
 $(\widetilde{A}^{\lambda, N} \varphi)_n =
 \sum_{j = 0}^N \widetilde{\omega}_{n - j}^{\lambda, N} \varphi_j$. -/
+@[expose]
 def approxModSystemConv {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (lam : ℝ) (N : ℕ) (φ : ℕ → Fin K → ℂ) (n : ℕ) : Fin M → ℂ :=
   ∑ j ∈ Finset.range (N + 1), approxModSystemWeight V δ dt r lam N ((n : ℤ) - (j : ℤ)) *ᵥ φ j
@@ -660,6 +666,7 @@ theorem approxModSystemConv_eq_scaledIDFT {M K : ℕ} (V : ℂ → Matrix (Fin M
 /-- Decoupled exact frequency-domain system
 $\widetilde{V}(\lambda \zeta_{N + 1}^{-\ell}) \widehat{\varphi}_\ell = \widehat{g}_\ell$ for
 $\ell = 0, \dots, N$. -/
+@[expose]
 def SolvesDecoupledFreqSystem {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (lam : ℝ) (N : ℕ) (g : ℕ → Fin M → ℂ)
     (φh : ℕ → Fin K → ℂ) : Prop :=
@@ -675,6 +682,7 @@ theorem solvesDecoupledFreqSystem_def {M K : ℕ} (V : ℂ → Matrix (Fin M) (F
         scaledDFT lam N g l := Iff.rfl
 
 /-- Decoupled Euclidean least-squares frequency-domain system (for MFS with $M \ge K$). -/
+@[expose]
 def SolvesDecoupledFreqLeastSquares {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (lam : ℝ) (N : ℕ) (g : ℕ → Fin M → ℂ)
     (φh : ℕ → Fin K → ℂ) : Prop :=
@@ -1118,6 +1126,7 @@ theorem decoupledFreqSystem_conj_symm {M K : ℕ} {V : ℂ → Matrix (Fin M) (F
 /-- Half-spectrum conjugate extension reconstructing all frequency modes $\ell \in \{0, \dots, N\}$
 from modes $0 \le \ell \le \lfloor (N + 1) / 2 \rfloor$ via
 $\widehat{\varphi}_\ell = \overline{\widehat{\varphi}_{N + 1 - \ell}}$ on the upper half. -/
+@[expose]
 def conjugateFreqExtend {K : ℕ} (N : ℕ) (φh : ℕ → Fin K → ℂ) (l : ℕ) : Fin K → ℂ :=
   if (N + 1) / 2 < l ∧ l ≤ N then fun j ↦ starRingEnd ℂ (φh (N + 1 - l) j) else φh l
 

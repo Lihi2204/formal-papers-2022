@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Quanyan Zhu, "Quantum
    Man-in-the-middle Attacks: a Game-theoretic Approach with Applications to Radars",
-   arXiv:2211.02228 (v1), https://arxiv.org/abs/2211.02228. Original paper copyright (c) 2022
+   arXiv:2211.02228 (v2), https://arxiv.org/abs/2211.02228. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 This module proves the attacker's optimal distorted mixed-state strategies in the quantum
 man-in-the-middle Stackelberg game of Yinan Hu and Quanyan Zhu,
 *Quantum Man-in-the-middle Attacks: a Game-theoretic Approach with Applications to Radars*
-(`arXiv:2211.02228v1`), together with strict global uniqueness and the asymptotic and commuting
+(`arXiv:2211.02228v2`), together with strict global uniqueness and the asymptotic and commuting
 analytical regimes:
 
 1. **Gibbs Hamiltonian bridge and well-posedness**: Identifying the effective Hamiltonian
@@ -48,47 +48,45 @@ analytical regimes:
 
 ## Main declarations
 
-- `Papers.«arxiv-2211.02228».attackerHamiltonian`,
-  `Papers.«arxiv-2211.02228».isHermitian_attackerHamiltonian`,
-  `Papers.«arxiv-2211.02228».neg_inv_smul_attackerHamiltonian`,
-  `Papers.«arxiv-2211.02228».optimalAttackerDensity1_eq_gibbsDensity`,
-  `Papers.«arxiv-2211.02228».optimalPartitionFunction_pos`,
-  `Papers.«arxiv-2211.02228».posDef_optimalAttackerDensity1`,
-  `Papers.«arxiv-2211.02228».isDensityMatrix_optimalAttackerDensity1`
-- `Papers.«arxiv-2211.02228».attackerCostEReal_optimal_eq`,
-  `Papers.«arxiv-2211.02228».attackerCostEReal_optimal_le`,
-  `Papers.«arxiv-2211.02228».attackerCostEReal_eq_optimal_iff`,
-  `Papers.«arxiv-2211.02228».attackerCost_optimal_eq`,
-  `Papers.«arxiv-2211.02228».attackerCost_optimal_le`,
-  `Papers.«arxiv-2211.02228».attackerCost_eq_optimal_iff`
-- `Papers.«arxiv-2211.02228».genuineDetectionRate_add_mul_relativeEntropy_le`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_le_detectionRate_add_mul`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_le_detectionRate`
-- `Papers.«arxiv-2211.02228».QuantumMITMStackelbergGame.optimalLeaderDensity0`,
-  `Papers.«arxiv-2211.02228».QuantumMITMStackelbergGame.optimalLeaderDensity1`,
-  `Papers.«arxiv-2211.02228».QuantumMITMStackelbergGame.attackerObjectiveEReal_optimal_le`,
-  `Papers.«arxiv-2211.02228».QuantumMITMStackelbergGame.attackerObjective_optimal_le`
-- `Papers.«arxiv-2211.02228».tendsto_optimalPartitionFunction_atTop`,
-  `Papers.«arxiv-2211.02228».tendsto_optimalAttackerDensity1_atTop`,
-  `Papers.«arxiv-2211.02228».tendsto_genuineDetectionRate_atTop`,
-  `Papers.«arxiv-2211.02228».tendsto_genuineDetectionRate_nhdsWithin_zero`
-- `Papers.«arxiv-2211.02228».commute_helstromProjection_of_commute`,
-  `Papers.«arxiv-2211.02228».exp_smul_of_isStarProjection`,
-  `Papers.«arxiv-2211.02228».exp_cfc_log_sub_smul_of_commute`,
-  `Papers.«arxiv-2211.02228».optimalPartitionFunction_of_commute`,
-  `Papers.«arxiv-2211.02228».optimalAttackerDensity1_of_commute`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_of_commute`
+- `Papers.arxiv_2211_02228.attackerHamiltonian`,
+  `Papers.arxiv_2211_02228.isHermitian_attackerHamiltonian`,
+  `Papers.arxiv_2211_02228.neg_inv_smul_attackerHamiltonian`,
+  `Papers.arxiv_2211_02228.optimalAttackerDensity1_eq_gibbsDensity`,
+  `Papers.arxiv_2211_02228.optimalPartitionFunction_pos`,
+  `Papers.arxiv_2211_02228.posDef_optimalAttackerDensity1`,
+  `Papers.arxiv_2211_02228.isDensityMatrix_optimalAttackerDensity1`
+- `Papers.arxiv_2211_02228.attackerCostEReal_optimal_eq`,
+  `Papers.arxiv_2211_02228.attackerCostEReal_optimal_le`,
+  `Papers.arxiv_2211_02228.attackerCostEReal_eq_optimal_iff`,
+  `Papers.arxiv_2211_02228.attackerCost_optimal_eq`,
+  `Papers.arxiv_2211_02228.attackerCost_optimal_le`,
+  `Papers.arxiv_2211_02228.attackerCost_eq_optimal_iff`
+- `Papers.arxiv_2211_02228.genuineDetectionRate_add_mul_relativeEntropy_le`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_le_detectionRate_add_mul`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_le_detectionRate`
+- `Papers.arxiv_2211_02228.QuantumMITMStackelbergGame.optimalLeaderDensity0`,
+  `Papers.arxiv_2211_02228.QuantumMITMStackelbergGame.optimalLeaderDensity1`,
+  `Papers.arxiv_2211_02228.QuantumMITMStackelbergGame.attackerObjectiveEReal_optimal_le`,
+  `Papers.arxiv_2211_02228.QuantumMITMStackelbergGame.attackerObjective_optimal_le`
+- `Papers.arxiv_2211_02228.tendsto_optimalPartitionFunction_atTop`,
+  `Papers.arxiv_2211_02228.tendsto_optimalAttackerDensity1_atTop`,
+  `Papers.arxiv_2211_02228.tendsto_genuineDetectionRate_atTop`,
+  `Papers.arxiv_2211_02228.tendsto_genuineDetectionRate_nhdsWithin_zero`
+- `Papers.arxiv_2211_02228.commute_helstromProjection_of_commute`,
+  `Papers.arxiv_2211_02228.exp_smul_of_isStarProjection`,
+  `Papers.arxiv_2211_02228.exp_cfc_log_sub_smul_of_commute`,
+  `Papers.arxiv_2211_02228.optimalPartitionFunction_of_commute`,
+  `Papers.arxiv_2211_02228.optimalAttackerDensity1_of_commute`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_of_commute`
 
 ## Source correspondence
 
-- `MAIN_ICASSP_PAPER.tex`, `\label{sec:format}` and Appendix 5.2:
-  - Equations `\label{attacker_stackelberg}`, `\label{sol0_attacker_Stackelberg}`,
-    `\label{sol1_attacker_Stackelberg}`, `\label{rho1_first_order_condition}`, and
-    `\label{rho0_first_order_condition}`, and `\label{attacker_strategies_stackelberg_prop}`
-    (lines 260–301, 510–536): `attackerHamiltonian`,
-    `optimalAttackerDensity1_eq_gibbsDensity`, `isDensityMatrix_optimalAttackerDensity1`,
-    `attackerCostEReal_optimal_le`, `attackerCostEReal_eq_optimal_iff`,
-    `attackerCost_optimal_le`, `attackerCost_eq_optimal_iff`,
+- `MAIN_ICASSP_PAPER.tex`, Section 2 and Appendix 5.2:
+  - Proposition 1 and Eqs. (6), (8), (9), (24), (25) (lines 260–301, 510–536):
+    `attackerHamiltonian`, `optimalAttackerDensity1_eq_gibbsDensity`,
+    `isDensityMatrix_optimalAttackerDensity1`, `attackerCostEReal_optimal_le`,
+    `attackerCostEReal_eq_optimal_iff`, `attackerCost_optimal_le`,
+    `attackerCost_eq_optimal_iff`,
     `QuantumMITMStackelbergGame.attackerObjectiveEReal_optimal_le`,
     `QuantumMITMStackelbergGame.attackerObjective_optimal_le`.
   - Asymptotic regularization discussion (lines 324–326):
@@ -449,7 +447,7 @@ theorem QuantumMITMStackelbergGame.optimalLeaderDensity0_def
 theorem QuantumMITMStackelbergGame.optimalLeaderDensity0_eq
     (G : QuantumMITMStackelbergGame 𝕜 n) :
     G.optimalLeaderDensity0 = G.ρ₀ := by
-  rw [QuantumMITMStackelbergGame.optimalLeaderDensity0_def, optimalAttackerDensity0_eq]
+  rw [QuantumMITMStackelbergGame.optimalLeaderDensity0_def, optimalAttackerDensity0_eq G.ρ₀]
 
 /-- Leader's optimal distorted state under alternative hypothesis `H₁` in `G` against the
 follower's Bayesian-optimal Helstrom projection `G.optimalMeasurement`. -/

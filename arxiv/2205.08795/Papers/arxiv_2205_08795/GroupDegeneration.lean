@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, "Degenerations and order of
-   graphs realized by finite abelian groups", arXiv:2205.08795 (v1),
+   graphs realized by finite abelian groups", arXiv:2205.08795 (v2),
    https://arxiv.org/abs/2205.08795. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -72,7 +72,7 @@ inside `Papers.arxiv_2205_08795`.
 ## Source correspondence
 
 Corresponds to Section 2, Part 1 (`Degenerations.tex`,
-`arXiv:2205.08795v1`, lines 165--199 and 215--229):
+`arXiv:2205.08795v2`, lines 165--199 and 215--229):
 - Lines 167--171 (finite abelian $p$-groups $G_{\lambda, p}$ and containment order on partitions):
   `DiagramAbelianPGroup`, `PartitionAbelianPGroup`, `card_diagramAbelianPGroup`,
   `card_partitionAbelianPGroup`, `diagramLe_iff_exists_injective_addMonoidHom`,
@@ -93,7 +93,7 @@ Corresponds to Section 2, Part 1 (`Degenerations.tex`,
 
 ## Formalization Notes
 
-- In `arXiv:2205.08795v1`, Section 2, line 229, the orbit-size formula
+- In `arXiv:2205.08795v2`, Section 2, line 229, the orbit-size formula
   $|\mathcal{O}_{n, p^i}| = \varphi(p^n) / p^i$ is stated for $i \in [0, n]$, whereas at the zero
   orbit $i = n$ ($n \ge 1$) one has $\mathcal{O}_{n, p^n} = \{0\}$ of cardinality $1$ (as noted
   in Example 6, line 253) while $\varphi(p^n) / p^n = (p - 1) / p \ne 1$. The formula holds for

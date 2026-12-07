@@ -1,13 +1,15 @@
-# Bregman Three-Operator Splitting Methods (`arXiv:2203.00252v1`)
+# Bregman Three-Operator Splitting Methods (`arXiv:2203.00252v4`)
 
-Lean 4 formalization of **Xin Jiang and Lieven Vandenberghe**, *"Bregman three-operator splitting methods"* (`arXiv:2203.00252v1`, *Journal of Optimization Theory and Applications* 196, 936–972, 2023).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Xin Jiang and Lieven Vandenberghe**, *"Bregman three-operator splitting methods"* (`arXiv:2203.00252v4`, *Journal of Optimization Theory and Applications* 196, 936–972, 2023).
 
 ## Source & Attribution
 
 - **Title**: *Bregman three-operator splitting methods*
 - **Author(s)**: Xin Jiang, Lieven Vandenberghe
 - **Copyright**: Copyright © 2022 Xin Jiang, Lieven Vandenberghe (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.00252 (`arXiv:2203.00252v1`); DOI: https://doi.org/10.1007/s10957-022-02125-9; Journal of Optimization Theory and Applications 196, 936-972
+- **Source**: https://arxiv.org/abs/2203.00252 (`arXiv:2203.00252v4`); DOI: https://doi.org/10.1007/s10957-022-02125-9; Journal of Optimization Theory and Applications 196, 936-972
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,7 +32,7 @@ All declarations live in `namespace Papers.arxiv_2203_00252` across the modular 
 
 ## Formalization Notes
 
-During formal verification of `breg-3op.tex` (`arXiv:2203.00252v1`, dated October 3, 2022), several minor source discrepancies in display equations, intermediate proof bounds, boundary hypotheses, and domain localization were identified, proved false as printed via explicit counterexamples under standard Lean axioms, and paired with exact repaired theorems supporting all downstream convergence results:
+During formal verification of `breg-3op.tex` (`arXiv:2203.00252v4`, dated October 3, 2022), several minor source discrepancies in display equations, intermediate proof bounds, boundary hypotheses, and domain localization were identified, proved false as printed via explicit counterexamples under standard Lean axioms, and paired with exact repaired theorems supporting all downstream convergence results:
 
 1. **Support function of the $\ell_\infty$ ball in Section 2.3 (`breg-3op.tex:439–450`)**: For $Z = \{z \mid \|z\|_\infty \le \lambda\}$ ($\lambda \ge 0$), `breg-3op.tex:448` prints $\sigma_Z(y) = \lambda \sum_{i=1}^m \max\{0, y_i\}$, whereas the true support function is $\sigma_Z(y) = \lambda \|y\|_1 = \lambda \sum_{i=1}^m |y_i|$. At $m = 1$, $\lambda = 1$, and $y = (-1)$, $\sigma_Z(y) = 1 \neq 0 = 1 \cdot \max\{0, -1\}$. We prove the exact identity in `Papers.arxiv_2203_00252.supportFun_linfBall`, formalize the concrete counterexample in `Papers.arxiv_2203_00252.supportFun_linfBall_ne_sum_max_witness`, and show the printed formula holds on $Z_+ = \{z \in \mathbb{R}^m \mid z \ge 0,\ \|z\|_\infty \le \lambda\}$ (`Papers.arxiv_2203_00252.supportFun_nonneg_linfBall`), while for $g = \delta_{\{\cdot \le b\}}$ nonnegativity of the infimal variable restores $(g \boxempty \sigma_Z)(y) = \lambda \sum_{i=1}^m \max\{0, y_i - b_i\}$ (`Papers.arxiv_2203_00252.infConv_leSublevelIndicator_supportFun`) and the printed exact-penalty merit formula on $\mathbb{R}^n \times \mathbb{R}^m_+$ (`Papers.arxiv_2203_00252.meritFun_l1_leSublevel`, [MeritExamples.lean](Papers/arxiv_2203_00252/MeritExamples.lean)).
 

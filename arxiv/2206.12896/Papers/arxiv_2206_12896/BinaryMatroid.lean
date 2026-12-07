@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marilena Leichter, Benjamin Moseley, Kirk
-   Pruhs, "On the Impossibility of Decomposing Binary Matroids", arXiv:2206.12896 (v1),
+   Pruhs, "On the Impossibility of Decomposing Binary Matroids", arXiv:2206.12896 (v2),
    https://arxiv.org/abs/2206.12896. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.GroupTheory.OrderOfElement
 
 This module formalizes Section 2 (Definition 2, Lemma 3, and Lemma 4) of Marilena Leichter,
 Benjamin Moseley, and Kirk Pruhs, *On the Impossibility of Decomposing Binary Matroids*
-(`arXiv:2206.12896v1`):
+(`arXiv:2206.12896v2`):
 
 1. **Definition 2 (`binaryMatroid n`)**:
    - The binary matroid $M = (S, \mathcal{I})$ on ground set
@@ -76,7 +76,7 @@ Benjamin Moseley, and Kirk Pruhs, *On the Impossibility of Decomposing Binary Ma
 
 ## Source correspondence
 
-- `ArXiVmain.tex` (`arXiv:2206.12896v1`):
+- `ArXiVmain.tex` (`arXiv:2206.12896v2`):
   - Section 2, Definition 2 (lines 210–218): `binaryGround`, `binaryMatroid`,
     `binaryMatroid_ground_ncard`, `binaryMatroid_rank`, `binaryMatroidFlatOrderIso`,
     `binaryMatroidIsoProjGeom`, `binaryMatroidThreeIsoFanoMatroid`.

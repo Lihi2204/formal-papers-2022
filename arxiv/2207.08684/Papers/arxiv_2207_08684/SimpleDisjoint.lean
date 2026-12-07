@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,8 +21,8 @@ import Mathlib.Algebra.BigOperators.Fin
 This module formalizes the disjoint representation, induction principle, and integral monotonicity
 and extensionality from Section 9 of Petrakis and Zeuner, *Pre-measure spaces and pre-integration
 spaces in predicative Bishop-Cheng measure theory*: the disjoint representation `disjrep`
-(`prp: pre-7.8`), induction on disjoint simple functions (`rem: simpleInduction`), and
-monotonicity and extensionality of the simple integral (`lem: pre-10.6`).
+(Lemma 9.4), induction on disjoint simple functions (Remark 9.5), and monotonicity and
+extensionality of the simple integral (Lemma 9.6).
 
 ## Main declarations
 
@@ -46,19 +46,18 @@ monotonicity and extensionality of the simple integral (`lem: pre-10.6`).
 
 ## Source correspondence
 
-`main.tex` (Section 9, lines 3508–3571):
-- `\label{prp: pre-7.8}` (lines 3512–3535): `IsDisjointSimple`, `disjrep`,
+`PetrakisZeuner.tex` (Section 9, lines 2665–2715):
+- Lemma 9.4 (lines 2665–2682): `IsDisjointSimple`, `disjrep`,
   `disjrep_isDisjointSimple`, `disjrep_equiv`, `disjrep_congr`, `disjrep_integral`.
-- `\label{rem: simpleInduction}` (lines 3538–3552): `simple_induction`.
-- `\label{lem: pre-10.6}` (lines 3556–3571): `simpleRawIntegral_le_of_le`,
-  `simpleRawIntegral_congr`.
+- Remark 9.5 (lines 2685–2698): `simple_induction`.
+- Lemma 9.6 (lines 2702–2715): `simpleRawIntegral_le_of_le`, `simpleRawIntegral_congr`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -72,7 +71,7 @@ section DisjointPredicates
 variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
 
 /-- Two indices `i, j : I` are disjoint in `C` when `χ_i · χ_j = 0` on `dom(i) ∩ dom(j)`. -/
-def IsDisjointIndices (C : ComplementedFamily.{uᵢ, u, v} I X) (i j : I) : Prop :=
+@[expose] def IsDisjointIndices (C : ComplementedFamily.{uᵢ, u, v} I X) (i j : I) : Prop :=
   ∀ p : ((C.complSubset i).dom.inter (C.complSubset j).dom).Carrier,
     (charReal (C.complSubset i)).toFun p.1.1 * (charReal (C.complSubset j)).toFun p.1.2 = 0
 
@@ -117,7 +116,7 @@ theorem isDisjointIndices_iff_not_inPos_and (C : ComplementedFamily.{uᵢ, u, v}
           Setoid.symm hdom
 
 /-- A simple function `v : SimpleFun I` is disjoint when distinct terms have disjoint indices. -/
-def IsDisjointSimple (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I) : Prop :=
+@[expose] def IsDisjointSimple (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I) : Prop :=
   ∀ (k l : Fin v.len), k ≠ l →
     ∀ p : ((C.complSubset (v.idx k)).dom.inter (C.complSubset (v.idx l)).dom).Carrier,
       (charReal (C.complSubset (v.idx k))).toFun p.1.1 *
@@ -125,7 +124,7 @@ def IsDisjointSimple (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I)
 
 lemma isDisjointSimple_def (C : ComplementedFamily.{uᵢ, u, v} I X) (v : SimpleFun I) :
     IsDisjointSimple C v ↔ ∀ (k l : Fin v.len), k ≠ l → IsDisjointIndices C (v.idx k) (v.idx l) :=
-  Iff.rfl
+  ⟨fun h k l hkl ↦ h k l hkl, fun h k l hkl ↦ h k l hkl⟩
 
 /-- Pointwise characterization of `IsDisjointSimple`: no `x : X` belongs to two positive parts. -/
 theorem isDisjointSimple_iff_not_inPos_and (C : ComplementedFamily.{uᵢ, u, v} I X)
@@ -189,7 +188,7 @@ section DisjointHelpers
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I]
 
 /-- Recursive `PNat` constructor with `pnatSucc 0 = 1` and `pnatSucc (m + 1) = pnatSucc m + 1`. -/
-def pnatSucc : ℕ → ℕ+
+@[expose] def pnatSucc : ℕ → ℕ+
   | 0 => 1
   | m + 1 => pnatSucc m + 1
 
@@ -355,18 +354,18 @@ lemma mu_finOrOp_eq_sum (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+}
 end WithNonempty
 end DisjointHelpers
 
-/-! ### 2. Disjoint Representation (`prp: pre-7.8`) -/
+/-! ### 2. Disjoint Representation (Lemma 9.4) -/
 
 section Disjrep
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
 /-- Canonical equivalence `(Fin m → Bool) ≃ Fin (2 ^ m)` induced by `Fintype.equivFin`. -/
-noncomputable def boolFunEquivFin (m : ℕ) : (Fin m → Bool) ≃ Fin (2 ^ m) :=
+@[expose] noncomputable def boolFunEquivFin (m : ℕ) : (Fin m → Bool) ≃ Fin (2 ^ m) :=
   (Fintype.equivFin (Fin m → Bool)).trans
     (finCongr (by rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]))
 
 /-- Coefficient `∑_{f(k) = true} v.coeff k` for `f : Fin v.len → Bool` in `disjrep`. -/
-def disjrepCoeff (v : SimpleFun I) (f : Fin v.len → Bool) : ℝ :=
+@[expose] def disjrepCoeff (v : SimpleFun I) (f : Fin v.len → Bool) : ℝ :=
   ∑ k : Fin v.len, if f k = true then v.coeff k else 0
 
 omit [Setoid I] in
@@ -374,11 +373,11 @@ lemma disjrepCoeff_def (v : SimpleFun I) (f : Fin v.len → Bool) :
     disjrepCoeff v f = ∑ k : Fin v.len, if f k = true then v.coeff k else 0 := rfl
 
 /-- Positive natural cardinality of a nonempty finite type. -/
-def cardPNat (α : Type*) [Fintype α] (h : Nonempty α) : ℕ+ :=
+@[expose] def cardPNat (α : Type*) [Fintype α] (h : Nonempty α) : ℕ+ :=
   ⟨Fintype.card α, Fintype.card_pos_iff.mpr h⟩
 
 /-- Complemented subset index `j_f` associated to `f : Fin n → Bool` over `idx : Fin n → I`. -/
-noncomputable def disjrepIdx (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+}
+@[expose] noncomputable def disjrepIdx (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ+}
     (idx : Fin n → I) (f : Fin n → Bool) : I :=
   if hfalse : ∀ k : Fin n, f k = false then
     M.finAndOp fun k ↦ M.diffOp (idx k) (idx k)
@@ -402,8 +401,8 @@ noncomputable def disjrepIdx (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) {n : ℕ
     M.diffOp (M.finAndOp posSub) (M.finOrOp negSub)
 
 /-- The disjoint representation `disjrep(v)` of a simple function `v : SimpleFun I`
-(`prp: pre-7.8`). -/
-noncomputable def disjrep (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleFun I) :
+(Lemma 9.4). -/
+@[expose] noncomputable def disjrep (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleFun I) :
     SimpleFun I where
   len := ⟨2 ^ (v.len : ℕ), Nat.two_pow_pos _⟩
   coeff ℓ := disjrepCoeff v ((boolFunEquivFin v.len).symm ℓ)
@@ -487,7 +486,7 @@ private lemma complSubset_equiv_of_inPos_inDom {A B : ComplementedSubset.{u, v} 
   have hna := A.not_inPos_and_inNeg x; have hnb := B.not_inPos_and_inNeg x
   have hp := hpos x; have hd := hdom x; tauto
 
-/-- `prp: pre-7.8(i)` (disjointness): `disjrep M v` is a disjoint simple function. -/
+/-- Lemma 9.4(i) (disjointness): `disjrep M v` is a disjoint simple function. -/
 theorem disjrep_isDisjointSimple (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleFun I) :
     IsDisjointSimple M.family (disjrep M v) := by
   rw [isDisjointSimple_iff_not_inPos_and]
@@ -584,7 +583,7 @@ private lemma disjrep_eval_eq (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : Si
     rw [charReal_eq_zero_of_not_inPos hnot, mul_zero]
   · intro h_abs; exact False.elim (h_abs (Finset.mem_univ ℓg))
 
-/-- `prp: pre-7.8(i)`: `disjrep M v` represents the same partial function as `v`. -/
+/-- Lemma 9.4(i): `disjrep M v` represents the same partial function as `v`. -/
 theorem disjrep_equiv (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleFun I) :
     PartialFun.Equiv (simplePartialFun M.family (disjrep M v)) (simplePartialFun M.family v) := by
   rw [simplePartialFun_equiv_iff]
@@ -831,7 +830,7 @@ private lemma disjrep_integral_aux (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) :
       simp_rw [hsplit_eq]; exact splitFun_sum_mu M (n₀ : ℕ) i idx₀
     rw [ih, hsum_split, sum_pnatSucc_succ m (fun k ↦ coeff k * M.mu (idx k))]
 
-/-- `prp: pre-7.8(ii)`: `disjrep M v` has the same raw pre-integral as `v`. -/
+/-- Lemma 9.4(ii): `disjrep M v` has the same raw pre-integral as `v`. -/
 theorem disjrep_integral (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleFun I) :
     simpleRawIntegral M (disjrep M v) = simpleRawIntegral M v := by
   rw [simpleRawIntegral_def, simpleRawIntegral_def]
@@ -852,7 +851,7 @@ theorem disjrep_integral (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (v : SimpleF
 
 end Disjrep
 
-/-! ### 3. Disjoint Simple Function Induction (`rem: simpleInduction`) -/
+/-! ### 3. Disjoint Simple Function Induction (Remark 9.5) -/
 
 section SimpleInduction
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I]
@@ -947,7 +946,7 @@ private lemma simple_induction_disjoint [Nonempty X] (M : PreMeasureSpaceStar.{u
       (hadd v₀ a i hv₀_disj hi_disj
         (simple_induction_disjoint M P hcongr hsingle hadd m v₀ rfl hv₀_disj))
 
-/-- `rem: simpleInduction`: induction principle on simple functions via `disjrep`. -/
+/-- Remark 9.5: induction principle on simple functions via `disjrep`. -/
 theorem simple_induction [Nonempty X] (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
     (P : SimpleFun I → Prop)
     (hcongr : ∀ {v w : SimpleFun I},
@@ -966,7 +965,7 @@ theorem simple_induction [Nonempty X] (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
 
 end SimpleInduction
 
-/-! ### 4. Monotonicity and Congruence of the Simple Integral (`lem: pre-10.6`) -/
+/-! ### 4. Monotonicity and Congruence of the Simple Integral (Lemma 9.6) -/
 
 section Pre10_6
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
@@ -989,7 +988,7 @@ theorem simpleRawIntegral_nonneg (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
   · push Not at hex
     rw [mu_eq_zero_of_not_inPos_on_domInter M d.idx hex, mul_zero]
 
-/-- `lem: pre-10.6(i)`: pointwise inequality `v ≤ w` on `dom₀(v) ∩ dom₀(w)` implies
+/-- Lemma 9.6(i): pointwise inequality `v ≤ w` on `dom₀(v) ∩ dom₀(w)` implies
 `simpleRawIntegral M v ≤ simpleRawIntegral M w`. -/
 theorem simpleRawIntegral_le_of_le (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
     {v w : SimpleFun I}
@@ -1018,7 +1017,7 @@ theorem simpleRawIntegral_le_of_le (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
     rw [simpleRawIntegral_add, simpleRawIntegral_smul]; ring
   linarith
 
-/-- `lem: pre-10.6(ii)`: equivalent simple functions have equal raw pre-integrals. -/
+/-- Lemma 9.6(ii): equivalent simple functions have equal raw pre-integrals. -/
 theorem simpleRawIntegral_congr (M : PreMeasureSpaceStar.{uᵢ, u, v} X I)
     {v w : SimpleFun I}
     (heq : PartialFun.Equiv (simplePartialFun M.family v) (simplePartialFun M.family w)) :

@@ -1,5 +1,7 @@
 # Combinatorics of Integer Partitions with Prescribed Perimeter (`arXiv:2204.02879`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhicong Lin, Huan Xiong, and Sherry H.F. Yan, *Combinatorics of integer partitions with prescribed perimeter* (`arXiv:2204.02879`), including all recurrence, generating-function, injective, and bijective proofs, remark calculations, concrete examples, and TikZ diagram verifications from `main.tex`.
 
 ## Formalization Notes
@@ -64,7 +66,7 @@ The notes below record six statement discrepancies and boundary-condition clarif
 - **Title**: *Combinatorics of integer partitions with prescribed perimeter*
 - **Author(s)**: Zhicong Lin, Huan Xiong, Sherry H.F. Yan
 - **Copyright**: Copyright © 2023 Zhicong Lin, Huan Xiong, Sherry H.F. Yan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.02879 (`arXiv:2204.02879`); DOI: https://doi.org/10.1016/j.jcta.2023.105747; Journal of Combinatorial Theory, Series A (Rank #42)
+- **Source**: https://arxiv.org/abs/2204.02879 (`arXiv:2204.02879v1`); DOI: https://doi.org/10.1016/j.jcta.2023.105747; Journal of Combinatorial Theory, Series A (Rank #42)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

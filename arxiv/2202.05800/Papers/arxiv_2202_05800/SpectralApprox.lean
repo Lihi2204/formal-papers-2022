@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Matrix.PosDef
 Spectral top-`q` Hessian approximations, federated arithmetic averages of local Hessian
 approximations, Newton-type parameter updates, Loewner-order sandwiches, Euclidean operator-norm
 bounds, and a non-diagonal `2 × 2` intended-domain witness for the SHED federated Newton-type
-optimization framework (`arXiv:2202.05800v1`).
+optimization framework (`arXiv:2202.05800v2`).
 
 ## Main declarations
 
@@ -71,25 +71,27 @@ optimization framework (`arXiv:2202.05800v1`).
 
 ## Source correspondence
 
-Corresponds to `JMLR/section_2.tex`,
-`section_3.tex`, and `section_5.tex` (`arXiv:2202.05800v1`):
-* , , , :
+Corresponds to `JMLR/section_2.tex`, `JMLR/section_3.tex`, and `JMLR/section_5.tex`
+(`arXiv:2202.05800v2`):
+* Eq. (4) (`section_2.tex:67–69`), Eq. (13) (`section_3.tex:144`), and
+  Eq. (30) (`section_5.tex:57`):
   `spectralTruncApprox`, `spectralTruncApprox_eq_sum_outer`, `spectralTruncApprox_eq_sum_scaled`.
-* : `spectralTruncApprox_mulVec_eigenvector`, `spectralTruncApprox_inv`,
+* Eq. (11) (`section_3.tex:48–52`):
+  `spectralTruncApprox_mulVec_eigenvector`, `spectralTruncApprox_inv`,
   `spectralTruncApprox_inv_mul_self`, `one_sub_smul_spectralTruncApprox_inv_mul_self`,
   `l2_opNorm_one_sub_smul_inv_mul_self`.
-* , : `fedAvgMatrix`, `fedAvgMatrix_posDef`,
-  `smul_le_fedAvgMatrix`, `fedAvgMatrix_le_smul`, `l2_opNorm_fedAvgMatrix_inv_le`,
-  `l2_opNorm_fedAvgMatrix_sub_le`.
-* , : `ntUpdate`, `ntUpdate_quadratic_sub`,
-  `norm_ntUpdate_quadratic_sub_le`.
+* Eq. (12) (`section_3.tex:140`) and Eq. (26) (`section_5.tex:39`):
+  `fedAvgMatrix`, `fedAvgMatrix_posDef`, `smul_le_fedAvgMatrix`, `fedAvgMatrix_le_smul`,
+  `l2_opNorm_fedAvgMatrix_inv_le`, `l2_opNorm_fedAvgMatrix_sub_le`.
+* Eq. (3) (`section_2.tex:61`) and Eq. (5) (`section_3.tex:9`):
+  `ntUpdate`, `ntUpdate_quadratic_sub`, `norm_ntUpdate_quadratic_sub_le`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -103,6 +105,7 @@ section SpectralTruncApprox
 /-- Spectral top-`q` Hessian approximation $\hat{H}(\rho, q) = V \hat{\Lambda}(\rho, q) V^{\top}$,
 retaining the top `q` eigenvalues of a symmetric positive-definite matrix `H` and replacing the
 remaining tail eigenvalues by `ρ`. -/
+@[expose]
 noncomputable def spectralTruncApprox {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ)
     (hH : H.PosDef) (ρ : ℝ) (q : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Unitary.conjStarAlgAut ℝ (Matrix (Fin n) (Fin n) ℝ) hH.isHermitian.eigenvectorUnitary
@@ -604,6 +607,7 @@ section FedAvgAndNTUpdate
 
 /-- Federated arithmetic average $\hat{H} = \frac{1}{M} \sum_{i=1}^M A_i$ of `M` local square
 matrices. -/
+@[expose]
 noncomputable def fedAvgMatrix {M n : ℕ} (A : Fin M → Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ := ((M : ℝ)⁻¹) • ∑ i : Fin M, A i
 
@@ -726,6 +730,7 @@ theorem l2_opNorm_fedAvgMatrix_sub_const_le {M n : ℕ} [NeZero M]
   simpa only [fedAvgMatrix_const] using l2_opNorm_fedAvgMatrix_sub_le A (fun _ ↦ B)
 
 /-- Newton-type parameter update $\theta^{+} = \theta - \eta \hat{H}^{-1} \nabla f(\theta)$. -/
+@[expose]
 noncomputable def ntUpdate {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (Hhat : Matrix (Fin n) (Fin n) ℝ) (η : ℝ) (θ : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) := θ - η • WithLp.toLp 2 (Hhat⁻¹ *ᵥ (gradient f θ).ofLp)
@@ -777,6 +782,7 @@ section WitnessFinTwo
 
 /-- Explicit non-diagonal symmetric positive-definite `2 × 2` witness matrix
 $W = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$ with eigenvalues `6` and `1`. -/
+@[expose]
 def witnessMat2D : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![5, 2], ![2, 2]]
 
 /-- Definitional expansion of `witnessMat2D`. -/

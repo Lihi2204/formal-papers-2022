@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,9 +40,9 @@ Corresponds to `2021-10-16.tex`:
 ## Formalization Notes
 
 The proof of Lemma 3.2 in `2021-10-16.tex` (lines 501–505) invokes
-overstated strong extendability (`Lemma \ref{(3,4)-path}`) on arbitrary subpaths (including
+unqualified strong extendability (Lemma 3.1) on arbitrary subpaths (including
 even-length `P₄`s where strong extendability fails; see `AlternatingPaths.lean`) and cites
-`\ref{lemB}` instead of `\ref{lemC}`. Lemma 3.2 itself holds unconditionally as proved here.
+Lemma 2.4 instead of Lemma 2.5. Lemma 3.2 itself holds unconditionally as proved here.
 -/
 
 public section

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Tsygvintsev, "On some collinear
-   configurations in the planar three-body problem", arXiv:2211.02512 (v1),
-   https://arxiv.org/abs/2211.02512v1, DOI: https://doi.org/10.1088/1361-6544/ad073d. Original
+   configurations in the planar three-body problem", arXiv:2211.02512 (v7),
+   https://arxiv.org/abs/2211.02512v7, DOI: https://doi.org/10.1088/1361-6544/ad073d. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,14 +11,18 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2207_14152.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Order.Interval.Finset.Nat
 
 import Mathlib.Algebra.Order.Floor.Ring
+import Papers.arxiv_2207_14152.Basic
 
 /-!
 # Harmonic Starting Sequence `a(n)` (Definition 4.7)
 
-This module formalizes Definition 4.7 of `arXiv:2207.14152`: the sequence
+This module formalizes Definition 4.7 of `arXiv:2207.14152v2`: the sequence
 `aSeq n = ⌊⌊n / 2⌋ / ∑_{k=1}^{⌊n/2⌋} 1/k^2⌋` (with `aSeq 1 = 0`), its general admissibility
 bounds `1 ≤ aSeq n < n / 2` for $n \ge 4$, the exact first 50 terms `a(1)` through `a(50)` listed
 in the paper, and `aSeq 1001 = 304` verified via telescoping harmonic bounds.
@@ -34,9 +38,9 @@ in the paper, and `aSeq 1001 = 304` verified via telescoping harmonic bounds.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4: `harmonicSqSum`, `aSeq`, `aSeq_values_one_to_fifty`,
-    `aSeq_1001`.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 4 (Definition 4.7, lines 874–889): `harmonicSqSum`, `aSeq`,
+    `aSeq_values_one_to_fifty`, `aSeq_1001`.
 
 ## Formalization Notes
 
@@ -371,7 +375,7 @@ private lemma natHarmonic_40_lo : 161800000 ≤ natHarmonicLo 100000000 40 := by
 
 private lemma natHarmonic_40_hi : natHarmonicHi 100000000 40 ≤ 162100000 := by decide
 
-/-- Exact verification that `aSeq 1001 = 304` (Section 4.1 of `arXiv:2207.14152`). -/
+/-- Exact verification that `aSeq 1001 = 304` (Subsection 4.9 of `arXiv:2207.14152v2`). -/
 theorem aSeq_1001 : aSeq 1001 = 304 := by
   have h40 := natHarmonic_bounds (D := 100000000) (by norm_num) 40
   have hlo40 : (16180 : ℚ) / 10000 ≤ harmonicSqSumQ 40 := by

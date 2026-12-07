@@ -40,7 +40,7 @@ Total expectation bounds and the non-degenerate product-measure inhabitation wit
 * **Filtered stochastic process** (Section 3): `flecsProcM`, `flecsProcYtilde`,
   `flecsProcGtilde`, `flecsProcGtildeAvg`, `flecsProcGAvg`, `flecsProcPrecond`,
   `IsFlecsCgdProcess`, `isFlecsCgdProcess_def`, `isFlecsCgdProcess_iff`.
-* **Conditional expectation bounds** (Appendix C.2, `\eqref{eq:cg_lm1_1}`–`\eqref{eq:cg_lm1_7}`;
+* **Conditional expectation bounds** (Appendix C.2, Eqs. (13)–(15) / Lemma 10, lines 545–595;
   Appendix C.3):
   `IsFlecsCgdProcess.condExp_gtildeAvg_eq`,
   `IsFlecsCgdProcess.condExp_norm_gtildeAvg_sub_gAvg_sq_le`,
@@ -55,13 +55,13 @@ Total expectation bounds and the non-degenerate product-measure inhabitation wit
 
 ## Formalization Notes
 
-* In `main.tex` line 429 (Truncated Inverse Hessian Approximation), the displayed search
-  direction omits the leading minus sign present in Lemma `\label{search_direction}` (line 507),
-  Algorithm 5 (line 449), and the convergence proofs (lines 672, 830); `flecsSearchDirection`
-  includes the descent sign `-` consistently across both rules.
+* In `main.tex` line 429 (Algorithm 4, Truncated Inverse Hessian Approximation), the displayed
+  search direction omits the leading minus sign present in Lemma 8 (line 507), Algorithm 5
+  (line 449), and the convergence proofs (lines 672, 830); `flecsSearchDirection` includes the
+  descent sign `-` consistently across both rules.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -121,7 +121,8 @@ inductive FlecsDirectionRule where
   | fedSonia (ρ : ℕ → ℝ)
 
 /-- Worker reconstructed gradient estimate $\widetilde{g}_k^i = c_k^i + h_k^i$. -/
-def flecsWorkerGradEst (c h : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) := c + h
+@[expose] def flecsWorkerGradEst (c h : EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d) := c + h
 
 /-- Definitional unfolding of `flecsWorkerGradEst`. -/
 theorem flecsWorkerGradEst_def (c h : EuclideanSpace ℝ (Fin d)) :
@@ -133,7 +134,7 @@ theorem flecsWorkerGradEst_apply (c h : EuclideanSpace ℝ (Fin d)) :
     flecsWorkerGradEst c h = c + h := rfl
 
 /-- Worker reconstructed sketched curvature matrix $\widetilde{Y}_k^i = C_k^i + B_k^i S_k$. -/
-def flecsWorkerHessEst (C : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def flecsWorkerHessEst (C : Matrix (Fin d) (Fin m) ℝ)
     (B : Matrix (Fin d) (Fin d) ℝ) (S : Matrix (Fin d) (Fin m) ℝ) : Matrix (Fin d) (Fin m) ℝ :=
   C + B * S
 
@@ -149,7 +150,7 @@ theorem flecsWorkerHessEst_apply (C : Matrix (Fin d) (Fin m) ℝ)
     flecsWorkerHessEst C B S = C + B * S := rfl
 
 /-- Worker gradient-shift memory update $h_{k+1}^i = h_k^i + \gamma_k c_k^i$. -/
-def flecsWorkerMemoryUpdate (γ : ℝ) (h c : EuclideanSpace ℝ (Fin d)) :
+@[expose] def flecsWorkerMemoryUpdate (γ : ℝ) (h c : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   h + γ • c
 
@@ -163,7 +164,7 @@ theorem flecsWorkerMemoryUpdate_apply (γ : ℝ) (h c : EuclideanSpace ℝ (Fin 
     flecsWorkerMemoryUpdate γ h c = h + γ • c := rfl
 
 /-- Server empirical matrix average $\frac{1}{n} \sum_{i=1}^n M^i$. -/
-def flecsServerAvgMat {n r c : ℕ} (M : Fin n → Matrix (Fin r) (Fin c) ℝ) :
+@[expose] def flecsServerAvgMat {n r c : ℕ} (M : Fin n → Matrix (Fin r) (Fin c) ℝ) :
     Matrix (Fin r) (Fin c) ℝ :=
   (n : ℝ)⁻¹ • ∑ i : Fin n, M i
 
@@ -177,7 +178,7 @@ theorem flecsServerAvgMat_apply {n r c : ℕ} (M : Fin n → Matrix (Fin r) (Fin
     flecsServerAvgMat M = (n : ℝ)⁻¹ • ∑ i : Fin n, M i := rfl
 
 /-- Server per-worker Hessian approximation update $B_{k+1}^i$ under `FlecsHessianRule`. -/
-def flecsHessianUpdate (rule : FlecsHessianRule) (k : ℕ)
+@[expose] def flecsHessianUpdate (rule : FlecsHessianRule) (k : ℕ)
     (Y_tilde : Matrix (Fin d) (Fin m) ℝ) (M : Matrix (Fin m) (Fin m) ℝ)
     (B : Matrix (Fin d) (Fin d) ℝ) (S : Matrix (Fin d) (Fin m) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   match rule with
@@ -211,7 +212,7 @@ theorem isHermitian_flecsHessianUpdate (rule : FlecsHessianRule) (k : ℕ)
   | direct β => exact isHermitian_directHessianUpdate (β k) Y_tilde M hB
 
 /-- Server preconditioning matrix $\mathcal{A}_k$ under `FlecsDirectionRule`. -/
-def flecsPreconditioner (ω Ω : ℝ) (dirRule : FlecsDirectionRule) (k : ℕ)
+@[expose] def flecsPreconditioner (ω Ω : ℝ) (dirRule : FlecsDirectionRule) (k : ℕ)
     (B_next : Matrix (Fin d) (Fin d) ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   match dirRule with
@@ -245,7 +246,7 @@ theorem isHermitian_flecsPreconditioner (ω Ω : ℝ) (dirRule : FlecsDirectionR
   | fedSonia ρ => exact isHermitian_fedSoniaOperator ω Ω (ρ k) Y_tilde M
 
 /-- Server search direction $p_k$ under `FlecsDirectionRule`. -/
-def flecsSearchDirection (ω Ω : ℝ) (dirRule : FlecsDirectionRule) (k : ℕ)
+@[expose] def flecsSearchDirection (ω Ω : ℝ) (dirRule : FlecsDirectionRule) (k : ℕ)
     (B_next : Matrix (Fin d) (Fin d) ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) (g_tilde : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
@@ -271,7 +272,7 @@ theorem flecsSearchDirection_apply (ω Ω : ℝ) (dirRule : FlecsDirectionRule) 
       | .fedSonia ρ => fedSoniaDirection ω Ω (ρ k) Y_tilde M g_tilde := rfl
 
 /-- Server iterate update $w_{k+1} = w_k + \alpha_k p_k$. -/
-def flecsIterateUpdate (α : ℝ) (w p : EuclideanSpace ℝ (Fin d)) :
+@[expose] def flecsIterateUpdate (α : ℝ) (w p : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   w + α • p
 
@@ -306,7 +307,7 @@ theorem flecsIterateUpdate_eq_sub_precond (α ω Ω : ℝ) (dirRule : FlecsDirec
 
 /-- Parameter admissibility and uniform Loewner eigenvalue bounds `μ₁, μ₂` for
 `flecsPreconditioner ω Ω dirRule`. -/
-def FlecsDirectionBounds (ω Ω : ℝ) (dirRule : FlecsDirectionRule) (μ₁ μ₂ : ℝ) : Prop :=
+@[expose] def FlecsDirectionBounds (ω Ω : ℝ) (dirRule : FlecsDirectionRule) (μ₁ μ₂ : ℝ) : Prop :=
   match dirRule with
   | .truncInvHessian => 0 < ω ∧ ω ≤ Ω ∧ μ₁ = Ω⁻¹ ∧ μ₂ = ω⁻¹
   | .fedSonia ρ =>
@@ -324,7 +325,7 @@ theorem flecsDirectionBounds_def (ω Ω : ℝ) (dirRule : FlecsDirectionRule) (�
               μ₁ = min Ω⁻¹ ρ_min ∧ μ₂ = max ω⁻¹ ρ_max) := rfl
 
 /-- Characterization of `FlecsDirectionBounds`. -/
-@[simp, grind =]
+@[grind =]
 theorem flecsDirectionBounds_iff {ω Ω : ℝ} {dirRule : FlecsDirectionRule} {μ₁ μ₂ : ℝ} :
     FlecsDirectionBounds ω Ω dirRule μ₁ μ₂ ↔ (match dirRule with
       | .truncInvHessian => 0 < ω ∧ ω ≤ Ω ∧ μ₁ = Ω⁻¹ ∧ μ₂ = ω⁻¹
@@ -385,7 +386,7 @@ variable {Ω_prob : Type*} {mΩ : MeasurableSpace Ω_prob} {n d m : ℕ}
 
 /-- Trajectory-derived inner-product curvature matrix
 $M_k^i(\omega) = S_k(\omega)^T Y_k^i(\omega)$. -/
-def flecsProcM (S : ℕ → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
+@[expose] def flecsProcM (S : ℕ → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
     (Y : ℕ → Fin n → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
     (k : ℕ) (i : Fin n) (ω : Ω_prob) : Matrix (Fin m) (Fin m) ℝ :=
   (S k ω)ᵀ * Y k i ω
@@ -403,7 +404,7 @@ theorem flecsProcM_apply (S : ℕ → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
 
 /-- Trajectory-derived worker Hessian-sketch estimate
 $\widetilde{Y}_k^i(\omega) = C_k^i(\omega) + B_k^i(\omega) S_k(\omega)$. -/
-def flecsProcYtilde (C : ℕ → Fin n → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
+@[expose] def flecsProcYtilde (C : ℕ → Fin n → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
     (B : ℕ → Fin n → Ω_prob → Matrix (Fin d) (Fin d) ℝ)
     (S : ℕ → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
     (k : ℕ) (i : Fin n) (ω : Ω_prob) : Matrix (Fin d) (Fin m) ℝ :=
@@ -424,7 +425,7 @@ theorem flecsProcYtilde_apply (C : ℕ → Fin n → Ω_prob → Matrix (Fin d) 
 
 /-- Trajectory-derived worker gradient estimate
 $\widetilde{g}_k^i(\omega) = c_k^i(\omega) + h_k^i(\omega)$. -/
-def flecsProcGtilde (c h : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
+@[expose] def flecsProcGtilde (c h : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
     (k : ℕ) (i : Fin n) (ω : Ω_prob) : EuclideanSpace ℝ (Fin d) :=
   flecsWorkerGradEst (c k i ω) (h k i ω)
 
@@ -441,7 +442,7 @@ theorem flecsProcGtilde_apply (c h : ℕ → Fin n → Ω_prob → EuclideanSpac
 
 /-- Trajectory-derived server gradient average
 $\widetilde{g}_k(\omega) = \frac{1}{n} \sum_{i=1}^n (c_k^i(\omega) + h_k^i(\omega))$. -/
-def flecsProcGtildeAvg (c h : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
+@[expose] def flecsProcGtildeAvg (c h : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
     (k : ℕ) (ω : Ω_prob) : EuclideanSpace ℝ (Fin d) :=
   fedAvgGrad (fun i _ ↦ flecsWorkerGradEst (c k i ω) (h k i ω)) 0
 
@@ -459,7 +460,7 @@ theorem flecsProcGtildeAvg_apply (c h : ℕ → Fin n → Ω_prob → EuclideanS
 
 /-- Trajectory-derived empirical stochastic gradient average
 $g_k(\omega) = \frac{1}{n} \sum_{i=1}^n g_k^i(\omega)$. -/
-def flecsProcGAvg (g : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
+@[expose] def flecsProcGAvg (g : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
     (k : ℕ) (ω : Ω_prob) : EuclideanSpace ℝ (Fin d) :=
   fedAvgGrad (fun i _ ↦ g k i ω) 0
 
@@ -486,7 +487,7 @@ theorem flecsProcGtildeAvg_sub_gAvg (c h g : ℕ → Fin n → Ω_prob → Eucli
   abel
 
 /-- Trajectory-derived server preconditioning matrix $\mathcal{A}_k(\omega)$ at iteration `k`. -/
-def flecsProcPrecond (ω_trunc Ω_trunc : ℝ) (dirRule : FlecsDirectionRule)
+@[expose] def flecsProcPrecond (ω_trunc Ω_trunc : ℝ) (dirRule : FlecsDirectionRule)
     (B : ℕ → Fin n → Ω_prob → Matrix (Fin d) (Fin d) ℝ)
     (S : ℕ → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
     (Y : ℕ → Fin n → Ω_prob → Matrix (Fin d) (Fin m) ℝ)
@@ -532,7 +533,7 @@ theorem isHermitian_flecsProcPrecond (ω_trunc Ω_trunc : ℝ) (dirRule : FlecsD
 
 /-- Filtered stochastic process realizing Algorithm 1 (`FLECS-CGD`) with nested σ-algebras
 $\mathcal{F}_k \subseteq \mathcal{H}_k \subseteq \mathcal{G}_k \subseteq \mathcal{F}_{k+1}$. -/
-def IsFlecsCgdProcess (P : Measure Ω_prob) (ℱ ℋ 𝒢 : Filtration ℕ mΩ)
+@[expose] def IsFlecsCgdProcess (P : Measure Ω_prob) (ℱ ℋ 𝒢 : Filtration ℕ mΩ)
     (w : ℕ → Ω_prob → EuclideanSpace ℝ (Fin d))
     (h : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
     (B : ℕ → Fin n → Ω_prob → Matrix (Fin d) (Fin d) ℝ)
@@ -626,7 +627,7 @@ theorem isFlecsCgdProcess_def (P : Measure Ω_prob) (ℱ ℋ 𝒢 : Filtration �
             =ᵐ[P] 0)) := rfl
 
 /-- Characterization of `IsFlecsCgdProcess`. -/
-@[simp, grind =]
+@[grind =]
 theorem isFlecsCgdProcess_iff {P : Measure Ω_prob} {ℱ ℋ 𝒢 : Filtration ℕ mΩ}
     {w : ℕ → Ω_prob → EuclideanSpace ℝ (Fin d)}
     {h : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d)}

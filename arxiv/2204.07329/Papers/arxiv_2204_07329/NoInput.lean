@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masako Kishida, "Risk-Aware Stability,
-   Ultimate Boundedness, and Positive Invariance", arXiv:2204.07329 (v1),
+   Ultimate Boundedness, and Positive Invariance", arXiv:2204.07329 (v2),
    https://arxiv.org/abs/2204.07329, DOI: https://doi.org/10.1109/TAC.2023.3301817. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Formalization of Lemma 3.2 (`lem:stability`), Theorem 3.4 (`thm:uub`), Theorem 3.6 (`thm:inv`),
 and Remark 3.7 of Masako Kishida, *"Risk-Aware Stability, Ultimate Boundedness, and Positive
-Invariance"* (`arXiv:2204.07329v1`).
+Invariance"* (`arXiv:2204.07329v2`).
 
 ## Main declarations
 

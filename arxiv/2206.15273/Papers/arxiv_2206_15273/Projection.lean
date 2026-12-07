@@ -47,9 +47,9 @@ Systems*:
 4. **Lemma 1 and Theorem 1**:
    We prove Lemma 1 (`starProjection_eq_sum_generalizedInverse`), deduce Theorem 1 both in its
    general projection form `dφ_ξ(∇̃_ξ L) = Π_ξ(grad_{φ(ξ)}^Z L)`
-   (`naturalParamGradOnModel_eq_starProjection`, Eq. (8) `\label{thm1b}`) and in its proper-point
+   (`naturalParamGradOnModel_eq_starProjection`, Eq. (8)) and in its proper-point
    equality `dφ_ξ(∇̃_ξ L) = grad_{φ(ξ)}^M L` (`naturalParamGradOnModel_eq_naturalGrad`,
-   Eq. (9) `\label{thm1}`, plus `naturalParamGradOnModel_pinv_eq_naturalGrad`), prove
+   Eq. (9), plus `naturalParamGradOnModel_pinv_eq_naturalGrad`), prove
    `coordGrad_mem_range_gramMatrix`, and provide an unconditional rank-deficient witness
    (`witness_lemma1_rankDeficient`) on `EuclideanSpace ℝ (Fin 3)`.
 

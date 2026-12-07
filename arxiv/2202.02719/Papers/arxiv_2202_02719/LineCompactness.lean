@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otfried Cheong, Xavier Goaoc, Andreas F.
-   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v12),
+   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v3),
    https://arxiv.org/abs/2202.02719, DOI: https://doi.org/10.1007/s00454-023-00573-2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2202_02719.LineSpace
 # Compactness for Line Transversals
 
 This module formalizes the hypergraph compactness argument for affine-line transversals
-corresponding to Section 3 of `arXiv:2202.02719v12` ("No weak
+corresponding to Section 3 of `arXiv:2202.02719v3` ("No weak
 $\varepsilon$-nets for lines and convex sets in space" by Otfried Cheong, Xavier Goaoc, and
 Andreas F. Holmsen).
 
@@ -48,7 +48,7 @@ Andreas F. Holmsen).
 
 ## Source correspondence
 
--  (`arXiv:2202.02719v12`, Section 3): `exists_finite_not_hasLineTransversal`,
+-  (`arXiv:2202.02719v3`, Section 3): `exists_finite_not_hasLineTransversal`,
   `transversalHypergraph`, `finite_of_mem_transversalHypergraph_edgeSet`,
   `hasLineTransversal_iff_forall_notMem_transversalHypergraph_edgeSet`,
   `transversalHypergraph_isKColorable_iff`, `finite_subfamily_misses_k_lines`,

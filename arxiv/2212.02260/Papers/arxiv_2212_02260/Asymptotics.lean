@@ -56,7 +56,7 @@ $\lambda \to \infty$ and $\eta \to \infty$:
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 4, Eq. (4.1) and Theorem 4.1:
     `crrHermitePoly`, `crrLaguerrePoly`, `crrHermitePoly_succ_succ`, `crrLaguerrePoly_succ_succ`,
     `crrHermitePoly_expansion`, `crrHermiteRescaled_isBigO`, `crrLaguerrePoly_expansion`,

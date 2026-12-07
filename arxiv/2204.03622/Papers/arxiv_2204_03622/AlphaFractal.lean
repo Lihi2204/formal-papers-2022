@@ -14,14 +14,16 @@ public import PaperLib.Dynamics.IteratedFunctionSystem.FractalInterpolation.Univ
 public import Papers.arxiv_2204_03622.GraphDimension
 
 import Mathlib.Topology.ContinuousMap.Compact
+import Papers.arxiv_2204_03622.PeanoCurve
 
 /-!
 # Complex-Valued Fractal Interpolation, `α`-Fractal Functions, and Space-Filling Graphs
 
 Formalizes complex-valued fractal interpolation functions (FIFs), Navascués-type complex-valued
-`α`-fractal perturbations `f^α`, and Hilbert's `1/2`-Hölder space-filling curve witnessing the
-failure of the real `2 - σ` graph dimension upper bound for complex-valued Hölder functions from
-Sections 2.2, 2.3, and 3 of Verma, Priyadarshi, and Verma (`arXiv:2204.03622v1`).
+`α`-fractal perturbations `f^α`, and both Peano's (imported from `PeanoCurve.lean`) and Hilbert's
+`1/2`-Hölder space-filling curves witnessing the failure of the real `2 - σ` graph dimension upper
+bound for complex-valued Hölder functions from Sections 2.2, 2.3, and 3 of Verma, Priyadarshi, and
+Verma (`arXiv:2204.03622v1`).
 
 ## Main declarations
 
@@ -44,9 +46,11 @@ Sections 2.2, 2.3, and 3 of Verma, Priyadarshi, and Verma (`arXiv:2204.03622v1`)
 - `Complex.hilbertQuadMap`, `Complex.hilbertPairCurve`, `Complex.image_hilbertPairCurve_Icc`,
   `Complex.holderOnWith_hilbertPairCurve`, `Complex.exists_holderOnWith_hilbertPairCurve`,
   `Complex.dimH_Icc_zero_one_prod`, `Complex.hilbertComplexCurve`,
+  `Complex.holderOnWith_hilbertComplexCurve`, `Complex.two_le_dimH_graphOn_hilbertComplexCurve`,
   `Complex.exists_halfHolder_complex_dimH_graphOn_ge_two`,
   `Complex.exists_halfHolder_complex_two_sub_lt_dimH_graphOn`: Hilbert's `1/2`-Hölder space-filling
-  curve and complex graph Hausdorff dimension counterexample.
+  curve together with Remark 3.6 witnesses proved via Peano's curve (`Complex.peanoComplexCurve`,
+  `Complex.exists_peano_halfHolder_remark` in `PeanoCurve.lean`).
 
 ## Source correspondence
 
@@ -55,22 +59,25 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 179–218, 336–340, and 478
   `Dynamics.complexFIF_node`, `Dynamics.complexFIF_eq_on_subinterval`,
   `Dynamics.eqOn_complexFIF_iff`, `Dynamics.iUnion_complexFIFSkewMap_graphOn`,
   `Dynamics.attractor_complexFIF_eq`, `Dynamics.affineComplexFIF`.
-- Section 2.3 (, , lines 194–218) and Section 3
-  (, lines 478–484): `Dynamics.supNormOn`, `Dynamics.alphaSupNorm`,
-  `Dynamics.IsAlphaFractalData`, `Dynamics.alphaFractalVertical`, `Dynamics.alphaFractalIFSMap`,
-  `Dynamics.alphaFractalSupBound`, `Dynamics.alphaFractal`, `Dynamics.alphaFractal_node`,
-  `Dynamics.alphaFractal_fifSubMap`, `Dynamics.alphaFractal_eq_on_subinterval`,
-  `Dynamics.re_alphaFractal_eq_on_subinterval`, `Dynamics.im_alphaFractal_eq_on_subinterval`,
-  `Dynamics.eqOn_alphaFractal_iff`, `Dynamics.iUnion_alphaFractalIFSMap_graphOn`,
-  `Dynamics.norm_alphaFractal_sub_germ_le`, `Dynamics.norm_alphaFractal_le_supBound`,
-  `Dynamics.supNormOn_alphaFractal_le`, `Dynamics.exists_isAlphaFractalData_nontrivial`.
-- Section 3, Remark 3.6 (lines 336–338): `Complex.hilbertPairCurve`,
-  `Complex.image_hilbertPairCurve_Icc`, `Complex.exists_holderOnWith_hilbertPairCurve`,
-  `Complex.dimH_Icc_zero_one_prod`, `Complex.exists_halfHolder_complex_dimH_graphOn_ge_two`.
+- Section 2.3 (lines 194–218) and Section 3 (lines 478–484): `Dynamics.supNormOn`,
+  `Dynamics.alphaSupNorm`, `Dynamics.IsAlphaFractalData`, `Dynamics.alphaFractalVertical`,
+  `Dynamics.alphaFractalIFSMap`, `Dynamics.alphaFractalSupBound`, `Dynamics.alphaFractal`,
+  `Dynamics.alphaFractal_node`, `Dynamics.alphaFractal_fifSubMap`,
+  `Dynamics.alphaFractal_eq_on_subinterval`, `Dynamics.re_alphaFractal_eq_on_subinterval`,
+  `Dynamics.im_alphaFractal_eq_on_subinterval`, `Dynamics.eqOn_alphaFractal_iff`,
+  `Dynamics.iUnion_alphaFractalIFSMap_graphOn`, `Dynamics.norm_alphaFractal_sub_germ_le`,
+  `Dynamics.norm_alphaFractal_le_supBound`, `Dynamics.supNormOn_alphaFractal_le`,
+  `Dynamics.exists_isAlphaFractalData_nontrivial`.
+- Section 3, Remark 3.6 (lines 336–338): `Complex.peanoComplexCurve` and
+  `Complex.exists_peano_halfHolder_remark` (from `PeanoCurve.lean`),
+  `Complex.exists_halfHolder_complex_dimH_graphOn_ge_two`, and
+  `Complex.exists_halfHolder_complex_two_sub_lt_dimH_graphOn` (alongside the Hilbert curve
+  declarations `Complex.hilbertPairCurve`, `Complex.image_hilbertPairCurve_Icc`,
+  `Complex.exists_holderOnWith_hilbertPairCurve`, `Complex.dimH_Icc_zero_one_prod`).
 
 ## Formalization Notes
 
-- In Section 2.3, equation  (`arXiv:2204.03622v1`, `main.tex` line 214),
+- In Section 2.3, equation `(2.2)` (`arXiv:2204.03622v1`, `main.tex` line 214),
   the quantifier writes `∀ t ∈ J, k ∈ T` where `∀ t ∈ J_k, k ∈ T` is required so that `P_k⁻¹(t)`
   lies in `J` (matching `t ∈ J_k` on lines 191, 427, and 484); see
   `Dynamics.alphaFractal_eq_on_subinterval` and `Dynamics.alphaFractal_fifSubMap`.
@@ -1204,23 +1211,26 @@ theorem two_le_dimH_graphOn_hilbertComplexCurve :
       (dimH_graphOn_eq_prod (fun t ↦ (hilbertPairCurve t).1)
         (fun t ↦ (hilbertPairCurve t).2)).symm
 /-- There exists a `1/2`-Hölder complex-valued function `f : ℝ → ℂ` on `[0, 1]` whose graph over
-`[0, 1]` has Hausdorff dimension at least `2`. -/
+`[0, 1]` has Hausdorff dimension at least `2` (witnessed by Peano's curve
+`Complex.peanoComplexCurve`, matching Remark 3.6; see `Complex.exists_peano_halfHolder_remark` in
+`PeanoCurve.lean` for the full Remark 3.6 statement including coordinate dimensions `3 / 2`). -/
 theorem exists_halfHolder_complex_dimH_graphOn_ge_two :
     ∃ (f : ℝ → ℂ) (C : ℝ≥0),
       HolderOnWith C (1 / 2 : ℝ≥0) f (Icc 0 1) ∧ 2 ≤ dimH (Set.graphOn f (Icc 0 1)) :=
-  ⟨hilbertComplexCurve, 8, holderOnWith_hilbertComplexCurve,
-    two_le_dimH_graphOn_hilbertComplexCurve⟩
+  ⟨peanoComplexCurve, 12, holderOnWith_peanoComplexCurve,
+    two_le_dimH_graphOn_peanoComplexCurve⟩
 /-- Failure of the real `2 - σ` graph dimension bound for complex-valued functions: there exists a
-`1/2`-Hölder function `f : ℝ → ℂ` on `[0, 1]` with `ENNReal.ofReal (2 - 1 / 2) < dimH (G(f))`. -/
+`1/2`-Hölder function `f : ℝ → ℂ` on `[0, 1]` with `ENNReal.ofReal (2 - 1 / 2) < dimH (G(f))`
+(witnessed by Peano's curve `Complex.peanoComplexCurve` from Remark 3.6). -/
 theorem exists_halfHolder_complex_two_sub_lt_dimH_graphOn :
     ∃ (f : ℝ → ℂ) (C : ℝ≥0),
       HolderOnWith C (1 / 2 : ℝ≥0) f (Icc 0 1) ∧
         ENNReal.ofReal (2 - (1 / 2 : ℝ)) < dimH (Set.graphOn f (Icc 0 1)) := by
-  refine ⟨hilbertComplexCurve, 8, holderOnWith_hilbertComplexCurve, ?_⟩
+  refine ⟨peanoComplexCurve, 12, holderOnWith_peanoComplexCurve, ?_⟩
   have hlt : ENNReal.ofReal (2 - (1 / 2 : ℝ)) < 2 := by
     rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num]
     exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_two).mpr (by norm_num)
-  exact hlt.trans_le two_le_dimH_graphOn_hilbertComplexCurve
+  exact hlt.trans_le two_le_dimH_graphOn_peanoComplexCurve
 
 end HilbertSpaceFillingCurve
 

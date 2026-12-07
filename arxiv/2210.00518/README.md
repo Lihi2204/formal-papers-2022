@@ -1,11 +1,13 @@
-# High Precision Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks (`arXiv:2210.00518v1`)
+# High Precision Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks (`arXiv:2210.00518v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *High Precision Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks*
 - **Author**: Marat S. Mukhametzhanov
 - **Copyright**: Copyright © 2022 Marat S. Mukhametzhanov (retained under the Creative Commons license; no separate copyright notice is supplied in the source LaTeX)
-- **Source**: [https://arxiv.org/abs/2210.00518](https://arxiv.org/abs/2210.00518) (`arXiv:2210.00518v1`, 2022-10-02, `pde_diff.tex`)
+- **Source**: [https://arxiv.org/abs/2210.00518](https://arxiv.org/abs/2210.00518) (`arXiv:2210.00518v2`, 2022-10-02, `pde_diff.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source preprint and adapted formalization are provided as-is without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This directory and its Lean 4 modules (`Papers/arxiv_2210_00518/*.lean` and `README.md`) constitute an AI-generated Lean 4 formalization adapted from the source preprint (with the formalization modules released under Apache-2.0). No endorsement by or affiliation with the original author is implied.
@@ -14,7 +16,7 @@
 
 This formalization establishes in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) the mathematical foundations of Mukhametzhanov's
-preprint (`arXiv:2210.00518v1`), built on `Mathlib`, `TauCeti`, and `PaperLib` (including
+preprint (`arXiv:2210.00518v2`), built on `Mathlib`, `TauCeti`, and `PaperLib` (including
 `PaperLib.RingTheory.TruncatedPolynomial`, `PaperLib.Analysis.Calculus.TaylorJet`,
 `PaperLib.NumericalAnalysis.NeuralNetwork.PhysicsInformed`,
 `PaperLib.NumericalAnalysis.Approximation`, and `PaperLib.Analysis.PDE.ViscousBurgers`):
@@ -45,11 +47,11 @@ preprint (`arXiv:2210.00518v1`), built on `Mathlib`, `TauCeti`, and `PaperLib` (
 
 ## Formalization Notes
 
-Three minor source discrepancies in `pde_diff.tex` (`arXiv:2210.00518v1`, 2022-10-02) are formalized
+Three minor source discrepancies in `pde_diff.tex` (`arXiv:2210.00518v2`, 2022-10-02) are formalized
 with compiling counterexamples and sharp repaired theorems under standard Lean axioms, followed by
 truncation, modeling, analytical, and typographical notes:
 
-1. **Algorithm 1 spatial-derivative shift degree (`pde_diff.tex:172-173`, `arXiv:2210.00518v1`)**:
+1. **Algorithm 1 spatial-derivative shift degree (`pde_diff.tex:172-173`, `arXiv:2210.00518v2`)**:
    In Algorithm 1, lines 172–173 add $u_i' \varepsilon^i, u_i'' \varepsilon^i$
    (`Papers.arxiv_2210_00518.printedAlg1UpdateDeriv`) instead of $\varepsilon^{i-1}$
    (`Papers.arxiv_2210_00518.repairedAlg1UpdateDeriv`), leaving the $\varepsilon^{i-1}$ coefficients
@@ -60,7 +62,7 @@ truncation, modeling, analytical, and typographical notes:
    `Papers.arxiv_2210_00518.repairedAlg1Deriv` and `Papers.arxiv_2210_00518.paperAlgDeriv`
    recover $(0.4 \pi^2)^2 \ne 0$ (`Papers.arxiv_2210_00518.repairedAlg1Deriv_eq_paperAlgDeriv`,
    `Papers.arxiv_2210_00518.paperAlg_recovers_timeDerivs`).
-2. **Omitted infinitesimal factor $h^3$ in third-order approximation $u_3$ (`pde_diff.tex:152`, `arXiv:2210.00518v1`)**:
+2. **Omitted infinitesimal factor $h^3$ in third-order approximation $u_3$ (`pde_diff.tex:152`, `arXiv:2210.00518v2`)**:
    In Section 3, the simplified display $u_3 = u_2 + \frac{1}{3!} \cdot 2! \cdot F_{2,2} \cdot h^3 = u_2 + \frac{1}{3} F_{2,2}$
    (`Papers.arxiv_2210_00518.printedThirdOrderJet`) drops the factor $h^3$ ($\varepsilon^3$). For
    $U_t = U$, $U(0, x) = 1$ and $K \ge 3$, `Papers.arxiv_2210_00518.printedThirdOrderJet_counterexample`
@@ -68,7 +70,7 @@ truncation, modeling, analytical, and typographical notes:
    $\varepsilon^3$-coefficient `0 ≠ 1 / 6`, whereas `Papers.arxiv_2210_00518.repairedThirdOrderJet`
    coincides with stage `3` of `TaylorJet.ckJetIter`
    (`Papers.arxiv_2210_00518.repairedThirdOrderJet_eq_ckJetIter`).
-3. **Wave equation right Dirichlet boundary condition for non-integer frequency $A$ (`pde_diff.tex:322-329`, `arXiv:2210.00518v1`)**:
+3. **Wave equation right Dirichlet boundary condition for non-integer frequency $A$ (`pde_diff.tex:322-329`, `arXiv:2210.00518v2`)**:
    In Section 4.3, Eqs. (25)–(28), the closed-form wave function
    $U(t, x) = \sin(\pi x)\cos(C\pi t) + \sin(A\pi x)\cos(AC\pi t)$ satisfies $U_{tt} = C^2 U_{xx}$,
    the initial conditions, and $U(t, 0) = 0$ (`Papers.arxiv_2210_00518.waveExact_bc_left`) for all
@@ -77,7 +79,7 @@ truncation, modeling, analytical, and typographical notes:
    such as $A = 1/2$, `Papers.arxiv_2210_00518.waveExact_bc_right_counterexample` proves
    `waveExact C (1 / 2) (0, 1) = 1 ≠ 0`, whereas `Papers.arxiv_2210_00518.waveExact_bc_right_of_nat`
    verifies $U(t, 1) = 0$ for all $A \in \mathbb{N}$ (the numerical benchmark on line 358 sets $A = 1$).
-4. **Truncated power-series multiplication display (`pde_diff.tex:94-95`, `arXiv:2210.00518v1`)**:
+4. **Truncated power-series multiplication display (`pde_diff.tex:94-95`, `arXiv:2210.00518v2`)**:
    In Section 2, line 94 displays the untruncated $(2n+1)$-entry product vector
    $[A_0\times B_0, A_0\times B_1 + A_1\times B_0, A_0\times B_2 + A_1\times B_1 + A_2\times B_0, \dots, A_n\times B_n]$
    ending at the degree-$2n$ term $A_n \times B_n$ (`Papers.arxiv_2210_00518.printedMulLastCoeff`),
@@ -91,7 +93,7 @@ truncation, modeling, analytical, and typographical notes:
    (`Papers.arxiv_2210_00518.uncorrectedProductFormula_counterexample` and
    `Papers.arxiv_2210_00518.uncorrectedProductFormula_tensor_counterexample`, exhibiting $A = 1$
    and $B = \varepsilon^n$ with true $n$-th coefficient `1 ≠ 0`).
-5. **Concrete modeling choices (`arXiv:2210.00518v1`)**:
+5. **Concrete modeling choices (`arXiv:2210.00518v2`)**:
    - **Neural-network activation and derivative loss**: `evalVecPINN`, `evalScalarPINN`, and
      `evalSurrogateIC` instantiate the DeepXDE MLP models (`pde_diff.tex:189, 367-374`) with
      `Real.tanh`, and `derivLoss` (`pde_diff.tex:47`) specializes the grid norm `‖·‖_{Γ_x}` to
@@ -103,7 +105,7 @@ truncation, modeling, analytical, and typographical notes:
      $U_{tt} = G(U, U_t, U_x, U_{tx}, U_{xx}, t, x)$, the auxiliary system `(U, V)` with $U_t = V$
      has $V_t$ independent of $V_{xx} = U_{txx}$ (`IsSecondOrderPDESolutionOn`,
      `secondOrderPDESystemEquiv`), matching the wave-equation system `V_t = C² U_{xx}` in Eq. (31).
-6. **Additional analytical and typographical notes (`arXiv:2210.00518v1`)**:
+6. **Additional analytical and typographical notes (`arXiv:2210.00518v2`)**:
    - **Allen–Cahn initial slope at $x = \pm 1$ (`pde_diff.tex:426-434`)**:
      The initial condition $g(x) = x^2 \cos(\pi x)$ satisfies periodic boundary values
      $g(-1) = g(1) = -1$ (`Papers.arxiv_2210_00518.allenCahnIC_endpoint_value_eq`), whereas its

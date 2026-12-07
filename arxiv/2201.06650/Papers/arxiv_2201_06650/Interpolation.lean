@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Data.Finset.Max
 # Interleavings of Persistence Modules (Subsection 6.1)
 
 This module formalizes Subsection 6.1 of Gülen and McCleary, *Galois Connections in Persistent
-Homology* (`arXiv:2201.06650`), under standard Lean axioms:
+Homology* (`arXiv:2201.06650v4`), under standard Lean axioms:
 
 - **Interleavings**: `Interleaving`, `interleavingCost`,
   `interleavingDist`, `Interleaving.symm`, `interleavingDist_comm`, `interleavingDist_self`,
@@ -28,14 +28,17 @@ Homology* (`arXiv:2201.06650`), under standard Lean axioms:
   `classicalEpsInterleavingOfInterleaving`, `interleavingDist_eq_classicalInterleavingDist`,
   `classicalInterleavingDist_eq_interleavingDist_mk`.
 - **Finite interleavings**: `exists_finite_interleaving`.
-- **Example 6.2 (, `interleaving.pdf`)**: `ex62BadRel`,
+- **Example 6.2 (`interleaving.pdf`)**: `ex62BadRel`,
   `erratum_ex6_2_preorder_counterexample`, `Ex62Poset`,
   `erratum_ex6_2_no_finite_galoisConnection`, `ex62Module0`, `ex62Module1`,
   `ex62Interleaving`, `ex62Interleaving_cost`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `main.tex:844–944` (`arXiv:2201.06650`) and `interleaving.pdf`.
+- `main.tex:844–944` (`arXiv:2201.06650v4`) and `interleaving.pdf`.
+
+## Formalization Notes
+
 - Example 6.2 (`main.tex:876–877`) states $(x,t) \le (y,s) \iff x \le y + |t-s|$ with
   $f_t(x) = (x,t)$ and $g_t(x,s) = x + |t-s|$; this flips the shift sign so transitivity and
   antisymmetry fail (`erratum_ex6_2_preorder_counterexample`) and swaps adjoint roles relative to
@@ -893,7 +896,7 @@ end ClassicalInterleaving
 section FiniteInterleaving
 
 /-- Every interleaving `Γ` between `M` and `N` can be replaced by a finite-poset interleaving
-`Γ'` with `‖Γ'‖ ≤ ‖Γ‖` (, `main.tex:936–944`). -/
+`Γ'` with `‖Γ'‖ ≤ ‖Γ‖` (`main.tex:936–944`). -/
 theorem exists_finite_interleaving {K : Type u} [Field K] {M N : PersistenceModule.{u, v} K}
     {X : Type w} [EDist X] (embP : M.Poset → X) (embQ : N.Poset → X) (Γ : Interleaving M N) :
     ∃ Γ' : Interleaving M N,
@@ -921,7 +924,7 @@ theorem exists_finite_interleaving {K : Type u} [Field K] {M N : PersistenceModu
 
 end FiniteInterleaving
 
-/-! ### 4. Example 6.2 (, `interleaving.pdf`) -/
+/-! ### 4. Example 6.2 (`interleaving.pdf`) -/
 
 section Example62
 
@@ -931,8 +934,8 @@ def ex62BadRel (a b : ℝ≥0 × Bool) : Prop := a.1 ≤ b.1 + if a.2 = b.2 then
 @[simp] theorem ex62BadRel_iff (a b : ℝ≥0 × Bool) :
     ex62BadRel a b ↔ a.1 ≤ b.1 + if a.2 = b.2 then 0 else 1 := Iff.rfl
 
-/-- **Erratum witness for Example 6.2 (`main.tex:876`)**: `ex62BadRel` violates both transitivity
-and antisymmetry. -/
+/-- **Discrepancy witness for Example 6.2 (`main.tex:876`)**: `ex62BadRel` violates both
+transitivity and antisymmetry. -/
 theorem erratum_ex6_2_preorder_counterexample :
     (∃ a b c : ℝ≥0 × Bool, ex62BadRel a b ∧ ex62BadRel b c ∧ ¬ ex62BadRel a c) ∧
       (∃ a b : ℝ≥0 × Bool, ex62BadRel a b ∧ ex62BadRel b a ∧ a ≠ b) := by
@@ -1126,13 +1129,12 @@ theorem ex62Module1Functor_obj_one_finrank (K : Type u) [Field K] :
   rw [hb]
   exact Module.finrank_fin_fun K
 
-/-- First persistence module $M_0$ of Example 6.2 (, `interleaving.pdf`).
+/-- First persistence module $M_0$ of Example 6.2 (`interleaving.pdf`).
 -/
 @[expose] noncomputable def ex62Module0 (K : Type u) [Field K] : PersistenceModule.{u, 0} K :=
   ⟨ℝ≥0∞, ex62Module0Functor K, ex62Module0_constructible K⟩
 
-/-- Second persistence module $M_1$ of Example 6.2 (,
-`interleaving.pdf`). -/
+/-- Second persistence module $M_1$ of Example 6.2 (`interleaving.pdf`). -/
 @[expose] noncomputable def ex62Module1 (K : Type u) [Field K] : PersistenceModule.{u, 0} K :=
   ⟨ℝ≥0∞, ex62Module1Functor K, ex62Module1_constructible K⟩
 
@@ -1174,7 +1176,7 @@ private noncomputable def ex62Witness (K : Type u) [Field K] (s : Bool) :
       exact ⟨1, by simp [ex62Grid], by simp⟩; exact ⟨2, by simp [ex62Grid], by simp⟩]
 
 /-- Explicit finite-poset interleaving between `ex62Module0 K` and `ex62Module1 K` matching
-Example 6.2 (, `interleaving.pdf`), discretized over `{0, 1, 2}`. -/
+Example 6.2 (`interleaving.pdf`), discretized over `{0, 1, 2}`. -/
 noncomputable def ex62Interleaving (K : Type u) [Field K] :
     Interleaving (ex62Module0 K) (ex62Module1 K) :=
   finEpsInterleaving zero_lt_one ex62Grid (ex62Module0_constructible K)

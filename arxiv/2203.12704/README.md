@@ -1,16 +1,17 @@
-# The Average of Some Irreducible Character Degrees (`arXiv:2203.12704` v1)
+# The Average of Some Irreducible Character Degrees (`arXiv:2203.12704v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Ramadan Elsharif** and **Mark L. Lewis**, *The Average of Some
-Irreducible Character Degrees*, [`arXiv:2203.12704` v1](https://arxiv.org/abs/2203.12704).
+Irreducible Character Degrees*, [`arXiv:2203.12704v1`](https://arxiv.org/abs/2203.12704v1).
 
 ## Formalization Notes
 
 ### 1. Missing $C_{121}$ Exception on $\mathbb{F}_{3^5}$ in Lemma 3.2 and Theorem 5.1(7)
 
 * **Source location**: Ramadan Elsharif and Mark L. Lewis, *The Average of Some Irreducible
-  Character Degrees*, `arXiv:2203.12704` v1 (`The_Average_of_Some_Irreducible_Character_Degrees.tex`),
-  Section 3, **Lemma 3.2** (`\label{lem3.2}`, line 258) and Section 5, **Theorem 5.1(7)**
-  (`\label{thm5.1}`, line 545).
+  Character Degrees*, `arXiv:2203.12704v1` (`The_Average_of_Some_Irreducible_Character_Degrees.tex`),
+  Section 3, **Lemma 3.2** (line 258) and Section 5, **Theorem 5.1(7)** (line 545).
 * **Note**:
   * Lemma 3.2 states that if $H$ is a nontrivial abelian group acting faithfully on an irreducible
     module $V$ of characteristic $3$, $G = HV$ has odd order, and $k \le \mathbb{C}$ contains a
@@ -20,7 +21,8 @@ Irreducible Character Degrees*, [`arXiv:2203.12704` v1](https://arxiv.org/abs/22
     primitive $3$rd root of unity and does not contain a primitive $13$th root of unity, and
     $\mathrm{acd}_{k,3'}(G) < 182 / 61$, then $G$ has a normal $3$-complement.
   * In the proof of Lemma 3.2 (line 271), the case $|H| = 11$ is checked against $|V| \ge 3^5$,
-    giving $11(11 + 242)/(11^2 + 242) = 81/17 > 182/61$. However, $3^5 - 1 = 242 = 2 \cdot 121$,
+    giving $11(11 + 242)/(11^2 + 242) = 23/3 > 81/17 > 182/61$ (where $81/17$ is the paper's loose
+    lower bound). However, $3^5 - 1 = 242 = 2 \cdot 121$,
     so the multiplicative subgroup $H \cong C_{121} \le \mathbb{F}_{3^5}^\times$ also acts
     faithfully and irreducibly on $V \cong \mathbb{F}_{3^5}$ ($|V| = 243$), forming a Frobenius
     group $G = V \rtimes H$ of odd order $29403$ with no normal $3$-complement. Whenever $k$
@@ -69,7 +71,7 @@ counterexamples and Section 5 Examples 1–3—depend only on the standard Lean 
 - **Title**: *The Average of Some Irreducible Character Degrees*
 - **Author(s)**: Ramadan Elsharif, Mark L. Lewis
 - **Copyright**: Copyright © 2022 Ramadan Elsharif, Mark L. Lewis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.12704 (`arXiv:2203.12704` v1); arXiv math.GR (2022)
+- **Source**: https://arxiv.org/abs/2203.12704v1 (`arXiv:2203.12704v1`); arXiv math.GR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -87,7 +89,7 @@ irreducible characters of $G$ whose values lie in $k$, by $\mathrm{Irr}_{k,p'}(G
 characters in $\mathrm{Irr}_k(G)$ whose degrees are not divisible by $p$, and by
 $\mathrm{acd}_k(G)$ and $\mathrm{acd}_{k,p'}(G)$ the respective average character degrees.
 
-The formalization covers all lemmas, theorems, and extremal examples in `arXiv:2203.12704` v1
+The formalization covers all lemmas, theorems, and extremal examples in `arXiv:2203.12704v1`
 (Lemmas 2.1–2.4, Lemmas 3.1–3.2, Lemmas 4.1–4.3, Theorem 5.1, Theorem 1.1, and Section 5
 Examples 1–3) inside `namespace Papers.arxiv_2203_12704`.
 

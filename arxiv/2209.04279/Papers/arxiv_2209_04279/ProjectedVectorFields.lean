@@ -10,6 +10,9 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2209_04279.CylinderProjection
+public import Papers.arxiv_2209_04279.FiniteCriticalPoints
+public import Papers.arxiv_2209_04279.PlanarIndexAndMorse
+public import Papers.arxiv_2209_04279.Preliminaries
 
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 
@@ -55,7 +58,7 @@ that local Poincaré indices at all finite critical points are preserved under b
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,14 +67,14 @@ open scoped ContDiff EuclideanSpace RealInnerProductSpace
 
 namespace Papers.arxiv_2209_04279
 
-@[expose] section ProjectedVectorFields
+section ProjectedVectorFields
 
 /-- Unit radial direction `w / ‖w‖` in `EuclideanSpace ℝ (Fin 2)` for `w ≠ 0` (and `0` at `0`). -/
 def unitRadialR2 (w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   if w = 0 then 0 else (‖w‖⁻¹ : ℝ) • w
 
 theorem unitRadialR2_def (w : EuclideanSpace ℝ (Fin 2)) :
-    unitRadialR2 w = if w = 0 then 0 else (‖w‖⁻¹ : ℝ) • w := rfl
+    unitRadialR2 w = if w = 0 then 0 else (‖w‖⁻¹ : ℝ) • w := by rfl
 
 /-- Normal map vector field `F_p(z, ρ) = α(z) + ρ • n(z) - p` parametrized by `z : Circle` and
 `ρ : ℝ` for an `L`-periodic (`0 < L`) regular `C¹` curve `α`. -/
@@ -88,7 +91,7 @@ theorem circleNormalMap_def {L : ℝ} (hL : 0 < L) (α : ℝ → EuclideanSpace 
     circleNormalMap hL α hα hper hreg p z ρ =
       periodicToCircle hL α hα.continuous hper z +
         ρ • periodicToCircle hL (planarUnitNormal α) (continuous_planarUnitNormal hα hreg)
-          (periodic_planarUnitNormal hα hper) z - p := rfl
+          (periodic_planarUnitNormal hα hper) z - p := by rfl
 
 theorem circleNormalMap_circleParam {L : ℝ} (hL : 0 < L) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (hα : ContDiff ℝ 1 α) (hper : Function.Periodic α L) (hreg : ∀ s, deriv α s ≠ 0)

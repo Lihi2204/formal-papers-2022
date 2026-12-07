@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ mass slack `(∫_Π ω) < ν` and the vanishing of the mass multiplier `γ = 0` 
 `thresholdNu lam μ ≤ ν`, for Section 4 (`\label{sect3}`, Lemmas `4.1`–`4.2`) of Shanfa Lai,
 Guolin Qin, and Weicheng Zhan, *Existence and Stability of the Lamb Dipoles for the
 Quasi-Geostrophic Shallow-Water Equations* (`main.tex`,
-`arXiv:2206.02174v1`), proved under standard Lean axioms.
+`arXiv:2206.02174v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Quasi-Geostrophic Shallow-Water Equations* (`main.tex`,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 4 / `\label{sect3}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 4 / `\label{sect3}`):
   - Lemma `4.1` (`\label{lm3.1}`, equation `(4.1)` / `\label{3.1}`, lines 765–835):
     `lemma_4_1_euler_lagrange`.
   - Lemma `4.2` (`\label{lm3.2}`, equations `(4.2)`–`(4.3)` / `\label{eq3.2}`–`\label{eq3.3}`,

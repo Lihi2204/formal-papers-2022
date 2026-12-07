@@ -21,31 +21,31 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Operating-Box Lipschitz Bounds, PMU Output Matrix, and Disturbance Coupling
 
-Formalization of Section II-B and Appendix A of `arXiv:2206.07623v1`:
+Formalization of Section II-B (`arxiv_final.tex:261-299`) and Appendix A
+(`arxiv_final.tex:756-776`) of `arXiv:2206.07623v1`:
 
-1. State operating box `OperatingBox` `(Lipschitz1)–(Lipschitz2)` and constructive global
-   Lipschitz bound `powerNetwork_nonlin_lipschitzOn_box` `(eq:lipshitz)` via the explicit
-   diagonal matrix `powerNetworkLipschitzMatrix`.
-2. Complex-to-real admittance current relation `pmuCurrent_complex_eq_real_block` `(eq:PMU1)`,
-   PMU measurement matrix `pmuOutputMatrix` `(eq:PMU_C_matrix)–(eq:PMU_final_model)`, and
-   disturbance matrices `disturbanceInputMatrix` and `disturbanceFeedthroughMatrix`
-   (`(eq:NDAE_with_noise)`).
+1. State operating box `OperatingBox` Eqs. `(8a)–(8b)` (`arxiv_final.tex:267-270`) and
+   constructive global Lipschitz bound `powerNetwork_nonlin_lipschitzOn_box` Eq. `(9)`
+   (`arxiv_final.tex:273`) via the explicit diagonal matrix `powerNetworkLipschitzMatrix`.
+2. Complex-to-real admittance current relation `pmuCurrent_complex_eq_real_block` Eq. `(32)`
+   (`arxiv_final.tex:759`), PMU measurement matrix `pmuOutputMatrix` Eqs. `(35)`–`(39)`
+   (`arxiv_final.tex:766-774`), and disturbance matrices `disturbanceInputMatrix` and
+   `disturbanceFeedthroughMatrix` Eqs. `(11a)–(11b)` (`arxiv_final.tex:293-299`).
 
 ## Main declarations
 
 - `OperatingBox`, `OperatingBox.mem`, `OperatingBox.eqAbsBound`, `OperatingBox.vAbsBound`:
   operating region `𝒳_d × 𝒳_a` and coordinate magnitude bounds.
 - `powerNetworkLipschitzDiag`, `powerNetworkLipschitzMatrix`,
-  `powerNetwork_nonlin_lipschitzOn_box`: diagonal Lipschitz matrix `G` and norm bound
-  `(eq:lipshitz)`.
+  `powerNetwork_nonlin_lipschitzOn_box`: diagonal Lipschitz matrix `G` and norm bound Eq. `(9)`.
 - `pmuCurrent_complex_eq_real_block`, `pmuOutputMatrixTilde`, `pmuOutputMatrix`,
   `pmuOutputMatrix_mulVec_eq`, `disturbanceInputMatrix`, `disturbanceFeedthroughMatrix`:
   rectangular PMU output matrix, evaluation theorem, and disturbance matrices.
 
 ## Source correspondence
 
-Corresponds to Section II-B (`arxiv_final.tex` lines 261–299) and Appendix A
-(`\label{Appndx:pmu measurement}`, lines 756–776) of `arXiv:2206.07623v1`.
+Corresponds to Section II-B (`arxiv_final.tex:261-299`) and Appendix A (`arxiv_final.tex:756-776`)
+of `arXiv:2206.07623v1`.
 -/
 
 public section
@@ -109,8 +109,7 @@ theorem OperatingBox.mem_def (box : OperatingBox Gen Load) (x : StateIdx Gen Loa
         dynEd' (x ∘ Sum.inl) i ∈ Set.Icc (box.edMin i) (box.edMax i)) ∧
       (∀ b : Bus Gen Load,
         algV (x ∘ Sum.inr) b ∈ Set.Icc (box.vMin b) (box.vMax b) ∧
-        algTheta (x ∘ Sum.inr) b ∈ Set.Icc (box.thetaMin b) (box.thetaMax b)) := by
-  rfl
+        algTheta (x ∘ Sum.inr) b ∈ Set.Icc (box.thetaMin b) (box.thetaMax b)) := by rfl
 
 /-- Upper bound on `|E'_{qi}|` over `box`. -/
 def OperatingBox.eqAbsBound (box : OperatingBox Gen Load) (i : Gen) : ℝ :=
@@ -123,12 +122,12 @@ def OperatingBox.vAbsBound (box : OperatingBox Gen Load) (b : Bus Gen Load) : �
 /-- Nonnegativity of `OperatingBox.eqAbsBound`. -/
 theorem OperatingBox.eqAbsBound_nonneg (box : OperatingBox Gen Load) (i : Gen) :
     0 ≤ box.eqAbsBound i :=
-  le_trans (abs_nonneg _) (le_max_left _ _)
+  le_trans (abs_nonneg _) (le_max_left |box.eqMin i| |box.eqMax i|)
 
 /-- Nonnegativity of `OperatingBox.vAbsBound`. -/
 theorem OperatingBox.vAbsBound_nonneg (box : OperatingBox Gen Load) (b : Bus Gen Load) :
     0 ≤ box.vAbsBound b :=
-  le_trans (abs_nonneg _) (le_max_left _ _)
+  le_trans (abs_nonneg _) (le_max_left |box.vMin b| |box.vMax b|)
 
 private lemma OperatingBox.abs_eq_le {box : OperatingBox Gen Load} {x : StateIdx Gen Load → ℝ}
     (hx : box.mem x) (i : Gen) : |dynEq' (x ∘ Sum.inl) i| ≤ box.eqAbsBound i := by

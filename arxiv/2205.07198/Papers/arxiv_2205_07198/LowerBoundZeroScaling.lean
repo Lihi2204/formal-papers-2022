@@ -40,7 +40,7 @@ Duhamel estimates for the Picard contraction in `LowerBoundZeroIterates` and
 ## Source correspondence
 
 - Section 5 (`Proof of Theorem \ref{thm:lower-bound_zero}`, equations (5.6)–(5.20),
-  lines 1294–1969) in `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  lines 1294–1969) in `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

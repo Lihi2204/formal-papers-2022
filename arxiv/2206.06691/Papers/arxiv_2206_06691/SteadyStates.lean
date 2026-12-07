@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mrinal Kanti Pal, Swarup Poria, "Effect of
-   Non-local Grazing on Dry-land Vegetation Dynamics", arXiv:2206.06691 (v1),
+   Non-local Grazing on Dry-land Vegetation Dynamics", arXiv:2206.06691 (v2),
    https://arxiv.org/abs/2206.06691. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Homogeneous Steady States of the Non-local Klausmeier Model
 
 Formalizes the existence and classification of homogeneous steady states (HSSs) from Section
-II.B.1 of Pal and Poria (`arXiv:2206.06691v1`) across all three herbivore grazing response types:
+II.B.1 of Pal and Poria (`arXiv:2206.06691v2`) across all three herbivore grazing response types:
 
 - General dichotomy between the bare-soil steady state $\mathcal{B} = (a, 0)$ and homogeneously
   vegetated steady states $\mathcal{V} = (a / (1 + n_*^2), n_*)$ with $n_* > 0$.

@@ -26,7 +26,7 @@ quadratic diffeomorphism `G(s) = s + (β / 2) s²` and spatial affine shift `θ(
 such that the transformed Hamiltonian `g(x, s, p) = f(x, θ(x) + G(s), Xθ(x) + G'(s) p)` satisfies
 `(f1)`, `(f2)`, `A_g[φ̄](0) > 0`, and `∂_s g(0, φ̄(0), Xφ̄(0)) > 0`, while `ū = G⁻¹(u - θ)` remains
 an absolute minimizer for `g` near `0`. Combining this with `lemma_crandall` and `competitorNbd`
-yields the key subsolution comparison inequality `\eqref{disug2}`:
+yields the key subsolution comparison inequality Eq. (3.11):
 `g(x, ū(x), Xū(x)) ≤ g(x, ū(x), XΨ_ε(x))` almost everywhere on `N_ε`.
 
 ## Main declarations
@@ -34,13 +34,13 @@ yields the key subsolution comparison inequality `\eqref{disug2}`:
 - **Weak horizontal chain rule**: `hasWeakXGradOn_comp_contDiffOn`.
 - **Quadratic diffeomorphism `G` and spatial shift `q`**: `step4Poly`, `step4PolyDeriv`,
   `step4Inv`, `step4ShiftVec`, `step4ShiftFun`, `step4Hamiltonian`.
-- **Step 4 reduction and `\eqref{disug2}`**: `exists_step4_monotone_hamiltonian`,
+- **Step 4 reduction and Eq. (3.11)**: `exists_step4_monotone_hamiltonian`,
   `exists_step4_competitor_ineq`.
 
 ## Source correspondence
 
 - Section 3, Step 4 (lines 802–862): change of variables `g`, `ū`, `φ̄`, positivity of `D_s g` at
-  `(0, φ̄(0), Xφ̄(0))`, and inequality `\eqref{disug2}` on `N_ε`.
+  `(0, φ̄(0), Xφ̄(0))`, and inequality Eq. (3.11) on `N_ε`.
 
 ## Formalization notes
 
@@ -50,7 +50,7 @@ yields the key subsolution comparison inequality `\eqref{disug2}`:
   a neighborhood of `0` even when `X` varies spatially.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff ENNReal InnerProductSpace Matrix NNReal Topology
 open MeasureTheory Metric Set Filter
@@ -64,7 +64,7 @@ section Step4Defs
 variable {m n : ℕ}
 
 /-- Quadratic diffeomorphism `G(s) = s + (β / 2) * s²` used in Step 4 (`main.tex` line 842). -/
-noncomputable def step4Poly (β s : ℝ) : ℝ := s + (β / 2) * s ^ 2
+@[expose] noncomputable def step4Poly (β s : ℝ) : ℝ := s + (β / 2) * s ^ 2
 
 lemma step4Poly_def (β s : ℝ) : step4Poly β s = s + (β / 2) * s ^ 2 := rfl
 
@@ -72,7 +72,7 @@ lemma step4Poly_def (β s : ℝ) : step4Poly β s = s + (β / 2) * s ^ 2 := rfl
 lemma step4Poly_apply (β s : ℝ) : step4Poly β s = s + (β / 2) * s ^ 2 := rfl
 
 /-- Derivative `G'(s) = 1 + β * s` of `step4Poly β`. -/
-noncomputable def step4PolyDeriv (β s : ℝ) : ℝ := 1 + β * s
+@[expose] noncomputable def step4PolyDeriv (β s : ℝ) : ℝ := 1 + β * s
 
 lemma step4PolyDeriv_def (β s : ℝ) : step4PolyDeriv β s = 1 + β * s := rfl
 
@@ -80,7 +80,7 @@ lemma step4PolyDeriv_def (β s : ℝ) : step4PolyDeriv β s = 1 + β * s := rfl
 lemma step4PolyDeriv_apply (β s : ℝ) : step4PolyDeriv β s = 1 + β * s := rfl
 
 /-- Local inverse `G⁻¹(y) = (-1 + √(1 + 2 β y)) / β` on `{y | 0 < 1 + 2 β y}` for `β > 0`. -/
-noncomputable def step4Inv (β y : ℝ) : ℝ := (-1 + Real.sqrt (1 + 2 * β * y)) / β
+@[expose] noncomputable def step4Inv (β y : ℝ) : ℝ := (-1 + Real.sqrt (1 + 2 * β * y)) / β
 
 lemma step4Inv_def (β y : ℝ) : step4Inv β y = (-1 + Real.sqrt (1 + 2 * β * y)) / β := rfl
 
@@ -530,7 +530,7 @@ private lemma supremalFunctional_eq_of_ae_eq
         (supremalFunctional_eq_of_unique_ae hgv
           (fun g' hg' ↦ hasWeakXGradOn_unique_ae hV hg' hgv)).symm
 
-/-! ### 3. Step 4 Main Reduction and Subsolution Competitor Inequality `\eqref{disug2}` -/
+/-! ### 3. Step 4 Main Reduction and Subsolution Competitor Inequality Eq. (3.11) -/
 
 /-- **Step 4 reduction (`main.tex` lines 802–858)**: reduces a viscosity subsolution test at `0 ∈ U`
 to a transformed Hamiltonian `g`, absolute minimizer `ū`, and `C²` test function `φ̄` satisfying
@@ -933,7 +933,7 @@ theorem exists_step4_monotone_hamiltonian
   exact ⟨r₀, r₁, η₁, g, uBar, φBar, hr₀, hcl_U, hr₁, min_le_left _ _, hη₁,
     hg_f1, hg_f2, huBar_min, hφBar_cd, huBar0, hφBar0, htouchBar, hA_bar, hmono_s⟩
 
-/-- **Step 4 competitor comparison inequality (`\eqref{disug2}`, `main.tex` line 860)**:
+/-- **Step 4 competitor comparison inequality (Eq. (3.11), `main.tex` line 860)**:
 combining `exists_step4_monotone_hamiltonian` with `lemma_crandall` and `competitorNbd` yields
 `ε₃ > 0` such that `g(x, ū(x), ḡ(x)) ≤ g(x, ū(x), XΨ_ε(x))` a.e. on `N_ε` for all
 `ε ∈ (0, ε₃]` and any weak `X`-gradient `ḡ` of `ū`. -/

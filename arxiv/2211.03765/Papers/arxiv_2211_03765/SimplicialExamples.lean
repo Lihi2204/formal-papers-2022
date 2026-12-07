@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2211_03765.AnalyticExpHilbertSeries
 
 This module formalizes the paper-specific simplicial complex examples, closed-form coarse and fine
 exponential Hilbert series, and Dehn–Sommerville witnesses from Sections 4–5 of Wayne A. Johnson's
-*Exponential Hilbert series and hierarchical log-linear models* (`arXiv:2211.03765v1`), building
+*Exponential Hilbert series and hierarchical log-linear models* (`arXiv:2211.03765v2`), building
 on the general `⊥`, `⊤`, and `simplexBoundaryUniv` theory in
 `PaperLib.RingTheory.StanleyReisner.EVector`:
 
@@ -76,20 +76,20 @@ on the general `⊥`, `⊤`, and `simplexBoundaryUniv` theory in
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 4 (cyclic model $[12][23]\dots[(m-1)m][m1]$):
+- `arXiv:2211.03765v2`, Section 4 (cyclic model $[12][23]\dots[(m-1)m][m1]$):
   `cyclicEdge`–`isDehnSommerville_cyclicComplex`.
-- `arXiv:2211.03765v1`, Section 4 (three-edge path $[12][14][23]$, Eq. `(4.3)`):
+- `arXiv:2211.03765v2`, Section 4 (three-edge path $[12][14][23]$, Eq. `(4.3)`):
   `threeEdgePathComplex`–`not_isDehnSommerville_threeEdgePathComplex`.
-- `arXiv:2211.03765v1`, Section 4 (tetrahedron boundary):
+- `arXiv:2211.03765v2`, Section 4 (tetrahedron boundary):
   `faceCount_tetrahedronBoundary_zero`–`isDehnSommerville_tetrahedronBoundary`.
-- `arXiv:2211.03765v1`, Section 5, Example 1 (Main Effect Model, Eqs. `(5.1)`–`(5.2)`):
+- `arXiv:2211.03765v2`, Section 5, Example 1 (Main Effect Model, Eqs. `(5.1)`–`(5.2)`):
   `coarseExpHilbertSeries_bot`, `evalCoarseExpHilbertSeries_bot`, `fineExpHilbertSeries_bot`,
   `evalFineExpHilbertSeries_bot`, `isDehnSommerville_bot_fin_two`,
   `not_isDehnSommerville_bot_fin_of_ne_two`.
-- `arXiv:2211.03765v1`, Section 5, Example 2 (Saturated Model):
+- `arXiv:2211.03765v2`, Section 5, Example 2 (Saturated Model):
   `coarseExpHilbertSeries_top`, `fineExpHilbertSeries_top`, `evalCoarseExpHilbertSeries_top`,
   `evalFineExpHilbertSeries_top`.
-- `arXiv:2211.03765v1`, Section 5, final example (boundary of the saturated model):
+- `arXiv:2211.03765v2`, Section 5, final example (boundary of the saturated model):
   `eCoeff_simplexBoundaryUniv_fin_three_zero`, `erratum_eCoeff_simplexBoundaryUniv_fin_three`,
   `cyclicComplex_three_eq_simplexBoundaryUniv`.
 

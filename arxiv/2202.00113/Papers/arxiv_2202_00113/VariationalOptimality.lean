@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrew Corbett, Dmitry Kangin, "Imbedding
-   Deep Neural Networks", arXiv:2202.00113 (v1), https://arxiv.org/abs/2202.00113. Original
+   Deep Neural Networks", arXiv:2202.00113 (v2), https://arxiv.org/abs/2202.00113. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalizes the simplified first-variation functional, differentiation of the simplified first
 variation along invariant-imbedding characteristics, the sign-repaired auxiliary variational
 identity (`Appendix E.6`), and recovery of the backward adjoint integral equation via coordinate
-basis variations (`Appendix E.7`) for `arXiv:2202.00113v1` (*Imbedding Deep Neural Networks*,
+basis variations (`Appendix E.7`) for `arXiv:2202.00113v2` (*Imbedding Deep Neural Networks*,
 Andrew Corbett and Dmitry Kangin) in Lean with standard Lean axioms.
 
 ## Source correspondence
@@ -53,7 +53,7 @@ Corresponds to `inimnet-camera-ready.tex`:
 
 ## Formalization Notes
 
-- Appendix E.6 ( of `arXiv:2202.00113v1`) prints `+` before
+- Appendix E.6 ( of `arXiv:2202.00113v2`) prints `+` before
   `\int_p^q \langle \lambda(t; p, x), \nabla_p \dot{\eta} + \nabla_x \dot{\eta} \cdot \Phi \rangle`
   when differentiating  along
   `\partial_p + \nabla_x(\cdot)\Phi`. Because `\dot{\eta}` enters

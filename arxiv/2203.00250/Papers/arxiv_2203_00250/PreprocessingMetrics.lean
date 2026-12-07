@@ -59,7 +59,7 @@ tomography"*, `arXiv:2203.00250v1`, under standard Lean axioms:
 
 ## Source correspondence
 
-- Section IV-A, pre-processed voltage display (lines 297–300) and `\label{modify_result}`
+- Section IV-A, pre-processed voltage display (lines 297–300) and Eq. (12)
   (lines 306–309): `Papers.«arxiv-2203.00250».boundarySubmatrix`,
   `Papers.«arxiv-2203.00250».preprocessedVoltage`,
   `Papers.«arxiv-2203.00250».preprocessedVoltage_variational_unique`,
@@ -67,7 +67,7 @@ tomography"*, `arXiv:2203.00250v1`, under standard Lean axioms:
   `Papers.«arxiv-2203.00250».tendsto_preprocessedVoltage_nhdsWithin_zero`,
   `Papers.«arxiv-2203.00250».interiorBlock`,
   `Papers.«arxiv-2203.00250».vecL2NormSq_eq_interiorBlock_add_sub`.
-- Section V-A, `\label{RE}`, `\label{psnr}`, and TV-reference indicators (lines 338–351):
+- Section V-A, `RE(n)`, `PSNR(n)`, and TV-reference indicators (lines 338–351):
   `Papers.«arxiv-2203.00250».relativeError`, `Papers.«arxiv-2203.00250».meanSquareError`,
   `Papers.«arxiv-2203.00250».peakSq`, `Papers.«arxiv-2203.00250».psnr`,
   `Papers.«arxiv-2203.00250».psnr_lt_psnr_of_meanSquareError_lt`,
@@ -76,8 +76,8 @@ tomography"*, `arXiv:2203.00250v1`, under standard Lean axioms:
 
 ## Formalization notes
 
-- **Section V-A (line 347, `arXiv:2203.00250v1`)**: Following `\label{psnr}`, the inline formula
-  for the mean square error prints exponent `1/2` rather than `2`, reading
+- **Section V-A (line 347, `arXiv:2203.00250v1`)**: Following the `PSNR(n)` display, the inline
+  formula for the mean square error prints exponent `1/2` rather than `2`, reading
   `MSE(n) = (1 / N^2) ∑_{i=1}^{N^2} [σ_n(i) - σ^*(i)]^{1/2}`. On `Fin 256 × Fin 256` with positive
   conductivities `σ_n ≡ 1.0` and `σ^* ≡ 1.1` S/m from Section V-B, every difference
   `σ_n(i) - σ^*(i) = -0.1` is negative
@@ -125,7 +125,7 @@ end BoundarySubmatrix
 
 /-- For `0 < lamB`, the boundary damped Gram matrix `Sbdyᵀ * Sbdy + lamB • 1` is symmetric positive
 definite. -/
-theorem posDef_transpose_mul_self_add_smul_one {m κ : Type*} [Fintype m] [Finite κ]
+theorem posDef_transpose_mul_self_add_smul_one {m κ : Type*} [Fintype m]
     [DecidableEq κ] (Sbdy : Matrix m κ ℝ) {lamB : ℝ} (hlam : 0 < lamB) :
     (Sbdyᵀ * Sbdy + lamB • (1 : Matrix κ κ ℝ)).PosDef := by
   have hpsd : (Sbdyᵀ * Sbdy).PosSemidef := by

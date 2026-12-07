@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.Order.Field
 # Local Decoding Error Probability Lower Bound and Necessity of Confusability
 
 Formalization of Sections II.B.1, II.C, III, and IV of *Random Access in Distributed Source Coding*
-(`arXiv:2204.07518v1`):
+(`arXiv:2204.07518v2`):
 - **Lemma 1** (, Section IV.A, lines 265–272): reverse
   hypercontractivity for i.i.d. product distributions with full support in both `Set`
   (`lemma_reverse_hypercontractivity`) and `Finset` (`lemma_reverse_hypercontractivity_finset`)

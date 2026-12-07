@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 
 Operator-theoretic preparation for asymptotic stability of the Douglas contraction $\Sigma^*$,
 following Sections 3.1 and 3.2 of Zhehui Liang and Sergei Treil, *A dynamical system approach to
-the inverse spectral problem for Hankel operators: a model case* (`arXiv:2203.10650v1`), proved
+the inverse spectral problem for Hankel operators: a model case* (`arXiv:2203.10650v6`), proved
 under standard Lean axioms.
 
 ## Main declarations

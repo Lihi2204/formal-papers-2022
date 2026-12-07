@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 Formalization of Section 5 (, `main.tex` L1116--1247) and the main result
 of Section 1 (, `main.tex` L257--269) of Dolbeault, Krieg, and Ullrich
-(`arXiv:2204.12621v1`), proven under standard Lean axioms.
+(`arXiv:2204.12621v2`), proven under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ of Section 1 (, `main.tex` L257--269) of Dolbeault, Krieg, and Ullrich
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2204.12621v1`):
+From `main.tex` (`arXiv:2204.12621v2`):
 * Section 5 (L1116--1220): weighted least squares estimator $A_n(f) = \sum_{k<m} (G^+ N f)_k
   b_k$, reproduction on $V_m$, Moore--Penrose norm bound $\|G^+\|_{2\to 2}^2 \le (50 m)^{-1}$,
   tail information bound $\|N(f - P_m f)\|_2^2 \le 21600\, m\, \gamma_m^2 \|Q_m f\|_H^2$, and

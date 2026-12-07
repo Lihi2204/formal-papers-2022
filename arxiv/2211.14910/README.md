@@ -1,5 +1,7 @@
 # Formalization of Burrell–Cocke–McCulloch (`arXiv:2211.14910v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On groups with few subgroups not in the Chermak--Delgado lattice* by
 David Burrell, William Cocke, and Ryan McCulloch (`arXiv:2211.14910v1`).
 

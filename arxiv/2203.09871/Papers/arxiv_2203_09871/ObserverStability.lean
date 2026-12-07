@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,21 +11,23 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2203_09871.FeedbackStateDerived
 public import Papers.arxiv_2203_09871.ObserverGenerator
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.Analysis.Semigroups.CauchyProblem.Uniqueness
 
 /-!
 # Closed-Loop Exponential Stability for the Observer-Based Controller
 
 Nominal closed-loop exponential stability (`generalObserverClosedLoop_isExponentiallyStable`,
-Part (a) of Theorem 3.2 in Paunonen and Humaloja 2022, `arXiv:2203.09871v1`) for
+Part (a) of Theorem 3.2 in Paunonen and Humaloja 2022, `arXiv:2203.09871v2`) for
 `generalObserverController` under `FeedbackStabilizable`, the Sylvester frequency-domain regulator
 identity, and exponential stability of $G_1 + B_1 K_1$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -520,8 +522,8 @@ theorem generalObserverClosedLoop_isExponentiallyStable
           have hsub : (⟨err_x s, hd_dom⟩ : plant.obsLambda.domain) =
               ⟨x s, hx_s⟩ - ⟨xhat s, hxh_s⟩ := Subtype.ext rfl
           rw [hsub, plant.obsLambda.map_sub, hy_s, hyh_s]
-          dsimp only [u, ctrl, generalObserverController_outputOp, generalObserverOutputOp_apply,
-            xhat, z1]
+          dsimp only [u, ctrl, xhat, z1]
+          simp only [generalObserverController_outputOp, generalObserverOutputOp_apply]
           abel)
         (fun s phi hs ↦ by
           have hw1 := hx_weak s phi hs
@@ -550,8 +552,8 @@ theorem generalObserverClosedLoop_isExponentiallyStable
                 (((hyhat_l2.sub (hy_l2.sub MemL2Loc.zero)).comp_clm stab.L).integrableOn hs) _)
           rw [← integral_sub hi1 hi2]
           refine setIntegral_congr_fun measurableSet_Ioc fun r _ ↦ ?_
-          dsimp only [Pi.sub_apply, Pi.zero_apply, err_x, xhat, u, ctrl,
-            generalObserverController_outputOp, generalObserverOutputOp_apply]
+          dsimp only [Pi.sub_apply, Pi.zero_apply, err_x, xhat, u, ctrl]
+          simp only [generalObserverController_outputOp, generalObserverOutputOp_apply]
           rw [sub_zero, show y r - yhat r = -(yhat r - y r) by abel, map_neg, inner_neg_left,
             inner_sub_left]
           ring) ht
@@ -573,8 +575,8 @@ theorem generalObserverClosedLoop_isExponentiallyStable
     let z1_tilde : ℝ → Z0 := fun s ↦ z1 s + HK (x s)
     let u_tilde : ℝ → U := fun s ↦ K1 (z1_tilde s) - K2 (err_x s)
     have hu_split : ∀ s : ℝ, u s = stab.K0 (x s) + u_tilde s := fun s ↦ by
-      dsimp only [u, u_tilde, z1_tilde, err_x, z1, xhat, K2, ctrl,
-        generalObserverController_outputOp, generalObserverOutputOp_apply]
+      dsimp only [u, u_tilde, z1_tilde, err_x, z1, xhat, K2, ctrl]
+      simp only [generalObserverController_outputOp, generalObserverOutputOp_apply]
       simp only [add_apply, ContinuousLinearMap.comp_apply, map_add, map_sub]; abel
     have hz1t_cont : ContinuousOn z1_tilde (Ici 0) :=
       ((WithLp.fstL 2 ℂ Z0 X).continuous.comp_continuousOn hz_cont).add
@@ -691,16 +693,8 @@ theorem generalObserverClosedLoop_isExponentiallyStable
           exact (congrArg (fun v ↦ v + plant.feedthrough (∫ s in Ioc 0 t, u s))
             (congrArg plant.obsLambda (Subtype.ext hcongr_X.symm))).trans hobs_Y
         have hPKI_q : stab.transferFunPKI lam (lam • X_int - (x t - p.1)) =
-            plant.obsLambda ⟨q_lam, hq_domC⟩ + plant.feedthrough (stab.K0 q_lam) := by
-          have hspec := stab.transferFunPKI_spec hlam (lam • X_int - (x t - p.1))
-          have hsub_q : (⟨LinearPMap.resolvent
-                (stab.stateFeedbackSemigroup.complexGenerator stab.stateFeedback_isComplexLinear)
-                lam (lam • X_int - (x t - p.1)),
-              stab.stateFeedback_domain_le_obsLambda
-                (LinearPMap.resolvent_mem_domain hlam _)⟩ : plant.obsLambda.domain) =
-              ⟨q_lam, hq_domC⟩ := Subtype.ext rfl
-          rw [hsub_q] at hspec
-          exact hspec
+            plant.obsLambda ⟨q_lam, hq_domC⟩ + plant.feedthrough (stab.K0 q_lam) :=
+          stab.transferFunPKI_spec hlam (lam • X_int - (x t - p.1))
         rw [map_sub, map_smul] at hPKI_q
         have hsub_C : plant.obsLambda ⟨X_int - q_lam, hX_sub_dom⟩ =
             plant.obsLambda ⟨X_int, hX_dom⟩ - plant.obsLambda ⟨q_lam, hq_domC⟩ :=

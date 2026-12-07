@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 Block-matrix partition infrastructure, iterative singular-value staircase assembly, continuous-time
 `(J, R)` staircase form, compiled-source discrepancy counterexample, and exact
 hypocoercivity index characterization from Appendix A of
-`arXiv:2204.13033v2` (`AAM-2022-HCIndex_rev.tex`), proved under standard Lean axioms.
+`arXiv:2204.13033v3` (`AAM-2022-HCIndex_rev.tex`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,14 +44,14 @@ hypocoercivity index characterization from Appendix A of
 
 ## Source correspondence
 
-- `arXiv:2204.13033v2`, `\eqref{matrices:staircase:J-R}`,
+- `arXiv:2204.13033v3`, `\eqref{matrices:staircase:J-R}`,
   L2335: `staircaseBlock`, `IsJRStaircaseForm`, `counterexample_lem_sf_singular_invariant`,
   `lem_staircase_jr`, `isHypocoercive_and_index_of_isJRStaircaseForm`,
   `isHypocoercive_iff_of_isJRStaircaseForm`, `hypocoercivityIndex_eq_of_isJRStaircaseForm`.
 
 ## Formalization Notes
 
-- `\label{lem:SF}` (`arXiv:2204.13033v2`): when `R` is singular and nonzero with `J`-invariant
+- `\label{lem:SF}` (`arXiv:2204.13033v3`): when `R` is singular and nonzero with `J`-invariant
   `ker R`, the staircase form terminates at `s = 2` with `n₂ > 0` rather than `s ≥ 3`
   (`counterexample_lem_sf_singular_invariant`, `lem_staircase_jr`).
 -/

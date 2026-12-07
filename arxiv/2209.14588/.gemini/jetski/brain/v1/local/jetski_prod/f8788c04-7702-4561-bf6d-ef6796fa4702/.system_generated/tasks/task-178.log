@@ -1,7 +1,0 @@
-Build completed successfully (5444 jobs).
-duplicate-declarations: checked 8 local modules and 5129 dependency modules; no duplicate declarations.
-axioms: audited 688 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.SimpleGraph.completeEquipartiteGraph_hasCycleFactorization_iff"]
-OK   /work/paper/formalization.yaml
-eligible for public
-{"paper_id": "formal-papers-2022/arxiv/2209.14588", "status": "fixed_ready", "resolved_issues": [], "summary": "Updated two OberwolfachPillars calls (Defs.lean:602, OddCycles.lean:274) to PaperLib.SimpleGraph for PaperLib@9207e598ef4a, verified full build under -DwarningAsError=true and lake exe axioms --root Papers (688 declarations, 1 valid PaperLib megatheorem), stamped canonical status.axioms + arxiv_version in formalization.yaml, added ## Axioms and fixed minor hygiene in README.md, and cleared google-status.yaml for public release."}

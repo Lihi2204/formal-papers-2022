@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adriana Aragon, Julian Fernandez Bonder,
    Diana Rubio, "Effective numerical computation of $p(x)-$Laplace equations in 2D",
-   arXiv:2204.08054v1, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
+   arXiv:2204.08054v2, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Sobolev.W1p.IntegrationByParts
 
 This module formalizes Section 4.1 (lines 267–302) of Adriana Aragón, Julián Fernández Bonder, and
 Diana Rubio, *Effective numerical computation of $p(x)$-Laplace equations in 2D*
-(`arXiv:2204.08054v1`, dated `2022-04-17`), under standard Lean axioms:
+(`arXiv:2204.08054v2`, dated `2022-04-17`), under standard Lean axioms:
 
 - **Primal minimization problem**: functionals `primalF`, `primalG`, and `primalObj`, global
   minimizer predicate `IsPrimalMin`, and Euler–Lagrange equivalence `isPrimalMin_iff_weakEq`.
@@ -65,7 +65,7 @@ Diana Rubio, *Effective numerical computation of $p(x)$-Laplace equations in 2D*
 
 ## Formalization Notes
 
-* Section 4, Theorem 4.2 (lines 299–301 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v1`):
+* Section 4, Theorem 4.2 (lines 299–301 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v2`):
   the theorem claims $(u^*, \nu^*, \eta^*)$ is a saddle point of $\mathcal{L}_r$ iff $u^*$ solves
   (P) and $\nabla u^* = \nu^*$. The backward direction fails unless $\eta^* =
   |\nabla u^*|^{p(x)-2}\nabla u^*$ a.e. on $\Omega$ (equivalently, existence of such $\eta^*$

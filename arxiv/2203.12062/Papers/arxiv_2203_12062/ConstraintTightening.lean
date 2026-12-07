@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anushri Dixit, Mohamadreza Ahmadi, and Joel W. Burdick, "Distributionally Robust Model Predictive
-Control with Total Variation Distance", arXiv:2203.12062 (v1), https://arxiv.org/abs/2203.12062.
+Control with Total Variation Distance", arXiv:2203.12062 (v3), https://arxiv.org/abs/2203.12062.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -11,12 +11,12 @@ See README.md. -/
 public import Papers.arxiv_2203_12062.RiskReformulation
 
 /-!
-# CVaR Chance-Constraint Tightening (`arXiv:2203.12062v1`)
+# CVaR Chance-Constraint Tightening (`arXiv:2203.12062v3`)
 
 Formalization of Section 4 (`MPC reformulation`: Lemma  and Remark 2
 ) and Appendix B of Anushri Dixit,
 Mohamadreza Ahmadi, and Joel W. Burdick, *Distributionally Robust Model Predictive Control with
-Total Variation Distance* (`arXiv:2203.12062v1`, `main.tex`).
+Total Variation Distance* (`arXiv:2203.12062v3`, `main.tex`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Total Variation Distance* (`arXiv:2203.12062v1`, `main.tex`).
 
 ## Formalization Notes
 
-- Statement discrepancy in  (`arXiv:2203.12062v1`, Section 4 &
+- Statement discrepancy in  (`arXiv:2203.12062v3`, Section 4 &
   Appendix B): applying scalar `cvarTailRisk` componentwise at tail level `ε - ζ_k^*` to an
   `r`-row polyhedral constraint `F_x *ᵥ x_k ≤ g_x` suffices for `r = 1`
   (`Papers.arxiv_2203_12062.lemma2_scalar_cvar_tighten`), whereas for `r > 1` the
@@ -62,7 +62,7 @@ Total Variation Distance* (`arXiv:2203.12062v1`, `main.tex`).
   formulations take the worst-row maximum
   (`Papers.arxiv_2203_12062.lemma2_worst_row_cvar_tighten`) or a Bonferroni tail level
   `(ε - ζ_k^*) / r` (`Papers.arxiv_2203_12062.lemma2_bonferroni_cvar_tighten`).
-- Statement discrepancy in  (`arXiv:2203.12062v1`, Section 4, Remark 2):
+- Statement discrepancy in  (`arXiv:2203.12062v3`, Section 4, Remark 2):
   the single-step norm bound
   `rowL1Norm ((F_x * D) 0) * cvarTailRisk p (ε - ζ_1^*) (vecLinfNorm ∘ δ)` holds at horizon
   `k = 1` (`Papers.arxiv_2203_12062.remark2_one_step_scalar_tighten`), while at general horizon

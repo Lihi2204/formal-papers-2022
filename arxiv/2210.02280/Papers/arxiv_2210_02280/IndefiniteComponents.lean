@@ -20,7 +20,7 @@ import TauCeti.NumberTheory.ModularForms.DedekindEta.Basic
 # Components $\widetilde{\psi}^{(i)}$, $\Xi^{(i)}$, and $\Upsilon^{(i)}$ (Section 8)
 
 This module formalizes Section 8 of Minoru Wakimoto, *Mock theta functions and indefinite modular
-forms II* (`arXiv:2210.02280v1`):
+forms II* (`arXiv:2210.02280v2`):
 
 - **Dedekind $\eta$ and $\theta_{0,\frac12}$ modular identities**: `eta_S_transform`,
   `eta_S_transform_cube`, `eta_add_one_tau_cube`, `thetaPlus_zero_half_S_transform`, and
@@ -30,7 +30,7 @@ forms II* (`arXiv:2210.02280v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 8,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 8,
 lines 3983--4394.
 
 ## Formalization Notes

@@ -17,7 +17,7 @@ import all Papers.arxiv_2202_06906.ExelPardoAlgebra
 # Section 6: Ideal Structure of $\mathrm{EP}_R(G, \Lambda)$
 
 This module formalizes the main results of Section 6 (`main.tex:558-668`) of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * Definition 6.1 (`IsDiagonalInvariant`, `IsBasicIdeal`, `main.tex:565-567`): diagonal-invariant
   and basic ideals of $\mathrm{EP}_R(G, \Lambda)$.

@@ -18,11 +18,11 @@ public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.ConditionalExpectation
 
 /-!
-# Positive Semidefiniteness and Strong Consistency of Empirical Matrices (`arXiv:2203.10405v1`)
+# Positive Semidefiniteness and Strong Consistency of Empirical Matrices (`arXiv:2203.10405v2`)
 
 This module formalizes the positive-semidefiniteness and strong-law consistency foundations for
 Section 2 (`testing.tex:111-268`) of Andrey Sarantsev, *"IID Time Series Testing"*
-(`arXiv:2203.10405v1`):
+(`arXiv:2203.10405v2`):
 
 1. **Positive Semidefiniteness of Theoretical and Limiting Matrices**:
    * `posSemidef_theoreticalCovMatrix`, `posSemidef_kronecker`, `posSemidef_limitingCovMatrix`,

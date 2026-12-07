@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to
-relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v1),
+relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v2),
 https://arxiv.org/abs/2203.08747. Original paper copyright (c) 2022 Yuanyang Hu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Implicit Function Differentiation, Euler–Lagrange Stationarity, and Main Theorem
 
-This module completes the proof of Theorem 1.1 of Hu (`arXiv:2203.08747v1`):
+This module completes the proof of Theorem 1.1 of Hu (`arXiv:2203.08747v2`):
 1. Strict row-diagonal dominance of the constraint Jacobian at every interior profile
    $\mathbf{w}_0 \in \mathscr{A}^\circ$ and differentiability of the Lagrange multiplier map
    $s \mapsto \mathbf{c}(\mathbf{w}_0 + s\boldsymbol{\varphi})$ at $s = 0$ via the Inverse

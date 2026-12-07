@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ $\psi_2(\|A^{1/2} u_k\|^2)$, exact perturbation linearization of the nonlinear t
 scheme, *a priori* stability bounds under a step-size smallness guard, and an
 infinite-dimensional $\ell^2(\mathbb{N}, \mathbb{R})$ counterexample showing that the
 perturbation estimate fails without step-size smallness for Rogava, Tsiklauri, and Vashakidze
-(`arXiv:2201.12345v1`,
+(`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`).
 All declarations are verified under standard Lean axioms.
 
@@ -67,7 +67,7 @@ All declarations are verified under standard Lean axioms.
 
 ## Formalization Notes
 
-* **Erratum 3b (`theorem5.1` line 557 vs. line 745):** The theorem statement omits any step-size
+* **Note 3b (`theorem5.1` line 557 vs. line 745):** The theorem statement omits any step-size
   smallness requirement on $\tau$, whereas its proof requires $1 - \tau \|N\| > 0$,
   $1 - \tau (a_2 / a_1) > 0$, and $\tau \le q / c$ ($0 < q < 1$).
   `not_perturbation_bound_without_small_step` constructs on $H = \ell^2(\mathbb{N}, \mathbb{R})$
@@ -77,7 +77,7 @@ All declarations are verified under standard Lean axioms.
   $u_0 = \overline{u}_0 = 0$ and $u_1 = \overline{u}_1 = 0$ for which the right-hand side of the
   perturbation estimate vanishes identically for every $c \in \mathbb{R}$, while
   $\|B^{1/2}(u_2 - \overline{u}_2)\| + \|\Delta(u_1 - \overline{u}_1)/\tau\| = 2 > 0$.
-* **Erratum 5 (`zk1` lines 641 & 648):** Line 641 displays $a_1 B((z_{k+1} + z_{k-1})/2)$
+* **Note 5 (`zk1` lines 641 & 648):** Line 641 displays $a_1 B((z_{k+1} + z_{k-1})/2)$
   instead of the centered damping difference
   $a_1 B((z_{k+1} - z_{k-1})/(2\tau)) = a_1 B(\delta z_k)$, and line 648 writes
   $g_{3,k} = a_{3,k} A(u_{k+1} + u_{k-1}) - \overline{a}_{3,k} A(\overline{u}_{k+1} +

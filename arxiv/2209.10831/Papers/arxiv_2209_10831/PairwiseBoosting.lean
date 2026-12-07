@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryotaro Mitsuboshi, Kohei Hatano, Eiji
-   Takimoto, "Boosting as Frank-Wolfe", arXiv:2209.10831 (v1), https://arxiv.org/abs/2209.10831.
+   Takimoto, "Boosting as Frank-Wolfe", arXiv:2209.10831 (v2), https://arxiv.org/abs/2209.10831.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.Compact
 # Pairwise Frank-Wolfe Boosting, Convergence Rate, and Non-Vacuity Witnesses
 
 This module formalizes Section 4.3 (`contribution.tex:471-551`) of Mitsuboshi, Hatano, and
-Takimoto, *Boosting as Frank-Wolfe* (`arXiv:2209.10831v1`), together with unconditional
+Takimoto, *Boosting as Frank-Wolfe* (`arXiv:2209.10831v2`), together with unconditional
 non-degenerate joint-hypothesis witnesses for the main results across the package.
 
 ## Main declarations

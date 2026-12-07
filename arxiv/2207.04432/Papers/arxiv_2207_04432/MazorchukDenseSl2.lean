@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Proof of Lemma 2.10 (Mazorchuk Theorem 3.4.1)
 
-This module proves **Lemma 2.10** (`\label{lem3}`, paraphrasing Theorem 3.4.1 of Mazorchuk's
+This module proves **Lemma 2.10** (`main.tex:224–232`, paraphrasing Theorem 3.4.1 of Mazorchuk's
 *Lectures on $\mathfrak{sl}_2(\mathbb{C})$-modules*) unconditionally under standard Lean axioms:
 any simple weight $\mathfrak{sl}_{2}$-module $V$ over $\mathbb{C}$ that is neither highest
 weight nor lowest weight is infinite-dimensional and admits parameters $\mu, \tau \in \mathbb{C}$
@@ -544,7 +544,7 @@ private lemma exists_casimir_eigenvalue (h : IsSimpleSl2WeightModule V) {μ : �
       rwa [Cardinal.lift_aleph0] at hlt'
     exact not_lt_of_ge hle_aleph0 halt
 
-/-- **Lemma 2.10** (`\label{lem3}`, Mazorchuk Theorem 3.4.1): Any simple weight
+/-- **Lemma 2.10** (`main.tex:224–232`, Mazorchuk Theorem 3.4.1): Any simple weight
 $\mathfrak{sl}_{2}$-module $V$ over $\mathbb{C}$ that is neither highest weight nor lowest
 weight is infinite-dimensional and admits parameters $\mu, \tau \in \mathbb{C}$ and a
 $\mathbb{C}$-basis $\{v_{\mu+2k} \mid k \in \mathbb{Z}\}$ satisfying the explicit

@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Theorem `\label{div2char}` (lines 339–423) and the Section 3 Corollary
 (line 425) of Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of
-order $2$* (`arXiv:2210.12405v1`), building on `Papers.arxiv_2210_12405.CoverDiversity`.
+order $2$* (`arXiv:2210.12405v3`), building on `Papers.arxiv_2210_12405.CoverDiversity`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ order $2$* (`arXiv:2210.12405v1`), building on `Papers.arxiv_2210_12405.CoverDiv
 ## Source correspondence
 
 Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of order $2$*,
-`arXiv:2210.12405v1`, Section 3 (`\label{diversec}`, lines 339–426):
+`arXiv:2210.12405v3`, Section 3 (`\label{diversec}`, lines 339–426):
 - Theorem `\label{div2char}` (lines 339–423): `twoBlockWeights`, `twoWeightCover`,
   `IsDivTwoArith`, `div2char_rat`, `div2char_real`, `deficiency_twoWeightCover_eq_inv_q`,
   `counterexample_div2char_unreduced`.
@@ -53,7 +53,7 @@ Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of
 
 ## Formalization Notes
 
-In `arXiv:2210.12405v1`, Theorem `\label{div2char}` (line 343) writes $x = p / q$ and $y = s / q$
+In `arXiv:2210.12405v3`, Theorem `\label{div2char}` (line 343) writes $x = p / q$ and $y = s / q$
 without stating in the theorem statement that $q$ is the least common denominator of $x$ and $y$
 (introduced on line 394 of the proof: "Let $q \in \mathbb{N}$ be the minimal number such that
 $x = p / q$, $y = s / q$"); for an unreduced common-denominator triple such as

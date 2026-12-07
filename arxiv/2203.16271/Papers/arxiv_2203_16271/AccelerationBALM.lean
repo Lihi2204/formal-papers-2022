@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang,
-   "Alternating direction method of multipliers for convex programming: a lift-and-permute scheme",
-   arXiv:2203.16271, https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang, "Alternating
+   direction method of multipliers for convex programming: a lift-and-permute scheme",
+   arXiv:2203.16271 (v1), https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2203_16271.Core
@@ -18,28 +18,28 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 import TauCeti.Analysis.Convex.FenchelMoreau
 
 /-!
-# Accelerated Balanced ALM (`arXiv:2203.16271`, Section 4.1)
+# Accelerated Balanced ALM (`arXiv:2203.16271v1`, Section 4.1)
 
 Formalization of Section 4.1 of Shiru Li, Yong Xia, and Tao Zhang, *Alternating direction method
 of multipliers for convex programming: a lift-and-permute scheme* (`arXiv:2203.16271v1`), under
 standard Lean axioms:
 
-- **Accelerated Balanced ALM (`\label{Aa:1}`)**:
+- **Accelerated Balanced ALM (Algorithm 7)**:
   - Extrapolated primal update `aa1ExtrapX`, subproblem updates `aa1StepX`, `aa1StepLam`,
     step relation `IsAa1Step`, trajectory predicate `IsAa1Sequence`, and explicit sequence
     generator `aa1IterX` / `aa1IterLam`.
-  - One-step variational inequality `aa1_one_step_bound` (`\label{al1}`, `\eqref{4.1}`).
+  - One-step variational inequality `aa1_one_step_bound` (Lemma 3, Eq. (67)).
   - Ergodic $O(1/K)$ convergence rate `balm_ergodic_rate` and `balmIter_ergodic_rate` for
-    Balanced ALM `\eqref{BALM}` in the convex ($\mu = 0$) case.
-  - Weighted ergodic $O(1/K^2)$ convergence rate `aa1_weighted_ergodic_rate` (`\label{thma1}`)
-    and explicit $C / (K + 1)^2$ bounds `aa1_quadratic_rate_schedule` ($r^k = \mu(k+2)/3$) and
+    Balanced ALM Eq. (1) in the convex ($\mu = 0$) case.
+  - Weighted ergodic $O(1/K^2)$ convergence rate `aa1_weighted_ergodic_rate` (Theorem 8)
+    and explicit $C / (K + 1)^2$ bounds `aa1_quadratic_rate_schedule` ($r^k = \mu(k+1)/3$) and
     `aa1_quadratic_rate_schedule_shift1` ($r^k = \mu(k+1)/3$ for $k \ge 0$, $r^{-1} = \mu/3$) in
     the $\mu$-strongly convex ($\mu > 0$) case.
-  - Equivalence `aa1_equiv_accelDualProxAdmm` (`\label{re2}`) between Algorithm `\ref{Aa:1}` with
-    $\theta^k = r^k / r^{k+1}$ and the accelerated proximal ADMM for `\eqref{dual22}`.
+  - Equivalence `aa1_equiv_accelDualProxAdmm` (Remark 1) between Algorithm 7 with
+    $\theta^k = r^k / r^{k+1}$ and the accelerated proximal ADMM for Eq. (66).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -432,20 +432,21 @@ private lemma quadratic_schedule_step_ineq {μ c : ℝ} (hc : 1 ≤ c) (k : ℕ)
 
 end PrivateHelpers
 
-/-! ### Section 4.1: Accelerated Balanced ALM (`\label{Aa:1}`) -/
+/-! ### Section 4.1: Accelerated Balanced ALM (Algorithm 7) -/
 
 section AcceleratedBalm
 
 variable {n m : ℕ}
 
 /-- Primal extrapolation $\widetilde{x}^{k+1} = x^{k+1} + \theta^k (x^{k+1} - x^k)$ in
-Algorithm `\ref{Aa:1}`. -/
+Algorithm 7. -/
 def aa1ExtrapX (θₖ : ℝ) (xₖ xNext : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   xNext + θₖ • (xNext - xₖ)
 
 /-- Definitional unfolding of `aa1ExtrapX`. -/
 theorem aa1ExtrapX_def (θₖ : ℝ) (xₖ xNext : EuclideanSpace ℝ (Fin n)) :
-    aa1ExtrapX θₖ xₖ xNext = xNext + θₖ • (xNext - xₖ) := rfl
+    aa1ExtrapX θₖ xₖ xNext = xNext + θₖ • (xNext - xₖ) := by
+  rfl
 
 @[simp, grind =]
 theorem aa1ExtrapX_self (θₖ : ℝ) (x : EuclideanSpace ℝ (Fin n)) : aa1ExtrapX θₖ x x = x := by
@@ -458,7 +459,7 @@ theorem aa1ExtrapX_one (xₖ xNext : EuclideanSpace ℝ (Fin n)) :
 
 /-- Primal proximal update
 $x^{k+1} = \mathrm{prox}_{(1/r^k) f}(x^k - \frac{1}{r^k} A^\top \lambda^k)$
-of Algorithm `\ref{Aa:1}`. -/
+of Algorithm 7. -/
 def aa1StepX (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (rₖ : ℝ) (xₖ : EuclideanSpace ℝ (Fin n)) (lamₖ : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin n) :=
@@ -468,12 +469,13 @@ def aa1StepX (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin
 theorem aa1StepX_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (rₖ : ℝ) (xₖ : EuclideanSpace ℝ (Fin n)) (lamₖ : EuclideanSpace ℝ (Fin m)) :
     aa1StepX f A rₖ xₖ lamₖ =
-      VariationalAnalysis.proximalOp f (Real.toNNReal rₖ⁻¹) (xₖ - rₖ⁻¹ • Aᵀ.toEuclideanLin lamₖ) :=
+      VariationalAnalysis.proximalOp f (Real.toNNReal rₖ⁻¹)
+        (xₖ - rₖ⁻¹ • Aᵀ.toEuclideanLin lamₖ) := by
   rfl
 
 /-- Dual preconditioned update
 $\lambda^{k+1} = \lambda^k + (\frac{1}{r^{k+1}} A A^\top + \delta^k I_m)^{-1}
-(A \widetilde{x}^{k+1} - b)$ of Algorithm `\ref{Aa:1}`. -/
+(A \widetilde{x}^{k+1} - b)$ of Algorithm 7. -/
 def aa1StepLam (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (rNext δₖ : ℝ) (xTildeNext : EuclideanSpace ℝ (Fin n)) (lamₖ : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
@@ -483,11 +485,11 @@ def aa1StepLam (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
 theorem aa1StepLam_def (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (rNext δₖ : ℝ) (xTildeNext : EuclideanSpace ℝ (Fin n)) (lamₖ : EuclideanSpace ℝ (Fin m)) :
     aa1StepLam A b rNext δₖ xTildeNext lamₖ =
-      lamₖ + (balmPrecondInv A rNext⁻¹ δₖ).toEuclideanLin (A.toEuclideanLin xTildeNext - b) :=
+      lamₖ + (balmPrecondInv A rNext⁻¹ δₖ).toEuclideanLin (A.toEuclideanLin xTildeNext - b) := by
   rfl
 
 /-- First-order optimality and linear-system relation characterizing a single step
-$(x^k, \lambda^k) \mapsto (x^{k+1}, \lambda^{k+1})$ of Algorithm `\ref{Aa:1}`. -/
+$(x^k, \lambda^k) \mapsto (x^{k+1}, \lambda^{k+1})$ of Algorithm 7. -/
 def IsAa1Step (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (rₖ rNext δₖ θₖ : ℝ)
     (xₖ xNext : EuclideanSpace ℝ (Fin n)) (lamₖ lamNext : EuclideanSpace ℝ (Fin m)) : Prop :=
@@ -504,7 +506,8 @@ theorem isAa1Step_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fi
       (-(rₖ • (xNext - xₖ) + Aᵀ.toEuclideanLin lamₖ) ∈
           TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f xNext ∧
         (balmPrecond A rNext⁻¹ δₖ).toEuclideanLin (lamNext - lamₖ) =
-          A.toEuclideanLin (aa1ExtrapX θₖ xₖ xNext) - b) := rfl
+          A.toEuclideanLin (aa1ExtrapX θₖ xₖ xNext) - b) := by
+  rfl
 
 /-- Equivalence between explicit `(aa1StepX, aa1StepLam)` updates and `IsAa1Step` for closed proper
 convex `f` with `0 < rₖ`, `0 < rNext`, and `0 < δₖ`. -/
@@ -517,7 +520,7 @@ theorem aa1Step_eq_iff {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClosed
           aa1StepLam A b rNext δₖ (aa1ExtrapX θₖ xₖ xNext) lamₖ) ↔
       IsAa1Step f A b rₖ rNext δₖ θₖ xₖ xNext lamₖ lamNext := by
   have hrNext_inv : 0 < rNext⁻¹ := inv_pos.mpr hrNext
-  rw [Prod.mk.injEq, isAa1Step_def, aa1StepLam_def]
+  rw [Prod.mk.injEq, isAa1Step_def, aa1StepLam_def, aa1StepX_def, ← balmStepX_def]
   have hx_iff := eq_balmStepX_iff hf A hrₖ xₖ xNext lamₖ
   refine ⟨fun ⟨hx, hlam⟩ ↦ ⟨hx_iff.mp hx, ?_⟩,
     fun ⟨hx_sub, hlam⟩ ↦ ⟨hx_iff.mpr hx_sub, ?_⟩⟩
@@ -529,7 +532,7 @@ theorem aa1Step_eq_iff {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClosed
     rw [← hdiff]; module
 
 /-- Trajectory predicate for a $\mathbb{Z}$-indexed sequence `{(x^k, \lambda^k)}_{k \ge -1}`
-generated by Algorithm `\ref{Aa:1}` with $\delta^k = \delta' / r^{k+1}$: satisfies `IsAa1Step` for
+generated by Algorithm 7 with $\delta^k = \delta' / r^{k+1}$: satisfies `IsAa1Step` for
 every $k \ge 0$ together with the initial multiplier relation
 $(\frac{1}{r^0} A A^\top + \frac{\delta'}{r^0} I_m)(\lambda^0 - \lambda^{-1}) =
 A \widetilde{x}^0 - b$. -/
@@ -549,10 +552,11 @@ theorem isAa1Sequence_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix
       ((balmPrecond A (r 0)⁻¹ (δ' / r 0)).toEuclideanLin (lam 0 - lam (-1)) =
           A.toEuclideanLin (aa1ExtrapX (θ (-1)) (x (-1)) (x 0)) - b ∧
         ∀ k : ℕ, IsAa1Step f A b (r (k : ℤ)) (r ((k : ℤ) + 1)) (δ' / r ((k : ℤ) + 1))
-          (θ (k : ℤ)) (x (k : ℤ)) (x ((k : ℤ) + 1)) (lam (k : ℤ)) (lam ((k : ℤ) + 1))) := rfl
+          (θ (k : ℤ)) (x (k : ℤ)) (x ((k : ℤ) + 1)) (lam (k : ℤ)) (lam ((k : ℤ) + 1))) := by
+  rfl
 
 /-- Auxiliary $\mathbb{N}$-indexed recursion generating $(x^k, \lambda^k)_{k \ge 0}$ in
-Algorithm `\ref{Aa:1}` from $(x^{-1}, x^0, \lambda^{-1})$. -/
+Algorithm 7 from $(x^{-1}, x^0, \lambda^{-1})$. -/
 def aa1IterAux (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
     (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m)) :
@@ -565,7 +569,27 @@ def aa1IterAux (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (F
       (aa1ExtrapX (θ (k : ℤ)) p.1 xNext) p.2
     (xNext, lamNext)
 
-/-- $\mathbb{Z}$-indexed primal sequence generated by Algorithm `\ref{Aa:1}` (`-1 ↦ xNeg1`,
+/-- Base case of `aa1IterAux` at $k = 0$. -/
+theorem aa1IterAux_eq_zero (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m)) :
+    aa1IterAux f A b r δ' θ xNeg1 x₀ lamNeg1 0 =
+      (x₀, aa1StepLam A b (r 0) (δ' / r 0) (aa1ExtrapX (θ (-1)) xNeg1 x₀) lamNeg1) := by
+  rfl
+
+/-- Recursive step of `aa1IterAux` at $k + 1$. -/
+theorem aa1IterAux_eq_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
+    aa1IterAux f A b r δ' θ xNeg1 x₀ lamNeg1 (k + 1) =
+      let p := aa1IterAux f A b r δ' θ xNeg1 x₀ lamNeg1 k
+      let xNext := aa1StepX f A (r (k : ℤ)) p.1 p.2
+      let lamNext := aa1StepLam A b (r ((k : ℤ) + 1)) (δ' / r ((k : ℤ) + 1))
+        (aa1ExtrapX (θ (k : ℤ)) p.1 xNext) p.2
+      (xNext, lamNext) := by
+  rfl
+
+/-- $\mathbb{Z}$-indexed primal sequence generated by Algorithm 7 (`-1 ↦ xNeg1`,
 `k : ℕ ↦ (aa1IterAux k).1`). -/
 def aa1IterX (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
@@ -575,7 +599,29 @@ def aa1IterX (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin
   | Int.negSucc 0 => xNeg1
   | Int.negSucc (_ + 1) => 0
 
-/-- $\mathbb{Z}$-indexed dual sequence generated by Algorithm `\ref{Aa:1}` (`-1 ↦ lamNeg1`,
+/-- Evaluation of `aa1IterX` on nonnegative indices. -/
+theorem aa1IterX_eq_ofNat (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
+    aa1IterX f A b r δ' θ xNeg1 x₀ lamNeg1 (k : ℤ) =
+      (aa1IterAux f A b r δ' θ xNeg1 x₀ lamNeg1 k).1 := by
+  rfl
+
+/-- Evaluation of `aa1IterX` at index `-1`. -/
+theorem aa1IterX_eq_negOne (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m)) :
+    aa1IterX f A b r δ' θ xNeg1 x₀ lamNeg1 (-1) = xNeg1 := by
+  rfl
+
+/-- Evaluation of `aa1IterX` on negative indices `< -1`. -/
+theorem aa1IterX_eq_negSucc (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
+    aa1IterX f A b r δ' θ xNeg1 x₀ lamNeg1 (Int.negSucc (k + 1)) = 0 := by
+  rfl
+
+/-- $\mathbb{Z}$-indexed dual sequence generated by Algorithm 7 (`-1 ↦ lamNeg1`,
 `k : ℕ ↦ (aa1IterAux k).2`). -/
 def aa1IterLam (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
@@ -584,6 +630,29 @@ def aa1IterLam (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (F
   | Int.ofNat k => (aa1IterAux f A b r δ' θ xNeg1 x₀ lamNeg1 k).2
   | Int.negSucc 0 => lamNeg1
   | Int.negSucc (_ + 1) => 0
+
+/-- Evaluation of `aa1IterLam` on nonnegative indices. -/
+theorem aa1IterLam_eq_ofNat (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
+    aa1IterLam f A b r δ' θ xNeg1 x₀ lamNeg1 (k : ℤ) =
+      (aa1IterAux f A b r δ' θ xNeg1 x₀ lamNeg1 k).2 := by
+  rfl
+
+/-- Evaluation of `aa1IterLam` at index `-1`. -/
+theorem aa1IterLam_eq_negOne (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m)) :
+    aa1IterLam f A b r δ' θ xNeg1 x₀ lamNeg1 (-1) = lamNeg1 := by
+  rfl
+
+/-- Evaluation of `aa1IterLam` on negative indices `< -1`. -/
+theorem aa1IterLam_eq_negSucc (f : EuclideanSpace ℝ (Fin n) → EReal)
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ)
+    (θ : ℤ → ℝ) (xNeg1 x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 : EuclideanSpace ℝ (Fin m))
+    (k : ℕ) :
+    aa1IterLam f A b r δ' θ xNeg1 x₀ lamNeg1 (Int.negSucc (k + 1)) = 0 := by
+  rfl
 
 /-- The explicit recursive trajectory `(aa1IterX, aa1IterLam)` satisfies `IsAa1Sequence` for every
 closed proper convex `f`, `δ' > 0`, and positive schedule `r : ℤ → ℝ` on `ℕ`. -/
@@ -607,7 +676,7 @@ theorem isAa1Sequence_aa1Iter {f : EuclideanSpace ℝ (Fin n) → EReal}
       simpa only [Nat.cast_add, Nat.cast_one] using hr (k + 1)
     exact (aa1Step_eq_iff hf A b (hr k) hk1 (div_pos hδ' hk1) (θ (k : ℤ)) _ _ _ _).mp rfl
 
-/-- **One-step variational inequality for Accelerated Balanced ALM (`\label{al1}`, `\eqref{4.1}`)**:
+/-- **One-step variational inequality for Accelerated Balanced ALM (Lemma 3, Eq. (67))**:
 for $\mu$-strongly convex $f$ ($\mu \in \mathbb{R}$), $r^k > 0$, $\delta' > 0$,
 $\delta^{k-1} = \delta' / r^k$, $H = A A^\top + \delta' I_m$, and any $x \in \mathbb{R}^n$,
 $\lambda \in \mathbb{R}^m$,
@@ -628,16 +697,15 @@ theorem aa1_one_step_bound {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
         (fun z ↦ ((fReal z : ℝ) : EReal)) xNext)
     (hlamPrev : (balmPrecond A rₖ⁻¹ (δ' / rₖ)).toEuclideanLin (lamₖ - lamPrev) =
       A.toEuclideanLin (aa1ExtrapX θPrev xPrev xₖ) - b) :
-    let H := balmPrecond A 1 δ'
-    let xTildeₖ := aa1ExtrapX θPrev xPrev xₖ
     fReal xNext + ⟪lam, A.toEuclideanLin xNext - b⟫_ℝ - fReal x -
         ⟪lamₖ, A.toEuclideanLin x - b⟫_ℝ ≤
       (rₖ / 2) * ‖xₖ - x‖ ^ 2 - ((rₖ + μ) / 2) * ‖xNext - x‖ ^ 2 -
         (rₖ / 2) * ‖xₖ - xNext‖ ^ 2 +
         (1 / (2 * rₖ)) *
-          (Matrix.weightedNorm H (lamPrev - lam) ^ 2 - Matrix.weightedNorm H (lamₖ - lam) ^ 2 -
-            Matrix.weightedNorm H (lamPrev - lamₖ) ^ 2) +
-        ⟪lamₖ - lam, A.toEuclideanLin (xTildeₖ - xNext)⟫_ℝ := by
+          (Matrix.weightedNorm (balmPrecond A 1 δ') (lamPrev - lam) ^ 2 -
+            Matrix.weightedNorm (balmPrecond A 1 δ') (lamₖ - lam) ^ 2 -
+            Matrix.weightedNorm (balmPrecond A 1 δ') (lamPrev - lamₖ) ^ 2) +
+        ⟪lamₖ - lam, A.toEuclideanLin (aa1ExtrapX θPrev xPrev xₖ - xNext)⟫_ℝ := by
   have hcore := primal_dual_one_step_core hsc hrₖ hδ' A b xₖ xNext x lamₖ
     (aa1ExtrapX θPrev xPrev xₖ) lamPrev lamₖ lam hx hlamPrev
   dsimp only at hcore ⊢
@@ -677,7 +745,7 @@ private lemma aa1_scale_rhs {rₖ rPrev μ a1 a2 a3 b1 b2 b3 c1 c2 c3 : ℝ} (hr
       (1 / 2) * (b1 - b2 - b3) - rₖ * c1 + rPrev * c2 + rPrev * c3 := by
   field_simp [hrₖ]; ring
 
-/-- **Ergodic $O(1/K)$ convergence rate for Balanced ALM (`\eqref{BALM}`, Section 4.1)**:
+/-- **Ergodic $O(1/K)$ convergence rate for Balanced ALM (Eq. (1), Section 4.1)**:
 for convex $f$ ($\mu = 0$), constant $r > 0$, $\delta' > 0$, $\delta = \delta'/r$, and
 $\theta^k = 1$, the ergodic average $\hat{x}^K = (K+1)^{-1} \sum_{k=0}^K x^{k+1}$,
 $\hat{\lambda}^K = (K+1)^{-1} \sum_{k=0}^K \lambda^k$ satisfies
@@ -692,16 +760,17 @@ theorem balm_ergodic_rate {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
     (x : ℤ → EuclideanSpace ℝ (Fin n)) (lam : ℤ → EuclideanSpace ℝ (Fin m))
     (hseq : IsAa1Sequence (fun z ↦ ((fReal z : ℝ) : EReal)) A b (fun _ ↦ r) δ' (fun _ ↦ 1) x lam)
     (K : ℕ) (xTarget : EuclideanSpace ℝ (Fin n)) (lamTarget : EuclideanSpace ℝ (Fin m)) :
-    let H := balmPrecond A 1 δ'
-    let xHat := ((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), x ((k : ℤ) + 1)
-    let lamHat := ((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), lam (k : ℤ)
-    fReal xHat + ⟪lamTarget, A.toEuclideanLin xHat - b⟫_ℝ - fReal xTarget -
-        ⟪lamHat, A.toEuclideanLin xTarget - b⟫_ℝ ≤
+    fReal (((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), x ((k : ℤ) + 1)) +
+        ⟪lamTarget,
+          A.toEuclideanLin (((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), x ((k : ℤ) + 1)) - b⟫_ℝ -
+        fReal xTarget -
+        ⟪((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), lam (k : ℤ),
+          A.toEuclideanLin xTarget - b⟫_ℝ ≤
       ((K : ℝ) + 1)⁻¹ *
         ((r / 2) * (‖x 0 - xTarget‖ ^ 2 + ‖x (-1) - x 0‖ ^ 2) +
-          (1 / (2 * r)) * Matrix.weightedNorm H (lam (-1) - lamTarget) ^ 2 +
+          (1 / (2 * r)) * Matrix.weightedNorm (balmPrecond A 1 δ') (lam (-1) - lamTarget) ^ 2 +
           ⟪lam (-1) - lamTarget, A.toEuclideanLin (x 0 - x (-1))⟫_ℝ) := by
-  dsimp only; set H := balmPrecond A 1 δ'
+  set H := balmPrecond A 1 δ'
   have hstep_k : ∀ k : ℕ,
       fReal (x ((k : ℤ) + 1)) + ⟪lamTarget, A.toEuclideanLin (x ((k : ℤ) + 1)) - b⟫_ℝ -
           fReal xTarget - ⟪lam (k : ℤ), A.toEuclideanLin xTarget - b⟫_ℝ ≤
@@ -716,7 +785,6 @@ theorem balm_ergodic_rate {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
       have h1 := aa1_one_step_bound hconv hr hδ' A b (x ((k : ℤ) - 1)) (x (k : ℤ))
         (x ((k : ℤ) + 1)) xTarget (lam ((k : ℤ) - 1)) (lam (k : ℤ)) lamTarget
         (hseq.2 k).1 (aa1_seq_lamPrev hseq k)
-      dsimp only at h1
       rw [aa1_cross_id A _ _ _ _ (lam ((k : ℤ) - 1)), one_mul, one_mul, add_zero] at h1
       have hyoung := inner_le_half_weightedNorm_div A hδ' hr
         (lam ((k : ℤ) - 1) - lam (k : ℤ)) (x ((k : ℤ) - 1) - x (k : ℤ))
@@ -748,19 +816,21 @@ theorem balmIter_ergodic_rate {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (x₀ : EuclideanSpace ℝ (Fin n)) (lam₀ : EuclideanSpace ℝ (Fin m))
     (K : ℕ) (xTarget : EuclideanSpace ℝ (Fin n)) (lamTarget : EuclideanSpace ℝ (Fin m)) :
-    let f : EuclideanSpace ℝ (Fin n) → EReal := fun z ↦ ((fReal z : ℝ) : EReal)
-    let H := balmPrecond A 1 δ'
-    let lamNeg1 := lam₀ - r • (balmPrecondInv A 1 δ').toEuclideanLin (A.toEuclideanLin x₀ - b)
-    let xHat := ((K : ℝ) + 1)⁻¹ •
-      ∑ k ∈ Finset.range (K + 1), (balmIter f A b r (δ' / r) x₀ lam₀ (k + 1)).1
-    let lamHat := ((K : ℝ) + 1)⁻¹ •
-      ∑ k ∈ Finset.range (K + 1), (balmIter f A b r (δ' / r) x₀ lam₀ k).2
-    fReal xHat + ⟪lamTarget, A.toEuclideanLin xHat - b⟫_ℝ - fReal xTarget -
-        ⟪lamHat, A.toEuclideanLin xTarget - b⟫_ℝ ≤
+    fReal (((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1),
+          (balmIter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r (δ' / r) x₀ lam₀ (k + 1)).1) +
+        ⟪lamTarget,
+          A.toEuclideanLin (((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1),
+            (balmIter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r (δ' / r) x₀ lam₀ (k + 1)).1) -
+            b⟫_ℝ -
+        fReal xTarget -
+        ⟪((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1),
+            (balmIter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r (δ' / r) x₀ lam₀ k).2,
+          A.toEuclideanLin xTarget - b⟫_ℝ ≤
       ((K : ℝ) + 1)⁻¹ *
         ((r / 2) * ‖x₀ - xTarget‖ ^ 2 +
-          (1 / (2 * r)) * Matrix.weightedNorm H (lamNeg1 - lamTarget) ^ 2) := by
-  dsimp only
+          (1 / (2 * r)) * Matrix.weightedNorm (balmPrecond A 1 δ')
+            ((lam₀ - r • (balmPrecondInv A 1 δ').toEuclideanLin (A.toEuclideanLin x₀ - b)) -
+              lamTarget) ^ 2) := by
   set f : EuclideanSpace ℝ (Fin n) → EReal := fun z ↦ ((fReal z : ℝ) : EReal)
   set lamNeg1 := lam₀ - r • (balmPrecondInv A 1 δ').toEuclideanLin (A.toEuclideanLin x₀ - b)
   let x : ℤ → EuclideanSpace ℝ (Fin n)
@@ -769,11 +839,12 @@ theorem balmIter_ergodic_rate {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
   let lam : ℤ → EuclideanSpace ℝ (Fin m)
     | Int.ofNat k => (balmIter f A b r (δ' / r) x₀ lam₀ k).2
     | Int.negSucc 0 => lamNeg1 | Int.negSucc (_ + 1) => 0
+  have hx0_eq : x 0 = x₀ := by dsimp only [x]; rw [balmIter_zero]
+  have hlam0_eq : lam 0 = lam₀ := by dsimp only [lam]; rw [balmIter_zero]
   have hseq : IsAa1Sequence f A b (fun _ ↦ r) δ' (fun _ ↦ 1) x lam := by
     rw [isAa1Sequence_def]; refine ⟨?_, fun k ↦ ?_⟩
-    · change (balmPrecond A r⁻¹ (δ' / r)).toEuclideanLin (lam₀ - lamNeg1) =
-        A.toEuclideanLin (aa1ExtrapX 1 x₀ x₀) - b
-      rw [aa1ExtrapX_self, balmPrecond_inv_r_toEuclideanLin,
+    · rw [hx0_eq, hlam0_eq, show x (-1) = x₀ from rfl, show lam (-1) = lamNeg1 from rfl,
+        aa1ExtrapX_self, balmPrecond_inv_r_toEuclideanLin,
         show lam₀ - lamNeg1 =
           r • (balmPrecondInv A 1 δ').toEuclideanLin (A.toEuclideanLin x₀ - b) by
           dsimp only [lamNeg1]; module,
@@ -781,14 +852,14 @@ theorem balmIter_ergodic_rate {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
       exact (balmPrecond_toEuclideanLin_eq_iff A zero_le_one hδ' _ _).mpr rfl
     · have hk_step := (balmStep_eq_iff hf A b hr (div_pos hδ' hr) _ _ _ _).mp
         (balmIter_succ f A b r (δ' / r) x₀ lam₀ k)
+      rw [isBalmStep_def] at hk_step
       rw [isAa1Step_def, aa1ExtrapX_one]; exact ⟨hk_step.1, sub_eq_zero.mp hk_step.2⟩
   have hrate := balm_ergodic_rate hconv hr hδ' A b x lam hseq K xTarget lamTarget
-  dsimp only at hrate
-  rwa [show x 0 = x₀ from rfl, show x (-1) = x₀ from rfl, sub_self, norm_zero,
+  rwa [hx0_eq, show x (-1) = x₀ from rfl, sub_self, norm_zero,
     zero_pow two_ne_zero, add_zero, map_zero, inner_zero_right, add_zero] at hrate
 
-/-- **Weighted ergodic $O(1/K^2)$ convergence rate for Accelerated Balanced ALM (`\label{thma1}`)**:
-for $\mu$-strongly convex $f$ ($\mu > 0$), $\theta^k = r^k / r^{k+1}$ ($k \ge -1$), $r^{-1} > 0$,
+/-- **Weighted ergodic $O(1/K^2)$ convergence rate for Accelerated Balanced ALM (Theorem 8)**:
+for $\mu$-strongly convex $f$ ($\mu > 0$), $\theta^k = r^k / r^{k+1}$ ($k \ge -1$),
 $r^k > 0$, and $(r^k + \mu) r^k \ge (r^{k+1})^2$ ($k \ge 0$), the weighted ergodic average
 $\hat{x}^K = (\sum_{k=0}^K r^k)^{-1} \sum_{k=0}^K r^k x^{k+1}$,
 $\hat{\lambda}^K = (\sum_{k=0}^K r^k)^{-1} \sum_{k=0}^K r^k \lambda^k$ satisfies
@@ -801,29 +872,30 @@ theorem aa1_weighted_ergodic_rate {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
     {μ δ' : ℝ} {r θ : ℤ → ℝ}
     (hsc : VariationalAnalysis.IsStronglyConvexWith μ (fun z ↦ ((fReal z : ℝ) : EReal)))
     (hμ : 0 < μ) (hδ' : 0 < δ')
-    (hrNeg1 : 0 < r (-1)) (hrPos : ∀ k : ℕ, 0 < r (k : ℤ))
+    (hrPos : ∀ k : ℕ, 0 < r (k : ℤ))
     (hrStep : ∀ k : ℕ, (r (k : ℤ) + μ) * r (k : ℤ) ≥ r ((k : ℤ) + 1) ^ 2)
     (hθ : ∀ k : ℤ, -1 ≤ k → θ k = r k / r (k + 1))
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (x : ℤ → EuclideanSpace ℝ (Fin n)) (lam : ℤ → EuclideanSpace ℝ (Fin m))
     (hseq : IsAa1Sequence (fun z ↦ ((fReal z : ℝ) : EReal)) A b r δ' θ x lam)
     (K : ℕ) (xTarget : EuclideanSpace ℝ (Fin n)) (lamTarget : EuclideanSpace ℝ (Fin m)) :
-    let H := balmPrecond A 1 δ'
-    let W := ∑ k ∈ Finset.range (K + 1), r (k : ℤ)
-    let xHat := W⁻¹ • ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • x ((k : ℤ) + 1)
-    let lamHat := W⁻¹ • ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • lam (k : ℤ)
-    W * (fReal xHat + ⟪lamTarget, A.toEuclideanLin xHat - b⟫_ℝ - fReal xTarget -
-        ⟪lamHat, A.toEuclideanLin xTarget - b⟫_ℝ) ≤
+    (∑ k ∈ Finset.range (K + 1), r (k : ℤ)) *
+        (fReal ((∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+            ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • x ((k : ℤ) + 1)) +
+          ⟪lamTarget,
+            A.toEuclideanLin ((∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+              ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • x ((k : ℤ) + 1)) - b⟫_ℝ -
+          fReal xTarget -
+          ⟪(∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+              ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • lam (k : ℤ),
+            A.toEuclideanLin xTarget - b⟫_ℝ) ≤
       (r 0 ^ 2 / 2) * ‖x 0 - xTarget‖ ^ 2 +
         (r (-1) ^ 2 / 2) * ‖x (-1) - x 0‖ ^ 2 +
-        (1 / 2) * Matrix.weightedNorm H (lam (-1) - lamTarget) ^ 2 +
+        (1 / 2) * Matrix.weightedNorm (balmPrecond A 1 δ') (lam (-1) - lamTarget) ^ 2 +
         r (-1) * ⟪lam (-1) - lamTarget, A.toEuclideanLin (x 0 - x (-1))⟫_ℝ := by
-  dsimp only; set H := balmPrecond A 1 δ'; set W := ∑ k ∈ Finset.range (K + 1), r (k : ℤ)
+  set H := balmPrecond A 1 δ'; set W := ∑ k ∈ Finset.range (K + 1), r (k : ℤ)
   have hW_pos : 0 < W :=
     Finset.sum_pos (fun k _ ↦ hrPos k) ⟨0, Finset.mem_range.mpr (Nat.succ_pos K)⟩
-  have hrPrevPos : ∀ k : ℕ, 0 < r ((k : ℤ) - 1) := fun k ↦ by
-    cases k with | zero => exact hrNeg1 | succ k =>
-      simpa only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right] using hrPos k
   have hstep_k : ∀ k : ℕ,
       r (k : ℤ) * (fReal (x ((k : ℤ) + 1)) + ⟪lamTarget, A.toEuclideanLin (x ((k : ℤ) + 1)) - b⟫_ℝ -
           fReal xTarget - ⟪lam (k : ℤ), A.toEuclideanLin xTarget - b⟫_ℝ) ≤
@@ -844,17 +916,13 @@ theorem aa1_weighted_ergodic_rate {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
       have h1 := aa1_one_step_bound hsc hrk hδ' A b (x ((k : ℤ) - 1)) (x (k : ℤ))
         (x ((k : ℤ) + 1)) xTarget (lam ((k : ℤ) - 1)) (lam (k : ℤ)) lamTarget
         (hseq.2 k).1 (aa1_seq_lamPrev hseq k)
-      dsimp only at h1; rw [aa1_cross_id A _ _ _ _ (lam ((k : ℤ) - 1)), hθkm1] at h1
+      rw [aa1_cross_id A _ _ _ _ (lam ((k : ℤ) - 1)), hθkm1] at h1
       have hmul := (mul_le_mul_of_nonneg_left h1 hrk.le).trans_eq (aa1_scale_rhs hrk.ne')
       have hyoung : r ((k : ℤ) - 1) * ⟪lam ((k : ℤ) - 1) - lam (k : ℤ),
           A.toEuclideanLin (x ((k : ℤ) - 1) - x (k : ℤ))⟫_ℝ ≤
           (1 / 2 : ℝ) * Matrix.weightedNorm H (lam ((k : ℤ) - 1) - lam (k : ℤ)) ^ 2 +
             (r ((k : ℤ) - 1) ^ 2 / 2) * ‖x ((k : ℤ) - 1) - x (k : ℤ)‖ ^ 2 :=
-        (mul_le_mul_of_nonneg_left
-          (inner_le_half_weightedNorm_div A hδ' (hrPrevPos k)
-            (lam ((k : ℤ) - 1) - lam (k : ℤ)) (x ((k : ℤ) - 1) - x (k : ℤ)))
-          (hrPrevPos k).le).trans_eq (by
-            dsimp only [H]; have hrkm1 := (hrPrevPos k).ne'; field_simp [hrkm1])
+        mul_inner_toEuclideanLin_le_half_weightedNorm_sq A hδ' (r ((k : ℤ) - 1)) _ _
       have hquad : (r ((k : ℤ) + 1) ^ 2 / 2) * ‖x ((k : ℤ) + 1) - xTarget‖ ^ 2 ≤
           (r (k : ℤ) * (r (k : ℤ) + μ) / 2) * ‖x ((k : ℤ) + 1) - xTarget‖ ^ 2 := by
         have hstep := hrStep k; nlinarith [sq_nonneg (‖x ((k : ℤ) + 1) - xTarget‖)]
@@ -878,57 +946,84 @@ theorem aa1_weighted_ergodic_rate {fReal : EuclideanSpace ℝ (Fin n) → ℝ}
     (fun k _ ↦ (hrPos k).le) hW_pos xTarget lamTarget
   exact havg.trans (by linarith only [hsum1, hyoung_end, hnonneg_xK1])
 
-/-- **Explicit $O(1/K^2)$ rate specialization of Accelerated Balanced ALM (`\label{thma1}`)**:
-under the step-size schedule $r^k = \mu(k+2)/3$ ($k \in \mathbb{Z}$, so $r^{-1} = \mu/3 > 0$,
-$(r^k + \mu)r^k \ge (r^{k+1})^2$, and $\sum_{k=0}^K r^k = \mu(K+1)(K+4)/6 \ge (\mu/6)(K+1)^2$)
+/-- **Explicit $O(1/K^2)$ rate specialization of Accelerated Balanced ALM (Theorem 8)**:
+under the step-size schedule $r^k = \mu(k+1)/3$ ($k \in \mathbb{Z}$, so $r^{-1} = 0$,
+$\theta^{-1} = 0$, $(r^k + \mu)r^k \ge (r^{k+1})^2$, and
+$\sum_{k=0}^K r^k = \mu(K+1)(K+2)/6 \ge (\mu/6)(K+1)^2$)
 and $\theta^k = r^k / r^{k+1}$, the ergodic primal-dual gap decays at rate $C / (K + 1)^2$. -/
 theorem aa1_quadratic_rate_schedule {fReal : EuclideanSpace ℝ (Fin n) → ℝ} {μ δ' : ℝ}
     (hsc : VariationalAnalysis.IsStronglyConvexWith μ (fun z ↦ ((fReal z : ℝ) : EReal)))
     (hμ : 0 < μ) (hδ' : 0 < δ') (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (x : ℤ → EuclideanSpace ℝ (Fin n)) (lam : ℤ → EuclideanSpace ℝ (Fin m))
     (hseq : IsAa1Sequence (fun z ↦ ((fReal z : ℝ) : EReal)) A b
-      (fun k ↦ μ * ((k : ℝ) + 2) / 3) δ'
-      (fun k ↦ (μ * ((k : ℝ) + 2) / 3) / (μ * (((k + 1 : ℤ) : ℝ) + 2) / 3)) x lam)
+      (fun k ↦ μ * ((k : ℝ) + 1) / 3) δ'
+      (fun k ↦ (μ * ((k : ℝ) + 1) / 3) / (μ * (((k + 1 : ℤ) : ℝ) + 1) / 3)) x lam)
     (K : ℕ) (xTarget : EuclideanSpace ℝ (Fin n)) (lamTarget : EuclideanSpace ℝ (Fin m)) :
-    let r : ℤ → ℝ := fun k ↦ μ * ((k : ℝ) + 2) / 3
-    let H := balmPrecond A 1 δ'; let W := ∑ k ∈ Finset.range (K + 1), r (k : ℤ)
-    let xHat := W⁻¹ • ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • x ((k : ℤ) + 1)
-    let lamHat := W⁻¹ • ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • lam (k : ℤ)
-    let B := (r 0 ^ 2 / 2) * ‖x 0 - xTarget‖ ^ 2 + (r (-1) ^ 2 / 2) * ‖x (-1) - x 0‖ ^ 2 +
-      (1 / 2) * Matrix.weightedNorm H (lam (-1) - lamTarget) ^ 2 +
-      r (-1) * ⟪lam (-1) - lamTarget, A.toEuclideanLin (x 0 - x (-1))⟫_ℝ
-    fReal xHat + ⟪lamTarget, A.toEuclideanLin xHat - b⟫_ℝ - fReal xTarget -
-        ⟪lamHat, A.toEuclideanLin xTarget - b⟫_ℝ ≤ ((6 / μ) * max B 0) / ((K : ℝ) + 1) ^ 2 := by
-  dsimp only; set r : ℤ → ℝ := fun k ↦ μ * ((k : ℝ) + 2) / 3
+    fReal ((∑ k ∈ Finset.range (K + 1), (μ * (((k : ℤ) : ℝ) + 1) / 3))⁻¹ •
+          ∑ k ∈ Finset.range (K + 1), (μ * (((k : ℤ) : ℝ) + 1) / 3) • x ((k : ℤ) + 1)) +
+        ⟪lamTarget,
+          A.toEuclideanLin
+            ((∑ k ∈ Finset.range (K + 1), (μ * (((k : ℤ) : ℝ) + 1) / 3))⁻¹ •
+              ∑ k ∈ Finset.range (K + 1),
+                (μ * (((k : ℤ) : ℝ) + 1) / 3) • x ((k : ℤ) + 1)) - b⟫_ℝ -
+        fReal xTarget -
+        ⟪(∑ k ∈ Finset.range (K + 1), (μ * (((k : ℤ) : ℝ) + 1) / 3))⁻¹ •
+            ∑ k ∈ Finset.range (K + 1), (μ * (((k : ℤ) : ℝ) + 1) / 3) • lam (k : ℤ),
+          A.toEuclideanLin xTarget - b⟫_ℝ ≤
+      ((6 / μ) * max
+        (((μ * (((0 : ℤ) : ℝ) + 1) / 3) ^ 2 / 2) * ‖x 0 - xTarget‖ ^ 2 +
+          ((μ * (((-1 : ℤ) : ℝ) + 1) / 3) ^ 2 / 2) * ‖x (-1) - x 0‖ ^ 2 +
+          (1 / 2) * Matrix.weightedNorm (balmPrecond A 1 δ') (lam (-1) - lamTarget) ^ 2 +
+          (μ * (((-1 : ℤ) : ℝ) + 1) / 3) *
+            ⟪lam (-1) - lamTarget, A.toEuclideanLin (x 0 - x (-1))⟫_ℝ)
+        0) / ((K : ℝ) + 1) ^ 2 := by
+  set r : ℤ → ℝ := fun k ↦ μ * ((k : ℝ) + 1) / 3
   exact quadratic_rate_of_weighted_bound hμ K
-    (by simpa only [r, Int.cast_natCast] using quadratic_schedule_lb hμ (c := 2) (by norm_num) K)
-    (aa1_weighted_ergodic_rate hsc hμ hδ' (by dsimp only [r]; push_cast; linarith)
+    (by simpa only [r, Int.cast_natCast] using quadratic_schedule_lb hμ (c := 1) le_rfl K)
+    (aa1_weighted_ergodic_rate hsc hμ hδ'
       (fun k ↦ by dsimp only [r]; push_cast; positivity)
-      (fun k ↦ quadratic_schedule_step_ineq (c := 2) (by norm_num) k) (fun _ _ ↦ rfl)
+      (fun k ↦ quadratic_schedule_step_ineq (c := 1) le_rfl k) (fun _ _ ↦ rfl)
       A b x lam hseq K xTarget lamTarget)
 
-/-- **Shifted $r^k = \mu(k+1)/3$ ($k \ge 0$, $r^{-1} = \mu/3$) $O(1/K^2)$ rate specialization
-of Accelerated Balanced ALM (`\label{thma1}`)**: matches the paper's literal formula
-$r^k = \mu(k+1)/3$ for $k \ge 0$ with positive initial step parameter $r^{-1} = \mu/3$. -/
+/-- **Piecewise $r^{-1} = \mu/3$, $r^k = \mu(k+1)/3$ ($k \ge 0$) $O(1/K^2)$ rate specialization
+of Accelerated Balanced ALM (Theorem 8)**: supplementary variant of
+`aa1_quadratic_rate_schedule` with positive initial step parameter $r^{-1} = \mu/3$. -/
 theorem aa1_quadratic_rate_schedule_shift1 {fReal : EuclideanSpace ℝ (Fin n) → ℝ} {μ δ' : ℝ}
     (hsc : VariationalAnalysis.IsStronglyConvexWith μ (fun z ↦ ((fReal z : ℝ) : EReal)))
     (hμ : 0 < μ) (hδ' : 0 < δ') (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (x : ℤ → EuclideanSpace ℝ (Fin n)) (lam : ℤ → EuclideanSpace ℝ (Fin m))
     (hseq :
-      let r : ℤ → ℝ := fun k ↦ if k < 0 then μ / 3 else μ * ((k : ℝ) + 1) / 3
-      IsAa1Sequence (fun z ↦ ((fReal z : ℝ) : EReal)) A b r δ'
-        (fun k ↦ r k / r (k + 1)) x lam)
+      IsAa1Sequence (fun z ↦ ((fReal z : ℝ) : EReal)) A b
+        (fun k ↦ if k < 0 then μ / 3 else μ * ((k : ℝ) + 1) / 3) δ'
+        (fun k ↦ (if k < 0 then μ / 3 else μ * ((k : ℝ) + 1) / 3) /
+          (if k + 1 < 0 then μ / 3 else μ * (((k + 1 : ℤ) : ℝ) + 1) / 3)) x lam)
     (K : ℕ) (xTarget : EuclideanSpace ℝ (Fin n)) (lamTarget : EuclideanSpace ℝ (Fin m)) :
-    let r : ℤ → ℝ := fun k ↦ if k < 0 then μ / 3 else μ * ((k : ℝ) + 1) / 3
-    let H := balmPrecond A 1 δ'; let W := ∑ k ∈ Finset.range (K + 1), r (k : ℤ)
-    let xHat := W⁻¹ • ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • x ((k : ℤ) + 1)
-    let lamHat := W⁻¹ • ∑ k ∈ Finset.range (K + 1), r (k : ℤ) • lam (k : ℤ)
-    let B := (r 0 ^ 2 / 2) * ‖x 0 - xTarget‖ ^ 2 + (r (-1) ^ 2 / 2) * ‖x (-1) - x 0‖ ^ 2 +
-      (1 / 2) * Matrix.weightedNorm H (lam (-1) - lamTarget) ^ 2 +
-      r (-1) * ⟪lam (-1) - lamTarget, A.toEuclideanLin (x 0 - x (-1))⟫_ℝ
-    fReal xHat + ⟪lamTarget, A.toEuclideanLin xHat - b⟫_ℝ - fReal xTarget -
-        ⟪lamHat, A.toEuclideanLin xTarget - b⟫_ℝ ≤ ((6 / μ) * max B 0) / ((K : ℝ) + 1) ^ 2 := by
-  dsimp only at hseq ⊢
+    fReal ((∑ k ∈ Finset.range (K + 1),
+            if (k : ℤ) < 0 then μ / 3 else μ * (((k : ℤ) : ℝ) + 1) / 3)⁻¹ •
+          ∑ k ∈ Finset.range (K + 1),
+            (if (k : ℤ) < 0 then μ / 3 else μ * (((k : ℤ) : ℝ) + 1) / 3) • x ((k : ℤ) + 1)) +
+        ⟪lamTarget,
+          A.toEuclideanLin
+            ((∑ k ∈ Finset.range (K + 1),
+                if (k : ℤ) < 0 then μ / 3 else μ * (((k : ℤ) : ℝ) + 1) / 3)⁻¹ •
+              ∑ k ∈ Finset.range (K + 1),
+                (if (k : ℤ) < 0 then μ / 3 else μ * (((k : ℤ) : ℝ) + 1) / 3) •
+                  x ((k : ℤ) + 1)) - b⟫_ℝ -
+        fReal xTarget -
+        ⟪(∑ k ∈ Finset.range (K + 1),
+              if (k : ℤ) < 0 then μ / 3 else μ * (((k : ℤ) : ℝ) + 1) / 3)⁻¹ •
+            ∑ k ∈ Finset.range (K + 1),
+              (if (k : ℤ) < 0 then μ / 3 else μ * (((k : ℤ) : ℝ) + 1) / 3) • lam (k : ℤ),
+          A.toEuclideanLin xTarget - b⟫_ℝ ≤
+      ((6 / μ) * max
+        (((if (0 : ℤ) < 0 then μ / 3 else μ * (((0 : ℤ) : ℝ) + 1) / 3) ^ 2 / 2) *
+            ‖x 0 - xTarget‖ ^ 2 +
+          ((if (-1 : ℤ) < 0 then μ / 3 else μ * (((-1 : ℤ) : ℝ) + 1) / 3) ^ 2 / 2) *
+            ‖x (-1) - x 0‖ ^ 2 +
+          (1 / 2) * Matrix.weightedNorm (balmPrecond A 1 δ') (lam (-1) - lamTarget) ^ 2 +
+          (if (-1 : ℤ) < 0 then μ / 3 else μ * (((-1 : ℤ) : ℝ) + 1) / 3) *
+            ⟪lam (-1) - lamTarget, A.toEuclideanLin (x 0 - x (-1))⟫_ℝ)
+        0) / ((K : ℝ) + 1) ^ 2 := by
   set r : ℤ → ℝ := fun k ↦ if k < 0 then μ / 3 else μ * ((k : ℝ) + 1) / 3
   have hrNat : ∀ k : ℕ, r (k : ℤ) = μ * ((k : ℝ) + 1) / 3 := fun k ↦ by
     dsimp only [r]
@@ -943,12 +1038,12 @@ theorem aa1_quadratic_rate_schedule_shift1 {fReal : EuclideanSpace ℝ (Fin n) �
       Finset.sum_congr rfl fun k _ ↦ hrNat k
     rw [hW_eq]; exact quadratic_schedule_lb hμ le_rfl K
   exact quadratic_rate_of_weighted_bound hμ K hW_lb
-    (aa1_weighted_ergodic_rate hsc hμ hδ' (by dsimp only [r]; norm_num; positivity)
+    (aa1_weighted_ergodic_rate hsc hμ hδ'
       (fun k ↦ by rw [hrNat k]; positivity) hrStep (fun _ _ ↦ rfl)
       A b x lam hseq K xTarget lamTarget)
 
 /-- Single step $(u^k, \bar{x}^k, \lambda^k) \mapsto (u^{k+1}, \bar{x}^{k+1}, \lambda^{k+1})$ of the
-accelerated proximal ADMM (`\label{re2}`) for the compact dual problem `\eqref{dual22}`:
+accelerated proximal ADMM (Remark 1) for the compact dual problem Eq. (66):
 1. $u^{k+1} = \arg\min_u \{ f^*(u) + \langle \bar{x}^k, u \rangle +
    \frac{1}{2 r^k}\|u + A^\top \lambda^k\|^2 \}$,
 2. $\bar{x}^{k+1} = \bar{x}^k + \frac{1}{r^k}(u^{k+1} + A^\top \lambda^k)$,
@@ -978,23 +1073,22 @@ theorem isAccelDualProxAdmm1Step_def (f : EuclideanSpace ℝ (Fin n) → EReal)
         xBarNext = xBarₖ + rₖ⁻¹ • (uNext + Aᵀ.toEuclideanLin lamₖ) ∧
         IsMinOn (fun lam ↦ ((⟪b, lam⟫_ℝ + ⟪A.toEuclideanLin xBarNext, lam⟫_ℝ +
           (rNext⁻¹ / 2) * ‖uNext + Aᵀ.toEuclideanLin lam‖ ^ 2 +
-          (δₖ / 2) * ‖lam - lamₖ‖ ^ 2 : ℝ) : EReal)) Set.univ lamNext) := rfl
+          (δₖ / 2) * ‖lam - lamₖ‖ ^ 2 : ℝ) : EReal)) Set.univ lamNext) := by
+  rfl
 
-/-- **Equivalence between Algorithm `\ref{Aa:1}` and Accelerated Proximal ADMM (`\label{re2}`)**:
+/-- **Equivalence between Algorithm 7 and Accelerated Proximal ADMM (Remark 1)**:
 for closed proper convex $f$, $r^k > 0$, $r^{k+1} > 0$, $\delta^k > 0$, and
 $\theta^k = r^k / r^{k+1}$, under the change of variables
 $u^{k+1} = -A^\top \lambda^k - r^k(x^{k+1} - x^k)$, $\bar{x}^k = -x^k$, and
-$\bar{x}^{k+1} = -x^{k+1}$, a step of Algorithm `\ref{Aa:1}` holds if and only if the
-corresponding step of the accelerated proximal ADMM for `\eqref{dual22}` holds. -/
+$\bar{x}^{k+1} = -x^{k+1}$, a step of Algorithm 7 holds if and only if the
+corresponding step of the accelerated proximal ADMM for Eq. (66) holds. -/
 theorem aa1_equiv_accelDualProxAdmm {f : EuclideanSpace ℝ (Fin n) → EReal}
     (hf : IsClosedProperConvex f) (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     {rₖ rNext δₖ : ℝ} (hrₖ : 0 < rₖ) (hrNext : 0 < rNext) (hδₖ : 0 < δₖ)
     (xₖ xNext : EuclideanSpace ℝ (Fin n)) (lamₖ lamNext : EuclideanSpace ℝ (Fin m)) :
-    let uNext := -Aᵀ.toEuclideanLin lamₖ - rₖ • (xNext - xₖ)
-    let xBarₖ := -xₖ; let xBarNext := -xNext
     IsAa1Step f A b rₖ rNext δₖ (rₖ / rNext) xₖ xNext lamₖ lamNext ↔
-      IsAccelDualProxAdmm1Step f A b rₖ rNext δₖ uNext xBarₖ xBarNext lamₖ lamNext := by
-  dsimp only
+      IsAccelDualProxAdmm1Step f A b rₖ rNext δₖ
+        (-Aᵀ.toEuclideanLin lamₖ - rₖ • (xNext - xₖ)) (-xₖ) (-xNext) lamₖ lamNext := by
   set uNext := -Aᵀ.toEuclideanLin lamₖ - rₖ • (xNext - xₖ); set xBarₖ := -xₖ; set xBarNext := -xNext
   have hxBar_eq : xBarNext = xBarₖ + rₖ⁻¹ • (uNext + Aᵀ.toEuclideanLin lamₖ) := by
     rw [show uNext + Aᵀ.toEuclideanLin lamₖ = -(rₖ • (xNext - xₖ)) by dsimp only [uNext]; module,
@@ -1017,6 +1111,54 @@ theorem aa1_equiv_accelDualProxAdmm {f : EuclideanSpace ℝ (Fin n) → EReal}
     show -(rₖ • (xNext - xₖ) + Aᵀ.toEuclideanLin lamₖ) = uNext by dsimp only [uNext]; module,
     ← hu_min_iff, sub_eq_zero]
   exact ⟨fun ⟨hu, hlam⟩ ↦ ⟨hu, hxBar_eq, hlam⟩, fun ⟨hu, _, hlam⟩ ↦ ⟨hu, hlam⟩⟩
+
+/-- Non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` jointly inhabiting all hypotheses of
+`aa1_weighted_ergodic_rate`, `aa1_quadratic_rate_schedule`, and `aa1_equiv_accelDualProxAdmm` under
+the literal $r^k = \mu(k+1)/3$ schedule ($\mu = 1, \delta' = 1, A = I_2, b \ne 0, x^0 \ne 0$). -/
+theorem exists_nontrivial_aa1_schedule_fin2 :
+    ∃ (fReal : EuclideanSpace ℝ (Fin 2) → ℝ) (μ δ' : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ)
+      (b : EuclideanSpace ℝ (Fin 2)) (r θ : ℤ → ℝ)
+      (x : ℤ → EuclideanSpace ℝ (Fin 2)) (lam : ℤ → EuclideanSpace ℝ (Fin 2)),
+      VariationalAnalysis.IsStronglyConvexWith μ (fun z ↦ ((fReal z : ℝ) : EReal)) ∧
+        IsClosedProperConvex (fun z ↦ ((fReal z : ℝ) : EReal)) ∧
+        0 < μ ∧ 0 < δ' ∧
+        (∀ k : ℕ, 0 < r (k : ℤ)) ∧
+        (∀ k : ℕ, (r (k : ℤ) + μ) * r (k : ℤ) ≥ r ((k : ℤ) + 1) ^ 2) ∧
+        (∀ k : ℤ, -1 ≤ k → θ k = r k / r (k + 1)) ∧
+        (∀ k : ℤ, r k = μ * ((k : ℝ) + 1) / 3) ∧
+        IsAa1Sequence (fun z ↦ ((fReal z : ℝ) : EReal)) A b r δ' θ x lam ∧
+        IsAccelDualProxAdmm1Step (fun z ↦ ((fReal z : ℝ) : EReal)) A b (r 0) (r 1)
+          (δ' / r 1) (-Aᵀ.toEuclideanLin (lam 0) - r 0 • (x 1 - x 0)) (-x 0) (-x 1)
+          (lam 0) (lam 1) ∧
+        x 0 ≠ 0 ∧ b ≠ 0 := by
+  let fReal : EuclideanSpace ℝ (Fin 2) → ℝ := fun z ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2
+  let f : EuclideanSpace ℝ (Fin 2) → EReal := fun z ↦ ((fReal z : ℝ) : EReal)
+  let A : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let b : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+  let r : ℤ → ℝ := fun k ↦ 1 * ((k : ℝ) + 1) / 3
+  let θ : ℤ → ℝ := fun k ↦ r k / r (k + 1)
+  have hsc : VariationalAnalysis.IsStronglyConvexWith 1 f :=
+    VariationalAnalysis.isStronglyConvexWith_half_mul_norm_sq (H := EuclideanSpace ℝ (Fin 2)) 1
+  have hf : IsClosedProperConvex f :=
+    ⟨⟨fun _ ↦ EReal.coe_ne_bot _, ⟨0, EReal.coe_ne_top _⟩⟩, hsc.convex_epigraph zero_le_one,
+      Continuous.lowerSemicontinuous
+        (EReal.continuous_coe_iff.mpr (continuous_const.mul (continuous_norm.pow 2)))⟩
+  have hrPos : ∀ k : ℕ, 0 < r (k : ℤ) := fun k ↦ by dsimp only [r]; push_cast; positivity
+  have hrStep : ∀ k : ℕ, (r (k : ℤ) + 1) * r (k : ℤ) ≥ r ((k : ℤ) + 1) ^ 2 :=
+    fun k ↦ quadratic_schedule_step_ineq (c := 1) le_rfl k
+  let x := aa1IterX f A b r 1 θ 0 b 0
+  let lam := aa1IterLam f A b r 1 θ 0 b 0
+  have hseq : IsAa1Sequence f A b r 1 θ x lam := isAa1Sequence_aa1Iter hf A b hrPos one_pos θ 0 b 0
+  have hadmm : IsAccelDualProxAdmm1Step f A b (r 0) (r 1) (1 / r 1)
+      (-Aᵀ.toEuclideanLin (lam 0) - r 0 • (x 1 - x 0)) (-x 0) (-x 1) (lam 0) (lam 1) :=
+    (aa1_equiv_accelDualProxAdmm hf A b (hrPos 0) (hrPos 1) (div_pos one_pos (hrPos 1))
+      (x 0) (x 1) (lam 0) (lam 1)).mp (by simpa [θ] using hseq.2 0)
+  have hb_ne : b ≠ 0 := by
+    intro hb0
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) hb0
+    simp [b] at h0
+  exact ⟨fReal, 1, 1, A, b, r, θ, x, lam, hsc, hf, one_pos, one_pos, hrPos, hrStep,
+    fun _ _ ↦ rfl, fun _ ↦ rfl, hseq, hadmm, hb_ne, hb_ne⟩
 
 end AcceleratedBalm
 

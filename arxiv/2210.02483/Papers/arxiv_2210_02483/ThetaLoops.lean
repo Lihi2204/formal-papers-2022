@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Refik Mansuroglu, Hanno Sahlmann, "No
-   invariant perfect qubit codes", arXiv:2210.02483 (v1), https://arxiv.org/abs/2210.02483, DOI:
+   invariant perfect qubit codes", arXiv:2210.02483 (v2), https://arxiv.org/abs/2210.02483, DOI:
    https://doi.org/10.1007/JHEP02(2023)062. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ This module extends `Papers.arxiv_2210_02483.BinorCalculus` from spin-`1/2` init
 (`Chapters/thetaNet.tex`, lines 42–51, , eq. (B.7)), Corollary B.3
 (`Chapters/thetaNet.tex`, lines 53–62, , eq. (B.8)), and Definition 4.3
 (`Chapters/sufficient_cond.tex`, lines 31–39, ) of Mansuroglu and Sahlmann
-(`arXiv:2210.02483v1`) under standard Lean axioms.
+(`arXiv:2210.02483v2`) under standard Lean axioms.
 
 ## Main declarations
 

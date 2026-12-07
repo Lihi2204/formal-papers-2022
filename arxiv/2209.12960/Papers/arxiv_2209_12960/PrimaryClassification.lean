@@ -59,7 +59,7 @@ topology, together with concrete positive and negative benchmarks on Noetherian 
 
 ## Source correspondence
 
-- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v1`, Section 4.5):
+- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v2`, Section 4.5):
   - Final classification theorem (`(1) ↔ (2) ↔ (3)`):
     `Papers.arxiv_2209_12960.prmSet_noetherian_tfae`,
     `Papers.arxiv_2209_12960.quasiSober_prmSet_iff_spectralSpace_prmSet`,

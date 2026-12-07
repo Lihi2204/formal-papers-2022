@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sina Kamali, Shayan Shabihi, Mohammad Taha
    Fakharian, Alireza Arbabi, Pouriya Tajmehrabi, Mohammad Saadati, Behnam Bahrak, "RPoA:
-   Redefined Proof of Activity", arXiv:2210.08923 (v1), https://arxiv.org/abs/2210.08923.
+   Redefined Proof of Activity", arXiv:2210.08923 (v3), https://arxiv.org/abs/2210.08923.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Data.Fin.VecNotation
 
 Formalization of the security model and fee mechanisms of Redefined Proof of Activity (RPoA)
 from Sections IV and V of Kamali, Shabihi, Fakharian, Arbabi, Tajmehrabi, Saadati, and Bahrak,
-*RPoA: Redefined Proof of Activity*, `arXiv:2210.08923v1`.
+*RPoA: Redefined Proof of Activity*, `arXiv:2210.08923v3`.
 
 ## Main declarations
 
@@ -47,11 +47,11 @@ from Sections IV and V of Kamali, Shabihi, Fakharian, Arbabi, Tajmehrabi, Saadat
 
 Formalizes Definitions 8–11, Equations (7)–(10), the $> 50\%$ coalition threshold, Sybil
 entrance fee growth, and dynamic upload fee monotonicity from Sections IV and V of
-`arXiv:2210.08923v1`.
+`arXiv:2210.08923v3`.
 
 ## Formalization Notes
 
-In Equation (7) of `arXiv:2210.08923v1`, the denominator of user power writes `g(u') \cdot w(u')`
+In Equation (7) of `arXiv:2210.08923v3`, the denominator of user power writes `g(u') \cdot w(u')`
 instead of `g(u') \cdot \psi(u')`; `userPowerRaw` formalizes the literal formula while
 `userPower` formalizes the normalized power with `w = \psi`, and
 `userPowerRaw_sum_ne_one_counterexample` witnesses a positive configuration whose raw powers do

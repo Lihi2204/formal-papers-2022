@@ -32,6 +32,9 @@ import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.LinearAlgebra.Charpoly.ToMatrix
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Eigenspace.Zero
 import TauCeti.LinearAlgebra.Matrix.Charpoly.Newton
 import TauCeti.LinearAlgebra.Matrix.Charpoly.Roots
 import TauCeti.RingTheory.Polynomial.RootEnumeration
@@ -45,7 +48,7 @@ theory and low-dimensional trace-determinant specializations), and the general S
 extended Cayley–Hamilton–Ziebur theorem, sharpness of regularity at $n = 3$, singularly
 non-autonomous matrix perturbations, and Vieta eigenvalue coefficient formulas) of Flank D. M.
 Bezerra and Lucas A. Santos, *"An extended version of the Cayley-Hamilton-Ziebur Theorem"*
-(`arXiv:2210.01976v1`), under standard Lean axioms.
+(`arXiv:2210.01976v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,12 +63,13 @@ Bezerra and Lucas A. Santos, *"An extended version of the Cayley-Hamilton-Ziebur
 * `Papers.arxiv_2210_01976.cayley_hamilton_ziebur_vector`,
   `Papers.arxiv_2210_01976.cayley_hamilton_ziebur_component`,
   `Papers.arxiv_2210_01976.cayley_hamilton_ziebur_modal_atoms`,
+  `Papers.arxiv_2210_01976.cayley_hamilton_ziebur_modal_atoms_general`,
   `Papers.arxiv_2210_01976.det_fin_two_eq_half_trace_sq`,
   `Papers.arxiv_2210_01976.cayley_hamilton_ziebur_fin_two`,
   `Papers.arxiv_2210_01976.det_fin_three_eq_sixth_trace_cube`,
   `Papers.arxiv_2210_01976.cayley_hamilton_ziebur_fin_three`:
-  vector, componentwise, separable modal-atom, and explicit $2 \times 2$ and $3 \times 3$ forms of
-  the classical Cayley–Hamilton–Ziebur theorem.
+  vector, componentwise, separable and general polynomial-exponential modal-atom, and explicit
+  $2 \times 2$ and $3 \times 3$ forms of the classical Cayley–Hamilton–Ziebur theorem.
 * `Papers.arxiv_2210_01976.hornerCharpoly`,
   `Papers.arxiv_2210_01976.hornerCharpoly_succ`,
   `Papers.arxiv_2210_01976.aeval_self_hornerCharpoly_eq_faddeevMatrix`:
@@ -78,10 +82,12 @@ Bezerra and Lucas A. Santos, *"An extended version of the Cayley-Hamilton-Ziebur
   `Papers.arxiv_2210_01976.extended_cayley_hamilton_ziebur_of_le_two`,
   `Papers.arxiv_2210_01976.exists_contDiff_one_not_differentiableAt_fin_three`:
   smoothness bootstrap, $k$-th derivative expansion, unsplit and split forms of the extended
-  Cayley–Hamilton–Ziebur identity under sharp $C^{n-1}$ regularity, $C^1$ specialization for
-  $n \le 2$, and a $3 \times 3$ $C^1$ counterexample showing non-differentiability of $X''(0)$ and
+  Cayley–Hamilton–Ziebur identity under sharp $C^{n-1}$ regularity (with $1 \le n$ guarding
+  $p_{n-1, A}$ in Definition 2.1 and Eq. (2.1)), $C^1$ specialization for $n \le 2$, and a
+  $3 \times 3$ $C^1$ counterexample showing non-differentiability of $X''(0)$ and
   $\partial_t F(t, X(t))|_{t=0}$.
 * `Papers.arxiv_2210_01976.singular_nonautonomous_perturbation_iff`,
+  `Papers.arxiv_2210_01976.extended_cayley_hamilton_ziebur_singular_nonautonomous`,
   `Papers.arxiv_2210_01976.coeff_charpoly_eq_sign_esymm_roots`:
   semilinear reformulation of singularly non-autonomous perturbations $A(t) = A + B(t)$ and Vieta's
   symmetric-function expression for characteristic polynomial coefficients.
@@ -89,36 +95,41 @@ Bezerra and Lucas A. Santos, *"An extended version of the Cayley-Hamilton-Ziebur
 ## Source correspondence
 
 * `main.tex`, Section 1 (lines 51–118):
-  - `\label{Equa01}` (lines 54–60): `colVecEquiv`, `IsSemilinearCauchySol`,
+  - Eq. (1.1) (lines 54–60): `colVecEquiv`, `IsSemilinearCauchySol`,
     `hasDerivWithinAt_Ici_of_isSemilinearCauchySol`, `eqOn_Ici_of_isSemilinearCauchySol`,
     `linearCauchySol`
-  - `\label{Theorem_0}`, `\label{Eq0}` (lines 65–90): `cayley_hamilton_ziebur_vector`,
-    `cayley_hamilton_ziebur_component`, `cayley_hamilton_ziebur_modal_atoms`
-  - `\label{EquaExemp2}` (lines 92–99): `det_fin_two_eq_half_trace_sq`,
+  - Theorem 1.1, Eq. (1.2) (lines 65–90): `cayley_hamilton_ziebur_vector`,
+    `cayley_hamilton_ziebur_component`, `cayley_hamilton_ziebur_modal_atoms`,
+    `cayley_hamilton_ziebur_modal_atoms_general`
+  - Lines 92–99: `det_fin_two_eq_half_trace_sq`,
     `det_fin_two_eq_half_trace_sq_real`, `cayley_hamilton_ziebur_fin_two`
-  - `\label{EquaExemp3}` (lines 101–108): `det_fin_three_eq_sixth_trace_cube`,
+  - Lines 101–108: `det_fin_three_eq_sixth_trace_cube`,
     `det_fin_three_eq_sixth_trace_cube_real`, `cayley_hamilton_ziebur_fin_three`
-* `main.tex`, Section 2 (lines 119–224 and 349–370):
-  - Definition 2.1 (lines 121–131): `hornerCharpoly` and its algebraic/matrix-evaluation API
-  - `\label{Theorem_1}`, `\label{MainEqqq}` (lines 137–223):
+* `main.tex`, Section 2 (lines 123–225 and 352–373):
+  - Definition 2.1 (lines 125–135): `hornerCharpoly` and its algebraic/matrix-evaluation API
+  - Theorem 2.2, Eq. (2.4) (lines 141–225):
     `contDiffOn_of_semilinear_ode`, `iteratedDeriv_semilinear_ode`,
     `extended_cayley_hamilton_ziebur_sum`, `extended_cayley_hamilton_ziebur`,
     `extended_cayley_hamilton_ziebur_of_le_two`
-  - Remark 2.7 (lines 349–366): `singular_nonautonomous_perturbation_iff`
-  - Remark 2.8 (lines 368–370): `coeff_charpoly_eq_sign_esymm_roots`
+  - Remark 2.7 (lines 352–369): `singular_nonautonomous_perturbation_iff`,
+    `extended_cayley_hamilton_ziebur_singular_nonautonomous`
+  - Remark 2.8 (lines 371–373): `coeff_charpoly_eq_sign_esymm_roots`
 
 ## Formalization Notes
 
-* In Theorem 2.2 (`\label{Theorem_1}`, line 138), $F$ is stated only to be $C^1$, whereas the
-  equation `\label{Eqq}` and proof (lines 190–213) differentiate $t \mapsto F(t, X(t))$ up to order
-  $n - 1$ and $X$ up to order $n$. For $n \le 2$, $C^1$ regularity suffices
-  (`extended_cayley_hamilton_ziebur_of_le_two`); for general $n \ge 1$, the sharp sufficient
-  hypothesis is `ContDiff ℝ (n - 1 : ℕ) F` (`extended_cayley_hamilton_ziebur`), and for $n = 3$ a
-  $C^1$ map $F$ need not admit a differentiable first derivative of $t \mapsto F(t, X(t))$ or second
-  derivative of $X$ (`exists_contDiff_one_not_differentiableAt_fin_three`).
-* In Remark 2.7 (line 365), $G(t, X(t)) = F(t, X(t)) - B(t)$ omits the state factor $X(t)$ after
+* In Theorem 2.2 (line 141), $n \ge 1$ is required so that $p_{n-1, A}$ lies
+  within Definition 2.1 ($0 \le j \le n$) and Eq. (2.1) splits off $p_{n-1, A}(A) F(t, X(t))$, and
+  $F$ is stated only to be $C^1$, whereas Eq. (2.1) and the proof (lines 184–224)
+  differentiate $t \mapsto F(t, X(t))$ up to order $n - 1$ and $X$ up to order $n$. For $n \le 2$,
+  $C^1$ regularity suffices (`extended_cayley_hamilton_ziebur_of_le_two`); for general $n \ge 1$,
+  the sharp sufficient hypothesis is `ContDiff ℝ (n - 1 : ℕ) F` (`extended_cayley_hamilton_ziebur`),
+  and for $n = 3$ a $C^1$ map $F$ need not admit a differentiable first derivative of
+  $t \mapsto F(t, X(t))$ or second derivative of $X$
+  (`exists_contDiff_one_not_differentiableAt_fin_three`).
+* In Remark 2.7 (line 368), $G(t, X(t)) = F(t, X(t)) - B(t)$ omits the state factor $X(t)$ after
   $B(t)$; the dimensionally consistent perturbation term is $F(t, X(t)) - B(t) X(t)$
-  (`singular_nonautonomous_perturbation_iff`).
+  (`singular_nonautonomous_perturbation_iff`,
+  `extended_cayley_hamilton_ziebur_singular_nonautonomous`).
 -/
 
 public section
@@ -231,14 +242,12 @@ def colVecEquiv (n : ℕ) : (Fin n → ℂ) ≃ₗ[ℂ] Matrix (Fin n) (Fin 1) �
 /-- Entrywise evaluation of `colVecEquiv`. -/
 @[simp, grind =]
 theorem colVecEquiv_apply (n : ℕ) (v : Fin n → ℂ) (i : Fin n) (j : Fin 1) :
-    colVecEquiv n v i j = v i := by
-  rfl
+    colVecEquiv n v i j = v i := by rfl
 
 /-- Entrywise evaluation of `(colVecEquiv n).symm`. -/
 @[simp, grind =]
 theorem colVecEquiv_symm_apply (n : ℕ) (M : Matrix (Fin n) (Fin 1) ℂ) (i : Fin n) :
-    (colVecEquiv n).symm M i = M i 0 := by
-  rfl
+    (colVecEquiv n).symm M i = M i 0 := by rfl
 
 /-- Compatibility of `colVecEquiv` with matrix-column multiplication and `Matrix.mulVec`. -/
 @[simp, grind =]
@@ -257,15 +266,13 @@ def IsLinearOdeSolOn {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (X : ℝ → Fin
 /-- Definitional expansion of `IsLinearOdeSolOn`. -/
 theorem isLinearOdeSolOn_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (X : ℝ → Fin n → ℂ)
     (U : Set ℝ) :
-    IsLinearOdeSolOn A X U = ∀ t ∈ U, HasDerivAt X (A *ᵥ X t) t := by
-  rfl
+    IsLinearOdeSolOn A X U = ∀ t ∈ U, HasDerivAt X (A *ᵥ X t) t := by rfl
 
 /-- Characterization of `IsLinearOdeSolOn` in terms of pointwise `HasDerivAt`. -/
 @[simp, grind =]
 theorem isLinearOdeSolOn_iff {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ} {X : ℝ → Fin n → ℂ}
     {U : Set ℝ} :
-    IsLinearOdeSolOn A X U ↔ ∀ t ∈ U, HasDerivAt X (A *ᵥ X t) t := by
-  rfl
+    IsLinearOdeSolOn A X U ↔ ∀ t ∈ U, HasDerivAt X (A *ᵥ X t) t := by rfl
 
 /-- Predicate asserting that $X : \mathbb{R} \to \mathrm{Fin}\, n \to \mathbb{C}$ solves the
 non-autonomous semilinear Cauchy problem $X'(t) = A X(t) + F(t, X(t))$ for $t > \tau$ with
@@ -284,19 +291,17 @@ theorem isSemilinearCauchySol_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ)
     IsSemilinearCauchySol A F τ X₀ X =
       (ContinuousOn X (Set.Ici τ) ∧
         (∀ t > τ, HasDerivAt X (A *ᵥ X t + F (t, X t)) t) ∧
-        X τ = X₀) := by
-  rfl
+        X τ = X₀) := by rfl
 
 /-- Characterization of `IsSemilinearCauchySol` into continuity on $[\tau, \infty)$, strict interior
 ODE satisfaction on $(\tau, \infty)$, and initial condition at $\tau$. -/
-@[simp, grind =]
+@[grind =]
 theorem isSemilinearCauchySol_iff {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
     {F : ℝ × (Fin n → ℂ) → (Fin n → ℂ)} {τ : ℝ} {X₀ : Fin n → ℂ} {X : ℝ → Fin n → ℂ} :
     IsSemilinearCauchySol A F τ X₀ X ↔
       ContinuousOn X (Set.Ici τ) ∧
         (∀ t > τ, HasDerivAt X (A *ᵥ X t + F (t, X t)) t) ∧
-        X τ = X₀ := by
-  rfl
+        X τ = X₀ := by rfl
 
 /-- Any global solution on $\mathbb{R}$ satisfying $X'(t) = A X(t) + F(t, X(t))$ everywhere and
 $X(\tau) = X_0$ restricts to a solution of the semilinear Cauchy problem on $[\tau, \infty)$. -/
@@ -396,21 +401,18 @@ noncomputable def linearCauchySol {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (τ
 
 /-- Function-level defining formula for `linearCauchySol`. -/
 theorem linearCauchySol_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (τ : ℝ) (X₀ : Fin n → ℂ) :
-    linearCauchySol A τ X₀ = fun t ↦ NormedSpace.exp ((t - τ) • A) *ᵥ X₀ := by
-  rfl
+    linearCauchySol A τ X₀ = fun t ↦ NormedSpace.exp ((t - τ) • A) *ᵥ X₀ := by rfl
 
 /-- Pointwise evaluation of `linearCauchySol`. -/
 @[simp, grind =]
 theorem linearCauchySol_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (τ : ℝ) (X₀ : Fin n → ℂ)
     (t : ℝ) :
-    linearCauchySol A τ X₀ t = NormedSpace.exp ((t - τ) • A) *ᵥ X₀ := by
-  rfl
+    linearCauchySol A τ X₀ t = NormedSpace.exp ((t - τ) • A) *ᵥ X₀ := by rfl
 
 /-- Initial value of `linearCauchySol` at $t = \tau$. -/
 @[grind =]
 theorem linearCauchySol_init {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (τ : ℝ) (X₀ : Fin n → ℂ) :
-    linearCauchySol A τ X₀ τ = X₀ := by
-  simp [linearCauchySol_apply]
+    linearCauchySol A τ X₀ τ = X₀ := by simp [linearCauchySol_apply]
 
 private lemma hasDerivAt_exp_sub_smul_entry {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (τ t : ℝ)
     (i j : Fin n) :
@@ -660,7 +662,8 @@ theorem cayley_hamilton_ziebur_component {n : ℕ} {A : Matrix (Fin n) (Fin n) �
 
 /-- Canonical `Fintype` structure on the subtype of characteristic roots
 $\{\lambda \in \mathbb{C} \mid \det(A - \lambda I) = 0\}$ via `Polynomial.rootSet`. -/
-noncomputable instance instFintypeDetSubSmulOneEqZero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
+noncomputable scoped instance instFintypeDetSubSmulOneEqZero {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℂ) :
     Fintype {lam : ℂ // (A - lam • (1 : Matrix (Fin n) (Fin n) ℂ)).det = 0} :=
   Fintype.ofEquiv (A.charpoly.rootSet ℂ) (Equiv.subtypeEquivRight fun lam ↦ by
     rw [det_sub_smul_one_eq_zero_iff_isRoot_charpoly,
@@ -722,6 +725,140 @@ theorem cayley_hamilton_ziebur_modal_atoms {n : ℕ} {A : Matrix (Fin n) (Fin n)
   have he_val : (e i).1 = s i := rfl
   rw [he_val, mul_comm]
 
+/-- **General modal atom decomposition (unrestricted)**: for any $A \in M_n(\mathbb{C})$ (without
+assuming `A.charpoly.Separable`), every global solution of $X'(t) = A X(t)$ on $\mathbb{R}$ is a
+vector linear combination of polynomial-exponential atoms $t^k \exp(\lambda t)$ ($0 \le k <
+m_\lambda$) built from the roots $\lambda$ of $\det(A - \lambda I) = 0$. -/
+theorem cayley_hamilton_ziebur_modal_atoms_general {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
+    {X : ℝ → Fin n → ℂ} (hX : ∀ t : ℝ, HasDerivAt X (A *ᵥ X t) t) :
+    ∃ c : {lam : ℂ // (A - lam • (1 : Matrix (Fin n) (Fin n) ℂ)).det = 0} → Fin n → Fin n → ℂ,
+      (∀ r (k : Fin n), A.charpoly.rootMultiplicity r.1 ≤ k.1 → c r k = 0) ∧
+      ∀ t : ℝ, X t = ∑ r, ∑ k : Fin n,
+        ((t : ℂ) ^ k.1 * Complex.exp (r.1 * (t : ℂ))) • c r k := by
+  rcases n with _ | n
+  · exact ⟨0, fun _ _ _ ↦ rfl, fun t ↦ Subsingleton.elim _ _⟩
+  let f : Module.End ℂ (Fin (n + 1) → ℂ) := A.toLin'
+  have hmem0 : X 0 ∈ (⨆ μ : ℂ, f.maxGenEigenspace μ) := by
+    rw [Module.End.iSup_maxGenEigenspace_eq_top]; trivial
+  obtain ⟨v, hv_mem, hv_sum⟩ := (Submodule.mem_iSup_iff_exists_finsupp _ _).mp hmem0
+  have hnil_mult : ∀ μ (w : Fin (n + 1) → ℂ), w ∈ f.maxGenEigenspace μ →
+      ((A - μ • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) ^
+        (A.charpoly.rootMultiplicity μ)) *ᵥ w = 0 := by
+    intro μ w hw
+    let g := (f - algebraMap ℂ (Module.End ℂ (Fin (n + 1) → ℂ)) μ).restrict
+      (Module.End.mapsTo_maxGenEigenspace_of_comm (Algebra.mul_sub_algebraMap_commutes f μ) μ)
+    have hae := LinearMap.aeval_self_charpoly g
+    rw [(Module.End.isNilpotent_restrict_maxGenEigenspace_sub_algebraMap
+      f μ).charpoly_eq_X_pow_finrank, map_pow, Polynomial.aeval_X] at hae
+    have hfin : Module.finrank ℂ (f.maxGenEigenspace μ) = A.charpoly.rootMultiplicity μ := by
+      rw [LinearMap.finrank_maxGenEigenspace_eq, Matrix.charpoly_toLin']
+    have hpow : (g ^ A.charpoly.rootMultiplicity μ) ⟨w, hw⟩ = 0 := by rw [← hfin, hae]; rfl
+    have hpow_val : ∀ m : ℕ, ((g ^ m) ⟨w, hw⟩).1 =
+        ((f - algebraMap ℂ (Module.End ℂ (Fin (n + 1) → ℂ)) μ) ^ m) w := fun m ↦ by
+      induction m with
+      | zero => rfl
+      | succ m ih =>
+        rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]; rfl
+    have hsub : ((f - algebraMap ℂ (Module.End ℂ (Fin (n + 1) → ℂ)) μ) ^
+        A.charpoly.rootMultiplicity μ) w = 0 := by
+      rw [← hpow_val (A.charpoly.rootMultiplicity μ), hpow]; rfl
+    have hlin : f - algebraMap ℂ (Module.End ℂ (Fin (n + 1) → ℂ)) μ =
+        (A - μ • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)).toLin' := by
+      ext i j; simp [f, Algebra.algebraMap_eq_smul_one, map_sub, map_smul]
+    rwa [hlin, ← Matrix.toLin'_pow, Matrix.toLin'_apply] at hsub
+  let c : {lam : ℂ // (A - lam • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)).det = 0} →
+      Fin (n + 1) → Fin (n + 1) → ℂ :=
+    fun r k ↦ ((k.1.factorial : ℂ)⁻¹) •
+      ((A - r.1 • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) ^ k.1 *ᵥ v r.1)
+  refine ⟨c, fun r k hk ↦ ?_, ?_⟩
+  · dsimp only [c]
+    rw [← Nat.sub_add_cancel hk, pow_add, ← Matrix.mulVec_mulVec,
+      hnil_mult r.1 (v r.1) (hv_mem r.1), Matrix.mulVec_zero, smul_zero]
+  · have hv_root : ∀ μ ∈ v.support,
+        (A - μ • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)).det = 0 := fun μ hμ ↦ by
+      have hpos : 0 < Module.finrank ℂ (f.maxGenEigenspace μ) :=
+        Module.finrank_pos_iff_exists_ne_zero.mpr ⟨⟨v μ, hv_mem μ⟩, by
+          simpa using Finsupp.mem_support_iff.mp hμ⟩
+      rw [LinearMap.finrank_maxGenEigenspace_eq, Matrix.charpoly_toLin'] at hpos
+      exact (det_sub_smul_one_eq_zero_iff_isRoot_charpoly A μ).mpr
+        ((Polynomial.rootMultiplicity_pos A.charpoly_monic.ne_zero).mp hpos)
+    let Y : ℝ → Fin (n + 1) → ℂ := fun t ↦
+      ∑ r, ∑ k : Fin (n + 1), ((t : ℂ) ^ k.1 * Complex.exp (r.1 * (t : ℂ))) • c r k
+    have hY_deriv : ∀ t : ℝ, HasDerivAt Y (A *ᵥ Y t) t := fun t ↦ by
+      have hterm : ∀ r :
+          {lam : ℂ // (A - lam • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)).det = 0},
+          HasDerivAt (fun s : ℝ ↦ ∑ k : Fin (n + 1),
+              ((s : ℂ) ^ k.1 * Complex.exp (r.1 * (s : ℂ))) • c r k)
+            (A *ᵥ ∑ k : Fin (n + 1),
+              ((t : ℂ) ^ k.1 * Complex.exp (r.1 * (t : ℂ))) • c r k) t := fun r ↦ by
+        set N := A - r.1 • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
+        let S : ℝ → Fin (n + 1) → ℂ := fun s ↦ ∑ k : Fin (n + 1), ((s : ℂ) ^ k.1) • c r k
+        have hS_deriv : HasDerivAt S (N *ᵥ S t) t := by
+          have hk_d : ∀ k : Fin (n + 1), HasDerivAt (fun s : ℝ ↦ ((s : ℂ) ^ k.1) • c r k)
+              (if k.1 = 0 then 0 else ((k.1 : ℂ) * (t : ℂ) ^ (k.1 - 1)) • c r k) t := by
+            intro k; by_cases hk0 : k.1 = 0
+            · simp only [hk0, pow_zero, ↓reduceIte]; exact hasDerivAt_const t _
+            · simp only [hk0, ↓reduceIte]
+              exact ((hasDerivAt_pow k.1 (t : ℂ)).comp_ofReal).smul_const (c r k)
+          refine (HasDerivAt.fun_sum fun k _ ↦ hk_d k).congr_deriv ?_
+          rw [Fin.sum_univ_succ]
+          simp only [Fin.val_zero, ↓reduceIte, zero_add, Fin.val_succ, Nat.add_eq_zero_iff,
+            one_ne_zero, and_false, Nat.add_sub_cancel]
+          rw [Matrix.mulVec_sum, Fin.sum_univ_castSucc]
+          have hm_le : A.charpoly.rootMultiplicity r.1 ≤ n + 1 := by
+            rw [← Polynomial.count_roots]
+            exact (Multiset.count_le_card _ _).trans (by
+              simpa [Matrix.charpoly_natDegree_eq_dim] using Polynomial.card_roots' A.charpoly)
+          have hlast : N *ᵥ (((t : ℂ) ^ (Fin.last n : ℕ)) • c r (Fin.last n)) = 0 := by
+            have hpow_n1 : N ^ (n + 1) =
+                N ^ (n + 1 - A.charpoly.rootMultiplicity r.1) *
+                  N ^ A.charpoly.rootMultiplicity r.1 := by
+              rw [← pow_add, Nat.sub_add_cancel hm_le]
+            have hpow_last : N *ᵥ (N ^ n *ᵥ v r.1) = 0 := by
+              rw [Matrix.mulVec_mulVec, ← pow_succ', hpow_n1, ← Matrix.mulVec_mulVec,
+                hnil_mult r.1 (v r.1) (hv_mem r.1), Matrix.mulVec_zero]
+            simp [c, N, Matrix.mulVec_smul, hpow_last]
+          rw [hlast, add_zero]
+          refine Finset.sum_congr rfl fun m _ ↦ ?_
+          dsimp only [c]; simp only [Fin.val_succ, Fin.val_castSucc]
+          rw [Matrix.mulVec_smul, Matrix.mulVec_smul, Matrix.mulVec_mulVec, ← pow_succ',
+            smul_smul, smul_smul, Nat.factorial_succ, Nat.cast_mul, mul_inv]
+          have hm1 : ((m.1 + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero m.1)
+          congr 1
+          rw [mul_assoc, mul_left_comm ((m.1 + 1 : ℕ) : ℂ) ((t : ℂ) ^ m.1),
+            ← mul_assoc ((m.1 + 1 : ℕ) : ℂ), mul_inv_cancel₀ hm1, one_mul]
+        have hexp : HasDerivAt (fun s : ℝ ↦ Complex.exp (r.1 * (s : ℂ)))
+            (r.1 * Complex.exp (r.1 * (t : ℂ))) t := by
+          have hlin : HasDerivAt (fun s : ℝ ↦ r.1 * (s : ℂ)) r.1 t := by
+            simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one, mul_one] using
+              (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul r.1
+          exact ((Complex.hasDerivAt_exp (r.1 * (t : ℂ))).comp t hlin).congr_deriv
+            (mul_comm _ r.1)
+        have heq_fun : (fun s : ℝ ↦ Complex.exp (r.1 * (s : ℂ)) • S s) =
+            fun s : ℝ ↦ ∑ k : Fin (n + 1),
+              ((s : ℂ) ^ k.1 * Complex.exp (r.1 * (s : ℂ))) • c r k := by
+          ext s; simp only [S, Finset.smul_sum, smul_smul, mul_comm (Complex.exp _)]
+        refine ((hexp.smul hS_deriv).congr_of_eventuallyEq
+          (Filter.Eventually.of_forall (congr_fun heq_fun.symm))).congr_deriv ?_
+        have hNA : r.1 • S t + N *ᵥ S t = A *ᵥ S t := by
+          simp [N, Matrix.sub_mulVec, Matrix.smul_mulVec]
+        rw [← congr_fun heq_fun t, Matrix.mulVec_smul, ← hNA]
+        ext i; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+      simpa only [Y, Matrix.mulVec_sum] using HasDerivAt.fun_sum fun r _ ↦ hterm r
+    have hY_init : Y 0 = X 0 := by
+      simp only [Y, Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one]
+      have hsum_k : ∀ r :
+          {lam : ℂ // (A - lam • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)).det = 0},
+          (∑ k : Fin (n + 1), (0 : ℂ) ^ k.1 • c r k) = v r.1 := fun r ↦ by
+        rw [Fin.sum_univ_succ]; simp [c]
+      simp_rw [hsum_k, ← hv_sum, Finsupp.sum]
+      rw [← Finset.sum_image (f := v) (g := Subtype.val) (fun _ _ _ _ h ↦ Subtype.ext h)]
+      exact (Finset.sum_subset
+        (fun μ hμ ↦ Finset.mem_image.mpr ⟨⟨μ, hv_root μ hμ⟩, Finset.mem_univ _, rfl⟩)
+        fun μ _ hμ ↦ Finsupp.notMem_support_iff.mp hμ).symm
+    exact fun t ↦ (eq_linearCauchySol_of_forall_hasDerivAt hX rfl t).trans
+      (eq_linearCauchySol_of_forall_hasDerivAt hY_deriv hY_init t).symm
+
 /-! ### Low-Dimensional Trace-Determinant Identities and Scalar ODEs ($n = 2, 3$) -/
 
 /-- For a $2 \times 2$ complex matrix $A$, $\det(A) = \frac{1}{2}(\mathrm{tr}(A)^2 -
@@ -754,9 +891,7 @@ theorem cayley_hamilton_ziebur_fin_two {A : Matrix (Fin 2) (Fin 2) ℂ}
   have hc0 : A.charpoly.coeff 0 = A.det := by
     have hd := Matrix.det_eq_sign_charpoly_coeff A
     rw [Fintype.card_fin] at hd
-    have hpow : (-1 : ℂ) ^ 2 = 1 := by ring
-    rw [hpow, one_mul] at hd
-    exact hd.symm
+    linear_combination -hd
   rw [hc0, hc1, hc2, iteratedDeriv_zero, iteratedDeriv_one] at h
   linear_combination h
 
@@ -769,8 +904,7 @@ theorem det_fin_three_eq_sixth_trace_cube (A : Matrix (Fin 3) (Fin 3) ℂ) :
   have hcard := A.coeff_charpolyRev_card
   rw [Fintype.card_fin, coeff_charpolyRev_three_eq_neg_sixth_trace_cube] at hcard
   have hpow : (-1 : ℂ) ^ 3 = -1 := by ring
-  rw [hpow] at hcard
-  linear_combination hcard
+  rw [hpow] at hcard; linear_combination hcard
 
 /-- Real counterpart of `det_fin_three_eq_sixth_trace_cube` for $A \in M_3(\mathbb{R})$. -/
 theorem det_fin_three_eq_sixth_trace_cube_real (A : Matrix (Fin 3) (Fin 3) ℝ) :
@@ -779,8 +913,7 @@ theorem det_fin_three_eq_sixth_trace_cube_real (A : Matrix (Fin 3) (Fin 3) ℝ) 
   have hcard := A.coeff_charpolyRev_card
   rw [Fintype.card_fin, coeff_charpolyRev_three_eq_neg_sixth_trace_cube] at hcard
   have hpow : (-1 : ℝ) ^ 3 = -1 := by ring
-  rw [hpow] at hcard
-  linear_combination hcard
+  rw [hpow] at hcard; linear_combination hcard
 
 /-- Third-order scalar homogeneous ODE
 $x_j'''(t) - \mathrm{tr}(A) x_j''(t) + \frac{1}{2}(\mathrm{tr}(A)^2 - \mathrm{tr}(A^2)) x_j'(t) -
@@ -806,8 +939,7 @@ theorem cayley_hamilton_ziebur_fin_three {A : Matrix (Fin 3) (Fin 3) ℂ}
     have hd := Matrix.det_eq_sign_charpoly_coeff A
     rw [Fintype.card_fin] at hd
     have hpow : (-1 : ℂ) ^ 3 = -1 := by ring
-    rw [hpow] at hd
-    linear_combination hd
+    rw [hpow] at hd; linear_combination hd
   rw [hc0, hc1, hc2, hc3, iteratedDeriv_zero, iteratedDeriv_one] at h
   linear_combination h
 
@@ -824,8 +956,8 @@ noncomputable def hornerCharpoly {n : ℕ} {R : Type*} [CommRing R]
 theorem hornerCharpoly_def {n : ℕ} {R : Type*} [CommRing R]
     (A : Matrix (Fin n) (Fin n) R) (j : ℕ) :
     hornerCharpoly A j =
-      ∑ m ∈ Finset.range (j + 1), Polynomial.C (A.charpoly.coeff (n - j + m)) * Polynomial.X ^ m :=
-  by rfl
+      ∑ m ∈ Finset.range (j + 1),
+        Polynomial.C (A.charpoly.coeff (n - j + m)) * Polynomial.X ^ m := by rfl
 
 /-- At index $j = 0$, `hornerCharpoly A 0` is the constant polynomial $1$. -/
 @[simp, grind =]
@@ -840,10 +972,8 @@ theorem hornerCharpoly_zero {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin 
 theorem hornerCharpoly_self {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin n) (Fin n) R) :
     hornerCharpoly A n = A.charpoly := by
   nontriviality R
-  rw [hornerCharpoly_def, Nat.sub_self]
-  simp only [zero_add]
-  have hdeg : A.charpoly.natDegree = n := by
-    rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
+  rw [hornerCharpoly_def, Nat.sub_self]; simp only [zero_add]
+  have hdeg : A.charpoly.natDegree = n := by rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
   conv_rhs => rw [A.charpoly.as_sum_range_C_mul_X_pow, hdeg]
 
 /-- Horner step recurrence: for $j + 1 \le n$,
@@ -856,9 +986,7 @@ theorem hornerCharpoly_succ {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin 
     Finset.mul_sum]
   refine congr_arg (· + Polynomial.C (A.charpoly.coeff (n - (j + 1))))
     (Finset.sum_congr rfl fun m _ ↦ ?_)
-  have hidx : n - (j + 1) + (m + 1) = n - j + m := by omega
-  rw [hidx, pow_succ']
-  ring
+  rw [show n - (j + 1) + (m + 1) = n - j + m by omega, pow_succ']; ring
 
 /-- Explicit coefficient formula for `hornerCharpoly A j`. -/
 theorem coeff_hornerCharpoly {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin n) (Fin n) R)
@@ -872,9 +1000,9 @@ theorem coeff_hornerCharpoly {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin
   · rw [ite_eq_left hkj, Finset.sum_ite_eq (Finset.range (j + 1)) k,
       ite_eq_left (Finset.mem_range.mpr (Nat.lt_succ_of_le hkj))]
   · rw [ite_eq_right hkj]
-    refine Finset.sum_eq_zero fun m hm ↦ ite_eq_right fun hkm ↦ hkj ?_
-    subst hkm
-    exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
+    refine Finset.sum_eq_zero fun m hm ↦ ?_
+    have hm_le : m ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
+    split_ifs with hkm <;> [exact absurd (by omega) hkj; rfl]
 
 /-- For $j \le n$ over a nontrivial commutative ring, `hornerCharpoly A j` has degree $j$. -/
 theorem natDegree_hornerCharpoly {n : ℕ} {R : Type*} [CommRing R] [Nontrivial R]
@@ -890,8 +1018,7 @@ theorem natDegree_hornerCharpoly {n : ℕ} {R : Type*} [CommRing R] [Nontrivial 
 theorem monic_hornerCharpoly {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin n) (Fin n) R)
     {j : ℕ} (hj : j ≤ n) :
     (hornerCharpoly A j).Monic := by
-  rw [Polynomial.Monic, Polynomial.leadingCoeff]
-  nontriviality R
+  rw [Polynomial.Monic, Polynomial.leadingCoeff]; nontriviality R
   rw [natDegree_hornerCharpoly A hj, coeff_hornerCharpoly, ite_eq_left le_rfl,
     Nat.sub_add_cancel hj, coeff_charpoly_self]
 
@@ -911,8 +1038,7 @@ theorem aeval_self_hornerCharpoly_eq_faddeevMatrix {n : ℕ} {R : Type*} [CommRi
 @[grind =]
 theorem aeval_self_hornerCharpoly_zero {n : ℕ} {R : Type*} [CommRing R]
     (A : Matrix (Fin n) (Fin n) R) :
-    Polynomial.aeval A (hornerCharpoly A 0) = 1 := by
-  simp
+    Polynomial.aeval A (hornerCharpoly A 0) = 1 := by simp
 
 /-- For $A \in M_2(R)$, $p_{1, A}(A) = -\mathrm{tr}(A) I + A$. -/
 theorem aeval_self_hornerCharpoly_fin_two_one {R : Type*} [CommRing R]
@@ -1110,23 +1236,16 @@ theorem extended_cayley_hamilton_ziebur_sum {n : ℕ} {A : Matrix (Fin n) (Fin n
   rw [hrhs, Finset.sum_sigma', Finset.sum_sigma']
   refine (Finset.sum_bij (fun (p : Σ _ : ℕ, ℕ) _ ↦ (⟨n - p.1 + p.2, p.2⟩ : Σ _ : ℕ, ℕ))
     ?_ ?_ ?_ ?_).symm
-  · intro p hp
-    simp only [Finset.mem_sigma, Finset.mem_range] at hp ⊢
-    omega
+  · intro p hp; simp only [Finset.mem_sigma, Finset.mem_range] at hp ⊢; omega
   · intro p₁ hp₁ p₂ hp₂ heq
     simp only [Finset.mem_sigma, Finset.mem_range] at hp₁ hp₂
     simp only [Sigma.mk.inj_iff, heq_eq_eq] at heq
     exact Sigma.ext (by omega) (heq_of_eq heq.2)
-  · intro q hq
-    simp only [Finset.mem_sigma, Finset.mem_range] at hq
-    refine ⟨⟨n + q.2 - q.1, q.2⟩, ?_, ?_⟩
-    · simp only [Finset.mem_sigma, Finset.mem_range]
-      omega
-    · exact Sigma.ext (by dsimp; omega) HEq.rfl
-  · intro p hp
-    simp only [Finset.mem_sigma, Finset.mem_range] at hp
-    have hsub : n - p.1 + p.2 - p.2 - 1 = n - p.1 - 1 := by omega
-    rw [hsub]
+  · intro q hq; simp only [Finset.mem_sigma, Finset.mem_range] at hq
+    exact ⟨⟨n + q.2 - q.1, q.2⟩, by simp only [Finset.mem_sigma, Finset.mem_range]; omega,
+      Sigma.ext (by dsimp; omega) HEq.rfl⟩
+  · intro p hp; simp only [Finset.mem_sigma, Finset.mem_range] at hp
+    rw [show n - p.1 + p.2 - p.2 - 1 = n - p.1 - 1 by omega]
 
 /-- **Extended Cayley–Hamilton–Ziebur Theorem**: for $n \ge 1$, a $C^{n-1}$ nonlinearity $F$, and a
 solution $X$ of the semilinear Cauchy problem $X'(t) = A X(t) + F(t, X(t))$ ($t > \tau$),
@@ -1175,18 +1294,13 @@ theorem extended_cayley_hamilton_ziebur_of_le_two {n : ℕ} {A : Matrix (Fin n) 
 
 /-! ### Counterexample to $C^1$-Sufficiency at Dimension $n = 3$ -/
 
-private lemma hasDerivAt_mul_abs (t : ℝ) :
-    HasDerivAt (fun s : ℝ ↦ s * |s|) (2 * |t|) t := by
+private lemma hasDerivAt_mul_abs (t : ℝ) : HasDerivAt (fun s : ℝ ↦ s * |s|) (2 * |t|) t := by
   rcases lt_trichotomy t 0 with ht | rfl | ht
   · have heq : (fun s : ℝ ↦ s * |s|) =ᶠ[𝓝 t] fun s : ℝ ↦ (-1 : ℝ) * s ^ 2 :=
       Filter.eventuallyEq_of_mem (isOpen_Iio.mem_nhds ht) fun s hs ↦ by
-        rw [abs_of_neg (Set.mem_Iio.mp hs)]
-        ring
-    have hd : HasDerivAt (fun s : ℝ ↦ (-1 : ℝ) * s ^ 2) ((-1 : ℝ) * (2 * t)) t := by
-      simpa using (hasDerivAt_pow 2 t).const_mul (-1 : ℝ)
-    refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
-    rw [abs_of_neg ht]
-    ring
+        rw [abs_of_neg (Set.mem_Iio.mp hs)]; ring
+    exact (((hasDerivAt_pow 2 t).const_mul (-1 : ℝ)).congr_of_eventuallyEq heq).congr_deriv
+      (by rw [abs_of_neg ht]; ring)
   · rw [hasDerivAt_iff_tendsto_slope_zero]
     simp only [abs_zero, mul_zero, zero_add, sub_zero, smul_eq_mul]
     have hcongr : (fun u : ℝ ↦ u⁻¹ * (u * |u|)) =ᶠ[𝓝[≠] 0] fun u : ℝ ↦ |u| :=
@@ -1195,19 +1309,15 @@ private lemma hasDerivAt_mul_abs (t : ℝ) :
       simpa using (continuous_abs.continuousAt (x := (0 : ℝ))).tendsto
     exact (tendsto_nhdsWithin_of_tendsto_nhds h0).congr' hcongr.symm
   · have heq : (fun s : ℝ ↦ s * |s|) =ᶠ[𝓝 t] fun s : ℝ ↦ s ^ 2 :=
-      Filter.eventuallyEq_of_mem (isOpen_Ioi.mem_nhds ht) fun s hs ↦ by
-        simp [abs_of_pos hs, sq]
-    have hd : HasDerivAt (fun s : ℝ ↦ s ^ 2) (2 * t) t := by
-      simpa using hasDerivAt_pow 2 t
-    refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
-    rw [abs_of_pos ht]
+      Filter.eventuallyEq_of_mem (isOpen_Ioi.mem_nhds ht) fun s hs ↦ by simp [abs_of_pos hs, sq]
+    exact ((hasDerivAt_pow 2 t).congr_of_eventuallyEq heq).congr_deriv
+      (by rw [abs_of_pos ht]; ring)
 
 private lemma contDiff_one_mul_abs : ContDiff ℝ 1 (fun s : ℝ ↦ s * |s|) := by
   rw [show (1 : ℕ∞ω) = (0 : ℕ) + 1 from rfl, contDiff_succ_iff_deriv]
   refine ⟨fun t ↦ (hasDerivAt_mul_abs t).differentiableAt, by simp, ?_⟩
-  have hderiv : deriv (fun s : ℝ ↦ s * |s|) = fun s : ℝ ↦ 2 * |s| :=
-    funext fun t ↦ (hasDerivAt_mul_abs t).deriv
-  rw [hderiv]
+  rw [show deriv (fun s : ℝ ↦ s * |s|) = fun s : ℝ ↦ 2 * |s| from
+    funext fun t ↦ (hasDerivAt_mul_abs t).deriv]
   exact contDiff_zero.mpr (continuous_const.mul continuous_abs)
 
 private lemma hasDerivAt_third_sq_mul_abs (t : ℝ) :
@@ -1216,39 +1326,25 @@ private lemma hasDerivAt_third_sq_mul_abs (t : ℝ) :
   · have heq : (fun s : ℝ ↦ (1 / 3 : ℝ) * s ^ 2 * |s|) =ᶠ[𝓝 t]
         fun s : ℝ ↦ -(1 / 3 : ℝ) * s ^ 3 :=
       Filter.eventuallyEq_of_mem (isOpen_Iio.mem_nhds ht) fun s hs ↦ by
-        rw [abs_of_neg (Set.mem_Iio.mp hs)]
-        ring
-    have hd : HasDerivAt (fun s : ℝ ↦ -(1 / 3 : ℝ) * s ^ 3) (-t ^ 2) t := by
-      refine ((hasDerivAt_pow 3 t).const_mul (-(1 / 3 : ℝ))).congr_deriv ?_
-      norm_num
-      ring
-    refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
-    rw [abs_of_neg ht]
-    ring
+        rw [abs_of_neg (Set.mem_Iio.mp hs)]; ring
+    have hd : HasDerivAt (fun s : ℝ ↦ -(1 / 3 : ℝ) * s ^ 3) (-t ^ 2) t :=
+      ((hasDerivAt_pow 3 t).const_mul (-(1 / 3 : ℝ))).congr_deriv (by norm_num; ring)
+    exact (hd.congr_of_eventuallyEq heq).congr_deriv (by rw [abs_of_neg ht]; ring)
   · rw [hasDerivAt_iff_tendsto_slope_zero]
     simp only [abs_zero, mul_zero, zero_add, sub_zero, smul_eq_mul]
     have hcongr : (fun u : ℝ ↦ u⁻¹ * ((1 / 3 : ℝ) * u ^ 2 * |u|)) =ᶠ[𝓝[≠] 0]
         fun u : ℝ ↦ (1 / 3 : ℝ) * u * |u| :=
-      Filter.eventuallyEq_of_mem self_mem_nhdsWithin fun u hu ↦ by
-        have hu' : (u : ℝ) ≠ 0 := hu
-        field_simp [hu']
-    have hcont : Continuous (fun u : ℝ ↦ (1 / 3 : ℝ) * u * |u|) :=
-      (continuous_const.mul continuous_id).mul continuous_abs
-    have h0 : Filter.Tendsto (fun u : ℝ ↦ (1 / 3 : ℝ) * u * |u|) (𝓝 0) (𝓝 0) := by
-      simpa using (hcont.continuousAt (x := (0 : ℝ))).tendsto
+      Filter.eventuallyEq_of_mem self_mem_nhdsWithin fun u hu ↦ by field_simp [hu]
+    have h0 : Filter.Tendsto (fun u : ℝ ↦ (1 / 3 : ℝ) * u * |u|) (𝓝 0) (𝓝 0) :=
+      (((continuous_const.mul continuous_id).mul continuous_abs).tendsto' 0 0 (by simp))
     exact (tendsto_nhdsWithin_of_tendsto_nhds h0).congr' hcongr.symm
   · have heq : (fun s : ℝ ↦ (1 / 3 : ℝ) * s ^ 2 * |s|) =ᶠ[𝓝 t]
         fun s : ℝ ↦ (1 / 3 : ℝ) * s ^ 3 :=
       Filter.eventuallyEq_of_mem (isOpen_Ioi.mem_nhds ht) fun s hs ↦ by
-        rw [abs_of_pos (Set.mem_Ioi.mp hs)]
-        ring
-    have hd : HasDerivAt (fun s : ℝ ↦ (1 / 3 : ℝ) * s ^ 3) (t ^ 2) t := by
-      refine ((hasDerivAt_pow 3 t).const_mul (1 / 3 : ℝ)).congr_deriv ?_
-      norm_num
-      ring
-    refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
-    rw [abs_of_pos ht]
-    ring
+        rw [abs_of_pos (Set.mem_Ioi.mp hs)]; ring
+    have hd : HasDerivAt (fun s : ℝ ↦ (1 / 3 : ℝ) * s ^ 3) (t ^ 2) t :=
+      ((hasDerivAt_pow 3 t).const_mul (1 / 3 : ℝ)).congr_deriv (by norm_num; ring)
+    exact (hd.congr_of_eventuallyEq heq).congr_deriv (by rw [abs_of_pos ht]; ring)
 
 private lemma not_differentiableAt_abs_zero : ¬ DifferentiableAt ℝ (fun s : ℝ ↦ |s|) 0 := by
   intro hd
@@ -1286,14 +1382,10 @@ theorem exists_contDiff_one_not_differentiableAt_fin_three :
   let F : ℝ × (Fin 3 → ℂ) → (Fin 3 → ℂ) := fun p ↦ ![((p.1 * |p.1| : ℝ) : ℂ), 0, 0]
   let X : ℝ → Fin 3 → ℂ := fun t ↦ ![(((1 / 3 : ℝ) * t ^ 2 * |t| : ℝ) : ℂ), 0, 0]
   have hF_cd : ContDiff ℝ 1 F := by
-    rw [contDiff_pi]
-    intro i
-    fin_cases i
+    rw [contDiff_pi]; intro i; fin_cases i
     · exact Complex.ofRealCLM.contDiff.comp (contDiff_one_mul_abs.comp contDiff_fst)
-    · exact contDiff_const
-    · exact contDiff_const
-  have hX_hasDeriv : ∀ t : ℝ, HasDerivAt X (A *ᵥ X t + F (t, X t)) t := by
-    intro t
+    all_goals exact contDiff_const
+  have hX_hasDeriv : ∀ t : ℝ, HasDerivAt X (A *ᵥ X t + F (t, X t)) t := fun t ↦ by
     rw [hasDerivAt_pi]
     rintro ⟨_ | _ | _ | k, hk⟩
     · simp only [A, Matrix.zero_mulVec, Pi.add_apply, Pi.zero_apply, zero_add]
@@ -1301,24 +1393,18 @@ theorem exists_contDiff_one_not_differentiableAt_fin_three :
         ((t * |t| : ℝ) : ℂ) t
       simpa only [Function.comp_def, Complex.ofRealCLM_apply] using
         Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_third_sq_mul_abs t)
-    · simp only [A, Matrix.zero_mulVec, Pi.add_apply, Pi.zero_apply, zero_add]
-      exact hasDerivAt_const t 0
-    · simp only [A, Matrix.zero_mulVec, Pi.add_apply, Pi.zero_apply, zero_add]
-      exact hasDerivAt_const t 0
+    · simpa [A, X, F] using hasDerivAt_const t (0 : ℂ)
+    · simpa [A, X, F] using hasDerivAt_const t (0 : ℂ)
     · omega
   have hX_cd : ContDiff ℝ 1 X := by
     rw [show (1 : ℕ∞ω) = (0 : ℕ) + 1 from rfl, contDiff_succ_iff_deriv]
     refine ⟨fun t ↦ (hX_hasDeriv t).differentiableAt, by simp, ?_⟩
-    have hderiv_eq : deriv X = fun t ↦ A *ᵥ X t + F (t, X t) :=
-      funext fun t ↦ (hX_hasDeriv t).deriv
-    rw [hderiv_eq]
+    rw [show deriv X = fun t ↦ A *ᵥ X t + F (t, X t) from funext fun t ↦ (hX_hasDeriv t).deriv]
     exact contDiff_zero.mpr (((mulVecCLM A).continuous.comp
       (continuous_iff_continuousAt.mpr fun t ↦ (hX_hasDeriv t).continuousAt)).add
       (hF_cd.continuous.comp (continuous_id.prodMk
         (continuous_iff_continuousAt.mpr fun t ↦ (hX_hasDeriv t).continuousAt))))
-  have hX_init : X τ = X₀ := by
-    ext i
-    fin_cases i <;> simp [X, X₀, τ]
+  have hX_init : X τ = X₀ := by ext i; fin_cases i <;> simp [X, X₀, τ]
   have hFX_deriv : deriv (fun s ↦ F (s, X s)) =
       fun s : ℝ ↦ (![((2 * |s| : ℝ) : ℂ), 0, 0] : Fin 3 → ℂ) := by
     ext s i
@@ -1334,28 +1420,18 @@ theorem exists_contDiff_one_not_differentiableAt_fin_three :
       · omega
     rw [hd.deriv]
   have hnot_diff : ¬ DifferentiableAt ℝ (deriv (fun s ↦ F (s, X s))) 0 := by
-    rw [hFX_deriv]
-    intro hd
+    rw [hFX_deriv]; intro hd
     have hd0 : DifferentiableAt ℝ (fun s : ℝ ↦ ((2 * |s| : ℝ) : ℂ)) 0 := by
       simpa [Matrix.cons_val_zero] using (differentiableAt_pi.mp hd) 0
     have hd_re : DifferentiableAt ℝ (fun s : ℝ ↦ 2 * |s|) 0 := by
-      have hcomp := Complex.reCLM.differentiableAt.comp 0 hd0
-      convert hcomp using 1
-      ext s
-      simp
+      convert Complex.reCLM.differentiableAt.comp 0 hd0 using 1; ext s; simp
     have hd_abs : DifferentiableAt ℝ (fun s : ℝ ↦ |s|) 0 := by
-      have hhalf := hd_re.const_mul (1 / 2 : ℝ)
-      convert hhalf using 1
-      ext s
-      ring
+      convert hd_re.const_mul (1 / 2 : ℝ) using 1; ext s; ring
     exact not_differentiableAt_abs_zero hd_abs
   have hiter2_eq : iteratedDeriv 2 X = deriv (fun s ↦ F (s, X s)) := by
     rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
-    have hdX : deriv X = fun s ↦ F (s, X s) := by
-      ext s i
-      rw [(hX_hasDeriv s).deriv]
-      simp [A]
-    rw [hdX]
+    rw [show deriv X = fun s ↦ F (s, X s) from by
+      ext s i; rw [(hX_hasDeriv s).deriv]; simp [A]]
   refine ⟨A, τ, X₀, F, X, hF_cd, hX_cd, hX_hasDeriv,
     IsSemilinearCauchySol.of_forall_hasDerivAt hX_hasDeriv hX_init, by norm_num [τ], ?_, hnot_diff⟩
   rwa [hiter2_eq]
@@ -1370,11 +1446,38 @@ theorem singular_nonautonomous_perturbation_iff {n : ℕ}
     (F : ℝ × (Fin n → ℂ) → (Fin n → ℂ)) (X : ℝ → Fin n → ℂ) (t : ℝ) :
     HasDerivAt X (-((A + B t) *ᵥ X t) + F (t, X t)) t ↔
       HasDerivAt X ((-A) *ᵥ X t + (F (t, X t) - B t *ᵥ X t)) t := by
-  have heq : -((A + B t) *ᵥ X t) + F (t, X t) =
-      (-A) *ᵥ X t + (F (t, X t) - B t *ᵥ X t) := by
-    rw [Matrix.add_mulVec, Matrix.neg_mulVec]
-    abel
-  rw [heq]
+  rw [show -((A + B t) *ᵥ X t) + F (t, X t) = (-A) *ᵥ X t + (F (t, X t) - B t *ᵥ X t) by
+    rw [Matrix.add_mulVec, Matrix.neg_mulVec]; abel]
+
+/-- **Extended Cayley–Hamilton–Ziebur Theorem for singularly non-autonomous systems** (Remark 2.7):
+for $n \ge 1$, entrywise $C^{n-1}$ matrix perturbation $B(t)$, and $C^{n-1}$ forcing $F$, any
+solution of $X'(t) + (A + B(t)) X(t) = F(t, X(t))$ ($t > \tau$), $X(\tau) = X_0$ satisfies the
+extended Cayley–Hamilton–Ziebur identity with constant matrix `-A` and effective nonlinearity
+$G(t, X) = F(t, X) - B(t) X$. -/
+theorem extended_cayley_hamilton_ziebur_singular_nonautonomous {n : ℕ}
+    {A : Matrix (Fin n) (Fin n) ℂ} {B : ℝ → Matrix (Fin n) (Fin n) ℂ}
+    {F : ℝ × (Fin n → ℂ) → (Fin n → ℂ)} {τ : ℝ} {X₀ : Fin n → ℂ} {X : ℝ → Fin n → ℂ}
+    (hn : 1 ≤ n) (hB : ∀ i j, ContDiff ℝ (n - 1 : ℕ) (fun t ↦ B t i j))
+    (hF : ContDiff ℝ (n - 1 : ℕ) F) (hX_cont : ContinuousOn X (Set.Ici τ))
+    (hX_ode : ∀ t > τ, HasDerivAt X (-((A + B t) *ᵥ X t) + F (t, X t)) t)
+    (hX_init : X τ = X₀) :
+    ContDiffOn ℝ (n : ℕ) X (Set.Ioi τ) ∧
+      ContDiffOn ℝ (n - 1 : ℕ) (fun s ↦ F (s, X s) - B s *ᵥ X s) (Set.Ioi τ) ∧
+      (∀ t > τ,
+        (∑ k ∈ Finset.range (n + 1), (-A).charpoly.coeff k • iteratedDeriv k X t) -
+          ∑ j ∈ Finset.range (n - 1),
+            (Polynomial.aeval (-A) (hornerCharpoly (-A) j)) *ᵥ
+              iteratedDeriv (n - j - 1) (fun s ↦ F (s, X s) - B s *ᵥ X s) t =
+          (Polynomial.aeval (-A) (hornerCharpoly (-A) (n - 1))) *ᵥ
+            (F (t, X t) - B t *ᵥ X t)) ∧
+      X τ = X₀ := by
+  have hBmul : ContDiff ℝ (n - 1 : ℕ) (fun p : ℝ × (Fin n → ℂ) ↦ B p.1 *ᵥ p.2) := by
+    rw [contDiff_pi]; intro i; simp only [Matrix.mulVec, dotProduct]
+    exact ContDiff.sum fun j _ ↦
+      ((hB i j).comp contDiff_fst).mul ((contDiff_pi.mp contDiff_snd) j)
+  exact extended_cayley_hamilton_ziebur hn (hF.sub hBmul)
+    ⟨hX_cont, fun t ht ↦ (singular_nonautonomous_perturbation_iff A B F X t).mp (hX_ode t ht),
+      hX_init⟩
 
 /-- **Vieta's formula for characteristic polynomial coefficients**: for $A \in M_n(\mathbb{C})$ and
 $0 \le k \le n$, the degree-$(n - k)$ coefficient of `A.charpoly` equals $(-1)^k$ times the $k$-th

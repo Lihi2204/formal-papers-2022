@@ -12,10 +12,11 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.l2Space
-public import Papers.arxiv_2206_07432.CompactOperator
+public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Papers.arxiv_2206_07432.Defs
 
 import Mathlib.Analysis.PSeries
+import Papers.arxiv_2206_07432.CompactOperator
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
 import TauCeti.Analysis.Normed.Lp.Diagonal.Basic
 
@@ -70,7 +71,7 @@ may be either non-compact or compact:
 
 * `CompactEmbedding3.tex` (`arXiv:2206.07432v1`):
   - Section 1, separability and infinite-dimensionality standing assumptions (line 151) and
-    infinite-trace compact embeddings violating `\label{kDiag}` (lines 162–166):
+    infinite-trace compact embeddings violating Eq. (2) (lines 162–166):
     `separableSpace_weightedEll2`, `not_finiteDimensional_weightedEll2`,
     `separableSpace_l2_weightedCountMeasure`, `not_finiteDimensional_l2_weightedCountMeasure`,
     `integrable_scalarKernel_diag_weightedEll2_iff`,

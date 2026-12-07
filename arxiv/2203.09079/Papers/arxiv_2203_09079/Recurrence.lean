@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Woocheol Choi, Jimyeong Kim, "On the
    convergence of decentralized gradient descent with diminishing stepsize, revisited",
-   arXiv:2203.09079, https://arxiv.org/abs/2203.09079. Original paper copyright (c) 2022 the
+   arXiv:2203.09079v2, https://arxiv.org/abs/2203.09079v2. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,8 +11,8 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Papers.arxiv_2203_09079.Defs
 
+import Papers.arxiv_2203_09079.Defs
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Exp.StretchedDecay
 This module formalizes the integral-sum comparison inequalities, polynomial and sub-geometric
 recurrence rate bounds, super-polynomial remainder decay, and exponentially weighted recurrence
 estimates from Woocheol Choi and Jimyeong Kim, *On the convergence of decentralized gradient
-descent with diminishing stepsize, revisited* (`arXiv:2203.09079`, Section 5 and Appendix A).
+descent with diminishing stepsize, revisited* (`arXiv:2203.09079v2`, Section 5 and Appendix A).
 
 ## Main declarations
 
@@ -40,33 +40,33 @@ descent with diminishing stepsize, revisited* (`arXiv:2203.09079`, Section 5 and
     `Papers.arxiv_2203_09079.recurrenceRemEqOne`,
     `Papers.arxiv_2203_09079.recurrence_rate_lt_one`,
     `Papers.arxiv_2203_09079.recurrence_rate_eq_one`.
-* **Super-polynomial remainder decay (Remark 5.1)**:
+* **Super-polynomial remainder decay (Remark A.1)**:
   - `Papers.arxiv_2203_09079.recurrenceRemLtOne_superpoly_decay`.
 * **Exponentially weighted recurrence estimates (Lemma A.2)**:
   - `Papers.arxiv_2203_09079.exp_recurrence_bound_eq_one_series`,
     `Papers.arxiv_2203_09079.exp_recurrence_bound_eq_one`,
     `Papers.arxiv_2203_09079.exp_recurrence_bound_eq_one_paper_formula_counterexample`,
+    `Papers.arxiv_2203_09079.exp_recurrence_bound_eq_one_series_paper_formula_counterexample`,
     `Papers.arxiv_2203_09079.exp_recurrence_bound_lt_one`.
 
 ## Source correspondence
 
-* `Unconstrained_DGD_with_general_stepsize.tex`
-  (`arXiv:2203.09079`):
-  - Appendix A, Lemma A.1:
+* `Unconstrained_DGD_with_general_stepsize.tex` (`arXiv:2203.09079v2`):
+  - Appendix A, Lemma A.1 (`line 1013`):
     - Part (1): `sum_ge_integral_of_antitoneOn`.
     - Part (2): `sum_le_integral_of_antitoneOn_monotoneOn`.
-  - Section 5, Proposition 5.1 (, Eq. ):
+  - Section 5, Proposition 5.1 (`line 645`, Eq. (5.1)):
     - Case 1 (`0 < p < 1`): `recurrenceRemLtOne`, `recurrence_rate_lt_one`.
     - Case 2 (`p = 1`): `recurrenceRemEqOne`, `recurrence_rate_eq_one`.
-  - Appendix A, Remark 5.1: `recurrenceRemLtOne_superpoly_decay`.
-  - Appendix A, Lemma A.2:
+  - Appendix A, Remark A.1 (`line 1242`): `recurrenceRemLtOne_superpoly_decay`.
+  - Appendix A, Lemma A.2 (`line 1290`):
     - Part (1), series bound: `exp_recurrence_bound_eq_one_series`.
     - Part (1), explicit exponential bound: `exp_recurrence_bound_eq_one`.
     - Part (2) (`0 < p < 1`): `exp_recurrence_bound_lt_one`.
 
 ## Formalization Notes
 
-* **Appendix A, Lemma A.2 (, Part 1, Eq. at line 1303 & proof line 1355)**:
+* **Appendix A, Lemma A.2 (`Unconstrained_DGD_with_general_stepsize.tex:1290-1363`, Part 1)**:
   When bounding `(j + 1 + w) / (j + w) ≤ (w + 1) / w` for `j ≥ 0, w > 0`, the proof correctly
   writes the prefactor `(w + 1) / w` at line 1345, but inadvertently inverts it to `w / (w + 1)`
   at line 1355, yielding `b * w * (w + 1) ^ (l - 1)` instead of
@@ -74,7 +74,10 @@ descent with diminishing stepsize, revisited* (`arXiv:2203.09079`, Section 5 and
   b = 1, β = 1 / 2, t = 1` (`B(0) = 0, B(1) = 2 / 3, B(2) = 3 / 5`), the stated RHS evaluates to
   `19 / 35 < 3 / 5 = B(2)` (see `exp_recurrence_bound_eq_one_paper_formula_counterexample`).
   `exp_recurrence_bound_eq_one` proves the sharp bound with the corrected numerator
-  `b * (w + 1) ^ (l + 1)`.
+  `b * (w + 1) ^ (l + 1)`. Likewise, in Part 1a (`line 1301`), omitting `(w + 1) / w` from `J`
+  is refuted for `a = 1 / 2, b = 1, w = 1, β = 1 / 100, t = 1` by
+  `exp_recurrence_bound_eq_one_series_paper_formula_counterexample`, and
+  `exp_recurrence_bound_eq_one_series` uses the proof-aligned series constant from `line 1350`.
 -/
 
 public section
@@ -208,8 +211,9 @@ end IntegralSumBounds
 
 section ConvergenceRate
 
-/-- Remainder sequence `R(t)` in Proposition 5.1 (, Case 1) for
-`0 < p < 1`. For `0 ≤ t ≤ 3`, `Finset.Icc 1 (t / 2 - 1)` is empty so the second sum vanishes. -/
+/-- Remainder sequence `R(t)` in Proposition 5.1 (`Unconstrained_DGD_with_general_stepsize.tex:645`,
+Case 1) for `0 < p < 1`. For `0 ≤ t ≤ 3`, `Finset.Icc 1 (t / 2 - 1)` is empty so the second sum
+vanishes. -/
 noncomputable def recurrenceRemLtOne (p q C₁ C₂ w A₀ : ℝ) (t : ℕ) : ℝ :=
   Real.exp (-∑ s ∈ Finset.range t, C₁ / ((s : ℝ) + w) ^ p) * A₀ +
     ((w + 1) / w) ^ (p + q) * C₂ *
@@ -228,8 +232,8 @@ theorem recurrenceRemLtOne_def (p q C₁ C₂ w A₀ : ℝ) (t : ℕ) :
 @[simp, grind =] theorem recurrenceRemLtOne_zero (p q C₁ C₂ w A₀ : ℝ) :
     recurrenceRemLtOne p q C₁ C₂ w A₀ 0 = A₀ := by simp [recurrenceRemLtOne_def]
 
-/-- Remainder sequence `R(t)` in Proposition 5.1 (, Case 2) for `p = 1`,
-defined piecewise across `C₁ < q`, `q = C₁`, and `q < C₁`. -/
+/-- Remainder sequence `R(t)` in Proposition 5.1 (`Unconstrained_DGD_with_general_stepsize.tex:645`,
+Case 2) for `p = 1`, defined piecewise across `C₁ < q`, `q = C₁`, and `q < C₁`. -/
 noncomputable def recurrenceRemEqOne (q C₁ C₂ w : ℝ) (t : ℕ) : ℝ :=
   let Q := ((w + 1) / w) ^ (1 + q)
   if C₁ < q then w ^ (C₁ - q) / (q - C₁) * (Q * C₂ / ((t : ℝ) + w) ^ C₁)
@@ -648,7 +652,8 @@ private lemma integral_exp_rpow_ge_of_antitoneOn_monotoneOn {p q C₁ w : ℝ} (
           exact mul_nonneg (mul_nonneg (Real.exp_nonneg _) (Real.rpow_nonneg hvw.le _))
             (by linarith [(div_le_iff₀ hC₁).mp hp1])))
 
-/-- **Proposition 5.1, Case 1 (, `0 < p < 1`):**
+/-- **Proposition 5.1, Case 1 (`Unconstrained_DGD_with_general_stepsize.tex:645`, Eq. (5.1),
+`0 < p < 1`):**
 If `A(t) ≤ (1 - C₁ / (t + w - 1)^p) * A(t - 1) + C₂ / (t + w - 1)^(p + q)` for all `t ≥ 1`
 with `0 < p < 1`, `0 < q`, `0 < C₁`, `0 ≤ C₂`, `1 ≤ w`, `C₁ / w ^ p < 1`, `0 ≤ A 0`, and
 `0 < (t / 2 : ℝ) + w - 1`, then
@@ -783,7 +788,8 @@ theorem recurrence_rate_lt_one {p q C₁ C₂ w : ℝ} {A : ℕ → ℝ} (hp0 : 
       linarith
     dsimp only [recurrenceRemLtOne]; linarith
 
-/-- **Proposition 5.1, Case 2 (, `p = 1`):**
+/-- **Proposition 5.1, Case 2 (`Unconstrained_DGD_with_general_stepsize.tex:645`, Eq. (5.1),
+`p = 1`):**
 If `A(t) ≤ (1 - C₁ / (t + w - 1)) * A(t - 1) + C₂ / (t + w - 1)^(1 + q)` for all `t ≥ 1`
 with `0 < q`, `0 < C₁`, `0 ≤ C₂`, `1 ≤ w`, `C₁ / w < 1`, and `0 ≤ A 0`, then for all `t : ℕ`,
 `A t ≤ (w / ((t : ℝ) + w)) ^ C₁ * A 0 + recurrenceRemEqOne q C₁ C₂ w t`. -/
@@ -907,7 +913,7 @@ theorem recurrence_rate_eq_one {q C₁ C₂ w : ℝ} {A : ℕ → ℝ} (hq : 0 <
 
 end ConvergenceRate
 
-/-! ### 3. Super-Polynomial Remainder Decay (Remark 5.1) -/
+/-! ### 3. Super-Polynomial Remainder Decay (Remark A.1) -/
 
 section RemainderDecay
 
@@ -934,9 +940,9 @@ private lemma exists_pos_forall_rpow_mul_exp_neg_rpow_le {M c α : ℝ} (hc : 0 
       (Real.rpow_nonneg hx_pos.le _)).trans_eq (by rw [← Real.rpow_add hx_pos]; simp)).trans
       (le_max_left 1 _)
 
-/-- **Remark 5.1:** For `0 < p < 1`, `0 < q`, `0 < C₁`, `0 ≤ C₂`, `1 ≤ w`,
-and `0 ≤ A₀`, the remainder `recurrenceRemLtOne p q C₁ C₂ w A₀ t` decays faster than every power
-`t ^ (-N)` (`N : ℝ`) as `t → ∞`. -/
+/-- **Remark A.1 (`Unconstrained_DGD_with_general_stepsize.tex:1242`):** For `0 < p < 1`, `0 < q`,
+`0 < C₁`, `0 ≤ C₂`, `1 ≤ w`, and `0 ≤ A₀`, the remainder `recurrenceRemLtOne p q C₁ C₂ w A₀ t`
+decays faster than every power `t ^ (-N)` (`N : ℝ`) as `t → ∞`. -/
 theorem recurrenceRemLtOne_superpoly_decay {p q C₁ C₂ w A₀ : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (hq : 0 < q) (hC₁ : 0 < C₁) (hC₂ : 0 ≤ C₂) (hw : 1 ≤ w) (hA₀ : 0 ≤ A₀) (N : ℝ) :
     ∃ C_N > 0, ∀ t ≥ 1, recurrenceRemLtOne p q C₁ C₂ w A₀ t ≤ C_N * (t : ℝ) ^ (-N) := by
@@ -1109,7 +1115,8 @@ private lemma exp_recurrence_eq_one_partial {a b w β : ℝ} {B : ℕ → ℝ} (
       (pow_nonneg hβ0 j))
   linarith
 
-/-- **Lemma A.2, Part 1a (, `p = 1`, series bound):**
+/-- **Lemma A.2, Part 1a (`Unconstrained_DGD_with_general_stepsize.tex:1299`, `p = 1`, series
+bound):**
 For `0 < a`, `0 ≤ b`, `0 < w`, `0 ≤ β < 1`, `a / w < 1`, `B 0 = 0`, and
 `∀ t, B (t + 1) ≤ (1 - a / ((t : ℝ) + w)) * B t + b * β ^ t / ((t : ℝ) + w)`, the series
 `j ↦ ((j : ℝ) + 1 + w) ^ (a - 1) / w ^ (a - 1) * β ^ j` is summable and, setting
@@ -1200,12 +1207,13 @@ theorem exp_recurrence_bound_eq_one_series {a b w β : ℝ} {B : ℕ → ℝ} (h
     (Real.rpow_pos_of_pos htw_pos a)
     (Real.rpow_le_rpow htw_pos.le (by linarith : (t : ℝ) + w ≤ (t : ℝ) + 1 + w) ha.le)) hJ_nonneg]
 
-/-- **Lemma A.2, Part 1b (, `p = 1`, explicit exponential bound):**
-Under the hypotheses of Part 1 and `0 ≤ l ≤ a - 1` with `β * Real.exp (l / (w + 1)) < 1`,
+/-- **Lemma A.2, Part 1b (`Unconstrained_DGD_with_general_stepsize.tex:1303`, `p = 1`, explicit
+exponential bound):** under the hypotheses of Part 1 and `0 ≤ l ≤ a - 1` with
+`β * Real.exp (l / (w + 1)) < 1`,
 `B (t + 1) ≤ b * (w + 1) ^ (l + 1) / (w * ((t : ℝ) + 1 + w) ^ (l + 1) *`
 `(1 - β * Real.exp (l / (w + 1)))) + b * β ^ t / ((t : ℝ) + w)`
-(correcting the inverted prefactor `w * (w + 1) ^ (l - 1)` printed in line 1303 of
-`arXiv:2203.09079`). -/
+(correcting the inverted prefactor `w * (w + 1) ^ (l - 1)` printed at line 1303 of
+`arXiv:2203.09079v2`). -/
 theorem exp_recurrence_bound_eq_one {a b w β l : ℝ} {B : ℕ → ℝ} (ha : 0 < a) (hb : 0 ≤ b)
     (hw : 0 < w) (hβ0 : 0 ≤ β) (_hβ1 : β < 1) (hstep : a / w < 1) (hB0 : B 0 = 0)
     (hrec : ∀ t, B (t + 1) ≤ (1 - a / ((t : ℝ) + w)) * B t + b * β ^ t / ((t : ℝ) + w))
@@ -1276,15 +1284,16 @@ theorem exp_recurrence_bound_eq_one {a b w β l : ℝ} {B : ℕ → ℝ} (ha : 0
     field_simp [hw.ne', sub_ne_zero.mpr hlβ.ne', (Real.rpow_pos_of_pos htw1_pos (l + 1)).ne']] at hm
   linarith
 
-/-- **Counterexample to the inverted prefactor in Lemma A.2, Part 1 (,
-line 1303):** With `a = 1, b = 1, w = 3 / 2, β = 1 / 2, l = 0, t = 1` and the exact recurrence
-`B(0) = 0`, `B(s + 1) = (1 - a / (s + w)) * B(s) + b * β^s / (s + w)`, we have
-`B(1) = 2 / 3` and `B(2) = 3 / 5 = 21 / 35`, whereas the printed upper bound
+/-- **Counterexample to the inverted prefactor in Lemma A.2, Part 1b
+(`Unconstrained_DGD_with_general_stepsize.tex:1303`):** With `a = 1, b = 1, w = 3 / 2, β = 1 / 2,
+l = 0, t = 1` and the exact recurrence `B(0) = 0`,
+`B(s + 1) = (1 - a / (s + w)) * B(s) + b * β^s / (s + w)`, we have `B(1) = 2 / 3` and
+`B(2) = 3 / 5 = 21 / 35`, whereas the printed upper bound
 `b * w * (w + 1) ^ (l - 1) / ((t + 1 + w) ^ (l + 1) * (1 - β * exp (l / (w + 1)))) +`
 `b * β^t / (t + w)` evaluates to `19 / 35 < 3 / 5 = B(2)`. -/
 theorem exp_recurrence_bound_eq_one_paper_formula_counterexample :
     ∃ (a b w β l : ℝ) (B : ℕ → ℝ) (t : ℕ),
-      0 < a ∧ 0 ≤ b ∧ 1 ≤ w ∧ 0 ≤ β ∧ β < 1 ∧ a / w < 1 ∧
+      0 < a ∧ 0 < b ∧ 1 ≤ w ∧ 0 < β ∧ β < 1 ∧ a / w < 1 ∧
       (∀ s, 0 ≤ B s) ∧ B 0 = 0 ∧
       (∀ s, B (s + 1) ≤ (1 - a / ((s : ℝ) + w)) * B s + b * β ^ s / ((s : ℝ) + w)) ∧
       0 ≤ l ∧ l ≤ a - 1 ∧ β * Real.exp (l / (w + 1)) < 1 ∧
@@ -1309,7 +1318,68 @@ theorem exp_recurrence_bound_eq_one_paper_formula_counterexample :
       rw [this, hB1]; norm_num
     rw [show (1 : ℕ) + 1 = 2 from rfl, hB2]; norm_num
 
-/-- **Lemma A.2, Part 2 (, `0 < p < 1`):**
+/-- **Counterexample to the omitted factor `(w + 1) / w` in Lemma A.2, Part 1a
+(`Unconstrained_DGD_with_general_stepsize.tex:1299-1301`):** With `a = 1 / 2, b = 1, w = 1,
+β = 1 / 100, t = 1` and the exact recurrence `B(0) = 0`,
+`B(s + 1) = (1 - a / (s + w)) * B(s) + b * β^s / (s + w)`, we have `B(1) = 1` and
+`B(2) = 151 / 200`, whereas the printed series bound using
+`J = ∑' j, ((j + w) ^ (a - 1) / w ^ (a - 1)) * β ^ j ≤ 100 / 99` evaluates to at most
+`100 / (99 * √2) + 1 / 200 < 151 / 200 = B(2)`. -/
+theorem exp_recurrence_bound_eq_one_series_paper_formula_counterexample :
+    ∃ (a b w β : ℝ) (B : ℕ → ℝ) (t : ℕ),
+      0 < a ∧ 0 < b ∧ 1 ≤ w ∧ 0 < β ∧ β < 1 ∧ a / w < 1 ∧
+      (∀ s, 0 ≤ B s) ∧ B 0 = 0 ∧
+      (∀ s, B (s + 1) ≤ (1 - a / ((s : ℝ) + w)) * B s + b * β ^ s / ((s : ℝ) + w)) ∧
+      (∑' j : ℕ, ((j : ℝ) + w) ^ (a - 1) / w ^ (a - 1) * β ^ j) *
+          (b * w ^ (a - 1) / ((t : ℝ) + w) ^ a) + b * β ^ t / ((t : ℝ) + w) < B (t + 1) := by
+  let B : ℕ → ℝ := Nat.rec 0 fun s prev ↦
+    (1 - (1 / 2 : ℝ) / ((s : ℝ) + 1)) * prev + 1 * (1 / 100 : ℝ) ^ s / ((s : ℝ) + 1)
+  refine ⟨1 / 2, 1, 1, 1 / 100, B, 1, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, ?_, rfl, fun _ ↦ le_rfl, ?_⟩
+  · intro s; induction s with
+    | zero => simp [B]
+    | succ m ih =>
+      have hm : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+      exact add_nonneg (mul_nonneg (by rw [sub_nonneg, div_le_one hm]; linarith) ih) (by positivity)
+  · have hB1 : B 1 = 1 := by dsimp only [B]; norm_num
+    have hB2 : B 2 = 151 / 200 := by
+      have h : B 2 = (1 - (1 / 2 : ℝ) / (((1 : ℕ) : ℝ) + 1)) * B 1 +
+          1 * (1 / 100 : ℝ) ^ 1 / (((1 : ℕ) : ℝ) + 1) := rfl
+      rw [h, hB1]; norm_num
+    have hterm_le : ∀ j : ℕ, ((j : ℝ) + 1) ^ ((1 / 2 : ℝ) - 1) / (1 : ℝ) ^ ((1 / 2 : ℝ) - 1) *
+        (1 / 100 : ℝ) ^ j ≤ (1 / 100 : ℝ) ^ j := fun j ↦ by
+      rw [Real.one_rpow, div_one]
+      exact mul_le_of_le_one_left (by positivity) (Real.rpow_le_one_of_one_le_of_nonpos
+        (by linarith [Nat.cast_nonneg (α := ℝ) j]) (by norm_num))
+    have hsum_geom : Summable (fun j : ℕ ↦ (1 / 100 : ℝ) ^ j) :=
+      summable_geometric_of_lt_one (by norm_num) (by norm_num)
+    have hsum_f : Summable (fun j : ℕ ↦ ((j : ℝ) + 1) ^ ((1 / 2 : ℝ) - 1) /
+        (1 : ℝ) ^ ((1 / 2 : ℝ) - 1) * (1 / 100 : ℝ) ^ j) :=
+      Summable.of_nonneg_of_le (fun j ↦ by positivity) hterm_le hsum_geom
+    have hJ_le : ∑' j : ℕ, ((j : ℝ) + 1) ^ ((1 / 2 : ℝ) - 1) /
+        (1 : ℝ) ^ ((1 / 2 : ℝ) - 1) * (1 / 100 : ℝ) ^ j ≤ 100 / 99 :=
+      (hsum_f.tsum_le_tsum hterm_le hsum_geom).trans_eq
+        (by rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)]; norm_num)
+    have hsqrt2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+    have h400 : (400 : ℝ) < 297 * Real.sqrt 2 := by
+      nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), hsqrt2]
+    have hmul_le : (∑' j : ℕ, ((j : ℝ) + 1) ^ ((1 / 2 : ℝ) - 1) /
+        (1 : ℝ) ^ ((1 / 2 : ℝ) - 1) * (1 / 100 : ℝ) ^ j) *
+        (1 * (1 : ℝ) ^ ((1 / 2 : ℝ) - 1) / (((1 : ℕ) : ℝ) + 1) ^ (1 / 2 : ℝ)) ≤
+        100 / 99 * (1 / Real.sqrt 2) := by
+      have hcoeff : 1 * (1 : ℝ) ^ ((1 / 2 : ℝ) - 1) / (((1 : ℕ) : ℝ) + 1) ^ (1 / 2 : ℝ) =
+          1 / Real.sqrt 2 := by
+        rw [Nat.cast_one, show (1 : ℝ) + 1 = 2 by norm_num, ← Real.sqrt_eq_rpow,
+          Real.one_rpow, mul_one]
+      rw [hcoeff]; exact mul_le_mul_of_nonneg_right hJ_le (div_nonneg zero_le_one hsqrt2.le)
+    have hlt : 100 / 99 * (1 / Real.sqrt 2) < 3 / 4 := by
+      rw [mul_one_div, div_div, div_lt_div_iff₀ (mul_pos (by norm_num) hsqrt2) (by norm_num)]
+      linarith
+    rw [show (1 : ℕ) + 1 = 2 from rfl, hB2,
+      show 1 * (1 / 100 : ℝ) ^ 1 / (((1 : ℕ) : ℝ) + 1) = 1 / 200 by norm_num]
+    linarith
+
+/-- **Lemma A.2, Part 2 (`Unconstrained_DGD_with_general_stepsize.tex:1311`, `0 < p < 1`):**
 For `0 < p < 1`, `0 < a`, `0 ≤ b`, `0 < w`, `0 ≤ β < 1`, `a / w ^ p < 1`, `B 0 = 0`, and
 `∀ t, B (t + 1) ≤ (1 - a / ((t : ℝ) + w) ^ p) * B t + b * β ^ t / ((t : ℝ) + w) ^ p`,
 `B (t + 1) ≤ b / (w ^ p * (1 - β)) *`

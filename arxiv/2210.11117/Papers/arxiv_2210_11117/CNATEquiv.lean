@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Chen, Sebastian Ohlig, "Associated
-   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v2,
+   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v6,
    https://arxiv.org/abs/2210.11117, DOI: https://doi.org/10.46298/dmtcs.11169. Original paper
    copyright (c) 2022-2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ and transfers the `n`, `n - 1`, and `2 * n - 1` vertex-count identities to `NonA
 ## Source correspondence
 
 Corresponds to Definitions 2.1–2.2 and Section 2.1 (`main.tex`, lines 119–174) of Chen
-and Ohlig, `arXiv:2210.11117v2`.
+and Ohlig, `arXiv:2210.11117v6`.
 
 ## Formalization Notes
 

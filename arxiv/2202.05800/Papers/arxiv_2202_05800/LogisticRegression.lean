@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 Formalization of the scalar logistic loss, regularized empirical logistic regression local
 objectives, exact gradient and Hessian quadratic-form formulas, and verification of local and
-federated smooth strong convexity with Lipschitz Hessians (`arXiv:2202.05800v1`).
+federated smooth strong convexity with Lipschitz Hessians (`arXiv:2202.05800v2`).
 
 ## Main declarations
 
@@ -42,9 +42,9 @@ federated smooth strong convexity with Lipschitz Hessians (`arXiv:2202.05800v1`)
 
 ## Source correspondence
 
-Corresponds to `JMLR/section_4.tex` and `section_5.tex`
-(`arXiv:2202.05800v1`):
-* , : `logisticLoss`,
+Corresponds to `JMLR/section_2.tex` (`lines 29–38`) and `JMLR/section_5.tex`
+(`arXiv:2202.05800v2`):
+* Section 2 (regularized logistic loss and Assumption 1): `logisticLoss`,
   `logisticAgentCost`, `gradient_logisticAgentCost`,
   `dotProduct_hessianMat_logisticAgentCost_mulVec`,
   `isLocalSmoothStronglyConvex_logisticAgentCost`,
@@ -55,7 +55,7 @@ Corresponds to `JMLR/section_4.tex` and `section_5.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -87,6 +87,7 @@ private lemma l2_opNorm_le_of_isSymm_abs_quad {n : ℕ} {A : Matrix (Fin n) (Fin
   rw [Real.norm_eq_abs, ← hvv]; simpa [hv] using hquad v
 
 /-- Scalar logistic loss $l(u, y) = \log(1 + e^{-y u})$. -/
+@[expose]
 noncomputable def logisticLoss (u y : ℝ) : ℝ := Real.log (1 + Real.exp (-y * u))
 
 /-- Definitional expansion of `logisticLoss`. -/
@@ -95,6 +96,7 @@ theorem logisticLoss_def (u y : ℝ) : logisticLoss u y = Real.log (1 + Real.exp
 /-- Regularized local empirical logistic regression objective:
 $\frac{1}{N_i} \sum_{j=1}^{N_i} \log(1 + e^{-y_j \langle X_j, \theta \rangle}) +
 \frac{\mu}{2} \|\theta\|_2^2$. -/
+@[expose]
 noncomputable def logisticAgentCost {n N_i : ℕ}
     (X : Fin N_i → EuclideanSpace ℝ (Fin n)) (y : Fin N_i → ℝ) (μ : ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) : ℝ :=

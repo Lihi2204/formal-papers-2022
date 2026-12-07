@@ -15,7 +15,7 @@ public import Papers.arxiv_2208_01986.Defs
 # The $S$-Radical, $S$-Radically Finite Ideals, and $S$-Zariski Noetherianness
 
 This file formalizes Section 2 (from the $S$-radical onward) and the multiplicative $S$-radical
-identity from Section 4 of `arXiv:2208.01986v1`:
+identity from Section 4 of `arXiv:2208.01986v2`:
 
 * the $S$-radical $\sqrt[S]{I}$ of an ideal $I$ and its characterization as the intersection of all
   prime ideals containing $I$ and disjoint from $S$;

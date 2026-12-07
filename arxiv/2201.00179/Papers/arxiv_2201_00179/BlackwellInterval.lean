@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Sinha, K. G. Bakshi, "On Zero-Sum Two
-   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v1),
+   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v2),
    https://arxiv.org/abs/2201.00179. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,7 +25,7 @@ Blackwell optimal pure stationary strategy pair for every finite zero-sum two-pe
 information semi-Markov game (PISMG), supporting our unconditional proof of Theorem 1
 (`main.tex`, , lines 225–388) and Definition 3
 behavioral optimality (lines 178–183 and 222–223) from Sagnik Sinha and Kushal Guha Bakshi,
-*On Zero-Sum Two Person Perfect Information Semi-Markov Games* (`arXiv:2201.00179v1`):
+*On Zero-Sum Two Person Perfect Information Semi-Markov Games* (`arXiv:2201.00179v2`):
 
 1. **Cesàro deviation matrix $B_0$
    (`Papers.arxiv_2201_00179.FiniteSemiMarkovGame.rawLazariDeviation`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Dumitrescu, "The
-   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101, https://arxiv.org/abs/2204.06101, DOI:
+   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101v3, https://arxiv.org/abs/2204.06101v3, DOI:
    https://doi.org/10.1007/s00454-023-00487-z. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 # Euclidean Pseudoline Arrangements and Incidence Bounds
 
 This module formalizes Section 2 and Observation 1 of
-Adrian Dumitrescu, *"The Dirac–Goodman–Pollack Conjecture"* (`arXiv:2204.06101`, *Discrete &
+Adrian Dumitrescu, *"The Dirac–Goodman–Pollack Conjecture"* (`arXiv:2204.06101v3`, *Discrete &
 Computational Geometry*, 2023), connecting Euclidean $x$-monotone pseudoline arrangements in
 $\mathbb{R}^2$ (`EuclideanSpace ℝ (Fin 2)`) to the general incidence-theoretic framework
 `LineArrangement` (`LineArrangement.IsLineArrangement`, `LineArrangement.vertices`,
@@ -58,14 +58,14 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_06101
 
 section EuclideanCurves
 
 /-- Construct the point `(x, y)` in the Euclidean plane `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def mkPoint (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def mkPoint (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x, y]
 
 /-- First coordinate of `mkPoint x y`. -/
@@ -91,7 +91,7 @@ lemma mkPoint_inj {x₁ y₁ x₂ y₂ : ℝ} :
     congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 1) h⟩
 
 /-- The graph `{(x, y) ∈ ℝ² | y = f x}` of a function `f : ℝ → ℝ` in the Euclidean plane. -/
-def pseudolineGraph (f : ℝ → ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def pseudolineGraph (f : ℝ → ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | p 1 = f (p 0)}
 
 /-- Definitional unfolding of `pseudolineGraph`. -/
@@ -109,7 +109,7 @@ lemma mkPoint_mem_pseudolineGraph_iff {f : ℝ → ℝ} {x y : ℝ} :
   simp [pseudolineGraph]
 
 /-- The family of plane curves `{pseudolineGraph (f i) | i : Fin n}` determined by `f`. -/
-def pseudolineFamily {n : ℕ} (f : Fin n → ℝ → ℝ) : Set (Set (EuclideanSpace ℝ (Fin 2))) :=
+@[expose] def pseudolineFamily {n : ℕ} (f : Fin n → ℝ → ℝ) : Set (Set (EuclideanSpace ℝ (Fin 2))) :=
   Set.range (fun i ↦ pseudolineGraph (f i))
 
 /-- Definitional unfolding of `pseudolineFamily`. -/
@@ -139,7 +139,7 @@ section EuclideanArrangementDefs
 /-- A family `f : Fin n → ℝ → ℝ` forms a Euclidean arrangement of $x$-monotone pseudolines if
 each `f i` is continuous and every pair `i ≠ j` crosses at a unique $x$-coordinate `x₀` with
 strict sign change of `f i - f j` across `x₀`. -/
-def IsEuclideanPseudolineArrangement {n : ℕ} (f : Fin n → ℝ → ℝ) : Prop :=
+@[expose] def IsEuclideanPseudolineArrangement {n : ℕ} (f : Fin n → ℝ → ℝ) : Prop :=
   (∀ i, Continuous (f i)) ∧
     ∀ i j, i ≠ j → ∃! x₀ : ℝ, f i x₀ = f j x₀ ∧
       ∀ x, x ≠ x₀ → (f i x - f j x) * (x - x₀) * (f i (x₀ + 1) - f j (x₀ + 1)) > 0
@@ -163,7 +163,7 @@ lemma isEuclideanPseudolineArrangement_iff {n : ℕ} {f : Fin n → ℝ → ℝ}
 
 /-- A Euclidean pseudoline arrangement is *nontrivial* if not all pseudolines pass through a
 single point (`¬ LineArrangement.IsPencil (pseudolineFamily f)`). -/
-def IsNontrivialEuclideanArrangement {n : ℕ} (f : Fin n → ℝ → ℝ) : Prop :=
+@[expose] def IsNontrivialEuclideanArrangement {n : ℕ} (f : Fin n → ℝ → ℝ) : Prop :=
   IsEuclideanPseudolineArrangement f ∧ ¬ LineArrangement.IsPencil (pseudolineFamily f)
 
 /-- Definitional unfolding of `IsNontrivialEuclideanArrangement`. -/
@@ -207,7 +207,7 @@ lemma IsEuclideanPseudolineArrangement.existsUnique_crossing
   hf.2 i j hij
 
 /-- The unique $x$-coordinate where `f i` and `f j` cross (`i ≠ j`). -/
-noncomputable def IsEuclideanPseudolineArrangement.crossingX
+@[expose] noncomputable def IsEuclideanPseudolineArrangement.crossingX
     {n : ℕ} {f : Fin n → ℝ → ℝ} (hf : IsEuclideanPseudolineArrangement f)
     {i j : Fin n} (hij : i ≠ j) : ℝ :=
   (hf.existsUnique_crossing hij).choose
@@ -271,7 +271,7 @@ lemma IsEuclideanPseudolineArrangement.ne_of_ne
   exact hne (congrFun heq _)
 
 /-- The unique planar intersection point of the `i`-th and `j`-th pseudolines (`i ≠ j`). -/
-noncomputable def IsEuclideanPseudolineArrangement.crossingPoint
+@[expose] noncomputable def IsEuclideanPseudolineArrangement.crossingPoint
     {n : ℕ} {f : Fin n → ℝ → ℝ} (hf : IsEuclideanPseudolineArrangement f)
     {i j : Fin n} (hij : i ≠ j) : EuclideanSpace ℝ (Fin 2) :=
   mkPoint (hf.crossingX hij) (f i (hf.crossingX hij))

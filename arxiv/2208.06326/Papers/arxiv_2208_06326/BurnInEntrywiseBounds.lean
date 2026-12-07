@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Burn-In Entrywise Bounds and Subset CUSUM Argmax Reduction
 
 This module supplies the burn-in concentration and entrywise error estimates needed for
-Theorems 2, 4, and 5 and Proposition 3 of Gao and Wang (`arXiv:2208.06326v1`):
+Theorems 2, 4, and 5 and Proposition 3 of Gao and Wang (`arXiv:2208.06326v2`):
 
 1. Burn-in signal-coordinate `ℓ_2` concentration (`Eq:SignalCoordinates`, `cpreg.tex:927-932`),
    off-support `ℓ_∞` sketched Gram concentration (`Eq:NoiseCoordinates`, `cpreg.tex:939-944`),

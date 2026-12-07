@@ -1,5 +1,7 @@
 # On Spectral Measures and Convergence Rates in von Neumann's Ergodic Theorem
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Moacir Aloisio, Silas L. de Carvalho, César R. de Oliveira, and Edson Souza**, *On spectral measures and convergence rates in von Neumann's Ergodic Theorem*, `arXiv:2209.05290` (2022 preprint; published in *Monatshefte für Mathematik*, 2024, DOI `10.1007/s00605-023-01928-w`).
 
 ## Formalization Notes

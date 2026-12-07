@@ -58,7 +58,7 @@ formulas for their generated exponential semigroups.
 
 ## Source correspondence
 
-* Sections 2.1 and 2.2 (`main.tex`, lines 205–313): $\ell^1(\mathbb{Z})$
+* Sections 2.1 and 2.2 (`main.tex`, lines 194–310): $\ell^1(\mathbb{Z})$
   algebra, discrete convolution on $\ell^p(\mathbb{Z})$, $\|A\|_1 = \|a\|_1$, $e^{tA} f = e^{ta}*f$,
   Section 2.2.1 ($\Delta_d$, $K_d^\alpha$, $e^{t\Delta_d}$), and Section 2.2.2 ($-\Delta$, $\nabla$,
   $K_\pm^\alpha$, $e^{t(\Delta / -\nabla)}$). (Section 2.2.3 $\Delta_{dd}$ is formalized in

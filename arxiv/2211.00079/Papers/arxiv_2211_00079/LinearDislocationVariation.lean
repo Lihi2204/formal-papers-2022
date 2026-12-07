@@ -40,7 +40,7 @@ and a non-invariant strictly convex quadratic potential realized on
 
 ## Source correspondence
 
-* `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 4
+* `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 4
   (`\label{sec:dual_lin_disloc}`, lines 255–276):
   - Legendre transform `\label{eq:lin_map}` and dual action $S_M[D]$ (lines 255–265):
     `IsLinearLegendreInverse`, `linLegendreTransform`, `hasFDerivAt_linLegendreTransform`,
@@ -53,7 +53,7 @@ and a non-invariant strictly convex quadratic potential realized on
 ## Formalization Notes
 
 * Sign convention note on `Dislocations_dual.tex`
-  (`arXiv:2211.00079v1`, Section 4, lines 246 & 252 vs. lines 239 & 272): see
+  (`arXiv:2211.00079v4`, Section 4, lines 246 & 252 vs. lines 239 & 272): see
   `Papers.arxiv_2211_00079.LinearDislocation` and `LinearDislocationWitness` for the
   sign-consistent definition of `linDualDistortionVar` and the printed-sign counterexample.
 -/

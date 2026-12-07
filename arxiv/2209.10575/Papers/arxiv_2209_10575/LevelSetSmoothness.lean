@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ $\mathcal{V}(\eta,\mu,\gamma_{\max},\zeta)$, and
 $\widetilde{\mathcal{V}}(\eta,\mu,\gamma_{\max},\zeta,\omega) = \mathrm{clco}(\mathcal{V} +
 \omega\mathcal{B})$, their compactness, convexity, and repaired nonempty-interior theorems,
 Lipschitz continuity of $\nabla u_{\eta,\mu}$ on $\widetilde{\mathcal{V}}$, and counterexamples
-refuting all three errata in Lemma `lem:grad u lip` (`arXiv:2209.10575v1`, Section 5.4,
+refuting all three errata in Lemma `lem:grad u lip` (`arXiv:2209.10575v2`, Section 5.4,
 `FS-Theory.tex:1898–1991`).
 
 -/

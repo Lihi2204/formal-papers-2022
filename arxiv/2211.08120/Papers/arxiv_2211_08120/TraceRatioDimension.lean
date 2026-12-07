@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Igor V. Kravchenko,
    Michiel E. Hochstenbach, M. Rosário Oliveira, "On the trace ratio method and Fisher's
-   discriminant analysis for robust multigroup classification", arXiv:2211.08120v1,
+   discriminant analysis for robust multigroup classification", arXiv:2211.08120v2,
    https://arxiv.org/abs/2211.08120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ formalized in `namespace Papers.«arxiv-2211.08120»` under standard Lean axioms
   from `PaperLib.Analysis.Matrix.TraceRatio`).
 
 ## Source correspondence
-Corresponds to `arXiv:2211.08120v1` (`RobTRatios_v2.tex`), Section 2.4:
+Corresponds to `arXiv:2211.08120v2` (`RobTRatios_v2.tex`), Section 2.4:
 - Section 2.4 FDA nesting & Proposition 5 (unlabelled): `fdaCols`, `range_fdaCols_le_of_le`,
   `range_fdaCols_le_succ`, `trace_fdaCols_between_eq`, `trace_fdaCols_within_eq`,
   `trace_fdaCols_between_mono`, `trace_fdaCols_between_strictMono_of_le_rank`,

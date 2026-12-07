@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Constantin Octavian Puiu, "Randomized
-   K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra", arXiv:2206.15397 (v1),
+   K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra", arXiv:2206.15397 (v3),
    https://arxiv.org/abs/2206.15397. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Formalization of the randomized low-rank projection approximations, truncation-v
 error decompositions, column-orthonormality preservation, and exact-recovery conditions for
 Randomized SVD (`RSVD`, Algorithm 2) and Symmetric Randomized EVD (`SREVD`, Algorithm 3) from
 Sections 2.2 and 2.3 of Constantin Octavian Puiu, *Randomized K-FACs: Speeding up K-FAC with
-Randomized Numerical Linear Algebra* (`arXiv:2206.15397v1`).
+Randomized Numerical Linear Algebra* (`arXiv:2206.15397v3`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Randomized Numerical Linear Algebra* (`arXiv:2206.15397v1`).
 ## Source correspondence
 
 Compiled source `Randomized_KFACS_arxiv_v3.tex`
-(`arXiv:2206.15397v1`):
+(`arXiv:2206.15397v3`):
 - Section 2.2, Algorithm 2 (`Randomized SVD (RSVD)`) and Section 2.2.1 (`RSVD Error Components`):
   `rsvdLeftFactors`, `rsvdApprox`, `rsvdLeftFactors_orth`, `rsvd_error_decomposition`,
   `rsvdApprox_eq_self`.

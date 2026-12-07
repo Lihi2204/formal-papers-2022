@@ -12,12 +12,13 @@ module
 -/
 
 public import Papers.arxiv_2211_10020.SampledStability
+public import PaperLib.Analysis.OperatorSpace.Defs
 
 /-!
 # Sampled-Data Matrix Recurrence and Theorem 1 Transient Bound
 
-This module formalizes Appendix A Part 2 (lines 807–908) and Theorem 1 (`\label{thm:main-result}`,
-Eq. (11), `\eqref{eq:transient_sampled}`, lines 553–577) of Cothren, Bianchin, Dean, and
+This module formalizes Appendix A Part 2 (`main-corrected-2.tex:855–963`) and Theorem 1
+(Eq. (15), `main-corrected-2.tex:602–626`) of Cothren, Bianchin, Dean, and
 Dall'Anese, *Perception-Based Sampled-Data Optimization of Dynamical Systems*
 (`arXiv:2211.10020v3`, `main-corrected-2.tex`). Counterexamples for the minor repairable source
 discrepancies are proved in `Papers/arxiv_2211_10020/ErrataWitnesses.lean` and documented in
@@ -32,15 +33,18 @@ discrepancies are proved in `Papers/arxiv_2211_10020/ErrataWitnesses.lean` and d
   `Papers.arxiv_2211_10020.exists_l2OpNorm_pow_le_of_nonneg_trace_lt_one_add_det`,
   `Papers.arxiv_2211_10020.part2_omega_norm_bound`: Appendix A Part 2 vector recurrence,
   elementary Schur power-decay theorem, and geometric-series norm bound
-  (Eqs. (19)–(27), `\eqref{eq:matrix-summary}`–`\eqref{eq:MIN_5}`, lines 817–867).
+  (Eqs. (25)–(38), `main-corrected-2.tex:870–920`).
 - `Papers.arxiv_2211_10020.m1_m2_equilibrium_norm_bounds`,
   `Papers.arxiv_2211_10020.m1_m2_shifted_tracking_norm_bounds`,
   `Papers.arxiv_2211_10020.perception_state_error_bound`,
+  `Papers.arxiv_2211_10020.omega_norm_bound_prefix`,
+  `Papers.arxiv_2211_10020.sampled_transient_bound_of_schur_prefix`,
   `Papers.arxiv_2211_10020.thm1_sampled_transient_bound_of_schur`,
-  `Papers.arxiv_2211_10020.thm1_sampled_transient_bound`: Lyapunov comparability bounds
-  (Eq. (28), `\eqref{eq:m1m2Bounds}`, lines 870–882), perception error decomposition (lines
-  901–908), and Theorem 1 (`\label{thm:main-result}`, Eq. (11), `\eqref{eq:transient_sampled}`,
-  lines 553–577).
+  `Papers.arxiv_2211_10020.thm1_sampled_transient_bound`,
+  `Papers.arxiv_2211_10020.thm1_sampled_transient_bound_of_optimum`:
+  Lyapunov comparability bounds (Eq. (40), `main-corrected-2.tex:923–935`), perception
+  error decomposition (`main-corrected-2.tex:956–963`), Theorem 1 (Eq. (15),
+  `main-corrected-2.tex:602–626`), and scalar-objective Fréchet bridge.
 -/
 
 public section
@@ -50,12 +54,12 @@ open scoped Pointwise NNReal InnerProductSpace Matrix
 
 namespace Papers.arxiv_2211_10020
 
-/-! ### Appendix Part 2: Matrix Recurrence and Theorem 1 (`\label{thm:main-result}`) -/
+/-! ### Appendix Part 2: Matrix Recurrence and Theorem 1 -/
 
 section AppendixPart2
 
 /-- Componentwise inequality `v \le w` on `\mathrm{EuclideanSpace}\ \mathbb{R}\ (\mathrm{Fin}\ 2)`
-used in the vector recurrence `\eqref{eq:matrix-summary}` (lines 796–804). -/
+used in the vector recurrence Eq. (25) (`main-corrected-2.tex:870–878`). -/
 def Vec2Le (v w : EuclideanSpace ℝ (Fin 2)) : Prop :=
   v 0 ≤ w 0 ∧ v 1 ≤ w 1
 
@@ -63,12 +67,12 @@ theorem vec2Le_def (v w : EuclideanSpace ℝ (Fin 2)) :
     Vec2Le v w = (v 0 ≤ w 0 ∧ v 1 ≤ w 1) := by
   rfl
 
-@[simp] theorem vec2Le_iff {v w : EuclideanSpace ℝ (Fin 2)} :
+theorem vec2Le_iff {v w : EuclideanSpace ℝ (Fin 2)} :
     Vec2Le v w ↔ v 0 ≤ w 0 ∧ v 1 ≤ w 1 :=
   Iff.rfl
 
 /-- State-Lyapunov vector `\omega_k := [\|u_k - u_k^*\|, W_k]^\top \in \mathbb{R}^2`
-(`main-corrected-2.tex`, lines 807–812). -/
+(`main-corrected-2.tex:857–860`). -/
 def omegaVec (u_err W_k : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i ↦
     match i with
@@ -105,7 +109,7 @@ private lemma toEuclideanRectCLM_apply_one (A : Matrix (Fin 2) (Fin 2) ℝ)
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 /-- For non-negative `2`-vectors `0 \le v \le w`, the Euclidean norm is monotone:
-`\|v\| \le \|w\|` (`main-corrected-2.tex`, line 832). -/
+`\|v\| \le \|w\|` (`main-corrected-2.tex:885`). -/
 theorem norm_le_of_vec2Le {v w : EuclideanSpace ℝ (Fin 2)}
     (hv0 : 0 ≤ v 0) (hv1 : 0 ≤ v 1) (hle : Vec2Le v w) :
     ‖v‖ ≤ ‖w‖ := by
@@ -116,13 +120,14 @@ theorem norm_le_of_vec2Le {v w : EuclideanSpace ℝ (Fin 2)}
   simp only [Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
   nlinarith
 
-/-- **Appendix Part 2 one-step matrix recurrence** (`\eqref{eq:matrix-summary}`, lines 781–798,
+/-- **Appendix Part 2 one-step matrix recurrence** (Eq. (25), `main-corrected-2.tex:870–873`,
 repaired for post-update `W_k`): combining the coupled one-step bounds for `\|u_{k+1} - u_{k+1}^*\|`
 and `W_{k+1}` with `c_P \le 1` yields
 `\omega_{k+1} \le \widetilde M_1 \omega_k + \widetilde M_2 \nu_k`
 `+ \sigma_w'(\bar w) \widetilde M_3`. -/
 theorem part2_matrix_recurrence
-    {u_err_next W_next u_err_k W_k du_diff e_err σ_prime c_P d₁ d₂ d₃ τ η ℓ_x ℓ_hu : ℝ}
+    {u_err_next W_next u_err_k W_k du_diff e_err σ_prime c_P d₁ d₂ d₃ τ η ℓ_x ℓ_hu :
+      ℝ}
     (hc_P_le : c_P ≤ 1) (hdu_nonneg : 0 ≤ du_diff)
     (h_u : u_err_next ≤
       (η * ℓ_x * ℓ_hu / Real.sqrt d₁) *
@@ -177,7 +182,7 @@ theorem vec2Le_toEuclideanRectCLM {A : Matrix (Fin 2) (Fin 2) ℝ}
   exact ⟨by nlinarith, by nlinarith⟩
 
 /-- Componentwise unrolling of `\omega_{s+1} \le M_1 \omega_s + f_s` over a finite horizon
-`0 \le s < k` (`\eqref{eq:matrix-summary-k+1-times}`, lines 801–804): if all entries of `M_1` are
+`0 \le s < k` (Eq. (26), `main-corrected-2.tex:875–878`): if all entries of `M_1` are
 non-negative, then `\omega_k \le M_1^k \omega_0 + \sum_{s=0}^{k-1} M_1^{k-1-s} f_s`. -/
 theorem vec2Le_iterated_matrix_recurrence
     {M₁ : Matrix (Fin 2) (Fin 2) ℝ} (hM₁ : ∀ i j, 0 ≤ M₁ i j)
@@ -240,7 +245,7 @@ private lemma matrix_pow_nonneg {A : Matrix (Fin 2) (Fin 2) ℝ}
         (mul_nonneg (hA i 1) (matrix_pow_nonneg hA k 1 j))
 
 /-- **Elementary Perron–Frobenius Schur power-decay theorem** (`main-corrected-2.tex`, lines
-827–831):
+880–883):
 if `A \in \mathbb{R}^{2 \times 2}` has non-negative entries, `A_{11} < 1`, and satisfies the Jury
 condition `\mathrm{tr}(A) < 1 + \det(A)`, then there exist constants `r > 0` and `c \in (0, 1)`
 such that `\|A^k\|_2 \le r c^k` for all `k \in \mathbb{N}`. -/
@@ -425,9 +430,9 @@ theorem exists_l2OpNorm_pow_le_of_nonneg_trace_lt_one_add_det
   simp only [Real.norm_eq_abs]
   linarith
 
-/-- **Appendix Part 2 geometric-series norm bound** (`\eqref{eq:matrix-summary-normed}` to
-`\eqref{eq:MIN_5}`, lines 811–846): if `\omega_k \ge 0` satisfies the unrolled matrix recurrence
-`\eqref{eq:matrix-summary-k+1-times}` and `\|M_1^j\| \le r_{M_1} c_{M_1}^j` with
+/-- **Appendix Part 2 geometric-series norm bound** (Eqs. (29)–(38),
+`main-corrected-2.tex:885–920`): if `\omega_k \ge 0` satisfies the unrolled matrix recurrence
+Eq. (26) (`main-corrected-2.tex:875–878`) and `\|M_1^j\| \le r_{M_1} c_{M_1}^j` with
 `0 \le c_{M_1} < 1`, then
 `\|\omega_k\| \le r_{M_1} c_{M_1}^k \|\omega_0\|`
 `+ \frac{r_{M_1}}{1 - c_{M_1}} (\|M_2\| \bar\nu + \|M_3\| \bar\sigma)`. -/
@@ -531,7 +536,7 @@ variable {E_x E_u E_w E_z : Type*}
 omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
 /-- **Appendix Part 2 Lyapunov norm equivalence relative to the instantaneous equilibrium**
-(`\eqref{eq:m1m2Bounds}`, lines 849–861): if
+(Eq. (40), `main-corrected-2.tex:923–935`): if
 `d_1 \|x_k - h(u_k, w_k)\|^2 \le W_k^2 \le d_2 \|x_k - h(u_k, w_k)\|^2`, then with
 `m_1 := \min(1, \sqrt{d_1})` and `m_2 := \max(1, \sqrt{d_2})`,
 `m_1 \|(x_k - h(u_k, w_k), u_k - u_k^*)\| \le \|\omega_k\|`
@@ -541,8 +546,10 @@ theorem m1_m2_equilibrium_norm_bounds
     (hd₁ : 0 < d₁) (hd₂ : 0 < d₂)
     (hlow : d₁ * ‖x_eq_err‖ ^ 2 ≤ W_k ^ 2)
     (hhigh : W_k ^ 2 ≤ d₂ * ‖x_eq_err‖ ^ 2) :
-    min 1 (Real.sqrt d₁) * ‖WithLp.toLp 2 (x_eq_err, u_err)‖ ≤ ‖omegaVec ‖u_err‖ W_k‖ ∧
-      ‖omegaVec ‖u_err‖ W_k‖ ≤ max 1 (Real.sqrt d₂) * ‖WithLp.toLp 2 (x_eq_err, u_err)‖ := by
+    min 1 (Real.sqrt d₁) * ‖WithLp.toLp 2 (x_eq_err, u_err)‖ ≤
+        ‖omegaVec ‖u_err‖ W_k‖ ∧
+      ‖omegaVec ‖u_err‖ W_k‖ ≤
+        max 1 (Real.sqrt d₂) * ‖WithLp.toLp 2 (x_eq_err, u_err)‖ := by
   set m₁ := min 1 (Real.sqrt d₁)
   set m₂ := max 1 (Real.sqrt d₂)
   have hm₁_pos : 0 < m₁ := lt_min zero_lt_one (Real.sqrt_pos.mpr hd₁)
@@ -561,7 +568,8 @@ theorem m1_m2_equilibrium_norm_bounds
     have h1 : Real.sqrt d₂ ≤ m₂ := le_max_right 1 (Real.sqrt d₂)
     have h2 : Real.sqrt d₂ ^ 2 ≤ m₂ ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg d₂) h1 2
     rwa [Real.sq_sqrt (le_of_lt hd₂)] at h2
-  have h_prod_sq : ‖WithLp.toLp 2 (x_eq_err, u_err)‖ ^ 2 = ‖x_eq_err‖ ^ 2 + ‖u_err‖ ^ 2 := by
+  have h_prod_sq :
+      ‖WithLp.toLp 2 (x_eq_err, u_err)‖ ^ 2 = ‖x_eq_err‖ ^ 2 + ‖u_err‖ ^ 2 := by
     simp [WithLp.prod_norm_sq_eq_of_L2]
   constructor
   · rw [← Real.sqrt_sq (mul_nonneg (le_of_lt hm₁_pos) (norm_nonneg _)),
@@ -592,8 +600,8 @@ private lemma prod_norm_shift_le {a b c d : ℝ}
 
 omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
-/-- **Appendix Part 2 shifted tracking-error comparability bound** (`\eqref{eq:m1m2Bounds}`,
-lines 849–861): for any `\ell_{h_u} \ge 0`, if `x_k^* = h(u_k^*, w_k)` and
+/-- **Appendix Part 2 shifted tracking-error comparability bound** (Eq. (40),
+`main-corrected-2.tex:923–935`): for any `\ell_{h_u} \ge 0`, if `x_k^* = h(u_k^*, w_k)` and
 `\|h(u_k, w_k) - h(u_k^*, w_k)\| \le \ell_{h_u} \|u_k - u_k^*\|`, then with
 `m_1 := \min(1, \sqrt{d_1})` and `m_2 := \max(1, \sqrt{d_2})`,
 `\|z_k\| \le \frac{1 + \ell_{h_u}}{m_1} \|\omega_k\|` and
@@ -668,12 +676,13 @@ theorem m1_m2_shifted_tracking_norm_bounds
       _ = ((1 + ℓ_hu) / m₁) * ‖omegaVec ‖u_k - u_star_k‖ W_k‖ := by ring
   · calc ‖omegaVec ‖u_k - u_star_k‖ W_k‖
         ≤ m₂ * ‖z_eq‖ := heq.2
-      _ ≤ m₂ * ((1 + ℓ_hu) * ‖z‖) := mul_le_mul_of_nonneg_left h_zeq_le_z (le_of_lt hm₂_pos)
+      _ ≤ m₂ * ((1 + ℓ_hu) * ‖z‖) :=
+          mul_le_mul_of_nonneg_left h_zeq_le_z (le_of_lt hm₂_pos)
       _ = m₂ * (1 + ℓ_hu) * ‖z‖ := by ring
 
 omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [NormedAddCommGroup E_u] [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
-/-- **Appendix Part 2 state estimation error decomposition** (lines 883–889):
+/-- **Appendix Part 2 state estimation error decomposition** (`main-corrected-2.tex:956–963`):
 under Assumption 4 (`IsPerceptionObservationPair X q p ε_bar`), if `x_k \in X`,
 `\zeta_k = q(x_k) \in \mathcal{Q}`, and
 `\|\hat p(\zeta) - p(\zeta)\| \le e_{\mathrm{NN}}` for all `\zeta \in \mathcal{Q}`, then
@@ -691,12 +700,9 @@ theorem perception_state_error_bound [TopologicalSpace E_z]
     _ ≤ ‖p_hat (q x_k) - p (q x_k)‖ + ‖p (q x_k) - x_k‖ := norm_add_le _ _
     _ ≤ e_NN + ε_bar := add_le_add (hNN (q x_k) hq_mem) (hp.2.2 x_k hx_k)
 
-/-- **Theorem 1 (explicit Schur constants form)** (`\label{thm:main-result}`,
-`\eqref{eq:transient_sampled}`, lines 535–560): end-to-end transient tracking error bound for the
-sampled-time perception-based closed-loop system `\eqref{eq:closedloop_sampled}` derived directly
-from `IsSampledClosedLoopSequence`, Assumptions 1–5, `\eta \in (0, 2\mu/\ell^2)`, and any Schur
-decay constants `r_{M_1} > 0, c_{M_1} \in [0, 1)` for `\widetilde M_1`. -/
-theorem thm1_sampled_transient_bound_of_schur
+/-- Prefix matrix-recurrence bound up to step `k` requiring plant flow containment in `X` and
+observation/estimate containment only on the finite prefix `0..k`. -/
+theorem omega_norm_bound_prefix
     [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] [TopologicalSpace E_z]
     {f : E_x → E_u → E_w → E_x}
     {X : Set E_x} {U U_c : Set E_u} {W W_c : Set E_w} {Q : Set E_z}
@@ -706,9 +712,8 @@ theorem thm1_sampled_transient_bound_of_schur
     {H : E_u → (E_u →L[ℝ] E_x)}
     {d₁ d₂ d₃ ℓ_u ℓ_x μ ℓ τ η ε_bar e_NN r_M1 c_M1 w_bar Δu_bar : ℝ}
     {σ_w : ℝ → ℝ}
-    {w w' : ℝ → E_w} {x_seq x_star : ℕ → E_x} {u_seq u_star : ℕ → E_u} {ζ_seq : ℕ → E_z}
-    (hsamp : IsSampledClosedLoopSequence f X U_c W q p_hat grad_ϕ grad_ψ H τ η
-      w x_seq u_seq ζ_seq)
+    {w w' : ℝ → E_w} {x_seq : ℕ → E_x} {u_seq u_star : ℕ → E_u} {ζ_seq : ℕ → E_z}
+    (hτ : 0 < τ) (hη_pos : 0 < η) (hu0_mem : u_seq 0 ∈ U_c)
     (hU_ne : U_c.Nonempty) (hU_closed : IsClosed U_c)
     (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
     (hw_sig : IsCompactDisturbanceSignal W W_c w)
@@ -727,6 +732,12 @@ theorem thm1_sampled_transient_bound_of_schur
           (projGradContractionFactor η μ ℓ) d₁ d₂ d₃ τ η ℓ_x (ℓ_hu : ℝ) ^ j) ≤
         r_M1 * c_M1 ^ j)
     {k : ℕ}
+    (hx0_mem : x_seq 0 ∈ X)
+    (hflows : ∀ s < k,
+      IsIntervalPlantFlow f X W τ (samplingTime τ s) (x_seq s) (u_seq s) w (x_seq (s + 1)))
+    (hζ_eq : ∀ j ≤ k, ζ_seq j = q (x_seq j))
+    (hu_rec : ∀ s < k, u_seq (s + 1) =
+      projectedGradStep U_c grad_ϕ grad_ψ H τ η (s + 1) (u_seq s) (p_hat (ζ_seq (s + 1))))
     (hw_bar : 0 ≤ w_bar)
     (hw_deriv : ∀ s ∈ Ioo 0 (samplingTime τ k), HasDerivAt w (w' s) s)
     (hw_bound : ∀ s ∈ Ioo 0 (samplingTime τ k), ‖w' s‖ ≤ w_bar)
@@ -734,21 +745,22 @@ theorem thm1_sampled_transient_bound_of_schur
     (hu_star : ∀ j ≤ k,
       GameTheory.IsVariationalInequalitySol U_c
         (trueCompositeGrad grad_ϕ grad_ψ H h (samplingTime τ j) (w (samplingTime τ j)))
-        (u_star j) ∧
-        x_star j = h (u_star j) (w (samplingTime τ j)))
+        (u_star j))
     (hΔu_le : ∀ s < k, ‖u_star (s + 1) - u_star s‖ ≤ Δu_bar) :
     let c_P := projGradContractionFactor η μ ℓ
     let M₂ := repairedStabilityMatrixM2 c_P d₂ η ℓ_x (ℓ_hu : ℝ)
     let M₃ := repairedStabilityVectorM3 d₁ d₂ τ η ℓ_x (ℓ_hu : ℝ)
-    let m₁ := min 1 (Real.sqrt d₁) / (1 + (ℓ_hu : ℝ))
-    let m₂ := max 1 (Real.sqrt d₂) * (1 + (ℓ_hu : ℝ))
-    let b := r_M1 / (m₁ * (1 - c_M1))
-    ‖sampledTrackingError x_seq x_star u_seq u_star k‖ ≤
-      (r_M1 * m₂ / m₁) * c_M1 ^ k * ‖sampledTrackingError x_seq x_star u_seq u_star 0‖ +
-        b * ‖M₃‖ * Real.sqrt (σ_w w_bar) +
-        b * Matrix.l2OpNorm M₂ * ‖omegaVec Δu_bar (e_NN + ε_bar)‖ := by
-  intro c_P M₂ M₃ m₁ m₂ b
-  rcases isSampledClosedLoopSequence_iff.mp hsamp with ⟨hτ, hη_pos, hu0_mem, hflows, hζ_eq, hu_rec⟩
+    let ω₀ := omegaVec ‖u_seq 0 - u_star 0‖
+      (Real.sqrt (V (x_seq 0 - h (u_seq 0) (w (samplingTime τ 0)))
+        (u_seq 0) (w (samplingTime τ 0))))
+    let ω_k := omegaVec ‖u_seq k - u_star k‖
+      (Real.sqrt (V (x_seq k - h (u_seq k) (w (samplingTime τ k)))
+        (u_seq k) (w (samplingTime τ k))))
+    ‖ω_k‖ ≤ r_M1 * c_M1 ^ k * ‖ω₀‖ +
+      (r_M1 / (1 - c_M1)) *
+        (Matrix.l2OpNorm M₂ * ‖omegaVec Δu_bar (e_NN + ε_bar)‖ +
+          ‖M₃‖ * Real.sqrt (σ_w w_bar)) := by
+  intro c_P M₂ M₃ ω₀ ω_k
   rcases isCompactDisturbanceSignal_iff.mp hw_sig with ⟨hW_sub, _, hw_cont_Ici, hw_in_Wc⟩
   rcases isPlantLyapunovFunction_iff.mp hV with ⟨hd₁, hd₂, hd₃, hσ, _, hquad, _⟩
   rcases isStronglyMonotoneCostPair_iff.mp hcost with
@@ -756,22 +768,31 @@ theorem thm1_sampled_transient_bound_of_schur
   have hc_P_Ico := projGradContractionFactor_mem_Ico hμ hμℓ hη_cond
   have h_rad : 0 ≤ 1 - η * (2 * μ - η * ℓ ^ 2) := by
     have hℓ_pos : 0 < ℓ := lt_of_lt_of_le hμ hμℓ
-    have hcomp : 1 - η * (2 * μ - η * ℓ ^ 2) = (1 - η * μ) ^ 2 + η ^ 2 * (ℓ ^ 2 - μ ^ 2) := by
+    have hcomp :
+        1 - η * (2 * μ - η * ℓ ^ 2) = (1 - η * μ) ^ 2 + η ^ 2 * (ℓ ^ 2 - μ ^ 2) := by
       ring
     have hdiff : 0 ≤ ℓ ^ 2 - μ ^ 2 := by nlinarith
     nlinarith [sq_nonneg (1 - η * μ), mul_nonneg (sq_nonneg η) hdiff]
-  have hu_seq_mem : ∀ j : ℕ, u_seq j ∈ U_c := by
-    intro j
+  have hu_seq_mem : ∀ j ≤ k, u_seq j ∈ U_c := by
+    intro j hj
     cases j with
     | zero => exact hu0_mem
     | succ s =>
-        rw [hu_rec s]
+        rw [hu_rec s (Nat.lt_of_succ_le hj)]
         exact projectedGradStep_mem hU_ne hU_closed hUc_conv _ _ _ _ _ _ _ _
-  have hx_seq_mem : ∀ j : ℕ, x_seq j ∈ X ∧ w (samplingTime τ j) ∈ W := by
-    intro j
-    rcases isIntervalPlantFlow_iff.mp (hflows j) with ⟨sol, hsol0, _, _, hsol_mem, _⟩
-    have hm := hsol_mem (samplingTime τ j) (left_mem_Icc.mpr (le_add_of_nonneg_right (le_of_lt hτ)))
-    rwa [hsol0] at hm
+  have hx_seq_mem : ∀ j ≤ k, x_seq j ∈ X ∧ w (samplingTime τ j) ∈ W := by
+    intro j hj
+    cases j with
+    | zero =>
+        refine ⟨hx0_mem, hW_sub (hw_in_Wc _ ?_)⟩
+        rw [samplingTime_zero]
+    | succ s =>
+        rcases isIntervalPlantFlow_iff.mp (hflows s (Nat.lt_of_succ_le hj)) with
+          ⟨sol, _, hsol1, _, hsol_mem, _⟩
+        have hm := hsol_mem (samplingTime τ s + τ)
+          (right_mem_Icc.mpr (le_add_of_nonneg_right (le_of_lt hτ)))
+        rw [hsol1, ← samplingTime_succ] at hm
+        exact hm
   let ω : ℕ → EuclideanSpace ℝ (Fin 2) := fun j ↦
     omegaVec ‖u_seq j - u_star j‖
       (Real.sqrt (V (x_seq j - h (u_seq j) (w (samplingTime τ j)))
@@ -793,26 +814,26 @@ theorem thm1_sampled_transient_bound_of_schur
       exact mul_nonneg (Nat.cast_nonneg s) (le_of_lt hτ)
     have hIcc_sub : Icc (samplingTime τ s) (samplingTime τ s + τ) ⊆ Ici 0 :=
       fun t ht ↦ le_trans hs_nonneg ht.1
-    have hIoo_sub : Ioo (samplingTime τ s) (samplingTime τ s + τ) ⊆ Ioo 0 (samplingTime τ k) := by
+    have hIoo_sub :
+        Ioo (samplingTime τ s) (samplingTime τ s + τ) ⊆ Ioo 0 (samplingTime τ k) := by
       intro t ht
       refine ⟨lt_of_le_of_lt hs_nonneg ht.1, ?_⟩
       have hle : samplingTime τ s + τ ≤ samplingTime τ k := by
         rw [← samplingTime_succ, samplingTime_def, samplingTime_def]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hs1_le) (le_of_lt hτ)
       exact lt_of_lt_of_le ht.2 hle
-    have hu_star_s1 := (hu_star (s + 1) hs1_le).1
+    have hu_star_s1 := hu_star (s + 1) hs1_le
     have hu_star_fp : projectedGradStep U_c grad_ϕ grad_ψ H τ η (s + 1)
         (u_star (s + 1)) (h (u_star (s + 1)) (w (samplingTime τ (s + 1)))) = u_star (s + 1) := by
       rw [projectedGradStep_def, sampledGradMap_def, ← trueCompositeGrad_def]
       exact (isVariationalInequalitySol_iff_metricProj_eq hU_ne hU_closed hUc_conv hη_pos).mp
         hu_star_s1
-    have hu_star_mem : u_star (s + 1) ∈ U := hUc_sub hu_star_s1.1
     have h1d := part1d_postUpdate_summary_bounds (u_star_k := u_star s)
       hh hV hcost hlip (le_of_lt hτ) (le_of_lt hη_pos) h_rad hw_bar
-      (hUc_sub (hu_seq_mem s)) (hUc_sub (hu_seq_mem (s + 1))) hu_star_mem
-      (hQ_mem (s + 1) hs1_le).2 (hflows s) (hw_cont_Ici.mono hIcc_sub)
+      (hUc_sub (hu_seq_mem s (Nat.le_of_lt hs))) (hUc_sub (hu_seq_mem (s + 1) hs1_le))
+      (hUc_sub hu_star_s1.1) (hQ_mem (s + 1) hs1_le).2 (hflows s hs) (hw_cont_Ici.mono hIcc_sub)
       (fun t ht ↦ hw_deriv t (hIoo_sub ht)) (fun t ht ↦ hw_bound t (hIoo_sub ht))
-      (by rw [hu_rec s, hζ_eq (s + 1)]) hu_star_fp
+      (by rw [hu_rec s hs, hζ_eq (s + 1) hs1_le]) hu_star_fp
     have hrec := part2_matrix_recurrence (le_of_lt hc_P_Ico.2) (norm_nonneg _) h1d.1 h1d.2
     simpa only [ω, ν, σ, M₁, M₂, M₃, add_assoc] using hrec
   have hiter := vec2Le_iterated_matrix_recurrence hM₁_nonneg hstep
@@ -821,22 +842,112 @@ theorem thm1_sampled_transient_bound_of_schur
     apply norm_le_of_vec2Le (norm_nonneg _) (norm_nonneg _)
     rw [vec2Le_iff]
     refine ⟨hΔu_le s hs, ?_⟩
-    exact perception_state_error_bound hp hNN (hx_seq_mem (s + 1)).1 (hQ_mem (s + 1) hs).1
+    exact perception_state_error_bound hp hNN (hx_seq_mem (s + 1) hs).1 (hQ_mem (s + 1) hs).1
   have hσ_le : ∀ s < k, |σ s| ≤ Real.sqrt (σ_w w_bar) := by
     intro s _
     dsimp [σ]
     rw [abs_of_nonneg (Real.sqrt_nonneg _)]
-  have h_omega_bound := part2_omega_norm_bound
+  exact part2_omega_norm_bound
     (M₁ := M₁) (M₂ := M₂) (M₃ := M₃) (ω := ω) (ν := ν) (σ := σ)
     (le_of_lt hr_M1) hc_M1.1 hc_M1.2 (norm_nonneg _) (Real.sqrt_nonneg _) hSchur
     ⟨norm_nonneg _, Real.sqrt_nonneg _⟩ hν_le hσ_le hiter
+
+/-- Prefix version of **Theorem 1** (Eq. (15), `main-corrected-2.tex:602–626`)
+requiring plant flow and observation containment only up to step `k`. -/
+theorem sampled_transient_bound_of_schur_prefix
+    [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] [TopologicalSpace E_z]
+    {f : E_x → E_u → E_w → E_x}
+    {X : Set E_x} {U U_c : Set E_u} {W W_c : Set E_w} {Q : Set E_z}
+    {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0}
+    {V : E_x → E_u → E_w → ℝ} {q : E_x → E_z} {p p_hat : E_z → E_x}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)}
+    {d₁ d₂ d₃ ℓ_u ℓ_x μ ℓ τ η ε_bar e_NN r_M1 c_M1 w_bar Δu_bar : ℝ}
+    {σ_w : ℝ → ℝ}
+    {w w' : ℝ → E_w} {x_seq x_star : ℕ → E_x} {u_seq u_star : ℕ → E_u}
+    {ζ_seq : ℕ → E_z}
+    (hτ : 0 < τ) (hη_pos : 0 < η) (hu0_mem : u_seq 0 ∈ U_c)
+    (hU_ne : U_c.Nonempty) (hU_closed : IsClosed U_c)
+    (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
+    (hw_sig : IsCompactDisturbanceSignal W W_c w)
+    (hV : IsPlantLyapunovFunction f X U W h V d₁ d₂ d₃ σ_w)
+    (hp : IsPerceptionObservationPair X q p ε_bar)
+    (hcost : IsStronglyMonotoneCostPair U U_c X W grad_ϕ grad_ψ H h ℓ_u ℓ_x (ℓ_hu : ℝ) μ)
+    (hlip : ∀ t, ∀ w_val ∈ W, ∀ u₁ ∈ U, ∀ u₂ ∈ U,
+      ‖trueCompositeGrad grad_ϕ grad_ψ H h t w_val u₁ -
+        trueCompositeGrad grad_ϕ grad_ψ H h t w_val u₂‖ ≤ ℓ * ‖u₁ - u₂‖)
+    (hμℓ : μ ≤ ℓ) (hη_cond : η ∈ Ioo 0 (2 * μ / ℓ ^ 2))
+    (hr_M1 : 0 < r_M1) (hc_M1 : c_M1 ∈ Ico 0 1)
+    (hNN : ∀ ζ ∈ Q, ‖p_hat ζ - p ζ‖ ≤ e_NN)
+    (hSchur : ∀ j : ℕ,
+      Matrix.l2OpNorm
+        (repairedStabilityMatrixM1
+          (projGradContractionFactor η μ ℓ) d₁ d₂ d₃ τ η ℓ_x (ℓ_hu : ℝ) ^ j) ≤
+        r_M1 * c_M1 ^ j)
+    {k : ℕ}
+    (hx0_mem : x_seq 0 ∈ X)
+    (hflows : ∀ s < k,
+      IsIntervalPlantFlow f X W τ (samplingTime τ s) (x_seq s) (u_seq s) w (x_seq (s + 1)))
+    (hζ_eq : ∀ j ≤ k, ζ_seq j = q (x_seq j))
+    (hu_rec : ∀ s < k, u_seq (s + 1) =
+      projectedGradStep U_c grad_ϕ grad_ψ H τ η (s + 1) (u_seq s) (p_hat (ζ_seq (s + 1))))
+    (hw_bar : 0 ≤ w_bar)
+    (hw_deriv : ∀ s ∈ Ioo 0 (samplingTime τ k), HasDerivAt w (w' s) s)
+    (hw_bound : ∀ s ∈ Ioo 0 (samplingTime τ k), ‖w' s‖ ≤ w_bar)
+    (hQ_mem : ∀ j ≤ k, q (x_seq j) ∈ Q ∧ p_hat (q (x_seq j)) ∈ X)
+    (hu_star : ∀ j ≤ k,
+      GameTheory.IsVariationalInequalitySol U_c
+        (trueCompositeGrad grad_ϕ grad_ψ H h (samplingTime τ j) (w (samplingTime τ j)))
+        (u_star j) ∧
+        x_star j = h (u_star j) (w (samplingTime τ j)))
+    (hΔu_le : ∀ s < k, ‖u_star (s + 1) - u_star s‖ ≤ Δu_bar) :
+    let c_P := projGradContractionFactor η μ ℓ
+    let M₂ := repairedStabilityMatrixM2 c_P d₂ η ℓ_x (ℓ_hu : ℝ)
+    let M₃ := repairedStabilityVectorM3 d₁ d₂ τ η ℓ_x (ℓ_hu : ℝ)
+    let m₁ := min 1 (Real.sqrt d₁) / (1 + (ℓ_hu : ℝ))
+    let m₂ := max 1 (Real.sqrt d₂) * (1 + (ℓ_hu : ℝ))
+    ‖sampledTrackingError x_seq x_star u_seq u_star k‖ ≤
+      (r_M1 * m₂ / m₁) * c_M1 ^ k * ‖sampledTrackingError x_seq x_star u_seq u_star 0‖ +
+        (r_M1 / (m₁ * (1 - c_M1))) * ‖M₃‖ * Real.sqrt (σ_w w_bar) +
+        (r_M1 / (m₁ * (1 - c_M1))) * Matrix.l2OpNorm M₂ *
+          ‖omegaVec Δu_bar (e_NN + ε_bar)‖ := by
+  intro c_P M₂ M₃ m₁ m₂
+  rcases isCompactDisturbanceSignal_iff.mp hw_sig with ⟨hW_sub, _, _, hw_in_Wc⟩
+  rcases isPlantLyapunovFunction_iff.mp hV with ⟨hd₁, hd₂, _, _, _, hquad, _⟩
+  rcases isStronglyMonotoneCostPair_iff.mp hcost with
+    ⟨_, _, hℓ_hu, _, _, _, _, hUc_sub, hUc_conv, _⟩
+  have h_omega_bound := omega_norm_bound_prefix hτ hη_pos hu0_mem hU_ne hU_closed hh hw_sig hV hp
+    hcost hlip hμℓ hη_cond hr_M1 hc_M1 hNN hSchur hx0_mem hflows hζ_eq hu_rec hw_bar hw_deriv
+    hw_bound hQ_mem (fun j hj ↦ (hu_star j hj).1) hΔu_le
+  have hu_seq_mem : ∀ j ≤ k, u_seq j ∈ U_c := by
+    intro j hj
+    cases j with
+    | zero => exact hu0_mem
+    | succ s =>
+        rw [hu_rec s (Nat.lt_of_succ_le hj)]
+        exact projectedGradStep_mem hU_ne hU_closed hUc_conv _ _ _ _ _ _ _ _
+  have hx_seq_mem : ∀ j ≤ k, x_seq j ∈ X ∧ w (samplingTime τ j) ∈ W := by
+    intro j hj
+    cases j with
+    | zero => exact ⟨hx0_mem, hW_sub (hw_in_Wc _ (by rw [samplingTime_zero]))⟩
+    | succ s =>
+        rcases isIntervalPlantFlow_iff.mp (hflows s (Nat.lt_of_succ_le hj)) with
+          ⟨sol, _, hsol1, _, hsol_mem, _⟩
+        have hm := hsol_mem (samplingTime τ s + τ)
+          (right_mem_Icc.mpr (le_add_of_nonneg_right (le_of_lt hτ)))
+        rw [hsol1, ← samplingTime_succ] at hm
+        exact hm
+  let ω : ℕ → EuclideanSpace ℝ (Fin 2) := fun j ↦
+    omegaVec ‖u_seq j - u_star j‖
+      (Real.sqrt (V (x_seq j - h (u_seq j) (w (samplingTime τ j)))
+        (u_seq j) (w (samplingTime τ j))))
   have h_comp : ∀ j ≤ k,
       ‖sampledTrackingError x_seq x_star u_seq u_star j‖ ≤ (1 / m₁) * ‖ω j‖ ∧
         ‖ω j‖ ≤ m₂ * ‖sampledTrackingError x_seq x_star u_seq u_star j‖ := by
     intro j hj
-    have hxj := (hx_seq_mem j).1
-    have hwj := (hx_seq_mem j).2
-    have huj := hUc_sub (hu_seq_mem j)
+    have hxj := (hx_seq_mem j hj).1
+    have hwj := (hx_seq_mem j hj).2
+    have huj := hUc_sub (hu_seq_mem j hj)
     have hqj := hquad (x_seq j) hxj (u_seq j) huj (w (samplingTime τ j)) hwj
     have hV_nonneg : 0 ≤ V (x_seq j - h (u_seq j) (w (samplingTime τ j)))
         (u_seq j) (w (samplingTime τ j)) :=
@@ -888,18 +999,87 @@ theorem thm1_sampled_transient_bound_of_schur
                 ‖M₃‖ * Real.sqrt (σ_w w_bar))) :=
         mul_le_mul_of_nonneg_left (add_le_add_left h_hom_z0 _) (by positivity)
     _ = (r_M1 * m₂ / m₁) * c_M1 ^ k * ‖sampledTrackingError x_seq x_star u_seq u_star 0‖ +
-          b * ‖M₃‖ * Real.sqrt (σ_w w_bar) +
-          b * Matrix.l2OpNorm M₂ * ‖omegaVec Δu_bar (e_NN + ε_bar)‖ := by
-        dsimp [b]
+          (r_M1 / (m₁ * (1 - c_M1))) * ‖M₃‖ * Real.sqrt (σ_w w_bar) +
+          (r_M1 / (m₁ * (1 - c_M1))) * Matrix.l2OpNorm M₂ *
+            ‖omegaVec Δu_bar (e_NN + ε_bar)‖ := by
         rw [div_mul_eq_div_div]
         ring
 
-/-- **Theorem 1** (`\label{thm:main-result}`, `\eqref{eq:transient_sampled}`, lines 535–560):
-under Assumptions 1–5, the step-size and sampling-period condition `\eqref{eq:conditions_thm1}`,
+/-- **Theorem 1 (explicit Schur constants form)** (Eq. (15), `main-corrected-2.tex:602–626`):
+end-to-end transient tracking error bound for the sampled-time perception-based closed-loop
+system Eq. (6) derived directly from `IsSampledClosedLoopSequence`, Assumptions 1–5,
+`\eta \in (0, 2\mu/\ell^2)`, and any Schur decay constants `r_{M_1} > 0, c_{M_1} \in [0, 1)` for
+`\widetilde M_1`. -/
+theorem thm1_sampled_transient_bound_of_schur
+    [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] [TopologicalSpace E_z]
+    {f : E_x → E_u → E_w → E_x}
+    {X : Set E_x} {U U_c : Set E_u} {W W_c : Set E_w} {Q : Set E_z}
+    {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0}
+    {V : E_x → E_u → E_w → ℝ} {q : E_x → E_z} {p p_hat : E_z → E_x}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)}
+    {d₁ d₂ d₃ ℓ_u ℓ_x μ ℓ τ η ε_bar e_NN r_M1 c_M1 w_bar Δu_bar : ℝ}
+    {σ_w : ℝ → ℝ}
+    {w w' : ℝ → E_w} {x_seq x_star : ℕ → E_x} {u_seq u_star : ℕ → E_u}
+    {ζ_seq : ℕ → E_z}
+    (hsamp : IsSampledClosedLoopSequence f X U_c W q p_hat grad_ϕ grad_ψ H τ η
+      w x_seq u_seq ζ_seq)
+    (hU_ne : U_c.Nonempty) (hU_closed : IsClosed U_c)
+    (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
+    (hw_sig : IsCompactDisturbanceSignal W W_c w)
+    (hV : IsPlantLyapunovFunction f X U W h V d₁ d₂ d₃ σ_w)
+    (hp : IsPerceptionObservationPair X q p ε_bar)
+    (hcost : IsStronglyMonotoneCostPair U U_c X W grad_ϕ grad_ψ H h ℓ_u ℓ_x (ℓ_hu : ℝ) μ)
+    (hlip : ∀ t, ∀ w_val ∈ W, ∀ u₁ ∈ U, ∀ u₂ ∈ U,
+      ‖trueCompositeGrad grad_ϕ grad_ψ H h t w_val u₁ -
+        trueCompositeGrad grad_ϕ grad_ψ H h t w_val u₂‖ ≤ ℓ * ‖u₁ - u₂‖)
+    (hμℓ : μ ≤ ℓ) (hη_cond : η ∈ Ioo 0 (2 * μ / ℓ ^ 2))
+    (hr_M1 : 0 < r_M1) (hc_M1 : c_M1 ∈ Ico 0 1)
+    (hNN : ∀ ζ ∈ Q, ‖p_hat ζ - p ζ‖ ≤ e_NN)
+    (hSchur : ∀ j : ℕ,
+      Matrix.l2OpNorm
+        (repairedStabilityMatrixM1
+          (projGradContractionFactor η μ ℓ) d₁ d₂ d₃ τ η ℓ_x (ℓ_hu : ℝ) ^ j) ≤
+        r_M1 * c_M1 ^ j)
+    {k : ℕ}
+    (hw_bar : 0 ≤ w_bar)
+    (hw_deriv : ∀ s ∈ Ioo 0 (samplingTime τ k), HasDerivAt w (w' s) s)
+    (hw_bound : ∀ s ∈ Ioo 0 (samplingTime τ k), ‖w' s‖ ≤ w_bar)
+    (hQ_mem : ∀ j ≤ k, q (x_seq j) ∈ Q ∧ p_hat (q (x_seq j)) ∈ X)
+    (hu_star : ∀ j ≤ k,
+      GameTheory.IsVariationalInequalitySol U_c
+        (trueCompositeGrad grad_ϕ grad_ψ H h (samplingTime τ j) (w (samplingTime τ j)))
+        (u_star j) ∧
+        x_star j = h (u_star j) (w (samplingTime τ j)))
+    (hΔu_le : ∀ s < k, ‖u_star (s + 1) - u_star s‖ ≤ Δu_bar) :
+    let c_P := projGradContractionFactor η μ ℓ
+    let M₂ := repairedStabilityMatrixM2 c_P d₂ η ℓ_x (ℓ_hu : ℝ)
+    let M₃ := repairedStabilityVectorM3 d₁ d₂ τ η ℓ_x (ℓ_hu : ℝ)
+    let m₁ := min 1 (Real.sqrt d₁) / (1 + (ℓ_hu : ℝ))
+    let m₂ := max 1 (Real.sqrt d₂) * (1 + (ℓ_hu : ℝ))
+    let b := r_M1 / (m₁ * (1 - c_M1))
+    ‖sampledTrackingError x_seq x_star u_seq u_star k‖ ≤
+      (r_M1 * m₂ / m₁) * c_M1 ^ k * ‖sampledTrackingError x_seq x_star u_seq u_star 0‖ +
+        b * ‖M₃‖ * Real.sqrt (σ_w w_bar) +
+        b * Matrix.l2OpNorm M₂ * ‖omegaVec Δu_bar (e_NN + ε_bar)‖ := by
+  rcases isSampledClosedLoopSequence_iff.mp hsamp with
+    ⟨hτ, hη_pos, hu0_mem, hflows, hζ_eq, hu_rec⟩
+  have hx0_mem : x_seq 0 ∈ X := by
+    rcases isIntervalPlantFlow_iff.mp (hflows 0) with ⟨sol, hsol0, _, _, hsol_mem, _⟩
+    have hm := hsol_mem (samplingTime τ 0)
+      (left_mem_Icc.mpr (le_add_of_nonneg_right (le_of_lt hτ)))
+    rw [hsol0] at hm
+    exact hm.1
+  exact sampled_transient_bound_of_schur_prefix hτ hη_pos hu0_mem hU_ne hU_closed hh hw_sig hV hp
+    hcost hlip hμℓ hη_cond hr_M1 hc_M1 hNN hSchur hx0_mem (fun s _ ↦ hflows s)
+    (fun j _ ↦ hζ_eq j) (fun s _ ↦ hu_rec s) hw_bar hw_deriv hw_bound hQ_mem hu_star hΔu_le
+
+/-- **Theorem 1** (Eq. (15), `main-corrected-2.tex:602–626`):
+under Assumptions 1–5, the step-size and sampling-period condition Eq. (13),
 and the small-gain condition `2 c_w \eta \ell_x \ell_{h_u}^2 < (1 - c_P)(1 - c_w)`, there exist
 parameter-dependent constants `r_{M_1} > 0` and `c_{M_1} \in (0, 1)` with
 `\|\widetilde M_1^j\|_2 \le r_{M_1} c_{M_1}^j` such that every sampled-time closed-loop trajectory
-`\eqref{eq:closedloop_sampled}` satisfies the exponential transient tracking bound at all `k`. -/
+Eq. (6) satisfies the exponential transient tracking bound at all `k`. -/
 theorem thm1_sampled_transient_bound
     [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] [TopologicalSpace E_z]
     {f : E_x → E_u → E_w → E_x}
@@ -930,9 +1110,10 @@ theorem thm1_sampled_transient_bound
     let m₂ := max 1 (Real.sqrt d₂) * (1 + (ℓ_hu : ℝ))
     ∃ r_M1 > 0, ∃ c_M1 ∈ Ioo (0 : ℝ) 1,
       (∀ j : ℕ, Matrix.l2OpNorm (M₁ ^ j) ≤ r_M1 * c_M1 ^ j) ∧
-      ∀ {w w' : ℝ → E_w} {x_seq x_star : ℕ → E_x} {u_seq u_star : ℕ → E_u} {ζ_seq : ℕ → E_z}
-        {k : ℕ} {w_bar Δu_bar : ℝ},
-        IsSampledClosedLoopSequence f X U_c W q p_hat grad_ϕ grad_ψ H τ η w x_seq u_seq ζ_seq →
+      ∀ {w w' : ℝ → E_w} {x_seq x_star : ℕ → E_x} {u_seq u_star : ℕ → E_u}
+        {ζ_seq : ℕ → E_z} {k : ℕ} {w_bar Δu_bar : ℝ},
+        IsSampledClosedLoopSequence f X U_c W q p_hat grad_ϕ grad_ψ H τ η w x_seq u_seq
+          ζ_seq →
         IsCompactDisturbanceSignal W W_c w →
         0 ≤ w_bar →
         (∀ s ∈ Ioo 0 (samplingTime τ k), HasDerivAt w (w' s) s) →
@@ -951,7 +1132,8 @@ theorem thm1_sampled_transient_bound
             b * Matrix.l2OpNorm M₂ * ‖omegaVec Δu_bar (e_NN + ε_bar)‖ := by
   intro c_P M₁ M₂ M₃ m₁ m₂
   rcases isPlantLyapunovFunction_iff.mp hV with ⟨hd₁, hd₂, hd₃, _, _, _, _⟩
-  rcases isStronglyMonotoneCostPair_iff.mp hcost with ⟨_, hℓ_x, hℓ_hu, hμ, _, _, _, _, _, _⟩
+  rcases isStronglyMonotoneCostPair_iff.mp hcost with
+    ⟨_, hℓ_x, hℓ_hu, hμ, _, _, _, _, _, _⟩
   rcases satisfiesThm1Conditions_iff.mp hcond with ⟨hτ_cond, hη_cond⟩
   have hc_w_lt : lyapunovDecayFactor d₁ d₂ d₃ τ < 1 :=
     (lyapunovDecayFactor_lt_one_iff hd₁ hd₂ hd₃).mpr hτ_cond
@@ -975,6 +1157,93 @@ theorem thm1_sampled_transient_bound
   exact thm1_sampled_transient_bound_of_schur hsamp hU_ne hU_closed hh hw_sig hV hp hcost hlip
     hμℓ hη_cond hr_M1 ⟨le_of_lt hc_M1.1, hc_M1.2⟩ hNN hSchur hw_bar hw_deriv hw_bound hQ_mem
     hu_star hΔu_le
+
+/-- **Theorem 1 (scalar-objective Fréchet bridge form)** (`main-corrected-2.tex`, Eqs. (2)–(3),
+Theorem 1): derives the sampled-time transient bound directly from scalar steady-state objectives
+`\phi, \psi`, `HasSteadyStateObjectiveGradients`, `\mu`-strong convexity of `steadyStateObjective`,
+and `IsConstrainedSteadyStateOptimum` `(u_star j, x_star j)`. -/
+theorem thm1_sampled_transient_bound_of_optimum
+    [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] [TopologicalSpace E_z]
+    {f : E_x → E_u → E_w → E_x}
+    {X : Set E_x} {U U_c : Set E_u} {W W_c : Set E_w} {Q : Set E_z}
+    {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0}
+    {V : E_x → E_u → E_w → ℝ} {q : E_x → E_z} {p p_hat : E_z → E_x}
+    {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)}
+    {d₁ d₂ d₃ ℓ_u ℓ_x μ ℓ τ η ε_bar e_NN : ℝ} {σ_w : ℝ → ℝ}
+    (hU_open : IsOpen U) (hW_ne : W.Nonempty)
+    (hU_ne : U_c.Nonempty) (hU_closed : IsClosed U_c)
+    (hUc_sub : U_c ⊆ U) (hUc_conv : Convex ℝ U_c)
+    (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
+    (hV : IsPlantLyapunovFunction f X U W h V d₁ d₂ d₃ σ_w)
+    (hp : IsPerceptionObservationPair X q p ε_bar)
+    (hgrad : HasSteadyStateObjectiveGradients U X W ϕ ψ h grad_ϕ grad_ψ H)
+    (hℓ_u : 0 ≤ ℓ_u) (hℓ_x : 0 ≤ ℓ_x) (hμ : 0 < μ)
+    (hlip_ϕ : ∀ t, ∀ u₁ ∈ U, ∀ u₂ ∈ U,
+      ‖grad_ϕ t u₁ - grad_ϕ t u₂‖ ≤ ℓ_u * ‖u₁ - u₂‖)
+    (hlip_ψ : ∀ t, ∀ x₁ ∈ X, ∀ x₂ ∈ X,
+      ‖grad_ψ t x₁ - grad_ψ t x₂‖ ≤ ℓ_x * ‖x₁ - x₂‖)
+    (hsc : ∀ t, ∀ w ∈ W, StrongConvexOn U μ (steadyStateObjective ϕ ψ h w t))
+    (hlip : ∀ t, ∀ w_val ∈ W, ∀ u₁ ∈ U, ∀ u₂ ∈ U,
+      ‖trueCompositeGrad grad_ϕ grad_ψ H h t w_val u₁ -
+        trueCompositeGrad grad_ϕ grad_ψ H h t w_val u₂‖ ≤ ℓ * ‖u₁ - u₂‖)
+    (hμℓ : μ ≤ ℓ)
+    (hcond : SatisfiesThm1Conditions d₁ d₂ d₃ μ ℓ τ η)
+    (hsg : 2 * lyapunovDecayFactor d₁ d₂ d₃ τ * η * ℓ_x * (ℓ_hu : ℝ) ^ 2 <
+      (1 - projGradContractionFactor η μ ℓ) * (1 - lyapunovDecayFactor d₁ d₂ d₃ τ))
+    (hNN : ∀ ζ ∈ Q, ‖p_hat ζ - p ζ‖ ≤ e_NN) :
+    let c_P := projGradContractionFactor η μ ℓ
+    let M₁ := repairedStabilityMatrixM1 c_P d₁ d₂ d₃ τ η ℓ_x (ℓ_hu : ℝ)
+    let M₂ := repairedStabilityMatrixM2 c_P d₂ η ℓ_x (ℓ_hu : ℝ)
+    let M₃ := repairedStabilityVectorM3 d₁ d₂ τ η ℓ_x (ℓ_hu : ℝ)
+    let m₁ := min 1 (Real.sqrt d₁) / (1 + (ℓ_hu : ℝ))
+    let m₂ := max 1 (Real.sqrt d₂) * (1 + (ℓ_hu : ℝ))
+    ∃ r_M1 > 0, ∃ c_M1 ∈ Ioo (0 : ℝ) 1,
+      (∀ j : ℕ, Matrix.l2OpNorm (M₁ ^ j) ≤ r_M1 * c_M1 ^ j) ∧
+      ∀ {w w' : ℝ → E_w} {x_seq x_star : ℕ → E_x} {u_seq u_star : ℕ → E_u}
+        {ζ_seq : ℕ → E_z} {k : ℕ} {w_bar Δu_bar : ℝ},
+        IsSampledClosedLoopSequence f X U_c W q p_hat grad_ϕ grad_ψ H τ η w x_seq u_seq
+          ζ_seq →
+        IsCompactDisturbanceSignal W W_c w →
+        0 ≤ w_bar →
+        (∀ s ∈ Ioo 0 (samplingTime τ k), HasDerivAt w (w' s) s) →
+        (∀ s ∈ Ioo 0 (samplingTime τ k), ‖w' s‖ ≤ w_bar) →
+        (∀ j ≤ k, q (x_seq j) ∈ Q ∧ p_hat (q (x_seq j)) ∈ X) →
+        (∀ j ≤ k,
+          IsConstrainedSteadyStateOptimum U_c ϕ ψ h (w (samplingTime τ j)) (samplingTime τ j)
+            (u_star j) (x_star j)) →
+        (∀ s < k, ‖u_star (s + 1) - u_star s‖ ≤ Δu_bar) →
+        ‖sampledTrackingError x_seq x_star u_seq u_star k‖ ≤
+          (r_M1 * m₂ / m₁) * c_M1 ^ k * ‖sampledTrackingError x_seq x_star u_seq u_star 0‖ +
+            (r_M1 / (m₁ * (1 - c_M1))) * ‖M₃‖ * Real.sqrt (σ_w w_bar) +
+            (r_M1 / (m₁ * (1 - c_M1))) * Matrix.l2OpNorm M₂ *
+              ‖omegaVec Δu_bar (e_NN + ε_bar)‖ := by
+  have hcost := isStronglyMonotoneCostPair_of_scalarObjectives hU_open hW_ne hh hgrad hℓ_u hℓ_x
+    hμ hlip_ϕ hlip_ψ hsc hUc_sub hUc_conv
+  rcases thm1_sampled_transient_bound (W_c := W_c) hU_ne hU_closed hh hV hp hcost hlip hμℓ hcond
+      hsg hNN with ⟨r_M1, hr_M1, c_M1, hc_M1, hSchur, hbound⟩
+  refine ⟨r_M1, hr_M1, c_M1, hc_M1, hSchur, ?_⟩
+  intro w w' x_seq x_star u_seq u_star ζ_seq k w_bar Δu_bar
+    hsamp hw_sig hw_bar hw_deriv hw_bound hQ_mem hopt hΔu_le
+  have hW_sub := (isCompactDisturbanceSignal_iff.mp hw_sig).1
+  have hu_star : ∀ j ≤ k,
+      GameTheory.IsVariationalInequalitySol U_c
+        (trueCompositeGrad grad_ϕ grad_ψ H h (samplingTime τ j) (w (samplingTime τ j)))
+        (u_star j) ∧
+        x_star j = h (u_star j) (w (samplingTime τ j)) := by
+    intro j hj
+    have hwj : w (samplingTime τ j) ∈ W := by
+      apply hW_sub
+      refine (isCompactDisturbanceSignal_iff.mp hw_sig).2.2.2 _ ?_
+      rw [samplingTime_def]
+      exact mul_nonneg (Nat.cast_nonneg j) (le_of_lt (isSampledClosedLoopSequence_iff.mp hsamp).1)
+    have hred := isConstrainedSteadyStateOptimum_iff_isReducedSteadyStateOptimum.mp (hopt j hj)
+    exact ⟨hred.1.isVariationalInequalitySol hUc_conv
+      (hgrad.hasFDerivAt_steadyStateObjective
+        (fun u' hu' w' hw' ↦ ((isSteadyStateEquilibriumMap_iff.mp hh).2.1 u' hu' w' hw').1)
+        hwj (hUc_sub (isReducedSteadyStateOptimum_iff.mp hred.1).1)), hred.2⟩
+  exact hbound hsamp hw_sig hw_bar hw_deriv hw_bound hQ_mem hu_star hΔu_le
 
 end AppendixPart2
 

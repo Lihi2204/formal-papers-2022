@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fei Wei, Anna Zhao, "A Non-iterative
-   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v1,
+   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v2,
    https://arxiv.org/abs/2203.10477. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Papers.arxiv_2203_10477.PredictionSelection
 import PaperLib.Analysis.PDE.Wave1D.Cone
 
 /-!
-# Multi-Subdomain ($N > 2$) RSWR Extension (`arXiv:2203.10477v1`)
+# Multi-Subdomain ($N > 2$) RSWR Extension (`arXiv:2203.10477v2`)
 
 This module formalizes Section 3 (*Algorithm Extended for $N > 2$*) of Fei Wei and Anna Zhao,
 *A Non-iterative Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation*,
-`arXiv:2203.10477v1`, including the extended global maximum waveform time span in `WithTop ℝ`,
+`arXiv:2203.10477v2`, including the extended global maximum waveform time span in `WithTop ℝ`,
 the exact characteristic safety clearance distinguishing exterior Dirichlet endpoints from strictly
 interior artificial Neumann endpoints, the disjoint-non-adjacent specialization recovering the
 minimum adjacent overlap transit time, exact $N$-subdomain output-waveform validation and glued

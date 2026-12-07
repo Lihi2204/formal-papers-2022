@@ -29,7 +29,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Scalar Hyperbolic Equations for the Cartesian Grid Active Flux Method
 
 Formalization of Sections 2.1 and 2.2 of Calhoun, Chudzik, and Helzel,
-"The Cartesian Grid Active Flux Method with Adaptive Mesh Refinement" (`arXiv:2205.07572`),
+"The Cartesian Grid Active Flux Method with Adaptive Mesh Refinement" (`arXiv:2205.07572v2`),
 carried directly on canonical `ℝ × ℝ → ℝ` and `ℝ → ℝ → ℝ → ℝ` function spaces and `ℤ × ℤ`
 uniform Cartesian grid coordinates:
 
@@ -74,17 +74,17 @@ uniform Cartesian grid coordinates:
 ## Source correspondence
 
 - `af_amr.tex`:
-  - `\label{sec:2_1}`, `\label{eqn:advection2d}`: `dt`, `dx`, `dy`, `IsAdvectionSol2D`,
+  - Section 2.1, Eq. (4): `dt`, `dx`, `dy`, `IsAdvectionSol2D`,
     `isAdvectionSol2D_travelingWave`, `eq_characteristic_of_isAdvectionSol2D`.
-  - `\label{eqn:advection-update}`: `advectionPointHalf`, `advectionPointNext`,
+  - Eq. (5): `advectionPointHalf`, `advectionPointNext`,
     `advectionPointHalf_corner`, `advectionPointNext_corner`.
-  - `\label{eqn:cfl-adv}`: `advectionCfl`, `upwind_mem_neighbor_cells_of_cfl`,
+  - Eq. (6): `advectionCfl`, `upwind_mem_neighbor_cells_of_cfl`,
     `upwind_mem_neighbor_cells_of_cfl_three_quarters`.
-  - `\label{sec:2-Burgers}`, `\label{eqn:burgers2d}`: `IsBurgersConsSol2D`, `IsBurgersAdvSol2D`,
+  - Section 2.2, Eq. (7): `IsBurgersConsSol2D`, `IsBurgersAdvSol2D`,
     `isBurgersConsSol2D_iff_isBurgersAdvSol2D`.
-  - `\label{eqn:burgers-sol}`: `burgers_constant_along_characteristics`,
+  - Eq. (9): `burgers_constant_along_characteristics`,
     `isBurgersAdvSol2D_of_implicit`, `isBurgersAdvSol2D_of_eq_time_zero`.
-  - `\label{eqn:Burgers-iterativ}` and lines 269–280: `burgersCharStep`, `burgersIter`,
+  - Eq. (10) and lines 269–280: `burgersCharStep`, `burgersIter`,
     `burgersIterHalf`, `burgersIterNext`, `burgersInitEdgeX`, `burgersInitCorner`,
     `burgersInitEdgeY`, `lipschitzWith_burgersCharStep`, `contractingWith_burgersCharStep`,
     `existsUnique_burgersChar_fixedPt`, `burgersIter_order_of_first_order_init`.
@@ -94,7 +94,7 @@ uniform Cartesian grid coordinates:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
@@ -105,15 +105,15 @@ open NumericalAnalysis.FiniteVolume
 section PartialDerivatives
 
 /-- Temporal partial derivative $\partial_t q(x, y, t)$ of a scalar field $q$. -/
-noncomputable def dt (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
+@[expose] noncomputable def dt (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
   deriv (fun s ↦ q x y s) t
 
 /-- Spatial $x$-partial derivative $\partial_x q(x, y, t)$ of a scalar field $q$. -/
-noncomputable def dx (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
+@[expose] noncomputable def dx (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
   deriv (fun s ↦ q s y t) x
 
 /-- Spatial $y$-partial derivative $\partial_y q(x, y, t)$ of a scalar field $q$. -/
-noncomputable def dy (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
+@[expose] noncomputable def dy (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) : ℝ :=
   deriv (fun s ↦ q x s t) y
 
 /-- First partial derivative $\partial_1 q_0(u, v)$ of a 2D spatial function $q_0$. -/
@@ -125,19 +125,19 @@ noncomputable def partial₂ (q₀ : ℝ × ℝ → ℝ) (u v : ℝ) : ℝ :=
   deriv (fun s ↦ q₀ (u, s)) v
 
 theorem dt_def (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    dt q x y t = deriv (fun s ↦ q x y s) t := rfl
+    dt q x y t = deriv (fun s ↦ q x y s) t := by rfl
 
 theorem dx_def (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    dx q x y t = deriv (fun s ↦ q s y t) x := rfl
+    dx q x y t = deriv (fun s ↦ q s y t) x := by rfl
 
 theorem dy_def (q : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    dy q x y t = deriv (fun s ↦ q x s t) y := rfl
+    dy q x y t = deriv (fun s ↦ q x s t) y := by rfl
 
 theorem partial₁_def (q₀ : ℝ × ℝ → ℝ) (u v : ℝ) :
-    partial₁ q₀ u v = deriv (fun s ↦ q₀ (s, v)) u := rfl
+    partial₁ q₀ u v = deriv (fun s ↦ q₀ (s, v)) u := by rfl
 
 theorem partial₂_def (q₀ : ℝ × ℝ → ℝ) (u v : ℝ) :
-    partial₂ q₀ u v = deriv (fun s ↦ q₀ (u, s)) v := rfl
+    partial₂ q₀ u v = deriv (fun s ↦ q₀ (u, s)) v := by rfl
 
 theorem dt_const (c x y t : ℝ) : dt (fun _ _ _ ↦ c) x y t = 0 := by
   simp [dt_def]
@@ -376,26 +376,26 @@ def advectionPointNext (qN : ℝ → ℝ → ℝ) (a b dt x y : ℝ) : ℝ :=
   qN (x - a * dt) (y - b * dt)
 
 theorem advectionPointHalf_def (qN : ℝ → ℝ → ℝ) (a b dt x y : ℝ) :
-    advectionPointHalf qN a b dt x y = qN (x - a * (dt / 2)) (y - b * (dt / 2)) := rfl
+    advectionPointHalf qN a b dt x y = qN (x - a * (dt / 2)) (y - b * (dt / 2)) := by rfl
 
 theorem advectionPointNext_def (qN : ℝ → ℝ → ℝ) (a b dt x y : ℝ) :
-    advectionPointNext qN a b dt x y = qN (x - a * dt) (y - b * dt) := rfl
+    advectionPointNext qN a b dt x y = qN (x - a * dt) (y - b * dt) := by rfl
 
 theorem advectionPointHalf_const (c a b dt x y : ℝ) :
-    advectionPointHalf (fun _ _ ↦ c) a b dt x y = c := rfl
+    advectionPointHalf (fun _ _ ↦ c) a b dt x y = c := by rfl
 
 theorem advectionPointNext_const (c a b dt x y : ℝ) :
-    advectionPointNext (fun _ _ ↦ c) a b dt x y = c := rfl
+    advectionPointNext (fun _ _ ↦ c) a b dt x y = c := by rfl
 
 /-- Half-step upwind point update at the cell corner $(x_{i + 1/2}, y_{j - 1/2})$. -/
 theorem advectionPointHalf_corner (qN : ℝ → ℝ → ℝ) (a b dt dx dy : ℝ) (i j : ℤ) :
     advectionPointHalf qN a b dt (cellRightEdge dx i) (cellLeftEdge dy j) =
-      qN (cellRightEdge dx i - a * (dt / 2)) (cellLeftEdge dy j - b * (dt / 2)) := rfl
+      qN (cellRightEdge dx i - a * (dt / 2)) (cellLeftEdge dy j - b * (dt / 2)) := by rfl
 
 /-- Full-step upwind point update at the cell corner $(x_{i + 1/2}, y_{j - 1/2})$. -/
 theorem advectionPointNext_corner (qN : ℝ → ℝ → ℝ) (a b dt dx dy : ℝ) (i j : ℤ) :
     advectionPointNext qN a b dt (cellRightEdge dx i) (cellLeftEdge dy j) =
-      qN (cellRightEdge dx i - a * dt) (cellLeftEdge dy j - b * dt) := rfl
+      qN (cellRightEdge dx i - a * dt) (cellLeftEdge dy j - b * dt) := by rfl
 
 /-- Two-dimensional Courant–Friedrichs–Lewy (CFL) number
 $\max(|a|\,\Delta t / \Delta x,\, |b|\,\Delta t / \Delta y)$ for constant-speed advection. -/
@@ -403,7 +403,7 @@ noncomputable def advectionCfl (a b dt dx dy : ℝ) : ℝ :=
   max (|a| * dt / dx) (|b| * dt / dy)
 
 theorem advectionCfl_def (a b dt dx dy : ℝ) :
-    advectionCfl a b dt dx dy = max (|a| * dt / dx) (|b| * dt / dy) := rfl
+    advectionCfl a b dt dx dy = max (|a| * dt / dx) (|b| * dt / dy) := by rfl
 
 /-- Nonnegativity of `advectionCfl` for positive $x$-mesh width and nonnegative time step. -/
 theorem advectionCfl_nonneg {a b dt dx dy : ℝ} (hdx : 0 < dx) (hdt : 0 ≤ dt) :
@@ -801,7 +801,7 @@ def burgersCharStep (qN : ℝ → ℝ → ℝ) (x y tau w : ℝ) : ℝ :=
   qN (x - w * tau) (y - w * tau)
 
 theorem burgersCharStep_def (qN : ℝ → ℝ → ℝ) (x y tau w : ℝ) :
-    burgersCharStep qN x y tau w = qN (x - w * tau) (y - w * tau) := rfl
+    burgersCharStep qN x y tau w = qN (x - w * tau) (y - w * tau) := by rfl
 
 @[simp, grind =]
 theorem burgersCharStep_zero_tau (qN : ℝ → ℝ → ℝ) (x y w : ℝ) :
@@ -809,7 +809,7 @@ theorem burgersCharStep_zero_tau (qN : ℝ → ℝ → ℝ) (x y w : ℝ) :
   simp [burgersCharStep_def]
 
 theorem burgersCharStep_const (c x y tau w : ℝ) :
-    burgersCharStep (fun _ _ ↦ c) x y tau w = c := rfl
+    burgersCharStep (fun _ _ ↦ c) x y tau w = c := by rfl
 
 /-- Picard iteration $w^\ell = (q^n(x - (\cdot)\,\tau, y - (\cdot)\,\tau))^\ell(w^0)$ for the
 2D Burgers characteristic wave speed. -/
@@ -819,12 +819,12 @@ def burgersIter (qN : ℝ → ℝ → ℝ) (x y tau w₀ : ℝ) : ℕ → ℝ
 
 @[simp, grind =]
 theorem burgersIter_zero (qN : ℝ → ℝ → ℝ) (x y tau w₀ : ℝ) :
-    burgersIter qN x y tau w₀ 0 = w₀ := rfl
+    burgersIter qN x y tau w₀ 0 = w₀ := by rfl
 
 @[simp, grind =]
 theorem burgersIter_succ (qN : ℝ → ℝ → ℝ) (x y tau w₀ : ℝ) (ℓ : ℕ) :
     burgersIter qN x y tau w₀ (ℓ + 1) =
-      burgersCharStep qN x y tau (burgersIter qN x y tau w₀ ℓ) := rfl
+      burgersCharStep qN x y tau (burgersIter qN x y tau w₀ ℓ) := by rfl
 
 /-- Equivalence between `burgersIter` and `Function.iterate` of `burgersCharStep`. -/
 theorem burgersIter_eq_iterate (qN : ℝ → ℝ → ℝ) (x y tau w₀ : ℝ) (ℓ : ℕ) :
@@ -842,10 +842,10 @@ def burgersIterNext (qN : ℝ → ℝ → ℝ) (x y dt w₀ : ℝ) (ℓ : ℕ) :
   burgersIter qN x y dt w₀ ℓ
 
 theorem burgersIterHalf_def (qN : ℝ → ℝ → ℝ) (x y dt w₀ : ℝ) (ℓ : ℕ) :
-    burgersIterHalf qN x y dt w₀ ℓ = burgersIter qN x y (dt / 2) w₀ ℓ := rfl
+    burgersIterHalf qN x y dt w₀ ℓ = burgersIter qN x y (dt / 2) w₀ ℓ := by rfl
 
 theorem burgersIterNext_def (qN : ℝ → ℝ → ℝ) (x y dt w₀ : ℝ) (ℓ : ℕ) :
-    burgersIterNext qN x y dt w₀ ℓ = burgersIter qN x y dt w₀ ℓ := rfl
+    burgersIterNext qN x y dt w₀ ℓ = burgersIter qN x y dt w₀ ℓ := by rfl
 
 /-- Initial wave-speed guess at vertical edge $(i - 1/2, j)$ obtained by averaging the two
 horizontally adjacent cell averages $\frac{1}{2}(Q_{i-1, j}^n + Q_{i, j}^n)$. -/
@@ -864,14 +864,14 @@ noncomputable def burgersInitEdgeY (Q : ℤ → ℤ → ℝ) (i j : ℤ) : ℝ :
   (1 / 2 : ℝ) * (Q i j + Q i (j - 1))
 
 theorem burgersInitEdgeX_def (Q : ℤ → ℤ → ℝ) (i j : ℤ) :
-    burgersInitEdgeX Q i j = (1 / 2 : ℝ) * (Q (i - 1) j + Q i j) := rfl
+    burgersInitEdgeX Q i j = (1 / 2 : ℝ) * (Q (i - 1) j + Q i j) := by rfl
 
 theorem burgersInitCorner_def (Q : ℤ → ℤ → ℝ) (i j : ℤ) :
     burgersInitCorner Q i j =
-      (1 / 4 : ℝ) * (Q (i - 1) j + Q i j + Q (i - 1) (j - 1) + Q i (j - 1)) := rfl
+      (1 / 4 : ℝ) * (Q (i - 1) j + Q i j + Q (i - 1) (j - 1) + Q i (j - 1)) := by rfl
 
 theorem burgersInitEdgeY_def (Q : ℤ → ℤ → ℝ) (i j : ℤ) :
-    burgersInitEdgeY Q i j = (1 / 2 : ℝ) * (Q i j + Q i (j - 1)) := rfl
+    burgersInitEdgeY Q i j = (1 / 2 : ℝ) * (Q i j + Q i (j - 1)) := by rfl
 
 theorem burgersInitEdgeX_const (c : ℝ) (i j : ℤ) :
     burgersInitEdgeX (fun _ _ ↦ c) i j = c := by

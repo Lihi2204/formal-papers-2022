@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryotaro Mitsuboshi, Kohei Hatano, Eiji
-   Takimoto, "Boosting as Frank-Wolfe", arXiv:2209.10831 (v1), https://arxiv.org/abs/2209.10831.
+   Takimoto, "Boosting as Frank-Wolfe", arXiv:2209.10831 (v2), https://arxiv.org/abs/2209.10831.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.Compact
 This module formalizes the entropy-smoothed Fenchel conjugate `f̃⋆(θ)` of the capped probability
 simplex indicator from Section 2 (`preliminary.tex:68-81`), Section 3 (`contribution.tex:36-45,
 134`), and Appendix A.1 (`appendix/technical_lemma.tex:157-165`) of Mitsuboshi, Hatano, and
-Takimoto, *Boosting as Frank-Wolfe* (`arXiv:2209.10831v1`).
+Takimoto, *Boosting as Frank-Wolfe* (`arXiv:2209.10831v2`).
 
 ## Main declarations
 

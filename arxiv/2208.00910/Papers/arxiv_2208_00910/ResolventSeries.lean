@@ -26,7 +26,7 @@ Formalization of the step-2 operator recurrence (`eq:recurrence_for_M1^2`), comm
 `μ_1^2` with `S_{2m}^+`, the explicit geometric resolvent series `resolventSeriesPlusCLM` on
 `ℓ^p(V_±)` (`1 ≤ p ≤ ∞`), and the `ℓ^p` spectral inclusion `spectrum ℂ (laplacianCLM h p) ⊆
 {γ | γ^2 ∈ Σ_p} ∪ {0}` (`prop:spectra`, `prop:spectrum_of_M1^2`) from Casadio Tarabusi and
-Picardello (`arXiv:2208.00910v1`) under standard Lean axioms.
+Picardello (`arXiv:2208.00910v2`) under standard Lean axioms.
 
 ## Source correspondence
 

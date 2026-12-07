@@ -51,7 +51,7 @@ dictionary need not vanish ($\xi^* \neq 0$), under standard Lean axioms.
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2206.11158v1` (`0templateArxiv.tex`).
+* Formalized version: `arXiv:2206.11158v2` (`0templateArxiv.tex`).
 * Alternating-sequence inner-product evaluation (Remark 3.1, lines 663–667):
   `alternatingSeq`, `norm_inner_alternatingSeq_eq`.
 * Piecewise support-overlap simplifications of $\Phi(j, \gamma)$ (lines 670–714):

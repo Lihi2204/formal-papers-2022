@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Backes, Davor Dragičević, "Multiscale
-   linearization of nonautonomous systems", arXiv:2203.03694, https://arxiv.org/abs/2203.03694,
+   linearization of nonautonomous systems", arXiv:2203.03694v1, https://arxiv.org/abs/2203.03694,
    DOI: https://doi.org/10.1017/prm.2022.63. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,10 +27,10 @@ import Mathlib.Topology.MetricSpace.Contracting
 # Nonlinear Half-Line Evolution Family and Center-Zero Integrability
 
 Global existence, uniqueness, cocycle property, and joint continuity of the nonlinear evolution
-family `U : ℝ → ℝ → X → X` for the semilinear differential equation `\eqref{sde}` (`x' = A(t) x +
+family `U : ℝ → ℝ → X → X` for the semilinear differential equation Eq. (22) (`x' = A(t) x +
 f(t, x)`, `t ≥ 0`) on a real Banach space `X` under a locally interval-integrable Lipschitz bound,
 together with the derivation of such a locally interval-integrable Lipschitz bound from the
-continuous-time standing assumptions `\eqref{c1}`–`\eqref{c4}` when the center component vanishes
+continuous-time standing assumptions Eq. (24)–Eq. (27) when the center component vanishes
 (`Kc = ∅` or `P k t (f t x) = 0` for all `k ∈ Kc`).
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -38,27 +38,27 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.03694».exists_isHalfLineNonlinearEvol_of_intervalIntegrable_lip`: existence
+- `Papers.arxiv_2203_03694.exists_isHalfLineNonlinearEvol_of_intervalIntegrable_lip`: existence
   and joint continuity of the nonlinear half-line evolution family `U` for `x' = A(t) x + f(t, x)`
   under a nonnegative locally interval-integrable Lipschitz bound `L`.
-- `Papers.«arxiv-2203.03694».exists_intervalIntegrable_lip_of_center_zero`: construction of a
+- `Papers.arxiv_2203_03694.exists_intervalIntegrable_lip_of_center_zero`: construction of a
   nonnegative locally interval-integrable Lipschitz bound `L` for `f` from
   `IsContinuousMultiscale`, `HasContinuousStandingAssumptions`, componentwise `μ k`-Lipschitz
   bounds along `Ks ∪ Ku`, and vanishing center nonlinearity.
-- `Papers.«arxiv-2203.03694».exists_isHalfLineNonlinearEvol_of_center_zero`: existence and joint
+- `Papers.arxiv_2203_03694.exists_isHalfLineNonlinearEvol_of_center_zero`: existence and joint
   continuity of the nonlinear half-line evolution family `U` under the center-zero standing
   assumptions.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3 (`\label{CT}`):
+Corresponds to `main.tex`, Section 3 (`main.tex:571–882`):
 
-- `\eqref{sde}` and the nonlinear evolution family `U(t, s)` (lines 573–581):
-  `Papers.«arxiv-2203.03694».exists_isHalfLineNonlinearEvol_of_intervalIntegrable_lip`.
-- `\eqref{c2}`, `\eqref{c4}`, `\eqref{c2c}`, and the center-zero specialization in `\label{THM2}`
-  (lines 596–607, 617–645):
-  `Papers.«arxiv-2203.03694».exists_intervalIntegrable_lip_of_center_zero`,
-  `Papers.«arxiv-2203.03694».exists_isHalfLineNonlinearEvol_of_center_zero`.
+- Eq. (22) and the nonlinear evolution family `U(t, s)` (`main.tex:573–581`):
+  `Papers.arxiv_2203_03694.exists_isHalfLineNonlinearEvol_of_intervalIntegrable_lip`.
+- Eq. (25), Eq. (27), Eq. (29), and the center-zero specialization in Theorem 2
+  (`main.tex:596–607, 617–645`):
+  `Papers.arxiv_2203_03694.exists_intervalIntegrable_lip_of_center_zero`,
+  `Papers.arxiv_2203_03694.exists_isHalfLineNonlinearEvol_of_center_zero`.
 -/
 
 public section

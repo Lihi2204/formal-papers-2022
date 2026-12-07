@@ -11,11 +11,8 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.ODE.Wronskian
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Papers.arxiv_2211_08827.DampingODE
-public import Papers.arxiv_2211_08827.FreqEstimator
-public import Papers.arxiv_2211_08827.ParamObserver
 public import Papers.arxiv_2211_08827.Plant
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -26,6 +23,9 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import PaperLib.Analysis.ODE.Wronskian
+import Papers.arxiv_2211_08827.FreqEstimator
+import Papers.arxiv_2211_08827.ParamObserver
 
 /-!
 # Finite-Time Convergence GPEBO State Observer and Section 4 Simulation (Sections 3.4 and 4)
@@ -49,8 +49,8 @@ counterexamples for Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section
    once `\int_{t_0}^{t_c} \mathcal{P}(\tau)^2 d\tau \ge -\ln(1 - \mu) / \gamma_3`, as well as
    guaranteed finite-time recovery under persistent excitation of `\mathcal{P}^2`.
 3. **Section 4 simulation system and joint intended-domain witness**:
-   explicit `2 × 2` plant matrices `simA`, `simB`, `simU`, `simQ`, `simTheta`, `simOmega`,
-   verification of Assumptions 1–4, `IsHarmonicParam`, initial conditions
+   explicit `2 × 2` plant matrices `simA`, `simAOfInput`, `simB`, `simU`, `simQ`, `simTheta`,
+   `simOmega`, verification of Assumptions 1–4, `IsHarmonicParam`, initial conditions
    `\theta_1(0) = 3, \dot{\theta}_1(0) = 1.5, \theta_2(0) = 2, \dot{\theta}_2(0) = 1`, global
    existence of the state trajectory via `TauCeti.existsUnique_hasDerivAt_clm_add`, and an
    intended-domain 2D delayed plant witness satisfying all FCT-GPEBO finite-time recovery
@@ -72,11 +72,10 @@ counterexamples for Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section
   `Papers.arxiv_2211_08827.gpeboAdjugate_eq_det_smul_initialError`.
 - `Papers.arxiv_2211_08827.fctGpebo_exact_recovery_of_integral_ge`,
   `Papers.arxiv_2211_08827.fctGpebo_finite_time_recovery_of_pe`.
-- `Papers.arxiv_2211_08827.simA`, `Papers.arxiv_2211_08827.simB`,
-  `Papers.arxiv_2211_08827.simU`, `Papers.arxiv_2211_08827.simQ`,
+- `Papers.arxiv_2211_08827.simA`, `Papers.arxiv_2211_08827.simAOfInput`,
+  `Papers.arxiv_2211_08827.simB`, `Papers.arxiv_2211_08827.simU`, `Papers.arxiv_2211_08827.simQ`,
   `Papers.arxiv_2211_08827.simOmega`, `Papers.arxiv_2211_08827.simTheta`,
-  `Papers.arxiv_2211_08827.simInit`,
-  `Papers.arxiv_2211_08827.simQ_isOrthogonalScaledProjFamily`,
+  `Papers.arxiv_2211_08827.simInit`, `Papers.arxiv_2211_08827.simQ_isOrthogonalScaledProjFamily`,
   `Papers.arxiv_2211_08827.simTheta_isHarmonicParam`,
   `Papers.arxiv_2211_08827.sim_existsUnique_plant_traj`,
   `Papers.arxiv_2211_08827.exists_fctGpebo_finiteTimeRecovery_witness`.
@@ -88,24 +87,22 @@ counterexamples for Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section
 ## Source correspondence
 
 `ifacconf.tex`, Sections 3.4 (lines 459–555) and 4 (lines 556–595):
-- , , , , :
+- Auxiliary dynamics (49a)–(49b), error ODE (55), (57), (58):
   `Papers.arxiv_2211_08827.gpeboClosedLoopMat`,
   `Papers.arxiv_2211_08827.hasDerivWithinAt_error_of_plant`,
   `Papers.arxiv_2211_08827.eq_fundMat_mulVec_of_error`.
-- , , `g(t)`: `Papers.arxiv_2211_08827.gpeboDet`,
+- Delayed regression (51a), (51b), `g(t)`: `Papers.arxiv_2211_08827.gpeboDet`,
   `Papers.arxiv_2211_08827.gpeboErrorSignal`, `Papers.arxiv_2211_08827.gpeboAdjugate`,
   `Papers.arxiv_2211_08827.gpeboAdjugate_eq_det_smul_initialError`.
-- , , , , :
-  `Papers.arxiv_2211_08827.gpeboClippedWeight`, `Papers.arxiv_2211_08827.initErrorEstFT`,
-  `Papers.arxiv_2211_08827.stateEstFT`,
+- FCT-GPEBO equations (50), (52a)–(54): `Papers.arxiv_2211_08827.gpeboClippedWeight`,
+  `Papers.arxiv_2211_08827.initErrorEstFT`, `Papers.arxiv_2211_08827.stateEstFT`,
   `Papers.arxiv_2211_08827.fctGpebo_exact_recovery_of_integral_ge`,
   `Papers.arxiv_2211_08827.fctGpebo_finite_time_recovery_of_pe`.
-- Section 4 simulation (`A, B, u, Q_1, Q_2, \theta_1, \theta_2`):
-  `Papers.arxiv_2211_08827.simA`, `Papers.arxiv_2211_08827.simB`,
+- Section 4 simulation (`A, B, u, Q_1, Q_2, \theta_1, \theta_2`): `Papers.arxiv_2211_08827.simA`,
+  `Papers.arxiv_2211_08827.simAOfInput`, `Papers.arxiv_2211_08827.simB`,
   `Papers.arxiv_2211_08827.simU`, `Papers.arxiv_2211_08827.simQ`,
   `Papers.arxiv_2211_08827.simOmega`, `Papers.arxiv_2211_08827.simTheta`,
-  `Papers.arxiv_2211_08827.simInit`,
-  `Papers.arxiv_2211_08827.sim_existsUnique_plant_traj`.
+  `Papers.arxiv_2211_08827.simInit`, `Papers.arxiv_2211_08827.sim_existsUnique_plant_traj`.
 
 ## Formalization Notes
 
@@ -125,7 +122,7 @@ counterexamples for Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section
   repaired by starting the estimator from `t_0 \ge d`, matching Section 4 line 593).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_08827
 
@@ -141,7 +138,7 @@ section GPEBOAlgebra
 /-- Closed-loop affine matrix
 `\mathcal{A}_{cl}(t) = A(y(t), u(t)) + \sum_{i=1}^n \theta_i(t) Q_i`
 driving `\dot{\xi}` and `\dot{\Phi}_A`. -/
-def gpeboClosedLoopMat {n : ℕ} (A : (Fin n → ℝ) → ℝ → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def gpeboClosedLoopMat {n : ℕ} (A : (Fin n → ℝ) → ℝ → Matrix (Fin n) (Fin n) ℝ)
     (Q : Fin n → Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ → ℝ)
     (y : ℝ → Fin n → ℝ) (u : ℝ → ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   A (y t) (u t) + ∑ i : Fin n, θ i t • Q i
@@ -158,7 +155,7 @@ theorem gpeboClosedLoopMat_apply {n : ℕ} (A : (Fin n → ℝ) → ℝ → Matr
     gpeboClosedLoopMat A Q θ y u t = A (y t) (u t) + ∑ i : Fin n, θ i t • Q i := rfl
 
 /-- Scalar determinant regressor `\mathcal{P}(t) = \det(\Phi_A(t - d))`. -/
-def gpeboDet {n : ℕ} (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ) (d t : ℝ) : ℝ :=
+@[expose] def gpeboDet {n : ℕ} (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ) (d t : ℝ) : ℝ :=
   (Φ_A (t - d)).det
 
 theorem gpeboDet_def {n : ℕ} (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ) (d : ℝ) :
@@ -168,9 +165,9 @@ theorem gpeboDet_def {n : ℕ} (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ) (d : 
 theorem gpeboDet_apply {n : ℕ} (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ) (d t : ℝ) :
     gpeboDet Φ_A d t = (Φ_A (t - d)).det := rfl
 
-/-- Delayed error measurement vector `g(t) = y(t) - \xi(t - d)` (equation after ).
+/-- Delayed error measurement vector `g(t) = y(t) - \xi(t - d)` (line 551).
 Under Assumption 1 (`y(t) = x(t - d)` for `t \ge d`), `g(t) = x(t - d) - \xi(t - d)`. -/
-def gpeboErrorSignal {n : ℕ} (y ξ : ℝ → Fin n → ℝ) (d t : ℝ) : Fin n → ℝ :=
+@[expose] def gpeboErrorSignal {n : ℕ} (y ξ : ℝ → Fin n → ℝ) (d t : ℝ) : Fin n → ℝ :=
   y t - ξ (t - d)
 
 theorem gpeboErrorSignal_def {n : ℕ} (y ξ : ℝ → Fin n → ℝ) (d : ℝ) :
@@ -182,7 +179,7 @@ theorem gpeboErrorSignal_apply {n : ℕ} (y ξ : ℝ → Fin n → ℝ) (d t : �
 
 /-- Adjugate-mixed delayed regression target
 `\mathcal{R}(t) = \mathrm{adj}(\Phi_A(t - d)) g(t)`. -/
-def gpeboAdjugate {n : ℕ} (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def gpeboAdjugate {n : ℕ} (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (y ξ : ℝ → Fin n → ℝ) (d t : ℝ) : Fin n → ℝ :=
   Matrix.mulVec (Φ_A (t - d)).adjugate (gpeboErrorSignal y ξ d t)
 
@@ -198,7 +195,7 @@ theorem gpeboAdjugate_apply {n : ℕ} (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ
       Matrix.mulVec (Φ_A (t - d)).adjugate (gpeboErrorSignal y ξ d t) := rfl
 
 /-- Clipped finite-time weight `w_c(t) = \min(w(t), 1 - \mu)`. -/
-def gpeboClippedWeight (μ : ℝ) (w : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def gpeboClippedWeight (μ : ℝ) (w : ℝ → ℝ) (t : ℝ) : ℝ :=
   min (w t) (1 - μ)
 
 theorem gpeboClippedWeight_def (μ : ℝ) (w : ℝ → ℝ) :
@@ -212,7 +209,7 @@ theorem gpeboClippedWeight_apply (μ : ℝ) (w : ℝ → ℝ) (t : ℝ) :
 `\hat{e}_{FT}(t) = \frac{1}{1 - w_c(t)} (\hat{e}(t) - w_c(t) \hat{e}(t_0))`,
 parametrized by initialization time `t_0` (taking `t_0 = 0` in the paper formula when delay
 history is available or `t_0 \ge d` in causal operation). -/
-def initErrorEstFT {n : ℕ} (μ t₀ : ℝ) (w : ℝ → ℝ) (e_hat : ℝ → Fin n → ℝ) (t : ℝ) :
+@[expose] def initErrorEstFT {n : ℕ} (μ t₀ : ℝ) (w : ℝ → ℝ) (e_hat : ℝ → Fin n → ℝ) (t : ℝ) :
     Fin n → ℝ :=
   (1 / (1 - gpeboClippedWeight μ w t)) • (e_hat t - gpeboClippedWeight μ w t • e_hat t₀)
 
@@ -228,7 +225,7 @@ theorem initErrorEstFT_apply {n : ℕ} (μ t₀ : ℝ) (w : ℝ → ℝ) (e_hat 
         (e_hat t - gpeboClippedWeight μ w t • e_hat t₀) := rfl
 
 /-- FCT-GPEBO state vector estimate `\hat{x}(t) = \xi(t) + \Phi_A(t) \hat{e}_{FT}(t)`. -/
-def stateEstFT {n : ℕ} (ξ : ℝ → Fin n → ℝ) (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def stateEstFT {n : ℕ} (ξ : ℝ → Fin n → ℝ) (Φ_A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (μ t₀ : ℝ) (w : ℝ → ℝ) (e_hat : ℝ → Fin n → ℝ) (t : ℝ) : Fin n → ℝ :=
   ξ t + Matrix.mulVec (Φ_A t) (initErrorEstFT μ t₀ w e_hat t)
 
@@ -245,8 +242,7 @@ theorem stateEstFT_apply {n : ℕ} (ξ : ℝ → Fin n → ℝ) (Φ_A : ℝ → 
 
 /-- Repaired state estimation error ODE on `Set.Ici 0` under certainty equivalence
 `\hat{\theta}_i(t) = \theta_i(t)` and Assumption 4 (`f(x, u) = A(y, u) x + u • B(y, u)`):
-`e(t) = x(t) - \xi(t)` satisfies
-`\dot{e}(t) = \mathcal{A}_{cl}(t) e(t)` (, , repairing line 527). -/
+`e(t) = x(t) - \xi(t)` satisfies `\dot{e}(t) = \mathcal{A}_{cl}(t) e(t)` (repairing line 527). -/
 theorem hasDerivWithinAt_error_of_plant {n : ℕ}
     {f : (Fin n → ℝ) → ℝ → (Fin n → ℝ)} {u : ℝ → ℝ}
     {Q : Fin n → Matrix (Fin n) (Fin n) ℝ} {θ θ_hat : Fin n → ℝ → ℝ}
@@ -436,7 +432,7 @@ theorem initErrorEstFT_eq_of_weight_le {n : ℕ} {P : ℝ → ℝ} {w : ℝ → 
 
 /-- **Section 3.4 Finite-Time Exact Recovery Theorem**:
 given a solution of the delayed plant on `Set.Ici 0` under Assumptions 1 and 4, exact parameter
-estimates `\hat{\theta}_i = \theta_i` ( / certainty equivalence at line 525),
+estimates `\hat{\theta}_i = \theta_i` (certainty equivalence at line 525),
 auxiliary system `(\xi, \Phi_A)` with `\Phi_A(0) = I_n`, causal FCT-GPEBO gradient and damping
 equations initialized at `t₀ \ge d` (`w(t₀) = 1`), `0 < \mu < 1`, `\gamma_3 > 0`, if there exists
 `t_c \ge t₀` such that `\int_{t_0}^{t_c} \mathcal{P}(\tau)^2 d\tau \ge -\ln(1 - \mu) / \gamma_3`,
@@ -605,7 +601,7 @@ section Section4Simulation
 
 /-- Section 4 state matrix `A(y(t), u(t))`:
 `[[0, 0.1 - 0.1 sin t], [-1, -1 + 0.5 cos(2t)]]` (`ifacconf.tex` lines 563–566). -/
-def simA (_y : Fin 2 → ℝ) (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def simA (_y : Fin 2 → ℝ) (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c : Fin 2 ↦
     if r = 0 then if c = 0 then 0 else (1 / 10 : ℝ) - (1 / 10 : ℝ) * Real.sin t
     else if c = 0 then -1 else -1 + (1 / 2 : ℝ) * Real.cos (2 * t)
@@ -617,7 +613,7 @@ theorem simA_apply (y : Fin 2 → ℝ) (t : ℝ) (r c : Fin 2) :
       else if c = 0 then -1 else -1 + (1 / 2 : ℝ) * Real.cos (2 * t) := rfl
 
 /-- Section 4 input vector `B = [-1, 4]^T` (`ifacconf.tex` lines 567–569). -/
-def simB (_y : Fin 2 → ℝ) (_u : ℝ) : Fin 2 → ℝ :=
+@[expose] def simB (_y : Fin 2 → ℝ) (_u : ℝ) : Fin 2 → ℝ :=
   fun i ↦ if i = 0 then -1 else 4
 
 @[simp, grind =]
@@ -625,15 +621,34 @@ theorem simB_apply (y : Fin 2 → ℝ) (u : ℝ) (i : Fin 2) :
     simB y u i = if i = 0 then -1 else 4 := rfl
 
 /-- Section 4 control input `u(t) = 2 sin t` (`ifacconf.tex` line 570). -/
-def simU (t : ℝ) : ℝ :=
+@[expose] def simU (t : ℝ) : ℝ :=
   2 * Real.sin t
 
 @[simp, grind =]
 theorem simU_apply (t : ℝ) : simU t = 2 * Real.sin t := rfl
 
+/-- Section 4 state matrix `A(y, u)` expressed directly as a function of the control input
+`u = 2 sin t` (`sin t = u / 2`, `cos(2t) = 1 - u^2 / 2`) so `IsDelayedPlantSolOn` uses `simU`. -/
+@[expose] def simAOfInput (_y : Fin 2 → ℝ) (u : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of fun r c : Fin 2 ↦
+    if r = 0 then if c = 0 then 0 else (1 / 10 : ℝ) - (1 / 20 : ℝ) * u
+    else if c = 0 then -1 else -1 + (1 / 2 : ℝ) * (1 - u ^ 2 / 2)
+
+@[simp, grind =]
+theorem simAOfInput_apply (y : Fin 2 → ℝ) (u : ℝ) (r c : Fin 2) :
+    simAOfInput y u r c =
+      if r = 0 then if c = 0 then 0 else (1 / 10 : ℝ) - (1 / 20 : ℝ) * u
+      else if c = 0 then -1 else -1 + (1 / 2 : ℝ) * (1 - u ^ 2 / 2) := rfl
+
+theorem simAOfInput_simU (y : Fin 2 → ℝ) (t : ℝ) :
+    simAOfInput y (simU t) = simA y t := by
+  ext r c
+  fin_cases r <;> fin_cases c <;>
+    simp [simAOfInput_apply, simA_apply, simU_apply, Real.cos_two_mul_eq_one_sub] <;> ring
+
 /-- Section 4 projection matrices `Q_1 = diag(1, 0)` and `Q_2 = diag(0, 1)`
 (`ifacconf.tex` lines 575–582). -/
-def simQ (i : Fin 2) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def simQ (i : Fin 2) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c : Fin 2 ↦ if r = i ∧ c = i then 1 else 0
 
 @[simp, grind =]
@@ -641,7 +656,7 @@ theorem simQ_apply (i r c : Fin 2) :
     simQ i r c = if r = i ∧ c = i then 1 else 0 := rfl
 
 /-- Section 4 unknown parameter frequencies `\omega_1 = \omega_2 = 5` (`ifacconf.tex` line 582). -/
-def simOmega (_i : Fin 2) : ℝ := 5
+@[expose] def simOmega (_i : Fin 2) : ℝ := 5
 
 @[simp, grind =]
 theorem simOmega_apply (i : Fin 2) : simOmega i = 5 := rfl
@@ -649,7 +664,7 @@ theorem simOmega_apply (i : Fin 2) : simOmega i = 5 := rfl
 /-- Section 4 unknown sinusoidal parameters `\theta_1(t) = 0.3 \sin(5t) + 3 \cos(5t)` and
 `\theta_2(t) = 0.2 \sin(5t) + 2 \cos(5t)` matching `\theta_1(0) = 3, \dot{\theta}_1(0) = 1.5,
 \theta_2(0) = 2, \dot{\theta}_2(0) = 1` (`ifacconf.tex` line 587). -/
-def simTheta (i : Fin 2) (t : ℝ) : ℝ :=
+@[expose] def simTheta (i : Fin 2) (t : ℝ) : ℝ :=
   if i = 0 then (3 / 10 : ℝ) * Real.sin (5 * t) + 3 * Real.cos (5 * t)
   else (1 / 5 : ℝ) * Real.sin (5 * t) + 2 * Real.cos (5 * t)
 
@@ -660,7 +675,7 @@ theorem simTheta_apply (i : Fin 2) (t : ℝ) :
       else (1 / 5 : ℝ) * Real.sin (5 * t) + 2 * Real.cos (5 * t) := rfl
 
 /-- Section 4 initial state `x(0) = [-5, 5]^T` (`ifacconf.tex` lines 583–586). -/
-def simInit (i : Fin 2) : ℝ :=
+@[expose] def simInit (i : Fin 2) : ℝ :=
   if i = 0 then -5 else 5
 
 @[simp, grind =]
@@ -758,8 +773,8 @@ theorem sim_existsUnique_plant_traj :
         (simA (x (t - 2)) t *ᵥ x t + simU t • simB (x (t - 2)) (simU t) +
           ∑ i : Fin 2, simTheta i t • (simQ i *ᵥ x t)) t) ∧
       IsDelayedPlantSolOn 2
-        (fun xv t ↦ simA xv t *ᵥ xv + simU t • simB xv (simU t))
-        (fun t ↦ t) simQ simTheta (fun _ ↦ 1) 2 x (fun t ↦ x (t - 2)) (Ici 0) := by
+        (fun xv uval ↦ simAOfInput xv uval *ᵥ xv + uval • simB xv uval)
+        simU simQ simTheta (fun _ ↦ 1) 2 x (fun t ↦ x (t - 2)) (Ici 0) := by
   let M : ℝ → (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) := fun t ↦
     (Matrix.toLin' (simA simInit t + ∑ i : Fin 2, simTheta i t • simQ i)).toContinuousLinearMap
   have hM : Continuous M := continuous_sim_matrix_clm
@@ -795,7 +810,10 @@ theorem sim_existsUnique_plant_traj :
         ∑ i : Fin 2, simTheta i t • (simQ i *ᵥ x t)) t := fun t ↦ by
     simpa only [hrhs x t] using hxd t
   refine ⟨x, ⟨hx0, hx_eq, ?_⟩, ?_⟩
-  · refine ⟨fun t _ ↦ (hx_eq t).hasDerivWithinAt, fun t _ ↦ by simp⟩
+  · refine ⟨fun t _ ↦ ?_, fun t _ ↦ by simp⟩
+    simpa only [simAOfInput_simU, show simA (x t) t = simA (x (t - 2)) t from rfl,
+      show simB (x t) (simU t) = simB (x (t - 2)) (simU t) from rfl] using
+      (hx_eq t).hasDerivWithinAt
   · intro z ⟨hz0, hzd, _⟩
     refine hx_uniq z ⟨hz0, fun t ↦ ?_⟩
     simpa only [← hrhs z t] using hzd t
@@ -810,14 +828,14 @@ private lemma simQ_isQuadFormPositive_of_exp {y : ℝ → Fin 2 → ℝ} {J : Se
   · change 0 < dotProduct (y t) (Matrix.mulVec (simQ 1) (y t))
     simpa [simQ_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h1.ne'
 
-private lemma hasDerivWithinAt_zero_gpebo_xi
-    {A : (Fin 2 → ℝ) → ℝ → Matrix (Fin 2) (Fin 2) ℝ}
-    {B : (Fin 2 → ℝ) → ℝ → (Fin 2 → ℝ)} {Q : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ}
-    {θ_hat : Fin 2 → ℝ → ℝ} {y : ℝ → Fin 2 → ℝ} :
-    ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt (fun (_ : ℝ) (_ : Fin 2) ↦ (0 : ℝ))
-      (Matrix.mulVec (gpeboClosedLoopMat A Q θ_hat y (fun _ ↦ 0) t) (0 : Fin 2 → ℝ) +
+private lemma hasDerivWithinAt_zero_gpebo_xi {n : ℕ}
+    {A : (Fin n → ℝ) → ℝ → Matrix (Fin n) (Fin n) ℝ}
+    {B : (Fin n → ℝ) → ℝ → (Fin n → ℝ)} {Q : Fin n → Matrix (Fin n) (Fin n) ℝ}
+    {θ_hat : Fin n → ℝ → ℝ} {y : ℝ → Fin n → ℝ} :
+    ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt (fun (_ : ℝ) (_ : Fin n) ↦ (0 : ℝ))
+      (Matrix.mulVec (gpeboClosedLoopMat A Q θ_hat y (fun _ ↦ 0) t) (0 : Fin n → ℝ) +
         (0 : ℝ) • B (y t) 0) (Ici 0) t := fun t _ ↦ by
-  refine (hasDerivWithinAt_const t (Ici 0) (0 : Fin 2 → ℝ)).congr_deriv ?_
+  refine (hasDerivWithinAt_const t (Ici 0) (0 : Fin n → ℝ)).congr_deriv ?_
   rw [Matrix.mulVec_zero, zero_smul, add_zero]
 
 private lemma hasDerivAt_linear_mul (a t : ℝ) : HasDerivAt (fun s : ℝ ↦ a * s) a t := by
@@ -1412,66 +1430,63 @@ theorem exists_counterexample_unconditional_fctGpebo_recovery :
     hsol, hθ, hC, hQ, hpos, haff, fun _ _ _ ↦ rfl, hξ, hΦ0, hΦ, hw0, hw_deriv, he_hat_deriv,
     fun t ht ↦ ⟨hw_gt t ht, hne t ht⟩⟩
 
-/-- Erratum counterexample for `ifacconf.tex` lines 488–508: evaluating `\phi(t) = t - d` in
+/-- Counterexample for `ifacconf.tex` lines 488–508: evaluating `\phi(t) = t - d` in
 `\mathcal{P}(t) = \det(\Phi_A(\phi(t)))` and `y(t) = C(t) x(\phi(t))` requires `t - d \ge 0` (so
-the FCT-GPEBO equations `\dot{w}, w(t_0) = 1` must be initialized at `t_0 \ge d`, as done in the
-Section 4 simulation line 593, rather than at `t = 0` in  line 506 when `d > 0`).
-In particular, when `y(t) = 0` for `t < d` while the plant evolves from `x(0) \ne 0`, `g(0)` fails
-`\Phi_A(-d) e(0) = g(0)`. -/
+the FCT-GPEBO equations `\dot{w}, w(t_0) = 1` must be initialized at `t_0 \ge d`, matching
+Section 4 line 593, rather than at `t = 0` in (53) line 506 when `d > 0`). On a genuine 1D
+delayed plant satisfying Assumptions 1–4 with causal pre-delay output `y(t) = 0` for `t < d`,
+causal pre-history `ξ(t) = 0` for `t ≤ 0`, and `x(0) ≠ 0`, `g(0) ≠ \Phi_A(-d) e(0)`. -/
 theorem exists_counterexample_gpebo_zero_init_before_delay :
     ∃ (f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ)) (u : ℝ → ℝ)
       (Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ) (θ : Fin 1 → ℝ → ℝ)
-      (C : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (d : ℝ)
-      (x y ξ : ℝ → Fin 1 → ℝ) (Φ_A : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (ω : Fin 1 → ℝ),
-      0 < d ∧
-      IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) ∧
-      IsHarmonicParam ω θ ∧
-      (∀ s : ℝ, C s = 1) ∧
-      (∀ t ∈ Ici 0,
-        HasDerivWithinAt ξ (∑ i : Fin 1, θ i t • Matrix.mulVec (Q i) (ξ t)) (Ici 0) t) ∧
-      Φ_A 0 = 1 ∧
-      (∀ t : ℝ, HasDerivAt Φ_A ((∑ i : Fin 1, θ i t • Q i) * Φ_A t) t) ∧
+      (C : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (d : ℝ) (x y ξ : ℝ → Fin 1 → ℝ)
+      (Φ_A : ℝ → Matrix (Fin 1) (Fin 1) ℝ)
+      (A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ)
+      (B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ)) (ω : Fin 1 → ℝ) (k : ℤ),
+      0 < d ∧ IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) ∧ IsHarmonicParam ω θ ∧
+      (∀ s : ℝ, C s = 1) ∧ IsOrthogonalScaledProjFamily k Q ∧ IsQuadFormPositiveOn Q y (Ici d) ∧
+      IsAffineInStateForm A B f y u x (Ici 0) ∧ (∀ t < d, y t = 0) ∧ (∀ t ≤ 0, ξ t = 0) ∧
+      x 0 ≠ 0 ∧ (∀ t ∈ Ici 0, HasDerivWithinAt ξ
+        (Matrix.mulVec (gpeboClosedLoopMat A Q θ y u t) (ξ t) + u t • B (y t) (u t)) (Ici 0) t) ∧
+      Φ_A 0 = 1 ∧ (∀ t : ℝ, HasDerivAt Φ_A (gpeboClosedLoopMat A Q θ y u t * Φ_A t) t) ∧
       delayMap d 0 < 0 ∧
       gpeboErrorSignal y ξ d 0 ≠ Matrix.mulVec (Φ_A (delayMap d 0)) (x 0 - ξ 0) := by
-  let Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
-  let ω : Fin 1 → ℝ := fun _ ↦ 5
-  let θ : Fin 1 → ℝ → ℝ := fun _ t ↦ Real.sin (5 * t)
-  let u : ℝ → ℝ := fun _ ↦ 0
+  let Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1; let ω : Fin 1 → ℝ := fun _ ↦ 5
+  let θ : Fin 1 → ℝ → ℝ := fun _ t ↦ Real.sin (5 * t); let u : ℝ → ℝ := fun _ ↦ 0
   let f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
+  let A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ _ ↦ 0
+  let B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
   let x : ℝ → Fin 1 → ℝ := fun t _ ↦ Real.exp (0 * t + 0 + -(1 / 5 : ℝ) * Real.cos (5 * t))
-  let d : ℝ := 2
-  let y : ℝ → Fin 1 → ℝ := fun t ↦ if d ≤ t then x (t - d) else 0
-  let C : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
-  let ξ : ℝ → Fin 1 → ℝ := fun _ _ ↦ 0
+  let d : ℝ := 2; let y : ℝ → Fin 1 → ℝ := fun t ↦ if d ≤ t then x (t - d) else 0
+  let C : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1; let ξ : ℝ → Fin 1 → ℝ := fun _ _ ↦ 0
   let Φ_A : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun t ↦
     Real.exp (0 * t + 1 / 5 + -(1 / 5 : ℝ) * Real.cos (5 * t)) • (1 : Matrix (Fin 1) (Fin 1) ℝ)
-  refine ⟨f, u, Q, θ, C, d, x, y, ξ, Φ_A, ω, by norm_num [d], ?_, ?_, fun _ ↦ rfl, ?_, ?_, ?_,
-    by norm_num [d], ?_⟩
-  · refine ⟨fun t _ ↦ hasDerivWithinAt_pi.mpr fun j ↦ ?_, fun t ht ↦ ?_⟩
-    · fin_cases j
-      simpa [f, θ, Q, x, mul_comm] using
-        (hasDerivAt_exp_cos_scaled 0 0 (-(1 / 5)) 5 1 (by norm_num) t).hasDerivWithinAt
-    · simp [y, show d ≤ t by dsimp [d]; exact ht, C]
-  · rw [isHarmonicParam_iff_exists_sin_cos]
-    intro i; exact ⟨by norm_num [ω], 1, 0, fun t ↦ by simp [θ, ω]⟩
-  · intro t _
-    refine (hasDerivWithinAt_const t (Ici 0) (0 : Fin 1 → ℝ)).congr_deriv ?_
-    ext j; have hξt : ξ t = 0 := rfl; simp [hξt]
-  · ext r c; fin_cases r; fin_cases c; simp [Φ_A]
-  · intro t
-    refine hasDerivAt_pi.mpr fun r ↦ hasDerivAt_pi.mpr fun c ↦ ?_
+  have hξ : ∀ t ∈ Ici 0, HasDerivWithinAt ξ
+      (Matrix.mulVec (gpeboClosedLoopMat A Q θ y u t) (ξ t) + u t • B (y t) (u t))
+      (Ici 0) t := hasDerivWithinAt_zero_gpebo_xi
+  refine ⟨f, u, Q, θ, C, d, x, y, ξ, Φ_A, A, B, ω, 1, by norm_num [d], ?_, ?_, fun _ ↦ rfl,
+    ⟨fun i j hij ↦ (hij (Subsingleton.elim i j)).elim, fun _ ↦ by simp [Q], fun _ ↦ by simp [Q]⟩,
+    ?_, fun _ _ ↦ by simp [f, A, B], fun t ht ↦ by simp [y, not_le.mpr ht], fun _ _ ↦ rfl,
+    fun h ↦ (Real.exp_pos _).ne' (congrFun h 0), hξ,
+    by ext r c; fin_cases r; fin_cases c; simp [Φ_A], ?_, by norm_num [d], ?_⟩
+  · refine ⟨fun t _ ↦ hasDerivWithinAt_pi.mpr fun j ↦ ?_, fun t ht ↦ by simp [y, ht, C]⟩
+    fin_cases j
+    simpa [f, θ, Q, x, mul_comm] using
+      (hasDerivAt_exp_cos_scaled 0 0 (-(1 / 5)) 5 1 (by norm_num) t).hasDerivWithinAt
+  · rw [isHarmonicParam_iff_exists_sin_cos]; exact fun _ ↦ ⟨by norm_num [ω], 1, 0, by simp [θ, ω]⟩
+  · intro i t ht; fin_cases i
+    simp [Q, y, show d ≤ t from ht, x, Matrix.one_mulVec, dotProduct, Real.exp_pos]
+  · intro t; refine hasDerivAt_pi.mpr fun r ↦ hasDerivAt_pi.mpr fun c ↦ ?_
     fin_cases r; fin_cases c
-    simpa [θ, Q, Φ_A, mul_comm] using
+    simpa [gpeboClosedLoopMat_apply, A, θ, Q, Φ_A, mul_comm] using
       hasDerivAt_exp_cos_scaled 0 (1 / 5) (-(1 / 5)) 5 1 (by norm_num) t
-  · intro h
-    have h0 := congrFun h 0
-    have hy0 : y 0 = 0 := ite_eq_right_iff.mpr fun hle ↦ by norm_num [d] at hle
-    have hlhs : gpeboErrorSignal y ξ d 0 0 = 0 := by simp [gpeboErrorSignal_apply, hy0, ξ]
+  · intro h; have h0 := congrFun h 0
+    have hlhs : gpeboErrorSignal y ξ d 0 0 = 0 := by
+      simp [gpeboErrorSignal_apply, y, d, ξ]; norm_num
     have hrhs : (Matrix.mulVec (Φ_A (delayMap d 0)) (x 0 - ξ 0)) 0 =
         Real.exp ((1 - Real.cos (5 * (-2))) / 5) * Real.exp (-(1 / 5)) := by
       simp only [delayMap_apply, d, Φ_A, x, ξ, zero_sub, mul_zero, zero_add, Real.cos_zero,
-        Pi.sub_apply, Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul]
-      ring_nf
+        Pi.sub_apply, Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul]; ring_nf
     rw [hlhs, hrhs] at h0
     linarith [mul_pos (Real.exp_pos ((1 - Real.cos (5 * (-2))) / 5)) (Real.exp_pos (-(1 / 5)))]
 

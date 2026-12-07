@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ patch-scaling identities for 3D Helmholtz IgA-BEM under standard Lean axioms:
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`), Section 3
+`Main_rev_all.tex` (`arXiv:2204.03940v2`), Section 3
 (, lines 310–398):
 * Subsection 3.1 Discontinuous basis and collocation linear system (,
   –, lines 310–370): `patchBasisFun`, `discontinuousApprox`,

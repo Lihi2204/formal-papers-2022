@@ -25,9 +25,9 @@ import Mathlib.Tactic.FinCases
 /-!
 # Highly Equivalent Non-Isomorphic Countable Models of $\mathsf{ZFC}$ and Scott Height
 
-Formalization of Theorem `\ref{zfc}`, Claim D, and Corollary 6 (`\mathsf{ZFC}` Scott heights
+Formalization of Theorem 5, Claim D, and Corollary 6 (`ZFC` Scott heights
 unbounded in `ω₁`) from Hyttinen–Väänänen, *"On highly equivalent non-isomorphic countable models
-of arithmetic and set theory"* (`arXiv:2208.13052`), strictly under standard Lean axioms.
+of arithmetic and set theory"* (`arXiv:2208.13052v1`), strictly under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,9 +45,9 @@ of arithmetic and set theory"* (`arXiv:2208.13052`), strictly under standard Lea
 
 ## Source correspondence & formalization notes
 
-- `main.tex` (`arXiv:2208.13052`), lines 216–330.
-- None in this module (`qrank < α` vs `qrank ≤ α` is recorded under `## Formalization Notes` in
-  `Papers/arxiv-2208.13052/README.md`).
+- `main.tex` (`arXiv:2208.13052v1`), lines 216–330.
+- The `qrank < α` vs `qrank ≤ α` discrepancy is recorded under `## Formalization Notes` in
+  `README.md`.
 -/
 
 public section
@@ -1255,9 +1255,9 @@ theorem derived_infEquivLe_of_star {M : Type*} [Language.setTheory.Structure M] 
     [M ⊨ zfcTheory] {r : Language.setTheory.BoundedFormula Empty 2}
     (hr : M ⊨ wellOrderTheory r) {A_star B_star : Type*} [zfcMorleyLang.Structure A_star]
     [zfcMorleyLang.Structure B_star] [A_star ⊨ zfcMorleyTheory M r hr]
-    [B_star ⊨ zfcMorleyTheory M r hr] [Countable B_star]
-    {δ : Ordinal.{0}} (heqv : InfEquivLe zfcMorleyLang ℕ (ω * δ) A_star B_star) :
-    InfEquivLe Language.setTheory ℕ δ (ZfcDerived M r hr A_star) (ZfcDerived M r hr B_star) := by
+    [B_star ⊨ zfcMorleyTheory M r hr]
+    {δ : Ordinal.{0}} (heqv : InfEquivWLe zfcMorleyLang (ω * δ) A_star B_star) :
+    InfEquivWLe Language.setTheory δ (ZfcDerived M r hr A_star) (ZfcDerived M r hr B_star) := by
   classical
   obtain ⟨P_star, hP_star⟩ := (infEquivLe_iff_exists_isFiniteBackAndForthSeq (ω * δ)).mp heqv
   let DA := ZfcDerived M r hr A_star; let DB := ZfcDerived M r hr B_star
@@ -1322,7 +1322,7 @@ theorem derived_infEquivLe_of_star {M : Type*} [Language.setTheory.Structure M] 
         obtain ⟨p', hp', hpp', hc⟩ := bfSeq_back_finset hP_star _ (hle.trans hδo)
           (hP_star.antitone hle hδo hp)
         exact ⟨toPE p', ⟨p', hp', rfl⟩, toPE_le hpp', ⟨n, t, fun i ↦ ⟨b i, hc (by simp)⟩, rfl⟩⟩ }
-  exact fun φ hφ ↦ hI.realize_sentenceInf_iff_of_qrank_le φ hφ
+  exact fun _ φ hφ ↦ hI.realize_sentenceInf_iff_of_qrank_le φ hφ
 
 section NonIsoHelpers
 variable {M : Type*} [Language.setTheory.Structure M] [Nonempty M] [M ⊨ zfcTheory]
@@ -1426,15 +1426,15 @@ theorem isEmpty_equiv_derived_of_isEmpty_equiv_star {M : Type*} [Language.setThe
           jDerived hr ∘ (σ_star ∘ a) from funext fun i ↦ (hσ_j (a i)).symm] at hσ }
 
 /-- For every countable ordinal `δ < ω₁` and nonempty model `M ⊨ zfcTheory ∪ wellOrderTheory r`,
-there exist countable nonempty models `A, B ⊨ zfcTheory` that are `δ`-equivalent yet
-non-isomorphic. -/
+there exist countable nonempty models `A, B ⊨ zfcTheory` that are `L_{∞ω}`-equivalent up to
+quantifier rank `≤ δ` yet non-isomorphic. -/
 theorem zfc_highly_equiv_non_isomorphic_of_wellOrder (M : Type*)
     [Language.setTheory.Structure M] [Nonempty M] [M ⊨ zfcTheory]
     (r : Language.setTheory.BoundedFormula Empty 2) (hr : M ⊨ wellOrderTheory r)
     (δ : Ordinal.{0}) (hδ : δ < ω₁) :
     ∃ (A B : Type) (_ : Language.setTheory.Structure A) (_ : Language.setTheory.Structure B),
       Countable A ∧ Countable B ∧ Nonempty A ∧ Nonempty B ∧ A ⊨ zfcTheory ∧ B ⊨ zfcTheory ∧
-      InfEquivLe Language.setTheory ℕ δ A B ∧ IsEmpty (A ≃[Language.setTheory] B) := by
+      InfEquivWLe Language.setTheory δ A B ∧ IsEmpty (A ≃[Language.setTheory] B) := by
   obtain ⟨A_star, B_star, _, _, _, _, _, _, _, _, heqv, hiso⟩ :=
     shelah_main_theorem (zfcMorleyTheory_isShelahTheory M r hr) (ω * δ)
       (Ordinal.isPrincipal_mul_omega 1 Ordinal.omega0_lt_omega_one hδ)
@@ -1445,40 +1445,40 @@ theorem zfc_highly_equiv_non_isomorphic_of_wellOrder (M : Type*)
 
 /-- **Exact-rank highly equivalent non-isomorphic models of `ZFC`**: for every countable ordinal
 `δ < ω₁` there exist countable nonempty models `A, B ⊨ zfcTheory` satisfying
-`InfEquivLe Language.setTheory ℕ δ A B` and `IsEmpty (A ≃[Language.setTheory] B)`. -/
+`InfEquivWLe Language.setTheory δ A B` and `IsEmpty (A ≃[Language.setTheory] B)`. -/
 theorem zfc_highly_equiv_non_isomorphic (δ : Ordinal.{0}) (hδ : δ < ω₁) :
     ∃ (A B : Type) (_ : Language.setTheory.Structure A) (_ : Language.setTheory.Structure B),
       Countable A ∧ Countable B ∧ Nonempty A ∧ Nonempty B ∧ A ⊨ zfcTheory ∧ B ⊨ zfcTheory ∧
-      InfEquivLe Language.setTheory ℕ δ A B ∧ IsEmpty (A ≃[Language.setTheory] B) := by
+      InfEquivWLe Language.setTheory δ A B ∧ IsEmpty (A ≃[Language.setTheory] B) := by
   obtain ⟨M, _, r, _, _, _, hMwo⟩ := exists_countable_zfc_model_with_wellOrder.{0}
   exact zfc_highly_equiv_non_isomorphic_of_wellOrder M r hMwo δ hδ
 
 /-- **Strict-rank highly equivalent non-isomorphic models of `ZFC`**: for every countable ordinal
 `δ < ω₁`, there exist countable nonempty models `A, B ⊨ zfcTheory` satisfying
-`InfEquivLt Language.setTheory ℕ δ A B` and `IsEmpty (A ≃[Language.setTheory] B)`. -/
+`InfEquivWLt Language.setTheory δ A B` and `IsEmpty (A ≃[Language.setTheory] B)`. -/
 theorem zfc_highly_equiv_non_isomorphic_strict (δ : Ordinal.{0}) (hδ : δ < ω₁) :
     ∃ (A B : Type) (_ : Language.setTheory.Structure A) (_ : Language.setTheory.Structure B),
       Countable A ∧ Countable B ∧ Nonempty A ∧ Nonempty B ∧ A ⊨ zfcTheory ∧ B ⊨ zfcTheory ∧
-      InfEquivLt Language.setTheory ℕ δ A B ∧ IsEmpty (A ≃[Language.setTheory] B) :=
+      InfEquivWLt Language.setTheory δ A B ∧ IsEmpty (A ≃[Language.setTheory] B) :=
   let ⟨A, B, iA, iB, hcA, hcB, hneA, hneB, hA, hB, heqv, hiso⟩ :=
     zfc_highly_equiv_non_isomorphic δ hδ
-  ⟨A, B, iA, iB, hcA, hcB, hneA, hneB, hA, hB, heqv.toInfEquivLt, hiso⟩
+  ⟨A, B, iA, iB, hcA, hcB, hneA, hneB, hA, hB, heqv.toInfEquivWLt, hiso⟩
 
 /-- The Scott heights of countable models of `FirstOrder.SetTheory.ZFC.zfcTheory` are unbounded
 in `ω₁`. -/
 theorem zfc_scottHeight_unbounded (α : Ordinal.{0}) (hα : α < ω₁) :
     ∃ (A B : Type) (_ : Language.setTheory.Structure A) (_ : Language.setTheory.Structure B),
       Countable A ∧ Countable B ∧ Nonempty A ∧ Nonempty B ∧ A ⊨ zfcTheory ∧ B ⊨ zfcTheory ∧
-      InfEquivLe Language.setTheory ℕ (α + ω) A B ∧ IsEmpty (A ≃[Language.setTheory] B) ∧
+      InfEquivWLe Language.setTheory (α + ω) A B ∧ IsEmpty (A ≃[Language.setTheory] B) ∧
       α < scottHeightGeneral Language.setTheory A ∧
       α < scottHeightGeneral Language.setTheory B := by
   obtain ⟨A, B, iA, iB, hcA, hcB, hneA, hneB, hA, hB, heqv, hiso⟩ :=
     zfc_highly_equiv_non_isomorphic (α + ω)
       (Ordinal.isPrincipal_add_omega 1 hα Ordinal.omega0_lt_omega_one)
   exact ⟨A, B, iA, iB, hcA, hcB, hneA, hneB, hA, hB, heqv, hiso,
-    lt_scottHeightGeneral_of_infEquivLt_add_omega hiso heqv.toInfEquivLt,
+    lt_scottHeightGeneral_of_infEquivLt_add_omega hiso (heqv.infEquivLe ℕ).toInfEquivLt,
     lt_scottHeightGeneral_of_infEquivLt_add_omega ⟨fun e ↦ hiso.false e.symm⟩
-      heqv.symm.toInfEquivLt⟩
+      (heqv.symm.infEquivLe ℕ).toInfEquivLt⟩
 
 end TransferAndMainTheorem
 

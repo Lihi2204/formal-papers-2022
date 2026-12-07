@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pramod Kumar Kewat, Nilay Kumar Mondal, "A
    class of few-Lee weight $\mathbb{Z}_2[u]$-linear codes using simplicial complexes and minimal
-   codes via Gray map", arXiv:2205.06470 (v1), https://arxiv.org/abs/2205.06470. Original paper
+   codes via Gray map", arXiv:2205.06470 (v2), https://arxiv.org/abs/2205.06470. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 and Equation (2) of Pramod Kumar Kewat and Nilay Kumar Mondal,
 *A class of few-Lee weight $\mathbb{Z}_2[u]$-linear codes using simplicial complexes and minimal
-codes via Gray map* (`arXiv:2205.06470v1`):
+codes via Gray map* (`arXiv:2205.06470v2`):
 
 1. **Mixed alphabet ring $\mathcal{R} = \mathbb{Z}_2\mathbb{Z}_2[u]$ and module $\mathcal{R}^m$**:
    `MixedRing` and `MixedWord m` equipped with componentwise addition,

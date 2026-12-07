@@ -19,7 +19,7 @@ public import Papers.arxiv_2212_04587.DataConsistent
 
 Formalization of Section 2.2 of M. Pilosov,
 C. del-Castillo-Negrete, T. Yu Yen, T. Butler, and C. Dawson, *Parameter Estimation with Maximal
-Updated Densities* (`arXiv:2212.04587 (v1)`, `arXiv:2212.04587`), proved in standard Lean axioms
+Updated Densities* (`arXiv:2212.04587 (v3)`, `arXiv:2212.04587`), proved in standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 For the parameter space $\Lambda = [-1, 1]$, quality-of-interest map $Q(\lambda) = \lambda^5$,

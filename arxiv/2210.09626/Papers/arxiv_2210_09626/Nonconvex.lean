@@ -11,23 +11,23 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.Process.Filtration
 public import Papers.arxiv_2210_09626.Preliminaries
-public import Papers.arxiv_2210_09626.MatrixOperators
 public import Papers.arxiv_2210_09626.Algorithm
-public import Papers.arxiv_2210_09626.AlgorithmMoments
 
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.Positivity
+import Papers.arxiv_2210_09626.MatrixOperators
+import Papers.arxiv_2210_09626.AlgorithmMoments
 
 /-!
 # FLECS-CGD Nonconvex Convergence Theorem and Corollary (Theorem 2 and Corollary 1)
 
 Formalization of the nonconvex stationarity theorem and $O(1/\sqrt{K})$ step-size corollary
-(Theorem 2 / `\label{thm:nonconvex}` & Corollary 1 / `\label{cor:nonconvex}`, Section 4 &
+(Theorem 2 / compiled Theorem 5 & Corollary 1 / compiled Corollary 6, Section 4 &
 Appendix C.3) of Agafonov, Erraji, and Takáč (arXiv:2210.09626v1), together with a joint
 non-vacuity witness on a non-degenerate multi-worker process and verified counterexamples for the
 compiled-source compression-step-size and denominator discrepancies.
@@ -38,8 +38,8 @@ compiled-source compression-step-size and denominator discrepancies.
 * `IsFlecsCgdProcess.nonconvex_f_step_le` (`main.tex`, line 837).
 * `IsFlecsCgdProcess.nonconvex_memory_avg_step_le` (`main.tex`, line 845).
 * `IsFlecsCgdProcess.nonconvex_lyapunov_step_le` (`main.tex`, lines 853–870).
-* `IsFlecsCgdProcess.nonconvex_avg_grad_sq_le` (Theorem 2 / `\label{thm:nonconvex}`).
-* `IsFlecsCgdProcess.nonconvex_avg_grad_sq_le_corollary` (Corollary 1 / `\label{cor:nonconvex}`).
+* `IsFlecsCgdProcess.nonconvex_avg_grad_sq_le` (Theorem 2 / compiled Theorem 5).
+* `IsFlecsCgdProcess.nonconvex_avg_grad_sq_le_corollary` (Corollary 1 / compiled Corollary 6).
 * `exists_nontrivial_nonconvex_witness`.
 * `erratum_nonconvex_T_gamma_alpha_counterexample`,
   `erratum_nonconvex_corollary_denom_counterexample`.
@@ -52,17 +52,17 @@ compiled-source compression-step-size and denominator discrepancies.
   inequality; `nonconvex_lyapunov_step_le` and `nonconvex_avg_grad_sq_le` use the exact
   condition $\mu_2^2 \frac{\omega}{n} + c((\omega + 1)\gamma^2 - \gamma) \le 0$ (and
   `erratum_nonconvex_T_gamma_alpha_counterexample` witnesses the paper's quadratic failure).
-* **Nonconvex Theorem 2 and Corollary 1 (`main.tex`, lines 319, 327, 824, 886, 892–901)**:
-  Theorem 2's proof derives $2 c \gamma L \alpha \zeta^2$ and $(\mu_2^2 + 2 c \gamma) L \alpha
-  \sigma^2$ at line 886 (sharpened here to $(\frac{\mu_2^2}{n} + 2 c \gamma) L \alpha \sigma^2$),
-  while the theorem display omits $\gamma$ and $\alpha$; Corollary 1 claims
-  $2\mu_1 - L\alpha\mu_2^2 - 2c L\alpha\gamma \ge 1$ under
-  $\alpha = \frac{2\mu_1 - 1}{L(\mu_2^2 + 2c\gamma)\sqrt{K}}$ (which requires $\mu_1 > 1/2$ and
-  fails when $\mu_1 < 1/2$, $K > 1$; see `erratum_nonconvex_corollary_denom_counterexample`) and
-  simplifies the error coefficients assuming $2\mu_1 - 1 > 0$.
+* **Nonconvex Theorem 2 and Corollary 1 (`main.tex`, lines 319, 327, 824, 875, 886, 892–901)**:
+  Theorem 2's proof derives $4 c \gamma L \alpha \zeta^2$ (line 875) and
+  $(\mu_2^2 + 2 c \gamma) L \alpha \sigma^2$ (line 886, sharpened here to
+  $(\frac{\mu_2^2}{n} + 2 c \gamma) L \alpha \sigma^2$), while the theorem display omits $\gamma$
+  and $\alpha$; Corollary 1 requires $\mu_1 > 1/2$ so that
+  the paper's step size $\alpha = \frac{2\mu_1 - 1}{L(\mu_2^2 + 2c\gamma)\sqrt{K}}$ is positive
+  and gives $2\mu_1 - L\alpha\mu_2^2 - 2c L\alpha\gamma \ge 1$ (which fails when
+  $0 < \mu_1 < 1/2$, $K > 1$; see `erratum_nonconvex_corollary_denom_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -166,7 +166,7 @@ local notation "FlecsProc" =>
 $$\bar{\kappa}_k = \mathbb{E}[F(w_k) - F_*] +
 \frac{c_{\mathrm{lyap}} L \alpha_0^2}{2 n}
 \sum_{i=1}^n \mathbb{E}[\|h_k^i - h_*^i\|^2].$$ -/
-def nonconvexLyapunov (P : Measure Ω_prob) (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] def nonconvexLyapunov (P : Measure Ω_prob) (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ)
     (w : ℕ → Ω_prob → EuclideanSpace ℝ (Fin d))
     (h : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
     (F_star : ℝ) (h_star : Fin n → EuclideanSpace ℝ (Fin d))
@@ -565,7 +565,7 @@ theorem IsFlecsCgdProcess.nonconvex_lyapunov_step_le [IsProbabilityMeasure P] (h
   rw [nonconvexLyapunov_def, nonconvexLyapunov_def, ← hlyap_eq_k, ← hlyap_eq_k1]
   linarith
 
-/-- Telescoping nonconvex stationarity theorem (Theorem 2 / `\label{thm:nonconvex}`, `main.tex`
+/-- Telescoping nonconvex stationarity theorem (Theorem 2 / compiled Theorem 5, `main.tex`
 lines 316–322 & 821–889): average expected squared gradient norm over $K$ iterations. -/
 theorem IsFlecsCgdProcess.nonconvex_avg_grad_sq_le [IsProbabilityMeasure P] (hp : FlecsProc)
     (hn : 0 < n) {K : ℕ} (hK : 0 < K) {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ}
@@ -632,10 +632,10 @@ theorem IsFlecsCgdProcess.nonconvex_avg_grad_sq_le [IsProbabilityMeasure P] (hp 
         field_simp [hK_pos.ne', hα_pos.ne', hdenom_pos.ne', hhn0]
         ring
 
-/-- Nonconvex Corollary 1 (`\label{cor:nonconvex}`, `main.tex` lines 326–328 & 891–904) under
-the sharp $O(1/\sqrt{K})$ step size $\alpha_0 = \frac{1}{L(\mu_2^2 + 2 c \gamma_0)\sqrt{K}}$
-giving $2 \mu_1 - L \alpha_0 (\mu_2^2 + 2 c \gamma_0) = 2 \mu_1 - \frac{1}{\sqrt{K}} \ge
-2\mu_1 - 1 > 0$. -/
+/-- Nonconvex Corollary 1 (compiled Corollary 6, `main.tex` lines 326–328 & 891–904) under
+$\mu_1 > 1/2$ and the paper's $O(1/\sqrt{K})$ step size
+$\alpha_0 = \frac{2\mu_1 - 1}{L(\mu_2^2 + 2 c \gamma_0)\sqrt{K}}$, giving
+$2 \mu_1 - L \alpha_0 (\mu_2^2 + 2 c \gamma_0) = 2\mu_1 - \frac{2\mu_1 - 1}{\sqrt{K}} \ge 1$. -/
 theorem IsFlecsCgdProcess.nonconvex_avg_grad_sq_le_corollary [IsProbabilityMeasure P]
     (hp : FlecsProc) (hn : 0 < n) {K : ℕ} (hK : 0 < K)
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ}
@@ -645,7 +645,7 @@ theorem IsFlecsCgdProcess.nonconvex_avg_grad_sq_le_corollary [IsProbabilityMeasu
     (hdiss : HasBoundedDissimilarity gradF ζ)
     (hbnd : FlecsDirectionBounds ω_trunc Ω_trunc dirRule μ₁ μ₂)
     (hμ₁_gt : 1 / 2 < μ₁)
-    (hα_const : ∀ k, α k = (L * (μ₂ ^ 2 + 2 * c_lyap * γ₀) * Real.sqrt (K : ℝ))⁻¹)
+    (hα_const : ∀ k, α k = (2 * μ₁ - 1) / (L * (μ₂ ^ 2 + 2 * c_lyap * γ₀) * Real.sqrt (K : ℝ)))
     (hγ_const : ∀ k, γ k = γ₀) (hγ_nn : 0 ≤ γ₀) (hc_nn : 0 ≤ c_lyap)
     (hT_le : μ₂ ^ 2 * (ω_comp / (n : ℝ)) + c_lyap * ((ω_comp + 1) * γ₀ ^ 2 - γ₀) ≤ 0)
     {x_star : EuclideanSpace ℝ (Fin d)} (hx_stat : fedAvgGrad gradF x_star = 0)
@@ -655,11 +655,11 @@ theorem IsFlecsCgdProcess.nonconvex_avg_grad_sq_le_corollary [IsProbabilityMeasu
       (2 / Real.sqrt (K : ℝ)) *
           (L * (μ₂ ^ 2 + 2 * c_lyap * γ₀) / (2 * μ₁ - 1)) *
           nonconvexLyapunov P f w h F_star h_star c_lyap L
-            ((L * (μ₂ ^ 2 + 2 * c_lyap * γ₀) * Real.sqrt (K : ℝ))⁻¹) 0 +
-        (4 * c_lyap * γ₀ / ((μ₂ ^ 2 + 2 * c_lyap * γ₀) * (2 * μ₁ - 1) * Real.sqrt (K : ℝ))) *
-          ζ ^ 2 +
-        ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) /
-            ((μ₂ ^ 2 + 2 * c_lyap * γ₀) * (2 * μ₁ - 1) * Real.sqrt (K : ℝ))) *
+            ((2 * μ₁ - 1) / (L * (μ₂ ^ 2 + 2 * c_lyap * γ₀) * Real.sqrt (K : ℝ))) 0 +
+        (1 / Real.sqrt (K : ℝ)) *
+          (4 * c_lyap * γ₀ * (2 * μ₁ - 1) / (μ₂ ^ 2 + 2 * c_lyap * γ₀)) * ζ ^ 2 +
+        (1 / Real.sqrt (K : ℝ)) *
+          ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) * (2 * μ₁ - 1) / (μ₂ ^ 2 + 2 * c_lyap * γ₀)) *
           avgVarBound σ := by
   obtain ⟨hμ₁_pos, hμ₁₂⟩ := hbnd.pos_le
   have hμ₂_pos : 0 < μ₂ := lt_of_lt_of_le hμ₁_pos hμ₁₂
@@ -669,19 +669,23 @@ theorem IsFlecsCgdProcess.nonconvex_avg_grad_sq_le_corollary [IsProbabilityMeasu
   have hsqrtK_ge1 : 1 ≤ Real.sqrt (K : ℝ) := by
     rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by exact_mod_cast hK)
   have hM_pos : 0 < μ₂ ^ 2 + 2 * c_lyap * γ₀ := by positivity
-  set α₀ : ℝ := (L * (μ₂ ^ 2 + 2 * c_lyap * γ₀) * Real.sqrt (K : ℝ))⁻¹
-  have hα_pos : 0 < α₀ := inv_pos.mpr (by positivity)
-  have hD_ge : 2 * μ₁ - 1 ≤ 2 * μ₁ - L * α₀ * μ₂ ^ 2 - 2 * c_lyap * L * α₀ * γ₀ := by
-    have hprod : L * α₀ * (μ₂ ^ 2 + 2 * c_lyap * γ₀) = (Real.sqrt (K : ℝ))⁻¹ := by
-      dsimp only [α₀]; field_simp [hL_pos.ne', hM_pos.ne', hsqrtK_pos.ne']
-    have hinv_le : (Real.sqrt (K : ℝ))⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hsqrtK_ge1
-    linarith
   have h2μ₁_pos : 0 < 2 * μ₁ - 1 := by linarith
+  set M := μ₂ ^ 2 + 2 * c_lyap * γ₀
+  set α₀ : ℝ := (2 * μ₁ - 1) / (L * M * Real.sqrt (K : ℝ))
+  have hα_pos : 0 < α₀ := div_pos h2μ₁_pos (by positivity)
+  have hD_ge1 : 1 ≤ 2 * μ₁ - L * α₀ * μ₂ ^ 2 - 2 * c_lyap * L * α₀ * γ₀ := by
+    have hprod : L * α₀ * M = (2 * μ₁ - 1) / Real.sqrt (K : ℝ) := by
+      dsimp only [α₀]; field_simp [hL_pos.ne', hM_pos.ne', hsqrtK_pos.ne']
+    have hdiv_le : (2 * μ₁ - 1) / Real.sqrt (K : ℝ) ≤ 2 * μ₁ - 1 :=
+      div_le_self h2μ₁_pos.le hsqrtK_ge1
+    have hrew : 2 * μ₁ - L * α₀ * μ₂ ^ 2 - 2 * c_lyap * L * α₀ * γ₀ =
+        2 * μ₁ - L * α₀ * M := by dsimp only [M]; ring
+    linarith
   have hD_pos : 0 < 2 * μ₁ - L * α₀ * μ₂ ^ 2 - 2 * c_lyap * L * α₀ * γ₀ := by linarith
   have hthm := hp.nonconvex_avg_grad_sq_le hn hK hF_smooth hF_lower hdiss hbnd
     hα_const hα_pos hγ_const hγ_nn hc_nn hT_le hD_pos hx_stat h_star hh_star hvar
   set D := 2 * μ₁ - L * α₀ * μ₂ ^ 2 - 2 * c_lyap * L * α₀ * γ₀
-  set M := μ₂ ^ 2 + 2 * c_lyap * γ₀
+  have hD_inv_le1 : D⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hD_ge1
   have hK_sq : (K : ℝ) = Real.sqrt (K : ℝ) * Real.sqrt (K : ℝ) :=
     (Real.mul_self_sqrt hK_pos.le).symm
   have h1_le : 2 * nonconvexLyapunov P f w h F_star h_star c_lyap L α₀ 0 / ((K : ℝ) * α₀ * D) ≤
@@ -689,58 +693,35 @@ theorem IsFlecsCgdProcess.nonconvex_avg_grad_sq_le_corollary [IsProbabilityMeasu
         nonconvexLyapunov P f w h F_star h_star c_lyap L α₀ 0 := by
     have hlyap0_nn : 0 ≤ nonconvexLyapunov P f w h F_star h_star c_lyap L α₀ 0 :=
       nonconvexLyapunov_nonneg hF_smooth hF_lower h_star hc_nn 0
-    have hKα : (K : ℝ) * α₀ = Real.sqrt (K : ℝ) / (L * M) := by
+    have hKα : (K : ℝ) * α₀ = Real.sqrt (K : ℝ) * (2 * μ₁ - 1) / (L * M) := by
       rw [hK_sq]
       dsimp only [α₀]
       field_simp [hsqrtK_pos.ne', hL_pos.ne', hM_pos.ne']
       rw [Real.sqrt_sq hsqrtK_pos.le]
-      ring
     have heq_lhs : 2 * nonconvexLyapunov P f w h F_star h_star c_lyap L α₀ 0 / ((K : ℝ) * α₀ * D) =
-        (2 / Real.sqrt (K : ℝ)) * (L * M / D) *
-          nonconvexLyapunov P f w h F_star h_star c_lyap L α₀ 0 := by
+        ((2 / Real.sqrt (K : ℝ)) * (L * M / (2 * μ₁ - 1)) *
+          nonconvexLyapunov P f w h F_star h_star c_lyap L α₀ 0) * D⁻¹ := by
       rw [hKα]
-      field_simp [hsqrtK_pos.ne', hL_pos.ne', hM_pos.ne', hD_pos.ne']
+      field_simp [hsqrtK_pos.ne', hL_pos.ne', hM_pos.ne', h2μ₁_pos.ne', hD_pos.ne']
     rw [heq_lhs]
-    have hinv_le : D⁻¹ ≤ (2 * μ₁ - 1)⁻¹ := (inv_le_inv₀ hD_pos h2μ₁_pos).mpr hD_ge
-    have hcoeff_le : (2 / Real.sqrt (K : ℝ)) * (L * M / D) ≤
-        (2 / Real.sqrt (K : ℝ)) * (L * M / (2 * μ₁ - 1)) := by
-      simp_rw [div_eq_mul_inv]
-      gcongr
-    exact mul_le_mul_of_nonneg_right hcoeff_le hlyap0_nn
+    exact mul_le_of_le_one_right (by positivity) hD_inv_le1
   have h2_le : 4 * c_lyap * L * α₀ * γ₀ * ζ ^ 2 / D ≤
-      (4 * c_lyap * γ₀ / (M * (2 * μ₁ - 1) * Real.sqrt (K : ℝ))) * ζ ^ 2 := by
+      (1 / Real.sqrt (K : ℝ)) * (4 * c_lyap * γ₀ * (2 * μ₁ - 1) / M) * ζ ^ 2 := by
     have heq_lhs : 4 * c_lyap * L * α₀ * γ₀ * ζ ^ 2 / D =
-        (4 * c_lyap * γ₀ / (M * D * Real.sqrt (K : ℝ))) * ζ ^ 2 := by
-      dsimp only [α₀, M]; field_simp [hL_pos.ne', hM_pos.ne', hD_pos.ne', hsqrtK_pos.ne']
+        ((1 / Real.sqrt (K : ℝ)) * (4 * c_lyap * γ₀ * (2 * μ₁ - 1) / M) * ζ ^ 2) * D⁻¹ := by
+      dsimp only [α₀]; field_simp [hL_pos.ne', hM_pos.ne', hD_pos.ne', hsqrtK_pos.ne']
     rw [heq_lhs]
-    have hinv_le : D⁻¹ ≤ (2 * μ₁ - 1)⁻¹ := (inv_le_inv₀ hD_pos h2μ₁_pos).mpr hD_ge
-    have heq1 : 4 * c_lyap * γ₀ / (M * D * Real.sqrt (K : ℝ)) * ζ ^ 2 =
-        (4 * c_lyap * γ₀ * ζ ^ 2 / (M * Real.sqrt (K : ℝ))) * D⁻¹ := by
-      simp only [div_eq_mul_inv, mul_inv]; ring
-    have heq2 : 4 * c_lyap * γ₀ / (M * (2 * μ₁ - 1) * Real.sqrt (K : ℝ)) * ζ ^ 2 =
-        (4 * c_lyap * γ₀ * ζ ^ 2 / (M * Real.sqrt (K : ℝ))) * (2 * μ₁ - 1)⁻¹ := by
-      simp only [div_eq_mul_inv, mul_inv]; ring
-    rw [heq1, heq2]
-    exact mul_le_mul_of_nonneg_left hinv_le (by positivity)
+    exact mul_le_of_le_one_right (by positivity) hD_inv_le1
   have h3_le : (μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) * L * α₀ * avgVarBound σ / D ≤
-      ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) / (M * (2 * μ₁ - 1) * Real.sqrt (K : ℝ))) *
-        avgVarBound σ := by
-    have heq_lhs : (μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) * L * α₀ * avgVarBound σ / D =
-        ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) / (M * D * Real.sqrt (K : ℝ))) * avgVarBound σ := by
-      dsimp only [α₀, M]; field_simp [hL_pos.ne', hM_pos.ne', hD_pos.ne', hsqrtK_pos.ne']
-    rw [heq_lhs]
-    have hinv_le : D⁻¹ ≤ (2 * μ₁ - 1)⁻¹ := (inv_le_inv₀ hD_pos h2μ₁_pos).mpr hD_ge
+      (1 / Real.sqrt (K : ℝ)) *
+        ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) * (2 * μ₁ - 1) / M) * avgVarBound σ := by
     have havg := avgVarBound_nonneg σ
-    have heq1 : ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) / (M * D * Real.sqrt (K : ℝ))) *
-          avgVarBound σ =
-        ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) * avgVarBound σ / (M * Real.sqrt (K : ℝ))) *
-          D⁻¹ := by simp only [div_eq_mul_inv, mul_inv]; ring
-    have heq2 : ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) /
-          (M * (2 * μ₁ - 1) * Real.sqrt (K : ℝ))) * avgVarBound σ =
-        ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) * avgVarBound σ / (M * Real.sqrt (K : ℝ))) *
-          (2 * μ₁ - 1)⁻¹ := by simp only [div_eq_mul_inv, mul_inv]; ring
-    rw [heq1, heq2]
-    exact mul_le_mul_of_nonneg_left hinv_le (by positivity)
+    have heq_lhs : (μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) * L * α₀ * avgVarBound σ / D =
+        ((1 / Real.sqrt (K : ℝ)) *
+          ((μ₂ ^ 2 / (n : ℝ) + 2 * c_lyap * γ₀) * (2 * μ₁ - 1) / M) * avgVarBound σ) * D⁻¹ := by
+      dsimp only [α₀]; field_simp [hL_pos.ne', hM_pos.ne', hD_pos.ne', hsqrtK_pos.ne']
+    rw [heq_lhs]
+    exact mul_le_of_le_one_right (by positivity) hD_inv_le1
   linarith
 
 /-- Joint non-vacuity witness for Theorem 2 (`nonconvex_avg_grad_sq_le`): all standing and local
@@ -800,26 +781,28 @@ section ErrataNonconvex
 /-- Counterexample showing that the nonconvex quadratic hypothesis on $\gamma$ (`main.tex`, lines
 317, 822, 860–864) does not imply non-positivity of the actual Lyapunov compression coefficient
 $\mu_2^2 \frac{\omega}{n} + c((\omega + 1)\gamma^2 - \gamma) \le 0$ (`main.tex`, line 853
-corrected by factor $c \frac{L\alpha^2}{2}$): for $L = \mu_2 = \omega = n = 1$, $\mu_1 = 2$,
-$c = 4$, $\alpha = 1/2$, $\gamma = 1/4$, all three Theorem 2 hypotheses hold while
+corrected by factor $c \frac{L\alpha^2}{2}$) even under valid Lemma 9 bounds $0 < \mu_1 \le \mu_2$:
+for $L = \mu_1 = \mu_2 = \omega = n = 1$, $c = 4$, $\alpha = 1/2$, $\gamma = 1/4$, all three
+Theorem 2 hypotheses hold while
 $\mu_2^2 \frac{\omega}{n} + c((\omega + 1)\gamma^2 - \gamma) = \frac{1}{2} > 0$. -/
 theorem erratum_nonconvex_T_gamma_alpha_counterexample :
     let L : ℝ := 1
-    let μ₁ : ℝ := 2
+    let μ₁ : ℝ := 1
     let μ₂ : ℝ := 1
     let ω : ℝ := 1
     let n : ℕ := 1
     let α : ℝ := 1 / 2
     let c : ℝ := 4
     let γ : ℝ := 1 / 4
-    α ≤ Real.sqrt ((n : ℝ) / (2 * L * ω * (ω + 1) * μ₂ ^ 2)) ∧
+    0 < μ₁ ∧ μ₁ ≤ μ₂ ∧
+      α ≤ Real.sqrt ((n : ℝ) / (2 * L * ω * (ω + 1) * μ₂ ^ 2)) ∧
       γ ≤ (1 + Real.sqrt (1 - 2 * L * α ^ 2 * ω * (ω + 1) * μ₂ ^ 2 / (n : ℝ))) /
         (2 * (ω + 1)) ∧
       c < μ₁ / (L * α * γ) - μ₂ ^ 2 / (2 * γ) ∧
       0 < μ₂ ^ 2 * (ω / (n : ℝ)) + c * ((ω + 1) * γ ^ 2 - γ) := by
   dsimp only
   rw [Nat.cast_one]
-  refine ⟨?_, ?_, by norm_num, by norm_num⟩
+  refine ⟨by norm_num, le_rfl, ?_, ?_, by norm_num, by norm_num⟩
   · have heq : ((1 : ℝ) / (2 * 1 * 1 * (1 + 1) * 1 ^ 2)) = (1 / 2 : ℝ) ^ 2 := by norm_num
     rw [heq, Real.sqrt_sq (by norm_num)]
   · norm_num [show (1 : ℝ) - 2 * 1 * (1 / 2) ^ 2 * 1 * (1 + 1) * 1 ^ 2 / 1 = 0 by norm_num,

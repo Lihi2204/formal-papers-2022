@@ -35,22 +35,25 @@ network parameter levels under standard Lean axioms.
   non-symmetric global minimizer of an isometry-invariant loss under a generic (`Surjective`)
   neural network admits a distinct symmetry-twin global minimizer.
 * `Papers.arxiv_2204_13453.theorem_symmetry_ambiguity_features`: whenever `k ≤ d` and `0 < d`,
-  there exist two strictly distinct smooth feature families `F₁ ≠ F₂` simultaneously achieving
-  global minimum `0` for `surfmnetLoss`, `cyclicFMLoss`, `weaklySupervisedFMLoss`, and
-  `heatKernelFMLoss`.
+  there exist two strictly distinct smooth feature families `F₁ ≠ F₂` (constructed by reflecting
+  shape `0` alone via `T 0`) simultaneously achieving global minimum `0` for `surfmnetLoss`,
+  `cyclicFMLoss`, `weaklySupervisedFMLoss`, and `heatKernelFMLoss`, matching
+  `softGeodesicDistortionLoss`, and inducing functional maps `1` vs
+  `isometryEigenMatrix (B 0) (T 0)` between shape `0` and every shape `j ≠ 0`.
 * `Papers.arxiv_2204_13453.theorem_generic_network_two_global_optima`: parameter-space
-  global-optimum ambiguity (`θ₁ ≠ θ₂` with `net θ₁ ≠ net θ₂`) for any generic (`Surjective`)
-  neural network across all four spectral unsupervised losses.
+  global-optimum ambiguity (`θ₁ ≠ θ₂` with `net θ₁ ≠ net θ₂` and distinct induced functional maps
+  `1` vs `isometryEigenMatrix (B 0) (T 0)` for `j ≠ 0`) for any generic (`Surjective`) neural
+  network across all four spectral unsupervised losses.
 
 ## Source correspondence
 
-* `2backg.tex` (Section 3.1, Theorem `\ref{thm:main}`):
+* `2backg.tex` (Section 3.1, Theorem 1):
   `theorem_symmetry_ambiguity_correspondence`, `theorem_symmetry_ambiguity_features`,
   `theorem_generic_network_symmetry_twin_minimizer`,
   `softGeodesicDistortionLoss_generic_network_symmetry_twin`,
   `theorem_generic_network_two_global_optima`.
 * `7sup_theorems.tex` (Appendix A, proof of
-  Theorem `\ref{thm:main}`): all ambiguity theorems in this module.
+  Theorem 1): all ambiguity theorems in this module.
 
 ## Formalization Notes
 
@@ -348,8 +351,11 @@ private lemma exists_base_features_proj_mul_transpose [Nonempty (M 0)]
 /-- Symmetry ambiguity of unsupervised functional map losses at the feature level: on pairwise
 isometric compact oriented Riemannian manifolds admitting orientation-reversing isometric
 self-symmetries `T i` and compatible spectral bases `B i` of size `k ≤ d` (`0 < d`), there exist
-at least two strictly distinct smooth feature assignments `F₁ ≠ F₂` that both achieve the global
-minimum `0` of `surfmnetLoss`, `cyclicFMLoss`, `weaklySupervisedFMLoss`, and `heatKernelFMLoss`. -/
+at least two strictly distinct smooth feature assignments `F₁ ≠ F₂` (with `F₂` obtained by
+reflecting shape `0` alone via `T 0`) that both achieve the global minimum `0` of `surfmnetLoss`,
+`cyclicFMLoss`, `weaklySupervisedFMLoss`, and `heatKernelFMLoss`, achieve the same
+`softGeodesicDistortionLoss`, and induce the identity functional map `1` vs the orientation-reversed
+spectral map `isometryEigenMatrix (B 0) (T 0)` between shape `0` and every shape `j ≠ 0`. -/
 theorem theorem_symmetry_ambiguity_features [∀ i, Nonempty (M i)]
     (o : ∀ i, TauCeti.Manifold.Orientation (I i) (M i) (Fin 2))
     (T : ∀ i, TauCeti.RiemannianIsometry (I i) (I i) (M i) (M i))
@@ -361,14 +367,26 @@ theorem theorem_symmetry_ambiguity_features [∀ i, Nonempty (M i)]
       ∀ x, (B i).eigfun a (Φ 0 i x) = (B 0).eigfun a x)
     (t : Fin s → ℝ) (hkd : k ≤ d) (hd : 0 < d) :
     ∃ F₁ F₂ : ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯,
-      F₁ ≠ F₂ ∧ surfmnetLoss B F₁ = 0 ∧ surfmnetLoss B F₂ = 0 ∧
+      F₁ ≠ F₂ ∧
+      (∀ i j, fmapBetween (B i) (B j) (F₁ i) (F₁ j) = 1) ∧
+      (∀ j, j ≠ 0 →
+        fmapBetween (B 0) (B j) (F₂ 0) (F₂ j) = isometryEigenMatrix (B 0) (T 0) ∧
+        fmapBetween (B j) (B 0) (F₂ j) (F₂ 0) = (isometryEigenMatrix (B 0) (T 0))ᵀ) ∧
+      softGeodesicDistortionLoss B F₂ = softGeodesicDistortionLoss B F₁ ∧
+      surfmnetLoss B F₁ = 0 ∧ surfmnetLoss B F₂ = 0 ∧
       cyclicFMLoss B F₁ = 0 ∧ cyclicFMLoss B F₂ = 0 ∧
       weaklySupervisedFMLoss B F₁ = 0 ∧ weaklySupervisedFMLoss B F₂ = 0 ∧
       heatKernelFMLoss B t F₁ = 0 ∧ heatKernelFMLoss B t F₂ = 0 := by
   obtain ⟨F₀, hA, r₀, hr₀⟩ :=
     exists_base_features_proj_mul_transpose (o 0) (T 0) (hT 0) (B 0) hkd hd
   let F₁ : ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯ := fun i r ↦ (F₀ r).comp (Φ 0 i).symm.toContMDiffMap
-  let F₂ : ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯ := fun i r ↦ (F₁ i r).comp (T i).toContMDiffMap
+  let T₀_only : ∀ i, TauCeti.RiemannianIsometry (I i) (I i) (M i) (M i) := fun i ↦
+    if h : i = 0 then (by subst h; exact T 0) else TauCeti.RiemannianIsometry.refl (I i) (M i)
+  have hT₀_zero : T₀_only 0 = T 0 := by simp [T₀_only]
+  have hT₀_ne : ∀ j, j ≠ 0 → T₀_only j = TauCeti.RiemannianIsometry.refl (I j) (M j) :=
+    fun j hj ↦ by simp [T₀_only, hj]
+  let F₂ : ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯ :=
+    fun i r ↦ (F₁ i r).comp (T₀_only i).toContMDiffMap
   have hproj : ∀ i, spectralProj (B i) (F₁ i) = spectralProj (B 0) F₀ := fun i ↦ by
     have hmp := (Φ 0 i).measurePreserving_riemannianVolume
     have hemb := (Φ 0 i).toDiffeomorph.toHomeomorph.measurableEmbedding
@@ -420,7 +438,8 @@ theorem theorem_symmetry_ambiguity_features [∀ i, Nonempty (M i)]
   have hheat1 : heatKernelFMLoss B t F₁ = 0 := by
     rw [heatKernelFMLoss_def]
     simp [hfmap, hheat]
-  refine ⟨F₁, F₂, ?_, hsurfm1, ?_, hcyc1, ?_, hweak1, ?_, hheat1, ?_⟩
+  refine ⟨F₁, F₂, ?_, hfmap, ?_, softGeodesicDistortionLoss_comp_isometry B T₀_only F₁,
+    hsurfm1, ?_, hcyc1, ?_, hweak1, ?_, hheat1, ?_⟩
   · intro heq
     apply hr₀
     ext x
@@ -429,22 +448,37 @@ theorem theorem_symmetry_ambiguity_features [∀ i, Nonempty (M i)]
       change F₀ r₀ ((Φ 0 0).symm x) = F₀ r₀ x
       rw [hΦ₀, RiemannianIsometry.symm_refl, RiemannianIsometry.refl_apply]
     have hF2 : F₂ 0 r₀ x = F₀ r₀ (T 0 x) := by
-      change F₀ r₀ ((Φ 0 0).symm (T 0 x)) = F₀ r₀ (T 0 x)
-      rw [hΦ₀, RiemannianIsometry.symm_refl, RiemannianIsometry.refl_apply]
+      change F₀ r₀ ((Φ 0 0).symm (T₀_only 0 x)) = F₀ r₀ (T 0 x)
+      rw [hT₀_zero, hΦ₀, RiemannianIsometry.symm_refl, RiemannianIsometry.refl_apply]
     rw [hF1, hF2] at hx
     exact hx.symm
-  · rw [surfmnetLoss_comp_isometry B T F₁, hsurfm1]
-  · rw [cyclicFMLoss_comp_isometry B T F₁, hcyc1]
-  · rw [weaklySupervisedFMLoss_comp_isometry B T F₁, hweak1]
-  · rw [heatKernelFMLoss_comp_isometry B T t F₁, hheat1]
+  · intro j hj
+    constructor
+    · change fmapBetween (B 0) (B j) (fun r ↦ (F₁ 0 r).comp (T₀_only 0).toContMDiffMap)
+          (fun r ↦ (F₁ j r).comp (T₀_only j).toContMDiffMap) = isometryEigenMatrix (B 0) (T 0)
+      rw [fmapBetween_comp_isometry (B 0) (B j) (T₀_only 0) (T₀_only j),
+        hT₀_zero, hT₀_ne j hj, isometryEigenMatrix_refl, Matrix.transpose_one,
+        hfmap 0 j, Matrix.one_mul, Matrix.one_mul]
+    · change fmapBetween (B j) (B 0) (fun r ↦ (F₁ j r).comp (T₀_only j).toContMDiffMap)
+          (fun r ↦ (F₁ 0 r).comp (T₀_only 0).toContMDiffMap) =
+        (isometryEigenMatrix (B 0) (T 0))ᵀ
+      rw [fmapBetween_comp_isometry (B j) (B 0) (T₀_only j) (T₀_only 0),
+        hT₀_zero, hT₀_ne j hj, isometryEigenMatrix_refl, hfmap j 0, Matrix.mul_one,
+        Matrix.mul_one]
+  · rw [surfmnetLoss_comp_isometry B T₀_only F₁, hsurfm1]
+  · rw [cyclicFMLoss_comp_isometry B T₀_only F₁, hcyc1]
+  · rw [weaklySupervisedFMLoss_comp_isometry B T₀_only F₁, hweak1]
+  · rw [heatKernelFMLoss_comp_isometry B T₀_only t F₁, hheat1]
 
 /-- Parameter-space global-optimum symmetry ambiguity for generic neural networks: on pairwise
 isometric compact oriented Riemannian manifolds admitting orientation-reversing isometric
 self-symmetries `T i` and compatible spectral bases `B i` of size `k ≤ d` (`0 < d`), any generic
 neural network `net : Θ → ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯` (`Function.Surjective net`) admits at
 least two distinct parameter configurations `θ₁ ≠ θ₂` producing distinct feature families
-`net θ₁ ≠ net θ₂` that both attain the global minimum (`IsMinOn` on `Set.univ`, with optimal value
-`0`) of `surfmnetLoss`, `cyclicFMLoss`, `weaklySupervisedFMLoss`, and `heatKernelFMLoss`. -/
+`net θ₁ ≠ net θ₂` that induce functional maps `1` vs `isometryEigenMatrix (B 0) (T 0)` for `j ≠ 0`,
+attain equal `softGeodesicDistortionLoss`, and both attain the global minimum (`IsMinOn` on
+`Set.univ`, with optimal value `0`) of `surfmnetLoss`, `cyclicFMLoss`, `weaklySupervisedFMLoss`,
+and `heatKernelFMLoss`. -/
 theorem theorem_generic_network_two_global_optima [∀ i, Nonempty (M i)]
     (o : ∀ i, TauCeti.Manifold.Orientation (I i) (M i) (Fin 2))
     (T : ∀ i, TauCeti.RiemannianIsometry (I i) (I i) (M i) (M i))
@@ -458,6 +492,11 @@ theorem theorem_generic_network_two_global_optima [∀ i, Nonempty (M i)]
     {Θ : Type*} (net : Θ → ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯) (hnet : Function.Surjective net) :
     ∃ θ₁ θ₂ : Θ,
       θ₁ ≠ θ₂ ∧ net θ₁ ≠ net θ₂ ∧
+      (∀ i j, fmapBetween (B i) (B j) (net θ₁ i) (net θ₁ j) = 1) ∧
+      (∀ j, j ≠ 0 →
+        fmapBetween (B 0) (B j) (net θ₂ 0) (net θ₂ j) = isometryEigenMatrix (B 0) (T 0) ∧
+        fmapBetween (B j) (B 0) (net θ₂ j) (net θ₂ 0) = (isometryEigenMatrix (B 0) (T 0))ᵀ) ∧
+      softGeodesicDistortionLoss B (net θ₂) = softGeodesicDistortionLoss B (net θ₁) ∧
       IsMinOn (fun θ ↦ surfmnetLoss B (net θ)) Set.univ θ₁ ∧
       IsMinOn (fun θ ↦ surfmnetLoss B (net θ)) Set.univ θ₂ ∧
       IsMinOn (fun θ ↦ cyclicFMLoss B (net θ)) Set.univ θ₁ ∧
@@ -466,7 +505,7 @@ theorem theorem_generic_network_two_global_optima [∀ i, Nonempty (M i)]
       IsMinOn (fun θ ↦ weaklySupervisedFMLoss B (net θ)) Set.univ θ₂ ∧
       IsMinOn (fun θ ↦ heatKernelFMLoss B t (net θ)) Set.univ θ₁ ∧
       IsMinOn (fun θ ↦ heatKernelFMLoss B t (net θ)) Set.univ θ₂ := by
-  obtain ⟨F₁, F₂, hFne, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩ :=
+  obtain ⟨F₁, F₂, hFne, hC1, hC2, hsoft, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩ :=
     theorem_symmetry_ambiguity_features o T hT Φ hΦ₀ B hB t hkd hd
   obtain ⟨θ₁, hθ₁⟩ := hnet F₁
   obtain ⟨θ₂, hθ₂⟩ := hnet F₂
@@ -474,6 +513,7 @@ theorem theorem_generic_network_two_global_optima [∀ i, Nonempty (M i)]
     rwa [hθ₁, hθ₂]
   have hθ_ne : θ₁ ≠ θ₂ := fun h ↦ hnet_ne (congrArg net h)
   refine ⟨θ₁, θ₂, hθ_ne, hnet_ne,
+    by simpa [hθ₁] using hC1, by simpa [hθ₂] using hC2, by simpa [hθ₁, hθ₂] using hsoft,
     fun θ _ ↦ ?_, fun θ _ ↦ ?_, fun θ _ ↦ ?_, fun θ _ ↦ ?_,
     fun θ _ ↦ ?_, fun θ _ ↦ ?_, fun θ _ ↦ ?_, fun θ _ ↦ ?_⟩
   · change surfmnetLoss B (net θ₁) ≤ surfmnetLoss B (net θ)

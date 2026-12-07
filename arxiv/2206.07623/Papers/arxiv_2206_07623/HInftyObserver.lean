@@ -25,14 +25,15 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # $H_\infty$ Nonlinear DAE Observer Design, Convergence, and Problem $(P_2)$
 
-Formalization of Section III-A (`\label{sec:Robust_sec_A}`) of `arXiv:2206.07623v1`:
+Formalization of Section III-A (`arxiv_final.tex:291-498`) of `arXiv:2206.07623v1`:
 
-1. NDAE plant dynamics `(eq:NDAE_with_noise)`, Luenberger observer `(eq:obsr_dynamics)`, and
-   error dynamics `(eq:errorDyn_Hinf)`.
-2. $H_\infty$ stability (`Definition 1`, `\label{def:H_inf}`): zero-disturbance Lyapunov
+1. NDAE plant dynamics Eqs. `(11a)–(11b)` (`arxiv_final.tex:293-296`), Luenberger observer
+   Eqs. `(12a)–(12b)` (`arxiv_final.tex:306-313`), and error dynamics Eq. `(14)`
+   (`arxiv_final.tex:320`).
+2. $H_\infty$ stability (`Definition 1`, `arxiv_final.tex:328-330`): zero-disturbance Lyapunov
    stability and asymptotic convergence, together with finite-horizon and global $L_2$-gain
    bounds.
-3. `Theorem 1` (`\label{theorm:H_inf}`) under problem `(P_1)` (`p1Objective`):
+3. `Theorem 1` (`arxiv_final.tex:334-352`) under problem `(P_1)` (`p1Objective`):
    - Step `(b)` descriptor parametrization `P = X * Z + Z_perpT * Y` and LMI congruence;
    - Step `(a)` algebraic error domination (`‖e(t)‖ ≤ K_alg ‖(N⁻¹ e(t))_{inl}‖`) and uniform
      exponential convergence of both differential and algebraic error states at `w = 0`;
@@ -52,22 +53,23 @@ Formalization of Section III-A (`\label{sec:Robust_sec_A}`) of `arXiv:2206.07623
   `theorem_HInfty_observer_lyapunov_stable`, `theorem_HInfty_observer_L2_gain_finite`,
   `theorem_HInfty_observer_L2_gain_Ici`, `theorem_HInfty_observer_L2_gain_strict_of_pos`,
   `theorem_HInfty_observer_isHInftyStable`, `theorem_HInfty_observer_trajectories`:
-  Theorem 1 (`\label{theorm:H_inf}`) and Problem `(P_1)`.
+  Theorem 1 (`arxiv_final.tex:334-352`) and Problem `(P_1)`.
 - `p2_lyapunov_eigenvalue_bound`, `p2_decay_rate_bound`, `p2_observer_trajectories`:
   Problem `(P_2)` bounds.
 
 ## Source correspondence
 
-Corresponds to Section III-A (`arxiv_final.tex` lines 291–498), Definition 1 (`\label{def:H_inf}`),
-Theorem 1 (`\label{theorm:H_inf}`), and Problems `(P_1)`–`(P_2)` of `arXiv:2206.07623v1`.
+Corresponds to Section III-A (`arxiv_final.tex:291-498`), `Definition 1` (`arxiv_final.tex:328`),
+`Theorem 1` (`arxiv_final.tex:334`), and Problems `(P_1)`–`(P_2)` of `arXiv:2206.07623v1`.
 
 ## Formalization notes
 
-1. In `Theorem 1` (`arxiv_final.tex` lines 335–351), the gain recovery formula
+1. In `Theorem 1` (`arxiv_final.tex:335-351`), the gain recovery formula
    `L = P^{-\top} R^\top` requires `IsUnit (X * Z + Z^{\perp\top} * Y)`, which is not implied
-   by `X ≻ 0` and the LMI alone (see `singularP_counterexample_theorem1` in
-   `ObserverInstances.lean`). `IsP1Feasible` records `IsUnit (X * Z + Z_perpT * Y)` explicitly.
-2. In `Definition 1` (`arxiv_final.tex` line 329), condition `(b)` writes strict inequality
+   by `X ≻ 0` and Eq. `(15)` alone (see `singularP_counterexample_theorem1` and
+   `singularP_theorem1_not_isHInftyStable` in `SampleObserverWitnesses.lean`). `IsP1Feasible`
+   records `IsUnit (X * Z + Z_perpT * Y)` explicitly.
+2. In `Definition 1` (`arxiv_final.tex:329`), condition `(b)` writes strict inequality
    `‖β‖²_{L_2} < γ ‖w‖²_{L_2}` for all bounded disturbances `w`, which fails when `w = 0`
    (`0 < 0`). `IsHInftyStable` uses non-strict `≤` unconditionally and
    `theorem_HInfty_observer_L2_gain_strict_of_pos` establishes strict `<` whenever
@@ -499,8 +501,7 @@ theorem isP1Feasible_def (D : DescriptorDecomposition n_d n_a)
     IsP1Feasible D A F C B_w D_w G Γ X R Y ε γ ↔
       X.PosDef ∧ 0 < ε ∧ 0 < γ ∧
         IsUnit (X * D.Z + D.perpT * Y) ∧
-        (-observerLMI A F C B_w D_w G Γ (X * D.Z + D.perpT * Y) R ε γ).PosDef := by
-  rfl
+        (-observerLMI A F C B_w D_w G Γ (X * D.Z + D.perpT * Y) R ε γ).PosDef := by rfl
 
 /-- Definitional unfolding of `IsP2Feasible`. -/
 theorem isP2Feasible_def (D : DescriptorDecomposition n_d n_a)
@@ -512,8 +513,7 @@ theorem isP2Feasible_def (D : DescriptorDecomposition n_d n_a)
     IsP2Feasible D A F C B_w D_w G Γ X R Y ε γ κ ↔
       IsP1Feasible D A F C B_w D_w G Γ X R Y ε γ ∧
         0 < κ ∧
-        (κ • (1 : Matrix (n_d ⊕ n_a) (n_d ⊕ n_a) ℝ) - D.Zᵀ * X * D.Z).PosDef := by
-  rfl
+        (κ • (1 : Matrix (n_d ⊕ n_a) (n_d ⊕ n_a) ℝ) - D.Zᵀ * X * D.Z).PosDef := by rfl
 
 /-- Observer gain recovery from a feasible LMI solution: `P := X * Z + perpT * Y` and
 `L := (Pᵀ)⁻¹ * Rᵀ` satisfy `Lᵀ * P = R` and `(-observerNLMI ... P L ε γ).PosDef`. -/

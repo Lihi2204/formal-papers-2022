@@ -12,8 +12,7 @@ module
 -/
 
 public import PaperLib.Analysis.LipschitzMaxwellRegularity.DomainGeometry.BoundaryChart
-public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainCharts
-public import Papers.arxiv_2206_09824.Basic
+public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainGreen
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Geometry.Euclidean.Volume.Measure

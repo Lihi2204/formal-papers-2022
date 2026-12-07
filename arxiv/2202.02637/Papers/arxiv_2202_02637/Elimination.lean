@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Castillo, D. Mbouna, "Proof of two
-   conjectures on Askey-Wilson polynomials", arXiv:2202.02637, https://arxiv.org/abs/2202.02637,
+   conjectures on Askey-Wilson polynomials", arXiv:2202.02637v3, https://arxiv.org/abs/2202.02637,
    DOI: https://doi.org/10.1090/proc/16250. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FieldSimp
 # Unconditional Algebraic Elimination for Higher-Order Askey–Wilson Derivatives
 
 This module completes the Section 2 algebraic elimination argument of K. Castillo and D. Mbouna,
-*Proof of two conjectures on Askey–Wilson polynomials* (`arXiv:2202.02637`), under standard Lean
+*Proof of two conjectures on Askey–Wilson polynomials* (`arXiv:2202.02637v3`), under standard Lean
 axioms over any field `K` of characteristic zero with `r ≠ 0` and `(r ^ 2) ^ m ≠ 1` (`m ≥ 1`).
 Combining the elimination identities from `Papers.arxiv_2202_02637.EliminationIdentities` with an
 algebraic-closure root-lifting argument and leading-coefficient analysis, we prove unconditionally
@@ -46,12 +46,12 @@ for `(P_n^{[k-1]})_{n ≥ 3}`.
 * `main.tex` (Section 2, lines 217–255):
   proportionality of `(f_n, g_n)` (`elimPoly_proportional_forall`), nonvanishing of `F_n` and `E_n`
   (`elimF_ne_zero_of_threeTerm`, `elimE_ne_zero_of_threeTerm`), coprimality of `D_q` and `S_q` on
-  `P_{n-1}^{[k]}` (`isCoprime_awDeriv_awAvg_monicAWDerivSeq`), and `\eqref{final}`
+  `P_{n-1}^{[k]}` (`isCoprime_awDeriv_awAvg_monicAWDerivSeq`), and Eq. (14)
   (`exists_secondOrder_eq_of_threeTerm`).
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2202.02637`, Section 2, lines 217–225 and
+In `main.tex` (`arXiv:2202.02637v3`, Section 2, lines 217–225 and
 243–252), coprimality of `D_q P_n^{[k]}` and `S_q P_n^{[k]}` was asserted from three-term
 orthogonality of `(P_n^{[k]})` alone (which fails for `(X - 5/4)(X - 65/16)` at `r = 1/2`), and
 index `n` was written in place of `n - 1` (requiring `n ≥ 4` since `deg S_q P_2^{[k]} = 2`). Here
@@ -60,7 +60,7 @@ cases `F_n ≠ 0` and `F_n = 0` using both coupled recurrences, from which `F_n 
 coprimality at index `n - 1` follow unconditionally for all `n ≥ 3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_02637
 

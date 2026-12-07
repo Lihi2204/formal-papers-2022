@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Carette, "A normal approximation for
-   joint frequency estimatation under Local Differential Privacy", arXiv:2205.11121 (v1),
+   joint frequency estimatation under Local Differential Privacy", arXiv:2205.11121 (v2),
    https://arxiv.org/abs/2205.11121. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import Papers.arxiv_2205_11121.SBSAndPMDH
 public import PaperLib.InformationTheory.DifferentialPrivacy.LocalDifferentialPrivacy.Defs
 
 /-!
-# Algebraic Witnesses and Repaired Identities for `arXiv:2205.11121v1`
+# Algebraic Witnesses and Repaired Identities for `arXiv:2205.11121v2`
 
 This module formalizes counterexamples and repaired identities for intermediate algebraic steps in
-the appendices of `arXiv:2205.11121v1` (`XTable_mathModel.tex`, lines 1--1222), complementing the
+the appendices of `arXiv:2205.11121v2` (`XTable_mathModel.tex`, lines 1--1222), complementing the
 Section 2.2 and Appendix C.2 witnesses in `Papers.arxiv_2205_11121.ProtocolBridgeAndValidation`,
 under standard Lean axioms.
 
@@ -43,7 +43,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-From `XTable_mathModel.tex` (`arXiv:2205.11121v1`, compiled lines
+From `XTable_mathModel.tex` (`arXiv:2205.11121v2`, compiled lines
 1--1222):
 
 * Appendix B.3, Equation at line 803: `erratum_sbs_cov_product_identity_eq` and

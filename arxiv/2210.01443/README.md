@@ -1,5 +1,7 @@
 # `arxiv-2210.01443` — Over-Parametrized Deep Neural Network Gradient Descent Convergence
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > **Michael Kohler and Adam Krzyżak**, *"Analysis of the Rate of Convergence of an Over-Parametrized Deep Neural Network Estimate Learned by Gradient Descent"*, [`arXiv:2210.01443v1`](https://arxiv.org/abs/2210.01443v1) (2022 preprint; subsequently published in *IEEE Transactions on Information Theory*, 2025, DOI [`10.1109/tit.2025.3541181`](https://doi.org/10.1109/tit.2025.3541181)), licensed under [`CC BY 4.0`](https://creativecommons.org/licenses/by/4.0/).

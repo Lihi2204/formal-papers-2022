@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 This module formalizes Section III up to Lemma 1 (`lem: mu r theta f`) of Deshpande et al.,
 *A wideband generalization of the near-field region for extremely large phased-arrays*
-(`arXiv:2206.14323v1`), including the Table II normalized beamforming gains, Cauchy–Schwarz unit
+(`arXiv:2206.14323v2`), including the Table II normalized beamforming gains, Cauchy–Schwarz unit
 upper bounds, the Dirichlet-kernel closed form of the far-field wideband gain, the Fresnel phase
 decomposition into wideband ($\phi_{\mathrm{wb}}$) and near-field ($\phi_{\mathrm{nf}}$) terms,
 and the explicit $\mathcal{O}(1/r^2)$ approximation error bound between $\mu_{\mathrm{nf,wb}}(f)$
@@ -44,7 +44,7 @@ and $\mu_{\mathrm{nf,wb}}^{\mathrm{approx}}(\bar{f})$.
 
 ## Source correspondence
 
-* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v1`):
+* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v2`):
   - Section III Table II (`\label{tab: norm array gain}`, `L588-612`): `gainNfWb`, `gainFfWb`,
     `gainNfNb`, `gainNfWb_le_one`, `gainFfWb_le_one`, `gainNfNb_le_one`,
     `gainFfWb_eq_one_of_mem_int`, `gainFfWb_eq_abs_sin_div`.

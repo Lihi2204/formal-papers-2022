@@ -65,17 +65,15 @@ the boundary vertex $\gamma_i$ and $L_i$ corresponds to $v$.
 
 ## Source correspondence
 
-* `Weyl3.tex` (`\section{Problem setting}`,
-  , `\eqref{Schr}`, `\eqref{wcontinuity}`, `\eqref{KN}`,
+* `Weyl3.tex` (`\section{Problem setting}`, Eqs. (2.1)–(2.3),
   Definition 2.1): `StarGraphData`, `IsGraphContinuous`, `OutwardCentralDeriv`,
   `SatisfiesKirchhoffNeumann`, `IsGraphSolution`, `eq_zero_of_isGraphSolution_of_im_ne_zero`,
   `eq_zero_deriv_of_isGraphSolution_of_im_ne_zero`,
   `unique_dirichlet_isGraphSolution_of_im_ne_zero`, `isSymm_of_isWeylMatrixAt`,
   `dirichletToNeumann_weylMatrix`, `dirichletToNeumann_weylMatrix_mulVec`,
   `dirichletToNeumann_of_isGraphSolution`, `unique_isWeylMatrixAt`.
-* `Weyl3.tex`
-  (`\section{Fundamental system of solutions and the Weyl matrix}`, ,
-  `\eqref{Schri}`, `\eqref{continuity i}`, `\eqref{KN i}`): `edgePhi`, `edgePhiDeriv`,
+* `Weyl3.tex` (`\section{Fundamental system of solutions and the Weyl matrix}`,
+  Eqs. (3.1)–(3.3)): `edgePhi`, `edgePhiDeriv`,
   `edgeSin`, `edgeSinDeriv`, `IsWeylMatrixAt`, `weylSolution`, `weylSolutionDeriv`,
   `weylSolution_boundary_self`, `weylSolution_boundary_other`, `weylSolutionDeriv_boundary`,
   `isGraphSolution_weylSolution`.
@@ -479,14 +477,12 @@ def IsGraphContinuous {M : ℕ} (G : StarGraphData M) (u : Fin M → ℝ → ℂ
 theorem isGraphContinuous_def {M : ℕ} (G : StarGraphData M) (u : Fin M → ℝ → ℂ) :
     IsGraphContinuous G u ↔
       (∀ i : Fin M, ContinuousOn (u i) (Icc 0 (G.L i))) ∧
-        (∀ i j : Fin M, u i (G.L i) = u j (G.L j)) := by
-  rfl
+        (∀ i j : Fin M, u i (G.L i) = u j (G.L j)) := by rfl
 
 @[simp] theorem isGraphContinuous_iff {M : ℕ} (G : StarGraphData M) (u : Fin M → ℝ → ℂ) :
     IsGraphContinuous G u ↔
       (∀ i : Fin M, ContinuousOn (u i) (Icc 0 (G.L i))) ∧
-        (∀ i j : Fin M, u i (G.L i) = u j (G.L j)) := by
-  rfl
+        (∀ i j : Fin M, u i (G.L i) = u j (G.L j)) := by rfl
 
 theorem IsGraphContinuous.zero {M : ℕ} (G : StarGraphData M) :
     IsGraphContinuous G 0 :=
@@ -513,13 +509,11 @@ def OutwardCentralDeriv {M : ℕ} (G : StarGraphData M) (u' : Fin M → ℝ → 
   -u' j (G.L j)
 
 theorem outwardCentralDeriv_def {M : ℕ} (G : StarGraphData M) (u' : Fin M → ℝ → ℂ) (j : Fin M) :
-    OutwardCentralDeriv G u' j = -u' j (G.L j) := by
-  rfl
+    OutwardCentralDeriv G u' j = -u' j (G.L j) := by rfl
 
 @[simp] theorem outwardCentralDeriv_apply {M : ℕ} (G : StarGraphData M) (u' : Fin M → ℝ → ℂ)
     (j : Fin M) :
-    OutwardCentralDeriv G u' j = -u' j (G.L j) := by
-  rfl
+    OutwardCentralDeriv G u' j = -u' j (G.L j) := by rfl
 
 /-- The Kirchhoff–Neumann vertex condition $\sum_{j=1}^M \partial u_j(v) = 0$ at the central
 vertex $v$. -/
@@ -527,21 +521,19 @@ def SatisfiesKirchhoffNeumann {M : ℕ} (G : StarGraphData M) (u' : Fin M → �
   ∑ j : Fin M, OutwardCentralDeriv G u' j = 0
 
 theorem satisfiesKirchhoffNeumann_def {M : ℕ} (G : StarGraphData M) (u' : Fin M → ℝ → ℂ) :
-    SatisfiesKirchhoffNeumann G u' ↔ ∑ j : Fin M, OutwardCentralDeriv G u' j = 0 := by
-  rfl
+    SatisfiesKirchhoffNeumann G u' ↔ ∑ j : Fin M, OutwardCentralDeriv G u' j = 0 := by rfl
 
 @[simp] theorem satisfiesKirchhoffNeumann_iff {M : ℕ} (G : StarGraphData M) (u' : Fin M → ℝ → ℂ) :
-    SatisfiesKirchhoffNeumann G u' ↔ ∑ j : Fin M, OutwardCentralDeriv G u' j = 0 := by
-  rfl
+    SatisfiesKirchhoffNeumann G u' ↔ ∑ j : Fin M, OutwardCentralDeriv G u' j = 0 := by rfl
 
 theorem satisfiesKirchhoffNeumann_iff_sum_eq_zero {M : ℕ} (G : StarGraphData M)
     (u' : Fin M → ℝ → ℂ) :
     SatisfiesKirchhoffNeumann G u' ↔ ∑ j : Fin M, u' j (G.L j) = 0 := by
-  simp [Finset.sum_neg_distrib]
+  rw [satisfiesKirchhoffNeumann_iff G]; simp [Finset.sum_neg_distrib]
 
 theorem SatisfiesKirchhoffNeumann.zero {M : ℕ} (G : StarGraphData M) :
     SatisfiesKirchhoffNeumann G 0 := by
-  simp
+  rw [satisfiesKirchhoffNeumann_iff G]; simp
 
 theorem SatisfiesKirchhoffNeumann.add {M : ℕ} {G : StarGraphData M} {u' v' : Fin M → ℝ → ℂ}
     (hu' : SatisfiesKirchhoffNeumann G u') (hv' : SatisfiesKirchhoffNeumann G v') :
@@ -576,15 +568,13 @@ theorem isGraphSolution_def {M : ℕ} (G : StarGraphData M) (lam : ℂ) (u u' : 
     IsGraphSolution G lam u u' ↔
       (∀ i : Fin M, IsEdgeCaratheodorySol (G.q i) (G.L i) lam (u i) (u' i)) ∧
         IsGraphContinuous G u ∧
-        SatisfiesKirchhoffNeumann G u' := by
-  rfl
+        SatisfiesKirchhoffNeumann G u' := by rfl
 
 @[simp] theorem isGraphSolution_iff {M : ℕ} (G : StarGraphData M) (lam : ℂ) (u u' : Fin M → ℝ → ℂ) :
     IsGraphSolution G lam u u' ↔
       (∀ i : Fin M, IsEdgeCaratheodorySol (G.q i) (G.L i) lam (u i) (u' i)) ∧
         IsGraphContinuous G u ∧
-        SatisfiesKirchhoffNeumann G u' := by
-  rfl
+        SatisfiesKirchhoffNeumann G u' := by rfl
 
 theorem IsGraphSolution.isCaratheodorySol {M : ℕ} {G : StarGraphData M} {ρ : ℂ}
     {u u' : Fin M → ℝ → ℂ} (h : IsGraphSolution G (ρ ^ 2) u u') (i : Fin M) :
@@ -909,24 +899,20 @@ def edgePhi {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) : �
   SturmLiouville.phiSol (G.q i) ρ x
 
 theorem edgePhi_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
-    edgePhi G i ρ x = SturmLiouville.phiSol (G.q i) ρ x := by
-  rfl
+    edgePhi G i ρ x = SturmLiouville.phiSol (G.q i) ρ x := by rfl
 
 @[simp] theorem edgePhi_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
-    edgePhi G i ρ x = SturmLiouville.phiSol (G.q i) ρ x := by
-  rfl
+    edgePhi G i ρ x = SturmLiouville.phiSol (G.q i) ρ x := by rfl
 
 /-- Spatial derivative $\varphi'_i(\rho, x)$ on edge $e_i$. -/
 def edgePhiDeriv {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) : ℂ :=
   SturmLiouville.phiDeriv (G.q i) ρ x
 
 theorem edgePhiDeriv_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
-    edgePhiDeriv G i ρ x = SturmLiouville.phiDeriv (G.q i) ρ x := by
-  rfl
+    edgePhiDeriv G i ρ x = SturmLiouville.phiDeriv (G.q i) ρ x := by rfl
 
 @[simp] theorem edgePhiDeriv_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
-    edgePhiDeriv G i ρ x = SturmLiouville.phiDeriv (G.q i) ρ x := by
-  rfl
+    edgePhiDeriv G i ρ x = SturmLiouville.phiDeriv (G.q i) ρ x := by rfl
 
 /-- Edge Dirichlet-normalized fundamental solution $S_i(\rho, x)$ on edge $e_i$
 satisfying $S_i(\rho, 0) = 0$ and $S'_i(\rho, 0) = 1$. -/
@@ -934,40 +920,36 @@ def edgeSin {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) : �
   SturmLiouville.sinSol (G.q i) ρ x
 
 theorem edgeSin_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
-    edgeSin G i ρ x = SturmLiouville.sinSol (G.q i) ρ x := by
-  rfl
+    edgeSin G i ρ x = SturmLiouville.sinSol (G.q i) ρ x := by rfl
 
 @[simp] theorem edgeSin_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
-    edgeSin G i ρ x = SturmLiouville.sinSol (G.q i) ρ x := by
-  rfl
+    edgeSin G i ρ x = SturmLiouville.sinSol (G.q i) ρ x := by rfl
 
 /-- Spatial derivative $S'_i(\rho, x)$ on edge $e_i$. -/
 def edgeSinDeriv {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) : ℂ :=
   SturmLiouville.sinDeriv (G.q i) ρ x
 
 theorem edgeSinDeriv_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
-    edgeSinDeriv G i ρ x = SturmLiouville.sinDeriv (G.q i) ρ x := by
-  rfl
+    edgeSinDeriv G i ρ x = SturmLiouville.sinDeriv (G.q i) ρ x := by rfl
 
 @[simp] theorem edgeSinDeriv_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) (x : ℝ) :
-    edgeSinDeriv G i ρ x = SturmLiouville.sinDeriv (G.q i) ρ x := by
-  rfl
+    edgeSinDeriv G i ρ x = SturmLiouville.sinDeriv (G.q i) ρ x := by rfl
 
 theorem edgePhi_zero {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) :
     edgePhi G i ρ 0 = 1 := by
-  simp
+  rw [edgePhi_apply G]; simp
 
 theorem edgePhiDeriv_zero {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) :
     edgePhiDeriv G i ρ 0 = 0 := by
-  simp
+  rw [edgePhiDeriv_apply G]; simp
 
 theorem edgeSin_zero {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) :
     edgeSin G i ρ 0 = 0 := by
-  simp
+  rw [edgeSin_apply G]; simp
 
 theorem edgeSinDeriv_zero {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : ℂ) :
     edgeSinDeriv G i ρ 0 = 1 := by
-  simp
+  rw [edgeSinDeriv_apply G]; simp
 
 /-- Unit Wronskian $\varphi_i(\rho, x) S'_i(\rho, x) - \varphi'_i(\rho, x) S_i(\rho, x) = 1$
 on edge $e_i$. -/
@@ -994,7 +976,7 @@ theorem isWeylMatrixAt_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (W : Matri
             W i j * edgeSin G j ρ (G.L j)) ∧
         (∀ i : Fin M,
           edgePhiDeriv G i ρ (G.L i) + ∑ j : Fin M, W i j * edgeSinDeriv G j ρ (G.L j) = 0) := by
-  rfl
+  have _ := G.L; exact Iff.rfl
 
 @[simp] theorem isWeylMatrixAt_iff {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) :
@@ -1004,7 +986,7 @@ theorem isWeylMatrixAt_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (W : Matri
             W i j * edgeSin G j ρ (G.L j)) ∧
         (∀ i : Fin M,
           edgePhiDeriv G i ρ (G.L i) + ∑ j : Fin M, W i j * edgeSinDeriv G j ρ (G.L j) = 0) := by
-  rfl
+  have _ := G.L; exact Iff.rfl
 
 /-- Fundamental-system representation of the $i$-th Weyl solution $w_i(\rho, \cdot)$ on the star
 graph $G$: $w_i(\rho, x) = \varphi_i(\rho, x) + W_{ii} S_i(\rho, x)$ on edge $e_i$, and
@@ -1016,24 +998,22 @@ def weylSolution {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (W : Matrix (Fin M) 
 theorem weylSolution_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (W : Matrix (Fin M) (Fin M) ℂ)
     (i : Fin M) :
     weylSolution G ρ W i =
-      fun j x ↦ (if j = i then edgePhi G i ρ x else 0) + W i j * edgeSin G j ρ x := by
-  rfl
+      fun j x ↦ (if j = i then edgePhi G i ρ x else 0) + W i j * edgeSin G j ρ x := by rfl
 
 @[simp] theorem weylSolution_apply {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) (i j : Fin M) (x : ℝ) :
     weylSolution G ρ W i j x =
-      (if j = i then edgePhi G i ρ x else 0) + W i j * edgeSin G j ρ x := by
-  rfl
+      (if j = i then edgePhi G i ρ x else 0) + W i j * edgeSin G j ρ x := by rfl
 
 theorem weylSolution_apply_self {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) (i : Fin M) (x : ℝ) :
     weylSolution G ρ W i i x = edgePhi G i ρ x + W i i * edgeSin G i ρ x := by
-  simp
+  rw [weylSolution_apply G]; simp
 
 theorem weylSolution_apply_of_ne {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) {i j : Fin M} (hji : j ≠ i) (x : ℝ) :
     weylSolution G ρ W i j x = W i j * edgeSin G j ρ x := by
-  simp [hji]
+  rw [weylSolution_apply G]; simp [hji]
 
 /-- Spatial derivative $w'_i(\rho, \cdot)$ of the $i$-th Weyl solution on the star graph $G$. -/
 def weylSolutionDeriv {M : ℕ} (G : StarGraphData M) (ρ : ℂ) (W : Matrix (Fin M) (Fin M) ℂ)
@@ -1044,43 +1024,42 @@ theorem weylSolutionDeriv_def {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) (i : Fin M) :
     weylSolutionDeriv G ρ W i =
       fun j x ↦ (if j = i then edgePhiDeriv G i ρ x else 0) + W i j * edgeSinDeriv G j ρ x := by
-  rfl
+  have _ := G.L; rfl
 
 @[simp] theorem weylSolutionDeriv_apply {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) (i j : Fin M) (x : ℝ) :
     weylSolutionDeriv G ρ W i j x =
-      (if j = i then edgePhiDeriv G i ρ x else 0) + W i j * edgeSinDeriv G j ρ x := by
-  rfl
+      (if j = i then edgePhiDeriv G i ρ x else 0) + W i j * edgeSinDeriv G j ρ x := by rfl
 
 theorem weylSolutionDeriv_apply_self {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) (i : Fin M) (x : ℝ) :
     weylSolutionDeriv G ρ W i i x = edgePhiDeriv G i ρ x + W i i * edgeSinDeriv G i ρ x := by
-  simp
+  rw [weylSolutionDeriv_apply G]; simp
 
 theorem weylSolutionDeriv_apply_of_ne {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) {i j : Fin M} (hji : j ≠ i) (x : ℝ) :
     weylSolutionDeriv G ρ W i j x = W i j * edgeSinDeriv G j ρ x := by
-  simp [hji]
+  rw [weylSolutionDeriv_apply G]; simp [hji]
 
 /-- Boundary value $w_i(\gamma_i) = 1$ at the $i$-th boundary vertex. -/
 theorem weylSolution_boundary_self {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) (i : Fin M) :
     weylSolution G ρ W i i 0 = 1 := by
-  simp
+  rw [weylSolution_apply G]; simp
 
 /-- Boundary value $w_i(\gamma_j) = 0$ at every boundary vertex $\gamma_j$ with $j \ne i$. -/
 theorem weylSolution_boundary_other {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) {i j : Fin M} (hji : j ≠ i) :
     weylSolution G ρ W i j 0 = 0 := by
-  simp [hji]
+  rw [weylSolution_apply G]; simp [hji]
 
 /-- Boundary derivative $\partial w_i(\gamma_j) = W_{ij}$ (Definition 2.1). -/
 theorem weylSolutionDeriv_boundary {M : ℕ} (G : StarGraphData M) (ρ : ℂ)
     (W : Matrix (Fin M) (Fin M) ℂ) (i j : Fin M) :
     weylSolutionDeriv G ρ W i j 0 = W i j := by
   by_cases hji : j = i
-  · subst hji; simp
-  · simp [hji]
+  · subst hji; rw [weylSolutionDeriv_apply G]; simp
+  · rw [weylSolutionDeriv_apply G]; simp [hji]
 
 /-- When $W$ satisfies the Weyl matrix vertex system `IsWeylMatrixAt G ρ W`, each Weyl solution
 pair `(weylSolution G ρ W i, weylSolutionDeriv G ρ W i)` is a Carathéodory graph solution on $G$

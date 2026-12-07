@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2201_07743.DiagonalRatioAlgorithm
 # Alternative Approach 2: Marked-Triangle Algorithm, Erratum Counterexamples, and Sharp Repair
 
 This module completes the second alternative control-theory proof from the discussion of Richard
-Evan Schwartz's *Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v1`,
+Evan Schwartz's *Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v4`,
 `brahma.tex` lines 326--344), together with counterexamples and a sharp repair for the final
 perpendicular-diagonal step count (`brahma.tex` lines 343--344):
 
@@ -61,7 +61,7 @@ perpendicular-diagonal step count (`brahma.tex` lines 343--344):
 
 ## Formalization Notes
 
-* `brahma.tex` lines 343--344 (`arXiv:2201.07743v1`): once `φ > 1`,
+* `brahma.tex` lines 343--344 (`arXiv:2201.07743v4`): once `φ > 1`,
   the algorithm can visit **3** perpendicular-diagonal quads (not `"one or two"`), refuted by
   `equilateralMarkedTriangle_three_perpDiag_quads` and `nearEquilateralQuad_three_perpDiag_quads`
   and sharply repaired in `perpDiag_reaches_square_in_at_most_three`.

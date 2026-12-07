@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gustaaf B. Jacobs, Hareshram Natarajan,
 Pavel Popov, and David A. Kopriva, "Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
-Method", arXiv:2212.11407 (v1), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
+Method", arXiv:2212.11407 (v2), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2212_11407.Defs
 Formalizes under standard Lean axioms the $P = 1$ explicit semi-Lagrangian nodal method, its
 four-point least-squares system and errata, symmetric $\alpha$-grid upwind and weighted
 Lax–Friedrichs stencils, and sharp Von Neumann stability at $\alpha = 1 / 4$ from Sections 3.2
-and 3.3.3 of Jacobs, Natarajan, Popov, and Kopriva (`arXiv:2212.11407v1`).
+and 3.3.3 of Jacobs, Natarajan, Popov, and Kopriva (`arXiv:2212.11407v2`).
 
 ## Main declarations
 - `slFirstSlope`, `slFirstIntercept`, `slFirstMonomial`, `slFirstProjectedPoly`
@@ -38,7 +38,7 @@ and 3.3.3 of Jacobs, Natarajan, Popov, and Kopriva (`arXiv:2212.11407v1`).
   ($\alpha = 1 / 4$) Von Neumann stability.
 
 ## Formalization Notes
-- In `arXiv:2212.11407v1`, Eq. (39) (`main.tex` lines 444–445) prints $8 E_3 - E_3 E_4$
+- In `arXiv:2212.11407v2`, Eq. (39) (`main.tex` lines 444–445) prints $8 E_3 - E_3 E_4$
   (`slFirstPrintedC1`) for $8 E_3 - E_4^2$ (`slFirstOptC1`); Eq. (42) (`main.tex` lines 464–469)
   prints $\Delta x^2(1/2 + 2\alpha)$ (`slFirstPrintedSymmetricE3`) for
   $\Delta x^2(1 + 4\alpha^2)$ (`slFirstE3_symmetric`).

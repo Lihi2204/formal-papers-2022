@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,18 +22,16 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Matrix Log-Determinant Bounds, SVGD Integration by Parts, and Mirror Descent
 
 Foundational lemmas for *Improved Stein Variational Gradient Descent with Importance Weights*
-(`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik):
+(`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik):
 
 1. `l2OpNorm_le_frobeniusNorm`: spectral operator norm bound $\|B\|_{op} \le \|B\|_F$
    (`iclr2023_conference.tex:143`).
 2. `integral_fderiv_basisFun_eq_zero`, `integral_gradient_eq_zero`, and
    `kernelizedWassersteinGrad_eq_neg_integral`: integration by parts on $\mathbb{R}^d$ and the
-   kernelized Wasserstein gradient identity (`\label{eq:svgdfloww}`,
-   `iclr2023_conference.tex:179-182`).
+   kernelized Wasserstein gradient identity (Eq. (7), `iclr2023_conference.tex:179-182`).
 3. `mirrorDescentStep_mem_stdSimplex`, `mirrorDescentStep_pos_of_pos`, and iterates:
-   simplex invariance of entropic mirror descent (`\label{eq:mirror}`,
-   `iclr2023_conference.tex:334-336`).
-4. Lemma 2 (`\label{lem:2}`, `iclr2023_conference.tex:976-1061`): positive definiteness of
+   simplex invariance of entropic mirror descent (Eq. (21), `iclr2023_conference.tex:334-336`).
+4. Lemma 2 (`iclr2023_conference.tex:976-1061`): positive definiteness of
    $I + \epsilon(B + B^\top) + \epsilon^2 B B^\top$, the exact and simplified lower bounds on
    $\log |\det(I + \epsilon B)|$, the repaired upper bound
    $\epsilon \mathrm{tr}(B) + \frac{\epsilon^2}{2}\|B\|_F^2$, and compiling counterexamples
@@ -42,10 +40,9 @@ Foundational lemmas for *Improved Stein Variational Gradient Descent with Import
 ## Source correspondence
 
 * `iclr2023_conference.tex:143`: $\|B\|_{op} \le \|B\|_F$.
-* `iclr2023_conference.tex:179-182` (`\label{eq:svgdfloww}`): integration by parts for $g_\rho$.
-* `iclr2023_conference.tex:322-336` (`\label{eq:optimi}`, `\label{eq:mirror}`): simplex
-  invariance of mirror descent.
-* `iclr2023_conference.tex:976-1061` (`\label{lem:2}`): Lemma 2 and proof; see
+* `iclr2023_conference.tex:179-182` (Eq. (7)): integration by parts for $g_\rho$.
+* `iclr2023_conference.tex:322-336` (Eq. (19), Eq. (21)): simplex invariance of mirror descent.
+* `iclr2023_conference.tex:976-1061` (Lemma 2): Lemma 2 and proof; see
   `README.md#formalization-notes` for discrepancy notes on Lemma 2's upper bounds
   (`iclr2023_conference.tex:976-989`), which omit the positive trace contribution
   $\frac{\epsilon}{2}\mathrm{tr}(\epsilon B B^\top) = +\frac{\epsilon^2}{2}\|B\|_F^2$ and apply
@@ -90,7 +87,7 @@ theorem l2OpNorm_le_frobeniusNorm {m n : Type*} [Fintype m] [Fintype n] [Decidab
 
 end OperatorVsFrobenius
 
-/-! ### 2. Integration by Parts on $\mathbb{R}^d$ and SVGD Flow (`\label{eq:svgdfloww}`) -/
+/-! ### 2. Integration by Parts on $\mathbb{R}^d$ and SVGD Flow (Eq. (7)) -/
 
 section IntegrationByParts
 
@@ -284,7 +281,7 @@ private theorem logRatioGrad_eq_sub {d : ℕ}
   rw [hgrad_sub, gradient_log_of_pos (hρ.differentiable y) (isSmoothProbDensity_pos hρ y)]
 
 /-- Integration-by-parts representation of the kernelized Wasserstein gradient of KL divergence
-(`\label{eq:svgdfloww}`, `iclr2023_conference.tex:180-182`):
+(Eq. (7), `iclr2023_conference.tex:180-182`):
 $g_\rho(x) = -\int \left[\nabla\log\pi(y)\, k(x,y) + \nabla_y k(x,y)\right]\,d\rho(y)$. -/
 theorem kernelizedWassersteinGrad_eq_neg_integral {d : ℕ}
     {k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ}
@@ -329,7 +326,7 @@ theorem kernelizedWassersteinGrad_eq_neg_integral {d : ℕ}
     integral_gradient_eq_zero (hk_c1.mul (isSmoothProbDensity_c1 hρ)) hk_int hprod_grad_int
   rw [hpt, integral_sub hprod_grad_int hrhs_int, hzero, zero_sub]
 
-/-- Potential form of `\label{eq:svgdfloww}` when $\pi(y) = c e^{-V(y)}$ with $c > 0$. -/
+/-- Potential form of Eq. (7) when $\pi(y) = c e^{-V(y)}$ with $c > 0$. -/
 theorem kernelizedWassersteinGrad_eq_neg_integral_potential {d : ℕ}
     {k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ}
     {ρ π V : EuclideanSpace ℝ (Fin d) → ℝ} {c : ℝ}
@@ -364,11 +361,11 @@ theorem kernelizedWassersteinGrad_eq_neg_integral_potential {d : ℕ}
 
 end IntegrationByParts
 
-/-! ### 3. Mirror-Descent Simplex Invariance (`\label{eq:mirror}`) -/
+/-! ### 3. Mirror-Descent Simplex Invariance (Eq. (21)) -/
 
 section MirrorDescent
 
-/-- One step of entropic mirror descent (`\label{eq:mirror}`, `iclr2023_conference.tex:335`)
+/-- One step of entropic mirror descent (Eq. (21), `iclr2023_conference.tex:335`)
 maps the probability simplex `Set.range (fun t : Convexity.StdSimplex ℝ (Fin N) ↦ ⇑t.weights)`
 into itself. -/
 theorem mirrorDescentStep_mem_stdSimplex {N : ℕ}
@@ -444,7 +441,7 @@ theorem iterate_mirrorDescentStep_pos_of_pos {N : ℕ}
 
 end MirrorDescent
 
-/-! ### 4. Lemma 2 (`\label{lem:2}`): Matrix Log-Determinant Bounds and Errata Counterexamples -/
+/-! ### 4. Lemma 2: Matrix Log-Determinant Bounds and Errata Counterexamples -/
 
 section LemmaTwo
 
@@ -573,7 +570,7 @@ private theorem log_one_add_ge_of_neg_le {r u : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 
     · rw [← hf0]; exact hf_monotone (mem_Ici.2 le_rfl) (mem_Ici.2 hu0) hu0
   dsimp only [f] at hf_nonneg; linarith
 
-/-- Positive definiteness in Lemma 2 (`\label{lem:2}`, `iclr2023_conference.tex:977`):
+/-- Positive definiteness in Lemma 2 (`iclr2023_conference.tex:977`):
 for `0 ≤ ε` and `3 * ε * ‖B‖_F < 1`, the symmetric matrix
 $I + \epsilon(B + B^\top) + \epsilon^2 B B^\top$ is positive definite. -/
 theorem posDef_one_add_symmetric_part {n : Type*} [Fintype n] [DecidableEq n]
@@ -615,7 +612,7 @@ private theorem log_abs_det_one_add_eq {n : Type*} [Fintype n] [DecidableEq n]
   rw [hdet_prod, Real.log_prod (fun i _ ↦ (hfac_pos i).ne')] at hlog_sq
   linarith
 
-/-- Exact lower bound in Lemma 2 (`\label{lem:2}`, `iclr2023_conference.tex:980-981`):
+/-- Exact lower bound in Lemma 2 (`iclr2023_conference.tex:980-981`):
 $\epsilon \mathrm{tr}(B) - \frac{\epsilon^2}{4}\left(\frac{9\|B\|_F^2}{1 - 3\epsilon \|B\|_F}
 + 2\|B\|_F^2\right) \le \log |\det(I + \epsilon B)|$. -/
 theorem log_abs_det_one_add_smul_ge {n : Type*} [Fintype n] [DecidableEq n]
@@ -665,7 +662,7 @@ theorem log_abs_det_one_add_smul_ge {n : Type*} [Fintype n] [DecidableEq n]
       ε ^ 2 * frobeniusNorm B ^ 2 := by field_simp [h1r.ne']; ring
   linarith
 
-/-- Simplified lower bound in Lemma 2 (`\label{lem:2}`, `iclr2023_conference.tex:987`) when
+/-- Simplified lower bound in Lemma 2 (`iclr2023_conference.tex:987`) when
 $0 \le \epsilon$ and $6 \epsilon \|B\|_F \le 1$:
 $\epsilon \mathrm{tr}(B) - 5 \epsilon^2 \|B\|_F^2 \le \log |\det(I + \epsilon B)|$. -/
 theorem log_abs_det_one_add_smul_ge_of_le {n : Type*} [Fintype n] [DecidableEq n]
@@ -689,7 +686,7 @@ theorem log_abs_det_one_add_smul_ge_of_le {n : Type*} [Fintype n] [DecidableEq n
       _ = 5 * ε ^ 2 * frobeniusNorm B ^ 2 := by ring
   linarith
 
-/-- Repaired sharp upper bound for Lemma 2 (`\label{lem:2}`, `iclr2023_conference.tex:982, 987`):
+/-- Repaired sharp upper bound for Lemma 2 (`iclr2023_conference.tex:982, 987`):
 $\log |\det(I + \epsilon B)| \le \epsilon \mathrm{tr}(B) + \frac{\epsilon^2}{2}\|B\|_F^2$
 (correcting the reversed sign on $+\frac{\epsilon}{2}\mathrm{tr}(\epsilon B B^\top)$). -/
 theorem log_abs_det_one_add_smul_le_repaired {n : Type*} [Fintype n] [DecidableEq n]
@@ -723,7 +720,7 @@ theorem log_abs_det_one_add_smul_le_of_le_five {n : Type*} [Fintype n] [Decidabl
   linarith
 
 /-- Compiling counterexample (`B = (1) ∈ ℝ^{1×1}`, `ε = 1/6`) refuting both stated upper bounds
-of Lemma 2 (`\label{lem:2}`, `iclr2023_conference.tex:982, 987`). -/
+of Lemma 2 (`iclr2023_conference.tex:982, 987`). -/
 theorem errata_lem2_upper_scalar_counterexample :
     let B : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ (1 : ℝ)
     let ε : ℝ := 1 / 6
@@ -750,7 +747,7 @@ theorem errata_lem2_upper_scalar_counterexample :
   · rw [hfrob, htr, hdet, abs_of_pos (by norm_num)]; norm_num [ε]; linarith [hlog]
 
 /-- Compiling skew-symmetric counterexample (`B = [[0, 1], [-1, 0]]`, `ε = 1/10`) refuting both
-stated upper bounds of Lemma 2 (`\label{lem:2}`, `iclr2023_conference.tex:982, 987`). -/
+stated upper bounds of Lemma 2 (`iclr2023_conference.tex:982, 987`). -/
 theorem errata_lem2_upper_skew_counterexample :
     let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦
       if i = 0 ∧ j = 1 then 1 else if i = 1 ∧ j = 0 then -1 else 0

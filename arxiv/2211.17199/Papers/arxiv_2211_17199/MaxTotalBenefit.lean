@@ -248,18 +248,21 @@ theorem mem_extractMatching_round_iff {inst : MRMInstance}
 theorem auxEdge_iff_type1 {inst : MRMInstance} (u : AuxLeft inst) (j : Fin inst.m)
     (h : Fin inst.k) :
     auxEdge inst (u, .type1 j h) = true ↔ u.round = h ∧ inst.compat (u.agent, j) = true := by
-  simp [auxEdge]
+  change (decide (u.round = h) && inst.compat (u.agent, j)) = true ↔ _
+  simp only [Bool.and_eq_true, decide_eq_true_eq]
 
 /-- Edge characterization for type-2 nodes in `G'`. -/
 theorem auxEdge_iff_type2 {inst : MRMInstance} (u : AuxLeft inst) (i : Fin inst.n)
     (p : Fin (inst.req i)) : auxEdge inst (u, .type2 i p) = true ↔ u.agent = i := by
-  simp [auxEdge]
+  change decide (u.agent = i) = true ↔ _
+  exact decide_eq_true_iff
 
 /-- Edge characterization for type-3 nodes in `G'`. -/
 theorem auxEdge_iff_type3 {inst : MRMInstance} (u : AuxLeft inst) (i : Fin inst.n)
     (p : Fin ((inst.permRounds i).card - inst.req i)) :
     auxEdge inst (u, .type3 i p) = true ↔ u.agent = i := by
-  simp [auxEdge]
+  change decide (u.agent = i) = true ↔ _
+  exact decide_eq_true_iff
 
 private theorem auxWeight_le_one_of_not_type3 {inst : MRMInstance} {μ : BenefitFamily inst}
     (hvalid : ∀ i, IsValidBenefit (inst.req i) (μ i)) (u : AuxLeft inst) (v : AuxRight inst)
@@ -1262,7 +1265,7 @@ theorem isValidBenefit_utilitarian (inst : MRMInstance) (i : Fin inst.n) :
 /-- Total utilitarian benefit equals the total number of assigned rounds. -/
 theorem utilitarian_totalBenefit_eq {inst : MRMInstance} (M : KRoundMatching inst) :
     totalBenefit (utilitarianBenefit inst) M = (M.totalAssigned : ℝ) := by
-  rw [totalBenefit_eq_sum, KRoundMatching.totalAssigned_eq_sum, Nat.cast_sum]
+  rw [totalBenefit_eq_sum _ M, KRoundMatching.totalAssigned_eq_sum M, Nat.cast_sum]
   simp only [utilitarianBenefit_apply]
 
 /-- Exact characterization in the proof of Proposition `pro:mrm_solution` (`main.tex:1210-1236`):

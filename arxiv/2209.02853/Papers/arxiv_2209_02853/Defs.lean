@@ -342,7 +342,7 @@ theorem GPAVPair.strictMonoOn_G (gp : GPAVPair) : StrictMonoOn gp.G (Set.Ioi 0) 
   exact not_lt_of_ge hF hxy
 
 /-- Canonical quadratic GPAV pair `F(χ) = χ²` and `G(χ) = √χ` used in Section 5 (`numTestSec`)
-and in the remark following Theorem 3.2 (line 643). -/
+and in the remark following Theorem 6 (Sec. 3.2, line 643). -/
 def quadraticGPAVPair : GPAVPair where
   F χ := χ ^ 2
   G χ := Real.sqrt χ
@@ -407,7 +407,7 @@ theorem discreteDissipation_nonneg {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fi
   positivity
 
 /-- Weak forcing pairing `S₀ = (f, u) + s (gCurl, B) + bs` in `AlgoCND`, `AlgoBDFD`,
-Theorem 3.1, Theorem 3.2, and Section 4. -/
+Theorem 5 (Sec. 3.1), Theorem 6 (Sec. 3.2), and Section 4. -/
 def weakForcingPairing {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     (s : ℝ) (f gCurl : L2Vec Ω) (u B : SobolevH10Vec Ω) (bs : ℝ := 0) : ℝ :=
   ⟪f, sobolevH10VecValueL u⟫_ℝ + s * ⟪gCurl, sobolevH10VecValueL B⟫_ℝ + bs
@@ -438,6 +438,21 @@ def boundaryForcingTerm {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
       s * ⟪B x, u x⟫_ℝ * ⟪B x, nHat x⟫_ℝ +
       s * γ * ⟪B x, fderiv ℝ B x (nHat x)⟫_ℝ -
       s * lam x * ⟪B x, nHat x⟫_ℝ) ∂euclideanSurfaceMeasure Ω
+
+theorem boundaryForcingTerm_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
+    (s ν γ : ℝ) (nHat : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (u B : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (p lam : EuclideanSpace ℝ (Fin d) → ℝ) :
+    boundaryForcingTerm Ω s ν γ nHat u B p lam =
+      ∫ x in frontier Ω,
+        (-(1 / 2 : ℝ) * ‖u x‖ ^ 2 * ⟪u x, nHat x⟫_ℝ -
+          (s / 2 : ℝ) * ‖B x‖ ^ 2 * ⟪u x, nHat x⟫_ℝ +
+          ν * ⟪u x, fderiv ℝ u x (nHat x)⟫_ℝ -
+          p x * ⟪u x, nHat x⟫_ℝ +
+          s * ⟪B x, u x⟫_ℝ * ⟪B x, nHat x⟫_ℝ +
+          s * γ * ⟪B x, fderiv ℝ B x (nHat x)⟫_ℝ -
+          s * lam x * ⟪B x, nHat x⟫_ℝ) ∂euclideanSurfaceMeasure Ω := by
+  rfl
 
 theorem boundaryForcingTerm_eq_zero_of_zero_on_frontier {d : ℕ}
     (Ω : Set (EuclideanSpace ℝ (Fin d))) (s ν γ : ℝ)

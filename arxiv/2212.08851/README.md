@@ -1,5 +1,7 @@
 # Green's Functions and Existence of Solutions of Nonlinear Fractional Implicit Difference Equations with Dirichlet Boundary Conditions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Alberto Cabada, Nikolay D. Dimitrov, and Jagan Mohan Jonnalagadda**, *"Green's Functions and Existence of Solutions of Nonlinear Fractional Implicit Difference Equations with Dirichlet Boundary Conditions"*, [`arXiv:2212.08851v1`](https://arxiv.org/abs/2212.08851) (submitted `2022-12-17`).
 
 ## Source & Attribution

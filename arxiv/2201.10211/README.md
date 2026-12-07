@@ -1,16 +1,18 @@
 # An active-set method for sparse approximations. Part I: Separable $\ell_1$ terms (`arXiv:2201.10211v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Spyridon Pougkakiotis, Jacek Gondzio, and Dionysios S. Kalogerias**, *"An active-set method for sparse approximations. Part I: Separable $\ell_1$ terms"*, `arXiv:2201.10211v2` (`SSN_PMM_report.tex`).
 
 ## Formalization Notes
 
-The notes below record minor typographical/boundary discrepancies observed in the staged LaTeX source `SSN_PMM_report.tex` of **`arXiv:2201.10211v2`** (Spyridon Pougkakiotis, Jacek Gondzio, and Dionysios S. Kalogerias, *"An active-set method for sparse approximations. Part I: Separable $\ell_1$ terms"*), together with two minor algorithmic parameterizations retained from `arXiv:2201.10211v1`. Each typographical/boundary item is accompanied by a compiling Lean 4 counterexample on genuine convex quadratic programming carriers satisfying all standing assumptions of the paper, together with the amended statement proved under standard Lean axioms. (Note: `arXiv:2201.10211v1` printed `\min` in Equation `(D)`, which was corrected to `\max` in `arXiv:2201.10211v2`; `Papers.arxiv_2201_10211.erratum_dualObjective_not_min_and_unbounded_below` in [`ProblemDuality.lean`](Papers/arxiv_2201_10211/ProblemDuality.lean) verifies the maximization direction.)
+The notes below record minor typographical/boundary discrepancies observed in the staged LaTeX source `SSN_PMM_report.tex` of **`arXiv:2201.10211v2`** (Spyridon Pougkakiotis, Jacek Gondzio, and Dionysios S. Kalogerias, *"An active-set method for sparse approximations. Part I: Separable $\ell_1$ terms"*). Each typographical/boundary item is accompanied by a compiling Lean 4 counterexample on genuine convex quadratic programming carriers satisfying all standing assumptions of the paper, together with the amended statement proved under standard Lean axioms. (Note: `Papers.arxiv_2201_10211.erratum_dualObjective_not_min_and_unbounded_below` in [`ProblemDuality.lean`](Papers/arxiv_2201_10211/ProblemDuality.lean) also explicitly verifies the `\max` direction in Equation `(D)` and unboundedness below.)
 
 ---
 
 ### 1. Interchanged Component Labels `u'` and `v'` in Equation `(2.10)`
 
-- **Source location**: Section 2.2, Equation `(2.10)` (`SSN_PMM_report.tex`, `\label{maximal monotone operator associated to primal-dual problem}` of `arXiv:2201.10211v2`).
+- **Source location**: Section 2.2, Equation `(2.10)` (`SSN_PMM_report.tex:212`, `arXiv:2201.10211v2`).
 - **Note**: Equation `(2.10)` defines $T_\ell : \mathbb{R}^{2n+m} \rightrightarrows \mathbb{R}^{2n+m}$ on $(x, y, z) \in \mathbb{R}^n \times \mathbb{R}^m \times \mathbb{R}^n$ as
   $$T_\ell(x, y, z) \coloneqq \{(u', v', w') : v' \in Q x + c - A^\top y + z + \partial g(x),\; u' = A x - b,\; w' + x \in \partial \delta_{\mathcal{K}}^*(z)\},$$
   interchanging the labels $u'$ and $v'$ relative to Equation `(2.11)` (which pairs $u'^\top x - v'^\top y - w'^\top z$, requiring $u' \in \mathbb{R}^n$ and $v' \in \mathbb{R}^m$) and the proof of Proposition 1 (which places the primal subgradient residual in the first slot and $A x_{k+1} - b$ in the second slot). When $m \neq n$ the swapped tuple has mismatched dimensions $\mathbb{R}^m \times \mathbb{R}^n \times \mathbb{R}^n$; even when $m = n$, placing $A x - b$ in the first slot and $Q x + c - A^\top y + z + \partial g(x)$ in the second slot breaks monotonicity.
@@ -21,7 +23,7 @@ The notes below record minor typographical/boundary discrepancies observed in th
 
 ### 2. Omitted Proximal Operator $P_k$ on First Argument in Equation `(2.14)`
 
-- **Source location**: Section 2.2, Equation `(2.14)` (`SSN_PMM_report.tex`, `\label{non-expansiveness of P_k}` of `arXiv:2201.10211v2`).
+- **Source location**: Section 2.2, Equation `(2.14)` (`SSN_PMM_report.tex:239`, `arXiv:2201.10211v2`).
 - **Note**: Equation `(2.14)` states non-expansiveness of $P_k = (R_k + \beta_k T_\ell)^{-1} R_k$ for all $p_1 = (u_1, v_1, w_1)$ and $p_2 = (u_2, v_2, w_2)$ in $\mathbb{R}^{2n+m}$ as
   $$\|(u_1, v_1, w_1) - P_k(u_2, v_2, w_2)\|_{R_k} \le \|(u_1, v_1, w_1) - (u_2, v_2, w_2)\|_{R_k},$$
   omitting $P_k$ on the first tuple $(u_1, v_1, w_1)$ on the left-hand side (as confirmed by the subsequent remark that $P_k(x^*, y^*, z^*) = (x^*, y^*, z^*)$ when $(x^*, y^*, z^*) \in T_\ell^{-1}(0)$, and by the proof of Proposition 1, which applies non-expansiveness to $\|P_k(\tilde{p}) - P_k(p_k)\|_{R_k}$). Without $P_k$ on the first argument, taking $p_1 = p_2 \notin T_\ell^{-1}(0)$ makes the right-hand side $0$ while the left-hand side $\|p_1 - P_k(p_1)\|_{R_k}$ is strictly positive.
@@ -32,34 +34,20 @@ The notes below record minor typographical/boundary discrepancies observed in th
 
 ### 3. Degenerate Singleton-Interval Case $l_i = u_i$ in Coordinatewise Clarke Subdifferential of $\Pi_{[l_i, u_i]}$
 
-- **Source location**: Section 3, unnumbered display following Equation `(3.3)` (`SSN_PMM_report.tex` of `arXiv:2201.10211v2`).
+- **Source location**: Section 3, unnumbered display following Equation `(3.3)` (`SSN_PMM_report.tex:352-358`, `arXiv:2201.10211v2`).
 - **Note**: Under the standing box assumption $a_l \le a_u$ (Section 1), the display characterizes the scalar Clarke subdifferential of $\Pi_{[l_i, u_i]}$ as
   $$\partial_{w_i}^C\bigl(\Pi_{[l_i, u_i]}(w_i)\bigr) = \begin{cases} \{1\}, & w_i \in (l_i, u_i), \\ \{0\}, & w_i \notin [l_i, u_i], \\ [0, 1], & w_i \in \{l_i, u_i\}. \end{cases}$$
   The third branch $[0, 1]$ at $w_i \in \{l_i, u_i\}$ requires strict inequality $l_i < u_i$. When $l_i = u_i = r \in \mathbb{R}$ (a fixed-variable equality box constraint allowed by $a_l \le a_u$), $\Pi_{[r, r]}(w_i) = r$ is constant on all of $\mathbb{R}$, so its Clarke subdifferential at $w_i = r \in \{l_i, u_i\}$ is $\{0\}$ rather than $[0, 1]$. Notably, the paper's subsequent algorithmic choice $B_{k_j}$ in Equation `(3.5)` assigns $1$ on the open interval $(l_i, u_i)$ and $0$ otherwise, which evaluates to $0 \in \{0\}$ when $l_i = u_i$ and therefore remains a valid Bouligand and Clarke Jacobian element for all $l \le u$.
 - **Lean counterexample**: `Papers.arxiv_2201_10211.clarkeSubdiff_extendedScalarBoxProj_eq` and `Papers.arxiv_2201_10211.erratum_clarkeSubdiff_proj_singleton_box` in [`SemismoothNewton.lean`](Papers/arxiv_2201_10211/SemismoothNewton.lean).
 - **Formalized statement**: `Papers.arxiv_2201_10211.clarkeSubdiff_extendedScalarBoxProj_of_lt` (under $l_i < u_i$) and `Papers.arxiv_2201_10211.diag_box_mem_bouligandJacobian_extendedEuclideanBoxProj` (valid for all `IsExtendedBox l u`, including $l_i = u_i$) in [`SemismoothNewton.lean`](Papers/arxiv_2201_10211/SemismoothNewton.lean).
 
----
-
-### 4. Inexact Krylov Tolerance Parameterization in `IsSSNStep`
-
-- **Source location**: Section 3, Algorithm `SSN` (`SSN_PMM_report.tex` of `arXiv:2201.10211v2`).
-- **Note**: `arXiv:2201.10211v2` specifies the inexact Krylov linear-solve tolerance in Algorithm `SSN` as $\|M_{k_j} d + \widehat{F}\| \le \eta_j \|\widehat{F}\|$ with $\eta_j \in (0, 1)$, whereas `Papers.arxiv_2201_10211.IsSSNStep` in [`SemismoothNewton.lean`](Papers/arxiv_2201_10211/SemismoothNewton.lean) uses the `arXiv:2201.10211v1` tolerance $\min\{\eta_1, \|\widehat{F}\|^{1 + \eta_2}\}$ with $\eta_1 \in (0, 1)$ and $\eta_2 \in (0, 1]$. Both tolerances vanish at exact solves and at roots $\widehat{F} = 0$, and are satisfied with zero residual by exact active-set SQD solves (`ssn_reduced_sqd_sol_zero_krylov_residual`).
-
----
-
-### 5. Denominator Norms in `pdpmmTerminationCriterion`
-
-- **Source location**: Appendix A.3, Equation `(A.2)` (`SSN_PMM_report.tex` of `arXiv:2201.10211v2`).
-- **Note**: `arXiv:2201.10211v2` normalizes the termination residuals in `(A.2)` using $\ell_\infty$ denominator norms, whereas `Papers.arxiv_2201_10211.pdpmmTerminationCriterion` in [`ProblemDuality.lean`](Papers/arxiv_2201_10211/ProblemDuality.lean) uses Euclidean $\ell_2$ denominator norms $1 + \|c\|$, $1 + \|b\|$, and $1 + \|x\| + \|z\|$ (as in `arXiv:2201.10211v1`). At tolerance $\varepsilon = 0$, both criteria are equivalent to KKT zero-set membership (`pdpmmTerminationCriterion_zero_iff_mem_zeroSet`).
-
 ## Source & Attribution
 
-- **Title**: *An active-set method for sparse approximations. Part I: Separable $\ell_1$ terms* (`arXiv:2201.10211v2`; initial `v1` preprint titled *A semismooth Newton-proximal method of multipliers for $\ell_1$-regularized convex quadratic programming*)
+- **Title**: *An active-set method for sparse approximations. Part I: Separable $\ell_1$ terms* (`arXiv:2201.10211v2`)
 - **Author(s)**: Spyridon Pougkakiotis, Jacek Gondzio, and Dionysios S. Kalogerias
 - **Copyright**: Copyright © 2022–2023 Spyridon Pougkakiotis, Jacek Gondzio, Dionysios S. Kalogerias (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2201.10211 (formalized version: `arXiv:2201.10211v2`, submitted 2022-01-25, updated 2023-02-28; arXiv math.OC)
-- **Version Pin Disclosure**: The staged LaTeX source is `arXiv:2201.10211v2` (`SSN_PMM_report.tex`). All section headings, equation labels, and formalization notes in `## Formalization Notes` refer to `arXiv:2201.10211v2`, with the two `v1` algorithmic parameterizations noted in items 4–5 above.
+- **Version Pin Disclosure**: The staged LaTeX source is `arXiv:2201.10211v2` (`SSN_PMM_report.tex`). All section headings, equation labels, algorithmic parameterizations, and formalization notes refer directly to `arXiv:2201.10211v2`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -76,7 +64,7 @@ Every mathematical definition, lemma, proposition, theorem, algorithmic iteratio
   - Bergamaschi–Gondzio–Martínez–Pearson–Pougkakiotis Theorem 3 spectral enclosures for block-diagonally preconditioned symmetric quasi-definite saddle-point matrices (establishing Lemma 3.1, Theorem 3.2, and Remarks 3–4).
 - **Section 5 boundary**: Tables 1–4 in Section 5 report empirical MATLAB wall-clock timings and outer/inner/MINRES iteration counts on IFISS finite-element grids rather than mathematical theorems. The mathematical content of Section 5 — the Galerkin mass/stiffness and nodal-quadrature $L^1$ discretization into `(P)` with unbounded states and box-constrained controls, unconditional primal-dual feasibility and strong duality whenever the discrete PDE operator is invertible or coercive (covering both symmetric Poisson and SUPG convection–diffusion discretizations), and a concrete non-degenerate 2-node Poisson control witness jointly inhabiting all theorem hypotheses — is formalized in [`ControlWitness.lean`](Papers/arxiv_2201_10211/ControlWitness.lean).
 
-All paper-specific declarations reside inside `namespace Papers.arxiv_2201_10211` and are exported via [`Papers/arxiv_2201_10211.lean`](Papers/arxiv_2201_10211/). Statement discrepancies and parameterization disclosures are documented in `## Formalization Notes`.
+All paper-specific declarations reside inside `namespace Papers.arxiv_2201_10211` across the modules under [`Papers/arxiv_2201_10211/`](Papers/arxiv_2201_10211/). Statement discrepancies are documented in `## Formalization Notes`.
 
 ## Module Overview & Source Correspondence
 

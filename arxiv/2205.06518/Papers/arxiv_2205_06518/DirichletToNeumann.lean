@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Marsic, Christophe Geuzaine,
    Herbert De Gersem, "Transmission operators for the non-overlapping Schwarz method for solving
    Helmholtz problems in rectangular cavities", arXiv:2205.06518,
-   https://arxiv.org/abs/2205.06518v2, DOI: https://doi.org/10.1016/j.camwa.2023.02.019. Original
+   https://arxiv.org/abs/2205.06518v3, DOI: https://doi.org/10.1016/j.camwa.2023.02.019. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ the rectangular cavity Dirichlet-to-Neumann (DtN) map, the one-dimensional Helmh
 value problem calculations of Appendix A, and the non-overlapping parallel Schwarz convergence
 factor formula from Section 3.1 and Appendix A of N. Marsic, C. Geuzaine, and H. De Gersem,
 *Transmission operators for the non-overlapping Schwarz method for solving Helmholtz problems in
-rectangular cavities* (`arXiv:2205.06518v2`), under standard Lean axioms.
+rectangular cavities* (`arXiv:2205.06518v3`), under standard Lean axioms.
 
 ## Main declarations
 

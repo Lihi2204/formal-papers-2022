@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eike Cramer, Leonard Paeleke, Alexander
    Mitsos, and Manuel Dahmen, "Normalizing Flow-based Day-Ahead Wind Power Scenario Generation for
-   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v1),
+   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v2),
    https://arxiv.org/abs/2204.02242. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -24,11 +24,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Perfect Information Profit Gap (PIPG), EVPI, and Continuous-LP SAA Scaling (`arXiv:2204.02242v1`)
+# Perfect Information Profit Gap (PIPG), EVPI, and Continuous-LP SAA Scaling (`arXiv:2204.02242v2`)
 
 Formalization of Section 5.3 (Tables 5–6) of Eike Cramer, Leonard Paeleke, Alexander Mitsos, and
 Manuel Dahmen, *Normalizing Flow-based Day-Ahead Wind Power Scenario Generation for Profitable and
-Reliable Delivery Commitments by Wind Farm Operators* (`arXiv:2204.02242v1`), in
+Reliable Delivery Commitments by Wind Farm Operators* (`arXiv:2204.02242v2`), in
 `namespace Papers.arxiv_2204_02242` using only standard Lean axioms:
 
 1. **Perfect Information Profit Gap (`pipg`, `pipgPercent`, `avgPipg`, `worstCasePipg`) and

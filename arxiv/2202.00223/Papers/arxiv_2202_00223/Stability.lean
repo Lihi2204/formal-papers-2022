@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # Stability Characterization of Positively Invariant Sets
 
 This module formalizes the main stability characterizations of Section 6
-of `arXiv:2202.00223v1` (`arXiv:2202.00223`): the sufficiency direction and the sharp repaired
+of `arXiv:2202.00223v2` (`arXiv:2202.00223`): the sufficiency direction and the sharp repaired
 necessary and sufficient stability characterizations (`th_stability`, `cor_stability`), proved
 under standard Lean axioms.
 
@@ -39,7 +39,7 @@ under standard Lean axioms.
 ## Formalization Notes
 
 * Condition (4) of `Proposition \ref{th_stability}` and condition (1) of
-  `Theorem \ref{cor_stability}` in `arXiv:2202.00223v1` omit the boundary configuration
+  `Theorem \ref{cor_stability}` in `arXiv:2202.00223v2` omit the boundary configuration
   $p = 0, p' = 1, q = b + 1, n'_1 = 1, A(\mathbf{z}) = 1$ with $\mathcal{L}(\mathbf{z}) =
   \emptyset$, and conditions (2)–(3) of `Theorem \ref{cor_stability}` require the uniform
   benchmarks `vAUniform` and `wBUniform` when $z_{\mathcal{W}} \in \{0, n_{\mathcal{W}}\}$.

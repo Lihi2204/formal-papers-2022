@@ -1,5 +1,7 @@
 # Formalization of *Enabling Grid-Aware Market Participation of Aggregate Flexible Resources* (`arXiv:2207.12685v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical sign and domain discrepancies in the compiled LaTeX source of Bai Cui, Ahmed Zamzam, and Andrey Bernstein, *"Enabling Grid-Aware Market Participation of Aggregate Flexible Resources"* (`arXiv:2207.12685v1`, `irep2022_market.tex`), each verified by a compiling Lean 4 counterexample theorem on a bounded intended-domain instance and paired with its sharp mathematical repair under standard Lean axioms.

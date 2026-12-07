@@ -1,16 +1,18 @@
-# Formalization of `arXiv:2202.10052v1`
+# Formalization of `arXiv:2202.10052v4`
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 - **Title**: *Global convergence and acceleration of projection methods for feasibility problems
   involving union convex sets*
 - **Authors**: Jan Harold Alcantara, Ching-pei Lee
-- **Source**: `arXiv:2202.10052v1` (2022-02-21)
+- **Source**: `arXiv:2202.10052v4` (2022-02-21)
 
 ## Scope
 
 All mathematical definitions, lemmas, propositions, theorems, corollaries, examples, remarks, and
-algorithmic specifications in Sections 3–6 and Appendices A–B of `arXiv:2202.10052v1`
+algorithmic specifications in Sections 3–6 and Appendices A–B of `arXiv:2202.10052v4`
 (`pm-lcp.tex`) are formalized in `Papers/arxiv_2202_10052/` and
 proved under standard Lean axioms, with four minor source discrepancies documented with compiling
 counterexamples and sharp repaired statements under `## Formalization Notes` below. Section 7
@@ -20,10 +22,10 @@ and plots and contains no mathematical theorems.
 ## Formalization Notes
 
 Four minor technical omissions or typographical discrepancies in the compiled source
-(`arXiv:2202.10052v1`, `pm-lcp.tex`) are accompanied by formal
+(`arXiv:2202.10052v4`, `pm-lcp.tex`) are accompanied by formal
 counterexamples and sharp repaired statements under standard Lean axioms:
 
-1. **Closed effective domain in Definition 4.1 and Theorem 4.2 (`pm-lcp.tex:1609-1737`, `arXiv:2202.10052v1`)**:
+1. **Closed effective domain in Definition 4.1 and Theorem 4.2 (`pm-lcp.tex:1609-1737`, `arXiv:2202.10052v4`)**:
    Definition 4.1 requires $V : \mathbb{E} \to \mathbb{R} \cup \{+\infty\}$
    to be continuous on its effective domain $\mathrm{dom}(V) = \{w \in \mathbb{E} \mid V(w) < +\infty\}$,
    without explicitly assuming that $\mathrm{dom}(V)$ is closed (or equivalently that $V$ is lower
@@ -42,7 +44,7 @@ counterexamples and sharp repaired statements under standard Lean axioms:
    applications of Sections 5 and 6, $\mathrm{dom}(V) = \bigcup_j \mathrm{dom}(g_j)$ is a finite
    union of closed sets and therefore closed.)
 
-2. **Closedness of active sets $D_j(g)$ in Remark 5.3(b) (`pm-lcp.tex:2282-2295`, `arXiv:2202.10052v1`)**:
+2. **Closedness of active sets $D_j(g)$ in Remark 5.3(b) (`pm-lcp.tex:2282-2295`, `arXiv:2202.10052v4`)**:
    While $D_i(f)$ and $D_m(h)$ are unconditionally closed under Assumption 5.2,
    the active set $D_j(g) = \{w \in \mathrm{dom}(g) \mid g(w) = g_j(w)\}$ need not be closed when
    pieces $g_j$ have distinct closed domains—for instance on $\mathbb{R}$ with $g_0 \equiv 1$ and
@@ -54,7 +56,7 @@ counterexamples and sharp repaired statements under standard Lean axioms:
    active sets $D_j(M_g^\lambda)$ are unconditionally closed and all convergence theorems of
    Sections 5.1–5.2 hold without any common-domain hypothesis.
 
-3. **Typographical omission of inverse on $Q = (A A^\top)^{-1}$ in Theorem 6.3 (`pm-lcp.tex:4059`, `arXiv:2202.10052v1`)**:
+3. **Typographical omission of inverse on $Q = (A A^\top)^{-1}$ in Theorem 6.3 (`pm-lcp.tex:4059`, `arXiv:2202.10052v4`)**:
    The statement of Theorem 6.3 (inherited by Theorem 6.4 at line 4160) prints
    $Q \in \{(A A^\top), \mathrm{Id}\}$ instead of $Q \in \{(A A^\top)^{-1}, \mathrm{Id}\}$,
    whereas (6.4) and (6.8) (lines 3903–3940), the proof at line 4095, and Theorem 6.7 (line
@@ -66,7 +68,7 @@ counterexamples and sharp repaired statements under standard Lean axioms:
    `Papers.arxiv_2202_10052.safp_global_ps_qLinear` establish global convergence for
    $Q \in \{(A A^\top)^{-1}, \mathrm{Id}\}$.
 
-4. **Properness and lower semicontinuity of $g$ in Corollary 5.6 (`pm-lcp.tex:2607-2613`, `arXiv:2202.10052v1`)**:
+4. **Properness and lower semicontinuity of $g$ in Corollary 5.6 (`pm-lcp.tex:2607-2613`, `arXiv:2202.10052v4`)**:
    Corollary 5.6 states that under Assumption 5.2(a), (b), (d), and (e) together with convexity of
    $g$, the conclusions of Theorem 5.4 hold for $\lambda = 1/L$, omitting Assumption 5.2(c).
    Properness (`TauCeti.IsProper`) and lower semicontinuity (`LowerSemicontinuous`) of $g$ remain
@@ -153,7 +155,7 @@ counterexamples and sharp repaired statements under standard Lean axioms:
   involving union convex sets*
 - **Author(s)**: Jan Harold Alcantara, Ching-pei Lee
 - **Copyright**: Copyright © 2022 Jan Harold Alcantara, Ching-pei Lee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.10052 (`arXiv:2202.10052v1`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2202.10052 (`arXiv:2202.10052v4`); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

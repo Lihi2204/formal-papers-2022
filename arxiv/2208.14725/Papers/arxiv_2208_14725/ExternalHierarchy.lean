@@ -126,7 +126,8 @@ theorem ec_suf_not_nc_not_circ {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc
               rcases Finset.mem_insert.mp hxU with h | h
               · exact h ▸ haV
               · exact (Finset.mem_singleton.mp h) ▸ hbV)),
-            mon_subset_suf (mem_mon_iff.mpr ⟨U, isMonoidalOn_iff.mpr rfl⟩), fun ctx hctx ↦ ?_⟩
+            mon_subset_suf (mem_mon_iff.mpr ⟨U, isMonoidalOn_iff.mpr ⟨⟨a, haU⟩, rfl⟩⟩),
+            fun ctx hctx ↦ ?_⟩
           simp only [p1, List.mem_cons, List.not_mem_nil, or_false] at hctx
           rcases hctx with rfl | rfl
           · exact ⟨mem_alphabetStar.mpr (fun x hx ↦ by
@@ -490,7 +491,8 @@ theorem ec_comm_not_ps {a c : α} (hac : a ≠ c) :
         rcases hp with rfl | rfl
         · refine ⟨overAlphabet_iff.mpr (fun w hw ↦ mem_alphabetStar.mpr (fun x hx ↦ by
               exact (Finset.mem_singleton.mp (mem_alphabetStar.mp hw x hx)) ▸ haV)),
-            mon_subset_comm (mem_mon_iff.mpr ⟨{a}, isMonoidalOn_iff.mpr rfl⟩), fun ctx hctx ↦ ?_⟩
+            mon_subset_comm (mem_mon_iff.mpr
+              ⟨{a}, isMonoidalOn_iff.mpr ⟨Finset.singleton_nonempty a, rfl⟩⟩), fun ctx hctx ↦ ?_⟩
           simp only [p1, List.mem_singleton] at hctx; subst hctx
           exact ⟨mem_alphabetStar.mpr (fun x hx ↦ by
               simp only [List.mem_singleton] at hx; exact hx ▸ haV), nil_mem_alphabetStar V⟩
@@ -876,7 +878,8 @@ theorem ec_circ_not_comm {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b �
               rcases Finset.mem_insert.mp (mem_alphabetStar.mp hw x hx) with h | h
               · exact h ▸ haV
               · exact (Finset.mem_singleton.mp h) ▸ hbV)),
-            comm_subset_circ (mon_subset_comm (mem_mon_iff.mpr ⟨U, isMonoidalOn_iff.mpr rfl⟩)),
+            comm_subset_circ (mon_subset_comm
+              (mem_mon_iff.mpr ⟨U, isMonoidalOn_iff.mpr ⟨⟨a, haU⟩, rfl⟩⟩)),
             fun ctx hctx ↦ ?_⟩
           simp only [p1, List.mem_singleton] at hctx; subst hctx
           exact ⟨mem_alphabetStar.mpr (fun x hx ↦ by
@@ -1258,7 +1261,8 @@ theorem theorem_ec_hierarchy [Infinite α] :
         fun p hp ↦ by
           simp only [G, List.mem_singleton] at hp; subst hp
           refine ⟨overAlphabet_iff.mpr (fun _ h ↦ h),
-            mem_mon_iff.mpr ⟨{a}, isMonoidalOn_iff.mpr rfl⟩, fun ctx hctx ↦ ?_⟩
+            mem_mon_iff.mpr ⟨{a}, isMonoidalOn_iff.mpr ⟨Finset.singleton_nonempty a, rfl⟩⟩,
+            fun ctx hctx ↦ ?_⟩
           simp only [List.mem_singleton] at hctx; subst hctx
           exact ⟨mem_alphabetStar.mpr (fun x hx ↦ by
             simp only [List.mem_singleton] at hx; exact hx ▸ Finset.mem_singleton_self a),

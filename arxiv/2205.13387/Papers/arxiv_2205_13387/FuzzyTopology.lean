@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Litan Kumar Das, Kumar Sankar Ray, Prakash
-   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387v1,
+   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387v2,
    https://arxiv.org/abs/2205.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Order.Hom.CompleteLattice
 # Fuzzy Topology, Frames, Coalgebras, and Sobriety Duality
 
 This module formalizes Section 2 (Preliminaries) of Litan Kumar Das, Kumar Sankar Ray, and
-Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic* (`arXiv:2205.13387v1`, `main.tex`
+Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic* (`arXiv:2205.13387v2`, `main.tex`
 lines 149–363).
 
 ## Main definitions

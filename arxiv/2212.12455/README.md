@@ -1,5 +1,7 @@
 # Decoupled Fitness Criteria for Reactive Systems (`arXiv:2212.12455`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all mathematical definitions, lemmas, theorems, corollaries, and
 self-contained worked examples in Derek Egolf and Stavros Tripakis, *Decoupled Fitness Criteria
 for Reactive Systems* (`arXiv:2212.12455`), proved unconditionally under standard Lean axioms.
@@ -9,7 +11,7 @@ for Reactive Systems* (`arXiv:2212.12455`), proved unconditionally under standar
 - **Title**: *Decoupled Fitness Criteria for Reactive Systems*
 - **Author(s)**: Derek Egolf, Stavros Tripakis
 - **Copyright**: Copyright © 2022 Derek Egolf, Stavros Tripakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.12455 (`arXiv:2212.12455`)
+- **Source**: https://arxiv.org/abs/2212.12455 (`arXiv:2212.12455v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -32,7 +34,6 @@ send-ack example are formalized.
 | `Papers.arxiv_2212_12455.Syntactic` | Finite LTS path relation and denotation (`Cslib.Automata.NA`, `Cslib.LTS.Execution`), DFA counting fitness functions (`Cslib.Automata.DA.FinAcc`), compatibility, Lemma 2 (`thm_rate_sat_pred`), non-compatibility witness, and Problem 1 (`prob_`). |
 | `Papers.arxiv_2212_12455.MatrixReduction` | Synchronous product `M \| f_i` (`Cslib.Automata.NA.FinAcc`), matrices `D`, `A`, `ξ`, initial vector `v` (block-indexed and `Fin (2N + 1)`-indexed), Lemmas 3–4 (`lemma:beta-D`, `lemma:alpha-AD`), Theorem 1 (`thm:main-correctness`), and Corollary 1 (`cor:main-correctness`). |
 | `Papers.arxiv_2212_12455.Examples` | Worked examples from Sections 2, 3.1, 3.2, 4.1, 4.2, 5.1, Appendix A.1, and Appendix A.3; exact closed form and golden-ratio limit `2 / (1 + √5)` for the Section 4.1–4.2 toy product; oscillating system with score `⊥`; formalization-note witnesses; and non-degenerate witness for Corollary 1. |
-| `Papers.arxiv_2212_12455` | Root export module re-exporting all submodules. |
 
 ## Paper-to-Lean Correspondence
 
@@ -51,7 +52,7 @@ All declarations live in `namespace Papers.arxiv_2212_12455`.
 | Def. Finite LTS & Denotation (Sec. 3.2, L562–590) | `Cslib.Automata.NA`, `ltsPathRel`, `LtsRun`, `ltsDenotation`, `count_ltsDenotation_eq_card_paths`, `isAbstractSystem_ltsDenotation` |
 | Def. DFA & Counting Fitness (Sec. 3.2, L597–616) | `Cslib.Automata.DA.FinAcc`, `dfaRunStates`, `dfaFitness`, `dfaTupleFitness` |
 | Ex. `ex_rate_DFA` & App. A.3 (L625–631, L1205–1217) | `dollarCountDFA`, `wordLengthDFA`, `rateDFAs`, `dfaTupleFitness_rateDFAs`, `example_rateDFA_appendix` |
-| Def. `defcondcomposep` (Sec. 3.2, L635, L643–656) | `ScalarArithExpr`, `IsFaithfulRepr`, `IsConditionalRepr`, `IsCompatible` |
+| Def. `defcondcomposep` (Sec. 2 & 3.2, L306, L635, L643–656) | `ScalarArithExpr`, `IsScalarArithFunc`, `IsFaithfulRepr`, `IsConditionalRepr`, `IsCompatible` |
 | Lemma 1 (`thm_avg_agg_cond_comp_separable`, L659–667) | `psiRate`, `avgRate_eq_coordSum_div`, `isConditionalRepr_avgRate` |
 | Lemma 2 (`thm_rate_sat_pred`, L668–672) | `psiRate_map_rateDollar_ltsDenotation`, `isCompatible_rateDollar_avgRate` |
 | Non-compatible `(#_$, #_0)` remark (Sec. 3.2, L685–686) | `rateDollarPerZero`, `not_isCompatible_rateDollarPerZero` |
@@ -75,7 +76,7 @@ were noted in the compiled LaTeX source (`main.tex`,
 
 1. **Printed numeric initial vector `v_1` (Section 4.1, `main.tex:846–853`):** The symbolic
    equation lists `v_1 = (α_∅, α_0^{s_0}, α_0^{s_1}, β_0^{s_0}, β_0^{s_1})^T`, which evaluates by
-   Equations (1)–(5) (`main.tex:768–785`) and the general extraction rules (`main.tex:926–930`) to
+   Equations (2)–(6) (`main.tex:768–785`) and the general extraction rules (`main.tex:926–930`) to
    `[0, 0, 0, 1, 0]^T` (`toyProd_recurrenceInitVecFin_eq`). The adjacent numeric display
    (`main.tex:851–853`) prints `[0, 0, 1, 0, 0]^T`, shifting the `1` into the `α_0^{s_1}` entry.
    As witnessed by `Papers.arxiv_2212_12455.toyInitVec_printed_counterexample`, multiplying

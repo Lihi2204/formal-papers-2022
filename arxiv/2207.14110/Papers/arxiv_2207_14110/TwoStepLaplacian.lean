@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge González-Camus, "Well-posedness for
-   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110,
+   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110v2,
    https://arxiv.org/abs/2207.14110. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ import TauCeti.Analysis.Normed.Algebra.Exponential
 /-!
 # The Two-Step Discrete Laplacian $\Delta_{dd}$, Fractional Kernel $K_{dd}^\alpha$, and Semigroup
 
-This module formalizes Section 2.1.3 of Jorge González-Camus, *Well-posedness for Cauchy fractional
-problems involving discrete convolution operators* (`arXiv:2207.14110`), in Lean with standard Lean
-axioms. It defines the two-step discrete Laplacian kernel $\delta_{-2} - 2 \delta_0 + \delta_2$,
-establishes the closed-form Bessel representation of $e^{t \Delta_{dd}}$, and proves the
+This module formalizes Section 2.2.3 of Jorge González-Camus, *Well-posedness for Cauchy fractional
+problems involving discrete convolution operators* (`arXiv:2207.14110v2`), in Lean with standard
+Lean axioms. It defines the two-step discrete Laplacian kernel $\delta_{-2} - 2 \delta_0 +
+\delta_2$, establishes the closed-form Bessel representation of $e^{t \Delta_{dd}}$, and proves the
 cosine-Gamma formula, $\ell^1(\mathbb{Z})$ summability, zero total mass, and Fourier integral
 representation of the fractional kernel $K_{dd}^\alpha$ for $\alpha \in (0, 1)$.
 
@@ -34,7 +34,7 @@ representation of the fractional kernel $K_{dd}^\alpha$ for $\alpha \in (0, 1)$.
 
 ## Source correspondence
 
-* Section 2.1.3 (`main.tex`, lines 284–310): $\Delta_{dd}$,
+* Section 2.2.3 (`main.tex`, lines 280–306): $\Delta_{dd}$,
   $K_{dd}^\alpha$, $(-\Delta_{dd})^\alpha$, and $e^{t \Delta_{dd}}$.
 
 ## Formalization notes

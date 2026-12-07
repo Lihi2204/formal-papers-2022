@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2202.04778"
     source_category: "arxiv"
     arxiv: "2202.04778"
-    arxiv_version: "1"
+    arxiv_version: "v1"
     submitted_date: "2022-02-09"
 
 classification:

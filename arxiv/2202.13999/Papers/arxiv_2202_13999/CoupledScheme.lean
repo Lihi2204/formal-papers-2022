@@ -69,7 +69,7 @@ None (uses the repaired `lmrInnerGTFlux` and `repairedEno2LaxFriedrichsDissipati
 established in `DafermosAndHybridFlux.lean` and `EntropyPredictors.lean`).
 -/
 
-@[expose] public section
+public section
 
 open NumericalAnalysis
 
@@ -90,14 +90,14 @@ theorem coupledScalarGTSchemeRHS_def (f0 : ℝ → ℝ) (fEC : ℝ → ℝ → �
     (α : (ℤ → ℝ) → ℤ → ℝ) (dx : ℝ) (u : ℤ → ℝ) (k : ℤ) :
     coupledScalarGTSchemeRHS f0 fEC α dx u k =
       (scalarGTFlux (FiniteVolume.godunovFlux f0) fEC (α u (k - 1)) (u (k - 1)) (u k) -
-        scalarGTFlux (FiniteVolume.godunovFlux f0) fEC (α u k) (u k) (u (k + 1))) / dx := rfl
+        scalarGTFlux (FiniteVolume.godunovFlux f0) fEC (α u k) (u k) (u (k + 1))) / dx := by rfl
 
 @[simp, grind =]
 theorem coupledScalarGTSchemeRHS_apply (f0 : ℝ → ℝ) (fEC : ℝ → ℝ → ℝ)
     (α : (ℤ → ℝ) → ℤ → ℝ) (dx : ℝ) (u : ℤ → ℝ) (k : ℤ) :
     coupledScalarGTSchemeRHS f0 fEC α dx u k =
       (scalarGTFlux (FiniteVolume.godunovFlux f0) fEC (α u (k - 1)) (u (k - 1)) (u k) -
-        scalarGTFlux (FiniteVolume.godunovFlux f0) fEC (α u k) (u k) (u (k + 1))) / dx := rfl
+        scalarGTFlux (FiniteVolume.godunovFlux f0) fEC (α u k) (u k) (u (k + 1))) / dx := by rfl
 
 /-- Numerical entropy flux corresponding to `coupledScalarGTSchemeRHS` (`gtscheme.tex:59`). -/
 noncomputable def coupledScalarGTEntropyFlux (f0 U0 F0 : ℝ → ℝ) (fEC : ℝ → ℝ → ℝ)
@@ -113,7 +113,7 @@ theorem coupledScalarGTEntropyFlux_def (f0 U0 F0 : ℝ → ℝ) (fEC : ℝ → �
       let FT := fun a b ↦
         ((deriv U0 a + deriv U0 b) * fEC a b + F0 a + F0 b -
           deriv U0 a * f0 a - deriv U0 b * f0 b) / 2
-      scalarGTEntropyFlux (FiniteVolume.godunovEntropyFlux f0 F0) FT α uL uR := rfl
+      scalarGTEntropyFlux (FiniteVolume.godunovEntropyFlux f0 F0) FT α uL uR := by rfl
 
 /-- Semidiscrete cell entropy inequality for `coupledScalarGTSchemeRHS` driven by any
 `[0, 1]`-valued predictor `α` (`gtscheme.tex:55`). -/
@@ -205,7 +205,7 @@ theorem coupledLMRInnerGTSchemeRHS_def {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     (α : (ℤ → Fin m → ℝ) → ℤ → ℝ) (dx : ℝ) (u : ℤ → Fin m → ℝ) (k : ℤ) :
     coupledLMRInnerGTSchemeRHS p c fD fEC α dx u k =
       dx⁻¹ • (lmrInnerGTFlux p c fD fEC (α u (k - 1)) u (k - 1) -
-        lmrInnerGTFlux p c fD fEC (α u k) u k) := rfl
+        lmrInnerGTFlux p c fD fEC (α u k) u k) := by rfl
 
 @[simp, grind =]
 theorem coupledLMRInnerGTSchemeRHS_apply {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
@@ -213,7 +213,7 @@ theorem coupledLMRInnerGTSchemeRHS_apply {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     (α : (ℤ → Fin m → ℝ) → ℤ → ℝ) (dx : ℝ) (u : ℤ → Fin m → ℝ) (k : ℤ) :
     coupledLMRInnerGTSchemeRHS p c fD fEC α dx u k =
       dx⁻¹ • (lmrInnerGTFlux p c fD fEC (α u (k - 1)) u (k - 1) -
-        lmrInnerGTFlux p c fD fEC (α u k) u k) := rfl
+        lmrInnerGTFlux p c fD fEC (α u k) u k) := by rfl
 
 /-- Semidiscrete cell entropy inequality for the coupled $2p$-order LMR-GT scheme for any
 `[0, 1]`-valued predictor `α`, arbitrary $p \ge 1$, and $c_p^1 \ge 0$ (`gtscheme.tex:182`). -/
@@ -326,7 +326,7 @@ theorem eulerContactDiscontinuity_jump_ne {γ ρL ρR v₀ p₀ : ℝ}
     (hρ : ρL ≠ ρR) :
     eulerConsOfPrim γ ρL v₀ p₀ ≠ eulerConsOfPrim γ ρR v₀ p₀ := by
   intro heq
-  exact hρ (congrFun heq 0)
+  exact hρ (by simpa [eulerConsOfPrim_zero] using congrFun heq 0)
 
 /-- Exact Rankine–Hugoniot jump condition `f(uR) - f(uL) = v₀ • (uR - uL)` across a contact
 discontinuity moving with speed `v₀` (`gtscheme.tex:582–584`). -/

@@ -10,13 +10,14 @@ implied. See README.md. -/
 
 public import Papers.arxiv_2210_05124.SimplexPairing
 
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Topology.Connected.PathConnected
 
 /-!
 # Vineyard Adjacent-Transposition Updates, Reduced Chains, and Constant-Order Strata
 
 Formalization of Section 2.4,
-Remark `\label{rmk:nonunique}`, and Lemma 4.4 of Hickok
+Remark 2.4, and Lemma 4.4 of Hickok
 (`arXiv:2210.05124v2`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -43,21 +44,20 @@ Remark `\label{rmk:nonunique}`, and Lemma 4.4 of Hickok
 
 ## Source correspondence
 - Source file: `theory.tex` (`arXiv:2210.05124v2`)
-- `\label{sec:updates}`, `\label{eq:bijection_def}`: `swapEntry`, `IsAdjacentTransposition`,
+- Section 2.4, Eq. (4): `swapEntry`, `IsAdjacentTransposition`,
   `indexPairMult_eq_zero_of_isAdjacentTransposition`,
   `birthDeathTemplate_eq_or_map_swapEntry_of_isAdjacentTransposition`, `adjacentUpdateEquiv`,
   `adjacentUpdateEquiv_eq_id_or_swapEntry`, `adjacentUpdateEquiv_apply_of_disjoint`,
   `evalBirthDeathEntry_adjacentUpdateEquiv_of_eq`, `TranspositionChain`,
   `IsReducedTranspositionChain`, `chainUpdateEquiv`, `exists_reducedTranspositionChain`,
   `evalBirthDeathEntry_chainUpdateEquiv_of_reduced`.
-- `\label{eq:I_def}`, `\label{lem:constantorder}`: `coincidenceLocus`,
+- Eq. (6), Lemma 4.4: `coincidenceLocus`,
   `simplexOrder_eq_on_of_isPreconnected`, `simplexOrder_eq_on_of_isPathConnected`.
 
 ## Formalization notes
-Unreduced adjacent-transposition chains in `\eqref{eq:bijection_def}` fail value-preservation
+Unreduced adjacent-transposition chains in Eq. (4) fail value-preservation
 `evalBirthDeathEntry_chainUpdateEquiv_of_reduced` when intermediate steps invert non-inverted
-simplices; see `IsReducedTranspositionChain` and `Papers/arxiv_2210_05124/README.md`
-(`## Formalization Notes`).
+simplices; see `IsReducedTranspositionChain` and `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -878,7 +878,7 @@ def coincidenceLocus (f : Finset V → B → ℝ) (σ τ : Finset V) : Set B :=
 @[simp, grind =] lemma mem_coincidenceLocus_iff {f : Finset V → B → ℝ} {σ τ : Finset V} {p : B} :
     p ∈ coincidenceLocus f σ τ ↔ f σ p = f τ p := Iff.rfl
 
-/-- Lemma 4.4 (`\label{lem:constantorder}`, preconnected form): if `IsContinuousFiltration K f`,
+/-- Lemma 4.4 (preconnected form, `theory.tex:386-391`): if `IsContinuousFiltration K f`,
 `Y ⊆ B` is preconnected, and every `coincidenceLocus f σ.1 τ.1 ∩ Y` is either `∅` or `Y`, then
 `simplexOrder K (fun σ ↦ f σ y)` is constant on `Y`. -/
 theorem simplexOrder_eq_on_of_isPreconnected [TopologicalSpace B]
@@ -911,7 +911,7 @@ theorem simplexOrder_eq_on_of_isPreconnected [TopologicalSpace B]
   · rw [Set.not_nonempty_iff_eq_empty] at hne; subst hne
     exact ⟨fun _ _ ↦ False, fun _ hy ↦ False.elim hy⟩
 
-/-- Lemma 4.4 (`\label{lem:constantorder}`, path-connected form): if `IsContinuousFiltration K f`,
+/-- Lemma 4.4 (path-connected form, `theory.tex:386-391`): if `IsContinuousFiltration K f`,
 `Y ⊆ B` is path-connected, and every `coincidenceLocus f σ.1 τ.1 ∩ Y` is either `∅` or `Y`, then
 `simplexOrder K (fun σ ↦ f σ y)` is constant on `Y`. -/
 theorem simplexOrder_eq_on_of_isPathConnected [TopologicalSpace B]

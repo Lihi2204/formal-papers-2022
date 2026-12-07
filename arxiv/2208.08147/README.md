@@ -1,5 +1,7 @@
 # On Specifications and Proofs of Timed Circuits (`arXiv:2208.08147v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Matthias Függer, Christoph Lenzen, Ulrich Schmid**,
 *On Specifications and Proofs of Timed Circuits* (`arXiv:2208.08147v1`).
 
@@ -30,18 +32,6 @@ Lemma 1 and formal refutations of both claims of Corollary 2 under all standing 
 | `Papers.arxiv_2208_08147.WeirdModule` | Coverings & unique limits, limit-closure (Definition 12), finite/bounded delay (Definition 13), Lemma 2, weird module `WM`, extendibility vs. limit-closure |
 | `Papers.arxiv_2208_08147.DelayPreservation` | Primitive BD bounds, refutations of both claims of Corollary 2, series-delay non-vacuity witness |
 | `Papers.arxiv_2208_08147.Espf` | Initial-zero and inertial delay channels, `eSPF'` feedback circuit, Kronecker density & pigeonhole proof of feedback BD non-preservation |
-
-## Refuted Key Results
-
-The following claims in the source preprint (`arXiv:2208.08147v1`) do not hold as stated under the
-framework's standing definitions and have been formally refuted under standard Lean axioms:
-
-- **Corollary 2, Sentence 1 (finite-delay preservation in feedback-free composition, `main.tex:1717-1719`)**: Refuted by `Papers.arxiv_2208_08147.not_preserves_hasFiniteDelay_feedbackFree` via the 2-submodule acyclic, `0`-forgetful, extendible compound module `fdNotPreservedCompound`. (The preprint itself subsequently notes at `main.tex:1771-1775` that finite delay is not preserved in feedback-free compositions.)
-- **Corollary 2, Sentence 2 (bounded-delay preservation in feedback-free composition, `main.tex:1720-1725`)**: Refuted by `Papers.arxiv_2208_08147.not_preserves_boundedDelay_feedbackFree` via the 2-submodule acyclic, `0`-forgetful, extendible, causal, time-invariant compound module `bdNotPreservedCompound` (`And ∘ Const`), whose submodules have bounded delay `1` and `0` yet whose compound module is not bounded-delay for any `B ≥ 0`.
-
-Standing-hypothesis non-vacuity witness: `Papers.arxiv_2208_08147.seriesDelayCompound_hasBoundedDelay` proves that a 2-stage series chain of fixed-delay channels (`d₁, d₂ ≥ 0`) satisfies all hypotheses of Corollary 2 and preserves bounded delay with bound `d₁ + d₂`.
-
-Downstream results not formalized (depend on refuted Corollary 2): None (no subsequent theorem or corollary in `arXiv:2208.08147v1` depends on Corollary 2).
 
 ## Formalized Results
 
@@ -90,14 +80,24 @@ Downstream results not formalized (depend on refuted Corollary 2): None (no subs
 2. **Corollary 2 (`main.tex:1716-1726`, `arXiv:2208.08147v1`)**: Both sentences of Corollary 2 do
    not hold in general under the framework's standing definitions because compound module semantics
    existentially hides internal ports (the exact phenomenon discussed informally at
-   `main.tex:1777-1789`):
-   - Sentence 1 (feedback-free preservation of FD) is explicitly contradicted later in the same
-     section (`main.tex:1771-1775`), and formally refuted by
-     `not_preserves_hasFiniteDelay_feedbackFree`.
-   - Sentence 2 (feedback-free preservation of BD with bound `max_path ∑ B_S`) fails even for
-     basic extendible, causal, time-invariant, `0`-forgetful submodules (`constModule` with bound
-     `1` feeding `andGate` with bound `0`), as formally refuted by
-     `not_preserves_boundedDelay_feedbackFree`.
+   `main.tex:1777-1789`), and both are formally negated under standard Lean axioms:
+   - Sentence 1 (finite-delay preservation in feedback-free composition, `main.tex:1717-1719`) is
+     explicitly contradicted later in the same section (`main.tex:1771-1775`), and formally
+     negated by `Papers.arxiv_2208_08147.not_preserves_hasFiniteDelay_feedbackFree` via the
+     2-submodule acyclic, `0`-forgetful, extendible compound module `fdNotPreservedCompound`.
+   - Sentence 2 (bounded-delay preservation in feedback-free composition with bound `max_path ∑ B_S`,
+     `main.tex:1720-1725`) fails even for basic extendible, causal, time-invariant, `0`-forgetful
+     submodules (`constModule` with bound `1` feeding `andGate` with bound `0`), as formally
+     negated by `Papers.arxiv_2208_08147.not_preserves_boundedDelay_feedbackFree` via the
+     2-submodule acyclic, `0`-forgetful, extendible, causal, time-invariant compound module
+     `bdNotPreservedCompound` (`And ∘ Const`), whose submodules have bounded delay `1` and `0` yet
+     whose compound module is not bounded-delay for any `B ≥ 0`.
+   - Standing-hypothesis non-vacuity witness:
+     `Papers.arxiv_2208_08147.seriesDelayCompound_hasBoundedDelay` proves that a 2-stage series
+     chain of fixed-delay channels (`d₁, d₂ ≥ 0`) satisfies all hypotheses of Corollary 2 and
+     preserves bounded delay with bound `d₁ + d₂`.
+   - Downstream results not formalized: None (no subsequent theorem or corollary in
+     `arXiv:2208.08147v1` depends on Corollary 2).
 3. **Compact intervals in Definition 13 and Lemma 2 (`main.tex:1663-1709`, `arXiv:2208.08147v1`)**:
    The converse proof of Lemma 2 (`main.tex:1705-1708`) relies on every "finite interval"
    `I ⊆ ⋃ᵢ Iᵢ` being contained in some `Iᵢ`, which holds for compact (closed bounded) contiguous

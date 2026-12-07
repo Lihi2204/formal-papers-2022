@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yoshinori Kanamura and Hyuga Yoshizaki, "Some periodic integer continued fraction expansions of
-sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v1),
+sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v3),
 https://arxiv.org/abs/2208.08347. Original paper copyright (c) 2022 Yoshinori Kanamura and Hyuga
 Yoshizaki, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: B. Pal, P. Kumar, "Characterization of
-   Einstein Poisson warped product space", arXiv:2201.13134v2, https://arxiv.org/abs/2201.13134v2.
+   Einstein Poisson warped product space", arXiv:2201.13134v3, https://arxiv.org/abs/2201.13134v3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 # Contravariant Connections, Levi-Civita Conditions, and Curvature on Poisson Manifolds
 
 This module formalizes the foundational definitions and identities from Section 2 of B. Pal and
-P. Kumar, *Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v2`):
+P. Kumar, *Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v3`):
 
 1. **Contravariant connections, torsion, and curvature**: `ContravariantConnection`, `covDeriv`,
    `anchorDeriv`, `torsion`, `IsTorsionFree`, `curvature`, `IsFlat`, and pointwise curvature
@@ -46,7 +46,7 @@ formalized in `Papers/arxiv_2201_13134/RicciLaplacian.lean`.)
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.13134v2`, Section 2):
+- `main.tex` (`arXiv:2201.13134v3`, Section 2):
   - Equation `(2.1)` (`\label{e250}`): `torsion`, `IsTorsionFree`.
   - Equation `(2.2)` (`\label{e251}`): `curvature`, `IsFlat`.
   - Equation `(2.3)` (`\label{e25}`): `IsLeviCivita`, `IsLeviCivita.koszul_formula`,

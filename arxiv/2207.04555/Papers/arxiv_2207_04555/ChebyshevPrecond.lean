@@ -36,16 +36,14 @@ Chebyshev filter polynomial preconditioning `P_K(S)` compressing `\chi(S)` to `O
 
 ## Source correspondence
 
-* `main.tex` (, lines 208–230;
-  , lines 249–294;
-  , lines 370–376).
+* `main.tex` (Section 4, lines 208–230; Section 5, lines 249–294; Section 6, lines 370–376).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace
@@ -108,6 +106,17 @@ noncomputable def chebyshevFilterPoly (α β : ℝ) (K : ℕ) : Polynomial ℝ :
       1 - Polynomial.C denom⁻¹ *
         (Polynomial.Chebyshev.T ℝ (K : ℤ)).comp
           (Polynomial.C xStar - Polynomial.C (2 / (β - α)) * Polynomial.X)
+
+theorem chebyshevFilterPoly_def (α β : ℝ) (K : ℕ) :
+    chebyshevFilterPoly α β K =
+      if α = β then Polynomial.C (1 / β) * Polynomial.X
+      else
+        let xStar := (β + α) / (β - α)
+        let denom := (Polynomial.Chebyshev.T ℝ (K : ℤ)).eval xStar
+        if denom = 0 then Polynomial.C (1 / β) * Polynomial.X
+        else 1 - Polynomial.C denom⁻¹ *
+          (Polynomial.Chebyshev.T ℝ (K : ℤ)).comp
+            (Polynomial.C xStar - Polynomial.C (2 / (β - α)) * Polynomial.X) := by rfl
 
 theorem chebyshevFilterPoly_eval_zero (α β : ℝ) (K : ℕ) :
     (chebyshevFilterPoly α β K).eval 0 = 0 := by
@@ -416,11 +425,15 @@ theorem chebyshevFilterPoly_cond_le_three {n : Type*} [Fintype n] [DecidableEq n
   have _ : Nonempty n := hne
   have hα : 0 < α := symmMinPosEig_pos_of_ne_zero hS hS0
   have hαβ : α ≤ β := symmMinPosEig_le_symmMaxEig hS
+  have hK' : Real.sqrt (β / α) ≤ (K : ℝ) := by rwa [← symmPosCond_def]
   have hSsym : S.IsSymm := hS.isHermitian.isSymm
   have hPS_symm : PS.IsSymm := isSymm_aeval_of_isSymm hSsym _
   have hH := isHermitian_iff_isSymm.mpr hSsym
   let b := hH.eigenvectorBasis
   have hbdd : BddBelow {r : ℝ | 0 < r ∧ ∃ i : n, hH.eigenvalues i = r} := ⟨0, fun _ h ↦ h.1.le⟩
+  have hmem_of : ∀ i : n, 0 < hH.eigenvalues i → hH.eigenvalues i ∈ Set.Icc α β := fun i hpos ↦
+    ⟨by dsimp only [α]; rw [symmMinPosEig_def]; exact csInf_le hbdd ⟨hpos, i, rfl⟩,
+     by dsimp only [β]; rw [symmMaxEig_of_nonempty]; exact hH.eigenvalues_le_maxEigenvalue i⟩
   have hPS_eig : ∀ i : n,
       PS.toEuclideanLin (b i) = ((chebyshevFilterPoly α β K).eval (hH.eigenvalues i)) • b i :=
     aeval_toEuclideanLin_eigenvector hSsym _
@@ -457,11 +470,8 @@ theorem chebyshevFilterPoly_cond_le_three {n : Type*} [Fintype n] [DecidableEq n
     have hval_nn : 0 ≤ (chebyshevFilterPoly α β K).eval (hH.eigenvalues i) := by
       rcases eq_or_lt_of_le heig_nn with h0 | hpos
       · rw [← h0, chebyshevFilterPoly_eval_zero]
-      · have hmem : hH.eigenvalues i ∈ Set.Icc α β :=
-          ⟨csInf_le hbdd ⟨hpos, i, rfl⟩,
-           by dsimp only [β]; rw [symmMaxEig_of_nonempty]; exact hH.eigenvalues_le_maxEigenvalue i⟩
-        exact (by norm_num : (0 : ℝ) ≤ 1 / 2).trans
-          (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK hmem).1
+      · exact (by norm_num : (0 : ℝ) ≤ 1 / 2).trans
+          (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK' (hmem_of i hpos)).1
     nlinarith [sq_nonneg (b.repr vx i)]
   have hker : ∀ v : EuclideanSpace ℝ n, PS.toEuclideanLin v = 0 ↔ S.toEuclideanLin v = 0 := by
     intro v
@@ -476,10 +486,8 @@ theorem chebyshevFilterPoly_cond_le_three {n : Type*} [Fintype n] [DecidableEq n
     have heig_nn : 0 ≤ hH.eigenvalues i := hH.posSemidef_iff_eigenvalues_nonneg.mp hS i
     rcases eq_or_lt_of_le heig_nn with h0 | hpos
     · simp [← h0, chebyshevFilterPoly_eval_zero]
-    · have hmem : hH.eigenvalues i ∈ Set.Icc α β :=
-        ⟨csInf_le hbdd ⟨hpos, i, rfl⟩,
-         by dsimp only [β]; rw [symmMaxEig_of_nonempty]; exact hH.eigenvalues_le_maxEigenvalue i⟩
-      have hge := (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK hmem).1
+    · have hge :=
+        (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK' (hmem_of i hpos)).1
       exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
   have hHPS := isHermitian_iff_isSymm.mpr hPS_symm
   have hPS_eig_eval : ∀ r : ℝ,
@@ -513,10 +521,8 @@ theorem chebyshevFilterPoly_cond_le_three {n : Type*} [Fintype n] [DecidableEq n
       intro h0
       have h1 := hPS_eig i₀
       rw [h0, map_zero, LinearMap.zero_apply] at h1
-      have hmem : hH.eigenvalues i₀ ∈ Set.Icc α β :=
-        ⟨csInf_le hbdd ⟨hi₀, i₀, rfl⟩,
-         by dsimp only [β]; rw [symmMaxEig_of_nonempty]; exact hH.eigenvalues_le_maxEigenvalue i₀⟩
-      have hge := (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK hmem).1
+      have hge :=
+        (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK' (hmem_of i₀ hi₀)).1
       have hnorm := congrArg norm h1
       rw [norm_zero, norm_smul, b.norm_eq_one, mul_one, Real.norm_eq_abs,
         abs_of_pos (by linarith)] at hnorm
@@ -553,11 +559,8 @@ theorem chebyshevFilterPoly_cond_le_three {n : Type*} [Fintype n] [DecidableEq n
     have heig_nn : 0 ≤ hH.eigenvalues i := hH.posSemidef_iff_eigenvalues_nonneg.mp hS i
     rcases eq_or_lt_of_le heig_nn with h0 | hpos
     · rw [← h0, chebyshevFilterPoly_eval_zero] at hr_pos; linarith
-    · have hmem : hH.eigenvalues i ∈ Set.Icc α β :=
-        ⟨csInf_le hbdd ⟨hpos, i, rfl⟩,
-         by dsimp only [β]; rw [symmMaxEig_of_nonempty]; exact hH.eigenvalues_le_maxEigenvalue i⟩
-      rw [hr_eq]
-      exact (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK hmem).1
+    · rw [hr_eq]
+      exact (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK' (hmem_of i hpos)).1
   · rw [symmMaxEig_of_nonempty]
     obtain ⟨p, hp⟩ := hHPS.isGreatest_range_eigenvalues_maxEigenvalue.1
     obtain ⟨i, hi_eq⟩ := hPS_eig_eval hHPS.maxEigenvalue ⟨p, hp⟩
@@ -565,10 +568,7 @@ theorem chebyshevFilterPoly_cond_le_three {n : Type*} [Fintype n] [DecidableEq n
     have heig_nn : 0 ≤ hH.eigenvalues i := hH.posSemidef_iff_eigenvalues_nonneg.mp hS i
     rcases eq_or_lt_of_le heig_nn with h0 | hpos
     · rw [← h0, chebyshevFilterPoly_eval_zero]; norm_num
-    · have hmem : hH.eigenvalues i ∈ Set.Icc α β :=
-        ⟨csInf_le hbdd ⟨hpos, i, rfl⟩,
-         by dsimp only [β]; rw [symmMaxEig_of_nonempty]; exact hH.eigenvalues_le_maxEigenvalue i⟩
-      exact (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK hmem).2
+    · exact (chebyshevFilterPoly_eval_mem_Icc_half_three_halves hα hαβ hK1 hK' (hmem_of i hpos)).2
 
 end ChebyshevFilter
 

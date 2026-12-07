@@ -1,5 +1,7 @@
 # Network Bandwidth Allocation Problem For Cloud Computing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Network Bandwidth Allocation (`NBA`) optimization model, structural
 allocation-tree results, cloud computing scenario specializations (`CDN-BA`, `LVDN-BA`, `RTCN-BA`,
 `Cloud-WAN-BA`), and total-unimodularity integrality theorem from *Network Bandwidth Allocation

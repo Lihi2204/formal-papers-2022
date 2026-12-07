@@ -18,7 +18,7 @@ public import Papers.arxiv_2203_01301.BilateralOrbits
 This module formalizes the densely defined matrix Toeplitz and multiplication operators together
 with the explicit co-analytic mode formula and minimality characterization from *Frames of
 iterations and vector-valued model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez
-(`arXiv:2203.01301v1`):
+(`arXiv:2203.01301v3`):
 
 1. **Densely defined matrix Toeplitz operator $T_G$ on $D_G$** (Subsection 2.1, `main.tex`
    lines 336–360):
@@ -1096,7 +1096,7 @@ theorem diagTwoGenerator_apply_one {b₁ b₂ : TauCeti.hardyMultiplierAlgebra}
     hInftyMatrixCol_onesColTwo_apply 1, toeplitz_star_hardyBasis_zero b₂]
   simp only [Subalgebra.coe_zero, star_zero, map_zero, zero_apply, zero_add, map_smul]
 
-/-- **Example 2.9 (`exx1`, Avoiding repetitions, lines 631–632 of `arXiv:2203.01301v1`)** in full
+/-- **Example 2.9 (`exx1`, Avoiding repetitions, lines 631–632 of `arXiv:2203.01301v3`)** in full
 generality ($u = 0$ or inner $u \in H^\infty$): $P_{K_u}(f_i e_0) = P_{K_u}(f_j e_0)$ if and only if
 $f_i - f_j \in u H^\infty$. -/
 theorem scalarModelSpace_starProjection_eq_iff_sub_mem_ideal_or_zero {k : ℕ}

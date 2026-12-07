@@ -19,7 +19,7 @@ public import Papers.arxiv_2203_10650.SpectralDefs
 Solution of the abstract operator-theoretic inverse problem for self-adjoint Hankel operators on
 $\ell^2(\mathbb{N}, \mathbb{C})$ from an asymptotically stable Douglas contraction $\Sigma^*$,
 following Section 2 of Zhehui Liang and Sergei Treil, *A dynamical system approach to the inverse
-spectral problem for Hankel operators: a model case* (`arXiv:2203.10650v1`), proved under standard
+spectral problem for Hankel operators: a model case* (`arXiv:2203.10650v6`), proved under standard
 Lean axioms.
 
 ## Main declarations

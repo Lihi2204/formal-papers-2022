@@ -15,43 +15,48 @@ public import PaperLib.GroupTheory.Equations.BuchiSenger
 /-!
 # Free Monoids: Büchi–Senger Theorem and Constraint Implications
 
-Formalization of the free-monoid part of Section 3 (`\label{sec:free}`, lines 550–594) of
+Formalization of the free-monoid part of Section 3 (lines 550–594) of
 Laura Ciobanu and Albert Garreta, *Group equations with abelian predicates*
 (`main__1_.tex`).
 
 ## Main declarations
 
-- **Büchi–Senger theorem and Erratum #1 (`\label{Buchi1}`)**:
-  `FreeMonoid.buchi1_ab`, `FreeMonoid.buchi1_count`,
-  `FreeMonoid.buchi1_erratum_disproof_empty`,
-  `FreeMonoid.buchi1_subsingleton_comm_and_ab_inj`.
-- **Free-monoid constraint implications (`\label{lemma: DP_implications}`(b))**:
-  `FreeMonoid.dp_implications_monoid_count_iff_ab`, `FreeMonoid.LinearLengthConstraint`,
-  `FreeMonoid.EqSystemSatisfiableLength`,
-  `FreeMonoid.computablePred_eqSystemSatisfiableLength_of_ab`.
+- **Büchi–Senger theorem and Erratum #1 (Theorem 3.1)**:
+  `Papers.arxiv_2204_13946.FreeMonoids.buchi1_ab`,
+  `Papers.arxiv_2204_13946.FreeMonoids.buchi1_count`,
+  `Papers.arxiv_2204_13946.FreeMonoids.buchi1_erratum_disproof_empty`,
+  `Papers.arxiv_2204_13946.FreeMonoids.buchi1_subsingleton_comm_and_ab_inj`.
+- **Free-monoid constraint implications (Lemma 3.2(b))**:
+  `Papers.arxiv_2204_13946.FreeMonoids.dp_implications_monoid_count_iff_ab`,
+  `Papers.arxiv_2204_13946.FreeMonoids.LinearLengthConstraint`,
+  `Papers.arxiv_2204_13946.FreeMonoids.EqSystemSatisfiableLength`,
+  `Papers.arxiv_2204_13946.FreeMonoids.computablePred_eqSystemSatisfiableLength_of_ab`.
 
 ## Source correspondence
 
 Anchored to `main__1_.tex` (Section 3, lines 550–594):
 
-- `\label{Buchi1}`: `FreeMonoid.buchi1_ab`, `FreeMonoid.buchi1_count`,
-  `FreeMonoid.buchi1_erratum_disproof_empty` (Erratum #1 disproof),
-  `FreeMonoid.buchi1_subsingleton_comm_and_ab_inj`.
-- `\label{lemma: DP_implications}`(b): `FreeMonoid.dp_implications_monoid_count_iff_ab`,
-  `FreeMonoid.computablePred_eqSystemSatisfiableLength_of_ab`.
+- Theorem 3.1: `Papers.arxiv_2204_13946.FreeMonoids.buchi1_ab`,
+  `Papers.arxiv_2204_13946.FreeMonoids.buchi1_count`,
+  `Papers.arxiv_2204_13946.FreeMonoids.buchi1_erratum_disproof_empty` (Erratum #1 disproof),
+  `Papers.arxiv_2204_13946.FreeMonoids.buchi1_subsingleton_comm_and_ab_inj`.
+- Lemma 3.2(b): `Papers.arxiv_2204_13946.FreeMonoids.dp_implications_monoid_count_iff_ab`,
+  `Papers.arxiv_2204_13946.FreeMonoids.computablePred_eqSystemSatisfiableLength_of_ab`.
 
 ## Formalization notes
 
-- **Erratum #1 (Section 3, `\label{Buchi1}`, lines 555–557)**: Theorem `Buchi1` omits the
+- **Erratum #1 (Section 3, Theorem 3.1, lines 555–557)**: Theorem 3.1 omits the
   non-triviality hypothesis `|Σ| ≥ 2` (`2 ≤ Nat.card A`), whereas on the empty alphabet `Empty`
   both `FreeMonoid.EqSystemSatisfiableAb` and `FreeMonoid.EqSystemSatisfiableCount` are
-  decidable (`FreeMonoid.buchi1_erratum_disproof_empty`), and for `Subsingleton A` the free monoid
+  decidable (`Papers.arxiv_2204_13946.FreeMonoids.buchi1_erratum_disproof_empty`), and for
+  `Subsingleton A` the free monoid
   is commutative and `FreeMonoid.abelianize` is injective
-  (`FreeMonoid.buchi1_subsingleton_comm_and_ab_inj`). The repaired theorems `buchi1_ab` and
+  (`Papers.arxiv_2204_13946.FreeMonoids.buchi1_subsingleton_comm_and_ab_inj`). The repaired theorems
+  `buchi1_ab` and
   `buchi1_count` assume `2 ≤ Nat.card A`.
 -/
 
-@[expose] public section
+public section
 
 open Encodable FreeMonoid
 
@@ -59,21 +64,21 @@ namespace Papers.arxiv_2204_13946.FreeMonoids
 
 section BuchiSenger
 
-/-- **Repaired Theorem `\label{Buchi1}` (abelianization constraints)**: over any finite
+/-- **Repaired Theorem 3.1 (abelianization constraints)**: over any finite
 `Primcodable` alphabet `A` with `2 ≤ Nat.card A`, satisfiability of word equations with
 abelianization constraints in `FreeMonoid A` is undecidable. -/
 theorem buchi1_ab (A : Type*) [Finite A] [Primcodable A] (hcard : 2 ≤ Nat.card A) :
     ¬ ComputablePred (EqSystemSatisfiableAb (α := A)) :=
   not_computablePred_eqSystemSatisfiableAb hcard
 
-/-- **Repaired Theorem `\label{Buchi1}` (letter-count constraints)**: over any finite
+/-- **Repaired Theorem 3.1 (letter-count constraints)**: over any finite
 `Primcodable` alphabet `A` with `2 ≤ Nat.card A`, satisfiability of word equations with
 letter-count constraints in `FreeMonoid A` is undecidable. -/
 theorem buchi1_count (A : Type*) [Finite A] [Primcodable A] (hcard : 2 ≤ Nat.card A) :
     ¬ ComputablePred (EqSystemSatisfiableCount (α := A)) :=
   not_computablePred_eqSystemSatisfiableCount hcard
 
-/-- **Erratum #1 disproof (`\label{Buchi1}`)**: without `2 ≤ Nat.card A`, `Buchi1` fails on
+/-- **Erratum #1 disproof (Theorem 3.1)**: without `2 ≤ Nat.card A`, Theorem 3.1 fails on
 `Empty` because both `EqSystemSatisfiableAb` and `EqSystemSatisfiableCount` are decidable
 (`ComputablePred`). -/
 theorem buchi1_erratum_disproof_empty :
@@ -88,7 +93,7 @@ theorem buchi1_subsingleton_comm_and_ab_inj (A : Type*) [Subsingleton A] :
     (∀ u v : FreeMonoid A, u * v = v * u) ∧ Function.Injective (abelianize (α := A)) :=
   ⟨mul_comm_of_subsingleton, abelianize_injective_of_subsingleton⟩
 
-/-- **Lemma `\label{lemma: DP_implications}`(b), Part 1**: on any finite `Primcodable` alphabet
+/-- **Lemma 3.2(b), Part 1**: on any finite `Primcodable` alphabet
 `A`, decidability of word equations with letter-count constraints is equivalent to decidability
 of word equations with abelianization constraints. -/
 theorem dp_implications_monoid_count_iff_ab (A : Type*) [Finite A] [Primcodable A] :
@@ -105,6 +110,7 @@ section LinearLengthConstraints
 abbrev LinearLengthConstraint := List (ℤ × ℕ) × ℤ
 
 /-- Satisfaction of a linear integer constraint on lengths under `σ : ℕ → FreeMonoid A`. -/
+@[expose]
 def LinearLengthConstraint.Satisfies {A : Type*} (σ : ℕ → FreeMonoid A)
     (q : LinearLengthConstraint) : Prop :=
   (q.1.map fun p ↦ p.1 * ((σ p.2).toList.length : ℤ)).sum = q.2
@@ -116,6 +122,7 @@ theorem LinearLengthConstraint.satisfies_def {A : Type*} (σ : ℕ → FreeMonoi
 
 /-- Satisfiability of a finite system of word equations over `FreeMonoid A` augmented with linear
 integer length constraints (`DP(A*, Length)`). -/
+@[expose]
 def EqSystemSatisfiableLength {A : Type*}
     (sys : List (FreeMonoid (A ⊕ ℕ) × FreeMonoid (A ⊕ ℕ)) × List LinearLengthConstraint) :
     Prop :=
@@ -123,7 +130,7 @@ def EqSystemSatisfiableLength {A : Type*}
     (∀ p ∈ sys.1, wordEval σ p.1 = wordEval σ p.2) ∧
     (∀ q ∈ sys.2, q.Satisfies σ)
 
-/-- Definitional unfolding of `FreeMonoid.EqSystemSatisfiableLength`. -/
+/-- Definitional unfolding of `Papers.arxiv_2204_13946.FreeMonoids.EqSystemSatisfiableLength`. -/
 theorem eqSystemSatisfiableLength_def {A : Type*}
     (sys : List (FreeMonoid (A ⊕ ℕ) × FreeMonoid (A ⊕ ℕ)) × List LinearLengthConstraint) :
     EqSystemSatisfiableLength sys =
@@ -306,7 +313,7 @@ private lemma letterCount_listProd_fm {A : Type*} (s : A) (l : List (FreeMonoid 
   | nil => simp
   | cons x xs ih => simp [ih]
 
-/-- **Lemma `\label{lemma: DP_implications}`(b), Part 2**: on any finite `Primcodable` alphabet
+/-- **Lemma 3.2(b), Part 2**: on any finite `Primcodable` alphabet
 `A`, decidability of `DP(A*, ab)` implies decidability of `DP(A*, Length)`. -/
 theorem computablePred_eqSystemSatisfiableLength_of_ab (A : Type*) [Finite A] [Primcodable A]
     (h : ComputablePred (EqSystemSatisfiableAb (α := A))) :

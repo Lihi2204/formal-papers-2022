@@ -22,7 +22,7 @@ import TauCeti.Analysis.SpecialFunctions.Elliptic.Period.Pair
 # Specialization of $\Phi_1^{(-)[1/2,1/2]}$ to $-i \eta(\tau)^3 / \vartheta_{11}(\tau, z_1)$
 
 This module formalizes Lemma 2.1 of `\cite{W2022e}` (invoked in Section 3, equation (3.5) of
-Minoru Wakimoto, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02280v1`) via
+Minoru Wakimoto, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02280v2`) via
 the period-lattice removable-singularity / Liouville argument.
 
 ## Main declarations
@@ -35,7 +35,7 @@ the period-lattice removable-singularity / Liouville argument.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`):
+Corresponds to `main.tex` (`arXiv:2210.02280v2`):
 - Section 3, equation (3.5), citing Lemma 2.1 of `\cite{W2022e}`.
 
 ## Formalization Notes

@@ -34,7 +34,7 @@ of a random scalar field evolving with a rapidly fluctuating Gaussian process"*
   `rescaledMomentResidual_multiscaleAnsatz3`, `rescaledMomentResidual_multiscaleAnsatz3_isBigO`
   ($O(\epsilon)$ PDE residual bound); `obliqueFlow2D`,
   `obliqueFlow2D_cellProblem_and_effectiveDiffusivity` (non-shear 2D periodic witness).
-- Section 6.1 (`MomentClosure.tex` lines 553–577, Eqs. (44)–(46), ):
+- Section 6.1 (`MomentClosure.tex` lines 553–577, Eqs. (44)–(46)):
   `nPointPeriodicVelocity`, `swapConfigSlots`, `nPointCellCorrector`,
   `nPointCellCorrector_slotZero_swap`, `solvesCellProblem_nPointCellCorrector`,
   `solvesCellProblem_nPointCellCorrector_two`. Note: display Eq. (45) (lines 564, 566) writes

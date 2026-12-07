@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, "Diophantine equations of the
-   form $Y^n=f(X)$ over function fields", arXiv:2207.03080v1, https://arxiv.org/abs/2207.03080.
+   form $Y^n=f(X)$ over function fields", arXiv:2207.03080v2, https://arxiv.org/abs/2207.03080.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity
 
 This module formalizes Section 2 (valuations and the core equation $f^q - g^q = c$) and Section 4
 (constancy of polynomial solutions to $Y^q = f(X)$ in $K[T_1, \dots, T_r]$) of Anwesh Ray,
-*Diophantine equations of the form $Y^n=f(X)$ over function fields* (`arXiv:2207.03080v1`).
+*Diophantine equations of the form $Y^n=f(X)$ over function fields* (`arXiv:2207.03080v2`).
 
 ## Main declarations
 

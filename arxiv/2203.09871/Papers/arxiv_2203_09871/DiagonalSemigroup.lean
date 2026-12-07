@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,8 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2203_09871.RegularSystem
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 
+import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint
 import TauCeti.Analysis.Semigroups.ExponentialShift
@@ -24,7 +26,7 @@ import TauCeti.Analysis.Semigroups.ExponentialShift
 Operator-theoretic building blocks on $X = \ell^2(\mathbb{N}; \mathbb{C})$ used to construct the
 1D Neumann heat semigroup, its self-adjoint Laplacian generator, and explicit rank-one stabilizing
 feedback and output-injection semigroups in Section 5 of Paunonen and Humaloja (2022)
-(`arXiv:2203.09871v1`):
+(`arXiv:2203.09871v2`):
 
 - State space `HeatState1D = lp (fun _ : ℕ ↦ ℂ) 2`, orthonormal basis `heatBasis1D`, and bounded
   diagonal multiplication operators `lpRealWeightCLM`.
@@ -46,7 +48,7 @@ feedback and output-injection semigroups in Section 5 of Paunonen and Humaloja (
 
 ## Source correspondence
 
-Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
+Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v2`):
 - Section 5 (`lines 763–800`): spectral diagonal realization of the 1D Neumann heat equation
   and rank-one feedback/output-injection stabilization on $\ell^2(\mathbb{N}; \mathbb{C})$.
 
@@ -55,7 +57,7 @@ Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,10 +70,11 @@ namespace Papers.arxiv_2203_09871
 def scalarOne : EuclideanSpace ℂ (Fin 1) :=
   WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℂ))
 
-@[simp] theorem scalarOne_apply : scalarOne 0 = 1 := rfl
+@[simp] theorem scalarOne_apply : scalarOne 0 = 1 := by unfold scalarOne; rfl
 
-/-- State space $X = \ell^2(\mathbb{N}; \mathbb{C})$, unitarily equivalent to
-$L^2(a, b; \mathbb{C})$ via the orthonormal Neumann cosine eigenbasis
+/-- Spectral coordinate state space $X = \ell^2(\mathbb{N}; \mathbb{C})$, unitarily equivalent to
+the physical Sobolev/Lebesgue state space `HeatL2Space1D a b = Lp ℂ 2 (volume.restrict (Ioo a b))`
+via `heatSpectralEquiv1D` (`FourierCosine1D.lean`) using the orthonormal Neumann cosine eigenbasis
 $\{\phi_k\}_{k \in \mathbb{N}}$. -/
 abbrev HeatState1D := lp (fun _ : ℕ ↦ ℂ) 2
 
@@ -229,7 +232,7 @@ theorem lpDiagOperator_continuousAt_zero (m : ℕ → ℝ≥0) (x : HeatState1D)
 /-- Strongly continuous diagonal multiplication semigroup $S(t) x_k = e^{-t m_k} x_k$ on
 $\ell^2(\mathbb{N}; \mathbb{C})$ for any nonnegative sequence
 $m : \mathbb{N} \to \mathbb{R}_{\ge 0}$. -/
-def lpDiagSemigroup (m : ℕ → ℝ≥0) :
+@[expose] def lpDiagSemigroup (m : ℕ → ℝ≥0) :
     TauCeti.Semigroups.StronglyContinuousSemigroup HeatState1D where
   toFun t := (lpDiagOperator m t).restrictScalars ℝ
   map_zero' := by ext x k; simp
@@ -271,7 +274,7 @@ theorem lpDiagSemigroup_hasGrowthBound_of_le (m : ℕ → ℝ≥0) {c : ℝ} (hc
 
 /-- Diagonal generator $A_{\mathrm{diag}} x_k = -m_k x_k$ on domain
 $D(A_{\mathrm{diag}}) = \{x \in \ell^2(\mathbb{N}; \mathbb{C}) \mid (m_k x_k) \in \ell^2\}$. -/
-def lpDiagGenerator (m : ℕ → ℝ≥0) : HeatState1D →ₗ.[ℂ] HeatState1D where
+@[expose] def lpDiagGenerator (m : ℕ → ℝ≥0) : HeatState1D →ₗ.[ℂ] HeatState1D where
   domain :=
     { carrier := {x : HeatState1D | Memℓp (fun k ↦ -(m k : ℂ) * x k) 2}
       zero_mem' := by
@@ -303,7 +306,8 @@ def lpDiagGenerator (m : ℕ → ℝ≥0) : HeatState1D →ₗ.[ℂ] HeatState1D
     x ∈ (lpDiagGenerator m).domain ↔ Memℓp (fun k ↦ -(m k : ℂ) * x k) 2 := Iff.rfl
 
 @[simp] theorem lpDiagGenerator_apply (m : ℕ → ℝ≥0) (x : (lpDiagGenerator m).domain) (k : ℕ) :
-    lpDiagGenerator m x k = -(m k : ℂ) * (x : HeatState1D) k := rfl
+    lpDiagGenerator m x k = -(m k : ℂ) * (x : HeatState1D) k := by
+  unfold lpDiagGenerator; rfl
 
 theorem heatBasis1D_mem_lpDiagGenerator_domain (m : ℕ → ℝ≥0) (k : ℕ) :
     heatBasis1D k ∈ (lpDiagGenerator m).domain := by
@@ -493,11 +497,11 @@ def rankOnePerturbEquiv (u v : HeatState1D) (huv : ⟪u, v⟫_ℂ = 0) :
 
 @[simp] theorem rankOnePerturbEquiv_apply (u v : HeatState1D) (huv : ⟪u, v⟫_ℂ = 0)
     (x : HeatState1D) :
-    rankOnePerturbEquiv u v huv x = x + ⟪u, x⟫_ℂ • v := rfl
+    rankOnePerturbEquiv u v huv x = x + ⟪u, x⟫_ℂ • v := by unfold rankOnePerturbEquiv; rfl
 
 @[simp] theorem rankOnePerturbEquiv_symm_apply (u v : HeatState1D) (huv : ⟪u, v⟫_ℂ = 0)
     (y : HeatState1D) :
-    (rankOnePerturbEquiv u v huv).symm y = y - ⟪u, y⟫_ℂ • v := rfl
+    (rankOnePerturbEquiv u v huv).symm y = y - ⟪u, y⟫_ℂ • v := by unfold rankOnePerturbEquiv; rfl
 
 section ConjSemigroup
 
@@ -516,7 +520,7 @@ def conjSemigroup (S : TauCeti.Semigroups.StronglyContinuousSemigroup X) (e : X 
 
 @[simp] theorem conjSemigroup_apply
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X) (e : X ≃L[ℂ] X) (t : ℝ≥0) (x : X) :
-    conjSemigroup S e t x = e (S t (e.symm x)) := rfl
+    conjSemigroup S e t x = e (S t (e.symm x)) := by unfold conjSemigroup; rfl
 
 theorem conjSemigroup_realOperator
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X) (e : X ≃L[ℂ] X) (t : ℝ) (x : X) :

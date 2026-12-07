@@ -534,6 +534,171 @@ theorem affineSpan_voronoiWall_eq_perpBisector {P : Finset (Point d)} {p p' : Po
     exact AffineMap.lineMap_mem ε⁻¹
       (subset_affineSpan ℝ _ hq_mem) (subset_affineSpan ℝ _ hz_wall)
 
+/-- Exact equivalence between strict empty-ball pairs (`IsVoronoiWallPair P p p'`) and
+full-dimensional `(d - 1)`-dimensional Voronoi walls (`affineSpan ℝ (voronoiWall P p p') =
+AffineSubspace.perpBisector p p'`, `main.tex:328`), valid in every Euclidean dimension `d : ℕ`. -/
+theorem isVoronoiWallPair_iff_affineSpan_voronoiWall {P : Finset (Point d)} {p p' : Point d} :
+    IsVoronoiWallPair P p p' ↔
+      p ∈ P ∧ p' ∈ P ∧ p ≠ p' ∧
+        affineSpan ℝ (voronoiWall P p p') = AffineSubspace.perpBisector p p' := by
+  refine ⟨fun hw ↦ ?_, ?_⟩
+  · have h := isVoronoiWallPair_iff.mp hw
+    exact ⟨h.1, h.2.1, h.2.2.1, affineSpan_voronoiWall_eq_perpBisector hw⟩
+  · rintro ⟨hpP, hp'P, hne, hspan⟩
+    classical
+    let T : Finset (Point d) := P.filter fun x ↦ x ≠ p ∧ x ≠ p'
+    have hwall_ne : (voronoiWall P p p').Nonempty := by
+      by_contra hempty
+      rw [Set.not_nonempty_iff_eq_empty] at hempty
+      have hm : midpoint ℝ p p' ∈ AffineSubspace.perpBisector p p' :=
+        AffineSubspace.midpoint_mem_perpBisector p p'
+      rw [← hspan, hempty] at hm
+      have hm' : midpoint ℝ p p' ∈ ((⊥ : AffineSubspace ℝ (Point d)) : Set (Point d)) := by
+        simpa using SetLike.mem_coe.mpr hm
+      simp at hm'
+    -- Each `x ∈ T` admits a witness `q_x ∈ voronoiWall P p p'` strictly farther from `x` than `p`.
+    have hex_x : ∀ x ∈ T, ∃ q ∈ voronoiWall P p p', dist q p < dist q x := by
+      intro x hxT
+      have ⟨hxP, hxp, hxp'⟩ := Finset.mem_filter.mp hxT
+      by_contra hno
+      push Not at hno
+      have hsub : AffineSubspace.perpBisector p p' ≤ AffineSubspace.perpBisector p x := by
+        rw [← hspan, affineSpan_le]
+        intro q hq
+        rw [SetLike.mem_coe, AffineSubspace.mem_perpBisector_iff_dist_eq]
+        have hqle := ((mem_voronoiWall_iff hpP hp'P).mp hq).2 x hxP
+        exact le_antisymm hqle (hno q hq)
+      have hm : midpoint ℝ p p' ∈ AffineSubspace.perpBisector p x :=
+        hsub (AffineSubspace.midpoint_mem_perpBisector p p')
+      have hmdist : dist (midpoint ℝ p p') p = dist (midpoint ℝ p p') x :=
+        AffineSubspace.mem_perpBisector_iff_dist_eq.mp hm
+      let u : Point d := p' - p
+      have hu0 : u ≠ 0 := sub_ne_zero.mpr hne.symm
+      have hunorm : 0 < ‖u‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hu0)
+      let t : ℝ := ⟪x - p, u⟫ / ‖u‖ ^ 2
+      let v : Point d := (x - p) - t • u
+      have hv_orth : ⟪u, v⟫ = 0 := by
+        rw [show v = (x - p) - t • u from rfl, inner_sub_right, inner_smul_right,
+          real_inner_self_eq_norm_sq, real_inner_comm (x - p) u]
+        simp only [t]
+        field_simp [ne_of_gt hunorm]
+        ring
+      have hmv_mem : midpoint ℝ p p' + v ∈ AffineSubspace.perpBisector p p' := by
+        rw [AffineSubspace.mem_perpBisector_iff_dist_eq, dist_eq_dist_iff_sq]
+        have h1 := dist_sq_sub_dist_sq_eq (midpoint ℝ p p' + v) p p'
+        have h0 := dist_sq_sub_dist_sq_eq (midpoint ℝ p p') p p'
+        have hm_eq : dist (midpoint ℝ p p') p ^ 2 = dist (midpoint ℝ p p') p' ^ 2 := by
+          rw [dist_midpoint_left, dist_midpoint_right]
+        have hin : ⟪p - p', v⟫ = 0 := by
+          rw [show p - p' = -u by simp [u], inner_neg_left, hv_orth, neg_zero]
+        have hlin : ⟪p - p', midpoint ℝ p p' + v⟫ = ⟪p - p', midpoint ℝ p p'⟫ := by
+          rw [inner_add_right, hin, add_zero]
+        linarith
+      have hmv_px : dist (midpoint ℝ p p' + v) p = dist (midpoint ℝ p p' + v) x :=
+        AffineSubspace.mem_perpBisector_iff_dist_eq.mp (hsub hmv_mem)
+      have hxv : ⟪x - p, v⟫ = 0 := by
+        have h1 := dist_sq_sub_dist_sq_eq (midpoint ℝ p p' + v) x p
+        have h0 := dist_sq_sub_dist_sq_eq (midpoint ℝ p p') x p
+        have hsq1 : dist (midpoint ℝ p p' + v) x ^ 2 = dist (midpoint ℝ p p' + v) p ^ 2 := by
+          rw [hmv_px]
+        have hsq0 : dist (midpoint ℝ p p') x ^ 2 = dist (midpoint ℝ p p') p ^ 2 := by rw [hmdist]
+        rw [inner_add_right] at h1
+        linarith
+      have hv0 : v = 0 := by
+        have hvsq : ‖v‖ ^ 2 = 0 := by
+          rw [← real_inner_self_eq_norm_sq]
+          calc
+            ⟪v, v⟫ = ⟪(x - p) - t • u, v⟫ := rfl
+            _ = ⟪x - p, v⟫ - t * ⟪u, v⟫ := by rw [inner_sub_left, real_inner_smul_left]
+            _ = 0 := by rw [hxv, hv_orth, mul_zero, sub_zero]
+        exact norm_eq_zero.mp (sq_eq_zero_iff.mp hvsq)
+      have hx_line : x - p = t • u := sub_eq_zero.mp hv0
+      have hmp_eq : midpoint ℝ p p' = (1 / 2 : ℝ) • (p + p') := by
+        ext i; simp [midpoint_eq_smul_add]
+      have hx_m : x - midpoint ℝ p p' = (t - 1 / 2) • u := by
+        rw [hmp_eq]
+        calc
+          x - (1 / 2 : ℝ) • (p + p') = (x - p) - (1 / 2 : ℝ) • (p' - p) := by
+            ext i; simp; ring
+          _ = t • u - (1 / 2 : ℝ) • u := by rw [hx_line]
+          _ = (t - 1 / 2) • u := by rw [sub_smul]
+      have hp_m : p - midpoint ℝ p p' = (-1 / 2 : ℝ) • u := by
+        rw [hmp_eq]
+        ext i; simp [u]; ring
+      have hnorm_eq : ‖x - midpoint ℝ p p'‖ = ‖p - midpoint ℝ p p'‖ := by
+        simpa only [dist_eq_norm, norm_sub_rev] using hmdist.symm
+      rw [hx_m, hp_m, norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs] at hnorm_eq
+      have habs : |t - 1 / 2| = |-1 / 2| := mul_right_cancel₀ (norm_ne_zero_iff.mpr hu0) hnorm_eq
+      rw [show |-1 / 2| = (1 / 2 : ℝ) by norm_num] at habs
+      rcases abs_eq (by norm_num : (0 : ℝ) ≤ 1 / 2) |>.mp habs with ht1 | ht0
+      · have ht : t = 1 := by linarith
+        apply hxp'
+        calc
+          x = p + (x - p) := by abel
+          _ = p + (1 : ℝ) • (p' - p) := by rw [hx_line, ht]
+          _ = p' := by rw [one_smul]; abel
+      · have ht : t = 0 := by linarith
+        apply hxp
+        calc
+          x = p + (x - p) := by abel
+          _ = p + (0 : ℝ) • (p' - p) := by rw [hx_line, ht]
+          _ = p := by rw [zero_smul, add_zero]
+    refine isVoronoiWallPair_iff.mpr ⟨hpP, hp'P, hne, ?_⟩
+    by_cases hT : T.Nonempty
+    · let qf : Point d → Point d := fun x ↦ if hx : x ∈ T then (hex_x x hx).choose else 0
+      have hqf_wall : ∀ x ∈ T, qf x ∈ voronoiWall P p p' := fun x hx ↦ by
+        simp only [qf]
+        split_ifs
+        exact (hex_x x hx).choose_spec.1
+      have hqf_lt : ∀ x ∈ T, dist (qf x) p < dist (qf x) x := fun x hx ↦ by
+        simp only [qf]
+        split_ifs
+        exact (hex_x x hx).choose_spec.2
+      let w : ℝ := (T.card : ℝ)⁻¹
+      have hTpos : (0 : ℝ) < T.card := Nat.cast_pos.mpr (Finset.card_pos.mpr hT)
+      have hw0 : 0 < w := inv_pos.mpr hTpos
+      have hsumw : ∑ _x ∈ T, w = 1 := by
+        rw [Finset.sum_const, nsmul_eq_mul, mul_inv_cancel₀ (ne_of_gt hTpos)]
+      let q : Point d := ∑ x ∈ T, w • qf x
+      have hdiff_eq : ∀ z : Point d, dist q z ^ 2 - dist q p ^ 2 =
+          ∑ x ∈ T, w * (dist (qf x) z ^ 2 - dist (qf x) p ^ 2) := fun z ↦ by
+        rw [dist_sq_sub_dist_sq_eq]
+        have hinner : ⟪z - p, q⟫ = ∑ x ∈ T, w * ⟪z - p, qf x⟫ := by
+          simp only [q, inner_sum, inner_smul_right]
+        have hconst : ‖z‖ ^ 2 - ‖p‖ ^ 2 = ∑ _x ∈ T, w * (‖z‖ ^ 2 - ‖p‖ ^ 2) := by
+          rw [← Finset.sum_mul, hsumw, one_mul]
+        rw [hinner, hconst, Finset.mul_sum, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun x _ ↦ ?_
+        rw [dist_sq_sub_dist_sq_eq]
+        ring
+      have hqdist : dist q p = dist q p' := by
+        rw [dist_eq_dist_iff_sq]
+        have h0 := hdiff_eq p'
+        have hzero : ∑ x ∈ T, w * (dist (qf x) p' ^ 2 - dist (qf x) p ^ 2) = 0 := by
+          refine Finset.sum_eq_zero fun x hx ↦ ?_
+          have hmem := ((mem_voronoiWall_iff hpP hp'P).mp (hqf_wall x hx)).1
+          rw [hmem, sub_self, mul_zero]
+        linarith
+      refine ⟨q, hqdist, fun z hzP hzp hzp' ↦ ?_⟩
+      have hzT : z ∈ T := Finset.mem_filter.mpr ⟨hzP, hzp, hzp'⟩
+      rw [dist_lt_dist_iff_sq]
+      have h0 := hdiff_eq z
+      have hnonneg : ∀ x ∈ T, 0 ≤ w * (dist (qf x) z ^ 2 - dist (qf x) p ^ 2) := fun x hx ↦ by
+        have hle := ((mem_voronoiWall_iff hpP hp'P).mp (hqf_wall x hx)).2 z hzP
+        have hsq : dist (qf x) p ^ 2 ≤ dist (qf x) z ^ 2 := (dist_le_dist_iff_sq _ _ _).mp hle
+        exact mul_nonneg hw0.le (by linarith)
+      have hzpos : 0 < w * (dist (qf z) z ^ 2 - dist (qf z) p ^ 2) := by
+        have hsq : dist (qf z) p ^ 2 < dist (qf z) z ^ 2 :=
+          (dist_lt_dist_iff_sq _ _ _).mp (hqf_lt z hzT)
+        exact mul_pos hw0 (by linarith)
+      have hsum_pos : 0 < ∑ x ∈ T, w * (dist (qf x) z ^ 2 - dist (qf x) p ^ 2) :=
+        Finset.sum_pos' hnonneg ⟨z, hzT, hzpos⟩
+      linarith
+    · obtain ⟨q, hq⟩ := hwall_ne
+      have hqdist := ((mem_voronoiWall_iff hpP hp'P).mp hq).1
+      refine ⟨q, hqdist, fun z hzP hzp hzp' ↦ ?_⟩
+      exact absurd ⟨z, Finset.mem_filter.mpr ⟨hzP, hzp, hzp'⟩⟩ hT
+
 /-- Under general position (every subset of `P` with at most `d + 1` points is affinely
 independent, and no `d + 2` points of `P` are cospherical), weak and strict border points
 coincide. -/

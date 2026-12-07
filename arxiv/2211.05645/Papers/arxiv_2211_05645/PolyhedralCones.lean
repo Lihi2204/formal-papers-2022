@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ This module formalizes the open polyhedral cones $P_x$, global-minimizer contain
 (`\label{prop:Px_global}`), Zariski-open density of generic BQP objectives, pairwise cone
 intersections (`\label{prop:nontrivial_Px_intersect}`), and the complete classification of the
 cone-overlap conjecture from Section 4.2 of Julia Lindberg and Jose Israel Rodriguez,
-"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v1`), under standard
+"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v2`), under standard
 Lean axioms:
 
 1. **Polyhedral cones $P_x$, global minimizers, and Zariski-open genericness**:
@@ -79,7 +79,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - Polyhedral cone definition and `\label{prop:Px_global}` (Section 4.2, lines 747–776):
   `bqpLinearForm`, `bqpCone`, `spectrahedralShadow_subset_bqpCone`, `flipCoord`,
   `qcqpObj_flipCoord_sub`, `mem_bqpCone_of_isUniqueGlobalMin`.
@@ -96,7 +96,7 @@ Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
 
 ## Formalization notes
 
-- In `arXiv:2211.05645v1`, Section 4.2 (`\label{prop:nontrivial_Px_intersect}`, line 915 of
+- In `arXiv:2211.05645v2`, Section 4.2 (`\label{prop:nontrivial_Px_intersect}`, line 915 of
   `revision1-arxiv.tex`), the statement writes: "For fixed $x, x' \in \{-1, +1\}^n$,
   $P_x \cap P_{x'} \neq \emptyset$ if and only if $x'$ differs from $x$ in more than one place,"
   leaving the distinctness assumption $x \neq x'$ implicit: when $x = x'$, the intersection

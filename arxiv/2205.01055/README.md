@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2205.01055`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title**: *Instabilities Appearing in Cosmological Effective Field theories: When and How?*  
 **Authors**: Jean-Pierre Eckmann, Farbod Hassani, and Hatem Zaag  
 **Source**: `main.tex` (`arXiv:2205.01055v2`)  

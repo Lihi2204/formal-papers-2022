@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Dirichlet.Moments
 This module formalizes the intermediate Dirichlet entropy, expectation, cross-logarithmic moment,
 and hybrid Janossy joint entropy identities in Section 4 (, Equations (10)–(14)
 and Lemma 4.1 ) of Jae Oh Woo,
-*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v1`).
+*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v3`).
 
 ## Main definitions
 
@@ -49,7 +49,7 @@ and Lemma 4.1 ) of Jae Oh Woo,
 
 ## Source correspondence
 
-* Section 4, Equations (10)–(14), and Lemma 4.1 of `main.tex` (`arXiv:2201.09815v1`).
+* Section 4, Equations (10)–(14), and Lemma 4.1 of `main.tex` (`arXiv:2201.09815v3`).
 
 ## Formalization Notes
 

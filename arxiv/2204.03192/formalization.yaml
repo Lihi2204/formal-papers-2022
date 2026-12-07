@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2204.03192"
     source_category: "arxiv"
     arxiv: "2204.03192"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-04-06"
     updated_date: "2022-07-13"
     doi: "10.1007/JHEP06(2022)153"

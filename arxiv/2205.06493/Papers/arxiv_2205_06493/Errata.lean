@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clemens Arndt, "Regularization Theory of
-   the Analytic Deep Prior Approach", arXiv:2205.06493 (v1), https://arxiv.org/abs/2205.06493,
+   the Analytic Deep Prior Approach", arXiv:2205.06493 (v2), https://arxiv.org/abs/2205.06493,
    DOI: https://doi.org/10.1088/1361-6420/ac9011. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_2205_06493.PropertiesADPBeta
 
 This module supplies compiling genuine-carrier counterexamples demonstrating the necessity of the
 additional standing hypotheses documented in `README.md#formalization-notes` for
-`main_v2.tex` (`arXiv:2205.06493v1`):
+`main_v2.tex` (`arXiv:2205.06493v2`):
 
 1. **Positivity `0 < α` in Theorem 2.3 (lines 169–175)**:
    `Papers.arxiv_2205_06493.not_unique_or_tendsto_innerMinimizer_alpha_zero` shows that at

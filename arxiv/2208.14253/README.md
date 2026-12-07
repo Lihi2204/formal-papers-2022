@@ -1,5 +1,7 @@
 # Split Square and Split Carpet as Examples of Non-Metrizable IFS Attractors (`arXiv:2208.14253`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - In Lemma `lem:continuity`, the paper states "increasing, continuous maps $g_1, g_2 : [0, 1] \to [0, 1]$" and inverts them in the proof ($a' = g_1^{-1}(a)$); here "increasing" denotes strictly increasing (`StrictMono`), as confirmed by the constant monotone continuous counterexample `TrimmedSplitInterval.exists_monotone_continuous_not_continuous_coord`.
@@ -14,7 +16,7 @@ None. No mathematical formalization notes requiring hypothesis strengthening or 
 - **Title**: *Split square and split carpet as examples of non-metrizable IFS attractors*
 - **Author(s)**: Krzysztof Leśniak, Magdalena Nowak
 - **Copyright**: Copyright © 2022 Krzysztof Leśniak, Magdalena Nowak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.14253 (`arXiv:2208.14253`); DOI: https://doi.org/10.4064/bc125-6; Banach Center Publ. 125 (2023) 71-80 (Rank #156)
+- **Source**: https://arxiv.org/abs/2208.14253 (`arXiv:2208.14253v2`); DOI: https://doi.org/10.4064/bc125-6; Banach Center Publ. 125 (2023) 71-80 (Rank #156)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

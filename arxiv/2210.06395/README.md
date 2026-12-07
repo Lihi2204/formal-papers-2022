@@ -1,5 +1,7 @@
 # Spectral Actions for $q$-Particles and Their Asymptotics (`arXiv:2210.06395`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Fabio Ciolli and Francesco Fidaleo, *"Spectral actions for $q$-particles and their asymptotics"*, J. Phys. A: Math. Theor. 55 (2022) 424001 (19pp), [`arXiv:2210.06395`](https://arxiv.org/abs/2210.06395), from the compiled LaTeX source `asyquJTPArev.tex` (and figure `fig.png`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Fabio Ciolli and Francesco Fidaleo, *"Spectr
 - **Title**: *Spectral actions for q-particles and their asymptotics*
 - **Author(s)**: Fabio Ciolli, Francesco Fidaleo
 - **Copyright**: Copyright © 2022 Fabio Ciolli, Francesco Fidaleo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.06395 (`arXiv:2210.06395`); DOI: https://doi.org/10.1088/1751-8121/ac93ce; J. Phys. A: Math. Theor. 55 (2022) 424001 (19pp) (Rank #164)
+- **Source**: https://arxiv.org/abs/2210.06395 (`arXiv:2210.06395v1`); DOI: https://doi.org/10.1088/1751-8121/ac93ce; J. Phys. A: Math. Theor. 55 (2022) 424001 (19pp) (Rank #164)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

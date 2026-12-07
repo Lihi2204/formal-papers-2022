@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bijan Bagchi, Rahul Ghosh, Christiane
    Quesne, "So (2, 1) algebra, local Fermi velocity, and position-dependent mass Dirac
-   equation", arXiv:2205.02017 (v1), https://arxiv.org/abs/2205.02017, DOI:
+   equation", arXiv:2205.02017 (v2), https://arxiv.org/abs/2205.02017, DOI:
    https://doi.org/10.1088/1751-8121/ac8588. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -46,7 +46,7 @@ checks under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main-bis.tex:334-431` (`arXiv:2205.02017v1`) and
+Corresponds to `main-bis.tex:334-431` (`arXiv:2205.02017v2`) and
 Figure 2 (`second-0.1.png`, `second-10.png`):
 * Exterior-domain LFV/PDM definitions, PCT sign source discrepancy and sharp repair, coupled ODE,
   and $\mathrm{so}(2, 1)$ potentials `V_s`: `main-bis.tex:334-360` (source discrepancy #3).
@@ -878,6 +878,34 @@ theorem modelCChi1Repaired_norm_tendsto_atTop {b : ℝ} (hb1 : -1 < b) (hb0 : b 
     _ = (c1 * x) * ((2 : ℝ) ^ b * x ^ b) := by ring
     _ ≤ |b * √(x ^ 2 - 1) + x / 2| * Real.exp (b * Real.arcosh x) :=
         mul_le_mul hlin hexp_ge (by positivity) (by positivity)
+
+/-- Decay of `modelCChi1Repaired (-1 / 2) x` to `0` as `x → +∞` at the isolated cancellation
+point `b = -1 / 2`, where `(-1 / 2) * √(x^2 - 1) + x / 2 = (1 / 2) * exp(-arcosh x)`. -/
+theorem modelCChi1Repaired_neg_half_tendsto_zero :
+    Filter.Tendsto (modelCChi1Repaired (-1 / 2)) Filter.atTop (nhds 0) := by
+  have hf_eq : (fun x : ℝ ↦
+      (-(1 / 2 : ℝ) * √(x ^ 2 - 1) + x / 2) * Real.exp (-(1 / 2 : ℝ) * Real.arcosh x)) =ᶠ[
+      Filter.atTop] fun x : ℝ ↦ (1 / 2 : ℝ) * Real.exp (-(3 / 2 : ℝ) * Real.arcosh x) := by
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    have hexp : Real.exp (-Real.arcosh x) = x - √(x ^ 2 - 1) := Real.exp_neg_arcosh hx
+    calc (-(1 / 2 : ℝ) * √(x ^ 2 - 1) + x / 2) * Real.exp (-(1 / 2 : ℝ) * Real.arcosh x)
+        = (1 / 2 : ℝ) * (x - √(x ^ 2 - 1)) * Real.exp (-(1 / 2 : ℝ) * Real.arcosh x) := by ring
+      _ = (1 / 2 : ℝ) * (Real.exp (-Real.arcosh x) *
+            Real.exp (-(1 / 2 : ℝ) * Real.arcosh x)) := by rw [hexp]; ring
+      _ = (1 / 2 : ℝ) * Real.exp (-(3 / 2 : ℝ) * Real.arcosh x) := by
+          rw [← Real.exp_add]; congr 2; ring
+  have hlim : Filter.Tendsto
+      (fun x : ℝ ↦ (1 / 2 : ℝ) * Real.exp (-(3 / 2 : ℝ) * Real.arcosh x))
+      Filter.atTop (nhds 0) := by
+    simpa only [mul_zero, Function.comp_def] using tendsto_const_nhds.mul
+      (Real.tendsto_exp_atBot.comp
+        (Real.tendsto_arcosh_atTop.const_mul_atTop_of_neg (by norm_num : -(3 / 2 : ℝ) < 0)))
+  have hf_lim : Filter.Tendsto
+      (fun x : ℝ ↦
+        (-(1 / 2 : ℝ) * √(x ^ 2 - 1) + x / 2) * Real.exp (-(1 / 2 : ℝ) * Real.arcosh x))
+      Filter.atTop (nhds 0) := hlim.congr' hf_eq.symm
+  simpa only [modelCChi1Repaired_def, Function.comp_def, Complex.ofReal_zero, neg_div] using
+    (Complex.continuous_ofReal.tendsto 0).comp hf_lim
 
 /-! ### Qualitative branch profiles and mass-function symmetry/asymptotic checks -/
 

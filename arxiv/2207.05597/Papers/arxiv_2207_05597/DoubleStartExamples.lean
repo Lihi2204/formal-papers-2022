@@ -38,18 +38,18 @@ for `(TRS)`:
 
 ## Source correspondence
 
-- `TRS_Solving_0711.tex` (`arXiv:2207.05597`):
-  - `\label{ex:1}`: `example1H`, `example1c`, `example1Saddle`, `example1_isEasyCase`,
+- `TRS_Solving_0711.tex` (`arXiv:2207.05597v1`):
+  - Example 2.1 (lines 249–257): `example1H`, `example1c`, `example1Saddle`, `example1_isEasyCase`,
     `example1_saddle_isTrsSaddle`, `example1_exists_globalMin_lt_saddle`.
-  - `\label{ex:2}`: `example2H`, `example2c`, `example2Obj`, `example2Bar`, `example2Tilde0`,
-    `example2_tau_zero_globalMins`, `example2_small_tau_gap_tendsto_zero`.
+  - Example 2.2 (lines 280–295): `example2H`, `example2c`, `example2Obj`, `example2Bar`,
+    `example2Tilde0`, `example2_tau_zero_globalMins`, `example2_small_tau_gap_tendsto_zero`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped Topology
@@ -61,13 +61,13 @@ namespace Papers.arxiv_2207_05597
 section Example1
 
 /-- Hessian `H = diag(-13, 13)` of Example 2.1. -/
-def example1H : Matrix (Fin 2) (Fin 2) ℝ := !![-13, 0; 0, 13]
+@[expose] def example1H : Matrix (Fin 2) (Fin 2) ℝ := !![-13, 0; 0, 13]
 
 /-- Linear term `c = (-250/169, 3456/169)ᵀ` of Example 2.1. -/
-noncomputable def example1c : Fin 2 → ℝ := ![-250 / 169, 3456 / 169]
+@[expose] noncomputable def example1c : Fin 2 → ℝ := ![-250 / 169, 3456 / 169]
 
 /-- The saddle point `x_B* = (-5/13, -12/13)` of Example 2.1. -/
-noncomputable def example1Saddle : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def example1Saddle : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-5 / 13, -12 / 13]
 
 lemma example1H_isHermitian : example1H.IsHermitian := by
@@ -275,22 +275,23 @@ end Example1
 section Example2
 
 /-- Hessian `H_τ = diag(13, -13 + 2τ)` of Example 2.2. -/
-def example2H (τ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![13, 0; 0, -13 + 2 * τ]
+@[expose] def example2H (τ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![13, 0; 0, -13 + 2 * τ]
 
 /-- Linear term `c_τ = (4, -2τ √165 / 13)ᵀ` of Example 2.2. -/
-noncomputable def example2c (τ : ℝ) : Fin 2 → ℝ := ![4, -2 * τ * (Real.sqrt 165 / 13)]
+@[expose] noncomputable def example2c (τ : ℝ) : Fin 2 → ℝ :=
+  ![4, -2 * τ * (Real.sqrt 165 / 13)]
 
 /-- Objective `q_τ(x)` of Example 2.2. -/
-noncomputable def example2Obj (τ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def example2Obj (τ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (13 / 2) * (x.ofLp 0) ^ 2 - (13 / 2) * (x.ofLp 1) ^ 2 + 4 * (x.ofLp 0) +
     τ * (x.ofLp 1 - Real.sqrt 165 / 13) ^ 2
 
 /-- Global minimizer `x̄ = (-2/13, √165/13)` of `(TRS)_τ` for all `τ ≥ 0`. -/
-noncomputable def example2Bar : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def example2Bar : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-2 / 13, Real.sqrt 165 / 13]
 
 /-- Second global minimizer `x̃ = (-2/13, -√165/13)` of `(TRS)_0`. -/
-noncomputable def example2Tilde0 : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def example2Tilde0 : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-2 / 13, -Real.sqrt 165 / 13]
 
 lemma example2Obj_eq_trsObj_add (τ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -693,6 +694,7 @@ theorem example2_small_tau_gap_tendsto_zero :
     ∃ xTilde : ℝ → EuclideanSpace ℝ (Fin 2),
       (∀ τ ∈ Ioo (0 : ℝ) 1,
         IsTrsGlobalMin (example2H τ) (example2c τ) example2Bar ∧
+        xTilde τ ∈ unitBall (Fin 2) ∧
         IsLocalMinOn (example2Obj τ) (unitBall (Fin 2)) (xTilde τ) ∧
         ¬ IsTrsGlobalMin (example2H τ) (example2c τ) (xTilde τ)) ∧
       Tendsto xTilde (𝓝[>] 0) (𝓝 example2Tilde0) ∧
@@ -704,8 +706,9 @@ theorem example2_small_tau_gap_tendsto_zero :
   intro τ hτ
   obtain ⟨hδ_mem, _⟩ := hδ_spec τ hτ
   have hδ_pos : 0 < δ τ := by linarith [hδ_mem.1, hτ.1]
-  obtain ⟨_, hKKT⟩ := example2_xTilde_kkt hδ_spec hτ
-  refine ⟨?_, example2_xTilde_isLocalMinOn hδ_spec hτ, ?_⟩
+  obtain ⟨hx_norm, hKKT⟩ := example2_xTilde_kkt hδ_spec hτ
+  refine ⟨?_, (mem_unitBall_iff (Fin 2) _).mpr hx_norm.le,
+    example2_xTilde_isLocalMinOn hδ_spec hτ, ?_⟩
   · refine ⟨by simp [example2Bar_norm], fun y hy ↦ ?_⟩
     have h0 := example2_tau_zero_globalMins.1.2 y hy
     have hbar_val : example2Obj τ example2Bar = example2Obj 0 example2Bar := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ public import Papers.arxiv_2205_03428.Table3Models
 
 Formalizes compiling counterexamples on genuine `𝔰𝔲(3)` / `𝔰𝔲(4)` / `𝔰𝔲(5)` unitary
 representations and sharp repaired theorems for every substantive mathematical discrepancy in
-`integers.tex` (`arXiv:2205.03428v1`):
+`integers.tex` (`arXiv:2205.03428v3`):
 
 1. **Section 3.2.1 (lines 258–285)**:
    `erratum1_sec321_ruling_counterexample` exhibits a genuine chiral `SU(5)` `(5̄, 10, 1)`
@@ -50,7 +50,7 @@ representations and sharp repaired theorems for every substantive mathematical d
 
 ## Source correspondence
 
-- `integers.tex` (`arXiv:2205.03428v1`), lines 258–285, 333, 350,
+- `integers.tex` (`arXiv:2205.03428v3`), lines 258–285, 333, 350,
   366, 474, 596–609, 712–723, 744, and 758.
 - Full prose documentation: `Papers/arxiv_2205_03428/README.md` (`## Formalization Notes`).
 -/

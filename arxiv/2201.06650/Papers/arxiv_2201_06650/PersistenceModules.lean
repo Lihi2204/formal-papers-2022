@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,21 +25,21 @@ import Mathlib.Data.Fintype.Card
 # Constructible Functors, the Category of Persistence Modules, and Principal Upsets
 
 This module formalizes the first part of Section 4 of Gülen and McCleary, *Galois Connections in
-Persistent Homology* (`arXiv:2201.06650`), under standard Lean axioms:
+Persistent Homology* (`arXiv:2201.06650v4`), under standard Lean axioms:
 
 - **Constructible functors and Remark 4.2**: $S$-constructible and constructible functors
-  $M : P \to \mathsf{Vec}_K$ (`IsSConstructibleFunctor`, `IsConstructibleFunctor`,
-  ), proof that $\mathbb{R}$ admits no Galois connection from any finite
-  poset and hence no constructible functors (`not_isConstructibleFunctor_real`,
-  ), and existence of constructible functors on $[0,\infty]$ (`ℝ≥0∞`),
-  $[0,\infty)$ (`ℝ≥0`), $[-\infty,\infty]$ (`EReal`), and $[-\infty,\infty)$ (`WithBot ℝ`).
+  $M : P \to \mathsf{Vec}_K$ (`IsSConstructibleFunctor`, `IsConstructibleFunctor`), proof that
+  $\mathbb{R}$ admits no Galois connection from any finite poset and hence no constructible
+  functors (`not_isConstructibleFunctor_real`), and existence of constructible functors on
+  $[0,\infty]$ (`ℝ≥0∞`), $[0,\infty)$ (`ℝ≥0`), $[-\infty,\infty]$ (`EReal`), and $[-\infty,\infty)$
+  (`WithBot ℝ`).
 - **Category of persistence modules $\mathsf{PMod}$**: bundled `PersistenceModule K` with morphisms
   given by Galois connections $(f, g) : P \leftrightarrows Q$ satisfying $M \circ g \cong N$ and its
   `Category` instance.
 - **Principal upset and coordinate free modules**: $\mathbb{K}^{\uparrow a}$ (`upsetFunctor`,
   `main.tex:535–545`), finite direct sums `freeModelFunctor` and iterated categorical biproducts
   `freeBiprodFunctor`, natural isomorphism `freeModelIsoFreeBiprod`, and the Y-poset persistence
-  module (`exampleYModule`, ).
+  module (`exampleYModule`).
 
 ## Main declarations
 
@@ -48,6 +48,7 @@ Persistent Homology* (`arXiv:2201.06650`), under standard Lean axioms:
 - `Papers.arxiv_2201_06650.isConstructibleFunctor_of_finite`
 - `Papers.arxiv_2201_06650.not_exists_galoisConnection_finite_real`
 - `Papers.arxiv_2201_06650.not_isConstructibleFunctor_real`
+- `Papers.arxiv_2201_06650.not_exists_galoisInsertion_finite_extended_reals`
 - `Papers.arxiv_2201_06650.PersistenceModule`
 - `Papers.arxiv_2201_06650.freeModelFunctor`
 - `Papers.arxiv_2201_06650.upsetFunctor`
@@ -57,9 +58,8 @@ Persistent Homology* (`arXiv:2201.06650`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.06650`):
-  - Section 4 (`main.tex:514–564`, , ,
-    , ): `IsSConstructibleFunctor`,
+- `main.tex` (`arXiv:2201.06650v4`):
+  - Section 4 (`main.tex:514–564`): `IsSConstructibleFunctor`,
     `IsConstructibleFunctor`, `isConstructibleFunctor_of_finite`,
     `not_exists_galoisConnection_finite_real`, `not_isConstructibleFunctor_real`,
     `exists_isConstructibleFunctor_orderBot`, `exists_constructibleFunctors_extended_reals`,
@@ -68,9 +68,11 @@ Persistent Homology* (`arXiv:2201.06650`), under standard Lean axioms:
 ## Formalization Notes
 
 - Definitions 4.1 (`main.tex:515`) and 4.3 (`main.tex:527`) write "Galois insertion" where Remark
-  4.2 (`main.tex:520`), Proposition 6.4 (`main.tex:941`), and Definition 6.1 (`main.tex:853`)
-  require Galois connections (since no finite poset maps surjectively onto $[0,\infty]$; see
-  `not_exists_galoisInsertion_finite_ennreal` in `RotaGalois.lean`).
+  4.2 (`main.tex:520`), Proposition 6.4 (`main.tex:941`), Definition 6.1 (`main.tex:853`), and
+  Proposition 7.2 (`main.tex:1251`) require Galois connections (since no finite poset maps
+  surjectively onto any of `[0, ∞]`, `[0, ∞)`, `[-∞, ∞]`, `[-∞, ∞)`; see
+  `not_exists_galoisInsertion_finite_ennreal` in `RotaGalois.lean` and
+  `not_exists_galoisInsertion_finite_extended_reals`).
 -/
 
 public section
@@ -220,6 +222,30 @@ theorem exists_constructibleFunctors_extended_reals (K : Type u) [Field K] :
   obtain ⟨M₃, h₃, _⟩ := exists_isConstructibleFunctor_orderBot K EReal
   obtain ⟨M₄, h₄, _⟩ := exists_isConstructibleFunctor_orderBot K (WithBot ℝ)
   exact ⟨⟨M₁, h₁⟩, ⟨M₂, h₂⟩, ⟨M₃, h₃⟩, ⟨M₄, h₄⟩⟩
+
+/-- Remark 4.2 (`main.tex:520`): none of the four extended-real posets `[0, ∞]` (`ℝ≥0∞`),
+`[0, ∞)` (`ℝ≥0`), `[-∞, ∞]` (`EReal`), or `[-∞, ∞)` (`WithBot ℝ`) admits a Galois insertion
+from any finite preordered set $S$. -/
+theorem not_exists_galoisInsertion_finite_extended_reals (S : Type*) [Preorder S] [Finite S] :
+    (¬ ∃ (α : S → ℝ≥0∞) (β : ℝ≥0∞ → S), Nonempty (GaloisInsertion α β)) ∧
+    (¬ ∃ (α : S → ℝ≥0) (β : ℝ≥0 → S), Nonempty (GaloisInsertion α β)) ∧
+    (¬ ∃ (α : S → EReal) (β : EReal → S), Nonempty (GaloisInsertion α β)) ∧
+    (¬ ∃ (α : S → WithBot ℝ) (β : WithBot ℝ → S), Nonempty (GaloisInsertion α β)) := by
+  refine ⟨not_exists_galoisInsertion_finite_ennreal S, ?_, ?_, ?_⟩
+  · rintro ⟨α, β, ⟨gi⟩⟩
+    have hfin : Finite ℝ≥0 := Finite.of_surjective α gi.l_surjective
+    have hinf : Infinite ℝ≥0 := Infinite.of_injective (Nat.cast : ℕ → ℝ≥0) Nat.cast_injective
+    exact hinf.not_finite hfin
+  · rintro ⟨α, β, ⟨gi⟩⟩
+    have hfin : Finite EReal := Finite.of_surjective α gi.l_surjective
+    have hinf : Infinite EReal := Infinite.of_injective (Nat.cast : ℕ → EReal) Nat.cast_injective
+    exact hinf.not_finite hfin
+  · rintro ⟨α, β, ⟨gi⟩⟩
+    have hfin : Finite (WithBot ℝ) := Finite.of_surjective α gi.l_surjective
+    have hinf : Infinite (WithBot ℝ) :=
+      Infinite.of_injective (fun n : ℕ ↦ ((n : ℝ) : WithBot ℝ))
+        (WithBot.coe_injective.comp Nat.cast_injective)
+    exact hinf.not_finite hfin
 
 /-! ### 2. The Category $\mathsf{PMod}$ of Persistence Modules -/
 
@@ -915,7 +941,7 @@ private def exampleYMapAux (K : Type u) [Field K] :
   | _, _ => 0
 
 /-- Concrete persistence module $M : P \to \mathsf{Vec}_K$ on `DiamondYPoset` from Example 4.5
-(`main.tex:547–564`, , Figure 2): $M(a) = K^4$, $M(b) = K^3$, $M(c) = K^1$,
+(`main.tex:547–564`, Figure 2): $M(a) = K^4$, $M(b) = K^3$, $M(c) = K^1$,
 $M(d) = K^0$, with projections $\pi(x,y,z,w) = (x,y,z)$ and $\theta(x,y,z) = x$. -/
 noncomputable def exampleYModule (K : Type u) [Field K] :
     DiamondYPoset ⥤ FGModuleCat.{u} K where

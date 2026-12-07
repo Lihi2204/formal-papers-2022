@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, Qing Zhao,
 "Co-Optimizing Distributed Energy Resources in Linear Complexity under Net Energy Metering",
-arXiv:2208.09781 (v1), https://arxiv.org/abs/2208.09781 (DOI: 10.1109/TSTE.2024.3417249).
+arXiv:2208.09781 (v5), https://arxiv.org/abs/2208.09781 (DOI: 10.1109/TSTE.2024.3417249).
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ This module connects the five non-sandwiched salvage value regimes of Appendix B
 formulation (`bellmanValue`, `socConstrainedBellmanValue`, and `policyValue`) under Assumption A2
 (non-binding state-of-charge limits) for Ahmed S. Alahmed, Lang Tong, and Qing Zhao,
 *Co-Optimizing Distributed Energy Resources in Linear Complexity under Net Energy Metering*
-(`arXiv:2208.09781v1`).
+(`arXiv:2208.09781v5`).
 
 ## Main declarations
 

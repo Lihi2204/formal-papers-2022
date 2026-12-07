@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael I. Tribelsky, Boris Y. Rubinstein,
    "Nature of the Poynting Vector Field Singularities in Resonant Light Scattering by
-   Nanoparticles", arXiv:2205.03482 (v1), https://arxiv.org/abs/2205.03482, DOI:
+   Nanoparticles", arXiv:2205.03482 (v2), https://arxiv.org/abs/2205.03482, DOI:
    https://doi.org/10.3390/nano12111878. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ This module formalizes the exact linearized and nonlinear asymptotic universal l
 $|\langle S_r \rangle / s_{yy}| \approx r / 2$ connecting the side-wall radial surface average
 $\langle S_r \rangle$ of a three-dimensional divergence-free vector field to its transversal
 Jacobian derivative $s_{yy} = (\partial_y S_y)(\mathbf{r}_0)$ in the vicinity of any
-three-dimensional singular point in `arXiv:2205.03482v1` (M. I. Tribelsky and B. Y. Rubinstein,
+three-dimensional singular point in `arXiv:2205.03482v2` (M. I. Tribelsky and B. Y. Rubinstein,
 *Nature of the Poynting Vector Field Singularities in Resonant Light Scattering by Nanoparticles*,
 *Nanomaterials* 2022, 12(11), 1878).
 

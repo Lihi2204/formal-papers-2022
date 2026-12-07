@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2209.09365`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of R. Gontsov, I. Goryuchkina, and A. Lastra, *Small divisors in the problem of the convergence of generalized power series solutions of $q$-difference equations* (`arXiv:2209.09365`, 2022).
 
 **Status summary**: All foundational definitions, small-divisor lemmas, majorant estimates, main convergence bounds, GGL reduction lemmas, Theorem 1, Theorem 1 bis cases (a)–(e), line-$\mathcal{L}$ equivalences, the classical case, Example 1 (with an adjusted formulation of the base-step inequality at `main.tex:721`), Example 2, and the Diophantine violation in Example 3 are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s. The existence of the claimed generalized formal power series solution in Example 3 (`main.tex:749`) is shown not to hold as stated by a $36 + 4\ell$ resonance obstruction (`Papers.arxiv_2209_09365.ex3_no_claimed_formal_solution`, `Papers.arxiv_2209_09365.ex3_no_claimed_isFormalSolution`); see **Refuted Result in Example 3** below and `## Formalization Notes`.
@@ -46,7 +48,7 @@ Paper: Renat Gontsov, Irina Goryuchkina, Alberto Lastra, *Small divisors in the 
 - **Title**: *Small divisors in the problem of the convergence of generalized power series solutions of $q$-difference equations*
 - **Author(s)**: Renat Gontsov, Irina Goryuchkina, Alberto Lastra
 - **Copyright**: Copyright © 2022 Renat Gontsov, Irina Goryuchkina, Alberto Lastra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.09365 (`arXiv:2209.09365`); arXiv math.CA (2022)
+- **Source**: https://arxiv.org/abs/2209.09365 (`arXiv:2209.09365v1`); arXiv math.CA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

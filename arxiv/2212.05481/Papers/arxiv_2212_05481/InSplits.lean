@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Aguyar Brix, Pete Gautam, "On strong
-   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481,
+   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481v1,
    https://arxiv.org/abs/2212.05481, DOI: https://doi.org/10.2140/involve.2024.17.293. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,14 +16,13 @@ public import Papers.arxiv_2212_05481.WeightedGaugeSSE
 /-!
 # In-Splits of Row-Finite Graphs, Strong Shift Equivalence, and Weighted Gauge Actions
 
-Formalizes Section 4 (`\label{sec:insplits}`, lines 408–586) of
-`main.tex` (`arXiv:2212.05481`):
+Formalizes Section 4 (lines 408–586) of `main.tex` (`arXiv:2212.05481v1`):
 
 1. **In-splits and proper in-splits (`InSplit`, `InSplit.IsProper`, `InSplit.graph`)**
    (Definition 4.1), including row-finiteness preservation
    (`InSplit.isRowFinite_graph`).
 2. **In-splits as strong shift equivalences with weight-preserving edge functions** (Lemma 4.2):
-every proper in-split $E_2$ of a row-finite graph $E_1$ is
+   every proper in-split $E_2$ of a row-finite graph $E_1$ is
    elementary SSE to $E_1$ via a bipartite graph $E_3$, and every edge function $f : E_1^1 \to \Z$
    extends to weight-preserving edge functions $g, h$ (and thus Morita-equivalent weighted
    triples).
@@ -49,16 +48,16 @@ every proper in-split $E_2$ of a row-finite graph $E_1$ is
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05481`):
-  - Definition 4.1 (`\label{def:in-splits}`, lines 415–425): `InSplit`, `InSplit.IsProper`,
+- `main.tex` (`arXiv:2212.05481v1`):
+  - Definition 4.1 (lines 415–425): `InSplit`, `InSplit.IsProper`,
     `InSplit.graph`.
-  - Lemma 4.2 (`\label{prp:in-split-SSE}`, lines 429–449): `InSplit.isElementarySSEVia`,
+  - Lemma 4.2 (lines 429–449): `InSplit.isElementarySSEVia`,
     `InSplit.exists_weightPreserving`, `InSplit.areTripleMoritaEquivalent_weighted`.
-  - Theorem 4.3 (`\label{thm:gauge-action-*-iso-in-split}`, lines 456–503):
+  - Theorem 4.3 (lines 456–503):
     `InSplit.cstarEquiv`, `InSplit.map_diagonal_cstarEquiv`,
     `InSplit.cstarEquiv_weightedGaugeAction`, `gauge_action_star_iso_in_split`.
   - Example 4.4 (lines 505–531): `example44E₁`, `example44InSplit`, `example44_weight`.
-  - Example 4.5 (`\label{rmk:*-iso-reverse}`, lines 533–577): `example45E₁`, `example45InSplit`,
+  - Example 4.5 (lines 533–577): `example45E₁`, `example45InSplit`,
     `example45_not_exists_edgeWeight_left`.
 
 ## Formalization Notes
@@ -66,7 +65,7 @@ every proper in-split $E_2$ of a row-finite graph $E_1$ is
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05481
 
@@ -106,7 +105,7 @@ lemma numParts_range_pos (e : E₁.Edge) : 0 < P.numParts (E₁.range e) :=
 
 /-- An in-split is *proper* if at every vertex $v$ with infinitely many incoming edges, at most
 one partition block $\mathcal{E}^v_i$ is infinite. -/
-def IsProper : Prop :=
+@[expose] def IsProper : Prop :=
   ∀ v : E₁.Vertex, (E₁.inEdges v).Infinite →
     ∃! i : Fin (P.numParts v),
       {e : E₁.Edge | ∃ h : E₁.range e = v, h ▸ P.part e = i}.Infinite
@@ -116,7 +115,7 @@ theorem IsProper.of_isRowFinite (hE₁ : E₁.IsRowFinite) : P.IsProper :=
   fun v hinf ↦ absurd (hE₁ v) hinf
 
 /-- The *in-split graph* $E_2 = (E_2^0, E_2^1, r_2, s_2)$ associated to `P : InSplit E₁`. -/
-def graph : DirectedGraph.{u} where
+@[expose] def graph : DirectedGraph.{u} where
   Vertex := {v : E₁.Vertex // E₁.IsSource v} ⊕ (Σ v : E₁.Vertex, Fin (P.numParts v))
   Edge := {e : E₁.Edge // E₁.IsSource (E₁.source e)} ⊕
     (Σ e : E₁.Edge, Fin (P.numParts (E₁.source e)))
@@ -134,26 +133,26 @@ def graph : DirectedGraph.{u} where
     P.graph.range (.inr p) = .inr ⟨E₁.range p.1, P.part p.1⟩ := rfl
 
 /-- Underlying vertex $v \in E_1^0$ of a vertex in `P.graph`. -/
-def baseVertex : P.graph.Vertex → E₁.Vertex
+@[expose] def baseVertex : P.graph.Vertex → E₁.Vertex
   | .inl v => v.1
   | .inr p => p.1
 
 /-- Underlying edge $e \in E_1^1$ of an edge in `P.graph`. -/
-def baseEdge : P.graph.Edge → E₁.Edge
+@[expose] def baseEdge : P.graph.Edge → E₁.Edge
   | .inl e => e.1
   | .inr p => p.1
 
 /-- Source-vertex embedding into `P.graph.Vertex`. -/
-def vInl (v : {v : E₁.Vertex // E₁.IsSource v}) : P.graph.Vertex := .inl v
+@[expose] def vInl (v : {v : E₁.Vertex // E₁.IsSource v}) : P.graph.Vertex := .inl v
 
 /-- Split-vertex embedding into `P.graph.Vertex`. -/
-def vInr (q : Σ v : E₁.Vertex, Fin (P.numParts v)) : P.graph.Vertex := .inr q
+@[expose] def vInr (q : Σ v : E₁.Vertex, Fin (P.numParts v)) : P.graph.Vertex := .inr q
 
 /-- Source-origin edge embedding into `P.graph.Edge`. -/
-def eInl (e : {e : E₁.Edge // E₁.IsSource (E₁.source e)}) : P.graph.Edge := .inl e
+@[expose] def eInl (e : {e : E₁.Edge // E₁.IsSource (E₁.source e)}) : P.graph.Edge := .inl e
 
 /-- Split-origin edge embedding into `P.graph.Edge`. -/
-def eInr (q : Σ e : E₁.Edge, Fin (P.numParts (E₁.source e))) : P.graph.Edge := .inr q
+@[expose] def eInr (q : Σ e : E₁.Edge, Fin (P.numParts (E₁.source e))) : P.graph.Edge := .inr q
 
 @[simp] lemma baseVertex_source (e₂ : P.graph.Edge) :
     P.baseVertex (P.graph.source e₂) = E₁.source (P.baseEdge e₂) := by cases e₂ <;> rfl
@@ -220,7 +219,7 @@ variable {E₁ : DirectedGraph.{u}} (P : InSplit E₁)
 
 /-- The bipartite graph $E_3$ mediating elementary strong shift equivalence between $E_1$ and
 its in-split graph `P.graph`. -/
-def sseGraph : DirectedGraph.{u} where
+@[expose] def sseGraph : DirectedGraph.{u} where
   Vertex := E₁.Vertex ⊕ P.graph.Vertex
   Edge := P.graph.Vertex ⊕ E₁.Edge
   source := Sum.elim (fun v₂ ↦ .inr v₂) (fun e ↦ .inl (E₁.source e))
@@ -443,7 +442,7 @@ private def ssePhiCast : E₁.Edge ≃
       rw [sseGraph_source_inl] at hv; cases hv
     · rfl
 
-/-- **Lemma 4.2 (`\label{prp:in-split-SSE}`, part 1)**: for any row-finite directed graph $E_1$
+/-- **Lemma 4.2 (part 1)**: for any row-finite directed graph $E_1$
 and proper in-split $P$, $E_1$ and `P.graph` are elementary strong shift equivalent via
 `P.sseGraph`. -/
 theorem isElementarySSEVia (hE₁ : E₁.IsRowFinite) (_hP : P.IsProper) :
@@ -469,7 +468,7 @@ theorem isElementarySSEVia (hE₁ : E₁.IsRowFinite) (_hP : P.IsProper) :
             ((lengthTwoPathOfEdges_range _ _ rfl).trans (sseGraph_range_inr _ _))⟩⟩,
     P.sseGraph_source_unique⟩
 
-/-- **Lemma 4.2 (`\label{prp:in-split-SSE}`, part 2)**: for any edge function
+/-- **Lemma 4.2 (part 2)**: for any edge function
 $f : E_1^1 \to \mathbb{Z}$, there exist edge functions $g : E_2^1 \to \mathbb{Z}$ and
 $h : E_3^1 \to \mathbb{Z}$ such that $\theta_1$ and $\theta_2$ are weight-preserving. -/
 theorem exists_weightPreserving (f : E₁.Edge → ℤ) :
@@ -931,7 +930,7 @@ theorem inSplitHom_surjective (hE₁ : E₁.IsRowFinite) :
   intro y
   exact htop trivial
 
-/-- **Theorem 4.3 (`\label{thm:gauge-action-*-iso-in-split}`, isomorphism)**: for a row-finite
+/-- **Theorem 4.3 (isomorphism)**: for a row-finite
 directed graph $E_1$ and in-split $P$, the canonical Cuntz–Krieger family in $C^*(E_2)$ induces
 a $*$-isomorphism $\pi : C^*(E_1) \simeq_{\star} C^*(E_2)$. -/
 noncomputable def cstarEquiv (hE₁ : E₁.IsRowFinite) :
@@ -1129,7 +1128,7 @@ private lemma p_mem_image_diagonal_inSplit (hE₁ : E₁.IsRowFinite) (v₂ : P.
       simp only [map_mul, map_star, P.cstarEquiv_s]
       exact (p_inr_eq_sum_inSplitEdge P hE₁ q).symm
 
-/-- **Theorem 4.3 (`\label{thm:gauge-action-*-iso-in-split}`, diagonal preservation)**: the
+/-- **Theorem 4.3 (diagonal preservation)**: the
 $*$-isomorphism `P.cstarEquiv hE₁` maps $\mathcal{D}(E_1)$ onto $\mathcal{D}(E_2)$. -/
 theorem map_diagonal_cstarEquiv (hE₁ : E₁.IsRowFinite) :
     E₁.diagonal.map (P.cstarEquiv hE₁).toNonUnitalStarAlgHom = P.graph.diagonal := by
@@ -1242,7 +1241,7 @@ theorem map_diagonal_cstarEquiv (hE₁ : E₁.IsRowFinite) :
 
 /-- The induced edge function $g : E_2^1 \to \mathbb{Z}$ on the in-split graph sending both
 $\overline{e}$ and $\overline{e}_j$ to $f(e)$. -/
-def inducedEdgeWeight (f : E₁.Edge → ℤ) : P.graph.Edge → ℤ :=
+@[expose] def inducedEdgeWeight (f : E₁.Edge → ℤ) : P.graph.Edge → ℤ :=
   fun e₂ ↦ f (P.baseEdge e₂)
 
 private lemma weightedGaugeAction_sum {G : DirectedGraph.{u}} (g : G.Edge → ℤ) (z : Circle)
@@ -1260,7 +1259,7 @@ private lemma weightedGaugeAction_s_of_eq {G : DirectedGraph.{u}} (g : G.Edge �
     (z ^ n) • G.s e = G.weightedGaugeAction g z (G.s e) := by
   rw [G.weightedGaugeAction_s, hn]
 
-/-- **Theorem 4.3 (`\label{thm:gauge-action-*-iso-in-split}`, equivariance)**: the
+/-- **Theorem 4.3 (equivariance)**: the
 $*$-isomorphism `P.cstarEquiv hE₁` intertwines $\gamma^{E_1, f}$ and
 $\gamma^{E_2, \mathrm{inducedEdgeWeight}(f)}$ for all $z \in \mathbb{T}$. -/
 theorem cstarEquiv_weightedGaugeAction (hE₁ : E₁.IsRowFinite) (f : E₁.Edge → ℤ)
@@ -1329,10 +1328,10 @@ abbrev example44E₁ : DirectedGraph.{0} where
 
 /-- The edge weight function $f : E_1^1 \to \mathbb{Z}$ in Example 4.4 assigning weight `1` to
 the loop at `v` and weight `2` to the edge `w → v`. -/
-def example44Weight : example44E₁.Edge → ℤ := ![1, 2]
+@[expose] def example44Weight : example44E₁.Edge → ℤ := ![1, 2]
 
 /-- The proper in-split of `example44E₁` splitting $r_1^{-1}(v)$ into `{loop}` and `{w → v}`. -/
-def example44InSplit : InSplit example44E₁ where
+@[expose] def example44InSplit : InSplit example44E₁ where
   numParts := ![2, 0]
   numParts_eq_zero_iff v := by fin_cases v <;> rw [isSource_iff] <;> decide
   part | 0 => ⟨0, by decide⟩ | 1 => ⟨1, by decide⟩
@@ -1358,7 +1357,7 @@ abbrev example45E₁ : DirectedGraph.{0} where
   Vertex := Fin 4; Edge := Fin 3; source := ![0, 1, 2]; range := ![2, 2, 3]
 
 /-- The proper in-split of `example45E₁` splitting vertex `y = 2` into `ȳ₁` and `ȳ₂`. -/
-def example45InSplit : InSplit example45E₁ where
+@[expose] def example45InSplit : InSplit example45E₁ where
   numParts := ![0, 0, 2, 1]
   numParts_eq_zero_iff v := by fin_cases v <;> rw [isSource_iff] <;> decide
   part | 0 => ⟨0, by decide⟩ | 1 => ⟨1, by decide⟩ | 2 => ⟨0, by decide⟩

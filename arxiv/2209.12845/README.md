@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2209.12845v1` (*Sums of Powers of Primes II*)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lawrence C. Washington, *"Sums of Powers of Primes II"*
 (`arXiv:2209.12845v1`) with zero `sorry`s. This formalization uses standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) together with the registered Riemann Hypothesis (`RH`)
@@ -115,15 +117,19 @@ including the $k = 5$ refutation of Theorem 3) — rely only on standard Lean ax
    $\mathrm{Res}_{s=-1}\!\left(\frac{\zeta'(s-k)/\zeta(s-k)}{s(s+1)}\right)$ without the
    $x^{s+1}$ factor from the integrand $-\frac{\zeta'(s-k)}{\zeta(s-k)} \frac{x^{s+1}}{s(s+1)}$ of
    Lemma 3 (`main.tex:181`), and their contribution to $\int_2^x \psi_k(t)\,dt$ is written as
-   $-Ax + B$. While this agrees with the true residues when the poles at $s = 0$ and $s = -1$ are
-   simple, for positive integer $k \ge 1$ one of $-k$ (even $k \ge 2$) or $-1 - k$ (odd $k \ge 1$)
+   $-Ax + B$. Even when the poles at $s = 0$ and $s = -1$ are simple (for non-integer $k > -1$, or
+   $k = 0$), the negative sign on the integrand gives residue $-Ax$ at $s = 0$ and $-B$ at
+   $s = -1$, so the true simple-pole residue sum of
+   $-\frac{\zeta'(s-k)}{\zeta(s-k)} \frac{x^{s+1}}{s(s+1)}$ is $-Ax - B$ (not $-Ax + B$).
+   Moreover, for positive integer $k \ge 1$ one of $-k$ (even $k \ge 2$) or $-1 - k$ (odd $k \ge 1$)
    is a trivial zero of $\zeta(s)$, producing a **double pole** of
    $-\frac{\zeta'(s-k)}{\zeta(s-k)} \frac{x^{s+1}}{s(s+1)}$ at $s = 0$ or $s = -1$ whose residue
    contains a logarithmic term ($x \log x$ at $s = 0$ for even $k \ge 2$, or $\log x$ at $s = -1$
    for odd $k \ge 1$). The formalization defines `Papers.arxiv_2209_12845.residueTerm k x` as the
    exact real part of the sum of residues of
    $-\frac{\zeta'(s-k)}{\zeta(s-k)} \frac{x^{s+1}}{s(s+1)}$ at $s = 0$ and $s = -1$, handling both
-   the simple-pole case and the double-pole logarithmic terms uniformly for all $k > -1$.
+   the simple-pole case ($-Ax - B$) and the double-pole logarithmic terms uniformly for all
+   $k > -1$.
    - Formalized repair: `Papers.arxiv_2209_12845.residueTerm`,
      `Papers.arxiv_2209_12845.lemma3_explicit_formula_integral_psiPow`,
      `Papers.arxiv_2209_12845.lemma3_explicit_formula_integral_psiPow_of_rh`, and

@@ -1,5 +1,7 @@
 # Dynamical Systems Defined on Simplicial Complexes (`arXiv:2204.08350v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Eddie Nijholt and Lee DeVille, *"Dynamical systems defined on simplicial complexes: symmetries, conjugacies, and invariant subspaces"* (`arXiv:2204.08350v1`), built on Mathlib, TauCeti, and PaperLib (`AbstractSimplicialComplex`, Hodge decomposition `K.HilbertChain d` / `K.harmonicSubspace`, `K.oneSkeleton`, and Moore–Penrose pseudoinverses).
 
 ## Formalization Notes

@@ -17,21 +17,21 @@ public import Papers.arxiv_2201_09411.GreenBenchmark
 public import Papers.arxiv_2201_09411.GreenOperator
 public import Papers.arxiv_2201_09411.HilbertSarFlow
 public import Papers.arxiv_2201_09411.IndexFunctions
-public import Papers.arxiv_2201_09411.ModalSarFlow
 public import Papers.arxiv_2201_09411.SingularShowalter
 public import Papers.arxiv_2201_09411.StochasticFlow
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2201_09411.ModalSarFlow
 
 /-!
 # Section 2.5 Equivalence Between Noisy Best Worst-Case Rates and Noise-Free Rates
 
-Formalizes Theorem 5 (, lines 756–825) of Ye Zhang and Chuchu Chen,
+Formalizes Theorem 5 (Eqs. (64)–(67), lines 756–825) of Ye Zhang and Chuchu Chen,
 *Stochastic asymptotical regularization for linear inverse problems* (`arXiv:2201.09411v1`,
 `ChenZhang.tex`), under standard Lean axioms:
 
-1. **Transformed rate functions (, line 763)**: defines
+1. **Transformed rate functions (Eq. (64), line 763)**: defines
    `phiTilde φ t = √(t⁻¹ * φ t⁻¹)` and `psiRate φ δ = δ² * sInf {t > 0 | phiTilde φ t ≤ δ}`,
    proving continuity, strict antitonicity, boundary limits, unique inversion, order reflection,
    and `IsGSubhomogeneous` scaling without requiring an inverse of `g`.
@@ -61,7 +61,7 @@ namespace Papers.arxiv_2201_09411
 section TransformedRates
 
 /-- Auxiliary transformed rate `φ̃(t) = √(t⁻¹ * φ(t⁻¹))` for `t > 0`
-(, line 763, matching `φ(1/t)`). -/
+(Eq. (64), line 763, matching `φ(1/t)`). -/
 noncomputable def phiTilde (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.sqrt (t⁻¹ * φ t⁻¹)
 
@@ -75,7 +75,7 @@ theorem phiTilde_apply (φ : ℝ → ℝ) (t : ℝ) :
   rfl
 
 /-- Noisy convergence rate function `ψ(δ) = δ² * φ̃⁻¹(δ)` realized via
-`δ² * sInf {t > 0 | phiTilde φ t ≤ δ}` (, line 763). -/
+`δ² * sInf {t > 0 | phiTilde φ t ≤ δ}` (Eq. (64), line 763). -/
 noncomputable def psiRate (φ : ℝ → ℝ) (δ : ℝ) : ℝ :=
   δ ^ 2 * sInf {t : ℝ | 0 < t ∧ phiTilde φ t ≤ δ}
 
@@ -257,7 +257,7 @@ theorem psiRate_scaling_of_isGSubhomogeneous {g φ : ℝ → ℝ} (hsub : IsGSub
 
 end TransformedRates
 
-/-! ### 2. Literal Disproof and Repaired Theorem 4 -/
+/-! ### 2. Literal Disproof and Repaired Theorem 5 -/
 
 section EquivalentNoisyRateSection
 
@@ -342,7 +342,7 @@ private lemma bestWorstMSE_greenBench_const_one_eq_zero (δ : ℝ) (hδ : 0 ≤ 
     _ ≤ (C + 1) * (tε : ℝ) := by nlinarith [tε.coe_nonneg]
     _ = ε := by change (C + 1) * (ε / (C + 1)) = ε; field_simp [hC_pos.ne']
 
-/-- **Literal Theorem 4 disproof (, lines 760–777)**:
+/-- **Literal Theorem 5 disproof (Eqs. (65)–(66), lines 760–777)**:
 on `(greenOp, greenCovOp)` with `x₀ = x† = greenBenchX`, `y = greenBenchY`, `f = 1`, and
 `φ = holderIndex 1`, condition `(a)` holds identically (`bestWorstMSE = 0 ≤ 1 * psiRate φ δ`)
 while `(b)` (`∃ c̃ > 0, ∀ t > 0, MSE(t; y) ≤ c̃ * φ(t⁻¹)`) fails, refuting `(a) → (b)` without
@@ -438,13 +438,13 @@ theorem not_literal_equivalentNoisyRate :
       nlinarith
     exact absurd (hm_le.trans (hbound t ht_pos)) (not_le_of_gt hlt_m₀)
 
-section RepairedTheoremFour
+section RepairedTheoremFive
 
 variable {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω} {β : ℕ → ℝ≥0 → Ω → ℝ}
   [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
-/-- **Repaired Theorem 4 `(b) → (a)` (, lines 796–808)**:
+/-- **Repaired Theorem 5 `(b) → (a)` (Eqs. (65)–(66), lines 796–808)**:
 holds unconditionally under `IsGSubhomogeneous g φ` (without spectral-gap or noise-free
 antitonicity assumptions). -/
 theorem bestWorstMSE_le_psiRate_of_mse_le {A : X →L[ℝ] Y}
@@ -521,7 +521,7 @@ theorem bestWorstMSE_le_psiRate_of_mse_le {A : X →L[ℝ] Y}
         mul_le_mul_of_nonneg_left hc_tilde_scale (by positivity)
     _ = c * psiRate φ δ := by dsimp only [c]; ring
 
-/-- Explicit-constant form of **Repaired Theorem 4 `(a) → (b)` (,
+/-- Explicit-constant form of **Repaired Theorem 5 `(a) → (b)` (Eqs. (65)–(66),
 lines 810–824)**: under spectral-gap containment `κ_A ≥ 1` and noise-free MSE antitonicity,
 `bestWorstMSE ... δ ≤ c * psiRate φ δ` for all `δ > 0` yields
 `MSE(t; y) ≤ (c / C₈) * g (c / C₈) * φ (t⁻¹)` for all `t > 0`, where
@@ -593,7 +593,7 @@ theorem mse_le_mul_of_bestWorstMSE_le_psiRate {A : X →L[ℝ] Y}
       _ ≤ c / C₈ * (g (c / C₈) * φ (t : ℝ)⁻¹) := mul_le_mul_of_nonneg_left hsub_inv hc_div_pos.le
       _ = (c / C₈ * g (c / C₈)) * φ (t : ℝ)⁻¹ := by ring
 
-/-- **Repaired Theorem 4 `(a) → (b)` (, lines 810–824)**:
+/-- **Repaired Theorem 5 `(a) → (b)` (Eqs. (65)–(66), lines 810–824)**:
 under `x₀ - x† ∈ (ker A)ᗮ`, `A x† = y`, `IsGSubhomogeneous g φ`, spectral-gap containment, and
 noise-free MSE antitonicity, `bestWorstMSE ... δ ≤ c * psiRate φ δ` implies
 `∃ c̃ > 0, ∀ t > 0, MSE(t; y) ≤ c̃ * φ(t⁻¹)`. -/
@@ -623,7 +623,7 @@ theorem mse_le_of_bestWorstMSE_le_psiRate {A : X →L[ℝ] Y}
     fun t ht ↦ mse_le_mul_of_bestWorstMSE_le_psiRate hA hq htr hx hy hβ hf hsub hκ hgap hanti hc hbw
       ht⟩
 
-/-- **Repaired Theorem 4 (, lines 760–825)**:
+/-- **Repaired Theorem 5 (Eqs. (64)–(67), lines 760–825)**:
 full equivalence between noisy best worst-case rate `O(psiRate φ δ)` and noise-free convergence
 rate `O(φ(t⁻¹))` under `IsGSubhomogeneous g φ`, spectral-gap containment, and noise-free MSE
 antitonicity. -/
@@ -647,7 +647,7 @@ theorem iff_bestWorstMSE_le_psiRate_mse_le {A : X →L[ℝ] Y}
    fun ⟨_, hc_tilde, hmse⟩ ↦
     bestWorstMSE_le_psiRate_of_mse_le hA hq htr x₀ x_dag y hβ hf hsub hc_tilde hmse⟩
 
-end RepairedTheoremFour
+end RepairedTheoremFive
 
 end EquivalentNoisyRateSection
 
@@ -682,7 +682,7 @@ private lemma summable_inv_sq_succ : Summable (fun j : ℕ ↦ (((j : ℝ) + 1) 
 `x† = 0`, `y = 0`, `κ_A = 16`, `f(s) = ε * exp(-2 λ₀² s)` with `ε = λ₀ / √(∑ q_j + 1)`):
 satisfies positivity/boundedness/decay of `f`, strict positivity and antitonicity of the
 noise-free MSE, unique balancing times `t_δ > 0` for all `δ > 0`, Lemma 3's two-sided bounds,
-and both sides of Theorem 4 for `φ = holderIndex 1`. -/
+and both sides of Theorem 5 for `φ = holderIndex 1`. -/
 theorem nonvacuity_bestWorst_greenOp :
     let β : ℕ → ℝ≥0 → (ℕ → ℕ → C(unitInterval, ℝ)) → ℝ :=
       fun j t ω ↦ gluedWienerProcess t (ω j)
@@ -695,7 +695,7 @@ theorem nonvacuity_bestWorst_greenOp :
     let mse : ℝ≥0 → ℝ := fun t ↦
       ∫ ω, ‖(sarMildSolutionL2 greenOp (greenSineLp 0) 0 hβ
         greenKerPerpBasis greenSingularVal greenCovEigenval f t) ω - 0‖ ^ 2 ∂P
-    isDiagonalizedOn_greenCovOp = isDiagonalizedOn_greenCovOp ∧
+    IsDiagonalizedOn greenCovOp greenOp greenKerPerpBasis greenCovEigenval ∧
       (∀ s : ℝ, 0 < f s) ∧ IsBoundedAuxFun f ∧ Tendsto f atTop (𝓝 0) ∧
       (∀ t : ℝ≥0, 0 < t → 0 < mse t) ∧
       AntitoneOn mse (Set.Ioi (0 : ℝ≥0)) ∧
@@ -1232,7 +1232,8 @@ theorem nonvacuity_bestWorst_greenOp :
     exact bestWorstMSE_le_psiRate_of_mse_le isSingularBasis_greenOp greenCovEigenval_nonneg
       summableInvGramTrace_greenCovEigenval (greenSineLp 0) 0 0 hβ hf_bdd
       (isGSubhomogeneous_holderIndex zero_lt_one) hc_tilde hbound
-  exact ⟨rfl, hf_pos, hf_bdd, hf_tend, hpos, hanti, htwo_sided, hpart_a, hpart_b⟩
+  exact ⟨isDiagonalizedOn_greenCovOp, hf_pos, hf_bdd, hf_tend, hpos, hanti, htwo_sided, hpart_a,
+    hpart_b⟩
 
 end NonvacuityGreenOp
 

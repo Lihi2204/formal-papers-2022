@@ -61,7 +61,7 @@ the algebraic imaginary-part identity behind the asymptotic RIE formula.
 ## Source correspondence
 
 Formalizes Section 1 (`lines 540–575`) of Florent Benaych-Georges, *A short proof of
-Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v1` (`main.tex`):
+Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v5` (`main.tex`):
 *  (`line 548`): `frobenius_norm_eq_sqrt_trace_mul_transpose`.
 *  and  (`lines 545–553`):
   `eigenbasisEstimator`, `optimalRIE`,
@@ -75,7 +75,7 @@ Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v1` (`ma
 
 ## Formalization Notes
 
-* In `arXiv:2201.05690v1` (line 559, ), the Stieltjes ratio formula
+* In `arXiv:2201.05690v5` (line 559, ), the Stieltjes ratio formula
   `lamHat k = lim_{eta -> 0} (int Im L) / (int Im G)` assumes only that `[lam k - eps, lam k + eps]`
   contains no other eigenvalue of `E`. When `lam k` has multiplicity `>= 2`, the limit equals the
   eigenspace average `(#{j | lam j = lam k})⁻¹ * sum_{j : lam j = lam k} u_j^T S u_j`

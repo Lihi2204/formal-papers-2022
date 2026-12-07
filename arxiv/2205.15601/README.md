@@ -1,7 +1,9 @@
-# Linear independence of certain numbers in the base-$b$ number system (`arXiv:2205.15601v1`)
+# Linear independence of certain numbers in the base-$b$ number system (`arXiv:2205.15601v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 (`v4.36.0`) of Shintaro Murakami and Yohei Tachiya,
-*"Linear independence of certain numbers in the base-$b$ number system"*, `arXiv:2205.15601v1`
+*"Linear independence of certain numbers in the base-$b$ number system"*, `arXiv:2205.15601v2`
 (published in *Archiv der Mathematik*, 2023, DOI `10.1007/s00013-023-01919-1`), matching the
 compiled source `main.tex`.
 
@@ -10,7 +12,7 @@ compiled source `main.tex`.
 - **Title**: *Linear independence of certain numbers in the base-$b$ number system*
 - **Author(s)**: Shintaro Murakami, Yohei Tachiya
 - **Copyright**: Copyright © 2022 Shintaro Murakami, Yohei Tachiya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.15601 (`arXiv:2205.15601v1`)
+- **Source**: https://arxiv.org/abs/2205.15601 (`arXiv:2205.15601v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -38,7 +40,7 @@ of theorems proved in the paper itself.
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2205.15601v1`), two formal theorem environments
+In `main.tex` (`arXiv:2205.15601v2`), two formal theorem environments
 omit regularity hypotheses that are stated in the abstract and surrounding prose and used in the
 proofs:
 

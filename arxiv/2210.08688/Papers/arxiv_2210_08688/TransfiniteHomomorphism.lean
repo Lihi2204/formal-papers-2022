@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -64,9 +64,9 @@ selective ultrafilters $(p_\xi)_{\omega \le \xi < \kappa}$:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 3:
-  - Theorem, parts (a)–(b) -> `Papers.arxiv_2210_08688.transfinite_hom_nonzero`
-  - Theorem, parts (c)–(d) ->
+- `main.tex` (`arXiv:2210.08688v2`), Section 3:
+  - Theorem 3.10, parts (a)–(b) -> `Papers.arxiv_2210_08688.transfinite_hom_nonzero`
+  - Theorem 3.10, parts (c)–(d) ->
     `Papers.arxiv_2210_08688.transfinite_hom_prescribed_lt`,
     `Papers.arxiv_2210_08688.transfinite_hom_prescribed`
 

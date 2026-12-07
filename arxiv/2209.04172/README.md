@@ -1,5 +1,7 @@
 # Formalization of *Constellations on the Sphere with Efficient Encoding-Decoding for Noncoherent Communications* (`arXiv:2209.04172v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Statement Discrepancy in Section 3.4, Lemma 3
@@ -63,7 +65,7 @@ incomplete gamma functions (`TauCeti.lowerIncompleteGamma`).
      \frac{1}{\sqrt{\pi}} \int_{-\infty}^t e^{-s^2}\,ds$, establishing that $F^{-1}(a_k),
      F^{-1}(b_k) \sim \mathcal{N}(0, 1/2)$ independently and $z_k = F^{-1}(a_k) + j F^{-1}(b_k)
      \sim \mathcal{CN}(0, 1)$.
-   - **Lemma 2 (Section 3.3 & Appendix A)**: ODE characterization
+   - **Lemma 2 (Section 3.3 & Appendix A)**: ODE characterization and uniqueness
      $f_d(t)^{2d-1}(f_d(t) + t f_d'(t)) = e^{-t^2}/\Gamma(d+1)$ with $\lim_{t\to\infty} t f_d(t) = 1$,
      Jacobian $|\det D\vartheta_2(\mathbf{z})| = e^{-\|\mathbf{z}\|_2^2}/\Gamma(T)$, and uniform
      unit-ball distribution of $\mathbf{w} = \vartheta_2(\mathbf{z}) = \mathbf{z} f_{T-1}(\|\mathbf{z}\|_2)$.
@@ -79,8 +81,8 @@ incomplete gamma functions (`TauCeti.lowerIncompleteGamma`).
      lemma statement (see `## Formalization Notes`).
    - **Proposition 1, Corollary 1, and Lemma 4 (Section 3.4)**: change-of-variables integral
      identities over $\mathbb{C}^{(T-M)\times M}$, $\mathbb{B}_{\mathrm{op}}$, and
-     $\mathbb{G}(M, \mathbb{C}^T)$ via unique $U(T)$-invariant Haar measure, and rank-`1` measure
-     preservation of $\vartheta_3$.
+     $\mathbb{G}(M, \mathbb{C}^T)$ via the intrinsic affine-chart Riemannian volume measure and
+     unique $U(T)$-invariant Haar measure, and rank-`1` measure preservation of $\vartheta_3$.
    - **Theorem 1 (Section 3.5 & Appendix C)**: measure preservation and integral
      change-of-variables identity for $\vartheta = \vartheta_3 \circ \vartheta_2 \circ
      \vartheta_1: \mathcal{I} \to \mathbb{G}(1, \mathbb{C}^T)$ alongside closed-form Grassmannian
@@ -105,14 +107,13 @@ formal theorem scope, and the uncompiled draft file `appendix2.tex` is excluded.
 
 | Source Section / Item | Module | Key Declarations |
 |:--- |:--- |:--- |
-| Definitions & maps ($\vartheta_1, \vartheta_2, \vartheta_3, \Theta, \vartheta$, channel, decoders) | `Defs.lean` | `hypercubeOpen`, `hypercubeMeasure`, `gaussianHalfCdf`, `gaussianHalfInv`, `vartheta1`, `fRadial`, `vartheta2`, `thetaMatrix`, `thetaMatrixInv`, `grassmannianHaarMeasure`, `ballToGrassmannian`, `vartheta3`, `codewordVec`, `vartheta`, `simoReceivedSignal`, `mlMetric`, `latticePoint`, `grassLatticeCodebook`, `hopfMap`, `decodeSIMO`, `decodeMIMO` |
+| Definitions & maps ($\vartheta_1, \vartheta_2, \vartheta_3, \Theta, \vartheta$, channel, decoders) | `Defs.lean` | `hypercubeOpen`, `hypercubeMeasure`, `gaussianHalfCdf`, `gaussianHalfInv`, `vartheta1`, `fRadial`, `vartheta2`, `thetaMatrix`, `thetaMatrixInv`, `grassmannianHaarMeasure`, `ballToGrassmannian`, `grassmannianVolumeMeasure`, `vartheta3`, `codewordVec`, `vartheta`, `simoReceivedSignal`, `mlMetric`, `latticePoint`, `grassLatticeCodebook`, `hopfMap`, `decodeSIMO`, `decodeMIMO` |
 | Sec. 3.2, Lemma 1 | `MappingTheta1.lean` | `gaussianHalfInv_gaussianHalfCdf`, `gaussianHalfCdf_gaussianHalfInv`, `hasDerivAt_gaussianHalfInv`, `map_gaussianHalfInv_uniformMeasure`, `map_vartheta1_hypercubeMeasure`, `measurePreserving_vartheta1`, `lemma_twofold_component`, `lemma_twofold` |
-| Sec. 3.3, Lemma 2, Remark 1, App. A | `MappingTheta2.lean` | `fRadial_eq_paper_formula`, `fRadial_ode`, `tendsto_mul_fRadial_atTop`, `absDet_fderiv_vartheta2`, `map_vartheta2_properComplexGaussianMeasure`, `lemma_pointsunitball`, `hasLaw_two_mul_norm_sq_properComplexGaussian`, `vartheta2_eq_chiSquared_cdf_smul`, `map_norm_sq_unitBallMeasure`, `integral_rpow_mul_exp_neg_eq_lowerIncompleteGamma` |
+| Sec. 3.3, Lemma 2, Remark 1, App. A | `MappingTheta2.lean` | `fRadial_eq_paper_formula`, `fRadial_ode`, `fRadial_ode_unique`, `fRadial_ode_unique_of_continuousAt`, `absDet_fderiv_vartheta2`, `map_vartheta2_properComplexGaussianMeasure`, `lemma_pointsunitball`, `hasLaw_two_mul_norm_sq_properComplexGaussian`, `vartheta2_eq_chiSquared_cdf_smul`, `map_norm_sq_unitBallMeasure`, `integral_rpow_mul_exp_neg_eq_lowerIncompleteGamma` |
 | Sec. 3.4, Cayley-type matrix map $\Theta$ & regularity | `ThetaMatrix.lean` | `posDef_one_add_mul_conjTranspose_self`, `matRpow_mul_self_eq_one_add`, `thetaMatrix_mem_opUnitBall`, `thetaMatrixInv_thetaMatrix`, `thetaMatrix_thetaMatrixInv`, `thetaMatrix_unitary_equivariant`, `contDiff_thetaMatrix`, `contDiffOn_thetaMatrixInv`, `fderiv_thetaMatrix_rectDiag` |
 | Sec. 3.4, Lemma 3 (repaired), Prop. 1, App. B | `MappingTheta3.lean` | `absDet_fderiv_thetaMatrix_general`, `absDet_fderiv_thetaMatrix`, `absDet_fderiv_thetaMatrix_eq_one_sub`, `absDet_fderiv_thetaMatrixInv`, `integral_thetaMatrix_eq`, `integral_thetaMatrix_complex_eq`, `lintegral_thetaMatrix_eq`, `erratum_lem_otrojacobian_counterexample` |
-| Sec. 3.4, $U(T)$-Haar uniqueness & Möbius Jacobian | `GrassmannianMeasure.lean` | `isProbabilityMeasure_grassmannianHaarMeasure`, `map_smul_grassmannianHaarMeasure`, `eq_grassmannianHaarMeasure_of_smulInvariant`, `map_ballToGrassmannian_matrixLebesgueMeasure` |
-| Sec. 3.4, Cor. 1 & Lemma 4 | `BallToGrassmannian.lean` | `measurePreserving_ballToGrassmannian`, `integral_grassmannianVolumeMeasure_eq_ballToGrassmannian`, `integral_grassmannianHaarMeasure_eq_ballToGrassmannian`, `ballToGrassmannian_one_eq_vartheta3`, `measurePreserving_vartheta3`, `hasLaw_vartheta3_unitBallMeasure`, `integral_vartheta3_eq` |
+| Sec. 3.4, $U(T)$-Haar uniqueness & Möbius Jacobian | `GrassmannianMeasure.lean` | `isProbabilityMeasure_grassmannianHaarMeasure`, `map_smul_grassmannianHaarMeasure`, `eq_grassmannianHaarMeasure_of_smulInvariant`, `map_ballToGrassmannian_matrixLebesgueMeasure`, `map_smul_grassmannianVolumeMeasure` |
+| Sec. 3.4, Cor. 1 & Lemma 4 | `BallToGrassmannian.lean` | `grassmannianVolumeMeasure_eq_smul_haar`, `measurePreserving_ballToGrassmannian`, `integral_grassmannianVolumeMeasure_eq_ballToGrassmannian`, `integral_grassmannianHaarMeasure_eq_ballToGrassmannian`, `grassmannianVolumeMeasure_univ_eq`, `ballToGrassmannian_one_eq_vartheta3`, `continuous_vartheta3`, `measurePreserving_vartheta3`, `hasLaw_vartheta3_unitBallMeasure`, `integral_vartheta3_eq` |
 | Sec. 2, Sec. 4 lattice, cardinality, rate & Hopf map | `EncodingDecoding.lean` | `simoReceivedSignal_noiseless`, `isMLCodeword_iff_min_chordalDist`, `isMLCodeword_noiseless`, `ncard_grassLatticeCodebook`, `spectralEfficiency_eq`, `logb_ncard_grassLatticeCodebook_div`, `norm_hopfMap`, `hopfMap_surjective`, `hopfMap_codewordVec_two` |
 | Sec. 4 ($N=1$ & $N>1$ decoders), Sec. 5.2–5.3 (`minChordalDist`, `coherentPilotSignal`) | `GrassLatticeDecoders.lean` | `decodeUnitBall_chordalDist_le`, `decodeUnitBall_chordalDist_eq_iff`, `existsUnique_nonneg_mul_fRadial`, `abs_sub_nearestLatticePoint_le`, `decodeSIMO_smul_codewordVec`, `eckartYoung_rankOne_frobenius`, `mlMetric_le_leadingLeftSingularVec`, `decodeMIMO_noiseless`, `minChordalDist_pos`, `integral_euclidNormSq_coherentPilotSignal` |
 | Sec. 3.1 Properties (1)–(3), Sec. 3.5 Theorem 1, App. C | `MainTheorem.lean` | `mem_image_vartheta_iff`, `isOpen_image_vartheta`, `grassmannianHaarMeasure_compl_image_vartheta`, `varthetaInv_vartheta`, `vartheta_varthetaInv`, `contMDiffOn_vartheta`, `contMDiffOn_varthetaInv`, `absDet_fderiv_vartheta2_comp_vartheta1`, `fubiniStudyJacobian_vartheta_eq_const`, `measurePreserving_vartheta`, `theorem_genproj_iid`, `theorem_genproj`, `theorem_genproj_volume_form` |
-| Top-level barrel module | `../arxiv_2209_04172.lean` | Exports all modules above under `Papers.arxiv_2209_04172` |

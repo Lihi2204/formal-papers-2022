@@ -1,21 +1,23 @@
-# Analysis of Relaxation Methods for Feature Selection in Mixed Effects Models (`arXiv:2209.10575v1`)
+# Analysis of Relaxation Methods for Feature Selection in Mixed Effects Models (`arXiv:2209.10575v2`)
 
-Lean 4 formalization of *Analysis of Relaxation Methods for Feature Selection in Mixed Effects Models* by Aleksandr Aravkin, James Burke, Aleksei Sholokhov, and Peng Zheng (`arXiv:2209.10575v1`, `FS-Theory.tex`), inside `namespace Papers.arxiv_2209_10575` and imported via [`Papers/arxiv_2209_10575.lean`](Papers/arxiv_2209_10575/).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Analysis of Relaxation Methods for Feature Selection in Mixed Effects Models* by Aleksandr Aravkin, James Burke, Aleksei Sholokhov, and Peng Zheng (`arXiv:2209.10575v2`, `FS-Theory.tex`), inside `namespace Papers.arxiv_2209_10575` and imported via [`Papers/arxiv_2209_10575.lean`](Papers/arxiv_2209_10575/).
 
 ## Source & Attribution
 
 - **Title**: *Analysis of Relaxation Methods for Feature Selection in Mixed Effects Models*
 - **Author(s)**: Aleksandr Aravkin, James Burke, Aleksei Sholokhov, Peng Zheng
 - **Copyright**: Copyright © 2022 Aleksandr Aravkin, James Burke, Aleksei Sholokhov, Peng Zheng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.10575 (`arXiv:2209.10575v1`); arXiv stat.ME (2022)
+- **Source**: https://arxiv.org/abs/2209.10575 (`arXiv:2209.10575v2`); arXiv stat.ME (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-- **Mathematical coverage**: Formalizes all 21 compiled mathematical items (7 lemmas, 9 theorems, 5 algorithms) together with their supporting definitions, derivative/Hessian identities, KKT and Schur-complement formulas, and geometric/variational properties across Sections 1–7 and Appendices A–B of `arXiv:2209.10575v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
-- **Repaired statements, counterexamples, and non-vacuity witnesses**: Several theorems, bounds, and algorithmic displays in `arXiv:2209.10575v1` rely on tacit regularity hypotheses or contain minor statement or typographical discrepancies. These are formalized in repaired form alongside compiling formal counterexamples to the unadjusted literal statements and nontrivial joint non-vacuity witnesses, as documented in [`## Formalization Notes`](#formalization-notes).
+- **Mathematical coverage**: Formalizes all 21 compiled mathematical items (7 lemmas, 9 theorems, 5 algorithms) together with their supporting definitions, derivative/Hessian identities, KKT and Schur-complement formulas, and geometric/variational properties across Sections 1–7 and Appendices A–B of `arXiv:2209.10575v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+- **Repaired statements, counterexamples, and non-vacuity witnesses**: Several theorems, bounds, and algorithmic displays in `arXiv:2209.10575v2` rely on tacit regularity hypotheses or contain minor statement or typographical discrepancies. These are formalized in repaired form alongside compiling formal counterexamples to the unadjusted literal statements and nontrivial joint non-vacuity witnesses, as documented in [`## Formalization Notes`](#formalization-notes).
 - **Numerical simulation section**: Section 8 (`sec:numerical`, `FS-Theory.tex:2331–2400`, including `table:comparison_of_algorithms` in `tables/performance_table_short_current.tex` and `fig:bullying_data_fixed_feature_selection` in `performance_picture_current.pdf`) reports empirical Monte Carlo feature-selection accuracy and execution-time experiments and benchmark tables/plots with no mathematical definitions, lemmas, or theorems.
 
 ## Module Map
@@ -70,7 +72,7 @@ Lean 4 formalization of *Analysis of Relaxation Methods for Feature Selection in
 
 ## Formalization Notes
 
-This section documents mathematical statement discrepancies, tacit hypotheses, and notational or typographical clarifications identified in *Analysis of Relaxation Methods for Feature Selection in Mixed Effects Models* (`arXiv:2209.10575v1`, `FS-Theory.tex`) during formalization in Lean 4, together with the repaired statements and compiling Lean counterexamples.
+This section documents mathematical statement discrepancies, tacit hypotheses, and notational or typographical clarifications identified in *Analysis of Relaxation Methods for Feature Selection in Mixed Effects Models* (`arXiv:2209.10575v2`, `FS-Theory.tex`) during formalization in Lean 4, together with the repaired statements and compiling Lean counterexamples.
 
 ### 1. Discrepancies Verified with Formal Lean Counterexamples
 

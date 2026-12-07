@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adriana Aragon, Julian Fernandez Bonder,
    Diana Rubio, "Effective numerical computation of $p(x)-$Laplace equations in 2D",
-   arXiv:2204.08054v1, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
+   arXiv:2204.08054v2, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Divergence
 # Numerical Experiments and Analytical PDE Benchmarks (Section 5)
 
 Formalization of Section 5 (Examples 1–5) of Adriana Aragón, Julián Fernández Bonder, and Diana
-Rubio, *Effective numerical computation of $p(x)$-Laplace equations in 2D* (`arXiv:2204.08054v1`),
+Rubio, *Effective numerical computation of $p(x)$-Laplace equations in 2D* (`arXiv:2204.08054v2`),
 on `TauCeti` and `PaperLib` Sobolev, variational, and variable-exponent carriers, under
 standard Lean axioms:
 

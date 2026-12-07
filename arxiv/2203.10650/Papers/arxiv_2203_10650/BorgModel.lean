@@ -32,7 +32,7 @@ Canonical diagonal `ℓ²(ℕ, ℂ)` operator model `(W₀, W₁₀, p₀)`, com
 eigenvalues `λ_n^2` and `μ_k^2`, Hilbert-basis spectral diagonalization, and Cauchy-transform series
 identities for Section 4 (, Sections 4.2.2–4.2.4) of Zhehui Liang and Sergei
 Treil, *A dynamical system approach to the inverse spectral problem for Hankel operators: a model
-case* (`arXiv:2203.10650v1`), proved under standard Lean axioms.
+case* (`arXiv:2203.10650v6`), proved under standard Lean axioms.
 
 ## Main declarations
 

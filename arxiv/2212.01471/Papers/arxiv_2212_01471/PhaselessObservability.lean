@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samuel Talkington, Daniel Turizo, Santiago
    Grijalva, Jorge Fernandez, Daniel K. Molzahn, "Conditions for Estimation of Sensitivities of
-   Voltage Magnitudes to Complex Power Injections", arXiv:2212.01471 (v1),
+   Voltage Magnitudes to Complex Power Injections", arXiv:2212.01471 (v2),
    https://arxiv.org/abs/2212.01471, DOI: https://doi.org/10.1109/TPWRS.2023.3237505. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -53,12 +53,12 @@ witness inhabiting all standing and sufficient hypotheses simultaneously.
 
 ## Source correspondence
 
-Corresponds to `main_final.tex` (`arXiv:2212.01471v1`), Sections
+Corresponds to `main_final.tex` (`arXiv:2212.01471v2`), Sections
 III.B, IV.C, and VI.C.2.
 
 ## Formalization Notes
 
-1. In `arXiv:2212.01471v1`, Section IV.C, Theorem 2 (`\label{thm:eigenvalue_checks}`, lines
+1. In `arXiv:2212.01471v2`, Section IV.C, Theorem 2 (`\label{thm:eigenvalue_checks}`, lines
    912–952, Eq. (43) `\label{eq:thm2_nonsing_condition}`) states that for `α ∈ (0, 1)^n`, unique
    rectangular power perturbations `Δx = [Δp; Δq]` solving `Δv = S̃ Δx` under `Δq = K(α) Δp` exist
    if and only if `S̃_†(α) ≻ 0`. While `IsQuadPosDef` on `S̃_†(α)` or `S̃_‡(α)` is sufficient, the

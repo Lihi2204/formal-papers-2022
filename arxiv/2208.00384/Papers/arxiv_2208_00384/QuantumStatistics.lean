@@ -902,7 +902,7 @@ theorem sum_multinomial_finAntidiagonal (n k : ℕ) :
   simp
 
 /-- Fintype instance on occupation-number vectors `θ : Fin n → ℕ` summing to `k`. -/
-noncomputable instance instFintypeSumEq (n k : ℕ) :
+noncomputable scoped instance instFintypeSumEq (n k : ℕ) :
     Fintype {θ : Fin n → ℕ // ∑ j, θ j = k} :=
   Fintype.subtype (Finset.finAntidiagonal n k) fun _ ↦ Finset.mem_finAntidiagonal
 

@@ -15,8 +15,8 @@ public import Papers.arxiv_2209_14579.OrthogonalACI.BlockDiag
 /-!
 # Convergence of Orthogonal $\mathrm{ACI}(1)$ When $0 \notin F(A)$
 
-Formalization of Lemmas 4.4–4.7 and Theorem 4.8 from Section 4.3 (,
-lines 678–906 of `arXiv:2209.14579v1`) for block-diagonal real orthogonal matrices
+Formalization of Lemmas 2–5 and Theorem 7 from Section 4.3 (lines 678–906 of
+`arXiv:2209.14579v1`) for block-diagonal real orthogonal matrices
 $A = \mathrm{diag}([-1], G_1, \dots, G_m, [1])$ with eigenvalues having strictly positive (or
 strictly negative) real parts:
 
@@ -35,24 +35,24 @@ All proofs run under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.arxiv_2209_14579.orth_limit_krylovGrade_eq_two`: Lemma 4.4.
-- `Papers.arxiv_2209_14579.orth_limit_first_block`: Lemma 4.5.
-- `Papers.arxiv_2209_14579.orth_other_blocks_linear_decay`: Lemma 4.6.
+- `Papers.arxiv_2209_14579.orth_limit_krylovGrade_eq_two`: Lemma 2.
+- `Papers.arxiv_2209_14579.orth_limit_first_block`: Lemma 3.
+- `Papers.arxiv_2209_14579.orth_other_blocks_linear_decay`: Lemma 4.
 - `Papers.arxiv_2209_14579.orth_first_block_diff_le_pow_sub`,
-  `Papers.arxiv_2209_14579.orth_first_block_diff_le_pow`: Lemma 4.7.
+  `Papers.arxiv_2209_14579.orth_first_block_diff_le_pow`: Lemma 5.
 - `Papers.arxiv_2209_14579.aciV_one_tendsto_of_orthBlockDiag_pos`,
-  `Papers.arxiv_2209_14579.aciV_one_tendsto_of_orthBlockDiag_neg`: Theorem 4.8.
+  `Papers.arxiv_2209_14579.aciV_one_tendsto_of_orthBlockDiag_neg`: Theorem 7.
 
 ## Source correspondence
 
 - `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 4.3
-  (, lines 678–906):
-  - Lemma : `orth_limit_krylovGrade_eq_two`.
-  - Lemma : `orth_limit_first_block`.
-  - Lemma : `orth_other_blocks_linear_decay`.
-  - Lemma : `orth_first_block_diff_le_pow_sub`,
+  (lines 678–906):
+  - Lemma 2: `orth_limit_krylovGrade_eq_two`.
+  - Lemma 3: `orth_limit_first_block`.
+  - Lemma 4: `orth_other_blocks_linear_decay`.
+  - Lemma 5: `orth_first_block_diff_le_pow_sub`,
     `orth_first_block_diff_le_pow`.
-  - Theorem : `aciV_one_tendsto_of_orthBlockDiag_pos`,
+  - Theorem 7: `aciV_one_tendsto_of_orthBlockDiag_pos`,
     `aciV_one_tendsto_of_orthBlockDiag_neg`.
 
 ## Formalization Notes
@@ -92,7 +92,7 @@ private lemma pos_inner_orthBlockDiag_of_norm_one {m : ℕ} (c s : Fin m → ℝ
     linarith only [hsum, hz1, hz2]
 
 /-- Limit-vector structure for block-diagonal orthogonal matrices with positive real parts
-(Lemma 4.4, ): every $v_* \in \Sigma_*^A$ has Krylov grade
+(Lemma 2): every $v_* \in \Sigma_*^A$ has Krylov grade
 $d(A, v_*) = 2$, is supported on a single $2 \times 2$ block $j$, and $\alpha = \beta = c_j$. -/
 theorem orth_limit_krylovGrade_eq_two {m : ℕ} (c s : Fin m → ℝ)
     {hasNegOne hasOne : Bool} (hneg : hasNegOne = false)
@@ -294,7 +294,7 @@ private lemma orth_norm_blockVec_zero_eq_one {m : ℕ} (hm : 0 < m)
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by rw [one_pow]; exact hn)
 
 /-- Convergence of Rayleigh quotients to $c_1$ and concentration on the first $2 \times 2$ block
-for positive-real-part orthogonal matrices (Lemma 4.5, ). -/
+for positive-real-part orthogonal matrices (Lemma 3). -/
 theorem orth_limit_first_block {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
     {hasNegOne hasOne : Bool} (hneg : hasNegOne = false)
     (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1) (hs_ne : ∀ j, s j ≠ 0)
@@ -327,7 +327,7 @@ theorem orth_limit_first_block {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
   exact ⟨orth_norm_blockVec_zero_eq_one hm hneg v_star hv_dom.1 hother h1z, hother, h1z⟩
 
 /-- Linear decay of all trailing blocks $j = 2, \dots, m + 1$ for $k \ge k_0$
-(Lemma 4.6, ). -/
+(Lemma 4). -/
 theorem orth_other_blocks_linear_decay {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
     {hasNegOne hasOne : Bool} (hneg : hasNegOne = false)
     (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1) (hs_ne : ∀ j, s j ≠ 0)
@@ -507,7 +507,7 @@ private lemma orth_tail_sum_le_pow {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
   linarith only [hnk, hsum_le, h1]
 
 /-- Geometric Cauchy bound $\|v_{k+1}^{(1)} - v_k^{(1)}\| \le \varrho^{k - k_0}$ for all
-$k \ge k_0$ (Lemma 4.7, ). -/
+$k \ge k_0$ (Lemma 5). -/
 theorem orth_first_block_diff_le_pow_sub {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
     {hasNegOne hasOne : Bool} (hneg : hasNegOne = false)
     (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1) (hs_ne : ∀ j, s j ≠ 0)
@@ -583,8 +583,7 @@ theorem orth_first_block_diff_le_pow_sub {m : ℕ} (hm : 0 < m) (c s : Fin m →
   exact (sq_le_sq₀ (norm_nonneg _) (pow_nonneg hϱ_pos.le _)).mp
     (by rw [norm_sub_sq_real]; linarith only [hinner_ge, hv1_bound, htail])
 
-/-- Specialization of `orth_first_block_diff_le_pow_sub` when $k_0 = 0$ (Lemma 4.7,
-). -/
+/-- Specialization of `orth_first_block_diff_le_pow_sub` when $k_0 = 0$ (Lemma 5). -/
 theorem orth_first_block_diff_le_pow {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
     {hasNegOne hasOne : Bool} (hneg : hasNegOne = false)
     (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1) (hs_ne : ∀ j, s j ≠ 0)
@@ -609,8 +608,7 @@ theorem orth_first_block_diff_le_pow {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ
     hv₀_norm hv₀_grade hv₀_0 hϱ_pos (fun k _ ↦ hdecay k) (Nat.zero_le k)
 
 /-- Full convergence of $\{v_k\}$ to a single limit vector for block-diagonal orthogonal
-matrices with positive real parts $0 < c_1 < \dots < c_m < 1$ (Theorem 4.8,
-). -/
+matrices with positive real parts $0 < c_1 < \dots < c_m < 1$ (Theorem 7). -/
 theorem aciV_one_tendsto_of_orthBlockDiag_pos {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
     {hasNegOne hasOne : Bool} (hneg : hasNegOne = false)
     (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1) (hs_ne : ∀ j, s j ≠ 0)
@@ -783,7 +781,7 @@ private lemma krylovGrade_neg_le_self {V : Type*} [AddCommGroup V] [Module ℝ V
 
 /-- Full convergence of $\{v_k\}$ to a single limit vector for block-diagonal orthogonal
 matrices with negative real parts $-1 < c_1 < \dots < c_m < 0$ and optional $[-1]$ block
-(Theorem 4.8, , negative-real-part case). -/
+(Theorem 7, negative-real-part case). -/
 theorem aciV_one_tendsto_of_orthBlockDiag_neg {m : ℕ} (hm : 0 < m) (c s : Fin m → ℝ)
     {hasNegOne hasOne : Bool} (hone : hasOne = false)
     (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1) (hs_ne : ∀ j, s j ≠ 0)

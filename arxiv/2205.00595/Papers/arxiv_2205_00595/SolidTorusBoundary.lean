@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.Basic
 This module proves that the solid torus homeomorphism `SolidTorus.solidTorusHomeomorphB14` maps
 the boundary torus $\partial(S^1 \times D^2)$ onto $B_{147} = B_1 \cap B_4 \cap B_7 = \partial
 B_{14}$, completing the boundary statement of Lemma 5.2 in Section 5 of Richard Evan Schwartz's
-*Trisecting the $9$-vertex complex projective plane* (`arXiv:2205.00595v1`).
+*Trisecting the $9$-vertex complex projective plane* (`arXiv:2205.00595v4`).
 
 ## Main declarations
 
@@ -29,7 +29,7 @@ B_{14}$, completing the boundary statement of Lemma 5.2 in Section 5 of Richard 
 
 ## Source correspondence
 
-* `CP2paper.tex` (`arXiv:2205.00595v1`), Section 5, Lemma 5.2
+* `CP2paper.tex` (`arXiv:2205.00595v4`), Section 5, Lemma 5.2
   (`\label{lem}`, lines 515–541).
 
 ## Formalization Notes

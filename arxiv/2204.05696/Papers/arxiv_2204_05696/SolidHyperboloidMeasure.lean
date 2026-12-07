@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Buhmann, Yuan Xu, "Positive definite
-   functions on a regular domain", arXiv:2204.05696v1, https://arxiv.org/abs/2204.05696, DOI:
+   functions on a regular domain", arXiv:2204.05696v3, https://arxiv.org/abs/2204.05696, DOI:
    https://doi.org/10.1093/imanum/drae074. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 Formalizes the Chebyshev weight and pushforward measure on ${}_\varrho\mathbb{X}^{d+1}$ for
 Section 4.3 of Buhmann and Xu, *Positive definite functions on a regular domain*
-(`arXiv:2204.05696v1`, `main.tex`, lines 866--874), under standard
+(`arXiv:2204.05696v3`, `main.tex`, lines 866--874), under standard
 Lean axioms: the normalized symmetric Chebyshev probability measure
 `solidHyperboloidChebyshevMeasure`, the restricted Lebesgue `withDensity` correspondence
 `map_coe_solidHyperboloidChebyshevMeasure`, and the counterexample
@@ -38,12 +38,12 @@ All declarations reside in `namespace Papers.«arxiv-2204.05696»`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.05696v1`), Section 4.3
+* `main.tex` (`arXiv:2204.05696v3`), Section 4.3
   (lines 866--874).
 
 ## Formalization notes
 
-* **Chebyshev weight radicands (`arXiv:2204.05696v1`, `main.tex`, line 869)**: writes
+* **Chebyshev weight radicands (`arXiv:2204.05696v3`, `main.tex`, line 869)**: writes
   $|t| / (\sqrt{1 - t^2}\sqrt{1 - \|x\|^2})$, which has $1 - t^2 < 0$ when $\varrho > 1$
   (`paperChebyshevWeight_neg_radicand_witness`) and fails to equal the true Chebyshev pushforward
   density even at $\varrho = 0$ (`paperSolidHyperboloidWeight_zero_not_withDensity`); repaired with

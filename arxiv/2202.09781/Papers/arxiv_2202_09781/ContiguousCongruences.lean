@@ -25,7 +25,7 @@ public import TauCeti.Algebra.Polynomial.Laurent.Basic
 This module formalizes the contiguous modulo-$\Phi_n(q)$ congruences for Andrews–Baxter
 $q$-trinomial coefficients (Theorems 1.4, 1.5, and 1.6, both Section 1 compatibility remarks, and
 all intermediate identities and congruences in Sections 3–5) from Yifan Chen, Chang Xu, and
-Xiaoxia Wang, *"Some new results about $q$-trinomial coefficients"* (`arXiv:2202.09781v1`), proved
+Xiaoxia Wang, *"Some new results about $q$-trinomial coefficients"* (`arXiv:2202.09781v2`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ under standard Lean axioms.
   `remark_thm5_thm6_compatibility`: block-shifted congruences and $a = b + 2$ boundary analysis.
 
 ## Source correspondence
-`main.tex` (`arXiv:2202.09781v1`): Theorem 1.4 / Eq. (1.8)
+`main.tex` (`arXiv:2202.09781v2`): Theorem 1.4 / Eq. (1.8)
 (lines 167–173, 355–374) → `thm4_*`; Theorem 1.5 / Eq. (1.9), Eqs. (4.1)–(4.4)
 (lines 174–181, 376–410) → `eq32_*`–`eq35_*`, `thm5_*`, `remark_thm4_zero_congr_thm5_n`;
 Theorem 1.6 / Eq. (1.10) (lines 182–192, 412–429) → `thm6_*`, `remark_thm5_thm6_compatibility`.

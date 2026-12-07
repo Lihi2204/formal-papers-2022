@@ -70,7 +70,7 @@ $O_{2k+2}^-(2)$ over $\mathbb{F}_2 = \mathrm{ZMod}\ 2$ from Sections 2–3 of `a
   follows directly from `symEmbedBound_eq_of_closure_laws`.
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap TauCeti.QuadraticMap
 
@@ -114,7 +114,7 @@ noncomputable def orthTransvectionF2 {V : Type*} [AddCommGroup V] [Module (ZMod 
 
 /-- The set `D` of all orthogonal transvections `t(v)` along anisotropic vectors (`Q v = 1`)
 in `orthogonalGroup Q` over `ZMod 2`. -/
-def orthTransvectionSetF2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+@[expose] def orthTransvectionSetF2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (Q : QuadraticForm (ZMod 2) V) : Set (orthogonalGroup Q) :=
   {g | ∃ (v : V) (hv : Q v = 1), g = orthTransvectionF2 Q v hv}
 
@@ -268,7 +268,7 @@ theorem symEmbedBound_eq_of_closure_laws {G : Type*} [Group G] {D : Set G}
 /-- A sequence of anisotropic vectors `v : Fin m → V` over `ZMod 2` forms a vector chain if
 `Q (v i) = 1`, `v` is injective, and distinct entries satisfy `Q.polarBilin (v i) (v j) = 1`
 precisely when `|i - j| = 1`. -/
-def IsOrthChainF2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+@[expose] def IsOrthChainF2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (Q : QuadraticForm (ZMod 2) V) {m : ℕ} (v : Fin m → V) : Prop :=
   (∀ i, Q (v i) = 1) ∧ Function.Injective v ∧
     (∀ i j : Fin m, i ≠ j →

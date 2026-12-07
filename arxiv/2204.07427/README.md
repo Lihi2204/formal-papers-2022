@@ -1,5 +1,7 @@
 # On certain Semigroup of Order-decreasing Full Contraction Mappings of a Finite Chain
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **M. M. Zubairu, A. Umar, and J. A. Aliyu**, *On certain Semigroup of Order-decreasing Full Contraction Mappings of a Finite Chain* (`arXiv:2204.07427v1`, 2022). Every definition, lemma, theorem, corollary, example, and remark in Sections 1–5 of `main.tex` is formalized in `namespace Papers.arxiv_2204_07427` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved hypotheses.
 
 ## Formalization Notes

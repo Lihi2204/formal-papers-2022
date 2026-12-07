@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Block
 Formalization of the characteristic matrix pencil, elimination coefficients, two-step Gaussian
 elimination, and determinant factorization from Section 3 of A. C. Alvarez,
 J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical modeling*
-(`arXiv:2207.05625v1`), proved under standard Lean axioms.
+(`arXiv:2207.05625v2`), proved under standard Lean axioms.
 
 Starting from the accumulation and flux Jacobian matrices `B(s, y)` and `A(s, y, u)` on
 `Fin (m + 2)` imported from `ConservationSystem`, this module defines the characteristic scalars
@@ -65,14 +65,14 @@ the bidirectional characteristic root equivalence
 
 ## Source correspondence
 
-- Equations `\eqref{ge1}`, `\eqref{matrixnew}`, `\eqref{xis}` (`Surfacecomplexx1.tex`,
+- Equations Eqs. (5), (22)–(23) (`Surfacecomplexx1.tex`,
   lines 191–193, 332–348): `xi1`, `xi2`, `xi3`, `pencilMatrix`,
   `pencilMatrix_eq_sub_smul_jacobianB`, `pencilMatrix_mulVec_eq_zero_iff`,
   `pencilMatrix_eq_paper_of_fderiv_y_eq_zero`.
-- Equations `\eqref{coef1}`, `\eqref{coef2}`, `\eqref{gamma1}`, `\eqref{gamma}`
+- Equations Eqs. (24)–(27)
   (`Surfacecomplexx1.tex`, lines 349–375): `elimGamma`, `elimVarrho`, `elimPi`, `elimNu`,
   `rhoJump_zero_mul_fluxBaseMap_sub`, `elimVartheta`, `elimVarsigma`, `elimTau`.
-- Equations `\eqref{matrix3}`, `\eqref{eq69}`, `\eqref{pms}`, `\eqref{g2k}`, `\eqref{gge}`
+- Equations Eqs. (28)–(32)
   (`Surfacecomplexx1.tex`, lines 379–438): `step1Matrix`, `det_step1Matrix`, `step2Matrix`,
   `det_step2Matrix`, `reducedBlockMatrix`, `step1_pencilMatrix_succ_zero`,
   `step1_pencilMatrix_succ_castSucc_succ`, `step1_pencilMatrix_succ_last`,
@@ -86,13 +86,13 @@ the bidirectional characteristic root equivalence
 
 ## Formalization Notes
 
-- `\eqref{matrixnew}` (`Surfacecomplexx1.tex`, lines 338–340) inherits from `\eqref{matrixA}` the
+- Eq. (22) (`Surfacecomplexx1.tex`, lines 338–340) inherits from Eq. (15) the
   omitted composition chain-rule term `u [\rho_i] \partial_{y_k} f(s, y)` in the middle columns
   `\mathcal{G}_{i, k + 1}(\lambda)`; `pencilMatrix` includes this exact term so
   `pencilMatrix_eq_sub_smul_jacobianB` holds for general `f(s, y)`, while
   `step1_pencilMatrix_succ_castSucc_succ` proves that this term cancels identically in Step 1,
   leaving `reducedBlockMatrix` unchanged.
-- `\eqref{gamma1}`–`\eqref{gamma}` (`Surfacecomplexx1.tex`, lines 369–373) hardcode row index `4`
+- Eqs. (26)–(27) (`Surfacecomplexx1.tex`, lines 369–373) hardcode row index `4`
   in place of the general last index `n + 1`, generalized here to `Fin.last (m + 1)`; line 409
   writes `\nu_{n+1}(-\nu_i) - \nu_{n+1}\nu_i = 0` for the Step-2 last-column cancellation,
   repaired in `step2_step1_pencilMatrix_middle_last` to `\nu_{n+1}\nu_i - \nu_i\nu_{n+1} = 0`; and
@@ -101,7 +101,7 @@ the bidirectional characteristic root equivalence
   explicitly in `det_pencilMatrix_factorization` and `det_pencilMatrix_eq`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace Papers.arxiv_2207_05625
 
@@ -140,19 +140,19 @@ variable {m : ℕ} (φ : ℝ) (rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m 
 def xi1 : ℝ := u * deriv (fun t ↦ f t y) s - φ * lam
 
 /-- Definitional unfolding of `xi1`. -/
-lemma xi1_def : xi1 φ f s y u lam = u * deriv (fun t ↦ f t y) s - φ * lam := rfl
+lemma xi1_def : xi1 φ f s y u lam = u * deriv (fun t ↦ f t y) s - φ * lam := by rfl
 
 /-- Auxiliary aqueous characteristic scalar `ξ₂(λ) = u f(s, y) - φ λ s`. -/
 def xi2 : ℝ := u * f s y - φ * lam * s
 
 /-- Definitional unfolding of `xi2`. -/
-lemma xi2_def : xi2 φ f s y u lam = u * f s y - φ * lam * s := rfl
+lemma xi2_def : xi2 φ f s y u lam = u * f s y - φ * lam * s := by rfl
 
 /-- Auxiliary oleic characteristic scalar `ξ₃(λ) = u (1 - f(s, y)) - φ λ (1 - s)`. -/
 def xi3 : ℝ := u * (1 - f s y) - φ * lam * (1 - s)
 
 /-- Definitional unfolding of `xi3`. -/
-lemma xi3_def : xi3 φ f s y u lam = u * (1 - f s y) - φ * lam * (1 - s) := rfl
+lemma xi3_def : xi3 φ f s y u lam = u * (1 - f s y) - φ * lam * (1 - s) := by rfl
 
 /-- Characteristic eigenvalue block pencil `G(λ)` on `Fin (m + 2)`, with column `0` equal to
 `[ρ_i](y) ξ₁(λ)`, middle composition columns combining the aqueous, oleic, rock-adsorption, and
@@ -173,7 +173,7 @@ lemma pencilMatrix_def :
           fderiv ℝ (fun z ↦ ro z i) y (EuclideanSpace.single k 1) * xi3 φ f s y u lam -
           (1 - φ) * fderiv ℝ (fun z ↦ rr z i) y (EuclideanSpace.single k 1) * lam +
           u * rhoJump rw ro y i * fderiv ℝ (f s) y (EuclideanSpace.single k 1))
-        (fluxBaseMap rw ro f s y i) := rfl
+        (fluxBaseMap rw ro f s y i) := by rfl
 
 @[simp, grind =] lemma pencilMatrix_zero (i : Fin (m + 2)) :
     pencilMatrix φ rw ro rr f s y u lam i 0 = rhoJump rw ro y i * xi1 φ f s y u lam := by
@@ -238,7 +238,7 @@ def elimGamma (i : Fin (m + 2)) (k : Fin m) : ℝ :=
 lemma elimGamma_def (i : Fin (m + 2)) (k : Fin m) :
     elimGamma rw ro y i k =
       fderiv ℝ (fun z ↦ rw z i) y (EuclideanSpace.single k 1) * rhoJump rw ro y 0 -
-        fderiv ℝ (fun z ↦ rw z 0) y (EuclideanSpace.single k 1) * rhoJump rw ro y i := rfl
+        fderiv ℝ (fun z ↦ rw z 0) y (EuclideanSpace.single k 1) * rhoJump rw ro y i := by rfl
 
 /-- Step-1 oleic elimination coefficient `ϱ_{i, k}(y)`. -/
 def elimVarrho (i : Fin (m + 2)) (k : Fin m) : ℝ :=
@@ -249,7 +249,7 @@ def elimVarrho (i : Fin (m + 2)) (k : Fin m) : ℝ :=
 lemma elimVarrho_def (i : Fin (m + 2)) (k : Fin m) :
     elimVarrho rw ro y i k =
       fderiv ℝ (fun z ↦ ro z i) y (EuclideanSpace.single k 1) * rhoJump rw ro y 0 -
-        fderiv ℝ (fun z ↦ ro z 0) y (EuclideanSpace.single k 1) * rhoJump rw ro y i := rfl
+        fderiv ℝ (fun z ↦ ro z 0) y (EuclideanSpace.single k 1) * rhoJump rw ro y i := by rfl
 
 /-- Step-1 rock adsorption elimination coefficient `π_{i, k}(y)`. -/
 def elimPi (i : Fin (m + 2)) (k : Fin m) : ℝ :=
@@ -260,13 +260,13 @@ def elimPi (i : Fin (m + 2)) (k : Fin m) : ℝ :=
 lemma elimPi_def (i : Fin (m + 2)) (k : Fin m) :
     elimPi φ rw ro rr y i k =
       (1 - φ) * (fderiv ℝ (fun z ↦ rr z i) y (EuclideanSpace.single k 1) * rhoJump rw ro y 0 -
-        fderiv ℝ (fun z ↦ rr z 0) y (EuclideanSpace.single k 1) * rhoJump rw ro y i) := rfl
+        fderiv ℝ (fun z ↦ rr z 0) y (EuclideanSpace.single k 1) * rhoJump rw ro y i) := by rfl
 
 /-- Step-1 flux elimination coefficient `ν_i(y) = ρ_{w0}(y) ρ_{oi}(y) - ρ_{wi}(y) ρ_{o0}(y)`. -/
 def elimNu (i : Fin (m + 2)) : ℝ := rw y 0 * ro y i - rw y i * ro y 0
 
 /-- Definitional unfolding of `elimNu`. -/
-lemma elimNu_def (i : Fin (m + 2)) : elimNu rw ro y i = rw y 0 * ro y i - rw y i * ro y 0 := rfl
+lemma elimNu_def (i : Fin (m + 2)) : elimNu rw ro y i = rw y 0 * ro y i - rw y i * ro y 0 := by rfl
 
 /-- Algebraic cancellation `[ρ_0] F_i - [ρ_i] F_0 = ν_i(y)` independent of `f` and `s`. -/
 @[simp, grind =] lemma rhoJump_zero_mul_fluxBaseMap_sub (i : Fin (m + 2)) :
@@ -283,7 +283,7 @@ def elimVartheta (i : Fin (m + 2)) (k : Fin m) : ℝ :=
 lemma elimVartheta_def (i : Fin (m + 2)) (k : Fin m) :
     elimVartheta rw ro y i k =
       elimGamma rw ro y i k * elimNu rw ro y (Fin.last (m + 1)) -
-        elimGamma rw ro y (Fin.last (m + 1)) k * elimNu rw ro y i := rfl
+        elimGamma rw ro y (Fin.last (m + 1)) k * elimNu rw ro y i := by rfl
 
 /-- Step-2 oleic elimination coefficient `ς_{i, k}(y) = ϱ_{i, k} ν_{last} - ϱ_{last, k} ν_i`. -/
 def elimVarsigma (i : Fin (m + 2)) (k : Fin m) : ℝ :=
@@ -294,7 +294,7 @@ def elimVarsigma (i : Fin (m + 2)) (k : Fin m) : ℝ :=
 lemma elimVarsigma_def (i : Fin (m + 2)) (k : Fin m) :
     elimVarsigma rw ro y i k =
       elimVarrho rw ro y i k * elimNu rw ro y (Fin.last (m + 1)) -
-        elimVarrho rw ro y (Fin.last (m + 1)) k * elimNu rw ro y i := rfl
+        elimVarrho rw ro y (Fin.last (m + 1)) k * elimNu rw ro y i := by rfl
 
 /-- Step-2 rock adsorption elimination coefficient
 `τ_{i, k}(y) = π_{i, k} ν_{last} - π_{last, k} ν_i`. -/
@@ -306,7 +306,7 @@ def elimTau (i : Fin (m + 2)) (k : Fin m) : ℝ :=
 lemma elimTau_def (i : Fin (m + 2)) (k : Fin m) :
     elimTau φ rw ro rr y i k =
       elimPi φ rw ro rr y i k * elimNu rw ro y (Fin.last (m + 1)) -
-        elimPi φ rw ro rr y (Fin.last (m + 1)) k * elimNu rw ro y i := rfl
+        elimPi φ rw ro rr y (Fin.last (m + 1)) k * elimNu rw ro y i := by rfl
 
 /-- First Gaussian elimination matrix keeping row `0` fixed and replacing row `i.succ` with
 `-[ρ_{i.succ}] • row 0 + [ρ_0] • row i.succ`. -/
@@ -317,7 +317,7 @@ def step1Matrix : Matrix (Fin (m + 2)) (Fin (m + 2)) ℝ :=
 /-- Definitional unfolding of `step1Matrix`. -/
 lemma step1Matrix_def :
     step1Matrix rw ro y = Matrix.of (Fin.cons (fun j ↦ if j = 0 then 1 else 0) fun i ↦
-      Fin.cons (-rhoJump rw ro y i.succ) fun j ↦ if j = i then rhoJump rw ro y 0 else 0) := rfl
+      Fin.cons (-rhoJump rw ro y i.succ) fun j ↦ if j = i then rhoJump rw ro y 0 else 0) := by rfl
 
 @[simp, grind =] lemma step1Matrix_zero (j : Fin (m + 2)) :
     step1Matrix rw ro y 0 j = if j = 0 then 1 else 0 := by simp [step1Matrix]
@@ -355,7 +355,7 @@ lemma step2Matrix_def :
     step2Matrix rw ro y = Matrix.of fun i j ↦ stateVec (stateVec 1 0 0 j)
       (fun l ↦ stateVec 0 (fun r ↦ if r = l then elimNu rw ro y (Fin.last (m + 1)) else 0)
         (-elimNu rw ro y l.succ.castSucc) j)
-      (stateVec 0 0 1 j) i := rfl
+      (stateVec 0 0 1 j) i := by rfl
 
 @[simp, grind =] lemma step2Matrix_zero (j : Fin (m + 2)) :
     step2Matrix rw ro y 0 j = stateVec 1 0 0 j := by simp [step2Matrix]
@@ -401,7 +401,7 @@ lemma reducedBlockMatrix_def :
     reducedBlockMatrix φ rw ro rr f s y u lam = Matrix.of fun l r ↦
       elimVartheta rw ro y l.succ.castSucc r * xi2 φ f s y u lam +
         elimVarsigma rw ro y l.succ.castSucc r * xi3 φ f s y u lam -
-        elimTau φ rw ro rr y l.succ.castSucc r * lam := rfl
+        elimTau φ rw ro rr y l.succ.castSucc r * lam := by rfl
 
 @[simp, grind =] lemma reducedBlockMatrix_apply (l r : Fin m) :
     reducedBlockMatrix φ rw ro rr f s y u lam l r =

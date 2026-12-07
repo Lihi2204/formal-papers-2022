@@ -47,7 +47,7 @@ endowed with the coarse lower topology:
 
 ## Source correspondence
 
-- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v1`, Section 2 and
+- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v2`, Section 2 and
   Section 3):
   - Lemma `\label{upper-bound}`:
     `Papers.arxiv_2209_12960.exists_specializes_upperBound_of_isChain`,

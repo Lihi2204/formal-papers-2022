@@ -33,7 +33,7 @@ sharpness, proved under standard Lean axioms.
   `flatDisk_sharp_segment_point`, `flatDisk_L2_endpoint_sharp`, and `ZMod 3` witnesses.
 
 ## Source correspondence
-`arXiv:2208.07784v1` (`main.tex:153-159, 279-281, 446-639`): `Theorem \ref{mainI}`,
+`arXiv:2208.07784v2` (`main.tex:153-159, 279-281, 446-639`): `Theorem \ref{mainI}`,
 `Remark \ref{sharpexa}`, `Section 4.1` (`\eqref{norconv}`, `Theorem \ref{tmR}`, `\eqref{RR}`,
 `\eqref{RRR}`), `Section 4.2` (`Theorem \ref{mainII}`, `\eqref{FirC}`, `\eqref{SecC}`), and
 `Section 4.3` (`\eqref{asbefore}`, `\eqref{FL2}`, `\eqref{K2EK}`, `\eqref{K2E}`, `\eqref{maxI}`,

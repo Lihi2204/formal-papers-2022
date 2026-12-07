@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2207.14459v1` (*Generalized BER of MCIK-OFDM with Imperfect CSI: Selection combining GD versus ML receivers*)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Generalized BER of MCIK-OFDM with Imperfect CSI: Selection combining GD versus ML receivers*
 - **Authors**: Vu-Duc Ngo, Thien Van Luong, Nguyen Cong Luong, Minh-Tuan Le, Thi Thanh Huyen Le, Xuan-Nam Tran
 - **arXiv Version**: [`arXiv:2207.14459v1`](https://arxiv.org/abs/2207.14459) (`cs.IT`, `eess.SP`, `math.IT`, `2022-07-28`; source file: `MCIK_SC.tex`)

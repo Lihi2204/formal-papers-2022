@@ -1,12 +1,14 @@
 # Securing Signal-free Intersections against Strategic Jamming Attacks: A Macroscopic Approach
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record minor statement discrepancies in compiled `main.tex` (`arXiv:2204.08187v1`, submitted 2022-04-18), together with compiling counterexamples on the paper's own Table 1 parameters and the corresponding amended theorems in `namespace Papers.arxiv_2204_08187`.
+The notes below record minor statement discrepancies in compiled `main.tex` (`arXiv:2204.08187v2`, submitted 2022-04-18), together with compiling counterexamples on the paper's own Table 1 parameters and the corresponding amended theorems in `namespace Papers.arxiv_2204_08187`.
 
 ### 1. Section III-B, Theorem 1 (`main.tex`, lines 235–248, 303, 307): Low-Inflow Regime $0 < r \le \eta \bar{f}$ and Table 1
 
-- **Source location**: `main.tex` (`arXiv:2204.08187v1`), Section III-B, Theorem 1 (lines 235–248) and Proof of Theorem 1 (lines 303 and 307), alongside Table 1 (lines 252–269).
+- **Source location**: `main.tex` (`arXiv:2204.08187v2`), Section III-B, Theorem 1 (lines 235–248) and Proof of Theorem 1 (lines 303 and 307), alongside Table 1 (lines 252–269).
 - **Note**:
   1. **Sign of $r - \eta \bar{f}$ in Condition (1a)**: On line 307, the queue-stability condition at $(\bar{\lambda}, \bar{f})$,
      $$r < \frac{\mu}{\bar{\lambda} + \mu} \bar{f} + \frac{\bar{\lambda}}{\bar{\lambda} + \mu} \eta \bar{f} \iff (\bar{\lambda} + \mu) r < \mu \bar{f} + \bar{\lambda} \eta \bar{f},$$
@@ -24,7 +26,7 @@ The notes below record minor statement discrepancies in compiled `main.tex` (`ar
 
 ### 2. Section III-C, Theorem 2 (`main.tex`, lines 337, 342, 385): Unconstrained Domain of $\widehat{\mu}$
 
-- **Source location**: `main.tex` (`arXiv:2204.08187v1`), Section III-C, Theorem 2 (lines 337 and 342) and Proof of Theorem 2 (line 385).
+- **Source location**: `main.tex` (`arXiv:2204.08187v2`), Section III-C, Theorem 2 (lines 337 and 342) and Proof of Theorem 2 (line 385).
 - **Note**: Line 342 describes $\widehat{\mu}$ as solving $\frac{\partial u_2(\bar{\lambda}, \mu)}{\partial \mu} = 0$ (for $u_2'$) with $\mu \in [0, \bar{\mu}]$, whereas Condition (2.3b) on line 337 requires $\bar{\mu} < \widehat{\mu}$, and the proof on line 385 defines $\widehat{\mu}$ as the unique root of $\frac{\partial u_2'(\bar{\lambda}, \mu)}{\partial \mu} = 0$ on the unconstrained stable ray $(\frac{\bar{\lambda}(r - f')}{-(r - f)}, +\infty)$. When $\bar{\mu} < \widehat{\mu}$, $\frac{\partial u_2'(\bar{\lambda}, \mu)}{\partial \mu} > 0$ throughout $(\mu_{\min}, \bar{\mu}]$, so no root lies in $[0, \bar{\mu}]$.
 - **Compiling Lean witness (Table 1 parameters)**:
   - `Papers.arxiv_2204_08187.optimalRecovery_exhaustive_benchmark`, `Papers.arxiv_2204_08187.not_exists_deriv_operatorRecoveryReal_exhaustive_benchmark_Icc`, and `Papers.arxiv_2204_08187.isRecoveryNashEquilibrium_exhaustive_benchmark_iff` (`Papers/arxiv_2204_08187/RecoveryEquilibrium.lean`): at Table 1 parameters ($c_0 = 1$, $\bar{\lambda} = \frac{1}{10}$, $\bar{\mu} = \frac{2}{5}$, $r = \frac{3}{10}$, $f_0 = \frac{1}{2}$, $f_0' = \frac{1}{5}$) with $c_2' = \frac{38}{135}$ and $c_1 = 1$, $\widehat{\mu} = \frac{1}{2} > \frac{2}{5} = \bar{\mu}$, no root of $\frac{\partial u_2'(\bar{\lambda}, \mu)}{\partial \mu} = 0$ exists in $(\frac{1}{20}, \frac{2}{5}]$, and $(\frac{1}{10}, \frac{2}{5})$ is the unique pure-strategy Nash equilibrium.
@@ -32,7 +34,7 @@ The notes below record minor statement discrepancies in compiled `main.tex` (`ar
 
 ### 3. Section II-B (`main.tex`, lines 193–199): Prefactor $\frac{\lambda}{\mu}$ vs $\frac{\lambda}{\lambda + \mu}$ Relative to Kulkarni [28]
 
-- **Source location**: `main.tex` (`arXiv:2204.08187v1`), Section II-B, lines 193–199.
+- **Source location**: `main.tex` (`arXiv:2204.08187v2`), Section II-B, lines 193–199.
 - **Note**: Lines 193–198 define the delay functional $\bar{X}(\lambda, \mu, f)$ in the middle regime $f' < r < \frac{\mu}{\lambda + \mu} f + \frac{\lambda}{\lambda + \mu} f'$ with prefactor $\frac{\lambda}{\mu}$, citing Kulkarni (1997) ([28]) for its derivation. For the two-state Markov fluid queue defined on lines 165–183, solving the Kolmogorov stationary forward balance equations $(r - f) F_0'(x) = -\lambda F_0(x) + \mu F_1(x)$ and $(r - f') F_1'(x) = \lambda F_0(x) - \mu F_1(x)$ with $F_1(0) = 0$ yields the stationary mean buffer content with prefactor $\pi_1 = \frac{\lambda}{\lambda + \mu}$ rather than $\frac{\pi_1}{\pi_0} = \frac{\lambda}{\mu}$ (so the displayed $\bar{X}(\lambda, \mu, f)$ equals $\frac{\lambda + \mu}{\mu}$ times the stationary fluid mean, agreeing to first order as $\lambda / \mu \to 0$). All definitions, derivatives, and equilibrium conditions (1b), (2.2c), and (2.3c) in Section III are stated and proved for the displayed formula $\bar{X}(\lambda, \mu, f)$ with prefactor $\frac{\lambda}{\mu}$.
 - **Compiling Lean bridge & comparison theorems**:
   - `Papers.arxiv_2204_08187.integral_stationaryFluidTail_Ioi`, `Papers.arxiv_2204_08187.meanQueueFormula_eq_mul_stationaryFluidMean`, and `Papers.arxiv_2204_08187.stationaryFluidMean_lt_meanQueueFormula` (`Papers/arxiv_2204_08187/Model.lean`) derive the stationary fluid mean from the Kolmogorov balance equations via improper integration on $(0, \infty)$ and establish $\mathrm{meanQueueFormula} = \frac{\lambda + \mu}{\mu} \, \mathrm{stationaryFluidMean}$ together with strict inequality for $\lambda > 0, \mu > 0$ in the stable regime.
@@ -42,14 +44,14 @@ The notes below record minor statement discrepancies in compiled `main.tex` (`ar
 - **Title**: *Securing Signal-free Intersections against Strategic Jamming Attacks: A Macroscopic Approach*
 - **Author(s)**: Yumeng Bai, Saurabh Amin, Xudong Wang, Li Jin
 - **Copyright**: Copyright © 2022 Yumeng Bai, Saurabh Amin, Xudong Wang, Li Jin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.08187 (`arXiv:2204.08187v1`, submitted 2022-04-18); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2204.08187 (`arXiv:2204.08187v2`, submitted 2022-04-18); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes `arXiv:2204.08187v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or open-conjecture hypotheses. All paper-specific declarations live inside `namespace Papers.arxiv_2204_08187` and connect to `GameTheory.IsNashEquilibriumOn`, `Convexity.StdSimplex`, `Matrix.IsMarkovGenerator`, `ProbabilityTheory.IsMatrixTransitionSemigroup`, and `ProbabilityTheory.IsProbDist`.
+This directory formalizes `arXiv:2204.08187v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or open-conjecture hypotheses. All paper-specific declarations live inside `namespace Papers.arxiv_2204_08187` and connect to `GameTheory.IsNashEquilibriumOn`, `Convexity.StdSimplex`, `Matrix.IsMarkovGenerator`, `ProbabilityTheory.IsMatrixTransitionSemigroup`, and `ProbabilityTheory.IsProbDist`.
 
 ## Section-to-Module Mapping
 
@@ -73,4 +75,4 @@ This directory formalizes `arXiv:2204.08187v1` under standard Lean axioms (`prop
    - `exists_lamBar_not_exists_isSaturationNashEquilibrium` (all $r > 0$) and `exists_lamBar_not_exists_isRecoveryNashEquilibrium` (all $f' < r$) prove that a sufficiently high attacker budget $\bar{\lambda}$ precludes any pure-strategy Nash equilibrium.
    - `not_exists_isSaturationNashEquilibrium_of_small_tech_cost`, `exists_c₂_bound_not_exists_isSaturationNashEquilibrium_of_eq`, `exists_c₂_bound_not_exists_isSaturationNashEquilibrium_of_lt`, and `exists_isSaturationNashEquilibrium_forall_c₂_of_le_ceiling` give the complete small-$c_2$ existence/non-existence dichotomy across all demand regimes.
 
-See `## Formalization Notes` for detailed notes and compiling Lean witnesses on statement boundary details in `arXiv:2204.08187v1`.
+See `## Formalization Notes` for detailed notes and compiling Lean witnesses on statement boundary details in `arXiv:2204.08187v2`.

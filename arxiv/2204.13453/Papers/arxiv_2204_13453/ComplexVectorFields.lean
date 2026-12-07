@@ -45,7 +45,7 @@ axioms.
 ## Source correspondence
 
 * `2backg.tex`:
-  * Section 3.2 (`sec:backg_QMaps`), Eq. `\eqref{eq:defdT}`: `SmoothVectorField`,
+  * Section 3.2, Eq. (2): `SmoothVectorField`,
     `complexSmul`, `IsComplexLinearMap`, `pushforwardVectorField`, `IsPushforwardMap`,
     `PushforwardInnerEq`.
 

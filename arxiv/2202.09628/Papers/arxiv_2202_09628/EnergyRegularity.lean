@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Bailleul, H. Eulry, T. Robert,
-   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v1,
+   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v2,
    https://arxiv.org/abs/2202.09628. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,13 +34,13 @@ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Total
 import TauCeti.Topology.Algebra.Module.WeakSpace
 
 /-!
-# Energy Functional Regularity and Weak Solutions (`arXiv:2202.09628v1`)
+# Energy Functional Regularity and Weak Solutions (`arXiv:2202.09628v2`)
 
 Regularity of the energy functional $\Phi$ on the energy Hilbert space $\mathscr{E}$, variational
 characterization of weak solutions to $-H_c u + a u = f(\cdot, u)$, evenness of $\Phi$ for odd
 nonlinearities, and compact-embedding Nemytskii continuity helpers for Section 3 of
 I. Bailleul, H. Eulry, and T. Robert, *Variational methods for some singular stochastic elliptic
-PDEs* (`arXiv:2202.09628v1`).
+PDEs* (`arXiv:2202.09628v2`).
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ PDEs* (`arXiv:2202.09628v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.09628v1`):
+- `main.tex` (`arXiv:2202.09628v2`):
   - Section 3, Lemma 7 (`main.tex:809-821`): `hasFDerivAt_energyFunctional`,
     `contDiff_energyFunctional`, `fderiv_energyFunctional_apply`.
   - Section 3, Definition 8 (, `main.tex:829-835`):

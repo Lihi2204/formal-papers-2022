@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mallory E. Gaspard, Alexander Vladimirsky,
-   "Optimal Driving Under Traffic Signal Uncertainty", arXiv:2201.04521,
+   "Optimal Driving Under Traffic Signal Uncertainty", arXiv:2201.04521v1,
    https://arxiv.org/abs/2201.04521. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,7 @@ module
 -/
 
 public import PaperLib.Optimization.Control.BoxControl
-public import PaperLib.Optimization.Multiobjective.Basic
-public import Papers.arxiv_2201_04521.PhaseG
+public import Papers.arxiv_2201_04521.ParetoFront
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -21,36 +20,23 @@ import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Optimal Driving Under Traffic Signal Uncertainty: Pareto Tradeoffs and Phase-$G$ Characteristics
+# Optimal Driving Under Traffic Signal Uncertainty: Phase-$G$ Characteristics & Example 1
 
-Formalizes the cumulative constituent objectives $(\mathcal{J}_1, \mathcal{J}_2, \mathcal{J}_3)$ and
-the $\mathcal{J}_3$-constrained fuel–discomfort Pareto front from Section 4.3
-(`numerics.tex:146–157`), together with the Pontryagin / method-of-characteristics three-stage
-structure, strong-convexity optimality, almost-everywhere uniqueness, and analytical Example 1
-instantiations in Phase $G$ from Section 5 (`examples.tex:13–33`) of Mallory E. Gaspard and
-Alexander Vladimirsky, *"Optimal Driving Under Traffic Signal Uncertainty"* (`arXiv:2201.04521`,
-CC BY 4.0).
+Formalizes the Pontryagin / method-of-characteristics three-stage structure, strong-convexity
+optimality, almost-everywhere uniqueness, and analytical Example 1 instantiations (including global
+Phase-$G$ optimality and $\mathcal{J}_3$-constrained Pareto efficiency on the speed-limit-saturated
+arc) from Section 5 (`examples.tex:13–33`) of Mallory E. Gaspard and Alexander Vladimirsky,
+*"Optimal Driving Under Traffic Signal Uncertainty"* (`arXiv:2201.04521v1`, CC BY 4.0), building on
+the constituent-cost and Pareto-front infrastructure in `Papers.arxiv_2201_04521.ParetoFront`.
 
 ## Main declarations
 
-* `Papers.arxiv_2201_04521.cumFuelCost`, `cumComfortCost`, `cumTimeCost`, `fuelComfortPair`,
-  `cumConstituentCost`: cumulative fuel ($\mathcal{J}_1$), acceleration-discomfort
-  ($\mathcal{J}_2$), and travel-time ($\mathcal{J}_3$) objectives along a trajectory.
-* `Papers.arxiv_2201_04521.phaseGCost_eq_weighted_cumCosts`,
-  `phaseGCost_eq_weightedObj_constituents`: exact weighted decomposition of $\mathcal{J}_G$ into
-  $(\mathcal{J}_1, \mathcal{J}_2, \mathcal{J}_3)$.
-* `Papers.arxiv_2201_04521.admPhaseGSet`, `admTd`, `isEfficient_fuelComfort_of_constrained_min`,
-  `isEfficient_fuelComfort_of_phaseGOptimal`, `isWeaklyEfficient_fuelComfort_of_phaseGOptimal`,
-  `isEfficient_benchmarkSignal_at_vBar`: $\mathcal{J}_3$-constrained Pareto efficiency
-  (`Multiobjective.IsEfficient` and `Multiobjective.IsWeaklyEfficient`) of $K$-optimal trajectories
-  with $\mathcal{J}_3 = T^\dagger$.
 * `Papers.arxiv_2201_04521.phaseGOptAccel`, `unique_minimizer_phaseGHamiltonian_nonneg`,
   `phaseGHamiltonian_strong_convexity_controlSet`: unique pointwise Hamiltonian minimizer via
   `Dynamics.quadControlObjective` and `Dynamics.quadControlMinimizer` on $[-\alpha, \beta]$.
@@ -71,9 +57,6 @@ CC BY 4.0).
 
 ## Source correspondence
 
-* `numerics.tex` lines 146–157 (Section 4.3): `cumFuelCost`,
-  `cumComfortCost`, `cumTimeCost`, `fuelComfortPair`, `phaseGCost_eq_weighted_cumCosts`, `admTd`,
-  `isEfficient_fuelComfort_of_phaseGOptimal`, `isWeaklyEfficient_fuelComfort_of_phaseGOptimal`.
 * `examples.tex` lines 13–33 (Section 5, Example 1 and Figure 2):
   `phaseGOptAccel`, `characteristicAccel`, `characteristicAccel_three_stages`,
   `hjb_characteristic_control_three_stages`, `characteristicControl`,
@@ -94,430 +77,6 @@ namespace Papers.arxiv_2201_04521
 
 open Filter InnerProductSpace MeasureTheory Metric Set Topology
 
-/-! ### Cumulative Constituent Costs and Weighted Scalarization (`numerics.tex:146–153`) -/
-
-section ConstituentCosts
-
-/-- Cumulative fuel-consumption cost $\mathcal{J}_1 = \int_t^T \gamma [a(r)]_+\,dr$
-(`numerics.tex:149–152`). -/
-def cumFuelCost (gamma t T : ℝ) (a : ℝ → ℝ) : ℝ :=
-  ∫ r in t..T, fuelRunningCost gamma (a r)
-
-/-- Cumulative acceleration-discomfort cost $\mathcal{J}_2 = \int_t^T a(r)^2\,dr$
-(`numerics.tex:149–152`). -/
-def cumComfortCost (t T : ℝ) (a : ℝ → ℝ) : ℝ :=
-  ∫ r in t..T, comfortRunningCost (a r)
-
-/-- Cumulative travel-time cost $\mathcal{J}_3 = T - t = \int_t^T 1\,dr$
-(`numerics.tex:149–152`). -/
-def cumTimeCost (t T : ℝ) : ℝ :=
-  T - t
-
-/-- Two-criterion fuel–discomfort vector $(\mathcal{J}_1, \mathcal{J}_2)$ evaluated on `Fin 2`
-(`numerics.tex:154–157`). -/
-def fuelComfortPair (gamma t T : ℝ) (a : ℝ → ℝ) : Fin 2 → ℝ :=
-  ![cumFuelCost gamma t T a, cumComfortCost t T a]
-
-/-- Full three-criterion cumulative cost vector $(\mathcal{J}_1, \mathcal{J}_2, \mathcal{J}_3)$
-(`numerics.tex:151–152`). -/
-def cumConstituentCost (gamma t T : ℝ) (a : ℝ → ℝ) : Fin 3 → ℝ :=
-  ![cumFuelCost gamma t T a, cumComfortCost t T a, cumTimeCost t T]
-
-lemma cumFuelCost_def (gamma t T : ℝ) (a : ℝ → ℝ) :
-    cumFuelCost gamma t T a = ∫ r in t..T, fuelRunningCost gamma (a r) := by rw [cumFuelCost]
-lemma cumComfortCost_def (t T : ℝ) (a : ℝ → ℝ) :
-    cumComfortCost t T a = ∫ r in t..T, comfortRunningCost (a r) := by rw [cumComfortCost]
-lemma cumTimeCost_def (t T : ℝ) : cumTimeCost t T = T - t := by rw [cumTimeCost]
-lemma fuelComfortPair_def (gamma t T : ℝ) (a : ℝ → ℝ) :
-    fuelComfortPair gamma t T a = ![cumFuelCost gamma t T a, cumComfortCost t T a] := by
-  rw [fuelComfortPair]
-lemma cumConstituentCost_def (gamma t T : ℝ) (a : ℝ → ℝ) :
-    cumConstituentCost gamma t T a =
-      ![cumFuelCost gamma t T a, cumComfortCost t T a, cumTimeCost t T] := by
-  rw [cumConstituentCost]
-
-@[simp, grind =] lemma cumFuelCost_apply (gamma t T : ℝ) (a : ℝ → ℝ) :
-    cumFuelCost gamma t T a = ∫ r in t..T, fuelRunningCost gamma (a r) := by rw [cumFuelCost]
-@[simp, grind =] lemma cumComfortCost_apply (t T : ℝ) (a : ℝ → ℝ) :
-    cumComfortCost t T a = ∫ r in t..T, comfortRunningCost (a r) := by rw [cumComfortCost]
-@[simp, grind =] lemma cumTimeCost_apply (t T : ℝ) : cumTimeCost t T = T - t := by rw [cumTimeCost]
-@[simp, grind =] lemma fuelComfortPair_zero (gamma t T : ℝ) (a : ℝ → ℝ) :
-    fuelComfortPair gamma t T a 0 = cumFuelCost gamma t T a := by simp [fuelComfortPair_def]
-@[simp, grind =] lemma fuelComfortPair_one (gamma t T : ℝ) (a : ℝ → ℝ) :
-    fuelComfortPair gamma t T a 1 = cumComfortCost t T a := by simp [fuelComfortPair_def]
-@[simp, grind =] lemma cumConstituentCost_zero (gamma t T : ℝ) (a : ℝ → ℝ) :
-    cumConstituentCost gamma t T a 0 = cumFuelCost gamma t T a := by simp [cumConstituentCost_def]
-@[simp, grind =] lemma cumConstituentCost_one (gamma t T : ℝ) (a : ℝ → ℝ) :
-    cumConstituentCost gamma t T a 1 = cumComfortCost t T a := by simp [cumConstituentCost_def]
-@[simp, grind =] lemma cumConstituentCost_two (gamma t T : ℝ) (a : ℝ → ℝ) :
-    cumConstituentCost gamma t T a 2 = cumTimeCost t T := by simp [cumConstituentCost_def]
-
-/-- `cumTimeCost t T` equals the integral of the unit running cost $K_3 \equiv 1$ over $[t, T]$. -/
-theorem cumTimeCost_eq_integral (t T : ℝ) (a : ℝ → ℝ) :
-    cumTimeCost t T = ∫ r in t..T, timeRunningCost (a r) := by
-  simp [intervalIntegral.integral_const]
-
-/-- Proportionality scaling $\mathcal{J}_1(\gamma) = \gamma \mathcal{J}_1(1)$ of `cumFuelCost`. -/
-theorem cumFuelCost_eq_mul_one (gamma t T : ℝ) (a : ℝ → ℝ) :
-    cumFuelCost gamma t T a = gamma * cumFuelCost 1 t T a := by
-  simp only [cumFuelCost_apply, fuelRunningCost_apply, one_mul, intervalIntegral.integral_const_mul]
-
-/-- Any bounded measurable acceleration has an interval-integrable fuel running cost. -/
-theorem intervalIntegrable_fuelRunningCost {a : ℝ → ℝ} (ha_meas : Measurable a)
-    {M : ℝ} (ha_bdd : ∀ s, ‖a s‖ ≤ M) (gamma s₁ s₂ : ℝ) :
-    IntervalIntegrable (fun r ↦ fuelRunningCost gamma (a r)) volume s₁ s₂ := by
-  have hm : Measurable (fun r ↦ fuelRunningCost gamma (a r)) := by
-    simp only [fuelRunningCost_apply]; exact (ha_meas.max measurable_const).const_mul gamma
-  refine intervalIntegrable_of_measurable_bounded hm (M := |gamma| * max M 0) (fun s ↦ ?_) s₁ s₂
-  rw [fuelRunningCost_apply, Real.norm_eq_abs, abs_mul, abs_of_nonneg (le_max_right (a s) 0)]
-  have ha_le : a s ≤ M := (le_abs_self (a s)).trans (by simpa [Real.norm_eq_abs] using ha_bdd s)
-  exact mul_le_mul_of_nonneg_left
-    (max_le (ha_le.trans (le_max_left M 0)) (le_max_right M 0)) (abs_nonneg gamma)
-
-/-- Any bounded measurable acceleration has an interval-integrable comfort running cost. -/
-theorem intervalIntegrable_comfortRunningCost {a : ℝ → ℝ} (ha_meas : Measurable a)
-    {M : ℝ} (ha_bdd : ∀ s, ‖a s‖ ≤ M) (s₁ s₂ : ℝ) :
-    IntervalIntegrable (fun r ↦ comfortRunningCost (a r)) volume s₁ s₂ := by
-  have hm : Measurable (fun r ↦ comfortRunningCost (a r)) := by
-    simp only [comfortRunningCost_apply]; exact ha_meas.pow_const 2
-  refine intervalIntegrable_of_measurable_bounded hm (M := (max M 0) ^ 2) (fun s ↦ ?_) s₁ s₂
-  rw [comfortRunningCost_apply, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-  have habs : |a s| ≤ max M 0 :=
-    (by simpa [Real.norm_eq_abs] using ha_bdd s : |a s| ≤ M).trans (le_max_left M 0)
-  nlinarith [abs_le.mp habs, le_max_right M 0]
-
-/-- Nonnegativity of `cumFuelCost` for $\gamma \ge 0$ and $t \le T$. -/
-theorem cumFuelCost_nonneg {gamma t T : ℝ} (hgamma : 0 ≤ gamma) (htT : t ≤ T) (a : ℝ → ℝ) :
-    0 ≤ cumFuelCost gamma t T a := by
-  rw [cumFuelCost_apply]
-  exact intervalIntegral.integral_nonneg htT fun r _ ↦ by
-    rw [fuelRunningCost_apply]; exact mul_nonneg hgamma (le_max_right (a r) 0)
-
-/-- Nonnegativity of `cumComfortCost` for $t \le T$. -/
-theorem cumComfortCost_nonneg {t T : ℝ} (htT : t ≤ T) (a : ℝ → ℝ) :
-    0 ≤ cumComfortCost t T a := by
-  rw [cumComfortCost_apply]
-  exact intervalIntegral.integral_nonneg htT fun r _ ↦ by
-    rw [comfortRunningCost_apply]; exact sq_nonneg (a r)
-
-/-- Nonnegativity of `cumTimeCost` for $t \le T$. -/
-theorem cumTimeCost_nonneg {t T : ℝ} (htT : t ≤ T) : 0 ≤ cumTimeCost t T := by
-  rw [cumTimeCost_apply]; exact sub_nonneg.mpr htT
-
-/-- **Weighted Constituent Decomposition of `phaseGCost` (`numerics.tex:147–152`)**: for any
-nonzero fuel proportionality constant $\gamma \ne 0$ and bounded measurable control $a$,
-$\mathcal{J}_G = (c_1 / \gamma) \mathcal{J}_1 + c_2 \mathcal{J}_2 + c_3 \mathcal{J}_3$. -/
-theorem phaseGCost_eq_weighted_cumCosts (S : TrafficSignal) (x : StateVec) (t T : ℝ)
-    {gamma : ℝ} (hgamma : gamma ≠ 0) {a : ℝ → ℝ} (ha_meas : Measurable a)
-    {M : ℝ} (ha_bdd : ∀ s, ‖a s‖ ≤ M) :
-    phaseGCost S x t T a =
-      (S.c1 / gamma) * cumFuelCost gamma t T a + S.c2 * cumComfortCost t T a +
-        S.c3 * cumTimeCost t T := by
-  have hi1 := (intervalIntegrable_fuelRunningCost ha_meas ha_bdd gamma t T).const_mul (S.c1 / gamma)
-  have hi2 := (intervalIntegrable_comfortRunningCost ha_meas ha_bdd t T).const_mul S.c2
-  have hi3 : IntervalIntegrable (fun r ↦ S.c3 * timeRunningCost (a r)) volume t T := by
-    simp only [timeRunningCost_apply, mul_one]; exact intervalIntegrable_const
-  rw [phaseGCost_apply, show (fun r ↦ runningCost S (odeTraj t x a r) (a r)) =
-      fun r ↦ (S.c1 / gamma) * fuelRunningCost gamma (a r) + S.c2 * comfortRunningCost (a r) +
-        S.c3 * timeRunningCost (a r) from
-      funext fun r ↦ runningCost_eq_weighted_constituents S (odeTraj t x a r) (a r) hgamma,
-    intervalIntegral.integral_add (hi1.add hi2) hi3, intervalIntegral.integral_add hi1 hi2,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, ← cumTimeCost_eq_integral t T a, cumFuelCost_apply,
-    cumComfortCost_apply]
-
-/-- Specialization of `phaseGCost_eq_weighted_cumCosts` to `controlSet S`-valued controls. -/
-theorem phaseGCost_eq_weighted_cumCosts_of_mem_controlSet (S : TrafficSignal) (x : StateVec)
-    (t T : ℝ) {gamma : ℝ} (hgamma : gamma ≠ 0) {a : ℝ → ℝ}
-    (ha_meas : Measurable a) (ha_mem : ∀ s, a s ∈ controlSet S) :
-    phaseGCost S x t T a =
-      (S.c1 / gamma) * cumFuelCost gamma t T a + S.c2 * cumComfortCost t T a +
-        S.c3 * cumTimeCost t T :=
-  phaseGCost_eq_weighted_cumCosts S x t T hgamma ha_meas (control_norm_bound ha_mem)
-
-/-- Representation of `phaseGCost` as `Multiobjective.weightedObj` on the three-criterion map
-`cumConstituentCost`. -/
-theorem phaseGCost_eq_weightedObj_constituents (S : TrafficSignal) (x : StateVec) (t T : ℝ)
-    {gamma : ℝ} (hgamma : gamma ≠ 0) {a : ℝ → ℝ}
-    (ha_meas : Measurable a) (ha_mem : ∀ s, a s ∈ controlSet S) :
-    phaseGCost S x t T a =
-      Multiobjective.weightedObj ![S.c1 / gamma, S.c2, S.c3]
-        (fun p : (ℝ → ℝ) × ℝ ↦ cumConstituentCost gamma t p.2 p.1) (a, T) := by
-  rw [phaseGCost_eq_weighted_cumCosts_of_mem_controlSet S x t T hgamma ha_meas ha_mem,
-    Multiobjective.weightedObj_apply, Fin.sum_univ_three]
-  simp [add_assoc]
-
-/-- Representation of `phaseGCost` as the two-criterion `Multiobjective.weightedObj` of
-`fuelComfortPair` plus $c_3 \mathcal{J}_3$. -/
-theorem phaseGCost_eq_weightedObj_fuelComfort_add_time (S : TrafficSignal) (x : StateVec)
-    (t T : ℝ) {gamma : ℝ} (hgamma : gamma ≠ 0) {a : ℝ → ℝ}
-    (ha_meas : Measurable a) (ha_mem : ∀ s, a s ∈ controlSet S) :
-    phaseGCost S x t T a =
-      Multiobjective.weightedObj ![S.c1 / gamma, S.c2]
-        (fun p : (ℝ → ℝ) × ℝ ↦ fuelComfortPair gamma t p.2 p.1) (a, T) +
-        S.c3 * cumTimeCost t T := by
-  rw [phaseGCost_eq_weighted_cumCosts_of_mem_controlSet S x t T hgamma ha_meas ha_mem,
-    Multiobjective.weightedObj_fin_two, fuelComfortPair_zero, fuelComfortPair_one]
-  simp
-
-end ConstituentCosts
-
-/-! ### $\mathcal{J}_3$-Constrained Fuel–Discomfort Pareto Efficiency (`numerics.tex:153–157`) -/
-
-section ParetoEfficiency
-
-/-- Set of all admissible Phase-$G$ control-horizon pairs `(a, T)` starting from `(t, x)`. -/
-def admPhaseGSet (S : TrafficSignal) (x : StateVec) (t : ℝ) : Set ((ℝ → ℝ) × ℝ) :=
-  {p | IsAdmissiblePhaseG S t x p.1 p.2}
-
-/-- $\mathcal{J}_3$-constrained Phase-$G$ feasible set of admissible pairs `(a, T)` reaching
-$d^*$ in at most $T^\dagger$ seconds (`numerics.tex:154–155`). -/
-def admTd (S : TrafficSignal) (x : StateVec) (t Td : ℝ) : Set ((ℝ → ℝ) × ℝ) :=
-  {p | IsAdmissiblePhaseG S t x p.1 p.2 ∧ cumTimeCost t p.2 ≤ Td}
-
-lemma admPhaseGSet_def (S : TrafficSignal) (x : StateVec) (t : ℝ) :
-    admPhaseGSet S x t = {p | IsAdmissiblePhaseG S t x p.1 p.2} := by rw [admPhaseGSet]
-lemma admTd_def (S : TrafficSignal) (x : StateVec) (t Td : ℝ) :
-    admTd S x t Td = {p | IsAdmissiblePhaseG S t x p.1 p.2 ∧ cumTimeCost t p.2 ≤ Td} := by
-  rw [admTd]
-
-@[simp, grind =] lemma mem_admPhaseGSet_iff {S : TrafficSignal} {x : StateVec} {t : ℝ}
-    {p : (ℝ → ℝ) × ℝ} : p ∈ admPhaseGSet S x t ↔ IsAdmissiblePhaseG S t x p.1 p.2 := by
-  rw [admPhaseGSet_def]; rfl
-
-@[simp, grind =] lemma mem_admTd_iff {S : TrafficSignal} {x : StateVec} {t Td : ℝ}
-    {p : (ℝ → ℝ) × ℝ} :
-    p ∈ admTd S x t Td ↔ IsAdmissiblePhaseG S t x p.1 p.2 ∧ cumTimeCost t p.2 ≤ Td := by
-  rw [admTd_def]; rfl
-
-theorem admTd_subset_admPhaseGSet (S : TrafficSignal) (x : StateVec) (t Td : ℝ) :
-    admTd S x t Td ⊆ admPhaseGSet S x t := fun _ hp ↦ (mem_admTd_iff.mp hp).1
-
-/-- An admissible Phase-$G$ pair `(a_star, T_star)` achieves `phaseGValue S x` if and only if it
-minimizes `phaseGCost S x t` over `admPhaseGSet S x t`. -/
-theorem phaseGCost_eq_phaseGValue_iff_isMinOn {S : TrafficSignal} {x : StateVec} {t : ℝ}
-    {a_star : ℝ → ℝ} {T_star : ℝ} (hadm : IsAdmissiblePhaseG S t x a_star T_star) :
-    phaseGCost S x t T_star a_star = phaseGValue S x ↔
-      IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost S x t p.2 p.1)
-        (admPhaseGSet S x t) (a_star, T_star) := by
-  rw [phaseGValue_eq_sInf_at S x t, isMinOn_iff]
-  have hbdd : BddBelow {c : ℝ | ∃ a T, IsAdmissiblePhaseG S t x a T ∧ c = phaseGCost S x t T a} :=
-    ⟨0, fun _ ⟨a, _, ha, hc⟩ ↦ hc ▸ phaseGCost_nonneg (isAdmissiblePhaseG_iff.mp ha).2.2.1 a⟩
-  have hne : {c : ℝ | ∃ a T, IsAdmissiblePhaseG S t x a T ∧ c = phaseGCost S x t T a}.Nonempty :=
-    ⟨phaseGCost S x t T_star a_star, a_star, T_star, hadm, rfl⟩
-  refine ⟨fun heq p hp ↦ ?_, fun hmin ↦ le_antisymm
-    (le_csInf hne fun _ h ↦ by
-      rcases h with ⟨a, T, ha, rfl⟩; exact hmin (a, T) (mem_admPhaseGSet_iff.mpr ha))
-    (csInf_le hbdd ⟨a_star, T_star, hadm, rfl⟩)⟩
-  dsimp only; rw [heq]; exact csInf_le hbdd ⟨p.1, p.2, mem_admPhaseGSet_iff.mp hp, rfl⟩
-
-private lemma isMinOn_weightedObj_constituents_of_phaseGOptimal {S : TrafficSignal} {x : StateVec}
-    {t gamma : ℝ} (hgamma : gamma ≠ 0) {a_star : ℝ → ℝ} {T_star : ℝ}
-    (hadm : IsAdmissiblePhaseG S t x a_star T_star)
-    (hmin : IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost S x t p.2 p.1)
-      (admPhaseGSet S x t) (a_star, T_star)) :
-    IsMinOn (Multiobjective.weightedObj ![S.c1 / gamma, S.c2, S.c3]
-      (fun p : (ℝ → ℝ) × ℝ ↦ cumConstituentCost gamma t p.2 p.1))
-      (admPhaseGSet S x t) (a_star, T_star) := by
-  rcases isAdmissiblePhaseG_iff.mp hadm with ⟨hm_star, hmem_star, _⟩
-  rw [isMinOn_iff] at hmin ⊢
-  intro p hp
-  rcases isAdmissiblePhaseG_iff.mp (mem_admPhaseGSet_iff.mp hp) with ⟨hm_p, hmem_p, _⟩
-  have e1 := phaseGCost_eq_weightedObj_constituents S x t T_star hgamma hm_star hmem_star
-  have e2 := phaseGCost_eq_weightedObj_constituents S x t p.2 hgamma hm_p hmem_p
-  have hle := hmin p hp
-  dsimp only at hle ⊢; rwa [← e1, ← e2]
-
-/-- Full three-criterion Pareto efficiency of any Phase-$G$ $K$-optimal trajectory when
-$\gamma, c_1, c_2, c_3 > 0$. -/
-theorem isEfficient_cumConstituentCost_of_phaseGOptimal {S : TrafficSignal} {x : StateVec}
-    {t gamma : ℝ} (hgamma : 0 < gamma) (hc1 : 0 < S.c1) (hc2 : 0 < S.c2) (hc3 : 0 < S.c3)
-    {a_star : ℝ → ℝ} {T_star : ℝ} (hadm : IsAdmissiblePhaseG S t x a_star T_star)
-    (hmin : IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost S x t p.2 p.1)
-      (admPhaseGSet S x t) (a_star, T_star)) :
-    Multiobjective.IsEfficient (admPhaseGSet S x t)
-      (fun p ↦ cumConstituentCost gamma t p.2 p.1) (a_star, T_star) :=
-  Multiobjective.isEfficient_of_isMinOn_weightedObj (w := ![S.c1 / gamma, S.c2, S.c3])
-    (mem_admPhaseGSet_iff.mpr hadm)
-    (fun i ↦ by fin_cases i <;> [exact div_pos hc1 hgamma; exact hc2; exact hc3])
-    (isMinOn_weightedObj_constituents_of_phaseGOptimal hgamma.ne' hadm hmin)
-
-/-- Weak three-criterion Pareto efficiency of any Phase-$G$ $K$-optimal trajectory when
-$\gamma > 0$ and at least one weight $c_i$ is strictly positive. -/
-theorem isWeaklyEfficient_cumConstituentCost_of_phaseGOptimal {S : TrafficSignal} {x : StateVec}
-    {t gamma : ℝ} (hgamma : 0 < gamma) (hc_pos : 0 < S.c1 ∨ 0 < S.c2 ∨ 0 < S.c3)
-    {a_star : ℝ → ℝ} {T_star : ℝ} (hadm : IsAdmissiblePhaseG S t x a_star T_star)
-    (hmin : IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost S x t p.2 p.1)
-      (admPhaseGSet S x t) (a_star, T_star)) :
-    Multiobjective.IsWeaklyEfficient (admPhaseGSet S x t)
-      (fun p ↦ cumConstituentCost gamma t p.2 p.1) (a_star, T_star) :=
-  Multiobjective.isWeaklyEfficient_of_isMinOn_weightedObj (w := ![S.c1 / gamma, S.c2, S.c3])
-    (mem_admPhaseGSet_iff.mpr hadm)
-    (fun i ↦ by fin_cases i <;> [exact div_nonneg S.c1_nonneg hgamma.le; exact S.c2_nonneg;
-      exact S.c3_nonneg])
-    (by rcases hc_pos with h1 | h2 | h3; exacts [⟨0, div_pos h1 hgamma⟩, ⟨1, h2⟩, ⟨2, h3⟩])
-    (isMinOn_weightedObj_constituents_of_phaseGOptimal hgamma.ne' hadm hmin)
-
-/-- **$\mathcal{J}_3$-Constrained Fuel–Discomfort Pareto Efficiency (`numerics.tex:154–157`)**:
-if $\gamma > 0$, $c_1 > 0$, $c_2 > 0$, and `(a_star, T_star)` minimizes `phaseGCost` over
-`admTd S x t Td` with $\mathcal{J}_3(T^*) = T^\dagger$, then `(a_star, T_star)` is Pareto efficient
-(`Multiobjective.IsEfficient`) for $(\mathcal{J}_1, \mathcal{J}_2)$ on `admTd S x t Td`. -/
-theorem isEfficient_fuelComfort_of_constrained_min {S : TrafficSignal} {x : StateVec}
-    {t Td gamma : ℝ} (hgamma : 0 < gamma) (hc1 : 0 < S.c1) (hc2 : 0 < S.c2)
-    {a_star : ℝ → ℝ} {T_star : ℝ} (hmem_star : (a_star, T_star) ∈ admTd S x t Td)
-    (htime_eq : cumTimeCost t T_star = Td)
-    (hmin : IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost S x t p.2 p.1)
-      (admTd S x t Td) (a_star, T_star)) :
-    Multiobjective.IsEfficient (admTd S x t Td)
-      (fun p ↦ fuelComfortPair gamma t p.2 p.1) (a_star, T_star) := by
-  rw [Multiobjective.isEfficient_iff_eq_of_le]
-  refine ⟨hmem_star, fun p hp hle ↦ ?_⟩
-  rcases mem_admTd_iff.mp hmem_star with ⟨hadm_star, _⟩
-  rcases mem_admTd_iff.mp hp with ⟨hadm_p, htime_p⟩
-  rcases isAdmissiblePhaseG_iff.mp hadm_star with ⟨hm_star, hctrl_star, _⟩
-  rcases isAdmissiblePhaseG_iff.mp hadm_p with ⟨hm_p, hctrl_p, _⟩
-  have h1_le : cumFuelCost gamma t p.2 p.1 ≤ cumFuelCost gamma t T_star a_star := by
-    simpa using hle 0
-  have h2_le : cumComfortCost t p.2 p.1 ≤ cumComfortCost t T_star a_star := by simpa using hle 1
-  have h3_le : S.c3 * cumTimeCost t p.2 ≤ S.c3 * cumTimeCost t T_star :=
-    mul_le_mul_of_nonneg_left (htime_eq ▸ htime_p) S.c3_nonneg
-  have hw1 : 0 < S.c1 / gamma := div_pos hc1 hgamma
-  have heq_star := phaseGCost_eq_weighted_cumCosts_of_mem_controlSet S x t T_star hgamma.ne'
-    hm_star hctrl_star
-  have heq_p := phaseGCost_eq_weighted_cumCosts_of_mem_controlSet S x t p.2 hgamma.ne' hm_p hctrl_p
-  have hcost_ge : phaseGCost S x t T_star a_star ≤ phaseGCost S x t p.2 p.1 :=
-    isMinOn_iff.mp hmin p hp
-  have h1_eq : cumFuelCost gamma t p.2 p.1 = cumFuelCost gamma t T_star a_star := by
-    by_contra hne
-    linarith [mul_lt_mul_of_pos_left (lt_of_le_of_ne h1_le hne) hw1,
-      mul_le_mul_of_nonneg_left h2_le hc2.le]
-  have h2_eq : cumComfortCost t p.2 p.1 = cumComfortCost t T_star a_star := by
-    by_contra hne
-    linarith [mul_le_mul_of_nonneg_left h1_le hw1.le,
-      mul_lt_mul_of_pos_left (lt_of_le_of_ne h2_le hne) hc2]
-  ext i; fin_cases i
-  · simpa only [Fin.zero_eta, fuelComfortPair_zero] using h1_eq
-  · simpa only [Fin.mk_one, fuelComfortPair_one] using h2_eq
-
-/-- **HJB Scalarization to $\mathcal{J}_3$-Constrained Pareto Front (`numerics.tex:155–157`)**:
-any unconstrained Phase-$G$ $K$-optimal trajectory `(a_star, T_star)` with $\gamma, c_1, c_2 > 0$
-and $\mathcal{J}_3(T^*) = T^\dagger$ lies on the $\mathcal{J}_3$-constrained Pareto front of
-`admTd S x t Td`. -/
-theorem isEfficient_fuelComfort_of_phaseGOptimal {S : TrafficSignal} {x : StateVec}
-    {t Td gamma : ℝ} (hgamma : 0 < gamma) (hc1 : 0 < S.c1) (hc2 : 0 < S.c2)
-    {a_star : ℝ → ℝ} {T_star : ℝ} (hadm : IsAdmissiblePhaseG S t x a_star T_star)
-    (htime_eq : cumTimeCost t T_star = Td)
-    (hmin : IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost S x t p.2 p.1)
-      (admPhaseGSet S x t) (a_star, T_star)) :
-    Multiobjective.IsEfficient (admTd S x t Td)
-      (fun p ↦ fuelComfortPair gamma t p.2 p.1) (a_star, T_star) :=
-  isEfficient_fuelComfort_of_constrained_min hgamma hc1 hc2
-    (mem_admTd_iff.mpr ⟨hadm, htime_eq.le⟩) htime_eq
-    (hmin.of_subset (admTd_subset_admPhaseGSet S x t Td))
-
-/-- Value-function form of `isEfficient_fuelComfort_of_phaseGOptimal`: any admissible Phase-$G$
-trajectory achieving `phaseGCost S x t T_star a_star = phaseGValue S x` with $\gamma, c_1, c_2 > 0$
-and $\mathcal{J}_3 = T^\dagger$ is Pareto efficient on `admTd S x t Td`. -/
-theorem isEfficient_fuelComfort_of_eq_phaseGValue {S : TrafficSignal} {x : StateVec}
-    {t Td gamma : ℝ} (hgamma : 0 < gamma) (hc1 : 0 < S.c1) (hc2 : 0 < S.c2)
-    {a_star : ℝ → ℝ} {T_star : ℝ} (hadm : IsAdmissiblePhaseG S t x a_star T_star)
-    (htime_eq : cumTimeCost t T_star = Td)
-    (hval : phaseGCost S x t T_star a_star = phaseGValue S x) :
-    Multiobjective.IsEfficient (admTd S x t Td)
-      (fun p ↦ fuelComfortPair gamma t p.2 p.1) (a_star, T_star) :=
-  isEfficient_fuelComfort_of_phaseGOptimal hgamma hc1 hc2 hadm htime_eq
-    ((phaseGCost_eq_phaseGValue_iff_isMinOn hadm).mp hval)
-
-/-- Weak $\mathcal{J}_3$-constrained Pareto efficiency on `admTd S x t Td` under extreme weights
-($c_1 > 0 \lor c_2 > 0$). -/
-theorem isWeaklyEfficient_fuelComfort_of_constrained_min {S : TrafficSignal} {x : StateVec}
-    {t Td gamma : ℝ} (hgamma : 0 < gamma) (hc_pos : 0 < S.c1 ∨ 0 < S.c2)
-    {a_star : ℝ → ℝ} {T_star : ℝ} (hmem_star : (a_star, T_star) ∈ admTd S x t Td)
-    (htime_eq : cumTimeCost t T_star = Td)
-    (hmin : IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost S x t p.2 p.1)
-      (admTd S x t Td) (a_star, T_star)) :
-    Multiobjective.IsWeaklyEfficient (admTd S x t Td)
-      (fun p ↦ fuelComfortPair gamma t p.2 p.1) (a_star, T_star) := by
-  rw [Multiobjective.isWeaklyEfficient_iff]
-  refine ⟨hmem_star, fun p hp hdom ↦ ?_⟩
-  rcases mem_admTd_iff.mp hmem_star with ⟨hadm_star, _⟩
-  rcases mem_admTd_iff.mp hp with ⟨hadm_p, htime_p⟩
-  rcases isAdmissiblePhaseG_iff.mp hadm_star with ⟨hm_star, hctrl_star, _⟩
-  rcases isAdmissiblePhaseG_iff.mp hadm_p with ⟨hm_p, hctrl_p, _⟩
-  rw [Multiobjective.stronglyDominates_fin_two] at hdom
-  rcases hdom with ⟨h1_lt, h2_lt⟩
-  simp only [fuelComfortPair_zero, fuelComfortPair_one] at h1_lt h2_lt
-  have h3_le : S.c3 * cumTimeCost t p.2 ≤ S.c3 * cumTimeCost t T_star :=
-    mul_le_mul_of_nonneg_left (htime_eq ▸ htime_p) S.c3_nonneg
-  have heq_star := phaseGCost_eq_weighted_cumCosts_of_mem_controlSet S x t T_star hgamma.ne'
-    hm_star hctrl_star
-  have heq_p := phaseGCost_eq_weighted_cumCosts_of_mem_controlSet S x t p.2 hgamma.ne' hm_p hctrl_p
-  have hcost_ge : phaseGCost S x t T_star a_star ≤ phaseGCost S x t p.2 p.1 :=
-    isMinOn_iff.mp hmin p hp
-  rcases hc_pos with hc1 | hc2
-  · linarith [mul_lt_mul_of_pos_left h1_lt (div_pos hc1 hgamma),
-      mul_le_mul_of_nonneg_left h2_lt.le S.c2_nonneg]
-  · linarith [mul_le_mul_of_nonneg_left h1_lt.le (div_nonneg S.c1_nonneg hgamma.le),
-      mul_lt_mul_of_pos_left h2_lt hc2]
-
-/-- Unconstrained HJB specialization of `isWeaklyEfficient_fuelComfort_of_constrained_min`. -/
-theorem isWeaklyEfficient_fuelComfort_of_phaseGOptimal {S : TrafficSignal} {x : StateVec}
-    {t Td gamma : ℝ} (hgamma : 0 < gamma) (hc_pos : 0 < S.c1 ∨ 0 < S.c2)
-    {a_star : ℝ → ℝ} {T_star : ℝ} (hadm : IsAdmissiblePhaseG S t x a_star T_star)
-    (htime_eq : cumTimeCost t T_star = Td)
-    (hmin : IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost S x t p.2 p.1)
-      (admPhaseGSet S x t) (a_star, T_star)) :
-    Multiobjective.IsWeaklyEfficient (admTd S x t Td)
-      (fun p ↦ fuelComfortPair gamma t p.2 p.1) (a_star, T_star) :=
-  isWeaklyEfficient_fuelComfort_of_constrained_min hgamma hc_pos
-    (mem_admTd_iff.mpr ⟨hadm, htime_eq.le⟩) htime_eq
-    (hmin.of_subset (admTd_subset_admPhaseGSet S x t Td))
-
-/-- Non-vacuous `benchmarkSignal` instantiation at the speed limit $\bar{v} = 20.12$: for every
-$d \in [-100, 100]$, $c_1, c_2 > 0$, $c_3 \ge 0$, and $\gamma > 0$, coasting $a \equiv 0$ achieves
-`phaseGValue` (`phaseGValue_at_vBar`) and is $\mathcal{J}_3$-constrained Pareto efficient on
-`admTd`. -/
-theorem isEfficient_benchmarkSignal_at_vBar {c1 c2 c3 gamma d : ℝ}
-    (hc1 : 0 < c1) (hc2 : 0 < c2) (hc3 : 0 ≤ c3) (hgamma : 0 < gamma)
-    (hd : d ∈ Set.Icc (-100 : ℝ) 100) :
-    let S := benchmarkSignal c1 c2 c3 hc1.le hc2.le hc3
-    let T_star := (d - (-100)) / (2012 / 100)
-    Multiobjective.IsEfficient (admTd S (stateVec d (2012 / 100)) 0 T_star)
-      (fun p ↦ fuelComfortPair gamma 0 p.2 p.1) (fun _ ↦ 0, T_star) := by
-  intro S T_star
-  have hv_pos : (0 : ℝ) < 2012 / 100 := by norm_num
-  have hmul_T : (2012 / 100 : ℝ) * T_star = d - (-100) := by
-    dsimp [T_star]; field_simp [hv_pos.ne']
-  have hadm : IsAdmissiblePhaseG S 0 (stateVec d (2012 / 100)) (fun _ ↦ 0) T_star := by
-    rw [isAdmissiblePhaseG_iff]
-    refine ⟨measurable_const, fun _ ↦ zero_mem_controlSet S,
-      div_nonneg (sub_nonneg.mpr hd.1) hv_pos.le, fun r hr ↦ ?_, ?_, fun r hr ↦ ?_⟩
-    · rw [odeTraj_const, mem_spatialDomain_iff, dCoord_stateVec, vCoord_stateVec]
-      simp only [S, benchmarkSignal_dStar, benchmarkSignal_dBar, benchmarkSignal_vBar]
-      have h1 : 0 ≤ (2012 / 100 : ℝ) * (r - 0) := mul_nonneg hv_pos.le (sub_nonneg.mpr hr.1)
-      have h2 : (2012 / 100 : ℝ) * (r - 0) ≤ d - (-100) :=
-        (mul_le_mul_of_nonneg_left (by linarith [hr.2]) hv_pos.le).trans_eq hmul_T
-      exact ⟨⟨by linarith, by linarith [hd.2]⟩, ⟨by norm_num, by norm_num⟩⟩
-    · rw [odeTraj_const, dCoord_stateVec]
-      simp only [S, benchmarkSignal_dStar]; linarith [hmul_T]
-    · rw [odeTraj_const, dCoord_stateVec]
-      simp only [S, benchmarkSignal_dStar]
-      linarith [(mul_lt_mul_of_pos_left (by linarith [hr.2] : r - 0 < T_star) hv_pos).trans_eq
-        hmul_T]
-  have hval : phaseGCost S (stateVec d (2012 / 100)) 0 T_star (fun _ ↦ 0) =
-      phaseGValue S (stateVec d (2012 / 100)) := by
-    have hv := phaseGValue_at_vBar (S := S) (d := d) (by simpa [S] using hd)
-    simp only [S, benchmarkSignal_vBar, benchmarkSignal_dStar, benchmarkSignal_c3] at hv
-    rw [hv, phaseGCost_apply]
-    simp only [S, runningCost_apply, benchmarkSignal_c3, max_self, mul_zero,
-      zero_pow (by decide : 2 ≠ 0), zero_add, intervalIntegral.integral_const, smul_eq_mul,
-      sub_zero, T_star]
-    ring
-  exact isEfficient_fuelComfort_of_eq_phaseGValue hgamma (by simpa [S] using hc1)
-    (by simpa [S] using hc2) hadm (by simp [cumTimeCost_apply]) hval
-
-end ParetoEfficiency
-
 /-! ### Pointwise Hamiltonian Minimization and 3-Stage Characteristics (`examples.tex:16–18`) -/
 
 section Characteristics
@@ -529,7 +88,7 @@ def phaseGOptAccel (S : TrafficSignal) (pv : ℝ) : ℝ :=
 
 lemma phaseGOptAccel_def (S : TrafficSignal) (pv : ℝ) :
     phaseGOptAccel S pv = Dynamics.quadControlMinimizer S.beta_pos.le S.c2 (-(S.c1 + pv)) := by
-  rw [phaseGOptAccel]
+  have _ := S; rw [phaseGOptAccel]
 @[simp, grind =] lemma phaseGOptAccel_apply (S : TrafficSignal) (pv : ℝ) :
     phaseGOptAccel S pv = Dynamics.quadControlMinimizer S.beta_pos.le S.c2 (-(S.c1 + pv)) := by
   rw [phaseGOptAccel]
@@ -553,8 +112,8 @@ theorem pontryaginHamiltonian_nonneg_eq_quadControlObjective (S : TrafficSignal)
       Dynamics.quadControlObjective S.c2 (-(S.c1 + vCoord p)) (S.c3 - dCoord p * vCoord x) u := by
   have hp_inner : ⟪p, dynField x u⟫_ℝ = -dCoord p * vCoord x + vCoord p * u := by
     rw [dynField_apply, ← stateVec_eta p, inner_stateVec, dCoord_stateVec, vCoord_stateVec]; ring
-  rw [Dynamics.pontryaginHamiltonian_apply, Dynamics.quadControlObjective_apply, runningCost_apply,
-    max_eq_left hu, hp_inner]
+  rw [Dynamics.pontryaginHamiltonian_apply, Dynamics.quadControlObjective_apply,
+    runningCost_apply S, max_eq_left hu, hp_inner]
   ring
 
 /-- **Unique Pointwise Hamiltonian Minimizer on $[0, \beta]$**: when $c_2 > 0$, `a ∈ [0, β]`
@@ -821,7 +380,7 @@ def characteristicControl (S : TrafficSignal) (pd T s : ℝ) : ℝ :=
 
 lemma characteristicControl_def (S : TrafficSignal) (pd T s : ℝ) :
     characteristicControl S pd T s = phaseGOptAccel S (-pd * (T - s)) := by
-  rw [characteristicControl]
+  have _ := S; rw [characteristicControl]
 @[simp, grind =] lemma characteristicControl_apply (S : TrafficSignal) (pd T s : ℝ) :
     characteristicControl S pd T s = phaseGOptAccel S (-pd * (T - s)) := by
   rw [characteristicControl]
@@ -1234,12 +793,371 @@ lemma example1ControlA_def :
 lemma example1HorizonA_def : example1HorizonA = 8401403749 / 716775000 := by
   rw [example1HorizonA]
 
-/-- **Example 1A Genuine Three-Stage Admissibility and Exact Constituent Costs (`examples.tex:18,
-30–31`, Figure 2A)**: starting from $(80, 0)$ under $(c_1, c_2, c_3) = (0.025, 0.025, 0.95)$,
-`example1ControlA` exhibits all three strictly positive stages (`0 < t₁ < t₂ < T*`), is Phase-$G$
-admissible, and achieves exact constituent costs $\mathcal{J}_1 = 2012/100 = 20.12$,
+private lemma example1ControlA_min_time {a : ℝ → ℝ} {T : ℝ}
+    (hadm : IsAdmissiblePhaseG example1Signal 0 example1Start a T) : (10 : ℝ) < T := by
+  rcases isAdmissiblePhaseG_iff.mp hadm with ⟨ha_meas, ha_mem, hT_nn, hdom, hhit, _⟩
+  by_contra hle
+  push Not at hle
+  have hv_cont : Continuous (fun r ↦ vCoord (odeTraj 0 example1Start a r)) := by
+    simp only [vCoord_odeTraj, example1Start_def, vCoord_stateVec]
+    exact continuous_odeVel_of_bounded ha_meas (control_norm_bound ha_mem)
+  have hv_bdd_acc : ∀ r ∈ Set.Icc (0 : ℝ) 5,
+      vCoord (odeTraj 0 example1Start a r) ≤ (38 / 10 : ℝ) * r := by
+    intro r hr
+    rw [vCoord_odeTraj, example1Start_def, vCoord_stateVec, odeVel_def, zero_add]
+    have ha_int : IntervalIntegrable a volume 0 r :=
+      intervalIntegrable_of_measurable_bounded ha_meas (control_norm_bound ha_mem) 0 r
+    have hle_int := intervalIntegral.integral_mono_on hr.1 ha_int intervalIntegrable_const
+      fun s _ ↦ by
+        have hs := (mem_controlSet_iff.mp (ha_mem s)).2
+        rw [example1Signal_def, benchmarkSignal_beta] at hs; exact hs
+    rwa [intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm] at hle_int
+  have hv_bdd_vBar : ∀ r ∈ Set.Icc (0 : ℝ) T,
+      vCoord (odeTraj 0 example1Start a r) ≤ 2012 / 100 := fun r hr ↦ by
+    have hv := (mem_spatialDomain_iff.mp (hdom r hr)).2.2
+    rwa [example1Signal_def, benchmarkSignal_vBar] at hv
+  have hint_v_ub : (∫ r in (0 : ℝ)..T, vCoord (odeTraj 0 example1Start a r)) ≤ 1481 / 10 := by
+    have hint_lin : ∀ b : ℝ, IntervalIntegrable (fun r : ℝ ↦ (38 / 10 : ℝ) * r) volume 0 b :=
+      fun b ↦ (continuous_const.mul continuous_id).intervalIntegrable 0 b
+    have hint_id_eval : ∀ b : ℝ, (∫ r in (0 : ℝ)..b, r) = b ^ 2 / 2 := fun b ↦ by
+      have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
+        (f := fun r : ℝ ↦ r ^ 2 / 2) (f' := id)
+        (fun x _ ↦ by
+          have hd := (hasDerivAt_pow 2 x).div_const 2
+          simpa [Nat.cast_ofNat] using hd)
+        (continuous_id.intervalIntegrable 0 b)
+      simpa using h
+    by_cases hT5 : T ≤ 5
+    · have hle1 := intervalIntegral.integral_mono_on hT_nn
+        (hv_cont.intervalIntegrable 0 T) (hint_lin T)
+        fun r hr ↦ hv_bdd_acc r ⟨hr.1, hr.2.trans hT5⟩
+      have h1 : (∫ r in (0 : ℝ)..T, (38 / 10 : ℝ) * r) = (19 / 10) * T ^ 2 := by
+        rw [intervalIntegral.integral_const_mul, hint_id_eval T]; ring
+      rw [h1] at hle1
+      have hsq : T ^ 2 ≤ 5 ^ 2 := pow_le_pow_left₀ hT_nn hT5 2
+      linarith
+    · push Not at hT5
+      have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+        (hv_cont.intervalIntegrable 0 5) (hv_cont.intervalIntegrable 5 T)
+      have hle1 := intervalIntegral.integral_mono_on (by norm_num)
+        (hv_cont.intervalIntegrable 0 5) (hint_lin 5) hv_bdd_acc
+      have h1 : (∫ r in (0 : ℝ)..5, (38 / 10 : ℝ) * r) = 475 / 10 := by
+        rw [intervalIntegral.integral_const_mul, hint_id_eval 5]; norm_num
+      have hle2 := intervalIntegral.integral_mono_on hT5.le
+        (hv_cont.intervalIntegrable 5 T) (intervalIntegrable_const (μ := volume))
+        fun r hr ↦ hv_bdd_vBar r ⟨by linarith [hr.1], hr.2⟩
+      rw [intervalIntegral.integral_const, smul_eq_mul] at hle2
+      linarith
+  have hd_pos : dCoord (odeTraj 0 example1Start a T) =
+      80 - ∫ r in (0 : ℝ)..T, vCoord (odeTraj 0 example1Start a r) := by
+    rw [dCoord_odeTraj, example1Start_def, dCoord_stateVec, vCoord_stateVec, odePos_def]
+    congr 1; refine intervalIntegral.integral_congr fun r _ ↦ ?_
+    rw [vCoord_odeTraj, vCoord_stateVec]
+  rw [example1Signal_def, benchmarkSignal_dStar] at hhit
+  linarith
+
+private lemma example1ControlA_phaseGCost_le
+    (hadm_star :
+      IsAdmissiblePhaseG example1Signal 0 example1Start example1ControlA example1HorizonA)
+    {a : ℝ → ℝ} {T : ℝ} (hadm : IsAdmissiblePhaseG example1Signal 0 example1Start a T) :
+    phaseGCost example1Signal example1Start 0 example1HorizonA example1ControlA ≤
+      phaseGCost example1Signal example1Start 0 T a := by
+  let t₂ : ℝ := 34707 / 4750
+  let t₃ : ℝ := 10
+  let pd : ℝ := 95 / 2012
+  let lam : ℝ := 475 / 51172
+  let pv₁ : ℝ → ℝ := fun s ↦ (-25 / 1000 - pd * t₂) + pd * s
+  let pv₂ : ℝ → ℝ := fun s ↦ (-25 / 1000) + lam * (s - t₂)
+  have hT_gt : t₃ < T := example1ControlA_min_time hadm
+  have hTstar_gt : t₃ < example1HorizonA := by rw [example1HorizonA_def]; dsimp [t₃]; norm_num
+  have ht₂_nn : (0 : ℝ) ≤ t₂ := by dsimp [t₂]; norm_num
+  have ht₂₃ : t₂ ≤ t₃ := by dsimp [t₂, t₃]; norm_num
+  have hc2 : 0 < example1Signal.c2 := by rw [example1Signal_def, benchmarkSignal_c2]; norm_num
+  rcases isAdmissiblePhaseG_iff.mp hadm with ⟨ha_meas, ha_mem, _, hdom, hhit, _⟩
+  rcases isAdmissiblePhaseG_iff.mp hadm_star with
+    ⟨hstar_meas, hstar_mem, _, hdom_star, hhit_star, _⟩
+  have hst_star : ∀ s, t₂ ≤ s → example1ControlA s = 0 := fun s hs ↦ by
+    rw [example1ControlA_def]
+    obtain ⟨_, _, _, hs3⟩ := characteristicAccel_three_stages_of_pos
+      (by norm_num : (0 : ℝ) < 38 / 10) (34707 / 5030) (by norm_num : (0 : ℝ) < 475 / 503) 0
+    have ht₂_eq : 0 + (34707 / 5030 : ℝ) / (475 / 503) = t₂ := by dsimp [t₂]; norm_num
+    rw [ht₂_eq] at hs3; exact hs3 s hs
+  have hv_star_tail : ∀ r, t₂ ≤ r →
+      vCoord (odeTraj 0 example1Start example1ControlA r) = 2012 / 100 := by
+    intro r hr
+    have hconcat := odeTraj_concat hstar_meas hstar_mem (t₀ := 0) (t₁ := t₂) (r := r)
+      (x := example1Start)
+    have h02 : vCoord (odeTraj 0 example1Start example1ControlA t₂) = 2012 / 100 := by
+      obtain ⟨_, hs1, hs2, _⟩ := characteristicAccel_three_stages_of_pos
+        (by norm_num : (0 : ℝ) < 38 / 10) (34707 / 5030) (by norm_num : (0 : ℝ) < 475 / 503) 0
+      let t₁ : ℝ := 15593 / 4750
+      have ht₁_eq : 0 + (34707 / 5030 - 38 / 10 : ℝ) / (475 / 503) = t₁ := by
+        dsimp [t₁]; norm_num
+      have ht₂_eq : 0 + (34707 / 5030 : ℝ) / (475 / 503) = t₂ := by dsimp [t₂]; norm_num
+      rw [ht₁_eq] at hs1 hs2; rw [ht₂_eq] at hs2
+      have hst1 : ∀ s ≤ t₁, example1ControlA s = 38 / 10 := fun s hs ↦ by
+        rw [example1ControlA_def]; exact hs1 s hs
+      have hst2 : ∀ s ∈ Set.Icc t₁ t₂, example1ControlA s = (475 / 503) * (t₂ - s) :=
+        fun s hs ↦ by rw [example1ControlA_def]; exact (hs2 s hs).1.trans (hs2 s hs).2
+      have hx1 : odeTraj 0 example1Start example1ControlA t₁ =
+          stateVec (706858351 / 11875000) (15593 / 1250) := by
+        rw [odeTraj_congr_Ico (b := t₁) (a₂ := fun _ ↦ (38 / 10 : ℝ))
+          (fun s hs ↦ hst1 s hs.2.le) t₁ ⟨by dsimp [t₁]; norm_num, le_rfl⟩,
+          example1Start_def, odeTraj_const]
+        congr 1 <;> dsimp [t₁] <;> norm_num
+      let f₂ : ℝ → ℝ := fun s ↦ (38 / 10) + (-475 / 503) * (s - t₁)
+      have hf₂_eq : ∀ s ∈ Set.Icc t₁ t₂, example1ControlA s = f₂ s := fun s hs ↦ by
+        rw [hst2 s hs]; dsimp [f₂, t₁, t₂]; ring
+      rw [← odeTraj_concat hstar_meas hstar_mem (t₁ := t₁), hx1,
+        odeTraj_congr_Ico (b := t₂) (a₂ := f₂) (fun s hs ↦ hf₂_eq s ⟨hs.1, hs.2.le⟩) t₂
+          ⟨by dsimp [t₁, t₂]; norm_num, le_rfl⟩]
+      obtain ⟨hv, _, _⟩ := odeTraj_affine t₁ (706858351 / 11875000) (15593 / 1250)
+        (38 / 10) (-475 / 503) t₂
+      rw [vCoord_odeTraj, vCoord_stateVec]
+      change odeVel t₁ (15593 / 1250) (fun s ↦ (38 / 10) + (-475 / 503) * (s - t₁)) t₂ =
+        2012 / 100
+      rw [hv]; dsimp [t₁, t₂]; norm_num
+    rw [← hconcat, odeTraj_congr_Ico (b := r) (a₂ := fun _ ↦ (0 : ℝ))
+      (fun s hs ↦ hst_star s hs.1) r ⟨hr, le_rfl⟩, ← stateVec_eta (odeTraj 0 example1Start _ t₂),
+      odeTraj_const, vCoord_stateVec, h02]; ring
+  have hpt1 : ∀ s ∈ Set.Icc (0 : ℝ) t₂,
+      runningCost example1Signal (odeTraj 0 example1Start example1ControlA s)
+          (example1ControlA s) + pv₁ s * example1ControlA s ≤
+        runningCost example1Signal (odeTraj 0 example1Start a s) (a s) + pv₁ s * a s := by
+    intro s hs
+    let p : StateVec := stateVec pd (pv₁ s)
+    have hpv_nonpos : vCoord p ≤ 0 := by
+      rw [vCoord_stateVec]; dsimp [pv₁, pd, t₂] at hs ⊢; linarith [hs.2]
+    have hsc := phaseGHamiltonian_strong_convexity_controlSet hc2 (stateVec 0 0) p hpv_nonpos
+      (ha_mem s)
+    have hinner : ∀ w, ⟪p, dynField (stateVec 0 0) w⟫_ℝ = pv₁ s * w := fun w ↦ by
+      simp [p, dynField_apply, inner_stateVec]
+    have haStar_s : phaseGOptAccel example1Signal (vCoord p) = example1ControlA s := by
+      rw [vCoord_stateVec, show pv₁ s = (-25 / 1000 - pd * t₂) + pd * (s - 0) by
+        dsimp [pv₁]; ring,
+        phaseGOptAccel_affine_eq_characteristicAccel hc2, example1ControlA_def]
+      have hbeta : example1Signal.beta = 38 / 10 := by
+        rw [example1Signal_def, benchmarkSignal_beta]
+      have hc1 : example1Signal.c1 = 25 / 1000 := by
+        rw [example1Signal_def, benchmarkSignal_c1]
+      have hc2_eq : example1Signal.c2 = 25 / 1000 := by
+        rw [example1Signal_def, benchmarkSignal_c2]
+      rw [hbeta, hc1, hc2_eq]
+      congr 1 <;> dsimp [pd, t₂] <;> norm_num
+    have hK_indep : ∀ y w, runningCost example1Signal y w =
+        runningCost example1Signal (stateVec 0 0) w := fun _ _ ↦ by
+      rw [runningCost_apply, runningCost_apply]
+    rw [hinner, hinner, haStar_s] at hsc
+    have hsq : 0 ≤ example1Signal.c2 * (a s - example1ControlA s) ^ 2 :=
+      mul_nonneg hc2.le (sq_nonneg _)
+    rw [hK_indep (odeTraj 0 example1Start example1ControlA s),
+      hK_indep (odeTraj 0 example1Start a s)]
+    linarith
+  have hpt2 : ∀ s ∈ Set.Icc t₂ t₃,
+      runningCost example1Signal (odeTraj 0 example1Start example1ControlA s)
+          (example1ControlA s) + pv₂ s * example1ControlA s ≤
+        runningCost example1Signal (odeTraj 0 example1Start a s) (a s) + pv₂ s * a s := by
+    intro s hs
+    let p : StateVec := stateVec pd (pv₂ s)
+    have hpv_nonpos : vCoord p ≤ 0 := by
+      rw [vCoord_stateVec]; dsimp [pv₂, lam, t₂, t₃] at hs ⊢; linarith [hs.2]
+    have hsc := phaseGHamiltonian_strong_convexity_controlSet hc2 (stateVec 0 0) p hpv_nonpos
+      (ha_mem s)
+    have hinner : ∀ w, ⟪p, dynField (stateVec 0 0) w⟫_ℝ = pv₂ s * w := fun w ↦ by
+      simp [p, dynField_apply, inner_stateVec]
+    have haStar_s : phaseGOptAccel example1Signal (vCoord p) = example1ControlA s := by
+      rw [vCoord_stateVec, phaseGOptAccel_apply, hst_star s hs.1,
+        Dynamics.quadControlMinimizer_eq_left_of_le example1Signal.beta_pos.le hc2]
+      rw [example1Signal_def, benchmarkSignal_c1]
+      dsimp [pv₂, lam, t₂] at hs ⊢
+      have hmul : 0 ≤ (475 / 51172 : ℝ) * (s - 34707 / 4750) :=
+        mul_nonneg (by norm_num) (sub_nonneg.mpr hs.1)
+      linarith
+    have hK_indep : ∀ y w, runningCost example1Signal y w =
+        runningCost example1Signal (stateVec 0 0) w := fun _ _ ↦ by
+      rw [runningCost_apply, runningCost_apply]
+    rw [hinner, hinner, haStar_s] at hsc
+    have hsq : 0 ≤ example1Signal.c2 * (a s - example1ControlA s) ^ 2 :=
+      mul_nonneg hc2.le (sq_nonneg _)
+    rw [hK_indep (odeTraj 0 example1Start example1ControlA s),
+      hK_indep (odeTraj 0 example1Start a s)]
+    linarith
+  have hK_a_int : ∀ s₁ s₂, IntervalIntegrable
+      (fun s ↦ runningCost example1Signal (odeTraj 0 example1Start a s) (a s)) volume s₁ s₂ :=
+    intervalIntegrable_runningCost ha_meas ha_mem
+  have hK_star_int : ∀ s₁ s₂, IntervalIntegrable
+      (fun s ↦ runningCost example1Signal (odeTraj 0 example1Start example1ControlA s)
+        (example1ControlA s)) volume s₁ s₂ :=
+    intervalIntegrable_runningCost hstar_meas hstar_mem
+  have hibp_sum : ∀ {b : ℝ → ℝ}, Measurable b → (∀ s, b s ∈ controlSet example1Signal) →
+      ∀ {Tb : ℝ}, t₃ < Tb → dCoord (odeTraj 0 example1Start b Tb) = -100 →
+        IntervalIntegrable (fun s ↦ pv₁ s * b s) volume 0 t₂ ∧
+        IntervalIntegrable (fun s ↦ pv₂ s * b s) volume t₂ t₃ ∧
+        (∫ s in (0 : ℝ)..t₂, pv₁ s * b s) + (∫ s in t₂..t₃, pv₂ s * b s) =
+          -180 * pd + (pd - lam) * (∫ r in t₂..t₃, vCoord (odeTraj 0 example1Start b r)) +
+            pd * (∫ r in t₃..Tb, vCoord (odeTraj 0 example1Start b r)) := by
+    intro b hb_meas hb_mem Tb hTb hhit_b
+    obtain ⟨hint1, hibp1⟩ := integral_affine_costate_mul_accel hb_meas (control_norm_bound hb_mem)
+      0 t₂ 80 0 pd (-25 / 1000 - pd * t₂)
+    let x₂ := odeTraj 0 example1Start b t₂
+    obtain ⟨hint2, hibp2⟩ := integral_affine_costate_mul_accel hb_meas (control_norm_bound hb_mem)
+      t₂ t₃ (dCoord x₂) (vCoord x₂) lam (-25 / 1000)
+    have hpv₁_eq : (fun s ↦ (-25 / 1000 - pd * t₂) + pd * (s - 0)) = pv₁ := by
+      ext s; dsimp [pv₁]; ring
+    have hpv₂_eq : (fun s ↦ (-25 / 1000) + lam * (s - t₂)) = pv₂ := rfl
+    rw [hpv₁_eq] at hint1 hibp1
+    rw [hpv₂_eq] at hint2 hibp2
+    have hpv₁_t₂ : pv₁ t₂ = -25 / 1000 := by dsimp [pv₁]; ring
+    have hpv₂_t₃ : pv₂ t₃ = 0 := by dsimp [pv₂, lam, t₂, t₃]; norm_num
+    have hd₂ : odePos 0 80 0 b t₂ = dCoord x₂ := by
+      dsimp [x₂]; rw [dCoord_odeTraj, example1Start_def, dCoord_stateVec, vCoord_stateVec]
+    have hv₂ : odeVel 0 0 b t₂ = vCoord x₂ := by
+      dsimp [x₂]; rw [vCoord_odeTraj, example1Start_def, vCoord_stateVec]
+    have hd₃ : odePos t₂ (dCoord x₂) (vCoord x₂) b t₃ =
+        dCoord (odeTraj 0 example1Start b t₃) := by
+      have hcat := odeTraj_concat hb_meas hb_mem (t₀ := 0) (t₁ := t₂) (r := t₃) (x := example1Start)
+      conv_rhs => rw [← hcat, dCoord_odeTraj]
+    rw [hpv₁_t₂, hd₂, hv₂] at hibp1
+    rw [hpv₂_t₃, hd₃] at hibp2
+    simp only [zero_mul, mul_zero, add_zero] at hibp1 hibp2
+    have hv_b_cont : Continuous (fun r ↦ vCoord (odeTraj 0 example1Start b r)) := by
+      simp only [vCoord_odeTraj, example1Start_def, vCoord_stateVec]
+      exact continuous_odeVel_of_bounded hb_meas (control_norm_bound hb_mem)
+    have hdiff_d : ∀ r₁ r₂, dCoord (odeTraj 0 example1Start b r₁) -
+        dCoord (odeTraj 0 example1Start b r₂) =
+        ∫ r in r₁..r₂, vCoord (odeTraj 0 example1Start b r) := by
+      intro r₁ r₂
+      have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+        (hv_b_cont.intervalIntegrable 0 r₁) (hv_b_cont.intervalIntegrable r₁ r₂)
+      have hid : ∀ u, dCoord (odeTraj 0 example1Start b u) =
+          80 - ∫ r in (0 : ℝ)..u, vCoord (odeTraj 0 example1Start b r) := fun u ↦ by
+        rw [dCoord_odeTraj, example1Start_def, dCoord_stateVec, vCoord_stateVec, odePos_def]
+        congr 1; refine intervalIntegral.integral_congr fun s _ ↦ ?_
+        rw [vCoord_odeTraj, vCoord_stateVec]
+      rw [hid r₁, hid r₂]; linarith
+    have hd_split1 : dCoord x₂ - dCoord (odeTraj 0 example1Start b t₃) =
+        ∫ r in t₂..t₃, vCoord (odeTraj 0 example1Start b r) := hdiff_d t₂ t₃
+    have hd_split2 : dCoord (odeTraj 0 example1Start b t₃) - (-100) =
+        ∫ r in t₃..Tb, vCoord (odeTraj 0 example1Start b r) := by
+      rw [← hhit_b]; exact hdiff_d t₃ Tb
+    refine ⟨hint1, hint2, ?_⟩
+    rw [hibp1, hibp2, ← hd_split1, ← hd_split2]; ring
+  obtain ⟨hint1_a, hint2_a, hibp_a⟩ := hibp_sum ha_meas ha_mem hT_gt
+    (by rw [example1Signal_def, benchmarkSignal_dStar] at hhit; exact hhit)
+  obtain ⟨hint1_star, hint2_star, hibp_star⟩ := hibp_sum hstar_meas hstar_mem hTstar_gt
+    (by rw [example1Signal_def, benchmarkSignal_dStar] at hhit_star; exact hhit_star)
+  have hle1 := intervalIntegral.integral_mono_on ht₂_nn
+    ((hK_star_int 0 t₂).add hint1_star) ((hK_a_int 0 t₂).add hint1_a) hpt1
+  have hle2 := intervalIntegral.integral_mono_on ht₂₃
+    ((hK_star_int t₂ t₃).add hint2_star) ((hK_a_int t₂ t₃).add hint2_a) hpt2
+  rw [intervalIntegral.integral_add (hK_star_int 0 t₂) hint1_star,
+    intervalIntegral.integral_add (hK_a_int 0 t₂) hint1_a] at hle1
+  rw [intervalIntegral.integral_add (hK_star_int t₂ t₃) hint2_star,
+    intervalIntegral.integral_add (hK_a_int t₂ t₃) hint2_a] at hle2
+  have htail_a : (95 / 100 : ℝ) * (T - t₃) ≤
+      ∫ s in t₃..T, runningCost example1Signal (odeTraj 0 example1Start a s) (a s) := by
+    have hle := intervalIntegral.integral_mono_on hT_gt.le
+      (intervalIntegrable_const (c := (95 / 100 : ℝ))) (hK_a_int t₃ T) fun s _ ↦ by
+        rw [runningCost_apply, example1Signal_def, benchmarkSignal_c1, benchmarkSignal_c2,
+          benchmarkSignal_c3]
+        nlinarith [le_max_right (a s) (0 : ℝ), sq_nonneg (a s)]
+    rwa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] at hle
+  have htail_star : (∫ s in t₃..example1HorizonA,
+      runningCost example1Signal (odeTraj 0 example1Start example1ControlA s)
+        (example1ControlA s)) = (95 / 100 : ℝ) * (example1HorizonA - t₃) := by
+    rw [intervalIntegral.integral_congr (g := fun _ ↦ (95 / 100 : ℝ)) fun s hs ↦ by
+      rw [Set.uIcc_of_le hTstar_gt.le] at hs
+      rw [runningCost_apply, hst_star s (ht₂₃.trans hs.1), max_self,
+        example1Signal_def, benchmarkSignal_c3]
+      ring, intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  have hsplit_a : phaseGCost example1Signal example1Start 0 T a =
+      (∫ s in (0 : ℝ)..t₂, runningCost example1Signal (odeTraj 0 example1Start a s) (a s)) +
+      (∫ s in t₂..t₃, runningCost example1Signal (odeTraj 0 example1Start a s) (a s)) +
+      (∫ s in t₃..T, runningCost example1Signal (odeTraj 0 example1Start a s) (a s)) := by
+    rw [phaseGCost_apply, ← intervalIntegral.integral_add_adjacent_intervals
+      (hK_a_int 0 t₃) (hK_a_int t₃ T), ← intervalIntegral.integral_add_adjacent_intervals
+      (hK_a_int 0 t₂) (hK_a_int t₂ t₃)]
+  have hsplit_star : phaseGCost example1Signal example1Start 0 example1HorizonA example1ControlA =
+      (∫ s in (0 : ℝ)..t₂, runningCost example1Signal
+        (odeTraj 0 example1Start example1ControlA s) (example1ControlA s)) +
+      (∫ s in t₂..t₃, runningCost example1Signal
+        (odeTraj 0 example1Start example1ControlA s) (example1ControlA s)) +
+      (∫ s in t₃..example1HorizonA, runningCost example1Signal
+        (odeTraj 0 example1Start example1ControlA s) (example1ControlA s)) := by
+    rw [phaseGCost_apply, ← intervalIntegral.integral_add_adjacent_intervals
+      (hK_star_int 0 t₃) (hK_star_int t₃ example1HorizonA),
+      ← intervalIntegral.integral_add_adjacent_intervals
+      (hK_star_int 0 t₂) (hK_star_int t₂ t₃)]
+  have hv_a_cont : Continuous (fun r ↦ vCoord (odeTraj 0 example1Start a r)) := by
+    simp only [vCoord_odeTraj, example1Start_def, vCoord_stateVec]
+    exact continuous_odeVel_of_bounded ha_meas (control_norm_bound ha_mem)
+  have hv_int_23 : (∫ r in t₂..t₃, vCoord (odeTraj 0 example1Start a r)) ≤
+      (2012 / 100 : ℝ) * (t₃ - t₂) := by
+    have hle := intervalIntegral.integral_mono_on ht₂₃ (hv_a_cont.intervalIntegrable t₂ t₃)
+      (intervalIntegrable_const (μ := volume) (c := (2012 / 100 : ℝ))) fun r hr ↦ by
+        have hv := (mem_spatialDomain_iff.mp (hdom r ⟨ht₂_nn.trans hr.1,
+          hr.2.trans hT_gt.le⟩)).2.2
+        rwa [example1Signal_def, benchmarkSignal_vBar] at hv
+    rwa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] at hle
+  have hv_int_3T : (∫ r in t₃..T, vCoord (odeTraj 0 example1Start a r)) ≤
+      (2012 / 100 : ℝ) * (T - t₃) := by
+    have hle := intervalIntegral.integral_mono_on hT_gt.le (hv_a_cont.intervalIntegrable t₃ T)
+      (intervalIntegrable_const (μ := volume) (c := (2012 / 100 : ℝ))) fun r hr ↦ by
+        have hv := (mem_spatialDomain_iff.mp (hdom r ⟨ht₂_nn.trans (ht₂₃.trans hr.1),
+          hr.2⟩)).2.2
+        rwa [example1Signal_def, benchmarkSignal_vBar] at hv
+    rwa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] at hle
+  have hv_star_23 : (∫ r in t₂..t₃, vCoord (odeTraj 0 example1Start example1ControlA r)) =
+      (2012 / 100 : ℝ) * (t₃ - t₂) := by
+    rw [intervalIntegral.integral_congr (g := fun _ ↦ (2012 / 100 : ℝ)) fun r hr ↦ by
+      rw [Set.uIcc_of_le ht₂₃] at hr; exact hv_star_tail r hr.1,
+      intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  have hv_star_3T : (∫ r in t₃..example1HorizonA,
+      vCoord (odeTraj 0 example1Start example1ControlA r)) =
+      (2012 / 100 : ℝ) * (example1HorizonA - t₃) := by
+    rw [intervalIntegral.integral_congr (g := fun _ ↦ (2012 / 100 : ℝ)) fun r hr ↦ by
+      rw [Set.uIcc_of_le hTstar_gt.le] at hr; exact hv_star_tail r (ht₂₃.trans hr.1),
+      intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  have hpd_nn : (0 : ℝ) ≤ pd - lam := by dsimp [pd, lam]; norm_num
+  have hpd_pos : (0 : ℝ) ≤ pd := by dsimp [pd]; norm_num
+  have hgap23 : (pd - lam) * (∫ r in t₂..t₃, vCoord (odeTraj 0 example1Start a r)) ≤
+      (pd - lam) * ((2012 / 100 : ℝ) * (t₃ - t₂)) := mul_le_mul_of_nonneg_left hv_int_23 hpd_nn
+  have hgap3T : pd * (∫ r in t₃..T, vCoord (odeTraj 0 example1Start a r)) ≤
+      pd * ((2012 / 100 : ℝ) * (T - t₃)) := mul_le_mul_of_nonneg_left hv_int_3T hpd_pos
+  have hpd_vBar : pd * (2012 / 100 : ℝ) = 95 / 100 := by dsimp [pd]; norm_num
+  have hmul_eq : (pd - lam) * ((2012 / 100 : ℝ) * (t₃ - t₂)) +
+      pd * ((2012 / 100 : ℝ) * (T - t₃)) -
+      ((pd - lam) * ((2012 / 100 : ℝ) * (t₃ - t₂)) +
+        pd * ((2012 / 100 : ℝ) * (example1HorizonA - t₃))) =
+      (95 / 100 : ℝ) * (T - t₃) - (95 / 100 : ℝ) * (example1HorizonA - t₃) := by
+    rw [← hpd_vBar]; ring
+  have hsum_star : phaseGCost example1Signal example1Start 0 example1HorizonA example1ControlA +
+      ((∫ s in (0 : ℝ)..t₂, pv₁ s * example1ControlA s) +
+        (∫ s in t₂..t₃, pv₂ s * example1ControlA s)) ≤
+      phaseGCost example1Signal example1Start 0 T a -
+        (95 / 100 : ℝ) * (T - t₃) + (95 / 100 : ℝ) * (example1HorizonA - t₃) +
+      ((∫ s in (0 : ℝ)..t₂, pv₁ s * a s) + (∫ s in t₂..t₃, pv₂ s * a s)) := by
+    linarith [hle1, hle2, htail_a, htail_star, hsplit_a, hsplit_star]
+  have hpd_gap : (pd - lam) * (∫ r in t₂..t₃, vCoord (odeTraj 0 example1Start a r)) +
+      pd * (∫ r in t₃..T, vCoord (odeTraj 0 example1Start a r)) -
+      ((pd - lam) * (∫ r in t₂..t₃, vCoord (odeTraj 0 example1Start example1ControlA r)) +
+        pd * (∫ r in t₃..example1HorizonA,
+          vCoord (odeTraj 0 example1Start example1ControlA r))) ≤
+      (95 / 100 : ℝ) * (T - t₃) - (95 / 100 : ℝ) * (example1HorizonA - t₃) := by
+    rw [hv_star_23, hv_star_3T]
+    linarith [hgap23, hgap3T, hmul_eq]
+  rw [hibp_a, hibp_star] at hsum_star
+  linarith [hsum_star, hpd_gap]
+
+/-- **Example 1A Three-Stage Admissibility, Exact Costs, Global Optimality, and Pareto Efficiency
+(`examples.tex:18, 30–31`, Figure 2A)**: starting from $(80, 0)$ under $(c_1, c_2, c_3) =
+(0.025, 0.025, 0.95)$, `example1ControlA` exhibits all three strictly positive stages
+(`0 < t₁ < t₂ < T*`), is Phase-$G$ admissible, achieves exact constituent costs
+$\mathcal{J}_1 = 2012/100 = 20.12$,
 $\mathcal{J}_2 = 1251967/18750 \approx 66.77$, and $\mathcal{J}_3 = 8401403749/716775000 \approx
-11.72\,\mathrm{s}$. -/
+11.72\,\mathrm{s}$, globally minimizes `phaseGCost` over `admPhaseGSet` (attaining `phaseGValue`),
+and lies on the $\mathcal{J}_3$-constrained Pareto front `Multiobjective.IsEfficient` of `admTd`.
+-/
 theorem example1ControlA_admissible_and_costs :
     let t₁ : ℝ := 15593 / 4750
     let t₂ : ℝ := 34707 / 4750
@@ -1250,7 +1168,13 @@ theorem example1ControlA_admissible_and_costs :
       IsAdmissiblePhaseG example1Signal 0 example1Start example1ControlA example1HorizonA ∧
       cumFuelCost 1 0 example1HorizonA example1ControlA = 2012 / 100 ∧
       cumComfortCost 0 example1HorizonA example1ControlA = 1251967 / 18750 ∧
-      cumTimeCost 0 example1HorizonA = 8401403749 / 716775000 := by
+      cumTimeCost 0 example1HorizonA = 8401403749 / 716775000 ∧
+      phaseGCost example1Signal example1Start 0 example1HorizonA example1ControlA =
+        phaseGValue example1Signal example1Start ∧
+      IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost example1Signal example1Start 0 p.2 p.1)
+        (admPhaseGSet example1Signal example1Start 0) (example1ControlA, example1HorizonA) ∧
+      Multiobjective.IsEfficient (admTd example1Signal example1Start 0 example1HorizonA)
+        (fun p ↦ fuelComfortPair 1 0 p.2 p.1) (example1ControlA, example1HorizonA) := by
   intro t₁ t₂
   obtain ⟨_, hs1, hs2, hs3⟩ := characteristicAccel_three_stages_of_pos
     (by norm_num : (0 : ℝ) < 38 / 10) (34707 / 5030) (by norm_num : (0 : ℝ) < 475 / 503) 0
@@ -1360,8 +1284,21 @@ theorem example1ControlA_admissible_and_costs :
         rw [comfortRunningCost_apply, hst3 s hs.1, zero_pow (by decide : 2 ≠ 0)]]
       exact intervalIntegral.integral_zero
     rw [hc1, hc2, hc3]; dsimp [t₁, t₂]; norm_num
+  have hmin : IsMinOn (fun p : (ℝ → ℝ) × ℝ ↦ phaseGCost example1Signal example1Start 0 p.2 p.1)
+      (admPhaseGSet example1Signal example1Start 0) (example1ControlA, example1HorizonA) :=
+    fun _ hp ↦ example1ControlA_phaseGCost_le hadm (mem_admPhaseGSet_iff.mp hp)
+  have hval : phaseGCost example1Signal example1Start 0 example1HorizonA example1ControlA =
+      phaseGValue example1Signal example1Start :=
+    (phaseGCost_eq_phaseGValue_iff_isMinOn hadm).mpr hmin
+  have heff : Multiobjective.IsEfficient (admTd example1Signal example1Start 0 example1HorizonA)
+      (fun p ↦ fuelComfortPair 1 0 p.2 p.1) (example1ControlA, example1HorizonA) :=
+    isEfficient_fuelComfort_of_phaseGOptimal zero_lt_one
+      (by rw [example1Signal_def, benchmarkSignal_c1]; norm_num)
+      (by rw [example1Signal_def, benchmarkSignal_c2]; norm_num)
+      hadm (by rw [cumTimeCost_apply, sub_zero]) hmin
   refine ⟨by dsimp [t₁]; norm_num, by dsimp [t₁, t₂]; norm_num,
-    by rw [example1HorizonA_def]; dsimp [t₂]; norm_num, hst1, hst2, hst3, hadm, hfuel, hcomf, ?_⟩
+    by rw [example1HorizonA_def]; dsimp [t₂]; norm_num, hst1, hst2, hst3, hadm, hfuel, hcomf, ?_,
+    hval, hmin, heff⟩
   rw [cumTimeCost_apply, example1HorizonA_def]; ring
 
 /-- **Example 1B Concrete `characteristicControl` Pareto Front & Global Optimality Instantiation

@@ -506,8 +506,8 @@ theorem disjoint_rank_minors_theorem {d : ℕ} (hd : 2 ≤ d) (F : Type) [Field 
   rw [disjointRankMinorsFn_def, dite_eq_left hd] at h
   exact TensorRank.le_disjointPartitionRank_of_disjointRankMinorsBound_le hd l T h
 
-/-- Inductive restricted-rank bound for $|S| = 2$ from Proposition
-`\label{Main theorem for alphabets of size 2}` (`main.tex`, line 639). -/
+/-- Inductive restricted-rank bound for $|S| = 2$ from Proposition 3.11
+(main theorem for alphabets of size 2, `main.tex`, line 639). -/
 noncomputable def sizeTwoPolyRankBound (Λ : ℕ → ℕ → ℕ) (p : ℕ) : ℕ → ℝ → ℕ
   | 0, _ => 0
   | 1, ε => Nat.floor (2 * (p : ℝ) ^ 2 / Real.pi ^ 2 * Real.log (ε⁻¹))
@@ -659,7 +659,7 @@ private lemma polyRankOn_le_bound_one_of_le {p n : ℕ} [Fact p.Prime] (hp : 3 �
         polyRankDeg_one_eq_card_support hP]; congr 1; ext i; simp [l, Pi.single_apply]
     exact (polyRankOn_le_polyRank S P).trans (hrk_eq ▸ Nat.le_floor hlin_le)
 
-/-- Step theorem for Proposition `\label{Main theorem for alphabets of size 2}` (`main.tex`,
+/-- Step theorem for Proposition 3.11 (main theorem for alphabets of size 2, `main.tex`,
 line 639): if `P` of degree `d` ($2 \le d < p$) does not agree on $S^n$ with any lower-degree
 polynomial and $|\mathrm{bias}_{t, S}(P)| \ge \varepsilon$, then
 `polyRankOn S P ≤ disjointRankMinorsFn d (⌊multilinearBound d p (1 / 2) (ε ^ (2 ^ d))⌋ + 1)`. -/

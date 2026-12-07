@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Asymptotic `Õ(T^{-2/3})` Convergence Rate of DIAMOND (Theorem 1, `arXiv:2212.02376v1`)
+# Asymptotic `Õ(T^{-2/3})` Convergence Rate of DIAMOND (Theorem 1, `arXiv:2212.02376v4`)
 
 Main convergence rate bounds (`Õ(T^{-2/3})` up to polylogarithmic factors `(log T + 1)^4`) for
 `DIAMOND` under the horizon-dependent schedule of `RateSchedule.lean`, proved under standard Lean
@@ -39,9 +39,9 @@ axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec5_ConvergenceAnalysis.tex:139-163,308-321` (`\label{thm1}`, Theorem 1):
+* `Sec5_ConvergenceAnalysis.tex:139-163,308-321` (Theorem 1):
   `theorem1CMin`, `theorem1Sched`, `theorem1Iter`, `initPotentialGap`, `theorem1TotalCoeff`,
   `theorem1_convMetric`, `theorem1_convMetric_explicit`, `theorem1_tilde_O`,
   `theorem1_stationaryPointMetric`.
@@ -57,7 +57,7 @@ Anchored to compiled `arXiv:2212.02376v1`:
 public section
 
 open Filter MeasureTheory Optimization.Bilevel Set
-open scoped InnerProductSpace Matrix
+open scoped InnerProductSpace Matrix Papers.arxiv_2212_02376
 
 namespace Papers.arxiv_2212_02376
 
@@ -68,15 +68,15 @@ noncomputable def theorem1CMin (pm : BilevelParams) (m : ℕ) (lam : ℝ) : ℝ 
   min 1 (min (4 * pm.L_f ^ 2 / (m : ℝ)) (2 / (1 - lam)))
 
 theorem theorem1CMin_def (pm : BilevelParams) (m : ℕ) (lam : ℝ) :
-    theorem1CMin pm m lam = min 1 (min (4 * pm.L_f ^ 2 / (m : ℝ)) (2 / (1 - lam))) := by
-  rfl
+    theorem1CMin pm m lam = min 1 (min (4 * pm.L_f ^ 2 / (m : ℝ)) (2 / (1 - lam))) :=
+  by rfl
 
 theorem theorem1CMin_pos (pm : BilevelParams) (hLf : 0 < pm.L_f)
     {m : ℕ} (hm : 0 < m) {lam : ℝ} (hlam : lam < 1) :
     0 < theorem1CMin pm m lam := by
   have hm_pos : (0 : ℝ) < m := by exact_mod_cast hm
   have h1lam : 0 < 1 - lam := sub_pos.mpr hlam
-  rw [theorem1CMin_def]
+  rw [theorem1CMin_def pm m lam]
   exact lt_min zero_lt_one (lt_min (by positivity) (by positivity))
 
 /-- Theorem 1 horizon-dependent schedule `pm.theoremSchedule m K ω` with `K = theoremK pm T` and
@@ -87,8 +87,8 @@ noncomputable def theorem1Sched (pm : BilevelParams) (m T : ℕ) (lam : ℝ) : D
 theorem theorem1Sched_def (pm : BilevelParams) (m T : ℕ) (lam : ℝ) :
     theorem1Sched pm m T lam =
       pm.theoremSchedule m (theoremK pm T)
-        (omegaShift (pm.alphaMax m 1 lam) (theoremK pm T)) := by
-  rfl
+        (omegaShift (pm.alphaMax m 1 lam) (theoremK pm T)) :=
+  by rfl
 
 section GapDefs
 
@@ -153,8 +153,8 @@ theorem theorem1Iter_def
     (pm : BilevelParams) (init : DiamondInit ι E F) (T : ℕ) :
     theorem1Iter net fStoch gStoch pm init T =
       diamondIter net fStoch gStoch pm.L_g (theoremK pm T)
-        (theorem1Sched pm (Fintype.card ι) T net.lam) init := by
-  rfl
+        (theorem1Sched pm (Fintype.card ι) T net.lam) init :=
+  by rfl
 
 end IterDef
 

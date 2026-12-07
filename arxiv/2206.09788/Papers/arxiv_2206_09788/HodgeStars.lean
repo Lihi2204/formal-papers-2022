@@ -23,16 +23,16 @@ Hodge star operators of Section 2 and Appendix A.2 of Fecko (2024):
 
 1. **Galilean Hodge stars**:
    - `GalileanManifold.hodgeStarHParam` and `GalileanManifold.hodgeStarH` (`λ = -1`,
-     `\eqref{omegaabcdviahab}`, `\eqref{*onalphawithGalhab}`),
+     `Eq. (81)`, `Eq. (86)`),
    - `GalileanManifold.hodgeStarKParam` and `GalileanManifold.hodgeStarK` (`λ = (-1)^n`,
-     `\eqref{omegaabcdviakab1}`, `\eqref{*e^1e^n3}`),
+     `Eq. (96)`, `Eq. (103)`),
    - `GalileanManifold.hodgeStar`: the canonical hybrid operator using `hodgeStarH` for
      `p < n + 1` and `hodgeStarK` for `p = n + 1`.
 2. **Carrollian Hodge stars**:
    - `CarrollianManifold.hodgeStarHParam` and `CarrollianManifold.hodgeStarH`
-     (`λ = -1`, `μ = (-1)^n`, `\eqref{omegaabcdviatildehab}`, `\eqref{*onalphawithCartildehab}`),
+     (`λ = -1`, `μ = (-1)^n`, `Eq. (87)`, `Eq. (95)`),
    - `CarrollianManifold.hodgeStarKParam` and `CarrollianManifold.hodgeStarK` (`λ = 1`,
-     `\eqref{omegaabcdviatildekab1}`, `\eqref{*e^02}`),
+     `Eq. (109)`, `Eq. (114)`),
    - `CarrollianManifold.hodgeStar`: the canonical hybrid operator using `hodgeStarK` for
      `p = 0` and `hodgeStarH` for `p > 0`.
 -/
@@ -138,7 +138,7 @@ private lemma kField_smooth (lam : ℝ) (x₀ : M) (b : Basis (Fin (n + 1)) ℝ 
   rw [hbas i, hbas j]
 
 /-- Parameterized Galilean Hodge star `*_{λ h, ω}` constructed by raising indices of the canonical
-volume form `ω` with `λ • h` (`\eqref{omegaabcdviahab}`, `\eqref{*onalphawithlambdaGalhab}`). -/
+volume form `ω` with `λ • h` (`Eq. (81)`, `Eq. (84)`). -/
 def hodgeStarHParam (lam : ℝ) {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   SmoothForm.hodgeRaiseLinear (model_finrank_eq_of_orientation o)
@@ -151,15 +151,15 @@ def hodgeStarHParam (lam : ℝ) {p q : ℕ} (hpq : p + q = n + 1) :
           dite_eq_left_of_eq_true (eq_true hy), smul_apply, smul_apply, smul_eq_mul]))
     G.volumeForm hpq
 
-/-- Canonical `h`-based Galilean Hodge star (`λ = -1`, `\eqref{fixlambdaandhij}`,
-`\eqref{*onalphawithGalhab}`). -/
+/-- Canonical `h`-based Galilean Hodge star (`λ = -1`, `Eq. (85)`,
+`Eq. (86)`). -/
 def hodgeStarH {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   G.hodgeStarHParam (-1) hpq
 
 /-- Parameterized Galilean Hodge star `*_{λ k, ω̃}` constructed by lowering indices of the
 canonical top-degree polyvector `ω̃` with `λ • k` where `k = ξ ⊗ ξ`
-(`\eqref{omegaabcdviakab1}`). -/
+(`Eq. (96)`). -/
 def hodgeStarKParam (lam : ℝ) {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   SmoothForm.hodgeLowerLinear (model_finrank_eq_of_orientation o)
@@ -171,14 +171,14 @@ def hodgeStarKParam (lam : ℝ) {p q : ℕ} (hpq : p + q = n + 1) :
           G.dualTopFormAt_eq_of_adapted hg⟩))
     hpq
 
-/-- Canonical `k`-based Galilean Hodge star (`λ = (-1)^n`, `\eqref{*e^1e^n3}`). -/
+/-- Canonical `k`-based Galilean Hodge star (`λ = (-1)^n`, `Eq. (103)`). -/
 def hodgeStarK {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   G.hodgeStarKParam ((-1 : ℝ) ^ n) hpq
 
 /-- Canonical Galilean Hodge star operator `* : Ω^p(M) → Ω^{1 + n - p}(M)`, using `hodgeStarH`
-for `p < n + 1` (`\eqref{starGalilei1}`) and `hodgeStarK` for `p = n + 1`
-(`\eqref{*Galkabp=n+1_2}`). -/
+for `p < n + 1` (`Eq. (19)`) and `hodgeStarK` for `p = n + 1`
+(`Eq. (21)`). -/
 def hodgeStar {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   if p = n + 1 then G.hodgeStarK hpq else G.hodgeStarH hpq
@@ -294,7 +294,7 @@ private lemma kTildeField_smooth (lam : ℝ) (x₀ : M) (b : Basis (Fin (n + 1))
   rw [heval i, heval j]
 
 /-- Parameterized Carrollian Hodge star `*_{λ h̃, μ ω̃}` constructed by lowering indices of
-`μ • ω̃` with `λ • h̃` (`\eqref{omegaabcdviatildehab}`, `\eqref{omega0ijklpropor}`). -/
+`μ • ω̃` with `λ • h̃` (`Eq. (87)`, `Eq. (92)`). -/
 def hodgeStarHParam (lam mu : ℝ) {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   SmoothForm.hodgeLowerLinear (model_finrank_eq_of_orientation o)
@@ -320,26 +320,26 @@ def hodgeStarHParam (lam mu : ℝ) {p q : ℕ} (hpq : p + q = n + 1) :
     hpq
 
 /-- Canonical `h̃`-based Carrollian Hodge star (`λ = -1`, `μ = (-1)^n`,
-`\eqref{needfulfill3}`, `\eqref{*onalphawithCartildehab}`). -/
+`Eq. (94)`, `Eq. (95)`). -/
 def hodgeStarH {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   C.hodgeStarHParam (-1) ((-1 : ℝ) ^ n) hpq
 
 /-- Parameterized Carrollian Hodge star `*_{λ k̃, ω}` constructed by raising indices of the
-canonical volume form `ω` with `λ • k̃` where `k̃ = ξ̃ ⊗ ξ̃` (`\eqref{omegaabcdviatildekab1}`). -/
+canonical volume form `ω` with `λ • k̃` where `k̃ = ξ̃ ⊗ ξ̃` (`Eq. (109)`). -/
 def hodgeStarKParam (lam : ℝ) {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   SmoothForm.hodgeRaiseLinear (model_finrank_eq_of_orientation o)
     (C.kTildeField lam) (C.kTildeField_smooth lam) C.volumeForm hpq
 
-/-- Canonical `k̃`-based Carrollian Hodge star (`λ = 1`, `\eqref{*e^02}`). -/
+/-- Canonical `k̃`-based Carrollian Hodge star (`λ = 1`, `Eq. (114)`). -/
 def hodgeStarK {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   C.hodgeStarKParam 1 hpq
 
 /-- Canonical Carrollian Hodge star operator `* : Ω^p(M) → Ω^{1 + n - p}(M)`, using `hodgeStarK`
-for `p = 0` (`\eqref{*Cartildekabp=0_2}`) and `hodgeStarH` for `p > 0`
-(`\eqref{starCarroll1}`). -/
+for `p = 0` (`Eq. (22)`) and `hodgeStarH` for `p > 0`
+(`Eq. (20)`). -/
 def hodgeStar {p q : ℕ} (hpq : p + q = n + 1) :
     SmoothForm I M ℝ p →ₗ[ℝ] SmoothForm I M ℝ q :=
   if p = 0 then C.hodgeStarK hpq else C.hodgeStarH hpq

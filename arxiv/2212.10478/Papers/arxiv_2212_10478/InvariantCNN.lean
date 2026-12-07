@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao Xuan, Kris T. Delaney, Hector D.
    Ceniceros, Glenn H. Fredrickson, "Machine Learning and Polymer Self-Consistent Field Theory
-   in Two Spatial Dimensions", arXiv:2212.10478 (v1), https://arxiv.org/abs/2212.10478, DOI:
+   in Two Spatial Dimensions", arXiv:2212.10478 (v2), https://arxiv.org/abs/2212.10478, DOI:
    https://doi.org/10.1063/5.0142608. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import Papers.arxiv_2212_10478.CircularConv2D
 This module formalizes the geometric cell invariants, multi-layer circular-padded CNN
 architecture, Theorem 2 (translation invariance of the proposed CNN), and the combined
 rotation- and translation-invariant Hamiltonian surrogate `H̃` of Xuan, Delaney, Ceniceros, and
-Fredrickson (`arXiv:2212.10478v1`, Section 2 Eq. (1), Section 3.1 Eqs. (2)–(9), and
+Fredrickson (`arXiv:2212.10478v2`, Section 2 Eq. (1), Section 3.1 Eqs. (2)–(9), and
 Appendix A.2 Table 4):
 
 1. **2D cell geometry and rotation invariants**: `cellLength1`, `cellLength2`, `cellAngle`
@@ -69,7 +69,7 @@ Appendix A.2 Table 4):
 
 ## Source correspondence
 
-From `XDCF2020_v3.tex` (`arXiv:2212.10478v1`):
+From `XDCF2020_v3.tex` (`arXiv:2212.10478v2`):
 
 - Section 2, Eq. (1) & Section 3.1, Eqs. (2)–(5):
   `cellLength1`, `cellLength2`, `cellAngle`, `cellArea2D`, `cellArea2D_eq_mul_sin_angle`,
@@ -170,7 +170,7 @@ theorem cellArea2D_eq_mul_sin_angle (a₁ a₂ : EuclideanSpace ℝ (Fin 2)) :
       simp only [cellLength1_def, cellLength2_def, cellAngle_def]
       ring
 
-/-- **Source erratum witness (`arXiv:2212.10478v1`, Eqs. (5) and (11))**: for an orthogonal cell
+/-- **Source erratum witness (`arXiv:2212.10478v2`, Eqs. (5) and (11))**: for an orthogonal cell
 `a₁ = (l₁, 0)`, `a₂ = (0, l₂)` with `l₁, l₂ > 0` (`θ = π / 2 ∈ [π / 2, 5π / 6]`), the true cell
 area is `|a₁ × a₂| = l₁ * l₂ > 0`, whereas `|l₁ * l₂ * cos θ| = 0`. -/
 theorem cellArea2D_ne_abs_mul_cos_angle {l₁ l₂ : ℝ} (hl₁ : 0 < l₁) (hl₂ : 0 < l₂) :
@@ -605,7 +605,7 @@ theorem eval_eq {H W : ℕ} [NeZero H] [NeZero W] (net : ScftHamiltonianCNN)
                   (net.fc1.eval x0)))))) 0 := by
   rfl
 
-/-- **Theorem 2 (`arXiv:2212.10478v1`, Section 3.1, lines 285–295)**: the convolutional neural
+/-- **Theorem 2 (`arXiv:2212.10478v2`, Section 3.1, lines 285–295)**: the convolutional neural
 network of Eq. (7) is strictly shift-invariant with respect to `ρ`:
 `NN(χN, l₁, l₂, θ, f, 𝒯_s ρ) = NN(χN, l₁, l₂, θ, f, ρ)`. -/
 theorem thm_cnn_shift_invariance {H W : ℕ} [NeZero H] [NeZero W] (net : ScftHamiltonianCNN)

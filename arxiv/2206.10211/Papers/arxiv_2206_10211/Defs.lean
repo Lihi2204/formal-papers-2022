@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Majed Haddad, Piotr Wiecek, Oussama
    Habachi, Samir M. Perlaza, Shahid M. Shah, "FEAT: Fair Coordinated Iterative Water-Filling
-   Algorithm", arXiv:2206.10211 (v1), https://arxiv.org/abs/2206.10211. Original paper copyright
+   Algorithm", arXiv:2206.10211 (v2), https://arxiv.org/abs/2206.10211. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Core definitions and API lemmas for the $N$-user, $K$-carrier parallel Gaussian multiple access
 channel (MAC) power-control game and the disjoint-carrier water-filling game of
-`arXiv:2206.10211v1`.
+`arXiv:2206.10211v2`.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ channel (MAC) power-control game and the disjoint-carrier water-filling game of
 
 ## Source correspondence
 
-Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
+Anchored to `arxiv.tex` (`arXiv:2206.10211v2`):
 - Section 2 (`arxiv.tex:179–191`, Eqs. (2), (4)): `macUtility`, `powerBudgetSet`.
 - Section 3 (`arxiv.tex:205–229`, Eqs. (5)–(6)): `macWaterfillingStep`,
   `IsMacWaterfilling`, `IsMulEpsNashEquilibriumOn`.

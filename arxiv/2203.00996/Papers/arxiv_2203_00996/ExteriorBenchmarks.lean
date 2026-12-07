@@ -58,13 +58,13 @@ standard axioms.
 ## Source correspondence
 
 * `template.tex`:
-  * Subsection 7.1 (, , lines 492–613):
+  * Subsection 7.1 (Eq. (7.1), lines 492–613):
     `unitDisk2D`, `ellipseConformalMap`, `leftEllipseObstacle`, `rightEllipseObstacle`,
     `ellipseSourceCurve_mem_interior`, `diskCollocPt`, `diskSourcePt`,
     `norm_diskCollocPt_sub_diskSourcePt_ge`, `ellipseCollocPtLeft`, `ellipseCollocPtRight`,
     `ellipseSourcePtLeft`, `ellipseSourcePtRight`, `dist_ellipseColloc_source_pos`,
     `gaussianWindow71`, `exteriorDirichletData71`, `maxGridError`.
-  * Subsection 7.2 (, , lines 615–669):
+  * Subsection 7.2 (Eqs. (7.2)–(7.3), lines 615–669):
     `semicircleArc1`, `semicircleArc2`, `semicircleArc3`, `semicircleArc4`,
     `fourSemicircleBoundary`, `disjoint_semicircleArcs`, `fourSemicircleCurve`,
     `isClosedCurve_fourSemicircleCurve`, `fourSemicircleDomain`,

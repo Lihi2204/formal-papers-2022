@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Grübel, Richard Krug, Martin Schmidt,
    Winnifried Wollner, "A Successive Linear Relaxation Method for MINLPs with Multivariate
-   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v1), https://arxiv.org/abs/2208.06444.
+   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v2), https://arxiv.org/abs/2208.06444.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -65,7 +65,7 @@ non-vacuous execution witness on the multivariate mixed-integer benchmark MINLP.
 
 ## Formalization Notes
 
-In `arXiv:2208.06444v1`, Section 2 (`problem-definition.tex`, lines 60–61) defines an "approximate
+In `arXiv:2208.06444v2`, Section 2 (`problem-definition.tex`, lines 60–61) defines an "approximate
 global optimal solution" as a global minimizer of the $\varepsilon$-relaxed problem `(2)`
 (`IsApproxGlobalOptimal`), while Theorem 3.6 (`algorithm.tex`, lines 412–419) asserts that
 Algorithm 1 returns an approximate global optimal solution upon termination. Because the master

@@ -15,7 +15,7 @@ public import Papers.arxiv_2206_03244.FractalExamples
 # Example 5.3: The Sierpiński Triangle and Sierpiński Carpet in `ℂ`, `OnePoint ℂ`, and `S²`
 
 This module formalizes Example 5.3 (with the Remark 5.4 hole-retracted ALR-map construction) of
-Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v1`):
+Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v3`):
 
 1. **Invariant subset criterion and retracted strict attractors**:
    - `subset_attractor_of_subset_ifsSetOp`: any subset `E ⊆ K` satisfying `E ⊆ ifsSetOp W E` lies
@@ -47,7 +47,7 @@ Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 5, Example 5.3 & Remark 5.4:
+- `arXiv:2206.03244v3`, Section 5, Example 5.3 & Remark 5.4:
   - Sierpiński triangle in `\C`, `\hat{\C}`, and `S^2`: `exists_ifs_sierpinskiTriangle`.
   - Sierpiński carpet in `\C`, `\hat{\C}`, and `S^2`: `exists_ifs_sierpinskiCarpet`.
 -/

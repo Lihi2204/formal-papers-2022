@@ -1,7 +1,9 @@
 # Logic of Combinatory Logic (`arXiv:2212.06675`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Logic of Combinatory Logic* by Simona Kašterović and Silvia Ghilezan
-(`arXiv:2212.06675`), built under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2212.06675v1`), built under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`). All paper declarations live strictly inside `namespace Papers.arxiv_2212_06675`.
 
 ## Formalization Notes

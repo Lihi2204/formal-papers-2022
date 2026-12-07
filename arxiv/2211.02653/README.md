@@ -1,5 +1,7 @@
 # Solving Subset Sum Problems using Quantum Inspired Optimization Algorithms with Applications in Auditing and Financial Data Analysis (`arXiv:2211.02653v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of the mathematical definitions, reductions, Hopfield network dynamics, sequential and batch steepest-descent solver guarantees, quantum-annealing optima multiplicity and minor-embedding bounds, and financial-auditing formulations of `arXiv:2211.02653v1` (`paper_doceng.tex`).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ equals `⊤`, under standard Lean axioms.
 - `Papers.«arxiv-2208.03706».not_innerDefectIntegral_comparable_of_pStar_pos`
 
 ## Source correspondence
-`main.tex` (`arXiv:2208.03706v1`), Section 3, Lemma D
+`main.tex` (`arXiv:2208.03706v2`), Section 3, Lemma D
 (`\label{2F-Inner}`, lines 409–415).
 
 ## Formalization notes

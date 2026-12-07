@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph O'Rourke, "Every Combinatorial
-   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v1), https://arxiv.org/abs/2212.14721.
+   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v2), https://arxiv.org/abs/2212.14721.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2212_14721.UnfoldingExistence
 # Every Combinatorial Polyhedron and $3$-Connected Planar Graph Unfolds with Overlap
 
 Completes the main theorem of Joseph O'Rourke, *Every Combinatorial Polyhedron Can Unfold with
-Overlap* (`arXiv:2212.14721v1`, Abstract, Section 1, and Section 5) under standard Lean axioms:
+Overlap* (`arXiv:2212.14721v2`, Abstract, Section 1, and Section 5) under standard Lean axioms:
 
 1. **Unified $\texttt{Z}$-Cut Overlapping Realization & Combinatorial Polyhedron Theorem**
    (`exists_zCut_overlapping_realization`, `exists_zCutTree_overlapping_unfolding`,
@@ -64,7 +64,7 @@ Overlap* (`arXiv:2212.14721v1`, Abstract, Section 1, and Section 5) under standa
 
 ## Source correspondence
 
-Corresponds to `AlwaysOverlap.tex` (`arXiv:2212.14721v1`):
+Corresponds to `AlwaysOverlap.tex` (`arXiv:2212.14721v2`):
 * Abstract (lines 133–140) & Section 1 Introduction (lines 146–155): negative answer to Joseph
   Malkevitch's question (`no_combinatorial_polyhedron_always_unfolds_without_overlap`,
   `no_combinatorial_polyhedron_every_cutTree_admits_net`, `polyhedralMap_can_unfold_with_overlap`).

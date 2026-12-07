@@ -1,26 +1,28 @@
 # Truth Set Algebra: A New Way to Prove Undefinability
 
-Lean 4 formalization of Sophia Knight, Pavel Naumov, Qi Shi, and Vigasan Suntharraj, *"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sophia Knight, Pavel Naumov, Qi Shi, and Vigasan Suntharraj, *"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v2`).
 
 ## Formalization Notes
 
 None.
 
-All definitions, lemmas, theorems, diagram truth-set families, and closure tables in the compiled text of Sophia Knight, Pavel Naumov, Qi Shi, and Vigasan Suntharraj, *"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v1`, `main.tex`), were verified to be mathematically sound under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Routine tacit conventions in the source—such as distinctness of the two propositional variables $p \ne q$ in binary undefinability theorems over general variable alphabets and the zero-index boundary case $t = 0$ ($\{0, \dots, t - 1\} = \emptyset$) in the finite-horizon temporal family $\alpha_t \cup \beta_t$—are stated explicitly in the Lean definitions and theorem signatures.
+All definitions, lemmas, theorems, diagram truth-set families, and closure tables in the compiled text of Sophia Knight, Pavel Naumov, Qi Shi, and Vigasan Suntharraj, *"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v2`, `main.tex`), were verified to be mathematically sound under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Routine tacit conventions in the source—such as distinctness of the two propositional variables $p \ne q$ in binary undefinability theorems over general variable alphabets and the zero-index boundary case $t = 0$ ($\{0, \dots, t - 1\} = \emptyset$) in the finite-horizon temporal family $\alpha_t \cup \beta_t$—are stated explicitly in the Lean definitions and theorem signatures.
 
 ## Source & Attribution
 
 - **Title**: *Truth Set Algebra: A New Way to Prove Undefinability*
 - **Author(s)**: Sophia Knight, Pavel Naumov, Qi Shi, Vigasan Suntharraj
 - **Copyright**: Copyright © 2022 Sophia Knight, Pavel Naumov, Qi Shi, Vigasan Suntharraj (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.04422 (`arXiv:2208.04422v1`); arXiv cs.AI (2022)
+- **Source**: https://arxiv.org/abs/2208.04422 (`arXiv:2208.04422v2`); arXiv cs.AI (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, lemmas, theorems, diagram families, and truth-table closures in Sections 2–5 of `arXiv:2208.04422v1`, proved completely (`sorry`-free) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and no external axiomatic pillars or open-conjecture assumptions:
+This formalization covers all definitions, lemmas, theorems, diagram families, and truth-table closures in Sections 2–5 of `arXiv:2208.04422v2`, proved completely (`sorry`-free) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and no external axiomatic pillars or open-conjecture assumptions:
 
 1. **Classical Propositional Logic (Section 2)**: Inductive syntax $\Phi_1$, Boolean valuation semantics, truth sets, semantic equivalence, classical interdefinability equivalences (including $\varphi \lor \psi \equiv (\varphi \to \psi) \to \psi$), closure of the six-element truth-set family $\{\llbracket p\rrbracket, \llbracket q\rrbracket, \llbracket p \lor q\rrbracket, \llbracket p \to q\rrbracket, \llbracket q \to p\rrbracket, \llbracket \top\rrbracket\}$ under $\to$ (all 36 cases) and $\lor$, exclusion of $\llbracket p \land q\rrbracket$, and undefinability of $p \land q$ from $\{\lor, \to\}$.
 2. **Linear Temporal Logic (Section 3)**: Discrete-time linear temporal syntax $\Phi_2$ over $\mathbb{N}$, satisfaction (including both until $\mathsf{U}$ and weak until $\mathsf{W}$), truth sets, semantic equivalence, eight-element modulo-4 closure under $\mathsf{F}$ showing undefinability of $p\,\mathsf{U}\,q$ and $p\,\mathsf{W}\,q$ from $\{\neg, \lor, \mathsf{F}\}$, and the finite-horizon hierarchy $\alpha_t \cup \beta_t$ indexed by the number of $\mathsf{X}$ occurrences showing undefinability of $\mathsf{F}\,p$ from $\{\neg, \lor, \mathsf{X}\}$.

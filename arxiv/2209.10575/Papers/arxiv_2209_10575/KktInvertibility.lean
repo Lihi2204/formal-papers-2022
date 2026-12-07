@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Formalization under standard Lean axioms of the primal-dual KKT mapping $G_{\eta
 optimality conditions for the relaxed inner subproblem, Fréchet differentiability and smoothness of
 $G_{\eta,\mu}$, strict complementary slackness, and the Schur-complement invertibility and explicit
 block-inverse formula for $\nabla_{(\beta,\gamma,v)} G_{\eta,\mu}$ (Aravkin, Burke, Sholokhov, and
-Zheng, `arXiv:2209.10575v1`).
+Zheng, `arXiv:2209.10575v2`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # Regular Quadrature Convergence Orders and min-vs-max Analysis
 
 This module formalizes the asymptotic convergence bounds and $\min$-vs-$\max$ analysis at the end
-of Section 4.3 (, lines 575–584) of `arXiv:2204.03940v1` under standard
+of Section 4.3 (, lines 575–584) of `arXiv:2204.03940v2` under standard
 Lean axioms:
 
 1. **Asymptotic regular quadrature convergence orders**: sharp repaired $\max$ convergence bounds
@@ -44,13 +44,13 @@ Lean axioms:
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`):
+`Main_rev_all.tex` (`arXiv:2204.03940v2`):
 * Section 4.3 (, lines 575–584): asymptotic convergence orders for
   `regQuadErrorBound`.
 
 ## Formalization notes
 
-* Section 4.3, lines 576–582 (`arXiv:2204.03940v1`): for $0 < H_{1,\mathbf{j}} < 1$ and
+* Section 4.3, lines 576–582 (`arXiv:2204.03940v2`): for $0 < H_{1,\mathbf{j}} < 1$ and
   $\nu_1, \nu_2 \ge 2$, a sum of two directional error contributions is controlled by the larger
   (slower-decaying) power, i.e., $\max\{H_{1,\mathbf{j}}^{p_1+r_1+3},
   H_{1,\mathbf{j}}^{p_2+r_2+3}\}$ (`regQuadErrorBound_le_max_H`) and

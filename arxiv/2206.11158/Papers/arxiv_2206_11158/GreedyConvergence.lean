@@ -54,7 +54,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2206.11158v1` (`0templateArxiv.tex`, Section 2.1 lines 352–372 and
+* Formalized version: `arXiv:2206.11158v2` (`0templateArxiv.tex`, Section 2.1 lines 352–372 and
   Section 4 lines 772–789).
 * Weak greedy convergence criterion (Theorem 2.2, lines 352–368):
   `theorem_weak_greedy_convergence`, `theorem_weak_greedy_residual_tendsto_zero_iff`,

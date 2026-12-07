@@ -9,13 +9,13 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import PaperLib.Geometry.DifferentialGeometry.ParametricSurface.Basic
 public import PaperLib.Geometry.Manifold.PoincareHopf.Theorem
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import PaperLib.Geometry.DifferentialGeometry.ParametricSurface.Basic
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Sphere
 
 /-!
@@ -28,20 +28,24 @@ Formalization of Section 4 (*Normal map for surfaces*) of *The normal map as a v
   `σ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)` with inward unit normal field `n` and
   target point `p : EuclideanSpace ℝ (Fin 3)`, defines
   `F(u, v, ρ) = σ(u, v) + ρ • n(u, v) - p` on `EuclideanSpace ℝ (Fin 3)`.
-* **Principal frame Jacobian & 3D Poincaré index (`\eqref{pind}`)**: at a critical point
+* **Principal frame Jacobian & 3D Poincaré index (Equation (6))**: at a critical point
   `(u*, v*, ρ*)` where `(e₁, e₂, n)` is a positively oriented orthonormal principal frame with
   principal curvatures `k₁, k₂` (`dn(wᵢ) = -kᵢ • eᵢ`), proves `det DF = (1 - ρ* k₁)(1 - ρ* k₂)`
   and `PoincareHopf.vectorFieldIndex F (u*, v*, ρ*) = SignType.sign ((1 - ρ* k₁) * (1 - ρ* k₂))`,
   identifying maxima (`ρ* > 1/k₁`), minima (`ρ* < 1/k₂`), and saddles (`1/k₂ < ρ* < 1/k₁`) of
-  `D²_p(u, v) = ‖σ(u, v) - p‖²` via its second derivative along principal directions.
-* **Euler characteristic & focal-set winding relations (`\eqref{b12}`)**: establishes the
-  Poincaré–Hopf index sums `χ(S²) = 2` and `χ(S³) = 0` on `Metric.sphere 0 1` in `ℝ³` and `ℝ⁴`,
-  deduces `n⁺_p + n⁻_p - n⁰_p = 2`, `i_N + i_S = -2`, and the convex-sphere focal-set winding
-  identities `w^{β₁}_p = n⁺_p - 1`, `w^{β₂}_p = n⁻_p - 1`, and
-  `N_p = 2(w^{β₁}_p + w^{β₂}_p) + 2`.
+  `D²_p(u, v) = ‖σ(u, v) - p‖²` via its second derivative along principal directions
+  (`secondDeriv_surfaceDistSq_principal`).
+* **Euler characteristic & focal-set winding relations**: establishes the Poincaré–Hopf index sums
+  `χ(S²) = 2` and `χ(S³) = 0` on `Metric.sphere 0 1` in `ℝ³` and `ℝ⁴`, abstract index-partition
+  identities `n⁺_p + n⁻_p - n⁰_p = 2` and `i_N + i_S = -2` (concrete `S²` `D²_p` Morse sums and
+  the `S³` compactification of `surfaceNormalMap` with individual pole indices `i_N = -1` and
+  `i_S = -1` are constructed in `SurfaceDistSqMorse` and `SurfaceCompactification`), and algebraic
+  consistency of the Section 4 focal-set winding identities `w^{β₁}_p = n⁺_p - d`,
+  `w^{β₂}_p = n⁻_p - d`, and `N_p = 2(w^{β₁}_p + w^{β₂}_p) + 2d` (`d = 1` for convex spheres).
 * **Triaxial ellipsoid witness**: instantiates the theory on a non-spherical triaxial ellipsoid
-  `(a cos u cos v, b sin u cos v, c sin v)` (`0 < c < b < a`) centered at `0`, verifying the six
-  axial critical points (`n⁺₀ = 2`, `n⁰₀ = 2`, `n⁻₀ = 2`, `N₀ = 6`, `w^{β₁}₀ = 1`, `w^{β₂}₀ = 1`).
+  `(a cos u cos v, b sin u cos v, c sin v)` (`0 < c < b < a`) centered at `0`, verifying the axial
+  critical points, their 3D Poincaré indices (`+1`, `-1`, `+1`), and the non-umbilic saddle second
+  derivatives of `D²_0` (`ellipsoid_saddle_secondDeriv_witness`).
 
 ## Main declarations
 
@@ -50,7 +54,8 @@ Formalization of Section 4 (*Normal map for surfaces*) of *The normal map as a v
 * `Papers.arxiv_2209_04279.det_of_orthonormal_principal_action`,
   `Papers.arxiv_2209_04279.vectorFieldIndex_surfaceNormalMap_principal`,
   `Papers.arxiv_2209_04279.sign_principal_product_cases`,
-  `Papers.arxiv_2209_04279.secondDeriv_surfaceDistSq_principal`.
+  `Papers.arxiv_2209_04279.secondDeriv_surfaceDistSq_principal`,
+  `Papers.arxiv_2209_04279.secondDeriv_surfaceDistSq_principal_of_hasFDerivAt`.
 * `Papers.arxiv_2209_04279.sum_vectorFieldIndex_sphereTwo_eq_two`,
   `Papers.arxiv_2209_04279.sum_vectorFieldIndex_sphereThree_eq_zero`,
   `Papers.arxiv_2209_04279.surface_morse_index_sum`,
@@ -58,21 +63,27 @@ Formalization of Section 4 (*Normal map for surfaces*) of *The normal map as a v
   `Papers.arxiv_2209_04279.surface_focal_winding_relations`,
   `Papers.arxiv_2209_04279.surface_total_normals_eq`.
 * `Papers.arxiv_2209_04279.ellipsoidPatch`, `Papers.arxiv_2209_04279.ellipsoidPolarPatch`,
-  `Papers.arxiv_2209_04279.ellipsoid_axial_critical_signs`.
+  `Papers.arxiv_2209_04279.ellipsoid_axial_critical_signs`,
+  `Papers.arxiv_2209_04279.ellipsoid_saddle_secondDeriv_witness`.
 
 ## Source correspondence
 
-* `normal_map_vector_field.tex` (`arXiv:2209.04279`, Section 4,
-  Equations `\eqref{pind}` and `\eqref{b12}`): 3D normal map Jacobian, Poincaré index formula,
-  Euler characteristic sums on `S²` and `S³`, focal-set winding relations, and triaxial ellipsoid
-  example.
+* `normal_map_vector_field.tex` (`arXiv:2209.04279`, Section 4, lines 152–171, Equation (6)):
+  3D normal map Jacobian, Poincaré index formula, Euler characteristic sums on `S²` and `S³`,
+  focal-set winding relations, and triaxial ellipsoid example.
 
 ## Formalization Notes
 
-None.
+`surface_focal_winding_relations` and `surface_total_normals_eq` formalize the algebraic
+consistency of the Section 4 focal-sheet winding relations `w^{β₁}_p = n⁺_p - d` and
+`w^{β₂}_p = n⁻_p - d` taking those relations as explicit hypotheses, matching the source paper's
+heuristic bifurcation discussion for convex spheres (`d = 1`) and explicit conjecture for general
+immersed surfaces of Gauss-map degree `d` (left to future work in the source). For the concrete
+`S²` `D²_p` Morse index sum and the `S³` compactification of the normal-map vector field with
+individual pole indices `i_N = -1` and `i_S = -1`, see `SurfaceCompactification.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,10 +101,10 @@ def projUV (q : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![q 0, q 1]
 
 @[simp, grind =]
-theorem projUV_apply_zero (q : EuclideanSpace ℝ (Fin 3)) : projUV q 0 = q 0 := rfl
+theorem projUV_apply_zero (q : EuclideanSpace ℝ (Fin 3)) : projUV q 0 = q 0 := by rfl
 
 @[simp, grind =]
-theorem projUV_apply_one (q : EuclideanSpace ℝ (Fin 3)) : projUV q 1 = q 1 := rfl
+theorem projUV_apply_one (q : EuclideanSpace ℝ (Fin 3)) : projUV q 1 = q 1 := by rfl
 
 /-- The 3D normal map vector field `F(u, v, ρ) = σ(u, v) + ρ • n(u, v) - p` of a surface patch
 `σ : ℝ² → ℝ³` with unit normal field `n : ℝ² → ℝ³` relative to `p : ℝ³`. -/
@@ -104,12 +115,12 @@ def surfaceNormalMap (σ n : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (
 
 theorem surfaceNormalMap_def (σ n : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3))
     (p q : EuclideanSpace ℝ (Fin 3)) :
-    surfaceNormalMap σ n p q = σ (projUV q) + (q 2) • n (projUV q) - p := rfl
+    surfaceNormalMap σ n p q = σ (projUV q) + (q 2) • n (projUV q) - p := by rfl
 
 @[simp, grind =]
 theorem surfaceNormalMap_apply (σ n : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3))
     (p q : EuclideanSpace ℝ (Fin 3)) :
-    surfaceNormalMap σ n p q = σ (projUV q) + (q 2) • n (projUV q) - p := rfl
+    surfaceNormalMap σ n p q = σ (projUV q) + (q 2) • n (projUV q) - p := by rfl
 
 /-- Focal sheet map `β_i(u, v) = σ(u, v) + k_i⁻¹ • n(u, v)` corresponding to principal curvature
 `k_i`. -/
@@ -120,7 +131,7 @@ def surfaceFocalPoint (σ n : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ 
 
 theorem surfaceFocalPoint_def (σ n : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3))
     (k : EuclideanSpace ℝ (Fin 2) → ℝ) (uv : EuclideanSpace ℝ (Fin 2)) :
-    surfaceFocalPoint σ n k uv = σ uv + (k uv)⁻¹ • n uv := rfl
+    surfaceFocalPoint σ n k uv = σ uv + (k uv)⁻¹ • n uv := by rfl
 
 /-- Squared Euclidean distance `D²_p(u, v) = ‖σ(u, v) - p‖²` from `p : ℝ³` to the surface. -/
 def surfaceDistSq (σ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3))
@@ -129,7 +140,7 @@ def surfaceDistSq (σ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3
 
 theorem surfaceDistSq_def (σ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3))
     (p : EuclideanSpace ℝ (Fin 3)) (uv : EuclideanSpace ℝ (Fin 2)) :
-    surfaceDistSq σ p uv = ‖σ uv - p‖ ^ 2 := rfl
+    surfaceDistSq σ p uv = ‖σ uv - p‖ ^ 2 := by rfl
 
 /-- Determinant of a `3 × 3` linear endomorphism on `EuclideanSpace ℝ (Fin 3)` that acts in
 orthonormal bases `(b₁, b₂, b₃)` and `(e₁, e₂, n₀)` with `det(e₁, e₂, n₀) = det(b₁, b₂, b₃)` by
@@ -257,15 +268,15 @@ theorem sign_principal_product_cases {k₁ k₂ ρ : ℝ} (hk₁ : 0 < k₁) (hk
     rw [sign_neg hprod]; rfl
 
 /-- Second derivative of `t ↦ surfaceDistSq σ p (uv + t • w)` at `t = 0` along a principal
-direction `w` where `dσ(w) = e`, `dn(w) = -k • e`, `‖e‖ = 1`, `n` is orthogonal to `dσ(w)`, and
-`σ uv - p = (-ρ) • n uv`: equals `2 * (1 - ρ * k)`. -/
+direction `w` where `dσ(w) = e`, `dn(w) = -k • e`, `‖e‖ = 1`, `n` is orthogonal to `dσ(w)` near
+`0`, and `σ uv - p = (-ρ) • n uv`: equals `2 * (1 - ρ * k)`. -/
 theorem secondDeriv_surfaceDistSq_principal
     {σ n : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)}
     {p : EuclideanSpace ℝ (Fin 3)} {uv w : EuclideanSpace ℝ (Fin 2)}
     {e : EuclideanSpace ℝ (Fin 3)} {k ρ : ℝ}
     (hσ : ContDiff ℝ 2 σ)
-    (hn : HasFDerivAt n ((-k) • fderiv ℝ σ uv) uv)
-    (hn_perp : ∀ t : ℝ, inner ℝ (fderiv ℝ σ (uv + t • w) w) (n (uv + t • w)) = 0)
+    (hn : HasDerivAt (fun t : ℝ ↦ n (uv + t • w)) ((-k) • e) 0)
+    (hn_perp : ∀ᶠ t in 𝓝 (0 : ℝ), inner ℝ (fderiv ℝ σ (uv + t • w) w) (n (uv + t • w)) = 0)
     (hσw : fderiv ℝ σ uv w = e)
     (he : ‖e‖ = 1)
     (hcrit : σ uv - p = (-ρ) • n uv) :
@@ -290,21 +301,17 @@ theorem secondDeriv_surfaceDistSq_principal
     rw [h0, hσw]
   have hd2_at : HasDerivAt (deriv γ) (deriv (deriv γ) 0) 0 :=
     (((contDiff_succ_iff_deriv.mp hγ_cd).2.2).differentiable one_ne_zero 0).hasDerivAt
-  have hdn : HasDerivAt (fun t ↦ n (line t)) ((-k) • e) 0 := by
-    have hn0 : HasFDerivAt n ((-k) • fderiv ℝ σ uv) (line 0) := by rwa [h0]
-    have hc := hn0.comp_hasDerivAt 0 (hline_d 0)
-    convert hc using 2
-    · rfl
-    · exact (congrArg ((-k) • ·) hσw).symm
+  have hdn : HasDerivAt (fun t ↦ n (line t)) ((-k) • e) 0 := hn
   have horth_d : HasDerivAt (fun t ↦ inner ℝ (deriv γ t) (n (line t)))
       (inner ℝ (deriv γ 0) ((-k) • e) + inner ℝ (deriv (deriv γ) 0) (n (line 0))) 0 :=
     hd2_at.inner ℝ hdn
-  have horth_zero : (fun t ↦ inner ℝ (deriv γ t) (n (line t))) = fun _ ↦ (0 : ℝ) :=
-    funext fun t ↦ by
+  have horth_zero :
+      (fun t ↦ inner ℝ (deriv γ t) (n (line t))) =ᶠ[𝓝 (0 : ℝ)] fun _ ↦ (0 : ℝ) :=
+    hn_perp.mono fun t ht ↦ by
       rw [hγ_deriv_eq]
-      exact hn_perp t
+      exact ht
   have horth_uniq := horth_d.unique ((hasDerivAt_const 0 (0 : ℝ)).congr_of_eventuallyEq
-    (Filter.Eventually.of_forall fun t ↦ congrFun horth_zero t))
+    horth_zero)
   rw [h0, hγ_d0, real_inner_smul_right, real_inner_self_eq_norm_sq, he, one_pow, mul_one]
     at horth_uniq
   have hinner_n : inner ℝ (n uv) (deriv (deriv γ) 0) = k := by
@@ -329,6 +336,29 @@ theorem secondDeriv_surfaceDistSq_principal
     rw [h0, hcrit]
   rw [hγ0, hγ_d0, real_inner_smul_left, hinner_n, real_inner_self_eq_norm_sq, he, one_pow]
   ring
+
+/-- Convenience specialization of `secondDeriv_surfaceDistSq_principal` when `n` has Fréchet
+derivative `Dn` at `uv` satisfying `Dn w = (-k) • e` along the principal direction `w`. -/
+theorem secondDeriv_surfaceDistSq_principal_of_hasFDerivAt
+    {σ n : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)}
+    {p : EuclideanSpace ℝ (Fin 3)} {uv w : EuclideanSpace ℝ (Fin 2)}
+    {e : EuclideanSpace ℝ (Fin 3)} {k ρ : ℝ}
+    {Dn : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 3)}
+    (hσ : ContDiff ℝ 2 σ)
+    (hn : HasFDerivAt n Dn uv)
+    (hnw : Dn w = (-k) • e)
+    (hn_perp : ∀ᶠ t in 𝓝 (0 : ℝ), inner ℝ (fderiv ℝ σ (uv + t • w) w) (n (uv + t • w)) = 0)
+    (hσw : fderiv ℝ σ uv w = e)
+    (he : ‖e‖ = 1)
+    (hcrit : σ uv - p = (-ρ) • n uv) :
+    deriv (deriv fun t : ℝ ↦ surfaceDistSq σ p (uv + t • w)) 0 = 2 * (1 - ρ * k) := by
+  refine secondDeriv_surfaceDistSq_principal hσ ?_ hn_perp hσw he hcrit
+  have hl : HasDerivAt (fun t : ℝ ↦ uv + t • w) w 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add uv
+  have hn' : HasFDerivAt n Dn (uv + (0 : ℝ) • w) := by rwa [zero_smul, add_zero]
+  have hcomp : HasDerivAt (fun t : ℝ ↦ n (uv + t • w)) (Dn w) 0 := hn'.comp_hasDerivAt 0 hl
+  rw [hnw] at hcomp
+  exact hcomp
 
 end SurfaceNormalMapDefs
 
@@ -463,7 +493,7 @@ def ellipsoidPatch (a b c : ℝ) (uv : EuclideanSpace ℝ (Fin 2)) :
 theorem ellipsoidPatch_def (a b c : ℝ) (uv : EuclideanSpace ℝ (Fin 2)) :
     ellipsoidPatch a b c uv =
       WithLp.toLp 2 ![a * Real.cos (uv 1) * Real.cos (uv 0),
-        b * Real.sin (uv 1) * Real.cos (uv 0), c * Real.sin (uv 0)] := rfl
+        b * Real.sin (uv 1) * Real.cos (uv 0), c * Real.sin (uv 0)] := by rfl
 
 /-- Unnormalized inward normal vector field `(-b c cos v cos u, -a c sin v cos u, -a b sin u)`
 along `ellipsoidPatch a b c`. -/
@@ -487,7 +517,7 @@ def ellipsoidPolarPatch (a b c : ℝ) (uv : EuclideanSpace ℝ (Fin 2)) :
 theorem ellipsoidPolarPatch_def (a b c : ℝ) (uv : EuclideanSpace ℝ (Fin 2)) :
     ellipsoidPolarPatch a b c uv =
       WithLp.toLp 2 ![a * Real.sin (uv 1),
-        b * Real.sin (uv 0) * Real.cos (uv 1), c * Real.cos (uv 0) * Real.cos (uv 1)] := rfl
+        b * Real.sin (uv 0) * Real.cos (uv 1), c * Real.cos (uv 0) * Real.cos (uv 1)] := by rfl
 
 /-- Unnormalized inward normal vector field `(-b c sin v, -a c sin u cos v, -a b cos u cos v)`
 along `ellipsoidPolarPatch a b c`. -/
@@ -1341,6 +1371,127 @@ theorem ellipsoid_axial_critical_signs {a b c : ℝ} (hc : 0 < c) (hcb : c < b) 
     ellipsoid_index_q₃ hc hcb hba,
     surface_total_normals_eq (nPos := 2) (nNeg := 2) (nZero := 2)
       (wβ₁ := 1) (wβ₂ := 1) rfl rfl rfl⟩
+
+/-- Non-umbilic saddle witness for `secondDeriv_surfaceDistSq_principal`: at the saddle
+`uv₂ = (0, π/2)` (`ρ* = b`, `k₁ = b/a² < k₂ = b/c²`) of the triaxial ellipsoid (`0 < c < b < a`),
+the second derivative of `D²_0` along the two principal directions equals `2 * (1 - b²/c²) < 0`
+and `2 * (1 - b²/a²) > 0`. -/
+theorem ellipsoid_saddle_secondDeriv_witness {a b c : ℝ} (hc : 0 < c) (hcb : c < b) (hba : b < a) :
+    let uv₂ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, Real.pi / 2]
+    let w₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![c⁻¹, 0]
+    let w₂ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, a⁻¹]
+    deriv (deriv fun t : ℝ ↦ surfaceDistSq (ellipsoidPatch a b c) 0 (uv₂ + t • w₁)) 0 =
+      2 * (1 - b * (b / c ^ 2)) ∧
+    deriv (deriv fun t : ℝ ↦ surfaceDistSq (ellipsoidPatch a b c) 0 (uv₂ + t • w₁)) 0 < 0 ∧
+    deriv (deriv fun t : ℝ ↦ surfaceDistSq (ellipsoidPatch a b c) 0 (uv₂ + t • w₂)) 0 =
+      2 * (1 - b * (b / a ^ 2)) ∧
+    0 < deriv (deriv fun t : ℝ ↦ surfaceDistSq (ellipsoidPatch a b c) 0 (uv₂ + t • w₂)) 0 := by
+  intro uv₂ w₁ w₂
+  have hb : 0 < b := lt_trans hc hcb
+  have ha : 0 < a := lt_trans hb hba
+  let p0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 2) 0
+  let p1 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 2) 1
+  have hσ_cd : ContDiff ℝ 2 (ellipsoidPatch a b c) := by
+    have h0 : ContDiff ℝ 2 (fun uv : EuclideanSpace ℝ (Fin 2) ↦
+        a * Real.cos (uv 1) * Real.cos (uv 0)) :=
+      (contDiff_const.mul (Real.contDiff_cos.comp p1.contDiff)).mul
+        (Real.contDiff_cos.comp p0.contDiff)
+    have h1 : ContDiff ℝ 2 (fun uv : EuclideanSpace ℝ (Fin 2) ↦
+        b * Real.sin (uv 1) * Real.cos (uv 0)) :=
+      (contDiff_const.mul (Real.contDiff_sin.comp p1.contDiff)).mul
+        (Real.contDiff_cos.comp p0.contDiff)
+    have h2 : ContDiff ℝ 2 (fun uv : EuclideanSpace ℝ (Fin 2) ↦ c * Real.sin (uv 0)) :=
+      contDiff_const.mul (Real.contDiff_sin.comp p0.contDiff)
+    change ContDiff ℝ 2 (fun uv : EuclideanSpace ℝ (Fin 2) ↦
+      WithLp.toLp 2 ![a * Real.cos (uv 1) * Real.cos (uv 0),
+        b * Real.sin (uv 1) * Real.cos (uv 0), c * Real.sin (uv 0)])
+    have hsum : (fun uv : EuclideanSpace ℝ (Fin 2) ↦
+        WithLp.toLp 2 ![a * Real.cos (uv 1) * Real.cos (uv 0),
+          b * Real.sin (uv 1) * Real.cos (uv 0), c * Real.sin (uv 0)]) =
+        fun uv ↦ (a * Real.cos (uv 1) * Real.cos (uv 0)) •
+            EuclideanSpace.basisFun (Fin 3) ℝ 0 +
+          (b * Real.sin (uv 1) * Real.cos (uv 0)) • EuclideanSpace.basisFun (Fin 3) ℝ 1 +
+          (c * Real.sin (uv 0)) • EuclideanSpace.basisFun (Fin 3) ℝ 2 := by
+      ext uv i; fin_cases i <;> simp [EuclideanSpace.basisFun_apply]
+    rw [hsum]
+    exact ((h0.smul contDiff_const).add (h1.smul contDiff_const)).add (h2.smul contDiff_const)
+  have hσ₂ : ellipsoidPatch a b c uv₂ = WithLp.toLp 2 ![0, b, 0] := by
+    ext i; fin_cases i <;> simp [ellipsoidPatch, uv₂]
+  have hN0 : ellipsoidRawNormal a b c uv₂ = WithLp.toLp 2 ![0, -a * c, 0] := by
+    ext i; fin_cases i <;> simp [ellipsoidRawNormal, uv₂]
+  have hnorm : ‖ellipsoidRawNormal a b c uv₂‖ = a * c := by
+    rw [hN0, ← sq_eq_sq₀ (norm_nonneg _) (mul_pos ha hc).le, EuclideanSpace.norm_sq_eq]
+    simp [Fin.sum_univ_three, sq]
+  have hn₂ : ellipsoidUnitNormal a b c uv₂ = WithLp.toLp 2 ![0, -1, 0] := by
+    rw [ellipsoidUnitNormal, hnorm, hN0]
+    ext i; fin_cases i <;> simp
+    field_simp [ha.ne', hc.ne']
+  have hcrit : ellipsoidPatch a b c uv₂ - 0 = (-b) • ellipsoidUnitNormal a b c uv₂ := by
+    ext i; fin_cases i <;> simp [hσ₂, hn₂]
+  have hn_d := hasFDerivAt_unitNormalize (hasFDerivAt_ellipsoidRawNormal a b c uv₂)
+    (ellipsoidRawNormal_ne_zero ha hb hc uv₂) fun w ↦ by
+      rw [hN0]; simp [ellipsoidRawNormalFDeriv, PiLp.inner_apply, Fin.sum_univ_three, uv₂,
+        EuclideanSpace.basisFun_apply]
+  have horth_all : ∀ (uv w : EuclideanSpace ℝ (Fin 2)),
+      inner ℝ (fderiv ℝ (ellipsoidPatch a b c) uv w) (ellipsoidUnitNormal a b c uv) = 0 := by
+    intro uv w
+    rw [(hasFDerivAt_ellipsoidPatch a b c uv).fderiv, ellipsoidUnitNormal, real_inner_smul_right]
+    have hraw : inner ℝ (ellipsoidPatchFDeriv a b c uv w) (ellipsoidRawNormal a b c uv) = 0 := by
+      have hraw_eq : inner ℝ (ellipsoidPatchFDeriv a b c uv w) (ellipsoidRawNormal a b c uv) =
+          a * b * c * Real.sin (uv 0) * Real.cos (uv 0) * w 0 *
+            (Real.cos (uv 1) ^ 2 + Real.sin (uv 1) ^ 2 - 1) := by
+        simp [-Real.cos_sq_add_sin_sq, ellipsoidPatchFDeriv, ellipsoidRawNormal,
+          PiLp.inner_apply, Fin.sum_univ_three, EuclideanSpace.basisFun_apply]
+        ring
+      rw [hraw_eq, Real.cos_sq_add_sin_sq, sub_self, mul_zero]
+    rw [hraw, mul_zero]
+  let e₁ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 1]
+  let e₂ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![-1, 0, 0]
+  have he₁_norm : ‖e₁‖ = 1 := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, EuclideanSpace.norm_sq_eq]
+    simp [e₁, Fin.sum_univ_three]
+  have he₂_norm : ‖e₂‖ = 1 := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, EuclideanSpace.norm_sq_eq]
+    simp [e₂, Fin.sum_univ_three]
+  have hσw₁ : fderiv ℝ (ellipsoidPatch a b c) uv₂ w₁ = e₁ := by
+    rw [(hasFDerivAt_ellipsoidPatch a b c uv₂).fderiv]
+    ext i; fin_cases i <;>
+      simp [ellipsoidPatchFDeriv, uv₂, w₁, e₁, EuclideanSpace.basisFun_apply, hc.ne']
+  have hσw₂ : fderiv ℝ (ellipsoidPatch a b c) uv₂ w₂ = e₂ := by
+    rw [(hasFDerivAt_ellipsoidPatch a b c uv₂).fderiv]
+    ext i; fin_cases i <;>
+      simp [ellipsoidPatchFDeriv, uv₂, w₂, e₂, EuclideanSpace.basisFun_apply, ha.ne']
+  have hnw₁ : (‖ellipsoidRawNormal a b c uv₂‖⁻¹ •
+      ellipsoidRawNormalFDeriv a b c uv₂) w₁ = (-(b / c ^ 2)) • e₁ := by
+    rw [hnorm]
+    ext i; fin_cases i
+    · simp [ellipsoidRawNormalFDeriv, uv₂, w₁, e₁, EuclideanSpace.basisFun_apply]
+    · simp [ellipsoidRawNormalFDeriv, uv₂, w₁, e₁, EuclideanSpace.basisFun_apply]
+    · simp [ellipsoidRawNormalFDeriv, uv₂, w₁, e₁, EuclideanSpace.basisFun_apply]
+      field_simp [ha.ne', hc.ne']
+  have hnw₂ : (‖ellipsoidRawNormal a b c uv₂‖⁻¹ •
+      ellipsoidRawNormalFDeriv a b c uv₂) w₂ = (-(b / a ^ 2)) • e₂ := by
+    rw [hnorm]
+    ext i; fin_cases i
+    · simp [ellipsoidRawNormalFDeriv, uv₂, w₂, e₂, EuclideanSpace.basisFun_apply]
+      field_simp [ha.ne', hc.ne']
+    · simp [ellipsoidRawNormalFDeriv, uv₂, w₂, e₂, EuclideanSpace.basisFun_apply]
+    · simp [ellipsoidRawNormalFDeriv, uv₂, w₂, e₂, EuclideanSpace.basisFun_apply]
+  have hd1 := secondDeriv_surfaceDistSq_principal_of_hasFDerivAt hσ_cd hn_d hnw₁
+    (Filter.Eventually.of_forall fun t ↦ horth_all (uv₂ + t • w₁) w₁) hσw₁ he₁_norm hcrit
+  have hd2 := secondDeriv_surfaceDistSq_principal_of_hasFDerivAt hσ_cd hn_d hnw₂
+    (Filter.Eventually.of_forall fun t ↦ horth_all (uv₂ + t • w₂) w₂) hσw₂ he₂_norm hcrit
+  have hneg1 : 2 * (1 - b * (b / c ^ 2)) < 0 := by
+    have : 1 < b * (b / c ^ 2) := by
+      rw [← mul_div_assoc, one_lt_div (sq_pos_of_pos hc)]
+      nlinarith
+    linarith
+  have hpos2 : 0 < 2 * (1 - b * (b / a ^ 2)) := by
+    have : b * (b / a ^ 2) < 1 := by
+      rw [← mul_div_assoc, div_lt_one (sq_pos_of_pos ha)]
+      nlinarith
+    linarith
+  exact ⟨hd1, hd1 ▸ hneg1, hd2, hd2 ▸ hpos2⟩
 
 end TriaxialEllipsoidWitness
 

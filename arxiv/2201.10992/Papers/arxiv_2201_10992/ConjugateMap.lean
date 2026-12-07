@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakub Bielawski, Thiparat Chotibut,
    Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras, "Unpredictable dynamics in
-   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v1),
+   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v2),
    https://arxiv.org/abs/2201.10992. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 This module formalizes the conjugate map
 $F_{a,b,\sigma}(y) = (1 - \sigma) y + \frac{1}{\exp(a y) + 1} - b$ on $\mathbb{R}$ for the
 two-resource Experience-Weighted Attraction (EWA) congestion game dynamics from
-`arXiv:2201.10992v1`:
+`arXiv:2201.10992v2`:
 
 1. **Map, continuity, and reflection symmetry**: `ewaConjugateMap`, continuity on $\mathbb{R}$,
    and reflection symmetry $F_{a, 1 - b, \sigma}(-y) = -F_{a, b, \sigma}(y)$ and its iterates.
@@ -70,7 +70,7 @@ two-resource Experience-Weighted Attraction (EWA) congestion game dynamics from
 
 ## Source correspondence
 
-- `sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`):
+- `sigma-jet-arxiv.tex` (`arXiv:2201.10992v2`):
   - Remark 4.1, Eq. (13) (`sigma-jet-arxiv.tex:533-549, 1268-1270`):
     `ewaConjugateMap`, `continuous_ewaConjugateMap`, `ewaConjugateMap_one_sub_neg`,
     `iterate_ewaConjugateMap_one_sub_neg`.

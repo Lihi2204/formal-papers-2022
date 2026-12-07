@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2208_09178.Defs
 public import Papers.arxiv_2208_09178.QuantumTools
 public import Papers.arxiv_2208_09178.KatsubeAndContinuity
+public import Papers.arxiv_2208_09178.ContinuityBounds
 public import Papers.arxiv_2208_09178.DepolarizingContraction
 public import Papers.arxiv_2208_09178.SamplingBounds
 import CslibFrontier.Foundations.Quantum.DensityMatrix.TraceDistanceDataProcessing
@@ -33,7 +34,7 @@ This module formalizes the layered-circuit sampling lower bounds of Takagi, Taji
 * **Theorem 5** (`thm:layer standard deviation`, eq. (476)): exponential sampling lower bound for
   `M`-qubit layered circuits with local depolarizing noise under bias–standard-deviation
   `(bMax, σMax)`.
-* **Appendix D alternative bounds** (eqs. (889), (894), (900), (910), (916), (924), (931)):
+* **Appendix F alternative bounds** (eqs. (889), (894), (900), (910), (916), (924), (931)):
   minimum-eigenvalue bounds and alternative sampling bounds diverging as `ε → 0` or `σMax → 0`.
 -/
 
@@ -147,7 +148,7 @@ private theorem idealUnitaryInv_apply_fixed {L : ℕ} (C : LayeredCircuitCopy ι
       rw [QuantumChannel.apply_compChain_succ, ih (fun j => g j.castSucc) (fun j => hg _), hg]
   exact hchain _ fun l => apply_ofUnitary_star_fixed (hU l.rev)
 
-/-- **One-layer relative-entropy contraction (eq. (801) & Appendix E)**:
+/-- **One-layer relative-entropy contraction (Appendix D eq. (801) & Appendix G)**:
 if `Λ_l`, `Ξ_l`, and `𝒰_l` preserve a full-rank state `σ`, and `𝒩_l` contracts `S_bits(· ‖ σ)` by
 `ξ ≥ 0`, then `S_bits((𝒩_l ∘ Ξ_l ∘ 𝒰_l ∘ Λ_l)(τ) ‖ σ) ≤ ξ · S_bits(τ ‖ σ)`. -/
 theorem relativeEntropyBitsReal_singleLayer_le {L : ℕ} (C : LayeredCircuitCopy ι L) (l : Fin L)
@@ -181,7 +182,7 @@ theorem relativeEntropyBitsReal_singleLayer_le {L : ℕ} (C : LayeredCircuitCopy
   rw [hsingle]
   exact hstep1.trans (mul_le_mul_of_nonneg_left hstep2 hξ0)
 
-/-- **`L`-layer relative-entropy contraction (eq. (807) & Appendix E)**:
+/-- **`L`-layer relative-entropy contraction (Appendix D eq. (807) & Appendix G)**:
 `S_bits(ℱ(ρ_in) ‖ σ) ≤ ξ^L · S_bits(ρ_in ‖ σ)` for an `L`-layer noisy circuit whose intermediate
 operations and unitary layers preserve `σ` and whose noise layers contract by `ξ ≥ 0`. -/
 theorem relativeEntropyBitsReal_noisyCircuit_le {L : ℕ} (C : LayeredCircuitCopy ι L)
@@ -249,7 +250,7 @@ private theorem two_mul_sqrt_log2_div_two (x : ℝ) :
   rw [← Real.sqrt_mul (by norm_num)]
   congr 1; ring
 
-/-- **Appendix D eq. (815) & Appendix E eq. (973)**:
+/-- **Appendix D eq. (815) & Appendix G eq. (973)**:
 for `N` noisy `L`-layer circuits whose layers preserve full-rank fixed points `σs n` and contract
 `S_bits(· ‖ σs n)` by `ξ ≥ 0`, if `S_bits(ρ ‖ σs n) ≤ Smax` and `S_bits(τ ‖ σs n) ≤ Smax`, then
 `D_tr(⨂_n ℰ_n(ρ), ⨂_n ℰ_n(τ)) ≤ √(2 ln 2 · N · Smax · ξ^L)`. -/
@@ -310,7 +311,7 @@ theorem traceDistance_tensorProd_effectiveNoise_le {N L : ℕ}
   have h2sqrt := two_mul_sqrt_log2_div_two ((N : ℝ) * Smax * ξ ^ L)
   linarith
 
-/-- **Appendix D eq. (838) & Appendix E eq. (983)**:
+/-- **Appendix E eq. (838) & Appendix G eq. (983)**:
 under the same layered contraction hypotheses,
 `D_F(⨂_n ℰ_n(ρ), ⨂_n ℰ_n(τ)) ≤ 2 √(N · Smax · ξ^L)`. -/
 theorem purifiedDistance_tensorProd_effectiveNoise_le {N L : ℕ}
@@ -476,7 +477,7 @@ theorem sampling_bound_layer_contraction_stdDev_mul {N L : ℕ}
   rw [hdist_ρ, hdist_τ] at hDF_ge
   have hσMax0 : 0 ≤ σMax := by
     obtain ⟨A, hA⟩ := hobs_ne
-    exact ((S.process A).stdDev_nonneg _).trans (hbound.2 ρ hρ_mem A hA)
+    exact ((S.process A).stdDev_nonneg _).trans (hbound.2.2 ρ hρ_mem A hA)
   have hden_pos : 0 < 2 * σMax / (obsDistinguishability observables ρ τ - 2 * bMax) + 1 := by
     positivity
   have hcomb : 1 / (2 * σMax / (obsDistinguishability observables ρ τ - 2 * bMax) + 1) ≤
@@ -742,9 +743,9 @@ theorem sampling_bound_layer_stdDev {M N L : ℕ}
   rw [one_div_mul_eq_div, div_le_iff₀ hden]
   linarith
 
-/-! ### Appendix D Alternative Bounds (eqs. (889), (894), (900), (910), (916), (924), (931)) -/
+/-! ### Appendix F Alternative Bounds (eqs. (889), (894), (900), (910), (916), (924), (931)) -/
 
-/-- **Appendix D eq. (889)**: for an `M`-qubit `L`-layer circuit (`L ≥ 1`) whose final layer is
+/-- **Appendix F eq. (889)**: for an `M`-qubit `L`-layer circuit (`L ≥ 1`) whose final layer is
 local depolarizing with per-qubit strengths `γ_m ≥ γ ≥ 0`, every distorted output state satisfies
 `ℰ(σ) ≥ (γ / 2)^M • 1`. -/
 theorem posSemidef_sub_minEig_effectiveNoise_localDepolarizing {M L : ℕ} (hL : 0 < L)
@@ -862,7 +863,7 @@ private theorem traceDistance_effectiveNoise_localDepolarizing_le {M L : ℕ}
   have h2sqrt := two_mul_sqrt_log2_div_two ((M : ℝ) * (1 - γ) ^ (2 * L))
   linarith [hbound ρ hρ, hbound σ hσ]
 
-/-- **Appendix D eq. (894)**:
+/-- **Appendix F eq. (894)**:
 `S_bits(ℰ(ρ) ‖ ℰ(σ)) ≤ 8 ln 2 · M (1 - γ)^(2L) · (2 / γ)^M` for `L ≥ 1`, `0 < γ ≤ γ_{l,m} ≤ 1`. -/
 theorem relativeEntropyBitsReal_effectiveNoise_le_expQubit {M L : ℕ} (hL : 0 < L)
     (C : LayeredCircuitCopy (Fin M → Bool) L)
@@ -908,7 +909,7 @@ theorem relativeEntropyBitsReal_effectiveNoise_le_expQubit {M L : ℕ} (hL : 0 <
         rw [div_eq_mul_inv]; ring
     _ = 8 * Real.log 2 * (M : ℝ) * (1 - γ) ^ (2 * L) * (2 / γ) ^ M := by rw [hinv]
 
-/-- Helper: monotonicity of `x ↦ x * log₂(2 / x)` on `(0, 1 / 2]` (used in Appendix D eq. (910)).
+/-- Helper: monotonicity of `x ↦ x * log₂(2 / x)` on `(0, 1 / 2]` (used in Appendix F eq. (910)).
 Note: the paper text (L907) writes `x log(1/x)`, whereas eq. (874) actually involves `x log₂(2/x)`,
 whose derivative `(ln(2/x) - 1) / ln 2` is indeed strictly positive on all of `(0, 1/2]` since
 `2 / x ≥ 4 > e`. -/
@@ -970,7 +971,7 @@ private theorem mul_logb_two_div_le {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) (hy
       linarith
   exact hmono ⟨le_rfl, hxy⟩ ⟨hxy, le_rfl⟩ hxy
 
-/-- **Appendix D eq. (910)**:
+/-- **Appendix F eq. (910)**:
 whenever `u := √(2 ln 2) √M (1 - γ)^L ≤ 1/2` (`M > 0`, `L > 0`, `0 < γ < 1`),
 `S_bits(ℰ(ρ) ‖ ℰ(σ)) ≤ 2 √(2 / ln 2) √M (1 - γ)^L · [M + log₂(2 / u) + (M / 2) log₂(2 / γ)]`. -/
 theorem relativeEntropyBitsReal_effectiveNoise_le_polyQubit {M L : ℕ}
@@ -1143,7 +1144,7 @@ private theorem polyQubit_prefactor_eq {M L : ℕ} {γ : ℝ} :
   rw [Real.sqrt_div (by norm_num), h8]
   ring
 
-/-- Helper: Appendix C eq. (731) sum form without selecting `nStar`, for direct use in Appendix D
+/-- Helper: Appendix C eq. (731) sum form without selecting `nStar`, for direct use in Appendix F
 eqs. (924) & (931). -/
 private theorem sampling_bound_stdDev_sum {N : ℕ}
     (S : QEMStrategy ι N) {states observables : Set (Matrix ι ι ℂ)} {bMax σMax : ℝ}
@@ -1219,7 +1220,7 @@ private theorem supportLE_and_fidelity_pos_localDepolarizing {M N L : ℕ} (hL :
   exact ⟨hsupp, fun n => fidelity_pos_of_supportLE ((S.noise n).apply_isDensityMatrix hρ)
     ((S.noise n).apply_isDensityMatrix hσ) (hsupp n)⟩
 
-/-- **Appendix D eq. (900)** (alternative accuracy–probability bound diverging as `ε → 0`):
+/-- **Appendix F eq. (900)** (alternative accuracy–probability bound diverging as `ε → 0`):
 `N ≥ log₂(1 / (4ε(1-ε))) · ((γ/2)^M / (8 ln 2 · M (1 - γ)^(2L)))`. -/
 theorem sampling_bound_layer_alt_expQubit {M N L : ℕ}
     (hM : 0 < M) (hL : 0 < L)
@@ -1290,7 +1291,7 @@ private theorem polyQubit_K_pos {M L : ℕ} (hM : 0 < M) {γ : ℝ} (hγ0 : 0 < 
   have hM2 : 0 ≤ ((M : ℝ) / 2) * Real.logb 2 (2 / γ) := by positivity
   linarith
 
-/-- **Appendix D eq. (916)** (alternative polynomial-in-`M` accuracy–probability bound diverging
+/-- **Appendix F eq. (916)** (alternative polynomial-in-`M` accuracy–probability bound diverging
 as `ε → 0`):
 `N ≥ log₂(1 / (4ε(1-ε))) · (√(ln 2) / (√(8 M) (1 - γ)^L)) ·`
 `  [L log₂(2 / (1 - γ)) + M - (1/2) log₂(M ln 2 / 2) + (M / 2) log₂(2 / γ)]⁻¹`. -/
@@ -1357,7 +1358,7 @@ theorem sampling_bound_layer_alt_polyQubit {M N L : ℕ}
     dsimp only [P]; rw [div_eq_mul_inv, mul_inv, inv_div]; ring
   rwa [← hrew]
 
-/-- **Appendix D eq. (924)** (alternative bias–stdDev bound diverging as `σMax → 0`):
+/-- **Appendix F eq. (924)** (alternative bias–stdDev bound diverging as `σMax → 0`):
 `N ≥ log₂((1 - (1 + 2 σMax / (D_𝕆(ρ, σ) - 2 bMax))⁻²)⁻¹) · ((γ/2)^M / (8 ln 2 · M (1 - γ)^(2L)))`.
 -/
 theorem sampling_bound_layer_stdDev_alt_expQubit {M N L : ℕ}
@@ -1415,7 +1416,7 @@ theorem sampling_bound_layer_stdDev_alt_expQubit {M N L : ℕ}
     dsimp only [B]; rw [div_eq_mul_inv, mul_inv, ← inv_pow, inv_div]; ring
   rwa [← hrew]
 
-/-- **Appendix D eq. (931)** (alternative polynomial-in-`M` bias–stdDev bound diverging as
+/-- **Appendix F eq. (931)** (alternative polynomial-in-`M` bias–stdDev bound diverging as
 `σMax → 0`):
 `N ≥ log₂((1 - (1 + 2 σMax / (D_𝕆(ρ, σ) - 2 bMax))⁻²)⁻¹) · (√(ln 2) / (√(8 M) (1 - γ)^L)) ·`
 `  [L log₂(2 / (1 - γ)) + M - (1/2) log₂(M ln 2 / 2) + (M / 2) log₂(2 / γ)]⁻¹`. -/

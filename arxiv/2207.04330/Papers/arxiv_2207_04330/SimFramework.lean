@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Sharayu Moharir, Gauri
-   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v1),
+   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v6),
    https://arxiv.org/abs/2207.04330. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 
 Formalization of the tridiagonal quadratic multi-model federated learning simulation framework
 under standard Lean axioms on `EuclideanSpace ℝ (Fin (N * p + 1))` for Bhuyan, Moharir, and
-Joshi, "Multi-Model Federated Learning with Provable Guarantees" (`arXiv:2207.04330v1`,
+Joshi, "Multi-Model Federated Learning with Provable Guarantees" (`arXiv:2207.04330v6`,
 Section 6.1, `eqn3`–`eqn8`).
 
 ## Main declarations
@@ -61,7 +61,7 @@ Section 6.1, `eqn3`–`eqn8`).
 
 ## Source correspondence
 
-* `samplepaper.tex` (`arXiv:2207.04330v1`), Section 6.1 (`eqn3`–`eqn8`, lines 429–484).
+* `samplepaper.tex` (`arXiv:2207.04330v6`), Section 6.1 (`eqn3`–`eqn8`, lines 429–484).
 
 ## Formalization Notes
 

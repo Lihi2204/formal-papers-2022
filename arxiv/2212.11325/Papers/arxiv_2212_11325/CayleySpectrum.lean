@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentino Smaldore, "Bent functions and
-   strongly regular graphs", arXiv:2212.11325 (v1), https://arxiv.org/abs/2212.11325v1. Original
+   strongly regular graphs", arXiv:2212.11325 (v2), https://arxiv.org/abs/2212.11325v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes the binary-expansion tuple indexing from Section 2 and th
 Walsh–Hadamard diagonalization and spectral invariants of the Cayley graph
 $G_f = \mathrm{Cay}(\mathbb{Z}_2^n, \Omega_f)$ from Section 3 (`main.tex` lines 51, 68–70,
 86–100) of Valentino Smaldore, *Bent functions and strongly regular graphs*
-(`arXiv:2212.11325v1`).
+(`arXiv:2212.11325v2`).
 
 ## Main declarations
 

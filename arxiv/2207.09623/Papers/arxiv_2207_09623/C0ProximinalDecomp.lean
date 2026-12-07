@@ -27,7 +27,7 @@ import TauCeti.Analysis.Normed.Module.Quotient
 # Finite-Codimensional Proximinal Subspaces of $c_0$
 
 This module formalizes Remark 2.12 (`main.tex:349-354`) of Syamantak Das and Tanmoy Paul,
-*On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v1`),
+*On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v2`),
 under standard Lean axioms:
 
 * `c0ToLpTopLi`: canonical linear isometric inclusion `c_0 ↪ ℓ_∞`.

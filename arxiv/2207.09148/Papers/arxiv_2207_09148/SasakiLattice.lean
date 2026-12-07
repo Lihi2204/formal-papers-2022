@@ -19,29 +19,27 @@ import Mathlib.Data.Finset.Card
 /-!
 # Covering Property, AC Lattices, and Orthomodular-Space Representation
 
-Formalizes Sections 3.7–3.13 (and the Main Theorem* of Section 1) of Bert Lindenhovius and
+Formalizes Sections 3.7–3.13 (and Theorem 1.8 of Section 1) of Bert Lindenhovius and
 Thomas Vetterlein, *A characterisation of orthomodular spaces by Sasaki maps* (`arXiv:2207.09148`,
 *Int J Theor Phys* 62, 59 (2023), DOI `10.1007/s10773-022-05261-0`):
 
-- Basic elements (`IsBasic`), Wilce's covering criterion (`\label{lem:Wilce}`), and the converse
+- Basic elements (`IsBasic`), Wilce's covering criterion (Lemma 3.7), and the converse
   construction of Sasaki maps from point-closed Dacey spaces with the covering property
-  (`\label{lem:point closed Dacey with covering property implies Sasaki space}`).
-- Join invariance `sasaki_join_closure_singleton` (`\label{lem:Sasaki-and-join-with-atom}`),
-  AC-lattice equivalence (`\label{lem:Sasaki-is-AC}`,
-  `\label{prop:Sasaki-maps-are-Sasaki-projections}`), and the projection formula
+  (Lemma 3.8).
+- Join invariance `sasaki_join_closure_singleton` (Lemma 3.9),
+  AC-lattice equivalence (Lemma 3.10, Proposition 3.11), and the projection formula
   `{φ_A(e)} = ({e} ⊔ Aᶜ) ⊓ A`.
 - Unconditional rank-to-height bounds (`rank_le_height_top`, `four_le_height_top_of_four_le_rank`),
   finite-4 projective rank (`four_le_rank_projective_of_orthogonal_fin4`,
   `four_le_rank_projective_hilbertForm_fin4`), subspace Sasaki projection formula
   (`span_orthoProj_eq_sup_compl_inf`, `sasakiMap_eq_projSasakiMap`,
   `sasakiMap_apply_submodule_eq`), full bidirectional Theorem 3.12
-  (`\label{thm:hermitian-space}`, `hermitian_space_closedSubspace_char`), Theorem 3.13 / Main
-  Theorem* (`\label{thm:Sasaki-spaces-Orthomodular-spaces}`,
-  `sasakiSpace_characterizes_orthomodularSpace`), finite-4 Hilbert realizations, and
+  (`hermitian_space_closedSubspace_char`), Theorem 1.8 & Theorem 3.13
+  (`sasakiSpace_characterizes_orthomodularSpace`), finite-4 Hilbert realizations, and
   `CompleteGraph (Fin 4)` irreducibility sharpness.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_09148
 
@@ -53,7 +51,8 @@ open scoped Order.Orthoset
 section CoveringAndAC
 
 /-- An element of a bounded poset is *basic* if it is either `⊥` or an atom. -/
-def IsBasic {L : Type*} [PartialOrder L] [BoundedOrder L] (x : L) : Prop := x = ⊥ ∨ IsAtom x
+@[expose] def IsBasic {L : Type*} [PartialOrder L] [BoundedOrder L] (x : L) : Prop :=
+  x = ⊥ ∨ IsAtom x
 
 lemma isBasic_def {L : Type*} [PartialOrder L] [BoundedOrder L] (x : L) :
     IsBasic x = (x = ⊥ ∨ IsAtom x) := rfl
@@ -474,7 +473,7 @@ theorem sasakiSpace_subspace_proj_formula {K H X : Type*} [DivisionRing K] [Star
       ((Kᵐᵒᵖ ∙ x) ⊔ (Mᶜ).toSubmodule) ⊓ M.toSubmodule :=
   sasakiMap_apply_submodule_eq hom e A φ hφ p hx hx_eq
 
-/-- **Theorem 3.12** (`\label{thm:hermitian-space}`, Maeda–Maeda):
+/-- **Theorem 3.12 (Maeda–Maeda)**:
 the ortholattice `ClosedSubspace h hom.isAnisotropic` of any orthomodular space is a complete,
 product-irreducible, AC orthomodular lattice; conversely, every complete, product-irreducible, AC
 orthomodular lattice of height at least `4` is ortholattice-isomorphic to
@@ -496,7 +495,7 @@ theorem hermitian_space_closedSubspace_char.{u, v, w} :
     fun L _ _ hirr hht ↦
       @maeda_maeda_representation L _ _ hirr hht⟩
 
-/-- **Main Theorem\* & Theorem 3.13** (`\label{thm:Sasaki-spaces-Orthomodular-spaces}`):
+/-- **Theorem 1.8 & Theorem 3.13**:
 every irreducible, point-closed Sasaki space `X` of rank at least `4` is isomorphic as an orthoset
 to `Projective h hom.isAnisotropic` for some orthomodular space `(K, H, h)` over a division
 `*`-ring `K`, and under any such isomorphism `e` every Sasaki map realizes the subspace projection

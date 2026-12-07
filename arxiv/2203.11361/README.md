@@ -1,5 +1,7 @@
 # Complexity of Limit Cycles with Block-Sequential Update Schedules in Conjunctive Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Julio Aracena, Florian Bridoux, Luis Gómez, and Lilian Salinas, *Complexity of limit cycles with block-sequential update schedules in conjunctive networks* (`arXiv:2203.11361v1`).
 
 Every compiled definition, remark, lemma, proposition, theorem, and corollary in `main.tex` is formalized in `namespace Papers.arxiv_2203_11361` on canonical `Mathlib`, `Cslib`, and `CslibFrontier` carriers (`SimpleGraph`-style `Digraph`, `Cslib.Complexity.DigraphInstance`, `Cslib.Complexity.encDigraph`, `Cslib.Logic.PL.CNF`, `Turing.MultiTapeTM.ComputableInPolyTime`, `Cslib.Complexity.InP`, `Cslib.Complexity.InNP`, `Cslib.Complexity.NPComplete`), with zero `sorry`s and strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v1),
+Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v2),
 https://arxiv.org/abs/2212.07735. Original paper copyright (c) 2022–2023 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2212_07735.Games
 # Aczel Type Trees, Path Pruning, and Inhabited-Node Equivalence
 
 This module formalizes Section 5 (`\label{sec:discussion}`) of Martín Escardó and Paulo Oliva,
-*"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v1`), comparing dependent type
+*"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v2`), comparing dependent type
 trees `TypeTree` against Aczel's iterative-set `W`-type `AczelTree := WType (id : Type u → Type u)`
 and developing constructive path-preserving pruning.
 
@@ -72,7 +72,7 @@ namespace Papers.arxiv_2212_07735
 
 universe u
 
-/-- Aczel's type `Tree_A` (`arXiv:2212.07735v1`, Section 5): Martin-Löf well-founded trees
+/-- Aczel's type `Tree_A` (`arXiv:2212.07735v2`, Section 5): Martin-Löf well-founded trees
 `WType (id : Type u → Type u)`, whose leaves are nodes `⟨X, f⟩` with empty `X`. -/
 abbrev AczelTree : Type (u + 1) :=
   WType (id : Type u → Type u)
@@ -369,7 +369,7 @@ abbrev DecidableTree : Type (u + 1) :=
 def decidableIsoSetoid : Setoid DecidableTree.{u} :=
   Setoid.comap Sigma.fst (WType.isoSetoid (id : Type u → Type u))
 
-/-- `Prop`-valued decidable-node predicate on `AczelTree.{u}` (`arXiv:2212.07735v1`, Section 5):
+/-- `Prop`-valued decidable-node predicate on `AczelTree.{u}` (`arXiv:2212.07735v2`, Section 5):
 every node `X` in `a` is either empty or inhabited (`IsEmpty X ∨ Nonempty X`). -/
 def IsDecidable : AczelTree.{u} → Prop
   | .mk X f => (IsEmpty X ∨ Nonempty X) ∧ ∀ x : X, IsDecidable (f x)
@@ -545,7 +545,7 @@ theorem toAczel_ofAczel_eq_of_isCanonicalLeaf :
 
 end TypeTree
 
-/-- Constructive quotient bijection (`arXiv:2212.07735v1`, Section 5): isomorphism classes of
+/-- Constructive quotient bijection (`arXiv:2212.07735v2`, Section 5): isomorphism classes of
 dependent type trees with inhabited internal nodes are in canonical bijection with isomorphism
 classes of Aczel trees with decidable internal nodes. -/
 def inhabitedIsoQuotientEquivDecidableAczel :
@@ -565,7 +565,7 @@ def inhabitedIsoQuotientEquivDecidableAczel :
     rw [hEq]; exact ⟨TypeTree.Iso.refl t.1⟩)
   right_inv := Quotient.ind fun a ↦ Quotient.sound ⟨TypeTree.toAczelOfAczelIso a.1 a.2⟩
 
-/-- Quotient bijection (`arXiv:2212.07735v1`, Section 5) between isomorphism classes of
+/-- Quotient bijection (`arXiv:2212.07735v2`, Section 5) between isomorphism classes of
 inhabited-internal-node `TypeTree`s and isomorphism classes of `IsDecidable`-subtype Aczel
 trees. -/
 noncomputable def inhabitedIsoQuotientEquivDecidableSubtypeAczel :
@@ -596,7 +596,7 @@ noncomputable def inhabitedIsoQuotientEquivDecidableSubtypeAczel :
     exact ⟨TypeTree.Iso.refl t.1⟩)
   right_inv := Quotient.ind fun a ↦ Quotient.sound ⟨TypeTree.toAczelOfAczelIso a.1 _⟩
 
-/-- Classical subtype bijection (`arXiv:2212.07735v1`, Section 5): dependent type trees with all
+/-- Classical subtype bijection (`arXiv:2212.07735v2`, Section 5): dependent type trees with all
 internal nodes inhabited are in strict bijection with canonical-leaf Aczel trees. -/
 noncomputable def inhabitedTypeTreeEquivCanonicalAczel :
     TypeTree.InhabitedTree.{u} ≃ AczelTree.CanonicalTree.{u} where
@@ -613,7 +613,7 @@ noncomputable def inhabitedTypeTreeEquivCanonicalAczel :
     (TypeTree.toAczel_ofAczel_eq_of_isCanonicalLeaf a.1
       (AczelTree.allNodesDecidableClassical a.1) a.2)
 
-/-- Modified path type (`arXiv:2212.07735v1`, Section 5) for Aczel trees:
+/-- Modified path type (`arXiv:2212.07735v2`, Section 5) for Aczel trees:
 `AczelPath (X :: f) = is-empty(X) ⊕ ((x : X) × AczelPath (f x))`. -/
 def AczelPath : AczelTree.{u} → Type u
   | .mk X f => (X → PEmpty.{u + 1}) ⊕ Σ x : X, AczelPath (f x)
@@ -845,7 +845,7 @@ theorem pathEquivAczelPathToAczel_aczelPathEquivPathOfAczel :
 
 namespace TypeTree
 
-/-- Constructive pruning of empty internal branches (`arXiv:2212.07735v1`, Section 5): restricts
+/-- Constructive pruning of empty internal branches (`arXiv:2212.07735v2`, Section 5): restricts
 each branching node `X` to those moves `x : X` whose subtree admits at least one path, without
 requiring decidability of the internal nodes of `Xt`. -/
 def prune : TypeTree.{u} → TypeTree.{u}

@@ -1,5 +1,7 @@
 # Formalization of *A generalization of a question asked by B. H. Neumann* (`arXiv:2201.13244v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrea Lucchini, *"A generalization of a question asked by B. H. Neumann"* ([arXiv:2201.13244](https://arxiv.org/abs/2201.13244), `arXiv:2201.13244v1`, submitted 2022-01-28).
 
 ## Formalization Notes

@@ -24,14 +24,14 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# Convergence of Inexact Reduced Gradient Methods (`arXiv:2204.01806v1`, Section 5 Part 1)
+# Convergence of Inexact Reduced Gradient Methods (`arXiv:2204.01806v2`, Section 5 Part 1)
 
 This module formalizes the well-definedness of backtracking linesearch, subsequential and
 Ostrowski convergence under backtracking, diminishing, and constant stepsizes, and global
 full-sequence convergence under the Kurdyka–Łojasiewicz property from Section 5 (Part 1) of:
 
 - Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran,
-  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v1` (2022).
+  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v2` (2022).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ full-sequence convergence under the Kurdyka–Łojasiewicz property from Section
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2204.01806v1`), Section 5
+Compiled `main.tex` (`arXiv:2204.01806v2`), Section 5
 (lines 959–1129): Proposition `\ref{descent}`, Theorem `\ref{convergence 1}`, Theorem
 `\ref{convergence constant}`, Lemma `\ref{gradien 3 dk}`, Theorem `\ref{convergence under KL}`,
 and Theorem `\ref{convergence under KL 2}`.

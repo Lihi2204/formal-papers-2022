@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2211.15477v1`: *On digraphs without onion star immersions*
+# Formalization of `arXiv:2211.15477v2`: *On digraphs without onion star immersions*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete, `sorry`-free Lean 4 formalization of Łukasz Bożyk, Oscar Defrain, Karolina Okrasa, and
-Michał Pilipczuk, *On digraphs without onion star immersions* (`arXiv:2211.15477v1`,
+Michał Pilipczuk, *On digraphs without onion star immersions* (`arXiv:2211.15477v2`,
 `main-onion.tex`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ Michał Pilipczuk, *On digraphs without onion star immersions* (`arXiv:2211.1547
 - **Title**: *On digraphs without onion star immersions*
 - **Author(s)**: Łukasz Bożyk, Oscar Defrain, Karolina Okrasa, Michał Pilipczuk
 - **Copyright**: Copyright © 2022 Łukasz Bożyk, Oscar Defrain, Karolina Okrasa, Michał Pilipczuk (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.15477 (`arXiv:2211.15477v1`)
+- **Source**: https://arxiv.org/abs/2211.15477 (`arXiv:2211.15477v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -79,7 +81,7 @@ Michał Pilipczuk, *On digraphs without onion star immersions* (`arXiv:2211.1547
 
 ## Formalization Notes
 
-### Case-1 repair of Claim 3.4 (`\label{cla:paths}`, `wc-lemma.tex:128-137`, `arXiv:2211.15477v1`)
+### Case-1 repair of Claim 3.4 (`\label{cla:paths}`, `wc-lemma.tex:128-137`, `arXiv:2211.15477v2`)
 
 1. **Source statement (`wc-lemma.tex:128-137`)**:
    Lines 128–132 define $\mathcal{S}' \subseteq \mathcal{S}$ as the untrimmed paths from which

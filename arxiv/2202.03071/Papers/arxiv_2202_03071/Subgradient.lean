@@ -10,12 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.KyFan
-public import PaperLib.Analysis.Matrix.RayleighBound
 public import PaperLib.Analysis.Matrix.StiefelCanonicalGrad
 public import Papers.arxiv_2202_03071.Defs
 
 import Mathlib.Analysis.Matrix.Order
+import PaperLib.Analysis.Matrix.KyFan
+import PaperLib.Analysis.Matrix.RayleighBound
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.Frobenius
@@ -803,7 +803,7 @@ theorem abs_inner_mul_transpose_sub_le_of_isHermitian {d r : ℕ} (hd : 0 < d)
           (mul_le_mul_of_nonneg_left hSA (Real.sqrt_nonneg _))
     _ = 2 * Real.sqrt r * R * ‖U - U'‖ := by ring
 
-/-- **Trace inner-product Lipschitz bound (`lem:Lip_constants`, inequality (19))**: for any positive
+/-- **Trace inner-product Lipschitz bound (`lem:Lip_constants`, equation (10))**: for any positive
 semidefinite matrix $M \in \mathbb{R}^{d \times d}$ ($0 < d$) and $U, U' \in \mathcal{M}$,
 $$|\langle U U^\top, M \rangle - \langle U' U'^\top, M \rangle| \le
 2\sqrt{r}\,\sigma_{\max}(M)\,\|U - U'\|_F.$$ -/
@@ -867,7 +867,7 @@ theorem mul_eigenvalues₀_last_le_inner_mul_transpose {d r : ℕ} (hd : 0 < d)
         rw [← hcol_norm j]
         exact hM.eigenvalues₀_last_mul_norm_sq_le_inner_toEuclideanLin _
 
-/-- **Square-root trace Lipschitz bound (`lem:Lip_constants`, inequality (20))**: for any positive
+/-- **Square-root trace Lipschitz bound (`lem:Lip_constants`, equation (11))**: for any positive
 semidefinite matrix $M \in \mathbb{R}^{d \times d}$ with $\sigma_{\min}(M) > 0$, $0 < r$, and
 $U, U' \in \mathcal{M}$,
 $$\left|\sqrt{\langle U U^\top, M \rangle} - \sqrt{\langle U' U'^\top, M \rangle}\right| \le

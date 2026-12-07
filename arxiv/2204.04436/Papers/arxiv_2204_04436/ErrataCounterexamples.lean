@@ -23,7 +23,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 This module formalizes explicit, standard-Lean-axiom counterexamples refuting the Section 1–2 and
 Chebyshev-density literal statement discrepancies identified in Felix Bartel, *Error Guarantees for
-Least Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`).
+Least Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v3`).
 Additional counterexamples appear in `ErrataBoolCounterexample.lean` (Theorems 1.1, 3.2, and 3.4)
 and `ErrataCounterexamples2.lean` (Remark 3.3, Remark 4.4, Legendre total-variation exponent,
 `B₂^cut`, Lemma A.1, and `d = 5`).
@@ -52,7 +52,7 @@ and `ErrataCounterexamples2.lean` (Remark 3.3, Remark 4.4, Legendre total-variat
 ## Formalization Notes
 
 Every theorem in this module constructs an explicit object satisfying all standing and local
-hypotheses of the corresponding claim in `arXiv:2204.04436v1` and proves the strict negation of
+hypotheses of the corresponding claim in `arXiv:2204.04436v3` and proves the strict negation of
 the flawed statement.
 -/
 

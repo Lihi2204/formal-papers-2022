@@ -23,7 +23,8 @@ sources:
     year: 2022
     url: "https://arxiv.org/abs/2202.09327"
     source_category: "arxiv"
-    arxiv: "2202.09327v1"
+    arxiv: "2202.09327"
+    arxiv_version: "v1"
     submitted_date: "2022-02-18"
     doi: "10.55630/serdica.2023.49.97-106"
 

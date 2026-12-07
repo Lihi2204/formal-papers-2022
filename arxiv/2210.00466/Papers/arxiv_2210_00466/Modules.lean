@@ -25,7 +25,7 @@ axioms:
 1. **Two-variable conformal polynomial bridge**: `polyModTwoEquiv`, `chomEvalAt`,
    `ofMvTwoConformal`, `evalMapAt_ofMvTwoConformal`, `evalOnePolyAt_poly_smul`,
    `evalOnePolyAt_aeval_shiftMul`.
-2. **Rank-one left-symmetric conformal algebras** (Example 3.2, `\label{ex2.4}`):
+2. **Rank-one left-symmetric conformal algebras** (Example 3.2 (`main.tex:251`)):
    `RankOneLeftSymm`, `rankOneLprod`, `rankOneLeftSymmAlg`.
 3. **Current left-symmetric conformal algebras** (Example 3.3): `CurrentLeftSymm`,
    `currentLprod`, and `CurrentLeftSymm.instLeftSymmetricConformalAlgebra` over Mathlib's
@@ -33,16 +33,16 @@ axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».polyModTwoEquiv`, `Papers.«arxiv-2210.00466».chomEvalAt`,
-  `Papers.«arxiv-2210.00466».ofMvTwoConformal`,
-  `Papers.«arxiv-2210.00466».evalMapAt_ofMvTwoConformal`
-- `Papers.«arxiv-2210.00466».RankOneLeftSymm`, `Papers.«arxiv-2210.00466».rankOneLprod`,
-  `Papers.«arxiv-2210.00466».rankOneLeftSymmAlg`
-- `Papers.«arxiv-2210.00466».CurrentLeftSymm`, `Papers.«arxiv-2210.00466».currentLprod`,
-  `Papers.«arxiv-2210.00466».CurrentLeftSymm.instLeftSymmetricConformalAlgebra`
+- `Papers.arxiv_2210_00466.polyModTwoEquiv`, `Papers.arxiv_2210_00466.chomEvalAt`,
+  `Papers.arxiv_2210_00466.ofMvTwoConformal`,
+  `Papers.arxiv_2210_00466.evalMapAt_ofMvTwoConformal`
+- `Papers.arxiv_2210_00466.RankOneLeftSymm`, `Papers.arxiv_2210_00466.rankOneLprod`,
+  `Papers.arxiv_2210_00466.rankOneLeftSymmAlg`
+- `Papers.arxiv_2210_00466.CurrentLeftSymm`, `Papers.arxiv_2210_00466.currentLprod`,
+  `Papers.arxiv_2210_00466.CurrentLeftSymm.instLeftSymmetricConformalAlgebra`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -252,7 +252,7 @@ theorem polyModTwoEquiv_symm_polyEndHom_shift (v : MvPolynomial (Fin 2) K ⊗[K]
   rw [LinearEquiv.apply_symm_apply, polyModTwoEquiv_map_shiftMul, LinearEquiv.apply_symm_apply]
 
 /-- Linear evaluation map `f ↦ f b` on `ConformalLinearMap K M₁ M`. -/
-def chomEvalAt {M₁ : Type*} [AddCommGroup M₁] [Module K M₁] [Module K[X] M₁]
+@[expose] def chomEvalAt {M₁ : Type*} [AddCommGroup M₁] [Module K M₁] [Module K[X] M₁]
     [IsScalarTower K K[X] M₁] (b : M₁) :
     ConformalLinearMap K M₁ M →ₗ[K] PolynomialModule K M where
   toFun f := f b
@@ -470,11 +470,11 @@ end TwoVarPoly
 section ExamplesAlgebra
 
 /-- The free rank-one $K[\partial]$-module $K[\partial]a \cong K[X]$ underlying Example 3.2
-(`\label{ex2.4}`). -/
+(Example 3.2, `main.tex:251`). -/
 abbrev RankOneLeftSymm (K : Type*) [CommRing K] := K[X]
 
 /-- Generator product $1_\lambda 1 = (\partial + \lambda + c) \cdot 1$ for `RankOneLeftSymm`. -/
-def rankOneGenProd (K : Type*) [CommRing K] (c : K) :
+@[expose] def rankOneGenProd (K : Type*) [CommRing K] (c : K) :
     PolynomialModule K (RankOneLeftSymm K) :=
   PolynomialModule.single K 0 (Polynomial.X + Polynomial.C c) + PolynomialModule.single K 1 1
 
@@ -485,7 +485,7 @@ theorem rankOneGenProd_def (K : Type*) [CommRing K] (c : K) :
 
 /-- The $K$-bilinear $\lambda$-product on `RankOneLeftSymm K` extending
 $1_\lambda 1 = (\partial + \lambda + c) \cdot 1$ by conformal sesquilinearity. -/
-def rankOneLprod (K : Type*) [CommRing K] (c : K) :
+@[expose] def rankOneLprod (K : Type*) [CommRing K] (c : K) :
     RankOneLeftSymm K →ₗ[K] RankOneLeftSymm K →ₗ[K] PolynomialModule K (RankOneLeftSymm K) :=
   LinearMap.mk₂ K
     (fun p q ↦ (p.comp (-Polynomial.X)) •
@@ -530,9 +530,9 @@ private lemma substPartial_aeval {σ : Type*} (K : Type*) [CommRing K]
   | add f g hf hg => simp [hf, hg]
   | monomial n c => simp [Polynomial.C_eq_algebraMap]
 
-/-- Example 3.2 (`\label{ex2.4}`): the rank-one free $K[\partial]$-module $K[\partial]a$ with
+/-- Example 3.2 (`main.tex:251`): the rank-one free $K[\partial]$-module $K[\partial]a$ with
 $a_\lambda a = (\partial + \lambda + c)a$ is a left-symmetric conformal algebra. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def rankOneLeftSymmAlg (K : Type*) [CommRing K] (c : K) :
     LeftSymmetricConformalAlgebra K (RankOneLeftSymm K) where
   lprod := rankOneLprod K c
@@ -650,62 +650,199 @@ def rankOneLeftSymmAlg (K : Type*) [CommRing K] (c : K) :
 
 /-- Underlying $K[\partial]$-module $\mathrm{Cur}\,A_0 = K[X] \otimes_K A_0$ of the current
 left-symmetric conformal algebra (Example 3.3). -/
-abbrev CurrentLeftSymm (K A₀ : Type*) [CommRing K] [AddCommGroup A₀] [Module K A₀] :=
-  K[X] ⊗[K] A₀
+@[ext]
+structure CurrentLeftSymm (K A₀ : Type*) [CommRing K] [AddCommGroup A₀] [Module K A₀] where
+  /-- Underlying tensor element in `K[X] ⊗[K] A₀`. -/
+  val : K[X] ⊗[K] A₀
+
+namespace CurrentLeftSymm
+
+section Instances
+
+variable {K A₀ : Type*} [CommRing K] [AddCommGroup A₀] [Module K A₀]
+
+instance : Zero (CurrentLeftSymm K A₀) := ⟨⟨0⟩⟩
+instance : Inhabited (CurrentLeftSymm K A₀) := ⟨⟨0⟩⟩
+instance : Add (CurrentLeftSymm K A₀) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+instance : Neg (CurrentLeftSymm K A₀) := ⟨fun x ↦ ⟨-x.val⟩⟩
+instance : Sub (CurrentLeftSymm K A₀) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+instance : SMul ℕ (CurrentLeftSymm K A₀) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+instance : SMul ℤ (CurrentLeftSymm K A₀) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
+instance : SMul K (CurrentLeftSymm K A₀) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+instance : SMul K[X] (CurrentLeftSymm K A₀) := ⟨fun p x ↦ ⟨p • x.val⟩⟩
+
+@[simp] theorem zero_val : (0 : CurrentLeftSymm K A₀).val = 0 := rfl
+@[simp] theorem add_val (x y : CurrentLeftSymm K A₀) : (x + y).val = x.val + y.val := rfl
+@[simp] theorem neg_val (x : CurrentLeftSymm K A₀) : (-x).val = -x.val := rfl
+@[simp] theorem sub_val (x y : CurrentLeftSymm K A₀) : (x - y).val = x.val - y.val := rfl
+@[simp] theorem smul_val (r : K) (x : CurrentLeftSymm K A₀) : (r • x).val = r • x.val := rfl
+@[simp] theorem poly_smul_val (p : K[X]) (x : CurrentLeftSymm K A₀) :
+    (p • x).val = p • x.val := rfl
+
+instance instAddCommGroup : AddCommGroup (CurrentLeftSymm K A₀) :=
+  Function.Injective.addCommGroup CurrentLeftSymm.val
+    (fun x y h ↦ by cases x; cases y; cases h; rfl)
+    rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
+instance instModuleK : Module K (CurrentLeftSymm K A₀) where
+  one_smul x := by ext; exact one_smul _ _
+  mul_smul r s x := by ext; exact mul_smul _ _ _
+  smul_zero r := by ext; exact smul_zero _
+  smul_add r x y := by ext; exact smul_add _ _ _
+  add_smul r s x := by ext; exact add_smul _ _ _
+  zero_smul x := by ext; exact zero_smul _ _
+
+instance instModulePoly : Module K[X] (CurrentLeftSymm K A₀) where
+  one_smul x := by ext; exact one_smul _ _
+  mul_smul p q x := by ext; exact mul_smul _ _ _
+  smul_zero p := by ext; exact smul_zero _
+  smul_add p x y := by ext; exact smul_add _ _ _
+  add_smul p q x := by ext; exact add_smul _ _ _
+  zero_smul x := by ext; exact zero_smul _ _
+
+instance instIsScalarTower : IsScalarTower K K[X] (CurrentLeftSymm K A₀) where
+  smul_assoc r p x := by ext; exact smul_assoc _ _ _
+
+end Instances
+
+/-- Canonical $K[\partial]$-linear equivalence `CurrentLeftSymm K A₀ ≃ₗ[K[X]] (K[X] ⊗[K] A₀)`. -/
+@[expose] def equiv (K A₀ : Type*) [CommRing K] [AddCommGroup A₀] [Module K A₀] :
+    CurrentLeftSymm K A₀ ≃ₗ[K[X]] (K[X] ⊗[K] A₀) where
+  toFun x := x.val
+  invFun t := ⟨t⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+section API
+
+variable {K A₀ : Type*} [CommRing K] [AddCommGroup A₀] [Module K A₀]
+
+@[simp] theorem equiv_apply (x : CurrentLeftSymm K A₀) : equiv K A₀ x = x.val := rfl
+@[simp] theorem equiv_symm_apply (t : K[X] ⊗[K] A₀) : (equiv K A₀).symm t = ⟨t⟩ := rfl
+
+/-- Pure tensor element `⟨p ⊗ₜ[K] a⟩` in `CurrentLeftSymm K A₀`. -/
+@[expose] def tmul (p : K[X]) (a : A₀) : CurrentLeftSymm K A₀ := ⟨p ⊗ₜ[K] a⟩
+
+@[simp] theorem tmul_val (p : K[X]) (a : A₀) :
+    (tmul p a : CurrentLeftSymm K A₀).val = p ⊗ₜ[K] a := rfl
+
+@[simp] theorem smul_tmul (p q : K[X]) (a : A₀) :
+    p • (tmul q a : CurrentLeftSymm K A₀) = tmul (p * q) a := by
+  ext; exact TensorProduct.smul_tmul' p q a
+
+@[elab_as_elim]
+theorem induction_on {motive : CurrentLeftSymm K A₀ → Prop}
+    (x : CurrentLeftSymm K A₀)
+    (tmul : ∀ (p : K[X]) (a : A₀), motive (CurrentLeftSymm.tmul p a))
+    (add : ∀ x y : CurrentLeftSymm K A₀, motive x → motive y → motive (x + y)) :
+    motive x := by
+  rcases x with ⟨t⟩
+  induction t using TensorProduct.inductionOn with
+  | tmul p a => exact tmul p a
+  | add t₁ t₂ h₁ h₂ => exact add ⟨t₁⟩ ⟨t₂⟩ h₁ h₂
+
+end API
+
+end CurrentLeftSymm
 
 /-- The $K$-bilinear $\lambda$-product on `CurrentLeftSymm K A₀` extending
 $(1 \otimes a)_\lambda (1 \otimes b) = 1 \otimes (a \cdot b)$ by conformal sesquilinearity,
 for any `LeftPreLieAlgebra K A₀`. -/
+@[expose]
 def currentLprod (K A₀ : Type*) [CommRing K] [LeftPreLieRing A₀] [LeftPreLieAlgebra K A₀] :
     CurrentLeftSymm K A₀ →ₗ[K] CurrentLeftSymm K A₀ →ₗ[K]
       PolynomialModule K (CurrentLeftSymm K A₀) :=
-  TensorProduct.lift <| LinearMap.mk₂ K
-    (fun (p : K[X]) (a : A₀) ↦
-      TensorProduct.lift <| LinearMap.mk₂ K
-        (fun (q : K[X]) (b : A₀) ↦
-          (p.comp (-Polynomial.X)) •
-            Polynomial.aeval (shiftMul K (CurrentLeftSymm K A₀)) q
-              (PolynomialModule.single K 0 (1 ⊗ₜ[K] (a * b))))
-        (fun q₁ q₂ b ↦ by rw [map_add, LinearMap.add_apply, smul_add])
-        (fun r q b ↦ by rw [map_smul, LinearMap.smul_apply, smul_comm])
-        (fun q b₁ b₂ ↦ by rw [mul_add, tmul_add, PolynomialModule.single_add, map_add, smul_add])
-        (fun r q b ↦ by
-          rw [mul_smul_comm, tmul_smul, PolynomialModule.single_smul, map_smul, smul_comm]))
-    (fun p₁ p₂ a ↦ LinearMap.ext fun y ↦ TensorProduct.inductionOn y
-      (fun q b ↦ by simp [Polynomial.add_comp, add_smul])
-      (fun x y hx hy ↦ by simp only [map_add, LinearMap.add_apply, hx, hy]))
-    (fun r p a ↦ LinearMap.ext fun y ↦ TensorProduct.inductionOn y
-      (fun q b ↦ by
-        simp only [TensorProduct.lift.tmul, LinearMap.mk₂_apply, LinearMap.smul_apply]
+  let eqK := (CurrentLeftSymm.equiv K A₀).toLinearMap.restrictScalars K
+  let inner (p : K[X]) (a : A₀) :
+      CurrentLeftSymm K A₀ →ₗ[K] PolynomialModule K (CurrentLeftSymm K A₀) :=
+    (TensorProduct.lift <| LinearMap.mk₂ K
+      (fun (q : K[X]) (b : A₀) ↦
+        (p.comp (-Polynomial.X)) •
+          Polynomial.aeval (shiftMul K (CurrentLeftSymm K A₀)) q
+            (PolynomialModule.single K 0 (CurrentLeftSymm.tmul 1 (a * b))))
+      (fun _ _ _ ↦ by rw [map_add, LinearMap.add_apply, smul_add])
+      (fun _ _ _ ↦ by rw [map_smul, LinearMap.smul_apply, smul_comm])
+      (fun _ b₁ b₂ ↦ by
+        rw [mul_add]
+        have hadd : (CurrentLeftSymm.tmul (1 : K[X]) (a * b₁ + a * b₂) :
+            CurrentLeftSymm K A₀) =
+            CurrentLeftSymm.tmul 1 (a * b₁) + CurrentLeftSymm.tmul 1 (a * b₂) := by
+          ext; simp [tmul_add]
+        rw [hadd, PolynomialModule.single_add, map_add, smul_add])
+      (fun r _ b ↦ by
+        have hsmul : (CurrentLeftSymm.tmul (1 : K[X]) (a * (r • b)) :
+            CurrentLeftSymm K A₀) =
+            r • CurrentLeftSymm.tmul 1 (a * b) := by
+          ext; simp [mul_smul_comm, tmul_smul]
+        rw [hsmul, PolynomialModule.single_smul, map_smul, smul_comm])).comp eqK
+  have hinner : ∀ (p : K[X]) (a : A₀) (q : K[X]) (b : A₀),
+      inner p a (CurrentLeftSymm.tmul q b) =
+        (p.comp (-Polynomial.X)) •
+          Polynomial.aeval (shiftMul K (CurrentLeftSymm K A₀)) q
+            (PolynomialModule.single K 0 (CurrentLeftSymm.tmul 1 (a * b))) := by
+    intro p a q b
+    dsimp only [inner, LinearMap.comp_apply, eqK, LinearMap.coe_restrictScalars,
+      LinearEquiv.coe_coe, CurrentLeftSymm.equiv_apply, CurrentLeftSymm.tmul_val]
+    rw [TensorProduct.lift.tmul, LinearMap.mk₂_apply]
+  (TensorProduct.lift <| LinearMap.mk₂ K inner
+    (fun p₁ p₂ a ↦ LinearMap.ext fun y ↦ by
+      induction y using CurrentLeftSymm.induction_on with
+      | tmul q b => simp [hinner, Polynomial.add_comp, add_smul]
+      | add y₁ y₂ hy₁ hy₂ => simp only [map_add, LinearMap.add_apply, hy₁, hy₂])
+    (fun r p a ↦ LinearMap.ext fun y ↦ by
+      induction y using CurrentLeftSymm.induction_on with
+      | tmul q b =>
+        simp only [LinearMap.smul_apply, hinner]
         rw [Polynomial.smul_eq_C_mul, Polynomial.mul_comp, Polynomial.C_comp,
-          ← Polynomial.smul_eq_C_mul, smul_assoc])
-      (fun x y hx hy ↦ by simp only [map_add, LinearMap.smul_apply, hx, hy]))
-    (fun p a₁ a₂ ↦ LinearMap.ext fun y ↦ TensorProduct.inductionOn y
-      (fun q b ↦ by
-        simp [add_mul, tmul_add, PolynomialModule.single_add, smul_add])
-      (fun x y hx hy ↦ by simp only [map_add, LinearMap.add_apply, hx, hy]))
-    (fun r p a ↦ LinearMap.ext fun y ↦ TensorProduct.inductionOn y
-      (fun q b ↦ by
-        rw [TensorProduct.lift.tmul, LinearMap.mk₂_apply, LinearMap.smul_apply,
-          TensorProduct.lift.tmul, LinearMap.mk₂_apply,
-          smul_mul_assoc, tmul_smul, PolynomialModule.single_smul, map_smul, smul_comm])
-      (fun x y hx hy ↦ by simp only [map_add, LinearMap.smul_apply, hx, hy]))
+          ← Polynomial.smul_eq_C_mul, smul_assoc]
+      | add y₁ y₂ hy₁ hy₂ =>
+        simp only [map_add, LinearMap.smul_apply, hy₁, hy₂])
+    (fun p a₁ a₂ ↦ LinearMap.ext fun y ↦ by
+      induction y using CurrentLeftSymm.induction_on with
+      | tmul q b =>
+        have hadd : (CurrentLeftSymm.tmul (1 : K[X]) ((a₁ + a₂) * b) :
+            CurrentLeftSymm K A₀) =
+            CurrentLeftSymm.tmul 1 (a₁ * b) + CurrentLeftSymm.tmul 1 (a₂ * b) := by
+          ext; simp [add_mul, tmul_add]
+        simp only [LinearMap.add_apply, hinner, hadd, PolynomialModule.single_add, map_add,
+          smul_add]
+      | add y₁ y₂ hy₁ hy₂ =>
+        simp only [map_add, LinearMap.add_apply, hy₁, hy₂])
+    (fun r p a ↦ LinearMap.ext fun y ↦ by
+      induction y using CurrentLeftSymm.induction_on with
+      | tmul q b =>
+        have hsmul : (CurrentLeftSymm.tmul (1 : K[X]) ((r • a) * b) :
+            CurrentLeftSymm K A₀) =
+            r • CurrentLeftSymm.tmul 1 (a * b) := by
+          ext; simp [smul_mul_assoc, tmul_smul]
+        rw [LinearMap.smul_apply, hinner, hinner, hsmul, PolynomialModule.single_smul, map_smul,
+          smul_comm]
+      | add y₁ y₂ hy₁ hy₂ =>
+        simp only [map_add, LinearMap.smul_apply, hy₁, hy₂])).comp eqK
 
 @[simp]
 theorem currentLprod_tmul (K A₀ : Type*) [CommRing K] [LeftPreLieRing A₀] [LeftPreLieAlgebra K A₀]
     (p q : K[X]) (a b : A₀) :
-    currentLprod K A₀ (p ⊗ₜ[K] a) (q ⊗ₜ[K] b) =
+    currentLprod K A₀ (CurrentLeftSymm.tmul p a) (CurrentLeftSymm.tmul q b) =
       (p.comp (-Polynomial.X)) •
         Polynomial.aeval (shiftMul K (CurrentLeftSymm K A₀)) q
-          (PolynomialModule.single K 0 (1 ⊗ₜ[K] (a * b))) := rfl
+          (PolynomialModule.single K 0 (CurrentLeftSymm.tmul 1 (a * b))) := by
+  dsimp only [currentLprod, LinearMap.comp_apply, LinearMap.coe_restrictScalars,
+    LinearEquiv.coe_coe, CurrentLeftSymm.equiv_apply, CurrentLeftSymm.tmul_val]
+  rw [TensorProduct.lift.tmul, LinearMap.mk₂_apply, LinearMap.comp_apply,
+    LinearMap.restrictScalars_apply, LinearEquiv.coe_coe, CurrentLeftSymm.equiv_apply,
+    CurrentLeftSymm.tmul_val, TensorProduct.lift.tmul, LinearMap.mk₂_apply]
 
 private lemma evalOnePolyAt_currentLprod {σ : Type*} (K A₀ : Type*) [CommRing K]
     [LeftPreLieRing A₀] [LeftPreLieAlgebra K A₀]
     (ξ : MvPolynomial σ K[X]) (p q : K[X]) (a b : A₀) :
-    evalOnePolyAt K (CurrentLeftSymm K A₀) σ ξ (currentLprod K A₀ (p ⊗ₜ[K] a) (q ⊗ₜ[K] b)) =
+    evalOnePolyAt K (CurrentLeftSymm K A₀) σ ξ
+        (currentLprod K A₀ (CurrentLeftSymm.tmul p a) (CurrentLeftSymm.tmul q b)) =
       polyEndHom K (CurrentLeftSymm K A₀) σ
         (Polynomial.aeval (-ξ) p * Polynomial.aeval (MvPolynomial.C Polynomial.X + ξ) q)
-        (1 ⊗ₜ[K] (1 ⊗ₜ[K] (a * b))) := by
+        (1 ⊗ₜ[K] (CurrentLeftSymm.tmul 1 (a * b))) := by
   rw [currentLprod_tmul, evalOnePolyAt_poly_smul, evalOnePolyAt_aeval_shiftMul,
     evalOnePolyAt_single_zero, Polynomial.aeval_comp, Polynomial.aeval_neg, Polynomial.aeval_X,
     ← mul_apply_eq_comp, ← map_mul]
@@ -732,6 +869,24 @@ private lemma trilinear_tensor_eq {K S M₁ M₂ M₃ N : Type*} [CommRing K] [C
     | add y₁ y₂ hy₁ hy₂ => simp only [map_add, LinearMap.add_apply, hy₁, hy₂]
   induction x using TensorProduct.inductionOn with
   | tmul p a => exact h2 p a
+  | add x₁ x₂ hx₁ hx₂ => simp only [map_add, LinearMap.add_apply, hx₁, hx₂]
+
+private lemma trilinear_current_eq {K A₀ N : Type*} [CommRing K] [AddCommGroup A₀] [Module K A₀]
+    [AddCommGroup N] [Module K N]
+    (F G : CurrentLeftSymm K A₀ →ₗ[K] CurrentLeftSymm K A₀ →ₗ[K] CurrentLeftSymm K A₀ →ₗ[K] N)
+    (h : ∀ (p : K[X]) (a : A₀) (q : K[X]) (b : A₀) (r : K[X]) (c : A₀),
+      F (CurrentLeftSymm.tmul p a) (CurrentLeftSymm.tmul q b) (CurrentLeftSymm.tmul r c) =
+        G (CurrentLeftSymm.tmul p a) (CurrentLeftSymm.tmul q b) (CurrentLeftSymm.tmul r c))
+    (x y z : CurrentLeftSymm K A₀) :
+    F x y z = G x y z := by
+  induction x using CurrentLeftSymm.induction_on with
+  | tmul p a =>
+    induction y using CurrentLeftSymm.induction_on with
+    | tmul q b =>
+      induction z using CurrentLeftSymm.induction_on with
+      | tmul r c => exact h p a q b r c
+      | add z₁ z₂ hz₁ hz₂ => simp only [map_add, hz₁, hz₂]
+    | add y₁ y₂ hy₁ hy₂ => simp only [map_add, LinearMap.add_apply, hy₁, hy₂]
   | add x₁ x₂ hx₁ hx₂ => simp only [map_add, LinearMap.add_apply, hx₁, hx₂]
 
 private def currentAssocLhs (K A₀ : Type*) [CommRing K] [LeftPreLieRing A₀]
@@ -818,20 +973,20 @@ instance CurrentLeftSymm.instLeftSymmetricConformalAlgebra (K A₀ : Type*) [Com
     LeftSymmetricConformalAlgebra K (CurrentLeftSymm K A₀) where
   lprod := currentLprod K A₀
   lprod_partial_left x y := by
-    induction x using TensorProduct.inductionOn with
+    induction x using CurrentLeftSymm.induction_on with
     | tmul p a =>
-      induction y using TensorProduct.inductionOn with
+      induction y using CurrentLeftSymm.induction_on with
       | tmul q b =>
-        rw [TensorProduct.smul_tmul', smul_eq_mul, currentLprod_tmul, currentLprod_tmul,
+        rw [CurrentLeftSymm.smul_tmul, currentLprod_tmul, currentLprod_tmul,
           Polynomial.mul_comp, Polynomial.X_comp, neg_mul, neg_smul, mul_smul]
       | add y₁ y₂ h₁ h₂ => simp only [map_add, h₁, h₂, smul_add, neg_add]
     | add x₁ x₂ h₁ h₂ => simp only [map_add, LinearMap.add_apply, h₁, h₂, smul_add, neg_add]
   lprod_partial_right x y := by
-    induction x using TensorProduct.inductionOn with
+    induction x using CurrentLeftSymm.induction_on with
     | tmul p a =>
-      induction y using TensorProduct.inductionOn with
+      induction y using CurrentLeftSymm.induction_on with
       | tmul q b =>
-        rw [TensorProduct.smul_tmul', smul_eq_mul, currentLprod_tmul, currentLprod_tmul, map_mul,
+        rw [CurrentLeftSymm.smul_tmul, currentLprod_tmul, currentLprod_tmul, map_mul,
           Polynomial.aeval_X, mul_apply_eq_comp, shiftMul_smul]
       | add y₁ y₂ h₁ h₂ => simp only [smul_add, map_add, h₁, h₂]
     | add x₁ x₂ h₁ h₂ => simp only [map_add, LinearMap.add_apply, h₁, h₂]
@@ -840,11 +995,11 @@ instance CurrentLeftSymm.instLeftSymmetricConformalAlgebra (K A₀ : Type*) [Com
         (currentLprod K A₀).flip w ((Polynomial.X : K[X]) • u) =
           -((Polynomial.X : K[X]) • (currentLprod K A₀).flip w u) := by
       intro w u
-      induction u using TensorProduct.inductionOn with
+      induction u using CurrentLeftSymm.induction_on with
       | tmul p a =>
-        induction w using TensorProduct.inductionOn with
+        induction w using CurrentLeftSymm.induction_on with
         | tmul q b =>
-          rw [LinearMap.flip_apply, LinearMap.flip_apply, TensorProduct.smul_tmul', smul_eq_mul,
+          rw [LinearMap.flip_apply, LinearMap.flip_apply, CurrentLeftSymm.smul_tmul,
             currentLprod_tmul, currentLprod_tmul, Polynomial.mul_comp, Polynomial.X_comp,
             neg_mul, neg_smul, mul_smul]
         | add w₁ w₂ h₁ h₂ =>
@@ -854,46 +1009,51 @@ instance CurrentLeftSymm.instLeftSymmetricConformalAlgebra (K A₀ : Type*) [Com
     have hconf : ∀ (u w : CurrentLeftSymm K A₀),
         currentLprod K A₀ u ((Polynomial.X : K[X]) • w) = shiftMul _ _ (currentLprod K A₀ u w) := by
       intro u w
-      induction u using TensorProduct.inductionOn with
+      induction u using CurrentLeftSymm.induction_on with
       | tmul p a =>
-        induction w using TensorProduct.inductionOn with
+        induction w using CurrentLeftSymm.induction_on with
         | tmul q b =>
-          rw [TensorProduct.smul_tmul', smul_eq_mul, currentLprod_tmul, currentLprod_tmul, map_mul,
+          rw [CurrentLeftSymm.smul_tmul, currentLprod_tmul, currentLprod_tmul, map_mul,
             Polynomial.aeval_X, mul_apply_eq_comp, shiftMul_smul]
         | add w₁ w₂ h₁ h₂ => simp only [smul_add, map_add, h₁, h₂]
       | add u₁ u₂ h₁ h₂ => simp only [map_add, LinearMap.add_apply, h₁, h₂]
-    refine trilinear_tensor_eq (currentAssocLhs K A₀) (currentAssocRhs K A₀)
+    refine trilinear_current_eq (currentAssocLhs K A₀) (currentAssocRhs K A₀)
       (fun p a q b r c ↦ ?_) x y z
     change evalMapAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0 + MvPolynomial.X 1)
-          ((currentLprod K A₀).flip (r ⊗ₜ[K] c))
+          ((currentLprod K A₀).flip (CurrentLeftSymm.tmul r c))
           (evalOnePolyAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0)
-            (currentLprod K A₀ (p ⊗ₜ[K] a) (q ⊗ₜ[K] b))) -
+            (currentLprod K A₀ (CurrentLeftSymm.tmul p a) (CurrentLeftSymm.tmul q b))) -
         evalMapAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0)
-          (currentLprod K A₀ (p ⊗ₜ[K] a))
+          (currentLprod K A₀ (CurrentLeftSymm.tmul p a))
           (evalOnePolyAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 1)
-            (currentLprod K A₀ (q ⊗ₜ[K] b) (r ⊗ₜ[K] c))) =
+            (currentLprod K A₀ (CurrentLeftSymm.tmul q b) (CurrentLeftSymm.tmul r c))) =
       evalMapAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0 + MvPolynomial.X 1)
-          ((currentLprod K A₀).flip (r ⊗ₜ[K] c))
+          ((currentLprod K A₀).flip (CurrentLeftSymm.tmul r c))
           (evalOnePolyAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 1)
-            (currentLprod K A₀ (q ⊗ₜ[K] b) (p ⊗ₜ[K] a))) -
+            (currentLprod K A₀ (CurrentLeftSymm.tmul q b) (CurrentLeftSymm.tmul p a))) -
         evalMapAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 1)
-          (currentLprod K A₀ (q ⊗ₜ[K] b))
+          (currentLprod K A₀ (CurrentLeftSymm.tmul q b))
           (evalOnePolyAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0)
-            (currentLprod K A₀ (p ⊗ₜ[K] a) (r ⊗ₜ[K] c)))
+            (currentLprod K A₀ (CurrentLeftSymm.tmul p a) (CurrentLeftSymm.tmul r c)))
     let P : MvPolynomial (Fin 2) K[X] :=
       Polynomial.aeval (-MvPolynomial.X 0) p * Polynomial.aeval (-MvPolynomial.X 1) q *
         Polynomial.aeval (MvPolynomial.C Polynomial.X + MvPolynomial.X 0 + MvPolynomial.X 1) r
+    have htmulSub : ∀ u v : A₀,
+        (CurrentLeftSymm.tmul (1 : K[X]) u - CurrentLeftSymm.tmul 1 v :
+            CurrentLeftSymm K A₀) =
+          CurrentLeftSymm.tmul 1 (u - v) := fun u v ↦ by ext; simp [tmul_sub]
     have ht1 :
         evalMapAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0 + MvPolynomial.X 1)
-            ((currentLprod K A₀).flip (r ⊗ₜ[K] c))
+            ((currentLprod K A₀).flip (CurrentLeftSymm.tmul r c))
             (evalOnePolyAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0)
-              (currentLprod K A₀ (p ⊗ₜ[K] a) (q ⊗ₜ[K] b))) =
+              (currentLprod K A₀ (CurrentLeftSymm.tmul p a) (CurrentLeftSymm.tmul q b))) =
           polyEndHom K (CurrentLeftSymm K A₀) (Fin 2) P
-            (1 ⊗ₜ[K] (1 ⊗ₜ[K] ((a * b) * c))) := by
+            (1 ⊗ₜ[K] (CurrentLeftSymm.tmul 1 ((a * b) * c))) := by
       rw [evalOnePolyAt_currentLprod, evalMapAt_polyEndHom_of_anticonformal K _ _ (hanti _),
         evalMapAt_one_tmul]
       change polyEndHom _ _ _ _
-        (evalOnePolyAt _ _ _ _ (currentLprod K A₀ (1 ⊗ₜ[K] _) (r ⊗ₜ[K] c))) = _
+        (evalOnePolyAt _ _ _ _ (currentLprod K A₀ (CurrentLeftSymm.tmul 1 _)
+          (CurrentLeftSymm.tmul r c))) = _
       rw [evalOnePolyAt_currentLprod, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       simp only [P, map_mul, map_add, map_neg, substPartial_aeval, substPartial_C, substPartial_X,
@@ -901,11 +1061,11 @@ instance CurrentLeftSymm.instLeftSymmetricConformalAlgebra (K A₀ : Type*) [Com
       ring
     have ht2 :
         evalMapAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0)
-            (currentLprod K A₀ (p ⊗ₜ[K] a))
+            (currentLprod K A₀ (CurrentLeftSymm.tmul p a))
             (evalOnePolyAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 1)
-              (currentLprod K A₀ (q ⊗ₜ[K] b) (r ⊗ₜ[K] c))) =
+              (currentLprod K A₀ (CurrentLeftSymm.tmul q b) (CurrentLeftSymm.tmul r c))) =
           polyEndHom K (CurrentLeftSymm K A₀) (Fin 2) P
-            (1 ⊗ₜ[K] (1 ⊗ₜ[K] (a * (b * c)))) := by
+            (1 ⊗ₜ[K] (CurrentLeftSymm.tmul 1 (a * (b * c)))) := by
       rw [evalOnePolyAt_currentLprod, evalMapAt_polyEndHom_of_conformal K _ _ (hconf _),
         evalMapAt_one_tmul, evalOnePolyAt_currentLprod, ← mul_apply_eq_comp, ← map_mul]
       congr 2
@@ -914,15 +1074,16 @@ instance CurrentLeftSymm.instLeftSymmetricConformalAlgebra (K A₀ : Type*) [Com
       ring
     have ht3 :
         evalMapAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0 + MvPolynomial.X 1)
-            ((currentLprod K A₀).flip (r ⊗ₜ[K] c))
+            ((currentLprod K A₀).flip (CurrentLeftSymm.tmul r c))
             (evalOnePolyAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 1)
-              (currentLprod K A₀ (q ⊗ₜ[K] b) (p ⊗ₜ[K] a))) =
+              (currentLprod K A₀ (CurrentLeftSymm.tmul q b) (CurrentLeftSymm.tmul p a))) =
           polyEndHom K (CurrentLeftSymm K A₀) (Fin 2) P
-            (1 ⊗ₜ[K] (1 ⊗ₜ[K] ((b * a) * c))) := by
+            (1 ⊗ₜ[K] (CurrentLeftSymm.tmul 1 ((b * a) * c))) := by
       rw [evalOnePolyAt_currentLprod, evalMapAt_polyEndHom_of_anticonformal K _ _ (hanti _),
         evalMapAt_one_tmul]
       change polyEndHom _ _ _ _
-        (evalOnePolyAt _ _ _ _ (currentLprod K A₀ (1 ⊗ₜ[K] _) (r ⊗ₜ[K] c))) = _
+        (evalOnePolyAt _ _ _ _ (currentLprod K A₀ (CurrentLeftSymm.tmul 1 _)
+          (CurrentLeftSymm.tmul r c))) = _
       rw [evalOnePolyAt_currentLprod, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       simp only [P, map_mul, map_add, map_neg, substPartial_aeval, substPartial_C, substPartial_X,
@@ -930,11 +1091,11 @@ instance CurrentLeftSymm.instLeftSymmetricConformalAlgebra (K A₀ : Type*) [Com
       ring
     have ht4 :
         evalMapAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 1)
-            (currentLprod K A₀ (q ⊗ₜ[K] b))
+            (currentLprod K A₀ (CurrentLeftSymm.tmul q b))
             (evalOnePolyAt K (CurrentLeftSymm K A₀) (Fin 2) (MvPolynomial.X 0)
-              (currentLprod K A₀ (p ⊗ₜ[K] a) (r ⊗ₜ[K] c))) =
+              (currentLprod K A₀ (CurrentLeftSymm.tmul p a) (CurrentLeftSymm.tmul r c))) =
           polyEndHom K (CurrentLeftSymm K A₀) (Fin 2) P
-            (1 ⊗ₜ[K] (1 ⊗ₜ[K] (b * (a * c)))) := by
+            (1 ⊗ₜ[K] (CurrentLeftSymm.tmul 1 (b * (a * c)))) := by
       rw [evalOnePolyAt_currentLprod, evalMapAt_polyEndHom_of_conformal K _ _ (hconf _),
         evalMapAt_one_tmul, evalOnePolyAt_currentLprod, ← mul_apply_eq_comp, ← map_mul]
       congr 2
@@ -943,9 +1104,154 @@ instance CurrentLeftSymm.instLeftSymmetricConformalAlgebra (K A₀ : Type*) [Com
       ring
     have hassoc : (a * b) * c - a * (b * c) = (b * a) * c - b * (a * c) :=
       LeftPreLieRing.assoc_symm a b c
-    rw [ht1, ht2, ht3, ht4, ← map_sub, ← map_sub, ← tmul_sub, ← tmul_sub, ← tmul_sub,
-      ← tmul_sub, hassoc]
+    rw [ht1, ht2, ht3, ht4, ← map_sub, ← map_sub, ← tmul_sub, ← tmul_sub, htmulSub, htmulSub,
+      hassoc]
 
 end ExamplesAlgebra
+
+section CurrentBilinHelpers
+
+/-- Bilinear current $\lambda$-action extending `(tmul p u)_\lambda (tmul q v)` from a
+$K$-bilinear pairing `act : U →ₗ[K] V →ₗ[K] W`. -/
+@[expose]
+def currentBilinAction {K U V W : Type*} [CommRing K]
+    [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W]
+    (act : U →ₗ[K] V →ₗ[K] W) :
+    CurrentLeftSymm K U →ₗ[K] CurrentLeftSymm K V →ₗ[K]
+      PolynomialModule K (CurrentLeftSymm K W) :=
+  let eqU := (CurrentLeftSymm.equiv K U).toLinearMap.restrictScalars K
+  let eqV := (CurrentLeftSymm.equiv K V).toLinearMap.restrictScalars K
+  let inner (p : K[X]) (u : U) :
+      CurrentLeftSymm K V →ₗ[K] PolynomialModule K (CurrentLeftSymm K W) :=
+    (TensorProduct.lift <| LinearMap.mk₂ K
+      (fun (q : K[X]) (v : V) ↦
+        (p.comp (-Polynomial.X)) •
+          Polynomial.aeval (shiftMul K (CurrentLeftSymm K W)) q
+            (PolynomialModule.single K 0 (CurrentLeftSymm.tmul 1 (act u v))))
+      (fun _ _ _ ↦ by rw [map_add, LinearMap.add_apply, smul_add])
+      (fun _ _ _ ↦ by rw [map_smul, LinearMap.smul_apply, smul_comm])
+      (fun _ v₁ v₂ ↦ by
+        have hadd : (CurrentLeftSymm.tmul (1 : K[X]) (act u (v₁ + v₂)) :
+            CurrentLeftSymm K W) =
+            CurrentLeftSymm.tmul 1 (act u v₁) + CurrentLeftSymm.tmul 1 (act u v₂) := by
+          ext; simp [map_add, tmul_add]
+        rw [hadd, PolynomialModule.single_add, map_add, smul_add])
+      (fun r _ v ↦ by
+        have hsmul : (CurrentLeftSymm.tmul (1 : K[X]) (act u (r • v)) :
+            CurrentLeftSymm K W) =
+            r • CurrentLeftSymm.tmul 1 (act u v) := by
+          ext; simp [map_smul, tmul_smul]
+        rw [hsmul, PolynomialModule.single_smul, map_smul, smul_comm])).comp eqV
+  have hinner : ∀ (p : K[X]) (u : U) (q : K[X]) (v : V),
+      inner p u (CurrentLeftSymm.tmul q v) =
+        (p.comp (-Polynomial.X)) •
+          Polynomial.aeval (shiftMul K (CurrentLeftSymm K W)) q
+            (PolynomialModule.single K 0 (CurrentLeftSymm.tmul 1 (act u v))) := by
+    intro p u q v
+    dsimp only [inner, LinearMap.comp_apply, eqV, LinearMap.coe_restrictScalars,
+      LinearEquiv.coe_coe, CurrentLeftSymm.equiv_apply, CurrentLeftSymm.tmul_val]
+    rw [TensorProduct.lift.tmul, LinearMap.mk₂_apply]
+  (TensorProduct.lift <| LinearMap.mk₂ K inner
+    (fun p₁ p₂ u ↦ LinearMap.ext fun y ↦ by
+      induction y using CurrentLeftSymm.induction_on with
+      | tmul q v => simp [hinner, Polynomial.add_comp, add_smul]
+      | add y₁ y₂ hy₁ hy₂ => simp only [map_add, LinearMap.add_apply, hy₁, hy₂])
+    (fun r p u ↦ LinearMap.ext fun y ↦ by
+      induction y using CurrentLeftSymm.induction_on with
+      | tmul q v =>
+        simp only [LinearMap.smul_apply, hinner]
+        rw [Polynomial.smul_eq_C_mul, Polynomial.mul_comp, Polynomial.C_comp,
+          ← Polynomial.smul_eq_C_mul, smul_assoc]
+      | add y₁ y₂ hy₁ hy₂ =>
+        simp only [map_add, LinearMap.smul_apply, hy₁, hy₂])
+    (fun p u₁ u₂ ↦ LinearMap.ext fun y ↦ by
+      induction y using CurrentLeftSymm.induction_on with
+      | tmul q v =>
+        have hadd : (CurrentLeftSymm.tmul (1 : K[X]) (act (u₁ + u₂) v) :
+            CurrentLeftSymm K W) =
+            CurrentLeftSymm.tmul 1 (act u₁ v) + CurrentLeftSymm.tmul 1 (act u₂ v) := by
+          ext; simp [map_add, tmul_add]
+        rw [LinearMap.add_apply, hinner, hinner, hinner, hadd, PolynomialModule.single_add,
+          map_add, smul_add]
+      | add y₁ y₂ hy₁ hy₂ =>
+        simp only [map_add, LinearMap.add_apply, hy₁, hy₂])
+    (fun r p u ↦ LinearMap.ext fun y ↦ by
+      induction y using CurrentLeftSymm.induction_on with
+      | tmul q v =>
+        have hsmul : (CurrentLeftSymm.tmul (1 : K[X]) (act (r • u) v) :
+            CurrentLeftSymm K W) =
+            r • CurrentLeftSymm.tmul 1 (act u v) := by
+          ext; simp [map_smul, tmul_smul]
+        rw [LinearMap.smul_apply, hinner, hinner, hsmul, PolynomialModule.single_smul, map_smul,
+          smul_comm]
+      | add y₁ y₂ hy₁ hy₂ =>
+        simp only [map_add, LinearMap.smul_apply, hy₁, hy₂])).comp eqU
+
+@[simp]
+theorem currentBilinAction_tmul {K U V W : Type*} [CommRing K]
+    [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W]
+    (act : U →ₗ[K] V →ₗ[K] W) (p q : K[X]) (u : U) (v : V) :
+    currentBilinAction act (CurrentLeftSymm.tmul p u) (CurrentLeftSymm.tmul q v) =
+      (p.comp (-Polynomial.X)) •
+        Polynomial.aeval (shiftMul K (CurrentLeftSymm K W)) q
+          (PolynomialModule.single K 0 (CurrentLeftSymm.tmul 1 (act u v))) := by
+  dsimp only [currentBilinAction, LinearMap.comp_apply, LinearMap.coe_restrictScalars,
+    LinearEquiv.coe_coe, CurrentLeftSymm.equiv_apply, CurrentLeftSymm.tmul_val]
+  rw [TensorProduct.lift.tmul, LinearMap.mk₂_apply, LinearMap.comp_apply,
+    LinearMap.restrictScalars_apply, LinearEquiv.coe_coe, CurrentLeftSymm.equiv_apply,
+    CurrentLeftSymm.tmul_val, TensorProduct.lift.tmul, LinearMap.mk₂_apply]
+
+lemma evalOnePolyAt_currentBilin {σ : Type*} (K U V W : Type*) [CommRing K]
+    [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W]
+    (act : U →ₗ[K] V →ₗ[K] W) (ξ : MvPolynomial σ K[X]) (p q : K[X]) (u : U) (v : V) :
+    evalOnePolyAt K (CurrentLeftSymm K W) σ ξ
+        (currentBilinAction act (CurrentLeftSymm.tmul p u) (CurrentLeftSymm.tmul q v)) =
+      polyEndHom K (CurrentLeftSymm K W) σ
+        (Polynomial.aeval (-ξ) p * Polynomial.aeval (MvPolynomial.C Polynomial.X + ξ) q)
+        (1 ⊗ₜ[K] (CurrentLeftSymm.tmul 1 (act u v))) := by
+  rw [currentBilinAction_tmul, evalOnePolyAt_poly_smul, evalOnePolyAt_aeval_shiftMul,
+    evalOnePolyAt_single_zero, Polynomial.aeval_comp, Polynomial.aeval_neg, Polynomial.aeval_X,
+    ← mul_apply_eq_comp, ← map_mul]
+
+/-- Left $\partial$-sesquilinearity of `currentBilinAction`. -/
+lemma currentBilin_partial_left {K U V W : Type*} [CommRing K]
+    [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W]
+    (act : U →ₗ[K] V →ₗ[K] W) (x : CurrentLeftSymm K U) (y : CurrentLeftSymm K V) :
+    currentBilinAction act ((Polynomial.X : K[X]) • x) y =
+      -((Polynomial.X : K[X]) • currentBilinAction act x y) := by
+  induction x using CurrentLeftSymm.induction_on with
+  | tmul p u =>
+    induction y using CurrentLeftSymm.induction_on with
+    | tmul q v =>
+      rw [CurrentLeftSymm.smul_tmul, currentBilinAction_tmul, currentBilinAction_tmul,
+        Polynomial.mul_comp, Polynomial.X_comp, neg_mul, neg_smul, mul_smul]
+    | add y₁ y₂ h₁ h₂ =>
+      simp only [map_add, h₁, h₂, smul_add, neg_add]
+  | add _ _ h₁ h₂ =>
+    rw [smul_add, map_add, LinearMap.add_apply, h₁, h₂, map_add, LinearMap.add_apply, smul_add,
+      neg_add]
+
+/-- Right $\partial$-sesquilinearity of `currentBilinAction`. -/
+lemma currentBilin_partial_right {K U V W : Type*} [CommRing K]
+    [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W]
+    (act : U →ₗ[K] V →ₗ[K] W) (x : CurrentLeftSymm K U) (y : CurrentLeftSymm K V) :
+    currentBilinAction act x ((Polynomial.X : K[X]) • y) =
+      shiftMul K (CurrentLeftSymm K W) (currentBilinAction act x y) := by
+  induction x using CurrentLeftSymm.induction_on with
+  | tmul p u =>
+    induction y using CurrentLeftSymm.induction_on with
+    | tmul q v =>
+      rw [CurrentLeftSymm.smul_tmul, currentBilinAction_tmul, currentBilinAction_tmul, map_mul,
+        Polynomial.aeval_X, mul_apply_eq_comp, shiftMul_smul]
+    | add y₁ y₂ h₁ h₂ =>
+      simp only [smul_add, map_add, h₁, h₂]
+  | add _ _ h₁ h₂ => rw [map_add, LinearMap.add_apply, LinearMap.add_apply, h₁, h₂, map_add]
+
+end CurrentBilinHelpers
 
 end Papers.arxiv_2210_00466

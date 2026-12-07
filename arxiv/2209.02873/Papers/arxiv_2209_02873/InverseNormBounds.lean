@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Goswami, Kuldip Singh Patel,
    Pradeep Kumar Sahu, "A novel difference equation approach for the stability and robustness of
-   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v1),
+   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v3),
    https://arxiv.org/abs/2209.02873. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 Formalization of the singular-value/minimum-eigenvalue formula, the
 Gershgorin inverse-norm upper bound, equality counterexamples for strict `<`
 in line 942, explicit `O(dv)` bounds `‖X⁻¹‖ ≤ (12/7) dv` and `‖X₁⁻¹‖ ≤ √(12/5) dv`, and
-Schur's-test bound Eq. (59) for `Y` from Section 4 of `arXiv:2209.02873v1`.
+Schur's-test bound Eq. (59) for `Y` from Section 4 of `arXiv:2209.02873v3`.
 
 ## Main declarations (in `Papers.arxiv_2209_02873`)
 
@@ -48,7 +48,7 @@ Schur's-test bound Eq. (59) for `Y` from Section 4 of `arXiv:2209.02873v1`.
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`), Section 4:
+* `revision_1.tex` (`arXiv:2209.02873v3`), Section 4:
   - Eq. (55) -> `l2_opNorm_inv_compactMatX_eq_inv_sqrt_minEigenvalue`
   - Eq. (56) -> `l2_opNorm_inv_compactMatX_le_of_pos_le_rowDomMargin`
   - Eq. (59) -> `l2_opNorm_compactMatY_le_of_row_col_bounds`

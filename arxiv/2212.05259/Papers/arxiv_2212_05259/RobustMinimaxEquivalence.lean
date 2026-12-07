@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Sinha, S. P. Nandanoori,
    D. A. Barajas-Solano, "Online Real-time Learning of Dynamical Systems from Noisy Streaming
-   Data: A Koopman Operator Approach", arXiv:2212.05259 (v1), https://arxiv.org/abs/2212.05259.
+   Data: A Koopman Operator Approach", arXiv:2212.05259 (v2), https://arxiv.org/abs/2212.05259.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 This module formalizes Section 3.2, bridging Proposition 4 (`\label{edmd_robust_convex}`, Eq. (7),
 lines 290–312) to Theorem 5 (Eq. (8) and Eq. (9), lines 321–405) of S. Sinha,
 S. P. Nandanoori, and D. A. Barajas-Solano, *"Online Real-time Learning of Dynamical Systems from
-Noisy Streaming Data: A Koopman Operator Approach"*, `arXiv:2212.05259v1`, inside
+Noisy Streaming Data: A Koopman Operator Approach"*, `arXiv:2212.05259v2`, inside
 `namespace Papers.arxiv_2212_05259` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 

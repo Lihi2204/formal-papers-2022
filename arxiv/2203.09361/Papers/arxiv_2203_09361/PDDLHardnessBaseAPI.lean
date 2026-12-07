@@ -155,7 +155,7 @@ theorem mkTMRules_def (tbl : TMTable) (B : ℕ) :
     mkTMRules tbl B = (
   mkSuccRules B ++ mkNeqRules B ++ mkInitRules tbl B ++
     tbl.rows.flatMap (mkRowRules tbl.kT B) ++ mkInertiaRules tbl.kT B ++ [mkAcceptRule tbl B]
-) := rfl
+  ) := rfl
 
 theorem movePosNat_def (n p d : ℕ) :
     movePosNat n p d = (

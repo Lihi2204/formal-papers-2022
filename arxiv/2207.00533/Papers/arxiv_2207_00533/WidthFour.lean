@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Feller, Robert Hochberg,
-   "T-Tetrominos in Arithmetic Progression", arXiv:2207.00533 (v1),
+   "T-Tetrominos in Arithmetic Progression", arXiv:2207.00533 (v2),
    https://arxiv.org/abs/2207.00533, DOI:
    https://doi.org/10.1016/j.disc.2024.113922. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
@@ -60,7 +60,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Formalizes Section 3 (`\ref{sec-w4}`) of `TileRamseyNumbers.tex`
-(`arXiv:2207.00533v1`):
+(`arXiv:2207.00533v2`):
 - `\label{lemma-mod4}`: `mod_four_step_eq_zero_of_arithProg`, `mod_four_eq_of_arithProg`.
 - `\label{fig-FellerUnits}`, `\label{fig-tetTypes}`: `widthFourBlockColor`,
   `widthFour_cut_automaton`, `widthFour_block_structure`, paired-`d1` characterizations.

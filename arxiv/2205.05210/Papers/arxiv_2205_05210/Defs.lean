@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.TaylorSeries
 # Core Taylor Coefficients and Weighted Fock Spaces $\mathcal{F}^2_{\theta, \alpha}$
 
 Foundational definitions and APIs for Jianjun Jin, Shuan Tang, and Xiaogao Feng, *Hilbert-type
-operators acting between weighted Fock spaces* (`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory*
+operators acting between weighted Fock spaces* (`arXiv:2205.05210v5`, *Complex Anal. Oper. Theory*
 **16**, 103 (2022)): origin Taylor coefficients and weighted Fock spaces $\mathcal{F}^2_{\theta,
 \alpha}$.
 

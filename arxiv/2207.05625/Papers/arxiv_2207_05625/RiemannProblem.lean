@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,17 +20,17 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 Formalization of Section 7 (`Surfacecomplexx1.tex`, lines 814–940)
 of A. C. Alvarez, J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical
-modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms:
+modeling* (`arXiv:2207.05625v2`), proved under standard Lean axioms:
 
-1. **Riemann wave chains and geometrical compatibility (`\eqref{sequence}`)**: recursive formulation
+1. **Riemann wave chains and geometrical compatibility (Eq. (66))**: recursive formulation
    `IsRiemannChain` and `IsRiemannSolution` for finite wave sequences
    $\mathcal{U}_L \equiv \mathcal{U}_0 \xrightarrow{w_1} \mathcal{U}_1 \cdots
    \xrightarrow{w_m} \mathcal{U}_m \equiv \mathcal{U}_R$ on `StateSpace m`, concatenation under
    speed matching, monotone wave-speed propagation, speed-drop and initial-wave ordering
    obstructions when faster characteristic families precede slower downstream waves, and invariance
    of composition $y$ and Darcy velocity $u$ across pure saturation/constant chains.
-2. **Four-component carbonated-water / low-salinity system (`\eqref{fsombre1}`,
-   `\eqref{fsombre}`)**: exact specialization of `accumulationMap` and `fluxBaseMap` on
+2. **Four-component carbonated-water / low-salinity system (Eqs. (67)–(68))**:
+   exact specialization of `accumulationMap` and `fluxBaseMap` on
    `StateSpace 2` (`n = 4`), automatic vanishing of row $0$ of `chemMatA` yielding the linearly
    degenerate eigenvalue $\Lambda = 0$ ($\lambda_0 = (u / \varphi)(f / s)$), invariant $y_1$-plane
    criterion for the $\Lambda_1$-eigenvector $v = (0, 1)$, and transversal $y_1$-displacement
@@ -66,6 +66,7 @@ modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms:
   transversal $\Lambda = 0$ contact eigenvector.
 - `Papers.arxiv_2207_05625.riemannSolution_fourWave_of_compatible`,
   `Papers.arxiv_2207_05625.riemannSolution_fourWave_rarefaction_of_compatible`,
+  `Papers.arxiv_2207_05625.riemannSolution_fourWave_contact_of_compatible`,
   `Papers.arxiv_2207_05625.riemannSolution_fourWave_shock_of_compatible`,
   `Papers.arxiv_2207_05625.riemannSolution_threeWave_of_compatible`: general 4-wave and 3-wave
   geometrically compatible Riemann solution constructors.
@@ -73,20 +74,21 @@ modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms:
 ## Source correspondence
 
 - Riemann wave sequences, geometrical compatibility, and initial-wave ordering
-  (`Surfacecomplexx1.tex`, Section 7, ,
-  `\eqref{sequence}`, lines 817–860, 886–894): `IsRiemannChain`, `IsRiemannSolution`,
-  `isRiemannChain_append`, `isRiemannChain_speed_ge`, `not_riemannSolution_speed_drop`,
+  (`Surfacecomplexx1.tex`, Section 7, Eq. (66), lines 817–860, 886–894):
+  `IsRiemannChain`, `IsRiemannSolution`, `isRiemannChain_append`, `isRiemannChain_speed_ge`,
+  `not_riemannSolution_speed_drop`, `not_riemannSolution_of_isWaveInteraction`,
   `not_riemannSolution_initial_faster_than_tail`, `riemannChain_y_u_eq_of_saturation`.
 - Four-component carbonated-water conservation system, $\Lambda = 0$ linear degeneracy, invariant
-  $y_1$-planes, and transversal $\Lambda_2$ contact displacement (,
-  `\eqref{fsombre1}`, `\eqref{fsombre}`, lines 861–885, 922–929): `carbWaterDensities`,
-  `carbOilDensities`, `carbRockAdsorption`, `accumulationMap_carb_eq`, `fluxBaseMap_carb_eq`,
+  $y_1$-planes, and transversal $\Lambda_2$ contact displacement (Eqs. (67)–(68),
+  lines 861–885, 922–929): `carbWaterDensities`, `carbOilDensities`,
+  `carbRockAdsorption`, `accumulationMap_carb_eq`, `fluxBaseMap_carb_eq`,
   `carb_elimNu_one_eq_zero`, `carb_elimNu_last_eq`, `carb_chemMatA_row_zero_eq_zero`,
   `carb_det_chemMatA_eq_zero`, `carb_linearlyDegenerate_zero`, `carb_invariant_plane_eigenvector`,
   `carb_transversal_zero_eigenvector`.
-- Four-wave and three-wave Riemann-Goursat wave sequences (`\eqref{riemandata}`, lines 930–995):
+- Four-wave and three-wave Riemann-Goursat wave sequences (Eq. (69), lines 930–995):
   `riemannSolution_fourWave_of_compatible`, `riemannSolution_fourWave_rarefaction_of_compatible`,
-  `riemannSolution_fourWave_shock_of_compatible`, `riemannSolution_threeWave_of_compatible`.
+  `riemannSolution_fourWave_contact_of_compatible`, `riemannSolution_fourWave_shock_of_compatible`,
+  `riemannSolution_threeWave_of_compatible`.
 
 ## Formalization Notes
 
@@ -257,6 +259,20 @@ theorem not_riemannSolution_speed_drop {φ : ℝ}
   rintro ⟨_, _, _, _, hcompat, _⟩
   exact hdrop.not_ge hcompat
 
+/-- An `IsWaveInteraction` pair (`σ₂Min < σ₁Max`) cannot appear as consecutive waves in a
+geometrically compatible `IsRiemannSolution`. -/
+theorem not_riemannSolution_of_isWaveInteraction {φ : ℝ}
+    {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
+    {f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {Λfam : Fin m → ℝ → EuclideanSpace ℝ (Fin m) → ℝ}
+    {U_L U_M U_R : StateSpace m} {fam₁ fam₂ : WaveFamily m} {kind₁ kind₂ : WaveKind}
+    {σ₁Min σ₁Max σ₂Min σ₂Max : ℝ}
+    {rest : List (WaveFamily m × WaveKind × StateSpace m × ℝ × ℝ)}
+    (hint : IsWaveInteraction φ rw ro rr f Λfam fam₁ kind₁ fam₂ kind₂
+      U_L U_M U_R σ₁Min σ₁Max σ₂Min σ₂Max) :
+    ¬ IsRiemannSolution φ rw ro rr f Λfam U_L U_R
+        ((fam₁, kind₁, U_M, σ₁Min, σ₁Max) :: (fam₂, kind₂, U_R, σ₂Min, σ₂Max) :: rest) :=
+  not_riemannSolution_speed_drop (lt_of_not_ge hint.not_compatible)
+
 /-- Global initial-wave ordering obstruction: if the leading wave of a candidate sequence starts at
 speed `σ₁Min`, then no downstream wave `w ∈ rest` in a geometrically compatible Riemann solution
 can have initial speed `w.2.2.2.1 < σ₁Min` (in particular, when $\lambda_{\Lambda_1} < \lambda_s <
@@ -276,8 +292,8 @@ theorem not_riemannSolution_initial_faster_than_tail {φ : ℝ}
   exact hfast.not_ge (hle₁.trans hge)
 
 /-- Along any `IsRiemannChain` consisting solely of constant states, saturation rarefactions,
-and saturation shocks or composites, the right Darcy velocity equals the left Darcy velocity
-`U_R.2.2 = U_L.2.2` and chemical composition is unchanged `U_R.2.1 = U_L.2.1`. -/
+saturation contacts, and saturation shocks or composites, the right Darcy velocity equals the left
+Darcy velocity `U_R.2.2 = U_L.2.2` and chemical composition is unchanged `U_R.2.1 = U_L.2.1`. -/
 theorem riemannChain_y_u_eq_of_saturation {φ : ℝ}
     {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
     {f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {Λfam : Fin m → ℝ → EuclideanSpace ℝ (Fin m) → ℝ}
@@ -307,11 +323,15 @@ theorem riemannChain_y_u_eq_of_saturation {φ : ℝ}
         rcases hhd with rfl | hc
         · exact isElementaryWave_saturation_rarefaction_y_u_eq hw
         · cases hc
+      | contact =>
+        rcases hhd with rfl | hc
+        · exact isElementaryWave_saturation_contact_y_u_eq hw
+        · cases hc
       | shock =>
         rcases hhd with rfl | hc
-        · have hS :=
-            (isSaturationShock_iff ..).1 ((isElementaryWave_saturation_shock_iff ..).1 hw).2
-          exact ⟨hS.2.1, hS.2.2.1⟩
+        · have hS := ((isElementaryWave_saturation_shock_iff ..).1 hw).2
+          rw [isSaturationLaxShock_def, isSaturationShock_iff] at hS
+          exact ⟨hS.1.2.1, hS.1.2.2.1⟩
         · cases hc
       | composite =>
         rcases hhd with rfl | hc
@@ -598,8 +618,9 @@ section RiemannSolutions
 variable {m : ℕ}
 
 /-- General 4-wave geometrically compatible Riemann solution constructor (`L →[R_s] A →[R_{Λ₁}] B
-→[w₃(Λ₂)] C →[H_s] R`) for an arbitrary third elementary wave kind `kind₃` (covering both the
-linearly degenerate rarefaction `R_{Λ₂}` and its coinciding contact shock `H_{Λ₂}`). -/
+→[w₃(Λ₂)] C →[H_s] R`) for an arbitrary third elementary wave kind `kind₃` (covering genuine
+chemical rarefactions `R_{Λ₂}`, constant-speed linearly degenerate contact curves, and chemical
+contact shocks `H_{Λ₂}`). -/
 theorem riemannSolution_fourWave_of_compatible {φ : ℝ}
     {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
     {f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {Λfam : Fin m → ℝ → EuclideanSpace ℝ (Fin m) → ℝ}
@@ -620,22 +641,44 @@ theorem riemannSolution_fourWave_of_compatible {φ : ℝ}
   exact ⟨hw₁, hle₁, hw₂, hle₂, hle₁₂, hw₃, hle₃, hle₂₃, hw₄, le_rfl, hle₃₄, trivial⟩
 
 /-- Specialization of `riemannSolution_fourWave_of_compatible` to the 4-wave sequence
-`L →[R_s] A →[R_{Λ₁}] B →[R_{Λ₂}] C →[H_s] R` with a constant-speed contact rarefaction `R_{Λ₂}`. -/
+`L →[R_s] A →[R_{Λ₁}] B →[R_{Λ₂}] C →[H_s] R` with a genuine chemical rarefaction `R_{Λ₂}`
+spanning the speed interval `[σ₃Min, σ₃Max]`. -/
 theorem riemannSolution_fourWave_rarefaction_of_compatible {φ : ℝ}
+    {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
+    {f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {Λfam : Fin m → ℝ → EuclideanSpace ℝ (Fin m) → ℝ}
+    {i₁ i₂ : Fin m} {U_L U_A U_B U_C U_R : StateSpace m}
+    {σ₁Min σ₁Max σ₂Min σ₂Max σ₃Min σ₃Max σ₄ : ℝ}
+    (hw₁ : IsElementaryWave φ rw ro rr f Λfam .saturation .rarefaction U_L U_A σ₁Min σ₁Max)
+    (hw₂ : IsElementaryWave φ rw ro rr f Λfam (.chemical i₁) .rarefaction U_A U_B σ₂Min σ₂Max)
+    (hw₃ : IsElementaryWave φ rw ro rr f Λfam (.chemical i₂) .rarefaction U_B U_C σ₃Min σ₃Max)
+    (hw₄ : IsElementaryWave φ rw ro rr f Λfam .saturation .shock U_C U_R σ₄ σ₄)
+    (hle₁ : σ₁Min ≤ σ₁Max) (hle₁₂ : σ₁Max ≤ σ₂Min) (hle₂ : σ₂Min ≤ σ₂Max)
+    (hle₂₃ : σ₂Max ≤ σ₃Min) (hle₃ : σ₃Min ≤ σ₃Max) (hle₃₄ : σ₃Max ≤ σ₄) :
+    IsRiemannSolution φ rw ro rr f Λfam U_L U_R
+      [(.saturation, .rarefaction, U_A, σ₁Min, σ₁Max),
+       (.chemical i₁, .rarefaction, U_B, σ₂Min, σ₂Max),
+       (.chemical i₂, .rarefaction, U_C, σ₃Min, σ₃Max),
+       (.saturation, .shock, U_R, σ₄, σ₄)] :=
+  riemannSolution_fourWave_of_compatible hw₁ hw₂ hw₃ hw₄ hle₁ hle₁₂ hle₂ hle₂₃ hle₃ hle₃₄
+
+/-- Specialization of `riemannSolution_fourWave_of_compatible` to the 4-wave sequence
+`L →[R_s] A →[R_{Λ₁}] B →[R_{Λ₂}] C →[H_s] R` with a constant-speed linearly degenerate contact
+wave `WaveKind.contact` (`IsChemicalContactCurve`) at speed `σ₃`. -/
+theorem riemannSolution_fourWave_contact_of_compatible {φ : ℝ}
     {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
     {f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {Λfam : Fin m → ℝ → EuclideanSpace ℝ (Fin m) → ℝ}
     {i₁ i₂ : Fin m} {U_L U_A U_B U_C U_R : StateSpace m}
     {σ₁Min σ₁Max σ₂Min σ₂Max σ₃ σ₄ : ℝ}
     (hw₁ : IsElementaryWave φ rw ro rr f Λfam .saturation .rarefaction U_L U_A σ₁Min σ₁Max)
     (hw₂ : IsElementaryWave φ rw ro rr f Λfam (.chemical i₁) .rarefaction U_A U_B σ₂Min σ₂Max)
-    (hw₃ : IsElementaryWave φ rw ro rr f Λfam (.chemical i₂) .rarefaction U_B U_C σ₃ σ₃)
+    (hw₃ : IsElementaryWave φ rw ro rr f Λfam (.chemical i₂) .contact U_B U_C σ₃ σ₃)
     (hw₄ : IsElementaryWave φ rw ro rr f Λfam .saturation .shock U_C U_R σ₄ σ₄)
     (hle₁ : σ₁Min ≤ σ₁Max) (hle₁₂ : σ₁Max ≤ σ₂Min) (hle₂ : σ₂Min ≤ σ₂Max)
     (hle₂₃ : σ₂Max ≤ σ₃) (hle₃₄ : σ₃ ≤ σ₄) :
     IsRiemannSolution φ rw ro rr f Λfam U_L U_R
       [(.saturation, .rarefaction, U_A, σ₁Min, σ₁Max),
        (.chemical i₁, .rarefaction, U_B, σ₂Min, σ₂Max),
-       (.chemical i₂, .rarefaction, U_C, σ₃, σ₃),
+       (.chemical i₂, .contact, U_C, σ₃, σ₃),
        (.saturation, .shock, U_R, σ₄, σ₄)] :=
   riemannSolution_fourWave_of_compatible hw₁ hw₂ hw₃ hw₄ hle₁ hle₁₂ hle₂ hle₂₃ le_rfl hle₃₄
 

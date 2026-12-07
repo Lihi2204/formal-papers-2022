@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sai Teja Somu, Vidyanshu Mishra, "On Power
-   Values of Sum of Divisors function in Arithmetic Progressions", arXiv:2201.06939 (v1),
+   Values of Sum of Divisors function in Arithmetic Progressions", arXiv:2201.06939 (v2),
    https://arxiv.org/abs/2201.06939. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating
 # Group Order Thresholds and Non-Abelian Counterexample for Lemma 2
 
 This module defines the group element-order invariant and cardinality thresholds from
-`arXiv:2201.06939v1`, together with a concrete finite non-abelian counterexample to the
+`arXiv:2201.06939v2`, together with a concrete finite non-abelian counterexample to the
 unqualified subgroup subsequence statement in Lemma 2, formalized under standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ unqualified subgroup subsequence statement in Lemma 2, formalized under standard
 
 ## Remarks
 
-In `arXiv:2201.06939v1` (`main.tex`, lines 126–128, Lemma 2), the subgroup subsequence threshold
+In `arXiv:2201.06939v2` (`main.tex`, lines 126–128, Lemma 2), the subgroup subsequence threshold
 is stated for an arbitrary multiplicative group $G$ (citing Lemma 6 of Matomäki, which assumes a
 finite abelian group). Without finiteness and nontriviality, $|G|$ or a nontrivial subgroup
 $H \leq G$ need not exist, and even for finite nontrivial groups the conclusion does not hold

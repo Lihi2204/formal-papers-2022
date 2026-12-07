@@ -22,7 +22,7 @@ import TauCeti.NumberTheory.ModularForms.DedekindEta.Basic
 
 This module provides reusable $i\infty$ cusp-decay bounds for single and double $q$-series and
 ratios by $\eta(\tau)$ and $\eta(\tau)^2$, supporting Section 11 of Minoru Wakimoto, *Mock theta
-functions and indefinite modular forms II* (`arXiv:2210.02280v1`).
+functions and indefinite modular forms II* (`arXiv:2210.02280v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ functions and indefinite modular forms II* (`arXiv:2210.02280v1`).
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2210.02280v1`), Section 11,
+Supports `main.tex` (`arXiv:2210.02280v2`), Section 11,
 lines 5813--5936.
 
 ## Formalization Notes

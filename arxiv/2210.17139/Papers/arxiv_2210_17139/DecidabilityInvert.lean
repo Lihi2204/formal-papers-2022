@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ This module formalizes size-nonincreasing bounded left-invertibility (`orL` left
 `impL` right, and `diaL` into an existing relational atom) parameterized by morphism monotonicity
 at strictly smaller derivation sizes, used to prove Appendix Lemma 3(1) (`app-decid-proof.tex:83`)
 from Tim S. Lyon, *"Nested Sequents for Intuitionistic Grammar Logics via Structural Refinement"*
-(`arXiv:2210.17139v1`), under standard Lean axioms.
+(`arXiv:2210.17139v2`), under standard Lean axioms.
 
 ## Main declarations
 

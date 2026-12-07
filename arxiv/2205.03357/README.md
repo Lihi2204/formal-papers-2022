@@ -1,5 +1,7 @@
 # Resolution of Yan's Conjecture on Entropy of Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Stijn Cambie** and **Matteo Mazzamurro**, *Resolution of Yan's conjecture on entropy of graphs* (`arXiv:2205.03357v1`, staged preprint dated 2022-05-06). All declarations live strictly inside `namespace Papers.arxiv_2205_03357`.
 
 ## Formalization Notes

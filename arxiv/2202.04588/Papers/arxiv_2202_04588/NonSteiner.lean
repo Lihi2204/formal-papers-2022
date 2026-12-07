@@ -28,10 +28,10 @@ import Mathlib.Tactic.Ring
 import Papers.arxiv_2202_04588.SmallPoints
 
 /-!
-# Super-Regular Non-Steiner 2-Designs and Open Questions (`arXiv:2202.04588v1`, Sections 10–11)
+# Super-Regular Non-Steiner 2-Designs and Open Questions (`arXiv:2202.04588v2`, Sections 10–11)
 
 Formalizes Sections 10 and 11 of Marco Buratti and Anamari Nakić,
-*"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`), under standard Lean axioms.
+*"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Formalizes Sections 10 and 11 of Marco Buratti and Anamari Nakić,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 10 (`L1364–L1422`): , ,
     and the lifting theorem and `(15 * q, 15, 42)` / `(15 * q, 15, 21)` / `(375, 15, 21)`
     examples.

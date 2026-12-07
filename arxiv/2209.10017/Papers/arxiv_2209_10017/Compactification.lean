@@ -32,7 +32,7 @@ never decreases the compress-forward compression-rate upper bound.
 ## Source correspondence
 
 In `arXiv:2209.10017`:
-- `layerings.tex:19-31`, `85-92` (`\label{compdecomp3}`): `Layering.toOrderedRelayPartition`,
+- `layerings.tex:19-31`, `85-92` (Eq. (11)): `Layering.toOrderedRelayPartition`,
   `layerRateBound_le_orderedPartitionRateBound`,
   `layerRateRegion_subset_orderedPartitionRateRegion`.
 -/
@@ -62,7 +62,7 @@ lemma Layering.nonemptyLayerIndices_def {d : ℕ} (L : Layering d) :
 /-- Membership characterization for `Layering.nonemptyLayerIndices`. -/
 @[simp] theorem Layering.mem_nonemptyLayerIndices_iff {d : ℕ} (L : Layering d)
     {l : Fin L.numLayers} : l ∈ L.nonemptyLayerIndices ↔ (L.layers l).Nonempty := by
-  simp [Layering.nonemptyLayerIndices_def]
+  simp [L.nonemptyLayerIndices_def]
 
 /-- Every `Layering d` has at least one nonempty layer, witnessed by its top layer. -/
 theorem Layering.nonemptyLayerIndices_nonempty {d : ℕ} (L : Layering d) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 # Short-Time Propagator Asymptotics for Hypocoercive and Shifted-Hypocoercive Systems
 
 Coordinate-free Schur-complement spectral asymptotics and short-time Euclidean operator-norm
-expansions of `NormedSpace.exp ((-t) • B)` for `arXiv:2204.13033v2` (`AAM-2022-HCIndex_rev.tex`),
+expansions of `NormedSpace.exp ((-t) • B)` for `arXiv:2204.13033v3` (`AAM-2022-HCIndex_rev.tex`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -42,14 +42,14 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2204.13033v2`, `\eqref{short-t-decay}`, `\eqref{th:HC-decay:epsilon}`,
+- `arXiv:2204.13033v3`, `\eqref{short-t-decay}`, `\eqref{th:HC-decay:epsilon}`,
   `\eqref{mB:short-t-decay}`:
   `prop_ode_short_a`, `counterexample_prop_ode_short_b_unrestricted`, `prop_ode_short_b`,
   `cor_mB_shc_decay`.
 
 ## Formalization Notes
 
-- Proposition 2.12(b) (`\label{th:HC-decay:b}`, lines 725–734 of `arXiv:2204.13033v2`) states for
+- Proposition 2.12(b) (`\label{th:HC-decay:b}`, lines 725–734 of `arXiv:2204.13033v3`) states for
   `B = ε A + C` (`ε ∈ ℝ`) without restricting `A` to be skew-Hermitian and `C` to be Hermitian
   positive semidefinite that if `ε A + C` is hypocoercive for `ε ≠ 0`, then its short-time decay
   coefficient satisfies `0 < c₂ ε^(2 m_HC) ≤ c_ε ≤ c₁ ε^(2 m_HC)`. When `A = i I₂` and

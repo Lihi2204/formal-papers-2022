@@ -1,14 +1,16 @@
-# General Error Analysis for Randomized Low-Rank Approximation Methods (`arXiv:2206.08793v1`)
+# General Error Analysis for Randomized Low-Rank Approximation Methods (`arXiv:2206.08793v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 > Youssef Diouane, Selime Gürol, Alexandre Scotto di Perrotolo, and Xavier Vasseur,
 > *"A general error analysis for randomized low-rank approximation methods"*,
-> `arXiv:2206.08793v1` (2022-06-17), https://arxiv.org/abs/2206.08793.
+> `arXiv:2206.08793v2` (2022-06-17), https://arxiv.org/abs/2206.08793.
 
 ## Scope
 
-Every mathematical definition, lemma, proposition, theorem, corollary, and analytical remark in Sections 2 and 3 of `arXiv:2206.08793v1` is formalized inside `namespace Papers.arxiv_2206_08793` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external megatheorems. Section 4 of the preprint consists solely of empirical numerical illustrations and comparison plots on synthetic $1000 \times 1000$ test matrices and contains no mathematical theorems.
+Every mathematical definition, lemma, proposition, theorem, corollary, and analytical remark in Sections 2 and 3 of `arXiv:2206.08793v2` is formalized inside `namespace Papers.arxiv_2206_08793` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external megatheorems. Section 4 of the preprint consists solely of empirical numerical illustrations and comparison plots on synthetic $1000 \times 1000$ test matrices and contains no mathematical theorems.
 
 ## Formalization Notes
 
@@ -16,15 +18,15 @@ Formalization of:
 
 > Youssef Diouane, Selime Gürol, Alexandre Scotto di Perrotolo, and Xavier Vasseur,
 > *"A general error analysis for randomized low-rank approximation methods"*,
-> `arXiv:2206.08793v1` (2022-06-17), https://arxiv.org/abs/2206.08793.
+> `arXiv:2206.08793v2` (2022-06-17), https://arxiv.org/abs/2206.08793.
 
-Each statement discrepancy below is verified against `main.tex` (`arXiv:2206.08793v1`) and accompanied by a machine-checked counterexample in `Papers/arxiv_2206_08793/Errata.lean`.
+Each statement discrepancy below is verified against `main.tex` (`arXiv:2206.08793v2`) and accompanied by a machine-checked counterexample in `Papers/arxiv_2206_08793/Errata.lean`.
 
 ---
 
 ### 1. Missing Square on Frobenius Norm in Lemma 5
 
-- **Location**: `main.tex` (`arXiv:2206.08793v1`), Lemma 5, lines 524 and 535.
+- **Location**: `main.tex` (`arXiv:2206.08793v2`), Lemma 5, lines 524 and 535.
 - **Printed statement**: For $M \sim \mathcal{N}_{k,p}(0, \mathrm{Cov}(M) \otimes I_p)$ with $p > k + 1$, non-singular $\mathrm{Cov}(M)$, and $N \in \mathbb{R}^{k \times k}$,
   $$\mathbb{E}\!\left[\|M^\dagger N\|_F^2\right] = \frac{\|(N^\top \mathrm{Cov}(M)^{-1} N)^{1/2}\|_F}{p - k - 1}.$$
 - **Note**: The numerator on the right-hand side omits the exponent $2$ on the Frobenius norm. As computed in the proof (`main.tex:533–535`), inverse-Wishart expectation gives
@@ -38,7 +40,7 @@ Each statement discrepancy below is verified against `main.tex` (`arXiv:2206.087
 
 ### 2. Upper Rank Boundary $p = \mathrm{rank}(\mathrm{Cov}(Z))$ in Proposition 2 and Theorems 3–5
 
-- **Location**: `main.tex` (`arXiv:2206.08793v1`), Proposition 2 (`\label{prop:2}`, lines 679–732) and Theorems 3, 4, and 5 (`\label{thm:3}`, lines 745–816).
+- **Location**: `main.tex` (`arXiv:2206.08793v2`), Proposition 2 (`\label{prop:2}`, lines 679–732) and Theorems 3, 4, and 5 (`\label{thm:3}`, lines 745–816).
 - **Printed statement**: Under $2 < p \le \min\{\mathrm{rank}(A), \mathrm{rank}(\mathrm{Cov}(Z))\}$ with $r = \mathrm{rank}(\mathrm{Cov}(Z))$, the non-zero mean shift bound includes the prefactor
   $$\frac{e\sqrt{r}}{r - p} \frac{\|\widehat{Z}\|_2}{\sqrt{\lambda_r}},$$
   derived in the proof of Proposition 2 (`main.tex:712, 726–731`) by bounding $\mathbb{E}[\|W^\dagger\|_2] \le \lambda_r^{-1/2} \mathbb{E}[\|(Y_r^\top)^\dagger\|_2]$ for $Y_r \sim \mathcal{N}_{r,p}(0, I_r \otimes I_p)$ via Halko–Martinsson–Tropp Proposition 10.2 / Lemma 5.
@@ -53,7 +55,7 @@ Each statement discrepancy below is verified against `main.tex` (`arXiv:2206.087
 
 ### 3. Reversed Bracketing Interval Endpoints $[\sigma_i, \sigma_{i+1}]$ in Equation `\label{eq:index:l}`
 
-- **Location**: `main.tex` (`arXiv:2206.08793v1`), Corollary 5-RSVD, equation `\label{eq:index:l}`, line 951.
+- **Location**: `main.tex` (`arXiv:2206.08793v2`), Corollary 5-RSVD, equation `\label{eq:index:l}`, line 951.
 - **Printed statement**:
   $$\ell = \operatorname*{argmax}_i \left(\frac{\sqrt{1 - \gamma_i^2}}{\sigma_i^{2q}}, \frac{\sqrt{1 - \gamma_{i+1}^2}}{\sigma_{i+1}^{2q}}\right), \quad \text{with } \sigma_{k+1}\sqrt{1 + 1/(2q)} \in [\sigma_i, \sigma_{i+1}], \quad (q \in \mathbb{N}^\star).$$
 - **Note**: Because singular values are ordered $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_k$ (`main.tex:120`), $\sigma_{i+1} \le \sigma_i$, so the closed interval $[\sigma_i, \sigma_{i+1}]$ is empty whenever $\sigma_{i+1} < \sigma_i$. The intended bracketing condition is $\sigma_{k+1}\sqrt{1 + 1/(2q)} \in [\sigma_{i+1}, \sigma_i]$ (i.e., $\sigma_{i+1} \le \sigma_{k+1}\sqrt{1 + 1/(2q)} \le \sigma_i$).
@@ -66,10 +68,10 @@ Each statement discrepancy below is verified against `main.tex` (`arXiv:2206.087
 - **Title**: *A general error analysis for randomized low-rank approximation methods*
 - **Author(s)**: Youssef Diouane, Selime Gürol, Alexandre Scotto Di Perrotolo, Xavier Vasseur
 - **Copyright**: Copyright © 2022 Youssef Diouane, Selime Gürol, Alexandre Scotto Di Perrotolo, Xavier Vasseur (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.08793 (`arXiv:2206.08793v1`); arXiv math.NA (2022-06-17)
+- **Source**: https://arxiv.org/abs/2206.08793 (`arXiv:2206.08793v2`); arXiv math.NA (2022-06-17)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from `arXiv:2206.08793v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from `arXiv:2206.08793v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module & Declaration Map
 

@@ -23,7 +23,7 @@ import TauCeti.Probability.Process.TimeMeasure
 
 Formalizes the uniform-in-$n$ and uniform-in-$t$ $L^2(P)$ discrete Volterra approximation bounds
 `\eqref{conv1}` (`main.tex:1639`) and `\eqref{conv2}` (`main.tex:1643`) in Section 4.4 of
-Nualart–Saikia (`arXiv:2203.02460v1`), via a general monotone-sup fractional Gronwall comparison
+Nualart–Saikia (`arXiv:2203.02460v2`), via a general monotone-sup fractional Gronwall comparison
 for linear Volterra equations against their `etaLeft m` time-discretizations, together with
 linear $\kappa_2$-scaling and a strict positive second-moment witness for `IsLimitErrorSolution`
 when $\sigma = \mathrm{id}$ and $X_0 = 1$.
@@ -49,7 +49,7 @@ when $\sigma = \mathrm{id}$ and $X_0 = 1$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Section 4.4 (`\eqref{conv1}`, `\eqref{conv2}`, `\eqref{g1}`, `\eqref{g2}`, `L1638–1667`).
 -/
 

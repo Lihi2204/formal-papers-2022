@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ting-Chun Lin, Isaac H. Kim, Min-Hsiu
    Hsieh, "A new operator extension of strong subadditivity of quantum entropy",
-   arXiv:2211.13372 (v1), https://arxiv.org/abs/2211.13372, DOI:
+   arXiv:2211.13372 (v3), https://arxiv.org/abs/2211.13372, DOI:
    https://doi.org/10.1007/s11005-023-01688-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 This module formalizes Theorems 1 and 2, the single-state operator extension of weak monotonicity,
 scalar weak monotonicity for general density matrices, and concrete two-qubit witnesses of Lin,
-Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023), `arXiv:2211.13372v1`, Sections 1–2):
+Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023), `arXiv:2211.13372v3`, Sections 1–2):
 
 1. `operator_weak_monotonicity_two_state`: Theorem 1 (`\label{thm:main}`, Eq. (3)), proving
    $\log \rho_{AB} - \log \rho_A + \log \sigma_{BC} - \log \sigma_C \leq 0$ for independent
@@ -64,7 +64,7 @@ Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023), `arXiv:2211.13372v1`, Sectio
 
 ## Source correspondence
 
-- `main_arxiv3.tex` (`arXiv:2211.13372v1`, `\label{sec:introduction}`
+- `main_arxiv3.tex` (`arXiv:2211.13372v3`, `\label{sec:introduction}`
   and `\label{sec:operator_inequality}`, lines 47–65, 249–259, 284–291):
   - Two-qubit EPR pair example $S(\rho_{AB}) - S(\rho_B) < 0$ (lines 47–48):
     `eprVector`, `eprPair`, `isDensityMatrix_eprPair`, `partialTraceLeft_eprPair`,

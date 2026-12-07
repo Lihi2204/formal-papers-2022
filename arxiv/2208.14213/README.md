@@ -1,12 +1,14 @@
-# Fundamentals of Clustered Molecular Nanonetworks (`arXiv:2208.14213v1`)
+# Fundamentals of Clustered Molecular Nanonetworks (`arXiv:2208.14213v2`)
 
-Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and corollaries in Sections II–V and Appendices A–E of *"Fundamentals of Clustered Molecular Nanonetworks"* (`arXiv:2208.14213v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and corollaries in Sections II–V and Appendices A–E of *"Fundamentals of Clustered Molecular Nanonetworks"* (`arXiv:2208.14213v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 ### 1. Theorem 2, Eq. (28): Alzer Exponent on the Subtracted Upper-Tail Term
 
-- **Source location**: `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v1`), Section V, Theorem 2 (, Eq. (28), line 425) and Appendix D (line 638).
+- **Source location**: `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v2`), Section V, Theorem 2 (, Eq. (28), line 425) and Appendix D (line 638).
 - **Note**: For a constellation symbol $x_j$ ($0 \le j \le M - 2$ in zero-based indexing, $1 \le j \le M - 1$ in 1-based paper indexing) with decision thresholds $\mathrm{th}_{j-1} \le \mathrm{th}_j$ ($\mathrm{th}_{-1} = 0$) and conditional mean count $\Lambda_j = p_{LL} x_j + \lambda_0 T + I$, the conditional error probability is
   $$\mathbb{P}(\mathcal{E} \mid X_{y_0} = x_j, I) = 1 - Q(\mathrm{th}_j, \Lambda_j) + Q(\mathrm{th}_{j-1}, \Lambda_j),$$
   where $Q(n, x) = \frac{\Gamma(n, x)}{\Gamma(n)} = e^{-x} \sum_{k=0}^{n-1} \frac{x^k}{k!}$ is the normalized upper incomplete gamma function. Alzer's two-sided inequality (1997) states that for every integer $n \ge 1$ and $x \ge 0$,
@@ -21,14 +23,14 @@ Lean 4 formalization of the mathematical definitions, lemmas, propositions, theo
 
 ### 2. Lemma 3, Eq. (30): Implicit Background Rate Condition for $\mathrm{th}_1 = 1$
 
-- **Source location**: `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v1`), Section V, Lemma 3 (lines 439–458; Eq. (30) at lines 441–444,  at line 442) and Appendix E (lines 643–670, esp. lines 650 and 662–669).
+- **Source location**: `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v2`), Section V, Lemma 3 (lines 439–458; Eq. (30) at lines 441–444,  at line 442) and Appendix E (lines 643–670, esp. lines 650 and 662–669).
 - **Note**: When $\mathbb{E}\{\mathcal{I}_L\} + \lambda_0 T \ge 1$, the lower Lambert-$W$ branch formula simplifies to $\xi_0 = 0$ (`onOffKeyingThresholdBound_eq_zero_of_one_le`) and the approximate ML threshold satisfies $\mathrm{th}_1 \ge 2$ for every $\xi > 0$ (`onOffKeying_threshold_ge_two_of_one_le`). Our equivalence theorems `onOffKeying_threshold_eq_one_iff` and `onOffKeying_detectorThresholds_eq_one_iff` formalize the exact if-and-only-if condition without extra hypotheses beyond $p_{LL} > 0$, $E_I + \lambda_0 T > 0$, and $\xi > 0$.
 
 ## Source & Attribution
 
 - **Title**: *Fundamentals of Clustered Molecular Nanonetworks*
 - **Authors**: Seyed Mohammad Azimi-Abarghouyi, Harpreet S. Dhillon, Leandros Tassiulas
-- **Source**: <https://arxiv.org/abs/2208.14213> (`arXiv:2208.14213v1`)
+- **Source**: <https://arxiv.org/abs/2208.14213> (`arXiv:2208.14213v2`)
 - **Copyright**: Public domain dedication by the authors under CC0 1.0
 - **Source Paper License**: CC0 1.0 Universal (<https://creativecommons.org/publicdomain/zero/1.0/>)
 - **Disclaimer of Warranties**: Provided without warranties of any kind (see Section 4(b) of <https://creativecommons.org/publicdomain/zero/1.0/legalcode>).

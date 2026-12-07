@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yoshinori Kanamura and Hyuga Yoshizaki, "Some periodic integer continued fraction expansions of
-sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v1),
+sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v3),
 https://arxiv.org/abs/2208.08347. Original paper copyright (c) 2022 Yoshinori Kanamura and Hyuga
 Yoshizaki, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ import Mathlib.RingTheory.Int.Basic
 /-!
 # Regular PCF Expansions and Fundamental Solutions of Signed Pell Equations
 
-Formalizes Section 4.3 of Kanamura and Yoshizaki (`arXiv:2208.08347v1`) under standard Lean
+Formalizes Section 4.3 of Kanamura and Yoshizaki (`arXiv:2208.08347v3`) under standard Lean
 axioms: the six regular periodic continued fraction (RPCF) expansions for negative-parameter cases
 of `m₂(s, t)`, `m₂'(s, t)`, and `m₃(s, t)`, explicit convergent formulas matching the `(l - 1)`-th
 convergents of the `(1, l)`-type PICF expansions, the sharp characterizations of when those
@@ -50,7 +50,7 @@ source.
 
 ## Source correspondence
 
-In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v1`):
+In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v3`):
 - Section 4.3 (Lemma 4.1, Equations (4.1)–(4.3)):
   `rpcf_polyM2_ge_two`..`rpcf_polyM3_neg_pos`.
 - Section 1 & Section 4.3 (Theorem 1.5 and the `0`-th convergent remark):

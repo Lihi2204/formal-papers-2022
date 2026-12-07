@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph O'Rourke, "Every Combinatorial
-   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v1), https://arxiv.org/abs/2212.14721.
+   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v2), https://arxiv.org/abs/2212.14721.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Section 5: Malkevitch's Combinatorial Cube Unfolding with Overlap
 
 Formalizes Joseph Malkevitch's combinatorial cube overlapping-unfolding example from Section 5
-(`arXiv:2212.14721v1`, lines 496–513, Figure 12 `\figlab{CubeUnf}`) under standard Lean axioms:
+(`arXiv:2212.14721v2`, lines 496–513, Figure 12 `\figlab{CubeUnf}`) under standard Lean axioms:
 
 1. **Combinatorial Cube Map (`cubeMap`)**: constructs the explicit $24$-dart combinatorial cube
    `cubeMap : SimpleGraph.PolyhedralMap CubeDart` on `CubeDart := (Fin 3 → Bool) × Fin 3`, together

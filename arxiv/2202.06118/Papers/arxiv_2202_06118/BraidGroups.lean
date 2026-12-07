@@ -14,7 +14,7 @@ public import TauCeti.GroupTheory.SpecificGroups.Braid.Basic
 public import TauCeti.KnotTheory.BraidWord.PDCode
 public import TauCeti.KnotTheory.Markov.Basic
 public import TauCeti.KnotTheory.Markov.Closure
-import all TauCeti.KnotTheory.Markov.Basic
+import PaperLib.KnotTheory.JonesPolynomial.Basic
 
 /-!
 # Braid Groups and Alexander's Theorem
@@ -209,15 +209,10 @@ theorem hopfLinkWord_toBraid : hopfLinkWord.toBraid = braidGen (n := 2) 0 ^ 2 :=
   simp only [hopfLinkWord, TauCeti.BraidWord.toBraid_cons, TauCeti.BraidWord.toBraid_nil,
     braidGen_def, Units.val_one, zpow_one, mul_one, sq]
 
-private theorem markovBraid_componentCount_eq (β : TauCeti.MarkovBraid) :
-    β.componentCount =
-      TauCeti.orbitCount (TauCeti.BraidGroup.permHom (β.predStrands + 1) β.braid) :=
-  (rfl)
-
 /-- The closure of `braidGen 0 ^ 2 ∈ BraidGrp 2` has `2` components (the positive Hopf link). -/
 theorem closedBraidComponentCount_hopfLink :
     closedBraidComponentCount ⟨1, braidGen (n := 2) 0 ^ 2⟩ = 2 := by
-  rw [closedBraidComponentCount_def, markovBraid_componentCount_eq, braidGen_def]
+  rw [closedBraidComponentCount_def, TauCeti.MarkovBraid.componentCount_eq_orbitCount, braidGen_def]
   have hperm :
       TauCeti.BraidGroup.permHom 2 (TauCeti.BraidGroup.sigma (n := 2) 0 ^ 2) = 1 := by
     rw [sq, map_mul, TauCeti.BraidGroup.permHom_sigma,
@@ -235,7 +230,7 @@ theorem trefoilWord_toBraid : trefoilWord.toBraid = braidGen (n := 2) 0 ^ 3 := b
 /-- The closure of `braidGen 0 ^ 3 ∈ BraidGrp 2` has `1` component (the right-handed trefoil). -/
 theorem closedBraidComponentCount_trefoil :
     closedBraidComponentCount ⟨1, braidGen (n := 2) 0 ^ 3⟩ = 1 := by
-  rw [closedBraidComponentCount_def, markovBraid_componentCount_eq, braidGen_def]
+  rw [closedBraidComponentCount_def, TauCeti.MarkovBraid.componentCount_eq_orbitCount, braidGen_def]
   let σ : Equiv.Perm (Fin 2) :=
     TauCeti.BraidGroup.permHom 2 (TauCeti.BraidGroup.sigma (n := 2) 0 ^ 3)
   have hσ : σ = Equiv.swap 0 1 := by
@@ -267,7 +262,8 @@ has `1` component (the figure-eight knot). -/
 theorem closedBraidComponentCount_figureEight :
     closedBraidComponentCount
       ⟨2, braidGen (n := 3) 0 * (braidGen 1)⁻¹ * braidGen 0 * (braidGen 1)⁻¹⟩ = 1 := by
-  rw [closedBraidComponentCount_def, markovBraid_componentCount_eq, braidGen_def, braidGen_def]
+  rw [closedBraidComponentCount_def, TauCeti.MarkovBraid.componentCount_eq_orbitCount,
+    braidGen_def, braidGen_def]
   let σ : Equiv.Perm (Fin 3) :=
     TauCeti.BraidGroup.permHom 3
       (TauCeti.BraidGroup.sigma (n := 3) 0 * (TauCeti.BraidGroup.sigma 1)⁻¹ *

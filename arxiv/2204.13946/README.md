@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2204.13946`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Group equations with abelian predicates** by Laura Ciobanu and Albert
 Garreta ([arXiv:2204.13946v1](https://arxiv.org/abs/2204.13946v1)).
 
@@ -43,7 +45,7 @@ arXiv:2204.13946v1) and our machine-checked Lean 4 formalization under
 
 1. **Source location**: Section 2, Lemma 2.4 (lines 247–256), Lemma 2.6 (lines 276–307), and
    Lemma 2.7 (lines 312–318), which assume only that $s \in S$ is abelian-primitive in
-   $G = \langle S \rangle$ (`Group.IsAbelianPrimitive (P.val s)`), without requiring the
+   $G = \langle S \rangle$ (`Papers.arxiv_2204_13946.IsAbelianPrimitive (P.val s)`), without requiring the
    complementary direct factor $H \le G^{\mathrm{ab}}$ to contain $\mathrm{ab}(S \setminus \{s\})$.
    (Additionally, line 295 inside the proof of Lemma 2.6 writes `$c_g \in G'$` as a minor typo for
    `$c_g \in G$`.)

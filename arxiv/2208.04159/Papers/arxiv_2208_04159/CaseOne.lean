@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ningning Wang, Guodong Li, Sihuang Hu, Min
    Ye, "Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes",
-   arXiv:2208.04159 (v1), https://arxiv.org/abs/2208.04159, DOI:
+   arXiv:2208.04159 (v2), https://arxiv.org/abs/2208.04159, DOI:
    https://doi.org/10.1109/TIT.2023.3238759. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 This module formalizes the Case 1 (`z = ![z₁, 0, 0, 0, 0, 0, 0]`, `r = 3 * z₁`) invertibility proof
 for `msrParityMatrix z₁ (3 * z₁) lam` (`Section \ref{MDS}`, Case 1) and the concrete `(6, 0)` /
-`z₁ = 2` verification in `Example \ref{ex:1}` of Wang–Li–Hu–Ye (`arXiv:2208.04159v1`).
+`z₁ = 2` verification in `Example \ref{ex:1}` of Wang–Li–Hu–Ye (`arXiv:2208.04159v2`).
 
 ## Main declarations
 

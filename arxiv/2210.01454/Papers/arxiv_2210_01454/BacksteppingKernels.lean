@@ -66,31 +66,31 @@ target boundary condition at $x = 0$, and satisfy explicit two-sided $L^2([0, s]
 
 ## Source correspondence
 
-Labels refer to `tex/ControlDesign.tex` (`arXiv:2210.01454v1`):
-* `\label{kernel}`: `stefanFwdKernel`, `hasDerivAt_stefanFwdKernel`, `deriv_stefanFwdKernel`,
+Equations refer to Section III-B (`tex/ControlDesign.tex`, `arXiv:2210.01454v1`):
+* Eq. (43): `stefanFwdKernel`, `hasDerivAt_stefanFwdKernel`, `deriv_stefanFwdKernel`,
   `abs_stefanFwdKernel_le_of_mem_Icc`.
-* `\label{inv-gain}`: `stefanInvLambda`, `stefanInvOmega`, `stefanInvP1`, `stefanInvKernel`,
+* Eq. (45): `stefanInvLambda`, `stefanInvOmega`, `stefanInvP1`, `stefanInvKernel`,
   `stefanInvKernelDeriv`, `stefanInvDiscr_pos`, `stefanInvOmega_pos`,
   `hasDerivAt_stefanInvKernel`, `stefanInvKernelDeriv_zero`, `hasDerivAt_stefanInvKernelDeriv`,
   `stefanFwdKernel_add_stefanInvKernel_add_integral_eq_zero`,
   `stefanFwdKernel_add_stefanInvKernel_add_integral_comm_eq_zero`,
   `abs_stefanInvKernel_le_of_mem_Icc`, `abs_stefanInvKernel_le_three_mul_sqrt_div`.
-* `\label{eq:DBST}` and `\label{inv-trans}`: `stefanBackstepFwd`, `stefanBackstepInv`,
+* Eqs. (42) and (44): `stefanBackstepFwd`, `stefanBackstepInv`,
   `stefanBackstepInv_stefanBackstepFwd`, `stefanBackstepFwd_stefanBackstepInv`,
   `eqOn_stefanBackstepFwd_iff`, `integral_stefanBackstepFwd_sq_add_sq_le`,
   `integral_stefanBackstepInv_sq_add_sq_le`.
-* `\label{tarPDE}`: `stefanBackstepFwdX`, `hasDerivWithinAt_stefanBackstepFwd`,
+* Eq. (46): `stefanBackstepFwdX`, `hasDerivWithinAt_stefanBackstepFwd`,
   `hasDerivWithinAt_stefanBackstepFwdX`, `mul_stefanBackstepFwdXX_eq`.
-* `\label{tarBC2}`: `stefanBackstepFwdX_zero_eq`, `stefanBackstepFwdX_zero_eq_tarBC2`.
-* `\label{tarBC1}`: `stefanBackstepFwd_self`, `stefanBackstepFwd_self_of_eq_zero`.
-* `\label{tarODE}`: `stefanBackstepFwdX_self_of_eq_zero`, `neg_beta_mul_hx_self_eq`.
+* Eq. (47): `stefanBackstepFwdX_zero_eq`, `stefanBackstepFwdX_zero_eq_tarBC2`.
+* Eq. (49): `stefanBackstepFwd_self`, `stefanBackstepFwd_self_of_eq_zero`.
+* Eq. (50): `stefanBackstepFwdX_self_of_eq_zero`, `neg_beta_mul_hx_self_eq`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01454
 
@@ -101,7 +101,7 @@ open Set intervalIntegral MeasureTheory
 section FwdKernel
 
 /-- Forward linear PDE-ODE backstepping kernel $\phi(x) = c_1 \beta^{-1} x - \varepsilon$. -/
-noncomputable def stefanFwdKernel (c₁ β ε x : ℝ) : ℝ := c₁ * β⁻¹ * x - ε
+@[expose] noncomputable def stefanFwdKernel (c₁ β ε x : ℝ) : ℝ := c₁ * β⁻¹ * x - ε
 theorem stefanFwdKernel_def (c₁ β ε : ℝ) : stefanFwdKernel c₁ β ε = fun x ↦ c₁ * β⁻¹ * x - ε := rfl
 @[simp, grind =] theorem stefanFwdKernel_apply (c₁ β ε x : ℝ) :
     stefanFwdKernel c₁ β ε x = c₁ * β⁻¹ * x - ε := rfl
@@ -130,13 +130,13 @@ end FwdKernel
 section InvKernelDefs
 /-- Exponential growth/decay rate $\bar\lambda = \frac{\beta \varepsilon}{2\alpha}$ of the inverse
 backstepping kernel. -/
-noncomputable def stefanInvLambda (α β ε : ℝ) : ℝ := β * ε / (2 * α)
+@[expose] noncomputable def stefanInvLambda (α β ε : ℝ) : ℝ := β * ε / (2 * α)
 theorem stefanInvLambda_def (α β ε : ℝ) : stefanInvLambda α β ε = β * ε / (2 * α) := rfl
 @[simp, grind =] theorem stefanInvLambda_apply (α β ε : ℝ) :
     stefanInvLambda α β ε = β * ε / (2 * α) := rfl
 /-- Oscillation frequency $\omega = \sqrt{\frac{4\alpha c_1 - (\varepsilon\beta)^2}{4\alpha^2}}$ of
 the inverse backstepping kernel. -/
-noncomputable def stefanInvOmega (α β c₁ ε : ℝ) : ℝ :=
+@[expose] noncomputable def stefanInvOmega (α β c₁ ε : ℝ) : ℝ :=
   Real.sqrt ((4 * α * c₁ - (ε * β) ^ 2) / (4 * α ^ 2))
 theorem stefanInvOmega_def (α β c₁ ε : ℝ) :
     stefanInvOmega α β c₁ ε = Real.sqrt ((4 * α * c₁ - (ε * β) ^ 2) / (4 * α ^ 2)) := rfl
@@ -144,7 +144,7 @@ theorem stefanInvOmega_def (α β c₁ ε : ℝ) :
     stefanInvOmega α β c₁ ε = Real.sqrt ((4 * α * c₁ - (ε * β) ^ 2) / (4 * α ^ 2)) := rfl
 /-- Sine coefficient $p_1 = -\frac{2\alpha c_1 - (\varepsilon\beta)^2}{2\alpha \beta \omega}$ of
 the inverse backstepping kernel. -/
-noncomputable def stefanInvP1 (α β c₁ ε : ℝ) : ℝ :=
+@[expose] noncomputable def stefanInvP1 (α β c₁ ε : ℝ) : ℝ :=
   -(2 * α * c₁ - (ε * β) ^ 2) / (2 * α * β * stefanInvOmega α β c₁ ε)
 theorem stefanInvP1_def (α β c₁ ε : ℝ) : stefanInvP1 α β c₁ ε =
     -(2 * α * c₁ - (ε * β) ^ 2) / (2 * α * β * stefanInvOmega α β c₁ ε) := rfl
@@ -152,7 +152,7 @@ theorem stefanInvP1_def (α β c₁ ε : ℝ) : stefanInvP1 α β c₁ ε =
     -(2 * α * c₁ - (ε * β) ^ 2) / (2 * α * β * stefanInvOmega α β c₁ ε) := rfl
 /-- Inverse damped-harmonic PDE-ODE backstepping kernel
 $\psi(x) = e^{\bar\lambda x}(p_1 \sin(\omega x) + \varepsilon \cos(\omega x))$. -/
-noncomputable def stefanInvKernel (α β c₁ ε x : ℝ) : ℝ :=
+@[expose] noncomputable def stefanInvKernel (α β c₁ ε x : ℝ) : ℝ :=
   Real.exp (stefanInvLambda α β ε * x) *
     (stefanInvP1 α β c₁ ε * Real.sin (stefanInvOmega α β c₁ ε * x) +
       ε * Real.cos (stefanInvOmega α β c₁ ε * x))
@@ -172,7 +172,7 @@ theorem continuous_stefanInvKernel (α β c₁ ε : ℝ) : Continuous (stefanInv
     ((continuous_const.mul (Real.continuous_sin.comp (continuous_const.mul continuous_id))).add
       (continuous_const.mul (Real.continuous_cos.comp (continuous_const.mul continuous_id))))
 /-- Explicit first spatial derivative $\psi'(x)$ of `stefanInvKernel`. -/
-noncomputable def stefanInvKernelDeriv (α β c₁ ε x : ℝ) : ℝ :=
+@[expose] noncomputable def stefanInvKernelDeriv (α β c₁ ε x : ℝ) : ℝ :=
   Real.exp (stefanInvLambda α β ε * x) *
     ((stefanInvLambda α β ε * stefanInvP1 α β c₁ ε - stefanInvOmega α β c₁ ε * ε) *
         Real.sin (stefanInvOmega α β c₁ ε * x) +
@@ -491,7 +491,7 @@ section BackstepOps
 
 /-- Forward PDE-ODE Volterra backstepping transformation
 $w(x) = h(x) - \frac{\beta}{\alpha}\int_x^s \phi(x - y) h(y)\,\mathrm{d}y - \phi(x - s) X$. -/
-noncomputable def stefanBackstepFwd (α β c₁ ε s : ℝ) (h : ℝ → ℝ) (X x : ℝ) : ℝ :=
+@[expose] noncomputable def stefanBackstepFwd (α β c₁ ε s : ℝ) (h : ℝ → ℝ) (X x : ℝ) : ℝ :=
   h x - (β / α) * (∫ y in x..s, stefanFwdKernel c₁ β ε (x - y) * h y) -
     stefanFwdKernel c₁ β ε (x - s) * X
 theorem stefanBackstepFwd_def (α β c₁ ε s : ℝ) (h : ℝ → ℝ) (X : ℝ) :
@@ -504,7 +504,7 @@ theorem stefanBackstepFwd_def (α β c₁ ε s : ℝ) (h : ℝ → ℝ) (X : ℝ
         stefanFwdKernel c₁ β ε (x - s) * X := rfl
 /-- Inverse PDE-ODE Volterra backstepping transformation
 $h(x) = w(x) - \frac{\beta}{\alpha}\int_x^s \psi(x - y) w(y)\,\mathrm{d}y - \psi(x - s) X$. -/
-noncomputable def stefanBackstepInv (α β c₁ ε s : ℝ) (w : ℝ → ℝ) (X x : ℝ) : ℝ :=
+@[expose] noncomputable def stefanBackstepInv (α β c₁ ε s : ℝ) (w : ℝ → ℝ) (X x : ℝ) : ℝ :=
   w x - (β / α) * (∫ y in x..s, stefanInvKernel α β c₁ ε (x - y) * w y) -
     stefanInvKernel α β c₁ ε (x - s) * X
 theorem stefanBackstepInv_def (α β c₁ ε s : ℝ) (w : ℝ → ℝ) (X : ℝ) :
@@ -752,7 +752,7 @@ section SpatialDerivs
 /-- First spatial derivative profile of `stefanBackstepFwd`:
 $w_x(x) = h_x(x) - \frac{\beta\varepsilon}{\alpha} h(x) - \frac{c_1}{\alpha}\int_x^s h(y)\,
 \mathrm{d}y - \frac{c_1}{\beta} X$. -/
-noncomputable def stefanBackstepFwdX (α β c₁ ε s : ℝ) (h hx : ℝ → ℝ) (X x : ℝ) : ℝ :=
+@[expose] noncomputable def stefanBackstepFwdX (α β c₁ ε s : ℝ) (h hx : ℝ → ℝ) (X x : ℝ) : ℝ :=
   hx x - (β * ε / α) * h x - (c₁ / α) * (∫ y in x..s, h y) - (c₁ / β) * X
 theorem stefanBackstepFwdX_def (α β c₁ ε s : ℝ) (h hx : ℝ → ℝ) (X : ℝ) :
     stefanBackstepFwdX α β c₁ ε s h hx X = fun x ↦
@@ -953,7 +953,7 @@ section L2Bounds
 
 /-- Explicit positive constant bounding the coupled $L^2([0, s]) \times \mathbb{R}$ squared norm
 of `stefanBackstepFwd` uniformly for $0 \le s \le s_r$. -/
-noncomputable def stefanBackstepFwdL2Const (α β c₁ ε sr : ℝ) : ℝ :=
+@[expose] noncomputable def stefanBackstepFwdL2Const (α β c₁ ε sr : ℝ) : ℝ :=
   3 + 3 * ((β / α) ^ 2 * sr ^ 2 + sr) * (c₁ * β⁻¹ * sr + ε) ^ 2
 theorem stefanBackstepFwdL2Const_def (α β c₁ ε sr : ℝ) : stefanBackstepFwdL2Const α β c₁ ε sr =
     3 + 3 * ((β / α) ^ 2 * sr ^ 2 + sr) * (c₁ * β⁻¹ * sr + ε) ^ 2 := rfl
@@ -965,7 +965,7 @@ theorem stefanBackstepFwdL2Const_pos (α β c₁ ε : ℝ) {sr : ℝ} (hsr : 0 �
     0 < stefanBackstepFwdL2Const α β c₁ ε sr := by rw [stefanBackstepFwdL2Const_apply]; positivity
 /-- Explicit positive constant bounding the coupled $L^2([0, s]) \times \mathbb{R}$ squared norm
 of `stefanBackstepInv` uniformly for $0 \le s \le s_r$. -/
-noncomputable def stefanBackstepInvL2Const (α β c₁ ε sr : ℝ) : ℝ :=
+@[expose] noncomputable def stefanBackstepInvL2Const (α β c₁ ε sr : ℝ) : ℝ :=
   3 + 3 * ((β / α) ^ 2 * sr ^ 2 + sr) * (|stefanInvP1 α β c₁ ε| + ε) ^ 2
 theorem stefanBackstepInvL2Const_def (α β c₁ ε sr : ℝ) : stefanBackstepInvL2Const α β c₁ ε sr =
     3 + 3 * ((β / α) ^ 2 * sr ^ 2 + sr) * (|stefanInvP1 α β c₁ ε| + ε) ^ 2 := rfl
@@ -978,7 +978,7 @@ theorem stefanBackstepInvL2Const_pos (α β c₁ ε : ℝ) {sr : ℝ} (hsr : 0 �
 /-- Explicit $\varepsilon$-independent positive constant bounding the coupled $L^2([0, s]) \times
 \mathbb{R}$ squared norm of `stefanBackstepInv` uniformly for $0 \le s \le s_r$ and
 $\varepsilon \in (0, \sqrt{\alpha c_1}/\beta)$. -/
-noncomputable def stefanBackstepInvUniformL2Const (α β c₁ sr : ℝ) : ℝ :=
+@[expose] noncomputable def stefanBackstepInvUniformL2Const (α β c₁ sr : ℝ) : ℝ :=
   3 + 3 * ((β / α) ^ 2 * sr ^ 2 + sr) * (3 * Real.sqrt (α * c₁) / β) ^ 2
 theorem stefanBackstepInvUniformL2Const_def (α β c₁ sr : ℝ) :
     stefanBackstepInvUniformL2Const α β c₁ sr =

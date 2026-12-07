@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaan Ul Haque, Vivek Borkar,
-   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v1),
+   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v2),
    https://arxiv.org/abs/2206.03328. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ equation and its equivalence with `ProbabilityTheory.IsAvgBellmanSol`, the Tsits
 hitting-time Lyapunov weight and policy-uniform taboo contraction modulus, the parametric SSP
 Bellman operator and coupled SSP value iteration, piecewise-linear concavity and two-sided slope
 bounds of the SSP fixed point `V_λ^*`, and equivalence with the average-cost Bellman equation at
-`λ = β` from Sections 2.1–2.2 and 4.2 of `arXiv:2206.03328v1`.
+`λ = β` from Sections 2.1–2.2 and 4.2 of `arXiv:2206.03328v2`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ bounds of the SSP fixed point `V_λ^*`, and equivalence with the average-cost Be
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.03328v1`):
+* `main.tex` (`arXiv:2206.03328v2`):
   * Section 2.1 (`\label{avg_v}`, lines 88–102): `IsProperUnichainMDP`, `IsAvgQFactorSol`, and
     equivalence with `ProbabilityTheory.IsAvgBellmanSol`.
   * Section 2.2 (`\label{ssp}`, `\label{ssp_vi}`, lines 110–125, 148–150) & Section 4.2

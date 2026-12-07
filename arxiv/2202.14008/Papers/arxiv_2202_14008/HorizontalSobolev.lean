@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 # Horizontal Sobolev Calculus, Radial Mollification, and Friedrichs Commutator
 
 Integration by parts, uniqueness for distributional `X`-gradients, radial mollification, and
-the uniform Friedrichs commutator estimate `\eqref{stimadelta}` on Carnot–Carathéodory spaces
+the uniform Friedrichs commutator estimate Eq. (2.3) on Carnot–Carathéodory spaces
 (`arXiv:2202.14008`, Sections 1 and 2.3).
 
 ## Main declarations
@@ -45,17 +45,17 @@ the uniform Friedrichs commutator estimate `\eqref{stimadelta}` on Carnot–Cara
     functions restricted to `W`.
   - `contDiff_mollifyScalar`, `tendstoUniformlyOn_mollifyScalar`,
     `mollifyVec_eq_integral_ball`.
-  - `exists_friedrichs_commutator_modulus`: uniform commutator bound `\eqref{stimadelta}`
+  - `exists_friedrichs_commutator_modulus`: uniform commutator bound Eq. (2.3)
     on compactly contained open sets `V ⋐ W ⋐ U`.
 
 ## Source correspondence
 
 - Section 1 (lines 152–160): distributional `X`-gradient, `W^{1,p}_X(U)`, and `W^{1,p}_{X,loc}(U)`.
-- Section 2.3 (lines 537–546, `\eqref{stimadelta}`): uniform Friedrichs commutator estimate for
+- Section 2.3 (lines 537–546, Eq. (2.3)): uniform Friedrichs commutator estimate for
   radial mollifications.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal InnerProductSpace Topology ContDiff
 open MeasureTheory Set Filter
@@ -72,7 +72,7 @@ variable (W : Set (EuclideanSpace ℝ (Fin n))) (δ : ℝ)
 
 /-- Radial mollification of `u : ℝⁿ → ℝ` restricted to `W`, using `normalizedRadialBump` at scale
 `δ`. -/
-noncomputable def mollifyScalar (u : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def mollifyScalar (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   radialMollification normalizedRadialBump δ (W.indicator u) x
 
@@ -84,7 +84,7 @@ lemma mollifyScalar_apply (u : EuclideanSpace ℝ (Fin n) → ℝ) (x : Euclidea
     mollifyScalar W δ u x = radialMollification normalizedRadialBump δ (W.indicator u) x := rfl
 
 /-- Coordinatewise radial mollification of `g : ℝⁿ → ℝᵐ` restricted to `W`. -/
-noncomputable def mollifyVec (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+@[expose] noncomputable def mollifyVec (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun j ↦ mollifyScalar W δ (fun y ↦ g y j) x
 
@@ -1074,7 +1074,7 @@ private lemma friedrichs_commutator_identity
     have hfd0 : fderiv ℝ ρδ y = 0 := image_eq_zero_of_notMem_tsupport hnot_fd
     simp only [ρδ, hρ0, hfd0, zero_apply, zero_mul, mul_zero, add_zero, sub_self]
 
-/-- Uniform Friedrichs commutator estimate (`\eqref{stimadelta}`): if `u` is continuous on `U` with
+/-- Uniform Friedrichs commutator estimate (Eq. (2.3)): if `u` is continuous on `U` with
 weak horizontal gradient `g`, `X_j ∈ C¹(U)`, and `V ⋐ W ⋐ U`, then there exist `δ₀ > 0` and a
 monotone modulus `w : ℝ → ℝ` with `w(δ) ≥ 0` and `w(δ) → 0` as `δ → 0⁺` such that
 `‖classicalXGrad X (mollifyScalar W δ u) x - mollifyVec W δ g x‖ ≤ w δ` for all `x ∈ V` and

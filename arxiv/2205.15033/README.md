@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2205.15033`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Optimal first-order methods for convex functions with a quadratic upper
 bound* (`arXiv:2205.15033`), proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -92,7 +94,7 @@ amended statements.
 - **Author(s)**: Baptiste Goujaud, Adrien Taylor, Aymeric Dieuleveut
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2205.15033 (`arXiv:2205.15033`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2205.15033 (`arXiv:2205.15033v1`); arXiv math.OC (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:
   https://creativecommons.org/publicdomain/zero/1.0/legalcode)

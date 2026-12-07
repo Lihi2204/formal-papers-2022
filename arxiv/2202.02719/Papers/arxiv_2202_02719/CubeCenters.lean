@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otfried Cheong, Xavier Goaoc, Andreas F.
-   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v12),
+   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v3),
    https://arxiv.org/abs/2202.02719, DOI: https://doi.org/10.1007/s00454-023-00573-2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 Formalization of the affine-line translation API, the red–blue convex-set separation question and
 small-cardinality observations, and the equilateral triangle of cube centers with its perturbed
-thirteenth red normal line from Section 6 of Cheong–Goaoc–Holmsen (`arXiv:2202.02719v12`).
+thirteenth red normal line from Section 6 of Cheong–Goaoc–Holmsen (`arXiv:2202.02719v3`).
 
 ## Main declarations
 

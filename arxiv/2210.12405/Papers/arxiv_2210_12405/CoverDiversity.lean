@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 Formalization of zero-padding invariance (Section 1, line 102), diversity definitions and
 equivalence transfer (Section 3, line 323), two-block layer combinatorics, and the diversity-$1$
 characterization (Section 3, Proposition at lines 327–335) of Anna A. Taranenko,
-*Multidimensional threshold matrices and extremal matrices of order $2$* (`arXiv:2210.12405v1`):
+*Multidimensional threshold matrices and extremal matrices of order $2$* (`arXiv:2210.12405v3`):
 
 - **Section 1 (line 102) & Section 3 (line 323)**: `essentialCover`, `padZeroWeights`,
   `isExtremalMultiMatrix_padZeroWeights_iff`, `isOptimalHyperplaneCover_padZeroWeights_iff`,
@@ -60,7 +60,7 @@ characterization (Section 3, Proposition at lines 327–335) of Anna A. Taranenk
 ## Source correspondence
 
 Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of order $2$*,
-`arXiv:2210.12405v1`:
+`arXiv:2210.12405v3`:
 - Section 1 essential weights and zero-padding invariance (line 102): `essentialCover`,
   `padZeroWeights`, `isExtremalMultiMatrix_padZeroWeights_iff`,
   `isOptimalHyperplaneCover_padZeroWeights_iff`,

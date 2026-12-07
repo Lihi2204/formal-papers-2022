@@ -22,7 +22,7 @@ Kernel-verified bitmask bridge for extended cyclic coordinates (`extCoordEquiv`,
 `vecOfExtMask`), `GF(2^m)` translation tables (`buildAddConstTab`, `checkAddConstTab`),
 directional derivative masks (`derivMask`), extended cyclic shift generators
 (`shiftCodewordMask`), and rank/kernel certificate theorems
-(`finrank_minimalDerivativeDescendant_of_cert`) for `arXiv:2209.09051v1` (*"Derivative
+(`finrank_minimalDerivativeDescendant_of_cert`) for `arXiv:2209.09051v2` (*"Derivative
 Descendants of Cyclic Codes and Derivative Decoding"*, Bin Zhang and Qin Huang), strictly
 inside `namespace Papers.«arxiv-2209.09051»`.
 -/

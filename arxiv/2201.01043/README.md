@@ -1,5 +1,7 @@
 # Spanning Trees of $K_{1,4}$-Free Graphs with Bounded Leaves and Branch Vertices (`arXiv:2201.01043v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Pham Hoang Ha**, *"Spanning trees of $K_{1,4}$-free graphs with a bounded number of leaves and branch vertices"* (`arXiv:2201.01043v1`), inside `namespace Papers.arxiv_2201_01043` under standard Lean axioms.
 
 ## Source & Attribution

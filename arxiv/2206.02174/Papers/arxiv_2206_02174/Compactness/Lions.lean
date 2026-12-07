@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ Formalizes P.-L. Lions's concentration-compactness trichotomy on the open upper 
 its compiled-source discrepancy counterexample (`lemma52_uniform_all_k_counterexample`) for Section
 5 (`\label{sect4}`) of Shanfa Lai, Guolin Qin, and Weicheng Zhan, *Existence and Stability of the
 Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations*
-(`main.tex`, `arXiv:2206.02174v1`), proved under standard Lean
+(`main.tex`, `arXiv:2206.02174v2`), proved under standard Lean
 axioms:
 
 1. **Half-plane concentration-compactness trichotomy** (`lemma_5_2_concentration_compactness`): for
@@ -44,13 +44,13 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 5 / `\label{sect4}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 5 / `\label{sect4}`):
   - Lemma `5.2` (`\label{lm4.2}`, lines 1090–1115): `lemma_5_2_concentration_compactness`,
     `lemma52_uniform_all_k_counterexample`.
 
 ## Formalization notes
 
-* Section 5, Lemma `5.2(i)` (`main.tex` lines 1093 and 1099, `arXiv:2206.02174v1`): when the masses
+* Section 5, Lemma `5.2(i)` (`main.tex` lines 1093 and 1099, `arXiv:2206.02174v2`): when the masses
   `∫_Π ξ_n dx` approach `μ > 0` strictly from below rather than equaling `μ` identically (and note
   line 1093 also writes `\limsup_{n \to \infty} \int_\Pi \xi_n dx \to \mu` for `\lim_{n \to \infty}
   \int_\Pi \xi_n dx = \mu`), the interior tightness inequality

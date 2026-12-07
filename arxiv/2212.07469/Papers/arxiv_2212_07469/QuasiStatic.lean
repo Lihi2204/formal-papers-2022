@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Sébastien Bubeck, Sinho
    Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang, "Learning threshold neurons via the "edge of
-   stability"", arXiv:2212.07469 (v1), https://arxiv.org/abs/2212.07469v1. Original paper
+   stability"", arXiv:2212.07469 (v2), https://arxiv.org/abs/2212.07469v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ quasi-static bound (`quasi_static_upper_invariant`, `quasi_static_upper_of_small
 `singleNeuron_quasi_static_upper`), and the unified
 edge-of-stability theorem (`singleNeuron_eos_finite`, `singleNeuron_eos`,
 `singleNeuron_eos_of_lipschitz_deriv`) for all $\beta \in (1, \infty]$
-(`main_neurips.tex`, `arXiv:2212.07469v1`, Sections 3.3 and C.3; see `Losses.lean` for Note 2).
+(`main_neurips.tex`, `arXiv:2212.07469v2`, Sections 3.3 and C.3; see `Losses.lean` for Note 2).
 -/
 
 public section

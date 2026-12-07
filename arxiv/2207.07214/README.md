@@ -1,5 +1,7 @@
 # More on Minors of Hermitian (Quasi-)Laplacian Matrix of the Second Kind for Mixed Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Qi Xiong, Gui-Xian Tian, and Shu-Yu Cui, *More on minors of Hermitian (quasi-)Laplacian matrix of the second kind for mixed graphs* (`arXiv:2207.07214`, 2022-07-14), built on canonical `MixedGraph`, `SimpleGraph`, and `Matrix` structures from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 All declarations live strictly in `namespace Papers.arxiv_2207_07214`, compile with zero `sorry`, and depend solely on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Every compiled example, lemma, theorem, and remark in the paper is formalized; five local statement discrepancies in the source text are repaired sharply in the main modules and refuted in their literal form by explicit finite connected counterexamples in [Formalization Notes](#formalization-notes).
@@ -9,7 +11,7 @@ All declarations live strictly in `namespace Papers.arxiv_2207_07214`, compile w
 - **Title**: *More on minors of Hermitian (quasi-)Laplacian matrix of the second kind for mixed graphs*
 - **Author(s)**: Qi Xiong, Gui-Xian Tian, Shu-Yu Cui
 - **Copyright**: Copyright © 2022 Qi Xiong, Gui-Xian Tian, Shu-Yu Cui (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.07214 (`arXiv:2207.07214`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2207.07214 (`arXiv:2207.07214v1`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

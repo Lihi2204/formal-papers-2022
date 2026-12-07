@@ -55,12 +55,12 @@ Formalization of Section 3 (Part B) of `arXiv:2210.01387v1` (`Version9.tex`), co
 ## Source correspondence
 
 * `Version9.tex`:
-  * Fréchet derivative to weak subdifferential inclusion
-  * Sum rule inclusion `\label{onesidesumrule}`
-  * Necessary condition for weak efficiency of a sum
-  * Stationary optimality condition for `gH`-Fréchet differentiable IVFs
-  * Linearization comparison `\label{opu}`
-  * Supremum characterization at weak efficient point `\label{dsa}`
+  * Fréchet derivative to weak subdifferential inclusion (Theorem 5)
+  * Sum rule inclusion (Theorem 6)
+  * Necessary condition for weak efficiency of a sum (Theorem 7)
+  * Stationary optimality condition for `gH`-Fréchet differentiable IVFs (Theorem 8)
+  * Linearization comparison (Theorem 9)
+  * Supremum characterization at weak efficient point (Theorem 10)
 -/
 
 public section
@@ -306,7 +306,7 @@ theorem mem_ghWeakSubdiff_of_hasGHFrechetDerivAt_of_support {n : ℕ}
     exact ⟨by linarith, by linarith⟩
   exact NonemptyInterval.compLe_trans hle (hsup y hy)
 
-/-! ### Sum rule inclusion `\label{onesidesumrule}` -/
+/-! ### Sum rule inclusion (Theorem 6) -/
 
 /-- Counterexample showing the sum rule inclusion fails for `ℝ`-valued `gH`-Fréchet differentiable
 summands without global lower support: `Φ₁ y = [(y 0)^2, (y 0)^2]` and
@@ -798,7 +798,7 @@ theorem isWeakEfficientPoint_of_ivDot_eq_zero_of_support {n : ℕ}
   refine ⟨hu, fun y hy ↦ (compLe_iff_zero_compLe_markovSub _ _).mpr ?_⟩
   simpa [hzero y hy] using hsup y hy
 
-/-! ### Linearization comparison `\label{opu}` and supremum characterization `\label{dsa}` -/
+/-! ### Linearization comparison (Theorem 9) and supremum characterization (Theorem 10) -/
 
 /-- Counterexample showing nonemptiness of the `gH`-weak subdifferential is not preserved between a
 `gH`-Fréchet differentiable function and its linearization: `Ψ y = [-(y 0)^2, -(y 0)^2]` has

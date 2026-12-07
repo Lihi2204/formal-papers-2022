@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Onnis, "On the general Smarandache's
-   sigma product of digits", arXiv:2203.07227 (v1), https://arxiv.org/abs/2203.07227. Original
+   sigma product of digits", arXiv:2203.07227 (v2), https://arxiv.org/abs/2203.07227. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ decimal closed formula for the odd Smarandache sigma-product-of-digits sequence
 
 Formalizes Sections 3.1 and 3.2 (Table 2, Eq. , Eq. , the example
 $b(4637) = 1894354$, and Theorem 4 ) of Luca Onnis, *On the general Smarandache's
-sigma product of digits*, `arXiv:2203.07227v1`, `main.tex`.
+sigma product of digits*, `arXiv:2203.07227v2`, `main.tex`.
 
 ## Formalization Notes
 

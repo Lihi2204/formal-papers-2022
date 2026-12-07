@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianluca De Marco, Dariusz R. Kowalski,
    Grzegorz Stachowiak, "Deterministic non-adaptive contention resolution on a shared channel",
-   arXiv:2209.13423 (v1), https://arxiv.org/abs/2209.13423v1. Original paper copyright (c) 2022
+   arXiv:2209.13423 (v2), https://arxiv.org/abs/2209.13423v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Pi
 
 This module formalizes the multi-scale station partition and telescoping single-round probability
 sum bound at the heart of Lemma 3.4 (`\label{lem:lb-final}`, Section 3) of De Marco, Kowalski,
-and Stachowiak (`arXiv:2209.13423v1`), under standard Lean axioms:
+and Stachowiak (`arXiv:2209.13423v2`), under standard Lean axioms:
 
 1. **Same-`ε` algebraic comparison and sharp internal re-parameterization** (`DetCR.tex`, line
    1862): using the same parameter `ε` simultaneously in `k' = k * (1 - 2 * ε)`, the geometric

@@ -1,11 +1,13 @@
 # Longest and Shortest Factorizations in Embedding Dimension Three (`arXiv:2209.12113`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Longest and Shortest Factorizations in Embedding Dimension Three*
 - **Author(s)**: Baian Liu, JiaYan Yap
 - **Copyright**: Copyright © 2022 Baian Liu, JiaYan Yap (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.12113 (`arXiv:2209.12113`); DOI: https://doi.org/10.2140/involve.2023.16.673; *Involve* 16 (2023) 673–688
+- **Source**: https://arxiv.org/abs/2209.12113 (`arXiv:2209.12113v1`); DOI: https://doi.org/10.2140/involve.2023.16.673; *Involve* 16 (2023) 673–688
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

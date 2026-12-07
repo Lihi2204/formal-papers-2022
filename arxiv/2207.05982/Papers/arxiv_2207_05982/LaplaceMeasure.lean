@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: José M. Zapata, "On the representation of
-weakly maxitive monetary risk measures and their rate functions", arXiv:2207.05982 (v1),
+weakly maxitive monetary risk measures and their rate functions", arXiv:2207.05982 (v2),
 https://arxiv.org/abs/2207.05982. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ This module constructs the centered Laplace($1/n$) probability measures on `ℝ`
 density $h_n(x) = \frac{n}{2} e^{-n |x|}$ and establishes all concrete measure-theoretic identities
 and logarithmic asymptotics needed for the classical Laplace large deviation example in Section 5 of
 José M. Zapata, *"On the representation of weakly maxitive monetary risk measures and their rate
-functions"* (`arXiv:2207.05982v1`):
+functions"* (`arXiv:2207.05982v2`):
 
 1. **Centered Laplace($1/n$) density, probability measure, and sublinear expectation sequence**:
    `laplaceScaleDensity`, `laplaceScaleMeasure` (extended by `Measure.dirac 0` at `n = 0` so every

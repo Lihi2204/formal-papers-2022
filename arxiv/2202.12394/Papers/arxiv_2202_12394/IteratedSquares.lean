@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitri Martila, Stefan Groote, "Evaluation
-   of the Gauss integral", arXiv:2202.12394 (v1), https://arxiv.org/abs/2202.12394, DOI:
+   of the Gauss integral", arXiv:2202.12394 (v2), https://arxiv.org/abs/2202.12394, DOI:
    https://doi.org/10.3390/stats5020032. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Order.Interval.Finset.Nat
 
 Formalizes the general $N$-square iterated geometric construction (`gauss.tex` Sections 5–6,
 Eq. (25) / `\label{qnQ}` and Eq. (31)) of Dmitri Martila and Stefan Groote, *Evaluation of the
-Gauss integral* (`arXiv:2202.12394v1`, *Stats* 2022, 5(2), 538–545), under standard Lean axioms:
+Gauss integral* (`arXiv:2202.12394v2`, *Stats* 2022, 5(2), 538–545), under standard Lean axioms:
 
 - For ALL $N \ge 1$ and $1 \le n \le N$, exact disk inclusions
   `integrationDisk_subset_iteratedSquareRegion` and `iteratedSquareRegion_subset_integrationDisk`,

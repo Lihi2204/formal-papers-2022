@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziqi Zhou, Onur Günlü, Rafael G. L.
    D'Oliveira, Muriel Médard, Parastoo Sadeghi, Rafael F. Schaefer, "Rainbow Differential
-   Privacy", arXiv:2202.03974 (v1), https://arxiv.org/abs/2202.03974. Original paper copyright
+   Privacy", arXiv:2202.03974 (v2), https://arxiv.org/abs/2202.03974. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Order.PiLex
 # Rainbow Differential Privacy: Core Definitions and Pullback Theorem
 
 This module formalizes the setting and foundational definitions of *Rainbow Differential Privacy*
-(`arXiv:2202.03974v1`): rainbows (total preference orderings of a finite output space), pure
+(`arXiv:2202.03974v2`): rainbows (total preference orderings of a finite output space), pure
 $\varepsilon$-differential privacy over a dataset adjacency graph, lexicographical domination and
 order-reasonable utility functions, weak graph morphisms, rainbow graphs, interior and boundary of
 constant-rainbow regions, boundary homogeneity, and pullback preservation of $\varepsilon$-DP.
@@ -48,7 +48,7 @@ constant-rainbow regions, boundary homogeneity, and pullback preservation of $\v
 
 ## Source correspondence
 
-From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v1`):
+From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v2`):
 
 - Section 2 (`Setting`):
   - Unlabelled Definition (`Rainbow`): `Rainbow`, `rainbowEquivPerm`, `Color3`, `rainbowBRG`.

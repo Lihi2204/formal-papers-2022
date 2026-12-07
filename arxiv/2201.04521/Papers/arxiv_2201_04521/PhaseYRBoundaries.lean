@@ -77,22 +77,25 @@ def cBeta (S : TrafficSignal) (tY v t : ℝ) : ℝ :=
       (odeTraj t (stateVec (dBeta S tY v t) v) (yellowAccelControl S tY t v) (tR S tY))
       (tR S tY)
 
-lemma sG_def (S : TrafficSignal) (tY t : ℝ) : sG S tY t = tG S tY - t := by rw [sG]
-lemma sAlpha_def (S : TrafficSignal) (v : ℝ) : sAlpha S v = v / S.alpha := by rw [sAlpha]
+lemma sG_def (S : TrafficSignal) (tY t : ℝ) : sG S tY t = tG S tY - t := by
+  have _ := S; rw [sG]
+lemma sAlpha_def (S : TrafficSignal) (v : ℝ) : sAlpha S v = v / S.alpha := by
+  have _ := S; rw [sAlpha]
 lemma sHatAlpha_def (S : TrafficSignal) (tY v t : ℝ) :
-    sHatAlpha S tY v t = min (sAlpha S v) (sG S tY t) := by rw [sHatAlpha]
+    sHatAlpha S tY v t = min (sAlpha S v) (sG S tY t) := by
+  have _ := S; rw [sHatAlpha]
 lemma cAlpha_def (S : TrafficSignal) (tY v t : ℝ) :
     cAlpha S tY v t =
       sHatAlpha S tY v t * S.c2 * S.alpha ^ 2 + S.c3 * sG S tY t +
         phaseGValue S (odeTraj t (stateVec (dAlpha S v) v) (brakingControl S t v) (tG S tY)) := by
-  rw [cAlpha]
+  have _ := S; rw [cAlpha]
 lemma cBeta_def (S : TrafficSignal) (tY v t : ℝ) :
     cBeta S tY v t =
       (S.c1 * S.beta + S.c2 * S.beta ^ 2) * sHatBeta S tY v t + S.c3 * sR S tY t +
         phaseYRValue S tY
           (odeTraj t (stateVec (dBeta S tY v t) v) (yellowAccelControl S tY t v) (tR S tY))
           (tR S tY) := by
-  rw [cBeta]
+  have _ := S; rw [cBeta]
 
 @[simp, grind =] lemma sG_apply (S : TrafficSignal) (tY t : ℝ) :
     sG S tY t = tG S tY - t := by rw [sG]

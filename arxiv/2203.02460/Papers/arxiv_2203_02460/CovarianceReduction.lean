@@ -31,7 +31,7 @@ thetaCollapse`) and derives uniform $L^4(P)$ and $L^2(P)$ bounds on `thetaCollap
 `CovarianceKernel`.
 
 ## Source correspondence & errata
-* `main.tex` (`arXiv:2203.02460v1`), Section 4.3 (`L643–678`):
+* `main.tex` (`arXiv:2203.02460v2`), Section 4.3 (`L643–678`):
   `\eqref{est1}`–`\eqref{est3}` (`tendsto_sup_est2`, `tendsto_sup_est3`,
   `tendsto_sup_thetaProcessGrid_sub_thetaHat`).
 * Erratum (`main.tex:650–651`, `661–662`): `+ ∫_{η_n(s)}^s ... + ∫_0^{η_n(s)} ...` should

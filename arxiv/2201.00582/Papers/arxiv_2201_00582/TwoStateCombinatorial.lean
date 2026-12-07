@@ -39,7 +39,7 @@ from the general multigraph theory, and equivalence with `twoStateSpectralMGF`.
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`), Section 4.2: `eq:2StateCycles`,
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`), Section 4.2: `eq:2StateCycles`,
   `eq:2StatePaths`, and line 501.
 -/
 

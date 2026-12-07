@@ -1,26 +1,28 @@
 # Formalization of *On the structure of finite groups determined by the arithmetic and geometric means of element orders*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the structure of finite groups determined by the arithmetic and geometric means of element orders*
 - **Author(s)**: Valentina Grazian, Carmine Monetta, Marialaura Noce
-- **Copyright**: Copyright © 2024 Valentina Grazian, Carmine Monetta, Marialaura Noce (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.13770 (`arXiv:2212.13770`); DOI: https://doi.org/10.1080/00927872.2024.2305283; Communications in Algebra (Rank #239)
+- **Copyright**: Copyright © 2022–2024 Valentina Grazian, Carmine Monetta, Marialaura Noce (arXiv preprint submitted 2022, v2 2023; published in *Communications in Algebra* 2024; retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2212.13770v2 (`arXiv:2212.13770v2`, submitted 2022-12-28, revised 2023-03-06); published in *Communications in Algebra* **52** (2024), no. 7, 2715–2723 (DOI: https://doi.org/10.1080/00927872.2024.2305283)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, notations, preliminary lemmas, structural theorems, corollaries, and sharpness remarks/examples in `main.tex` (`arXiv:2212.13770`), including Section 2 properties, Section 3 auxiliary lemmas, cited index criteria `Theorem 1.1` (a)–(e) (with (e) in `SolvabilityRemark.lean`), **Theorem A** (`p = 2`), **Theorem B** (`main`), **Theorem C** (`p = 3, <= 5, <= 13`), **Corollary 1.2**, **Corollary 1.3**, the Baniasad Azad–Khosravi $\psi''(D_{2p})$ theorem, all Section 1 sharpness examples and infinite witness families, and `nonvacuity_solvability_remark`.
+This formalization covers all definitions, notations, preliminary lemmas, structural theorems, corollaries, and sharpness remarks/examples in `main.tex` (`arXiv:2212.13770v2`), including Section 2 properties (Lemmas 2.1–2.6, Notation 2.7, Lemma 2.8), Section 3 auxiliary lemmas (Lemmas 3.1–3.3), cited index criteria **Theorem 1.1** (a)–(e) (with (e) in `SolvabilityRemark.lean`), **Theorem A** ($p = 2$), **Theorem B** (odd prime $p$), **Theorem C** ($p = 3$, $p \le 5$, $p \le 13$), **Corollary 1.2**, **Corollary 1.3**, the Baniasad Azad–Khosravi $\psi''(D_{2p})$ theorem, all Section 1 sharpness examples and infinite witness families, and `nonvacuity_solvability_remark`.
 
-- **Non-formalized background/computational remarks**: GAP numerical approximations displayed in Tables 1–2 (`0.437`, `0.420`, ..., `0.055`, `0.337`) are background software computations; exact algebraic values (such as $\psi''(C_2 \times C_2) = 7/16$ and $l(D_{2p}) = 2^{-1/2} p^{-(p+1)/(2p)}$) and strict benchmark inequalities are formalized directly. The brief literature remark in Section 1 citing Baniasad Azad–Khosravi–Jafari (`\cite[Theorem 1.2]{BAKJ}`, boundary equality $\psi''(G) = \psi''(D_{2p})$ for $p > 5$) is not used in any proof of this paper.
+- **Non-formalized background/computational remarks**: GAP numerical approximations displayed in Tables 1–2 (`0.437`, `0.420`, ..., `0.055`, `0.337`) are background software computations; exact algebraic values (such as $\psi''(C_2 \times C_2) = 7/16$ and $l(D_{2p}) = 2^{-1/2} p^{-(p+1)/(2p)}$) and strict benchmark inequalities are formalized directly. The brief literature remark in Section 1 citing Baniasad Azad–Khosravi–Jafarpour (2022, Theorem 1.2; boundary equality $\psi''(G) = \psi''(D_{2p})$ for $p > 5$) is not used in any proof of this paper.
 
 ## Module Map
 
 ### Paper Modules (`Papers/arxiv_2212_13770/`)
 
-- [`Properties.lean`](Papers/arxiv_2212_13770/Properties.lean) — Section 2 properties (`lemma_2_1_bounds` through `lemma_2_7_semidirect_prime_complement`, `theta_eq`, `theta_strictAnti`) and Section 3 auxiliary lemmas (`lemma_3_1_*`, `lemma_3_2_*`, `lemma_3_3_*`).
+- [`Properties.lean`](Papers/arxiv_2212_13770/Properties.lean) — Section 2 properties (Lemmas 2.1–2.6: `lemma_2_1_bounds` through `lemma_2_6_cyclic_sylow_prod`; Notation 2.7: `theta_eq`, `theta_strictAnti`; Lemma 2.8: `lemma_2_8_semidirect_formula`, `lemma_2_8_semidirect_prime_complement`) and Section 3 auxiliary lemmas (`lemma_3_1_*`, `lemma_3_2_*`, `lemma_3_3_*`).
 - [`PNilpotency.lean`](Papers/arxiv_2212_13770/PNilpotency.lean) — Cited index criteria `theorem_1_1_{a,b,c,d}_{sum,prod}`, `theoremA_two_nilpotent`, `dihedral_prodRatio_strictAnti`, `theoremB_main`, and `theoremB_pNilpotent`.
 - [`MainResults.lean`](Papers/arxiv_2212_13770/MainResults.lean) — `akpnil_sumRatio_gt_dihedral`, `theoremC_{cyclicity,nilpotency,supersolvability}_{sum,prod}`, `corollary_1_2_two_primes_nilpotent`, `corollary_1_3_odd_order_cyclic`, `corollary_1_3_odd_order_cyclic_iff`, and `nonvacuity_main_results`.
 - [`Sharpness.lean`](Papers/arxiv_2212_13770/Sharpness.lean) — Section 1 sharpness witnesses (`not_isPNilpotent_two_alternatingGroup_fin_four`, `not_isPNilpotent_dihedral_prime`, `elementOrderProdRatio_eq_and_isEmpty_mulEquiv_s3_c3_d18`, $C_p \times A_4$, $C_p \times A_5$, $C_p \times Q_8$, $C_p \times S_3$, strict benchmark separations, and $C_{315}$).
@@ -42,4 +44,4 @@ This formalization covers all definitions, notations, preliminary lemmas, struct
 
 ## Formalization Notes
 
-None. All definitions, lemmas, Theorem 1.1(a)–(e), Theorems A–C, Corollaries 1.2–1.3, and Section 1 sharpness examples are formalized faithfully with respect to `main.tex` (`arXiv:2212.13770`).
+None. All definitions, lemmas, Theorem 1.1(a)–(e), Theorems A–C, Corollaries 1.2–1.3, and Section 1 sharpness examples are formalized faithfully with respect to `main.tex` (`arXiv:2212.13770v2`).

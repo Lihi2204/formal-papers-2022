@@ -1,5 +1,7 @@
 # Neural network-based, structure-preserving entropy closures for the Boltzmann moment system
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2201.10364` (`main.tex`, submitted 2022-01-25) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external megatheorem axioms, and zero open-conjecture axioms.
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *Neural network-based, structure-preserving entropy closures for the Boltzmann moment system*
 - **Author(s)**: Steffen Schotthöfer, Tianbai Xiao, Martin Frank, Cory D. Hauck
 - **Copyright**: Copyright © 2022 Steffen Schotthöfer, Tianbai Xiao, Martin Frank, Cory D. Hauck (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.10364 (`arXiv:2201.10364`); arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2201.10364 (`arXiv:2201.10364v1`); arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

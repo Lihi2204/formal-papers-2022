@@ -1,7 +1,9 @@
-# Formalization of *Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`)
+# Formalization of *Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v6`)
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Anton Malandii and Stan Uryasev,
-*Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`), under standard
+*Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v6`), under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and
 zero custom axioms. All paper-specific declarations are isolated inside
 `namespace Papers.arxiv_2212_09178`.
@@ -18,7 +20,9 @@ Ten compiled-source discrepancies are formally refuted and repaired in [Formaliz
    P(|Z*| ≤ ε))` fails at atoms and when `2 ε ≥ essSup Y - essInf Y`
    (`errata3_epsSVR_not_nuSVR_at_lower_endpoint`).
 4. **Property 4.1 & Lemma 4.7** (`main.tex:968-1013`): require homoskedastic residual independence
-   `X ⊥ Z*` and translation equivariance of `S` (`errata_4_heteroskedastic_counterexample`).
+   `X ⊥ Z*` and translation equivariance of `S` (`errata_4_heteroskedastic_counterexample`), and
+   empirical `l → ∞` expectation convergence requires i.i.d. sampling and uniform integrability
+   (`svr_estimation_empirical_iid_tendsto_integral`).
 5. **Section 4.4 Eqs. `(4.22)–(4.26)`** (`main.tex:1030-1057`): missing `(1 - α)` and
    `1 / (2 (1 - α))` rescaling in `(4.22)–(4.23)` and missing integrality `l (1 - α) ∈ ℕ` for
    `Q_α` / `Q_k` (`errata_5_stable_regression_counterexample`).
@@ -34,10 +38,10 @@ Ten compiled-source discrepancies are formally refuted and repaired in [Formaliz
     `λ = 1 / (C l)` rather than `λ = 1 / (2 C l)` (`errata_sec5_primal_dual_lambda_counterexample`).
 
 Formalization target: Anton Malandii and Stan Uryasev, *Support Vector Regression: Risk
-Quadrangle Framework*, [`arXiv:2212.09178v1`](https://arxiv.org/abs/2212.09178).
+Quadrangle Framework*, [`arXiv:2212.09178v6`](https://arxiv.org/abs/2212.09178).
 
 All items below concern compiled statements in `main.tex`
-(`arXiv:2212.09178v1`) whose exact printed quantifiers, formulas, or hypotheses admit
+(`arXiv:2212.09178v6`) whose exact printed quantifiers, formulas, or hypotheses admit
 counterexamples under the paper's stated assumptions. Each discrepancy is paired with a compiling
 Lean 4 counterexample on canonical carriers satisfying all standing assumptions and with a sharp
 amended formulation proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -47,8 +51,8 @@ amended formulation proved under standard Lean axioms (`propext`, `Classical.cho
 
 ### Note 1: Strict Aversity Hypothesis `(V4)` and Risk Quadrangle Theorem
 
-* **Source location**: `main.tex:1344` (`\label{appendix1}`,
-  Definition A.1 `(V4)`) and Theorem A.1 parts (b) and (e) (`main.tex:1361-1416`, `\label{3.16}`–`\label{3.17}`).
+* **Source location**: `main.tex:1344` (Appendix A.1,
+  Definition A.1 `(V4)`) and Theorem A.1 parts (b) and (e) (`main.tex:1361-1416`).
 * **Printed statement vs. discrepancy**: Definition A.1 `(V4)` states strict aversity of a
   regular regret measure `V` as `E[X] < V(X)` for every non-constant `X` (`X ≠ const`),
   whereas the Rockafellar–Uryasev (2013) definition of regular regret measure requires `E[X] < V(X)`
@@ -98,7 +102,7 @@ amended formulation proved under standard Lean axioms (`propext`, `Classical.cho
 ### Note 3: Universal Endpoint Quantifier in `ε`-SVR to `ν`-SVR Equivalence
 
 * **Source location**: `main.tex:761-766`
-  (Proposition 4.1(ii), and Appendix A.3 `\label{proof of prop 4.2}`).
+  (Proposition 4.1(ii), and Appendix A.3).
 * **Printed statement vs. discrepancy**: Proposition 4.1(ii) asserts that if `(w*, b*)` minimizes
   `ε`-SVR, then `(w*, b*)` minimizes `ν`-SVR for *every* `α` in the half-open interval
   `[P(|Z*| < ε), P(|Z*| ≤ ε))` (without excluding `P(|Z*| < ε) = P(|Z*| ≤ ε)` or
@@ -121,19 +125,26 @@ amended formulation proved under standard Lean axioms (`propext`, `Classical.cho
 
 ---
 
-### Note 4: Missing Homoskedasticity & Translation-Equivariance Hypotheses in SVR Estimation
+### Note 4: Missing Homoskedasticity, Translation-Equivariance, i.i.d., and Uniform-Integrability Hypotheses in SVR Estimation
 
 * **Source location**: `main.tex:968-987`
-  (Property 4.1, Eq. `(4.15)` `\label{svr estimation eq}` and Eqs. `(4.16)–(4.17)`) and
+  (Property 4.1, Eqs. `(4.15)–(4.17)`) and
   `main.tex:1003-1013` (Lemma 4.7, Eqs. `(4.19)–(4.20)`).
-* **Printed statement vs. discrepancy**: Property 4.1 claims for general `(X, Y)` that the
-  unregularized linear `ν`-SVR minimizer `(w*, b*)` satisfies
-  `⟪w*, X⟫ + b* ∈ S_α(Y | X)` (and `S_α*(Y | X)`) asymptotically (Eqs. `(4.16)–(4.17)`), and
-  Lemma 4.7 claims for an arbitrary statistic `S` that if `0 ∈ S(Z*)` (Eq. `(4.20)`) then
-  `S(Y | X) ∩ S_α(Y | X) ≠ ∅` a.e. (Eq. `(4.19)`). Without homoskedastic independence between
-  covariates `X` and the optimal residual `Z* = Y - ⟪w*, X⟫ - b*` (and translation equivariance
-  of `S` in Lemma 4.7), an unregularized linear fit can minimize expected unconditional residual
-  error while strictly missing conditional quantile statistics on sets of positive probability.
+* **Printed statement vs. discrepancy**:
+  1. Property 4.1 introduces an empirical dataset `X^l` (`main.tex:969`) and asserts
+     `lim_{l → ∞} E[(w*_l, b*_l)] = (w*, b*)` as `λ → 0` (Eqs. `(4.15)–(4.16)`) without stating
+     the data-generating law (pairwise i.i.d. sampling `(X_i, Y_i)`) or the uniform-integrability
+     condition on `(w*_l, b*_l)` needed to pass from almost-sure convergence of empirical
+     minimizers to convergence of expectations (by contrast, for fixed-population `stochNuSVRObj`
+     with random `λ_k(ω) → 0`, minimizers are automatically uniformly bounded).
+  2. Property 4.1 further claims for general `(X, Y)` that the unregularized linear `ν`-SVR
+     minimizer `(w*, b*)` satisfies `⟪w*, X⟫ + b* ∈ S_α(Y | X)` (and `S_α*(Y | X)`) asymptotically
+     (Eqs. `(4.16)–(4.17)`), and Lemma 4.7 claims for an arbitrary statistic `S` that if
+     `0 ∈ S(Z*)` (Eq. `(4.20)`) then `S(Y | X) ∩ S_α(Y | X) ≠ ∅` a.e. (Eq. `(4.19)`). Without
+     homoskedastic independence between covariates `X` and the optimal residual
+     `Z* = Y - ⟪w*, X⟫ - b*` (and translation equivariance of `S` in Lemma 4.7), an unregularized
+     linear fit can minimize expected unconditional residual error while strictly missing
+     conditional quantile statistics on sets of positive probability.
 * **Compiled counterexample**: `Papers.arxiv_2212_09178.errata_4_heteroskedastic_counterexample`
   (`Papers/arxiv_2212_09178/EstimationErrata.lean`) provides two explicit finite heteroskedastic
   counterexamples with unique global unregularized minimizer `(0, 0)`:
@@ -145,11 +156,19 @@ amended formulation proved under standard Lean axioms (`propext`, `Classical.cho
   2. On uniform `Fin 6` with two fibers of size `3` at `α = 0`, `lam = 0`: `(0, 0)` uniquely
      minimizes `ν`-SVR and `Z* = Y` has mean `0`, yet the conditional mean and conditional
      `0`-CVaR-norm statistic are disjoint on each fiber (`S_mean ∩ cvarNormStatistic = ∅`).
-* **Formalization**: Prove vanishing-regularization convergence (`svr_estimation_vanishing_reg_tendsto`
-  and `svr_estimation_vanishing_reg_tendsto_integral`), homoskedastic CVaR-norm optimality
-  (`homoskedastic_cvarNorm_optimal`, `homoskedastic_affine_stochNuSVRObj_optimal`), and both
-  Property 4.1 (`svr_estimation_asymptotic_unbiased`) and Lemma 4.7 (`lemma_4_13_statistic_estimation`)
-  under explicit residual independence `IndepFun X Z* P` and translation equivariance of `S`.
+* **Formalization**:
+  * Fixed-population vanishing-regularization convergence (`svr_estimation_vanishing_reg_tendsto`,
+    and `svr_estimation_vanishing_reg_tendsto_integral` for random `λ_k(ω) → 0` on fixed `P`);
+  * Empirical i.i.d. vanishing-regularization consistency over `empiricalSampleMeasure` as
+    `l → ∞` (`svr_estimation_empirical_iid_tendsto_ae` for almost-sure convergence via the Strong
+    Law of Large Numbers, and `svr_estimation_empirical_iid_tendsto_integral` for
+    `lim_{l → ∞} E[(w*_l, b*_l)] = (w*, b*)` under explicit pairwise i.i.d. sampling and
+    `UniformIntegrable p 1 P`);
+  * Homoskedastic CVaR-norm optimality (`homoskedastic_cvarNorm_optimal`,
+    `homoskedastic_affine_stochNuSVRObj_optimal`), homoskedastic Property 4.1
+    (`svr_estimation_asymptotic_unbiased`), combined empirical i.i.d. + homoskedastic Property 4.1
+    (`svr_estimation_empirical_iid_property_4_1`), and Lemma 4.7 (`lemma_4_13_statistic_estimation`)
+    under explicit residual independence `IndepFun X Z* P` and translation equivariance of `S`.
 
 ---
 
@@ -291,7 +310,7 @@ amended formulation proved under standard Lean axioms (`propext`, `Classical.cho
 * **Author(s)**: Anton Malandii, Stan Uryasev
 * **Retained Copyright Notice**: Copyright © 2022 Anton Malandii, Stan Uryasev
 * **Source**: [`https://arxiv.org/abs/2212.09178`](https://arxiv.org/abs/2212.09178)
-  (`arXiv:2212.09178v1`, `stat.ML` / `cs.LG` / `math.ST` / `stat.TH`, December 2022)
+  (`arXiv:2212.09178v6`, `stat.ML` / `cs.LG` / `math.ST` / `stat.TH`, December 2022)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`,
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/),
   legal code at
@@ -308,7 +327,7 @@ amended formulation proved under standard Lean axioms (`propext`, `Classical.cho
 
 All mathematical definitions, propositions, theorems, corollaries, dual representations, kernel
 reformulations, distributionally robust characterizations, and analytical `Laplace(0, 1)` case
-studies compiled in `main.tex` (`arXiv:2212.09178v1`, lines
+studies compiled in `main.tex` (`arXiv:2212.09178v6`, lines
 1–1682 up to `\end{document}`) are formalized and verified under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) only. Ten compiled-source discrepancies discovered
 during formalization are documented with compiling Lean counterexamples and proved adjusted formulations in
@@ -321,9 +340,6 @@ the formal theorem statements; Section 5's primal-dual rescaling (`(5.2)`) and e
 are formally proved.
 
 ## Module Map
-
-### Root Export
-* [Papers/arxiv_2212_09178.lean](Papers/arxiv_2212_09178/) — exports all twelve paper modules.
 
 ### Paper Modules (`Papers/arxiv_2212_09178/`)
 * [Defs.lean](Papers/arxiv_2212_09178/Defs.lean) — extended-real quantile intervals, extended-real CVaR, scaled/non-scaled
@@ -343,9 +359,9 @@ are formally proved.
 * [Decomposition.lean](Papers/arxiv_2212_09178/Decomposition.lean) — error-shaping regression decomposition (Thm. 4.3) and linear regression corollary (Cor. 4.4), choice-of-`ε` degeneracy
   vs. strict-positivity characterizations (Remark 5), `ν`-SVR and `ε`-SVR decompositions (Cor. 4.5), and a non-trivial `Fin 3` witness (`w* ≠ 0`).
 * [EstimationAndDRO.lean](Papers/arxiv_2212_09178/EstimationAndDRO.lean) — Regression Theorem (Thm. 4.6), Least Squares and Quantile Regression examples (Exs. 4.1–4.2),
-  Vapnik conditional-statistic optimality (Sec. 4.3, Eq. `(4.14)`), vanishing-regularization
-  consistency, homoskedastic asymptotic unbiasedness (Property 4.1, Eqs. `(4.15)–(4.17)`), and
-  general statistic estimation (Lemma 4.7, Eqs. `(4.19)–(4.20)`).
+  Vapnik conditional-statistic optimality (Sec. 4.3, Eq. `(4.14)`), fixed-population and empirical
+  i.i.d. vanishing-regularization consistency, homoskedastic asymptotic unbiasedness (Property 4.1,
+  Eqs. `(4.15)–(4.17)`), and general statistic estimation (Lemma 4.7, Eqs. `(4.19)–(4.20)`).
 * [EstimationErrata.lean](Papers/arxiv_2212_09178/EstimationErrata.lean) — Note 4 heteroskedastic `Fin 16` and `Fin 6`
   counterexamples for Property 4.1 and Lemma 4.7.
 * [DualNormAndConjugate.lean](Papers/arxiv_2212_09178/DualNormAndConjugate.lean) — dual CVaR norm

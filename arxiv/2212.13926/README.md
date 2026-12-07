@@ -1,5 +1,7 @@
 # Formalization of *A note on Andrews-MacMahon theorem* (`arXiv:2212.13926`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Records mathematical statement and formula discrepancies observed while formalizing
@@ -10,7 +12,7 @@ Darlison Nyirenda, *A note on Andrews-MacMahon theorem* (`arXiv:2212.13926`,
 
 - **Title**: *A note on Andrews-MacMahon theorem*
 - **Author**: Darlison Nyirenda
-- **Source**: https://arxiv.org/abs/2212.13926 (`arXiv:2212.13926`, submitted 2022-12-28)
+- **Source**: https://arxiv.org/abs/2212.13926 (`arXiv:2212.13926v1`, submitted 2022-12-28)
 - **Copyright**: Copyright © 2022 Darlison Nyirenda (retained under CC BY 4.0).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   https://creativecommons.org/licenses/by/4.0/

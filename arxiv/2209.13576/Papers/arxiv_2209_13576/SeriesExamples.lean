@@ -296,12 +296,16 @@ theorem continuous_isLevitanSemiPeriodic_weighted [NeZero n]
     (supContinuousPseudometric univ K).zero_mem, pseudonorm_zero]
   exact hε
 
-/-- Weighted infinite series `t ↦ ∑' m, P_term m t` with continuous sum is Levitan
-semi-`I`-periodic for every compact weight family `c` (`main.tex:282–285`). -/
+/-- Weighted infinite series `t ↦ ∑' m, P_term m t` of trigonometric polynomials with continuous
+pointwise-summable sum is Levitan semi-`I`-periodic for every positive compact weight family `c`
+(`Example 2.3`, `main.tex:282–285`). -/
 theorem tsum_trigPoly_isLevitanSemiPeriodic_weighted [NeZero n]
     {P_term : ℕ → EuclideanSpace ℝ (Fin n) → ℂ}
+    (_hP : ∀ m, IsTrigPoly univ (fun t (_ : PUnit) ↦ P_term m t))
+    (_hsum : ∀ t, Summable (fun m ↦ P_term m t))
     (hF : Continuous (fun t ↦ ∑' m, P_term m t))
-    (c : ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsCompactInter univ K → ℝ≥0) :
+    (c : ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsCompactInter univ K → ℝ≥0)
+    (_hc : ∀ K (hK : IsCompactInter univ K), 0 < c K hK) :
     IsLevitanSemiRhoPeriodic (univ : Set (EuclideanSpace ℝ (Fin n))) id (idRel ℂ)
       (fun K hK _ ↦ c K hK) ({univ} : Set (Set PUnit))
       (fun K _ ↦ supContinuousPseudometric univ K) (fun t _ ↦ ∑' m, P_term m t) :=

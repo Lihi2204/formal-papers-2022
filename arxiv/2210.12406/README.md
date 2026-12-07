@@ -1,5 +1,7 @@
 # Deep-Circuit QAOA (`arXiv:2210.12406v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of *Deep-Circuit QAOA* by Gereon Koßmann, Lennart Binkowski, Lauritz van Luijk, Timo Ziegler, and René Schwonnek (`arXiv:2210.12406v3`, published in *Quantum* **9**, 1882 (2025)). Every definition, lemma, proposition, theorem, corollary, analytical example, and cited controllability/generation prerequisite in the compiled paper is proved from scratch under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or unproven hypotheses.
 
 ## Formalization Notes

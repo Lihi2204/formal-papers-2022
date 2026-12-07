@@ -15,11 +15,11 @@ public import Mathlib.Probability.Moments.Covariance
 public import Papers.arxiv_2203_10405.Defs
 
 /-!
-# Appendix: Fourth Cumulants and Independent Bivariate Arrangements (`arXiv:2203.10405v1`)
+# Appendix: Fourth Cumulants and Independent Bivariate Arrangements (`arXiv:2203.10405v2`)
 
 This module formalizes the Appendix (`testing.tex:510-543`) and the lag-product fourth-cumulant
 and covariance calculations used in the proof of Theorem 1 (`testing.tex:165-171`) of
-Andrey Sarantsev, *"IID Time Series Testing"* (`arXiv:2203.10405v1`):
+Andrey Sarantsev, *"IID Time Series Testing"* (`arXiv:2203.10405v2`):
 
 1. **Centered Random Variable Properties**:
    * `integral_centeredRV`, `memLp_centeredRV`, `integral_centeredRV_mul_eq_cov`, and

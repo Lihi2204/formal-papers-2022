@@ -1,5 +1,7 @@
 # Estimates for Truncated Area Functionals on the Bloch Space (`arXiv:2208.10626`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Iason Efraimidis, Alejandro Mas, and Dragan Vukotić, *Estimates for
 truncated area functionals on the Bloch space* (`arXiv:2208.10626`, manuscript dated 8 December
 2022 (`arXiv:2208.10626v2`); published in *Proceedings of the American Mathematical Society*,

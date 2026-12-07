@@ -61,19 +61,16 @@ Bayes' Rule Affirms Consistency in Measurement Inferences in Quantum Mechanics*
 
 ## Source correspondence
 
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 2, Definition 1 (,
-  , , Eqs. (6)–(7), lines 165–174):
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 2, Definition 1 (Eqs. (6)–(7), lines 165–174):
   `PredictsDeterministically`, `InfersDeterministically`, `InfersViaBayes`,
   `infersViaBayes_isoChannel_iff`, `HasDeterministicQuantumCausalRelation`.
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 2, Eqs. (8)–(9) (,
-  , lines 175–181): `predictsDeterministically_pureProj_of_mulVec_eq`,
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 2, Eqs. (8)–(9) (lines 175–181):
+  `predictsDeterministically_pureProj_of_mulVec_eq`,
   `infersDeterministically_pureProj_of_mulVec_eq`, `predictsDeterministically_pureProj_iff`,
   `infersDeterministically_pureProj_iff`, `hasDeterministicQCR_basis_coeff_iff`.
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 2, Definition 2 (,
-  , , Eqs. (10)–(11), lines 184–194): `PredictsCrossSystem`,
-  `InfersCrossSystem`, `InfersCrossSystemViaBayes`.
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 2, Eqs. (12)–(14) (,
-  , , lines 196–206): `idealMeasU`,
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 2, Definition 2 (Eqs. (10)–(11), lines 184–194):
+  `PredictsCrossSystem`, `InfersCrossSystem`, `InfersCrossSystemViaBayes`.
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 2, Eqs. (12)–(14) (lines 196–206): `idealMeasU`,
   `idealMeasU_mulVec_vecTensor_zero_eq_sum`, `idealMeasU_normalized_collapse`,
   `predictsCrossSystem_of_mulVec_eq`, `infersCrossSystem_of_mulVec_eq`,
   `idealMeasU_not_exists_vecTensor_of_ne`, `idealMeasU_causal_correspondence_iff_basis`,

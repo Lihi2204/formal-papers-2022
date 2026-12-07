@@ -50,13 +50,13 @@ Lean axioms.
 Formalizes Section 3.1, Section 3.2, and Section 3.2.1 (plus the one-sided Galerkin symmetry
 properties used in Section 4) of Q. Aumann and S. W. R. Werner, *Structured model order reduction
 for vibro-acoustic problems using interpolation and balancing methods* (`arXiv:2201.06518v1`):
-* , , , :
+* Section 3.1 and Equations (9)–(11) (`sections/mor.tex`, lines 11–75):
   `projBilin`, `projInput`, `projOutput`, `vibroRedTransfer`, `vibroDynStiff_projBilin`,
   `vibroRedTransfer_eq_structuredRedTransfer`, `projBilin_freqAffine`, `projInput_freqAffine`,
   `vibroRedTransfer_const_eq_sotfTransfer`, `vibroRedTransfer_caseA_eq`,
   `vibroRedTransfer_caseB_eq`, `vibroRedTransfer_caseC_eq`, `isHermitian_projBilin_self`,
   `isSymm_real_conjTranspose_mul_mul`, `isSymm_projBilin_map_ofReal_self`.
-* , , , :
+* Section 3.2–3.2.1 and Equations (12)–(13) (`sections/mor.tex`, lines 79–170):
   `SatisfiesHermiteInterp`, `satisfiesHermiteInterp_iff`, `sotfDynStiff_eq_shifted`,
   `sotfTransfer_eq_shifted`, `sotfTransfer_secondOrderKrylov_moment_match_shifted`,
   `sotfTransfer_secondOrderKrylov_two_sided_shifted`,
@@ -577,7 +577,7 @@ theorem sotfTransfer_secondOrderKrylov_witness_fin_two :
         LinearMap.range V.mulVecLin ∧
       SatisfiesHermiteInterp (sotfTransfer M C K F G)
         (vibroRedTransfer (fun _ ↦ M) (fun _ ↦ C) (fun _ ↦ K) (fun _ ↦ F) G V V)
-        (fun _ : Unit ↦ 0) (fun _ ↦ 1) ∧
+        (fun _ : Fin 1 ↦ 0) (fun _ ↦ 1) ∧
       sotfTransfer M C K F G 0 0 0 = 5 / 4 ∧
       iteratedDeriv 1 (sotfTransfer M C K F G) 0 0 0 = -9 / 8 ∧
       iteratedDeriv 2 (sotfTransfer M C K F G) 0 ≠
@@ -598,7 +598,7 @@ theorem sotfTransfer_secondOrderKrylov_witness_fin_two :
     (isRegularVibroSystem_iff _ _ _).mpr ⟨0, by simpa only [vibroDynStiff_zero] using hK_unit⟩
   have hinterp : SatisfiesHermiteInterp (sotfTransfer M C K F G)
       (vibroRedTransfer (fun _ ↦ M) (fun _ ↦ C) (fun _ ↦ K) (fun _ ↦ F) G V V)
-      (fun _ : Unit ↦ 0) (fun _ ↦ 1) := by
+      (fun _ : Fin 1 ↦ 0) (fun _ ↦ 1) := by
     rw [satisfiesHermiteInterp_iff]
     intro _ d hd
     exact sotfTransfer_secondOrderKrylov_two_sided_zero le_rfl le_rfl hK_unit hred_unit hR hL

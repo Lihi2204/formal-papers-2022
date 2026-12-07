@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gustaaf B. Jacobs, Hareshram Natarajan,
 Pavel Popov, and David A. Kopriva, "Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
-Method", arXiv:2212.11407 (v1), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
+Method", arXiv:2212.11407 (v2), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ $P = 2$ zero-neighbor amplification matrix over continuous $|\Delta t / \Delta x
 printed Figure 5 real-spectrum intervals, IVT branch-merging thresholds, and $\mathrm{cfl} \to 0^+$
 lower-branch limits across $\omega \in [0, 3]$, plus $\omega = 1$ sweeps for the printed
 complex-conjugate intervals and all repaired zero-neighbor regimes, matching Figure 5
-(`Lambda1.pdf`–`Lambda4.pdf`) of `arXiv:2212.11407v1`.
+(`Lambda1.pdf`–`Lambda4.pdf`) of `arXiv:2212.11407v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ complex-conjugate intervals and all repaired zero-neighbor regimes, matching Fig
 
 ## Source correspondence
 
-- `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v1`, Sec. 3.3.3, lines 718–736, and Figure 5
+- `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v2`, Sec. 3.3.3, lines 718–736, and Figure 5
   `Lambda1.pdf`–`Lambda4.pdf`): continuous $\mathrm{cfl}$ sweeps, uniform vs. Chebyshev branch
   merging, and $\mathrm{cfl} \to 0^+$ eigenvalue limits.
 -/

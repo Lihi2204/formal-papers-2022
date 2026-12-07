@@ -1,16 +1,18 @@
-# Some New Results About $q$-Trinomial Coefficients (`arXiv:2202.09781v1`)
+# Some New Results About $q$-Trinomial Coefficients (`arXiv:2202.09781v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Yifan Chen, Chang Xu, and Xiaoxia Wang, *"Some new results about
-$q$-trinomial coefficients"*, `arXiv:2202.09781v1` (*Proceedings of the American Mathematical
+$q$-trinomial coefficients"*, `arXiv:2202.09781v2` (*Proceedings of the American Mathematical
 Society*, 2023).
 
 ## Formalization Notes
 
 The notes below record two boundary-case discrepancies encountered when formalizing Yifan Chen,
 Chang Xu, and Xiaoxia Wang, *"Some new results about $q$-trinomial coefficients"*,
-`arXiv:2202.09781v1` (`main.tex`; DOI:
+`arXiv:2202.09781v2` (`main.tex`; DOI:
 https://doi.org/10.1090/proc/16375, *Proceedings of the American Mathematical Society*, 2023).
-Each item cites the compiled source location in `arXiv:2202.09781v1`, explains the mathematical
+Each item cites the compiled source location in `arXiv:2202.09781v2`, explains the mathematical
 mechanism at the boundary parameter value, points to a compiling counterexample on canonical
 carriers, and points to the amended statement proved under standard Lean axioms.
 
@@ -18,7 +20,7 @@ carriers, and points to the amended statement proved under standard Lean axioms.
 
 ### 1. Boundary $n = 0$ in Lemma 2.1 (Eq. (2.1))
 
-- **Source location**: `main.tex` (`arXiv:2202.09781v1`),
+- **Source location**: `main.tex` (`arXiv:2202.09781v2`),
   Section 2, Lemma 2.1 (Eq. (2.1), lines 200–211), recalling the finite
   pentagonal identity of J.-C. Liu (*Czechoslovak Math. J.* **142** (2017), 525–531).
 - **Statement comparison**: Lemma 2.1 quantifies over "any non-negative integer $n$":
@@ -61,7 +63,7 @@ carriers, and points to the amended statement proved under standard Lean axioms.
 
 ### 2. Boundary $a = b + 2$ in Theorem 1.6 (Eq. (1.10))
 
-- **Source location**: `main.tex` (`arXiv:2202.09781v1`),
+- **Source location**: `main.tex` (`arXiv:2202.09781v2`),
   Section 1, Theorem 1.6 (Eq. (1.10), lines 182–187) and Section 5 sketch of proof
   (lines 412–429).
 - **Statement comparison**: Theorem 1.6 states that for any integer $a \ge 2$, positive integer $b$
@@ -119,7 +121,7 @@ carriers, and points to the amended statement proved under standard Lean axioms.
 - **Title**: *Some new results about $q$-trinomial coefficients*
 - **Author(s)**: Yifan Chen, Chang Xu, Xiaoxia Wang
 - **Copyright**: Copyright © 2023 Yifan Chen, Chang Xu, Xiaoxia Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.09781 (`arXiv:2202.09781v1`); DOI: https://doi.org/10.1090/proc/16375; *Proceedings of the American Mathematical Society*
+- **Source**: https://arxiv.org/abs/2202.09781 (`arXiv:2202.09781v2`); DOI: https://doi.org/10.1090/proc/16375; *Proceedings of the American Mathematical Society*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -127,7 +129,7 @@ carriers, and points to the amended statement proved under standard Lean axioms.
 ## Mathematical Scope
 
 Every compiled definition, intermediate lemma, theorem, corollary, and compatibility remark of
-`arXiv:2202.09781v1` is proved inside `namespace Papers.arxiv_2202_09781` under standard Lean
+`arXiv:2202.09781v2` is proved inside `namespace Papers.arxiv_2202_09781` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or external
 megatheorems and two boundary-case adjustments documented in `## Formalization Notes`:
 

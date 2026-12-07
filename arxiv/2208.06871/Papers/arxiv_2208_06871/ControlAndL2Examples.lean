@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import Papers.arxiv_2208_06871.AdaptiveStep
 
 Infinite-dimensional function-space and sequence-space monotone-inclusion models (`0 ∈ (S + T)(w)`)
 and concrete parameter-schedule verification formalized under standard Lean axioms from Section 6
-of Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`,
+of Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v1`,
 `IRST.tex`):
 
 1. **Pontryagin optimal control on $L^2([0, 2]; \mathbb{R})$**: state trajectories $(w_1, w_2)$
@@ -77,7 +77,7 @@ of Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`,
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`, Section 6):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`, Section 6):
 - Example 6.2, Eqs. (6.2)-(6.6) (`IRST.tex:814-904`):
   `OCPControlSpace`, `ocpAdmissibleSet`, `isMaximalMonotone_convexNormalCone_ocpAdmissibleSet`,
   `ocpStateW2`, `ocpStateW2_zero`, `ocpStateW2_eq_intervalIntegral_volume`, `continuous_ocpStateW2`,

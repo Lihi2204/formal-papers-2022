@@ -1,5 +1,7 @@
 # Formalization of *Dynamics and Stability under Iterated Sanctions and Counter-sanctions* (`arXiv:2207.07855`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Standalone Lean 4 formalization of Alexander Fradkov's preprint *Dynamics and Stability under Iterated Sanctions and Counter-sanctions* (`arXiv:2207.07855`, `2022-07-16` staged source in `main.tex`).
 
 ## Formalization Notes
@@ -76,7 +78,7 @@ Three typographical slips in `main.tex` are noted for completeness without mathe
 
 - **Title**: *Dynamics and Stability under Iterated Sanctions and Counter-sanctions*
 - **Author(s)**: Alexander Fradkov
-- **Source**: https://arxiv.org/abs/2207.07855 (`arXiv:2207.07855`, `2022-07-16`)
+- **Source**: https://arxiv.org/abs/2207.07855 (`arXiv:2207.07855v1`, `2022-07-16`)
 - **Copyright**: Copyright © 2022 Alexander Fradkov (retained under the source license).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided without warranties (see Section 5 of CC BY 4.0).

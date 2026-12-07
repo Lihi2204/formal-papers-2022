@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.ConditionalProbability
 This module formalizes Section 1, Theorem 1 (`thm:existence-drl`), its state-action
 counterpart, and Section 1.1 finite-expectation return existence of Julian Gerstenberg, Ralph
 Neininger, and Denis Spiegel, *On solutions of the distributional Bellman equation*
-(`arXiv:2202.00081v1`), under standard Lean axioms:
+(`arXiv:2202.00081v3`), under standard Lean axioms:
 
 1. **Canonical Markov reward process**: `diracProb`, `mrpStepKernel`, `mrpStateInit`,
    `mrpStateActionInit`, `mrpLaw`, `mrpSALaw`, `mrpReturnPartialSum`, `mrpReturn`, and
@@ -41,11 +41,11 @@ Neininger, and Denis Spiegel, *On solutions of the distributional Bellman equati
 
 ## Source correspondence
 
-- Section 1 (`arXiv:2202.00081v1`): Markov reward process (`eq:mdp-process`), discounted
+- Section 1 (`arXiv:2202.00081v3`): Markov reward process (`eq:mdp-process`), discounted
   return (`eq:return`), Remark 1 (`mrpReturn_zero_discount`), return distributions
   (`eq:value_dist`), coupling (`eq:state_vs_stateaction`), and Theorem 1
   (`thm:existence-drl`) with its state-action counterpart.
-- Section 1.1 (`arXiv:2202.00081v1`): finite-expectation return existence and ordinary Bellman
+- Section 1.1 (`arXiv:2202.00081v3`): finite-expectation return existence and ordinary Bellman
   equations (`eq:be`).
 -/
 public section
@@ -194,7 +194,7 @@ private lemma measurable_tsum_nat {Ω : Type*} [MeasurableSpace Ω] {f : ℕ →
     Measurable (mrpReturn (S := S) (A := A) γ) :=
   measurable_tsum_nat fun t ↦
     measurable_const.mul ((measurable_snd.comp measurable_snd).comp (measurable_pi_apply (t + 1)))
-/-- Zero-discount specialization (`Remark 1` of `arXiv:2202.00081v1`):
+/-- Zero-discount specialization (`Remark 1` of `arXiv:2202.00081v3`):
 `mrpReturn 0 ω = (ω 1).2.2`. -/
 @[simp] theorem mrpReturn_zero_discount (ω : ℕ → S × A × ℝ) : mrpReturn 0 ω = (ω 1).2.2 := by
   rw [mrpReturn_def, tsum_eq_single 0] <;> simp +contextual
@@ -1126,7 +1126,7 @@ private lemma forall_tendsto_iterate_conj_iff {α β V : Type*} [TopologicalSpac
   · obtain ⟨η', hη'⟩ := h (ν ∘ e.symm); exact ⟨η' ∘ e, tendsto_pi_nhds.2 fun x ↦ by
       simpa [(iterate_conj_equiv e T₁ T₂ hstep _).1] using (tendsto_pi_nhds.mp hη') (e x)⟩
 
-/-- **Theorem 1 (`\label{thm:existence-drl}` of `arXiv:2202.00081v1`)**:
+/-- **Theorem 1 (`\label{thm:existence-drl}` of `arXiv:2202.00081v3`)**:
 for an MDP `ρ`, stationary policy `π`, and discount factor `0 < γ < 1`, the following are
 equivalent:
 1. `stateBellmanOp ρ π γ` has a fixed point `η : S → ProbabilityMeasure ℝ`;
@@ -1190,7 +1190,7 @@ theorem tendsto_iterate_stateBellmanOp_of_fixedPoint (ρ : MDP S A) (π : Policy
   simpa [(iterate_conj_equiv (Fintype.equivFin S) (stateBellmanOp ρ π γ)
     (bellmanOp γ (stateReturnPairLaw ρ π)) (bellmanOp_stateReturnPairLaw ρ π γ) _).1] using
     (tendsto_pi_nhds.mp ht) (Fintype.equivFin S s)
-/-- **State-action counterpart of Theorem 1** (line 251 of `arXiv:2202.00081v1`). -/
+/-- **State-action counterpart of Theorem 1** (line 251 of `arXiv:2202.00081v3`). -/
 theorem tfae_stateActionBellmanOp_existence [Nonempty S] [Nonempty A] (ρ : MDP S A)
     (π : Policy S A) {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
     [ ∃ η : S × A → ProbabilityMeasure ℝ, stateActionBellmanOp ρ π γ η = η,

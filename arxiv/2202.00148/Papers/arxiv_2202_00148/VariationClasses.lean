@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xhevat Z. Krasniqi,
 "On the degree of approximation of continuous functions by a linear transformation of their Fourier
-series", arXiv:2202.00148 (v1), https://arxiv.org/abs/2202.00148 (Communications in Mathematics 30
+series", arXiv:2202.00148 (v2), https://arxiv.org/abs/2202.00148 (Communications in Mathematics 30
 (2022), no. 1, 37-53, DOI: 10.46298/cm.9273). Original paper copyright (c) 2022 Xhevat Z. Krasniqi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -33,7 +33,7 @@ This module develops the uniform modulus of continuity `ω(δ, f)`, Lipschitz-H�
 `Lip(α)`, mediate-function growth hypotheses, monotone/Leindler (`RBVS`/`HBVS`)/Krasniqi weighted
 row-variation matrix classes, Nörlund and Riesz means, and the canonical Lipschitz mediate function
 for Xhevat Z. Krasniqi, *On the degree of approximation of continuous functions by a linear
-transformation of their Fourier series* (`arXiv:2202.00148v1`).
+transformation of their Fourier series* (`arXiv:2202.00148v2`).
 
 ## Main declarations
 

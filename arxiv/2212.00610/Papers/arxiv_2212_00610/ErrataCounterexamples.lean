@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel W. Cranston, Hudson LaFayette, "The
-   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v1,
+   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v2,
    https://arxiv.org/abs/2212.00610. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ import PaperLib.Combinatorics.GraphMinor.GridForcing.MinorPacking
 import Mathlib.Tactic
 
 /-!
-# Counterexamples for Edgeless Boundary Discrepancies in `arXiv:2212.00610v1`
+# Counterexamples for Edgeless Boundary Discrepancies in `arXiv:2212.00610v2`
 
 Genuine-carrier counterexamples on the single-vertex edgeless graph `K₁ = (⊥ : SimpleGraph (Fin 1))`
 (which is finite, nonempty, connected, topologically planar, and outerplanar, with maximum degree
 `Δ(K₁) = 0` and $2$-tone chromatic number `τ₂(K₁) = 2`) witnessing five omitted `Δ(G) ≥ 1` /
-`E(G) ≠ ∅` boundary hypotheses in Cranston and LaFayette's `arXiv:2212.00610v1`. All results are
+`E(G) ≠ ∅` boundary hypotheses in Cranston and LaFayette's `arXiv:2212.00610v2`. All results are
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.00610v1`):
+Corresponds to `main.tex` (`arXiv:2212.00610v2`):
 - Section 2, Lemma 2.3 (`\label{prop:star}`, lines 196–202):
   `counterexample_lemma2_3_star_edgeless`.
 - Section 2, Lemma 2.5 (`\label{lem: 2-tone constant Delta bound}`, lines 222–225):

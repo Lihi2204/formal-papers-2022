@@ -10,29 +10,26 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors or copyright holders is implied. See README.md. -/
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2207_04379.FiniteVolumeGibbs
+public import Papers.arxiv_2207_04379.KolmogorovExtension
+public import Papers.arxiv_2207_04379.PadicGibbsNonexistence
 
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.NumberTheory.Padics.Hensel
 import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
+import Mathlib.Topology.Algebra.InfiniteSum.Ring
+import Papers.arxiv_2207_04379.PadicPrelims
 /-!
-# $p$-adic Gibbs Measures: Nonexistence (Theorem 9) & Generalized Gibbs Reductions (§4.1–§4.3)
+# $p$-adic Gibbs Measures: Theorem 9 Refutation & Infinite-Volume GpGM Reductions (§4.1–§4.3)
 
-This module formalizes Definition 1, Theorem 9, and the
-translation-invariant and $G_2^{(2)}$-periodic generalized $p$-adic Gibbs boundary-field
-reductions of §4.1–§4.3 of `arXiv:2207.04379v1` on Cayley trees `IsCayleyTree`, building on
-`FiniteVolumeGibbs` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This module formalizes the refutation of Theorem 9 for eq. (4.1) and Definition 1 (building on
+`PadicGibbsNonexistence`), together with the infinite-volume `PadicCylinderMeasure` reductions for
+translation-invariant and $G_2^{(2)}$-periodic generalized $p$-adic Gibbs measures (GpGMs) of
+§4.1–§4.3 of `arXiv:2207.04379v1` on Cayley trees `IsCayleyTree` under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-- `Papers.arxiv_2207_04379.padicGibbsDisc`, `Papers.arxiv_2207_04379.IsPadicGibbsSeq`,
-  `Papers.arxiv_2207_04379.IsPadicGibbsSequence`,
-  `Papers.arxiv_2207_04379.IsPadicGibbsField`,
-  `Papers.arxiv_2207_04379.exists_isPadicGibbsField`,
-  `Papers.arxiv_2207_04379.not_isPadicGibbsSeq_of_summable`,
-  `Papers.arxiv_2207_04379.not_exists_compatible_padicGibbsField_seq`,
-  `Papers.arxiv_2207_04379.not_isPadicGibbsSequence`,
-  `Papers.arxiv_2207_04379.not_exists_isPadicGibbsField`,
-  `Papers.arxiv_2207_04379.not_exists_compatible_isPadicGibbsField`.
+- `Papers.arxiv_2207_04379.not_exists_compatible_isPadicGibbsField`.
 - `Papers.arxiv_2207_04379.IsTranslationInvariantField`,
   `Papers.arxiv_2207_04379.translationInvariantCompatibleEquivFixedPoint`,
   `Papers.arxiv_2207_04379.natCard_translationInvariantCompatible_eq_fixedPointSet`,
@@ -42,26 +39,54 @@ reductions of §4.1–§4.3 of `arXiv:2207.04379v1` on Cayley trees `IsCayleyTre
   `Papers.arxiv_2207_04379.twoPeriodicCompatibleEquivTwoPeriodicPoint`,
   `Papers.arxiv_2207_04379.natCard_twoPeriodicCompatible_eq_twoPeriodicPointSet`,
   `Papers.arxiv_2207_04379.involutionCayleyTree_two_zero_witness`.
+- `Papers.arxiv_2207_04379.IsGeneralizedPadicGibbsMeasure`,
+  `Papers.arxiv_2207_04379.IsTranslationInvariantGpGM`,
+  `Papers.arxiv_2207_04379.IsTwoPeriodicGpGM`,
+  `Papers.arxiv_2207_04379.finiteVolumePartitionFunction_one_ti_eq`,
+  `Papers.arxiv_2207_04379.finiteVolumePartitionFunction_one_twoPeriodic_eq`,
+  `Papers.arxiv_2207_04379.translationInvariantGpGMEquivCompatible`,
+  `Papers.arxiv_2207_04379.natCard_translationInvariantGpGM_eq_fixedPointSet`,
+  `Papers.arxiv_2207_04379.twoPeriodicGpGMEquivCompatible`,
+  `Papers.arxiv_2207_04379.natCard_twoPeriodicGpGM_eq_twoPeriodicPointSet`,
+  `Papers.arxiv_2207_04379.isEmpty_twoPeriodicGpGM_of_hcSum_eq_one`,
+  `Papers.arxiv_2207_04379.exists_translationInvariantGpGM_involutionCayleyTree_two`,
+  `Papers.arxiv_2207_04379.exists_consistent_padicGibbsDistribution_involutionCayleyTree_two`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2207.04379v1`):
-  - §4.1, Definition 1 and Theorem 9 (`\label{existence}`, lines 549–582):
-    `padicGibbsDisc`, `IsPadicGibbsSeq`, `IsPadicGibbsSequence`, `IsPadicGibbsField`,
-    `exists_isPadicGibbsField`, `not_isPadicGibbsSeq_of_summable`,
-    `not_exists_compatible_padicGibbsField_seq`, `not_isPadicGibbsSequence`,
-    `not_exists_isPadicGibbsField`, `not_exists_compatible_isPadicGibbsField`.
-  - §4.2–§4.3, `\label{comp.2}` (lines 583–608): `IsTranslationInvariantField`,
+  - §4.1, Theorem 9 refutation and GpGMs (lines 549–582):
+    `IsGeneralizedPadicGibbsMeasure`,
+    `exists_consistent_padicGibbsDistribution_involutionCayleyTree_two`,
+    `not_exists_compatible_isPadicGibbsField` (see also `PadicGibbsNonexistence.lean` for
+    `padicGibbsDisc`, `IsPadicGibbsField`, and `not_exists_compatible_padicGibbsField_seq`).
+  - §4.2–§4.3, eq. (4.4) (lines 583–608): `IsTranslationInvariantField`,
     `translationInvariantCompatibleEquivFixedPoint`,
     `natCard_translationInvariantCompatible_eq_fixedPointSet`, `IsTwoPeriodicBipartiteField`,
     `isTwoPeriodicBipartiteField_involutionCayleyTree_iff`,
     `natCard_evenParityPeriodicCompatible_eq_twoPeriodicCompatible`,
     `twoPeriodicCompatibleEquivTwoPeriodicPoint`,
-    `natCard_twoPeriodicCompatible_eq_twoPeriodicPointSet`, `involutionCayleyTree_two_zero_witness`.
+    `natCard_twoPeriodicCompatible_eq_twoPeriodicPointSet`, `involutionCayleyTree_two_zero_witness`,
+    `IsTranslationInvariantGpGM`, `IsTwoPeriodicGpGM`,
+    `translationInvariantGpGMEquivCompatible`, `twoPeriodicGpGMEquivCompatible`.
 
 ## Source formalization notes
 
-None.
+- Theorem 9 (`main.tex` lines 569–571) claims nonexistence of any $p$-adic Gibbs distribution
+  under Definition 1 ($\lambda_i, z_{i,x} \in \mathcal{E}_p$) for eq. (4.1), but its proof
+  (`main.tex` lines 573–579) applies Definition 1 to the summable *effective* equation (4.3)
+  (`not_exists_compatible_padicGibbsField_seq` and its $C_0$-null counterpart
+  `not_exists_compatible_isPadicGibbsField`). In eq. (4.1) the $p$-adic probability measure
+  $\nu(i) \to 0$ supplies summability while $\lambda_i, z_{i,x} \in \mathcal{E}_p$, refuted by
+  `exists_consistent_padicGibbsDistribution_involutionCayleyTree_two` over $\mathbb{Q}_5$.
+- For finite-volume Gibbs distributions (eq. (4.1)) on a Cayley tree of order $2$ with
+  normalized vacuum weight $\lambda_0 \nu(0) = 1$, $Z_1 = u^2 (2u - 1)$ for a
+  translation-invariant fixed point $u = 1 + \sum_j z^{\mathrm{eff}}_j$ (vanishing iff $u = 1/2$,
+  which occurs only at $\theta = -1/8$) and $Z_1 = u_1^2 (\theta - 1)$ for a $2$-periodic
+  point (vanishing iff $\theta = 1$). Consequently `translationInvariantGpGMEquivCompatible`
+  requires $\theta \neq -1/8$ and `twoPeriodicGpGMEquivCompatible` requires $\theta \neq 1$,
+  while at $\theta = 1$ no normalized $2$-periodic GpGM exists
+  (`isEmpty_twoPeriodicGpGM_of_hcSum_eq_one`).
 -/
 
 public section
@@ -71,159 +96,19 @@ namespace Papers.arxiv_2207_04379
 open Filter Topology
 open scoped ZeroAtInfty
 
-
-section PadicGibbsNonexistence
-
-/-- The open $p$-adic Gibbs disc $\mathcal{E}_p = \{a \in \mathbb{Q}_p \mid |a - 1|_p <
-p^{-1/(p - 1)}\}$. -/
-def padicGibbsDisc (p : ℕ) [Fact p.Prime] : Set ℚ_[p] :=
-  {a : ℚ_[p] | ‖a - 1‖ < (p : ℝ) ^ (-(1 : ℝ) / ((p : ℝ) - 1))}
-
-/-- Definitional unfolding of `padicGibbsDisc`. -/
-theorem padicGibbsDisc_def (p : ℕ) [Fact p.Prime] :
-    padicGibbsDisc p = {a : ℚ_[p] | ‖a - 1‖ < (p : ℝ) ^ (-(1 : ℝ) / ((p : ℝ) - 1))} := by rfl
-
-@[simp, grind =]
-theorem mem_padicGibbsDisc_iff {p : ℕ} [Fact p.Prime] {a : ℚ_[p]} :
-    a ∈ padicGibbsDisc p ↔ ‖a - 1‖ < (p : ℝ) ^ (-(1 : ℝ) / ((p : ℝ) - 1)) := by rfl
-
-/-- A sequence $u : \mathbb{N} \to \mathbb{Q}_p$ is a $p$-adic Gibbs sequence if every coordinate
-$u_i$ lies in $\mathcal{E}_p$. -/
-def IsPadicGibbsSeq {p : ℕ} [Fact p.Prime] (u : ℕ → ℚ_[p]) : Prop :=
-  ∀ i : ℕ, u i ∈ padicGibbsDisc p
-
-/-- Definitional unfolding of `IsPadicGibbsSeq`. -/
-theorem isPadicGibbsSeq_def {p : ℕ} [Fact p.Prime] (u : ℕ → ℚ_[p]) :
-    IsPadicGibbsSeq u ↔ ∀ i : ℕ, u i ∈ padicGibbsDisc p := by rfl
-
-@[simp, grind =]
-theorem isPadicGibbsSeq_iff {p : ℕ} [Fact p.Prime] {u : ℕ → ℚ_[p]} :
-    IsPadicGibbsSeq u ↔ ∀ i : ℕ, u i ∈ padicGibbsDisc p := by rfl
-
-/-- A null sequence $u \in C_0(\mathbb{N}, \mathbb{Q}_p)$ is a $p$-adic Gibbs sequence if every
-coordinate $u_i$ lies in $\mathcal{E}_p$. -/
-def IsPadicGibbsSequence {p : ℕ} [Fact p.Prime] (u : C₀(ℕ, ℚ_[p])) : Prop :=
-  ∀ i : ℕ, u i ∈ padicGibbsDisc p
-
-/-- Definitional unfolding of `IsPadicGibbsSequence`. -/
-theorem isPadicGibbsSequence_def {p : ℕ} [Fact p.Prime] (u : C₀(ℕ, ℚ_[p])) :
-    IsPadicGibbsSequence u ↔ ∀ i : ℕ, u i ∈ padicGibbsDisc p := by rfl
-
-@[simp, grind =]
-theorem isPadicGibbsSequence_iff {p : ℕ} [Fact p.Prime] {u : C₀(ℕ, ℚ_[p])} :
-    IsPadicGibbsSequence u ↔ ∀ i : ℕ, u i ∈ padicGibbsDisc p := by rfl
-
-/-- A pair $(\lambda, z)$ of sequences defines a $p$-adic Gibbs boundary field (Definition 1) if
-$\lambda_i \in \mathcal{E}_p$ and $z_{i, x} \in \mathcal{E}_p$ for all
-$i \in \mathbb{N}$ and $x \in V$. -/
-def IsPadicGibbsField {V : Type*} (_G : SimpleGraph V) {p : ℕ} [Fact p.Prime]
-    (lam : ℕ → ℚ_[p]) (z : V → ℕ → ℚ_[p]) : Prop :=
-  IsPadicGibbsSeq lam ∧ ∀ x : V, IsPadicGibbsSeq (z x)
-
-/-- Definitional unfolding of `IsPadicGibbsField`. -/
-theorem isPadicGibbsField_def {V : Type*} (G : SimpleGraph V) {p : ℕ} [Fact p.Prime]
-    (lam : ℕ → ℚ_[p]) (z : V → ℕ → ℚ_[p]) :
-    IsPadicGibbsField G lam z ↔
-      IsPadicGibbsSeq lam ∧ ∀ x : V, IsPadicGibbsSeq (z x) := by rfl
-
-@[simp, grind =]
-theorem isPadicGibbsField_iff {V : Type*} {G : SimpleGraph V} {p : ℕ} [Fact p.Prime]
-    {lam : ℕ → ℚ_[p]} {z : V → ℕ → ℚ_[p]} :
-    IsPadicGibbsField G lam z ↔
-      IsPadicGibbsSeq lam ∧ ∀ x : V, IsPadicGibbsSeq (z x) := by rfl
-
-/-- Non-vacuity witness for Definition 1: the constant-one sequences
-$\lambda_i = 1$ and $z_{i, x} = 1$ satisfy `IsPadicGibbsField` on any graph $G$. -/
-theorem exists_isPadicGibbsField {V : Type*} (G : SimpleGraph V) (p : ℕ) [hp : Fact p.Prime] :
-    IsPadicGibbsField G (fun _ : ℕ ↦ (1 : ℚ_[p])) (fun (_ : V) (_ : ℕ) ↦ (1 : ℚ_[p])) := by
-  have h1 : (1 : ℚ_[p]) ∈ padicGibbsDisc p := by
-    rw [mem_padicGibbsDisc_iff, sub_self, norm_zero]
-    have hp_pos : (0 : ℝ) < p := by exact_mod_cast hp.out.pos
-    exact Real.rpow_pos_of_pos hp_pos _
-  exact isPadicGibbsField_iff.mpr ⟨fun _ ↦ h1, fun _ _ ↦ h1⟩
-
-private lemma not_isPadicGibbsSeq_of_tendsto_cofinite_zero {p : ℕ} [hp : Fact p.Prime]
-    {u : ℕ → ℚ_[p]} (hu_lim : Tendsto u cofinite (𝓝 0)) :
-    ¬IsPadicGibbsSeq u := by
-  intro hu
-  have hlim := Metric.tendsto_nhds.mp hu_lim 1 zero_lt_one
-  rw [Nat.cofinite_eq_atTop, Filter.eventually_atTop] at hlim
-  obtain ⟨N, hN⟩ := hlim
-  have hnorm_lt : ‖u N‖ < 1 := by
-    simpa [dist_zero_right] using hN N le_rfl
-  have hne : ‖u N‖ ≠ ‖(1 : ℚ_[p])‖ := by
-    rw [norm_one]
-    exact hnorm_lt.ne
-  have hsub_one : ‖u N - 1‖ = 1 := by
-    rw [norm_sub_eq_max_of_ne hne, norm_one, max_eq_right hnorm_lt.le]
-  have hp_gt : (1 : ℝ) < p := by exact_mod_cast hp.out.one_lt
-  have hexp_neg : -(1 : ℝ) / ((p : ℝ) - 1) < 0 :=
-    div_neg_of_neg_of_pos (by norm_num) (sub_pos.mpr hp_gt)
-  have hrpow_lt : (p : ℝ) ^ (-(1 : ℝ) / ((p : ℝ) - 1)) < 1 :=
-    Real.rpow_lt_one_of_one_lt_of_neg hp_gt hexp_neg
-  have hmem := hu N
-  rw [mem_padicGibbsDisc_iff, hsub_one] at hmem
-  exact lt_irrefl (1 : ℝ) (hmem.trans hrpow_lt)
-
-/-- No unconditionally summable sequence $u : \mathbb{N} \to \mathbb{Q}_p$ can have all
-coordinates in $\mathcal{E}_p$: summability forces $u_i \to 0$, so eventually $|u_i - 1|_p = 1 >
-p^{-1/(p-1)}$. -/
-theorem not_isPadicGibbsSeq_of_summable {p : ℕ} [Fact p.Prime] {u : ℕ → ℚ_[p]}
-    (hu : Summable u) :
-    ¬IsPadicGibbsSeq u :=
-  not_isPadicGibbsSeq_of_tendsto_cofinite_zero
-    ((NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero u).mp hu)
-
-/-- Theorem 9 for general sequences: on a Cayley tree of order $k$ with
-root $x_0$, no $p$-adic Gibbs boundary field $(\lambda, z)$ with values in $\mathcal{E}_p$ can
-satisfy the summable compatibility equation `\eqref{comp1}` on admissible configurations. -/
-theorem not_exists_compatible_padicGibbsField_seq {V : Type*} {G : SimpleGraph V}
-    [G.LocallyFinite] {k : ℕ} (hG : IsCayleyTree G k) (x₀ : V) {p : ℕ} [Fact p.Prime]
-    (lam : ℕ → ℚ_[p]) :
-    ¬∃ z : V → ℕ → ℚ_[p],
-      IsPadicGibbsField G lam z ∧
-        ∀ x : V, x ≠ x₀ →
-          (∀ y ∈ directSuccessors G x₀ x, Summable (z y) ∧ 1 + ∑' j, z y j ≠ 0) ∧
-            ∀ i : ℕ, z x i = lam i * ∏ᶠ y ∈ directSuccessors G x₀ x, (1 + ∑' j, z y j)⁻¹ := by
-  rintro ⟨z, hz, hcomp⟩
-  obtain ⟨x₁, hd1⟩ := exists_dist_eq_one_of_isCayleyTree hG x₀
-  have hx₁_ne : x₁ ≠ x₀ := by
-    rintro rfl
-    simp at hd1
-  have hpos : 0 < (directSuccessors G x₀ x₁).ncard := by
-    rw [ncard_directSuccessors_of_ne hG hx₁_ne]
-    exact (isCayleyTree_iff.mp hG).1
-  obtain ⟨y₁, hy₁⟩ := (Set.ncard_pos (finite_directSuccessors G x₀ x₁)).mp hpos
-  exact not_isPadicGibbsSeq_of_summable ((hcomp x₁ hx₁_ne).1 y₁ hy₁).1
-    ((isPadicGibbsField_iff.mp hz).2 y₁)
-
-/-- No null sequence $u \in C_0(\mathbb{N}, \mathbb{Q}_p)$ can have all coordinates in
-$\mathcal{E}_p$: since $u_i \to 0$ as $i \to \infty$, eventually $|u_i|_p < 1$ and hence
-$|u_i - 1|_p = 1 > p^{-1/(p - 1)}$. -/
-theorem not_isPadicGibbsSequence {p : ℕ} [Fact p.Prime] (u : C₀(ℕ, ℚ_[p])) :
-    ¬IsPadicGibbsSequence u :=
-  fun hu ↦ not_isPadicGibbsSeq_of_tendsto_cofinite_zero u.tendsto_cofinite hu
-
-/-- On any nonempty vertex set $V$, there is no null-sequence $p$-adic Gibbs boundary field on
-admissible configurations of the countable-spin Hard-Core model. -/
-theorem not_exists_isPadicGibbsField {V : Type*} [Nonempty V] (G : SimpleGraph V) {p : ℕ}
-    [Fact p.Prime] (lam : C₀(ℕ, ℚ_[p])) :
-    ¬∃ z : V → C₀(ℕ, ℚ_[p]), IsPadicGibbsField G lam (fun x ↦ z x) := by
-  rintro ⟨z, hz⟩
-  exact not_isPadicGibbsSequence (z (Classical.arbitrary V))
-    ((isPadicGibbsField_iff.mp hz).2 (Classical.arbitrary V))
-
-/-- On a Cayley tree of order $k$ with root $x_0$, there exists no compatible null-sequence
-$p$-adic Gibbs boundary field $(\lambda, z)$ taking values in $\mathcal{E}_p$. -/
+/-- Effective-field counterpart to Theorem 9 for null sequences: on a Cayley tree of order $k$
+with root $x_0$, there exists no compatible null-sequence $p$-adic Gibbs boundary field
+$(\lambda, z)$ taking values in $\mathcal{E}_p$ (`IsCompatibleBoundaryField`, corresponding to the
+effective eq. (4.3)/(4.4) rather than the unabsorbed finite-volume eq. (4.1) refuted by
+`exists_consistent_padicGibbsDistribution_involutionCayleyTree_two`). -/
 theorem not_exists_compatible_isPadicGibbsField {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
     {k : ℕ} (hG : IsCayleyTree G k) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam : C₀(ℕ, ℚ_[p])) :
     ¬∃ z : V → C₀(ℕ, ℚ_[p]),
       IsPadicGibbsField G lam (fun x ↦ z x) ∧ IsCompatibleBoundaryField G x₀ lam z := by
   rintro ⟨z, hz, -⟩
   obtain ⟨x₁, _⟩ := exists_dist_eq_one_of_isCayleyTree hG x₀
-  exact not_isPadicGibbsSequence (z x₁) ((isPadicGibbsField_iff.mp hz).2 x₁)
-
-end PadicGibbsNonexistence
+  exact not_isPadicGibbsSequence (z x₁)
+    (isPadicGibbsSequence_iff.mpr (isPadicGibbsSeq_iff.mp ((isPadicGibbsField_iff.mp hz).2 x₁)))
 
 /-! ### Translation-invariant and $G_2^{(2)}$-periodic GpGMs on the Cayley tree of order $2$ -/
 
@@ -240,7 +125,7 @@ theorem isTranslationInvariantField_def {V : Type*} {p : ℕ} [Fact p.Prime]
     (z : V → C₀(ℕ, ℚ_[p])) :
     IsTranslationInvariantField z ↔ ∀ x y : V, z x = z y := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTranslationInvariantField_iff {V : Type*} {p : ℕ} [Fact p.Prime]
     {z : V → C₀(ℕ, ℚ_[p])} :
     IsTranslationInvariantField z ↔ ∀ x y : V, z x = z y := by rfl
@@ -337,7 +222,7 @@ theorem isTwoPeriodicBipartiteField_def {V : Type*} (G : SimpleGraph V) (x₀ : 
       ∃ z₀ z₁ : C₀(ℕ, ℚ_[p]), z₀ ≠ z₁ ∧
         ∀ x : V, z x = if Even (G.dist x₀ x) then z₀ else z₁ := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTwoPeriodicBipartiteField_iff {V : Type*} {G : SimpleGraph V} {x₀ : V} {p : ℕ}
     [Fact p.Prime] {z : V → C₀(ℕ, ℚ_[p])} :
     IsTwoPeriodicBipartiteField G x₀ z ↔
@@ -588,5 +473,986 @@ theorem involutionCayleyTree_two_zero_witness (p : ℕ) [Fact p.Prime] :
     not_exists_isPadicGibbsField (SimpleGraph.involutionCayleyTree (Fin 3)) 0⟩
 
 end GeneralizedGibbsMeasures
+
+/-! ### Infinite-volume generalized $p$-adic Gibbs measures (`PadicCylinderMeasure`) -/
+
+section GeneralizedPadicGibbsMeasures
+
+open scoped ZeroAtInfty
+
+/-- An infinite-volume `PadicCylinderMeasure` $\mu$ on global admissible Hard-Core configurations
+`AdmissibleConfig G` is a generalized $p$-adic Gibbs measure (GpGM) for activity $\lambda$ and
+discrete $p$-adic probability measure $\nu$ if there exist a $p$-adically bounded boundary field
+$z$ with $z_{0, x} = 1$ and $\lambda_i \nu(i) \to 0$ such that the finite-volume Hard-Core
+distributions $(\mu^{(n)})_{n \ge 1}$ are consistent and coincide with $\mu$ on every elementary
+ball cylinder `ballCylinder hG x₀ n σ₀` ($n \ge 1$). -/
+def IsGeneralizedPadicGibbsMeasure {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] {k : ℕ}
+    (hG : IsCayleyTree G k) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (μ : PadicCylinderMeasure hG x₀ p) : Prop :=
+  ∃ (z : V → ℕ → ℚ_[p]) (_htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (_hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+    (∀ x, z x 0 = 1) ∧ IsConsistentGibbsFamily hG x₀ lam nu z ∧
+      ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+        μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1
+
+/-- Definitional unfolding of `IsGeneralizedPadicGibbsMeasure`. -/
+theorem isGeneralizedPadicGibbsMeasure_def {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    {k : ℕ} (hG : IsCayleyTree G k) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (μ : PadicCylinderMeasure hG x₀ p) :
+    IsGeneralizedPadicGibbsMeasure hG x₀ lam nu μ ↔
+      ∃ (z : V → ℕ → ℚ_[p]) (_htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+        (_hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+        (∀ x, z x 0 = 1) ∧ IsConsistentGibbsFamily hG x₀ lam nu z ∧
+          ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+            μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1 := by
+  rfl
+
+@[grind =]
+theorem isGeneralizedPadicGibbsMeasure_iff {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    {k : ℕ} {hG : IsCayleyTree G k} {x₀ : V} {p : ℕ} [Fact p.Prime]
+    {lam nu : ℕ → ℚ_[p]} {μ : PadicCylinderMeasure hG x₀ p} :
+    IsGeneralizedPadicGibbsMeasure hG x₀ lam nu μ ↔
+      ∃ (z : V → ℕ → ℚ_[p]) (_htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+        (_hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+        (∀ x, z x 0 = 1) ∧ IsConsistentGibbsFamily hG x₀ lam nu z ∧
+          ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+            μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1 := by
+  rfl
+
+/-- An infinite-volume `PadicCylinderMeasure` $\mu$ is a translation-invariant generalized
+$p$-adic Gibbs measure (TIGpGM) if it is obtained by $p$-adic Kolmogorov extension from a
+consistent translation-invariant boundary field $z_x = z_y$ ($z_{0, x} = 1$). -/
+def IsTranslationInvariantGpGM {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] {k : ℕ}
+    (hG : IsCayleyTree G k) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (μ : PadicCylinderMeasure hG x₀ p) : Prop :=
+  ∃ (z : V → ℕ → ℚ_[p]) (_htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (_hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+    (∀ x y : V, z x = z y) ∧ (∀ x, z x 0 = 1) ∧ IsConsistentGibbsFamily hG x₀ lam nu z ∧
+      ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+        μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1
+
+/-- Definitional unfolding of `IsTranslationInvariantGpGM`. -/
+theorem isTranslationInvariantGpGM_def {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    {k : ℕ} (hG : IsCayleyTree G k) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (μ : PadicCylinderMeasure hG x₀ p) :
+    IsTranslationInvariantGpGM hG x₀ lam nu μ ↔
+      ∃ (z : V → ℕ → ℚ_[p]) (_htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+        (_hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+        (∀ x y : V, z x = z y) ∧ (∀ x, z x 0 = 1) ∧ IsConsistentGibbsFamily hG x₀ lam nu z ∧
+          ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+            μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1 := by
+  rfl
+
+@[grind =]
+theorem isTranslationInvariantGpGM_iff {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    {k : ℕ} {hG : IsCayleyTree G k} {x₀ : V} {p : ℕ} [Fact p.Prime]
+    {lam nu : ℕ → ℚ_[p]} {μ : PadicCylinderMeasure hG x₀ p} :
+    IsTranslationInvariantGpGM hG x₀ lam nu μ ↔
+      ∃ (z : V → ℕ → ℚ_[p]) (_htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+        (_hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+        (∀ x y : V, z x = z y) ∧ (∀ x, z x 0 = 1) ∧ IsConsistentGibbsFamily hG x₀ lam nu z ∧
+          ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+            μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1 := by
+  rfl
+
+/-- Every translation-invariant GpGM is a generalized $p$-adic Gibbs measure. -/
+theorem IsTranslationInvariantGpGM.isGeneralizedPadicGibbsMeasure {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] {k : ℕ} {hG : IsCayleyTree G k} {x₀ : V} {p : ℕ} [Fact p.Prime]
+    {lam nu : ℕ → ℚ_[p]} {μ : PadicCylinderMeasure hG x₀ p}
+    (h : IsTranslationInvariantGpGM hG x₀ lam nu μ) :
+    IsGeneralizedPadicGibbsMeasure hG x₀ lam nu μ := by
+  rcases h with ⟨z, htend, hz, _, hz0, hcons, hμ⟩
+  exact ⟨z, htend, hz, hz0, hcons, hμ⟩
+
+private lemma dist_ge_one_of_ne {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] {k : ℕ}
+    (hG : IsCayleyTree G k) {x₀ x : V} (hx : x ≠ x₀) : 1 ≤ G.dist x₀ x := by
+  by_contra hlt
+  exact hx ((isCayleyTree_iff.mp hG).2.1.connected.dist_eq_zero_iff.mp (by omega)).symm
+
+/-- Intrinsic cylinder-ratio property of a translation-invariant GpGM: for every spin $i + 1$,
+the ratio of the single-site excitation cylinder at $(x, i + 1)$ to the vacuum cylinder on
+$V_{d(x_0, x)}$ is constant across all non-root vertices $x \neq x_0$. -/
+theorem IsTranslationInvariantGpGM.ratio_eq {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+    [G.LocallyFinite] {k : ℕ} {hG : IsCayleyTree G k} {x₀ : V} {p : ℕ} [Fact p.Prime]
+    {lam nu : ℕ → ℚ_[p]} (h0 : lam 0 * nu 0 = 1) {μ : PadicCylinderMeasure hG x₀ p}
+    (hμ_ti : IsTranslationInvariantGpGM hG x₀ lam nu μ)
+    {x y : V} (hx : x ≠ x₀) (hy : y ≠ x₀) (i : ℕ) :
+    μ (ballCylinder hG x₀ (G.dist x₀ x)
+        ⟨fun v ↦ if v.1 = x then i + 1 else 0, isAdmissibleBallConfig_iff.mpr fun u v hadj ↦ by
+          by_cases hu : u.1 = x
+          · have hv_ne : v.1 ≠ x := fun h ↦ hadj.ne (hu.trans h.symm)
+            simp [hu, hv_ne]
+          · simp [hu]⟩) /
+      μ (ballCylinder hG x₀ (G.dist x₀ x)
+          ⟨fun _ ↦ 0, isAdmissibleBallConfig_iff.mpr fun _ _ _ ↦ by simp⟩) =
+      μ (ballCylinder hG x₀ (G.dist x₀ y)
+          ⟨fun v ↦ if v.1 = y then i + 1 else 0, isAdmissibleBallConfig_iff.mpr fun u v hadj ↦ by
+            by_cases hu : u.1 = y
+            · have hv_ne : v.1 ≠ y := fun h ↦ hadj.ne (hu.trans h.symm)
+              simp [hu, hv_ne]
+            · simp [hu]⟩) /
+        μ (ballCylinder hG x₀ (G.dist x₀ y)
+            ⟨fun _ ↦ 0, isAdmissibleBallConfig_iff.mpr fun _ _ _ ↦ by simp⟩) := by
+  rcases hμ_ti with ⟨z, htend, hz, hz_ti, hz0, hcons, hμ⟩
+  rw [padicCylinderMeasure_ratio_eq_effectiveBoundaryField hG x₀ lam nu z htend hz h0 hz0
+      μ hμ hx i ((isConsistentGibbsFamily_iff.mp hcons).1 _ (dist_ge_one_of_ne hG hx)),
+    padicCylinderMeasure_ratio_eq_effectiveBoundaryField hG x₀ lam nu z htend hz h0 hz0
+      μ hμ hy i ((isConsistentGibbsFamily_iff.mp hcons).1 _ (dist_ge_one_of_ne hG hy))]
+  simp only [effectiveBoundaryField_apply, hz_ti x y]
+
+/-- An infinite-volume `PadicCylinderMeasure` $\mu$ is a strictly $2$-periodic
+($G_2^{(2)}$-periodic) generalized $p$-adic Gibbs measure ($2$-periodic GpGM) relative to root
+$x_0$ if it is obtained by $p$-adic Kolmogorov extension from a consistent $2$-periodic boundary
+field alternating on distance parity whose shifted effective boundary field is strictly $2$-periodic
+(`IsTwoPeriodicBipartiteField`). -/
+def IsTwoPeriodicGpGM {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] {k : ℕ}
+    (hG : IsCayleyTree G k) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (μ : PadicCylinderMeasure hG x₀ p) : Prop :=
+  ∃ (z : V → ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+    (∀ x, z x 0 = 1) ∧
+      (∃ z₀ z₁ : ℕ → ℚ_[p], ∀ x : V, z x = if Even (G.dist x₀ x) then z₀ else z₁) ∧
+      IsTwoPeriodicBipartiteField G x₀ (effectiveBoundaryField lam nu z htend hz) ∧
+      IsConsistentGibbsFamily hG x₀ lam nu z ∧
+      ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+        μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1
+
+/-- Definitional unfolding of `IsTwoPeriodicGpGM`. -/
+theorem isTwoPeriodicGpGM_def {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] {k : ℕ}
+    (hG : IsCayleyTree G k) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (μ : PadicCylinderMeasure hG x₀ p) :
+    IsTwoPeriodicGpGM hG x₀ lam nu μ ↔
+      ∃ (z : V → ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+        (hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+        (∀ x, z x 0 = 1) ∧
+          (∃ z₀ z₁ : ℕ → ℚ_[p], ∀ x : V, z x = if Even (G.dist x₀ x) then z₀ else z₁) ∧
+          IsTwoPeriodicBipartiteField G x₀ (effectiveBoundaryField lam nu z htend hz) ∧
+          IsConsistentGibbsFamily hG x₀ lam nu z ∧
+          ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+            μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1 := by
+  rfl
+
+@[grind =]
+theorem isTwoPeriodicGpGM_iff {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] {k : ℕ}
+    {hG : IsCayleyTree G k} {x₀ : V} {p : ℕ} [Fact p.Prime]
+    {lam nu : ℕ → ℚ_[p]} {μ : PadicCylinderMeasure hG x₀ p} :
+    IsTwoPeriodicGpGM hG x₀ lam nu μ ↔
+      ∃ (z : V → ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+        (hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖)),
+        (∀ x, z x 0 = 1) ∧
+          (∃ z₀ z₁ : ℕ → ℚ_[p], ∀ x : V, z x = if Even (G.dist x₀ x) then z₀ else z₁) ∧
+          IsTwoPeriodicBipartiteField G x₀ (effectiveBoundaryField lam nu z htend hz) ∧
+          IsConsistentGibbsFamily hG x₀ lam nu z ∧
+          ∀ (n : ℕ), 1 ≤ n → ∀ σ₀ : AdmissibleBallConfig hG x₀ n,
+            μ (ballCylinder hG x₀ n σ₀) = finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1 := by
+  rfl
+
+/-- Every $2$-periodic GpGM is a generalized $p$-adic Gibbs measure. -/
+theorem IsTwoPeriodicGpGM.isGeneralizedPadicGibbsMeasure {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] {k : ℕ} {hG : IsCayleyTree G k} {x₀ : V} {p : ℕ} [Fact p.Prime]
+    {lam nu : ℕ → ℚ_[p]} {μ : PadicCylinderMeasure hG x₀ p}
+    (h : IsTwoPeriodicGpGM hG x₀ lam nu μ) :
+    IsGeneralizedPadicGibbsMeasure hG x₀ lam nu μ := by
+  rcases h with ⟨z, htend, hz, hz0, _, _, hcons, hμ⟩
+  exact ⟨z, htend, hz, hz0, hcons, hμ⟩
+
+/-- Exact $Z_1$ formula on a Cayley tree of order $2$ for any translation-invariant compatible
+boundary field: with $u = 1 + \sum_j z^{\mathrm{eff}}_{j, x_0} \neq 0$,
+$Z_1 = u^2 (2u - 1)$. -/
+theorem finiteVolumePartitionFunction_one_ti_eq {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (z : V → ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖))
+    (h0 : lam 0 * nu 0 = 1) (hz0 : ∀ x, z x 0 = 1)
+    (hti : IsTranslationInvariantField (effectiveBoundaryField lam nu z htend hz))
+    (hcomp : IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend)
+      (effectiveBoundaryField lam nu z htend hz)) :
+    let u := 1 + hcSum (effectiveBoundaryField lam nu z htend hz x₀)
+    u ≠ 0 ∧ finiteVolumePartitionFunction hG x₀ 1 lam nu z = u ^ 2 * (2 * u - 1) := by
+  let z_eff := effectiveBoundaryField lam nu z htend hz
+  let lam_eff := effectiveActivity lam nu htend
+  let fp : fixedPointSet lam_eff :=
+    translationInvariantCompatibleEquivFixedPoint hG x₀ lam_eff ⟨z_eff, hti, hcomp⟩
+  let s := fixedPointEquiv lam_eff fp
+  have hs_ne : s.1 ≠ -1 := s.2.1
+  have hs_eq : s.1 * (1 + s.1) ^ 2 = hcSum lam_eff := s.2.2
+  have hs_val : s.1 = hcSum (z_eff x₀) := coe_fixedPointEquiv_apply lam_eff fp
+  have hu_ne : 1 + hcSum (z_eff x₀) ≠ 0 :=
+    (one_add_ne_zero_iff_ne_neg_one _).mpr (by rw [← hs_val]; exact hs_ne)
+  have hθ : hcSum lam_eff = hcSum (z_eff x₀) * (1 + hcSum (z_eff x₀)) ^ 2 := by
+    rw [← hs_val]; exact hs_eq.symm
+  have hcard_root : (directSuccessorsFinset G x₀ x₀).card = 3 := by
+    rw [← Set.ncard_coe_finset, coe_directSuccessorsFinset, ncard_directSuccessors_root hG x₀]
+  have hZ1 := finiteVolumePartitionFunction_one_eq hG x₀ lam nu z htend hz h0 hz0
+  have hprod : (∏ y ∈ directSuccessorsFinset G x₀ x₀, (1 + hcSum (z_eff y))) =
+      (1 + hcSum (z_eff x₀)) ^ 3 := by
+    calc (∏ y ∈ directSuccessorsFinset G x₀ x₀, (1 + hcSum (z_eff y)))
+        = ∏ _y ∈ directSuccessorsFinset G x₀ x₀, (1 + hcSum (z_eff x₀)) :=
+          Finset.prod_congr rfl fun y _ ↦ congrArg (fun f ↦ 1 + hcSum f) (hti y x₀)
+      _ = (1 + hcSum (z_eff x₀)) ^ (directSuccessorsFinset G x₀ x₀).card := Finset.prod_const _
+      _ = (1 + hcSum (z_eff x₀)) ^ 3 := by rw [hcard_root]
+  refine ⟨hu_ne, ?_⟩
+  rw [hZ1, hprod, hθ]
+  ring
+
+/-- Non-vanishing of $Z_1$ for any translation-invariant compatible boundary field on a Cayley
+tree of order $2$ whenever $\theta = \sum_j \lambda^{\mathrm{eff}}_j \neq -1/8$. -/
+theorem finiteVolumePartitionFunction_one_ti_ne_zero {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (z : V → ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖))
+    (h0 : lam 0 * nu 0 = 1) (hz0 : ∀ x, z x 0 = 1)
+    (hti : IsTranslationInvariantField (effectiveBoundaryField lam nu z htend hz))
+    (hcomp : IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend)
+      (effectiveBoundaryField lam nu z htend hz))
+    (hne : hcSum (effectiveActivity lam nu htend) ≠ -1 / 8) :
+    finiteVolumePartitionFunction hG x₀ 1 lam nu z ≠ 0 := by
+  obtain ⟨hu_ne, hZ1⟩ :=
+    finiteVolumePartitionFunction_one_ti_eq hG x₀ lam nu z htend hz h0 hz0 hti hcomp
+  rw [hZ1]
+  intro hzero
+  rcases mul_eq_zero.mp hzero with hsq | hlin
+  · exact hu_ne (eq_zero_of_pow_eq_zero hsq)
+  · have hu : (1 + hcSum (effectiveBoundaryField lam nu z htend hz x₀)) = 1 / 2 := by
+      have h2 : (2 : ℚ_[p]) ≠ 0 := by norm_num
+      apply mul_left_cancel₀ h2
+      linear_combination hlin
+    let fp : fixedPointSet (effectiveActivity lam nu htend) :=
+      translationInvariantCompatibleEquivFixedPoint hG x₀ _ ⟨_, hti, hcomp⟩
+    have hθ := (fixedPointEquiv (effectiveActivity lam nu htend) fp).2.2
+    have hz0_eq : (fixedPointEquiv (effectiveActivity lam nu htend) fp).1 = -1 / 2 := by
+      rw [coe_fixedPointEquiv_apply]
+      change hcSum (effectiveBoundaryField lam nu z htend hz x₀) = -1 / 2
+      linear_combination hu
+    rw [hz0_eq] at hθ
+    apply hne
+    linear_combination -hθ
+
+/-- Exact $Z_1$ formula on a Cayley tree of order $2$ for any $2$-periodic compatible boundary
+field: with $u_1 = 1 + \sum_j (F_{\lambda^{\mathrm{eff}}}(z^{\mathrm{eff}}_{x_0}))_j \neq 0$,
+$Z_1 = u_1^2 (\theta - 1)$, where $\theta = \sum_j \lambda^{\mathrm{eff}}_j$. -/
+theorem finiteVolumePartitionFunction_one_twoPeriodic_eq {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (z : V → ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖))
+    (h0 : lam 0 * nu 0 = 1) (hz0 : ∀ x, z x 0 = 1)
+    (hper : IsTwoPeriodicBipartiteField G x₀ (effectiveBoundaryField lam nu z htend hz))
+    (hcomp : IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend)
+      (effectiveBoundaryField lam nu z htend hz)) :
+    let z_eff := effectiveBoundaryField lam nu z htend hz
+    let lam_eff := effectiveActivity lam nu htend
+    let u₁ := 1 + hcSum (hcOperator lam_eff (z_eff x₀))
+    u₁ ≠ 0 ∧
+      finiteVolumePartitionFunction hG x₀ 1 lam nu z = u₁ ^ 2 * (hcSum lam_eff - 1) := by
+  let z_eff := effectiveBoundaryField lam nu z htend hz
+  let lam_eff := effectiveActivity lam nu htend
+  obtain ⟨h2p, hvals⟩ := twoPeriodic_forward_aux hG x₀ lam_eff hper hcomp
+  rcases isOperatorTwoPeriodicPoint_iff.mp h2p with ⟨hz0_ne, hz1_ne, hff, hne⟩
+  let u₀ := 1 + hcSum (z_eff x₀)
+  let u₁ := 1 + hcSum (hcOperator lam_eff (z_eff x₀))
+  have hu₀_ne : u₀ ≠ 0 := (one_add_ne_zero_iff_ne_neg_one _).mpr hz0_ne
+  have hu₁_ne : u₁ ≠ 0 := (one_add_ne_zero_iff_ne_neg_one _).mpr hz1_ne
+  have hθ₁ : u₀ ^ 2 * (u₁ - 1) = hcSum lam_eff := by
+    have hs := hcSum_hcOperator lam_eff (z_eff x₀)
+    have hsq : u₀ ^ 2 ≠ 0 := pow_ne_zero 2 hu₀_ne
+    change hcSum (hcOperator lam_eff (z_eff x₀)) = hcSum lam_eff / u₀ ^ 2 at hs
+    have hmul : hcSum (hcOperator lam_eff (z_eff x₀)) * u₀ ^ 2 = hcSum lam_eff :=
+      (eq_div_iff hsq).mp hs
+    linear_combination hmul
+  have hθ₀ : u₁ ^ 2 * (u₀ - 1) = hcSum lam_eff := by
+    have hs := congrArg hcSum hff
+    rw [hcSum_hcOperator] at hs
+    have hsq : u₁ ^ 2 ≠ 0 := pow_ne_zero 2 hu₁_ne
+    have hmul : hcSum (z_eff x₀) * u₁ ^ 2 = hcSum lam_eff :=
+      (eq_div_iff hsq).mp hs.symm
+    linear_combination hmul
+  have hu_ne : u₀ ≠ u₁ := by
+    intro heq
+    apply hne
+    have hf1 : hcOperator lam_eff (z_eff x₀) = (u₀ ^ 2)⁻¹ • lam_eff := hcOperator_def _ _
+    have hf2 : hcOperator lam_eff (hcOperator lam_eff (z_eff x₀)) = (u₁ ^ 2)⁻¹ • lam_eff :=
+      hcOperator_def _ _
+    calc hcOperator lam_eff (z_eff x₀)
+        = (u₀ ^ 2)⁻¹ • lam_eff := hf1
+      _ = (u₁ ^ 2)⁻¹ • lam_eff := by rw [heq]
+      _ = hcOperator lam_eff (hcOperator lam_eff (z_eff x₀)) := hf2.symm
+      _ = z_eff x₀ := hff
+  have hdiff : (u₀ - u₁) * (u₀ * u₁ - (u₀ + u₁)) = 0 := by
+    linear_combination hθ₁ - hθ₀
+  have hprod_eq : u₀ * u₁ = u₀ + u₁ := by
+    rcases mul_eq_zero.mp hdiff with hz | hp
+    · exact absurd (sub_eq_zero.mp hz) hu_ne
+    · exact sub_eq_zero.mp hp
+  have hθ_sum : hcSum lam_eff = u₀ + u₁ := by
+    calc hcSum lam_eff = u₁ ^ 2 * (u₀ - 1) := hθ₀.symm
+      _ = u₁ * (u₀ * u₁) - u₁ ^ 2 := by ring
+      _ = u₁ * (u₀ + u₁) - u₁ ^ 2 := by rw [hprod_eq]
+      _ = u₀ * u₁ := by ring
+      _ = u₀ + u₁ := hprod_eq
+  have hcard_root : (directSuccessorsFinset G x₀ x₀).card = 3 := by
+    rw [← Set.ncard_coe_finset, coe_directSuccessorsFinset, ncard_directSuccessors_root hG x₀]
+  have hZ1 := finiteVolumePartitionFunction_one_eq hG x₀ lam nu z htend hz h0 hz0
+  have hprod : (∏ y ∈ directSuccessorsFinset G x₀ x₀, (1 + hcSum (z_eff y))) = u₁ ^ 3 := by
+    calc (∏ y ∈ directSuccessorsFinset G x₀ x₀, (1 + hcSum (z_eff y)))
+        = ∏ _y ∈ directSuccessorsFinset G x₀ x₀, u₁ := Finset.prod_congr rfl fun y hy ↦ by
+            have hy_dist : G.dist x₀ y = 1 := by
+              have h := (mem_directSuccessorsFinset_iff.mp hy).2
+              simpa [SimpleGraph.dist_self] using h
+            have hnot : ¬Even (G.dist x₀ y) := by rw [hy_dist]; decide
+            simp [z_eff, hvals y, hnot, u₁]
+      _ = u₁ ^ (directSuccessorsFinset G x₀ x₀).card := Finset.prod_const _
+      _ = u₁ ^ 3 := by rw [hcard_root]
+  refine ⟨hu₁_ne, ?_⟩
+  rw [hZ1, hprod]
+  calc u₁ ^ 3 + hcSum lam_eff = u₁ ^ 3 + u₁ ^ 2 * (u₀ - 1) := by rw [hθ₀]
+    _ = u₁ ^ 2 * (u₀ + u₁ - 1) := by ring
+    _ = u₁ ^ 2 * (hcSum lam_eff - 1) := by rw [hθ_sum]
+
+/-- Non-vanishing of $Z_1$ for any $2$-periodic compatible boundary field on a Cayley tree of
+order $2$ whenever $\theta = \sum_j \lambda^{\mathrm{eff}}_j \neq 1$. -/
+theorem finiteVolumePartitionFunction_one_twoPeriodic_ne_zero {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (z : V → ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (hz : ∀ x, BddAbove (Set.range fun i ↦ ‖z x i‖))
+    (h0 : lam 0 * nu 0 = 1) (hz0 : ∀ x, z x 0 = 1)
+    (hper : IsTwoPeriodicBipartiteField G x₀ (effectiveBoundaryField lam nu z htend hz))
+    (hcomp : IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend)
+      (effectiveBoundaryField lam nu z htend hz))
+    (hne : hcSum (effectiveActivity lam nu htend) ≠ 1) :
+    finiteVolumePartitionFunction hG x₀ 1 lam nu z ≠ 0 := by
+  obtain ⟨hu₁_ne, hZ1⟩ :=
+    finiteVolumePartitionFunction_one_twoPeriodic_eq hG x₀ lam nu z htend hz h0 hz0 hper hcomp
+  rw [hZ1]
+  exact mul_ne_zero (pow_ne_zero 2 hu₁_ne) (sub_ne_zero.mpr hne)
+
+private noncomputable def rawBoundaryOfScalar {V : Type*} {p : ℕ} [Fact p.Prime] (c : V → ℚ_[p])
+    (x : V) : ℕ → ℚ_[p]
+  | 0 => 1
+  | _ + 1 => c x
+
+private lemma rawBoundaryOfScalar_zero {V : Type*} {p : ℕ} [Fact p.Prime] (c : V → ℚ_[p])
+    (x : V) : rawBoundaryOfScalar c x 0 = 1 := rfl
+
+private lemma bddAbove_rawBoundaryOfScalar {V : Type*} {p : ℕ} [Fact p.Prime] (c : V → ℚ_[p])
+    (x : V) : BddAbove (Set.range fun i ↦ ‖rawBoundaryOfScalar c x i‖) :=
+  ⟨max 1 ‖c x‖, by
+    rintro _ ⟨i, rfl⟩
+    rcases i with _ | _
+    · exact le_trans (by simp [rawBoundaryOfScalar]) (le_max_left 1 ‖c x‖)
+    · exact le_trans (by simp [rawBoundaryOfScalar]) (le_max_right 1 ‖c x‖)⟩
+
+private lemma effectiveBoundaryField_rawBoundaryOfScalar {V : Type*} {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (c : V → ℚ_[p]) (x : V) :
+    effectiveBoundaryField lam nu (rawBoundaryOfScalar c) htend
+        (bddAbove_rawBoundaryOfScalar c) x =
+      c x • effectiveActivity lam nu htend := by
+  ext i
+  rw [effectiveBoundaryField_apply, rawBoundaryOfScalar, FunLike.coe_smul,
+    Pi.smul_apply, smul_eq_mul, effectiveActivity_apply]
+  ring
+
+private noncomputable def tiRawScalar {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam nu : ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTranslationInvariantField z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) : V → ℚ_[p] :=
+  let fp := translationInvariantCompatibleEquivFixedPoint hG x₀
+    (effectiveActivity lam nu htend) z_eff
+  fun _ ↦ ((1 + hcSum fp.1) ^ 2)⁻¹
+
+private lemma effectiveBoundaryField_tiRawScalar {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam nu : ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTranslationInvariantField z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) :
+    effectiveBoundaryField lam nu (rawBoundaryOfScalar (tiRawScalar hG x₀ lam nu htend z_eff))
+        htend (bddAbove_rawBoundaryOfScalar _) = z_eff.1 := by
+  let fp := translationInvariantCompatibleEquivFixedPoint hG x₀
+    (effectiveActivity lam nu htend) z_eff
+  funext x
+  rw [effectiveBoundaryField_rawBoundaryOfScalar]
+  have hz_ti := isTranslationInvariantField_iff.mp z_eff.2.1
+  have hfp := (isOperatorFixedPoint_iff.mp (mem_fixedPointSet_iff.mp fp.2)).2
+  calc (((1 + hcSum fp.1) ^ 2)⁻¹ • effectiveActivity lam nu htend)
+      = hcOperator (effectiveActivity lam nu htend) fp.1 := (hcOperator_def _ _).symm
+    _ = fp.1 := hfp
+    _ = z_eff.1 x := hz_ti x₀ x
+
+private lemma tiRawGpGM_cons {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam nu : ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0)) (h0 : lam 0 * nu 0 = 1)
+    (hne : hcSum (effectiveActivity lam nu htend) ≠ -1 / 8)
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTranslationInvariantField z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) :
+    IsConsistentGibbsFamily hG x₀ lam nu
+      (rawBoundaryOfScalar (tiRawScalar hG x₀ lam nu htend z_eff)) := by
+  let c := tiRawScalar hG x₀ lam nu htend z_eff
+  let z := rawBoundaryOfScalar c
+  let hz := bddAbove_rawBoundaryOfScalar c
+  have heff := effectiveBoundaryField_tiRawScalar hG x₀ lam nu htend z_eff
+  have hti_eff : IsTranslationInvariantField (effectiveBoundaryField lam nu z htend hz) := by
+    rw [heff]; exact z_eff.2.1
+  have hcomp_eff : IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend)
+      (effectiveBoundaryField lam nu z htend hz) := by
+    rw [heff]; exact z_eff.2.2
+  have hZ1 : finiteVolumePartitionFunction hG x₀ 1 lam nu z ≠ 0 :=
+    finiteVolumePartitionFunction_one_ti_ne_zero hG x₀ lam nu z htend hz h0
+      (rawBoundaryOfScalar_zero c) hti_eff hcomp_eff hne
+  exact (isConsistentGibbsFamily_iff_isCompatibleBoundaryField hG x₀ lam nu z htend hz h0
+    (rawBoundaryOfScalar_zero c) hZ1).mpr hcomp_eff
+
+private noncomputable def tiRawGpGM {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam nu : ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0)) (h0 : lam 0 * nu 0 = 1)
+    (hne : hcSum (effectiveActivity lam nu htend) ≠ -1 / 8)
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTranslationInvariantField z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) :
+    {μ : PadicCylinderMeasure hG x₀ p // IsTranslationInvariantGpGM hG x₀ lam nu μ} :=
+  let c := tiRawScalar hG x₀ lam nu htend z_eff
+  let z := rawBoundaryOfScalar c
+  let hz := bddAbove_rawBoundaryOfScalar c
+  let hcons := tiRawGpGM_cons hG x₀ lam nu htend h0 hne z_eff
+  ⟨kolmogorovCylinderMeasure hG x₀ lam nu z htend hz hcons,
+    ⟨z, htend, hz, fun _ _ ↦ rfl, rawBoundaryOfScalar_zero c, hcons, fun _ hn σ₀ ↦
+      kolmogorovCylinderMeasure_ballCylinder hG x₀ lam nu z htend hz hcons hn σ₀⟩⟩
+
+/-- On a Cayley tree of order $2$ with $\lambda_0 \nu(0) = 1$, $\lambda_i \nu(i) \to 0$, and
+$\sum_j \lambda^{\mathrm{eff}}_j \neq -1/8$ (avoiding the $Z_1 = 0$ singularity at $\theta =
+-1/8$), infinite-volume translation-invariant GpGMs (`IsTranslationInvariantGpGM`) are in
+canonical bijection with translation-invariant compatible effective boundary fields. -/
+noncomputable def translationInvariantGpGMEquivCompatible {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (h0 : lam 0 * nu 0 = 1) (hne : hcSum (effectiveActivity lam nu htend) ≠ -1 / 8) :
+    {μ : PadicCylinderMeasure hG x₀ p // IsTranslationInvariantGpGM hG x₀ lam nu μ} ≃
+      {z : V → C₀(ℕ, ℚ_[p]) //
+        IsTranslationInvariantField z ∧
+          IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z} where
+  toFun μ :=
+    let z := Classical.choose μ.2
+    let hz := Classical.choose (Classical.choose_spec (Classical.choose_spec μ.2))
+    let spec := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec μ.2))
+    ⟨effectiveBoundaryField lam nu z htend hz,
+      isTranslationInvariantField_iff.mpr fun x y ↦ by
+        ext i; simp only [effectiveBoundaryField_apply]
+        exact congrArg (fun f ↦ lam (i + 1) * nu (i + 1) * f (i + 1)) (spec.1 x y),
+      (isConsistentGibbsFamily_iff_isCompatibleBoundaryField hG x₀ lam nu z htend hz h0 spec.2.1
+        ((isConsistentGibbsFamily_iff.mp spec.2.2.1).1 1 le_rfl)).mp spec.2.2.1⟩
+  invFun z_eff := tiRawGpGM hG x₀ lam nu htend h0 hne z_eff
+  left_inv μ := by
+    classical
+    apply Subtype.ext
+    dsimp only [tiRawGpGM]
+    let z := Classical.choose μ.2
+    let hz := Classical.choose (Classical.choose_spec (Classical.choose_spec μ.2))
+    let spec := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec μ.2))
+    let z_eff_sub : {z : V → C₀(ℕ, ℚ_[p]) //
+        IsTranslationInvariantField z ∧
+          IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z} :=
+      ⟨effectiveBoundaryField lam nu z htend hz,
+        isTranslationInvariantField_iff.mpr fun x y ↦ by
+          ext i; simp only [effectiveBoundaryField_apply]
+          exact congrArg (fun f ↦ lam (i + 1) * nu (i + 1) * f (i + 1)) (spec.1 x y),
+        (isConsistentGibbsFamily_iff_isCompatibleBoundaryField hG x₀ lam nu z htend hz h0 spec.2.1
+          ((isConsistentGibbsFamily_iff.mp spec.2.2.1).1 1 le_rfl)).mp spec.2.2.1⟩
+    have heff := effectiveBoundaryField_tiRawScalar hG x₀ lam nu htend z_eff_sub
+    refine PadicCylinderMeasure.ext_ballCylinder fun n hn σ₀ ↦ ?_
+    rw [kolmogorovCylinderMeasure_ballCylinder _ _ _ _ _ _ _ _ hn σ₀, spec.2.2.2 n hn σ₀]
+    exact finiteVolumeGibbsDist_eq_of_effectiveBoundaryField_eq hG x₀ lam nu _ z htend _ hz h0
+      (rawBoundaryOfScalar_zero _) spec.2.1 (fun x _ ↦ congrFun heff x) hn σ₀.1
+  right_inv z_eff := by
+    classical
+    apply Subtype.ext
+    dsimp only
+    let μ_sub := tiRawGpGM hG x₀ lam nu htend h0 hne z_eff
+    let c := tiRawScalar hG x₀ lam nu htend z_eff
+    have heff' := effectiveBoundaryField_tiRawScalar hG x₀ lam nu htend z_eff
+    have hcons' := tiRawGpGM_cons hG x₀ lam nu htend h0 hne z_eff
+    let z := Classical.choose μ_sub.2
+    let hz := Classical.choose (Classical.choose_spec (Classical.choose_spec μ_sub.2))
+    let spec := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec μ_sub.2))
+    have hμ_eq : kolmogorovCylinderMeasure hG x₀ lam nu z htend hz spec.2.2.1 =
+        kolmogorovCylinderMeasure hG x₀ lam nu (rawBoundaryOfScalar c) htend
+          (bddAbove_rawBoundaryOfScalar c) hcons' :=
+      PadicCylinderMeasure.ext_ballCylinder fun n hn σ₀ ↦ by
+        rw [kolmogorovCylinderMeasure_ballCylinder _ _ _ _ _ _ _ _ hn σ₀, ← spec.2.2.2 n hn σ₀]
+        rfl
+    have hne_eff := effectiveBoundaryField_eq_of_padicCylinderMeasure_eq hG x₀ lam nu z
+      (rawBoundaryOfScalar c) htend hz (bddAbove_rawBoundaryOfScalar c) h0 spec.2.1
+      (rawBoundaryOfScalar_zero c) spec.2.2.1 hcons' hμ_eq
+    obtain ⟨x₁, hx₁_dist⟩ := exists_dist_eq_one_of_isCayleyTree hG x₀
+    have hx₁_ne : x₁ ≠ x₀ := by rintro rfl; simp at hx₁_dist
+    funext x
+    have hzx : effectiveBoundaryField lam nu z htend hz x =
+        effectiveBoundaryField lam nu z htend hz x₁ := by
+      ext i; simp only [effectiveBoundaryField_apply]
+      exact congrArg (fun f ↦ lam (i + 1) * nu (i + 1) * f (i + 1)) (spec.1 x x₁)
+    rw [hzx, hne_eff x₁ hx₁_ne, congrFun heff' x₁,
+      (isTranslationInvariantField_iff.mp z_eff.2.1) x₁ x]
+
+/-- Cardinality of infinite-volume translation-invariant GpGMs on a Cayley tree of order $2$
+equals `Nat.card (fixedPointSet (effectiveActivity lam nu htend))` whenever $\lambda_0 \nu(0) = 1$,
+$\lambda_i \nu(i) \to 0$, and $\sum_j \lambda^{\mathrm{eff}}_j \neq -1/8$. -/
+theorem natCard_translationInvariantGpGM_eq_fixedPointSet {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (h0 : lam 0 * nu 0 = 1) (hne : hcSum (effectiveActivity lam nu htend) ≠ -1 / 8) :
+    Nat.card {μ : PadicCylinderMeasure hG x₀ p // IsTranslationInvariantGpGM hG x₀ lam nu μ} =
+      Nat.card (fixedPointSet (effectiveActivity lam nu htend)) := by
+  rw [Nat.card_congr (translationInvariantGpGMEquivCompatible hG x₀ lam nu htend h0 hne),
+    natCard_translationInvariantCompatible_eq_fixedPointSet hG x₀]
+
+/-- When $\sum_j \lambda^{\mathrm{eff}}_j = 0$, there is unconditionally a unique
+infinite-volume translation-invariant GpGM on a Cayley tree of order $2$. -/
+theorem natCard_translationInvariantGpGM_of_hcSum_eq_zero {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (h0 : lam 0 * nu 0 = 1) (hθ : hcSum (effectiveActivity lam nu htend) = 0) :
+    Nat.card
+        {μ : PadicCylinderMeasure hG x₀ p // IsTranslationInvariantGpGM hG x₀ lam nu μ} = 1 := by
+  have hne : hcSum (effectiveActivity lam nu htend) ≠ -1 / 8 := by rw [hθ]; norm_num
+  rw [natCard_translationInvariantGpGM_eq_fixedPointSet hG x₀ lam nu htend h0 hne,
+    natCard_fixedPointSet_of_hcSum_eq_zero hθ]
+
+private noncomputable def twoPerRawScalars {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam nu : ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTwoPeriodicBipartiteField G x₀ z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) :
+    ℚ_[p] × ℚ_[p] :=
+  let lam_eff := effectiveActivity lam nu htend
+  let u := twoPeriodicCompatibleEquivTwoPeriodicPoint hG x₀ lam_eff z_eff
+  (((1 + hcSum (hcOperator lam_eff u.1)) ^ 2)⁻¹, ((1 + hcSum u.1) ^ 2)⁻¹)
+
+private noncomputable def twoPerRawScalar {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam nu : ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTwoPeriodicBipartiteField G x₀ z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) (x : V) : ℚ_[p] :=
+  let cs := twoPerRawScalars hG x₀ lam nu htend z_eff
+  if Even (G.dist x₀ x) then cs.1 else cs.2
+
+private lemma effectiveBoundaryField_twoPerRawScalar {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTwoPeriodicBipartiteField G x₀ z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) :
+    effectiveBoundaryField lam nu (rawBoundaryOfScalar (twoPerRawScalar hG x₀ lam nu htend z_eff))
+        htend (bddAbove_rawBoundaryOfScalar _) = z_eff.1 := by
+  let lam_eff := effectiveActivity lam nu htend
+  let u := twoPeriodicCompatibleEquivTwoPeriodicPoint hG x₀ lam_eff z_eff
+  have hvals := (twoPeriodic_forward_aux hG x₀ lam_eff z_eff.2.1 z_eff.2.2).2
+  have hu := (isOperatorTwoPeriodicPoint_iff.mp (mem_twoPeriodicPointSet_iff.mp u.2)).2.2.1
+  funext x
+  rw [effectiveBoundaryField_rawBoundaryOfScalar, hvals x]
+  by_cases hev : Even (G.dist x₀ x)
+  · simp only [twoPerRawScalar, twoPerRawScalars, hev, ↓reduceIte]
+    rw [← hcOperator_def]
+    exact hu
+  · simp only [twoPerRawScalar, twoPerRawScalars, hev, ↓reduceIte]
+    exact (hcOperator_def _ _).symm
+
+private lemma twoPeriodicRawGpGM_cons {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam nu : ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0)) (h0 : lam 0 * nu 0 = 1)
+    (hne : hcSum (effectiveActivity lam nu htend) ≠ 1)
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTwoPeriodicBipartiteField G x₀ z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) :
+    IsConsistentGibbsFamily hG x₀ lam nu
+      (rawBoundaryOfScalar (twoPerRawScalar hG x₀ lam nu htend z_eff)) := by
+  let c := twoPerRawScalar hG x₀ lam nu htend z_eff
+  let z := rawBoundaryOfScalar c
+  let hz := bddAbove_rawBoundaryOfScalar c
+  have heff := effectiveBoundaryField_twoPerRawScalar hG x₀ lam nu htend z_eff
+  have hZ1 : finiteVolumePartitionFunction hG x₀ 1 lam nu z ≠ 0 :=
+    finiteVolumePartitionFunction_one_twoPeriodic_ne_zero hG x₀ lam nu z htend hz h0
+      (rawBoundaryOfScalar_zero c) (by rw [heff]; exact z_eff.2.1)
+      (by rw [heff]; exact z_eff.2.2) hne
+  exact (isConsistentGibbsFamily_iff_isCompatibleBoundaryField hG x₀ lam nu z htend hz h0
+    (rawBoundaryOfScalar_zero c) hZ1).mpr (by rw [heff]; exact z_eff.2.2)
+
+private noncomputable def twoPeriodicRawGpGM {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime] (lam nu : ℕ → ℚ_[p])
+    (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0)) (h0 : lam 0 * nu 0 = 1)
+    (hne : hcSum (effectiveActivity lam nu htend) ≠ 1)
+    (z_eff : {z : V → C₀(ℕ, ℚ_[p]) //
+      IsTwoPeriodicBipartiteField G x₀ z ∧
+        IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z}) :
+    {μ : PadicCylinderMeasure hG x₀ p // IsTwoPeriodicGpGM hG x₀ lam nu μ} :=
+  let cs := twoPerRawScalars hG x₀ lam nu htend z_eff
+  let c := twoPerRawScalar hG x₀ lam nu htend z_eff
+  let z := rawBoundaryOfScalar c
+  let hz := bddAbove_rawBoundaryOfScalar c
+  let hcons := twoPeriodicRawGpGM_cons hG x₀ lam nu htend h0 hne z_eff
+  ⟨kolmogorovCylinderMeasure hG x₀ lam nu z htend hz hcons,
+    ⟨z, htend, hz, rawBoundaryOfScalar_zero c,
+      ⟨fun i ↦ match i with | 0 => 1 | _ + 1 => cs.1,
+       fun i ↦ match i with | 0 => 1 | _ + 1 => cs.2,
+       fun x ↦ by by_cases hev : Even (G.dist x₀ x) <;> ext i <;>
+         cases i <;> simp [z, rawBoundaryOfScalar, c, twoPerRawScalar, cs, hev]⟩,
+      by rw [effectiveBoundaryField_twoPerRawScalar]; exact z_eff.2.1,
+      hcons, fun _ hn σ₀ ↦ kolmogorovCylinderMeasure_ballCylinder _ _ _ _ _ _ _ _ hn σ₀⟩⟩
+
+/-- On a Cayley tree of order $2$ with $\lambda_0 \nu(0) = 1$, $\lambda_i \nu(i) \to 0$, and
+$\sum_j \lambda^{\mathrm{eff}}_j \neq 1$ (avoiding the $Z_1 = 0$ singularity at $\theta = 1$),
+infinite-volume $2$-periodic GpGMs (`IsTwoPeriodicGpGM`) are in canonical bijection with
+$G_2^{(2)}$-periodic compatible effective boundary fields. -/
+noncomputable def twoPeriodicGpGMEquivCompatible {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (h0 : lam 0 * nu 0 = 1) (hne : hcSum (effectiveActivity lam nu htend) ≠ 1) :
+    {μ : PadicCylinderMeasure hG x₀ p // IsTwoPeriodicGpGM hG x₀ lam nu μ} ≃
+      {z : V → C₀(ℕ, ℚ_[p]) //
+        IsTwoPeriodicBipartiteField G x₀ z ∧
+          IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z} where
+  toFun μ :=
+    let z := Classical.choose μ.2
+    let hz := Classical.choose (Classical.choose_spec (Classical.choose_spec μ.2))
+    let spec := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec μ.2))
+    ⟨effectiveBoundaryField lam nu z htend hz, spec.2.2.1,
+      (isConsistentGibbsFamily_iff_isCompatibleBoundaryField hG x₀ lam nu z htend hz h0 spec.1
+        ((isConsistentGibbsFamily_iff.mp spec.2.2.2.1).1 1 le_rfl)).mp spec.2.2.2.1⟩
+  invFun z_eff := twoPeriodicRawGpGM hG x₀ lam nu htend h0 hne z_eff
+  left_inv μ := by
+    classical
+    apply Subtype.ext
+    dsimp only [twoPeriodicRawGpGM]
+    let z := Classical.choose μ.2
+    let hz := Classical.choose (Classical.choose_spec (Classical.choose_spec μ.2))
+    let spec := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec μ.2))
+    let z_eff_sub : {z : V → C₀(ℕ, ℚ_[p]) //
+        IsTwoPeriodicBipartiteField G x₀ z ∧
+          IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend) z} :=
+      ⟨effectiveBoundaryField lam nu z htend hz, spec.2.2.1,
+        (isConsistentGibbsFamily_iff_isCompatibleBoundaryField hG x₀ lam nu z htend hz h0 spec.1
+          ((isConsistentGibbsFamily_iff.mp spec.2.2.2.1).1 1 le_rfl)).mp spec.2.2.2.1⟩
+    have heff := effectiveBoundaryField_twoPerRawScalar hG x₀ lam nu htend z_eff_sub
+    refine PadicCylinderMeasure.ext_ballCylinder fun n hn σ₀ ↦ ?_
+    rw [kolmogorovCylinderMeasure_ballCylinder _ _ _ _ _ _ _ _ hn σ₀, spec.2.2.2.2 n hn σ₀]
+    exact finiteVolumeGibbsDist_eq_of_effectiveBoundaryField_eq hG x₀ lam nu _ z htend _ hz h0
+      (rawBoundaryOfScalar_zero _) spec.1 (fun x _ ↦ congrFun heff x) hn σ₀.1
+  right_inv z_eff := by
+    classical
+    apply Subtype.ext
+    dsimp only
+    let μ_sub := twoPeriodicRawGpGM hG x₀ lam nu htend h0 hne z_eff
+    let c := twoPerRawScalar hG x₀ lam nu htend z_eff
+    have heff' := effectiveBoundaryField_twoPerRawScalar hG x₀ lam nu htend z_eff
+    have hcons' := twoPeriodicRawGpGM_cons hG x₀ lam nu htend h0 hne z_eff
+    let z := Classical.choose μ_sub.2
+    let hz := Classical.choose (Classical.choose_spec (Classical.choose_spec μ_sub.2))
+    let spec := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec μ_sub.2))
+    have hμ_eq : kolmogorovCylinderMeasure hG x₀ lam nu z htend hz spec.2.2.2.1 =
+        kolmogorovCylinderMeasure hG x₀ lam nu (rawBoundaryOfScalar c) htend
+          (bddAbove_rawBoundaryOfScalar c) hcons' :=
+      PadicCylinderMeasure.ext_ballCylinder fun n hn σ₀ ↦ by
+        rw [kolmogorovCylinderMeasure_ballCylinder _ _ _ _ _ _ _ _ hn σ₀,
+          ← spec.2.2.2.2 n hn σ₀]
+        rfl
+    have hne_eff := effectiveBoundaryField_eq_of_padicCylinderMeasure_eq hG x₀ lam nu z
+      (rawBoundaryOfScalar c) htend hz (bddAbove_rawBoundaryOfScalar c) h0 spec.1
+      (rawBoundaryOfScalar_zero c) spec.2.2.2.1 hcons' hμ_eq
+    obtain ⟨x₂, hx₂_dist⟩ := exists_dist_eq_two_of_isCayleyTree hG x₀
+    have hx₂_ne : x₂ ≠ x₀ := by rintro rfl; simp at hx₂_dist
+    have hx₂_even : Even (G.dist x₀ x₂) := by rw [hx₂_dist]; decide
+    funext x
+    by_cases hx : x = x₀
+    · rw [hx]
+      rcases isTwoPeriodicBipartiteField_iff.mp spec.2.2.1 with ⟨a₀, _, _, ha⟩
+      rcases isTwoPeriodicBipartiteField_iff.mp z_eff.2.1 with ⟨b₀, _, _, hb⟩
+      have he0 : effectiveBoundaryField lam nu z htend hz x₀ =
+          effectiveBoundaryField lam nu z htend hz x₂ := by
+        rw [ha x₀, ha x₂, SimpleGraph.dist_self]; simp [hx₂_even]
+      have hf0 : z_eff.1 x₂ = z_eff.1 x₀ := by
+        rw [hb x₀, hb x₂, SimpleGraph.dist_self]; simp [hx₂_even]
+      rw [he0, hne_eff x₂ hx₂_ne, congrFun heff' x₂, hf0]
+    · rw [hne_eff x hx, congrFun heff' x]
+
+/-- Cardinality of infinite-volume $2$-periodic GpGMs on a Cayley tree of order $2$ equals
+`Nat.card (twoPeriodicPointSet (effectiveActivity lam nu htend))` whenever $\lambda_0 \nu(0) = 1$,
+$\lambda_i \nu(i) \to 0$, and $\sum_j \lambda^{\mathrm{eff}}_j \neq 1$. -/
+theorem natCard_twoPeriodicGpGM_eq_twoPeriodicPointSet {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (h0 : lam 0 * nu 0 = 1) (hne : hcSum (effectiveActivity lam nu htend) ≠ 1) :
+    Nat.card {μ : PadicCylinderMeasure hG x₀ p // IsTwoPeriodicGpGM hG x₀ lam nu μ} =
+      Nat.card (twoPeriodicPointSet (effectiveActivity lam nu htend)) := by
+  rw [Nat.card_congr (twoPeriodicGpGMEquivCompatible hG x₀ lam nu htend h0 hne),
+    natCard_twoPeriodicCompatible_eq_twoPeriodicPointSet hG x₀]
+
+/-- Partition-function singularity at $\theta = 1$: when $\lambda_0 \nu(0) = 1$ and
+$\sum_j \lambda^{\mathrm{eff}}_j = 1$, every $2$-periodic compatible boundary field on a Cayley
+tree of order $2$ has $Z_1 = 0$, so there exists no infinite-volume $2$-periodic GpGM
+(`IsEmpty`, `Nat.card = 0`). -/
+theorem isEmpty_twoPeriodicGpGM_of_hcSum_eq_one {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (h0 : lam 0 * nu 0 = 1) (hθ : hcSum (effectiveActivity lam nu htend) = 1) :
+    IsEmpty {μ : PadicCylinderMeasure hG x₀ p // IsTwoPeriodicGpGM hG x₀ lam nu μ} := by
+  refine ⟨fun ⟨μ, hμ⟩ ↦ ?_⟩
+  rcases hμ with ⟨z, htend', hz, hz0, _, hper, hcons, _⟩
+  have hcomp : IsCompatibleBoundaryField G x₀ (effectiveActivity lam nu htend')
+      (effectiveBoundaryField lam nu z htend' hz) :=
+    (isConsistentGibbsFamily_iff_isCompatibleBoundaryField hG x₀ lam nu z htend' hz h0 hz0
+      ((isConsistentGibbsFamily_iff.mp hcons).1 1 le_rfl)).mp hcons
+  obtain ⟨_, hZ1⟩ :=
+    finiteVolumePartitionFunction_one_twoPeriodic_eq hG x₀ lam nu z htend' hz h0 hz0 hper hcomp
+  have heff_eq : effectiveActivity lam nu htend' = effectiveActivity lam nu htend := by ext i; rfl
+  rw [heff_eq, hθ, sub_self, mul_zero] at hZ1
+  exact (isConsistentGibbsFamily_iff.mp hcons).1 1 le_rfl hZ1
+
+/-- When $\lambda_0 \nu(0) = 1$, $\lambda_i \nu(i) \to 0$, and
+$\sum_j \lambda^{\mathrm{eff}}_j = 1$, the cardinality of infinite-volume $2$-periodic GpGMs on a
+Cayley tree of order $2$ is $0$. -/
+theorem natCard_twoPeriodicGpGM_of_hcSum_eq_one {V : Type*} {G : SimpleGraph V}
+    [G.LocallyFinite] (hG : IsCayleyTree G 2) (x₀ : V) {p : ℕ} [Fact p.Prime]
+    (lam nu : ℕ → ℚ_[p]) (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
+    (h0 : lam 0 * nu 0 = 1) (hθ : hcSum (effectiveActivity lam nu htend) = 1) :
+    Nat.card {μ : PadicCylinderMeasure hG x₀ p // IsTwoPeriodicGpGM hG x₀ lam nu μ} = 0 := by
+  have hne := isEmpty_twoPeriodicGpGM_of_hcSum_eq_one hG x₀ lam nu htend h0 hθ
+  rw [Nat.card_congr (Equiv.equivEmpty _)]
+  simp
+
+private lemma isPadicProbMeasure_geom {p : ℕ} [Fact p.Prime] {r : ℚ_[p]} (hr : ‖r‖ < 1) :
+    IsPadicProbMeasure (fun i ↦ (1 - r) * r ^ i) ∧ 1 - r ≠ 0 ∧ ‖1 - r‖ = 1 := by
+  have hne_norm : ‖(1 : ℚ_[p])‖ ≠ ‖(-r)‖ := by rw [norm_neg, norm_one]; exact hr.ne'
+  have h1mr_norm : ‖1 - r‖ = 1 := by
+    rw [sub_eq_add_neg, norm_add_eq_max_of_ne hne_norm, norm_neg, norm_one, max_eq_left hr.le]
+  have h1mr_ne : 1 - r ≠ 0 := fun h ↦ by rw [h, norm_zero] at h1mr_norm; norm_num at h1mr_norm
+  have hsum : HasSum (fun i : ℕ ↦ (1 - r) * r ^ i) 1 := by
+    simpa [mul_inv_cancel₀ h1mr_ne] using (hasSum_geometric_of_norm_lt_one hr).mul_left (1 - r)
+  exact ⟨isPadicProbMeasure_iff.mpr ⟨hsum.summable, hsum.tsum_eq⟩, h1mr_ne, h1mr_norm⟩
+
+/-- Non-vacuity witness for `IsTranslationInvariantGpGM` on the canonical Cayley tree
+`SimpleGraph.involutionCayleyTree (Fin 3)` of order $2$: for every prime $p$, using the geometric
+$p$-adic probability measure $\nu(i) = (1 - p) p^i$, there exists a genuine infinite-volume
+`PadicCylinderMeasure` satisfying `IsTranslationInvariantGpGM` and `IsGeneralizedPadicGibbsMeasure`.
+-/
+theorem exists_translationInvariantGpGM_involutionCayleyTree_two (p : ℕ) [hp : Fact p.Prime] :
+    ∃ (lam : ℕ → ℚ_[p])
+      (μ : PadicCylinderMeasure (isCayleyTree_involutionCayleyTree (k := 2) (by decide)) 1 p),
+      let nu : ℕ → ℚ_[p] := fun i ↦ (1 - (p : ℚ_[p])) * (p : ℚ_[p]) ^ i
+      lam 0 * nu 0 = 1 ∧ IsPadicProbMeasure nu ∧
+        IsTranslationInvariantGpGM (isCayleyTree_involutionCayleyTree (k := 2) (by decide)) 1
+          lam nu μ ∧
+        IsGeneralizedPadicGibbsMeasure (isCayleyTree_involutionCayleyTree (k := 2) (by decide)) 1
+          lam nu μ := by
+  let G := SimpleGraph.involutionCayleyTree (Fin 3)
+  let hG : IsCayleyTree G 2 := isCayleyTree_involutionCayleyTree (k := 2) (by decide)
+  let nu : ℕ → ℚ_[p] := fun i ↦ (1 - (p : ℚ_[p])) * (p : ℚ_[p]) ^ i
+  have hp_lt : ‖(p : ℚ_[p])‖ < 1 := by
+    rw [Padic.norm_p]; exact inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.out.one_lt)
+  obtain ⟨hnu, h1mp_ne, _⟩ := isPadicProbMeasure_geom hp_lt
+  let lam : ℕ → ℚ_[p]
+    | 0 => (1 - (p : ℚ_[p]))⁻¹
+    | 1 => (1 + (p : ℚ_[p])) ^ 2 / (1 - (p : ℚ_[p]))
+    | _ + 2 => 0
+  have h0 : lam 0 * nu 0 = 1 := by simp [lam, nu, inv_mul_cancel₀ h1mp_ne]
+  have h1 : lam 1 * nu 1 = (p : ℚ_[p]) * (1 + (p : ℚ_[p])) ^ 2 := by
+    simp only [lam, nu, pow_one]; field_simp [h1mp_ne]
+  have hge2 : ∀ m : ℕ, lam (m + 2) * nu (m + 2) = 0 := fun m ↦ by simp [lam]
+  have htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0) :=
+    (tendsto_const_nhds (x := (0 : ℚ_[p]))).congr' (Filter.eventually_cofinite.mpr
+      (((Set.finite_singleton 0).union (Set.finite_singleton 1)).subset fun i hi ↦ by
+        rcases i with _ | _ | m <;> simp [lam] at hi ⊢))
+  have heffAct : effectiveActivity lam nu htend =
+      ZeroAtInftyContinuousMap.single 0 ((p : ℚ_[p]) * (1 + (p : ℚ_[p])) ^ 2) := by
+    ext i; rcases i with _ | m <;> simp [h1, hge2]
+  have hne : hcSum (effectiveActivity lam nu htend) ≠ -1 / 8 := by
+    rw [heffAct, hcSum_single]
+    intro heq
+    have h1pp_le : ‖1 + (p : ℚ_[p])‖ ≤ 1 := by
+      have hle := IsUltrametricDist.norm_add_le_max (1 : ℚ_[p]) (p : ℚ_[p])
+      rw [norm_one] at hle; exact hle.trans (max_le le_rfl hp_lt.le)
+    have hnorm_lhs : ‖(p : ℚ_[p]) * (1 + (p : ℚ_[p])) ^ 2‖ < 1 := by
+      rw [norm_mul, norm_pow]
+      exact (mul_le_mul_of_nonneg_left (pow_le_one₀ (norm_nonneg _) h1pp_le)
+        (norm_nonneg _)).trans_lt (by linarith)
+    have h8_le : ‖(8 : ℚ_[p])‖ ≤ 1 := by
+      have h2_le : ‖(2 : ℚ_[p])‖ ≤ 1 := by
+        have hle := IsUltrametricDist.norm_add_le_max (1 : ℚ_[p]) 1; norm_num at hle; exact hle
+      simpa only [show (8 : ℚ_[p]) = 2 ^ 3 by norm_num, norm_pow] using
+        pow_le_one₀ (norm_nonneg _) h2_le
+    have hnorm_rhs : 1 ≤ ‖(-1 / 8 : ℚ_[p])‖ := by
+      rw [neg_div, norm_neg, one_div, norm_inv]
+      exact (one_le_inv₀ (norm_pos_iff.mpr (by norm_num))).mpr h8_le
+    rw [heq] at hnorm_lhs; linarith
+  have h1pp_ne : 1 + (p : ℚ_[p]) ≠ 0 := fun h ↦ by
+    have : ‖(p : ℚ_[p])‖ = 1 := by rw [eq_neg_of_add_eq_zero_right h, norm_neg, norm_one]
+    linarith
+  let z0 : Group.InvolutionFreeProduct (Fin 3) → C₀(ℕ, ℚ_[p]) :=
+    fun _ ↦ ZeroAtInftyContinuousMap.single 0 (p : ℚ_[p])
+  have hcomp : IsCompatibleBoundaryField G 1 (effectiveActivity lam nu htend) z0 :=
+    isCompatibleBoundaryField_iff.mpr fun x hx ↦
+      ⟨fun y _ ↦ by dsimp only [z0]; rw [hcSum_single]; exact h1pp_ne, by
+        rw [finprod_directSuccessors_const hG hx (c := (1 + (p : ℚ_[p]))⁻¹)
+            (fun _ _ ↦ by dsimp only [z0]; rw [hcSum_single]), inv_pow, heffAct]
+        ext i; rcases i with _ | m
+        · simp only [z0, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+            ZeroAtInftyContinuousMap.single_apply, ↓reduceIte]; field_simp [h1pp_ne]
+        · simp [z0]⟩
+  let μ_sub := (translationInvariantGpGMEquivCompatible hG 1 lam nu htend h0 hne).symm
+    ⟨z0, isTranslationInvariantField_iff.mpr fun _ _ ↦ rfl, hcomp⟩
+  exact ⟨lam, μ_sub.1, h0, hnu, μ_sub.2, μ_sub.2.isGeneralizedPadicGibbsMeasure⟩
+
+/-- Counterexample refuting Theorem 9 (`main.tex`, lines 569–571) for eq. (4.1) and Definition 1:
+over $\mathbb{Q}_5$ on the Cayley tree `SimpleGraph.involutionCayleyTree (Fin 3)` of order $2$,
+taking the non-degenerate $5$-adic probability measure $\nu(i) = (1 - 25) \cdot 25^i$,
+$\lambda_0 = (1 - 25)^{-1}$, $\lambda_i = 1$ ($i \ge 1$), and $z_{0, x} = 1$, $z_{i, x} = c$
+($i \ge 1$, the Hensel root in $\mathbb{Z}_5$ of $c (1 + 25 c)^2 = 1$ with $|c - 1|_5 \le 1/25$),
+all coordinates satisfy $\lambda_i, z_{i, x} \in \mathcal{E}_5$ (`IsPadicGibbsField`), the
+finite-volume distributions of eq. (4.1) are consistent (`IsConsistentGibbsFamily`), and their
+Kolmogorov extension defines a translation-invariant generalized $p$-adic Gibbs measure $\mu$. -/
+theorem exists_consistent_padicGibbsDistribution_involutionCayleyTree_two :
+    have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+    let G := SimpleGraph.involutionCayleyTree (Fin 3)
+    let hG := isCayleyTree_involutionCayleyTree (k := 2) (by decide)
+    ∃ (lam nu : ℕ → ℚ_[5]) (z : Group.InvolutionFreeProduct (Fin 3) → ℕ → ℚ_[5])
+      (μ : PadicCylinderMeasure hG 1 5),
+      IsPadicProbMeasure nu ∧ (∀ i, nu i ≠ 0) ∧
+        IsPadicGibbsField G lam z ∧ lam 0 * nu 0 = 1 ∧ (∀ x, z x 0 = 1) ∧
+        IsConsistentGibbsFamily hG 1 lam nu z ∧
+        IsTranslationInvariantGpGM hG 1 lam nu μ := by
+  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+  let G := SimpleGraph.involutionCayleyTree (Fin 3)
+  let hG := isCayleyTree_involutionCayleyTree (k := 2) (by decide)
+  let nu : ℕ → ℚ_[5] := fun i ↦ (1 - 25 : ℚ_[5]) * (25 : ℚ_[5]) ^ i
+  let lam : ℕ → ℚ_[5] := fun i ↦ if i = 0 then (1 - 25 : ℚ_[5])⁻¹ else 1
+  have h25_norm : ‖(25 : ℚ_[5])‖ = 1 / 25 := by
+    rw [show (25 : ℚ_[5]) = ((5 : ℕ) : ℚ_[5]) ^ 2 by norm_num, norm_pow, Padic.norm_p]
+    norm_num
+  have h25z : ‖(25 : ℤ_[5])‖ = 1 / 25 := by
+    change ‖((25 : ℤ_[5]) : ℚ_[5])‖ = 1 / 25
+    rw [show ((25 : ℤ_[5]) : ℚ_[5]) = (25 : ℚ_[5]) by norm_cast, h25_norm]
+  have h5_rpow : (1 / 25 : ℝ) < (5 : ℝ) ^ (-(1 : ℝ) / ((5 : ℝ) - 1)) := by
+    have hlt := Real.rpow_lt_rpow_of_exponent_lt (x := (5 : ℝ)) (by norm_num)
+      (by norm_num : (-2 : ℝ) < -(1 : ℝ) / ((5 : ℝ) - 1))
+    rwa [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg (by norm_num),
+      Real.rpow_natCast, show ((5 : ℝ) ^ 2)⁻¹ = (1 / 25 : ℝ) by norm_num] at hlt
+  obtain ⟨hnu_prob, h1m25_ne, h1m25_norm⟩ :=
+    isPadicProbMeasure_geom (by rw [h25_norm]; norm_num : ‖(25 : ℚ_[5])‖ < 1)
+  have hnu_ne : ∀ i, nu i ≠ 0 :=
+    fun i ↦ mul_ne_zero h1m25_ne (pow_ne_zero i (by norm_num : (25 : ℚ_[5]) ≠ 0))
+  have hlam_gibbs : IsPadicGibbsSeq lam := isPadicGibbsSeq_iff.mpr fun i ↦ by
+    rw [mem_padicGibbsDisc_iff]
+    by_cases hi : i = 0
+    · subst hi
+      have hdiff : (1 - 25 : ℚ_[5])⁻¹ - 1 = (25 : ℚ_[5]) * (1 - 25 : ℚ_[5])⁻¹ := by
+        field_simp [h1m25_ne]; ring
+      simpa only [lam, ↓reduceIte, hdiff, norm_mul, norm_inv, h25_norm, h1m25_norm,
+        inv_one, mul_one, Nat.cast_ofNat] using h5_rpow
+    · simpa [lam, hi] using Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 5) _
+  let F : Polynomial ℤ_[5] :=
+    Polynomial.C (625 : ℤ_[5]) * Polynomial.X ^ 3 +
+      Polynomial.C (50 : ℤ_[5]) * Polynomial.X ^ 2 + Polynomial.X - 1
+  have hF_eval : ∀ r : ℤ_[5], F.eval r = r * (1 + 25 * r) ^ 2 - 1 := fun r ↦ by
+    simp only [F, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul,
+      Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one]; ring
+  have hF1 : ‖F.eval 1‖ ≤ 1 / 25 := by
+    rw [hF_eval 1, show (1 : ℤ_[5]) * (1 + 25 * 1) ^ 2 - 1 = (25 : ℤ_[5]) * 27 by ring,
+      norm_mul, h25z]
+    simpa using mul_le_mul_of_nonneg_left (PadicInt.norm_le_one (27 : ℤ_[5]))
+      (by norm_num : (0 : ℝ) ≤ 1 / 25)
+  have hFd1 : ‖F.derivative.eval 1‖ = 1 := by
+    have hev : F.derivative.eval 1 = (1 + 5 * 395 : ℤ_[5]) := by
+      simp only [F, Polynomial.derivative_sub, Polynomial.derivative_add, Polynomial.derivative_mul,
+        Polynomial.derivative_C, zero_mul, zero_add, Polynomial.derivative_pow,
+        Nat.cast_ofNat, Polynomial.derivative_X, mul_one, Polynomial.derivative_one, sub_zero,
+        Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_one]
+      norm_num
+    rw [hev]
+    change ‖((1 + 5 * 395 : ℤ_[5]) : ℚ_[5])‖ = 1
+    have hcast : ((1 + 5 * 395 : ℤ_[5]) : ℚ_[5]) = 1 + (5 : ℚ_[5]) * ((395 : ℤ_[5]) : ℚ_[5]) := by
+      push_cast; rfl
+    rw [hcast]
+    have h5lt : ‖(5 : ℚ_[5]) * ((395 : ℤ_[5]) : ℚ_[5])‖ < 1 := by
+      rw [norm_mul, show (5 : ℚ_[5]) = ((5 : ℕ) : ℚ_[5]) by norm_num, Padic.norm_p]
+      exact (mul_le_mul_of_nonneg_left (PadicInt.norm_le_one _) (by norm_num)).trans_lt
+        (by norm_num)
+    rw [norm_add_eq_max_of_ne (by rw [norm_one]; exact h5lt.ne'), norm_one,
+      max_eq_left h5lt.le]
+  obtain ⟨c, hc_root, -, -, -⟩ :=
+    hensels_lemma (by rw [hFd1]; linarith [hF1] : ‖F.eval 1‖ < ‖F.derivative.eval 1‖ ^ 2)
+  let cQ : ℚ_[5] := c
+  have hc0 : c * (1 + 25 * c) ^ 2 = 1 := sub_eq_zero.mp (by simpa [hF_eval c] using hc_root)
+  have hcQ_eq : cQ * (1 + 25 * cQ) ^ 2 = 1 := by
+    simpa [cQ, show ((25 : ℤ_[5]) : ℚ_[5]) = 25 by norm_cast] using
+      congrArg (PadicInt.Coe.ringHom (p := 5)) hc0
+  have hcQ_close : ‖cQ - 1‖ < (5 : ℝ) ^ (-(1 : ℝ) / ((5 : ℝ) - 1)) := by
+    have hfactor : c - 1 = -(25 * c ^ 2 * (2 + 25 * c)) := by linear_combination hc0
+    have hcle : ‖c - 1‖ ≤ 1 / 25 := by
+      rw [hfactor, norm_neg, norm_mul, norm_mul, h25z, norm_pow]
+      calc (1 / 25 : ℝ) * ‖c‖ ^ 2 * ‖2 + 25 * c‖ ≤ (1 / 25 : ℝ) * 1 ^ 2 * 1 := by
+            gcongr
+            · exact PadicInt.norm_le_one _
+            · exact PadicInt.norm_le_one _
+        _ = 1 / 25 := by norm_num
+    exact lt_of_le_of_lt (show ‖cQ - 1‖ ≤ 1 / 25 from hcle) h5_rpow
+  let z := rawBoundaryOfScalar (fun _ : Group.InvolutionFreeProduct (Fin 3) ↦ cQ)
+  have hz_gibbs : IsPadicGibbsField G lam z :=
+    isPadicGibbsField_iff.mpr ⟨hlam_gibbs, fun _ ↦ isPadicGibbsSeq_iff.mpr fun i ↦ by
+      rw [mem_padicGibbsDisc_iff]
+      rcases i with _ | _
+      · simpa [z, rawBoundaryOfScalar] using Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 5) _
+      · simpa [z, rawBoundaryOfScalar] using hcQ_close⟩
+  have hlam_nu0 : lam 0 * nu 0 = 1 := by simp [lam, nu, inv_mul_cancel₀ h1m25_ne]
+  have htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0) :=
+    (isPadicProbMeasure_iff.mp hnu_prob).1.tendsto_cofinite_zero.congr'
+      (Filter.eventually_cofinite.mpr ((Set.finite_singleton 0).subset fun i hi ↦ by
+        by_contra h0i
+        have hi0 : i ≠ 0 := fun he ↦ h0i (by simp [he])
+        exact hi (by simp [lam, nu, hi0])))
+  let hz_bdd := bddAbove_rawBoundaryOfScalar (fun _ : Group.InvolutionFreeProduct (Fin 3) ↦ cQ)
+  have htheta : hcSum (effectiveActivity lam nu htend) = 25 := by
+    rw [hcSum_def]
+    have hgeom : HasSum (fun i : ℕ ↦ (25 : ℚ_[5]) ^ i) (1 - 25 : ℚ_[5])⁻¹ :=
+      hasSum_geometric_of_norm_lt_one (by rw [h25_norm]; norm_num)
+    have hsum : HasSum (fun i : ℕ ↦ (1 - 25 : ℚ_[5]) * (25 : ℚ_[5]) ^ (i + 1)) 25 := by
+      convert (hgeom.mul_left (25 : ℚ_[5])).mul_left (1 - 25 : ℚ_[5]) using 1
+      · funext i; ring
+      · field_simp [h1m25_ne]
+    simpa [effectiveActivity_apply, lam, nu] using hsum.tsum_eq
+  have h1p25c_ne : (1 + 25 * cQ : ℚ_[5]) ≠ 0 := fun h ↦ by
+    rw [h] at hcQ_eq; norm_num at hcQ_eq
+  have heff_sum : ∀ x,
+      hcSum (effectiveBoundaryField lam nu z htend hz_bdd x) = 25 * cQ := fun x ↦ by
+    rw [effectiveBoundaryField_rawBoundaryOfScalar, hcSum_smul, htheta, mul_comm]
+  have hcomp : IsCompatibleBoundaryField G 1 (effectiveActivity lam nu htend)
+      (effectiveBoundaryField lam nu z htend hz_bdd) :=
+    isCompatibleBoundaryField_iff.mpr fun x hx ↦
+      ⟨fun y _ ↦ by rw [heff_sum y]; exact h1p25c_ne, by
+        rw [finprod_directSuccessors_const hG hx (c := (1 + 25 * cQ)⁻¹)
+            (fun y _ ↦ by rw [heff_sum y]), inv_pow]
+        have hinv : ((1 + 25 * cQ) ^ 2)⁻¹ = cQ := (eq_inv_of_mul_eq_one_left hcQ_eq).symm
+        rw [hinv, effectiveBoundaryField_rawBoundaryOfScalar]⟩
+  have hti : IsTranslationInvariantField (effectiveBoundaryField lam nu z htend hz_bdd) :=
+    isTranslationInvariantField_iff.mpr fun _ _ ↦ by
+      ext i; simp [z, rawBoundaryOfScalar]
+  have hZ1_ne : finiteVolumePartitionFunction hG 1 1 lam nu z ≠ 0 :=
+    finiteVolumePartitionFunction_one_ti_ne_zero hG 1 lam nu z htend hz_bdd hlam_nu0
+      (rawBoundaryOfScalar_zero _) hti hcomp (by rw [htheta]; norm_num)
+  have hcons : IsConsistentGibbsFamily hG 1 lam nu z :=
+    (isConsistentGibbsFamily_iff_isCompatibleBoundaryField hG 1 lam nu z htend hz_bdd hlam_nu0
+      (rawBoundaryOfScalar_zero _) hZ1_ne).mpr hcomp
+  let μ := kolmogorovCylinderMeasure hG 1 lam nu z htend hz_bdd hcons
+  exact ⟨lam, nu, z, μ, hnu_prob, hnu_ne, hz_gibbs, hlam_nu0, rawBoundaryOfScalar_zero _, hcons,
+    ⟨z, htend, hz_bdd, fun _ _ ↦ rfl, rawBoundaryOfScalar_zero _, hcons,
+      fun _ hn σ₀ ↦ kolmogorovCylinderMeasure_ballCylinder _ _ _ _ _ _ _ _ hn σ₀⟩⟩
+
+end GeneralizedPadicGibbsMeasures
 
 end Papers.arxiv_2207_04379

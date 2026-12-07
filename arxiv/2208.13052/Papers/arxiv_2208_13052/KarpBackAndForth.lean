@@ -26,13 +26,13 @@ import TauCeti.ModelTheory.Infinitary.QuantifierRank
 /-!
 # Karp Back-and-Forth Equivalence, Standard Arithmetic, and Barwise–Scott Rigidity
 
-This module establishes the foundational `L_{ω₁ω}` infrastructure for `arXiv:2208.13052`, under
-standard Lean axioms:
+This module establishes the foundational `L_{∞ω}` and `L_{ω₁ω}` infrastructure for
+`arXiv:2208.13052v1`, under standard Lean axioms:
 
-1. **Karp Characterization (Proposition `\ref{baf}`)**: exact-rank sentence equivalence
-   `InfEquivLe L ℕ α M N` (and limit-ordinal strict-rank equivalence `InfEquivLt L ℕ α M N`)
+1. **Karp Characterization (Proposition 1)**: exact-rank `L_{∞ω}` sentence equivalence
+   `InfEquivWLe L α M N` (and limit-ordinal strict-rank equivalence `InfEquivWLt L α M N`)
    coincides with the existence of an `α`-back-and-forth sequence of finite partial isomorphisms
-   (`FirstOrder.Language.IsFiniteBackAndForthSeq`).
+   (`FirstOrder.Language.IsFiniteBackAndForthSeq`), for arbitrary structures `M` and `N`.
 2. **Standard Arithmetic Characteristic Sentence**: the `L_{ω₁ω}` sentence
    `natCharacteristicSentence` (`∀ x ⋁_n ∃ x₁ … xₙ ∀ y (y < x → y = x₁ ∨ … ∨ y = xₙ)`) has
    quantifier rank `ω + 1`, holds in `ℕ`, and characterizes `ℕ` up to isomorphism among models of
@@ -41,31 +41,33 @@ standard Lean axioms:
    propagates to every ordinal `β`, and for countable structures `M` and `N`,
    `InfEquivLt L ℕ (scottHeightGeneral L M + ω) M N` implies `Nonempty (M ≃[L] N)`.
 4. **Strict-Rank vs Exact-Rank Discrepancy Witnesses**: explicit counterexamples separating
-   strict-rank equivalence `InfEquivLt` / `TupleInfEquivLt` from exact-rank back-and-forth
+   strict-rank equivalence `InfEquivWLt` / `TupleInfEquivLt` from exact-rank back-and-forth
    sequences and stabilization at finite and limit+1 ordinals.
 
 ## Main declarations
 
-- `Papers.«arxiv-2208.13052».infEquivLe_iff_exists_isFiniteBackAndForthSeq`,
-  `Papers.«arxiv-2208.13052».infEquivLt_limit_iff_exists_isFiniteBackAndForthSeq`
-- `Papers.«arxiv-2208.13052».natCharacteristicSentence`,
-  `Papers.«arxiv-2208.13052».qrank_natCharacteristicSentence`,
-  `Papers.«arxiv-2208.13052».nat_realize_natCharacteristicSentence`,
-  `Papers.«arxiv-2208.13052».nonempty_equiv_nat_of_realize_natCharacteristicSentence`,
-  `Papers.«arxiv-2208.13052».infEquivLe_omega_add_one_nat_iff_isomorphic`,
-  `Papers.«arxiv-2208.13052».infEquivLt_omega_add_two_nat_iff_isomorphic`
-- `Papers.«arxiv-2208.13052».SelfStabilizesInfLe.propagate`,
-  `Papers.«arxiv-2208.13052».nonempty_equiv_of_infEquivLt_scottHeightGeneral_add_omega`,
-  `Papers.«arxiv-2208.13052».lt_scottHeightGeneral_of_infEquivLt_add_omega`
-- `Papers.«arxiv-2208.13052».exists_infEquivLt_zero_not_exists_isFiniteBackAndForthSeq`,
-  `Papers.«arxiv-2208.13052».exists_infEquivLt_one_not_exists_isFiniteBackAndForthSeq`,
-  `Papers.«arxiv-2208.13052».infEquivLt_two_fin1_fin2_not_exists_isFiniteBackAndForthSeq`,
-  `Papers.«arxiv-2208.13052».tupleInfEquivLt_limit_add_one_iff`
+- `Papers.arxiv_2208_13052.infEquivLe_iff_exists_isFiniteBackAndForthSeq`,
+  `Papers.arxiv_2208_13052.infEquivLt_limit_iff_exists_isFiniteBackAndForthSeq`,
+  `Papers.arxiv_2208_13052.infEquivLe_nat_iff_exists_isFiniteBackAndForthSeq`,
+  `Papers.arxiv_2208_13052.infEquivLt_nat_limit_iff_exists_isFiniteBackAndForthSeq`
+- `Papers.arxiv_2208_13052.natCharacteristicSentence`,
+  `Papers.arxiv_2208_13052.qrank_natCharacteristicSentence`,
+  `Papers.arxiv_2208_13052.nat_realize_natCharacteristicSentence`,
+  `Papers.arxiv_2208_13052.nonempty_equiv_nat_of_realize_natCharacteristicSentence`,
+  `Papers.arxiv_2208_13052.infEquivLe_omega_add_one_nat_iff_isomorphic`,
+  `Papers.arxiv_2208_13052.infEquivLt_omega_add_two_nat_iff_isomorphic`
+- `Papers.arxiv_2208_13052.SelfStabilizesInfLe.propagate`,
+  `Papers.arxiv_2208_13052.nonempty_equiv_of_infEquivLt_scottHeightGeneral_add_omega`,
+  `Papers.arxiv_2208_13052.lt_scottHeightGeneral_of_infEquivLt_add_omega`
+- `Papers.arxiv_2208_13052.exists_infEquivLt_zero_not_exists_isFiniteBackAndForthSeq`,
+  `Papers.arxiv_2208_13052.exists_infEquivLt_one_not_exists_isFiniteBackAndForthSeq`,
+  `Papers.arxiv_2208_13052.infEquivLt_two_fin1_fin2_not_exists_isFiniteBackAndForthSeq`,
+  `Papers.arxiv_2208_13052.tupleInfEquivLt_limit_add_one_iff`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.13052`), lines 75–92 (`\equiv^\alpha`,
-  standard-model sentence of rank `ω + 1`, Proposition `\ref{baf}`), and lines 202–213 (Scott
+- `main.tex` (`arXiv:2208.13052v1`), lines 75–92 (`\equiv^\alpha`,
+  standard-model sentence of rank `ω + 1`, Proposition 1), and lines 202–213 (Scott
   height `SH(M)` and Barwise–Scott rigidity `M ≡_{SH(M)+ω} N → M ≅ N`).
 -/
 
@@ -78,12 +80,34 @@ open scoped Ordinal
 
 section KarpCharacterization
 
-universe u v w w'
+universe u v o w w'
 
-/-- **Karp Characterization (exact-rank form)**: when `N` is countable, `M` and `N` satisfy the
-same `L_{ω₁ω}` sentences of quantifier rank at most `α` if and only if there exists a
+/-- **Karp Characterization (exact-rank `L_{∞ω}` form)**: arbitrary `L`-structures `M` and `N`
+satisfy the same `L_{∞ω}` sentences of quantifier rank at most `α` if and only if there exists a
 depth-`α` back-and-forth sequence of finite partial `L`-isomorphisms between `M` and `N`. -/
 theorem infEquivLe_iff_exists_isFiniteBackAndForthSeq {L : Language.{u, v}}
+    {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
+    (α : Ordinal.{o}) :
+    InfEquivWLe L α M N ↔
+      ∃ P : Ordinal.{o} → Set (FinitePartialIso L M N), IsFiniteBackAndForthSeq α P :=
+  ⟨fun h ↦ exists_isFiniteBackAndForthSeq_of_infEquiv_qrank_le
+      (TauCeti.IndexCoding.sumInr M N) (h (M ⊕ N)),
+    fun ⟨_, hP⟩ _ φ hφ ↦ hP.realize_sentenceInf_iff_of_qrank_le φ hφ⟩
+
+/-- **Karp Characterization (limit-ordinal strict-rank `L_{∞ω}` form)**: at any limit ordinal `α`,
+strict-rank `L_{∞ω}` equivalence `InfEquivWLt L α M N` is equivalent to the existence of a
+depth-`α` back-and-forth sequence of finite partial `L`-isomorphisms. -/
+theorem infEquivLt_limit_iff_exists_isFiniteBackAndForthSeq {L : Language.{u, v}}
+    {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
+    {α : Ordinal.{o}} (hα : Order.IsSuccLimit α) :
+    InfEquivWLt L α M N ↔
+      ∃ P : Ordinal.{o} → Set (FinitePartialIso L M N), IsFiniteBackAndForthSeq α P :=
+  (infEquivWLt_limit_iff_infEquivWLe hα).trans (infEquivLe_iff_exists_isFiniteBackAndForthSeq α)
+
+/-- **Karp Characterization (exact-rank countable `L_{ω₁ω}` specialization)**: when `N` is
+countable, `InfEquivLe L ℕ α M N` coincides with existence of a depth-`α` finite back-and-forth
+sequence. -/
+theorem infEquivLe_nat_iff_exists_isFiniteBackAndForthSeq {L : Language.{u, v}}
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N] [Countable N]
     (α : Ordinal.{0}) :
     InfEquivLe L ℕ α M N ↔
@@ -93,15 +117,15 @@ theorem infEquivLe_iff_exists_isFiniteBackAndForthSeq {L : Language.{u, v}}
     (FirstOrder.Language.exists_isFiniteBackAndForthSeq_iff_infEquiv_qrank_le
       (TauCeti.IndexCoding.ofEncodable N) α).symm
 
-/-- **Karp Characterization (limit-ordinal strict-rank form)**: at any limit ordinal `α`,
-strict-rank equivalence `InfEquivLt L ℕ α M N` for countable `N` is equivalent to the existence of
-a depth-`α` back-and-forth sequence of finite partial `L`-isomorphisms. -/
-theorem infEquivLt_limit_iff_exists_isFiniteBackAndForthSeq {L : Language.{u, v}}
+/-- **Karp Characterization (limit-ordinal strict-rank countable `L_{ω₁ω}` specialization)**: at
+any limit ordinal `α`, `InfEquivLt L ℕ α M N` for countable `N` coincides with existence of a
+depth-`α` finite back-and-forth sequence. -/
+theorem infEquivLt_nat_limit_iff_exists_isFiniteBackAndForthSeq {L : Language.{u, v}}
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N] [Countable N]
     {α : Ordinal.{0}} (hα : Order.IsSuccLimit α) :
     InfEquivLt L ℕ α M N ↔
       ∃ P : Ordinal.{0} → Set (FinitePartialIso L M N), IsFiniteBackAndForthSeq α P :=
-  (infEquivLt_limit_iff_infEquivLe hα).trans (infEquivLe_iff_exists_isFiniteBackAndForthSeq α)
+  (infEquivLt_limit_iff_infEquivLe hα).trans (infEquivLe_nat_iff_exists_isFiniteBackAndForthSeq α)
 
 end KarpCharacterization
 
@@ -702,10 +726,10 @@ universe u v uκ o w w'
 
 /-- **Exact-rank vs strict-rank separation at `0`**: in a relational language with one `0`-ary
 relation symbol, two `Unit` structures interpreting that symbol as `True` and `False` satisfy
-`InfEquivLt L ℕ 0` vacuously, yet admit no depth-`0` back-and-forth sequence. -/
+`InfEquivWLt L 0` vacuously, yet admit no depth-`0` back-and-forth sequence. -/
 theorem exists_infEquivLt_zero_not_exists_isFiniteBackAndForthSeq :
     ∃ (L : Language.{0, 0}) (_ : L.IsRelational) (s₁ s₂ : L.Structure Unit),
-      @InfEquivLt L ℕ (0 : Ordinal.{0}) Unit Unit s₁ s₂ ∧
+      @InfEquivWLt L (0 : Ordinal.{0}) Unit Unit s₁ s₂ ∧
         ¬ ∃ P : Ordinal.{0} → Set (@FinitePartialIso L Unit Unit s₁ s₂),
           @IsFiniteBackAndForthSeq L Unit Unit s₁ s₂ 0 P := by
   let L : Language.{0, 0} :=
@@ -721,7 +745,7 @@ theorem exists_infEquivLt_zero_not_exists_isFiniteBackAndForthSeq :
       RelMap := fun _ _ ↦ False }
   have hrel : L.IsRelational := fun _ ↦ inferInstanceAs (IsEmpty Empty)
   refine ⟨L, hrel, s₁, s₂, ?_, ?_⟩
-  · intro φ hφ
+  · intro _ φ hφ
     rw [Ordinal.lift_uzero, Ordinal.lift_uzero] at hφ
     exact False.elim (not_lt_of_ge zero_le hφ)
   · rintro ⟨P, hP⟩
@@ -732,11 +756,11 @@ theorem exists_infEquivLt_zero_not_exists_isFiniteBackAndForthSeq :
 
 /-- **Exact-rank vs strict-rank separation at `1`**: in a relational language with one unary
 relation symbol, two nonempty structures on `Unit` (interpreting the relation as `True` vs
-`False`) satisfy `InfEquivLt L ℕ 1 Unit Unit` yet admit no depth-`1` back-and-forth sequence. -/
+`False`) satisfy `InfEquivWLt L 1 Unit Unit` yet admit no depth-`1` back-and-forth sequence. -/
 theorem exists_infEquivLt_one_not_exists_isFiniteBackAndForthSeq :
     ∃ (L : Language.{0, 0}) (_ : L.IsRelational)
       (s₁ s₂ : L.Structure Unit),
-      @InfEquivLt L ℕ (1 : Ordinal.{0}) Unit Unit s₁ s₂ ∧
+      @InfEquivWLt L (1 : Ordinal.{0}) Unit Unit s₁ s₂ ∧
         ¬ ∃ P : Ordinal.{0} → Set (@FinitePartialIso L Unit Unit s₁ s₂),
           @IsFiniteBackAndForthSeq L Unit Unit s₁ s₂ 1 P := by
   let L : Language.{0, 0} :=
@@ -761,11 +785,11 @@ theorem exists_infEquivLt_one_not_exists_isFiniteBackAndForthSeq :
         (fun _ _ _ _ _ hf ↦ hf)
         (fun _ h ↦ False.elim (not_lt_of_ge zero_le h))
         (fun _ h ↦ False.elim (not_lt_of_ge zero_le h))
-    intro φ hφ
+    intro κ φ hφ
     rw [Ordinal.lift_uzero, Ordinal.lift_uzero, ← zero_add (1 : Ordinal.{0}),
       Order.lt_add_one_iff] at hφ
     exact @IsFiniteBackAndForthSeq.realize_sentenceInf_iff_of_qrank_le L Unit Unit s₁ s₂ 0 P0
-      hP0 ℕ φ (by rw [Ordinal.lift_uzero, Ordinal.lift_uzero]; exact hφ)
+      hP0 κ φ (by rw [Ordinal.lift_uzero, Ordinal.lift_uzero]; exact hφ)
   · rintro ⟨P, hP⟩
     rcases hP with ⟨⟨f, hf⟩, _, hforth, _⟩
     obtain ⟨g, _, _, hdom⟩ := hforth zero_lt_one f (by rwa [zero_add]) ()
@@ -774,10 +798,10 @@ theorem exists_infEquivLt_one_not_exists_isFiniteBackAndForthSeq :
     exact hmap.mp trivial
 
 /-- **Exact-rank vs strict-rank separation at `2`**: in `Language.empty`, `Fin 1` and `Fin 2`
-satisfy `InfEquivLt Language.empty ℕ 2 (Fin 1) (Fin 2)` yet admit no depth-`2` back-and-forth
+satisfy `InfEquivWLt Language.empty 2 (Fin 1) (Fin 2)` yet admit no depth-`2` back-and-forth
 sequence. -/
 theorem infEquivLt_two_fin1_fin2_not_exists_isFiniteBackAndForthSeq :
-    @InfEquivLt Language.empty ℕ (2 : Ordinal.{0}) (Fin 1) (Fin 2)
+    @InfEquivWLt Language.empty (2 : Ordinal.{0}) (Fin 1) (Fin 2)
         Language.emptyStructure Language.emptyStructure ∧
       ¬ ∃ P : Ordinal.{0} → Set (@FinitePartialIso Language.empty (Fin 1) (Fin 2)
           Language.emptyStructure Language.emptyStructure),
@@ -787,7 +811,7 @@ theorem infEquivLt_two_fin1_fin2_not_exists_isFiniteBackAndForthSeq :
   let _ := (Language.emptyStructure : Language.empty.Structure (Fin 2))
   refine ⟨?_, not_exists_isFiniteBackAndForthSeq_two_fin1_fin2⟩
   obtain ⟨P, hP⟩ := exists_isFiniteBackAndForthSeq_one_fin1_fin2
-  intro φ hφ
+  intro _ φ hφ
   rw [Ordinal.lift_uzero, Ordinal.lift_uzero, ← one_add_one_eq_two,
     Order.lt_add_one_iff] at hφ
   exact hP.realize_sentenceInf_iff_of_qrank_le φ

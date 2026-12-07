@@ -1,13 +1,15 @@
 # Only Classical Parameterised States have Optimal Measurements under Least Squares Loss
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Wilfred Salmon, Sergii Strelchuk, and David R. M. Arvidsson-Shukur,
 *Only Classical Parameterised States have Optimal Measurements under Least Squares Loss*
-(`arXiv:2205.14142`, DOI `10.22331/q-2023-05-11-998`).
+(`arXiv:2205.14142v2`, DOI `10.22331/q-2023-05-11-998`).
 
 All compiled definitions, theorems, lemmas, and examples in the paper are formalized in
 `namespace Papers.arxiv_2205_14142` and proved completely (`0` `sorry`s) under standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`), with an argument-order discrepancy in Lemma D.1
-documented with compiling counterexamples and sharp repairs in
+axioms (`propext`, `Classical.choice`, `Quot.sound`), with argument-order and domain-boundary
+notes for Lemmas 5.1, D.1, and D.2 documented with compiling counterexamples and sharp repairs in
 [Formalization Notes](#formalization-notes) below.
 
 ## Source & Attribution
@@ -15,14 +17,14 @@ documented with compiling counterexamples and sharp repairs in
 - **Title**: *Only Classical Parameterised States have Optimal Measurements under Least Squares Loss*
 - **Author(s)**: Wilfred Salmon, Sergii Strelchuk, David R. M. Arvidsson-Shukur
 - **Copyright**: Copyright © 2022 Wilfred Salmon, Sergii Strelchuk, David R. M. Arvidsson-Shukur (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.14142 (`arXiv:2205.14142`); DOI: https://doi.org/10.22331/q-2023-05-11-998
+- **Source**: https://arxiv.org/abs/2205.14142 (`arXiv:2205.14142v2`); DOI: https://doi.org/10.22331/q-2023-05-11-998
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Modules
 
-Root umbrella: `Papers/arxiv_2205_14142.lean` exports all 10 submodules below:
+The formalization is organized into 14 concrete Lean 4 modules under `Papers/arxiv_2205_14142/`:
 
 | Module | Contents |
 | :--- | :--- |
@@ -35,7 +37,11 @@ Root umbrella: `Papers/arxiv_2205_14142.lean` exports all 10 submodules below:
 | `Papers.arxiv_2205_14142.BayesianConverse` | Appendix B (Lemmas B.5 and B.6) and Theorem 3.2 (`thm:converse_to_optimality`) |
 | `Papers.arxiv_2205_14142.Bregman` | Appendix D (Lemma D.1(i), Lemma D.1(ii) counterexamples and sharp repairs, Lemmas D.3 and D.4) |
 | `Papers.arxiv_2205_14142.DistinguishingEstimator` | Appendix D (Lemma D.2 for open-convex Bregman and arbitrary-convex least-squares losses) |
-| `Papers.arxiv_2205_14142.Admissibility` | Section 5 (Lemmas 5.1, 5.2, and the Section 5 identity-measurement admissibility characterization) |
+| `Papers.arxiv_2205_14142.BregmanConvex` | Appendix D (Lemma D.2 for closed-convex and open-or-closed convex Bregman domains in finite dimensions, plus closure two-point Bregman separation) |
+| `Papers.arxiv_2205_14142.BregmanReal` | Appendix D (Lemma D.2 for arbitrary 1D convex subsets of `ℝ`, plus 3-outcome 2D non-open non-closed convex counterexample) |
+| `Papers.arxiv_2205_14142.BregmanTwoOutcome` | Appendix D (Lemma D.2 for binary probability families on arbitrary convex domains in finite dimensions via relative-interior compact balls) |
+| `Papers.arxiv_2205_14142.Admissibility` | Section 5 (Lemmas 5.1, 5.2, and the Section 5 identity-measurement admissibility characterization across Bregman and least-squares cases) |
+| `Papers.arxiv_2205_14142.RefineableCounterexample` | Explicit 2D non-open, non-closed convex counterexample showing literal Lemma 5.1 fails when the generator does not extend as a Bregman generator to `closure Θ` |
 
 ## Main Results
 
@@ -51,9 +57,9 @@ examples and Section 5 corollary) maps to the declarations below (all in
 | Lemma 4.1 (L211–213) | `exists_additivelyOptimal_of_traceNorm_le` | `ApproxOptimal` |
 | Lemma 4.2 (L221–223) | `exists_multiplicativelyOptimal_of_maxRelativeEntropy` | `ApproxOptimal` |
 | Lemma 4.3 (L226–228) | `exists_locallyOptimal_of_classical_on_subset` | `ApproxOptimal` |
-| Lemma 5.1 (`lem:refinable_inadmis`, L251–253) | `refineable_inadmissible`, `refineable_inadmissible_leastSquares` | `Admissibility` |
+| Lemma 5.1 (`lem:refinable_inadmis`, L251–253) | `refineable_inadmissible_of_closure`, `refineable_inadmissible_of_bregman_sep`, `refineable_inadmissible`, `refineable_inadmissible_real`, `refineable_inadmissible_leastSquares`; `exists_admissible_refineable_convex` | `Admissibility`, `RefineableCounterexample` |
 | Lemma 5.2 (`lem:const_prob_inadmis`, L260–262) | `constProb_inadmissible`, `constProb_inadmissible_leastSquares` | `Admissibility` |
-| Section 5 corollary (L267) | `identityMeasurement_admissible_iff_const` | `Admissibility` |
+| Section 5 corollary (L267) | `identityMeasurement_admissible_iff_const_bregman`, `identityMeasurement_admissible_iff_const` | `Admissibility` |
 | Lemma A.1 (`lem:uniq_bayes_ad`, L295–297) | `uniqueBayesEstimator_isAdmissible` | `BayesianConditions` |
 | Lemma B.1 (`lem:optimal_for_Bayes`, L320–322) | `optimalMeasurement_isBayes` | `BayesianConditions` |
 | Lemma B.2 (`lem:bayesian_conditions`, L327–337) | `isBayesPair_iff_spectral_and_anticommutator`, `isBayesMeasurement_iff_spectral_and_anticommutator` | `BayesianConditions` |
@@ -63,7 +69,7 @@ examples and Section 5 corollary) maps to the declarations below (all in
 | Lemma B.6 (`lem:single_param_case`, L470–472) | `isClassical_of_optimal_single_param` | `BayesianConverse` |
 | Lemma C.1 (`lem:meaus_max_true`, L518–523) | `maxRelativeEntropy_eq_log_sSup_effectRatio`, `maxRelativeEntropy_eq_top_iff`, `not_bddAbove_effectRatioSet_of_not_supportLE` | `ApproxOptimal` |
 | Lemma D.1 (`lem:Breg_props`, L543–553) | `bregmanDiv_strictConvexOn_left`, `not_posteriorMean_isBayes_bregmanDiv`, `not_bregmanDiv_rev_convexOn_left`, `posteriorMean_unique_bayes_bregmanDiv_rev`, `dualMean_unique_bayes_bregmanDiv` | `Bregman` |
-| Lemma D.2 (`lem:non-const_estim`, L557–559) | `exists_admissible_ne_of_nonproportional_open`, `exists_admissible_ne_of_nonproportional_leastSquares` | `DistinguishingEstimator` |
+| Lemma D.2 (`lem:non-const_estim`, L557–559) | `exists_admissible_ne_of_nonproportional_twoOutcome`; `exists_admissible_ne_of_nonproportional_open`, `exists_admissible_ne_of_nonproportional_leastSquares`; `exists_admissible_ne_of_nonproportional_closed`, `exists_admissible_ne_of_nonproportional`; `exists_admissible_ne_of_nonproportional_real`, `not_exists_admissible_ne_of_nonproportional_convex` | `BregmanTwoOutcome`, `DistinguishingEstimator`, `BregmanConvex`, `BregmanReal` |
 | Lemma D.3 (`lem:same_inadmiss`, L587–589) | `inadmissible_of_same_risk_not_ae_eq` | `Bregman` |
 | Lemma D.4 (`lem:const_admissible`, L594–596) | `isAdmissible_iff_const_ae_of_indep` | `Bregman` |
 
@@ -90,7 +96,7 @@ carriers and results rather than redefining them:
 
 ## Formalization Notes
 
-1. **Bregman divergence argument order in Lemma D.1 (`lem:Breg_props`, `main.tex:543–553`, `arXiv:2205.14142`)**:
+1. **Bregman divergence argument order in Lemma D.1 (`lem:Breg_props`, `main.tex:543–553`, `arXiv:2205.14142v2`)**:
    The paper defines the Bregman divergence in Eq. (19) (`main.tex:240`) as
    $B_g(\theta_1, \theta_2) = g(\theta_1) - g(\theta_2) - \langle \nabla g(\theta_2), \theta_1 - \theta_2 \rangle$
    and puts the estimate in the first slot of the loss $L(\hat\theta, \theta)$ in Eq. (1). Under
@@ -110,28 +116,68 @@ carriers and results rather than redefining them:
    (`Papers.arxiv_2205_14142.dualMean_unique_bayes_bregmanDiv`). Both properties hold
    simultaneously for the quadratic least-squares generator $g(\theta) = \|\theta\|^2$.
 
-2. **Downstream proofs for Lemmas D.2, 5.1, and 5.2 (`main.tex:557–585`, `main.tex:251–262`, `arXiv:2205.14142`)**:
+2. **Sharp domain boundaries for Lemmas 5.1, 5.2, the Section 5 corollary, and Lemma D.2 (`main.tex:251–267`, `main.tex:557–585`, `arXiv:2205.14142v2`)**:
    Because Lemma D.1(ii) does not yield posterior-mean Bayes estimators for non-quadratic Bregman
    divergences in Eq. (19) order, and because a two-point prior supported on $\{\theta_1, \theta_2\}$
    also leaves Bayes estimators unconstrained on active outcomes $a$ where
-   $p_a(\theta_1) = p_a(\theta_2) = 0$, our proof of Lemma D.2 constructs a finitely supported
-   prior placing weight on $\{\theta_1, \theta_2\}$ plus one witness parameter per remaining active
-   outcome. For general Bregman divergences on an open convex subset $\Theta \subseteq E$ of a
-   finite-dimensional real Hilbert space, geometrically decaying prior weights trap each active
-   outcome's unique dual-mean minimizer inside a small ball and separate $\hat\theta(a_1) \neq \hat\theta(a_2)$
-   (`Papers.arxiv_2205_14142.exists_admissible_ne_of_nonproportional_open`), yielding Lemmas 5.1
-   and 5.2 (`refineable_inadmissible`, `constProb_inadmissible`). For least-squares loss, a
-   small-$\varepsilon$ perturbation of the uniform prior on $\{\theta_1, \theta_2\}$ establishes
-   Lemmas D.2, 5.1, 5.2, and the Section 5 identity-measurement corollary on any convex subset
-   $\Theta \subseteq E$ without requiring $\Theta$ to be open or $E$ to be finite-dimensional
-   (`exists_admissible_ne_of_nonproportional_leastSquares`, `refineable_inadmissible_leastSquares`,
-   `constProb_inadmissible_leastSquares`, `identityMeasurement_admissible_iff_const`).
+   $p_a(\theta_1) = p_a(\theta_2) = 0$, the exact scope of Lemmas 5.2, 5.1, and D.2 separates into
+   three sharp regimes:
+   - **Lemma 5.2 and the Section 5 corollary hold on arbitrary convex domains $\Theta \subseteq \mathbb{R}^N$**:
+     By working inside a compact relative ball around a relative interior point of $\Theta$ in its
+     affine hull, Lemma D.2 holds unconditionally for every **two-outcome** (`Bool`) probability
+     family on **any** convex subset $\Theta \subseteq E$ of a finite-dimensional real Hilbert space
+     without requiring $\Theta$ to be open or closed
+     (`Papers.arxiv_2205_14142.exists_admissible_ne_of_nonproportional_twoOutcome`). Since the
+     Helstrom measurement used in Lemma 5.2 is binary, both Lemma 5.2
+     (`Papers.arxiv_2205_14142.constProb_inadmissible`) and the Section 5 identity-measurement
+     corollary (`Papers.arxiv_2205_14142.identityMeasurement_admissible_iff_const_bregman`) hold
+     unconditionally on **any** convex $\Theta \subseteq E$ (`[FiniteDimensional ℝ E]`) for any
+     Bregman divergence, as well as on any convex $\Theta \subseteq E$ in any real Hilbert space
+     under least-squares loss (`constProb_inadmissible_leastSquares`,
+     `identityMeasurement_admissible_iff_const`).
+   - **Lemma 5.1 holds on arbitrary convex $\Theta \subseteq \mathbb{R}^N$ whenever $g$ extends as a Bregman generator to $\overline{\Theta}$ (and fails literally without closure/separation)**:
+     A direct concave-infimum argument on $I(u) = \inf_{y \in \Theta} ((1 - u) B_g(y, \theta_1) + u B_g(y, \theta_2))$
+     proves Lemma 5.1 on **any** convex subset $\Theta \subseteq E$ of any real Hilbert space
+     whenever the distinguished parameters satisfy a strictly positive two-point Bregman separation
+     $\exists c > 0,\, \forall y \in \Theta,\, c \le B_g(y, \theta_1) + B_g(y, \theta_2)$
+     (`Papers.arxiv_2205_14142.refineable_inadmissible_of_bregman_sep`), and hence on **any**
+     convex $\Theta \subseteq E$ (`[FiniteDimensional ℝ E]`) whenever $g$ extends as a Bregman
+     generator to $\overline{\Theta}$ (`Papers.arxiv_2205_14142.refineable_inadmissible_of_closure`,
+     in particular for any generator defined on all of $\mathbb{R}^N$), as well as on open or closed
+     convex $\Theta \subseteq E$ (`refineable_inadmissible`), on arbitrary 1D convex
+     $\Theta \subseteq \mathbb{R}$ (`refineable_inadmissible_real`), and on arbitrary convex
+     $\Theta$ under least-squares loss (`refineable_inadmissible_leastSquares`). Conversely, when
+     $\Theta \subseteq \mathbb{R}^2$ is neither open nor closed and $g$ does not extend as a Bregman
+     generator to $\overline{\Theta}$ (its gradient fails to extend continuously to $(0, 0)$),
+     literal Lemma 5.1 does not hold: on the convex set
+     $\Theta = \{(x, t) \in \mathbb{R}^2 \mid |x| < t \le 1\} \cup \{(-1, 1), (1, 1)\}$ with the
+     smooth strictly convex generator $g(x, t) = \frac{1}{2}(t + x^2/t) + \frac{1}{10}(t^2 - x^2)^2$,
+     the refineable qutrit projective measurement `coneKraus` is in fact **optimal** (and hence
+     admissible) (`Papers.arxiv_2205_14142.exists_admissible_refineable_convex`).
+   - **Lemma D.2 for general multi-outcome families**:
+     For arbitrary finite outcome sets, Lemma D.2 holds on any open or closed convex
+     $\Theta \subseteq E$ (`[FiniteDimensional ℝ E]`,
+     `exists_admissible_ne_of_nonproportional_open`,
+     `exists_admissible_ne_of_nonproportional_closed`,
+     `exists_admissible_ne_of_nonproportional`), on any 1D convex $\Theta \subseteq \mathbb{R}$
+     (`exists_admissible_ne_of_nonproportional_real`), and on any convex $\Theta \subseteq E$ under
+     least-squares loss (`exists_admissible_ne_of_nonproportional_leastSquares`), in addition to the
+     two-outcome result on arbitrary convex $\Theta \subseteq E$ above. For 3 outcomes on a
+     non-open, non-closed convex set in $\mathbb{R}^2$, literal Lemma D.2 does not hold even when
+     $g$ is smooth on all of $\mathbb{R}^2$: on
+     $\Theta = B(0, 1) \cup \{(-3/5, 4/5), (3/5, 4/5)\} \subset \mathbb{R}^2$ with
+     $g(x, y) = \frac{5}{2} x^2 + \frac{1}{2} y^2 + \frac{5}{8} x^2 y$, the distribution family
+     with $p(-3/5, 4/5) = (2/3, 1/3, 0)$, $p(3/5, 4/5) = (1/3, 2/3, 0)$, and $p(\theta) = (0, 0, 1)$
+     on $B(0, 1)$ satisfies the non-proportionality condition at $\theta_1 = (-3/5, 4/5)$ and
+     $\theta_2 = (3/5, 4/5)$, yet every $\Theta$-valued estimator with
+     $\hat\theta(0) \neq \hat\theta(1)$ is strictly dominated
+     (`Papers.arxiv_2205_14142.not_exists_admissible_ne_of_nonproportional_convex`).
 
-3. **Minor wording & explicit regularity details (`arXiv:2205.14142`)**:
+3. **Minor wording & explicit regularity details (`arXiv:2205.14142v2`)**:
    - In Lemma 5.2 (`main.tex:261`), the statement begins with a general Bregman divergence loss
      $L$ on $\Theta$ and ends with the phrase "under least-squares loss"; both the general Bregman
-     version (`constProb_inadmissible`) and the least-squares version
-     (`constProb_inadmissible_leastSquares`) are proved.
+     version (`constProb_inadmissible`, on arbitrary convex $\Theta \subseteq E$) and the
+     least-squares version (`constProb_inadmissible_leastSquares`) are proved.
    - In Lemma 4.3 (`main.tex:226–228`), `exists_locallyOptimal_of_classical_on_subset` records
      `NullMeasurableSet Γ volume` and `volume Γ ≠ ⊤` so that `volume (Θ \ Γ) = volume Θ - volume Γ`
      is well-defined in `ℝ≥0∞`.

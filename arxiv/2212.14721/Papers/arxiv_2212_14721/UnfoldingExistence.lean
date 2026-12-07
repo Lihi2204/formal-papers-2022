@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph O'Rourke, "Every Combinatorial
-   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v1), https://arxiv.org/abs/2212.14721.
+   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v2), https://arxiv.org/abs/2212.14721.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_14721.PolyhedralScaling
 
 Formalizes the dual uncut spanning tree theorem, global 3D corner orientation consistency across
 all darts of a metric convex polyhedron, and the existence of an isometric planar edge-unfolding
-`IsPlanarUnfolding R T ι` for any spanning cut-tree `T ≤ M.graph` (`arXiv:2212.14721v1`,
+`IsPlanarUnfolding R T ι` for any spanning cut-tree `T ≤ M.graph` (`arXiv:2212.14721v2`,
 Sections 1–2, Step (9)) in Lean with standard Lean axioms:
 
 ## Main declarations

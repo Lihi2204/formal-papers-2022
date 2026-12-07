@@ -11,9 +11,11 @@ module
    no endorsement by the original authors or licensors is implied.
    See README.md. -/
 
-public import Papers.arxiv_2209_10124.Basic
+public import PaperLib.RingTheory.CoreInverse.PseudoCore
+public import PaperLib.RingTheory.GeneralizedInverse.SpectralIdempotent
 
 import Mathlib.Tactic.NoncommRing
+import Papers.arxiv_2209_10124.Basic
 
 /-!
 # Commutativity, Product, and Orthogonal-Sum Key Lemmas (Section 2, Lemmas 2.1–2.4)

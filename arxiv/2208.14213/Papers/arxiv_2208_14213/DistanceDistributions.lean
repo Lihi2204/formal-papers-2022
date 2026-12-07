@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Harpreet
    S. Dhillon, Leandros Tassiulas, "Fundamentals of Clustered Molecular Nanonetworks",
-   arXiv:2208.14213 (v1), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
+   arXiv:2208.14213 (v2), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 /-!
 # Three-Dimensional Conditional Distance Distributions for Poisson Cluster Processes
 
-General 3D PCP distance theory (`arXiv:2208.14213v1`, Section III & Appendix A):
+General 3D PCP distance theory (`arXiv:2208.14213v2`, Section III & Appendix A):
 Eq. (36), Theorem 1  Eq. (6), Corollary 1 Eq. (8), and radial integration.
 
 ## Main declarations
@@ -41,7 +41,7 @@ Eq. (36), Theorem 1  Eq. (6), Corollary 1 Eq. (8), and radial integration.
 
 ## Source correspondence
 
-- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v1`, Section III &
+- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v2`, Section III &
   Appendix A): Eq. (36), Theorem 1 Eq. (6), Corollary 1
   Eq. (8).
 

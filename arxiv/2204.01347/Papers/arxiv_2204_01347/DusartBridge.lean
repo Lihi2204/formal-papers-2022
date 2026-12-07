@@ -2,12 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhonghua Li, Zhenlu Wang, "Integrality and
-   some evaluations of odd multiple harmonic sums", arXiv:2204.01347,
-   https://arxiv.org/abs/2204.01347. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   some evaluations of odd multiple harmonic sums", arXiv:2204.01347v1,
+   https://arxiv.org/abs/2204.01347v1. Original paper copyright (c) 2022 Zhonghua Li, Zhenlu Wang,
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -23,10 +23,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
 /-!
-# Explicit Dusart Prime-Gap Bridge and Analytic Inequalities for `arXiv:2204.01347`
+# Explicit Dusart Prime-Gap Bridge and Analytic Inequalities for `arXiv:2204.01347v1`
 
 This module derives Dusart's short-interval prime bound for $x \ge 3275$ (Section 2,
-Lemma 2.5 of Li–Wang, `arXiv:2204.01347`) from the canonical `PaperLib` pillar
+Lemma 2.5 of Li–Wang, `arXiv:2204.01347v1`) from the canonical `PaperLib` pillar
 `PaperLib.Nat.dusart_exists_prime_Ioc` ($x \ge 396738$) together with a verified finite prime ladder
 covering $[3275, 396738]$, and establishes the analytic inequalities and prime-existence
 consequences used in Section 2 (Lemma 2.6, Remark 2.7, and the large-$n$ odd-multiple prime

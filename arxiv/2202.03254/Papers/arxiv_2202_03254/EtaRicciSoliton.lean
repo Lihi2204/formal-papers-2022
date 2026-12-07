@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Krishnendu De, Young Jin Suh, and Uday Chand De,
 "Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with
-different gradient solitons", arXiv:2202.03254 (v1), https://arxiv.org/abs/2202.03254 (DOI:
+different gradient solitons", arXiv:2202.03254 (v2), https://arxiv.org/abs/2202.03254 (DOI:
 10.1142/S0219887823501748). Original paper copyright (c) 2022 the author(s), licensed under CC BY
 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 Formalization of Section 4 of Krishnendu De, Young Jin Suh, and Uday Chand De, *Characterizations
 of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with different gradient
-solitons* (`arXiv:2202.03254v1`), covering $\eta$-Ricci solitons with potential vector field equal
+solitons* (`arXiv:2202.03254v2`), covering $\eta$-Ricci solitons with potential vector field equal
 to the unit timelike fluid velocity $\rho$ and auxiliary $1$-form equal to $\mathcal{B}$, Killing
 vector field equivalences, repaired pressure-threshold `↔` characterizations across both signs of
 $f_{\mathcal{R}}(\mathcal{R}_0)$, four-dimensional Einstein static spacetime counterexamples
@@ -80,7 +80,7 @@ four-dimensional de Sitter and Einstein static Starobinsky witnesses.
 
 ## Source correspondence
 
-- `arXiv:2202.03254v1` (`gradient_soliton_in_F_R_-gravity.tex`):
+- `arXiv:2202.03254v2` (`gradient_soliton_in_F_R_-gravity.tex`):
   - Section 4, Eqs. (4.1)–(4.7) (–):
     `ricciTensor_eq_of_isEtaRicciSoliton_velocity`,
     `scalarCurvature_eq_of_isEtaRicciSoliton_velocity`,

@@ -37,20 +37,20 @@ Carathéodory's theorem) for `arXiv:2205.00336` under standard Lean axioms.
   `classD1`.
 - `Papers.arxiv_2205_00336.pwl_implementation_caratheodory`,
   `Papers.arxiv_2205_00336.pwl_implementation_caratheodory_eq_of_rightDeriv_max_zero`:
-  Carathéodory $(n + 3)$-knot reduction matching `\ref{thrm-pwl-implementation}` (without
+  Carathéodory $(n + 3)$-knot reduction matching Theorem 1 (without
   global monotonicity, preserving total variation, sample values, and sample-sum right derivative).
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`\ref{thrm-pwl-implementation}`) and
-`supplement.tex` (proof of Theorem `\ref{thrm-pwl-implementation}`).
+Corresponds to `paper.tex` (Theorem 1) and
+`supplement.tex` (proof of Theorem 1).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,6 +66,7 @@ section HingeBasis
 /-- A function `g : ℝ → ℝ` is continuous and piecewise linear with at most `K` knots if it is
 continuous and there exists a finite set `S` of cardinality `≤ K` such that `g` is affine on every
 closed interval `[a, b]` whose interior `(a, b)` is disjoint from `S`. -/
+@[expose]
 def IsPiecewiseLinearWithKnots (g : ℝ → ℝ) (K : ℕ) : Prop :=
   Continuous g ∧ ∃ S : Finset ℝ, S.card ≤ K ∧
     ∀ a b : ℝ, (∀ t ∈ Set.Ioo a b, t ∉ S) → ∃ m c : ℝ, ∀ t ∈ Set.Icc a b, g t = m * t + c
@@ -442,17 +443,20 @@ private lemma sum_range_dite_fin {M : ℕ} (f : Fin M → ℝ) :
   exact Finset.sum_congr rfl fun m _ ↦ by simp [m.isLt]
 
 /-- Left endpoint of the `m`-th sorted gap interval. -/
+@[expose]
 def gapA {n : ℕ} (y : Fin n → ℝ) (m : Fin (n - 1)) : ℝ := y ⟨m.1, by omega⟩
 
 lemma gapA_def {n : ℕ} (y : Fin n → ℝ) (m : Fin (n - 1)) : gapA y m = y ⟨m.1, by omega⟩ := rfl
 
 /-- Right endpoint of the `m`-th sorted gap interval. -/
+@[expose]
 def gapB {n : ℕ} (y : Fin n → ℝ) (m : Fin (n - 1)) : ℝ := y ⟨m.1 + 1, by omega⟩
 
 lemma gapB_def {n : ℕ} (y : Fin n → ℝ) (m : Fin (n - 1)) : gapB y m = y ⟨m.1 + 1, by omega⟩ :=
   rfl
 
 /-- Convex combination knot in the `m`-th gap interval `[gapA y m, gapB y m]`. -/
+@[expose]
 def gapU {n : ℕ} (y : Fin n → ℝ) (r : Fin (n - 1) → ℝ) (m : Fin (n - 1)) : ℝ :=
   gapA y m + r m * (gapB y m - gapA y m)
 
@@ -460,6 +464,7 @@ lemma gapU_def {n : ℕ} (y : Fin n → ℝ) (r : Fin (n - 1) → ℝ) (m : Fin 
     gapU y r m = gapA y m + r m * (gapB y m - gapA y m) := rfl
 
 /-- Previous active right-piece slope preceding gap index `k`. -/
+@[expose]
 def prevSlope {n : ℕ} (y : Fin n → ℝ) (s : Fin (n - 1) → ℝ) : ℕ → ℝ
   | 0 => 0
   | k + 1 => if hk : k < n - 1 then
@@ -474,6 +479,7 @@ lemma prevSlope_succ {n : ℕ} (y : Fin n → ℝ) (s : Fin (n - 1) → ℝ) (k 
     else prevSlope y s k := rfl
 
 /-- Hinge weight vector for the two-piece gap spline construction. -/
+@[expose]
 def gapW {n : ℕ} (y : Fin n → ℝ) (L s : Fin (n - 1) → ℝ) :
     Fin ((n - 1) + (n - 1) + 1) → ℝ :=
   Fin.append (Fin.append
@@ -488,6 +494,7 @@ lemma gapW_def {n : ℕ} (y : Fin n → ℝ) (L s : Fin (n - 1) → ℝ) :
       (fun _ : Fin 1 ↦ -prevSlope y s (n - 1)) := rfl
 
 /-- Knot vector for the two-piece gap spline construction. -/
+@[expose]
 def gapUAll {n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) (r : Fin (n - 1) → ℝ) :
     Fin ((n - 1) + (n - 1) + 1) → ℝ :=
   Fin.append (Fin.append (gapA y) (gapU y r))
@@ -498,6 +505,7 @@ lemma gapUAll_def {n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) (r : Fin (n - 1) �
       (fun _ : Fin 1 ↦ y ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩) := rfl
 
 /-- Two-piece continuous piecewise-linear gap spline with baseline `β₀` and slopes `L`, `s`. -/
+@[expose]
 def gapFun {n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) (β₀ : ℝ)
     (L s r : Fin (n - 1) → ℝ) (t : ℝ) : ℝ :=
   β₀ + ∑ k : Fin ((n - 1) + (n - 1) + 1), gapW y L s k * max (t - gapUAll hn y r k) 0
@@ -508,6 +516,7 @@ lemma gapFun_def {n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) (β₀ : ℝ)
       β₀ + ∑ k : Fin ((n - 1) + (n - 1) + 1), gapW y L s k * max (t - gapUAll hn y r k) 0 := rfl
 
 /-- Asymptotic right endpoint value of `gapFun` beyond the largest sample coordinate. -/
+@[expose]
 def gapEnd {n : ℕ} (y : Fin n → ℝ) (β₀ : ℝ) (L s r : Fin (n - 1) → ℝ) : ℝ :=
   β₀ + ∑ m : Fin (n - 1),
     if gapA y m < gapB y m then (L m * r m + s m * (1 - r m)) * (gapB y m - gapA y m) else 0
@@ -518,6 +527,7 @@ lemma gapEnd_def {n : ℕ} (y : Fin n → ℝ) (β₀ : ℝ) (L s r : Fin (n - 1
       else 0 := rfl
 
 /-- Sum of absolute hinge weight jumps bounding the right-derivative total variation of `gapFun`. -/
+@[expose]
 def gapTV {n : ℕ} (y : Fin n → ℝ) (L s : Fin (n - 1) → ℝ) : ℝ :=
   ∑ k : Fin ((n - 1) + (n - 1) + 1), |gapW y L s k|
 
@@ -981,7 +991,7 @@ theorem pwl_implementation_monotone {n : ℕ} (hn : 0 < n) {σ b : ℝ} (hb : 0 
 
 end MonotonePWL
 
-/-! ### 3. Carathéodory `(n + 3)`-Knot Reduction (`\ref{thrm-pwl-implementation}`) -/
+/-! ### 3. Carathéodory `(n + 3)`-Knot Reduction (Theorem 1) -/
 
 section CaratheodoryReduction
 
@@ -1106,7 +1116,7 @@ private lemma caratheodory_of_classD1 {n : ℕ} (hn : 0 < n) {σ b : ℝ} (hb : 
     · rw [le_antisymm (le_sampleMax hn x i) (not_lt.mp hlt)]; exact hmax0
 
 /-- Carathéodory `(n + 3)`-knot piecewise-linear reduction matching
-`\ref{thrm-pwl-implementation}` in `arXiv:2205.00336` (preserving total variation, sample
+Theorem 1 in `arXiv:2205.00336` (preserving total variation, sample
 values, and sum of right derivatives without requiring global monotonicity). -/
 theorem pwl_implementation_caratheodory {n : ℕ} (hn : 0 < n) {σ b : ℝ} (hb : 0 ≤ b)
     (x : Fin n → ℝ) {g : ℝ → ℝ} (hg : g ∈ classD1 σ hn b x) :

@@ -1,5 +1,7 @@
 # Formalization of *The work of James Maynard* (`arXiv:2207.03463v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kannan Soundararajan's International Congress of Mathematicians 2022 Fields
 Medal laudatio surveying the mathematical work of James Maynard on prime clusters, restricted
 decimal digits of primes, and the Duffin–Schaeffer conjecture in metric Diophantine approximation.

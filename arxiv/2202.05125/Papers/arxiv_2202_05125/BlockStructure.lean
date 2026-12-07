@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jonas Berx, "Hierarchical deposition and scale-free networks: a visibility algorithm approach",
-arXiv:2202.05125 (v1), https://arxiv.org/abs/2202.05125, published in Phys. Rev. E 106, 064305
+arXiv:2202.05125 (v3), https://arxiv.org/abs/2202.05125, published in Phys. Rev. E 106, 064305
 (2022), https://doi.org/10.1103/PhysRevE.106.064305. Original paper copyright (c) 2022 Jonas Berx,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Interlacing
 
 This module formalizes Section II.C and the block-matrix and link-vector structure of Appendix A
 from Jonas Berx, *"Hierarchical deposition and scale-free networks: a visibility algorithm
-approach"* (`arXiv:2202.05125v1`):
+approach"* (`arXiv:2202.05125v3`):
 
 1. **Ruler function and $2$-adic valuation**: `rulerFunc_pos`, `rulerFunc_eq_padicValNat`, and
    exact shift identities for `xiShiftTwice`.

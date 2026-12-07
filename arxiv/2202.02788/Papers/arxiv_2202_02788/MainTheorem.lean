@@ -62,7 +62,7 @@ The proof combines:
 
 ## Source correspondence
 
-Corresponds to Keusch's paper (`arXiv:2202.02788v2`):
+Corresponds to Keusch's paper (`arXiv:2202.02788v3`):
 - Theorem 1 (Section 1; proof in Section 2): `Papers.arxiv_2202_02788.exists_fourEdgeWeighting`,
   `Papers.arxiv_2202_02788.hasVertexColoringWeighting_four`, and
   `Papers.arxiv_2202_02788.hasVertexColoringWeighting_four_iff_hasNoIsolatedEdge`.

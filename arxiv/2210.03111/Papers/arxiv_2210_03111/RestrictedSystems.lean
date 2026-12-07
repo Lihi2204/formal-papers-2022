@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 
 This module formalizes the restriction procedure of Section 5 (`main.tex:1080-1242`) of Maali
 Alkadhem and Misha Feigin, *Commutativity equations and their trigonometric solutions*
-(`arXiv:2210.03111v2`), under standard Lean axioms:
+(`arXiv:2210.03111v1`), under standard Lean axioms:
 
 1. Orthonormal coordinates $\xi \mapsto \sum_{p=1}^n \xi^p f_p$ on a non-isotropic intersection of
    mirrors $W_{\mathcal{B}} = \{x \in \mathbb{C}^N \mid (\beta, x) = 0 \ \forall \beta \in

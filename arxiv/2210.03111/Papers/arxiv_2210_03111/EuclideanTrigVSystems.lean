@@ -32,7 +32,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Cotangent
 
 This module formalizes under standard Lean axioms the first part of Section 2 of Maali Alkadhem
 and Misha Feigin, *Commutativity equations and their trigonometric solutions*
-(`arXiv:2210.03111v2`): holomorphic derivatives of `trigKernel` ($f'''(z) = \cot z$), third
+(`arXiv:2210.03111v1`): holomorphic derivatives of `trigKernel` ($f'''(z) = \cot z$), third
 partial derivatives of `coordTrigPrepotential`, $O(N, \mathbb{C})$ orthogonal invariance of the
 commutativity equations, equivalence with the cotangent bivector identity, and analytic
 continuation to `TrigRegDomain`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. R. Rajagopal, Casey Rodriguez, "On an
-   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v1),
+   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v2),
    https://arxiv.org/abs/2205.10875. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ This module formalizes the energetic structure and small-strain moduli of Sectio
 one-dimensional and three-dimensional slender-body orientation-preservation criteria of
 Section 3.2, and the transverse symmetry classification of Section 3.3 of K. R. Rajagopal and
 Casey Rodriguez, *"On an elastic strain-limiting special Cosserat rod model"*
-(`arXiv:2205.10875v1`), under standard Lean axioms.
+(`arXiv:2205.10875v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ Casey Rodriguez, *"On an elastic strain-limiting special Cosserat rod model"*
 
 ## Formalization Notes
 
-Three typographical slips in Sections 3.1 and 3.3 of `arXiv:2205.10875v1` are repaired and
+Three typographical slips in Sections 3.1 and 3.3 of `arXiv:2205.10875v2` are repaired and
 accompanied by concrete counterexamples:
 1. Line 580 prints `(1 / ζ ^ 2) * (v₁ ^ 2 + v₂ ^ 2)` in `Q*(m, n)`, under which `\partial W* /
    \partial n₁` vanishes identically instead of recovering `v₁`

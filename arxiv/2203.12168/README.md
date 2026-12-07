@@ -1,5 +1,7 @@
 # Averages of Exponential Twists of the von Mangoldt Function (`arXiv:2203.12168v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xiumin Ren and Wei Zhang, *"Averages of exponential twists of the von Mangoldt function"*, `arXiv:2203.12168v1` (`arXiv:2203.12168`).
 
 ## Formalization Notes

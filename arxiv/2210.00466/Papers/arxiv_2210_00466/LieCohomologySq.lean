@@ -166,7 +166,7 @@ private lemma evalMapAt_extendMvPoly_X_comm {N : Type*} [AddCommGroup N] [Module
     rw [evalOnePolyAt_map_C_single, extendMvPoly_tmul,
       ← polyEndHom_map_C K M σ (MvPolynomial.X i ^ d),
       evalMapAt_polyEndHom_of_conformal K ξ F hF,
-      substPartial_map_C, polyEndHom_map_C]
+      substPartial_map_C, polyEndHom_map_C, extendMvPoly_tmul]
     rfl
 
 omit [LieConformalModule K R M] in

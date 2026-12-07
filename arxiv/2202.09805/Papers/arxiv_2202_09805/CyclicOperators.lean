@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -42,7 +42,7 @@ evaluation for $p = 3$, $m = 1$, $e = 2$, proven under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.2.2 (`arXiv:2202.09805v1`, `sec:torsion-residues`):
+* Section 4.2.2 (`arXiv:2202.09805v5`, `sec:torsion-residues`):
   - Lemma `lem:cyclic-coefficients` and Equation `eq:cyclic-coefficients`:
     `cyclicDiffOp`, `cyclicDiffOp_injective`, `cyclicDiffOp_bijective`,
     `cyclicDiffOp_no_nontrivial_fixed_point`.
@@ -50,7 +50,7 @@ evaluation for $p = 3$, $m = 1$, $e = 2$, proven under standard Lean axioms.
     `cyclicDiffOp_cyclicInvOp`, `cyclicInvOp_cyclicDiffOp`, `cyclicInvOp_apply_eq`.
   - Remark `rem:torsion-residue-independent`: `cycShift`, `cyclicDiffOp_comp_cycShift`,
     `cycShift_cyclicInvOp`.
-* Section 5 (`arXiv:2202.09805v1`, Example `EG:nonsummable`):
+* Section 5 (`arXiv:2202.09805v5`, Example `EG:nonsummable`):
   - Explicit $\mathcal{L}_{\zeta_4}^{(1)}$ computation:
     `cyclicDiffOp_three_four_one_example`, `cyclicInvOp_three_four_one_example`.
 -/

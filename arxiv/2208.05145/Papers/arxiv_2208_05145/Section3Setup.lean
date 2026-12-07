@@ -32,12 +32,12 @@ Section 3 construction, reduced-fraction arithmetic, and Lemma 9 of Katerina San
 engineered Diophantine equations over $\mathbb{Q}$* (`arXiv:2208.05145v1`), in
 `namespace Papers.arxiv_2208_05145` (`main.tex`):
 
-1. **Section 3 parameters and polynomials** (`\eqref{eqn:kdef}`–`\eqref{eqn:fSdef}`):
+1. **Section 3 parameters and polynomials** (equations (4)–(9)):
    `santicolaExp` ($k$), `santicolaRootPoly` ($F_S$), `santicolaNonzeroRoots`, `santicolaKappa`
    ($\kappa_S$), `santicolaShift` ($s = 2^{\kappa_S} - 1$), `santicolaFactor` ($g_S$),
    `santicolaAux` ($h_S$), and `santicolaPoly` ($f_S$), together with their `_def` equations,
    evaluation identities, and threshold dominance `santicolaThreshold_le_santicolaShift`.
-2. **Reduced-fraction arithmetic and Lemma 9** (`\eqref{eqn:uvdef}`–`\eqref{eqn:gh}`):
+2. **Reduced-fraction arithmetic and Lemma 9** (equations (10)–(13)):
    `santicolaProdA` ($A$), `santicolaRedB` ($B$), `santicolaRedW` ($w$), coprimality
    `isCoprime_santicolaRedB_santicolaRedW`, vanishing equivalence `santicolaRedB_eq_zero_iff_mem`,
    cleared-denominator identities `aeval_santicolaFactor_mul_pow_santicolaRedW` and

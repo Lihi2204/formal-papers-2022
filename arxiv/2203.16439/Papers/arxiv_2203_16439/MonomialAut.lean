@@ -22,7 +22,7 @@ import Mathlib.GroupTheory.Index
 
 This module formalizes Section 3.1 (lines 202–221, 275–285, 311–330), the divisibility chain of
 Section 3.3.2, and the Section 7 group-order count `(v! * 2^v)^2` at `v = 4` from Shi et al.,
-"Self-dual Hadamard bent sequences" (`arXiv:2203.16439v1`):
+"Self-dual Hadamard bent sequences" (`arXiv:2203.16439v2`):
 
 1. **Signed permutation (monomial) group `M(v)`, sign-diagonal subgroup `S(v)`, and permutation
    subgroup `P(v)`**: `monomialSubgroup`, `signDiagSubgroup` (`≃* (n → ℤˣ)`), `permMatSubgroup`

@@ -1,5 +1,7 @@
 # Hausdorff Dimension of the Exceptional Set of Interval Piecewise Affine Contractions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of José Pedro Gaivão, *Hausdorff dimension of the exceptional set of interval piecewise affine contractions* (`arXiv:2211.14140v1`, 2022-11-25).
 
 ## Source & Attribution

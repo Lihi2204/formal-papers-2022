@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sina Kamali, Shayan Shabihi, Mohammad Taha
    Fakharian, Alireza Arbabi, Pouriya Tajmehrabi, Mohammad Saadati, Behnam Bahrak, "RPoA:
-   Redefined Proof of Activity", arXiv:2210.08923 (v1), https://arxiv.org/abs/2210.08923.
+   Redefined Proof of Activity", arXiv:2210.08923 (v3), https://arxiv.org/abs/2210.08923.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ public import Papers.arxiv_2210_08923.SecurityAndFees
 import Mathlib.Data.Fin.VecNotation
 
 /-!
-# RPoA: Redefined Proof of Activity (`arXiv:2210.08923v1`)
+# RPoA: Redefined Proof of Activity (`arXiv:2210.08923v3`)
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 Redefined Proof of Activity (RPoA) consensus protocol from Sina Kamali, Shayan Shabihi, Mohammad
 Taha Fakharian, Alireza Arbabi, Pouriya Tajmehrabi, Mohammad Saadati, and Behnam Bahrak,
-*RPoA: Redefined Proof of Activity*, `arXiv:2210.08923v1`.
+*RPoA: Redefined Proof of Activity*, `arXiv:2210.08923v3`.
 
 ## Main declarations
 
@@ -50,11 +50,11 @@ Taha Fakharian, Alireza Arbabi, Pouriya Tajmehrabi, Mohammad Saadati, and Behnam
 ## Source correspondence
 
 Covers every mathematical definition (Definitions 1–11, Equations (1)–(12)), figure behavior
-(Figure 1), and theorem (Theorem 1 and Appendix 1) in `arXiv:2210.08923v1`.
+(Figure 1), and theorem (Theorem 1 and Appendix 1) in `arXiv:2210.08923v3`.
 
 ## Formalization Notes
 
-Two statement discrepancies in `arXiv:2210.08923v1` are documented in
+Two statement discrepancies in `arXiv:2210.08923v3` are documented in
 `README.md#formalization-notes` and accompanied by compiling counterexamples and repaired
 theorems:
 1. In Section III.C (Theorem 1) and Appendix 1, the expected activity bound

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robin Delabays, Andrey Y. Lokhov, Melvyn
    Tyloo, Marc Vuffray, "Locating the source of forced oscillations in transmission power
-   grids", arXiv:2211.16064 (v1), https://arxiv.org/abs/2211.16064, DOI:
+   grids", arXiv:2211.16064 (v2), https://arxiv.org/abs/2211.16064, DOI:
    https://doi.org/10.1103/PRXEnergy.2.023009. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 # Definitions for SALO Forced Oscillation Localization
 
 Core definitions and definitional APIs for the System Agnostic Localization of Oscillations
-(SALO) framework (`arXiv:2211.16064v1`, *Methods* and *Supplementary Information* S1–S3).
+(SALO) framework (`arXiv:2211.16064v2`, *Methods* and *Supplementary Information* S1–S3).
 
 ## Main declarations
 
@@ -366,7 +366,7 @@ theorem saloRelaxedObjective_def {N d : ℕ} (X Δ : Fin N → EuclideanSpace �
   rfl
 
 /-- Literal transcription of the relaxed objective from `eq:L1_smart` / `eq:SALO_relaxed_app`
-in `arXiv:2211.16064v1`, omitting the factor of $2$ in $-f_l(k) A_{l,\cdot}^\top$. -/
+in `arXiv:2211.16064v2`, omitting the factor of $2$ in $-f_l(k) A_{l,\cdot}^\top$. -/
 noncomputable def saloRelaxedUnscaledPaper {N d : ℕ} (X Δ : Fin N → EuclideanSpace ℝ (Fin d))
     (A : Matrix (Fin d) (Fin d) ℝ) (γ : Fin d → ℝ) (k : ℤ) : ℝ :=
   Matrix.trace (Aᵀ * A * empCovXX X) - 2 * Matrix.trace (A * empCovXDelta X Δ) +

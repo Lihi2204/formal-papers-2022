@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2207.14495"
     source_category: "arxiv"
     arxiv: "2207.14495"
+    arxiv_version: "v1"
     submitted_date: "2022-07-29"
     doi: "10.5281/zenodo.7997988"
     venue: "Agust\\'in-Aquino, Octavio A. Wang-Sun formula in GL(Z/2kZ). Integers 23 (2023), Paper No. A37, 7 pp"

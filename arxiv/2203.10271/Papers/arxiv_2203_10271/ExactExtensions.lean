@@ -42,7 +42,7 @@ import TauCeti.Algebra.Lie.Solvable.Basic
 This module formalizes the semidirect extension constructions from toric and reductive
 subalgebras of $\mathrm{Der}(N)$, the characterization of exact Lie algebras via the solvable
 radical, and the absence of maximal non-exact nilradical extensions, following V. V. Gorbatsevich,
-*On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271v1`).
+*On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271`).
 
 ## Main results
 
@@ -65,10 +65,10 @@ radical, and the absence of maximal non-exact nilradical extensions, following V
 
 ## Source correspondence
 
-* Introduction of Gorbatsevich (`arXiv:2203.10271v1`): solvable extensions $N \rtimes T$ from
+* Introduction of Gorbatsevich (`arXiv:2203.10271`): solvable extensions $N \rtimes T$ from
   toric derivation subalgebras, exactness equivalence on the solvable radical, and absence of
   maximal non-exact extensions via direct sums with semisimple Lie algebras.
-* Section 3 of Gorbatsevich (`arXiv:2203.10271v1`): standard exact extensions
+* Section 3 of Gorbatsevich (`arXiv:2203.10271`): standard exact extensions
   $S + T + N$ from reductive subalgebras of $\mathrm{Der}(N)$.
 
 ## Formalization Notes

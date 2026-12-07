@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangfang Liu, Wanjie Tong, Yang Yang,
    Zhengfen Sun, Caili Guo, "Task-Oriented Image Semantic Communication Based on Rate-Distortion
-   Theory", arXiv:2201.10929 (v1), https://arxiv.org/abs/2201.10929. Original paper copyright
+   Theory", arXiv:2201.10929 (v3), https://arxiv.org/abs/2201.10929. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ rate–distortion at fixed downstream conditional decoder, and a concrete non-va
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2201.10929v1`):
+In `main.tex` (`arXiv:2201.10929v3`):
 - Section III-B (Theorem 1, Eqs. (18)–(21), `main.tex:370–393`): `effectiveSemanticDistortion`,
   `toscSr_selfConsistent_equations`.
 - Section III-B (Eqs. (22)–(23), `main.tex:399–416`): `blahutArimotoSurrogate`,
@@ -57,7 +57,7 @@ In `main.tex` (`arXiv:2201.10929v1`):
    interior positivity (`0 < pX x`, `0 < pYGivenX x y`, `0 < q x xHat`) implicit in Theorem 1
    and used in Appendix B (`main.tex:1031–1144`) for open-simplex KKT differentiation and division
    by `p(x)`, `p(xHat | x)`, and `p(xHat)`.
-2. In `arXiv:2201.10929v1`, Eq. (23) (`main.tex:410`) writes `\sum_{\bm{y}}` instead of
+2. In `arXiv:2201.10929v3`, Eq. (23) (`main.tex:410`) writes `\sum_{\bm{y}}` instead of
    `\sum_{\bm{x}}` and divides by `p_k(\hat{\bm{x}})` rather than `p_{k+1}(\hat{\bm{x}})` in the
    Bayesian downstream conditional update; `blahutArimoto_step_monotone_descent` uses
    `downstreamCondLaw`, which sums over `x` and normalizes by `channelMarginal pX q`.
@@ -365,7 +365,7 @@ private lemma gibbsChannel_eq_of_rowMultiplier
     exact hsum1)
   rw [gibbsChannel_def, hZ, div_inv_eq_mul, mul_comm, hq_exp xHat]
 
-/-- **Theorem 1 (`arXiv:2201.10929v1`, Eqs. (18)–(21), `main.tex:370–393`; proved in Appendix B
+/-- **Theorem 1 (`arXiv:2201.10929v3`, Eqs. (18)–(21), `main.tex:370–393`; proved in Appendix B
 titled "Proof of Theorem 2", `main.tex:1017–1144`)**: any interior row-stochastic local
 minimizer `q` of `extendedRateDistortionLagrangian` satisfies the coupled self-consistent Gibbs
 encoder equation, output marginal equation, Bayesian downstream conditional equation, and
@@ -1038,7 +1038,7 @@ theorem blahutArimoto_step_monotone_descent
   have hstep0 := blahutArimotoSurrogate_self pX dR pYGivenX pY lam β q
   exact hstep2.trans (hstep1.trans_eq hstep0)
 
-/-- **Fixed-decoder reduction (`arXiv:2201.10929v1`, Section III-B)**: for a fixed downstream
+/-- **Fixed-decoder reduction (`arXiv:2201.10929v3`, Section III-B)**: for a fixed downstream
 conditional decoder `condDec`, comparing `blahutArimotoSurrogate` across any two interior pairs
 `(q₁, r₁)` and `(q₂, r₂)` reduces identically to comparing the classical rate–distortion
 double-minimization objective with effective distortion

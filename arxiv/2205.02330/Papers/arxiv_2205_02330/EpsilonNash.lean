@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Finite-Player Group Cost, Empirical-Mean SDEs, and $\varepsilon$-Nash Equilibrium Reduction
 
 This module formalizes Appendix A.3 of Angiuli, Detering, Fouque, Laurière,
-and Lin (`arXiv:2205.02330v1`), connecting the limiting Mean Field Control Game optimal strategy
+and Lin (`arXiv:2205.02330v4`), connecting the limiting Mean Field Control Game optimal strategy
 $\alpha^\infty$ to an $\varepsilon$-Nash equilibrium for the finite-player coalition game:
 
 1. **Limiting feedback control and empirical-mean SDE dynamics**: the closed-loop limiting
@@ -68,7 +68,7 @@ $\alpha^\infty$ to an $\varepsilon$-Nash equilibrium for the finite-player coali
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.02330v1`):
+* `main.tex` (`arXiv:2205.02330v4`):
   * , , : limiting feedback control empirical
     averages and empirical-mean SDEs, finite-player group cost, and $\varepsilon$-Nash equilibrium
     reduction principle.
@@ -76,7 +76,7 @@ $\alpha^\infty$ to an $\varepsilon$-Nash equilibrium for the finite-player coali
 ## Formalization notes
 
 * In  (`main.tex`, lines 784–790,
-  `arXiv:2205.02330v1`), averaging lines 775–780 omits $\sigma$ on the Brownian sums (printing
+  `arXiv:2205.02330v4`), averaging lines 775–780 omits $\sigma$ on the Brownian sums (printing
   $1/N$ and $1/(MN)$) and prints $\bar{\mu}_t$ for $\bar{\mu}_t^\infty$. See
   `isMultiItoProcess_groupEmpMean`, `isMultiItoProcess_globalEmpMean`, and
   `paper_empMean_sde_discrepancy`.

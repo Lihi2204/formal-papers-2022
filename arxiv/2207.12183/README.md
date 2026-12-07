@@ -1,9 +1,11 @@
 # Formalization of `arXiv:2207.12183`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 **Source preprint**: Amin Ghodousian (listed as `Amin Ghodousiana` in source metadata) and Sara Zal,
-*Comparison of solutions resulted from direct problems formulated as FRE*, `arXiv:2207.12183`
+*Comparison of solutions resulted from direct problems formulated as FRE*, `arXiv:2207.12183v1`
 (`main.tex`).
 
 The notes below record the mathematical statement discrepancies identified during formalization of

@@ -1,18 +1,20 @@
-# Rainbow Spanning Trees in Randomly Coloured $G_{k\text{-out}}$ (`arXiv:2210.01327v1`)
+# Rainbow Spanning Trees in Randomly Coloured $G_{k\text{-out}}$ (`arXiv:2210.01327v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Rainbow spanning trees in randomly coloured $G_{k-out}$*
 - **Author(s)**: Deepak Bal, Alan Frieze, Pawel Pralat
 - **Copyright**: Copyright © 2022 Deepak Bal, Alan Frieze, Pawel Pralat (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.01327 (`arXiv:2210.01327v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2210.01327 (`arXiv:2210.01327v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all compiled definitions, constructions, lemmas, Theorem 1, and sharpness bounds ($q \le n - 2$ and $k = 1$) of `arXiv:2210.01327v1` (`Rkout.tex`). Where the preprint relies on false intermediate claims (Section 2.1 multi-subset colour monotonicity, Section 2.2 contiguity of $\Gamma_2$ with $M_1 \oplus M_2$, the multigraph bridgeless component bound in `\eqref{eq3}`, and the Section 3.3 $\Psi$-ratio bound), this formalization proves explicit counterexamples in Lean 4 and establishes repaired arguments directly.
+- **Scope**: Formalizes all compiled definitions, constructions, lemmas, Theorem 1, and sharpness bounds ($q \le n - 2$ and $k = 1$) of `arXiv:2210.01327v2` (`Rkout.tex`). Where the preprint relies on false intermediate claims (Section 2.1 multi-subset colour monotonicity, Section 2.2 contiguity of $\Gamma_2$ with $M_1 \oplus M_2$, the multigraph bridgeless component bound in `\eqref{eq3}`, and the Section 3.3 $\Psi$-ratio bound), this formalization proves explicit counterexamples in Lean 4 and establishes repaired arguments directly.
 
 ## Module Map
 
@@ -35,7 +37,7 @@
 
 ## Formalization Notes
 
-This note documents mathematically false statements and proof steps encountered while formalizing Deepak Bal, Alan Frieze, and Paweł Prałat, *Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`, `Rkout.tex`) under its standing assumptions, together with the verified Lean 4 counterexamples and repairs used in `Papers.arxiv_2210_01327`.
+This note documents mathematically false statements and proof steps encountered while formalizing Deepak Bal, Alan Frieze, and Paweł Prałat, *Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`, `Rkout.tex`) under its standing assumptions, together with the verified Lean 4 counterexamples and repairs used in `Papers.arxiv_2210_01327`.
 
 1. **Section 2.1 (`Rkout.tex:264–274`): Multi-subset colour monotonicity fails.**
    - *False claim*: Section 2.1 claims that for any family of edge subsets $X_1, X_2, \dots \subseteq X$, the probability that *at least one* $X_i$ is rainbow under a uniformly random bijection from an equitable $(q+1)$-colouring is at least the corresponding probability under an equitable $q$-colouring, asserting Case 1 and Case 2 couplings directly compare completion probabilities across all subsets simultaneously.

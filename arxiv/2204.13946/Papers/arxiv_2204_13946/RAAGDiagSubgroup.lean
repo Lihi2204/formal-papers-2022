@@ -16,41 +16,43 @@ public import Papers.arxiv_2204_13946.RAAGWeakModules
 # Diagonal Subgroups, Abelian-Primitive Elements, and `Γ₂` Counterexample
 
 Formalizes the middle part of Section 6 of Ciobanu--Garreta (`arxiv:2204.13946`):
-1. Centralizers of products of weak-module cliques (`\label{lem:C(gh)}`).
-2. `diagGen` and PE-definability of `R_{diag, S}` (`\label{l: diag_PE_def}`).
-3. The diagonal subgroup `diagSubgroup` (`G_{diag, S₁, S₂}`), `KDiag`, Lemma
-   `\label{lem:ap_elements}` (PE-definability of `G_{diag, S₁, S₂}`, abelian-primitivity of
+1. Centralizers of products of weak-module cliques (Lemma 6.10).
+2. `diagGen` and PE-definability of `R_{diag, S}` (Lemma 6.12).
+3. The diagonal subgroup `diagSubgroup` (`G_{diag, S₁, S₂}`), `KDiag`, Lemma 6.13 (PE-definability
+   of `G_{diag, S₁, S₂}`, abelian-primitivity of
    `h₁, h₂`, and ambient PE-definability of `R_{h₁}, R_{h₂}, R_{h₁, h₂}` restricted to
    `G_{diag, S₁, S₂}` inside `(A(Γ), ab)`), together with the disproof witness
    `gamma2_diagSubgroup_commutator_witness` showing `G' ∩ G_d ≠ G_d'` on `Γ₂`.
 
 ## Main declarations
 
-- `CiobanuGarreta.RAAGs.centralizer_clique_mul_clique_weakModules` (`\label{lem:C(gh)}`).
-- `CiobanuGarreta.RAAGs.diagGen`, `CiobanuGarreta.RAAGs.isPEDefinableIn_relDiag_weakModule`
-  (`\label{l: diag_PE_def}`).
-- `CiobanuGarreta.RAAGs.diagSubgroup`, `CiobanuGarreta.RAAGs.KDiag`,
-  `CiobanuGarreta.RAAGs.isPEDefinableIn_diagSubgroup`,
-  `CiobanuGarreta.RAAGs.isAbelianPrimitive_diagGen_left`,
-  `CiobanuGarreta.RAAGs.isAbelianPrimitive_diagGen_right`,
-  `CiobanuGarreta.RAAGs.isPEDefinableIn_diagSubgroup_relElem_left`,
-  `CiobanuGarreta.RAAGs.isPEDefinableIn_diagSubgroup_relElem_right`,
-  `CiobanuGarreta.RAAGs.isPEDefinableIn_diagSubgroup_relPair` (`\label{lem:ap_elements}`).
-- `CiobanuGarreta.RAAGs.gamma2Graph`, `CiobanuGarreta.RAAGs.gamma2_diagSubgroup_commutator_witness`.
+- `Papers.arxiv_2204_13946.RAAGs.centralizer_clique_mul_clique_weakModules` (Lemma 6.10).
+- `Papers.arxiv_2204_13946.RAAGs.diagGen`,
+  `Papers.arxiv_2204_13946.RAAGs.isPEDefinableIn_relDiag_weakModule`
+  (Lemma 6.12).
+- `Papers.arxiv_2204_13946.RAAGs.diagSubgroup`, `Papers.arxiv_2204_13946.RAAGs.KDiag`,
+  `Papers.arxiv_2204_13946.RAAGs.isPEDefinableIn_diagSubgroup`,
+  `Papers.arxiv_2204_13946.RAAGs.isAbelianPrimitive_diagGen_left`,
+  `Papers.arxiv_2204_13946.RAAGs.isAbelianPrimitive_diagGen_right`,
+  `Papers.arxiv_2204_13946.RAAGs.isPEDefinableIn_diagSubgroup_relElem_left`,
+  `Papers.arxiv_2204_13946.RAAGs.isPEDefinableIn_diagSubgroup_relElem_right`,
+  `Papers.arxiv_2204_13946.RAAGs.isPEDefinableIn_diagSubgroup_relPair` (Lemma 6.13).
+- `Papers.arxiv_2204_13946.RAAGs.gamma2Graph`,
+  `Papers.arxiv_2204_13946.RAAGs.gamma2_diagSubgroup_commutator_witness`.
 
 ## Source correspondence
 
 - `main__1_.tex`:
-  - `\label{lem:C(gh)}`: `centralizer_clique_mul_clique_weakModules`.
-  - `\label{l: diag_PE_def}`: `isPEDefinableIn_relDiag_weakModule`.
-  - `\label{lem:ap_elements}`: `diagSubgroup`, `isPEDefinableIn_diagSubgroup`,
+  - Lemma 6.10: `centralizer_clique_mul_clique_weakModules`.
+  - Lemma 6.12: `isPEDefinableIn_relDiag_weakModule`.
+  - Lemma 6.13: `diagSubgroup`, `isPEDefinableIn_diagSubgroup`,
     `isAbelianPrimitive_diagGen_left`, `isAbelianPrimitive_diagGen_right`,
     `isPEDefinableIn_diagSubgroup_relElem_left`, `isPEDefinableIn_diagSubgroup_relElem_right`,
     `isPEDefinableIn_diagSubgroup_relPair`.
 
 ## Formalization notes
 
-In `\label{lem:ap_elements}`(3), the source asserts that `R_{h_1}, R_{h_2}, R_{h_1,h_2}` are
+In Lemma 6.13(3), the source asserts that `R_{h_1}, R_{h_2}, R_{h_1,h_2}` are
 PE-definable in `(G_d, ab_{G_d})` via `G_d' ≤ G'`, implicitly identifying `G' ∩ G_d` with `G_d'`.
 On the 4-vertex graph `Γ₂` (`gamma2Graph`), `[raagGen 0, raagGen 3] ∈ G' ∩ G_d` has trivial
 abelianization in `G` yet nontrivial image in `Abelianization G_d`
@@ -58,7 +60,7 @@ abelianization in `G` yet nontrivial image in `Abelianization G_d`
 We formulate Part (3) directly inside the ambient `(A(Γ), P, abelianPredSpec A(Γ))`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946.RAAGs
 
@@ -66,11 +68,11 @@ open SimpleGraph.RightAngledArtinGroup
 open Papers.arxiv_2204_13946 Papers.arxiv_2204_13946.Technical
 open scoped commutatorElement
 
-/-! ### 1. Centralizer of Products of Weak-Module Cliques (`\label{lem:C(gh)}`) -/
+/-! ### 1. Centralizer of Products of Weak-Module Cliques (Lemma 6.10) -/
 
 section WeakModuleProductCentralizer
 
-/-- **Centralizer of Weak-Module Products** (`\label{lem:C(gh)}`): if `S₁, S₂` are distinct
+/-- **Centralizer of Weak-Module Products** (Lemma 6.10): if `S₁, S₂` are distinct
 non-adjacent weak modules of `Γ` and `S₀ ⊆ S₁`, `T₀ ⊆ S₂` are nonempty finite subsets, then for
 `g = ∏_{v ∈ S₀} v` and `h = ∏_{u ∈ T₀} u`, `C_{A(Γ)}(g * h) = ⟨g * h⟩ ⊔ A_Γ(Z(g * h))` and
 `Z(g * h) ⊆ (S₁ ∪ S₂)ᶜ`, so `A_Γ(Z(g * h))` has zero exponent sums on `S₁ ∪ S₂`. -/
@@ -132,7 +134,7 @@ theorem centralizer_clique_mul_clique_weakModules {V : Type*} {Γ : SimpleGraph 
 
 end WeakModuleProductCentralizer
 
-/-! ### 2. `diagGen` and PE-Definability of `R_{diag, S}` (`\label{l: diag_PE_def}`) -/
+/-! ### 2. `diagGen` and PE-Definability of `R_{diag, S}` (Lemma 6.12) -/
 
 section RelDiagWeakModule
 
@@ -188,6 +190,7 @@ private lemma finset_noncommProd_eq_toList_prod {α β : Type*} [Monoid β]
   exact haux s.1 s.coe_toList.symm _
 
 /-- Product `∏_{v ∈ S} v` of standard generators over a finite clique `S`. -/
+@[expose]
 noncomputable def diagGen {V : Type*} [Finite V] (Γ : SimpleGraph V) (S : Set V)
     (hS : Γ.IsClique S) : Γ.RightAngledArtinGroup :=
   let FS : Finset V := (Set.toFinite S).toFinset
@@ -239,7 +242,7 @@ theorem diagGen_mem_parabolicSubgroup {V : Type*} [Finite V] (Γ : SimpleGraph V
   rw [raagGen_mem_parabolicSubgroup_iff]
   exact (Set.Finite.mem_toFinset _).mp (Finset.mem_toList.mp hw)
 
-/-- **PE-Definability of `R_{diag, S}`** (`\label{l: diag_PE_def}`): if `S` and `T` are distinct
+/-- **PE-Definability of `R_{diag, S}`** (Lemma 6.12): if `S` and `T` are distinct
 non-adjacent weak modules of a finite graph `Γ`, then `relDiag (expSumHom Γ) S` is
 PE-definable in `(A(Γ), ab)`. -/
 theorem isPEDefinableIn_relDiag_weakModule {V ι : Type*} [Finite V] [Primcodable ι]
@@ -320,12 +323,13 @@ theorem isPEDefinableIn_relDiag_weakModule {V ι : Type*} [Finite V] [Primcodabl
 
 end RelDiagWeakModule
 
-/-! ### 3. Diagonal Subgroup `G_{diag, S₁, S₂}` and Lemma `\label{lem:ap_elements}` -/
+/-! ### 3. Diagonal Subgroup `G_{diag, S₁, S₂}` and Lemma 6.13 -/
 
 section DiagSubgroup
 
 /-- The diagonal subgroup `G_{diag, S₁, S₂}` of `A(Γ)` consisting of elements whose exponent sums
 are constant on `S₁` and constant on `S₂`. -/
+@[expose]
 def diagSubgroup {V : Type*} (Γ : SimpleGraph V) (S₁ S₂ : Set V) :
     Subgroup Γ.RightAngledArtinGroup where
   carrier := {g | (∀ u ∈ S₁, ∀ v ∈ S₁, expSumHom Γ u g = expSumHom Γ v g) ∧
@@ -354,6 +358,7 @@ theorem diagSubgroup_normal {V : Type*} (Γ : SimpleGraph V) (S₁ S₂ : Set V)
       fun u hu v hv ↦ by simpa [map_mul, map_inv] using hn.2 u hu v hv⟩⟩
 
 /-- Normal subgroup `KDiag Γ S₁ S₂ = {g ∈ A(Γ) | ∀ s ∈ S₁ ∪ S₂, expSumHom Γ s g = 1}`. -/
+@[expose]
 def KDiag {V : Type*} (Γ : SimpleGraph V) (S₁ S₂ : Set V) :
     Subgroup Γ.RightAngledArtinGroup where
   carrier := {g | ∀ s ∈ S₁ ∪ S₂, expSumHom Γ s g = 1}
@@ -631,6 +636,7 @@ theorem isPEDefinableIn_diagSubgroup_relPair {V ι : Type*} [Finite V] [Primcoda
 /-! #### Erratum #4 Witness on `Γ₂`: `G' ∩ G_d ≠ G_d'` -/
 
 /-- The 4-vertex graph `Γ₂` with edges `{0-1, 0-2, 1-2, 2-3}` (`S₁ = {0, 1}`, `S₂ = {3}`). -/
+@[expose]
 def gamma2Graph : SimpleGraph (Fin 4) where
   Adj i j := i ≠ j ∧ ((i.1 ≤ 2 ∧ j.1 ≤ 2) ∨ (i.1 = 2 ∧ j.1 = 3) ∨ (i.1 = 3 ∧ j.1 = 2))
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by tauto⟩⟩

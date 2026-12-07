@@ -1,5 +1,7 @@
 # Boundedness and compactness of weighted composition operators and monomial operators (`arXiv:2212.02172v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of I. Chalendar and J. R. Partington, *Boundedness and compactness of weighted composition operators and monomial operators* (`arXiv:2212.02172v1`, *Archiv der Mathematik*, 2023), formalized with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and no external axiomatized megatheorems. Minor statement discrepancies in `arXiv:2212.02172v1` are repaired and documented with explicit standard-Lean-axiom counterexamples in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution

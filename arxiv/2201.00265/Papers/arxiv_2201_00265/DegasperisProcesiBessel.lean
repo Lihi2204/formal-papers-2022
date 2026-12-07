@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 Continuation of Section 3, Example 3.4 and Remark 3.5 (lines 1088–1125) of Lucy E. Barnes and
 Andrew N. W. Hone, *"Similarity reductions of peakon equations: the $b$-family"*
-(`arXiv:2201.00265v1`):
+(`arXiv:2201.00265v5`):
 * **Bessel-0 cylinder solutions at $a = 3 / 2$ ($\beta = 2$, lines 1088–1112)**: linear ODE and
   Riccati equation for $\varphi(\xi) = c_1 J_0(\xi) + c_2 Y_0(\xi)$, Painlevé III `(0, 2, 1, -1)`
   seed `dpBesselSeedW` and Forrester–Witte Proposition 4.3 `(0, 4, 4, -4)` rescaling (`\cite{fw}`),

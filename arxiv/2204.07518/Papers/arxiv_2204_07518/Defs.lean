@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Preliminaries, Rate Region, Local Decoders, Source Confusability, and Markov Coupling
 
 Core definitions and foundational lemmas for *Random Access in Distributed Source Coding*
-(`arXiv:2204.07518v1`, Sections II–IV):
+(`arXiv:2204.07518v2`, Sections II–IV):
 - Marginal distributions, base-$2$ joint and conditional Shannon entropies, chain rule,
   subadditivity, and strict entropy reduction under symbol merging (used in Theorem 3 and
   Theorem 6).

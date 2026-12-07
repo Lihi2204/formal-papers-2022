@@ -1,5 +1,7 @@
 # Differential Geometry of Space Curves: Forgotten Chapters (`arXiv:2212.09716v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Dmitry Fuchs, Ivan Izmestiev, Matteo Raffaelli, Gudrun
 Szewieczek, and Serge Tabachnikov, *Differential geometry of space curves: forgotten chapters*
 (`arXiv:2212.09716v1`, published in *The Mathematical Intelligencer* 46 (2024), no. 1, 9–21), from

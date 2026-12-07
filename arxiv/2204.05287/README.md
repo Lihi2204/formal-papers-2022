@@ -1,5 +1,7 @@
 # On monochromatic arithmetic progressions in binary words associated with pattern sequences (`arxiv-2204.05287`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Bartosz Sobolewski, *On monochromatic arithmetic progressions in binary words associated with pattern sequences* (`arXiv:2204.05287`, published in *Theoretical Computer Science*, DOI `10.1016/j.tcs.2024.114815`).
 
 ## Scope
@@ -13,7 +15,7 @@ Seven mathematical discrepancies in literal statements of the source preprint (i
 - **Title**: *On monochromatic arithmetic progressions in binary words associated with pattern sequences*
 - **Author(s)**: Bartosz Sobolewski
 - **Copyright**: Copyright © 2024 Bartosz Sobolewski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.05287 (`arXiv:2204.05287`); DOI: https://doi.org/10.1016/j.tcs.2024.114815; *Theoretical Computer Science*
+- **Source**: https://arxiv.org/abs/2204.05287 (`arXiv:2204.05287v2`); DOI: https://doi.org/10.1016/j.tcs.2024.114815; *Theoretical Computer Science*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

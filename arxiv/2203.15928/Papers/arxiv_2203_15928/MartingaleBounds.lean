@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric Hallman, Ilse C. F. Ipsen,
    "Precision-aware deterministic and probabilistic error bounds for floating point summation",
-   arXiv:2203.15928v3, https://arxiv.org/abs/2203.15928, DOI:
+   arXiv:2203.15928v1, https://arxiv.org/abs/2203.15928, DOI:
    https://doi.org/10.1007/s00211-023-01370-y. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -96,7 +96,7 @@ for floating-point summation:
 
 ## Formalization Notes
 
-* In  (`main.tex:352-366`, `arXiv:2203.15928v3`), the statement assumes only that
+* In  (`main.tex:352-366`, `arXiv:2203.15928v1`), the statement assumes only that
   $|Z_k - Z_{k-1}| \le c_k$ ($2 \le k \le n$) holds simultaneously with probability at least
   $1 - \eta$. Because $|Z_k - Z_{k-1}|$ is $\mathcal{F}_k$-measurable rather than predictable
   ($\mathcal{F}_{k-1}$-measurable), conditioning on the event
@@ -107,7 +107,7 @@ for floating-point summation:
   $M_k = u_k |A_k|$, for which `relaxed_azuma_hoeffding_seq` and
   `IsMixedPrecisionRoundoffSeq.measureReal_abs_sum_le_of_good` prove the $1 - (\delta + \eta)$
   bound.
-* In  (`mixedPrec.tex:52-53`, `arXiv:2203.15928v3`), display (5.4) retains a stray
+* In  (`mixedPrec.tex:52-53`, `arXiv:2203.15928v1`), display (5.4) retains a stray
   scalar $u$ alongside $\tilde{h}$, whereas the proof (`mixedPrec.tex:88`) derives and uses
   $\lambda_{n,\eta}\sqrt{2\tilde{h}}\exp(\lambda_{n,\eta}^2\tilde{h})$ because individual precisions
   $u_\ell^2$ are absorbed into $\tilde{h}$; `phiWeighted` formalizes the exact proof expression,

@@ -62,7 +62,7 @@ Section 2.3, lines 192--230):
   `MemBarron3`, `barronNorm3`.
 * Vector Barron space $\mathcal{B}^s(\Omega; \mathbb{R}^d)$ (lines 213--215): `MemVecBarron`,
   `vecBarronNorm`, `MemVecBarron3`, `vecBarronNorm3`.
-* Gradient Barron-norm bound (`\label{lem::vector_bnorm}`, lines 217--229):
+* Gradient Barron-norm bound (Lemma 2.3, lines 217--229):
   `memVecBarron_gradient_of_memBarron_add_one`.
 
 ## Formalization Notes

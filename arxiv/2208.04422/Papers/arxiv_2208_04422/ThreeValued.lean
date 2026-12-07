@@ -22,7 +22,7 @@ public import Mathlib.Topology.UnitInterval
 This module formalizes the syntax, three-valued semantics, fuzzy truth sets, negation
 undefinability theorem, and positive connective-definability equivalences for three-valued logic
 from Section 5 of Sophia Knight, Pavel Naumov, Qi Shi, and Vigasan Suntharraj,
-*"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v1`):
+*"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v2`):
 
 1. **Three truth values and unit-interval embedding (`TriVal`)**: the three truth values `zero`
    ($0$, false), `half` ($1/2$, unknown), and `one` ($1$, true), endowed with `Fintype`
@@ -61,7 +61,7 @@ from Section 5 of Sophia Knight, Pavel Naumov, Qi Shi, and Vigasan Suntharraj,
 
 ## Source correspondence
 
-All anchors refer to `main.tex` (`arXiv:2208.04422v1`):
+All anchors refer to `main.tex` (`arXiv:2208.04422v2`):
 
 - Section 5 (`\section{Three-Valued Logic}`, lines 584–616) and Figure 9
   (, `Images/3-valued-welcome.pdf`): `TriVal`,

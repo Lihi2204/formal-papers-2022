@@ -22,9 +22,9 @@ sources:
     url: "https://arxiv.org/abs/2205.00595"
     source_category: "arxiv"
     arxiv: "2205.00595"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2022-05-01"
-    updated_date: "2022-05-01"
+    updated_date: "2022-07-04"
     venue: "arXiv math.AT"
 
 classification:

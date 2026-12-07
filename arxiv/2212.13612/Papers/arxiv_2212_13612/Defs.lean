@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Defines the compound-symmetric positive-definite cone $\mathcal{C}_d$, the compo
 rectangle $\mathcal{R}_d$, the linear cone isomorphism $\mathbf{C}_d : \mathbb{R}_{>0}^2 \to
 \mathcal{C}_d$, compound-symmetric precision and variance-covariance matrices, sample scatter
 statistics, compound-symmetric Gaussian likelihoods, normalizing constants, and prior measures
-from `arXiv:2212.13612v1` (Sections 1, 2, 3.2, 4, and Appendix B).
+from `arXiv:2212.13612v2` (Sections 1, 2, 3.2, 4, and Appendix B).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ from `arXiv:2212.13612v1` (Sections 1, 2, 3.2, 4, and Appendix B).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`):
+* `main.tex` (`arXiv:2212.13612v2`):
   * Section 1, Section 2: `csCone`, `csLinTransMat`, `csLinTransInvMat`, `csLinTrans`,
     `csLinTransInv`, `csPrecLikelihood`, `csCovLikelihood`, `csGammaLinearPriorMeasure`,
     `csInvGammaLinearPriorMeasure`.

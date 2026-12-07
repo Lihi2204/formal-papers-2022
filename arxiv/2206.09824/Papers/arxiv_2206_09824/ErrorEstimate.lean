@@ -11,8 +11,9 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2206_09824.ConvexificationEstimate
+public import Papers.arxiv_2206_09824.Convexification
 
+import Papers.arxiv_2206_09824.ConvexificationEstimate
 import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomain
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
@@ -41,8 +42,8 @@ for Section 4 of `arXiv:2206.09824v1` on the supercritical Hilbert–Sobolev spa
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`):
-* Section 4: Theorem 4.2 (`\label{thm4.2}`, `\eqref{error_est}`) and
-  Remark 4.2 (`\eqref{4.20}`).
+* Section 4: Theorem 4.2 (`main.tex` lines 1329–1350) and
+  Remark 4.2 (`main.tex` lines 1389–1395).
 
 ## Formalization Notes
 
@@ -88,7 +89,7 @@ theorem theorem_4_2_error_estimate (hd : 1 ≤ d)
     {F : EuclideanSpace ℝ (Fin d) × ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
     (hF : ContDiff ℝ 2 F) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
     {M : ℝ} (hM : 0 ≤ M) :
-    let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ
+    (let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ;
     ∀ {β : ℝ}, 1 < β →
       ∃ lam₀ > 0, ∀ (C_bc : ℝ), ∃ C_err > 0,
       ∀ {lam : ℝ}, lam₀ ≤ lam →
@@ -120,7 +121,7 @@ theorem theorem_4_2_error_estimate (hd : 1 ≤ d)
       η * ‖v_eps - v_min‖ ^ 2 ≤
       C_err * (lam ^ 4 * δ ^ 2 *
         (∫ x, carlemanWeight lam β x₀ x ∂(TauCeti.PDE.surfaceMeasure Ω)) +
-        η * ‖v_eps‖ ^ 2) := by
+        η * ‖v_eps‖ ^ 2)) := by
   intro hΩ_lip β hβ
   obtain ⟨lam₀, hlam₀, C, hC, hconv⟩ :=
     theorem_4_1_strong_convexity hd hΩ hΩ_ne hx₀ hp hF hε₀ hM hβ
@@ -295,7 +296,7 @@ theorem remark_4_2_h1_error_estimate (hd : 1 ≤ d)
     {F : EuclideanSpace ℝ (Fin d) × ℝ × EuclideanSpace ℝ (Fin d) → ℝ}
     (hF : ContDiff ℝ 2 F) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
     {M : ℝ} (hM : 0 ≤ M) :
-    let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ
+    (let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ;
     ∀ {β : ℝ}, 1 < β →
       ∃ lam₀ > 0, ∀ {lam : ℝ}, lam₀ ≤ lam →
       ∀ (C_bc : ℝ), ∃ C_H1 > 0,
@@ -317,7 +318,7 @@ theorem remark_4_2_h1_error_estimate (hd : 1 ≤ d)
         carlemanFunctional hd hΩ hp F ε₀ lam β η x₀ v_min ≤
           carlemanFunctional hd hΩ hp F ε₀ lam β η x₀ v) →
       ‖Sobolev.SobolevHk.castLEL (hp_one_le hp) (v_eps - v_min)‖ ^ 2 ≤
-        C_H1 * (δ ^ 2 + η * ‖v_eps‖ ^ 2) := by
+        C_H1 * (δ ^ 2 + η * ‖v_eps‖ ^ 2)) := by
   intro hΩ_lip β hβ
   have hβ_pos : 0 < β := zero_lt_one.trans hβ
   have : IsFiniteMeasure (TauCeti.PDE.surfaceMeasure Ω) :=
@@ -473,12 +474,12 @@ theorem carlemanWeightedVolH1Sq_def {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin
     {p : ℕ} (hp : Nat.ceil ((d : ℝ) / 2) + 2 < p)
     (lam β : ℝ) (x₀ : EuclideanSpace ℝ (Fin d))
     (w : Sobolev.SobolevHk ⟨Ω, hΩ.isOpen⟩ p) :
-    let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ
+    (let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ;
     carlemanWeightedVolH1Sq hd hΩ hp lam β x₀ w =
       ∫ x in Ω, carlemanWeight lam β x₀ x *
         (|Sobolev.SobolevHk.evalOnClosure (hp_d_lt_two hp) hΩ_lip w x| ^ 2 +
           ‖Sobolev.SobolevHk.gradOnClosure (hp_one_le hp) (hp_d_lt_two_sub_one hp)
-            hΩ_lip w x‖ ^ 2) := by rfl
+            hΩ_lip w x‖ ^ 2)) := by rfl
 
 /-- Carleman-weighted boundary Cauchy squared norm
 $\int_{\partial\Omega} e^{2\lambda r^{-\beta}}(|w|^2 + \|\nabla w\|^2)\,d\sigma(\mathbf{x})$. -/
@@ -499,12 +500,12 @@ theorem carlemanWeightedBdryH1Sq_def {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fi
     {p : ℕ} (hp : Nat.ceil ((d : ℝ) / 2) + 2 < p)
     (lam β : ℝ) (x₀ : EuclideanSpace ℝ (Fin d))
     (w : Sobolev.SobolevHk ⟨Ω, hΩ.isOpen⟩ p) :
-    let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ
+    (let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ;
     carlemanWeightedBdryH1Sq hd hΩ hp lam β x₀ w =
       ∫ x, carlemanWeight lam β x₀ x *
         (|Sobolev.SobolevHk.evalOnClosure (hp_d_lt_two hp) hΩ_lip w x| ^ 2 +
           ‖Sobolev.SobolevHk.gradOnClosure (hp_one_le hp) (hp_d_lt_two_sub_one hp)
-            hΩ_lip w x‖ ^ 2) ∂(TauCeti.PDE.surfaceMeasure Ω) := by rfl
+            hΩ_lip w x‖ ^ 2) ∂(TauCeti.PDE.surfaceMeasure Ω)) := by rfl
 
 private lemma hp4_of_le_two {d : ℕ} (hd2 : d ≤ 2) :
     Nat.ceil ((d : ℝ) / 2) + 2 < 4 := by
@@ -740,13 +741,13 @@ inhabiting all hypotheses and conclusions of `theorem_4_1_strong_convexity`,
 `theorem_4_1_unique_minimizer`, `theorem_4_2_error_estimate`, and `remark_4_2_h1_error_estimate`
 with a nontrivial nonlinear operator `F` and nonzero exact solution `v_eps`. -/
 theorem joint_errorEstimate_witness_2d :
-    let Ω : Set (EuclideanSpace ℝ (Fin 2)) := Metric.ball 0 2
+    (let Ω : Set (EuclideanSpace ℝ (Fin 2)) := Metric.ball 0 2
     let hΩ : TauCeti.PDE.IsSmoothBoundedDomain Ω :=
       TauCeti.PDE.isSmoothBoundedDomain_ball 0 two_pos
     let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain (by decide : 1 ≤ 2) hΩ
     let hp : Nat.ceil (((2 : ℕ) : ℝ) / 2) + 2 < 4 :=
       Nat.lt_of_le_of_lt (Nat.add_le_add_right
-        (Nat.ceil_le.mpr (show ((2 : ℕ) : ℝ) / 2 ≤ (1 : ℕ) by norm_num)) 2) (by decide)
+        (Nat.ceil_le.mpr (show ((2 : ℕ) : ℝ) / 2 ≤ (1 : ℕ) by norm_num)) 2) (by decide);
     ∃ (x₀ : EuclideanSpace ℝ (Fin 2))
       (F : EuclideanSpace ℝ (Fin 2) × ℝ × EuclideanSpace ℝ (Fin 2) → ℝ)
       (ε₀ M δ C_bc β lam η : ℝ)
@@ -792,7 +793,7 @@ theorem joint_errorEstimate_witness_2d :
             η * ‖v_eps‖ ^ 2)) ∧
         (∃ C_H1 > 0,
           ‖Sobolev.SobolevHk.castLEL (hp_one_le (d := 2) hp) (v_eps - v_min)‖ ^ 2 ≤
-            C_H1 * (δ ^ 2 + η * ‖v_eps‖ ^ 2)) := by
+            C_H1 * (δ ^ 2 + η * ‖v_eps‖ ^ 2))) := by
   obtain ⟨x₀, F, ε₀, M, δ, c, β, l, η, ve, vm, _, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
     h13, h14, h15, h16, h17, h18, h19⟩ := mkJointBallWitnessPack (by decide : 1 ≤ 2) le_rfl
   exact ⟨x₀, F, ε₀, M, δ, c, β, l, η, ve, vm, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
@@ -803,13 +804,13 @@ inhabiting all hypotheses and conclusions of `theorem_4_1_strong_convexity`,
 `theorem_4_1_unique_minimizer`, `theorem_4_2_error_estimate`, and `remark_4_2_h1_error_estimate`
 with a nontrivial nonlinear operator `F` and nonzero exact solution `v_eps`. -/
 theorem joint_errorEstimate_witness_1d :
-    let Ω : Set (EuclideanSpace ℝ (Fin 1)) := Metric.ball 0 2
+    (let Ω : Set (EuclideanSpace ℝ (Fin 1)) := Metric.ball 0 2
     let hΩ : TauCeti.PDE.IsSmoothBoundedDomain Ω :=
       TauCeti.PDE.isSmoothBoundedDomain_ball 0 two_pos
     let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain le_rfl hΩ
     let hp : Nat.ceil (((1 : ℕ) : ℝ) / 2) + 2 < 4 :=
       Nat.lt_of_le_of_lt (Nat.add_le_add_right
-        (Nat.ceil_le.mpr (show ((1 : ℕ) : ℝ) / 2 ≤ (1 : ℕ) by norm_num)) 2) (by decide)
+        (Nat.ceil_le.mpr (show ((1 : ℕ) : ℝ) / 2 ≤ (1 : ℕ) by norm_num)) 2) (by decide);
     ∃ (x₀ : EuclideanSpace ℝ (Fin 1))
       (F : EuclideanSpace ℝ (Fin 1) × ℝ × EuclideanSpace ℝ (Fin 1) → ℝ)
       (ε₀ M δ C_bc β lam η : ℝ)
@@ -854,7 +855,7 @@ theorem joint_errorEstimate_witness_1d :
             η * ‖v_eps‖ ^ 2)) ∧
         (∃ C_H1 > 0,
           ‖Sobolev.SobolevHk.castLEL (hp_one_le (d := 1) hp) (v_eps - v_min)‖ ^ 2 ≤
-            C_H1 * (δ ^ 2 + η * ‖v_eps‖ ^ 2)) := by
+            C_H1 * (δ ^ 2 + η * ‖v_eps‖ ^ 2))) := by
   obtain ⟨x₀, F, ε₀, M, δ, c, β, l, η, ve, vm, _, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
     h13, h14, h15, h16, h17, h18, h19⟩ := mkJointBallWitnessPack le_rfl (by decide : 1 ≤ 2)
   exact ⟨x₀, F, ε₀, M, δ, c, β, l, η, ve, vm, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,

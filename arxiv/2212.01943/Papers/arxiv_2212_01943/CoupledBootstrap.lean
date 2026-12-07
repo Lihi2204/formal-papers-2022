@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natalia L. Oliveira, Jing Lei, Ryan J.
    Tibshirani, "Unbiased Test Error Estimation in the Poisson Means Problem via Coupled
-   Bootstrap Techniques", arXiv:2212.01943 (v1), https://arxiv.org/abs/2212.01943. Original
+   Bootstrap Techniques", arXiv:2212.01943 (v3), https://arxiv.org/abs/2212.01943. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 /-!
 # Coupled Bootstrap Test Error Estimator in the Poisson Means Problem
 
-This module formalizes Section 2.1–2.2 and Appendix A.1–A.2 of `arXiv:2212.01943v1`:
+This module formalizes Section 2.1–2.2 and Appendix A.1–A.2 of `arXiv:2212.01943v3`:
 
 - The three-point Bregman expectation identity (`prop:three_point`, `eq:three_point1`,
   `eq:three_point2`) and its single-draw unbiasedness corollary (`eq:cb_idea`).

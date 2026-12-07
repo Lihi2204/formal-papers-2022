@@ -12,7 +12,7 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 This module formalizes the cyclotomic subgroup and coset constructions of entanglement-assisted
 quantum MDS (EAQEC MDS) codes in Section 3 and Table 1 of Hao Chen, "New MDS
 Entanglement-Assisted Quantum Codes from MDS Hermitian Self-Orthogonal Codes"
-(`arXiv:2206.13995v1`), under standard Lean axioms:
+(`arXiv:2206.13995v5`), under standard Lean axioms:
 
 1. **Subgroup power-sum vanishing** (`sum_subgroup_pow_eq_zero_of_not_dvd`): over a finite field
    `F`, any subgroup `H : Subgroup Fˣ` and exponent `m : ℕ` with `¬ Fintype.card H ∣ m` satisfies

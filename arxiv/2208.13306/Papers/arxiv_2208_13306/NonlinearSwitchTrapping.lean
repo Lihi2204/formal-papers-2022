@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Longmei Shu, Feng Fu, "Eco-Evolutionary
-   Dynamics of Bimatrix Games", arXiv:2208.13306, https://arxiv.org/abs/2208.13306v2, DOI:
+   Dynamics of Bimatrix Games", arXiv:2208.13306, https://arxiv.org/abs/2208.13306v1, DOI:
    https://doi.org/10.1098/rspa.2022.0567. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -44,7 +44,7 @@ non-differentiability of `y(t)`, the `(0.51, 0.8)` benchmark trajectory, Section
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2208.13306v2`), Sections 3.2
+* `main.tex` (`arXiv:2208.13306v1`), Sections 3.2
   (`main.tex:410-468`) and 6
   (`main.tex:738-766`, Fig. 7).
 

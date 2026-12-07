@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2207_08684.CanonicalCore
 /-!
 # The $L^1$-Norm and Quotient Space on a Pre-Integration Space
 
-This module formalizes Proposition `thm: pre-int norm` from Section 10 of Petrakis and Zeuner,
+This module formalizes Proposition 10.7 from Section 10 of Petrakis and Zeuner,
 *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*:
 the integral-zero equivalence relation `l1Rel` (`=_{∫}`) on indices of a pre-integration space `L`,
 well-definedness of the integral and raw `L¹`-seminorm `l1NormRaw` modulo `l1Rel`, the quotient
@@ -57,8 +57,8 @@ and norm laws with neutral element `0 • p`.
 
 ## Source correspondence
 
-`main.tex` (Section 10, lines 4246–4277):
-- `\label{thm: pre-int norm}`:
+`PetrakisZeuner.tex` (Section 10, lines 3136–3151):
+- Proposition 10.7:
   - `(i)`: `l1Rel`, `l1Rel_refl`, `l1Rel_symm`, `l1Rel_trans`, `l1Setoid`, `l1Rel_of_equiv`
   - `(ii)`: `integral_eq_of_l1Rel`
   - `(iii)`: `L1Quotient`, `instAddCommGroupL1Quotient`, `instModuleRealL1Quotient`,
@@ -72,7 +72,7 @@ and norm laws with neutral element `0 • p`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -83,10 +83,10 @@ universe uᵢ u v
 section L1RelationAndNorm
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
-/-! ### 1. The Equivalence Relation `=_{∫}` and Raw `L¹`-Norm (`thm: pre-int norm (i)–(ii)`) -/
+/-! ### 1. The Equivalence Relation `=_{∫}` and Raw `L¹`-Norm (Proposition 10.7(i)–(ii)) -/
 
 /-- The integral-zero equivalence relation `i =_{∫} j` on `I`, defined by `∫ |i - j| = 0`. -/
-def l1Rel (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I) : Prop :=
+@[expose] def l1Rel (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I) : Prop :=
   L.integral (L.absOp (L.subOp i j)) = 0
 
 /-- Definitional unfolding of `l1Rel`. -/
@@ -166,17 +166,17 @@ private lemma integral_absOp_subOp_triangle (L : PreIntegrationSpace.{uᵢ, u, v
   rw [hval₁, hadd, hval₂, hval₃, hsub₁, hsub₂, hsub₃, hu, hv, hw]
   exact abs_sub_le _ _ _
 
-/-- Reflexivity of `l1Rel L` (`thm: pre-int norm (i)`). -/
+/-- Reflexivity of `l1Rel L` (Proposition 10.7(i)). -/
 theorem l1Rel_refl (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) : l1Rel L i i :=
   l1Rel_of_pointwise_eq L fun _ _ h ↦ L.apply_eq_of_toFun_equiv h
 
-/-- Symmetry of `l1Rel L` (`thm: pre-int norm (i)`). -/
+/-- Symmetry of `l1Rel L` (Proposition 10.7(i)). -/
 theorem l1Rel_symm (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j : I}
     (h : l1Rel L i j) : l1Rel L j i := by
   rw [l1Rel_def, integral_absOp_subOp_symm L j i]
   exact h
 
-/-- Transitivity of `l1Rel L` (`thm: pre-int norm (i)`). -/
+/-- Transitivity of `l1Rel L` (Proposition 10.7(i)). -/
 theorem l1Rel_trans (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j k : I}
     (hij : l1Rel L i j) (hjk : l1Rel L j k) : l1Rel L i k := by
   rw [l1Rel_def] at hij hjk ⊢
@@ -185,8 +185,8 @@ theorem l1Rel_trans (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j k : I}
   have htri := integral_absOp_subOp_triangle L i j k
   linarith
 
-/-- The setoid `(I, =_{∫})` induced by `l1Rel L` (`thm: pre-int norm (i)`). -/
-@[instance_reducible]
+/-- The setoid `(I, =_{∫})` induced by `l1Rel L` (Proposition 10.7(i)). -/
+@[expose, instance_reducible]
 def l1Setoid (L : PreIntegrationSpace.{uᵢ, u, v} X I) : Setoid I where
   r := l1Rel L
   iseqv := ⟨l1Rel_refl L, l1Rel_symm L, l1Rel_trans L⟩
@@ -200,7 +200,7 @@ theorem l1Rel_of_equiv (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j : I}
     (h : i ≈ j) : l1Rel L i j :=
   l1Rel_of_pointwise_eq L fun _ _ huv ↦ L.family.apply_eq_of_equiv h huv
 
-/-- Well-definedness of `L.integral` with respect to `l1Rel L` (`thm: pre-int norm (ii)`). -/
+/-- Well-definedness of `L.integral` with respect to `l1Rel L` (Proposition 10.7(ii)). -/
 theorem integral_eq_of_l1Rel (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j : I}
     (h : l1Rel L i j) : L.integral i = L.integral j := by
   rw [l1Rel_def] at h
@@ -209,8 +209,8 @@ theorem integral_eq_of_l1Rel (L : PreIntegrationSpace.{uᵢ, u, v} X I) {i j : I
   have heq : L.integral i - L.integral j = 0 := abs_nonpos_iff.mp habs
   linarith
 
-/-- The raw `L¹`-norm `‖i‖₁ := ∫ |i|` on indices `I` (`thm: pre-int norm (iv)`). -/
-def l1NormRaw (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) : ℝ :=
+/-- The raw `L¹`-norm `‖i‖₁ := ∫ |i|` on indices `I` (Proposition 10.7(iv)). -/
+@[expose] def l1NormRaw (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) : ℝ :=
   L.integral (L.absOp i)
 
 /-- Definitional unfolding of `l1NormRaw`. -/
@@ -368,7 +368,7 @@ lemma l1Rel_zero_smulOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (p q : I) :
   rw [h1, h2, zero_mul, zero_mul]
 
 /-- Right neutral element law `(i + 0 • p) =_{∫} i` for any `p : I`
-(`thm: pre-int norm (iii)`). -/
+(Proposition 10.7(iii)). -/
 theorem add_zero_p_l1Rel (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i p : I) :
     l1Rel L (L.addOp i (L.smulOp 0 p)) i := by
   refine l1Rel_of_pointwise_eq L fun u v huv ↦ ?_
@@ -378,7 +378,7 @@ theorem add_zero_p_l1Rel (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i p : I) :
   exact L.apply_eq_of_toFun_equiv (Setoid.trans hu₁ huv)
 
 /-- Additive inverse law `(i + (-1) • i) =_{∫} 0 • p` for any `p : I`
-(`thm: pre-int norm (iii)`). -/
+(Proposition 10.7(iii)). -/
 theorem add_neg_l1Rel_zero_p (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i p : I) :
     l1Rel L (L.addOp i (L.smulOp (-1) i)) (L.smulOp 0 p) := by
   refine l1Rel_of_pointwise_eq L fun u v _ ↦ ?_
@@ -448,17 +448,17 @@ theorem addOp_smulOp_l1Rel (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a b : ℝ
 
 end RawVecLaws
 
-/-! ### 3. Quotient Normed Space `L1Quotient` (`thm: pre-int norm (iii)–(iv)`) -/
+/-! ### 3. Quotient Normed Space `L1Quotient` (Proposition 10.7(iii)–(iv)) -/
 
 section QuotientNormedSpace
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
-/-- The quotient `I / =_{∫}` of indices of `L` modulo `l1Rel L` (`thm: pre-int norm (iii)`). -/
-def L1Quotient (L : PreIntegrationSpace.{uᵢ, u, v} X I) : Type uᵢ :=
+/-- The quotient `I / =_{∫}` of indices of `L` modulo `l1Rel L` (Proposition 10.7(iii)). -/
+@[expose] def L1Quotient (L : PreIntegrationSpace.{uᵢ, u, v} X I) : Type uᵢ :=
   Quotient (l1Setoid L)
 
 /-- Canonical projection `I → L1Quotient L`. -/
-def l1Mk (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) : L1Quotient L :=
+@[expose] def l1Mk (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) : L1Quotient L :=
   Quotient.mk (l1Setoid L) i
 
 /-- Definitional unfolding of `l1Mk`. -/
@@ -517,7 +517,7 @@ noncomputable instance instSMulRealL1Quotient (L : PreIntegrationSpace.{uᵢ, u,
 @[simp] lemma l1Mk_smulOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ) (i : I) :
     l1Mk L (L.smulOp a i) = a • l1Mk L i := rfl
 
-/-- Additive commutative group structure on `L1Quotient L` (`thm: pre-int norm (iii)`). -/
+/-- Additive commutative group structure on `L1Quotient L` (Proposition 10.7(iii)). -/
 noncomputable instance instAddCommGroupL1Quotient (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     AddCommGroup (L1Quotient L) where
   add_assoc x y z := l1Quotient_ind (fun i ↦ l1Quotient_ind (fun j ↦
@@ -532,7 +532,7 @@ noncomputable instance instAddCommGroupL1Quotient (L : PreIntegrationSpace.{uᵢ
   add_comm x y := l1Quotient_ind (fun i ↦ l1Quotient_ind
     (fun j ↦ l1Mk_sound (addOp_comm_l1Rel L i j)) y) x
 
-/-- Real vector space structure on `L1Quotient L` (`thm: pre-int norm (iii)`). -/
+/-- Real vector space structure on `L1Quotient L` (Proposition 10.7(iii)). -/
 noncomputable instance instModuleRealL1Quotient (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     Module ℝ (L1Quotient L) where
   one_smul x := l1Quotient_ind (fun i ↦ l1Mk_sound (one_smulOp_l1Rel L i)) x
@@ -553,12 +553,12 @@ noncomputable instance instModuleRealL1Quotient (L : PreIntegrationSpace.{uᵢ, 
   rw [PreIntegrationSpace.subOp_def, l1Mk_addOp, l1Mk_smulOp, neg_one_smul, sub_eq_add_neg]
 
 /-- Neutral element equality: `l1Mk L (L.smulOp 0 p) = 0` for every `p : I`
-(`thm: pre-int norm (iii)`). -/
+(Proposition 10.7(iii)). -/
 theorem l1Mk_zero_smul (L : PreIntegrationSpace.{uᵢ, u, v} X I) (p : I) :
     l1Mk L (L.smulOp 0 p) = 0 := by
   rw [l1Mk_smulOp, zero_smul]
 
-/-- Quotient `L¹`-norm `‖x‖` on `L1Quotient L` (`thm: pre-int norm (iv)`). -/
+/-- Quotient `L¹`-norm `‖x‖` on `L1Quotient L` (Proposition 10.7(iv)). -/
 noncomputable instance instNormL1Quotient (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     Norm (L1Quotient L) where
   norm := Quotient.lift (l1NormRaw L) fun _ _ h ↦ l1NormRaw_eq_of_l1Rel L h
@@ -567,7 +567,7 @@ noncomputable instance instNormL1Quotient (L : PreIntegrationSpace.{uᵢ, u, v} 
 @[simp] lemma l1Quotient_norm_mk (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) :
     ‖l1Mk L i‖ = L.integral (L.absOp i) := rfl
 
-/-- Core normed-space axioms for `L1Quotient L` (`thm: pre-int norm (iv)`). -/
+/-- Core normed-space axioms for `L1Quotient L` (Proposition 10.7(iv)). -/
 theorem l1NormCore (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     NormedSpace.Core ℝ (L1Quotient L) where
   norm_nonneg x := l1Quotient_ind (l1NormRaw_nonneg L) x
@@ -598,13 +598,13 @@ theorem l1NormCore (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     · intro hi0
       rw [← l1NormRaw_def, l1NormRaw_eq_of_l1Rel L hi0, l1NormRaw_smul, abs_zero, zero_mul]) x
 
-/-- Normed additive commutative group structure on `L1Quotient L` (`thm: pre-int norm (iv)`). -/
+/-- Normed additive commutative group structure on `L1Quotient L` (Proposition 10.7(iv)). -/
 noncomputable instance instNormedAddCommGroupL1Quotient
     (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     NormedAddCommGroup (L1Quotient L) :=
   NormedAddCommGroup.ofCore (l1NormCore L)
 
-/-- Real normed vector space structure on `L1Quotient L` (`thm: pre-int norm (iv)`). -/
+/-- Real normed vector space structure on `L1Quotient L` (Proposition 10.7(iv)). -/
 noncomputable instance instNormedSpaceRealL1Quotient
     (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     NormedSpace ℝ (L1Quotient L) :=
@@ -616,7 +616,7 @@ lemma l1Quotient_dist_mk (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I) :
   rw [dist_eq_norm, ← l1Mk_subOp, l1Quotient_norm_mk]
 
 /-- The linear integral map `L1Quotient L →ₗ[ℝ] ℝ` induced by `L.integral`. -/
-noncomputable def l1IntegralLM (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
+@[expose] noncomputable def l1IntegralLM (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     L1Quotient L →ₗ[ℝ] ℝ where
   toFun := Quotient.lift L.integral fun _ _ h ↦ integral_eq_of_l1Rel L h
   map_add' x y := l1Quotient_ind (fun i ↦ l1Quotient_ind (fun j ↦ by
@@ -629,8 +629,8 @@ noncomputable def l1IntegralLM (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     exact L.pis1_int i a) x
 
 /-- The continuous linear integral functional `L1Quotient L →L[ℝ] ℝ` with operator norm `≤ 1`
-(`thm: pre-int norm (ii), (iv)`). -/
-noncomputable def l1IntegralCLM (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
+(Proposition 10.7(ii), (iv)). -/
+@[expose] noncomputable def l1IntegralCLM (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     L1Quotient L →L[ℝ] ℝ :=
   LinearMap.mkContinuous (l1IntegralLM L) 1 fun x ↦ l1Quotient_ind (fun i ↦ by
     change ‖L.integral i‖ ≤ 1 * ‖l1Mk L i‖
@@ -648,7 +648,7 @@ theorem abs_l1IntegralCLM_le_norm (L : PreIntegrationSpace.{uᵢ, u, v} X I) (x 
     rw [l1IntegralCLM_apply_mk, l1Quotient_norm_mk]
     exact abs_integral_le_integral_abs L i) x
 
-/-- Explicit statement of `thm: pre-int norm (iii)–(iv)` directly on `(I, l1Rel L)` with neutral
+/-- Explicit statement of Proposition 10.7(iii)–(iv) directly on `(I, l1Rel L)` with neutral
 element `L.smulOp 0 p` (for `p : I` with `L.integral p = 1`) and raw `L¹`-norm `l1NormRaw L`. -/
 theorem preIntNorm_vecSpace_and_norm (L : PreIntegrationSpace.{uᵢ, u, v} X I)
     (p : I) (hp : L.integral p = 1) :

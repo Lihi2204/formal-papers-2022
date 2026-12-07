@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -86,14 +86,14 @@ regularization with non-convex regularizers* (`arXiv:2207.14480`):
 
 ## Source correspondence
 
-* `main.tex`: Section 5 (`\label{sec:numerics}`, lines 887–945).
+* `main.tex`: Section 5 (`main.tex:887-945`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14480
 
@@ -111,7 +111,8 @@ noncomputable def quarticDoubleWellDeriv (ρ β t : ℝ) : ℝ :=
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.quarticDoubleWellDeriv`. -/
 theorem quarticDoubleWellDeriv_def (ρ β t : ℝ) :
     quarticDoubleWellDeriv ρ β t =
-      2 * (t - ρ) * (t + ρ / 2) ^ 2 + (t - ρ) ^ 2 * (2 * (t + ρ / 2)) + β * t := rfl
+      2 * (t - ρ) * (t + ρ / 2) ^ 2 + (t - ρ) ^ 2 * (2 * (t + ρ / 2)) + β * t := by
+  rw [quarticDoubleWellDeriv]
 
 /-- Pointwise differentiability of `quarticDoubleWell ρ β` with derivative
 `quarticDoubleWellDeriv ρ β`. -/
@@ -173,7 +174,8 @@ noncomputable def quarticDoubleWellScalarBound (ρ β : ℝ) : ℝ → ℝ := by
 theorem quarticDoubleWellScalarBound_def (ρ β : ℝ) :
     quarticDoubleWellScalarBound ρ β = @dite _ (0 ≤ β) (Classical.propDecidable _)
       (fun hβ ↦ (exists_bound_deriv_mem_relSubdiff_quarticDoubleWell ρ hβ).choose)
-      (fun _ ↦ fun _ ↦ 0) := rfl
+      (fun _ ↦ fun _ ↦ 0) := by
+  unfold quarticDoubleWellScalarBound; rfl
 
 private lemma quarticDoubleWellScalarBound_nonneg (ρ β s : ℝ) :
     0 ≤ quarticDoubleWellScalarBound ρ β s := by
@@ -252,7 +254,8 @@ noncomputable def quarticDoubleWellReg (N : ℕ) (ρ β : ℝ)
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.quarticDoubleWellReg`. -/
 theorem quarticDoubleWellReg_def (N : ℕ) (ρ β : ℝ) (x : EuclideanSpace ℝ (Fin N)) :
-    quarticDoubleWellReg N ρ β x = ∑ i : Fin N, quarticDoubleWell ρ β (x i) := rfl
+    quarticDoubleWellReg N ρ β x = ∑ i : Fin N, quarticDoubleWell ρ β (x i) := by
+  rw [quarticDoubleWellReg]
 
 /-- Nonnegativity of `quarticDoubleWellReg N ρ β` when `0 ≤ β`. -/
 theorem quarticDoubleWellReg_nonneg (N : ℕ) (ρ : ℝ) {β : ℝ} (hβ : 0 ≤ β)
@@ -274,13 +277,15 @@ noncomputable def quarticDoubleWellGrad (N : ℕ) (ρ β : ℝ)
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.quarticDoubleWellGrad`. -/
 theorem quarticDoubleWellGrad_def (N : ℕ) (ρ β : ℝ) (x : EuclideanSpace ℝ (Fin N)) :
     quarticDoubleWellGrad N ρ β x =
-      WithLp.toLp 2 (fun i ↦ quarticDoubleWellDeriv ρ β (x i)) := rfl
+      WithLp.toLp 2 (fun i ↦ quarticDoubleWellDeriv ρ β (x i)) := by
+  rw [quarticDoubleWellGrad]
 
 /-- Coordinate evaluation of `Papers.arxiv_2207_14480.quarticDoubleWellGrad`. -/
 @[simp, grind =]
 theorem quarticDoubleWellGrad_apply (N : ℕ) (ρ β : ℝ) (x : EuclideanSpace ℝ (Fin N))
     (i : Fin N) :
-    quarticDoubleWellGrad N ρ β x i = quarticDoubleWellDeriv ρ β (x i) := rfl
+    quarticDoubleWellGrad N ρ β x i = quarticDoubleWellDeriv ρ β (x i) := by
+  rw [quarticDoubleWellGrad_def]
 
 /-- Fréchet differentiability of `quarticDoubleWellReg N ρ β` with derivative
 `InnerProductSpace.toDual ℝ _ (quarticDoubleWellGrad N ρ β x)`. -/
@@ -325,7 +330,8 @@ noncomputable def quarticDoubleWellRegBound (N : ℕ) (ρ β : ℝ)
 theorem quarticDoubleWellRegBound_def (N : ℕ) (ρ β : ℝ)
     (u : EuclideanSpace ℝ (Fin N)) :
     quarticDoubleWellRegBound N ρ β u =
-      ∑ i : Fin N, quarticDoubleWellScalarBound ρ β (u i) := rfl
+      ∑ i : Fin N, quarticDoubleWellScalarBound ρ β (u i) := by
+  rw [quarticDoubleWellRegBound]
 
 /-- Nonnegativity of `quarticDoubleWellRegBound N ρ β`. -/
 theorem quarticDoubleWellRegBound_nonneg (N : ℕ) (ρ β : ℝ)
@@ -478,7 +484,7 @@ theorem criticalPointRegCond_quarticDoubleWell {N : ℕ}
       (quarticDoubleWellRegBound N ρ β) 2 :=
   criticalPointRegCond_quarticDoubleWell_of_isRelSubdiff K ρ hβ
     (quarticDoubleWellRegBound_nonneg N ρ β)
-    (fun x ↦ ⟨_, quarticDoubleWellGrad_mem_relSubdiff N ρ hβ.le x⟩)
+    (isRelSubdiff_iff.mpr fun x ↦ ⟨_, quarticDoubleWellGrad_mem_relSubdiff N ρ hβ.le x⟩)
 
 /-- Non-convexity of `quarticDoubleWellReg N 2 (1 / 10)` whenever `0 < N`. -/
 theorem not_convexOn_quarticDoubleWellReg {N : ℕ} (hN : 0 < N) :
@@ -922,14 +928,16 @@ noncomputable def paperSignal512 : EuclideanSpace ℝ (Fin 512) :=
 theorem paperSignal512_def :
     paperSignal512 = WithLp.toLp 2 fun i : Fin 512 ↦
       let t : ℝ := -1 + 2 * ((i.val : ℝ) / 511)
-      Real.exp (-(t ^ 2)) * Real.cos t * (t - 1 / 2) ^ 2 + Real.sin (t ^ 2) := rfl
+      Real.exp (-(t ^ 2)) * Real.cos t * (t - 1 / 2) ^ 2 + Real.sin (t ^ 2) := by
+  rw [paperSignal512]
 
 /-- Coordinate evaluation of `Papers.arxiv_2207_14480.paperSignal512`. -/
 @[simp, grind =]
 theorem paperSignal512_apply (i : Fin 512) :
     paperSignal512 i =
       let t : ℝ := -1 + 2 * ((i.val : ℝ) / 511)
-      Real.exp (-(t ^ 2)) * Real.cos t * (t - 1 / 2) ^ 2 + Real.sin (t ^ 2) := rfl
+      Real.exp (-(t ^ 2)) * Real.cos t * (t - 1 / 2) ^ 2 + Real.sin (t ^ 2) := by
+  rw [paperSignal512_def]
 
 /-- Concrete `N = 512` inpainting specialization with alternating mask
 `mask i = decide (i.val % 2 = 0)`, parameters `(ρ, β) = (2, 1 / 10)`, and noise/regularization

@@ -31,7 +31,7 @@ global Clarke KKT convergence (`ConvexBundleThresholds`, `ConvexBundleTrajectory
 `convexWitness_nonvacuous_convergence`), under standard Lean axioms.
 
 Anchored to `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` (lines 827–848, formalized
-under standard Lean axioms): `\label{prop:convex-constraint}`, `\eqref{eqn:opt-ms-simp-bundle-2}`.
+under standard Lean axioms): Proposition 3.9 and Eq. (3.45).
 -/
 
 public section
@@ -54,7 +54,7 @@ theorem isConvexBundleModelOpt_def (P : BoxEqProblem n m) (xk gk : EuclideanSpac
     (αk : ℝ) (x : EuclideanSpace ℝ (Fin n)) : IsConvexBundleModelOpt P xk gk αk x =
       (x ∈ P.feasibleSet ∧ ∀ y ∈ P.feasibleSet,
         bundleQuadModelX P.r xk gk αk x ≤ bundleQuadModelX P.r xk gk αk y) := by rfl
-@[simp, grind =] theorem isConvexBundleModelOpt_iff (P : BoxEqProblem n m)
+@[grind =] theorem isConvexBundleModelOpt_iff (P : BoxEqProblem n m)
     (xk gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     IsConvexBundleModelOpt P xk gk αk x ↔ x ∈ P.feasibleSet ∧ ∀ y ∈ P.feasibleSet,
       bundleQuadModelX P.r xk gk αk x ≤ bundleQuadModelX P.r xk gk αk y := by rfl
@@ -69,7 +69,7 @@ theorem isConvexBundleSubproblemOpt_def (P : BoxEqProblem n m) (xk gk : Euclidea
     (αk : ℝ) (dk : EuclideanSpace ℝ (Fin n)) : IsConvexBundleSubproblemOpt P xk gk αk dk =
       (xk + dk ∈ P.feasibleSet ∧ ∀ d : EuclideanSpace ℝ (Fin n), xk + d ∈ P.feasibleSet →
         bundleQuadModel (P.r xk) gk αk dk ≤ bundleQuadModel (P.r xk) gk αk d) := by rfl
-@[simp, grind =] theorem isConvexBundleSubproblemOpt_iff (P : BoxEqProblem n m)
+@[grind =] theorem isConvexBundleSubproblemOpt_iff (P : BoxEqProblem n m)
     (xk gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) (dk : EuclideanSpace ℝ (Fin n)) :
     IsConvexBundleSubproblemOpt P xk gk αk dk ↔ xk + dk ∈ P.feasibleSet ∧
       ∀ d : EuclideanSpace ℝ (Fin n), xk + d ∈ P.feasibleSet →
@@ -85,7 +85,8 @@ theorem isConvexBundleSubproblemOpt_iff_modelOpt (P : BoxEqProblem n m)
 private lemma isClosed_feasibleSet_of_cont (P : BoxEqProblem n m)
     (hc : ∀ j : Fin m, Continuous (fun x ↦ P.c x j)) : IsClosed P.feasibleSet := by
   rw [show P.feasibleSet = (⋂ j, {x | P.c x j = 0}) ∩ zeroBox P.xUpper by
-    ext x; simp [funext_iff]]
+    ext x
+    simp [BoxEqProblem.isFeasible_iff, funext_iff]]
   exact (isClosed_iInter fun j ↦ isClosed_eq (hc j) continuous_const).inter
     (isClosed_zeroBox P.xUpper)
 
@@ -133,10 +134,16 @@ theorem existsUnique_isConvexBundleSubproblemOpt (P : BoxEqProblem n m)
     ∃! dk : EuclideanSpace ℝ (Fin n), IsConvexBundleSubproblemOpt P xk gk αk dk := by
   have hsub : Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦ x - xk) :=
     continuous_id.sub continuous_const
+  have hcont_mod : Continuous (bundleQuadModelX P.r xk gk αk) := by
+    rw [show bundleQuadModelX P.r xk gk αk = fun x ↦
+        P.r xk + ⟪gk, x - xk⟫_ℝ + (1 / 2 : ℝ) * αk * ‖x - xk‖ ^ 2 from
+      funext fun x ↦ bundleQuadModelX_apply P.r xk gk αk x]
+    exact (continuous_const.add (continuous_const.inner hsub)).add
+      (continuous_const.mul ((continuous_norm.comp hsub).pow 2))
   obtain ⟨xStar, hxStar, hmin⟩ := ((isCompact_zeroBox P.xUpper).of_isClosed_subset
-    (isClosed_feasibleSet_of_cont P hc) fun _ hx ↦ hx.2).exists_isMinOn hne
-      ((continuous_const.add (continuous_const.inner hsub)).add
-        (continuous_const.mul ((continuous_norm.comp hsub).pow 2))).continuousOn
+    (isClosed_feasibleSet_of_cont P hc) fun _ hx ↦
+      ((P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 hx)).2).exists_isMinOn hne
+      hcont_mod.continuousOn
   have hopt : IsConvexBundleSubproblemOpt P xk gk αk (xStar - xk) :=
     (isConvexBundleSubproblemOpt_iff_modelOpt P xk gk αk (xStar - xk)).2
       (by rw [add_sub_cancel]; exact ⟨hxStar, fun y hy ↦ hmin hy⟩)
@@ -164,10 +171,18 @@ private lemma hasStrictFDerivAt_bundleQuadModelX (r : EuclideanSpace ℝ (Fin n)
     contDiff_id.sub contDiff_const
   have hcomp := (hasGradientAt_bundleQuadModel (r xk) gk αk (x - xk)).hasFDerivAt.comp x
     ((hasFDerivAt_id x).sub_const xk)
-  have hf : HasFDerivAt (bundleQuadModelX r xk gk αk) (innerSL ℝ (gk + αk • (x - xk))) x :=
-    hcomp.congr_fderiv (by ext v; rfl)
-  rw [← hf.fderiv]; exact ((contDiff_const.add (contDiff_const.inner ℝ hsub)).add
-    (contDiff_const.mul (hsub.norm_sq ℝ))).contDiffAt.hasStrictFDerivAt_fderiv one_ne_zero
+  have hf : HasFDerivAt (bundleQuadModelX r xk gk αk) (innerSL ℝ (gk + αk • (x - xk))) x := by
+    rw [show bundleQuadModelX r xk gk αk = bundleQuadModel (r xk) gk αk ∘ fun y ↦ id y - xk from
+      funext fun y ↦ bundleQuadModelX_eq_bundleQuadModel r xk gk αk y]
+    exact hcomp.congr_fderiv (by ext v; rfl)
+  rw [← hf.fderiv]
+  have hcd : ContDiff ℝ 1 (bundleQuadModelX r xk gk αk) := by
+    rw [show bundleQuadModelX r xk gk αk = fun y ↦
+        r xk + ⟪gk, y - xk⟫_ℝ + (1 / 2 : ℝ) * αk * ‖y - xk‖ ^ 2 from
+      funext fun y ↦ bundleQuadModelX_apply r xk gk αk y]
+    exact (contDiff_const.add (contDiff_const.inner ℝ hsub)).add
+      (contDiff_const.mul (hsub.norm_sq ℝ))
+  exact hcd.contDiffAt.hasStrictFDerivAt_fderiv one_ne_zero
 /-- Exact Clarke subdifferential of `bundleQuadModelX r xk gk αk` at `x`. -/
 @[simp] theorem clarkeGradSubdiff_bundleQuadModelX (r : EuclideanSpace ℝ (Fin n) → ℝ)
     (xk gk : EuclideanSpace ℝ (Fin n)) (αk : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
@@ -187,10 +202,19 @@ private lemma exists_trial_kkt_of_hasLICQ {P : BoxEqProblem n m}
   have hmod := (isConvexBundleSubproblemOpt_iff_modelOpt P xk gk αk dk).1 hopt
   obtain ⟨K, U, hU, hlip⟩ :=
     (hasStrictFDerivAt_bundleQuadModelX P.r xk gk αk (xk + dk)).exists_lipschitzOnWith
-  exact Pmod.isClarkeKKTPoint_of_isLocalMinOn_hasLICQ
-    (IsMinOn.isLocalMinOn fun y hy ↦ hmod.2 y hy) hmod.1
+  have hmod_feas : Pmod.IsFeasible (xk + dk) := by
+    rw [BoxEqProblem.isFeasible_iff]
+    exact (P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 hmod.1)
+  have hmod_min : IsLocalMinOn Pmod.r Pmod.feasibleSet (xk + dk) := by
+    refine IsMinOn.isLocalMinOn fun y hy ↦ hmod.2 y ?_
+    rw [BoxEqProblem.mem_feasibleSet_iff, BoxEqProblem.isFeasible_iff] at hy ⊢
+    exact hy
+  have hmod_licq : Pmod.toNonlinearProgram.HasLICQ (xk + dk) :=
+    (Pmod.toNonlinearProgram_hasLICQ_iff_forall_sum_eq_zero (xk + dk)).2
+      ((P.toNonlinearProgram_hasLICQ_iff_forall_sum_eq_zero (xk + dk)).1 hlicq)
+  exact Pmod.isClarkeKKTPoint_of_isLocalMinOn_hasLICQ hmod_min hmod_feas
     ⟨K, K.coe_nonneg, U, hU, fun y hy z hz ↦ by
-      simpa [Pmod, Real.dist_eq, dist_eq_norm] using hlip.dist_le_mul y hy z hz⟩ hc hlicq
+      simpa [Pmod, Real.dist_eq, dist_eq_norm] using hlip.dist_le_mul y hy z hz⟩ hc hmod_licq
 /-- Finite-step KKT termination when `dk = 0` solves `IsConvexBundleSubproblemOpt` under LICQ. -/
 theorem isClarkeKKTPoint_of_isConvexBundleSubproblemOpt_zero {P : BoxEqProblem n m}
     {xk gk : EuclideanSpace ℝ (Fin n)} {αk : ℝ}
@@ -198,11 +222,15 @@ theorem isClarkeKKTPoint_of_isConvexBundleSubproblemOpt_zero {P : BoxEqProblem n
     (hopt : IsConvexBundleSubproblemOpt P xk gk αk 0)
     (hc : ∀ j : Fin m, ContDiffAt ℝ 1 (fun x ↦ P.c x j) xk)
     (hlicq : P.toNonlinearProgram.HasLICQ xk) : P.IsClarkeKKTPoint xk := by
-  obtain ⟨lam, zetaL, zetaU, ⟨g, hg, hstat⟩, hU, hL, hcj, hlc, hnn⟩ :=
-    exists_trial_kkt_of_hasLICQ hopt (by simpa using hc) (by simpa using hlicq)
+  have hkkt := exists_trial_kkt_of_hasLICQ hopt (by simpa using hc) (by simpa using hlicq)
+  rw [BoxEqProblem.isClarkeKKTPoint_iff] at hkkt ⊢
+  obtain ⟨lam, zetaL, zetaU, hkktAt⟩ := hkkt
+  rw [BoxEqProblem.isClarkeKKTAt_iff] at hkktAt
+  obtain ⟨⟨g, hg, hstat⟩, hU, hL, hcj, hlc, hnn⟩ := hkktAt
   simp only [clarkeGradSubdiff_bundleQuadModelX, add_zero, sub_self, smul_zero,
     Set.mem_singleton_iff] at hg hstat hU hL hcj hlc hnn
-  exact ⟨lam, zetaL, zetaU, ⟨gk, hgk, hg ▸ hstat⟩, hU, hL, hcj, hlc, hnn⟩
+  exact ⟨lam, zetaL, zetaU, (BoxEqProblem.isClarkeKKTAt_iff P xk lam zetaL zetaU).2
+    ⟨⟨gk, hgk, hg ▸ hstat⟩, hU, hL, hcj, hlc, hnn⟩⟩
 end ConvexBundleSubproblem
 
 /-! ### 2. Line-Search-Free Trajectory Semantics and Global Convergence -/
@@ -270,7 +298,7 @@ theorem isConvexBundleRun_def (P : BoxEqProblem n m) (cfg : ConvexBundleThreshol
           cfg.ηlm ∧ tr.x (k + 1) = tr.x k + tr.d k ∧ tr.α (k + 1) = tr.α k) ∧
         (tr.isSerious k = false → bundleRatio P.r (tr.x k) (tr.g k) (tr.d k) (tr.α k) cfg.ηlp
           cfg.ηlm ≤ 0 ∧ tr.x (k + 1) = tr.x k ∧ tr.α (k + 1) = cfg.ηα * tr.α k)) := by rfl
-@[simp, grind =] theorem isConvexBundleRun_iff (P : BoxEqProblem n m)
+@[grind =] theorem isConvexBundleRun_iff (P : BoxEqProblem n m)
     (cfg : ConvexBundleThresholds) (tr : ConvexBundleTrajectory n) : IsConvexBundleRun P cfg tr ↔
       0 < tr.α 0 ∧ tr.x 0 ∈ P.feasibleSet ∧ ∀ k : ℕ,
         tr.g k ∈ VariationalAnalysis.clarkeGradSubdiff P.r (tr.x k) ∧ 0 < tr.α k ∧ tr.d k ≠ 0 ∧
@@ -292,7 +320,10 @@ theorem IsConvexBundleRun.x_mem_feasibleSet {P : BoxEqProblem n m} {cfg : Convex
 /-- Along any `IsConvexBundleRun`, `bundleL1Merit P θ` equals `P.r` at `tr.x k`. -/
 theorem IsConvexBundleRun.bundleL1Merit_eq_r {P : BoxEqProblem n m} {cfg : ConvexBundleThresholds}
     {tr : ConvexBundleTrajectory n} (hrun : IsConvexBundleRun P cfg tr) (θ : ℝ) (k : ℕ) :
-    bundleL1Merit P θ (tr.x k) = P.r (tr.x k) := by simp [(hrun.x_mem_feasibleSet k).1]
+    bundleL1Merit P θ (tr.x k) = P.r (tr.x k) := by
+  rw [bundleL1Merit_apply]
+  have hc0 := ((P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 (hrun.x_mem_feasibleSet k))).1
+  simp [hc0]
 /-- Monotonicity of the proximal parameter sequence `tr.α` along any `IsConvexBundleRun`. -/
 theorem IsConvexBundleRun.monotone_α {P : BoxEqProblem n m} {cfg : ConvexBundleThresholds}
     {tr : ConvexBundleTrajectory n} (hrun : IsConvexBundleRun P cfg tr) : Monotone tr.α :=
@@ -306,7 +337,9 @@ private lemma isSerious_of_two_mul_lt {P : BoxEqProblem n m} {cfg : ConvexBundle
     (hrun : IsConvexBundleRun P cfg tr) {k : ℕ} (hα : 2 * C < tr.α k) :
     tr.isSerious k = true := by
   obtain ⟨hgk, _, hdk, hopt, _, hneg⟩ := hrun.2.2 k
-  have hmaj := hup.2.2.2 (tr.x k) (hrun.x_mem_feasibleSet k).2 _ hopt.1.2 (tr.g k) hgk
+  have hxk_box := ((P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 (hrun.x_mem_feasibleSet k))).2
+  have hxd_box := ((P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 hopt.1)).2
+  have hmaj := ((isUpperC2OnBox_iff _ _ _ _).1 hup).2.2.2 (tr.x k) hxk_box _ hxd_box (tr.g k) hgk
   rw [add_sub_cancel_left] at hmaj
   have hstrict : bundlePredChange (tr.g k) (tr.α k) (tr.d k) <
       P.r (tr.x k) - P.r (tr.x k + tr.d k) := by
@@ -392,10 +425,12 @@ theorem IsConvexBundleRun.tendsto_norm_d_zero {P : BoxEqProblem n m}
     · rw [((hrun.2.2 k).2.2.2.2.2 hser).2.1]
     · have := cfg.ηlp_pos; have := hrun.1; linarith [hrun.r_sub_r_gt_of_isSerious hconv hser,
         show 0 ≤ (1 / 2 : ℝ) * cfg.ηlp * tr.α 0 * ‖tr.d k‖ ^ 2 by positivity]
-  obtain ⟨xMin, _, hmin⟩ := (isCompact_zeroBox P.xUpper).exists_isMinOn
-    ⟨tr.x 0, (hrun.x_mem_feasibleSet 0).2⟩ hup.2.1.continuousOn
-  have hr_tend := tendsto_atTop_ciInf hant
-    ⟨P.r xMin, by rintro _ ⟨k, rfl⟩; exact hmin (hrun.x_mem_feasibleSet k).2⟩
+  have hx0_box := ((P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 (hrun.x_mem_feasibleSet 0))).2
+  obtain ⟨xMin, _, hmin⟩ := (isCompact_zeroBox P.xUpper).exists_isMinOn ⟨tr.x 0, hx0_box⟩
+    ((isUpperC2OnBox_iff _ _ _ _).1 hup).2.1.continuousOn
+  have hr_tend := tendsto_atTop_ciInf hant ⟨P.r xMin, by
+    rintro _ ⟨k, rfl⟩
+    exact hmin ((P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 (hrun.x_mem_feasibleSet k))).2⟩
   have hdiff : Tendsto (fun k ↦ P.r (tr.x k) - P.r (tr.x (k + 1))) atTop (𝓝 0) := by
     simpa [sub_self] using hr_tend.sub (hr_tend.comp (tendsto_add_atTop_nat 1))
   obtain ⟨k₀, hk₀⟩ := hrun.exists_eventually_const_α hup
@@ -412,16 +447,26 @@ theorem IsConvexBundleRun.tendsto_norm_d_zero {P : BoxEqProblem n m}
 
 /-- Global $C^1$ regularity of equality constraints under `HasBoundedConstraintHessian`. -/
 theorem BoxEqProblem.HasBoundedConstraintHessian.contDiff_one_c {P : BoxEqProblem n m} {Hc : ℝ}
-    (hHc : P.HasBoundedConstraintHessian Hc) (j : Fin m) : ContDiff ℝ 1 (fun x ↦ P.c x j) :=
-  contDiff_one_iff_fderiv.2 ⟨hHc.2.1 j, (hHc.2.2.1 j).continuous⟩
+    (hHc : P.HasBoundedConstraintHessian Hc) (j : Fin m) : ContDiff ℝ 1 (fun x ↦ P.c x j) := by
+  rw [BoxEqProblem.hasBoundedConstraintHessian_iff] at hHc
+  exact contDiff_one_iff_fderiv.2 ⟨hHc.2.1 j, (hHc.2.2.1 j).continuous⟩
 /-- Openness of `P.toNonlinearProgram.HasLICQ` at `xBar` under globally $C^1$ constraints. -/
 theorem BoxEqProblem.eventually_hasLICQ_of_contDiff (P : BoxEqProblem n m)
     {xBar : EuclideanSpace ℝ (Fin n)} (hc : ∀ j : Fin m, ContDiff ℝ 1 (fun x ↦ P.c x j))
     (hlicq : P.toNonlinearProgram.HasLICQ xBar) :
-    ∀ᶠ y in 𝓝 xBar, P.toNonlinearProgram.HasLICQ y :=
-  hlicq.eventually_of_contDiffAt (fun j ↦ (hc j).contDiffAt) fun s ↦ match s with
-    | Sum.inl i => (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.contDiffAt
-    | Sum.inr i => contDiffAt_const.sub (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.contDiffAt
+    ∀ᶠ y in 𝓝 xBar, P.toNonlinearProgram.HasLICQ y := by
+  refine hlicq.eventually_of_contDiffAt (fun j ↦ ?_) fun s ↦ match s with
+    | Sum.inl i => by
+        rw [show P.toNonlinearProgram.ineqCon (Sum.inl i) = fun x ↦ x i from
+          funext fun x ↦ P.toNonlinearProgram_ineqCon_inl i x]
+        exact (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.contDiffAt
+    | Sum.inr i => by
+        rw [show P.toNonlinearProgram.ineqCon (Sum.inr i) = fun x ↦ P.xUpper i - x i from
+          funext fun x ↦ P.toNonlinearProgram_ineqCon_inr i x]
+        exact contDiffAt_const.sub (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.contDiffAt
+  rw [show P.toNonlinearProgram.eqCon j = fun x ↦ P.c x j from
+    funext fun x ↦ P.toNonlinearProgram_eqCon j x]
+  exact (hc j).contDiffAt
 /-- Openness of `P.toNonlinearProgram.HasLICQ` at `xBar` under `HasBoundedConstraintHessian`. -/
 theorem BoxEqProblem.HasBoundedConstraintHessian.eventually_hasLICQ {P : BoxEqProblem n m}
     {Hc : ℝ} (hHc : P.HasBoundedConstraintHessian Hc) {xBar : EuclideanSpace ℝ (Fin n)}
@@ -434,7 +479,8 @@ theorem IsConvexBundleRun.exists_mapClusterPt {P : BoxEqProblem n m}
     (hrun : IsConvexBundleRun P cfg tr) :
     ∃ xBar : EuclideanSpace ℝ (Fin n), MapClusterPt xBar atTop tr.x := by
   obtain ⟨xBar, _, hclus⟩ := (isCompact_zeroBox P.xUpper).exists_mapClusterPt (f := atTop)
-    (Filter.tendsto_principal.2 (Eventually.of_forall fun k ↦ (hrun.x_mem_feasibleSet k).2))
+    (Filter.tendsto_principal.2 (Eventually.of_forall fun k ↦
+      ((P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 (hrun.x_mem_feasibleSet k))).2))
   exact ⟨xBar, hclus⟩
 
 private lemma tendsto_coord {v : ℕ → EuclideanSpace ℝ (Fin n)} {vBar : EuclideanSpace ℝ (Fin n)}
@@ -476,12 +522,15 @@ theorem IsConvexBundleRun.isClarkeKKTPoint_of_mapClusterPt_of_contDiff {P : BoxE
   have hxBar_feas : xBar ∈ P.feasibleSet :=
     (isClosed_feasibleSet_of_cont P fun j ↦ (hc j).continuous).mem_of_tendsto hx_tend
       (Eventually.of_forall fun s ↦ hrun.x_mem_feasibleSet (φ s))
+  have hxBar_feas' := (P.isFeasible_iff _).1 (P.mem_feasibleSet_iff.1 hxBar_feas)
+  have hup' := (isUpperC2OnBox_iff _ _ _ _).1 hup
   obtain ⟨gBar, _, ψ, hψ_mono, hg_tend⟩ :=
     (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin n)) (L : ℝ)).tendsto_subseq
       (x := fun s ↦ tr.g (φ s)) fun s ↦ by
       rw [Metric.mem_closedBall, dist_zero_right]
-      exact (hup.2.2.1 _ (hrun.x_mem_feasibleSet _).2).norm_le_of_mem_clarkeGradSubdiff
-        (hrun.2.2 (φ s)).1
+      have hxs_box := ((P.isFeasible_iff _).1
+        (P.mem_feasibleSet_iff.1 (hrun.x_mem_feasibleSet (φ s)))).2
+      exact (hup'.2.2.1 _ hxs_box).norm_le_of_mem_clarkeGradSubdiff (hrun.2.2 (φ s)).1
   let idx : ℕ → ℕ := φ ∘ ψ
   have hidx : Tendsto idx atTop atTop := hφ_mono.tendsto_atTop.comp hψ_mono.tendsto_atTop
   have hx_idx : Tendsto (fun t ↦ tr.x (idx t)) atTop (𝓝 xBar) :=
@@ -490,7 +539,7 @@ theorem IsConvexBundleRun.isClarkeKKTPoint_of_mapClusterPt_of_contDiff {P : BoxE
   have hy_idx : Tendsto (fun t ↦ tr.x (idx t) + tr.d (idx t)) atTop (𝓝 xBar) := by
     simpa using hx_idx.add (hd_zero.comp hidx)
   have hgBar_mem : gBar ∈ VariationalAnalysis.clarkeGradSubdiff P.r xBar := by
-    obtain ⟨hL_nn, U, hU, hlip⟩ := hup.2.2.1 xBar hxBar_feas.2
+    obtain ⟨hL_nn, U, hU, hlip⟩ := hup'.2.2.1 xBar hxBar_feas'.2
     exact VariationalAnalysis.mem_clarkeGradSubdiff_of_tendsto ⟨L, hL_nn, U, hU, hlip⟩
       hx_idx hg_tend (Eventually.of_forall fun t ↦ (hrun.2.2 (idx t)).1)
   obtain ⟨k₀, hk₀⟩ := hrun.exists_eventually_const_α hup
@@ -509,9 +558,12 @@ theorem IsConvexBundleRun.isClarkeKKTPoint_of_mapClusterPt_of_contDiff {P : BoxE
     show ∃ M : (Fin m → ℝ) × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n),
         w t + kktDualSum P (u t) M = 0 ∧ (∀ i, M.2.2 i * (u t i - P.xUpper i) = 0) ∧
         (∀ i, M.2.1 i * u t i = 0) ∧ (∀ i, 0 ≤ M.2.1 i ∧ 0 ≤ M.2.2 i) from by
-      obtain ⟨lam, zetaL, zetaU, ⟨g, hg, hstat⟩, hU, hL, _, _, hnn⟩ :=
-        exists_trial_kkt_of_hasLICQ ((hrun.2.2 (kSub t)).2.2.2.1) (fun j ↦ (hc j).contDiffAt)
-          (hT₀ (t + T₀) (Nat.le_add_left T₀ t))
+      have hkkt := exists_trial_kkt_of_hasLICQ ((hrun.2.2 (kSub t)).2.2.2.1)
+        (fun j ↦ (hc j).contDiffAt) (hT₀ (t + T₀) (Nat.le_add_left T₀ t))
+      rw [BoxEqProblem.isClarkeKKTPoint_iff] at hkkt
+      obtain ⟨lam, zetaL, zetaU, hkktAt⟩ := hkkt
+      rw [BoxEqProblem.isClarkeKKTAt_iff] at hkktAt
+      obtain ⟨⟨g, hg, hstat⟩, hU, hL, _, _, hnn⟩ := hkktAt
       simp only [clarkeGradSubdiff_bundleQuadModelX, add_sub_cancel_left,
         Set.mem_singleton_iff] at hg
       exact ⟨(lam, zetaL, zetaU), by dsimp [w, u, kktDualSum]; rw [← hg, ← hstat]; abel,
@@ -563,11 +615,12 @@ theorem IsConvexBundleRun.isClarkeKKTPoint_of_mapClusterPt_of_contDiff {P : BoxE
     have hS0 : SBar = 0 := Prod.ext (neg_eq_zero.1 hlam0) (Prod.ext hzL0 hzU0)
     rw [hS0, norm_zero] at hrS_bar; exact zero_ne_one hrS_bar
   let MBar := rBar⁻¹ • SBar
-  refine ⟨MBar.1, MBar.2.1, MBar.2.2, ⟨gBar, hgBar_mem, ?_⟩,
+  rw [BoxEqProblem.isClarkeKKTPoint_iff]
+  refine ⟨MBar.1, MBar.2.1, MBar.2.2, (P.isClarkeKKTAt_iff _ _ _ _).2 ⟨⟨gBar, hgBar_mem, ?_⟩,
     fun i ↦ by dsimp [MBar]; rw [mul_assoc, hSU i, mul_zero],
     fun i ↦ by dsimp [MBar]; rw [mul_assoc, hSL i, mul_zero],
-    fun j ↦ congr_fun hxBar_feas.1 j, fun j ↦ by simp [hxBar_feas.1], fun i ↦ ⟨?_, ?_,
-      sub_nonneg.2 (hxBar_feas.2 i).2, (hxBar_feas.2 i).1⟩⟩
+    fun j ↦ congr_fun hxBar_feas'.1 j, fun j ↦ by simp [hxBar_feas'.1], fun i ↦ ⟨?_, ?_,
+      sub_nonneg.2 (hxBar_feas'.2 i).2, (hxBar_feas'.2 i).1⟩⟩⟩
   · have hsc := congr_arg (fun v : EuclideanSpace ℝ (Fin n) ↦ rBar⁻¹ • v) hFJ
     rw [smul_add, smul_smul, inv_mul_cancel₀ hrBar_pos.ne', one_smul, ← kktDualSum_smul,
       smul_zero] at hsc; dsimp [MBar, kktDualSum] at hsc ⊢; rw [← hsc]; abel
@@ -639,6 +692,7 @@ theorem convexWitnessTraj_def : convexWitnessTraj =
 
 private lemma convex_witness : Convex ℝ convexWitnessProblem.feasibleSet := by
   intro x hx y hy a b ha hb hab
+  rw [BoxEqProblem.mem_feasibleSet_iff, BoxEqProblem.isFeasible_iff] at hx hy ⊢
   refine ⟨funext fun _ ↦ ?_, convex_zeroBox convexWitnessProblem.xUpper hx.2 hy.2 ha hb hab⟩
   have hx0 := congr_fun hx.1 0; have hy0 := congr_fun hy.1 0
   simp only [convexWitnessProblem_c, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
@@ -681,6 +735,7 @@ private lemma isUpperC2_witness :
       (1 / 2 : ℝ) * (y 0 + z 0 - 1) * ((y - z) 0) by simp [convexWitnessProblem_r]; ring,
       abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
     nlinarith [hc0 (y - z), abs_nonneg ((y - z) 0), norm_nonneg (y - z)]
+  rw [isUpperC2OnBox_iff]
   refine ⟨one_pos, LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ by
     simpa [Real.dist_eq, dist_eq_norm] using hlip y (hsub y hy) z (hsub z hz),
     fun x hx ↦ ⟨by norm_num, {z | |z 0| < 3}, hU.mem_nhds (hsub x hx),
@@ -694,6 +749,7 @@ private lemma hasBoundedHessian_witness : convexWitnessProblem.HasBoundedConstra
   have hfderiv_eq : ∀ j : Fin 1, fderiv ℝ (fun z ↦ convexWitnessProblem.c z j) = fun _ ↦
       EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2) + EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2) :=
     fun j ↦ funext fun x ↦ (hasFDerivAt_witness_c j x).fderiv
+  rw [BoxEqProblem.hasBoundedConstraintHessian_iff]
   refine ⟨le_rfl, fun j x ↦ (hasFDerivAt_witness_c j x).differentiableAt,
     fun j ↦ by rw [hfderiv_eq j]; exact differentiable_const _,
     fun j z _ _ ↦ by rw [hfderiv_eq j, fderiv_const_apply]; simp⟩
@@ -706,6 +762,7 @@ theorem isConvexBundleRun_convexWitnessTraj :
       rw [pow_succ]; exact mul_le_of_le_one_left (by norm_num)
         (pow_le_one₀ (by norm_num) (by norm_num))
     have hp0 : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (k + 1) := by positivity
+    rw [BoxEqProblem.mem_feasibleSet_iff, BoxEqProblem.isFeasible_iff]
     refine ⟨funext fun _ ↦ by simp; ring, ?_⟩; rw [mem_zeroBox_iff, Fin.forall_fin_two]
     simp only [convexWitnessTraj_x, convexWitnessProblem_xUpper_apply, WithLp.ofLp_toLp,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
@@ -725,6 +782,7 @@ theorem isConvexBundleRun_convexWitnessTraj :
   have hopt : IsConvexBundleSubproblemOpt convexWitnessProblem (convexWitnessTraj.x k)
       (convexWitnessTraj.g k) (convexWitnessTraj.α k) (convexWitnessTraj.d k) := by
     refine ⟨hx_step k ▸ hx_feas (k + 1), fun d hd ↦ ?_⟩
+    rw [BoxEqProblem.mem_feasibleSet_iff, BoxEqProblem.isFeasible_iff] at hd
     have hd1 : d 1 = -d 0 := by have hc := congr_fun hd.1 0; simp at hc; linarith
     have hdiff : bundleQuadModel (convexWitnessProblem.r (convexWitnessTraj.x k))
         (convexWitnessTraj.g k) (convexWitnessTraj.α k) d -

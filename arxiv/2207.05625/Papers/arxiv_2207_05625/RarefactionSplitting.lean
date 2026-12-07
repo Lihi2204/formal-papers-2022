@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.Analysis.ODE.ScalarLinear
 
 Formalization of the first half of Section 6 (`Surfacecomplexx1.tex`, lines 729–758) of
 A. C. Alvarez, J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical
-modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms:
+modeling* (`arXiv:2207.05625v2`), proved under standard Lean axioms:
 
 1. **Stationary vs. nonconstant rock-adsorption splitting**: contrast between the stationary
    adsorption regime (`𝒜₁ = 0`, `ℬ₁ = 0`, reducing the chemical generalized eigenproblem to the
@@ -56,12 +56,15 @@ modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms:
   `Papers.arxiv_2207_05625.rightLiftMatrix_chemicalSpeed_mulVec_last`: velocity-free lift
   coefficients `g_Λ^{n+1}(s, y)` and `g_Λ^1(s, y)` and exact Darcy-velocity scaling identities.
 - `Papers.arxiv_2207_05625.IsSaturationRarefactionCurve`,
+  `Papers.arxiv_2207_05625.IsSaturationContactCurve`,
   `Papers.arxiv_2207_05625.IsSaturationRarefactionCurve.pencilMatrix_mulVec_tangent_eq_zero`,
   `Papers.arxiv_2207_05625.IsSaturationRarefactionCurve.not_cross_sStar`,
   `Papers.arxiv_2207_05625.IsChemicalRarefactionCurve`,
-  `Papers.arxiv_2207_05625.IsChemicalRarefactionCurve.pencilMatrix_mulVec_tangent_eq_zero`:
-  saturation and chemical rarefaction integral-curve predicates, full characteristic eigenproblem
-  bridges, and S-shaped inflection barrier.
+  `Papers.arxiv_2207_05625.IsChemicalContactCurve`,
+  `Papers.arxiv_2207_05625.IsChemicalRarefactionCurve.pencilMatrix_mulVec_tangent_eq_zero`,
+  `Papers.arxiv_2207_05625.IsChemicalContactCurve.pencilMatrix_mulVec_tangent_eq_zero`:
+  saturation and chemical rarefaction/contact integral-curve predicates, full characteristic
+  eigenproblem bridges, and S-shaped inflection barrier.
 - `Papers.arxiv_2207_05625.darcyVelocity_eq_mul_exp_integral_of_chemicalODE`,
   `Papers.arxiv_2207_05625.hasDerivAt_mul_exp_integral`,
   `Papers.arxiv_2207_05625.abs_darcyVelocity_sub_le_of_integral_le`,
@@ -74,25 +77,30 @@ modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms:
 - Stationary vs. nonconstant rock adsorption (`Surfacecomplexx1.tex`, lines 731–737):
   `chemPencil_stationary_rr`, `chemMatA1_ne_zero_of_elimTau_ne_zero`,
   `chemMatB1_ne_zero_of_elimTau_ne_zero`, `exists_nonconstant_adsorption_coupling_witness`.
-- Rarefaction eigenproblem `\eqref{ode1}`–`\eqref{integral}`, velocity-split ODE system
-  `\eqref{equvv}`, and exponential quadrature `\eqref{useses}` (`Surfacecomplexx1.tex`,
+- Rarefaction eigenproblem Eqs. (48)–(49), velocity-split ODE system
+  Eq. (63), and exponential quadrature Eq. (64) (`Surfacecomplexx1.tex`,
   lines 286–290, 738–758): `chemicalLiftCoeffG`, `chemicalLiftCoeffB`,
   `rightLiftCoeffA_chemicalSpeed_eq_mul`, `rightLiftCoeffB_chemicalSpeed_eq`,
   `rightLiftMatrix_chemicalSpeed_mulVec_zero`, `rightLiftMatrix_chemicalSpeed_mulVec_last`,
-  `IsSaturationRarefactionCurve`,
+  `IsSaturationRarefactionCurve`, `IsSaturationContactCurve`,
   `IsSaturationRarefactionCurve.pencilMatrix_mulVec_tangent_eq_zero`,
   `IsSaturationRarefactionCurve.not_cross_sStar`, `IsChemicalRarefactionCurve`,
+  `IsChemicalContactCurve`,
   `IsChemicalRarefactionCurve.pencilMatrix_mulVec_tangent_eq_zero`,
   `IsChemicalRarefactionCurve.hasDerivWithinAt_s`,
   `IsChemicalRarefactionCurve.hasDerivWithinAt_y`,
   `IsChemicalRarefactionCurve.hasDerivWithinAt_u`,
+  `IsChemicalContactCurve.pencilMatrix_mulVec_tangent_eq_zero`,
+  `IsChemicalContactCurve.hasDerivWithinAt_s`,
+  `IsChemicalContactCurve.hasDerivWithinAt_y`,
+  `IsChemicalContactCurve.hasDerivWithinAt_u`,
   `darcyVelocity_eq_mul_exp_integral_of_chemicalODE`, `hasDerivAt_mul_exp_integral`,
   `abs_darcyVelocity_sub_le_of_integral_le`,
   `exists_chemicalODE_exponential_quadrature_witness`.
 
 ## Formalization Notes
 
-- In `\eqref{equvv}`–`\eqref{useses}` (`Surfacecomplexx1.tex`, lines 745–753), the text writes
+- In Eqs. (63)–(64) (`Surfacecomplexx1.tex`, lines 745–753), the text writes
   both `s(0) = s^-, y(0) = y^-, u(0) = u^-` and "`u = u^-` at `ξ = ξ^-`" with lower integral
   limit `ξ^- = λ(s^-, y^-, u^-)`; `darcyVelocity_eq_mul_exp_integral_of_chemicalODE`
   parameterizes the initial wave-speed coordinate cleanly by `ξ₀ ∈ I` with initial value
@@ -382,6 +390,49 @@ theorem IsSaturationRarefactionCurve.not_cross_sStar {φ : ℝ}
     mul_lt_mul_of_pos_left hderiv_lt hpos
   exact hlam12.not_ge hmul.le
 
+/-- Constant-speed contact integral curve predicate for the saturation family: on an
+order-connected interval `I`, `(s, y, u)` is differentiable within `I` with tangent `(c, 0, 0)`
+(`c ≠ 0`) and constant `saturationSpeed` equal to `σ`. -/
+def IsSaturationContactCurve (φ : ℝ) (f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ)
+    (I : Set ℝ) (γ : ℝ → StateSpace m) (σ : ℝ) : Prop :=
+  I.OrdConnected ∧
+  (∀ ξ ∈ I, ∃ c : ℝ, c ≠ 0 ∧ HasDerivWithinAt γ (c, 0, 0) I ξ) ∧
+  (∀ ξ ∈ I, saturationSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2 = σ)
+
+/-- Definitional characterization of `IsSaturationContactCurve`. -/
+theorem isSaturationContactCurve_def (φ : ℝ) (f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ)
+    (I : Set ℝ) (γ : ℝ → StateSpace m) (σ : ℝ) :
+    IsSaturationContactCurve φ f I γ σ ↔
+      I.OrdConnected ∧ (∀ ξ ∈ I, ∃ c : ℝ, c ≠ 0 ∧ HasDerivWithinAt γ (c, 0, 0) I ξ) ∧
+      (∀ ξ ∈ I, saturationSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2 = σ) := by rfl
+
+/-- Composition `y(ξ)` is constant along any saturation contact curve on an order-connected
+interval `I`. -/
+theorem IsSaturationContactCurve.y_const {φ : ℝ} {f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ}
+    {I : Set ℝ} {γ : ℝ → StateSpace m} {σ : ℝ}
+    (hγ : IsSaturationContactCurve φ f I γ σ)
+    {ξ₀ ξ₁ : ℝ} (h₀ : ξ₀ ∈ I) (h₁ : ξ₁ ∈ I) : (γ ξ₁).2.1 = (γ ξ₀).2.1 := by
+  have hderiv : ∀ ξ ∈ I, HasDerivWithinAt (fun t ↦ (γ t).2.1) 0 I ξ := fun ξ hξ ↦ by
+    obtain ⟨c, _, hc⟩ := hγ.2.1 ξ hξ
+    exact (stateCLM_y m).hasFDerivAt.comp_hasDerivWithinAt ξ hc
+  have hle := hγ.1.convex.norm_image_sub_le_of_norm_hasDerivWithin_le hderiv
+    (fun _ _ ↦ norm_zero.le) h₀ h₁
+  rw [zero_mul, norm_le_zero_iff, sub_eq_zero] at hle
+  exact hle
+
+/-- Darcy velocity `u(ξ)` is constant along any saturation contact curve on `I`. -/
+theorem IsSaturationContactCurve.u_const {φ : ℝ} {f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ}
+    {I : Set ℝ} {γ : ℝ → StateSpace m} {σ : ℝ}
+    (hγ : IsSaturationContactCurve φ f I γ σ)
+    {ξ₀ ξ₁ : ℝ} (h₀ : ξ₀ ∈ I) (h₁ : ξ₁ ∈ I) : (γ ξ₁).2.2 = (γ ξ₀).2.2 := by
+  have hderiv : ∀ ξ ∈ I, HasDerivWithinAt (fun t ↦ (γ t).2.2) 0 I ξ := fun ξ hξ ↦ by
+    obtain ⟨c, _, hc⟩ := hγ.2.1 ξ hξ
+    exact (stateCLM_u m).hasFDerivAt.comp_hasDerivWithinAt ξ hc
+  have hle := hγ.1.convex.norm_image_sub_le_of_norm_hasDerivWithin_le hderiv
+    (fun _ _ ↦ norm_zero.le) h₀ h₁
+  rw [zero_mul, norm_le_zero_iff, sub_eq_zero] at hle
+  exact hle
+
 /-- Chemical rarefaction curve predicate for `\mathcal{R}_Λ`: on an order-connected interval `I`,
 `(s, y, u)` is differentiable within `I` with tangent belonging to the lifted right-eigenvector
 image `rightLiftMatrix *ᵥ v ξ` of a reduced nullvector `v ξ`, and strictly increasing
@@ -553,6 +604,125 @@ theorem darcyVelocity_eq_mul_exp_integral_of_chemicalODE {φ : ℝ}
     simpa only [smul_eq_mul] using hγ.hasDerivWithinAt_u hφ hsΛ ht
   simpa only [smul_eq_mul, mul_comm (γ ξ₀).2.2] using
     TauCeti.eq_exp_integral_smul_of_hasDerivWithinAt_smul hγ.1 hg hode h₀ hξ
+
+/-- Constant-speed chemical contact integral curve predicate for linearly degenerate `\mathcal{R}_Λ`
+fields: on an order-connected interval `I`, `(s, y, u)` is differentiable within `I` with tangent
+belonging to `rightLiftMatrix *ᵥ v ξ` of a reduced nullvector `v ξ`, and constant characteristic
+speed `chemicalSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2 (Λ (γ ξ).1 (γ ξ).2.1) = σ` on `I`. -/
+def IsChemicalContactCurve (φ : ℝ) (rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ)
+    (f Λ : ℝ → EuclideanSpace ℝ (Fin m) → ℝ) (I : Set ℝ)
+    (γ : ℝ → StateSpace m) (v : ℝ → Fin m → ℝ) (σ : ℝ) : Prop :=
+  I.OrdConnected ∧
+  (∀ ξ ∈ I, ∃ dγ : StateSpace m, HasDerivWithinAt γ dγ I ξ ∧
+    dγ.2.1 = WithLp.toLp 2 (v ξ) ∧
+    stateVec dγ.1 dγ.2.1 dγ.2.2 =
+      rightLiftMatrix φ rw ro rr f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2
+        (chemicalSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2 (Λ (γ ξ).1 (γ ξ).2.1)) *ᵥ v ξ) ∧
+  (∀ ξ ∈ I, ((chemMatA φ rw ro (γ ξ).2.1 + chemMatA1 φ rw ro rr f (γ ξ).1 (γ ξ).2.1) -
+    Λ (γ ξ).1 (γ ξ).2.1 •
+      (chemMatB φ rw ro (γ ξ).2.1 + chemMatB1 φ rw ro rr f (γ ξ).1 (γ ξ).2.1)) *ᵥ v ξ = 0) ∧
+  (∀ ξ ∈ I, chemicalSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2 (Λ (γ ξ).1 (γ ξ).2.1) = σ)
+
+/-- Definitional characterization of `IsChemicalContactCurve`. -/
+theorem isChemicalContactCurve_def (φ : ℝ)
+    (rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ)
+    (f Λ : ℝ → EuclideanSpace ℝ (Fin m) → ℝ) (I : Set ℝ)
+    (γ : ℝ → StateSpace m) (v : ℝ → Fin m → ℝ) (σ : ℝ) :
+    IsChemicalContactCurve φ rw ro rr f Λ I γ v σ ↔
+      I.OrdConnected ∧
+      (∀ ξ ∈ I, ∃ dγ : StateSpace m, HasDerivWithinAt γ dγ I ξ ∧
+        dγ.2.1 = WithLp.toLp 2 (v ξ) ∧
+        stateVec dγ.1 dγ.2.1 dγ.2.2 =
+          rightLiftMatrix φ rw ro rr f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2
+            (chemicalSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2
+              (Λ (γ ξ).1 (γ ξ).2.1)) *ᵥ v ξ) ∧
+      (∀ ξ ∈ I, ((chemMatA φ rw ro (γ ξ).2.1 + chemMatA1 φ rw ro rr f (γ ξ).1 (γ ξ).2.1) -
+        Λ (γ ξ).1 (γ ξ).2.1 •
+          (chemMatB φ rw ro (γ ξ).2.1 + chemMatB1 φ rw ro rr f (γ ξ).1 (γ ξ).2.1)) *ᵥ
+            v ξ = 0) ∧
+      (∀ ξ ∈ I, chemicalSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2 (Λ (γ ξ).1 (γ ξ).2.1) = σ) := by
+  rfl
+
+/-- Eigenproblem tangent bridge along a chemical contact curve: at any `ξ ∈ I` with nondegenerate
+pivots, the tangent vector `dγ` within `I` annihilates `pencilMatrix` at `chemicalSpeed`. -/
+theorem IsChemicalContactCurve.pencilMatrix_mulVec_tangent_eq_zero {φ : ℝ}
+    {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
+    {f Λ : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {I : Set ℝ}
+    {γ : ℝ → StateSpace m} {v : ℝ → Fin m → ℝ} {σ : ℝ}
+    (hγ : IsChemicalContactCurve φ rw ro rr f Λ I γ v σ)
+    {ξ : ℝ} (hξ : ξ ∈ I) (hφ : φ ≠ 0) (hu : (γ ξ).2.2 ≠ 0)
+    (hsΛ : (γ ξ).1 ≠ Λ (γ ξ).1 (γ ξ).2.1)
+    (hsf : (γ ξ).1 ≠ f (γ ξ).1 (γ ξ).2.1)
+    (hρ : rhoJump rw ro (γ ξ).2.1 0 ≠ 0)
+    (hν : elimNu rw ro (γ ξ).2.1 (Fin.last (m + 1)) ≠ 0)
+    (hξ₁ : xi1 φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2
+      (chemicalSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2 (Λ (γ ξ).1 (γ ξ).2.1)) ≠ 0) :
+    ∃ dγ : StateSpace m, HasDerivWithinAt γ dγ I ξ ∧
+      dγ.2.1 = WithLp.toLp 2 (v ξ) ∧
+      pencilMatrix φ rw ro rr f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2
+        (chemicalSpeed φ f (γ ξ).1 (γ ξ).2.1 (γ ξ).2.2 (Λ (γ ξ).1 (γ ξ).2.1)) *ᵥ
+          stateVec dγ.1 dγ.2.1 dγ.2.2 = 0 := by
+  obtain ⟨dγ, hdγ, hy, hlift⟩ := hγ.2.1 ξ hξ
+  refine ⟨dγ, hdγ, hy, ?_⟩
+  rw [hlift]
+  exact pencilMatrix_chemicalSpeed_mulVec_rightLiftMatrix_eq_zero hφ hu hsΛ hsf hρ hν hξ₁
+    (hγ.2.2.1 ξ hξ)
+
+/-- Along any chemical contact curve with `φ ≠ 0`, `u(ξ) ≠ 0`, and `s(ξ) ≠ Λ(s(ξ), y(ξ))`,
+saturation `s(ξ)` satisfies `ds/dξ = ∑ k, chemicalLiftCoeffB ... k * v ξ k`. -/
+theorem IsChemicalContactCurve.hasDerivWithinAt_s {φ : ℝ}
+    {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
+    {f Λ : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {I : Set ℝ}
+    {γ : ℝ → StateSpace m} {v : ℝ → Fin m → ℝ} {σ : ℝ}
+    (hγ : IsChemicalContactCurve φ rw ro rr f Λ I γ v σ)
+    (hφ : φ ≠ 0) {ξ : ℝ} (hξ : ξ ∈ I) (hu : (γ ξ).2.2 ≠ 0)
+    (hsΛ : (γ ξ).1 ≠ Λ (γ ξ).1 (γ ξ).2.1) :
+    HasDerivWithinAt (fun t ↦ (γ t).1)
+      (∑ k : Fin m, chemicalLiftCoeffB φ rw ro rr f (γ ξ).1 (γ ξ).2.1
+        (Λ (γ ξ).1 (γ ξ).2.1) k * v ξ k) I ξ := by
+  obtain ⟨dγ, hdγ, _, hlift⟩ := hγ.2.1 ξ hξ
+  have hs : HasDerivWithinAt (fun t ↦ (γ t).1) dγ.1 I ξ :=
+    (stateCLM_s m).hasFDerivAt.comp_hasDerivWithinAt ξ hdγ
+  have hzero := congrFun hlift 0
+  rw [stateVec_zero, rightLiftMatrix_chemicalSpeed_mulVec_zero rw ro rr f (γ ξ).2.1
+    hφ hu hsΛ (v ξ)] at hzero
+  rwa [← hzero]
+
+/-- Along any chemical contact curve, composition `y(ξ)` satisfies
+`dy/dξ = WithLp.toLp 2 (v ξ)`. -/
+theorem IsChemicalContactCurve.hasDerivWithinAt_y {φ : ℝ}
+    {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
+    {f Λ : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {I : Set ℝ}
+    {γ : ℝ → StateSpace m} {v : ℝ → Fin m → ℝ} {σ : ℝ}
+    (hγ : IsChemicalContactCurve φ rw ro rr f Λ I γ v σ) {ξ : ℝ} (hξ : ξ ∈ I) :
+    HasDerivWithinAt (fun t ↦ (γ t).2.1) (WithLp.toLp 2 (v ξ)) I ξ := by
+  obtain ⟨dγ, hdγ, hy, _⟩ := hγ.2.1 ξ hξ
+  rw [← hy]
+  exact (stateCLM_y m).hasFDerivAt.comp_hasDerivWithinAt ξ hdγ
+
+/-- Along any chemical contact curve with `φ ≠ 0` and `s(ξ) ≠ Λ(s(ξ), y(ξ))`, Darcy velocity
+satisfies `du/dξ = (∑ k, chemicalLiftCoeffG ... k * v ξ k) * u(ξ)`. -/
+theorem IsChemicalContactCurve.hasDerivWithinAt_u {φ : ℝ}
+    {rw ro rr : EuclideanSpace ℝ (Fin m) → Fin (m + 2) → ℝ}
+    {f Λ : ℝ → EuclideanSpace ℝ (Fin m) → ℝ} {I : Set ℝ}
+    {γ : ℝ → StateSpace m} {v : ℝ → Fin m → ℝ} {σ : ℝ}
+    (hγ : IsChemicalContactCurve φ rw ro rr f Λ I γ v σ)
+    (hφ : φ ≠ 0) (hsΛ : ∀ ξ ∈ I, (γ ξ).1 ≠ Λ (γ ξ).1 (γ ξ).2.1)
+    {ξ : ℝ} (hξ : ξ ∈ I) :
+    HasDerivWithinAt (fun t ↦ (γ t).2.2)
+      ((∑ k : Fin m, chemicalLiftCoeffG φ rw ro rr f (γ ξ).1 (γ ξ).2.1
+        (Λ (γ ξ).1 (γ ξ).2.1) k * v ξ k) * (γ ξ).2.2) I ξ := by
+  obtain ⟨dγ, hdγ, _, hlift⟩ := hγ.2.1 ξ hξ
+  have hu : HasDerivWithinAt (fun t ↦ (γ t).2.2) dγ.2.2 I ξ :=
+    (stateCLM_u m).hasFDerivAt.comp_hasDerivWithinAt ξ hdγ
+  have heq : dγ.2.2 =
+      (∑ k : Fin m, chemicalLiftCoeffG φ rw ro rr f (γ ξ).1 (γ ξ).2.1
+        (Λ (γ ξ).1 (γ ξ).2.1) k * v ξ k) * (γ ξ).2.2 := by
+    have hlast := congrFun hlift (Fin.last (m + 1))
+    rw [stateVec_last, rightLiftMatrix_chemicalSpeed_mulVec_last rw ro rr f
+      (γ ξ).2.1 (γ ξ).2.2 hφ (hsΛ ξ hξ) (v ξ)] at hlast
+    linarith
+  rwa [← heq]
 
 /-- Converse exponential quadrature differentiation identity: defining
 `u(ξ) = u₀ * Real.exp (∫ η in ξ₀..ξ, g η)` for any continuous scalar rate `g` solves

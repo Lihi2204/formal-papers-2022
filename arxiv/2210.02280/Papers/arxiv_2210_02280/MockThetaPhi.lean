@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Elliptic.Period.Pair
 
 This module defines Wakimoto's two-variable Appell--Lerch mock theta series $\Phi_1$, $\Phi_2$,
 and their symmetrization $\Phi^{(\varepsilon)[m,s]\,\ast} = \Phi_1 + \Phi_2$ for Minoru Wakimoto,
-*Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`).
+*Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`).
 
 We establish absolute convergence on $\mathbb{H} \times \mathbb{C}^3$ (for $\|\varepsilon\| = 1$
 and $m > 0$), characterize denominator zeros on the period lattice $\mathbb{Z}\tau + \mathbb{Z}$,
@@ -39,7 +39,7 @@ $\mathbb{Z}\tau + \mathbb{Z}$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`):
+Corresponds to `main.tex` (`arXiv:2210.02280v2`):
 - Section 1, equation (1.1): `phiAst`.
 
 ## Formalization Notes

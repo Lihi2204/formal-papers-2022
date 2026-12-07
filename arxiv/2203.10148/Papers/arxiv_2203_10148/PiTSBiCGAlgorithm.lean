@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the Parallel-in-Time Stable Bi-Conjugate Gradient (`PiTSBiCG`) iterative
 solver from Section 3 of Mohamed Kamel Riahi, *PiTSBiCG: Parallel in Time Stable
-Bi-Conjugate Gradient Algorithm* (`arXiv:2203.10148`), under standard Lean axioms over arbitrary
+Bi-Conjugate Gradient Algorithm* (`arXiv:2203.10148v1`), under standard Lean axioms over arbitrary
 real inner-product and Hilbert spaces $H$.
 
 ## Main declarations
@@ -50,10 +50,16 @@ real inner-product and Hilbert spaces $H$.
   projection and branch lemmas, and matrix-free forward-substitution characterizations.
 - `Papers.arxiv_2203_10148.pitsbicgUnrestartedRun`,
   `Papers.arxiv_2203_10148.pitsbicgRun`,
+  `Papers.arxiv_2203_10148.PitsbicgTerminates`,
+  `Papers.arxiv_2203_10148.pitsbicgStopIndex`,
+  `Papers.arxiv_2203_10148.pitsbicgWhile`,
+  `Papers.arxiv_2203_10148.pitsbicgWhile_stopping_le`,
+  `Papers.arxiv_2203_10148.pitsbicgWhile_exact_precond`,
   `Papers.arxiv_2203_10148.pitsbicgExecute`,
   `Papers.arxiv_2203_10148.pitsbicgExecute_stopping_le`,
   `Papers.arxiv_2203_10148.pitsbicgExecute_fixedPoint_of_r_eq_zero`: unrestarted and
-  shadow-restarted iterate sequences and `blockInfNorm` stopping loop.
+  shadow-restarted iterate sequences, exact unbounded `while`-loop semantics (`pitsbicgWhile`),
+  and fuel-bounded `blockInfNorm` stopping loop (`pitsbicgExecute`).
 - `Papers.arxiv_2203_10148.pitsbicgRun_residual_invariant`,
   `Papers.arxiv_2203_10148.pitsbicgRun_shooting_residual`,
   `Papers.arxiv_2203_10148.pitsbicgStep_eq_self_of_r_eq_zero`,
@@ -73,34 +79,36 @@ real inner-product and Hilbert spaces $H$.
   `Papers.arxiv_2203_10148.literalPrintedPiTSBiCGResult`,
   `Papers.arxiv_2203_10148.exists_literalPrintedPiTSBiCGResult_ne_stopping`: formal models and
   infinite-dimensional $\ell^2(\mathbb{N}, \mathbb{R})$ counterexamples for the two printed
-  pseudocode discrepancies in .
+  pseudocode discrepancies in Algorithm 1.
 
 ## Source correspondence
 
-- `pitsbicg-riahi2021.tex`, Section 3:
+- `pitsbicg-riahi2021.tex`, Section 3 (Algorithm 1):
   - Initialization (lines 2–5): `PiTSBiCGState`, `pitsbicgInit`,
     `pitsbicgInit_r_eq_forwardSubSolve`.
   - Inner loop body and shadow restart (lines 6–18): `pitsbicgDirImage`, `pitsbicgAlpha`,
     `pitsbicgHalfVec`, `pitsbicgHalfImage`, `pitsbicgOmega`, `pitsbicgNextX`, `pitsbicgNextR`,
     `pitsbicgBeta`, `pitsbicgNextP`, `pitsbicgStep`, `pitsbicgUnrestartedRun`, `pitsbicgRun`.
-  - Stopping criterion `‖R^k‖_{N,∞} ≤ ε` and output (lines 6, 19): `pitsbicgExecute`,
-    `pitsbicgExecute_stopping_le`, `pitsbicgExecute_fixedPoint_of_r_eq_zero`.
+  - Unbounded stopping criterion `‖R^k‖_{N,∞} ≤ ε` and output (lines 6, 19):
+    `PitsbicgTerminates`, `pitsbicgStopIndex`, `pitsbicgWhile`, `pitsbicgWhile_stopping_le`,
+    `pitsbicgWhile_exact_precond`, `pitsbicgExecute`, `pitsbicgExecute_stopping_le`,
+    `pitsbicgExecute_fixedPoint_of_r_eq_zero`.
 
 ## Formalization Notes
 
-- In  (`arXiv:2203.10148`, Section 3), the shadow-restart branch writes
+- In Algorithm 1 (`arXiv:2203.10148`, Section 3), the shadow-restart branch writes
   $\mathbfcal{P}^k \gets \mathbfcal{R}^{k+1}$ rather than
   $\mathbfcal{P}^{k+1} \gets \mathbfcal{R}^{k+1}$; `exists_literalPrintedPiTSBiCGStep_ne_repaired`
   exhibits an explicit counterexample on $\ell^2(\mathbb{N}, \mathbb{R})$ separating
   `literalPrintedPiTSBiCGStep` from `pitsbicgStep`.
-- In  (`arXiv:2203.10148`, Section 3), the return line after the `while` loop writes
+- In Algorithm 1 (`arXiv:2203.10148`, Section 3), the return line after the `while` loop writes
   $\mathbfcal{X}^\star = \mathbfcal{X}^{k+1}$ after $k \gets k + 1$ rather than the stopping
   iterate $\mathbfcal{X}^k$; `exists_literalPrintedPiTSBiCGResult_ne_stopping` exhibits an
   explicit counterexample on $\ell^2(\mathbb{N}, \mathbb{R})$ where the loop terminates at $k = 0$
   with $\mathbfcal{X}^1 \neq \mathbfcal{X}^0$.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal
 
@@ -123,6 +131,7 @@ private lemma blockLowerTriInvOp_eq_forwardSubSolve {H : Type*} [NormedAddCommGr
 
 /-- Initial PiTSBiCG state for solving the left-preconditioned Parareal system with propagators
 `F`, `G`, right-hand side `b`, and initial guess `x0`. -/
+@[expose]
 noncomputable def pitsbicgInit {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (b x0 : BlockHilbert H N) : PiTSBiCGState H N :=
   NumericalAnalysis.bicgstabInit (precondOp N F G) (precondRHS N G b) x0
@@ -131,8 +140,7 @@ noncomputable def pitsbicgInit {H : Type*} [NormedAddCommGroup H] [InnerProductS
 theorem pitsbicgInit_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (b x0 : BlockHilbert H N) :
     pitsbicgInit N F G b x0 =
-      NumericalAnalysis.bicgstabInit (precondOp N F G) (precondRHS N G b) x0 :=
-  rfl
+      NumericalAnalysis.bicgstabInit (precondOp N F G) (precondRHS N G b) x0 := rfl
 
 /-- Initial solution vector `(pitsbicgInit N F G b x0).x`. -/
 @[simp, grind =]
@@ -174,6 +182,7 @@ theorem pitsbicgInit_r_eq_forwardSubSolve {H : Type*} [NormedAddCommGroup H]
 
 /-- Preconditioned search-direction image
 $\mathbfcal{D}^k = \mathbfcal{G}^{-1} \mathbfcal{F} \mathbfcal{P}^k$ at state `st`. -/
+@[expose]
 noncomputable def pitsbicgDirImage {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : BlockHilbert H N :=
   precondOp N F G st.p
@@ -181,8 +190,7 @@ noncomputable def pitsbicgDirImage {H : Type*} [NormedAddCommGroup H] [InnerProd
 /-- Definitional expansion of `pitsbicgDirImage`. -/
 theorem pitsbicgDirImage_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
-    pitsbicgDirImage N F G st = precondOp N F G st.p :=
-  rfl
+    pitsbicgDirImage N F G st = precondOp N F G st.p := rfl
 
 /-- Matrix-free sequential forward-substitution characterization of `pitsbicgDirImage`. -/
 theorem pitsbicgDirImage_eq_forwardSubSolve {H : Type*} [NormedAddCommGroup H]
@@ -195,6 +203,7 @@ theorem pitsbicgDirImage_eq_forwardSubSolve {H : Type*} [NormedAddCommGroup H]
 /-- BiCG step length
 $\alpha_k = \langle \mathbfcal{R}^k, \tilde{\mathbfcal{R}} \rangle /
 \langle \mathbfcal{D}^k, \tilde{\mathbfcal{R}} \rangle$ at state `st`. -/
+@[expose]
 noncomputable def pitsbicgAlpha {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : ℝ :=
   NumericalAnalysis.bicgstabAlpha (precondOp N F G) st
@@ -202,8 +211,7 @@ noncomputable def pitsbicgAlpha {H : Type*} [NormedAddCommGroup H] [InnerProduct
 /-- Definitional expansion of `pitsbicgAlpha`. -/
 theorem pitsbicgAlpha_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
-    pitsbicgAlpha N F G st = NumericalAnalysis.bicgstabAlpha (precondOp N F G) st :=
-  rfl
+    pitsbicgAlpha N F G st = NumericalAnalysis.bicgstabAlpha (precondOp N F G) st := rfl
 
 /-- Ratio formula for `pitsbicgAlpha` in terms of `pitsbicgDirImage`. -/
 theorem pitsbicgAlpha_eq_div {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -213,6 +221,7 @@ theorem pitsbicgAlpha_eq_div {H : Type*} [NormedAddCommGroup H] [InnerProductSpa
 
 /-- BiCG half-step residual $\mathbfcal{S}^k = \mathbfcal{R}^k - \alpha_k \mathbfcal{D}^k$ at
 state `st`. -/
+@[expose]
 noncomputable def pitsbicgHalfVec {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : BlockHilbert H N :=
   NumericalAnalysis.bicgstabHalfVec (precondOp N F G) st
@@ -220,8 +229,7 @@ noncomputable def pitsbicgHalfVec {H : Type*} [NormedAddCommGroup H] [InnerProdu
 /-- Definitional expansion of `pitsbicgHalfVec`. -/
 theorem pitsbicgHalfVec_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
-    pitsbicgHalfVec N F G st = NumericalAnalysis.bicgstabHalfVec (precondOp N F G) st :=
-  rfl
+    pitsbicgHalfVec N F G st = NumericalAnalysis.bicgstabHalfVec (precondOp N F G) st := rfl
 
 /-- Explicit vector formula for `pitsbicgHalfVec`. -/
 theorem pitsbicgHalfVec_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -232,6 +240,7 @@ theorem pitsbicgHalfVec_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace
 
 /-- Preconditioned half-step image
 $\mathbfcal{K}^k = \mathbfcal{G}^{-1} \mathbfcal{F} \mathbfcal{S}^k$ at state `st`. -/
+@[expose]
 noncomputable def pitsbicgHalfImage {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : BlockHilbert H N :=
   precondOp N F G (pitsbicgHalfVec N F G st)
@@ -239,8 +248,7 @@ noncomputable def pitsbicgHalfImage {H : Type*} [NormedAddCommGroup H] [InnerPro
 /-- Definitional expansion of `pitsbicgHalfImage`. -/
 theorem pitsbicgHalfImage_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
-    pitsbicgHalfImage N F G st = precondOp N F G (pitsbicgHalfVec N F G st) :=
-  rfl
+    pitsbicgHalfImage N F G st = precondOp N F G (pitsbicgHalfVec N F G st) := rfl
 
 /-- Matrix-free sequential forward-substitution characterization of `pitsbicgHalfImage`. -/
 theorem pitsbicgHalfImage_eq_forwardSubSolve {H : Type*} [NormedAddCommGroup H]
@@ -254,6 +262,7 @@ theorem pitsbicgHalfImage_eq_forwardSubSolve {H : Type*} [NormedAddCommGroup H]
 /-- One-dimensional stabilization parameter
 $\omega_k = \langle \mathbfcal{K}^k, \mathbfcal{S}^k \rangle /
 \langle \mathbfcal{K}^k, \mathbfcal{K}^k \rangle$ at state `st`. -/
+@[expose]
 noncomputable def pitsbicgOmega {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : ℝ :=
   NumericalAnalysis.bicgstabOmega (precondOp N F G) (pitsbicgHalfVec N F G st)
@@ -262,8 +271,7 @@ noncomputable def pitsbicgOmega {H : Type*} [NormedAddCommGroup H] [InnerProduct
 theorem pitsbicgOmega_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
     pitsbicgOmega N F G st =
-      NumericalAnalysis.bicgstabOmega (precondOp N F G) (pitsbicgHalfVec N F G st) :=
-  rfl
+      NumericalAnalysis.bicgstabOmega (precondOp N F G) (pitsbicgHalfVec N F G st) := rfl
 
 /-- Ratio formula for `pitsbicgOmega` in terms of `pitsbicgHalfImage` and `pitsbicgHalfVec`. -/
 theorem pitsbicgOmega_eq_div {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -276,6 +284,7 @@ theorem pitsbicgOmega_eq_div {H : Type*} [NormedAddCommGroup H] [InnerProductSpa
 /-- Next approximate solution
 $\mathbfcal{X}^{k+1} = \mathbfcal{X}^k + \alpha_k \mathbfcal{P}^k + \omega_k \mathbfcal{S}^k$ at
 state `st`. -/
+@[expose]
 noncomputable def pitsbicgNextX {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : BlockHilbert H N :=
   NumericalAnalysis.bicgstabNextIterate (precondOp N F G) st
@@ -283,8 +292,7 @@ noncomputable def pitsbicgNextX {H : Type*} [NormedAddCommGroup H] [InnerProduct
 /-- Definitional expansion of `pitsbicgNextX`. -/
 theorem pitsbicgNextX_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
-    pitsbicgNextX N F G st = NumericalAnalysis.bicgstabNextIterate (precondOp N F G) st :=
-  rfl
+    pitsbicgNextX N F G st = NumericalAnalysis.bicgstabNextIterate (precondOp N F G) st := rfl
 
 /-- Explicit vector formula for `pitsbicgNextX`. -/
 theorem pitsbicgNextX_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -296,6 +304,7 @@ theorem pitsbicgNextX_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
 
 /-- Next preconditioned residual
 $\mathbfcal{R}^{k+1} = \mathbfcal{S}^k - \omega_k \mathbfcal{K}^k$ at state `st`. -/
+@[expose]
 noncomputable def pitsbicgNextR {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : BlockHilbert H N :=
   NumericalAnalysis.bicgstabNextResidual (precondOp N F G) st
@@ -303,8 +312,7 @@ noncomputable def pitsbicgNextR {H : Type*} [NormedAddCommGroup H] [InnerProduct
 /-- Definitional expansion of `pitsbicgNextR`. -/
 theorem pitsbicgNextR_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
-    pitsbicgNextR N F G st = NumericalAnalysis.bicgstabNextResidual (precondOp N F G) st :=
-  rfl
+    pitsbicgNextR N F G st = NumericalAnalysis.bicgstabNextResidual (precondOp N F G) st := rfl
 
 /-- Explicit vector formula for `pitsbicgNextR`. -/
 theorem pitsbicgNextR_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -317,6 +325,7 @@ theorem pitsbicgNextR_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
 /-- BiCG search-direction update scalar
 $\beta_k = (\alpha_k / \omega_k)(\langle \mathbfcal{R}^{k+1}, \tilde{\mathbfcal{R}} \rangle /
 \langle \mathbfcal{R}^k, \tilde{\mathbfcal{R}} \rangle)$ at state `st`. -/
+@[expose]
 noncomputable def pitsbicgBeta {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : ℝ :=
   NumericalAnalysis.bicgstabBeta (precondOp N F G) st
@@ -324,8 +333,7 @@ noncomputable def pitsbicgBeta {H : Type*} [NormedAddCommGroup H] [InnerProductS
 /-- Definitional expansion of `pitsbicgBeta`. -/
 theorem pitsbicgBeta_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
-    pitsbicgBeta N F G st = NumericalAnalysis.bicgstabBeta (precondOp N F G) st :=
-  rfl
+    pitsbicgBeta N F G st = NumericalAnalysis.bicgstabBeta (precondOp N F G) st := rfl
 
 /-- Ratio formula for `pitsbicgBeta`. -/
 theorem pitsbicgBeta_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -339,6 +347,7 @@ theorem pitsbicgBeta_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
 /-- Unrestarted next search direction
 $\mathbfcal{P}^{k+1}_{\mathrm{next}} = \mathbfcal{R}^{k+1} +
 \beta_k (\mathbfcal{P}^k - \omega_k \mathbfcal{D}^k)$ at state `st`. -/
+@[expose]
 noncomputable def pitsbicgNextP {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) : BlockHilbert H N :=
   NumericalAnalysis.bicgstabNextDir (precondOp N F G) st
@@ -346,8 +355,7 @@ noncomputable def pitsbicgNextP {H : Type*} [NormedAddCommGroup H] [InnerProduct
 /-- Definitional expansion of `pitsbicgNextP`. -/
 theorem pitsbicgNextP_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (st : PiTSBiCGState H N) :
-    pitsbicgNextP N F G st = NumericalAnalysis.bicgstabNextDir (precondOp N F G) st :=
-  rfl
+    pitsbicgNextP N F G st = NumericalAnalysis.bicgstabNextDir (precondOp N F G) st := rfl
 
 /-- Explicit vector formula for `pitsbicgNextP`. -/
 theorem pitsbicgNextP_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -361,6 +369,7 @@ theorem pitsbicgNextP_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
 /-- One shadow-restarted PiTSBiCG step with restart threshold `eps0`: resets both `rTilde` and
 `p` to `pitsbicgNextR N F G st` whenever `|⟪pitsbicgNextR N F G st, st.rTilde⟫_ℝ| ≤ eps0`, and
 otherwise preserves `st.rTilde` and sets `p` to `pitsbicgNextP N F G st`. -/
+@[expose]
 noncomputable def pitsbicgStep {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (eps0 : ℝ) (st : PiTSBiCGState H N) : PiTSBiCGState H N :=
   NumericalAnalysis.bicgstabRestartedStep (precondOp N F G) eps0 st
@@ -369,8 +378,7 @@ noncomputable def pitsbicgStep {H : Type*} [NormedAddCommGroup H] [InnerProductS
 theorem pitsbicgStep_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (eps0 : ℝ) (st : PiTSBiCGState H N) :
     pitsbicgStep N F G eps0 st =
-      NumericalAnalysis.bicgstabRestartedStep (precondOp N F G) eps0 st :=
-  rfl
+      NumericalAnalysis.bicgstabRestartedStep (precondOp N F G) eps0 st := rfl
 
 /-- Solution coordinate `(pitsbicgStep N F G eps0 st).x` of one PiTSBiCG step. -/
 @[simp, grind =]
@@ -446,6 +454,7 @@ theorem pitsbicgStep_rTilde_no_restart {H : Type*} [NormedAddCommGroup H] [Inner
   rw [pitsbicgStep_no_restart N F G eps0 st h]
 
 /-- Unrestarted PiTSBiCG state sequence `k ↦ X^k` starting from `pitsbicgInit N F G b x0`. -/
+@[expose]
 noncomputable def pitsbicgUnrestartedRun {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H)
     (b x0 : BlockHilbert H N) : ℕ → PiTSBiCGState H N :=
@@ -455,8 +464,7 @@ noncomputable def pitsbicgUnrestartedRun {H : Type*} [NormedAddCommGroup H]
 theorem pitsbicgUnrestartedRun_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (b x0 : BlockHilbert H N) (k : ℕ) :
     pitsbicgUnrestartedRun N F G b x0 k =
-      NumericalAnalysis.bicgstabIterate (precondOp N F G) (precondRHS N G b) x0 k :=
-  rfl
+      NumericalAnalysis.bicgstabIterate (precondOp N F G) (precondRHS N G b) x0 k := rfl
 
 /-- Initial state of `pitsbicgUnrestartedRun`. -/
 @[simp, grind =]
@@ -475,6 +483,7 @@ theorem pitsbicgUnrestartedRun_succ {H : Type*} [NormedAddCommGroup H] [InnerPro
 
 /-- Shadow-restarted PiTSBiCG state sequence `k ↦ X^k` with restart tolerance `eps0` starting
 from `pitsbicgInit N F G b x0`. -/
+@[expose]
 noncomputable def pitsbicgRun {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (eps0 : ℝ) (b x0 : BlockHilbert H N) :
     ℕ → PiTSBiCGState H N :=
@@ -505,6 +514,7 @@ theorem pitsbicgRun_succ {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
 /-- Bounded `while`-loop execution of PiTSBiCG: advances `pitsbicgRun N F G eps0 b x0 k` from
 `k = 0` while `blockInfNorm r_k > eps` for at most `maxIter` iterations, returning the stopping
 state `X^k`. -/
+@[expose]
 noncomputable def pitsbicgExecute {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) (maxIter : ℕ) :
     PiTSBiCGState H N :=
@@ -521,8 +531,7 @@ theorem pitsbicgExecute_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpac
         ((Nat.rec (motive := fun _ ↦ ℕ → ℕ) (fun k ↦ k)
           (fun _ rec k ↦
             if blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps then k else rec (k + 1))
-          maxIter) 0) :=
-  rfl
+          maxIter) 0) := rfl
 
 private noncomputable def pitsbicgLoopIndex {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ)
@@ -534,16 +543,14 @@ private noncomputable def pitsbicgLoopIndex {H : Type*} [NormedAddCommGroup H]
 private lemma pitsbicgLoopIndex_zero_rem {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ)
     (b x0 : BlockHilbert H N) (k : ℕ) :
-    pitsbicgLoopIndex N F G eps eps0 b x0 0 k = k :=
-  rfl
+    pitsbicgLoopIndex N F G eps eps0 b x0 0 k = k := rfl
 
 private lemma pitsbicgLoopIndex_succ_rem {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ)
     (b x0 : BlockHilbert H N) (rem k : ℕ) :
     pitsbicgLoopIndex N F G eps eps0 b x0 (rem + 1) k =
       if blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps then k
-      else pitsbicgLoopIndex N F G eps eps0 b x0 rem (k + 1) :=
-  rfl
+      else pitsbicgLoopIndex N F G eps eps0 b x0 rem (k + 1) := rfl
 
 private lemma pitsbicgLoopIndex_stopping_le {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ)
@@ -596,6 +603,195 @@ theorem pitsbicgExecute_stopping_le {H : Type*} [NormedAddCommGroup H] [InnerPro
   change blockInfNorm (pitsbicgRun N F G eps0 b x0
     (pitsbicgLoopIndex N F G eps eps0 b x0 maxIter 0)).r ≤ eps
   exact pitsbicgLoopIndex_stopping_le N F G eps eps0 b x0 maxIter k 0 hk (by simpa using hstop)
+
+/-- Exact unbounded `while`-loop termination predicate for Algorithm 1: holds when some iterate
+`k : ℕ` satisfies the stopping criterion `blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps`.
+-/
+@[expose]
+def PitsbicgTerminates {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) : Prop :=
+  ∃ k : ℕ, blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps
+
+/-- Definitional expansion of `PitsbicgTerminates`. -/
+theorem pitsbicgTerminates_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) :
+    PitsbicgTerminates N F G eps eps0 b x0 ↔
+      ∃ k : ℕ, blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps := Iff.rfl
+
+/-- Exact unbounded `while`-loop stopping index of Algorithm 1: the least `k : ℕ` with
+`blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps`, packaged as `Option ℕ` (`none` if the
+loop diverges). -/
+@[expose]
+noncomputable def pitsbicgStopIndex {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) : Option ℕ := by
+  classical
+  exact if h : PitsbicgTerminates N F G eps eps0 b x0 then some (Nat.find h) else none
+
+/-- Exact unbounded `while`-loop execution of PiTSBiCG (Algorithm 1): advances
+`pitsbicgRun N F G eps0 b x0 k` from `k = 0` while `blockInfNorm r_k > eps`, returning `some st`
+at the first iterate satisfying `blockInfNorm st.r ≤ eps` and `none` if the loop diverges. -/
+@[expose]
+noncomputable def pitsbicgWhile {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) :
+    Option (PiTSBiCGState H N) :=
+  (pitsbicgStopIndex N F G eps eps0 b x0).map (pitsbicgRun N F G eps0 b x0)
+
+/-- Characterization of `pitsbicgStopIndex N F G eps eps0 b x0 = some k`: `k` is the least
+iterate satisfying `blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps`. -/
+theorem pitsbicgStopIndex_eq_some_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) (k : ℕ) :
+    pitsbicgStopIndex N F G eps eps0 b x0 = some k ↔
+      blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps ∧
+        ∀ j < k, eps < blockInfNorm (pitsbicgRun N F G eps0 b x0 j).r := by
+  classical
+  unfold pitsbicgStopIndex
+  split_ifs with h
+  · simp only [Option.some.injEq]
+    constructor
+    · rintro rfl
+      exact ⟨Nat.find_spec h, fun j hj ↦ lt_of_not_ge (Nat.find_min h hj)⟩
+    · rintro ⟨hk, hmin⟩
+      exact le_antisymm (Nat.find_le hk)
+        (le_of_not_gt fun hlt ↦ (Nat.find_spec h).not_gt (hmin _ hlt))
+  · simp only [false_iff, not_and]
+    intro hk
+    exact False.elim (h ⟨k, hk⟩)
+
+/-- Characterization of `pitsbicgStopIndex N F G eps eps0 b x0 = none`: no iterate ever meets
+the stopping criterion. -/
+theorem pitsbicgStopIndex_eq_none_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) :
+    pitsbicgStopIndex N F G eps eps0 b x0 = none ↔
+      ∀ k : ℕ, eps < blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r := by
+  classical
+  unfold pitsbicgStopIndex PitsbicgTerminates
+  split_ifs with h
+  · simp only [false_iff, not_forall, not_lt]
+    exact h
+  · simp only [true_iff]
+    intro k
+    exact lt_of_not_ge fun hk ↦ h ⟨k, hk⟩
+
+/-- Exact operational semantics of `pitsbicgWhile`: `pitsbicgWhile ... = some st` if and only
+if `st` is the first iterate along `pitsbicgRun` satisfying `blockInfNorm st.r ≤ eps`. -/
+theorem pitsbicgWhile_eq_some_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N)
+    (st : PiTSBiCGState H N) :
+    pitsbicgWhile N F G eps eps0 b x0 = some st ↔
+      ∃ k : ℕ,
+        blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps ∧
+        (∀ j < k, eps < blockInfNorm (pitsbicgRun N F G eps0 b x0 j).r) ∧
+        st = pitsbicgRun N F G eps0 b x0 k := by
+  unfold pitsbicgWhile
+  cases hidx : pitsbicgStopIndex N F G eps eps0 b x0 with
+  | none =>
+    simp only [Option.map_none, reduceCtorEq, false_iff, not_exists, not_and]
+    intro k hk
+    have := (pitsbicgStopIndex_eq_none_iff N F G eps eps0 b x0).mp hidx k
+    linarith
+  | some k =>
+    obtain ⟨hk, hmin⟩ := (pitsbicgStopIndex_eq_some_iff N F G eps eps0 b x0 k).mp hidx
+    simp only [Option.map_some, Option.some.injEq]
+    constructor
+    · intro hst
+      exact ⟨k, hk, hmin, hst.symm⟩
+    · rintro ⟨m, hm, hm_min, rfl⟩
+      have hmk : m = k := le_antisymm
+        (le_of_not_gt fun hlt ↦ hk.not_gt (hm_min k hlt))
+        (le_of_not_gt fun hlt ↦ hm.not_gt (hmin m hlt))
+      rw [hmk]
+
+/-- Divergence characterization of `pitsbicgWhile`. -/
+theorem pitsbicgWhile_eq_none_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) :
+    pitsbicgWhile N F G eps eps0 b x0 = none ↔
+      ∀ k : ℕ, eps < blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r := by
+  unfold pitsbicgWhile
+  rw [Option.map_eq_none_iff, pitsbicgStopIndex_eq_none_iff]
+
+/-- Immediate termination of `pitsbicgWhile` at `k = 0` when the initial residual satisfies
+`blockInfNorm (pitsbicgInit N F G b x0).r ≤ eps`. -/
+theorem pitsbicgWhile_eq_init_of_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N)
+    (h0 : blockInfNorm (pitsbicgInit N F G b x0).r ≤ eps) :
+    pitsbicgWhile N F G eps eps0 b x0 = some (pitsbicgInit N F G b x0) := by
+  rw [pitsbicgWhile_eq_some_iff]
+  refine ⟨0, ?_, fun j hj ↦ absurd hj (Nat.not_lt_zero j), (pitsbicgRun_zero N F G eps0 b x0).symm⟩
+  simpa [pitsbicgRun_zero] using h0
+
+/-- Unconditional stopping guarantee for `pitsbicgWhile`: any returned state `st` satisfies
+`blockInfNorm st.r ≤ eps`. -/
+theorem pitsbicgWhile_stopping_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N)
+    {st : PiTSBiCGState H N} (hst : pitsbicgWhile N F G eps eps0 b x0 = some st) :
+    blockInfNorm st.r ≤ eps := by
+  obtain ⟨k, hk, _, rfl⟩ := (pitsbicgWhile_eq_some_iff N F G eps eps0 b x0 st).mp hst
+  exact hk
+
+/-- Unconditional existence of a terminating state for `pitsbicgWhile` whenever any iterate
+satisfies `blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps`. -/
+theorem pitsbicgWhile_eq_some_of_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ) (b x0 : BlockHilbert H N) {k : ℕ}
+    (hstop : blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps) :
+    ∃ st : PiTSBiCGState H N,
+      pitsbicgWhile N F G eps eps0 b x0 = some st ∧ blockInfNorm st.r ≤ eps := by
+  classical
+  have hterm : PitsbicgTerminates N F G eps eps0 b x0 := ⟨k, hstop⟩
+  refine ⟨pitsbicgRun N F G eps0 b x0 (Nat.find hterm), ?_, Nat.find_spec hterm⟩
+  unfold pitsbicgWhile pitsbicgStopIndex
+  simp [hterm]
+
+private lemma pitsbicgLoopIndex_eq_of_le {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ)
+    (b x0 : BlockHilbert H N) :
+    ∀ rem k j : ℕ, k ≤ rem →
+      blockInfNorm (pitsbicgRun N F G eps0 b x0 (j + k)).r ≤ eps →
+      (∀ i < k, eps < blockInfNorm (pitsbicgRun N F G eps0 b x0 (j + i)).r) →
+      pitsbicgLoopIndex N F G eps eps0 b x0 rem j = j + k
+  | rem, 0, j, _, hstop, _ => by
+    cases rem with
+    | zero => rw [pitsbicgLoopIndex_zero_rem, add_zero]
+    | succ rem =>
+      rw [pitsbicgLoopIndex_succ_rem]
+      have hj : blockInfNorm (pitsbicgRun N F G eps0 b x0 j).r ≤ eps := by simpa using hstop
+      simp [hj]
+  | 0, k + 1, j, hk, _, _ => by omega
+  | rem + 1, k + 1, j, hk, hstop, hmin => by
+    rw [pitsbicgLoopIndex_succ_rem]
+    have hj_gt : eps < blockInfNorm (pitsbicgRun N F G eps0 b x0 j).r := by
+      simpa using hmin 0 (Nat.zero_lt_succ k)
+    have hnot : ¬ blockInfNorm (pitsbicgRun N F G eps0 b x0 j).r ≤ eps := not_le.mpr hj_gt
+    simp only [hnot, ↓reduceIte]
+    have hstop' : blockInfNorm (pitsbicgRun N F G eps0 b x0 ((j + 1) + k)).r ≤ eps := by
+      simpa [Nat.add_assoc, Nat.add_comm 1 k] using hstop
+    have hmin' : ∀ i < k, eps < blockInfNorm (pitsbicgRun N F G eps0 b x0 ((j + 1) + i)).r :=
+      fun i hi ↦ by
+        simpa [Nat.add_assoc, Nat.add_comm 1 i] using hmin (i + 1) (Nat.succ_lt_succ hi)
+    have ih := pitsbicgLoopIndex_eq_of_le N F G eps eps0 b x0 rem k (j + 1)
+      (Nat.succ_le_succ_iff.mp hk) hstop' hmin'
+    linarith
+
+/-- Equivalence between bounded `pitsbicgExecute` and exact unbounded `pitsbicgWhile` whenever
+the stopping index is within `maxIter`. -/
+theorem pitsbicgExecute_eq_of_pitsbicgStopIndex_le {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ)
+    (b x0 : BlockHilbert H N) (maxIter k : ℕ)
+    (hidx : pitsbicgStopIndex N F G eps eps0 b x0 = some k) (hk : k ≤ maxIter) :
+    some (pitsbicgExecute N F G eps eps0 b x0 maxIter) =
+      pitsbicgWhile N F G eps eps0 b x0 := by
+  obtain ⟨hstop, hmin⟩ := (pitsbicgStopIndex_eq_some_iff N F G eps eps0 b x0 k).mp hidx
+  have hloop : pitsbicgLoopIndex N F G eps eps0 b x0 maxIter 0 = k := by
+    have := pitsbicgLoopIndex_eq_of_le N F G eps eps0 b x0 maxIter k 0 hk
+      (by simpa using hstop) (fun i hi ↦ by simpa using hmin i hi)
+    simpa using this
+  have hexec : pitsbicgExecute N F G eps eps0 b x0 maxIter =
+      pitsbicgRun N F G eps0 b x0 k := by
+    change pitsbicgRun N F G eps0 b x0 (pitsbicgLoopIndex N F G eps eps0 b x0 maxIter 0) =
+      pitsbicgRun N F G eps0 b x0 k
+    rw [hloop]
+  rw [hexec]
+  symm
+  exact (pitsbicgWhile_eq_some_iff N F G eps eps0 b x0 _).mpr ⟨k, hstop, hmin, rfl⟩
 
 end AlgorithmDefinitions
 
@@ -754,6 +950,30 @@ theorem pitsbicgRun_exact_precond_one_step {H : Type*} [NormedAddCommGroup H]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at hid
   exact hid
 
+/-- Unbounded `while`-loop termination under exact coarse preconditioning `G = F`: for any
+`0 ≤ eps`, `pitsbicgWhile N F F eps eps0 b x0` terminates in at most one step (`some st`) with
+`blockInfNorm st.r ≤ eps`, shooting residual identity, and exact solution when `eps = 0`. -/
+theorem pitsbicgWhile_exact_precond {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] (N : ℕ) (F : H →L[ℝ] H) {eps : ℝ} (heps : 0 ≤ eps)
+    (eps0 : ℝ) (b x0 : BlockHilbert H N) :
+    ∃ st : PiTSBiCGState H N,
+      pitsbicgWhile N F F eps eps0 b x0 = some st ∧
+        blockInfNorm st.r ≤ eps ∧
+        NumericalAnalysis.MultipleShooting.blockLowerBidiagOp N F st.r =
+          b - NumericalAnalysis.MultipleShooting.blockLowerBidiagOp N F st.x ∧
+        (eps = 0 → NumericalAnalysis.MultipleShooting.blockLowerBidiagOp N F st.x = b) := by
+  have hr1 : blockInfNorm (pitsbicgRun N F F eps0 b x0 1).r ≤ eps := by
+    rw [(pitsbicgRun_exact_precond_one_step N F eps0 b x0).1, blockInfNorm_zero]
+    exact heps
+  obtain ⟨st, hwhile, hle⟩ := pitsbicgWhile_eq_some_of_le N F F eps eps0 b x0 hr1
+  obtain ⟨k, _, _, rfl⟩ := (pitsbicgWhile_eq_some_iff N F F eps eps0 b x0 st).mp hwhile
+  have hres := pitsbicgRun_shooting_residual N F F eps0 b x0 k
+  refine ⟨pitsbicgRun N F F eps0 b x0 k, hwhile, hle, hres, fun h0 ↦ ?_⟩
+  have hbn : blockInfNorm (pitsbicgRun N F F eps0 b x0 k).r = 0 :=
+    le_antisymm (h0 ▸ hle) (blockInfNorm_nonneg _)
+  rw [(blockInfNorm_eq_zero_iff _).mp hbn, map_zero] at hres
+  exact (sub_eq_zero.mp hres.symm).symm
+
 /-- Finite-step exact termination of `pitsbicgUnrestartedRun` in at most `N` steps: under
 early-termination-guarded non-breakdown for all `j < N`, every iterate `k ≥ N` satisfies
 `(pitsbicgUnrestartedRun N F G b x0 k).r = 0`,
@@ -885,6 +1105,7 @@ section DiscrepanciesAndCounterexamples
 branch updates `rTilde` to `pitsbicgNextR N F G st` while leaving `p` at `pitsbicgNextP N F G st`
 due to assigning $\mathbfcal{P}^k \gets \mathbfcal{R}^{k+1}$ rather than
 $\mathbfcal{P}^{k+1} \gets \mathbfcal{R}^{k+1}$. -/
+@[expose]
 noncomputable def literalPrintedPiTSBiCGStep {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H) (eps0 : ℝ)
     (st : PiTSBiCGState H N) : PiTSBiCGState H N :=
@@ -905,8 +1126,7 @@ theorem literalPrintedPiTSBiCGStep_def {H : Type*} [NormedAddCommGroup H]
           pitsbicgNextP N F G st, pitsbicgNextR N F G st⟩
       else
         ⟨pitsbicgNextX N F G st, pitsbicgNextR N F G st,
-          pitsbicgNextP N F G st, st.rTilde⟩ :=
-  rfl
+          pitsbicgNextP N F G st, st.rTilde⟩ := rfl
 
 /-- Solution coordinate of `literalPrintedPiTSBiCGStep`. -/
 @[simp, grind =]
@@ -1175,6 +1395,7 @@ theorem exists_literalPrintedPiTSBiCGStep_ne_repaired :
 
 /-- Literal printed return iterate of the PiTSBiCG pseudocode, which returns
 `X^{k+1}` after the post-increment `k ← k + 1` upon exit from the `while` loop at index `k`. -/
+@[expose]
 noncomputable def literalPrintedPiTSBiCGResult {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (N : ℕ) (F G : H →L[ℝ] H) (eps eps0 : ℝ)
     (b x0 : BlockHilbert H N) (maxIter : ℕ) : BlockHilbert H N :=
@@ -1192,8 +1413,7 @@ theorem literalPrintedPiTSBiCGResult_def {H : Type*} [NormedAddCommGroup H]
         ((Nat.rec (motive := fun _ ↦ ℕ → ℕ) (fun k ↦ k)
           (fun _ rec k ↦
             if blockInfNorm (pitsbicgRun N F G eps0 b x0 k).r ≤ eps then k else rec (k + 1))
-          maxIter) 0 + 1)).x :=
-  rfl
+          maxIter) 0 + 1)).x := rfl
 
 /-- Counterexample on `lp (fun _ : ℕ ↦ ℝ) 2` showing that when
 `blockInfNorm (pitsbicgInit 2 F G b x0).r = 1 / 2 ≤ 1 = eps`, the `while` loop terminates at

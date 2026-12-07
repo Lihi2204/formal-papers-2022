@@ -43,10 +43,10 @@ $O(T^{-1})$ Riemann–von Mangoldt relation on $(0, \infty)$.
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Section 1 (`\label{sec:intro}`, lines 140–160): `zetaOrdinateMult`, `zetaZeroCountMid`,
+  Section 1 (lines 140–160): `zetaOrdinateMult`, `zetaZeroCountMid`,
   `zetaArgS`, midpoint identities, and `exists_int_zetaArgS_jump`.
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Equation (`\label{eq:NTSTrelation}`, lines 154–157):
+  Equation `(1.1)` (lines 154–157):
   `exists_abs_zetaZeroCountMid_sub_main_add_zetaArgS_le`, `exists_abs_zetaZeroCountMid_sub_le`.
 
 ## Formalization notes

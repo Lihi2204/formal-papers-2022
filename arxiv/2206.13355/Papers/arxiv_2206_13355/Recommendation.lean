@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tung Nguyen, Sang T. Truong, Jeffrey
    Uhlmann, "A Simple and Scalable Tensor Completion Algorithm via Latent Invariant Constraint
-   for Recommendation System", arXiv:2206.13355 (v1), https://arxiv.org/abs/2206.13355v1. Original
+   for Recommendation System", arXiv:2206.13355 (v2), https://arxiv.org/abs/2206.13355v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2206_13355.ConsensusOrdering
 /-!
 # Recommendation System Procedure and Consensus Corollaries
 
-Formalization of Section 4 of `arXiv:2206.13355v1`, deriving the 2D and 3D recommendation
+Formalization of Section 4 of `arXiv:2206.13355v2`, deriving the 2D and 3D recommendation
 scoring procedures and consensus-ordering guarantees from Theorem 4 (`consensusOrdering`).
 
 ## Main declarations

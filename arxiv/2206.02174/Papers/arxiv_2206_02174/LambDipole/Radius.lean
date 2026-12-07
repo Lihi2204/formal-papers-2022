@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.DerivativeTest
 Transcendental matching equation `(1.8)` / `(4.10)` (`\label{1.99}`, `\label{eq:3.12}`) and Section
 4 Remark `4.5` (`\label{remark:3.5}`) for the quasi-geostrophic shallow-water Lamb dipole (`1 < λ`)
 from Shanfa Lai, Guolin Qin, and Weicheng Zhan (`main.tex`,
-`arXiv:2206.02174v1`): logarithmic barrier `lambW`, asymptotic divergence at `0⁺`, strict
+`arXiv:2206.02174v2`): logarithmic barrier `lambW`, asymptotic divergence at `0⁺`, strict
 monotonicity of the matching gap on `(j_{1,1}/k, j_{2,1}/k]` (`k = √(λ - 1)`), existence and
 uniqueness of the dipole radius `lambRadius lam ∈ (j_{1,1}/k, j_{2,1}/k)`, proof that
 `lambRadius lam` is the least positive root, Bessel `J₁(u) / u` Lyapunov estimates, and
@@ -53,7 +53,7 @@ uniqueness of the dipole radius `lambRadius lam ∈ (j_{1,1}/k, j_{2,1}/k)`, pro
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`):
+* `main.tex` (`arXiv:2206.02174v2`):
   - Section 1.2, equation `(1.8)` (`\label{1.99}`): `Papers.«arxiv-2206.02174».lambMatchingLHS`.
   - Section 4 (`\label{sect3}`), equation `(4.10)` (`\label{eq:3.12}`) and Remark `4.5`
     (`\label{remark:3.5}`):

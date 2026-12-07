@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Special Orthogonal Group Invariants and Brauer–Grood Spanning Sets
 
 This module formalizes the $SO(n)$ results of Edward Pearce-Crump, *"Brauer's Group Equivariant
-Neural Networks"* (`arXiv:2212.08630v1`): the First Fundamental Theorem for $SO(n)$ and
+Neural Networks"* (`arXiv:2212.08630v2`): the First Fundamental Theorem for $SO(n)$ and
 self-duality of $\mathbb{R}^n$ (Appendix B.3, Theorem B.3), determinantal-pairing invariants
 spanning $(\mathbb{R}^n)^{\otimes (l+k)}$ (Appendix C.3, Theorem C.3), and the Brauer–Grood
 diagram matrices $H_\alpha$, spanning surjection

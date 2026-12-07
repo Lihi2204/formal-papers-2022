@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yubo Zhuang, Xiaohui Chen, Yun Yang,
    "Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data",
-   arXiv:2209.15097 (v1), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
+   arXiv:2209.15097 (v2), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 # Unbounded-`δ` Counterexample for Literal `thm:main_thm`
 
 Compiling counterexample on genuine `gmmSample`, `laSimMatrix`, and `IsLASDPFeasible` carriers
-showing why the literal `thm:main_thm` statement (`MAIN.tex` lines 574–592, `arXiv:2209.15097v1`)
+showing why the literal `thm:main_thm` statement (`MAIN.tex` lines 574–592, `arXiv:2209.15097v2`)
 without a cap on `(1 + δ) log n` relative to `p` and `n` fails as `δ → +∞` even when all
 universal constants `C₁, …, C₇ > 0` (`C₃ < 1`) and all hypotheses `(H1)–(H5)` are satisfied,
 formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

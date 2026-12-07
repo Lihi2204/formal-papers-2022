@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2210_17139"
-  description: "This directory contains a complete Lean 4 formalization of Tim S. Lyon's paper *\"Nested Sequents for Intuitionistic Grammar Logics via Structural Refinement\"* (`arXiv:2210.17139v1`), covering Sections 2–6 and Appendix A, together with self-contained proofs of the external results invoked in the paper (strong Hilbert completeness of intuitionistic and modal grammar logics, nested completeness for intuitionistic modal logics, and undecidability of classical grammar logics)."
+  description: "This directory contains a complete Lean 4 formalization of Tim S. Lyon's paper *\"Nested Sequents for Intuitionistic Grammar Logics via Structural Refinement\"* (`arXiv:2210.17139v2`), covering Sections 2–6 and Appendix A, together with self-contained proofs of the external results invoked in the paper (strong Hilbert completeness of intuitionistic and modal grammar logics, nested completeness for intuitionistic modal logics, and undecidability of classical grammar logics)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2210.17139"
     source_category: "arxiv"
     arxiv: "2210.17139"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     updated_date: "2025-12-04"
     language: "en"
     note: "source_tarball_sha256=cd7e8bbf422c59b70823b62c363bdf66807f3ed0549b4531292c0bd3312f0cbb"

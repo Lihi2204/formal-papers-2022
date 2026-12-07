@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Bianca Sosnovski,
-"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v1),
+"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v2),
 https://arxiv.org/abs/2211.09163. Original paper copyright (c) 2022 Bianca Sosnovski,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ import Mathlib.Data.Nat.Bitwise
 # The Digit Inheritance Property Modulo `2 ^ k`
 
 This module formalizes Section 3 (, lines 164–179) of Bianca Sosnovski,
-*Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v1`), proved under
+*Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v2`), proved under
 standard Lean axioms strictly inside `namespace Papers.arxiv_2211_09163`.
 
 ## Main declarations

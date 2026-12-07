@@ -1,5 +1,7 @@
 # A Robust Version of Hegedűs's Lemma, with Applications
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of *A Robust Version of Hegedűs's Lemma, with Applications* by
 Srikanth Srinivasan (`arXiv:2202.04982`, TheoretiCS 2 (2023)), proved solely under standard Lean
 axioms with zero megatheorem axioms.
@@ -9,7 +11,7 @@ axioms with zero megatheorem axioms.
 - **Title**: *A Robust Version of Hegedűs's Lemma, with Applications*
 - **Author(s)**: Srikanth Srinivasan
 - **Copyright**: Copyright © 2023 Srikanth Srinivasan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.04982 (`arXiv:2202.04982`); DOI: https://doi.org/10.46298/theoretics.23.5; TheoretiCS, Volume 2 (February 24, 2023) theoretics:9143
+- **Source**: https://arxiv.org/abs/2202.04982 (`arXiv:2202.04982v4`); DOI: https://doi.org/10.46298/theoretics.23.5; TheoretiCS, Volume 2 (February 24, 2023) theoretics:9143
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: G. A. Kavvos and Daniel Gratzer,
-"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v1),
+"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v2),
 https://arxiv.org/abs/2211.06217 (DOI: 10.1017/bsl.2023.14). Original paper copyright (c) 2022
 G. A. Kavvos and Daniel Gratzer, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
@@ -17,7 +17,7 @@ public import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 
 Formalization of mode theories, pre-formulas, well-formed formulas, pre-contexts, well-formed
 contexts, context equality, and quotient contexts from Sections 2 and 3.1–3.3 of G. A. Kavvos and
-Daniel Gratzer, *Under Lock and Key: A Proof System for a Multimodal Logic* (arXiv:2211.06217v1,
+Daniel Gratzer, *Under Lock and Key: A Proof System for a Multimodal Logic* (arXiv:2211.06217v2,
 `smtt.tex`).
 
 A mode theory is modeled directly on Mathlib's strict bicategory carrier

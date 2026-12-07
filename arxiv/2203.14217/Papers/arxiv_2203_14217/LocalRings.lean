@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, Samir Ahmad Wagay,
    "Realization of zero-divisor graphs of finite commutative rings as threshold graphs",
-   arXiv:2203.14217v1, https://arxiv.org/abs/2203.14217. Original paper copyright (c) 2022 the
+   arXiv:2203.14217v2, https://arxiv.org/abs/2203.14217. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Theorems 7, 8, and Corollary 9 of Rameez Raja and Samir Ahmad Wagay,
 *Realization of zero-divisor graphs of finite commutative rings as threshold graphs*
-(`arXiv:2203.14217v1`, Section 3), under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2203.14217v2`, Section 3), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 1. **Theorem 7**: `ℤ_{p^α}[x] / (x², p x)` (`p` prime, `α ≥ 1`) is a finite local

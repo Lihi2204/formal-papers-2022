@@ -1,12 +1,14 @@
 # Formalization of *On $k$-Mersenne and $k$-Mersenne-Lucas Octonions* (`arXiv:2207.12243`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Munesh Kumari, Kalika Prasad, and Hrishikesh Mahato, *On $k$-Mersenne and $k$-Mersenne-Lucas Octonions* (`arXiv:2207.12243`, staged 2022-07-25). All declarations live inside `namespace Papers.arxiv_2207_12243`.
 
 ## Source & Attribution
 
 - **Title**: *On $k$-Mersenne and $k$-Mersenne-Lucas Octonions*
 - **Author(s)**: Munesh Kumari, Kalika Prasad, Hrishikesh Mahato
-- **Source**: https://arxiv.org/abs/2207.12243 (`arXiv:2207.12243`, staged 2022-07-25)
+- **Source**: https://arxiv.org/abs/2207.12243 (`arXiv:2207.12243v1`, staged 2022-07-25)
 - **Copyright**: Copyright © 2022 Munesh Kumari, Kalika Prasad, Hrishikesh Mahato (retained under CC BY 4.0).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

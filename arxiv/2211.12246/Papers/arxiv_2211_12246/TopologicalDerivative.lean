@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,11 +20,11 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # Topological Derivatives, Necessary Optimality, Ekeland Principle & Error Estimate
 
-Section 4 of `arXiv:2211.12246v5`: topological perturbation quotients and derivatives of the value
+Section 4 of `arXiv:2211.12246v7`: topological perturbation quotients and derivatives of the value
 function $J(B)$, almost-everywhere existence and explicit formula via `thm_exp_valuef` and the
 Lebesgue differentiation theorem (`thm_top_der`), first-order necessary optimality conditions
 (`thm_opt_con`), Ekeland's variational principle on the complete metric space of measurable subsets
-(`eq4401`, `eq4402`), and the optimality-defect error estimate (`lem_error_est`).
+(Remark 4.4, Eqs. (4.2)–(4.3)), and the optimality-defect error estimate (Corollary 4.5).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Lebesgue differentiation theorem (`thm_top_der`), first-order necessary optimali
   `Papers.arxiv_2211_12246.topDeriv_ae_eq`: abstract expansion-to-topological-derivative bridge
   and almost-everywhere existence and formula $DJ(B)(x) = \sigma(B, x)(\beta(x) + \bar{H}(p_B(x)))$
   under `(A1)`–`(A6)` for $d \ge 1$.
-- `Papers.arxiv_2211_12246.IsShapeOptimal` (`eq004`),
+- `Papers.arxiv_2211_12246.IsShapeOptimal` (Eq. (1.6)),
   `Papers.arxiv_2211_12246.isShapeOptimal_iff_forall_subset`,
   `Papers.arxiv_2211_12246.nonneg_of_isShapeOptimal_of_hasTopDerivAt`,
   `Papers.arxiv_2211_12246.thm_opt_con` (`thm_opt_con`): shape optimality, equivalence with
@@ -48,7 +48,7 @@ Lebesgue differentiation theorem (`thm_top_der`), first-order necessary optimali
   `Papers.arxiv_2211_12246.lowerSemicontinuous_valueFuncOnAlg_of_expJ`,
   `Papers.arxiv_2211_12246.lowerSemicontinuous_valueFuncOnAlg_of_isStronglyConvexCost`,
   `Papers.arxiv_2211_12246.continuous_valueFuncOnAlg_of_expansion`,
-  `Papers.arxiv_2211_12246.exists_ekeland_approx_solution` (`eq4401`, `eq4402`),
+  `Papers.arxiv_2211_12246.exists_ekeland_approx_solution` (Eqs. (4.2)–(4.3)),
   `Papers.arxiv_2211_12246.exists_ekeland_approx_topDeriv`: quotient lift of $J$ to
   `MeasureAlgebra (volume.restrict Ω)` and Ekeland $\varepsilon$-minimizers satisfying
   $DJ(B_\varepsilon)(x) \ge -\varepsilon$ a.e.
@@ -59,27 +59,27 @@ Lebesgue differentiation theorem (`thm_top_der`), first-order necessary optimali
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 4:
-- Section 4 Definition (lines 818–829): `topSign`, `topPerturb`, `topDerivQuotient`,
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Section 4:
+- Definition 4.1 (`top.tex:818–829`): `topSign`, `topPerturb`, `topDerivQuotient`,
   `HasTopDerivAt`, `topDeriv`
-- `\label{thm_top_der}`: `thm_top_der`, `topDeriv_ae_eq`
-- `\label{thm_opt_con}`: `thm_opt_con`
-- Section 4 Remark (`\label{eq4401}`, `\label{eq4402}`): `exists_ekeland_approx_solution`,
+- Theorem 4.2 (`top.tex:833–849`): `thm_top_der`, `topDeriv_ae_eq`
+- Theorem 4.3 (`top.tex:882–896`): `thm_opt_con`
+- Remark 4.4, Eqs. (4.2)–(4.3) (`top.tex:902–933`): `exists_ekeland_approx_solution`,
   `exists_ekeland_approx_topDeriv`
-- `\label{lem_error_est}`: `defectDelta`, `lem_error_est_general`, `lem_error_est`
+- Corollary 4.5 (`top.tex:937–954`): `defectDelta`, `lem_error_est_general`, `lem_error_est`
 
 ## Formalization notes
 
-- In `\cref{lem_error_est}` (`top.tex:937–954`), the header lists only `(A1)`–`(A3)` and `(A6)`
+- In Corollary 4.5 (`top.tex:937–954`), the header lists only `(A1)`–`(A3)` and `(A6)`
   while omitting `(A4)`/`(A4')` and `(A5)`/`(A5')`, and line 943 writes $-\int_\Omega (DJ(B))^-$
   instead of $-\int_\Omega (DJ(A))^-$. Without `(A4)` or `(A4')`, $\bar{H}(p_A)$ can equal $-\infty$
   a.e. on $\Omega$ and $DJ(A)$ need not exist anywhere (compiled counterexample
   `lem_error_est_counterexample` in `BinaryAndExamples.lean`); `lem_error_est` includes `(A4)` and
   `(A5)` (and `lem_error_est_nsc` in `NonStronglyConvex.lean` covers `(A4')` and `(A5')`),
-  documented under `## Formalization Notes` in `Papers/arxiv_2211_12246/README.md`.
+  documented under `## Formalization Notes` in `README.md`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,7 +97,7 @@ def topSign {E : Type*} (B : Set E) (x : E) : ℝ :=
 
 /-- Definitional unfolding of `topSign`. -/
 theorem topSign_def {E : Type*} (B : Set E) (x : E) :
-    topSign B x = 1 - 2 * charFun B x := rfl
+    topSign B x = 1 - 2 * charFun B x := by rfl
 
 /-- `topSign B x = -1` when `x ∈ B`. -/
 @[simp, grind =]
@@ -141,7 +141,7 @@ def topPerturb {d : ℕ} (B : Set (EuclideanSpace ℝ (Fin d)))
 /-- Definitional unfolding of `topPerturb`. -/
 theorem topPerturb_def {d : ℕ} (B : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
-    topPerturb B x r = (B \ Metric.ball x r) ∪ {y ∈ Metric.ball x r | x ∉ B} := rfl
+    topPerturb B x r = (B \ Metric.ball x r) ∪ {y ∈ Metric.ball x r | x ∉ B} := by rfl
 
 /-- `topPerturb B x r = B \ ball x r` when `x ∈ B`. -/
 theorem topPerturb_of_mem {d : ℕ} {B : Set (EuclideanSpace ℝ (Fin d))}
@@ -234,7 +234,7 @@ theorem topDerivQuotient_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     topDerivQuotient Ω S yd g β B hB x r =
       (valueFunc Ω S yd g β (topPerturb B x r) (nullMeasurableSet_topPerturb hB x r) -
-        valueFunc Ω S yd g β B hB) / volume.real (Metric.ball x r) := rfl
+        valueFunc Ω S yd g β B hB) / volume.real (Metric.ball x r) := by rfl
 
 /-- Predicate stating that $J$ has topological derivative `v` at `(B, x)` (`top.tex:818–829`), i.e.,
 `topDerivQuotient ... r → v` as `r ↘ 0`. -/
@@ -275,7 +275,7 @@ theorem topDeriv_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (B : Set (EuclideanSpace ℝ (Fin d))) (hB : NullMeasurableSet B (volume.restrict Ω))
     (x : EuclideanSpace ℝ (Fin d)) :
     topDeriv Ω S yd g β B hB x =
-      limUnder (𝓝[>] (0 : ℝ)) (topDerivQuotient Ω S yd g β B hB x) := rfl
+      limUnder (𝓝[>] (0 : ℝ)) (topDerivQuotient Ω S yd g β B hB x) := by rfl
 
 /-- If `HasTopDerivAt` holds with value `v`, then `topDeriv` equals `v`. -/
 theorem HasTopDerivAt.topDeriv_eq {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -424,7 +424,7 @@ theorem hasTopDerivAt_of_valueFunc_expansion {d : ℕ} [NeZero d]
       squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) hdiff_bound herr_lim
   simpa only [add_zero] using (havg_lim.add hsub0).congr fun r ↦ by ring
 
-/-- **Existence and formula for the topological derivative** (`\label{thm_top_der}`): under
+/-- **Existence and formula for the topological derivative** (Theorem 4.2, `top.tex:833–849`): under
 `(A1)`–`(A6)` for $d \ge 1$, for any measurable $B \subset \Omega$ and solution $(u_B, y_B, p_B)$
 of $(P_B)$, for almost every $x \in \Omega$ the topological derivative $DJ(B)(x)$ exists and is
 given by $DJ(B)(x) = \sigma(B, x) (\beta(x) + \bar{H}(p_B(x)))$. -/
@@ -491,7 +491,7 @@ end ExistenceAndFormula
 
 section OptimalityAndEkeland
 
-/-- Global shape optimality `(1.4)` (`\label{eq004}`): $B$ minimizes `valueFunc` over all
+/-- Global shape optimality (1.6) (`top.tex:172–174`): $B$ minimizes `valueFunc` over all
 Lebesgue-measurable subsets $A \subset \Omega$. -/
 def IsShapeOptimal {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
@@ -557,9 +557,10 @@ theorem nonneg_of_isShapeOptimal_of_hasTopDerivAt {d : ℕ}
     sub_nonneg.mpr (hopt (topPerturb B x r) (nullMeasurableSet_topPerturb hB x r))
   exact div_nonneg hnum ENNReal.toReal_nonneg
 
-/-- **Necessary optimality condition** (`\label{thm_opt_con}`): under `(A1)`–`(A6)` for $d \ge 1$,
-if $B \subset \Omega$ is a solution of `(1.4)`, then $DJ(B)(x) \ge 0$ for almost every
-$x \in \Omega$ (and equivalently $\sigma(B, x)(\beta(x) + \bar{H}(p_B(x))) \ge 0$ a.e.). -/
+/-- **Necessary optimality condition** (Theorem 4.3, `top.tex:882–896`): under `(A1)`–`(A6)`
+for $d \ge 1$, if $B \subset \Omega$ is a solution of Eq. (1.6) (`top.tex:172`), then
+$DJ(B)(x) \ge 0$ for almost every $x \in \Omega$ (and equivalently
+$\sigma(B, x)(\beta(x) + \bar{H}(p_B(x))) \ge 0$ a.e.). -/
 theorem thm_opt_con {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -602,7 +603,7 @@ theorem valueFuncOnAlg_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     valueFuncOnAlg Ω S yd g β =
       Quotient.lift (fun A ↦ valueFunc Ω S yd g β A.1 A.2.nullMeasurableSet)
         fun A B hAB ↦ valueFunc_congr_ae S yd g β A.2.nullMeasurableSet B.2.nullMeasurableSet
-          (measure_symmDiff_eq_zero_iff.mp hAB) := rfl
+          (measure_symmDiff_eq_zero_iff.mp hAB) := by rfl
 
 /-- Evaluating `valueFuncOnAlg` on `MeasureAlgebra.mk (volume.restrict Ω) A hA`. -/
 @[simp, grind =]
@@ -612,7 +613,7 @@ theorem valueFuncOnAlg_mk {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (g : ℝ → EReal) (β : EuclideanSpace ℝ (Fin d) → ℝ)
     (A : Set (EuclideanSpace ℝ (Fin d))) (hA : MeasurableSet A) :
     valueFuncOnAlg Ω S yd g β (MeasureAlgebra.mk (volume.restrict Ω) A hA) =
-      valueFunc Ω S yd g β A hA.nullMeasurableSet := rfl
+      valueFunc Ω S yd g β A hA.nullMeasurableSet := by rfl
 
 /-- Evaluating `valueFuncOnAlg` via a measurable representative of any null-measurable set `A`. -/
 theorem valueFuncOnAlg_eq_of_ae_eq {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
@@ -895,13 +896,13 @@ theorem continuous_valueFuncOnAlg {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d
     mul_nonneg (by norm_num) (sq_nonneg _)
   linarith
 
-/-- **Ekeland variational principle for $\varepsilon$-solutions** (Section 4 Remark,
-`\label{eq4401}`, `\label{eq4402}`, `top.tex:902–922`): whenever `valueFuncOnAlg` is lower
-semicontinuous (e.g. under `(A1)`–`(A4), (A6)` or `(A1)`–`(A3), (A4'), (A6)`), for every
-$\varepsilon > 0$ there exists a measurable set $B_\varepsilon \subseteq \Omega$ such that:
-1. $J(B_\varepsilon) \le \inf_{B \subset \Omega} J(B) + \varepsilon$ (`eq4401`),
+/-- **Ekeland variational principle for $\varepsilon$-solutions** (Remark 4.4, Eqs. `(4.2)`–`(4.3)`,
+`top.tex:902–933`): whenever `valueFuncOnAlg` is lower semicontinuous (e.g. under `(A1)`–`(A4),
+(A6)` or `(A1)`–`(A3), (A4'), (A6)`), for every $\varepsilon > 0$ there exists a measurable set
+$B_\varepsilon \subseteq \Omega$ such that:
+1. $J(B_\varepsilon) \le \inf_{B \subset \Omega} J(B) + \varepsilon$ (Eq. `(4.2)`),
 2. $J(A) \ge J(B_\varepsilon) - \varepsilon \|\chi_A - \chi_{B_\varepsilon}\|_{L^1(\Omega)}$ for
-   all measurable $A \subset \Omega$ (`eq4402`),
+   all measurable $A \subset \Omega$ (Eq. `(4.3)`),
 3. whenever `HasTopDerivAt` holds at $(B_\varepsilon, x)$ with value $v$, $v \ge -\varepsilon$. -/
 theorem exists_ekeland_approx_solution {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
@@ -1028,7 +1029,7 @@ theorem exists_ekeland_approx_solution {d : ℕ} {Ω : Set (EuclideanSpace ℝ (
 
 /-- **Ekeland $\varepsilon$-optimality condition** (`top.tex:902–933`): under `(A1)`–`(A6)` for
 $d \ge 1$, for every $\varepsilon > 0$ there exists a measurable $B_\varepsilon \subseteq \Omega$
-satisfying `eq4401`, `eq4402`, and $DJ(B_\varepsilon)(x) \ge -\varepsilon$ for almost every
+satisfying Eqs. `(4.2)`–`(4.3)` and $DJ(B_\varepsilon)(x) \ge -\varepsilon$ for almost every
 $x \in \Omega$. -/
 theorem exists_ekeland_approx_topDeriv {d : ℕ} [NeZero d]
     {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)
@@ -1087,7 +1088,7 @@ theorem defectDelta_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
       (∫ x in A, max (β x + (minHamiltonian g (adjointOf Ω S yd A hA uA x)).toReal) 0
         ∂(volume.restrict Ω)) -
       (∫ x in Aᶜ, min (β x + (minHamiltonian g (adjointOf Ω S yd A hA uA x)).toReal) 0
-        ∂(volume.restrict Ω)) := rfl
+        ∂(volume.restrict Ω)) := by rfl
 
 /-- Equivalent `Ω \ A` integral representation of `defectDelta` matching `top.tex:942` verbatim. -/
 theorem defectDelta_eq_sdiff {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -1196,7 +1197,7 @@ theorem defectDelta_eq_neg_integral_min_topDeriv {d : ℕ}
     exact hint_F.symm.trans hcongr1'.symm
   · rw [hcongr2, hcongr1, hint_F]
 
-/-- **General optimality-defect error estimate** (`\label{lem_error_est}` core, valid for
+/-- **General optimality-defect error estimate** (Corollary 4.5 core, `top.tex:937–954`, valid for
 $\mu \ge 0$): under `(A1)`–`(A3)`, `(A6)`, and $\mu$-strong convexity ($\mu \ge 0$), whenever
 $u_A$ solves $(P_A)$ with $\bar{H}(p_A)$ finite a.e. and integrable on $\Omega$:
 1. for every measurable $B \subset \Omega$ admitting a solution $u_B$ of $(P_B)$,
@@ -1294,12 +1295,12 @@ theorem lem_error_est_general {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     linarith
   linarith
 
-/-- **Optimality-defect error estimate** (`\label{lem_error_est}`, `top.tex:937–954`, with `(A4)`
+/-- **Optimality-defect error estimate** (Corollary 4.5, `top.tex:937–954`, with `(A4)`
 and `(A5)` restored so $\bar{H}(p_A)$ is finite/integrable, $(P_B)$ is solvable, and $DJ(A)$
 exists a.e. for $d \ge 1$):
 1. $\delta_A = -\int_\Omega (DJ(A))^- \, dx = \int_\Omega |(DJ(A))^-| \, dx$;
 2. $J(A) - \inf_{B \subset \Omega} J(B) \le \delta_A$ (so $A$ is a $\delta_A$-solution);
-3. for every measurable $B \subset \Omega$ (in particular any optimal $B$ solving `(1.4)`) and its
+3. for every measurable $B \subset \Omega$ (in particular any optimal $B$ solving `(1.6)`) and its
    solution $(u_B, y_B, p_B)$,
    $J(A) - J(B) + \frac{1}{2}\|y_B - y_A\|_Y^2 + \frac{\mu}{2}\|u_B - u_A\|_{L^2(A \cap B)}^2
    \le \delta_A$. -/

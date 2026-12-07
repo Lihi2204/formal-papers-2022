@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nathan Fox, "Connecting Slow Solutions to
-Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v1),
+Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v2),
 https://arxiv.org/abs/2203.09340. Original paper copyright (c) 2022 Nathan Fox, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ formula sequence `L(j, t)` and its recurrences from Subsection 4.2 (,
 , , , ,
 , , `TreeStuff.tex`, lines 766–1028) of Nathan Fox,
 *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences*
-(`arXiv:2203.09340v1`).
+(`arXiv:2203.09340v2`).
 
 ## Main declarations
 
@@ -93,12 +93,12 @@ formula sequence `L(j, t)` and its recurrences from Subsection 4.2 (,
 
 ## Formalization Notes
 
-*  (`TreeStuff.tex`, line 1016, `arXiv:2203.09340v1`): states "For all
+*  (`TreeStuff.tex`, line 1016, `arXiv:2203.09340v2`): states "For all
   integers `0 ≤ j ≤ t`, the sequence `(L(j + n, t + n))_{n ≥ 0}` satisfies the recurrence `a`"
   where `L(j, t)` requires `0 ≤ t ≤ j` (matching  on line 944 and the sum
   `∑_{i=t+n+1}^{j+n} λ_i` on line 1021); `isSolution_subtreeCountFormula_shift` and
   `isSolution_subtreeCountFormulaRat_shift` assume `t ≤ j`.
-*  (`TreeStuff.tex`, lines 1247, 1259, `arXiv:2203.09340v1`): writes
+*  (`TreeStuff.tex`, lines 1247, 1259, `arXiv:2203.09340v2`): writes
   `B_{t, c}` in the statement even though the coefficient depends only on `c` (and `a`), and
   writes `B_{t+c, t}` in the `c ≥ k` case prose.
 -/

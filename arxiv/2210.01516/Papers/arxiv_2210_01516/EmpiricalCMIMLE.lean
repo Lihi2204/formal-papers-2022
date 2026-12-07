@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Małgorzata Łazęcka, Bartosz Kołodziejek,
    Jan Mielniczuk, "Analysis of Conditional Randomisation and Permutation schemes with
-   application to conditional independence testing", arXiv:2210.01516 (v1),
+   application to conditional independence testing", arXiv:2210.01516 (v2),
    https://arxiv.org/abs/2210.01516. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ constrained maximum-likelihood optimality of $\hat p_{ci}$ over $\mathcal{P}_{ci
 
 ## Source correspondence
 
-In `arXiv.tex` (`arXiv:2210.01516v1`):
+In `arXiv.tex` (`arXiv:2210.01516v2`):
 * Section 4, Remark 4 (lines 388–395): `empiricalPMF`, `jointProb_ciProjection_empiricalPMF`,
   `sampleLogLikelihood`, `sampleLogLikelihood_le_ciProjection_empiricalPMF`,
   `sampleLogLikelihood_eq_ciProjection_empiricalPMF_iff`.

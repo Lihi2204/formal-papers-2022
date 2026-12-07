@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 Formalization of Section 6 Remark 6.3 and Proposition 6.4 (1)--(2) of Jianjun Jin, Shuan Tang,
 and Xiaogao Feng, *Hilbert-type operators acting between weighted Fock spaces*
-(`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), together with concrete
+(`arXiv:2205.05210v5`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), together with concrete
 non-zero intended-domain measure and operator witnesses for Theorem 1.5, Proposition 6.2, and
 Proposition 6.4, proved under standard Lean axioms.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakub Bielawski, Thiparat Chotibut,
    Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras, "Unpredictable dynamics in
-   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v1),
+   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v2),
    https://arxiv.org/abs/2201.10992. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module establishes the existence, uniqueness, symmetries, critical-point localization, and
 global attraction theory for the unique fixed point $\overline{y}$ of the conjugate EWA map
-`ewaConjugateMap a b σ` from `arXiv:2201.10992v1`:
+`ewaConjugateMap a b σ` from `arXiv:2201.10992v2`:
 
 1. **Unique fixed point $\overline{y}$**: definition of `ewaConjugateFixedPt a b σ`, existence on
    $[-b / \sigma, (1 - b) / \sigma]$ for $\sigma > 0$ (and closed form at $\sigma = 0$), global
@@ -62,7 +62,7 @@ global attraction theory for the unique fixed point $\overline{y}$ of the conjug
 
 ## Source correspondence
 
-- `arXiv:2201.10992v1`:
+- `arXiv:2201.10992v2`:
   - Lemma 4.8: `ewaConjugateFixedPt`, `ewaConjugateMap_fixedPt`,
     `ewaConjugateMap_eq_self_iff`, `lt_ewaConjugateMap_iff`, `ewaConjugateMap_lt_iff`,
     `tendsto_iterate_ewaConjugateMap_of_lt`, `tendsto_iterate_ewaConjugateMap_of_gt`,

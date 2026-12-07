@@ -34,7 +34,7 @@ of antisymmetrized smooth two-layer neural networks in Lean with standard axioms
 ## Source correspondence
 
 Sections 4 (`thm:smooththm`) and 7 (`\eqref{depends_on_product}`, `\eqref{diagonalconcentration}`,
-`lem:hpbound`, `cor:smooth`) of `arXiv:2205.12250v1`.
+`lem:hpbound`, `cor:smooth`) of `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

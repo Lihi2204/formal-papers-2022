@@ -12,6 +12,8 @@ module
 
 public import PaperLib.Analysis.Matrix.Loewner.Basic
 public import TauCeti.Probability.Moments.Covariance
+public import Mathlib.Probability.Moments.Variance
+import Mathlib.Probability.Independence.Integration
 
 /-!
 # Discrete-Time Linear Covariance Steering with Mixed Multiplicative and Additive Noise: Setup
@@ -40,40 +42,46 @@ program (Section III-A).
   recursive propagation of state mean and covariance matrices.
 - `quadraticRunningCost`, `affineExpectedCost`, `liftedExpectedCost`: pathwise quadratic cost and
   deterministic moment reformulations.
-- `stochStateTraj`, `stochInputTraj`, `integral_quadraticRunningCost_eq_affineExpectedCost`:
-  measure-theoretic verification that closed-loop trajectories with the prescribed first and
-  second moments achieve the expected quadratic cost.
-- `LiftedRelaxationPoint`, `IsAffineExactFeasible`, `IsAffineRelaxedFeasible`,
+- `stochStateTraj`, `stochInputTraj`, `closedLoopStateTraj`, `closedLoopInputTraj`,
+  `StochasticNoiseModel`: closed-loop stochastic trajectories under deterministic affine and
+  general state-feedback policies and independent noise assumptions.
+- `mean_stochStateTraj_eq_meanTraj`, `covMatrix_stochStateTraj_eq_covTraj`,
+  `integral_quadraticRunningCost_stochStateTraj_eq_affineExpectedCost`,
+  `integral_quadraticRunningCost_eq_affineExpectedCost`: derivation of the exact mean/covariance
+  recursions (Eqs. 6–7) and expected quadratic cost identity (Eqs. 8–9) from independent noise.
+- `IsExactCSFeasible`, `IsExactCSOptimal`, `IsRelaxedCSFeasible`, `IsRelaxedCSOptimal`,
+  `LiftedRelaxationPoint`, `IsAffineExactFeasible`, `IsAffineRelaxedFeasible`,
   `IsLiftedRelaxedNLPFeasible`, `IsRelaxedSDPFeasible`, `IsRelaxedSDPOptimal`: feasibility and
-  optimality predicates for the exact and relaxed covariance steering problems and their SDP
-  relaxation.
+  optimality predicates for Problems 1–2 over general feedback policies, affine policies, the
+  lifted NLP, and the relaxed SDP.
 
 ## Source correspondence
 
-- `\label{eq:system-dynamics}`: `stochStateTraj`.
-- `\label{eq:cost-function}`: `quadraticRunningCost`.
-- `\label{problem:exact-problem-definition}`: `IsAffineExactFeasible`, `IsAffineExactOptimal`.
-- `\label{problem:relaxed-problem-definition}`: `IsAffineRelaxedFeasible`, `IsAffineRelaxedOptimal`.
-- `\label{eq:state-feedback-control-policy}`: `AffineFeedbackPolicy`, `stochInputTraj`.
-- `\label{eq:mean-system-dynamics}`: `meanStep`, `meanTraj`.
-- `\label{eq:covariance-system-dynamics}`: `covStep`, `covTraj`.
-- `\label{eq:quadratic-cost-transformations}`, `\label{eq:calJdefinition}`: `affineExpectedCost`,
+- Eq. (1): `closedLoopStateTraj`, `stochStateTraj`, `StochasticNoiseModel`.
+- Eq. (2): `quadraticRunningCost`, `closedLoopExpectedCost`.
+- Problem 1 (Eqs. (3a)–(3e)): `IsExactCSFeasible`, `IsExactCSOptimal`, `IsAffineExactFeasible`,
+  `IsAffineExactOptimal`.
+- Problem 2 (Eqs. (4a)–(4c)): `IsRelaxedCSFeasible`, `IsRelaxedCSOptimal`,
+  `IsAffineRelaxedFeasible`, `IsAffineRelaxedOptimal`.
+- Eq. (5): `AffineFeedbackPolicy`, `toFeedbackPolicy`, `stochInputTraj`.
+- Eq. (6): `meanStep`, `meanTraj`, `mean_stochStateTraj_eq_meanTraj`.
+- Eq. (7): `covStep`, `covTraj`, `covMatrix_stochStateTraj_eq_covTraj`.
+- Eqs. (8)–(9): `affineExpectedCost`,
+  `integral_quadraticRunningCost_stochStateTraj_eq_affineExpectedCost`,
   `integral_quadraticRunningCost_eq_affineExpectedCost`.
-- `\label{eq:finite-dim-NLP-relaxed}`: `IsAffineRelaxedFeasible`, `IsAffineRelaxedOptimal`.
-- `\label{eq:new-variables-definition}`, `\label{eq:finite-dim-nlp-relaxed-new}`:
-  `LiftedRelaxationPoint`, `liftedCovStep`, `liftedExpectedCost`, `IsLiftedRelaxedNLPFeasible`.
-- `\label{eq:relaxed-nonlinear-equalities}`, `\label{eq:relaxed-finite-dim-opt-problem}`:
-  `IsRelaxedSDPFeasible`, `IsRelaxedSDPOptimal`.
-- `\label{eq:randomized-state-feedback}`: `RandomizedAffinePolicy`, `randomizedCovStep`,
-  `randomizedCovTraj`.
+- Eqs. (10a)–(10d): `IsAffineRelaxedFeasible`, `IsAffineRelaxedOptimal`.
+- Eq. (11) and Eqs. (13a)–(13h): `LiftedRelaxationPoint`, `liftedCovStep`, `liftedExpectedCost`,
+  `IsLiftedRelaxedNLPFeasible`.
+- Eq. (14) and Eqs. (15a)–(15h): `IsRelaxedSDPFeasible`, `IsRelaxedSDPOptimal`.
+- Eq. (18): `RandomizedAffinePolicy`, `randomizedCovStep`, `randomizedCovTraj`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open Matrix MeasureTheory ProbabilityTheory
-open scoped MatrixOrder ComplexOrder RealInnerProductSpace
+open scoped MatrixOrder ComplexOrder RealInnerProductSpace ProbabilityTheory
 
 namespace Papers.arxiv_2210_01743
 
@@ -81,6 +89,7 @@ namespace Papers.arxiv_2210_01743
 
 /-- The rank-one outer product $v v^{\mathrm{T}} \in \mathbb{R}^{d \times d}$ of a Euclidean
 vector `v : EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def vecOuter {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.vecMulVec v.ofLp v.ofLp
 
@@ -305,6 +314,7 @@ section Propagation
 variable {n m M N : ℕ}
 
 /-- One-step mean update $\mu_{k+1} = A_k \mu_k + B_k \bar{u}_k + d_k$. -/
+@[expose]
 def meanStep (dyn : LinearStochasticDynamics n m M N) (k : Fin N)
     (μk : EuclideanSpace ℝ (Fin n)) (uk : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin n) :=
@@ -317,6 +327,7 @@ lemma meanStep_def (dyn : LinearStochasticDynamics n m M N) (k : Fin N)
       (dyn.A k).toEuclideanLin μk + (dyn.B k).toEuclideanLin uk + dyn.d k := rfl
 
 /-- Auxiliary structural recursion for the state mean trajectory. -/
+@[expose]
 def meanTrajAux (dyn : LinearStochasticDynamics n m M N)
     (μ₀ : EuclideanSpace ℝ (Fin n)) (uBar : Fin N → EuclideanSpace ℝ (Fin m)) :
     (k : ℕ) → k ≤ N → EuclideanSpace ℝ (Fin n)
@@ -327,6 +338,7 @@ def meanTrajAux (dyn : LinearStochasticDynamics n m M N)
         (uBar ⟨k, Nat.lt_of_succ_le hk⟩)
 
 /-- Recursive state mean trajectory $\mu_0, \dots, \mu_N$ under feedforward controls `uBar`. -/
+@[expose]
 def meanTraj (dyn : LinearStochasticDynamics n m M N)
     (μ₀ : EuclideanSpace ℝ (Fin n)) (uBar : Fin N → EuclideanSpace ℝ (Fin m))
     (t : Fin (N + 1)) : EuclideanSpace ℝ (Fin n) :=
@@ -346,6 +358,7 @@ lemma meanTraj_succ (dyn : LinearStochasticDynamics n m M N)
       meanStep dyn k (meanTraj dyn μ₀ uBar k.castSucc) (uBar k) := rfl
 
 /-- One-step covariance update under deterministic affine feedback $(\bar{u}_k, K_k)$. -/
+@[expose]
 def covStep (dyn : LinearStochasticDynamics n m M N) (k : Fin N)
     (μk : EuclideanSpace ℝ (Fin n)) (covk : Matrix (Fin n) (Fin n) ℝ)
     (uk : EuclideanSpace ℝ (Fin m)) (Kk : Matrix (Fin m) (Fin n) ℝ) :
@@ -364,6 +377,7 @@ lemma covStep_def (dyn : LinearStochasticDynamics n m M N) (k : Fin N)
         (∑ l : Fin M, dyn.aMult k l * (covk + vecOuter μk) * (dyn.aMult k l)ᵀ) := rfl
 
 /-- Auxiliary structural recursion for the deterministic affine covariance trajectory. -/
+@[expose]
 def covTrajAux (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBoundary n)
     (pol : AffineFeedbackPolicy n m N) :
     (k : ℕ) → k ≤ N → Matrix (Fin n) (Fin n) ℝ
@@ -377,6 +391,7 @@ def covTrajAux (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBounda
 
 /-- Recursive state covariance trajectory $\Sigma_0, \dots, \Sigma_N$ under deterministic affine
 state feedback `pol`. -/
+@[expose]
 def covTraj (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBoundary n)
     (pol : AffineFeedbackPolicy n m N) (t : Fin (N + 1)) :
     Matrix (Fin n) (Fin n) ℝ :=
@@ -399,6 +414,7 @@ lemma covTraj_succ (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBo
         (pol.uBar k) (pol.K k) := rfl
 
 /-- One-step covariance update under randomized affine feedback $(\bar{u}_k, K_k, P_k)$. -/
+@[expose]
 def randomizedCovStep (dyn : LinearStochasticDynamics n m M N) (k : Fin N)
     (μk : EuclideanSpace ℝ (Fin n)) (covk : Matrix (Fin n) (Fin n) ℝ)
     (uk : EuclideanSpace ℝ (Fin m)) (Kk : Matrix (Fin m) (Fin n) ℝ)
@@ -410,6 +426,7 @@ def randomizedCovStep (dyn : LinearStochasticDynamics n m M N) (k : Fin N)
     (∑ l : Fin M, dyn.aMult k l * (covk + vecOuter μk) * (dyn.aMult k l)ᵀ)
 
 /-- Auxiliary structural recursion for the randomized affine covariance trajectory. -/
+@[expose]
 def randomizedCovTrajAux (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBoundary n)
     (pol : RandomizedAffinePolicy n m N) :
     (k : ℕ) → k ≤ N → Matrix (Fin n) (Fin n) ℝ
@@ -422,6 +439,7 @@ def randomizedCovTrajAux (dyn : LinearStochasticDynamics n m M N) (bdry : Covari
         (pol.uBar idx) (pol.K idx) (pol.P idx)
 
 /-- Recursive state covariance trajectory under a randomized affine policy. -/
+@[expose]
 def randomizedCovTraj (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBoundary n)
     (pol : RandomizedAffinePolicy n m N) (t : Fin (N + 1)) :
     Matrix (Fin n) (Fin n) ℝ :=
@@ -445,6 +463,7 @@ lemma randomizedCovTraj_succ (dyn : LinearStochasticDynamics n m M N)
 
 /-- Linearized one-step covariance dynamics in the lifted SDP variables
 $(L_k, \Sigma_k, \mathbf{M}_k, \mathbf{X}_k, \mathbf{U}_k)$. -/
+@[expose]
 def liftedCovStep (dyn : LinearStochasticDynamics n m M N) (k : Fin N)
     (Lk : Matrix (Fin m) (Fin n) ℝ) (covk : Matrix (Fin n) (Fin n) ℝ)
     (Mk : Matrix (Fin m) (Fin m) ℝ) (Xk : Matrix (Fin n) (Fin n) ℝ)
@@ -567,6 +586,7 @@ theorem posDef_covTraj_of_posDef_W (dyn : LinearStochasticDynamics n m M N)
 
 /-- Pathwise quadratic running cost
 $J(U_{0:N-1}, X_{0:N}) = \sum_{k=0}^{N-1} (u_k^{\mathrm{T}} R_k u_k + x_k^{\mathrm{T}} Q_k x_k)$. -/
+@[expose]
 def quadraticRunningCost (weights : QuadraticCostWeights n m N)
     (u : Fin N → EuclideanSpace ℝ (Fin m)) (x : Fin (N + 1) → EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ k : Fin N,
@@ -575,6 +595,7 @@ def quadraticRunningCost (weights : QuadraticCostWeights n m N)
 
 /-- Expected quadratic cost $\mathcal{J}$ of a deterministic affine state-feedback policy
 expressed via mean and covariance trajectories. -/
+@[expose]
 def affineExpectedCost (dyn : LinearStochasticDynamics n m M N)
     (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
     (pol : AffineFeedbackPolicy n m N) : ℝ :=
@@ -585,6 +606,7 @@ def affineExpectedCost (dyn : LinearStochasticDynamics n m M N)
       (weights.Q k * (vecOuter μk + covk)).trace)
 
 /-- Expected quadratic cost of a randomized affine state-feedback policy. -/
+@[expose]
 def randomizedExpectedCost (dyn : LinearStochasticDynamics n m M N)
     (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
     (pol : RandomizedAffinePolicy n m N) : ℝ :=
@@ -596,6 +618,7 @@ def randomizedExpectedCost (dyn : LinearStochasticDynamics n m M N)
 
 /-- Linearized objective function $\hat{\mathcal{J}}$ of the lifted nonlinear program and its
 semidefinite relaxation. -/
+@[expose]
 def liftedExpectedCost (weights : QuadraticCostWeights n m N)
     (pt : LiftedRelaxationPoint n m N) : ℝ :=
   ∑ k : Fin N,
@@ -604,12 +627,14 @@ def liftedExpectedCost (weights : QuadraticCostWeights n m N)
 
 /-- Feasibility for the exact covariance steering problem over deterministic affine state-feedback
 policies ($\mu_N = \mu_{\mathrm{d}}$ and $\Sigma_N = \Sigma_{\mathrm{d}}$). -/
+@[expose]
 def IsAffineExactFeasible (dyn : LinearStochasticDynamics n m M N)
     (bdry : CovarianceBoundary n) (pol : AffineFeedbackPolicy n m N) : Prop :=
   meanTraj dyn bdry.μ₀ pol.uBar (Fin.last N) = bdry.μd ∧
     covTraj dyn bdry pol (Fin.last N) = bdry.covd
 
 /-- Optimality of a deterministic affine policy for the exact covariance steering problem. -/
+@[expose]
 def IsAffineExactOptimal (dyn : LinearStochasticDynamics n m M N)
     (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
     (pol : AffineFeedbackPolicy n m N) : Prop :=
@@ -619,12 +644,14 @@ def IsAffineExactOptimal (dyn : LinearStochasticDynamics n m M N)
 
 /-- Feasibility for the relaxed covariance steering problem over deterministic affine
 state-feedback policies ($\mu_N = \mu_{\mathrm{d}}$ and $\Sigma_N \le \Sigma_{\mathrm{d}}$). -/
+@[expose]
 def IsAffineRelaxedFeasible (dyn : LinearStochasticDynamics n m M N)
     (bdry : CovarianceBoundary n) (pol : AffineFeedbackPolicy n m N) : Prop :=
   meanTraj dyn bdry.μ₀ pol.uBar (Fin.last N) = bdry.μd ∧
     covTraj dyn bdry pol (Fin.last N) ≤ bdry.covd
 
 /-- Optimality of a deterministic affine policy for the relaxed covariance steering problem. -/
+@[expose]
 def IsAffineRelaxedOptimal (dyn : LinearStochasticDynamics n m M N)
     (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
     (pol : AffineFeedbackPolicy n m N) : Prop :=
@@ -633,12 +660,13 @@ def IsAffineRelaxedOptimal (dyn : LinearStochasticDynamics n m M N)
       affineExpectedCost dyn weights bdry pol ≤ affineExpectedCost dyn weights bdry pol'
 
 /-- Feasibility for the lifted non-convex equality formulation of the relaxed covariance steering
-problem (`eq:finite-dim-nlp-relaxed-new`). -/
+problem (Eqs. (13a)–(13h)). -/
+@[expose]
 def IsLiftedRelaxedNLPFeasible (dyn : LinearStochasticDynamics n m M N)
     (bdry : CovarianceBoundary n) (pt : LiftedRelaxationPoint n m N) : Prop :=
   pt.μ 0 = bdry.μ₀ ∧
     pt.cov 0 = bdry.cov₀ ∧
-    (∀ t : Fin (N + 1), (pt.cov t).PosDef) ∧
+    (∀ k : Fin N, (pt.cov k.castSucc).PosDef) ∧
     (∀ k : Fin N, pt.μ k.succ = meanStep dyn k (pt.μ k.castSucc) (pt.uBar k)) ∧
     (∀ k : Fin N, pt.cov k.succ = liftedCovStep dyn k (pt.L k) (pt.cov k.castSucc)
       (pt.M k) (pt.X k) (pt.U k)) ∧
@@ -648,7 +676,8 @@ def IsLiftedRelaxedNLPFeasible (dyn : LinearStochasticDynamics n m M N)
     pt.μ (Fin.last N) = bdry.μd ∧
     pt.cov (Fin.last N) ≤ bdry.covd
 
-/-- Optimality for the lifted non-convex equality formulation (`eq:finite-dim-nlp-relaxed-new`). -/
+/-- Optimality for the lifted non-convex equality formulation (Eqs. (13a)–(13h)). -/
+@[expose]
 def IsLiftedRelaxedNLPOptimal (dyn : LinearStochasticDynamics n m M N)
     (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
     (pt : LiftedRelaxationPoint n m N) : Prop :=
@@ -656,8 +685,9 @@ def IsLiftedRelaxedNLPOptimal (dyn : LinearStochasticDynamics n m M N)
     ∀ pt' : LiftedRelaxationPoint n m N, IsLiftedRelaxedNLPFeasible dyn bdry pt' →
       liftedExpectedCost weights pt ≤ liftedExpectedCost weights pt'
 
-/-- Feasibility for the relaxed semidefinite program (`eq:relaxed-finite-dim-opt-problem`) with
+/-- Feasibility for the relaxed semidefinite program (Eqs. (15a)–(15h)) with
 Schur-complement linear matrix inequalities. -/
+@[expose]
 def IsRelaxedSDPFeasible (dyn : LinearStochasticDynamics n m M N)
     (bdry : CovarianceBoundary n) (pt : LiftedRelaxationPoint n m N) : Prop :=
   pt.μ 0 = bdry.μ₀ ∧
@@ -675,7 +705,8 @@ def IsRelaxedSDPFeasible (dyn : LinearStochasticDynamics n m M N)
     pt.μ (Fin.last N) = bdry.μd ∧
     pt.cov (Fin.last N) ≤ bdry.covd
 
-/-- Optimality for the relaxed semidefinite program (`eq:relaxed-finite-dim-opt-problem`). -/
+/-- Optimality for the relaxed semidefinite program (Eqs. (15a)–(15h)). -/
+@[expose]
 def IsRelaxedSDPOptimal (dyn : LinearStochasticDynamics n m M N)
     (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
     (pt : LiftedRelaxationPoint n m N) : Prop :=
@@ -693,6 +724,7 @@ variable {n m M N : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Closed-loop random state trajectory $X_{0:N}$ under dynamics `dyn` and deterministic affine
 state feedback `pol`. -/
+@[expose]
 def stochStateTraj (dyn : LinearStochasticDynamics n m M N) (μ₀ : EuclideanSpace ℝ (Fin n))
     (pol : AffineFeedbackPolicy n m N) (x₀ : Ω → EuclideanSpace ℝ (Fin n))
     (δ γ : Fin N → Fin M → Ω → ℝ) (w : Fin N → Ω → EuclideanSpace ℝ (Fin n)) :
@@ -711,6 +743,7 @@ def stochStateTraj (dyn : LinearStochasticDynamics n m M N) (μ₀ : EuclideanSp
           w idx ω + dyn.d idx
 
 /-- Closed-loop random control input trajectory $U_{0:N-1}$ under affine policy `pol`. -/
+@[expose]
 def stochInputTraj (dyn : LinearStochasticDynamics n m M N) (μ₀ : EuclideanSpace ℝ (Fin n))
     (pol : AffineFeedbackPolicy n m N) (x₀ : Ω → EuclideanSpace ℝ (Fin n))
     (δ γ : Fin N → Fin M → Ω → ℝ) (w : Fin N → Ω → EuclideanSpace ℝ (Fin n))
@@ -795,10 +828,10 @@ theorem integral_inner_toEuclideanLin_eq_trace_mul_add_covMatrix
   rw [hc1, hc2, hcov, ← trace_mul_vecOuter, Matrix.mul_add, Matrix.trace_add]
   ring
 
-/-- Expected quadratic cost identity (`eq:quadratic-cost-transformations` and
-`eq:calJdefinition`): when the state and input processes have the prescribed first and second
-moments $(\mu_k, \Sigma_k)$ and $(\bar{u}_k, K_k \Sigma_k K_k^{\mathrm{T}})$, the expected
-pathwise cost equals `affineExpectedCost`. -/
+/-- Expected quadratic cost identity (Eqs. (8)–(9)): when the state and input processes have the
+prescribed first and second moments $(\mu_k, \Sigma_k)$ and
+$(\bar{u}_k, K_k \Sigma_k K_k^{\mathrm{T}})$, the expected pathwise cost equals
+`affineExpectedCost`. -/
 theorem integral_quadraticRunningCost_eq_affineExpectedCost
     {P : Measure Ω} [IsProbabilityMeasure P]
     (dyn : LinearStochasticDynamics n m M N)
@@ -837,8 +870,262 @@ theorem integral_quadraticRunningCost_eq_affineExpectedCost
       (integrable_inner_of_memLp_two (hx k) h2),
     integral_inner_toEuclideanLin_eq_trace_mul_add_covMatrix (hu k) (weights.R k),
     integral_inner_toEuclideanLin_eq_trace_mul_add_covMatrix (hx k) (weights.Q k),
-    hmean_u k, hcov_u k, hmean_x k, hcov_x k]
+    hmean_u k, hcov_u k, hmean_x k]
+  change _ =
+    (weights.R k * (vecOuter (pol.uBar k) +
+      pol.K k * covTraj dyn bdry pol k.castSucc * (pol.K k)ᵀ)).trace +
+    (weights.Q k * (vecOuter (meanTraj dyn bdry.μ₀ pol.uBar k.castSucc) +
+      covTraj dyn bdry pol k.castSucc)).trace
+  rw [hcov_x k]
 
 end StochasticRealization
+
+/-! ### General State-Feedback Policies, Noise Model, and Problems 1–2 -/
+
+section GeneralPolicies
+
+variable {n m M N : ℕ} {Ω : Type*}
+
+/-- General state-feedback control policy $\pi = \{\pi_k\}_{k=0}^{N-1}$ with
+$\pi_k : \mathbb{R}^n \to \mathbb{R}^m$ (`main.tex:108-109`). -/
+abbrev FeedbackPolicy (n m N : ℕ) :=
+  Fin N → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)
+
+/-- Closed-loop random state trajectory $X_{0:N}$ (Eq. (1)) under a general state-feedback policy
+$\pi$ (Eq. (3e)). -/
+@[expose]
+def closedLoopStateTraj (dyn : LinearStochasticDynamics n m M N)
+    (π : FeedbackPolicy n m N) (x₀ : Ω → EuclideanSpace ℝ (Fin n))
+    (δ γ : Fin N → Fin M → Ω → ℝ) (w : Fin N → Ω → EuclideanSpace ℝ (Fin n)) :
+    Fin (N + 1) → Ω → EuclideanSpace ℝ (Fin n)
+  | ⟨0, _⟩ => x₀
+  | ⟨k + 1, hk⟩ =>
+      let idx : Fin N := ⟨k, Nat.lt_of_succ_lt_succ hk⟩
+      let xk := closedLoopStateTraj dyn π x₀ δ γ w ⟨k, Nat.lt_of_succ_lt hk⟩
+      fun ω ↦
+        let uk := π idx (xk ω)
+        (dyn.A idx).toEuclideanLin (xk ω) +
+          (∑ l : Fin M, δ idx l ω • (dyn.aMult idx l).toEuclideanLin (xk ω)) +
+          (dyn.B idx).toEuclideanLin uk +
+          (∑ l : Fin M, γ idx l ω • (dyn.bMult idx l).toEuclideanLin uk) +
+          w idx ω + dyn.d idx
+
+/-- Closed-loop random control input trajectory $U_{0:N-1}$ under a general policy $\pi$. -/
+@[expose]
+def closedLoopInputTraj (dyn : LinearStochasticDynamics n m M N)
+    (π : FeedbackPolicy n m N) (x₀ : Ω → EuclideanSpace ℝ (Fin n))
+    (δ γ : Fin N → Fin M → Ω → ℝ) (w : Fin N → Ω → EuclideanSpace ℝ (Fin n))
+    (k : Fin N) (ω : Ω) : EuclideanSpace ℝ (Fin m) :=
+  π k (closedLoopStateTraj dyn π x₀ δ γ w k.castSucc ω)
+
+/-- Feedback policy induced by deterministic affine policy parameters $(\bar{u}_k, K_k)$ via
+$\pi_k(x_k) = \bar{u}_k + K_k(x_k - \mu_k)$ (Eq. (5)). -/
+@[expose]
+def AffineFeedbackPolicy.toFeedbackPolicy (pol : AffineFeedbackPolicy n m N)
+    (dyn : LinearStochasticDynamics n m M N) (μ₀ : EuclideanSpace ℝ (Fin n)) :
+    FeedbackPolicy n m N :=
+  fun k x ↦ pol.uBar k + (pol.K k).toEuclideanLin (x - meanTraj dyn μ₀ pol.uBar k.castSucc)
+
+/-- `closedLoopStateTraj` under `pol.toFeedbackPolicy` coincides identically with
+`stochStateTraj`. -/
+lemma closedLoopStateTraj_toFeedbackPolicy_eq_stochStateTraj
+    (dyn : LinearStochasticDynamics n m M N) (μ₀ : EuclideanSpace ℝ (Fin n))
+    (pol : AffineFeedbackPolicy n m N) (x₀ : Ω → EuclideanSpace ℝ (Fin n))
+    (δ γ : Fin N → Fin M → Ω → ℝ) (w : Fin N → Ω → EuclideanSpace ℝ (Fin n))
+    (t : Fin (N + 1)) :
+    closedLoopStateTraj dyn (pol.toFeedbackPolicy dyn μ₀) x₀ δ γ w t =
+      stochStateTraj dyn μ₀ pol x₀ δ γ w t := by
+  rcases t with ⟨k, hk⟩
+  induction k with
+  | zero => simp only [closedLoopStateTraj, stochStateTraj]
+  | succ k ih =>
+      ext ω i
+      have ih' := ih (Nat.lt_of_succ_lt hk)
+      simp only [closedLoopStateTraj, stochStateTraj, AffineFeedbackPolicy.toFeedbackPolicy, ih']
+      rfl
+
+/-- `closedLoopInputTraj` under `pol.toFeedbackPolicy` coincides identically with
+`stochInputTraj`. -/
+lemma closedLoopInputTraj_toFeedbackPolicy_eq_stochInputTraj
+    (dyn : LinearStochasticDynamics n m M N) (μ₀ : EuclideanSpace ℝ (Fin n))
+    (pol : AffineFeedbackPolicy n m N) (x₀ : Ω → EuclideanSpace ℝ (Fin n))
+    (δ γ : Fin N → Fin M → Ω → ℝ) (w : Fin N → Ω → EuclideanSpace ℝ (Fin n))
+    (k : Fin N) :
+    closedLoopInputTraj dyn (pol.toFeedbackPolicy dyn μ₀) x₀ δ γ w k =
+      stochInputTraj dyn μ₀ pol x₀ δ γ w k := by
+  ext ω i
+  dsimp [closedLoopInputTraj, stochInputTraj, AffineFeedbackPolicy.toFeedbackPolicy]
+  rw [closedLoopStateTraj_toFeedbackPolicy_eq_stochStateTraj dyn μ₀ pol x₀ δ γ w k.castSucc]
+
+/-- Index type for all primitive noise sources in Eq. (1): initial state $x_0$,
+additive noise $w_k$, state multiplicative noise $\delta_{k,\ell}$, and control multiplicative
+noise $\gamma_{k,\ell}$. -/
+inductive NoiseSource (M N : ℕ) where
+  | init
+  | add (k : Fin N)
+  | stateMult (k : Fin N) (l : Fin M)
+  | ctrlMult (k : Fin N) (l : Fin M)
+  deriving DecidableEq
+
+/-- Equivalence packaging `NoiseSource M N` as a finite sum type. -/
+@[expose]
+def noiseSourceEquiv (M N : ℕ) :
+    NoiseSource M N ≃ Unit ⊕ Fin N ⊕ (Fin N × Fin M) ⊕ (Fin N × Fin M) where
+  toFun
+    | .init => Sum.inl ()
+    | .add k => Sum.inr (Sum.inl k)
+    | .stateMult k l => Sum.inr (Sum.inr (Sum.inl (k, l)))
+    | .ctrlMult k l => Sum.inr (Sum.inr (Sum.inr (k, l)))
+  invFun
+    | Sum.inl () => .init
+    | Sum.inr (Sum.inl k) => .add k
+    | Sum.inr (Sum.inr (Sum.inl (k, l))) => .stateMult k l
+    | Sum.inr (Sum.inr (Sum.inr (k, l))) => .ctrlMult k l
+  left_inv s := by cases s <;> rfl
+  right_inv s := by rcases s with ⟨⟩ | k | ⟨k, l⟩ | ⟨k, l⟩ <;> rfl
+
+instance instFintypeNoiseSource (M N : ℕ) : Fintype (NoiseSource M N) :=
+  Fintype.ofEquiv _ (noiseSourceEquiv M N).symm
+
+/-- Value space associated to each `NoiseSource M N`. -/
+abbrev NoiseCodomain (n : ℕ) : NoiseSource M N → Type
+  | .init => EuclideanSpace ℝ (Fin n)
+  | .add _ => EuclideanSpace ℝ (Fin n)
+  | .stateMult _ _ => ℝ
+  | .ctrlMult _ _ => ℝ
+
+instance instMeasurableSpaceNoiseCodomain (n : ℕ) :
+    (s : NoiseSource M N) → MeasurableSpace (NoiseCodomain n s)
+  | .init => inferInstance
+  | .add _ => inferInstance
+  | .stateMult _ _ => inferInstance
+  | .ctrlMult _ _ => inferInstance
+
+/-- Independent square-integrable noise model for Eq. (1) with prescribed first and second moments
+(Section II, `main.tex:94-106`). -/
+structure StochasticNoiseModel (n m M N : ℕ) {Ω : Type*} [MeasurableSpace Ω]
+    (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBoundary n)
+    (P : Measure Ω) where
+  /-- Random initial state $x_0$. -/
+  x₀ : Ω → EuclideanSpace ℝ (Fin n)
+  /-- State multiplicative noise processes $\delta_{k,\ell}$. -/
+  δ : Fin N → Fin M → Ω → ℝ
+  /-- Control multiplicative noise processes $\gamma_{k,\ell}$. -/
+  γ : Fin N → Fin M → Ω → ℝ
+  /-- Additive noise processes $w_k$. -/
+  w : Fin N → Ω → EuclideanSpace ℝ (Fin n)
+  hx₀_meas : Measurable x₀
+  hδ_meas : ∀ k l, Measurable (δ k l)
+  hγ_meas : ∀ k l, Measurable (γ k l)
+  hw_meas : ∀ k, Measurable (w k)
+  hx₀_mem : MemLp x₀ 2 P
+  hδ_mem : ∀ k l, MemLp (δ k l) 2 P
+  hγ_mem : ∀ k l, MemLp (γ k l) 2 P
+  hw_mem : ∀ k, MemLp (w k) 2 P
+  hindep : iIndepFun ((fun s ω ↦ match s with
+    | .init => x₀ ω
+    | .add k => w k ω
+    | .stateMult k l => δ k l ω
+    | .ctrlMult k l => γ k l ω) : (s : NoiseSource M N) → Ω → NoiseCodomain n s) P
+  hx₀_mean : (∫ ω, x₀ ω ∂P) = bdry.μ₀
+  hx₀_cov : TauCeti.covMatrix (P.map x₀) = bdry.cov₀
+  hδ_mean : ∀ k l, (∫ ω, δ k l ω ∂P) = 0
+  hδ_var : ∀ k l, Var[δ k l; P] = 1
+  hγ_mean : ∀ k l, (∫ ω, γ k l ω ∂P) = 0
+  hγ_var : ∀ k l, Var[γ k l; P] = 1
+  hw_mean : ∀ k, (∫ ω, w k ω ∂P) = 0
+  hw_cov : ∀ k, TauCeti.covMatrix (P.map (w k)) = dyn.W k
+
+variable [MeasurableSpace Ω]
+
+/-- Evaluation of the indexed primitive noise family from a `StochasticNoiseModel`. -/
+@[expose]
+def StochasticNoiseModel.eval {dyn : LinearStochasticDynamics n m M N}
+    {bdry : CovarianceBoundary n} {P : Measure Ω}
+    (noise : StochasticNoiseModel n m M N dyn bdry P) :
+    (s : NoiseSource M N) → Ω → NoiseCodomain n s
+  | .init => noise.x₀
+  | .add k => noise.w k
+  | .stateMult k l => noise.δ k l
+  | .ctrlMult k l => noise.γ k l
+
+lemma StochasticNoiseModel.measurable_eval {dyn : LinearStochasticDynamics n m M N}
+    {bdry : CovarianceBoundary n} {P : Measure Ω}
+    (noise : StochasticNoiseModel n m M N dyn bdry P) (s : NoiseSource M N) :
+    Measurable (noise.eval s) := by
+  cases s with
+  | init => exact noise.hx₀_meas
+  | add k => exact noise.hw_meas k
+  | stateMult k l => exact noise.hδ_meas k l
+  | ctrlMult k l => exact noise.hγ_meas k l
+
+/-- Admissibility of a state-feedback policy $\pi \in \Pi$: closed-loop states and inputs have
+finite second moments. -/
+@[expose]
+def IsAdmissiblePolicy (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBoundary n)
+    {P : Measure Ω} (noise : StochasticNoiseModel n m M N dyn bdry P)
+    (π : FeedbackPolicy n m N) : Prop :=
+  (∀ t : Fin (N + 1),
+    MemLp (closedLoopStateTraj dyn π noise.x₀ noise.δ noise.γ noise.w t) 2 P) ∧
+    (∀ k : Fin N,
+      MemLp (closedLoopInputTraj dyn π noise.x₀ noise.δ noise.γ noise.w k) 2 P)
+
+/-- Expected quadratic running cost $\mathbb{E}[J(U_{0:N-1}, X_{0:N})]$ (Eq. (3a)). -/
+@[expose]
+def closedLoopExpectedCost (dyn : LinearStochasticDynamics n m M N)
+    (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
+    {P : Measure Ω} (noise : StochasticNoiseModel n m M N dyn bdry P)
+    (π : FeedbackPolicy n m N) : ℝ :=
+  ∫ ω, quadraticRunningCost weights
+    (fun k ↦ closedLoopInputTraj dyn π noise.x₀ noise.δ noise.γ noise.w k ω)
+    (fun t ↦ closedLoopStateTraj dyn π noise.x₀ noise.δ noise.γ noise.w t ω) ∂P
+
+/-- Feasibility for the Exact Covariance Steering Problem (Problem 1, Eqs. (3a)–(3e)) over
+admissible policies $\pi \in \Pi$. -/
+@[expose]
+def IsExactCSFeasible (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBoundary n)
+    {P : Measure Ω} (noise : StochasticNoiseModel n m M N dyn bdry P)
+    (π : FeedbackPolicy n m N) : Prop :=
+  IsAdmissiblePolicy dyn bdry noise π ∧
+    (∫ ω, closedLoopStateTraj dyn π noise.x₀ noise.δ noise.γ noise.w (Fin.last N) ω ∂P) =
+      bdry.μd ∧
+    TauCeti.covMatrix (P.map
+      (closedLoopStateTraj dyn π noise.x₀ noise.δ noise.γ noise.w (Fin.last N))) = bdry.covd
+
+/-- Optimality for the Exact Covariance Steering Problem (Problem 1, Eqs. (3a)–(3e)). -/
+@[expose]
+def IsExactCSOptimal (dyn : LinearStochasticDynamics n m M N)
+    (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
+    {P : Measure Ω} (noise : StochasticNoiseModel n m M N dyn bdry P)
+    (π : FeedbackPolicy n m N) : Prop :=
+  IsExactCSFeasible dyn bdry noise π ∧
+    ∀ π' : FeedbackPolicy n m N, IsExactCSFeasible dyn bdry noise π' →
+      closedLoopExpectedCost dyn weights bdry noise π ≤
+        closedLoopExpectedCost dyn weights bdry noise π'
+
+/-- Feasibility for the Relaxed Covariance Steering Problem (Problem 2, Eqs. (4a)–(4c))
+over admissible policies $\pi \in \Pi$. -/
+@[expose]
+def IsRelaxedCSFeasible (dyn : LinearStochasticDynamics n m M N) (bdry : CovarianceBoundary n)
+    {P : Measure Ω} (noise : StochasticNoiseModel n m M N dyn bdry P)
+    (π : FeedbackPolicy n m N) : Prop :=
+  IsAdmissiblePolicy dyn bdry noise π ∧
+    (∫ ω, closedLoopStateTraj dyn π noise.x₀ noise.δ noise.γ noise.w (Fin.last N) ω ∂P) =
+      bdry.μd ∧
+    TauCeti.covMatrix (P.map
+      (closedLoopStateTraj dyn π noise.x₀ noise.δ noise.γ noise.w (Fin.last N))) ≤ bdry.covd
+
+/-- Optimality for the Relaxed Covariance Steering Problem (Problem 2, Eqs. (4a)–(4c)). -/
+@[expose]
+def IsRelaxedCSOptimal (dyn : LinearStochasticDynamics n m M N)
+    (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
+    {P : Measure Ω} (noise : StochasticNoiseModel n m M N dyn bdry P)
+    (π : FeedbackPolicy n m N) : Prop :=
+  IsRelaxedCSFeasible dyn bdry noise π ∧
+    ∀ π' : FeedbackPolicy n m N, IsRelaxedCSFeasible dyn bdry noise π' →
+      closedLoopExpectedCost dyn weights bdry noise π ≤
+        closedLoopExpectedCost dyn weights bdry noise π'
+
+end GeneralPolicies
 
 end Papers.arxiv_2210_01743

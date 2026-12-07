@@ -16,14 +16,17 @@ public import Papers.arxiv_2204_00383.QRAlgorithm
 public import Papers.arxiv_2204_00383.LRAlgorithm
 
 import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Papers.arxiv_2204_00383.TwoByTwoDynamics
 
 /-!
 # Higher-Dimensional Fixed Points, Eigenvector Instability, and Deflation
 
-Formalization of the higher-dimensional dynamics, eigenvector instability at repeated eigenvalues,
-and block-diagonal deflation properties of the QR and Cholesky/LR algorithms over positive
-semidefinite (PSD) matrices from `paper2.tex` (Section 2, lines
-194–236 and lines 284–287; Section 3, lines 298–330):
+Formalization of the higher-dimensional algebraic fixed-point structure, dynamical instability of
+unsorted diagonal fixed points, eigenvector instability at repeated eigenvalues, and block-diagonal
+deflation properties of the QR and Cholesky/LR algorithms over positive semidefinite (PSD) matrices
+from `paper2.tex` (Section 2, lines 194–236 and lines 284–287; Section 3, lines 298–330):
 
 - **Block-diagonal deflation (Section 2, lines 284–287; Section 3, lines 326–327)**:
   - `qrFactorPair_fromBlocks_of_posDef` and `qrIterStep_fromBlocks_of_posDef`: on a block-diagonal
@@ -36,16 +39,20 @@ semidefinite (PSD) matrices from `paper2.tex` (Section 2, lines
     `lrCholeskyStep_fromBlocks_zero_of_posSemidef`: blockwise decoupling of the Cholesky factor
     and LR step on positive-definite block-diagonal matrices, and exact zero-block deflation under
     `lrCholeskyStep` for every positive-semidefinite `A`.
-- **Higher-dimensional fixed-point structure (Section 3, lines 305–310)**:
+- **Higher-dimensional diagonal fixed points and instability (Section 3, lines 305–310)**:
   - `orthogonallySimilar_diagonal_comp_equiv`: permuting the diagonal entries of a diagonal
     matrix preserves orthogonal similarity.
-  - `exists_two_diag_orthogonallySimilar`: every real symmetric matrix that is not a scalar
-    multiple of the identity is orthogonally similar to at least two distinct diagonal matrices
-    (which are fixed points of QR and LR when `M` is PSD), reflecting the coexistence of stable
-    and unstable diagonal fixed points in dimension `n ≥ 2`.
-  - `exists_sorted_diag_orthogonallySimilar`: every real PSD matrix `M` is orthogonally similar
-    to the sorted nonincreasing nonnegative diagonal fixed point
-    `Matrix.diagonal hM.isHermitian.eigenvalues₀`.
+  - `exists_two_diag_orthogonallySimilar`: algebraic existence of at least two distinct diagonal
+    matrices on the orthogonal similarity orbit of any non-scalar real symmetric matrix (which are
+    fixed points of QR and LR when `M` is PSD).
+  - `exists_sorted_diag_orthogonallySimilar`: algebraic existence of the sorted nonincreasing
+    nonnegative diagonal fixed point `Matrix.diagonal hM.isHermitian.eigenvalues₀` on the
+    orthogonal similarity orbit of every real PSD matrix `M`.
+  - `exists_orbit_tendsto_swapped_diag_of_pos_not_antitone` and
+    `exists_pd_tendsto_away_of_nonneg_not_antitone`: dynamical instability in arbitrary dimension
+    `n` of every non-antitone diagonal PSD matrix (`¬ Antitone d`), witnessed by arbitrarily close
+    positive-definite matrices (lying in `OrthogonalOrbit` when `∀ i, 0 < d i`) whose QR and LR
+    iterates converge to a diagonal matrix separated from `Matrix.diagonal d` by `d q - d p > 0`.
 - **Eigenvector instability at eigenvalue clashes (Section 2, lines 194–236; Section 3, lines
   317–320)**:
   - `eigenvector_instability_at_scalar_matrix` and `exists_eigenvector_instability_witness`:
@@ -60,8 +67,11 @@ semidefinite (PSD) matrices from `paper2.tex` (Section 2, lines
   `qrIterStep_fromBlocks_of_posDef`, `qrIterStep_fromBlocks_zero_of_posDef`,
   `lrCholeskyFactor_fromBlocks_of_posDef`, `lrCholeskyStep_fromBlocks_of_posDef`,
   `lrCholeskyStep_fromBlocks_zero_of_posSemidef`.
-- **Higher-dimensional fixed-point structure**: `orthogonallySimilar_diagonal_comp_equiv`,
-  `exists_two_diag_orthogonallySimilar`, `exists_sorted_diag_orthogonallySimilar`.
+- **Higher-dimensional fixed-point structure & instability**:
+  `orthogonallySimilar_diagonal_comp_equiv`, `exists_two_diag_orthogonallySimilar`,
+  `exists_sorted_diag_orthogonallySimilar`,
+  `exists_orbit_tendsto_swapped_diag_of_pos_not_antitone`,
+  `exists_pd_tendsto_away_of_nonneg_not_antitone`.
 - **Eigenvector instability**: `eigenvector_instability_at_scalar_matrix`,
   `two_le_of_orthogonal_unit_vectors`, `exists_eigenvector_instability_witness`.
 
@@ -73,14 +83,25 @@ semidefinite (PSD) matrices from `paper2.tex` (Section 2, lines
   `lrCholeskyStep_fromBlocks_of_posDef`, `lrCholeskyStep_fromBlocks_zero_of_posSemidef`.
 - `paper2.tex`, Section 3 (lines 305–310):
   `orthogonallySimilar_diagonal_comp_equiv`, `exists_two_diag_orthogonallySimilar`,
-  `exists_sorted_diag_orthogonallySimilar`.
+  `exists_sorted_diag_orthogonallySimilar`,
+  `exists_orbit_tendsto_swapped_diag_of_pos_not_antitone`,
+  `exists_pd_tendsto_away_of_nonneg_not_antitone`.
 - `paper2.tex`, Section 2 (lines 194–236) and Section 3
   (lines 317–320): `eigenvector_instability_at_scalar_matrix`,
   `exists_eigenvector_instability_witness`.
 
 ## Formalization Notes
 
-None.
+- `paper2.tex`, Section 3 (lines 298–330) states six informal `n`-dimensional generalization bullets
+  without proofs. Among those bullets, orthogonal similarity / ellipsoid congruence (lines 312–315),
+  eigenvector instability at repeated eigenvalues (lines 317–320), shifting (lines 322–324),
+  zero-block deflation (lines 326–327), algebraic existence of sorted and permuted diagonal fixed
+  points (lines 305–310), and dynamical instability of every non-antitone diagonal PSD matrix
+  (lines 305–310) are proved in arbitrary dimension `n`. Global convergence of `qrIterStep` and
+  `lrCholeskyStep` for all PSD matrices (line 303), dynamical stability/attraction of sorted
+  diagonal fixed points, and slow-escape bounds near unstable diagonal fixed points (lines 305–310)
+  are proved in dimension `2 × 2` (`TwoByTwoDynamics.lean`), and are not formalized in general
+  dimension `n`.
 -/
 
 public section
@@ -142,35 +163,14 @@ private lemma finSumFinEquiv_lt_iff {m k : ℕ} (a b : Fin m ⊕ Fin k) :
       (∃ i i', a = Sum.inl i ∧ b = Sum.inl i' ∧ i < i') ∨
       (∃ i j, a = Sum.inl i ∧ b = Sum.inr j) ∨
       (∃ j j', a = Sum.inr j ∧ b = Sum.inr j' ∧ j < j') := by
-  cases a with
-  | inl i =>
-    cases b with
-    | inl i' =>
-      simp only [finSumFinEquiv_apply_left, reduceCtorEq, false_and, exists_false, or_false,
-        Sum.inl.injEq]
-      rw [← Fin.val_fin_lt, Fin.val_castAdd, Fin.val_castAdd, Fin.val_fin_lt]
-      refine ⟨fun h ↦ Or.inl ⟨i, i', rfl, rfl, h⟩, fun h ↦ ?_⟩
-      rcases h with ⟨_, _, h1, h2, h⟩ | ⟨_, _, _, h⟩
-      · exact h1 ▸ h2 ▸ h
-      · exact False.elim h
-    | inr j =>
-      simp only [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, reduceCtorEq,
-        false_and, exists_false, Sum.inl.injEq, Sum.inr.injEq, or_false]
-      rw [← Fin.val_fin_lt, Fin.val_castAdd, Fin.val_natAdd]
-      exact iff_of_true (by omega) (Or.inr ⟨i, j, rfl, rfl⟩)
-  | inr j =>
-    cases b with
-    | inl i =>
-      simp only [finSumFinEquiv_apply_right, finSumFinEquiv_apply_left, reduceCtorEq,
-        false_and, exists_false]
-      rw [← Fin.val_fin_lt, Fin.val_natAdd, Fin.val_castAdd]
-      exact iff_of_false (by omega) (by simp)
-    | inr j' =>
-      simp only [finSumFinEquiv_apply_right, reduceCtorEq, false_and, exists_false, false_or,
-        Sum.inr.injEq]
-      rw [← Fin.val_fin_lt, Fin.val_natAdd, Fin.val_natAdd, Nat.add_lt_add_iff_left,
-        Fin.val_fin_lt]
-      exact ⟨fun h ↦ ⟨j, j', rfl, rfl, h⟩, fun ⟨_, _, h1, h2, h⟩ ↦ h1 ▸ h2 ▸ h⟩
+  cases a <;> cases b <;> simp only [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
+    reduceCtorEq, false_and, and_false, exists_false, or_false, false_or, Sum.inl.injEq,
+    Sum.inr.injEq, Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
+  · exact ⟨fun h ↦ ⟨_, _, rfl, rfl, h⟩, fun ⟨_, _, h1, h2, h⟩ ↦ h1 ▸ h2 ▸ h⟩
+  · exact iff_of_true (by omega) ⟨_, _, rfl, rfl⟩
+  · exact iff_of_false (by omega) id
+  · exact ⟨fun h ↦ ⟨_, _, rfl, rfl, Nat.add_lt_add_iff_left.mp h⟩,
+      fun ⟨_, _, h1, h2, h⟩ ↦ h1 ▸ h2 ▸ Nat.add_lt_add_iff_left.mpr h⟩
 
 private lemma reindex_fromBlocks_isUpperTriangular {m k : ℕ}
     {R₁ : Matrix (Fin m) (Fin m) ℝ} {R₂ : Matrix (Fin k) (Fin k) ℝ}
@@ -277,37 +277,25 @@ private lemma reindex_fromBlocks_posDef {m k : ℕ}
   rw [finsupp_quadForm_eq_dotProduct, reindex_fromBlocks_quadForm]
   let x₁ : Fin m →₀ ℝ := Finsupp.equivFunOnFinite.symm fun i ↦ x (finSumFinEquiv (Sum.inl i))
   let x₂ : Fin k →₀ ℝ := Finsupp.equivFunOnFinite.symm fun j ↦ x (finSumFinEquiv (Sum.inr j))
+  have hx₁_coe : (x₁ : Fin m → ℝ) = fun i ↦ x (finSumFinEquiv (Sum.inl i)) := rfl
+  have hx₂_coe : (x₂ : Fin k → ℝ) = fun j ↦ x (finSumFinEquiv (Sum.inr j)) := rfl
+  have h1_nn : 0 ≤ star (x₁ : Fin m → ℝ) ⬝ᵥ A.mulVec (x₁ : Fin m → ℝ) := by
+    rw [← finsupp_quadForm_eq_dotProduct]; exact hA.posSemidef.2 x₁
+  have h2_nn : 0 ≤ star (x₂ : Fin k → ℝ) ⬝ᵥ B.mulVec (x₂ : Fin k → ℝ) := by
+    rw [← finsupp_quadForm_eq_dotProduct]; exact hB.posSemidef.2 x₂
+  rw [hx₁_coe] at h1_nn; rw [hx₂_coe] at h2_nn
   by_cases hx₁ : x₁ = 0
-  · have hx₂ : x₂ ≠ 0 := by
-      intro hx₂0
-      apply hx
-      ext idx
+  · have hx₂ : x₂ ≠ 0 := fun hx₂0 ↦ hx <| Finsupp.ext fun idx ↦ by
       obtain ⟨s, rfl⟩ := finSumFinEquiv.surjective idx
       cases s with
       | inl i => exact DFunLike.congr_fun hx₁ i
       | inr j => exact DFunLike.congr_fun hx₂0 j
-    have h1 : 0 ≤ star (x₁ : Fin m → ℝ) ⬝ᵥ A.mulVec (x₁ : Fin m → ℝ) := by
-      rw [← finsupp_quadForm_eq_dotProduct]
-      exact hA.posSemidef.2 x₁
     have h2 : 0 < star (x₂ : Fin k → ℝ) ⬝ᵥ B.mulVec (x₂ : Fin k → ℝ) := by
-      rw [← finsupp_quadForm_eq_dotProduct]
-      exact hB.2 hx₂
-    have hx₁_coe : (x₁ : Fin m → ℝ) = fun i ↦ x (finSumFinEquiv (Sum.inl i)) := rfl
-    have hx₂_coe : (x₂ : Fin k → ℝ) = fun j ↦ x (finSumFinEquiv (Sum.inr j)) := rfl
-    rw [hx₁_coe] at h1
-    rw [hx₂_coe] at h2
-    linarith
+      rw [← finsupp_quadForm_eq_dotProduct]; exact hB.2 hx₂
+    rw [hx₂_coe] at h2; linarith
   · have h1 : 0 < star (x₁ : Fin m → ℝ) ⬝ᵥ A.mulVec (x₁ : Fin m → ℝ) := by
-      rw [← finsupp_quadForm_eq_dotProduct]
-      exact hA.2 hx₁
-    have h2 : 0 ≤ star (x₂ : Fin k → ℝ) ⬝ᵥ B.mulVec (x₂ : Fin k → ℝ) := by
-      rw [← finsupp_quadForm_eq_dotProduct]
-      exact hB.posSemidef.2 x₂
-    have hx₁_coe : (x₁ : Fin m → ℝ) = fun i ↦ x (finSumFinEquiv (Sum.inl i)) := rfl
-    have hx₂_coe : (x₂ : Fin k → ℝ) = fun j ↦ x (finSumFinEquiv (Sum.inr j)) := rfl
-    rw [hx₁_coe] at h1
-    rw [hx₂_coe] at h2
-    linarith
+      rw [← finsupp_quadForm_eq_dotProduct]; exact hA.2 hx₁
+    rw [hx₁_coe] at h1; linarith
 
 /-- **Block-diagonal decoupling of `qrFactorPair`**: for positive-definite matrices `A` and `B`,
 the canonical QR factorization of `fromBlocks A 0 0 B` (reindexed to `Fin (m + k)`) is the
@@ -835,6 +823,476 @@ theorem exists_sorted_diag_orthogonallySimilar {n : ℕ} {M : Matrix (Fin n) (Fi
     rw [he] at hnonneg
     exact hnonneg
 
+private def embed2 {n : ℕ} (p q : Fin n) (b : Fin n → ℝ)
+    (A : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j ↦
+    if i = p then (if j = p then A 0 0 else if j = q then A 0 1 else 0)
+    else if i = q then (if j = p then A 1 0 else if j = q then A 1 1 else 0)
+    else if i = j then b i else 0
+
+private lemma embed2_transpose {n : ℕ} (p q : Fin n) (hpq : p ≠ q) (b : Fin n → ℝ)
+    (A : Matrix (Fin 2) (Fin 2) ℝ) : (embed2 p q b A)ᵀ = embed2 p q b Aᵀ := by
+  ext i j
+  simp only [Matrix.transpose_apply, embed2, Matrix.of_apply]
+  by_cases hij : i = j
+  · subst j; split_ifs <;> rfl
+  · by_cases hip : i = p <;> by_cases hiq : i = q <;>
+      by_cases hjp : j = p <;> by_cases hjq : j = q <;>
+      simp [hip, hiq, hjp, hjq, hij, Ne.symm hij, hpq.symm]
+
+private lemma embed2_sum_pq {n : ℕ} {p q : Fin n} (hpq : p ≠ q) (f : Fin n → ℝ)
+    (hf : ∀ k, k ≠ p → k ≠ q → f k = 0) : ∑ k : Fin n, f k = f p + f q := by
+  rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ p),
+    ← Finset.add_sum_erase (Finset.univ.erase p) f
+      (Finset.mem_erase.mpr ⟨hpq.symm, Finset.mem_univ q⟩), ← add_assoc]
+  rw [Finset.sum_eq_zero fun k hk ↦ by
+    rw [Finset.mem_erase, Finset.mem_erase] at hk; exact hf k hk.2.1 hk.1, add_zero]
+
+private lemma embed2_mul {n : ℕ} (p q : Fin n) (hpq : p ≠ q) (b₁ b₂ : Fin n → ℝ)
+    (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) :
+    embed2 p q b₁ A₁ * embed2 p q b₂ A₂ = embed2 p q (fun i ↦ b₁ i * b₂ i) (A₁ * A₂) := by
+  ext i j
+  simp only [Matrix.mul_apply, embed2, Matrix.of_apply, Fin.sum_univ_two]
+  by_cases hip : i = p
+  · rw [embed2_sum_pq hpq _ (fun k hkp hkq ↦ by simp [hip, hkp, hkq])]
+    by_cases hjp : j = p <;> by_cases hjq : j = q <;> simp [hip, hjp, hjq, hpq.symm]
+  · by_cases hiq : i = q
+    · rw [embed2_sum_pq hpq _ (fun k hkp hkq ↦ by simp [hiq, hkp, hkq])]
+      by_cases hjp : j = p <;> by_cases hjq : j = q <;> simp [hiq, hjp, hjq, hpq.symm]
+    · rw [Finset.sum_eq_single i]
+      · by_cases hij : i = j
+        · subst j; simp [hip, hiq]
+        · simp [hip, hiq, hij]
+      · intro k _ hki; simp [hip, hiq, hki.symm]
+      · exact fun hi ↦ absurd (Finset.mem_univ i) hi
+
+private lemma embed2_diagonal_eq {n : ℕ} (p q : Fin n) (hpq : p ≠ q) (b a : Fin n → ℝ)
+    (hb : ∀ i, i ≠ p → i ≠ q → b i = a i) {a0 a1 : ℝ} (h0 : a0 = a p) (h1 : a1 = a q) :
+    embed2 p q b (Matrix.diagonal fun k : Fin 2 ↦ if k = 0 then a0 else a1) =
+      Matrix.diagonal a := by
+  ext i j
+  by_cases hij : i = j
+  · subst j; by_cases hip : i = p <;> by_cases hiq : i = q <;>
+      simp_all [embed2]
+  · by_cases hip : i = p <;> by_cases hiq : i = q <;>
+      by_cases hjp : j = p <;> by_cases hjq : j = q <;>
+      simp_all [embed2]
+
+private lemma embed2_mem_orthogonalGroup {n : ℕ} (p q : Fin n) (hpq : p ≠ q)
+    {Q : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q ∈ Matrix.orthogonalGroup (Fin 2) ℝ) :
+    embed2 p q (fun _ ↦ 1) Q ∈ Matrix.orthogonalGroup (Fin n) ℝ := by
+  refine (Matrix.mem_orthogonalGroup_iff (Fin n) ℝ).mpr ?_
+  rw [embed2_transpose p q hpq, embed2_mul p q hpq]
+  simp only [mul_one, orthogonalGroup_mul_transpose_hd hQ]
+  simpa [Matrix.diagonal_one] using
+    embed2_diagonal_eq p q hpq (fun _ ↦ 1) (fun _ ↦ 1) (fun _ _ _ ↦ rfl) rfl rfl
+
+private lemma embed2_isUpperTriangular {n : ℕ} (p q : Fin n) (hpq : p < q) (b : Fin n → ℝ)
+    {R : Matrix (Fin 2) (Fin 2) ℝ} (hR : R.IsUpperTriangular) :
+    (embed2 p q b R).IsUpperTriangular := by
+  intro i j hij
+  have hlt : j < i := hij
+  simp only [embed2, Matrix.of_apply]
+  split_ifs with h1 h2 h3 h4 h5 h6 h7 <;> try rfl
+  · rw [h1, h2] at hlt; exact absurd hlt (lt_irrefl _)
+  · rw [h1, h3] at hlt; exact absurd hlt (lt_asymm hpq)
+  · exact hR (by decide : (0 : Fin 2) < 1)
+  · rw [h4, h6] at hlt; exact absurd hlt (lt_irrefl _)
+  · exact absurd h7 hlt.ne'
+
+private lemma embed2_isLowerTriangular {n : ℕ} (p q : Fin n) (hpq : p < q) (b : Fin n → ℝ)
+    {L : Matrix (Fin 2) (Fin 2) ℝ} (hL : L.IsLowerTriangular) :
+    (embed2 p q b L).IsLowerTriangular := by
+  intro i j hij
+  have hlt : i < j := hij
+  simp only [embed2, Matrix.of_apply]
+  split_ifs with h1 h2 h3 h4 h5 h6 h7 <;> try rfl
+  · rw [h1, h2] at hlt; exact absurd hlt (lt_irrefl _)
+  · exact hL (by decide : (0 : Fin 2) < 1)
+  · rw [h4, h5] at hlt; exact absurd hlt (lt_asymm hpq)
+  · rw [h4, h6] at hlt; exact absurd hlt (lt_irrefl _)
+  · exact absurd h7 hlt.ne
+
+private lemma embed2_isHermitian {n : ℕ} (p q : Fin n) (hpq : p ≠ q) (b : Fin n → ℝ)
+    {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.IsHermitian) :
+    (embed2 p q b A).IsHermitian := by
+  rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm, embed2_transpose p q hpq]
+  rw [show Aᵀ = A by rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hA.eq]
+
+private lemma embed2_posDef {n : ℕ} (p q : Fin n) (hpq : p < q) (b : Fin n → ℝ)
+    (hb : ∀ i, i ≠ p → i ≠ q → 0 < b i) {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.PosDef) :
+    (embed2 p q b A).PosDef := by
+  refine ⟨embed2_isHermitian p q hpq.ne b hA.isHermitian, fun x hx ↦ ?_⟩
+  rw [finsupp_quadForm_eq_dotProduct]
+  let S := (Finset.univ.erase p).erase q
+  have hq_mem : q ∈ Finset.univ.erase p := Finset.mem_erase.mpr ⟨hpq.ne', Finset.mem_univ q⟩
+  have hquad :
+      star (x : Fin n → ℝ) ⬝ᵥ (embed2 p q b A).mulVec (x : Fin n → ℝ) =
+        (x p * (A 0 0 * x p + A 0 1 * x q) + x q * (A 1 0 * x p + A 1 1 * x q)) +
+          ∑ i ∈ S, b i * x i ^ 2 := by
+    simp only [dotProduct, Matrix.mulVec, Pi.star_apply, star_trivial]
+    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ p),
+      ← Finset.add_sum_erase (Finset.univ.erase p) _ hq_mem]
+    have hp_term :
+        x p * (∑ j : Fin n, embed2 p q b A p j * x j) = x p * (A 0 0 * x p + A 0 1 * x q) := by
+      congr 1; rw [embed2_sum_pq hpq.ne _ (fun j hjp hjq ↦ by simp [embed2, hjp, hjq])]
+      simp [embed2, hpq.ne']
+    have hq_term :
+        x q * (∑ j : Fin n, embed2 p q b A q j * x j) = x q * (A 1 0 * x p + A 1 1 * x q) := by
+      congr 1; rw [embed2_sum_pq hpq.ne _ (fun j hjp hjq ↦ by simp [embed2, hjp, hjq])]
+      simp [embed2, hpq.ne']
+    have hS_term :
+        ∑ i ∈ S, x i * (∑ j : Fin n, embed2 p q b A i j * x j) = ∑ i ∈ S, b i * x i ^ 2 :=
+      Finset.sum_congr rfl fun i hi ↦ by
+        rw [Finset.mem_erase, Finset.mem_erase] at hi
+        rw [Finset.sum_eq_single i (fun j _ hji ↦ by simp [embed2, hi.2.1, hi.1, hji.symm])
+          (fun h ↦ absurd (Finset.mem_univ i) h)]
+        simp [embed2, hi.2.1, hi.1]; ring
+    rw [hp_term, hq_term, hS_term]; ring
+  rw [hquad]
+  let x₂ : Fin 2 →₀ ℝ := Finsupp.equivFunOnFinite.symm fun i : Fin 2 ↦ if i = 0 then x p else x q
+  have hx₂_eq : star (x₂ : Fin 2 → ℝ) ⬝ᵥ A.mulVec (x₂ : Fin 2 → ℝ) =
+      x p * (A 0 0 * x p + A 0 1 * x q) + x q * (A 1 0 * x p + A 1 1 * x q) := by
+    simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, x₂]
+  have hS_nn : ∀ T ⊆ S, 0 ≤ ∑ i ∈ T, b i * x i ^ 2 := fun T hT ↦ Finset.sum_nonneg fun i hi ↦ by
+    have hi' := hT hi; rw [Finset.mem_erase, Finset.mem_erase] at hi'
+    exact mul_nonneg (hb i hi'.2.1 hi'.1).le (sq_nonneg _)
+  by_cases hx₂ : x₂ = 0
+  · have hx₂_nn : 0 ≤ x p * (A 0 0 * x p + A 0 1 * x q) + x q * (A 1 0 * x p + A 1 1 * x q) := by
+      rw [← hx₂_eq, ← finsupp_quadForm_eq_dotProduct]; exact hA.posSemidef.2 x₂
+    have hxp : x p = 0 := by simpa [x₂] using DFunLike.congr_fun hx₂ 0
+    have hxq : x q = 0 := by simpa [x₂] using DFunLike.congr_fun hx₂ 1
+    obtain ⟨i₀, hi₀⟩ : ∃ i₀ : Fin n, x i₀ ≠ 0 := by
+      by_contra hzero; push Not at hzero; exact hx (Finsupp.ext hzero)
+    have hi₀p : i₀ ≠ p := fun h ↦ hi₀ (h ▸ hxp)
+    have hi₀q : i₀ ≠ q := fun h ↦ hi₀ (h ▸ hxq)
+    have hi₀S : i₀ ∈ S :=
+      Finset.mem_erase.mpr ⟨hi₀q, Finset.mem_erase.mpr ⟨hi₀p, Finset.mem_univ _⟩⟩
+    have hterm_pos : 0 < b i₀ * x i₀ ^ 2 := mul_pos (hb i₀ hi₀p hi₀q) (sq_pos_of_ne_zero hi₀)
+    have hrest_nn := hS_nn (S.erase i₀) (Finset.erase_subset _ _)
+    rw [← Finset.add_sum_erase S _ hi₀S]; linarith
+  · have hx₂_pos : 0 < x p * (A 0 0 * x p + A 0 1 * x q) + x q * (A 1 0 * x p + A 1 1 * x q) := by
+      rw [← hx₂_eq, ← finsupp_quadForm_eq_dotProduct]; exact hA.2 hx₂
+    have hS0 := hS_nn S (Finset.Subset.refl S); linarith
+
+private lemma qrIterStep_embed2_of_posDef {n : ℕ} (p q : Fin n) (hpq : p < q) (b : Fin n → ℝ)
+    (hb : ∀ i, i ≠ p → i ≠ q → 0 < b i) {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.PosDef) :
+    qrIterStep (embed2 p q b A) = embed2 p q b (qrIterStep A) := by
+  have hPD : (embed2 p q b A).PosDef := embed2_posDef p q hpq b hb hA
+  have hQ := embed2_mem_orthogonalGroup p q hpq.ne (qrFactorPair_fst_mem_orthogonalGroup A)
+  have hR := embed2_isUpperTriangular p q hpq b (qrFactorPair_snd_isUpperTriangular A)
+  have hR_nn : ∀ i : Fin n, 0 ≤ embed2 p q b (qrFactorPair A).2 i i := fun i ↦ by
+    by_cases hip : i = p <;> by_cases hiq : i = q <;>
+      simp only [embed2, Matrix.of_apply, hip, hiq, ↓reduceIte, hpq.ne']
+    · exact absurd (hip.symm.trans hiq) hpq.ne
+    · exact qrFactorPair_snd_diag_nonneg A 0
+    · exact qrFactorPair_snd_diag_nonneg A 1
+    · exact (hb i hip hiq).le
+  have hQR : embed2 p q b A =
+      embed2 p q (fun _ ↦ 1) (qrFactorPair A).1 * embed2 p q b (qrFactorPair A).2 := by
+    rw [embed2_mul p q hpq.ne]; simp only [one_mul, qrFactorPair_mul]
+  rw [qrIterStep_def, qrFactorPair_eq_of_posDef hPD hQ hR hR_nn hQR, embed2_mul p q hpq.ne]
+  simp only [mul_one, ← qrIterStep_def]
+
+private lemma qrIterStep_iterate_embed2_of_posDef {n : ℕ} (p q : Fin n) (hpq : p < q)
+    (b : Fin n → ℝ) (hb : ∀ i, i ≠ p → i ≠ q → 0 < b i) {A : Matrix (Fin 2) (Fin 2) ℝ}
+    (hA : A.PosDef) (m : ℕ) :
+    qrIterStep^[m] (embed2 p q b A) = embed2 p q b (qrIterStep^[m] A) := by
+  induction m generalizing A with
+  | zero => rfl
+  | succ m ih =>
+    simp only [Function.iterate_succ_apply]
+    rw [qrIterStep_embed2_of_posDef p q hpq b hb hA]; exact ih (qrIterStep_posDef hA)
+
+private lemma lrCholeskyStep_embed2_of_posDef {n : ℕ} (p q : Fin n) (hpq : p < q) (b : Fin n → ℝ)
+    (hb : ∀ i, i ≠ p → i ≠ q → 0 < b i) {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.PosDef) :
+    lrCholeskyStep (embed2 p q b A) = embed2 p q b (lrCholeskyStep A) := by
+  have hPD : (embed2 p q b A).PosDef := embed2_posDef p q hpq b hb hA
+  have hL := embed2_isLowerTriangular p q hpq (fun i ↦ Real.sqrt (b i))
+    (lrCholeskyFactor_isLowerTriangular A)
+  have hL_pos : ∀ i : Fin n, 0 < embed2 p q (fun i ↦ Real.sqrt (b i)) (lrCholeskyFactor A) i i :=
+    fun i ↦ by
+      by_cases hip : i = p <;> by_cases hiq : i = q <;>
+        simp only [embed2, Matrix.of_apply, hip, hiq, ↓reduceIte, hpq.ne']
+      · exact absurd (hip.symm.trans hiq) hpq.ne
+      · exact lrCholeskyFactor_diag_pos_of_posDef hA 0
+      · exact lrCholeskyFactor_diag_pos_of_posDef hA 1
+      · exact Real.sqrt_pos.mpr (hb i hip hiq)
+  have hsq_emb : ∀ M, embed2 p q (fun i ↦ Real.sqrt (b i) * Real.sqrt (b i)) M = embed2 p q b M :=
+    fun M ↦ by
+      ext i j; simp only [embed2, Matrix.of_apply]
+      split_ifs with h1 h2 h3 h4 h5 h6 h7 <;> try rfl
+      exact Real.mul_self_sqrt (hb i h1 h4).le
+  have hLLt :
+      embed2 p q (fun i ↦ Real.sqrt (b i)) (lrCholeskyFactor A) *
+          (embed2 p q (fun i ↦ Real.sqrt (b i)) (lrCholeskyFactor A))ᵀ =
+        embed2 p q b A := by
+    rw [embed2_transpose p q hpq.ne, embed2_mul p q hpq.ne,
+      lrCholeskyFactor_mul_transpose hA.posSemidef, hsq_emb]
+  rw [lrCholeskyStep_def, lrCholeskyFactor_eq_of_posDef hPD hL hL_pos hLLt,
+    embed2_transpose p q hpq.ne, embed2_mul p q hpq.ne, ← lrCholeskyStep_def, hsq_emb]
+
+private lemma lrCholeskyStep_iterate_embed2_of_posDef {n : ℕ} (p q : Fin n) (hpq : p < q)
+    (b : Fin n → ℝ) (hb : ∀ i, i ≠ p → i ≠ q → 0 < b i) {A : Matrix (Fin 2) (Fin 2) ℝ}
+    (hA : A.PosDef) (m : ℕ) :
+    lrCholeskyStep^[m] (embed2 p q b A) = embed2 p q b (lrCholeskyStep^[m] A) := by
+  induction m generalizing A with
+  | zero => rfl
+  | succ m ih =>
+    simp only [Function.iterate_succ_apply]
+    rw [lrCholeskyStep_embed2_of_posDef p q hpq b hb hA]; exact ih (lrCholeskyStep_posDef hA)
+
+private lemma continuous_embed2_uncurry {n : ℕ} (p q : Fin n) :
+    Continuous (fun x : (Fin n → ℝ) × Matrix (Fin 2) (Fin 2) ℝ ↦ embed2 p q x.1 x.2) :=
+  continuous_pi fun i ↦ continuous_pi fun j ↦ by
+    simp only [embed2, Matrix.of_apply]; split_ifs <;> fun_prop
+
+private lemma two_by_two_rot_seq {lam1 lam2 : ℕ → ℝ} {l1 l2 : ℝ}
+    (hlam1 : ∀ k, 0 < lam1 k) (hlam : ∀ k, lam1 k < lam2 k)
+    (hl1 : Filter.Tendsto lam1 Filter.atTop (nhds l1))
+    (hl2 : Filter.Tendsto lam2 Filter.atTop (nhds l2)) :
+    let D₂ : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun k ↦
+      Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then lam1 k else lam2 k
+    let D₂_swap : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun k ↦
+      Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then lam2 k else lam1 k
+    let D_lim : Matrix (Fin 2) (Fin 2) ℝ :=
+      Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then l1 else l2
+    ∃ A : ℕ → Matrix (Fin 2) (Fin 2) ℝ,
+      (∀ k : ℕ, OrthogonallySimilar (D₂ k) (A k)) ∧ (∀ k : ℕ, (A k).PosDef) ∧
+      Filter.Tendsto A Filter.atTop (nhds D_lim) ∧
+      (∀ k : ℕ, Filter.Tendsto (fun m ↦ qrIterStep^[m] (A k)) Filter.atTop (nhds (D₂_swap k))) ∧
+      (∀ k : ℕ, Filter.Tendsto (fun m ↦ lrCholeskyStep^[m] (A k))
+        Filter.atTop (nhds (D₂_swap k))) := by
+  let D₂ : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun k ↦
+    Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then lam1 k else lam2 k
+  let D₂_swap : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun k ↦
+    Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then lam2 k else lam1 k
+  let D_lim : Matrix (Fin 2) (Fin 2) ℝ :=
+    Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then l1 else l2
+  let θ : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 2)
+  let Q : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun k ↦ Matrix.of fun i j : Fin 2 ↦
+    if i = 0 then (if j = 0 then Real.cos (θ k) else -Real.sin (θ k))
+    else (if j = 0 then Real.sin (θ k) else Real.cos (θ k))
+  let A : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun k ↦ (Q k)ᵀ * D₂ k * Q k
+  have hQ_orth : ∀ k : ℕ, Q k ∈ Matrix.orthogonalGroup (Fin 2) ℝ := fun k ↦ by
+    rw [Matrix.mem_orthogonalGroup_iff]; ext i j; fin_cases i <;> fin_cases j
+    · simpa [Q, Matrix.mul_apply] using (by linear_combination Real.cos_sq_add_sin_sq (θ k) :
+        Real.cos (θ k) * Real.cos (θ k) + -Real.sin (θ k) * (-Real.sin (θ k)) = 1)
+    · simpa [Q, Matrix.mul_apply] using (by ring :
+        Real.cos (θ k) * Real.sin (θ k) + -Real.sin (θ k) * Real.cos (θ k) = 0)
+    · simpa [Q, Matrix.mul_apply] using (by ring :
+        Real.sin (θ k) * Real.cos (θ k) + Real.cos (θ k) * (-Real.sin (θ k)) = 0)
+    · simpa [Q, Matrix.mul_apply] using (by linear_combination Real.sin_sq_add_cos_sq (θ k) :
+        Real.sin (θ k) * Real.sin (θ k) + Real.cos (θ k) * Real.cos (θ k) = 1)
+  have hD_pd : ∀ k : ℕ, (D₂ k).PosDef := fun k ↦
+    Matrix.posDef_diagonal_iff.mpr fun i ↦ by
+      fin_cases i <;> simp [hlam1 k, (hlam1 k).trans (hlam k)]
+  have hsim : ∀ k : ℕ, OrthogonallySimilar (D₂ k) (A k) := fun k ↦
+    orthogonallySimilar_iff.mpr ⟨Q k, hQ_orth k, rfl⟩
+  have hA_pd : ∀ k : ℕ, (A k).PosDef := fun k ↦ (hsim k).posDef (hD_pd k)
+  have hθ_tend : Filter.Tendsto θ Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  have hQ_tend : Filter.Tendsto Q Filter.atTop (nhds 1) := by
+    have hcos : Filter.Tendsto (fun k ↦ Real.cos (θ k)) Filter.atTop (nhds 1) := by
+      simpa [Function.comp_def] using (Real.continuous_cos.tendsto 0).comp hθ_tend
+    have hsin : Filter.Tendsto (fun k ↦ Real.sin (θ k)) Filter.atTop (nhds 0) := by
+      simpa [Function.comp_def] using (Real.continuous_sin.tendsto 0).comp hθ_tend
+    refine tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ ?_
+    fin_cases i <;> fin_cases j <;> simp [Q, hcos, hsin]
+    simpa using hsin.neg
+  have hD_tend : Filter.Tendsto D₂ Filter.atTop (nhds D_lim) :=
+    tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ by
+      fin_cases i <;> fin_cases j <;> simp [D₂, D_lim, hl1, hl2]
+  have hA_tend : Filter.Tendsto A Filter.atTop (nhds D_lim) := by
+    have hcont : Continuous
+        (fun x : Matrix (Fin 2) (Fin 2) ℝ × Matrix (Fin 2) (Fin 2) ℝ ↦ x.1ᵀ * x.2 * x.1) :=
+      continuous_pi fun i ↦ continuous_pi fun j ↦ by
+        simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]; fun_prop
+    simpa [A, Function.comp_def] using (hcont.tendsto (1, D_lim)).comp (hQ_tend.prodMk_nhds hD_tend)
+  have h01_ne : ∀ k : ℕ, (A k) 0 1 ≠ 0 := fun k ↦ by
+    have hθ_pos : 0 < θ k := div_pos zero_lt_one (by positivity)
+    have hθ_lt : θ k < Real.pi / 2 := by
+      have h1 : θ k ≤ 1 / 2 := by
+        dsimp only [θ]; rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+        linarith [show (0 : ℝ) ≤ (k : ℝ) from Nat.cast_nonneg k]
+      linarith [Real.pi_gt_three]
+    rw [show (A k) 0 1 = (lam2 k - lam1 k) * Real.cos (θ k) * Real.sin (θ k) by
+      simp only [A, Q, D₂, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
+        Matrix.transpose_apply, Matrix.diagonal_apply, ↓reduceIte, zero_ne_one, one_ne_zero]; ring]
+    exact mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr (hlam k).ne')
+      (Real.cos_pos_of_mem_Ioo ⟨by linarith, hθ_lt⟩).ne')
+      (Real.sin_pos_of_pos_of_lt_pi hθ_pos (by linarith)).ne'
+  have hdiag_eq : ∀ k : ℕ,
+      (Matrix.diagonal fun i : Fin 2 ↦
+        if i = 0 then ((A k).trace + Real.sqrt ((A k).trace ^ 2 - 4 * (A k).det)) / 2
+        else ((A k).trace - Real.sqrt ((A k).trace ^ 2 - 4 * (A k).det)) / 2) =
+      D₂_swap k := fun k ↦ by
+    have htr : (A k).trace = lam1 k + lam2 k := by rw [← (hsim k).trace_eq]; simp [D₂]
+    have hdet : (A k).det = lam1 k * lam2 k := by rw [← (hsim k).det_eq]; simp [D₂]
+    have hsqrt : Real.sqrt ((A k).trace ^ 2 - 4 * (A k).det) = lam2 k - lam1 k := by
+      rw [htr, hdet,
+        show (lam1 k + lam2 k) ^ 2 - 4 * (lam1 k * lam2 k) = (lam2 k - lam1 k) ^ 2 by ring,
+        Real.sqrt_sq (sub_nonneg.mpr (hlam k).le)]
+    ext i j; fin_cases i <;> fin_cases j
+    · suffices ((A k).trace + Real.sqrt ((A k).trace ^ 2 - 4 * (A k).det)) / 2 = lam2 k by
+        simpa [D₂_swap]
+      rw [hsqrt, htr]; ring
+    · simp [D₂_swap]
+    · simp [D₂_swap]
+    · suffices ((A k).trace - Real.sqrt ((A k).trace ^ 2 - 4 * (A k).det)) / 2 = lam1 k by
+        simpa [D₂_swap]
+      rw [hsqrt, htr]; ring
+  refine ⟨A, hsim, hA_pd, hA_tend, fun k ↦ ?_, fun k ↦ ?_⟩
+  · simpa [hdiag_eq k] using tendsto_qrIterStep_fin_two (hA_pd k).posSemidef (fun h ↦ h01_ne k h.1)
+  · simpa [hdiag_eq k] using
+      tendsto_lrCholeskyStep_fin_two (hA_pd k).posSemidef (fun h ↦ h01_ne k h.1)
+
+private lemma embed2_rot_seq {n : ℕ} {d : Fin n → ℝ} (p q : Fin n) (hpq : p < q)
+    {ε : ℕ → ℝ} (hε_tend : Filter.Tendsto ε Filter.atTop (nhds 0))
+    (hd : ∀ k i, 0 < d i + ε k) (hdpq : d p < d q) :
+    let D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal d
+    let D_swap : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (d ∘ Equiv.swap p q)
+    D_swap ≠ D ∧ ∃ M L : ℕ → Matrix (Fin n) (Fin n) ℝ,
+      (∀ k : ℕ, OrthogonallySimilar (Matrix.diagonal fun i ↦ d i + ε k) (M k)) ∧
+      (∀ k : ℕ, (M k).PosDef) ∧
+      Filter.Tendsto M Filter.atTop (nhds D) ∧
+      (∀ k : ℕ, L k = Matrix.diagonal (fun i ↦ d (Equiv.swap p q i) + ε k)) ∧
+      Filter.Tendsto L Filter.atTop (nhds D_swap) ∧
+      (∀ k : ℕ, Filter.Tendsto (fun m ↦ qrIterStep^[m] (M k)) Filter.atTop (nhds (L k))) ∧
+      (∀ k : ℕ, Filter.Tendsto (fun m ↦ lrCholeskyStep^[m] (M k)) Filter.atTop (nhds (L k))) := by
+  have hl_p : Filter.Tendsto (fun k ↦ d p + ε k) Filter.atTop (nhds (d p)) := by
+    simpa using tendsto_const_nhds.add hε_tend
+  have hl_q : Filter.Tendsto (fun k ↦ d q + ε k) Filter.atTop (nhds (d q)) := by
+    simpa using tendsto_const_nhds.add hε_tend
+  obtain ⟨A, hA_sim, hA_pd, hA_tend, hA_qr, hA_lr⟩ := two_by_two_rot_seq
+    (fun k ↦ hd k p) (fun k ↦ by linarith) hl_p hl_q
+  let d_sh : ℕ → Fin n → ℝ := fun k i ↦ d i + ε k
+  let D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal d
+  let D_swap : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (d ∘ Equiv.swap p q)
+  let M : ℕ → Matrix (Fin n) (Fin n) ℝ := fun k ↦ embed2 p q (d_sh k) (A k)
+  let L : ℕ → Matrix (Fin n) (Fin n) ℝ := fun k ↦
+    Matrix.diagonal (fun i ↦ d (Equiv.swap p q i) + ε k)
+  have hD_sh : ∀ k, embed2 p q (d_sh k)
+      (Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then d_sh k p else d_sh k q) =
+      Matrix.diagonal (d_sh k) := fun k ↦
+    embed2_diagonal_eq p q hpq.ne (d_sh k) (d_sh k) (fun _ _ _ ↦ rfl) rfl rfl
+  have hD_lim : embed2 p q d (Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then d p else d q) = D :=
+    embed2_diagonal_eq p q hpq.ne d d (fun _ _ _ ↦ rfl) rfl rfl
+  have hL_eq : ∀ k, embed2 p q (d_sh k)
+      (Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then d_sh k q else d_sh k p) = L k := fun k ↦
+    embed2_diagonal_eq p q hpq.ne (d_sh k) (fun i ↦ d (Equiv.swap p q i) + ε k)
+      (fun i hip hiq ↦ by simp [d_sh, Equiv.swap_apply_of_ne_of_ne hip hiq])
+      (by simp [d_sh]) (by simp [d_sh])
+  have hne : D_swap ≠ D := fun heq ↦ by
+    have hpp := congrFun (congrFun heq p) p
+    simp only [D_swap, D, Matrix.diagonal_apply_eq, Function.comp_apply,
+      Equiv.swap_apply_left] at hpp; linarith
+  have hd_sh_tend : Filter.Tendsto d_sh Filter.atTop (nhds d) :=
+    tendsto_pi_nhds.mpr fun i ↦ by simpa [d_sh] using tendsto_const_nhds.add hε_tend
+  have hL_tend : Filter.Tendsto L Filter.atTop (nhds D_swap) :=
+    tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ by
+      by_cases hij : i = j
+      · subst hij; simpa [L, D_swap] using tendsto_const_nhds.add hε_tend
+      · simp [L, D_swap, Matrix.diagonal_apply_ne _ hij]
+  refine ⟨hne, M, L, fun k ↦ ?_, fun k ↦ ?_, ?_, fun _ ↦ rfl, hL_tend, fun k ↦ ?_, fun k ↦ ?_⟩
+  · obtain ⟨Q₂, hQ₂, hAeq⟩ := orthogonallySimilar_iff.mp (hA_sim k)
+    dsimp only at hAeq
+    refine orthogonallySimilar_iff.mpr
+      ⟨embed2 p q (fun _ ↦ 1) Q₂, embed2_mem_orthogonalGroup p q hpq.ne hQ₂, ?_⟩
+    rw [← hD_sh k, embed2_transpose p q hpq.ne, embed2_mul p q hpq.ne, embed2_mul p q hpq.ne]
+    simp only [one_mul, mul_one]; rw [← hAeq]
+  · exact embed2_posDef p q hpq (d_sh k) (fun i _ _ ↦ hd k i) (hA_pd k)
+  · simpa [M, hD_lim, Function.comp_def] using
+      ((continuous_embed2_uncurry p q).tendsto (d, _)).comp (hd_sh_tend.prodMk_nhds hA_tend)
+  · have hiter : (fun m ↦ qrIterStep^[m] (M k)) =
+        fun m ↦ embed2 p q (d_sh k) (qrIterStep^[m] (A k)) := funext fun m ↦
+      qrIterStep_iterate_embed2_of_posDef p q hpq (d_sh k) (fun i _ _ ↦ hd k i) (hA_pd k) m
+    have hqr_k : Filter.Tendsto (fun m ↦ qrIterStep^[m] (A k)) Filter.atTop
+        (nhds (Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then d_sh k q else d_sh k p)) :=
+      hA_qr k
+    rw [hiter]
+    simpa [hL_eq k, Function.comp_def] using
+      ((continuous_embed2_uncurry p q).tendsto (d_sh k, _)).comp
+        (tendsto_const_nhds.prodMk_nhds hqr_k)
+  · have hiter : (fun m ↦ lrCholeskyStep^[m] (M k)) =
+        fun m ↦ embed2 p q (d_sh k) (lrCholeskyStep^[m] (A k)) := funext fun m ↦
+      lrCholeskyStep_iterate_embed2_of_posDef p q hpq (d_sh k) (fun i _ _ ↦ hd k i) (hA_pd k) m
+    have hlr_k : Filter.Tendsto (fun m ↦ lrCholeskyStep^[m] (A k)) Filter.atTop
+        (nhds (Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then d_sh k q else d_sh k p)) :=
+      hA_lr k
+    rw [hiter]
+    simpa [hL_eq k, Function.comp_def] using
+      ((continuous_embed2_uncurry p q).tendsto (d_sh k, _)).comp
+        (tendsto_const_nhds.prodMk_nhds hlr_k)
+
+private lemma exists_lt_of_not_antitone {n : ℕ} {d : Fin n → ℝ} (hnot : ¬ Antitone d) :
+    ∃ p q : Fin n, p < q ∧ d p < d q := by
+  by_contra h; push Not at h
+  exact hnot fun i j hij ↦ (eq_or_lt_of_le hij).elim (fun e ↦ e ▸ le_rfl) (h i j)
+
+/-- **Dynamical instability of every non-antitone positive-definite diagonal fixed point**
+(Section 3, lines 305–310): in any dimension `n`, if `d : Fin n → ℝ` has strictly positive
+entries and is not antitone (`¬ Antitone d`), then there exist indices `p < q` with `d p < d q` and
+a sequence `M : ℕ → Matrix (Fin n) (Fin n) ℝ` on `orthogonalOrbit (Matrix.diagonal d)` converging
+to `Matrix.diagonal d` such that both `qrIterStep^[m] (M k)` and `lrCholeskyStep^[m] (M k)`
+converge as `m → ∞` to the distinct swapped diagonal matrix `Matrix.diagonal (d ∘ Equiv.swap p q)`.
+-/
+theorem exists_orbit_tendsto_swapped_diag_of_pos_not_antitone {n : ℕ} {d : Fin n → ℝ}
+    (hd : ∀ i, 0 < d i) (hnot : ¬ Antitone d) :
+    ∃ p q : Fin n, p < q ∧ d p < d q ∧
+      let D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal d
+      let D_swap : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (d ∘ Equiv.swap p q)
+      D_swap ≠ D ∧
+      ∃ M : ℕ → Matrix (Fin n) (Fin n) ℝ,
+        (∀ k : ℕ, OrthogonallySimilar D (M k)) ∧
+        (∀ k : ℕ, (M k).PosDef) ∧
+        Filter.Tendsto M Filter.atTop (nhds D) ∧
+        (∀ k : ℕ, Filter.Tendsto (fun m ↦ qrIterStep^[m] (M k)) Filter.atTop (nhds D_swap)) ∧
+        (∀ k : ℕ, Filter.Tendsto (fun m ↦ lrCholeskyStep^[m] (M k))
+          Filter.atTop (nhds D_swap)) := by
+  obtain ⟨p, q, hpq, hdpq⟩ := exists_lt_of_not_antitone hnot
+  obtain ⟨hne, M, L, hsim, hpd, hM, hLeq, _, hqr, hlr⟩ :=
+    embed2_rot_seq p q hpq (ε := fun _ ↦ 0) tendsto_const_nhds (fun _ i ↦ by simpa using hd i) hdpq
+  have hLD : ∀ k, L k = Matrix.diagonal (d ∘ Equiv.swap p q) := fun k ↦ by
+    simp [hLeq k]
+  refine ⟨p, q, hpq, hdpq, hne, M, ?_, hpd, hM, ?_, ?_⟩
+  · intro k; simpa using hsim k
+  · intro k; simpa [hLD k] using hqr k
+  · intro k; simpa [hLD k] using hlr k
+
+/-- **Dynamical instability of every non-antitone PSD diagonal fixed point**
+(Section 3, lines 305–310): in any dimension `n`, if `d : Fin n → ℝ` is nonnegative (`∀ i, 0 ≤ d i`)
+and not antitone (`¬ Antitone d`), then there exist indices `p < q` with `d p < d q`, a sequence of
+positive-definite matrices `M k → Matrix.diagonal d`, and diagonal limits
+`L k → Matrix.diagonal (d ∘ Equiv.swap p q)` such that every `L k` stays uniformly bounded away from
+`Matrix.diagonal d` by `d q - d p ≤ |L k p p - d p|` and both `qrIterStep^[m] (M k)` and
+`lrCholeskyStep^[m] (M k)` converge to `L k` as `m → ∞`. -/
+theorem exists_pd_tendsto_away_of_nonneg_not_antitone {n : ℕ} {d : Fin n → ℝ}
+    (hd : ∀ i, 0 ≤ d i) (hnot : ¬ Antitone d) :
+    ∃ p q : Fin n, p < q ∧ d p < d q ∧
+      let D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal d
+      let D_swap : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (d ∘ Equiv.swap p q)
+      D_swap ≠ D ∧
+      ∃ M L : ℕ → Matrix (Fin n) (Fin n) ℝ,
+        (∀ k : ℕ, (M k).PosDef) ∧
+        Filter.Tendsto M Filter.atTop (nhds D) ∧
+        Filter.Tendsto L Filter.atTop (nhds D_swap) ∧
+        (∀ k : ℕ, d q - d p ≤ |L k p p - D p p|) ∧
+        (∀ k : ℕ, Filter.Tendsto (fun m ↦ qrIterStep^[m] (M k)) Filter.atTop (nhds (L k))) ∧
+        (∀ k : ℕ, Filter.Tendsto (fun m ↦ lrCholeskyStep^[m] (M k))
+          Filter.atTop (nhds (L k))) := by
+  obtain ⟨p, q, hpq, hdpq⟩ := exists_lt_of_not_antitone hnot
+  let ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1)
+  have hε_pos : ∀ k : ℕ, 0 < ε k := fun k ↦ div_pos zero_lt_one (by positivity)
+  have hε_tend : Filter.Tendsto ε Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  obtain ⟨hne, M, L, _, hpd, hM, hLeq, hL, hqr, hlr⟩ :=
+    embed2_rot_seq p q hpq hε_tend (fun k i ↦ add_pos_of_nonneg_of_pos (hd i) (hε_pos k)) hdpq
+  refine ⟨p, q, hpq, hdpq, hne, M, L, hpd, hM, hL, fun k ↦ ?_, hqr, hlr⟩
+  have hdiff : L k p p - Matrix.diagonal d p p = (d q - d p) + ε k := by
+    rw [hLeq k]; simp [Equiv.swap_apply_left]; ring
+  rw [hdiff, abs_of_pos (by linarith [hε_pos k])]; linarith [hε_pos k]
+
 end HigherDimFixedPoints
 
 /-! ### 3. Eigenvector instability at repeated eigenvalues (Section 2 & Section 3) -/
@@ -873,45 +1331,32 @@ private lemma perturbed_scalar_posSemidef {n : ℕ} {c ε : ℝ} (hc : 0 ≤ c) 
 private lemma perturbed_scalar_posDef {n : ℕ} {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε)
     (u : EuclideanSpace ℝ (Fin n)) :
     (c • (1 : Matrix (Fin n) (Fin n) ℝ) + ε • Matrix.vecMulVec u.ofLp u.ofLp).PosDef := by
-  have hM_psd := perturbed_scalar_posSemidef hc.le hε u
-  refine ⟨hM_psd.isHermitian, fun x hx ↦ ?_⟩
+  refine ⟨(perturbed_scalar_posSemidef hc.le hε u).isHermitian, fun x hx ↦ ?_⟩
   have hquad :
       (x.sum fun i xi ↦ x.sum fun j xj ↦
         star xi * (c • (1 : Matrix (Fin n) (Fin n) ℝ) +
           ε • Matrix.vecMulVec u.ofLp u.ofLp) i j * xj) =
       c * (∑ i : Fin n, x i ^ 2) + ε * (∑ i : Fin n, u.ofLp i * x i) ^ 2 := by
     rw [Finsupp.sum_fintype _ _ (fun _ ↦ by simp)]
-    refine Eq.trans (Finset.sum_congr rfl fun i _ ↦
-      Finsupp.sum_fintype _ _ (fun _ ↦ by simp)) ?_
+    refine Eq.trans (Finset.sum_congr rfl fun i _ ↦ Finsupp.sum_fintype _ _ (fun _ ↦ by simp)) ?_
     simp only [star_trivial, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
       Matrix.vecMulVec_apply, smul_eq_mul]
-    calc
-      (∑ i : Fin n, ∑ j : Fin n,
-          x i * (c * (if i = j then 1 else 0) + ε * (u.ofLp i * u.ofLp j)) * x j)
-          = ∑ i : Fin n, (c * x i ^ 2 +
-            ε * (u.ofLp i * x i) * ∑ j : Fin n, u.ofLp j * x j) := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        calc
-          ∑ j : Fin n, x i * (c * (if i = j then 1 else 0) + ε * (u.ofLp i * u.ofLp j)) * x j
-              = (∑ j : Fin n, (if i = j then c * (x i * x j) else 0)) +
-                ∑ j : Fin n, ε * (u.ofLp i * x i) * (u.ofLp j * x j) := by
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun j _ ↦ ?_
-            split_ifs <;> ring
-          _ = c * x i ^ 2 + ε * (u.ofLp i * x i) * ∑ j : Fin n, u.ofLp j * x j := by
-            rw [Finset.sum_ite_eq,
-              ite_eq_left_iff.mpr (fun h ↦ absurd (Finset.mem_univ i) h), ← Finset.mul_sum]
-            ring
-      _ = c * (∑ i : Fin n, x i ^ 2) + ε * (∑ i : Fin n, u.ofLp i * x i) ^ 2 := by
-        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul]
-        have hpull : (∑ i : Fin n, ε * (u.ofLp i * x i)) = ε * ∑ i : Fin n, u.ofLp i * x i :=
-          (Finset.mul_sum Finset.univ (fun i ↦ u.ofLp i * x i) ε).symm
-        rw [hpull, mul_assoc, sq]
+    have hrow : ∀ i, (∑ j : Fin n,
+        x i * (c * (if i = j then 1 else 0) + ε * (u.ofLp i * u.ofLp j)) * x j) =
+        c * x i ^ 2 + ε * (u.ofLp i * x i) * ∑ j : Fin n, u.ofLp j * x j := fun i ↦ by
+      rw [show (∑ j : Fin n,
+            x i * (c * (if i = j then 1 else 0) + ε * (u.ofLp i * u.ofLp j)) * x j) =
+          (∑ j : Fin n, (if i = j then c * (x i * x j) else 0)) +
+            ∑ j : Fin n, ε * (u.ofLp i * x i) * (u.ofLp j * x j) from by
+          rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun j _ ↦ by split_ifs <;> ring]
+      rw [Finset.sum_ite_eq, ite_eq_left_iff.mpr (fun h ↦ absurd (Finset.mem_univ i) h),
+        ← Finset.mul_sum]; ring
+    simp_rw [hrow, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul]
+    rw [← Finset.mul_sum Finset.univ (fun i ↦ u.ofLp i * x i) ε, mul_assoc, sq]
   rw [hquad]
-  have hsum_pos : 0 < ∑ i : Fin n, x i ^ 2 := by
-    refine Finset.sum_pos' (fun i _ ↦ sq_nonneg (x i)) ?_
-    obtain ⟨i, hi⟩ := Finsupp.ne_iff.mp hx
-    exact ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero hi⟩
+  obtain ⟨i, hi⟩ := Finsupp.ne_iff.mp hx
+  have hsum_pos : 0 < ∑ i : Fin n, x i ^ 2 :=
+    Finset.sum_pos' (fun j _ ↦ sq_nonneg (x j)) ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero hi⟩
   have h1 : 0 < c * ∑ i : Fin n, x i ^ 2 := mul_pos hc hsum_pos
   have h2 : 0 ≤ ε * (∑ i : Fin n, u.ofLp i * x i) ^ 2 := mul_nonneg hε.le (sq_nonneg _)
   linarith
@@ -943,88 +1388,59 @@ theorem eigenvector_instability_at_scalar_matrix {n : ℕ} (c : ℝ)
       Matrix.toEuclideanLin M_v v = (c + ε) • v ∧
       ‖u - v‖ = Real.sqrt 2 := by
   intro M_u M_v
-  have hMu_psd : ∀ hc : 0 ≤ c, M_u.PosSemidef := fun hc ↦ perturbed_scalar_posSemidef hc hε u
-  have hMv_psd : ∀ hc : 0 ≤ c, M_v.PosSemidef := fun hc ↦ perturbed_scalar_posSemidef hc hε v
-  have hMu_herm : M_u.IsHermitian := by
-    rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm]
-    ext i j
-    simp [M_u, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.vecMulVec_apply,
-      eq_comm, mul_comm]
-  have hMv_herm : M_v.IsHermitian := by
-    rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm]
-    ext i j
-    simp [M_v, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.vecMulVec_apply,
-      eq_comm, mul_comm]
+  have hherm : ∀ w : EuclideanSpace ℝ (Fin n),
+      (c • (1 : Matrix (Fin n) (Fin n) ℝ) + ε • Matrix.vecMulVec w.ofLp w.ofLp).IsHermitian :=
+    fun w ↦ by
+      rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm]; ext i j
+      simp [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.vecMulVec_apply,
+        eq_comm, mul_comm]
   have hentry_bound : ∀ w : EuclideanSpace ℝ (Fin n), ‖w‖ = 1 →
       ∀ i j, |(c • (1 : Matrix (Fin n) (Fin n) ℝ) + ε • Matrix.vecMulVec w.ofLp w.ofLp) i j -
-        (c • (1 : Matrix (Fin n) (Fin n) ℝ)) i j| ≤ ε := by
-    intro w hw i j
+        (c • (1 : Matrix (Fin n) (Fin n) ℝ)) i j| ≤ ε := fun w hw i j ↦ by
     have hsub : (c • (1 : Matrix (Fin n) (Fin n) ℝ) + ε • Matrix.vecMulVec w.ofLp w.ofLp) i j -
-        (c • (1 : Matrix (Fin n) (Fin n) ℝ)) i j =
-        ε * (w.ofLp i * w.ofLp j) := by
+        (c • (1 : Matrix (Fin n) (Fin n) ℝ)) i j = ε * (w.ofLp i * w.ofLp j) := by
       simp [Matrix.add_apply, Matrix.smul_apply, Matrix.vecMulVec_apply]
+    have hc : ∀ k, |w.ofLp k| ≤ 1 := fun k ↦
+      (Real.norm_eq_abs _).symm ▸ (PiLp.norm_apply_le w k).trans_eq hw
     rw [hsub, abs_mul, abs_mul, abs_of_pos hε]
-    have hi : |w.ofLp i| ≤ 1 := by
-      calc
-        |w.ofLp i| = ‖w i‖ := (Real.norm_eq_abs _).symm
-        _ ≤ ‖w‖ := PiLp.norm_apply_le w i
-        _ = 1 := hw
-    have hj : |w.ofLp j| ≤ 1 := by
-      calc
-        |w.ofLp j| = ‖w j‖ := (Real.norm_eq_abs _).symm
-        _ ≤ ‖w‖ := PiLp.norm_apply_le w j
-        _ = 1 := hw
     have hij : |w.ofLp i| * |w.ofLp j| ≤ 1 := by
-      nlinarith [abs_nonneg (w.ofLp i), abs_nonneg (w.ofLp j)]
+      nlinarith [hc i, hc j, abs_nonneg (w.ofLp i), abs_nonneg (w.ofLp j)]
     simpa only [mul_one] using mul_le_mul_of_nonneg_left hij hε.le
   have hop_bound : ∀ w : EuclideanSpace ℝ (Fin n), ‖w‖ = 1 →
       ∀ x : EuclideanSpace ℝ (Fin n),
         ‖Matrix.toEuclideanLin
           ((c • (1 : Matrix (Fin n) (Fin n) ℝ) + ε • Matrix.vecMulVec w.ofLp w.ofLp) -
-            c • (1 : Matrix (Fin n) (Fin n) ℝ)) x‖ ≤ ε * ‖x‖ := by
-    intro w hw x
+            c • (1 : Matrix (Fin n) (Fin n) ℝ)) x‖ ≤ ε * ‖x‖ := fun w hw x ↦ by
     have happly :
         Matrix.toEuclideanLin
           ((c • (1 : Matrix (Fin n) (Fin n) ℝ) + ε • Matrix.vecMulVec w.ofLp w.ofLp) -
-            c • (1 : Matrix (Fin n) (Fin n) ℝ)) x =
-        (ε * ⟪w, x⟫_ℝ) • w := by
+            c • (1 : Matrix (Fin n) (Fin n) ℝ)) x = (ε * ⟪w, x⟫_ℝ) • w := by
       ext i
       simp only [add_sub_cancel_left, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
         Matrix.mulVec, Matrix.smul_apply, Matrix.vecMulVec_apply, dotProduct, smul_eq_mul,
         PiLp.smul_apply, EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
-      rw [Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun j _ ↦ by ring
+      rw [Finset.mul_sum, Finset.sum_mul]; exact Finset.sum_congr rfl fun j _ ↦ by ring
     rw [happly, norm_smul, Real.norm_eq_abs, abs_mul, abs_of_pos hε, hw, mul_one]
     have hcs : |⟪w, x⟫_ℝ| ≤ ‖w‖ * ‖x‖ := abs_real_inner_le_norm w x
-    rw [hw, one_mul] at hcs
-    exact mul_le_mul_of_nonneg_left hcs hε.le
+    rw [hw, one_mul] at hcs; exact mul_le_mul_of_nonneg_left hcs hε.le
   have heig : ∀ w : EuclideanSpace ℝ (Fin n), ‖w‖ = 1 →
       Matrix.toEuclideanLin
         (c • (1 : Matrix (Fin n) (Fin n) ℝ) + ε • Matrix.vecMulVec w.ofLp w.ofLp) w =
-      (c + ε) • w := by
-    intro w hw
-    ext i
-    have hmul :
-        ((c • (1 : Matrix (Fin n) (Fin n) ℝ) + ε • Matrix.vecMulVec w.ofLp w.ofLp) *ᵥ w.ofLp) i =
-        ((c + ε) • w.ofLp) i := by
-      rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
-        vecMulVec_mulVec_self_of_norm_one hw, add_smul]
-    simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, WithLp.ofLp_smul]
-    exact hmul
+      (c + ε) • w := fun w hw ↦ by
+    ext i; simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, WithLp.ofLp_smul]
+    rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
+      vecMulVec_mulVec_self_of_norm_one hw, add_smul]
   have hdist : ‖u - v‖ = Real.sqrt 2 := by
     have hsq : ‖u - v‖ ^ 2 = Real.sqrt 2 ^ 2 := by
       rw [real_inner_comm v u] at huv
       rw [Real.sq_sqrt (by norm_num), ← real_inner_self_eq_norm_sq, inner_sub_left,
         inner_sub_right, inner_sub_right, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
-        real_inner_comm v u]
-      rw [hu, hv, huv]
-      norm_num
+        real_inner_comm v u, hu, hv, huv]; norm_num
     exact (sq_eq_sq₀ (norm_nonneg _) (Real.sqrt_nonneg 2)).mp hsq
-  refine ⟨hMu_herm, hMv_herm,
+  refine ⟨hherm u, hherm v,
     fun hc ↦ ⟨perturbed_scalar_posDef hc hε u, perturbed_scalar_posDef hc hε v⟩,
-    fun hc ↦ ⟨hMu_psd hc, hMv_psd hc⟩,
-    hop_bound u hu, hop_bound v hv,
-    hentry_bound u hu, hentry_bound v hv,
+    fun hc ↦ ⟨perturbed_scalar_posSemidef hc hε u, perturbed_scalar_posSemidef hc hε v⟩,
+    hop_bound u hu, hop_bound v hv, hentry_bound u hu, hentry_bound v hv,
     heig u hu, heig v hv, hdist⟩
 
 /-- Orthogonal unit vectors in `EuclideanSpace ℝ (Fin n)` exist only when `2 ≤ n`. -/
@@ -1034,8 +1450,7 @@ theorem two_le_of_orthogonal_unit_vectors {n : ℕ}
   by_contra hlt
   have hle : n ≤ 1 := Nat.lt_succ_iff.mp (not_le.mp hlt)
   interval_cases n
-  · have hu0 : u = 0 := Subsingleton.elim u 0
-    simp [hu0] at hu
+  · simp [Subsingleton.elim u 0] at hu
   · have hu0 : u.ofLp 0 ^ 2 = 1 := by
       have hsq : ‖u‖ ^ 2 = 1 := by rw [hu, one_pow]
       simpa [EuclideanSpace.norm_sq_eq, Fin.sum_univ_one] using hsq
@@ -1044,9 +1459,7 @@ theorem two_le_of_orthogonal_unit_vectors {n : ℕ}
       simpa [EuclideanSpace.norm_sq_eq, Fin.sum_univ_one] using hsq
     have huv0 : v.ofLp 0 * u.ofLp 0 = 0 := by
       simpa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_one] using huv
-    rcases mul_eq_zero.mp huv0 with h | h
-    · rw [h] at hv0; norm_num at hv0
-    · rw [h] at hu0; norm_num at hu0
+    rcases mul_eq_zero.mp huv0 with h | h <;> [rw [h] at hv0; rw [h] at hu0] <;> norm_num at *
 
 /-- Concrete intended-domain witness of eigenvector instability at `c • 1` in every dimension
 `2 ≤ n`, using the first two standard basis vectors `e₀, e₁ : EuclideanSpace ℝ (Fin n)`. -/
@@ -1067,18 +1480,11 @@ theorem exists_eigenvector_instability_witness {n : ℕ} (hn : 2 ≤ n) (c : ℝ
       ‖u - v‖ = Real.sqrt 2 := by
   let i₀ : Fin n := ⟨0, by omega⟩
   let i₁ : Fin n := ⟨1, by omega⟩
-  have hi01 : i₀ ≠ i₁ := by
-    intro h
-    have := congrArg Fin.val h
-    simp [i₀, i₁] at this
+  have hi01 : i₀ ≠ i₁ := Fin.ne_of_val_ne (by simp [i₀, i₁])
   let u : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single i₀ 1)
   let v : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single i₁ 1)
-  have hu : ‖u‖ = 1 := by
-    have hsq : ‖u‖ ^ 2 = 1 := by simp [u]
-    nlinarith [norm_nonneg u]
-  have hv : ‖v‖ = 1 := by
-    have hsq : ‖v‖ ^ 2 = 1 := by simp [v]
-    nlinarith [norm_nonneg v]
+  have hu : ‖u‖ = 1 := by have hsq : ‖u‖ ^ 2 = 1 := (by simp [u]); nlinarith [norm_nonneg u]
+  have hv : ‖v‖ = 1 := by have hsq : ‖v‖ ^ 2 = 1 := (by simp [v]); nlinarith [norm_nonneg v]
   have huv : ⟪u, v⟫_ℝ = 0 := by
     simp [u, v, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.single_apply, hi01]
   obtain ⟨_, _, _, _, hb1, hb2, _, _, he1, he2, hd⟩ :=

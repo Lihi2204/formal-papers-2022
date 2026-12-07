@@ -15,30 +15,30 @@ public import Papers.arxiv_2206_09788.FourHodgeFormulae
 /-!
 # Explicit Formulae for Rank-`1` Galilean and Carrollian Hodge Star Operators
 
-This module formalizes Section 3.1 (Equations `\eqref{*Galkabp<n}`–`\eqref{*Cartildekabp=1}`,
-`\eqref{*Galkabp=n+1_2}`, `\eqref{*Cartildekabp=0_2}`) and Appendix A.2 of Fecko (2024) for the
+This module formalizes Section 3.1 (Equations `Eq. (106)`–`Eq. (117)`,
+`Eq. (21)`, `Eq. (22)`) and Appendix A.2 of Fecko (2024) for the
 rank-`1` operators `*_G` built from `k = ξ ⊗ ξ` and `*_C` built from `k̃ = ξ̃ ⊗ ξ̃`:
 
 1. **Galilean rank-`1` Hodge star (`k = ξ ⊗ ξ`)**:
    - `GalileanManifold.hodgeStarKParam_lt_n`, `GalileanManifold.hodgeStarK_lt_n`
-     (`\eqref{*Galkabp<n}`): vanish identically for `p < n`.
+     (`Eq. (106)`): vanish identically for `p < n`.
    - `GalileanManifold.hodgeStarKParam_eq_n`, `GalileanManifold.hodgeStarK_eq_n`
-     (`\eqref{*e^1e^n1}`, `\eqref{*e^1e^n3}`, `\eqref{*Galkabp=n}`): for `p = n`, annihilates
+     (`Eq. (100)`, `Eq. (103)`, `Eq. (107)`): for `p = n`, annihilates
      `e⁰ ∧ ŝ` and maps `e⁰ ∧ ŝ + c • ω̂` to `c • e⁰`, coinciding with `G.hodgeStarH`.
    - `GalileanManifold.hodgeStarKParam_top`, `GalileanManifold.hodgeStar_volumeForm`,
-     `GalileanManifold.hodgeStar_volumeForm_ne_zero` (`\eqref{*e^0e^1e^nGal}`,
-     `\eqref{*Galkabp=n+1}`, `\eqref{*Galkabp=n+1_2}`): for `p = n + 1`, sends `α` to
+     `GalileanManifold.hodgeStar_volumeForm_ne_zero` (`Eq. (99)`,
+     `Eq. (108)`, `Eq. (21)`): for `p = n + 1`, sends `α` to
      `α(e₀, …, eₙ)` (`*(e⁰ ∧ ω̂) = 1 ≠ 0`).
 2. **Carrollian rank-`1` Hodge star (`k̃ = ξ̃ ⊗ ξ̃`)**:
    - `CarrollianManifold.hodgeStarKParam_gt_one`, `CarrollianManifold.hodgeStarK_gt_one`
-     (`\eqref{*Cartildekabp=2dots}`): vanish identically for `p > 1`.
+     (`Eq. (118)`): vanish identically for `p > 1`.
    - `CarrollianManifold.hodgeStarKParam_zero`, `CarrollianManifold.hodgeStarK_zero`,
      `CarrollianManifold.hodgeStar_zero`, `CarrollianManifold.hodgeStar_one`,
      `CarrollianManifold.hodgeStar_one_of_adapted`, `CarrollianManifold.hodgeStar_zero_ne_zero`
-     (`\eqref{*e^0e^1e^nCar}`, `\eqref{*Cartildekabp=0}`, `\eqref{*Cartildekabp=0_2}`): for
+     (`Eq. (112)`, `Eq. (116)`, `Eq. (22)`): for
      `p = 0`, sends `f` to `f • ω` (`*(1) = e⁰ ∧ ω̂ = ω ≠ 0`).
    - `CarrollianManifold.hodgeStarKParam_one`, `CarrollianManifold.hodgeStarK_one`
-     (`\eqref{*e^01}`, `\eqref{*e^02}`, `\eqref{*Cartildekabp=1}`): for `p = 1`, annihilates
+     (`Eq. (113)`, `Eq. (114)`, `Eq. (117)`): for `p = 1`, annihilates
      spatial `1`-forms `e^i` and maps `f e⁰ + r̂` to `f • ω̂`, coinciding with `C.hodgeStarH`.
 -/
 
@@ -124,7 +124,7 @@ private lemma sharpCovector_kTildeField {n : ℕ}
     sharpCovector (C.kTildeField lam x) θ = (lam * θ (C.xiTilde x)) • e 0 := by
   rw [sharpCovector_kTildeField_eq C lam x e, he.2.1]
 
-/-- `\eqref{*Galkabp<n}`: for `p < n`, the `k`-based Galilean Hodge star `G.hodgeStarKParam lam`
+/-- `Eq. (106)`: for `p < n`, the `k`-based Galilean Hodge star `G.hodgeStarKParam lam`
 vanishes identically. -/
 theorem GalileanManifold.hodgeStarKParam_lt_n {n p q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
@@ -153,7 +153,7 @@ theorem GalileanManifold.hodgeStarKParam_lt_n {n p q : ℕ}
     ext w; simp [mul_assoc]
   exact mul_eq_zero_of_right _ (alternating_eq_zero_of_two_smul (G.dualTopFormAt x) hne hf0 hf1)
 
-/-- `\eqref{*Galkabp<n}`: for `p < n`, the canonical `k`-based Galilean Hodge star `G.hodgeStarK`
+/-- `Eq. (106)`: for `p < n`, the canonical `k`-based Galilean Hodge star `G.hodgeStarK`
 vanishes identically. -/
 theorem GalileanManifold.hodgeStarK_lt_n {n p q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
@@ -162,7 +162,7 @@ theorem GalileanManifold.hodgeStarK_lt_n {n p q : ℕ}
   ext x v
   rw [G.hodgeStarK_apply_at, G.hodgeStarKParam_lt_n ((-1 : ℝ) ^ n) hpq hp α]
 
-/-- `\eqref{*e^1e^n1}`, `\eqref{*e^1e^n3}`, `\eqref{*Galkabp=n}`: for `p = n` (`q = 1`),
+/-- `Eq. (100)`, `Eq. (103)`, `Eq. (107)`: for `p = n` (`q = 1`),
 `G.hodgeStarKParam lam` annihilates `e⁰ ∧ ŝ` and maps `e⁰ ∧ ŝ + c • ω̂` to
 `((-1)^n * lam * c) • e⁰` (so `G.hodgeStarK` maps it to `c • e⁰`). -/
 theorem GalileanManifold.hodgeStarKParam_eq_n {n : ℕ}
@@ -302,7 +302,7 @@ theorem GalileanManifold.hodgeStarKParam_eq_n {n : ℕ}
       inv_mul_cancel₀ (by positivity : (Nat.factorial n : ℝ) ≠ 0), one_mul]
   · intro σ₁ _ σ₂ _ h; exact Equiv.ext fun r ↦ Fin.succ_injective n (congrFun h r)
 
-/-- `\eqref{*e^1e^n3}`, `\eqref{*Galkabp=n}`: for `p = n`, `G.hodgeStarK` maps `α` to
+/-- `Eq. (103)`, `Eq. (107)`: for `p = n`, `G.hodgeStarK` maps `α` to
 `(α.1 x (e ∘ Fin.succ)) • e⁰`, coinciding with `G.hodgeStarH` at `p = n`. -/
 theorem GalileanManifold.hodgeStarK_eq_n {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
@@ -317,7 +317,7 @@ theorem GalileanManifold.hodgeStarK_eq_n {n : ℕ}
     rw [← pow_add, ← two_mul, pow_mul]; norm_num
   rw [hsq, one_mul]
 
-/-- `\eqref{*e^0e^1e^nGal}`, `\eqref{*Galkabp=n+1}`, `\eqref{*Galkabp=n+1_2}`: for `p = n + 1`
+/-- `Eq. (99)`, `Eq. (108)`, `Eq. (21)`: for `p = n + 1`
 (`q = 0`), `G.hodgeStarKParam lam` sends `α` to `α.1 x e` (independent of `lam`), so
 `*(e⁰ ∧ ω̂) = 1`. -/
 theorem GalileanManifold.hodgeStarKParam_top {n : ℕ}
@@ -376,7 +376,7 @@ theorem GalileanManifold.hodgeStarKParam_top {n : ℕ}
       inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (n + 1)))]
   · intro σ₁ _ σ₂ _ h; exact Equiv.coe_inj.mp h
 
-/-- `\eqref{*Galkabp=n+1_2}`: canonical Galilean Hodge star at `p = n + 1` maps `e⁰ ∧ ω̂ = ω` to
+/-- `Eq. (21)`: canonical Galilean Hodge star at `p = n + 1` maps `e⁰ ∧ ω̂ = ω` to
 `1`. -/
 theorem GalileanManifold.hodgeStar_volumeForm {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
@@ -388,7 +388,7 @@ theorem GalileanManifold.hodgeStar_volumeForm {n : ℕ}
     G.hodgeStarKParam_top ((-1 : ℝ) ^ n) hpq G.volumeForm x he,
     G.coe_volumeForm, G.volumeFormAt_eq_of_adapted he, frameVolumeForm_apply_self]
 
-/-- Pointwise non-vanishing of `*_G(ω) = 1` at `p = n + 1` (`\eqref{*Galkabp=n+1_2}`). -/
+/-- Pointwise non-vanishing of `*_G(ω) = 1` at `p = n + 1` (`Eq. (21)`). -/
 theorem GalileanManifold.hodgeStar_volumeForm_apply_ne_zero {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
     (hpq : (n + 1) + 0 = n + 1 := add_zero (n + 1)) (x : M) :
@@ -399,7 +399,7 @@ theorem GalileanManifold.hodgeStar_volumeForm_apply_ne_zero {n : ℕ}
   exact one_ne_zero h1
 
 /-- Non-vanishing of the canonical Galilean Hodge star on `ω` at `p = n + 1`
-(`\eqref{*Galkabp=n+1_2}`). -/
+(`Eq. (21)`). -/
 theorem GalileanManifold.hodgeStar_volumeForm_ne_zero [Nonempty M] {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
     (hpq : (n + 1) + 0 = n + 1 := add_zero (n + 1)) :
@@ -409,7 +409,7 @@ theorem GalileanManifold.hodgeStar_volumeForm_ne_zero [Nonempty M] {n : ℕ}
   exact G.hodgeStar_volumeForm_apply_ne_zero hpq x
     (congrArg (fun β : SmoothForm I M ℝ 0 ↦ β.1 x) h)
 
-/-- `\eqref{*Cartildekabp=2dots}`: for `p > 1`, the `k̃`-based Carrollian Hodge star
+/-- `Eq. (118)`: for `p > 1`, the `k̃`-based Carrollian Hodge star
 `C.hodgeStarKParam lam` vanishes identically. -/
 theorem CarrollianManifold.hodgeStarKParam_gt_one {n p q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -440,7 +440,7 @@ theorem CarrollianManifold.hodgeStarKParam_gt_one {n p q : ℕ}
       sharpCovector_kTildeField_eq C lam x e]
   exact mul_eq_zero_of_right _ (alternating_eq_zero_of_two_smul (C.volumeFormAt x) hne hf0 hf1)
 
-/-- `\eqref{*Cartildekabp=2dots}`: for `p > 1`, the canonical `k̃`-based Carrollian Hodge star
+/-- `Eq. (118)`: for `p > 1`, the canonical `k̃`-based Carrollian Hodge star
 `C.hodgeStarK` vanishes identically. -/
 theorem CarrollianManifold.hodgeStarK_gt_one {n p q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -449,7 +449,7 @@ theorem CarrollianManifold.hodgeStarK_gt_one {n p q : ℕ}
   ext x v
   rw [C.hodgeStarK_apply_at, C.hodgeStarKParam_gt_one 1 hpq hp α]
 
-/-- `\eqref{*e^0e^1e^nCar}`, `\eqref{*Cartildekabp=0}`, `\eqref{*Cartildekabp=0_2}`: for `p = 0`
+/-- `Eq. (112)`, `Eq. (116)`, `Eq. (22)`: for `p = 0`
 (`q = n + 1`), `C.hodgeStarKParam lam` sends `α` to `(α.1 x Fin.elim0) • ω` (independent of `lam`),
 so `*(1) = e⁰ ∧ ω̂ = ω`. -/
 theorem CarrollianManifold.hodgeStarKParam_zero {n : ℕ}
@@ -471,7 +471,7 @@ theorem CarrollianManifold.hodgeStarKParam_zero {n : ℕ}
   · intro a _ ha; exact absurd (Subsingleton.elim a Fin.elim0) ha
   · intro ha; exact absurd (Finset.mem_univ Fin.elim0) ha
 
-/-- `\eqref{*e^0e^1e^nCar}`, `\eqref{*Cartildekabp=0}`, `\eqref{*Cartildekabp=0_2}`: for `p = 0`,
+/-- `Eq. (112)`, `Eq. (116)`, `Eq. (22)`: for `p = 0`,
 `C.hodgeStarK` sends `α` to `(α.1 x Fin.elim0) • C.volumeFormAt x`. -/
 theorem CarrollianManifold.hodgeStarK_zero {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -480,7 +480,7 @@ theorem CarrollianManifold.hodgeStarK_zero {n : ℕ}
     (C.hodgeStarK hpq α).1 x = (α.1 x Fin.elim0) • C.volumeFormAt x := by
   rw [C.hodgeStarK_apply_at, C.hodgeStarKParam_zero 1 hpq α x]
 
-/-- `\eqref{*Cartildekabp=0}`, `\eqref{*Cartildekabp=0_2}`: the canonical composite Carrollian
+/-- `Eq. (116)`, `Eq. (22)`: the canonical composite Carrollian
 Hodge star at `p = 0` sends `α` to `(α.1 x Fin.elim0) • C.volumeFormAt x`. -/
 theorem CarrollianManifold.hodgeStar_zero {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -499,7 +499,7 @@ private lemma frameVolumeForm_eq_wedge_spatialVolumeForm {V : Type*} [NormedAddC
   rw [hcons]; ext v; rw [frameVolumeForm_apply, basisCovectorWedge_apply]
   congr 1; ext r s; simp [Basis.toMatrix_apply]
 
-/-- `\eqref{*e^0e^1e^nCar}`, `\eqref{*Cartildekabp=0}`, `\eqref{*Cartildekabp=0_2}`: the canonical
+/-- `Eq. (112)`, `Eq. (116)`, `Eq. (22)`: the canonical
 Carrollian Hodge star sends the unit `0`-form (`α_x() = 1`) to `C.volumeForm` (`* 1 = ω`). -/
 theorem CarrollianManifold.hodgeStar_one {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -509,7 +509,7 @@ theorem CarrollianManifold.hodgeStar_one {n : ℕ}
   ext x v
   rw [C.hodgeStar_zero hpq α x, hα x, one_smul, C.coe_volumeForm]
 
-/-- `\eqref{*e^0e^1e^nCar}`, `\eqref{*Cartildekabp=0}`, `\eqref{*Cartildekabp=0_2}`: at `x` with
+/-- `Eq. (112)`, `Eq. (116)`, `Eq. (22)`: at `x` with
 adapted basis `e`, if `α_x() = 1`, then `(*_C α)_x = e⁰ ∧ ω̂`. -/
 theorem CarrollianManifold.hodgeStar_one_of_adapted {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -524,7 +524,7 @@ theorem CarrollianManifold.hodgeStar_one_of_adapted {n : ℕ}
     frameVolumeForm_eq_wedge_spatialVolumeForm e]
 
 /-- Pointwise non-vanishing of `*_C α` at `p = 0` when `α_x() ≠ 0`
-(`\eqref{*Cartildekabp=0_2}`). -/
+(`Eq. (22)`). -/
 theorem CarrollianManifold.hodgeStar_zero_apply_ne_zero {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
     (hpq : 0 + (n + 1) = n + 1 := zero_add (n + 1))
@@ -534,7 +534,7 @@ theorem CarrollianManifold.hodgeStar_zero_apply_ne_zero {n : ℕ}
   exact ⟨hα, C.volumeFormAt_ne_zero x⟩
 
 /-- Global non-vanishing of `*_C α` at `p = 0` when `α_x() ≠ 0` at some point `x`
-(`\eqref{*Cartildekabp=0_2}`). -/
+(`Eq. (22)`). -/
 theorem CarrollianManifold.hodgeStar_zero_ne_zero {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
     (hpq : 0 + (n + 1) = n + 1 := zero_add (n + 1))
@@ -543,7 +543,7 @@ theorem CarrollianManifold.hodgeStar_zero_ne_zero {n : ℕ}
   fun h ↦ C.hodgeStar_zero_apply_ne_zero hpq α x hα
     (congrArg (fun β : SmoothForm I M ℝ (n + 1) ↦ β.1 x) h)
 
-/-- `\eqref{*e^01}`, `\eqref{*e^02}`, `\eqref{*Cartildekabp=1}`: for `p = 1` (`q = n`),
+/-- `Eq. (113)`, `Eq. (114)`, `Eq. (117)`: for `p = 1` (`q = n`),
 `C.hodgeStarKParam lam` annihilates spatial `1`-forms `e^i` and maps `f e⁰ + r̂` to
 `(lam * f) • ω̂` (so `C.hodgeStarK` maps it to `f • ω̂`, coinciding with `C.hodgeStarH` at
 `p = 1`). -/
@@ -612,7 +612,7 @@ theorem CarrollianManifold.hodgeStarKParam_one {n : ℕ}
     rw [hvan, mul_zero]
   · intro h0; exact absurd (Finset.mem_univ _) h0
 
-/-- `\eqref{*e^02}`, `\eqref{*Cartildekabp=1}`: canonical `k̃`-based Carrollian Hodge star at
+/-- `Eq. (114)`, `Eq. (117)`: canonical `k̃`-based Carrollian Hodge star at
 `p = 1` maps `α` to `(α.1 x ![e 0]) • ω̂`, coinciding with `C.hodgeStarH` at `p = 1`. -/
 theorem CarrollianManifold.hodgeStarK_one {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
@@ -624,7 +624,7 @@ theorem CarrollianManifold.hodgeStarK_one {n : ℕ}
   rw [C.hodgeStarK_apply_at, C.hodgeStarKParam_one 1 hpq α x he, one_mul]
 
 /-- Coincidence of rank-1 `k`-based and rank-`n` `h`-based Galilean Hodge stars at `p = n`
-(Section 3.1, `\eqref{*e^1e^n3}`). -/
+(Section 3.1, `Eq. (103)`). -/
 theorem GalileanManifold.hodgeStarK_eq_hodgeStarH {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
     (hpq : n + 1 = n + 1 := rfl) :
@@ -726,7 +726,7 @@ theorem GalileanManifold.hodgeStarK_eq_hodgeStarH {n : ℕ}
     ring
 
 /-- Coincidence of rank-1 `k̃`-based and rank-`n` `h̃`-based Carrollian Hodge stars at `p = 1`
-(Section 3.1, `\eqref{*e^02}`). -/
+(Section 3.1, `Eq. (114)`). -/
 theorem CarrollianManifold.hodgeStarK_eq_hodgeStarH {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (C : CarrollianManifold I M o)
     (hpq : 1 + n = n + 1 := add_comm 1 n) :

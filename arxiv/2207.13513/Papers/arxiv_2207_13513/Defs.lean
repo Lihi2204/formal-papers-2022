@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guillaume Dalle, Léo Baty, Louis Bouvier,
    Axel Parmentier, "Learning with Combinatorial Optimization Layers: a Probabilistic Approach",
-   arXiv:2207.13513 (v1), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
+   arXiv:2207.13513 (v2), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Convex.Combination
 
 Core mathematical carriers, linear and componentwise Euclidean operators, combinatorial
 optimization maximization oracles, probabilistic and regularized combinatorial optimization
-layers, and additive and multiplicative Gaussian perturbations for `arXiv:2207.13513v1`.
+layers, and additive and multiplicative Gaussian perturbations for `arXiv:2207.13513v2`.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ layers, and additive and multiplicative Gaussian perturbations for `arXiv:2207.1
 
 ## Source correspondence
 
-Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v1`):
+Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v2`):
 - Equations , , ,
   , ,
   , .

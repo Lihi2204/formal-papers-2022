@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 # Known-Mean Gaussian Likelihood Factorizations for Compound-Symmetric Models
 
 Formalizes the known-mean Gaussian likelihood factorizations for compound-symmetric precision and
-variance-covariance matrices from `arXiv:2212.13612v1` (Section 2), proved under standard Lean
+variance-covariance matrices from `arXiv:2212.13612v2` (Section 2), proved under standard Lean
 axioms. The conjugate prior theorems themselves are formalized in `KnownMeanPriors.lean`.
 
 ## Main declarations
@@ -34,7 +34,7 @@ axioms. The conjugate prior theorems themselves are formalized in `KnownMeanPrio
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`):
+* `main.tex` (`arXiv:2212.13612v2`):
   * Section 2.1 (Theorem 2.1): `csPrecLikelihood_eq_prod_multivariateGaussianPDFReal`.
   * Section 2.2 (Theorem 2.2): `csCovLikelihood_eq_prod_multivariateGaussianPDFReal`,
     `csPrecLikelihood_eq_csCovLikelihood`.

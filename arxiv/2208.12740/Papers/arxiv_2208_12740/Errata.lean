@@ -29,9 +29,9 @@ All proofs hold under standard Lean axioms.
   `chenOp_not_positive_neg_lambda`: failure of positivity when $\lambda \in [-1, 0)$
   (Section 1, L174 vs. Abstract L159).
 - `printed_univariate_e1_ne`, `printed_univariate_e2_ne`: disproofs of the printed raw
-  moment formulas in Section 2 (second `\label{lem1.2}`, L241–244).
+  moment formulas in Section 2 (Lemma 2.3, L241–244).
 - `printed_univariate_central1_ne`, `printed_univariate_central2_ne`: disproofs of the
-  printed central moment formulas in Section 2 (`\label{lem1.3}`, L253–256).
+  printed central moment formulas in Section 2 (Lemma 2.4, L253–256).
 - `schurerKantorovichOp_not_positive_above_one`,
   `schurerKantorovichOp_centralMoment_two_neg_above_one`,
   `schurerKantorovichOp_univariateDivWitness_at_two`,

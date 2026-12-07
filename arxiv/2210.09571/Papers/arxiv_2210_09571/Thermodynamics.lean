@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomohiro Nishiyama, "On Relations Between
-   Tight Bounds for Symmetric $f$-Divergences and Binary Divergences", arXiv:2210.09571 (v1),
+   Tight Bounds for Symmetric $f$-Divergences and Binary Divergences", arXiv:2210.09571 (v2),
    https://arxiv.org/abs/2210.09571. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,43 +10,39 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.MarkovProcess.MatrixUniformization
-public import Papers.arxiv_2210_09571.MainTheorems
+public import Papers.arxiv_2210_09571.MarkovFluxes
 
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Thermodynamic-Kinetic Uncertainty Relation via Binary KL Divergence (Section 4.2)
 
-Formalizes Section 4.2 (`Application for nonequilibrium physics`,
-eqs. 353–385) of Tomohiro Nishiyama, *On Relations Between Tight Bounds for Symmetric
-$f$-Divergences and Binary Divergences* (`arXiv:2210.09571v1`):
+Completes Section 4.2 (`Application for nonequilibrium physics`, eqs. 353–385) of
+Tomohiro Nishiyama, *On Relations Between Tight Bounds for Symmetric $f$-Divergences and Binary
+Divergences* (`arXiv:2210.09571v2`) in full countable-state generality (`{S : Type*} [Countable S]`
+with `Q : ProbabilityTheory.QMatrix S` and nonnegative summable `p₀`):
 
-* `ctmcStateProb`, `hasDerivAt_ctmcStateProb`: continuous-time Markov jump process evolution
-  `p_n(t) = (p₀ ᵥ* exp(t Q))_n` satisfying the master equation
-  `dp_n(t)/dt = ∑_m p_m(t) R_{nm}` (`\label{tkur_1_1}`, eqs. 353–355).
-* `probFlux`, `jumpFreq`, `totalEntropyProd`, `pseudoEntropyProd`, `dynamicalActivity`:
-  one-way probability fluxes `K_{nm}(t) = p_m(t) R_{nm}`, jump frequencies
-  `a_{nm}(t) = K_{nm}(t) + K_{mn}(t)`, total entropy production `Σ_τ`, pseudo-entropy
-  production `Σ_τ^{ps}`, and dynamical activity `𝒜_τ` (`\label{tkur_1_2}`,
-  eqs. 359–375).
-* `JumpTimeSpace`, `jumpTimeBaseMeasure`, `forwardJumpMeasure`, `reverseJumpMeasure`:
-  forward and time-reversed jump-time probability measures `P` and `P†` on
-  `{(n, m, t) | n ≠ m, t ∈ [0, τ]}` (`\label{tkur_1_3}`, eqs. 366–369).
-* `totalEntropyProd_eq_dynamicalActivity_mul_toReal_klDiv`,
+* `totalEntropyProdENN_eq_dynamicalActivityENN_mul_klDiv`,
+  `totalEntropyProd_eq_dynamicalActivity_mul_toReal_klDiv`,
+  `pseudoEntropyProdENN_eq_two_mul_dynamicalActivityENN_mul_triangularDisc`,
   `pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc`: divergence
-  identities `Σ_τ = 𝒜_τ D(P ‖ P†)` and `Σ_τ^{ps} = 2 𝒜_τ Δ(P, P†)` (`\label{tkur_1_6}`,
-  eqs. 380–381).
-* `klGen`, `binaryFDivReal_klGen`, `monotoneOn_deriv_binaryFDivReal_klGen_div`,
-  `unified_thermo_kinetic_ineq`, `ennreal_unified_thermo_kinetic_ineq`: closed-form binary KL
-  divergence `g(t) = t ln((1 + t) / (1 - t))`, monotonicity of `g'(t) / t` on `(0, 1)`, and the
-  unified thermodynamic-kinetic inequality `Σ_τ ≥ 𝒜_τ g(√(Σ_τ^{ps} / (2 𝒜_τ)))` (eqs. 383–385).
-* `thermoWitnessGenerator`, `thermoWitnessInitProb`, `exists_nonvacuous_thermo_kinetic_witness`:
-  explicit non-vacuity witness on `Fin 2`.
+  identities `Σ_τ = 𝒜_τ D(P ‖ P†)` and `Σ_τ^{ps} = 2 𝒜_τ Δ(P, P†)` (Eqs. (42)–(43))
+  without assuming local detailed balance or strictly positive `p₀`.
+* `klGen`, `binaryFDivReal_klGen`, `deriv_binaryFDivReal_klGen_div_eq`,
+  `monotoneOn_deriv_binaryFDivReal_klGen_div`: closed-form binary KL divergence
+  `g(t) = t ln((1 + t) / (1 - t))` and monotonicity of `g'(t) / t` on `(0, 1)` (eq. 383).
+* `ennreal_unified_thermo_kinetic_ineq`, `unified_thermo_kinetic_ineq`: the unified
+  thermodynamic-kinetic inequality `Σ_τ ≥ 𝒜_τ g(√(Σ_τ^{ps} / (2 𝒜_τ)))` (eq. 385) for
+  arbitrary countable-state CTMCs with nonnegative summable `p₀` and `0 < 𝒜_τ`.
+* `totalEntropyProdENN_ne_top_of_ldb`, `totalEntropyProd_eq_integral_sum_lt`,
+  `unified_thermo_kinetic_ineq_of_ldb`: finite-state local detailed balance finiteness theorem,
+  ordered finite-sum formula (eq. 359), and real-valued inequality allowing `p₀ i = 0`.
+* `exists_nonvacuous_thermo_kinetic_witness`, `exists_boundary_zero_init_thermo_kinetic_witness`,
+  `exists_countable_infinite_thermo_kinetic_witness`: finite, boundary-zero `p₀`, and countably
+  infinite (`ℕ`) non-vacuity witnesses.
 -/
 
 public section
@@ -56,813 +52,116 @@ open scoped ENNReal Matrix NNReal Topology
 
 namespace Papers.arxiv_2210_09571
 
-private lemma continuous_sum_finset {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ)
-    (hf : ∀ i ∈ s, Continuous (f i)) :
-    Continuous (fun t ↦ ∑ i ∈ s, f i t) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a s ha ih =>
-    simp_rw [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+/-! ### 1. Divergence identities (Eqs. (42)–(43)) -/
 
-/-! ### 1. Continuous-time Markov jump process and master equation -/
+section DivergenceIdentities
 
-section MasterEquation
+private lemma fDivShifted_fDivDual_mul_log_zero (a : ℝ) :
+    fDivShifted (fDivDual (fun t : ℝ ↦ t * Real.log t)) (-a) 0 = ⊤ := by
+  rw [fDivShifted_of_nonpos _ _ le_rfl, iSup_eq_top]
+  intro b hb
+  set K : ℝ := b.toReal + 1 + |a| + 1
+  have hK_pos : 0 < K := by dsimp [K]; positivity
+  set s : ℝ := Real.exp (-K)
+  have hs_mem : s ∈ Set.Ioo (0 : ℝ) 1 := ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (by linarith)⟩
+  have heval : fDivDual (fun t : ℝ ↦ t * Real.log t) s = K := by
+    have hdiv : s⁻¹ = Real.exp K := by dsimp [s]; rw [Real.exp_neg, inv_inv]
+    rw [fDivDual_def, hdiv, Real.log_exp]
+    dsimp [s]
+    rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+  have ha_bd : -a * (s - 1) ≤ |a| := by
+    have hs1 : |s - 1| ≤ 1 := abs_le.mpr ⟨by linarith [hs_mem.1], by linarith [hs_mem.2]⟩
+    calc -a * (s - 1) ≤ |(-a) * (s - 1)| := le_abs_self _
+      _ = |a| * |s - 1| := by rw [abs_mul, abs_neg]
+      _ ≤ |a| * 1 := mul_le_mul_of_nonneg_left hs1 (abs_nonneg _)
+      _ = |a| := mul_one _
+  have hlt : b.toReal + 1 ≤ fDivDual (fun t : ℝ ↦ t * Real.log t) s - (-a) * (s - 1) := by
+    rw [heval]; dsimp [K]; linarith
+  refine ⟨⟨s, hs_mem⟩, ?_⟩
+  calc b = ENNReal.ofReal b.toReal := (ENNReal.ofReal_toReal hb.ne).symm
+    _ < ENNReal.ofReal (b.toReal + 1) :=
+        (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr (by linarith)
+    _ ≤ ENNReal.ofReal (fDivDual (fun t : ℝ ↦ t * Real.log t) s - (-a) * (s - 1)) :=
+        ENNReal.ofReal_le_ofReal hlt
 
-/-- State probability `p_n(t) = (p₀ ᵥ* exp(t • Q))_n` at time `t` for a continuous-time Markov
-jump process with generator `Q` (where `Q m n = R_{nm}` is the transition rate from `m` to `n`)
-and initial distribution `p₀` (eq. 353). -/
-noncomputable def ctmcStateProb {S : Type*} [Fintype S] (Q : Matrix S S ℝ) (p₀ : S → ℝ)
-    (t : ℝ) (n : S) : ℝ :=
-  have : DecidableEq S := Classical.decEq S
-  (p₀ ᵥ* NormedSpace.exp (t • Q)) n
-
-/-- Definitional unfolding of `ctmcStateProb`. -/
-theorem ctmcStateProb_def {S : Type*} [Fintype S] (Q : Matrix S S ℝ) (p₀ : S → ℝ)
-    (t : ℝ) (n : S) :
-    ctmcStateProb Q p₀ t n =
-      have : DecidableEq S := Classical.decEq S
-      (p₀ ᵥ* NormedSpace.exp (t • Q)) n := by rfl
-
-/-- Coordinate expansion `ctmcStateProb Q p₀ t n = ∑ m, p₀ m * exp(t • Q) m n`. -/
-theorem ctmcStateProb_apply {S : Type*} [Fintype S] [DecidableEq S] (Q : Matrix S S ℝ)
-    (p₀ : S → ℝ) (t : ℝ) (n : S) :
-    ctmcStateProb Q p₀ t n = ∑ m, p₀ m * NormedSpace.exp (t • Q) m n := by
-  simp only [ctmcStateProb_def, Matrix.vecMul, dotProduct]
-  cases Subsingleton.elim (Classical.decEq S) ‹DecidableEq S›
-  rfl
-
-/-- At `t = 0`, `ctmcStateProb Q p₀ 0 n = p₀ n`. -/
-@[simp]
-theorem ctmcStateProb_zero {S : Type*} [Fintype S] (Q : Matrix S S ℝ) (p₀ : S → ℝ) (n : S) :
-    ctmcStateProb Q p₀ 0 n = p₀ n := by
-  classical
-  rw [ctmcStateProb_apply]
-  simp [Matrix.one_apply]
-
-/-- Nonnegativity `0 ≤ ctmcStateProb Q p₀ t n` for `0 ≤ t` when `Q` is a Markov generator and
-`0 ≤ p₀`. -/
-theorem ctmcStateProb_nonneg {S : Type*} [Fintype S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
-    {p₀ : S → ℝ} (hp₀ : ∀ m, 0 ≤ p₀ m) {t : ℝ} (ht : 0 ≤ t) (n : S) :
-    0 ≤ ctmcStateProb Q p₀ t n := by
-  classical
-  rw [ctmcStateProb_apply]
-  have hstoch := (ProbabilityTheory.isStochasticMatrix_iff _).mp
-    (Matrix.isStochasticMatrix_exp_smul hQ ht)
-  exact Finset.sum_nonneg fun m _ ↦ mul_nonneg (hp₀ m) (hstoch.1 m n)
-
-/-- Probability conservation `∑ n, ctmcStateProb Q p₀ t n = 1` whenever every row of `Q` sums to
-`0` and `∑ m, p₀ m = 1` (eq. 355). -/
-theorem sum_ctmcStateProb_eq_one {S : Type*} [Fintype S] {Q : Matrix S S ℝ}
-    (hrow : ∀ i, ∑ j, Q i j = 0) {p₀ : S → ℝ} (hsum : ∑ m, p₀ m = 1) (t : ℝ) :
-    ∑ n, ctmcStateProb Q p₀ t n = 1 := by
-  classical
-  calc ∑ n, ctmcStateProb Q p₀ t n
-      = ∑ n, ∑ m, p₀ m * NormedSpace.exp (t • Q) m n := by simp [ctmcStateProb_apply]
-    _ = ∑ m, ∑ n, p₀ m * NormedSpace.exp (t • Q) m n := Finset.sum_comm
-    _ = ∑ m, p₀ m * ∑ n, NormedSpace.exp (t • Q) m n := by simp_rw [← Finset.mul_sum]
-    _ = ∑ m, p₀ m * 1 := by simp_rw [Matrix.sum_exp_smul_row_eq_one hrow t]
-    _ = 1 := by simpa using hsum
-
-/-- Continuity of `t ↦ ctmcStateProb Q p₀ t n` on `ℝ`. -/
-theorem continuous_ctmcStateProb {S : Type*} [Fintype S] (Q : Matrix S S ℝ) (p₀ : S → ℝ) (n : S) :
-    Continuous (fun t ↦ ctmcStateProb Q p₀ t n) := by
-  classical
-  simp only [ctmcStateProb_apply]
-  refine continuous_sum_finset Finset.univ _ fun m _ ↦ continuous_const.mul ?_
-  exact (continuous_apply_apply m n).comp (Matrix.continuous_exp_smul Q)
-
-/-- **Master equation (`\label{tkur_1_1}`, eq. 353)**:
-`d/dt p_n(t) = ∑_m p_m(t) R_{nm}` where `Q m n = R_{nm}`. -/
-theorem hasDerivAt_ctmcStateProb {S : Type*} [Fintype S] (Q : Matrix S S ℝ) (p₀ : S → ℝ)
-    (t : ℝ) (n : S) :
-    HasDerivAt (fun s ↦ ctmcStateProb Q p₀ s n) (∑ m, ctmcStateProb Q p₀ t m * Q m n) t := by
-  classical
-  have : DecidableEq S := Classical.decEq S
-  open scoped Matrix.Norms.Operator in
-  have hderiv : HasDerivAt (fun s : ℝ ↦ (p₀ ᵥ* NormedSpace.exp (s • Q)) n)
-      ((p₀ ᵥ* (NormedSpace.exp (t • Q) * Q)) n) t := by
-    let eval : Matrix S S ℝ →L[ℝ] ℝ :=
-      { toFun := fun A ↦ (p₀ ᵥ* A) n
-        map_add' := fun A B ↦ by simp [Matrix.vecMul_add]
-        map_smul' := fun c A ↦ by simp [Matrix.vecMul_smul] }
-    exact eval.hasFDerivAt.comp_hasDerivAt t (Matrix.hasDerivAt_exp_smul Q t)
-  have hfun : (fun s ↦ ctmcStateProb Q p₀ s n) =
-      fun s ↦ (p₀ ᵥ* NormedSpace.exp (s • Q)) n := by
-    ext s
-    rw [ctmcStateProb_apply, Matrix.vecMul, dotProduct]
-  rw [hfun]
-  refine hderiv.congr_deriv ?_
-  rw [← Matrix.vecMul_vecMul]
-  simp [ctmcStateProb_apply, Matrix.vecMul, dotProduct]
-
-private lemma uniformizedChain_pow_nonneg {S : Type*} [Fintype S] [DecidableEq S]
-    {P : Matrix S S ℝ} (hP : ∀ i j, 0 ≤ P i j) (k : ℕ) :
-    ∀ i j, 0 ≤ (P ^ k) i j := by
-  induction k with
-  | zero =>
-    intro i j
-    simp only [pow_zero, Matrix.one_apply]
-    split_ifs <;> norm_num
-  | succ k ih =>
-    intro i j
-    rw [pow_succ, Matrix.mul_apply]
-    exact Finset.sum_nonneg fun r _ ↦ mul_nonneg (ih i r) (hP r j)
-
-/-- Strict positivity of diagonal transition probabilities `exp(t • Q) m m > 0` for `0 ≤ t`
-when `Q` is a Markov generator (proved from the `n = 0` term of Poisson uniformization). -/
-theorem exp_smul_diag_pos {S : Type*} [Fintype S] [DecidableEq S] {Q : Matrix S S ℝ}
-    (hQ : Q.IsMarkovGenerator) {t : ℝ} (ht : 0 ≤ t) (m : S) :
-    0 < NormedSpace.exp (t • Q) m m := by
-  have : Nonempty S := ⟨m⟩
-  set Λ : ℝ := Matrix.maxDepartureRate Q + 1
-  have hΛ : 0 < Λ := by linarith [Matrix.maxDepartureRate_nonneg hQ.isMetzler]
-  have hbound : ∀ i, Matrix.departureRate Q i ≤ Λ := fun i ↦ by
-    linarith [Matrix.departureRate_le_maxDepartureRate Q i]
-  have hstoch := (ProbabilityTheory.isStochasticMatrix_iff _).mp
-    (Matrix.isStochasticMatrix_uniformizedChain hQ hΛ hbound)
-  set f : ℕ → ℝ := fun k ↦
-    Real.exp (-(Λ * t)) * ((Λ * t) ^ k / (k.factorial : ℝ)) *
-      (Matrix.uniformizedChain Q Λ ^ k) m m
-  have hf_sum : HasSum f (NormedSpace.exp (t • Q) m m) :=
-    Matrix.hasSum_exp_smul_uniformizedChain_apply Q hΛ.ne' t m m
-  have hf_nonneg : ∀ k, 0 ≤ f k := fun k ↦
-    mul_nonneg (mul_nonneg (Real.exp_nonneg _) (div_nonneg (pow_nonneg (by positivity) _)
-      (Nat.cast_nonneg _))) (uniformizedChain_pow_nonneg hstoch.1 k m m)
-  have hf0 : 0 < f 0 := by simp [f, Real.exp_pos]
-  exact lt_of_lt_of_le hf0 (le_hasSum hf_sum 0 fun k _ ↦ hf_nonneg k)
-
-/-- Strict positivity `0 < ctmcStateProb Q p₀ t m` for all `0 ≤ t` whenever `0 < p₀ i` for all
-`i : S`. -/
-theorem ctmcStateProb_pos {S : Type*} [Fintype S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
-    {p₀ : S → ℝ} (hp₀ : ∀ i, 0 < p₀ i) {t : ℝ} (ht : 0 ≤ t) (m : S) :
-    0 < ctmcStateProb Q p₀ t m := by
-  classical
-  rw [ctmcStateProb_apply]
-  have hstoch := (ProbabilityTheory.isStochasticMatrix_iff _).mp
-    (Matrix.isStochasticMatrix_exp_smul hQ ht)
-  have hterm : p₀ m * NormedSpace.exp (t • Q) m m ≤ ∑ i, p₀ i * NormedSpace.exp (t • Q) i m :=
-    Finset.single_le_sum (fun i _ ↦ mul_nonneg (hp₀ i).le (hstoch.1 i m)) (Finset.mem_univ m)
-  exact lt_of_lt_of_le (mul_pos (hp₀ m) (exp_smul_diag_pos hQ ht m)) hterm
-
-end MasterEquation
-
-/-! ### 2. Fluxes, entropy production, pseudo-entropy production, and dynamical activity -/
-
-section FluxesAndEntropy
-
-section FluxDefs
-
-variable {S : Type*} [Fintype S]
-
-/-- One-way probability flux `K_{nm}(t) := p_m(t) R_{nm}` from `m` to `n` at time `t`
-(eq. 362). -/
-noncomputable def probFlux (Q : Matrix S S ℝ) (p₀ : S → ℝ) (t : ℝ) (n m : S) : ℝ :=
-  ctmcStateProb Q p₀ t m * Q m n
-
-/-- Definitional unfolding of `probFlux`. -/
-theorem probFlux_def (Q : Matrix S S ℝ) (p₀ : S → ℝ) (t : ℝ) (n m : S) :
-    probFlux Q p₀ t n m = ctmcStateProb Q p₀ t m * Q m n := by rfl
-
-/-- Jump frequency `a_{nm}(t) := K_{nm}(t) + K_{mn}(t)` associated with transitions between `m`
-and `n` at time `t` (eq. 362). -/
-noncomputable def jumpFreq (Q : Matrix S S ℝ) (p₀ : S → ℝ) (t : ℝ) (n m : S) : ℝ :=
-  probFlux Q p₀ t n m + probFlux Q p₀ t m n
-
-/-- Definitional unfolding of `jumpFreq`. -/
-theorem jumpFreq_def (Q : Matrix S S ℝ) (p₀ : S → ℝ) (t : ℝ) (n m : S) :
-    jumpFreq Q p₀ t n m = probFlux Q p₀ t n m + probFlux Q p₀ t m n := by rfl
-
-/-- Symmetry `a_{nm}(t) = a_{mn}(t)` of the jump frequency. -/
-theorem jumpFreq_comm (Q : Matrix S S ℝ) (p₀ : S → ℝ) (t : ℝ) (n m : S) :
-    jumpFreq Q p₀ t n m = jumpFreq Q p₀ t m n := by
-  rw [jumpFreq_def, jumpFreq_def, add_comm]
-
-/-- Nonnegativity `0 ≤ probFlux Q p₀ t n m` for `n ≠ m` and `0 ≤ t`. -/
-theorem probFlux_nonneg {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 ≤ p₀ i) {t : ℝ} (ht : 0 ≤ t) {n m : S} (hnm : n ≠ m) :
-    0 ≤ probFlux Q p₀ t n m :=
-  mul_nonneg (ctmcStateProb_nonneg hQ hp₀ ht m) (hQ.offDiag hnm.symm)
-
-/-- Continuity of `t ↦ probFlux Q p₀ t n m`. -/
-theorem continuous_probFlux (Q : Matrix S S ℝ) (p₀ : S → ℝ) (n m : S) :
-    Continuous (fun t ↦ probFlux Q p₀ t n m) :=
-  (continuous_ctmcStateProb Q p₀ m).mul continuous_const
-
-/-- Continuity of `t ↦ jumpFreq Q p₀ t n m`. -/
-theorem continuous_jumpFreq (Q : Matrix S S ℝ) (p₀ : S → ℝ) (n m : S) :
-    Continuous (fun t ↦ jumpFreq Q p₀ t n m) :=
-  (continuous_probFlux Q p₀ n m).add (continuous_probFlux Q p₀ m n)
-
-end FluxDefs
-
-variable {S : Type*} [Fintype S] [LinearOrder S]
-
-/-- Total entropy production `Σ_τ` over `[0, τ]` (eq. 359):
-`∫_0^τ dt ∑_{n < m} (K_{nm}(t) - K_{mn}(t)) ln(K_{nm}(t) / K_{mn}(t))`. -/
-noncomputable def totalEntropyProd (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) : ℝ :=
-  ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-    (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
-      Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)
-
-/-- Definitional unfolding of `totalEntropyProd`. -/
-theorem totalEntropyProd_def (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) :
-    totalEntropyProd Q p₀ τ =
-      ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-        (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
-          Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1) := by rfl
-
-/-- Pseudo-entropy production `Σ_τ^{ps}` over `[0, τ]` (eq. 360):
-`2 ∫_0^τ dt ∑_{n < m} (K_{nm}(t) - K_{mn}(t))^2 / a_{nm}(t)`. -/
-noncomputable def pseudoEntropyProd (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) : ℝ :=
-  2 * ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-    (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) ^ 2 / jumpFreq Q p₀ t p.1 p.2
-
-/-- Definitional unfolding of `pseudoEntropyProd`. -/
-theorem pseudoEntropyProd_def (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) :
-    pseudoEntropyProd Q p₀ τ =
-      2 * ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-        (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) ^ 2 / jumpFreq Q p₀ t p.1 p.2 := by
-  rfl
-
-/-- Dynamical activity `𝒜_τ` over `[0, τ]` (eq. 374):
-`∫_0^τ dt ∑_{n < m} a_{nm}(t)`. -/
-noncomputable def dynamicalActivity (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) : ℝ :=
-  ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-    jumpFreq Q p₀ t p.1 p.2
-
-/-- Definitional unfolding of `dynamicalActivity`. -/
-theorem dynamicalActivity_def (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) :
-    dynamicalActivity Q p₀ τ =
-      ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-        jumpFreq Q p₀ t p.1 p.2 := by rfl
-
-private lemma sum_offDiag_eq_sum_lt_add (F : S × S → ℝ) :
-    ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 ≠ p.2), F p =
-      ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2), (F p + F p.swap) := by
-  classical
-  set S_ne := Finset.univ.filter (fun p : S × S ↦ p.1 ≠ p.2)
-  set S_lt := Finset.univ.filter (fun p : S × S ↦ p.1 < p.2)
-  set S_gt := Finset.univ.filter (fun p : S × S ↦ p.2 < p.1)
-  have hunion : S_ne = S_lt ∪ S_gt := by
-    ext p
-    simp only [S_ne, S_lt, S_gt, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    exact ne_iff_lt_or_gt
-  have hdisj : Disjoint S_lt S_gt := Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ lt_asymm h1 h2
-  have hswap : ∑ p ∈ S_gt, F p = ∑ p ∈ S_lt, F p.swap := by
-    refine Finset.sum_nbij Prod.swap (fun p hp ↦ ?_) (fun _ _ _ _ h ↦ Prod.swap_injective h)
-      (fun p hp ↦ ?_) (fun _ _ ↦ rfl)
-    · simpa [S_gt, S_lt] using hp
-    · simp only [S_lt, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-      exact ⟨p.swap, by simpa [S_gt] using hp, Prod.swap_swap p⟩
-  rw [hunion, Finset.sum_union hdisj, hswap, ← Finset.sum_add_distrib]
-
-/-- Alternative representation of `dynamicalActivity` as the off-diagonal sum
-`∫_0^τ dt ∑_{n ≠ m} K_{nm}(t)` (comparing eqs. 369 and 374). -/
-theorem dynamicalActivity_eq_integral_offDiag (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) :
-    dynamicalActivity Q p₀ τ =
-      ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 ≠ p.2),
-        probFlux Q p₀ t p.1 p.2 := by
-  rw [dynamicalActivity_def]
-  congr 1 with t
-  rw [sum_offDiag_eq_sum_lt_add (fun p : S × S ↦ probFlux Q p₀ t p.1 p.2)]
-  rfl
-
-/-- Nonnegativity `0 ≤ dynamicalActivity Q p₀ τ` for `0 ≤ τ`. -/
-theorem dynamicalActivity_nonneg {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 ≤ p₀ i) {τ : ℝ} (hτ : 0 ≤ τ) :
-    0 ≤ dynamicalActivity Q p₀ τ := by
-  rw [dynamicalActivity_def]
-  refine intervalIntegral.integral_nonneg hτ fun t ht ↦ Finset.sum_nonneg fun p hp ↦ ?_
-  have hlt : p.1 < p.2 := (Finset.mem_filter.mp hp).2
-  exact add_nonneg (probFlux_nonneg hQ hp₀ ht.1 hlt.ne) (probFlux_nonneg hQ hp₀ ht.1 hlt.ne')
-
-/-- Strict positivity `0 < dynamicalActivity Q p₀ τ` when `0 < τ`, `0 < p₀`, and at least one
-off-diagonal jump rate is positive. -/
-theorem dynamicalActivity_pos {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    0 < dynamicalActivity Q p₀ τ := by
-  rw [dynamicalActivity_def]
-  set f : ℝ → ℝ := fun t ↦ ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-    jumpFreq Q p₀ t p.1 p.2
-  have hf_cont : Continuous f :=
-    continuous_sum_finset _ _ fun p _ ↦ continuous_jumpFreq Q p₀ p.1 p.2
-  have hf_nonneg : ∀ t ∈ Set.Ioc (0 : ℝ) τ, 0 ≤ f t := fun t ht ↦
-    Finset.sum_nonneg fun p hp ↦ by
-      have hlt : p.1 < p.2 := (Finset.mem_filter.mp hp).2
-      exact add_nonneg (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) ht.1.le hlt.ne)
-        (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) ht.1.le hlt.ne')
-  obtain ⟨m₀, n₀, hne, hQpos⟩ := hact
-  have hf0_pos : 0 < f 0 := by
-    have hKpos : 0 < probFlux Q p₀ 0 n₀ m₀ := by
-      rw [probFlux_def, ctmcStateProb_zero]
-      exact mul_pos (hp₀ m₀) hQpos
-    have hterm_nn : ∀ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-        0 ≤ jumpFreq Q p₀ 0 p.1 p.2 := fun p hp ↦ by
-      have hlt' : p.1 < p.2 := (Finset.mem_filter.mp hp).2
-      exact add_nonneg (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) le_rfl hlt'.ne)
-        (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) le_rfl hlt'.ne')
-    rcases lt_trichotomy m₀ n₀ with hlt | rfl | hgt
-    · have hmem : (m₀, n₀) ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
-      have hterm : 0 < jumpFreq Q p₀ 0 m₀ n₀ := by
-        rw [jumpFreq_def]
-        linarith [probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) le_rfl hlt.ne]
-      exact lt_of_lt_of_le hterm (Finset.single_le_sum hterm_nn hmem)
-    · exact False.elim (hne rfl)
-    · have hmem : (n₀, m₀) ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩
-      have hterm : 0 < jumpFreq Q p₀ 0 n₀ m₀ := by
-        rw [jumpFreq_def]
-        linarith [probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) le_rfl hgt.ne']
-      exact lt_of_lt_of_le hterm (Finset.single_le_sum hterm_nn hmem)
-  exact intervalIntegral.integral_pos hτ hf_cont.continuousOn hf_nonneg
-    ⟨0, ⟨le_rfl, hτ.le⟩, hf0_pos⟩
-
-end FluxesAndEntropy
-
-/-! ### 3. Jump-time measures `P`, `P†` and divergence identities (`\label{tkur_1_3}`–`1_6`) -/
-
-section JumpTimeMeasures
-
-/-- State-transition jump-time domain `{(n, m, t) | n, m ∈ S, n ≠ m, t ∈ [0, τ]}` (eq. 363). -/
-@[ext]
-structure JumpTimeSpace (S : Type*) (τ : ℝ) : Type _ where
-  /-- Underlying `(n, m, t)` triple. -/
-  val : (S × S) × ℝ
-  /-- Distinct states `n ≠ m` and time `t ∈ [0, τ]`. -/
-  property : val.1.1 ≠ val.1.2 ∧ val.2 ∈ Set.Icc (0 : ℝ) τ
-
-/-- Canonical measurable space structure on `JumpTimeSpace S τ` induced by the discrete measurable
-space on `S × S` and the Borel measurable space on `ℝ`. -/
-instance instMeasurableSpaceJumpTimeSpace (S : Type*) (τ : ℝ) :
-    MeasurableSpace (JumpTimeSpace S τ) :=
-  let _ : MeasurableSpace S := ⊤
-  MeasurableSpace.comap JumpTimeSpace.val inferInstance
-
-/-- Injectivity of `JumpTimeSpace.val`. -/
-theorem JumpTimeSpace.val_injective {S : Type*} {τ : ℝ} :
-    Function.Injective (JumpTimeSpace.val (S := S) (τ := τ)) :=
-  fun _ _ h ↦ JumpTimeSpace.ext h
-
-/-- Time-reversal swap involution `(n, m, t) ↦ (m, n, t)` on `JumpTimeSpace S τ` (eq. 368). -/
-def jumpTimeSwap {S : Type*} {τ : ℝ} (x : JumpTimeSpace S τ) : JumpTimeSpace S τ :=
-  ⟨((x.1.1.2, x.1.1.1), x.1.2), ⟨x.2.1.symm, x.2.2⟩⟩
-
-/-- Involution property `jumpTimeSwap (jumpTimeSwap x) = x`. -/
-@[simp]
-theorem jumpTimeSwap_involutive {S : Type*} {τ : ℝ} (x : JumpTimeSpace S τ) :
-    jumpTimeSwap (jumpTimeSwap x) = x :=
-  JumpTimeSpace.ext (Prod.ext (Prod.swap_swap _) rfl)
-
-/-- Measurability of `jumpTimeSwap`. -/
-theorem measurable_jumpTimeSwap (S : Type*) (τ : ℝ) :
-    Measurable (jumpTimeSwap (S := S) (τ := τ)) := by
-  let _ : MeasurableSpace S := ⊤
-  have hval : Measurable (JumpTimeSpace.val (S := S) (τ := τ)) := comap_measurable _
-  exact measurable_iff_comap_le.mpr (by
-    rw [instMeasurableSpaceJumpTimeSpace, MeasurableSpace.comap_comp]
-    exact ((((measurable_snd.comp (measurable_fst.comp hval)).prodMk
-      (measurable_fst.comp (measurable_fst.comp hval))).prodMk
-      (measurable_snd.comp hval))).comap_le)
-
-/-- Base measure `∑_{n ≠ m} dt` on `JumpTimeSpace S τ` (eq. 369). -/
-noncomputable def jumpTimeBaseMeasure (S : Type*) (τ : ℝ) : Measure (JumpTimeSpace S τ) :=
-  let _ : MeasurableSpace S := ⊤
-  Measure.comap JumpTimeSpace.val ((Measure.count : Measure (S × S)).prod volume)
-
-/-- Definitional unfolding of `jumpTimeBaseMeasure`. -/
-theorem jumpTimeBaseMeasure_def (S : Type*) (τ : ℝ) :
-    jumpTimeBaseMeasure S τ =
-      let _ : MeasurableSpace S := ⊤
-      Measure.comap JumpTimeSpace.val ((Measure.count : Measure (S × S)).prod volume) := by rfl
-
-/-- Forward jump-time measure `P(n, m, t) := K_{nm}(t) / 𝒜_τ` (eq. 366). -/
-noncomputable def forwardJumpMeasure {S : Type*} [Fintype S] [LinearOrder S]
-    (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) : Measure (JumpTimeSpace S τ) :=
-  (jumpTimeBaseMeasure S τ).withDensity fun x ↦
-    ENNReal.ofReal (probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ)
-
-/-- Definitional unfolding of `forwardJumpMeasure`. -/
-theorem forwardJumpMeasure_def {S : Type*} [Fintype S] [LinearOrder S]
-    (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) :
-    forwardJumpMeasure Q p₀ τ =
-      (jumpTimeBaseMeasure S τ).withDensity fun x ↦
-        ENNReal.ofReal (probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ) := by rfl
-
-/-- Time-reversed jump-time measure `P†(n, m, t) := P(m, n, t) = K_{mn}(t) / 𝒜_τ` (eq. 368). -/
-noncomputable def reverseJumpMeasure {S : Type*} [Fintype S] [LinearOrder S]
-    (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) : Measure (JumpTimeSpace S τ) :=
-  (jumpTimeBaseMeasure S τ).withDensity fun x ↦
-    ENNReal.ofReal (probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ)
-
-/-- Definitional unfolding of `reverseJumpMeasure`. -/
-theorem reverseJumpMeasure_def {S : Type*} [Fintype S] [LinearOrder S]
-    (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) :
-    reverseJumpMeasure Q p₀ τ =
-      (jumpTimeBaseMeasure S τ).withDensity fun x ↦
-        ENNReal.ofReal (probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ) := by rfl
-
-private lemma measurable_jumpTimeCoord {S : Type*} [Countable S] (τ : ℝ)
-    (f : S → S → ℝ → ℝ) (hf : ∀ n m, Continuous (fun t ↦ f n m t)) :
-    Measurable (fun x : JumpTimeSpace S τ ↦ f x.1.1.1 x.1.1.2 x.1.2) := by
-  let _ : MeasurableSpace S := ⊤
-  have : DiscreteMeasurableSpace S := ⟨fun _ ↦ trivial⟩
-  have hprod : Measurable (fun y : (S × S) × ℝ ↦ f y.1.1 y.1.2 y.2) := by
-    rw [measurable_iff_comap_le]
-    rintro _ ⟨s, hs, rfl⟩
-    have hpre : (fun y : (S × S) × ℝ ↦ f y.1.1 y.1.2 y.2) ⁻¹' s =
-        ⋃ p : S × S, ({p} ×ˢ ((fun t ↦ f p.1 p.2 t) ⁻¹' s)) := by
-      ext ⟨p, t⟩; simp
-    rw [hpre]
-    exact MeasurableSet.iUnion fun p ↦
-      (MeasurableSet.singleton p).prod ((hf p.1 p.2).measurable hs)
-  exact hprod.comp (comap_measurable JumpTimeSpace.val)
-
-private lemma range_jumpTimeVal (S : Type*) (τ : ℝ) :
-    Set.range (JumpTimeSpace.val (S := S) (τ := τ)) =
-      {x : (S × S) × ℝ | x.1.1 ≠ x.1.2 ∧ x.2 ∈ Set.Icc (0 : ℝ) τ} := by
-  ext y; exact ⟨fun ⟨x, hx⟩ ↦ hx ▸ x.2, fun hy ↦ ⟨⟨y, hy⟩, rfl⟩⟩
-
-private lemma measurableEmbedding_jumpTimeVal (S : Type*) [Countable S] (τ : ℝ) :
-    let _ : MeasurableSpace S := ⊤
-    MeasurableEmbedding (JumpTimeSpace.val (S := S) (τ := τ)) := by
-  let _ : MeasurableSpace S := ⊤
-  have : DiscreteMeasurableSpace S := ⟨fun _ ↦ trivial⟩
-  have hE : MeasurableSet (Set.range (JumpTimeSpace.val (S := S) (τ := τ))) := by
-    rw [range_jumpTimeVal]
-    exact (MeasurableSet.of_discrete (s := {p : S × S | p.1 ≠ p.2})).prod
-      (measurableSet_Icc (a := (0 : ℝ)) (b := τ))
-  refine ⟨JumpTimeSpace.val_injective, comap_measurable _, fun s hs ↦ ?_⟩
-  rcases hs with ⟨t, ht, rfl⟩
-  rw [Set.image_preimage_eq_inter_range]
-  exact ht.inter hE
-
-private lemma isFiniteMeasure_jumpTimeBaseMeasure (S : Type*) [Finite S] (τ : ℝ) :
-    IsFiniteMeasure (jumpTimeBaseMeasure S τ) := by
-  let _ : MeasurableSpace S := ⊤
-  have hEmb := measurableEmbedding_jumpTimeVal S τ
-  refine ⟨?_⟩
-  rw [jumpTimeBaseMeasure_def, hEmb.comap_apply, Set.image_univ, range_jumpTimeVal]
-  have hrange : {x : (S × S) × ℝ | x.1.1 ≠ x.1.2 ∧ x.2 ∈ Set.Icc (0 : ℝ) τ} =
-      {p : S × S | p.1 ≠ p.2} ×ˢ Set.Icc (0 : ℝ) τ := by
-    ext ⟨p, t⟩; rfl
-  rw [hrange, Measure.prod_prod]
-  exact ENNReal.mul_lt_top (measure_lt_top _ _) (by simp)
-
-private lemma map_jumpTimeSwap_jumpTimeBaseMeasure (S : Type*) [Countable S] (τ : ℝ) :
-    (jumpTimeBaseMeasure S τ).map jumpTimeSwap = jumpTimeBaseMeasure S τ := by
-  let _ : MeasurableSpace S := ⊤
-  have : DiscreteMeasurableSpace S := ⟨fun _ ↦ trivial⟩
-  have hEmb := measurableEmbedding_jumpTimeVal S τ
-  let E : Set ((S × S) × ℝ) := {x | x.1.1 ≠ x.1.2 ∧ x.2 ∈ Set.Icc (0 : ℝ) τ}
-  have hrange : Set.range (JumpTimeSpace.val (S := S) (τ := τ)) = E := range_jumpTimeVal S τ
-  let swapProd : (S × S) × ℝ → (S × S) × ℝ := Prod.map Prod.swap id
-  have hswapProd_meas : Measurable swapProd := measurable_swap.prodMap measurable_id
-  have hcount_swap : (Measure.count : Measure (S × S)).map Prod.swap = Measure.count := by
-    refine Measure.ext fun s _ ↦ ?_
-    rw [Measure.map_apply measurable_swap MeasurableSet.of_discrete,
-      Measure.count_apply MeasurableSet.of_discrete, Measure.count_apply MeasurableSet.of_discrete]
+private lemma perspectiveFDivIntegrand_mul_log_add_symm (a : ℝ)
+    (ha : ∀ u > 0, a * (u - 1) ≤ u * Real.log u) {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) :
+    perspectiveFDivIntegrand (fun t : ℝ ↦ t * Real.log t) a p q +
+        perspectiveFDivIntegrand (fun t : ℝ ↦ t * Real.log t) a q p =
+      entropyProdIntegrand p q := by
+  rcases hp.eq_or_lt with rfl | hp_pos <;> rcases hq.eq_or_lt with rfl | hq_pos
+  · simp [entropyProdIntegrand_def]
+  · rw [perspectiveFDivIntegrand_of_pos_right _ _ _ hq_pos,
+      perspectiveFDivIntegrand_of_nonpos_right_of_pos_left _ _ hq_pos le_rfl,
+      fDivShifted_fDivDual_mul_log_zero, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hq_pos).ne',
+      add_top]
+    simp [entropyProdIntegrand_def, hq_pos.ne', hq_pos]
+  · rw [perspectiveFDivIntegrand_of_nonpos_right_of_pos_left _ _ hp_pos le_rfl,
+      perspectiveFDivIntegrand_of_pos_right _ _ _ hp_pos,
+      fDivShifted_fDivDual_mul_log_zero, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hp_pos).ne',
+      top_add]
+    simp [entropyProdIntegrand_def, hp_pos.ne', hp_pos]
+  · rw [perspectiveFDivIntegrand_of_pos_of_pos _ _ hp_pos hq_pos,
+      perspectiveFDivIntegrand_of_pos_of_pos _ _ hq_pos hp_pos]
+    have hnn1 : 0 ≤ q * ((p / q) * Real.log (p / q)) - a * (p - q) := by
+      have h := mul_le_mul_of_nonneg_left (ha (p / q) (div_pos hp_pos hq_pos)) hq_pos.le
+      have hlhs : q * (a * (p / q - 1)) = a * (p - q) := by field_simp [hq_pos.ne']
+      linarith
+    have hnn2 : 0 ≤ p * ((q / p) * Real.log (q / p)) - a * (q - p) := by
+      have h := mul_le_mul_of_nonneg_left (ha (q / p) (div_pos hq_pos hp_pos)) hp_pos.le
+      have hlhs : p * (a * (q / p - 1)) = a * (q - p) := by field_simp [hp_pos.ne']
+      linarith
+    rw [← ENNReal.ofReal_add hnn1 hnn2]
+    simp only [entropyProdIntegrand_def, hp_pos.ne', hq_pos.ne', and_self, ↓reduceIte,
+      hp_pos, hq_pos]
     congr 1
-    exact Set.encard_preimage_of_bijective Prod.swap_bijective s
-  have hprod_swap : ((Measure.count : Measure (S × S)).prod volume).map swapProd =
-      (Measure.count : Measure (S × S)).prod volume := by
-    symm
-    refine Measure.prod_eq fun A B hA hB ↦ ?_
-    have hpre : swapProd ⁻¹' (A ×ˢ B) = (Prod.swap ⁻¹' A) ×ˢ B := by ext ⟨p, t⟩; simp [swapProd]
-    rw [Measure.map_apply hswapProd_meas (hA.prod hB), hpre, Measure.prod_prod,
-      ← Measure.map_apply measurable_swap hA, hcount_swap]
-  have hpreE : swapProd ⁻¹' E = E := by
-    ext ⟨⟨n, m⟩, t⟩
-    simp only [E, swapProd, Prod.map_apply, Prod.swap_prod_mk, id_eq, mem_preimage, mem_ofPred_eq]
-    exact ⟨fun h ↦ ⟨h.1.symm, h.2⟩, fun h ↦ ⟨h.1.symm, h.2⟩⟩
-  refine Measure.ext fun s hs ↦ ?_
-  have hval_s : MeasurableSet (JumpTimeSpace.val '' s) := hEmb.measurableSet_image.mpr hs
-  have hpre_val : JumpTimeSpace.val ⁻¹' (JumpTimeSpace.val '' s) = s :=
-    JumpTimeSpace.val_injective.preimage_image s
-  have hmap_base : (jumpTimeBaseMeasure S τ).map JumpTimeSpace.val =
-      ((Measure.count : Measure (S × S)).prod volume).restrict E := by
-    rw [jumpTimeBaseMeasure_def, hEmb.map_comap, hrange]
-  have hcomm : JumpTimeSpace.val ∘ (jumpTimeSwap (S := S) (τ := τ)) =
-      swapProd ∘ JumpTimeSpace.val := by ext x <;> rfl
-  rw [← hpre_val, ← Measure.map_apply hEmb.measurable hval_s,
-    Measure.map_map hEmb.measurable (measurable_jumpTimeSwap S τ), hcomm,
-    ← Measure.map_map hswapProd_meas hEmb.measurable, hmap_base,
-    Measure.map_apply hswapProd_meas hval_s, Measure.restrict_apply (hswapProd_meas hval_s),
-    ← hpreE, ← Set.preimage_inter,
-    ← Measure.map_apply hswapProd_meas (hval_s.inter (hrange ▸ hEmb.measurableSet_range)),
-    hprod_swap, ← Measure.restrict_apply hval_s, ← hmap_base,
-    Measure.map_apply hEmb.measurable hval_s, hpre_val]
+    have h1 : q * ((p / q) * Real.log (p / q)) = p * Real.log (p / q) := by
+      field_simp [hq_pos.ne']
+    have h2 : p * ((q / p) * Real.log (q / p)) = q * Real.log (q / p) := by
+      field_simp [hp_pos.ne']
+    rw [h1, h2, show q / p = (p / q)⁻¹ from (inv_div p q).symm, Real.log_inv]
+    ring
 
-/-- Pushforward relation `P† = P.map jumpTimeSwap` between the forward and time-reversed
-jump-time measures (eq. 368). -/
-theorem reverseJumpMeasure_eq_map_swap {S : Type*} [Fintype S] [LinearOrder S]
-    (Q : Matrix S S ℝ) (p₀ : S → ℝ) (τ : ℝ) :
-    reverseJumpMeasure Q p₀ τ = (forwardJumpMeasure Q p₀ τ).map jumpTimeSwap := by
-  have hw_r : Measurable (fun x : JumpTimeSpace S τ ↦
-      ENNReal.ofReal (probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ)) :=
-    (measurable_jumpTimeCoord τ (fun n m t ↦ probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)
-      fun n m ↦ (continuous_probFlux Q p₀ m n).div_const _).ennreal_ofReal
-  refine Measure.ext fun s hs ↦ ?_
-  rw [reverseJumpMeasure_def, forwardJumpMeasure_def,
-    Measure.map_apply (measurable_jumpTimeSwap S τ) hs,
-    withDensity_apply _ hs, withDensity_apply _ ((measurable_jumpTimeSwap S τ) hs),
-    ← lintegral_indicator hs, ← lintegral_indicator ((measurable_jumpTimeSwap S τ) hs)]
-  have hcomp : ((jumpTimeSwap ⁻¹' s).indicator fun x : JumpTimeSpace S τ ↦
-      ENNReal.ofReal (probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ)) =
-      (s.indicator fun x : JumpTimeSpace S τ ↦
-        ENNReal.ofReal (probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ)) ∘
-        jumpTimeSwap := by
-    ext x
-    by_cases hx : jumpTimeSwap x ∈ s
-    · rw [Function.comp_apply, Set.indicator_of_mem (Set.mem_preimage.mpr hx),
-        Set.indicator_of_mem hx]; rfl
-    · rw [Function.comp_apply, Set.indicator_of_notMem (mt Set.mem_preimage.mp hx),
-        Set.indicator_of_notMem hx]
-  rw [hcomp]
-  simp only [Function.comp_apply]
-  rw [← lintegral_map (hw_r.indicator hs) (measurable_jumpTimeSwap S τ),
-    map_jumpTimeSwap_jumpTimeBaseMeasure]
-
-private lemma integral_jumpTimeBaseMeasure {S : Type*} [Fintype S] [DecidableEq S]
-    {τ : ℝ} (hτ : 0 ≤ τ) (g : (S × S) × ℝ → ℝ)
-    (hg_cont : ∀ p : S × S, p.1 ≠ p.2 → ContinuousOn (fun t : ℝ ↦ g (p, t)) (Set.Icc 0 τ)) :
-    ∫ x : JumpTimeSpace S τ, g x.1 ∂(jumpTimeBaseMeasure S τ) =
-      ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 ≠ p.2), g (p, t) := by
-  let _ : MeasurableSpace S := ⊤
-  have : DiscreteMeasurableSpace S := ⟨fun _ ↦ trivial⟩
-  have hEmb := measurableEmbedding_jumpTimeVal S τ
-  let E : Set ((S × S) × ℝ) := {x | x.1.1 ≠ x.1.2 ∧ x.2 ∈ Set.Icc (0 : ℝ) τ}
-  have hrange : Set.range (JumpTimeSpace.val (S := S) (τ := τ)) = E := range_jumpTimeVal S τ
-  let g₀ : (S × S) × ℝ → ℝ := fun y ↦ if y ∈ E then g y else 0
-  have hg₀_eq : ∀ x : JumpTimeSpace S τ, g x.1 = g₀ (JumpTimeSpace.val x) := fun x ↦ by
-    have hxE : JumpTimeSpace.val x ∈ E := x.2
-    simp only [g₀, hxE, ↓reduceIte]
-  have hslice_of_ne : ∀ p : S × S, p.1 ≠ p.2 →
-      (fun t : ℝ ↦ g₀ (p, t)) = (Set.Icc (0 : ℝ) τ).indicator (fun t ↦ g (p, t)) := fun p hp ↦ by
-    ext t
-    by_cases ht : t ∈ Set.Icc (0 : ℝ) τ
-    · have hy : (p, t) ∈ E := ⟨hp, ht⟩
-      simp only [g₀, hy, ↓reduceIte, Set.indicator_of_mem ht]
-    · have hy : (p, t) ∉ E := fun h ↦ ht h.2
-      simp only [g₀, hy, ↓reduceIte, Set.indicator_of_notMem ht]
-  have hg₀_meas : Measurable g₀ := by
-    rw [measurable_iff_comap_le]
-    rintro _ ⟨s, hs, rfl⟩
-    have hpre : g₀ ⁻¹' s = ⋃ p : S × S, ({p} ×ˢ ((fun t ↦ g₀ (p, t)) ⁻¹' s)) := by
-      ext ⟨p, t⟩; simp
-    rw [hpre]
-    refine MeasurableSet.iUnion fun p ↦ (MeasurableSet.singleton p).prod ?_
-    by_cases hp : p.1 ≠ p.2
-    · have hEmbIcc := MeasurableEmbedding.subtype_coe (measurableSet_Icc (a := (0 : ℝ)) (b := τ))
-      have himg : MeasurableSet
-          (Subtype.val '' (((Set.Icc (0 : ℝ) τ).domRestrict (fun t ↦ g (p, t))) ⁻¹' s)) :=
-        hEmbIcc.measurableSet_image.mpr ((hg_cont p hp).domRestrict.measurable hs)
-      rw [hslice_of_ne p hp]
-      by_cases h0 : (0 : ℝ) ∈ s
-      · have hpre_ind : ((Set.Icc (0 : ℝ) τ).indicator (fun t ↦ g (p, t))) ⁻¹' s =
-            (Subtype.val '' (((Set.Icc (0 : ℝ) τ).domRestrict (fun t ↦ g (p, t))) ⁻¹' s)) ∪
-              (Set.Icc (0 : ℝ) τ)ᶜ := by
-          ext t; by_cases ht : t ∈ Set.Icc (0 : ℝ) τ
-          · simp only [Set.mem_preimage, Set.mem_union, Set.mem_image, Set.mem_compl_iff,
-              Set.domRestrict_apply, Set.indicator_of_mem ht, ht, not_true_eq_false, or_false]
-            exact ⟨fun h ↦ ⟨⟨t, ht⟩, h, rfl⟩, fun ⟨_, hx, hxt⟩ ↦ hxt ▸ hx⟩
-          · simp only [Set.mem_preimage, Set.mem_union, Set.mem_image, Set.mem_compl_iff,
-              Set.domRestrict_apply, Set.indicator_of_notMem ht, ht, h0, not_false_eq_true, or_true]
-        rw [hpre_ind]; exact himg.union measurableSet_Icc.compl
-      · have hpre_ind : ((Set.Icc (0 : ℝ) τ).indicator (fun t ↦ g (p, t))) ⁻¹' s =
-            Subtype.val '' (((Set.Icc (0 : ℝ) τ).domRestrict (fun t ↦ g (p, t))) ⁻¹' s) := by
-          ext t; by_cases ht : t ∈ Set.Icc (0 : ℝ) τ
-          · simp only [Set.mem_preimage, Set.mem_image, Set.domRestrict_apply,
-              Set.indicator_of_mem ht]
-            exact ⟨fun h ↦ ⟨⟨t, ht⟩, h, rfl⟩, fun ⟨_, hx, hxt⟩ ↦ hxt ▸ hx⟩
-          · simp only [Set.mem_preimage, Set.mem_image, Set.domRestrict_apply,
-              Set.indicator_of_notMem ht, h0]
-            exact ⟨False.elim, fun ⟨x, _, hxt⟩ ↦ ht (hxt ▸ x.2)⟩
-        rw [hpre_ind]; exact himg
-    · have hslice : (fun t : ℝ ↦ g₀ (p, t)) = fun _ ↦ 0 := by ext t; simp [g₀, E, hp]
-      rw [hslice]; exact measurable_const hs
-  have hpair : ∀ p : S × S, ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, ‖g₀ (p, t)‖ ≤ C := by
-    intro p
-    by_cases hp : p.1 ≠ p.2
-    · obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hg_cont p hp)
-      refine ⟨max C 0, le_max_right _ _, fun t ↦ ?_⟩
-      by_cases ht : t ∈ Set.Icc (0 : ℝ) τ
-      · have hyE : (p, t) ∈ E := ⟨hp, ht⟩
-        simp only [g₀, hyE, ↓reduceIte]; exact (hC t ht).trans (le_max_left _ _)
-      · have hyE : (p, t) ∉ E := fun h ↦ ht h.2
-        simp [g₀, hyE]
-    · exact ⟨0, le_rfl, fun t ↦ by have hyE : (p, t) ∉ E := fun h ↦ hp h.1; simp [g₀, hyE]⟩
-  choose C hC0 hC using hpair
-  have hmap : (jumpTimeBaseMeasure S τ).map JumpTimeSpace.val =
-      ((Measure.count : Measure (S × S)).prod volume).restrict E := by
-    rw [jumpTimeBaseMeasure_def, hEmb.map_comap, hrange]
-  have : IsFiniteMeasure (((Measure.count : Measure (S × S)).prod volume).restrict E) := by
-    have := isFiniteMeasure_jumpTimeBaseMeasure S τ
-    refine ⟨?_⟩
-    rw [← hmap, Measure.map_apply hEmb.measurable MeasurableSet.univ]
-    exact measure_lt_top _ _
-  have hg₀_int : Integrable g₀ (((Measure.count : Measure (S × S)).prod volume).restrict E) :=
-    Integrable.of_bound hg₀_meas.aestronglyMeasurable (∑ p : S × S, C p)
-      (Filter.Eventually.of_forall fun ⟨p, t⟩ ↦
-        (hC p t).trans (Finset.single_le_sum (fun q _ ↦ hC0 q) (Finset.mem_univ p)))
-  have h1 : ∫ x : JumpTimeSpace S τ, g x.1 ∂(jumpTimeBaseMeasure S τ) =
-      ∫ y in E, g₀ y ∂((Measure.count : Measure (S × S)).prod volume) := by
-    simp_rw [hg₀_eq]
-    rw [← hmap, integral_map hEmb.measurable.aemeasurable hg₀_meas.aestronglyMeasurable]
-  rw [h1, ← integral_indicator (hrange ▸ hEmb.measurableSet_range)]
-  have hind_eq : E.indicator g₀ = g₀ := by ext y; by_cases hy : y ∈ E <;> simp [g₀, hy]
-  have hg₀_int_prod : Integrable g₀ ((Measure.count : Measure (S × S)).prod volume) :=
-    hind_eq ▸ (integrable_indicator_iff (hrange ▸ hEmb.measurableSet_range)).mpr hg₀_int
-  rw [hind_eq, MeasureTheory.integral_prod g₀ hg₀_int_prod, integral_fintype]
-  · have hsum_eq : ∑ p : S × S, Measure.count.real {p} • ∫ t : ℝ, g₀ (p, t) =
-        ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 ≠ p.2), ∫ t in (0 : ℝ)..τ, g (p, t) := by
-      rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun p : S × S ↦ p.1 ≠ p.2)]
-      have hzero : ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ ¬ p.1 ≠ p.2),
-          Measure.count.real {p} • ∫ t : ℝ, g₀ (p, t) = 0 := by
-        refine Finset.sum_eq_zero fun p hp ↦ ?_
-        have hpeq : ¬ p.1 ≠ p.2 := (Finset.mem_filter.mp hp).2
-        have hslice : (fun t : ℝ ↦ g₀ (p, t)) = fun _ ↦ 0 := by ext t; simp [g₀, E, hpeq]
-        simp [hslice]
-      rw [hzero, add_zero]
-      refine Finset.sum_congr rfl fun p hp ↦ ?_
-      rw [hslice_of_ne p (Finset.mem_filter.mp hp).2, Measure.real, Measure.count_singleton',
-        ENNReal.toReal_one, one_smul, integral_indicator measurableSet_Icc,
-        intervalIntegral.integral_of_le hτ, MeasureTheory.setIntegral_congr_set Ioc_ae_eq_Icc]
-      exact MeasurableSet.of_discrete
-    rw [hsum_eq]; simp_rw [intervalIntegral.integral_of_le hτ]
-    exact (MeasureTheory.integral_finsetSum _ fun p hp ↦
-      ((hg_cont p (Finset.mem_filter.mp hp).2).integrableOn_Icc).mono_set
-        Set.Ioc_subset_Icc_self).symm
-  · exact hg₀_int_prod.integral_prod_left
-
-private lemma integrable_jumpTimeCoord_of_continuous {S : Type*} [Finite S] (τ : ℝ)
-    (g : S → S → ℝ → ℝ) (hg : ∀ n m, Continuous (fun t ↦ g n m t)) :
-    Integrable (fun x : JumpTimeSpace S τ ↦ g x.1.1.1 x.1.1.2 x.1.2)
-      (jumpTimeBaseMeasure S τ) := by
-  have : Fintype S := Fintype.ofFinite S
-  have : IsFiniteMeasure (jumpTimeBaseMeasure S τ) := isFiniteMeasure_jumpTimeBaseMeasure S τ
-  have hmeas := measurable_jumpTimeCoord τ g hg
-  have hpair : ∀ p : S × S, ∃ C : ℝ, 0 ≤ C ∧
-      ∀ t ∈ Set.Icc (0 : ℝ) τ, ‖g p.1 p.2 t‖ ≤ C := by
-    intro p
-    obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hg p.1 p.2).continuousOn
-    exact ⟨max C 0, le_max_right _ _, fun t ht ↦ (hC t ht).trans (le_max_left _ _)⟩
-  choose C hC0 hC using hpair
-  exact Integrable.of_bound hmeas.aestronglyMeasurable (∑ p : S × S, C p)
-    (Filter.Eventually.of_forall fun x ↦
-      (hC x.1.1 x.1.2 x.2.2).trans (Finset.single_le_sum (fun q _ ↦ hC0 q) (Finset.mem_univ _)))
-
-/-- Normalization `∫_0^τ dt ∑_{n ≠ m} P(n, m, t) = 1` (`IsProbabilityMeasure P`, eq. 369). -/
-theorem isProbabilityMeasure_forwardJumpMeasure {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    IsProbabilityMeasure (forwardJumpMeasure Q p₀ τ) := by
+/-- **`ENNReal` entropy production–KL divergence identity (Eq. (42))**:
+`totalEntropyProdENN Q p₀ τ = dynamicalActivityENN Q p₀ τ * klDiv P P†` for any countable-state
+`QMatrix S`, nonnegative summable `p₀`, and `0 < dynamicalActivity Q p₀ τ` (without assuming
+local detailed balance or finite `Σ_τ`). -/
+theorem totalEntropyProdENN_eq_dynamicalActivityENN_mul_klDiv {S : Type*} [Countable S]
+    (Q : QMatrix S) {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hp₀_sum : Summable p₀)
+    {τ : ℝ} (hA : 0 < dynamicalActivity Q p₀ τ) :
+    totalEntropyProdENN Q p₀ τ =
+      dynamicalActivityENN Q p₀ τ *
+        klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) := by
   classical
-  have hA : 0 < dynamicalActivity Q p₀ τ := dynamicalActivity_pos hQ hp₀ hτ hact
-  refine ⟨?_⟩
-  rw [forwardJumpMeasure_def, withDensity_apply _ MeasurableSet.univ, setLIntegral_univ]
-  set w : JumpTimeSpace S τ → ℝ := fun x ↦
-    probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ
-  have hw_nn : ∀ x, 0 ≤ w x := fun x ↦
-    div_nonneg (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) x.2.2.1 x.2.1) hA.le
-  have hw_int : Integrable w (jumpTimeBaseMeasure S τ) :=
-    integrable_jumpTimeCoord_of_continuous τ
-      (fun n m t ↦ probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
-      fun n m ↦ (continuous_probFlux Q p₀ n m).div_const _
-  rw [← ofReal_integral_eq_lintegral_ofReal hw_int (Filter.Eventually.of_forall hw_nn)]
-  have hint_eq : ∫ x : JumpTimeSpace S τ, w x ∂(jumpTimeBaseMeasure S τ) = 1 := by
-    rw [integral_jumpTimeBaseMeasure hτ.le
-      (fun y : (S × S) × ℝ ↦ probFlux Q p₀ y.2 y.1.1 y.1.2 / dynamicalActivity Q p₀ τ)
-      fun p _ ↦ ((continuous_probFlux Q p₀ p.1 p.2).div_const _).continuousOn]
-    simp_rw [div_eq_mul_inv, ← Finset.sum_mul, intervalIntegral.integral_mul_const,
-      ← div_eq_mul_inv, ← dynamicalActivity_eq_integral_offDiag]
-    exact div_self hA.ne'
-  rw [hint_eq, ENNReal.ofReal_one]
-
-/-- Normalization `IsProbabilityMeasure P†` for the time-reversed jump-time measure (eq. 369). -/
-theorem isProbabilityMeasure_reverseJumpMeasure {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    IsProbabilityMeasure (reverseJumpMeasure Q p₀ τ) := by
-  have := isProbabilityMeasure_forwardJumpMeasure hQ hp₀ hτ hact
-  rw [reverseJumpMeasure_eq_map_swap]
-  have := (measurable_jumpTimeSwap S τ).aemeasurable (μ := forwardJumpMeasure Q p₀ τ)
-  infer_instance
-
-/-- Symmetry `D(P ‖ P†) = D(P† ‖ P)` of Kullback–Leibler divergence between `P` and `P†`
-(eq. 383), proved via the measurable swap involution `jumpTimeSwap`. -/
-theorem klDiv_forwardJumpMeasure_reverseJumpMeasure_symm {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) =
-      klDiv (reverseJumpMeasure Q p₀ τ) (forwardJumpMeasure Q p₀ τ) := by
-  have := isProbabilityMeasure_forwardJumpMeasure hQ hp₀ hτ hact
-  have := isProbabilityMeasure_reverseJumpMeasure hQ hp₀ hτ hact
-  set P := forwardJumpMeasure Q p₀ τ
-  set P_rev := reverseJumpMeasure Q p₀ τ
-  have hrev : P_rev = P.map jumpTimeSwap := reverseJumpMeasure_eq_map_swap Q p₀ τ
-  have hfwd : P = P_rev.map jumpTimeSwap := by
-    rw [hrev, Measure.map_map (measurable_jumpTimeSwap S τ) (measurable_jumpTimeSwap S τ)]
-    have hid : jumpTimeSwap (S := S) (τ := τ) ∘ jumpTimeSwap = id := by
-      funext x; exact jumpTimeSwap_involutive x
-    rw [hid, Measure.map_id]
-  apply le_antisymm
-  · calc klDiv P P_rev
-        = klDiv (P_rev.map jumpTimeSwap) (P.map jumpTimeSwap) := by rw [← hfwd, ← hrev]
-      _ ≤ klDiv P_rev P := klDiv_map_le P_rev P (measurable_jumpTimeSwap S τ)
-  · calc klDiv P_rev P
-        = klDiv (P.map jumpTimeSwap) (P_rev.map jumpTimeSwap) := by rw [← hrev, ← hfwd]
-      _ ≤ klDiv P P_rev := klDiv_map_le P P_rev (measurable_jumpTimeSwap S τ)
-
-private lemma ldb_flux_pos_iff {S : Type*} [Fintype S]
-    {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ} (hp₀ : ∀ i, 0 < p₀ i)
-    (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {t τ : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) τ) {n m : S} (hnm : n ≠ m) :
-    0 < probFlux Q p₀ t n m ↔ 0 < probFlux Q p₀ t m n := by
-  simp only [probFlux_def]
-  rw [mul_pos_iff_of_pos_left (ctmcStateProb_pos hQ hp₀ ht.1 m),
-    mul_pos_iff_of_pos_left (ctmcStateProb_pos hQ hp₀ ht.1 n)]
-  exact hldb m n hnm.symm
-
-private lemma ldb_flux_eq_zero_iff {S : Type*} [Fintype S]
-    {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ} (hp₀ : ∀ i, 0 < p₀ i)
-    (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {t τ : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) τ) {n m : S} (hnm : n ≠ m) :
-    probFlux Q p₀ t n m = 0 ↔ probFlux Q p₀ t m n = 0 := by
-  have h1 := probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) ht.1 hnm
-  have h2 := probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) ht.1 hnm.symm
-  have hiff := ldb_flux_pos_iff hQ hp₀ hldb ht hnm
-  exact ⟨fun h0 ↦ by_contra fun hne ↦ (hiff.mpr (lt_of_le_of_ne h2 (Ne.symm hne))).ne' h0,
-    fun h0 ↦ by_contra fun hne ↦ (hiff.mp (lt_of_le_of_ne h1 (Ne.symm hne))).ne' h0⟩
-
-private lemma rnDeriv_forwardJumpMeasure {S : Type*} [Fintype S] [LinearOrder S]
-    {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    (fun x ↦ ((forwardJumpMeasure Q p₀ τ).rnDeriv (jumpTimeBaseMeasure S τ) x).toReal) =ᵐ[
-      jumpTimeBaseMeasure S τ] fun x ↦
-        probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ := by
-  have : IsFiniteMeasure (jumpTimeBaseMeasure S τ) := isFiniteMeasure_jumpTimeBaseMeasure S τ
-  have hA : 0 < dynamicalActivity Q p₀ τ := dynamicalActivity_pos hQ hp₀ hτ hact
-  have hmeas : Measurable (fun x : JumpTimeSpace S τ ↦
-      probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ) :=
-    measurable_jumpTimeCoord τ (fun n m t ↦ probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
-      fun n m ↦ (continuous_probFlux Q p₀ n m).div_const _
-  have h := (jumpTimeBaseMeasure S τ).rnDeriv_withDensity hmeas.ennreal_ofReal
-  change (forwardJumpMeasure Q p₀ τ).rnDeriv (jumpTimeBaseMeasure S τ) =ᵐ[_] _ at h
-  filter_upwards [h] with x hx
-  rw [hx]
-  exact ENNReal.toReal_ofReal
-    (div_nonneg (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) x.2.2.1 x.2.1) hA.le)
-
-private lemma rnDeriv_reverseJumpMeasure {S : Type*} [Fintype S] [LinearOrder S]
-    {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    (fun x ↦ ((reverseJumpMeasure Q p₀ τ).rnDeriv (jumpTimeBaseMeasure S τ) x).toReal) =ᵐ[
-      jumpTimeBaseMeasure S τ] fun x ↦
-        probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ := by
-  have : IsFiniteMeasure (jumpTimeBaseMeasure S τ) := isFiniteMeasure_jumpTimeBaseMeasure S τ
-  have hA : 0 < dynamicalActivity Q p₀ τ := dynamicalActivity_pos hQ hp₀ hτ hact
-  have hmeas : Measurable (fun x : JumpTimeSpace S τ ↦
-      probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ) :=
-    measurable_jumpTimeCoord τ (fun n m t ↦ probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)
-      fun n m ↦ (continuous_probFlux Q p₀ m n).div_const _
-  have h := (jumpTimeBaseMeasure S τ).rnDeriv_withDensity hmeas.ennreal_ofReal
-  change (reverseJumpMeasure Q p₀ τ).rnDeriv (jumpTimeBaseMeasure S τ) =ᵐ[_] _ at h
-  filter_upwards [h] with x hx
-  rw [hx]
-  exact ENNReal.toReal_ofReal
-    (div_nonneg (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) x.2.2.1 x.2.1.symm) hA.le)
-
-private lemma klDiv_forwardJumpMeasure_reverseJumpMeasure_eq_ofReal {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) =
-      ENNReal.ofReal ((1 / dynamicalActivity Q p₀ τ) * totalEntropyProd Q p₀ τ) ∧
-    0 ≤ (1 / dynamicalActivity Q p₀ τ) * totalEntropyProd Q p₀ τ := by
-  classical
-  have := isProbabilityMeasure_forwardJumpMeasure hQ hp₀ hτ hact
-  have := isProbabilityMeasure_reverseJumpMeasure hQ hp₀ hτ hact
-  have := isFiniteMeasure_jumpTimeBaseMeasure S τ
-  have hA : 0 < dynamicalActivity Q p₀ τ := dynamicalActivity_pos hQ hp₀ hτ hact
+  have := isProbabilityMeasure_forwardJumpMeasure Q hp₀ hp₀_sum hA
+  have := isProbabilityMeasure_reverseJumpMeasure Q hp₀ hp₀_sum hA
+  have hA_ne_top : dynamicalActivityENN Q p₀ τ ≠ ⊤ :=
+    (ENNReal.toReal_pos_iff.mp (by simpa [dynamicalActivity_def] using hA)).2.ne
+  have hA_eq : ENNReal.ofReal (dynamicalActivity Q p₀ τ) = dynamicalActivityENN Q p₀ τ := by
+    rw [dynamicalActivity_def, ENNReal.ofReal_toReal hA_ne_top]
   set μ₀ := jumpTimeBaseMeasure S τ
   set wf : JumpTimeSpace S τ → ℝ := fun x ↦
     probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ
   set wr : JumpTimeSpace S τ → ℝ := fun x ↦
     probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ
-  have hwf_nn : ∀ x, 0 ≤ wf x := fun x ↦
-    div_nonneg (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) x.2.2.1 x.2.1) hA.le
-  have hwr_nn : ∀ x, 0 ≤ wr x := fun x ↦
-    div_nonneg (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) x.2.2.1 x.2.1.symm) hA.le
-  have hwf_zero_iff : ∀ x, wf x = 0 ↔ wr x = 0 := fun x ↦ by
-    simp only [wf, wr, div_eq_zero_iff, hA.ne', or_false]
-    exact ldb_flux_eq_zero_iff hQ hp₀ hldb x.2.2 x.2.1
-  have hwf_pos_iff : ∀ x, 0 < wf x ↔ 0 < wr x := fun x ↦ by
-    simp only [wf, wr, div_pos_iff_of_pos_right hA]
-    exact ldb_flux_pos_iff hQ hp₀ hldb x.2.2 x.2.1
+  have hwf_meas : Measurable wf :=
+    measurable_jumpTimeCoord τ (fun n m t ↦ probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
+      fun n m ↦ (continuous_probFlux Q hp₀ hp₀_sum n m).div_const _
+  have hwr_meas : Measurable wr :=
+    measurable_jumpTimeCoord τ (fun n m t ↦ probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)
+      fun n m ↦ (continuous_probFlux Q hp₀ hp₀_sum m n).div_const _
+  have hrn_f :
+      (fun x ↦ ((forwardJumpMeasure Q p₀ τ).rnDeriv μ₀ x).toReal) =ᵐ[μ₀] wf := by
+    rw [forwardJumpMeasure_def]
+    filter_upwards [μ₀.rnDeriv_withDensity hwf_meas.ennreal_ofReal] with x hx
+    rw [hx]
+    exact ENNReal.toReal_ofReal (div_nonneg (probFlux_nonneg Q hp₀ x.1.2 x.2.1) hA.le)
+  have hrn_r :
+      (fun x ↦ ((reverseJumpMeasure Q p₀ τ).rnDeriv μ₀ x).toReal) =ᵐ[μ₀] wr := by
+    rw [reverseJumpMeasure_def]
+    filter_upwards [μ₀.rnDeriv_withDensity hwr_meas.ennreal_ofReal] with x hx
+    rw [hx]
+    exact ENNReal.toReal_ofReal (div_nonneg (probFlux_nonneg Q hp₀ x.1.2 x.2.1.symm) hA.le)
   have hcvx : ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun t : ℝ ↦ t * Real.log t) :=
     convexOn_mul_log.subset (Set.Ioi_subset_Ici le_rfl) (convex_Ioi (0 : ℝ))
   set a := fDivSubgrad (fun t : ℝ ↦ t * Real.log t)
@@ -872,291 +171,209 @@ private lemma klDiv_forwardJumpMeasure_reverseJumpMeasure_eq_ofReal {S : Type*} 
     rw [forwardJumpMeasure_def]; exact withDensity_absolutelyContinuous _ _
   have hac_r : reverseJumpMeasure Q p₀ τ ≪ μ₀ := by
     rw [reverseJumpMeasure_def]; exact withDensity_absolutelyContinuous _ _
-  have hkl_lint : klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) =
-      ∫⁻ x, perspectiveFDivIntegrand (fun t : ℝ ↦ t * Real.log t) a
-        (wf x) (wr x) ∂μ₀ := by
-    rw [← perspectiveFDiv_mul_log_eq_klDiv,
-      perspectiveFDiv_eq_lintegral_of_ac hcvx hac_f hac_r]
+  have hkl1 : klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) =
+      ∫⁻ x, perspectiveFDivIntegrand (fun t : ℝ ↦ t * Real.log t) a (wf x) (wr x) ∂μ₀ := by
+    rw [← perspectiveFDiv_mul_log_eq_klDiv, perspectiveFDiv_eq_lintegral_of_ac hcvx hac_f hac_r]
     refine lintegral_congr_ae ?_
-    filter_upwards [rnDeriv_forwardJumpMeasure hQ hp₀ hτ hact,
-      rnDeriv_reverseJumpMeasure hQ hp₀ hτ hact] with x hxf hxr
+    filter_upwards [hrn_f, hrn_r] with x hxf hxr
     rw [hxf, hxr]
-  set g_ent : JumpTimeSpace S τ → ℝ := fun x ↦
-    wf x * Real.log (wf x / wr x) - a * (wf x - wr x)
-  have hg_pt : ∀ x,
-      perspectiveFDivIntegrand (fun t : ℝ ↦ t * Real.log t) a (wf x) (wr x) =
-        ENNReal.ofReal (g_ent x) := by
-    intro x
-    rcases (hwf_nn x).eq_or_lt with hwf0 | hwf_pos
-    · have hwr0 : wr x = 0 := (hwf_zero_iff x).mp hwf0.symm
-      rw [← hwf0, hwr0, perspectiveFDivIntegrand_zero_zero]
-      simp [g_ent, ← hwf0, hwr0]
-    · have hwr_pos : 0 < wr x := (hwf_pos_iff x).mp hwf_pos
-      rw [perspectiveFDivIntegrand_of_pos_of_pos _ a hwf_pos hwr_pos]
-      congr 1
-      dsimp [g_ent]
-      have hmul : wr x * ((wf x / wr x) * Real.log (wf x / wr x)) =
-          wf x * Real.log (wf x / wr x) := by field_simp [hwr_pos.ne']
-      rw [hmul]
-  have hg_nn : ∀ x, 0 ≤ g_ent x := by
-    intro x
-    rcases (hwf_nn x).eq_or_lt with hwf0 | hwf_pos
-    · have hwr0 : wr x = 0 := (hwf_zero_iff x).mp hwf0.symm
-      simp [g_ent, ← hwf0, hwr0]
-    · have hwr_pos : 0 < wr x := (hwf_pos_iff x).mp hwf_pos
-      have hmul := mul_le_mul_of_nonneg_left (ha (wf x / wr x) (div_pos hwf_pos hwr_pos)) hwr_pos.le
-      have hlhs : wr x * (a * (wf x / wr x - 1)) = a * (wf x - wr x) := by field_simp [hwr_pos.ne']
-      have hrhs : wr x * ((wf x / wr x) * Real.log (wf x / wr x)) =
-          wf x * Real.log (wf x / wr x) := by field_simp [hwr_pos.ne']
-      dsimp [g_ent]; linarith
-  have hg_cont_pair : ∀ p : S × S, p.1 ≠ p.2 →
-      ContinuousOn (fun t : ℝ ↦
-        (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) *
-          Real.log ((probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) /
-            (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ))) (Set.Icc 0 τ) := by
-    intro p hp
-    by_cases hQ0 : Q p.2 p.1 = 0
-    · have hzero : (fun t : ℝ ↦
-          (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) *
-            Real.log ((probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) /
-              (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ))) = fun _ ↦ 0 := by
-        ext t; simp [probFlux_def, hQ0]
-      rw [hzero]; exact continuousOn_const
-    · have hQ1_pos : 0 < Q p.2 p.1 := lt_of_le_of_ne (hQ.offDiag hp.symm) (Ne.symm hQ0)
-      have hQ2_pos : 0 < Q p.1 p.2 := (hldb p.2 p.1 hp.symm).mp hQ1_pos
-      refine (((continuous_probFlux Q p₀ p.1 p.2).div_const _).continuousOn).mul ?_
-      refine Real.continuousOn_log.comp ?_ ?_
-      · refine (((continuous_probFlux Q p₀ p.1 p.2).div_const _).continuousOn).div
-          (((continuous_probFlux Q p₀ p.2 p.1).div_const _).continuousOn) ?_
-        intro t ht
-        exact (div_pos (mul_pos (ctmcStateProb_pos hQ hp₀ ht.1 p.1) hQ2_pos) hA).ne'
-      · intro t ht
-        simp only [mem_compl_iff, mem_singleton_iff]
-        have hpos1 : 0 < probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ :=
-          div_pos (mul_pos (ctmcStateProb_pos hQ hp₀ ht.1 p.2) hQ1_pos) hA
-        have hpos2 : 0 < probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ :=
-          div_pos (mul_pos (ctmcStateProb_pos hQ hp₀ ht.1 p.1) hQ2_pos) hA
-        exact (div_pos hpos1 hpos2).ne'
-  have hwf_int : Integrable wf μ₀ := integrable_jumpTimeCoord_of_continuous τ
-    (fun n m t ↦ probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
-    fun n m ↦ (continuous_probFlux Q p₀ n m).div_const _
-  have hwr_int : Integrable wr μ₀ := integrable_jumpTimeCoord_of_continuous τ
-    (fun n m t ↦ probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)
-    fun n m ↦ (continuous_probFlux Q p₀ m n).div_const _
-  have hlog_int : Integrable (fun x : JumpTimeSpace S τ ↦ wf x * Real.log (wf x / wr x)) μ₀ := by
-    have hwf_meas := measurable_jumpTimeCoord τ
-      (fun n m t ↦ probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
-      fun n m ↦ (continuous_probFlux Q p₀ n m).div_const _
-    have hwr_meas := measurable_jumpTimeCoord τ
-      (fun n m t ↦ probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)
-      fun n m ↦ (continuous_probFlux Q p₀ m n).div_const _
-    have hpair : ∀ p : S × S, ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Set.Icc (0 : ℝ) τ,
-        ‖(probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) *
-          Real.log ((probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) /
-            (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ))‖ ≤ C := by
-      intro p
-      by_cases hp : p.1 ≠ p.2
-      · obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hg_cont_pair p hp)
-        exact ⟨max C 0, le_max_right _ _, fun t ht ↦ (hC t ht).trans (le_max_left _ _)⟩
-      · have hp' : p.1 = p.2 := not_not.mp hp
-        exact ⟨0, le_rfl, fun _ _ ↦ by simp [hp']⟩
-    choose C hC0 hC using hpair
-    exact Integrable.of_bound
-      (hwf_meas.mul (Real.measurable_log.comp (hwf_meas.div hwr_meas))).aestronglyMeasurable
-      (∑ p : S × S, C p) (Filter.Eventually.of_forall fun x ↦
-        (hC x.1.1 x.1.2 x.2.2).trans (Finset.single_le_sum (fun q _ ↦ hC0 q) (Finset.mem_univ _)))
-  have hsub_int : Integrable (fun x : JumpTimeSpace S τ ↦ a * (wf x - wr x)) μ₀ :=
-    (hwf_int.sub hwr_int).const_mul a
-  have hg_int : Integrable g_ent μ₀ := hlog_int.sub hsub_int
-  have hwf_mass : ∫ x, wf x ∂μ₀ = 1 :=
-    (ENNReal.ofReal_eq_ofReal_iff (integral_nonneg hwf_nn) zero_le_one).mp (by
-      rw [ofReal_integral_eq_lintegral_ofReal hwf_int (Filter.Eventually.of_forall hwf_nn),
-        ← setLIntegral_univ, ← withDensity_apply _ MeasurableSet.univ]
-      change forwardJumpMeasure Q p₀ τ Set.univ = ENNReal.ofReal 1
-      rw [measure_univ, ENNReal.ofReal_one])
-  have hwr_mass : ∫ x, wr x ∂μ₀ = 1 :=
-    (ENNReal.ofReal_eq_ofReal_iff (integral_nonneg hwr_nn) zero_le_one).mp (by
-      rw [ofReal_integral_eq_lintegral_ofReal hwr_int (Filter.Eventually.of_forall hwr_nn),
-        ← setLIntegral_univ, ← withDensity_apply _ MeasurableSet.univ]
-      change reverseJumpMeasure Q p₀ τ Set.univ = ENNReal.ofReal 1
-      rw [measure_univ, ENNReal.ofReal_one])
-  have hg_int_eq : ∫ x, g_ent x ∂μ₀ =
-      (1 / dynamicalActivity Q p₀ τ) * totalEntropyProd Q p₀ τ := by
-    change ∫ x, (wf x * Real.log (wf x / wr x) - a * (wf x - wr x)) ∂μ₀ = _
-    rw [integral_sub hlog_int hsub_int, integral_const_mul,
-      integral_sub hwf_int hwr_int, hwf_mass, hwr_mass, sub_self, mul_zero, sub_zero]
-    rw [integral_jumpTimeBaseMeasure hτ.le
-      (fun y : (S × S) × ℝ ↦
-        (probFlux Q p₀ y.2 y.1.1 y.1.2 / dynamicalActivity Q p₀ τ) *
-          Real.log ((probFlux Q p₀ y.2 y.1.1 y.1.2 / dynamicalActivity Q p₀ τ) /
-            (probFlux Q p₀ y.2 y.1.2 y.1.1 / dynamicalActivity Q p₀ τ)))
-      hg_cont_pair]
-    have hint_congr : ∫ t in (0 : ℝ)..τ,
-        ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 ≠ p.2),
-          (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) *
-            Real.log ((probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) /
-              (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ)) =
-        ∫ t in (0 : ℝ)..τ, (1 / dynamicalActivity Q p₀ τ) *
-          (∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-            (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
-              Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)) := by
-      refine intervalIntegral.integral_congr fun t ht ↦ ?_
-      rw [Set.uIcc_of_le hτ.le] at ht
-      rw [sum_offDiag_eq_sum_lt_add (fun p : S × S ↦
-        (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) *
-          Real.log ((probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) /
-            (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ))), Finset.mul_sum]
-      refine Finset.sum_congr rfl fun p hp ↦ ?_
-      have hlt : p.1 < p.2 := (Finset.mem_filter.mp hp).2
-      have hdiv1 : (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) /
-          (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) =
-          probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1 := div_div_div_cancel_right₀ hA.ne' _ _
-      have hdiv2 : (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) /
-          (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) =
-          probFlux Q p₀ t p.2 p.1 / probFlux Q p₀ t p.1 p.2 := div_div_div_cancel_right₀ hA.ne' _ _
-      simp only [Prod.fst_swap, Prod.snd_swap, hdiv1, hdiv2]
-      rcases (probFlux_nonneg hQ (fun i ↦ (hp₀ i).le) ht.1 hlt.ne).eq_or_lt with hK1 | hK1
-      · have hK2 : probFlux Q p₀ t p.2 p.1 = 0 :=
-          (ldb_flux_eq_zero_iff hQ hp₀ hldb ht hlt.ne).mp hK1.symm
-        simp [← hK1, hK2]
-      · have hK2 : 0 < probFlux Q p₀ t p.2 p.1 :=
-          (ldb_flux_pos_iff hQ hp₀ hldb ht hlt.ne).mp hK1
-        have hinv : probFlux Q p₀ t p.2 p.1 / probFlux Q p₀ t p.1 p.2 =
-            (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)⁻¹ := (inv_div _ _).symm
-        rw [hinv, Real.log_inv]; ring
-    rw [hint_congr, intervalIntegral.integral_const_mul, ← totalEntropyProd_def]
-  refine ⟨?_, hg_int_eq ▸ integral_nonneg hg_nn⟩
-  rw [hkl_lint]
-  simp_rw [hg_pt]
-  rw [← ofReal_integral_eq_lintegral_ofReal hg_int (Filter.Eventually.of_forall hg_nn), hg_int_eq]
+  have hkl2 : klDiv (reverseJumpMeasure Q p₀ τ) (forwardJumpMeasure Q p₀ τ) =
+      ∫⁻ x, perspectiveFDivIntegrand (fun t : ℝ ↦ t * Real.log t) a (wr x) (wf x) ∂μ₀ := by
+    rw [← perspectiveFDiv_mul_log_eq_klDiv, perspectiveFDiv_eq_lintegral_of_ac hcvx hac_r hac_f]
+    refine lintegral_congr_ae ?_
+    filter_upwards [hrn_f, hrn_r] with x hxf hxr
+    rw [hxf, hxr]
+  have htwo_kl : 2 * klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) =
+      ∫⁻ x, entropyProdIntegrand (wf x) (wr x) ∂μ₀ := by
+    conv_lhs => rw [two_mul]
+    conv_lhs => rhs; rw [klDiv_forwardJumpMeasure_reverseJumpMeasure_symm Q hp₀ hp₀_sum hA]
+    rw [hkl1, hkl2,
+      ← lintegral_add_left (measurable_perspectiveFDivIntegrand hcvx a hwf_meas hwr_meas)]
+    refine lintegral_congr fun x ↦ ?_
+    exact perspectiveFDivIntegrand_mul_log_add_symm a ha
+      (div_nonneg (probFlux_nonneg Q hp₀ x.1.2 x.2.1) hA.le)
+      (div_nonneg (probFlux_nonneg Q hp₀ x.1.2 x.2.1.symm) hA.le)
+  have hprod_ent_meas :
+      let _ : MeasurableSpace S := ⊤
+      Measurable (fun y : (S × S) × ℝ ↦
+        entropyProdIntegrand (probFlux Q p₀ y.2 y.1.1 y.1.2 / dynamicalActivity Q p₀ τ)
+          (probFlux Q p₀ y.2 y.1.2 y.1.1 / dynamicalActivity Q p₀ τ)) := by
+    let _ : MeasurableSpace S := ⊤
+    exact measurable_entropyProdIntegrand
+      (measurable_prod_of_continuous (fun n m t ↦ probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
+        fun n m ↦ (continuous_probFlux Q hp₀ hp₀_sum n m).div_const _)
+      (measurable_prod_of_continuous (fun n m t ↦ probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)
+        fun n m ↦ (continuous_probFlux Q hp₀ hp₀_sum m n).div_const _)
+  rw [lintegral_jumpTimeBaseMeasure τ (fun n m t ↦
+      entropyProdIntegrand (probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
+        (probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)) hprod_ent_meas] at htwo_kl
+  have hscale (t : ℝ) :
+      (∑' p : S × S, if p.1 ≠ p.2 then
+        entropyProdIntegrand (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ)
+          (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) else 0) =
+      (ENNReal.ofReal (dynamicalActivity Q p₀ τ))⁻¹ *
+        ∑' p : S × S, if p.1 ≠ p.2 then
+          entropyProdIntegrand (probFlux Q p₀ t p.1 p.2) (probFlux Q p₀ t p.2 p.1) else 0 := by
+    rw [← ENNReal.tsum_mul_left]
+    refine tsum_congr fun p ↦ ?_
+    split_ifs with hp
+    · exact entropyProdIntegrand_div hA
+    · simp
+  simp_rw [hscale] at htwo_kl
+  rw [lintegral_const_mul' _ _ (ENNReal.inv_ne_top.mpr (ENNReal.ofReal_pos.mpr hA).ne'),
+    hA_eq] at htwo_kl
+  have hmul_A := congrArg (dynamicalActivityENN Q p₀ τ * ·) htwo_kl
+  conv_rhs at hmul_A =>
+    rw [← mul_assoc, ENNReal.mul_inv_cancel (by rw [← hA_eq]; exact (ENNReal.ofReal_pos.mpr hA).ne')
+      hA_ne_top, one_mul]
+  have hdiv2 := congrArg ((1 / 2 : ℝ≥0∞) * ·) hmul_A
+  rw [← totalEntropyProdENN_def] at hdiv2
+  rw [← hdiv2]
+  calc (1 / 2 : ℝ≥0∞) * (dynamicalActivityENN Q p₀ τ *
+        (2 * klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)))
+      = ((1 / 2 : ℝ≥0∞) * 2) * (dynamicalActivityENN Q p₀ τ *
+          klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)) := by ring
+    _ = dynamicalActivityENN Q p₀ τ *
+          klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) := by
+        rw [one_div, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
 
-/-- **Entropy production–KL divergence identity (`\label{tkur_1_6}`, eq. 380)**:
+/-- **Entropy production–KL divergence identity (Eq. (42))**:
 `Σ_τ = 𝒜_τ D(P ‖ P†)`. -/
-theorem totalEntropyProd_eq_dynamicalActivity_mul_toReal_klDiv {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
+theorem totalEntropyProd_eq_dynamicalActivity_mul_toReal_klDiv {S : Type*} [Countable S]
+    (Q : QMatrix S) {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hp₀_sum : Summable p₀)
+    {τ : ℝ} (hA : 0 < dynamicalActivity Q p₀ τ) :
     totalEntropyProd Q p₀ τ =
       dynamicalActivity Q p₀ τ *
         (klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal := by
-  have hA : 0 < dynamicalActivity Q p₀ τ := dynamicalActivity_pos hQ hp₀ hτ hact
-  obtain ⟨hkl_eq, htot_nn⟩ :=
-    klDiv_forwardJumpMeasure_reverseJumpMeasure_eq_ofReal hQ hp₀ hldb hτ hact
-  rw [hkl_eq, ENNReal.toReal_ofReal htot_nn]
-  field_simp [hA.ne']
+  rw [totalEntropyProd_def, totalEntropyProdENN_eq_dynamicalActivityENN_mul_klDiv Q hp₀ hp₀_sum hA,
+    ENNReal.toReal_mul, dynamicalActivity_def]
 
-/-- **Pseudo-entropy production–triangular discrimination identity (`\label{tkur_1_6}`, eq. 381)**:
-`Σ_τ^{ps} = 2 𝒜_τ Δ(P, P†)`. -/
-theorem pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc {S : Type*}
-    [Fintype S] [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator)
-    {p₀ : S → ℝ} (hp₀ : ∀ i, 0 < p₀ i)
-    (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    pseudoEntropyProd Q p₀ τ =
-      2 * dynamicalActivity Q p₀ τ *
-        (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal := by
+/-- **`ENNReal` pseudo-entropy production–triangular discrimination identity (Eq. (43))**:
+`pseudoEntropyProdENN Q p₀ τ = 2 * dynamicalActivityENN Q p₀ τ * Δ(P, P†)`. -/
+theorem pseudoEntropyProdENN_eq_two_mul_dynamicalActivityENN_mul_triangularDisc {S : Type*}
+    [Countable S] (Q : QMatrix S) {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hp₀_sum : Summable p₀)
+    {τ : ℝ} (hA : 0 < dynamicalActivity Q p₀ τ) :
+    pseudoEntropyProdENN Q p₀ τ =
+      2 * dynamicalActivityENN Q p₀ τ *
+        triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) := by
   classical
-  have := isProbabilityMeasure_forwardJumpMeasure hQ hp₀ hτ hact
-  have := isProbabilityMeasure_reverseJumpMeasure hQ hp₀ hτ hact
-  have := isFiniteMeasure_jumpTimeBaseMeasure S τ
-  have hA : 0 < dynamicalActivity Q p₀ τ := dynamicalActivity_pos hQ hp₀ hτ hact
+  have := isProbabilityMeasure_forwardJumpMeasure Q hp₀ hp₀_sum hA
+  have := isProbabilityMeasure_reverseJumpMeasure Q hp₀ hp₀_sum hA
+  have hA_ne_top : dynamicalActivityENN Q p₀ τ ≠ ⊤ :=
+    (ENNReal.toReal_pos_iff.mp (by simpa [dynamicalActivity_def] using hA)).2.ne
+  have hA_eq : ENNReal.ofReal (dynamicalActivity Q p₀ τ) = dynamicalActivityENN Q p₀ τ := by
+    rw [dynamicalActivity_def, ENNReal.ofReal_toReal hA_ne_top]
   set μ₀ := jumpTimeBaseMeasure S τ
+  set wf : JumpTimeSpace S τ → ℝ := fun x ↦
+    probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ
+  set wr : JumpTimeSpace S τ → ℝ := fun x ↦
+    probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ
+  have hwf_meas : Measurable wf :=
+    measurable_jumpTimeCoord τ (fun n m t ↦ probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
+      fun n m ↦ (continuous_probFlux Q hp₀ hp₀_sum n m).div_const _
+  have hwr_meas : Measurable wr :=
+    measurable_jumpTimeCoord τ (fun n m t ↦ probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)
+      fun n m ↦ (continuous_probFlux Q hp₀ hp₀_sum m n).div_const _
+  have hrn_f :
+      (fun x ↦ ((forwardJumpMeasure Q p₀ τ).rnDeriv μ₀ x).toReal) =ᵐ[μ₀] wf := by
+    rw [forwardJumpMeasure_def]
+    filter_upwards [μ₀.rnDeriv_withDensity hwf_meas.ennreal_ofReal] with x hx
+    rw [hx]
+    exact ENNReal.toReal_ofReal (div_nonneg (probFlux_nonneg Q hp₀ x.1.2 x.2.1) hA.le)
+  have hrn_r :
+      (fun x ↦ ((reverseJumpMeasure Q p₀ τ).rnDeriv μ₀ x).toReal) =ᵐ[μ₀] wr := by
+    rw [reverseJumpMeasure_def]
+    filter_upwards [μ₀.rnDeriv_withDensity hwr_meas.ennreal_ofReal] with x hx
+    rw [hx]
+    exact ENNReal.toReal_ofReal (div_nonneg (probFlux_nonneg Q hp₀ x.1.2 x.2.1.symm) hA.le)
   have hac_f : forwardJumpMeasure Q p₀ τ ≪ μ₀ := by
     rw [forwardJumpMeasure_def]; exact withDensity_absolutelyContinuous _ _
   have hac_r : reverseJumpMeasure Q p₀ τ ≪ μ₀ := by
     rw [reverseJumpMeasure_def]; exact withDensity_absolutelyContinuous _ _
-  have htd_int : (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal =
-      ∫ x : JumpTimeSpace S τ,
-        (probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ -
-          probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ) ^ 2 /
-          (2 * (probFlux Q p₀ x.1.2 x.1.1.1 x.1.1.2 / dynamicalActivity Q p₀ τ +
-            probFlux Q p₀ x.1.2 x.1.1.2 x.1.1.1 / dynamicalActivity Q p₀ τ)) ∂μ₀ := by
-    rw [toReal_triangularDisc_eq_integral (by rw [measure_univ, measure_univ]) hac_f hac_r]
-    refine integral_congr_ae ?_
-    filter_upwards [rnDeriv_forwardJumpMeasure hQ hp₀ hτ hact,
-      rnDeriv_reverseJumpMeasure hQ hp₀ hτ hact] with x hxf hxr
+  have htd : triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) =
+      ∫⁻ x, ENNReal.ofReal ((wf x - wr x) ^ 2 / (2 * (wf x + wr x))) ∂μ₀ := by
+    rw [triangularDisc_eq_lintegral (by rw [measure_univ, measure_univ]) hac_f hac_r]
+    refine lintegral_congr_ae ?_
+    filter_upwards [hrn_f, hrn_r] with x hxf hxr
     rw [hxf, hxr]
-  have htd_cont_pair : ∀ p : S × S, p.1 ≠ p.2 →
-      ContinuousOn (fun t : ℝ ↦
-        (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ -
-          probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) ^ 2 /
-          (2 * (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ +
-            probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ))) (Set.Icc 0 τ) := by
-    intro p hp
-    by_cases hQ0 : Q p.2 p.1 = 0
-    · have hQ0' : Q p.1 p.2 = 0 := by
-        by_contra hne
-        have hpos : 0 < Q p.1 p.2 := lt_of_le_of_ne (hQ.offDiag hp) (Ne.symm hne)
-        exact absurd ((hldb p.2 p.1 hp.symm).mpr hpos).ne' (not_not.mpr hQ0)
-      have hzero : (fun t : ℝ ↦
-          (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ -
+  have hprod_td_meas :
+      let _ : MeasurableSpace S := ⊤
+      Measurable (fun y : (S × S) × ℝ ↦ ENNReal.ofReal
+        ((probFlux Q p₀ y.2 y.1.1 y.1.2 / dynamicalActivity Q p₀ τ -
+            probFlux Q p₀ y.2 y.1.2 y.1.1 / dynamicalActivity Q p₀ τ) ^ 2 /
+          (2 * (probFlux Q p₀ y.2 y.1.1 y.1.2 / dynamicalActivity Q p₀ τ +
+            probFlux Q p₀ y.2 y.1.2 y.1.1 / dynamicalActivity Q p₀ τ)))) := by
+    let _ : MeasurableSpace S := ⊤
+    have hf1 := measurable_prod_of_continuous
+      (fun n m t ↦ probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ)
+      fun n m ↦ (continuous_probFlux Q hp₀ hp₀_sum n m).div_const _
+    have hf2 := measurable_prod_of_continuous
+      (fun n m t ↦ probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)
+      fun n m ↦ (continuous_probFlux Q hp₀ hp₀_sum m n).div_const _
+    exact (((hf1.sub hf2).pow_const 2).div (measurable_const.mul (hf1.add hf2))).ennreal_ofReal
+  rw [lintegral_jumpTimeBaseMeasure τ (fun n m t ↦ ENNReal.ofReal
+      ((probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ -
+          probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ) ^ 2 /
+        (2 * (probFlux Q p₀ t n m / dynamicalActivity Q p₀ τ +
+          probFlux Q p₀ t m n / dynamicalActivity Q p₀ τ)))) hprod_td_meas] at htd
+  have hscale (t : ℝ) :
+      (∑' p : S × S, if p.1 ≠ p.2 then ENNReal.ofReal
+        ((probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ -
             probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) ^ 2 /
-            (2 * (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ +
-              probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ))) = fun _ ↦ 0 := by
-        ext t; simp [probFlux_def, hQ0, hQ0']
-      rw [hzero]; exact continuousOn_const
-    · have hQ1_pos : 0 < Q p.2 p.1 := lt_of_le_of_ne (hQ.offDiag hp.symm) (Ne.symm hQ0)
-      have hQ2_pos : 0 < Q p.1 p.2 := (hldb p.2 p.1 hp.symm).mp hQ1_pos
-      refine (((((continuous_probFlux Q p₀ p.1 p.2).div_const _).sub
-        ((continuous_probFlux Q p₀ p.2 p.1).div_const _)).pow 2).continuousOn).div
-        ((continuous_const.mul (((continuous_probFlux Q p₀ p.1 p.2).div_const _).add
-          ((continuous_probFlux Q p₀ p.2 p.1).div_const _))).continuousOn) ?_
-      intro t ht
-      have hpos1 : 0 < probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ :=
-        div_pos (mul_pos (ctmcStateProb_pos hQ hp₀ ht.1 p.2) hQ1_pos) hA
-      have hpos2 : 0 < probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ :=
-        div_pos (mul_pos (ctmcStateProb_pos hQ hp₀ ht.1 p.1) hQ2_pos) hA
-      linarith
-  rw [htd_int, integral_jumpTimeBaseMeasure hτ.le
-    (fun y : (S × S) × ℝ ↦
-      (probFlux Q p₀ y.2 y.1.1 y.1.2 / dynamicalActivity Q p₀ τ -
-        probFlux Q p₀ y.2 y.1.2 y.1.1 / dynamicalActivity Q p₀ τ) ^ 2 /
-        (2 * (probFlux Q p₀ y.2 y.1.1 y.1.2 / dynamicalActivity Q p₀ τ +
-          probFlux Q p₀ y.2 y.1.2 y.1.1 / dynamicalActivity Q p₀ τ)))
-    htd_cont_pair]
-  have hint_congr : ∫ t in (0 : ℝ)..τ,
-      ∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 ≠ p.2),
-        (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ -
-          probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) ^ 2 /
           (2 * (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ +
-            probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ)) =
-      ∫ t in (0 : ℝ)..τ, (1 / dynamicalActivity Q p₀ τ) *
-        (∑ p ∈ Finset.univ.filter (fun p : S × S ↦ p.1 < p.2),
-          (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) ^ 2 /
-            jumpFreq Q p₀ t p.1 p.2) := by
-    refine intervalIntegral.integral_congr fun t _ ↦ ?_
-    rw [sum_offDiag_eq_sum_lt_add (fun p : S × S ↦
-      (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ -
-        probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) ^ 2 /
-        (2 * (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ +
-          probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ))), Finset.mul_sum]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    simp only [Prod.fst_swap, Prod.snd_swap, jumpFreq_def]
-    by_cases hsum0 : probFlux Q p₀ t p.1 p.2 + probFlux Q p₀ t p.2 p.1 = 0
-    · have hsum0' : probFlux Q p₀ t p.2 p.1 + probFlux Q p₀ t p.1 p.2 = 0 := by linarith
-      have hden1 : 2 * (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ +
-          probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) = 0 := by
-        rw [← add_div, hsum0, zero_div, mul_zero]
-      have hden2 : 2 * (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ +
-          probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) = 0 := by
-        rw [← add_div, hsum0', zero_div, mul_zero]
-      simp [hden1, hden2, hsum0]
-    · have hsum0' : probFlux Q p₀ t p.2 p.1 + probFlux Q p₀ t p.1 p.2 ≠ 0 := fun h ↦
-        hsum0 (by linarith)
-      have hden1 : 2 * (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ +
-          probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) ≠ 0 := by
-        rw [← add_div]; exact mul_ne_zero two_ne_zero (div_ne_zero hsum0 hA.ne')
-      have hden2 : 2 * (probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ +
-          probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ) ≠ 0 := by
-        rw [← add_div]; exact mul_ne_zero two_ne_zero (div_ne_zero hsum0' hA.ne')
-      field_simp [hA.ne', hsum0, hsum0', hden1, hden2]
-      ring
-  rw [hint_congr, intervalIntegral.integral_const_mul, pseudoEntropyProd_def]
-  field_simp [hA.ne']
+            probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ))) else 0) =
+      (2 * ENNReal.ofReal (dynamicalActivity Q p₀ τ))⁻¹ *
+        ∑' p : S × S, if p.1 ≠ p.2 then
+          ENNReal.ofReal ((probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) ^ 2 /
+            jumpFreq Q p₀ t p.1 p.2) else 0 := by
+    rw [← ENNReal.tsum_mul_left]
+    refine tsum_congr fun p ↦ ?_
+    split_ifs with hp
+    · have hpos_2A : 0 < 2 * dynamicalActivity Q p₀ τ := mul_pos zero_lt_two hA
+      have hinv : (2 * ENNReal.ofReal (dynamicalActivity Q p₀ τ))⁻¹ =
+          ENNReal.ofReal ((2 * dynamicalActivity Q p₀ τ)⁻¹) := by
+        rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by positivity),
+          ENNReal.ofReal_inv_of_pos hpos_2A]
+      rw [hinv, ← ENNReal.ofReal_mul (inv_nonneg.mpr hpos_2A.le)]
+      congr 1
+      rw [jumpFreq_def]
+      by_cases hsum0 : probFlux Q p₀ t p.1 p.2 + probFlux Q p₀ t p.2 p.1 = 0
+      · have hden : 2 * (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ +
+            probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) = 0 := by
+          rw [← add_div, hsum0, zero_div, mul_zero]
+        simp [hsum0, hden]
+      · have hden : 2 * (probFlux Q p₀ t p.1 p.2 / dynamicalActivity Q p₀ τ +
+            probFlux Q p₀ t p.2 p.1 / dynamicalActivity Q p₀ τ) ≠ 0 := by
+          rw [← add_div]; exact mul_ne_zero two_ne_zero (div_ne_zero hsum0 hA.ne')
+        field_simp [hA.ne', hsum0, hden]
+    · simp
+  simp_rw [hscale] at htd
+  rw [lintegral_const_mul' _ _
+      (ENNReal.inv_ne_top.mpr (mul_ne_zero two_ne_zero (ENNReal.ofReal_pos.mpr hA).ne')),
+    ← pseudoEntropyProdENN_def, hA_eq] at htd
+  have hmul := congrArg ((2 * dynamicalActivityENN Q p₀ τ) * ·) htd
+  rw [← mul_assoc,
+    ENNReal.mul_inv_cancel
+      (by rw [← hA_eq]; exact mul_ne_zero two_ne_zero (ENNReal.ofReal_pos.mpr hA).ne')
+      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hA_ne_top),
+    one_mul] at hmul
+  exact hmul.symm
 
-end JumpTimeMeasures
+/-- **Pseudo-entropy production–triangular discrimination identity (Eq. (43))**:
+`Σ_τ^{ps} = 2 𝒜_τ Δ(P, P†)`. -/
+theorem pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc {S : Type*}
+    [Countable S] (Q : QMatrix S) {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hp₀_sum : Summable p₀)
+    {τ : ℝ} (hA : 0 < dynamicalActivity Q p₀ τ) :
+    pseudoEntropyProd Q p₀ τ =
+      2 * dynamicalActivity Q p₀ τ *
+        (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal := by
+  rw [pseudoEntropyProd_def,
+    pseudoEntropyProdENN_eq_two_mul_dynamicalActivityENN_mul_triangularDisc Q hp₀ hp₀_sum hA,
+    ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofNat, dynamicalActivity_def]
 
-/-! ### 4. Binary KL divergence, unified thermodynamic-kinetic inequality, and witness -/
+end DivergenceIdentities
+
+/-! ### 2. Binary KL divergence and unified thermodynamic-kinetic inequality -/
 
 section UnifiedInequality
 
@@ -1303,114 +520,582 @@ theorem monotoneOn_deriv_binaryFDivReal_klGen_div :
     exact div_nonneg hψ_pos.le (sq_nonneg t)
   exact hh_mono.congr fun _ ht ↦ (deriv_binaryFDivReal_klGen_div_eq ht).symm
 
-private lemma perspectiveFDiv_klGen_eq_klDiv {α : Type*} [MeasurableSpace α]
-    (P Q : Measure α) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
-    perspectiveFDiv klGen P Q = klDiv P Q :=
-  perspectiveFDiv_mul_log_eq_klDiv P Q
+private lemma binaryFDiv_klGen_sqrt_pseudo_le_klDiv {S : Type*} [Countable S] (Q : QMatrix S)
+    {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hp₀_sum : Summable p₀)
+    {τ : ℝ} (hA : 0 < dynamicalActivity Q p₀ τ) :
+    binaryFDiv klGen
+        (Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ))) ≤
+      klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) := by
+  have := isProbabilityMeasure_forwardJumpMeasure Q hp₀ hp₀_sum hA
+  have := isProbabilityMeasure_reverseJumpMeasure Q hp₀ hp₀_sum hA
+  have hth1 := symmFDiv_ge_binaryFDiv_sqrt_triangularDisc strictConvexOn_klGen klGen_one
+    differentiableOn_klGen differentiableOn_deriv_klGen monotoneOn_deriv_binaryFDivReal_klGen_div
+    (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)
+  rw [symmFDiv_def, show klGen = fun t : ℝ ↦ t * Real.log t from funext klGen_def,
+    perspectiveFDiv_mul_log_eq_klDiv, perspectiveFDiv_mul_log_eq_klDiv,
+    ← klDiv_forwardJumpMeasure_reverseJumpMeasure_symm Q hp₀ hp₀_sum hA,
+    ENNReal.add_div, ENNReal.add_halves] at hth1
+  have harg : (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal =
+      pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ) := by
+    rw [pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc Q hp₀ hp₀_sum hA]
+    field_simp [hA.ne']
+  rwa [harg] at hth1
 
 private lemma binaryFDiv_klGen_one_eq_top : binaryFDiv klGen 1 = ⊤ := by
-  rw [binaryFDiv_def, perspectiveFDiv_klGen_eq_klDiv]
+  rw [binaryFDiv_def, show klGen = fun t : ℝ ↦ t * Real.log t from funext klGen_def,
+    perspectiveFDiv_mul_log_eq_klDiv]
   refine klDiv_of_not_ac fun hac ↦ ?_
   have hr : binaryMeasureRight 1 ({false} : Set Bool) = 0 := by
     rw [binaryMeasureRight_def,
       bernoulliMeasure_apply_of_notMem_of_mem _ (MeasurableSet.singleton false) (by decide) rfl,
       ENNReal.coe_eq_zero]
-    ext
-    simp [unitInterval.coe_symm_eq]
+    ext; simp [unitInterval.coe_symm_eq]
   have hl := hac hr
   have hl1 : binaryMeasureLeft 1 ({false} : Set Bool) = 1 := by
     rw [binaryMeasureLeft_def,
       bernoulliMeasure_apply_of_notMem_of_mem _ (MeasurableSet.singleton false) (by decide) rfl,
       ENNReal.coe_eq_one]
-    ext
-    simp [unitInterval.coe_symm_eq]
-  rw [hl1] at hl
-  exact one_ne_zero hl
-
-private lemma binaryFDiv_klGen_sqrt_pseudo_le_klDiv {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    binaryFDiv klGen
-        (Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ))) ≤
-      klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) := by
-  have := isProbabilityMeasure_forwardJumpMeasure hQ hp₀ hτ hact
-  have := isProbabilityMeasure_reverseJumpMeasure hQ hp₀ hτ hact
-  have hA : 0 < dynamicalActivity Q p₀ τ := dynamicalActivity_pos hQ hp₀ hτ hact
-  have hth1 := symmFDiv_ge_binaryFDiv_sqrt_triangularDisc strictConvexOn_klGen klGen_one
-    differentiableOn_klGen differentiableOn_deriv_klGen monotoneOn_deriv_binaryFDivReal_klGen_div
-    (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)
-  rw [symmFDiv_def, perspectiveFDiv_klGen_eq_klDiv, perspectiveFDiv_klGen_eq_klDiv,
-    ← klDiv_forwardJumpMeasure_reverseJumpMeasure_symm hQ hp₀ hτ hact,
-    ENNReal.add_div, ENNReal.add_halves] at hth1
-  have harg : (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal =
-      pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ) := by
-    rw [pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc
-      hQ hp₀ hldb hτ hact]
-    field_simp [hA.ne']
-  rwa [harg] at hth1
-
-private lemma sqrt_pseudoEntropyProd_div_lt_one {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ)) < 1 := by
-  have := isProbabilityMeasure_forwardJumpMeasure hQ hp₀ hτ hact
-  have := isProbabilityMeasure_reverseJumpMeasure hQ hp₀ hτ hact
-  have hA : 0 < dynamicalActivity Q p₀ τ := dynamicalActivity_pos hQ hp₀ hτ hact
-  have hle : Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ)) ≤ 1 := by
-    rw [pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc
-      hQ hp₀ hldb hτ hact,
-      show 2 * dynamicalActivity Q p₀ τ *
-        (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal /
-        (2 * dynamicalActivity Q p₀ τ) =
-        (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal by
-        field_simp [hA.ne'], Real.sqrt_le_one]
-    simpa using ENNReal.toReal_mono ENNReal.one_ne_top
-      (triangularDisc_le_one (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ))
-  refine lt_of_le_of_ne hle fun hr1 ↦ ?_
-  have hth1 := binaryFDiv_klGen_sqrt_pseudo_le_klDiv hQ hp₀ hldb hτ hact
-  rw [hr1, binaryFDiv_klGen_one_eq_top, top_le_iff,
-    (klDiv_forwardJumpMeasure_reverseJumpMeasure_eq_ofReal hQ hp₀ hldb hτ hact).1] at hth1
-  exact ENNReal.ofReal_ne_top hth1
+    ext; simp [unitInterval.coe_symm_eq]
+  rw [hl1] at hl; exact one_ne_zero hl
 
 /-- **Unified Thermodynamic-Kinetic Inequality (`ENNReal` form, eq. 385)**:
-`ENNReal.ofReal 𝒜_τ * binaryFDiv klGen (√(Σ_τ^{ps} / (2 𝒜_τ))) ≤ ENNReal.ofReal Σ_τ`. -/
-theorem ennreal_unified_thermo_kinetic_ineq {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
-    ENNReal.ofReal (dynamicalActivity Q p₀ τ) *
+`𝒜_τ * binaryFDiv klGen (√(Σ_τ^{ps} / (2 𝒜_τ))) ≤ totalEntropyProdENN Q p₀ τ`, holding for
+every countable-state `QMatrix S` and nonnegative summable `p₀` with `0 < dynamicalActivity Q p₀ τ`
+(without local detailed balance, strict positivity of `p₀`, `[Fintype S]`, or `[LinearOrder S]`). -/
+theorem ennreal_unified_thermo_kinetic_ineq {S : Type*} [Countable S] (Q : QMatrix S)
+    {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hp₀_sum : Summable p₀)
+    {τ : ℝ} (hA : 0 < dynamicalActivity Q p₀ τ) :
+    dynamicalActivityENN Q p₀ τ *
         binaryFDiv klGen (Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ))) ≤
-      ENNReal.ofReal (totalEntropyProd Q p₀ τ) := by
-  rw [totalEntropyProd_eq_dynamicalActivity_mul_toReal_klDiv hQ hp₀ hldb hτ hact,
-    ENNReal.ofReal_mul (dynamicalActivity_pos hQ hp₀ hτ hact).le, ENNReal.ofReal_toReal (by
-      rw [(klDiv_forwardJumpMeasure_reverseJumpMeasure_eq_ofReal hQ hp₀ hldb hτ hact).1]
-      exact ENNReal.ofReal_ne_top)]
-  exact mul_le_mul_right (binaryFDiv_klGen_sqrt_pseudo_le_klDiv hQ hp₀ hldb hτ hact) _
+      totalEntropyProdENN Q p₀ τ := by
+  rw [totalEntropyProdENN_eq_dynamicalActivityENN_mul_klDiv Q hp₀ hp₀_sum hA]
+  exact mul_le_mul_right (binaryFDiv_klGen_sqrt_pseudo_le_klDiv Q hp₀ hp₀_sum hA) _
 
 /-- **Unified Thermodynamic-Kinetic Inequality (eq. 385)**:
 `𝒜_τ g(√(Σ_τ^{ps} / (2 𝒜_τ))) ≤ Σ_τ`, where `g(t) = t ln((1 + t) / (1 - t))` is the binary
-Kullback–Leibler divergence. -/
-theorem unified_thermo_kinetic_ineq {S : Type*} [Fintype S]
-    [LinearOrder S] {Q : Matrix S S ℝ} (hQ : Q.IsMarkovGenerator) {p₀ : S → ℝ}
-    (hp₀ : ∀ i, 0 < p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
-    {τ : ℝ} (hτ : 0 < τ) (hact : ∃ m n, m ≠ n ∧ 0 < Q m n) :
+Kullback–Leibler divergence, holding for any countable-state `QMatrix S`, nonnegative summable
+`p₀` with `0 < 𝒜_τ` and finite entropy production `totalEntropyProdENN Q p₀ τ ≠ ⊤`. -/
+theorem unified_thermo_kinetic_ineq {S : Type*} [Countable S] (Q : QMatrix S)
+    {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hp₀_sum : Summable p₀)
+    {τ : ℝ} (hA : 0 < dynamicalActivity Q p₀ τ) (hEnt : totalEntropyProdENN Q p₀ τ ≠ ⊤) :
     dynamicalActivity Q p₀ τ *
         binaryFDivReal klGen
           (Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ))) ≤
       totalEntropyProd Q p₀ τ := by
-  have hth1 := binaryFDiv_klGen_sqrt_pseudo_le_klDiv hQ hp₀ hldb hτ hact
+  have := isProbabilityMeasure_forwardJumpMeasure Q hp₀ hp₀_sum hA
+  have := isProbabilityMeasure_reverseJumpMeasure Q hp₀ hp₀_sum hA
+  have hkl_ne_top : klDiv (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ) ≠ ⊤ := by
+    intro htop
+    have heq := totalEntropyProdENN_eq_dynamicalActivityENN_mul_klDiv Q hp₀ hp₀_sum hA
+    rw [htop, ENNReal.mul_top
+      (ENNReal.toReal_pos_iff.mp (by simpa [dynamicalActivity_def] using hA)).1.ne'] at heq
+    exact hEnt heq
+  have hlt1 : Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ)) < 1 := by
+    have hle : Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ)) ≤ 1 := by
+      rw [pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc Q hp₀ hp₀_sum hA,
+        show 2 * dynamicalActivity Q p₀ τ *
+          (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal /
+          (2 * dynamicalActivity Q p₀ τ) =
+          (triangularDisc (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ)).toReal by
+          field_simp [hA.ne'], Real.sqrt_le_one]
+      simpa using ENNReal.toReal_mono ENNReal.one_ne_top
+        (triangularDisc_le_one (forwardJumpMeasure Q p₀ τ) (reverseJumpMeasure Q p₀ τ))
+    refine lt_of_le_of_ne hle fun hr1 ↦ ?_
+    have hth1 := binaryFDiv_klGen_sqrt_pseudo_le_klDiv Q hp₀ hp₀_sum hA
+    rw [hr1, binaryFDiv_klGen_one_eq_top, top_le_iff] at hth1
+    exact hkl_ne_top hth1
+  have hth1 := binaryFDiv_klGen_sqrt_pseudo_le_klDiv Q hp₀ hp₀_sum hA
   rw [binaryFDiv_eq_ofReal_binaryFDivReal strictConvexOn_klGen.convexOn klGen_one
-    (Real.sqrt_nonneg _) (sqrt_pseudoEntropyProd_div_lt_one hQ hp₀ hldb hτ hact)] at hth1
-  rw [totalEntropyProd_eq_dynamicalActivity_mul_toReal_klDiv hQ hp₀ hldb hτ hact]
-  refine mul_le_mul_of_nonneg_left ((ENNReal.ofReal_le_iff_le_toReal ?_).mp hth1)
-    (dynamicalActivity_pos hQ hp₀ hτ hact).le
-  rw [(klDiv_forwardJumpMeasure_reverseJumpMeasure_eq_ofReal hQ hp₀ hldb hτ hact).1]
-  exact ENNReal.ofReal_ne_top
+    (Real.sqrt_nonneg _) hlt1] at hth1
+  rw [totalEntropyProd_eq_dynamicalActivity_mul_toReal_klDiv Q hp₀ hp₀_sum hA]
+  exact mul_le_mul_of_nonneg_left ((ENNReal.ofReal_le_iff_le_toReal hkl_ne_top).mp hth1) hA.le
 
-/-- Concrete asymmetric 2-state Markov generator `Q = !![-1, 1; 2, -2]` witnessing non-vacuity
-of the thermodynamic-kinetic inequality. -/
+end UnifiedInequality
+
+/-! ### 3. Finite-state LDB finiteness criterion, eq. (359), and witnesses -/
+
+section LDBAndWitnesses
+
+private lemma transProbStep_eq_zero_of_not_reachable {S : Type*}
+    (Q : QMatrix S) {x y : S}
+    (hnr : ¬ Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < Q u v) x y) (n : ℕ) (t : ℝ≥0) :
+    Q.transProbStep n t x y = 0 := by
+  induction n generalizing x t with
+  | zero =>
+    have hne : x ≠ y := fun h ↦ hnr (h ▸ Relation.ReflTransGen.refl)
+    exact Q.transProbStep_zero_of_ne t hne
+  | succ n ih =>
+    classical
+    have hne : x ≠ y := fun h ↦ hnr (h ▸ Relation.ReflTransGen.refl)
+    rw [Q.transProbStep_succ]
+    simp only [eq_false hne, ↓reduceIte, zero_add]
+    refine setLIntegral_eq_zero measurableSet_Ioo fun u _ ↦ ?_
+    have hzero_z (z : S) : (@ite _ (z = x) (Classical.propDecidable _) (0 : ℝ≥0∞)
+        (ENNReal.ofReal (Q x z) * Q.transProbStep n (t - u.toNNReal) z y)) = 0 := by
+      by_cases hzx : z = x
+      · simp [hzx]
+      · simp only [eq_false hzx, ↓reduceIte]
+        rcases (Q.nonneg_of_ne (Ne.symm hzx)).eq_or_lt with hQ0 | hQ_pos
+        · simp [← hQ0]
+        · have hnr_z : ¬ Relation.ReflTransGen (fun a b ↦ a ≠ b ∧ 0 < Q a b) z y := fun hz ↦
+            hnr (Relation.ReflTransGen.head ⟨Ne.symm hzx, hQ_pos⟩ hz)
+          rw [ih hnr_z, mul_zero]
+    rw [tsum_congr hzero_z, tsum_zero, mul_zero]; rfl
+
+private lemma transProb_eq_zero_of_not_reachable {S : Type*} [Countable S] [MeasurableSpace S]
+    [MeasurableSingletonClass S] (Q : QMatrix S) {x y : S}
+    (hnr : ¬ Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < Q u v) x y) (t : ℝ≥0) :
+    Q.transProb t x y = 0 := by
+  rw [Q.transProb_def, Q.transProbENN_eq_iSup_transProbStep]
+  simp [transProbStep_eq_zero_of_not_reachable Q hnr]
+
+private lemma transProb_ge_pow_of_reachable {S : Type*} [Countable S] [MeasurableSpace S]
+    [MeasurableSingletonClass S] (Q : QMatrix S) {τ : ℝ} (_hτ : 0 < τ) {x y : S}
+    (hr : Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < Q u v) x y) :
+    ∃ (k : ℕ) (c : ℝ), 0 < c ∧
+      ∀ t : ℝ, t ∈ Set.Ioc (0 : ℝ) τ → c * t ^ k ≤ Q.transProb t.toNNReal x y := by
+  classical
+  have hentry : ∃ (k : ℕ) (c : ℝ), 0 < c ∧ ∀ t : ℝ, t ∈ Set.Ioc (0 : ℝ) τ →
+      ENNReal.ofReal (c * t ^ k) ≤ Q.transProbENN t.toNNReal x y := by
+    induction hr using Relation.ReflTransGen.head_induction_on with
+    | refl =>
+      refine ⟨0, Real.exp (-Q.totalRate y * τ), Real.exp_pos _, fun t ht ↦ ?_⟩
+      simp only [pow_zero, mul_one]
+      refine (ENNReal.ofReal_le_ofReal ?_).trans (Q.transProbENN_diag_ge_exp t.toNNReal y)
+      rw [Real.exp_le_exp, Real.coe_toNNReal t ht.1.le]
+      exact mul_le_mul_of_nonpos_left ht.2 (neg_nonpos.mpr (Q.totalRate_nonneg y))
+    | @head a b hab _ ih =>
+      obtain ⟨k, c, hc_pos, hih⟩ := ih
+      set c' : ℝ := Real.exp (-Q.totalRate a * τ) * Q a b * c / (k + 1 : ℕ)
+      have hc'_pos : 0 < c' := div_pos
+        (mul_pos (mul_pos (Real.exp_pos _) hab.2) hc_pos) (Nat.cast_pos.mpr (Nat.succ_pos k))
+      refine ⟨k + 1, c', hc'_pos, fun t ht ↦ ?_⟩
+      have hbw := Q.transProbENN_backward_integral t.toNNReal a y
+      refine le_trans ?_ (hbw ▸ le_add_self)
+      have hterm (u : ℝ) (hu : u ∈ Set.Ioo (0 : ℝ) t) :
+          ENNReal.ofReal (Real.exp (-Q.totalRate a * τ) * Q a b * c * (t - u) ^ k) ≤
+            ENNReal.ofReal (Real.exp (-Q.totalRate a * u)) *
+              ∑' z : S, @ite _ (z = a) (Classical.propDecidable _) 0
+                (ENNReal.ofReal (Q a z) * Q.transProbENN (t.toNNReal - u.toNNReal) z y) := by
+        have hba : b ≠ a := hab.1.symm
+        have hexp : Real.exp (-Q.totalRate a * τ) ≤ Real.exp (-Q.totalRate a * u) := by
+          rw [Real.exp_le_exp]
+          exact mul_le_mul_of_nonpos_left (hu.2.le.trans ht.2)
+            (neg_nonpos.mpr (Q.totalRate_nonneg a))
+        have htu_mem : t - u ∈ Set.Ioc (0 : ℝ) τ := ⟨sub_pos.mpr hu.2, by linarith [hu.1, ht.2]⟩
+        have htu_nn : (t.toNNReal - u.toNNReal : ℝ≥0) = (t - u).toNNReal := by
+          ext; simp [ht.1.le, hu.1.le, hu.2.le]
+        have hih_u := htu_nn ▸ hih (t - u) htu_mem
+        calc ENNReal.ofReal (Real.exp (-Q.totalRate a * τ) * Q a b * c * (t - u) ^ k)
+            = ENNReal.ofReal (Real.exp (-Q.totalRate a * τ)) *
+                (ENNReal.ofReal (Q a b) * ENNReal.ofReal (c * (t - u) ^ k)) := by
+              rw [← ENNReal.ofReal_mul hab.2.le, ← ENNReal.ofReal_mul (Real.exp_pos _).le]; ring_nf
+          _ ≤ ENNReal.ofReal (Real.exp (-Q.totalRate a * u)) *
+                (ENNReal.ofReal (Q a b) * Q.transProbENN (t.toNNReal - u.toNNReal) b y) := by
+              refine mul_le_mul' (ENNReal.ofReal_le_ofReal hexp) (mul_le_mul_right hih_u _)
+          _ = ENNReal.ofReal (Real.exp (-Q.totalRate a * u)) *
+                @ite _ (b = a) (Classical.propDecidable _) 0
+                  (ENNReal.ofReal (Q a b) * Q.transProbENN (t.toNNReal - u.toNNReal) b y) := by
+              simp [hba]
+          _ ≤ ENNReal.ofReal (Real.exp (-Q.totalRate a * u)) *
+                ∑' z : S, @ite _ (z = a) (Classical.propDecidable _) 0
+                  (ENNReal.ofReal (Q a z) * Q.transProbENN (t.toNNReal - u.toNNReal) z y) :=
+              mul_le_mul_right (le_tsum (fun z : S ↦ @ite _ (z = a) (Classical.propDecidable _) 0
+                (ENNReal.ofReal (Q a z) * Q.transProbENN (t.toNNReal - u.toNNReal) z y)) b) _
+      have hint_pow : ∫⁻ u in Set.Ioo (0 : ℝ) t,
+          ENNReal.ofReal (Real.exp (-Q.totalRate a * τ) * Q a b * c * (t - u) ^ k) =
+          ENNReal.ofReal (c' * t ^ (k + 1)) := by
+        have hcont : Continuous (fun u : ℝ ↦
+            Real.exp (-Q.totalRate a * τ) * Q a b * c * (t - u) ^ k) := by fun_prop
+        have hnn : ∀ u ∈ Set.Ioo (0 : ℝ) t,
+            0 ≤ Real.exp (-Q.totalRate a * τ) * Q a b * c * (t - u) ^ k := fun u hu ↦
+          mul_nonneg (mul_nonneg (mul_nonneg (Real.exp_pos _).le hab.2.le) hc_pos.le)
+            (pow_nonneg (sub_nonneg.mpr hu.2.le) k)
+        rw [← ofReal_integral_eq_lintegral_ofReal (hcont.continuousOn.integrableOn_Icc.mono_set
+            Set.Ioo_subset_Icc_self) (ae_restrict_of_forall_mem measurableSet_Ioo hnn),
+          MeasureTheory.setIntegral_congr_set Ioo_ae_eq_Ioc,
+          ← intervalIntegral.integral_of_le ht.1.le,
+          intervalIntegral.integral_const_mul]
+        congr 1
+        have hcomp := intervalIntegral.integral_comp_sub_left (fun v : ℝ ↦ v ^ k) t
+          (a := (0 : ℝ)) (b := t)
+        simp only [sub_zero, sub_self] at hcomp
+        rw [hcomp, integral_pow, zero_pow (Nat.succ_ne_zero k), sub_zero]
+        dsimp [c']; push_cast; ring
+      rw [Real.coe_toNNReal t ht.1.le]
+      calc ENNReal.ofReal (c' * t ^ (k + 1))
+          = ∫⁻ u in Set.Ioo (0 : ℝ) t,
+              ENNReal.ofReal (Real.exp (-Q.totalRate a * τ) * Q a b * c * (t - u) ^ k) :=
+            hint_pow.symm
+        _ ≤ ∫⁻ u in Set.Ioo (0 : ℝ) t,
+              ENNReal.ofReal (Real.exp (-Q.totalRate a * u)) *
+                ∑' z : S, @ite _ (z = a) (Classical.propDecidable _) 0
+                  (ENNReal.ofReal (Q a z) * Q.transProbENN (t.toNNReal - u.toNNReal) z y) :=
+            setLIntegral_mono' measurableSet_Ioo hterm
+  obtain ⟨k, c, hc_pos, h⟩ := hentry
+  refine ⟨k, c, hc_pos, fun t ht ↦ ?_⟩
+  rw [← ENNReal.ofReal_le_ofReal_iff (Q.transProb_nonneg t.toNNReal x y), Q.ofReal_transProb]
+  exact h t ht
+
+private lemma pair_entropyProd_integrable_of_ldb {S : Type*} [Finite S] (Q : QMatrix S)
+    {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
+    {τ : ℝ} (hτ : 0 < τ) (p : S × S) (hne : p.1 ≠ p.2) :
+    (∀ t ∈ Set.Ioc (0 : ℝ) τ,
+      entropyProdIntegrand (probFlux Q p₀ t p.1 p.2) (probFlux Q p₀ t p.2 p.1) =
+        ENNReal.ofReal ((probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+          Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1))) ∧
+    IntegrableOn (fun t : ℝ ↦ (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+      Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)) (Set.Ioc 0 τ) ∧
+    (∀ t ∈ Set.Ioc (0 : ℝ) τ, 0 ≤ (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+      Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)) := by
+  let _ : MeasurableSpace S := ⊤
+  have : DiscreteMeasurableSpace S := ⟨fun _ ↦ trivial⟩
+  have : Fintype S := Fintype.ofFinite S
+  by_cases hQ0 : Q p.2 p.1 = 0
+  · have hQ0' : Q p.1 p.2 = 0 := by
+      by_contra h1
+      have hpos := (hldb p.2 p.1 hne.symm).mpr (lt_of_le_of_ne (Q.nonneg_of_ne hne) (Ne.symm h1))
+      exact hpos.ne' hQ0
+    have hzero (t : ℝ) :
+        probFlux Q p₀ t p.1 p.2 = 0 ∧ probFlux Q p₀ t p.2 p.1 = 0 := by
+      simp [probFlux_def, hQ0, hQ0']
+    refine ⟨fun t _ ↦ by simp [(hzero t).1, (hzero t).2, entropyProdIntegrand_def],
+      (integrableOn_zero.congr_fun (fun t _ ↦ by simp [(hzero t).1, (hzero t).2])
+        measurableSet_Ioc),
+      fun t _ ↦ by simp [(hzero t).1, (hzero t).2]⟩
+  · have hQ1_pos : 0 < Q p.2 p.1 := lt_of_le_of_ne (Q.nonneg_of_ne hne.symm) (Ne.symm hQ0)
+    have hQ2_pos : 0 < Q p.1 p.2 := (hldb p.2 p.1 hne.symm).mp hQ1_pos
+    by_cases hreach : ∃ i : S, 0 < p₀ i ∧
+        Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < Q u v) i p.2
+    · obtain ⟨i, hi_pos, hri_2⟩ := hreach
+      have hri_1 : Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < Q u v) i p.1 :=
+        Relation.ReflTransGen.tail hri_2 ⟨hne.symm, hQ1_pos⟩
+      obtain ⟨k₂, c₂, hc₂_pos, hbd₂⟩ := transProb_ge_pow_of_reachable Q hτ hri_2
+      obtain ⟨k₁, c₁, hc₁_pos, hbd₁⟩ := transProb_ge_pow_of_reachable Q hτ hri_1
+      set C₂ : ℝ := p₀ i * c₂ * Q p.2 p.1
+      set C₁ : ℝ := p₀ i * c₁ * Q p.1 p.2
+      have hC₂_pos : 0 < C₂ := by dsimp [C₂]; positivity
+      have hC₁_pos : 0 < C₁ := by dsimp [C₁]; positivity
+      set Mtop : ℝ := (∑ j : S, p₀ j + 1) * (max (Q p.2 p.1) (Q p.1 p.2) + 1)
+      have ha_low (t : ℝ) (ht : t ∈ Set.Ioc (0 : ℝ) τ) :
+          C₂ * t ^ k₂ ≤ probFlux Q p₀ t p.1 p.2 := by
+        rw [probFlux_def, ctmcStateProb_def, tsum_fintype]
+        calc C₂ * t ^ k₂ = (p₀ i * (c₂ * t ^ k₂)) * Q p.2 p.1 := by dsimp [C₂]; ring
+          _ ≤ (p₀ i * Q.transProb t.toNNReal i p.2) * Q p.2 p.1 :=
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left (hbd₂ t ht) (hp₀ i)) hQ1_pos.le
+          _ ≤ (∑ j : S, p₀ j * Q.transProb t.toNNReal j p.2) * Q p.2 p.1 :=
+              mul_le_mul_of_nonneg_right (Finset.single_le_sum
+                (fun j _ ↦ mul_nonneg (hp₀ j) (Q.transProb_nonneg _ j p.2)) (Finset.mem_univ i))
+                hQ1_pos.le
+      have hb_low (t : ℝ) (ht : t ∈ Set.Ioc (0 : ℝ) τ) :
+          C₁ * t ^ k₁ ≤ probFlux Q p₀ t p.2 p.1 := by
+        rw [probFlux_def, ctmcStateProb_def, tsum_fintype]
+        calc C₁ * t ^ k₁ = (p₀ i * (c₁ * t ^ k₁)) * Q p.1 p.2 := by dsimp [C₁]; ring
+          _ ≤ (p₀ i * Q.transProb t.toNNReal i p.1) * Q p.1 p.2 :=
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left (hbd₁ t ht) (hp₀ i)) hQ2_pos.le
+          _ ≤ (∑ j : S, p₀ j * Q.transProb t.toNNReal j p.1) * Q p.1 p.2 :=
+              mul_le_mul_of_nonneg_right (Finset.single_le_sum
+                (fun j _ ↦ mul_nonneg (hp₀ j) (Q.transProb_nonneg _ j p.1)) (Finset.mem_univ i))
+                hQ2_pos.le
+      have hsum_nn : 0 ≤ ∑ j : S, p₀ j := Finset.sum_nonneg fun j _ ↦ hp₀ j
+      have ha_up (t : ℝ) : probFlux Q p₀ t p.1 p.2 ≤ Mtop := by
+        rw [probFlux_def, ctmcStateProb_def, tsum_fintype]
+        have hp_le : ∑ j : S, p₀ j * Q.transProb t.toNNReal j p.2 ≤ ∑ j : S, p₀ j + 1 := by
+          calc ∑ j : S, p₀ j * Q.transProb t.toNNReal j p.2
+              ≤ ∑ j : S, p₀ j := Finset.sum_le_sum fun j _ ↦
+                  mul_le_of_le_one_right (hp₀ j) (Q.transProb_le_one _ j p.2)
+            _ ≤ ∑ j : S, p₀ j + 1 := le_add_of_nonneg_right zero_le_one
+        exact mul_le_mul hp_le (by linarith [le_max_left (Q p.2 p.1) (Q p.1 p.2)])
+          hQ1_pos.le (by linarith [hsum_nn])
+      have hb_up (t : ℝ) : probFlux Q p₀ t p.2 p.1 ≤ Mtop := by
+        rw [probFlux_def, ctmcStateProb_def, tsum_fintype]
+        have hp_le : ∑ j : S, p₀ j * Q.transProb t.toNNReal j p.1 ≤ ∑ j : S, p₀ j + 1 := by
+          calc ∑ j : S, p₀ j * Q.transProb t.toNNReal j p.1
+              ≤ ∑ j : S, p₀ j := Finset.sum_le_sum fun j _ ↦
+                  mul_le_of_le_one_right (hp₀ j) (Q.transProb_le_one _ j p.1)
+            _ ≤ ∑ j : S, p₀ j + 1 := le_add_of_nonneg_right zero_le_one
+        exact mul_le_mul hp_le (by linarith [le_max_right (Q p.2 p.1) (Q p.1 p.2)])
+          hQ2_pos.le (by linarith [hsum_nn])
+      have hlog_bd : ∀ {x C M : ℝ} {k : ℕ} {t : ℝ},
+          0 < C → 0 < t → C * t ^ k ≤ x → x ≤ M →
+          |Real.log x| ≤ max (|Real.log (C * t ^ k)|) (|Real.log M|) := by
+        intro x C M k t hC ht hx_low hx_up
+        have hCx_pos : 0 < C * t ^ k := mul_pos hC (pow_pos ht k)
+        rw [abs_le]
+        constructor
+        · calc -max (|Real.log (C * t ^ k)|) (|Real.log M|)
+              ≤ -|Real.log (C * t ^ k)| := neg_le_neg (le_max_left _ _)
+            _ ≤ Real.log (C * t ^ k) := neg_abs_le _
+            _ ≤ Real.log x := Real.log_le_log hCx_pos hx_low
+        · calc Real.log x ≤ Real.log M := Real.log_le_log (hCx_pos.trans_le hx_low) hx_up
+            _ ≤ |Real.log M| := le_abs_self _
+            _ ≤ max (|Real.log (C * t ^ k)|) (|Real.log M|) := le_max_right _ _
+      set A : ℝ := 2 * Mtop * (|Real.log C₂| + |Real.log C₁| + 2 * |Real.log Mtop|)
+      set B : ℝ := 2 * Mtop * ((k₂ : ℝ) + (k₁ : ℝ))
+      have ha_pos (t : ℝ) (ht : t ∈ Set.Ioc (0 : ℝ) τ) : 0 < probFlux Q p₀ t p.1 p.2 :=
+        lt_of_lt_of_le (mul_pos hC₂_pos (pow_pos ht.1 k₂)) (ha_low t ht)
+      have hb_pos (t : ℝ) (ht : t ∈ Set.Ioc (0 : ℝ) τ) : 0 < probFlux Q p₀ t p.2 p.1 :=
+        lt_of_lt_of_le (mul_pos hC₁_pos (pow_pos ht.1 k₁)) (hb_low t ht)
+      have hpt_bd (t : ℝ) (ht : t ∈ Set.Ioc (0 : ℝ) τ) :
+          ‖(probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+            Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)‖ ≤
+            A + B * |Real.log t| := by
+        have hla := hlog_bd hC₂_pos ht.1 (ha_low t ht) (ha_up t)
+        have hlb := hlog_bd hC₁_pos ht.1 (hb_low t ht) (hb_up t)
+        have hpow1 : |Real.log (C₂ * t ^ k₂)| ≤ |Real.log C₂| + (k₂ : ℝ) * |Real.log t| := by
+          rw [Real.log_mul hC₂_pos.ne' (pow_ne_zero k₂ ht.1.ne'), Real.log_pow]
+          exact (abs_add_le _ _).trans
+            (by rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg k₂ : (0 : ℝ) ≤ (k₂ : ℝ))])
+        have hpow2 : |Real.log (C₁ * t ^ k₁)| ≤ |Real.log C₁| + (k₁ : ℝ) * |Real.log t| := by
+          rw [Real.log_mul hC₁_pos.ne' (pow_ne_zero k₁ ht.1.ne'), Real.log_pow]
+          exact (abs_add_le _ _).trans
+            (by rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg k₁ : (0 : ℝ) ≤ (k₁ : ℝ))])
+        have hdiff_bd : |probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1| ≤ 2 * Mtop := by
+          calc |probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1|
+              ≤ |probFlux Q p₀ t p.1 p.2| + |probFlux Q p₀ t p.2 p.1| := abs_sub _ _
+            _ ≤ Mtop + Mtop := add_le_add
+                  (by rw [abs_of_nonneg (ha_pos t ht).le]; exact ha_up t)
+                  (by rw [abs_of_nonneg (hb_pos t ht).le]; exact hb_up t)
+            _ = 2 * Mtop := by ring
+        have hlog_sub : |Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)| ≤
+            (|Real.log C₂| + |Real.log C₁| + 2 * |Real.log Mtop|) +
+              ((k₂ : ℝ) + (k₁ : ℝ)) * |Real.log t| := by
+          rw [Real.log_div (ha_pos t ht).ne' (hb_pos t ht).ne']
+          calc |Real.log (probFlux Q p₀ t p.1 p.2) - Real.log (probFlux Q p₀ t p.2 p.1)|
+              ≤ |Real.log (probFlux Q p₀ t p.1 p.2)| +
+                  |Real.log (probFlux Q p₀ t p.2 p.1)| := abs_sub _ _
+            _ ≤ (|Real.log C₂| + (k₂ : ℝ) * |Real.log t| + |Real.log Mtop|) +
+                  (|Real.log C₁| + (k₁ : ℝ) * |Real.log t| + |Real.log Mtop|) := by
+                exact add_le_add
+                  (hla.trans (max_le (by linarith [hpow1, abs_nonneg (Real.log Mtop)])
+                    (by linarith [abs_nonneg (Real.log C₂),
+                      mul_nonneg (Nat.cast_nonneg k₂) (abs_nonneg (Real.log t))])))
+                  (hlb.trans (max_le (by linarith [hpow2, abs_nonneg (Real.log Mtop)])
+                    (by linarith [abs_nonneg (Real.log C₁),
+                      mul_nonneg (Nat.cast_nonneg k₁) (abs_nonneg (Real.log t))])))
+            _ = _ := by ring
+        rw [Real.norm_eq_abs, abs_mul]
+        calc |probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1| *
+              |Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)|
+            ≤ (2 * Mtop) * ((|Real.log C₂| + |Real.log C₁| + 2 * |Real.log Mtop|) +
+                ((k₂ : ℝ) + (k₁ : ℝ)) * |Real.log t|) :=
+              mul_le_mul hdiff_bd hlog_sub (abs_nonneg _) (by
+                have hMtop_pos : 0 ≤ Mtop := by
+                  dsimp [Mtop]; exact mul_nonneg (by linarith [hsum_nn])
+                    (by linarith [le_max_left (Q p.2 p.1) (Q p.1 p.2), hQ1_pos])
+                positivity)
+          _ = A + B * |Real.log t| := by dsimp [A, B]; ring
+      have hint_dom : IntegrableOn (fun t : ℝ ↦ A + B * |Real.log t|) (Set.Ioc 0 τ) := by
+        have h1 : IntegrableOn (fun _ : ℝ ↦ A) (Set.Ioc 0 τ) :=
+          integrableOn_const measure_Ioc_lt_top.ne
+        have h2 : IntegrableOn (fun t : ℝ ↦ B * |Real.log t|) (Set.Ioc 0 τ) :=
+          (intervalIntegral.intervalIntegrable_log' (a := 0) (b := τ)).1.abs.const_mul B
+        exact h1.add h2
+      have hmeas : AEStronglyMeasurable (fun t : ℝ ↦
+          (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+            Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1))
+          (volume.restrict (Set.Ioc 0 τ)) :=
+        (((continuous_probFlux Q hp₀ Summable.of_finite p.1 p.2).sub
+          (continuous_probFlux Q hp₀ Summable.of_finite p.2 p.1)).measurable.mul
+          (Real.measurable_log.comp
+            ((continuous_probFlux Q hp₀ Summable.of_finite p.1 p.2).measurable.div
+              (continuous_probFlux Q hp₀ Summable.of_finite
+                p.2 p.1).measurable))).aestronglyMeasurable
+      refine ⟨fun t ht ↦ by
+        simp [entropyProdIntegrand_def, (ha_pos t ht).ne', (hb_pos t ht).ne',
+          ha_pos t ht, hb_pos t ht],
+        hint_dom.mono' hmeas (ae_restrict_of_forall_mem measurableSet_Ioc hpt_bd),
+        fun t ht ↦ ?_⟩
+      rcases le_total (probFlux Q p₀ t p.1 p.2) (probFlux Q p₀ t p.2 p.1) with hle | hge
+      · exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hle)
+          (Real.log_nonpos (div_pos (ha_pos t ht) (hb_pos t ht)).le
+            ((div_le_one (hb_pos t ht)).mpr hle))
+      · exact mul_nonneg (sub_nonneg.mpr hge)
+          (Real.log_nonneg ((one_le_div (hb_pos t ht)).mpr hge))
+    · push Not at hreach
+      have hzero1 (t : ℝ) : ctmcStateProb Q p₀ t p.2 = 0 := by
+        rw [ctmcStateProb_def, tsum_fintype]
+        refine Finset.sum_eq_zero fun i _ ↦ ?_
+        rcases (hp₀ i).eq_or_lt with h0 | hi_pos
+        · simp [← h0]
+        · simp [transProb_eq_zero_of_not_reachable Q (hreach i hi_pos)]
+      have hzero2 (t : ℝ) : ctmcStateProb Q p₀ t p.1 = 0 := by
+        rw [ctmcStateProb_def, tsum_fintype]
+        refine Finset.sum_eq_zero fun i _ ↦ ?_
+        rcases (hp₀ i).eq_or_lt with h0 | hi_pos
+        · simp [← h0]
+        · have hnr : ¬ Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < Q u v) i p.1 := fun hr ↦
+            hreach i hi_pos (Relation.ReflTransGen.tail hr ⟨hne, hQ2_pos⟩)
+          simp [transProb_eq_zero_of_not_reachable Q hnr]
+      have hzero (t : ℝ) :
+          probFlux Q p₀ t p.1 p.2 = 0 ∧ probFlux Q p₀ t p.2 p.1 = 0 := by
+        simp [probFlux_def, hzero1 t, hzero2 t]
+      refine ⟨fun t _ ↦ by simp [(hzero t).1, (hzero t).2, entropyProdIntegrand_def],
+        (integrableOn_zero.congr_fun (fun t _ ↦ by simp [(hzero t).1, (hzero t).2])
+          measurableSet_Ioc),
+        fun t _ ↦ by simp [(hzero t).1, (hzero t).2]⟩
+
+/-- **Local detailed balance finiteness criterion**: on any `[Finite S]`, for ANY nonnegative
+initial distribution `p₀` (allowing zeros `p₀ i = 0`) satisfying the microreversibility / local
+detailed balance graph symmetry `hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m)`, the total
+entropy production `totalEntropyProdENN Q p₀ τ` is finite (`≠ ⊤`). -/
+theorem totalEntropyProdENN_ne_top_of_ldb {S : Type*} [Finite S] (Q : QMatrix S)
+    {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
+    (τ : ℝ) :
+    totalEntropyProdENN Q p₀ τ ≠ ⊤ := by
+  classical
+  let _ : MeasurableSpace S := ⊤
+  have : DiscreteMeasurableSpace S := ⟨fun _ ↦ trivial⟩
+  have : Fintype S := Fintype.ofFinite S
+  rcases le_or_gt τ 0 with hτ_le | hτ_pos
+  · have hvol : volume (Set.Icc (0 : ℝ) τ) = 0 := by
+      rw [Real.volume_Icc]
+      exact ENNReal.ofReal_of_nonpos (sub_nonpos.mpr hτ_le)
+    have hzero : totalEntropyProdENN Q p₀ τ = 0 := by
+      rw [totalEntropyProdENN_def, Measure.restrict_eq_zero.mpr hvol, lintegral_zero_measure,
+        mul_zero]
+    simp [hzero]
+  · have hpair_lt (p : S × S) :
+        ∫⁻ t in Set.Icc (0 : ℝ) τ,
+          (if p.1 ≠ p.2 then entropyProdIntegrand (probFlux Q p₀ t p.1 p.2)
+            (probFlux Q p₀ t p.2 p.1) else 0) < ⊤ := by
+      by_cases hne : p.1 ≠ p.2
+      · obtain ⟨heq, hint, hnn⟩ := pair_entropyProd_integrable_of_ldb Q hp₀ hldb hτ_pos p hne
+        simp only [ne_eq, hne, not_false_eq_true, ↓reduceIte]
+        rw [Measure.restrict_congr_set Ioc_ae_eq_Icc.symm,
+          setLIntegral_congr_fun measurableSet_Ioc heq,
+          ← ofReal_integral_eq_lintegral_ofReal hint
+            (ae_restrict_of_forall_mem measurableSet_Ioc hnn)]
+        exact ENNReal.ofReal_lt_top
+      · simp [eq_false hne]
+    have hlt : totalEntropyProdENN Q p₀ τ < ⊤ := by
+      rw [totalEntropyProdENN_def]
+      have htsum_eq (t : ℝ) : (∑' p : S × S, if p.1 ≠ p.2 then
+            entropyProdIntegrand (probFlux Q p₀ t p.1 p.2) (probFlux Q p₀ t p.2 p.1) else 0) =
+          ∑ p : S × S, if p.1 ≠ p.2 then
+            entropyProdIntegrand (probFlux Q p₀ t p.1 p.2) (probFlux Q p₀ t p.2 p.1) else 0 :=
+        tsum_fintype _
+      simp_rw [htsum_eq]
+      have hmeas_term (p : S × S) : Measurable (fun t : ℝ ↦ if p.1 ≠ p.2 then
+          entropyProdIntegrand (probFlux Q p₀ t p.1 p.2) (probFlux Q p₀ t p.2 p.1) else 0) := by
+        by_cases hp : p.1 ≠ p.2
+        · simp only [eq_true hp, ↓reduceIte]
+          exact measurable_entropyProdIntegrand
+            (continuous_probFlux Q hp₀ Summable.of_finite p.1 p.2).measurable
+            (continuous_probFlux Q hp₀ Summable.of_finite p.2 p.1).measurable
+        · simp [eq_false hp]
+      have hsum_le : ∀ (s : Finset (S × S)),
+          (∫⁻ t in Set.Icc (0 : ℝ) τ, ∑ p ∈ s,
+            if p.1 ≠ p.2 then entropyProdIntegrand (probFlux Q p₀ t p.1 p.2)
+              (probFlux Q p₀ t p.2 p.1) else 0) ≤
+          ∑ p ∈ s, ∫⁻ t in Set.Icc (0 : ℝ) τ,
+            (if p.1 ≠ p.2 then entropyProdIntegrand (probFlux Q p₀ t p.1 p.2)
+              (probFlux Q p₀ t p.2 p.1) else 0) := by
+        intro s
+        induction s using Finset.induction_on with
+        | empty => simp
+        | @insert a s has ih =>
+          simp only [Finset.sum_insert has]
+          rw [lintegral_add_left (hmeas_term a)]
+          exact add_le_add_right ih _
+      exact ENNReal.mul_lt_top (by simp)
+        ((hsum_le Finset.univ).trans_lt (ENNReal.sum_lt_top.mpr fun p _ ↦ hpair_lt p))
+    exact hlt.ne
+
+/-- Ordered-sum equivalence for `totalEntropyProd` (eq. 359): on any `[Fintype S'] [LinearOrder S']`
+satisfying `hp₀ : ∀ i, 0 ≤ p₀ i` and local detailed balance `hldb`, for `0 ≤ τ`,
+`totalEntropyProd Q p₀ τ = ∫_0^τ dt ∑_{n < m} (K_{nm}(t) - K_{mn}(t)) ln(K_{nm}(t) / K_{mn}(t))`. -/
+theorem totalEntropyProd_eq_integral_sum_lt {S' : Type*} [Fintype S'] [LinearOrder S']
+    (Q : QMatrix S') {p₀ : S' → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i)
+    (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m)) {τ : ℝ} (hτ : 0 ≤ τ) :
+    totalEntropyProd Q p₀ τ =
+      ∫ t in (0 : ℝ)..τ, ∑ p ∈ Finset.univ.filter (fun p : S' × S' ↦ p.1 < p.2),
+        (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+          Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1) := by
+  classical
+  rcases hτ.eq_or_lt with rfl | hτ_pos
+  · have hvol : volume (Set.Icc (0 : ℝ) 0) = 0 := by simp
+    rw [totalEntropyProd_def, totalEntropyProdENN_def, Measure.restrict_eq_zero.mpr hvol,
+      lintegral_zero_measure, mul_zero]
+    simp
+  · let g : ℝ → ℝ := fun t ↦ ∑ p ∈ Finset.univ.filter (fun p : S' × S' ↦ p.1 ≠ p.2),
+      (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+        Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)
+    have hmem (p : S' × S') (hp : p ∈ Finset.univ.filter (fun p : S' × S' ↦ p.1 ≠ p.2)) :=
+      pair_entropyProd_integrable_of_ldb Q hp₀ hldb hτ_pos p (Finset.mem_filter.mp hp).2
+    have hg_int : IntegrableOn g (Set.Ioc 0 τ) := by
+      have haux : ∀ (s : Finset (S' × S')),
+          (∀ p ∈ s, IntegrableOn (fun t : ℝ ↦ (probFlux Q p₀ t p.1 p.2 -
+            probFlux Q p₀ t p.2 p.1) * Real.log (probFlux Q p₀ t p.1 p.2 /
+            probFlux Q p₀ t p.2 p.1)) (Set.Ioc 0 τ)) →
+          IntegrableOn (fun t : ℝ ↦ ∑ p ∈ s, (probFlux Q p₀ t p.1 p.2 -
+            probFlux Q p₀ t p.2 p.1) * Real.log (probFlux Q p₀ t p.1 p.2 /
+            probFlux Q p₀ t p.2 p.1)) (Set.Ioc 0 τ) := by
+        intro s hs
+        induction s using Finset.induction_on with
+        | empty => simp
+        | @insert a s has ih =>
+          simp only [Finset.sum_insert has]
+          exact (hs a (Finset.mem_insert_self a s)).add
+            (ih fun p hp ↦ hs p (Finset.mem_insert_of_mem hp))
+      exact haux _ fun p hp ↦ (hmem p hp).2.1
+    have hg_nn : ∀ t ∈ Set.Ioc (0 : ℝ) τ, 0 ≤ g t := fun t ht ↦
+      Finset.sum_nonneg fun p hp ↦ (hmem p hp).2.2 t ht
+    have htsum_ae : ∀ t ∈ Set.Ioc (0 : ℝ) τ,
+        (∑' p : S' × S', if p.1 ≠ p.2 then
+          entropyProdIntegrand (probFlux Q p₀ t p.1 p.2) (probFlux Q p₀ t p.2 p.1) else 0) =
+        ENNReal.ofReal (g t) := by
+      intro t ht
+      rw [tsum_fintype, ← Finset.sum_filter,
+        Finset.sum_congr rfl fun p hp ↦ (hmem p hp).1 t ht,
+        ← ENNReal.ofReal_sum_of_nonneg fun p hp ↦ (hmem p hp).2.2 t ht]
+    rw [totalEntropyProd_def, totalEntropyProdENN_def,
+      Measure.restrict_congr_set Ioc_ae_eq_Icc.symm,
+      setLIntegral_congr_fun (g := fun t ↦ ENNReal.ofReal (g t)) measurableSet_Ioc
+        fun t ht ↦ by convert htsum_ae t ht,
+      ← ofReal_integral_eq_lintegral_ofReal hg_int
+        (ae_restrict_of_forall_mem measurableSet_Ioc hg_nn),
+      ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat,
+      ENNReal.toReal_ofReal
+        (integral_nonneg_of_ae (ae_restrict_of_forall_mem measurableSet_Ioc hg_nn)),
+      ← intervalIntegral.integral_of_le hτ_pos.le]
+    have heq_lt : ∀ t, g t = 2 * ∑ p ∈ Finset.univ.filter (fun p : S' × S' ↦ p.1 < p.2),
+        (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+          Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1) := by
+      intro t
+      dsimp [g]
+      rw [sum_offDiag_eq_sum_lt_add, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      simp only [Prod.fst_swap, Prod.snd_swap]
+      have hcomm : (probFlux Q p₀ t p.2 p.1 - probFlux Q p₀ t p.1 p.2) *
+          Real.log (probFlux Q p₀ t p.2 p.1 / probFlux Q p₀ t p.1 p.2) =
+          (probFlux Q p₀ t p.1 p.2 - probFlux Q p₀ t p.2 p.1) *
+            Real.log (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1) := by
+        rw [show probFlux Q p₀ t p.2 p.1 / probFlux Q p₀ t p.1 p.2 =
+          (probFlux Q p₀ t p.1 p.2 / probFlux Q p₀ t p.2 p.1)⁻¹ from (inv_div _ _).symm,
+          Real.log_inv]
+        ring
+      linarith
+    simp_rw [heq_lt, intervalIntegral.integral_const_mul]
+    ring
+
+/-- **Finite-state LDB Unified Thermodynamic-Kinetic Inequality (eq. 385)**:
+for any finite state space `S` (without `[LinearOrder S]`), any nonnegative `p₀` (allowing
+`p₀ i = 0`), and microreversibility `hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m)`,
+`𝒜_τ g(√(Σ_τ^{ps} / (2 𝒜_τ))) ≤ Σ_τ`. -/
+theorem unified_thermo_kinetic_ineq_of_ldb {S : Type*} [Finite S] (Q : QMatrix S)
+    {p₀ : S → ℝ} (hp₀ : ∀ i, 0 ≤ p₀ i) (hldb : ∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m))
+    {τ : ℝ} (hA : 0 < dynamicalActivity Q p₀ τ) :
+    dynamicalActivity Q p₀ τ *
+        binaryFDivReal klGen
+          (Real.sqrt (pseudoEntropyProd Q p₀ τ / (2 * dynamicalActivity Q p₀ τ))) ≤
+      totalEntropyProd Q p₀ τ :=
+  unified_thermo_kinetic_ineq Q hp₀ Summable.of_finite hA
+    (totalEntropyProdENN_ne_top_of_ldb Q hp₀ hldb τ)
+
+/-- Concrete asymmetric 2-state Markov generator `Q = !![-1, 1; 2, -2]`. -/
 def thermoWitnessGenerator : Matrix (Fin 2) (Fin 2) ℝ := !![-1, 1; 2, -2]
 
 /-- Uniform initial distribution `p₀ = (1 / 2, 1 / 2)` on `Fin 2`. -/
@@ -1424,66 +1109,161 @@ private lemma thermoWitnessGenerator_isMarkovGenerator :
   · fin_cases i <;> simp [thermoWitnessGenerator, Fin.sum_univ_two]
 
 private lemma pseudoEntropyProd_thermoWitness_pos :
-    0 < pseudoEntropyProd thermoWitnessGenerator thermoWitnessInitProb 1 := by
+    0 < pseudoEntropyProd (QMatrix.ofMarkovGenerator thermoWitnessGenerator
+      thermoWitnessGenerator_isMarkovGenerator) thermoWitnessInitProb 1 := by
+  let _ : MeasurableSpace (Fin 2) := ⊤
+  have : DiscreteMeasurableSpace (Fin 2) := ⟨fun _ ↦ trivial⟩
   have hQ := thermoWitnessGenerator_isMarkovGenerator
-  have hp₀ : ∀ i : Fin 2, 0 < thermoWitnessInitProb i := fun _ ↦ by simp [thermoWitnessInitProb]
-  rw [pseudoEntropyProd_def]
+  set QM := QMatrix.ofMarkovGenerator thermoWitnessGenerator hQ
+  have hp₀ : ∀ i : Fin 2, 0 ≤ thermoWitnessInitProb i := fun _ ↦ by simp [thermoWitnessInitProb]
+  rw [pseudoEntropyProd_eq_integral_sum_lt QM hp₀ zero_le_one]
   refine mul_pos zero_lt_two ?_
   have hfilt : Finset.univ.filter (fun p : Fin 2 × Fin 2 ↦ p.1 < p.2) = {(0, 1)} := by decide
   simp only [hfilt, Finset.sum_singleton]
   set φ : ℝ → ℝ := fun t ↦
-    (probFlux thermoWitnessGenerator thermoWitnessInitProb t 0 1 -
-      probFlux thermoWitnessGenerator thermoWitnessInitProb t 1 0) ^ 2 /
-      jumpFreq thermoWitnessGenerator thermoWitnessInitProb t 0 1
-  have hden_pos : ∀ t ∈ Set.Icc (0 : ℝ) 1,
-      0 < jumpFreq thermoWitnessGenerator thermoWitnessInitProb t 0 1 := fun t ht ↦ by
+    (probFlux QM thermoWitnessInitProb t 0 1 - probFlux QM thermoWitnessInitProb t 1 0) ^ 2 /
+      jumpFreq QM thermoWitnessInitProb t 0 1
+  have hden_pos : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < jumpFreq QM thermoWitnessInitProb t 0 1 := by
+    intro t ht
+    have hp_pos (i : Fin 2) : 0 < ctmcStateProb QM thermoWitnessInitProb t i := by
+      rw [ctmcStateProb_def, tsum_fintype]
+      have hterm := mul_pos (by simp [thermoWitnessInitProb] : (0 : ℝ) < thermoWitnessInitProb i)
+        ((Real.exp_pos (-QM.totalRate i * t.toNNReal)).trans_le
+          (QM.transProb_diag_ge_exp t.toNNReal i))
+      exact hterm.trans_le (Finset.single_le_sum
+        (fun j _ ↦ mul_nonneg (hp₀ j) (QM.transProb_nonneg _ j i)) (Finset.mem_univ i))
     rw [jumpFreq_def, probFlux_def, probFlux_def]
-    linarith [mul_pos (ctmcStateProb_pos hQ hp₀ ht.1 1) (show (0 : ℝ) < thermoWitnessGenerator 1 0
-      by simp [thermoWitnessGenerator]), mul_pos (ctmcStateProb_pos hQ hp₀ ht.1 0)
-      (show (0 : ℝ) < thermoWitnessGenerator 0 1 by simp [thermoWitnessGenerator])]
+    have hq1 : 0 < QM 1 0 := by simp [QM, thermoWitnessGenerator]
+    have hq2 : 0 < QM 0 1 := by simp [QM, thermoWitnessGenerator]
+    linarith [mul_pos (hp_pos 1) hq1, mul_pos (hp_pos 0) hq2]
   have hφ_cont : ContinuousOn φ (Set.Icc (0 : ℝ) 1) :=
-    ((((continuous_probFlux _ _ 0 1).sub (continuous_probFlux _ _ 1 0)).pow 2).continuousOn).div
-      (continuous_jumpFreq _ _ 0 1).continuousOn fun t ht ↦ (hden_pos t ht).ne'
+    ((((continuous_probFlux QM hp₀ Summable.of_finite 0 1).sub
+      (continuous_probFlux QM hp₀ Summable.of_finite 1 0)).pow 2).continuousOn).div
+      (continuous_jumpFreq QM hp₀ Summable.of_finite 0 1).continuousOn
+      fun t ht ↦ (hden_pos t ht).ne'
   have hφ0 : 0 < φ 0 := by
     dsimp [φ]; rw [jumpFreq_def, probFlux_def, probFlux_def, ctmcStateProb_zero, ctmcStateProb_zero]
-    norm_num [thermoWitnessGenerator, thermoWitnessInitProb]
+    norm_num [QM, thermoWitnessGenerator, thermoWitnessInitProb]
   exact intervalIntegral.integral_pos zero_lt_one hφ_cont
     (fun t ht ↦ div_nonneg (sq_nonneg _) (hden_pos t ⟨ht.1.le, ht.2⟩).le)
     ⟨0, ⟨le_rfl, zero_le_one⟩, hφ0⟩
 
-/-- **Non-vacuity witness**: the 2-state Markov jump process with `Q = !![-1, 1; 2, -2]`,
-`p₀ = (1/2, 1/2)`, and `τ = 1` satisfies all hypotheses of Section 4.2 with strictly positive
-dynamical activity, pseudo-entropy production, and total entropy production. -/
+/-- **Non-vacuity witness (`Fin 2`)**: the 2-state Markov jump process with
+`Q = !![-1, 1; 2, -2]`, `p₀ = (1/2, 1/2)`, and `τ = 1` satisfies all hypotheses with strictly
+positive dynamical activity, pseudo-entropy production, and total entropy production. -/
 theorem exists_nonvacuous_thermo_kinetic_witness :
-    ∃ (Q : Matrix (Fin 2) (Fin 2) ℝ) (p₀ : Fin 2 → ℝ),
-      Q.IsMarkovGenerator ∧ (∀ i, 0 < p₀ i) ∧ ∑ i, p₀ i = 1 ∧
-      (∀ m n, m ≠ n → (0 < Q m n ↔ 0 < Q n m)) ∧ (∃ m n, m ≠ n ∧ 0 < Q m n) ∧
+    ∃ (Q : QMatrix (Fin 2)) (p₀ : Fin 2 → ℝ),
+      (∀ i, 0 ≤ p₀ i) ∧ ∑ i, p₀ i = 1 ∧ totalEntropyProdENN Q p₀ 1 ≠ ⊤ ∧
       0 < dynamicalActivity Q p₀ 1 ∧ 0 < pseudoEntropyProd Q p₀ 1 ∧
       0 < totalEntropyProd Q p₀ 1 := by
   have hQ := thermoWitnessGenerator_isMarkovGenerator
-  have hp₀ : ∀ i : Fin 2, 0 < thermoWitnessInitProb i := fun _ ↦ by simp [thermoWitnessInitProb]
-  have hldb : ∀ m n : Fin 2, m ≠ n →
-      (0 < thermoWitnessGenerator m n ↔ 0 < thermoWitnessGenerator n m) := fun m n hne ↦ by
-    fin_cases m <;> fin_cases n <;> simp [thermoWitnessGenerator] at hne ⊢
-  have hact : ∃ m n : Fin 2, m ≠ n ∧ 0 < thermoWitnessGenerator m n :=
-    ⟨0, 1, by decide, by simp [thermoWitnessGenerator]⟩
-  have hA := dynamicalActivity_pos hQ hp₀ zero_lt_one hact
+  set QM := QMatrix.ofMarkovGenerator thermoWitnessGenerator hQ
+  have hp₀ : ∀ i : Fin 2, 0 ≤ thermoWitnessInitProb i := fun _ ↦ by simp [thermoWitnessInitProb]
+  have hldb : ∀ m n : Fin 2, m ≠ n → (0 < QM m n ↔ 0 < QM n m) := fun m n hne ↦ by
+    fin_cases m <;> fin_cases n <;> simp [QM, thermoWitnessGenerator] at hne ⊢
+  have hA_fin := dynamicalActivityENN_ne_top_of_finite QM hp₀ 1
+  have hA := dynamicalActivity_pos_of_pos_flux QM hp₀ Summable.of_finite hA_fin zero_lt_one
+    ⟨0, 1, by decide, by simp [thermoWitnessInitProb], by simp [QM, thermoWitnessGenerator]⟩
   have h_ps := pseudoEntropyProd_thermoWitness_pos
-  refine ⟨thermoWitnessGenerator, thermoWitnessInitProb, hQ, hp₀,
-    by simp [thermoWitnessInitProb], hldb, hact, hA, h_ps, ?_⟩
-  have hr_pos : 0 < Real.sqrt (pseudoEntropyProd thermoWitnessGenerator thermoWitnessInitProb 1 /
-      (2 * dynamicalActivity thermoWitnessGenerator thermoWitnessInitProb 1)) :=
+  have hEnt_fin := totalEntropyProdENN_ne_top_of_ldb QM hp₀ hldb 1
+  refine ⟨QM, thermoWitnessInitProb, hp₀, by simp [thermoWitnessInitProb], hEnt_fin, hA, h_ps, ?_⟩
+  have hlt1 : Real.sqrt (pseudoEntropyProd QM thermoWitnessInitProb 1 /
+      (2 * dynamicalActivity QM thermoWitnessInitProb 1)) < 1 := by
+    rw [pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc
+      QM hp₀ Summable.of_finite hA,
+      show 2 * dynamicalActivity QM thermoWitnessInitProb 1 *
+        (triangularDisc (forwardJumpMeasure QM thermoWitnessInitProb 1)
+          (reverseJumpMeasure QM thermoWitnessInitProb 1)).toReal /
+        (2 * dynamicalActivity QM thermoWitnessInitProb 1) =
+        (triangularDisc (forwardJumpMeasure QM thermoWitnessInitProb 1)
+          (reverseJumpMeasure QM thermoWitnessInitProb 1)).toReal by field_simp [hA.ne']]
+    have := isProbabilityMeasure_forwardJumpMeasure QM hp₀ Summable.of_finite hA
+    have := isProbabilityMeasure_reverseJumpMeasure QM hp₀ Summable.of_finite hA
+    have htd_lt : (triangularDisc (forwardJumpMeasure QM thermoWitnessInitProb 1)
+        (reverseJumpMeasure QM thermoWitnessInitProb 1)).toReal < 1 := by
+      by_contra hge
+      have htd_eq1 : (triangularDisc (forwardJumpMeasure QM thermoWitnessInitProb 1)
+          (reverseJumpMeasure QM thermoWitnessInitProb 1)).toReal = 1 :=
+        le_antisymm ((ENNReal.toReal_mono ENNReal.one_ne_top
+          (triangularDisc_le_one _ _)).trans_eq ENNReal.toReal_one) (not_lt.mp hge)
+      have heq1 : Real.sqrt (pseudoEntropyProd QM thermoWitnessInitProb 1 /
+          (2 * dynamicalActivity QM thermoWitnessInitProb 1)) = 1 := by
+        rw [pseudoEntropyProd_eq_two_mul_dynamicalActivity_mul_toReal_triangularDisc
+          QM hp₀ Summable.of_finite hA,
+          show 2 * dynamicalActivity QM thermoWitnessInitProb 1 *
+            (triangularDisc (forwardJumpMeasure QM thermoWitnessInitProb 1)
+              (reverseJumpMeasure QM thermoWitnessInitProb 1)).toReal /
+            (2 * dynamicalActivity QM thermoWitnessInitProb 1) =
+            (triangularDisc (forwardJumpMeasure QM thermoWitnessInitProb 1)
+              (reverseJumpMeasure QM thermoWitnessInitProb 1)).toReal by field_simp [hA.ne'],
+          htd_eq1, Real.sqrt_one]
+      have hineq := ennreal_unified_thermo_kinetic_ineq QM hp₀ Summable.of_finite hA
+      rw [heq1, binaryFDiv_klGen_one_eq_top, ENNReal.mul_top
+        (ENNReal.toReal_pos_iff.mp (by simpa [dynamicalActivity_def] using hA)).1.ne',
+        top_le_iff] at hineq
+      exact hEnt_fin hineq
+    exact (Real.sqrt_lt_sqrt ENNReal.toReal_nonneg htd_lt).trans_eq Real.sqrt_one
+  have hr_pos : 0 < Real.sqrt (pseudoEntropyProd QM thermoWitnessInitProb 1 /
+      (2 * dynamicalActivity QM thermoWitnessInitProb 1)) :=
     Real.sqrt_pos.mpr (div_pos h_ps (mul_pos zero_lt_two hA))
   have hg_pos : 0 < binaryFDivReal klGen (Real.sqrt
-      (pseudoEntropyProd thermoWitnessGenerator thermoWitnessInitProb 1 /
-        (2 * dynamicalActivity thermoWitnessGenerator thermoWitnessInitProb 1))) := by
+      (pseudoEntropyProd QM thermoWitnessInitProb 1 /
+        (2 * dynamicalActivity QM thermoWitnessInitProb 1))) := by
     rw [← binaryFDivReal_zero klGen_one]
     exact (strictMonoOn_binaryFDivReal strictConvexOn_klGen differentiableOn_klGen)
-      ⟨le_rfl, zero_lt_one⟩
-      ⟨hr_pos.le, sqrt_pseudoEntropyProd_div_lt_one hQ hp₀ hldb zero_lt_one hact⟩ hr_pos
+      ⟨le_rfl, zero_lt_one⟩ ⟨hr_pos.le, hlt1⟩ hr_pos
   exact lt_of_lt_of_le (mul_pos hA hg_pos)
-    (unified_thermo_kinetic_ineq hQ hp₀ hldb zero_lt_one hact)
+    (unified_thermo_kinetic_ineq QM hp₀ Summable.of_finite hA hEnt_fin)
 
-end UnifiedInequality
+/-- **Boundary-zero initial distribution witness**: on `Fin 2` with `Q = !![-1, 1; 2, -2]` and
+degenerate initial distribution `p₀ = ![1, 0]` (`p₀ 1 = 0`), `totalEntropyProdENN Q p₀ 1 ≠ ⊤`,
+`0 < dynamicalActivity Q p₀ 1`, and `unified_thermo_kinetic_ineq` holds. -/
+theorem exists_boundary_zero_init_thermo_kinetic_witness :
+    ∃ (Q : QMatrix (Fin 2)) (p₀ : Fin 2 → ℝ),
+      (∀ i, 0 ≤ p₀ i) ∧ (∃ i, p₀ i = 0) ∧ ∑ i, p₀ i = 1 ∧
+      totalEntropyProdENN Q p₀ 1 ≠ ⊤ ∧ 0 < dynamicalActivity Q p₀ 1 ∧
+      dynamicalActivity Q p₀ 1 *
+        binaryFDivReal klGen
+          (Real.sqrt (pseudoEntropyProd Q p₀ 1 / (2 * dynamicalActivity Q p₀ 1))) ≤
+        totalEntropyProd Q p₀ 1 := by
+  have hQ := thermoWitnessGenerator_isMarkovGenerator
+  set QM := QMatrix.ofMarkovGenerator thermoWitnessGenerator hQ
+  let p₀ : Fin 2 → ℝ := ![1, 0]
+  have hp₀ : ∀ i : Fin 2, 0 ≤ p₀ i := fun i ↦ by fin_cases i <;> simp [p₀]
+  have hldb : ∀ m n : Fin 2, m ≠ n → (0 < QM m n ↔ 0 < QM n m) := fun m n hne ↦ by
+    fin_cases m <;> fin_cases n <;> simp [QM, thermoWitnessGenerator] at hne ⊢
+  have hA := dynamicalActivity_pos_of_pos_flux QM hp₀ Summable.of_finite
+    (dynamicalActivityENN_ne_top_of_finite QM hp₀ 1) zero_lt_one
+    ⟨0, 1, by decide, by simp [p₀], by simp [QM, thermoWitnessGenerator]⟩
+  have hEnt_fin := totalEntropyProdENN_ne_top_of_ldb QM hp₀ hldb 1
+  exact ⟨QM, p₀, hp₀, ⟨1, by simp [p₀]⟩, by simp [p₀, Fin.sum_univ_two], hEnt_fin, hA,
+    unified_thermo_kinetic_ineq QM hp₀ Summable.of_finite hA hEnt_fin⟩
+
+/-- **Countably infinite state-space witness (`ℕ`)**: the unit-rate pure-birth process on `ℕ`
+(`ProbabilityTheory.pureBirthQMatrix (fun _ ↦ 1) _`) started from `δ₀` satisfies
+`0 < dynamicalActivity Q p₀ 1`, `dynamicalActivityENN Q p₀ 1 ≠ ⊤`, and
+`ennreal_unified_thermo_kinetic_ineq` without finiteness, ordering, strict positivity of `p₀`, or
+microreversibility. -/
+theorem exists_countable_infinite_thermo_kinetic_witness :
+    ∃ (Q : QMatrix ℕ) (p₀ : ℕ → ℝ),
+      (∀ i, 0 ≤ p₀ i) ∧ Summable p₀ ∧ ∑' i, p₀ i = 1 ∧
+      0 < dynamicalActivity Q p₀ 1 ∧
+      dynamicalActivityENN Q p₀ 1 *
+        binaryFDiv klGen (Real.sqrt (pseudoEntropyProd Q p₀ 1 / (2 * dynamicalActivity Q p₀ 1))) ≤
+        totalEntropyProdENN Q p₀ 1 := by
+  let Q : QMatrix ℕ := pureBirthQMatrix (fun _ ↦ 1) (fun _ ↦ zero_le_one)
+  let p₀ : ℕ → ℝ := fun n ↦ if n = 0 then 1 else 0
+  have hp₀ : ∀ n, 0 ≤ p₀ n := fun n ↦ by dsimp [p₀]; split_ifs <;> norm_num
+  have hp₀_sum : Summable p₀ := (hasSum_ite_eq (0 : ℕ) (1 : ℝ)).summable
+  have hA_fin : dynamicalActivityENN Q p₀ 1 ≠ ⊤ :=
+    dynamicalActivityENN_ne_top_of_bounded Q hp₀ hp₀_sum (M := 1)
+      (fun m ↦ by simp [Q, QMatrix.totalRate_apply]) 1
+  have hA : 0 < dynamicalActivity Q p₀ 1 :=
+    dynamicalActivity_pos_of_pos_flux Q hp₀ hp₀_sum hA_fin zero_lt_one
+      ⟨0, 1, by omega, by simp [p₀], by simp [Q]⟩
+  exact ⟨Q, p₀, hp₀, hp₀_sum, by simp [p₀], hA,
+    ennreal_unified_thermo_kinetic_ineq Q hp₀ hp₀_sum hA⟩
+
+end LDBAndWitnesses
 
 end Papers.arxiv_2210_09571

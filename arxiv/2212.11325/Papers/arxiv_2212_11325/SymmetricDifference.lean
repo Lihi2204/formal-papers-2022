@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentino Smaldore, "Bent functions and
-   strongly regular graphs", arXiv:2212.11325 (v1), https://arxiv.org/abs/2212.11325v1. Original
+   strongly regular graphs", arXiv:2212.11325 (v2), https://arxiv.org/abs/2212.11325v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Data.Set.SymmDiff
 
 This module formalizes the set-theoretic and algebraic theory of symmetric differences from
 Section 5 of Valentino Smaldore, *Bent functions and strongly regular graphs*
-(`arXiv:2212.11325v1`), under standard Lean axioms. Using the canonical `Mathlib` Boolean-ring
+(`arXiv:2212.11325v2`), under standard Lean axioms. Using the canonical `Mathlib` Boolean-ring
 carrier `AsBoolRing (Set X)` (whose addition is `symmDiff` and whose zero is `∅`) together with
 `AddGroup.IsBooleanAddGroup` from `PaperLib`, it establishes the equivalent characterizations of
 binary symmetric difference, proves that $\mathcal{P}(X)$ under symmetric difference is an

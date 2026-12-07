@@ -17,28 +17,27 @@ import Papers.arxiv_2204_08631.C5Case2
 import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
-# Maximal $C_5$ Blowup Case 3 and Lemma `thm:ghasc5`
+# Maximal $C_5$ Blowup Case 3 and Lemma 3
 
-Formalizes Case 3 of Lemma `\label{thm:ghasc5}` and the combined Lemma
-`\label{thm:ghasc5}` of `arXiv:2204.08631v1` (*Coloring ($P_5$, kite)-free graphs*,
+Formalizes Case 3 of Lemma 3 and the combined Lemma 3
+of `arXiv:2204.08631v1` (*Coloring ($P_5$, kite)-free graphs*,
 Huang–Ju–Karthick):
 
 - Case 3 (`colorable_seven_of_case3`): if `G` is `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free with
   maximal `C_5`-blowup `P` and `G[P.D]` is `(C_5, \overline{C_6})`-free, then `G` is `7`-colorable
   (covering both the `K_3`-free bipartite subcase and the triangle `R ⊆ D` decomposition with
   properties `(i)`–`(vii)` and Cases 3.1–3.2).
-- Lemma `\label{thm:ghasc5}` (`colorable_seven_of_ghasc5`): every finite
+- Lemma 3 (`colorable_seven_of_ghasc5`): every finite
   `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free graph containing an induced `C_5` is `7`-colorable.
 
 ## Main declarations
 
 - `Papers.arxiv_2204_08631.C5Blowup.colorable_seven_of_case3` (Case 3)
-- `Papers.arxiv_2204_08631.colorable_seven_of_ghasc5` (Lemma `\label{thm:ghasc5}`)
+- `Papers.arxiv_2204_08631.colorable_seven_of_ghasc5` (Lemma 3)
 
 ## Source correspondence
 
-- `main.tex`, Section 2.2, Case 3 (`\label{c5-case3}`,
-  ll. 806–894) and Lemma `\label{thm:ghasc5}` (ll. 267–269, 540–666).
+- `main.tex`, Section 2.2, Case 3 (ll. 806–894) and Lemma 3 (ll. 267–269, 540–666).
 
 ## Formalization Notes
 
@@ -714,7 +713,7 @@ private lemma colorable_seven_of_case3_not_sub {P : C5Blowup G} (hG : IsReducedP
     (P.colorable_three_or_four_of_sub_AB hG hH2_sub 0 hH2_anti).2 (hH2_disj 1)
   exact colorable_add_induce_compl H1 hH1_col hH2_col
 
-/-- **Case 3 of Lemma `\label{thm:ghasc5}`**: if `G` is
+/-- **Case 3 of Lemma 3**: if `G` is
 `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free, `P : C5Blowup G`, and `G[P.D]` is
 `(C_5, \overline{C_6})`-free, then `G` is `7`-colorable. -/
 theorem colorable_seven_of_case3 {P : C5Blowup G} (hG : IsReducedP5KiteFree G)
@@ -796,7 +795,7 @@ section HasC5
 
 variable {V : Type*} {G : SimpleGraph V}
 
-/-- **Lemma**: every finite `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free graph
+/-- **Lemma 3**: every finite `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free graph
 that contains an induced `C_5` is `7`-colorable. -/
 theorem colorable_seven_of_ghasc5 [Finite V]
     (h2K2 : G.IsInducedSubgraphFree twoK2Graph) (hK3P1 : G.IsInducedSubgraphFree k3PlusP1Graph)
@@ -821,7 +820,7 @@ theorem colorable_seven_of_ghasc5 [Finite V]
             (isInducedSubgraphFree_iff _ _).mpr (not_nonempty_iff.mp hDC6bar)
           exact P.colorable_seven_of_case3 hG hK6 hDC5free hDC6barFree
 
-/-- Convenience wrapper for `\label{thm:ghasc5}` taking `IsReducedP5KiteFree G`. -/
+/-- Convenience wrapper for Lemma 3 taking `IsReducedP5KiteFree G`. -/
 theorem colorable_seven_of_isReducedP5KiteFree_of_cliqueFree_six_of_hasC5 [Finite V]
     (hG : IsReducedP5KiteFree G) (hK6 : G.CliqueFree 6)
     (hC5 : Nonempty (cycleGraph 5 ↪g G)) : G.Colorable 7 :=

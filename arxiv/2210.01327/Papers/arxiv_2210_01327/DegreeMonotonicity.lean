@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Positivity
 Formalization of the random two-matching multigraph $M_1 \oplus M_2$, the harmonic cycle-count
 variance bound for uniform permutations, and the Section 2.2 non-contiguity theorem refuting
 contiguity between $\Gamma_2(n)$ and $M_1 \oplus M_2$ from Deepak Bal, Alan Frieze, and Paweł
-Prałat, *Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`):
+Prałat, *Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `instMeasurableSpacePermFin`, `instMeasurableSingletonClassPermFin`: discrete
   measurable space instances on `Equiv.Perm (Fin n)`.

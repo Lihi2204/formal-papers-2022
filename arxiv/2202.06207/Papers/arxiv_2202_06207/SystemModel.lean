@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
    "Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems",
-   arXiv:2202.06207 (v1), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
+   arXiv:2202.06207 (v2), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -30,7 +30,7 @@ interference-plus-noise covariance identities, dirty-paper coding (DPC) and mini
 error successive interference cancellation (MMSE-SIC) communication rates, water-filling radar
 sensing rates, frequency-division sensing and communications (FDSAC) benchmarks,
 communication-sensing rate regions, and exponential Toeplitz correlation matrices of Ouyang, Liu,
-and Yang (arXiv:2202.06207v1), proved under standard Lean axioms.
+and Yang (arXiv:2202.06207v2), proved under standard Lean axioms.
 
 ## Main declarations
 

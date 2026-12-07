@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Veliz-Cuba, Vanessa Newsome-Slade,
    Elena S. Dimitrova, "A unified approach to reverse engineering and data selection for unique
-   network identification", arXiv:2212.05348 (v1), https://arxiv.org/abs/2212.05348, DOI:
+   network identification", arXiv:2212.05348 (v2), https://arxiv.org/abs/2212.05348, DOI:
    https://doi.org/10.1137/22m1540570. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Data.Fintype.Pi
 Formalization of diagonals, corner points, lower bounds on unsigned and signed min-set counts,
 coordinatewise sign-flip symmetries, cylinders, Hamming and cylindrical connectedness, and the
 necessary and sufficient characterizations of min-set uniqueness from Sections 4.1–4.2 of
-`arXiv:2212.05348v1` (`main.tex`).
+`arXiv:2212.05348v2` (`main.tex`).
 
 ## Main declarations
 

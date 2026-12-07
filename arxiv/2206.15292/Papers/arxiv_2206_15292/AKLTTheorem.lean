@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 
 This module formalizes Theorem 3, the center-symmetry degree
 reduction (`EVGS.tex:1111`), and the multi-site AKLT tensor-product Hilbert space and two-site
-operator lifting of Zhu, Li, and Chen (`arXiv:2206.15292v1`) under standard
+operator lifting of Zhu, Li, and Chen (`arXiv:2206.15292v3`) under standard
 Lean axioms.
 
 ## Main declarations
@@ -42,8 +42,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `\label{thm:homoDesignGen}`,
-  `EVGS.tex:1111` (`EVGS.tex`):
+- Theorem 3 (`EVGS.tex:1098-1111`):
   `bondVerificationOp_eq_homogeneous_of_spectralGap_eq`,
   `isHomogeneous_of_bondVerificationOp_eq`, `spectralGap_eq_of_isHomogeneous_bondVerificationOp`,
   `isSphericalDesign_of_bondVerificationOp_eq_homogeneous`, `aklt_bond_homogeneous_design_tfae`,
@@ -51,8 +50,7 @@ Lean axioms.
   `bondVerificationOp_eq_homogeneous_iff_isSphericalDesign`,
   `isHomogeneous_bondVerificationOp_iff_isSphericalDesign`,
   `isSphericalDesign_symmetrize_odd_iff_even`.
-- `\label{sec:AKLT}` (`EVGS.tex:1030-1035`, `1086`),
-  `\label{lem:ErEsOverlap}` (`EVGS.tex:2061-2065`):
+- Section 5 (`EVGS.tex:1030-1035, 1086`) and Lemma 7 (`EVGS.tex:2051-2065`):
   `GraphSpinConfig`, `GraphSpinSpace`, `bondSwapEquiv`, `liftBondOp`, `trace_bondLowSpinProj`,
   `trace_bondTestProj_mul`.
 

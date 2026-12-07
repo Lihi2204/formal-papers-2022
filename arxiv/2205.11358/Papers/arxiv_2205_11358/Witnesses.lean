@@ -39,12 +39,12 @@ counterexamples for the two mathematical discrepancies documented in
      hypotheses of `underdetermined_quadratic_error_bounds`.
 2. **Source discrepancy counterexamples**:
    - `erratum_kkt_transpose_pinv_counterexample`: on the strictly underdetermined `n = 2, p = 3`
-     MFN-poised unit-ball sample set (`arxiv_paper.tex`, lines 497 and 508, `arXiv:2205.11358v1`),
+     MFN-poised unit-ball sample set (`arxiv_paper.tex`, lines 497 and 508, `arXiv:2205.11358v2`),
      exhibits `x ∈ closedBall 0 1` and the exact MFN multiplier solution `lam` satisfying
      `Qᵀ *ᵥ (E⁻ᵀ *ᵥ lam) = natLinearVec 2 x` while `E⁻ᵀ *ᵥ lam ≠ Qᵀ.pinv *ᵥ natLinearVec 2 x`
      and `‖Qᵀ.pinv *ᵥ natLinearVec 2 x‖ < ‖E⁻ᵀ *ᵥ lam‖`.
    - `erratum_obs01_open_interval_counterexample`: for `n = 1` and the equal-coordinate unit
-     vector `vBar = (1/√2, 1/√2)` (`arxiv_paper.tex`, line 357, `arXiv:2205.11358v1`), proves
+     vector `vBar = (1/√2, 1/√2)` (`arxiv_paper.tex`, line 357, `arXiv:2205.11358v2`), proves
      that no `β ∈ (0, √(1 + 1))` satisfies `‖β • vBar‖_∞ = 1` (attaining the upper endpoint
      `β = √(1 + 1)`).
 

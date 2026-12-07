@@ -38,7 +38,7 @@ import TauCeti.MeasureTheory.Measure.Lebesgue.Matrix
 /-!
 # Invariant Grassmannian Measure and Pushforward on `opUnitBall`
 
-This module formalizes Section 3.3 (unitary Haar invariance and the pushforward core of
+This module formalizes Section 3.4 (unitary Haar invariance and the pushforward core of
 Corollary 1 `cor:integrales2`) of Cuevas, Álvarez-Vizoso, Beltrán, Santamaría, Tuček, and Peters,
 *"Constellations on the Sphere with Efficient Encoding-Decoding for Noncoherent Communications"*
 (`arXiv:2209.04172v1`), under standard Lean axioms:
@@ -62,12 +62,14 @@ Corollary 1 `cor:integrales2`) of Cuevas, Álvarez-Vizoso, Beltrán, Santamaría
 * `matrixLebesgueMeasure_opUnitBall_pos`, `matrixLebesgueMeasure_opUnitBall_lt_top`: positivity
   and finiteness of the Lebesgue measure of `opUnitBall q M`.
 * `continuousOn_ballToGrassmannian`, `measurable_ballToGrassmannian`,
-  `injOn_ballToGrassmannian`, `map_ballToGrassmannian_matrixLebesgueMeasure`: regularity and
-  pushforward measure identity for `ballToGrassmannian`.
+  `injOn_ballToGrassmannian`, `map_ballToGrassmannian_matrixLebesgueMeasure`,
+  `map_smul_grassmannianVolumeMeasure`: regularity, pushforward, and $U(T)$-invariance of
+  `grassmannianVolumeMeasure`.
 
 ## Source correspondence
 
-* Section 3.3: `map_ballToGrassmannian_matrixLebesgueMeasure`.
+* Section 3.4: `map_ballToGrassmannian_matrixLebesgueMeasure`,
+  `map_smul_grassmannianVolumeMeasure`.
 
 ## Formalization Notes
 
@@ -1386,6 +1388,14 @@ private lemma map_mobius_weighted {M T : ℕ} (hMT : M ≤ T) (U : Matrix.unitar
       lintegral_indicator hE]
   exact h1.trans (h2.trans (h3.trans h4))
 
+private lemma eq_of_subsingleton_univ_eq {α : Type*} [MeasurableSpace α] [Subsingleton α]
+    {μ ν : Measure α} (h : μ Set.univ = ν Set.univ) : μ = ν := by
+  ext s _
+  rcases eq_empty_or_nonempty s with rfl | ⟨x₀, hx₀⟩
+  · simp
+  · have hs : s = Set.univ := Set.eq_univ_iff_forall.2 fun y => Subsingleton.elim y x₀ ▸ hx₀
+    rw [hs, h]
+
 /-- Pushing forward the restricted Lebesgue measure on `opUnitBall (T - M) M` along
 `ballToGrassmannian M T hMT` yields `grassmannianVolumeMeasure M T hMT` (**Corollary 1**,
 `cor:integrales2`). -/
@@ -1393,92 +1403,94 @@ theorem map_ballToGrassmannian_matrixLebesgueMeasure (M T : ℕ) (hMT : M ≤ T)
     ((matrixLebesgueMeasure (T - M) M).restrict (opUnitBall (T - M) M)).map
         (ballToGrassmannian M T hMT) =
       grassmannianVolumeMeasure M T hMT := by
-  have hmeas_ball : Measurable (ballToGrassmannian M T hMT) :=
-    measurable_ballToGrassmannian M T hMT
-  have hsub : Subsingleton (TauCeti.finiteGrassmannian ℂ M T) →
+  have hmeas_ball := measurable_ballToGrassmannian M T hMT
+  have hsub_case : (M = 0 ∨ M = T) →
       ((matrixLebesgueMeasure (T - M) M).restrict (opUnitBall (T - M) M)).map
           (ballToGrassmannian M T hMT) =
-        grassmannianVolumeMeasure M T hMT := fun _ => by
-    ext s _
-    rcases eq_empty_or_nonempty s with rfl | ⟨x₀, hx₀⟩
-    · simp
-    · have hs_univ : s = Set.univ :=
-        Set.eq_univ_iff_forall.2 fun y => Subsingleton.elim y x₀ ▸ hx₀
-      have := isProbabilityMeasure_grassmannianHaarMeasure M T hMT
-      rw [hs_univ, Measure.map_apply hmeas_ball MeasurableSet.univ, Set.preimage_univ,
-        Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, grassmannianVolumeMeasure_def,
-        smul_apply, smul_eq_mul, measure_univ, mul_one]
-  rcases eq_or_lt_of_le (Nat.zero_le M) with rfl | hMpos
-  · exact hsub inferInstance
-  rcases eq_or_lt_of_le hMT with rfl | hMlt
-  · exact hsub inferInstance
+        grassmannianVolumeMeasure M T hMT := fun hsub => by
+    have : Subsingleton (TauCeti.finiteGrassmannian ℂ M T) := by
+      rcases hsub with rfl | rfl <;> infer_instance
+    have hdim : T - M = 0 ∨ M = 0 := by omega
+    have : Subsingleton (Matrix (Fin (T - M)) (Fin M) ℂ) := ⟨fun A B => by
+      ext i j; rcases hdim with hq | hm
+      · exact Fin.elim0 (hq ▸ i)
+      · exact Fin.elim0 (hm ▸ j)⟩
+    have hball : opUnitBall (T - M) M = Set.univ := Set.eq_univ_iff_forall.2 fun A => by
+      simp [Subsingleton.elim A 0, mem_opUnitBall_iff, matOpNorm_eq_norm]
+    have hdens : (fun A : Matrix (Fin (T - M)) (Fin M) ℂ =>
+        ENNReal.ofReal (((1 + Aᴴ * A).det.re) ^ (-(T : ℝ)))) =
+        (1 : Matrix (Fin (T - M)) (Fin M) ℂ → ℝ≥0∞) :=
+      funext fun A => by simp [Subsingleton.elim A 0]
+    apply eq_of_subsingleton_univ_eq
+    rw [Measure.map_apply hmeas_ball MeasurableSet.univ, Set.preimage_univ,
+      Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, hball,
+      grassmannianVolumeMeasure_def, hdens, withDensity_one,
+      Measure.map_apply (show Measurable (fun A => ballToGrassmannian M T hMT (thetaMatrix A))
+        from hmeas_ball.comp contDiff_thetaMatrix.continuous.measurable)
+        MeasurableSet.univ, Set.preimage_univ]
+  rcases eq_or_lt_of_le (Nat.zero_le M) with rfl | _
+  · exact hsub_case (Or.inl rfl)
+  rcases eq_or_lt_of_le hMT with rfl | _
+  · exact hsub_case (Or.inr rfl)
   let q := T - M
   let μA := matrixLebesgueMeasure q M
-  have : μA.IsAddHaarMeasure := isAddHaarMeasure_matrixLebesgueMeasure q M
   let w : Matrix (Fin q) (Fin M) ℂ → ℝ := fun A => ((1 + Aᴴ * A).det.re) ^ (-(T : ℝ))
   let ρA : Measure (Matrix (Fin q) (Fin M) ℂ) := μA.withDensity (fun A => ENNReal.ofReal (w A))
-  have hθ_cont : Continuous (thetaMatrix : Matrix (Fin q) (Fin M) ℂ → Matrix (Fin q) (Fin M) ℂ) :=
+  have hθ_cont : Continuous (thetaMatrix : Matrix (Fin q) (Fin M) ℂ → _) :=
     contDiff_thetaMatrix.continuous
   have hmap_θ : ρA.map thetaMatrix = μA.restrict (opUnitBall q M) := by
     ext E hE
     rw [Measure.map_apply hθ_cont.measurable hE, Measure.restrict_apply hE]
     conv_lhs => rw [withDensity_apply _ (hθ_cont.measurable hE)]
-    have hind :
-        (fun A => ENNReal.ofReal (w A) * E.indicator (fun _ => (1 : ℝ≥0∞)) (thetaMatrix A)) =
-          (thetaMatrix ⁻¹' E).indicator (fun A => ENNReal.ofReal (w A)) := by
-      ext A
-      by_cases hA : thetaMatrix A ∈ E <;> simp [hA]
+    have hind : (fun A => ENNReal.ofReal (w A) *
+        E.indicator (fun _ => (1 : ℝ≥0∞)) (thetaMatrix A)) =
+        (thetaMatrix ⁻¹' E).indicator (fun A => ENNReal.ofReal (w A)) := by
+      ext A; by_cases hA : thetaMatrix A ∈ E <;> simp [hA]
     rw [← lintegral_indicator (hθ_cont.measurable hE), ← hind, lintegral_thetaMatrix_eq hMT]
-    have hcongr :
-        (∫⁻ W in opUnitBall q M,
-          E.indicator (fun _ => (1 : ℝ≥0∞)) (thetaMatrix (thetaMatrixInv W)) ∂μA) =
-          ∫⁻ W in opUnitBall q M, E.indicator (fun _ => (1 : ℝ≥0∞)) W ∂μA := by
-      refine setLIntegral_congr_fun (isOpen_opUnitBall q M).measurableSet fun W hW => ?_
-      rw [thetaMatrix_thetaMatrixInv hW]
+    have hcongr : (∫⁻ W in opUnitBall q M,
+        E.indicator (fun _ => (1 : ℝ≥0∞)) (thetaMatrix (thetaMatrixInv W)) ∂μA) =
+        ∫⁻ W in opUnitBall q M, E.indicator (fun _ => (1 : ℝ≥0∞)) W ∂μA :=
+      setLIntegral_congr_fun (isOpen_opUnitBall q M).measurableSet fun W hW => by
+        rw [thetaMatrix_thetaMatrixInv hW]
     rw [hcongr, lintegral_indicator hE, setLIntegral_one, Measure.restrict_apply hE]
+  rw [← hmap_θ, Measure.map_map hmeas_ball hθ_cont.measurable, grassmannianVolumeMeasure_def]
+  rfl
+
+/-- Left $U(T)$-invariance of `grassmannianVolumeMeasure M T hMT`. -/
+theorem map_smul_grassmannianVolumeMeasure (M T : ℕ) (hMT : M ≤ T)
+    (U : Matrix.unitaryGroup (Fin T) ℂ) :
+    (grassmannianVolumeMeasure M T hMT).map (U • ·) = grassmannianVolumeMeasure M T hMT := by
+  have hsub_case : (M = 0 ∨ M = T) →
+      (grassmannianVolumeMeasure M T hMT).map (U • ·) =
+        grassmannianVolumeMeasure M T hMT := fun hsub => by
+    have : Subsingleton (TauCeti.finiteGrassmannian ℂ M T) := by
+      rcases hsub with rfl | rfl <;> infer_instance
+    apply eq_of_subsingleton_univ_eq
+    rw [Measure.map_apply (continuous_const_smul U).measurable MeasurableSet.univ,
+      Set.preimage_univ]
+  rcases eq_or_lt_of_le (Nat.zero_le M) with rfl | _
+  · exact hsub_case (Or.inl rfl)
+  rcases eq_or_lt_of_le hMT with rfl | _
+  · exact hsub_case (Or.inr rfl)
+  let q := T - M
+  let μA := matrixLebesgueMeasure q M
+  let w : Matrix (Fin q) (Fin M) ℂ → ℝ := fun A => ((1 + Aᴴ * A).det.re) ^ (-(T : ℝ))
+  let ρA : Measure (Matrix (Fin q) (Fin M) ℂ) := μA.withDensity (fun A => ENNReal.ofReal (w A))
   let ψ : Matrix (Fin q) (Fin M) ℂ → TauCeti.finiteGrassmannian ℂ M T :=
     fun A => ballToGrassmannian M T hMT (thetaMatrix A)
-  have hψ_meas : Measurable ψ := hmeas_ball.comp hθ_cont.measurable
-  let η : Measure (TauCeti.finiteGrassmannian ℂ M T) := ρA.map ψ
-  have hη_eq : η = (μA.restrict (opUnitBall q M)).map (ballToGrassmannian M T hMT) := by
-    rw [← hmap_θ, Measure.map_map hmeas_ball hθ_cont.measurable]
-    rfl
-  have hη_inv : ∀ U : Matrix.unitaryGroup (Fin T) ℂ, η.map (U • ·) = η := by
-    intro U
-    rw [Measure.map_map (continuous_const_smul U).measurable hψ_meas]
-    have hae : (fun A => U • ψ A) =ᵐ[ρA] (ψ ∘ mobiusTotal hMT U) := by
-      have hρ_null : ρA {A | (mobiusDenom hMT U A).det ≠ 0}ᶜ = 0 :=
-        withDensity_absolutelyContinuous _ _ (measure_compl_mobiusDomain_eq_zero hMT U)
-      filter_upwards [compl_mem_ae_iff.2 hρ_null] with A hA
-      have hA' : (mobiusDenom hMT U A).det ≠ 0 := not_not.1 hA
-      have htot : mobiusTotal hMT U A = mobius hMT U A := by simp [mobiusTotal, hA']
-      simp only [ψ, Function.comp_apply, htot, ballToGrassmannian_thetaMatrix_eq]
-      exact unitaryGroup_smul_graphMatrix hMT U A hA'
-    have hae_mob : mobius hMT U =ᵐ[ρA] mobiusTotal hMT U :=
-      withDensity_absolutelyContinuous _ _ (mobius_ae_eq_mobiusTotal hMT U)
-    change Measure.map (fun A => U • ψ A) ρA = η
-    rw [Measure.map_congr hae, ← Measure.map_map hψ_meas (measurable_mobiusTotal hMT U),
-      ← Measure.map_congr hae_mob, map_mobius_weighted hMT U]
-  let c : ℝ≥0∞ := μA (opUnitBall q M)
-  have hc_pos : 0 < c := matrixLebesgueMeasure_opUnitBall_pos q M
-  have hc_lt : c < ⊤ := matrixLebesgueMeasure_opUnitBall_lt_top q M
-  have hη_univ : η Set.univ = c := by
-    rw [hη_eq, Measure.map_apply hmeas_ball MeasurableSet.univ, Set.preimage_univ,
-      Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
-  let ν : Measure (TauCeti.finiteGrassmannian ℂ M T) := c⁻¹ • η
-  have hν_prob : IsProbabilityMeasure ν := by
-    refine ⟨?_⟩
-    rw [smul_apply, smul_eq_mul, hη_univ, ENNReal.inv_mul_cancel hc_pos.ne' hc_lt.ne]
-  have hν_inv : ∀ U : Matrix.unitaryGroup (Fin T) ℂ, ν.map (U • ·) = ν := by
-    intro U
-    rw [Measure.map_smul _ (continuous_const_smul U).measurable.aemeasurable, hη_inv U]
-  have hν_eq : ν = grassmannianHaarMeasure M T hMT :=
-    eq_grassmannianHaarMeasure_of_smulInvariant M T hMT ν hν_inv
-  rw [← hη_eq]
-  calc η = (c * c⁻¹) • η := by
-        rw [ENNReal.mul_inv_cancel hc_pos.ne' hc_lt.ne, one_smul]
-    _ = c • ν := by rw [smul_smul]
-    _ = c • grassmannianHaarMeasure M T hMT := by rw [hν_eq]
-    _ = grassmannianVolumeMeasure M T hMT := (grassmannianVolumeMeasure_def M T hMT).symm
+  have hψ_meas : Measurable ψ :=
+    (measurable_ballToGrassmannian M T hMT).comp contDiff_thetaMatrix.continuous.measurable
+  rw [grassmannianVolumeMeasure_def, Measure.map_map (continuous_const_smul U).measurable hψ_meas]
+  have hae : (fun A => U • ψ A) =ᵐ[ρA] (ψ ∘ mobiusTotal hMT U) := by
+    filter_upwards [compl_mem_ae_iff.2 (withDensity_absolutelyContinuous _ _
+      (measure_compl_mobiusDomain_eq_zero hMT U))] with A hA
+    have hA' : (mobiusDenom hMT U A).det ≠ 0 := not_not.1 hA
+    simp only [ψ, Function.comp_apply, show mobiusTotal hMT U A = mobius hMT U A by
+      simp [mobiusTotal, hA'], ballToGrassmannian_thetaMatrix_eq]
+    exact unitaryGroup_smul_graphMatrix hMT U A hA'
+  change Measure.map (fun A => U • ψ A) ρA = Measure.map ψ ρA
+  rw [Measure.map_congr hae, ← Measure.map_map hψ_meas (measurable_mobiusTotal hMT U),
+    ← Measure.map_congr (withDensity_absolutelyContinuous _ _ (mobius_ae_eq_mobiusTotal hMT U)),
+    map_mobius_weighted hMT U]
 
 end Papers.arxiv_2209_04172

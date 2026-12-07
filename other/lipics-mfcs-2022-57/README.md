@@ -1,5 +1,7 @@
 # Formalization of `lipics-mfcs-2022-57`
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.MFCS.2022.57`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Gaps, Ambiguity, and Establishing Complexity-Class Containments via Iterative Constant-Setting*

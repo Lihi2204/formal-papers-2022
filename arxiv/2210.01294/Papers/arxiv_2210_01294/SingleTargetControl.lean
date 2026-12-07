@@ -19,21 +19,21 @@ import Mathlib.Topology.Order.IntermediateValue
 # Single-Target Optimal Control Characterization
 
 Formalizes the bang-track-bang control modification and single-target cost improvement lemma
-(`lem:optimal:control`, Eq. (6)) of `arXiv:2210.01294v1`.
+(Lemma 1, Eq. (5)) of `arXiv:2210.01294v1`.
 
 ## Main declarations
-- `Papers.«arxiv-2210.01294».singleTargetBangTrackBangControl`: bang-track-bang modification of
+- `Papers.arxiv_2210_01294.singleTargetBangTrackBangControl`: bang-track-bang modification of
   agent `j`'s control on `(t₁, t₂)` relative to target `i` and switching times `tCheck ≤ tHat`.
-- `Papers.«arxiv-2210.01294».singleTargetBangTrackBangControl_mem_admissibleControl`: admissibility
+- `Papers.arxiv_2210_01294.singleTargetBangTrackBangControl_mem_admissibleControl`: admissibility
   of the modified control when `t₁ ≤ tCheck ≤ tHat ≤ t₂` and `|dϑ_i| ≤ 1`.
-- `Papers.«arxiv-2210.01294».singleTargetSwitchingTimes`: explicit construction of `tCheck, tHat`
+- `Papers.arxiv_2210_01294.singleTargetSwitchingTimes`: explicit construction of `tCheck, tHat`
   from the earliest target-arrival time `t̃₁` and latest target-departure time `t̃₂`.
-- `Papers.«arxiv-2210.01294».lem_optimal_control`: cost non-increase `J(u') ≤ J(u)` whenever
+- `Papers.arxiv_2210_01294.lem_optimal_control`: cost non-increase `J(u') ≤ J(u)` whenever
   agent `j` senses at most target `i` on `(t₁, t₂)`.
 
 ## Source correspondence
-- Lemma 1 (`\label{lem:optimal:control}`), Eq. (6) (`\label{eq:optimal:control}`) in
-  `sections/optimal_control_characterization.tex`.
+- Lemma 1 (`sections/optimal_control_characterization.tex:14-25`), Eq. (5)
+  (`sections/optimal_control_characterization.tex:16-23`).
 -/
 
 public section
@@ -43,7 +43,7 @@ namespace Papers.arxiv_2210_01294
 open MeasureTheory Set
 
 /-- Bang-track-bang modification of agent `j`'s velocity control on `(t₁, t₂)` with switching
-times `tCheck` and `tHat` relative to target `i` (Eq. (6)). -/
+times `tCheck` and `tHat` relative to target `i` (Eq. (5)). -/
 noncomputable def singleTargetBangTrackBangControl {N M : ℕ} (u : Fin N → ℝ → ℝ) (j : Fin N)
     (i : Fin M) (dϑ : Fin M → ℝ → ℝ) (ϑ : Fin M → ℝ → ℝ) (s₀ : Fin N → ℝ)
     (t₁ t₂ tCheck tHat : ℝ) : Fin N → ℝ → ℝ :=
@@ -786,9 +786,9 @@ theorem singleTargetSwitchingTimes_props {N M : ℕ} {T : ℝ} {r : Fin N → �
     exact agentTraj_eq_of_eq_on_compl_Ioo s₀ hu hu' ht₁0 ht₁₂ ht₂T
       (fun t ht ↦ singleTargetBangTrackBangControl_of_not_mem_Ioo _ _ _ _ _ _ _ _ _ _ _ ht) ht₂
 
-/-- Lemma 1 (`lem:optimal:control`): over an interval `(t₁, t₂)` on which agent `j` senses at most
-target `i`, there exist switching times `tCheck ≤ tHat` in `[t₁, t₂]` such that the bang-track-bang
-control `u'` satisfies `J(u') ≤ J(u)`. -/
+/-- Lemma 1 (`sections/optimal_control_characterization.tex:14-25`): over an interval `(t₁, t₂)` on
+which agent `j` senses at most target `i`, there exist switching times `tCheck ≤ tHat` in `[t₁, t₂]`
+such that the bang-track-bang control `u'` satisfies `J(u') ≤ J(u)`. -/
 theorem lem_optimal_control {N M : ℕ} {T : ℝ} {A B : Fin M → ℝ} {r : Fin N → ℝ}
     {dϑ ϑ : Fin M → ℝ → ℝ} {Δmin : ℝ} (hSA : StandingAssumptions T r dϑ ϑ Δmin)
     (hA : ∀ i', 0 < A i') (hAB : ∀ i', A i' < B i') (R₀ : Fin M → ℝ) (s₀ : Fin N → ℝ)

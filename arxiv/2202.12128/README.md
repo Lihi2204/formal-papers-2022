@@ -1,5 +1,7 @@
 # After-Sales Services During an Asset's Lifetime: Collaborative Planning of System Upgrades
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2202.12128v2` (*"After-sales services during an asset's lifetime: collaborative planning of system upgrades"*), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

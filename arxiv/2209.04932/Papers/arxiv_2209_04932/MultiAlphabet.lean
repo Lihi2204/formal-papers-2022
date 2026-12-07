@@ -38,10 +38,10 @@ under standard Lean axioms together with the registered `TensorRank` analytic-to
 pillar (`AnalyticPartitionRank`), re-exporting `MultiAlphabetMixing`.
 
 Source (`main.tex`, `arXiv:2209.04932`, §4):
-- Prop `\label{Multi-alphabet projections with high rank}` (L754):
+- Proposition 4.5 (multi-alphabet projections with high rank, line 754):
   `avg_inv_pow_linearFormRank_le`, `multiAlphabet_projection_rank_bound_two_at`,
   `multiAlphabet_projection_rank_bound_three_le_at`, `multiAlphabet_projection_rank_bound`.
-- Prop `\label{Equidistribution of multi-alphabet multilinear forms}` (L787):
+- Proposition 4.6 (equidistribution of multi-alphabet multilinear forms, line 787):
   `multiAlphabetMixingSteps`, `multiAlphabetBound`, `norm_biasUniform_multiAlphabet_le`,
   `norm_biasUniform_multiAlphabet_le_of_partitionRank`,
   `norm_biasUniform_multiAlphabet_le_of_add_one_le`.
@@ -268,8 +268,8 @@ private lemma exists_submatrix_isUnit {K : Type*} [Field K] {m n : Type*} [Finit
         exact Matrix.vecMul_injective_iff.mpr ((show (A.submatrix (f0 ∘ ef) (g0 ∘ eg)).row =
           (A1.row ∘ f0) ∘ ef from rfl) ▸ hf0_li.comp ef ef.injective) hvw⟩
 
-/-- Key averaging inequality for $d = 2$ (Proposition
-`\label{Multi-alphabet projections with high rank}`): for a bilinear form $b$ over $\mathbb{F}_p$
+/-- Key averaging inequality for $d = 2$ (Proposition 4.5, multi-alphabet projections with high
+rank): for a bilinear form $b$ over $\mathbb{F}_p$
 of matrix rank $r = \mathrm{rk}(b)$,
 $\mathbb{E}_{u \in \mathbb{F}_p^{n_1}} p^{-\mathrm{rk}_1(b(u, \cdot))} \le (2/p)^r$. -/
 theorem avg_inv_pow_linearFormRank_le {p n₁ n₂ : ℕ} [Fact p.Prime]
@@ -642,8 +642,8 @@ lemma multiAlphabetMixingSteps_def (p k C₀ : ℕ) :
     multiAlphabetMixingSteps p k C₀ =
       Nat.ceil (2 * (k : ℝ) * (C₀ : ℝ) * (p : ℝ) ^ 2 * Real.log p / Real.pi ^ 2) := by rfl
 
-/-- Quantitative rank threshold $B_{d, p, k, C_0}(\varepsilon)$ for Proposition
-`\label{Equidistribution of multi-alphabet multilinear forms}` ($\log_{p/2}$ at $d = 2$ and
+/-- Quantitative rank threshold $B_{d, p, k, C_0}(\varepsilon)$ for Proposition 4.6
+(equidistribution of multi-alphabet multilinear forms; $\log_{p/2}$ at $d = 2$ and
 `TensorRank.janzerMilicevicBound` for $d \ge 3$). -/
 noncomputable def multiAlphabetBound : ℕ → ℕ → ℕ → ℕ → ℝ → ℝ
   | 0, _, _, _, _ => 0
@@ -861,8 +861,8 @@ theorem norm_biasUniform_multiAlphabet_le {Sig : Type*} [Fintype Sig] [Nonempty 
       rw [mul_add, ← div_eq_inv_mul, ← mul_assoc, inv_mul_cancel₀ hcard_pos.ne', one_mul]
       linarith
 
-/-- `PaperLib.Function.partitionRank` form of Proposition
-`\label{Equidistribution of multi-alphabet multilinear forms}` for orders $d \ge 2$. -/
+/-- `PaperLib.Function.partitionRank` form of Proposition 4.6
+(equidistribution of multi-alphabet multilinear forms) for orders $d \ge 2$. -/
 theorem norm_biasUniform_multiAlphabet_le_of_partitionRank {Sig : Type*} [Fintype Sig]
     [Nonempty Sig] {p n d k C₀ : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hC₀ : 1 ≤ C₀) (hd : 2 ≤ d)
     (hk : 1 ≤ k) (hcard : Fintype.card Sig ≤ C₀) (π : Fin k → Sig → ZMod p)
@@ -880,7 +880,7 @@ theorem norm_biasUniform_multiAlphabet_le_of_partitionRank {Sig : Type*} [Fintyp
   norm_biasUniform_multiAlphabet_le hp hC₀ (by omega) hk hcard π hπ hε m a ι₀ ha
     (by simpa only [multiLinearFormRank_two_le hd] using hrk) ht
 
-/-- `+ 1 ≤` corollary of Proposition `\label{Equidistribution of multi-alphabet multilinear forms}`
+/-- `+ 1 ≤` corollary of Proposition 4.6 (equidistribution of multi-alphabet multilinear forms)
 for direct application. -/
 theorem norm_biasUniform_multiAlphabet_le_of_add_one_le {Sig : Type*} [Fintype Sig] [Nonempty Sig]
     {p n d k C₀ : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hC₀ : 1 ≤ C₀) (hd : 1 ≤ d) (hk : 1 ≤ k)

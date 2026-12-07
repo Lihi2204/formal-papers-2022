@@ -27,15 +27,15 @@ DOI `10.1007/s10773-022-05261-0`):
   `IsFullSasakiSet.orthomodular`, `IsFullSasakiSet.eq_sasakiProj`), and the converse
   (`complOrthomodularLattice_isFullSasakiSet_sasakiProj`), with witnesses on `Bool`,
   `ClosedSubmodule ℝ (EuclideanSpace ℝ (Fin 2))`, and `BenzeneO6`.
-- The closure extension `sasakiClosureMap A φ` (`\barφ_A`) of a Sasaki map `φ : NonPerp A → A`
+- The closure extension `sasakiClosureMap A φ` (`φ̄_A`) of a Sasaki map `φ : NonPerp A → A`
   to `OrthoClosed X`, its basic and singleton evaluations, injectivity
-  (`sasakiClosureMap_injective`), self-adjointness (`\label{lem:selfadjointness-of-barphi}`), join
-  preservation (`\label{lem:barphi-is-joinpreserving}`), inclusion order determination
-  (`\label{lem:barphi-determines-order}`), and realization of Finch's full Sasaki set axioms
-  (`sasakiClosureMap_isFullSasakiSet`, `isSasakiSpace_sasakiClosureMap_fullSasakiSet`).
+  (`sasakiClosureMap_injective`), self-adjointness (Lemma 4.1), join
+  preservation (Lemma 4.2), inclusion order determination (Lemma 4.3), and realization of Finch's
+  full Sasaki set axioms (Proposition 4.4: `sasakiClosureMap_isFullSasakiSet`,
+  `isSasakiSpace_sasakiClosureMap_fullSasakiSet`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_09148
 
@@ -51,7 +51,7 @@ variable {P : Type*} [OrthoPoset P]
 
 /-- A set `S` of endomaps on an orthocomplemented poset `P` is a *Sasaki set of projections* if
 every `π ∈ S` is monotone, `π₁ ⊤ ≤ π₂ ⊤` implies `π₁ ∘ π₂ = π₁`, and `π (π x)ᶜ ≤ xᶜ`. -/
-def IsSasakiSet (S : Set (P → P)) : Prop :=
+@[expose] def IsSasakiSet (S : Set (P → P)) : Prop :=
   (∀ π ∈ S, Monotone π) ∧ (∀ π₁ ∈ S, ∀ π₂ ∈ S, π₁ ⊤ ≤ π₂ ⊤ → π₁ ∘ π₂ = π₁) ∧
     (∀ π ∈ S, ∀ x : P, π (π x)ᶜ ≤ xᶜ)
 
@@ -64,7 +64,7 @@ lemma isSasakiSet_def (S : Set (P → P)) : IsSasakiSet S =
       (∀ π ∈ S, ∀ x : P, π (π x)ᶜ ≤ xᶜ) := Iff.rfl
 
 /-- A Sasaki set `S` on `P` is *full* if every `x : P` equals `π ⊤` for some `π ∈ S`. -/
-def IsFullSasakiSet (S : Set (P → P)) : Prop := IsSasakiSet S ∧ ∀ x : P, ∃ π ∈ S, π ⊤ = x
+@[expose] def IsFullSasakiSet (S : Set (P → P)) : Prop := IsSasakiSet S ∧ ∀ x : P, ∃ π ∈ S, π ⊤ = x
 
 lemma isFullSasakiSet_def (S : Set (P → P)) :
     IsFullSasakiSet S = (IsSasakiSet S ∧ ∀ x : P, ∃ π ∈ S, π ⊤ = x) := rfl
@@ -322,7 +322,7 @@ theorem not_exists_isFullSasakiSet_benzeneO6 :
 
 end FinchSasakiSets
 
-/-! ### Closure Extensions `sasakiClosureMap` (`\barφ_A`) and Section 4 Theorems -/
+/-! ### Closure Extensions `sasakiClosureMap` (`φ̄_A`) and Section 4 Theorems -/
 
 section ClosureExtensions
 
@@ -330,7 +330,7 @@ variable {X : Type*} [Orthoset X]
 
 /-- Extension of a map `φ : NonPerp A → A` to `OrthoClosed X`:
 `B ↦ closure {φ(e) | e ∈ B ∩ NonPerp A}`. -/
-def sasakiClosureMap (A : OrthoClosed X) (φ : NonPerp A → A) (B : OrthoClosed X) :
+@[expose] def sasakiClosureMap (A : OrthoClosed X) (φ : NonPerp A → A) (B : OrthoClosed X) :
     OrthoClosed X :=
   closure {x : X | ∃ e : NonPerp A, (e : X) ∈ B ∧ (φ e : X) = x}
 
@@ -502,8 +502,8 @@ theorem sasakiClosureMap_isFullSasakiSet (φ : ∀ A : OrthoClosed X, NonPerp A 
   have heq := hfull.eq_sasakiProj ⟨A, rfl⟩
   simpa only [sasakiClosureMap_top (hφ A)] using heq
 
-/-- One-to-one correspondence on `OrthoClosed X`: `A ↦ \barφ_A` is injective because
-`\barφ_A(⊤) = A` (`main.tex:621`). -/
+/-- One-to-one correspondence on `OrthoClosed X`: `A ↦ φ̄_A` is injective because
+`φ̄_A(⊤) = A` (`main.tex:621`). -/
 theorem sasakiClosureMap_injective (φ : ∀ A : OrthoClosed X, NonPerp A → A)
     (hφ : ∀ A : OrthoClosed X, IsSasakiMap A (φ A)) :
     Function.Injective (fun A : OrthoClosed X ↦ sasakiClosureMap A (φ A)) := fun A B hEq ↦ by
@@ -511,9 +511,9 @@ theorem sasakiClosureMap_injective (φ : ∀ A : OrthoClosed X, NonPerp A → A)
   simpa only [sasakiClosureMap_top (hφ A), sasakiClosureMap_top (hφ B)] using htop
 
 /-- Direct `(hX : IsSasakiSpace X)` corollary of Proposition 4.4: choosing one Sasaki map
-`φ_A` per `A : OrthoClosed X` yields an injective correspondence `A ↦ \barφ_A` forming a full
+`φ_A` per `A : OrthoClosed X` yields an injective correspondence `A ↦ φ̄_A` forming a full
 Sasaki set of projections on `OrthoClosed X`, recovering `IsDaceySpace X` and
-`\barφ_A = Ortholattice.sasakiProj A`. -/
+`φ̄_A = Ortholattice.sasakiProj A`. -/
 theorem isSasakiSpace_sasakiClosureMap_fullSasakiSet (hX : IsSasakiSpace X) :
     ∃ φ : ∀ A : OrthoClosed X, NonPerp A → A,
       (∀ A : OrthoClosed X, IsSasakiMap A (φ A)) ∧

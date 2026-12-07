@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Krishnendu De, Young Jin Suh, and Uday Chand De,
 "Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with
-different gradient solitons", arXiv:2202.03254 (v1), https://arxiv.org/abs/2202.03254 (DOI:
+different gradient solitons", arXiv:2202.03254 (v2), https://arxiv.org/abs/2202.03254 (DOI:
 10.1142/S0219887823501748). Original paper copyright (c) 2022 the author(s), licensed under CC BY
 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Vect
 
 Formalization of Section 2 of Krishnendu De, Young Jin Suh, and Uday Chand De, *Characterizations
 of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with different gradient
-solitons* (`arXiv:2202.03254v1`), constructing the four-dimensional Lorentzian metric
+solitons* (`arXiv:2202.03254v2`), constructing the four-dimensional Lorentzian metric
 $ds^2 = -(d\mathrm{w}_4)^2 + e^{2\mathrm{w}_4}[(d\mathrm{w}_3)^2 + (d\mathrm{w}_2)^2 +
 (d\mathrm{w}_1)^2]$ on $\mathbb{R}^4$ (`flatDeSitterMetric 3 1`), verifying its coordinate metric
 components, Levi-Civita connection (Christoffel) components, Riemann curvature components, Ricci
@@ -70,7 +70,7 @@ all $\eta$-Ricci and gradient $\eta$-Ricci soliton parameters $(\beta_1, \beta_2
 
 ## Source correspondence
 
-- `arXiv:2202.03254v1` (`gradient_soliton_in_F_R_-gravity.tex`):
+- `arXiv:2202.03254v2` (`gradient_soliton_in_F_R_-gravity.tex`):
   - Section 2, Eqs. (2.1)–(2.2) (, , lines 145–155):
     `deSitterTimeVelocity`, `deSitterTimeForm`, `deSitterSpatialFrame`,
     `isLorentzianMetric_flatDeSitterMetric_three_one`,
@@ -96,7 +96,7 @@ all $\eta$-Ricci and gradient $\eta$-Ricci soliton parameters $(\beta_1, \beta_2
 
 ## Formalization notes
 
-- **Section 2 (lines 159–171 of `arXiv:2202.03254v1`)**: Lines 159–163 record $K_{1441} =
+- **Section 2 (lines 159–171 of `arXiv:2202.03254v2`)**: Lines 159–163 record $K_{1441} =
   e^{2\mathrm{w}_4}$, $K_{1221} = -e^{4\mathrm{w}_4}$, $\mathcal{S}_{11} = -3e^{2\mathrm{w}_4}$,
   $\mathcal{S}_{44} = 3$, and $\mathcal{R} = -12$ using the opposite curvature sign convention from
   Eq. (1.5) and Section 3. Under the standard Levi-Civita curvature convention used in Eqs. (1.1),

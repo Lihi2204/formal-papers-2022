@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_00582.TwoStateLargeDeviations
 
 This module constructs explicit finite-state counterexamples on genuine Markov-chain trajectories
 and probability matrices demonstrating typographical and edge-case discrepancies in
-`arXiv:2201.00582v1` (`Main_Combinatorial.tex`) alongside their repaired identities.
+`arXiv:2201.00582v2` (`Main_Combinatorial.tex`) alongside their repaired identities.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ and probability matrices demonstrating typographical and edge-case discrepancies
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`): `eq:FinProofMarkov5` (lines 194, 196),
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`): `eq:FinProofMarkov5` (lines 194, 196),
   `eq:ThetaFin` (line 322), `eq:permutationperformed` (line 327), `eq:saddle` (line 388),
   `eq:2stateMomentSpectral` (lines 485–486), `eq:action2states` (line 606), and displays/prose at
   lines 260, 299, 303, 306, 310, 402, and 623.

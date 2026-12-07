@@ -1,10 +1,12 @@
 # A Ride Time-Oriented Scheduling Algorithm for Dial-a-Ride Problems
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, scheduling procedures, optimality and complexity results, e-ADARP battery management theory, and concrete behavioral witnesses in Sections 2–4 of Claudia Bongiovanni, Nikolas Geroliminis, and Mor Kaspi, *A ride time-oriented scheduling algorithm for dial-a-ride problems* (`arXiv:2211.07347`).
 
 ## Formalization Notes
 
-The notes below record mathematical and pseudocode discrepancies identified while formalizing Sections 2–4 of Claudia Bongiovanni, Nikolas Geroliminis, and Mor Kaspi, *A ride time-oriented scheduling algorithm for dial-a-ride problems* (`arXiv:2211.07347v2`, submitted 2022-11-14, updated 2023-04-21, compiled source `template.tex`). All references below are to compiled numbers and lines of `template.tex` (excluding `%`-commented lines 269–283 and the un-`\input`ed template stub). Every substantive discrepancy below is paired with a compiling Lean 4 counterexample on genuine route carriers in [`SourceErrata.lean`](Papers/arxiv_2211_07347/SourceErrata.lean), [`RecourseWitness.lean`](Papers/arxiv_2211_07347/RecourseWitness.lean), or [`BatteryManagement.lean`](Papers/arxiv_2211_07347/BatteryManagement.lean), together with the adjusted form adopted in the formalization.
+The notes below record mathematical and pseudocode discrepancies identified while formalizing Sections 2–4 of Claudia Bongiovanni, Nikolas Geroliminis, and Mor Kaspi, *A ride time-oriented scheduling algorithm for dial-a-ride problems* (`arXiv:2211.07347v3`, submitted 2022-11-14, updated 2023-04-21, compiled source `template.tex`). All references below are to compiled numbers and lines of `template.tex` (excluding `%`-commented lines 269–283 and the un-`\input`ed template stub). Every substantive discrepancy below is paired with a compiling Lean 4 counterexample on genuine route carriers in [`SourceErrata.lean`](Papers/arxiv_2211_07347/SourceErrata.lean), [`RecourseWitness.lean`](Papers/arxiv_2211_07347/RecourseWitness.lean), or [`BatteryManagement.lean`](Papers/arxiv_2211_07347/BatteryManagement.lean), together with the adjusted form adopted in the formalization.
 
 ### Section 2: `(LP1)` and `(LP2)` Formulations
 
@@ -107,14 +109,14 @@ The following minor typographical variations in `template.tex` were normalized w
 - **Title**: *A ride time-oriented scheduling algorithm for dial-a-ride problems*
 - **Author(s)**: Claudia Bongiovanni, Nikolas Geroliminis, Mor Kaspi
 - **Copyright**: Copyright © 2022 Claudia Bongiovanni, Nikolas Geroliminis, Mor Kaspi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.07347v2 (`arXiv:2211.07347v2`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2211.07347v3 (`arXiv:2211.07347v3`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source version**: Formalized against the compiled LaTeX source `template.tex` (`arXiv:2211.07347v2`, submitted 2022-11-14, updated 2023-04-21; 731 compiled lines). The un-`\input`ed template stub in `Style and Template for Preprints (arXiv, bio-arXiv)/template.tex` and `%`-commented draft lines 269–283 are excluded. The source tarball omits `figures/tikz_ex_preuve.pdf`, while the prose in Section 3.1 (line 297) completely specifies the incorrect-infeasibility mechanism formalized in `ProcedureWitnesses.lean`.
+- **Source version**: Formalized against the compiled LaTeX source `template.tex` (`arXiv:2211.07347v3`, submitted 2022-11-14, updated 2023-04-21; 731 compiled lines). The un-`\input`ed template stub in `Style and Template for Preprints (arXiv, bio-arXiv)/template.tex` and `%`-commented draft lines 269–283 are excluded. The source tarball omits `figures/tikz_ex_preuve.pdf`, while the prose in Section 3.1 (line 297) completely specifies the incorrect-infeasibility mechanism formalized in `ProcedureWitnesses.lean`.
 - **Formalized scope (Sections 2–4)**: Every mathematical formulation, algorithmic procedure, feasibility and optimality equivalence, worst-case step bound, battery-management property, and behavioral phenomenon in Sections 2, 3 (including Sections 3.1 and 3.2), and 4 (including Section 4.1).
 - **Out of scope (Sections 5–6)**: Section 5 reports empirical Julia/JuMP/Gurobi benchmarks across 21,844,304 DARP and 2,370,243 e-ADARP routes, and Section 6 summarizes findings; neither contains formal mathematical theorems.
 - **Namespace & shared foundation**: All paper declarations live inside `namespace Papers.arxiv_2211_07347` and build on the reusable fixed-sequence route timing and prefix-wait optimization framework in `PaperLib.Optimization.Scheduling.RouteTiming` (`Scheduling.*`).

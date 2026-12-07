@@ -22,10 +22,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2212.03585v1"
+    url: "https://arxiv.org/abs/2212.03585v2"
     source_category: "arxiv"
     arxiv: "2212.03585"
-    arxiv_version: 1
+    arxiv_version: "v2"
     doi: "10.46298/cm.10439"
     venue: "Communications in Mathematics, Volume 31 (2023), Issue 1 (December 13, 2022) cm:10439"
 

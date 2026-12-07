@@ -1,5 +1,7 @@
 # The Wade Formula and the Oil Price Fluctuation (`arXiv:2211.13714`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical model, Pontryagin optimal control analysis, reserves phase-space flow, time-reversal transformation, and generalized benchmark-price ODE in Pierre Mendy, Babacar M. Ndiaye, Diaraf Seck, and Idrissa Ly, *The Wade Formula and the oil price fluctuation: An Optimal Control Theory approach* (`arXiv:2211.13714v1`, submitted `2022-11-24`, source file `The_Wade_Formula_and_the_oil_price_fluctuation.tex`).
 
 ## Formalization Notes

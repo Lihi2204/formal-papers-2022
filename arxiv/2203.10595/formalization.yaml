@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2203.10595"
     source_category: "arxiv"
     arxiv: "2203.10595"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2022-03-20"
     updated_date: "2024-01-11"
     doi: "10.1016/j.jmateco.2024.102940"

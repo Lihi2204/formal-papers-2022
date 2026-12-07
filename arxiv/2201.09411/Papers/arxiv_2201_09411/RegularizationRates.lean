@@ -31,10 +31,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Regularization Properties and A Priori Convergence Rates for SAR
 
-Formalizes Section 2.2 (Theorems 1 and 2: ,
-) of Ye Zhang and Chuchu Chen, *Stochastic asymptotical
-regularization for linear inverse problems* (`arXiv:2201.09411v1`,
-`ChenZhang.tex`), under standard Lean axioms:
+Formalizes Sections 2.2–2.3 (Theorem 1, Eqs. (20)–(28); Theorem 2, Eq. (29)) of Ye Zhang and
+Chuchu Chen, *Stochastic asymptotical regularization for linear inverse problems*
+(`arXiv:2201.09411v1`, `ChenZhang.tex`), under standard Lean axioms:
 
 1. **Arbitrary-`σ` source-class upgrade**: upgrades `InSourceClassConst φ M Cσ σ` (`M > 0`,
    `σ > 0`) to `σ' = 1 / 2 ≤ 1`, extending `InSourceClass.norm_exp_neg_smul_gramOp_le`.
@@ -168,7 +167,7 @@ theorem InSourceClass.norm_exp_neg_smul_gramOp_le {X Y : Type*}
 
 end ArbitrarySigmaUpgrade
 
-/-! ### 2. Regularization Property (Theorem 1, ) -/
+/-! ### 2. Regularization Property (Theorem 1, Eqs. (20)–(28)) -/
 
 section TheoremOneRegularization
 
@@ -435,7 +434,7 @@ theorem tendsto_mse_sarMildSolutionL2_of_mul_tendsto_zero
 
 end TheoremOneRegularization
 
-/-! ### 3. A Priori Convergence Rates (Theorem 2, ) -/
+/-! ### 3. A Priori Convergence Rates (Theorem 2, Eq. (29)) -/
 
 section TheoremTwoRates
 

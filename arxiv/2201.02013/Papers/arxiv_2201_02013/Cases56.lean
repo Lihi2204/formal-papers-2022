@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Wentu Song, Kui Cai, and Tuan Thanh Nguyen, "List-decodable Codes for Single-deletion
-Single-substitution with List-size Two", arXiv:2201.02013 (v1), https://arxiv.org/abs/2201.02013.
+Single-substitution with List-size Two", arXiv:2201.02013 (v2), https://arxiv.org/abs/2201.02013.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the piecewise tail-weight formulas, sign-block claims (Claims 4–5), and
 codeword equality theorems for Cases (v) and (vi) in Section IV, together with Lemma 1 in
 Section III, of Wentu Song, Kui Cai, and Tuan Thanh Nguyen, *List-decodable Codes for
-Single-deletion Single-substitution with List-size Two* (`arXiv:2201.02013v1`).
+Single-deletion Single-substitution with List-size Two* (`arXiv:2201.02013v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Single-deletion Single-substitution with List-size Two* (`arXiv:2201.02013v1`).
 
 ## Source correspondence
 
-* Compiled TeX source of `arXiv:2201.02013v1`
+* Compiled TeX source of `arXiv:2201.02013v2`
   (`List-decodable_Codes_for_Single-deletion_Single-substitution_with_List-size_Two_-_Full.tex`):
   * Section IV-D (Equation (16), Claim 4, lines 919–1021):
     `Papers.arxiv_2201_02013.case5_tailWeightDiff_eq`, `Papers.arxiv_2201_02013.claim4_case5`,
@@ -154,7 +154,7 @@ theorem case5_tailWeightDiff_eq {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
       rw [u3 i (hd2e1.trans hi)]
       simp only [hnot1, hnot2, ↓reduceIte, sub_self, zero_mul]
 
-/-- **Claim 4** (Section IV-D, `arXiv:2201.02013v1`, lines 965–968): in Case (v), setting
+/-- **Claim 4** (Section IV-D, `arXiv:2201.02013v2`, lines 965–968): in Case (v), setting
 $p_1 = e_1$ when $d_1 < e_1 \le d_2 < e_2$ and $p_1 = e_2 + 1$ when $d_1 \le e_2 < d_2 < e_1$
 ($0$-based), $u_i(x, x')$ has constant sign on $\{i < p_1\}$ and on $\{p_1 \le i\}$, and
 $\lvert u_i(x, x') \rvert \le 2$ for all $i$. -/
@@ -296,7 +296,7 @@ theorem claim4_case5 {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
           split_ifs <;> omega
     exact ⟨hp1_le, hb1, hb2, hub⟩
 
-/-- **Case (v)** (Section IV-D, `arXiv:2201.02013v1`, lines 919–1021): if $x, x' \in
+/-- **Case (v)** (Section IV-D, `arXiv:2201.02013v2`, lines 919–1021): if $x, x' \in
 \mathscr{C}_n(c_0, c_1, c_2)$ satisfy $E(x, d_1, e_1) = E(x', d_2, e_2)$ with
 $d_1 < e_1 \le d_2 < e_2$ or $d_1 \le e_2 < d_2 < e_1$, then $x = x'$. -/
 theorem eq_of_songCaiNguyenCode_case5 {n : ℕ}
@@ -379,7 +379,7 @@ theorem case6_tailWeightDiff_eq {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
     rw [u3 i hd2i]
     simp only [hnot1, hnot2, ↓reduceIte, sub_self, zero_mul]
 
-/-- **Claim 5** (Section IV-E, `arXiv:2201.02013v1`, lines 1069–1072): in Case (vi)
+/-- **Claim 5** (Section IV-E, `arXiv:2201.02013v2`, lines 1069–1072): in Case (vi)
 ($d_1 \le d_2 < e_1$ and $d_1 \le d_2 < e_2$), setting $p_1 = d_2 + 1$ ($0$-based),
 $u_i(x, x')$ has constant sign on $\{i < p_1\}$ and on $\{p_1 \le i\}$, and
 $\lvert u_i(x, x') \rvert \le 1$ for all $i$. -/
@@ -484,7 +484,7 @@ theorem claim5_case6 {m : ℕ} {x x' : Fin (m + 1) → ZMod 2}
           split_ifs <;> rw [abs_le] <;> omega
   exact ⟨hp1_le, hb1, hb2, habs⟩
 
-/-- **Case (vi)** (Section IV-E, `arXiv:2201.02013v1`, lines 1022–1100): if $x, x' \in
+/-- **Case (vi)** (Section IV-E, `arXiv:2201.02013v2`, lines 1022–1100): if $x, x' \in
 \mathscr{C}_n(c_0, c_1, c_2)$ satisfy $E(x, d_1, e_1) = E(x', d_2, e_2)$ with
 $d_1 \le d_2 < e_1$ and $d_1 \le d_2 < e_2$, then $x = x'$. -/
 theorem eq_of_songCaiNguyenCode_case6 {n : ℕ}
@@ -504,7 +504,7 @@ theorem eq_of_songCaiNguyenCode_case6 {n : ℕ}
 
 /-! ### Section III, Lemma 1 (`\label{main-lem}`) -/
 
-/-- **Lemma 1 (`\label{main-lem}`, `arXiv:2201.02013v1`, lines 290–296)**:
+/-- **Lemma 1 (`\label{main-lem}`, `arXiv:2201.02013v2`, lines 290–296)**:
 If $x, x' \in \mathscr{C}_n(c_0, c_1, c_2)$ are distinct codewords with $d_1 \le d_2$,
 $d_1 \neq e_1$, $d_2 \neq e_2$, and $E(x, d_1, e_1) = E(x', d_2, e_2)$, then
 $d_1 < e_1 \le d_2$ and $d_1 \le e_2 < d_2$ (Case (iv)). -/

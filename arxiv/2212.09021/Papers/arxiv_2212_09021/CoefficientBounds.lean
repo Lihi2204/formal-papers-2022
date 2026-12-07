@@ -54,13 +54,13 @@ $K$-quasiregular harmonic mappings* (`arXiv:2212.09021v2`,
 
 Corresponds to `main.tex` (Section 2, `arXiv:2212.09021v2`):
 
-* `\label{Rohi-Vasu-P1-Theorem-001}` (Theorem 2.1):
+* Theorem 2.1:
   `Papers.arxiv_2212_09021.norm_add_norm_coeff_le_of_isEllipticHarmonicOn`.
-* `\label{Rohi-Vasu-P1-Corollary-001}` (Corollary 2.4) & line 459 (`K = 1, K' = 0` remark):
+* Corollary 2.4 & line 459 (`K = 1, K' = 0` remark):
   `Papers.arxiv_2212_09021.norm_add_norm_coeff_le_of_isQuasiregularHarmonicOn`,
   `Papers.arxiv_2212_09021.norm_add_norm_coeff_le_of_isEllipticHarmonicOn_one_zero`,
   `Papers.arxiv_2212_09021.norm_add_norm_coeff_le_of_isQuasiregularHarmonicOn_one`.
-* `\label{Rohi-Vasu-P1-Theorem-004}` (Theorem 2.8):
+* Theorem 2.8:
   `Papers.arxiv_2212_09021.norm_coeff_le_of_isQuasiconformalHarmonicOn_ball`.
 
 ## Formalization notes

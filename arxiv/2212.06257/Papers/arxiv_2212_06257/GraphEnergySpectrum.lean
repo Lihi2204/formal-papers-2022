@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Böttcher, Mason A. Porter, "Complex
-   networks with complex weights", arXiv:2212.06257 (v1), https://arxiv.org/abs/2212.06257, DOI:
+   networks with complex weights", arXiv:2212.06257 (v2), https://arxiv.org/abs/2212.06257, DOI:
    https://doi.org/10.1103/PhysRevE.109.024314. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.RingTheory.Polynomial.Roots
 Formalization of Section V (, Eqs. (23)–(24)), Appendix B
 (, Eqs. (B1)–(B5)), and Appendix C (,
 Eqs. (C1)–(C2)) of Böttcher and Porter, *Complex networks with complex weights*
-(`arXiv:2212.06257v1`).
+(`arXiv:2212.06257v2`).
 
 ## Main declarations
 

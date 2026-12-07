@@ -13,7 +13,9 @@ module
 
 public import PaperLib.Analysis.InnerProductSpace.BlockOperator
 public import Papers.arxiv_2209_10124.CornerCalculus
-public import Papers.arxiv_2209_10124.HilbertDrazin
+
+import Papers.arxiv_2209_10124.Basic
+import Papers.arxiv_2209_10124.HilbertDrazin
 
 /-!
 # Diagonal and Off-Diagonal Block-Operator Calculus on Hilbert Spaces

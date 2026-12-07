@@ -316,7 +316,7 @@ private lemma ofList_dedupNat_map_maskToFinset {m : ℕ} (G : List (Equiv.Perm (
       fun ⟨g, hg, h⟩ ↦ ⟨applyMask g u, ⟨g, hg, rfl⟩, h ▸ maskToFinset_applyMask g u⟩⟩
   rw [← hset, List.toFinset_val, List.Nodup.dedup hnodup]
 
-private lemma orbitCovering_eq_sum_orbitLists {m : ℕ} (G : List (Equiv.Perm (Fin m)))
+lemma orbitCovering_eq_sum_orbitLists {m : ℕ} (G : List (Equiv.Perm (Fin m)))
     (baseMasks : List ℕ) :
     orbitCovering G (baseMasks.map (maskToFinset m)) =
       ((orbitLists G baseMasks).map fun orb ↦ Multiset.ofList (orb.map (maskToFinset m))).sum := by
@@ -337,11 +337,11 @@ private lemma popcountUpTo_eq_sum (u : ℕ) :
   | 0 => by simp [popcountUpTo]
   | k + 1 => by rw [popcountUpTo, popcountUpTo_eq_sum u k, Finset.sum_range_succ]
 
-private lemma card_maskToFinset (m u : ℕ) : (maskToFinset m u).card = popcountUpTo u m := by
+lemma card_maskToFinset (m u : ℕ) : (maskToFinset m u).card = popcountUpTo u m := by
   rw [maskToFinset_def, Finset.card_filter, popcountUpTo_eq_sum]
   exact Fin.sum_univ_eq_sum_range (fun i ↦ if u.testBit i then 1 else 0) m
 
-private lemma card_mem_orbitCovering {m a : ℕ} {G : List (Equiv.Perm (Fin m))}
+lemma card_mem_orbitCovering {m a : ℕ} {G : List (Equiv.Perm (Fin m))}
     {baseMasks : List ℕ}
     (hbase : baseMasks.all (fun u ↦ popcountUpTo u m == a + 1) = true) :
     ∀ E ∈ orbitCovering G (baseMasks.map (maskToFinset m)), E.card = a + 1 := by
@@ -375,7 +375,7 @@ private lemma coverCount_ofList_masks {m : ℕ} (masks : List ℕ) (S : Finset (
         Nat.add_comm]
     · simp only [h, decide_false, Bool.false_eq_true, ↓reduceIte, zero_add, ih, Nat.add_zero]
 
-private lemma coverCount_sum_orbitLists {m : ℕ} (orbs : List (List ℕ)) (S : Finset (Fin m)) :
+lemma coverCount_sum_orbitLists {m : ℕ} (orbs : List (List ℕ)) (S : Finset (Fin m)) :
     coverCount ((orbs.map fun orb ↦ Multiset.ofList (orb.map (maskToFinset m))).sum) S =
       (orbs.map fun orb ↦ orb.countP fun u ↦ decide (S ⊆ maskToFinset m u)).sum := by
   induction orbs with
@@ -389,7 +389,7 @@ private lemma countP_filter_eq {α : Type*} (l : List α) (p q : α → Bool) :
   | nil => simp
   | cons x xs ih => cases hp : p x <;> simp [List.countP_cons, hp, ih]
 
-private lemma card_orbitCovering_eq {m : ℕ} (G : List (Equiv.Perm (Fin m))) (baseMasks : List ℕ) :
+lemma card_orbitCovering_eq {m : ℕ} (G : List (Equiv.Perm (Fin m))) (baseMasks : List ℕ) :
     (orbitCovering G (baseMasks.map (maskToFinset m))).card =
       ((orbitLists G baseMasks).map List.length).sum := by
   rw [orbitCovering_eq_sum_orbitLists]
@@ -402,6 +402,9 @@ private lemma card_orbitCovering_eq {m : ℕ} (G : List (Equiv.Perm (Fin m))) (b
 /-- Count how many bitmasks across `orbs` have bit `i` set. -/
 @[expose] def countBitOrbs (orbs : List (List ℕ)) (i : ℕ) : ℕ :=
   (orbs.map fun orb ↦ orb.countP fun u ↦ u.testBit i).sum
+
+lemma countBitOrbs_def (orbs : List (List ℕ)) (i : ℕ) :
+    countBitOrbs orbs i = (orbs.map fun orb ↦ orb.countP fun u ↦ u.testBit i).sum := rfl
 
 /-- Check that every bit `i < n` with `i ≠ r` occurs in at most `b - 1` masks of `orbs`. -/
 @[expose] def checkOneBit (r : ℕ) (orbs : List (List ℕ)) (b : ℕ) : ℕ → Bool
@@ -427,7 +430,7 @@ private lemma card_orbitCovering_eq {m : ℕ} (G : List (Equiv.Perm (Fin m))) (b
     if k == r then true
     else checkPairsFrom b r (orbsR.map fun orb ↦ orb.filter fun u ↦ u.testBit k) k
 
-private lemma checkOneBit_sound {r b : ℕ} {orbs : List (List ℕ)} :
+lemma checkOneBit_sound {r b : ℕ} {orbs : List (List ℕ)} :
     ∀ n, checkOneBit r orbs b n = true →
       ∀ i < n, i ≠ r → countBitOrbs orbs i ≤ b - 1
   | 0, _, _, hi, _ => absurd hi (Nat.not_lt_zero _)

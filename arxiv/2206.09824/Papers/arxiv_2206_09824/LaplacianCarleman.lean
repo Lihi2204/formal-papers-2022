@@ -11,8 +11,12 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2206_09824.IntegralCarleman
+public import Papers.arxiv_2206_09824.Basic
+public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainGreen
+public import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
+import Papers.arxiv_2206_09824.PointwiseCarlemanDefs
+import Papers.arxiv_2206_09824.SmoothDomainBridge
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import TauCeti.Analysis.Calculus.Gradient

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Qiang Li, Miaowen Wen, Ertugrul Basar,
    George C. Alexandropoulos, Kyeong Jin Kim, H. Vincent Poor, "Channel Estimation and Multipath
    Diversity Reception for RIS-Empowered Broadband Wireless Systems Based on Cyclic-Prefixed
-   Single-Carrier Transmission", arXiv:2201.02053 (v1), https://arxiv.org/abs/2201.02053.
+   Single-Carrier Transmission", arXiv:2201.02053 (v2), https://arxiv.org/abs/2201.02053.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 # Pilot-Aided Least-Squares Channel Estimation and Optimal Pilot Design
 
 Formalizes Section II-B-1 (`L144-L166`, –, Proposition 1)
-and Appendix A (`L446-L459`, ) of Li et al. (`arXiv:2201.02053v1`):
+and Appendix A (`L446-L459`, ) of Li et al. (`arXiv:2201.02053v2`):
 
 1. **Least-squares (LS) CIR estimator and estimation error**:
    `lsChannelEstimate`, `channelEstError`, and the additive decomposition

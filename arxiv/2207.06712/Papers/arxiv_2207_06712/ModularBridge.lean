@@ -43,7 +43,7 @@ on the upper half-plane $\mathbb{H}$.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2207.06712v1):
+- `main.tex` (arXiv:2207.06712v2):
   - Section 2 (`\label{xdefn}`, lines 220–226): `xExp`, `xModular`, `xModular_isNewman`,
     `xModular_slash_Gamma0`, `cuspOrderGamma0`, `xModular_cuspOrders`.
   - Theorem 2.2 (`\label{modeqntheorem}`, lines 230–242): `aModular`,

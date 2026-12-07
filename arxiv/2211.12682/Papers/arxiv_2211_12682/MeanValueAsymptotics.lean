@@ -40,7 +40,7 @@ $2^{k-1} - 1$ with positive leading coefficient such that $\sum_{n \le x} r(n)^k
 
 ## Source correspondence
 
-* Section 3, Proposition 3.1 (`\label{prop-sq sum est.}`, `main.tex:153-157`, proof `185-188`):
+* Section 3, Proposition 3.1 (`main.tex:153-157`, proof `185-188`):
   `sum_twoSqReprCount_pow_isEquivalent_const_mul_log_pow`,
   `exists_poly_sum_twoSqReprCount_pow_isEquivalent`,
   `exists_poly_sum_Icc_zero_twoSqReprCount_pow_isEquivalent`.

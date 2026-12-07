@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,12 +18,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Horizon-Dependent `K`, Step-Size Shift `ω`, and Rate Schedule (`arXiv:2212.02376v1`)
+# Horizon-Dependent `K`, Step-Size Shift `ω`, and Rate Schedule (`arXiv:2212.02376v4`)
 
 Choice of horizon-dependent Neumann truncation depth `K = Θ(log T)` and step-size shift
 `ω = max {2, K^9 / α_{max,1}^3}`, verification of the Theorem 1 step-size ceiling conditions
 `α_0 ≤ α_max(m, K, λ)` and `β_0 ≤ 1 / (μ_g + L_g)`, and asymptotic `T^{-2/3}` bounds on
-`1 / (α_T T)` and `1 / (α_{-1} α_T T)` for `arXiv:2212.02376v1`, proved under standard Lean
+`1 / (α_T T)` and `1 / (α_{-1} α_T T)` for `arXiv:2212.02376v4`, proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -42,9 +42,9 @@ axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec5_ConvergenceAnalysis.tex:139-163,312-321` (`\label{thm1}`, Theorem 1): `theoremK`,
+* `Sec5_ConvergenceAnalysis.tex:139-163,312-321` (Theorem 1): `theoremK`,
   `omegaShift`, `alphaSeq_omegaShift_zero_le_alphaMax`, `beta_omegaShift_zero_le`,
   `one_div_alphaSeq_T_mul_T_le`, `one_div_alphaSeq_neg_one_alphaSeq_T_mul_T_le`.
 
@@ -70,14 +70,15 @@ noncomputable def theoremK (pm : BilevelParams) (T : ℕ) : ℕ :=
 
 theorem theoremK_def (pm : BilevelParams) (T : ℕ) :
     theoremK pm T =
-      max 1 (Nat.ceil ((pm.L_g / pm.μ_g) * Real.log (pm.C_gxy * pm.C_fy * (T : ℝ) / pm.μ_g))) := by
-  rfl
+      max 1 (Nat.ceil ((pm.L_g / pm.μ_g) * Real.log (pm.C_gxy * pm.C_fy * (T : ℝ) / pm.μ_g))) :=
+  by rfl
 
-instance instNeZeroTheoremK (pm : BilevelParams) (T : ℕ) : NeZero (theoremK pm T) :=
+scoped instance instNeZeroTheoremK (pm : BilevelParams) (T : ℕ) : NeZero (theoremK pm T) :=
   ⟨by simp [theoremK]⟩
 
-theorem theoremK_ge_one (pm : BilevelParams) (T : ℕ) : 1 ≤ theoremK pm T :=
-  le_max_left _ _
+theorem theoremK_ge_one (pm : BilevelParams) (T : ℕ) : 1 ≤ theoremK pm T := by
+  rw [theoremK_def pm T]
+  exact le_max_left _ _
 
 theorem theoremK_ge_log (pm : BilevelParams) (T : ℕ) :
     (pm.L_g / pm.μ_g) * Real.log (pm.C_gxy * pm.C_fy * (T : ℝ) / pm.μ_g) ≤ (theoremK pm T : ℝ) := by
@@ -93,8 +94,8 @@ noncomputable def BilevelParams.kLogFactor (pm : BilevelParams) : ℝ :=
 
 theorem BilevelParams.kLogFactor_def (pm : BilevelParams) :
     pm.kLogFactor =
-      1 + (pm.L_g / pm.μ_g) * max 0 (Real.log (pm.C_gxy * pm.C_fy / pm.μ_g)) + pm.L_g / pm.μ_g := by
-  rfl
+      1 + (pm.L_g / pm.μ_g) * max 0 (Real.log (pm.C_gxy * pm.C_fy / pm.μ_g)) + pm.L_g / pm.μ_g :=
+  by rfl
 
 theorem BilevelParams.kLogFactor_ge_one (pm : BilevelParams)
     (hμ : 0 < pm.μ_g) (hL : 0 ≤ pm.L_g) : 1 ≤ pm.kLogFactor := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. G. Casazza, "Bases equivalent to the
-   unit vector basis of $c_0$ or $\ell_p$", arXiv:2202.07057, https://arxiv.org/abs/2202.07057.
+   unit vector basis of $c_0$ or $\ell_p$", arXiv:2202.07057v1, https://arxiv.org/abs/2202.07057.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Module.HahnBanach
 # Quantitative Equivalence from Uniform Finite Block Equivalence
 
 This module formalizes the implication `(2) ==> (1)` of Theorem 2.3 in P. G. Casazza,
-*Bases equivalent to the unit vector basis of $c_0$ or $\ell_p$* (`arXiv:2202.07057`,
+*Bases equivalent to the unit vector basis of $c_0$ or $\ell_p$* (`arXiv:2202.07057v1`,
 `main.tex:232-277`), proved under standard Lean axioms:
 1. **Step 1 (`main.tex:232-250`)**: `lambdaSeq`, `muSeq`, quasi-multiplicativity
    `step1_quasiMultiplicative`, and the growth dichotomy `step1_lambda_dichotomy` into

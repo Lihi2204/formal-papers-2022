@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Lower Bound for the Lifespan with Non-Zero Initial Velocity Mass
 
-Proves Theorem `thm:lower-bound_non-zero` (Section 3 of `arXiv:2205.07198v3`): for `A, B > 0`,
+Proves Theorem `thm:lower-bound_non-zero` (Section 3 of `arXiv:2205.07198v4`): for `A, B > 0`,
 `p, q > 1`, `R ≥ 1`, and compactly supported `(f, g) ∈ C^2(ℝ) × C^1(ℝ)` with
 `supp f, supp g ⊆ [-R, R]`, there exist `ε₁ > 0` and `c > 0` independent of `ε` such that a
 classical `C^2(ℝ × [0, T])` solution of `u_{tt} - u_{xx} = A |u_t|^p + B |u|^q` with initial data
@@ -34,7 +34,7 @@ classical `C^2(ℝ × [0, T])` solution of `u_{tt} - u_{xx} = A |u_t|^p + B |u|^
 ## Source correspondence
 
 - Theorem `thm:lower-bound_non-zero` (lines 394–416) and Section 3 (lines 671–998) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 
@@ -250,7 +250,7 @@ private lemma nonZero_limit_isSol {A B p q R T ε M B_pt r₀ : ℝ} {f g : ℝ 
 
 /-! ### Main Theorem (`thm:lower-bound_non-zero`) -/
 
-/-- **Theorem `thm:lower-bound_non-zero`** (Section 3 of `arXiv:2205.07198v3`):
+/-- **Theorem `thm:lower-bound_non-zero`** (Section 3 of `arXiv:2205.07198v4`):
 For `A, B > 0`, `p, q > 1`, `R ≥ 1`, and compactly supported `(f, g) ∈ C^2(ℝ) × C^1(ℝ)` with
 `supp f, supp g ⊆ [-R, R]`, there exist `ε₁ > 0` and `c > 0` independent of `ε` such that for
 every `0 < ε ≤ ε₁` and `0 < T` satisfying

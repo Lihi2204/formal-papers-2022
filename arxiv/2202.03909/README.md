@@ -1,5 +1,7 @@
 # Optimal vaccination at high reproductive numbers (`arXiv:2202.03909v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the general $n$-group high-$R_0$ vaccination asymptotic theory and the complete two-group optimal vaccination phase-transition analysis from Nir Gavish and Guy Katriel, *"Optimal vaccination at high reproductive numbers: sharp transitions and counter-intuitive allocations"* (`arXiv:2202.03909v1`, DOI `10.1098/rspb.2022.1525`).
 
 ## Formalization Notes

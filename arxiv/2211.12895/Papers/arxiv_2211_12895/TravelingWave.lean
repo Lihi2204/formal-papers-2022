@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 
 Establishes the Wronskian constancy, Ermakov–Pinney phase-amplitude differential identities, and
 traveling-wave gauge bridge from `IsReducedLinearODE` to `IsKunduEckhausSolution`,
-`IsManakovSolution`, and `IsDiagonalReduction` for `arXiv:2211.12895v1`, proved under standard
+`IsManakovSolution`, and `IsDiagonalReduction` for `arXiv:2211.12895v2`, proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -58,7 +58,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Section 3.1 (`\label{whpq.u}`–`\label{eq.Wj}`): `wronskian`,
     `wronskian_const_of_same_second_deriv`, `phaseAmplitudeP`, `phaseAmplitudeQ`,
     `phaseAmplitude_mul_and_wronskian`, `phaseAmplitude_second_deriv_eq_iff`.

@@ -13,18 +13,18 @@ module
 
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Papers.arxiv_2201_09411.MorozovDiscrepancy
-public import Papers.arxiv_2201_09411.RegularizationRates
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2201_09411.RegularizationRates
 
 /-!
 # Section 2.3 Theorem 3: Deterministic Logarithmic Qualification & Rate
 
 Formalizes the deterministic logarithmic a posteriori stopping-time qualification bound and
 convergence rate for the mean discrepancy principle `χ₁` (`stoppingTimeMean`) from Section 2.3
-(Theorem 3(ii), , ) of Ye Zhang
+(Theorem 3(ii), Eqs. (34), (44)) of Ye Zhang
 and Chuchu Chen, *Stochastic asymptotical regularization for linear inverse problems*
 (`arXiv:2201.09411v1`, `ChenZhang.tex`), under standard Lean axioms:
 

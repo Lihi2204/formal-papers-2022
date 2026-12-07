@@ -15,18 +15,18 @@ public import Papers.arxiv_2201_09411.GaussianWienerSeries
 public import Papers.arxiv_2201_09411.GreenBenchmark
 public import Papers.arxiv_2201_09411.GreenOperator
 public import Papers.arxiv_2201_09411.HilbertSarFlow
-public import Papers.arxiv_2201_09411.IndexFunctions
-public import Papers.arxiv_2201_09411.ModalSarFlow
 public import Papers.arxiv_2201_09411.SingularShowalter
 public import Papers.arxiv_2201_09411.StochasticFlow
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2201_09411.IndexFunctions
+import Papers.arxiv_2201_09411.ModalSarFlow
 
 /-!
 # Section 2.5 Best Worst-Case Mean-Square Error Bounds and Disproofs
 
-Formalizes Lemma 2 and Lemma 3 (, lines 641–753) of
+Formalizes Lemma 2 and Lemma 3 (Eqs. (57)–(63), lines 641–753) of
 Ye Zhang and Chuchu Chen, *Stochastic asymptotical regularization for linear inverse problems*
 (`arXiv:2201.09411v1`, `ChenZhang.tex`), under standard Lean
 axioms:
@@ -67,7 +67,7 @@ variable {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω} {β : ℕ → �
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
 /-- Best worst-case mean-square error over noisy data `ỹ ∈ closedBall y δ` and regularization
-times `t > 0` (, lines 644–655):
+times `t > 0` (Section 2.5, lines 644–655):
 `sup_{ỹ ∈ B_δ(y)} inf_{t > 0} 𝔼‖x(t; ỹ) - x†‖²`. -/
 noncomputable def bestWorstMSE (A : X →L[ℝ] Y) (x₀ x_dag : X) (y : Y)
     (hβ : IsIndepBrownianFamily β P)
@@ -224,7 +224,7 @@ theorem integral_norm_sarMildSolutionL2_sub_sarMildSolutionL2_sq {A : X →L[ℝ
   rw [integral_congr_ae hae, integral_const, probReal_univ, one_smul]
   exact norm_showalterMean_sub_showalterMean_sq_le hA x₀ y' y t.coe_nonneg
 
-/-- Master perturbed-data MSE estimate (, line 666): for `ỹ ∈ closedBall y δ`,
+/-- Master perturbed-data MSE estimate (proof of Lemma 2, line 666): for `ỹ ∈ closedBall y δ`,
 `𝔼‖x(t; ỹ) - x†‖² ≤ 2 𝔼‖x(t; y) - x†‖² + 2 vainikkoConst² t δ²`. -/
 theorem integral_norm_sarMildSolutionL2_perturbation_sq_le {A : X →L[ℝ] Y}
     {u : HilbertBasis ℕ ℝ (LinearMap.ker (A : X →ₗ[ℝ] Y))ᗮ} {v : ℕ → Y} {lam q : ℕ → ℝ}
@@ -267,7 +267,7 @@ variable {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω} {β : ℕ → �
   [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
-/-- Sharp version of Lemma 2 (, lines 648–669): if `𝔼‖x(t; y) - x†‖² = 0` for
+/-- Sharp version of Lemma 2 (Eqs. (57)–(58), lines 648–669): if `𝔼‖x(t; y) - x†‖² = 0` for
 all `t ≥ C₆ > 0`, then `bestWorstMSE ... δ ≤ C₆ * vainikkoConst ^ 2 * δ ^ 2`. -/
 theorem bestWorstMSE_le_mul_sq_of_eq_zero {A : X →L[ℝ] Y}
     {u : HilbertBasis ℕ ℝ (LinearMap.ker (A : X →ₗ[ℝ] Y))ᗮ} {v : ℕ → Y} {lam q : ℕ → ℝ}
@@ -305,7 +305,7 @@ theorem bestWorstMSE_le_mul_sq_of_eq_zero {A : X →L[ℝ] Y}
       _ = C₆ * vainikkoConst ^ 2 * δ ^ 2 := by change vainikkoConst ^ 2 * C₆ * δ ^ 2 = _; ring
   exact hnoise.trans hbound
 
-/-- **Lemma 2 (, line 654)**: if `𝔼‖x(t; y) - x†‖² = 0` for all `t ≥ C₆ > 0`,
+/-- **Lemma 2 (Eq. (57), line 654)**: if `𝔼‖x(t; y) - x†‖² = 0` for all `t ≥ C₆ > 0`,
 then `bestWorstMSE ... δ ≤ 2 * C₆ * vainikkoConst ^ 2 * δ ^ 2`. -/
 theorem bestWorstMSE_le_of_eq_zero {A : X →L[ℝ] Y}
     {u : HilbertBasis ℕ ℝ (LinearMap.ker (A : X →ₗ[ℝ] Y))ᗮ} {v : ℕ → Y} {lam q : ℕ → ℝ}
@@ -420,7 +420,7 @@ private lemma isBoundedAuxFun_id_div_one_add :
   · rw [abs_of_nonneg (div_nonneg hs (by linarith))]
     exact (div_le_one (by linarith)).mpr (by linarith)
 
-/-- **Erratum Disproof 1 for Lemma 3 (, lines 672–696)**:
+/-- **Disproof 1 for literal Lemma 3 (Eq. (59), lines 672–696)**:
 for `f(s) = s / (1 + s)` on `(greenOp, greenCovOp)` with `x₀ = x† = greenBenchX` and
 `y = greenBenchY`, `0 < MSE(t; y)` for all `t > 0`, yet `t⁻¹ MSE(t; y) → 0` as `t → 0⁺` and is
 bounded above, so the balancing equation `MSE(t_δ; y) = δ² t_δ` fails to admit a root `t_δ > 0`
@@ -618,7 +618,7 @@ theorem not_literal_bestWorst2_t_delta_existence :
   have hle := hmse_le_mul t_δ
   nlinarith
 
-/-- **Erratum Disproof 2 for Lemma 3 (, lines 672–683)**:
+/-- **Disproof 2 for literal Lemma 3 (Eq. (60), lines 672–683)**:
 for `f = 1` on `(greenOp, greenCovOp)` with `x₀ = x† = greenBenchX` and `y = greenBenchY`,
 `0 < MSE(t; y)` for all `t > 0`, `∃ δ > 0, t_δ > 0, MSE(t_δ; y) = δ² t_δ`, yet
 `bestWorstMSE ... δ = 0`, refuting `∃ C₈ > 0, C₈ δ² t_δ ≤ bestWorstMSE ... δ`. -/
@@ -762,7 +762,7 @@ theorem not_literal_bestWorst2_lower_bound :
     exact mul_pos hC₈ (sq_pos_of_pos hδ_pos)
   linarith
 
-/-- **Erratum Disproof 3 (, line 721)**: for `lam j = exp (-(2 : ℝ) ^ j)`,
+/-- **Disproof 3 (proof of Lemma 3, line 721)**: for `lam j = exp (-(2 : ℝ) ^ j)`,
 there is no constant `κ_A ≥ 1` such that every `s ∈ (0, (lam 0)²]` brackets an eigenvalue
 `(lam j)² ∈ [s / κ_A, s]`. -/
 theorem not_uniform_spectral_gap_exp_neg_two_pow :
@@ -889,7 +889,7 @@ variable {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω} {β : ℕ → �
   [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
-/-- **Repaired Lemma 3 upper bound (, line 705)**:
+/-- **Repaired Lemma 3 upper bound (Eq. (60), line 705)**:
 for any `t_δ > 0` satisfying `MSE(t_δ; y) = δ² t_δ`,
 `bestWorstMSE ... δ ≤ 2 * (1 + vainikkoConst ^ 2) * δ ^ 2 * (t_δ : ℝ)`. -/
 theorem bestWorstMSE_le_of_mse_eq_sq_mul {A : X →L[ℝ] Y}
@@ -1031,7 +1031,7 @@ private lemma exists_mem_closedBall_mse_ge_add_mode {A : X →L[ℝ] Y}
   dsimp only [a] at hnorm_sq
   linarith
 
-/-- **Repaired Lemma 3 lower bound when `(t_δ : ℝ)⁻¹ ≤ ‖A‖ ^ 2` (, lines
+/-- **Repaired Lemma 3 lower bound when `(t_δ : ℝ)⁻¹ ≤ ‖A‖ ^ 2` (Eq. (60), lines
 721–750)**: recovers the sharp gap constant `(1 - Real.exp (-1 / κ_A)) ^ 2`. -/
 theorem bestWorst2_lower_bound_of_inv_le_opNorm_sq {A : X →L[ℝ] Y}
     {u : HilbertBasis ℕ ℝ (LinearMap.ker (A : X →ₗ[ℝ] Y))ᗮ} {v : ℕ → Y} {lam q : ℕ → ℝ}
@@ -1185,7 +1185,7 @@ private lemma exp_neg_two_mul_mse_le_of_le_inv_opNorm_sq {A : X →L[ℝ] Y}
     exact hsub_tδ.trans hmono
   exact add_le_add hbias_le hvar_le
 
-/-- **Repaired Lemma 3 lower bound (, lines 681 & 721–750)** for ALL `δ > 0`:
+/-- **Repaired Lemma 3 lower bound (Eq. (60), lines 681 & 721–750)** for ALL `δ > 0`:
 under `x₀ - x† ∈ (ker A)ᗮ`, `A x† = y`, spectral-gap containment with `κ_A ≥ 1`, and noise-free
 MSE antitonicity on `(0, ∞)`,
 `min (Real.exp (-2)) ((1 - Real.exp (-1 / κ_A)) ^ 2) * δ ^ 2 * (t_δ : ℝ) ≤ bestWorstMSE ... δ`. -/

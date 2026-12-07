@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.Pi
 This module formalizes Section 2 (`\label{thm:property_transfer}`, tail asymptotics, and
 `\label{first_remark}`) and Section 3.2 (`\label{prop:exponential_moments}` and the proof of
 Theorem 3) of Julian Gerstenberg, Ralph Neininger, and Denis Spiegel,
-*On solutions of the distributional Bellman equation* (`arXiv:2202.00081v1`), in Lean with
+*On solutions of the distributional Bellman equation* (`arXiv:2202.00081v3`), in Lean with
 standard axioms:
 
 1. **Moment implication chain**: boundedness implies exponential moments
@@ -52,10 +52,10 @@ standard axioms:
 
 ## Source correspondence
 
-- Section 2 (`arXiv:2202.00081v1`): moment hierarchy (lines 408–414), Theorem 3
+- Section 2 (`arXiv:2202.00081v3`): moment hierarchy (lines 408–414), Theorem 3
   (`\label{thm:property_transfer}`), Remark 3 (`\label{first_remark}`), and tail bounds
   (lines 437–444).
-- Section 3.2 (`arXiv:2202.00081v1`): Proposition 2 (`\label{prop:exponential_moments}`) and the
+- Section 3.2 (`arXiv:2202.00081v3`): Proposition 2 (`\label{prop:exponential_moments}`) and the
   proof of Theorem 3.
 
 ## Formalization notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ferenc Cole Thierrin, Fady Alajaji, Tamás
    Linder, "R\'{e}nyi Cross-Entropy Measures for Common Distributions and Processes with
-   Memory", arXiv:2208.06983 (v1), https://arxiv.org/abs/2208.06983v1, DOI:
+   Memory", arXiv:2208.06983 (v2), https://arxiv.org/abs/2208.06983v2, DOI:
    https://doi.org/10.3390/e24101417. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 Closed-form expressions for the Shannon differential cross-entropy `h(f₁; f₂)`, the Rényi
 differential cross-entropy `h_α(f₁; f₂)`, and the Natural Rényi differential cross-entropy
 `h̃_α(f₁; f₂)` for univariate and multivariate Gaussian distributions from Section 3 (Tables 1
-and 2) of Thierrin, Alajaji, and Linder (`arXiv:2208.06983v1`).
+and 2) of Thierrin, Alajaji, and Linder (`arXiv:2208.06983v2`).
 
 ## Main declarations
 

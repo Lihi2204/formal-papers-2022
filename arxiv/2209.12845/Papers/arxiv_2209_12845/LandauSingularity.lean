@@ -68,7 +68,7 @@ open scoped BigOperators ArithmeticFunction
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 /-! ### 1. Landau's Mellin-Integral Singularity Principle (`main.tex:383`) -/
 

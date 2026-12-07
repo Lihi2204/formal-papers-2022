@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 /-!
 # Strong Nodal Domain Lower Bounds for Signed Hypergraphs
 
-This module completes the main proofs of Section 5 of Zhang–Hou (`arXiv:2207.02664v1`): Fiedler
+This module completes the main proofs of Section 5 of Zhang–Hou (`arXiv:2207.02664v2`): Fiedler
 zero-complement elimination via Lemma 5.7, the `2`-uniform lower bounds of Lemma 5.11, Lemma 5.12,
 and Theorem 5.6, and an orthogonal eigenbasis eigenvalue identification lemma for concrete
 counterexamples and sharpness witnesses.
@@ -36,7 +36,7 @@ counterexamples and sharpness witnesses.
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Lemma 5.11: `SignedHypergraph.twoUniform_strongDomainCount_ge_of_ne_zero`.
   - Lemma 5.12:
     `SignedHypergraph.twoUniform_strongDomainCount_ge_of_zeros_subset_fiedlerComplement`,
@@ -45,7 +45,7 @@ counterexamples and sharpness witnesses.
 
 ## Formalization Notes
 
-Lemma 5.11, Lemma 5.12, and Theorem 5.6 are stated in `arXiv:2207.02664v1` for general signed
+Lemma 5.11, Lemma 5.12, and Theorem 5.6 are stated in `arXiv:2207.02664v2` for general signed
 hypergraphs without `2`-uniformity, and the Remark after Lemma 5.12 cites Proposition 5.3(ii)'s
 `l(H') = l(H) + ∑_{y ∈ Y} d_y`. Both fail in general (see `StrongLowerBoundWitnesses.lean` and
 `HypergraphCyclomatic.lean`); under `2`-uniformity, all three lower bounds hold with `l(H') = l(H)`

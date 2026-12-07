@@ -1,5 +1,7 @@
 # Formalization of *Prey-Predator Model on Graphs* (`arXiv:2210.04507`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization, verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, of Yuanyang Hu and Chengxia Lei,
 *"Prey-Predator Model on Graphs"* (`arXiv:2210.04507`).
@@ -147,7 +149,7 @@ with the corresponding repaired Lean statements and compiling counterexamples in
 - **Title**: *Prey-Predator models on graphs*
 - **Author(s)**: Yuanyang Hu, Chengxia Lei
 - **Copyright**: Copyright © 2022 Yuanyang Hu, Chengxia Lei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.04507 (`arXiv:2210.04507`); arXiv math.AP (2022)
+- **Source**: https://arxiv.org/abs/2210.04507 (`arXiv:2210.04507v2`); arXiv math.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

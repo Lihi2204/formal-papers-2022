@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2211.15356`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of C. A. Jothishwaran, Abhishek Chakraborty, Vishvendra Singh
 Poonia, Pantelimon Stanica, and Sugata Gangopadhyay, *A quantum algorithm to estimate the
 closeness to the Strict Avalanche criterion in Boolean functions* (`arXiv:2211.15356`).
@@ -23,29 +25,19 @@ disproofs of the literal statement of Theorem 1 (Eq. (7)).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Theorem 1 (Eq. (7), `main.tex:299-319`, `arXiv:2211.15356`)**:
-  Disproved by `Papers.arxiv_2211_15356.theorem1_refuted`,
-  `Papers.arxiv_2211_15356.theorem1_refuted_two_le_nonneg`,
-  `Papers.arxiv_2211_15356.theorem1_refuted_parity`,
-  `Papers.arxiv_2211_15356.theorem1_refuted_nonneg_eps`, and
-  `Papers.arxiv_2211_15356.not_exists_satisfiesSAC_one` (with standing-hypothesis non-vacuity
-  witnessed by `Papers.arxiv_2211_15356.exists_satisfiesSAC`).
-  Downstream results not formalized (depend on refuted Theorem 1): Only the distance-bound
-  interpretation in Algorithm 1 Step 6 (`main.tex:290-292`) and Algorithm 2 Step 5
-  (`main.tex:436-437`) interprets the sum `ε` via Theorem 1; no numbered theorem or proposition in
-  Sections 4–7 formally depends on Theorem 1 (all circuit evolutions, measurement probabilities,
-  SAC characterizations, Hoeffding bounds, and Theorem 2 depend only on the autocorrelation
-  coefficients `f̆(a)` and target-qubit probabilities `p_i`).
-
 ## Formalization Notes
 
 1. **Theorem 1 (Eq. (7), `main.tex:299-319`, `arXiv:2211.15356`)**:
    The statement claims that if the derivative bias `B[f(x)f(x + a)] = f̆(a)` equals `ε_a` for all
    weight-1 vectors `a ∈ 𝔽₂ⁿ`, then `f` lies at Hamming distance at most
    `ε = (1/2) ∑_{wt(a)=1} ε_a` from a SAC function. Because `ε_a = f̆(a)` is signed, this bound
-   fails unconditionally:
+   fails unconditionally, and the literal statement is negated in
+   `Papers.arxiv_2211_15356.theorem1_refuted`,
+   `Papers.arxiv_2211_15356.theorem1_refuted_two_le_nonneg`,
+   `Papers.arxiv_2211_15356.theorem1_refuted_parity`,
+   `Papers.arxiv_2211_15356.theorem1_refuted_nonneg_eps`, and
+   `Papers.arxiv_2211_15356.not_exists_satisfiesSAC_one` (with standing-hypothesis non-vacuity
+   witnessed by `Papers.arxiv_2211_15356.exists_satisfiesSAC`):
    - At `n = 1`, no SAC Boolean function exists (`not_exists_satisfiesSAC_one`).
    - For every `n ≥ 1`, the parity function `F(x) = ⊕_i x_i` has `ε_a = -2ⁿ`, giving
      `ε = -n · 2^{n-1} < 0` (`theorem1_refuted_parity`, `theorem1_refuted`).
@@ -61,6 +53,12 @@ disproofs of the literal statement of Theorem 1 (Eq. (7)).
      `|f̆(a)| ≤ 4 · hammingDist F G` (`abs_autocorr_le_four_mul_hammingDist_of_sac`), existence of
      SAC functions for all `n ≥ 2` (`exists_satisfiesSAC`), and the universal upper bound
      `dist(F, SAC) ≤ 2^{n-1}` (`exists_satisfiesSAC_hammingDist_le_half`).
+   - Downstream results not formalized (depend on Theorem 1): Only the distance-bound
+     interpretation in Algorithm 1 Step 6 (`main.tex:290-292`) and Algorithm 2 Step 5
+     (`main.tex:436-437`) interprets the sum `ε` via Theorem 1; no numbered theorem or proposition in
+     Sections 4–7 formally depends on Theorem 1 (all circuit evolutions, measurement probabilities,
+     SAC characterizations, Hoeffding bounds, and Theorem 2 depend only on the autocorrelation
+     coefficients `f̆(a)` and target-qubit probabilities `p_i`).
 
 2. **Eq. (13) (`main.tex:415-422`) and Algorithm 2 Step 5 (`main.tex:436`, `arXiv:2211.15356`)**:
    From Eq. (12) (`main.tex:407-408`), `Pr[ε_i = 0] = ∑_{w_i = 1} f̂(w)²` and

@@ -1,7 +1,9 @@
-# Higher-order Games with Dependent Types (`arXiv:2212.07735v1`)
+# Higher-order Games with Dependent Types (`arXiv:2212.07735v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 (`v4.36.0`) formalization of Martín Escardó and Paulo
-Oliva, *"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v1`).
+Oliva, *"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v2`).
 
 ## Source & Attribution
 
@@ -10,7 +12,7 @@ Oliva, *"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v1`).
 - **Copyright**: Copyright © 2022–2023 Martín Escardó and Paulo Oliva (retained by the authors
   under the source license).
 - **Source**: [https://arxiv.org/abs/2212.07735](https://arxiv.org/abs/2212.07735)
-  (`arXiv:2212.07735v1`; submitted 2022-12-15, updated 2023-07-07; primary categories `cs.GT`,
+  (`arXiv:2212.07735v2`; submitted 2022-12-15, updated 2023-07-07; primary categories `cs.GT`,
   `math.LO`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
@@ -22,7 +24,7 @@ Oliva, *"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v1`).
   any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2212.07735.lean` and
   `Papers/arxiv-2212.07735/`, together with this `README.md`, are an AI-generated
-  formalization adapted from the source preprint `arXiv:2212.07735v1`, translating the mathematical
+  formalization adapted from the source preprint `arXiv:2212.07735v2`, translating the mathematical
   definitions, constructions, theorems, proofs, and concrete game examples into Lean 4. No
   endorsement by or affiliation with the original authors or copyright holders is implied.
 
@@ -33,7 +35,7 @@ None.
 ## Scope
 
 All formalizable definitions, constructions, theorems, lemmas, and concrete examples in Sections
-2–5 of `DTT.tex` (`arXiv:2212.07735v1`) are formalized without
+2–5 of `DTT.tex` (`arXiv:2212.07735v2`) are formalized without
 `sorry` in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 Specifically:
 

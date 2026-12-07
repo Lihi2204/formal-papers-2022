@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ intersections, and normality of pulled-back open-star covers on arbitrary topolo
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 1, line 202; Section 2.2, lines 259–275): normal pointed open covers `Λ`, subordinate
   partitions of unity with `ϕ_{U₀}(x₀) = 1`, directedness under refinement, and polyhedral
   open-star pullbacks.

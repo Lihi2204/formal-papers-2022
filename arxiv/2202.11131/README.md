@@ -1,5 +1,7 @@
 # Formalization of *Rational twisted series* (`arXiv:2202.11131`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Masood Aryapoor, *"Rational twisted series"*, `arXiv:2202.11131` (2022), constructed in `namespace Papers.arxiv_2202_11131` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All sections of the source paper (`RationalTwistedSeries_arxiv.tex`) are formalized with zero `sorry`s, with two minor statement discrepancies formally witnessed by counterexamples under standard Lean axioms and repaired in [Formalization Notes](#formalization-notes).

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Engsig, Qingjie Yang,
    "Generalization of Higher Order Methods for Fast Iterative Matrix Inversion Suitable for GPU
-   Acceleration", arXiv:2212.02406 (v1), https://arxiv.org/abs/2212.02406. Original paper
+   Acceleration", arXiv:2212.02406 (v3), https://arxiv.org/abs/2212.02406. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,9 +41,9 @@ discrepancies in `README.md#formalization-notes` under standard Lean axioms.
 - `Walg`, `Walg_posDef`, `l2_opNorm_one_sub_trace_mul_Walg`, `alg2BuggyLoop`,
   `alg2Buggy_Walg_one_sub_mul`, `alg2BuggyLoop_Walg`, `alg2Buggy_Walg_eq_half`,
   `alg2Buggy_Walg_ne_inv_mul`, `alg2SparseFactorizedNS_Walg`, `denseNN_cost_line118_ne_line552`:
-  Erratum 3 Algorithms 1 & 2 and `eq:compcost` vs `eq:cost` `N^2` count.
+  Erratum 3 Algorithms 1 & 2 and Eq. (10) vs Eq. (47) `N^2` count.
 - `Wcns`, `chebyshevNeumannSeries_Wcns_eq_17`, `chebyshevNeumannSeries_Wcns_ne_9`: Erratum 4 CNS.
-- `Wtilde_err5`, `W2_err5`, `phi2_err5`, `P_err5`, `Wtilde_err5_posDef`,
+- `WtildeErr5`, `W2Err5`, `phi2Err5`, `PErr5`, `Wtilde_err5_posDef`,
   `l2_opNorm_one_sub_one_mul_Wtilde_err5`, `normpsd_counterexample_lhs`,
   `normpsd_counterexample_rhs`, `normpsd_counterexample`, `normpsd_default_init_counterexample`,
   `nestedNeumann_Wtilde_err5_sub_inv_norm`, `nestedNeumann_Wtilde_err5_rate_ratio`,
@@ -58,19 +58,20 @@ discrepancies in `README.md#formalization-notes` under standard Lean axioms.
   `sparseFactorized_add_coeff_ne_sq`, `proof8_arithmetic_sum_plus_two_ne_sparse`,
   `proof8_dense_lt_sparse`, `proof8_dense_lt_sparse_witness`: Erratum 7 Corollary 1 & 6 sparse
   cost formulas, combined CNS order, and Proof 8 discrepancies.
-- `A_cor5`, `A_cor5_isUnit`, `A_cor5_l2CondNumber`, `nnRequiredNests_exponent_lt_two`,
+- `ACor5`, `A_cor5_isUnit`, `A_cor5_l2CondNumber`, `nnRequiredNests_exponent_lt_two`,
   `cor5_nnRequiredNests_lt_six`, `cor5_nnRequiredNests_insufficient`: Erratum 8 Corollary 5
   condition-number iteration threshold counterexample.
 
 ## Source correspondence
 
-- `nestedNeumann.tex` (`arXiv:2212.02406v1`):
-  ,  (line 118) vs  (line 552),
-   (lines 130–137), ,
-   /  (lines 195–205),
-   (line 222), Corollary 6 combined order (line 231),
-  Algorithms 1 & 2, Proof 5, Proof 6
-  (`(L + 1)^{K/(L+1)+1} - 1` and `1 - \log_2(L + 1)`), and Proof 8 (lines 614–617).
+- `nestedNeumann.tex` (`arXiv:2212.02406v3`):
+  Eq. (3) (line 67), Eq. (10) (line 118) vs Eq. (47) (line 552),
+  Eq. (12) (lines 130–137), Eq. (19) (line 189),
+  Eq. (20) / Eq. (21) (lines 195–205),
+  Eq. (24) (line 222), Corollary 6 combined order (line 231),
+  Algorithms 1 & 2 (lines 236–274), Appendix 5 Proof (Eq. (44), Eq. (46), lines 496–547),
+  Appendix 6 Proof (`(L + 1)^{K/(L+1)+1} - 1` and `1 - \log_2(L + 1)`, lines 566–574),
+  and Appendix 8 Demonstration (lines 614–617).
 -/
 
 public section
@@ -266,7 +267,7 @@ theorem A0_normal_trace_inv_contraction :
 
 end NonDegenerateWitnesses
 
-/-! ### Erratum 1: Singular PSD matrices (`eq:trace`) -/
+/-! ### Erratum 1: Singular PSD matrices (Eq. (3)) -/
 
 section Erratum1
 
@@ -313,7 +314,7 @@ theorem Wsing_trace_inv_no_contraction :
 
 end Erratum1
 
-/-! ### Erratum 2: Squared norms in `Θ₂(k)` (`eq:trace`) -/
+/-! ### Erratum 2: Squared norms in `Θ₂(k)` (Eq. (3)) -/
 
 section Erratum2
 
@@ -493,7 +494,7 @@ theorem alg2SparseFactorizedNS_Walg (s : ℕ) :
     Walg_trace, Walg_def, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, smul_smul]
   congr 1; ring
 
-/-- Line 118 (`eq:compcost`) writes `(i + 1) * (L + 1) * N ^ 2` rather than line 552 (`eq:cost`)
+/-- Line 118 (Eq. (10)) writes `(i + 1) * (L + 1) * N ^ 2` rather than line 552 (Eq. (47))
 `i * (L + 1) * N ^ 2`, so the two addition counts and total operation counts differ whenever
 `1 ≤ N`. -/
 theorem denseNN_cost_line118_ne_line552 {N i L : ℕ} (hN : 1 ≤ N) :
@@ -552,62 +553,62 @@ theorem chebyshevNeumannSeries_Wcns_ne_9 :
 
 end Erratum4
 
-/-! ### Erratum 5: Proof 5 inequalities (`eq:normpsd` and `μ ≤ 1 / ‖φ₀‖ ^ L`) -/
+/-! ### Erratum 5: Proof 5 inequalities (Eq. (44) and `μ ≤ 1 / ‖φ₀‖ ^ L`) -/
 
 section Erratum5
 
 /-- Counterexample matrix `Wtilde = (3 / 2) • 1` satisfying `‖1 - 1 * Wtilde‖ < 1`. -/
-noncomputable def Wtilde_err5 : Matrix (Fin 2) (Fin 2) ℝ :=
+noncomputable def WtildeErr5 : Matrix (Fin 2) (Fin 2) ℝ :=
   (3 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
 
-/-- Definitional expansion of `Wtilde_err5`. -/
-theorem Wtilde_err5_def : Wtilde_err5 = (3 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
+/-- Definitional expansion of `WtildeErr5`. -/
+theorem Wtilde_err5_def : WtildeErr5 = (3 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
 
-/-- Scalar `2 × 2` test matrix `W₂ = (1 / 2) • 1` for `eq:normpsd` disproof. -/
-noncomputable def W2_err5 : Matrix (Fin 2) (Fin 2) ℝ :=
+/-- Scalar `2 × 2` test matrix `W₂ = (1 / 2) • 1` for Eq. (44) disproof. -/
+noncomputable def W2Err5 : Matrix (Fin 2) (Fin 2) ℝ :=
   (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
 
-/-- Definitional expansion of `W2_err5`. -/
-theorem W2_err5_def : W2_err5 = (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
+/-- Definitional expansion of `W2Err5`. -/
+theorem W2_err5_def : W2Err5 = (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
 
-/-- Scalar `2 × 2` preconditioner `φ₂ = 3 • 1` for `eq:normpsd` disproof. -/
-noncomputable def phi2_err5 : Matrix (Fin 2) (Fin 2) ℝ :=
+/-- Scalar `2 × 2` preconditioner `φ₂ = 3 • 1` for Eq. (44) disproof. -/
+noncomputable def phi2Err5 : Matrix (Fin 2) (Fin 2) ℝ :=
   (3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
 
-/-- Definitional expansion of `phi2_err5`. -/
-theorem phi2_err5_def : phi2_err5 = (3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
+/-- Definitional expansion of `phi2Err5`. -/
+theorem phi2_err5_def : phi2Err5 = (3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
 
 /-- Residual matrix `P = 1 - φ₂ * W₂ = (-1 / 2) • 1`. -/
-noncomputable def P_err5 : Matrix (Fin 2) (Fin 2) ℝ := 1 - phi2_err5 * W2_err5
+noncomputable def PErr5 : Matrix (Fin 2) (Fin 2) ℝ := 1 - phi2Err5 * W2Err5
 
-/-- Definitional expansion of `P_err5`. -/
-theorem P_err5_def : P_err5 = 1 - phi2_err5 * W2_err5 := by rfl
+/-- Definitional expansion of `PErr5`. -/
+theorem P_err5_def : PErr5 = 1 - phi2Err5 * W2Err5 := by rfl
 
-/-- `Wtilde_err5` is positive definite. -/
-theorem Wtilde_err5_posDef : Wtilde_err5.PosDef := by
+/-- `WtildeErr5` is positive definite. -/
+theorem Wtilde_err5_posDef : WtildeErr5.PosDef := by
   rw [Wtilde_err5_def]; exact Matrix.PosDef.one.smul (by norm_num : (0 : ℝ) < 3 / 2)
 
-/-- `Wtilde_err5` satisfies `‖1 - 1 * Wtilde_err5‖ = 1 / 2` (hence `< 1`). -/
+/-- `WtildeErr5` satisfies `‖1 - 1 * WtildeErr5‖ = 1 / 2` (hence `< 1`). -/
 theorem l2_opNorm_one_sub_one_mul_Wtilde_err5 :
-    ‖(1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * Wtilde_err5‖ = 1 / 2 := by
-  have hdiag : (1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * Wtilde_err5 =
+    ‖(1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * WtildeErr5‖ = 1 / 2 := by
+  have hdiag : (1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * WtildeErr5 =
       diagonal (fun _ : Fin 2 ↦ (-1 / 2 : ℝ)) := by
     rw [Matrix.one_mul, Wtilde_err5_def]; ext i j; fin_cases i <;> fin_cases j <;> norm_num
   rw [hdiag, l2_opNorm_diagonal, pi_norm_const]; norm_num
 
-/-- Strict spectral-norm contraction `‖1 - 1 * Wtilde_err5‖ < 1`. -/
+/-- Strict spectral-norm contraction `‖1 - 1 * WtildeErr5‖ < 1`. -/
 theorem l2_opNorm_one_sub_one_mul_Wtilde_err5_lt_one :
-    ‖(1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * Wtilde_err5‖ < 1 := by
+    ‖(1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * WtildeErr5‖ < 1 := by
   rw [l2_opNorm_one_sub_one_mul_Wtilde_err5]; norm_num
 
-private lemma P_err5_eq : P_err5 = (-1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+private lemma P_err5_eq : PErr5 = (-1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   rw [P_err5_def, phi2_err5_def, W2_err5_def]; ext i j; fin_cases i <;> fin_cases j <;> norm_num
 
-/-- Left-hand side of `eq:normpsd` at `i = 2, L = 1, α = 2` equals `9 / 64`. -/
+/-- Left-hand side of Eq. (44) at `i = 2, L = 1, α = 2` equals `9 / 64`. -/
 theorem normpsd_counterexample_lhs :
-    ‖(∑ n ∈ Finset.Ico 2 4, P_err5 ^ n * phi2_err5) ^ 2‖ = 9 / 64 := by
+    ‖(∑ n ∈ Finset.Ico 2 4, PErr5 ^ n * phi2Err5) ^ 2‖ = 9 / 64 := by
   have h23 : Finset.Ico 2 4 = {2, 3} := by decide
-  have hsum : ∑ n ∈ Finset.Ico 2 4, P_err5 ^ n * phi2_err5 =
+  have hsum : ∑ n ∈ Finset.Ico 2 4, PErr5 ^ n * phi2Err5 =
       (3 / 8 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     rw [h23, Finset.sum_pair (by decide), P_err5_eq, phi2_err5_def]
     simp only [smul_pow, one_pow, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul]
@@ -617,49 +618,49 @@ theorem normpsd_counterexample_lhs :
     rw [smul_pow, one_pow]; ext i j; fin_cases i <;> fin_cases j <;> norm_num
   rw [hsum, hsq, l2_opNorm_diagonal, pi_norm_const]; norm_num
 
-/-- Right-hand side of `eq:normpsd` at `i = 2, L = 1, α = 2` equals `45 / 64`. -/
+/-- Right-hand side of Eq. (44) at `i = 2, L = 1, α = 2` equals `45 / 64`. -/
 theorem normpsd_counterexample_rhs :
-    ‖∑ n ∈ Finset.Ico 2 4, P_err5 ^ (2 * n) * phi2_err5 ^ 2‖ = 45 / 64 := by
+    ‖∑ n ∈ Finset.Ico 2 4, PErr5 ^ (2 * n) * phi2Err5 ^ 2‖ = 45 / 64 := by
   have h23 : Finset.Ico 2 4 = {2, 3} := by decide
-  have hsum : ∑ n ∈ Finset.Ico 2 4, P_err5 ^ (2 * n) * phi2_err5 ^ 2 =
+  have hsum : ∑ n ∈ Finset.Ico 2 4, PErr5 ^ (2 * n) * phi2Err5 ^ 2 =
       diagonal (fun _ : Fin 2 ↦ (45 / 64 : ℝ)) := by
     rw [h23, Finset.sum_pair (by decide), P_err5_eq, phi2_err5_def]
     simp only [smul_pow, one_pow, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul]
     rw [← add_smul]; ext i j; fin_cases i <;> fin_cases j <;> norm_num
   rw [hsum, l2_opNorm_diagonal, pi_norm_const]; norm_num
 
-/-- Strict counterexample to `eq:normpsd`: `9 / 64 < 45 / 64`. -/
+/-- Strict counterexample to Eq. (44): `9 / 64 < 45 / 64`. -/
 theorem normpsd_counterexample :
-    ‖(∑ n ∈ Finset.Ico 2 4, P_err5 ^ n * phi2_err5) ^ 2‖ <
-      ‖∑ n ∈ Finset.Ico 2 4, P_err5 ^ (2 * n) * phi2_err5 ^ 2‖ := by
+    ‖(∑ n ∈ Finset.Ico 2 4, PErr5 ^ n * phi2Err5) ^ 2‖ <
+      ‖∑ n ∈ Finset.Ico 2 4, PErr5 ^ (2 * n) * phi2Err5 ^ 2‖ := by
   rw [normpsd_counterexample_lhs, normpsd_counterexample_rhs]; norm_num
 
 private lemma Wtilde_err5_inv :
-    Wtilde_err5⁻¹ = (2 / 3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+    WtildeErr5⁻¹ = (2 / 3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   refine Matrix.inv_eq_right_inv ?_
   rw [Wtilde_err5_def, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul]; norm_num
 
-/-- Error `nestedNeumann Wtilde_err5 1 1 i - Wtilde_err5⁻¹` has norm `(2 / 3) * (1 / 2) ^ (2 ^ i)`.
--/
+/-- Error `nestedNeumann WtildeErr5 1 1 i - WtildeErr5⁻¹` has norm
+`(2 / 3) * (1 / 2) ^ (2 ^ i)`. -/
 theorem nestedNeumann_Wtilde_err5_sub_inv_norm (i : ℕ) :
-    ‖nestedNeumann Wtilde_err5 1 1 i - Wtilde_err5⁻¹‖ = (2 / 3 : ℝ) * (1 / 2 : ℝ) ^ (2 ^ i) := by
-  have hres : (1 : Matrix (Fin 2) (Fin 2) ℝ) - (1 : Matrix (Fin 2) (Fin 2) ℝ) * Wtilde_err5 =
+    ‖nestedNeumann WtildeErr5 1 1 i - WtildeErr5⁻¹‖ = (2 / 3 : ℝ) * (1 / 2 : ℝ) ^ (2 ^ i) := by
+  have hres : (1 : Matrix (Fin 2) (Fin 2) ℝ) - (1 : Matrix (Fin 2) (Fin 2) ℝ) * WtildeErr5 =
       (-1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     rw [Matrix.one_mul, Wtilde_err5_def]; ext a b; fin_cases a <;> fin_cases b <;> norm_num
-  have hmul : nestedNeumann Wtilde_err5 1 1 i * Wtilde_err5 =
+  have hmul : nestedNeumann WtildeErr5 1 1 i * WtildeErr5 =
       1 - (-1 / 2 : ℝ) ^ (2 ^ i) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
-    have h := one_sub_nestedNeumann_mul Wtilde_err5 (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 i
+    have h := one_sub_nestedNeumann_mul WtildeErr5 (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 i
     rw [show (1 + 1 : ℕ) = 2 by rfl, hres, smul_pow, one_pow] at h
     calc
-      nestedNeumann Wtilde_err5 1 1 i * Wtilde_err5
-        = 1 - (1 - nestedNeumann Wtilde_err5 1 1 i * Wtilde_err5) := by abel
+      nestedNeumann WtildeErr5 1 1 i * WtildeErr5
+        = 1 - (1 - nestedNeumann WtildeErr5 1 1 i * WtildeErr5) := by abel
       _ = 1 - (-1 / 2 : ℝ) ^ (2 ^ i) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rw [h]
-  have hW_mul_inv : Wtilde_err5 * Wtilde_err5⁻¹ = 1 := by
+  have hW_mul_inv : WtildeErr5 * WtildeErr5⁻¹ = 1 := by
     rw [Wtilde_err5_inv, Wtilde_err5_def]; ext a b; fin_cases a <;> fin_cases b <;> norm_num
-  have hdiff : nestedNeumann Wtilde_err5 1 1 i - Wtilde_err5⁻¹ =
+  have hdiff : nestedNeumann WtildeErr5 1 1 i - WtildeErr5⁻¹ =
       ((-2 / 3 : ℝ) * (-1 / 2 : ℝ) ^ (2 ^ i)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
-    have hcancel : (nestedNeumann Wtilde_err5 1 1 i * Wtilde_err5 - 1) * Wtilde_err5⁻¹ =
-        nestedNeumann Wtilde_err5 1 1 i - Wtilde_err5⁻¹ := by
+    have hcancel : (nestedNeumann WtildeErr5 1 1 i * WtildeErr5 - 1) * WtildeErr5⁻¹ =
+        nestedNeumann WtildeErr5 1 1 i - WtildeErr5⁻¹ := by
       rw [Matrix.sub_mul, Matrix.mul_assoc, hW_mul_inv, Matrix.mul_one, Matrix.one_mul]
     rw [← hcancel, hmul, Wtilde_err5_inv, sub_sub_cancel_left, Matrix.neg_mul, Matrix.smul_mul,
       Matrix.mul_smul, Matrix.one_mul, smul_smul, ← neg_smul]
@@ -672,8 +673,8 @@ theorem nestedNeumann_Wtilde_err5_sub_inv_norm (i : ℕ) :
 
 /-- Exact quadratic error quotient equals `3 / 2` for every `i : ℕ`, showing `μ = 3 / 2`. -/
 theorem nestedNeumann_Wtilde_err5_rate_ratio (i : ℕ) :
-    ‖nestedNeumann Wtilde_err5 1 1 (i + 1) - Wtilde_err5⁻¹‖ /
-        ‖nestedNeumann Wtilde_err5 1 1 i - Wtilde_err5⁻¹‖ ^ 2 = 3 / 2 := by
+    ‖nestedNeumann WtildeErr5 1 1 (i + 1) - WtildeErr5⁻¹‖ /
+        ‖nestedNeumann WtildeErr5 1 1 i - WtildeErr5⁻¹‖ ^ 2 = 3 / 2 := by
   rw [nestedNeumann_Wtilde_err5_sub_inv_norm (i + 1), nestedNeumann_Wtilde_err5_sub_inv_norm i,
     pow_succ, mul_pow, ← pow_mul, mul_comm (2 ^ i) 2]
   have hpow : (1 / 2 : ℝ) ^ (2 * 2 ^ i) ≠ 0 := by positivity
@@ -686,24 +687,24 @@ theorem nestedNeumann_Wtilde_err5_rate_exceeds :
     rw [← diagonal_one, l2_opNorm_diagonal]; simp
   rw [hone, pow_one, div_one]; norm_num
 
-/-- Even with the default initialization `φ₀ = 1` on `Wtilde_err5`
-(`P = 1 - 1 * Wtilde_err5 = (-1 / 2) • 1`), `eq:normpsd` at `i = 2, L = 1, α = 2` fails strictly:
+/-- Even with the default initialization `φ₀ = 1` on `WtildeErr5`
+(`P = 1 - 1 * WtildeErr5 = (-1 / 2) • 1`), Eq. (44) at `i = 2, L = 1, α = 2` fails strictly:
 `LHS = 1 / 64 < 5 / 64 = RHS`. -/
 theorem normpsd_default_init_counterexample :
-    let P : Matrix (Fin 2) (Fin 2) ℝ := 1 - 1 * Wtilde_err5
+    let P : Matrix (Fin 2) (Fin 2) ℝ := 1 - 1 * WtildeErr5
     ‖(∑ n ∈ Finset.Ico 2 4, P ^ n * (1 : Matrix (Fin 2) (Fin 2) ℝ)) ^ 2‖ = 1 / 64 ∧
       ‖∑ n ∈ Finset.Ico 2 4, P ^ (2 * n) * (1 : Matrix (Fin 2) (Fin 2) ℝ) ^ 2‖ = 5 / 64 ∧
       ‖(∑ n ∈ Finset.Ico 2 4, P ^ n * (1 : Matrix (Fin 2) (Fin 2) ℝ)) ^ 2‖ <
         ‖∑ n ∈ Finset.Ico 2 4, P ^ (2 * n) * (1 : Matrix (Fin 2) (Fin 2) ℝ) ^ 2‖ := by
   dsimp only
-  have hP : (1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * Wtilde_err5 =
+  have hP : (1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * WtildeErr5 =
       (-1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     rw [Matrix.one_mul, Wtilde_err5_def]
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num
   have h23 : Finset.Ico 2 4 = {2, 3} := by decide
   have hlhs_sum : ∑ n ∈ Finset.Ico 2 4,
-      ((1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * Wtilde_err5) ^ n * (1 : Matrix (Fin 2) (Fin 2) ℝ) =
+      ((1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * WtildeErr5) ^ n * (1 : Matrix (Fin 2) (Fin 2) ℝ) =
       (1 / 8 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     rw [h23, Finset.sum_pair (by decide), hP]
     simp only [smul_pow, one_pow, Matrix.mul_one]
@@ -716,12 +717,12 @@ theorem normpsd_default_init_counterexample :
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num
   have hlhs : ‖(∑ n ∈ Finset.Ico 2 4,
-      ((1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * Wtilde_err5) ^ n *
+      ((1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * WtildeErr5) ^ n *
         (1 : Matrix (Fin 2) (Fin 2) ℝ)) ^ 2‖ = 1 / 64 := by
     rw [hlhs_sum, hlhs_sq, l2_opNorm_diagonal, pi_norm_const]
     norm_num
   have hrhs_sum : ∑ n ∈ Finset.Ico 2 4,
-      ((1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * Wtilde_err5) ^ (2 * n) *
+      ((1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * WtildeErr5) ^ (2 * n) *
         (1 : Matrix (Fin 2) (Fin 2) ℝ) ^ 2 =
       diagonal (fun _ : Fin 2 ↦ (5 / 64 : ℝ)) := by
     rw [h23, Finset.sum_pair (by decide), hP]
@@ -730,7 +731,7 @@ theorem normpsd_default_init_counterexample :
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num
   have hrhs : ‖∑ n ∈ Finset.Ico 2 4,
-      ((1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * Wtilde_err5) ^ (2 * n) *
+      ((1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * WtildeErr5) ^ (2 * n) *
         (1 : Matrix (Fin 2) (Fin 2) ℝ) ^ 2‖ = 5 / 64 := by
     rw [hrhs_sum, l2_opNorm_diagonal, pi_norm_const]
     norm_num
@@ -800,7 +801,7 @@ theorem nnOrderBudgetPlusOne_hasDerivAt_exp_sub_one_ne_zero (K : ℝ) :
 
 end Erratum6
 
-/-! ### Erratum 7: Corollary 6 combined CNS order and `eq:factorizationcomplexity` -/
+/-! ### Erratum 7: Corollary 6 combined CNS order and Eq. (24) -/
 
 section Erratum7
 
@@ -838,7 +839,7 @@ theorem cor6_cns_order_off_by_one_witness :
   norm_num at h00
 
 /-- For every integer `s ≥ 1`, the numerator `s ^ 2 + s - 1` appearing in the claimed sparse
-factorized NS coefficient of `N^3` (`eq:factorizationcomplexity`) is odd. -/
+factorized NS coefficient of `N^3` (Eq. (24)) is odd. -/
 theorem factorizationComplexity_coeff_odd {s : ℕ} (hs : 1 ≤ s) :
     (s ^ 2 + s - 1) % 2 = 1 := by
   have hge : 1 ≤ s ^ 2 + s := hs.trans (Nat.le_add_left s (s ^ 2))
@@ -863,7 +864,7 @@ theorem factorizationComplexity_coeff_not_int {s : ℕ} (hs : 1 ≤ s) (m : ℤ)
   have hodd := factorizationComplexity_coeff_odd hs
   omega
 
-/-- For every `i : ℕ`, the numerator `i * (i + 1) * (i + 2) + 1` in `eq:compcostfactorizedsparse`
+/-- For every `i : ℕ`, the numerator `i * (i + 1) * (i + 2) + 1` in Eq. (12)
 at `L = 1` is odd. -/
 theorem cor1_sparseCost_coeff_odd (i : ℕ) :
     (i * (i + 1) * (i + 2) + 1) % 2 = 1 := by
@@ -875,7 +876,7 @@ theorem cor1_sparseCost_coeff_odd (i : ℕ) :
       rw [hq]; ring
     omega
 
-/-- Consequently, at `L = 1`, the operation-count coefficient in `eq:compcostfactorizedsparse` is
+/-- Consequently, at `L = 1`, the operation-count coefficient in Eq. (12) is
 never an integer for any `i : ℕ`. -/
 theorem cor1_sparseCost_not_int (i : ℕ) (m : ℤ) :
     ((i : ℝ) * (i + 1) * (i + 2) + 1) / 2 + (2 * (i : ℝ) * (i + 1) + 1) ≠ (m : ℝ) := by
@@ -891,7 +892,7 @@ theorem cor1_sparseCost_not_int (i : ℕ) (m : ℤ) :
   have hodd := cor1_sparseCost_coeff_odd i
   omega
 
-/-- At `L = 1` and `s = i + 1`, the coefficient in `eq:compcostfactorizedsparse` never equals
+/-- At `L = 1` and `s = i + 1`, the coefficient in Eq. (12) never equals
 the true multiplication count `sparseFactorizedNSMatMuls (i + 1)`. -/
 theorem cor1_sparseCost_ne_sparseFactorized (i : ℕ) :
     ((i : ℝ) * (i + 1) * (i + 2) + 1) / 2 + (2 * (i : ℝ) * (i + 1) + 1) ≠
@@ -899,7 +900,7 @@ theorem cor1_sparseCost_ne_sparseFactorized (i : ℕ) :
   simpa using cor1_sparseCost_not_int i (sparseFactorizedNSMatMuls (i + 1) : ℤ)
 
 /-- The true `N^2` matrix-addition count `s + 1` in sparse factorized Neumann series never
-equals the `s ^ 2` coefficient written in `eq:factorizationcomplexity`. -/
+equals the `s ^ 2` coefficient written in Eq. (24). -/
 theorem sparseFactorized_add_coeff_ne_sq (s : ℕ) : s + 1 ≠ s ^ 2 := by
   rcases le_or_gt s 1 with hs | hs
   · interval_cases s <;> decide
@@ -923,7 +924,7 @@ theorem proof8_arithmetic_sum_plus_two_ne_sparse {s : ℕ} (hs : 1 ≤ s) :
   rw [hsum, sparseFactorizedNSMatMuls_eq_sum s hs]
   omega
 
-/-- Rather than matching stored dense factorized cost (`eq:compcostfinal`, printed at the end of
+/-- Rather than matching stored dense factorized cost (Eq. (23), printed at the end of
 Proof 8), memory-free sparse factorized Neumann series (`sparseFactorizedNSOps`) is strictly
 more expensive than `denseFactorizedNSOps` whenever `1 ≤ N` and `4 ≤ s`. -/
 theorem proof8_dense_lt_sparse {N s : ℕ} (hN : 1 ≤ N) (hs : 4 ≤ s) :
@@ -949,30 +950,30 @@ theorem proof8_dense_lt_sparse_witness :
 
 end Erratum7
 
-/-! ### Erratum 8: Corollary 5 condition-number iteration threshold (`eq:iasfunctionofL`) -/
+/-! ### Erratum 8: Corollary 5 condition-number iteration threshold (Eq. (21)) -/
 
 section Erratum8
 
 /-- Diagonal `2 × 2` test matrix `diag(20, 1)` with `l2CondNumber = 20` refuting Corollary 5's
-iteration threshold `eq:iasfunctionofL`. -/
-def A_cor5 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(20 : ℝ), 1]
+iteration threshold Eq. (21). -/
+def ACor5 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![(20 : ℝ), 1]
 
-/-- Definitional expansion of `A_cor5`. -/
-theorem A_cor5_def : A_cor5 = Matrix.diagonal ![(20 : ℝ), 1] := by rfl
+/-- Definitional expansion of `ACor5`. -/
+theorem A_cor5_def : ACor5 = Matrix.diagonal ![(20 : ℝ), 1] := by rfl
 
-/-- `A_cor5` is nonsingular (`IsUnit A_cor5`). -/
-theorem A_cor5_isUnit : IsUnit A_cor5 := by
+/-- `ACor5` is nonsingular (`IsUnit ACor5`). -/
+theorem A_cor5_isUnit : IsUnit ACor5 := by
   rw [Matrix.isUnit_iff_isUnit_det, A_cor5_def, Matrix.det_diagonal]
   simp [Fin.prod_univ_two]
 
-private lemma A_cor5_inv : A_cor5⁻¹ = Matrix.diagonal ![(1 / 20 : ℝ), 1] := by
+private lemma A_cor5_inv : ACor5⁻¹ = Matrix.diagonal ![(1 / 20 : ℝ), 1] := by
   refine Matrix.inv_eq_right_inv ?_
   rw [A_cor5_def, Matrix.diagonal_mul_diagonal]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num
 
-/-- `A_cor5` has Euclidean condition number `l2CondNumber = 20`. -/
-theorem A_cor5_l2CondNumber : A_cor5.l2CondNumber = 20 := by
+/-- `ACor5` has Euclidean condition number `l2CondNumber = 20`. -/
+theorem A_cor5_l2CondNumber : ACor5.l2CondNumber = 20 := by
   rw [Matrix.l2CondNumber_def, A_cor5_inv, A_cor5_def, l2_opNorm_diagonal, l2_opNorm_diagonal]
   have h1 : ‖![(20 : ℝ), 1]‖ = 20 := by
     refine le_antisymm ?_ ?_
@@ -986,7 +987,7 @@ theorem A_cor5_l2CondNumber : A_cor5.l2CondNumber = 20 := by
     · simpa [Real.norm_eq_abs] using norm_le_pi_norm (![(1 / 20 : ℝ), 1]) 1
   rw [h1, h2, mul_one]
 
-/-- The condition-number exponent in `eq:iasfunctionofL` is `2 * log 2 < 2`. -/
+/-- The condition-number exponent in Eq. (21) is `2 * log 2 < 2`. -/
 theorem nnRequiredNests_exponent_lt_two : 2 / Real.logb 2 (Real.exp 1) < 2 := by
   have hexp : 2 / Real.logb 2 (Real.exp 1) = 2 * Real.log 2 := by
     rw [Real.logb, Real.log_exp, one_div, div_inv_eq_mul]
@@ -998,8 +999,8 @@ theorem nnRequiredNests_exponent_lt_two : 2 / Real.logb 2 (Real.exp 1) < 2 := by
   rw [hexp]
   linarith
 
-/-- Corollary 5's `nnRequiredNests 1 A_cor5.l2CondNumber` is strictly less than `6`. -/
-theorem cor5_nnRequiredNests_lt_six : nnRequiredNests 1 A_cor5.l2CondNumber < 6 := by
+/-- Corollary 5's `nnRequiredNests 1 ACor5.l2CondNumber` is strictly less than `6`. -/
+theorem cor5_nnRequiredNests_lt_six : nnRequiredNests 1 ACor5.l2CondNumber < 6 := by
   rw [A_cor5_l2CondNumber, nnRequiredNests_one (by norm_num : (0 : ℝ) < 20)]
   have hexp3 : (20 : ℝ) < Real.exp 3 := by
     have hpow : (20 : ℝ) < (2.7182818283 : ℝ) ^ 3 := by norm_num
@@ -1015,13 +1016,13 @@ theorem cor5_nnRequiredNests_lt_six : nnRequiredNests 1 A_cor5.l2CondNumber < 6 
       _ = 3 := Real.log_exp 3
   linarith
 
-/-- At `L = 1, i = 6 > nnRequiredNests 1 A_cor5.l2CondNumber`, the residual error
-`‖nnLinearSystemApprox A_cor5 1 1 6 - A_cor5⁻¹ * 1‖` is still at least `273 / 401 > 1 / 2`. -/
+/-- At `L = 1, i = 6 > nnRequiredNests 1 ACor5.l2CondNumber`, the residual error
+`‖nnLinearSystemApprox ACor5 1 1 6 - ACor5⁻¹ * 1‖` is still at least `273 / 401 > 1 / 2`. -/
 theorem cor5_nnRequiredNests_insufficient :
-    nnRequiredNests 1 A_cor5.l2CondNumber < 6 ∧
-      (273 / 401 : ℝ) ≤ ‖nnLinearSystemApprox A_cor5 1 1 6 - A_cor5⁻¹ * 1‖ ∧
-      (1 / 2 : ℝ) < ‖nnLinearSystemApprox A_cor5 1 1 6 - A_cor5⁻¹ * 1‖ := by
-  let W : Matrix (Fin 2) (Fin 2) ℝ := A_cor5ᴴ * A_cor5
+    nnRequiredNests 1 ACor5.l2CondNumber < 6 ∧
+      (273 / 401 : ℝ) ≤ ‖nnLinearSystemApprox ACor5 1 1 6 - ACor5⁻¹ * 1‖ ∧
+      (1 / 2 : ℝ) < ‖nnLinearSystemApprox ACor5 1 1 6 - ACor5⁻¹ * 1‖ := by
+  let W : Matrix (Fin 2) (Fin 2) ℝ := ACor5ᴴ * ACor5
   let θ : ℝ := W.trace⁻¹
   have hnorm : ‖(1 : Matrix (Fin 2) (Fin 2) ℝ) - 1 * (θ • W)‖ < 1 := by
     rw [Matrix.one_mul]
@@ -1032,18 +1033,18 @@ theorem cor5_nnRequiredNests_insufficient :
       rw [Matrix.smul_mul, Matrix.one_mul]
     rw [← h1]
     exact mul_inv_of_isUnit_mul (h1 ▸ hθW)
-  have hsol : (θ • W)⁻¹ * (θ • (A_cor5ᴴ * (1 : Matrix (Fin 2) (Fin 2) ℝ))) =
-      A_cor5⁻¹ * (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  have hsol : (θ • W)⁻¹ * (θ • (ACor5ᴴ * (1 : Matrix (Fin 2) (Fin 2) ℝ))) =
+      ACor5⁻¹ * (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     calc
-      (θ • W)⁻¹ * (θ • (A_cor5ᴴ * (1 : Matrix (Fin 2) (Fin 2) ℝ)))
-        = (θ • W)⁻¹ * ((θ • (1 : Matrix (Fin 2) (Fin 2) ℝ)) * (A_cor5ᴴ * 1)) := by
+      (θ • W)⁻¹ * (θ • (ACor5ᴴ * (1 : Matrix (Fin 2) (Fin 2) ℝ)))
+        = (θ • W)⁻¹ * ((θ • (1 : Matrix (Fin 2) (Fin 2) ℝ)) * (ACor5ᴴ * 1)) := by
             rw [Matrix.smul_mul, Matrix.one_mul]
-      _ = ((θ • W)⁻¹ * (θ • (1 : Matrix (Fin 2) (Fin 2) ℝ))) * (A_cor5ᴴ * 1) := by
+      _ = ((θ • W)⁻¹ * (θ • (1 : Matrix (Fin 2) (Fin 2) ℝ))) * (ACor5ᴴ * 1) := by
             rw [Matrix.mul_assoc]
-      _ = (W⁻¹ * A_cor5ᴴ) * 1 := by rw [hinv, Matrix.mul_assoc]
-      _ = A_cor5⁻¹ * 1 := by rw [inv_conjTranspose_mul_self_mul_conjTranspose A_cor5_isUnit]
-  have hdiff : A_cor5⁻¹ * (1 : Matrix (Fin 2) (Fin 2) ℝ) - nnLinearSystemApprox A_cor5 1 1 6 =
-      (1 - θ • W) ^ 128 * (A_cor5⁻¹ * 1) := by
+      _ = (W⁻¹ * ACor5ᴴ) * 1 := by rw [hinv, Matrix.mul_assoc]
+      _ = ACor5⁻¹ * 1 := by rw [inv_conjTranspose_mul_self_mul_conjTranspose A_cor5_isUnit]
+  have hdiff : ACor5⁻¹ * (1 : Matrix (Fin 2) (Fin 2) ℝ) - nnLinearSystemApprox ACor5 1 1 6 =
+      (1 - θ • W) ^ 128 * (ACor5⁻¹ * 1) := by
     rw [nnLinearSystemApprox_def]
     dsimp only [W, θ]
     rw [← hsol, ← Matrix.sub_mul, inv_sub_nestedNeumann hθW, Matrix.one_mul, Matrix.mul_assoc,
@@ -1051,13 +1052,13 @@ theorem cor5_nnRequiredNests_insufficient :
   have hθW_diag : 1 - θ • W = Matrix.diagonal ![(1 / 401 : ℝ), 400 / 401] := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [W, θ, A_cor5_def] <;> norm_num
-  have hpow_diag : (1 - θ • W) ^ 128 * (A_cor5⁻¹ * 1) =
+  have hpow_diag : (1 - θ • W) ^ 128 * (ACor5⁻¹ * 1) =
       Matrix.diagonal ![(1 / 401 : ℝ) ^ 128 * (1 / 20), (400 / 401 : ℝ) ^ 128] := by
     rw [hθW_diag, Matrix.diagonal_pow, Matrix.mul_one, A_cor5_inv, Matrix.diagonal_mul_diagonal]
     congr 1
     ext i
     fin_cases i <;> simp
-  have hnorm_ge : (400 / 401 : ℝ) ^ 128 ≤ ‖nnLinearSystemApprox A_cor5 1 1 6 - A_cor5⁻¹ * 1‖ := by
+  have hnorm_ge : (400 / 401 : ℝ) ^ 128 ≤ ‖nnLinearSystemApprox ACor5 1 1 6 - ACor5⁻¹ * 1‖ := by
     rw [← norm_neg, neg_sub, hdiff, hpow_diag, l2_opNorm_diagonal]
     have hle := norm_le_pi_norm ![(1 / 401 : ℝ) ^ 128 * (1 / 20), (400 / 401 : ℝ) ^ 128] 1
     simpa [Real.norm_eq_abs] using hle
@@ -1066,7 +1067,7 @@ theorem cor5_nnRequiredNests_insufficient :
     have hlhs : 1 + (128 : ℝ) * (-1 / 401) = 273 / 401 := by norm_num
     have hrhs : (1 + (-1 / 401 : ℝ)) ^ 128 = (400 / 401 : ℝ) ^ 128 := by norm_num
     simpa [hlhs, hrhs] using h1
-  have hlow : (273 / 401 : ℝ) ≤ ‖nnLinearSystemApprox A_cor5 1 1 6 - A_cor5⁻¹ * 1‖ :=
+  have hlow : (273 / 401 : ℝ) ≤ ‖nnLinearSystemApprox ACor5 1 1 6 - ACor5⁻¹ * 1‖ :=
     hbern.trans hnorm_ge
   exact ⟨cor5_nnRequiredNests_lt_six, hlow, by linarith⟩
 

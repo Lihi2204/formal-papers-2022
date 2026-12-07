@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Krzysztof Burnecki,
    Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin, "Fractional Brownian motion with
    random Hurst exponent: accelerating diffusion and persistence transitions", arXiv:2206.03818
-   (v1), https://arxiv.org/abs/2206.03818v1, DOI: https://doi.org/10.1063/5.0101913. Original
+   (v1), https://arxiv.org/abs/2206.03818v2, DOI: https://doi.org/10.1063/5.0101913. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Probability.Moments.Mixture
 # General Theory of Fractional Brownian Motion with Random Hurst Exponent
 
 This module formalizes Section 2 (and the log-log MSD convexity claim of Section 5.2) of
-Balcerek et al. (`arXiv:2206.03818v1`) on canonical `Mathlib`, `TauCeti`, and `PaperLib`
+Balcerek et al. (`arXiv:2206.03818v2`) on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers, under standard Lean axioms.
 
 ## Main declarations
@@ -67,7 +67,7 @@ carriers, under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
+Compiled source `Chaos_text.tex` (`arXiv:2206.03818v2`):
 * Section 2 (ll. 201–215): `fbmPathKernel`, `isFractionalBrownianMotion_fbmPathKernel`,
   `exists_isFBMRE_of_law`, `nonvacuity_isFBMRE_twoPoint`, `isFBMRE_stationary_increments`.
 * `\label{for1}` (ll. 217–221): `isFBMRE_map_eval`, `isFBMRE_map_eval_eq_withDensity`,

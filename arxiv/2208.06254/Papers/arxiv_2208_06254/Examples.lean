@@ -19,7 +19,7 @@ public import Mathlib.Order.Fin.Basic
 
 Formalization of Examples `ex3.1`, `ex3.2`, and `ex3.6` (lattices $L_1$, $L_2$ and multiplication
 tables `Tab:01`–`Tab:06`) from Zhen-Yu Xiu and Yu-Xiu Jiang, *New structures for uninorms on
-bounded lattices* (`arXiv:2208.06254v1`, `main.tex`), together
+bounded lattices* (`arXiv:2208.06254v2`, `main.tex`), together
 with executable counterexamples documenting statement discrepancies (`th2.0`, `th2.5`, `th3.2`,
 `th3.3`, `th3.4`) and positive intended-domain non-vacuity witnesses for the main characterizations.
 

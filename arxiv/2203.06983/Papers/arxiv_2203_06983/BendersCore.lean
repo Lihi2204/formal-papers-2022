@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2203_06983.CompactFormulation
+public import Papers.arxiv_2203_06983.ResourceFlow
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
@@ -72,18 +73,17 @@ convergence proofs live in `Papers.arxiv_2203_06983.Benders`.
 
 ## Source correspondence
 
-- `paper.tex`, Section 4: master
-  (–), subproblem
-  (–), and optimality cut.
+- `paper.tex`, Section 4: master (Eqs. (21)–(27), `paper.tex:170-178`), subproblem
+  (Eqs. (28)–(37), `paper.tex:223-234`), and optimality cut (Eq. (38), `paper.tex:243-246`).
 
 ## Formalization Notes
 
-- Section 4.1 (–) inherits the two Section 3
-  errata: `=` in  (repaired as `≥` in `y_trans`) and the omitted outer
-  sum `\sum_{i \in V}` in  (repaired in `nonrenewable`).
+- Section 4.1 (Eq. (26), `paper.tex:176`) incorporates the two Section 3 adjustments:
+  `=` in Eq. (11) (`paper.tex:142`, repaired as `≥` in `y_trans`) and the omitted outer
+  sum `\sum_{i \in V}` in Eq. (16) (`paper.tex:147`, repaired in `nonrenewable`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -130,7 +130,7 @@ def pathArcFinset {V : Type*} [DecidableEq V] {G : Digraph V} {u v : V}
     (P : DirectedPath G u v) : Finset (V × V) := (pathArcList P.vertices).toFinset
 
 lemma pathArcFinset_def {V : Type*} [DecidableEq V] {G : Digraph V} {u v : V}
-    (P : DirectedPath G u v) : pathArcFinset P = (pathArcList P.vertices).toFinset := rfl
+    (P : DirectedPath G u v) : pathArcFinset P = (pathArcList P.vertices).toFinset := by rfl
 
 @[simp] theorem pathArcFinset_nil {V : Type*} [DecidableEq V] (G : Digraph V) (u : V) :
     pathArcFinset (DirectedPath.nil G u) = ∅ := by
@@ -334,13 +334,13 @@ section Formulation
 /-- An optimality cut generated from an iteration of Benders' decomposition. -/
 @[ext] structure BendersCut (inst : MRCPSPInstance) where
   /-- Worst-case makespan `V^{*t}` computed by the subproblem. -/
-  V_star : ℝ
+  vStar : ℝ
   /-- Lower bound `LB` at the time the cut is generated. -/
-  LB_prev : ℝ
+  lbPrev : ℝ
   /-- Mode selection `m^{*t}` from the master problem. -/
-  m_star : ModeSelection inst
+  mStar : ModeSelection inst
   /-- Directed arcs `(i, j)` along the critical path `π^{*t}` in `T(E ∪ X)`. -/
-  pi_arcs : Finset (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))
+  piArcs : Finset (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))
 
 /-- Decision variables `(eta, S, y, f, x)` for the Benders' decomposition master problem. -/
 @[ext] structure BendersMasterSolution (inst : MRCPSPInstance) where
@@ -359,17 +359,17 @@ section Formulation
 -/
 noncomputable def bendersCutRHS (inst : MRCPSPInstance) (c : BendersCut inst)
     (sol : BendersMasterSolution inst) : ℝ :=
-  (c.V_star - c.LB_prev) * ∑ p ∈ c.pi_arcs,
-      ((1 / 3 : ℝ) * (sol.y p.1 p.2 + sol.x p.1 (c.m_star p.1) + sol.x p.2 (c.m_star p.2)) -
-        (3 - sol.y p.1 p.2 - sol.x p.1 (c.m_star p.1) - sol.x p.2 (c.m_star p.2))) -
-    (c.V_star - c.LB_prev) * ((c.pi_arcs.card : ℝ) - 1) + c.LB_prev
+  (c.vStar - c.lbPrev) * ∑ p ∈ c.piArcs,
+      ((1 / 3 : ℝ) * (sol.y p.1 p.2 + sol.x p.1 (c.mStar p.1) + sol.x p.2 (c.mStar p.2)) -
+        (3 - sol.y p.1 p.2 - sol.x p.1 (c.mStar p.1) - sol.x p.2 (c.mStar p.2))) -
+    (c.vStar - c.lbPrev) * ((c.piArcs.card : ℝ) - 1) + c.lbPrev
 
 lemma bendersCutRHS_def (inst : MRCPSPInstance) (c : BendersCut inst)
     (sol : BendersMasterSolution inst) :
-    bendersCutRHS inst c sol = (c.V_star - c.LB_prev) * ∑ p ∈ c.pi_arcs,
-        ((1 / 3 : ℝ) * (sol.y p.1 p.2 + sol.x p.1 (c.m_star p.1) + sol.x p.2 (c.m_star p.2)) -
-          (3 - sol.y p.1 p.2 - sol.x p.1 (c.m_star p.1) - sol.x p.2 (c.m_star p.2))) -
-      (c.V_star - c.LB_prev) * ((c.pi_arcs.card : ℝ) - 1) + c.LB_prev := rfl
+    bendersCutRHS inst c sol = (c.vStar - c.lbPrev) * ∑ p ∈ c.piArcs,
+        ((1 / 3 : ℝ) * (sol.y p.1 p.2 + sol.x p.1 (c.mStar p.1) + sol.x p.2 (c.mStar p.2)) -
+          (3 - sol.y p.1 p.2 - sol.x p.1 (c.mStar p.1) - sol.x p.2 (c.mStar p.2))) -
+      (c.vStar - c.lbPrev) * ((c.piArcs.card : ℝ) - 1) + c.lbPrev := by rfl
 
 /-- Base constraints (without optimality cuts) of the Benders' decomposition master problem. -/
 structure IsBendersMasterBase (inst : MRCPSPInstance)
@@ -411,15 +411,15 @@ structure IsBendersMasterBase (inst : MRCPSPInstance)
   x_binary : ∀ i m, sol.x i m = 0 ∨ sol.x i m = 1
 
 /-- Full feasibility predicate for the Benders' master problem given accumulated `cuts`. -/
-def IsBendersMasterFeasible (inst : MRCPSPInstance) (cuts : List (BendersCut inst))
+@[expose] def IsBendersMasterFeasible (inst : MRCPSPInstance) (cuts : List (BendersCut inst))
     (sol : BendersMasterSolution inst) : Prop :=
   IsBendersMasterBase inst sol ∧ ∀ c ∈ cuts, bendersCutRHS inst c sol ≤ sol.eta
 
 lemma isBendersMasterFeasible_def (inst : MRCPSPInstance) (cuts : List (BendersCut inst))
     (sol : BendersMasterSolution inst) : IsBendersMasterFeasible inst cuts sol =
-      (IsBendersMasterBase inst sol ∧ ∀ c ∈ cuts, bendersCutRHS inst c sol ≤ sol.eta) := rfl
+      (IsBendersMasterBase inst sol ∧ ∀ c ∈ cuts, bendersCutRHS inst c sol ≤ sol.eta) := by rfl
 
-@[simp, grind =] theorem isBendersMasterFeasible_iff (inst : MRCPSPInstance)
+@[grind =] theorem isBendersMasterFeasible_iff (inst : MRCPSPInstance)
     (cuts : List (BendersCut inst)) (sol : BendersMasterSolution inst) :
     IsBendersMasterFeasible inst cuts sol ↔
       IsBendersMasterBase inst sol ∧ ∀ c ∈ cuts, bendersCutRHS inst c sol ≤ sol.eta := .rfl
@@ -430,10 +430,10 @@ noncomputable def bendersMasterOpt (inst : MRCPSPInstance) (cuts : List (Benders
 
 lemma bendersMasterOpt_def (inst : MRCPSPInstance) (cuts : List (BendersCut inst)) :
     bendersMasterOpt inst cuts =
-      sInf {t : ℝ | ∃ sol, IsBendersMasterFeasible inst cuts sol ∧ sol.eta = t} := rfl
+      sInf {t : ℝ | ∃ sol, IsBendersMasterFeasible inst cuts sol ∧ sol.eta = t} := by rfl
 
 /-- Optimality predicate for a master solution `sol` relative to `cuts`. -/
-def IsBendersMasterOptimal (inst : MRCPSPInstance) (cuts : List (BendersCut inst))
+@[expose] def IsBendersMasterOptimal (inst : MRCPSPInstance) (cuts : List (BendersCut inst))
     (sol : BendersMasterSolution inst) : Prop :=
   IsBendersMasterFeasible inst cuts sol ∧
     ∀ sol', IsBendersMasterFeasible inst cuts sol' → sol.eta ≤ sol'.eta
@@ -441,9 +441,9 @@ def IsBendersMasterOptimal (inst : MRCPSPInstance) (cuts : List (BendersCut inst
 lemma isBendersMasterOptimal_def (inst : MRCPSPInstance) (cuts : List (BendersCut inst))
     (sol : BendersMasterSolution inst) : IsBendersMasterOptimal inst cuts sol =
       (IsBendersMasterFeasible inst cuts sol ∧
-        ∀ sol', IsBendersMasterFeasible inst cuts sol' → sol.eta ≤ sol'.eta) := rfl
+        ∀ sol', IsBendersMasterFeasible inst cuts sol' → sol.eta ≤ sol'.eta) := by rfl
 
-@[simp, grind =] theorem isBendersMasterOptimal_iff (inst : MRCPSPInstance)
+@[grind =] theorem isBendersMasterOptimal_iff (inst : MRCPSPInstance)
     (cuts : List (BendersCut inst)) (sol : BendersMasterSolution inst) :
     IsBendersMasterOptimal inst cuts sol ↔
       IsBendersMasterFeasible inst cuts sol ∧
@@ -463,13 +463,13 @@ end Formulation
 section MasterSoundness
 
 /-- Precedence digraph extracted from a Benders master solution `sol`. -/
-def digraphOfMaster (inst : MRCPSPInstance) (sol : BendersMasterSolution inst) :
+@[expose] def digraphOfMaster (inst : MRCPSPInstance) (sol : BendersMasterSolution inst) :
     Digraph (Fin (inst.numActivities + 2)) where
   Adj i j := i ≠ inst.sink ∧ j ≠ inst.source ∧ i ≠ j ∧ sol.y i j = 1
 
 lemma digraphOfMaster_def (inst : MRCPSPInstance) (sol : BendersMasterSolution inst) :
     digraphOfMaster inst sol =
-      ⟨fun i j ↦ i ≠ inst.sink ∧ j ≠ inst.source ∧ i ≠ j ∧ sol.y i j = 1⟩ := rfl
+      ⟨fun i j ↦ i ≠ inst.sink ∧ j ≠ inst.source ∧ i ≠ j ∧ sol.y i j = 1⟩ := by rfl
 
 @[simp, grind =] theorem digraphOfMaster_adj (inst : MRCPSPInstance)
     (sol : BendersMasterSolution inst) (i j : Fin (inst.numActivities + 2)) :
@@ -483,7 +483,7 @@ def selectionOfMaster (inst : MRCPSPInstance) (sol : BendersMasterSolution inst)
 
 lemma selectionOfMaster_def (inst : MRCPSPInstance) (sol : BendersMasterSolution inst) :
     selectionOfMaster inst sol =
-      {p | (digraphOfMaster inst sol).Adj p.1 p.2 ∧ ¬ inst.E.Adj p.1 p.2} := rfl
+      {p | (digraphOfMaster inst sol).Adj p.1 p.2 ∧ ¬ inst.E.Adj p.1 p.2} := by rfl
 
 /-- Extract the unique `ModeSelection inst` from an `IsBendersMasterBase` solution. -/
 noncomputable def modeOfMaster {inst : MRCPSPInstance} {sol : BendersMasterSolution inst}
@@ -698,7 +698,7 @@ lemma bendersSubproblemObj_def (inst : MRCPSPInstance) (m : ModeSelection inst)
       @Finset.sum (Fin (inst.numActivities + 2)) ℝ _ Finset.univ fun i ↦
         @Finset.sum (Fin (inst.numActivities + 2)) ℝ _ Finset.univ fun j ↦
           @ite ℝ (T_arcs.Adj i j) (Classical.dec _)
-            (inst.dBar i (m i) * sol.alpha i j + inst.dHat i (m i) * sol.w i j) 0 := rfl
+            (inst.dBar i (m i) * sol.alpha i j + inst.dHat i (m i) * sol.w i j) 0 := by rfl
 
 /-- Optimal objective value of the Benders' subproblem for `(m, X)`. -/
 noncomputable def bendersSubproblemOpt (inst : MRCPSPInstance) (m : ModeSelection inst)
@@ -711,7 +711,7 @@ lemma bendersSubproblemOpt_def (inst : MRCPSPInstance) (m : ModeSelection inst)
     (X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))) :
     bendersSubproblemOpt inst m X = sSup {t : ℝ | ∃ sol,
       IsBendersSubproblemFeasible inst (transClosureDigraph (extNetwork inst X)) sol ∧
-      bendersSubproblemObj inst m (transClosureDigraph (extNetwork inst X)) sol = t} := rfl
+      bendersSubproblemObj inst m (transClosureDigraph (extNetwork inst X)) sol = t} := by rfl
 
 /-- Active arcs `π^{*t} = {(i, j) ∈ T_arcs : α_{ij} = 1}` extracted from `sol`. -/
 noncomputable def subproblemPathArcs (inst : MRCPSPInstance)
@@ -736,7 +736,7 @@ lemma isBendersSubproblemOptimal_def (inst : MRCPSPInstance) (m : ModeSelection 
       (IsBendersSubproblemFeasible inst (transClosureDigraph (extNetwork inst X)) sol ∧
         ∀ sol', IsBendersSubproblemFeasible inst (transClosureDigraph (extNetwork inst X)) sol' →
           bendersSubproblemObj inst m (transClosureDigraph (extNetwork inst X)) sol' ≤
-            bendersSubproblemObj inst m (transClosureDigraph (extNetwork inst X)) sol) := rfl
+            bendersSubproblemObj inst m (transClosureDigraph (extNetwork inst X)) sol) := by rfl
 
 private lemma flow_zero_of_isAcyclic_conservation {V : Type*} [Fintype V]
     {T_arcs : Digraph V} (hT : T_arcs.IsAcyclic) {β : V → V → ℝ}
@@ -1044,64 +1044,64 @@ section OptimalityCuts
 vector `ξ ∈ [0, 1]^V` (`∑ ξ ≤ Γ`) on the transitive closure of an acyclic extended network
 `(m_star, X_star)`. -/
 def IsCriticalPathCut (inst : MRCPSPInstance) (c : BendersCut inst) : Prop :=
-  c.LB_prev ≤ robustMRCPSPOpt inst ∧ c.LB_prev ≤ c.V_star ∧
+  c.lbPrev ≤ robustMRCPSPOpt inst ∧ c.lbPrev ≤ c.vStar ∧
   ∃ (X_star : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2)))
     (_ : (extNetwork inst X_star).IsAcyclic)
     (P : DirectedPath (transClosureDigraph (extNetwork inst X_star)) inst.source inst.sink)
     (ξ : Fin (inst.numActivities + 2) → ℝ),
-      (∀ i, 0 ≤ ξ i ∧ ξ i ≤ 1) ∧ ∑ i, ξ i ≤ (inst.gamma : ℝ) ∧ c.pi_arcs = pathArcFinset P ∧
-      c.V_star ≤ ∑ i ∈ P.tailVertices, (inst.dBar i (c.m_star i) + ξ i * inst.dHat i (c.m_star i))
+      (∀ i, 0 ≤ ξ i ∧ ξ i ≤ 1) ∧ ∑ i, ξ i ≤ (inst.gamma : ℝ) ∧ c.piArcs = pathArcFinset P ∧
+      c.vStar ≤ ∑ i ∈ P.tailVertices, (inst.dBar i (c.mStar i) + ξ i * inst.dHat i (c.mStar i))
 
 lemma isCriticalPathCut_def (inst : MRCPSPInstance) (c : BendersCut inst) :
-    IsCriticalPathCut inst c = (c.LB_prev ≤ robustMRCPSPOpt inst ∧ c.LB_prev ≤ c.V_star ∧
+    IsCriticalPathCut inst c = (c.lbPrev ≤ robustMRCPSPOpt inst ∧ c.lbPrev ≤ c.vStar ∧
       ∃ (X_star : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2)))
         (_ : (extNetwork inst X_star).IsAcyclic)
         (P : DirectedPath (transClosureDigraph (extNetwork inst X_star)) inst.source inst.sink)
         (ξ : Fin (inst.numActivities + 2) → ℝ),
           (∀ i, 0 ≤ ξ i ∧ ξ i ≤ 1) ∧ ∑ i, ξ i ≤ (inst.gamma : ℝ) ∧
-          c.pi_arcs = pathArcFinset P ∧
-          c.V_star ≤ ∑ i ∈ P.tailVertices,
-            (inst.dBar i (c.m_star i) + ξ i * inst.dHat i (c.m_star i))) := rfl
+          c.piArcs = pathArcFinset P ∧
+          c.vStar ≤ ∑ i ∈ P.tailVertices,
+            (inst.dBar i (c.mStar i) + ξ i * inst.dHat i (c.mStar i))) := by rfl
 
-/-- The arc set `c.pi_arcs` of any critical-path cut is nonempty. -/
+/-- The arc set `c.piArcs` of any critical-path cut is nonempty. -/
 theorem IsCriticalPathCut.pi_arcs_nonempty {inst : MRCPSPInstance} {c : BendersCut inst}
-    (hc : IsCriticalPathCut inst c) : c.pi_arcs.Nonempty := by
+    (hc : IsCriticalPathCut inst c) : c.piArcs.Nonempty := by
   obtain ⟨-, -, _, _, P, _, -, -, hpi, -⟩ := hc
   rw [hpi]; exact pathArcFinset_nonempty_of_ne P inst.source_ne_sink
 
-/-- When `sol` agrees with `c.m_star` and activates every arc of `c.pi_arcs`, `bendersCutRHS`
-equals `c.V_star`. -/
+/-- When `sol` agrees with `c.mStar` and activates every arc of `c.piArcs`, `bendersCutRHS`
+equals `c.vStar`. -/
 theorem bendersCutRHS_eq_of_agree {inst : MRCPSPInstance} {c : BendersCut inst}
     {sol : BendersMasterSolution inst}
-    (hagree : ∀ p ∈ c.pi_arcs,
-      sol.y p.1 p.2 = 1 ∧ sol.x p.1 (c.m_star p.1) = 1 ∧ sol.x p.2 (c.m_star p.2) = 1) :
-    bendersCutRHS inst c sol = c.V_star := by
+    (hagree : ∀ p ∈ c.piArcs,
+      sol.y p.1 p.2 = 1 ∧ sol.x p.1 (c.mStar p.1) = 1 ∧ sol.x p.2 (c.mStar p.2) = 1) :
+    bendersCutRHS inst c sol = c.vStar := by
   rw [bendersCutRHS_def]
-  have hsum : ∑ p ∈ c.pi_arcs,
-      ((1 / 3 : ℝ) * (sol.y p.1 p.2 + sol.x p.1 (c.m_star p.1) + sol.x p.2 (c.m_star p.2)) -
-        (3 - sol.y p.1 p.2 - sol.x p.1 (c.m_star p.1) - sol.x p.2 (c.m_star p.2))) =
-      (c.pi_arcs.card : ℝ) := by
-    calc ∑ p ∈ c.pi_arcs, _ = ∑ _ ∈ c.pi_arcs, (1 : ℝ) :=
+  have hsum : ∑ p ∈ c.piArcs,
+      ((1 / 3 : ℝ) * (sol.y p.1 p.2 + sol.x p.1 (c.mStar p.1) + sol.x p.2 (c.mStar p.2)) -
+        (3 - sol.y p.1 p.2 - sol.x p.1 (c.mStar p.1) - sol.x p.2 (c.mStar p.2))) =
+      (c.piArcs.card : ℝ) := by
+    calc ∑ p ∈ c.piArcs, _ = ∑ _ ∈ c.piArcs, (1 : ℝ) :=
           Finset.sum_congr rfl fun p hp ↦ by
             obtain ⟨hy, hx1, hx2⟩ := hagree p hp; rw [hy, hx1, hx2]; ring
-      _ = (c.pi_arcs.card : ℝ) := by simp
+      _ = (c.piArcs.card : ℝ) := by simp
   rw [hsum]; ring
 
-/-- When `c.LB_prev ≤ c.V_star` and at least one arc or endpoint mode of `c.pi_arcs` differs in
-a binary master solution `sol`, `bendersCutRHS` does not exceed `c.LB_prev`. -/
+/-- When `c.lbPrev ≤ c.vStar` and at least one arc or endpoint mode of `c.piArcs` differs in
+a binary master solution `sol`, `bendersCutRHS` does not exceed `c.lbPrev`. -/
 theorem bendersCutRHS_le_LB_of_disagree {inst : MRCPSPInstance} {c : BendersCut inst}
-    (hlb : c.LB_prev ≤ c.V_star) {sol : BendersMasterSolution inst}
-    (hbin : ∀ p ∈ c.pi_arcs, (sol.y p.1 p.2 = 0 ∨ sol.y p.1 p.2 = 1) ∧
-      (sol.x p.1 (c.m_star p.1) = 0 ∨ sol.x p.1 (c.m_star p.1) = 1) ∧
-      (sol.x p.2 (c.m_star p.2) = 0 ∨ sol.x p.2 (c.m_star p.2) = 1))
-    (hdis : ∃ p ∈ c.pi_arcs,
-      ¬ (sol.y p.1 p.2 = 1 ∧ sol.x p.1 (c.m_star p.1) = 1 ∧ sol.x p.2 (c.m_star p.2) = 1)) :
-    bendersCutRHS inst c sol ≤ c.LB_prev - (1 / 3 : ℝ) * (c.V_star - c.LB_prev) := by
+    (hlb : c.lbPrev ≤ c.vStar) {sol : BendersMasterSolution inst}
+    (hbin : ∀ p ∈ c.piArcs, (sol.y p.1 p.2 = 0 ∨ sol.y p.1 p.2 = 1) ∧
+      (sol.x p.1 (c.mStar p.1) = 0 ∨ sol.x p.1 (c.mStar p.1) = 1) ∧
+      (sol.x p.2 (c.mStar p.2) = 0 ∨ sol.x p.2 (c.mStar p.2) = 1))
+    (hdis : ∃ p ∈ c.piArcs,
+      ¬ (sol.y p.1 p.2 = 1 ∧ sol.x p.1 (c.mStar p.1) = 1 ∧ sol.x p.2 (c.mStar p.2) = 1)) :
+    bendersCutRHS inst c sol ≤ c.lbPrev - (1 / 3 : ℝ) * (c.vStar - c.lbPrev) := by
   rw [bendersCutRHS_def]
   let term : (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2)) → ℝ := fun p ↦
-    (1 / 3 : ℝ) * (sol.y p.1 p.2 + sol.x p.1 (c.m_star p.1) + sol.x p.2 (c.m_star p.2)) -
-      (3 - sol.y p.1 p.2 - sol.x p.1 (c.m_star p.1) - sol.x p.2 (c.m_star p.2))
-  have hle_one : ∀ p ∈ c.pi_arcs, term p ≤ 1 := fun p hp ↦ by
+    (1 / 3 : ℝ) * (sol.y p.1 p.2 + sol.x p.1 (c.mStar p.1) + sol.x p.2 (c.mStar p.2)) -
+      (3 - sol.y p.1 p.2 - sol.x p.1 (c.mStar p.1) - sol.x p.2 (c.mStar p.2))
+  have hle_one : ∀ p ∈ c.piArcs, term p ≤ 1 := fun p hp ↦ by
     obtain ⟨hy, hx1, hx2⟩ := hbin p hp; dsimp only [term]
     rcases hy with h | h <;> rcases hx1 with h1 | h1 <;> rcases hx2 with h2 | h2 <;>
       rw [h, h1, h2] <;> norm_num
@@ -1117,19 +1117,19 @@ theorem bendersCutRHS_le_LB_of_disagree {inst : MRCPSPInstance} {c : BendersCut 
     · rw [h, h1, h2]; norm_num
     · rw [h, h1, h2]; norm_num
     · exact (hp₀_dis ⟨h, h1, h2⟩).elim
-  have hsum_le : ∑ p ∈ c.pi_arcs, term p ≤ (c.pi_arcs.card : ℝ) - 1 - (1 / 3 : ℝ) := by
-    rw [← Finset.add_sum_erase c.pi_arcs term hp₀]
-    have he : ∑ p ∈ c.pi_arcs.erase p₀, term p ≤ ∑ _ ∈ c.pi_arcs.erase p₀, (1 : ℝ) :=
+  have hsum_le : ∑ p ∈ c.piArcs, term p ≤ (c.piArcs.card : ℝ) - 1 - (1 / 3 : ℝ) := by
+    rw [← Finset.add_sum_erase c.piArcs term hp₀]
+    have he : ∑ p ∈ c.piArcs.erase p₀, term p ≤ ∑ _ ∈ c.piArcs.erase p₀, (1 : ℝ) :=
       Finset.sum_le_sum fun p hp ↦ hle_one p (Finset.mem_of_mem_erase hp)
     rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_erase_of_mem hp₀,
       Nat.cast_sub (Finset.card_pos.mpr ⟨p₀, hp₀⟩), Nat.cast_one] at he
     linarith
-  have hfactor : (c.V_star - c.LB_prev) * ∑ p ∈ c.pi_arcs, term p ≤
-      (c.V_star - c.LB_prev) * ((c.pi_arcs.card : ℝ) - 1 - (1 / 3 : ℝ)) :=
+  have hfactor : (c.vStar - c.lbPrev) * ∑ p ∈ c.piArcs, term p ≤
+      (c.vStar - c.lbPrev) * ((c.piArcs.card : ℝ) - 1 - (1 / 3 : ℝ)) :=
     mul_le_mul_of_nonneg_left hsum_le (sub_nonneg.mpr hlb)
-  change (c.V_star - c.LB_prev) * ∑ p ∈ c.pi_arcs, term p -
-      (c.V_star - c.LB_prev) * ((c.pi_arcs.card : ℝ) - 1) + c.LB_prev ≤
-    c.LB_prev - (1 / 3 : ℝ) * (c.V_star - c.LB_prev)
+  change (c.vStar - c.lbPrev) * ∑ p ∈ c.piArcs, term p -
+      (c.vStar - c.lbPrev) * ((c.piArcs.card : ℝ) - 1) + c.lbPrev ≤
+    c.lbPrev - (1 / 3 : ℝ) * (c.vStar - c.lbPrev)
   linarith
 
 /-- Any optimal subproblem solution produces a `BendersCut` satisfying `IsCriticalPathCut`. -/
@@ -1166,18 +1166,18 @@ theorem bendersCut_valid {inst : MRCPSPInstance} {c : BendersCut inst}
     (hc : IsCriticalPathCut inst c) {m : ModeSelection inst} (hm : IsNonRenewableFeasible inst m)
     {X : Set (Fin (inst.numActivities + 2) × Fin (inst.numActivities + 2))}
     (hX : IsSufficientSelection inst m X) {sol : BendersMasterSolution inst}
-    (hy_bin : ∀ p ∈ c.pi_arcs, sol.y p.1 p.2 = 0 ∨ sol.y p.1 p.2 = 1)
+    (hy_bin : ∀ p ∈ c.piArcs, sol.y p.1 p.2 = 0 ∨ sol.y p.1 p.2 = 1)
     (hx_bin : ∀ i m', sol.x i m' = 0 ∨ sol.x i m' = 1)
     (hxm : ∀ i m', sol.x i m' = 1 ↔ m' = m i)
-    (hy_imp : ∀ p ∈ c.pi_arcs,
+    (hy_imp : ∀ p ∈ c.piArcs,
       sol.y p.1 p.2 = 1 → Relation.TransGen (extNetwork inst X).Adj p.1 p.2) :
     bendersCutRHS inst c sol ≤ worstCaseMakespan inst m X := by
   have hrob_le : robustMRCPSPOpt inst ≤ worstCaseMakespan inst m X := by
     rw [robustMRCPSPOpt_def]
     refine csInf_le ⟨0, ?_⟩ ⟨m, X, hm, hX, rfl⟩
     rintro _ ⟨m', X', _, hX', rfl⟩; exact worstCaseMakespan_nonneg inst m' hX'.isAcyclic
-  by_cases hagree : ∀ p ∈ c.pi_arcs,
-      sol.y p.1 p.2 = 1 ∧ sol.x p.1 (c.m_star p.1) = 1 ∧ sol.x p.2 (c.m_star p.2) = 1
+  by_cases hagree : ∀ p ∈ c.piArcs,
+      sol.y p.1 p.2 = 1 ∧ sol.x p.1 (c.mStar p.1) = 1 ∧ sol.x p.2 (c.mStar p.2) = 1
   · rw [bendersCutRHS_eq_of_agree hagree]
     obtain ⟨-, -, _, _, P, ξ, hξ01, hξsum, hpi, hV⟩ := hc
     let P_T : DirectedPath (transClosureDigraph (extNetwork inst X)) inst.source inst.sink :=
@@ -1199,7 +1199,7 @@ theorem bendersCut_valid {inst : MRCPSPInstance} {c : BendersCut inst}
               refine List.isChain_cons_cons.mpr ⟨hsub (a, b) (by simp [pathArcList]), ih ?_⟩
               intro p hp; exact hsub p (by simp [pathArcList, hp]) }
     obtain ⟨Q, hPQ⟩ := exists_directedPath_expand_of_transClosure hX.isAcyclic P_T
-    have hm_tail : ∀ i ∈ P.tailVertices, c.m_star i = m i := fun i hi ↦ by
+    have hm_tail : ∀ i ∈ P.tailVertices, c.mStar i = m i := fun i hi ↦ by
       have hex : ∃ p ∈ pathArcFinset P, p.1 = i := by
         by_contra hnone; push Not at hnone
         have h1 := sum_pathArcFinset_fst P (fun v ↦ if v = i then (1 : ℝ) else 0)
@@ -1207,12 +1207,12 @@ theorem bendersCut_valid {inst : MRCPSPInstance} {c : BendersCut inst}
           Finset.sum_eq_zero fun p hp ↦ ite_eq_right_iff.mpr fun heq ↦ (hnone p hp heq).elim
         have hrhs : ∑ v ∈ P.tailVertices, (if v = i then (1 : ℝ) else 0) = 1 := by simp [hi]
         linarith
-      obtain ⟨p, hp, rfl⟩ := hex; exact (hxm p.1 (c.m_star p.1)).mp (hagree p (hpi ▸ hp)).2.1
+      obtain ⟨p, hp, rfl⟩ := hex; exact (hxm p.1 (c.mStar p.1)).mp (hagree p (hpi ▸ hp)).2.1
     let d : Fin (inst.numActivities + 2) → ℝ := fun i ↦ inst.dBar i (m i) + ξ i * inst.dHat i (m i)
     have hd_mem : d ∈ uncertaintySet inst m := ⟨ξ, hξ01, hξsum, fun _ ↦ rfl⟩
     have hd_nonneg := nonneg_of_mem_uncertaintySet inst m hd_mem
     have hsum_eq :
-        ∑ i ∈ P.tailVertices, (inst.dBar i (c.m_star i) + ξ i * inst.dHat i (c.m_star i)) =
+        ∑ i ∈ P.tailVertices, (inst.dBar i (c.mStar i) + ξ i * inst.dHat i (c.mStar i)) =
           ∑ i ∈ P.tailVertices, d i :=
       Finset.sum_congr rfl fun i hi ↦ by dsimp only [d]; rw [hm_tail i hi]
     have hsum_PQ : ∑ i ∈ P.tailVertices, d i ≤ ∑ i ∈ Q.tailVertices, d i :=

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wouter Kager, Pieter Jacob Storm, "On the
    class of matrices with rows that weakly decrease cyclicly from the diagonal",
-   arXiv:2212.01788 (v1), https://arxiv.org/abs/2212.01788, DOI:
+   arXiv:2212.01788 (v2), https://arxiv.org/abs/2212.01788, DOI:
    https://doi.org/10.1016/j.laa.2023.05.013. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import PaperLib.Optimization.IntegerProgramming.Farkas
 This module formalizes Section 2.3 ("Existence and uniqueness") and the unconditional version of
 the fundamental solution decomposition theorem from Wouter Kager and
 Pieter Jacob Storm, *On the class of matrices with rows that weakly decrease cyclicly from the
-diagonal* (`LinAlg2.tex`, arXiv:2212.01788v1):
+diagonal* (`LinAlg2.tex`, arXiv:2212.01788v2):
 
 1. **Farkas' lemma**: `Papers.arxiv_2212_01788.xor_exists_nonneg_transpose_mulVec_eq_one`
    specializing nonnegative standard-form Farkas duality to `Aᵀ *ᵥ x = fun _ ↦ 1` versus

@@ -1,14 +1,16 @@
-# Incorporating History and Deviations in Forward--Backward Splitting (`arXiv:2208.05498v1`)
+# Incorporating History and Deviations in Forward--Backward Splitting (`arXiv:2208.05498v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory and algorithms of *Incorporating History and
 Deviations in Forward--Backward Splitting* by Hamed Sadeghi, Sebastian Banert, and Pontus
-Giselsson (`arXiv:2208.05498v1`).
+Giselsson (`arXiv:2208.05498v2`).
 
 ## Formalization Notes
 
 The notes below record localized statement discrepancies encountered while formalizing
 Hamed Sadeghi, Sebastian Banert, and Pontus Giselsson, *Incorporating History and Deviations in
-Forward--Backward Splitting*, `arXiv:2208.05498v1` (`ms_revision1.tex`,
+Forward--Backward Splitting*, `arXiv:2208.05498v2` (`ms_revision1.tex`,
 submitted 2022-08-10). For each item, all standing and local hypotheses of the source statement are
 satisfied in a compiling Lean 4 counterexample on canonical carriers, and the intended sharp result
 is proved under standard Lean axioms.
@@ -142,21 +144,21 @@ is proved under standard Lean axioms.
 - **Title**: *Incorporating History and Deviations in Forward--Backward Splitting*
 - **Author(s)**: Hamed Sadeghi, Sebastian Banert, Pontus Giselsson
 - **Copyright**: Copyright © 2022 Hamed Sadeghi, Sebastian Banert, Pontus Giselsson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.05498 (`arXiv:2208.05498v1`, submitted 2022-08-10); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2208.05498 (`arXiv:2208.05498v2`, submitted 2022-08-10); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: Formalizes Sections 2--5 and 7 of `arXiv:2208.05498v1` together with the
+- **Coverage**: Formalizes Sections 2--5 and 7 of `arXiv:2208.05498v2` together with the
   analytical minimax formulation and convergence guarantees of Section 6 on general real Hilbert
   spaces `H` equipped with a canonical symmetric strongly positive metric operator
   `MonotoneOperator.IsMetricOperator M lMin lMax`.
 - **Empirical benchmark boundary**: Only the numerical floating-point trajectory plots and
   iteration-count tables in Section 6 (Figures 1--3 and Tables 1--3) are outside formal theorem
   scope.
-- **Statement repairs**: Five localized statement discrepancies in `arXiv:2208.05498v1` (such as
+- **Statement repairs**: Five localized statement discrepancies in `arXiv:2208.05498v2` (such as
   an omitted $(\lambda_{n+1}/\lambda_n)^2$ factor in the parallel-safeguarding bound of
   Proposition 3 and an omitted $M^{-1}$ factor in the preconditioned Halpern operator of
   Section 5.2.1) are documented with compiling counterexamples and sharp amended theorems in

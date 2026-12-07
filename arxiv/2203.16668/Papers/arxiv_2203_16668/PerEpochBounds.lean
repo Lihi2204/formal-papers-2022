@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aldo Gael Carranza, Sanath Kumar
    Krishnamurthy, Susan Athey, "Flexible and Efficient Contextual Bandits with Heterogeneous
-   Treatment Effect Oracles", arXiv:2203.16668 (v1), https://arxiv.org/abs/2203.16668. Original
+   Treatment Effect Oracles", arXiv:2203.16668 (v2), https://arxiv.org/abs/2203.16668. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2203.16668v1`):
+Corresponds to `main.tex` (`arXiv:2203.16668v2`):
 - Appendix B.6: `hteigwKernel_estRegret_le`,
   `integral_invCdfPolicy_instRegret_le`, `sum_policyProductProb_instRegret_le`.
 - Appendix B.6: `decisionalDivergence_hteigwKernel_le`.

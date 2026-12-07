@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ import TauCeti.Topology.Homotopy.PuncturedStarConvex
 # The Higher-Dimensional Empty Room Lemma
 
 Formalization of Lemma 3.6 (, lines 315–321 of Aceti–Brazas,
-`arXiv:2208.06645v1`): for all `m, n ∈ ℕ` with `n ≥ 1`, any open cover `𝒰` of `X`, and any pointed
+`arXiv:2208.06645v2`): for all `m, n ∈ ℕ` with `n ≥ 1`, any open cover `𝒰` of `X`, and any pointed
 continuous map `f : (|\mathrm{sd}^m \Delta_{n+1}|_n, \mathbf{o}) \to (X, x₀)` sending each
 `(n + 1)`-simplex boundary into some member of `𝒰`, `f_#` maps `π_n` into `π_n^{Sp}(𝒰, x₀)`.
 
@@ -55,7 +55,7 @@ Main declarations: `relSpanierGroup_skeleton_iteratedStandardSimplex_eq_top`,
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 3, , lines 315–321).
 
 ## Formalization Notes

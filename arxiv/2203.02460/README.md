@@ -1,14 +1,16 @@
 # Error Distribution of the Euler Approximation Scheme for Stochastic Volterra Integral Equations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of David Nualart and Bhargobjyoti Saikia, *Error Distribution Of The Euler
-Approximation Scheme For Stochastic Volterra Integral Equations* (`arXiv:2203.02460v1`).
+Approximation Scheme For Stochastic Volterra Integral Equations* (`arXiv:2203.02460v2`).
 
 ## Source & Attribution
 
 - **Title**: *Error Distribution Of The Euler Approximation Scheme For Stochastic Volterra Integral Equations*
 - **Author(s)**: David Nualart, Bhargobjyoti Saikia
 - **Copyright**: Copyright © 2022 David Nualart, Bhargobjyoti Saikia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.02460 (`arXiv:2203.02460v1`); arXiv math.PR (2022)
+- **Source**: https://arxiv.org/abs/2203.02460 (`arXiv:2203.02460v2`); arXiv math.PR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,12 +18,12 @@ Approximation Scheme For Stochastic Volterra Integral Equations* (`arXiv:2203.02
 ## Overview
 
 This formalization proves every compiled definition, lemma, proposition, theorem, corollary, and
-remark in `main.tex` (`arXiv:2203.02460v1`) strictly inside
+remark in `main.tex` (`arXiv:2203.02460v2`) strictly inside
 `namespace Papers.arxiv_2203_02460` on canonical filtered Brownian motion, Itô stochastic
 integration, multivariate Gaussian, and stable convergence carriers from `Mathlib`, `TauCeti`, and
 `PaperLib`. All proofs are verified under standard Lean axioms with zero `sorry`s.
 
-Five local statement discrepancies in `arXiv:2203.02460v1` (one $L^p$ increment bound for $\alpha > 0$,
+Five local statement discrepancies in `arXiv:2203.02460v2` (one $L^p$ increment bound for $\alpha > 0$,
 the closed-form expression for $\kappa_2$, the boundary point $t = 0$, ungridded vs. gridded
 evaluation in Corollary 2.1, and the variance scale factor in Proposition 5.1) are
 addressed with concrete counterexamples on canonical Wiener space and sharp repaired theorems
@@ -29,7 +31,7 @@ carrying all downstream proofs; see `## Formalization Notes` below.
 
 ## Statement Correspondence
 
-| Source Item (`main.tex`, `arXiv:2203.02460v1`) | Lean 4 Declaration (`Papers.arxiv_2203_02460.*`) | Module |
+| Source Item (`main.tex`, `arXiv:2203.02460v2`) | Lean 4 Declaration (`Papers.arxiv_2203_02460.*`) | Module |
 | --- | --- | --- |
 | Eqs. (1.1), (3.1), (3.2) (`L115, L215–221`) | `IsVolterraSolution`, `exists_isVolterraSolution`, `volterraSolution_sup_moment_lt`, `volterraSolution_increment_moment_le` | `VolterraSolution.lean` |
 | Eqs. (1.2), (3.3) (`L120, L225–227`) | `IsEulerVolterraSolution`, `exists_isEulerVolterraSolution`, `eulerVolterraSolution_sup_moment_lt` | `EulerScheme.lean`, `EulerMoments.lean` |
@@ -79,9 +81,9 @@ carrying all downstream proofs; see `## Formalization Notes` below.
 ## Formalization Notes
 
 All five notes below concern local discrepancies in `main.tex`
-(`arXiv:2203.02460v1`) that admit sharp repairs while preserving every downstream theorem:
+(`arXiv:2203.02460v2`) that admit sharp repairs while preserving every downstream theorem:
 
-1. **Euler increment bound Eq. (3.4) (`main.tex:229–231`, `arXiv:2203.02460v1`) for $\alpha \in (0, 1/2)$**:
+1. **Euler increment bound Eq. (3.4) (`main.tex:229–231`, `arXiv:2203.02460v2`) for $\alpha \in (0, 1/2)$**:
    The literal inequality $\mathbb{E}[|X^n_t - X^n_s|^p] \le C_p |t - s|^{p(\alpha + 1/2)}$ fails
    for every $\alpha \in (0, 1/2)$ and $p \ge 2$ when $s, t$ lie inside a single grid cell (for
    $n = 1$, $\sigma \equiv 1$, $X^1_t = t^\alpha W_t$ has increment variance $\gtrsim |t - s|$
@@ -95,7 +97,7 @@ All five notes below concern local discrepancies in `main.tex`
    `Papers.arxiv_2203_02460.eulerVolterraSolution_grid_increment_moment_le`) and suffices for all
    downstream estimates.
 
-2. **Limiting variance constant Eq. (2.2) (`main.tex:175`, `L650–651`, `L1223`, `L1309`, `arXiv:2203.02460v1`)**:
+2. **Limiting variance constant Eq. (2.2) (`main.tex:175`, `L650–651`, `L1223`, `L1309`, `arXiv:2203.02460v2`)**:
    In the cross-term expansion leading to Proposition 4.4, the paper omits a factor of $2$ in
    the cross-term limits Eq. (4.33) (`main.tex:1223`) and Eq. (4.34) (`main.tex:1309`)
    and flips signs at `main.tex:650–651`, arriving at
@@ -109,7 +111,7 @@ All five notes below concern local discrepancies in `main.tex`
    Proposition 4.4, Proposition 4.5, Theorem 2.1 (ii), Theorem 2.2, and
    Corollary 2.1 are all proved with the exact constant `kappa2True`.
 
-3. **Boundary point $t = 0$ in Proposition 4.3 (`main.tex:455–459`), Theorem 2.1 (i) (`main.tex:162–167`), Theorem 2.2 (`main.tex:194–197`), and Corollary 2.1 (`main.tex:200–204`, `arXiv:2203.02460v1`)**:
+3. **Boundary point $t = 0$ in Proposition 4.3 (`main.tex:455–459`), Theorem 2.1 (i) (`main.tex:162–167`), Theorem 2.2 (`main.tex:194–197`), and Corollary 2.1 (`main.tex:200–204`, `arXiv:2203.02460v2`)**:
    At $t = 0$, $\eta_n(0) = 0$ forces $N^{n,1}_0 = A^n_0 = Y^{n,1}_0 = Y^n_0 = 0$ a.s., whereas
    $\kappa_1(\alpha)\sigma(X_0)Z_0$ is non-degenerate whenever $\sigma(X_0) \ne 0$. Concrete
    counterexamples at $t = 0$ are proved as `Papers.arxiv_2203_02460.not_first_term_at_zero`
@@ -118,7 +120,7 @@ All five notes below concern local discrepancies in `main.tex`
    (`MainDisproofs.lean`). The sharp statements hold for every $t \in (0, T]$ (matching the paper's
    own restriction $t \in (0, T]$ in Proposition 5.1 at `main.tex:1685`).
 
-4. **Ungridded vs. gridded evaluation in Corollary 2.1 (`main.tex:200–204`, `arXiv:2203.02460v1`)**:
+4. **Ungridded vs. gridded evaluation in Corollary 2.1 (`main.tex:200–204`, `arXiv:2203.02460v2`)**:
    As noted by the authors in their Remark (`main.tex:512–520`) for $\widetilde{A}^n_t$, the
    ungridded normalized error $Y^n_t$ at $t = 1/2$ fails to converge in distribution to any
    probability law when $\alpha = 1/4$ and $\sigma \equiv 1$
@@ -128,7 +130,7 @@ All five notes below concern local discrepancies in `main.tex`
    in `JointConvergence.lean`) establishes convergence of the gridded normalized error
    $Y^n_{\eta_n(t)}$ for all $t \in (0, T]$.
 
-5. **Variance scale factor in Proposition 5.1 (`main.tex:1689`, `main.tex:1789`, `arXiv:2203.02460v1`)**:
+5. **Variance scale factor in Proposition 5.1 (`main.tex:1689`, `main.tex:1789`, `arXiv:2203.02460v2`)**:
    While `main.tex:1781` computes the limiting Gaussian characteristic factor as
    $\exp(-\frac{\lambda^2}{2}\kappa_1^2)$, the display at `main.tex:1689` omits $\kappa_1$ (writing
    $\mathbb{E}[\exp(i\lambda Z_t)]$ for unit-variance $Z_t$) and `main.tex:1789` drops the square

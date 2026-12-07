@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2209.06667v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jan Elias, Klemens Fellner, Peter Hofer, Monika Oberer, Renate Schreiber, and Rudolf Zechner, *"The potential roles of transacylation in intracellular lipolysis and related QSSA approximations"* (`arXiv:2209.06667v1`, `math.DS`, 2022).
 
 ## Formalization Notes

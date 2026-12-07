@@ -65,12 +65,12 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 /-! ### 1. Weighted Prime and Prime-Power Counting Functions -/
 
 /-- Weighted prime summatory function $\pi_k(x) = \sum_{p \le x} p^k$. -/
-noncomputable def piPow (k x : ℝ) : ℝ :=
+@[expose] noncomputable def piPow (k x : ℝ) : ℝ :=
   ∑ p ∈ Nat.primesLE ⌊x⌋₊, (p : ℝ) ^ k
 
 /-- Definitional unfolding of `piPow`. -/
@@ -125,7 +125,7 @@ theorem piPow_eq_sum_Icc (k x : ℝ) :
     exact ⟨hle, hp⟩
 
 /-- Weighted Chebyshev function $\psi_k(x) = \sum_{n \le x} \Lambda(n) n^k$. -/
-noncomputable def psiPow (k x : ℝ) : ℝ :=
+@[expose] noncomputable def psiPow (k x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ k
 
 /-- Definitional unfolding of `psiPow`. -/
@@ -170,7 +170,7 @@ theorem psiPow_zero_eq_chebyshevPsi (x : ℝ) : psiPow 0 x = Chebyshev.psi x := 
 
 /-- Weighted Riemann prime-power counting function
 $\Pi_k(x) = \sum_{2 \le n \le x} \frac{\Lambda(n) n^k}{\log n}$. -/
-noncomputable def primePowerCountingPow (k x : ℝ) : ℝ :=
+@[expose] noncomputable def primePowerCountingPow (k x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 2 ⌊x⌋₊,
     ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ k / Real.log (n : ℝ)
 
@@ -284,7 +284,7 @@ theorem IsOmegaPlusMinus.congr_of_isLittleO {f₁ f₂ g : ℝ → ℝ}
 
 /-- Supremum $\theta_0 = \sup\{\mathrm{Re}(\rho) : 0 < \mathrm{Re}(\rho) < 1,\ \zeta(\rho) = 0\}$
 of real parts of nontrivial zeros of the Riemann zeta function. -/
-noncomputable def zetaZeroSupRe : ℝ :=
+@[expose] noncomputable def zetaZeroSupRe : ℝ :=
   sSup {x : ℝ | ∃ ρ : ℂ, 0 < ρ.re ∧ ρ.re < 1 ∧ riemannZeta ρ = 0 ∧ x = ρ.re}
 
 /-- Definitional unfolding of `zetaZeroSupRe`. -/

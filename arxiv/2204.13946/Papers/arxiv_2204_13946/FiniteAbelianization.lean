@@ -25,28 +25,28 @@ import TauCeti.GroupTheory.Abelianization.Basic
 /-!
 # Groups with Finite Abelianization: Recognisable Constraints and Decidability
 
-Formalization of Section 4 (`\label{sec:fin_ab}`, lines 622–740) and Theorem C (lines 163–169) of
+Formalization of Section 4 (lines 622–740) and Theorem C (lines 163–169) of
 Laura Ciobanu and Albert Garreta, *Group equations with abelian predicates*
 (`main__1_.tex`), built strictly on canonical `Mathlib`, `TauCeti`,
 and `PaperLib` carriers.
 
 ## Main declarations
 
-- **Recognisable subsets & Herbst–Thomas (`\label{rmk:recognisable}`)**:
-  `Group.Generators.recognisable_iff_leftCosets`,
-  `Group.Generators.recognisable_iff_normal`,
-  `Group.Generators.recognisable_independent_of_generators`,
-  `Group.Generators.recognisable_isRational`.
-- **Reduction from `DP(G, ab)` to recognisable constraints (`\label{thm:finiteab}`)**:
+- **Recognisable subsets & Herbst–Thomas (Remark 4.1)**:
+  `Papers.arxiv_2204_13946.FiniteAbelianization.recognisable_iff_leftCosets`,
+  `Papers.arxiv_2204_13946.FiniteAbelianization.recognisable_iff_normal`,
+  `Papers.arxiv_2204_13946.FiniteAbelianization.recognisable_independent_of_generators`,
+  `Papers.arxiv_2204_13946.FiniteAbelianization.recognisable_isRational`.
+- **Reduction from `DP(G, ab)` to recognisable constraints (Proposition 4.2)**:
   `abelianConstraintFamily`, `isRecognisable_abelianConstraintFamily`,
   `clauseToAbelianConstraint`, `primrec_clauseToAbelianConstraint`,
   `isSatisfiable_ab_iff_eqConstraint`, `finiteAb_isDecidableDPAb_of_computablePred_eqConstraint`.
 - **Quasi-isometrically embeddable rational constraints & hyperbolic groups
-  (`\label{def:rat_con}`, `\label{thm:hyp_finiteab}`)**:
-  `Group.Generators.recognisable_isQIEmbeddableRational_of_isWordHyperbolicGroup`,
+  (Definition 4.4, Theorem 4.3)**:
+  `recognisable_isQIEmbeddableRational_of_isWordHyperbolicGroup`,
   `hyperbolic_finiteAb_isDecidableDPAb`, `cycleGraph5_racg_isDecidableDPAb`.
 - **Graph products of finite groups & right-angled Coxeter groups
-  (`\label{ex:graph_product}`, `\label{thm:graph_prod}`, `\label{thm:RACG}`)**:
+  (Example 4.5, Theorem 4.6, Corollary 4.7)**:
   `exGraphProduct`, `exGraphProductGen`, `exGraphProductGen_orderOf`,
   `exGraphProduct_commute_adj`, `exGraphProductAbelianizationEquiv`,
   `exGraphProduct_isDecidableDPAb`, `graphProduct_finite_isDecidableDPAb`,
@@ -59,22 +59,22 @@ and `PaperLib` carriers.
 
 Anchored to `main__1_.tex` (lines 163–169 and 622–740):
 
-- `\label{rmk:recognisable}`: `Group.Generators.recognisable_iff_leftCosets`,
-  `Group.Generators.recognisable_iff_normal`,
-  `Group.Generators.recognisable_independent_of_generators`.
-- `\label{thm:finiteab}`: `abelianConstraintFamily`, `isRecognisable_abelianConstraintFamily`,
+- Remark 4.1: `Papers.arxiv_2204_13946.FiniteAbelianization.recognisable_iff_leftCosets`,
+  `Papers.arxiv_2204_13946.FiniteAbelianization.recognisable_iff_normal`,
+  `Papers.arxiv_2204_13946.FiniteAbelianization.recognisable_independent_of_generators`.
+- Proposition 4.2: `abelianConstraintFamily`, `isRecognisable_abelianConstraintFamily`,
   `clauseToAbelianConstraint`, `primrec_clauseToAbelianConstraint`,
   `isSatisfiable_ab_iff_eqConstraint`, `finiteAb_isDecidableDPAb_of_computablePred_eqConstraint`.
-- `\label{def:rat_con}`: `Group.Generators.IsQIEmbedded`,
+- Definition 4.4: `Group.Generators.IsQIEmbedded`,
   `Group.Generators.IsQIEmbeddableRational`,
-  `Group.Generators.recognisable_isQIEmbeddableRational_of_isWordHyperbolicGroup`.
-- `\label{thm:hyp_finiteab}`: `hyperbolic_finiteAb_isDecidableDPAb`,
+  `recognisable_isQIEmbeddableRational_of_isWordHyperbolicGroup`.
+- Theorem 4.3: `hyperbolic_finiteAb_isDecidableDPAb`,
   `cycleGraph5_racg_isDecidableDPAb`.
-- `\label{ex:graph_product}`: `exGraphProduct`, `exGraphProductGen`,
+- Example 4.5: `exGraphProduct`, `exGraphProductGen`,
   `exGraphProductGen_orderOf`, `exGraphProduct_commute_adj`,
   `exGraphProductAbelianizationEquiv`, `exGraphProduct_isDecidableDPAb`.
-- `\label{thm:graph_prod}`: `graphProduct_finite_isDecidableDPAb`.
-- `\label{thm:RACG}`: `racg_isDecidableDPAb`.
+- Theorem 4.6: `graphProduct_finite_isDecidableDPAb`.
+- Corollary 4.7: `racg_isDecidableDPAb`.
 - Theorem C (lines 163–169): `thmC_finiteAb_reducible`, `thmC_hyperbolic_finiteAb`,
   `thmC_graphProduct_finite`, `thmC_racg`.
 
@@ -82,12 +82,12 @@ Anchored to `main__1_.tex` (lines 163–169 and 622–740):
 
 - Minor omission in Theorem C (lines 163–169): the first sentence states "Let $G$ be a group where
   the $\mathcal{DP}$ with recognisable constraints is decidable. Then $\mathcal{DP}(G, \mathrm{ab})$
-  is decidable", omitting the finite-abelianisation hypothesis explicitly stated in Proposition
-  `\label{thm:finiteab}` and in the surrounding prose (line 161). Here `thmC_finiteAb_reducible`
+  is decidable", omitting the finite-abelianisation hypothesis explicitly stated in
+  Proposition 4.2 and in the surrounding prose (line 161). Here `thmC_finiteAb_reducible`
   records the faithful finite-abelianisation statement `[Finite (Abelianization G)]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946.FiniteAbelianization
 
@@ -127,6 +127,7 @@ section FiniteAbelianizationReduction
 
 /-- Two-element constraint family `(Abelianization.of ⁻¹' {1}, ∅)` used to encode abelianisation
 predicates `ab(u) = ab(v)` and invalid relation atoms as unary recognisable constraints. -/
+@[expose]
 def abelianConstraintFamily (G : Type*) [Group G] : Fin 2 → Set G
   | 0 => Group.Abelianization.of ⁻¹' ({1} : Set (Group.Abelianization G))
   | 1 => ∅
@@ -151,6 +152,7 @@ theorem isRecognisable_abelianConstraintFamily {G ι : Type*} [Group G]
   · exact P.isRecognisable_empty
 
 /-- Extracts `(u, v)` from a two-element argument list `[u, v]`, returning `none` otherwise. -/
+@[expose]
 def atomArgsPair? {ι : Type*} (args : List (GroupEqWord ι)) :
     Option (GroupEqWord ι × GroupEqWord ι) :=
   List.casesOn args none fun u t1 ↦
@@ -199,6 +201,7 @@ private lemma primrec_atomArgsPair {ι : Type*} [Primcodable ι] :
 
 /-- Single fold step translating a relational atom into an auxiliary equation and a unary
 constraint. -/
+@[expose]
 def atomFoldStep {ι : Type*}
     (acc : (List (FreeGroup (ι ⊕ ℕ)) × List (ℕ × Fin 2)) × ℕ) (a : GroupRelAtom ι) :
     (List (FreeGroup (ι ⊕ ℕ)) × List (ℕ × Fin 2)) × ℕ :=
@@ -290,8 +293,9 @@ private lemma primrec_atomFoldStep {ι : Type*} [Primcodable ι] :
   exact (Primrec.ite hrel0 hbranch hfail).of_eq fun _ ↦ rfl
 
 /-- Explicit reduction from a `GroupEqClause ι` with abelianisation predicates to a finite system
-of group equations with unary constraints (`abelianConstraintFamily G`, `\label{thm:finiteab}`).
+of group equations with unary constraints (`abelianConstraintFamily G`, Proposition 4.2).
 -/
+@[expose]
 def clauseToAbelianConstraint {ι : Type*} [Primcodable ι] (c : GroupEqClause ι) :
     List (FreeGroup (ι ⊕ ℕ)) × List (ℕ × Fin 2) :=
   (c.atoms.foldl atomFoldStep ((c.eqs, []), c.varBound)).1
@@ -462,7 +466,7 @@ private lemma atomFoldl_of_idx {ι : Type*} (l : List (GroupRelAtom ι))
         | some q => exact hrec _ _
       · exact hrec _ _
 
-/-- Soundness and completeness of `clauseToAbelianConstraint` (`\label{thm:finiteab}`):
+/-- Soundness and completeness of `clauseToAbelianConstraint` (Proposition 4.2):
 a clause is satisfiable in `(G, abelianPredSpec G)` if and only if its compiled system is
 satisfiable with `abelianConstraintFamily G` constraints. -/
 theorem isSatisfiable_ab_iff_eqConstraint {G ι : Type*} [Group G] [Primcodable ι]
@@ -572,7 +576,7 @@ theorem isSatisfiable_ab_iff_eqConstraint {G ι : Type*} [Group G] [Primcodable 
       · have hbad := hcons _ (hidx_res.2 hgood)
         simp only [abelianConstraintFamily_one, Set.mem_empty_iff_false] at hbad
 
-/-- **Proposition `\label{thm:finiteab}`**: if `G` has finite abelianisation and the Diophantine
+/-- **Proposition 4.2**: if `G` has finite abelianisation and the Diophantine
 problem with recognisable constraints over `(G, P)` is decidable (specifically for
 `abelianConstraintFamily G`), then `DP(G, ab)` is decidable (`IsDecidableDPAb P`). -/
 theorem finiteAb_isDecidableDPAb_of_computablePred_eqConstraint {G ι : Type*} [Group G]
@@ -584,7 +588,7 @@ theorem finiteAb_isDecidableDPAb_of_computablePred_eqConstraint {G ι : Type*} [
       fun c ↦ isSatisfiable_ab_iff_eqConstraint P c⟩
     hdec
 
-/-- Corollary of Proposition `\label{thm:finiteab}`: if `G` has finite abelianisation and
+/-- Corollary of Proposition 4.2: if `G` has finite abelianisation and
 satisfiability of finite systems of equations with arbitrary recognisable constraints over `(G, P)`
 is decidable, then `DP(G, ab)` is decidable. -/
 theorem finiteAb_isDecidableDPAb_of_forall_recognisable {G ι : Type*} [Group G]
@@ -645,12 +649,14 @@ abbrev exVertexGroup (i : Fin 4) : Type := Multiplicative (ZMod (2 * (i.1 + 1)))
 abbrev exGraphProduct : Type := (SimpleGraph.pathGraph 4).GraphProduct exVertexGroup
 
 /-- Canonical vertex generator `x_i` (`i : Fin 4`) of `exGraphProduct`. -/
+@[expose]
 def exGraphProductGen (i : Fin 4) : exGraphProduct :=
   SimpleGraph.GraphProduct.of (SimpleGraph.pathGraph 4) exVertexGroup i
     (Multiplicative.ofAdd (1 : ZMod (2 * (i.1 + 1))))
 
 /-- Abelianisation of each cyclic vertex group `exVertexGroup i` is canonically isomorphic to
 itself. -/
+@[expose]
 noncomputable def exVertexGroupAbelianizationEquiv (i : Fin 4) :
     Group.Abelianization (exVertexGroup i) ≃* exVertexGroup i :=
   MonoidHom.toMulEquiv (Group.Abelianization.lift (MonoidHom.id _)) Group.Abelianization.of
@@ -701,6 +707,7 @@ theorem exGraphProduct_commute_adj :
 
 /-- Abelianisation of `exGraphProduct` (Example 4.5):
 `Abelianization exGraphProduct ≃* C₂ × C₄ × C₆ × C₈`. -/
+@[expose]
 noncomputable def exGraphProductAbelianizationEquiv :
     Group.Abelianization exGraphProduct ≃*
       Multiplicative (ZMod 2) × Multiplicative (ZMod 4) ×

@@ -16,7 +16,7 @@ public import Papers.arxiv_2208_06254.IteratedUninorms
 
 Formalization of Corollary `co3.01(i)–(ii)` and the unlabelled $i = 2$ specialization corollary
 (`main.tex:2109-2113`) of Zhen-Yu Xiu and Yu-Xiu Jiang, *New structures for uninorms on bounded
-lattices* (`arXiv:2208.06254v1`, `main.tex`), together with an
+lattices* (`arXiv:2208.06254v2`, `main.tex`), together with an
 8-element bounded lattice `LIter` witnessing simultaneous nonemptiness of all six partition
 regions for $n = 3$.
 

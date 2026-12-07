@@ -1,15 +1,17 @@
 # Guiding Continuous Operator Learning Through Physics-Based Boundary Constraints
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical theory, algorithms, complexity and error bounds, and
 analytical PDE benchmarks from Nadim Saad, Gaurav Gupta, Shima Alizadeh, and Danielle C. Maddix,
 *Guiding continuous operator learning through Physics-based boundary constraints*
-(`arXiv:2212.07477v1`, ICLR 2023).
+(`arXiv:2212.07477v2`, ICLR 2023).
 
 ## Formalization Notes
 
 All notes below concern compiled text in Nadim Saad, Gaurav Gupta, Shima Alizadeh, and Danielle C.
 Maddix, *Guiding continuous operator learning through Physics-based boundary constraints*
-(`arXiv:2212.07477v1`). Each item includes a verified counterexample and adjusted formulation proved under
+(`arXiv:2212.07477v2`). Each item includes a verified counterexample and adjusted formulation proved under
 standard Lean axioms inside `namespace Papers.arxiv_2212_07477`.
 
 ### 1. Periodic $L^2$ and Discrete $\ell^2$ Error Factors (`src/appendix.tex:470`, `508`)
@@ -104,7 +106,7 @@ standard Lean axioms inside `namespace Papers.arxiv_2212_07477`.
 - **Title**: *Guiding continuous operator learning through Physics-based boundary constraints*
 - **Author(s)**: Nadim Saad, Gaurav Gupta, Shima Alizadeh, Danielle C. Maddix
 - **Copyright**: Copyright © 2022 Nadim Saad, Gaurav Gupta, Shima Alizadeh, Danielle C. Maddix (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.07477 (`arXiv:2212.07477v1`); ICLR 2023
+- **Source**: https://arxiv.org/abs/2212.07477 (`arXiv:2212.07477v2`); ICLR 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -149,7 +151,7 @@ Out of mathematical scope: empirical neural-network training schedules, hyperpar
 tables, and numerical test-error plots in Section 4 and Appendix E (Tables 2–16, Figures 1, 3,
 and 4) are experimental benchmarks rather than mathematical theorems.
 
-See `## Formalization Notes` for four verified discrepancies in `arXiv:2212.07477v1` together with
+See `## Formalization Notes` for four verified discrepancies in `arXiv:2212.07477v2` together with
 compiling counterexamples and adjusted formulations.
 
 ## Module Map

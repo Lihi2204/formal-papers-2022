@@ -28,10 +28,10 @@ import Mathlib.Tactic.Ring
 import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
-# Equality Characterization of $\beta(k) = 1/k^k$ (Theorem 2 of `arXiv:2205.15810v1`)
+# Equality Characterization of $\beta(k) = 1/k^k$ (Theorem 2 of `arXiv:2205.15810v2`)
 
 Formalizes the equality case of Theorem 2 (`\ref{thm1}`) of Zequn Lv, Ervin Győri, Zhen He,
-Nika Salia, Casey Tompkins, and Xiutao Zhu (`arXiv:2205.15810v1`, Sections 2–3):
+Nika Salia, Casey Tompkins, and Xiutao Zhu (`arXiv:2205.15810v2`, Sections 2–3):
 for every $k \ge 3$ and every probability edge weighting $w$ on $K_V$,
 $\sum_{C_k \subseteq K_V} p_w(C_k) = 1/k^k$ holds if and only if there exists a fixed $k$-cycle
 $C \subseteq K_V$ with $w(e) = 1/k$ for $e \in E(C)$ and $w(e) = 0$ otherwise.
@@ -451,7 +451,7 @@ private lemma downward_cycle_weight_induction {n k : ℕ} [NeZero k] (hk : 3 ≤
         rw [mem_edgeSet]
         exact hadj_Gj1
 
-/-- **Theorem 2 (`\ref{thm1}` in `arXiv:2205.15810v1`) — equality characterization**:
+/-- **Theorem 2 (`\ref{thm1}` in `arXiv:2205.15810v2`) — equality characterization**:
 for every `k ≥ 3`, every finite vertex type `V`, and every probability edge weighting `w` on `K_V`,
 equality $\sum_{C_k \subseteq K_V} p_w(C_k) = 1/k^k$ holds if and only if there exists a fixed
 $k$-cycle $C \subseteq K_V$ such that $w(e) = 1/k$ for all $e \in E(C)$ and $w(e) = 0$ for all

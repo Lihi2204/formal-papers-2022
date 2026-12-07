@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ Formalizes the potential and kinetic-energy bounds, spatial infinity decay, hori
 symmetrization properties, and Burton-type horizontal potential decay of Section 3 (`\label{sect2}`)
 of Shanfa Lai, Guolin Qin, and Weicheng Zhan, *Existence and Stability of the Lamb Dipoles for the
 Quasi-Geostrophic Shallow-Water Equations* (`main.tex`,
-`arXiv:2206.02174v1`), proved under standard Lean axioms.
+`arXiv:2206.02174v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Quasi-Geostrophic Shallow-Water Equations* (`main.tex`,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 3 / `\label{sect2}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 3 / `\label{sect2}`):
   - Lemma `3.1` (`\label{lm2.1}`, equations `(3.2)`–`(3.3)` / `\label{2.1}`, `\label{2.3}`):
     `lemma_3_1_potential_and_energy_le`.
   - Lemma `3.2` (`\label{lm2.22}`, equation `(3.4)` / `\label{2.2}`):

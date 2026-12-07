@@ -17,8 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Section 6 (Part II): Limiting System, Theorem 6.2, Sharp Repair, and Counterexample
 
-This module formalizes the limiting integral system `\eqref{limsys}`, the linearized exterior
-transmission problem `\eqref{LP}`, and Theorem 6.2 (`\label{limsysthm}`) of Riccardo Molinarolo,
+This module formalizes the limiting integral system (24), the linearized exterior
+transmission problem (27), and Theorem 6.2 of Riccardo Molinarolo,
 *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
 (`arXiv:2211.12533v1`), including a sharp spatial-regularity repair and a standard-Lean-axioms
 counterexample for the unamended existence assertion.
@@ -61,7 +61,7 @@ open scoped ENNReal NNReal Pointwise RealInnerProductSpace
 
 section Theorem6_2
 
-/-- Limiting integral system `\eqref{limsys}` (`main.tex:558–566`) obtained at `ε = 0`. -/
+/-- Limiting integral system (24) (`main.tex:558–566`) obtained at `ε = 0`. -/
 def IsLimitingSystemSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     (F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (fo : BoundaryC1Holder α Ωo) (ζi : ℝ)
@@ -162,9 +162,9 @@ theorem isLimitingTransmissionSol_iff {n : ℕ} {α : ℝ≥0}
       Tendsto vMinus (cocompact (EuclideanSpace ℝ (Fin n))) (𝓝 0) := by
   rw [IsLimitingTransmissionSol]
 
-/-- **Theorem 6.2 (Equivalence)** (`\label{limsysthm}`, `main.tex:619–641`):
-Under `\eqref{zetaicond}` and `\eqref{F1}`, `(φ^o_0, φ^i_0, ζ_0, ψ^i_0)` solves `\eqref{limsys}`
-if and only if `φ^o_0 = 0` and `(w^-_{Ωi}[φ^i_0] + ζ_0 S_n, w^+_{Ωi}[ψ^i_0])` solves `\eqref{LP}`.
+/-- **Theorem 6.2 (Equivalence)** (`main.tex:619–641`):
+Under (11) and (16), `(φ^o_0, φ^i_0, ζ_0, ψ^i_0)` solves (24)
+if and only if `φ^o_0 = 0` and `(w^-_{Ωi}[φ^i_0] + ζ_0 S_n, w^+_{Ωi}[ψ^i_0])` solves (27).
 -/
 theorem isLimitingSystemSol_iff {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -279,7 +279,7 @@ theorem isLimitingSystemSol_iff {n : ℕ} {α : ℝ≥0}
         at hnt
       linarith
 
-/-- **Theorem 6.2 (Uniqueness for `\eqref{LP}`)** under `\eqref{zetaicond}` and `\eqref{F1}` alone.
+/-- **Theorem 6.2 (Uniqueness for (27))** under (11) and (16) alone.
 -/
 theorem limitingTransmissionSol_unique {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -315,7 +315,7 @@ theorem limitingTransmissionSol_unique {n : ℕ} {α : ℝ≥0}
     (zeroOrderMatchConst_pos hζ) hdiff
   exact ⟨sub_eq_zero.mp hm0, sub_eq_zero.mp hp0⟩
 
-/-- **Theorem 6.2 (Uniqueness for `\eqref{limsys}`)** under `\eqref{zetaicond}` and `\eqref{F1}`
+/-- **Theorem 6.2 (Uniqueness for (24))** under (11) and (16)
 alone. -/
 theorem limitingSystemSol_unique {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -356,10 +356,10 @@ theorem limitingSystemSol_unique {n : ℕ} {α : ℝ≥0}
   subst hq1_o hq2_o hψ_eq
   rfl
 
-/-- **Theorem 6.2 (Repaired Existence and Uniqueness for `\eqref{LP}`)** (`\label{limsysthm}`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and spatial regularity
+/-- **Theorem 6.2 (Repaired Existence and Uniqueness for (27))**:
+Under (11), (16), and spatial regularity
 `∂_ε F(0, ·, ζ^i) ∈ C^{1,α}(∂Ω^i)` and `G(0, ·, ζ^i) ∈ C^{0,α}(∂Ω^i)`, there exists a unique
-solution `(v^-, v^+)` of `\eqref{LP}`. -/
+solution `(v^-, v^+)` of (27). -/
 theorem existsUnique_limitingTransmissionSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
@@ -403,10 +403,10 @@ theorem existsUnique_limitingTransmissionSol {n : ℕ} {α : ℝ≥0}
   obtain ⟨p, hp, huniq⟩ := hex
   exact ⟨p, (hequiv p).mp hp, fun q hq ↦ huniq q ((hequiv q).mpr hq)⟩
 
-/-- **Theorem 6.2 (Repaired Existence and Uniqueness for `\eqref{limsys}`)** (`\label{limsysthm}`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and spatial regularity
+/-- **Theorem 6.2 (Repaired Existence and Uniqueness for (24))**:
+Under (11), (16), and spatial regularity
 `∂_ε F(0, ·, ζ^i) ∈ C^{1,α}(∂Ω^i)` and `G(0, ·, ζ^i) ∈ C^{0,α}(∂Ω^i)`, there exists a unique
-quadruple `(φ^o_0, φ^i_0, ζ_0, ψ^i_0)` solving `\eqref{limsys}`. -/
+quadruple `(φ^o_0, φ^i_0, ζ_0, ψ^i_0)` solving (24). -/
 theorem existsUnique_limitingSystemSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
@@ -574,8 +574,8 @@ theorem isTransmissionDomainPair_concentricBalls_fin3 :
 /-- **Counterexample to unamended Theorem 6.2 (`LP`)** under standard Lean axioms alone:
 on `Ωo = B(0, 2), Ωi = B(0, 1) ⊆ ℝ³`, `α = 1/2`, `f^o = 0`, `ζ^i = 0`,
 `F(ε, t, ζ) = ζ`, and `G(ε, t, ζ) = 1_{t = e_0}`, all standing domain assumptions together with
-`\eqref{zetaicond}` (`HasZeroOrderMatch`) and `\eqref{F1}` (`HasC2BoundaryData`) hold, yet
-`\eqref{LP}` (`IsLimitingTransmissionSol`) admits no solution. -/
+(11) (`HasZeroOrderMatch`) and (16) (`HasC2BoundaryData`) hold, yet
+(27) (`IsLimitingTransmissionSol`) admits no solution. -/
 theorem exists_limitingTransmission_unsolvable_without_spatial_regularity :
     let Ωo := Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 2
     let Ωi := Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1
@@ -673,8 +673,8 @@ theorem exists_limitingTransmission_unsolvable_without_spatial_regularity :
   rw [hseq_zero, hh_γ0] at hlim_val
   exact zero_ne_one (tendsto_nhds_unique tendsto_const_nhds hlim_val)
 
-/-- Corollary for `\eqref{limsys}` (`IsLimitingSystemSol`): for the same concentric-ball data,
-`\eqref{limsys}` admits no solution under `\eqref{zetaicond}` and `\eqref{F1}` alone. -/
+/-- Corollary for (24) (`IsLimitingSystemSol`): for the same concentric-ball data,
+(24) admits no solution under (11) and (16) alone. -/
 theorem exists_limitingSystem_unsolvable_without_spatial_regularity :
     let Ωo := Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 2
     let Ωi := Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1

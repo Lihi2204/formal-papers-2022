@@ -65,8 +65,8 @@ process"* (`arXiv:2202.11223v1`), proved in Lean with standard axioms.
 
 ## Source correspondence
 
-- Section 6.1 (`MomentClosure.tex` lines 471–489, Equations (32)–(34),
-  ): `IsSpatiallyPeriodic`, `IsTemporallyPeriodic`,
+- Section 6.1 (`MomentClosure.tex` lines 471–489, Equations (32)–(34)):
+  `IsSpatiallyPeriodic`, `IsTemporallyPeriodic`,
   `fastScaleVelocity`, `homogRescaledMomentOp`, `homogRescaledMomentOp_eq_whiteNoiseMomentOp`,
   `solvesSpatialEvolution_nondimensionalize`, `isSpatiallyPeriodic_nondimensionalize_iff`,
   `isTemporallyPeriodic_nondimensionalize_iff`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyu Jiang, Jason Xu, "The Stochastic
-   Proximal Distance Algorithm", arXiv:2210.12277 (v1), https://arxiv.org/abs/2210.12277.
+   Proximal Distance Algorithm", arXiv:2210.12277 (v4), https://arxiv.org/abs/2210.12277.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ public import Papers.arxiv_2210_12277.Recurrence
 import PaperLib.Probability.StochasticApproximation.RobbinsSiegmund
 
 /-!
-# L² Stability Bounds and Almost Sure Convergence (`arXiv:2210.12277v1`)
+# L² Stability Bounds and Almost Sure Convergence (`arXiv:2210.12277v4`)
 
 Uniform `L²` iterate and gradient stability bounds (Proposition `\ref{prop_bound}`) and almost
 sure convergence of the projected stochastic proximal distance iterates to the unique constrained
 minimizer (Theorem `\ref{prop_conv}`) for *The Stochastic Proximal Distance Algorithm*
-(`arXiv:2210.12277v1`).
+(`arXiv:2210.12277v4`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ minimizer (Theorem `\ref{prop_conv}`) for *The Stochastic Proximal Distance Algo
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.12277v1`):
+Read against `main.tex` (`arXiv:2210.12277v4`):
 
 * Proposition `\ref{prop_bound}` (lines 252–258, proof lines 628–671): `sqGradAtMinAvg`,
   `iterSqBoundConst`, `gradSqBoundConst`, `expected_proj_dist_sq_le`, `expected_grad_proj_sq_le`.

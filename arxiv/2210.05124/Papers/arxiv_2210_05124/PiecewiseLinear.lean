@@ -54,18 +54,18 @@ standard Lean axioms.
 
 ## Source correspondence
 - Source file: `theory.tex` (`arXiv:2210.05124v2`)
-- `\label{ex:image}`: `incidentTriangles`, `rgbImageFiltration`, `rgbImageFiberedFiltration`,
+- Example 3.6: `incidentTriangles`, `rgbImageFiltration`, `rgbImageFiberedFiltration`,
   `rgbImageFiltration_red`, `rgbImageFiltration_green`, `rgbImageFiltration_blue`,
   `isPiecewiseLinearFiltration_rgbImage_of_const`,
   `isPiecewiseLinearFiltration_rgbImage_of_subdivision`. Note: `theory.tex:304` prints `(1, 1)`
   for the blue vertex, whereas `(0, 0) ∈ rgbWeightComplex.space` yields the blue channel and
   `(1, 1) ∉ rgbWeightComplex.space`. Moreover, when distinct pixels have crossing RGB affine
   maps, piecewise linearity holds on a subdivision of `rgbWeightComplex`.
-- `\label{ex:orbits}`: `orbitIterate`, `orbitPointCloud`, `orbitVietorisRipsFiltration`,
+- Example 3.7: `orbitIterate`, `orbitPointCloud`, `orbitVietorisRipsFiltration`,
   `isContinuous_orbitVietorisRipsFiltration`.
-- `\label{ex:sublevel}`: `kdeWeight`, `kdeLowerStarFiltration`, `continuous_kdeWeight`,
+- Example 3.8: `kdeWeight`, `kdeLowerStarFiltration`, `continuous_kdeWeight`,
   `isContinuous_kdeLowerStarFiltration`, `weightSublevel_kdeLowerStarFiltration_iff`.
-- `\label{sec:partition}` (Section 4.1):
+- Section 4, Section 4.1:
   `IsOpenAffineHalfSpace`, `isOpenAffineHalfSpace_iff`, `IsOpenPolyhedron`, `openFace`,
   `disjoint_openFace`, `existsUnique_face_mem_openFace`, `isOpenPolyhedron_openFace`,
   `polyhedralStrata`, `prop_polyhedrons_constant`.
@@ -916,17 +916,20 @@ theorem simplexOrder_eq_on_of_mem_polyhedralStrata
   exact ⟨simplexOrder K (fun σ ↦ f σ p₀), fun _ hp ↦ hp.2⟩
 
 /-- On every stratum `P ∈ polyhedralStrata B K f`, the induced simplex indexing, birth/death
-template, and persistence diagram evaluation are constant. -/
+template, off-diagonal multiset, and persistence diagram set are constant. -/
 theorem birthDeathTemplate_eq_on_of_mem_polyhedralStrata
     {B : Geometry.SimplicialComplex ℝ E} {K : PreAbstractSimplicialComplex V}
     (hK : K.faces.Finite) {N : ℕ} {idx₀ : TauCeti.SetLike.Face K ≃ Fin N}
     (hidx₀ : IsFaceCompatibleOrder K idx₀) {f : Finset V → B.space → ℝ}
     (hf : ∀ p : B.space, K.IsFaceMonotone (fun σ ↦ f σ p))
-    {P : Set B.space} (hP : P ∈ polyhedralStrata B K f) (q : ℕ) :
+    {P : Set B.space} (hP : P ∈ polyhedralStrata B K f) (q : ℕ)
+    [DecidablePred (· ∉ diagramDiagonal)] :
     ∃ (idx_P : TauCeti.SetLike.Face K ≃ Fin N) (T_P : Finset (BirthDeathEntry K)),
       IsFaceCompatibleOrder K idx_P ∧
       ∀ p ∈ P, inducedSimplexIndexing idx₀ (fun σ ↦ f σ p) = idx_P ∧
         birthDeathTemplate (isFaceCompatibleOrder_induced hidx₀ (hf p)) q = T_P ∧
+        (((T_P.val.map (evalBirthDeathEntry (fun σ ↦ f σ p))).filter (· ∉ diagramDiagonal)) =
+          offDiagPersistenceMultiset hK (hf p) q) ∧
         persistenceDiagramSet hK (hf p) q =
           diagramDiagonal ∪
             evalBirthDeathEntry (fun σ ↦ f σ p) '' (T_P : Set (BirthDeathEntry K)) := by
@@ -940,23 +943,27 @@ theorem birthDeathTemplate_eq_on_of_mem_polyhedralStrata
     (hprec p hp).trans (hprec p₀ hp₀).symm
   obtain ⟨hidx_eq, hT_eq⟩ :=
     birthDeathTemplate_induced_eq_of_simplexOrder_eq hidx₀ (hf p) (hf p₀) hord q
+  have hmult := filter_map_evalBirthDeathEntry_eq_offDiagPersistenceMultiset hK (hf p)
+    (isCompatibleSimplexIndexing_induced hidx₀ (hf p)) q
+  rw [hT_eq] at hmult
   have hpd := persistenceDiagramSet_eq_union_image_birthDeathTemplate hK (hf p)
     (isCompatibleSimplexIndexing_induced hidx₀ (hf p)) q
   rw [hT_eq] at hpd
-  exact ⟨hidx_eq, hT_eq, hpd⟩
+  exact ⟨hidx_eq, hT_eq, hmult, hpd⟩
 
 /-- Proposition 4.5: every piecewise-linear fibered
 filtration on a finite complex `K` over `B : Geometry.SimplicialComplex ℝ E` partitions `B.space`
 into pairwise disjoint nonempty strata `polyhedralStrata B K f` whose ambient images are open
 polyhedra (hence convex and path-connected), on each of which `simplexOrder`,
-`inducedSimplexIndexing`, and `birthDeathTemplate` are constant and recover
-`persistenceDiagramSet`. -/
+`inducedSimplexIndexing`, and `birthDeathTemplate` are constant and recover both
+`offDiagPersistenceMultiset` and `persistenceDiagramSet`. -/
 theorem prop_polyhedrons_constant
     {B : Geometry.SimplicialComplex ℝ E} {K : PreAbstractSimplicialComplex V}
     (hK : K.faces.Finite) {N : ℕ} {idx₀ : TauCeti.SetLike.Face K ≃ Fin N}
     (hidx₀ : IsFaceCompatibleOrder K idx₀) {f : Finset V → B.space → ℝ}
     (hf_pl : IsPiecewiseLinearFiltration K B f)
-    (hf : ∀ p : B.space, K.IsFaceMonotone (fun σ ↦ f σ p)) (q : ℕ) :
+    (hf : ∀ p : B.space, K.IsFaceMonotone (fun σ ↦ f σ p)) (q : ℕ)
+    [DecidablePred (· ∉ diagramDiagonal)] :
     (polyhedralStrata B K f).PairwiseDisjoint id ∧
       (⋃ P ∈ polyhedralStrata B K f, P) = Set.univ ∧
       ∀ P ∈ polyhedralStrata B K f,
@@ -968,6 +975,8 @@ theorem prop_polyhedrons_constant
         (∃ (idx_P : TauCeti.SetLike.Face K ≃ Fin N) (T_P : Finset (BirthDeathEntry K)),
           ∀ p ∈ P, inducedSimplexIndexing idx₀ (fun σ ↦ f σ p) = idx_P ∧
             birthDeathTemplate (isFaceCompatibleOrder_induced hidx₀ (hf p)) q = T_P ∧
+            (((T_P.val.map (evalBirthDeathEntry (fun σ ↦ f σ p))).filter (· ∉ diagramDiagonal)) =
+              offDiagPersistenceMultiset hK (hf p) q) ∧
             persistenceDiagramSet hK (hf p) q =
               diagramDiagonal ∪
                 evalBirthDeathEntry (fun σ ↦ f σ p) '' (T_P : Set (BirthDeathEntry K))) := by
@@ -1102,72 +1111,6 @@ noncomputable def rgbImageFiberedFiltration (K : PreAbstractSimplicialComplex V)
     FiberedFiltration rgbWeightComplex.space V :=
   FiberedFiltration.ofConst K hK (rgbImageFiltration K hK pixelOf r g b)
     (isFaceMonotone_rgbImageFiltration K hK hpure pixelOf r g b)
-
-private lemma mem_rgbWeightComplex_space_iff (w : Fin 2 → ℝ) :
-    w ∈ rgbWeightComplex.space ↔ 0 ≤ w 0 ∧ 0 ≤ w 1 ∧ w 0 + w 1 ≤ 1 := by
-  let p : Fin 3 → Fin 2 → ℝ := ![0, Pi.single 0 1, Pi.single 1 1]
-  let V₀ : Finset (Fin 2 → ℝ) := Finset.univ.image p
-  have hfaces : rgbWeightComplex.faces = (PreAbstractSimplicialComplex.simplex V₀).faces := rfl
-  have hsp : rgbWeightComplex.space = convexHull ℝ (V₀ : Set (Fin 2 → ℝ)) := by
-    rw [Geometry.SimplicialComplex.space, hfaces]
-    refine Subset.antisymm (Set.iUnion₂_subset fun s hs ↦ ?_) (Set.subset_iUnion₂_of_subset
-      V₀ (PreAbstractSimplicialComplex.mem_simplex.mpr ⟨Finset.univ_nonempty.image _,
-        Subset.rfl⟩) Subset.rfl)
-    exact convexHull_mono
-      (Finset.coe_subset.mpr (PreAbstractSimplicialComplex.mem_simplex.mp hs).2)
-  have h01 : (0 : Fin 2 → ℝ) ≠ Pi.single 0 1 := fun h ↦ by simpa using congrFun h 0
-  have h02 : (0 : Fin 2 → ℝ) ≠ Pi.single 1 1 := fun h ↦ by simpa using congrFun h 1
-  have h12 : (Pi.single 0 (1 : ℝ) : Fin 2 → ℝ) ≠ Pi.single 1 1 := fun h ↦ by
-    simpa using congrFun h 0
-  have hV₀_list : V₀ = {0, Pi.single 0 1, Pi.single 1 1} := by
-    ext y
-    simp only [V₀, Finset.mem_image, Finset.mem_univ, true_and, Fin.exists_fin_succ,
-      Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_succ, IsEmpty.exists_iff, or_false,
-      Finset.mem_insert, Finset.mem_singleton, p]
-    tauto
-  have hsum_V₀_r : ∀ (g : (Fin 2 → ℝ) → ℝ),
-      ∑ y ∈ V₀, g y = g 0 + (g (Pi.single 0 1) + g (Pi.single 1 1)) := fun g ↦ by
-    rw [hV₀_list, Finset.sum_insert (by simp [h01, h02]), Finset.sum_insert (by simp [h12]),
-      Finset.sum_singleton]
-  have hsum_V₀_v : ∀ (g : (Fin 2 → ℝ) → Fin 2 → ℝ),
-      ∑ y ∈ V₀, g y = g 0 + (g (Pi.single 0 1) + g (Pi.single 1 1)) := fun g ↦ by
-    rw [hV₀_list, Finset.sum_insert (by simp [h01, h02]), Finset.sum_insert (by simp [h12]),
-      Finset.sum_singleton]
-  rw [hsp, Finset.mem_convexHull']
-  constructor
-  · rintro ⟨c, hc0, hc1, hcw⟩
-    rw [hV₀_list] at hc0
-    rw [hsum_V₀_r c] at hc1
-    rw [hsum_V₀_v (fun y ↦ c y • y)] at hcw
-    have h01' : (Pi.single 0 (1 : ℝ) : Fin 2 → ℝ) 1 = 0 := by simp
-    have h10' : (Pi.single 1 (1 : ℝ) : Fin 2 → ℝ) 0 = 0 := by simp
-    have hw0 : w 0 = c (Pi.single 0 1) := by
-      have h := congrFun hcw 0
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_zero, zero_add,
-        Pi.single_eq_same, mul_one, h10', add_zero] at h
-      exact h.symm
-    have hw1 : w 1 = c (Pi.single 1 1) := by
-      have h := congrFun hcw 1
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_zero, zero_add,
-        h01', Pi.single_eq_same, mul_one] at h
-      exact h.symm
-    refine ⟨hw0 ▸ hc0 (Pi.single 0 1) (by simp), hw1 ▸ hc0 (Pi.single 1 1) (by simp), ?_⟩
-    linarith [hc0 0 (by simp)]
-  · rintro ⟨hw0, hw1, hw01⟩
-    let c : (Fin 2 → ℝ) → ℝ := fun y ↦
-      if y = 0 then 1 - w 0 - w 1 else if y = Pi.single 0 1 then w 0
-      else if y = Pi.single 1 1 then w 1 else 0
-    refine ⟨c, fun y hy ↦ ?_, ?_, ?_⟩
-    · rw [hV₀_list] at hy
-      rcases Finset.mem_insert.mp hy with rfl | hy
-      · simp [c]; linarith
-      · rcases Finset.mem_insert.mp hy with rfl | hy
-        · simp [c, h01.symm, hw0]
-        · rw [Finset.mem_singleton.mp hy]; simp [c, h02.symm, h12.symm, hw1]
-    · rw [hsum_V₀_r c]; simp [c, h01.symm, h02.symm, h12.symm]
-    · rw [hsum_V₀_v (fun y ↦ c y • y)]
-      simp only [c, ↓reduceIte, smul_zero, zero_add, h01.symm, h02.symm, h12.symm]
-      ext j; fin_cases j <;> simp
 
 /-- Red channel corner `(1, 0) ∈ rgbWeightComplex.space`. -/
 noncomputable def rgbWeightRed : rgbWeightComplex.space :=
@@ -1427,17 +1370,8 @@ private lemma continuous_finset_sup'_real {B α : Type*} [TopologicalSpace B] (s
       (ih fun x hx ↦ hg x (Finset.mem_cons_of_mem hx))
 
 private lemma lowerStarWeight_of_nonempty {V : Type*} (ρ : V → ℝ) {σ : Finset V}
-    (hσ : σ.Nonempty) : lowerStarWeight ρ σ = σ.sup' hσ ρ := by
-  classical
-  have h1 : lowerStarWeight ρ σ = (σ.image ρ).max' (hσ.image ρ) := by
-    change (if h : σ.Nonempty then (σ.image ρ).max' (h.image ρ) else 0) = _
-    rw [dite_eq_left hσ]
-  rw [h1]
-  refine le_antisymm (Finset.max'_le _ _ _ fun y hy ↦ ?_) (Finset.sup'_le hσ _ fun v hv ↦ ?_)
-  · rcases Finset.mem_image.mp hy with ⟨v, hv, rfl⟩
-    exact Finset.le_sup' ρ hv
-  · refine Finset.le_max' _ _ ?_
-    exact Finset.mem_image.mpr ⟨v, hv, rfl⟩
+    (hσ : σ.Nonempty) : lowerStarWeight ρ σ = σ.sup' hσ ρ :=
+  PreAbstractSimplicialComplex.vertexMaxWeight_of_nonempty ρ hσ
 
 /-- Continuity of `kdeLowerStarFiltration` in `(t, h)` whenever `κ` and all trajectories
 `x · j` are continuous. -/
@@ -1457,8 +1391,9 @@ theorem isContinuous_kdeLowerStarFiltration {k : ℕ} (d : ℕ)
     exact continuous_finset_sup'_real σ hσ fun v _ ↦ continuous_kdeWeight d hκ hx (pos v)
   · have heq : (fun th : ℝ × Set.Ioi (0 : ℝ) ↦
         (kdeLowerStarFiltration d K hK pos κ x).val th σ) = fun _ ↦ 0 := funext fun th ↦ by
-      change lowerStarWeight (fun v ↦ kdeWeight d κ x th (pos v)) σ = 0
-      exact dite_eq_right hσ
+      change PreAbstractSimplicialComplex.vertexMaxWeight
+        (fun v ↦ kdeWeight d κ x th (pos v)) σ = 0
+      rw [PreAbstractSimplicialComplex.vertexMaxWeight_def, dite_eq_right hσ]
     exact heq ▸ continuous_const
 
 /-- Sublevel characterization of `kdeLowerStarFiltration`: a nonempty

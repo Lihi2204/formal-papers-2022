@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,18 +22,18 @@ import Mathlib.Order.Interval.Finset.Basic
 # Multiparameter Persistence Diagrams: Rank Functions and the Fibered Barcode
 
 Formalization of Section 8 of Gülen and McCleary, *Galois Connections in Persistent Homology*
-(`arXiv:2201.06650`), under standard Lean axioms:
+(`arXiv:2201.06650v4`), under standard Lean axioms:
 
-- **Rank functions (`main.tex:1335–1354`, )**: `rankFun` on $\hat P$,
+- **Rank functions (`main.tex:1335–1354`)**: `rankFun` on $\hat P$,
   `rankFun_add_kernelFun_eq_finrank`, `rankFun_diag_eq_finrank`, `kernelFun_eq_rankFun_diag_sub`,
   `rankFun_eq_kerTop_sub_ker` ($M(\top) = 0$), and `rankFun_eq_kerTop_add_rankTop_sub_ker`.
 - **Tables 1 & 2 (`main.tex:1355–1422`)**: `table1_exampleY_rankFun`, `table2_exampleY_diagrams`
   (with `table2_exampleY_birthDeath_of_finrank_five` + `finrank_freeBiprod_const_a_eq_five` for
   diagonal $\partial m_\varphi$ since `exampleYFreePresentation` is unexposed).
-- **Proposition 8.3 (`main.tex:1378–1396`) & Erratum #4**: `intervalDiagTopGC`,
+- **Proposition 8.3 (`main.tex:1378–1396`)**: `intervalDiagTopGC`,
   `erratum_prop8_3_rank_formula_counterexample`, `prop8_3_rank_diagram_formula`,
   `prop8_3_rank_diagram_formula_mu`, `prop8_3_general_rank_diagram_formula`.
-- **Proposition 8.4 (`main.tex:1462–1484`) & Erratum #5**: `rayOrderHom`, `rayENNRealOrderHom`,
+- **Proposition 8.4 (`main.tex:1462–1484`)**: `rayOrderHom`, `rayENNRealOrderHom`,
   `leftProjRay`, `leftProjRayENNReal`, `fiberSlice`, `prop8_4_fibered_barcode`,
   `prop8_4_fibered_barcode_ennreal`, `erratum_prop8_4_counterexamples`.
 
@@ -55,14 +55,20 @@ Formalization of Section 8 of Gülen and McCleary, *Galois Connections in Persis
   `Papers.arxiv_2201_06650.prop8_4_fibered_barcode_ennreal`,
   `Papers.arxiv_2201_06650.erratum_prop8_4_counterexamples`
 
-## Source correspondence & errata
+## Source correspondence
 
-- `main.tex`: Section 8.1 (`1335–1422`), Section 8.2 (`1462–1484`,
-  `fibered-barcode.pdf`). **Erratum #4** (`1350, 1378–1396`): requires $M(\top) = 0$; on `Unit`
-  with $M(\top) = K$, $\partial \ker_M = 0 \neq 1 = \partial \mathrm{rk}_M$. **Erratum #5**
-  (`1467`, `fibered-barcode.pdf`): $\max \{a \mid \iota(a) \le x\}$ is a right adjoint, can be
-  empty for positive intercept, and horizontal rays admit no left adjoint; positive slopes yield
-  $\pi \dashv \iota$ via `leftProjRay`.
+- `main.tex` (`arXiv:2201.06650v4`): Section 8.1 (`1335–1422`), Section 8.2 (`1462–1484`,
+  `fibered-barcode.pdf`).
+
+## Formalization Notes
+
+- Proposition 8.3 (`main.tex:1350, 1378–1396`) requires $M(\top) = 0$; on `Unit` with
+  $M(\top) = K$, $\partial \ker_M = 0 \neq 1 = \partial \mathrm{rk}_M$
+  (`erratum_prop8_3_rank_formula_counterexample`), while the unrestricted boundary identity is
+  given by `prop8_3_general_rank_diagram_formula`.
+- Proposition 8.4 (`main.tex:1467`, `fibered-barcode.pdf`): $\max \{a \mid \iota(a) \le x\}$ is a
+  right adjoint, can be empty for positive intercept, and horizontal rays admit no left adjoint
+  (`erratum_prop8_4_counterexamples`); positive slopes yield $\pi \dashv \iota$ via `leftProjRay`.
 -/
 
 public section
@@ -509,7 +515,7 @@ theorem table2_exampleY_diagrams (K : Type u) [Field K] :
 
 end DiamondYTables
 
-/-! ### 3. Kernel-to-Rank Diagram Formula and Top-Boundary Erratum -/
+/-! ### 3. Kernel-to-Rank Diagram Formula and Top-Boundary Discrepancy -/
 
 section RankDiagramFormula
 
@@ -520,7 +526,7 @@ def diagFstOrderHom (P : Type*) [PartialOrder P] : ProdInterval P →o ProdInter
     simp only [ProdInterval.le_iff, ProdInterval.diag_fst, ProdInterval.diag_snd]; exact ⟨h.1, h.1⟩
 
 @[simp] theorem diagFstOrderHom_apply {P : Type*} [PartialOrder P] (I : ProdInterval P) :
-    diagFstOrderHom P I = ProdInterval.diag I.fst := by unfold diagFstOrderHom; rfl
+    diagFstOrderHom P I = ProdInterval.diag I.fst := by rfl
 
 /-- Right adjoint $(a, b) \mapsto (a, \top)$ on `ProdInterval P` when $P$ has a top element. -/
 def topSndOrderHom (P : Type*) [PartialOrder P] [OrderTop P] :
@@ -530,7 +536,7 @@ def topSndOrderHom (P : Type*) [PartialOrder P] [OrderTop P] :
 
 @[simp] theorem topSndOrderHom_apply {P : Type*} [PartialOrder P] [OrderTop P]
     (I : ProdInterval P) :
-    topSndOrderHom P I = ⟨I.fst, ⊤, le_top⟩ := by unfold topSndOrderHom; rfl
+    topSndOrderHom P I = ⟨I.fst, ⊤, le_top⟩ := by rfl
 
 /-- Galois connection `(a, b) ↦ (a, a) ⊣ (a, b) ↦ (a, ⊤)` on `ProdInterval P`. -/
 theorem intervalDiagTopGC (P : Type*) [PartialOrder P] [OrderTop P] :
@@ -558,7 +564,7 @@ private theorem zetaSum_eq_sum_zeta {S : Type*} [Preorder S] [Fintype S] [Decida
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [IncidenceAlgebra.zeta_apply]; split_ifs <;> simp
 
-/-- **Erratum witness for the literal kernel-to-rank formula**: on `P = Unit`, the constant
+/-- **Discrepancy witness for the literal kernel-to-rank formula**: on `P = Unit`, the constant
 1-dimensional module `M(⊤) = K` has `ker_M = 0` everywhere while `(∂ rk_M)([(), ()]) = 1 ≠ 0`. -/
 theorem erratum_prop8_3_rank_formula_counterexample (K : Type u) [Field K] :
     ∃ (M : Unit ⥤ FGModuleCat.{u} K) (I : (NonemptyInterval Unit)ᵒᵈ),
@@ -742,12 +748,12 @@ noncomputable def PersistenceModule.homOfGC {K : Type u} [Field K]
 @[simp] theorem PersistenceModule.homOfGC_leftAdj {K : Type u} [Field K]
     (M : PersistenceModule.{u, v} K) {Q : Type v} [PartialOrder Q]
     {f : M.Poset → Q} {g : Q → M.Poset} (gc : GaloisConnection f g) :
-    (M.homOfGC gc).leftAdj = f := by unfold PersistenceModule.homOfGC; rfl
+    (M.homOfGC gc).leftAdj = f := by rfl
 
 @[simp] theorem PersistenceModule.homOfGC_rightAdj {K : Type u} [Field K]
     (M : PersistenceModule.{u, v} K) {Q : Type v} [PartialOrder Q]
     {f : M.Poset → Q} {g : Q → M.Poset} (gc : GaloisConnection f g) :
-    (M.homOfGC gc).rightAdj = g := by unfold PersistenceModule.homOfGC; rfl
+    (M.homOfGC gc).rightAdj = g := by rfl
 
 /-- General fibered-barcode pushforward identity for any pullback along a Galois connection
 `gc : f ⊣ g`: both the kernel and birth-death diagrams push forward along `ProdInterval.map f`. -/
@@ -817,7 +823,7 @@ noncomputable def leftProjRayOrderHom {n : ℕ} (b v : Fin n → ℝ≥0) (hv : 
     leftProjRayOrderHom b v hv x = leftProjRay b v x := by unfold leftProjRayOrderHom; rfl
 
 /-- When `[Nonempty (Fin n)]`, `(leftProjRay b v, rayOrderHom b v)` is a Galois insertion. -/
-noncomputable def ray_galoisInsertion {n : ℕ} [Nonempty (Fin n)] (b v : Fin n → ℝ≥0)
+noncomputable def rayGaloisInsertion {n : ℕ} [Nonempty (Fin n)] (b v : Fin n → ℝ≥0)
     (hv : ∀ i, 0 < v i) : GaloisInsertion (leftProjRay b v) (rayOrderHom b v) :=
   (ray_galoisConnection b v hv).toGaloisInsertion fun a ↦ by
     obtain ⟨i₀⟩ := ‹Nonempty (Fin n)›; rw [leftProjRay_def]
@@ -862,7 +868,7 @@ noncomputable def leftProjRayENNRealOrderHom {n : ℕ} (b v : Fin n → ℝ≥0�
 
 /-- When `[Nonempty (Fin n)]` and $b_i \neq \infty$, `(leftProjRayENNReal, rayENNReal)` is a
 Galois insertion. -/
-noncomputable def rayENNReal_galoisInsertion {n : ℕ} [Nonempty (Fin n)] (b v : Fin n → ℝ≥0∞)
+noncomputable def rayENNRealGaloisInsertion {n : ℕ} [Nonempty (Fin n)] (b v : Fin n → ℝ≥0∞)
     (hb : ∀ i, b i ≠ ⊤) (hv0 : ∀ i, v i ≠ 0) (hvtop : ∀ i, v i ≠ ⊤) :
     GaloisInsertion (leftProjRayENNReal b v) (rayENNRealOrderHom b v) :=
   (rayENNReal_galoisConnection b v hv0 hvtop).toGaloisInsertion fun a ↦ by
@@ -959,7 +965,7 @@ theorem prop8_4_fibered_barcode_ennreal {K : Type u} [Field K] {n : ℕ} (b v : 
   exact positivity_linearOrder (fiberSliceENNReal b v hv0 hvtop M hM).constructible
     (φ.pullback (fiberSliceENNRealHom b v hv0 hvtop M hM)) I
 
-/-- **Erratum witnesses for the fibered-barcode adjoint description**:
+/-- **Discrepancy witnesses for the fibered-barcode adjoint description**:
 1. For $\iota(a) = (a, a)$ in $[0, \infty)^2$, $\pi_{\max}(x) = \max \{a \mid \iota(a) \le x\}$
    is a right adjoint ($\iota \dashv \pi_{\max}$), not a left adjoint.
 2. With positive intercept $b = (0, 1)$, $\{a \ge 0 \mid \iota(a) \le (1, 0)\} = \emptyset$

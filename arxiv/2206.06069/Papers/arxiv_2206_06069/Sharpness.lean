@@ -32,7 +32,7 @@ Full-support negative-margin counterexample, regularized signed-bound counterexa
 rank-deficient $2 \times 4$ forward operator simultaneously inhabiting all structural and
 dual-certificate hypotheses and instantiating the single-source, basis-pursuit, and regularized
 recovery theorems of Ole Løseth Elvetun and Bjørn Fredrik Nielsen, *Box constraints and weighted
-sparsity regularization for identifying sources in elliptic PDEs* (`arXiv:2206.06069v1`), proved
+sparsity regularization for identifying sources in elliptic PDEs* (`arXiv:2206.06069v2`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 * Subsection 2.4 (, , ,
-  in `arXiv:2206.06069v1`): `fullSupportCounterexampleMatrix`,
+  in `arXiv:2206.06069v2`): `fullSupportCounterexampleMatrix`,
   `exists_full_support_neg_margin_counterexample`,
   `exists_mem_paperFeasibleBoundSet_refutes_reg_lower_bound`, `intendedDomainMatrix`,
   `intendedDomain_joint_nonvacuity`, `intendedDomain_end_to_end_recovery`.
@@ -61,7 +61,7 @@ under standard Lean axioms.
 ## Formalization Notes
 
 * **Full-support negative-margin discrepancy in  and
-  (`arXiv:2206.06069v1`, Subsection 2.4)**: When $\mathcal{J}$ is the full index set,
+  (`arXiv:2206.06069v2`, Subsection 2.4)**: When $\mathcal{J}$ is the full index set,
   $(\mathrm{supp}(\mathbf{x}^*))^c = \emptyset$ makes  vacuous for every $\gamma < 1$,
   so sending $\gamma \to -\infty$ refutes  and
   (`exists_full_support_neg_margin_counterexample`).

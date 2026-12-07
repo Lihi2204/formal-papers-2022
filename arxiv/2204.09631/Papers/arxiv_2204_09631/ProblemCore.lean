@@ -11,7 +11,6 @@ authors is implied. See README.md. -/
 
 public import PaperLib.Geometry.Diffeomorphism.CubeReflection.BoxSwap
 public import PaperLib.Optimization.NonlinearProgramming.KarushKuhnTucker
-public import PaperLib.Optimization.NonsmoothOptimization.WeakConvexity
 public import PaperLib.Optimization.VariationalAnalysis.HilbertClarke
 public import PaperLib.Statistics.HighDimensional.SparseRegression
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -33,7 +32,7 @@ Karush–Kuhn–Tucker (KKT) necessary optimality conditions from `arXiv:2204.09
 ## Main declarations
 
 - **Euclidean boxes and vector $\ell_1$ norm bounds** (built on canonical `EuclideanSpace.box`
-  and `Matrix.vecL1Norm`):
+  and `PaperLib.Matrix.vecL1Norm`):
   `Papers.«arxiv-2204.09631».zeroBox`, `Papers.«arxiv-2204.09631».convex_zeroBox`,
   `Papers.«arxiv-2204.09631».isClosed_zeroBox`, `Papers.«arxiv-2204.09631».isCompact_zeroBox`,
   `Papers.«arxiv-2204.09631».nonempty_zeroBox_iff`,
@@ -54,22 +53,22 @@ Karush–Kuhn–Tucker (KKT) necessary optimality conditions from `arXiv:2204.09
 ## Source correspondence
 
 Anchored to `arXiv:2204.09631v1`:
-- `Sections_journal/Introduction.tex` (`\eqref{eqn:opt0}`): `GeneralUpperC2Problem`.
-- `Sections_journal/Twostage.tex` (`\eqref{eqn:opt-ms-simp}`, `\eqref{eqn:opt-ms-simp-KKT}`):
+- `Sections_journal/Introduction.tex` (Eq. (1.1)): `GeneralUpperC2Problem`.
+- `Sections_journal/Twostage.tex` (Eq. (2.7), Eq. (2.8)):
   `BoxEqProblem`, `BoxEqProblem.toNonlinearProgram`, `BoxEqProblem.IsClarkeKKTAt`,
   `BoxEqProblem.IsClarkeKKTPoint`, `BoxEqProblem.IsCalmAt`,
   `BoxEqProblem.isClarkeKKTPoint_of_isCalmAt`, `BoxEqProblem.isCalmAt_of_isLocalMinOn_hasLICQ`,
   `BoxEqProblem.isClarkeKKTPoint_of_isLocalMinOn_hasLICQ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology BigOperators Gradient InnerProductSpace ContDiff NNReal
 
 namespace Papers.arxiv_2204_09631
 
-open Optimization VariationalAnalysis NonsmoothOptimization
+open Optimization VariationalAnalysis
 
 private lemma innerSL_eq_toDual {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (g : H) : innerSL ℝ g = InnerProductSpace.toDual ℝ H g := by
@@ -86,9 +85,9 @@ private lemma hasStrictFDerivAt_innerSL_gradient {H : Type*} [NormedAddCommGroup
   rwa [← heq]
 
 private lemma toDual_gradient_eq_fderiv {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-    [CompleteSpace H] {f : H → ℝ} {x : H} (hf : DifferentiableAt ℝ f x) :
-    InnerProductSpace.toDual ℝ H (∇ f x) = fderiv ℝ f x :=
-  hf.hasGradientAt.hasFDerivAt.fderiv.symm
+    [CompleteSpace H] {f : H → ℝ} {x : H} :
+    InnerProductSpace.toDual ℝ H (∇ f x) = fderiv ℝ f x := by
+  rw [gradient, LinearIsometryEquiv.apply_symm_apply]
 
 private lemma hasStrictFDerivAt_eucCoord {n : ℕ} (i : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     HasStrictFDerivAt (fun y : EuclideanSpace ℝ (Fin n) ↦ y i)
@@ -236,32 +235,36 @@ end EucBox
 
 section VecL1Norm
 
-/-- Coordinate $\ell_1$ norm `∑ j, |v j|` on `Fin m → ℝ`. -/
-def Matrix.vecL1Norm {m : ℕ} (v : Fin m → ℝ) : ℝ := ∑ j : Fin m, |v j|
+/-- Coordinate $\ell_1$ norm `∑ j, |v j|` on `Fin m → ℝ`, aliased to `PaperLib.Matrix.vecL1Norm`.
+-/
+noncomputable def Matrix.vecL1Norm {m : ℕ} (v : Fin m → ℝ) : ℝ :=
+  PaperLib.Matrix.vecL1Norm v
 
 /-- Definitional unfolding of `Matrix.vecL1Norm`. -/
 theorem Matrix.vecL1Norm_def {m : ℕ} (v : Fin m → ℝ) :
-    Matrix.vecL1Norm v = ∑ j : Fin m, |v j| := rfl
+    Matrix.vecL1Norm v = ∑ j : Fin m, |v j| :=
+  PaperLib.Matrix.vecL1Norm_def v
 
 /-- Nonnegativity of `Matrix.vecL1Norm`. -/
 theorem Matrix.vecL1Norm_nonneg {m : ℕ} (v : Fin m → ℝ) : 0 ≤ Matrix.vecL1Norm v :=
-  Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+  PaperLib.Matrix.vecL1Norm_nonneg v
 
 /-- Value of `Matrix.vecL1Norm` at `0`. -/
 @[simp]
-theorem Matrix.vecL1Norm_zero {m : ℕ} : Matrix.vecL1Norm (0 : Fin m → ℝ) = 0 := by
-  simp [Matrix.vecL1Norm]
+theorem Matrix.vecL1Norm_zero {m : ℕ} : Matrix.vecL1Norm (0 : Fin m → ℝ) = 0 :=
+  PaperLib.Matrix.vecL1Norm_zero
 
-/-- The $\ell_\infty$ (`sup`) norm on `Fin m → ℝ` is dominated by `Matrix.vecL1Norm`. -/
-theorem norm_le_vecL1Norm {m : ℕ} (v : Fin m → ℝ) : ‖v‖ ≤ Matrix.vecL1Norm v :=
-  (pi_norm_le_iff_of_nonneg (Matrix.vecL1Norm_nonneg v)).2 fun j ↦ by
-    rw [Real.norm_eq_abs, Matrix.vecL1Norm_def]
+/-- The $\ell_\infty$ (`sup`) norm on `Fin m → ℝ` is dominated by
+`PaperLib.Matrix.vecL1Norm`. -/
+theorem norm_le_vecL1Norm {m : ℕ} (v : Fin m → ℝ) : ‖v‖ ≤ PaperLib.Matrix.vecL1Norm v :=
+  (pi_norm_le_iff_of_nonneg (PaperLib.Matrix.vecL1Norm_nonneg v)).2 fun j ↦ by
+    rw [Real.norm_eq_abs, PaperLib.Matrix.vecL1Norm_def]
     exact Finset.single_le_sum (fun k _ ↦ abs_nonneg (v k)) (Finset.mem_univ j)
 
-/-- $\ell_\infty$–$\ell_1$ Hölder inequality `|lam ⬝ᵥ v| ≤ ‖lam‖ * Matrix.vecL1Norm v` on
+/-- $\ell_\infty$–$\ell_1$ Hölder inequality `|lam ⬝ᵥ v| ≤ ‖lam‖ * PaperLib.Matrix.vecL1Norm v` on
 `Fin m → ℝ`. -/
 theorem abs_dotProduct_le_norm_mul_vecL1Norm {m : ℕ} (lam v : Fin m → ℝ) :
-    |lam ⬝ᵥ v| ≤ ‖lam‖ * Matrix.vecL1Norm v := by
+    |lam ⬝ᵥ v| ≤ ‖lam‖ * PaperLib.Matrix.vecL1Norm v := by
   calc |lam ⬝ᵥ v|
       = |∑ j : Fin m, lam j * v j| := rfl
     _ ≤ ∑ j : Fin m, |lam j * v j| := Finset.abs_sum_le_sum_abs _ _
@@ -270,7 +273,8 @@ theorem abs_dotProduct_le_norm_mul_vecL1Norm {m : ℕ} (lam v : Fin m → ℝ) :
         rw [abs_mul]
         exact mul_le_mul_of_nonneg_right
           (by simpa [Real.norm_eq_abs] using norm_le_pi_norm lam j) (abs_nonneg _)
-    _ = ‖lam‖ * Matrix.vecL1Norm v := by rw [← Finset.mul_sum, Matrix.vecL1Norm_def]
+    _ = ‖lam‖ * PaperLib.Matrix.vecL1Norm v := by
+        rw [← Finset.mul_sum, PaperLib.Matrix.vecL1Norm_def]
 
 end VecL1Norm
 
@@ -298,12 +302,12 @@ def totalObj {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md)
 
 /-- Definitional unfolding of `GeneralUpperC2Problem.totalObj`. -/
 theorem totalObj_def {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md) :
-    P.totalObj = fun x ↦ P.f x + P.r x := rfl
+    P.totalObj = fun x ↦ P.f x + P.r x := by rfl
 
 @[simp, grind =]
 theorem totalObj_apply {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md)
     (x : EuclideanSpace ℝ (Fin n)) :
-    P.totalObj x = P.f x + P.r x := rfl
+    P.totalObj x = P.f x + P.r x := by rfl
 
 /-- Feasibility predicate `c x = 0 ∧ ∀ k, 0 ≤ d x k` for `GeneralUpperC2Problem`. -/
 def IsFeasible {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md)
@@ -313,9 +317,9 @@ def IsFeasible {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md)
 /-- Definitional unfolding of `GeneralUpperC2Problem.IsFeasible`. -/
 theorem isFeasible_def {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md)
     (x : EuclideanSpace ℝ (Fin n)) :
-    P.IsFeasible x = (P.c x = 0 ∧ ∀ k : Fin md, 0 ≤ P.d x k) := rfl
+    P.IsFeasible x = (P.c x = 0 ∧ ∀ k : Fin md, 0 ≤ P.d x k) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasible_iff {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md)
     (x : EuclideanSpace ℝ (Fin n)) :
     P.IsFeasible x ↔ P.c x = 0 ∧ ∀ k : Fin md, 0 ≤ P.d x k := Iff.rfl
@@ -327,7 +331,7 @@ def feasibleSet {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md) :
 
 /-- Definitional unfolding of `GeneralUpperC2Problem.feasibleSet`. -/
 theorem feasibleSet_def {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md) :
-    P.feasibleSet = {x | P.IsFeasible x} := rfl
+    P.feasibleSet = {x | P.IsFeasible x} := by rfl
 
 @[simp, grind =]
 theorem mem_feasibleSet_iff {n mc md : ℕ} (P : GeneralUpperC2Problem n mc md)
@@ -355,9 +359,9 @@ def IsFeasible {n m : ℕ} (P : BoxEqProblem n m) (x : EuclideanSpace ℝ (Fin n
 
 /-- Definitional unfolding of `BoxEqProblem.IsFeasible`. -/
 theorem isFeasible_def {n m : ℕ} (P : BoxEqProblem n m) (x : EuclideanSpace ℝ (Fin n)) :
-    P.IsFeasible x = (P.c x = 0 ∧ x ∈ zeroBox P.xUpper) := rfl
+    P.IsFeasible x = (P.c x = 0 ∧ x ∈ zeroBox P.xUpper) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasible_iff {n m : ℕ} (P : BoxEqProblem n m) (x : EuclideanSpace ℝ (Fin n)) :
     P.IsFeasible x ↔ P.c x = 0 ∧ x ∈ zeroBox P.xUpper := Iff.rfl
 
@@ -367,7 +371,7 @@ def feasibleSet {n m : ℕ} (P : BoxEqProblem n m) : Set (EuclideanSpace ℝ (Fi
 
 /-- Definitional unfolding of `BoxEqProblem.feasibleSet`. -/
 theorem feasibleSet_def {n m : ℕ} (P : BoxEqProblem n m) :
-    P.feasibleSet = {x | P.IsFeasible x} := rfl
+    P.feasibleSet = {x | P.IsFeasible x} := by rfl
 
 @[simp, grind =]
 theorem mem_feasibleSet_iff {n m : ℕ} (P : BoxEqProblem n m) {x : EuclideanSpace ℝ (Fin n)} :
@@ -425,27 +429,27 @@ theorem toNonlinearProgram_def {n m : ℕ} (P : BoxEqProblem n m) :
     P.toNonlinearProgram =
       { obj := P.r
         eqCon := fun j x ↦ P.c x j
-        ineqCon := fun s x ↦ match s with | Sum.inl i => x i | Sum.inr i => P.xUpper i - x i } :=
+        ineqCon := fun s x ↦ match s with | Sum.inl i => x i | Sum.inr i => P.xUpper i - x i } := by
   rfl
 
 @[simp, grind =]
 theorem toNonlinearProgram_obj {n m : ℕ} (P : BoxEqProblem n m) :
-    P.toNonlinearProgram.obj = P.r := rfl
+    P.toNonlinearProgram.obj = P.r := by rfl
 
 @[simp, grind =]
 theorem toNonlinearProgram_eqCon {n m : ℕ} (P : BoxEqProblem n m) (j : Fin m)
     (x : EuclideanSpace ℝ (Fin n)) :
-    P.toNonlinearProgram.eqCon j x = P.c x j := rfl
+    P.toNonlinearProgram.eqCon j x = P.c x j := by rfl
 
 @[simp, grind =]
 theorem toNonlinearProgram_ineqCon_inl {n m : ℕ} (P : BoxEqProblem n m) (i : Fin n)
     (x : EuclideanSpace ℝ (Fin n)) :
-    P.toNonlinearProgram.ineqCon (Sum.inl i) x = x i := rfl
+    P.toNonlinearProgram.ineqCon (Sum.inl i) x = x i := by rfl
 
 @[simp, grind =]
 theorem toNonlinearProgram_ineqCon_inr {n m : ℕ} (P : BoxEqProblem n m) (i : Fin n)
     (x : EuclideanSpace ℝ (Fin n)) :
-    P.toNonlinearProgram.ineqCon (Sum.inr i) x = P.xUpper i - x i := rfl
+    P.toNonlinearProgram.ineqCon (Sum.inr i) x = P.xUpper i - x i := by rfl
 
 /-- Feasibility of `P.toNonlinearProgram` coincides with `P.IsFeasible`. -/
 @[grind =]
@@ -511,6 +515,7 @@ theorem toNonlinearProgram_hasLICQ_iff {n m : ℕ} (P : BoxEqProblem n m)
         | inl i => exact gradient_eucCoord i xBar
         | inr i => exact gradient_sub_eucCoord (P.xUpper i) i xBar
   rw [hfun]
+  rfl
 
 /-- Multiplier-sum characterization of `P.toNonlinearProgram.HasLICQ xBar`: any linear combination
 of equality constraint gradients and active bound-constraint unit vectors that vanishes has all
@@ -526,25 +531,15 @@ theorem toNonlinearProgram_hasLICQ_iff_forall_sum_eq_zero {n m : ℕ} (P : BoxEq
   rw [NonlinearProgram.hasLICQ_iff_forall_sum_eq_zero]
   let e := InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))
   have hf_eq : ∀ j : Fin m, fderiv ℝ (P.toNonlinearProgram.eqCon j) xBar =
-      e (∇ (fun x ↦ P.c x j) xBar) := fun j ↦ by
-    change fderiv ℝ (fun x ↦ P.c x j) xBar = _
-    by_cases hdiff : DifferentiableAt ℝ (fun x ↦ P.c x j) xBar
-    · exact (toDual_gradient_eq_fderiv hdiff).symm
-    · rw [fderiv_zero_of_not_differentiableAt hdiff, gradient_eq_zero_of_not_differentiableAt hdiff,
-        map_zero]
+      e (∇ (fun x ↦ P.c x j) xBar) := fun j ↦ toDual_gradient_eq_fderiv.symm
   have hf_inl : ∀ i : Fin n, fderiv ℝ (P.toNonlinearProgram.ineqCon (Sum.inl i)) xBar =
       e (EuclideanSpace.single i (1 : ℝ)) := fun i ↦ by
-    have hdiff : DifferentiableAt ℝ (P.toNonlinearProgram.ineqCon (Sum.inl i)) xBar :=
-      (hasStrictFDerivAt_eucCoord i xBar).differentiableAt
     rw [← gradient_eucCoord i xBar]
-    exact (toDual_gradient_eq_fderiv hdiff).symm
+    exact toDual_gradient_eq_fderiv.symm
   have hf_inr : ∀ i : Fin n, fderiv ℝ (P.toNonlinearProgram.ineqCon (Sum.inr i)) xBar =
       e (-EuclideanSpace.single i (1 : ℝ)) := fun i ↦ by
-    have hdiff : DifferentiableAt ℝ (P.toNonlinearProgram.ineqCon (Sum.inr i)) xBar :=
-      ((hasStrictFDerivAt_const (P.xUpper i) xBar).sub
-        (hasStrictFDerivAt_eucCoord i xBar)).differentiableAt
     rw [← gradient_sub_eucCoord (P.xUpper i) i xBar]
-    exact (toDual_gradient_eq_fderiv hdiff).symm
+    exact toDual_gradient_eq_fderiv.symm
   have hsingle_sum : ∀ (v : Fin n → ℝ),
       ∑ i : Fin n, v i • EuclideanSpace.single i (1 : ℝ) = WithLp.toLp 2 v := fun v ↦ by
     ext k
@@ -648,9 +643,9 @@ theorem isClarkeKKTAt_def {n m : ℕ} (P : BoxEqProblem n m) (xBar : EuclideanSp
         (∀ i, zetaL i * xBar i = 0) ∧
         (∀ j, P.c xBar j = 0) ∧
         (∀ j, lam j * P.c xBar j = 0) ∧
-        (∀ i, 0 ≤ zetaL i ∧ 0 ≤ zetaU i ∧ 0 ≤ P.xUpper i - xBar i ∧ 0 ≤ xBar i)) := rfl
+        (∀ i, 0 ≤ zetaL i ∧ 0 ≤ zetaU i ∧ 0 ≤ P.xUpper i - xBar i ∧ 0 ≤ xBar i)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isClarkeKKTAt_iff {n m : ℕ} (P : BoxEqProblem n m) (xBar : EuclideanSpace ℝ (Fin n))
     (lam : Fin m → ℝ) (zetaL zetaU : EuclideanSpace ℝ (Fin n)) :
     P.IsClarkeKKTAt xBar lam zetaL zetaU ↔
@@ -672,9 +667,9 @@ def IsClarkeKKTPoint {n m : ℕ} (P : BoxEqProblem n m) (xBar : EuclideanSpace �
 theorem isClarkeKKTPoint_def {n m : ℕ} (P : BoxEqProblem n m) (xBar : EuclideanSpace ℝ (Fin n)) :
     P.IsClarkeKKTPoint xBar =
       ∃ (lam : Fin m → ℝ) (zetaL zetaU : EuclideanSpace ℝ (Fin n)),
-        P.IsClarkeKKTAt xBar lam zetaL zetaU := rfl
+        P.IsClarkeKKTAt xBar lam zetaL zetaU := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isClarkeKKTPoint_iff {n m : ℕ} (P : BoxEqProblem n m) (xBar : EuclideanSpace ℝ (Fin n)) :
     P.IsClarkeKKTPoint xBar ↔
       ∃ (lam : Fin m → ℝ) (zetaL zetaU : EuclideanSpace ℝ (Fin n)),
@@ -695,27 +690,27 @@ theorem IsClarkeKKTPoint.isFeasible {n m : ℕ} {P : BoxEqProblem n m}
   exact h.isFeasible
 
 /-- Clarke calmness of `P : BoxEqProblem n m` at `xBar`: `xBar` is feasible and locally minimizes
-the exact $\ell_1$-penalized objective `r x + M * Matrix.vecL1Norm (c x)` over `zeroBox P.xUpper`
-for some `M ≥ 0`. -/
+the exact $\ell_1$-penalized objective `r x + M * PaperLib.Matrix.vecL1Norm (c x)` over
+`zeroBox P.xUpper` for some `M ≥ 0`. -/
 def IsCalmAt {n m : ℕ} (P : BoxEqProblem n m) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   P.IsFeasible xBar ∧
     ∃ M ≥ 0, ∀ᶠ x in 𝓝[zeroBox P.xUpper] xBar,
-      P.r xBar ≤ P.r x + M * Matrix.vecL1Norm (P.c x)
+      P.r xBar ≤ P.r x + M * PaperLib.Matrix.vecL1Norm (P.c x)
 
 /-- Definitional unfolding of `BoxEqProblem.IsCalmAt`. -/
 theorem isCalmAt_def {n m : ℕ} (P : BoxEqProblem n m) (xBar : EuclideanSpace ℝ (Fin n)) :
     P.IsCalmAt xBar =
       (P.IsFeasible xBar ∧
         ∃ M ≥ 0, ∀ᶠ x in 𝓝[zeroBox P.xUpper] xBar,
-          P.r xBar ≤ P.r x + M * Matrix.vecL1Norm (P.c x)) :=
+          P.r xBar ≤ P.r x + M * PaperLib.Matrix.vecL1Norm (P.c x)) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCalmAt_iff {n m : ℕ} (P : BoxEqProblem n m) (xBar : EuclideanSpace ℝ (Fin n)) :
     P.IsCalmAt xBar ↔
       P.IsFeasible xBar ∧
         ∃ M ≥ 0, ∀ᶠ x in 𝓝[zeroBox P.xUpper] xBar,
-          P.r xBar ≤ P.r x + M * Matrix.vecL1Norm (P.c x) :=
+          P.r xBar ≤ P.r x + M * PaperLib.Matrix.vecL1Norm (P.c x) :=
   Iff.rfl
 
 private lemma isLocallyLipschitzAt_abs_of_strictFDeriv {H : Type*} [NormedAddCommGroup H]
@@ -918,20 +913,20 @@ theorem isClarkeKKTPoint_of_isCalmAt {n m : ℕ} (P : BoxEqProblem n m)
       (fun x ↦ ∑ j : Fin m, |P.c x j|) xBar :=
     isLocallyLipschitzAt_finset_sum_abs P hc
   let pen : EuclideanSpace ℝ (Fin n) → ℝ := M • fun x ↦ ∑ j : Fin m, |P.c x j|
-  have hpen_eq : ∀ x, pen x = M * Matrix.vecL1Norm (P.c x) := fun x ↦ by
-    simp [pen, Matrix.vecL1Norm_def]
+  have hpen_eq : ∀ x, pen x = M * PaperLib.Matrix.vecL1Norm (P.c x) := fun x ↦ by
+    simp [pen, PaperLib.Matrix.vecL1Norm_def]
   have hpen_lip : VariationalAnalysis.IsLocallyLipschitzAt pen xBar := by
     obtain ⟨K, hK0, U, hU, hK⟩ := hsum_abs_lip
     refine ⟨M * K, mul_nonneg hM hK0, U, hU, fun y hy z hz ↦ ?_⟩
-    rw [hpen_eq, hpen_eq, Matrix.vecL1Norm_def, Matrix.vecL1Norm_def, ← mul_sub, abs_mul,
-      abs_of_nonneg hM, mul_assoc]
+    rw [hpen_eq, hpen_eq, PaperLib.Matrix.vecL1Norm_def, PaperLib.Matrix.vecL1Norm_def, ← mul_sub,
+      abs_mul, abs_of_nonneg hM, mul_assoc]
     exact mul_le_mul_of_nonneg_left (hK y hy z hz) hM
   have hloc_min : IsLocalMinOn (P.r + pen) (zeroBox P.xUpper) xBar := by
     rw [IsLocalMinOn, IsMinFilter]
     filter_upwards [hmin] with x hx
     change P.r xBar + pen xBar ≤ P.r x + pen x
     rw [hpen_eq, hpen_eq, hfeas.1]
-    simpa [Matrix.vecL1Norm_zero] using hx
+    simpa [PaperLib.Matrix.vecL1Norm_zero] using hx
   have hfermat :=
     VariationalAnalysis.zero_mem_clarkeGradSubdiff_add_convexNormalCone_of_isLocalMinOn
       (convex_zeroBox P.xUpper) hfeas.2 (hr.add hpen_lip) hloc_min
@@ -1064,15 +1059,15 @@ theorem isCalmAt_of_isLocalMinOn_hasLICQ {n m : ℕ} (P : BoxEqProblem n m)
     rw [← htx] at hV
     exact hcont_t.preimage_mem_nhds hV
   have hsmall_dist : ∀ᶠ x in 𝓝 xBar,
-      κ * Matrix.vecL1Norm (P.c x) < ρ := by
-    have hcont_c : ContinuousAt (fun x : E ↦ κ * Matrix.vecL1Norm (P.c x)) xBar := by
+      κ * PaperLib.Matrix.vecL1Norm (P.c x) < ρ := by
+    have hcont_c : ContinuousAt (fun x : E ↦ κ * PaperLib.Matrix.vecL1Norm (P.c x)) xBar := by
       refine continuousAt_const.mul ?_
       change ContinuousAt (fun x : E ↦ ∑ j : Fin m, |P.c x j|) xBar
       exact tendsto_finsetSum Finset.univ fun j _ ↦
         continuous_abs.continuousAt.comp (hc j).continuousAt
-    have hc0 : (fun x : E ↦ κ * Matrix.vecL1Norm (P.c x)) xBar = 0 := by
-      change κ * Matrix.vecL1Norm (P.c xBar) = 0
-      rw [hfeas.1, Matrix.vecL1Norm_zero, mul_zero]
+    have hc0 : (fun x : E ↦ κ * PaperLib.Matrix.vecL1Norm (P.c x)) xBar = 0 := by
+      change κ * PaperLib.Matrix.vecL1Norm (P.c xBar) = 0
+      rw [hfeas.1, PaperLib.Matrix.vecL1Norm_zero, mul_zero]
     exact hcont_c.eventually (by rw [hc0]; exact Iio_mem_nhds hρ)
   refine ⟨Kr * κ, mul_nonneg hKr0 hκ.le, ?_⟩
   rw [eventually_nhdsWithin_iff]
@@ -1087,18 +1082,18 @@ theorem isCalmAt_of_isLocalMinOn_hasLICQ {n m : ℕ} (P : BoxEqProblem n m)
   have hx_U : x ∈ U := (hball_sub hx_ball_δ).1
   have hx_Ur : x ∈ Ur := (hball_sub hx_ball_δ).2.1
   obtain ⟨z, hzF, hz_dist⟩ := Hreg x hx_U y hxV
-  have hy_diff_norm : ‖y - F x‖ ≤ Matrix.vecL1Norm (P.c x) := by
-    refine (pi_norm_le_iff_of_nonneg (Matrix.vecL1Norm_nonneg _)).2 fun w ↦ ?_
+  have hy_diff_norm : ‖y - F x‖ ≤ PaperLib.Matrix.vecL1Norm (P.c x) := by
+    refine (pi_norm_le_iff_of_nonneg (PaperLib.Matrix.vecL1Norm_nonneg _)).2 fun w ↦ ?_
     cases w with
     | inl j =>
-        change |0 - P.c x j| ≤ Matrix.vecL1Norm (P.c x)
-        rw [zero_sub, abs_neg, Matrix.vecL1Norm_def]
+        change |0 - P.c x j| ≤ PaperLib.Matrix.vecL1Norm (P.c x)
+        rw [zero_sub, abs_neg, PaperLib.Matrix.vecL1Norm_def]
         exact Finset.single_le_sum (fun k _ ↦ abs_nonneg (P.c x k)) (Finset.mem_univ j)
     | inr k =>
         change |P.toNonlinearProgram.ineqCon k.1 x - P.toNonlinearProgram.ineqCon k.1 x| ≤ _
         rw [sub_self, abs_zero]
-        exact Matrix.vecL1Norm_nonneg _
-  have hz_x_norm : ‖z - x‖ ≤ κ * Matrix.vecL1Norm (P.c x) :=
+        exact PaperLib.Matrix.vecL1Norm_nonneg _
+  have hz_x_norm : ‖z - x‖ ≤ κ * PaperLib.Matrix.vecL1Norm (P.c x) :=
     hz_dist.trans (mul_le_mul_of_nonneg_left hy_diff_norm hκ.le)
   have hz_ball_δ : z ∈ Metric.ball xBar δ := by
     rw [Metric.mem_ball, dist_eq_norm, show z - xBar = (z - x) + (x - xBar) by abel]
@@ -1133,13 +1128,13 @@ theorem isCalmAt_of_isLocalMinOn_hasLICQ {n m : ℕ} (P : BoxEqProblem n m)
   have hz_Ur : z ∈ Ur := (hball_sub hz_ball_δ).2.1
   have hz_min : P.r xBar ≤ P.r z := (hball_sub hz_ball_δ).2.2.1 hz_feas
   have hdiff_r : P.r z - P.r x ≤ Kr * ‖z - x‖ := (le_abs_self _).trans (hrlip z hz_Ur x hx_Ur)
-  have hkr_le : Kr * ‖z - x‖ ≤ Kr * (κ * Matrix.vecL1Norm (P.c x)) :=
+  have hkr_le : Kr * ‖z - x‖ ≤ Kr * (κ * PaperLib.Matrix.vecL1Norm (P.c x)) :=
     mul_le_mul_of_nonneg_left hz_x_norm hKr0
   calc P.r xBar
       ≤ P.r z := hz_min
     _ ≤ P.r x + Kr * ‖z - x‖ := by linarith
-    _ ≤ P.r x + Kr * (κ * Matrix.vecL1Norm (P.c x)) := by linarith
-    _ = P.r x + (Kr * κ) * Matrix.vecL1Norm (P.c x) := by ring
+    _ ≤ P.r x + Kr * (κ * PaperLib.Matrix.vecL1Norm (P.c x)) := by linarith
+    _ = P.r x + (Kr * κ) * PaperLib.Matrix.vecL1Norm (P.c x) := by ring
 
 /-- **LICQ implies Clarke KKT necessity** (`Twostage.tex:329-346`): combines
 `isCalmAt_of_isLocalMinOn_hasLICQ` and `isClarkeKKTPoint_of_isCalmAt`. -/

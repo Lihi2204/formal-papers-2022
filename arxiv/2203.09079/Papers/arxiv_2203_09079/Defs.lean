@@ -3,19 +3,20 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Woocheol Choi, Jimyeong Kim, "On the
    convergence of decentralized gradient descent with diminishing stepsize, revisited",
-   arXiv:2203.09079, https://arxiv.org/abs/2203.09079. Original paper copyright (c) 2022 the
+   arXiv:2203.09079v2, https://arxiv.org/abs/2203.09079v2. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.FirstOrder.ConvexGradient
 public import PaperLib.Optimization.FirstOrder.StrongSmooth
 public import PaperLib.LinearAlgebra.Matrix.ConsensusProjection
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
+import PaperLib.Optimization.FirstOrder.ConvexGradient
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import TauCeti.Analysis.Calculus.Gradient
 
@@ -26,7 +27,7 @@ This module formalizes the multi-agent objective, stacked and consensus-averaged
 decentralized gradient descent (DGD) iteration, Pythagorean consensus-optimality error split,
 standing local smoothness and global strong-convexity assumptions, unique global minimizer, and
 stepsize/bound constants from Woocheol Choi and Jimyeong Kim, *On the convergence of decentralized
-gradient descent with diminishing stepsize, revisited* (`arXiv:2203.09079`, Sections 1 and 2).
+gradient descent with diminishing stepsize, revisited* (`arXiv:2203.09079v2`, Sections 1 and 2).
 
 ## Main declarations
 
@@ -57,20 +58,19 @@ gradient descent with diminishing stepsize, revisited* (`arXiv:2203.09079`, Sect
 
 ## Source correspondence
 
-* `Unconstrained_DGD_with_general_stepsize.tex`
-  (`arXiv:2203.09079`):
+* `Unconstrained_DGD_with_general_stepsize.tex` (`arXiv:2203.09079v2`):
   - Section 1:
-    - Eq. : `dgdTotalCost`.
-    - Eq. : `dgdStep`, `dgdIter`.
+    - Eq. (1.1) (`line 115`): `dgdTotalCost`.
+    - Eq. (1.2) (`line 119`): `dgdStep`, `dgdIter`.
     - Stacked and Euclidean norm conventions: `dgdReplicate`, `dgdAvg`, `dgdAvgVec`,
       `dgdGradStack`.
   - Section 2:
-    - Assumption 1 (, Eqs. , ):
+    - Assumption 1 (`line 193`, Eqs. (2.1), (2.2)):
       `IsSmoothCostFamily`, `dgdMaxLip`, `IsSmoothCostFamily.apply_le_add_inner_add_div_norm_sq`,
       `IsSmoothCostFamily.hasLipschitzGrad_dgdTotalCost`.
-    - Assumption 2 (, Eq. ): `strongConvexOn_dgdTotalCost_iff`,
+    - Assumption 2 (`line 204`, Eq. (2.3)): `strongConvexOn_dgdTotalCost_iff`,
       `le_dgdMaxLip_of_strongConvexOn`.
-  - Section 2.1 (Eq. , constants, Pythagorean split, and remainder terms):
+  - Section 2.1 (Eq. (2.4) at `line 240`, constants, Pythagorean split, and remainder terms):
     - `dgdOpt`, `dgdOptVec`, `dgdGradBound`, `dgdEta`, `dgdStepD`, `dgdR0`, `dgdQ1`, `dgdQ0`,
       `dgdPowerStepsize`, `dgdY1`, `dgdY2`, `dgdY3`, `dgdY4`, `norm_sub_dgdReplicate_sq`.
 
@@ -79,7 +79,7 @@ gradient descent with diminishing stepsize, revisited* (`arXiv:2203.09079`, Sect
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09079
 
@@ -98,7 +98,7 @@ noncomputable def dgdTotalCost (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ
 
 /-- Definitional formula for `dgdTotalCost`. -/
 theorem dgdTotalCost_def (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
-    (x : EuclideanSpace ℝ (Fin d)) : dgdTotalCost f x = (m : ℝ)⁻¹ * ∑ i, f i x := rfl
+    (x : EuclideanSpace ℝ (Fin d)) : dgdTotalCost f x = (m : ℝ)⁻¹ * ∑ i, f i x := by rfl
 
 @[simp, grind =] theorem dgdTotalCost_zero (x : EuclideanSpace ℝ (Fin d)) :
     dgdTotalCost (0 : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) x = 0 := by simp [dgdTotalCost_def]
@@ -109,7 +109,7 @@ noncomputable def dgdAvg (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d
 
 /-- Definitional formula for `dgdAvg`. -/
 theorem dgdAvg_def (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) :
-    dgdAvg X = (m : ℝ)⁻¹ • ∑ i, X i := rfl
+    dgdAvg X = (m : ℝ)⁻¹ • ∑ i, X i := by rfl
 
 @[simp, grind =] theorem dgdAvg_zero :
     dgdAvg (0 : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) = 0 := by simp [dgdAvg_def]
@@ -134,10 +134,10 @@ def dgdReplicate (m : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
 
 /-- Definitional formula for `dgdReplicate`. -/
 theorem dgdReplicate_def (m : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
-    dgdReplicate m x = WithLp.toLp 2 fun _ ↦ x := rfl
+    dgdReplicate m x = WithLp.toLp 2 fun _ ↦ x := by rfl
 
 @[simp, grind =] theorem dgdReplicate_apply (m : ℕ) (x : EuclideanSpace ℝ (Fin d)) (i : Fin m) :
-    dgdReplicate m x i = x := rfl
+    dgdReplicate m x i = x := by rfl
 
 @[simp, grind =] theorem dgdReplicate_zero (m : ℕ) :
     dgdReplicate m (0 : EuclideanSpace ℝ (Fin d)) = 0 :=
@@ -164,10 +164,10 @@ noncomputable def dgdAvgVec (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fi
 
 /-- Definitional formula for `dgdAvgVec`. -/
 theorem dgdAvgVec_def (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) :
-    dgdAvgVec X = dgdReplicate m (dgdAvg X) := rfl
+    dgdAvgVec X = dgdReplicate m (dgdAvg X) := by rfl
 
 @[simp, grind =] theorem dgdAvgVec_apply (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d))
-    (i : Fin m) : dgdAvgVec X i = dgdAvg X := rfl
+    (i : Fin m) : dgdAvgVec X i = dgdAvg X := by rfl
 
 @[simp, grind =] theorem dgdAvgVec_zero :
     dgdAvgVec (0 : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) = 0 := by ext i; simp
@@ -195,11 +195,11 @@ noncomputable def dgdGradStack (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ
 /-- Definitional formula for `dgdGradStack`. -/
 theorem dgdGradStack_def (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) :
-    dgdGradStack f X = WithLp.toLp 2 fun i ↦ ∇ (f i) (X i) := rfl
+    dgdGradStack f X = WithLp.toLp 2 fun i ↦ ∇ (f i) (X i) := by rfl
 
 @[simp, grind =] theorem dgdGradStack_apply (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) (i : Fin m) :
-    dgdGradStack f X i = ∇ (f i) (X i) := rfl
+    dgdGradStack f X i = ∇ (f i) (X i) := by rfl
 
 /-- Single decentralized gradient descent (DGD) step `x_i⁺ = ∑_j W_{ij} x_j - α ∇ f_i(x_i)`. -/
 noncomputable def dgdStep (W : Matrix (Fin m) (Fin m) ℝ)
@@ -211,12 +211,12 @@ noncomputable def dgdStep (W : Matrix (Fin m) (Fin m) ℝ)
 /-- Definitional formula for `dgdStep`. -/
 theorem dgdStep_def (W : Matrix (Fin m) (Fin m) ℝ) (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (α : ℝ) (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) :
-    dgdStep W f α X = WithLp.toLp 2 fun i ↦ (∑ j, W i j • X j) - α • ∇ (f i) (X i) := rfl
+    dgdStep W f α X = WithLp.toLp 2 fun i ↦ (∑ j, W i j • X j) - α • ∇ (f i) (X i) := by rfl
 
 @[simp, grind =] theorem dgdStep_apply (W : Matrix (Fin m) (Fin m) ℝ)
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (α : ℝ)
     (X : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) (i : Fin m) :
-    dgdStep W f α X i = (∑ j, W i j • X j) - α • ∇ (f i) (X i) := rfl
+    dgdStep W f α X i = (∑ j, W i j • X j) - α • ∇ (f i) (X i) := by rfl
 
 /-- Stacked Kronecker-lift representation `dgdStep W f α X = kronIdMap W X - α • dgdGradStack f X`.
 -/
@@ -240,16 +240,16 @@ theorem dgdIter_def (W : Matrix (Fin m) (Fin m) ℝ) (f : Fin m → EuclideanSpa
     (α : ℕ → ℝ) (X₀ : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) :
     dgdIter W f α X₀ 0 = X₀ ∧
       ∀ t, dgdIter W f α X₀ (t + 1) = dgdStep W f (α t) (dgdIter W f α X₀ t) :=
-  ⟨rfl, fun _ ↦ rfl⟩
+  by exact ⟨rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem dgdIter_zero (W : Matrix (Fin m) (Fin m) ℝ)
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (α : ℕ → ℝ)
-    (X₀ : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) : dgdIter W f α X₀ 0 = X₀ := rfl
+    (X₀ : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) : dgdIter W f α X₀ 0 = X₀ := by rfl
 
 @[simp, grind =] theorem dgdIter_succ (W : Matrix (Fin m) (Fin m) ℝ)
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (α : ℕ → ℝ)
     (X₀ : PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)) (t : ℕ) :
-    dgdIter W f α X₀ (t + 1) = dgdStep W f (α t) (dgdIter W f α X₀ t) := rfl
+    dgdIter W f α X₀ (t + 1) = dgdStep W f (α t) (dgdIter W f α X₀ t) := by rfl
 
 /-- The `PiLp 2` norm of a replicated vector `dgdReplicate m x` equals `√m * ‖x‖`. -/
 theorem norm_dgdReplicate (m : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -388,13 +388,13 @@ theorem isSmoothCostFamily_def (L_loc : Fin m → ℝ)
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) :
     IsSmoothCostFamily L_loc f =
       (∀ i, 0 < L_loc i ∧ Differentiable ℝ (f i) ∧
-        ∀ x y, ‖∇ (f i) y - ∇ (f i) x‖ ≤ L_loc i * ‖y - x‖) := rfl
+        ∀ x y, ‖∇ (f i) y - ∇ (f i) x‖ ≤ L_loc i * ‖y - x‖) := by rfl
 
 @[simp, grind =] theorem isSmoothCostFamily_iff {L_loc : Fin m → ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} :
     IsSmoothCostFamily L_loc f ↔
       ∀ i, 0 < L_loc i ∧ Differentiable ℝ (f i) ∧
-        ∀ x y, ‖∇ (f i) y - ∇ (f i) x‖ ≤ L_loc i * ‖y - x‖ := Iff.rfl
+        ∀ x y, ‖∇ (f i) y - ∇ (f i) x‖ ≤ L_loc i * ‖y - x‖ := by exact Iff.rfl
 
 namespace IsSmoothCostFamily
 
@@ -439,7 +439,7 @@ noncomputable def dgdMaxLip [NeZero m] (L_loc : Fin m → ℝ) : ℝ :=
 
 /-- Definitional formula for `dgdMaxLip`. -/
 theorem dgdMaxLip_def [NeZero m] (L_loc : Fin m → ℝ) :
-    dgdMaxLip L_loc = Finset.univ.sup' Finset.univ_nonempty L_loc := rfl
+    dgdMaxLip L_loc = Finset.univ.sup' Finset.univ_nonempty L_loc := by rfl
 
 /-- Every local Lipschitz constant is bounded above by `dgdMaxLip L_loc`. -/
 theorem le_dgdMaxLip [NeZero m] (L_loc : Fin m → ℝ) (i : Fin m) : L_loc i ≤ dgdMaxLip L_loc :=
@@ -561,7 +561,7 @@ noncomputable def dgdOpt (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) :
 /-- Definitional formula for `dgdOpt`. -/
 theorem dgdOpt_def (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) :
     dgdOpt f = @dite _ (∃! x, IsMinOn (dgdTotalCost f) Set.univ x) (Classical.propDecidable _)
-      (fun h ↦ h.exists.choose) (fun _ ↦ 0) := rfl
+      (fun h ↦ h.exists.choose) (fun _ ↦ 0) := by rfl
 
 /-- Under `0 < μ` and `StrongConvexOn Set.univ μ (dgdTotalCost f)`, `dgdOpt f` is a global
 minimizer of `dgdTotalCost f`. -/
@@ -604,10 +604,10 @@ noncomputable def dgdOptVec (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) :
 
 /-- Definitional formula for `dgdOptVec`. -/
 theorem dgdOptVec_def (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) :
-    dgdOptVec f = dgdReplicate m (dgdOpt f) := rfl
+    dgdOptVec f = dgdReplicate m (dgdOpt f) := by rfl
 
 @[simp, grind =] theorem dgdOptVec_apply (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (i : Fin m) :
-    dgdOptVec f i = dgdOpt f := rfl
+    dgdOptVec f i = dgdOpt f := by rfl
 
 /-- Maximum local gradient norm `D = max_{1 ≤ i ≤ m} ‖∇ (f i) xStar‖` at an anchor `xStar`. -/
 noncomputable def dgdGradBound [NeZero m] (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -617,7 +617,7 @@ noncomputable def dgdGradBound [NeZero m] (f : Fin m → EuclideanSpace ℝ (Fin
 /-- Definitional formula for `dgdGradBound`. -/
 theorem dgdGradBound_def [NeZero m] (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (xStar : EuclideanSpace ℝ (Fin d)) :
-    dgdGradBound f xStar = Finset.univ.sup' Finset.univ_nonempty fun i ↦ ‖∇ (f i) xStar‖ := rfl
+    dgdGradBound f xStar = Finset.univ.sup' Finset.univ_nonempty fun i ↦ ‖∇ (f i) xStar‖ := by rfl
 
 /-- Nonnegativity of `dgdGradBound`. -/
 theorem dgdGradBound_nonneg [NeZero m] (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -653,7 +653,7 @@ theorem norm_dgdGradStack_dgdReplicate_le [NeZero m] (f : Fin m → EuclideanSpa
 noncomputable def dgdEta (μ L : ℝ) : ℝ := μ * L / (μ + L)
 
 /-- Definitional formula for `dgdEta`. -/
-theorem dgdEta_def (μ L : ℝ) : dgdEta μ L = μ * L / (μ + L) := rfl
+theorem dgdEta_def (μ L : ℝ) : dgdEta μ L = μ * L / (μ + L) := by rfl
 
 /-- Strict positivity of `dgdEta μ L` when `0 < μ` and `0 < L`. -/
 theorem dgdEta_pos {μ L : ℝ} (hμ : 0 < μ) (hL : 0 < L) : 0 < dgdEta μ L :=
@@ -671,8 +671,8 @@ theorem dgdEta_lt_left {μ L : ℝ} (hμ : 0 < μ) (hL : 0 < L) : dgdEta μ L < 
 noncomputable def dgdStepD (L R : ℝ) (m : ℕ) (D : ℝ) : ℝ := 2 * L * R + Real.sqrt m * D
 
 /-- Definitional formula for `dgdStepD`. -/
-theorem dgdStepD_def (L R : ℝ) (m : ℕ) (D : ℝ) : dgdStepD L R m D = 2 * L * R + Real.sqrt m * D :=
-  rfl
+theorem dgdStepD_def (L R : ℝ) (m : ℕ) (D : ℝ) :
+    dgdStepD L R m D = 2 * L * R + Real.sqrt m * D := by rfl
 
 /-- Nonnegativity of `dgdStepD L R m D` for nonnegative `L`, `R`, and `D`. -/
 theorem dgdStepD_nonneg {L R D : ℝ} (hL : 0 ≤ L) (hR : 0 ≤ R) (m : ℕ) (hD : 0 ≤ D) :
@@ -683,7 +683,7 @@ theorem dgdStepD_nonneg {L R D : ℝ} (hL : 0 ≤ L) (hR : 0 ≤ R) (m : ℕ) (h
 noncomputable def dgdR0 (cons0 d α0 β : ℝ) : ℝ := cons0 + d * α0 / (1 - β)
 
 /-- Definitional formula for `dgdR0`. -/
-theorem dgdR0_def (cons0 d α0 β : ℝ) : dgdR0 cons0 d α0 β = cons0 + d * α0 / (1 - β) := rfl
+theorem dgdR0_def (cons0 d α0 β : ℝ) : dgdR0 cons0 d α0 β = cons0 + d * α0 / (1 - β) := by rfl
 
 /-- Nonnegativity of `dgdR0` when `0 ≤ cons0`, `0 ≤ d`, `0 ≤ α0`, and `β < 1`. -/
 theorem dgdR0_nonneg {cons0 d α0 β : ℝ} (hc : 0 ≤ cons0) (hd : 0 ≤ d) (hα : 0 ≤ α0) (hβ : β < 1) :
@@ -694,7 +694,7 @@ theorem dgdR0_nonneg {cons0 d α0 β : ℝ} (hc : 0 ≤ cons0) (hd : 0 ≤ d) (h
 noncomputable def dgdQ1 (w p : ℝ) : ℝ := ((w + 1) / w) ^ (2 * p)
 
 /-- Definitional formula for `dgdQ1`. -/
-theorem dgdQ1_def (w p : ℝ) : dgdQ1 w p = ((w + 1) / w) ^ (2 * p) := rfl
+theorem dgdQ1_def (w p : ℝ) : dgdQ1 w p = ((w + 1) / w) ^ (2 * p) := by rfl
 
 /-- Strict positivity of `dgdQ1 w p` for `0 < w`. -/
 theorem dgdQ1_pos {w : ℝ} (hw : 0 < w) (p : ℝ) : 0 < dgdQ1 w p :=
@@ -704,14 +704,14 @@ theorem dgdQ1_pos {w : ℝ} (hw : 0 < w) (p : ℝ) : 0 < dgdQ1 w p :=
 noncomputable def dgdQ0 (w p L d η : ℝ) : ℝ := dgdQ1 w p * L * d * (2 : ℝ) ^ p / η
 
 /-- Definitional formula for `dgdQ0`. -/
-theorem dgdQ0_def (w p L d η : ℝ) : dgdQ0 w p L d η = dgdQ1 w p * L * d * (2 : ℝ) ^ p / η := rfl
+theorem dgdQ0_def (w p L d η : ℝ) : dgdQ0 w p L d η = dgdQ1 w p * L * d * (2 : ℝ) ^ p / η := by rfl
 
 /-- Diminishing power stepsize `α(t) = a / (t + w) ^ p`. -/
 noncomputable def dgdPowerStepsize (a w p : ℝ) (t : ℕ) : ℝ := a / ((t : ℝ) + w) ^ p
 
 /-- Definitional formula for `dgdPowerStepsize`. -/
 theorem dgdPowerStepsize_def (a w p : ℝ) (t : ℕ) :
-    dgdPowerStepsize a w p t = a / ((t : ℝ) + w) ^ p := rfl
+    dgdPowerStepsize a w p t = a / ((t : ℝ) + w) ^ p := by rfl
 
 @[simp, grind =] theorem dgdPowerStepsize_zero (a w p : ℝ) :
     dgdPowerStepsize a w p 0 = a / w ^ p := by simp [dgdPowerStepsize_def]
@@ -738,7 +738,7 @@ noncomputable def dgdY1 (η a w p initErr : ℝ) (t : ℕ) : ℝ :=
 /-- Definitional formula for `dgdY1`. -/
 theorem dgdY1_def (η a w p initErr : ℝ) (t : ℕ) :
     dgdY1 η a w p initErr t =
-      Real.exp (-∑ s ∈ Finset.range t, η * a / ((s : ℝ) + w) ^ p) * initErr := rfl
+      Real.exp (-∑ s ∈ Finset.range t, η * a / ((s : ℝ) + w) ^ p) * initErr := by rfl
 
 /-- Second super-polynomial remainder term `Y_2(t)` for `0 < p < 1`. -/
 noncomputable def dgdY2 (Q0 β η a w p : ℝ) (t : ℕ) : ℝ :=
@@ -749,7 +749,7 @@ noncomputable def dgdY2 (Q0 β η a w p : ℝ) (t : ℕ) : ℝ :=
 theorem dgdY2_def (Q0 β η a w p : ℝ) (t : ℕ) :
     dgdY2 Q0 β η a w p t =
       Q0 / (1 - β) * Real.exp (-(η * a) / 2 * ((t : ℝ) / ((t : ℝ) + w) ^ p)) *
-        ∑ s ∈ Finset.Icc 1 (t / 2 - 1), a ^ 2 / (w + (s : ℝ)) ^ (2 * p) := rfl
+        ∑ s ∈ Finset.Icc 1 (t / 2 - 1), a ^ 2 / (w + (s : ℝ)) ^ (2 * p) := by rfl
 
 /-- Third super-polynomial remainder term `Y_3(t)` for `0 < p < 1`. -/
 noncomputable def dgdY3 (a L R0 β w p η : ℝ) (t : ℕ) : ℝ :=
@@ -762,7 +762,7 @@ theorem dgdY3_def (a L R0 β w p η : ℝ) (t : ℕ) :
     dgdY3 a L R0 β w p η t =
       a * L * R0 / ((1 - β) * w ^ p) *
         (Real.exp (-(η * a) / 2 * (((t : ℝ) - 1) / ((t : ℝ) + w) ^ p)) / (1 - Real.sqrt β) +
-          (Real.sqrt β) ^ ((t - 1) / 2) / (1 - Real.sqrt β)) := rfl
+          (Real.sqrt β) ^ ((t - 1) / 2) / (1 - Real.sqrt β)) := by rfl
 
 /-- Fourth remainder term `Y_4(t)` for `p = 1`. -/
 noncomputable def dgdY4 (a L R0 β w l : ℝ) (t : ℕ) : ℝ :=
@@ -777,7 +777,7 @@ theorem dgdY4_def (a L R0 β w l : ℝ) (t : ℕ) :
       a * L * R0 / (1 - β) *
         (w * (w + 1) ^ (l - 1) / (1 - Real.exp (l / (w + 1)) * Real.sqrt β) *
             (1 / ((t : ℝ) + w) ^ (l + 1)) +
-          (Real.sqrt β) ^ t / ((t : ℝ) - 1 + w)) := rfl
+          (Real.sqrt β) ^ t / ((t : ℝ) - 1 + w)) := by rfl
 
 end CostAssumptionsAndConstants
 

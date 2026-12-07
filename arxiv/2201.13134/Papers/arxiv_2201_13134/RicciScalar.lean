@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: B. Pal, P. Kumar, "Characterization of
-   Einstein Poisson warped product space", arXiv:2201.13134v2, https://arxiv.org/abs/2201.13134v2.
+   Einstein Poisson warped product space", arXiv:2201.13134v3, https://arxiv.org/abs/2201.13134v3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2201_13134.Curvature
 # Contravariant Ricci Tensor, Scalar Curvature, and Constant Scalar Curvature Warped Products
 
 This module completes the formalization of Section 3 and Subsection 3.1 of B. Pal and P. Kumar,
-*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v2`):
+*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v3`):
 
 1. **Warped metric trace decomposition**: `warpedCometric_metricTrace`, expressing
    `tr_{g^f_{(x, y)}}(T)` as `tr_{g_{B, x}}(T(·^h, ·^h)) + f(x)^2 tr_{g_{F, y}}(T(·^v, ·^v))`.
@@ -46,7 +46,7 @@ This module completes the formalization of Section 3 and Subsection 3.1 of B. Pa
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.13134v2`, Section 3 & Subsection 3.1):
+- `main.tex` (`arXiv:2201.13134v3`, Section 3 & Subsection 3.1):
   - Proposition 3.3 `(a)`–`(c)`: `warped_ricciTensor_a` through `warped_ricciTensor_c`.
   - Corollary 3.4 `(a)`–`(c)`: `warped_ricciTensor_casimir_a` through
     `warped_ricciTensor_casimir_c`.

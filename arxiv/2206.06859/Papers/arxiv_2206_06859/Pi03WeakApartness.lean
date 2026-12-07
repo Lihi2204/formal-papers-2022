@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Computability.Primrec.Bitwise
 # $\Pi^0_3$ Unsolvability of Hindman's Theorem under Weak Apartness
 
 This module completes the formalization of Section 3 of Yuke Liao's paper
-(`arXiv:2206.06859v1`, `mypaper_test.tex:593–600, 683–728`), constructing the computable request
+(`arXiv:2206.06859v6`, `mypaper_test.tex:593–600, 683–728`), constructing the computable request
 functions $R_0(n, w)$ and $R(n, w)$ and the computable two-coloring $c(w)$, proving the
 repaired finite-sums block coverage and hitting lemmas, and establishing $\Pi^0_3$ unsolvability
 of Hindman's theorem under weak apartness, proved under standard Lean axioms (`propext`,
@@ -73,21 +73,21 @@ of Hindman's theorem under weak apartness, proved under standard Lean axioms (`p
 
 ## Source correspondence
 
-- Construction of $R_0$, $R$, and $c$ (`mypaper_test.tex:593–600`, `arXiv:2206.06859v1`):
+- Construction of $R_0$, $R$, and $c$ (`mypaper_test.tex:593–600`, `arXiv:2206.06859v6`):
   `pi03R0`, `pi03R`, `pi03Coloring`, `computable₂_pi03R0`, `computable₂_pi03R`,
   `computable_pi03Coloring`, `pi03Coloring_ne_add`.
-- Lemma 3.8 (`\label{lem:final3}`, `mypaper_test.tex:683–701`, `arXiv:2206.06859v1`):
+- Lemma 3.8 (`mypaper_test.tex:683–701`, `arXiv:2206.06859v6`):
   `not_exists_pairwise_ne_pi03R_of_two_pow_lt`, `lem_final3_counterexample_gt_two_pow`,
   `lem_final3`.
-- Lemma 3.9 (`\label{lem:final4}`, `mypaper_test.tex:703–717`, `arXiv:2206.06859v1`):
+- Lemma 3.9 (`mypaper_test.tex:703–717`, `arXiv:2206.06859v6`):
   `lem_final4`.
-- Theorem 3.10 (`\label{thm:c2s3:main1}`, `mypaper_test.tex:719–727`, `arXiv:2206.06859v1`):
+- Theorem 3.10 (`mypaper_test.tex:719–727`, `arXiv:2206.06859v6`):
   `add_mem_finiteSums_of_finiteSums_binaryApart`, `thm_c2s3_main1_step_counterexample`,
   `thm_c2s3_main1`, `pi03_weakApartness_unsolvability`.
 
 ## Formalization Notes
 
-- In Lemma 3.8 (`\label{lem:final3}`, `mypaper_test.tex:683–688`, `arXiv:2206.06859v1`), the
+- In Lemma 3.8 (`mypaper_test.tex:683–688`, `arXiv:2206.06859v6`), the
   printed statement omits the upper bound `r ≤ 2 ^ n = |B^n|`, and its proof writes `\pmod r`
   instead of `\pmod{|B^n|}` (`mypaper_test.tex:697–700`). Since `pi03R n` takes values in
   `bitBlock n` of cardinality `2 ^ n`, no `r > 2 ^ n` values can be pairwise distinct
@@ -95,8 +95,8 @@ of Hindman's theorem under weak apartness, proved under standard Lean axioms (`p
   exhibits a concrete infinite $\Pi^0_3$ witness with weak apartness and `I(n) = i` at
   `r = 2 ^ n + 1`. Adding `r ≤ 2 ^ n` restores Lemma 3.8 (`lem_final3`), which suffices for
   Lemma 3.9 (`r = 2 ^ n`).
-- In the proof of Theorem 3.10 (`\label{thm:c2s3:main1}`, `mypaper_test.tex:726`,
-  `arXiv:2206.06859v1`), the paper infers `w + x ∈ FS(A_i)` solely from `x ∈ A_i`,
+- In the proof of Theorem 3.10 (`mypaper_test.tex:726`,
+  `arXiv:2206.06859v6`), the paper infers `w + x ∈ FS(A_i)` solely from `x ∈ A_i`,
   `w ∈ FS(A_i)`, and `mu x = n < lam w`. This implication fails in general even for computable
   (hence $\Pi^0_3$) infinite sets with weak apartness: on
   `A = {3, 5} ∪ {2 ^ (4 * (k + 1)) | k : ℕ}`, we have `3 ∈ A`, `8 = 3 + 5 ∈ FS(A)`, and
@@ -784,7 +784,7 @@ theorem thm_c2s3_main1 (i : ℕ) (hinf : (pi03Set i).Infinite)
   exact Combinatorics.not_isHindmanSolution_of_ne hw_fs hwx_fs hne
 
 /-- **$\Pi^0_3$ unsolvability of Hindman's theorem with weak apartness** (Theorem 3.10 of
-`arXiv:2206.06859v1`): there exists a computable two-coloring `c : ℕ → Fin 2` (witnessed by
+`arXiv:2206.06859v6`): there exists a computable two-coloring `c : ℕ → Fin 2` (witnessed by
 `pi03Coloring`) such that no $\Pi^0_3$ set with weak apartness is a Hindman solution for `c`. -/
 theorem pi03_weakApartness_unsolvability :
     ∃ c : ℕ → Fin 2, Computable c ∧

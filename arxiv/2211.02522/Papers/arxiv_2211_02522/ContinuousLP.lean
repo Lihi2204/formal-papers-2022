@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Continuous Linear Programming Optimal Solutions and Counterexamples
 
-This module formalizes `Theorem 5.2` of `arXiv:2211.02522v1` under standard Lean axioms, together
+This module formalizes `Theorem 5.2` of `arXiv:2211.02522v2` under standard Lean axioms, together
 with genuine-carrier counterexamples documenting the statement discrepancies in Section 5 and a
 nontrivial witness.
 
@@ -42,7 +42,7 @@ nontrivial witness.
 
 ## Source correspondence
 
-- Repaired `Theorem 5.2` and Fubini adjoint note (`arXiv:2211.02522v1`, `main.tex` lines 496–515):
+- Repaired `Theorem 5.2` and Fubini adjoint note (`arXiv:2211.02522v2`, `main.tex` lines 496–515):
   `continuousLP_eq_of_interior_dual_i`, `continuousLP_eq_of_interior_primal_ii`,
   `continuousLP_repaired_strong_duality_i`, `continuousLP_repaired_strong_duality_ii`,
   `continuousLP_repaired_strong_duality`, `continuousLP_errata_untransposed_adjoint`,

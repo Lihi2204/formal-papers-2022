@@ -1,5 +1,7 @@
 # Triangle Probabilities in Anisotropic Poisson Line Tessellations (`arXiv:2209.14121v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nils Heerten, Julia Krecklenberg, and Christoph Thäle, *"The proportion of triangles in a class of anisotropic Poisson line tessellations"* (`arXiv:2209.14121v1`, submitted 2022-09-28; published in *Journal of Applied Probability*, 2023, DOI: `10.1017/jpr.2023.45`).
 
 All definitions, intermediate calculations, theorems, and corollaries of the paper—together with machine-checked counterexamples for minor intermediate-formula discrepancies documented in `## Formalization Notes`—are formalized in `namespace Papers.arxiv_2209_14121` with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) and zero custom or external axioms.

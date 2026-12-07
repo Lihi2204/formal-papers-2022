@@ -579,7 +579,7 @@ private theorem exists_ball_shift_bound_infiniteConvProduct {X : Type*} [NormedA
     exact (hle.trans_eq (integral_const_mul _ _)).trans ((lt_div_iff₀' hCsum_pos).mp htail).le
   linarith [norm_integral_le_integral_norm d (μ := volume.restrict (Set.Ioi 0))]
 
-/-- **Proposition 3.1 (Levitan part)** (`\label{mkmkpik}`, `main.tex:634-642`): invariance of
+/-- **Proposition 3.1 (Levitan part)** (`main.tex:634-642`): invariance of
 boundedness, continuity, `A`-domain boundedness, and Levitan `(x, Λ', A, C(K))`-almost periodicity
 under the infinite convolution product `infiniteConvProduct R f`. -/
 theorem infiniteConvProduct_levitanAlmostPeriodic {X : Type*} [NormedAddCommGroup X]
@@ -620,7 +620,7 @@ theorem infiniteConvProduct_levitanAlmostPeriodic {X : Type*} [NormedAddCommGrou
   rcases hτ t₀ ht₀ with ⟨τ, hτ_mem, hbound⟩
   exact ⟨τ, hτ_mem, fun t ht ↦ hAF_eq t ▸ hshift τ hbound t ht⟩
 
-/-- **Proposition 3.1 (Bebutov part)** (`\label{mkmkpik}`, `main.tex:634-666`): invariance of
+/-- **Proposition 3.1 (Bebutov part)** (`main.tex:634-666`): invariance of
 boundedness, continuity, `A`-domain boundedness, and Bebutov `(x, Λ', A, C(K))`-uniform recurrence
 under the infinite convolution product `infiniteConvProduct R f`. -/
 theorem infiniteConvProduct_bebutovUniformlyRecurrent {X : Type*} [NormedAddCommGroup X]
@@ -670,7 +670,7 @@ theorem infiniteConvProduct_bebutovUniformlyRecurrent {X : Type*} [NormedAddComm
   refine ⟨m₀, fun k hk t ht ↦ (hbound k t ht).trans ((div_le_iff₀ (by positivity)).mpr ?_)⟩
   nlinarith [(div_lt_iff₀ hε).mp hm₀, show (m₀ : ℝ) ≤ k from Nat.cast_le.mpr hk]
 
-/-- **Remark 3.2(iii)** (`\label{ejha}(iii)`, `main.tex:674-676`): invariance of boundedness,
+/-- **Remark 3.2(iii)** (`main.tex:674-676`): invariance of boundedness,
 continuity, and Levitan `N`-almost periodicity (`E_{η;N} ± E_{η;N} ⊆ E(ε, N)`) under
 `infiniteConvProduct R f`. -/
 theorem infiniteConvProduct_isLevitanNAlmostPeriodic {X : Type*} [NormedAddCommGroup X]
@@ -915,7 +915,7 @@ theorem exists_ball_shift_bound_l1Conv {n : ℕ} {X : Type*} [NormedAddCommGroup
     exact (hle.trans_eq (integral_const_mul _ _)).trans ((lt_div_iff₀' hCsum_pos).mp htail).le
   linarith [norm_integral_le_integral_norm d (μ := volume)]
 
-/-- **Proposition 3.3 (Levitan part)** (`\label{mkmkpik1}`, `main.tex:699-708`): invariance of
+/-- **Proposition 3.3 (Levitan part)** (`main.tex:699-708`): invariance of
 boundedness, continuity, `A`-domain boundedness, and Levitan `(x, Λ', A, C(K))`-almost periodicity
 under the multi-dimensional `L¹` convolution `l1Conv h f`. -/
 theorem l1Conv_levitanAlmostPeriodic {n : ℕ} {X : Type*} [NormedAddCommGroup X]
@@ -953,7 +953,7 @@ theorem l1Conv_levitanAlmostPeriodic {n : ℕ} {X : Type*} [NormedAddCommGroup X
   rcases hτ t₀ ht₀ with ⟨τ, hτ_mem, hbound⟩
   exact ⟨τ, hτ_mem, fun t ht ↦ hAH_eq t ▸ hshift τ hbound t ht⟩
 
-/-- **Proposition 3.3 (Bebutov part)** (`\label{mkmkpik1}`, `main.tex:699-708`): invariance of
+/-- **Proposition 3.3 (Bebutov part)** (`main.tex:699-708`): invariance of
 boundedness, continuity, `A`-domain boundedness, and Bebutov `(x, Λ', A, C(K))`-uniform recurrence
 under the multi-dimensional `L¹` convolution `l1Conv h f`. -/
 theorem l1Conv_bebutovUniformlyRecurrent {n : ℕ} {X : Type*} [NormedAddCommGroup X]
@@ -1063,7 +1063,7 @@ theorem l1Conv_isUniformlyPoissonStable {n : ℕ} {X : Type*} [NormedAddCommGrou
     (isUniformlyPoissonCStable_univ_one_iff.mpr hf_ps) with ⟨hbdd, hps⟩
   exact ⟨hbdd, isUniformlyPoissonCStable_univ_one_iff.mp hps⟩
 
-/-- **Remark 3.4(ii)** (`\label{ejha1}(ii)`, `main.tex:713-715`): invariance of boundedness,
+/-- **Remark 3.4(ii)** (`main.tex:713-715`): invariance of boundedness,
 continuity, and multi-dimensional Levitan `N`-almost periodicity (`E_{η;N} ± E_{η;N} ⊆ E(ε, N)`)
 under `l1Conv h f`. -/
 theorem l1Conv_isLevitanNAlmostPeriodic {n : ℕ} {X : Type*} [NormedAddCommGroup X]

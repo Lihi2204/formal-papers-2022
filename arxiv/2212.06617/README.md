@@ -1,5 +1,7 @@
 # The Objective Deformation Component of a Velocity Field
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bálint Kaszás, Tiemo Pedergnana, and George Haller, *"The Objective Deformation Component of a Velocity Field"* (`arXiv:2212.06617v1`, DOI `10.1016/j.euromechflu.2022.12.007`).
 
 ## Overview

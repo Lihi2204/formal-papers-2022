@@ -87,7 +87,7 @@ topology:
 
 ## Source correspondence
 
-- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v1`, Section 4.5):
+- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v2`, Section 4.5):
   - Lemma `\label{primary-dim0-irrid}`:
     `Papers.arxiv_2209_12960.not_isIrreducible_prmSet_of_krullDimLE_zero`,
     `Papers.arxiv_2209_12960.not_isIrreducible_prmSet_of_ringKrullDim_eq_zero`,

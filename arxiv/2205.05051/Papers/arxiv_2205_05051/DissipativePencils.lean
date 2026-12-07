@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vadym Koval, Patryk Pagacz, "Matrix pencils
-   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v1),
+   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v3),
    https://arxiv.org/abs/2205.05051, DOI: https://doi.org/10.1016/j.laa.2022.10.021. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Dissipative Hamiltonian Linear Pencils with Universal Numerical Range
 
 This module formalizes the dissipative Hamiltonian linear-pencil results of Koval and Pagacz,
-*Matrix pencils with the numerical range equal to the whole complex plane* (`arXiv:2205.05051v1`):
+*Matrix pencils with the numerical range equal to the whole complex plane* (`arXiv:2205.05051v3`):
 if $A = R_1 + J_1$ and $B = R_2 + J_2$ have positive semidefinite Hermitian parts $R_1, R_2 \ge 0$
 and skew-Hermitian parts $J_1, J_2$ (equivalently $A + A^* \ge 0$ and $B + B^* \ge 0$), then
 $W(A\lambda + B) = \mathbb{C}$ if and only if $A$ and $B$ (and $R_1, R_2, J_1, J_2$) share a
@@ -51,7 +51,7 @@ All public declarations below live in `Papers.arxiv_2205_05051`:
 
 ## Source correspondence
 
-- `numericalRange.tex` (`arXiv:2205.05051v1`):
+- `numericalRange.tex` (`arXiv:2205.05051v3`):
   - Abstract (line 51), Section 1 (lines 105--107), and Section 2 (Theorem 2.2, lines
     220--244): `hasCommonIsotropicVec_of_posSemidef_skew_decomp`,
     `hasCommonIsotropicVec_of_posSemidef_add_conjTranspose`,

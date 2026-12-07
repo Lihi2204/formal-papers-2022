@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph O'Rourke, "Every Combinatorial
-   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v1), https://arxiv.org/abs/2212.14721.
+   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v2), https://arxiv.org/abs/2212.14721.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2212_14721.ZCutTree
 /-!
 # Section 4: Disjoint Faces, Single-Vertex Sharing, and the Tetrahedron Classification
 
-Formalizes Section 4 (*No Pair of Disjoint Faces*, `arXiv:2212.14721v1`, lines 403–474) on
+Formalizes Section 4 (*No Pair of Disjoint Faces*, `arXiv:2212.14721v2`, lines 403–474) on
 combinatorial polyhedral maps `M : SimpleGraph.PolyhedralMap D` under standard Lean axioms:
 
 1. **Face Incidence Relations** (`FacesDisjoint`, `FacesShareSingleVert`, `FacesShareEdge`):

@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Advection-Diffusion-Reaction Benchmarks and End-to-End PiTSBiCG Witness
 
 Formalization of Section 4 (`Numerical evidences`) of Mohamed Kamel Riahi, *PiTSBiCG: Parallel in
-Time Stable Bi-Conjugate Gradient Algorithm* (`arXiv:2203.10148`), under standard Lean axioms.
+Time Stable Bi-Conjugate Gradient Algorithm* (`arXiv:2203.10148v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Time Stable Bi-Conjugate Gradient Algorithm* (`arXiv:2203.10148`), under standar
   `Papers.arxiv_2203_10148.benchmarkHorizon`, `Papers.arxiv_2203_10148.benchmarkHorizonNNReal`,
   `Papers.arxiv_2203_10148.subdomainCount`, `Papers.arxiv_2203_10148.subdomainTimeStep`,
   strict coercivity and unique solvability of Backward Euler steps (`isCoercive_backwardEuler_*`,
-  `existsUnique_backwardEuler_*`), and sign analysis of `\eqref{eqtest}`
+  `existsUnique_backwardEuler_*`), and sign analysis of Eq. (9)
   (`energyFormH1_negDiffusivity_neg`, `not_uniformlyEllipticOn_negDiffusivity`,
   `not_isCoercive_negDiffusivity`, `isCoercive_posDiffusivity`).
 - `Papers.arxiv_2203_10148.exists_adr_pitsbicg_joint_witness`,
@@ -65,7 +65,7 @@ Time Stable Bi-Conjugate Gradient Algorithm* (`arXiv:2203.10148`), under standar
 ## Source correspondence
 
 - `pitsbicg-riahi2021.tex`, Section 4 (`Numerical evidences`):
-  - Model PDE `\eqref{eqtest}` and three benchmark coefficient regimes (Diffusion,
+  - Model PDE Eq. (9) and three benchmark coefficient regimes (Diffusion,
     Diffusion-Reaction, Advection-Diffusion-Reaction): `diffusivityMatrix`,
     `rotationalAdvection`, `constReaction`, `IsParabolicWeakSolution`, and the parabolic and
     Backward Euler well-posedness theorems.
@@ -80,7 +80,7 @@ Time Stable Bi-Conjugate Gradient Algorithm* (`arXiv:2203.10148`), under standar
 
 ## Formalization Notes
 
-- In `\eqref{eqtest}` (`pitsbicg-riahi2021.tex`, Section 4), the diffusion term in the parabolic
+- In Eq. (9) (`pitsbicg-riahi2021.tex`, Section 4), the diffusion term in the parabolic
   PDE is printed with a plus sign $+\nabla\cdot(\mu(t,x)\nabla y)$ instead of
   $-\nabla\cdot(\mu(t,x)\nabla y)$. In divergence form $-\partial_i(a^{ij}\partial_j y)$, the
   printed sign corresponds to $a = -\mu I$, whose quadratic form is strictly negative on every
@@ -90,7 +90,7 @@ Time Stable Bi-Conjugate Gradient Algorithm* (`arXiv:2203.10148`), under standar
   coercive (`isCoercive_posDiffusivity`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,7 +111,7 @@ private lemma euclideanSpace_fin2_norm_sq (x : EuclideanSpace ℝ (Fin 2)) :
   simp only [Real.norm_eq_abs, sq_abs]
 
 /-- Open unit square `(-1 / 2, 1 / 2)^2` centered at the origin in `EuclideanSpace ℝ (Fin 2)`. -/
-def unitSquareSet : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def unitSquareSet : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 ∈ Set.Ioo (-1 / 2 : ℝ) (1 / 2) ∧ x 1 ∈ Set.Ioo (-1 / 2 : ℝ) (1 / 2)}
 /-- Definitional expansion of `unitSquareSet`. -/
 theorem unitSquareSet_def : unitSquareSet = {x : EuclideanSpace ℝ (Fin 2) |
@@ -128,7 +128,7 @@ theorem isOpen_unitSquareSet : IsOpen unitSquareSet :=
 
 /-- Computational domain `Ω = (-1 / 2, 1 / 2)^2` as an open subset of
 `EuclideanSpace ℝ (Fin 2)`. -/
-def unitSquareDomain : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def unitSquareDomain : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 2)) :=
   ⟨unitSquareSet, isOpen_unitSquareSet⟩
 /-- Definitional expansion of `unitSquareDomain`. -/
 theorem unitSquareDomain_def : unitSquareDomain = ⟨unitSquareSet, isOpen_unitSquareSet⟩ := rfl
@@ -190,7 +190,7 @@ abbrev StateSpaceL2 := MeasureTheory.Lp ℝ 2
 
 /-- Open sub-strip `(-1 / 2 + k / N, -1 / 2 + (k + 1) / N) × (-1 / 2, 1 / 2)` inside
 `unitSquareDomain`. -/
-def subStripSet (N k : ℕ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def subStripSet (N k : ℕ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 ∈ Set.Ioo (-1 / 2 + (k : ℝ) / N) (-1 / 2 + ((k + 1 : ℕ) : ℝ) / N) ∧
     x 1 ∈ Set.Ioo (-1 / 2 : ℝ) (1 / 2)}
 
@@ -238,7 +238,7 @@ theorem memLp_indicator_subStripSet (N k : ℕ) :
   by_cases hx : x ∈ subStripSet N k <;> simp [hx]
 
 /-- Indicator element in `StateSpaceL2` of the `k`-th open strip `subStripSet N k`. -/
-def stripMode (N k : ℕ) : StateSpaceL2 :=
+@[expose] def stripMode (N k : ℕ) : StateSpaceL2 :=
   (memLp_indicator_subStripSet N k).toLp (Set.indicator (subStripSet N k) (fun _ ↦ (1 : ℝ)))
 
 private lemma stripMode_ae_eq (N k : ℕ) :
@@ -280,7 +280,7 @@ private lemma inner_stripMode_eq_zero (N : ℕ) {j k : ℕ} (hjk : j ≠ k) :
   rw [MeasureTheory.integral_congr_ae hzero, MeasureTheory.integral_zero]
 
 /-- Normalized strip mode `(‖stripMode N k‖)⁻¹ • stripMode N k` in `StateSpaceL2`. -/
-def unitStripMode (N k : ℕ) : StateSpaceL2 := (‖stripMode N k‖)⁻¹ • stripMode N k
+@[expose] def unitStripMode (N k : ℕ) : StateSpaceL2 := (‖stripMode N k‖)⁻¹ • stripMode N k
 
 /-- Definitional expansion of `unitStripMode`. -/
 theorem unitStripMode_def (N k : ℕ) :
@@ -302,7 +302,7 @@ theorem not_finiteDimensional_stateSpaceL2 : ¬ FiniteDimensional ℝ StateSpace
   rw [Fintype.card_fin] at hcard; omega
 
 /-- Pointwise Gaussian density `x ↦ Real.exp (-c * ‖x‖ ^ 2)` on `EuclideanSpace ℝ (Fin 2)`. -/
-def gaussianFun (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ := Real.exp (-c * ‖x‖ ^ 2)
+@[expose] def gaussianFun (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ := Real.exp (-c * ‖x‖ ^ 2)
 
 /-- Definitional expansion of `gaussianFun`. -/
 theorem gaussianFun_def (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -337,7 +337,7 @@ theorem memLp_gaussianFun (c : ℝ) :
   exact Real.exp_le_exp.mpr (by linarith)
 
 /-- Gaussian initial condition `y₀(x) = Real.exp (-c * ‖x‖ ^ 2)` in `StateSpaceL2`. -/
-def gaussianInitial (c : ℝ) : StateSpaceL2 := (memLp_gaussianFun c).toLp (gaussianFun c)
+@[expose] def gaussianInitial (c : ℝ) : StateSpaceL2 := (memLp_gaussianFun c).toLp (gaussianFun c)
 
 /-- Definitional expansion of `gaussianInitial`. -/
 theorem gaussianInitial_def (c : ℝ) :
@@ -448,7 +448,7 @@ end DomainAndStateSpace
 section SpatialOperatorsAndParabolic
 
 /-- Constant isotropic diffusivity matrix field `x ↦ mu • 1` on `EuclideanSpace ℝ (Fin 2)`. -/
-def diffusivityMatrix (mu : ℝ) : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def diffusivityMatrix (mu : ℝ) : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ :=
   fun _ ↦ mu • (1 : Matrix (Fin 2) (Fin 2) ℝ)
 /-- Definitional expansion of `diffusivityMatrix`. -/
 theorem diffusivityMatrix_def (mu : ℝ) :
@@ -458,7 +458,7 @@ theorem diffusivityMatrix_def (mu : ℝ) :
     diffusivityMatrix mu x = mu • (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
 
 /-- Divergence-free rotational advection field `x ↦ (-x 1, x 0)` on `EuclideanSpace ℝ (Fin 2)`. -/
-def rotationalAdvection (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def rotationalAdvection (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-x 1, x 0]
 /-- Definitional expansion of `rotationalAdvection`. -/
 theorem rotationalAdvection_def (x : EuclideanSpace ℝ (Fin 2)) :
@@ -491,7 +491,7 @@ theorem norm_rotationalAdvection_le_one :
   intro x hx; rw [norm_rotationalAdvection_eq]; exact (norm_lt_one_of_mem_unitSquareDomain hx).le
 
 /-- Constant reaction coefficient field `x ↦ r` on `EuclideanSpace ℝ (Fin 2)`. -/
-def constReaction (r : ℝ) : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ r
+@[expose] def constReaction (r : ℝ) : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ r
 /-- Definitional expansion of `constReaction`. -/
 theorem constReaction_def (r : ℝ) : constReaction r = fun _ ↦ r := rfl
 /-- Pointwise evaluation of `constReaction`. -/
@@ -554,34 +554,34 @@ theorem memLp_energyIntegrand_advectionDiffusionReaction :
     norm_rotationalAdvection_le_one (1 / 2)
 
 /-- Finite element spatial mesh size `h = 2 · 10⁻²` from Section 4 of `arXiv:2203.10148`. -/
-def femMeshSize : ℝ := 2 / 100
+@[expose] def femMeshSize : ℝ := 2 / 100
 /-- Definitional expansion of `femMeshSize`. -/
 theorem femMeshSize_def : femMeshSize = 2 / 100 := rfl
 /-- Positivity of `femMeshSize`. -/
 theorem femMeshSize_pos : 0 < femMeshSize := by rw [femMeshSize_def]; norm_num
 
 /-- Backward Euler time-marching step size `dt = 10⁻³` from Section 4 of `arXiv:2203.10148`. -/
-def backwardEulerStep : ℝ := 1 / 1000
+@[expose] def backwardEulerStep : ℝ := 1 / 1000
 /-- Definitional expansion of `backwardEulerStep`. -/
 theorem backwardEulerStep_def : backwardEulerStep = 1 / 1000 := rfl
 /-- Positivity of `backwardEulerStep`. -/
 theorem backwardEulerStep_pos : 0 < backwardEulerStep := by rw [backwardEulerStep_def]; norm_num
 
 /-- Physical simulation time horizon `T = 6.4 = 32 / 5` from Section 4 of `arXiv:2203.10148`. -/
-def benchmarkHorizon : ℝ := 32 / 5
+@[expose] def benchmarkHorizon : ℝ := 32 / 5
 /-- Definitional expansion of `benchmarkHorizon`. -/
 theorem benchmarkHorizon_def : benchmarkHorizon = 32 / 5 := rfl
 /-- Positivity of `benchmarkHorizon`. -/
 theorem benchmarkHorizon_pos : 0 < benchmarkHorizon := by rw [benchmarkHorizon_def]; norm_num
 
 /-- Nonnegative real physical time horizon `T = 32 / 5`. -/
-def benchmarkHorizonNNReal : ℝ≥0 := ⟨32 / 5, by norm_num⟩
+@[expose] def benchmarkHorizonNNReal : ℝ≥0 := ⟨32 / 5, by norm_num⟩
 /-- Real coercion of `benchmarkHorizonNNReal` equals `benchmarkHorizon`. -/
 @[simp, grind =] theorem coe_benchmarkHorizonNNReal :
     (benchmarkHorizonNNReal : ℝ) = benchmarkHorizon := rfl
 
 /-- Parallel-in-time subdomain count `N = 2 ^ n` (tested for `n ∈ {2, 3, 4, 5, 6}`). -/
-def subdomainCount (n : ℕ) : ℕ := 2 ^ n
+@[expose] def subdomainCount (n : ℕ) : ℕ := 2 ^ n
 /-- Definitional expansion of `subdomainCount`. -/
 theorem subdomainCount_def (n : ℕ) : subdomainCount n = 2 ^ n := rfl
 /-- Positivity of `subdomainCount n`. -/
@@ -590,7 +590,7 @@ theorem subdomainCount_pos (n : ℕ) : 0 < subdomainCount n := Nat.two_pow_pos n
 theorem subdomainCount_ne_zero (n : ℕ) : subdomainCount n ≠ 0 := (subdomainCount_pos n).ne'
 
 /-- Subdomain time step `Δt_n = benchmarkHorizon / 2 ^ n` on `[0, benchmarkHorizon]`. -/
-def subdomainTimeStep (n : ℕ) : ℝ := subintervalStep benchmarkHorizon (subdomainCount n)
+@[expose] def subdomainTimeStep (n : ℕ) : ℝ := subintervalStep benchmarkHorizon (subdomainCount n)
 /-- Definitional expansion of `subdomainTimeStep`. -/
 theorem subdomainTimeStep_def (n : ℕ) :
     subdomainTimeStep n = subintervalStep benchmarkHorizon (subdomainCount n) := rfl
@@ -612,7 +612,7 @@ theorem timeBreakpoint_benchmarkHorizon_self (n : ℕ) :
 
 /-- Variational weak-solution predicate on `[0, benchmarkHorizon] × unitSquareDomain` for the
 autonomous parabolic Dirichlet problem `∂ₜu - ∇·(mu ∇u) + uField·∇u + r u = f` with `u(0) = u₀`. -/
-def IsParabolicWeakSolution (mu : ℝ)
+@[expose] def IsParabolicWeakSolution (mu : ℝ)
     (uField : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) (r : ℝ)
     (f : ℝ → StrongDual ℝ (TauCeti.W1p0 MeasureTheory.volume unitSquareDomain 2))
     (u₀ : StateSpaceL2) (u : ℝ → TauCeti.W1p0 MeasureTheory.volume unitSquareDomain 2)
@@ -781,11 +781,12 @@ theorem unique_parabolicWeakSolution_advectionDiffusionReaction
 
 end SpatialOperatorsAndParabolic
 
-/-! ### 3. Backward Euler Coercivity and Diffusion Sign Discrepancy in `\eqref{eqtest}` -/
+/-! ### 3. Backward Euler Coercivity and Diffusion Sign Discrepancy in Eq. (9) -/
 
 section BackwardEulerAndSignErratum
 
 /-- Backward Euler spatial diffusivity coefficient `(dt * mu) • 1`. -/
+@[expose]
 def backwardEulerDiffusivity (dt mu : ℝ) : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ :=
   diffusivityMatrix (dt * mu)
 /-- Definitional expansion of `backwardEulerDiffusivity`. -/
@@ -793,7 +794,7 @@ theorem backwardEulerDiffusivity_def (dt mu : ℝ) :
     backwardEulerDiffusivity dt mu = diffusivityMatrix (dt * mu) := rfl
 
 /-- Backward Euler spatial advection coefficient `x ↦ dt • u x`. -/
-def backwardEulerAdvection (dt : ℝ)
+@[expose] def backwardEulerAdvection (dt : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun x ↦ dt • u x
 /-- Definitional expansion of `backwardEulerAdvection`. -/
@@ -802,7 +803,7 @@ theorem backwardEulerAdvection_def (dt : ℝ)
     backwardEulerAdvection dt u x = dt • u x := rfl
 
 /-- Backward Euler spatial reaction coefficient `x ↦ 1 + dt * r`. -/
-def backwardEulerReaction (dt r : ℝ) : EuclideanSpace ℝ (Fin 2) → ℝ :=
+@[expose] def backwardEulerReaction (dt r : ℝ) : EuclideanSpace ℝ (Fin 2) → ℝ :=
   constReaction (1 + dt * r)
 /-- Definitional expansion of `backwardEulerReaction`. -/
 theorem backwardEulerReaction_def (dt r : ℝ) :
@@ -946,7 +947,7 @@ theorem exists_w1p0_gradient_ne_zero :
     unitSquareDomain_subset_ball w.2
   rw [hgrad, norm_zero, mul_zero] at hpoinc; linarith [norm_pos_iff.mpr hw]
 
-/-- Sign discrepancy in `\eqref{eqtest}`: for `mu > 0` and `TauCeti.W1p.gradient w ≠ 0`,
+/-- Sign discrepancy in Eq. (9): for `mu > 0` and `TauCeti.W1p.gradient w ≠ 0`,
 `diffusivityMatrix (-mu)` gives a strictly negative quadratic form while `diffusivityMatrix mu`
 gives a strictly positive quadratic form. -/
 theorem energyFormH1_negDiffusivity_neg {mu : ℝ} (hmu : 0 < mu)
@@ -1011,10 +1012,10 @@ end BackwardEulerAndSignErratum
 section EndToEndWitness
 
 /-- First normalized Haar-strip mode in `StateSpaceL2`, supported on `(-1/2, 0) × (-1/2, 1/2)`. -/
-def adrModeZero : StateSpaceL2 := unitStripMode 2 0
+@[expose] def adrModeZero : StateSpaceL2 := unitStripMode 2 0
 
 /-- Second normalized Haar-strip mode in `StateSpaceL2`, supported on `(0, 1/2) × (-1/2, 1/2)`. -/
-def adrModeOne : StateSpaceL2 := unitStripMode 2 1
+@[expose] def adrModeOne : StateSpaceL2 := unitStripMode 2 1
 
 /-- Unit norm of `adrModeZero` in `StateSpaceL2`. -/
 @[simp, grind =]
@@ -1049,7 +1050,7 @@ theorem inner_adrModeZero_gaussianInitial_pos (c : ℝ) : 0 < ⟪adrModeZero, ga
   exact mul_pos hnorm_pos (inner_stripMode_gaussianInitial_pos (by decide : 0 < 2) c)
 
 /-- Non-expansive coarse propagator `G_coarse = (1 / 2) • id` on `StateSpaceL2`. -/
-def adrWitnessCoarseOp : StateSpaceL2 →L[ℝ] StateSpaceL2 :=
+@[expose] def adrWitnessCoarseOp : StateSpaceL2 →L[ℝ] StateSpaceL2 :=
   (1 / 2 : ℝ) • ContinuousLinearMap.id ℝ StateSpaceL2
 /-- Definitional expansion of `adrWitnessCoarseOp`. -/
 theorem adrWitnessCoarseOp_def :
@@ -1066,7 +1067,7 @@ theorem norm_adrWitnessCoarseOp_le : ‖adrWitnessCoarseOp‖ ≤ 1 := by
 
 /-- Non-symmetric fine propagator `F_fine = G_coarse + (1 / 20) • |adrModeOne⟩⟨adrModeZero|`
 on `StateSpaceL2`. -/
-def adrWitnessFineOp : StateSpaceL2 →L[ℝ] StateSpaceL2 :=
+@[expose] def adrWitnessFineOp : StateSpaceL2 →L[ℝ] StateSpaceL2 :=
   adrWitnessCoarseOp +
     (1 / 20 : ℝ) • ((InnerProductSpace.toDual ℝ StateSpaceL2 adrModeZero).smulRight adrModeOne)
 /-- Definitional expansion of `adrWitnessFineOp`. -/

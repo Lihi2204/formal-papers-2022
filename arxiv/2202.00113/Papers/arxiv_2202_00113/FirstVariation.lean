@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrew Corbett, Dmitry Kangin, "Imbedding
-   Deep Neural Networks", arXiv:2202.00113 (v1), https://arxiv.org/abs/2202.00113. Original
+   Deep Neural Networks", arXiv:2202.00113 (v2), https://arxiv.org/abs/2202.00113. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import TauCeti.Analysis.ODE.Gronwall.Interior
 This module formalizes the Gateaux first variation of the Bolza objective, Fermat stationarity at
 local minima, the linearized state perturbation ODE `IsVariationalTrajectory`, constructive
 existence via `ODE.nonautFlow`, and constructive Gateaux differentiability of perturbed Neural ODE
-flows and Bolza objectives for `arXiv:2202.00113v1` (*Imbedding Deep Neural Networks*, Andrew
+flows and Bolza objectives for `arXiv:2202.00113v2` (*Imbedding Deep Neural Networks*, Andrew
 Corbett and Dmitry Kangin) in Lean with standard Lean axioms.
 
 ## Main declarations

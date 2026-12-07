@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Castillo, D. Mbouna, "Proof of two
-   conjectures on Askey-Wilson polynomials", arXiv:2202.02637, https://arxiv.org/abs/2202.02637,
+   conjectures on Askey-Wilson polynomials", arXiv:2202.02637v3, https://arxiv.org/abs/2202.02637,
    DOI: https://doi.org/10.1090/proc/16250. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FieldSimp
 # Algebraic Elimination Identities for Higher-Order Askey–Wilson Derivatives
 
 This module establishes the recurrence and elimination identities from Section 2 of K. Castillo
-and D. Mbouna, *Proof of two conjectures on Askey–Wilson polynomials* (`arXiv:2202.02637`), under
+and D. Mbouna, *Proof of two conjectures on Askey–Wilson polynomials* (`arXiv:2202.02637v3`), under
 standard Lean axioms over any field `K` of characteristic zero with `r ≠ 0` and `(r ^ 2) ^ m ≠ 1`
 (`m ≥ 1`). Given monic polynomial sequences `(P_n)` and
 `P_n^{[k]} = (γ_n! / γ_{n+k}!) D_q^k P_{n+k}` (`k ≥ 1`) satisfying three-term recurrences, we
@@ -43,21 +43,20 @@ polynomial relations for `P_n^{[k-1]}` and `P_{n+1}^{[k-1]}` without dividing by
 ## Source correspondence
 
 * `main.tex` (Section 2, lines 172–236):
-  `\eqref{1a}` (`awDeriv_rec1`), `\eqref{1b}` (`awDeriv_rec2`), `\eqref{3}` (`elim_eq_three`),
-  `\eqref{4}` (`elim_eq_four`), `\eqref{3b}` (`elim_eq_three_b`), `\eqref{3a}` (`elim_eq_three_a`),
-  `\eqref{6}` (`elim_eq_six`), `\eqref{7}` (`elim_eq_seven`).
+  Eq. (6)–(13) (`awDeriv_rec1`, `awDeriv_rec2`, `elim_eq_three`, `elim_eq_four`,
+  `elim_eq_three_b`, `elim_eq_three_a`, `elim_eq_six`, `elim_eq_seven`).
 
 ## Formalization Notes
 
 Two statement discrepancies in Section 2 of `main.tex`
-(`arXiv:2202.02637`) are resolved here under standard Lean axioms without extra hypotheses:
+(`arXiv:2202.02637v3`) are resolved here under standard Lean axioms without extra hypotheses:
 (1) line 206 printed the linear `X`-coefficient of `γ_{n+2} Dtilde_n(x)` as `δ_k γ_n / γ_{n+1}`,
-whereas the exact coefficient produced by `\eqref{1a}`–`\eqref{1b}` is `δ_n γ_k / γ_{n+1}` (used
-in `elimDTilde`); (2) `\eqref{6}` (`elim_eq_six`) and shifted `\eqref{7}` (`elim_eq_seven`) are
-formulated polynomial-multiply without assuming `F_n ≠ 0` or dividing by `D_n(x)` upfront.
+whereas the exact coefficient produced by the coupled recurrences is `δ_n γ_k / γ_{n+1}` (used
+in `elimDTilde`); (2) Eq. (12) (`elim_eq_six`) and shifted Eq. (13) (`elim_eq_seven`) are
+formulated polynomially without assuming `F_n ≠ 0` or dividing by `D_n(x)` upfront.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_02637
 
@@ -261,7 +260,7 @@ noncomputable def monicAWDerivSeq (r : K) (P : ℕ → K[X]) (k n : ℕ) : K[X] 
 
 /-- Explicit formula for `monicAWDerivSeq`. -/
 theorem monicAWDerivSeq_def (r : K) (P : ℕ → K[X]) (k n : ℕ) : monicAWDerivSeq r P k n =
-    C (awGammaFact r n / awGammaFact r (n + k)) * (awDeriv r)^[k] (P (n + k)) := rfl
+    C (awGammaFact r n / awGammaFact r (n + k)) * (awDeriv r)^[k] (P (n + k)) := by rfl
 
 /-- At `k = 0`, `monicAWDerivSeq r P 0 n = P n` whenever `(r ^ 2) ^ m ≠ 1` for `m ≥ 1`. -/
 @[simp, grind =] theorem monicAWDerivSeq_zero {r : K} (hr0 : r ≠ 0)
@@ -339,7 +338,7 @@ theorem elimD_def (r : K) (B C_rec B_k C_k : ℕ → K) (k n : ℕ) :
     elimD r B C_rec B_k C_k k n = C (awDelta r (k + 1) / awGamma r (n - 1) * C_k (n - 1) -
         awAlpha r / awGamma r (n + k - 1) * C_rec (n + k - 1)) * X +
       C (-B (n + k - 1) * C_k (n - 1) / awGamma r (n - 1) +
-        B_k (n - 1) * C_rec (n + k - 1) / awGamma r (n + k - 1)) := rfl
+        B_k (n - 1) * C_rec (n + k - 1) / awGamma r (n + k - 1)) := by rfl
 
 /-- Scalar `E_n` multiplying `U_2 D_q^2 P_n^{[k-1]}` and `S_q D_q P_n^{[k-1]}` after eliminating
 `D_q P_{n-1}^{[k-1]}`. -/
@@ -349,7 +348,7 @@ def elimE (r : K) (C_rec C_k : ℕ → K) (k n : ℕ) : K :=
 /-- Explicit formula for `elimE`. -/
 theorem elimE_def (r : K) (C_rec C_k : ℕ → K) (k n : ℕ) :
     elimE r C_rec C_k k n = awGamma r (k + 1) / awGamma r (n - 1) * C_k (n - 1) -
-      C_rec (n + k - 1) / awGamma r (n + k - 1) := rfl
+      C_rec (n + k - 1) / awGamma r (n + k - 1) := by rfl
 
 /-- Scalar `F_n` coupling consecutive indices `n` and `n + 1` in the elimination system. -/
 def elimF (r : K) (C_rec C_k : ℕ → K) (k n : ℕ) : K :=
@@ -360,7 +359,7 @@ def elimF (r : K) (C_rec C_k : ℕ → K) (k n : ℕ) : K :=
 theorem elimF_def (r : K) (C_rec C_k : ℕ → K) (k n : ℕ) :
     elimF r C_rec C_k k n = awGamma r (n + k) / (awGamma r (n + 1) * awGamma r (n - 1)) *
       C_k (n - 1) - awGamma r n / (awGamma r (n + 1) * awGamma r (n + k - 1)) *
-      C_rec (n + k - 1) := rfl
+      C_rec (n + k - 1) := by rfl
 
 /-- Exact linear polynomial `Dtilde_n(x)` eliminating `D_q P_{n+2}^{[k-1]}` between the shifted
 recurrences, with leading coefficient `δ_n γ_k / (γ_{n+1} γ_{n+2})`. -/
@@ -371,7 +370,8 @@ noncomputable def elimDTilde (r : K) (B B_k : ℕ → K) (k n : ℕ) : K[X] :=
 /-- Explicit formula for `elimDTilde`. -/
 theorem elimDTilde_def (r : K) (B B_k : ℕ → K) (k n : ℕ) : elimDTilde r B B_k k n =
     C (awDelta r n * awGamma r k / (awGamma r (n + 1) * awGamma r (n + 2))) * X +
-      C ((B (n + k) - awGamma r (n + k + 1) / awGamma r (n + 1) * B_k n) / awGamma r (n + 2)) := rfl
+      C ((B (n + k) - awGamma r (n + k + 1) / awGamma r (n + 1) * B_k n) / awGamma r (n + 2)) := by
+  rfl
 
 /-- Scalar `Etilde_n = γ_n γ_k / (γ_{n+1} γ_{n+2})` in the shifted elimination identity. -/
 def elimETilde (r : K) (k n : ℕ) : K :=
@@ -379,7 +379,7 @@ def elimETilde (r : K) (k n : ℕ) : K :=
 
 /-- Explicit formula for `elimETilde`. -/
 theorem elimETilde_def (r : K) (k n : ℕ) : elimETilde r k n =
-    awGamma r n * awGamma r k / (awGamma r (n + 1) * awGamma r (n + 2)) := rfl
+    awGamma r n * awGamma r k / (awGamma r (n + 1) * awGamma r (n + 2)) := by rfl
 
 /-- Quadratic polynomial `f_n(x) = E_n Etilde_n U_2 - D_n Dtilde_n + F_n F_{n+1}`. -/
 noncomputable def elimPolyF (r : K) (B C_rec B_k C_k : ℕ → K) (k n : ℕ) : K[X] :=
@@ -391,7 +391,7 @@ noncomputable def elimPolyF (r : K) (B C_rec B_k C_k : ℕ → K) (k n : ℕ) : 
 theorem elimPolyF_def (r : K) (B C_rec B_k C_k : ℕ → K) (k n : ℕ) :
     elimPolyF r B C_rec B_k C_k k n = C (elimE r C_rec C_k k n * elimETilde r k n) * awU2 r -
       elimD r B C_rec B_k C_k k n * elimDTilde r B B_k k n +
-      C (elimF r C_rec C_k k n * elimF r C_rec C_k k (n + 1)) := rfl
+      C (elimF r C_rec C_k k n * elimF r C_rec C_k k (n + 1)) := by rfl
 
 /-- Linear polynomial `g_n(x) = Etilde_n D_n - E_n Dtilde_n`. -/
 noncomputable def elimPolyG (r : K) (B C_rec B_k C_k : ℕ → K) (k n : ℕ) : K[X] :=
@@ -401,7 +401,7 @@ noncomputable def elimPolyG (r : K) (B C_rec B_k C_k : ℕ → K) (k n : ℕ) : 
 /-- Explicit formula for `elimPolyG`. -/
 theorem elimPolyG_def (r : K) (B C_rec B_k C_k : ℕ → K) (k n : ℕ) :
     elimPolyG r B C_rec B_k C_k k n = C (elimETilde r k n) * elimD r B C_rec B_k C_k k n -
-      C (elimE r C_rec C_k k n) * elimDTilde r B B_k k n := rfl
+      C (elimE r C_rec C_k k n) * elimDTilde r B B_k k n := by rfl
 
 private lemma natDegree_C_mul_X_add_C_le (a b : K) : (C a * X + C b).natDegree ≤ 1 :=
   (natDegree_add_le _ _).trans (max_le ((natDegree_C_mul_le a X).trans (by simp)) (by simp))

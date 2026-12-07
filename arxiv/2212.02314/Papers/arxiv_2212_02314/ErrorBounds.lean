@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2212_02314.LocalRobustness
 
+import PaperLib.Analysis.Matrix.SkewHermitianSpectral
 import PaperLib.Analysis.Matrix.TransientGrowth.Basic
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.MeanInequalities
@@ -46,11 +47,16 @@ proved under standard Lean axioms.
   `eventually_missRate_le_exp_adversarialSanov`, `eventually_inv_mul_log_missRate_le`: uniform
   asymptotic worst-case miss-rate bound under commuting `ρ₁, ρ₀` and `(1 / n) * log (τ n) → 0`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- Section 3, Theorem 1 (`MAIN_IFAC_draft.tex`, lines 448–493): in `arXiv:2212.02314v1`, the
-  literal set `R = {ρ̂^{(n)} ∈ S^{⊗ n} : ρ̂^{(n)} - τ(n) ρ₀^{⊗ n} = Π₁^{n*}}` conflates an
-  operator identity with the miss-decision region, and eq. (20) (`lines 486–491`) treats
+- Section 3, Theorem 1 (`MAIN_IFAC_draft.tex`, lines 448–493): Audenaert quantum Chernoff bounds
+  and commuting distributionally robust Sanov bounds.
+
+## Formalization Notes
+
+- In `arXiv:2212.02314v1` (`MAIN_IFAC_draft.tex`, lines 448–493), the literal set
+  `R = {ρ̂^{(n)} ∈ S^{⊗ n} : ρ̂^{(n)} - τ(n) ρ₀^{⊗ n} = Π₁^{n*}}` in Eq. (20) (line 451) conflates
+  an operator identity with the miss-decision region, and Eq. (24) (lines 485–491) treats
   independent site distortions `⨂_{i=1}^n α_{(i)}` as i.i.d. `ρ₁'^{* ⊗ n}` without commuting
   pinching. Here `sanovMissRegion` and `adversarialSanovExponent` formulate the single-letter
   Sanov miss region, and `eventually_missRate_le_exp_adversarialSanov` proves the uniform bound
@@ -58,7 +64,7 @@ proved under standard Lean axioms.
   `(1 / n) * log (τ n) → 0` (see `README.md#formalization-notes` and `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -414,7 +420,7 @@ theorem falseAlarmRate_helstromProj_le_rpow (n : ℕ) {τ : ℝ} (hτ : 0 < τ)
       τ ^ (s - 1) * (RCLike.re (cfc (fun t : ℝ ↦ t ^ (1 - s)) ρ₁ *
         cfc (fun t : ℝ ↦ t ^ s) ρ₀).trace) ^ n := by
   set P := helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)
-  have h1P : (1 - P).PosSemidef := (isEffect_iff_posSemidef.mp (isEffect_helstromProj _ _ _)).2
+  have h1P : (1 - P).PosSemidef := (Matrix.isEffect_iff.mp (isEffect_helstromProj _ _ _)).2
   have hmiss := h1P.re_trace_mul_nonneg (IsDensityMatrix.tensorState n hρ₁).posSemidef
   have hw := weighted_helstrom_error_le_rpow hτ (IsDensityMatrix.tensorState n hρ₁).posSemidef
     (IsDensityMatrix.tensorState n hρ₀).posSemidef hs
@@ -437,7 +443,7 @@ theorem untainted_missRate_helstromProj_le_rpow (n : ℕ) {τ : ℝ} (hτ : 0 < 
       τ ^ s * (RCLike.re (cfc (fun t : ℝ ↦ t ^ (1 - s)) ρ₁ *
         cfc (fun t : ℝ ↦ t ^ s) ρ₀).trace) ^ n := by
   set P := helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)
-  have hP : P.PosSemidef := (isEffect_iff_posSemidef.mp (isEffect_helstromProj _ _ _)).1
+  have hP : P.PosSemidef := (Matrix.isEffect_iff.mp (isEffect_helstromProj _ _ _)).1
   have hfa := mul_nonneg hτ.le
     (hP.re_trace_mul_nonneg (IsDensityMatrix.tensorState n hρ₀).posSemidef)
   have hw := weighted_helstrom_error_le_rpow hτ (IsDensityMatrix.tensorState n hρ₁).posSemidef
@@ -484,7 +490,7 @@ theorem missRate_piKronecker_le_of_smul_le {n : ℕ} {τ μ : ℝ} (hτ : 0 < τ
       μ ^ n * τ ^ s * (RCLike.re (cfc (fun t : ℝ ↦ t ^ (1 - s)) ρ₁ *
         cfc (fun t : ℝ ↦ t ^ s) ρ₀).trace) ^ n := by
   set P := helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)
-  have h1P : (1 - P).PosSemidef := (isEffect_iff_posSemidef.mp (isEffect_helstromProj _ _ _)).2
+  have h1P : (1 - P).PosSemidef := (Matrix.isEffect_iff.mp (isEffect_helstromProj _ _ _)).2
   have hprod_le : Matrix.piKronecker α ≤ (μ ^ n) • tensorState n ρ₁ := by
     rw [show (μ ^ n) • tensorState n ρ₁ = Matrix.piKronecker (fun _ : Fin n ↦ μ • ρ₁) by
       ext σ τ'
@@ -508,7 +514,8 @@ theorem le_one_add_div_smul_of_isLocallyRobust {c ε : ℝ} (hc : 0 < c) (hε : 
   let _ : NormedAlgebra ℝ (Matrix m m 𝕜) := Matrix.l2OpNormedAlgebraReal (n := m) (𝕜 := 𝕜)
   have _ : Nonempty m := hρ₁.nonempty
   have hsch : Matrix.schattenNorm 1 (E ρ₁ - ρ₁) ≤ ε := by
-    simpa using (schattenNorm_one_sub_le_diamondNorm E LinearMap.id hρ₁).trans hE
+    simpa using (schattenNorm_one_sub_le_diamondNorm E LinearMap.id hρ₁).trans
+      ((isLocallyRobust_def ε E).mp hE)
   have hop : ‖E ρ₁ - ρ₁‖ ≤ ε := (Matrix.l2_opNorm_le_schattenNorm zero_lt_one _).trans hsch
   have hΔ_herm : (E ρ₁ - ρ₁).IsHermitian := hEρ₁.isHermitian.sub hρ₁.isHermitian
   have hΔ_le_eps : E ρ₁ - ρ₁ ≤ ε • (1 : Matrix m m 𝕜) := by
@@ -664,13 +671,16 @@ def sanovMissRegion (ρ₁ ρ₀ : Matrix m m 𝕜) : Set (Matrix m m 𝕜) :=
 /-- Definitional unfolding of `sanovMissRegion`. -/
 theorem sanovMissRegion_def (ρ₁ ρ₀ : Matrix m m 𝕜) :
     sanovMissRegion ρ₁ ρ₀ =
-      {ν | ν.IsDensityMatrix ∧ Matrix.relativeEntropy ν ρ₀ ≤ Matrix.relativeEntropy ν ρ₁} := rfl
+      {ν | ν.IsDensityMatrix ∧ Matrix.relativeEntropy ν ρ₀ ≤ Matrix.relativeEntropy ν ρ₁} := by
+  rfl
 
 /-- Membership characterization for `sanovMissRegion`. -/
 @[simp]
 theorem mem_sanovMissRegion_iff {ρ₁ ρ₀ ν : Matrix m m 𝕜} :
     ν ∈ sanovMissRegion ρ₁ ρ₀ ↔
-      ν.IsDensityMatrix ∧ Matrix.relativeEntropy ν ρ₀ ≤ Matrix.relativeEntropy ν ρ₁ := Iff.rfl
+      ν.IsDensityMatrix ∧ Matrix.relativeEntropy ν ρ₀ ≤ Matrix.relativeEntropy ν ρ₁ := by
+  rw [sanovMissRegion_def]
+  exact Iff.rfl
 
 /-- The null state `ρ₀` belongs to `sanovMissRegion ρ₁ ρ₀` for any density matrices `ρ₁, ρ₀`. -/
 theorem self_mem_sanovMissRegion {ρ₁ ρ₀ : Matrix m m 𝕜}
@@ -704,7 +714,7 @@ theorem adversarialSanovEReal_def (ε : ℝ) (ρ₁ ρ₀ : Matrix m m 𝕜) :
     adversarialSanovEReal ε ρ₁ ρ₀ =
       sInf {x : EReal | ∃ (ρ₁' ν : Matrix m m 𝕜), ρ₁'.IsDensityMatrix ∧
         quantumWassersteinOne (tensorState 1 ρ₁') (tensorState 1 ρ₁) ≤ ε ∧
-        ν ∈ sanovMissRegion ρ₁ ρ₀ ∧ x = Matrix.relativeEntropy ν ρ₁'} := rfl
+        ν ∈ sanovMissRegion ρ₁ ρ₀ ∧ x = Matrix.relativeEntropy ν ρ₁'} := by rfl
 
 /-- Real-valued adversarial distributionally robust Sanov error exponent
 `(adversarialSanovEReal ε ρ₁ ρ₀).toReal`. -/
@@ -713,7 +723,7 @@ def adversarialSanovExponent (ε : ℝ) (ρ₁ ρ₀ : Matrix m m 𝕜) : ℝ :=
 
 /-- Definitional unfolding of `adversarialSanovExponent`. -/
 theorem adversarialSanovExponent_def (ε : ℝ) (ρ₁ ρ₀ : Matrix m m 𝕜) :
-    adversarialSanovExponent ε ρ₁ ρ₀ = (adversarialSanovEReal ε ρ₁ ρ₀).toReal := rfl
+    adversarialSanovExponent ε ρ₁ ρ₀ = (adversarialSanovEReal ε ρ₁ ρ₀).toReal := by rfl
 
 /-- Nonnegativity of `adversarialSanovEReal ε ρ₁ ρ₀`. -/
 theorem adversarialSanovEReal_nonneg (ε : ℝ) (ρ₁ ρ₀ : Matrix m m 𝕜) :
@@ -735,14 +745,16 @@ adversarialSanovEReal ε ρ₁ ρ₀` when `0 ≤ ε`, `ρ₁` is a positive def
 is a density matrix. -/
 theorem adversarialSanovEReal_coe_exponent {ε : ℝ} (hε : 0 ≤ ε) {ρ₁ ρ₀ : Matrix m m 𝕜}
     (hρ₁_dens : ρ₁.IsDensityMatrix) (hρ₁_pd : ρ₁.PosDef) (hρ₀ : ρ₀.IsDensityMatrix) :
-    ((adversarialSanovExponent ε ρ₁ ρ₀ : ℝ) : EReal) = adversarialSanovEReal ε ρ₁ ρ₀ :=
-  EReal.coe_toReal (adversarialSanovEReal_lt_top hε hρ₁_dens hρ₁_pd hρ₀).ne
+    ((adversarialSanovExponent ε ρ₁ ρ₀ : ℝ) : EReal) = adversarialSanovEReal ε ρ₁ ρ₀ := by
+  rw [adversarialSanovExponent_def]
+  exact EReal.coe_toReal (adversarialSanovEReal_lt_top hε hρ₁_dens hρ₁_pd hρ₀).ne
     (ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero (adversarialSanovEReal_nonneg ε ρ₁ ρ₀)))
 
 /-- Nonnegativity of `adversarialSanovExponent ε ρ₁ ρ₀`. -/
 theorem adversarialSanovExponent_nonneg (ε : ℝ) (ρ₁ ρ₀ : Matrix m m 𝕜) :
-    0 ≤ adversarialSanovExponent ε ρ₁ ρ₀ :=
-  EReal.toReal_nonneg (adversarialSanovEReal_nonneg ε ρ₁ ρ₀)
+    0 ≤ adversarialSanovExponent ε ρ₁ ρ₀ := by
+  rw [adversarialSanovExponent_def]
+  exact EReal.toReal_nonneg (adversarialSanovEReal_nonneg ε ρ₁ ρ₀)
 
 /-- Concrete real upper bound on `adversarialSanovExponent`: for any feasible `ρ₁'` and
 `ν ∈ sanovMissRegion ρ₁ ρ₀` with `Matrix.relativeEntropy ν ρ₁' = (r : EReal)`,
@@ -1263,10 +1275,9 @@ theorem eventually_missRate_piKronecker_le_exp_of_wasserstein_le
     have h1 := sum_abs_diag_conj_sub_le_schattenNorm_one U1 hρ₁_1 (α := tensorState 1 (α i))
     have hconj1 (ω : Fin 1 → m) :
         (U1.1ᴴ * tensorState 1 (α i) * U1.1) ω ω = B i (ω 0) (ω 0) := by
-      change ((Matrix.piKronecker fun _ : Fin 1 ↦ U.1)ᴴ *
-        Matrix.piKronecker (fun _ : Fin 1 ↦ α i) *
-        Matrix.piKronecker (fun _ : Fin 1 ↦ U.1)) ω ω = _
-      rw [Matrix.piKronecker_conjTranspose, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
+      dsimp only [U1]
+      rw [tensorState_def, Matrix.piKronecker_conjTranspose, Matrix.piKronecker_mul,
+        Matrix.piKronecker_mul]
       simp [Matrix.piKronecker_apply, B]
     have hsum_eq : ∑ j : m, |p' i j - r₁ j| =
         ∑ ω : Fin 1 → m, |RCLike.re ((U1.1ᴴ * tensorState 1 (α i) * U1.1) ω ω) - r₁ (ω 0)| := by
@@ -1441,7 +1452,8 @@ theorem eventually_missRate_le_exp_adversarialSanov
   filter_upwards [eventually_missRate_piKronecker_le_exp_adversarialSanov hcomm hρ₁_dens hρ₁_pd
     hρ₀ hε hτ_pos hτ_lim hδ] with n hn E hE_rob hE_dens
   refine hn (fun i ↦ E i ρ₁) hE_dens fun i ↦ ?_
-  simpa using (schattenNorm_one_sub_le_diamondNorm (E i) LinearMap.id hρ₁_dens).trans (hE_rob i)
+  simpa using (schattenNorm_one_sub_le_diamondNorm (E i) LinearMap.id hρ₁_dens).trans
+    ((isLocallyRobust_def ε (E i)).mp (hE_rob i))
 
 /-- Repaired commuting distributionally robust Sanov bound (guarded logarithmic form): whenever
 the multi-copy miss rate `1 - detectionRate P_n (⨂ i, E i ρ₁)` is strictly positive, its

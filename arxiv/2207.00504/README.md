@@ -1,6 +1,8 @@
 # Formalization of arXiv:2207.00504
 
-Lean 4 formalization of *The closest vector problem and the zero-temperature p-spin landscape for lossy compression* by Alfredo Braunstein, Louise Budzynski, Stefano Crotti, and Federico Ricci-Tersenghi (`arXiv:2207.00504v1`, DOI: `10.1103/PhysRevE.106.054101`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *The closest vector problem and the zero-temperature p-spin landscape for lossy compression* by Alfredo Braunstein, Louise Budzynski, Stefano Crotti, and Federico Ricci-Tersenghi (`arXiv:2207.00504v2`, DOI: `10.1103/PhysRevE.106.054101`).
 
 All declarations live in `namespace Papers.arxiv_2207_00504`, re-exported through `Papers/arxiv_2207_00504.lean`, and are proved on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`TauCeti.LinearCode`, `Matrix.checkedBy`, `CodingTheory.TannerGraph`, `hammingDist`, `ProbabilityTheory.DiscreteFactorGraph`).
 
@@ -9,7 +11,7 @@ All declarations live in `namespace Papers.arxiv_2207_00504`, re-exported throug
 - **Title**: *The closest vector problem and the zero-temperature p-spin landscape for lossy compression*
 - **Author(s)**: Alfredo Braunstein, Louise Budzynski, Stefano Crotti, Federico Ricci-Tersenghi
 - **Copyright**: Copyright © 2022 Alfredo Braunstein, Louise Budzynski, Stefano Crotti, Federico Ricci-Tersenghi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.00504 (`arXiv:2207.00504v1`); DOI: https://doi.org/10.1103/PhysRevE.106.054101; arXiv cond-mat.dis-nn (2022)
+- **Source**: https://arxiv.org/abs/2207.00504 (`arXiv:2207.00504v2`); DOI: https://doi.org/10.1103/PhysRevE.106.054101; arXiv cond-mat.dis-nn (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,7 +45,7 @@ All declarations live in `namespace Papers.arxiv_2207_00504`, re-exported throug
 
 ## Formalization Notes
 
-During formalization of `arXiv:2207.00504v1`, several minor algebraic or hypothesis discrepancies in compiled equations were identified, verified by explicit counterexamples under standard Lean axioms, and paired with their sharp repaired statements and full downstream proofs:
+During formalization of `arXiv:2207.00504v2`, several minor algebraic or hypothesis discrepancies in compiled equations were identified, verified by explicit counterexamples under standard Lean axioms, and paired with their sharp repaired statements and full downstream proofs:
 
 1. **Missing block-length factor `n` in XORSAT energy (`sections/definitions.tex:38`)**: The text writes `E(σ) = 2 d_H(x, y) - 1` instead of `E(σ) = n (2 d_H(x, y) - 1)` for normalized distortion `d_H(x, y) = hammingDist x y / n`. Disproved literally by `Papers.arxiv_2207_00504.exists_xorsatEnergy_ne_two_mul_distortion_sub_one`; exact identity proved in `xorsatEnergy_spinOfBit_eq_card_mul` and `xorsatEnergy_spinOfBit_div_card`.
 2. **Design rate denominator (`sections/definitions.tex:64`)**: The text writes `R = (n - m) / m` instead of `(n - m) / n`. Disproved by `Papers.arxiv_2207_00504.exists_designRate_ne_sub_div_m`.

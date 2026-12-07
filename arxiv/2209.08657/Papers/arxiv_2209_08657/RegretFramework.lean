@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,14 +16,14 @@ import TauCeti.Probability.Independence.InfinitePi
 # Regret Decomposition and Epoch-Wise Regret Bounds
 
 Pathwise regret decomposition (`regret_pathwise_decomp`), expected decomposition, and repaired
-Theorem `\ref{R2}` / `\ref{6.4}` and Corollary 4.5 for constant and epoch-partitioned dual
+Theorem 4.4 and Corollary 4.5 for constant and epoch-partitioned dual
 policies via post-cycle independence (`thm_R2_const_policy`, `thm_R2_repaired_epoch_sharp`,
 `thm_R2_repaired_epoch`, `cor_45_repaired_stopping`) for Owen Shen,
-*Online Regenerative Learning* (`arXiv:2209.08657v1`), under standard Lean axioms.
+*Online Regenerative Learning* (`arXiv:2209.08657v2`), under standard Lean axioms.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2209.08657v1`):
-  - Thm. `\ref{R2}` / `\ref{6.4}` & Cor. 4.5 (L660–674, L1517–1553): `regret_pathwise_decomp`,
+- `main.tex` (`arXiv:2209.08657v2`):
+  - Thm. 4.4 & Cor. 4.5 (L660–674, L1517–1553): `regret_pathwise_decomp`,
     `thm_R2_const_policy`, `thm_R2_repaired_epoch`, `cor_45_repaired_stopping`.
 -/
 
@@ -672,75 +672,7 @@ theorem thm_R2_repaired_epoch_sharp {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
   refine ((regret_expected_decomp P d pStar π hd_pos hd hrbar habar hpStar ha_bdd hr_bdd
     hint_gap).trans (add_le_add (add_le_add hsum_all le_rfl) le_rfl)).trans_eq (by ac_rfl)
 
-/-- **Repaired Theorem R2 (epoch-partitioned policies)**: for any deterministic epoch assignment
-`t ↦ epochIdx t` with start `u (epochIdx t) ≤ t` on which `p_t` is
-`(P.value 0, ..., P.value (u k - 1))`-measurable and lies in `omegaP d_under rbar`, expected regret
-satisfies `Δ_n(π) ≤ K * (∑ t, E[‖p_t - p*‖^2] + E[(n - τ_ā) + ∑_{i ∈ I_B} b_{n, i}] + T * L)`.
--/
-theorem thm_R2_repaired_epoch {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {T : ℕ}
-    (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T)
-    (d pStar : EuclideanSpace ℝ (Fin m)) (π : DualBasedPolicy m) {d_under rbar abar muDens : ℝ}
-    (hd_pos : 0 < d_under) (hd : ∀ i, d_under ≤ d i) (hrbar : 0 ≤ rbar) (habar : 0 ≤ abar)
-    (hmuDens : 0 ≤ muDens) (hpStar : pStar ∈ omegaP d_under rbar)
-    (ha_bdd : ∀ s < n, ∀ᵐ ω ∂μ, ‖(P.value s ω).1‖ ≤ abar)
-    (hr_bdd : ∀ s < n, ∀ᵐ ω ∂μ, |(P.value s ω).2| ≤ rbar)
-    (hdens : ∀ s < n, ∀ q ∈ omegaP d_under rbar,
-      ∀ᵐ x ∂(μ.map (fun ω ↦ (P.value s ω).1)),
-        |((condDistrib (fun ω ↦ (P.value s ω).2) (fun ω ↦ (P.value s ω).1) μ x)
-            (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
-          ((condDistrib (fun ω ↦ (P.value s ω).2) (fun ω ↦ (P.value s ω).1) μ x)
-            (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ≤
-          muDens * |⟪x, q - pStar⟫_ℝ|)
-    (L : ℕ) (u : Fin L → ℕ) (epochIdx : Fin n → Fin L)
-    (epochPrice : (k : Fin L) → (Fin (u k) → EuclideanSpace ℝ (Fin m) × ℝ) →
-      EuclideanSpace ℝ (Fin m))
-    (hu : ∀ t : Fin n, u (epochIdx t) ≤ t.1) (hMeas : ∀ k, Measurable (epochPrice k))
-    (hMem : ∀ k h, epochPrice k h ∈ omegaP d_under rbar)
-    (hMatch : ∀ t : Fin n, ∀ᵐ ω ∂μ,
-      dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
-        (fun j : Fin n ↦ (P.value j.1 ω).2) d π t =
-        epochPrice (epochIdx t) (fun j : Fin (u (epochIdx t)) ↦ P.value j.1 ω)) :
-    let K := max (muDens * abar ^ 2) (max (rbar + rbar * abar / d_under) (rbar / d_under))
-    regret P d π n ≤ K *
-      ((∑ t : Fin n, ∫ ω, ‖dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
-        (fun j : Fin n ↦ (P.value j.1 ω).2) d π t - pStar‖ ^ 2 ∂μ) +
-       ∫ ω, (((n - depletionTime (fun j : Fin n ↦ (P.value j.1 ω).1)
-         (fun j : Fin n ↦ (P.value j.1 ω).2) d π abar : ℕ) : ℝ) +
-         ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
-           dualPolicyLeftover (fun j : Fin n ↦ (P.value j.1 ω).1)
-             (fun j : Fin n ↦ (P.value j.1 ω).2) d π n i) ∂μ +
-       (T : ℝ) * (L : ℝ)) := by
-  intro K
-  have hsharp := thm_R2_repaired_epoch_sharp P d pStar π hd_pos hd hrbar habar hmuDens hpStar
-    ha_bdd hr_bdd hdens L u epochIdx epochPrice hu hMeas hMem hMatch
-  have hint_rem := integrable_remTime_proc (μ := μ) n
-    ((measurable_depletionTime d π abar).comp (measurable_procPair P n))
-  have hint_b := integrable_leftoverSum_proc P d pStar π
-    (fun i ↦ hd_pos.le.trans (hd i)) habar ha_bdd
-  dsimp only [Function.comp_def] at hint_rem
-  rw [integral_add hint_rem hint_b]
-  have hK1 : muDens * abar ^ 2 ≤ K := le_max_left _ _
-  have hK2 : rbar + rbar * abar / d_under ≤ K := (le_max_left _ _).trans (le_max_right _ _)
-  have hK3 : rbar / d_under ≤ K := (le_max_right _ _).trans (le_max_right _ _)
-  have h1 : 0 ≤ ∑ t : Fin n, ∫ ω, ‖dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
-      (fun j : Fin n ↦ (P.value j.1 ω).2) d π t - pStar‖ ^ 2 ∂μ :=
-    sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
-  have h2 : 0 ≤ ∫ ω, ((n - depletionTime (fun j : Fin n ↦ (P.value j.1 ω).1)
-      (fun j : Fin n ↦ (P.value j.1 ω).2) d π abar : ℕ) : ℝ) ∂μ :=
-    integral_nonneg fun _ ↦ Nat.cast_nonneg _
-  have h3 : 0 ≤ ∫ ω, ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
-      dualPolicyLeftover (fun j : Fin n ↦ (P.value j.1 ω).1)
-        (fun j : Fin n ↦ (P.value j.1 ω).2) d π n i ∂μ :=
-    integral_nonneg fun _ ↦ sum_nonneg fun i _ ↦
-      dualPolicyLeftover_nonneg _ _ (fun j ↦ hd_pos.le.trans (hd j)) _ _ _
-  have h4 : 0 ≤ (T : ℝ) * (L : ℝ) := by positivity
-  nlinarith
-
-/-- **Repaired Corollary 4.5 (stopping-time version)**: for any measurable `τ ≤ τ_ā` a.s.,
-expected regret is bounded with `∑_{t < τ} ‖p_t - p*‖^2 + (n - τ) + ∑_{i ∈ I_B} b_{n, i} + T L`.
--/
-theorem cor_45_repaired_stopping {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+private lemma cor_45_repaired_stopping_aux {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {T : ℕ}
     (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T)
     (d pStar : EuclideanSpace ℝ (Fin m)) (π : DualBasedPolicy m) {d_under rbar abar muDens : ℝ}
@@ -887,6 +819,103 @@ theorem cor_45_repaired_stopping {Ω : Type*} [MeasurableSpace Ω] {μ : Measure
             ∫ ω, ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
               dualPolicyLeftover (aF ω) (rF ω) d π n i ∂μ) +
           (T : ℝ) * (L : ℝ)) := by ring
+
+/-- **Repaired Theorem R2 (epoch-partitioned policies)**: for any deterministic epoch assignment
+`t ↦ epochIdx t` with start `u (epochIdx t) ≤ t` on which `p_t` is
+`(P.value 0, ..., P.value (u k - 1))`-measurable and lies in `omegaP d_under rbar`, expected regret
+satisfies
+`Δ_n(π) ≤ K * (E[∑_{t < τ_ā} ‖p_t - p*‖^2] + E[(n - τ_ā) + ∑_{i ∈ I_B} b_{n, i}] + T * L)`.
+-/
+theorem thm_R2_repaired_epoch {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {T : ℕ}
+    (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T)
+    (d pStar : EuclideanSpace ℝ (Fin m)) (π : DualBasedPolicy m) {d_under rbar abar muDens : ℝ}
+    (hd_pos : 0 < d_under) (hd : ∀ i, d_under ≤ d i) (hrbar : 0 ≤ rbar) (habar : 0 ≤ abar)
+    (hmuDens : 0 ≤ muDens) (hpStar : pStar ∈ omegaP d_under rbar)
+    (ha_bdd : ∀ s < n, ∀ᵐ ω ∂μ, ‖(P.value s ω).1‖ ≤ abar)
+    (hr_bdd : ∀ s < n, ∀ᵐ ω ∂μ, |(P.value s ω).2| ≤ rbar)
+    (hdens : ∀ s < n, ∀ q ∈ omegaP d_under rbar,
+      ∀ᵐ x ∂(μ.map (fun ω ↦ (P.value s ω).1)),
+        |((condDistrib (fun ω ↦ (P.value s ω).2) (fun ω ↦ (P.value s ω).1) μ x)
+            (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
+          ((condDistrib (fun ω ↦ (P.value s ω).2) (fun ω ↦ (P.value s ω).1) μ x)
+            (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ≤
+          muDens * |⟪x, q - pStar⟫_ℝ|)
+    (L : ℕ) (u : Fin L → ℕ) (epochIdx : Fin n → Fin L)
+    (epochPrice : (k : Fin L) → (Fin (u k) → EuclideanSpace ℝ (Fin m) × ℝ) →
+      EuclideanSpace ℝ (Fin m))
+    (hu : ∀ t : Fin n, u (epochIdx t) ≤ t.1) (hMeas : ∀ k, Measurable (epochPrice k))
+    (hMem : ∀ k h, epochPrice k h ∈ omegaP d_under rbar)
+    (hMatch : ∀ t : Fin n, ∀ᵐ ω ∂μ,
+      dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
+        (fun j : Fin n ↦ (P.value j.1 ω).2) d π t =
+        epochPrice (epochIdx t) (fun j : Fin (u (epochIdx t)) ↦ P.value j.1 ω)) :
+    let K := max (muDens * abar ^ 2)
+      (max (rbar + rbar * abar / d_under + muDens * abar ^ 2 * (2 * (rbar / d_under)) ^ 2)
+        (rbar / d_under))
+    regret P d π n ≤ K *
+      (∫ ω, (∑ t ∈ Finset.univ.filter (fun t : Fin n ↦
+          t.1 < depletionTime (fun j : Fin n ↦ (P.value j.1 ω).1)
+            (fun j : Fin n ↦ (P.value j.1 ω).2) d π abar),
+        ‖dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
+          (fun j : Fin n ↦ (P.value j.1 ω).2) d π t - pStar‖ ^ 2) ∂μ +
+       ∫ ω, (((n - depletionTime (fun j : Fin n ↦ (P.value j.1 ω).1)
+         (fun j : Fin n ↦ (P.value j.1 ω).2) d π abar : ℕ) : ℝ) +
+         ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
+           dualPolicyLeftover (fun j : Fin n ↦ (P.value j.1 ω).1)
+             (fun j : Fin n ↦ (P.value j.1 ω).2) d π n i) ∂μ +
+       (T : ℝ) * (L : ℝ)) :=
+  cor_45_repaired_stopping_aux P d pStar π hd_pos hd hrbar habar hmuDens hpStar
+    ha_bdd hr_bdd hdens L u epochIdx epochPrice hu hMeas hMem hMatch
+    (fun ω ↦ depletionTime (fun j : Fin n ↦ (P.value j.1 ω).1)
+      (fun j : Fin n ↦ (P.value j.1 ω).2) d π abar)
+    ((measurable_depletionTime d π abar).comp (measurable_procPair P n))
+    (Eventually.of_forall fun _ ↦ le_rfl)
+
+/-- **Repaired Corollary 4.5 (stopping-time version)**: for any measurable `τ ≤ τ_ā` a.s.,
+expected regret is bounded with `∑_{t < τ} ‖p_t - p*‖^2 + (n - τ) + ∑_{i ∈ I_B} b_{n, i} + T L`.
+-/
+theorem cor_45_repaired_stopping {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {T : ℕ}
+    (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T)
+    (d pStar : EuclideanSpace ℝ (Fin m)) (π : DualBasedPolicy m) {d_under rbar abar muDens : ℝ}
+    (hd_pos : 0 < d_under) (hd : ∀ i, d_under ≤ d i) (hrbar : 0 ≤ rbar) (habar : 0 ≤ abar)
+    (hmuDens : 0 ≤ muDens) (hpStar : pStar ∈ omegaP d_under rbar)
+    (ha_bdd : ∀ s < n, ∀ᵐ ω ∂μ, ‖(P.value s ω).1‖ ≤ abar)
+    (hr_bdd : ∀ s < n, ∀ᵐ ω ∂μ, |(P.value s ω).2| ≤ rbar)
+    (hdens : ∀ s < n, ∀ q ∈ omegaP d_under rbar,
+      ∀ᵐ x ∂(μ.map (fun ω ↦ (P.value s ω).1)),
+        |((condDistrib (fun ω ↦ (P.value s ω).2) (fun ω ↦ (P.value s ω).1) μ x)
+            (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
+          ((condDistrib (fun ω ↦ (P.value s ω).2) (fun ω ↦ (P.value s ω).1) μ x)
+            (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ≤
+          muDens * |⟪x, q - pStar⟫_ℝ|)
+    (L : ℕ) (u : Fin L → ℕ) (epochIdx : Fin n → Fin L)
+    (epochPrice : (k : Fin L) → (Fin (u k) → EuclideanSpace ℝ (Fin m) × ℝ) →
+      EuclideanSpace ℝ (Fin m))
+    (hu : ∀ t : Fin n, u (epochIdx t) ≤ t.1) (hMeas : ∀ k, Measurable (epochPrice k))
+    (hMem : ∀ k h, epochPrice k h ∈ omegaP d_under rbar)
+    (hMatch : ∀ t : Fin n, ∀ᵐ ω ∂μ,
+      dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
+        (fun j : Fin n ↦ (P.value j.1 ω).2) d π t =
+        epochPrice (epochIdx t) (fun j : Fin (u (epochIdx t)) ↦ P.value j.1 ω))
+    (τ : Ω → ℕ) (hτ_meas : Measurable τ)
+    (hτ_le : ∀ᵐ ω ∂μ, τ ω ≤ depletionTime
+      (fun j : Fin n ↦ (P.value j.1 ω).1) (fun j : Fin n ↦ (P.value j.1 ω).2) d π abar) :
+    let K := max (muDens * abar ^ 2)
+      (max (rbar + rbar * abar / d_under + muDens * abar ^ 2 * (2 * (rbar / d_under)) ^ 2)
+        (rbar / d_under))
+    regret P d π n ≤ K *
+      (∫ ω, (∑ t ∈ Finset.univ.filter (fun t : Fin n ↦ t.1 < τ ω),
+        ‖dualPolicyPrice (fun j : Fin n ↦ (P.value j.1 ω).1)
+          (fun j : Fin n ↦ (P.value j.1 ω).2) d π t - pStar‖ ^ 2) ∂μ +
+       ∫ ω, (((n - τ ω : ℕ) : ℝ) +
+         ∑ i ∈ Finset.univ.filter (fun i : Fin m ↦ 0 < pStar i),
+           dualPolicyLeftover (fun j : Fin n ↦ (P.value j.1 ω).1)
+             (fun j : Fin n ↦ (P.value j.1 ω).2) d π n i) ∂μ +
+       (T : ℝ) * (L : ℝ)) :=
+  cor_45_repaired_stopping_aux P d pStar π hd_pos hd hrbar habar hmuDens hpStar
+    ha_bdd hr_bdd hdens L u epochIdx epochPrice hu hMeas hMem hMatch τ hτ_meas hτ_le
 
 end RegretBounds
 

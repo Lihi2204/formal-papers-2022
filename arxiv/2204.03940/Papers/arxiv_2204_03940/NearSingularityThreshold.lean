@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Near-Singularity Detection Threshold ($\eta_{\mathbf{j}}$ and $\delta_k$)
 
-This module formalizes Section 4.5 of `arXiv:2204.03940v1` under standard Lean
+This module formalizes Section 4.5 of `arXiv:2204.03940v2` under standard Lean
 axioms:
 
 1. **Local and patch-level near-singularity thresholds**: definitions of `nearSingThreshold`
@@ -36,7 +36,7 @@ axioms:
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`):
+`Main_rev_all.tex` (`arXiv:2204.03940v2`):
 * Section 4.5 (, lines 641–653): $\eta_{\mathbf{j}}$ (`nearSingThreshold`),
   $\delta_k$ (`patchNearSingThreshold`), and preserved convergence order
   $\frac{5}{2} + \min\{p_1 + r_1, p_2 + r_2\}$.

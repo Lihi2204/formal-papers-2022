@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Multilinear.Basis
 
 This module formalizes Appendix A (`Brauer's Invariant Argument, adapted for
 Hom_G((ℝ^n)^{⊗ k}, (ℝ^n)^{⊗ l})`) of Edward Pearce-Crump, *"Brauer's Group Equivariant Neural
-Networks"* (`arXiv:2212.08630v1`), together with its specializations to the orthogonal group
+Networks"* (`arXiv:2212.08630v2`), together with its specializations to the orthogonal group
 $O(n)$, the special orthogonal group $SO(n)$, and the symplectic group $Sp(2m)$. All declarations
 are proved unconditionally under standard Lean axioms.
 
@@ -52,12 +52,12 @@ are proved unconditionally under standard Lean axioms.
 
 ## Source correspondence
 
-* Appendix A.1 of `arXiv:2212.08630v1`:
+* Appendix A.1 of `arXiv:2212.08630v2`:
   `dualBasis_piBasisFun_apply_single`, `dualBasis_piBasisFun_apply`, `cogredientRep`,
   `contragredientRep`, `contragredientRep_cogredientRep_pairing`,
   `dualBasis_equivFun_eq_vecMul_of_contragredientRep`, `toTensorMatrix_cogredientRep_tensorPower`,
   `tensorDualBasis_repr_eq_sum_kroneckerPower_of_contragredientRep`.
-* Appendix A.2 of `arXiv:2212.08630v1`:
+* Appendix A.2 of `arXiv:2212.08630v2`:
   `isEquivariantMap_tensorPower_iff_matrix_comm`, `isEquivariantMap_tensorPower_iff_matrix_entry`,
   `cogredient_prod_eq_sum_kroneckerPower`, `contragredient_prod_eq_sum_kroneckerPower`,
   `matrixToMixedMultilinear`, `mixedMultilinearEquivTensorFunctional`,

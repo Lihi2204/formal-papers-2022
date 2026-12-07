@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 This module formalizes `uniformStiefelMeasure`, `rowSliceTop`, and Mitra's density-free
 `matrixBetaMeasure`, together with the Borel-measurable thin QR decomposition `(qrQ, qrR)`,
 right-inverse and Gram-factor reconstructions (`qrRRightInv`, `gramThinR`), and Lemma 7
-(`\label{lemma:generalised-beta}`, `cpreg.tex:1219-1252`) of Gao and Wang (`arXiv:2208.06326v1`).
+(`\label{lemma:generalised-beta}`, `cpreg.tex:1219-1252`) of Gao and Wang (`arXiv:2208.06326v2`).
 
 ## Main declarations
 

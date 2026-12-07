@@ -1,5 +1,7 @@
 # Inverse Nodal Problems for Sturm–Liouville Equation with Nonlocal Boundary Conditions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **A. Sinan Ozkan and İbrahim Adalar**, *"Inverse nodal problems for
 Sturm-Liouville equation with nonlocal boundary conditions"*, `arXiv:2202.03336v1` (*Journal of
 Mathematical Analysis and Applications*, DOI: `10.1016/j.jmaa.2022.126904`).

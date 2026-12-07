@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2210_00462.Defs
-public import Papers.arxiv_2210_00462.MatrixLogDet
 
+import Papers.arxiv_2210_00462.MatrixLogDet
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Pointwise, Fréchet-derivative, Jacobian Frobenius, and global Lipschitz bounds for the kernelized
 Wasserstein gradient $s$ and the truncated population-limit $\beta$-SVGD vector field $g_n$ in
-*Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`,
+*Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v3`,
 Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 ## Source correspondence
 
 * `iclr2023_conference.tex:143`: spectral operator norm bound $\|B\|_{op} \le \|B\|_F$.
-* `iclr2023_conference.tex:769-793` (`\label{eq:uiui}`): RKHS pointwise bound
+* `iclr2023_conference.tex:769-793` (Eq. (44)): RKHS pointwise bound
   $\|s(x)\| \le B \sqrt{I_{\mathrm{Stein}}}$, Jacobian Frobenius bound
   $\|\nabla s(x)\|_F \le B \sqrt{I_{\mathrm{Stein}}}$, and global Lipschitz bound
   $(C + M) B \sqrt{I_{\mathrm{Stein}}}$ on $g_n$.

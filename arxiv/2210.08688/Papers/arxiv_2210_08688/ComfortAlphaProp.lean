@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -50,8 +50,8 @@ blocks $(x_{1, \beta + n})_n$ separate both distinct ultrafilters and distinct p
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 4.2:
-  - Proposition -> `Papers.arxiv_2210_08688.prop_alpha`
+- `main.tex` (`arXiv:2210.08688v2`), Section 4.2:
+  - Proposition 4.5 -> `Papers.arxiv_2210_08688.prop_alpha`
 
 ## Formalization Notes
 
@@ -61,7 +61,7 @@ blocks $(x_{1, \beta + n})_n$ separate both distinct ultrafilters and distinct p
   uncountable $\alpha < 2^{\mathfrak{c}}$. In item (iii), the separation of ultrafilter limits is
   proved by splitting directly on whether the pairs $\{\beta_0, \gamma_0\}$ and
   $\{\beta_1, \gamma_1\}$ coincide, avoiding an interval-overlap oversight in the source proof of
-  `\label{Propalpha}`.
+  Proposition 4.5.
 -/
 
 public section

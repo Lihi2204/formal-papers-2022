@@ -104,11 +104,11 @@ Writing $r_m(n) = \#\{x \in \mathbb{Z}^m \mid \sum_{i=1}^m x_i^2 = n\}$, this mo
     `higherSquareGrid_distPairCount_sqrt_le`, `higherSquareGrid_distPairCount_sqrt_ge`,
     `higherSquareGrid_distanceEnergy_two_eq_sum`, `higherSquareGrid_distanceEnergy_two_le`,
     `higherSquareGrid_distanceEnergy_two_le_sq_mul`, `higherSquareGrid_distanceEnergy_two_ge`.
-  * Lemma 4.1 (`\label{lem-Muller}`, `main.tex:199-211`):
+  * Lemma 4.1 (`main.tex:199-211`):
     `muller_gramReprCount_sq_higher`, `muller_gramReprCount_sq_binary`,
     `mullerBinaryConst_and_factor_formulas`, `sumOfSquaresReprCount_sq_sum_higher`,
     `sumOfSquaresReprCount_sq_sum_isEquivalent_higher`, `sumOfSquaresReprCount_sq_sum_two`.
-  * Corollary 4.2 (`\label{cor-3 d}`, `main.tex:213-216`):
+  * Corollary 4.2 (`main.tex:213-216`):
     `exists_bounds_higherSquareGrid_distanceEnergy_two`,
     `higherSquareGrid_distanceEnergy_two_isTheta`,
     `higherSquareGrid_allPairsDistanceEnergy_two_isTheta`,

@@ -22,7 +22,7 @@ Formalizes Section 6.2 LCP feasibility setup, Section 6.2.1 through
 Theorem 6.7 (nondegenerate matrices, Lemma , Theorem
 ), and shared LCP linear-algebra characterizations from Jan
 Harold Alcantara and Ching-pei Lee, *Global convergence and acceleration of projection methods for
-feasibility problems involving union convex sets* (`arXiv:2202.10052v1`,
+feasibility problems involving union convex sets* (`arXiv:2202.10052v4`,
 `pm-lcp.tex`, lines 889–918 and 4233–4419), under standard Lean
 axioms.
 

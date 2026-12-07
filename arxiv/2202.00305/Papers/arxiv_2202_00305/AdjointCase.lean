@@ -12,7 +12,7 @@ import TauCeti.Algebra.Lie.Schur
 
 This module formalizes the adjoint cross-term analysis and Lemma 2.2 of Ivan
 Kaygorodov, Karimbergen Kudaybergenov, and Inomjon Yuldashev, *Local derivations of semisimple
-Leibniz algebras* (`arXiv:2202.00305v1`), generalized cleanly to arbitrary finite-dimensional
+Leibniz algebras* (`arXiv:2202.00305v2`), generalized cleanly to arbitrary finite-dimensional
 semisimple Lie algebras `S` over an algebraically closed field `K` of characteristic zero acting on
 finite families `V : κ → Type*` of nontrivial irreducible `S`-modules.
 

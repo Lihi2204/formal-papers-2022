@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yang Liu and Robert J. B. Goudie, "A General Framework for Cutting Feedback within Modularised
-Bayesian Inference", arXiv:2211.03274 (v1), https://arxiv.org/abs/2211.03274 (published in J R Stat
+Bayesian Inference", arXiv:2211.03274 (v3), https://arxiv.org/abs/2211.03274 (published in J R Stat
 Soc Series B Stat Methodol (2025) 87(4):1171-1199, https://doi.org/10.1093/jrsssb/qkaf012).
 Original paper copyright (c) 2022-2025 Yang Liu and Robert J. B. Goudie, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2211_03274.TwoModuleSeparation
 # Multiple-Module Ordering Graphs, Sequential Splitting, and Definition 10 Normalization
 
 This module formalizes Sections 2.6.1–2.6.3 of Yang Liu and Robert J. B. Goudie, *"A General
-Framework for Cutting Feedback within Modularised Bayesian Inference"* (`arXiv:2211.03274v1`), under
+Framework for Cutting Feedback within Modularised Bayesian Inference"* (`arXiv:2211.03274v3`), under
 standard Lean axioms: module and grouped module ordering graphs (`\label{DEmoduleorder}`,
 Definition 8, Figure 7(a)), Rule 6 in both
 literal and ancestor/descendant-repaired forms with `IsModuleOrderingGraph` preservation, the
@@ -88,7 +88,7 @@ in both literal and external-factor-completed normalized forms.
 
 - **Item 4** (`README.md#formalization-notes`):
   1. In Rule 6.1(a) and 6.2(a) (`\label{Ar6}`, Section 2.6.2, lines 971–1006 of
-     `arXiv:2211.03274v1`), arrows to or from $\{B, C\}$ are added only for direct parents or
+     `arXiv:2211.03274v3`), arrows to or from $\{B, C\}$ are added only for direct parents or
      direct children of $T$ in $J$ (`ruleSixUpdateGraph`), and edges through $T$ are removed
      without bypasses. When a non-parent ancestor module $A' \in \mathrm{an}_J(T)$ shares a
      parameter with $C$ via a transitive path $A' \to M \to T$ whose intermediate module $M$
@@ -99,7 +99,7 @@ in both literal and external-factor-completed normalized forms.
      (`IsAcyclic.repairedRuleSixUpdateGraph`) and `IsModuleOrderingGraph`
      (`IsModuleOrderingGraph.repairedRuleSixUpdateGraph`).
   2. In Definition 10 (`\label{DEcutorderinggraph}`, Section 2.6.3, lines 1091–1095 of
-     `arXiv:2211.03274v1`), the displayed product omits the external parameter factor
+     `arXiv:2211.03274v3`), the displayed product omits the external parameter factor
      $p(\Theta_S \mid \mathrm{pa}(\Theta_S))$ for $\Theta_S = (\bigcup_M \Psi_M)^\mathsf{c} \cap
      X^\mathsf{c}$ (`DAGMarkovModel.literalOrderingGraphCutProd`), which fails to integrate to `1`
      over $X^\mathsf{c}$ whenever $\Theta_S \neq \emptyset$

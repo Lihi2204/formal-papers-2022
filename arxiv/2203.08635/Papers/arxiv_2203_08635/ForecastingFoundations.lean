@@ -31,77 +31,77 @@ This module establishes:
 - Evaluation maps `evalProba B`, projection characterization of the ambient and trace Giry
   $\sigma$-algebras, identification of the trace Giry $\sigma$-algebra with the weak-topology
   Borel $\sigma$-algebra on standard Borel second-countable pseudometrizable domains and Euclidean
-  subsets, and the Markov-kernel measurability equivalence (`Lemma \label{lemma:Markov kernels}`).
+  subsets, and the Markov-kernel measurability equivalence (Lemma 3.1).
 - Regular conditional probability (`IsRegularCondProb`), existence via
   `ProbabilityTheory.condDistrib`, and measurability of ideal point forecasts
-  (`Lemma \label{lemma:ideal forecast}`) in pointwise, `EventuallyMeasurable` ($\Pb$-completion),
+  (Lemma 3.2) in pointwise, `EventuallyMeasurable` ($\Pb$-completion),
   `NullMeasurable`, trimmed-completion, and $\Pb$-a.e. measurable representative forms.
 - Integrable-law domains `integrableProbaSet` / `integrableProbaSetSub`, expectation functionals
   `meanFunctional` / `meanFunctionalSub`, $\Pb$-a.e. integrability and conditional-expectation
-  identification (`\label{ex:moments}`), and a non-constant Gaussian witness
+  identification (Example 3.3), and a non-constant Gaussian witness
   `gaussianWitnessKernel` establishing joint non-vacuity.
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.08635».measurableSet_pi_ordConnected`,
-  `Papers.«arxiv-2203.08635».euclideanSpace_measurableSet_pi_ordConnected`,
-  `Papers.«arxiv-2203.08635».measurableSet_standardBorel_euclidean`
-- `Papers.«arxiv-2203.08635».evalProba`, `Papers.«arxiv-2203.08635».evalProba_def`,
-  `Papers.«arxiv-2203.08635».evalProba_apply`,
-  `Papers.«arxiv-2203.08635».evalProba_nonneg`,
-  `Papers.«arxiv-2203.08635».evalProba_le_one`,
-  `Papers.«arxiv-2203.08635».evalProba_mem_Icc`,
-  `Papers.«arxiv-2203.08635».evalProba_univ`,
-  `Papers.«arxiv-2203.08635».evalProba_empty`,
-  `Papers.«arxiv-2203.08635».measurable_evalProba`,
-  `Papers.«arxiv-2203.08635».measurable_evalProba_subtype`,
-  `Papers.«arxiv-2203.08635».giryMeasurableSpace_eq_iSup_comap_evalProba`,
-  `Papers.«arxiv-2203.08635».traceGiry_eq_iSup_comap_evalProba`,
-  `Papers.«arxiv-2203.08635».traceGiry_eq_weakBorel`,
-  `Papers.«arxiv-2203.08635».traceGiry_eq_weakBorel_euclidean`,
-  `Papers.«arxiv-2203.08635».measurable_probabilityMeasure_iff_forall_evalProba`,
-  `Papers.«arxiv-2203.08635».measurable_subtype_probabilityMeasure_iff_forall_evalProba`
-- `Papers.«arxiv-2203.08635».IsRegularCondProb`, `Papers.«arxiv-2203.08635».isRegularCondProb_def`,
-  `Papers.«arxiv-2203.08635».isRegularCondProb_iff`,
-  `Papers.«arxiv-2203.08635».isRegularCondProb_condDistrib`,
-  `Papers.«arxiv-2203.08635».isRegularCondProb_condDistrib_euclidean`
-- `Papers.«arxiv-2203.08635».idealForecast_measurable_of_markovKernel`,
-  `Papers.«arxiv-2203.08635».idealForecast_measurable_of_regularCondProb`,
-  `Papers.«arxiv-2203.08635».idealForecast_eventuallyMeasurable_of_regularCondProb`,
-  `Papers.«arxiv-2203.08635».idealForecast_nullMeasurable_of_regularCondProb`,
-  `Papers.«arxiv-2203.08635».idealForecast_nullMeasurable_trim_of_regularCondProb`,
-  `Papers.«arxiv-2203.08635».idealForecast_exists_measurable_ae_eq_of_regularCondProb`
-- `Papers.«arxiv-2203.08635».integrableProbaSet`,
-  `Papers.«arxiv-2203.08635».integrableProbaSet_def`,
-  `Papers.«arxiv-2203.08635».mem_integrableProbaSet_iff`,
-  `Papers.«arxiv-2203.08635».measurableSet_integrableProbaSet`,
-  `Papers.«arxiv-2203.08635».integrableProbaSetSub`,
-  `Papers.«arxiv-2203.08635».integrableProbaSetSub_def`,
-  `Papers.«arxiv-2203.08635».mem_integrableProbaSetSub_iff`,
-  `Papers.«arxiv-2203.08635».meanFunctional`, `Papers.«arxiv-2203.08635».meanFunctional_def`,
-  `Papers.«arxiv-2203.08635».meanFunctional_apply`, `Papers.«arxiv-2203.08635».meanFunctionalSub`,
-  `Papers.«arxiv-2203.08635».meanFunctionalSub_def`,
-  `Papers.«arxiv-2203.08635».meanFunctionalSub_apply`
-- `Papers.«arxiv-2203.08635».ae_integrable_of_integrable`,
-  `Papers.«arxiv-2203.08635».ae_mem_integrableProbaSet_of_integrable`,
-  `Papers.«arxiv-2203.08635».ae_integrable_of_integrable_sub`,
-  `Papers.«arxiv-2203.08635».meanFunctional_regularCondProb_ae_eq_condExp`,
-  `Papers.«arxiv-2203.08635».meanFunctionalSub_regularCondProb_ae_eq_condExp`
-- `Papers.«arxiv-2203.08635».gaussianWitnessKernel`,
-  `Papers.«arxiv-2203.08635».gaussianWitnessKernel_def`,
-  `Papers.«arxiv-2203.08635».gaussianWitnessKernel_apply`,
-  `Papers.«arxiv-2203.08635».isMarkovKernel_gaussianWitnessKernel`,
-  `Papers.«arxiv-2203.08635».isRegularCondProb_gaussianWitnessKernel`,
-  `Papers.«arxiv-2203.08635».gaussianWitnessKernel_zero_ne_one`,
-  `Papers.«arxiv-2203.08635».mem_integrableProbaSet_gaussianWitnessKernel`,
-  `Papers.«arxiv-2203.08635».meanFunctional_gaussianWitnessKernel`,
-  `Papers.«arxiv-2203.08635».exists_nontrivial_regularCondProb_witness`
+- `Papers.arxiv_2203_08635.measurableSet_pi_ordConnected`,
+  `Papers.arxiv_2203_08635.euclideanSpace_measurableSet_pi_ordConnected`,
+  `Papers.arxiv_2203_08635.measurableSet_standardBorel_euclidean`
+- `Papers.arxiv_2203_08635.evalProba`, `Papers.arxiv_2203_08635.evalProba_def`,
+  `Papers.arxiv_2203_08635.evalProba_apply`,
+  `Papers.arxiv_2203_08635.evalProba_nonneg`,
+  `Papers.arxiv_2203_08635.evalProba_le_one`,
+  `Papers.arxiv_2203_08635.evalProba_mem_Icc`,
+  `Papers.arxiv_2203_08635.evalProba_univ`,
+  `Papers.arxiv_2203_08635.evalProba_empty`,
+  `Papers.arxiv_2203_08635.measurable_evalProba`,
+  `Papers.arxiv_2203_08635.measurable_evalProba_subtype`,
+  `Papers.arxiv_2203_08635.giryMeasurableSpace_eq_iSup_comap_evalProba`,
+  `Papers.arxiv_2203_08635.traceGiry_eq_iSup_comap_evalProba`,
+  `Papers.arxiv_2203_08635.traceGiry_eq_weakBorel`,
+  `Papers.arxiv_2203_08635.traceGiry_eq_weakBorel_euclidean`,
+  `Papers.arxiv_2203_08635.measurable_probabilityMeasure_iff_forall_evalProba`,
+  `Papers.arxiv_2203_08635.measurable_subtype_probabilityMeasure_iff_forall_evalProba`
+- `Papers.arxiv_2203_08635.IsRegularCondProb`, `Papers.arxiv_2203_08635.isRegularCondProb_def`,
+  `Papers.arxiv_2203_08635.isRegularCondProb_iff`,
+  `Papers.arxiv_2203_08635.isRegularCondProb_condDistrib`,
+  `Papers.arxiv_2203_08635.isRegularCondProb_condDistrib_euclidean`
+- `Papers.arxiv_2203_08635.idealForecast_measurable_of_markovKernel`,
+  `Papers.arxiv_2203_08635.idealForecast_measurable_of_regularCondProb`,
+  `Papers.arxiv_2203_08635.idealForecast_eventuallyMeasurable_of_regularCondProb`,
+  `Papers.arxiv_2203_08635.idealForecast_nullMeasurable_of_regularCondProb`,
+  `Papers.arxiv_2203_08635.idealForecast_nullMeasurable_trim_of_regularCondProb`,
+  `Papers.arxiv_2203_08635.idealForecast_exists_measurable_ae_eq_of_regularCondProb`
+- `Papers.arxiv_2203_08635.integrableProbaSet`,
+  `Papers.arxiv_2203_08635.integrableProbaSet_def`,
+  `Papers.arxiv_2203_08635.mem_integrableProbaSet_iff`,
+  `Papers.arxiv_2203_08635.measurableSet_integrableProbaSet`,
+  `Papers.arxiv_2203_08635.integrableProbaSetSub`,
+  `Papers.arxiv_2203_08635.integrableProbaSetSub_def`,
+  `Papers.arxiv_2203_08635.mem_integrableProbaSetSub_iff`,
+  `Papers.arxiv_2203_08635.meanFunctional`, `Papers.arxiv_2203_08635.meanFunctional_def`,
+  `Papers.arxiv_2203_08635.meanFunctional_apply`, `Papers.arxiv_2203_08635.meanFunctionalSub`,
+  `Papers.arxiv_2203_08635.meanFunctionalSub_def`,
+  `Papers.arxiv_2203_08635.meanFunctionalSub_apply`
+- `Papers.arxiv_2203_08635.ae_integrable_of_integrable`,
+  `Papers.arxiv_2203_08635.ae_mem_integrableProbaSet_of_integrable`,
+  `Papers.arxiv_2203_08635.ae_integrable_of_integrable_sub`,
+  `Papers.arxiv_2203_08635.meanFunctional_regularCondProb_ae_eq_condExp`,
+  `Papers.arxiv_2203_08635.meanFunctionalSub_regularCondProb_ae_eq_condExp`
+- `Papers.arxiv_2203_08635.gaussianWitnessKernel`,
+  `Papers.arxiv_2203_08635.gaussianWitnessKernel_def`,
+  `Papers.arxiv_2203_08635.gaussianWitnessKernel_apply`,
+  `Papers.arxiv_2203_08635.isMarkovKernel_gaussianWitnessKernel`,
+  `Papers.arxiv_2203_08635.isRegularCondProb_gaussianWitnessKernel`,
+  `Papers.arxiv_2203_08635.gaussianWitnessKernel_zero_ne_one`,
+  `Papers.arxiv_2203_08635.mem_integrableProbaSet_gaussianWitnessKernel`,
+  `Papers.arxiv_2203_08635.meanFunctional_gaussianWitnessKernel`,
+  `Papers.arxiv_2203_08635.exists_nontrivial_regularCondProb_witness`
 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2203.08635v1`)
 
-- Section 2 (`\label{sec:constscore}`, lines 382–418):
+- Section 2 (lines 382–418):
   - Observation domain $\mathcal{O} \subseteq \mathbb{R}^d$ (line 385):
     `measurableSet_standardBorel_euclidean`,
     `measurableSet_pi_ordConnected`, `euclideanSpace_measurableSet_pi_ordConnected`.
@@ -109,7 +109,7 @@ Source file: `main.tex` (`arXiv:2203.08635v1`)
     (lines 393–404): `IsRegularCondProb`,
     `isRegularCondProb_condDistrib`,
     `isRegularCondProb_condDistrib_euclidean`.
-- Section 3 (`\label{sec:mesurability of stat func}`, lines 420–476):
+- Section 3 (lines 420–476):
   - Projection $\sigma$-algebra $\mathcal{A}(\mathcal{Q})$ and trace $\sigma$-algebra
     $\mathcal{A}(\mathcal{P})$ via evaluation maps $\pi_B$ (lines 424–432):
     `evalProba`,
@@ -117,17 +117,17 @@ Source file: `main.tex` (`arXiv:2203.08635v1`)
     `traceGiry_eq_iSup_comap_evalProba`,
     `traceGiry_eq_weakBorel`,
     `traceGiry_eq_weakBorel_euclidean`.
-  - Lemma (`\label{lemma:Markov kernels}`, lines 435–442):
+  - Lemma 3.1 (lines 435–442):
     `measurable_probabilityMeasure_iff_forall_evalProba`,
     `measurable_subtype_probabilityMeasure_iff_forall_evalProba`.
-  - Lemma (`\label{lemma:ideal forecast}` and probabilistic forecast remark, lines 447–457):
+  - Lemma 3.2 (and probabilistic forecast remark, lines 447–457):
     `idealForecast_measurable_of_markovKernel`,
     `idealForecast_measurable_of_regularCondProb`,
     `idealForecast_eventuallyMeasurable_of_regularCondProb`,
     `idealForecast_nullMeasurable_of_regularCondProb`,
     `idealForecast_nullMeasurable_trim_of_regularCondProb`,
     `idealForecast_exists_measurable_ae_eq_of_regularCondProb`.
-  - Example (`\label{ex:moments}`, lines 463–476) and conditional expectation application:
+  - Example 3.3 (lines 463–476) and conditional expectation application:
     `integrableProbaSet`, `integrableProbaSetSub`,
     `meanFunctional`, `meanFunctionalSub`,
     `ae_integrable_of_integrable`,
@@ -137,11 +137,11 @@ Source file: `main.tex` (`arXiv:2203.08635v1`)
     `meanFunctionalSub_regularCondProb_ae_eq_condExp`,
     plus non-constant Gaussian witness `gaussianWitnessKernel` and
     `exists_nontrivial_regularCondProb_witness`.
-- Section 5 (`\label{sec:scoring rules}`, line 759): hyperrectangle observation domains:
+- Section 5 (line 759): hyperrectangle observation domains:
   `measurableSet_pi_ordConnected`, `euclideanSpace_measurableSet_pi_ordConnected`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08635
 
@@ -189,7 +189,7 @@ variable {𝓨 : Type*} [MeasurableSpace 𝓨]
 
 /-- The evaluation map $\pi_B(\mathbb{P}) = \mathbb{P}(B)$ on probability measures, valued in
 $\mathbb{R}$ (with image in $[0, 1]$). -/
-noncomputable def evalProba (B : Set 𝓨) (P : ProbabilityMeasure 𝓨) : ℝ :=
+@[expose] noncomputable def evalProba (B : Set 𝓨) (P : ProbabilityMeasure 𝓨) : ℝ :=
   (P : Measure 𝓨).real B
 
 /-- Definitional unfolding of `MeasureTheory.ProbabilityMeasure.evalProba`. -/
@@ -292,7 +292,7 @@ theorem measurable_probabilityMeasure_iff_forall_evalProba {Ω : Type*} [Measura
   simp only [MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp, iSup₂_le_iff,
     ← measurable_iff_comap_le, Function.comp_def]
 
-/-- **Lemma (`\label{lemma:Markov kernels}`).** A map `f : Ω → ↥S` into a subfamily of
+/-- **Lemma 3.1.** A map `f : Ω → ↥S` into a subfamily of
 probability measures is measurable for the trace Giry $\sigma$-algebra if and only if every set
 evaluation `ω ↦ evalProba B (f ω).1` is measurable. -/
 theorem measurable_subtype_probabilityMeasure_iff_forall_evalProba {Ω : Type*} [MeasurableSpace Ω]
@@ -329,7 +329,7 @@ theorem traceGiry_eq_weakBorel_euclidean {d : ℕ} {O : Set (EuclideanSpace ℝ 
 
 end WeakBorel
 
-/-! ### Regular conditional probabilities and Lemma (`\label{lemma:ideal forecast}`) -/
+/-! ### Regular conditional probabilities and Lemma 3.2 -/
 
 section RegularCondProb
 
@@ -339,7 +339,7 @@ variable {Ω 𝓨 : Type*} [m𝓨 : MeasurableSpace 𝓨]
 `Y : Ω → 𝓨` given `mF` under `P` (`IsRegularCondProb mΩ mF P Y κ`) if it satisfies the
 disintegration identity $P(E \cap Y^{-1}(B)) = \int_E \kappa(\omega, B) \, dP(\omega)$ for all
 `mF`-measurable `E` and measurable `B`. -/
-def IsRegularCondProb (mΩ mF : MeasurableSpace Ω) (P : @Measure Ω mΩ)
+@[expose] def IsRegularCondProb (mΩ mF : MeasurableSpace Ω) (P : @Measure Ω mΩ)
     (Y : Ω → 𝓨) (κ : @Kernel Ω 𝓨 mF m𝓨) : Prop :=
   @IsMarkovKernel Ω 𝓨 mF m𝓨 κ ∧
     ∀ ⦃E : Set Ω⦄, MeasurableSet[mF] E → ∀ ⦃B : Set 𝓨⦄, MeasurableSet B →
@@ -355,7 +355,6 @@ theorem isRegularCondProb_def (mΩ mF : MeasurableSpace Ω) (P : @Measure Ω mΩ
   Iff.rfl
 
 /-- Characterization of `ProbabilityTheory.IsRegularCondProb`. -/
-@[simp, grind =]
 theorem isRegularCondProb_iff (mΩ mF : MeasurableSpace Ω) (P : @Measure Ω mΩ)
     (Y : Ω → 𝓨) (κ : @Kernel Ω 𝓨 mF m𝓨) :
     IsRegularCondProb mΩ mF P Y κ ↔
@@ -416,7 +415,7 @@ theorem idealForecast_measurable_of_markovKernel {mF : MeasurableSpace Ω}
     @Kernel.measurable_probabilityMeasure Ω 𝓨 _ mF κ _
   exact hT.comp (Measurable.subtype_mk hk)
 
-/-- **Lemma (`\label{lemma:ideal forecast}`, pointwise case).** If `κ` is a regular conditional
+/-- **Lemma 3.2 (pointwise case).** If `κ` is a regular conditional
 probability of `Y` given `mF` whose conditional distributions everywhere belong to `S`, and
 `T : ↥S → A` is measurable for the trace Giry $\sigma$-algebra, then the ideal point forecast
 `ω ↦ T (κ.probabilityMeasure ω)` is `mF`-measurable. -/
@@ -433,7 +432,7 @@ theorem idealForecast_measurable_of_regularCondProb
     @Kernel.measurable_probabilityMeasure Ω 𝓨 _ mF κ hκ.1
   exact hT.comp (Measurable.subtype_mk hk)
 
-/-- **Lemma (`\label{lemma:ideal forecast}`, $\mathbb{P}$-a.e. / completion case).** If `κ` is a
+/-- **Lemma 3.2 ($\mathbb{P}$-a.e. / completion case).** If `κ` is a
 regular conditional probability of `Y` given `mF` whose values belong to `S` for `P`-almost every
 `ω`, `T : ↥S → A` is measurable for the trace Giry $\sigma$-algebra, and `f : Ω → A` agrees with
 `ω ↦ T (κ.probabilityMeasure ω)` `P`-almost everywhere on `{ω | κ.probabilityMeasure ω ∈ S}`,
@@ -481,7 +480,7 @@ theorem idealForecast_nullMeasurable_of_regularCondProb
   obtain ⟨M, hM, hME⟩ := hev hE
   exact ⟨M, hmF M hM, hME⟩
 
-/-- Trimmed-completion version of Lemma (`\label{lemma:ideal forecast}`): when `mF ≤ mΩ`, `S` is
+/-- Trimmed-completion version of Lemma 3.2: when `mF ≤ mΩ`, `S` is
 Giry-measurable, and `f` equals `T (κ.probabilityMeasure ω)` whenever `κ.probabilityMeasure ω ∈ S`,
 `f` is `NullMeasurable` with respect to `P.trim hmF` (measurable for `(P.trim hmF).completion`). -/
 theorem idealForecast_nullMeasurable_trim_of_regularCondProb
@@ -517,7 +516,7 @@ theorem idealForecast_nullMeasurable_trim_of_regularCondProb
   rw [← hsub, hTU]
   rfl
 
-/-- Representative version of Lemma (`\label{lemma:ideal forecast}`): when `S` is Giry-measurable
+/-- Representative version of Lemma 3.2: when `S` is Giry-measurable
 and `A` is nonempty, an a.e.-defined ideal forecast agrees `P`-almost everywhere with an
 `mF`-measurable function `g : Ω → A`. -/
 theorem idealForecast_exists_measurable_ae_eq_of_regularCondProb
@@ -573,11 +572,11 @@ theorem idealForecast_exists_measurable_ae_eq_of_regularCondProb
 
 end IdealForecast
 
-/-! ### Conditional expectation and integrable-law examples (`\label{ex:moments}`) -/
+/-! ### Conditional expectation and integrable-law examples (Example 3.3) -/
 
 /-- The family of probability measures on a normed space `E` with finite first absolute moment
 $\int \|y\| \, dP(y) < \infty$. -/
-def integrableProbaSet (E : Type*) [NormedAddCommGroup E] [MeasurableSpace E] :
+@[expose] def integrableProbaSet (E : Type*) [NormedAddCommGroup E] [MeasurableSpace E] :
     Set (ProbabilityMeasure E) :=
   {P : ProbabilityMeasure E | Integrable id (P : Measure E)}
 
@@ -610,7 +609,7 @@ theorem measurableSet_integrableProbaSet {E : Type*} [NormedAddCommGroup E] [Mea
 
 /-- The family of probability measures on a subset `O : Set ℝ` whose underlying real coordinate
 has finite first absolute moment $\int_O |y| \, dP(y) < \infty$. -/
-def integrableProbaSetSub (O : Set ℝ) : Set (ProbabilityMeasure ↥O) :=
+@[expose] def integrableProbaSetSub (O : Set ℝ) : Set (ProbabilityMeasure ↥O) :=
   {P : ProbabilityMeasure ↥O | Integrable Subtype.val (P : Measure ↥O)}
 
 /-- Definitional unfolding of `MeasureTheory.integrableProbaSetSub`. -/
@@ -627,7 +626,7 @@ theorem mem_integrableProbaSetSub_iff {O : Set ℝ} {P : ProbabilityMeasure ↥O
 
 /-- The expectation (mean) functional $T(\mathbb{P}) = \int y \, d\mathbb{P}(y)$ on
 `ProbabilityMeasure ℝ` (returning `0` outside `integrableProbaSet ℝ` by Bochner convention). -/
-noncomputable def meanFunctional (P : ProbabilityMeasure ℝ) : ℝ :=
+@[expose] noncomputable def meanFunctional (P : ProbabilityMeasure ℝ) : ℝ :=
   ∫ y, y ∂(P : Measure ℝ)
 
 /-- Definitional unfolding of `MeasureTheory.meanFunctional`. -/
@@ -643,7 +642,7 @@ theorem meanFunctional_apply (P : ProbabilityMeasure ℝ) :
 
 /-- The expectation (mean) functional $T(\mathbb{P}) = \int_{\mathcal{O}} y \, d\mathbb{P}(y)$ on
 a real observation domain `O : Set ℝ`. -/
-noncomputable def meanFunctionalSub {O : Set ℝ} (P : ProbabilityMeasure ↥O) : ℝ :=
+@[expose] noncomputable def meanFunctionalSub {O : Set ℝ} (P : ProbabilityMeasure ↥O) : ℝ :=
   ∫ y, (y : ℝ) ∂(P : Measure ↥O)
 
 /-- Definitional unfolding of `MeasureTheory.meanFunctionalSub`. -/
@@ -772,7 +771,7 @@ theorem ae_integrable_of_integrable_sub
   @ae_integrable_comp_aux Ω Ω ↥O mΩ mF _ id (measurable_id'' hmF) P _ Y hYm
     Subtype.val continuous_subtype_val.stronglyMeasurable hY κ hκ.1 hκ.2
 
-/-- **Conditional expectation as ideal forecast (`\label{ex:moments}`).** For `P`-integrable
+/-- **Conditional expectation as ideal forecast (Example 3.3).** For `P`-integrable
 `Y : Ω → ℝ` and any regular conditional probability `κ` of `Y` given `mF ≤ mΩ`, the ideal mean
 forecast `ω ↦ meanFunctional (κ.probabilityMeasure ω)` agrees `P`-almost everywhere with
 `P[Y | mF]`. -/
@@ -817,7 +816,7 @@ private lemma measurable_gaussianReal_one :
 /-- Explicit Gaussian conditional probability kernel $\kappa((z, \varepsilon), \cdot) =
 \mathcal{N}(z, 1)$ from $(\mathbb{R} \times \mathbb{R}, \sigma(\mathrm{fst}))$ to
 $(\mathbb{R}, \mathcal{B}(\mathbb{R}))$. -/
-noncomputable def gaussianWitnessKernel :
+@[expose] noncomputable def gaussianWitnessKernel :
     Kernel[MeasurableSpace.comap Prod.fst inferInstance] (ℝ × ℝ) ℝ :=
   @Kernel.mk (ℝ × ℝ) ℝ (MeasurableSpace.comap Prod.fst inferInstance) inferInstance
     (fun ω ↦ gaussianReal ω.1 1)

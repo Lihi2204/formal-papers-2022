@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kwok-Kun Kwong and Hojoo Lee,
-"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v1),
+"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v2),
 https://arxiv.org/abs/2202.00942. Original paper copyright (c) 2022 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Hessian.Eikonal
 Let `Ω ⊆ ℝ²` be an open planar domain (`EuclideanSpace ℝ (Fin 2)`) carrying two `C¹` functions
 `f, g : ℝ² → ℝ` whose Euclidean gradients are everywhere orthogonal (`⟪∇f, ∇g⟫ = 0`) and
 everywhere nonvanishing (`0 < ‖∇f‖` and `0 < ‖∇g‖` on `Ω`). This module formalizes the first-order
-calibration criterion of Kwong and Lee (`arXiv:2202.00942v1`, `\label{minimizers}`):
+calibration criterion of Kwong and Lee (`arXiv:2202.00942v2`, `\label{minimizers}`):
 
 1. **Planar coordinates and gradient calculus**: the coordinate constructor `euclid2`, inner
    product and norm formulas on `EuclideanSpace ℝ (Fin 2)`, smoothness and derivative rules for
@@ -74,7 +74,7 @@ calibration criterion of Kwong and Lee (`arXiv:2202.00942v1`, `\label{minimizers
 
 ## Source correspondence
 
-* `arXiv:2202.00942v1`, `\label{minimizers}` (lines 68–127 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{minimizers}` (lines 68–127 of `main.tex`):
   `abs_sub_le_weightedLength_norm_gradient`, `weightedLength_eq_abs_sub_of_orthogonal_gradient`,
   `weightedLength_le_of_orthogonal_gradient`,
   `weightedLength_eq_abs_sub_of_orthogonal_gradient_injOn`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lanhao Zhao, "Estimation of Strong
-   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483v1,
+   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483v2,
    https://arxiv.org/abs/2204.11483. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ bounds for strong structural observability:
 
 Formalizes Section IV.C ("Strongly structural observability") of Lanhao Zhao, *Estimation of
 Strong Structural Controllable Subspace of Network: Equitable Partition Method*,
-`arXiv:2204.11483v1` (`conference_101719.tex`, lines 206--228).
+`arXiv:2204.11483v2` (`conference_101719.tex`, lines 206--228).
 -/
 
 namespace Papers.arxiv_2204_11483

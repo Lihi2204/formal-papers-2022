@@ -1,8 +1,10 @@
-# Rainbow Differential Privacy (`arXiv:2202.03974v1`)
+# Rainbow Differential Privacy (`arXiv:2202.03974v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Rainbow Differential Privacy* by Ziqi Zhou, Onur Günlü,
 Rafael G. L. D'Oliveira, Muriel Médard, Parastoo Sadeghi, and Rafael F. Schaefer
-(`arXiv:2202.03974v1`).
+(`arXiv:2202.03974v2`).
 
 ## Formalization Notes
 
@@ -14,7 +16,7 @@ Rafael G. L. D'Oliveira, Muriel Médard, Parastoo Sadeghi, and Rafael F. Schaefe
   requires no reachability assumption and handles monochromatic components directly.
 - **Line vertex indexing (`Defs.lean`, `LineThreeColor.lean`)**: The $(n, c)$-line graph is
   modeled on `SimpleGraph.pathGraph n` with 0-indexed vertices `Fin n` ($\{0, \dots, n - 1\}$),
-  matching the boundary index $i = 0$ used throughout Sections 4 and 5 of `arXiv:2202.03974v1`.
+  matching the boundary index $i = 0$ used throughout Sections 4 and 5 of `arXiv:2202.03974v2`.
 - **Closed-form domain guards (`LineThreeColorCases.lean`, `LineThreeColor.lean`)**: Since
   $\tau_B, \tau_R$ divide by $\varepsilon$ and take $\ln(B_0 (e^\varepsilon + 1))$, Theorems 4–5
   and Corollary 1 assume $0 < \varepsilon$ and $0 < B_0$, while the degenerate boundary regimes
@@ -33,7 +35,7 @@ Rafael G. L. D'Oliveira, Muriel Médard, Parastoo Sadeghi, and Rafael F. Schaefe
 - **Title**: *Rainbow Differential Privacy*
 - **Author(s)**: Ziqi Zhou, Onur Günlü, Rafael G. L. D'Oliveira, Muriel Médard, Parastoo Sadeghi, Rafael F. Schaefer
 - **Copyright**: Copyright © 2022 Ziqi Zhou, Onur Günlü, Rafael G. L. D'Oliveira, Muriel Médard, Parastoo Sadeghi, Rafael F. Schaefer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.03974 (`arXiv:2202.03974v1`); arXiv cs.CR (2022)
+- **Source**: https://arxiv.org/abs/2202.03974 (`arXiv:2202.03974v2`); arXiv cs.CR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,7 +56,7 @@ The formalization builds directly on canonical shared definitions:
 
 ## Module & Section Correspondence
 
-| Source location (`arXiv:2202.03974v1`) | Lean module | Main declarations |
+| Source location (`arXiv:2202.03974v2`) | Lean module | Main declarations |
 |:--- |:--- |:--- |
 | Section 2, Rainbows & `Color3` | `Papers/arxiv_2202_03974/Defs.lean` | `Rainbow`, `rainbowEquivPerm`, `Color3`, `rainbowBRG` |
 | Section 2, Definition 2 (`def:DPdef`) | `Papers/arxiv_2202_03974/Defs.lean` | `InformationTheory.IsPureDP`, `isPureDP_iff_subset`, `isPureDP_iff_singleton` |

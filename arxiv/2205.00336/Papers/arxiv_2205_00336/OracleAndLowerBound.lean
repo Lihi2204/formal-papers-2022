@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 /-!
 # Separable-Oracle Optimality and Universal Excess-Risk Lower Bound over `classC0`
 
-Proves Robbins's separable-oracle optimality (`\eqref{oracle}`) and a universal $n^{-1/2}$-scale
+Proves Robbins's separable-oracle optimality (Eq. (2)) and a universal $n^{-1/2}$-scale
 lower bound on `seqRisk P θ X dhat - seqRiskFixed P θ X (oracleEst σ θ)` for arbitrary measurable
 estimators taking values in `classC0` (hence also in `classD1` and `classD0`), under standard Lean
 axioms.
@@ -37,8 +37,8 @@ axioms.
 
 ## Source correspondence
 
-Supports the excess-risk analyses in `paper.tex` (`\eqref{oracle}`,
-`\\ref{thrm-pwl-rate}`, `\\ref{thrm-pwc-rate}`, `\\ref{corollary-pwc-rate}`) and
+Supports the excess-risk analyses in `paper.tex` (Eq. (2),
+Theorem 2, Theorem 4, Corollary 1) and
 `supplement.tex`.
 
 ## Formalization Notes
@@ -46,7 +46,7 @@ Supports the excess-risk analyses in `paper.tex` (`\eqref{oracle}`,
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,7 +55,7 @@ open scoped BigOperators ENNReal NNReal Topology
 
 namespace Papers.arxiv_2205_00336
 
-/-! ### 1. Separable-Oracle Optimality of `oracleEst` (`\eqref{oracle}`) -/
+/-! ### 1. Separable-Oracle Optimality of `oracleEst` (Eq. (2)) -/
 
 section OracleOptimality
 
@@ -155,7 +155,7 @@ theorem oracleEst_orth_memLp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   rw [hzero, integral_zero]
 
 /-- Pythagorean risk identity for Robbins's separable oracle estimator `oracleEst`
-(`\eqref{oracle}`): for every measurable rule $d$ with $d(X_i) \in L^2(P)$,
+(Eq. (2)): for every measurable rule $d$ with $d(X_i) \in L^2(P)$,
 $$R(d; \theta) = R(d^*; \theta) + \frac{1}{n} \sum_{i=1}^n \mathbb{E}[(d^*(X_i) - d(X_i))^2].$$ -/
 theorem seqRiskFixed_eq_oracleEst_add_sq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (hn : 0 < n) (θ : Fin n → ℝ) {X : Fin n → Ω → ℝ}
@@ -208,7 +208,7 @@ theorem seqRiskFixed_eq_oracleEst_add_sq {Ω : Type*} [MeasurableSpace Ω] {P : 
   simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum]
   rw [horth, mul_zero, add_zero, mul_add]
 
-/-- Separable-oracle optimality of `oracleEst` (`\eqref{oracle}`): for every measurable rule $d$
+/-- Separable-oracle optimality of `oracleEst` (Eq. (2)): for every measurable rule $d$
 with $d(X_i) \in L^2(P)$, $R(d^*; \theta) \le R(d; \theta)$. -/
 theorem oracleEst_minimizes_seqRiskFixed {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (hn : 0 < n) (θ : Fin n → ℝ) {X : Fin n → Ω → ℝ}
@@ -229,6 +229,7 @@ section UniversalLowerBound
 
 /-- Sample-maximum Gaussian noise envelope $\max_i |X_i(\omega) - \theta_i| + C_n + b$ bounding
 $|d(t)|$ uniformly across $d \in \mathcal{C}_{0,n}$. -/
+@[expose]
 def noiseEnvelope {Ω : Type*} {n : ℕ} (hn : 0 < n) (b C_n : ℝ) (θ : Fin n → ℝ)
     (X : Fin n → Ω → ℝ) (ω : Ω) : ℝ :=
   Finset.univ.sup' (fin_univ_nonempty_pwl hn) (fun i ↦ |X i ω - θ i|) + C_n + b

@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the universal wreath embedding, the fiberwise $2$-closure descent analysis, and
 the cyclicity of normal abelian subgroups of finite totally $2$-closed groups from Gang Chen and
-Qing Ren, *Notes on finite totally $2$-closed permutation groups* (`arXiv:2202.09765v1`), proved in
+Qing Ren, *Notes on finite totally $2$-closed permutation groups* (`arXiv:2202.09765v2`), proved in
 standard Lean axioms.
 
 Given a group $G$, a normal subgroup $N \trianglelefteq G$, a surjective homomorphism
@@ -78,7 +78,7 @@ coset fiber $\Delta_u$ to $(N, \Delta)$ twisted by conjugation by $t(u)^{-1}$.
 
 ## Formalization Notes
 
-- Section 3, Theorem 3.2 / Theorem A (, `arXiv:2202.09765v1`, lines 404–431): as
+- Section 3, Theorem 3.2 / Theorem A (, `arXiv:2202.09765v2`, lines 404–431): as
   stated without restriction on the conjugation action of $G$ on $N$, the implication
   $N^{(2),\Omega} = N \implies N^{(2),\Delta} = N$ does not hold for arbitrary finite nontrivial
   groups $G$ and normal subgroups $N$. On each coset fiber $\Delta_u$, an element $m \in N$ acts

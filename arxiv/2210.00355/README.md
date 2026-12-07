@@ -1,5 +1,7 @@
 # Combinations of Mixing Rates for Strictly Stationary, Reversible Markov Chains
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Richard C. Bradley's paper *On some possible combinations of mixing rates for strictly stationary, reversible Markov chains* (`arXiv:2210.00355`, October 2022 LaTeX source in `main.tex`). All definitions, intermediate lemmas, propositions, constructions, and theorems are formalized inside `namespace Papers.arxiv_2210_00355` and proved completely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no extra axioms, no open-conjecture assumptions, and no formalization notes.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Richard C. Bradley's paper *On some possible combination
 - **Title**: *On some possible combinations of mixing rates for strictly stationary, reversible Markov chains*
 - **Author(s)**: Richard C. Bradley
 - **Copyright**: Copyright © 2022 Richard C. Bradley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.00355 (`arXiv:2210.00355`); arXiv math.PR (2022)
+- **Source**: https://arxiv.org/abs/2210.00355 (`arXiv:2210.00355v1`); arXiv math.PR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

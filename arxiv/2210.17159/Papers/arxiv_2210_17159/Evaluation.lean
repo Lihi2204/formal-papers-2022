@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 This module formalizes the quantitative evaluation metrics, agreement measures, alternative
 prototype scoring bounds, and computational complexity bounds from Sections 5.4.2, 5.4.4, 5.4.6,
-and 5.4.7 of Shin, Kim, and Shin (`arXiv:2210.17159v1`). All results are proved under standard
+and 5.4.7 of Shin, Kim, and Shin (`arXiv:2210.17159v2`). All results are proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

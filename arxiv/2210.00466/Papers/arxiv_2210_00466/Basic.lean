@@ -33,21 +33,21 @@ helpers building on `ConformalPoly`, supporting Sections 2–6 of Zhao and Hou
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».ConformalLinearMap`, `Papers.«arxiv-2210.00466».Cend`,
-  `Papers.«arxiv-2210.00466».ConformalLinearMap.zeroEval`,
-  `Papers.«arxiv-2210.00466».ConformalLinearMap.liftOfFree`,
-  `Papers.«arxiv-2210.00466».ConformalLinearMap.ofConformalPolyCoeff`
-- `Papers.«arxiv-2210.00466».ConformalDual`, `Papers.«arxiv-2210.00466».trivPolyEquiv`,
-  `Papers.«arxiv-2210.00466».conformalDual_apply_eq_zero_of_torsion`,
-  `Papers.«arxiv-2210.00466».doubleDualEval`, `Papers.«arxiv-2210.00466».doubleDualEquiv`
-- `Papers.«arxiv-2210.00466».substPartial`,
-  `Papers.«arxiv-2210.00466».evalMapAt_polyEndHom_of_anticonformal`,
-  `Papers.«arxiv-2210.00466».evalMapAt_polyEndHom_of_conformal`,
-  `Papers.«arxiv-2210.00466».evalMapAt_substNegShift`,
-  `Papers.«arxiv-2210.00466».evalMapAt_lTensor`
+- `Papers.arxiv_2210_00466.ConformalLinearMap`, `Papers.arxiv_2210_00466.Cend`,
+  `Papers.arxiv_2210_00466.ConformalLinearMap.zeroEval`,
+  `Papers.arxiv_2210_00466.ConformalLinearMap.liftOfFree`,
+  `Papers.arxiv_2210_00466.ConformalLinearMap.ofConformalPolyCoeff`
+- `Papers.arxiv_2210_00466.ConformalDual`, `Papers.arxiv_2210_00466.trivPolyEquiv`,
+  `Papers.arxiv_2210_00466.conformalDual_apply_eq_zero_of_torsion`,
+  `Papers.arxiv_2210_00466.doubleDualEval`, `Papers.arxiv_2210_00466.doubleDualEquiv`
+- `Papers.arxiv_2210_00466.substPartial`,
+  `Papers.arxiv_2210_00466.evalMapAt_polyEndHom_of_anticonformal`,
+  `Papers.arxiv_2210_00466.evalMapAt_polyEndHom_of_conformal`,
+  `Papers.arxiv_2210_00466.evalMapAt_substNegShift`,
+  `Papers.arxiv_2210_00466.evalMapAt_lTensor`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -262,7 +262,7 @@ instance instIsScalarTower : IsScalarTower K K[X] (ConformalLinearMap K M₁ M�
 
 /-- Zero-parameter evaluation `f ↦ f₀` sending `f ∈ CHom(M₁, M₂)` to a $K[\partial]$-linear map
 `M₁ →ₗ[K[X]] M₂`. -/
-def zeroEval : ConformalLinearMap K M₁ M₂ →ₗ[K] (M₁ →ₗ[K[X]] M₂) where
+@[expose] def zeroEval : ConformalLinearMap K M₁ M₂ →ₗ[K] (M₁ →ₗ[K[X]] M₂) where
   toFun f :=
     { toFun := fun a ↦ (f a).coeff 0
       map_add' := fun a b ↦ by simp
@@ -312,6 +312,7 @@ theorem zeroEval_apply (f : ConformalLinearMap K M₁ M₂) (a : M₁) :
 
 /-- On a free $K[\partial]$-module $M_1$, every $K[\partial]$-linear map $g : M_1 \to M_2$ lifts to
 a conformal linear map whose zero-parameter evaluation is $g$. -/
+@[expose]
 def liftOfFree [Module.Free K[X] M₁] (g : M₁ →ₗ[K[X]] M₂) : ConformalLinearMap K M₁ M₂ where
   toLinearMap :=
     { toFun := fun a ↦
@@ -504,7 +505,7 @@ private lemma equivPolynomialSelf_symm_monomial (k : ℕ) (r : K) :
 
 /-- Canonical $K[\partial]$-linear equivalence between `PolynomialModule K (TrivialPartial K)`
 and `K[X]` (where `X` acts by multiplication). -/
-def trivPolyEquiv : PolynomialModule K (TrivialPartial K) ≃ₗ[K[X]] K[X] where
+@[expose] def trivPolyEquiv : PolynomialModule K (TrivialPartial K) ≃ₗ[K[X]] K[X] where
   toFun P := PolynomialModule.equivPolynomialSelf
     (PolynomialModule.map K (Module.AEval.of K K (0 : K)).symm.toLinearMap P)
   invFun q := PolynomialModule.map K (Module.AEval.of K K (0 : K)).toLinearMap
@@ -565,7 +566,7 @@ theorem conformalDual_map_poly_smul (f : ConformalDual K U) (p : K[X]) (u : U) :
       Module.algebraMap_end_apply, hpow, mul_smul, IsScalarTower.algebraMap_smul]
 
 /-- Canonical $K$-linear equivalence `ConformalDual K U ≃ₗ[K] (U →ₗ[K[X]] K[X])`. -/
-def conformalDualEquivPolyHom : ConformalDual K U ≃ₗ[K] (U →ₗ[K[X]] K[X]) where
+@[expose] def conformalDualEquivPolyHom : ConformalDual K U ≃ₗ[K] (U →ₗ[K[X]] K[X]) where
   toFun f :=
     { toFun := fun u ↦ trivPolyEquiv K (f u)
       map_add' := fun a b ↦ by simp
@@ -660,7 +661,7 @@ instance instModuleFiniteConformalDual [Module.Free K[X] U] [Module.Finite K[X] 
 
 /-- Canonical $K[\partial]$-linear double-dual evaluation $U \to (U^{*c})^{*c}$ given by
 `doubleDualEval K U u f = substNegShift (f u)`, i.e. $u_\lambda(f) = f_{-\lambda}(u)$. -/
-def doubleDualEval : U →ₗ[K[X]] ConformalDual K (ConformalDual K U) where
+@[expose] def doubleDualEval : U →ₗ[K[X]] ConformalDual K (ConformalDual K U) where
   toFun u :=
     { toLinearMap :=
         { toFun := fun f ↦ substNegShift K (TrivialPartial K) (f u)
@@ -700,12 +701,9 @@ def doubleDualEval : U →ₗ[K[X]] ConformalDual K (ConformalDual K U) where
 theorem doubleDualEval_apply (u : U) (f : ConformalDual K U) :
     doubleDualEval K U u f = substNegShift K (TrivialPartial K) (f u) := rfl
 
-/-- On a finitely generated free $K[\partial]$-module $U$, the canonical double-dual map
-`doubleDualEval K U : U →ₗ[K[X]] ConformalDual K (ConformalDual K U)` is a $K[\partial]$-linear
-isomorphism. -/
-def doubleDualEquiv [Module.Free K[X] U] [Module.Finite K[X] U] :
-    U ≃ₗ[K[X]] ConformalDual K (ConformalDual K U) := by
-  refine LinearEquiv.ofBijective (doubleDualEval K U) ?_
+/-- On a finitely generated free $K[\partial]$-module $U$, `doubleDualEval K U` is bijective. -/
+theorem doubleDualEval_bijective [Module.Free K[X] U] [Module.Finite K[X] U] :
+    Function.Bijective (doubleDualEval K U) := by
   let b := Module.Free.chooseBasis K[X] U
   let eU : U ≃ₗ[K[X]] (Module.Free.ChooseBasisIndex K[X] U → K[X]) := b.equivFun
   let eD : ConformalDual K U ≃ₗ[K[X]] (Module.Free.ChooseBasisIndex K[X] U → K[X]) :=
@@ -784,6 +782,18 @@ def doubleDualEquiv [Module.Free K[X] U] [Module.Finite K[X] U] :
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [ConformalLinearMap.toLinearMap_apply, ConformalLinearMap.toLinearMap_apply,
       conformalDual_map_poly_smul, conformalDual_map_poly_smul, hbasis_eq i]
+
+/-- On a finitely generated free $K[\partial]$-module $U$, the canonical double-dual map
+`doubleDualEval K U : U →ₗ[K[X]] ConformalDual K (ConformalDual K U)` is a $K[\partial]$-linear
+isomorphism. -/
+@[expose]
+def doubleDualEquiv [Module.Free K[X] U] [Module.Finite K[X] U] :
+    U ≃ₗ[K[X]] ConformalDual K (ConformalDual K U) :=
+  LinearEquiv.ofBijective (doubleDualEval K U) (doubleDualEval_bijective K U)
+
+@[simp]
+theorem doubleDualEquiv_apply [Module.Free K[X] U] [Module.Finite K[X] U] (u : U) :
+    doubleDualEquiv K U u = doubleDualEval K U u := rfl
 
 end ConformalDual
 
@@ -1088,5 +1098,18 @@ theorem polySubst_evalMapAt_evalOnePolyAt_anticonformal_eq {M N : Type*}
       evalMapAt_evalOnePolyAt_single_of_anticonformal K p q G hG]
 
 end PolyEvalHelpers
+
+section ProdAndTrivPolyHelpers
+
+theorem trivPolyEquiv_smul (K : Type*) [CommRing K] (r : K)
+    (P : PolynomialModule K (TrivialPartial K)) :
+    trivPolyEquiv K (r • P) = r • trivPolyEquiv K P :=
+  (trivPolyEquiv K).toLinearMap.map_smul_of_tower r P
+
+theorem trivPolyEquiv_symm_smul (K : Type*) [CommRing K] (r : K) (p : K[X]) :
+    (trivPolyEquiv K).symm (r • p) = r • (trivPolyEquiv K).symm p :=
+  (trivPolyEquiv K).symm.toLinearMap.map_smul_of_tower r p
+
+end ProdAndTrivPolyHelpers
 
 end Papers.arxiv_2210_00466

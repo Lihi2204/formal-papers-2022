@@ -79,11 +79,11 @@ Banach space $C([0, 1], \mathbb{R})$.
   Example 6.1 (`main.tex` lines 886–904) $\leftrightarrow$
   `example61Op`, `example61_kappa_strict_order`, `example61_one_step_radii_strict_order`,
   `example61_repaired_radii_strict_order`, `example61_convergence_and_uniqueness`
-  (instantiating `remark_5_4_b` for  and `corollary_4_2` for ).
+  (instantiating `remark_5_4_b_const` and `corollary_4_2`).
 * Example 6.2 (`main.tex` lines 906–920) $\leftrightarrow$ `example62Op`,
-  `example62_affine_convergence` (instantiating `corollary_4_3_repaired` for ),
-  `example62_uniqueness` (instantiating `corollary_4_4_repaired` for ), and
-  `example62_witness_theorem_3_1` (instantiating `theorem_3_1_repaired` for ).
+  `example62_affine_convergence` (instantiating `corollary_4_3_repaired`),
+  `example62_uniqueness` (instantiating `corollary_4_4_repaired`), and
+  `example62_witness_theorem_3_1` (instantiating `theorem_3_1_repaired`).
 
 ## Formalization Notes
 
@@ -94,10 +94,10 @@ Banach space $C([0, 1], \mathbb{R})$.
   establish the strict ordering $\delta_0 < \delta_1 < \delta_2$ for **both** the displayed
   one-step radii (`example61_one_step_radii_strict_order`) and the repaired three-step radii
   (`example61_repaired_radii_strict_order`), and prove fifth-order convergence on
-  $B(0, \delta_{2,\mathrm{rep}})$ via `remark_5_4_b`.
+  $B(0, \delta_{2,\mathrm{rep}})$ via `remark_5_4_b_const`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 
@@ -109,7 +109,8 @@ section Example61
 
 /-- Three-dimensional nonlinear operator on `EuclideanSpace ℝ (Fin 3)` sending $w$ to
 $(e^{w_0} - 1, \frac{e - 1}{2} w_1^2 + w_1, w_2)$. -/
-noncomputable def example61Op (w : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def example61Op (w : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) :=
   (WithLp.equiv 2 (Fin 3 → ℝ)).symm
     ![Real.exp (w 0) - 1, ((Real.exp 1 - 1) / 2) * (w 1) ^ 2 + w 1, w 2]
 
@@ -138,7 +139,7 @@ theorem example61Op_zero : example61Op 0 = 0 := by
 /-- Diagonal continuous linear map on `EuclideanSpace ℝ (Fin 3)` representing the Fréchet
 derivative of `example61Op` at $w$, sending $p$ to
 $(p_0 e^{w_0}, p_1 ((e - 1) w_1 + 1), p_2)$. -/
-noncomputable def example61FDeriv (w : EuclideanSpace ℝ (Fin 3)) :
+@[expose] noncomputable def example61FDeriv (w : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   (EuclideanSpace.equiv (Fin 3) ℝ).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi
@@ -460,8 +461,8 @@ theorem example61_repaired_radii_strict_order :
     one_div_lt_one_div_of_lt (by linarith) (by linarith)⟩
 
 /-- Fifth-order local convergence of the three-step Newton–Traub iteration for `example61Op` on
-$B(0, \delta_{2,\mathrm{rep}})$ via `remark_5_4_b`, together with uniqueness of the root $0$ across
-the full unit ball $B(0, 1)$ via `corollary_4_2`. -/
+$B(0, \delta_{2,\mathrm{rep}})$ via `remark_5_4_b_const`, together with uniqueness of the root $0$
+across the full unit ball $B(0, 1)$ via `corollary_4_2`. -/
 theorem example61_convergence_and_uniqueness :
     let κ₀ := (Real.exp 1 - 1) / 2
     let κBar := Real.exp (1 / (Real.exp 1 - 1)) / 2
@@ -499,7 +500,7 @@ theorem example61_convergence_and_uniqueness :
       DifferentiableAt ℝ example61Op x :=
     fun x _ ↦ (hasFDerivAt_example61Op x).differentiableAt
   obtain ⟨_, _, _, hδ₂_pos, hConv⟩ :=
-    remark_5_4_b hκ₀_pos hκBar_pos hκBar_lt rfl (hδ₂_lt_rec.trans hrec_lt_one).le
+    remark_5_4_b_const hκ₀_pos hκBar_pos hκBar_lt rfl (hδ₂_lt_rec.trans hrec_lt_one).le
       example61Op_zero hDiff continuous_fderiv_example61Op.continuousOn
       isInvertible_fderiv_example61Op_zero isCenterLipschitz_example61Op hLipMin
   have hCenterOne : IsCenterLipschitz example61Op 0 1 1 := by
@@ -519,14 +520,14 @@ end Example61
 section Example62
 
 /-- Coordinate inclusion $x \mapsto x$ as an element of `C(Set.Icc (0 : ℝ) 1, ℝ)`. -/
-def iccIdMap : C(Icc (0 : ℝ) 1, ℝ) := ⟨fun x ↦ (x : ℝ), continuous_subtype_val⟩
+@[expose] def iccIdMap : C(Icc (0 : ℝ) 1, ℝ) := ⟨fun x ↦ (x : ℝ), continuous_subtype_val⟩
 
 @[simp]
 lemma iccIdMap_apply (x : Icc (0 : ℝ) 1) : iccIdMap x = (x : ℝ) := rfl
 
 /-- Nonlinear Hammerstein integral operator on `C(Set.Icc (0 : ℝ) 1, ℝ)` defined by
 $(T h)(x) = h(x) - x \int_0^1 \tau h(\mathrm{proj}_{[0,1]}(\tau))^3\,d\tau$. -/
-noncomputable def example62Op (h : C(Icc (0 : ℝ) 1, ℝ)) : C(Icc (0 : ℝ) 1, ℝ) :=
+@[expose] noncomputable def example62Op (h : C(Icc (0 : ℝ) 1, ℝ)) : C(Icc (0 : ℝ) 1, ℝ) :=
   ⟨fun x ↦ h x - (x : ℝ) * ∫ τ in (0 : ℝ)..1, τ * (h (Set.projIcc 0 1 zero_le_one τ)) ^ 3,
     h.continuous.sub (continuous_subtype_val.mul continuous_const)⟩
 
@@ -583,7 +584,7 @@ private lemma continuous_example62_factor (h p : C(Icc (0 : ℝ) 1, ℝ)) :
 
 /-- Bounded linear functional $p \mapsto \int_0^1 \tau h(\mathrm{proj}_{[0,1]}(\tau))^2
 p(\mathrm{proj}_{[0,1]}(\tau))\,d\tau$ on `C(Set.Icc (0 : ℝ) 1, ℝ)`. -/
-noncomputable def example62LinearFunctional (h : C(Icc (0 : ℝ) 1, ℝ)) :
+@[expose] noncomputable def example62LinearFunctional (h : C(Icc (0 : ℝ) 1, ℝ)) :
     C(Icc (0 : ℝ) 1, ℝ) →L[ℝ] ℝ :=
   LinearMap.mkContinuous
     { toFun := fun p ↦
@@ -641,7 +642,7 @@ private lemma example62LinearFunctional_apply (h p : C(Icc (0 : ℝ) 1, ℝ)) :
 /-- Continuous linear Fréchet derivative operator of `example62Op` at $h$, given by
 $(D_h p)(x) = p(x) - 3 x \int_0^1 \tau h(\mathrm{proj}_{[0,1]}(\tau))^2
 p(\mathrm{proj}_{[0,1]}(\tau))\,d\tau$. -/
-noncomputable def example62FDeriv (h : C(Icc (0 : ℝ) 1, ℝ)) :
+@[expose] noncomputable def example62FDeriv (h : C(Icc (0 : ℝ) 1, ℝ)) :
     C(Icc (0 : ℝ) 1, ℝ) →L[ℝ] C(Icc (0 : ℝ) 1, ℝ) :=
   ContinuousLinearMap.id ℝ (C(Icc (0 : ℝ) 1, ℝ)) -
     ((3 : ℝ) • example62LinearFunctional h).smulRight iccIdMap
@@ -976,7 +977,7 @@ theorem example62_affine_convergence :
       continuous_fderiv_example62Op.continuousOn isInvertible_fderiv_example62Op_zero
       hRay hCross hCenter
   refine ⟨hδ_pos, hδ_lt_one, fun x₀ hx₀ ↦ ?_⟩
-  obtain ⟨_, _, _, hMem, _, _, _, hE, hT⟩ := hConv x₀ hx₀
+  obtain ⟨_, _, _, hMem, _, _, _, _, hE, hT⟩ := hConv x₀ hx₀
   exact ⟨hMem, hE, hT⟩
 
 /-- Uniqueness of the zero solution $0 \in C([0, 1], \mathbb{R})$ of `example62Op` on the entire
@@ -1008,7 +1009,9 @@ private lemma projIcc_eq_on_uIcc_zero_one {τ : ℝ} (hτ : τ ∈ uIcc (0 : ℝ
 
 /-- Concrete infinite-dimensional witness instantiating `theorem_3_1_repaired` for `example62Op`
 at the non-zero initial function $x_0 = \mathrm{const}(1/10) \in B(0, \delta)$ with
-$\delta = \sqrt{68}/34$, verifying $y_0 \ne 0$, $z_0 \ne 0$, and fifth-order convergence to $0$
+$\delta = \sqrt{68}/34$, verifying $x_0, y_0, z_0 \ne 0$, guarded explicit order-factor bounds
+(`crossRayOrderFactor` and `theorem3OrderFactor`, both $\ge 1$), and a genuine contracting
+fifth-order bound $\rho(x_t) \le E^{5^t - 1} \rho(x_0)$ with $0 \le E < 1$
 in `C(Set.Icc (0 : ℝ) 1, ℝ)`. -/
 theorem example62_witness_theorem_3_1 :
     let δ : ℝ := Real.sqrt 68 / 34
@@ -1034,6 +1037,9 @@ theorem example62_witness_theorem_3_1 :
         radialDist 0 (newtonTraubIter example62Op x₀ t) ≤
           (theorem3OrderFactor example62Op 0 κ κ₀ x₀) ^ ((5 : ℝ) ^ t - 1) *
             radialDist 0 x₀) ∧
+      (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
+        ∀ t : ℕ, radialDist 0 (newtonTraubIter example62Op x₀ t) ≤
+          E ^ ((5 : ℝ) ^ t - 1) * radialDist 0 x₀) ∧
       Tendsto (newtonTraubIter example62Op x₀) atTop
         (nhds (0 : C(Icc (0 : ℝ) 1, ℝ))) := by
   dsimp only
@@ -1122,6 +1128,10 @@ theorem example62_witness_theorem_3_1 :
       smul_eq_mul]
     ring
   let pt1 : Icc (0 : ℝ) 1 := ⟨1, right_mem_Icc.mpr zero_le_one⟩
+  have hx₀_ne : x₀ ≠ 0 := by
+    intro h0
+    have hval := congrArg (fun f : C(Icc (0 : ℝ) 1, ℝ) ↦ f pt1) h0
+    simp [x₀] at hval
   have hy₀_ne : newtonTraubY example62Op x₀ ≠ 0 := by
     intro h0
     have hval := congrArg (fun f : C(Icc (0 : ℝ) 1, ℝ) ↦ f pt1) (hy₀_eq.symm.trans h0)
@@ -1168,7 +1178,7 @@ theorem example62_witness_theorem_3_1 :
     nlinarith [hsq]
   have hMono₀ : MonotoneOn κ₀ (Ioc 0 (2 * δ)) := fun u _ v _ huv ↦ by dsimp only [κ₀]; linarith
   have hMono : MonotoneOn κ (Ioc 0 (4 * δ)) := fun u _ v _ huv ↦ by dsimp only [κ]; linarith
-  obtain ⟨hC₁, hC₂, hC₃, hMem, _, hOrd1, hOrd2, hTendsto⟩ :=
+  obtain ⟨hC₁, hC₂, hC₃, hMem, _, _, _, _, hOrd1, hOrd2, hContract, hTendsto⟩ :=
     theorem_3_1_repaired hδ_pos example62Op_zero
       (fun x _ ↦ (hasFDerivAt_example62Op x).differentiableAt)
       continuous_fderiv_example62Op.continuousOn isInvertible_fderiv_example62Op_zero
@@ -1177,8 +1187,9 @@ theorem example62_witness_theorem_3_1 :
       (isCrossRayAverageLipschitz_example62Op.mono hδ_lt_one.le)
       (fun u hu ↦ mul_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 2) hu.1) hMono₀
       (fun u hu ↦ mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) hu.1)
-      (fun u hu ↦ mul_pos (by norm_num : (0 : ℝ) < 3) hu.1) hMono hBudget hx₀_mem hy₀_ne hz₀_ne
-  exact ⟨hδ_pos, hx₀_mem, hy₀_ne, hz₀_ne, hC₁, hC₂, hC₃, hMem, hOrd1, hOrd2, hTendsto⟩
+      (fun u hu ↦ mul_pos (by norm_num : (0 : ℝ) < 3) hu.1) hMono hBudget hx₀_mem
+  exact ⟨hδ_pos, hx₀_mem, hy₀_ne, hz₀_ne, hC₁ hx₀_ne, hC₂, hC₃, hMem,
+    hOrd1 hx₀_ne hy₀_ne hz₀_ne, hOrd2 hx₀_ne hy₀_ne hz₀_ne, hContract, hTendsto⟩
 
 end Example62
 

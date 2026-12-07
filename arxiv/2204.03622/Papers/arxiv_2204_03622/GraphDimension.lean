@@ -51,11 +51,13 @@ projection inequalities and bi-Lipschitz graph dimension identities relating `g 
   `BiLipschitzWith.dimH_image`: Lipschitz monotonicity of box dimensions and subset bi-Lipschitz
   invariance of Hausdorff dimension.
 - `Metric.biLipschitzWith_toLp_prod`, `Metric.biLipschitzWith_toLp_one_prod`,
-  `Metric.biLipschitzWith_toLp_two_prod`, `Metric.dimH_image_toLp_one_prod`,
-  `Metric.dimH_image_toLp_two_prod`, `Metric.lowerBoxDim_image_toLp_one_prod`,
-  `Metric.lowerBoxDim_image_toLp_two_prod`, `Metric.upperBoxDim_image_toLp_one_prod`,
-  `Metric.upperBoxDim_image_toLp_two_prod`, `Metric.hasBoxDim_image_toLp_one_prod_iff`,
-  `Metric.hasBoxDim_image_toLp_two_prod_iff`, `Metric.packingDim_image_toLp_one_prod`,
+  `Metric.biLipschitzWith_toLp_two_prod`, `Metric.dimH_image_toLp_prod`,
+  `Metric.dimH_image_toLp_one_prod`, `Metric.dimH_image_toLp_two_prod`,
+  `Metric.lowerBoxDim_image_toLp_prod`, `Metric.lowerBoxDim_image_toLp_one_prod`,
+  `Metric.lowerBoxDim_image_toLp_two_prod`, `Metric.upperBoxDim_image_toLp_prod`,
+  `Metric.upperBoxDim_image_toLp_one_prod`, `Metric.upperBoxDim_image_toLp_two_prod`,
+  `Metric.hasBoxDim_image_toLp_one_prod_iff`, `Metric.hasBoxDim_image_toLp_two_prod_iff`,
+  `Metric.packingDim_image_toLp_prod`, `Metric.packingDim_image_toLp_one_prod`,
   `Metric.packingDim_image_toLp_two_prod`: global bi-Lipschitz equivalence and fractal-dimension
   invariance between `X × Y`, `WithLp 1 (X × Y)`, and `WithLp 2 (X × Y)`.
 - `Metric.dimH_Icc_eq_one`, `Metric.lowerBoxDim_Icc_eq_one`, `Metric.upperBoxDim_Icc_eq_one`,
@@ -92,7 +94,7 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 108–156 and 229–340):
   `Complex.exists_holderOnWith_iff_re_and_im`.
 - Section 2, Theorem 2.5 (lines 142–145): `HolderOnWith.upperBoxDim_graphOn_Icc_le`,
   `Metric.upperBoxDim_graphOn_Icc_zero_one_le_two_sub`.
-- Section 3, Lemma 3.1 (, , lines 231–277):
+- Section 3, Lemma 3.1 (lines 231–277):
   `Complex.max_dimH_graphOn_le`, `Complex.dimH_graphOn_eq_of_lipschitzOnWith`.
 - Section 3, Proposition 3.2 (lines 280–286): `Complex.max_packingDim_graphOn_le`,
   `Complex.max_upperBoxDim_graphOn_le`, `Complex.max_lowerBoxDim_graphOn_le`.
@@ -101,7 +103,7 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 108–156 and 229–340):
   `Complex.lowerBoxDim_graphOn_eq_of_lipschitzOnWith`.
 - Section 3, Lemma 3.4 (lines 296–316): `Complex.biLipschitzOnWith_graphOn_add_sub`,
   `Complex.biLipschitzOnWith_graphOn_prod_fst`, `Complex.dimensions_graphOn_eq_of_lipschitzOnWith`.
-- Section 3, Lemma 3.5 (, lines 317–334):
+- Section 3, Lemma 3.5 (lines 317–334):
   `Complex.continuousOn_and_dimH_graphOn_eq_prod`, `Complex.dimH_graphOn_eq_prod`,
   `Complex.upperBoxDim_graphOn_eq_prod`, `Complex.lowerBoxDim_graphOn_eq_prod`,
   `Complex.packingDim_graphOn_eq_prod`.
@@ -118,7 +120,7 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 108–156 and 229–340):
   projection bi-Lipschitz on `[a, b]`.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Function Set
 open scoped ENNReal NNReal Topology
@@ -137,7 +139,7 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 
 /-- A subset `A ⊆ X` of a pseudometric space has exact box-counting dimension `d ∈ [0, ∞]` if both
 its lower and upper box-counting dimensions equal `d`. -/
-def HasBoxDim (A : Set X) (d : ℝ≥0∞) : Prop :=
+@[expose] def HasBoxDim (A : Set X) (d : ℝ≥0∞) : Prop :=
   lowerBoxDim A = d ∧ upperBoxDim A = d
 
 /-- Definitional unfolding of `Metric.HasBoxDim`. -/
@@ -185,7 +187,7 @@ theorem hasBoxDim_Icc_zero_one : HasBoxDim (Icc (0 : ℝ) 1) 1 :=
 
 /-- The minimum number `N_δ(A)` of subsets of extended diameter at most `ENNReal.ofReal δ` needed
 to cover `A ⊆ X` (defaulting to `0` if no such finite cover exists). -/
-noncomputable def diamCoverNumber (δ : ℝ) (A : Set X) : ℕ :=
+@[expose] noncomputable def diamCoverNumber (δ : ℝ) (A : Set X) : ℕ :=
   sInf {n : ℕ | ∃ C : Finset (Set X),
     C.card = n ∧ A ⊆ ⋃ U ∈ C, U ∧ ∀ U ∈ C, ediam U ≤ ENNReal.ofReal δ}
 

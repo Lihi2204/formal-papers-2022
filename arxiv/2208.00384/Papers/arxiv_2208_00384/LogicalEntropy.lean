@@ -76,7 +76,7 @@ join (`π ∨ σ` in the source paper).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -95,8 +95,8 @@ def blockProb (p : U → ℝ) (B : Finset U) : ℝ :=
 
 /-- Definitional unfolding of `blockProb`. -/
 theorem blockProb_def (p : U → ℝ) (B : Finset U) :
-    blockProb p B = ∑ u ∈ B, p u :=
-  rfl
+    blockProb p B = ∑ u ∈ B, p u := by
+  unfold blockProb; rfl
 
 /-- The block probability of the empty set is `0`. -/
 @[simp]
@@ -112,8 +112,8 @@ theorem blockProb_singleton (p : U → ℝ) (u : U) :
 
 /-- The block probability of `Finset.univ` is the total weight `∑ u, p u`. -/
 theorem blockProb_univ [Fintype U] (p : U → ℝ) :
-    blockProb p univ = ∑ u, p u :=
-  rfl
+    blockProb p univ = ∑ u, p u := by
+  unfold blockProb; rfl
 
 /-- Nonnegativity of `blockProb` under pointwise nonnegative weights. -/
 theorem blockProb_nonneg {p : U → ℝ} (hp : ∀ u, 0 ≤ p u) (B : Finset U) :
@@ -133,8 +133,8 @@ def prodProb (p : U → ℝ) (S : Finset (U × U)) : ℝ :=
 
 /-- Definitional unfolding of `prodProb`. -/
 theorem prodProb_def (p : U → ℝ) (S : Finset (U × U)) :
-    prodProb p S = ∑ q ∈ S, p q.1 * p q.2 :=
-  rfl
+    prodProb p S = ∑ q ∈ S, p q.1 * p q.2 := by
+  unfold prodProb; rfl
 
 /-- The product probability of the empty set is `0`. -/
 @[simp]
@@ -234,14 +234,14 @@ noncomputable def uniformProb (U : Type*) [Fintype U] : U → ℝ :=
 
 /-- Definitional unfolding of `uniformProb`. -/
 theorem uniformProb_def (U : Type*) [Fintype U] :
-    uniformProb U = fun _ ↦ 1 / (Fintype.card U : ℝ) :=
-  rfl
+    uniformProb U = fun _ ↦ 1 / (Fintype.card U : ℝ) := by
+  unfold uniformProb; rfl
 
 /-- Evaluation of `uniformProb U` at an element `u : U`. -/
 @[simp]
 theorem uniformProb_apply (U : Type*) [Fintype U] (u : U) :
-    uniformProb U u = 1 / (Fintype.card U : ℝ) :=
-  rfl
+    uniformProb U u = 1 / (Fintype.card U : ℝ) := by
+  unfold uniformProb; rfl
 
 /-- `uniformProb U` is everywhere nonnegative. -/
 theorem uniformProb_nonneg (U : Type*) [Fintype U] (u : U) :
@@ -283,8 +283,8 @@ def logicalEntropy (p : U → ℝ) (π : Finpartition (univ : Finset U)) : ℝ :
 
 /-- Definitional unfolding of `logicalEntropy`. -/
 theorem logicalEntropy_def (p : U → ℝ) (π : Finpartition (univ : Finset U)) :
-    logicalEntropy p π = prodProb p (ditSet π) :=
-  rfl
+    logicalEntropy p π = prodProb p (ditSet π) := by
+  unfold logicalEntropy; rfl
 
 /-- The sum of block probabilities across all blocks of a partition equals the total weight
 `∑ u, p u`. -/
@@ -422,8 +422,8 @@ def jointLogicalEntropy (p : U → ℝ) (π σ : Finpartition (univ : Finset U))
 
 /-- Definitional unfolding of `jointLogicalEntropy`. -/
 theorem jointLogicalEntropy_def (p : U → ℝ) (π σ : Finpartition (univ : Finset U)) :
-    jointLogicalEntropy p π σ = logicalEntropy p (π ⊓ σ) :=
-  rfl
+    jointLogicalEntropy p π σ = logicalEntropy p (π ⊓ σ) := by
+  unfold jointLogicalEntropy; rfl
 
 /-- The conditional logical entropy `h(σ | π) = (p × p)(ditSet σ \ ditSet π)`, measuring the
 distinctions of `σ` not already made by `π`. -/
@@ -432,8 +432,8 @@ def condLogicalEntropy (p : U → ℝ) (σ π : Finpartition (univ : Finset U)) 
 
 /-- Definitional unfolding of `condLogicalEntropy`. -/
 theorem condLogicalEntropy_def (p : U → ℝ) (σ π : Finpartition (univ : Finset U)) :
-    condLogicalEntropy p σ π = prodProb p (ditSet σ \ ditSet π) :=
-  rfl
+    condLogicalEntropy p σ π = prodProb p (ditSet σ \ ditSet π) := by
+  unfold condLogicalEntropy; rfl
 
 /-- The mutual logical information `m(π, σ) = (p × p)(ditSet π ∩ ditSet σ)`, measuring the
 distinctions common to both `π` and `σ`. -/
@@ -442,8 +442,8 @@ def mutualLogicalInfo (p : U → ℝ) (π σ : Finpartition (univ : Finset U)) :
 
 /-- Definitional unfolding of `mutualLogicalInfo`. -/
 theorem mutualLogicalInfo_def (p : U → ℝ) (π σ : Finpartition (univ : Finset U)) :
-    mutualLogicalInfo p π σ = prodProb p (ditSet π ∩ ditSet σ) :=
-  rfl
+    mutualLogicalInfo p π σ = prodProb p (ditSet π ∩ ditSet σ) := by
+  unfold mutualLogicalInfo; rfl
 
 /-- Symmetry of mutual logical information: `m(π, σ) = m(σ, π)`. -/
 theorem mutualLogicalInfo_comm (p : U → ℝ) (π σ : Finpartition (univ : Finset U)) :

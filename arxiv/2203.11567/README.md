@@ -1,5 +1,7 @@
 # `arxiv-2203.11567`: The $b$-Symbol Weight Distribution of Irreducible Cyclic Codes and Related Consequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hongwei Zhu and Minjia Shi, *"The $b$-symbol weight distribution of irreducible cyclic codes and related consequences"* (`arXiv:2203.11567v1`), corresponding to the compiled document in `main.tex` (lines `1–1294`; lines `1295–1402` follow `\end{document}` and are uncompiled).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrew Corbett, Dmitry Kangin, "Imbedding
-   Deep Neural Networks", arXiv:2202.00113 (v1), https://arxiv.org/abs/2202.00113. Original
+   Deep Neural Networks", arXiv:2202.00113 (v2), https://arxiv.org/abs/2202.00113. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Discrete InImNet Euler Architectures and Numerical Input Gradients
 
 Formalization (under standard Lean axioms) of Section 3 of
-`arXiv:2202.00113v1` (*Imbedding Deep Neural Networks*, Andrew Corbett and Dmitry Kangin):
+`arXiv:2202.00113v2` (*Imbedding Deep Neural Networks*, Andrew Corbett and Dmitry Kangin):
 - Section 3.1:
   `discreteForwardEulerStep`, `discreteForwardRollout`, `linearEulerPropagator`,
   `discreteForwardRollout_linear`, `discreteForwardRollout_scalar_linear`,
@@ -968,7 +968,7 @@ theorem jacobian_discreteForwardEulerStep_eq {N M : ℕ}
     exact Finset.sum_congr rfl fun m _ ↦ by rw [jacobian_apply, jacobian_apply], add_comm]
 
 /-- Concrete 1D counterexample witnessing the discrepancy in the displayed Jacobian identity of
-Section 3.2 (p. 7 of `arXiv:2202.00113v1`, preceding ). -/
+Section 3.2 (p. 7 of `arXiv:2202.00113v2`, preceding ). -/
 theorem section_32_line578_counterexample :
     let f : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) →
         EuclideanSpace ℝ (Fin 1) := fun _ z _ ↦ z

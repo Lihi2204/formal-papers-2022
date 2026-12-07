@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Sébastien Bubeck, Sinho
    Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang, "Learning threshold neurons via the "edge of
-   stability"", arXiv:2212.07469 (v1), https://arxiv.org/abs/2212.07469v1. Original paper
+   stability"", arXiv:2212.07469 (v2), https://arxiv.org/abs/2212.07469v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Concrete Loss Function Examples and Origin-Rate Bounds
 
 Formalization in Lean with standard axioms of the four concrete loss families from
-`arXiv:2212.07469v1`: the logistic and rescaled symmetrized logistic losses ($\beta = 2$),
+`arXiv:2212.07469v2`: the logistic and rescaled symmetrized logistic losses ($\beta = 2$),
 the square root loss ($\beta = 2$), the Huber loss ($\beta = +\infty$), and the higher-order
 loss family $\ell_\beta$ ($\beta > 1$), together with verification of `(A1)`, `(A2)`, `(A2+)`,
 `(A3)`, and $1$-Lipschitzness of the derivatives, as well as the global-decay counterexample for
@@ -75,7 +75,7 @@ $\ell_\beta$.
 
 ## Source correspondence
 
-`main_neurips.tex` (`arXiv:2212.07469v1`):
+`main_neurips.tex` (`arXiv:2212.07469v2`):
 - Section 1 (line 132): `logisticLoss`.
 - Appendix C (Example 1, lines 832–859):
   - Rescaled and symmetrized logistic loss: `rescaledSymLogisticLoss`,
@@ -90,7 +90,7 @@ $\ell_\beta$.
 
 ## Formalization Notes
 
-3. `main_neurips.tex` (`arXiv:2212.07469v1`, line 857, higher-order item of Example 1):
+3. `main_neurips.tex` (`arXiv:2212.07469v2`, line 857, higher-order item of Example 1):
    the inequality $\ell_\beta'(s)/s \le 1 - c_\ell |s|^\beta$ with $c_\ell = c_\beta \wedge r_\beta$
    is stated without restricting to $|s| \le r_\beta$ (or truncating via
    $\mathbf{1}\{|s| \le c_\ell\}$). For $\beta = 2$ and $s = 10$,

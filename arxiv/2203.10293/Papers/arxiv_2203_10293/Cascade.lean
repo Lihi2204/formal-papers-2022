@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. L. Polyakov, "A note on the Canonical
-   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v1),
+   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v2),
    https://arxiv.org/abs/2203.10293. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the cascade construction, geometric-series bounds, extrusion, and shift
 lemmas from Section 1 of N. L. Polyakov, *"A note on the Canonical Ramsey Theorem and Ramsey
-ultrafilters"* (`arXiv:2203.10293v1`), under standard Lean axioms, building on `CascadeBase`:
+ultrafilters"* (`arXiv:2203.10293v2`), under standard Lean axioms, building on `CascadeBase`:
 
 1. **Cascades & extrusion**: `exists_local_cascade_step`, `IsTCascade`, `IsCascade`,
    `exists_cascade_of_seq`, geometric-series gap-radius bounds, downward intersection closure,
@@ -45,7 +45,7 @@ ultrafilters"* (`arXiv:2203.10293v1`), under standard Lean axioms, building on `
 
 ## Source correspondence
 
-Corresponds to Section 1 of `main.tex` (`arXiv:2203.10293v1`,
+Corresponds to Section 1 of `main.tex` (`arXiv:2203.10293v2`,
 lines 286–508):
 - Fact , Definition , and Fact :
   `exists_local_cascade_step`, `IsTCascade`, `IsCascade`, `exists_cascade_of_seq`.
@@ -61,7 +61,7 @@ lines 286–508):
 ## Formalization Notes
 
 - For `n = 2`, the bound $r(\bm x_0, \bm x_i) < n^t / 2$ asserted for all $t$-cascades in
-  Section 1 (`arXiv:2203.10293v1`, line 338) fails (`exists_counterexample_leftbord_two`:
+  Section 1 (`arXiv:2203.10293v2`, line 338) fails (`exists_counterexample_leftbord_two`:
   $n = 2$, $t = 2$, $l = 1$, $r(\bm x_0, \bm x_1) = 2$). The sharp bound
   $(n^2 - 1) r(\bm x_0, \bm x_i) < n^{t+1}$ (`gapRadius_cascade_bound`) holds for all $n \ge 2$,
   implies $2 r(\bm x_0, \bm x_i) < n^t$ for $n \ge 3$ (`two_mul_gapRadius_cascade_lt`), and suffices

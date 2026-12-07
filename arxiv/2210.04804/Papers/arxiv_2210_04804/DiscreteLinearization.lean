@@ -19,12 +19,12 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
 /-!
 # Discrete Smooth and Differentiable/Hölder Linearization under Polynomial Dichotomy
 
-Theorem 3 (`\label{theo: main linearization discrete}`, `main.tex:707-735, 855-948`), Theorem 4
-(`\label{theo: diff+holder linearization}`, `main.tex:977-1074`), and their infinite-dimensional
-real Hilbert space extensions (Section 3.3, `main.tex:1078-1091`)
+Theorem 3 (`main.tex:707-735, 855-948`), Theorem 4
+(`main.tex:977-1074`), and their infinite-dimensional
+real Hilbert space extensions (Section 4.3, `main.tex:1078-1091`)
 of Backes, Dragičević, and Zhang (`arXiv:2210.04804v1`), together with the norm-sequence forms
 `exists_poly_c1_linearization_of_normSeq` and `exists_poly_holder_diff_linearization_of_normSeq`.
-In Theorem 4, `hα₁_le_one : α₁ ≤ 1` repairs `\eqref{alpha1}` (cf.
+In Theorem 4, `hα₁_le_one : α₁ ≤ 1` repairs Eq. (3.7) (cf.
 `PaperLib.Dynamics.not_exists_injective_closedBall_holder_of_one_lt`; see
 `README.md#formalization-notes`).
 -/
@@ -512,7 +512,7 @@ end DyadicInterpolationHelpers
 
 section NormSeqC1Linearization
 
-/-- Norm-sequence form of Theorem 3 (`\label{theo: main linearization discrete}`,
+/-- Norm-sequence form of Theorem 3 (
 `main.tex:707-735, 855-948, 1078-1091`) over a real Hilbert space `X`. -/
 theorem exists_poly_c1_linearization_of_normSeq
     {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
@@ -620,9 +620,9 @@ end NormSeqC1Linearization
 
 section NormSeqHolderLinearization
 
-/-- Norm-sequence form of Theorem 4 (`\label{theo: diff+holder linearization}`,
+/-- Norm-sequence form of Theorem 4 (
 `main.tex:980-1074, 1078-1091`, with `α₁ ≤ 1`) over a real Hilbert space `X`, establishing both
-pointwise tangency at `0` and uniform scaled-ball tangency `\eqref{000}`. -/
+pointwise tangency at `0` and uniform scaled-ball tangency Eq. (4.18). -/
 theorem exists_poly_holder_diff_linearization_of_normSeq
     {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
     (S : ℕ+ → ModuleNorm ℝ X) {C ε : ℝ} (hC : 0 < C)
@@ -704,7 +704,7 @@ theorem exists_poly_c1_linearization
   exists_poly_c1_linearization_of_normSeq (polyLyapunovNormSeq hdich) (C := 2 * (K + K ^ 2))
     (by positivity) hlyap.1 A hlyap.2.2.2 hband hgap hnarrow hspec hL
 
-/-- Euclidean-space (`ℝ^d`) form of Theorem 3 (`\label{theo: main linearization discrete}`,
+/-- Euclidean-space (`ℝ^d`) form of Theorem 3 (
 `main.tex:707-735`). -/
 theorem exists_poly_c1_linearization_euclidean {d : ℕ}
     {A : ℕ+ → (EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d))}
@@ -757,7 +757,7 @@ theorem exists_poly_holder_diff_linearization
     (C := 2 * (K + K ^ 2)) (by positivity) hlyap.1 A hlyap.2.2.2 hk_pos hk_lt hband hnarrow hspec
     hα₁_pos hα₁_le_one hα₁_lt hL
 
-/-- Euclidean-space (`ℝ^d`) form of Theorem 4 (`\label{theo: diff+holder linearization}`,
+/-- Euclidean-space (`ℝ^d`) form of Theorem 4 (
 `main.tex:980-995`, with `α₁ ≤ 1`). -/
 theorem exists_poly_holder_diff_linearization_euclidean {d : ℕ}
     {A : ℕ+ → (EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d))}

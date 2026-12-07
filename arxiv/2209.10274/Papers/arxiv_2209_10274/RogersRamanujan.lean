@@ -23,7 +23,7 @@ import PaperLib.NumberTheory.QSeries.ThetaAsymptotics
 
 Formal (`R⟦X⟧`), analytic (`‖q‖ < 1`), and partition-bijective development of Subsection 3.2
 (`main.tex`, L321–385) of Nyirenda and Rapudi, *Some consequences of Glaisher's map and a
-generalization of Sylvester's theorem* (`arXiv:2209.10274v1`). All declarations hold under
+generalization of Sylvester's theorem* (`arXiv:2209.10274v3`). All declarations hold under
 standard Lean axioms.
 
 ## Main declarations

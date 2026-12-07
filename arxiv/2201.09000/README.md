@@ -1,5 +1,7 @@
 # On Approximate Quasi Pareto Solutions in Nonsmooth Semi-Infinite Interval-Valued Vector Optimization Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Nguyen Huy Hung, Hoang Ngoc Tuan, and Nguyen Van Tuyen**, *"On approximate quasi Pareto solutions in nonsmooth semi-infinite interval-valued vector optimization problems"*, `arXiv:2201.09000v1`.
 
 ## Formalization Notes

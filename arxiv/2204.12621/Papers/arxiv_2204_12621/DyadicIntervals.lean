@@ -29,7 +29,7 @@ Formalization of the unit half-open interval `[0, 1)`, Lebesgue probability meas
 `unitHalfOpenVolume`, dyadic subintervals $I_{\ell, k}$, indicator functions $\chi_{\ell, k}$,
 subspaces $V_L$, uniform dyadic series convergence, rational-coefficient approximation, and
 node-canceling coefficient helpers supporting Section 7 Examples 1 and 2 of Dolbeault, Krieg, and
-Ullrich (`arXiv:2204.12621v1`).
+Ullrich (`arXiv:2204.12621v2`).
 -/
 
 @[expose] public section

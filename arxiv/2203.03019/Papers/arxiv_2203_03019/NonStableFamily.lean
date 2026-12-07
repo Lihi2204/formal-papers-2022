@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamid Reza Daneshpajouh, "A counterexample
-   to a conjecture on the chromatic number of r-stable Kneser hypergraphs", arXiv:2203.03019 (v1),
+   to a conjecture on the chromatic number of r-stable Kneser hypergraphs", arXiv:2203.03019 (v2),
    https://arxiv.org/abs/2203.03019. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,7 +64,7 @@ Specifically, we establish:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2203.03019v1`):
+- `main.tex` (`arXiv:2203.03019v2`):
   - Section 2 first proposition (`lines 138–141`):
     `colorabilityDefect_nonStableTwoHypergraph_of_eq_mul_add_one`,
     `colorabilityDefect_nonStableTwoHypergraph_mul_add_one`.

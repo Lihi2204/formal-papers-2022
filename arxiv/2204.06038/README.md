@@ -1,18 +1,20 @@
-# Perfectly Packing a Cube by Cubes of Nearly Harmonic Sidelength (`arXiv:2204.06038v1`)
+# Perfectly Packing a Cube by Cubes of Nearly Harmonic Sidelength (`arXiv:2204.06038v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Perfectly packing a cube by cubes of nearly harmonic sidelength*
 - **Author(s)**: Rory McClenagan
 - **Copyright**: Copyright © 2023 Rory McClenagan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.06038 (`arXiv:2204.06038v1`); DOI: https://doi.org/10.4153/s0008439523000140; Canadian Mathematical Bulletin (Rank #223)
+- **Source**: https://arxiv.org/abs/2204.06038 (`arXiv:2204.06038v3`); DOI: https://doi.org/10.4153/s0008439523000140; Canadian Mathematical Bulletin (Rank #223)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization establishes the results of Rory McClenagan's paper *Perfectly packing a cube by cubes of nearly harmonic sidelength* (`arXiv:2204.06038v1`) in Lean 4 (`v4.36.0`), working in `EuclideanSpace ℝ (Fin d)` with Lebesgue measure (`MeasureTheory.volume`) and `(d - 1)`-dimensional Euclidean Hausdorff measure (`μHE[d - 1]`).
+This formalization establishes the results of Rory McClenagan's paper *Perfectly packing a cube by cubes of nearly harmonic sidelength* (`arXiv:2204.06038v3`) in Lean 4 (`v4.36.0`), working in `EuclideanSpace ℝ (Fin d)` with Lebesgue measure (`MeasureTheory.volume`) and `(d - 1)`-dimensional Euclidean Hausdorff measure (`μHE[d - 1]`).
 
 Every theorem and lemma is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms. All declarations live inside `namespace Papers.arxiv_2204_06038`.
 
@@ -52,7 +54,7 @@ As noted under `## Formalization Notes` below, the paper's unperturbed coordinat
 
 ### Interior Disjointness of the Unperturbed Cube Placement in Section 4
 
-- **Source location**: `main.tex:231–279` (Section 4, `arXiv:2204.06038v1`).
+- **Source location**: `main.tex:231–279` (Section 4, `arXiv:2204.06038v3`).
 - **Context**: After placing the descending-width cubes `C_{\vec{i}}` at lower corners
   `x^k_{\vec{i}} = ∑_{i_k'=0}^{M_k-1} w_{i_1,...,i_{k-1},i_k',0,...,0} - ∑_{i_k'=i_k}^{M_k-1} w_{i_1,...,i_{k-1},i_k',i_{k+1},...,i_d}`,
   the proof establishes Claim (ii) for adjacent vectors `\vec{i}` and `\vec{i} + \vec{e}` (`\vec{e} ∈ {0, 1}^d \ {0}`) and concludes at `main.tex:271` that none of the cubes' interiors overlap.

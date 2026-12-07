@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Timothy McLennan-Smith, Alexander
    Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers,
    "Mathematical modelling of decision cycles in a competitive environment with neutral
-   parties", arXiv:2212.07029 (v1), https://arxiv.org/abs/2212.07029. Original paper copyright
+   parties", arXiv:2212.07029 (v2), https://arxiv.org/abs/2212.07029. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Absent or Fixed-Green Holling Lanchester–Kuramoto Model
 
 This module formalizes Section 3 ("Absent or fixed Green") of the supplementary material of
-`arXiv:2212.07029v1` under standard Lean axioms, covering the reduced Holling two-population
+`arXiv:2212.07029v2` under standard Lean axioms, covering the reduced Holling two-population
 resource-decision ODE system, its specialisation from the general hybrid Lanchester–Kuramoto
 framework and fixed-Green rescaling equivalence, boundary and interior cubic equilibria via
 complex and real Cardano formulas, exact $3 \times 3$ Fréchet Jacobian and eigenvalue stability
@@ -79,7 +79,7 @@ and concrete counterexamples for two typographical discrepancies in the suppleme
 
 ## Source correspondence
 
-* `supplement.tex` (arXiv:2212.07029v1), Section 3:
+* `supplement.tex` (arXiv:2212.07029v2), Section 3:
   * `\eqref{eq:ecomodel}`–`\eqref{eq:ecomodelapprox}` (lines 316–328): `absentGreenPop₁RHS`,
     `absentGreenPop₂RHS`, `absentGreenSyncPop₁RHS`, `absentGreenSyncPop₂RHS`,
     `fixedGreenEffectiveBeta₁`, `absentGreenVecField`.
@@ -98,13 +98,13 @@ and concrete counterexamples for two typographical discrepancies in the suppleme
 
 ## Formalization notes
 
-* In `arXiv:2212.07029v1`, `supplement.tex` Section 3, Eq. `\eqref{eq:F3}` (line 344), the
+* In `arXiv:2212.07029v2`, `supplement.tex` Section 3, Eq. `\eqref{eq:F3}` (line 344), the
   bracket inside the radical of $F_3$ prints $(r_2 - \beta_1)$ instead of $(r_2 - \beta_1 \delta)$.
   `printed_F3_bracket_sub_F₂` establishes the exact discrepancy
   $3 \alpha^2 \beta_1^2 r_1^2 r_2 \tau (\delta - 1)$, `absentGreen_repaired_F3_bracket_eq_F₂`
   verifies the repaired identity, and `printed_F3_missing_delta_discrepancy` exhibits the failure
   at the Section 3 benchmark parameters with $\Delta = \pi / 2$.
-* In `arXiv:2212.07029v1`, `supplement.tex` Section 3, line 401, the cosine-positivity condition
+* In `arXiv:2212.07029v2`, `supplement.tex` Section 3, line 401, the cosine-positivity condition
   for stability of $E_2$ prints closed intervals of period $\pi$,
   $-\frac{\pi}{2} + \pi k \le \psi + \Delta^* \le \frac{\pi}{2} + \pi k$, whereas
   $\cos(\psi + \Delta^*) > 0$ holds on open intervals of period $2\pi$

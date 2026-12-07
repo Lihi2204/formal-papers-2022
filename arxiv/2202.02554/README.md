@@ -1,5 +1,7 @@
 # Confluences of Exceptional Points and a Systematic Classification of Quantum Catastrophes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Miloslav Znojil, *"Confluences of exceptional points and a systematic classification of quantum catastrophes"*, `arXiv:2202.02554v1` (*Sci. Rep.* **12**, 3355 (2022)).
 
 ## Formalization Notes

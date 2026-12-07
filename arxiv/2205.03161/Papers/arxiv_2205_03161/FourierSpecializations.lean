@@ -14,7 +14,7 @@ public import Papers.arxiv_2205_03161.FoxWrightIntegrals
 /-!
 # Fourier Cosine and Sine Transform Specializations (Section 4)
 
-This module formalizes Section 4 (`\label{e41}`--`\label{e46}`) of S. A. Dar, M. Kamarujjama, and
+This module formalizes Section 4 (`(4.1)`--`(4.6)`) of S. A. Dar, M. Kamarujjama, and
 R. B. Paris, `arXiv:2205.03161v1`, specializing $\mu = \eta - 1$, $\xi = 1$, and $\nu = \mp 1/2$
 in Theorem 2 and Corollaries 1--2 to obtain Fox--Wright series expansions for the Fourier cosine
 and sine transforms $\mathbf{F}_{C,S}^{(1)}$, $\mathbf{F}_{C,S}^{(2)}$, and
@@ -38,17 +38,17 @@ $\mathbf{F}_{C,S}^{(3)}$.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.03161v1`, Section 4):
-  `\label{e41}`--`\label{e46}` (lines 250--284).
+  `(4.1)`--`(4.6)` (lines 250--284).
 
 ## Formalization Notes
 
-* `arXiv:2205.03161v1`, Section 4, `\label{e46}` (lines 261, 273,
+* `arXiv:2205.03161v1`, Section 4, `(4.2)`, `(4.4)`, `(4.6)` (lines 261, 273,
   283): specializing $\nu = 1/2, \xi = 1, \sigma = \eta + 1$ in `(3.1)`--`(3.3)` yields the
   prefactor $y^{\nu + 1/2} / (2^\nu b^\sigma \xi) \cdot ((b/c)_k / (1 + b/c)_k)^\sigma =
   y / (\sqrt{2}\,(b + c k)^{\eta + 1})$, whereas the preprint prints $y / \sqrt{\pi}$ in
   `(4.2)`, `(4.4)`, and `(4.6)` (note that Section 5 subsequently uses the correct $\sqrt{2}$
   factor when forming `(5.2)`, `(5.4)`, and `(5.6)`).
-* `arXiv:2205.03161v1`, Section 4, `\label{e45}`--`\label{e46}` (lines 276, 278, 281, 283): the
+* `arXiv:2205.03161v1`, Section 4, `(4.5)`--`(4.6)` (lines 276, 278, 281, 283): the
   left-hand sides print ${}_rF_s[\dots \mid e^{-c x}]$ in square brackets rather than
   parentheses `( ; )` as in `(1.8)`, `(1.13)`, and `(3.3)`, and the right-hand sides print
   $\Gamma(\alpha_j)_k / \Gamma(\beta_j)_k$ with a spurious $\Gamma$ prefix before the
@@ -58,7 +58,7 @@ $\mathbf{F}_{C,S}^{(3)}$.
   $\prod_{j=1}^r (\alpha_j)_k / (k!\,\prod_{j=1}^s (\beta_j)_k)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -119,7 +119,7 @@ theorem fourierCosineSeries1_def (Θ : ℕ → ℂ) (η b c : ℂ) (y : ℝ) :
       (Real.sqrt (2 / Real.pi) : ℂ) *
         ∑' k : ℕ, (Θ k / (k.factorial : ℂ)) *
           fourierCosineTransform (fun x : ℝ ↦ (x : ℂ) ^ (η - 1) *
-            Complex.exp (-(b + (k : ℂ) * c) * (x : ℂ))) y := rfl
+            Complex.exp (-(b + (k : ℂ) * c) * (x : ℂ))) y := by rfl
 
 /-- First Fourier sine series transform
 $\mathbf{F}_S^{(1)}(\eta, b, c, y) = \sqrt{\frac{2}{\pi}} \sum_{k=0}^\infty \frac{\Theta(k)}{k!}
@@ -136,7 +136,7 @@ theorem fourierSineSeries1_def (Θ : ℕ → ℂ) (η b c : ℂ) (y : ℝ) :
       (Real.sqrt (2 / Real.pi) : ℂ) *
         ∑' k : ℕ, (Θ k / (k.factorial : ℂ)) *
           fourierSineTransform (fun x : ℝ ↦ (x : ℂ) ^ (η - 1) *
-            Complex.exp (-(b + (k : ℂ) * c) * (x : ℂ))) y := rfl
+            Complex.exp (-(b + (k : ℂ) * c) * (x : ℂ))) y := by rfl
 
 /-- Real-valued first Fourier cosine series transform $\mathbf{F}_C^{(1)}(\eta, b, c, y)$. -/
 def realFourierCosineSeries1 (Θ : ℕ → ℝ) (η b c y : ℝ) : ℝ :=
@@ -304,7 +304,7 @@ theorem fourierCosineFoxWright2_def {r s : ℕ} (α : Fin r → ℂ) (A : Fin r 
     fourierCosineFoxWright2 α A β B η b c y =
       (Real.sqrt (2 / Real.pi) : ℂ) *
         fourierCosineTransform (fun x : ℝ ↦ (x : ℂ) ^ (η - 1) * Complex.exp (-b * (x : ℂ)) *
-          Complex.genWright r s α A β B (Complex.exp (-c * (x : ℂ)))) y := rfl
+          Complex.genWright r s α A β B (Complex.exp (-c * (x : ℂ)))) y := by rfl
 
 /-- Second Fourier sine transform
 $\mathbf{F}_S^{(2)}(\eta, b, c, y) = \sqrt{\frac{2}{\pi}} \int_0^\infty x^{\eta - 1} e^{-b x}
@@ -321,7 +321,7 @@ theorem fourierSineFoxWright2_def {r s : ℕ} (α : Fin r → ℂ) (A : Fin r �
     fourierSineFoxWright2 α A β B η b c y =
       (Real.sqrt (2 / Real.pi) : ℂ) *
         fourierSineTransform (fun x : ℝ ↦ (x : ℂ) ^ (η - 1) * Complex.exp (-b * (x : ℂ)) *
-          Complex.genWright r s α A β B (Complex.exp (-c * (x : ℂ)))) y := rfl
+          Complex.genWright r s α A β B (Complex.exp (-c * (x : ℂ)))) y := by rfl
 
 /-- Bridge identifying $F_3(\eta - 1, 1, b, c, -1/2, y)$ with $\mathbf{F}_C^{(2)}(\eta, b, c, y)$
 for $y > 0$. -/
@@ -427,7 +427,7 @@ theorem fourierCosineHypergeometric3_def {r s : ℕ} (α : Fin r → ℂ) (β : 
     fourierCosineHypergeometric3 α β η b c y =
       (Real.sqrt (2 / Real.pi) : ℂ) *
         fourierCosineTransform (fun x : ℝ ↦ (x : ℂ) ^ (η - 1) * Complex.exp (-b * (x : ℂ)) *
-          Hypergeometric.generalized α β (Complex.exp (-c * (x : ℂ)))) y := rfl
+          Hypergeometric.generalized α β (Complex.exp (-c * (x : ℂ)))) y := by rfl
 
 /-- Third Fourier sine transform
 $\mathbf{F}_S^{(3)}(\eta, b, c, y) = \sqrt{\frac{2}{\pi}} \int_0^\infty x^{\eta - 1} e^{-b x}
@@ -444,7 +444,7 @@ theorem fourierSineHypergeometric3_def {r s : ℕ} (α : Fin r → ℂ) (β : Fi
     fourierSineHypergeometric3 α β η b c y =
       (Real.sqrt (2 / Real.pi) : ℂ) *
         fourierSineTransform (fun x : ℝ ↦ (x : ℂ) ^ (η - 1) * Complex.exp (-b * (x : ℂ)) *
-          Hypergeometric.generalized α β (Complex.exp (-c * (x : ℂ)))) y := rfl
+          Hypergeometric.generalized α β (Complex.exp (-c * (x : ℂ)))) y := by rfl
 
 /-- Bridge identifying $F_4(\eta - 1, 1, b, c, -1/2, y)$ with $\mathbf{F}_C^{(3)}(\eta, b, c, y)$
 for $y > 0$. -/
@@ -796,9 +796,10 @@ theorem counterexample_fourierSineHypergeometric3_sqrt_pi :
   have hF : fourierSineHypergeometric3 (![] : Fin 0 → ℂ) (![] : Fin 0 → ℂ) (1 / 2) 2 1 1 =
       fourierSineFoxWright2 (![] : Fin 0 → ℂ) (![] : Fin 0 → ℝ)
         (![] : Fin 0 → ℂ) (![] : Fin 0 → ℝ) (1 / 2) 2 1 1 := by
-    rw [fourierSineHypergeometric3, fourierSineFoxWright2]
+    rw [fourierSineHypergeometric3_def, fourierSineFoxWright2_def,
+      fourierSineTransform_def, fourierSineTransform_def]
     congr 1; refine setIntegral_congr_fun measurableSet_Ioi fun x _ ↦ ?_
-    dsimp only; congr 2
+    congr 2
     rw [Hypergeometric.generalized_def, Complex.genWright_eq_tsum_genWrightTerm]
     refine tsum_congr fun k ↦ ?_
     simp [Hypergeometric.generalizedCoeff_def, Complex.genWrightTerm_def]

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munirah Alotaibi, Mohamed Jleli, Maria
    Alessandra Ragusa, Bessem Samet, "On the absence of global weak solutions for a nonlinear
-   time-fractional Schr\"odinger equation", arXiv:2201.11229, https://arxiv.org/abs/2201.11229.
+   time-fractional Schr\"odinger equation", arXiv:2201.11229v1, https://arxiv.org/abs/2201.11229.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -50,10 +50,10 @@ Samet (`arXiv:2201.11229`):
 ## Source correspondence
 
 * `main.tex`, Section 2:
-  - : `lemma_2_1`, `lemma_2_1_of_continuousOn`.
-  - : `remark_2_1`.
-  - : `hadamardMeasure`, `lemma_2_2`, `lemma_2_2_of_continuousOn`.
-  -  (`\eqref{pp1}`, `\eqref{pp2}`): `muProfile`, `lemma_2_3_pp1`, `lemma_2_3_pp2`,
+  - Lemma 2.1: `lemma_2_1`, `lemma_2_1_of_continuousOn`.
+  - Remark 2.1: `remark_2_1`.
+  - Lemma 2.2: `hadamardMeasure`, `lemma_2_2`, `lemma_2_2_of_continuousOn`.
+  - Lemma 2.3 (equations `(2.3)`, `(2.4)`): `muProfile`, `lemma_2_3_pp1`, `lemma_2_3_pp2`,
     `lemma_2_3`.
   - Complex-valued Hadamard operators (Section 2, end): `hadamardIntegralComplex`,
     `hadamardIntegralRightComplex`, `hadamardCaputoDerivComplex`.
@@ -63,7 +63,7 @@ Samet (`arXiv:2201.11229`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal Topology
@@ -77,7 +77,7 @@ section ComplexHadamard
 /-- Left-sided Hadamard fractional integral of order $\sigma > 0$ of a complex-valued function
 $u : \mathbb{R} \to \mathbb{C}$, defined via real and imaginary parts as
 $(J_{a^+}^\sigma u)(t) = (J_{a^+}^\sigma \Re u)(t) + i (J_{a^+}^\sigma \Im u)(t)$. -/
-noncomputable def hadamardIntegralComplex (σ a : ℝ) (u : ℝ → ℂ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def hadamardIntegralComplex (σ a : ℝ) (u : ℝ → ℂ) (t : ℝ) : ℂ :=
   ((MeasureTheory.hadamardIntegral σ a (fun s ↦ (u s).re) t : ℝ) : ℂ) +
     Complex.I * ((MeasureTheory.hadamardIntegral σ a (fun s ↦ (u s).im) t : ℝ) : ℂ)
 
@@ -119,7 +119,7 @@ theorem hadamardIntegralComplex_eq_hadamardIntegral {σ a t : ℝ} {u : ℝ → 
 /-- Right-sided Hadamard fractional integral of order $\sigma > 0$ of a complex-valued function
 $u : \mathbb{R} \to \mathbb{C}$, defined via real and imaginary parts as
 $(J_{T^-}^\sigma u)(t) = (J_{T^-}^\sigma \Re u)(t) + i (J_{T^-}^\sigma \Im u)(t)$. -/
-noncomputable def hadamardIntegralRightComplex (σ T : ℝ) (u : ℝ → ℂ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def hadamardIntegralRightComplex (σ T : ℝ) (u : ℝ → ℂ) (t : ℝ) : ℂ :=
   ((MeasureTheory.hadamardIntegralRight σ T (fun s ↦ (u s).re) t : ℝ) : ℂ) +
     Complex.I * ((MeasureTheory.hadamardIntegralRight σ T (fun s ↦ (u s).im) t : ℝ) : ℂ)
 
@@ -162,7 +162,7 @@ theorem hadamardIntegralRightComplex_eq_hadamardIntegralRight {σ T t : ℝ} {u 
 complex-valued function $u : \mathbb{R} \to \mathbb{C}$, defined via real and imaginary parts as
 $(\mathcal{D}_{a^+}^\alpha u)(t) =
 (\mathcal{D}_{a^+}^\alpha \Re u)(t) + i (\mathcal{D}_{a^+}^\alpha \Im u)(t)$. -/
-noncomputable def hadamardCaputoDerivComplex (α a : ℝ) (u : ℝ → ℂ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def hadamardCaputoDerivComplex (α a : ℝ) (u : ℝ → ℂ) (t : ℝ) : ℂ :=
   ((MeasureTheory.hadamardCaputoDeriv α a (fun s ↦ (u s).re) t : ℝ) : ℂ) +
     Complex.I * ((MeasureTheory.hadamardCaputoDeriv α a (fun s ↦ (u s).im) t : ℝ) : ℂ)
 
@@ -834,8 +834,13 @@ theorem remark_2_1 {σ a T : ℝ} {f : ℝ → ℝ}
     MeasureTheory.tendsto_hadamardIntegralRight_nhdsLT hσ ha haT hf⟩
 
 /-- The scale-invariant weighted Lebesgue measure $t^{-1}\,\mathrm{d}t$ on $(a, T)$. -/
-noncomputable def hadamardMeasure (a T : ℝ) : Measure ℝ :=
+@[expose] noncomputable def hadamardMeasure (a T : ℝ) : Measure ℝ :=
   (volume.restrict (Ioo a T)).withDensity (fun t ↦ ENNReal.ofReal t⁻¹)
+
+/-- Definitional unfolding of `hadamardMeasure`. -/
+lemma hadamardMeasure_def (a T : ℝ) :
+    hadamardMeasure a T = (volume.restrict (Ioo a T)).withDensity (fun t ↦ ENNReal.ofReal t⁻¹) :=
+  rfl
 
 private lemma image_exp_Ioo_log {x y : ℝ} (hx : 0 < x) (hxy : x < y) :
     Real.exp '' Ioo (Real.log x) (Real.log y) = Ioo x y := by
@@ -1003,7 +1008,7 @@ section LogProfile
 
 /-- Normalized logarithmic cutoff profile
 $\mu(t) = (\log(T / a))^{-\kappa} (\log(T / t))^\kappa$. -/
-noncomputable def muProfile (a T κ t : ℝ) : ℝ :=
+@[expose] noncomputable def muProfile (a T κ t : ℝ) : ℝ :=
   (Real.log (T / a)) ^ (-κ) * (Real.log (T / t)) ^ κ
 
 /-- Definitional unfolding of `muProfile`. -/

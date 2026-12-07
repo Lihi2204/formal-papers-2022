@@ -52,9 +52,9 @@ standard Lean axioms.
 
 Formalizes Section 1.1 of John Cullinan, *"On the Irreducibility of the Krawtchouck Polynomials"*
 (`arXiv:2212.07539v1`, `main.tex`):
-* Equation `(1.1.1)` (`\label{initial_defn}`, lines 201–203): `krawtchoukEval` and
+* Equation `(1.1.1)` (lines 201–203): `krawtchoukEval` and
   `krawtchoukEval_eq_tauCeti`.
-* Equation `(1.1.2)` (`\label{jac_defn}`, lines 205–207): `jacobiEval`.
+* Equation `(1.1.2)` (lines 205–207): `jacobiEval`.
 * Unnumbered display `K_n^{(t)}(x) := K_n(t, 2; x)` (lines 209–211) and leading/constant
   coefficient formulas (lines 531–533, 610–613): `binaryKrawtchouk`,
   `natDegree_binaryKrawtchouk`, `leadingCoeff_binaryKrawtchouk`, `coeff_zero_binaryKrawtchouk`,

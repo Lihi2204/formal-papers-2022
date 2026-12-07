@@ -1,5 +1,7 @@
 # Formalization of *Repeated averages on graphs* (`arXiv:2205.04535v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 **Source**: Ramis Movassagh, Mario Szegedy, Guanyang Wang, *Repeated averages on graphs*
@@ -156,13 +158,18 @@ $L^1$ mixing-time upper bound for the complete graph $K_n$—are proved from fir
   `CoveringTime.lean` proves both the exact constant-$1$ stopping-time bound
   $t_{\mathrm{cov}}(1 - \epsilon, i) \le \mathbb{E}[\tau_\epsilon(i)]$ and the unconditional
   deterministic bound $\tfrac{1}{2} t_{\mathrm{cov}}(1 - \epsilon) \le t_{\epsilon, 1}(G)$.
+- **Splitting process coupling (`CycleSplitting.lean`)**: The cycle splitting process $PC_2$
+  (`splitList`) updates all split copies synchronously along the same edge sequence $\omega$ rather
+  than using independent edge sequences per split copy; because $\tilde{T}_v(t)$ and $\tilde{Q}(t)$
+  are additive across split copies, their expectations, conditional drift, Lemma 8, Lemma 9, and
+  Theorem 7 (`cycle_mixingTimeL1_upper`) are identical.
 
 ---
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2205_04535`, exported through
-`Papers/arxiv_2205_04535.lean`.
+All declarations live in `namespace Papers.arxiv_2205_04535` across the leaf modules in
+`Papers/arxiv_2205_04535/`.
 
 | Module | Contents & Paper Statements |
 |:--- |:--- |
@@ -190,5 +197,5 @@ Build and audit the entire formalization from the repository root:
 lake build
 lake exe runLinter --no-build
 lake exe module-system Papers.arxiv_2205_04535
-lake exe axioms --module Papers.arxiv_2205_04535
+lake exe axioms --root Papers
 ```

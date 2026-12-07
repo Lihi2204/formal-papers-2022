@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Viktoria
-   Fodor, "Scalable Hierarchical Over-the-Air Federated Learning", arXiv:2211.16162 (v1),
+   Fodor, "Scalable Hierarchical Over-the-Air Federated Learning", arXiv:2211.16162 (v3),
    https://arxiv.org/abs/2211.16162. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -32,7 +32,7 @@ $L^2$ Young inequality (`integral_norm_add_three_sq_le_of_orth`) under standard 
 
 ## Source correspondence
 
-* `MultiServerFL_Revised_arXiv.tex` (`arXiv:2211.16162v1`), Section V (`\label{convergence}`) and
+* `MultiServerFL_Revised_arXiv.tex` (`arXiv:2211.16162v3`), Section V (`\label{convergence}`) and
   Appendix A (`\label{diffnorm}`, `\label{RHS1}`, `\label{2RHS21}`).
 
 ## Formalization notes

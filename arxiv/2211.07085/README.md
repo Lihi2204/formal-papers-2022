@@ -1,15 +1,17 @@
-# Degree-degree Correlated Low-density Parity-check Codes Over a Binary Erasure Channel (`arXiv:2211.07085v1`)
+# Degree-degree Correlated Low-density Parity-check Codes Over a Binary Erasure Channel (`arXiv:2211.07085v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical constructions, probability identities, correlated density evolution equations, threshold bounds, stability theorem, unequal error protection (UEP) properties, and benchmark coupling families from:
 
-> Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang, Cheng-Shang Chang, and Duan-Shin Lee, *Degree-degree Correlated Low-density Parity-check Codes Over a Binary Erasure Channel*, `arXiv:2211.07085v1` (2022).
+> Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang, Cheng-Shang Chang, and Duan-Shin Lee, *Degree-degree Correlated Low-density Parity-check Codes Over a Binary Erasure Channel*, `arXiv:2211.07085v2` (2022).
 
 ## Source & Attribution
 
 - **Title**: *Degree-degree Correlated Low-density Parity-check Codes Over a Binary Erasure Channel*
 - **Author(s)**: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang, Cheng-Shang Chang, Duan-Shin Lee
 - **Copyright**: Copyright © 2022 Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang, Cheng-Shang Chang, Duan-Shin Lee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.07085 (`arXiv:2211.07085v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2211.07085 (`arXiv:2211.07085v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -28,7 +30,7 @@ All declarations in `Papers.arxiv_2211_07085` are verified under **standard Lean
 
 ## Module Map
 
-- [`Papers/arxiv_2211_07085.lean`](Papers/arxiv_2211_07085/) — top-level umbrella re-exporting all formalization modules for `arXiv:2211.07085v1`.
+- [`Papers/arxiv_2211_07085.lean`](Papers/arxiv_2211_07085/) — top-level umbrella re-exporting all formalization modules for `arXiv:2211.07085v2`.
 - [`Papers/arxiv_2211_07085/TannerGraph.lean`](Papers/arxiv_2211_07085/TannerGraph.lean) — finite bipartite Tanner graphs, `TauCeti.LinearCode` parity-check and generator matrices, single-step and multi-round iterative peeling recovery, and multi-edge-type stub matching.
 - [`Papers/arxiv_2211_07085/Defs.lean`](Papers/arxiv_2211_07085/Defs.lean) — `BipartiteLDPCEnsemble` Eqs. (1)–(4), `BivariateEdgeEnsemble` Eqs. (10)–(14), `PMF`/`Measure` edge distribution bridge, and concrete witnesses.
 - [`Papers/arxiv_2211_07085/BlockConstruction.lean`](Papers/arxiv_2211_07085/BlockConstruction.lean) — Section II-A finite combinatorial block stub-matching expectation derivation Eqs. (5)–(7) and `BlockLDPCEnsemble` ($q = 0$ independence and $q = 1$ block decoupling).

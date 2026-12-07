@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linrui Zhang, Li Shen, Long Yang, Shixiang
    Chen, Bo Yuan, Xueqian Wang, Dacheng Tao, "Penalized Proximal Policy Optimization for Safe
-   Reinforcement Learning", arXiv:2205.11814 (v1), https://arxiv.org/abs/2205.11814. Original
+   Reinforcement Learning", arXiv:2205.11814 (v2), https://arxiv.org/abs/2205.11814. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalization of Lemma 4, Theorem 3, the clipped P3O surrogate loss properties (`\eqref{cppo5}`,
 `\eqref{L_R_CLIP}`, `\eqref{L_C_CLIP}`), and the Multi-Agent P3O (`MAP3O`) extension to
-`DecPOCMDP` (Appendix Section 4, `content/7_appendix.tex:229-320`) in `arXiv:2205.11814v1`.
+`DecPOCMDP` (Appendix Section 4, `content/7_appendix.tex:229-320`) in `arXiv:2205.11814v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Formalization of Lemma 4, Theorem 3, the clipped P3O surrogate loss properties (
 
 ## Source correspondence
 
-Corresponds to `arXiv:2205.11814v1`:
+Corresponds to `arXiv:2205.11814v2`:
 - Section 4 (`content/4_methdology.tex:57-68, 128-156`, Equations `\eqref{cppo4}`–`\eqref{L_C_CLIP}`
   and Theorem `\ref{proximal-error}`): `CMDP.theorem3_proximal_error_bound`,
   `CMDP.clippedRewardLoss_self`, `CMDP.clippedCostLoss_self`,

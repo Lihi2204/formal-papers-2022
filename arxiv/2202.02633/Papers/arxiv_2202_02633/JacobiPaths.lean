@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -52,7 +52,7 @@ inverse eigenvalue problem for path graphs.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`), Subsection 2.3
+Corresponds to `main.tex` (`arXiv:2202.02633v2`), Subsection 2.3
 (`line 418`, `M(P_n) = MM_0(P_n) = 1`, `q_0(P_n) = n`) and Section 4.1 (`Paths`, lines 624--640):
 Theorem `[AG15]` and Corollary `\label{c:path-HIEPG}`.
 

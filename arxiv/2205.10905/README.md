@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2205.10905v1` (*On the classification of UV completions of integrable $T \bar{T}$ deformations of CFT*)
+# Formalization of `arXiv:2205.10905v2` (*On the classification of UV completions of integrable $T \bar{T}$ deformations of CFT*)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, exact algebraic and analytic identities,
 integrable TBA plateaux classifications, and Lie-algebraic coset identifications from Changrim Ahn
 and André LeClair, *On the classification of UV completions of integrable $T \bar{T}$ deformations
-of CFT*, `arXiv:2205.10905v1`, published in JHEP08(2022)179
+of CFT*, `arXiv:2205.10905v2`, published in JHEP08(2022)179
 (`DOI: 10.1007/JHEP08(2022)179`).
 
 All results are verified **under standard Lean axioms** (`propext`, `Classical.choice`,
@@ -18,7 +20,7 @@ $\hat{m} R = 10^{-7}$ and along RG trajectories rather than formal mathematical 
 - **Title**: *On the classification of UV completions of integrable $T \bar{T}$ deformations of CFT*
 - **Author(s)**: Changrim Ahn, André LeClair
 - **Copyright**: Copyright © 2022 Changrim Ahn, André LeClair (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.10905 (`arXiv:2205.10905v1`); DOI: https://doi.org/10.1007/JHEP08(2022)179; JHEP08(2022)179
+- **Source**: https://arxiv.org/abs/2205.10905 (`arXiv:2205.10905v2`); DOI: https://doi.org/10.1007/JHEP08(2022)179; JHEP08(2022)179
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -49,7 +51,7 @@ lake exe axioms --module 'Papers.arxiv_2205_10905'
 ## Formalization Notes
 
 All statements below refer to the compiled LaTeX source
-`AhnAndreFINAL2.tex` (`arXiv:2205.10905v1`). Each discrepancy is
+`AhnAndreFINAL2.tex` (`arXiv:2205.10905v2`). Each discrepancy is
 repaired cleanly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`)
 with an explicit counterexample witness on canonical real/complex/matrix carriers.
 

@@ -112,7 +112,7 @@ and exterior extension via disk reflection `z ↦ 1 / conj z`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_09125
 
@@ -273,12 +273,12 @@ noncomputable def cayleyTransform (z : ℂ) : ℂ :=
 
 /-- Function-level unfolding of `Papers.arxiv_2210_09125.cayleyTransform`. -/
 lemma cayleyTransform_def :
-    cayleyTransform = fun z : ℂ ↦ Complex.I * (1 + z) / (1 - z) := rfl
+    cayleyTransform = fun z : ℂ ↦ Complex.I * (1 + z) / (1 - z) := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_09125.cayleyTransform`. -/
 @[simp, grind =]
 lemma cayleyTransform_apply (z : ℂ) :
-    cayleyTransform z = Complex.I * (1 + z) / (1 - z) := rfl
+    cayleyTransform z = Complex.I * (1 + z) / (1 - z) := by rfl
 
 /-- The inverse Cayley transformation `c⁻¹(w) = (w - i) / (w + i)` mapping the upper half-plane
 onto the open unit disk and the real axis onto `S¹ \ {1}`. -/
@@ -287,12 +287,12 @@ noncomputable def cayleyTransformInv (w : ℂ) : ℂ :=
 
 /-- Function-level unfolding of `Papers.arxiv_2210_09125.cayleyTransformInv`. -/
 lemma cayleyTransformInv_def :
-    cayleyTransformInv = fun w : ℂ ↦ (w - Complex.I) / (w + Complex.I) := rfl
+    cayleyTransformInv = fun w : ℂ ↦ (w - Complex.I) / (w + Complex.I) := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_09125.cayleyTransformInv`. -/
 @[simp, grind =]
 lemma cayleyTransformInv_apply (w : ℂ) :
-    cayleyTransformInv w = (w - Complex.I) / (w + Complex.I) := rfl
+    cayleyTransformInv w = (w - Complex.I) / (w + Complex.I) := by rfl
 
 private lemma two_I_ne_zero : (2 : ℂ) * Complex.I ≠ 0 :=
   mul_ne_zero two_ne_zero Complex.I_ne_zero
@@ -506,12 +506,12 @@ noncomputable def diskReflection (z : ℂ) : ℂ :=
 
 /-- Function-level unfolding of `Papers.arxiv_2210_09125.diskReflection`. -/
 lemma diskReflection_def :
-    diskReflection = fun z : ℂ ↦ (starRingEnd ℂ z)⁻¹ := rfl
+    diskReflection = fun z : ℂ ↦ (starRingEnd ℂ z)⁻¹ := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_09125.diskReflection`. -/
 @[simp, grind =]
 lemma diskReflection_apply (z : ℂ) :
-    diskReflection z = (starRingEnd ℂ z)⁻¹ := rfl
+    diskReflection z = (starRingEnd ℂ z)⁻¹ := by rfl
 
 /-- Disk reflection `z ↦ 1 / conj z` is an involution on `ℂ`. -/
 theorem diskReflection_involutive : Function.Involutive diskReflection := fun z ↦ by

@@ -22,7 +22,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Defs
 /-!
 # Polynomial Matrix Inequalities and the Moment–Sum-of-Squares Hierarchy
 
-This module formalizes Section 2 (`sec:po`) of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v1`)
+This module formalizes Section 2 (`sec:po`) of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v2`)
 under standard Lean axioms, presenting polynomial matrix inequality (PMI) optimization problems,
 matrix sum-of-squares representations, the Archimedean compactness assumption, the truncated
 moment–SOS semidefinite relaxation hierarchy, and the Henrion–Lasserre convergence theorem via

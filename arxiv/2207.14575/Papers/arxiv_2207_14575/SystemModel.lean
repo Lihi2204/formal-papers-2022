@@ -35,7 +35,7 @@ Secrecy Transmission with Location Optimization* (`arXiv:2207.14575v1`):
 * Equivalent cascaded channel identity $\mathbf{h}_{IJ}^H \boldsymbol{\Phi} \mathbf{H}_{AI}
   \mathbf{f} = \boldsymbol{\phi}^H \mathbf{G}_{AJ} \mathbf{f}$ with
   $\mathbf{G}_{AJ} = \mathrm{diag}(\mathbf{h}_{IJ}^*) \mathbf{H}_{AI}$ (resolving the entrywise
-  conjugation convention in eq. (1)), outer-product rank-one matrices
+  conjugation convention in eq. (2)), outer-product rank-one matrices
   $\mathbf{F} = \mathbf{f}\mathbf{f}^H$ and $\mathbf{Q} = \boldsymbol{\phi}\boldsymbol{\phi}^H$,
   and the quadratic trace reformulation of the secrecy rate constraint.
 
@@ -57,17 +57,18 @@ Secrecy Transmission with Location Optimization* (`arXiv:2207.14575v1`):
 ## Source correspondence
 
 * `FINAL_VERSION.tex` (`arXiv:2207.14575v1`):
-  * Section II.A (`\label{system}`, eq. (1)): `planarPoint`, `planarBox`, `cascadedChannel`,
-    `received_signal_eq_cascaded`.
-  * Section II.B (`\label{channel_model}`, `\eqref{AllError}`, `\eqref{EveError}`): `euclideanDist`,
+  * Section II.A (`FINAL_VERSION.tex`, lines 133–168, eq. (2)): `planarPoint`, `planarBox`,
+    `cascadedChannel`, `received_signal_eq_cascaded`.
+  * Section II.B (`FINAL_VERSION.tex`, lines 169–256, eqs. (3)–(4)): `euclideanDist`,
     `pathLoss`, `cosAod`, `ulaResponse`, `losChannelAI`, `losChannelIJ`, `ricianChannelAI`,
     `ricianChannelIJ`, `detCascaded`, `randCascaded`, `smallRandCascaded`.
-  * Section II.C & Section III.B (`\eqref{Rb}`, `\eqref{Trans}`): `outerSelf`,
-    `norm_sq_cascaded_eq_re_trace`, `achievableRate`, `secrecyRate`, `secrecyRate_ge_iff_trace`.
+  * Section II.C & Section III.B (`FINAL_VERSION.tex`, lines 262, 481, eqs. (5), (21)):
+    `outerSelf`, `norm_sq_cascaded_eq_re_trace`, `achievableRate`, `secrecyRate`,
+    `secrecyRate_ge_iff_trace`.
 
 ## Formalization Notes
 
-* Equation (1) (`FINAL_VERSION.tex`, line 159) writes
+* Equation (2) (`FINAL_VERSION.tex`, line 159) writes
   $\mathbf{h}_{IJ}^H \boldsymbol{\Phi} \mathbf{H}_{AI} \mathbf{f} = \boldsymbol{\phi}^H
   \mathrm{diag}(\mathbf{h}_{IJ}) \mathbf{H}_{AI} \mathbf{f}$ with
   $\boldsymbol{\phi} = (e^{j\theta_1}, \dots, e^{j\theta_M})^T$ and
@@ -77,7 +78,7 @@ Secrecy Transmission with Location Optimization* (`arXiv:2207.14575v1`):
   `received_signal_eq_cascaded`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix Real Set
 open scoped BigOperators ComplexConjugate ComplexOrder
@@ -93,13 +94,13 @@ noncomputable def planarPoint (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x, y]
 
 /-- Definitional unfolding of `planarPoint`. -/
-theorem planarPoint_def (x y : ℝ) : planarPoint x y = WithLp.toLp 2 ![x, y] := rfl
+theorem planarPoint_def (x y : ℝ) : planarPoint x y = WithLp.toLp 2 ![x, y] := by rfl
 
 @[simp, grind =]
-theorem planarPoint_ofLp_zero (x y : ℝ) : (planarPoint x y).ofLp 0 = x := rfl
+theorem planarPoint_ofLp_zero (x y : ℝ) : (planarPoint x y).ofLp 0 = x := by rfl
 
 @[simp, grind =]
-theorem planarPoint_ofLp_one (x y : ℝ) : (planarPoint x y).ofLp 1 = y := rfl
+theorem planarPoint_ofLp_one (x y : ℝ) : (planarPoint x y).ofLp 1 = y := by rfl
 
 /-- Closed rectangular region `[xMin, xMax] × [yMin, yMax]` in `EuclideanSpace ℝ (Fin 2)`. -/
 def planarBox (xMin xMax yMin yMax : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
@@ -108,12 +109,11 @@ def planarBox (xMin xMax yMin yMax : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
 /-- Definitional unfolding of `planarBox`. -/
 theorem planarBox_def (xMin xMax yMin yMax : ℝ) :
     planarBox xMin xMax yMin yMax =
-      {ω | ω.ofLp 0 ∈ Icc xMin xMax ∧ ω.ofLp 1 ∈ Icc yMin yMax} := rfl
+      {ω | ω.ofLp 0 ∈ Icc xMin xMax ∧ ω.ofLp 1 ∈ Icc yMin yMax} := by rfl
 
-@[simp, grind =]
 theorem mem_planarBox_iff {xMin xMax yMin yMax : ℝ} {ω : EuclideanSpace ℝ (Fin 2)} :
     ω ∈ planarBox xMin xMax yMin yMax ↔
-      ω.ofLp 0 ∈ Icc xMin xMax ∧ ω.ofLp 1 ∈ Icc yMin yMax := Iff.rfl
+      ω.ofLp 0 ∈ Icc xMin xMax ∧ ω.ofLp 1 ∈ Icc yMin yMax := by rfl
 
 /-- `planarBox` is convex in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem convex_planarBox (xMin xMax yMin yMax : ℝ) :
@@ -134,7 +134,7 @@ noncomputable def euclideanDist (ω₁ ω₂ : EuclideanSpace ℝ (Fin 2)) : ℝ
 
 /-- Definitional unfolding of `euclideanDist`. -/
 theorem euclideanDist_def (ω₁ ω₂ : EuclideanSpace ℝ (Fin 2)) :
-    euclideanDist ω₁ ω₂ = ‖ω₁ - ω₂‖ := rfl
+    euclideanDist ω₁ ω₂ = ‖ω₁ - ω₂‖ := by rfl
 
 @[simp]
 theorem euclideanDist_nonneg (ω₁ ω₂ : EuclideanSpace ℝ (Fin 2)) :
@@ -159,7 +159,7 @@ noncomputable def pathLoss (L₀ d ρ : ℝ) : ℝ :=
   L₀ * d ^ (-ρ)
 
 /-- Definitional unfolding of `pathLoss`. -/
-theorem pathLoss_def (L₀ d ρ : ℝ) : pathLoss L₀ d ρ = L₀ * d ^ (-ρ) := rfl
+theorem pathLoss_def (L₀ d ρ : ℝ) : pathLoss L₀ d ρ = L₀ * d ^ (-ρ) := by rfl
 
 /-- Positivity of `pathLoss` for positive reference gain `L₀` and positive distance `d`. -/
 theorem pathLoss_pos {L₀ d : ℝ} (hL₀ : 0 < L₀) (hd : 0 < d) (ρ : ℝ) :
@@ -178,7 +178,7 @@ noncomputable def cosAod (ω_src ω_dst : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 
 /-- Definitional unfolding of `cosAod`. -/
 theorem cosAod_def (ω_src ω_dst : EuclideanSpace ℝ (Fin 2)) :
-    cosAod ω_src ω_dst = (ω_dst.ofLp 0 - ω_src.ofLp 0) / ‖ω_dst - ω_src‖ := rfl
+    cosAod ω_src ω_dst = (ω_dst.ofLp 0 - ω_src.ofLp 0) / ‖ω_dst - ω_src‖ := by rfl
 
 /-- `|cosAod ω_src ω_dst| ≤ 1` for distinct planar locations. -/
 theorem abs_cosAod_le_one {ω_src ω_dst : EuclideanSpace ℝ (Fin 2)} (hne : ω_src ≠ ω_dst) :
@@ -205,7 +205,7 @@ noncomputable def ulaResponse (K : ℕ) (cosAngle : ℝ) : Fin K → ℂ :=
 /-- Definitional unfolding of `ulaResponse`. -/
 theorem ulaResponse_def (K : ℕ) (cosAngle : ℝ) (k : Fin K) :
     ulaResponse K cosAngle k =
-      Complex.exp (-Complex.I * ((k : ℕ) : ℝ) * Real.pi * cosAngle) := rfl
+      Complex.exp (-Complex.I * ((k : ℕ) : ℝ) * Real.pi * cosAngle) := by rfl
 
 /-- Every entry of `ulaResponse` has unit modulus. -/
 @[simp]
@@ -246,7 +246,7 @@ noncomputable def losChannelAI (M N_t : ℕ) (ω_I : EuclideanSpace ℝ (Fin 2))
 /-- Definitional unfolding of `losChannelAI`. -/
 theorem losChannelAI_def (M N_t : ℕ) (ω_I : EuclideanSpace ℝ (Fin 2)) (m : Fin M) (n : Fin N_t) :
     losChannelAI M N_t ω_I m n =
-      ulaResponse M (-cosAod 0 ω_I) m * star (ulaResponse N_t (cosAod 0 ω_I) n) := rfl
+      ulaResponse M (-cosAod 0 ω_I) m * star (ulaResponse N_t (cosAod 0 ω_I) n) := by rfl
 
 /-- Every entry of `losChannelAI` has unit modulus. -/
 @[simp]
@@ -262,7 +262,7 @@ noncomputable def losChannelIJ (M : ℕ) (ω_I ω_J : EuclideanSpace ℝ (Fin 2)
 
 /-- Definitional unfolding of `losChannelIJ`. -/
 theorem losChannelIJ_def (M : ℕ) (ω_I ω_J : EuclideanSpace ℝ (Fin 2)) :
-    losChannelIJ M ω_I ω_J = ulaResponse M (cosAod ω_I ω_J) := rfl
+    losChannelIJ M ω_I ω_J = ulaResponse M (cosAod ω_I ω_J) := by rfl
 
 /-- Every entry of `losChannelIJ` has unit modulus. -/
 @[simp]
@@ -283,7 +283,7 @@ noncomputable def detChannelAI (M N_t : ℕ) (L_AI κ : ℝ) (ω_I : EuclideanSp
 
 /-- Definitional unfolding of `detChannelAI`. -/
 theorem detChannelAI_def (M N_t : ℕ) (L_AI κ : ℝ) (ω_I : EuclideanSpace ℝ (Fin 2)) :
-    detChannelAI M N_t L_AI κ ω_I = (√(κ * L_AI / (κ + 1)) : ℂ) • losChannelAI M N_t ω_I := rfl
+    detChannelAI M N_t L_AI κ ω_I = (√(κ * L_AI / (κ + 1)) : ℂ) • losChannelAI M N_t ω_I := by rfl
 
 /-- Random NLoS component `\widetilde{H}_{AI} = √(L_{AI} / (κ + 1)) H_{AI}^{NLoS}`. -/
 noncomputable def randChannelAI {M N_t : ℕ} (L_AI κ : ℝ)
@@ -292,7 +292,7 @@ noncomputable def randChannelAI {M N_t : ℕ} (L_AI κ : ℝ)
 
 /-- Definitional unfolding of `randChannelAI`. -/
 theorem randChannelAI_def {M N_t : ℕ} (L_AI κ : ℝ) (H_nlos : Matrix (Fin M) (Fin N_t) ℂ) :
-    randChannelAI L_AI κ H_nlos = (√(L_AI / (κ + 1)) : ℂ) • H_nlos := rfl
+    randChannelAI L_AI κ H_nlos = (√(L_AI / (κ + 1)) : ℂ) • H_nlos := by rfl
 
 /-- Full Rician Alice-to-IRS channel
 `H_{AI} = √L_{AI} (√(κ / (κ + 1)) H_{AI}^{LoS} + √(1 / (κ + 1)) H_{AI}^{NLoS})`. -/
@@ -327,7 +327,7 @@ noncomputable def detChannelIJ (M : ℕ) (L_IJ κ : ℝ) (ω_I ω_J : EuclideanS
 
 /-- Definitional unfolding of `detChannelIJ`. -/
 theorem detChannelIJ_def (M : ℕ) (L_IJ κ : ℝ) (ω_I ω_J : EuclideanSpace ℝ (Fin 2)) :
-    detChannelIJ M L_IJ κ ω_I ω_J = (√(κ * L_IJ / (κ + 1)) : ℂ) • losChannelIJ M ω_I ω_J := rfl
+    detChannelIJ M L_IJ κ ω_I ω_J = (√(κ * L_IJ / (κ + 1)) : ℂ) • losChannelIJ M ω_I ω_J := by rfl
 
 /-- Random NLoS component `\widetilde{h}_{IJ} = √(L_{IJ} / (κ + 1)) h_{IJ}^{NLoS}`. -/
 noncomputable def randChannelIJ {M : ℕ} (L_IJ κ : ℝ) (h_nlos : Fin M → ℂ) : Fin M → ℂ :=
@@ -335,7 +335,7 @@ noncomputable def randChannelIJ {M : ℕ} (L_IJ κ : ℝ) (h_nlos : Fin M → �
 
 /-- Definitional unfolding of `randChannelIJ`. -/
 theorem randChannelIJ_def {M : ℕ} (L_IJ κ : ℝ) (h_nlos : Fin M → ℂ) :
-    randChannelIJ L_IJ κ h_nlos = (√(L_IJ / (κ + 1)) : ℂ) • h_nlos := rfl
+    randChannelIJ L_IJ κ h_nlos = (√(L_IJ / (κ + 1)) : ℂ) • h_nlos := by rfl
 
 /-- Full Rician IRS-to-user channel
 `h_{IJ} = √L_{IJ} (√(κ / (κ + 1)) h_{IJ}^{LoS} + √(1 / (κ + 1)) h_{IJ}^{NLoS})`. -/
@@ -363,7 +363,7 @@ theorem ricianChannelIJ_eq_det_add_rand {M : ℕ} {L_IJ : ℝ}
   rw [h1, h2]
 
 /-- Equivalent cascaded channel `G_{AJ} = diag(h_{IJ}^*) H_{AI}` so that
-`h_{IJ}^H diag(ϕ) H_{AI} f = ϕ^H G_{AJ} f`. -/
+`h_{IJ}^H diag(ϕ^*) H_{AI} f = ϕ^H G_{AJ} f` and `h_{IJ}^H diag(ϕ) H_{AI} f = ϕ^T G_{AJ} f`. -/
 noncomputable def cascadedChannel {M N_t : ℕ} (h_IJ : Fin M → ℂ)
     (H_AI : Matrix (Fin M) (Fin N_t) ℂ) : Matrix (Fin M) (Fin N_t) ℂ :=
   Matrix.diagonal (star h_IJ) * H_AI
@@ -371,7 +371,7 @@ noncomputable def cascadedChannel {M N_t : ℕ} (h_IJ : Fin M → ℂ)
 /-- Definitional unfolding of `cascadedChannel`. -/
 theorem cascadedChannel_def {M N_t : ℕ} (h_IJ : Fin M → ℂ)
     (H_AI : Matrix (Fin M) (Fin N_t) ℂ) :
-    cascadedChannel h_IJ H_AI = Matrix.diagonal (star h_IJ) * H_AI := rfl
+    cascadedChannel h_IJ H_AI = Matrix.diagonal (star h_IJ) * H_AI := by rfl
 
 /-- Exact equivalent cascaded channel identity:
 `h_{IJ}^H diag(ϕ^*) H_{AI} f = ϕ^H (diag(h_{IJ}^*) H_{AI}) f`. -/
@@ -402,7 +402,8 @@ noncomputable def detCascaded (M N_t : ℕ) (L_AI L_IJ κ : ℝ)
 theorem detCascaded_def (M N_t : ℕ) (L_AI L_IJ κ : ℝ)
     (ω_I ω_J : EuclideanSpace ℝ (Fin 2)) :
     detCascaded M N_t L_AI L_IJ κ ω_I ω_J =
-      Matrix.diagonal (star (detChannelIJ M L_IJ κ ω_I ω_J)) * detChannelAI M N_t L_AI κ ω_I := rfl
+      Matrix.diagonal (star (detChannelIJ M L_IJ κ ω_I ω_J)) * detChannelAI M N_t L_AI κ ω_I := by
+  rfl
 
 /-- First-order random cascaded channel
 `\widetilde{G}_{AJ} = diag(\widetilde{h}_{IJ}^*) \overline{H}_{AI} +
@@ -419,7 +420,9 @@ theorem randCascaded_def {M N_t : ℕ} (L_AI L_IJ κ : ℝ)
     (ω_I ω_J : EuclideanSpace ℝ (Fin 2)) :
     randCascaded L_AI L_IJ κ h_nlos H_nlos ω_I ω_J =
       Matrix.diagonal (star (randChannelIJ L_IJ κ h_nlos)) * detChannelAI M N_t L_AI κ ω_I +
-        Matrix.diagonal (star (detChannelIJ M L_IJ κ ω_I ω_J)) * randChannelAI L_AI κ H_nlos := rfl
+        Matrix.diagonal (star (detChannelIJ M L_IJ κ ω_I ω_J)) *
+          randChannelAI L_AI κ H_nlos := by
+  rfl
 
 /-- Normalized small-scale random cascaded channel
 `\widetilde{G}_{AJ}^{small} = (√κ / (κ + 1)) (diag((h_{IJ}^{NLoS})^*) H_{AI}^{LoS} +
@@ -438,7 +441,7 @@ theorem smallRandCascaded_def {M N_t : ℕ} (κ : ℝ)
     smallRandCascaded κ h_nlos H_nlos ω_I ω_J =
       (√κ / (κ + 1) : ℂ) •
         (Matrix.diagonal (star h_nlos) * losChannelAI M N_t ω_I +
-          Matrix.diagonal (star (losChannelIJ M ω_I ω_J)) * H_nlos) := rfl
+          Matrix.diagonal (star (losChannelIJ M ω_I ω_J)) * H_nlos) := by rfl
 
 /-- Exact bilinear expansion of the full cascaded channel showing the second-order NLoS remainder.
 -/
@@ -523,7 +526,7 @@ def outerSelf {K : ℕ} (v : Fin K → ℂ) : Matrix (Fin K) (Fin K) ℂ :=
 
 /-- Definitional unfolding of `outerSelf`. -/
 theorem outerSelf_def {K : ℕ} (v : Fin K → ℂ) (i j : Fin K) :
-    outerSelf v i j = v i * star (v j) := rfl
+    outerSelf v i j = v i * star (v j) := by rfl
 
 /-- `outerSelf v` is Hermitian. -/
 theorem isHermitian_outerSelf {K : ℕ} (v : Fin K → ℂ) :
@@ -598,7 +601,7 @@ noncomputable def achievableRate {M N_t : ℕ} (σ_sq : ℝ)
 /-- Definitional unfolding of `achievableRate`. -/
 theorem achievableRate_def {M N_t : ℕ} (σ_sq : ℝ)
     (G : Matrix (Fin M) (Fin N_t) ℂ) (ϕ : Fin M → ℂ) (f : Fin N_t → ℂ) :
-    achievableRate σ_sq G ϕ f = Real.logb 2 (1 + ‖star ϕ ⬝ᵥ (G *ᵥ f)‖ ^ 2 / σ_sq) := rfl
+    achievableRate σ_sq G ϕ f = Real.logb 2 (1 + ‖star ϕ ⬝ᵥ (G *ᵥ f)‖ ^ 2 / σ_sq) := by rfl
 
 /-- Achievable secrecy rate `R_s = C_B - C_E`. -/
 noncomputable def secrecyRate {M N_t : ℕ} (σ_sq : ℝ)
@@ -609,7 +612,7 @@ noncomputable def secrecyRate {M N_t : ℕ} (σ_sq : ℝ)
 theorem secrecyRate_def {M N_t : ℕ} (σ_sq : ℝ)
     (G_AB G_AE : Matrix (Fin M) (Fin N_t) ℂ) (ϕ : Fin M → ℂ) (f : Fin N_t → ℂ) :
     secrecyRate σ_sq G_AB G_AE ϕ f =
-      achievableRate σ_sq G_AB ϕ f - achievableRate σ_sq G_AE ϕ f := rfl
+      achievableRate σ_sq G_AB ϕ f - achievableRate σ_sq G_AE ϕ f := by rfl
 
 /-- Equivalent trace formulation of `R_s ≥ R`:
 `C_B - C_E ≥ R ↔ Re Tr(G_{AE} F G_{AE}^H Q) ≤ 2^{-R} (σ^2 + Re Tr(G_{AB} F G_{AB}^H Q)) - σ^2`. -/
@@ -681,6 +684,40 @@ theorem erratum_received_signal_unconjugated_phi_transpose :
     have hre := congrArg Complex.re heq
     simp [dotProduct, Matrix.mulVec, Matrix.diagonal] at hre
     norm_num at hre
+
+/-- Counterexample showing that the literal eq. (2) RHS `ϕ^H diag(h) H f` (without conjugating
+`h`) differs from `h^H diag(ϕ) H f` even at `M = N_t = 1`. -/
+theorem erratum_received_signal_unconjugated_phi_conjTranspose :
+    ∃ (ϕ h : Fin 1 → ℂ) (H : Matrix (Fin 1) (Fin 1) ℂ) (f : Fin 1 → ℂ),
+      (∀ m, ‖ϕ m‖ = 1) ∧
+      star h ⬝ᵥ ((Matrix.diagonal ϕ * H) *ᵥ f) ≠
+        star ϕ ⬝ᵥ ((Matrix.diagonal h * H) *ᵥ f) := by
+  refine ⟨![Complex.I], ![1 + Complex.I], 1, ![1], fun m ↦ ?_, ?_⟩
+  · fin_cases m; simp
+  · intro heq
+    have him := congrArg Complex.im heq
+    simp [dotProduct, Matrix.mulVec, Matrix.diagonal] at him
+    norm_num at him
+
+/-- Counterexample showing that for `M = 2`, the unconjugated form `ϕ^H diag(h) H f` in eq. (2)
+can even differ in modulus from `h^H diag(ϕ) H f` (and hence alter achievable rates). -/
+theorem erratum_received_signal_unconjugated_norm_ne :
+    ∃ (ϕ h : Fin 2 → ℂ) (H : Matrix (Fin 2) (Fin 1) ℂ) (f : Fin 1 → ℂ),
+      (∀ m, ‖ϕ m‖ = 1) ∧
+      ‖star h ⬝ᵥ ((Matrix.diagonal ϕ * H) *ᵥ f)‖ ≠
+        ‖star ϕ ⬝ᵥ ((Matrix.diagonal h * H) *ᵥ f)‖ := by
+  refine ⟨![1, Complex.I], ![1, 1], Matrix.of ![![1], ![Complex.I]], ![1], fun m ↦ ?_, ?_⟩
+  · fin_cases m <;> simp
+  · intro heq
+    have h0 : star ![1, (1 : ℂ)] ⬝ᵥ
+        ((Matrix.diagonal ![1, Complex.I] * Matrix.of ![![1], ![Complex.I]]) *ᵥ ![1]) = 0 := by
+      simp [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.diagonal, Fin.sum_univ_two]
+    have h2 : star ![1, Complex.I] ⬝ᵥ
+        ((Matrix.diagonal ![1, (1 : ℂ)] * Matrix.of ![![1], ![Complex.I]]) *ᵥ ![1]) = 2 := by
+      simp [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.diagonal, Fin.sum_univ_two]
+      ring
+    rw [h0, h2, norm_zero, Complex.norm_ofNat] at heq
+    norm_num at heq
 
 end RatesAndTraces
 

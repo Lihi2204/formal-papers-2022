@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 Finite-sample and almost-sure localization bounds for `sampleSplitBurnInEstimator` and
 `sampleSplitEstimator` (`\label{Thm:LocalisationRate3}`, `cpreg.tex:476-482, 1090-1136`) and the
 sharp support-recovery bound used in `\label{Cor:Multiple}` (`cpreg.tex:533-536, 1175-1179`) of
-Gao and Wang (`arXiv:2208.06326v1`), proved without `k ≤ p / 2` under repaired strict
+Gao and Wang (`arXiv:2208.06326v2`), proved without `k ≤ p / 2` under repaired strict
 `0 < α < min τ (1 - τ)` and `singleChangeDiff (β₁ p) (β₂ p) ≠ 0`.
 -/
 

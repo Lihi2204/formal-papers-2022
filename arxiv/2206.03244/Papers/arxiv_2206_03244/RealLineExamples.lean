@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Nth
 # Example 4.5 & Remark 4.6: Pointwise, Non-Strict Attractors on the Real Line `ℝ`
 
 This module formalizes Example 4.5 and Remark 4.6 of Magdalena Nowak,
-*Pointwise attractors which are not strict* (`arXiv:2206.03244v1`), building on
+*Pointwise attractors which are not strict* (`arXiv:2206.03244v3`), building on
 `RetractAttractors` and `FractalExamples`:
 
 1. **Example 4.5 (`\label{ex_RR}`, disjoint unions of closed intervals and singletons in `ℝ`)**:
@@ -51,7 +51,7 @@ This module formalizes Example 4.5 and Remark 4.6 of Magdalena Nowak,
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 4:
+- `arXiv:2206.03244v3`, Section 4:
   - Example 4.5: `realIntervalRetraction`, `isPointwiseAttractor_realIcc`,
     `exists_ifs_real_interval_singleton_union`.
   - Remark 4.6: `realClampALR`, `isALRMap_realClampALR`, `fixedPoints_realClampALR`,

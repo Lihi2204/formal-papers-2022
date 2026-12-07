@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob Führer, "Filling space with
-   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529,
-   https://arxiv.org/abs/2204.11529, DOI: https://doi.org/10.1112/mtk.12152. Original paper
+   hypercubes of two sizes -- The pythagorean tiling in higher dimensions", arXiv:2204.11529v2,
+   https://arxiv.org/abs/2204.11529v2, DOI: https://doi.org/10.1112/mtk.12152. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,13 +17,14 @@ module
 -/
 
 public import PaperLib.Geometry.HypercubeTiling.Basic
-public import Papers.arxiv_2204_11529.Defs
+
+import Papers.arxiv_2204_11529.Defs
 
 /-!
 # Section 4 (Part 1): Local Uniqueness for Two-Size Lattice Hypercube Tilings
 
 Formalization of the first half of Section 4 of Jakob Führer, *Filling space with hypercubes of
-two sizes -- The pythagorean tiling in higher dimensions* (`arXiv:2204.11529`):
+two sizes -- The pythagorean tiling in higher dimensions* (`arXiv:2204.11529v2`):
 
 - **Symmetry & lattice helpers**: `mkSignedPerm`, `isLatticeHypercubeTiling_symmetry`,
   `lattice_translate_mem`, `lattice_sub_translate_mem` (alongside `IsHypercubeTiling.symmetry` and
@@ -59,15 +60,15 @@ and are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `paper.tex`: Section 4 (Lemma 3 , Lemma 4,
-  and Lemma 5 ).
+- `paper.tex`: Section 4 (Lemma 3, Lemma 4,
+  and Lemma 5).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,7 +82,7 @@ variable {n : ℕ}
 /-! ### Symmetry invariance and lattice translation helpers -/
 
 /-- Explicit signed-permutation matrix associated to a permutation `σ` and sign map `ε`. -/
-def mkSignedPerm (σ : Equiv.Perm (Fin n)) (ε : Fin n → Bool) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def mkSignedPerm (σ : Equiv.Perm (Fin n)) (ε : Fin n → Bool) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i = σ j then (if ε j then -1 else 1) else 0
 
 theorem mkSignedPerm_def (σ : Equiv.Perm (Fin n)) (ε : Fin n → Bool) :
@@ -189,7 +190,7 @@ theorem lemma3_small_cubes_disjoint {𝒯 : Set ((Fin n → ℝ) × ℝ)} {p q :
 /-! ### Local-finiteness octant covering and narrow-gap obstruction helpers -/
 
 /-- Two distinct tiles in a hypercube tiling have disjoint open interiors. -/
-theorem disjoint_open_of_mem {𝒯 : Set ((Fin n → ℝ) × ℝ)} (h𝒯 : IsHypercubeTiling 𝒯)
+private lemma disjoint_open_of_mem {𝒯 : Set ((Fin n → ℝ) × ℝ)} (h𝒯 : IsHypercubeTiling 𝒯)
     {t₁ t₂ : (Fin n → ℝ) × ℝ} (h₁ : t₁ ∈ 𝒯) (h₂ : t₂ ∈ 𝒯) (hne : t₁ ≠ t₂) (x : Fin n → ℝ)
     (hx₁ : x ∈ openHypercube t₁.1 t₁.2) (hx₂ : x ∈ openHypercube t₂.1 t₂.2) : False :=
   Set.disjoint_left.mp (h𝒯.disjoint_openHypercube h₁ h₂ hne) hx₁ hx₂
@@ -252,7 +253,7 @@ private lemma update_mem_closed_small {x : Fin n → ℝ} {p : ℝ} (hp : 0 < p)
 
 /-- Predicate stating that an open octant anchored at `y` in sign direction `σ` stays inside the
 tile `t'` along coordinate `j`. -/
-def OctantInTile (y σ : Fin n → ℝ) (t' : (Fin n → ℝ) × ℝ) (j : Fin n) : Prop :=
+@[expose] def OctantInTile (y σ : Fin n → ℝ) (t' : (Fin n → ℝ) × ℝ) (j : Fin n) : Prop :=
   (σ j = 1 → t'.1 j - t'.2 / 2 ≤ y j ∧ y j < t'.1 j + t'.2 / 2) ∧
   (σ j = -1 → t'.1 j - t'.2 / 2 < y j ∧ y j ≤ t'.1 j + t'.2 / 2)
 

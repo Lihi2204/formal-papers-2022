@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sona Pavlikova, Daniel Sevcovic, "On the
    Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph
-   theory", arXiv:2207.11563 (v1), https://arxiv.org/abs/2207.11563. Original paper copyright
+   theory", arXiv:2207.11563 (v2), https://arxiv.org/abs/2207.11563. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2207_11563.GraphPseudoInverse
 # Bordered Block Matrices, Bipartite Signature, and Uniform Pendant-Vertex Pseudo-Inversion
 
 This module formalizes the bordered block matrix theory and uniform pendant-vertex graph
-applications from Section 3 of `arXiv:2207.11563v1` (`paper-bw.tex`,
+applications from Section 3 of `arXiv:2207.11563v2` (`paper-bw.tex`,
 `ll. 824–912`):
 * In `namespace Papers.«arxiv-2207.11563»`: bordered symmetric block matrices
   `borderedBlockMatrix B k = fromBlocks 0 (borderedBlockK m k) (borderedBlockK m k)ᵀ B`, block
@@ -62,7 +62,7 @@ applications from Section 3 of `arXiv:2207.11563v1` (`paper-bw.tex`,
 
 ## Source correspondence & errata
 
-Corresponds to `arXiv:2207.11563v1` (`paper-bw.tex`):
+Corresponds to `arXiv:2207.11563v2` (`paper-bw.tex`):
 * Proposition `\label{borderedmatrix}` (`ll. 828–889`), bipartite remark (`ll. 892–897`), and
   Proposition `\label{graphpendantvertices}` (`ll. 900–906`).
 * Genuine errata disproved in Proposition `\label{borderedmatrix}` (even for `1 ≤ k`, `m ≥ 1`):

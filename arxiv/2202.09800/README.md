@@ -1,5 +1,7 @@
 # Marginally Trapped Surfaces in $\mathbb{L}^4$ and Three Weierstrass Representations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hojoo Lee, *Marginally trapped surfaces in ${\mathbb{L}}^{4}$ and three
 Weierstrass representations* (`arXiv:2202.09800v1`, 2022-02-20). All definitions, lemmas,
 propositions, theorems, corollaries, mathematical remarks, and explicit surface families in the

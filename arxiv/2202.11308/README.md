@@ -1,5 +1,7 @@
 # Convergence of Oja's Online Principal Component Flow (`arXiv:2202.11308`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Jian-Guo Liu and Zibu Liu, *"Convergence of Oja's online principal
 component flow"*, `arXiv:2202.11308` (arXiv `math.CA`, 2022-02-23; compiled LaTeX source
 `convergence_analysis_of_SGA_method_in_Online_PCA.tex`).

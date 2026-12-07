@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2204.05411"
     source_category: "arxiv"
     arxiv: "2204.05411"
+    arxiv_version: "v2"
     submitted_date: "2022-04-11"
     updated_date: "2023-02-21"
     venue: "AISTATS 2023"

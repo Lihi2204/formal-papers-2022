@@ -60,15 +60,12 @@ and basic monotonicity, concavity, and `IsFisherKPP` properties of `D` and `R`.
 ## Source correspondence
 
 * `McCue__arXiv2020.tex` (`arXiv:2202.08915v1`):
-  `\eqref{eq:generalreactiondiffusion}`, `\eqref{eq:FisherKPP}`, `\eqref{eq:exact}`,
-  `\eqref{eq:DandR}`, `\eqref{eq:Psi}`, `\eqref{eq:diffusionreaction}`,
-  `\eqref{eq:nonclasssolution}`, `\eqref{eq:linear1}`, and Figure 0.
+  `(1)`, `(2)`, `(3)`, `(4)`, `(7)`, `(8)`, `(9)`, `(10)`, and Figure 0.
 
 ## Formalization Notes
 
 None in the definitions covered by this module; see `README.md#formalization-notes` for the sign
-note on
-`\eqref{eq:nonclasssolution}` (`bFamilyAnsatz` vs `bFamilyAnsatzRepaired`).
+note on `(9)` (`bFamilyAnsatz` vs `bFamilyAnsatzRepaired`).
 -/
 
 public section

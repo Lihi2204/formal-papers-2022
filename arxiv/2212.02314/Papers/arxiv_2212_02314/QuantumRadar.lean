@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2212_02314.LocalRobustness
 
+import PaperLib.Analysis.Matrix.SchattenDuhamel
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -56,10 +57,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Section 4, `\label{number_photon_states}` (`MAIN_IFAC_draft.tex`, lines 507–512):
+- Section 4, Eq. (25) (`MAIN_IFAC_draft.tex`, lines 507–512):
   `truncatedCoherentNormFactor`, `truncatedCoherentState`, `norm_truncatedCoherentState`,
   and `truncatedCoherentDensity`.
-- Section 4, `\label{H_0_H1_target_no_target}` (`MAIN_IFAC_draft.tex`, lines 513–522):
+- Section 4, Eq. (26) (`MAIN_IFAC_draft.tex`, lines 513–522):
   `radarNullState`, `radarAltState`, `isDensityMatrix_radarNullState`,
   `isDensityMatrix_radarAltState`, and `posDef_radarAltState_fin_three`.
 - Section 4, Figures 2–3 (`MAIN_IFAC_draft.tex`, lines 524–537): `paperRadarNull`,
@@ -72,14 +73,14 @@ standard Lean axioms.
 ## Formalization Notes
 
 - In the prose discussion of Figure 2 (`MAIN_IFAC_draft.tex`, line 527), low-photon and
-  high-photon labels are transposed relative to `\label{H_0_H1_target_no_target}` (`l = 2`,
+  high-photon labels are transposed relative to Eq. (26) (`l = 2`,
   `k = 1`) and the bar plot `Attacker_strategies_1.png`: under `H_1`, the high-photon reflective
   component `|2⟩⟨2|` triggers detection `Π_1^{1*} = |2⟩⟨2|`, so the optimal Gibbs attacker
   attenuates `|2⟩⟨2|` below `4 / 5` while enhancing the lower-photon states `|0⟩⟨0|` above
   `3 / 25` and `|1⟩⟨1|` above `2 / 25` (`paperRadar_singlePulse_photon_shift`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,7 +104,7 @@ def truncatedCoherentNormFactor (K : ℕ) (ζ : ℂ) : ℝ :=
 theorem truncatedCoherentNormFactor_def (K : ℕ) (ζ : ℂ) :
     truncatedCoherentNormFactor K ζ =
       Real.exp (-‖ζ‖ ^ 2) *
-        Real.sqrt (∑ i : Fin (K + 1), ‖ζ‖ ^ (2 * i.val) / (i.val.factorial : ℝ)) := rfl
+        Real.sqrt (∑ i : Fin (K + 1), ‖ζ‖ ^ (2 * i.val) / (i.val.factorial : ℝ)) := by rfl
 
 private lemma one_le_sum_truncatedCoherentSeries (K : ℕ) (ζ : ℂ) :
     1 ≤ ∑ i : Fin (K + 1), ‖ζ‖ ^ (2 * i.val) / (i.val.factorial : ℝ) := by
@@ -132,14 +133,14 @@ theorem truncatedCoherentState_def (K : ℕ) (ζ : ℂ) :
     truncatedCoherentState K ζ =
       (WithLp.equiv 2 (Fin (K + 1) → ℂ)).symm fun i ↦
         ((Real.exp (-‖ζ‖ ^ 2) / truncatedCoherentNormFactor K ζ : ℝ) : ℂ) *
-          (ζ ^ i.val / ((Real.sqrt (i.val.factorial : ℝ) : ℝ) : ℂ)) := rfl
+          (ζ ^ i.val / ((Real.sqrt (i.val.factorial : ℝ) : ℝ) : ℂ)) := by rfl
 
 /-- Photon-number coordinate formula for `truncatedCoherentState K ζ`. -/
 @[simp]
 theorem truncatedCoherentState_apply (K : ℕ) (ζ : ℂ) (i : Fin (K + 1)) :
     truncatedCoherentState K ζ i =
       ((Real.exp (-‖ζ‖ ^ 2) / truncatedCoherentNormFactor K ζ : ℝ) : ℂ) *
-        (ζ ^ i.val / ((Real.sqrt (i.val.factorial : ℝ) : ℝ) : ℂ)) := rfl
+        (ζ ^ i.val / ((Real.sqrt (i.val.factorial : ℝ) : ℝ) : ℂ)) := by rfl
 
 /-- The truncated coherent state `truncatedCoherentState K ζ` is a unit vector in `ℂ^{K+1}`. -/
 theorem norm_truncatedCoherentState (K : ℕ) (ζ : ℂ) :
@@ -171,13 +172,13 @@ def truncatedCoherentDensity (K : ℕ) (ζ : ℂ) : Matrix (Fin (K + 1)) (Fin (K
 theorem truncatedCoherentDensity_def (K : ℕ) (ζ : ℂ) :
     truncatedCoherentDensity K ζ =
       Matrix.vecMulVec (truncatedCoherentState K ζ).ofLp
-        (star (truncatedCoherentState K ζ).ofLp) := rfl
+        (star (truncatedCoherentState K ζ).ofLp) := by rfl
 
 /-- Entrywise formula for `truncatedCoherentDensity K ζ`. -/
 @[simp]
 theorem truncatedCoherentDensity_apply (K : ℕ) (ζ : ℂ) (i j : Fin (K + 1)) :
     truncatedCoherentDensity K ζ i j =
-      truncatedCoherentState K ζ i * star (truncatedCoherentState K ζ j) := rfl
+      truncatedCoherentState K ζ i * star (truncatedCoherentState K ζ j) := by rfl
 
 /-- The pure-state projection `truncatedCoherentDensity K ζ` is a valid density matrix. -/
 theorem isDensityMatrix_truncatedCoherentDensity (K : ℕ) (ζ : ℂ) :
@@ -211,7 +212,7 @@ theorem pureDecisionRule_truncatedCoherentState_eq_detectionRate (K : ℕ) (ζ :
     rw [EuclideanSpace.inner_eq_star_dotProduct]
     rfl
   have htr : (P * truncatedCoherentDensity K ζ).trace =
-      ∑ i : Fin (K + 1), ∑ j : Fin (K + 1), P i j * (v j * star (v i)) := rfl
+      ∑ i : Fin (K + 1), ∑ j : Fin (K + 1), P i j * (v j * star (v i)) := by rfl
   rw [pureDecisionRule_def, detectionRate_def, hinner, htr]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -314,12 +315,12 @@ def radarAltState (K : ℕ) (k l : Fin (K + 1)) (N_B x : ℝ) :
 /-- Definitional unfolding of `radarNullState`. -/
 theorem radarNullState_def (K : ℕ) (k : Fin (K + 1)) (N_B : ℝ) :
     radarNullState (𝕜 := 𝕜) K k N_B =
-      (1 - N_B) • Matrix.single 0 0 1 + N_B • Matrix.single k k 1 := rfl
+      (1 - N_B) • Matrix.single 0 0 1 + N_B • Matrix.single k k 1 := by rfl
 
 /-- Definitional unfolding of `radarAltState`. -/
 theorem radarAltState_def (K : ℕ) (k l : Fin (K + 1)) (N_B x : ℝ) :
     radarAltState (𝕜 := 𝕜) K k l N_B x =
-      (1 - x) • radarNullState K k N_B + x • Matrix.single l l 1 := rfl
+      (1 - x) • radarNullState K k N_B + x • Matrix.single l l 1 := by rfl
 
 /-- Diagonal weight profile of `radarNullState K k N_B`. -/
 def radarNullDiag (K : ℕ) (k : Fin (K + 1)) (N_B : ℝ) (i : Fin (K + 1)) : ℝ :=
@@ -328,6 +329,16 @@ def radarNullDiag (K : ℕ) (k : Fin (K + 1)) (N_B : ℝ) (i : Fin (K + 1)) : �
 /-- Diagonal weight profile of `radarAltState K k l N_B x`. -/
 def radarAltDiag (K : ℕ) (k l : Fin (K + 1)) (N_B x : ℝ) (i : Fin (K + 1)) : ℝ :=
   (1 - x) * radarNullDiag K k N_B i + (if i = l then x else 0)
+
+/-- Definitional unfolding of `radarNullDiag`. -/
+theorem radarNullDiag_def (K : ℕ) (k : Fin (K + 1)) (N_B : ℝ) (i : Fin (K + 1)) :
+    radarNullDiag K k N_B i =
+      (if i = 0 then 1 - N_B else 0) + (if i = k then N_B else 0) := by rfl
+
+/-- Definitional unfolding of `radarAltDiag`. -/
+theorem radarAltDiag_def (K : ℕ) (k l : Fin (K + 1)) (N_B x : ℝ) (i : Fin (K + 1)) :
+    radarAltDiag K k l N_B x i =
+      (1 - x) * radarNullDiag K k N_B i + (if i = l then x else 0) := by rfl
 
 private lemma single_self_eq_diagonal {α : Type*} [DecidableEq α] (a : α) :
     Matrix.single a a (1 : 𝕜) = Matrix.diagonal fun i ↦ ((if i = a then (1 : ℝ) else 0) : 𝕜) := by
@@ -454,15 +465,15 @@ def radarThreshold (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `paperRadarNull`. -/
 theorem paperRadarNull_def :
-    paperRadarNull (𝕜 := 𝕜) = radarNullState 2 1 (2 / 5) := rfl
+    paperRadarNull (𝕜 := 𝕜) = radarNullState 2 1 (2 / 5) := by rfl
 
 /-- Definitional unfolding of `paperRadarAlt`. -/
 theorem paperRadarAlt_def :
-    paperRadarAlt (𝕜 := 𝕜) = radarAltState 2 1 2 (2 / 5) (4 / 5) := rfl
+    paperRadarAlt (𝕜 := 𝕜) = radarAltState 2 1 2 (2 / 5) (4 / 5) := by rfl
 
 /-- Definitional unfolding of `radarThreshold`. -/
 theorem radarThreshold_def (n : ℕ) :
-    radarThreshold n = thresholdSchedule (7 / 10) (3 / 2) 1 1 n := rfl
+    radarThreshold n = thresholdSchedule (7 / 10) (3 / 2) 1 1 n := by rfl
 
 /-- Explicit diagonal form of `paperRadarNull`. -/
 theorem paperRadarNull_eq_diagonal :
@@ -648,7 +659,7 @@ def paperRadarGibbsPartition (n : ℕ) (β : ℝ) : ℝ :=
 /-- Definitional unfolding of `paperRadarGibbsPartition`. -/
 theorem paperRadarGibbsPartition_def (n : ℕ) (β : ℝ) :
     paperRadarGibbsPartition n β =
-      (1 / 5 : ℝ) ^ n + (1 - (1 / 5 : ℝ) ^ n) * Real.exp (-β⁻¹) := rfl
+      (1 / 5 : ℝ) ^ n + (1 - (1 / 5 : ℝ) ^ n) * Real.exp (-β⁻¹) := by rfl
 
 /-- Strict positivity of `paperRadarGibbsPartition n β` for all `n : ℕ` and `β : ℝ`. -/
 theorem paperRadarGibbsPartition_pos (n : ℕ) (β : ℝ) :
@@ -876,9 +887,7 @@ theorem paperRadar_isConvexProductSeparable_optimalAttackerAlt (n : ℕ) (β : �
     by_cases h : σ = τ
     · subst h; by_cases hex : ∃ i, σ i = 2 <;> simp [d, r₁, hex, RCLike.real_smul_eq_coe_mul]
     · simp [h]
-  change IsConvexProductSeparable n
-    (Matrix.gibbsDensity (β⁻¹ • P_n - cfc Real.log (tensorState n (paperRadarAlt (𝕜 := 𝕜)))) 1)
-  rw [hH_eq]
+  rw [optimalAttackerAlt_def, hH_eq]
   exact isConvexProductSeparable_gibbsDensity_diagonal n d
 
 /-- When `1 ≤ lam`, the Gibbs miss rate under `β_n = regParam lam n = lam ^ n` is bounded above by
@@ -1015,7 +1024,7 @@ section SpoofingChannel
 
 /-- Instantiation of `StackelbergGame` on the benchmark three-level photonic radar (`Fin 3`)
 with pulse count `n` and KL regularization parameter `lam > 0`. -/
-def paperRadarStackelbergGame (n : ℕ) {lam : ℝ} (hlam : 0 < lam) :
+@[expose] def paperRadarStackelbergGame (n : ℕ) {lam : ℝ} (hlam : 0 < lam) :
     StackelbergGame ℂ (Fin 3) where
   sampleCount := n
   nullState := paperRadarNull
@@ -1040,10 +1049,10 @@ theorem paperRadarStackelbergGame_detectorStrategy_eq (n : ℕ) {lam : ℝ} (hla
   have hratio : (7 / 10 * (n : ℝ) + 3 / 2) / ((n : ℝ) + 1) = radarThreshold n := by
     rw [radarThreshold_def, thresholdSchedule_def]
     ring
-  change helstromProj ((7 / 10 * (n : ℝ) + 3 / 2) / ((n : ℝ) + 1))
-    (tensorState n (paperRadarAlt (𝕜 := ℂ)))
-    (tensorState n (paperRadarNull (𝕜 := ℂ))) = _
+  rw [StackelbergGame.detectorStrategy_def]
+  dsimp only [paperRadarStackelbergGame]
   rw [hratio]
+  rfl
 
 /-- Counterfactual Bayesian optimality of the passive radar detector in
 `paperRadarStackelbergGame`. -/
@@ -1089,19 +1098,19 @@ theorem radarSpoofingKraus_def (γ : ℝ) :
     radarSpoofingKraus γ =
       ![Matrix.single 0 0 1 + Matrix.single 1 1 1 +
           ((Real.sqrt (1 - γ) : ℝ) : ℂ) • Matrix.single 2 2 1,
-        ((Real.sqrt γ : ℝ) : ℂ) • Matrix.single 2 0 1] := rfl
+        ((Real.sqrt γ : ℝ) : ℂ) • Matrix.single 2 0 1] := by rfl
 
 /-- First Kraus operator `K₀ = diag(1, 1, √(1 - γ))` of `radarSpoofingKraus`. -/
 @[simp]
 theorem radarSpoofingKraus_zero (γ : ℝ) :
     radarSpoofingKraus γ 0 =
       Matrix.single 0 0 1 + Matrix.single 1 1 1 +
-        ((Real.sqrt (1 - γ) : ℝ) : ℂ) • Matrix.single 2 2 1 := rfl
+        ((Real.sqrt (1 - γ) : ℝ) : ℂ) • Matrix.single 2 2 1 := by rfl
 
 /-- Second Kraus operator `K₁ = √γ |2⟩⟨0|` of `radarSpoofingKraus`. -/
 @[simp]
 theorem radarSpoofingKraus_one (γ : ℝ) :
-    radarSpoofingKraus γ 1 = ((Real.sqrt γ : ℝ) : ℂ) • Matrix.single 2 0 1 := rfl
+    radarSpoofingKraus γ 1 = ((Real.sqrt γ : ℝ) : ℂ) • Matrix.single 2 0 1 := by rfl
 
 private lemma radarSpoofingKraus_zero_eq_diagonal (γ : ℝ) :
     radarSpoofingKraus γ 0 =
@@ -1143,6 +1152,12 @@ theorem isTracePreservingKraus_radarSpoofingKraus {γ : ℝ} (hγ : γ ∈ Set.I
 def radarSpoofingQuantumChannel {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
     QuantumInformation.QuantumChannel (Fin 3) (Fin 3) :=
   toQuantumChannel (radarSpoofingKraus γ) (isTracePreservingKraus_radarSpoofingKraus hγ)
+
+/-- Definitional unfolding of `radarSpoofingQuantumChannel`. -/
+theorem radarSpoofingQuantumChannel_def {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
+    radarSpoofingQuantumChannel hγ =
+      toQuantumChannel (radarSpoofingKraus γ)
+        (isTracePreservingKraus_radarSpoofingKraus hγ) := by rfl
 
 /-- `radarSpoofingKraus γ` leaves the benchmark null state `paperRadarNull` invariant. -/
 theorem krausAction_radarSpoofingKraus_paperRadarNull (γ : ℝ) :
@@ -1202,33 +1217,36 @@ theorem krausAction_radarSpoofingKraus_paperRadarAlt {γ : ℝ} (hγ : γ ∈ Se
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-private lemma channelTensorId_krausChannelLM_eq {m ι : Type*} [Fintype m] [DecidableEq m]
+private lemma idTensorMap_krausChannelLM_eq {m ι : Type*} [Fintype m] [DecidableEq m]
     [Fintype ι] (K : ι → Matrix m m ℂ) (X : Matrix (m × m) (m × m) ℂ) :
-    channelTensorId (krausChannelLM K) X =
-      ∑ k : ι, ((K k)ᴴ ⊗ₖ (1 : Matrix m m ℂ)) * X * (K k ⊗ₖ (1 : Matrix m m ℂ)) := by
+    Matrix.idTensorMap m (krausChannelLM K) X =
+      ∑ k : ι, ((1 : Matrix m m ℂ) ⊗ₖ (K k)ᴴ) * X * ((1 : Matrix m m ℂ) ⊗ₖ K k) := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  change (∑ k : ι, ((K k)ᴴ * (Matrix.of fun a b ↦ X (a, i₂) (b, j₂)) * K k)) i₁ j₁ = _
+  rw [Matrix.idTensorMap_apply, krausChannelLM_apply, krausAction_def]
   simp only [Matrix.sum_apply]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
-    Fintype.sum_prod_type]
-  have hinner (p q : m) :
-      (∑ r : m, ((K k)ᴴ i₁ p * if i₂ = r then (1 : ℂ) else 0) * X (p, r) (q, j₂)) =
-        (K k)ᴴ i₁ p * X (p, i₂) (q, j₂) := by
-    rw [Finset.sum_eq_single i₂ (fun r _ hr ↦ by simp [hr.symm])
-      (fun h ↦ absurd (Finset.mem_univ i₂) h)]
+  have hL : ∀ p r, ((1 : Matrix m m ℂ) ⊗ₖ (K k)ᴴ) (i₁, i₂) (p, r) =
+      if i₁ = p then (K k)ᴴ i₂ r else 0 := fun p r ↦ by
+    simp [Matrix.kroneckerMap_apply, Matrix.one_apply]
+  have hR : ∀ q s, ((1 : Matrix m m ℂ) ⊗ₖ K k) (q, s) (j₁, j₂) =
+      if q = j₁ then K k s j₂ else 0 := fun q s ↦ by
+    simp [Matrix.kroneckerMap_apply, Matrix.one_apply]
+  have hlhs : ((K k)ᴴ * X.submatrix (i₁, ·) (j₁, ·) * K k) i₂ j₂ =
+      ∑ s : m, (∑ r : m, (K k)ᴴ i₂ r * X (i₁, r) (j₁, s)) * K k s j₂ := by
+    simp [Matrix.mul_apply]
+  have hrhs : (((1 : Matrix m m ℂ) ⊗ₖ (K k)ᴴ) * X * ((1 : Matrix m m ℂ) ⊗ₖ K k)) (i₁, i₂)
+        (j₁, j₂) =
+      ∑ s : m, (∑ r : m, (K k)ᴴ i₂ r * X (i₁, r) (j₁, s)) * K k s j₂ := by
+    rw [Matrix.mul_apply]
+    simp_rw [Matrix.mul_apply, Fintype.sum_prod_type, hL, hR]
+    rw [Finset.sum_eq_single j₁ (fun q _ hq ↦ by simp [hq])
+      (fun h ↦ absurd (Finset.mem_univ j₁) h)]
+    simp only [↓reduceIte]
+    refine Finset.sum_congr rfl fun s _ ↦ congrArg (· * K k s j₂) ?_
+    rw [Finset.sum_eq_single i₁ (fun p _ hp ↦ by simp [hp.symm])
+      (fun h ↦ absurd (Finset.mem_univ i₁) h)]
     simp
-  have houter (q : m) :
-      (∑ s : m, (∑ p : m, ∑ r : m,
-          ((K k)ᴴ i₁ p * if i₂ = r then (1 : ℂ) else 0) * X (p, r) (q, s)) *
-          (K k q j₁ * if s = j₂ then (1 : ℂ) else 0)) =
-        (∑ p : m, (K k)ᴴ i₁ p * X (p, i₂) (q, j₂)) * K k q j₁ := by
-    rw [Finset.sum_eq_single j₂ (fun s _ hs ↦ by simp [hs])
-      (fun h ↦ absurd (Finset.mem_univ j₂) h)]
-    simp only [↓reduceIte, mul_one]
-    congr 1
-    exact Finset.sum_congr rfl fun p _ ↦ hinner p q
-  simp_rw [houter]
+  exact hlhs.trans hrhs.symm
 
 /-- Explicit diamond-norm perturbation bound for `radarSpoofingKraus γ`:
 `diamondNorm (krausChannelLM (radarSpoofingKraus γ) - id) ≤ 2 * (1 - √(1 - γ)) + γ`. -/
@@ -1238,48 +1256,43 @@ theorem diamondNorm_radarSpoofingKraus_sub_id_le {γ : ℝ} (hγ : γ ∈ Set.Ic
   have hsqrt_le : Real.sqrt (1 - γ) ≤ 1 := Real.sqrt_le_one.mpr (by linarith [hγ.1])
   rw [diamondNorm_def]
   refine csSup_le ⟨0, 0, by simp [Matrix.schattenNorm_zero zero_lt_one], ?_⟩ ?_
-  · have h0 : channelTensorId (krausChannelLM (radarSpoofingKraus γ) - LinearMap.id) 0 = 0 := by
-      ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-      have hslice : (Matrix.of fun a b : Fin 3 ↦
-          (0 : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ) (a, i₂) (b, j₂)) = 0 := rfl
-      change ((krausChannelLM (radarSpoofingKraus γ) - LinearMap.id :
-          Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ)
-        (Matrix.of fun a b ↦ (0 : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ)
-          (a, i₂) (b, j₂))) i₁ j₁ = 0
-      rw [hslice, map_zero, Matrix.zero_apply]
-    rw [h0, Matrix.schattenNorm_zero zero_lt_one]
+  · rw [map_zero, Matrix.schattenNorm_zero zero_lt_one]
   · rintro r ⟨X, hX, rfl⟩
     let I₃ : Matrix (Fin 3) (Fin 3) ℂ := 1
-    let L₀ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ := radarSpoofingKraus γ 0 ⊗ₖ I₃
-    let L₁ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ := radarSpoofingKraus γ 1 ⊗ₖ I₃
+    let L₀ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ := I₃ ⊗ₖ radarSpoofingKraus γ 0
+    let L₁ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ := I₃ ⊗ₖ radarSpoofingKraus γ 1
     have hK0_herm : (radarSpoofingKraus γ 0)ᴴ = radarSpoofingKraus γ 0 := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [Complex.conj_ofReal]
-    have hact : channelTensorId (krausChannelLM (radarSpoofingKraus γ) - LinearMap.id) X =
+    have hact : Matrix.idTensorMap (Fin 3)
+        (krausChannelLM (radarSpoofingKraus γ) - LinearMap.id) X =
         ((L₀ - 1) * (X * L₀) + X * (L₀ - 1)) + L₁ᴴ * (X * L₁) := by
-      have hid : channelTensorId (LinearMap.id : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] _) X = X := by
-        ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; rfl
-      rw [channelTensorId_sub, hid, channelTensorId_krausChannelLM_eq, Fin.sum_univ_two]
-      have hL0_adj : ((radarSpoofingKraus γ 0)ᴴ ⊗ₖ I₃) = L₀ := by rw [hK0_herm]
-      have hL1_adj : ((radarSpoofingKraus γ 1)ᴴ ⊗ₖ I₃) = L₁ᴴ := by
+      have hsub : Matrix.idTensorMap (Fin 3)
+          (krausChannelLM (radarSpoofingKraus γ) - LinearMap.id) X =
+          Matrix.idTensorMap (Fin 3) (krausChannelLM (radarSpoofingKraus γ)) X - X := by
+        ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+        simp [Matrix.idTensorMap_apply]
+      rw [hsub, idTensorMap_krausChannelLM_eq, Fin.sum_univ_two]
+      have hL0_adj : (I₃ ⊗ₖ (radarSpoofingKraus γ 0)ᴴ) = L₀ := by rw [hK0_herm]
+      have hL1_adj : (I₃ ⊗ₖ (radarSpoofingKraus γ 1)ᴴ) = L₁ᴴ := by
         dsimp only [L₁, I₃]
         rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one]
-      change ((radarSpoofingKraus γ 0)ᴴ ⊗ₖ I₃) * X * L₀ +
-          ((radarSpoofingKraus γ 1)ᴴ ⊗ₖ I₃) * X * L₁ - X = _
+      change (I₃ ⊗ₖ (radarSpoofingKraus γ 0)ᴴ) * X * L₀ +
+          (I₃ ⊗ₖ (radarSpoofingKraus γ 1)ᴴ) * X * L₁ - X = _
       rw [hL0_adj, hL1_adj]
       noncomm_ring
     have hL0_diag : L₀ = Matrix.diagonal (fun p : Fin 3 × Fin 3 ↦
-        if p.1 = 2 then ((Real.sqrt (1 - γ) : ℝ) : ℂ) else 1) := by
+        if p.2 = 2 then ((Real.sqrt (1 - γ) : ℝ) : ℂ) else 1) := by
       ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
       simp only [L₀, I₃, radarSpoofingKraus_zero, Matrix.kroneckerMap_apply, Matrix.add_apply,
         Matrix.smul_apply, Matrix.single_apply, Matrix.one_apply, Matrix.diagonal_apply,
         Prod.mk.injEq, smul_eq_mul]
-      fin_cases i₁ <;> fin_cases j₁ <;> by_cases h2 : i₂ = j₂ <;> simp [h2]
+      fin_cases i₂ <;> fin_cases j₂ <;> by_cases h1 : i₁ = j₁ <;> simp [h1]
     have hL0_sub_diag : L₀ - 1 = Matrix.diagonal (fun p : Fin 3 × Fin 3 ↦
-        if p.1 = 2 then (((Real.sqrt (1 - γ) - 1 : ℝ) : ℂ)) else 0) := by
+        if p.2 = 2 then (((Real.sqrt (1 - γ) - 1 : ℝ) : ℂ)) else 0) := by
       rw [hL0_diag]
       ext p q
       by_cases hpq : p = q
-      · subst hpq; by_cases hp2 : p.1 = 2 <;> simp [hp2]
+      · subst hpq; by_cases hp2 : p.2 = 2 <;> simp [hp2]
       · simp [hpq]
     have hnorm_L0 : ‖L₀‖ ≤ 1 := by
       rw [hL0_diag, Matrix.l2_opNorm_diagonal]
@@ -1295,7 +1308,7 @@ theorem diamondNorm_radarSpoofingKraus_sub_id_le {γ : ℝ} (hγ : γ ∈ Set.Ic
         linarith
       · simp [hsqrt_le]
     have hL1_sq_diag : L₁ᴴ * L₁ = Matrix.diagonal (fun p : Fin 3 × Fin 3 ↦
-        if p.1 = 0 then (γ : ℂ) else 0) := by
+        if p.2 = 0 then (γ : ℂ) else 0) := by
       have hK1_sq : (radarSpoofingKraus γ 1)ᴴ * radarSpoofingKraus γ 1 =
           (γ : ℂ) • Matrix.single 0 0 1 := by
         have hsq : ((Real.sqrt γ : ℝ) : ℂ) * ((Real.sqrt γ : ℝ) : ℂ) = (γ : ℂ) := by
@@ -1306,11 +1319,11 @@ theorem diamondNorm_radarSpoofingKraus_sub_id_le {γ : ℝ} (hγ : γ ∈ Set.Ic
         fin_cases i <;> fin_cases j <;> simp [hsq]
       dsimp only [L₁, I₃]
       rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one, ← Matrix.mul_kronecker_mul,
-        mul_one, hK1_sq]
+        one_mul, hK1_sq]
       ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
       simp only [Matrix.kroneckerMap_apply, Matrix.smul_apply, Matrix.single_apply,
         Matrix.one_apply, Matrix.diagonal_apply, Prod.mk.injEq, smul_eq_mul]
-      fin_cases i₁ <;> fin_cases j₁ <;> by_cases h2 : i₂ = j₂ <;> simp [h2]
+      fin_cases i₂ <;> fin_cases j₂ <;> by_cases h1 : i₁ = j₁ <;> simp [h1]
     have hnorm_L1 : ‖L₁‖ ≤ Real.sqrt γ := by
       refine Real.le_sqrt_of_sq_le ?_
       have hcstar : ‖L₁ᴴ * L₁‖ = ‖L₁‖ ^ 2 := by
@@ -1366,8 +1379,9 @@ theorem diamondNorm_radarSpoofingKraus_sub_id_le {γ : ℝ} (hγ : γ ∈ Set.Ic
 whenever `2 * (1 - √(1 - γ)) + γ ≤ ε`. -/
 theorem isLocallyRobust_radarSpoofingKraus {γ ε : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
     (hε : 2 * (1 - Real.sqrt (1 - γ)) + γ ≤ ε) :
-    IsLocallyRobust ε (krausChannelLM (radarSpoofingKraus γ)) :=
-  (diamondNorm_radarSpoofingKraus_sub_id_le hγ).trans hε
+    IsLocallyRobust ε (krausChannelLM (radarSpoofingKraus γ)) := by
+  rw [isLocallyRobust_def]
+  exact (diamondNorm_radarSpoofingKraus_sub_id_le hγ).trans hε
 
 /-- Exact multi-pulse miss rate `(1 / 5 + 4 / 5 * γ) ^ n` when the attacker applies
 `radarSpoofingKraus γ` independently to each radar pulse. -/
@@ -1431,8 +1445,9 @@ theorem exists_locallyRobust_spoofing_strict_degradation {ε : ℝ} (hε : 0 < �
     isLocallyRobust_radarSpoofingKraus hγ_Icc (by linarith)
   have hK := isTracePreservingKraus_radarSpoofingKraus hγ_Icc
   refine ⟨γ, ⟨hγ_pos, hγ_lt⟩, hK, hrob, ?_, ?_, ?_⟩
-  · have hE_dens : (krausChannelLM (radarSpoofingKraus γ) paperRadarAlt).IsDensityMatrix :=
-      IsDensityMatrix.krausAction hK isDensityMatrix_paperRadarAlt
+  · have hE_dens : (krausChannelLM (radarSpoofingKraus γ) paperRadarAlt).IsDensityMatrix := by
+      rw [krausChannelLM_apply]
+      exact IsDensityMatrix.krausAction hK isDensityMatrix_paperRadarAlt
     have hW := quantumWassersteinOne_piKronecker_le_of_isLocallyRobust
       (E := fun _ : Fin n ↦ krausChannelLM (radarSpoofingKraus γ))
       (fun _ ↦ hrob) isDensityMatrix_paperRadarAlt (fun _ ↦ hE_dens)

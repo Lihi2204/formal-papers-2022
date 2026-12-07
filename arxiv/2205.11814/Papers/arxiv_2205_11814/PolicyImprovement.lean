@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linrui Zhang, Li Shen, Long Yang, Shixiang
    Chen, Bo Yuan, Xueqian Wang, Dacheng Tao, "Penalized Proximal Policy Optimization for Safe
-   Reinforcement Learning", arXiv:2205.11814 (v1), https://arxiv.org/abs/2205.11814. Original
+   Reinforcement Learning", arXiv:2205.11814 (v2), https://arxiv.org/abs/2205.11814. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_11814.Defs
 
 Formalization of Lemma 1, Proposition 1, and the importance-sampling equivalence between
 problems `\eqref{cppo1}`
-and `\eqref{cppo2}` in `arXiv:2205.11814v1`.
+and `\eqref{cppo2}` in `arXiv:2205.11814v2`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ and `\eqref{cppo2}` in `arXiv:2205.11814v1`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2205.11814v1`:
+Corresponds to `arXiv:2205.11814v2`:
 - Section 4 (`content/4_methdology.tex:3-31`, Equations `\eqref{cppo1}`–`\eqref{cppo2}` and
   Proposition 1): `CMDP.isSurrogateFeasible_iff_isFeasiblePolicy`,
   `CMDP.isSurrogateOptimal_iff_isOptimalSafePolicy`,

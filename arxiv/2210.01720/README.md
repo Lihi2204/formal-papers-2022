@@ -1,11 +1,13 @@
 # Formalization of `arXiv:2210.01720`: A Categorical Proof of the Carathéodory Extension Theorem
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A categorical proof of the Carathéodory extension theorem*
 - **Author(s)**: Ruben Van Belle
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2210.01720 (`arXiv:2210.01720v1`); arXiv math.CT (2022)
+- **Source**: https://arxiv.org/abs/2210.01720 (`arXiv:2210.01720v3`); arXiv math.CT (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview & Scope
 
 This directory contains a complete Lean 4 formalization of Ruben Van Belle's preprint
-*"A categorical proof of the Carathéodory extension theorem"* (`arXiv:2210.01720v1`, submitted
+*"A categorical proof of the Carathéodory extension theorem"* (`arXiv:2210.01720v3`, submitted
 2022-10-04, `main.tex`). All definitions, intermediate lemmas,
 propositions, theorems, corollaries, examples, remarks, and appendices are formalized under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside
@@ -72,7 +74,7 @@ Four verified mathematical errata in the source preprint (along with a design no
 ## Formalization Notes
 
 Source: Ruben Van Belle, *"A categorical proof of the Carathéodory extension theorem"*,
-`arXiv:2210.01720v1` (`main.tex`, single submitted version, 2022-10-04).
+`arXiv:2210.01720v3` (`main.tex`, single submitted version, 2022-10-04).
 
 Items 1–4 below document verified mathematical errata in `main.tex` whose statements or proof steps
 require adjustment under the paper's standing assumptions; each is backed by a compiling

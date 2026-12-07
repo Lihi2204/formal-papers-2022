@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitri Martila, Stefan Groote, "Evaluation
-   of the Gauss integral", arXiv:2202.12394 (v1), https://arxiv.org/abs/2202.12394, DOI:
+   of the Gauss integral", arXiv:2202.12394 (v2), https://arxiv.org/abs/2202.12394, DOI:
    https://doi.org/10.3390/stats5020032. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ Formalizes the leading-order Pólya gap bound $P_M(t) - P_m(t) < 0.06$ (`gauss.t
 142), benchmark evaluation bounds at $t_0 = 1.0668$, counterexamples to the rounded Section 2–3
 error thresholds (`< 0.006`, `< 0.0033`, `< 0.00003`), and the general Section 3 $N$-exponential
 bracketing inequalities ($N = 1, 2, 3$ and arbitrary $N \ge 1$) of Dmitri Martila and Stefan
-Groote, *Evaluation of the Gauss integral* (`arXiv:2202.12394v1`).
+Groote, *Evaluation of the Gauss integral* (`arXiv:2202.12394v2`).
 -/
 
 public section

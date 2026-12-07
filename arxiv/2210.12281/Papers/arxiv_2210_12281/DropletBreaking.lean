@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert Chau, Ben Weinkove, "Instantaneous
-   convexity breaking for the quasi-static droplet model", arXiv:2210.12281v1,
+   convexity breaking for the quasi-static droplet model", arXiv:2210.12281v2,
    https://arxiv.org/abs/2210.12281. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalizes Theorem 2.1 (via
 `PaperLib.Analysis.FreeBoundary.escher_guidotti_droplet_wellPosedness`) and proves Theorem 1.1 and
 its concrete power-law specializations (`F(r) = r³ - 1` and `F(r) = r² - 1`) from Chau and
 Weinkove, *Instantaneous convexity breaking for the quasi-static droplet model*
-(`arXiv:2210.12281v1`, `main.tex`, Sections 1–3, lines 133–195 and 278–290).
+(`arXiv:2210.12281v2`, `main.tex`, Sections 1–3, lines 133–195 and 278–290).
 
 Using the smooth convex initial domain `Ω₀ ⊆ ℝ²` and flat bottom segment `[x₀, x₁] × {0}`
 constructed in `Papers.arxiv_2210_12281.InitialData`, together with short-time classical

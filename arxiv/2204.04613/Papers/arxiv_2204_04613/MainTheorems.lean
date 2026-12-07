@@ -27,27 +27,27 @@ This module assembles the Section 2 proof and establishes all main results of We
 `main.tex`) completely under standard Lean axioms (zero `sorry`,
 zero megatheorems):
 
-- **Dirichlet approximation** (`exists_dirichlet_approx_rpow`, `main.tex` lines 181–185): for every
+- **Dirichlet approximation** (`exists_dirichlet_approx_rpow`, `main.tex` lines 189–193): for every
   real $\alpha$, $x \ge 1$, and $a \ge 0$, there exists a reduced rational $r / q$ with
   $1 \le q \le x^a$ and $|\alpha - r / q| < 1 / (q x^a)$.
 - **Ingham zero-density equation `(1.1)`** (`exists_zeroDensitySum_ingham_eq_1_1`, `main.tex`
-  lines 85–95): under `GeneralizedQuasiRiemannHypothesis a` with $a \le 1$, Ingham's bound holds
+  lines 95–105): under `GeneralizedQuasiRiemannHypothesis a` with $a \le 1$, Ingham's bound holds
   on $[1/2, a]$ for both `zeroDensitySum` and `zeroDensitySumFrom · · 10 ·`, while zeros vanish
   for $\sigma > a$.
 - **Section 2 minor-denominator and Ingham bounds** (`exists_norm_moebiusExpSum_le_of_small_den`,
   `exists_norm_moebiusExpSum_le_of_ingham_zeroDensity`,
-  `exists_norm_moebiusExpSum_le_of_ingham_large_den`, `main.tex` lines 186–211): combining
+  `exists_norm_moebiusExpSum_le_of_ingham_large_den`, `main.tex` lines 194–224): combining
   Lemma 2.2 (`BakerHarman`), Lemma 2.1 (`MaierSankaranarayanan`), and Ingham's zero-density
   estimate (`InghamZeroDensity`) across the dichotomy $q \le x^{1 - a}$ versus
   $x^{1 - a} \le q \le x^a$.
-- **Theorem 1.1** (`theorem_1_1`, `theorem_1_1_improvement_range`, `main.tex` lines 97–107):
+- **Theorem 1.1** (`theorem_1_1`, `theorem_1_1_improvement_range`, `main.tex` lines 106–118):
   assuming `GeneralizedQuasiRiemannHypothesis a` with the sharp upper threshold
   $a \le a_* = (7 - \sqrt{33}) / 2$ (`zhangMaxThreshold`, covering the entire improvement range
   $1/2 < a < 4/7$),
   $$\max_{\alpha \in [0, 1]} |S(x, \alpha)| \le C\,x^{\frac{8a - 7a^2}{4 - 2a} + \varepsilon}.$$
-- **Remark 1** (`remark_1`, `main.tex` lines 108–123): $g(1/2) = 3/4$, and for
+- **Remark 1** (`remark_1`, `main.tex` lines 119–130): $g(1/2) = 3/4$, and for
   $1/2 \le a \le 4/7$ both $g(a) \le 1/4 + a$ and $g(a) \le 4/5$.
-- **Theorem 1.2** (`theorem_1_2_of_zeroDensitySum_le`, `theorem_1_2`, `main.tex` lines 126–145):
+- **Theorem 1.2** (`theorem_1_2_of_zeroDensitySum_le`, `theorem_1_2`, `main.tex` lines 133–153):
   assuming `GeneralizedQuasiRiemannHypothesis a` and `DirichletCharacter.DensityHypothesis` (or
   the $[1/2, a]$ density bound),
   $$\max_{\alpha \in [0, 1]} |S(x, \alpha)| \le C\,x^{\frac{1 + a}{2} + \varepsilon}.$$
@@ -58,18 +58,18 @@ zero megatheorems):
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.04613».exists_dirichlet_approx_rpow`
-- `Papers.«arxiv-2204.04613».exists_zeroDensitySum_ingham_eq_1_1`
-- `Papers.«arxiv-2204.04613».exists_norm_moebiusExpSum_le_of_small_den`
-- `Papers.«arxiv-2204.04613».exists_norm_moebiusExpSum_le_of_ingham_zeroDensity`
-- `Papers.«arxiv-2204.04613».exists_norm_moebiusExpSum_le_of_ingham_large_den`
-- `Papers.«arxiv-2204.04613».theorem_1_1`
-- `Papers.«arxiv-2204.04613».theorem_1_1_improvement_range`
-- `Papers.«arxiv-2204.04613».remark_1`
-- `Papers.«arxiv-2204.04613».theorem_1_2_of_zeroDensitySum_le`
-- `Papers.«arxiv-2204.04613».theorem_1_2`
-- `Papers.«arxiv-2204.04613».theorem_1_1_hypotheses_of_grh`
-- `Papers.«arxiv-2204.04613».theorem_1_2_hypotheses_of_grh`
+- `Papers.arxiv_2204_04613.exists_dirichlet_approx_rpow`
+- `Papers.arxiv_2204_04613.exists_zeroDensitySum_ingham_eq_1_1`
+- `Papers.arxiv_2204_04613.exists_norm_moebiusExpSum_le_of_small_den`
+- `Papers.arxiv_2204_04613.exists_norm_moebiusExpSum_le_of_ingham_zeroDensity`
+- `Papers.arxiv_2204_04613.exists_norm_moebiusExpSum_le_of_ingham_large_den`
+- `Papers.arxiv_2204_04613.theorem_1_1`
+- `Papers.arxiv_2204_04613.theorem_1_1_improvement_range`
+- `Papers.arxiv_2204_04613.remark_1`
+- `Papers.arxiv_2204_04613.theorem_1_2_of_zeroDensitySum_le`
+- `Papers.arxiv_2204_04613.theorem_1_2`
+- `Papers.arxiv_2204_04613.theorem_1_1_hypotheses_of_grh`
+- `Papers.arxiv_2204_04613.theorem_1_2_hypotheses_of_grh`
 
 ## Source correspondence
 
@@ -82,7 +82,7 @@ zero megatheorems):
     `exists_dirichlet_approx_rpow`, `exists_norm_moebiusExpSum_le_of_small_den`,
     `exists_norm_moebiusExpSum_le_of_ingham_zeroDensity`,
     `exists_norm_moebiusExpSum_le_of_ingham_large_den`.
-  See `README.md#formalization-notes` and `Papers/arxiv-2204.04613/Errata.lean` for notes on the
+  See `README.md#formalization-notes` and `Papers/arxiv_2204_04613/Errata.lean` for notes on the
   sharp Section 2 upper threshold `a ≤ zhangMaxThreshold = (7 - √33) / 2` (vs. Section 2's stated
   range `a ∈ [1/2, 3/4]`) and the low-height zero cutoff `10 ≤ |γ| ≤ T`.
 -/
@@ -95,7 +95,7 @@ namespace Papers.arxiv_2204_04613
 
 /-! ### Section 1: Dirichlet's approximation theorem and Eq. `(1.1)` -/
 
-/-- **Dirichlet's approximation theorem at scale $x^a$** (`main.tex` lines 181–185): for every real
+/-- **Dirichlet's approximation theorem at scale $x^a$** (`main.tex` lines 189–193): for every real
 $\alpha$, $x \ge 1$, and $a \ge 0$, there exists a reduced rational $r / q$ with $1 \le q \le x^a$,
 $\gcd(|r|, q) = 1$, and $|\alpha - r / q| < 1 / (q x^a)$. -/
 theorem exists_dirichlet_approx_rpow (α : ℝ) {x a : ℝ} (hx : 1 ≤ x) (ha : 0 ≤ a) :
@@ -162,7 +162,7 @@ theorem exists_dirichlet_approx_rpow (α : ℝ) {x a : ℝ} (hx : 1 ≤ x) (ha :
       (one_div_lt_one_div_of_lt (by positivity) hdenom_lt)
   exact ⟨r, q, hq_pos, hq_le, hcop, hdist⟩
 
-/-- **Equation `(1.1)` (`\label{In}`)** (`main.tex` lines 85–95): assuming
+/-- **Equation `(1.1)`** (`main.tex` lines 95–105): assuming
 `GeneralizedQuasiRiemannHypothesis a` with `a ≤ 1`, for every `ε > 0` there exists `C > 0` such
 that both `DirichletCharacter.zeroDensitySum` and the band-restricted count
 `DirichletCharacter.zeroDensitySumFrom · · 10 ·` satisfy Ingham's bound on `[1 / 2, a]` and vanish
@@ -194,7 +194,7 @@ theorem exists_zeroDensitySum_ingham_eq_1_1 {a ε : ℝ}
 
 /-! ### Section 2: Small-denominator Baker–Harman bound and Ingham zero-density majorant -/
 
-/-- **Section 2 minor-denominator case** (`main.tex` lines 186–190): assuming
+/-- **Section 2 minor-denominator case** (`main.tex` lines 194–198): assuming
 `GeneralizedQuasiRiemannHypothesis a`, whenever a reduced rational `r / q` satisfies
 `q ≤ x ^ (1 - a)` and `|α - r / q| < 1 / (q * x ^ a)`, Lemma 2.2 (`BakerHarman`) yields
 `‖moebiusExpSum x α‖ ≤ C * x ^ ((1 + a) / 2 + ε)`. -/
@@ -313,9 +313,9 @@ private lemma rpow_mul_ingham_le_at_endpoint {a x : ℝ} {q : ℕ} [NeZero q]
         gcongr
     _ = x ^ a * (q : ℝ) ^ (3 * (1 - a) / (2 - a)) := by rw [hsplit_x]
 
-/-- **Section 2 Ingham zero-density rational bound** (`main.tex` lines 191–197): assuming
+/-- **Section 2 Ingham zero-density rational bound** (`main.tex` lines 199–209): assuming
 `GeneralizedQuasiRiemannHypothesis a` with `a ≤ zhangMaxThreshold`, combining Lemma 2.1
-(`\label{MS}`) with Ingham's zero-density estimate (`\label{In}`) gives, for all `x ≥ 1`,
+with Ingham's zero-density estimate (Eq. `(1.1)`) gives, for all `x ≥ 1`,
 reduced `r / q` with `q ≤ x ^ a`,
 $$|S(x, \alpha)| \le C\Bigl(q^{-1/2} x^{1 + \varepsilon} + x^{1/2 + \varepsilon} q^{1/2}
 (1 + x|\alpha - r/q|) + q^{-1/2} x^{a + \varepsilon} q^{\frac{3(1-a)}{2-a}}
@@ -380,7 +380,7 @@ theorem exists_norm_moebiusExpSum_le_of_ingham_zeroDensity {a ε : ℝ}
             (q : ℝ) ^ (3 * (1 - a) / (2 - a)) * (1 + x * |α - (r : ℝ) / q|)) := by
         rw [hmul_x]; ring
 
-/-- **Section 2 large-denominator case** (`main.tex` lines 198–211): assuming
+/-- **Section 2 large-denominator case** (`main.tex` lines 211–224): assuming
 `GeneralizedQuasiRiemannHypothesis a` with `a ≤ zhangMaxThreshold`, whenever `r / q` satisfies
 `x ^ (1 - a) ≤ q ≤ x ^ a` and `|α - r / q| < 1 / (q * x ^ a)`, we obtain
 `‖moebiusExpSum x α‖ ≤ C * x ^ (zhangExponent a + ε)`. -/
@@ -476,7 +476,7 @@ theorem exists_norm_moebiusExpSum_le_of_ingham_large_den {a ε : ℝ}
 
 /-! ### Section 3: Theorem 1.1, Remark 1, Theorem 1.2, and Joint Consistency -/
 
-/-- **Theorem 1.1** (`main.tex` lines 98–107, with the sharp upper threshold
+/-- **Theorem 1.1** (`main.tex` lines 107–118, with the sharp upper threshold
 `a ≤ zhangMaxThreshold`): suppose that for every Dirichlet character $\chi \pmod l$, $L(s, \chi)$
 has no zeros in the half-plane $\mathrm{Re}(s) > a$, where $a \le a_* = (7 - \sqrt{33}) / 2$. Then
 for every $\varepsilon > 0$ there exists $C > 0$ such that for all $x \ge 1$,
@@ -505,7 +505,7 @@ theorem theorem_1_1 {a ε : ℝ} (hGQRH : GeneralizedQuasiRiemannHypothesis a)
     have h2 := hlarge α r hx hcop hq_split.le hq_hi hdist
     exact h2.trans (mul_le_mul_of_nonneg_right (le_max_right C₁ C₂) (by positivity))
 
-/-- **Improvement over Baker–Harman on $1/2 < a < 4/7$** (`main.tex` line 97 and Theorem 1.1):
+/-- **Improvement over Baker–Harman on $1/2 < a < 4/7$** (`main.tex` line 106 and Theorem 1.1):
 throughout the open interval $1/2 < a < 4/7$, Zhang's exponent strictly improves upon the
 Baker–Harman exponent and Theorem 1.1 holds. -/
 theorem theorem_1_1_improvement_range {a ε : ℝ} (hGQRH : GeneralizedQuasiRiemannHypothesis a)
@@ -516,7 +516,7 @@ theorem theorem_1_1_improvement_range {a ε : ℝ} (hGQRH : GeneralizedQuasiRiem
   ⟨zhangExponent_lt_bakerHarmanExponent ha1 ha2,
     theorem_1_1 hGQRH (ha2.le.trans four_sevenths_lt_zhangMaxThreshold.le) hε⟩
 
-/-- **Remark 1** (`main.tex` lines 108–123): for $1/2 \le a \le 4/7$,
+/-- **Remark 1** (`main.tex` lines 119–130): for $1/2 \le a \le 4/7$,
 $g(a) = \frac{8a - 7a^2}{4 - 2a}$ satisfies $g(a) \le 1/4 + a$ and $g(a) \le 4/5$, and at the
 endpoint $a = 1/2$ it matches the classical Baker–Harman value $g(1/2) = 3/4$. -/
 theorem remark_1 :
@@ -526,7 +526,7 @@ theorem remark_1 :
   ⟨zhangExponent_half, fun _ ha1 ha2 ↦
     ⟨zhangExponent_le_quarter_add ha1 ha2, zhangExponent_le_four_fifths ha1 ha2⟩⟩
 
-/-- **Theorem 1.2 (local $[1/2, a]$ zero-density form)** (`main.tex` lines 126–145): assuming
+/-- **Theorem 1.2 (local $[1/2, a]$ zero-density form)** (`main.tex` lines 133–153): assuming
 `GeneralizedQuasiRiemannHypothesis a` and the density-hypothesis bound on `[1 / 2, a]`, for every
 $\varepsilon > 0$ there exists $C > 0$ such that for all $x \ge 1$,
 $$\max_{\alpha \in [0, 1]} |S(x, \alpha)| \le C\,x^{\frac{1 + a}{2} + \varepsilon}.$$ -/
@@ -668,7 +668,7 @@ theorem theorem_1_2_of_zeroDensitySum_le {a ε : ℝ}
           mul_le_mul_of_nonneg_left
             (Real.rpow_le_rpow_of_exponent_le hx (by linarith)) zero_le_one
 
-/-- **Theorem 1.2** (`main.tex` lines 126–145): assuming `GeneralizedQuasiRiemannHypothesis a` and
+/-- **Theorem 1.2** (`main.tex` lines 133–153): assuming `GeneralizedQuasiRiemannHypothesis a` and
 the canonical `DirichletCharacter.DensityHypothesis`, for every $\varepsilon > 0$ there exists
 $C > 0$ such that for all $x \ge 1$,
 $$\max_{\alpha \in [0, 1]} |S(x, \alpha)| \le C\,x^{\frac{1 + a}{2} + \varepsilon}.$$ -/

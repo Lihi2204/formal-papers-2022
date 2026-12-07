@@ -29,6 +29,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Papers.arxiv_2203_10271.MalcevSplitting
+import Papers.arxiv_2203_10271.MaximalProductExtensions
 import Papers.arxiv_2203_10271.Structure
 import TauCeti.Algebra.Lie.Basic
 import TauCeti.Algebra.Lie.Solvable.Basic
@@ -38,7 +39,7 @@ import TauCeti.Algebra.Lie.Solvable.Derived
 # Counterexample to Šnobl's Conjecture via Malcev-Type Splitting Dimensions
 
 This module formalizes Section 3 of V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie
-algebras* (`arXiv:2203.10271v1`), disproving L. Šnobl's conjecture on the uniqueness of
+algebras* (`arXiv:2203.10271`), disproving L. Šnobl's conjecture on the uniqueness of
 dimension-maximal solvable extensions of nilpotent Lie algebras over algebraically closed fields
 of characteristic zero via the 8-dimensional nilpotent Lie algebra $N_8 = K \times \mathfrak{n}_7$.
 
@@ -70,12 +71,15 @@ of characteristic zero via the 8-dimensional nilpotent Lie algebra $N_8 = K \tim
   `snoblR2 K` are non-isomorphic because `snoblR1 K` is split (Malcev-type splitting dimension `9`)
   whereas `snoblR2 K` is non-split with Malcev-type splitting `snoblM2 K` of dimension `10`.
 * `Papers.arxiv_2203_10271.not_snoblConjecture`: refutation of Šnobl's conjecture.
-* `Papers.arxiv_2203_10271.exists_nonisomorphic_solvableExtensions_prod_favreN7`: generalization
-  to products $N_0 \times \mathfrak{n}_7$ where $N_0$ is not characteristically nilpotent.
+* `Papers.arxiv_2203_10271.exists_nonisomorphic_oneStep_solvableExtensions_prod_favreN7` and
+  `Papers.arxiv_2203_10271.exists_nonisomorphic_solvableExtensions_prod_favreN7`: generalization
+  to products $N_0 \times \mathfrak{n}_7$ where $N_0$ is not characteristically nilpotent,
+  including dimension-maximality and inclusion-maximality over algebraically closed fields of
+  characteristic zero.
 
 ## Source correspondence
 
-* Section 3 of Gorbatsevich (`arXiv:2203.10271v1`): Šnobl's conjecture, counterexample using
+* Section 3 of Gorbatsevich (`arXiv:2203.10271`): Šnobl's conjecture, counterexample using
   $k \oplus \mathfrak{n}_7$, Malcev-type splitting dimension comparison (`9 ≠ 10`), and product
   extensions $N_0 \oplus N_7$.
 
@@ -572,12 +576,12 @@ theorem not_snoblConjecture : ¬ SnoblConjectureStatement.{0} := by
     (isDimensionMaximalSolvableExtension_snoblR2 _)
   exact (isEmpty_lieEquiv_snoblR1_snoblR2_via_malcevSplitting _).false e
 
-/-- Generalization to products $N_0 \times \mathfrak{n}_7$ (Gorbatsevich, Section 3): for every
-field `K` of characteristic zero and every finite-dimensional nilpotent Lie algebra `N₀` over `K`
+/-- One-step product extensions $N_0 \times \mathfrak{n}_7$ over any field `K` of characteristic
+zero (Gorbatsevich, Section 3): for every finite-dimensional nilpotent Lie algebra `N₀` over `K`
 that is not characteristically nilpotent, `N₀ × FavreN7 K` admits two non-isomorphic solvable
 extensions `R₁` and `R₂` of dimension `Module.finrank K N₀ + 8`, where `R₁` is split and `R₂` is
 non-split with a Malcev-type splitting of dimension `Module.finrank K N₀ + 9`. -/
-theorem exists_nonisomorphic_solvableExtensions_prod_favreN7
+theorem exists_nonisomorphic_oneStep_solvableExtensions_prod_favreN7
     {K : Type u} {N₀ : Type v} [Field K] [CharZero K]
     [LieRing N₀] [LieAlgebra K N₀] [FiniteDimensional K N₀] [LieRing.IsNilpotent N₀]
     (hNotCharNil : ¬ IsCharacteristicallyNilpotent K N₀) :
@@ -608,6 +612,73 @@ theorem exists_nonisomorphic_solvableExtensions_prod_favreN7
       isMalcevTypeSplitting_extProd_outer hD₀_ss hD₀_ne, finrank_extProdM2 D₀⟩,
     ⟨fun e ↦ not_isSplitLieAlgebra_extProd_outer hD₀_ss hD₀_ne
       (isSplitLieAlgebra_of_equiv e (isSplitLieAlgebra_extProd_zero hD₀_ss hD₀_ne))⟩⟩
+
+/-- Generalization to products $N_0 \times \mathfrak{n}_7$ (Gorbatsevich, Section 3): over any
+algebraically closed field `K` of characteristic zero and for any finite-dimensional nilpotent Lie
+algebra `N₀` over `K` that is not characteristically nilpotent, `N₀ × FavreN7 K` admits two
+non-isomorphic dimension-maximal (and inclusion-maximal) solvable extensions `R₁` and `R₂` of
+dimension `Module.finrank K N₀ + 7 + semisimpleDerivRank K N₀`, where `R₁` is split and `R₂` is
+non-split with a Malcev-type splitting of dimension `Module.finrank K R₂ + 1`. -/
+theorem exists_nonisomorphic_solvableExtensions_prod_favreN7
+    {K : Type u} {N₀ : Type v} [Field K] [CharZero K] [IsAlgClosed K]
+    [LieRing N₀] [LieAlgebra K N₀] [FiniteDimensional K N₀] [LieRing.IsNilpotent N₀]
+    (hNotCharNil : ¬ IsCharacteristicallyNilpotent K N₀) :
+    ∃ (R₁ : Type max u v) (_ : LieRing R₁) (_ : LieAlgebra K R₁)
+      (R₂ : Type max u v) (_ : LieRing R₂) (_ : LieAlgebra K R₂),
+      IsDimensionMaximalSolvableExtension K (N₀ × FavreN7 K) R₁ ∧
+      IsDimensionMaximalSolvableExtension K (N₀ × FavreN7 K) R₂ ∧
+      IsInclusionMaximalSolvableExtension K (N₀ × FavreN7 K) R₁ ∧
+      IsInclusionMaximalSolvableExtension K (N₀ × FavreN7 K) R₂ ∧
+      Module.finrank K R₁ = Module.finrank K N₀ + 7 + semisimpleDerivRank K N₀ ∧
+      Module.finrank K R₂ = Module.finrank K N₀ + 7 + semisimpleDerivRank K N₀ ∧
+      IsSplitLieAlgebra K R₁ ∧
+      ¬ IsSplitLieAlgebra K R₂ ∧
+      (∃ (M₂ : Type max u v) (_ : LieRing M₂) (_ : LieAlgebra K M₂)
+        (α₂ : R₂ →ₗ⁅K⁆ M₂),
+        IsMalcevTypeSplitting K R₂ M₂ α₂ ∧
+          Module.finrank K M₂ = Module.finrank K R₂ + 1) ∧
+      IsEmpty (R₁ ≃ₗ⁅K⁆ R₂) := by
+  obtain ⟨T₀, hT₀, hT₀_dim⟩ := exists_isSemisimpleDerivSubalgebra_finrank_eq K N₀
+  obtain ⟨hT₀_ab, hT₀_ss⟩ := isSemisimpleDerivSubalgebra_iff.mp hT₀
+  have h1 : 1 ≤ Module.finrank K T₀ :=
+    hT₀_dim.symm ▸ one_le_semisimpleDerivRank_of_not_isCharacteristicallyNilpotent hNotCharNil
+  have _ : FiniteDimensional K T₀ := by
+    let _ : FiniteDimensional K (LieDerivation K N₀ N₀) := FiniteDimensional.of_injective
+      { toFun := fun D : LieDerivation K N₀ N₀ ↦ (D : Module.End K N₀)
+        map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+      (fun _ _ h ↦ LieDerivation.ext fun x ↦ LinearMap.congr_fun h x)
+    exact inferInstance
+  let b := Module.finBasis K T₀
+  let i₀ : Fin (Module.finrank K T₀) := ⟨0, by omega⟩
+  let b₀ : T₀ := b i₀
+  let lam : T₀ →ₗ[K] K := b.coord i₀
+  have hb₀ : lam b₀ = 1 := by simp [lam, b₀]
+  let R₁ := ExtProdToric hT₀_ab lam 0
+  let R₂ := ExtProdToric hT₀_ab lam (favreOuterNonCentralDeriv K)
+  have hdim₁ : Module.finrank K R₁ = Module.finrank K N₀ + 7 + semisimpleDerivRank K N₀ := by
+    rw [finrank_extProdToric, hT₀_dim]
+  have hdim₂ : Module.finrank K R₂ = Module.finrank K N₀ + 7 + semisimpleDerivRank K N₀ := by
+    rw [finrank_extProdToric, hT₀_dim]
+  have hMax₁ : IsDimensionMaximalSolvableExtension K (N₀ × FavreN7 K) R₁ :=
+    ⟨isSolvableExtension_extProdToric hT₀_ab hT₀_ss lam 0, fun _ _ _ hL' ↦
+      (finrank_le_add_semisimpleDerivRank_of_isSolvableExtension_prod_favreN7 hL').trans_eq
+        hdim₁.symm⟩
+  have hMax₂ : IsDimensionMaximalSolvableExtension K (N₀ × FavreN7 K) R₂ :=
+    ⟨isSolvableExtension_extProdToric hT₀_ab hT₀_ss lam (favreOuterNonCentralDeriv K),
+      fun _ _ _ hL' ↦
+        (finrank_le_add_semisimpleDerivRank_of_isSolvableExtension_prod_favreN7 hL').trans_eq
+          hdim₂.symm⟩
+  exact ⟨R₁, inferInstance, inferInstance, R₂, inferInstance, inferInstance,
+    hMax₁, hMax₂, hMax₁.isInclusionMaximalSolvableExtension,
+    hMax₂.isInclusionMaximalSolvableExtension, hdim₁, hdim₂,
+    isSplitLieAlgebra_extProdToric_zero hT₀_ab hT₀_ss lam,
+    not_isSplitLieAlgebra_extProdToric_outer hT₀_ab hT₀_ss hb₀,
+    ⟨ExtProdToricM2 hT₀_ab lam b₀, inferInstance, inferInstance,
+      extProdToricToM2 hT₀_ab lam b₀,
+      isMalcevTypeSplitting_extProdToric_outer hT₀_ab hT₀_ss hb₀,
+      finrank_extProdToricM2 hT₀_ab lam b₀⟩,
+    ⟨fun e ↦ not_isSplitLieAlgebra_extProdToric_outer hT₀_ab hT₀_ss hb₀
+      (isSplitLieAlgebra_of_equiv e (isSplitLieAlgebra_extProdToric_zero hT₀_ab hT₀_ss lam))⟩⟩
 
 end Papers.arxiv_2203_10271
 

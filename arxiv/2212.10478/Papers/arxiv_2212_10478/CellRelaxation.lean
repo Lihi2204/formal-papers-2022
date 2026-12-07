@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao Xuan, Kris T. Delaney, Hector D.
    Ceniceros, Glenn H. Fredrickson, "Machine Learning and Polymer Self-Consistent Field Theory
-   in Two Spatial Dimensions", arXiv:2212.10478 (v1), https://arxiv.org/abs/2212.10478, DOI:
+   in Two Spatial Dimensions", arXiv:2212.10478 (v2), https://arxiv.org/abs/2212.10478, DOI:
    https://doi.org/10.1063/5.0142608. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Cell Size Relaxation, Projected Mini-Batch SGD, and `p6mm` Symmetry Search
 
 This module formalizes the downstream cell-parameter optimization framework of Xuan, Delaney,
-Ceniceros, and Fredrickson (`arXiv:2212.10478v1`, Section 5.3–5.4, ,
+Ceniceros, and Fredrickson (`arXiv:2212.10478v2`, Section 5.3–5.4, ,
 , Eqs. (18)–(19)):
 
 1. **Canonical Euclidean box domain and projection (`BoxProjection.extendedBox`,
@@ -76,7 +76,7 @@ Ceniceros, and Fredrickson (`arXiv:2212.10478v1`, Section 5.3–5.4, ,
 
 ## Source correspondence
 
-From `XDCF2020_v3.tex` (`arXiv:2212.10478v1`, Section 5.4):
+From `XDCF2020_v3.tex` (`arXiv:2212.10478v2`, Section 5.4):
 
 - Eq. (19) (, line 626) & multi-start selection (lines 637–640):
   `cellSurrogateHamiltonian`, `mcExpectedHamiltonian`, `multiStartSelectCell`,

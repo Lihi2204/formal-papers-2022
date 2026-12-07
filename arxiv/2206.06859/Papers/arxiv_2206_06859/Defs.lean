@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Computability.Primrec.Bitwise
 
 This module formalizes the binary-expansion support functions, binary apartness relations,
 dyadic block intervals, weak apartness, and the binary-ones parity request coloring from
-Section 2 of Yuke Liao's paper (`arXiv:2206.06859v1`), proved under standard Lean axioms
+Section 2 of Yuke Liao's paper (`arXiv:2206.06859v6`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `mu` and `lam` extract the highest and lowest set-bit indices of a positive natural number
@@ -64,10 +64,10 @@ Section 2 of Yuke Liao's paper (`arXiv:2206.06859v1`), proved under standard Lea
 
 ## Source correspondence
 
-- Definition 2.1 (`mypaper_test.tex:164–180`, `arXiv:2206.06859v1`): `mu`, `lam`,
+- Definition 2.1 (`mypaper_test.tex:164–180`, `arXiv:2206.06859v6`): `mu`, `lam`,
   `mu_sum_two_pow`, `lam_sum_two_pow`, `BinaryApart`, `HasApartness`, `bitBlock`, `bitBlockLe`,
   `HasWeakApartness`, `HasWeakApartness.exists_gt_lam_gt`.
-- Example 2.2 (`mypaper_test.tex:194–198`, `arXiv:2206.06859v1`): `binaryOnesParity`,
+- Example 2.2 (`mypaper_test.tex:194–198`, `arXiv:2206.06859v6`): `binaryOnesParity`,
   `primrec_binaryOnesParity`, `computable_binaryOnesParity`, `binaryOnesParity_two`,
   `binaryOnesParity_three`, `binaryOnesParity_four`, `binaryOnesParity_five`, `example_2_2`.
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2204.00406v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title:** A Semismooth Newton Stochastic Proximal Point Algorithm with Variance Reduction
 - **Authors:** Andre Milzarek, Fabian Schaipp, Michael Ulbrich
 - **Publication / E-print:** *SIAM Journal on Optimization* (2024), [`arXiv:2204.00406v3`](https://arxiv.org/abs/2204.00406), DOI [`10.1137/22m1488181`](https://doi.org/10.1137/22m1488181)

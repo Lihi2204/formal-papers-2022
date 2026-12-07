@@ -29,19 +29,18 @@ Lean axioms via tensor-product factorization.
   `bivariateSchurerKantorovichPosMap_of_global`, `bivariateSchurerKantorovichPosMap_one`:
   canonical `PositiveLinearMap` bundling and preservation of $1$.
 - `bivariateSchurerKantorovichOp_e00`, `e10`, `e01`, `e11`, `e20`, `e02`: exact bivariate
-  raw moments (repaired `\label{lem2}`).
+  raw moments (repaired Lemma 6.1, L489–518).
 - `bivariateSchurerKantorovichOp_eta00`, `eta10`, `eta01`, `eta11`, `eta20`, `eta02`,
   `eta20_eq_univariate`, `eta02_eq_univariate`: exact bivariate central moments and
-  univariate reductions (repaired `\label{lem3}`).
+  univariate reductions (repaired Lemma 6.2, L519–549).
 
 ## Source correspondence
 - `Schurer_stancu_operators.tex` (`arXiv:2208.12740v1`):
-  Section 6 (`\eqref{eqn1.211}`, Lemma `\label{lem2}` L489–518, Lemma `\label{lem3}`
-  L519–549).
+  Section 6 (Eq. (6.1) at L479–487, Lemma 6.1 at L489–518, Lemma 6.2 at L519–549).
 
 ## Formalization Notes
-- The printed bivariate raw and central moment formulas in `\label{lem2}` (L492–505) and
-  `\label{lem3}` (L523–536) inherit the Section 2 discrepancies, omit product parentheses in
+- The printed bivariate raw and central moment formulas in Lemma 6.1 (L492–505) and
+  Lemma 6.2 (L523–536) inherit the Section 2 discrepancies, omit product parentheses in
   $e_{1,1}$ and $\eta_{1,1}$, and mix indices between the two coordinates; exact repaired
   formulas are proved here, with disproofs in `Papers/arxiv_2208_12740/Errata.lean`.
 -/

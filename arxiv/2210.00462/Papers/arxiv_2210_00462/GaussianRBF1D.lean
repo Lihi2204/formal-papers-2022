@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,6 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Papers.arxiv_2210_00462.MatrixLogDet
 import Papers.arxiv_2210_00462.PopulationCalculus
 import Papers.arxiv_2210_00462.RKHSBounds
 import TauCeti.Analysis.Calculus.Gradient
@@ -34,7 +35,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 Explicit 1D Gaussian calculus, quadratic potential $V(x) = x_0^2 / 2$, Gaussian RBF kernel
 (`t = 1 / 2`) closed forms, Assumption 5 bounds, global $C_3$ score-divergence bounds, and
 truncation-gap properties for *Improved Stein Variational Gradient Descent with Importance Weights*
-(`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
+(`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -433,23 +434,18 @@ theorem global_C3_bound_gaussian1D (m β M : ℝ) (hM : 0 < M) :
   let Lg : ℝ := (C5 + M) * 1 * Real.sqrt I_S
   have hLg_nn : 0 ≤ Lg := by positivity
   have hdiv_bd : |eucDiv g x| ≤ Lg := by
-    by_cases hdiff : DifferentiableAt ℝ g x
-    · have hfd : ‖fderiv ℝ g x‖ ≤ Lg :=
-        (norm_fderiv_le_of_lipschitz ℝ hlip).trans_eq (Real.coe_toNNReal Lg hLg_nn)
-      have heq : eucDiv g x = fderiv ℝ g x e₀ 0 := by
-        rw [← trace_jacobianMatrix, Matrix.trace, Fin.sum_univ_one, Matrix.diag_apply,
-          jacobianMatrix_apply]; rfl
-      rw [heq]
-      calc |fderiv ℝ g x e₀ 0|
-          ≤ ‖fderiv ℝ g x e₀‖ := by
-            simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (fderiv ℝ g x e₀) 0
-        _ ≤ ‖fderiv ℝ g x‖ * ‖e₀‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ Lg * 1 := mul_le_mul hfd (le_of_eq norm_e₀) (norm_nonneg _) hLg_nn
-        _ = Lg := mul_one _
-    · have h0 : fderiv ℝ g x = 0 := fderiv_zero_of_not_differentiableAt hdiff
-      have heq : eucDiv g x = 0 := by simp [eucDiv_def, h0]
-      rw [heq, abs_zero]
-      exact hLg_nn
+    have hfd : ‖fderiv ℝ g x‖ ≤ Lg :=
+      (norm_fderiv_le_of_lipschitz ℝ hlip).trans_eq (Real.coe_toNNReal Lg hLg_nn)
+    have heq : eucDiv g x = fderiv ℝ g x e₀ 0 := by
+      rw [← trace_jacobianMatrix, Matrix.trace, Fin.sum_univ_one, Matrix.diag_apply,
+        jacobianMatrix_apply]; rfl
+    rw [heq]
+    calc |fderiv ℝ g x e₀ 0|
+        ≤ ‖fderiv ℝ g x e₀‖ := by
+          simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (fderiv ℝ g x e₀) 0
+      _ ≤ ‖fderiv ℝ g x‖ * ‖e₀‖ := ContinuousLinearMap.le_opNorm _ _
+      _ ≤ Lg * 1 := mul_le_mul hfd (le_of_eq norm_e₀) (norm_nonneg _) hLg_nn
+      _ = Lg := mul_one _
   have hV_bd :
       |⟪gradient potentialQuad1D x, g x⟫_ℝ| ≤ M * (|m| / Real.sqrt 2) * (1 + |m|) := by
     have hs := kernelizedWassersteinGrad_gaussian1D m x

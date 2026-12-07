@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, "Degenerations and order of
-   graphs realized by finite abelian groups", arXiv:2205.08795 (v1),
+   graphs realized by finite abelian groups", arXiv:2205.08795 (v2),
    https://arxiv.org/abs/2205.08795. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2205_08795.ThresholdLaplacian
 Poset and distributive-lattice structure of threshold eigenvalue partitions, shifted divisions,
 connected finite threshold graphs up to isomorphism, and fixed-order slices for Section 4 of
 Rameez Raja, *"Degenerations and order of graphs realized by finite abelian groups"*
-(`arXiv:2205.08795v1`), inside `namespace Papers.arxiv_2205_08795`:
+(`arXiv:2205.08795v2`), inside `namespace Papers.arxiv_2205_08795`:
 
 1. **Shifted division and threshold eigenvalue lattice**: `toShifted` ($R(Y(\pi))$),
    mutual-inverse laws with `toThresholdDiagram`, `ThresholdEigenDiagram` ($\mathcal{Y}$),
@@ -62,7 +62,7 @@ Rameez Raja, *"Degenerations and order of graphs realized by finite abelian grou
 
 ## Source correspondence
 
-Source file: `Degenerations.tex` (`arXiv:2205.08795v1`,
+Source file: `Degenerations.tex` (`arXiv:2205.08795v2`,
 Section 4):
 - Lines 500--501, 562, 589--599: `isThresholdEigenPartition_toThresholdDiagram`,
   `toShifted`, `toShifted_toThresholdDiagram`, `toThresholdDiagram_toShifted`,

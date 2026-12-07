@@ -33,20 +33,20 @@ Read–Bajraktarević contraction operator from Section 3 of Verma, Priyadarshi,
   `Dynamics.holderOnWith_alphaFractal_with_bound`,
   `Dynamics.holderOnWith_alphaFractal`,
   `Dynamics.holderOnWith_alphaFractal_of_alphaHolderNorm_lt`: Hölder stability of complex-valued
-  `α`-fractal functions under `‖α‖_H / c^σ < 1` (Theorem 3.10 / ).
+  `α`-fractal functions under `‖α‖_H / c^σ < 1` (Theorem 3.10).
 
 ## Source correspondence
 
 Formalizes `arXiv:2204.03622v1` (`main.tex`, Section 3, lines 414–446):
 - Section 3, Hölder space `(H^σ(J), ‖·‖_H)` (lines 414–415): `Dynamics.holderSeminormOn`,
   `Dynamics.holderNormOn`, `Dynamics.alphaHolderSeminorm`, `Dynamics.alphaHolderNorm`.
-- Section 3, Theorem 3.10 (, lines 420–446):
+- Section 3, Theorem 3.10 (lines 420–446):
   `Dynamics.isAlphaFractalData_of_alphaHolderNorm_lt`,
   `Dynamics.holderOnWith_alphaFractal`,
   `Dynamics.holderOnWith_alphaFractal_of_alphaHolderNorm_lt`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped ENNReal NNReal Topology
@@ -64,7 +64,7 @@ section HolderNorms
 /-- The `σ`-Hölder seminorm `[g]_σ := sup_{t₁ ≠ t₂ ∈ s} ‖g t₁ - g t₂‖ / |t₁ - t₂| ^ σ` of
 `g : ℝ → ℂ` over `s ⊆ ℝ` (defaulting to `0` when `s` is subsingleton or the quotient set is
 unbounded). -/
-noncomputable def holderSeminormOn (s : Set ℝ) (σ : ℝ) (g : ℝ → ℂ) : ℝ :=
+@[expose] noncomputable def holderSeminormOn (s : Set ℝ) (σ : ℝ) (g : ℝ → ℂ) : ℝ :=
   sSup {r : ℝ | ∃ t₁ ∈ s, ∃ t₂ ∈ s, t₁ ≠ t₂ ∧ r = ‖g t₁ - g t₂‖ / |t₁ - t₂| ^ σ}
 
 /-- Definitional unfolding of `Dynamics.holderSeminormOn`. -/
@@ -76,26 +76,19 @@ theorem holderSeminormOn_def (s : Set ℝ) (σ : ℝ) (g : ℝ → ℂ) :
 theorem holderSeminormOn_nonneg (s : Set ℝ) (σ : ℝ) (g : ℝ → ℂ) :
     0 ≤ holderSeminormOn s σ g := by
   rw [holderSeminormOn_def]
-  set Q := {r : ℝ | ∃ t₁ ∈ s, ∃ t₂ ∈ s, t₁ ≠ t₂ ∧ r = ‖g t₁ - g t₂‖ / |t₁ - t₂| ^ σ}
-  rcases Q.eq_empty_or_nonempty with hemp | ⟨_, t₁, ht₁, t₂, ht₂, hne, rfl⟩
-  · rw [hemp, Real.sSup_empty]
-  · by_cases hbdd : BddAbove Q
-    · exact (div_nonneg (norm_nonneg _) (Real.rpow_nonneg (abs_nonneg _) _)).trans
-        (le_csSup hbdd ⟨t₁, ht₁, t₂, ht₂, hne, rfl⟩)
-    · rw [Real.sSup_of_not_bddAbove hbdd]
+  refine Real.sSup_nonneg ?_
+  rintro _ ⟨_, _, _, _, _, rfl⟩
+  exact div_nonneg (norm_nonneg _) (Real.rpow_nonneg (abs_nonneg _) _)
 
 /-- Upper bound on `Dynamics.holderSeminormOn` from a global `σ`-Hölder inequality on `s`. -/
 theorem holderSeminormOn_le_of_bound {s : Set ℝ} {σ K : ℝ} {g : ℝ → ℂ} (hK : 0 ≤ K)
     (hg : ∀ t₁ ∈ s, ∀ t₂ ∈ s, ‖g t₁ - g t₂‖ ≤ K * |t₁ - t₂| ^ σ) :
     holderSeminormOn s σ g ≤ K := by
   rw [holderSeminormOn_def]
-  set Q := {r : ℝ | ∃ t₁ ∈ s, ∃ t₂ ∈ s, t₁ ≠ t₂ ∧ r = ‖g t₁ - g t₂‖ / |t₁ - t₂| ^ σ}
-  rcases Q.eq_empty_or_nonempty with hemp | hne
-  · rw [hemp, Real.sSup_empty]; exact hK
-  · refine csSup_le hne ?_
-    rintro _ ⟨t₁, ht₁, t₂, ht₂, hne_t, rfl⟩
-    have hpow : 0 < |t₁ - t₂| ^ σ := Real.rpow_pos_of_pos (abs_pos.mpr (sub_ne_zero.mpr hne_t)) σ
-    exact (div_le_iff₀ hpow).mpr (hg t₁ ht₁ t₂ ht₂)
+  refine Real.sSup_le ?_ hK
+  rintro _ ⟨t₁, ht₁, t₂, ht₂, hne_t, rfl⟩
+  have hpow : 0 < |t₁ - t₂| ^ σ := Real.rpow_pos_of_pos (abs_pos.mpr (sub_ne_zero.mpr hne_t)) σ
+  exact (div_le_iff₀ hpow).mpr (hg t₁ ht₁ t₂ ht₂)
 
 /-- Pointwise `σ`-Hölder bound controlled by `Dynamics.holderSeminormOn`. -/
 theorem norm_sub_le_holderSeminormOn_mul {s : Set ℝ} {σ K : ℝ} {g : ℝ → ℂ} (hσ : 0 < σ)
@@ -128,7 +121,7 @@ theorem holderOnWith_of_norm_bound {s : Set ℝ} {σ K : ℝ} {g : ℝ → ℂ} 
   exact ENNReal.ofReal_le_ofReal (hg t₁ ht₁ t₂ ht₂)
 
 /-- Hölder norm `‖g‖_H := ‖g‖_∞ + [g]_σ` of `g : ℝ → ℂ` over `s ⊆ ℝ`. -/
-noncomputable def holderNormOn (s : Set ℝ) (σ : ℝ) (g : ℝ → ℂ) : ℝ :=
+@[expose] noncomputable def holderNormOn (s : Set ℝ) (σ : ℝ) (g : ℝ → ℂ) : ℝ :=
   supNormOn s g + holderSeminormOn s σ g
 
 /-- Definitional unfolding of `Dynamics.holderNormOn`. -/
@@ -136,7 +129,7 @@ theorem holderNormOn_def (s : Set ℝ) (σ : ℝ) (g : ℝ → ℂ) :
     holderNormOn s σ g = supNormOn s g + holderSeminormOn s σ g := rfl
 
 /-- Maximum scaling `σ`-Hölder seminorm `[α]_σ := max_{k ∈ Fin M} [α_k]_σ` over `[x₀, x_M]`. -/
-noncomputable def alphaHolderSeminorm {M : ℕ} (x : Fin (M + 1) → ℝ) (σ : ℝ)
+@[expose] noncomputable def alphaHolderSeminorm {M : ℕ} (x : Fin (M + 1) → ℝ) (σ : ℝ)
     (α : Fin M → ℝ → ℂ) : ℝ :=
   ↑(Finset.univ.sup fun k : Fin M ↦
     Real.toNNReal (holderSeminormOn (Icc (x 0) (x (Fin.last M))) σ (α k)))
@@ -161,7 +154,8 @@ theorem holderSeminormOn_le_alphaHolderSeminorm {M : ℕ} (x : Fin (M + 1) → �
   exact (le_max_left _ 0).trans ((Real.coe_toNNReal' _).symm.trans_le (NNReal.coe_le_coe.mpr hle))
 
 /-- Scaling-vector Hölder norm `‖α‖_H := ‖α‖_∞ + [α]_σ` over `[x₀, x_M]`. -/
-noncomputable def alphaHolderNorm {M : ℕ} (x : Fin (M + 1) → ℝ) (σ : ℝ) (α : Fin M → ℝ → ℂ) : ℝ :=
+@[expose] noncomputable def alphaHolderNorm {M : ℕ} (x : Fin (M + 1) → ℝ) (σ : ℝ)
+    (α : Fin M → ℝ → ℂ) : ℝ :=
   alphaSupNorm x α + alphaHolderSeminorm x σ α
 
 /-- Definitional unfolding of `Dynamics.alphaHolderNorm`. -/
@@ -179,7 +173,7 @@ theorem alphaSupNorm_le_alphaHolderNorm {M : ℕ} (x : Fin (M + 1) → ℝ) (σ 
   le_add_of_nonneg_right (alphaHolderSeminorm_nonneg x σ α)
 
 /-- Minimum horizontal contraction ratio `c := min_{k ∈ Fin M} a_k` of the partition `x`. -/
-noncomputable def minFifScaleCoeff {M : ℕ} [NeZero M] (x : Fin (M + 1) → ℝ) : ℝ :=
+@[expose] noncomputable def minFifScaleCoeff {M : ℕ} [NeZero M] (x : Fin (M + 1) → ℝ) : ℝ :=
   ↑(Finset.univ.inf' Finset.univ_nonempty fun k : Fin M ↦ Real.toNNReal (fifScaleCoeff x k))
 
 /-- Definitional unfolding of `Dynamics.minFifScaleCoeff`. -/
@@ -648,7 +642,7 @@ private lemma global_holder_of_sub_and_boundary {M : ℕ} [NeZero M] {x : Fin (M
   · rw [norm_sub_rev, abs_sub_comm]
     exact hcross hji hj hi
 
-/-- Explicit Hölder-constant bound for `Dynamics.alphaFractal` (Theorem 3.10 / ). -/
+/-- Explicit Hölder-constant bound for `Dynamics.alphaFractal` (Theorem 3.10). -/
 theorem holderOnWith_alphaFractal_with_bound {M : ℕ} [NeZero M] {x : Fin (M + 1) → ℝ}
     {f b : ℝ → ℂ} {α : Fin M → ℝ → ℂ} (h : IsAlphaFractalData x f b α)
     {σ K_f K_b S_bound FB_bound : ℝ} (hσ : 0 < σ) (hKf : 0 ≤ K_f) (hKb : 0 ≤ K_b)
@@ -852,7 +846,7 @@ theorem holderOnWith_alphaFractal_with_bound {M : ℕ} [NeZero M] {x : Fin (M + 
       (f t₁ - f t₂) + (alphaRBResidue h n t₁ - alphaRBResidue h n t₂) by ring]
   exact (norm_add_le _ _).trans ((add_le_add (hf_hold t₁ ht₁ t₂ ht₂) hw_n).trans_eq (by ring))
 
-/-- Hölder regularity of `Dynamics.alphaFractal` (Theorem 3.10 / ): if `f`, `b`,
+/-- Hölder regularity of `Dynamics.alphaFractal` (Theorem 3.10): if `f`, `b`,
 and every scaling function `α k` are `σ`-Hölder continuous on `J = [x₀, x_M]` (`0 < σ`) and
 `alphaHolderNorm x σ α / (minFifScaleCoeff x) ^ σ < 1`, then `alphaFractal h` is `σ`-Hölder
 continuous on `J`. -/
@@ -930,8 +924,8 @@ theorem holderOnWith_alphaFractal {M : ℕ} [NeZero M] {x : Fin (M + 1) → ℝ}
     linarith [Kf₀.coe_nonneg]
   exact ⟨Real.toNNReal _, holderOnWith_of_norm_bound hσ.le hK_nn hpt⟩
 
-/-- Combined Hölder regularity theorem for complex-valued `α`-fractal functions (Theorem 3.10 /
-): constructs `Dynamics.IsAlphaFractalData` and proves `σ`-Hölder continuity of
+/-- Combined Hölder regularity theorem for complex-valued `α`-fractal functions (Theorem 3.10):
+constructs `Dynamics.IsAlphaFractalData` and proves `σ`-Hölder continuity of
 `alphaFractal h` on `[x₀, x_M]` directly from
 `alphaHolderNorm x σ α / (minFifScaleCoeff x) ^ σ < 1`. -/
 theorem holderOnWith_alphaFractal_of_alphaHolderNorm_lt {M : ℕ} [NeZero M] {x : Fin (M + 1) → ℝ}

@@ -1,5 +1,7 @@
 # Higher-Order Interaction Model from Geometric Measurements (`arXiv:2211.13001v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dohyun Kim, Hansol Park, and Woojoo Shim, *Higher-order interaction model
 from geometric measurements* (`arXiv:2211.13001v1`), built on Mathlib, TauCeti, and reusable
 `PaperLib` geometry and semialgebraic Łojasiewicz gradient-flow libraries under **standard Lean
@@ -11,8 +13,7 @@ $(n - 1)$-affine alignment for generic initial data, is formally refuted on a no
 initial configurations
 (`Papers.arxiv_2211_13001.exists_open_ball_noncollinear_limit_reducedSimplicesTwo`,
 `Papers.arxiv_2211_13001.not_dense_limit_in_affineSubspaces_reducedSimplicesTwo`) and repaired a
-posteriori under limit basepoint nondegeneracy (see `## Refuted Key Results` and
-`## Formalization Notes`).
+posteriori under limit basepoint nondegeneracy (see `## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -23,29 +24,6 @@ posteriori under limit basepoint nondegeneracy (see `## Refuted Key Results` and
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Corollary 4.1 (`multi-interaction-Final_22-11-20_.tex:478-486`, `arXiv:2211.13001v1`)**:
-  Disproved by `Papers.arxiv_2211_13001.exists_open_ball_noncollinear_limit_reducedSimplicesTwo` and
-  `Papers.arxiv_2211_13001.not_dense_limit_in_affineSubspaces_reducedSimplicesTwo` (with standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2211_13001.reducedSimplicesTwo_collinear_nonvacuity_witness`; see
-  `## Formalization Notes`, Item 5). Even after correcting the ODE reference Eq. (4.1) to
-  Eq. (4.2) (and the true reduced gradient flow) and imposing all standing and Theorem 4.1 hypotheses
-  ($1 \le n \le d + 1$, $\kappa_n > 0$, permutation symmetry of $\mathcal{S}$, nonempty fibers $\mathcal{S}_i \ne \emptyset$,
-  and strictly increasing basepoint indices $(j_1, \dots, j_n)$), global $(n - 1)$-affine alignment fails for every
-  initial configuration in a nonempty open ball $U \subset \mathrm{Config}\,2\,4$ around $(0, 0, e_0, e_1)$ on
-  $\mathcal{S} = \mathcal{S}_2$, so the aligning initial-data set is neither dense, open dense, comeager, nor full
-  Lebesgue measure. The exact a-posteriori alignment theorem under limit basepoint nondegeneracy
-  ($\mathrm{Vol}_{n-1}(x_{j_1}^\infty, \dots, x_{j_n}^\infty) \ne 0$) and unconditional consensus for $n = 1$ are
-  proved in `Papers.arxiv_2211_13001.exists_affineSubspace_tendsto_of_basepoint_nondeg_gradient`,
-  `Papers.arxiv_2211_13001.exists_affineSubspace_tendsto_of_basepoint_nondeg_weighted`,
-  `Papers.arxiv_2211_13001.exists_consensus_tendsto_of_isReducedGradientFlowSolution_one`, and
-  `Papers.arxiv_2211_13001.exists_consensus_tendsto_of_isReducedWeightedFlowSolution_one`.
-  All subsequent compiled items in the paper—including Example 4.1
-  (`multi-interaction-Final_22-11-20_.tex:500-513`), which defines $\mathcal{S}_2$ and $\mathcal{S}_3$
-  independently, and its a-posteriori basepoint-nondegeneracy specializations—are formalized in
-  `Papers/arxiv_2211_13001/ReducedExamples.lean` (no strictly dependent downstream claims are omitted).
 
 ## Formalization Notes
 
@@ -75,15 +53,29 @@ posteriori under limit basepoint nondegeneracy (see `## Refuted Key Results` and
    under $x_2 \ne x_3$.
 5. **Equation reference (Eq. (4.1) vs. Eq. (4.2)) and non-density failure in Corollary 4.1 (`multi-interaction-Final_22-11-20_.tex:478-486`, `arXiv:2211.13001v1`)**:
    Eq. (4.1) is the algebraic definition of $\mathcal{V}_n^R$, whereas the intended ODE is Eq. (4.2).
-   Moreover, around the collapsed equilibrium $X_\star = (0, 0, e_0, e_1) \in (\mathbb{R}^2)^4$ on
-   $\mathcal{S} = \mathcal{S}_2$, Łojasiewicz arc-length stability traps every trajectory starting in a nonempty
-   open ball $U = B(X_\star, \delta)$ near $X_\star$, keeping $\mathrm{Vol}_2(x_0^\infty, x_2^\infty, x_3^\infty) > 0$.
-   This refutes generic-initial-data alignment for both flows
-   (`Papers.arxiv_2211_13001.exists_open_ball_noncollinear_limit_reducedSimplicesTwo`,
+   Even after correcting the ODE reference Eq. (4.1) to Eq. (4.2) (and the true reduced gradient flow)
+   and imposing all standing and Theorem 4.1 hypotheses ($1 \le n \le d + 1$, $\kappa_n > 0$, permutation
+   symmetry of $\mathcal{S}$, nonempty fibers $\mathcal{S}_i \ne \emptyset$, and strictly increasing
+   basepoint indices $(j_1, \dots, j_n)$), global $(n - 1)$-affine alignment fails for every initial
+   configuration in a nonempty open ball $U = B(X_\star, \delta) \subset \mathrm{Config}\,2\,4$ around the
+   collapsed equilibrium $X_\star = (0, 0, e_0, e_1) \in (\mathbb{R}^2)^4$ on $\mathcal{S} = \mathcal{S}_2$:
+   Łojasiewicz arc-length stability traps every trajectory starting in $U$, keeping
+   $\mathrm{Vol}_2(x_0^\infty, x_2^\infty, x_3^\infty) > 0$, so the aligning initial-data set is neither
+   dense, open dense, comeager, nor full Lebesgue measure. This refutes generic-initial-data alignment
+   for both flows (`Papers.arxiv_2211_13001.exists_open_ball_noncollinear_limit_reducedSimplicesTwo`,
    `Papers.arxiv_2211_13001.not_dense_limit_in_affineSubspaces_reducedSimplicesTwo`, with standing-hypothesis
-   non-vacuity witness `Papers.arxiv_2211_13001.reducedSimplicesTwo_collinear_nonvacuity_witness`); the exact
-   a-posteriori condition $\mathrm{Vol}_{n-1}(x_{j_1}^\infty, \dots, x_{j_n}^\infty) \ne 0$ and the $n = 1$
-   unconditional case are formalized in `Papers/arxiv_2211_13001/ReducedConvergence.lean`.
+   non-vacuity witness `Papers.arxiv_2211_13001.reducedSimplicesTwo_collinear_nonvacuity_witness`). The exact
+   a-posteriori alignment theorem under limit basepoint nondegeneracy
+   ($\mathrm{Vol}_{n-1}(x_{j_1}^\infty, \dots, x_{j_n}^\infty) \ne 0$) and unconditional consensus for $n = 1$
+   are formalized in `Papers/arxiv_2211_13001/ReducedConvergence.lean`
+   (`Papers.arxiv_2211_13001.exists_affineSubspace_tendsto_of_basepoint_nondeg_gradient`,
+   `Papers.arxiv_2211_13001.exists_affineSubspace_tendsto_of_basepoint_nondeg_weighted`,
+   `Papers.arxiv_2211_13001.exists_consensus_tendsto_of_isReducedGradientFlowSolution_one`, and
+   `Papers.arxiv_2211_13001.exists_consensus_tendsto_of_isReducedWeightedFlowSolution_one`).
+   All subsequent compiled items in the paper—including Example 4.1
+   (`multi-interaction-Final_22-11-20_.tex:500-513`), which defines $\mathcal{S}_2$ and $\mathcal{S}_3$
+   independently, and its a-posteriori basepoint-nondegeneracy specializations—are formalized in
+   `Papers/arxiv_2211_13001/ReducedExamples.lean` (no strictly dependent downstream claims are omitted).
 6. **Orbit cardinality factor $(n + 1)!$ vs. $n!$ and tuple-length typo in Example 4.1(2) (`multi-interaction-Final_22-11-20_.tex:468-471, 508-511`, `arXiv:2211.13001v1`)**:
    Permuting all $n + 1$ coordinates of $(j_1, \dots, j_n, i)$ with distinct entries yields $(n + 1)!$ tuples per
    choice of $i \notin \{j_1, \dots, j_n\}$, giving $|\mathcal{S}| \le B \cdot (n + 1)! \cdot (N - n)$

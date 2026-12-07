@@ -19,11 +19,10 @@ import Mathlib.Tactic.NormNum
 /-!
 # Non-Vacuity Witnesses and Source Discrepancy Counterexamples
 
-This module provides concrete intended-domain non-vacuity witnesses and compiling source
-discrepancies
-counterexamples for Matthew Bold and Marc Goerigk, *A faster exact method for solving the robust
-multi-mode resource-constrained project scheduling problem* (`arXiv:2203.06983`), in Lean with
-standard axioms:
+This module provides concrete intended-domain non-vacuity witnesses and compiling
+source-discrepancy counterexamples for Matthew Bold and Marc Goerigk, *A faster exact method for
+solving the robust multi-mode resource-constrained project scheduling problem* (`arXiv:2203.06983`),
+in Lean with standard axioms:
 
 1. **Concrete multi-mode robust MRCPSP witness (`sampleRobustMRCPSPInstance`)**:
    an instance with `numActivities = 3` non-dummy activities (`5` vertices total), genuine
@@ -38,12 +37,12 @@ standard axioms:
      suboptimal (`8 ≤ worstCaseMakespan`);
    - exact objective evaluations `worstCaseMakespan = 7`, `robustMRCPSPOpt = 7`, and
      `compactOpt = 7`.
-2. **Erratum 1 counterexample (, compiled Eq. (11))**:
+2. **Discrepancy 1 counterexample (`paper.tex:142`, Eq. (11))**:
    on `sampleRobustMRCPSPInstance` (which admits the optimal `IsCompactFeasible` solution
    `sampleCompactSolution`), both the verbatim printed formulation `IsCompactFeasibleRaw` and the
    repaired-non-renewable formulation retaining equality `y_{ij} = y_{ip} + y_{pj} - 1` are
    infeasible.
-3. **Erratum 2 counterexample (, compiled Eq. (16))**:
+3. **Discrepancy 2 counterexample (`paper.tex:147`, Eq. (16))**:
    `nonrenewableErratumInstance` (`numActivities = 2`, `numNonRenewable = 1`, `R' 0 = 3`, each
    non-dummy activity consuming `2 ≤ 3` individually so total consumption is `4 > 3`) satisfies
    every standing hypothesis of `MRCPSPInstance`, admits no non-renewable feasible mode selection
@@ -95,19 +94,19 @@ standard axioms:
 
 ## Formalization Notes
 
-- In `paper.tex` (, compiled Eq. (11)),
+- In `paper.tex:142` (Eq. (11)),
   the three-index transitivity cut uses `=` (`y_{ij} = y_{ip} + y_{pj} - 1`) instead of `≥`,
   making even the non-renewable-repaired compact model infeasible on `sampleRobustMRCPSPInstance`
   (`not_exists_transEq_feasible_on_sample`), despite `sampleRobustMRCPSPInstance` admitting an
   optimal `IsCompactFeasible` solution (`sampleCompactSolution_isCompactFeasible`).
-- In `paper.tex` (, compiled Eq.
-  (16)), the non-renewable constraint omits `\sum_{i ∈ V}` and quantifies `∀ i ∈ V`, testing only
+- In `paper.tex:147` (Eq. (16)),
+  the non-renewable constraint omits `\sum_{i ∈ V}` and quantifies `∀ i ∈ V`, testing only
   per-activity bounds rather than project-wide consumption (`nonrenewableErratum_infeasible` vs.
   `nonrenewableErratum_isCompactFeasiblePerActivity`). Both Eq. (11) and Eq. (16) are also
-  incorporated by reference into the Benders master problem in Section 4 (`paper.tex` line 176).
+  incorporated by reference into the Benders master problem in Section 4 (`paper.tex:176`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -274,7 +273,7 @@ def sampleSelection :
       Fin (sampleRobustMRCPSPInstance.numActivities + 2)) :=
   {(2, 3)}
 
-lemma sampleSelection_def : sampleSelection = {(2, 3)} := rfl
+lemma sampleSelection_def : sampleSelection = {(2, 3)} := by rfl
 
 private lemma fin5_cases (i : Fin (sampleRobustMRCPSPInstance.numActivities + 2)) :
     i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by fin_cases i <;> tauto
@@ -767,7 +766,8 @@ theorem sampleCompactSolution_isCompactFeasible :
     split_ifs with h1 h2
     · exfalso; simp [h1, h2] at ha
     all_goals norm_num
-  · intro i j p _ _ _
+  · rw [isCompactTransitive_iff]
+    intro i j p _ _ _
     rw [sample_y_eq, sample_y_eq, sample_y_eq]
     split_ifs with h1 h2 h3
     · norm_num
@@ -1415,7 +1415,8 @@ theorem nonrenewableErratum_isCompactFeasiblePerActivity :
     split_ifs with h1 h2
     · exfalso; simp [h1, h2] at ha
     all_goals norm_num
-  · intro i j p _ _ _
+  · rw [isCompactTransitive_iff]
+    intro i j p _ _ _
     rw [nonrel_y_eq, nonrel_y_eq, nonrel_y_eq]
     split_ifs with h1 h2 h3
     · norm_num

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonardo Cunha, Gauthier Gidel, Fabian
    Pedregosa, Damien Scieur, Courtney Paquette, "Only Tails Matter: Average-Case Universality
-   and Robustness in the Convex Regime", arXiv:2206.09901v1, https://arxiv.org/abs/2206.09901.
+   and Robustness in the Convex Regime", arXiv:2206.09901v2, https://arxiv.org/abs/2206.09901.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 Formalization of the average-case convergence rates of the Generalized Chebyshev Method (GCM) and
 asymptotic average-case optimality across edge-concentrated spectral distributions from Cunha,
 Gidel, Pedregosa, Scieur, and Paquette, *Only Tails Matter: Average-Case Universality and
-Robustness in the Convex Regime* (`arXiv:2206.09901v1`), under standard Lean axioms inside
+Robustness in the Convex Regime* (`arXiv:2206.09901v2`), under standard Lean axioms inside
 `Papers.arxiv_2206_09901`.
 
 ## Main declarations
@@ -67,7 +67,7 @@ Robustness in the Convex Regime* (`arXiv:2206.09901v1`), under standard Lean axi
 
 ## Formalization notes
 
-* Theorem 4.1 (`main.tex:465–484, 831–845` of `arXiv:2206.09901v1`):
+* Theorem 4.1 (`main.tex:465–484, 831–845` of `arXiv:2206.09901v2`):
   1. Double-critical branch (`α = τ + 1 / 2 ∧ β = ξ + l + 1 / 2`): lines 471 and 478 write
      `e_1 = -2(ξ + 2)\log t`, `e_2 = -2(ξ + 3)\log t` inside the exponent instead of
      `t ^ (-2(ξ + 2)) * \log t` (`gcm_critical_paper_exp_typo_counterexample`).

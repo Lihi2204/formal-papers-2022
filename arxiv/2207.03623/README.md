@@ -1,21 +1,23 @@
-# Euler Dynamic $H$-Trails in Edge-Colored Graphs (`arXiv:2207.03623v1`)
+# Euler Dynamic $H$-Trails in Edge-Colored Graphs (`arXiv:2207.03623v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of *Euler dynamic $H$-trails in
 edge-colored graphs* by Hortensia Galeana-Sánchez and Carlos Vilchis-Alfaro
-(`arXiv:2207.03623v1`), proved entirely under standard Lean axioms (`propext`,
+(`arXiv:2207.03623v2`), proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 All formalizations are based on the compiled source `main.tex`
-(`arXiv:2207.03623v1`) by Hortensia Galeana-Sánchez and Carlos Vilchis-Alfaro. Below are the
+(`arXiv:2207.03623v2`) by Hortensia Galeana-Sánchez and Carlos Vilchis-Alfaro. Below are the
 statement discrepancies and boundary hypotheses identified during formalization, together with
 verified finite witnesses in `Papers.arxiv_2207_03623` (`Counterexamples.lean`) and their
 repaired formalized counterparts.
 
 ### 1. Harary--Nash-Williams Theorem: Isolated Vertices and Empty Edge Set
 
-- **Source (`main.tex:56–63`, `arXiv:2207.03623v1`; citing Harary and Nash-Williams, *Canad. Math. Bull.* 8(6), 1965)**:
+- **Source (`main.tex:56–63`, `arXiv:2207.03623v2`; citing Harary and Nash-Williams, *Canad. Math. Bull.* 8(6), 1965)**:
   The restated theorem omits the standing hypotheses that `G` has no isolated vertices (assumed in
   Harary--Nash-Williams, Proposition 8) and that `E(G)` is nonempty in part (1). By `main.tex:52`,
   a spanning circuit (respectively Euler trail) is a closed trail containing every vertex of `G`.
@@ -37,7 +39,7 @@ repaired formalized counterparts.
 
 ### 2. Matching Criterion for Non-Single-Block Partitions
 
-- **Source (`main.tex:546–548`, `arXiv:2207.03623v1`)**:
+- **Source (`main.tex:546–548`, `arXiv:2207.03623v2`)**:
   Claims that `E(G)` partitions into closed dynamic `H`-trails (none of single-block form
   `(x, a₁, ..., a_l, y)` with `l ≥ 2`) if and only if `L₂^H(G)` contains a **nonempty** matching
   `M` satisfying the parallel-class condition, without assuming `E(G) ≠ ∅`.
@@ -52,7 +54,7 @@ repaired formalized counterparts.
 
 ### 3. Complete `k_u`-Partite Matching Criterion
 
-- **Source (`main.tex:695–697`, `arXiv:2207.03623v1`)**:
+- **Source (`main.tex:695–697`, `arXiv:2207.03623v2`)**:
   Assumes `G` is connected and every vertex transition graph `G_u` is complete `k_u`-partite for
   some `k_u ∈ ℕ \ {1}`. While Section 2 (`main.tex:105`) introduces multipartite graphs with "some
   positive integer `k`", the convention `0 ∈ ℕ` permits `k_u = 0 ∈ ℕ \ {1}`.
@@ -67,7 +69,7 @@ repaired formalized counterparts.
 
 ### 4. Complete `k`-Partite `H`-Trail Criterion and Kotzig's Theorem
 
-- **Source (`main.tex:69–71, 83–85, 911–946`, `arXiv:2207.03623v1`; citing Kotzig, *Mat. Časopis* 18(1), 1968, and Galeana-Sánchez et al., *Graphs and Combinatorics* 35(5), 2019)**:
+- **Source (`main.tex:69–71, 83–85, 911–946`, `arXiv:2207.03623v2`; citing Kotzig, *Mat. Časopis* 18(1), 1968, and Galeana-Sánchez et al., *Graphs and Combinatorics* 35(5), 2019)**:
   Both statements omit `E(G) ≠ ∅` (and  writes `k_u ∈ ℕ`, permitting
   `k_u = 0` when `0 ∈ ℕ`). In the paper's definitions (`main.tex:65, 73, 909`), closed `H`-walks
   and closed properly colored trails are nonempty walks (`k ≥ 1`).
@@ -86,7 +88,7 @@ repaired formalized counterparts.
 
 ### 5. Closed `H`-Walk Wraparound Index Typo
 
-- **Source (`main.tex:73`, `arXiv:2207.03623v1`)**:
+- **Source (`main.tex:73`, `arXiv:2207.03623v2`)**:
   For a walk `W = (v₀, e₀, v₁, ..., e_{k-1}, v_k)`, the text defines `W` to be closed when
   `v₀ = v_k` and `c(e_{k-2})c(e₀) ∈ E(H)`. The subscript `e_{k-2}` is a typographical slip for the
   last edge `e_{k-1}` (`c(e_{k-1})c(e₀) ∈ E(H)`), which is how the condition is applied in
@@ -100,7 +102,7 @@ repaired formalized counterparts.
 - **Title**: *Euler dynamic H-trails in edge-colored graphs*
 - **Author(s)**: Hortensia Galeana-Sánchez, Carlos Vilchis-Alfaro
 - **Copyright**: Copyright © 2022 Hortensia Galeana-Sánchez, Carlos Vilchis-Alfaro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.03623 (`arXiv:2207.03623v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2207.03623 (`arXiv:2207.03623v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -108,7 +110,7 @@ repaired formalized counterparts.
 ## Scope & Formalization Overview
 
 All definitions, intermediate lemmas, main theorems, corollaries, and TikZ counterexamples from
-`main.tex` (`arXiv:2207.03623v1`) are formalized in
+`main.tex` (`arXiv:2207.03623v2`) are formalized in
 `namespace Papers.arxiv_2207_03623` on top of canonical `Mathlib` (`Graph`, `SimpleGraph`,
 `Matching`, `Tutte`, `Hamiltonian`, `CompleteMultipartite`), `TauCeti` (`Graph.Walk`), and
 `PaperLib` (`PaperLib.Combinatorics.Graph.Eulerian`) carriers, strictly under standard

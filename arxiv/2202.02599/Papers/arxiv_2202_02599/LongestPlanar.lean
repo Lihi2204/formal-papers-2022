@@ -93,7 +93,7 @@ Hamiltonian megatheorem
 None in the material formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_02599
 
@@ -191,7 +191,7 @@ section CactusCounterexample
 /-- Twelve-vertex cactus graph consisting of two $5$-cycles ($0 - 4 - 5 - 6 - 7 - 0$ and
 $0 - 8 - 9 - 10 - 11 - 0$) and a $3$-edge path ($0 - 1 - 2 - 3$) sharing the single cut-vertex `0`,
 showing that longest paths in a cactus graph need not be central paths. -/
-def cactusNonCentralGraph : SimpleGraph (Fin 12) where
+@[expose] def cactusNonCentralGraph : SimpleGraph (Fin 12) where
   Adj u v :=
     ((u = 0 ∧ (v = 1 ∨ v = 4 ∨ v = 7 ∨ v = 8 ∨ v = 11)) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨
       (u = 4 ∧ v = 5) ∨ (u = 5 ∧ v = 6) ∨ (u = 6 ∧ v = 7) ∨
@@ -575,7 +575,7 @@ abbrev PlanarCounterexampleVert : Type := Fin 2 ⊕ ((Fin 3 × Fin 10) ⊕ Fin 8
 /-- Forty-vertex $2$-vertex-connected planar graph whose deletion of `{Sum.inl 0, Sum.inl 1}`
 leaves three $10$-vertex paths and one $8$-cycle, witnessing that $2$-connected planar graphs need
 not satisfy `HasCentralLongestPaths`. -/
-def planarBiconnectedNonCentralGraph : SimpleGraph PlanarCounterexampleVert where
+@[expose] def planarBiconnectedNonCentralGraph : SimpleGraph PlanarCounterexampleVert where
   Adj
     | Sum.inl _, Sum.inl _ => False
     | Sum.inl x, Sum.inr (Sum.inl (_, i)) =>

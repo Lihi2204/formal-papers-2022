@@ -332,13 +332,13 @@ lemma stageExposure_def {k L : ℕ} (plan : StepStressPlan k L) (i : Fin k) (t :
 
 lemma stageExposure_nonneg {k L : ℕ} (plan : StepStressPlan k L) (i : Fin k) (t : ℝ) :
     0 ≤ stageExposure plan i t := by
-  unfold stageExposure
+  rw [stageExposure_def plan]
   split_ifs <;> exact le_max_left _ _
 
 lemma stageExposure_eq_zero_of_le {k L : ℕ} (plan : StepStressPlan k L) {i : Fin k} {t : ℝ}
     (ht : t ≤ plan.stressChange i.castSucc) :
     stageExposure plan i t = 0 := by
-  unfold stageExposure
+  rw [stageExposure_def plan]
   split_ifs
   · exact max_eq_left (sub_nonpos.mpr ht)
   · exact max_eq_left (sub_nonpos.mpr (le_trans (min_le_left _ _) ht))
@@ -384,7 +384,7 @@ lemma cumHazard_nonneg {k L : ℕ} (plan : StepStressPlan k L) {θ : EuclideanSp
 @[simp]
 lemma cumHazard_zero {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace ℝ (Fin 2)) :
     cumHazard plan θ 0 = 0 := by
-  simp [cumHazard]
+  simp [cumHazard_def plan]
 
 /-- Equivalent cumulative exposure time shift $a_{i-1}(\boldsymbol{\theta})$ at stress stage $i$. -/
 noncomputable def shift {k L : ℕ} (plan : StepStressPlan k L)
@@ -476,7 +476,7 @@ lemma cumExpCdf_def {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace
 @[simp]
 lemma cumExpCdf_zero {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace ℝ (Fin 2)) :
     cumExpCdf plan θ 0 = 0 := by
-  simp [cumExpCdf]
+  simp [cumExpCdf_def plan]
 
 /-- Density function $g_T(t; \boldsymbol{\theta})$ of device lifetime under the cumulative exposure
 step-stress exponential model. -/
@@ -507,13 +507,13 @@ lemma cellProb_castSucc {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanS
     (j : Fin L) :
     cellProb plan θ j.castSucc =
       cumExpCdf plan θ (plan.inspect j.succ) - cumExpCdf plan θ (plan.inspect j.castSucc) := by
-  unfold cellProb
+  rw [cellProb.eq_1 plan θ j.castSucc]
   exact Fin.lastCases_castSucc j
 
 @[simp]
 lemma cellProb_last {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace ℝ (Fin 2)) :
     cellProb plan θ (Fin.last L) = 1 - cumExpCdf plan θ (plan.inspect (Fin.last L)) := by
-  unfold cellProb
+  rw [cellProb.eq_1 plan θ (Fin.last L)]
   exact Fin.lastCases_last
 
 /-- The cell probabilities sum to $1$. -/
@@ -573,7 +573,7 @@ noncomputable def cellSimplex {k L : ℕ} (plan : StepStressPlan k L) (hk : 0 < 
 lemma cellSimplex_weights_apply {k L : ℕ} (plan : StepStressPlan k L) (hk : 0 < k)
     {θ : EuclideanSpace ℝ (Fin 2)} (hθ : 0 < θ 0) (j : Fin (L + 1)) :
     ((cellSimplex plan hk hθ).weights j : ℝ) = cellProb plan θ j := by
-  rfl
+  rw [cellSimplex.eq_1 plan hk hθ]; rfl
 
 /-- Empirical cell probability vector $\widehat{\boldsymbol{p}} = (n_1/N, \dots, n_{L+1}/N)$
 from observed cell counts `n : Fin (L + 1) → ℕ` and sample size `N : ℕ`. -/
@@ -605,7 +605,8 @@ lemma multinomialLikelihood_eq {k L : ℕ} (plan : StepStressPlan k L) (hk : 0 <
     {θ : EuclideanSpace ℝ (Fin 2)} (hθ : 0 < θ 0) (n : Fin (L + 1) → ℕ) :
     multinomialLikelihood plan hk hθ n =
       (Nat.multinomial Finset.univ n : ℝ) * ∏ j : Fin (L + 1), cellProb plan θ j ^ n j := by
-  simp [multinomialLikelihood, TauCeti.Probability.multinomialWeightReal_def]
+  simpa [multinomialLikelihood] using
+    TauCeti.Probability.multinomialWeightReal_def (cellSimplex plan hk hθ).weights n
 
 /-! ### 3. Density Power Divergence, Score Matrix, and Information Matrices -/
 
@@ -643,7 +644,7 @@ lemma zVec_apply_zero {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpa
     zVec plan θ j 0 =
       Real.exp (-cumHazard plan θ (plan.inspect j)) *
         ∑ i : Fin k, stageExposure plan i (plan.inspect j) * Real.exp (θ 1 * plan.stress i) := by
-  simp [zVec]
+  rw [zVec.eq_1 plan θ j]; simp
 
 @[simp]
 lemma zVec_apply_one {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace ℝ (Fin 2))
@@ -652,7 +653,7 @@ lemma zVec_apply_one {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpac
       Real.exp (-cumHazard plan θ (plan.inspect j)) *
         ∑ i : Fin k, stageExposure plan i (plan.inspect j) *
           stageRate plan θ i * plan.stress i := by
-  simp [zVec]
+  rw [zVec.eq_1 plan θ j]; simp
 
 @[simp]
 lemma zVec_zero {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace ℝ (Fin 2)) :
@@ -673,13 +674,13 @@ noncomputable def cellGrad {k L : ℕ} (plan : StepStressPlan k L) (θ : Euclide
 lemma cellGrad_castSucc {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace ℝ (Fin 2))
     (j : Fin L) :
     cellGrad plan θ j.castSucc = zVec plan θ j.succ - zVec plan θ j.castSucc := by
-  unfold cellGrad
+  rw [cellGrad.eq_1 plan θ j.castSucc]
   exact Fin.lastCases_castSucc j
 
 @[simp]
 lemma cellGrad_last {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace ℝ (Fin 2)) :
     cellGrad plan θ (Fin.last L) = -zVec plan θ (Fin.last L) := by
-  unfold cellGrad
+  rw [cellGrad.eq_1 plan θ (Fin.last L)]
   exact Fin.lastCases_last
 
 /-- The rows of $\boldsymbol{W}(\boldsymbol{\theta})$ sum to zero. -/
@@ -726,9 +727,9 @@ lemma dpdEstimatingVec_apply {k L : ℕ} (plan : StepStressPlan k L) (β : ℝ)
     dpdEstimatingVec plan β p θ r =
       ∑ j : Fin (L + 1),
         cellGrad plan θ j r * cellProb plan θ j ^ (β - 1) * (p j - cellProb plan θ j) := by
-  simp only [dpdEstimatingVec, WithLp.ofLp_toLp, Matrix.mulVec, dotProduct, Matrix.mul_apply,
-    Matrix.transpose_apply, jacobianW_apply, diagProbPow_def, Matrix.diagonal_apply,
-    mul_ite, mul_zero]
+  change (WithLp.toLp 2 (((jacobianW plan θ)ᵀ * diagProbPow plan (β - 1) θ).mulVec _)) r = _
+  simp only [Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.transpose_apply, jacobianW_apply,
+    diagProbPow_def, Matrix.diagonal_apply, mul_ite, mul_zero]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Finset.sum_ite_eq']
   simp
@@ -769,7 +770,7 @@ noncomputable def fisherInfo {k L : ℕ} (plan : StepStressPlan k L)
 
 lemma fisherInfo_def {k L : ℕ} (plan : StepStressPlan k L) (θ : EuclideanSpace ℝ (Fin 2)) :
     fisherInfo plan θ = (jacobianW plan θ)ᵀ * diagProbPow plan (-1) θ * jacobianW plan θ := by
-  simp [fisherInfo, infoJ]
+  simp [fisherInfo, infoJ_def plan]
 
 /-- Asymptotic sandwich covariance matrix
 $\boldsymbol{\Sigma}_\beta(\boldsymbol{\theta}) =

@@ -1,10 +1,12 @@
 # Formalization of *Large subsets of Euclidean space avoiding infinite arithmetic progressions* (`arXiv:2205.04786`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Large subsets of Euclidean space avoiding infinite arithmetic progressions*
 - **Authors**: Laurestine Bradford, Hannah Kohut, and Yuveshen Mooroogen
-- **Source**: https://arxiv.org/abs/2205.04786 (`arXiv:2205.04786`, submitted 2022-05-10, updated 2023-04-20, source dated April 19, 2023; published in *Proceedings of the American Mathematical Society*, 2023-04-28, DOI: https://doi.org/10.1090/proc/16404)
+- **Source**: https://arxiv.org/abs/2205.04786 (`arXiv:2205.04786v2`, submitted 2022-05-10, updated 2023-04-20, source dated April 19, 2023; published in *Proceedings of the American Mathematical Society*, 2023-04-28, DOI: https://doi.org/10.1090/proc/16404)
 - **Copyright**: Copyright © 2023 Laurestine Bradford, Hannah Kohut, and Yuveshen Mooroogen (retained under the source license).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work is provided "as-is" without warranties of any kind, as set forth in Section 5 of CC BY 4.0.

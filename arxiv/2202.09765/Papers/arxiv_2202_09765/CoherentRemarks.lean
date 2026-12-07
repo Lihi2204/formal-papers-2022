@@ -19,7 +19,7 @@ public import Papers.arxiv_2202_09765.Defs
 
 Formalization of the concluding remarks on coherent configurations and direct-product $2$-closures
 from Gang Chen and Qing Ren, *Notes on finite totally $2$-closed permutation groups*
-(`arXiv:2202.09765v1`), proved under standard Lean axioms.
+(`arXiv:2202.09765v2`), proved under standard Lean axioms.
 
 For any group $G$ acting on a finite set $\Omega$ (not necessarily transitively or on a nonempty
 domain), the orbital adjacency matrices $\mathrm{Inv}(G)$ indexed by the diagonal $G$-orbits on

@@ -357,8 +357,8 @@ theorem centeredFirstDiff_order4_bound {f : ℝ → ℝ} {a b x h M₅ : ℝ}
     _ ≤ M₅ * h ^ 5 / 24 + M₅ * h ^ 5 / 24 := add_le_add hp hm
     _ = M₅ / 24 * h ^ 4 * (2 * h) := by ring
 
-/-- Fourth-order five-point forward boundary difference formula (`\eqref{eqn6.2a}`,
-`\eqref{eqn6.4a}`):
+/-- Fourth-order five-point forward boundary difference formula (Eq. (5.2a),
+Eq. (5.2c)):
 `|(-25/12 * f x₀ + 4 f(x₀+h) - 3 f(x₀+2h) + 4/3 f(x₀+3h) - 1/4 f(x₀+4h))/h - f'(x₀)|
 ≤ (85/3) * M₅ * h^4`. -/
 theorem oneSidedForwardFourthOrder_bound {f : ℝ → ℝ} {a b x₀ h M₅ : ℝ}
@@ -438,8 +438,8 @@ theorem oneSidedForwardFourthOrder_bound {f : ℝ → ℝ} {a b x₀ h M₅ : �
         gcongr
     _ = (85 / 3 : ℝ) * M₅ * h ^ 4 * h := by ring
 
-/-- Fourth-order five-point backward boundary difference formula (`\eqref{eqn6.3a}`,
-`\eqref{eqn6.5a}`):
+/-- Fourth-order five-point backward boundary difference formula (Eq. (5.2b),
+Eq. (5.2d)):
 `|(1/4 * f(x₀-4h) - 4/3 f(x₀-3h) + 3 f(x₀-2h) - 4 f(x₀-h) + 25/12 f x₀)/h - f'(x₀)|
 ≤ (85/3) * M₅ * h^4`. -/
 theorem oneSidedBackwardFourthOrder_bound {f : ℝ → ℝ} {a b x₀ h M₅ : ℝ}

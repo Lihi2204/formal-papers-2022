@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Chaffey, Alberto Padoan, "Circuit
-   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v1),
+   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v2),
    https://arxiv.org/abs/2204.01434. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Concrete realization on `L2Signal = MeasureTheory.Lp ℝ 2 (volume.restrict (Set.Ici 0))` of the
 $n$-unit nonlinear RC lattice circuit and capacitor-removed truncation from Sections II, III, and V
 of Thomas Chaffey and Alberto Padoan, *"Circuit Model Reduction with Scaled Relative Graphs"*
-(`arXiv:2204.01434v1`), proved under standard Lean axioms: half-line integration by parts
+(`arXiv:2204.01434v2`), proved under standard Lean axioms: half-line integration by parts
 (`integral_mul_deriv_halfLineMeasure`), dynamic LTI RC filter $G_{RC}(v) = v + v'$ on
 $H^1_0([0, \infty)) \subset L_2$ (`rcFilterAdmittanceL2`) with capacitor `capacitorAdmittanceL2`
 and Laplace law $(s + 1)\mathcal{L}[v](s)$, Nemytskii nonlinear resistors (`l2NemytskiiOp`,
@@ -35,7 +35,7 @@ intended-domain non-vacuity (`intended_domain_nonvacuity_l2Signal`,
 `intended_domain_nonvacuity_dynamic_rc_tanh_l2Signal`).
 
 ## Source correspondence
-- Sections II, III-A, III-B (lines 318–322), and V (lines 514–580) of `arXiv:2204.01434v1`.
+- Sections II, III-A, III-B (lines 318–322), and V (lines 514–580) of `arXiv:2204.01434v2`.
 -/
 
 @[expose] public section

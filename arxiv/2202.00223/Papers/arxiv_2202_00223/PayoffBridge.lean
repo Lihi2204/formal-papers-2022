@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Payoff-Matrix Reductions, Individual-Agent Dynamics, and GameTheory Bridge
 
 This module formalizes the two model-reduction bridges in Section 2 of Ramazi and Roohi
-(`arXiv:2202.00223v1`, `arXiv:2202.00223`) and connects them to the canonical strategic-form game
+(`arXiv:2202.00223v2`, `arXiv:2202.00223`) and connects them to the canonical strategic-form game
 framework in `PaperLib.Optimization.GameTheory.Basic` (`GameTheory`) under standard Lean axioms:
 
 1. **Degenerate and out-of-range temper reduction**: analysis of the myopic best-response rule

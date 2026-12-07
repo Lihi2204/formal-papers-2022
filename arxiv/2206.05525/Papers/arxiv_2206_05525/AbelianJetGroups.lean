@@ -16,7 +16,7 @@ public import PaperLib.RingTheory.MvPowerSeries.JetGroup
 # Abelian Relative Congruence Kernels and 1D Jet Subgroup Classification
 
 This module formalizes Section 4 and the Section 2 non-abelianness
-remark (`main.tex` line 79) of `arXiv:2206.05525v1` on top of
+remark (`main.tex` line 79) of `arXiv:2206.05525v2` on top of
 `PaperLib.RingTheory.MvPowerSeries.JetGroup`, under standard Lean axioms:
 
 1. **Filtration, abelian kernels, and power linearity**: filtration properties of

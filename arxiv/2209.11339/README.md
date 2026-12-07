@@ -1,5 +1,7 @@
 # Machine Space I: Weak Exponentials and Quantification over Compact Spaces
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peter F. Faul and Graham Manuell, *Machine Space I: Weak exponentials and quantification over compact spaces* (`arXiv:2209.11339v6`, DOI: `10.46298/lmcs-22(2:2)2026`, *Logical Methods in Computer Science*, 2026).
 
 ## Formalization Notes

@@ -42,7 +42,7 @@ their boundedness, `clampTime`, `tsupport`, and integral bounds on `ℝ × [0, T
 ## Source correspondence
 
 - Section 5 (lines 1175–1183, 1215–1289) and Sections 6–7 in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

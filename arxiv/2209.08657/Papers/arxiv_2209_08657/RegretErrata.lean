@@ -1,12 +1,13 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md. -/
 
+public import Papers.arxiv_2209_08657.DualConcentration
 public import Papers.arxiv_2209_08657.StageLagrangian
 
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -17,15 +18,15 @@ import TauCeti.Probability.Independence.InfinitePi
 # Regret Analysis Source-Statement Counterexamples
 
 Explicit `Uniform(0, 2)` regenerative OLP witnesses refuting the verbatim un-integrated form of
-Proposition `\ref{R1}` and the arbitrary-policy claim in Theorem `\ref{R2}` / `\ref{6.4}` for
-Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v1`), under standard Lean axioms.
+Proposition 4.3 and the arbitrary-policy claim in Theorem 4.4 for
+Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v2`), under standard Lean axioms.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2209.08657v1`):
-  - Proposition `\ref{R1}` (L650, L654) omits `\mathbb{E}[\cdot]` around
+- `main.tex` (`arXiv:2209.08657v2`):
+  - Proposition 4.3 (L650, L654) omits `\mathbb{E}[\cdot]` around
     `g_i(\boldsymbol{p}^*) - g_i(\boldsymbol{p}) \leq \mu \bar{a}^2 \|\boldsymbol{p}^* -
     \boldsymbol{p}\|_2^2`; refuted in `not_prop_R1_verbatim`.
-  - Theorem `\ref{R2}` / `\ref{6.4}` (L660–674, L1517–1553) omits an epoch-boundary error term
+  - Theorem 4.4 (L660–674, L1517–1553) omits an epoch-boundary error term
     for policies adapting within a regenerative cycle; refuted in `not_thm_R2_general_policy`.
 -/
 
@@ -146,36 +147,12 @@ private lemma unif2_integrable_max (c : ℝ) :
       rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _), max_le_iff]
       exact ⟨by linarith [hω.2, neg_abs_le c], by positivity⟩)
 
-private lemma unif2Regen_assumptions :
+private lemma unif2Regen_isRegenerativeOLP :
     let d : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ ↦ (3 / 2 : ℝ)
     let pStar : EuclideanSpace ℝ (Fin 1) := 0
-    iIndepFun (fun t : ℕ ↦ fun ω ↦ (unif2Regen.value t ω).1) unif2Meas ∧
-    (∀ t : ℕ, IdentDistrib (fun ω ↦ (unif2Regen.value t ω).1)
-      (fun ω ↦ (unif2Regen.cycleVal 0 ω 0).1) unif2Meas unif2Meas) ∧
-    (∀ k s, IndepFun (unif2Regen.cycleLen k) (fun ω ↦ (unif2Regen.cycleVal k ω s).1) unif2Meas) ∧
-    (∀ t : ℕ, ∀ᵐ ω ∂unif2Meas, ‖(unif2Regen.value t ω).1‖ ≤ (1 : ℝ) ∧
-      |(unif2Regen.value t ω).2| ≤ (2 : ℝ)) ∧
-    (∀ t : ℕ, (1 : ℝ) ≤ (∫ ω, outerProd (unif2Regen.value t ω).1 ∂unif2Meas).lambdaMin) ∧
-    (∀ t : ℕ, ∀ q ∈ omegaP (1 : ℝ) 2,
-      ∀ᵐ x ∂(unif2Meas.map (fun ω ↦ (unif2Regen.value t ω).1)),
-        (1 / 2 : ℝ) * |⟪x, q⟫_ℝ - ⟪x, pStar⟫_ℝ| ≤
-          |((condDistrib (fun ω ↦ (unif2Regen.value t ω).2)
-              (fun ω ↦ (unif2Regen.value t ω).1) unif2Meas x) (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
-            ((condDistrib (fun ω ↦ (unif2Regen.value t ω).2)
-              (fun ω ↦ (unif2Regen.value t ω).1) unif2Meas x) (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ∧
-        |((condDistrib (fun ω ↦ (unif2Regen.value t ω).2)
-            (fun ω ↦ (unif2Regen.value t ω).1) unif2Meas x) (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
-          ((condDistrib (fun ω ↦ (unif2Regen.value t ω).2)
-            (fun ω ↦ (unif2Regen.value t ω).1) unif2Meas x) (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ≤
-          (1 / 2 : ℝ) * |⟪x, q⟫_ℝ - ⟪x, pStar⟫_ℝ|) ∧
-    (∀ q, (∀ i, 0 ≤ q i) →
-      cycleDualObj d (fun i ω ↦ (unif2Regen.cycleVal 0 ω i).1)
-        (fun i ω ↦ (unif2Regen.cycleVal 0 ω i).2) (unif2Regen.cycleLen 0) unif2Meas pStar ≤
-      cycleDualObj d (fun i ω ↦ (unif2Regen.cycleVal 0 ω i).1)
-        (fun i ω ↦ (unif2Regen.cycleVal 0 ω i).2) (unif2Regen.cycleLen 0) unif2Meas q) ∧
-    (∀ i, pStar i = 0 ↔
-      0 < cycleDualSubgrad d (fun i ω ↦ (unif2Regen.cycleVal 0 ω i).1)
-        (fun i ω ↦ (unif2Regen.cycleVal 0 ω i).2) (unif2Regen.cycleLen 0) unif2Meas pStar i) := by
+    IsRegenerativeOLP unif2Regen d pStar 1 2 2 1 1 (1 / 2) (1 / 2) := by
+  let d : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ ↦ (3 / 2 : ℝ)
+  let pStar : EuclideanSpace ℝ (Fin 1) := 0
   have hiIndep_const : iIndepFun (fun (_ : ℕ) (_ : ℕ → ℝ) ↦ unitVec1) unif2Meas := by
     rw [iIndepFun_iff_measure_inter_preimage_eq_mul]; intro S B _
     by_cases h : ∀ s ∈ S, unitVec1 ∈ B s
@@ -188,27 +165,45 @@ private lemma unif2Regen_assumptions :
           ext ω; simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_empty_iff_false, iff_false]
           exact fun hf ↦ hnot (hf s₀ hs₀),
         measure_empty, Finset.prod_eq_zero hs₀ (by simp [Set.preimage, hnot])]
-  have hiid := unif2Regen.fst_iid_and_indep_cycleLen hiIndep_const
-    (fun _ ↦ IdentDistrib.refl measurable_const.aemeasurable) (indepFun_const_left _ _)
   have hunit_norm : ‖unitVec1‖ = 1 := by
     rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, EuclideanSpace.real_norm_sq_eq]; simp [unitVec1]
   have hunit_inner (v : EuclideanSpace ℝ (Fin 1)) : ⟪unitVec1, v⟫_ℝ = v 0 := by
     rw [inner_eq_sum_re]; simp [unitVec1]
-  have hae_r (t : ℕ) : ∀ᵐ ω ∂unif2Meas, (unif2Regen.value t ω).2 ∈ Set.Ioc (0 : ℝ) 2 := by
-    have h0 : ∀ᵐ x ∂unif2Prob, x ∈ Set.Ioc (0 : ℝ) 2 :=
-      TauCeti.Probability.ae_mem_Ioc_uniformMeasure
-    rw [← unif2Regen_map_snd t] at h0
-    exact (ae_map_iff (measurable_snd.comp (unif2Regen.measurable_value t)).aemeasurable
-      measurableSet_Ioc).mp h0
-  refine ⟨hiid.1, hiid.2.1, hiid.2.2, fun t ↦ (hae_r t).mono fun ω hω ↦ ?_, fun t ↦ ?_,
-    fun t q hq ↦ ?_, fun q hq ↦ ?_, fun i ↦ ?_⟩
-  · rw [unif2Regen_value_fst, hunit_norm]; exact ⟨le_rfl, abs_le.mpr ⟨by linarith [hω.1], hω.2⟩⟩
-  · have hM : (∫ ω, outerProd (unif2Regen.value t ω).1 ∂unif2Meas) = 1 := by
-      simp_rw [unif2Regen_value_fst]; rw [integral_const, probReal_univ, one_smul]
+  refine
+    { hd_under_pos := by norm_num
+      hd_bounds := fun i ↦ by fin_cases i; norm_num [d]
+      hrbar_pos := by norm_num
+      habar_pos := by norm_num
+      hlamMin_pos := by norm_num
+      hlamDens_pos := by norm_num
+      hmuDens_pos := by norm_num
+      hfst_iIndep := hiIndep_const
+      hfst_ident := fun _ ↦ IdentDistrib.refl measurable_const.aemeasurable
+      hfst_indep_len := indepFun_const_right (unif2Regen.cycleLen 0) (fun _ ↦ unitVec1)
+      ha_bdd := ae_of_all unif2Meas fun ω s _ ↦ by simpa [unif2Regen] using hunit_norm.le
+      hr_bdd := unif2_eval0_mem.mono fun ω hω s _ ↦ by
+        simp only [unif2Regen]
+        exact abs_le.mpr ⟨by linarith [hω.1], hω.2⟩
+      hM_lambdaMin := ?_
+      hdens := fun i hi _ q hq ↦ ?_
+      hpStar_nn := fun _ ↦ le_rfl
+      hpStar_min := fun q hq ↦ ?_
+      hstrict_comp := fun i ↦ ?_ }
+  · have hM : (∫ ω, outerProd (unif2Regen.cycleVal 0 ω 0).1 ∂unif2Meas) = 1 := by
+      simp only [unif2Regen]; rw [integral_const, probReal_univ, one_smul]
       ext i j; fin_cases i; fin_cases j; simp [outerProd_apply, unitVec1]
     rw [hM, Matrix.lambdaMin_one]
-  · filter_upwards [unif2Regen_condDistrib_eq t,
-      (ae_map_iff (measurable_fst.comp (unif2Regen.measurable_value t)).aemeasurable
+  · have huniv : ({ω : ℕ → ℝ | i ≤ unif2Regen.cycleLen 0 ω} : Set (ℕ → ℝ)) = Set.univ := by
+      ext ω; simp [unif2Regen, (Finset.mem_Icc.mp hi).2]
+    have hval1 : (fun ω : ℕ → ℝ ↦ (unif2Regen.cycleVal 0 ω (i - 1)).1) =
+        fun ω ↦ (unif2Regen.value 0 ω).1 := funext fun ω ↦ by
+      rw [unif2Regen_value_fst]; rfl
+    have hval2 : (fun ω : ℕ → ℝ ↦ (unif2Regen.cycleVal 0 ω (i - 1)).2) =
+        fun ω ↦ (unif2Regen.value 0 ω).2 := funext fun ω ↦ by
+      rw [unif2Regen_value_snd_eq]; rfl
+    simp only [huniv, cond_univ, hval1, hval2]
+    filter_upwards [unif2Regen_condDistrib_eq 0,
+      (ae_map_iff (measurable_fst.comp (unif2Regen.measurable_value 0)).aemeasurable
         (measurableSet_singleton unitVec1)).mpr (Eventually.of_forall fun ω ↦
         by simp [unif2Regen_value_fst])] with x hx_cd hx_eq
     subst hx_eq; rw [hx_cd]; simp only [Kernel.const_apply, hunit_inner, PiLp.zero_apply]
@@ -265,49 +260,20 @@ private lemma unif2Regen_assumptions :
 
 /-- **Source-statement counterexample for Proposition R1 (L650 / L654)**: omitting
 `\mathbb{E}[\cdot]` around `g_t(p*) - g_t(p) ≤ C ‖p* - p‖^2` fails on an explicit Assumption 1*–3*
-`Uniform(0, 2)` process for every constant `C`. -/
+`Uniform(0, 2)` `IsRegenerativeOLP` process for every constant `C`. -/
 theorem not_prop_R1_verbatim :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin 1) × ℝ) 2)
       (d pStar : EuclideanSpace ℝ (Fin 1)),
-      pStar ∈ omegaP (1 : ℝ) 2 ∧ (∀ i, (1 : ℝ) < d i) ∧
-      iIndepFun (fun t : ℕ ↦ fun ω ↦ (P.value t ω).1) μ ∧
-      (∀ t : ℕ, IdentDistrib (fun ω ↦ (P.value t ω).1)
-        (fun ω ↦ (P.cycleVal 0 ω 0).1) μ μ) ∧
-      (∀ k s, IndepFun (P.cycleLen k) (fun ω ↦ (P.cycleVal k ω s).1) μ) ∧
-      (∀ t : ℕ, ∀ᵐ ω ∂μ, ‖(P.value t ω).1‖ ≤ 1 ∧ |(P.value t ω).2| ≤ 2) ∧
-      (∀ t : ℕ, (1 : ℝ) ≤ (∫ ω, outerProd (P.value t ω).1 ∂μ).lambdaMin) ∧
-      (∀ t : ℕ, ∀ q ∈ omegaP (1 : ℝ) 2,
-        ∀ᵐ x ∂(μ.map (fun ω ↦ (P.value t ω).1)),
-          (1 / 2 : ℝ) * |⟪x, q⟫_ℝ - ⟪x, pStar⟫_ℝ| ≤
-            |((condDistrib (fun ω ↦ (P.value t ω).2) (fun ω ↦ (P.value t ω).1) μ x)
-                (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
-              ((condDistrib (fun ω ↦ (P.value t ω).2) (fun ω ↦ (P.value t ω).1) μ x)
-                (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ∧
-          |((condDistrib (fun ω ↦ (P.value t ω).2) (fun ω ↦ (P.value t ω).1) μ x)
-              (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
-            ((condDistrib (fun ω ↦ (P.value t ω).2) (fun ω ↦ (P.value t ω).1) μ x)
-              (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ≤
-            (1 / 2 : ℝ) * |⟪x, q⟫_ℝ - ⟪x, pStar⟫_ℝ|) ∧
-      (∀ q, (∀ i, 0 ≤ q i) →
-        cycleDualObj d (fun i ω ↦ (P.cycleVal 0 ω i).1)
-          (fun i ω ↦ (P.cycleVal 0 ω i).2) (P.cycleLen 0) μ pStar ≤
-        cycleDualObj d (fun i ω ↦ (P.cycleVal 0 ω i).1)
-          (fun i ω ↦ (P.cycleVal 0 ω i).2) (P.cycleLen 0) μ q) ∧
-      (∀ i, pStar i = 0 ↔
-        0 < cycleDualSubgrad d (fun i ω ↦ (P.cycleVal 0 ω i).1)
-          (fun i ω ↦ (P.cycleVal 0 ω i).2) (P.cycleLen 0) μ pStar i) ∧
+      IsRegenerativeOLP P d pStar 1 2 2 1 1 (1 / 2) (1 / 2) ∧
       ∀ C : ℝ, ∃ p ∈ omegaP (1 : ℝ) 2,
         0 < μ.real {ω | C * ‖pStar - p‖ ^ 2 <
           stageLagrangian d pStar (P.value 0 ω).1 (P.value 0 ω).2 pStar -
             stageLagrangian d pStar (P.value 0 ω).1 (P.value 0 ω).2 p} := by
   let d : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ ↦ (3 / 2 : ℝ)
   let pStar : EuclideanSpace ℝ (Fin 1) := 0
-  have ha := unif2Regen_assumptions
   refine ⟨ℕ → ℝ, inferInstance, unif2Meas, inferInstance, unif2Regen, d, pStar,
-    mem_omegaP_iff.mpr ⟨fun _ ↦ le_rfl, by simp [pStar]⟩, fun i ↦ by fin_cases i; norm_num [d],
-    ha.1, ha.2.1, ha.2.2.1, ha.2.2.2.1, ha.2.2.2.2.1, ha.2.2.2.2.2.1, ha.2.2.2.2.2.2.1,
-    ha.2.2.2.2.2.2.2, fun C ↦ ?_⟩
+    unif2Regen_isRegenerativeOLP, fun C ↦ ?_⟩
   let ε : ℝ := min 1 (1 / (4 * max C 1))
   have hε_pos : 0 < ε := lt_min one_pos (by positivity)
   have hε_le1 : ε ≤ 1 := min_le_left _ _
@@ -351,38 +317,12 @@ end UniformWitness
 history-dependent dual policy `π` can inspect `r_0` inside the first cycle (`T = 2, τ_0 = 2`) and
 choose `p_1` accordingly, violating
 `Δ_2(π) ≤ K * E[∑_{t < τ_ā} ‖p_t - p*‖^2 + (2 - τ_ā) + ∑_{i ∈ I_B} b_{i2}]` for every `K : ℝ`
-while all Assumptions 1*–3* hold. -/
+while `IsRegenerativeOLP` holds. -/
 theorem not_thm_R2_general_policy :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin 1) × ℝ) 2)
       (d pStar : EuclideanSpace ℝ (Fin 1)),
-      pStar ∈ omegaP (1 : ℝ) 2 ∧ (∀ i, (1 : ℝ) < d i) ∧
-      iIndepFun (fun t : ℕ ↦ fun ω ↦ (P.value t ω).1) μ ∧
-      (∀ t : ℕ, IdentDistrib (fun ω ↦ (P.value t ω).1)
-        (fun ω ↦ (P.cycleVal 0 ω 0).1) μ μ) ∧
-      (∀ k s, IndepFun (P.cycleLen k) (fun ω ↦ (P.cycleVal k ω s).1) μ) ∧
-      (∀ t : ℕ, ∀ᵐ ω ∂μ, ‖(P.value t ω).1‖ ≤ 1 ∧ |(P.value t ω).2| ≤ 2) ∧
-      (∀ t : ℕ, (1 : ℝ) ≤ (∫ ω, outerProd (P.value t ω).1 ∂μ).lambdaMin) ∧
-      (∀ t : ℕ, ∀ q ∈ omegaP (1 : ℝ) 2,
-        ∀ᵐ x ∂(μ.map (fun ω ↦ (P.value t ω).1)),
-          (1 / 2 : ℝ) * |⟪x, q⟫_ℝ - ⟪x, pStar⟫_ℝ| ≤
-            |((condDistrib (fun ω ↦ (P.value t ω).2) (fun ω ↦ (P.value t ω).1) μ x)
-                (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
-              ((condDistrib (fun ω ↦ (P.value t ω).2) (fun ω ↦ (P.value t ω).1) μ x)
-                (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ∧
-          |((condDistrib (fun ω ↦ (P.value t ω).2) (fun ω ↦ (P.value t ω).1) μ x)
-              (Set.Ioi ⟪x, q⟫_ℝ)).toReal -
-            ((condDistrib (fun ω ↦ (P.value t ω).2) (fun ω ↦ (P.value t ω).1) μ x)
-              (Set.Ioi ⟪x, pStar⟫_ℝ)).toReal| ≤
-            (1 / 2 : ℝ) * |⟪x, q⟫_ℝ - ⟪x, pStar⟫_ℝ|) ∧
-      (∀ q, (∀ i, 0 ≤ q i) →
-        cycleDualObj d (fun i ω ↦ (P.cycleVal 0 ω i).1)
-          (fun i ω ↦ (P.cycleVal 0 ω i).2) (P.cycleLen 0) μ pStar ≤
-        cycleDualObj d (fun i ω ↦ (P.cycleVal 0 ω i).1)
-          (fun i ω ↦ (P.cycleVal 0 ω i).2) (P.cycleLen 0) μ q) ∧
-      (∀ i, pStar i = 0 ↔
-        0 < cycleDualSubgrad d (fun i ω ↦ (P.cycleVal 0 ω i).1)
-          (fun i ω ↦ (P.cycleVal 0 ω i).2) (P.cycleLen 0) μ pStar i) ∧
+      IsRegenerativeOLP P d pStar 1 2 2 1 1 (1 / 2) (1 / 2) ∧
       ∀ K : ℝ, ∃ π : DualBasedPolicy 1,
         K * ∫ ω, ((∑ t ∈ Finset.univ.filter (fun t : Fin 2 ↦
             t.1 < depletionTime (fun j : Fin 2 ↦ (P.value j.1 ω).1)
@@ -397,11 +337,8 @@ theorem not_thm_R2_general_policy :
           regret P d π 2 := by
   let d : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ ↦ (3 / 2 : ℝ)
   let pStar : EuclideanSpace ℝ (Fin 1) := 0
-  have ha := unif2Regen_assumptions
   refine ⟨ℕ → ℝ, inferInstance, unif2Meas, inferInstance, unif2Regen, d, pStar,
-    mem_omegaP_iff.mpr ⟨fun _ ↦ le_rfl, by simp [pStar]⟩, fun i ↦ by fin_cases i; norm_num [d],
-    ha.1, ha.2.1, ha.2.2.1, ha.2.2.2.1, ha.2.2.2.2.1, ha.2.2.2.2.2.1, ha.2.2.2.2.2.2.1,
-    ha.2.2.2.2.2.2.2, fun K ↦ ?_⟩
+    unif2Regen_isRegenerativeOLP, fun K ↦ ?_⟩
   let ε : ℝ := min (1 / 2) (1 / (4 * max K 1))
   have hε_pos : 0 < ε := lt_min (by norm_num) (by positivity)
   have hε_le : ε ≤ 1 / 2 := min_le_left _ _

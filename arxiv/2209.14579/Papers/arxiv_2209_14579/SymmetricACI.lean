@@ -17,12 +17,12 @@ import Mathlib.Analysis.Matrix.Spectrum
 /-!
 # Symmetric Arnoldi Cross Iteration and Proof of the ACI(1) Conjecture
 
-Formalization of Sections 4.1 and 4.2 ( and ,
-`arXiv:2209.14579v1`) on the simplified symmetric $\mathrm{ACI}(s)$ iteration, invariance of even
-iterates when $d(A, v_0) = s + 1$, the double Arnoldi polynomial $Q_{2s}(z; v_*)$ and Krylov grade
-bounds $s < d(A, v_*) \le 2s$ for limit vectors, eigenvalue interpolation, the Rayleigh-quotient
-form of $\mathrm{ACI}(1)$, and convergence of $\{v_{2k}\}$ for diagonal matrices with distinct
-eigenvalues and arbitrary real symmetric matrices. All proofs run under standard Lean axioms.
+Formalization of Sections 4.1 and 4.2 (`arXiv:2209.14579v1`) on the simplified symmetric
+$\mathrm{ACI}(s)$ iteration, invariance of even iterates when $d(A, v_0) = s + 1$, the double
+Arnoldi polynomial $Q_{2s}(z; v_*)$ and Krylov grade bounds $s < d(A, v_*) \le 2s$ for limit
+vectors, eigenvalue interpolation, the Rayleigh-quotient form of $\mathrm{ACI}(1)$, and
+convergence of $\{v_{2k}\}$ for diagonal matrices with distinct eigenvalues and arbitrary real
+symmetric matrices. All proofs run under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,20 +50,18 @@ eigenvalues and arbitrary real symmetric matrices. All proofs run under standard
 
 ## Source correspondence
 
-- `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section
-  :
-  - `\eqref{eqn:tvk-simple}`–`\eqref{eqn:vk-simple}`: `symAciV`, `symAciVTilde`,
+- `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 4.1:
+  - (20)–(21): `symAciV`, `symAciVTilde`,
     `symAciV_two_mul_eq_aciV`, `symAciV_two_mul_add_one_eq_aciW`,
     `symAciVTilde_two_mul_eq_aciWTilde`, `symAciVTilde_two_mul_add_one_eq_aciVTilde_succ`,
     `norm_symAciVTilde_le_succ`, `norm_symAciVTilde_eq_succ_iff`.
-  - Theorem : `symAciV_even_eq_initial`.
-  - Theorem  and `\eqref{eqn:interpolation}`: `symLimitDual`,
+  - Theorem 4: `symAciV_even_eq_initial`.
+  - Theorem 5 and (22): `symLimitDual`,
     `doubleArnoldiPoly`, `symAci_clusterPt_properties`, `symAci_limit_degree`,
     `symAci_limit_eigen_interpolation`.
-- `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section
-  :
-  - `\eqref{eqn:s1-1}`–`\eqref{eqn:s1-2}`: `symAciVTilde_one_eq_sub_rayleigh`.
-  - Theorem : `aci1_diagonal_converges`.
+- `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 4.2:
+  - (23)–(24): `symAciVTilde_one_eq_sub_rayleigh`.
+  - Theorem 6: `aci1_diagonal_converges`.
   - Orthogonal diagonalization and repeated-eigenvalue reduction (lines 574–575):
     `aci1_symmetric_converges`, `aci1_symmetric_aciConjectureFor`.
 
@@ -564,7 +562,7 @@ private lemma symAciV_two_eq_of_krylovGrade_eq_succ (A : Matrix I I ℝ) (hA : A
       at hpos_inner
     linarith
 
-/-- Theorem 4.1: for symmetric $A$, $1 \le s < d(A)$, and unit-norm
+/-- Theorem 4: for symmetric $A$, $1 \le s < d(A)$, and unit-norm
 $v_0$ with $d(A, v_0) = s + 1$, all even iterates $v_{2k}$ of the simplified symmetric
 $\mathrm{ACI}(s)$ iteration coincide with $v_0$. -/
 theorem symAciV_even_eq_initial (A : Matrix I I ℝ) (hA : A.IsSymm) {s : ℕ} (hs : 1 ≤ s)
@@ -620,7 +618,7 @@ theorem doubleArnoldiPoly_natDegree (A : Matrix I I ℝ) (s : ℕ)
     (arnoldiPoly_monic A s _).natDegree_mul (arnoldiPoly_monic A s v_star),
     arnoldiPoly_natDegree, arnoldiPoly_natDegree, two_mul]
 
-/-- Theorem 4.2 (, `\eqref{eqn:interpolation}`) for arbitrary cluster
+/-- Theorem 5 ((22)) for arbitrary cluster
 points: for symmetric $A$, every accumulation point $v_*$ of the simplified symmetric
 $\mathrm{ACI}(s)$ sequence $\{v_k\}$ satisfies $(Q_{2s}(A; v_*) - \tau^2 I) v_* = 0$ and
 $s < d(A, v_*) \le 2s$. -/
@@ -732,7 +730,7 @@ theorem symAci_clusterPt_properties (A : Matrix I I ℝ) (hA : A.IsSymm) {s : �
     (f.exists_monic_aeval_eq_zero_iff_krylovGrade_le v_star (2 * s)).mp
       ⟨doubleArnoldiPoly A s v₀ v_star - C (τ ^ 2), hQ_sub_mon, hQ_sub_deg, haeval_sub⟩⟩
 
-/-- Theorem 4.2 (, `\eqref{eqn:interpolation}`): for symmetric $A$,
+/-- Theorem 5 ((22)): for symmetric $A$,
 every limit vector $v_* \in \Sigma_*^A$ satisfies $(Q_{2s}(A; v_*) - \tau^2 I) v_* = 0$ and
 $s < d(A, v_*) \le 2s$. -/
 theorem symAci_limit_degree (A : Matrix I I ℝ) (hA : A.IsSymm) {s : ℕ} (hs : 1 ≤ s)
@@ -889,7 +887,7 @@ section ACIOneSymmetric
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- Rayleigh-quotient form `\eqref{eqn:s1-1}` of $\mathrm{ACI}(1)$ for a symmetric matrix $A$:
+/-- Rayleigh-quotient form (23) of $\mathrm{ACI}(1)$ for a symmetric matrix $A$:
 $\widetilde{v}_{k+1} = (A - \langle v_k, A v_k \rangle I) v_k$. -/
 theorem symAciVTilde_one_eq_sub_rayleigh (A : Matrix I I ℝ) (hA : A.IsSymm)
     (hsd : 1 < (minpoly ℝ A).natDegree) {v₀ : EuclideanSpace ℝ I} (hv₀_norm : ‖v₀‖ = 1)
@@ -1107,7 +1105,7 @@ private lemma finite_connected_subsingleton {X : Type*} [TopologicalSpace X] [T1
     not_not] at hzU hzV
   exact hzU (hzV hzS)
 
-/-- Theorem 4.3: convergence of the even iterates $\{v_{2k}\}$ of
+/-- Theorem 6: convergence of the even iterates $\{v_{2k}\}$ of
 $\mathrm{ACI}(1)$ for a real diagonal matrix $A = \mathrm{diag}(\lambda_1, \dots, \lambda_n)$
 with strictly increasing diagonal entries $\lambda_1 < \dots < \lambda_n$ and initial unit
 vector $v_0$ with $d(A, v_0) \ge 2$. -/

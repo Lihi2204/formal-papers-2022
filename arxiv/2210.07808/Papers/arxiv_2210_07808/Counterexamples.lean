@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Conor Snedeker, "Optimal AdaBoost
-   Converges", arXiv:2210.07808 (v1), https://arxiv.org/abs/2210.07808. Original paper copyright
+   Converges", arXiv:2210.07808 (v4), https://arxiv.org/abs/2210.07808. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Counterexamples for Sharpness and Literal Paper Errata
 
 Explicit Optimal AdaBoost orbits and real-analytic sequences demonstrating sharpness of the
-repaired hypotheses and refuting the literal un-repaired statements in `arXiv:2210.07808v1`:
+repaired hypotheses and refuting the literal un-repaired statements in `arXiv:2210.07808v4`:
 
 1. `tieOscillationOrbit`: $3$-example orbit with $A_t \to \infty$ where tie-breaking
    alternation leaves the literal support-vector set $V = \emptyset$ (refuting literal
@@ -43,7 +43,7 @@ repaired hypotheses and refuting the literal un-repaired statements in `arXiv:22
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2210.07808v1`):
+In `main.tex` (`arXiv:2210.07808v4`):
 - Inline edge $\argmin$ formula (`main.tex:99`) vs. Algorithm 1 (`main.tex:132`):
   `tieOscillationOrbit_argmin_edge_zero`.
 - Lemma 1 (`main.tex:254–265`) and Proposition 3 (`main.tex:275–288`): `finiteNormConstOrbit`.

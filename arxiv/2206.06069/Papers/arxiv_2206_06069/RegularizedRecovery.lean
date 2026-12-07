@@ -31,7 +31,7 @@ Projected regularized weighted-$\ell^1$ minimization, coercive attainment on ext
 quantitative norm and off-support error estimates under $\gamma$-margin dual certificates, and
 regularized constant-strength source identification for Ole Løseth Elvetun and Bjørn Fredrik
 Nielsen, *Box constraints and weighted sparsity regularization for identifying sources in elliptic
-PDEs* (`arXiv:2206.06069v1`, Subsection 2.4), proved under standard Lean axioms.
+PDEs* (`arXiv:2206.06069v2`, Subsection 2.4), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,12 +58,12 @@ PDEs* (`arXiv:2206.06069v1`, Subsection 2.4), proved under standard Lean axioms.
 ## Source correspondence
 
 * Subsection 2.4 (, , ,
-   in `arXiv:2206.06069v1`): `Papers.arxiv_2206_06069.projRegObj`,
+   in `arXiv:2206.06069v2`): `Papers.arxiv_2206_06069.projRegObj`,
   `Papers.arxiv_2206_06069.projRegObj_eq`,
   `Papers.arxiv_2206_06069.projRegObj_pinv_toEuclideanLin`,
   `Papers.arxiv_2206_06069.IsProjRegMin`, `Papers.arxiv_2206_06069.exists_isProjRegMin`.
 * Subsection 2.4 (, –, ,
-   in `arXiv:2206.06069v1`):
+   in `arXiv:2206.06069v2`):
   `Papers.arxiv_2206_06069.IsProjRegMin.diagWeightedL1_le_of_toEuclideanLin_eq`,
   `Papers.arxiv_2206_06069.IsProjRegMin.norm_pinvProj_sub_sq_le_of_toEuclideanLin_eq`,
   `Papers.arxiv_2206_06069.regRecoveryConst`,
@@ -71,7 +71,7 @@ PDEs* (`arXiv:2206.06069v1`, Subsection 2.4), proved under standard Lean axioms.
   `Papers.arxiv_2206_06069.abs_diagWeightedL1_sub_and_compl_le_of_nonneg_margin`,
   `Papers.arxiv_2206_06069.abs_diagWeightedL1_sub_and_compl_le_of_compl_nonempty`.
 * Subsection 2.4 (, , , –
-  in `arXiv:2206.06069v1`): `Papers.arxiv_2206_06069.constStrengthSubConst`,
+  in `arXiv:2206.06069v2`): `Papers.arxiv_2206_06069.constStrengthSubConst`,
   `Papers.arxiv_2206_06069.margin_pos_and_compl_nonempty_of_mem_boxFeasibleBoundSet`,
   `Papers.arxiv_2206_06069.diagWeightedL1_ge_of_isProjRegMin_constSource_lt`,
   `Papers.arxiv_2206_06069.constStrength_reg_bounds_of_compl_nonempty`,
@@ -80,7 +80,7 @@ PDEs* (`arXiv:2206.06069v1`, Subsection 2.4), proved under standard Lean axioms.
 ## Formalization Notes
 
 * **Full-support negative-margin discrepancy in  and
-  (`arXiv:2206.06069v1`, Subsection 2.4)**: Multiplying $\sum_{i \in \mathcal{J}^c} y_i w_i \le
+  (`arXiv:2206.06069v2`, Subsection 2.4)**: Multiplying $\sum_{i \in \mathcal{J}^c} y_i w_i \le
   \|\mathsf{W}\mathbf{x}^*\|_1 - \sum_{j \in \mathcal{J}} y_j w_j$ by $-\gamma$ requires either
   $\gamma \ge 0$
   (`Papers.arxiv_2206_06069.abs_diagWeightedL1_sub_and_compl_le_of_nonneg_margin`) or

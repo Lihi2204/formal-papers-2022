@@ -41,7 +41,7 @@ kernel derivative bound (`cor:Dgradbound`) in Lean with standard axioms.
 ## Source correspondence
 
 Section 9 (`\eqref{cutoff}`, `lem:truncerror`, `\eqref{discsum}`, `lem:discerror`, `cor:Dgradbound`)
-of `arXiv:2205.12250v1`.
+of `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

@@ -161,15 +161,18 @@ def UCQ.OverSig (T : HornALCHOIQTBox) (uq : UCQ) : Prop :=
 theorem evalOW_bigAnd {Δ : Type*} (I : Interpretation Δ) (ν : ℕ → Δ) (fs : List FOFormula) :
     (FOFormula.bigAnd fs).evalOW I ν ↔ ∀ φ ∈ fs, φ.evalOW I ν := by
   induction fs with
-  | nil => simp [FOFormula.bigAnd_def, FOFormula.evalOW_eq1]
+  | nil =>
+    exact (by simp [FOFormula.bigAnd_def, FOFormula.evalOW_eq1] :
+      (FOFormula.bigAnd []).evalOW I ν ↔ ∀ φ ∈ ([] : List FOFormula), φ.evalOW I ν)
   | cons hd tl ih =>
     simp only [FOFormula.bigAnd_def, List.foldr_cons, FOFormula.evalOW_eq6, List.mem_cons,
       forall_eq_or_imp]
     exact and_congr_right fun _ => ih
 theorem evalOW_imp {Δ : Type*} (I : Interpretation Δ) (ν : ℕ → Δ) (φ ψ : FOFormula) :
-    (FOFormula.imp φ ψ).evalOW I ν ↔ (φ.evalOW I ν → ψ.evalOW I ν) := by
-  simp only [FOFormula.imp_def, FOFormula.evalOW_eq5, FOFormula.evalOW_eq7]
-  tauto
+    (FOFormula.imp φ ψ).evalOW I ν ↔ (φ.evalOW I ν → ψ.evalOW I ν) :=
+  (by
+    simp only [FOFormula.imp_def, FOFormula.evalOW_eq5, FOFormula.evalOW_eq7]
+    tauto : (FOFormula.imp φ ψ).evalOW I ν ↔ (φ.evalOW I ν → ψ.evalOW I ν))
 
 /-- Direct semantic characterization of `I.satisfiesTBox T.toTBox`. -/
 theorem satisfies_hornALCHOIQ_iff {Δ : Type*} [Nonempty Δ] (I : Interpretation Δ)
@@ -1476,6 +1479,6 @@ theorem COEq_eq3 :
             (X₂ : Finset (Fin T.concepts.length)) (c₂ : Fin 3),
             x = COElem.anon R₁ X₁ c₁ → x_1 = COElem.anon R₂ X₂ c₂ → False) →
           COEq T s O' x x_1 = False :=
-  COEq.eq_3
+  fun T => COEq.eq_3 T
 
 end Papers.arxiv_2203_09361

@@ -1,19 +1,21 @@
-# Task-Oriented Image Semantic Communication Based on Rate-Distortion Theory (`arXiv:2201.10929v1`)
+# Task-Oriented Image Semantic Communication Based on Rate-Distortion Theory (`arXiv:2201.10929v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the information-theoretic formulation, optimality conditions,
 variational loss relaxations, and mutual-information bounds from:
 
 > Fangfang Liu, Wanjie Tong, Yang Yang, Zhengfen Sun, and Caili Guo,
 > *Task-Oriented Image Semantic Communication Based on Rate-Distortion Theory*,
-> `arXiv:2201.10929v1` (2022).
+> `arXiv:2201.10929v3` (2022).
 
 ## Formalization Notes
 
-All references below are to the compiled text of `main.tex` in version `arXiv:2201.10929v1`. Item 1 documents the explicit finite-alphabet and interior-simplex domain hypotheses used in Theorem 1 (`Papers/arxiv_2201_10929/SelfConsistent.lean`); Items 2–5 each provide a compiling counterexample on genuine intended-domain carriers and a sharp amended theorem in `Papers/arxiv_2201_10929/Errata.lean` for the four typographical errors in `main.tex`.
+All references below are to the compiled text of `main.tex` in version `arXiv:2201.10929v3`. Item 1 documents the explicit finite-alphabet and interior-simplex domain hypotheses used in Theorem 1 (`Papers/arxiv_2201_10929/SelfConsistent.lean`); Items 2–5 each provide a compiling counterexample on genuine intended-domain carriers and a sharp amended theorem in `Papers/arxiv_2201_10929/Errata.lean` for the four typographical errors in `main.tex`.
 
 ### 1. Finite alphabets and interior positivity in Theorem 1 (`main.tex:370–393`, `1017–1144`)
 
-- **Compiled statement (`arXiv:2201.10929v1`, Section III-B, Theorem 1, Eqs. (18)–(21), `main.tex:370–393`)**:
+- **Compiled statement (`arXiv:2201.10929v3`, Section III-B, Theorem 1, Eqs. (18)–(21), `main.tex:370–393`)**:
   States the coupled self-consistent equations for $p(\hat{\bm{x}} \mid \bm{x})$, $p(\hat{\bm{x}})$, $p(\bm{y} \mid \hat{\bm{x}})$, and $\mu(\bm{x})$ without explicitly listing finiteness of the alphabets or strict positivity hypotheses.
 - **Note**:
   Appendix B (`main.tex:1031–1144`) writes finite discrete sums ($\sum_{\bm{x}}$, $\sum_{\hat{\bm{x}}}$, $\sum_{\bm{y}}$), differentiates $\mathcal{L}(p(\hat{\bm{x}} \mid \bm{x}))$ with respect to individual transition entries $p(\hat{\bm{x}} \mid \bm{x})$, takes logarithms $\log(p(\hat{\bm{x}} \mid \bm{x}) / p(\hat{\bm{x}}))$, and divides by $p(\bm{x})$, $p(\hat{\bm{x}} \mid \bm{x})$, and $p(\hat{\bm{x}})$. In particular, if $p(\bm{x}) = 0$ then the row $p(\cdot \mid \bm{x})$ carries zero weight in the Lagrangian and is unconstrained, and if $p(\hat{\bm{x}}) = 0$ then $p(\bm{y} \mid \hat{\bm{x}})$ is undefined ($0/0$).
@@ -23,7 +25,7 @@ All references below are to the compiled text of `main.tex` in version `arXiv:22
 
 ### 2. Blahut–Arimoto downstream conditional update (Eq. (23), `main.tex:410`)
 
-- **Compiled statement (`arXiv:2201.10929v1`, Section III-B, Eqs. (22)–(23), `main.tex:405-413`)**:
+- **Compiled statement (`arXiv:2201.10929v3`, Section III-B, Eqs. (22)–(23), `main.tex:405-413`)**:
   For the $k$-th alternating iteration, Eq. (23) (`main.tex` line 409) updates $p_{k+1}(\hat{\bm{x}}) = \sum_{\bm{x}} p(\bm{x}) p_k(\hat{\bm{x}} \mid \bm{x})$ and the third line of Eq. (23) (`main.tex` line 410) writes:
   $$p_{k+1}(\bm{y} \mid \hat{\bm{x}}) = \sum_{\bm{y}} p(\bm{y} \mid \bm{x}) \frac{p_k(\hat{\bm{x}} \mid \bm{x}) p(\bm{x})}{p_k(\hat{\bm{x}})}.$$
 - **Note**:
@@ -35,7 +37,7 @@ All references below are to the compiled text of `main.tex` in version `arXiv:22
 
 ### 3. Continuous Gaussian mixture entropy density (Eq. (25), `main.tex:450`)
 
-- **Compiled statement (`arXiv:2201.10929v1`, Section IV-A, Eqs. (25)–(27), `main.tex:449-459`)**:
+- **Compiled statement (`arXiv:2201.10929v3`, Section IV-A, Eqs. (25)–(27), `main.tex:449-459`)**:
   $$p_c(z_i) = \sum_{m=1}^{M} \alpha_m \frac{1}{\sigma_m 2\pi} e^{-\frac{1}{2}\left(\frac{z_i - \mu_m}{\sigma_m}\right)}, \qquad p(z_i) = \int_{z_i - 1/2}^{z_i + 1/2} p_c(x)\,dx, \qquad L_R = -\log_2 p(\bm{z}).$$
 - **Note**:
   1. In Eq. (25) (`main.tex` line 450), the exponent is missing its square, writing $-\frac{1}{2}\bigl(\frac{z_i - \mu_m}{\sigma_m}\bigr)$ rather than $-\frac{1}{2}\bigl(\frac{z_i - \mu_m}{\sigma_m}\bigr)^2$. Consequently $p_c(z_i)$ grows exponentially as $z_i \to -\infty$ and is not integrable on $\mathbb{R}$.
@@ -47,7 +49,7 @@ All references below are to the compiled text of `main.tex` in version `arXiv:22
 
 ### 4. Gaussian decoder density and negative log-likelihood (Eqs. (40)–(41), `main.tex:557, 568`)
 
-- **Compiled statement (`arXiv:2201.10929v1`, Section IV-B2, Eqs. (39)–(41), `main.tex:546, 557, 568`)**:
+- **Compiled statement (`arXiv:2201.10929v3`, Section IV-B2, Eqs. (39)–(41), `main.tex:546, 557, 568`)**:
   After introducing $p(\bm{x} \mid \bm{z}) = \mathcal{N}(\bm{x}; \mu, \sigma^2 I_D)$ with $\mu = \hat{\bm{x}}$ in Eq. (39), Eqs. (40) and (41) (`main.tex` lines 557 and 568) write:
   $$p(\bm{x} \mid \bm{z}) = \frac{1}{\prod_{i=1}^{D}\sqrt{2\pi \sigma_i^2}} \exp\left(-\frac{1}{2}\left\|\frac{\bm{x} - \hat{\bm{x}}}{\sigma^2}\right\|^2\right),$$
   $$-\ln(p(\bm{x} \mid \bm{z})) = \frac{1}{2}\left\|\frac{\bm{x} - \hat{\bm{x}}}{\sigma^2}\right\|^2 + \frac{D}{2}\ln 2\pi + \frac{1}{2}\sum_{i=1}^{D}\ln \sigma_i^2.$$
@@ -60,7 +62,7 @@ All references below are to the compiled text of `main.tex` in version `arXiv:22
 
 ### 5. Contrastive Log-Ratio Upper Bound `I_CLUB` (Eq. (44), `main.tex:605`)
 
-- **Compiled statement (`arXiv:2201.10929v1`, Section IV-B2, Eq. (44), `main.tex:605`)**:
+- **Compiled statement (`arXiv:2201.10929v3`, Section IV-B2, Eq. (44), `main.tex:605`)**:
   $$I_{\text{CLUB}} := \mathbb{E}_{p(\bm{x},\bm{y})}[\log p(\bm{y} \mid \bm{x})]\,\mathbb{E}_{p(\bm{x})}\mathbb{E}_{p(\bm{y})}[\log p(\bm{y} \mid \bm{x})].$$
 - **Note**:
   In Eq. (44) (`main.tex` line 605), a subtraction sign is omitted between the two expectations, turning the difference $\mathbb{E}_{p(\bm{x},\bm{y})}[\log p(\bm{y} \mid \bm{x})] - \mathbb{E}_{p(\bm{x})}\mathbb{E}_{p(\bm{y})}[\log p(\bm{y} \mid \bm{x})]$ (correctly stated in Algorithm 4 line 10 at `main.tex:695-696`) into a product of two nonpositive expectations.
@@ -74,14 +76,14 @@ All references below are to the compiled text of `main.tex` in version `arXiv:22
 - **Title**: *Task-Oriented Image Semantic Communication Based on Rate-Distortion Theory*
 - **Author(s)**: Fangfang Liu, Wanjie Tong, Yang Yang, Zhengfen Sun, Caili Guo
 - **Copyright**: Copyright © 2022 Fangfang Liu, Wanjie Tong, Yang Yang, Zhengfen Sun, Caili Guo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.10929 (`arXiv:2201.10929v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2201.10929 (`arXiv:2201.10929v3`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, lemmas, propositions, and theorems in Sections III–IV and Appendices A–B of `arXiv:2201.10929v1` are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms:
+All mathematical definitions, lemmas, propositions, and theorems in Sections III–IV and Appendices A–B of `arXiv:2201.10929v3` are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms:
 
 - **Formalized mathematical scope**:
   - **Section III-A (System model, Eqs. (1)–(9))**: deterministic semantic codec pipeline (`SemanticCodec`), Rayleigh fading channel transfer (`rayleighChannelOutput`), and the resulting Markov chains (`Y - X - Z`, `Y - X - \hat{X}`, `Y - \hat{X} - \hat{Y}`, `X - Z - \hat{X}`) both noiselessly and across an independent Rayleigh fading channel (`isMarkovTriple_rayleigh_channel_rate`, `isMarkovTriple_rayleigh_channel_task`).
@@ -97,7 +99,7 @@ All mathematical definitions, lemmas, propositions, and theorems in Sections III
 - `Papers/arxiv_2201_10929/TaskDistortion.lean` — noiseless and Rayleigh fading channel Markov chains, rate and task data-processing inequalities, Lemma 1 (`taskDistortionRV_eq_condMutualInfo`, `taskDistortionRV_eq_sub_mutualInfo`, `expectedTaskDistortionKernel_eq_sub_mutualInfo`, `expectedTaskDistortionBase2_eq_sub_mutualInfoBase2`), and a Boolean non-vacuity witness.
 - `Papers/arxiv_2201_10929/SelfConsistent.lean` — Theorem 1 (`toscSr_selfConsistent_equations`), convex sufficiency (`toscSrLagrangian_le_of_selfConsistent`), alternating Blahut–Arimoto monotone descent (`blahutArimoto_step_monotone_descent`), fixed-decoder reduction (`blahutArimoto_fixed_decoder_reduction`), and a `Bool × Bool` stationary witness.
 - `Papers/arxiv_2201_10929/VariationalLoss.lean` — quantizer unbiasedness, Gaussian mixture bin probability and rate loss bounds, deterministic-encoder rate bound, coupled Barber–Agakov relaxation (`toscSrObjective_le_relaxedLoss`, `toscSrObjective_eq_relaxedLoss`), isotropic Gaussian decoder NLL–MSE identity (`gaussianDecoder_negLogLik_eq_expectedPixelDistortion`), DPI chain (`downstream_task_dpi_chain`), MINE/CLUB bounds (`mine_and_club_bounds`), and non-degenerate lossy and lossless witnesses.
-- `Papers/arxiv_2201_10929/Errata.lean` — compiling counterexamples on genuine carriers and sharp amended theorems for the four compiled formula discrepancies in `arXiv:2201.10929v1`.
+- `Papers/arxiv_2201_10929/Errata.lean` — compiling counterexamples on genuine carriers and sharp amended theorems for the four compiled formula discrepancies in `arXiv:2201.10929v3`.
 - `## Formalization Notes` — detailed mathematical notes on Theorem 1's explicit domain hypotheses and the four source discrepancies.
 
 Shared foundations reused across `Papers/arxiv_2201_10929/`:

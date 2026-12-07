@@ -18,17 +18,17 @@ public import PaperLib.NumberTheory.ExponentialSum.Monomial.VaalerSawtooth
 # Section 2 Auxiliary Lemmas (Lemmas 2.1, 2.2, and 2.3)
 
 This module formalizes the three auxiliary lemmas stated at the start of Section 2 of Wei Zhang,
-*On fractional sums of the divisor functions*, `arXiv:2207.00923v1` (lines 204--246), all under
+*On fractional sums of the divisor functions*, `arXiv:2207.00923v2` (lines 204--246), all under
 standard Lean axioms:
 
-1. **Lemma 2.1 (`\label{LWY}`, lines 204--223)**: the Liu--Wu--Yang trilinear monomial exponential
+1. **Lemma 2.1 (lines 204--223)**: the Liu--Wu--Yang trilinear monomial exponential
    sum bound for $S_\delta(H, M, N)$ (`trilinearSum`, `lemma_LWY`, `lemma_LWY_of_one_le`).
-2. **Lemma 2.2 (`\label{z3}`, lines 225--236)**: Vaaler's trigonometric polynomial approximation to
+2. **Lemma 2.2 (lines 225--236)**: Vaaler's trigonometric polynomial approximation to
    the sawtooth function $\psi(x) = x - \lfloor x \rfloor - 1/2$, together with a concrete
    counterexample (`not_norm_vaalerSawtoothUnsigned_sub_sawtooth_le`) refuting the literal unsigned
    formula in `main.tex:228` and the sharp repaired statement (`lemma_z3_vaaler_approx`) with the
    standard leading minus sign from Graham--Kolesnik Theorem A.6 / Vaaler Theorem 18.
-3. **Lemma 2.3 (`\label{z2}`, lines 240--246)**: the one-dimensional exponent-pair bound on a
+3. **Lemma 2.3 (lines 240--246)**: the one-dimensional exponent-pair bound on a
    dyadic interval $(X, 2X]$ (`lemma_z2`, `lemma_z2_finiteJet`).
 
 ## Main declarations
@@ -50,19 +50,19 @@ standard Lean axioms:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2207.00923v1`), Section 2 (lines 204--246):
-- Lemma 2.1 (`\label{LWY}`, lines 204--223): `trilinearSum`, `lemma_LWY`, `lemma_LWY_of_one_le`.
-- Lemma 2.2 (`\label{z3}`, lines 225--236): `vaalerSawtoothUnsigned`,
+`main.tex` (`arXiv:2207.00923v2`), Section 2 (lines 204--246):
+- Lemma 2.1 (lines 204--223): `trilinearSum`, `lemma_LWY`, `lemma_LWY_of_one_le`.
+- Lemma 2.2 (lines 225--236): `vaalerSawtoothUnsigned`,
   `not_norm_vaalerSawtoothUnsigned_sub_sawtooth_le`, `lemma_z3_weight_formula`,
   `lemma_z3_sawtooth_formula`, `lemma_z3_error_formula`, `lemma_z3_error_nonneg`,
   `lemma_z3_vaaler_approx`.
-- Lemma 2.3 (`\label{z2}`, lines 240--246): `lemma_z2`, `lemma_z2_finiteJet`.
+- Lemma 2.3 (lines 240--246): `lemma_z2`, `lemma_z2_finiteJet`.
 
 ## Formalization Notes
 
-In Lemma 2.2 (`\label{z3}`, `main.tex:228`), the definition of
+In Lemma 2.2 (`main.tex:228`), the definition of
 $\psi^*(x)$ omits the leading minus sign from Graham--Kolesnik Theorem A.6 / Vaaler Theorem 18
-(whereas `\label{c1}` at `main.tex:287-289` fixes the sawtooth sign convention
+(whereas equation (2.3) at `main.tex:287-289` fixes the sawtooth sign convention
 $\psi(x) = x - \lfloor x \rfloor - 1/2$). At $H = 1$ and $x = 1/4$, the unsigned sum gives
 $|\psi^*_{\mathrm{unsigned}}(1/4) - \psi(1/4)| = (2\pi)^{-1} + 1/4 > 1/4 = \delta(1/4)$
 (`not_norm_vaalerSawtoothUnsigned_sub_sawtooth_le`). Restoring the minus sign
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2207_00923
 section Lemma21
 
 /-- The denominator-perturbed trilinear monomial exponential sum $S_\delta(H, M, N)$ from
-Lemma 2.1 (`\label{LWY}`, `main.tex:207-210`):
+Lemma 2.1 (`main.tex:207-210`):
 $$S_\delta(H, M, N) := \sum_{H < h \le 2H} \sum_{M < m \le 2M} \sum_{N < n \le 2N}
   a(h, n)\, b(m)\, e\!\left(X \frac{M^\beta N^\gamma}{H^\alpha}
     \frac{h^\alpha}{m^\beta n^\gamma + \delta}\right).$$ -/
@@ -99,7 +99,7 @@ theorem trilinearSum_def (α β γ X H M N δ : ℝ) (a : ℕ → ℕ → ℂ) (
                 ((h : ℝ) ^ α / ((m : ℝ) ^ β * (n : ℝ) ^ γ + δ))) :=
   CircleMethod.trilinearMonomialSum_def α β γ X H M N δ a b
 
-/-- **Lemma 2.1 (`\label{LWY}`, `main.tex:204-223`)** for arbitrarily small
+/-- **Lemma 2.1 (`main.tex:204-223`)** for arbitrarily small
 $\varepsilon \in (0, 1/2]$ and all $X > 0$: for any $\alpha, \beta, \gamma > 0$ and any
 finite-jet exponent pair $(\kappa, \lambda)$,
 $$\|S_\delta(H, M, N)\| \le C \left(
@@ -124,7 +124,7 @@ theorem lemma_LWY {α β γ κ lam ε : ℝ}
             X ^ (-(1 : ℝ) / 2) * H * M * N) * X ^ ε :=
   CircleMethod.exists_norm_trilinearMonomialSum_le_of_le_half hα hβ hγ hpair hε hε_half
 
-/-- **Lemma 2.1 (`\label{LWY}`, `main.tex:204-223`)** for arbitrary $\varepsilon > 0$ and $X \ge 1$.
+/-- **Lemma 2.1 (`main.tex:204-223`)** for arbitrary $\varepsilon > 0$ and $X \ge 1$.
 -/
 theorem lemma_LWY_of_one_le {α β γ κ lam ε : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ)
@@ -233,13 +233,13 @@ theorem not_norm_vaalerSawtoothUnsigned_sub_sawtooth_le :
   rw [abs_of_nonneg (by linarith)] at h1
   linarith
 
-/-- **Lemma 2.2 (`\label{z3}`, `main.tex:226-227`)**: cotangent formula for Vaaler's weight
+/-- **Lemma 2.2 (`main.tex:226-227`)**: cotangent formula for Vaaler's weight
 $W(t) = \pi t (1 - |t|) \cot(\pi t) + |t|$ on $t \ne 0$ (in particular $0 < |t| < 1$). -/
 theorem lemma_z3_weight_formula {t : ℝ} (ht0 : 0 < |t|) :
     CircleMethod.vaalerWeight t = Real.pi * t * (1 - |t|) * Real.cot (Real.pi * t) + |t| :=
   CircleMethod.vaalerWeight_eq_cot_of_ne_zero (abs_pos.mp ht0)
 
-/-- **Lemma 2.2 (`\label{z3}`, repaired `main.tex:228`)**: Fourier expansion of Vaaler's sawtooth
+/-- **Lemma 2.2 (repaired `main.tex:228`)**: Fourier expansion of Vaaler's sawtooth
 approximant $\psi^*_H(x) = -\sum_{1 \le |h| \le H} (2\pi i h)^{-1} W(h/(H+1)) e(h x)$ (with the
 leading minus sign restored). -/
 theorem lemma_z3_sawtooth_formula (H : ℕ) (x : ℝ) :
@@ -250,7 +250,7 @@ theorem lemma_z3_sawtooth_formula (H : ℕ) (x : ℝ) :
           CircleMethod.stdExp ((h : ℝ) * x) :=
   CircleMethod.vaalerSawtooth_coe_eq_neg_sum H x
 
-/-- **Lemma 2.2 (`\label{z3}`, `main.tex:230-232`)**: Fourier expansion of Vaaler's Fejér majorant
+/-- **Lemma 2.2 (`main.tex:230-232`)**: Fourier expansion of Vaaler's Fejér majorant
 $\delta_H(x) = \frac{1}{2H + 2} \sum_{|h| \le H} (1 - |h|/(H+1)) e(h x)$. -/
 theorem lemma_z3_error_formula (H : ℕ) (x : ℝ) :
     (CircleMethod.vaalerError H x : ℂ) =
@@ -259,11 +259,11 @@ theorem lemma_z3_error_formula (H : ℕ) (x : ℝ) :
           ((1 - |(h : ℝ)| / ((H : ℝ) + 1) : ℝ) : ℂ) * CircleMethod.stdExp ((h : ℝ) * x) :=
   CircleMethod.vaalerError_coe_eq_sum H x
 
-/-- **Lemma 2.2 (`\label{z3}`, `main.tex:233`)**: nonnegativity $\delta_H(x) \ge 0$. -/
+/-- **Lemma 2.2 (`main.tex:233`)**: nonnegativity $\delta_H(x) \ge 0$. -/
 theorem lemma_z3_error_nonneg (H : ℕ) (x : ℝ) : 0 ≤ CircleMethod.vaalerError H x :=
   CircleMethod.vaalerError_nonneg H x
 
-/-- **Lemma 2.2 (`\label{z3}`, repaired `main.tex:234-235`)**: Vaaler's pointwise approximation
+/-- **Lemma 2.2 (repaired `main.tex:234-235`)**: Vaaler's pointwise approximation
 inequality $|\psi^*_H(x) - \psi(x)| \le \delta_H(x)$ for all $H \in \mathbb{N}$ and
 $x \in \mathbb{R}$. -/
 theorem lemma_z3_vaaler_approx (H : ℕ) (x : ℝ) :
@@ -277,7 +277,7 @@ end Lemma22
 
 section Lemma23
 
-/-- **Lemma 2.3 (`\label{z2}`, `main.tex:240-246`)**: for any Graham--Kolesnik exponent pair
+/-- **Lemma 2.3 (`main.tex:240-246`)**: for any Graham--Kolesnik exponent pair
 $(\kappa, \lambda)$ and monomial exponent $s > 0$, there exist $\varepsilon \in (0, 1/2)$ and
 $C > 0$ such that for all $X \ge 1$, $Y > 0$, and every phase $g$ satisfying the $s$-monomial
 derivative condition on $[X, 2X]$ with scale $Y$,
@@ -295,7 +295,7 @@ theorem lemma_z2 {κ lam s : ℝ}
   refine ⟨ε, hε0, hε1, C, hC, fun X Y g hX hY hg ↦ ?_⟩
   simpa [two_mul] using hbd X X Y g hX hX le_rfl hY hg
 
-/-- **Lemma 2.3 (`\label{z2}`, finite-jet form)**: for any finite-jet exponent pair
+/-- **Lemma 2.3 (finite-jet form)**: for any finite-jet exponent pair
 $(\kappa, \lambda)$ and monomial exponent $s > 0$, there exist a finite jet order
 $P \in \mathbb{N}$, $\varepsilon \in (0, 1/2)$, and $C > 0$ such that for all $X \ge 1$,
 $Y > 0$, and every phase $g$ satisfying `CircleMethod.HasMonomialSmoothScaleUpTo P g X X s Y ε`,

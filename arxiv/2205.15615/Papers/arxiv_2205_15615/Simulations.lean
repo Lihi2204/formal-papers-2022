@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixiang Ren, Xianxin Song, Yuan Fang, Ling
    Qiu, Jie Xu, "Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC",
-   arXiv:2205.15615 (v1), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
+   arXiv:2205.15615 (v2), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -48,7 +48,7 @@ and subspace-sign source discrepancies on `simChannel3` under standard Lean axio
 
 Corresponds to Section V (Numerical Results, Figures 2--4) and errata counterexamples for Sections
 III-B.2 and III-B.3 of Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, and Jie Xu, *Fundamental
-CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC* (`arXiv:2205.15615v1`).
+CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC* (`arXiv:2205.15615v2`).
 
 ## Formalization Notes
 

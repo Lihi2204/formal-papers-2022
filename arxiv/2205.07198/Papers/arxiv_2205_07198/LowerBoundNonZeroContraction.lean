@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Geometric Contraction Bounds for Non-Zero Velocity Mass Picard Iterates
 
 Proves the geometric contraction estimates for consecutive differences of the global Picard
-iterates `(uSeq, wSeq, uxSeq, wxSeq)` in Section 3 of `arXiv:2205.07198v3`, under standard Lean
+iterates `(uSeq, wSeq, uxSeq, wxSeq)` in Section 3 of `arXiv:2205.07198v4`, under standard Lean
 axioms.
 
 ## Main declarations
@@ -32,7 +32,7 @@ axioms.
 ## Source correspondence
 
 - Section 3 (`Proof of Theorem \ref{thm:lower-bound_non-zero}`, lines 831–950) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

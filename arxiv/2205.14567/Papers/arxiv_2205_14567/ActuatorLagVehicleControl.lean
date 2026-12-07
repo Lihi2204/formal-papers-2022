@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamas G. Molnar, Anil Alan,
    Adam K. Kiss, Aaron D. Ames, and Gábor Orosz, "Input-to-State Safety with Input Delay in
-   Longitudinal Vehicle Control", arXiv:2205.14567 (v1), https://arxiv.org/abs/2205.14567.
+   Longitudinal Vehicle Control", arXiv:2205.14567 (v2), https://arxiv.org/abs/2205.14567.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Actuator-Lag CAT Dynamics, Approximate Predictor, and Table 1 Witness
 
 Formalization of Section 4.3 (Eqs. `(31)–(32)`, lines 631–678) and the Table 1 parameter regime
-of `arXiv:2205.14567v1` (*Input-to-State Safety with Input Delay in Longitudinal Vehicle Control*):
+of `arXiv:2205.14567v2` (*Input-to-State Safety with Input Delay in Longitudinal Vehicle Control*):
 
 1. **Unmodeled First-Order Actuator Lag (`lagTruckField`, `lagTruck_projects_to_disturbed_truck`,
    `lagTruck_disturbance_bound`)**:

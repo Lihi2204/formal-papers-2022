@@ -24,9 +24,9 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Formalizes Sections 3, 4 (coupled equations of motion), 5, and 7.1 of Mohamed A. Shabara and
 Ossama Abdelkhalik, *Dynamic modeling of the motions of variable-shape wave energy converters*,
-`arXiv:2210.17297v1`, under standard Lean axioms.
+`arXiv:2210.17297v3`, under standard Lean axioms.
 
-## Main declarations & source correspondence (`Main_File.tex`, `arXiv:2210.17297v1`)
+## Main declarations & source correspondence (`Main_File.tex`, `arXiv:2210.17297v3`)
 
 * **Section 3 (lines 425–483)**: `compositeLagrangian`, `compositeLagrangian_rayleighRitz`,
   `discreteLagrangian`, partial/momentum derivatives (`hasDerivAt_discreteLagrangian_*`,
@@ -49,7 +49,7 @@ Ossama Abdelkhalik, *Dynamic modeling of the motions of variable-shape wave ener
 
 ## Formalization Notes
 
-* **Sign of $\boldsymbol{Q}^{pto}$ in `\label{EoMF_VSB}` (`arXiv:2210.17297v1`, line 887)**:
+* **Sign of $\boldsymbol{Q}^{pto}$ in `\label{EoMF_VSB}` (`arXiv:2210.17297v3`, line 887)**:
   Section 4.1 (`\label{eq:73_3}`, line 518) defines $\boldsymbol{Q}^{pto} = -[c\dot{z}, 0]^T$ with
   the dissipative minus sign included, and `\label{eq:49_5}`, `\label{eq:EOM_2w}` write
   $+\boldsymbol{Q}^{pto}(t)$ on the RHS. Line 887

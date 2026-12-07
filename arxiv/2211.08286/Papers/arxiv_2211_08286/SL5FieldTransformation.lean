@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Sun, "U-duality and Courant Algebroid
-   in Exceptional Field Theory", arXiv:2211.08286 (v1), https://arxiv.org/abs/2211.08286.
+   in Exceptional Field Theory", arXiv:2211.08286 (v2), https://arxiv.org/abs/2211.08286.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 # `SL(5)` Little Metric, Courant Anchor Mapping, and Non-Geometric U-Dual Frames
 
 Formalization of Section 4 of Rui Sun, *U-duality and Courant Algebroid in Exceptional Field
-Theory* (`arXiv:2211.08286v1`), under standard Lean axioms: `sl5ExtendedMetric` on
+Theory* (`arXiv:2211.08286v2`), under standard Lean axioms: `sl5ExtendedMetric` on
 `AntisymmPair 5`, 4D dualizations, `sl5ActionIntegrand` invariance, `5 × 5` `sl5LittleMetric`
 (geometric/non-geometric), repaired `sl5Vielbein`/`sl5VielbeinInv`, determinant law,
 `sl5TransformMatrix`, `sl5Anchor`, unique dual-frame reconstructions, and Frames I–III (including

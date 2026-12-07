@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,11 +14,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Papers.arxiv_2212_02376.Defs
 
 /-!
-# The DIAMOND Algorithm, Momentum Errors, and Lyapunov Potential (`arXiv:2212.02376v1`)
+# The DIAMOND Algorithm, Momentum Errors, and Lyapunov Potential (`arXiv:2212.02376v4`)
 
 Finite-horizon product probability law, single-loop decentralized momentum and gradient-tracking
 updates (`DIAMOND`), momentum estimation errors, decreasing step-size schedule, and Lyapunov
-potential function for `arXiv:2212.02376v1`, proved under standard Lean axioms.
+potential function for `arXiv:2212.02376v4`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,9 +37,9 @@ potential function for `arXiv:2212.02376v1`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec4_Algorithm.tex:39-105` (Algorithm 1 and Eqs. (3)–(8)):
+* `Sec4_Algorithm.tex:39-105` (Algorithm 1 and Eqs. (5)–(10)):
   `AgentStepSample`, `StepSample`, `AlgSample`, `agentStepMeasure`, `stepMeasure`, `algMeasure`,
   `DiamondInit`, `DiamondSchedule`, `DiamondState`, `diamondIter`.
 * `Sec5_ConvergenceAnalysis.tex:16-35`: `errF`, `errG`.
@@ -52,12 +52,15 @@ Anchored to compiled `arXiv:2212.02376v1`:
 
 ## Formalization notes
 
-* `Sec5_ConvergenceAnalysis.tex:143-156` (Theorem 1):
+* `Sec5_ConvergenceAnalysis.tex:141-156` (Theorem 1):
   (a) `printedCBarU` gives `1 - 3 \bar{c}_u \bar{c}_η = 0`, repaired in `cBarU` using
       `1 / (6 \bar{c}_η)`;
   (b) `printedCBarY` and `printedCBeta` use `L_f` instead of `L_f²`, repaired in `cBarY` and
       `cBeta`;
-  (c) `alphaMax` strengthens `\bar{c}_u (1 - λ)² / 30` to `\bar{c}_u (1 - λ)³ / 40` and includes
+  (c) `cGamma` uses `\bar{c}_γ` in place of the misprinted `\bar{c}_r` (`line 145`), and
+      `theoremSchedule` initializes `η_0 = γ_0 = 1` (left implicit in `line 141`, matching
+      `p_{-1} = v_{-1} = 0` at `Sec4_Algorithm.tex:54` and Step 7 at `lines 313-314`);
+  (d) `alphaMax` strengthens `\bar{c}_u (1 - λ)² / 30` to `\bar{c}_u (1 - λ)³ / 40` and includes
       `(1 - λ) / 2` and momentum bounds `η_{t+1}, γ_{t+1} ≤ 1`.
 -/
 
@@ -574,8 +577,8 @@ theorem BilevelParams.alphaMax_def (pm : BilevelParams) (m K : ℕ) (lam : ℝ) 
                           (min ((1 - lam) / 2)
                             (min (1 / Real.sqrt (pm.cEta m K))
                               (min (1 / Real.sqrt (pm.cGamma m K))
-                                (1 / (pm.cBeta m * (pm.μ_g + pm.L_g))))))))))))))) := by
-  rfl
+                                (1 / (pm.cBeta m * (pm.μ_g + pm.L_g))))))))))))))) :=
+  by rfl
 
 /-- Base Lyapunov functional `𝔅_t` combining `l(x̄_t)`, lower-level optimality gap, consensus
 error, and gradient-tracking consensus error. -/

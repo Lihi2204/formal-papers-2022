@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Orvieto, Hans Kersting, Frank
    Proske, Francis Bach, Aurelien Lucchi, "Anticorrelated Noise Injection for Improved
-   Generalization", arXiv:2202.02831 (v1), https://arxiv.org/abs/2202.02831. Original paper
+   Generalization", arXiv:2202.02831 (v3), https://arxiv.org/abs/2202.02831. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 This module formalizes the widening valley loss landscape, coupled PGD and Anti-PGD dynamics,
 and Theorem 3.1 Part 1 (PGD divergence lower bound, exit from `D_α`, and zero-noise phase
-transition) of `arXiv:2202.02831v1`.
+transition) of `arXiv:2202.02831v3`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ transition) of `arXiv:2202.02831v1`.
 
 Corresponds to Section 3 (`sec:widevalley`, Eqs. `eq:def_wv`, `eq:gradientHessianWV`,
 `eq:trace_of_hessian_wv`, Theorem `thm:main_tube` item 1) and Appendix C.2
-(`app:proof_of_main_result`) of `arXiv:2202.02831v1`.
+(`app:proof_of_main_result`) of `arXiv:2202.02831v3`.
 
 ## Formalization Notes
 

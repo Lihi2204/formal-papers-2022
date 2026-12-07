@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 # Main Duality Theorems and Optimal Solution Characterizations
 
 This module formalizes the main conic duality and geometric characterization results of Sections 1,
-2, and 3 of `arXiv:2211.02522v1` under standard Lean axioms.
+2, and 3 of `arXiv:2211.02522v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,29 +57,29 @@ This module formalizes the main conic duality and geometric characterization res
 
 ## Source correspondence
 
-- Section 1 textbook theorem (`arXiv:2211.02522v1`, `main.tex` lines 99–118):
+- Section 1 textbook theorem (`arXiv:2211.02522v2`, `main.tex` lines 99–118):
   `sdp_slater_optVal_eq`, `sdp_slater_strong_duality`,
   `errata_section1_slater_attainment_counterexample`,
   `errata_section1_cone_restricted_dual_counterexample`.
-- `Theorem 3.1` (`arXiv:2211.02522v1`, `main.tex` lines 205–207, 269–282):
+- `Theorem 3.1` (`arXiv:2211.02522v2`, `main.tex` lines 205–207, 269–282):
   `exists_primal_eq_of_dualOptimal_mem_interior`,
   `exists_primal_eq_of_dualOptimal_mem_interior_of_attainsMax`.
-- `Theorem 3.2` (`arXiv:2211.02522v1`, `main.tex` lines 208–210):
+- `Theorem 3.2` (`arXiv:2211.02522v2`, `main.tex` lines 208–210):
   `exists_dual_eq_of_primalOptimal_mem_interior`,
   `exists_dual_eq_of_primalOptimal_mem_interior_of_attainsMax`.
-- `Theorem 2.1` / `Corollary 3.7` and `(1.2)a–c` (`arXiv:2211.02522v1`, `main.tex` lines 137, 179,
+- `Theorem 2.1` / `Corollary 3.7` and `(1.2)a–c` (`arXiv:2211.02522v2`, `main.tex` lines 137, 179,
   192–194, 298–300): `strong_duality_of_interior_optimal`,
   `strong_duality_of_interior_optimal_of_attainsMax_min`,
   `strong_duality_of_interior_optimal_of_attainsMin_max`,
   `strong_duality_of_interior_optimal_of_attainsMax_max`.
-- Geometric boundary characterization (`arXiv:2211.02522v1`, `main.tex` line 202):
+- Geometric boundary characterization (`arXiv:2211.02522v2`, `main.tex` line 202):
   `dualOptimalSet_subset_frontier_of_not_exists_eq`,
   `primalOptimalSet_subset_frontier_of_not_exists_eq`,
   `strictRecessionDualSet_nonneg_eq_empty_of_not_exists_eq`,
   `strictRecessionPrimalSet_nonpos_eq_empty_of_not_exists_eq`.
-- `Lemma 3.10` (`arXiv:2211.02522v1`, `main.tex` lines 309–327): `not_both_inner_le_and_dual_neg`.
+- `Lemma 3.10` (`arXiv:2211.02522v2`, `main.tex` lines 309–327): `not_both_inner_le_and_dual_neg`.
 - Repaired `Theorem 3.8`, `Theorem 3.9`, and `Theorem 2.2` / `Corollary 3.11`
-  (`arXiv:2211.02522v1`, `main.tex` lines 197–199, 302–307, 329–361):
+  (`arXiv:2211.02522v2`, `main.tex` lines 197–199, 302–307, 329–361):
   `exists_primal_eq_of_strictRecessionDual`,
   `exists_primal_eq_of_strictRecessionDual_of_mem_posDualCone`,
   `exists_dual_eq_of_strictRecessionPrimal`,

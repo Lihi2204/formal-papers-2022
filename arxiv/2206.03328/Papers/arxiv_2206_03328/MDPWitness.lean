@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaan Ul Haque, Vivek Borkar,
-   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v1),
+   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v2),
    https://arxiv.org/abs/2206.03328. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import «Papers».arxiv_2206_03328.SSPQlearning
 
 Constructs a genuine, non-degenerate concrete proper unichain MDP `(witnessMDP, witnessCost)` on
 `Fin 2 × Bool` with reference state `0 : Fin 2`, instantiating `SSPBellman` and `SSPQlearning`
-from `arXiv:2206.03328v1` under standard Lean axioms.
+from `arXiv:2206.03328v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ from `arXiv:2206.03328v1` under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.03328v1`):
+* `main.tex` (`arXiv:2206.03328v2`):
   * Sections 2.1–2.2, 3, and 5.1 (`witnessMDP`, `witnessCost`, `witness_ssp_and_rvi_instantiation`).
 -/
 

@@ -1,5 +1,7 @@
 # An Efficient Implementation of Graph-Based Invariant Set Algorithm for Constrained Nonlinear Dynamical Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Benjamin Decardi-Nelson and Jinfeng Liu, *An efficient implementation of
 graph-based invariant set algorithm for constrained nonlinear dynamical systems*
 (`arXiv:2202.06111v1`), verified in Lean with standard Lean axioms (`propext`, `Classical.choice`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad A. Nazari, Gonzalo Seco-Granados,
    Pontus Johannisson, Henk Wymeersch, "MmWave 6D Radio Localization with a Snapshot Observation
-   from a Single BS", arXiv:2204.05189 (v1), https://arxiv.org/abs/2204.05189. Original paper
+   from a Single BS", arXiv:2204.05189 (v2), https://arxiv.org/abs/2204.05189. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Provides concrete non-degenerate intended-domain witnesses built directly from t
 simulation configuration of `main.tex`
 (, lines 949–999) and compiling counterexamples on genuine
 canonical carriers for all five discrepancies documented in `Papers/arxiv_2204_05189/README.md`
-(`## Formalization Notes`, `arXiv:2204.05189v1`), proved in Lean with standard Lean axioms.
+(`## Formalization Notes`, `arXiv:2204.05189v2`), proved in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ canonical carriers for all five discrepancies documented in `Papers/arxiv_2204_0
   `oeb = √3`, `peb = √3`, `ipeb = √3`, `seb = 1`, and all four RMSE lower bounds.
 * `erratum1_lemma1_antiparallel`, `erratum2_appendixB_delta2Check`,
   `erratum3_appendixB_strictInequality`, `erratum4_step2_rho0_neg`, `erratum5_step3_bias_sign`:
-  compiling counterexamples for the five compiled `arXiv:2204.05189v1` discrepancies.
+  compiling counterexamples for the five compiled `arXiv:2204.05189v2` discrepancies.
 
 ## Source correspondence
 
@@ -777,7 +777,7 @@ theorem table1_ccrb_witness :
 
 end TableICCRBWitness
 
-/-! ### 3. Counterexamples for `README.md` (`## Formalization Notes`, `arXiv:2204.05189v1`) -/
+/-! ### 3. Counterexamples for `README.md` (`## Formalization Notes`, `arXiv:2204.05189v2`) -/
 
 section ErrataCounterexamples
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Tactic
 /-!
 # New `(4r)`-Type Restricted Arrays, uDOFs, Redundancy Ratio, and Weights
 Formalizes Section III-A, Table II (rows 8–10), and Appendix A of Shidong Zhang et al., "Enhanced
-Low-Redundancy Restricted Array for Direction of Arrival Estimation" (`arXiv:2208.05263v1`).
+Low-Redundancy Restricted Array for Direction of Arrival Estimation" (`arXiv:2208.05263v3`).
 ## Main declarations
 - `new4rType1Spacings`–`new4rType3Spacings`, `new4rType1Pattern`–`new4rType3Pattern`,
   `new4rType1Positions`–`new4rType3Positions`: spacing patterns and closed-form position sets.
@@ -38,9 +38,9 @@ Low-Redundancy Restricted Array for Direction of Arrival Estimation" (`arXiv:220
 - Theorem 2 (`\label{mutual}`, Eqs. (20)–(22); proof displays Eqs. (23)–(24)):
   `weight_new4rType1`–`weight_new4rType3`.
 ## Formalization Notes
-- `arXiv:2208.05263v1`, Eq. (16) (`\label{position-rep03}`, line 651): `2r - 2, 2r - 1` precedes
+- `arXiv:2208.05263v3`, Eq. (16) (`\label{position-rep03}`, line 651): `2r - 2, 2r - 1` precedes
   `4r - 2` rather than `2r - 1, 2r` (`two_mul_not_mem_new4rType3Positions`).
-- `arXiv:2208.05263v1`, Appendix A, Example 1 (line 1803):
+- `arXiv:2208.05263v3`, Appendix A, Example 1 (line 1803):
   `T_8 \cup T_8 \cup T_{10}` repeats `T_8` in place of `T_9` (`fifty_not_mem_example1_block4_typo`).
 -/
 public section

@@ -12,10 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2201_09411.GaussianWienerSeries
-public import Papers.arxiv_2201_09411.IndexFunctions
 public import Papers.arxiv_2201_09411.SingularShowalter
 
 import Mathlib.Analysis.Normed.Group.Tannery
+import Papers.arxiv_2201_09411.IndexFunctions
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -60,8 +60,8 @@ downstream modules:
 ## Source correspondence
 
 * `ChenZhang.tex` (`arXiv:2201.09411v1`):
-  Section 1 (, , lines 115–123) and
-  Section 2 (, , lines 145–182, 289–307).
+  Section 1 (Eqs. (5), (6), lines 115–123) and
+  Section 2 (Proposition 1, Eqs. (7)–(9); Proposition 3, Eqs. (16)–(18), lines 145–182, 289–307).
 -/
 
 public section
@@ -984,7 +984,7 @@ private lemma orthonormal_coe_u {A : X →L[ℝ] Y}
   (LinearMap.ker (A : X →ₗ[ℝ] Y))ᗮ.subtypeₗᵢ.orthonormal_comp_iff.mpr u.orthonormal
 
 /-- Infinite-dimensional $Q$-Wiener process $B_t = \sum_j \sqrt{q_j}\, \beta_j(t)\, u_j$ in
-`Lp X 2 P` along a Hilbert basis `u` of `(ker A)ᗮ` (, line 120). -/
+`Lp X 2 P` along a Hilbert basis `u` of `(ker A)ᗮ` (Eq. (6), line 120). -/
 noncomputable def qWienerL2 {A : X →L[ℝ] Y} (hβ : IsIndepBrownianFamily β P)
     (u : HilbertBasis ℕ ℝ (LinearMap.ker (A : X →ₗ[ℝ] Y))ᗮ) (q : ℕ → ℝ) (t : ℝ≥0) :
     Lp X 2 P :=

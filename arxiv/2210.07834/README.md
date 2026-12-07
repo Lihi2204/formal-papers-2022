@@ -1,5 +1,7 @@
 # An Atom's Worth of Anonymity (`arXiv:2210.07834v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jouko Väänänen, *"An atom's worth of anonymity"* (`arXiv:2210.07834v1`),
 built on `Mathlib` and `PaperLib.Logic.TeamSemantics.FirstOrder`.
 

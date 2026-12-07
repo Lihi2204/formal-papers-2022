@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2208_06177.WaitOne
 # Optimal Threshold Bound and Zero-Wait Dominance for the `Wait-1` Policy
 
 This module formalizes the threshold optimization analysis for the single-packet waiting policy
-(`Wait-1`) in Section V-C and Appendix F of `arXiv:2208.06177v1` under standard Lean axioms:
+(`Wait-1`) in Section V-C and Appendix F of `arXiv:2208.06177v2` under standard Lean axioms:
 
 1. The quadratic auxiliary polynomial `waitOneQuad`, the exact rational difference identity between
    `zwOneAvgAoI` and `waitOneAvgAoI`, and the resulting sign characterization for comparing a
@@ -71,7 +71,7 @@ This module formalizes the threshold optimization analysis for the single-packet
 
 ## Formalization notes
 
-* In `arXiv:2208.06177v1`, Corollary 2 (`\label{Z_W_1&1_Packet}`, `main.tex:946`), solving the
+* In `arXiv:2208.06177v2`, Corollary 2 (`\label{Z_W_1&1_Packet}`, `main.tex:946`), solving the
   threshold-`2` inequality `2 * μ ^ 2 + 2 * γ * μ - γ ≤ 0` (`2 * μ ^ 2 ≤ γ * (1 - 2 * μ)`) for `γ`
   yields `γ ≥ 2 * μ ^ 2 / (1 - 2 * μ)` only when `1 - 2 * μ > 0` (`μ < 1 / 2`). When `μ > 1 / 2`,
   `1 - 2 * μ < 0` reverses the inequality upon division, making `2 * μ ^ 2 / (1 - 2 * μ)` negative

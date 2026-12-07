@@ -55,7 +55,7 @@ of Pinamonti, Verzellesi, and Wang (`arXiv:2202.14008`).
   subunit-time infimum `inf { δ ≥ 0 | ∃ subunit γ : [0, δ] → U, γ(0) = x, γ(δ) = y }`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal InnerProductSpace Matrix Topology
 open MeasureTheory Set Filter
@@ -72,7 +72,7 @@ variable {V U U₁ U₂ : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- `V` is compactly contained in `U` (`V ⋐ U`) if `V` is open, `closure V` is compact, and
 `closure V ⊆ U`. -/
-def CompactlyContained (V U : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
+@[expose] def CompactlyContained (V U : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsOpen V ∧ IsCompact (closure V) ∧ closure V ⊆ U
 
 lemma compactlyContained_def (V U : Set (EuclideanSpace ℝ (Fin n))) :
@@ -117,7 +117,7 @@ section ClassicalHoriz
 variable (X : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
 
 /-- The `m × n` coefficient matrix `C(x) = [X_j(x)_i]` of a family of vector fields `X`. -/
-def coeffMatrix (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin m) (Fin n) ℝ :=
+@[expose] def coeffMatrix (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun j i ↦ X j x i
 
 lemma coeffMatrix_def (x : EuclideanSpace ℝ (Fin n)) :
@@ -138,7 +138,7 @@ lemma coeffMatrix_transpose_mulVec (x : EuclideanSpace ℝ (Fin n)) (a : Euclide
   ext i; simp [Matrix.mulVec, dotProduct, coeffMatrix_apply, mul_comm]
 
 /-- The classical horizontal gradient `Xu(x) = (fderiv u x (X₁ x), ..., fderiv u x (Xₘ x))`. -/
-noncomputable def classicalXGrad (u : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def classicalXGrad (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun j ↦ fderiv ℝ u x (X j x)
 
@@ -199,7 +199,7 @@ lemma classicalXGrad_inner_eq_fderiv (u : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- The symmetrized horizontal Hessian `X²u(x)` with `(i, j)` entry
 `(X_i (X_j u)(x) + X_j (X_i u)(x)) / 2`. -/
-noncomputable def horizHessian (u : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def horizHessian (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦
     (fderiv ℝ (fun y ↦ fderiv ℝ u y (X j y)) x (X i x) +
@@ -255,7 +255,7 @@ variable (U : Set (EuclideanSpace ℝ (Fin n)))
 /-- A curve `γ : ℝ → ℝⁿ` is horizontal on `[a, b]` inside `U` with measurable control
 `A : ℝ → ℝᵐ` if `γ` is absolutely continuous on `[a, b]`, stays in `U` on `[a, b]`, and satisfies
 `γ'(t) = ∑ j, A_j(t) X_j(γ(t))` for almost every `t ∈ (a, b]`. -/
-def IsHorizontalCurveOn (a b : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin n))
+@[expose] def IsHorizontalCurveOn (a b : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin n))
     (A : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
   AbsolutelyContinuousOnInterval γ a b ∧ (∀ t ∈ Icc a b, γ t ∈ U) ∧
     AEStronglyMeasurable A (volume.restrict (Ioc a b)) ∧
@@ -278,7 +278,7 @@ lemma isHorizontalCurveOn_iff (a b : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin 
 
 /-- A curve `γ : ℝ → ℝⁿ` is subunit on `[0, δ]` in `U` if `0 ≤ δ` and `γ` is horizontal on
 `[0, δ]` with a measurable control `A` satisfying `‖A(t)‖ ≤ 1` a.e. on `(0, δ]`. -/
-def IsSubunitCurve (δ : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsSubunitCurve (δ : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
   0 ≤ δ ∧ ∃ A : ℝ → EuclideanSpace ℝ (Fin m),
     IsHorizontalCurveOn X U 0 δ γ A ∧ ∀ᵐ t ∂volume.restrict (Ioc 0 δ), ‖A t‖ ≤ 1
 
@@ -295,7 +295,7 @@ lemma isSubunitCurve_iff (δ : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin n)) :
 
 /-- The Carnot–Carathéodory extended distance `d_X(x, y)` on `U`, defined as the infimum of
 durations `δ ≥ 0` of subunit curves in `U` joining `x` to `y`. -/
-noncomputable def ccEDist (x y : EuclideanSpace ℝ (Fin n)) : ℝ≥0∞ :=
+@[expose] noncomputable def ccEDist (x y : EuclideanSpace ℝ (Fin n)) : ℝ≥0∞ :=
   ⨅ (δ : ℝ≥0) (_ : ∃ γ, IsSubunitCurve X U δ γ ∧ γ 0 = x ∧ γ δ = y), (δ : ℝ≥0∞)
 
 lemma ccEDist_def (x y : EuclideanSpace ℝ (Fin n)) :
@@ -303,14 +303,15 @@ lemma ccEDist_def (x y : EuclideanSpace ℝ (Fin n)) :
       ⨅ (δ : ℝ≥0) (_ : ∃ γ, IsSubunitCurve X U δ γ ∧ γ 0 = x ∧ γ δ = y), (δ : ℝ≥0∞) := rfl
 
 /-- The real-valued Carnot–Carathéodory distance `d_X(x, y)` on `U`. -/
-noncomputable def ccDist (x y : EuclideanSpace ℝ (Fin n)) : ℝ := (ccEDist X U x y).toReal
+@[expose] noncomputable def ccDist (x y : EuclideanSpace ℝ (Fin n)) : ℝ :=
+  (ccEDist X U x y).toReal
 
 lemma ccDist_def (x y : EuclideanSpace ℝ (Fin n)) :
     ccDist X U x y = (ccEDist X U x y).toReal := rfl
 
 /-- `(U, d_X)` is a Carnot–Carathéodory space if `U` is open and connected, each `X_j` is
 continuous on `U`, and `ccEDist X U x y` is finite for all `x, y ∈ U`. -/
-def IsCarnotSpace : Prop :=
+@[expose] def IsCarnotSpace : Prop :=
   IsOpen U ∧ IsConnected U ∧ (∀ j, ContinuousOn (X j) U) ∧ ∀ x ∈ U, ∀ y ∈ U, ccEDist X U x y ≠ ⊤
 
 lemma isCarnotSpace_def :
@@ -324,7 +325,7 @@ lemma isCarnotSpace_iff :
 
 /-- Condition `(X1)`: `(U, d_X)` is a Carnot–Carathéodory space and `d_X` is continuous on
 `U × U` with respect to the Euclidean topology. -/
-def ConditionX1 : Prop :=
+@[expose] def ConditionX1 : Prop :=
   IsCarnotSpace X U ∧ ContinuousOn (Function.uncurry (ccDist X U)) (U ×ˢ U)
 
 lemma conditionX1_def :
@@ -337,7 +338,7 @@ lemma conditionX1_iff :
       IsCarnotSpace X U ∧ ContinuousOn (Function.uncurry (ccDist X U)) (U ×ˢ U) := Iff.rfl
 
 /-- Condition `(X2)`: each vector field `X_j` is `C²` on `U`. -/
-def ConditionX2 : Prop := ∀ j : Fin m, ContDiffOn ℝ 2 (X j) U
+@[expose] def ConditionX2 : Prop := ∀ j : Fin m, ContDiffOn ℝ 2 (X j) U
 
 lemma conditionX2_def : ConditionX2 X U = ∀ j : Fin m, ContDiffOn ℝ 2 (X j) U := rfl
 
@@ -747,7 +748,7 @@ variable (u : EuclideanSpace ℝ (Fin n) → ℝ)
 variable (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
 
 /-- The horizontal divergence `div(φ · C(x)) = ∑_i ∂_i (∑_j φ_j(x) X_j(x)_i)`. -/
-noncomputable def horizDiv (φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+@[expose] noncomputable def horizDiv (φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, fderiv ℝ (fun y ↦ ∑ j : Fin m, φ y j * X j y i) x (EuclideanSpace.single i 1)
 
@@ -759,7 +760,7 @@ lemma horizDiv_def (φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin 
 /-- `g : ℝⁿ → ℝᵐ` is the weak (distributional) horizontal gradient of `u : ℝⁿ → ℝ` on `U` if
 `u` and `g` are locally integrable on `U` and
 `∫_U ⟨g, φ⟩ = -∫_U u · horizDiv X φ` for every `φ ∈ C^∞_c(U, ℝᵐ)`. -/
-def HasWeakXGradOn : Prop :=
+@[expose] def HasWeakXGradOn : Prop :=
   LocallyIntegrableOn u U volume ∧ LocallyIntegrableOn g U volume ∧
     ∀ φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m),
       ContDiff ℝ (⊤ : ℕ∞) φ → HasCompactSupport φ → tsupport φ ⊆ U →
@@ -782,7 +783,7 @@ lemma hasWeakXGradOn_iff :
 
 /-- Horizontal Sobolev space `W^{1,p}_X(U)`: functions `u ∈ L^p(U)` admitting a weak horizontal
 gradient `g ∈ L^p(U, ℝᵐ)`. -/
-def MemWX1p : Prop :=
+@[expose] def MemWX1p : Prop :=
   MemLp u p (volume.restrict U) ∧ ∃ g, HasWeakXGradOn X U u g ∧ MemLp g p (volume.restrict U)
 
 lemma memWX1p_def :
@@ -796,7 +797,7 @@ lemma memWX1p_iff :
 
 /-- Local horizontal Sobolev space `W^{1,p}_{X,loc}(U)`: functions belonging to `W^{1,p}_X(V)`
 for every `V ⋐ U`. -/
-def MemWX1pLoc : Prop := ∀ V, CompactlyContained V U → MemWX1p X V p u
+@[expose] def MemWX1pLoc : Prop := ∀ V, CompactlyContained V U → MemWX1p X V p u
 
 lemma memWX1pLoc_def :
     MemWX1pLoc X U p u = ∀ V, CompactlyContained V U → MemWX1p X V p u := rfl
@@ -807,7 +808,8 @@ lemma memWX1pLoc_iff :
 
 /-- Horizontal `C¹_X(U)` regularity: `u` is continuous on `U` and admits a continuous weak
 horizontal gradient on `U`. -/
-def IsC1XOn : Prop := ContinuousOn u U ∧ ∃ g, ContinuousOn g U ∧ HasWeakXGradOn X U u g
+@[expose] def IsC1XOn : Prop :=
+  ContinuousOn u U ∧ ∃ g, ContinuousOn g U ∧ HasWeakXGradOn X U u g
 
 lemma isC1XOn_def :
     IsC1XOn X U u = (ContinuousOn u U ∧ ∃ g, ContinuousOn g U ∧ HasWeakXGradOn X U u g) := rfl
@@ -818,7 +820,7 @@ lemma isC1XOn_iff :
 
 /-- Horizontal `C²_X(U)` regularity: `u` is `C¹_X(U)` and every coordinate of its continuous weak
 horizontal gradient is again `C¹_X(U)`. -/
-def IsC2XOn : Prop :=
+@[expose] def IsC2XOn : Prop :=
   ContinuousOn u U ∧
     ∃ g, ContinuousOn g U ∧ HasWeakXGradOn X U u g ∧ ∀ j : Fin m, IsC1XOn X U (fun x ↦ g x j)
 
@@ -832,7 +834,8 @@ lemma isC2XOn_iff :
       ∀ j : Fin m, IsC1XOn X U (fun x ↦ g x j) := Iff.rfl
 
 /-- Horizontal Lipschitz continuity `Lip_X(U)` with respect to `ccDist X U`. -/
-def IsXLipschitzOn : Prop := ∃ L : ℝ≥0, ∀ x ∈ U, ∀ y ∈ U, |u x - u y| ≤ L * ccDist X U x y
+@[expose] def IsXLipschitzOn : Prop :=
+  ∃ L : ℝ≥0, ∀ x ∈ U, ∀ y ∈ U, |u x - u y| ≤ L * ccDist X U x y
 
 lemma isXLipschitzOn_def :
     IsXLipschitzOn X U u = ∃ L : ℝ≥0, ∀ x ∈ U, ∀ y ∈ U, |u x - u y| ≤ L * ccDist X U x y := rfl

@@ -55,12 +55,12 @@ Corresponds to the following parts of `main.tex`
 
 - Lebesgue-point convention (Section 2.1, line 217): `IsLebesguePoint`,
   `IsLebesguePoint.tendsto_average`.
-- Definition of `\partial_{X, N} u(x)` and Proposition 2.2 (`\label{equivalenza}`, Section 2.3,
+- Definition of `\partial_{X, N} u(x)` and Proposition 2.2 (Section 2.3,
   lines 464–518): `IsAdmissibleNullSet`, `subgradient`,
   `subgradient_nonempty`, `subgradient_isBounded`,
   `subgradient_eq_iInter`, `subgradient_eq_singleton_of_continuousOn`,
   `proposition_equivalenza`.
-- Lemma 2.7 (`\label{sublevel}`, Section 2.3, lines 626–649):
+- Lemma 2.7 (Section 2.3, lines 626–649):
   `le_of_mem_subgradient_of_isQuasiconvex`, `lemma_sublevel`.
 
 ## Formalization notes
@@ -68,7 +68,7 @@ Corresponds to the following parts of `main.tex`
 None. Note that `IsLebesguePoint` uses the standard $L^1$-oscillation condition
 `⨍ y in Metric.ball x r, ‖g y - g x‖ ∂volume → 0`, which holds a.e. for every locally integrable
 map and directly implies both `⨍ y in Metric.ball x r, g y ∂volume → g x` and the local
-$L^\infty$ pointwise bound `‖g x‖ ≤ L`. Also, in the proof of Lemma 2.7 (`\label{sublevel}`), the
+$L^\infty$ pointwise bound `‖g x‖ ≤ L`. Also, in the proof of Lemma 2.7, the
 source assumes `N ⊆ V` and defines `\sub u(x)` over `U`, whereas for `x ∈ V` and `V ⊆ U` open the
 two subgradients coincide (`subgradient_eq_of_isOpen_subset`).
 -/
@@ -620,7 +620,7 @@ theorem subgradient_eq_singleton_of_continuousOn
       exact ⟨y, hy_tendsto, hyUN, (hg x hx).tendsto.comp hy_within⟩
   rw [subgradient_def, hlim, convexHull_singleton, closure_singleton]
 
-/-- Bundled statement of Proposition 2.2 (`\label{equivalenza}`) for `u ∈ W^{1,∞}_{X,loc}(U)`
+/-- Bundled statement of Proposition 2.2 for `u ∈ W^{1,∞}_{X,loc}(U)`
 with weak horizontal gradient `g` and admissible null set `N`. -/
 theorem proposition_equivalenza
     {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
@@ -652,7 +652,7 @@ section Sublevel
 
 variable {n m : ℕ}
 
-/-- Lemma 2.7 (`\label{sublevel}`), core form: if `f` is continuous on `U × ℝ × ℝᵐ`, quasiconvex
+/-- Lemma 2.7, core form: if `f` is continuous on `U × ℝ × ℝᵐ`, quasiconvex
 in the third argument, `u` is continuous on `U`, and `f (y, u y, g y) ≤ K` holds for every
 `y ∈ V \ N` on an open set `V ⊆ U`, then `f (x, u x, w) ≤ K` holds for every `x ∈ V` and every
 `w ∈ subgradient U g N x`. -/
@@ -710,7 +710,7 @@ theorem le_of_mem_subgradient_of_isQuasiconvex
     exact le_of_tendsto hf_lim hle_ev
   exact closure_minimal (convexHull_min hlim_sub hsub_conv) hsub_closed hw
 
-/-- Lemma 2.7 (`\label{sublevel}`), exact paper statement: if `f (y, u y, g y) ≤ K` holds
+/-- Lemma 2.7, exact paper statement: if `f (y, u y, g y) ≤ K` holds
 on `V \ N` for an open set `V ⊆ U` (in particular, when `f (y, u y, g y) ≤ K` holds
 `volume.restrict V`-a.e. and `N` contains the failure set and non-Lebesgue points of `g` in `V`),
 then `f (x, u x, w) ≤ K` for every `x ∈ V` and every `w ∈ subgradient U g N x`. -/

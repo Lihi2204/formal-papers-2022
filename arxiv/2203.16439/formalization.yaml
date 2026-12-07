@@ -28,7 +28,7 @@ sources:
     url: "https://arxiv.org/abs/2203.16439"
     source_category: "arxiv"
     arxiv: "2203.16439"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-03-30"
     updated_date: "2022-06-22"
     doi: "10.1007/s11424-023-2276-8"

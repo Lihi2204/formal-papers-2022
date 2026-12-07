@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 # Infinitesimal Perturbation Analysis (IPA): Cost Gradient and Uncertainty Sensitivity
 
 Formalizes the parameterization-independent Infinitesimal Perturbation Analysis (IPA) equations
-from Section V (`\label{sec:ipa}`) of `arXiv:2210.01294v1`:
+from Section V (`sections/optimization.tex:1-36`) of `arXiv:2210.01294v1`:
 1. Telescoping Leibniz differentiation of the finite-horizon average uncertainty cost across
    moving hybrid event times (`leibniz_integral_moving_events`, `leibniz_cost_moving_events`).
 2. Hybrid state and uncertainty sensitivity jump equations and inter-event ODEs
@@ -28,24 +28,27 @@ from Section V (`\label{sec:ipa}`) of `arXiv:2210.01294v1`:
    `ipa_uncertainty_cont_of_pos`, `ipa_uncertainty_reset`).
 
 Mode-specific IPA sensitivity equations for the optimal and practical parameterizations live in
-`Papers.«arxiv-2210.01294».ParamSensitivity`, and the simplex projected steepest-descent direction
-subproblem (`\label{min:LP}`) and Section V witness live in
-`Papers.«arxiv-2210.01294».SimplexDescent`.
+`Papers.arxiv_2210_01294.ParamSensitivity`, and the simplex projected steepest-descent direction
+subproblem (Quadratic Program (21a)–(21c)) and Section V witness live in
+`Papers.arxiv_2210_01294.SimplexDescent`.
 
 ## Main declarations
-- `Papers.«arxiv-2210.01294».leibniz_integral_moving_events`: single-target cost gradient formula
+- `Papers.arxiv_2210_01294.leibniz_integral_moving_events`: single-target cost gradient formula
   over moving event intervals with telescopic boundary cancellation.
-- `Papers.«arxiv-2210.01294».leibniz_cost_moving_events`: multi-target double-sum cost gradient
-  formula of Eq. (17).
-- `Papers.«arxiv-2210.01294».ipa_state_boundary_jump`: hybrid sensitivity jump equation
-  `x'(τ_k^+) = x'(τ_k^-) + (f_{k-1}(τ_k^-) - f_k(τ_k^+)) τ'_k`.
-- `Papers.«arxiv-2210.01294».ipa_uncertainty_rate_hasDerivAt`: active-sensing drift derivative.
-- `Papers.«arxiv-2210.01294».ipa_uncertainty_ode`: active-sensing uncertainty sensitivity ODE.
-- `Papers.«arxiv-2210.01294».ipa_uncertainty_cont_of_pos`: continuity of `dR_i` when `R_i(τ_k) > 0`.
-- `Papers.«arxiv-2210.01294».ipa_uncertainty_reset`: reset `dR_i(τ_k^+) = 0` when `R_i(τ_k) = 0`.
+- `Papers.arxiv_2210_01294.leibniz_cost_moving_events`: multi-target double-sum cost gradient
+  formula (`sections/optimization.tex:5-7`).
+- `Papers.arxiv_2210_01294.ipa_state_boundary_jump`: hybrid sensitivity jump equation
+  `x'(τ_k^+) = x'(τ_k^-) + (f_{k-1}(τ_k^-) - f_k(τ_k^+)) τ'_k` (Eqs. (16), (20)).
+- `Papers.arxiv_2210_01294.ipa_uncertainty_rate_hasDerivAt`: active-sensing drift derivative.
+- `Papers.arxiv_2210_01294.ipa_uncertainty_ode`: active-sensing uncertainty sensitivity ODE
+  (Eq. (17)).
+- `Papers.arxiv_2210_01294.ipa_uncertainty_cont_of_pos`: continuity of `dR_i` when `R_i(τ_k) > 0`
+  (Eq. (18)).
+- `Papers.arxiv_2210_01294.ipa_uncertainty_reset`: reset `dR_i(τ_k^+) = 0` when `R_i(τ_k) = 0`
+  (Eq. (18)).
 
 ## Source correspondence
-- `sec:ipa`, Eqs. (17)–(22) (`sections/optimization.tex:1-36`).
+- Section V, Eqs. (15)–(20) (`sections/optimization.tex:1-36`).
 -/
 
 public section
@@ -172,9 +175,9 @@ theorem leibniz_cost_moving_events {M K : ℕ} {T δ θ₀ : ℝ} (hδ : 0 < δ)
   · rw [Finset.mul_sum]
   · rw [Finset.mul_sum]
 
-/-! ### 2. IPA State and Uncertainty Sensitivity Equations (Eqs. (17)–(22)) -/
+/-! ### 2. IPA State and Uncertainty Sensitivity Equations (Eqs. (15)–(20)) -/
 
-/-- Hybrid state boundary jump condition at a moving event `τ(θ)` (`eq:IPA:2`, `eq:IPA:boundary`):
+/-- Hybrid state boundary jump condition at a moving event `τ(θ)` (Eqs. (16), (20)):
 `x'(τ^+) = x'(τ^-) + (f_left(τ^-) - f_right(τ^+)) τ'`. -/
 theorem ipa_state_boundary_jump {x_left x_right : ℝ → ℝ → ℝ} {τ : ℝ → ℝ}
     {θ₀ dτ dx_left f_left dx_right f_right : ℝ}
@@ -338,7 +341,7 @@ private lemma hasDerivAt_integral_box_rhs {F Ft : ℝ → ℝ → ℝ} {t₀ t�
   filter_upwards [Ioo_mem_nhds ht.1 ht.2] with σ hσ
   exact hφ_eq σ (Ioo_subset_Icc_self hσ)
 
-/-- Inter-event uncertainty sensitivity ODE (`eq:nabla_R`): on the active sensing interior
+/-- Inter-event uncertainty sensitivity ODE (Eq. (17)): on the active sensing interior
 `0 < |ϑ_i(σ) - s_j(θ, σ)| < r_j`, differentiating the integral equation for `R_i(θ, τ)` with
 respect to `θ` and `τ` yields
 `d/dt (∂ R_i / ∂ θ_j) = -B_i (sign(ϑ_i - s_j) / r_j) (∏_{ℓ ≠ j} (1 - p_{iℓ})) ∂ s_j / ∂ θ_j`. -/
@@ -457,7 +460,7 @@ theorem ipa_uncertainty_ode {N M : ℕ} (A B : Fin M → ℝ) {r : Fin N → ℝ
   rw [hFt_val] at hmain
   simpa using hmain
 
-/-- Continuity of uncertainty sensitivity when `R_i(τ_k) > 0` (first branch of Eq. (20)):
+/-- Continuity of uncertainty sensitivity when `R_i(τ_k) > 0` (first branch of Eq. (18)):
 `dR_i(τ_k^+) = dR_i(τ_k^-)`. -/
 theorem ipa_uncertainty_cont_of_pos {R_left R_right : ℝ → ℝ → ℝ} {τ : ℝ → ℝ}
     {θ₀ dτ dR_left f_R dR_right : ℝ}
@@ -474,7 +477,7 @@ theorem ipa_uncertainty_cont_of_pos {R_left R_right : ℝ → ℝ → ℝ} {τ :
     hf_right hdR_right hτ hcont
   linarith
 
-/-- Uncertainty sensitivity reset at `R_i(τ_k) = 0` (second branch of Eq. (20)):
+/-- Uncertainty sensitivity reset at `R_i(τ_k) = 0` (second branch of Eq. (18)):
 `dR_i(τ_k^+) = 0`. -/
 theorem ipa_uncertainty_reset {R_right : ℝ → ℝ → ℝ} {τ : ℝ → ℝ}
     {θ₀ dτ dR_right : ℝ}

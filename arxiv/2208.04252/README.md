@@ -1,11 +1,13 @@
 # Capacity Scaling Law in Massive MIMO with Antenna Selection (`arXiv:2208.04252v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization, under standard Lean axioms, of the mathematical definitions, lemmas,
 theorems, corollaries, and remarks of **Chongjun Ouyang, Hao Xu, Xujie Zang, and Hongwen Yang**,
 *Capacity Scaling Law in Massive MIMO with Antenna Selection* (`arXiv:2208.04252v1`). Notice
 upfront: **Lemma 1** (Section III-B, fixed-$L$ Gaussian convergence of the top-$L$ order
 statistic sum) is **formally refuted** under standard Lean axioms (see
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)), while
+[Formalization Notes](#formalization-notes)), while
 a repaired fixed-threshold central limit theorem is proved and all capacity scaling laws —
 Equation (17), Theorem 1 (Section IV), Equations (22)–(23), and Corollary 1 (Section IV) — are
 proved unconditionally without relying on Lemma 1.
@@ -97,14 +99,14 @@ Lean 4 formalization of:
     prove Stigler's variance identity (Equations (10)–(11)) and asymptotic normality for the
     threshold-censored summand `stiglerSummand υ x = if υ < x then x else υ` under a finite
     second-moment hypothesis `MemLp (X 0) 2 P`.
-  - **Unconditional validity of Equation (17), Theorem 1, Equation (23), and Corollary 1 for fixed $L$**:
+  - **Unconditional validity of Equation (17), Theorem 1, Equations (22)–(23), and Corollary 1 for fixed $L$**:
     Crucially, none of the paper's capacity scaling theorems require $Y_N^{(L)}$ to be
     asymptotically Gaussian for fixed $L$; they rely only on upper-tail concentration around
     $\frac{L}{m_k}\log N$. In [`Papers/arxiv_2208_04252/CapacityScalingLaw.lean`](Papers/arxiv_2208_04252/CapacityScalingLaw.lean) and
-    [`Papers/arxiv_2208_04252/ChannelWitness.lean`](Papers/arxiv_2208_04252/ChannelWitness.lean), we prove unconditionally from incomplete-Gamma
+    [`Papers/arxiv_2208_04252/ChannelWitness.lean`](Papers/arxiv_2208_04252/ChannelWitness.lean), we prove unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) from incomplete-Gamma
     tail bounds and block-partition concentration that for every fixed $L \ge 1$ and $m_k > 0$:
     - **Equation (17)** ($\lim_{N \to \infty} \mathbb{E}\{\mathcal{R}_{\mathrm{u}}\} = \mathbb{E}\{\mathcal{R}_{\mathrm{a}}\}$, originally argued via Lemma 1 at lines 180–183) holds unconditionally in both difference and ratio forms (`tendsto_expectation_capacityUpperBound_sub_gaussianApproxMean`, `tendsto_expectation_capacityUpperBound_div_gaussianApproxMean`);
-    - **Theorem 1** (`tendsto_expectation_capacityUpperBound_div`, `tendsto_scv_capacityUpperBound_zero`), **Equation (23)** (`ae_tendsto_capacityUpperBound_sub_zero`), and **Corollary 1** (`ae_optimalSelectionCapacity_isBigO_log_log`, `expectation_optimalSelectionCapacity_isBigO_log_log`) hold unconditionally on every Nakagami-$m$ channel (and are instantiated on the polar complex Nakagami-$m$ + uniform $[0, 2\pi)$ phase witness `mimo_capacity_scaling_witness`), alongside the Gaussian-approximation counterparts in [`Papers/arxiv_2208_04252/GaussianApproximation.lean`](Papers/arxiv_2208_04252/GaussianApproximation.lean) (`tendsto_gaussianApproxMean_div_deterministicEquivalent`, `tendsto_gaussianApprox_scv_zero`).
+    - **Theorem 1** (`tendsto_expectation_capacityUpperBound_div`, `tendsto_scv_capacityUpperBound_zero`), **Equations (22)–(23)** (`ae_tendsto_capacityUpperBound_sub_zero`), and **Corollary 1** (`ae_optimalSelectionCapacity_isBigO_log_log`, `expectation_optimalSelectionCapacity_isBigO_log_log`) hold unconditionally on every Nakagami-$m$ channel (and are instantiated on the polar complex Nakagami-$m$ + uniform $[0, 2\pi)$ phase witness `mimo_capacity_scaling_witness`), alongside the Gaussian-approximation counterparts in [`Papers/arxiv_2208_04252/GaussianApproximation.lean`](Papers/arxiv_2208_04252/GaussianApproximation.lean) (`tendsto_gaussianApproxMean_div_deterministicEquivalent`, `tendsto_gaussianApprox_scv_zero`).
 
 ---
 
@@ -129,17 +131,6 @@ Lean 4 formalization of:
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
----
-
-## Refuted Key Results
-
-- **Lemma 1** (Section III-B, Equations (9)–(11), `conference_101719.tex:153-167`, `arXiv:2208.04252v1`) — disproved under standard Lean axioms by `Papers.arxiv_2208_04252.lemma0_fixed_L_counterexample`, `Papers.arxiv_2208_04252.not_tendstoInDistribution_standardized_topLSum_exp_one`, `Papers.arxiv_2208_04252.not_tendstoInDistribution_unstandardized_topLSum_exp_one`, `Papers.arxiv_2208_04252.not_tendstoInDistribution_topLSum_exp_one`, and `Papers.arxiv_2208_04252.not_tendstoInDistribution_topLSum_of_iIndepFun_exp_one` (see [Formalization Notes](#formalization-notes)):
-  Lemma 1 claims that for fixed $L$ ($L < N$) as $N \to +\infty$, the top-$L$ order-statistic sum $Y_N^{(L)} = \sum_{l=1}^L x_{(l)}$ converges in distribution to a Gaussian random variable $\mathcal{N}(\mu_y, \sigma_y^2)$ with parameters given by Equations (9)–(11). In Stigler (1973), asymptotic normality holds for a fixed **trimmed fraction** $L / N \to p \in (0, 1)$, whereas for fixed $L \ge 1$ as $N \to \infty$ (the extreme-value regime), Gaussian convergence fails on the paper's own standard Rayleigh fading power-gain law $\mathrm{Exp}(1) = \mathrm{Gamma}(1, 1)$ ($m_k = 1 \ge 0.5$, $L = 1$), both with standardization $(Y_N^{(1)} - \mu_y(N)) / \sqrt{\sigma_y^2(N)}$ and without standardization.
-
-**Amended threshold-trimmed CLT**: `Papers.arxiv_2208_04252.variance_stiglerSummand`, `Papers.arxiv_2208_04252.mul_variance_stiglerSummand_eq_stiglerVar`, and `Papers.arxiv_2208_04252.tendstoInDistribution_stiglerSummand`.
-
-**Main theorem status (Lemma 1 vs. Theorem 1)**: Only **Lemma 1** (Section III-B) is refuted. The paper's main capacity-scaling results — **Equation (17)** (`tendsto_expectation_capacityUpperBound_sub_gaussianApproxMean`, `tendsto_expectation_capacityUpperBound_div_gaussianApproxMean`), **Theorem 1** (Section IV), **Equations (22)–(23)**, and **Corollary 1** (Section IV) — do **not** depend on Lemma 1 and are all proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 

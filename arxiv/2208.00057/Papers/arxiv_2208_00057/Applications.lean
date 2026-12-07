@@ -60,24 +60,24 @@ S-BFGS-M and S-BFGS-P representations.
 ## Source correspondence
 
 Anchored to `main_coap.tex` (`arXiv:2208.00057v1`):
-* Section 4 preamble (`\label{sec:numex}`, lines 1405–1418): `perfRatio`, `extendedPerfProfile`,
+* Section 4 preamble (lines 1405–1418): `perfRatio`, `extendedPerfProfile`,
   `classicalPerfRatio`, `classicalPerfProfile`, and
   `extendedPerfProfile_eq_classicalPerfProfile_of_one_le`.
-* Section 4.1 (`\label{subsec:EX_I}`, `\label{eq:struc_quad}`, lines 1421–1505) & Appendix A
+* Section 4.1, Eq. (19) (lines 1421–1505) & Appendix A
   (lines 2286–2318): `structuredQuadHessian`, `structuredQuadKnown`, `structuredQuadUnknown`,
   `structuredQuadHessian_mulVec_col`, `structuredQuadHessian_mulVec_of_ortho`,
   `finrank_ker_transpose_mulVecLin`, and `posDef_structuredQuadHessian`.
-* Section 4.3.1 (`\label{eq:ex_III_A_ku}`, lines 1804–1858): `logisticKnown`, `logisticUnknown`,
+* Section 4.3.1, Eq. (20) (lines 1804–1858): `logisticKnown`, `logisticUnknown`,
   `hasFDerivAt_logisticKnown`, `hasFDerivAt_logisticUnknown`, and `logisticTotalGrad_secant_pos`.
-* Section 4.3.2 (`\label{subsub:EX_III_B}`, `\label{eq:ex_III_B_ku}`, lines 1910–1958):
+* Section 4.3.2, Eq. (21) (lines 1910–1958):
   `pdeControlKnown`, `pdeControlState`, `pdeControlUnknown`, `mulVec_pdeControlState`, and
   `hasFDerivAt_pdeControlUnknown`.
-* Section 4.4 (`\label{subsec:EX_IV}`, `\label{eq:struquartic}`, lines 1983–2041): `quarticKnown`,
+* Section 4.4, Eq. (22) (lines 1983–2041): `quarticKnown`,
   `quarticUnknown`, `quarticKnownGrad`, `quarticKnownHessian`, `posDef_quarticKnownHessian`, and
   `exists_finThree_structured_witness`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -152,6 +152,7 @@ section PerformanceProfiles
 
 /-- Extended performance ratio $\pi_{p, s} = t_{p, s} / \min_{i \neq s} t_{p, i}$, guarded by `0`
 when no competing solver `i ≠ s` exists. -/
+@[expose]
 noncomputable def perfRatio {P S : Type*} [Fintype S] [DecidableEq S]
     (t : P → S → ℝ) (p : P) (s : S) : ℝ :=
   if h : (Finset.univ.erase s).Nonempty then
@@ -167,6 +168,7 @@ theorem perfRatio_def {P S : Type*} [Fintype S] [DecidableEq S]
       else 0 := rfl
 
 /-- Extended performance profile $\rho_s(\tau) = |\{p \in P \mid \pi_{p, s} \le \tau\}| / |P|$. -/
+@[expose]
 noncomputable def extendedPerfProfile {P S : Type*} [Fintype P] [Fintype S] [DecidableEq S]
     (t : P → S → ℝ) (s : S) (τ : ℝ) : ℝ :=
   ((Finset.univ.filter fun p : P ↦ perfRatio t p s ≤ τ).card : ℝ) / (Fintype.card P : ℝ)
@@ -180,6 +182,7 @@ theorem extendedPerfProfile_def {P S : Type*} [Fintype P] [Fintype S] [Decidable
 
 /-- Classical Dolan–Moré performance ratio $r_{p, s} = t_{p, s} / \min_{i \in S} t_{p, i}$, guarded
 by `0` when `S` is empty. -/
+@[expose]
 noncomputable def classicalPerfRatio {P S : Type*} [Fintype S]
     (t : P → S → ℝ) (p : P) (s : S) : ℝ :=
   if h : (Finset.univ : Finset S).Nonempty then
@@ -196,6 +199,7 @@ theorem classicalPerfRatio_def {P S : Type*} [Fintype S]
 
 /-- Classical Dolan–Moré performance profile
 $\rho_s^{\mathrm{DM}}(\tau) = |\{p \in P \mid r_{p, s} \le \tau\}| / |P|$. -/
+@[expose]
 noncomputable def classicalPerfProfile {P S : Type*} [Fintype P] [Fintype S]
     (t : P → S → ℝ) (s : S) (τ : ℝ) : ℝ :=
   ((Finset.univ.filter fun p : P ↦ classicalPerfRatio t p s ≤ τ).card : ℝ) / (Fintype.card P : ℝ)
@@ -289,6 +293,7 @@ end PerformanceProfiles
 section StructuredQuadratics
 
 /-- Structured quadratic Hessian matrix $\phi I + Q \mathrm{diag}(d) Q^T$. -/
+@[expose]
 def structuredQuadHessian {ι r : Type*} [DecidableEq ι] [Fintype r] [DecidableEq r]
     (φ : ℝ) (Q : Matrix ι r ℝ) (d : r → ℝ) : Matrix ι ι ℝ :=
   φ • 1 + Q * Matrix.diagonal d * Qᵀ
@@ -300,6 +305,7 @@ theorem structuredQuadHessian_def {ι r : Type*} [DecidableEq ι] [Fintype r] [D
 
 /-- Homogeneous structured quadratic term
 $Q(x; \phi, r) = \frac{1}{2} x^T (\phi I + Q \mathrm{diag}(d) Q^T) x$. -/
+@[expose]
 noncomputable def structuredQuadTerm {ι r : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype r] [DecidableEq r] (φ : ℝ) (Q : Matrix ι r ℝ) (d : r → ℝ) (x : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (x ⬝ᵥ (structuredQuadHessian φ Q d *ᵥ x))
@@ -310,6 +316,7 @@ theorem structuredQuadTerm_def {ι r : Type*} [Fintype ι] [DecidableEq ι]
     structuredQuadTerm φ Q d x = (1 / 2 : ℝ) * (x ⬝ᵥ (structuredQuadHessian φ Q d *ᵥ x)) := rfl
 
 /-- Known component $\widehat{k}(x) = x^T g + Q_1(x; \phi, r)$ of a structured quadratic. -/
+@[expose]
 noncomputable def structuredQuadKnown {ι r : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype r] [DecidableEq r] (g : ι → ℝ) (φ : ℝ) (Q₁ : Matrix ι r ℝ) (d₁ : r → ℝ)
     (x : ι → ℝ) : ℝ :=
@@ -322,6 +329,7 @@ theorem structuredQuadKnown_def {ι r : Type*} [Fintype ι] [DecidableEq ι]
     structuredQuadKnown g φ Q₁ d₁ x = x ⬝ᵥ g + structuredQuadTerm φ Q₁ d₁ x := rfl
 
 /-- Unknown component $\widehat{u}(x) = Q_2(x; \phi, r)$ of a structured quadratic. -/
+@[expose]
 noncomputable def structuredQuadUnknown {ι r : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype r] [DecidableEq r] (φ : ℝ) (Q₂ : Matrix ι r ℝ) (d₂ : r → ℝ) (x : ι → ℝ) : ℝ :=
   structuredQuadTerm φ Q₂ d₂ x
@@ -481,6 +489,7 @@ end StructuredQuadratics
 section LogisticRegression
 
 /-- Regularization component $\widehat{k}(x) = \frac{\lambda}{2} \|x\|_2^2$. -/
+@[expose]
 noncomputable def logisticKnown {ι : Type*} [Fintype ι] (lam : ℝ) (x : ι → ℝ) : ℝ :=
   (lam / 2) * (x ⬝ᵥ x)
 
@@ -489,6 +498,7 @@ theorem logisticKnown_def {ι : Type*} [Fintype ι] (lam : ℝ) (x : ι → ℝ)
     logisticKnown lam x = (lam / 2) * (x ⬝ᵥ x) := rfl
 
 /-- Data-loss component $\widehat{u}(x) = \sum_{a \in D} \log(1 + \exp(-y_a \, x^T d_a))$. -/
+@[expose]
 noncomputable def logisticUnknown {ι D : Type*} [Fintype ι] [Fintype D]
     (d : D → ι → ℝ) (y : D → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ a : D, Real.log (1 + Real.exp (-y a * (x ⬝ᵥ d a)))
@@ -499,6 +509,7 @@ theorem logisticUnknown_def {ι D : Type*} [Fintype ι] [Fintype D]
     logisticUnknown d y x = ∑ a : D, Real.log (1 + Real.exp (-y a * (x ⬝ᵥ d a))) := rfl
 
 /-- Gradient vector of `logisticUnknown`. -/
+@[expose]
 noncomputable def logisticUnknownGrad {ι D : Type*} [Fintype ι] [Fintype D]
     (d : D → ι → ℝ) (y : D → ℝ) (x : ι → ℝ) : ι → ℝ :=
   ∑ a : D, (-(y a * Real.exp (-y a * (x ⬝ᵥ d a)) / (1 + Real.exp (-y a * (x ⬝ᵥ d a))))) • d a
@@ -512,6 +523,7 @@ theorem logisticUnknownGrad_def {ι D : Type*} [Fintype ι] [Fintype D]
 
 /-- Total gradient $\nabla f(x) = \lambda x + \nabla \widehat{u}(x)$ of regularized logistic
 regression. -/
+@[expose]
 noncomputable def logisticTotalGrad {ι D : Type*} [Fintype ι] [Fintype D]
     (lam : ℝ) (d : D → ι → ℝ) (y : D → ℝ) (x : ι → ℝ) : ι → ℝ :=
   lam • x + logisticUnknownGrad d y x
@@ -672,6 +684,7 @@ end LogisticRegression
 section PDEOptimalControl
 
 /-- Regularization component $\widehat{k}(x) = \frac{1}{2} \|x\|_2^2$ of PDE optimal control. -/
+@[expose]
 noncomputable def pdeControlKnown {ι : Type*} [Fintype ι] (x : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (x ⬝ᵥ x)
 
@@ -680,6 +693,7 @@ theorem pdeControlKnown_def {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     pdeControlKnown x = (1 / 2 : ℝ) * (x ⬝ᵥ x) := rfl
 
 /-- Reduced state vector $y(x) = A^{-1}(x + g)$ solving the discretized PDE constraint. -/
+@[expose]
 noncomputable def pdeControlState {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (g x : ι → ℝ) : ι → ℝ :=
   A⁻¹ *ᵥ (x + g)
@@ -690,6 +704,7 @@ theorem pdeControlState_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     pdeControlState A g x = A⁻¹ *ᵥ (x + g) := rfl
 
 /-- State-tracking misfit component $\widehat{u}(x) = \frac{1}{2} \|y(x) - y^*\|_2^2$. -/
+@[expose]
 noncomputable def pdeControlUnknown {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (g yStar x : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ((pdeControlState A g x - yStar) ⬝ᵥ (pdeControlState A g x - yStar))
@@ -762,6 +777,7 @@ end PDEOptimalControl
 section StructuredQuartics
 
 /-- Known quartic component $\widehat{k}(x) = \frac{1}{12} \sum_i (a_i^2 x_i^4 + 12 x_i g_i)$. -/
+@[expose]
 noncomputable def quarticKnown {ι : Type*} [Fintype ι] (a g x : ι → ℝ) : ℝ :=
   (1 / 12 : ℝ) * ∑ i : ι, ((a i) ^ 2 * (x i) ^ 4 + 12 * x i * g i)
 
@@ -770,6 +786,7 @@ theorem quarticKnown_def {ι : Type*} [Fintype ι] (a g x : ι → ℝ) :
     quarticKnown a g x = (1 / 12 : ℝ) * ∑ i : ι, ((a i) ^ 2 * (x i) ^ 4 + 12 * x i * g i) := rfl
 
 /-- Unknown separable quadratic component $\widehat{u}(x) = \frac{1}{2} \sum_i q_i x_i^2$. -/
+@[expose]
 noncomputable def quarticUnknown {ι : Type*} [Fintype ι] (q x : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ i : ι, q i * (x i) ^ 2
 
@@ -778,6 +795,7 @@ theorem quarticUnknown_def {ι : Type*} [Fintype ι] (q x : ι → ℝ) :
     quarticUnknown q x = (1 / 2 : ℝ) * ∑ i : ι, q i * (x i) ^ 2 := rfl
 
 /-- Gradient vector $\nabla \widehat{k}(x)_i = \frac{1}{3} a_i^2 x_i^3 + g_i$ of `quarticKnown`. -/
+@[expose]
 noncomputable def quarticKnownGrad {ι : Type*} (a g x : ι → ℝ) : ι → ℝ :=
   fun i ↦ (1 / 3 : ℝ) * (a i) ^ 2 * (x i) ^ 3 + g i
 
@@ -791,6 +809,7 @@ theorem quarticKnownGrad_apply {ι : Type*} (a g x : ι → ℝ) (i : ι) :
 
 /-- Exact diagonal known Hessian $\nabla^2 \widehat{k}(x) = \mathrm{diag}(a_i^2 x_i^2)$ of
 `quarticKnown`. -/
+@[expose]
 def quarticKnownHessian {ι : Type*} [DecidableEq ι] (a x : ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.diagonal fun i ↦ (a i) ^ 2 * (x i) ^ 2
 

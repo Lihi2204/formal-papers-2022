@@ -47,7 +47,7 @@ Corresponds to `MSS_Location_problems.tex` (`arXiv:2203.00910v1`):
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Metric Set
 

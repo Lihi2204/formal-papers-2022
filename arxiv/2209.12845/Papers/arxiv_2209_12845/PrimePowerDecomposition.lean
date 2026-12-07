@@ -46,9 +46,9 @@ $E(y) = \pi(y) - \mathrm{Li}(y)$ and $\Pi_k(x)$ to $\psi_k(x)$ in Lawrence C. Wa
 
 ## Source correspondence
 
-- `main.tex` (lines 131–134, `\eqref{Correct}`):
+- `main.tex` (lines 131–134, equation (1)):
   `primePowerCountingPow_eq_sum_piPow`.
-- `main.tex` (lines 137–169):
+- `main.tex` (lines 137–169, Lemma 2):
   `lemma1_part1`, `lemma1_part2`.
 - `main.tex` (line 331):
   `primePowerCountingPow_sub_piPow_asymptotic`.
@@ -67,7 +67,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 /-! ### 1. Exact Prime-Power Decomposition of $\Pi_k(x)$ -/
 
@@ -117,8 +117,8 @@ private lemma vonMangoldt_primePow_term (k : ℝ) {p m : ℕ} (hp : p.Prime) (hm
   rw [hvm, hlog_pow, hrpow]
   field_simp [hm_ne, hlogp_pos.ne']
 
-/-- **Prime-power decomposition of $\Pi_k(x)$** (`\eqref{Correct}`): for any $k \in \mathbb{R}$ and
-$x \ge 0$,
+/-- **Prime-power decomposition of $\Pi_k(x)$** (equation (1), `main.tex:132`): for any
+$k \in \mathbb{R}$ and $x \ge 0$,
 $$\Pi_k(x) = \sum_{1 \le m \le \lfloor \log_2 x \rfloor} \frac{1}{m} \pi_{mk}(x^{1/m}).$$ -/
 theorem primePowerCountingPow_eq_sum_piPow (k : ℝ) {x : ℝ} (hx : 0 ≤ x) :
     primePowerCountingPow k x =
@@ -437,7 +437,7 @@ private lemma tail_term_rpow_div_log_le {k C x : ℝ} (hx : 8 ≤ x) (hC : 0 < C
           rw [hy_pow, hlogy]; field_simp [hm_pos.ne', hlogx.ne']
       _ ≤ C * (x ^ (k + 1 / 3 : ℝ) / Real.log x) := by gcongr
 
-/-- **Lemma 1, first estimate** (`\label{Lemma1}`, `main.tex:140`): for $k > -1$,
+/-- **Lemma 2, first estimate** (`main.tex:140`): for $k > -1$,
 $$\Pi_k(x) - \left(\pi_k(x) + \frac{1}{2}\pi_{2k}(x^{1/2})\right) = O(x^{k+1/3}) + O(\log x)$$
 as $x \to \infty$. -/
 theorem lemma1_part1 {k : ℝ} (hk : -1 < k) :
@@ -627,7 +627,7 @@ private lemma isBigO_rpow_one_third_div_log (k : ℝ) :
   exact h1.trans (mul_le_mul_of_nonneg_left
     (le_add_of_nonneg_right (by positivity)) (by positivity))
 
-/-- **Lemma 1, second estimate** (`\label{Lemma1}`, `main.tex:144`): for $k > -1$,
+/-- **Lemma 2, second estimate** (`main.tex:144`): for $k > -1$,
 $$\Pi_k(x) - \pi_k(x) = O\!\left(\frac{x^{k+1/2}}{\log x}\right) + O(\log x)$$
 as $x \to \infty$. -/
 theorem lemma1_part2 {k : ℝ} (hk : -1 < k) :

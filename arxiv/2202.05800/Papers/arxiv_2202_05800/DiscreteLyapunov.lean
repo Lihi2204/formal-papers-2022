@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -26,7 +26,7 @@ import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 Formalization of the discrete-time linear system Lyapunov exponent bounds, left/right transition
 product conjugation identity, periodic cycle geometric-mean contraction formulas, asymptotic product
-perturbation stability, and superlinear product decay criteria for SHED (`arXiv:2202.05800v1`):
+perturbation stability, and superlinear product decay criteria for SHED (`arXiv:2202.05800v2`):
 
 1. **Discrete-time linear system transition products and Lyapunov exponents**:
    - `matPrefixProd`: left-multiplied state-transition matrix product `A (t - 1) * ... * A 0`
@@ -99,8 +99,7 @@ perturbation stability, and superlinear product decay criteria for SHED (`arXiv:
   `rootConvergenceFactor_le_scalarProductLyapunovBound`, `tendsto_scalarProductRoot_periodic`,
   `scalarProductLyapunovBound_periodic`, `periodicCycleGeoMean_antitone_prefix`,
   `periodicCycleGeoMean_eq_zero_of_exists`.
-- `JMLR/section_5.tex` & `Appendix_A.tex` (
-  Parts 2–3, ):
+- `JMLR/section_5.tex` & `JMLR/Appendix_A.tex` (Theorem 10 Parts 2–3, Eq. (45)):
   `scalarProductLyapunovBound_periodic`, `scalarProductLyapunovBound_le_of_eventually_le_add`,
   `scalarProductLyapunovBound_eq_zero_of_superlinear_set`, `tendsto_card_sq_div_of_sqrt_mul`.
 
@@ -109,7 +108,7 @@ perturbation stability, and superlinear product decay criteria for SHED (`arXiv:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -271,6 +270,7 @@ private lemma card_mul_sub_one_div_two_le_sum (s : Finset ℕ) :
 /-- Left-multiplied state-transition matrix product `A (t - 1) * ... * A 0` for a
 discrete-time linear system `θ (k + 1) - θStar = A k (θ k - θStar)`, defined recursively by
 `0 ↦ 1` and `t + 1 ↦ A t * matPrefixProd A t`. -/
+@[expose]
 def matPrefixProd {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ) :
     ℕ → Matrix (Fin n) (Fin n) ℝ
   | 0 => 1
@@ -324,6 +324,7 @@ theorem norm_sub_le_l2_opNorm_matPrefixProd {n : ℕ}
 
 /-- Discrete-time linear system Lyapunov exponent `limsup_{t → ∞} ‖matPrefixProd A t‖ ^ (1 / t)`
 valued in `ℝ≥0∞`. -/
+@[expose]
 noncomputable def matrixProductLyapunovExp {n : ℕ}
     (A : ℕ → Matrix (Fin n) (Fin n) ℝ) : ℝ≥0∞ :=
   Filter.limsup
@@ -337,6 +338,7 @@ lemma matrixProductLyapunovExp_def {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n)
 
 /-- Asymptotic geometric-mean scalar bound `limsup_{t → ∞} (∏ k < t, c k) ^ (1 / t)`
 valued in `ℝ≥0∞`. -/
+@[expose]
 noncomputable def scalarProductLyapunovBound (c : ℕ → ℝ) : ℝ≥0∞ :=
   Filter.limsup
     (fun t : ℕ ↦ ENNReal.ofReal ((∏ k ∈ Finset.range t, c k) ^ (1 / (t : ℝ)))) Filter.atTop
@@ -797,6 +799,7 @@ private lemma l2_opNorm_fin2_le (M : Matrix (Fin 2) (Fin 2) ℝ) {r : ℝ} (hr :
 
 /-- Period-2 non-diagonal `2 × 2` matrix sequence alternating between the all-`1 / 3` matrix
 and the symmetric `(1 / 2, 1 / 4)` matrix. -/
+@[expose]
 noncomputable def witnessMatSeq (k : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
   if k % 2 = 0 then Matrix.of fun _ _ : Fin 2 ↦ (1 / 3 : ℝ)
   else Matrix.of fun i j : Fin 2 ↦ if i = j then (1 / 2 : ℝ) else (1 / 4 : ℝ)
@@ -822,6 +825,7 @@ theorem witnessMatSeq_odd (m : ℕ) :
   simp [witnessMatSeq_def, hmod]
 
 /-- Period-2 scalar contraction bound sequence alternating `2 / 3` and `3 / 4`. -/
+@[expose]
 noncomputable def witnessBoundSeq (k : ℕ) : ℝ :=
   if k % 2 = 0 then (2 / 3 : ℝ) else (3 / 4 : ℝ)
 
@@ -907,7 +911,8 @@ theorem convergesRLinearlyTo_of_witnessMatSeq
       matrixProductLyapunovExp_witnessMatSeq_lt_one)
 
 /-- Right-multiplied matrix prefix product `A 0 * A 1 * ... * A (t - 1)` (`0 ↦ 1`,
-`t + 1 ↦ matRightPrefixProd A t * A t`), matching . -/
+`t + 1 ↦ matRightPrefixProd A t * A t`) for the reversed-order Lyapunov bound. -/
+@[expose]
 def matRightPrefixProd {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ) :
     ℕ → Matrix (Fin n) (Fin n) ℝ
   | 0 => 1
@@ -924,6 +929,7 @@ theorem matRightPrefixProd_succ {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) �
     matRightPrefixProd A (t + 1) = matRightPrefixProd A t * A t := rfl
 
 /-- Lyapunov exponent of the right-multiplied prefix product `matRightPrefixProd A t`. -/
+@[expose]
 noncomputable def matrixRightProductLyapunovExp {n : ℕ}
     (A : ℕ → Matrix (Fin n) (Fin n) ℝ) : ℝ≥0∞ :=
   Filter.limsup

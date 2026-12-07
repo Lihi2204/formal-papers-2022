@@ -20,11 +20,11 @@ public import Papers.arxiv_2209_04647.Defs
 /-!
 # Generalized Rainbow Framework, Index Coding Local Chromatic Number, and MDS Delivery
 
-This module formalizes Section III (`\label{framework}`) and Section V.B (Theorem V.3) of Min Xu,
-Zixiang Xu, Gennian Ge, and Min-Qian Liu, *"A generic framework for coded caching and distributed
+This module formalizes Section III and Section V.B (Theorem V.3) of Min Xu, Zixiang Xu,
+Gennian Ge, and Min-Qian Liu, *"A generic framework for coded caching and distributed
 computation schemes"* (`arXiv:2209.04647v1`), under standard Lean axioms:
 
-1. **Generalized rainbow framework** (Definition III.1 `\label{def:generalizedScheme}`,
+1. **Generalized rainbow framework** (Definition III.1,
    Remarks III.1--III.2, Theorem III.1, and Section V.B Theorem V.3):
    - User family `𝒜` (`K = Fintype.card 𝒜`), packet family `ℬ` (`F = Fintype.card ℬ`), combination
      operation `op : 𝒜 → ℬ → 𝒰`, colored subset `Ĉ ⊆ 𝒞`, and pair coloring `Φ : 𝒜 × ℬ → κ`;
@@ -38,7 +38,7 @@ computation schemes"* (`arXiv:2209.04647v1`), under standard Lean axioms:
    - Full linear-algebraic proof of user decodability (Theorem III.1 and Theorem V.3): subtracting
      known color packets `c ∉ localColors a`, inverting the injective MDS column restriction on
      `localColors a`, and subtracting cached terms within color class `Φ(a, b)`.
-2. **Index coding local chromatic number** (Definition III.2 `\cite{2013shanmugamlocal}` and
+2. **Index coding local chromatic number** (Definition III.2, Shanmugam et al. 2013, and
    Remark III.3):
    - Closed out-neighborhood `closedOutNeighborhood D i = D.outNeighborSet i ∪ {i}` on a directed
      graph `D : Digraph V`;
@@ -49,7 +49,7 @@ computation schemes"* (`arXiv:2209.04647v1`), under standard Lean axioms:
      that any rainbow coloring `Φ` is a proper coloring of
      `(compIndexDigraph).toSimpleGraphInclusive` attaining
      `localChromaticNumber ≤ maxLocalColorCount ≤ m` (Remark III.3).
-3. **Concrete Example III.1 (`\label{egcaching}`) and Remark V.2**:
+3. **Concrete Example III.1 and Remark V.2**:
    - `𝒜 = Fin 4`, `ℬ = {{0, 1}, {1, 2}, {2, 3}, {3, 0}}`, `Ĉ = {{0, 1, 2}, {0, 1, 3}, {0, 2, 3},
      {1, 2, 3}}`, `|Φ| = 4`, verification that `m(a, b) = 3` for all uncached pairs and `m = 3`,
      proof that the `3 × 4` matrix `P` over `ZMod 2` is an MDS delivery matrix, verification of
@@ -88,15 +88,15 @@ computation schemes"* (`arXiv:2209.04647v1`), under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.04647v1`):
-  - Definition III.1 (`\label{def:generalizedScheme}`, lines 174--196): `GeneralizedRainbowScheme`,
+  - Definition III.1 (lines 174--196): `GeneralizedRainbowScheme`,
     `cachedPackets`, `uncachedPackets`, `colorPacket`, `localColors`, `localColorCount`,
     `deliveryCount`, `mdsBroadcast`.
-  - Example III.1 (`\label{egcaching}`, lines 199--225) & Remark V.2 (lines 533--536):
+  - Example III.1 (lines 199--225) & Remark V.2 (lines 533--536):
     `example31Scheme`, `example31Matrix`, `isMDSDeliveryMatrix_example31Matrix`,
     `example31_localColorCount_eq_three`, `example31_deliveryCount_eq_three`,
     `example31_broadcast_formulas`.
-  - Remark III.1 (`\label{rmk:Generalized}`, lines 227--229): `isRainbowColoring_of_injOn`.
-  - Definition III.2 (`\cite{2013shanmugamlocal}`, lines 240--245) & Remark III.3 (lines 247--249):
+  - Remark III.1 (lines 227--229): `isRainbowColoring_of_injOn`.
+  - Definition III.2 (Shanmugam et al. 2013, lines 240--245) & Remark III.3 (lines 247--249):
     `closedOutNeighborhood`, `localChromaticNumber`, `compIndexDigraph`,
     `localChromaticNumber_compIndexDigraph_le`.
   - Theorem III.1 (lines 254--259) & Theorem V.3 (lines 568--581):
@@ -104,7 +104,7 @@ computation schemes"* (`arXiv:2209.04647v1`), under standard Lean axioms:
     `isCachingScheme_toCentralizedCachingScheme`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_04647
 
@@ -112,7 +112,7 @@ open Finset Matrix
 
 /-! ### 1. Generalized Rainbow Framework (Definition III.1) -/
 
-/-- A generalized rainbow scheme instance (Definition III.1 `\label{def:generalizedScheme}`) over
+/-- A generalized rainbow scheme instance (Definition III.1) over
 finite user set `𝒜`, packet set `ℬ`, combination space `𝒰`, and color palette `κ`:
 - `op a b` represents the combined structure `a ⊎ b ∈ 𝒞`;
 - `coloredSet` is the subset `Ĉ ⊆ 𝒞` of colored structures;
@@ -134,7 +134,7 @@ variable {𝒜 ℬ 𝒰 κ : Type*} [DecidableEq 𝒰]
 
 /-- Constructor building a `GeneralizedRainbowScheme` from a coloring `φ : 𝒰 → κ` on `Ĉ` via
 `Φ(a, b) = φ(op a b)`. -/
-def ofElementColoring (op : 𝒜 → ℬ → 𝒰) (coloredSet : Finset 𝒰) (φ : 𝒰 → κ) :
+@[expose] def ofElementColoring (op : 𝒜 → ℬ → 𝒰) (coloredSet : Finset 𝒰) (φ : 𝒰 → κ) :
     GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ where
   op := op
   coloredSet := coloredSet
@@ -146,7 +146,7 @@ lemma pairColor_ofElementColoring (op : 𝒜 → ℬ → 𝒰) (coloredSet : Fin
     (ofElementColoring op coloredSet φ).pairColor p = φ (op p.1 p.2) := rfl
 
 /-- Predicate stating that `(a, b)` is an uncached (colored) pair, i.e., `op a b ∈ Ĉ`. -/
-def IsUncached (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (b : ℬ) : Prop :=
+@[expose] def IsUncached (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (b : ℬ) : Prop :=
   G.op a b ∈ G.coloredSet
 
 lemma isUncached_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (b : ℬ) :
@@ -154,7 +154,8 @@ lemma isUncached_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) 
 
 @[simp, grind =]
 lemma isUncached_iff (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (b : ℬ) :
-    G.IsUncached a b ↔ G.op a b ∈ G.coloredSet := Iff.rfl
+    G.IsUncached a b ↔ G.op a b ∈ G.coloredSet := by
+  rw [G.isUncached_def]
 
 /-- Decidability of `G.IsUncached a b` from decidable membership in `G.coloredSet`. -/
 scoped instance instDecidableIsUncached
@@ -166,7 +167,7 @@ scoped instance instDecidableIsUncached
 lines 324--327 and Section V.B line 548) if whenever two distinct uncached pairs
 `p₁ ≠ p₂` receive the same color `Φ(p₁) = Φ(p₂)`, user `p₁.1` has cached packet
 `p₂.2` (`op p₁.1 p₂.2 ∉ Ĉ`, which also implies `p₁.1 ≠ p₂.1`). -/
-def IsRainbowColoring (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : Prop :=
+@[expose] def IsRainbowColoring (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : Prop :=
   ∀ ⦃p₁ p₂ : 𝒜 × ℬ⦄, G.op p₁.1 p₁.2 ∈ G.coloredSet → G.op p₂.1 p₂.2 ∈ G.coloredSet →
     G.pairColor p₁ = G.pairColor p₂ → p₁ ≠ p₂ → G.op p₁.1 p₂.2 ∉ G.coloredSet
 
@@ -195,7 +196,7 @@ variable {𝒜 ℬ 𝒰 κ : Type*} [DecidableEq 𝒰] [Fintype ℬ]
 
 /-- Placement phase (Definition III.1(1)): user `a` caches packet `b` of all files iff
 `op a b ∉ Ĉ`. -/
-def cachedPackets (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) : Finset ℬ :=
+@[expose] def cachedPackets (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) : Finset ℬ :=
   Finset.univ.filter (fun b : ℬ ↦ G.op a b ∉ G.coloredSet)
 
 lemma cachedPackets_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) :
@@ -204,11 +205,11 @@ lemma cachedPackets_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : �
 @[simp, grind =]
 lemma mem_cachedPackets_iff (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (b : ℬ) :
     b ∈ G.cachedPackets a ↔ G.op a b ∉ G.coloredSet := by
-  simp [cachedPackets_def]
+  simp [G.cachedPackets_def]
 
 /-- The set of packets `b ∈ ℬ` NOT cached by user `a` (`op a b ∈ Ĉ`), whose cardinality is
 `Z_a` (Section III, line 251). -/
-def uncachedPackets (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) : Finset ℬ :=
+@[expose] def uncachedPackets (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) : Finset ℬ :=
   Finset.univ.filter (fun b : ℬ ↦ G.op a b ∈ G.coloredSet)
 
 lemma uncachedPackets_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) :
@@ -217,14 +218,15 @@ lemma uncachedPackets_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : �
 @[simp, grind =]
 lemma mem_uncachedPackets_iff (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (b : ℬ) :
     b ∈ G.uncachedPackets a ↔ G.op a b ∈ G.coloredSet := by
-  simp [uncachedPackets_def]
+  simp [G.uncachedPackets_def]
 
 /-- For every user `a ∈ 𝒜`, the cached and uncached packets partition `ℬ`, so
 `#(cachedPackets a) + #(uncachedPackets a) = Fintype.card ℬ`. -/
 theorem card_cachedPackets_add_card_uncachedPackets (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ)
     (a : 𝒜) :
     (G.cachedPackets a).card + (G.uncachedPackets a).card = Fintype.card ℬ := by
-  rw [cachedPackets_def, uncachedPackets_def, add_comm, card_filter_add_card_filter_not, card_univ]
+  rw [G.cachedPackets_def, G.uncachedPackets_def, add_comm,
+    card_filter_add_card_filter_not, card_univ]
 
 end PacketPlacement
 
@@ -233,14 +235,14 @@ section FinitePlacement
 variable {𝒜 ℬ 𝒰 κ : Type*} [DecidableEq 𝒰] [Fintype 𝒜] [Fintype ℬ]
 
 /-- The full combined set `𝒞 = 𝒜 ⊎ ℬ = {op a b | a ∈ 𝒜, b ∈ ℬ}`. -/
-def combinedSet (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : Finset 𝒰 :=
+@[expose] def combinedSet (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : Finset 𝒰 :=
   (Finset.univ ×ˢ Finset.univ).image (fun p : 𝒜 × ℬ ↦ G.op p.1 p.2)
 
 lemma combinedSet_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) :
     G.combinedSet = (Finset.univ ×ˢ Finset.univ).image (fun p : 𝒜 × ℬ ↦ G.op p.1 p.2) := rfl
 
 /-- The set of all uncached `(user, packet)` pairs `(a, b) ∈ 𝒜 × ℬ` with `op a b ∈ Ĉ`. -/
-def uncachedPairs (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : Finset (𝒜 × ℬ) :=
+@[expose] def uncachedPairs (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : Finset (𝒜 × ℬ) :=
   (Finset.univ ×ˢ Finset.univ).filter (fun p : 𝒜 × ℬ ↦ G.op p.1 p.2 ∈ G.coloredSet)
 
 lemma uncachedPairs_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) :
@@ -250,9 +252,9 @@ lemma uncachedPairs_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) :
 @[simp, grind =]
 lemma mem_uncachedPairs_iff (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (p : 𝒜 × ℬ) :
     p ∈ G.uncachedPairs ↔ G.op p.1 p.2 ∈ G.coloredSet := by
-  simp [uncachedPairs_def]
+  simp [G.uncachedPairs_def]
 
-/-- Remark III.1 (`\label{rmk:Generalized}`, line 227): if `G.pairColor` is injective on
+/-- Remark III.1 (line 227): if `G.pairColor` is injective on
 `G.uncachedPairs` (assigning every uncached pair a distinct color), then `G.IsRainbowColoring`
 holds vacuously. -/
 theorem isRainbowColoring_of_injOn (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ)
@@ -272,7 +274,7 @@ section ColorClasses
 variable {𝒜 ℬ 𝒰 κ : Type*} [DecidableEq 𝒰] [Fintype 𝒜] [Fintype ℬ] [DecidableEq κ]
 
 /-- The color class of uncached pairs `(a, b) ∈ uncachedPairs` receiving color `c ∈ κ`. -/
-def colorClass (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (c : κ) : Finset (𝒜 × ℬ) :=
+@[expose] def colorClass (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (c : κ) : Finset (𝒜 × ℬ) :=
   G.uncachedPairs.filter (fun p ↦ G.pairColor p = c)
 
 lemma colorClass_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (c : κ) :
@@ -281,11 +283,11 @@ lemma colorClass_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (c : κ) :
 @[simp, grind =]
 lemma mem_colorClass_iff (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (c : κ) (p : 𝒜 × ℬ) :
     p ∈ G.colorClass c ↔ G.op p.1 p.2 ∈ G.coloredSet ∧ G.pairColor p = c := by
-  simp [colorClass_def]
+  simp [G.colorClass_def]
 
 /-- The set of active colors `Φ(uncachedPairs)` used by `G.pairColor`, whose cardinality is
 `|Φ|` in Definition III.1. -/
-def activeColors (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : Finset κ :=
+@[expose] def activeColors (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : Finset κ :=
   G.uncachedPairs.image G.pairColor
 
 lemma activeColors_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) :
@@ -294,7 +296,7 @@ lemma activeColors_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) :
 /-- The multiplexed color-sum packet `W_c = ∑_{(a, b) ∈ colorClass c} W_{d_a}^{(b)}` for color
 `c ∈ κ`, demand vector `d : 𝒜 → ι`, and file library `W : ι → ℬ → α`
 (Definition III.1, line 182). -/
-def colorPacket (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) {ι α : Type*} [AddCommMonoid α]
+@[expose] def colorPacket (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) {ι α : Type*} [AddCommMonoid α]
     (d : 𝒜 → ι) (W : ι → ℬ → α) (c : κ) : α :=
   ∑ p ∈ G.colorClass c, W (d p.1) p.2
 
@@ -311,7 +313,7 @@ variable {𝒜 ℬ 𝒰 κ : Type*} [DecidableEq 𝒰] [Fintype 𝒜] [Fintype �
 
 /-- For user `a`, the set of colors `Φ(a', b')` of uncached pairs `(a', b')` such that
 `a' = a` or `op a b' ∈ Ĉ` (Definition III.1, line 186, and Section V.B, line 551). -/
-def localColors (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) : Finset κ :=
+@[expose] def localColors (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) : Finset κ :=
   (G.uncachedPairs.filter (fun p ↦ p.1 = a ∨ G.op a p.2 ∈ G.coloredSet)).image G.pairColor
 
 lemma localColors_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) :
@@ -324,7 +326,7 @@ lemma mem_localColors_iff (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : �
     c ∈ G.localColors a ↔
       ∃ p : 𝒜 × ℬ, G.op p.1 p.2 ∈ G.coloredSet ∧
         (p.1 = a ∨ G.op a p.2 ∈ G.coloredSet) ∧ G.pairColor p = c := by
-  simp only [localColors_def, mem_image, mem_filter, mem_uncachedPairs_iff, and_assoc]
+  simp only [G.localColors_def, mem_image, mem_filter, mem_uncachedPairs_iff, and_assoc]
 
 /-- Note that for any uncached pair `(a', b')`, `a' = a` already implies `op a b' ∈ Ĉ`, so the
 condition `a' = a ∨ op a b' ∈ Ĉ` on uncached pairs is equivalent to `op a b' ∈ Ĉ`. -/
@@ -347,12 +349,13 @@ theorem pairColor_mem_localColors (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ
 
 /-- Every local color set `G.localColors a` is a subset of `G.activeColors`. -/
 theorem localColors_subset_activeColors (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) :
-    G.localColors a ⊆ G.activeColors :=
-  image_subset_image (filter_subset _ _)
+    G.localColors a ⊆ G.activeColors := by
+  rw [G.localColors_def, G.activeColors_def]
+  exact image_subset_image (filter_subset _ _)
 
 /-- The local color count `m(a, b) = #(localColors a)` for an uncached pair `(a, b)`
 (Definition III.1, line 186, and Section V.B, line 551). -/
-def localColorCount (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (_b : ℬ) : ℕ :=
+@[expose] def localColorCount (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (_b : ℬ) : ℕ :=
   (G.localColors a).card
 
 lemma localColorCount_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : 𝒜) (b : ℬ) :
@@ -360,7 +363,7 @@ lemma localColorCount_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (a : �
 
 /-- The maximum local color count `max_{(a, b) ∈ uncachedPairs} m(a, b)` (`0` if `uncachedPairs`
 is empty; Example III.1 line 202 and Remark III.2). -/
-def maxLocalColorCount (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : ℕ :=
+@[expose] def maxLocalColorCount (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : ℕ :=
   if h : G.uncachedPairs.Nonempty then
     G.uncachedPairs.sup' h (fun p ↦ G.localColorCount p.1 p.2)
   else 0
@@ -383,7 +386,7 @@ theorem localColorCount_le_maxLocalColorCount (G : GeneralizedRainbowScheme 𝒜
 
 /-- The delivery transmission constant `m = max (max_{(a, b) ∈ Ĉ} m(a, b)) (|Φ| - 1)` from
 Definition III.1 (line 188) and Section V.B (line 555). -/
-def deliveryCount (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : ℕ :=
+@[expose] def deliveryCount (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) : ℕ :=
   max G.maxLocalColorCount (G.activeColors.card - 1)
 
 lemma deliveryCount_def (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) :
@@ -437,7 +440,8 @@ end GeneralizedRainbowScheme
 /-- An `m × |κ|` matrix `P : Matrix ρ κ F` over a semiring `F` is an **MDS delivery matrix** of
 height `m` if every subset `S ⊆ κ` of at most `m` columns of `P` is linearly independent over `F`
 (Definition III.1 line 189 and Section V.B line 557). -/
-def IsMDSDeliveryMatrix {ρ κ F : Type*} [Semiring F] (m : ℕ) (P : Matrix ρ κ F) : Prop :=
+@[expose] def IsMDSDeliveryMatrix {ρ κ F : Type*} [Semiring F]
+    (m : ℕ) (P : Matrix ρ κ F) : Prop :=
   ∀ S : Finset κ, S.card ≤ m → LinearIndepOn F (fun c r ↦ P r c) (S : Set κ)
 
 lemma isMDSDeliveryMatrix_def {ρ κ F : Type*} [Semiring F] (m : ℕ) (P : Matrix ρ κ F) :
@@ -482,7 +486,7 @@ variable {𝒜 ℬ 𝒰 κ : Type*} [DecidableEq 𝒰]
 
 /-- The MDS delivery broadcast vector `P *ᵥ (W_{c_1}, ..., W_{c_{|Φ|}})^T` (Definition III.1,
 line 192, and Section V.B, line 565). -/
-def mdsBroadcast (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) {ρ ι F : Type*} [Semiring F]
+@[expose] def mdsBroadcast (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) {ρ ι F : Type*} [Semiring F]
     (P : Matrix ρ κ F) (d : 𝒜 → ι) (W : ι → ℬ → F) : ρ → F :=
   P *ᵥ G.colorPacket d W
 
@@ -540,7 +544,7 @@ variable {𝒰 κ : Type*} [DecidableEq 𝒰] [Fintype κ] [DecidableEq κ]
 /-- Construction of a `CentralizedCachingScheme K N F m R` from a `GeneralizedRainbowScheme` on
 `𝒜 = Fin K` and `ℬ = Fin F` equipped with an MDS delivery matrix `P : Matrix (Fin m) κ R`
 (Theorem III.1, line 254, and Theorem V.3, line 568). -/
-noncomputable def toCentralizedCachingScheme {K F m : ℕ} (N : ℕ) {R : Type*} [CommRing R]
+@[expose] noncomputable def toCentralizedCachingScheme {K F m : ℕ} (N : ℕ) {R : Type*} [CommRing R]
     (G : GeneralizedRainbowScheme (Fin K) (Fin F) 𝒰 κ) (P : Matrix (Fin m) κ R) :
     CentralizedCachingScheme K N F m R where
   packetUsers p _i := Finset.univ.filter (fun u : Fin K ↦ p ∈ G.cachedPackets u)
@@ -612,7 +616,7 @@ end GeneralizedRainbowScheme
 
 /-- The closed out-neighborhood `N⁺(i) = {j ∈ V | D.Adj i j} ∪ {i}` of a vertex `i` in a directed
 graph `D : Digraph V` (Section III, line 238). -/
-def closedOutNeighborhood {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] def closedOutNeighborhood {V : Type*} [Fintype V] [DecidableEq V]
     (D : Digraph V) [DecidableRel D.Adj] (i : V) : Finset V :=
   insert i (Finset.univ.filter (fun j ↦ D.Adj i j))
 
@@ -628,9 +632,9 @@ lemma mem_closedOutNeighborhood_iff {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The local chromatic number `χ_l(D) = min_c max_{i ∈ V} |c(N⁺(i))|` of a directed graph
 `D : Digraph V`, minimized over all proper colorings `c` of the underlying undirected graph
-`D.toSimpleGraphInclusive` obtained by ignoring edge orientations (Definition III.2
-`\cite{2013shanmugamlocal}`, lines 240--245). -/
-noncomputable def localChromaticNumber {V : Type*} [Fintype V] [DecidableEq V]
+`D.toSimpleGraphInclusive` obtained by ignoring edge orientations (Definition III.2,
+Shanmugam et al. 2013, lines 240--245). -/
+@[expose] noncomputable def localChromaticNumber {V : Type*} [Fintype V] [DecidableEq V]
     (D : Digraph V) [DecidableRel D.Adj] : ℕ :=
   sInf {k : ℕ | ∃ (n : ℕ) (c : D.toSimpleGraphInclusive.Coloring (Fin n)),
     ∀ i : V, ((closedOutNeighborhood D i).image c).card ≤ k}
@@ -731,7 +735,8 @@ theorem image_toCompIndexColoring_closedOutNeighborhood_eq
 
 /-- **Remark III.3 (lines 247--249)**: Under `G.IsRainbowColoring`, the local chromatic number
 `χ_l(Ḡ_d)` of the complementary index coding digraph is bounded above by `G.maxLocalColorCount`
-(and hence by `G.deliveryCount`). -/
+and hence by `G.deliveryCount` (`m`). Remark III.3 states equality `m = χ_l(Ḡ_d)`, which need not
+hold when `|Φ| - 1 > maxLocalColorCount` (strict inequality holds on `example62Scheme5`). -/
 theorem localChromaticNumber_compIndexDigraph_le [Finite κ] {G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ}
     (hG : G.IsRainbowColoring) :
     localChromaticNumber G.compIndexDigraph ≤ G.maxLocalColorCount ∧
@@ -746,12 +751,11 @@ theorem localChromaticNumber_compIndexDigraph_le [Finite κ] {G : GeneralizedRai
 end IndexCodingBridge
 end GeneralizedRainbowScheme
 
-/-! ### 4. Concrete Example III.1 (`\label{egcaching}`, lines 199--225) and Remark V.2 -/
+/-! ### 4. Concrete Example III.1 (lines 199--225) and Remark V.2 -/
 
 /-- The 4 cyclic 2-element packets `ℬ = {{0, 1}, {1, 2}, {2, 3}, {3, 0}}` (representing
-`{12, 23, 34, 41}` on `Fin 4`) in Example III.1 (`\label{egcaching}`, line 200) and Example VI.1
-(`\label{egdistributed}`, line 603). -/
-def example31Packet (j : Fin 4) : Finset (Fin 4) :=
+`{12, 23, 34, 41}` on `Fin 4`) in Example III.1 (line 200) and Example VI.1 (line 603). -/
+@[expose] def example31Packet (j : Fin 4) : Finset (Fin 4) :=
   match j with
   | 0 => {0, 1}
   | 1 => {1, 2}
@@ -759,23 +763,24 @@ def example31Packet (j : Fin 4) : Finset (Fin 4) :=
   | 3 => {3, 0}
 
 /-- The 4 colored 3-element subsets `Ĉ = {{0, 1, 2}, {0, 1, 3}, {0, 2, 3}, {1, 2, 3}}`
-(representing `{123, 124, 134, 234}`) in Example III.1 (`\label{egcaching}`, line 200). -/
-def example31ColoredSet : Finset (Finset (Fin 4)) :=
+(representing `{123, 124, 134, 234}`) in Example III.1 (line 200). -/
+@[expose] def example31ColoredSet : Finset (Finset (Fin 4)) :=
   {{0, 1, 2}, {0, 1, 3}, {0, 2, 3}, {1, 2, 3}}
 
-/-- The coloring `φ : Finset (Fin 4) → Fin 4` in Example III.1 (`\label{egcaching}`, line 218)
+/-- The coloring `φ : Finset (Fin 4) → Fin 4` in Example III.1 (line 218)
 mapping `{0, 1, 2} ↦ 0` (`c₁`), `{0, 1, 3} ↦ 1` (`c₂`), `{0, 2, 3} ↦ 2` (`c₃`), and
 `{1, 2, 3} ↦ 3` (`c₄`). -/
-def example31ElementColor (C : Finset (Fin 4)) : Fin 4 :=
+@[expose] def example31ElementColor (C : Finset (Fin 4)) : Fin 4 :=
   if C = {0, 1, 2} then 0
   else if C = {0, 1, 3} then 1
   else if C = {0, 2, 3} then 2
   else 3
 
-/-- The generalized rainbow scheme of Example III.1 (`\label{egcaching}`, lines 199--201) with
+/-- The generalized rainbow scheme of Example III.1 (lines 199--201) with
 `𝒜 = Fin 4`, `ℬ = Fin 4` (via `example31Packet`), union operation `{a} ∪ B`, and `Ĉ =
 example31ColoredSet`. -/
-def example31Scheme : GeneralizedRainbowScheme (Fin 4) (Fin 4) (Finset (Fin 4)) (Fin 4) :=
+@[expose] def example31Scheme :
+    GeneralizedRainbowScheme (Fin 4) (Fin 4) (Finset (Fin 4)) (Fin 4) :=
   GeneralizedRainbowScheme.ofElementColoring
     (fun a j ↦ insert a (example31Packet j)) example31ColoredSet example31ElementColor
 
@@ -804,7 +809,7 @@ theorem isRainbowColoring_example31Scheme : example31Scheme.IsRainbowColoring :=
 
 /-- The `3 × 4` MDS matrix `P` over `ZMod 2` from Example III.1 (lines 204--208):
 `[[1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]]`. -/
-def example31Matrix : Matrix (Fin 3) (Fin 4) (ZMod 2) :=
+@[expose] def example31Matrix : Matrix (Fin 3) (Fin 4) (ZMod 2) :=
   Matrix.of fun i j ↦ if j = 3 ∨ j.1 = i.1 then 1 else 0
 
 /-- `example31Matrix` is a `3 × 4` MDS delivery matrix over `ZMod 2`: every subset of at most `3`

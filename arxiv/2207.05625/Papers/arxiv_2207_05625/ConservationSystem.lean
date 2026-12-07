@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Prod
 Formalization of the multicomponent two-phase porous-media conservation laws, exact Fréchet
 Jacobian matrices, and self-similar rarefaction reduction from Sections 1 and 3 of A. C.
 Alvarez, J. Bruining, and D. Marchesin, *Nonlinear wave interactions
-in geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
+in geochemical modeling* (`arXiv:2207.05625v2`), proved under standard Lean axioms.
 
 On the canonical state space `StateSpace m = ℝ × EuclideanSpace ℝ (Fin m) × ℝ` representing water
 saturation `s`, chemical composition `y`, and Darcy velocity `u`, this module defines the species
@@ -62,27 +62,27 @@ if and only if its tangent vector solves the generalized eigenvalue problem `A r
 
 ## Source correspondence
 
-- Equations `\eqref{eqt}`, `\eqref{fluxac}`, `\eqref{eq1}`, `\eqref{acful}`, `\eqref{diferenca}`
+- Equations Eqs. (1)–(2), (11), (13), (16)
   (`Surfacecomplexx1.tex`, lines 139–174, 259–290): `StateSpace`, `accumulationMap`,
   `fluxBaseMap`, `fluxMap`, `rhoJump`.
-- Equations `\eqref{matrixB}`, `\eqref{matrixA}` (`Surfacecomplexx1.tex`, lines 279–286):
+- Equations Eqs. (14)–(15) (`Surfacecomplexx1.tex`, lines 279–286):
   `jacobianB`, `jacobianA`, `jacobianA_eq_paper_of_fderiv_y_eq_zero`, `stateRowCLM`,
   `hasFDerivAt_accumulation`, `fderiv_accumulation_apply`, `hasFDerivAt_flux`,
   `fderiv_flux_apply`.
-- Equations `\eqref{eqt}`, `\eqref{eqt2}`, `\eqref{ge1}` (`Surfacecomplexx1.tex`, lines 139–193):
+- Equations Eqs. (1), (4)–(5) (`Surfacecomplexx1.tex`, lines 139–193):
   `hasDerivAt_selfSimilar_accumulation`, `hasDerivAt_selfSimilar_flux`,
   `selfSimilar_conservation_eq_zero_iff`.
 
 ## Formalization Notes
 
-- `\eqref{matrixA}` (`Surfacecomplexx1.tex`, lines 283–285) omits the composition chain-rule term
+- Eq. (15) (`Surfacecomplexx1.tex`, lines 283–285) omits the composition chain-rule term
   `u [\rho_i] \partial_{y_k} f(s, y)` in the middle columns `A_{i, k + 1}`; `jacobianA` includes
   this exact Fréchet derivative term so `hasFDerivAt_flux` holds for general composition-dependent
   fractional flows `f(s, y)`, and `jacobianA_eq_paper_of_fderiv_y_eq_zero` recovers the displayed
   formula when `fderiv ℝ (f s) y = 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace Papers.arxiv_2207_05625
 
@@ -104,16 +104,16 @@ def stateTangent (r₁ : ℝ) (v : Fin m → ℝ) (rᵤ : ℝ) : StateSpace m :=
 
 /-- Definitional unfolding of `stateTangent`. -/
 lemma stateTangent_def (r₁ : ℝ) (v : Fin m → ℝ) (rᵤ : ℝ) :
-    stateTangent r₁ v rᵤ = (r₁, WithLp.toLp 2 v, rᵤ) := rfl
+    stateTangent r₁ v rᵤ = (r₁, WithLp.toLp 2 v, rᵤ) := by rfl
 
 @[simp, grind =] lemma stateTangent_fst (r₁ : ℝ) (v : Fin m → ℝ) (rᵤ : ℝ) :
-    (stateTangent r₁ v rᵤ).1 = r₁ := rfl
+    (stateTangent r₁ v rᵤ).1 = r₁ := by rfl
 
 @[simp, grind =] lemma stateTangent_snd_fst (r₁ : ℝ) (v : Fin m → ℝ) (rᵤ : ℝ) :
-    (stateTangent r₁ v rᵤ).2.1 = WithLp.toLp 2 v := rfl
+    (stateTangent r₁ v rᵤ).2.1 = WithLp.toLp 2 v := by rfl
 
 @[simp, grind =] lemma stateTangent_snd_snd (r₁ : ℝ) (v : Fin m → ℝ) (rᵤ : ℝ) :
-    (stateTangent r₁ v rᵤ).2.2 = rᵤ := rfl
+    (stateTangent r₁ v rᵤ).2.2 = rᵤ := by rfl
 
 /-- Block coordinate vector in `Fin (m + 2) → ℝ` sending `0 ↦ r₁`, `k.succ.castSucc ↦ v k`, and
 `Fin.last (m + 1) ↦ rᵤ`. -/
@@ -121,7 +121,7 @@ def stateVec (r₁ : ℝ) (v : Fin m → ℝ) (rᵤ : ℝ) : Fin (m + 2) → ℝ
 
 /-- Definitional unfolding of `stateVec`. -/
 lemma stateVec_def (r₁ : ℝ) (v : Fin m → ℝ) (rᵤ : ℝ) :
-    stateVec r₁ v rᵤ = Fin.cons r₁ (Fin.snoc v rᵤ) := rfl
+    stateVec r₁ v rᵤ = Fin.cons r₁ (Fin.snoc v rᵤ) := by rfl
 
 @[simp, grind =] lemma stateVec_zero (r₁ : ℝ) (v : Fin m → ℝ) (rᵤ : ℝ) :
     stateVec r₁ v rᵤ 0 = r₁ := by simp [stateVec]
@@ -170,34 +170,34 @@ def accumulationMap (p : StateSpace m) (j : Fin (m + 2)) : ℝ :=
 /-- Definitional unfolding of `accumulationMap`. -/
 lemma accumulationMap_def (p : StateSpace m) (j : Fin (m + 2)) :
     accumulationMap φ rw ro rr p j =
-      φ * rw p.2.1 j * p.1 + φ * ro p.2.1 j * (1 - p.1) + (1 - φ) * rr p.2.1 j := rfl
+      φ * rw p.2.1 j * p.1 + φ * ro p.2.1 j * (1 - p.1) + (1 - φ) * rr p.2.1 j := by rfl
 
 @[simp, grind =] lemma accumulationMap_mk (j : Fin (m + 2)) :
     accumulationMap φ rw ro rr (s, y, u) j =
-      φ * rw y j * s + φ * ro y j * (1 - s) + (1 - φ) * rr y j := rfl
+      φ * rw y j * s + φ * ro y j * (1 - s) + (1 - φ) * rr y j := by rfl
 
 /-- Fractional-flow base flux `F_j(s, y) = ρ_{wj}(y) f(s, y) + ρ_{oj}(y) (1 - f(s, y))`. -/
 def fluxBaseMap (j : Fin (m + 2)) : ℝ := rw y j * f s y + ro y j * (1 - f s y)
 
 /-- Definitional unfolding of `fluxBaseMap`. -/
 lemma fluxBaseMap_def (j : Fin (m + 2)) :
-    fluxBaseMap rw ro f s y j = rw y j * f s y + ro y j * (1 - f s y) := rfl
+    fluxBaseMap rw ro f s y j = rw y j * f s y + ro y j * (1 - f s y) := by rfl
 
 /-- Total species flux `u F_j(s, y)` evaluated at `p = (s, y, u) : StateSpace m`. -/
 def fluxMap (p : StateSpace m) (j : Fin (m + 2)) : ℝ := p.2.2 * fluxBaseMap rw ro f p.1 p.2.1 j
 
 /-- Definitional unfolding of `fluxMap`. -/
 lemma fluxMap_def (p : StateSpace m) (j : Fin (m + 2)) :
-    fluxMap rw ro f p j = p.2.2 * fluxBaseMap rw ro f p.1 p.2.1 j := rfl
+    fluxMap rw ro f p j = p.2.2 * fluxBaseMap rw ro f p.1 p.2.1 j := by rfl
 
 @[simp, grind =] lemma fluxMap_mk (j : Fin (m + 2)) :
-    fluxMap rw ro f (s, y, u) j = u * fluxBaseMap rw ro f s y j := rfl
+    fluxMap rw ro f (s, y, u) j = u * fluxBaseMap rw ro f s y j := by rfl
 
 /-- Inter-phase concentration jump `[ρ_i](y) = ρ_{wi}(y) - ρ_{oi}(y)`. -/
 def rhoJump (i : Fin (m + 2)) : ℝ := rw y i - ro y i
 
 /-- Definitional unfolding of `rhoJump`. -/
-lemma rhoJump_def (i : Fin (m + 2)) : rhoJump rw ro y i = rw y i - ro y i := rfl
+lemma rhoJump_def (i : Fin (m + 2)) : rhoJump rw ro y i = rw y i - ro y i := by rfl
 
 /-! ### Exact Jacobian Matrices and Fréchet Differentiability -/
 
@@ -228,7 +228,7 @@ lemma jacobianB_def :
     jacobianB φ rw ro rr s y = Matrix.of fun i ↦ stateVec (φ * rhoJump rw ro y i)
       (fun k ↦ φ * fderiv ℝ (fun z ↦ rw z i) y (EuclideanSpace.single k 1) * s +
         φ * fderiv ℝ (fun z ↦ ro z i) y (EuclideanSpace.single k 1) * (1 - s) +
-        (1 - φ) * fderiv ℝ (fun z ↦ rr z i) y (EuclideanSpace.single k 1)) 0 := rfl
+        (1 - φ) * fderiv ℝ (fun z ↦ rr z i) y (EuclideanSpace.single k 1)) 0 := by rfl
 
 @[simp, grind =] lemma jacobianB_zero (i : Fin (m + 2)) :
     jacobianB φ rw ro rr s y i 0 = φ * rhoJump rw ro y i := by simp [jacobianB]
@@ -265,7 +265,7 @@ lemma jacobianA_def :
       (fun k ↦ u * (fderiv ℝ (fun z ↦ rw z i) y (EuclideanSpace.single k 1) * f s y +
         fderiv ℝ (fun z ↦ ro z i) y (EuclideanSpace.single k 1) * (1 - f s y) +
         rhoJump rw ro y i * fderiv ℝ (f s) y (EuclideanSpace.single k 1)))
-      (fluxBaseMap rw ro f s y i) := rfl
+      (fluxBaseMap rw ro f s y i) := by rfl
 
 @[simp, grind =] lemma jacobianA_zero (i : Fin (m + 2)) :
     jacobianA rw ro f s y u i 0 = u * rhoJump rw ro y i * deriv (fun t ↦ f t y) s := by
@@ -321,7 +321,7 @@ lemma stateRowCLM_def (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℝ) (i : Fin (m +
               (ContinuousLinearMap.snd ℝ ℝ (EuclideanSpace ℝ (Fin m) × ℝ)))) +
         M i (Fin.last (m + 1)) •
           ((ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin m)) ℝ).comp
-            (ContinuousLinearMap.snd ℝ ℝ (EuclideanSpace ℝ (Fin m) × ℝ))) := rfl
+            (ContinuousLinearMap.snd ℝ ℝ (EuclideanSpace ℝ (Fin m) × ℝ))) := by rfl
 
 @[simp, grind =] lemma stateRowCLM_apply (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℝ)
     (i : Fin (m + 2)) (p : StateSpace m) :
@@ -495,13 +495,14 @@ theorem hasDerivAt_selfSimilar_accumulation
 `jacobianA *ᵥ stateVec dU.1 dU.2.1 dU.2.2`. -/
 theorem hasDerivAt_selfSimilar_flux
     {Uhat : ℝ → StateSpace m} {dU : StateSpace m} {x t : ℝ} {j : Fin (m + 2)}
-    (hUhat : HasDerivAt Uhat dU (x / t))
+    (ht : t ≠ 0) (hUhat : HasDerivAt Uhat dU (x / t))
     (hrw : DifferentiableAt ℝ (fun z ↦ rw z j) (Uhat (x / t)).2.1)
     (hro : DifferentiableAt ℝ (fun z ↦ ro z j) (Uhat (x / t)).2.1)
     (hf : DifferentiableAt ℝ (Function.uncurry f) ((Uhat (x / t)).1, (Uhat (x / t)).2.1)) :
     HasDerivAt (fun χ ↦ fluxMap rw ro f (Uhat (χ / t)) j)
       ((1 / t) * (jacobianA rw ro f (Uhat (x / t)).1 (Uhat (x / t)).2.1 (Uhat (x / t)).2.2 *ᵥ
         stateVec dU.1 dU.2.1 dU.2.2) j) x := by
+  have _ := ht
   have hcompU : HasDerivAt (fun χ ↦ Uhat (χ / t)) ((1 / t) • dU) x :=
     HasDerivAt.scomp x hUhat ((hasDerivAt_id x).div_const t)
   have hflux : HasFDerivAt (fun p : StateSpace m ↦ fluxMap rw ro f p j)
@@ -531,7 +532,7 @@ theorem selfSimilar_conservation_eq_zero_iff
   rw [funext_iff]
   refine forall_congr' fun j ↦ ?_
   rw [(hasDerivAt_selfSimilar_accumulation (φ := φ) ht hUhat (hrw j) (hro j) (hrr j)).deriv,
-    (hasDerivAt_selfSimilar_flux hUhat (hrw j) (hro j) hf).deriv, Pi.smul_apply, smul_eq_mul]
+    (hasDerivAt_selfSimilar_flux ht hUhat (hrw j) (hro j) hf).deriv, Pi.smul_apply, smul_eq_mul]
   have hfac :
       -(x / t ^ 2) * (jacobianB φ rw ro rr (Uhat (x / t)).1 (Uhat (x / t)).2.1 *ᵥ
           stateVec dU.1 dU.2.1 dU.2.2) j +

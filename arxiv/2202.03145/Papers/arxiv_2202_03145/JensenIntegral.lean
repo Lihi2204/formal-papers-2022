@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 
 Formalizes the continuous probability-measure and generalized fractional integral inequalities of
 Section 4 of Quintana, Rodríguez, and Sigarreta Almira, *Jensen-type inequalities for convex and
-$m$-convex functions via fractional calculus* (`arXiv:2202.03145v1`), under standard Lean axioms.
+$m$-convex functions via fractional calculus* (`arXiv:2202.03145v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ $m$-convex functions via fractional calculus* (`arXiv:2202.03145v1`), under stan
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2202.03145v1`, Section 4):
+* `main.tex` (`arXiv:2202.03145v2`, Section 4):
   - Classical integral Jensen inequality on $(a, b)$ (lines 461–464):
     `jensen_integral_Ioo_ae`, `jensen_integral_Ioo`.
   - Theorem 8 (Eq. (13), lines 518–526):

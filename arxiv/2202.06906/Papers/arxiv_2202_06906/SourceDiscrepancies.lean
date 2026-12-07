@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Star.Prod
 public import Mathlib.Data.ZMod.Basic
 
 /-!
-# Source Discrepancies in `main.tex` (`arXiv:2202.06906v1`)
+# Source Discrepancies in `main.tex` (`arXiv:2202.06906v2`)
 
 This module constructs explicit Case-1 counterexamples witnessing four literal discrepancies in
 `main.tex` (`arXiv:2202.06906v1`) that are repaired in the

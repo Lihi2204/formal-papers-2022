@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_11947.LatticeGeometry
 # Simple Symmetric Random Walk Law, Killed Transitions, and Green Function on $\mathbb{Z}^d$
 
 Probabilistic foundations on $\mathbb{Z}^d$ (`Fin d → ℤ`) for the elliptic Harnack inequality
-(`arXiv:2201.11947v3`), proved under standard Lean axioms:
+(`arXiv:2201.11947v2`), proved under standard Lean axioms:
 1. **Simple random walk path-space law and transitions**: `srwLaw`, `srwProb`, symmetry,
    translation invariance, finite-speed propagation, and the Chapman–Kolmogorov identity.
 2. **Entrance times and killed transitions**: `entranceTime`, `killedSrwProb`, finite-domain
@@ -47,7 +47,7 @@ Probabilistic foundations on $\mathbb{Z}^d$ (`Fin d → ℤ`) for the elliptic H
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`): Section 1 (lines 208–213) and Equations (2.1),
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`): Section 1 (lines 208–213) and Equations (2.1),
   (2.4), (2.5), and (3.12). See `README.md` (`## Formalization Notes`) for details on Equation
   (3.12) and `not_forall_exit_prob_le_one_sub_pow_floor_div`.
 -/

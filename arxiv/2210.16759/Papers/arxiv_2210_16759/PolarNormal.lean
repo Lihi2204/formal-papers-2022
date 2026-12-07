@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rachna Aggarwal, Krishnendu Gongopadhyay,
    Mukund Madhav Mishra, "Fixed points and normal automorphisms of the unit ball of bounded
-   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v1), https://arxiv.org/abs/2210.16759, DOI:
+   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v4), https://arxiv.org/abs/2210.16759, DOI:
    https://doi.org/10.1007/s43037-023-00255-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 
 Canonical block polar decomposition, contraction parameterization, normality, self-adjointness,
 and unitarity characterizations for pseudo-unitary block operators on `WithLp 2 (H × K)` in
-`arXiv:2210.16759v1`.
+`arXiv:2210.16759v4`.
 
 ## Main declarations
 * `Papers.arxiv_2210_16759.polarB`, `Papers.arxiv_2210_16759.polarU`,

@@ -10,6 +10,7 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors or copyright holders is implied. See README.md. -/
 
+public import Papers.arxiv_2207_04379.PadicPrelims
 public import Papers.arxiv_2207_04379.TriadicCylinders
 
 import Mathlib.NumberTheory.Padics.Hensel
@@ -18,21 +19,21 @@ import TauCeti.NumberTheory.Padics.PadicIntegers
 /-!
 # Depressed Cubic Equations over $\mathbb{Q}_3$ ($p = 3$)
 
-This module formalizes §2.3 Case $p = 3$ (Theorems 4 and 5: `\label{exstp3}` and
-`\label{Nsolp3}`, lines 335–361 of `arXiv:2207.04379v1`) for $x^3 + a x = b$
+This module formalizes §2.3 Case $p = 3$ (Theorems 4 and 5, eq. (3.6), lines 335–361 of
+`arXiv:2207.04379v1`) for $x^3 + a x = b$
 ($a, b \in \mathbb{Q}_3$, $a, b \neq 0$) under standard Lean axioms, giving the sharp repaired
 classification across all valuation/congruence regimes and all four concrete counterexamples
-`(6, 19)`, `(-1/3, -2/27)`, `(-1/3, 241/27)`, and `(-1/3, 29/27)` to printed `\cite{SM2015}`.
+`(6, 19)`, `(-1/3, -2/27)`, `(-1/3, 241/27)`, and `(-1/3, 29/27)` to printed `[SM2015]`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2207.04379v1`):
-  - §2.3, Theorem 4 (`\label{exstp3}`, lines 335–345): `exists_depressedCubic_three_iff`.
-  - §2.3, Theorem 5 (`\label{Nsolp3}`, `\eqref{N2}`, lines 347–361): `natCard_depressedCubic_three`.
+  - §2.3, Theorem 4 (lines 335–345): `exists_depressedCubic_three_iff`.
+  - §2.3, Theorem 5 (eq. (3.6), lines 347–361): `natCard_depressedCubic_three`.
 
 ## Source formalization notes
 
-- **§2.3 Theorems 4 and 5 (`\label{exstp3}` and `\label{Nsolp3}`, lines 335–361 of
+- **§2.3 Theorems 4 and 5 (eq. (3.6), lines 335–361 of
   `arXiv:2207.04379v1`)**: in $|a|_3^3 < |b|_3^2, 3 \mid \mathrm{ord}_3 b, |a/3|_3^3 = |b|_3^2$,
   $(a^*, b^*) \in \mathbb{Z}_3^*[1 \mid 1, 1] \cup \mathbb{Z}_3^*[1 \mid 2, 1] \cup \Delta$ is
   neither sufficient nor necessary and need not yield $N_2 = 1$:
@@ -346,7 +347,7 @@ theorem triadicSubcriticalCongruent_def (a b : ℚ_[3]) :
         ‖(if canonicalDigit b 0 = 1 then (1 : ℚ_[3]) else -1) * (unitPart b : ℚ_[3]) -
             3 * (unitPart a : ℚ_[3]) - 1‖ ≤ (27 : ℝ)⁻¹ := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem triadicSubcriticalCongruent_iff {a b : ℚ_[3]} :
     triadicSubcriticalCongruent a b ↔
       unitPart a ∈ triadicUnitCylinder [2] ∧

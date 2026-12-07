@@ -1,5 +1,7 @@
 # Formalization of *Induced subgraphs of zero-divisor graphs* (`arXiv:2207.11741v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`sorry`-free) of:
 
 > G. Arunkumar, Peter J. Cameron, T. Kavaskar, and T. Tamizh Chelvam, *Induced subgraphs of zero-divisor graphs*, Discrete Mathematics **346** (2023), 113580 ([arXiv:2207.11741v1](https://arxiv.org/abs/2207.11741)).

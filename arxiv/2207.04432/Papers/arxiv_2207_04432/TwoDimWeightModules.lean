@@ -31,7 +31,7 @@ instantiated on `Yangian.Sl2Tensor`:
 - Uniform 2-dimensionality of every weight space $U_{\mu+2k+1}$
   (`twoDim_isWeightModule_and_finrank_two`).
 - Explicit $X_0^{\pm}$ and $H_1$ action formulas (`twoDim_sl2_actions`, `twoDim_h1_actions`).
-- **Lemma 5.1** (`\label{lem4}`, `lemma5_1_submodule_eq_top`): Any submodule $V \le U$
+- **Lemma 5.1** (`main.tex:653–655`, `lemma5_1_submodule_eq_top`): Any submodule $V \le U$
   containing a single weight space $U_{\mu+2k_0+1}$ equals $U$.
 - Joint non-vacuity witness (`twoDim_nonvacuity`).
 -/

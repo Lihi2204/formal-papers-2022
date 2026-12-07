@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadim Saad, Gaurav Gupta, Shima Alizadeh,
    Danielle C. Maddix, "Guiding continuous operator learning through Physics-based boundary
-   constraints", arXiv:2212.07477 (v1), https://arxiv.org/abs/2212.07477. Original paper
+   constraints", arXiv:2212.07477 (v2), https://arxiv.org/abs/2212.07477. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalization of Section 3.2 (`thm:boundedness`, `src/methods.tex:109-117`) and Appendix C.4
 (`appssec:proof_thm_bounded`, `src/appendix.tex:449-641`) of Saad, Gupta, Alizadeh, and Maddix,
 *Guiding continuous operator learning through Physics-based boundary constraints*
-(`arXiv:2212.07477v1`), proved under standard Lean axioms.
+(`arXiv:2212.07477v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,12 +56,12 @@ Formalization of Section 3.2 (`thm:boundedness`, `src/methods.tex:109-117`) and 
 
 ## Formalization notes
 
-- In `arXiv:2212.07477v1` (Lemma 5, `src/appendix.tex:470`), the minimized periodic factor is
+- In `arXiv:2212.07477v2` (Lemma 5, `src/appendix.tex:470`), the minimized periodic factor is
   stated as $1/2$ instead of $1/\sqrt{2}$; likewise Corollary 1 (`src/appendix.tex:508`) states
   $\|u - \tilde u\|_2 \le \frac{1}{2}|u[0] - \tilde u[0]|$ instead of
   $\sqrt{2}\,|u[0] - \tilde u[0]|$ (`periodic_error_half_counterexample`,
   `periodic_discrete_corollary_half_counterexample`).
-- In `arXiv:2212.07477v1` (Lemma 6, `src/appendix.tex:517-529`), the piecewise kernel without
+- In `arXiv:2212.07477v2` (Lemma 6, `src/appendix.tex:517-529`), the piecewise kernel without
   interior Schur update yields $\|u - \tilde u\|_{L^2} = |u(x_0,t) - \alpha_{\mathrm{D}}(x_0,t)|$
   (`lemma_error_dirichlet_piecewise`), whereas the Schur formula (`src/appendix.tex:526`) holds
   for `dirichletContinuousSchurKernel` under atomic boundary mass $\mu(\{x_0\}) = 1$

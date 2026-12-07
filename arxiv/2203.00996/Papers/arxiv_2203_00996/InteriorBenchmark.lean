@@ -52,7 +52,7 @@ theorems in this file are proved under standard Lean axioms.
 ## Source correspondence
 
 * `template.tex`:
-  * Subsection 7.1 & Subsection 7.3 (line 521 & lines 736–737, ):
+  * Subsection 7.1 & Subsection 7.3 (line 521 & lines 736–737):
     `diskSourcePt_notMem_closure_and_sep_of_one_lt`,
     `diskSourcePt_eleven_tenths_exterior_and_sep`.
   * Subsection 7.3 (lines 713–735): `interiorCenter73`, `interiorGaussianInit`,

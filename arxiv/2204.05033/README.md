@@ -1,8 +1,10 @@
 # Formalization of Gavalakis & Kontoyiannis (`arXiv:2204.05033`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the finite de Finetti theorem and method-of-types / Gibbs-conditioning
 argument from Section 2 of *Information in probability: Another information-theoretic proof of a
-finite de Finetti theorem* (`arXiv:2204.05033v1`, submitted `2022-04-11`), together with explicit
+finite de Finetti theorem* (`arXiv:2204.05033v3`, submitted `2022-04-11`), together with explicit
 counterexamples for statement and proof discrepancies in the source preprint.
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ counterexamples for statement and proof discrepancies in the source preprint.
 - **Title**: *Information in probability: Another information-theoretic proof of a finite de Finetti theorem*
 - **Author(s)**: Lampros Gavalakis, Ioannis Kontoyiannis
 - **Copyright**: Copyright © 2022 Lampros Gavalakis, Ioannis Kontoyiannis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.05033v1 (`arXiv:2204.05033v1`, submitted `2022-04-11`); arXiv math.PR (2022)
+- **Source**: https://arxiv.org/abs/2204.05033v3 (`arXiv:2204.05033v3`, submitted `2022-04-11`); arXiv math.PR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -75,7 +77,7 @@ probability, KL-divergence, Shannon-entropy, exchangeability, and method-of-type
 
 All line numbers and references below refer to the compiled LaTeX source
 `main.tex`
-for `arXiv:2204.05033v1` (submitted `2022-04-11`). All counterexamples and repairs are proved
+for `arXiv:2204.05033v3` (submitted `2022-04-11`). All counterexamples and repairs are proved
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Lemma 1 Part 2: Entropy Continuity in Sup-Norm (Subsection 2.1, `main.tex:908–909, 1080–1083`)

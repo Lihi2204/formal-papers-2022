@@ -1,5 +1,7 @@
 # Spectra of Weighted Uniform Hypertrees (`arXiv:2203.15339`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Spectra of Weighted Uniform Hypertrees* by Jiang-Chao Wan, Yi Wang, and
 Fu-Tao Hu (`arXiv:2203.15339`; *The Electronic Journal of Combinatorics* 29(2), Paper #P2.36,
 2022), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ Fu-Tao Hu (`arXiv:2203.15339`; *The Electronic Journal of Combinatorics* 29(2), 
 - **Title**: *Spectra of Weighted Uniform Hypertrees*
 - **Author(s)**: Jiang-Chao Wan, Yi Wang, Fu-Tao Hu
 - **Copyright**: Copyright © 2022 Jiang-Chao Wan, Yi Wang, Fu-Tao Hu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.15339 (`arXiv:2203.15339`); DOI: https://doi.org/10.37236/10942; *The Electronic Journal of Combinatorics* 29(2), Paper #P2.36 (2022)
+- **Source**: https://arxiv.org/abs/2203.15339 (`arXiv:2203.15339v1`); DOI: https://doi.org/10.37236/10942; *The Electronic Journal of Combinatorics* 29(2), Paper #P2.36 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

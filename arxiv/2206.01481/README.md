@@ -1,5 +1,7 @@
 # Periodic Orbits in the Ott–Antonsen Manifold (`arXiv:2206.01481v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No mathematical discrepancies were found in the compiled statements of Oleh Omel'chenko's *Periodic orbits in the Ott-Antonsen manifold* (`arXiv:2206.01481v1`, `Omelchenko.tex`). The notes below document minor implicit non-degeneracy hypotheses made explicit in the formal Lean 4 statements:

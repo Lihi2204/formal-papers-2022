@@ -1,14 +1,16 @@
 # Comparison Results for Gromov-Wasserstein and Gromov-Monge Distances
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *Comparison Results for Gromov-Wasserstein and Gromov-Monge
-Distances* (`arXiv:2212.14123v2`) by Facundo Mémoli and Tom Needham. All paper declarations reside
+Distances* (`arXiv:2212.14123v3`) by Facundo Mémoli and Tom Needham. All paper declarations reside
 in `namespace Papers.arxiv_2212_14123`.
 
 ## Formalization Notes
 
 The notes below record two mathematical statement discrepancies encountered while formalizing
 Facundo Mémoli and Tom Needham, *Comparison Results for Gromov-Wasserstein and Gromov-Monge
-Distances*, `arXiv:2212.14123v2` (`mainFinal.tex`), together with
+Distances*, `arXiv:2212.14123v3` (`mainFinal.tex`), together with
 verified counterexamples on genuine carriers and the corresponding sharp formalized statements. All
 paper declarations live in `namespace Papers.arxiv_2212_14123`.
 
@@ -16,7 +18,7 @@ paper declarations live in `namespace Papers.arxiv_2212_14123`.
 
 ### 1. Metric Completeness in Zero-Distance Rigidity for Metric Measure Spaces
 
-- **Source location (`arXiv:2212.14123v2`)**: Section 2.1, line 240, and Section 2.2, Theorem 1
+- **Source location (`arXiv:2212.14123v3`)**: Section 2.1, line 240, and Section 2.2, Theorem 1
   (bullets 1 and 2, `mainFinal.tex` lines 358–363), together with
   Definition 2.1 (`mainFinal.tex` lines 213–217).
 - **Statement note**: Definition 2.1 defines a measure network $(X, \omega_X, \mu_X)$ over a Polish
@@ -61,7 +63,7 @@ paper declarations live in `namespace Papers.arxiv_2212_14123`.
 
 ### 2. Markov Threshold Factor in the Quantitative Correspondence Lemma
 
-- **Source location (`arXiv:2212.14123v2`)**: Section 4.3, Lemma 4.4 (equations (2)–(3) and
+- **Source location (`arXiv:2212.14123v3`)**: Section 4.3, Lemma 4.4 (equations (2)–(3) and
   proof line 804, `mainFinal.tex` lines 780–811).
 - **Statement note**: For bounded metric measure spaces $\mathcal{X}, \mathcal{Y}$ with
   $M = \max\{\mathrm{diam}(X), \mathrm{diam}(Y)\}$ and
@@ -106,7 +108,7 @@ paper declarations live in `namespace Papers.arxiv_2212_14123`.
 - **Title**: *Comparison Results for Gromov-Wasserstein and Gromov-Monge Distances*
 - **Authors**: Facundo Mémoli, Tom Needham
 - **Source**: [https://arxiv.org/abs/2212.14123](https://arxiv.org/abs/2212.14123)
-  (formalized from `arXiv:2212.14123v2`, `mainFinal.tex`; initial
+  (formalized from `arXiv:2212.14123v3`, `mainFinal.tex`; initial
   e-print posted 2022-12-28)
 - **Source License**: Creative Commons CC0 1.0 Universal Public Domain Dedication
   ([https://creativecommons.org/publicdomain/zero/1.0/](https://creativecommons.org/publicdomain/zero/1.0/),
@@ -123,7 +125,7 @@ paper declarations live in `namespace Papers.arxiv_2212_14123`.
 
 ## Mathematical Scope
 
-Every theorem, proposition, lemma, and quantitative example in `arXiv:2212.14123v2` is formalized in
+Every theorem, proposition, lemma, and quantitative example in `arXiv:2212.14123v3` is formalized in
 Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s, no
 extra axioms or external megatheorems, and no open-conjecture hypotheses:
 
@@ -165,7 +167,7 @@ extra axioms or external megatheorems, and no open-conjecture hypotheses:
    M^{3/4} c_n \mathrm{GM}_p^{\mathrm{em}}(\mathcal{X}, \mathcal{Y})^{1/4}$ in $\mathbb{R}^n$
    (Theorem 6).
 
-Two minor statement discrepancies in `arXiv:2212.14123v2` (metric completeness in Theorem 1 bullets
+Two minor statement discrepancies in `arXiv:2212.14123v3` (metric completeness in Theorem 1 bullets
 1–2 and a factor of $2^p$ in Markov's inequality in Lemma 4.4, which leaves Theorem 6 unchanged) are
 documented with verified Lean counterexamples in `## Formalization Notes`.
 

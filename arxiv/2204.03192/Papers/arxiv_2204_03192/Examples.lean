@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nan Li, Chuan-Shi Dong, Dong-Hui Du, Fu-Wen
    Shu, "Improved proof-by-contraction method and relative homologous entropy inequalities",
-   arXiv:2204.03192 (v1), https://arxiv.org/abs/2204.03192, DOI:
+   arXiv:2204.03192 (v2), https://arxiv.org/abs/2204.03192, DOI:
    https://doi.org/10.1007/JHEP06(2022)153. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2204_03192.TopologyConnectivity
 # Concrete Relative Homologous Entropy Inequalities (Section 5)
 
 Formalizes the four concrete relative homologous entropy (RHE) examples of `RHE_revised.tex`
-(`arXiv:2204.03192v1`) Section 5:
+(`arXiv:2204.03192v2`) Section 5:
 
 * §5.1 Strong Subadditivity (SSA, Table 1, `RHE_revised.tex:1147-1174`): `rhe_ssa`.
 * §5.2 Monogamy of Mutual Information (MMI, Table 2, `RHE_revised.tex:1178-1222`):

@@ -18,7 +18,7 @@ import all Papers.arxiv_2202_06906.ExelPardoAlgebra
 # Section 3 (Part 2): Theorem 3.6 — The Zappa-Szép Isomorphism
 
 This module formalizes the second part of Section 3 of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * Theorem 3.6 (, `main.tex:324-374`): For a single-vertex self-similar $k$-graph
   $(G, \Lambda)$ ($\Lambda^0 = \{v_0\}$) such that $g \mapsto \varphi(g, \mu)$ is surjective for

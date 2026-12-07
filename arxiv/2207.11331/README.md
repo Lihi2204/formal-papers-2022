@@ -1,6 +1,8 @@
 # On Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci
 
-Formalization in Lean 4 of Pagdame Tiebekabe and Serge Adonsou, *On Pillai's problem involving two linear recurrent sequences: Padovan and Fibonacci* (`arXiv:2207.11331v1`, 2022; Malaya J. Mat. 10(03)(2022), DOI: `10.26637/mjm1003/003`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Pagdame Tiebekabe and Serge Adonsou, *On Pillai's problem involving two linear recurrent sequences: Padovan and Fibonacci* (`arXiv:2207.11331v2`, 2022; Malaya J. Mat. 10(03)(2022), DOI: `10.26637/mjm1003/003`).
 
 ## Main Result
 
@@ -15,7 +17,7 @@ This is formalized as `Papers.arxiv_2207_11331.theorem_principal` and `Papers.ar
 
 The formalization covers all Padovan/Fibonacci recurrence properties, Cardano root identities, Binet formulas, numerical enclosures, algebraic number field constructions ($\mathbb{K} = \mathbb{Q}(\sqrt{5}, \alpha)$ of degree $6$), Mahler-measure height evaluations, linear-form nonvanishing proofs, the three-stage Matveev linear-forms-in-logarithms lower bound (Lemma 2.1 and Section 3.1, specializing `PaperLib.Real.matveev_linearForm_log`, which is derived from the registered `PaperLib` megatheorem `PaperLib.NumberField.matveev_reducedDegree_linearForm_log`), generalized Baker–Davenport continued-fraction reductions (Lemma 2.2), Legendre convergent identifications, certified 448-bit logarithm enclosures, the four-stage continued-fraction reduction ($n < 7 \cdot 10^{47} \Rightarrow n \le 317$), and the certified finite search ($n \le 317$, $m \le 550$). All components other than Matveev's theorem are proved under standard Lean axioms.
 
-Five intermediate arithmetic and typographical slips in Section 3 and Section 3.1 of `arXiv:2207.11331v1` do not affect Theorem 1.1 or Table 1 and are documented with formal counterexamples and repairs in `## Formalization Notes`.
+Five intermediate arithmetic and typographical slips in Section 3 and Section 3.1 of `arXiv:2207.11331v2` do not affect Theorem 1.1 or Table 1 and are documented with formal counterexamples and repairs in `## Formalization Notes`.
 
 ## Module Map
 
@@ -33,11 +35,11 @@ All declarations live inside `namespace Papers.arxiv_2207_11331` across the modu
 
 ## Formalization Notes
 
-Source: Pagdame Tiebekabe and Serge Adonsou, *On Pillai's problem involving two linear recurrent sequences: Padovan and Fibonacci*, `arXiv:2207.11331v1` (2022), `main.tex`.
+Source: Pagdame Tiebekabe and Serge Adonsou, *On Pillai's problem involving two linear recurrent sequences: Padovan and Fibonacci*, `arXiv:2207.11331v2` (2022), `main.tex`.
 
-Theorem 1.1 and Table 1 hold exactly as stated. The five entries below document intermediate inequalities and numerical deductions in Section 3 and Section 3.1 of `arXiv:2207.11331v1` (using the compiled sequential equation numbering of `main.tex`) that require correction along the proof path; each entry cites a formal counterexample and its repaired proof in this formalization.
+Theorem 1.1 and Table 1 hold exactly as stated. The five entries below document intermediate inequalities and numerical deductions in Section 3 and Section 3.1 of `arXiv:2207.11331v2` (using the compiled sequential equation numbering of `main.tex`) that require correction along the proof path; each entry cites a formal counterexample and its repaired proof in this formalization.
 
-### 1. Section 3, Equation (10b) (`\eqref{ppeq:min_n}`, `main.tex` line 240)
+### 1. Section 3, Equation (10b) (`main.tex` line 240)
 
 - **Printed statement**:
   $$\delta^{n-1} \ge F_n > F_n - F_{n_1} = \mathcal{P}_m - \mathcal{P}_{m_1} = \mathcal{P}_{m-5} \ge \alpha^{m-7},$$
@@ -45,7 +47,7 @@ Theorem 1.1 and Table 1 hold exactly as stated. The five entries below document 
 - **Counterexample**: For the genuine solution $(m, n) = (24, 15)$ and $(m_1, n_1) = (9, 4)$ satisfying $3 < m_1 < m$, $1 < n_1 < n$, and $\mathcal{P}_{24} - F_{15} = 6 = \mathcal{P}_9 - F_4$, one has $\mathcal{P}_{24} - \mathcal{P}_9 = 616 - 9 = 607 \ne 151 = \mathcal{P}_{19}$. Formalized in `Papers.arxiv_2207_11331.not_printed_min_n_eq_twentyFour_fifteen` (`MainTheorem.lean`).
 - **Formalization**: Replace the equality by $\mathcal{P}_m - \mathcal{P}_{m_1} \ge \mathcal{P}_{m-5}$ (`Papers.arxiv_2207_11331.padovan_sub_ge_padovan_sub_five` in `PadovanFibonacci.lean`), yielding $\alpha^{m-7} < \delta^{n-1}$ (`Papers.arxiv_2207_11331.pillai_padovanAlpha_lt_goldenRatio` in `AnalyticBound.lean`).
 
-### 2. Section 3, Equation (11) (`\eqref{ppeq:bound_n}`, `main.tex` line 245)
+### 2. Section 3, Equation (11) (`main.tex` line 245)
 
 - **Printed statement**:
   $$1 + \left(\frac{\log \alpha}{\log \delta}\right)(m - 1) < n < \left(\frac{\log \alpha}{\log \delta}\right)(m - 7) + 4.$$
@@ -62,7 +64,7 @@ Theorem 1.1 and Table 1 hold exactly as stated. The five entries below document 
 - **Counterexample to the deduction from Equation (11)**: The pair $(m, n) = (510, 299)$ satisfies $n < 300$ and both sides of the repaired logarithmic sandwich `pillai_bound_n`, yet $m = 510 > 190$. Formalized in `Papers.arxiv_2207_11331.not_m_le_190_from_bound_n_at_299` (`MainTheorem.lean`).
 - **Formalization**: Using $\mathcal{P}_{m-5} \le \mathcal{P}_m - \mathcal{P}_{m_1} = F_n - F_{n_1} < F_n$, any ordered solution with $n \le 317$ satisfies $m \le 550$ (`Papers.arxiv_2207_11331.pillai_padovan_le_550_of_fib_le_317` in `FiniteSearch.lean`). The certified finite search `Papers.arxiv_2207_11331.pillai_finite_search_le_317` exhaustively checks the full range $n \le 317$, $m \le 550$ and confirms that all solutions satisfy $m \le 24$ and $n \le 15$.
 
-### 4. Section 3.1, Equations (15) and (17b) (`\eqref{ppmaj_h(gamma_1)}`, `\eqref{max}`, `main.tex` lines 359, 362, 369, 373, 433)
+### 4. Section 3.1, Equations (15) and (17b) (`main.tex` lines 359, 362, 369, 373, 433)
 
 - **Printed statement**: In Case 1 of Step 2, substituting $(n - n_1)\log \delta < 8.45 \cdot 10^{13}(1 + \log 2n)$ into $\frac{1}{2}(n - n_1)\log \delta + \log \sqrt{5} + \frac{\log 23}{3} + \log 2$, the text rounds down $\frac{1}{2} \cdot 8.45 \cdot 10^{13} = 4.225 \cdot 10^{13}$ to $4.22 \cdot 10^{13}$ (line 359), sets $A_1 = 2.53 \cdot 10^{14}(1 + \log 2n)$ (line 362), and concludes $(m - m_1)\log \alpha < 2.96 \cdot 10^{27}(1 + \log 2n)^2$ (lines 373 and 433, Equation (17b)).
 - **Counterexample to the downward rounding**: Even using the unrounded Step 1 Matveev constant $C_1 = M_0 \cdot 6 h(\sqrt{5} a) \approx 8.4466 \cdot 10^{13}$, where $M_0 = C(3, 6)(3\log\delta)(2\log\alpha) \approx 1.1684 \cdot 10^{13}$, one has $C_1 / 2 > 4.22 \cdot 10^{13}$, $3 C_1 > 2.53 \cdot 10^{14}$, and $M_0 \cdot (3 C_1) > 2.96 \cdot 10^{27}$. Formalized in `Papers.arxiv_2207_11331.not_printed_step2_rounding` (`MainTheorem.lean`).
@@ -81,7 +83,7 @@ Theorem 1.1 and Table 1 hold exactly as stated. The five entries below document 
 - **Title**: *On Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci*
 - **Author(s)**: Pagdame Tiebekabe, Serge Adonsou
 - **Copyright**: Copyright © 2022 Pagdame Tiebekabe, Serge Adonsou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.11331 (`arXiv:2207.11331v1`); DOI: https://doi.org/10.26637/mjm1003/003; Malaya J. Mat. 10(03)(2022)
+- **Source**: https://arxiv.org/abs/2207.11331 (`arXiv:2207.11331v2`); DOI: https://doi.org/10.26637/mjm1003/003; Malaya J. Mat. 10(03)(2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

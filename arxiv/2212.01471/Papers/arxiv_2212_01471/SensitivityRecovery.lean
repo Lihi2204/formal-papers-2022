@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samuel Talkington, Daniel Turizo, Santiago
    Grijalva, Jorge Fernandez, Daniel K. Molzahn, "Conditions for Estimation of Sensitivities of
-   Voltage Magnitudes to Complex Power Injections", arXiv:2212.01471 (v1),
+   Voltage Magnitudes to Complex Power Injections", arXiv:2212.01471 (v2),
    https://arxiv.org/abs/2212.01471, DOI: https://doi.org/10.1109/TPWRS.2023.3237505. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -50,7 +50,7 @@ operator `S̃ = [S^v_p  S^v_q]` from time-series voltage-magnitude and complex p
 
 ## Source correspondence
 
-Corresponds to `main_final.tex` (`arXiv:2212.01471v1`), Sections
+Corresponds to `main_final.tex` (`arXiv:2212.01471v2`), Sections
 II.A and V.A–V.C.
 
 ## Formalization Notes

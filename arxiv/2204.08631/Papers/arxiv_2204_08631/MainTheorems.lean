@@ -18,25 +18,25 @@ public import PaperLib.Combinatorics.HereditaryGraph.P5KiteReduction
 # Main Theorems and $\chi$-Binding Bounds for $(P_5, \mathrm{kite})$-Free Graphs
 
 This module combines the `C_5`-free (`C7BarFree.lean`) and `C_5`-containing (`C5Case3.lean`)
-cases together with Lemma `\label{lem:omega+2}` (`OmegaPlusTwo.lean`) and the Brause–Geißer
-reduction (`\label{thm:binding}`, `PaperLib.Combinatorics.HereditaryGraph.P5KiteReduction`)
+cases together with Lemma 1 (`OmegaPlusTwo.lean`) and the Brause–Geißer
+reduction (Theorem C, `PaperLib.Combinatorics.HereditaryGraph.P5KiteReduction`)
 to formalize all headline theorems and corollaries of `arXiv:2204.08631v1` (*Coloring
 ($P_5$, kite)-free graphs*, Huang–Ju–Karthick):
 
-- Theorem `\label{thm:main}` (`colorable_seven_of_twoK2_k3P1_c5K1_k6`): every finite
+- Theorem 4 (`colorable_seven_of_twoK2_k3P1_c5K1_k6`): every finite
   `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free graph is `7`-colorable.
 - Piecewise $\chi$-binding function `chiBoundP5Kite` (`ω ↦ if ω ≤ 6 then ⌊3ω/2⌋ else 2ω - 3`),
   proven valid for both `reducedP5KiteGraphClass` and `p5KiteGraphClass`.
-- Theorem `\label{thm:p5k-w5}` (`colorable_seven_of_p5KiteFree_of_cliqueFree_six`): every finite
+- Theorem 1 (`colorable_seven_of_p5KiteFree_of_cliqueFree_six`): every finite
   `(P_5, kite, K_6)`-free graph is `7`-colorable.
-- Theorem `\label{thm:p5k-w6}` (`colorable_nine_of_p5KiteFree_of_cliqueFree_seven`): every finite
+- Theorem 2 (`colorable_nine_of_p5KiteFree_of_cliqueFree_seven`): every finite
   `(P_5, kite, K_7)`-free graph is `9`-colorable.
-- Theorem `\label{thm:omega6}` (`chromaticNumber_le_three_halves_cliqueNum_of_p5KiteFree`): every
+- Theorem 3 (`chromaticNumber_le_three_halves_cliqueNum_of_p5KiteFree`): every
   finite `(P_5, kite)`-free graph with `ω(G) ≤ 6` satisfies `χ(G) ≤ ⌊3ω(G) / 2⌋`.
-- Corollary `\label{thm:2omega-3}` (`chromaticNumber_le_two_mul_cliqueNum_sub_three_of_p5KiteFree`):
+- Corollary 1 (`chromaticNumber_le_two_mul_cliqueNum_sub_three_of_p5KiteFree`):
   every finite `(P_5, kite)`-free graph with `ω(G) ≥ 5` satisfies `χ(G) ≤ 2ω(G) - 3`.
 - Small-`ω` bounds noted in Section 1 (`K_3`-free `3`-colorable, `K_4`-free `4`-colorable,
-  `K_5`-free `6`-colorable) and the `ω ≤ 6` instance of Conjecture `\label{con:bound}`.
+  `K_5`-free `6`-colorable) and the `ω ≤ 6` instance of Conjecture 1.
 
 ## Main declarations
 
@@ -51,8 +51,8 @@ to formalize all headline theorems and corollaries of `arXiv:2204.08631v1` (*Col
 
 ## Source correspondence
 
-- `main.tex`, Section 1 (`\label{thm:p5k-w5}`, ll. 143–182) and Section 2
-  (`\label{thm:main}`, ll. 252–260).
+- `main.tex`, Section 1 (Theorems 1–3, Conjecture 1, Corollary 1, ll. 143–182) and Section 2
+  (Theorem 4, ll. 252–260).
 
 ## Formalization Notes
 
@@ -81,9 +81,9 @@ private lemma isEmpty_of_cliqueFree_one {V : Type*} {G : SimpleGraph V} (hK1 : G
   simp only [Finset.coe_singleton, Set.mem_singleton_iff] at ha hb
   exact absurd (ha.trans hb.symm) hab
 
-/-- **Theorem**: every finite `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free graph
-is `7`-colorable (splitting into `C_5`-free via `\label{thm:c5-free}` and `C_5`-containing via
-`\label{thm:ghasc5}`). -/
+/-- **Theorem 4**: every finite `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free graph
+is `7`-colorable (splitting into `C_5`-free via Lemma 2 and `C_5`-containing via
+Lemma 3). -/
 theorem colorable_seven_of_twoK2_k3P1_c5K1_k6 {V : Type*} [Finite V] {G : SimpleGraph V}
     (h2K2 : G.IsInducedSubgraphFree twoK2Graph) (hK3P1 : G.IsInducedSubgraphFree k3PlusP1Graph)
     (hC5K1 : G.IsInducedSubgraphFree c5PlusK1Graph) (hK6 : G.CliqueFree 6) :
@@ -94,14 +94,14 @@ theorem colorable_seven_of_twoK2_k3P1_c5K1_k6 {V : Type*} [Finite V] {G : Simple
       (isInducedSubgraphFree_iff _ _).mpr (not_nonempty_iff.mp hC5)
     exact colorable_seven_of_twoK2_k3P1_c5_k6 h2K2 hK3P1 hC5free hK6
 
-/-- Convenience wrapper for `\label{thm:main}` taking `IsReducedP5KiteFree G`. -/
+/-- Convenience wrapper for Theorem 4 taking `IsReducedP5KiteFree G`. -/
 theorem colorable_seven_of_isReducedP5KiteFree_of_cliqueFree_six {V : Type*} [Finite V]
     {G : SimpleGraph V} (hG : IsReducedP5KiteFree G) (hK6 : G.CliqueFree 6) :
     G.Colorable 7 :=
   colorable_seven_of_twoK2_k3P1_c5K1_k6 hG.twoK2 hG.k3PlusP1 hG.c5PlusK1 hK6
 
-/-- Every finite `(2K_2, K_3 + K_1, C_5 + K_1, K_7)`-free graph is `9`-colorable (via Lemma
-`\label{lem:omega+2}` and Theorem `\label{thm:main}`). -/
+/-- Every finite `(2K_2, K_3 + K_1, C_5 + K_1, K_7)`-free graph is `9`-colorable (via Lemma 1
+and Theorem 4). -/
 theorem colorable_nine_of_isReducedP5KiteFree_of_cliqueFree_seven {V : Type*} [Finite V]
     {G : SimpleGraph V} (hG : IsReducedP5KiteFree G) (hK7 : G.CliqueFree 7) :
     G.Colorable 9 :=
@@ -112,8 +112,8 @@ end ReducedMain
 
 section ChiBindingBounds
 
-/-- Piecewise $\chi$-binding function establishing Theorems `\label{thm:p5k-w5}`,
-`\label{thm:p5k-w6}`, `\label{thm:omega6}`, and Corollary `\label{thm:2omega-3}` uniformly:
+/-- Piecewise $\chi$-binding function establishing Theorems 1,
+2, 3, and Corollary 1 uniformly:
 `ω ↦ ⌊3ω / 2⌋` for `ω ≤ 6`, and `ω ↦ 2ω - 3` for `ω ≥ 7` (agreeing at `ω = 5, 6`). -/
 @[expose] def chiBoundP5Kite (ω : ℕ) : ℕ :=
   if ω ≤ 6 then (3 * ω) / 2 else 2 * ω - 3
@@ -233,7 +233,7 @@ theorem colorable_six_of_p5KiteFree_of_cliqueFree_five
     (chiBoundP5Kite_mono hω).trans (by decide)
   exact (colorable_chiBoundP5Kite_of_p5KiteFree hG).mono hle
 
-/-- **Theorem**: every finite `(P_5, kite, K_6)`-free graph is
+/-- **Theorem 1**: every finite `(P_5, kite, K_6)`-free graph is
 `7`-colorable. -/
 theorem colorable_seven_of_p5KiteFree_of_cliqueFree_six
     (hG : IsP5KiteFree G) (hK6 : G.CliqueFree 6) : G.Colorable 7 := by
@@ -242,7 +242,7 @@ theorem colorable_seven_of_p5KiteFree_of_cliqueFree_six
     (chiBoundP5Kite_mono hω).trans (by decide)
   exact (colorable_chiBoundP5Kite_of_p5KiteFree hG).mono hle
 
-/-- **Theorem**: every finite `(P_5, kite, K_7)`-free graph is
+/-- **Theorem 2**: every finite `(P_5, kite, K_7)`-free graph is
 `9`-colorable. -/
 theorem colorable_nine_of_p5KiteFree_of_cliqueFree_seven
     (hG : IsP5KiteFree G) (hK7 : G.CliqueFree 7) : G.Colorable 9 := by
@@ -251,7 +251,7 @@ theorem colorable_nine_of_p5KiteFree_of_cliqueFree_seven
     (chiBoundP5Kite_mono hω).trans (by decide)
   exact (colorable_chiBoundP5Kite_of_p5KiteFree hG).mono hle
 
-/-- **Theorem**: every finite `(P_5, kite)`-free graph `G` with
+/-- **Theorem 3**: every finite `(P_5, kite)`-free graph `G` with
 `ω(G) ≤ 6` satisfies `χ(G) ≤ ⌊3ω(G) / 2⌋`. -/
 theorem chromaticNumber_le_three_halves_cliqueNum_of_p5KiteFree
     (hG : IsP5KiteFree G) (hω : G.cliqueNum ≤ 6) :
@@ -259,7 +259,7 @@ theorem chromaticNumber_le_three_halves_cliqueNum_of_p5KiteFree
   have h := chromaticNumber_le_chiBoundP5Kite_of_p5KiteFree hG
   rwa [chiBoundP5Kite_eq_three_halves hω] at h
 
-/-- Colorability formulation of **Theorem**: every finite `(P_5, kite)`-free
+/-- Colorability formulation of **Theorem 3**: every finite `(P_5, kite)`-free
 graph `G` with `ω(G) ≤ 6` is `⌊3ω(G) / 2⌋`-colorable. -/
 theorem colorable_three_halves_cliqueNum_of_p5KiteFree
     (hG : IsP5KiteFree G) (hω : G.cliqueNum ≤ 6) :
@@ -267,7 +267,7 @@ theorem colorable_three_halves_cliqueNum_of_p5KiteFree
   chromaticNumber_le_iff_colorable.mp
     (chromaticNumber_le_three_halves_cliqueNum_of_p5KiteFree hG hω)
 
-/-- **Corollary**: every finite `(P_5, kite)`-free graph `G` with
+/-- **Corollary 1**: every finite `(P_5, kite)`-free graph `G` with
 `ω(G) ≥ 5` satisfies `χ(G) ≤ 2ω(G) - 3`. -/
 theorem chromaticNumber_le_two_mul_cliqueNum_sub_three_of_p5KiteFree
     (hG : IsP5KiteFree G) (hω : 5 ≤ G.cliqueNum) :
@@ -275,7 +275,7 @@ theorem chromaticNumber_le_two_mul_cliqueNum_sub_three_of_p5KiteFree
   have h := chromaticNumber_le_chiBoundP5Kite_of_p5KiteFree hG
   rwa [chiBoundP5Kite_eq_two_mul_sub_three hω] at h
 
-/-- Colorability formulation of **Corollary**: every finite
+/-- Colorability formulation of **Corollary 1**: every finite
 `(P_5, kite)`-free graph `G` with `ω(G) ≥ 5` is `(2ω(G) - 3)`-colorable. -/
 theorem colorable_two_mul_cliqueNum_sub_three_of_p5KiteFree
     (hG : IsP5KiteFree G) (hω : 5 ≤ G.cliqueNum) :
@@ -283,7 +283,7 @@ theorem colorable_two_mul_cliqueNum_sub_three_of_p5KiteFree
   chromaticNumber_le_iff_colorable.mp
     (chromaticNumber_le_two_mul_cliqueNum_sub_three_of_p5KiteFree hG hω)
 
-/-- Partial verification of Conjecture `\label{con:bound}` (`P5KiteChiBoundConjecture`):
+/-- Partial verification of Conjecture 1 (`P5KiteChiBoundConjecture`):
 every finite `(P_5, kite)`-free graph `H` with `ω(H) ≤ 6` satisfies
 `χ(H) ≤ ⌊3 * ω(H) / 2⌋`. -/
 theorem p5KiteChiBoundConjecture_holds_for_cliqueNum_le_six

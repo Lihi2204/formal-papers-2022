@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Quan Gan, David Wipf, Gesine
    Reinert, Junchi Yan, Mihai Cucuringu, "GNNRank: Learning Global Rankings from Pairwise
-   Comparisons via Directed Graph Neural Networks", arXiv:2202.00211 (v1),
+   Comparisons via Directed Graph Neural Networks", arXiv:2202.00211 (v3),
    https://arxiv.org/abs/2202.00211. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ trainable and evaluation upset loss objectives, the score transformations, the s
 correspondence, and the Kendall's $\tau$ rank-correlation evaluation from Sections 3.1–3.3 of
 Yixuan He, Quan Gan, David Wipf, Gesine Reinert, Junchi Yan, and Mihai Cucuringu, *"GNNRank:
 Learning Global Rankings from Pairwise Comparisons via Directed Graph Neural Networks"*
-(`arXiv:2202.00211v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2202.00211v3`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

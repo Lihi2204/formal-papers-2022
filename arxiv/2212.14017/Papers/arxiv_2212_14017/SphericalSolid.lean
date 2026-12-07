@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Q. Rieck, "Related Problems in
-   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v1. Original
+   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.Geometry.Sphere.Triangle
 # Spherical Great Circles and Solid Triangle Realizations
 
 Sections 1 and 2 of Michael Q. Rieck, *Related Problems in Spherical and Solid Geometry*,
-`arXiv:2212.14017v1`, formalized in Lean on `EuclideanSpace ℝ (Fin 3)` and its unit sphere:
+`arXiv:2212.14017v2`, formalized in Lean on `EuclideanSpace ℝ (Fin 3)` and its unit sphere:
 spherical side constraints, Gram positivity, vertex realization, and `O(3)` rigidity; side great
 circles, origin lines, cyclic arc decompositions, and Questions 1 and 2; and equivalence and
 congruence invariance (Proposition 3) along with its transverse/nonzero-vertex refinement.

@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section 2.2 (lines 210–314) and the Introduction König–Hall–Egerváry remark (line 56)
 of Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of order $2$*
-(`arXiv:2210.12405v1`).
+(`arXiv:2210.12405v3`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ of Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices
 ## Source correspondence
 
 Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of order $2$*,
-`arXiv:2210.12405v1`, Section 2.2 (lines 210–314) and Introduction (line 56):
+`arXiv:2210.12405v3`, Section 2.2 (lines 210–314) and Introduction (line 56):
 - Counting functions & order-$2$ bridge: `thresholdMatrixClassCount`, `extremalMatrixClassCount`,
   `extremalMatrixClassCount_le_thresholdMatrixClassCount`, `extremalMatrixClassCount_order_two_eq`,
   `thresholdMatrixClassCount_order_two_eq`.
@@ -873,7 +873,7 @@ theorem tendsto_logb_two_thresholdMatrixClassCount_order_two_div_sq :
   filter_upwards [Filter.eventually_ge_atTop 1] with d hd
   rw [thresholdMatrixClassCount_order_two_eq hd]
 
-/-- **Asymptotic Extremal–Threshold Conjecture** (Taranenko, `arXiv:2210.12405v1`): for every fixed
+/-- **Asymptotic Extremal–Threshold Conjecture** (Taranenko, `arXiv:2210.12405v3`): for every fixed
 order $n \ge 1$, there exists a constant $c = c(n) \in \mathbb{R}$ such that both
 $d^{-2} \log_2 M(d, n)$ and $d^{-2} \log_2 T(d, n)$ converge to $c$ as $d \to \infty$. -/
 def AsymptoticExtremalThresholdConjecture : Prop :=

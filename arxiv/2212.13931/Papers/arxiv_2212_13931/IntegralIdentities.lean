@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module develops the multinomial index-set expansions, improper exponential and
 exponential-integral evaluations, and rational partial-fraction decompositions used throughout
-the formalization of `arXiv:2212.13931v1`.
+the formalization of `arXiv:2212.13931v3`.
 -/
 
 @[expose] public section
@@ -263,7 +263,7 @@ theorem integral_Ioi_one_exp_neg_div_mul_add_eq_E1 {a b : ℝ} (ha : 0 < a) (hb 
 
 /-- Partial-fraction exponential integral evaluation on `(1, ∞)` in terms of
 `Real.cauchyExpIntegral` ($\mathrm{Ei}$), matching the closed-form ESR expressions in
-`arXiv:2212.13931v1`:
+`arXiv:2212.13931v3`:
 $\int_1^\infty \frac{b e^{-a(x-1)}}{x(a x + b)}\,dx =
 e^{a+b} \mathrm{Ei}(-(a+b)) - e^a \mathrm{Ei}(-a)$ for $a > 0$ and $b > 0$. -/
 theorem integral_Ioi_one_exp_neg_div_mul_add {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :

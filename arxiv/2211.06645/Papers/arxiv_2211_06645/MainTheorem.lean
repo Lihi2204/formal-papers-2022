@@ -25,7 +25,7 @@ import TauCeti.Algebra.Lie.Weights.Rank
 
 This module completes Section 5 (*"Completion of the proof of the main theorem"*, lines 868–917)
 and formalizes the Main Theorem (lines 104–161) of Arezoo Zohrabi and Pasha Zusmanovich,
-*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v2`, *J. Algebra* **573** (2021), 476–491),
+*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v1`, *J. Algebra* **573** (2021), 476–491),
 building on `Papers.arxiv_2211_06645.SemisimpleAssembly` under standard Lean axioms.
 
 ## Main declarations

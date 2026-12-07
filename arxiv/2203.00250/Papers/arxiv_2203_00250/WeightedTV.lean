@@ -48,15 +48,15 @@ axioms.
 ## Source correspondence
 
 Corresponds to `arXiv:2203.00250v1` (`tbme_weighted_anisotropicTV_20220301.tex`):
-- `\eqref{least-square}`, `\eqref{regularization}`, and sensitivity column-correlation analysis
+- Eq. (5), Eq. (6), and sensitivity column-correlation analysis
   (Section III):
   `leastSquaresObj`, `isMin_leastSquaresObj_iff_isLeastSquaresSol`,
   `isMin_leastSquaresObj_iff_normal_eq`, `colCorrelation`, `abs_colCorrelation_le_one`,
   `not_isUnit_transpose_mul_self_of_colCorrelation_eq_one`, `penalizedObj`.
-- `\eqref{proposed method}` (Section III) and Section V-A $\delta$-regularized edge weight:
+- Eq. (7) (Section III) and Section V-A $\delta$-regularized edge weight:
   `stackedDiff`, `discreteGradNormSq`, `edgeIndicator`, `regEdgeIndicator`, `stackWeight`,
   `weightedL1Norm`, `nwatvObj`.
-- `\eqref{a5}`, `\eqref{a51}`, and the Augmented Lagrangian functional (Section III):
+- Eq. (8a), Eq. (9), and the Augmented Lagrangian functional (Section III):
   `nwatvAugLag`, `coe_nwatvAugLag_eq_augLagrangian`, `sigmaUpdateMatrix`, `sigmaUpdate`,
   `isMin_nwatvAugLag_sigma_iff_normal_eq`, `sigmaUpdateMatrix_posDef`,
   `sigmaUpdate_eq_admmStepX`, `isMin_nwatvAugLag_sigma_iff_eq_sigmaUpdate`.

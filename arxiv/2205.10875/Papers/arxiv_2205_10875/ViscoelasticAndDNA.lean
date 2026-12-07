@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. R. Rajagopal, Casey Rodriguez, "On an
-   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v1),
+   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v2),
    https://arxiv.org/abs/2205.10875. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2205_10875.EnergyAndSymmetry
 This module formalizes the formal viscoelastic constitutive extensions of Section 5.1
 ("Mathematical perspectives") and the double-stranded DNA material parameter model of Section 5.2
 ("Modeling perspectives") of K. R. Rajagopal and Casey Rodriguez, *"On an elastic strain-limiting
-special Cosserat rod model"* (`arXiv:2205.10875v1`), under standard Lean axioms.
+special Cosserat rod model"* (`arXiv:2205.10875v2`), under standard Lean axioms.
 
 ## Main declarations
 

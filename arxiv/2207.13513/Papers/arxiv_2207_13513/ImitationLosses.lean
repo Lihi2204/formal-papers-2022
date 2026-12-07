@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guillaume Dalle, Léo Baty, Louis Bouvier,
    Axel Parmentier, "Learning with Combinatorial Optimization Layers: a Probabilistic Approach",
-   arXiv:2207.13513 (v1), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
+   arXiv:2207.13513 (v2), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 Generic decomposition of imitation learning losses for combinatorial optimization layers, convexity
 and Danskin subgradients, S-SVM (via `VariationalAnalysis.charIndicator`), SPO+, Fenchel-Young
 losses (via `VariationalAnalysis.fenchelYoungGap`) and perturbed Fenchel-Young losses, base-loss
-upper bounds, and a diamond shortest-path polytope witness for `arXiv:2207.13513v1`.
+upper bounds, and a diamond shortest-path polytope witness for `arXiv:2207.13513v2`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ upper bounds, and a diamond shortest-path polytope witness for `arXiv:2207.13513
 
 ## Source correspondence
 
-Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v1`):
+Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v2`):
 , , ,
 , ,
 , , ,

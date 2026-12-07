@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2212.11200`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrea Braides, *"A simplified counterexample to the integral representation of the relaxation of double integrals"* (`arXiv:2212.11200v1`, 2022; published in *Comptes Rendus. Mathématique*, 2024, DOI `10.5802/crmath.558`; compiled source `main.tex`).
 
 All definitions, intermediate lemmas, characterization theorems, non-representability results, and coercive finite-integrand approximation theorems are formalized in full inside `namespace Papers.arxiv_2212_11200` and proved **under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero `sorry`. Two statement discrepancies identified in the source text are documented with compiling counterexamples and amended statements in `## Formalization Notes`.

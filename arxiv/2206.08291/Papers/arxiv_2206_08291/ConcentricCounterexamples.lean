@@ -615,7 +615,7 @@ theorem isCompositeC1GammaDomain_boundary_of_le_radiusR0 {γ θ τ R : ℝ}
 
 end CompositeWitnesses
 
-/-! ### 3. Counterexample to `\label{MMM5600}` Under $B_R \not\subset W_0$ -/
+/-! ### 3. Counterexample to Theorem 1.3, Eq. (1.6) Under $B_R \not\subset W_0$ -/
 
 section ErratumOne
 
@@ -668,7 +668,7 @@ private lemma exists_int_upward_crossing (φ₀ : ℤ → ℝ) {a b : ℤ} {t : 
         ih (by omega) hgt (fun d hd ↦ hne d ⟨hd.1, hd.2.trans (by omega)⟩)
       exact ⟨d, ⟨hd_mem.1, hd_mem.2.trans (by omega)⟩, hd_lo, hd_hi⟩
 
-/-- **Counterexample to `\label{MMM5600}` under $B_R \not\subset W_0$**: for every valid
+/-- **Counterexample to Theorem 1.3, Eq. (1.6) under $B_R \not\subset W_0$**: for every valid
 parameter tuple `(γ, τ, θ ≥ 4, R ∈ (0, radiusR0 2 γ θ τ])`, the concentric composite domain
 `U = ball 0 4`, `U₁ = ball 0 1` in `ℝ²` satisfies `ball 0 R ⊆ U`,
 `IsCompositeC1GammaDomain 2 γ (80 * R) θ U ![U₁]`, and `¬ (ball 0 R ⊆ W₀)`, yet admits no slab

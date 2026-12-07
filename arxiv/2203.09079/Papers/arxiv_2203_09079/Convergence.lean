@@ -3,16 +3,16 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Woocheol Choi, Jimyeong Kim, "On the
    convergence of decentralized gradient descent with diminishing stepsize, revisited",
-   arXiv:2203.09079, https://arxiv.org/abs/2203.09079. Original paper copyright (c) 2022 the
+   arXiv:2203.09079v2, https://arxiv.org/abs/2203.09079v2. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2203_09079.Recurrence
 public import Papers.arxiv_2203_09079.SequentialBound
 
+import Papers.arxiv_2203_09079.Recurrence
 import TauCeti.Analysis.SpecialFunctions.Exp.StretchedDecay
 
 /-!
@@ -20,20 +20,20 @@ import TauCeti.Analysis.SpecialFunctions.Exp.StretchedDecay
 
 This module formalizes the scalar comparison majorants `G(t)` and `K(t)`, the `O(t^{-p})`
 convergence bound with super-polynomial transient remainder for `0 < p < 1` (Theorem 2.2),
-the `O(t^{-1})` convergence bound for `p = 1` with `a > 2 / η` (Theorem 2.3), Remark 2.1 under
+the `O(t^{-1})` convergence bound for `p = 1` with `a > 2 / η` (Theorem 2.3), Remark 2.4 under
 prior uniform boundedness, full Pythagorean total-error bounds, and joint non-vacuity verification
 from Woocheol Choi and Jimyeong Kim, *On the convergence of decentralized gradient descent with
-diminishing stepsize, revisited* (`arXiv:2203.09079`, Sections 2.1 and 5).
+diminishing stepsize, revisited* (`arXiv:2203.09079v2`, Sections 2.1 and 5).
 
 ## Main declarations
 
-* **Comparison majorants and trajectory dominance (Section 5, Eq. )**:
+* **Comparison majorants and trajectory dominance (Section 5, Eq. (5.5))**:
   - `Papers.arxiv_2203_09079.dgdMajorantG`,
     `Papers.arxiv_2203_09079.dgdMajorantK`,
     `Papers.arxiv_2203_09079.dgdMajorantG_nonneg`,
     `Papers.arxiv_2203_09079.dgdMajorantK_nonneg`,
     `Papers.arxiv_2203_09079.norm_dgdAvgVec_sub_dgdOptVec_le_majorant_add`.
-* **Main convergence theorems (Theorems 2.2 and 2.3, Remark 2.1)**:
+* **Main convergence theorems (Theorems 2.2 and 2.3, Remark 2.4)**:
   - `Papers.arxiv_2203_09079.dgd_avg_error_bound_lt_one_of_uniform_bound`,
     `Papers.arxiv_2203_09079.dgd_avg_error_bound_lt_one`,
     `Papers.arxiv_2203_09079.dgd_avg_error_bound_lt_one_superpoly_rem`,
@@ -47,36 +47,42 @@ diminishing stepsize, revisited* (`arXiv:2203.09079`, Sections 2.1 and 5).
 
 ## Source correspondence
 
-* `Unconstrained_DGD_with_general_stepsize.tex`
-  (`arXiv:2203.09079`):
-  - Section 5 (, Eq. ): `dgdMajorantG`, `dgdMajorantK`,
+* `Unconstrained_DGD_with_general_stepsize.tex` (`arXiv:2203.09079v2`):
+  - Section 5 (`line 769`, Eq. (5.5) at `line 778`): `dgdMajorantG`, `dgdMajorantK`,
     `norm_dgdAvgVec_sub_dgdOptVec_le_majorant_add`.
-  - Section 2.1 and Section 5, Theorem 2.2 (, Eqs. ,
-    ): `dgd_avg_error_bound_lt_one`, `dgd_avg_error_bound_lt_one_superpoly_rem`.
-  - Section 2.1 and Section 5, Theorem 2.3 (, Eqs. ,
-    ): `dgdY4Corrected`, `dgd_avg_error_bound_eq_one`.
-  - Section 2.1, Remark 2.1: `dgd_avg_error_bound_lt_one_of_uniform_bound`,
+  - Section 2.1 and Section 5, Theorem 2.2 (`line 278`, Eqs. (2.6), (2.7)):
+    `dgd_avg_error_bound_lt_one`, `dgd_avg_error_bound_lt_one_superpoly_rem`.
+  - Section 2.1 and Section 5, Theorem 2.3 (`line 309`, Eqs. (2.8), (2.9)):
+    `dgdY4Corrected`, `dgd_avg_error_bound_eq_one`.
+  - Section 2.1, Remark 2.4 (`line 328`): `dgd_avg_error_bound_lt_one_of_uniform_bound`,
     `dgd_avg_error_bound_eq_one_of_uniform_bound`.
-  - Section 2.1, Pythagorean error decomposition: `dgd_total_error_sq_bound_lt_one`,
+  - Section 2.1, Pythagorean error decomposition (`line 256`): `dgd_total_error_sq_bound_lt_one`,
     `dgd_total_error_sq_bound_eq_one`.
 
 ## Formalization Notes
 
-* **Section 2.1, Theorem 2.2 (, Eq. , line 295 vs. line 792)**:
+* **Section 2.1, Theorem 2.2 (`Unconstrained_DGD_with_general_stepsize.tex`, Eq. (2.7),
+  line 295 vs. line 792)**:
   When rewriting `Q₁ * C' = Q₁ * L * d * 2 ^ p * a ^ 2 / (1 - β)` in terms of
   `Q₀ = Q₁ * L * d * 2 ^ p / η`, the exact identity is `Q₁ * C' = (Q₀ * η / (1 - β)) * a ^ 2`,
   which carries an additional factor of `η = μ * L / (μ + L)` compared to `dgdY2` at line 295.
   When `η ≤ 1`, `η * dgdY2 ≤ dgdY2`; for general `η > 0`, `dgd_avg_error_bound_lt_one` establishes
-  Eq.  with `η * dgdY2` (and `dgdY2` whenever `η ≤ 1`), and
+  Eq. (2.7) with `η * dgdY2` (which is bounded by `dgdY2` whenever `η ≤ 1`), and
   `dgd_avg_error_bound_lt_one_superpoly_rem` proves that both remainders decay as `O(t ^ (-N))`
-  for every `N : ℝ`.
-* **Section 2.1, Theorem 2.3 (, Eq. , lines 322–324)**:
+  for every `N : ℝ` and `t ≥ 1` (avoiding `0 ^ (-N)` at `t = 0`).
+* **Section 2.1, Theorem 2.3 (`Unconstrained_DGD_with_general_stepsize.tex`, Eq. (2.9),
+  lines 322–324)**:
   (i) Because the decay exponent in `K(t + 1) ≤ (1 - η * a / (t + w)) * K(t) + ...` is
   `C = η * a` rather than `a`, the exponent parameter `l` must satisfy `0 ≤ l ≤ η * a - 1`
   (line 324 writes `0 ≤ l ≤ a - 1`).
   (ii) Inheriting the prefactor inversion from Lemma A.2 Part 1 (line 1303) and off-by-one index
   `t - 1` in the final forcing term, `dgdY4Corrected` replaces `w * (w + 1) ^ (l - 1)` by
   `(w + 1) ^ (l + 1) / w` and `(Real.sqrt β) ^ t` by `(Real.sqrt β) ^ (t - 1)` for `t ≥ 1`.
+* **Section 2.1, Theorems 2.2 and 2.3 (`Unconstrained_DGD_with_general_stepsize.tex`, lines 293,
+  317 vs. line 772)**:
+  In `dgd_avg_error_bound_lt_one` and `dgd_avg_error_bound_eq_one`, the initial optimality-error
+  term uses `‖dgdAvgVec X₀ - dgdOptVec f‖` (matching `G(0)` at line 772), which is bounded above
+  by `‖X₀ - dgdOptVec f‖` via `norm_sub_dgdReplicate_sq` (Eq. (2.4)).
 -/
 
 public section
@@ -210,7 +216,7 @@ private lemma standing_params_pos {m d : ℕ} [NeZero m]
   exact ⟨hL, dgdEta_pos hμ hL, mixingSpectralNorm_nonneg W, hβ1, sub_pos.mpr hβ1,
     dgdGradBound_nonneg f (dgdOpt f)⟩
 
-/-- **Trajectory dominance by comparison majorants (Section 5, Eq. ):**
+/-- **Trajectory dominance by comparison majorants (Section 5, Eq. (5.5)):**
 under standing smoothness, strong convexity, graph connectivity, mixing assumptions,
 `0 < a`, `1 ≤ w`, `0 < p`, `dgdPowerStepsize a w p 0 ≤ 2 / (μ + L)`, and a uniform trajectory
 bound `R ≥ 0`, the consensus-averaged optimality error satisfies
@@ -388,11 +394,11 @@ private lemma majorantK_bound_lt_one {C a L w p R0 β : ℝ} {V : ℕ → ℝ} (
     show (k : ℝ) + 1 + w = (k : ℝ) + 1 + w by rfl]
   field_simp [h1β.ne', (Real.rpow_pos_of_pos hw_pos p).ne', h1sb.ne']
 
-/-- **Remark 2.1 (`0 < p < 1`, prior uniform boundedness):** under standing assumptions and a
-prior uniform trajectory bound `R ≥ 0` on both `‖dgdAvgVec X(t) - dgdOptVec f‖` and
-`‖X(t) - dgdAvgVec X(t)‖` with `dgdPowerStepsize a w p 0 ≤ 2 / (μ + L)`, the consensus-average
-optimality error satisfies Eq.  with exact factor `η` on `dgdY2` (and hence with
-`dgdY2` directly whenever `η ≤ 1`). -/
+/-- **Remark 2.4 (`Unconstrained_DGD_with_general_stepsize.tex:328`, `0 < p < 1`, prior uniform
+boundedness):** under standing assumptions and a prior uniform trajectory bound `R ≥ 0` on both
+`‖dgdAvgVec X(t) - dgdOptVec f‖` and `‖X(t) - dgdAvgVec X(t)‖` with
+`dgdPowerStepsize a w p 0 ≤ 2 / (μ + L)`, the consensus-average optimality error satisfies Eq. (2.7)
+with exact factor `η` on `dgdY2` (and hence with `dgdY2` directly whenever `η ≤ 1`). -/
 theorem dgd_avg_error_bound_lt_one_of_uniform_bound {m d : ℕ} [NeZero m]
     {L_loc : Fin m → ℝ} {μ a w p R : ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {G : SimpleGraph (Fin m)}
@@ -461,8 +467,10 @@ theorem dgd_avg_error_bound_lt_one_of_uniform_bound {m d : ℕ} [NeZero m]
       dsimp only [Q₀, C', C]; rw [dgdQ0_def, dgdQ1_def, show p + p = 2 * p by ring]
       field_simp [hη.ne', ha.ne', h1β.ne']
     rw [hcoeff]
-    have hQ₀_nn : 0 ≤ Q₀ := div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg
-      (dgdQ1_pos hw_pos p).le hL.le) hstepD) (Real.rpow_nonneg zero_le_two _)) hη.le
+    have hQ₀_nn : 0 ≤ Q₀ := by
+      dsimp only [Q₀]; rw [dgdQ0_def]
+      exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg
+        (dgdQ1_pos hw_pos p).le hL.le) hstepD) (Real.rpow_nonneg zero_le_two _)) hη.le
     exact (mul_le_mul_of_nonneg_left (exp_half_le_sqrt_exp hCw_half)
       (div_nonneg (mul_nonneg hQ₀_nn ha.le) h1β.le)).trans (Eq.le (by ring))
   have hfirst_le := mul_le_mul_of_nonneg_right hδ_le (Real.rpow_nonneg ht.le (-p))
@@ -502,11 +510,11 @@ theorem dgd_avg_error_bound_lt_one_of_uniform_bound {m d : ℕ} [NeZero m]
     dsimp only [C, C', stepD, L, β, α] at hG_rate hfirst_le hrem_eq hK_le ⊢
     linarith
 
-/-- **Theorem 2.2 (, Eqs.  and , `0 < p < 1`):**
-under standing assumptions with `0 < p < 1`, `a > 0`, `w ≥ 1`, and
+/-- **Theorem 2.2 (`Unconstrained_DGD_with_general_stepsize.tex:278`, Eqs. (2.6) and (2.7),
+`0 < p < 1`):** under standing assumptions with `0 < p < 1`, `a > 0`, `w ≥ 1`, and
 `a / w ^ p < η * (1 - β) / (L * (η + L))` (and `a / w ^ p ≤ 2 / (μ + L)`), the consensus-averaged
-optimality error converges at rate `O(t ^ (-p))` bounded by Eq.  (with exact
-`η * dgdY2`, and `dgdY2` whenever `η ≤ 1`). -/
+optimality error converges at rate `O(t ^ (-p))` bounded by Eq. (2.7) (with exact `η * dgdY2`, which
+is bounded by `dgdY2` whenever `η ≤ 1`). -/
 theorem dgd_avg_error_bound_lt_one {m d : ℕ} [NeZero m]
     {L_loc : Fin m → ℝ} {μ a w p : ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {G : SimpleGraph (Fin m)}
@@ -545,8 +553,10 @@ theorem dgd_avg_error_bound_lt_one {m d : ℕ} [NeZero m]
   have hstepD : 0 ≤ stepD := dgdStepD_nonneg hL.le
     (dgdUniformBoundR_nonneg m L μ β _ (dgdPowerStepsize a w p 0) _ _ (norm_nonneg _)) m hD
   have hR₀ : 0 ≤ R₀ := dgdR0_nonneg (norm_nonneg _) hstepD (dgdPowerStepsize_pos ha hw_pos 0).le hβ1
-  have hQ₀ : 0 ≤ Q₀ := div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg
-    (dgdQ1_pos hw_pos p).le hL.le) hstepD) (Real.rpow_nonneg zero_le_two _)) hη.le
+  have hQ₀ : 0 ≤ Q₀ := by
+    dsimp only [Q₀]; rw [dgdQ0_def]
+    exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg
+      (dgdQ1_pos hw_pos p).le hL.le) hstepD) (Real.rpow_nonneg zero_le_two _)) hη.le
   rcases eq_or_ne d 0 with rfl | hd
   · have : Subsingleton (PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin 0)) := inferInstance
     rw [Subsingleton.elim (dgdAvgVec (dgdIter W f (dgdPowerStepsize a w p) X₀ t)) (dgdOptVec f),
@@ -728,10 +738,10 @@ private lemma geom_half_superpoly {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) (
       exact (hexp_le.trans (by simpa only [Real.rpow_one] using hX₀ (t : ℝ) hX)).trans
         (le_mul_of_one_le_left (Real.rpow_nonneg ht_pos.le _) (le_max_left 1 B))
 
-/-- **Theorem 2.2 (, super-polynomial remainder decay):** for `0 < p < 1`,
-`0 < a`, `1 ≤ w`, `0 < η`, `0 ≤ β < 1`, `0 ≤ L`, `0 ≤ R₀`, `0 ≤ Q₀`, and `0 ≤ initErr`,
-the transient remainder `dgdY1 + η * dgdY2 + dgdY3` (as well as `dgdY1 + dgdY2 + dgdY3`) decays
-faster than every power `t ^ (-N)` (`N : ℝ`) for `t ≥ 1`. -/
+/-- **Theorem 2.2 (`Unconstrained_DGD_with_general_stepsize.tex:301`, super-polynomial remainder
+decay):** for `0 < p < 1`, `0 < a`, `1 ≤ w`, `0 < η`, `0 ≤ β < 1`, `0 ≤ L`, `0 ≤ R₀`, `0 ≤ Q₀`,
+and `0 ≤ initErr`, the transient remainder `dgdY1 + η * dgdY2 + dgdY3` (as well as
+`dgdY1 + dgdY2 + dgdY3`) decays faster than every power `t ^ (-N)` (`N : ℝ`) for `t ≥ 1`. -/
 theorem dgd_avg_error_bound_lt_one_superpoly_rem {η a w p initErr Q₀ β L R₀ : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) (ha : 0 < a) (hw : 1 ≤ w) (hη : 0 < η) (hβ0 : 0 ≤ β)
     (hβ1 : β < 1) (hL : 0 ≤ L) (hR₀ : 0 ≤ R₀) (hQ₀ : 0 ≤ Q₀) (hinit : 0 ≤ initErr) (N : ℝ) :
@@ -868,11 +878,11 @@ private lemma majorantK_bound_eq_one {C a L w R₀ β l : ℝ} {V : ℕ → ℝ}
   field_simp [h1β.ne', hw_pos.ne', hden.ne', hkw.ne',
     (Real.rpow_pos_of_pos hk1w (l + 1)).ne']
 
-/-- **Remark 2.1 (`p = 1`, prior uniform boundedness):** under standing assumptions and a prior
-uniform trajectory bound `R ≥ 0` on both `‖dgdAvgVec X(t) - dgdOptVec f‖` and
-`‖X(t) - dgdAvgVec X(t)‖` with `a / w ≤ 2 / (μ + L)`, `a > 2 / η`, `0 ≤ l ≤ η * a - 1`, and
-`exp (l / (w + 1)) * √β < 1`, the consensus-averaged optimality error satisfies
-Eq.  (with `dgdY4Corrected`). -/
+/-- **Remark 2.4 (`Unconstrained_DGD_with_general_stepsize.tex:328`, `p = 1`, prior uniform
+boundedness):** under standing assumptions and a prior uniform trajectory bound `R ≥ 0` on both
+`‖dgdAvgVec X(t) - dgdOptVec f‖` and `‖X(t) - dgdAvgVec X(t)‖` with `a / w ≤ 2 / (μ + L)`,
+`a > 2 / η`, `0 ≤ l ≤ η * a - 1`, and `exp (l / (w + 1)) * √β < 1`, the consensus-averaged
+optimality error satisfies Eq. (2.9) (with `dgdY4Corrected`). -/
 theorem dgd_avg_error_bound_eq_one_of_uniform_bound {m d : ℕ} [NeZero m]
     {L_loc : Fin m → ℝ} {μ a w R l : ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {G : SimpleGraph (Fin m)}
@@ -956,8 +966,10 @@ theorem dgd_avg_error_bound_eq_one_of_uniform_bound {m d : ℕ} [NeZero m]
       2 * Real.sqrt (Real.exp 1) * Q₀ / (1 - β) * (a / ((t : ℝ) + w + 1)) := by
     rw [Real.rpow_one, hQ₁_eq, hC'_eq]
     have htw1 : 0 < (t : ℝ) + w + 1 := by linarith [Nat.cast_nonneg (α := ℝ) t]
-    have hcoeff_nn : 0 ≤ dgdQ1 w 1 * (Q₀ * η * a ^ 2 / ((1 - β) * dgdQ1 w 1)) / ((t : ℝ) + w + 1) :=
-      div_nonneg (mul_nonneg (dgdQ1_pos hw_pos 1).le
+    have hcoeff_nn :
+        0 ≤ dgdQ1 w 1 * (Q₀ * η * a ^ 2 / ((1 - β) * dgdQ1 w 1)) / ((t : ℝ) + w + 1) := by
+      dsimp only [Q₀]; rw [dgdQ0_def]
+      exact div_nonneg (mul_nonneg (dgdQ1_pos hw_pos 1).le
         (div_nonneg (mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg (mul_nonneg
           (mul_nonneg (dgdQ1_pos hw_pos 1).le hL.le) hstepD) (Real.rpow_nonneg zero_le_two _))
           hη.le) hη.le) (sq_nonneg a)) (mul_nonneg h1β.le (dgdQ1_pos hw_pos 1).le))) htw1.le
@@ -981,11 +993,11 @@ theorem dgd_avg_error_bound_eq_one_of_uniform_bound {m d : ℕ} [NeZero m]
     rw [Real.rpow_one] at hG_rate
     linarith
 
-/-- **Theorem 2.3 (, Eqs.  and , `p = 1`):**
-under standing assumptions with `p = 1`, `a > 0`, `w ≥ 1`,
+/-- **Theorem 2.3 (`Unconstrained_DGD_with_general_stepsize.tex:309`, Eqs. (2.8) and (2.9),
+`p = 1`):** under standing assumptions with `p = 1`, `a > 0`, `w ≥ 1`,
 `a / w < η * (1 - β) / (L * (η + L))`, `a > 2 / η`, `0 ≤ l ≤ η * a - 1`, and
 `exp (l / (w + 1)) * √β < 1`, the consensus-averaged optimality error converges at rate `O(t⁻¹)`
-bounded by Eq.  (with `dgdY4Corrected`). -/
+bounded by Eq. (2.9) (with `dgdY4Corrected`). -/
 theorem dgd_avg_error_bound_eq_one {m d : ℕ} [NeZero m]
     {L_loc : Fin m → ℝ} {μ a w l : ℝ}
     {f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ} {G : SimpleGraph (Fin m)}
@@ -1025,8 +1037,10 @@ theorem dgd_avg_error_bound_eq_one {m d : ℕ} [NeZero m]
   have hstepD : 0 ≤ stepD := dgdStepD_nonneg hL.le
     (dgdUniformBoundR_nonneg m L μ β _ (dgdPowerStepsize a w 1 0) _ _ (norm_nonneg _)) m hD
   have hR₀ : 0 ≤ R₀ := dgdR0_nonneg (norm_nonneg _) hstepD (dgdPowerStepsize_pos ha hw_pos 0).le hβ1
-  have hQ₀ : 0 ≤ Q₀ := div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg
-    (dgdQ1_pos hw_pos 1).le hL.le) hstepD) (Real.rpow_nonneg zero_le_two _)) hη.le
+  have hQ₀ : 0 ≤ Q₀ := by
+    dsimp only [Q₀]; rw [dgdQ0_def]
+    exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg
+      (dgdQ1_pos hw_pos 1).le hL.le) hstepD) (Real.rpow_nonneg zero_le_two _)) hη.le
   rcases eq_or_ne d 0 with rfl | hd
   · have : Subsingleton (PiLp 2 fun _ : Fin m ↦ EuclideanSpace ℝ (Fin 0)) := inferInstance
     rw [Subsingleton.elim (dgdAvgVec (dgdIter W f (dgdPowerStepsize a w 1) X₀ t)) (dgdOptVec f),

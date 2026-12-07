@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto Natali, Geert Leus, "Blind
-   Polynomial Regression", arXiv:2210.11874 (v1), https://arxiv.org/abs/2210.11874. Original
+   Polynomial Regression", arXiv:2210.11874 (v2), https://arxiv.org/abs/2210.11874. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Section 4: Normalized Error Modulo Pascal (PNE), Signal Reconstruction, and Non-Vacuity Witnesses
 
 This module formalizes the evaluation metric and sampling grid from Section 4 of
-`arXiv:2210.11874v1` (Alberto Natali and Geert Leus, "Blind Polynomial Regression"), connects
+`arXiv:2210.11874v2` (Alberto Natali and Geert Leus, "Blind Polynomial Regression"), connects
 zero subspace fitting cost to vanishing Normalized Error modulo Pascal (`PNE`), and establishes
 concrete non-vacuity witnesses for the main identifiability, subspace-recovery, and strict SCP
 descent theorems under standard Lean axioms.

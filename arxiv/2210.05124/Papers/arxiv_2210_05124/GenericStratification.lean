@@ -8,7 +8,6 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warra
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
 implied. See README.md. -/
 
-public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Papers.arxiv_2210_05124.Defs
 public import Papers.arxiv_2210_05124.OrderStrata
 public import Papers.arxiv_2210_05124.ReducedIntersections
@@ -43,16 +42,16 @@ counterexamples live in `StratificationExamples`.)
   `Papers.arxiv_2210_05124.thm_stratified`.
 
 ## Source correspondence (`theory.tex`)
-- `\label{lem:Zboundary}`: `boundaryOrders`, `closure_orderLocus_sdiff_eq_biUnion`.
-- `\label{lem:frontier}`: `frontier_genericStrata`.
-- `\label{thm:stratified}`: `genericManifoldStratification`, `finite_strata_of_compactSpace`,
+- Lemma A.8: `boundaryOrders`, `closure_orderLocus_sdiff_eq_biUnion`.
+- Lemma 4.14: `frontier_genericStrata`.
+- Theorem 4.15: `genericManifoldStratification`, `finite_strata_of_compactSpace`,
   `stratification_of_isOrderStrataRegular`, `thm_stratified`.
 
 ## Formalization notes
 Refined boundary codimension conditions (`\ell = 0` and `m > n`) via `IsCodimensionProper`
 and added `IsStrictWeakOrder` on `prec₀` in Lemma A.8; explicit
 counterexamples appear in `StratificationErrata`, `StratificationErrataTwo`, and
-`Papers/arxiv_2210_05124/README.md` (`## Formalization Notes`).
+`README.md` (`## Formalization Notes`).
 -/
 
 public section

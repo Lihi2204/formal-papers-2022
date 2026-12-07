@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zaiwei Chen, John Paul Clarke, Siva Theja
    Maguluri, "Target Network and Truncation Overcome The Deadly Triad in $Q$-Learning",
-   arXiv:2203.02628 (v1), https://arxiv.org/abs/2203.02628. Original paper copyright (c) 2022
+   arXiv:2203.02628 (v2), https://arxiv.org/abs/2203.02628. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Markov chain exploration and geometric mixing, stationary weights $D$, weighted 
 $\|\cdot\|_D$, Gram matrix $\Phi^\top D \Phi$ and spectral $\lambda_{\min}$, projection
 $\mathrm{Proj}_{\mathcal{W}}$, projected Bellman operator $\mathcal{H}_\Phi$, and approximation
 error $\mathcal{E}_{\mathrm{approx}}$ for *Target Network and Truncation Overcome the Deadly Triad
-in $Q$-learning* (Zaiwei Chen, John-Paul Clarke, Siva Theja Maguluri, `arXiv:2203.02628v1`),
+in $Q$-learning* (Zaiwei Chen, John-Paul Clarke, Siva Theja Maguluri, `arXiv:2203.02628v2`),
 under standard Lean axioms.
 
 ## Main declarations and source correspondence

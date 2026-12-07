@@ -11,7 +11,7 @@ public import Mathlib.Data.Matrix.Basic
 This module formalizes the system model, spherical-wave near-field array response, polar-domain
 dictionary, ideal beam pattern specification, and hybrid digital-analog quantized-phase hardware
 constraints from Section II of *Hierarchical Beam Training for Extremely Large-Scale MIMO: From
-Far-Field to Near-Field* (`arXiv:2212.14705v1`).
+Far-Field to Near-Field* (`arXiv:2212.14705v2`).
 
 ## Main declarations
 

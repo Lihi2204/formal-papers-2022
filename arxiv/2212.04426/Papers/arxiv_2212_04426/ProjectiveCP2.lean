@@ -17,7 +17,7 @@ public import TauCeti.Geometry.RealAlgebraic.HermitianProjectorEmbedding
 
 This module sets up the projective compactification of $\mathbb{C}^2$ inside the complex
 projective plane $\mathbb{C}\mathbb{P}^2$ (`ℙ ℂ (Fin 3 → ℂ)`) needed for Section 1 of
-Ramanpreet Kaur, *Baker domain for a transcendental skew-product* (`arXiv:2212.04426v1`), under
+Ramanpreet Kaur, *Baker domain for a transcendental skew-product* (`arXiv:2212.04426v2`), under
 standard Lean axioms.
 
 ## Main declarations

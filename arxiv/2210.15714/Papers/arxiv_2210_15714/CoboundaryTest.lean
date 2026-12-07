@@ -160,12 +160,13 @@ noncomputable def attachmentMap [DecidableEq V] (K : PureComplex V d) (k' : ℕ)
     (fun a b => (h a (a ∪ b))⁻¹ * h b (a ∪ b))
     (fun a b _ => by rw [union_comm b a]; group)
 
+open TauCeti (Cochain) in
 @[simp]
 theorem attachmentMap_apply_of_adj [DecidableEq V] (K : PureComplex V d) (k' : ℕ)
     (hk : k' ≤ d) (h : Finset V → Finset V → G) {a b : Finset V}
     (hab : (repComplex K k' hk).toTwoComplex.Adj a b) :
     attachmentMap K k' hk h a b = (h a (a ∪ b))⁻¹ * h b (a ∪ b) :=
-  TauCeti.Cochain.ofFn_apply_of_adj _ hab
+  Cochain.ofFn_apply_of_adj (X := (repComplex K k' hk).toTwoComplex) _ hab
 
 /-- Lemma (Appendix A.1, `main.tex:2231-2258`): the distance `dist(f̌_h, B¹(R̂^{k'}(K); G))` is
 invariant under the choice of local coboundary potentials `h` representing a cocycle
@@ -921,7 +922,7 @@ theorem emptyTriangleTestRejProb_eq [DecidableEq V] (K : PureComplex V d) {k : �
     (hk : k ≤ d) (f : TauCeti.Cochain (repComplex K k hk).toTwoComplex G) :
     emptyTriangleTestRejProb K hk f =
       (1 / 2 : ℝ) *
-        (PureComplex.cochain2NormD1 (repComplex K k hk) f + emptyTriangleError K k hk f) := (rfl)
+        (PureComplex.cochain2NormD1 (repComplex K k hk) f + emptyTriangleError K k hk f) := by rfl
 
 /-- Explicit coboundary testability constant `η(γ, k) = 2 * e_k(1, 1)` from Lemma
 `empty-triangle-test-tests-co-boundaries` (`main.tex:2651`) and Lemma

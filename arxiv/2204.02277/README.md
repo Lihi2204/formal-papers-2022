@@ -1,9 +1,11 @@
-# An Introduction to Complex Game Theory (`arXiv:2204.02277v1`)
+# An Introduction to Complex Game Theory (`arXiv:2204.02277v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record compiled statement discrepancies identified during the formalization of Nick
-Dimou, *An Introduction to Complex Game Theory* (`arXiv:2204.02277v1`,
+Dimou, *An Introduction to Complex Game Theory* (`arXiv:2204.02277v2`,
 `main.tex`), together with compiling Lean 4 counterexamples and
 amended statements proved under standard Lean axioms.
 
@@ -142,18 +144,18 @@ amended statements proved under standard Lean axioms.
 - **Title**: *An Introduction to Complex Game Theory*
 - **Author(s)**: Nick Dimou
 - **Copyright**: Copyright © 2022 Nick Dimou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.02277 (`arXiv:2204.02277v1`); DOI: https://doi.org/10.48550/arXiv.2204.02277; arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2204.02277 (`arXiv:2204.02277v2`); DOI: https://doi.org/10.48550/arXiv.2204.02277; arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a complete Lean 4 formalization of Nick Dimou, *An Introduction to Complex Game Theory* (`arXiv:2204.02277v1`, `main.tex`), proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or `sorry`s.
+This directory contains a complete Lean 4 formalization of Nick Dimou, *An Introduction to Complex Game Theory* (`arXiv:2204.02277v2`, `main.tex`), proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or `sorry`s.
 
 All declarations live in `namespace Papers.arxiv_2204_02277`, built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Fin m → ℂ`, `Matrix (Fin m) (Fin n) ℂ`, `Complex.arg`, `Convex.IsPolytope`, `TauCeti.complexToRealEuclidean`, `ProperCone`, conic Slater/KKT strong duality in `PaperLib.Optimization.Conic.Duality`, and `GameTheory.IsNashEquilibriumOn` / `maximinValue` / `minimaxValue` in `PaperLib.Optimization.GameTheory.ZeroSum`).
 
-Every compiled definition, proposition, lemma, theorem, corollary, remark, and example in Sections 2–9 of `arXiv:2204.02277v1` is formalized faithfully, including the constructive conic-duality proof of the Complex Minimax Theorem (Section 5) and the 4-block Complex Linear Complementarity Problem equivalence (Section 8 Step 4). Four statement discrepancies identified in the source preprint are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
+Every compiled definition, proposition, lemma, theorem, corollary, remark, and example in Sections 2–9 of `arXiv:2204.02277v2` is formalized faithfully, including the constructive conic-duality proof of the Complex Minimax Theorem (Section 5) and the 4-block Complex Linear Complementarity Problem equivalence (Section 8 Step 4). Four statement discrepancies identified in the source preprint are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 

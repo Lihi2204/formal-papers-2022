@@ -22,8 +22,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Dobrushin Stability Functionals and Pointwise Flow Gap
 
 Formalization of the Dobrushin stability functionals, coefficients, and Appendix A.1 pointwise
-flow-gap inequality (`schneider_article.tex`, Section 3.3, Eq. (27) and Appendix A.1,
-lines 1638–1653) of Della Noce and Cournède (`arXiv:2207.01748`).
+flow-gap inequality (`schneider_article.tex`, Section 3.3, Eqs. (49)–(51) and Appendix A.1,
+lines 1638–1654) of Della Noce and Cournède (`arXiv:2207.01748`).
 
 ## Main declarations
 
@@ -32,14 +32,14 @@ lines 1638–1653) of Della Noce and Cournède (`arXiv:2207.01748`).
   `Papers.arxiv_2207_01748.dobrushinAlphaS`,
   `Papers.arxiv_2207_01748.dobrushinAlphaGamma`, and
   `Papers.arxiv_2207_01748.dobrushinBetaN` — the stability functionals `A(μ)`, `B(μ₁, μ₂)` and
-  coefficients `α_S`, `α_γ`, `β_N` in Section 3.3, Eq. (27).
+  coefficients `α_S`, `α_γ`, `β_N` in Section 3.3, Eqs. (49)–(51).
 * `Papers.arxiv_2207_01748.coupledFlowGap` — integrated coupling gap `D_N^{π₀}(t)`.
 * `Papers.arxiv_2207_01748.dobrushin_pointwise_flow_gap` — pointwise gap inequality between the
   empirical flow `ŝ_N(t, s₁, θ₁)` and the mean-field flow `s_∞(t, s₂, θ₂)`
-  (`schneider_article.tex`, Appendix A.1, lines 1638–1653).
+  (`schneider_article.tex`, Appendix A.1, lines 1638–1654).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set intervalIntegral
 open scoped ENNReal NNReal Topology
@@ -49,12 +49,15 @@ namespace Papers.arxiv_2207_01748
 noncomputable section
 
 /-- Phase-space point `(s, x, S, γ) ∈ ℝ × ℝ² × ℝ × ℝ` representing size and plant traits. -/
+@[nolint defsWithUnderscore]
 abbrev PhasePt := ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ
 
-/-! ### Stability functionals `A(μ)`, `B(μ₁, μ₂)` and coefficients `α_S, α_γ, β_N` (Eq. (27)) -/
+/-! ### Stability functionals `A(μ)`, `B(μ₁, μ₂)` and coefficients `α_S, α_γ, β_N`
+(Eqs. (49)–(51)) -/
 
 /-- Uniform positive lower bound `s_m^N = sₘ exp(-2 Rₘ / (2 N - 3))` of the empirical flow
-(`schneider_article.tex`, Eq. (16)). -/
+(`schneider_article.tex`, Eq. (19), line 485). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalMinSize (N : ℕ) (sₘ Rₘ : ℝ) : ℝ :=
   sₘ * Real.exp (-2 * Rₘ / (2 * (N : ℝ) - 3))
 
@@ -77,29 +80,29 @@ lemma empiricalMinSize_le {N : ℕ} (hN : 2 ≤ N) {sₘ Rₘ : ℝ} (hsₘ : 0 
   nlinarith
 
 /-- Finite-size discretization functional `A(μ)` (`schneider_article.tex`, Section 3.3,
-lines 948–950). -/
-noncomputable def dobrushinFunctionalA (sₘ Rₘ s₀Max γM : ℝ)
+Eq. (50), lines 948–950). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def dobrushinFunctionalA (sₘ Rₘ s₀Max : ℝ)
     (μ : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) : ℝ :=
-  s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM +
-    (1 / (2 * Rₘ)) * ∫ z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ,
-      (z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) * Real.log (z.2.2.1 / sₘ) +
-        s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ)) ∂μ
+  (1 / (2 * Rₘ)) * ∫ z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ,
+    (z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) * Real.log (z.2.2.1 / sₘ) +
+      s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ)) ∂μ
 
-lemma dobrushinFunctionalA_def (sₘ Rₘ s₀Max γM : ℝ)
+lemma dobrushinFunctionalA_def (sₘ Rₘ s₀Max : ℝ)
     (μ : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) :
-    dobrushinFunctionalA sₘ Rₘ s₀Max γM μ =
-      s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM +
-        (1 / (2 * Rₘ)) * ∫ z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ,
-          (z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) * Real.log (z.2.2.1 / sₘ) +
-            s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ)) ∂μ :=
+    dobrushinFunctionalA sₘ Rₘ s₀Max μ =
+      (1 / (2 * Rₘ)) * ∫ z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ,
+        (z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) * Real.log (z.2.2.1 / sₘ) +
+          s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ)) ∂μ :=
   rfl
 
-/-- Spatial moment functional `B(μ₁, μ₂)` (`schneider_article.tex`, Section 3.3, lines 951–957,
-using the repaired `spatialQuadKernel`). -/
+/-- Spatial moment functional `B(μ₁, μ₂)` (`schneider_article.tex`, Section 3.3, Eq. (50),
+lines 951–957, using the repaired `spatialQuadKernel`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dobrushinFunctionalB (Rₘ σₓ s₀Max γM : ℝ)
     (μ₁ μ₂ : Measure (EuclideanSpace ℝ (Fin 2))) : ℝ :=
   (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
-    (4 * ∫ x, ‖x‖ ∂μ₂ +
+    (2 * ∫ x, ‖x‖ ∂μ₂ +
       Real.sqrt (2 * ∫ x, ‖x‖ ^ 2 ∂μ₂ + 2 * ∫ x, ‖x‖ ^ 2 ∂μ₁) +
       ∫ x', spatialQuadKernel x' μ₁ μ₂ ∂μ₁)
 
@@ -107,12 +110,13 @@ lemma dobrushinFunctionalB_def (Rₘ σₓ s₀Max γM : ℝ)
     (μ₁ μ₂ : Measure (EuclideanSpace ℝ (Fin 2))) :
     dobrushinFunctionalB Rₘ σₓ s₀Max γM μ₁ μ₂ =
       (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
-        (4 * ∫ x, ‖x‖ ∂μ₂ +
+        (2 * ∫ x, ‖x‖ ∂μ₂ +
           Real.sqrt (2 * ∫ x, ‖x‖ ^ 2 ∂μ₂ + 2 * ∫ x, ‖x‖ ^ 2 ∂μ₁) +
           ∫ x', spatialQuadKernel x' μ₁ μ₂ ∂μ₁) :=
   rfl
 
-/-- Trait Lipschitz coefficient `α_S = s₀^{\max} / sₘ` (`schneider_article.tex`, line 1490). -/
+/-- Trait Lipschitz coefficient `α_S = s₀^{\max} / sₘ` (`schneider_article.tex`, line 1488). -/
+@[expose, nolint defsWithUnderscore]
 def dobrushinAlphaS (sₘ s₀Max : ℝ) : ℝ :=
   s₀Max / sₘ
 
@@ -120,16 +124,18 @@ lemma dobrushinAlphaS_def (sₘ s₀Max : ℝ) :
     dobrushinAlphaS sₘ s₀Max = s₀Max / sₘ :=
   rfl
 
-/-- Trait Lipschitz coefficient `α_γ` (`schneider_article.tex`, Eq. (27), lines 964–965). -/
+/-- Trait Lipschitz coefficient `α_γ` (`schneider_article.tex`, Eq. (51), lines 964–965). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dobrushinAlphaGamma (sₘ Rₘ s₀Max : ℝ) : ℝ :=
-  s₀Max * Real.log (s₀Max / sₘ) * Real.exp (2 * Rₘ) + 2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ
+  s₀Max * Real.log (s₀Max / sₘ) * Real.exp (2 * Rₘ) + s₀Max * Real.exp (2 * Rₘ) * Rₘ
 
 lemma dobrushinAlphaGamma_def (sₘ Rₘ s₀Max : ℝ) :
     dobrushinAlphaGamma sₘ Rₘ s₀Max =
-      s₀Max * Real.log (s₀Max / sₘ) * Real.exp (2 * Rₘ) + 2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ :=
+      s₀Max * Real.log (s₀Max / sₘ) * Real.exp (2 * Rₘ) + s₀Max * Real.exp (2 * Rₘ) * Rₘ :=
   rfl
 
-/-- Grönwall growth rate `β_N` (`schneider_article.tex`, Eq. (27), lines 966–967). -/
+/-- Grönwall growth rate `β_N` (`schneider_article.tex`, Eq. (51), lines 966–967). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dobrushinBetaN (N : ℕ) (sₘ Rₘ σᵣ s₀Max γM : ℝ) : ℝ :=
   (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / (empiricalMinSize N sₘ Rₘ * σᵣ) *
     (1 + σᵣ / Rₘ + 1 / 2)
@@ -342,7 +348,8 @@ private lemma spatial_sq_diff_le (x₁ x₂ x₁' x₂' : EuclideanSpace ℝ (Fi
 lines 1638–1653) -/
 
 /-- Integrated coupling gap `D_N^{π₀}(t) = ∫ |ŝ_N(t, s₁, θ₁) - s_∞(t, s₂, θ₂)| dπ₀`
-(`schneider_article.tex`, Section 3.3, Eq. (27), line 924). -/
+(`schneider_article.tex`, Section 3.3, Eq. (48), line 924). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def coupledFlowGap {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (s₀ S γ : Fin N → ℝ)
@@ -655,7 +662,6 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
             Real.log (z₁.2.2.1 / sₘ) +
           s₀Max * Real.exp (2 * Rₘ) * Rₘ * z₁.2.2.2 * Real.log (z₁.2.2.1 / sₘ))) /
           ((N : ℝ) - 1) +
-        t * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
         Real.exp (2 * Rₘ) * |z₁.1 - z₂.1| +
         (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
           (∫ _τ in (0 : ℝ)..t,
@@ -924,15 +930,15 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
         ≤ z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, Real.exp (z₂.2.2.2 * (τ - t)) := by gcongr
       _ ≤ 1 := h2
   -- Bound `|CN - CInf|` via `T₁ + T₂ + T₃`
-  have h1cN_abs : ∀ τ ≥ 0, |1 - cN τ| ≤ (N : ℝ) / ((N : ℝ) - 1) := by
+  have hN_div_le2 : (N : ℝ) / ((N : ℝ) - 1) ≤ 2 := by rw [div_le_iff₀ hN1]; linarith
+  have h1cN_abs : ∀ τ ≥ 0, |1 - cN τ| ≤ 1 := by
     intro τ hτ
     have hb := hcN_bounds τ hτ
-    have hge1 : 1 ≤ (N : ℝ) / ((N : ℝ) - 1) := by rw [one_le_div hN1]; linarith
     rw [abs_le]; constructor <;> linarith
   have hT1 :
       |(z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (γN * (τ - t))) -
         z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (z₁.2.2.2 * (τ - t))| ≤
-      2 / ((N : ℝ) - 1) := by
+      1 / ((N : ℝ) - 1) := by
     rw [← mul_sub z₁.2.2.2, abs_mul, abs_of_pos hγ₁_pos]
     have hint_a : IntervalIntegrable
         (fun τ ↦ (1 - cN τ) * Real.exp (γN * (τ - t))) volume 0 t :=
@@ -943,17 +949,15 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
     rw [← intervalIntegral.integral_sub hint_a hint_b]
     have h_int_le : |∫ τ in (0 : ℝ)..t, ((1 - cN τ) * Real.exp (γN * (τ - t)) -
           (1 - cN τ) * Real.exp (z₁.2.2.2 * (τ - t)))| ≤
-        ((N : ℝ) / ((N : ℝ) - 1)) *
-          ((1 - Real.exp (-γN * t)) / γN - (1 - Real.exp (-z₁.2.2.2 * t)) / z₁.2.2.2) := by
+        (1 - Real.exp (-γN * t)) / γN - (1 - Real.exp (-z₁.2.2.2 * t)) / z₁.2.2.2 := by
       calc _ ≤ ∫ τ in (0 : ℝ)..t, |(1 - cN τ) * Real.exp (γN * (τ - t)) -
                 (1 - cN τ) * Real.exp (z₁.2.2.2 * (τ - t))| :=
               intervalIntegral.abs_integral_le_integral_abs ht
-        _ ≤ ∫ τ in (0 : ℝ)..t, ((N : ℝ) / ((N : ℝ) - 1)) *
+        _ ≤ ∫ τ in (0 : ℝ)..t,
               (Real.exp (γN * (τ - t)) - Real.exp (z₁.2.2.2 * (τ - t))) := by
             refine intervalIntegral.integral_mono_on ht (hint_a.sub hint_b).abs
-              (continuousOn_const.mul ((by fun_prop : Continuous fun τ ↦
-                Real.exp (γN * (τ - t)) - Real.exp (z₁.2.2.2 * (τ - t))).continuousOn)
-                ).intervalIntegrable
+              ((by fun_prop : Continuous fun τ ↦
+                Real.exp (γN * (τ - t)) - Real.exp (z₁.2.2.2 * (τ - t))).intervalIntegrable 0 t)
               fun τ hτ ↦ ?_
             have hfac : (1 - cN τ) * Real.exp (γN * (τ - t)) -
                 (1 - cN τ) * Real.exp (z₁.2.2.2 * (τ - t)) =
@@ -963,15 +967,12 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
                 (show z₁.2.2.2 * (τ - t) ≤ γN * (τ - t) by nlinarith [hγN_bounds.2, hτ.2])
               linarith
             rw [hfac, abs_mul, abs_of_nonneg hexp_nn]
-            exact mul_le_mul_of_nonneg_right (h1cN_abs τ hτ.1) hexp_nn
-        _ = ((N : ℝ) / ((N : ℝ) - 1)) *
-              ((1 - Real.exp (-γN * t)) / γN - (1 - Real.exp (-z₁.2.2.2 * t)) / z₁.2.2.2) := by
-            rw [intervalIntegral.integral_const_mul,
-              intervalIntegral.integral_sub
+            exact mul_le_of_le_one_left hexp_nn (h1cN_abs τ hτ.1)
+        _ = (1 - Real.exp (-γN * t)) / γN - (1 - Real.exp (-z₁.2.2.2 * t)) / z₁.2.2.2 := by
+            rw [intervalIntegral.integral_sub
                 ((by fun_prop : Continuous fun τ ↦ Real.exp (γN * (τ - t))).intervalIntegrable 0 t)
                 ((by fun_prop : Continuous fun τ ↦
                   Real.exp (z₁.2.2.2 * (τ - t))).intervalIntegrable 0 t)]
-            congr 1
             have g1 := gamma_integral_exp_sub_pos (γ := γN) ht
             have g2 := gamma_integral_exp_sub_pos (γ := z₁.2.2.2) ht
             rw [show ∫ τ in (0 : ℝ)..t, Real.exp (γN * (τ - t)) =
@@ -989,93 +990,68 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
           ≤ z₁.2.2.2 * Rₘ * (2 * ((N : ℝ) - 1)) := by gcongr; exact hlogS₁.2
         _ = z₁.2.2.2 * (2 * ((N : ℝ) - 1) * Rₘ) := by ring
     have hratio := exp_ratio_sub_le hγN_pos hγN_bounds.2 ht
-    have hN_div_le2 : (N : ℝ) / ((N : ℝ) - 1) ≤ 2 := by rw [div_le_iff₀ hN1]; linarith
     have hdiv_le : (z₁.2.2.2 - γN) / (z₁.2.2.2 * γN) ≤
         (z₁.2.2.2 / (2 * ((N : ℝ) - 1))) / (z₁.2.2.2 * (z₁.2.2.2 / 2)) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       have hγ_le' := hγN_bounds.1
       gcongr
-    have hsub_nn : 0 ≤ z₁.2.2.2 - γN := sub_nonneg.mpr hγN_bounds.2
     calc z₁.2.2.2 * |∫ τ in (0 : ℝ)..t, _|
-        ≤ z₁.2.2.2 * (((N : ℝ) / ((N : ℝ) - 1)) * ((z₁.2.2.2 - γN) / (z₁.2.2.2 * γN))) :=
-          mul_le_mul_of_nonneg_left (h_int_le.trans
-            (mul_le_mul_of_nonneg_left hratio (div_nonneg hN_pos.le hN1.le))) hγ₁_pos.le
-      _ ≤ z₁.2.2.2 * (2 * ((z₁.2.2.2 / (2 * ((N : ℝ) - 1))) /
-            (z₁.2.2.2 * (z₁.2.2.2 / 2)))) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul hN_div_le2 hdiv_le (by positivity) (by norm_num))
-            hγ₁_pos.le
-      _ = 2 / ((N : ℝ) - 1) := by field_simp [hγ₁_pos.ne', hN1.ne']
+        ≤ z₁.2.2.2 * ((z₁.2.2.2 - γN) / (z₁.2.2.2 * γN)) :=
+          mul_le_mul_of_nonneg_left (h_int_le.trans hratio) hγ₁_pos.le
+      _ ≤ z₁.2.2.2 * ((z₁.2.2.2 / (2 * ((N : ℝ) - 1))) /
+            (z₁.2.2.2 * (z₁.2.2.2 / 2))) :=
+          mul_le_mul_of_nonneg_left hdiv_le hγ₁_pos.le
+      _ = 1 / ((N : ℝ) - 1) := by field_simp [hγ₁_pos.ne', hN1.ne']
   have hT2 :
       |(z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (z₁.2.2.2 * (τ - t))) -
         z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (z₂.2.2.2 * (τ - t))| ≤
-      2 * t * |z₁.2.2.2 - z₂.2.2.2| := by
-    let cN_ext : ℝ → ℝ := fun τ ↦ (1 - cN (max 0 (min t τ))) / 2
+      t * |z₁.2.2.2 - z₂.2.2.2| := by
+    let cN_ext : ℝ → ℝ := fun τ ↦ 1 - cN (max 0 (min t τ))
     have hcN_ext_cont : Continuous cN_ext := by
       dsimp [cN_ext]
-      exact (continuous_const.sub (hcN_cont.comp_continuous (by fun_prop) fun τ ↦
-        ⟨le_max_left _ _, max_le ht (min_le_left _ _)⟩)).div_const 2
-    have hcN_ext_b : ∀ τ : ℝ, |cN_ext τ| ≤ 1 := fun τ ↦ by
-      dsimp [cN_ext]
-      rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), div_le_one (by norm_num)]
-      have hb := h1cN_abs (max 0 (min t τ)) (le_max_left _ _)
-      have h2 : (N : ℝ) / ((N : ℝ) - 1) ≤ 2 := by rw [div_le_iff₀ hN1]; linarith
-      linarith
+      exact continuous_const.sub (hcN_cont.comp_continuous (by fun_prop) fun τ ↦
+        ⟨le_max_left _ _, max_le ht (min_le_left _ _)⟩)
+    have hcN_ext_b : ∀ τ : ℝ, |cN_ext τ| ≤ 1 := fun τ ↦
+      h1cN_abs (max 0 (min t τ)) (le_max_left _ _)
     have hmul_cN := abs_mul_integral_exp_sub_le hcN_ext_cont hcN_ext_b ht hγ₁_pos.le hγ₂_pos.le
     have hrew_int : ∀ γ₀ : ℝ,
         γ₀ * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (γ₀ * (τ - t)) =
-        2 * (γ₀ * ∫ τ in (0 : ℝ)..t, cN_ext τ * Real.exp (γ₀ * (τ - t))) := by
+        γ₀ * ∫ τ in (0 : ℝ)..t, cN_ext τ * Real.exp (γ₀ * (τ - t)) := by
       intro γ₀
-      rw [← mul_assoc, mul_comm (2 : ℝ) γ₀, mul_assoc]
       congr 1
-      rw [← intervalIntegral.integral_const_mul]
       refine intervalIntegral.integral_congr fun τ hτ ↦ ?_
       rw [uIcc_of_le ht] at hτ
       dsimp [cN_ext]
       simp [min_eq_right hτ.2, max_eq_right hτ.1]
-      ring
-    have hrew1 := hrew_int z₁.2.2.2
-    have hrew2 := hrew_int z₂.2.2.2
-    rw [hrew1, hrew2, ← mul_sub (2 : ℝ), abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    calc 2 * |(z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, cN_ext τ * Real.exp (z₁.2.2.2 * (τ - t))) -
-            (z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, cN_ext τ * Real.exp (z₂.2.2.2 * (τ - t)))|
-        ≤ 2 * (t * |z₁.2.2.2 - z₂.2.2.2|) := by gcongr
-      _ = 2 * t * |z₁.2.2.2 - z₂.2.2.2| := by ring
+    rw [hrew_int z₁.2.2.2, hrew_int z₂.2.2.2]
+    exact hmul_cN
   have hπ₀_prob : IsProbabilityMeasure π₀ := hπ₀.isProbabilityMeasure_of_right
   have hae_w1 := hπ₀.measurePreserving_fst.quasiMeasurePreserving.ae
     (ae_empMeasure_zero_mem hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ hs₀_low hs₀_high hS_high hγ)
   have hae_w2 := hπ₀.measurePreserving_snd.quasiMeasurePreserving.ae hsupp
-  -- Bound `|cN τ - cInf τ|` for `τ ∈ Icc 0 t`
-  have hc_diff_τ : ∀ τ ∈ Icc (0 : ℝ) t,
-      |cN τ - cInf τ| ≤
-        1 / ((N : ℝ) - 1) +
+  let mN : ℝ → ℝ := fun τ ↦ meanCompetitionPotential sₘ Rₘ σᵣ σₓ (f₁ τ) z₁.2.1 (μ_emp τ)
+  have hmN_bounds : ∀ τ ≥ 0, 0 ≤ mN τ ∧ mN τ ≤ 1 := by
+    intro τ hτ
+    have h1 := hcN_bounds τ hτ
+    dsimp [cN] at h1
+    have hpref_pos : 0 < (N : ℝ) / ((N : ℝ) - 1) := div_pos hN_pos hN1
+    exact ⟨nonneg_of_mul_nonneg_right h1.1 hpref_pos,
+      le_of_mul_le_mul_left (by simpa [mul_one] using h1.2) hpref_pos⟩
+  have hmN_cont : ContinuousOn mN (Icc 0 t) := by
+    have hmN_eq : ∀ τ ∈ Icc (0 : ℝ) t, mN τ = (((N : ℝ) - 1) / (N : ℝ)) * cN τ := fun τ _ ↦ by
+      dsimp [cN, mN]; field_simp [hN_pos.ne', hN1.ne']
+    exact (continuousOn_const.mul hcN_cont).congr hmN_eq
+  -- Bound `|mN τ - cInf τ|` for `τ ∈ Icc 0 t`
+  have hm_diff_τ : ∀ τ ∈ Icc (0 : ℝ) t,
+      |mN τ - cInf τ| ≤
         (1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) * |f₁ τ - s_inf τ z₂.1 z₂.2| +
         ((2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ)) *
           coupledFlowGap hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
             hs₀_low hs₀_high hS_high hγ s_inf π₀ τ +
         (1 / σₓ ^ 2) * ∫ w, |‖z₁.2.1 - w.1.2.1‖ ^ 2 - ‖z₂.2.1 - w.2.2.1‖ ^ 2| ∂π₀ := by
     intro τ hτ
-    let mN := meanCompetitionPotential sₘ Rₘ σᵣ σₓ (f₁ τ) z₁.2.1 (μ_emp τ)
-    have hmN_bounds : 0 ≤ mN ∧ mN ≤ 1 := by
-      have h1 := hcN_bounds τ hτ.1
-      dsimp [cN] at h1
-      have hpref_pos : 0 < (N : ℝ) / ((N : ℝ) - 1) := div_pos hN_pos hN1
-      exact ⟨nonneg_of_mul_nonneg_right h1.1 hpref_pos,
-        le_of_mul_le_mul_left (by simpa [mul_one] using h1.2) hpref_pos⟩
-    have hsplit_m : |cN τ - cInf τ| ≤ 1 / ((N : ℝ) - 1) + |mN - cInf τ| := by
-      have heq : cN τ - cInf τ = (1 / ((N : ℝ) - 1)) * mN + (mN - cInf τ) := by
-        dsimp [cN, mN]; field_simp [hN1.ne']; ring
-      rw [heq]
-      calc |(1 / ((N : ℝ) - 1)) * mN + (mN - cInf τ)|
-          ≤ |(1 / ((N : ℝ) - 1)) * mN| + |mN - cInf τ| := abs_add_le _ _
-        _ ≤ 1 / ((N : ℝ) - 1) + |mN - cInf τ| := by
-            rw [abs_mul, abs_of_pos (one_div_pos.mpr hN1), abs_of_nonneg hmN_bounds.1]
-            have hle1 : (1 / ((N : ℝ) - 1)) * mN ≤ 1 / ((N : ℝ) - 1) := by
-              calc (1 / ((N : ℝ) - 1)) * mN ≤ (1 / ((N : ℝ) - 1)) * 1 := by
-                    gcongr; exact hmN_bounds.2
-                _ = 1 / ((N : ℝ) - 1) := mul_one _
-            linarith
-    -- Rewrite `mN` and `cInf τ` as integrals over `π₀`
-    have hmN_eq_pi : mN = ∫ w,
+    -- Rewrite `mN τ` and `cInf τ` as integrals over `π₀`
+    have hmN_eq_pi : mN τ = ∫ w,
         competitionPotential sₘ Rₘ σᵣ σₓ (f₁ τ)
           (empiricalFlow hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
             hs₀_low hs₀_high hS_high hγ w.1.1 w.1.2 τ)
@@ -1273,12 +1249,12 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
       MeasureTheory.integral_const, probReal_univ, one_smul, MeasureTheory.integral_const_mul,
       MeasureTheory.integral_const_mul] at h_int_ae
     dsimp only [coupledFlowGap]
-    linarith only [hsplit_m, h_int_ae]
+    exact h_int_ae
   -- Combine `T₁`, `T₂`, `T₃` to bound `|CN - CInf|`
   have hT3 :
       |(z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (z₁.2.2.2 * (τ - t))) -
         z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t))| ≤
-      2 * t * |z₁.2.2.2 - z₂.2.2.2| + γM * ∫ τ in (0 : ℝ)..t, |cN τ - cInf τ| := by
+      t * |z₁.2.2.2 - z₂.2.2.2| + 1 / ((N : ℝ) - 1) + γM * ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ| := by
     have htri := abs_sub_le
       (z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (z₁.2.2.2 * (τ - t)))
       (z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (z₂.2.2.2 * (τ - t)))
@@ -1289,43 +1265,95 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
     have hint_b : IntervalIntegrable
         (fun τ ↦ (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t))) volume 0 t :=
       ((continuousOn_const.sub hcInf_cont).mul (by fun_prop)).intervalIntegrable_of_Icc ht
+    have hint_diff1 : IntervalIntegrable
+        (fun τ ↦ (cInf τ - mN τ) * Real.exp (z₂.2.2.2 * (τ - t))) volume 0 t :=
+      ((hcInf_cont.sub hmN_cont).mul (by fun_prop)).intervalIntegrable_of_Icc ht
+    have hint_diff2 : IntervalIntegrable
+        (fun τ ↦ (1 / ((N : ℝ) - 1)) * (mN τ * Real.exp (z₂.2.2.2 * (τ - t)))) volume 0 t :=
+      (continuousOn_const.mul (hmN_cont.mul (by fun_prop))).intervalIntegrable_of_Icc ht
     have hT3b :
         |(z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (z₂.2.2.2 * (τ - t))) -
           z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t))| ≤
-        γM * ∫ τ in (0 : ℝ)..t, |cN τ - cInf τ| := by
+        1 / ((N : ℝ) - 1) + γM * ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ| := by
       rw [← mul_sub z₂.2.2.2, abs_mul, abs_of_pos hγ₂_pos,
         ← intervalIntegral.integral_sub hint_a hint_b]
-      calc z₂.2.2.2 * |∫ τ in (0 : ℝ)..t, ((1 - cN τ) * Real.exp (z₂.2.2.2 * (τ - t)) -
-              (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t)))|
-          ≤ γM * ∫ τ in (0 : ℝ)..t, |(1 - cN τ) * Real.exp (z₂.2.2.2 * (τ - t)) -
-              (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t))| :=
-            mul_le_mul hγ₂_le (intervalIntegral.abs_integral_le_integral_abs ht)
-              (abs_nonneg _) hγM.le
-        _ ≤ γM * ∫ τ in (0 : ℝ)..t, |cN τ - cInf τ| := by
-            refine mul_le_mul_of_nonneg_left (intervalIntegral.integral_mono_on ht
-              (hint_a.sub hint_b).abs ((hcN_cont.sub hcInf_cont).abs.intervalIntegrable_of_Icc ht)
-              fun τ hτ ↦ ?_) hγM.le
-            have hfac : (1 - cN τ) * Real.exp (z₂.2.2.2 * (τ - t)) -
-                (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t)) =
-                (cInf τ - cN τ) * Real.exp (z₂.2.2.2 * (τ - t)) := by ring
-            have hexp1 : Real.exp (z₂.2.2.2 * (τ - t)) ≤ 1 :=
-              Real.exp_le_one_iff.mpr
-                (mul_nonpos_of_nonneg_of_nonpos hγ₂_pos.le (by linarith [hτ.2]))
-            rw [hfac, abs_mul, abs_of_pos (Real.exp_pos _), abs_sub_comm]
-            exact mul_le_of_le_one_right (abs_nonneg _) hexp1
+      have hsplit_int :
+          ∫ τ in (0 : ℝ)..t, ((1 - cN τ) * Real.exp (z₂.2.2.2 * (τ - t)) -
+            (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t))) =
+          (∫ τ in (0 : ℝ)..t, (cInf τ - mN τ) * Real.exp (z₂.2.2.2 * (τ - t))) -
+            (1 / ((N : ℝ) - 1)) * ∫ τ in (0 : ℝ)..t, mN τ * Real.exp (z₂.2.2.2 * (τ - t)) := by
+        have hcongr : ∫ τ in (0 : ℝ)..t, ((1 - cN τ) * Real.exp (z₂.2.2.2 * (τ - t)) -
+              (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t))) =
+            ∫ τ in (0 : ℝ)..t, ((cInf τ - mN τ) * Real.exp (z₂.2.2.2 * (τ - t)) -
+              (1 / ((N : ℝ) - 1)) * (mN τ * Real.exp (z₂.2.2.2 * (τ - t)))) := by
+          refine intervalIntegral.integral_congr fun τ _ ↦ ?_
+          have hcN_eq : cN τ = ((N : ℝ) / ((N : ℝ) - 1)) * mN τ := rfl
+          rw [hcN_eq]; field_simp [hN1.ne']; ring
+        rw [hcongr, intervalIntegral.integral_sub hint_diff1 hint_diff2,
+          intervalIntegral.integral_const_mul]
+      have hpart1 :
+          z₂.2.2.2 * |∫ τ in (0 : ℝ)..t, (cInf τ - mN τ) * Real.exp (z₂.2.2.2 * (τ - t))| ≤
+          γM * ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ| := by
+        calc z₂.2.2.2 * |∫ τ in (0 : ℝ)..t, (cInf τ - mN τ) * Real.exp (z₂.2.2.2 * (τ - t))|
+            ≤ γM * ∫ τ in (0 : ℝ)..t, |(cInf τ - mN τ) * Real.exp (z₂.2.2.2 * (τ - t))| :=
+              mul_le_mul hγ₂_le (intervalIntegral.abs_integral_le_integral_abs ht)
+                (abs_nonneg _) hγM.le
+          _ ≤ γM * ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ| := by
+              refine mul_le_mul_of_nonneg_left (intervalIntegral.integral_mono_on ht
+                hint_diff1.abs ((hmN_cont.sub hcInf_cont).abs.intervalIntegrable_of_Icc ht)
+                fun τ hτ ↦ ?_) hγM.le
+              have hexp1 : Real.exp (z₂.2.2.2 * (τ - t)) ≤ 1 :=
+                Real.exp_le_one_iff.mpr
+                  (mul_nonpos_of_nonneg_of_nonpos hγ₂_pos.le (by linarith [hτ.2]))
+              rw [abs_mul, abs_of_pos (Real.exp_pos _), abs_sub_comm]
+              exact mul_le_of_le_one_right (abs_nonneg _) hexp1
+      have hpart2 : z₂.2.2.2 * |(1 / ((N : ℝ) - 1)) *
+            ∫ τ in (0 : ℝ)..t, mN τ * Real.exp (z₂.2.2.2 * (τ - t))| ≤ 1 / ((N : ℝ) - 1) := by
+        have hm_nn : 0 ≤ ∫ τ in (0 : ℝ)..t, mN τ * Real.exp (z₂.2.2.2 * (τ - t)) :=
+          intervalIntegral.integral_nonneg ht fun τ hτ ↦
+            mul_nonneg (hmN_bounds τ hτ.1).1 (Real.exp_pos _).le
+        have hm_le : ∫ τ in (0 : ℝ)..t, mN τ * Real.exp (z₂.2.2.2 * (τ - t)) ≤
+            ∫ τ in (0 : ℝ)..t, Real.exp (z₂.2.2.2 * (τ - t)) :=
+          intervalIntegral.integral_mono_on ht
+            ((hmN_cont.mul ((by fun_prop : Continuous fun τ ↦
+              Real.exp (z₂.2.2.2 * (τ - t))).continuousOn)).intervalIntegrable_of_Icc ht)
+            ((by fun_prop : Continuous fun τ ↦ Real.exp (z₂.2.2.2 * (τ - t))).intervalIntegrable
+              0 t)
+            fun τ hτ ↦ mul_le_of_le_one_left (Real.exp_pos _).le (hmN_bounds τ hτ.1).2
+        have hg_le : z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, Real.exp (z₂.2.2.2 * (τ - t)) ≤ 1 := by
+          rw [gamma_integral_exp_sub_pos ht]; linarith [Real.exp_pos (-z₂.2.2.2 * t)]
+        rw [abs_mul, abs_of_pos (one_div_pos.mpr hN1), abs_of_nonneg hm_nn]
+        calc z₂.2.2.2 *
+              ((1 / ((N : ℝ) - 1)) * ∫ τ in (0 : ℝ)..t, mN τ * Real.exp (z₂.2.2.2 * (τ - t)))
+            = (1 / ((N : ℝ) - 1)) *
+                (z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, mN τ * Real.exp (z₂.2.2.2 * (τ - t))) := by
+              ring
+          _ ≤ (1 / ((N : ℝ) - 1)) *
+                (z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, Real.exp (z₂.2.2.2 * (τ - t))) := by
+              gcongr
+          _ ≤ (1 / ((N : ℝ) - 1)) * 1 := by gcongr
+          _ = 1 / ((N : ℝ) - 1) := mul_one _
+      rw [hsplit_int]
+      have hmul_sub := mul_le_mul_of_nonneg_left
+        (abs_sub (∫ τ in (0 : ℝ)..t, (cInf τ - mN τ) * Real.exp (z₂.2.2.2 * (τ - t)))
+          ((1 / ((N : ℝ) - 1)) * ∫ τ in (0 : ℝ)..t, mN τ * Real.exp (z₂.2.2.2 * (τ - t))))
+        hγ₂_pos.le
+      rw [mul_add] at hmul_sub
+      linarith only [hmul_sub, hpart1, hpart2]
     linarith only [htri, hT2, hT3b]
   have hCN_diff : |CN - CInf| ≤
-      2 / ((N : ℝ) - 1) + 2 * t * |z₁.2.2.2 - z₂.2.2.2| +
-        γM * ∫ τ in (0 : ℝ)..t, |cN τ - cInf τ| := by
+      2 / ((N : ℝ) - 1) + t * |z₁.2.2.2 - z₂.2.2.2| +
+        γM * ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ| := by
     change |(z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (γN * (τ - t))) -
         z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t))| ≤
-      2 / ((N : ℝ) - 1) + 2 * t * |z₁.2.2.2 - z₂.2.2.2| +
-        γM * ∫ τ in (0 : ℝ)..t, |cN τ - cInf τ|
+      2 / ((N : ℝ) - 1) + t * |z₁.2.2.2 - z₂.2.2.2| +
+        γM * ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ|
     have htri := abs_sub_le
       (z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (γN * (τ - t)))
       (z₁.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cN τ) * Real.exp (z₁.2.2.2 * (τ - t)))
       (z₂.2.2.2 * ∫ τ in (0 : ℝ)..t, (1 - cInf τ) * Real.exp (z₂.2.2.2 * (τ - t)))
-    linarith only [htri, hT1, hT3]
+    have h2N : (1 : ℝ) / ((N : ℝ) - 1) + 1 / ((N : ℝ) - 1) = 2 / ((N : ℝ) - 1) := by ring
+    linarith only [htri, hT1, hT3, h2N]
   have hgap_cont : ContinuousOn (coupledFlowGap hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
       hs₀_low hs₀_high hS_high hγ s_inf π₀) (Icc 0 t) :=
     continuousOn_coupledFlowGap hN hsₘ hRₘ hσᵣ hγM hs₀_low hs₀_high hS_high hγ hsupp hμ₀_int hπ₀
@@ -1336,9 +1364,8 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
   have hs₂_cont : ContinuousOn (fun τ ↦ s_inf τ z₂.1 z₂.2) (Icc 0 t) := fun τ hτ ↦
     (hasDerivWithinAt_meanFieldFlow hsₘ hRₘ hσᵣ hγM hsupp' hμ₀_int
       hτ.1 (hsₘ.trans hz₂_low) hθ₂_mem).continuousWithinAt.mono Icc_subset_Ici_self
-  -- Integrate `hc_diff_τ` over `0..t`
-  have hint_c_diff : ∫ τ in (0 : ℝ)..t, |cN τ - cInf τ| ≤
-      t / ((N : ℝ) - 1) +
+  -- Integrate `hm_diff_τ` over `0..t`
+  have hint_m_diff : ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ| ≤
       (1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) *
         (∫ τ in (0 : ℝ)..t, |f₁ τ - s_inf τ z₂.1 z₂.2|) +
       ((2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ)) *
@@ -1346,39 +1373,32 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
           hs₀_low hs₀_high hS_high hγ s_inf π₀ τ) +
       (1 / σₓ ^ 2) * (∫ τ in (0 : ℝ)..t,
         ∫ w, |‖z₁.2.1 - w.1.2.1‖ ^ 2 - ‖z₂.2.1 - w.2.2.1‖ ^ 2| ∂π₀) := by
-    let c₀ := 1 / ((N : ℝ) - 1)
     let c₁ := 1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)
     let c₂ := (2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ)
     let c₃ := 1 / σₓ ^ 2
     let sp := ∫ w, |‖z₁.2.1 - w.1.2.1‖ ^ 2 - ‖z₂.2.1 - w.2.2.1‖ ^ 2| ∂π₀
-    have hi0 : IntervalIntegrable (fun _ : ℝ ↦ c₀) volume 0 t := intervalIntegrable_const
     have hi1 : IntervalIntegrable (fun τ ↦ c₁ * |f₁ τ - s_inf τ z₂.1 z₂.2|) volume 0 t :=
       (ContinuousOn.mul continuousOn_const (hf₁_cont.sub hs₂_cont).abs).intervalIntegrable_of_Icc ht
     have hi2 : IntervalIntegrable (fun τ ↦ c₂ * coupledFlowGap hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
         hs₀_low hs₀_high hS_high hγ s_inf π₀ τ) volume 0 t :=
       (ContinuousOn.mul continuousOn_const hgap_cont).intervalIntegrable_of_Icc ht
     have hi3 : IntervalIntegrable (fun _ : ℝ ↦ c₃ * sp) volume 0 t := intervalIntegrable_const
-    have hi_lhs : IntervalIntegrable (fun τ ↦ |cN τ - cInf τ|) volume 0 t :=
-      (hcN_cont.sub hcInf_cont).abs.intervalIntegrable_of_Icc ht
-    calc ∫ τ in (0 : ℝ)..t, |cN τ - cInf τ|
-        ≤ ∫ τ in (0 : ℝ)..t, (c₀ + c₁ * |f₁ τ - s_inf τ z₂.1 z₂.2| +
+    have hi_lhs : IntervalIntegrable (fun τ ↦ |mN τ - cInf τ|) volume 0 t :=
+      (hmN_cont.sub hcInf_cont).abs.intervalIntegrable_of_Icc ht
+    calc ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ|
+        ≤ ∫ τ in (0 : ℝ)..t, (c₁ * |f₁ τ - s_inf τ z₂.1 z₂.2| +
             c₂ * coupledFlowGap hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
               hs₀_low hs₀_high hS_high hγ s_inf π₀ τ + c₃ * sp) :=
           intervalIntegral.integral_mono_on ht hi_lhs
-            (((hi0.add hi1).add hi2).add hi3) hc_diff_τ
-      _ = t / ((N : ℝ) - 1) +
-          c₁ * (∫ τ in (0 : ℝ)..t, |f₁ τ - s_inf τ z₂.1 z₂.2|) +
+            ((hi1.add hi2).add hi3) hm_diff_τ
+      _ = c₁ * (∫ τ in (0 : ℝ)..t, |f₁ τ - s_inf τ z₂.1 z₂.2|) +
           c₂ * (∫ τ in (0 : ℝ)..t, coupledFlowGap hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
             hs₀_low hs₀_high hS_high hγ s_inf π₀ τ) +
           c₃ * (∫ _τ in (0 : ℝ)..t, sp) := by
-          conv_lhs =>
-            rw [intervalIntegral.integral_add ((hi0.add hi1).add hi2) hi3,
-              intervalIntegral.integral_add (hi0.add hi1) hi2,
-              intervalIntegral.integral_add hi0 hi1,
-              intervalIntegral.integral_const, smul_eq_mul,
-              intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-              intervalIntegral.integral_const_mul]
-          dsimp [c₀]; ring
+          rw [intervalIntegral.integral_add (hi1.add hi2) hi3,
+            intervalIntegral.integral_add hi1 hi2,
+            intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+            intervalIntegral.integral_const_mul]
   -- Bound `|flowProfile sₘ t z₁.1 γN z₁.2.2.1 CN - flowProfile sₘ t z₁.1 z₁.2.2.2 z₁.2.2.1 CN|`
   have hfp_gamma :
       |flowProfile sₘ t z₁.1 γN z₁.2.2.1 CN -
@@ -1407,14 +1427,14 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
   have hlog_z1_nn : 0 ≤ Real.log (z₁.1 / sₘ) := Real.log_nonneg ((one_le_div hsₘ).mpr hz₁_low.le)
   have h_term1 :
       t * s₀Max * Real.log (z₁.1 / sₘ) * Real.exp (2 * Rₘ) * |z₁.2.2.2 - z₂.2.2.2| +
-        2 * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * (t * |z₁.2.2.2 - z₂.2.2.2|)) ≤
+        s₀Max * Real.exp (2 * Rₘ) * Rₘ * (t * |z₁.2.2.2 - z₂.2.2.2|) ≤
       dobrushinAlphaGamma sₘ Rₘ s₀Max * t * |z₁.2.2.2 - z₂.2.2.2| := by
     have hmul1 : t * s₀Max * Real.log (z₁.1 / sₘ) * Real.exp (2 * Rₘ) * |z₁.2.2.2 - z₂.2.2.2| ≤
         t * s₀Max * Real.log (s₀Max / sₘ) * Real.exp (2 * Rₘ) * |z₁.2.2.2 - z₂.2.2.2| := by
       gcongr
     have heq_ag : dobrushinAlphaGamma sₘ Rₘ s₀Max * t * |z₁.2.2.2 - z₂.2.2.2| =
         t * s₀Max * Real.log (s₀Max / sₘ) * Real.exp (2 * Rₘ) * |z₁.2.2.2 - z₂.2.2.2| +
-          2 * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * (t * |z₁.2.2.2 - z₂.2.2.2|)) := by
+          s₀Max * Real.exp (2 * Rₘ) * Rₘ * (t * |z₁.2.2.2 - z₂.2.2.2|) := by
       dsimp only [dobrushinAlphaGamma]; ring
     linarith only [hmul1, heq_ag]
   set I_pt : ℝ := ∫ τ in (0 : ℝ)..t, |f₁ τ - s_inf τ z₂.1 z₂.2|
@@ -1425,15 +1445,13 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
   have hC_sub_bound :
       s₀Max * Real.exp (2 * Rₘ) * Rₘ * |CN - CInf| ≤
       s₀Max * Real.exp (2 * Rₘ) * Rₘ *
-        (2 / ((N : ℝ) - 1) + 2 * t * |z₁.2.2.2 - z₂.2.2.2| +
-          γM * (t / ((N : ℝ) - 1) +
-            (1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) * I_pt +
+        (2 / ((N : ℝ) - 1) + t * |z₁.2.2.2 - z₂.2.2.2| +
+          γM * ((1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) * I_pt +
             ((2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ)) * I_gap +
             (1 / σₓ ^ 2) * I_sp)) := by
-    have h_mul_g := mul_le_mul_of_nonneg_left hint_c_diff hγM.le
-    change γM * ∫ τ in (0 : ℝ)..t, |cN τ - cInf τ| ≤
-      γM * (t / ((N : ℝ) - 1) +
-        (1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) * I_pt +
+    have h_mul_g := mul_le_mul_of_nonneg_left hint_m_diff hγM.le
+    change γM * ∫ τ in (0 : ℝ)..t, |mN τ - cInf τ| ≤
+      γM * ((1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) * I_pt +
         ((2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ)) * I_gap +
         (1 / σₓ ^ 2) * I_sp) at h_mul_g
     exact mul_le_mul_of_nonneg_left (by linarith only [hCN_diff, h_mul_g]) (by positivity)
@@ -1443,8 +1461,7 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
           Real.log (z₁.2.2.1 / sₘ))) / ((N : ℝ) - 1) +
       s₀Max * Real.exp (2 * Rₘ) * Rₘ *
         (2 / ((N : ℝ) - 1) +
-          γM * (t / ((N : ℝ) - 1) +
-            (1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) * I_pt +
+          γM * ((1 / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) * I_pt +
             ((2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ)) * I_gap +
             (1 / σₓ ^ 2) * I_sp)) =
       (2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ) / ((N : ℝ) - 1) +
@@ -1453,7 +1470,6 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
             Real.log (z₁.2.2.1 / sₘ) +
           s₀Max * Real.exp (2 * Rₘ) * Rₘ * z₁.2.2.2 * Real.log (z₁.2.2.1 / sₘ))) /
           ((N : ℝ) - 1) +
-        t * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
         (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) * I_sp +
         ((s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / (2 * empiricalMinSize N sₘ Rₘ * σᵣ)) * I_pt +
         ((s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) * ((2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ))) * I_gap -
@@ -1466,8 +1482,8 @@ theorem dobrushin_pointwise_flow_gap {N : ℕ} (hN : 2 ≤ N)
       ((N : ℝ) - 1) := by
     have := hlogS₁.1
     positivity
-  have h_s_prod : s₀Max * Real.exp (2 * Rₘ) * Rₘ * (2 * t * |z₁.2.2.2 - z₂.2.2.2|) =
-      2 * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * (t * |z₁.2.2.2 - z₂.2.2.2|)) := by ring
+  have h_s_prod : s₀Max * Real.exp (2 * Rₘ) * Rₘ * (t * |z₁.2.2.2 - z₂.2.2.2|) =
+      s₀Max * Real.exp (2 * Rₘ) * Rₘ * (t * |z₁.2.2.2 - z₂.2.2.2|) := rfl
   dsimp only [dobrushinAlphaS]
   linarith only [htri_fp, hfp_gamma, hfp_lip, hC_sub_bound, h_alg, h_extra2_nn, h_s_prod, h_term1]
 

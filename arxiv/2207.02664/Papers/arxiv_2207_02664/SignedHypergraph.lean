@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -57,7 +57,7 @@ in higher rank.
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Definition 2.3: `SignedHypergraph.induceEdges`,
     `SignedHypergraph.induceHypergraph`.
   - Definition 2.1: `SignedHypergraph`, `SignedHypergraph.edgeSign`.

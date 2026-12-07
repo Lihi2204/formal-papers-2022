@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Canonically Integrable Functions: Lebesgue's Series Theorem and `PreIntegrationSpace` Structure
 
-This module completes the formalization of Section 10 (through Theorem `thm: pre-2.18`) of Petrakis
+This module completes the formalization of Section 10 (through Theorem 10.6) of Petrakis
 and Zeuner, *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure
 theory*: full subsets `IsFullSubset`, the pointwise series domain `lebSeriesDom` and predicative
-Lebesgue's series theorem (`thm: Leb`), finite-sum approximation (`cor: pre-2.15`), the complete
-pre-integration space `canonPreIntegrationSpace` on `CanonRep L` (`thm: pre-2.18`), and a
+Lebesgue's series theorem (Theorem 10.4), finite-sum approximation (Corollary 10.5), the complete
+pre-integration space `canonPreIntegrationSpace` on `CanonRep L` (Theorem 10.6), and a
 counterexample showing that `(X, I₁, Λ₁, ∫)` also fails the unrepaired `(PIS_5)` condition
 (`canon_unrepaired_pis5_false`).
 
@@ -52,25 +52,25 @@ counterexample showing that `(X, I₁, Λ₁, ∫)` also fails the unrepaired `(
 
 ## Source correspondence
 
-`main.tex` (Section 10, lines 4013–4169):
-- Fullness predicate (lines 4017–4018): `IsFullSubset`.
-- `\label{thm: Leb}` (lines 4022–4146): `lebSeriesDom`, `lebesgue_series_exists`,
+`PetrakisZeuner.tex` (Section 10, lines 3002–3109):
+- Fullness predicate (lines 3002–3004): `IsFullSubset`.
+- Theorem 10.4 (lines 3007–3091): `lebSeriesDom`, `lebesgue_series_exists`,
   `lebesgue_series_isFull`, `lebesgue_series_toFun_eq`, `lebesgue_series_tendsto`.
-- `\label{cor: pre-2.15}` (lines 4151–4153): `canon_finSum_embed_approx_tendsto`,
+- Corollary 10.5 (lines 3096–3098): `canon_finSum_embed_approx_tendsto`,
   `canon_finSum_approx_tendsto`.
-- `\label{thm: pre-2.18}` (lines 4167–4169): `canonPreIntegrationSpace`.
+- Theorem 10.6 (lines 3107–3109): `canonPreIntegrationSpace`.
 
-## Formalization notes
+## Formalization Notes
 
-- **Formalization Note 3 (repaired `(PIS_5)`)**: Theorem `thm: pre-2.18` holds under the repaired
-  `PreIntegrationSpace.pis5` requiring `(family.partialFun (κ n)).IsNonneg`. Under the literal
-  unrepaired `PreIntegrationSpace.UnrepairedPIS5` (omitting non-negativity of `κ`), we prove
-  `canon_not_unrepairedPIS5_of_not` showing that `canonPreIntegrationSpace L` fails
-  `UnrepairedPIS5` whenever `L` does, yielding `canon_unrepaired_pis5_false` over
-  `simplePreIntegrationSpace fin2CountingPreMeasure`.
+Theorem 10.6 (`PetrakisZeuner.tex:3107-3109`) holds under the repaired
+`PreIntegrationSpace.pis5` requiring `(family.partialFun (κ n)).IsNonneg`. Under the literal
+unrepaired `PreIntegrationSpace.UnrepairedPIS5` (omitting non-negativity of `κ`), we prove
+`canon_not_unrepairedPIS5_of_not` showing that `canonPreIntegrationSpace L` fails
+`UnrepairedPIS5` whenever `L` does, yielding `canon_unrepaired_pis5_false` over
+`simplePreIntegrationSpace fin2CountingPreMeasure`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -83,7 +83,7 @@ universe uᵢ u v v'
 section SeriesDomAndHelpers
 
 /-- Equivalence `ℕ+ × ℕ+ ≃ ℕ+` induced by Cantor pairing `Nat.pairEquiv`. -/
-def pnatPairEquiv : ℕ+ × ℕ+ ≃ ℕ+ :=
+@[expose] def pnatPairEquiv : ℕ+ × ℕ+ ≃ ℕ+ :=
   (Equiv.prodCongr natEquivPNat.symm natEquivPNat.symm).trans (Nat.pairEquiv.trans natEquivPNat)
 
 private lemma summable_two_neg_pnat : Summable fun n : ℕ+ ↦ (2 : ℝ) ^ (-(n : ℤ)) := by
@@ -184,6 +184,7 @@ variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [None
 
 /-- Predicative notion of a full subset `A ⊆ X`: `A` contains `canonDom L α` for some
 `α : CanonRep L` (`\exists \alpha \in I_1, \nu_0(\alpha) \subseteq A`). -/
+@[expose]
 def IsFullSubset (L : PreIntegrationSpace.{uᵢ, u, v} X I) (A : BishopSubset.{u, v'} X) : Prop :=
   ∃ α : CanonRep L, SubsetLE (canonDom L α) A
 
@@ -192,7 +193,8 @@ lemma isFullSubset_def (L : PreIntegrationSpace.{uᵢ, u, v} X I) (A : BishopSub
     IsFullSubset L A ↔ ∃ α : CanonRep L, SubsetLE (canonDom L α) A := Iff.rfl
 
 /-- The pointwise series domain `A = { x ∈ ⋂_n ν₀(Γ_n) | ∑_n |g_{Γ_n}(x)| ∈ ℝ }` in
-Lebesgue's series theorem (`thm: Leb`). -/
+Lebesgue's series theorem (Theorem 10.4). -/
+@[expose]
 noncomputable def lebSeriesDom (L : PreIntegrationSpace.{uᵢ, u, v} X I) (Γ : ℕ+ → CanonRep L) :
     BishopSubset.{u, v} X where
   Carrier := { Φ : (((canonPartialFunFamily L).subseq Γ).domFamily.interiorInter 1).Carrier //
@@ -207,7 +209,7 @@ noncomputable def lebSeriesDom (L : PreIntegrationSpace.{uᵢ, u, v} X I) (Γ : 
   inj_of_equiv h := h
 
 /-- Component domain element extraction for `(lebSeriesDom L Γ).Carrier`. -/
-def lebSeriesDomElt (L : PreIntegrationSpace.{uᵢ, u, v} X I) (Γ : ℕ+ → CanonRep L)
+@[expose] def lebSeriesDomElt (L : PreIntegrationSpace.{uᵢ, u, v} X I) (Γ : ℕ+ → CanonRep L)
     (Φ : (lebSeriesDom L Γ).Carrier) (n : ℕ+) : (canonDom L (Γ n)).Carrier :=
   Φ.1.1 n
 
@@ -236,7 +238,7 @@ lemma lebSeriesDom_summable (L : PreIntegrationSpace.{uᵢ, u, v} X I) (Γ : ℕ
 
 end SeriesDomAndHelpers
 
-/-! ### 2. Lebesgue's Series Theorem (`thm: Leb`) and Corollary (`cor: pre-2.15`) -/
+/-! ### 2. Lebesgue's Series Theorem (Theorem 10.4) and Corollary 10.5 -/
 
 section LebesgueSeriesTheorem
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
@@ -251,7 +253,7 @@ private lemma canonPsi_double_summable (L : PreIntegrationSpace.{uᵢ, u, v} X I
     (fun n ↦ tsum_nonneg fun k ↦ integral_nonneg_of_isNonneg L (L.isNonneg_absOp _))
     (fun n ↦ canonPsi_sum_abs_le L (Γ n) n) (summable_two_neg_pnat.add hsum)
 
-/-- First part of Lebesgue's series theorem (`thm: Leb`): if `∑_n ∫ |Γ_n| < ∞`, then there exists
+/-- First part of Lebesgue's series theorem (Theorem 10.4): if `∑_n ∫ |Γ_n| < ∞`, then there exists
 `α : CanonRep L` with `canonDom L α ⊆ lebSeriesDom L Γ` (so `lebSeriesDom L Γ` is full) and
 `g_α(x) = ∑_n g_{Γ_n}(x)` on `canonDom L α`. -/
 theorem lebesgue_series_exists (L : PreIntegrationSpace.{uᵢ, u, v} X I)
@@ -601,7 +603,7 @@ private lemma lebesgue_series_tendsto_bound (L : PreIntegrationSpace.{uᵢ, u, v
       hsum_tail_β ((pnat_summable_shift_iff N _).mpr (summable_two_neg_pnat.add hsum))
   exact ⟨hγ_nonneg, by linarith only [hδ_int, hδ_eval, hle]⟩
 
-/-- Second part of Lebesgue's series theorem (`thm: Leb`): if `∑_n ∫ |Γ_n| < ∞` and `α` satisfies
+/-- Second part of Lebesgue's series theorem (Theorem 10.4): if `∑_n ∫ |Γ_n| < ∞` and `α` satisfies
 `canonDom L α ⊆ lebSeriesDom L Γ` and `g_α = ∑_n g_{Γ_n}` on `canonDom L α`, then
 `∫ |α - ∑_{n=1}^N Γ_n| → 0` as `N → ∞`. -/
 theorem lebesgue_series_tendsto (L : PreIntegrationSpace.{uᵢ, u, v} X I)
@@ -623,7 +625,7 @@ theorem lebesgue_series_tendsto (L : PreIntegrationSpace.{uᵢ, u, v} X I)
     (f := fun N : ℕ+ ↦ canonIntegral L (canonAbs L (canonSub L α (canonFinSum L Γ N))))
     tendsto_const_nhds htail_lim (fun N ↦ (hbound N).1) (fun N ↦ (hbound N).2)
 
-/-- Corollary (`cor: pre-2.15`), `canonEmbed` sequence form: for every `α : CanonRep L`,
+/-- Corollary 10.5, `canonEmbed` sequence form: for every `α : CanonRep L`,
 `∫ |α - ∑_{n=1}^N h(α_n)| → 0` as `N → ∞`. -/
 theorem canon_finSum_embed_approx_tendsto (L : PreIntegrationSpace.{uᵢ, u, v} X I)
     (α : CanonRep L) :
@@ -660,7 +662,7 @@ theorem canon_finSum_embed_approx_tendsto (L : PreIntegrationSpace.{uᵢ, u, v} 
       (canonPartialFun L (Γ n)).toFun (Classical.choose (hΦ_ex Φ n))
     exact ((Classical.choose_spec (hΦ_ex Φ n)).2).symm
 
-/-- Corollary (`cor: pre-2.15`), single `finSum` form: for every `α : CanonRep L`,
+/-- Corollary 10.5, single `finSum` form: for every `α : CanonRep L`,
 `∫ |α - h(finSum L α N)| → 0` as `N → ∞`. -/
 theorem canon_finSum_approx_tendsto (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonRep L) :
     Filter.Tendsto
@@ -680,7 +682,7 @@ theorem canon_finSum_approx_tendsto (L : PreIntegrationSpace.{uᵢ, u, v} X I) (
 
 end LebesgueSeriesTheorem
 
-/-! ### 3. Pre-Integration Space on `CanonRep L` (`thm: pre-2.18`) and Repaired `(PIS_5)` -/
+/-! ### 3. Pre-Integration Space on `CanonRep L` (Theorem 10.6) and Repaired `(PIS_5)` -/
 
 section CanonPreIntegrationSpace
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
@@ -1211,10 +1213,10 @@ private lemma canon_pis8 (L : PreIntegrationSpace.{uᵢ, u, v} X I) (α : CanonR
   rw [abs_of_nonneg hnonneg]
   linarith only [hmono, hdiff, hEmbed_eq, hM_lt, hε]
 
-/-- Theorem (`thm: pre-2.18`): for any pre-integration space `L = (X, I, Λ, ∫)`, the canonical
+/-- Theorem 10.6: for any pre-integration space `L = (X, I, Λ, ∫)`, the canonical
 representations `(X, CanonRep L, canonPartialFunFamily L, canonIntegral L)` form a
 pre-integration space. -/
-noncomputable def canonPreIntegrationSpace (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
+@[expose] noncomputable def canonPreIntegrationSpace (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     @PreIntegrationSpace.{uᵢ, u, v} X (CanonRep L) _ _ (canonSetoid L) _ where
   family := canonPartialFunFamily L
   isSE := canonPartialFunFamily_isStronglyExtensional L

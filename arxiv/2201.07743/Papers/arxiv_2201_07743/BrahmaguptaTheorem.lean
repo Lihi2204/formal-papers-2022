@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Analysis.InnerProductSpace.TwoDim
 # Brahmagupta's Formula, Heron Degeneration, and Perpendicular Diagonals
 
 This module completes the main theorem of Richard Evan Schwartz's *Conway's Nightmare: Brahmagupta
-and Butterflies* (`arXiv:2201.07743v1`, `brahma.tex` lines 66--74, 166--178, and 264--280) and
+and Butterflies* (`arXiv:2201.07743v4`, `brahma.tex` lines 66--74, 166--178, and 264--280) and
 formalizes both boundary and perpendicular-diagonal alternative evaluations from the discussion:
 
 * **Global morph/recut invariance (`MorphRecutReachable`, `brahmaguptaRatio_eq_one`)**:

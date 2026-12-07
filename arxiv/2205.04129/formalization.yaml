@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2205.04129"
     source_category: "arxiv"
     arxiv: "2205.04129"
+    arxiv_version: "v1"
     doi: "10.1109/ICTAI56018.2022.00117"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

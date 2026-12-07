@@ -53,15 +53,15 @@ public abbrev MultiIdx {k : ℕ} (dims : Fin k → ℕ) : Type :=
   (j : Fin k) → Fin (dims j)
 
 /-- Pointwise (Hadamard) product of real tensors `A, B : ι → ℝ`. -/
-public def tensorHadamard {ι : Type*} (A B : ι → ℝ) : ι → ℝ :=
+@[expose] public def tensorHadamard {ι : Type*} (A B : ι → ℝ) : ι → ℝ :=
   fun i ↦ A i * B i
 
 /-- Tensor outer (Kronecker) product of `A : ι → ℝ` and `B : κ → ℝ`. -/
-public def tensorOuter {ι κ : Type*} (A : ι → ℝ) (B : κ → ℝ) : ι × κ → ℝ :=
+@[expose] public def tensorOuter {ι κ : Type*} (A : ι → ℝ) (B : κ → ℝ) : ι × κ → ℝ :=
   fun p ↦ A p.1 * B p.2
 
 /-- Direct sum of two real tensors `A : ι → ℝ` and `B : κ → ℝ` indexed by `ι ⊕ κ`. -/
-public def tensorDirectSum {ι κ : Type*} (A : ι → ℝ) (B : κ → ℝ) : ι ⊕ κ → ℝ :=
+@[expose] public def tensorDirectSum {ι κ : Type*} (A : ι → ℝ) (B : κ → ℝ) : ι ⊕ κ → ℝ :=
   Sum.elim A B
 
 public theorem tensorHadamard_apply {ι : Type*} (A B : ι → ℝ) (i : ι) :
@@ -70,6 +70,10 @@ public theorem tensorHadamard_apply {ι : Type*} (A B : ι → ℝ) (i : ι) :
 
 public theorem tensorOuter_apply {ι κ : Type*} (A : ι → ℝ) (B : κ → ℝ) (i : ι) (j : κ) :
     tensorOuter A B (i, j) = A i * B j := by
+  rfl
+
+public theorem tensorDirectSum_apply {ι κ : Type*} (A : ι → ℝ) (B : κ → ℝ) (x : ι ⊕ κ) :
+    tensorDirectSum A B x = Sum.elim A B x := by
   rfl
 
 @[simp]
@@ -151,7 +155,7 @@ end TensorOps
 section Forget
 
 /-- Indicator of a proposition `p : Prop` valued in `{0, 1} ⊆ ℝ`. -/
-public noncomputable def propInd (p : Prop) : ℝ :=
+@[expose] public noncomputable def propInd (p : Prop) : ℝ :=
   @ite ℝ p (Classical.propDecidable _) 1 0
 
 public theorem propInd_of_pos {p : Prop} (h : p) : propInd p = 1 := by
@@ -186,7 +190,7 @@ public theorem propInd_congr {p q : Prop} (h : p ↔ q) : propInd p = propInd q 
 
 /-- The support/forget function $\lfloor - \rfloor$ of Section 6.1 (`main.tex:1060`), mapping
 nonzero entries to `1` and zero entries to `0`. -/
-public noncomputable def forget {ι : Type*} (T : ι → ℝ) : ι → ℝ :=
+@[expose] public noncomputable def forget {ι : Type*} (T : ι → ℝ) : ι → ℝ :=
   fun i ↦ @ite ℝ (T i ≠ 0) (Classical.propDecidable _) 1 0
 
 public theorem forget_apply_of_ne_zero {ι : Type*} {T : ι → ℝ} {i : ι} (h : T i ≠ 0) :
@@ -314,7 +318,7 @@ public structure IsOrthogonalProj {ι : Type*} [Fintype ι] (P : Matrix ι ι �
 
 /-- A square matrix `P : Matrix ι ι ℝ` is a *coordinate projection* if it is a diagonal
 `{0, 1}`-matrix `Matrix.diagonal u`. -/
-public def IsCoordProj {ι : Type*} [DecidableEq ι] (P : Matrix ι ι ℝ) : Prop :=
+@[expose] public def IsCoordProj {ι : Type*} [DecidableEq ι] (P : Matrix ι ι ℝ) : Prop :=
   ∃ u : ι → ℝ, (∀ i, u i = 0 ∨ u i = 1) ∧ P = Matrix.diagonal u
 
 public theorem isCoordProj_iff {ι : Type*} [DecidableEq ι] (P : Matrix ι ι ℝ) :
@@ -546,14 +550,13 @@ public structure ReductionSolution {ι : Type*} [Fintype ι] [DecidableEq ι] (T
 
 /-- A `ReductionSolution` is *tight* if `P` keeps only nonzero entries of `T`, so that
 `P.diag = forget (P *ᵥ T)` (matching `main.tex:1137`). -/
-public def ReductionSolution.IsTight {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
-    (sol : ReductionSolution T) : Prop :=
+@[expose] public def ReductionSolution.IsTight {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → ℝ} (sol : ReductionSolution T) : Prop :=
   sol.P.diag = forget (sol.P *ᵥ T)
 
 public theorem ReductionSolution.isTight_iff {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
     (sol : ReductionSolution T) :
-    sol.IsTight ↔ sol.P.diag = forget (sol.P *ᵥ T) := by
-  rfl
+    sol.IsTight ↔ sol.P.diag = forget (sol.P *ᵥ T) := by rfl
 
 /-- A concrete tensor structure triple `(T_U, T_R, T_C)` consisting of a unique-set indicator `U`,
 a redundancy map `R`, and a compressed tensor `C` (`main.tex:1066-1070`). -/
@@ -568,7 +571,7 @@ public structure TensorStructure (ι : Type*) where
 
 /-- Exact-support implementation `I_T(R_T, P_T) = (⌊P_T(T)⌋, R_T - P_T, P_T(T))`
 (`main.tex:1066-1070`, Equation `eqn:tensors-from-abstract`). -/
-public noncomputable def exactImpl {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
+@[expose] public noncomputable def exactImpl {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
     (sol : RawReductionSolution T) : TensorStructure ι where
   U := forget (sol.P *ᵥ T)
   R := sol.R - sol.P
@@ -576,23 +579,20 @@ public noncomputable def exactImpl {ι : Type*} [Fintype ι] [DecidableEq ι] {T
 
 @[simp]
 public theorem exactImpl_U {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
-    (sol : RawReductionSolution T) : (exactImpl sol).U = forget (sol.P *ᵥ T) := by
-  rfl
+    (sol : RawReductionSolution T) : (exactImpl sol).U = forget (sol.P *ᵥ T) := by rfl
 
 @[simp]
 public theorem exactImpl_R {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
-    (sol : RawReductionSolution T) : (exactImpl sol).R = sol.R - sol.P := by
-  rfl
+    (sol : RawReductionSolution T) : (exactImpl sol).R = sol.R - sol.P := by rfl
 
 @[simp]
 public theorem exactImpl_C {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
-    (sol : RawReductionSolution T) : (exactImpl sol).C = sol.P *ᵥ T := by
-  rfl
+    (sol : RawReductionSolution T) : (exactImpl sol).C = sol.P *ᵥ T := by rfl
 
 /-- Projection-support implementation `(diag(P_T), R_T - P_T, P_T(T))`, where `T_U` records the
 symbolic support of `P_T` (`P_T = diag(T_U)` as in `main.tex:1137`). This coincides with
 `exactImpl` whenever `sol.IsTight` holds, and remains sound under additive cancellation. -/
-public def projImpl {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
+@[expose] public def projImpl {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
     (sol : ReductionSolution T) : TensorStructure ι where
   U := sol.P.diag
   R := sol.R - sol.P
@@ -600,18 +600,15 @@ public def projImpl {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
 
 @[simp]
 public theorem projImpl_U {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
-    (sol : ReductionSolution T) : (projImpl sol).U = sol.P.diag := by
-  rfl
+    (sol : ReductionSolution T) : (projImpl sol).U = sol.P.diag := by rfl
 
 @[simp]
 public theorem projImpl_R {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
-    (sol : ReductionSolution T) : (projImpl sol).R = sol.R - sol.P := by
-  rfl
+    (sol : ReductionSolution T) : (projImpl sol).R = sol.R - sol.P := by rfl
 
 @[simp]
 public theorem projImpl_C {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
-    (sol : ReductionSolution T) : (projImpl sol).C = sol.P *ᵥ T := by
-  rfl
+    (sol : ReductionSolution T) : (projImpl sol).C = sol.P *ᵥ T := by rfl
 
 public theorem projImpl_eq_exactImpl {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → ℝ}
     {sol : ReductionSolution T} (ht : sol.IsTight) :

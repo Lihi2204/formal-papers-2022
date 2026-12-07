@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Wentu Song, Kui Cai, and Tuan Thanh Nguyen, "List-decodable Codes for Single-deletion
-Single-substitution with List-size Two", arXiv:2201.02013 (v1), https://arxiv.org/abs/2201.02013.
+Single-substitution with List-size Two", arXiv:2201.02013 (v2), https://arxiv.org/abs/2201.02013.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the core definitions, preliminary remarks, universal coordinate-comparison
 and tail-weight-difference identities, syndrome-equality bridge, and worked `n = 16` examples from
 Wentu Song, Kui Cai, and Tuan Thanh Nguyen, *List-decodable Codes for Single-deletion
-Single-substitution with List-size Two* (`arXiv:2201.02013v1`).
+Single-substitution with List-size Two* (`arXiv:2201.02013v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Single-substitution with List-size Two* (`arXiv:2201.02013v1`).
 
 ## Source correspondence
 
-* Compiled TeX source of `arXiv:2201.02013v1`
+* Compiled TeX source of `arXiv:2201.02013v2`
   (`List-decodable_Codes_for_Single-deletion_Single-substitution_with_List-size_Two_-_Full.tex`):
   * Equations (1)–(2): `Papers.arxiv_2201_02013.vtSyndrome_eq_sum_tail`.
   * Remark 1: `Papers.arxiv_2201_02013.remark1_delSub_of_mem_delSubBall`.

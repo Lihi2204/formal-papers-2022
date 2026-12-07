@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Bruce Pell, Samantha Brozak, Tin Phan,
    Fuqing Wu, Yang Kuang, "The emergence of a virus variant: dynamics of a competition model
    with cross-immunity time-delay validated by wastewater surveillance data for COVID-19",
-   arXiv:2209.07563 (v1), https://arxiv.org/abs/2209.07563v1. Original paper copyright (c) 2022
+   arXiv:2209.07563 (v2), https://arxiv.org/abs/2209.07563v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Analysis.ODE.ScalarLinear
 # Two-Dimensional Transient Competition Model: Well-Posedness, Equilibria, and Global Stability
 
 Complete dynamical analysis of the two-dimensional transient competition system in Section 3 of
-Pell, Brozak, Phan, Wu, and Kuang (`arXiv:2209.07563v1`) under standard Lean axioms: smoothness,
+Pell, Brozak, Phan, Wu, and Kuang (`arXiv:2209.07563v2`) under standard Lean axioms: smoothness,
 positivity/nonnegativity invariance, and global forward well-posedness on `[0, ∞)^2`; boundedness
 for `1 < \tilde{R}_1 / \tilde{R}_2` and `I₂` blow-up for `\tilde{R}_1 / \tilde{R}_2 < 1`;
 existence, uniqueness, Hurwitz local stability, and Chetaev saddle instability of $U_c$ and $U_1$;
@@ -58,7 +58,7 @@ regime witnesses.
 
 ## Source correspondence
 
-* `Draft6.tex` (`arXiv:2209.07563v1`), Section 3
+* `Draft6.tex` (`arXiv:2209.07563v2`), Section 3
   (`\label{sec:tran_model}`, L717–1002): `\label{th: positivity 2D}` (L733–773),
   `\label{prop: trans bounded}` / `\label{th: boundedness 2D}` (L774–788),
   `\label{thm: I2 unbounded}` (L789–803), `\label{th: Uc LAS}` (L821–845),

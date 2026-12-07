@@ -1,11 +1,13 @@
 # How to Coordinate Edge Devices for Over-the-Air Federated Learning?
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, algorithms, and worked
 example in:
 
 > Mohammad Ali Sedaghat, Ali Bereyhi, Saba Asaad, Ralf R. Mueller,
 > *"How to Coordinate Edge Devices for Over-the-Air Federated Learning?"*,
-> `arXiv:2211.03449v1` (2022).
+> `arXiv:2211.03449v2` (2022).
 
 ## Overview & Scope
 
@@ -18,7 +20,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `TauCeti.Probability.properComplexGaussianMeasure`.
 - **Mathematical Coverage**: Covers all formal definitions, propositions, lemmas, theorems,
   tree-search algorithms, complexity bounds, and the worked `5 × 4` example from Sections II–VI
-  of `arXiv:2211.03449v1` (Section VII reports Monte Carlo plots rather than formal statements).
+  of `arXiv:2211.03449v2` (Section VII reports Monte Carlo plots rather than formal statements).
 - **Source Discrepancies**: Six subtle algebraic/indexing discrepancies in the compiled source
   preprint (conjugation of channel spans, non-trivial optimal phase alignment, minimal-norm
   uniqueness in ZF subproblems, homogeneous target magnitudes in Lemma 7, minimal-norm subset
@@ -42,7 +44,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Formalization Notes
 
 The notes below record discrepancies between the compiled text/figures of
-`CoordinationOTAFL.tex` and `Drawing1.pdf` (`arXiv:2211.03449v1`)
+`CoordinationOTAFL.tex` and `Drawing1.pdf` (`arXiv:2211.03449v2`)
 and the verified mathematical statements formalized in Lean 4. Every counterexample below is
 proved in `Papers/arxiv-2211.03449/Errata.lean` (or `Example.lean`) on `EuclideanSpace ℂ (Fin N)`
 and `Matrix (Fin N) (Fin L) ℂ` under all standing assumptions of the paper (`N ≥ L`, `P > 0`,
@@ -180,7 +182,7 @@ and `Matrix (Fin N) (Fin L) ℂ` under all standing assumptions of the paper (`N
 - **Title**: *How to Coordinate Edge Devices for Over-the-Air Federated Learning?*
 - **Author(s)**: Mohammad Ali Sedaghat, Ali Bereyhi, Saba Asaad, Ralf R. Mueller
 - **Copyright**: Copyright © 2022 Mohammad Ali Sedaghat, Ali Bereyhi, Saba Asaad, Ralf R. Mueller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.03449 (`arXiv:2211.03449v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2211.03449 (`arXiv:2211.03449v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

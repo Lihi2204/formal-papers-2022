@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Continuous Linear Programming Strong Duality
 
 This module proves strong duality `primalVal = dualVal` for continuous linear programs in Section 5
-of `arXiv:2211.02522v1` under standard Lean axioms, via weak $L^2([0, T])$ compactness
+of `arXiv:2211.02522v2` under standard Lean axioms, via weak $L^2([0, T])$ compactness
 (`PaperLib.Optimization.Conic.ReflexiveCone`) and finite-horizon linear programming
 discretization.
 
@@ -42,7 +42,7 @@ discretization.
 
 ## Source correspondence
 
-- `Theorem 5.1` (Grinold 1970 Theorem 3.4, Levinson 1966 Theorem 3; `arXiv:2211.02522v1`,
+- `Theorem 5.1` (Grinold 1970 Theorem 3.4, Levinson 1966 Theorem 3; `arXiv:2211.02522v2`,
   `main.tex` lines 476–485): `continuousLP_strong_duality_ae_continuous`,
   `continuousLP_strong_duality_of_continuous`.
 

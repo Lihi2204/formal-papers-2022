@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robin Delabays, Andrey Y. Lokhov, Melvyn
    Tyloo, Marc Vuffray, "Locating the source of forced oscillations in transmission power
-   grids", arXiv:2211.16064 (v1), https://arxiv.org/abs/2211.16064, DOI:
+   grids", arXiv:2211.16064 (v2), https://arxiv.org/abs/2211.16064, DOI:
    https://doi.org/10.1103/PRXEnergy.2.023009. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Formalizes the exact phase-marginalization and discrete Fourier transform identities from
 *Methods* (`eq:L_naive`, `eq:L0_smart`, `eq:L1_smart`) and *Supplementary Information* S3
-(`app:derivation`, `eq:likelihood_app_term1`–`eq:SALO_relaxed_app`) of `arXiv:2211.16064v1`.
+(`app:derivation`, `eq:likelihood_app_term1`–`eq:SALO_relaxed_app`) of `arXiv:2211.16064v2`.
 
 ## Main declarations
 

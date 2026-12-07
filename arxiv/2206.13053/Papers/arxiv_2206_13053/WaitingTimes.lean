@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2206_13053.StochasticModel
 
 Longest-run random variables ($L_n^{(1)}, L_n^{(0)}$), first hitting time infrastructure, and all
 eight sooner/later waiting-time random variables with their directional decompositions for
-Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"* (`arXiv:2206.13053v1`).
+Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"* (`arXiv:2206.13053v6`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"* (`arXiv:2206.130
 ## Source correspondence
 
 * `q-sooner_and_laterf_combine_2022-12-03.tex`
-  (`arXiv:2206.13053v1`):
+  (`arXiv:2206.13053v6`):
   - Section 1 benchmark (`0011110110`): `longestRun_ten_trial_example`.
   - Sections 3–5 waiting times ($W_S, W_L, \widehat{W}_S, \widehat{W}_L, \widetilde{W}_S,
     \widetilde{W}_L, \overline{W}_S, \overline{W}_L$):

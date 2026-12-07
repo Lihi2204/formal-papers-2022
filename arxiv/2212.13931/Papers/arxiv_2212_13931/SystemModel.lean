@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,7 +25,7 @@ import TauCeti.Probability.HasLaw
 This module formalizes the system and channel model, colluding maximal-ratio combining (MRC)
 eavesdropper SNR distribution, backhaul activity mixture model, deterministic transmitter
 selectors, and secrecy performance metrics (NZSR, SOP, and ESR) from Section II
-(`\label{system model}`, Eqs. (1)–(9)) of `arXiv:2212.13931v1`.
+(`\label{system model}`, Eqs. (1)–(9)) of `arXiv:2212.13931v3`.
 -/
 
 @[expose] public section
@@ -80,7 +80,7 @@ theorem hasLaw_colludingEavesSNR {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
     hindep.hasLaw_sum_hypoexponentialMeasure hlaw
 
 /-- Closed-form CDF of $\Gamma_{\mathrm{SE}}^{(n)}$ for pairwise distinct positive eavesdropper
-rates and $x \ge 0$ (Eq. (4) of `arXiv:2212.13931v1`). -/
+rates and $x \ge 0$ (Eq. (4) of `arXiv:2212.13931v3`). -/
 theorem cdf_colludingEavesSNR_eq {K : ℕ} [NeZero K] {lamE : Fin K → ℝ}
     (hlam : ∀ k, 0 < lamE k) (hinj : Function.Injective lamE) {x : ℝ} (hx : 0 ≤ x) :
     cdf (TauCeti.Probability.hypoexponentialMeasure lamE) x =
@@ -108,7 +108,7 @@ theorem sum_hypoDistinctWeight_eq_one {K : ℕ} [NeZero K] {lamE : Fin K → ℝ
   linarith
 
 /-- Closed-form PDF of $\Gamma_{\mathrm{SE}}^{(n)}$ for pairwise distinct positive eavesdropper
-rates and $x > 0$ (Eq. (3) of `arXiv:2212.13931v1`). -/
+rates and $x > 0$ (Eq. (3) of `arXiv:2212.13931v3`). -/
 theorem pdf_colludingEavesSNR_eq {K : ℕ} {lamE : Fin K → ℝ}
     (hlam : ∀ k, 0 < lamE k) (hinj : Function.Injective lamE) {x : ℝ} (hx : 0 < x) :
     TauCeti.Probability.hypoexponentialPDFReal lamE x =

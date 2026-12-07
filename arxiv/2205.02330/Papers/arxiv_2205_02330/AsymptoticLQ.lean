@@ -18,7 +18,7 @@ public import PaperLib.Probability.Diffusion.OrnsteinUhlenbeck
 
 This module formalizes the continuous-time, continuous-space asymptotic linear–quadratic (LQ)
 mixed Mean Field Control Game (MFCG) benchmark and its analytic solution from Angiuli, Detering,
-Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
+Fouque, Laurière, and Lin (`arXiv:2205.02330v4`):
 
 1. **Model parameters and running cost** (`AsymptoticLQParams`, `asymRunningCost`):
    quadratic control, global-mean, target-tracking, and local-mean running cost functional.
@@ -108,7 +108,7 @@ Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2205.02330v1`):
+Corresponds to `main.tex` (`arXiv:2205.02330v4`):
 * , :
   `AsymptoticLQParams`, `asymRunningCost`.
 * , :

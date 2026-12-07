@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Samuel, "Born-Oppenheimer and the
-   Geometry of Ray Space", arXiv:2208.03001 (v1), https://arxiv.org/abs/2208.03001v1, DOI:
+   Geometry of Ray Space", arXiv:2208.03001 (v2), https://arxiv.org/abs/2208.03001v2, DOI:
    https://doi.org/10.1088/1751-8121/aca63b. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 Formalization of Section 6 (`mainclean.tex`, lines 436–502, eqs. `molecular`–`geompot`) of
 Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray Space: an application to cold atoms*
-(`arXiv:2208.03001v1`):
+(`arXiv:2208.03001v2`):
 
 1. Hellmann-Feynman formula (`hellmann_feynman_inner`) and completeness
    (`sum_ketBra_orthonormal_eq_one`).
@@ -64,7 +64,7 @@ Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray Space: an application t
 ## Source correspondence
 
 Corresponds to Section 6 (`mainclean.tex`, lines 436–502, eqs. `molecular`–`geompot`) of
-`arXiv:2208.03001v1`.
+`arXiv:2208.03001v2`.
 
 ## Formalization Notes
 

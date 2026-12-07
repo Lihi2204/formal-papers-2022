@@ -45,7 +45,7 @@ formalization of Arpita Mal, *An approximation problem in the space of bounded o
 ## Source correspondence
 
 Read against `main.tex` (`arXiv:2203.10266v1`):
-* Introductory notation and `\eqref{eq-inequal}` (`main.tex:85-105`): `rangeSubspace`,
+* Introductory notation and Eq. (2) (`main.tex:85-105`): `rangeSubspace`,
   `rangeSubspaceEquiv`, `isClosed_rangeSubspace`, `bidualOp`, `IsBirkhoffOrthogonalSubspace`,
   `localApproxSup`, `localApproxSup_le_infDist_rangeSubspace`,
   `isBirkhoffOrthogonalSubspace_rangeSubspace_of_mem_normAttainmentSet`,

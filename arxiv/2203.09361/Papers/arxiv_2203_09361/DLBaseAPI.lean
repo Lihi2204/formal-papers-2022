@@ -112,7 +112,7 @@ theorem SHTBox.toTBox_def (T : SHTBox) :
   T.gcis.map DLGCI.toFO ++
   T.roleSubs.map (fun p => (HornALCHOIQAxiom.roleSub p.1 p.2).toFO) ++
   T.transRoles.map (fun r => roleChainFO r r r)
-) := rfl
+  ) := rfl
 
 theorem atmDLConcepts_def (tbl : ATMTable) (n B : ℕ) :
     atmDLConcepts tbl n B = (
@@ -143,7 +143,7 @@ theorem atmDLGCIs_def (tbl : ATMTable) (n B : ℕ) (mod : DLMod) :
   atmInitGCIs tbl B ++ atmInputGCIs n mod ++ atmReadGuessGCIs tbl ++
   atmTreeGenGCIs tbl B mod ++ atmHeadMatchGCIs tbl B mod ++ atmLeafGCIs tbl B ++
   atmHeadUpdGCIs tbl B mod ++ atmModeGCIs tbl mod ++ atmRowGCIs tbl mod
-) := rfl
+  ) := rfl
 
 theorem atmHeadMatchGCIs_def (tbl : ATMTable) (B : ℕ) (mod : DLMod) :
     atmHeadMatchGCIs tbl B mod = (
@@ -228,7 +228,7 @@ theorem atmHeadUpdGCIs_def (tbl : ATMTable) (B : ℕ) (mod : DLMod) :
         (.and (.atom dCfg) (.and (.or (.atom (dExec false)) (.atom (dExec true)))
           (.neg (.atom (dNextWorkHead B i d)))),
           mod.stepAll (.neg (.atom (dWorkHead B i d)))) ])
-) := rfl
+  ) := rfl
 
 theorem atmInitGCIs_def (tbl : ATMTable) (B : ℕ) :
     atmInitGCIs tbl B = (
@@ -244,7 +244,7 @@ theorem atmInitGCIs_def (tbl : ATMTable) (B : ℕ) :
   ((List.range tbl.kT).flatMap fun i =>
     (List.range B).map fun j =>
       (.and (.atom dCfg) (.atom dInitNode), dlBitLit (dWorkHead B i j) (decide (j = 0))))
-) := rfl
+  ) := rfl
 
 theorem atmInputGCIs_def (n : ℕ) (mod : DLMod) :
     atmInputGCIs n mod = (
@@ -262,7 +262,7 @@ theorem atmInputGCIs_def (n : ℕ) (mod : DLMod) :
         mod.stepAll (.atom (dInPos m))),
       (.and (.atom dCfg) (.and (.atom (dInPos m)) (.atom (dInMove 2))),
         mod.stepAll (.atom (dInPos (if m + 1 < n + 2 then m + 1 else n + 1)))) ])
-) := rfl
+  ) := rfl
 
 theorem atmLeafGCIs_def (tbl : ATMTable) (B : ℕ) :
     atmLeafGCIs tbl B = (
@@ -309,13 +309,13 @@ theorem atmModeGCIs_def (tbl : ATMTable) (mod : DLMod) :
     else
       [ (.and (.atom dCfg) (.and (.atom dFresh) (.atom (dState q))),
           .or (.atom (dExec false)) (.atom (dExec true))) ]
-) := rfl
+  ) := rfl
 
 theorem atmReadGuessGCIs_def (tbl : ATMTable) :
     atmReadGuessGCIs tbl = (
   (List.range tbl.kT).map fun i =>
     (.atom dCfg, .or (.atom (dReadSym i 0)) (.or (.atom (dReadSym i 1)) (.atom (dReadSym i 2))))
-) := rfl
+  ) := rfl
 
 theorem atmRowGCIs_def (tbl : ATMTable) (mod : DLMod) :
     atmRowGCIs tbl mod = (

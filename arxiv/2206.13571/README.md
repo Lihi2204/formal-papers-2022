@@ -1,5 +1,7 @@
 # Percolation and Dissolution of Borromean Networks (`arXiv:2206.13571v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the graph-theoretic lattice models, connectivity invariants, exact dissolution probabilities, and comparison theorems from Donald G. Ferschweiler, Ryan Blair, and Alexander R. Klotz, *"Percolation and Dissolution of Borromean Networks"*.
 
 ## Source & Attribution

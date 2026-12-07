@@ -1,5 +1,7 @@
 # Formalization of *Largest subgraph from a hereditary property in a random graph* (`arXiv:2210.12754`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No mathematical statement discrepancies requiring hypothesis changes were encountered while formalizing `arXiv:2210.12754v1` (`exher8.tex`). Every numbered theorem, proposition, lemma, and corollary in the compiled source holds as stated on canonical finite simple graph and binomial random graph carriers.

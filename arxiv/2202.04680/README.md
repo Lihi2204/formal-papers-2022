@@ -1,10 +1,12 @@
-# Lifting-Based Variational Multiclass Segmentation Algorithm (`arXiv:2202.04680v1`)
+# Lifting-Based Variational Multiclass Segmentation Algorithm (`arXiv:2202.04680v3`)
 
-Lean 4 formalization of the paper by Nadja Gruber, Johannes Schwab, Sébastien Court, Elke R. Gizewski, and Markus Haltmeier, *"Lifting-based variational multiclass segmentation algorithm: design, convergence analysis, and implementation with applications in medical imaging"*, `arXiv:2202.04680v1`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the paper by Nadja Gruber, Johannes Schwab, Sébastien Court, Elke R. Gizewski, and Markus Haltmeier, *"Lifting-based variational multiclass segmentation algorithm: design, convergence analysis, and implementation with applications in medical imaging"*, `arXiv:2202.04680v3`.
 
 ## Formalization Notes
 
-The following discrepancies were found in `main.tex` (`arXiv:2202.04680v1`). Each item includes a formalized counterexample on genuine carriers and the amended formulation used in the proofs.
+The following discrepancies were found in `main.tex` (`arXiv:2202.04680v3`). Each item includes a formalized counterexample on genuine carriers and the amended formulation used in the proofs.
 
 1. **Missing admissibility constraint and nondegeneracy conditions in Lemma 2.4 (Section 2.5, lines 489–496)**:
    - **Note**: Lemma 2.4 characterizes the solution set of the limiting problem `(2.5)` for exact binary data $\phi_k^* = a_k^* \mathbf{1}_{\Sigma_k} + b_k^* \mathbf{1}_{\Omega \setminus \Sigma_k}$ ($a_k^* \neq b_k^*$, pairwise disjoint $\Sigma_k \subseteq \Omega$ of finite perimeter) as all $\mathbf{u}^\star \in \mathrm{BV}(\Omega)^K$ with $u_k^\star \in \{\mathbf{1}_{\Sigma_k}, \mathbf{1}_{\Omega \setminus \Sigma_k}\}$. Two edge-case issues arise:
@@ -37,14 +39,14 @@ The following discrepancies were found in `main.tex` (`arXiv:2202.04680v1`). Eac
 - **Title**: *Lifting-based variational multiclass segmentation algorithm: design, convergence analysis, and implementation with applications in medical imaging*
 - **Author(s)**: Nadja Gruber, Johannes Schwab, Sebastien Court, Elke Gizewski, Markus Haltmeier
 - **Copyright**: Copyright © 2022 Nadja Gruber, Johannes Schwab, Sebastien Court, Elke Gizewski, Markus Haltmeier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.04680 (`arXiv:2202.04680v1`); arXiv cs.CV (2022)
+- **Source**: https://arxiv.org/abs/2202.04680 (`arXiv:2202.04680v3`); arXiv cs.CV (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, lemmas, theorems, and algorithmic derivations in `main.tex` (`arXiv:2202.04680v1`, Sections 1–3) are formalized in `Papers.arxiv_2202_04680` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All mathematical definitions, lemmas, theorems, and algorithmic derivations in `main.tex` (`arXiv:2202.04680v3`, Sections 1–3) are formalized in `Papers.arxiv_2202_04680` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * **Continuous model & analysis (Sections 1.1, 2.1–2.5)**: Formulated on bounded open domains `Ω` in a finite-dimensional real inner product space `E` with Haar measure `μ`, using `TauCeti.BV μ Ω`, `TauCeti.totalVariationOn`, `TauCeti.perimeter`, and `MeasureTheory.Lp ℝ ∞ (μ.restrict Ω)`, with explicit specializations to bounded planar Lipschitz domains `S : Set (EuclideanSpace ℝ (Fin 2))` via `Set.IsLipschitzDomain`. Includes lifting `(N1)`, energy minimization `(N2)`, assignment `(N3)`, bi-convexity, Lemma 2.1 (Rellich-type compactness), Lemma 2.2 (partial minimization in `(a, b)`), Lemma 2.3 (reduced equivalence), Theorem 2.1 (existence), Theorem 2.2 (stability), Remark 2.1 (binary channel perimeter identity), amended Lemma 2.4 (limiting solutions of `(2.5)`), Theorem 2.3 (convergence as `δ_n → 0`, `λ_n → 0`, `δ_n^2 / λ_n → 0`), and explicit counterexamples plus a joint non-vacuity check on `(0, 1)^2`.
 * **Discretization & nonlinear PDHG algorithm (Sections 3.1–3.3)**: Formulated on `EuclideanSpace ℝ (Fin N₁ × Fin N₂)` (`PiLp 2`) using `TauCeti.fenchelConjugate` and `TauCeti.proximalMap`, including discrete forward-difference gradients and repaired adjoint `∇* = -\mathrm{div}`, smoothed `ℓ₁` data-fitting map `M` with exact Fréchet derivative `(DM)(u)` and adjoint `(DM)(u)*`, Fenchel conjugate `\mathcal{F}^*`, closed-form proximal operators for `\mathcal{F}^*` and `i_{\mathbb{A}}`, and exact equivalence of `Algorithm 1` (`segmentationPDHGStep`) with Valkonen's nonlinear PDHG step (`nonlinearPDHGStep`).
@@ -61,4 +63,4 @@ All mathematical definitions, lemmas, theorems, and algorithmic derivations in `
 | Section 3.1 & 3.3 (Eqs. (3.1)–(3.4), (3.9)) | [`Discretization.lean`](Papers/arxiv_2202_04680/Discretization.lean) | Discrete Hilbert spaces, forward gradients and repaired adjoint `-\mathrm{div}`, discrete TV, simplex `discreteSimplex`, smoothed `ℓ₁` map `M`, exact Fréchet derivative `(Dm)(u)`, and formalization notes counterexamples. |
 | Section 3.2–3.3 (Eqs. (3.5)–(3.8), Algorithm 1) | [`Algorithm.lean`](Papers/arxiv_2202_04680/Algorithm.lean) | Generic `nonlinearPDHGStep`, composite energy splitting, Fenchel conjugate `fenchelConjugate_pdFunctionalF`, dual ball projections and `proximalMap`, display-typo counterexamples, and `Algorithm 1` derivation. |
 | Umbrella export | [`../arxiv_2202_04680.lean`](Papers/arxiv_2202_04680/) | Exports all submodules of `Papers.arxiv_2202_04680`. |
-| Formalization notes | `## Formalization Notes` | Statement and formula discrepancies in `arXiv:2202.04680v1` with Lean counterexamples and repairs. |
+| Formalization notes | `## Formalization Notes` | Statement and formula discrepancies in `arXiv:2202.04680v3` with Lean counterexamples and repairs. |

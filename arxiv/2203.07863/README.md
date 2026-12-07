@@ -1,21 +1,23 @@
 # An asymptotic approximation for the Riemann zeta function revisited
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of R. B. Paris, *"An asymptotic approximation for the
-Riemann zeta function revisited"* (`arXiv:2203.07863v1`).
+Riemann zeta function revisited"* (`arXiv:2203.07863v2`).
 
 ## Source & Attribution
 
 - **Title**: *An asymptotic approximation for the Riemann zeta function revisited*
 - **Author(s)**: R B Paris
 - **Copyright**: Copyright © 2022 R B Paris (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.07863 (`arXiv:2203.07863v1`); arXiv math.CA (2022)
+- **Source**: https://arxiv.org/abs/2203.07863 (`arXiv:2203.07863v2`); arXiv math.CA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the accompanying formalization notes below are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-Every formalizable result in `main.tex` (`arXiv:2203.07863v1`) is
+Every formalizable result in `main.tex` (`arXiv:2203.07863v2`) is
 formalized inside `namespace Papers.arxiv_2203_07863` with zero `sorry`s, under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) and no custom axioms or external pillar
 hypotheses:
@@ -41,7 +43,7 @@ hypotheses:
 
 | Module | Source Coverage (`main.tex`) | Key Declarations |
 | :--- | :--- | :--- |
-| [Papers/arxiv_2203_07863.lean](Papers/arxiv_2203_07863/) | Top-level entry module (`arXiv:2203.07863v1`) | Publicly re-exports all four paper modules |
+| [Papers/arxiv_2203_07863.lean](Papers/arxiv_2203_07863/) | Top-level entry module (`arXiv:2203.07863v2`) | Publicly re-exports all four paper modules |
 | [Papers/arxiv_2203_07863/TemmeAsymptotics.lean](Papers/arxiv_2203_07863/TemmeAsymptotics.lean) | §1 `(1.2)`, §2 `(2.2)`, `(2.2a)`, `(2.5)`, `(2.7)`, `(2.9)`, line 134, §5 `ω/π` | `cutOffN`, `critS`, `shapeParam`, `omega`, `lambdaParam`, `muParam`, `temmeEta`, `half_sq_temmeEta`, `hasDerivAt_temmeEta_one`, `exp_neg_half_shapeParam_mul_sq_temmeEta`, `temmePolyW`, `temmeAlpha`, `temmePolyW_eval_neg_one`, `coeffA`, `coeffB`, `coeffA_eq_coeffB`, `corrT` |
 | [Papers/arxiv_2203_07863/MainExpansion.lean](Papers/arxiv_2203_07863/MainExpansion.lean) | §1 `(1.1)`, §2 `(2.1)`, `(2.4)`, Stirling expansion, `(2.6)`, Theorem 1 `(2.8)`, §5 non-singularity | `hardyZ_eq_one_one`, `temmeGammaRemainder`, `regularizedUpperGamma_eq_temme_modifiedErfc`, `regularizedUpperGamma_eq_temme_erfc`, `one_div_Gamma_eq_stirling`, `isBigO_recipGammaStirlingRemainder`, `tendsto_erfcArg_div_atTop`, `summable_norm_modifiedErfc_term`, `hardyZ_eq_two_six`, `hardyZ_eq_two_eight`, `tendsto_im_omega_atTop`, `omega_cutOff_nonsingular` |
 | [Papers/arxiv_2203_07863/CorrectionTerms.lean](Papers/arxiv_2203_07863/CorrectionTerms.lean) | §3 `d_{r,k}`, `B_r(ω)`, Theorem 2 `(3.2)`–`(3.3)`, `D_k(m)` table (`1 ≤ m ≤ 4`), Footnote 2, §3 errata witnesses | `coeffD`, `coeffD_0_0`–`coeffD_3_6`, `coeffB_eq_csc_mul_sum_coeffD`, `coeffB_one_eq`, `bigD`, `bigD_succ`, `corrT_eq_csc_mul_sum_bigD`, `bigD_0_1_eq`–`bigD_6_4_eq`, `coeffD_1_3_ne_neg_one_sixth`, `section3_line215_errata_counterexample` |
@@ -61,7 +63,7 @@ Supporting reusable analytic and number-theoretic prerequisites reside in:
 ## Formalization Notes
 
 Seven typographical or formula discrepancies found in the compiled LaTeX source `main.tex`
-(`arXiv:2203.07863v1`, 2022-03-15) are documented below. Each entry pairs the compiled statement
+(`arXiv:2203.07863v2`, 2022-03-15) are documented below. Each entry pairs the compiled statement
 with an explicit critical-line Lean counterexample and the corresponding repaired formalization.
 
 1. **Section 2 (`main.tex`, line 133) — Reciprocal-Gamma Stirling coefficient indexing**

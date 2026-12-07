@@ -1,5 +1,7 @@
 # Finite Time Privacy Preserving Quantized Average Consensus with Transmission Stopping (`arXiv:2207.08244v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Finite Time Privacy Preserving Quantized Average Consensus with Transmission Stopping*
@@ -15,16 +17,6 @@
 This directory formalizes `arXiv:2207.08244v1` (`main.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the shared `Digraph` carriers from `Mathlib.Combinatorics.Digraph.Basic` and `PaperLib.Combinatorics.Digraph.{Basic,Connectivity,Isoperimetry}`.
 
 All well-posed definitions, Algorithm 1 / Algorithm 1.A, Definition 1, Figure 1 non-vacuity, invariants, Lemma 1, qualitative finite-time convergence and transmission stopping in Theorem 1, repaired Lemma 2, and the repaired stabilization denominator identity (Eq. (2)) are formalized and proved. However, two headline quantitative/topological claims in `arXiv:2207.08244v1`—the explicit polynomial step bound $1 + \mathcal{D}_{\max}^+ + n^2 + (n - 1)m^2$ in Theorem 1 and the topological sufficiency condition in Proposition 1—are mathematically false on valid problem instances and are formally disproved by machine-checked counterexamples rather than proved. Discrepancies and counterexamples are documented in [Formalization Notes](#formalization-notes).
-
-## Refuted Key Results
-
-- **Theorem 1 polynomial convergence-time bound (`main.tex:663-667`, `arXiv:2207.08244v1`)**:
-  The claimed polynomial iteration upper bound $1 + \mathcal{D}_{\max}^+ + n^2 + (n - 1)m^2$ is refuted under standard Lean axioms by `Papers.arxiv_2207_08244.theorem1_poly_bound_counterexample` (a 35-node, 51-arc loopless strongly connected digraph with valid private substates and $\mathcal{D}_{\max}^+ = 2$, where the claimed bound equals $89{,}662$ while consensus is not reached at any $k \le 89{,}662$, proved to fail through $k = 98{,}325$ before eventual consensus at $98{,}377$ steps). See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Theorem 1 polynomial step bound): None (qualitative finite-time quantized average consensus and transmission stopping in Theorem 1 do not depend on the polynomial bound and are proved unconditionally in `Papers.arxiv_2207_08244.algo_converges_and_stops` and `Papers.arxiv_2207_08244.algo_converges_and_stops_of_substates`).
-
-- **Proposition 1 topological privacy condition (`main.tex:776-780`, `arXiv:2207.08244v1`)**:
-  The claim that a node $v_j \in \mathcal{V}_p$ preserves privacy under Definition 1 whenever it has at least one in- or out-neighbor $v_\ell \in \mathcal{V}_p$ is refuted under standard Lean axioms by `Papers.arxiv_2207_08244.prop_one_counterexample_in_neighbor` (4-node cycle with nonempty $\mathcal{V}_n$, where node $1 \in \mathcal{V}_p$ has in-neighbor $0 \in \mathcal{V}_p$) and `Papers.arxiv_2207_08244.prop_one_counterexample_out_neighbor` (3-node cycle, where $0 \in \mathcal{V}_p$ has out-neighbor $1 \in \mathcal{V}_p$ and $1 \in \mathcal{V}_p$ has in-neighbor $0 \in \mathcal{V}_p$, yet neither preserves privacy). See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Proposition 1): None (no subsequent theorem or corollary in `arXiv:2207.08244v1` depends on Proposition 1; Section V contains empirical Monte-Carlo simulations and Section VI contains prose conclusions).
 
 ## Repaired Local Discrepancies
 
@@ -74,11 +66,12 @@ This document records mathematical statement discrepancies and refuted claims id
 ### 3. Theorem 1 Polynomial Convergence-Time Bound (`main.tex:663-667`, `arXiv:2207.08244v1`) — Polynomial Bound Refuted
 
 - **Source statement (Theorem 1)**: On a strongly connected digraph with $n = |\mathcal{V}|$ nodes, $m = |\mathcal{E}|$ edges, and maximum out-degree $\mathcal{D}_{\max}^+$, Algorithm 1 reaches quantized average consensus after $k_0 \le 1 + \mathcal{D}_{\max}^+ + n^2 + (n - 1) m^2$ steps and ceases transmissions thereafter.
-- **Discrepancy**: While qualitative finite-time convergence and transmission stopping do hold unconditionally (proved in `Papers.arxiv_2207_08244.algo_converges_and_stops`), the polynomial upper bound $1 + \mathcal{D}_{\max}^+ + n^2 + (n - 1) m^2$ is false. In Algorithm 1, round-robin outgoing edge pointers `rrPtr` advance at a node whenever a mass arrives and triggers `mTrFlag = 1`; moreover, a follower mass is delayed whenever a node encounters `Event Trigger Conditions 3`, which fails only for the leading mass, whereas round-robin cycling allows a single follower mass to trace an exponential sequence of cycle traversals simulating a binary counter before colliding with the leading mass.
+- **Discrepancy**: While qualitative finite-time convergence and transmission stopping do hold unconditionally (proved in `Papers.arxiv_2207_08244.algo_converges_and_stops` and `Papers.arxiv_2207_08244.algo_converges_and_stops_of_substates`), the polynomial upper bound $1 + \mathcal{D}_{\max}^+ + n^2 + (n - 1) m^2$ is false. In Algorithm 1, round-robin outgoing edge pointers `rrPtr` advance at a node whenever a mass arrives and triggers `mTrFlag = 1`; moreover, a follower mass is delayed whenever a node encounters `Event Trigger Conditions 3`, which fails only for the leading mass, whereas round-robin cycling allows a single follower mass to trace an exponential sequence of cycle traversals simulating a binary counter before colliding with the leading mass.
 - **Counterexample**: `Papers.arxiv_2207_08244.theorem1_poly_bound_counterexample` (`Disproofs.lean`, backed by `BoundTrace.lean` and `BoundSimulation.lean`) constructs a 35-node, 51-arc loopless strongly connected digraph ($\mathcal{D}_{\max}^+ = 2$, $\mathcal{V}_p = \{j \mid 2 \le j\}$, $\mathcal{V}_c = \{0\}$, $\mathcal{V}_n = \{1\}$) with a valid private assignment where:
   - $1 + \mathcal{D}_{\max}^+ + n^2 + (n - 1)m^2 = 1 + 2 + 35^2 + 34 \cdot 51^2 = 89{,}662$,
   - nodes $\{1, \dots, 15\}$ form a 15-bit round-robin binary counter cycling through $32{,}760$ increments from state `bits = 7` at step `57` through step `98,325` (`CounterPhase`) before the follower mass merges with the leading mass (reaching consensus and silence at step `98,377`), and
   - node $0$ does not hold the network average $1000 / 35$ at any step $k \le 89{,}662$ (specifically, $\neg\,\mathrm{HasReachedConsensus}$ for all $k \le 89{,}662$).
+- **Downstream results not formalized (depend on Theorem 1's polynomial step bound)**: None (qualitative finite-time quantized average consensus and transmission stopping in Theorem 1 do not depend on the polynomial bound and are proved unconditionally in `Papers.arxiv_2207_08244.algo_converges_and_stops` and `Papers.arxiv_2207_08244.algo_converges_and_stops_of_substates`).
 
 ### 4. Proposition 1 Topological Condition for Privacy (`main.tex:776-780`, `arXiv:2207.08244v1`) — Refuted
 
@@ -87,3 +80,4 @@ This document records mathematical statement discrepancies and refuted claims id
 - **Counterexamples**:
   - `Papers.arxiv_2207_08244.prop_one_counterexample_in_neighbor` (`PrivacyDisproof.lean`): 4-node directed cycle (`Fin 4`, $\mathcal{V}_p = \{0, 1\}$, $\mathcal{V}_c = \{2\}$, $\mathcal{V}_n = \{3\}$ all nonempty), node $1 \in \mathcal{V}_p$ has in-neighbor $0 \in \mathcal{V}_p$, yet $\neg\,\mathrm{PreservesPrivacy}\,\dots\,1$.
   - `Papers.arxiv_2207_08244.prop_one_counterexample_out_neighbor` (`PrivacyDisproof.lean`): 3-node directed cycle (`Fin 3`, $\mathcal{V}_p = \{0, 1\}$, $\mathcal{V}_c = \{2\}$), $0 \in \mathcal{V}_p$ has out-neighbor $1 \in \mathcal{V}_p$ and $1 \in \mathcal{V}_p$ has in-neighbor $0 \in \mathcal{V}_p$, yet $\neg\,\mathrm{PreservesPrivacy}\,\dots\,0$ and $\neg\,\mathrm{PreservesPrivacy}\,\dots\,1$.
+- **Downstream results not formalized (depend on Proposition 1)**: None (no subsequent theorem or corollary in `arXiv:2207.08244v1` depends on Proposition 1; Section V contains empirical Monte-Carlo simulations and Section VI contains prose conclusions).

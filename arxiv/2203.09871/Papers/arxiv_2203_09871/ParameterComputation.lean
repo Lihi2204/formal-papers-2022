@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,13 +11,15 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2203_09871.FeedbackStateDerived
 public import Papers.arxiv_2203_09871.AdmissiblePerturbation
 public import Papers.arxiv_2203_09871.RegularSystem
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import TauCeti.Analysis.InnerProductSpace.LinearPMap.Sylvester
 
+import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -25,18 +27,18 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Computing the Controller Parameters for Robust Regulation of PDEs
 
 Formalization of Section 4 of Paunonen and Humaloja (2022), *On Robust Regulation of PDEs:
-from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v1`):
+from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v2`):
 - **Subsection 4.1**: augmented state-feedback transfer function
   $[P_K(\lambda), P_{KI}(\lambda)]$, harmonic steady-state characterization
   $y_0 = P_K(i\omega) u_0 + P_{KI}(i\omega) \psi_0$, weak Laplace characterization against
   $D(A^*)$, abstract Boundary Control System boundary value problem (`Remark 4.1`,
-  `\eqref{eq:PKBVP}`), and the Sylvester equation
+  Eq. (7)), and the Sylvester equation
   $G_1 H_K = H_K (A + B K_0) + G_2 (C_\Lambda + D K_0)$ on $D(A + B K_0)$ (`Remark 4.2`).
 - **Subsection 4.2**: reduction to open-loop resolvents via
   $G_K(\lambda) = K_0 R(\lambda, A_{-1}) B$, Woodbury resolvent perturbation identity, formulas
   $P_K(\lambda) u_0 = P(\lambda)(I - G_K(\lambda))^{-1} u_0$ and
   $P_{KI}(\lambda) \psi_0 = C_\Lambda R(\lambda, A) \psi_0 + P_K(\lambda) K_0 R(\lambda, A) \psi_0$,
-  and the extended open-loop transfer matrix (`\eqref{eq:ContrParExtSys}`).
+  and the extended open-loop transfer matrix (Eq. (8)).
 - **Subsection 4.3**: perturbed feedback gain
   $\tilde{K} = [\tilde{K}_1, K_0 + \tilde{K}_1 \tilde{H}_K]$, closed-loop perturbation splitting
   $\tilde{A}_e = A_e + \begin{bmatrix} B \\ \mathcal{G}_2 D \end{bmatrix} [0, \tilde{K} - K]$,
@@ -53,42 +55,41 @@ from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v1`):
   `BoundaryControlSystem.isStaticBVP_output_conj`, `BoundaryControlSystem.isStaticBVP_output`.
 - `ProductInternalModelSpace`, `internalModelG1`, `internalModelG2`, `internalModelHK`,
   `internalModelHK_sylvester_on_domain`, `internalModelHK_sylvesterEquation_ofBounded`.
-- `RegularLinearSystem.inputResolvent`, `transferFunGK`,
-  `resolvent_stateFeedback_perturbation_real`,
-  `transferFunPK_eq_transferFun_comp_inv`,
-  `transferFunPKI_eq_obsResolvent_add_transferFunPK_of_woodbury`,
-  `transferFunPKI_eq_obsResolvent_add_transferFunPK_real`, `extendedOpenLoopTransferFun`.
-- `assembledFeedbackGain`, `closedLoopPerturbationOp`, `closedLoop_perturbation_splitting`,
-  `norm_assembledFeedbackGain_sub_le`, `exists_delta_norm_assembledFeedbackGain_sub_lt`,
-  `approxFiniteRankOp`, `tendsto_norm_approxFiniteRankOp_sub`, `approxPKI`, `approxHK`,
-  `tendsto_norm_approxHK_sub`.
+- `transferFunPK_comp_one_sub_GK`, `transferFunPK_eq_transferFun_comp_inv`,
+  `transferFunPKI_eq_obsResolvent_add_transferFunPK`, `extendedOpenLoopTransferFun`.
+- `assembledFeedbackGain`, `AbstractController.withOutputOp`, `closedLoopGeneratorWeak`,
+  `closedLoopPerturbationWeak`, `closedLoop_perturbation_splitting`,
+  `closedLoop_mild_perturbation_splitting`, `norm_assembledFeedbackGain_sub_le`,
+  `exists_delta_norm_assembledFeedbackGain_sub_lt`, `approxFiniteRankOp`,
+  `tendsto_norm_approxFiniteRankOp_sub`, `approxPKI`, `approxHK`, `tendsto_norm_approxHK_sub`.
 
 ## Source correspondence
 
-Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
-- Subsection 4.1 (`\label{sec:ContrParGeneral}`, `Fig. 1`, `lines 601–654`):
+Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v2`):
+- Subsection 4.1 (`Fig. 1`, `lines 601–654`):
   `RegularLinearSystem.withAdditionalStateInput`, `FeedbackStabilizable.augmentedTransferFun`,
   `FeedbackStabilizable.harmonic_weak_integral_iff`,
   `FeedbackStabilizable.harmonic_steady_state_output`.
-- Remark 4.1 (`\label{rem:ContrParamBCS}`, `\eqref{eq:PKBVP}`, `lines 658–679`):
+- Remark 4.1 (Eq. (7), `lines 658–679`):
   `BoundaryControlSystem`, `BoundaryControlSystem.isStaticBVP_output_conj`,
   `BoundaryControlSystem.isStaticBVP_output`.
 - Remark 4.2 (`lines 683–691`): `internalModelHK_sylvester_on_domain`,
   `internalModelHK_sylvesterEquation_ofBounded`.
-- Subsection 4.2 (`\label{sec:ContrParPertForm}`, `\eqref{eq:ContrParExtSys}`, `lines 693–718`):
+- Subsection 4.2 (Eq. (8), `lines 693–718`):
   `transferFunGK`, `resolvent_stateFeedback_perturbation`,
   `transferFunPK_eq_transferFun_comp_inv`,
   `transferFunPKI_eq_obsResolvent_add_transferFunPK`, `extendedOpenLoopTransferFun`.
-- Subsection 4.3 (`\label{sec:ContrParNumerical}`, `lines 723–750`):
-  `closedLoop_perturbation_splitting`, `norm_assembledFeedbackGain_sub_le`,
-  `exists_delta_norm_assembledFeedbackGain_sub_lt`, `approxHK`, `tendsto_norm_approxHK_sub`.
+- Subsection 4.3 (`lines 723–750`):
+  `closedLoop_perturbation_splitting`, `closedLoop_mild_perturbation_splitting`,
+  `norm_assembledFeedbackGain_sub_le`, `exists_delta_norm_assembledFeedbackGain_sub_lt`,
+  `approxHK`, `tendsto_norm_approxHK_sub`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,7 +109,7 @@ variable {X U Y : Type*}
 
 /-- The original system `(A, [B, I], C, [D, 0])` with an additional distributed state input
 $\psi(t) \in X$ (`Fig. 1`). -/
-def RegularLinearSystem.withAdditionalStateInput (sys : RegularLinearSystem X U Y) :
+@[expose] def RegularLinearSystem.withAdditionalStateInput (sys : RegularLinearSystem X U Y) :
     PlantWithDisturbance X U X Y where
   toRegularLinearSystem := sys
   distControlAdj := (sys.semigroup.complexGenerator sys.isComplexLinear).adjoint.domain.subtype
@@ -144,17 +145,20 @@ theorem FeedbackStabilizable.augmentedTransferFun_apply {sys : RegularLinearSyst
     (stab : FeedbackStabilizable sys) (lambda : ℂ) (p : U × X) :
     stab.augmentedTransferFun lambda p =
       stab.transferFunPK lambda p.1 + stab.transferFunPKI lambda p.2 :=
-  rfl
+  congrArg (fun f : (U × X) →L[ℂ] Y ↦ f p)
+    (show stab.augmentedTransferFun lambda =
+      stab.transferFunPK lambda ∘L ContinuousLinearMap.fst ℂ U X +
+        stab.transferFunPKI lambda ∘L ContinuousLinearMap.snd ℂ U X from rfl)
 
 theorem FeedbackStabilizable.augmentedTransferFun_inl {sys : RegularLinearSystem X U Y}
     (stab : FeedbackStabilizable sys) (lambda : ℂ) (u0 : U) :
     stab.augmentedTransferFun lambda (u0, 0) = stab.transferFunPK lambda u0 := by
-  simp
+  rw [stab.augmentedTransferFun_apply, map_zero, add_zero]
 
 theorem FeedbackStabilizable.augmentedTransferFun_inr {sys : RegularLinearSystem X U Y}
     (stab : FeedbackStabilizable sys) (lambda : ℂ) (psi0 : X) :
     stab.augmentedTransferFun lambda (0, psi0) = stab.transferFunPKI lambda psi0 := by
-  simp
+  rw [stab.augmentedTransferFun_apply, map_zero, zero_add]
 
 /-- Weak Laplace equation for the state-feedback system with additional distributed input
 (`lines 648–654`):
@@ -174,8 +178,7 @@ theorem FeedbackStabilizable.isWeakLaplaceState_iff {sys : RegularLinearSystem X
       ∀ phi : sys.generator.adjoint.domain,
         lambda * ⟪x0, (phi : X)⟫_ℂ =
           ⟪x0, sys.generator.adjoint phi⟫_ℂ +
-            ⟪u0 + stab.K0 x0, sys.controlAdj phi⟫_ℂ + ⟪psi0, (phi : X)⟫_ℂ :=
-  Iff.rfl
+            ⟪u0 + stab.K0 x0, sys.controlAdj phi⟫_ℂ + ⟪psi0, (phi : X)⟫_ℂ := by rfl
 
 private theorem integral_cexp_neg_I_mul (ω t : ℝ) :
     (∫ s in (0 : ℝ)..t, Complex.exp (-((ω : ℂ) * Complex.I * (s : ℂ)))) *
@@ -339,7 +342,6 @@ theorem FeedbackStabilizable.harmonic_steady_state_output
   have hsub : (⟨x1 + x2, sys.obsLambda.domain.add_mem hx1_dom hx2_dom⟩ : sys.obsLambda.domain) =
       ⟨x1, hx1_dom⟩ + ⟨x2, hx2_dom⟩ := rfl
   rw [hsub, LinearPMap.map_add, stab.transferFunPKI_spec hω psi0, hPK]
-  simp only [← stab.stateFeedbackGenerator_def]
   have hfeed : stab.K0 (x1 + x2) + u0 = (stab.K0 x1 + u0) + stab.K0 x2 := by
     rw [map_add]; abel
   rw [hfeed, map_add]; abel
@@ -356,11 +358,10 @@ theorem FeedbackStabilizable.steady_state_output_of_stateInput
   have hω := stab.imaginary_mem_resolventSet_stateFeedback ω
   refine ⟨stab.stateFeedback_domain_le_obsLambda (LinearPMap.resolvent_mem_domain hω psi0), ?_⟩
   rw [stab.transferFunPKI_spec hω psi0]
-  simp only [← stab.stateFeedbackGenerator_def]
 
 end GeneralTransferApproach
 
-/-! ### 2. Abstract Boundary Control Systems (`Remark 4.1`, `\eqref{eq:PKBVP}`) -/
+/-! ### 2. Abstract Boundary Control Systems (`Remark 4.1`, Eq. (7)) -/
 
 section BoundaryControlSystem
 
@@ -411,7 +412,7 @@ namespace BoundaryControlSystem
 
 variable {plant : PlantWithDisturbance X U U_d Y} (bcs : BoundaryControlSystem plant)
 
-/-- Static boundary value problem `\eqref{eq:PKBVP}` (`lines 671–675`) for
+/-- Static boundary value problem Eq. (7) (`lines 671–675`) for
 $x_0 \in D(\mathcal{A})$: $(i\omega - \mathcal{A}) x_0 = \psi_0$,
 $\mathcal{B} x_0 = K_0 x_0 + u_0$, $\mathcal{B}_d x_0 = 0$. -/
 def IsStaticBVP (stab : FeedbackStabilizable plant.toRegularLinearSystem)
@@ -421,7 +422,7 @@ def IsStaticBVP (stab : FeedbackStabilizable plant.toRegularLinearSystem)
     bcs.distTrace x0 = 0
 
 /-- By Green's identity, any solution $x_0 \in D(\mathcal{A})$ of the static BVP
-`\eqref{eq:PKBVP}` satisfies the weak Laplace identity against all $\phi \in D(A^*)$. -/
+Eq. (7) satisfies the weak Laplace identity against all $\phi \in D(A^*)$. -/
 theorem isStaticBVP_weakLaplace
     {stab : FeedbackStabilizable plant.toRegularLinearSystem}
     {ω : ℝ} {u0 : U} {psi0 : X} {x0 : bcs.diffOp.domain}
@@ -438,7 +439,7 @@ theorem isStaticBVP_weakLaplace
   rw [hcomm] at hgreen
   linear_combination hgreen
 
-/-- **Remark 4.1 (`\label{rem:ContrParamBCS}`, lines 668–678)**: if $x_0 \in D(\mathcal{A})$ solves
+/-- **Remark 4.1 (`lines 668–678`)**: if $x_0 \in D(\mathcal{A})$ solves
 the boundary value problem `(i\omega - \mathcal{A}) x_0 = \psi_0`,
 $\mathcal{B} x_0 = K_0 x_0 + u_0$, $\mathcal{B}_d x_0 = 0$, then
 $y_0 = \mathcal{C} x_0 = P_K(i\omega) u_0 + P_{KI}(i\omega) \psi_0$. -/
@@ -481,8 +482,6 @@ theorem isStaticBVP_output
     rw [bcs.obs_eq_of_distTrace_zero z1 hbd1, hbc1, hpk]
   have hy2 : bcs.obsTrace z2 = stab.transferFunPKI ((ω : ℂ) * Complex.I) psi0 := by
     rw [bcs.obs_eq_of_distTrace_zero z2 hBdx2, hBx2, stab.transferFunPKI_spec hω psi0]
-    simp only [← stab.stateFeedbackGenerator_def]
-    rfl
   have hx0_split : x0 = z1 + z2 := (sub_add_cancel x0 z2).symm
   rw [hx0_split, map_add, hy1, hy2]
 
@@ -531,16 +530,15 @@ omit [CompleteSpace Y] in
 @[simp]
 theorem internalModelG1_apply_fst {q : ℕ} (ω : ExosystemFrequencies q)
     (z : ProductInternalModelSpace Y q) :
-    (internalModelG1 ω z).1 = 0 :=
-  rfl
+    (internalModelG1 ω z).1 = 0 := by unfold internalModelG1; rfl
 
 omit [CompleteSpace Y] in
 @[simp]
 theorem internalModelG1_apply_snd {q : ℕ} (ω : ExosystemFrequencies q)
     (z : ProductInternalModelSpace Y q) (k : Fin q) :
     (internalModelG1 ω z).2 k =
-      ((ω.posFreq k : ℂ) • (z.2 k).2, -((ω.posFreq k : ℂ) • (z.2 k).1)) :=
-  rfl
+      ((ω.posFreq k : ℂ) • (z.2 k).2, -((ω.posFreq k : ℂ) • (z.2 k).1)) := by
+  unfold internalModelG1; rfl
 
 omit [CompleteSpace Y] in
 /-- Internal model input operator $G_2 = [I, I, 0, \dots, I, 0]^T \in \mathcal{L}(Y, Z_0)$
@@ -556,14 +554,12 @@ def internalModelG2 (q : ℕ) :
 omit [CompleteSpace Y] in
 @[simp]
 theorem internalModelG2_apply_fst (q : ℕ) (y : Y) :
-    (internalModelG2 q y).1 = y :=
-  rfl
+    (internalModelG2 q y).1 = y := by unfold internalModelG2; rfl
 
 omit [CompleteSpace Y] in
 @[simp]
 theorem internalModelG2_apply_snd (q : ℕ) (y : Y) (k : Fin q) :
-    (internalModelG2 q y).2 k = (y, 0) :=
-  rfl
+    (internalModelG2 q y).2 k = (y, 0) := by unfold internalModelG2; rfl
 
 /-- Frequency-$k$ block $H_K^k = \frac{1}{2} \begin{bmatrix} P_{KI}(i\omega_{k+1}) +
 P_{KI}(-i\omega_{k+1}) \\ i P_{KI}(i\omega_{k+1}) - i P_{KI}(-i\omega_{k+1}) \end{bmatrix}
@@ -590,14 +586,16 @@ def internalModelHK {sys : RegularLinearSystem X U Y}
 @[simp]
 theorem internalModelHK_apply_fst {sys : RegularLinearSystem X U Y}
     (stab : FeedbackStabilizable sys) {q : ℕ} (ω : ExosystemFrequencies q) (x : X) :
-    (internalModelHK stab ω x).1 = stab.transferFunPKI 0 x :=
+    (internalModelHK stab ω x).1 = stab.transferFunPKI 0 x := by
+  change (stab.transferFunPKI 0 x, fun k ↦ internalModelHKBlock stab ω k x).1 = _
   rfl
 
 @[simp]
 theorem internalModelHK_apply_snd {sys : RegularLinearSystem X U Y}
     (stab : FeedbackStabilizable sys) {q : ℕ} (ω : ExosystemFrequencies q) (x : X)
     (k : Fin q) :
-    (internalModelHK stab ω x).2 k = internalModelHKBlock stab ω k x :=
+    (internalModelHK stab ω x).2 k = internalModelHKBlock stab ω k x := by
+  change (stab.transferFunPKI 0 x, fun k ↦ internalModelHKBlock stab ω k x).2 k = _
   rfl
 
 /-- **Remark 4.2 (`lines 684–688`)**: on $D(A + B K_0)$, the operator $H_K \in \mathcal{L}(X, Z_0)$
@@ -687,173 +685,6 @@ variable {X U Y : Type*}
   [NormedAddCommGroup U] [InnerProductSpace ℂ U] [CompleteSpace U]
   [NormedAddCommGroup Y] [InnerProductSpace ℂ Y] [CompleteSpace Y]
 
-/-- Dual resolvent right-inverse on $\rho(A)$: if $\lambda \in \rho(A)$, then
-$\phi = R(\lambda, A)^* y \in D(A^*)$ satisfies
-$\overline{\lambda} \phi - A^* \phi = y$. -/
-theorem RegularLinearSystem.adjoint_shift_right_inv
-    (sys : RegularLinearSystem X U Y) {lambda : ℂ}
-    (hA : lambda ∈ LinearPMap.resolventSet sys.generator) (y : X) :
-    ∃ phi : sys.generator.adjoint.domain,
-      (phi : X) = (LinearPMap.resolvent sys.generator lambda).adjoint y ∧
-      starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi = y := by
-  let Rstar : X →L[ℂ] X := (LinearPMap.resolvent sys.generator lambda).adjoint
-  have hinner : ∀ v : sys.generator.domain,
-      ⟪starRingEnd ℂ lambda • Rstar y - y, (v : X)⟫_ℂ = ⟪Rstar y, sys.generator v⟫_ℂ := by
-    intro v
-    rw [inner_sub_left, inner_smul_left, starRingEnd_self_apply]
-    have hadj : ⟪Rstar y, lambda • (v : X) - sys.generator v⟫_ℂ = ⟪y, (v : X)⟫_ℂ := by
-      rw [ContinuousLinearMap.adjoint_inner_left, LinearPMap.resolvent_smul_sub_apply hA v]
-    rw [inner_sub_right, inner_smul_right] at hadj
-    linear_combination hadj
-  have hmem : Rstar y ∈ sys.generator.adjoint.domain :=
-    LinearPMap.mem_adjoint_domain_of_exists _ ⟨starRingEnd ℂ lambda • Rstar y - y, hinner⟩
-  refine ⟨⟨Rstar y, hmem⟩, rfl, ?_⟩
-  rw [LinearPMap.adjoint_apply_eq sys.dense_domain ⟨Rstar y, hmem⟩ hinner, sub_sub_cancel]
-
-/-- Uniqueness of solutions to $\overline{\lambda} \phi - A^* \phi = y$ on $D(A^*)$ when
-$\lambda \in \rho(A)$. -/
-theorem RegularLinearSystem.adjoint_shift_eq_of_apply
-    (sys : RegularLinearSystem X U Y) {lambda : ℂ}
-    (hA : lambda ∈ LinearPMap.resolventSet sys.generator)
-    (phi : sys.generator.adjoint.domain) :
-    (phi : X) = (LinearPMap.resolvent sys.generator lambda).adjoint
-      (starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi) := by
-  apply sub_eq_zero.mp
-  apply (@inner_self_eq_zero ℂ).mp
-  set w : X := (phi : X) - (LinearPMap.resolvent sys.generator lambda).adjoint
-    (starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi)
-  let r : X := LinearPMap.resolvent sys.generator lambda w
-  have hr_dom : r ∈ sys.generator.domain := LinearPMap.resolvent_mem_domain hA w
-  have h1 : ⟪(phi : X), w⟫_ℂ =
-      ⟪starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi, r⟫_ℂ := by
-    rw [← LinearPMap.smul_sub_apply_resolvent hA w, inner_sub_right, inner_smul_right,
-      inner_sub_left, inner_smul_left, starRingEnd_self_apply,
-      LinearPMap.adjoint_isFormalAdjoint sys.dense_domain phi ⟨r, hr_dom⟩]
-  have h2 : ⟪(LinearPMap.resolvent sys.generator lambda).adjoint
-      (starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi), w⟫_ℂ =
-      ⟪starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi, r⟫_ℂ :=
-    ContinuousLinearMap.adjoint_inner_left _ _ _
-  rw [inner_sub_left, h1, h2, sub_self]
-
-/-- Helper functional $y \mapsto \langle u, B^* (\overline{\lambda} I - A^*)^{-1} y \rangle$ used
-to construct `RegularLinearSystem.inputResolvent` via Riesz representation. -/
-def RegularLinearSystem.inputResolventDual (sys : RegularLinearSystem X U Y) {lambda : ℂ}
-    (hA : lambda ∈ LinearPMap.resolventSet sys.generator)
-    (Cb : ℝ)
-    (hCb : ∀ (u : U) (phi : sys.generator.adjoint.domain),
-      ‖⟪u, sys.controlAdj phi⟫_ℂ‖ ≤
-        Cb * ‖u‖ * ‖starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi‖)
-    (u : U) : StrongDual ℂ X :=
-  LinearMap.mkContinuous
-    { toFun := fun y ↦ ⟪u, sys.controlAdj (sys.adjoint_shift_right_inv hA y).choose⟫_ℂ
-      map_add' := fun y1 y2 ↦ by
-        set p1 : sys.generator.adjoint.domain := (sys.adjoint_shift_right_inv hA y1).choose
-        set p2 : sys.generator.adjoint.domain := (sys.adjoint_shift_right_inv hA y2).choose
-        set p12 : sys.generator.adjoint.domain :=
-          (sys.adjoint_shift_right_inv hA (y1 + y2)).choose
-        have hp1 := (sys.adjoint_shift_right_inv hA y1).choose_spec
-        have hp2 := (sys.adjoint_shift_right_inv hA y2).choose_spec
-        have hp12 := (sys.adjoint_shift_right_inv hA (y1 + y2)).choose_spec
-        have heq : p12 = p1 + p2 := Subtype.ext (by
-          rw [hp12.1, map_add]
-          exact congrArg₂ (· + ·) hp1.1.symm hp2.1.symm)
-        rw [heq]
-        have hmap : sys.controlAdj (p1 + p2) = sys.controlAdj p1 + sys.controlAdj p2 :=
-          map_add sys.controlAdj p1 p2
-        rw [hmap, inner_add_right]
-      map_smul' := fun c y ↦ by
-        set p : sys.generator.adjoint.domain := (sys.adjoint_shift_right_inv hA y).choose
-        set pc : sys.generator.adjoint.domain :=
-          (sys.adjoint_shift_right_inv hA (c • y)).choose
-        have hp := (sys.adjoint_shift_right_inv hA y).choose_spec
-        have hpc := (sys.adjoint_shift_right_inv hA (c • y)).choose_spec
-        have heq : pc = c • p := Subtype.ext (by
-          rw [hpc.1, map_smul]
-          exact congrArg (c • ·) hp.1.symm)
-        rw [heq]
-        have hmap : sys.controlAdj (c • p) = c • sys.controlAdj p :=
-          map_smul sys.controlAdj c p
-        rw [hmap, inner_smul_right, RingHom.id_apply, smul_eq_mul] }
-    (Cb * ‖u‖)
-    (fun y ↦ by
-      set p := (sys.adjoint_shift_right_inv hA y).choose
-      have hp := (sys.adjoint_shift_right_inv hA y).choose_spec
-      calc
-        ‖⟪u, sys.controlAdj p⟫_ℂ‖ ≤
-            Cb * ‖u‖ * ‖starRingEnd ℂ lambda • (p : X) - sys.generator.adjoint p‖ := hCb u p
-        _ = Cb * ‖u‖ * ‖y‖ := by rw [hp.2])
-
-/-- Input-to-state resolvent $R(\lambda, A_{-1}) B \in \mathcal{L}(U, X)$ for
-$\lambda \in \rho(A)$, constructed via `sys.controlAdj_bound` and Riesz representation. -/
-def RegularLinearSystem.inputResolvent (sys : RegularLinearSystem X U Y) {lambda : ℂ}
-    (hA : lambda ∈ LinearPMap.resolventSet sys.generator) : U →L[ℂ] X :=
-  let Cb : ℝ := (sys.controlAdj_bound hA).choose
-  have hCb0 : 0 ≤ Cb := (sys.controlAdj_bound hA).choose_spec.1
-  have hCb : ∀ (u : U) (phi : sys.generator.adjoint.domain),
-      ‖⟪u, sys.controlAdj phi⟫_ℂ‖ ≤
-        Cb * ‖u‖ * ‖starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi‖ :=
-    fun u phi ↦ by
-      have h := (sys.controlAdj_bound hA).choose_spec.2 u phi
-      simpa only [Cb, ← sys.generator_def] using h
-  LinearMap.mkContinuous
-    { toFun := fun u ↦
-        (InnerProductSpace.toDual ℂ X).symm (sys.inputResolventDual hA Cb hCb u)
-      map_add' := fun u1 u2 ↦ ext_inner_right ℂ fun y ↦ by
-        rw [inner_add_left, InnerProductSpace.toDual_symm_apply,
-          InnerProductSpace.toDual_symm_apply, InnerProductSpace.toDual_symm_apply]
-        exact inner_add_left u1 u2 _
-      map_smul' := fun c u ↦ ext_inner_right ℂ fun y ↦ by
-        rw [inner_smul_left, RingHom.id_apply, InnerProductSpace.toDual_symm_apply,
-          InnerProductSpace.toDual_symm_apply]
-        exact inner_smul_left u _ c }
-    Cb
-    (fun u ↦ by
-      change ‖(InnerProductSpace.toDual ℂ X).symm (sys.inputResolventDual hA Cb hCb u)‖ ≤
-        Cb * ‖u‖
-      rw [LinearIsometryEquiv.norm_map]
-      exact ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg hCb0 (norm_nonneg u)) fun y ↦ by
-        set p := (sys.adjoint_shift_right_inv hA y).choose
-        have hp := (sys.adjoint_shift_right_inv hA y).choose_spec
-        change ‖⟪u, sys.controlAdj p⟫_ℂ‖ ≤ Cb * ‖u‖ * ‖y‖
-        rw [← hp.2]
-        exact hCb u p)
-
-/-- Weak defining identity for `sys.inputResolvent hA`:
-$\overline{\lambda} \langle R(\lambda, A_{-1}) B u, \phi \rangle =
-\langle R(\lambda, A_{-1}) B u, A^* \phi \rangle + \langle u, B^* \phi \rangle$
-for all $\phi \in D(A^*)$. -/
-theorem RegularLinearSystem.inputResolvent_weak
-    (sys : RegularLinearSystem X U Y) {lambda : ℂ}
-    (hA : lambda ∈ LinearPMap.resolventSet sys.generator)
-    (u : U) (phi : sys.generator.adjoint.domain) :
-    starRingEnd ℂ lambda * ⟪sys.inputResolvent hA u, (phi : X)⟫_ℂ =
-      ⟪sys.inputResolvent hA u, sys.generator.adjoint phi⟫_ℂ + ⟪u, sys.controlAdj phi⟫_ℂ := by
-  set y : X := starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi
-  have hinner : ⟪sys.inputResolvent hA u, y⟫_ℂ = ⟪u, sys.controlAdj phi⟫_ℂ := by
-    have hdual : ⟪sys.inputResolvent hA u, y⟫_ℂ =
-        ⟪u, sys.controlAdj (sys.adjoint_shift_right_inv hA y).choose⟫_ℂ := by
-      change ⟪(InnerProductSpace.toDual ℂ X).symm _, y⟫_ℂ = _
-      rw [InnerProductSpace.toDual_symm_apply]
-      rfl
-    have hp_eq : (sys.adjoint_shift_right_inv hA y).choose = phi := by
-      apply Subtype.ext
-      rw [(sys.adjoint_shift_right_inv hA y).choose_spec.1]
-      exact (sys.adjoint_shift_eq_of_apply hA phi).symm
-    rw [hdual, hp_eq]
-  have hy_expand : ⟪sys.inputResolvent hA u, y⟫_ℂ =
-      starRingEnd ℂ lambda * ⟪sys.inputResolvent hA u, (phi : X)⟫_ℂ -
-        ⟪sys.inputResolvent hA u, sys.generator.adjoint phi⟫_ℂ := by
-    simp only [y, inner_sub_right, inner_smul_right]
-  rw [hy_expand] at hinner
-  rw [sub_eq_iff_eq_add.mp hinner, add_comm]
-
-/-- Transfer function $G_K(\lambda) := K_0 R(\lambda, A_{-1}) B \in \mathcal{L}(U, U)$ of
-$(A, B, K_0, 0)$ (`line 703`). -/
-def transferFunGK {sys : RegularLinearSystem X U Y}
-    (stab : FeedbackStabilizable sys) {lambda : ℂ}
-    (hA : lambda ∈ LinearPMap.resolventSet sys.generator) : U →L[ℂ] U :=
-  stab.K0 ∘L sys.inputResolvent hA
-
 /-- Right-multiplication relation $P_K(\lambda) (I - G_K(\lambda)) v = P(\lambda) v$ for
 $\lambda \in \rho(A) \cap \rho(A + B K_0)$ (`line 700`). -/
 theorem transferFunPK_comp_one_sub_GK {sys : RegularLinearSystem X U Y}
@@ -863,70 +694,31 @@ theorem transferFunPK_comp_one_sub_GK {sys : RegularLinearSystem X U Y}
     stab.transferFunPK lambda ((1 - transferFunGK stab hA) v) = sys.transferFun lambda v := by
   set xlam : X := sys.inputResolvent hA v
   set u0 : U := (1 - transferFunGK stab hA) v
-  have hu0 : u0 + stab.K0 xlam = v := by simp [u0, transferFunGK, xlam]
+  have hu0 : u0 + stab.K0 xlam = v := by
+    dsimp [u0, xlam]
+    simp only [sub_apply, one_apply_eq_self, transferFunGK_apply]
+    abel
   obtain ⟨hx1, hPK⟩ := stab.transferFunPK_spec hAK u0 xlam (fun phi ↦ by
     rw [hu0]; exact sys.inputResolvent_weak hA v phi)
   obtain ⟨hx2, hP⟩ := sys.transferOp_spec hA v xlam (sys.inputResolvent_weak hA v)
   have hsub : (⟨xlam, hx1⟩ : sys.obsLambda.domain) = ⟨xlam, hx2⟩ := rfl
   rw [hPK, sys.transferFun_def, hP, hsub, add_comm (stab.K0 xlam) u0, hu0]
 
-/-- **Woodbury resolvent perturbation identity**: for $\lambda \in \rho(A) \cap \rho(A + B K_0)$
-and $\psi_0 \in X$,
-$R(\lambda, A + B K_0) \psi_0 = R(\lambda, A) \psi_0 +
-R(\lambda, A_{-1}) B (K_0 R(\lambda, A + B K_0) \psi_0)$. -/
-theorem resolvent_stateFeedback_perturbation {sys : RegularLinearSystem X U Y}
-    (stab : FeedbackStabilizable sys) {lambda : ℂ}
-    (hA : lambda ∈ LinearPMap.resolventSet sys.generator)
-    (hAK : lambda ∈ LinearPMap.resolventSet stab.stateFeedbackGenerator) (psi0 : X) :
-    LinearPMap.resolvent stab.stateFeedbackGenerator lambda psi0 =
-      LinearPMap.resolvent sys.generator lambda psi0 +
-        sys.inputResolvent hA
-          (stab.K0 (LinearPMap.resolvent stab.stateFeedbackGenerator lambda psi0)) := by
-  set x : X := LinearPMap.resolvent stab.stateFeedbackGenerator lambda psi0
-  set z0 : X := LinearPMap.resolvent sys.generator lambda psi0
-  set res : X := sys.inputResolvent hA (stab.K0 x)
-  have hx_dom := LinearPMap.resolvent_mem_domain hAK psi0
-  have hz0_dom := LinearPMap.resolvent_mem_domain hA psi0
-  apply sub_eq_zero.mp
-  apply (@inner_self_eq_zero ℂ).mp
-  set w : X := x - (z0 + res)
-  obtain ⟨phi, _, hphi⟩ := sys.adjoint_shift_right_inv hA w
-  have h1 := stab.stateFeedback_generator_weak ⟨x, hx_dom⟩ phi
-  simp only [← stab.stateFeedbackGenerator_def] at h1
-  rw [LinearPMap.apply_resolvent hAK psi0, inner_sub_left, inner_smul_left] at h1
-  have h2 := LinearPMap.adjoint_isFormalAdjoint sys.dense_domain phi ⟨z0, hz0_dom⟩
-  rw [LinearPMap.apply_resolvent hA psi0, inner_sub_right, inner_smul_right] at h2
-  have h3 := sys.inputResolvent_weak hA (stab.K0 x) phi
-  have h1' : starRingEnd ℂ lambda * ⟪x, (phi : X)⟫_ℂ =
-      ⟪x, sys.generator.adjoint phi⟫_ℂ + ⟪stab.K0 x, sys.controlAdj phi⟫_ℂ +
-        ⟪psi0, (phi : X)⟫_ℂ := by
-    linear_combination h1
-  have h2' : starRingEnd ℂ lambda * ⟪z0, (phi : X)⟫_ℂ =
-      ⟪z0, sys.generator.adjoint phi⟫_ℂ + ⟪psi0, (phi : X)⟫_ℂ := by
-    have h2conj := congrArg (starRingEnd ℂ) h2
-    simp only [map_sub, map_mul, inner_conj_symm] at h2conj
-    change ⟪z0, sys.generator.adjoint phi⟫_ℂ =
-      starRingEnd ℂ lambda * ⟪z0, (phi : X)⟫_ℂ - ⟪psi0, (phi : X)⟫_ℂ at h2conj
-    linear_combination -h2conj
-  have hw : ⟪w, starRingEnd ℂ lambda • (phi : X) - sys.generator.adjoint phi⟫_ℂ = 0 := by
-    rw [inner_sub_right, inner_smul_right]
-    simp only [w, inner_sub_left, inner_add_left]
-    linear_combination h1' - h2' - h3
-  rwa [hphi] at hw
-
-/-- **Perturbation formula for $P_K(\lambda)$ (`line 700`)**: whenever $I - G_K(\lambda)$ is
-invertible (`equiv : U ≃L[ℂ] U` with `(equiv : U →L[ℂ] U) = 1 - transferFunGK stab hA`),
+/-- **Perturbation formula for $P_K(\lambda)$ (`line 700`)**: for any
+$\lambda \in \rho(A) \cap \rho(A + B K_0)$, $I - G_K(\lambda)$ is invertible
+(`oneSubTransferFunGKEquiv`) and
 $P_K(\lambda) u_0 = P(\lambda) ((I - G_K(\lambda))^{-1} u_0)$. -/
 theorem transferFunPK_eq_transferFun_comp_inv {sys : RegularLinearSystem X U Y}
     (stab : FeedbackStabilizable sys) {lambda : ℂ}
     (hA : lambda ∈ LinearPMap.resolventSet sys.generator)
-    (hAK : lambda ∈ LinearPMap.resolventSet stab.stateFeedbackGenerator)
-    (equiv : U ≃L[ℂ] U)
-    (hequiv : (equiv : U →L[ℂ] U) = 1 - transferFunGK stab hA) (u0 : U) :
-    stab.transferFunPK lambda u0 = sys.transferFun lambda (equiv.symm u0) := by
-  have h := transferFunPK_comp_one_sub_GK stab hA hAK (equiv.symm u0)
-  have happly : (1 - transferFunGK stab hA) (equiv.symm u0) = u0 := by
-    rw [← hequiv]; exact equiv.apply_symm_apply u0
+    (hAK : lambda ∈ LinearPMap.resolventSet stab.stateFeedbackGenerator) (u0 : U) :
+    stab.transferFunPK lambda u0 =
+      sys.transferFun lambda ((oneSubTransferFunGKEquiv stab hA hAK).symm u0) := by
+  have h := transferFunPK_comp_one_sub_GK stab hA hAK
+    ((oneSubTransferFunGKEquiv stab hA hAK).symm u0)
+  have happly : (1 - transferFunGK stab hA) ((oneSubTransferFunGKEquiv stab hA hAK).symm u0) =
+      u0 := by
+    rw [← oneSubTransferFunGKEquiv_apply stab hA hAK, ContinuousLinearEquiv.apply_symm_apply]
   rwa [happly] at h
 
 /-- **Perturbation formula for $P_{KI}(\lambda)$ (`line 701`)**: for
@@ -947,8 +739,7 @@ theorem transferFunPKI_eq_obsResolvent_add_transferFunPK
   set res : X := sys.inputResolvent hA v
   have hv_rel : stab.K0 z0 = (1 - transferFunGK stab hA) v := by
     have hK0 : stab.K0 x = stab.K0 z0 + stab.K0 res := by rw [hwoodbury, map_add]
-    simp only [sub_apply, one_apply_eq_self, transferFunGK, ContinuousLinearMap.comp_apply, v]
-    change stab.K0 z0 = stab.K0 x - stab.K0 res
+    simp only [sub_apply, one_apply_eq_self, transferFunGK_apply]
     exact eq_sub_of_add_eq hK0.symm
   have hPK_step : stab.transferFunPK lambda (stab.K0 z0) = sys.transferFun lambda v := by
     rw [hv_rel]; exact transferFunPK_comp_one_sub_GK stab hA hAK v
@@ -960,7 +751,6 @@ theorem transferFunPKI_eq_obsResolvent_add_transferFunPK
   have hx_sub : (⟨x, hx_dom⟩ : sys.obsLambda.domain) = ⟨z0, hz0_dom⟩ + ⟨res, hr_dom⟩ :=
     Subtype.ext hwoodbury
   rw [stab.transferFunPKI_spec hAK psi0]
-  simp only [← stab.stateFeedbackGenerator_def]
   rw [hPK_step, sys.obsResolvent_spec hA psi0, sys.transferFun_def, hP_v]
   change sys.obsLambda ⟨x, hx_dom⟩ + sys.feedthrough v =
     sys.obsLambda ⟨z0, hz0_dom⟩ + (sys.obsLambda ⟨res, hr_dom⟩ + sys.feedthrough v)
@@ -968,7 +758,7 @@ theorem transferFunPKI_eq_obsResolvent_add_transferFunPK
 
 /-- Transfer matrix $\begin{bmatrix} P(\lambda) & C_\Lambda R(\lambda, A) \\
 G_K(\lambda) & K_0 R(\lambda, A) \end{bmatrix} \in \mathcal{L}(U \times X, Y \times U)$
-of the extended open-loop system `\eqref{eq:ContrParExtSys}` (`lines 705–715`). -/
+of the extended open-loop system Eq. (8) (`lines 705–715`). -/
 def extendedOpenLoopTransferFun {sys : RegularLinearSystem X U Y}
     (stab : FeedbackStabilizable sys) {lambda : ℂ}
     (hA : lambda ∈ LinearPMap.resolventSet sys.generator) :
@@ -986,8 +776,8 @@ theorem extendedOpenLoopTransferFun_apply {sys : RegularLinearSystem X U Y}
     extendedOpenLoopTransferFun stab hA p =
       (sys.transferFun lambda p.1 + sys.obsResolvent lambda p.2,
         transferFunGK stab hA p.1 +
-          stab.K0 (LinearPMap.resolvent sys.generator lambda p.2)) :=
-  rfl
+          stab.K0 (LinearPMap.resolvent sys.generator lambda p.2)) := by
+  unfold extendedOpenLoopTransferFun; rfl
 
 end PerturbationFormulas
 
@@ -1014,28 +804,141 @@ theorem assembledFeedbackGain_apply (K0 : X →L[ℂ] U) (K1 : Z0 →L[ℂ] U) (
     assembledFeedbackGain K0 K1 HK p = K1 p.1 + K0 p.2 + K1 (HK p.2) := by
   simp [assembledFeedbackGain, add_assoc]
 
-/-- Perturbation input operator $\begin{bmatrix} B \\ \mathcal{G}_2 D \end{bmatrix}
-\begin{bmatrix} 0, & \tilde{K} - K \end{bmatrix}$ appearing in the closed-loop perturbation
-splitting (`line 730`). -/
-def closedLoopPerturbationOp {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℂ Z]
-    (B : U →L[ℂ] X) (G2 : Y →L[ℂ] Z) (D : U →L[ℂ] Y) (K Ktilde : Z →L[ℂ] U) :
-    (X × Z) →L[ℂ] (X × Z) :=
-  ((B ∘L (Ktilde - K)) ∘L ContinuousLinearMap.snd ℂ X Z).prod
-    (((G2 ∘L D) ∘L (Ktilde - K)) ∘L ContinuousLinearMap.snd ℂ X Z)
+/-- Perturbed controller obtained by replacing the output feedback gain $K = \mathrm{outputOp}$
+with $\tilde{K} \in \mathcal{L}(Z, U)$ (`Subsection 4.3`, line 726). -/
+@[expose] def AbstractController.withOutputOp {Z : Type*}
+    [NormedAddCommGroup Z] [InnerProductSpace ℂ Z] [CompleteSpace Z]
+    (ctrl : AbstractController Z U Y) (Ktilde : Z →L[ℂ] U) : AbstractController Z U Y :=
+  { ctrl with outputOp := Ktilde }
 
-omit [CompleteSpace X] [CompleteSpace U] [CompleteSpace Y] in
-/-- **Closed-loop perturbation splitting (`line 730`)**: replacing $K$ with $\tilde{K}$ in the
-closed-loop operator $A_e = \begin{bmatrix} A & B K \\ \mathcal{G}_2 C_\Lambda &
+/-- Weak pairing $\langle A_e(x, z), (\phi, \psi) \rangle$ of the unbounded closed-loop generator
+$A_e = \begin{bmatrix} A & B K \\ \mathcal{G}_2 C_\Lambda & \mathcal{G}_1 + \mathcal{G}_2 D K
+\end{bmatrix}$ against $(\phi, \psi) \in D(A^*) \times D(\mathcal{G}_1^*)$ for
+$x \in D(C_\Lambda)$ and $z \in Z$ (Eq. (6), `lines 727–730`). -/
+def closedLoopGeneratorWeak {Z U_d : Type*}
+    [NormedAddCommGroup Z] [InnerProductSpace ℂ Z] [CompleteSpace Z]
+    [NormedAddCommGroup U_d] [InnerProductSpace ℂ U_d] [CompleteSpace U_d]
+    (plant : PlantWithDisturbance X U U_d Y) (ctrl : AbstractController Z U Y)
+    (x : plant.obsLambda.domain) (z : Z)
+    (phi : plant.generator.adjoint.domain) (psi : ctrl.generator.adjoint.domain) : ℂ :=
+  ⟪(x : X), plant.generator.adjoint phi⟫_ℂ + ⟪ctrl.outputOp z, plant.controlAdj phi⟫_ℂ +
+    ⟪z, ctrl.generator.adjoint psi⟫_ℂ +
+    ⟪ctrl.inputOp (plant.obsLambda x + plant.feedthrough (ctrl.outputOp z)), (psi : Z)⟫_ℂ
+
+/-- Weak pairing $\left\langle \begin{bmatrix} B \\ \mathcal{G}_2 D \end{bmatrix}
+[0,\; \tilde{K} - K](x, z), (\phi, \psi) \right\rangle =
+\langle (\tilde{K} - K) z, B^* \phi \rangle +
+\langle \mathcal{G}_2 D(\tilde{K} - K) z, \psi \rangle$
+against $(\phi, \psi) \in D(A^*) \times D(\mathcal{G}_1^*)$, for unbounded regular control operator
+$B$ (`line 730`). -/
+def closedLoopPerturbationWeak {Z U_d : Type*}
+    [NormedAddCommGroup Z] [InnerProductSpace ℂ Z] [CompleteSpace Z]
+    [NormedAddCommGroup U_d] [InnerProductSpace ℂ U_d] [CompleteSpace U_d]
+    (plant : PlantWithDisturbance X U U_d Y) (ctrl : AbstractController Z U Y)
+    (K Ktilde : Z →L[ℂ] U) (z : Z)
+    (phi : plant.generator.adjoint.domain) (psi : ctrl.generator.adjoint.domain) : ℂ :=
+  ⟪(Ktilde - K) z, plant.controlAdj phi⟫_ℂ +
+    ⟪ctrl.inputOp (plant.feedthrough ((Ktilde - K) z)), (psi : Z)⟫_ℂ
+
+/-- **Closed-loop perturbation splitting (`line 730`)**: for any regular plant and controller
+(with possibly unbounded $B \in \mathcal{L}(U, X_{-1})$), replacing $K$ with $\tilde{K}$ in the
+closed-loop generator $A_e = \begin{bmatrix} A & B K \\ \mathcal{G}_2 C_\Lambda &
 \mathcal{G}_1 + \mathcal{G}_2 D K \end{bmatrix}$ adds
 $\begin{bmatrix} B \\ \mathcal{G}_2 D \end{bmatrix}
-\begin{bmatrix} 0, & \tilde{K} - K \end{bmatrix}$. -/
-theorem closedLoop_perturbation_splitting {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℂ Z]
-    (B : U →L[ℂ] X) (G2 : Y →L[ℂ] Z) (D : U →L[ℂ] Y) (K Ktilde : Z →L[ℂ] U)
-    (Ax : X) (G2CLx : Y) (G1z : Z) (p : X × Z) :
-    (Ax + B (Ktilde p.2), G2 G2CLx + (G1z + G2 (D (Ktilde p.2)))) =
-      (Ax + B (K p.2), G2 G2CLx + (G1z + G2 (D (K p.2)))) +
-        closedLoopPerturbationOp B G2 D K Ktilde p := by
-  ext <;> simp [closedLoopPerturbationOp, sub_eq_add_neg, add_assoc]
+\begin{bmatrix} 0, & \tilde{K} - K \end{bmatrix}$ in weak pairing against
+$(\phi, \psi) \in D(A^*) \times D(\mathcal{G}_1^*)$. -/
+theorem closedLoop_perturbation_splitting {Z U_d : Type*}
+    [NormedAddCommGroup Z] [InnerProductSpace ℂ Z] [CompleteSpace Z]
+    [NormedAddCommGroup U_d] [InnerProductSpace ℂ U_d] [CompleteSpace U_d]
+    (plant : PlantWithDisturbance X U U_d Y) (ctrl : AbstractController Z U Y)
+    (Ktilde : Z →L[ℂ] U) (x : plant.obsLambda.domain) (z : Z)
+    (phi : plant.generator.adjoint.domain) (psi : ctrl.generator.adjoint.domain) :
+    closedLoopGeneratorWeak plant (ctrl.withOutputOp Ktilde) x z phi psi =
+      closedLoopGeneratorWeak plant ctrl x z phi psi +
+        closedLoopPerturbationWeak plant ctrl ctrl.outputOp Ktilde z phi psi := by
+  dsimp only [closedLoopGeneratorWeak, closedLoopPerturbationWeak,
+    AbstractController.withOutputOp]
+  have hK : Ktilde z = ctrl.outputOp z + (Ktilde - ctrl.outputOp) z := by
+    simp only [sub_apply, add_sub_cancel]
+  have hmap : ctrl.inputOp (plant.obsLambda x + plant.feedthrough (ctrl.outputOp z +
+        (Ktilde - ctrl.outputOp) z)) =
+      ctrl.inputOp (plant.obsLambda x + plant.feedthrough (ctrl.outputOp z)) +
+        ctrl.inputOp (plant.feedthrough ((Ktilde - ctrl.outputOp) z)) := by
+    rw [plant.feedthrough.map_add, ← add_assoc, ctrl.inputOp.map_add]
+  change ⟪(x : X), plant.generator.adjoint phi⟫_ℂ + ⟪Ktilde z, plant.controlAdj phi⟫_ℂ +
+      ⟪z, ctrl.generator.adjoint psi⟫_ℂ +
+      ⟪ctrl.inputOp (plant.obsLambda x + plant.feedthrough (Ktilde z)), (psi : Z)⟫_ℂ = _
+  rw [hK, inner_add_left, hmap, inner_add_left]
+  ring
+
+/-- **Mild trajectory splitting under feedback perturbation (`lines 727–736`)**: any unforced
+trajectory $(x_{\tilde{}}, z_{\tilde{}}, y_{\tilde{}})$ under the perturbed gain $\tilde{K}$
+differs from the nominal trajectory $(x_{\mathrm{nom}}, z_{\mathrm{nom}}, y_{\mathrm{nom}})$
+(from the same $(x_0, z_0)$) by an exact feedback perturbation driven by
+$\delta u(s) = (\tilde{K} - K) z_{\tilde{}}(s)$ through the admissible channel
+$(B, \mathcal{G}_2 D)$. -/
+theorem closedLoop_mild_perturbation_splitting {Z U_d : Type*}
+    [NormedAddCommGroup Z] [InnerProductSpace ℂ Z] [CompleteSpace Z]
+    [NormedAddCommGroup U_d] [InnerProductSpace ℂ U_d] [CompleteSpace U_d]
+    (plant : PlantWithDisturbance X U U_d Y) (ctrl : AbstractController Z U Y)
+    (Ktilde : Z →L[ℂ] U) {x0 : X} {z0 : Z}
+    {x_tilde x_nom : ℝ → X} {z_tilde z_nom : ℝ → Z} {y_tilde y_nom : ℝ → Y}
+    (hp_tilde : plant.IsPlantTrajectory x0 (fun t ↦ Ktilde (z_tilde t)) 0 x_tilde y_tilde)
+    (hc_tilde : (ctrl.withOutputOp Ktilde).IsControllerTrajectory z0 y_tilde z_tilde)
+    (hp_nom : plant.IsPlantTrajectory x0 (fun t ↦ ctrl.outputOp (z_nom t)) 0 x_nom y_nom)
+    (hc_nom : ctrl.IsControllerTrajectory z0 y_nom z_nom) :
+    let δu : ℝ → U := fun t ↦ (Ktilde - ctrl.outputOp) (z_tilde t)
+    MemL2Loc δu ∧
+      (∀ {t : ℝ}, 0 ≤ t →
+        x_tilde t - x_nom t =
+          plant.controlChannel.inputMap t (fun s ↦ ctrl.outputOp (z_tilde s - z_nom s)) +
+            plant.controlChannel.inputMap t δu) ∧
+      (∀ {t : ℝ}, 0 ≤ t →
+        z_tilde t - z_nom t =
+          duhamelIntegral ctrl.semigroup (fun s ↦ ctrl.inputOp (y_tilde s - y_nom s)) t) := by
+  intro δu
+  have hδu : MemL2Loc δu :=
+    (MemL2Loc.of_continuousOn hc_tilde.2.1).comp_clm (Ktilde - ctrl.outputOp)
+  refine ⟨hδu, fun {t} ht ↦ ?_, fun {t} ht ↦ ?_⟩
+  · have hx_t := plant.isPlantTrajectory_eq_plantState hp_tilde ht
+    have hx_n := plant.isPlantTrajectory_eq_plantState hp_nom ht
+    rw [hx_t, hx_n]
+    rw [PlantWithDisturbance.plantState_def, PlantWithDisturbance.plantState_def]
+    change plant.semigroup.realOperator t x0 +
+        plant.controlChannel.inputMap t (fun t ↦ Ktilde (z_tilde t)) +
+        plant.distChannel.inputMap t (fun _ ↦ 0) -
+      (plant.semigroup.realOperator t x0 +
+        plant.controlChannel.inputMap t (fun t ↦ ctrl.outputOp (z_nom t)) +
+        plant.distChannel.inputMap t (fun _ ↦ 0)) = _
+    rw [plant.distChannel.inputMap_zero_fun t]
+    have hsplit : (fun s ↦ Ktilde (z_tilde s)) =
+        fun s ↦ (ctrl.outputOp (z_tilde s - z_nom s) + δu s) + ctrl.outputOp (z_nom s) := by
+      ext s
+      simp only [δu, sub_apply, map_sub]
+      abel
+    have hdiff_mem : MemL2Loc (fun s ↦ ctrl.outputOp (z_tilde s - z_nom s)) :=
+      (MemL2Loc.of_continuousOn (hc_tilde.2.1.sub hc_nom.2.1)).comp_clm ctrl.outputOp
+    have h12 : MemL2Loc (fun s ↦ ctrl.outputOp (z_tilde s - z_nom s) + δu s) := hdiff_mem.add hδu
+    have hadd1 := plant.controlChannel.inputMap_add t h12 hp_nom.1
+    have hadd2 := plant.controlChannel.inputMap_add t hdiff_mem hδu
+    rw [hsplit, hadd1, hadd2]
+    abel
+  · have hz_t := (ctrl.withOutputOp Ktilde).eq_mildState_of_isControllerTrajectory hc_tilde ht
+    have hz_n := ctrl.eq_mildState_of_isControllerTrajectory hc_nom ht
+    rw [hz_t, hz_n, (ctrl.withOutputOp Ktilde).mildState_eq_duhamel, ctrl.mildState_eq_duhamel]
+    change (ctrl.semigroup.realOperator t z0 +
+          duhamelIntegral ctrl.semigroup (fun s ↦ ctrl.inputOp (y_tilde s)) t) -
+        (ctrl.semigroup.realOperator t z0 +
+          duhamelIntegral ctrl.semigroup (fun s ↦ ctrl.inputOp (y_nom s)) t) =
+      duhamelIntegral ctrl.semigroup (fun s ↦ ctrl.inputOp (y_tilde s - y_nom s)) t
+    have hsub := duhamelIntegral_sub ctrl.semigroup ctrl.isComplexLinear t
+      (hp_tilde.2.2.2.2.2.1.comp_clm ctrl.inputOp) (hp_nom.2.2.2.2.2.1.comp_clm ctrl.inputOp)
+    have hcongr : duhamelIntegral ctrl.semigroup
+          (fun s ↦ ctrl.inputOp (y_tilde s) - ctrl.inputOp (y_nom s)) t =
+        duhamelIntegral ctrl.semigroup (fun s ↦ ctrl.inputOp (y_tilde s - y_nom s)) t :=
+      duhamelIntegral_congr ctrl.semigroup (Eventually.of_forall fun s ↦ (map_sub _ _ _).symm)
+    rw [← hcongr, hsub]
+    abel
 
 omit [CompleteSpace X] [CompleteSpace U] [CompleteSpace Z0] in
 /-- **Operator-norm bound on perturbed gain (`lines 732–735`)**:

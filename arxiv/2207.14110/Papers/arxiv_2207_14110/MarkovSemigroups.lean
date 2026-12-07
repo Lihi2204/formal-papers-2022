@@ -66,16 +66,16 @@ This module formalizes Sections 2.3, 2.4, and 4.1 of Jorge González-Camus,
 
 ## Source correspondence
 
-* `main.tex` (Section 2.3, lines 317–342, `\label{Markovian}`,
-  `\label{Markovianproperty}`): Markov operators, Markovian semigroups on $L^1(X, \mu)$, the
+* `main.tex` (Section 2.3, lines 316–338, Definition 2.2, Definition 2.3, Remark 2.4,
+  Remark 2.5, Eq. (2.3)): Markov operators, Markovian semigroups on $L^1(X, \mu)$, the
   $\ell^1(\mathbb{Z})$ convolution characterization, and preservation of $\mathbf{1}$.
-* `main.tex` (Section 2.4, lines 344–375, `\label{def:2.6}`,
-  `\label{def:2.7}`): resolvent and integral resolvent families and the $a \equiv 1$ correspondence
-  with $C_0$-semigroups.
-* `main.tex` (Section 4.1, lines 636–693,
-  `\label{Markovianfractionalpowers}`): Phillips subordination of Markovian convolution semigroups,
-  identification of $-(-a)^\alpha$ on the discrete Laplacian, forward/backward Euler operators, and
-  two-step Laplacian via Fourier inversion, and Markovianity of the subordinated semigroups.
+* `main.tex` (Section 2.4, lines 344–371, Definition 2.6, Definition 2.7, Remark 2.8):
+  resolvent and integral resolvent families and the $a \equiv 1$ correspondence with
+  $C_0$-semigroups.
+* `main.tex` (Section 4.1, lines 634–689, Theorem 4.1, Corollary 4.2): Phillips subordination of
+  Markovian convolution semigroups, identification of $-(-a)^\alpha$ on the discrete Laplacian,
+  forward/backward Euler operators, and two-step Laplacian via Fourier inversion, and Markovianity
+  of the subordinated semigroups.
 
 ## References
 

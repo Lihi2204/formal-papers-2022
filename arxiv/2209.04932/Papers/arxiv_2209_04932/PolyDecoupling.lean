@@ -41,8 +41,8 @@ with $\deg P \le d$ via $D - D$ as well as arbitrary degree) for Gowers and Kara
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`):
-- Proposition `\label{Decoupling inequality for polynomials}` and equation
-  `\label{decoupling inequality in the arbitrary case}`: `polyRestrictPartition`,
+- Proposition 3.7 (decoupling inequality for polynomials) and equation (20)
+  (decoupling inequality in the arbitrary case, line 910): `polyRestrictPartition`,
   `norm_biasPMF_eval_pow_le_pmfSub`, `norm_biasPMF_eval_pow_le_decouple`,
   `norm_biasSet_eval_pow_le_decouple`.
 

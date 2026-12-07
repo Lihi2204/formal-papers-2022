@@ -1,20 +1,22 @@
-# Circular Figures in Elamite Mathematics (`arXiv:2212.12423v1`)
+# Circular Figures in Elamite Mathematics (`arXiv:2212.12423v2`)
 
-Lean 4 formalization of Nasser Heydari and Kazuo Muroi, *Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Nasser Heydari and Kazuo Muroi, *Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Circular Figures in Elamite Mathematics*
 - **Author(s)**: Nasser Heydari, Kazuo Muroi
 - **Copyright**: Copyright © 2022 Nasser Heydari, Kazuo Muroi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.12423 (`arXiv:2212.12423v1`); arXiv math.HO (2022)
+- **Source**: https://arxiv.org/abs/2212.12423 (`arXiv:2212.12423v2`); arXiv math.HO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-Three minor typographical/numerical discrepancies in `CircularFigures.tex` (`arXiv:2212.12423v1`) are resolved and formally verified alongside the authors' intended statements (Case-1 minor source discrepancies):
+Three minor typographical/numerical discrepancies in `CircularFigures.tex` (`arXiv:2212.12423v2`) are resolved and formally verified alongside the authors' intended statements (Case-1 minor source discrepancies):
 
 - **Section 3.3 (`CircularFigures.tex:623`, index $n = 2$ vs. $n = 4$ in )**: Following Equation `(20)` for $S_{\Lambda_4} = (\frac{\pi}{3} + 1 - \sqrt{3})r^2$, the text writes *"Note that if we set $n=2$ in the general formula (6), we get (20)."* In Equation `(6)` (`Papers.arxiv_2212_12423.convexPolyarcArea n r`), $n = 2$ yields the single barley-field area $S_\Sigma = (\frac{\pi}{2} - 1)r^2$ (`convexPolyarcArea_two_eq_barleyArea`), whereas $n = 4$ ($m = 2$) yields $S_{\Lambda_4}$ (`convexPolyarcArea_four_eq_twoBarleyOverlapArea`), and `Papers.arxiv_2212_12423.convexPolyarcArea_two_ne_twoBarleyOverlapArea` explicitly proves `convexPolyarcArea 2 r ≠ twoBarleyOverlapArea r` for all `0 < r`.
 - **Section 3.4 (`CircularFigures.tex:840`, Table 2, )**: In the $x_0 = 4$ row of Table 2 evaluating $\frac{21}{32}(5 - x_k)$, the printed $k = 1$ cell `0;14,45,56,13` differs from the exact value $63/256 = 0;14,45,56,15$ by $2$ in the fourth sexagesimal place (`smt3_table2_x0_four_k1_exact`), and the printed $k = 2$ cell `0;16,25,18,51,4` omits the third fractional digit `42` from $0;16,25,42,18,51,4\dots$; both exact values and inequalities excluding the printed figures are verified in `Papers.arxiv_2212_12423.smt3_table2_hexagon_all_cells`.
@@ -24,7 +26,7 @@ Three minor descriptive clarifications in the compiled TeX are also recorded for
 
 ## Scope & Overview
 
-This formalization covers all mathematical definitions, geometric constructions, exact planar Lebesgue area (`volume.real`) and dimension formulas, polygon-hull inclusions, sexagesimal reconstructions of Susa Mathematical Tablet No. 3 (SMT No. 3), and numerical error bounds in `arXiv:2212.12423v1` (Sections 2.1–2.2, 3.1–3.6, and 4), modeled on planar sets in `EuclideanSpace ℝ (Fin 2)` using `Polygon.regular`, `Metric.ball`, `Metric.closedBall`, `EuclideanGeometry.annularSector`, and `EuclideanGeometry.centeredSquare`:
+This formalization covers all mathematical definitions, geometric constructions, exact planar Lebesgue area (`volume.real`) and dimension formulas, polygon-hull inclusions, sexagesimal reconstructions of Susa Mathematical Tablet No. 3 (SMT No. 3), and numerical error bounds in `arXiv:2212.12423v2` (Sections 2.1–2.2, 3.1–3.6, and 4), modeled on planar sets in `EuclideanSpace ℝ (Fin 2)` using `Polygon.regular`, `Metric.ball`, `Metric.closedBall`, `EuclideanGeometry.annularSector`, and `EuclideanGeometry.centeredSquare`:
 
 - **Regular concave and convex polyarcs (Section 2)**: General $n$-vertex regular concave polyarcs $\Psi^c_n$ (pairwise tangent circle chains with iff characterization `dist_consecutive_concaveCenter_eq_two_mul_iff` of $R = r/\sin(\pi/n)$, non-emptiness, internal angle $\alpha_n = (n-2)\pi/n$, circumference, radius, sector area, enclosing regular $n$-gon area, and exact planar Lebesgue area `measureReal_regularConcavePolyarc` and arc-length form `measureReal_regularConcavePolyarc_of_arc`) and regular convex polyarcs $\Psi^v_n$ (intersections of $n$ disks of radius $r$ on a circle of radius $r/\sqrt{2}$, convexity, non-emptiness, compactness, decomposition of $\Psi^v_{2m}$ into $m$ rotated quarter-circle convex lenses, well-definedness and positivity of $S_{\Psi^v_n}$, inscribed regular $n$-gon inclusion and complement segment area `convexPolyarcInscribedPolygon_hull_subset_and_area`, and exact planar Lebesgue area `measureReal_regularConvexPolyarc` via the disk-wedge primitive `measureReal_closedBall_inter_planarWedge`).
 - **Barley-field and ox-eye (Sections 3.1–3.2)**: Planar set constructions (`barleyField`, `oxEye_convex`, `oxEye_nonempty`), Euclidean distance, equilateral $60^\circ$/$120^\circ$ angles (`oxEye_angles`), right-angle/perpendicularity properties, exact length, width, and area formulas as functions of arc length $a$ and radius $r$, exact planar Lebesgue area theorems `measureReal_barleyField`, `measureReal_barleyField_of_arc`, `measureReal_oxEye`, and `measureReal_oxEye_of_arc`, and specialization $n = 2$ of the convex polyarc formula for the barley-field (SMT No. 3, Lines 16–21).

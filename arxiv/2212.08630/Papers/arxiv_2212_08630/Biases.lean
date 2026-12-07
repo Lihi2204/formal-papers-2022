@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2212_08630.SpanningSpecialOrthogonal
 # Equivariant Biases for Tensor-Power Neural Network Layers
 
 This module formalizes Section 7.2 (Eq. (39)) of Edward Pearce-Crump, *"Brauer's Group
-Equivariant Neural Networks"* (`arXiv:2212.08630v1`), characterizing constant-bias equivariance,
+Equivariant Neural Networks"* (`arXiv:2212.08630v2`), characterizing constant-bias equivariance,
 layer evaluation with invariant biases, the $k = 0$ invariant identification
 `invariantsEquivIntertwiningZero`, and diagram spanning/basis/vanishing results on invariant
 biases for $O(n)$, $Sp(2m)$, and $SO(n)$.
@@ -46,7 +46,7 @@ biases for $O(n)$, $Sp(2m)$, and $SO(n)$.
 
 ## Source correspondence
 
-* Section 7.2 (Eq. (39)) of `arXiv:2212.08630v1`:
+* Section 7.2 (Eq. (39)) of `arXiv:2212.08630v2`:
   `isEquivariantMap_const_iff`, `EquivariantLayer.isEquivariantMap_eval_add_bias`,
   `invariantsEquivIntertwiningZero`, `span_orthogonalBiasVector_eq`,
   `span_symplecticBiasVector_eq`, `span_specialOrthogonalBiasVector_eq`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the `(2 \times 2) \oplus (1 \times 1)` monodromy splitting and polynomial-ring spectral
 curve factorization for aligned and general rank-1 linearly dependent potentials in
-`arXiv:2211.12895v1`, proved under standard Lean axioms.
+`arXiv:2211.12895v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ curve factorization for aligned and general rank-1 linearly dependent potentials
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Introduction and
+* `manres.tex` (`arXiv:2211.12895v2`), Introduction and
   Discussions & conclusions (lines 189, 1029): `canonical_aligned_components`,
   `charpoly_monodromyMatrix_of_aligned`, `charpoly_monodromyMatrix_of_rankOne`,
   `charpoly_monodromyPoly_of_rankOne`.

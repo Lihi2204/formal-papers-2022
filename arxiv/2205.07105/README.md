@@ -1,5 +1,7 @@
 # Formalization of *On homogeneity of $\mathbb N^\tau$* (`arXiv:2205.07105`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: A. Karassev, E. Shchepin, V. Valov, *"On homogeneity of $\mathbb N^\tau$"*, `arXiv:2205.07105` (CC BY 4.0, https://arxiv.org/abs/2205.07105).
@@ -11,7 +13,7 @@ None.
 - **Title**: *On homogeneity of $\mathbb N^\tau$*
 - **Author(s)**: A. Karassev, E. Shchepin, V. Valov
 - **Copyright**: Copyright © 2022 A. Karassev, E. Shchepin, V. Valov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.07105 (`arXiv:2205.07105`); arXiv math.GN (2022)
+- **Source**: https://arxiv.org/abs/2205.07105 (`arXiv:2205.07105v1`); arXiv math.GN (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

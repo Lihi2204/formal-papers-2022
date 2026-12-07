@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Constructs the dependent element-wise coupling `(A, C)` paired with an independent copy `B` on
 `((Fin n → Bool) × (Fin n → Bool)) × (Fin n → Bool)` (`sec:proof` of Cambie 2022,
-`arXiv:2212.12500v1`), and proves all marginal, chain-rule, data-processing, and step-entropy
+`arXiv:2212.12500v2`), and proves all marginal, chain-rule, data-processing, and step-entropy
 identities needed for the improved bound on Frankl's conjecture, under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ identities needed for the improved bound on Frankl's conjecture, under standard 
 
 ## Source correspondence
 
-* `UCconj.tex:427-456`: `couplingMeasure`, `shannonEntropyRVReal_couplingA`,
+* `main.tex:634-676`: `couplingMeasure`, `shannonEntropyRVReal_couplingA`,
   `shannonEntropyRVReal_couplingUnionAB_le`, `shannonEntropyRVReal_couplingUnionAC_le`,
   `coupling_step_feasible`, `coupling_step_gap_le`, `coupling_zero_step_eq`.
 -/
@@ -1330,7 +1330,7 @@ private lemma coupling_step_cond_gap_eq {n : ℕ} {ℱ : Finset (Finset (Fin n))
   ring
 
 /-- Conditional entropy lower bound at coordinate `k : Fin n` via data processing
-(`condEntropyRVReal_le_comp_right`) and `discreteSawinGap` (`UCconj.tex:448-456`). -/
+(`condEntropyRVReal_le_comp_right`) and `discreteSawinGap` (`main.tex:665-674`). -/
 theorem coupling_step_gap_le {n : ℕ} {ℱ : Finset (Finset (Fin n))} (hℱ : ℱ.Nonempty)
     {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1) (k : Fin n) :
     discreteSawinGap α (couplingWeight ℱ k) (couplingProb ℱ k) (couplingProbR ℱ k) * Real.log 2 ≤

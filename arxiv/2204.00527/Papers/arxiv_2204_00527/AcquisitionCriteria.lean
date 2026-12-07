@@ -24,7 +24,7 @@ one-step-ahead integrated objective improvement variance (under both Stepwise Un
 and Kriging Believer conditioning), full-block and single-constraint enriched multi-output designs,
 one-step-ahead Bernoulli feasibility variance criteria, and unified vs. decoupled sampling proxies
 in Pelamatti, Le Riche, Helbert, and Blanchet-Scalliet, *Coupling and selecting constraints in
-Bayesian optimization under uncertainties* (`arXiv:2204.00527v1`).
+Bayesian optimization under uncertainties* (`arXiv:2204.00527v2`).
 
 ## Main declarations
 

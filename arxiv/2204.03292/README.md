@@ -1,6 +1,8 @@
 # Robust Controllers for a Flexible Satellite Model
 
-Lean 4 formalization of *Robust Controllers for a Flexible Satellite Model* (`arXiv:2204.03292v1`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Robust Controllers for a Flexible Satellite Model* (`arXiv:2204.03292v2`,
 compiled source `GovHum22-updated.tex`).
 
 ## Source & Attribution
@@ -8,7 +10,7 @@ compiled source `GovHum22-updated.tex`).
 - **Title**: *Robust Controllers for a Flexible Satellite Model*
 - **Author(s)**: Thavamani Govindaraj, Jukka-Pekka Humaloja, Lassi Paunonen
 - **Copyright**: Copyright © 2022 Thavamani Govindaraj, Jukka-Pekka Humaloja, Lassi Paunonen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.03292 (`arXiv:2204.03292v1`); DOI: https://doi.org/10.3934/mcrf.2023007; *Mathematical Control and Related Fields*, published online, 2023
+- **Source**: https://arxiv.org/abs/2204.03292 (`arXiv:2204.03292v2`); DOI: https://doi.org/10.3934/mcrf.2023007; *Mathematical Control and Related Fields*, published online, 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

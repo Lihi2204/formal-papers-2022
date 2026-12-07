@@ -18,24 +18,24 @@ public import Papers.arxiv_2210_00466.LieCohomologySqPart2
 # Left-Symmetric Conformal Coboundary Operator and Commutative Diagram
 
 This module formalizes the coboundary operator $\delta : C^n(A, M) \to C^{n+1}(A, M)$ and
-Lemma 3.12 (`\label{diagram}`) from Section 3.2 of Zhao and Hou (*The cohomology of left-symmetric
+Lemma 3.12 (`main.tex:371`) from Section 3.2 of Zhao and Hou (*The cohomology of left-symmetric
 conformal algebra and its applications*, `arXiv:2210.00466`, `main.tex:350-427`) under standard
 Lean axioms:
 
 1. **Coboundary formula (`main.tex:351-360`)**: `leftSymmCoboundaryFun`, degree-$1$ module
    coboundary `leftSymmModuleCoboundaryOne`, and the $K$-linear coboundary operator
    `leftSymmCoboundary : LeftSymmCochain K A M m →ₗ[K] LeftSymmCochain K A M (m + 1)`.
-2. **Commutative diagram (Lemma 3.12, `\label{diagram}`)**: `leftSymmCoboundaryFun_cochainPhi`
+2. **Commutative diagram (Lemma 3.12, `main.tex:371`)**: `leftSymmCoboundaryFun_cochainPhi`
    and `leftSymmCoboundary_cochainPhi`, proving $\delta \circ \Phi = \Phi \circ d$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».leftSymmCoboundaryFun`,
-  `Papers.«arxiv-2210.00466».leftSymmModuleCoboundaryOne`,
-  `Papers.«arxiv-2210.00466».leftSymmCoboundary`,
-  `Papers.«arxiv-2210.00466».leftSymmCoboundary_apply`
-- `Papers.«arxiv-2210.00466».leftSymmCoboundaryFun_cochainPhi`,
-  `Papers.«arxiv-2210.00466».leftSymmCoboundary_cochainPhi`
+- `Papers.arxiv_2210_00466.leftSymmCoboundaryFun`,
+  `Papers.arxiv_2210_00466.leftSymmModuleCoboundaryOne`,
+  `Papers.arxiv_2210_00466.leftSymmCoboundary`,
+  `Papers.arxiv_2210_00466.leftSymmCoboundary_apply`
+- `Papers.arxiv_2210_00466.leftSymmCoboundaryFun_cochainPhi`,
+  `Papers.arxiv_2210_00466.leftSymmCoboundary_cochainPhi`
 -/
 
 public section
@@ -805,7 +805,7 @@ private lemma leftSymmCoboundaryFun_cochainPhi_bracket (m : ℕ)
           polySubstAlg_X, Fin.castSucc_succ, Fin.cases_succ, MvPolynomial.map_X, substPartial_X]
   rw [extendMvPoly_lTensor, hcomp_tail]
 
-/-- Lemma 3.12 (`\label{diagram}`, raw formula): $\delta(\Phi(\gamma)) = \Phi(d(\gamma))$ for
+/-- Lemma 3.12 (`main.tex:371-427`, raw formula): $\delta(\Phi(\gamma)) = \Phi(d(\gamma))$ for
 every $\gamma \in C^{m+1}_{\mathrm{Lie}}(g(A), \mathrm{CHom}(A, M))$. -/
 theorem leftSymmCoboundaryFun_cochainPhi [Module.Finite K[X] A] (m : ℕ)
     (γ : LieConformalCochain K (SubAdjacentLie A) (ConformalLinearMap K A M) m)
@@ -907,7 +907,7 @@ theorem leftSymmCoboundary_zero [Module.Finite K[X] A] (η : LeftSymmCochain K A
         (leftSymmModuleCoboundaryOne (leftSymmCochainOneEquiv K A M η)) := by
   rfl
 
-/-- **Lemma 3.12** (`\label{diagram}`, `main.tex:371-427`): the commutative square
+/-- **Lemma 3.12** (`main.tex:371-427`): the commutative square
 $\delta \circ \Phi = \Phi \circ d$ between the Lie conformal complex of $g(A)$ with coefficients
 in $\mathrm{CHom}(A, M)$ and the left-symmetric conformal complex of $A$ with coefficients in $M$.
 -/

@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 /-!
 # Linear and Abstract Incremental Gains
 
-Formalizes Sections 1–2 and Eq. (9) in Section 3.2 of Kousoulidis and Forni (`arXiv:2207.04334v1`)
+Formalizes Sections 1–2 and Eq. (19) in Section 3.2 of Kousoulidis and Forni (`arXiv:2207.04334v1`)
 inside `Papers.arxiv_2207_04334`.
 
 ## Main declarations
@@ -36,12 +36,12 @@ inside `Papers.arxiv_2207_04334`.
 `linftyIncrGainRel_openStateSpaceRel_le`, `IsVariationalTraj`,
 `linftySignalNorm_sub_le_of_variational`, `l1SignalNorm_sub_le_of_variational`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`{preamble,paper}.tex` Sections 1–2, 3.2 (Eq. (9)). Errata: none.
+`{preamble,paper}.tex` Sections 1–2, 3.2 (Eq. (19)).
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2207_04334
 open Filter MeasureTheory Set
 open scoped ENNReal Matrix Pointwise Topology
@@ -50,19 +50,20 @@ open scoped ENNReal Matrix Pointwise Topology
 section Nonneg
 variable {r c m : Type*}
 /-- Entrywise nonnegativity of a real matrix: `0 ≤ M i j` for all `i` and `j`. -/
-def IsEntrywiseNonneg (M : Matrix r c ℝ) : Prop := ∀ i j, 0 ≤ M i j
-theorem isEntrywiseNonneg_def (M : Matrix r c ℝ) : IsEntrywiseNonneg M ↔ ∀ i j, 0 ≤ M i j := Iff.rfl
+@[expose] def IsEntrywiseNonneg (M : Matrix r c ℝ) : Prop := ∀ i j, 0 ≤ M i j
+theorem isEntrywiseNonneg_def (M : Matrix r c ℝ) : IsEntrywiseNonneg M ↔ ∀ i j, 0 ≤ M i j := by
+  exact Iff.rfl
 @[simp, grind =] theorem isEntrywiseNonneg_iff {M : Matrix r c ℝ} :
-    IsEntrywiseNonneg M ↔ ∀ i j, 0 ≤ M i j := Iff.rfl
+    IsEntrywiseNonneg M ↔ ∀ i j, 0 ≤ M i j := by exact Iff.rfl
 /-- Transposition preserves entrywise nonnegativity. -/
 theorem IsEntrywiseNonneg.transpose {M : Matrix r c ℝ} (hM : IsEntrywiseNonneg M) :
     IsEntrywiseNonneg Mᵀ := fun i j ↦ hM j i
 /-- Off-diagonal nonnegativity of a square real matrix: `0 ≤ M i j` for all `i ≠ j`. -/
-def IsOffDiagNonneg (M : Matrix m m ℝ) : Prop := ∀ i j, i ≠ j → 0 ≤ M i j
+@[expose] def IsOffDiagNonneg (M : Matrix m m ℝ) : Prop := ∀ i j, i ≠ j → 0 ≤ M i j
 theorem isOffDiagNonneg_def (M : Matrix m m ℝ) : IsOffDiagNonneg M ↔ ∀ i j, i ≠ j → 0 ≤ M i j :=
   Iff.rfl
 @[simp, grind =] theorem isOffDiagNonneg_iff {M : Matrix m m ℝ} :
-    IsOffDiagNonneg M ↔ ∀ i j, i ≠ j → 0 ≤ M i j := Iff.rfl
+    IsOffDiagNonneg M ↔ ∀ i j, i ≠ j → 0 ≤ M i j := by exact Iff.rfl
 /-- Transposition preserves off-diagonal nonnegativity. -/
 theorem IsOffDiagNonneg.transpose {M : Matrix m m ℝ} (hM : IsOffDiagNonneg M) :
     IsOffDiagNonneg Mᵀ := fun i j hij ↦ hM j i hij.symm
@@ -88,23 +89,23 @@ end Nonneg
 section Stack
 variable {r r₁ r₂ c c₁ c₂ R : Type*}
 /-- Horizontal stacking `[A, B]` of two matrices with the same row index type. -/
-def hStack (A : Matrix r c₁ R) (B : Matrix r c₂ R) : Matrix r (c₁ ⊕ c₂) R :=
+@[expose] def hStack (A : Matrix r c₁ R) (B : Matrix r c₂ R) : Matrix r (c₁ ⊕ c₂) R :=
   Matrix.of fun i j ↦ Sum.elim (A i) (B i) j
 /-- Vertical stacking `[A; B]` of two matrices with the same column index type. -/
-def vStack (A : Matrix r₁ c R) (B : Matrix r₂ c R) : Matrix (r₁ ⊕ r₂) c R :=
+@[expose] def vStack (A : Matrix r₁ c R) (B : Matrix r₂ c R) : Matrix (r₁ ⊕ r₂) c R :=
   Matrix.of fun i j ↦ Sum.elim (fun r ↦ A r j) (fun r ↦ B r j) i
 theorem hStack_def (A : Matrix r c₁ R) (B : Matrix r c₂ R) :
-    hStack A B = Matrix.of fun i j ↦ Sum.elim (A i) (B i) j := rfl
+    hStack A B = Matrix.of fun i j ↦ Sum.elim (A i) (B i) j := by rfl
 theorem vStack_def (A : Matrix r₁ c R) (B : Matrix r₂ c R) :
-    vStack A B = Matrix.of fun i j ↦ Sum.elim (fun r ↦ A r j) (fun r ↦ B r j) i := rfl
+    vStack A B = Matrix.of fun i j ↦ Sum.elim (fun r ↦ A r j) (fun r ↦ B r j) i := by rfl
 @[simp, grind =] theorem hStack_apply_inl (A : Matrix r c₁ R) (B : Matrix r c₂ R) (i : r)
-    (j : c₁) : hStack A B i (.inl j) = A i j := rfl
+    (j : c₁) : hStack A B i (.inl j) = A i j := by rfl
 @[simp, grind =] theorem hStack_apply_inr (A : Matrix r c₁ R) (B : Matrix r c₂ R) (i : r)
-    (j : c₂) : hStack A B i (.inr j) = B i j := rfl
+    (j : c₂) : hStack A B i (.inr j) = B i j := by rfl
 @[simp, grind =] theorem vStack_apply_inl (A : Matrix r₁ c R) (B : Matrix r₂ c R) (i : r₁)
-    (j : c) : vStack A B (.inl i) j = A i j := rfl
+    (j : c) : vStack A B (.inl i) j = A i j := by rfl
 @[simp, grind =] theorem vStack_apply_inr (A : Matrix r₁ c R) (B : Matrix r₂ c R) (i : r₂)
-    (j : c) : vStack A B (.inr i) j = B i j := rfl
+    (j : c) : vStack A B (.inr i) j = B i j := by rfl
 @[simp] theorem transpose_hStack (A : Matrix r c₁ R) (B : Matrix r c₂ R) :
     (hStack A B)ᵀ = vStack Aᵀ Bᵀ := by ext i j; cases i <;> rfl
 @[simp] theorem transpose_vStack (A : Matrix r₁ c R) (B : Matrix r₂ c R) :
@@ -121,7 +122,7 @@ end Stack
 /-! ### 2. Sign Functions and Vector Norms -/
 /-- Three-valued real sign function: `-1` if `x < 0`, `0` if `x = 0`, `1` if `0 < x`. -/
 noncomputable def triSign (x : ℝ) : ℝ := if x < 0 then -1 else if 0 < x then 1 else 0
-theorem triSign_def (x : ℝ) : triSign x = if x < 0 then -1 else if 0 < x then 1 else 0 := rfl
+theorem triSign_def (x : ℝ) : triSign x = if x < 0 then -1 else if 0 < x then 1 else 0 := by rfl
 @[simp] theorem triSign_of_neg {x : ℝ} (hx : x < 0) : triSign x = -1 := by simp [triSign, hx]
 @[simp] theorem triSign_zero : triSign 0 = 0 := by simp [triSign]
 @[simp] theorem triSign_of_pos {x : ℝ} (hx : 0 < x) : triSign x = 1 := by
@@ -139,13 +140,13 @@ section VecNorms
 variable {ι : Type*}
 /-- Componentwise sign vector `vecSgn v i = triSign (v i)`. -/
 noncomputable def vecSgn (v : ι → ℝ) : ι → ℝ := fun i ↦ triSign (v i)
-theorem vecSgn_def (v : ι → ℝ) : vecSgn v = fun i ↦ triSign (v i) := rfl
-@[simp] theorem vecSgn_apply (v : ι → ℝ) (i : ι) : vecSgn v i = triSign (v i) := rfl
+theorem vecSgn_def (v : ι → ℝ) : vecSgn v = fun i ↦ triSign (v i) := by rfl
+@[simp] theorem vecSgn_apply (v : ι → ℝ) (i : ι) : vecSgn v i = triSign (v i) := by rfl
 section FintypeVec
 variable [Fintype ι]
 /-- Finite-dimensional `ℓ₁` vector norm `|v|₁ = ∑ i, |v i|`. -/
-noncomputable def vecL1Norm (v : ι → ℝ) : ℝ := ∑ i, |v i|
-theorem vecL1Norm_def (v : ι → ℝ) : vecL1Norm v = ∑ i, |v i| := rfl
+@[expose] noncomputable def vecL1Norm (v : ι → ℝ) : ℝ := ∑ i, |v i|
+theorem vecL1Norm_def (v : ι → ℝ) : vecL1Norm v = ∑ i, |v i| := by rfl
 @[simp, grind =] theorem vecL1Norm_zero : vecL1Norm (0 : ι → ℝ) = 0 := by simp [vecL1Norm]
 @[simp, grind =] theorem vecL1Norm_neg (v : ι → ℝ) : vecL1Norm (-v) = vecL1Norm v := by
   simp [vecL1Norm]
@@ -199,15 +200,15 @@ end VecNorms
 section Signals
 variable {ι n_w n_z : Type*} [Fintype ι] [Fintype n_w] [Fintype n_z]
 /-- Extended-nonnegative `ℒ₁` norm of a vector-valued signal on `[0, ∞)`. -/
-noncomputable def l1SignalNorm (w : ℝ → ι → ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def l1SignalNorm (w : ℝ → ι → ℝ) : ℝ≥0∞ :=
   ∫⁻ t in Set.Ici (0 : ℝ), ENNReal.ofReal (vecL1Norm (w t))
 theorem l1SignalNorm_def (w : ℝ → ι → ℝ) :
-    l1SignalNorm w = ∫⁻ t in Set.Ici (0 : ℝ), ENNReal.ofReal (vecL1Norm (w t)) := rfl
+    l1SignalNorm w = ∫⁻ t in Set.Ici (0 : ℝ), ENNReal.ofReal (vecL1Norm (w t)) := by rfl
 /-- Membership of a vector signal in `ℒ₁([0, ∞))`: measurable on `[0, ∞)` with finite norm. -/
-def IsL1VecSignal (w : ℝ → ι → ℝ) : Prop :=
+@[expose] def IsL1VecSignal (w : ℝ → ι → ℝ) : Prop :=
   AEStronglyMeasurable w (volume.restrict (Set.Ici 0)) ∧ l1SignalNorm w < ⊤
 theorem isL1VecSignal_def (w : ℝ → ι → ℝ) : IsL1VecSignal w ↔
-    AEStronglyMeasurable w (volume.restrict (Set.Ici 0)) ∧ l1SignalNorm w < ⊤ := Iff.rfl
+    AEStronglyMeasurable w (volume.restrict (Set.Ici 0)) ∧ l1SignalNorm w < ⊤ := by exact Iff.rfl
 /-- The zero signal belongs to `ℒ₁([0, ∞))`. -/
 theorem isL1VecSignal_zero : IsL1VecSignal (0 : ℝ → ι → ℝ) :=
   ⟨aestronglyMeasurable_zero, by simp [l1SignalNorm]⟩
@@ -249,7 +250,7 @@ theorem IsL1VecSignal.intervalIntegrable {w : ℝ → ι → ℝ} (hw : IsL1VecS
 noncomputable def truncatedL1SignalNorm (w : ℝ → ι → ℝ) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, vecL1Norm (w t)
 theorem truncatedL1SignalNorm_def (w : ℝ → ι → ℝ) (T : ℝ) :
-    truncatedL1SignalNorm w T = ∫ t in (0 : ℝ)..T, vecL1Norm (w t) := rfl
+    truncatedL1SignalNorm w T = ∫ t in (0 : ℝ)..T, vecL1Norm (w t) := by rfl
 /-- For `T ≥ 0` and an `IsL1VecSignal`, `truncatedL1SignalNorm w T ≤ (l1SignalNorm w).toReal`. -/
 theorem truncatedL1SignalNorm_le_toReal_l1SignalNorm {w : ℝ → ι → ℝ} (hw : IsL1VecSignal w)
     {T : ℝ} (hT : 0 ≤ T) : truncatedL1SignalNorm w T ≤ (l1SignalNorm w).toReal := by
@@ -297,12 +298,12 @@ theorem l1SignalNorm_le_of_forall_truncated_le (w : ℝ → ι → ℝ) {B : ℝ
   exact ENNReal.ofReal_le_ofReal (hle ((n : ℝ) + 1) (by positivity))
 
 /-- Extended-nonnegative `ℒ_∞` norm of a vector-valued signal on `[0, ∞)`. -/
-noncomputable def linftySignalNorm (w : ℝ → ι → ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def linftySignalNorm (w : ℝ → ι → ℝ) : ℝ≥0∞ :=
   ⨆ t : Set.Ici (0 : ℝ), ENNReal.ofReal ‖w t‖
 theorem linftySignalNorm_def (w : ℝ → ι → ℝ) :
-    linftySignalNorm w = ⨆ t : Set.Ici (0 : ℝ), ENNReal.ofReal ‖w t‖ := rfl
+    linftySignalNorm w = ⨆ t : Set.Ici (0 : ℝ), ENNReal.ofReal ‖w t‖ := by rfl
 /-- Boundedness of a vector signal in `ℒ_∞([0, ∞))`. -/
-def IsLinftyVecSignal (w : ℝ → ι → ℝ) : Prop := linftySignalNorm w < ⊤
+@[expose] def IsLinftyVecSignal (w : ℝ → ι → ℝ) : Prop := linftySignalNorm w < ⊤
 theorem isLinftyVecSignal_def (w : ℝ → ι → ℝ) : IsLinftyVecSignal w ↔ linftySignalNorm w < ⊤ :=
   Iff.rfl
 @[simp] theorem linftySignalNorm_le_ofReal_iff (w : ℝ → ι → ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
@@ -322,14 +323,14 @@ theorem IsLinftyVecSignal.sub {w₁ w₂ : ℝ → ι → ℝ} (hw₁ : IsLinfty
     (ENNReal.add_lt_top.mpr ⟨hw₁, hw₂⟩)
 
 /-- Incremental `ℒ₁` gain of an input-output signal relation `R`. -/
-noncomputable def loneIncrGainRel (R : (ℝ → n_w → ℝ) → (ℝ → n_z → ℝ) → Prop) : ℝ≥0∞ :=
+@[expose] noncomputable def loneIncrGainRel (R : (ℝ → n_w → ℝ) → (ℝ → n_z → ℝ) → Prop) : ℝ≥0∞ :=
   sSup {q | ∃ w₁ z₁ w₂ z₂, R w₁ z₁ ∧ R w₂ z₂ ∧ IsL1VecSignal (w₁ - w₂) ∧
     0 < l1SignalNorm (w₁ - w₂) ∧ q = l1SignalNorm (z₁ - z₂) / l1SignalNorm (w₁ - w₂)}
 /-- Incremental `ℒ₁` gain of an input-output operator `G`. -/
 noncomputable def loneIncrGain (G : (ℝ → n_w → ℝ) → (ℝ → n_z → ℝ)) : ℝ≥0∞ :=
   loneIncrGainRel fun w z ↦ z = G w
 /-- Incremental `ℒ_∞` gain of an input-output signal relation `R`. -/
-noncomputable def linftyIncrGainRel (R : (ℝ → n_w → ℝ) → (ℝ → n_z → ℝ) → Prop) : ℝ≥0∞ :=
+@[expose] noncomputable def linftyIncrGainRel (R : (ℝ → n_w → ℝ) → (ℝ → n_z → ℝ) → Prop) : ℝ≥0∞ :=
   sSup {q | ∃ w₁ z₁ w₂ z₂, R w₁ z₁ ∧ R w₂ z₂ ∧ IsLinftyVecSignal (w₁ - w₂) ∧
     0 < linftySignalNorm (w₁ - w₂) ∧
     q = linftySignalNorm (z₁ - z₂) / linftySignalNorm (w₁ - w₂)}
@@ -471,7 +472,7 @@ variable [Fintype m] [Fintype n]
 noncomputable def impulseResponseOp (H : ℝ → Matrix m n ℝ) (w : ℝ → n → ℝ) (t : ℝ) : m → ℝ :=
   if 0 ≤ t then ∫ τ in (0 : ℝ)..t, H (t - τ) *ᵥ w τ else 0
 theorem impulseResponseOp_def (H : ℝ → Matrix m n ℝ) (w : ℝ → n → ℝ) (t : ℝ) :
-    impulseResponseOp H w t = if 0 ≤ t then ∫ τ in (0 : ℝ)..t, H (t - τ) *ᵥ w τ else 0 := rfl
+    impulseResponseOp H w t = if 0 ≤ t then ∫ τ in (0 : ℝ)..t, H (t - τ) *ᵥ w τ else 0 := by rfl
 
 /-- Exact `ℒ₁` gain formula `max_j ∑_i ∫₀^∞ |h_{ij}(t)| dt` in `ℝ≥0∞`. -/
 noncomputable def impulseLoneFormula (H : ℝ → Matrix m n ℝ) : ℝ≥0∞ :=
@@ -481,7 +482,7 @@ noncomputable def impulseLinftyFormula (H : ℝ → Matrix m n ℝ) : ℝ≥0∞
   Finset.univ.sup fun i : m ↦ ∑ j : n, ∫⁻ t in Set.Ici (0 : ℝ), ENNReal.ofReal |H t i j|
 /-- Transpose symmetry between the linear `ℒ₁` and `ℒ_∞` impulse-response gain formulas. -/
 theorem impulseLoneFormula_eq_impulseLinftyFormula_transpose (H : ℝ → Matrix m n ℝ) :
-    impulseLoneFormula H = impulseLinftyFormula (fun t ↦ (H t)ᵀ) := rfl
+    impulseLoneFormula H = impulseLinftyFormula (fun t ↦ (H t)ᵀ) := by rfl
 /-- For SISO linear systems (`[Subsingleton m] [Subsingleton n]`), `ℒ₁` and `ℒ_∞` gains match. -/
 theorem impulseLoneFormula_eq_impulseLinftyFormula_of_subsingleton [Subsingleton m] [Subsingleton n]
     (H : ℝ → Matrix m n ℝ) : impulseLoneFormula H = impulseLinftyFormula H := by
@@ -794,24 +795,20 @@ theorem loneIncrGainRel_impulseResponseOp {H : ℝ → Matrix m n ℝ} (hH : Con
       (integrableOn_mulVec_of_continuousOn_of_integrableOn hH ht (hw₂.intervalIntegrable ht))]]
   exact l1SignalNorm_impulseResponseOp_le hH hL1
 
-/-- Exact unrestricted `ℒ₁` incremental gain of `impulseResponseOp H`. -/
+/-- Exact `ℒ₁` incremental gain of `impulseResponseOp H` on locally interval-integrable inputs. -/
 theorem loneIncrGain_impulseResponseOp {H : ℝ → Matrix m n ℝ} (hH : ContinuousOn H (Set.Ici 0)) :
-    loneIncrGain (impulseResponseOp H) = impulseLoneFormula H := by
-  refine le_antisymm ?_ (lone_lower_bound_of_continuousOn hH fun _ _ ↦ rfl)
-  refine sSup_le ?_; rintro q ⟨w₁, _, w₂, _, rfl, rfl, hL1, hpos, rfl⟩
-  refine (ENNReal.div_le_iff_le_mul (Or.inl hpos.ne') (Or.inl hL1.2.ne)).mpr
-    ((setLIntegral_mono_ae' measurableSet_Ici (ae_of_all _ fun t ht ↦
-      ENNReal.ofReal_le_ofReal <| by
-        have hint12 := integrableOn_mulVec_of_continuousOn_of_integrableOn hH ht
-          (hL1.intervalIntegrable ht)
-        by_cases h1 : IntervalIntegrable (fun τ ↦ H (t - τ) *ᵥ w₁ τ) volume 0 t
-        · rw [Pi.sub_apply, impulseResponseOp_sub_eq hH ht h1
-            (by simpa [Matrix.mulVec_sub] using h1.sub hint12)]
-        · have h2 : ¬ IntervalIntegrable (fun τ ↦ H (t - τ) *ᵥ w₂ τ) volume 0 t :=
-            fun h2 ↦ h1 (by simpa [Matrix.mulVec_sub] using hint12.add h2)
-          simp [Pi.sub_apply, impulseResponseOp_def,
-            intervalIntegral.integral_undef h1, intervalIntegral.integral_undef h2,
-            vecL1Norm_nonneg])).trans (l1SignalNorm_impulseResponseOp_le hH hL1))
+    loneIncrGainRel (fun (w : ℝ → n → ℝ) z ↦ (∀ T ≥ 0, IntervalIntegrable w volume 0 T) ∧
+      z = impulseResponseOp H w) = impulseLoneFormula H := by
+  refine le_antisymm ?_ (lone_lower_bound_of_continuousOn hH fun w hw ↦ ⟨fun _ hT ↦
+    hw.intervalIntegrable hT, rfl⟩)
+  refine sSup_le ?_; rintro q ⟨w₁, _, w₂, _, ⟨hi₁, rfl⟩, ⟨hi₂, rfl⟩, hL1, hpos, rfl⟩
+  refine (ENNReal.div_le_iff_le_mul (Or.inl hpos.ne') (Or.inl hL1.2.ne)).mpr ?_
+  rw [show l1SignalNorm (impulseResponseOp H w₁ - impulseResponseOp H w₂) =
+      l1SignalNorm (impulseResponseOp H (w₁ - w₂)) from setLIntegral_congr_fun measurableSet_Ici
+    fun t ht ↦ by rw [Pi.sub_apply, impulseResponseOp_sub_eq hH ht
+      (integrableOn_mulVec_of_continuousOn_of_integrableOn hH ht (hi₁ t ht))
+      (integrableOn_mulVec_of_continuousOn_of_integrableOn hH ht (hi₂ t ht))]]
+  exact l1SignalNorm_impulseResponseOp_le hH hL1
 
 private lemma intervalIntegrable_of_aestronglyMeasurable_isLinfty
     {w : ℝ → n → ℝ} (hw_meas : AEStronglyMeasurable w (volume.restrict (Set.Ici 0)))
@@ -986,7 +983,7 @@ private lemma sup_lintegral_abs_eq_ofReal {α β : Type*} [Fintype α] [Fintype 
     ∫ t in Set.Ici (0 : ℝ), |f a b t|)) ha₀
 
 /-- Under entrywise `IntegrableOn` on `[0, ∞)`, `impulseLoneFormula H` matches `ENNReal.ofReal`
-of the real-valued integral formula `\eqref{eq:lone-tf}`. -/
+of the real-valued integral formula (Eq. (4)). -/
 theorem impulseLoneFormula_eq_ofReal_sup' [Nonempty n] {H : ℝ → Matrix m n ℝ}
     (hInt : ∀ i j, IntegrableOn (fun t ↦ H t i j) (Set.Ici 0)) : impulseLoneFormula H =
       ENNReal.ofReal (Finset.univ.sup' Finset.univ_nonempty
@@ -994,7 +991,7 @@ theorem impulseLoneFormula_eq_ofReal_sup' [Nonempty n] {H : ℝ → Matrix m n �
   sup_lintegral_abs_eq_ofReal (fun j i t ↦ H t i j) fun j i ↦ hInt i j
 
 /-- Under entrywise `IntegrableOn` on `[0, ∞)`, `impulseLinftyFormula H` matches `ENNReal.ofReal`
-of the real-valued integral formula `\eqref{eq:linfty-tf}`. -/
+of the real-valued integral formula (Eq. (5)). -/
 theorem impulseLinftyFormula_eq_ofReal_sup' [Nonempty m] {H : ℝ → Matrix m n ℝ}
     (hInt : ∀ i j, IntegrableOn (fun t ↦ H t i j) (Set.Ici 0)) : impulseLinftyFormula H =
       ENNReal.ofReal (Finset.univ.sup' Finset.univ_nonempty
@@ -1010,7 +1007,7 @@ theorem impulseLoneFormula_eq_of_isEntrywiseNonneg [Nonempty n] {H : ℝ → Mat
         fun j : n ↦ ∑ i : m, ∫ t in Set.Ici (0 : ℝ), H t i j) := by
   rw [impulseLoneFormula_eq_ofReal_sup' hInt]; simp_rw [integral_abs_eq_integral_of_nonneg hpos]
 
-/-- Desoer--Vidyasagar / Young convolution `ℒ_p` interpolation bound `\eqref{eq:desoer-lp-bound}`:
+/-- Desoer--Vidyasagar / Young convolution `ℒ_p` interpolation bound (Eq. (3)):
 for `1 < p` and `1 / p + 1 / q = 1`, `‖H * w‖_p ≤ γ₁^{1/p} γ_∞^{1/q} ‖w‖_p`. -/
 theorem lpSignalNorm_impulseResponseOp_le {p q : ℝ} (hp : 1 < p) (hpq : 1 / p + 1 / q = 1)
     {H : ℝ → Matrix m n ℝ} (hH : ContinuousOn H (Set.Ici 0)) {w : ℝ → n → ℝ}
@@ -1107,31 +1104,31 @@ variable {n n_w n_z : Type*}
 section StateSpaceBase
 variable [Fintype n_w] [Fintype n]
 
-/-- Trajectory predicate for `\eqref{eq:open-state-space}`:
+/-- Trajectory predicate for Eq. (6):
 `ẋ(t) = f(x(t)) + B w(t)` on `[0, ∞)`, `x(0) = 0`, and `z(t) = C x(t)` on `[0, ∞)`. -/
-def IsOpenStateSpaceTraj (f : (n → ℝ) → (n → ℝ)) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
+@[expose] def IsOpenStateSpaceTraj (f : (n → ℝ) → (n → ℝ)) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (x : ℝ → n → ℝ) (w : ℝ → n_w → ℝ) (z : ℝ → n_z → ℝ) : Prop :=
   (∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt x (f (x t) + B *ᵥ w t) (Set.Ici 0) t) ∧
     x 0 = 0 ∧ ∀ t ∈ Set.Ici (0 : ℝ), z t = C *ᵥ x t
-/-- Input-output relation induced by `\eqref{eq:open-state-space}`. -/
-def openStateSpaceRel (f : (n → ℝ) → (n → ℝ)) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
+/-- Input-output relation induced by Eq. (6). -/
+@[expose] def openStateSpaceRel (f : (n → ℝ) → (n → ℝ)) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (w : ℝ → n_w → ℝ) (z : ℝ → n_z → ℝ) : Prop :=
   ∃ x : ℝ → n → ℝ, IsOpenStateSpaceTraj f B C x w z
-/-- State continuity on `[0, ∞)` for trajectories of `\eqref{eq:open-state-space}`. -/
+/-- State continuity on `[0, ∞)` for trajectories of Eq. (6). -/
 theorem IsOpenStateSpaceTraj.continuousOn_state {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {x : ℝ → n → ℝ} {w : ℝ → n_w → ℝ} {z : ℝ → n_z → ℝ}
     (htraj : IsOpenStateSpaceTraj f B C x w z) : ContinuousOn x (Set.Ici 0) :=
   fun t ht ↦ (htraj.1 t ht).continuousWithinAt
-/-- Output continuity on `[0, ∞)` for trajectories of `\eqref{eq:open-state-space}`. -/
+/-- Output continuity on `[0, ∞)` for trajectories of Eq. (6). -/
 theorem IsOpenStateSpaceTraj.continuousOn_output {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {x : ℝ → n → ℝ} {w : ℝ → n_w → ℝ} {z : ℝ → n_z → ℝ}
     (htraj : IsOpenStateSpaceTraj f B C x w z) : ContinuousOn z (Set.Ici 0) := by
   have hmul : Continuous fun v : n → ℝ ↦ C *ᵥ v := continuous_pi fun i ↦
     continuous_finsetSum Finset.univ fun j _ ↦ continuous_const.mul (continuous_apply j)
   exact (hmul.comp_continuousOn htraj.continuousOn_state).congr fun t ht ↦ htraj.2.2 t ht
-/-- Variational trajectory predicate (`\eqref{eq:open-state-space-var}`) along `(x, w)`:
+/-- Variational trajectory predicate (Eq. (18)) along `(x, w)`:
 `d(δx)/dt = ∂f(x) δx + B δw`, `δx(0) = 0`, `δz = C δx`. -/
-def IsVariationalTraj (f : (n → ℝ) → (n → ℝ)) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
+@[expose] def IsVariationalTraj (f : (n → ℝ) → (n → ℝ)) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (x dx : ℝ → n → ℝ) (dw : ℝ → n_w → ℝ) (dz : ℝ → n_z → ℝ) : Prop :=
   (∀ t ∈ Set.Ici (0 : ℝ),
     HasDerivWithinAt dx (fderiv ℝ f (x t) (dx t) + B *ᵥ dw t) (Set.Ici 0) t) ∧
@@ -1148,7 +1145,7 @@ private lemma continuousOn_vecL1Norm_of_continuousOn {α : Type*} [TopologicalSp
   exact continuousOn_finsetSum Finset.univ fun i _ ↦
     continuous_abs.comp_continuousOn ((continuous_apply i).comp_continuousOn hz)
 
-/-- Finite-horizon abstract `ℒ₁` dissipation bound (`\eqref{eq:lone-dissipation-gen}`). -/
+/-- Finite-horizon abstract `ℒ₁` dissipation bound (Eq. (7)). -/
 theorem truncatedL1SignalNorm_output_le_of_dissipation {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {ψ : (n → ℝ) → ℝ} (hψ_zero : ψ 0 = 0) {γ₁ : ℝ}
     {x₁ x₂ : ℝ → n → ℝ} {w₁ w₂ : ℝ → n_w → ℝ} {z₁ z₂ : ℝ → n_z → ℝ}
@@ -1186,7 +1183,7 @@ theorem truncatedL1SignalNorm_output_le_of_dissipation {f : (n → ℝ) → (n �
           rw [intervalIntegral.integral_neg, intervalIntegral.integral_const_mul]; rfl
   linarith [hsub_le.trans_eq hint_eq]
 
-/-- Global `ℒ₁` output bound from `\eqref{eq:lone-dissipation-gen}`. -/
+/-- Global `ℒ₁` output bound from Eq. (7). -/
 theorem l1SignalNorm_output_le_of_dissipation {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {ψ : (n → ℝ) → ℝ} (hψ_nonneg : ∀ v, 0 ≤ ψ v) (hψ_zero : ψ 0 = 0)
     {γ₁ : ℝ} (hγ : 0 ≤ γ₁) {x₁ x₂ : ℝ → n → ℝ} {w₁ w₂ : ℝ → n_w → ℝ} {z₁ z₂ : ℝ → n_z → ℝ}
@@ -1208,7 +1205,7 @@ theorem l1SignalNorm_output_le_of_dissipation {f : (n → ℝ) → (n → ℝ)} 
       Set.Icc_subset_Ici_self).intervalIntegrable_of_Icc hT) htrunc
   rwa [ENNReal.ofReal_mul hγ, ENNReal.ofReal_toReal hw_L1.2.ne] at h_le
 
-/-- Abstract `ℒ₁` incremental gain bound for `\eqref{eq:open-state-space}` via storage `ψ`. -/
+/-- Abstract `ℒ₁` incremental gain bound for Eq. (6) via storage `ψ`. -/
 theorem loneIncrGainRel_openStateSpaceRel_le {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {ψ : (n → ℝ) → ℝ} (hψ_nonneg : ∀ v, 0 ≤ ψ v) (hψ_zero : ψ 0 = 0)
     {γ₁ : ℝ} (hγ : 0 ≤ γ₁) (hdiss : ∀ w₁ z₁ w₂ z₂ x₁ x₂,
@@ -1222,7 +1219,7 @@ theorem loneIncrGainRel_openStateSpaceRel_le {f : (n → ℝ) → (n → ℝ)} {
     let ⟨hcont, hderiv⟩ := hdiss w₁ z₁ w₂ z₂ x₁ x₂ h1 h2 hw
     l1SignalNorm_output_le_of_dissipation hψ_nonneg hψ_zero hγ h1 h2 hw hcont hderiv
 
-/-- Unit-ball abstract `ℒ_∞` set-invariance bound (`\eqref{eq:linfty-gen}`). -/
+/-- Unit-ball abstract `ℒ_∞` set-invariance bound (Eqs. (8a)–(8b)). -/
 theorem linftySignalNorm_output_le_of_unit_invariance {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {X : Set (n → ℝ)} {γ_inf : ℝ} (hγ : 0 ≤ γ_inf)
     (hX_out : ∀ v ∈ X, ‖C *ᵥ v‖ ≤ γ_inf) {x₁ x₂ : ℝ → n → ℝ} {w₁ w₂ : ℝ → n_w → ℝ}
@@ -1235,7 +1232,7 @@ theorem linftySignalNorm_output_le_of_unit_invariance {f : (n → ℝ) → (n �
   rw [Pi.sub_apply, htraj₁.2.2 t ht, htraj₂.2.2 t ht, ← Matrix.mulVec_sub]
   exact hX_out _ (hX_inv hw t ht)
 
-/-- Scaled set-invariance output bound for `\eqref{eq:open-state-space}`. -/
+/-- Scaled set-invariance output bound for Eq. (6). -/
 theorem linftySignalNorm_output_le_of_scaled_invariance {f : (n → ℝ) → (n → ℝ)}
     {B : Matrix n n_w ℝ} {C : Matrix n_z n ℝ} {X : Set (n → ℝ)} {γ_inf : ℝ} (hγ : 0 ≤ γ_inf)
     (hX_out : ∀ v ∈ X, ‖C *ᵥ v‖ ≤ γ_inf) {x₁ x₂ : ℝ → n → ℝ} {w₁ w₂ : ℝ → n_w → ℝ}
@@ -1264,7 +1261,7 @@ theorem linftySignalNorm_output_le_of_scaled_invariance {f : (n → ℝ) → (n 
       Matrix.mulVec_smul, norm_smul, Real.norm_of_nonneg hR_pos.le]
     exact (mul_le_mul_of_nonneg_left (hX_out v hv) hR_pos.le).trans_eq (mul_comm _ _)
 
-/-- Abstract `ℒ_∞` incremental gain bound (`\eqref{eq:linfty-gen}`) from scaled set invariance. -/
+/-- Abstract `ℒ_∞` incremental gain bound (Eqs. (8a)–(8b)) from scaled set invariance. -/
 theorem linftyIncrGainRel_openStateSpaceRel_le {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {X : Set (n → ℝ)} {γ_inf : ℝ} (hγ : 0 ≤ γ_inf)
     (hX_out : ∀ v ∈ X, ‖C *ᵥ v‖ ≤ γ_inf) (hX_scaled : ∀ w₁ z₁ w₂ z₂ x₁ x₂,
@@ -1300,7 +1297,7 @@ private lemma variational_homotopy_ftc {f : (n → ℝ) → (n → ℝ)} {B : Ma
         ((htraj s (Set.Ioo_subset_Icc_self hs')).2.2 t ht))
     (hδz_cont.intervalIntegrable_of_Icc zero_le_one)⟩
 
-/-- Variational homotopy inequality Eq. (9) in `ℒ_∞`. -/
+/-- Variational homotopy inequality Eq. (19) in `ℒ_∞`. -/
 theorem linftySignalNorm_sub_le_of_variational {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {γ : ℝ} (hγ : 0 ≤ γ) {w₀ w₁ : ℝ → n_w → ℝ}
     (hw_inf : IsLinftyVecSignal (w₁ - w₀)) {x δx : ℝ → ℝ → n → ℝ} {z δz : ℝ → ℝ → n_z → ℝ}
@@ -1327,7 +1324,7 @@ theorem linftySignalNorm_sub_le_of_variational {f : (n → ℝ) → (n → ℝ)}
       zero_le_one) intervalIntegrable_const fun s hs ↦ (linftySignalNorm_le_ofReal_iff
         (δz s) hM).mp ((hvar_bd s hs).trans_eq hM_eq.symm) t ht).trans_eq (by simp))
 
-/-- Variational homotopy inequality Eq. (9) in `ℒ₁`. -/
+/-- Variational homotopy inequality Eq. (19) in `ℒ₁`. -/
 theorem l1SignalNorm_sub_le_of_variational {f : (n → ℝ) → (n → ℝ)} {B : Matrix n n_w ℝ}
     {C : Matrix n_z n ℝ} {γ : ℝ} {w₀ w₁ : ℝ → n_w → ℝ} {x δx : ℝ → ℝ → n → ℝ}
     {z δz : ℝ → ℝ → n_z → ℝ} (htraj : ∀ s ∈ Set.Icc (0 : ℝ) 1,

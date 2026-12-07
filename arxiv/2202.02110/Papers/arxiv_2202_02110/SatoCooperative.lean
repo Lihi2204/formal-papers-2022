@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Mross, Pin-Hsun Lin, Eduard A.
    Jorswieck, "New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-   Blocklength Constraints", arXiv:2202.02110 (v1), https://arxiv.org/abs/2202.02110. Original
+   Blocklength Constraints", arXiv:2202.02110 (v2), https://arxiv.org/abs/2202.02110. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module develops the measure-theoretic reduction and Berry–Esseen outage t
 the cooperative Sato outer bound in Appendix B (,
 `\eqref{eq:id_het_bl}`–`\eqref{eq:converse_prob_lb}`) of Marcel Mross, Pin-Hsun Lin, and Eduard A.
 Jorswieck, *New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-Blocklength Constraints* (`arXiv:2202.02110v1`).
+Blocklength Constraints* (`arXiv:2202.02110v2`).
 
 At the optimal correlation $\rho_1 = \sqrt{h_1 / h_2}$ ($0 \le h_1 < h_2$), the stronger receiver's
 output $Y_{2,i}$ is a sufficient statistic for $X_i$ given $(Y_{1,i}, Y_{2,i})$. Consequently, the
@@ -46,7 +46,7 @@ while preserving the quadratic Gaussian information density and standard Gaussia
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.02110v1`):
+`main.tex` (`arXiv:2202.02110v2`):
 - Appendix B (`\eqref{eq:id_het_bl}`–`\eqref{eq:converse_prob_lb}`, lines 391–435):
   `coopGainProfile`, `coopEffectiveKernel`, `coopEffectiveDensity`, `coopEffectiveRefDensity`,
   `coop_spc_outage_lower_bound`.

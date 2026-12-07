@@ -52,12 +52,12 @@ $\Omega = (0, 1)^d$ ($\overline{\Omega} = [0, 1]^d$) in `EuclideanSpace ℝ (Fin
 ## Source correspondence
 
 Corresponds to `Error_MRM_SINUMv0.tex` (`arXiv:2206.07474v1`):
-- Section 2.2 & Section 2.4 (`\label{theorem:main_N}`, lines 129, 170,
+- Section 2.2 & Section 2.4 (Theorem 2.4, lines 129, 170,
   248--275): Lipschitz domain hypothesis on $\Omega$, unit-cube domain $\Omega = (0, 1)^d$ with
   closure $[0, 1]^d$, and uniform interior/boundary sampling distributions.
-- Section 4.2 (`\label{sec:rc_complexity}`, lines 566, 764--770):
+- Section 4.2 (lines 566, 764--770):
   coordinate bounds $|x_j| \le 1$, $|n_j| \le 1$, and rectangular boundary normal structure.
-- Section 5.2 (`\label{eq:elliptic_D}`, lines 861--930): unit-cube
+- Section 5.2 (lines 861--930): unit-cube
   Dirichlet and homogeneous Neumann $\sum_{i=1}^d \cos(\pi x_i)$ benchmark geometry.
 
 ## Formalization Notes

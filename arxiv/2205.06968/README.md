@@ -1,5 +1,7 @@
 # `arxiv-2205.06968`: No-Regret Learning for Repeated Non-Cooperative Games with Lossy Bandits
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, module system) formalization of Wenting Liu, Jinlong Lei, Peng Yi, and
 Yiguang Hong, *No-regret learning for repeated non-cooperative games with lossy bandits*,
 `arXiv:2205.06968v1` (2022).

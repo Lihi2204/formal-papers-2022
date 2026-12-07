@@ -1,11 +1,13 @@
-# Pointwise Attractors Which Are Not Strict (`arXiv:2206.03244v1`)
+# Pointwise Attractors Which Are Not Strict (`arXiv:2206.03244v3`)
 
-Lean 4 formalization of Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v3`).
 
 ## Scope
 
 - All definitions, constructions, lemmas, propositions, theorems, corollaries, examples, and remarks from the compiled LaTeX source (`Pointwise_and_strict_attractors_22_after_review.tex`) are formalized in `namespace Papers.arxiv_2206_03244` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- Six minor mathematical discrepancies in `arXiv:2206.03244v1` (degenerate endpoints $a = b$ in Example 3.8, missing continuity/gluing hypothesis for infinite unions in Lemma 3.9, non-homeomorphic half-open parametrization in Example 3.11, exponent $2^n - 1$ vs. $2n - 1$ in Example 3.12, one-map collapse at $m = 1$ in Remark 4.4, and exterior-basin behavior $x \in B_p(A, W) \setminus D$ in Theorem 5.1) are documented with adjusted formulations and compiling counterexamples in `## Formalization Notes`.
+- Six minor mathematical discrepancies in `arXiv:2206.03244v3` (degenerate endpoints $a = b$ in Example 3.8, missing continuity/gluing hypothesis for infinite unions in Lemma 3.9, non-homeomorphic half-open parametrization in Example 3.11, exponent $2^n - 1$ vs. $2n - 1$ in Example 3.12, one-map collapse at $m = 1$ in Remark 4.4, and exterior-basin behavior $x \in B_p(A, W) \setminus D$ in Theorem 5.1) are documented with adjusted formulations and compiling counterexamples in `## Formalization Notes`.
 
 ## Module Map
 
@@ -26,7 +28,7 @@ Lean 4 formalization of Magdalena Nowak, *Pointwise attractors which are not str
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies observed in the compiled LaTeX source (`Pointwise_and_strict_attractors_22_after_review.tex`) of Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v1`), together with adjusted formulations and compiling counterexamples.
+The notes below record mathematical discrepancies observed in the compiled LaTeX source (`Pointwise_and_strict_attractors_22_after_review.tex`) of Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v3`), together with adjusted formulations and compiling counterexamples.
 
 1. **Example 3.8: degenerate interval $a = b$**
    - **Source statement**: For an arbitrary interval $[a, b] \subset \mathbb{R}$, $\frac{(x - a)^2}{b - a} + a$ and $\sqrt{(x - a)(b - a)} + a$ are stated to be ALR-maps on $[a, b]$.
@@ -62,9 +64,9 @@ The notes below record mathematical discrepancies observed in the compiled LaTeX
 
 - **Title**: Pointwise attractors which are not strict
 - **Author / Creator**: Magdalena Nowak
-- **Preprint**: `arXiv:2206.03244v1` (<https://arxiv.org/abs/2206.03244>)
+- **Preprint**: `arXiv:2206.03244v3` (<https://arxiv.org/abs/2206.03244>)
 - **Copyright**: Copyright © 2022 Magdalena Nowak
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>; legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Warranty Disclaimer**: Provided as-is without warranties of any kind (see CC BY 4.0 §5, <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Adaptation / Modification Notice**: This directory and [Papers/arxiv_2206_03244.lean](Papers/arxiv_2206_03244/) are an AI-generated Lean 4 formalization adapted from `arXiv:2206.03244v1`, translating the mathematical definitions, statements, and proofs into formal Lean 4 code and accompanying documentation.
+- **Adaptation / Modification Notice**: This directory and [Papers/arxiv_2206_03244.lean](Papers/arxiv_2206_03244/) are an AI-generated Lean 4 formalization adapted from `arXiv:2206.03244v3`, translating the mathematical definitions, statements, and proofs into formal Lean 4 code and accompanying documentation.
 - **Non-Endorsement Notice**: No endorsement of this formalization by Magdalena Nowak is implied.

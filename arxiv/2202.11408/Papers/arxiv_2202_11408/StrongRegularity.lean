@@ -52,10 +52,10 @@ Results for Higher Order Elliptic Operators* (`arXiv:2202.11408v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` Section 2: Theorem 2.1 (`\label{thm}`),
-Lemma 2.5 (`\label{lem:2}`), Proposition 2.6 (`\label{observation}`), and Proposition 2.7
-(`\label{prop}`). These proofs use standard Lean axioms together with the classical Dirichlet-ball
-elliptic resolvent pillar `HigherOrderElliptic.browder_dirichlet_ball_resolvent`.
+Corresponds to `main.tex` Section 2: Theorem 2.1,
+Lemma 2.5, Proposition 2.6, and Proposition 2.7. These proofs use standard Lean axioms together
+with the classical Dirichlet-ball elliptic resolvent theorem
+`HigherOrderElliptic.browder_dirichlet_ball_resolvent`.
 
 ## Formalization notes
 

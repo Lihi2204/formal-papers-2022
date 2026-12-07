@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 
 Formalizes Section 3.1 (*"Finding the Orbital Plane"*, Equations 22–26) and Section 3.2.1
 (*"Selecting an Initial Guess"*, Equations 27–32) of John A. Christian, *"Initial Orbit
-Determination from Only Heading Measurements"* (`arXiv:2210.10120v1`):
+Determination from Only Heading Measurements"* (`arXiv:2210.10120v2`):
 
 1. **Orbital plane null-space equation and two-heading plane determination (Section 3.1,
    Equation 22)**:

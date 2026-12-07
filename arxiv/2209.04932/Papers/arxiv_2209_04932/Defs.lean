@@ -52,17 +52,17 @@ polynomials with variables restricted to subsets of $\mathbb{F}_p$* (`arXiv:2209
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`):
-- Definition `\label{bias of a function}`: `charOf`, `biasCharSet`, `biasCharPMF`, `biasSet`,
+- Definition 1.2 (bias of a function): `charOf`, `biasCharSet`, `biasCharPMF`, `biasSet`,
   `biasPMF`, `biasMultilinearSet`, `biasMultilinearPMF`, `biasUniform`.
-- Definition `\label{rank of a polynomial}`: `HasPolyRankDegLe`, `polyRankDeg`, `AgreesOn`,
+- Definition 1.3 (rank of a polynomial): `HasPolyRankDegLe`, `polyRankDeg`, `AgreesOn`,
   `polyRankDegOn`, `polyRank`, `polyRankOn`, `polyRankOnRaw`.
-- Weighted box norm definition (Section 2): `boxNormFourth`, `boxNorm`.
+- Weighted box norm definition (Definition 2.5): `boxNormFourth`, `boxNorm`.
 - Distribution convolution and set density (Section 3): `pmfNeg`, `pmfAdd`, `pmfSub`, `pmfNsmul`,
   `pmfPi`, `pmfPow`, `iterSumset`, `pmfDensity`.
 
 ## Formalization notes
 
-Definition `\label{rank of a polynomial}` defines $\mathrm{rk}_S P$ without bounding
+Definition 1.3 (rank of a polynomial) defines $\mathrm{rk}_S P$ without bounding
 $\deg P' \le \deg P$ (recorded as `polyRankOnRaw`); `polyRankOn` adds $\deg P' \le \deg P$. For
 $d \ge 2$ and $P$ agreeing on $S^n$ with a nonzero constant, `polyRankOn S P = 0` while
 `polyRankDegOn d S P = 1`; the sharp bounds are `polyRankDegOn_le_polyRankOn_add_one` and

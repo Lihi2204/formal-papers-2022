@@ -1,5 +1,7 @@
 # The Geodesic Cover Problem for Butterfly Networks (`arXiv:2210.12675v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`Papers.arxiv_2210_12675`) of all results and proofs in Paul Manuel, Sandi Klavžar, R. Prabha, and Andrew Arokiaraj, *The geodesic cover problem for butterfly networks* (`geodesic_cover_problem.tex`, `arXiv:2210.12675v3`, *Fundamenta Informaticae* 194(3), 2025). Every declaration lives strictly inside `namespace Papers.arxiv_2210_12675` and is verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes

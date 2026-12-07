@@ -73,7 +73,7 @@ Formalization of Section 7.2 ("The two types of quantum processes") and Section 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -106,8 +106,8 @@ noncomputable def unitaryEvolution {U : Type*} [Fintype U] [DecidableEq U]
 /-- Definitional unfolding of `unitaryEvolution`. -/
 theorem unitaryEvolution_def {U : Type*} [Fintype U] [DecidableEq U]
     (H : Matrix U U ℂ) (t : ℝ) :
-    unitaryEvolution H t = NormedSpace.exp ((t : ℂ) • (Complex.I • H)) :=
-  rfl
+    unitaryEvolution H t = NormedSpace.exp ((t : ℂ) • (Complex.I • H)) := by
+  unfold unitaryEvolution; rfl
 
 /-- At `t = 0`, `unitaryEvolution H 0 = 1`. -/
 @[simp]
@@ -179,8 +179,8 @@ noncomputable def coherentTransitionProb {ι V : Type*} [Fintype ι] [NormedAddC
 /-- Definitional unfolding of `coherentTransitionProb`. -/
 theorem coherentTransitionProb_def {ι V : Type*} [Fintype ι] [NormedAddCommGroup V]
     [InnerProductSpace ℂ V] (α : ι → ℂ) (φ : ι → V) (χ : V) :
-    coherentTransitionProb α φ χ = ‖∑ i : ι, α i * inner ℂ χ (φ i)‖ ^ 2 :=
-  rfl
+    coherentTransitionProb α φ χ = ‖∑ i : ι, α i * inner ℂ χ (φ i)‖ ^ 2 := by
+  unfold coherentTransitionProb; rfl
 
 /-- Incoherent transition probability `∑ i, ‖α i * ⟪χ, φ i⟫‖ ^ 2` obtained by summing individual
 branch probabilities when alternatives are distinguishable in principle (Section 7.3). -/
@@ -191,8 +191,8 @@ noncomputable def incoherentTransitionProb {ι V : Type*} [Fintype ι] [NormedAd
 /-- Definitional unfolding of `incoherentTransitionProb`. -/
 theorem incoherentTransitionProb_def {ι V : Type*} [Fintype ι] [NormedAddCommGroup V]
     [InnerProductSpace ℂ V] (α : ι → ℂ) (φ : ι → V) (χ : V) :
-    incoherentTransitionProb α φ χ = ∑ i : ι, ‖α i * inner ℂ χ (φ i)‖ ^ 2 :=
-  rfl
+    incoherentTransitionProb α φ χ = ∑ i : ι, ‖α i * inner ℂ χ (φ i)‖ ^ 2 := by
+  unfold incoherentTransitionProb; rfl
 
 /-- **Feynman's Rule (distinguishable alternatives, Section 7.3)**: if an interaction records the
 alternative branches `i : ι` in mutually orthonormal environment states `e : ι → E`

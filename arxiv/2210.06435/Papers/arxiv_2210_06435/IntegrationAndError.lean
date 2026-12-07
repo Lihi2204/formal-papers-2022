@@ -48,10 +48,11 @@ This module formalizes Sections 3, 5, and 6 of Aparna M P and P Paramanathan,
   `double_integral_tendsto`, `double_integral_tendsto_of_leastSquares`): modulus of continuity
   $w_f(\delta)$ from `PaperLib.Probability.FunctionalLimit.Modulus`, uniform approximation
   error bounds (Lemma 6.1, including both the unconditional barycentric bound $k' = 1$ and the
-  repaired determinantal bound dividing by $\min_n |\Delta_n|$; see
-  `Papers/arxiv_2210_06435/README.md`, *Formalization Notes*), the least-squares modulus bound
-  $|\alpha_{n7}^*| \le w_f(\delta) k_h'$, and convergence of the interpolants and double integrals
-  as $\delta \to 0^+$ (Theorem 6.1).
+  repaired determinantal bound dividing by $\min_n |\Delta_n|$; see `README.md`,
+  *Formalization Notes*), the least-squares modulus bound $|\alpha_{n7}^*| \le w_f(\delta) k_h'$,
+  and convergence of the interpolants and double integrals as $\delta \to 0^+$ (Theorem 6.1,
+  with explicit scaling-decay bound `halpha_le` in `double_integral_tendsto` and least-squares
+  specialization `double_integral_tendsto_of_leastSquares`).
 
 ## Main declarations
 
@@ -117,7 +118,14 @@ This module formalizes Sections 3, 5, and 6 of Aparna M P and P Paramanathan,
   ($k' = 1$, `bfif_sup_error_bary_le`) and the repaired determinantal bound
   ($k' = 12 \max_{n,j}|x_{nj}| \max_{n,j}|y_{nj}| / \min_n |\Delta_n|$, `bfif_sup_error_det_le`)
   are formalized here.
-- See `Papers/arxiv_2210_06435/README.md` (*Formalization Notes*).
+- Theorem 6.1 (`main.tex`, lines 499–531): the literal statement leaves $\overline{\alpha_{n7}}$
+  unconstrained, whereas convergence uses $|\alpha_{n7}| \le w_f(\delta_m) k_h'$ (`main.tex`,
+  lines 518–525). `double_integral_tendsto` makes `halpha_le` explicit (refuted without it in
+  `erratum4_theorem6_1_unconstrained_alpha7_counterexample`), and
+  `double_integral_tendsto_of_leastSquares` specializes to Section 5's
+  `subTriangleLeastSquaresAlpha7` compatible with `ValidTriangulation` (witnessed by
+  `leastSquares_double_integral_tendsto_witness`).
+- See `README.md` (*Formalization Notes*).
 -/
 
 namespace Papers.arxiv_2210_06435
@@ -138,7 +146,8 @@ theorem bfifExt_eq_of_mem (D : TriangulationIFSData) (hvalid : D.ValidTriangulat
     {p : Point2} (hp : p ∈ D.base.domain) :
     D.bfifExt hvalid p = (D.rbFixedPoint hvalid).toContinuousMap ⟨p, hp⟩ := by
   classical
-  dsimp [bfifExt]
+  change (if h : p ∈ D.base.domain then
+    (D.rbFixedPoint hvalid).toContinuousMap ⟨p, h⟩ else 0) = _
   split_ifs
   rfl
 
@@ -638,9 +647,8 @@ theorem subTriangleLeastSquaresObj_def (D : TriangulationIFSData) (n : D.ι)
     D.subTriangleLeastSquaresObj n pts zVals α =
       ∑ l : Fin S,
         (zVals l - D.subPlane n (pts l) -
-          α * (D.subPlane n - D.basePlane) (D.baseAffineInv n (pts l))) ^ 2 := by
-  unfold subTriangleLeastSquaresObj
-  rfl
+          α * (D.subPlane n - D.basePlane) (D.baseAffineInv n (pts l))) ^ 2 :=
+  (by unfold subTriangleLeastSquaresObj; rfl : D.subTriangleLeastSquaresObj n pts zVals α = _)
 
 /-- Section 5 (Equation (13)): Subtriangle least-squares vertical scaling factor
 $$\alpha_{n7}^* = \frac{\sum_{l=0}^{S-1} (z_{nl} - h_n(p_l)) u_{nl}}{\sum_{l=0}^{S-1} u_{nl}^2},
@@ -657,9 +665,9 @@ theorem subTriangleLeastSquaresAlpha7_def (D : TriangulationIFSData) (n : D.ι)
         (zVals l - D.subPlane n (pts l)) *
           (D.subPlane n - D.basePlane) (D.baseAffineInv n (pts l))) /
       (∑ l : Fin S,
-        ((D.subPlane n - D.basePlane) (D.baseAffineInv n (pts l))) ^ 2) := by
-  unfold subTriangleLeastSquaresAlpha7
-  rfl
+        ((D.subPlane n - D.basePlane) (D.baseAffineInv n (pts l))) ^ 2) :=
+  (by unfold subTriangleLeastSquaresAlpha7; rfl :
+    D.subTriangleLeastSquaresAlpha7 n pts zVals = _)
 
 /-- Section 5 (Equation (13)): `subTriangleLeastSquaresAlpha7` minimizes
 `subTriangleLeastSquaresObj` over all $\alpha \in \mathbb{R}$, and hence is a feasible minimizer
@@ -875,8 +883,7 @@ theorem subPlane_approx_error_bary_le (D : TriangulationIFSData) (f : C(D.base.d
     _ = f.modulusOfContinuity δ := by rw [hsum, one_mul]
 
 /-- Repaired determinantal plane approximation error bound (Section 6, Equation (16),
-lines 471 & 479, restoring the omitted denominator $\min_n |\Delta_n|$; see
-`Papers/arxiv_2210_06435/README.md`):
+lines 471 & 479, restoring the omitted denominator $\min_n |\Delta_n|$; see `README.md`):
 $$|f(p) - h_n(p)| \le w_f(\delta) \cdot
 \frac{12 \max_{n,j}|x_{nj}| \max_{n,j}|y_{nj}|}{\min_n |\Delta_n|}.$$ -/
 theorem subPlane_approx_error_det_le (D : TriangulationIFSData) (f : C(D.base.domain, ℝ))

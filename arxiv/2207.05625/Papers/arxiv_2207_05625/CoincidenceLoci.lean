@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,9 +27,9 @@ import TauCeti.Analysis.Calculus.FDeriv.Prod
 /-!
 # Resonance Coincidence Loci, Disconnected Surfaces, and Smooth Branch Parametrization
 
-Formalization of the resonance subsection (`\subsection{Resonance}`, Section 4.1) of
+Formalization of the resonance subsection ("Resonance", Section 4.1) of
 A. C. Alvarez, J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical
-modeling* (`arXiv:2207.05625v1`), covering the saturation–chemical coincidence residual
+modeling* (`arXiv:2207.05625v2`), covering the saturation–chemical coincidence residual
 $\mathcal{G}_\Lambda$, the coincidence locus $\Gamma_\Lambda$, the global two-branch decomposition
 $\Gamma_\Lambda = \Gamma_{1, \Lambda} \cup \Gamma_{2, \Lambda}$ across the saturation inflection
 surface $s = s^*(y)$ for external chemical eigenvalues $\Lambda(y) \notin [0, 1]$, neighborhood
@@ -38,7 +38,7 @@ coincidence surfaces, $C^n$ smoothness of the branch maps $y \mapsto s_\Lambda^1
 $y \mapsto s_\Lambda^2(y)$ via the Banach-space implicit function theorem, and the comparison
 criterion for coinciding chemical characteristic speeds, proved under standard Lean axioms.
 
-Stationary rock adsorption decoupling (`Corollary `) is formalized upstream in
+Stationary rock adsorption decoupling (Corollary 3) is formalized upstream in
 `Papers.arxiv_2207_05625.EigenpairLifting` (`chemPencil_eq_of_fderiv_eq_zero`,
 `chemPencil_const_rr`).
 
@@ -65,16 +65,16 @@ Stationary rock adsorption decoupling (`Corollary `) is formalized upstream in
 ## Source correspondence
 
 - Source file: `Surfacecomplexx1.tex`, Section 4.1
-  (`\subsection{Resonance}`, lines 586–628).
-- Coincidence residual and locus (`\eqref{gfun}`, lines 590–594):
+  ("Resonance", lines 586–628).
+- Coincidence residual and locus (Eq. (50), lines 590–594):
   `coincidenceResidual`, `coincidenceLocus`, `saturationSpeed_sub_chemicalSpeed`,
   `saturationSpeed_eq_chemicalSpeed_iff`,
   `mem_coincidenceLocus_iff_saturationSpeed_eq_chemicalSpeed`.
-- Stationary rock adsorption (`Corollary `, lines 596–601): formalized in
+- Stationary rock adsorption (Corollary 3, lines 596–601): formalized in
   `Papers.arxiv_2207_05625.EigenpairLifting` (`chemPencil_eq_of_fderiv_eq_zero`,
   `chemPencil_const_rr`).
-- Disconnected two-branch surface decomposition and IFT regularity (`Lemma `,
-  `\eqref{gam1}`–`\eqref{gam1a}`, lines 604–620):
+- Disconnected two-branch surface decomposition and IFT regularity (Lemma 4,
+  Eqs. (51)–(52), lines 604–620):
   `coincidenceLeftBranch`, `coincidenceRightBranch`, `coincidenceLeftLocus`,
   `coincidenceRightLocus`, `coincidenceLocus_slice_eq_pair`, `coincidenceLocus_inter_eq_union`,
   `disjoint_coincidenceLeftLocus_coincidenceRightLocus`, `hasDerivAt_coincidenceResidual`,
@@ -85,12 +85,12 @@ Stationary rock adsorption decoupling (`Corollary `) is formalized upstream in
   `separatedNhds_coincidenceLeftLocus_coincidenceRightLocus_of_continuousOn_deriv2`,
   `not_isPreconnected_coincidenceLocus_inter`, `coincidenceLeftMap`, `coincidenceRightMap`,
   `contDiffAt_coincidenceLeftMap`, `contDiffAt_coincidenceRightMap`.
-- Coincidence between distinct chemical eigenvalues (`Lemma `, lines 623–627):
+- Coincidence between distinct chemical eigenvalues (Lemma 5, lines 623–627):
   `chemicalSpeed_eq_iff`, `eq_or_eq_of_chemicalSpeed_eq`.
 
 ## Formalization Notes
 
-- In the proof of Lemma  (`Surfacecomplexx1.tex`, line 618), the identity
+- In the proof of Lemma 4 (`Surfacecomplexx1.tex`, line 618), the identity
   $\partial_s \mathcal{G}_{\Lambda_i}(s, y) = \partial_s^2 f(s, y) +
   (\lambda_{\Lambda_i} - \lambda_s) / (s - \Lambda_i)$ omits the rescaling factor $\varphi / u$
   multiplying $\lambda_{\Lambda_i} - \lambda_s$; `hasDerivAt_coincidenceResidual` and
@@ -126,11 +126,13 @@ theorem coincidenceResidual_def (f Λ : ℝ → EuclideanSpace ℝ (Fin m) → �
     coincidenceResidual f Λ s y =
       deriv (fun t ↦ f t y) s - (f s y - Λ s y) / (s - Λ s y) := by rfl
 
-@[simp, grind =]
+/-- For a constant eigenvalue field $\Lambda \equiv c$ away from the singularity $s = c$,
+`coincidenceResidual` reduces to $\partial_s f(s, y)$ whenever $f(s, y) = c$. -/
 theorem coincidenceResidual_const_self (f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ)
-    (s : ℝ) (y : EuclideanSpace ℝ (Fin m)) :
-    coincidenceResidual f (fun _ _ ↦ s) s y = deriv (fun t ↦ f t y) s := by
-  simp [coincidenceResidual_def]
+    {c s : ℝ} {y : EuclideanSpace ℝ (Fin m)} (hs : s ≠ c) (hf : f s y = c) :
+    coincidenceResidual f (fun _ _ ↦ c) s y = deriv (fun t ↦ f t y) s := by
+  have _ := hs
+  rw [coincidenceResidual_def, hf, sub_self, zero_div, sub_zero]
 
 theorem coincidenceResidual_eq_zero_iff (f Λ : ℝ → EuclideanSpace ℝ (Fin m) → ℝ)
     (s : ℝ) (y : EuclideanSpace ℝ (Fin m)) :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Igor V. Kravchenko,
    Michiel E. Hochstenbach, M. Rosário Oliveira, "On the trace ratio method and Fisher's
-   discriminant analysis for robust multigroup classification", arXiv:2211.08120v1,
+   discriminant analysis for robust multigroup classification", arXiv:2211.08120v2,
    https://arxiv.org/abs/2211.08120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ scatter matrices and FDA/trace-ratio coefficient matrices for Simulation Scenari
 removal via range projection, and full-dimension `k = p` distance and affine-equivariance contrast
 in `namespace Papers.«arxiv-2211.08120»` under standard Lean axioms.
 
-## Source correspondence (`arXiv:2211.08120v1`, `RobTRatios_v2.tex`)
+## Source correspondence (`arXiv:2211.08120v2`, `RobTRatios_v2.tex`)
 - Section 4 (`\label{sec:rob}`, `\label{eq:sbsw-rob}`, Steps (i)–(iv)): `robustGlobalMean`,
   `robustBetweenScatter`, `robustWithinScatter`, `posDef_robustWithinScatter`,
   `rank_robustBetweenScatter_le`, `isPencilEigenpair_iff_mul_inv_mul`, `projectedRobustLDAScore`,
@@ -44,7 +44,7 @@ in `namespace Papers.«arxiv-2211.08120»` under standard Lean axioms.
   `exists_fda_fullDim_not_distance_preserving_and_non_equivariant_differs`.
 
 ## Formalization notes
-In `arXiv:2211.08120v1`, Section 5.1, Table 1 (`\label{tab:scheme}`) gives row 3 of `M^(III)` as
+In `arXiv:2211.08120v2`, Section 5.1, Table 1 (`\label{tab:scheme}`) gives row 3 of `M^(III)` as
 `[1, 0, 1, 0]` (`B^(III) = diag(50, 9/2, 1/4)`), so `[0, 1, 0.125]ᵀ` in `\label{eq:V_scenario II}`
 is not a generalized eigenvector (`errata_scenarioIII_v2_not_genEigenvector`); the exact second
 generalized eigenvector is `[0, 1, -64 + √4114]ᵀ` (`scenarioIIIFDA_v2_eigenpair`), while

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2209.05169v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *On the application of the generating series for nonlinear systems with polynomial stiffness*
 - **Authors**: Tristan Gowdridge, Nikolaos Dervilis, Keith Worden
 - **Source**: [arXiv:2209.05169](https://arxiv.org/abs/2209.05169) (`arXiv:2209.05169v1`, compiled source `imac_21_TG_1.tex` and `figures/Figure_1.tex`)

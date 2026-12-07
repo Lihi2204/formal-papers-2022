@@ -12,9 +12,9 @@ module
 -/
 
 public import PaperLib.Order.Lattice.LatticeSheaf
-public import Papers.arxiv_2212_02902.LatticeSheaves
 
 import Mathlib.Data.Fin.VecNotation
+import Papers.arxiv_2212_02902.LatticeSheaves
 
 /-!
 # Pointwise Right Kan Extension Preserves Lattice Basis Sheaves
@@ -30,18 +30,18 @@ lattice sheaf on `L`.
 
 - `Papers.arxiv_2212_02902.isLimitBasisRanCoverCone`,
   `Papers.arxiv_2212_02902.basisRanCoverIso`: `coverLemma` (`categorytheory.tex`,
-  ), proving that `Order.basisRanCoverCone B G α` is a limiting cone over
+  Lemma 4), proving that `Order.basisRanCoverCone B G α` is a limiting cone over
   `Order.basisPresheafDiag B G α` and inducing the canonical isomorphism
   `(Order.basisRan B G).obj (op (⨆ i, α i)) ≅ limit (Order.basisPresheafDiag B G α)`.
 - `Papers.arxiv_2212_02902.isLatticeSheaf_basisRan`: `lemma1` (`categorytheory.tex`,
-  ), proving that `Order.basisRan B G` satisfies `Order.IsLatticeSheaf` whenever
+  Theorem 1), proving that `Order.basisRan B G` satisfies `Order.IsLatticeSheaf` whenever
   `G` satisfies `Order.IsBasisSheaf B G`.
 
 ## Source correspondence
 
 - `categorytheory.tex`, Section 4:
-  -  (lines 174–212).
-  -  (lines 216–268).
+  - Lemma 4 (`coverLemma`, lines 174–212).
+  - Theorem 1 (`lemma1`, lines 216–268).
 
 ## Formalization Notes
 
@@ -62,7 +62,7 @@ variable {L : Type u} [DistribLattice L] [BoundedOrder L]
 variable (B : Set L) [IsLatticeBasis B]
 variable {C : Type v} [Category.{w} C]
 
-/-- `coverLemma` (`categorytheory.tex`, ): for any basis sheaf `G` and finite
+/-- `coverLemma` (`categorytheory.tex`, Lemma 4): for any basis sheaf `G` and finite
 tuple `α : Fin n → ↥B`, `Order.basisRanCoverCone B G α` is a limiting cone over
 `Order.basisPresheafDiag B G α`. -/
 noncomputable def isLimitBasisRanCoverCone (G : (↥B)ᵒᵖ ⥤ C) (hG : IsBasisSheaf B G)
@@ -280,7 +280,7 @@ noncomputable def isLimitBasisRanCoverCone (G : (↥B)ᵒᵖ ⥤ C) (hG : IsBasi
             ((inf_le_left.trans inf_le_left).trans hu) hba_le]
       rw [hpair_u, hmij]
 
-/-- Isomorphism form of `coverLemma` (`categorytheory.tex`, ):
+/-- Isomorphism form of `coverLemma` (`categorytheory.tex`, Lemma 4):
 `(basisRan B G).obj (op (⨆ i, α i)) ≅ limit (basisPresheafDiag B G α)`. -/
 noncomputable def basisRanCoverIso (G : (↥B)ᵒᵖ ⥤ C) (hG : IsBasisSheaf B G)
     [Functor.HasPointwiseRightKanExtension (inclusionOp B) G]
@@ -308,7 +308,7 @@ private lemma sup_append_eq {L' : Type u} [SemilatticeSup L'] [OrderBot L']
       _ ≤ Finset.univ.sup (Fin.append β γ) :=
           Finset.le_sup (f := Fin.append β γ) (Finset.mem_univ (Fin.natAdd n j))
 
-/-- `lemma1` (`categorytheory.tex`, ): the pointwise right Kan extension
+/-- `lemma1` (`categorytheory.tex`, Theorem 1): the pointwise right Kan extension
 `Order.basisRan B G` of any basis sheaf `G : (↥B)ᵒᵖ ⥤ C` is a lattice sheaf on `L`. -/
 theorem isLatticeSheaf_basisRan (G : (↥B)ᵒᵖ ⥤ C) (hG : IsBasisSheaf B G)
     [Functor.HasPointwiseRightKanExtension (inclusionOp B) G] :

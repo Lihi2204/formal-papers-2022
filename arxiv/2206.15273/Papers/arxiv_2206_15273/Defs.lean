@@ -35,7 +35,7 @@ Shared definitions for van Oostrum, Müller, and Ay (`arXiv:2206.15273v1`), buil
 `Matrix.pinv`, and `Matrix.toEuclideanLin`).
 -/
 
-@[expose] public section
+public section
 
 open Bundle Function Manifold Matrix Module Set Topology
 open scoped ContDiff InnerProductSpace Manifold Topology
@@ -49,12 +49,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {Z : Type*} [TopologicalSpace Z] [ChartedSpace H Z]
 
 /-- Non-singular locus `Smooth(M)` of `M ⊆ Z` (Section 2). -/
-def nonSingularPoints (M : Set Z) : Set Z :=
+@[expose] def nonSingularPoints (M : Set Z) : Set Z :=
   {p ∈ M | ∃ (U : Set Z) (k : ℕ), IsOpen U ∧ p ∈ U ∧
     Manifold.IsEmbeddedSubmanifold I ∞ k (U ∩ M)}
 
 /-- A point `p ∈ M` is singular if `p ∉ nonSingularPoints I M` (Section 2). -/
-def IsSingularPoint (M : Set Z) (p : Z) : Prop :=
+@[expose] def IsSingularPoint (M : Set Z) (p : Z) : Prop :=
   p ∈ M ∧ p ∉ nonSingularPoints I M
 
 @[simp] theorem mem_nonSingularPoints_iff {M : Set Z} {p : Z} :
@@ -69,7 +69,7 @@ def IsSingularPoint (M : Set Z) (p : Z) : Prop :=
 
 /-- **Definition 1 (Natural gradient)**: For `p ∈ Smooth(M)`, the Riemannian gradient of `L|_M`
 on `M`, represented in `T_p Z` as the Riesz dual of `dL_p` restricted to `T_p M`. -/
-noncomputable def naturalGrad [FiniteDimensional ℝ E]
+@[expose] noncomputable def naturalGrad [FiniteDimensional ℝ E]
     [RiemannianBundle (fun p : Z ↦ TangentSpace I p)]
     (M : Set Z) (L : Z → ℝ) (p : Z) : TangentSpace I p :=
   (((InnerProductSpace.toDual ℝ (Manifold.submanifoldTangentSubspace I M p)).symm
@@ -77,8 +77,8 @@ noncomputable def naturalGrad [FiniteDimensional ℝ E]
     Manifold.submanifoldTangentSubspace I M p) : TangentSpace I p)
 
 /-- Pushforward coordinate vector `∂_i(ξ) = dφ_ξ(∂/∂ξ^i|_ξ) ∈ T_{φ(ξ)} Z`. -/
-noncomputable def pushforwardCoordVec {d : ℕ} (φ : (Fin d → ℝ) → Z) (ξ : Fin d → ℝ) (i : Fin d) :
-    TangentSpace I (φ ξ) :=
+@[expose] noncomputable def pushforwardCoordVec {d : ℕ} (φ : (Fin d → ℝ) → Z)
+    (ξ : Fin d → ℝ) (i : Fin d) : TangentSpace I (φ ξ) :=
   mfderiv 𝓘(ℝ, Fin d → ℝ) I φ ξ ((NormedSpace.fromTangentSpace ξ).symm (Pi.single i 1))
 
 theorem pushforwardCoordVec_def {d : ℕ} (φ : (Fin d → ℝ) → Z) (ξ : Fin d → ℝ) (i : Fin d) :
@@ -87,7 +87,7 @@ theorem pushforwardCoordVec_def {d : ℕ} (φ : (Fin d → ℝ) → Z) (ξ : Fin
   rfl
 
 /-- Coordinate gradient vector `∇_ξ L ∈ Fin d → ℝ`, with entries `∂_i(ξ) L = dL_{φ(ξ)}(∂_i(ξ))`. -/
-noncomputable def coordGrad {d : ℕ} (φ : (Fin d → ℝ) → Z) (L : Z → ℝ) (ξ : Fin d → ℝ) :
+@[expose] noncomputable def coordGrad {d : ℕ} (φ : (Fin d → ℝ) → Z) (L : Z → ℝ) (ξ : Fin d → ℝ) :
     Fin d → ℝ :=
   fun i ↦ mvfderiv I L (φ ξ) (pushforwardCoordVec I φ ξ i)
 
@@ -97,14 +97,14 @@ noncomputable def coordGrad {d : ℕ} (φ : (Fin d → ℝ) → Z) (L : Z → �
 
 /-- Pointwise properness of `φ` at `ξ ∈ Ξ`: `φ(ξ) ∈ Smooth(φ '' Ξ)` and
 `span {∂_i(ξ)}_i = T_{φ(ξ)} M`. -/
-def IsProperAt {d : ℕ} (φ : (Fin d → ℝ) → Z)
+@[expose] def IsProperAt {d : ℕ} (φ : (Fin d → ℝ) → Z)
     (Ξ : Set (Fin d → ℝ)) (ξ : Fin d → ℝ) : Prop :=
   ξ ∈ Ξ ∧ φ ξ ∈ nonSingularPoints I (φ '' Ξ) ∧
     Submodule.span ℝ (Set.range (pushforwardCoordVec I φ ξ)) =
       Manifold.submanifoldTangentSubspace I (φ '' Ξ) (φ ξ)
 
 /-- Gram matrix `G(ξ)` with entries `G_{ij}(ξ) = ⟪∂_i(ξ), ∂_j(ξ)⟫_ℝ`. -/
-noncomputable def gramMatrix [RiemannianBundle (fun p : Z ↦ TangentSpace I p)]
+@[expose] noncomputable def gramMatrix [RiemannianBundle (fun p : Z ↦ TangentSpace I p)]
     {d : ℕ} (φ : (Fin d → ℝ) → Z) (ξ : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ⟪pushforwardCoordVec I φ ξ i, pushforwardCoordVec I φ ξ j⟫_ℝ
 
@@ -114,7 +114,7 @@ noncomputable def gramMatrix [RiemannianBundle (fun p : Z ↦ TangentSpace I p)]
   rfl
 
 /-- **Definition 3 (Natural parameter gradient)**: `∇̃_ξ L = G_pinv ∇_ξ L ∈ T_ξ Ξ`. -/
-noncomputable def naturalParamGrad {d : ℕ} (φ : (Fin d → ℝ) → Z) (L : Z → ℝ)
+@[expose] noncomputable def naturalParamGrad {d : ℕ} (φ : (Fin d → ℝ) → Z) (L : Z → ℝ)
     (G_pinv : Matrix (Fin d) (Fin d) ℝ) (ξ : Fin d → ℝ) :
     TangentSpace 𝓘(ℝ, Fin d → ℝ) ξ :=
   (NormedSpace.fromTangentSpace ξ).symm (G_pinv *ᵥ coordGrad I φ L ξ)
@@ -127,7 +127,7 @@ theorem naturalParamGrad_def {d : ℕ} (φ : (Fin d → ℝ) → Z) (L : Z → �
 
 /-- **Definition 3 (Natural parameter gradient on `M`)**:
 `dφ_ξ(∇̃_ξ L) = ∑ i, (G_pinv ∇_ξ L)_i ∂_i(ξ) ∈ T_{φ(ξ)} Z`. -/
-noncomputable def naturalParamGradOnModel {d : ℕ} (φ : (Fin d → ℝ) → Z) (L : Z → ℝ)
+@[expose] noncomputable def naturalParamGradOnModel {d : ℕ} (φ : (Fin d → ℝ) → Z) (L : Z → ℝ)
     (G_pinv : Matrix (Fin d) (Fin d) ℝ) (ξ : Fin d → ℝ) :
     TangentSpace I (φ ξ) :=
   ∑ i : Fin d, (G_pinv *ᵥ coordGrad I φ L ξ) i • pushforwardCoordVec I φ ξ i
@@ -141,7 +141,7 @@ end NonSingularAndNaturalGrad
 
 section InvarianceDefs
 /-- Smooth diffeomorphism `f : Θ → Ξ` between subsets of `Fin d → ℝ`. -/
-def IsSmoothDiffeomorphismOn {d : ℕ} (f : (Fin d → ℝ) → (Fin d → ℝ))
+@[expose] def IsSmoothDiffeomorphismOn {d : ℕ} (f : (Fin d → ℝ) → (Fin d → ℝ))
     (Θ Ξ : Set (Fin d → ℝ)) : Prop :=
   ∃ finv : (Fin d → ℝ) → (Fin d → ℝ),
     MapsTo f Θ Ξ ∧ MapsTo finv Ξ Θ ∧
@@ -166,12 +166,12 @@ structure Parametrisation (M : Set Z) (d : ℕ) where
   image_eq : map '' domain = M
 
 /-- Representation `O` of tangent vectors on `M` (Section 3.1). -/
-def VectorRepresentation (M : Set Z) (d : ℕ) : Type _ :=
+@[expose] def VectorRepresentation (M : Set Z) (d : ℕ) : Type _ :=
   (P : Parametrisation I M d) → (ξ : Fin d → ℝ) → ξ ∈ P.domain →
     TangentSpace 𝓘(ℝ, Fin d → ℝ) ξ
 
 /-- Natural parameter gradient representation with a specified generalised-inverse selector. -/
-noncomputable def naturalParamGradRepWith
+@[expose] noncomputable def naturalParamGradRepWith
     (M : Set Z) (L : Z → ℝ) (d : ℕ)
     (G_pinv : Parametrisation I M d → (Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ) :
     VectorRepresentation I M d :=
@@ -186,7 +186,7 @@ noncomputable def naturalParamGradRepWith
   rfl
 
 /-- Canonical Moore–Penrose natural parameter gradient representation `O(P, ξ) = G(ξ)⁺ ∇_ξ L`. -/
-noncomputable def naturalParamGradRep [RiemannianBundle (fun p : Z ↦ TangentSpace I p)]
+@[expose] noncomputable def naturalParamGradRep [RiemannianBundle (fun p : Z ↦ TangentSpace I p)]
     (M : Set Z) (L : Z → ℝ) (d : ℕ) : VectorRepresentation I M d :=
   fun P ξ _ ↦ naturalParamGrad I P.map L (gramMatrix I P.map ξ).pinv ξ
 
@@ -199,7 +199,8 @@ noncomputable def naturalParamGradRep [RiemannianBundle (fun p : Z ↦ TangentSp
 
 /-- **Definition 4 (Parametrisation independence)**:
 `Q.map θ = P.map ξ → dQ_θ O(Q, θ) = dP_ξ O(P, ξ)`. -/
-def IsParametrisationIndependent {M : Set Z} {d : ℕ} (O : VectorRepresentation I M d) : Prop :=
+@[expose] def IsParametrisationIndependent {M : Set Z} {d : ℕ}
+    (O : VectorRepresentation I M d) : Prop :=
   ∀ (P Q : Parametrisation I M d) (ξ : Fin d → ℝ) (hξ : ξ ∈ P.domain)
     (θ : Fin d → ℝ) (hθ : θ ∈ Q.domain),
     Q.map θ = P.map ξ →
@@ -207,7 +208,7 @@ def IsParametrisationIndependent {M : Set Z} {d : ℕ} (O : VectorRepresentation
         mfderiv 𝓘(ℝ, Fin d → ℝ) I P.map ξ (O P ξ hξ)
 
 /-- Cross-dimension **Definition 4 (Parametrisation independence)** across arbitrary `d₁, d₂`. -/
-def IsParametrisationIndependentAnyDim {M : Set Z}
+@[expose] def IsParametrisationIndependentAnyDim {M : Set Z}
     (O : ∀ d : ℕ, VectorRepresentation I M d) : Prop :=
   ∀ (d₁ d₂ : ℕ) (P : Parametrisation I M d₁) (Q : Parametrisation I M d₂)
     (ξ : Fin d₁ → ℝ) (hξ : ξ ∈ P.domain) (θ : Fin d₂ → ℝ) (hθ : θ ∈ Q.domain),
@@ -218,7 +219,8 @@ def IsParametrisationIndependentAnyDim {M : Set Z}
 /-- **Definition 5 (Reparametrisation invariance)**:
 For a smooth diffeomorphism `f : Q.domain → P.domain` with `Q.map = P.map ∘ f`,
 `dQ_θ O(Q, θ) = dP_{f θ} O(P, f θ)`. -/
-def IsReparametrisationInvariant {M : Set Z} {d : ℕ} (O : VectorRepresentation I M d) : Prop :=
+@[expose] def IsReparametrisationInvariant {M : Set Z} {d : ℕ}
+    (O : VectorRepresentation I M d) : Prop :=
   ∀ (P Q : Parametrisation I M d) (f : (Fin d → ℝ) → (Fin d → ℝ)),
     IsSmoothDiffeomorphismOn f Q.domain P.domain →
     EqOn Q.map (P.map ∘ f) Q.domain →
@@ -229,7 +231,7 @@ def IsReparametrisationInvariant {M : Set Z} {d : ℕ} (O : VectorRepresentation
 /-- **Definition 6 (Reparametrisation invariance on the parameter space, Section 3.2)**:
 For a smooth diffeomorphism `f : Q.domain → P.domain` with `Q.map = P.map ∘ f`,
 `df_θ O(Q, θ) = O(P, f θ)`. -/
-def IsReparametrisationInvariantOnParamSpace {M : Set Z} {d : ℕ}
+@[expose] def IsReparametrisationInvariantOnParamSpace {M : Set Z} {d : ℕ}
     (O : VectorRepresentation I M d) : Prop :=
   ∀ (P Q : Parametrisation I M d) (f : (Fin d → ℝ) → (Fin d → ℝ)),
     IsSmoothDiffeomorphismOn f Q.domain P.domain →
@@ -238,7 +240,7 @@ def IsReparametrisationInvariantOnParamSpace {M : Set Z} {d : ℕ}
       mfderiv 𝓘(ℝ, Fin d → ℝ) 𝓘(ℝ, Fin d → ℝ) f θ (O Q θ hθ) = O P (f θ) hξ
 
 /-- Jacobian matrix `F(θ)` of `f : (Fin d → ℝ) → (Fin d → ℝ)` with `F_{ij}(θ) = ∂f^j / ∂θ^i(θ)`. -/
-noncomputable def jacobianMatrix {d : ℕ} (f : (Fin d → ℝ) → (Fin d → ℝ)) (θ : Fin d → ℝ) :
+@[expose] noncomputable def jacobianMatrix {d : ℕ} (f : (Fin d → ℝ) → (Fin d → ℝ)) (θ : Fin d → ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ fderiv ℝ f θ (Pi.single i 1) j
 

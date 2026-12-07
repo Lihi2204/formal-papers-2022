@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Edinburgh, Ari Ercole, Stephen J.
    Eglen, "Bayesian model selection for multilevel models using integrated likelihoods",
-   arXiv:2207.02144 (v1), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
+   arXiv:2207.02144 (v3), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Distributions.InverseGamma.Moments
 
 Formalizes the mathematical definitions, exact algebraic reparameterizations, moment identities,
 positive-definiteness verifications, and distance metrics in Sections 3 and 4 of Edinburgh,
-Ercole, and Eglen (`arXiv:2207.02144v1`):
+Ercole, and Eglen (`arXiv:2207.02144v3`):
 
 * **Section 3 (Simulation study)**: Prophet piecewise-linear and Fourier basis expansion
   $f_1(t) + f_2(t) = \langle \beta, g(t)\rangle$; Dirichlet group-weight distribution
@@ -74,7 +74,7 @@ Ercole, and Eglen (`arXiv:2207.02144v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.02144v1`): Section 3 (lines 234–384) and
+* `main.tex` (`arXiv:2207.02144v3`): Section 3 (lines 234–384) and
   Section 4 (lines 385–451).
 
 ## Formalization Notes

@@ -1,12 +1,14 @@
-# Formalization of *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v1`)
+# Formalization of *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record minor display discrepancies found in `main.tex` (`arXiv:2201.02518v1`) while formalizing the paper in Lean 4, together with the amended statements proved in the formalization and Lean counterexamples refuting the literal source displays.
+The notes below record minor display discrepancies found in `main.tex` (`arXiv:2201.02518v2`) while formalizing the paper in Lean 4, together with the amended statements proved in the formalization and Lean counterexamples refuting the literal source displays.
 
 ### 1. Missing `z` factor on `f_0` in the bivariate equation for `F(u)`
 
-- **Source location**: `main.tex` (`arXiv:2201.02518v1`), Section 3, line 512.
+- **Source location**: `main.tex` (`arXiv:2201.02518v2`), Section 3, line 512.
 - **Printed display**:
   $$F(u) = f_0 + u z F(u) + z G(u).$$
 - **Intended statement**:
@@ -18,7 +20,7 @@ The notes below record minor display discrepancies found in `main.tex` (`arXiv:2
 
 ### 2. Sign of the radical term in the rationalized closed form for `f_0(z)`
 
-- **Source location**: `main.tex` (`arXiv:2201.02518v1`), Section 3, line 594.
+- **Source location**: `main.tex` (`arXiv:2201.02518v2`), Section 3, line 594.
 - **Printed display**:
   $$f_0 = \frac{1 - 9z^3 - 5z^4 + 3z^5 + 2z^6 - (1 - z^2 - z^3)\sqrt{1 - 6z^2 + 5z^4}}{2(1 - 2z^2 - 6z^3 - 3z^4 + z^5 + z^6)}.$$
 - **Intended statement**:
@@ -33,7 +35,7 @@ The notes below record minor display discrepancies found in `main.tex` (`arXiv:2
 - **Title**: *Skew Dyck paths with catastrophes*
 - **Author(s)**: Helmut Prodinger
 - **Copyright**: Copyright © 2022 Helmut Prodinger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.02518 (`arXiv:2201.02518v1`, submitted 2022-01-07); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2201.02518 (`arXiv:2201.02518v2`, submitted 2022-01-07); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

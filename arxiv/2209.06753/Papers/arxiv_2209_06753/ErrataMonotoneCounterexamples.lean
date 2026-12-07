@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 This module constructs explicit finite-dimensional counterexamples on the canonical `IOSystem`,
 connectivity matrix, bilayer quotient, and Kamke monotonicity carriers under standard Lean axioms,
 establishing sharpness boundaries for the monotone-dynamics and irreducibility discrepancies in
-Sections 3.1, 3.2, and 3.4 of `arXiv:2209.06753v1`:
+Sections 3.1, 3.2, and 3.4 of `arXiv:2209.06753v2`:
 
 1. Off-diagonal Jacobian row-sum monotonicity (`counterexample_lemma_type_k_offDiag_rowSum`).
 2. Reduced MIMO laminar monotonicity and homogeneous trajectories
@@ -47,12 +47,12 @@ Sections 3.1, 3.2, and 3.4 of `arXiv:2209.06753v1`:
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Section 3.1 (`\label{sec:monotone_intro}`, lines 528–537):
+* `arXiv:2209.06753v2`, Section 3.1 (`\label{sec:monotone_intro}`, lines 528–537):
   Lemma 3.1 (`\label{lemma:type_k}`, line 534).
-* `arXiv:2209.06753v1`, Section 3.2 (`\label{sec:quotient_pattern}`, lines 651–756):
+* `arXiv:2209.06753v2`, Section 3.2 (`\label{sec:quotient_pattern}`, lines 651–756):
   Lemma 3.4 (`\label{lemma:irreducible}`, lines 651–669), Theorem 3.1
   (`\label{thm: existence_of_laminar}`, lines 673–756).
-* `arXiv:2209.06753v1`, Section 3.4 (`\label{sec:global_convergence}`, lines 945–1042):
+* `arXiv:2209.06753v2`, Section 3.4 (`\label{sec:global_convergence}`, lines 945–1042):
   Lemma 3.6 (`\label{lemma:large_scale_mono}`, lines 945–1032), Theorem 3.2
   (`\label{thm:global_convergence}`, lines 1036–1042).
 

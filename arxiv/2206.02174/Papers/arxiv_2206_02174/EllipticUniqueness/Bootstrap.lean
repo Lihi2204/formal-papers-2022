@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -24,7 +24,7 @@ import TauCeti.Analysis.PDE.HeatKernel.HeatEquation
 # Half-Plane $BUC^{2,\alpha}(\overline{\Pi})$ Space and Whole-Plane $C_b^{2,\alpha}$ Bootstrap
 
 Defines the half-plane Schauder regularity predicate `IsHalfPlaneBUC2Holder` matching `main.tex`
-line 886 of Shanfa Lai, Guolin Qin, and Weicheng Zhan (`arXiv:2206.02174v1`), proves the
+line 886 of Shanfa Lai, Guolin Qin, and Weicheng Zhan (`arXiv:2206.02174v2`), proves the
 restriction embedding from `TauCeti.CkHolderSpace 2 α`, establishes the whole-plane
 $C_b^{2,\alpha}(\mathbb{R}^2)$ elliptic bootstrap for `PDE.besselPotentialHalfPlane` via
 heat-kernel subordination and `TauCeti.PDE.wholeSpaceResolventL`, and verifies that the explicit
@@ -49,7 +49,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 4 / `\label{sect3}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 4 / `\label{sect3}`):
   - Line 886 and proof of Lemma `4.3` (`\label{lm3.3}`, lines 892–899):
     `IsHalfPlaneBUC2Holder`, `exists_ckHolderSpace_eq_besselPotentialHalfPlane`,
     `isHalfPlaneBUC2Holder_lambStreamFun`.

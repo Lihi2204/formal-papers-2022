@@ -12,24 +12,24 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.TimeIntegration.Parareal
-public import PaperLib.NumericalAnalysis.TimeIntegration.ModulationStability
-public import PaperLib.NumericalAnalysis.TimeIntegration.Parareal.Convergence
-public import PaperLib.NumericalAnalysis.TimeIntegration.Parareal.Recurrence
 public import Papers.arxiv_2211_17239.Defs
 public import TauCeti.Dynamics.Flow.TimeDependent
 
+import PaperLib.NumericalAnalysis.TimeIntegration.ModulationStability
+import PaperLib.NumericalAnalysis.TimeIntegration.Parareal.Convergence
+import PaperLib.NumericalAnalysis.TimeIntegration.Parareal.Recurrence
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Appendix A Recurrence Lemmas and Two-Level Parareal Convergence (`arXiv:2211.17239v2`)
+# Appendix A Recurrence Lemmas and Two-Level Parareal Convergence (`arXiv:2211.17239v4`)
 
 Formalization of Appendix A (Lemmas A.1–A.4) and the two-level Parareal convergence theory
 (Theorems 3.1, 3.2, and 3.3, together with a general `(α, β, γ, δ₀)` two-level helper and
 non-vacuity oscillatory ODE witnesses) from Rosemeier, Haut, and Wingate,
-*"Multilevel Parareal Algorithm with Averaging for Oscillatory Problems"* (`arXiv:2211.17239v2`)
+*"Multilevel Parareal Algorithm with Averaging for Oscillatory Problems"* (`arXiv:2211.17239v4`)
 under standard Lean axioms:
 
 1. **Appendix A recurrence and binomial generating-function estimates**:
@@ -39,10 +39,11 @@ under standard Lean axioms:
    - `lemma_A4_multilevel_induction`.
 2. **Two-level exact-fine and averaged Parareal estimates**:
    - `thm_3_1_standard_two_level`, `thm_3_1_standard_two_level_of_le`
-     (, Gander–Hairer superlinear bound).
+     (Theorem 3.1, Gander–Hairer superlinear bound).
    - `scaledFlowStep`, `averagingTwoLevelConst`, `thm_3_2_two_level_averaging_const`,
-     `thm_3_2_two_level_averaging` (unnamed two-level averaging theorem citing Peddle–Haut–Wingate
-     on genuine `TauCeti.timeDependentFlow` and `NumericalAnalysis.averagedVecField`).
+     `thm_3_2_two_level_averaging` (Theorem 3.2, two-level averaging theorem citing
+     Peddle–Haut–Wingate on genuine `TauCeti.timeDependentFlow` and
+     `NumericalAnalysis.averagedVecField`).
 3. **Two-level Parareal with non-exact fine propagator (repaired `U_n^k`)**:
    - `thm_3_3_two_level_nonexact_binomial`, `thm_3_3_two_level_nonexact`,
      `thm_3_3_two_level_nonexact_of_le`.
@@ -54,30 +55,35 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `version2.tex`:
-  - `L298-306`: `thm_3_1_standard_two_level`,
+  - `L298-306` (Theorem 3.1): `thm_3_1_standard_two_level`,
     `thm_3_1_standard_two_level_of_le`.
-  - `L309-325` (two-level averaging theorem): `thm_3_2_two_level_averaging_const`,
+  - `L309-325` (Theorem 3.2): `thm_3_2_two_level_averaging_const`,
     `thm_3_2_two_level_averaging`.
-  - `L341-354`:
+  - `L341-354` (Theorem 3.3):
     `thm_3_3_two_level_nonexact_binomial`, `thm_3_3_two_level_nonexact`,
     `thm_3_3_two_level_nonexact_of_le`.
-  - `L1101-1114`: `lemma_A1_recurrence`,
+  - `L1101-1114` (Lemma A.1): `lemma_A1_recurrence`,
     `lemma_A1_recurrence_lt`.
-  - `L1170-1179`:
+  - `L1170-1179` (Lemma A.2):
     `lemma_A2_binomial_bound_one`.
-  - `L1207-1216`:
+  - `L1207-1216` (Lemma A.3):
     `lemma_A3_binomial_bound_two`.
-  - `L1316-1328`: `lemma_A4_multilevel_induction`.
+  - `L1316-1328` (Lemma A.4): `lemma_A4_multilevel_induction`.
 
 ## Formalization Notes
 
-- In  (, `L348-351`), the
+- In Theorem 3.2 (`version2.tex`, `L309-325`), `thm_3_2_two_level_averaging_const` and
+  `thm_3_2_two_level_averaging` explicitly assume spatial `C^{1,1}` bounds `(M, K₁, K₂)` on `N`,
+  matching Appendix B Lemma B.2 (`L1685-1748`); see
+  `erratum_thm_3_2_lipschitz_only_M1_counterexample` in `ErrataCounterexamples.lean` and
+  `README.md#formalization-notes`.
+- In Theorem 3.3 (`version2.tex`, `L348-351`), the
   source prints `U_n^{k+1}` on the left-hand side while the right-hand side and proof (`L413-420`)
   bound the `k`-th iterate `U_n^k` (with exponent `k_1` printed instead of `k` in `L350`);
   formalized here for `U_n^k` (`pararealIter G P₀ u₀ (seqTraj G u₀) k n`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology NNReal
@@ -142,8 +148,8 @@ theorem lemma_A3_binomial_bound_two {α β δ ζ : ℝ} (hβ : 1 ≤ β) (hζ : 
     ∃ α₀ : ℕ → ℝ, (∀ n, α₀ n ∈ Set.Icc 0 α) ∧
       δ * ζ / (1 - ζ) * ∑ r ∈ Finset.range k, (α * ζ) ^ r / (1 - β * ζ) ^ (r + 1) ≤
         ∑' n : ℕ, if 1 ≤ n then
-          (n : ℝ) * δ * β ^ (n - 1) * (1 + α₀ n) ^ (n - 1) * ζ ^ n else 0 :=
-  binomial_bound_two hβ hζ hβζ hαζ hα hδ k
+          (n : ℝ) * δ * β ^ (n - 1) * (1 + α₀ n) ^ (n - 1) * ζ ^ n else 0 := by
+  exact binomial_bound_two hβ hζ hβζ hαζ hα hδ k
 
 private lemma multilevel_unroll_step_aux (E A : ℕ → ℝ) (δ₀ : ℝ) (l : ℕ) :
     E (l + 1) + A (l + 1) *
@@ -251,7 +257,7 @@ lemma scaledFlowStep_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (ΔT : ℝ) (m : ℕ) (x : E) :
     scaledFlowStep v ε hv ΔT m x =
       TauCeti.timeDependentFlow (fun t y ↦ v (t / ε) y) hv
-        ((m : ℝ) * ΔT) (((m + 1 : ℕ) : ℝ) * ΔT) x := rfl
+        ((m : ℝ) * ΔT) (((m + 1 : ℕ) : ℝ) * ΔT) x := by rfl
 
 @[simp, grind =]
 lemma scaledFlowStep_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -260,7 +266,7 @@ lemma scaledFlowStep_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
     (ΔT : ℝ) (m : ℕ) (x : E) :
     scaledFlowStep v ε hv ΔT m x =
       TauCeti.timeDependentFlow (fun t y ↦ v (t / ε) y) hv
-        ((m : ℝ) * ΔT) (((m + 1 : ℕ) : ℝ) * ΔT) x := rfl
+        ((m : ℝ) * ΔT) (((m + 1 : ℕ) : ℝ) * ΔT) x := by rfl
 
 private lemma lipschitzWith_slowRescaled_of_phys {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (N : ℝ → E → E) {ε : ℝ} (hε : 0 < ε) {K : ℝ≥0}

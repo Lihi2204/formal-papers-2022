@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 # Quasi-Eternally Non-Markovian Qubit Generalized Amplitude Damping Channel
 
 This module formalizes Section III of Shrikant Utagi, Subhashish Banerjee, and R. Srikanth, *On
-the eternal non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v1`, L399--444):
+the eternal non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v2`, L399--444):
 the quasi-eternally non-Markovian GAD (QENMGAD) parameter schedules, canonical GKLS decay rates and
 master equation, the crossover time $t^\ast$ and its $m \to \infty$ limit, equal-weight
 trace-distance monotonicity contrasted with the intermediate-map P-indivisibility counterexample,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyu Jiang, Jason Xu, "The Stochastic
-   Proximal Distance Algorithm", arXiv:2210.12277 (v1), https://arxiv.org/abs/2210.12277.
+   Proximal Distance Algorithm", arXiv:2210.12277 (v4), https://arxiv.org/abs/2210.12277.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Counterexample to `main.tex` Lemma `\label{lemma_toulis}` (`arXiv:2210.12277v1`)
+# Counterexample to `main.tex` Lemma `\label{lemma_toulis}` (`arXiv:2210.12277v4`)
 
 This module constructs a concrete counterexample disproving Lemma `\label{lemma_toulis}` as stated
 in `main.tex` (lines 755–768).

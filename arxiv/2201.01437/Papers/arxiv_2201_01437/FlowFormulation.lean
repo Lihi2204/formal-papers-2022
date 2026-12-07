@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ This module formalizes the discrete-continuous recommendation time horizon, the 
 set, path-share simplex constraints, flow-share coupling, and redundancy elimination for the
 system-optimal passenger flow problem from Baichuan Mo, Haris N. Koutsopoulos, Max Zuo-Jun Shen,
 and Jinhua Zhao, *Robust Path Recommendations During Public Transit Disruptions Under Demand
-Uncertainty* (`arXiv:2201.01437`).
+Uncertainty* (`arXiv:2201.01437v2`).
 
 ## Main declarations
 
@@ -46,17 +46,17 @@ Uncertainty* (`arXiv:2201.01437`).
 
 ## Source correspondence
 
-- `main.tex`, Section 3.1 (, lines 247–273):
-  - Line 251 (recommendation periods $h_0 = \{T_s\}$ and $h_t = (T_s + (t - 1)\tau, T_s + t\tau]$
-    partitioning $[T_s, T_s + H\tau]$): `recommendationPeriod`,
+- `main.tex`, Section 3.2 (Problem description, lines 285–311):
+  - Line 289 (recommendation periods $h_0 = \{T_s + \eta\}$ and
+    $h_t = (T_s + \eta + (t - 1)\tau, T_s + \eta + t\tau]$ partitioning
+    $[T_s + \eta, T_s + \eta + H\tau]$): `recommendationPeriod`,
     `pairwise_disjoint_recommendationPeriod`, `iUnion_recommendationPeriod`,
     `existsUnique_mem_recommendationPeriod`.
-  - Lines 255–259 (OD demand conservation $\sum_{r \in R_k} f_{hkr} = d_{hk}$, path index set
+  - Lines 293–297 (OD demand conservation $\sum_{r \in R_k} f_{hkr} = d_{hk}$, path index set
     $\mathcal{F}$, and share recovery $p_{hkr} = f_{hkr} / d_{hk}$): `PathIndex`,
     `OptimalFlowFeasible.sum_flow_eq_demand`, `sharesOfFlow`, `validPathShares_sharesOfFlow`,
     `flowOfShares_sharesOfFlow`.
-  - Lines 260–272 (, ,
-    , and elimination of redundant flow variables):
+  - Lines 298–308 (Eqs. (2)–(2d) and elimination of redundant flow variables):
     `ValidPathShares`, `flowOfShares`, `OptimalFlowFeasible`,
     `optimalFlowFeasible_iff_validPathShares_and_eq`, `isMinOn_optimalFlow_iff`,
     `optimalFlowFeasible_and_isMinOn_iff`.
@@ -74,44 +74,45 @@ namespace Papers.arxiv_2201_01437
 
 section RecommendationHorizon
 
-/-- Recommendation time period indexed by `t : Fin (H + 1)` starting at incident time `T_s` with
-interval length `τ`: period `0` is `{T_s}` for passengers already in the transit network at the
-onset of the disruption, and period `t ≥ 1` is `(T_s + (t - 1) * τ, T_s + t * τ]`. -/
-def recommendationPeriod (T_s τ : ℝ) {H : ℕ} (t : Fin (H + 1)) : Set ℝ :=
-  if (t : ℕ) = 0 then {T_s}
-  else Set.Ioc (T_s + (((t : ℕ) - 1 : ℕ) : ℝ) * τ) (T_s + (t : ℝ) * τ)
+/-- Recommendation time period indexed by `t : Fin (H + 1)` starting at incident time `T_s` plus
+operator response time `η` with interval length `τ`: period `0` is `{T_s + η}` for passengers
+already in the transit network or arriving during `[T_s, T_s + η]`, and period `t ≥ 1` is
+`(T_s + η + (t - 1) * τ, T_s + η + t * τ]`. -/
+def recommendationPeriod (T_s η τ : ℝ) {H : ℕ} (t : Fin (H + 1)) : Set ℝ :=
+  if (t : ℕ) = 0 then {T_s + η}
+  else Set.Ioc (T_s + η + (((t : ℕ) - 1 : ℕ) : ℝ) * τ) (T_s + η + (t : ℝ) * τ)
 
-theorem recommendationPeriod_def (T_s τ : ℝ) {H : ℕ} (t : Fin (H + 1)) :
-    recommendationPeriod T_s τ t =
-      if (t : ℕ) = 0 then {T_s}
-      else Set.Ioc (T_s + (((t : ℕ) - 1 : ℕ) : ℝ) * τ) (T_s + (t : ℝ) * τ) := by rfl
+theorem recommendationPeriod_def (T_s η τ : ℝ) {H : ℕ} (t : Fin (H + 1)) :
+    recommendationPeriod T_s η τ t =
+      if (t : ℕ) = 0 then {T_s + η}
+      else Set.Ioc (T_s + η + (((t : ℕ) - 1 : ℕ) : ℝ) * τ) (T_s + η + (t : ℝ) * τ) := by rfl
 
 @[simp, grind =]
-theorem recommendationPeriod_zero (T_s τ : ℝ) {H : ℕ} :
-    recommendationPeriod T_s τ (0 : Fin (H + 1)) = {T_s} := by simp [recommendationPeriod]
+theorem recommendationPeriod_zero (T_s η τ : ℝ) {H : ℕ} :
+    recommendationPeriod T_s η τ (0 : Fin (H + 1)) = {T_s + η} := by simp [recommendationPeriod]
 
 /-- For every `j : Fin H`, the `(j + 1)`-st recommendation period is the half-open interval
-`(T_s + j * τ, T_s + (j + 1) * τ]`. -/
+`(T_s + η + j * τ, T_s + η + (j + 1) * τ]`. -/
 @[simp, grind =]
-theorem recommendationPeriod_succ (T_s τ : ℝ) {H : ℕ} (j : Fin H) :
-    recommendationPeriod T_s τ j.succ =
-      Set.Ioc (T_s + (j : ℝ) * τ) (T_s + ((j : ℝ) + 1) * τ) := by
+theorem recommendationPeriod_succ (T_s η τ : ℝ) {H : ℕ} (j : Fin H) :
+    recommendationPeriod T_s η τ j.succ =
+      Set.Ioc (T_s + η + (j : ℝ) * τ) (T_s + η + ((j : ℝ) + 1) * τ) := by
   simp [recommendationPeriod, Fin.val_succ]
 
-/-- For any nonzero period index `t`, `recommendationPeriod T_s τ t` is the half-open interval
-`(T_s + (t - 1) * τ, T_s + t * τ]`. -/
-theorem recommendationPeriod_of_ne_zero (T_s τ : ℝ) {H : ℕ} {t : Fin (H + 1)} (ht : t ≠ 0) :
-    recommendationPeriod T_s τ t =
-      Set.Ioc (T_s + (((t : ℕ) - 1 : ℕ) : ℝ) * τ) (T_s + (t : ℝ) * τ) := by
+/-- For any nonzero period index `t`, `recommendationPeriod T_s η τ t` is the half-open interval
+`(T_s + η + (t - 1) * τ, T_s + η + t * τ]`. -/
+theorem recommendationPeriod_of_ne_zero (T_s η τ : ℝ) {H : ℕ} {t : Fin (H + 1)} (ht : t ≠ 0) :
+    recommendationPeriod T_s η τ t =
+      Set.Ioc (T_s + η + (((t : ℕ) - 1 : ℕ) : ℝ) * τ) (T_s + η + (t : ℝ) * τ) := by
   simp [recommendationPeriod, ht]
 
 @[simp, grind =]
-theorem recommendationPeriod_castSucc (T_s τ : ℝ) {H : ℕ} (t : Fin (H + 1)) :
-    recommendationPeriod T_s τ t.castSucc = recommendationPeriod T_s τ t := by
+theorem recommendationPeriod_castSucc (T_s η τ : ℝ) {H : ℕ} (t : Fin (H + 1)) :
+    recommendationPeriod T_s η τ t.castSucc = recommendationPeriod T_s η τ t := by
   simp [recommendationPeriod, Fin.val_castSucc]
 
-private lemma mem_recommendationPeriod_upper {T_s τ : ℝ} {H : ℕ} {t : Fin (H + 1)} {x : ℝ}
-    (hx : x ∈ recommendationPeriod T_s τ t) : x ≤ T_s + (t : ℝ) * τ := by
+private lemma mem_recommendationPeriod_upper {T_s η τ : ℝ} {H : ℕ} {t : Fin (H + 1)} {x : ℝ}
+    (hx : x ∈ recommendationPeriod T_s η τ t) : x ≤ T_s + η + (t : ℝ) * τ := by
   by_cases ht : (t : ℕ) = 0
   · simp only [recommendationPeriod, ht, ↓reduceIte, Set.mem_singleton_iff] at hx
     simp [hx, ht]
@@ -119,28 +120,28 @@ private lemma mem_recommendationPeriod_upper {T_s τ : ℝ} {H : ℕ} {t : Fin (
     exact hx.2
 
 /-- When the interval length `τ` is positive, every recommendation period is nonempty. -/
-theorem recommendationPeriod_nonempty {T_s τ : ℝ} {H : ℕ} (hτ : 0 < τ) (t : Fin (H + 1)) :
-    (recommendationPeriod T_s τ t).Nonempty := by
+theorem recommendationPeriod_nonempty {T_s η τ : ℝ} {H : ℕ} (hτ : 0 < τ) (t : Fin (H + 1)) :
+    (recommendationPeriod T_s η τ t).Nonempty := by
   refine Fin.cases (by simp) (fun j ↦ ?_) t
   rw [recommendationPeriod_succ, Set.nonempty_Ioc]
   linarith
 
 /-- When `τ ≤ 0`, every positive-index recommendation period is empty. -/
-theorem recommendationPeriod_succ_eq_empty_of_nonpos {T_s τ : ℝ} {H : ℕ} (hτ : τ ≤ 0)
-    (j : Fin H) : recommendationPeriod T_s τ j.succ = ∅ := by
+theorem recommendationPeriod_succ_eq_empty_of_nonpos {T_s η τ : ℝ} {H : ℕ} (hτ : τ ≤ 0)
+    (j : Fin H) : recommendationPeriod T_s η τ j.succ = ∅ := by
   rw [recommendationPeriod_succ, Set.Ioc_eq_empty_iff]
   linarith
 
 /-- When `0 < τ`, the recommendation periods for `t : Fin (H + 1)` are pairwise disjoint. -/
-theorem pairwise_disjoint_recommendationPeriod {T_s τ : ℝ} {H : ℕ} (hτ : 0 < τ) :
+theorem pairwise_disjoint_recommendationPeriod {T_s η τ : ℝ} {H : ℕ} (hτ : 0 < τ) :
     Pairwise (fun t₁ t₂ : Fin (H + 1) ↦
-      Disjoint (recommendationPeriod T_s τ t₁) (recommendationPeriod T_s τ t₂)) := by
+      Disjoint (recommendationPeriod T_s η τ t₁) (recommendationPeriod T_s η τ t₂)) := by
   have hlt : ∀ ⦃t₁ t₂ : Fin (H + 1)⦄, (t₁ : ℕ) < (t₂ : ℕ) →
-      Disjoint (recommendationPeriod T_s τ t₁) (recommendationPeriod T_s τ t₂) := by
+      Disjoint (recommendationPeriod T_s η τ t₁) (recommendationPeriod T_s η τ t₂) := by
     intro t₁ t₂ hlt
     rw [Set.disjoint_left]
     intro x hx₁ hx₂
-    have hupper : x ≤ T_s + (t₁ : ℝ) * τ := mem_recommendationPeriod_upper hx₁
+    have hupper : x ≤ T_s + η + (t₁ : ℝ) * τ := mem_recommendationPeriod_upper hx₁
     have ht₂ : (t₂ : ℕ) ≠ 0 := Nat.ne_of_gt (Nat.zero_le _ |>.trans_lt hlt)
     simp only [recommendationPeriod, ht₂, ↓reduceIte, Set.mem_Ioc] at hx₂
     have hcast : (t₁ : ℝ) ≤ (((t₂ : ℕ) - 1 : ℕ) : ℝ) := by
@@ -149,17 +150,19 @@ theorem pairwise_disjoint_recommendationPeriod {T_s τ : ℝ} {H : ℕ} (hτ : 0
   intro t₁ t₂ hne
   exact (lt_or_gt_of_ne (Fin.val_ne_of_ne hne)).elim (fun h ↦ hlt h) fun h ↦ (hlt h).symm
 
-/-- When `0 < τ`, the union of all `H + 1` recommendation periods equals `[T_s, T_s + H * τ]`. -/
-theorem iUnion_recommendationPeriod {T_s τ : ℝ} {H : ℕ} (hτ : 0 < τ) :
-    (⋃ t : Fin (H + 1), recommendationPeriod T_s τ t) = Set.Icc T_s (T_s + (H : ℝ) * τ) := by
+/-- When `0 < τ`, the union of all `H + 1` recommendation periods equals
+`[T_s + η, T_s + η + H * τ]`. -/
+theorem iUnion_recommendationPeriod {T_s η τ : ℝ} {H : ℕ} (hτ : 0 < τ) :
+    (⋃ t : Fin (H + 1), recommendationPeriod T_s η τ t) =
+      Set.Icc (T_s + η) (T_s + η + (H : ℝ) * τ) := by
   induction H with
   | zero =>
     ext x
     simp [Fin.exists_fin_one]
   | succ n ih =>
-    have hsplit : (⋃ t : Fin (n + 2), recommendationPeriod T_s τ t) =
-        (⋃ t : Fin (n + 1), recommendationPeriod T_s τ t.castSucc) ∪
-          recommendationPeriod T_s τ (Fin.last (n + 1)) := by
+    have hsplit : (⋃ t : Fin (n + 2), recommendationPeriod T_s η τ t) =
+        (⋃ t : Fin (n + 1), recommendationPeriod T_s η τ t.castSucc) ∪
+          recommendationPeriod T_s η τ (Fin.last (n + 1)) := by
       ext x
       simp only [Set.mem_iUnion, Set.mem_union]
       exact ⟨fun ⟨t, ht⟩ ↦ Fin.lastCases Or.inr (fun i hi ↦ Or.inl ⟨i, hi⟩) t ht,
@@ -173,11 +176,11 @@ theorem iUnion_recommendationPeriod {T_s τ : ℝ} {H : ℕ} (hτ : 0 < τ) :
     exact Set.Icc_union_Ioc_eq_Icc
       (by linarith [mul_nonneg (Nat.cast_nonneg n) hτ.le]) (by linarith)
 
-/-- When `0 < τ`, every departure time `x ∈ [T_s, T_s + H * τ]` belongs to a unique
+/-- When `0 < τ`, every departure time `x ∈ [T_s + η, T_s + η + H * τ]` belongs to a unique
 recommendation period `t : Fin (H + 1)`. -/
-theorem existsUnique_mem_recommendationPeriod {T_s τ : ℝ} {H : ℕ} (hτ : 0 < τ) {x : ℝ}
-    (hx : x ∈ Set.Icc T_s (T_s + (H : ℝ) * τ)) :
-    ∃! t : Fin (H + 1), x ∈ recommendationPeriod T_s τ t := by
+theorem existsUnique_mem_recommendationPeriod {T_s η τ : ℝ} {H : ℕ} (hτ : 0 < τ) {x : ℝ}
+    (hx : x ∈ Set.Icc (T_s + η) (T_s + η + (H : ℝ) * τ)) :
+    ∃! t : Fin (H + 1), x ∈ recommendationPeriod T_s η τ t := by
   rw [← iUnion_recommendationPeriod hτ, Set.mem_iUnion] at hx
   rcases hx with ⟨t, ht⟩
   refine ⟨t, ht, fun t' ht' ↦ by_contra fun hne ↦ ?_⟩

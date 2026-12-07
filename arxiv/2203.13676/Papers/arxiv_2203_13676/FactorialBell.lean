@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuke Imai, "Differential and Integral
-   Calculus of Sequence", arXiv:2203.13676 (v1), https://arxiv.org/abs/2203.13676. Original
+   Calculus of Sequence", arXiv:2203.13676 (v4), https://arxiv.org/abs/2203.13676. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ import TauCeti.RingTheory.PowerSeries.Substitution
 
 Formalization of the introductory modular theorems (Wilson's theorem and Touchard's congruence)
 and Section 9 (*Factorial and Bell number*) of Yusuke Imai, *Differential and Integral Calculus
-of Sequence* (`arXiv:2203.13676v1`).
+of Sequence* (`arXiv:2203.13676v4`).
 
 ## Main declarations
 

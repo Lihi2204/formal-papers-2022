@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Orvieto, Hans Kersting, Frank
    Proske, Francis Bach, Aurelien Lucchi, "Anticorrelated Noise Injection for Improved
-   Generalization", arXiv:2202.02831 (v1), https://arxiv.org/abs/2202.02831. Original paper
+   Generalization", arXiv:2202.02831 (v3), https://arxiv.org/abs/2202.02831. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Implicit Regularization of Anti-PGD
 
 This module formalizes Theorem 2.1 (`thm:implicit_reg`), Appendix B (`app:thm_implicit_reg`),
-and Section 2.3 (`subsec:Connection_with_label_noise`) of `arXiv:2202.02831v1`, building on the
+and Section 2.3 (`subsec:Connection_with_label_noise`) of `arXiv:2202.02831v3`, building on the
 Taylor expansion and conditional moment bounds in `ImplicitRegularizationTaylor`.
 
 All results are proved under standard Lean axioms.

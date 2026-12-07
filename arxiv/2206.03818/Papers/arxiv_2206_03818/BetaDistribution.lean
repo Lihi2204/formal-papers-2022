@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Krzysztof Burnecki,
    Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin, "Fractional Brownian motion with
    random Hurst exponent: accelerating diffusion and persistence transitions", arXiv:2206.03818
-   (v1), https://arxiv.org/abs/2206.03818v1, DOI: https://doi.org/10.1063/5.0101913. Original
+   (v1), https://arxiv.org/abs/2206.03818v2, DOI: https://doi.org/10.1063/5.0101913. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ random Hurst exponent (FBMRE) when the random Hurst exponent `ℋ` follows a Bet
 
 ## Source correspondence
 
-Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
+Compiled source `Chaos_text.tex` (`arXiv:2206.03818v2`):
 * Appendix C (`\label{app1}`, ll. 914–960): Kummer series, asymptotic, and transformation; Beta
   law on `(0, 1)`,
   MGF, marginal PDF, MSD, short-time and long-time MSD
@@ -70,7 +70,7 @@ Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
 
 ## Formalization notes
 
-In `Chaos_text.tex` (`arXiv:2206.03818v1`), `\label{beta_small}` (Section 3.3, l. 417) prints
+In `Chaos_text.tex` (`arXiv:2206.03818v2`), `\label{beta_small}` (Section 3.3, l. 417) prints
 `Γ(α)` in place of `Γ(β)` in the denominator of the short-time (`t → 0+`) MSD asymptotic on
 `[H₁, H₂]`. Here we prove the sharp formula with `Γ(β)`; see `## Formalization Notes` in
 `Papers/arxiv_2206_03818/README.md` for full details and counterexample witnesses.

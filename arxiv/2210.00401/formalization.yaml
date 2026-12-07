@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2210.00401"
     source_category: "arxiv"
     arxiv: "2210.00401"
+    arxiv_version: "v1"
     doi: "10.1007/s40590-023-00534-y"
 
 related_formalizations:

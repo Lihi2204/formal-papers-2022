@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.MeasureTheory.MeasurableSpace.List
 # Stochastic Model of $q$-Binary Trials and $q$-Binomial Distribution
 
 Sections 1 and 2 of Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"*
-(`arXiv:2206.13053v1`): prefix words and counts, the $q$-binary Markov measure via Ionescu--Tulcea's
+(`arXiv:2206.13053v6`): prefix words and counts, the $q$-binary Markov measure via Ionescu--Tulcea's
 theorem, cylinder inversion probabilities, conditional failure law (Eq. 1.2), classical IID
 Bernoulli specialization at $q = 1$ and $q \to 1^-$ limit (Eq. 1.3), natural-number $q$-falling
 factorials (Eqs. 2.2–2.3), the $q$-Newton binomial formula (Eq. 2.4), and the $q$-binomial
@@ -43,7 +43,7 @@ distribution (Eqs. 2.5–2.6).
 ## Source correspondence
 
 * `q-sooner_and_laterf_combine_2022-12-03.tex`
-  (`arXiv:2206.13053v1`):
+  (`arXiv:2206.13053v6`):
   - `\label{failureprobofq}`: `qBinaryMeasure`, `qBinaryMeasure_real_prefixWords_eq`.
   - `\label{failureprobofq2}`: `cond_qBinaryMeasure_real_eq_false`.
   - `\label{bernoullifailureprob}`: `qBinaryMeasure_one_real_eq_false`,

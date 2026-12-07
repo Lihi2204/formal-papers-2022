@@ -1,13 +1,15 @@
-# Hierarchical deposition and scale-free networks: a visibility algorithm approach (`arXiv:2202.05125v1`)
+# Hierarchical deposition and scale-free networks: a visibility algorithm approach (`arXiv:2202.05125v3`)
 
-Lean 4 formalization of Jonas Berx, *"Hierarchical deposition and scale-free networks: a visibility algorithm approach"* (`arXiv:2202.05125v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jonas Berx, *"Hierarchical deposition and scale-free networks: a visibility algorithm approach"* (`arXiv:2202.05125v3`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Source & Attribution
 
 - **Title**: *Hierarchical deposition and scale-free networks: a visibility algorithm approach*
 - **Author(s)**: Jonas Berx
 - **Copyright**: Copyright © 2022 Jonas Berx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.05125 (`arXiv:2202.05125v1`); DOI: https://doi.org/10.1103/PhysRevE.106.064305; Phys. Rev. E 106, 064305 (2022)
+- **Source**: https://arxiv.org/abs/2202.05125 (`arXiv:2202.05125v3`); DOI: https://doi.org/10.1103/PhysRevE.106.064305; Phys. Rev. E 106, 064305 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Jonas Berx, *"Hierarchical deposition and scale-free net
 
 - **Root module**: `Papers/arxiv_2202_05125.lean` exports all 11 submodules in `namespace Papers.arxiv_2202_05125`.
 - **Figures & numerical sections**: Geometric and structural figures (Figs. 1, 5, 8–10) are reflected in the constructive definitions and exact formulas (block adjacency structure, ruler recurrence, shortest-path walk diameter, triangle structure, hierarchical tree HRDM field, Cantor/uniform comparison). Numerical simulation plots/tables (Figs. 2–4, 6–7, 11, the Appendix C diameter plot, and Table II) and Monte Carlo / Floyd–Warshall / Kolmogorov–Smirnov empirical fits in Section III.A and Appendix C are empirical numerical outputs of finite-realization simulations rather than deductive mathematical theorems; the underlying deterministic formulas, exact moments, characteristic/CDF integral representations, analytical Hurwitz-zeta and Pareto MLE equations, and exact parameter-invariance theorem are formalized.
-- **Errata**: Seven errata entries (six substantive mathematical discrepancies plus one pair of minor notational/index typos) in `arXiv:2202.05125v1` are logged in [Formalization Notes](#formalization-notes) with constructive Lean proofs/counterexamples.
+- **Errata**: Seven errata entries (six substantive mathematical discrepancies plus one pair of minor notational/index typos) in `arXiv:2202.05125v3` are logged in [Formalization Notes](#formalization-notes) with constructive Lean proofs/counterexamples.
 
 ## Module Map
 
@@ -46,7 +48,7 @@ Lean 4 formalization of Jonas Berx, *"Hierarchical deposition and scale-free net
 
 ## Formalization Notes
 
-Recorded deviations between compiled claims in Jonas Berx, *"Hierarchical deposition and scale-free networks: a visibility algorithm approach"* (`arXiv:2202.05125v1`, `main.tex`) and the exact mathematical statements proved under standard Lean axioms in `Papers/arxiv_2202_05125/`.
+Recorded deviations between compiled claims in Jonas Berx, *"Hierarchical deposition and scale-free networks: a visibility algorithm approach"* (`arXiv:2202.05125v3`, `main.tex`) and the exact mathematical statements proved under standard Lean axioms in `Papers/arxiv_2202_05125/`.
 
 1. **Cardinality of the HDDM degree spectrum $K^{(n)}$ (`main.tex:121`, Section II.A)**
    - **Source statement**: For $n > 1$, the prose writes that the number of distinct degree values in $K^{(n)} = \{1, 2, \Lambda^{(n)}_{\mathrm{odd}}, \Lambda^{(n)}_{\mathrm{even}}\}$ grows as $2n + 1$, with $\Lambda^{(n)}_{\mathrm{odd}} = \{1 + 2^{(j-1)/2}\}_{j\text{ odd}}$ and $\Lambda^{(n)}_{\mathrm{even}} = \{2 + 2^{j/2 - 1}\}_{j\text{ even}}$ indexed over $j = 3, 4, \dots, 2n - 1$.

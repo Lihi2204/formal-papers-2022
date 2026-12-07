@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ This module formalizes the three-component marginal travel-time decomposition (`
 `linearizedSystemTime`, path-share substitution `linearizedShareTime`, and the block-incidence
 matrix epigraph reformulation over valid path shares from Baichuan Mo, Haris N. Koutsopoulos, Max
 Zuo-Jun Shen, and Jinhua Zhao, *Robust Path Recommendations During Public Transit Disruptions Under
-Demand Uncertainty* (`arXiv:2201.01437`).
+Demand Uncertainty* (`arXiv:2201.01437v2`).
 
 ## Main declarations
 
@@ -48,23 +48,22 @@ Demand Uncertainty* (`arXiv:2201.01437`).
 
 ## Source correspondence
 
-- `main.tex`, Section 3.3 (, lines 302–346):
-  - Lines 309–311 (, unit-perturbation finite-difference gradient
-    identity): `linearizedSystemTime_add_single_sub`.
-  - Lines 327–339 (marginal travel-time decomposition
+- `main.tex`, Section 3.3 (Simulation-based linearization of the objective function, lines 314–354):
+  - Lines 320–323 (Eq. (4), unit-perturbation finite-difference gradient identity):
+    `linearizedSystemTime_add_single_sub`.
+  - Lines 326–346 (marginal travel-time decomposition
     $T_{hkr}^{\mathrm{A}} + T_{hkr}^{\mathrm{Q}} + T_{hkr}^{\mathrm{O}}$ and two-station
     full-vehicle specialization $2W$): `queuingBehindCost`,
     `queuingBehindCost_eq_card_mul_of_saturated`, `queuingBehindCost_eq_two_mul_of_card_two`,
     `onboardStationCost`, `onboardStationCost_eq_card_mul_of_saturated`, `marginalTravelTime`.
-  - Lines 343–346 (, linearized objective $\hat{Z}(\boldsymbol{f})$):
+  - Lines 349–353 (Eq. (6), linearized objective $\hat{Z}(\boldsymbol{f})$):
     `linearizedSystemTime`, `linearizedSystemTimeAffineMap`, `convexOn_linearizedSystemTime`.
-- `main.tex`, Section 3.4 (,
-  lines 358–392):
-  - Lines 358–361 (path-share substitution $\hat{Z}(\boldsymbol{p})$): `linearizedShareTime`,
+- `main.tex`, Section 3.4 (Demand uncertainty, lines 365–399):
+  - Lines 365–370 (path-share substitution $\hat{Z}(\boldsymbol{p})$): `linearizedShareTime`,
     `linearizedSystemTime_flowOfShares`, `convexOn_validPathShares_linearizedShareTime`,
     `exists_isMinOn_linearizedShareTime`.
-  - Lines 365–392 (, , ,
-    , , and block-incidence matrix $\boldsymbol{A}$ on line 392):
+  - Lines 372–399 (epigraph reformulation $\boldsymbol{a}^T \boldsymbol{p} \le b$, Eqs. (8)–(9),
+    and block-incidence matrix $\boldsymbol{A}$ on line 399):
     `demandPathMatrix`, `demandPathMatrix_mulVec`, `dotProduct_demandPathMatrix_mulVec`,
     `dotProduct_demandPathMatrix_mulVec_eq_nested_sum`, `epigraphRHS`,
     `linearizedShareTime_eq_dotProduct_sub`, `linearizedShareTime_le_iff_dotProduct_le`,

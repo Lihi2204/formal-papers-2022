@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Albright, Kimberly P. Hadaway, Ari
    Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix, "On the Edge Derivative
-   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v1,
+   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v2,
    https://arxiv.org/abs/2211.01495. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Algebra.Order.Star.Real
 
 Formalization of the connected (true) twin and non-adjacent (false) twin eigenvalue and edge
 derivative theorems from Sections 2.1 and 2.3 of *On the Edge Derivative of the Normalized
-Laplacian with Applications to Kemeny's Constant* (`arXiv:2211.01495v1`), under standard Lean
+Laplacian with Applications to Kemeny's Constant* (`arXiv:2211.01495v2`), under standard Lean
 axioms:
 
 1. **Connected (true) twins**: if `x` and `y` are adjacent twins (`G.IsTrueTwin x y`) of common

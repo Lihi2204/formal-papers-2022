@@ -30,7 +30,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 # Exact $\ell^p$-Spectra of $\mu_1$, $\mu_1^2|_{V_\pm}$, and $\mu_2^\pm$
 
 Formalization of Sections 8–9 spectral characterizations of Casadio Tarabusi and Picardello
-(`arXiv:2208.00910v1`) across all `1 ≤ p ≤ ∞` under standard Lean axioms:
+(`arXiv:2208.00910v2`) across all `1 ≤ p ≤ ∞` under standard Lean axioms:
 
 1. **Exact $\ell^p$-spectrum of `laplacianCLM h p`** across all `1 ≤ p ≤ ∞`:
    `spectrum ℂ (laplacianCLM h p) = {γ : ℂ | γ ^ 2 ∈ sigmaEllipse qPlus qMinus p} ∪ {0}`
@@ -719,7 +719,7 @@ theorem spectrum_halvedLaplacianMinusCLM_eq (h : G.IsSemiHomogeneousTree o qPlus
     · rintro rfl; field_simp [hpc0, hpc1]; simp
   · simp
 
-/-- Genuine counterexample refuting the `D_p` resolvent claim in `arXiv:2208.00910v1`: whenever
+/-- Genuine counterexample refuting the `D_p` resolvent claim in `arXiv:2208.00910v2`: whenever
 `1 < q_+ < q_-` and `pCrit qPlus qMinus < p`, `-1 / q_-` always lies in
 `spectrum ℂ (halvedLaplacianPlusCLM h p)`. -/
 theorem neg_inv_qMinus_mem_spectrum_halvedLaplacianPlusCLM

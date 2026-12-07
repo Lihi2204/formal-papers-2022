@@ -1,5 +1,7 @@
 # Factorials and Legendre's Three-Square Theorem: II (`arXiv:2203.16469`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source inspected: `factorial-Part2.tex` (Rob Burns, *Factorials and Legendre's three-square theorem: II*, `arXiv:2203.16469v1`, dated 2022-03-30).

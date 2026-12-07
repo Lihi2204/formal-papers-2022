@@ -208,7 +208,7 @@ theorem cqMatchSlot_def (cq : CQ) (m k freeBase : ℕ) (i : Fin cq.terms.length)
   | .var v =>
     if v ∉ cq.exVars then coNamedVec (indVec (.var (freeBase + v)) m) k
     else matchSlot (coAr m k) i.val
-) := rfl
+  ) := rfl
 
 theorem cqMatchTuple_def (cq : CQ) (m k freeBase : ℕ) :
     cqMatchTuple cq m k freeBase =
@@ -256,7 +256,7 @@ theorem hornALCHOIQStratumFun_def (freshId : ℕ) (p : PredSym) :
     hornALCHOIQStratumFun freshId p = (
   if p.id < freshId then 0
   else catStratum (Nat.unpair (p.id - freshId)).1
-) := rfl
+  ) := rfl
 
 theorem indSeedRules_def (T : HornALCHOIQTBox) (uq : UCQ) (sigList : List PredSym) (freshId : ℕ) :
     indSeedRules T uq sigList freshId = (
@@ -282,7 +282,7 @@ theorem indVec_def (t : Term) (m : ℕ) :
 theorem invRoleVars_def (T : HornALCHOIQTBox) (base : ℕ) :
     invRoleVars T base = (
   (List.finRange T.roles.length).map fun j => Term.var (base + (T.invFin j).val)
-) := rfl
+  ) := rfl
 
 theorem matchAllVars_def (E L : ℕ) : matchAllVars E L = vBlock 0 (L * E) := rfl
 
@@ -393,7 +393,7 @@ theorem rewFreshId_def (T : HornALCHOIQTBox) (sigList : List PredSym) :
     rewFreshId T sigList = (
   (sigList.foldr (fun p acc => max p.id acc) 0) +
     (T.concepts.foldr max 0) + (T.roles.foldr max 0) + 10
-) := rfl
+  ) := rfl
 
 theorem rewPred_def (freshId cat sub arity : ℕ) :
     rewPred freshId cat sub arity = ⟨freshId + Nat.pair cat sub, arity⟩ := rfl

@@ -17,13 +17,12 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Continuous-Time Sampled-Data Tracking Analysis and Autonomous Driving Example
 
-This module formalizes Section 4 (Part 2, lines 586–624: continuous-time sampled-data tracking
-error, inter-sample trajectory bounds, Theorem 2 `\label{thm:main-resultPerception}`, special
-cases, and Remark 3) and Section 5 (`\label{S:numerical-example}`, lines 626–676: autonomous
-driving unicycle kinematics, polar tracking error coordinates, stabilizing feedback controller,
-obstacle-free polyhedral workspace, log-barrier waypoint cost, and concrete intended-domain joint
-non-vacuity) of Cothren, Bianchin, Dean, and Dall'Anese,
-*Perception-Based Sampled-Data Optimization of Dynamical Systems*
+This module formalizes Section 4 (Part 2, `main-corrected-2.tex:640–681`: continuous-time
+sampled-data tracking error, inter-sample trajectory bounds, Theorem 2, special cases, and Remark 3)
+and Section 5 (`main-corrected-2.tex:683–737`: autonomous driving unicycle kinematics, polar
+tracking error coordinates, stabilizing feedback controller, obstacle-free polyhedral workspace,
+log-barrier waypoint cost, and concrete intended-domain joint non-vacuity) of Cothren, Bianchin,
+Dean, and Dall'Anese, *Perception-Based Sampled-Data Optimization of Dynamical Systems*
 (`arXiv:2211.10020v3`, `main-corrected-2.tex`).
 
 ## Main declarations
@@ -33,15 +32,20 @@ non-vacuity) of Cothren, Bianchin, Dean, and Dall'Anese,
   `Papers.arxiv_2211_10020.continuousTrackingError_eq_of_mem_Ico`,
   `Papers.arxiv_2211_10020.intersample_tracking_error_bound`,
   `Papers.arxiv_2211_10020.geometric_decay_le_continuous_exp`: continuous-time tracking error
-  `z(t) = (x(t) - x^*(t), u(t) - u^*(t))` and inter-sample trajectory bounds (lines 587, 623).
+  `z(t) = (x(t) - x^*(t), u(t) - u^*(t))` and inter-sample trajectory bounds
+  (`main-corrected-2.tex:641, 680–681`).
 - `Papers.arxiv_2211_10020.isClassK_sqrt_comp`,
   `Papers.arxiv_2211_10020.isClassKInf_add_linear`,
+  `Papers.arxiv_2211_10020.intersample_plant_tracking_bound_of_interval`,
+  `Papers.arxiv_2211_10020.intersample_plant_tracking_bound`,
   `Papers.arxiv_2211_10020.thm2_continuous_perception_transient_bound`,
+  `Papers.arxiv_2211_10020.thm2_continuous_perception_transient_bound_of_optimum`,
   `Papers.arxiv_2211_10020.thm2_subcase_exact_state_observation`,
   `Papers.arxiv_2211_10020.thm2_subcase_time_invariant_exact_observation`,
   `Papers.arxiv_2211_10020.thm2_remark_nn_uniform_approx_customization`: Theorem 2
-  (`\label{thm:main-resultPerception}`, Eq. (12), `\eqref{eq:transient}`, lines 590–600),
-  special cases (i) and (ii) (lines 605–606), and Remark 3 (lines 609–612).
+  (Eq. (16), `main-corrected-2.tex:645–657`; see `ContinuousLocalInvariance.lean` for local
+  positive invariance and scalar-objective non-vacuity), special cases (i) and (ii)
+  (`main-corrected-2.tex:662`), and Remark 3 (`main-corrected-2.tex:666–669`).
 - `Papers.arxiv_2211_10020.unicycleVectorField`,
   `Papers.arxiv_2211_10020.polarErrorVectorField`,
   `Papers.arxiv_2211_10020.unicycleStabilizingForwardVel`,
@@ -50,8 +54,8 @@ non-vacuity) of Cothren, Bianchin, Dean, and Dall'Anese,
   `Papers.arxiv_2211_10020.polarErrorVectorField_stabilizing_eq`,
   `Papers.arxiv_2211_10020.polarLyapunov`,
   `Papers.arxiv_2211_10020.polarLyapunov_deriv_le_neg_two_kappa_cos_sq`: Section 5 unicycle
-  kinematics, polar error coordinates, and stabilizing low-level controller Eq. (13)
-  (`\eqref{eq:constants-for-uni-dynamics}`, lines 629–637).
+  kinematics, polar error coordinates, and stabilizing low-level controller Eq. (17)
+  (`main-corrected-2.tex:686–698`).
 - `Papers.arxiv_2211_10020.obstacleNormal`,
   `Papers.arxiv_2211_10020.freeWorkspace`,
   `Papers.arxiv_2211_10020.convex_freeWorkspace`,
@@ -62,13 +66,12 @@ non-vacuity) of Cothren, Bianchin, Dean, and Dall'Anese,
   `Papers.arxiv_2211_10020.isStronglyMonotoneOperatorOn_waypointBarrierGrad`,
   `Papers.arxiv_2211_10020.autonomous_driving_joint_nonvacuity`: Section 5 obstacle-free
   polyhedral workspace `\mathcal{F}_k(x_k)`, log-barrier waypoint-tracking objective `\psi_k(x)`
-  (lines 639–649), and concrete 2D intended-domain joint non-vacuity theorem.
+  (`main-corrected-2.tex:697–710`), and concrete 2D intended-domain joint non-vacuity theorem.
 
 ## Source correspondence
 
-- `main-corrected-2.tex`, lines 586–676:
-  Theorem 2 (`\label{thm:main-resultPerception}`), Eq. (12) (`\label{eq:transient}`),
-  `\label{S:numerical-example}`, Eq. (13) (`\label{eq:constants-for-uni-dynamics}`).
+- `main-corrected-2.tex`, lines 640–737:
+  Theorem 2, Eq. (16), Section 5, Eq. (17).
 -/
 
 public section
@@ -78,7 +81,7 @@ open scoped Pointwise NNReal InnerProductSpace Matrix
 
 namespace Papers.arxiv_2211_10020
 
-/-! ### Section 4 (Part 2): Continuous-Time Sampled-Data Tracking Bound (`\eqref{eq:transient}`) -/
+/-! ### Section 4 (Part 2): Continuous-Time Sampled-Data Tracking Bound (Eq. (16)) -/
 
 section ContinuousTrackingAnalysis
 
@@ -89,7 +92,7 @@ variable {E_x E_u E_w E_z : Type*}
 /-- Continuous-time tracking error vector
 `z(t) := (x(t) - x^*(t), u(t) - u^*(t)) \in \mathrm{WithLp}\ 2\ (E_x \times E_u)`, where
 `u(t) = u_k`, `u^*(t) = u^*_k`, and `x^*(t) = x^*_k` are piecewise-constant on each sampling
-interval `[k \tau, (k + 1) \tau)` (`main-corrected-2.tex`, line 587). -/
+interval `[k \tau, (k + 1) \tau)` (`main-corrected-2.tex`, line 641). -/
 noncomputable def continuousTrackingError (τ : ℝ)
     (x : ℝ → E_x) (x_star : ℕ → E_x) (u_seq u_star : ℕ → E_u) (t : ℝ) :
     WithLp 2 (E_x × E_u) :=
@@ -109,13 +112,14 @@ omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
 @[simp] theorem norm_continuousTrackingError_sq (τ : ℝ)
     (x : ℝ → E_x) (x_star : ℕ → E_x) (u_seq u_star : ℕ → E_u) (t : ℝ) :
     ‖continuousTrackingError τ x x_star u_seq u_star t‖ ^ 2 =
-      ‖x t - zohControl τ x_star t‖ ^ 2 + ‖zohControl τ u_seq t - zohControl τ u_star t‖ ^ 2 := by
+      ‖x t - zohControl τ x_star t‖ ^ 2 +
+        ‖zohControl τ u_seq t - zohControl τ u_star t‖ ^ 2 := by
   simp [continuousTrackingError, WithLp.prod_norm_sq_eq_of_L2]
 
 omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
 /-- On the sampling interval `[k \tau, (k + 1) \tau)` with `\tau > 0`, the continuous-time tracking
-error equals `(x(t) - x^*_k, u_k - u^*_k)` (`main-corrected-2.tex`, line 587). -/
+error equals `(x(t) - x^*_k, u_k - u^*_k)` (`main-corrected-2.tex`, line 641). -/
 theorem continuousTrackingError_eq_of_mem_Ico {τ : ℝ} (hτ : 0 < τ)
     (x : ℝ → E_x) (x_star : ℕ → E_x) (u_seq u_star : ℕ → E_u) {k : ℕ} {t : ℝ}
     (ht : t ∈ Ico ((k : ℝ) * τ) (((k + 1 : ℕ) : ℝ) * τ)) :
@@ -137,7 +141,7 @@ with the discrete-time sampled tracking error `z_k`. -/
 
 omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
-/-- **Inter-sample uniform trajectory bound** (`main-corrected-2.tex`, lines 621–624):
+/-- **Inter-sample uniform trajectory bound** (`main-corrected-2.tex`, lines 680–681):
 if `t \in [k \tau, (k + 1) \tau)` (`\tau > 0`) and on `[k \tau, t]` the plant state satisfies the
 constant-control Lyapunov deviation bound
 `\|x(t) - h(u_k, w(t))\| \le \sqrt{d_2 / d_1} \|x_k - h(u_k, w_k)\| + \gamma_0`
@@ -164,8 +168,10 @@ theorem intersample_tracking_error_bound
   have h_zt_eq := continuousTrackingError_eq_of_mem_Ico hτ x x_star u_seq u_star ht
   have h_zt_le : ‖continuousTrackingError τ x x_star u_seq u_star t‖ ≤
       ‖x t - x_star k‖ + ‖u_seq k - u_star k‖ := by
-    rw [h_zt_eq, ← Real.sqrt_sq (norm_nonneg (WithLp.toLp 2 (x t - x_star k, u_seq k - u_star k))),
-      ← Real.sqrt_sq (add_nonneg (norm_nonneg (x t - x_star k)) (norm_nonneg (u_seq k - u_star k)))]
+    rw [h_zt_eq,
+      ← Real.sqrt_sq (norm_nonneg (WithLp.toLp 2 (x t - x_star k, u_seq k - u_star k))),
+      ← Real.sqrt_sq
+        (add_nonneg (norm_nonneg (x t - x_star k)) (norm_nonneg (u_seq k - u_star k)))]
     apply Real.sqrt_le_sqrt
     simp only [WithLp.prod_norm_sq_eq_of_L2, WithLp.toLp_fst, WithLp.toLp_snd]
     have h_cross : 0 ≤ 2 * ‖x t - x_star k‖ * ‖u_seq k - u_star k‖ := by positivity
@@ -178,7 +184,8 @@ theorem intersample_tracking_error_bound
     nth_rw 1 [← Real.sqrt_sq (norm_nonneg (u_seq k - u_star k))]
     rw [norm_sampledTrackingError]
     exact Real.sqrt_le_sqrt (by linarith [sq_nonneg ‖x_k - x_star k‖])
-  have h_xk_eq_err : ‖x_k - h_uk_wk‖ ≤ ‖x_k - x_star k‖ + ℓ_hu * ‖u_seq k - u_star k‖ := by
+  have h_xk_eq_err :
+      ‖x_k - h_uk_wk‖ ≤ ‖x_k - x_star k‖ + ℓ_hu * ‖u_seq k - u_star k‖ := by
     have h1 := norm_sub_le_norm_sub_add_norm_sub x_k (x_star k) h_uk_wk
     rw [norm_sub_rev (x_star k) h_uk_wk] at h1
     exact h1.trans (add_le_add_right h_uk_star _)
@@ -189,9 +196,11 @@ theorem intersample_tracking_error_bound
     linarith
   have h_sqrt_nonneg : 0 ≤ Real.sqrt (d₂ / d₁) := Real.sqrt_nonneg _
   have h_lyap' : ‖x t - h_uk_wt‖ ≤
-      Real.sqrt (d₂ / d₁) * (‖x_k - x_star k‖ + ℓ_hu * ‖u_seq k - u_star k‖) + γ₀ :=
+      Real.sqrt (d₂ / d₁) *
+        (‖x_k - x_star k‖ + ℓ_hu * ‖u_seq k - u_star k‖) + γ₀ :=
     h_lyap.trans (add_le_add_left (mul_le_mul_of_nonneg_left h_xk_eq_err h_sqrt_nonneg) _)
-  have h_xk_mul : Real.sqrt (d₂ / d₁) * ‖x_k - x_star k‖ ≤ Real.sqrt (d₂ / d₁) * ‖z_k‖ :=
+  have h_xk_mul :
+      Real.sqrt (d₂ / d₁) * ‖x_k - x_star k‖ ≤ Real.sqrt (d₂ / d₁) * ‖z_k‖ :=
     mul_le_mul_of_nonneg_left h_xk_le_zk h_sqrt_nonneg
   have h_uk_mul : (Real.sqrt (d₂ / d₁) + 1) * ℓ_hu * ‖u_seq k - u_star k‖ ≤
       (Real.sqrt (d₂ / d₁) + 1) * ℓ_hu * ‖z_k‖ :=
@@ -208,9 +217,180 @@ private lemma sqrt_add_le_sqrt_add_sqrt'' {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤
     _ ≤ Real.sqrt a ^ 2 + 2 * Real.sqrt a * Real.sqrt b + Real.sqrt b ^ 2 := by linarith
     _ = (Real.sqrt a + Real.sqrt b) ^ 2 := by ring
 
-/-- **Inter-sample plant trajectory bound** (`main-corrected-2.tex`, lines 621–624):
+private lemma norm_image_sub_le_of_norm_hasDerivAt_Ioo
+    [NormedAddCommGroup E_w] [NormedSpace ℝ E_w]
+    {w w' : ℝ → E_w} {t₀ t C : ℝ}
+    (ht : t₀ ≤ t) (hC : 0 ≤ C)
+    (hw_cont : ContinuousOn w (Icc t₀ t))
+    (hw_deriv : ∀ s ∈ Ioo t₀ t, HasDerivAt w (w' s) s)
+    (hw_bound : ∀ s ∈ Ioo t₀ t, ‖w' s‖ ≤ C) :
+    ‖w t - w t₀‖ ≤ C * (t - t₀) := by
+  rcases eq_or_lt_of_le ht with rfl | hlt
+  · simp
+  · let a : ℕ → ℝ := fun n ↦ t₀ + (t - t₀) / ((n : ℝ) + 3)
+    let b : ℕ → ℝ := fun n ↦ t - (t - t₀) / ((n : ℝ) + 3)
+    have hdiv_pos : ∀ n : ℕ, 0 < (t - t₀) / ((n : ℝ) + 3) :=
+      fun n ↦ div_pos (sub_pos.mpr hlt) (by positivity)
+    have hdiv_le : ∀ n : ℕ, (t - t₀) / ((n : ℝ) + 3) ≤ (t - t₀) / 3 :=
+      fun n ↦ div_le_div_of_nonneg_left (sub_nonneg.mpr ht) zero_lt_three
+        (by linarith [Nat.cast_nonneg (α := ℝ) n])
+    have ha_gt : ∀ n : ℕ, t₀ < a n := fun n ↦ by dsimp [a]; linarith [hdiv_pos n]
+    have hb_lt : ∀ n : ℕ, b n < t := fun n ↦ by dsimp [b]; linarith [hdiv_pos n]
+    have hab : ∀ n : ℕ, a n ≤ b n := fun n ↦ by dsimp [a, b]; linarith [hdiv_le n]
+    have hIcc_sub : ∀ n : ℕ, Icc (a n) (b n) ⊆ Ioo t₀ t :=
+      fun n _ hs ↦ ⟨lt_of_lt_of_le (ha_gt n) hs.1, lt_of_le_of_lt hs.2 (hb_lt n)⟩
+    have hmvt : ∀ n : ℕ, ‖w (b n) - w (a n)‖ ≤ C * (t - t₀) := by
+      intro n
+      have h1 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+        (fun s hs ↦ (hw_deriv s (hIcc_sub n hs)).hasDerivWithinAt)
+        (fun s hs ↦ hw_bound s (hIcc_sub n hs))
+        (convex_Icc (a n) (b n))
+        (left_mem_Icc.mpr (hab n)) (right_mem_Icc.mpr (hab n))
+      rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr (hab n))] at h1
+      have hlen : b n - a n ≤ t - t₀ := by
+        dsimp [a, b]; linarith [le_of_lt (hdiv_pos n)]
+      exact h1.trans (mul_le_mul_of_nonneg_left hlen hC)
+    have htend_div : Tendsto (fun n : ℕ ↦ (t - t₀) / ((n : ℝ) + 3)) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop
+        (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+    have ha_tend : Tendsto a atTop (𝓝[Icc t₀ t] t₀) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within a ?_
+        (Eventually.of_forall fun n ↦
+          ⟨le_of_lt (ha_gt n), le_trans (hab n) (le_of_lt (hb_lt n))⟩)
+      simpa [a] using tendsto_const_nhds.add htend_div
+    have hb_tend : Tendsto b atTop (𝓝[Icc t₀ t] t) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within b ?_
+        (Eventually.of_forall fun n ↦
+          ⟨le_trans (le_of_lt (ha_gt n)) (hab n), le_of_lt (hb_lt n)⟩)
+      simpa [b] using tendsto_const_nhds.sub htend_div
+    have hwa : Tendsto (fun n ↦ w (a n)) atTop (𝓝 (w t₀)) :=
+      (hw_cont t₀ (left_mem_Icc.mpr ht)).tendsto.comp ha_tend
+    have hwb : Tendsto (fun n ↦ w (b n)) atTop (𝓝 (w t)) :=
+      (hw_cont t (right_mem_Icc.mpr ht)).tendsto.comp hb_tend
+    exact le_of_tendsto (hwb.sub hwa).norm (Eventually.of_forall hmvt)
+
+omit [CompleteSpace E_x] [CompleteSpace E_u] in
+/-- **Inter-sample plant trajectory bound on a single interval** (`main-corrected-2.tex`,
+lines 680–681): requires containment `x s ∈ X ∧ w s ∈ W` only on `[k τ, t]`, `HasDerivAt w`
+on `(0, t)`, and `u_seq k ∈ U`. -/
+theorem intersample_plant_tracking_bound_of_interval
+    [NormedAddCommGroup E_w] [NormedSpace ℝ E_w]
+    {f : E_x → E_u → E_w → E_x}
+    {X : Set E_x} {U : Set E_u} {W W_c : Set E_w}
+    {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0}
+    {V : E_x → E_u → E_w → ℝ} {d₁ d₂ d₃ : ℝ} {σ_w : ℝ → ℝ}
+    {τ w_bar : ℝ}
+    {w w' : ℝ → E_w} {x : ℝ → E_x} {x_star : ℕ → E_x}
+    {u_seq u_star : ℕ → E_u}
+    (hτ : 0 < τ)
+    (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
+    (hw_sig : IsCompactDisturbanceSignal W W_c w)
+    (hV : IsPlantLyapunovFunction f X U W h V d₁ d₂ d₃ σ_w)
+    (hw_bar : 0 ≤ w_bar) {k : ℕ} {t : ℝ}
+    (ht : t ∈ Ico ((k : ℝ) * τ) (((k + 1 : ℕ) : ℝ) * τ))
+    (huk_mem : u_seq k ∈ U)
+    (hx_cont : ContinuousOn x (Icc (samplingTime τ k) t))
+    (hmem_Icc : ∀ s ∈ Icc (samplingTime τ k) t, x s ∈ X ∧ w s ∈ W)
+    (hx_deriv : ∀ s ∈ Ioo (samplingTime τ k) t, HasDerivAt x (f (x s) (u_seq k) (w s)) s)
+    (hu_star_mem : u_star k ∈ U) (hx_star_eq : x_star k = h (u_star k) (w (samplingTime τ k)))
+    (hw_deriv : ∀ s ∈ Ioo 0 t, HasDerivAt w (w' s) s)
+    (hw_bound : ∀ s ∈ Ioo 0 t, ‖w' s‖ ≤ w_bar) :
+    ‖continuousTrackingError τ x x_star u_seq u_star t‖ ≤
+      (1 + Real.sqrt (d₂ / d₁) + (Real.sqrt (d₂ / d₁) + 1) * (ℓ_hu : ℝ)) *
+        ‖sampledTrackingError (fun j ↦ x (samplingTime τ j)) x_star u_seq u_star k‖ +
+      Real.sqrt (τ / d₁) * Real.sqrt (σ_w w_bar) + (ℓ_hw : ℝ) * τ * w_bar := by
+  rcases isCompactDisturbanceSignal_iff.mp hw_sig with ⟨_, _, hw_cont, _⟩
+  rcases isPlantLyapunovFunction_iff.mp hV with ⟨hd₁, hd₂, hd₃, hσ, _, hquad, hlyap⟩
+  set t₀ := samplingTime τ k
+  have ht₀_nonneg : 0 ≤ t₀ := by
+    dsimp [t₀]; rw [samplingTime_def]
+    exact mul_nonneg (Nat.cast_nonneg k) (le_of_lt hτ)
+  have ht₀_le : t₀ ≤ t := by
+    simpa [t₀, samplingTime_def] using ht.1
+  have ht_sub_le : t - t₀ ≤ τ := by
+    have h2 : t < ((k : ℝ) + 1) * τ := by simpa [Nat.cast_add] using ht.2
+    dsimp [t₀]; rw [samplingTime_def]; linarith
+  have hIcc_sub : Icc t₀ t ⊆ Ici 0 := fun s hs ↦ le_trans ht₀_nonneg hs.1
+  have hIoo_0t : Ioo t₀ t ⊆ Ioo 0 t := fun s hs ↦ ⟨lt_of_le_of_lt ht₀_nonneg hs.1, hs.2⟩
+  have hderiv_Ioo : ∀ s ∈ Ioo t₀ t,
+      HasDerivAt x (f (x s) (u_seq k) (w s)) s ∧ HasDerivAt w (w' s) s :=
+    fun s hs ↦ ⟨hx_deriv s hs, hw_deriv s (hIoo_0t hs)⟩
+  rcases hlyap ht₀_le huk_mem hx_cont (hw_cont.mono hIcc_sub) hmem_Icc
+      hderiv_Ioo with ⟨hv_cont, v', hv_all⟩
+  have hVt := lyapunov_diff_ineq_interval_bound hd₃ hσ ht₀_le hw_bar hv_cont
+    (fun s hs ↦ (hv_all s hs).1) (fun s hs ↦ (hv_all s hs).2)
+    (fun s hs ↦ hw_bound s (hIoo_0t hs))
+  have hmem0 := hmem_Icc t₀ (left_mem_Icc.mpr ht₀_le)
+  have hmemt := hmem_Icc t (right_mem_Icc.mpr ht₀_le)
+  have hq0 := (hquad (x t₀) hmem0.1 (u_seq k) huk_mem (w t₀) hmem0.2).2
+  have hqt := (hquad (x t) hmemt.1 (u_seq k) huk_mem (w t) hmemt.2).1
+  have hV0_nonneg : 0 ≤ V (x t₀ - h (u_seq k) (w t₀)) (u_seq k) (w t₀) :=
+    le_trans (mul_nonneg (le_of_lt hd₁) (sq_nonneg _))
+      (hquad (x t₀) hmem0.1 (u_seq k) huk_mem (w t₀) hmem0.2).1
+  have hexp_le : Real.exp (-d₃ * (t - t₀)) ≤ 1 := by
+    rw [Real.exp_le_one_iff]
+    nlinarith
+  have hV_le : V (x t - h (u_seq k) (w t)) (u_seq k) (w t) ≤
+      d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + τ * σ_w w_bar := by
+    have h1 :
+        V (x t₀ - h (u_seq k) (w t₀)) (u_seq k) (w t₀) * Real.exp (-d₃ * (t - t₀)) ≤
+          d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 := by
+      calc V (x t₀ - h (u_seq k) (w t₀)) (u_seq k) (w t₀) * Real.exp (-d₃ * (t - t₀))
+          ≤ V (x t₀ - h (u_seq k) (w t₀)) (u_seq k) (w t₀) * 1 :=
+            mul_le_mul_of_nonneg_left hexp_le hV0_nonneg
+        _ ≤ d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 := by linarith
+    have h2 : (t - t₀) * σ_w w_bar ≤ τ * σ_w w_bar :=
+      mul_le_mul_of_nonneg_right ht_sub_le (hσ.nonneg hw_bar)
+    linarith
+  have h_lyap : ‖x t - h (u_seq k) (w t)‖ ≤
+      Real.sqrt (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ +
+        Real.sqrt (τ / d₁) * Real.sqrt (σ_w w_bar) := by
+    have hsq_le : ‖x t - h (u_seq k) (w t)‖ ^ 2 ≤
+        (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + (τ / d₁) * σ_w w_bar := by
+      have h1 : d₁ * ‖x t - h (u_seq k) (w t)‖ ^ 2 ≤
+          d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + τ * σ_w w_bar := le_trans hqt hV_le
+      have h2 := (div_le_div_iff_of_pos_right hd₁).mpr h1
+      calc ‖x t - h (u_seq k) (w t)‖ ^ 2
+          = (d₁ * ‖x t - h (u_seq k) (w t)‖ ^ 2) / d₁ := by
+            rw [mul_div_cancel_left₀ _ (ne_of_gt hd₁)]
+        _ ≤ (d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + τ * σ_w w_bar) / d₁ := h2
+        _ = (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 +
+              (τ / d₁) * σ_w w_bar := by ring
+    have hA : 0 ≤ (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 := by positivity
+    have hB : 0 ≤ (τ / d₁) * σ_w w_bar :=
+      mul_nonneg (div_nonneg (le_of_lt hτ) (le_of_lt hd₁)) (hσ.nonneg hw_bar)
+    rw [← Real.sqrt_sq (norm_nonneg _)]
+    calc Real.sqrt (‖x t - h (u_seq k) (w t)‖ ^ 2)
+        ≤ Real.sqrt ((d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 +
+            (τ / d₁) * σ_w w_bar) := Real.sqrt_le_sqrt hsq_le
+      _ ≤ Real.sqrt ((d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2) +
+            Real.sqrt ((τ / d₁) * σ_w w_bar) := sqrt_add_le_sqrt_add_sqrt'' hA hB
+      _ = Real.sqrt (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ +
+            Real.sqrt (τ / d₁) * Real.sqrt (σ_w w_bar) := by
+          rw [Real.sqrt_mul (div_nonneg (le_of_lt hd₂) (le_of_lt hd₁)),
+            Real.sqrt_sq (norm_nonneg _),
+            Real.sqrt_mul (div_nonneg (le_of_lt hτ) (le_of_lt hd₁))]
+  have hw_sub : ‖w t - w t₀‖ ≤ w_bar * τ := by
+    have hmvt := norm_image_sub_le_of_norm_hasDerivAt_Ioo ht₀_le hw_bar (hw_cont.mono hIcc_sub)
+      (fun s hs ↦ hw_deriv s (hIoo_0t hs)) (fun s hs ↦ hw_bound s (hIoo_0t hs))
+    exact hmvt.trans (mul_le_mul_of_nonneg_left ht_sub_le hw_bar)
+  have h_wt_wk :
+      ‖h (u_seq k) (w t) - h (u_seq k) (w t₀)‖ ≤ (ℓ_hw : ℝ) * τ * w_bar := by
+    have h1 := hh.norm_sub_right_le huk_mem hmemt.2 hmem0.2
+    calc ‖h (u_seq k) (w t) - h (u_seq k) (w t₀)‖
+        ≤ (ℓ_hw : ℝ) * ‖w t - w t₀‖ := h1
+      _ ≤ (ℓ_hw : ℝ) * (w_bar * τ) :=
+          mul_le_mul_of_nonneg_left hw_sub (NNReal.coe_nonneg ℓ_hw)
+      _ = (ℓ_hw : ℝ) * τ * w_bar := by ring
+  have h_uk_star :
+      ‖h (u_seq k) (w t₀) - x_star k‖ ≤ (ℓ_hu : ℝ) * ‖u_seq k - u_star k‖ := by
+    rw [hx_star_eq]
+    exact hh.norm_sub_left_le huk_mem hu_star_mem hmem0.2
+  exact intersample_tracking_error_bound hτ (NNReal.coe_nonneg ℓ_hu) ht h_lyap h_wt_wk h_uk_star
+
+/-- **Inter-sample plant trajectory bound** (`main-corrected-2.tex`, lines 680–681):
 for any closed-loop perception trajectory `IsPerceptionClosedLoopTrajectory` satisfying
-Assumptions 1–3 with `\|\dot w(s)\| \le \bar w` on `[0, t]`, at any `t \in [k \tau, (k + 1) \tau)`
+Assumptions 1–3 with `\|\dot w(s)\| \le \bar w` on `(0, t)`, at any `t \in [k \tau, (k + 1) \tau)`
 the continuous-time tracking error is bounded by
 `\|z(t)\| \le (1 + \sqrt{d_2/d_1} + (\sqrt{d_2/d_1} + 1)\ell_{h_u}) \|z_k\|`
 `+ \sqrt{\tau / d_1} \sqrt{\sigma_w(\bar w)} + \ell_{h_w} \tau \bar w`. -/
@@ -234,116 +414,35 @@ theorem intersample_plant_tracking_bound
     (hw_bar : 0 ≤ w_bar) {k : ℕ} {t : ℝ}
     (ht : t ∈ Ico ((k : ℝ) * τ) (((k + 1 : ℕ) : ℝ) * τ))
     (hu_star_mem : u_star k ∈ U) (hx_star_eq : x_star k = h (u_star k) (w (samplingTime τ k)))
-    (hw_deriv : ∀ s ∈ Icc 0 t, HasDerivAt w (w' s) s)
-    (hw_bound : ∀ s ∈ Icc 0 t, ‖w' s‖ ≤ w_bar) :
+    (hw_deriv : ∀ s ∈ Ioo 0 t, HasDerivAt w (w' s) s)
+    (hw_bound : ∀ s ∈ Ioo 0 t, ‖w' s‖ ≤ w_bar) :
     ‖continuousTrackingError τ x x_star u_seq u_star t‖ ≤
       (1 + Real.sqrt (d₂ / d₁) + (Real.sqrt (d₂ / d₁) + 1) * (ℓ_hu : ℝ)) *
         ‖sampledTrackingError (fun j ↦ x (samplingTime τ j)) x_star u_seq u_star k‖ +
       Real.sqrt (τ / d₁) * Real.sqrt (σ_w w_bar) + (ℓ_hw : ℝ) * τ * w_bar := by
   rcases isPerceptionClosedLoopTrajectory_iff.mp htraj with
     ⟨hτ, _, _, hx_cont, hmem_all, hderiv_all, _, _⟩
-  rcases isCompactDisturbanceSignal_iff.mp hw_sig with ⟨_, _, hw_cont, _⟩
-  rcases isPlantLyapunovFunction_iff.mp hV with ⟨hd₁, hd₂, hd₃, hσ, _, hquad, hlyap⟩
   set t₀ := samplingTime τ k
   have ht₀_nonneg : 0 ≤ t₀ := by
-    dsimp [t₀]; rw [samplingTime_def]
-    exact mul_nonneg (Nat.cast_nonneg k) (le_of_lt hτ)
-  have ht₀_le : t₀ ≤ t := by
-    simpa [t₀, samplingTime_def] using ht.1
-  have ht_sub_le : t - t₀ ≤ τ := by
-    have h2 : t < ((k : ℝ) + 1) * τ := by simpa [Nat.cast_add] using ht.2
-    dsimp [t₀]; rw [samplingTime_def]; linarith
+    dsimp [t₀]; rw [samplingTime_def]; exact mul_nonneg (Nat.cast_nonneg k) (le_of_lt hτ)
   have hIcc_sub : Icc t₀ t ⊆ Ici 0 := fun s hs ↦ le_trans ht₀_nonneg hs.1
-  have hIcc_0t : Icc t₀ t ⊆ Icc 0 t := fun s hs ↦ ⟨le_trans ht₀_nonneg hs.1, hs.2⟩
   have huk_mem : u_seq k ∈ U := by
     have h1 := (hmem_all t₀ ht₀_nonneg).2.1
     rw [zohControl_samplingTime hτ] at h1
     exact hUc_sub h1
-  have hmem_Icc : ∀ s ∈ Icc t₀ t, x s ∈ X ∧ w s ∈ W := fun s hs ↦
-    ⟨(hmem_all s (hIcc_sub hs)).1, (hmem_all s (hIcc_sub hs)).2.2⟩
-  have hderiv_Ioo : ∀ s ∈ Ioo t₀ t,
-      HasDerivAt x (f (x s) (u_seq k) (w s)) s ∧ HasDerivAt w (w' s) s := by
-    intro s hs
-    have hs_oo : s ∈ Ioo (samplingTime τ k) (samplingTime τ (k + 1)) := by
-      refine ⟨hs.1, lt_trans hs.2 ?_⟩
-      simpa [samplingTime_def, add_mul] using ht.2
-    have hdx := hderiv_all k s hs_oo
-    have hs_Ico : s ∈ Ico ((k : ℝ) * τ) (((k + 1 : ℕ) : ℝ) * τ) :=
-      ⟨le_of_lt (by simpa [samplingTime_def] using hs_oo.1),
-        by simpa [samplingTime_def, add_mul] using hs_oo.2⟩
-    rw [zohControl_eq_of_mem_Ico hτ u_seq hs_Ico] at hdx
-    exact ⟨hdx, hw_deriv s (hIcc_0t (Ioo_subset_Icc_self hs))⟩
-  rcases hlyap ht₀_le huk_mem (hx_cont.mono hIcc_sub) (hw_cont.mono hIcc_sub) hmem_Icc
-      hderiv_Ioo with ⟨hv_cont, v', hv_all⟩
-  have hVt := lyapunov_diff_ineq_interval_bound hd₃ hσ ht₀_le hw_bar hv_cont
-    (fun s hs ↦ (hv_all s hs).1) (fun s hs ↦ (hv_all s hs).2)
-    (fun s hs ↦ hw_bound s (hIcc_0t (Ioo_subset_Icc_self hs)))
-  have hmem0 := hmem_Icc t₀ (left_mem_Icc.mpr ht₀_le)
-  have hmemt := hmem_Icc t (right_mem_Icc.mpr ht₀_le)
-  have hq0 := (hquad (x t₀) hmem0.1 (u_seq k) huk_mem (w t₀) hmem0.2).2
-  have hqt := (hquad (x t) hmemt.1 (u_seq k) huk_mem (w t) hmemt.2).1
-  have hV0_nonneg : 0 ≤ V (x t₀ - h (u_seq k) (w t₀)) (u_seq k) (w t₀) :=
-    le_trans (mul_nonneg (le_of_lt hd₁) (sq_nonneg _))
-      (hquad (x t₀) hmem0.1 (u_seq k) huk_mem (w t₀) hmem0.2).1
-  have hexp_le : Real.exp (-d₃ * (t - t₀)) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    nlinarith
-  have hV_le : V (x t - h (u_seq k) (w t)) (u_seq k) (w t) ≤
-      d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + τ * σ_w w_bar := by
-    have h1 : V (x t₀ - h (u_seq k) (w t₀)) (u_seq k) (w t₀) * Real.exp (-d₃ * (t - t₀)) ≤
-        d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 := by
-      calc V (x t₀ - h (u_seq k) (w t₀)) (u_seq k) (w t₀) * Real.exp (-d₃ * (t - t₀))
-          ≤ V (x t₀ - h (u_seq k) (w t₀)) (u_seq k) (w t₀) * 1 :=
-            mul_le_mul_of_nonneg_left hexp_le hV0_nonneg
-        _ ≤ d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 := by linarith
-    have h2 : (t - t₀) * σ_w w_bar ≤ τ * σ_w w_bar :=
-      mul_le_mul_of_nonneg_right ht_sub_le (hσ.nonneg hw_bar)
-    linarith
-  have h_lyap : ‖x t - h (u_seq k) (w t)‖ ≤
-      Real.sqrt (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ +
-        Real.sqrt (τ / d₁) * Real.sqrt (σ_w w_bar) := by
-    have hsq_le : ‖x t - h (u_seq k) (w t)‖ ^ 2 ≤
-        (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + (τ / d₁) * σ_w w_bar := by
-      have h1 : d₁ * ‖x t - h (u_seq k) (w t)‖ ^ 2 ≤
-          d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + τ * σ_w w_bar := le_trans hqt hV_le
-      have h2 := (div_le_div_iff_of_pos_right hd₁).mpr h1
-      calc ‖x t - h (u_seq k) (w t)‖ ^ 2
-          = (d₁ * ‖x t - h (u_seq k) (w t)‖ ^ 2) / d₁ := by
-            rw [mul_div_cancel_left₀ _ (ne_of_gt hd₁)]
-        _ ≤ (d₂ * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + τ * σ_w w_bar) / d₁ := h2
-        _ = (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + (τ / d₁) * σ_w w_bar := by ring
-    have hA : 0 ≤ (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 := by positivity
-    have hB : 0 ≤ (τ / d₁) * σ_w w_bar :=
-      mul_nonneg (div_nonneg (le_of_lt hτ) (le_of_lt hd₁)) (hσ.nonneg hw_bar)
-    rw [← Real.sqrt_sq (norm_nonneg _)]
-    calc Real.sqrt (‖x t - h (u_seq k) (w t)‖ ^ 2)
-        ≤ Real.sqrt ((d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2 + (τ / d₁) * σ_w w_bar) :=
-          Real.sqrt_le_sqrt hsq_le
-      _ ≤ Real.sqrt ((d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ ^ 2) +
-            Real.sqrt ((τ / d₁) * σ_w w_bar) := sqrt_add_le_sqrt_add_sqrt'' hA hB
-      _ = Real.sqrt (d₂ / d₁) * ‖x t₀ - h (u_seq k) (w t₀)‖ +
-            Real.sqrt (τ / d₁) * Real.sqrt (σ_w w_bar) := by
-          rw [Real.sqrt_mul (div_nonneg (le_of_lt hd₂) (le_of_lt hd₁)),
-            Real.sqrt_sq (norm_nonneg _),
-            Real.sqrt_mul (div_nonneg (le_of_lt hτ) (le_of_lt hd₁))]
-  have hw_sub : ‖w t - w t₀‖ ≤ w_bar * τ := by
-    have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun s hs ↦ (hw_deriv s hs).hasDerivWithinAt) hw_bound (convex_Icc 0 t)
-      ⟨ht₀_nonneg, ht₀_le⟩ ⟨le_trans ht₀_nonneg ht₀_le, le_rfl⟩
-    have hnorm_t : ‖t - t₀‖ = t - t₀ := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr ht₀_le)]
-    rw [hnorm_t] at hmvt
-    exact hmvt.trans (mul_le_mul_of_nonneg_left ht_sub_le hw_bar)
-  have h_wt_wk : ‖h (u_seq k) (w t) - h (u_seq k) (w t₀)‖ ≤ (ℓ_hw : ℝ) * τ * w_bar := by
-    have h1 := hh.norm_sub_right_le huk_mem hmemt.2 hmem0.2
-    calc ‖h (u_seq k) (w t) - h (u_seq k) (w t₀)‖
-        ≤ (ℓ_hw : ℝ) * ‖w t - w t₀‖ := h1
-      _ ≤ (ℓ_hw : ℝ) * (w_bar * τ) := mul_le_mul_of_nonneg_left hw_sub (NNReal.coe_nonneg ℓ_hw)
-      _ = (ℓ_hw : ℝ) * τ * w_bar := by ring
-  have h_uk_star : ‖h (u_seq k) (w t₀) - x_star k‖ ≤ (ℓ_hu : ℝ) * ‖u_seq k - u_star k‖ := by
-    rw [hx_star_eq]
-    exact hh.norm_sub_left_le huk_mem hu_star_mem hmem0.2
-  exact intersample_tracking_error_bound hτ (NNReal.coe_nonneg ℓ_hu) ht h_lyap h_wt_wk h_uk_star
+  refine intersample_plant_tracking_bound_of_interval hτ hh hw_sig hV hw_bar ht huk_mem
+    (hx_cont.mono hIcc_sub)
+    (fun s hs ↦ ⟨(hmem_all s (hIcc_sub hs)).1, (hmem_all s (hIcc_sub hs)).2.2⟩) ?_
+    hu_star_mem hx_star_eq hw_deriv hw_bound
+  intro s hs
+  have hs_oo : s ∈ Ioo (samplingTime τ k) (samplingTime τ (k + 1)) := by
+    refine ⟨hs.1, lt_trans hs.2 ?_⟩
+    simpa [samplingTime_def, add_mul] using ht.2
+  have hdx := hderiv_all k s hs_oo
+  have hs_Ico : s ∈ Ico ((k : ℝ) * τ) (((k + 1 : ℕ) : ℝ) * τ) :=
+    ⟨le_of_lt (by simpa [samplingTime_def] using hs_oo.1),
+      by simpa [samplingTime_def, add_mul] using hs_oo.2⟩
+  rwa [zohControl_eq_of_mem_Ico hτ u_seq hs_Ico] at hdx
 
 /-- Discrete-to-continuous exponential decay bridge: for `t \in [k \tau, (k + 1) \tau)` with
 `\tau > 0` and `c \in (0, 1)`,
@@ -369,7 +468,7 @@ theorem geometric_decay_le_continuous_exp {τ c t : ℝ} {k : ℕ}
   linarith
 
 /-- If `\sigma_w \in \mathcal{K}`, then `r \mapsto \sqrt{\sigma_w(r)}` is also in `\mathcal{K}`
-(`main-corrected-2.tex`, line 711). -/
+(`main-corrected-2.tex`, line 774). -/
 theorem isClassK_sqrt_comp {σ_w : ℝ → ℝ} (hσ : ODE.IsClassK σ_w) :
     ODE.IsClassK (fun r ↦ Real.sqrt (σ_w r)) := by
   rw [ODE.isClassK_iff]
@@ -389,10 +488,10 @@ theorem isClassKInf_add_linear {γ₀ : ℝ → ℝ} {c : ℝ}
   filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with r hr
   linarith [hγ₀.nonneg hr]
 
-/-- **Theorem 2** (`\label{thm:main-resultPerception}`, `\eqref{eq:transient}`, lines 577–588):
+/-- **Theorem 2** (Eq. (16), `main-corrected-2.tex:645–657`):
 end-to-end continuous-time transient tracking error bound for the perception-based sampled-data
-closed-loop system `\eqref{eq:closedloop_perception}`. Under Assumptions 1–5, the step-size and
-sampling-period condition `\eqref{eq:conditions_thm1}`, and the small-gain condition
+closed-loop system Eq. (5). Under Assumptions 1–5, the step-size and
+sampling-period condition Eq. (13), and the small-gain condition
 `2 c_w \eta \ell_x \ell_{h_u}^2 < (1 - c_P)(1 - c_w)`, there exist parameter-dependent functions
 `\beta \in \mathcal{KL}` and `\gamma_w, \gamma_u, \gamma_p \in \mathcal{K}_\infty` such that every
 continuous-time closed-loop perception trajectory `IsPerceptionClosedLoopTrajectory` satisfies
@@ -421,15 +520,18 @@ theorem thm2_continuous_perception_transient_bound
       (1 - projGradContractionFactor η μ ℓ) * (1 - lyapunovDecayFactor d₁ d₂ d₃ τ))
     (hNN : ∀ ζ ∈ Q, ‖p_hat ζ - p ζ‖ ≤ e_NN) :
     ∃ (β : ℝ → ℝ → ℝ) (γ_w γ_u γ_p : ℝ → ℝ),
-      ODE.IsClassKL β ∧ ODE.IsClassKInf γ_w ∧ ODE.IsClassKInf γ_u ∧ ODE.IsClassKInf γ_p ∧
+      ODE.IsClassKL β ∧ ODE.IsClassKInf γ_w ∧ ODE.IsClassKInf γ_u ∧
+      ODE.IsClassKInf γ_p ∧
       ∀ {w w' : ℝ → E_w} {x : ℝ → E_x} {x_star : ℕ → E_x}
         {u_seq u_star : ℕ → E_u} {ζ_seq : ℕ → E_z} {w_bar Δu_star t : ℝ},
-        IsPerceptionClosedLoopTrajectory f X U_c W q p_hat grad_ϕ grad_ψ H τ η w x u_seq ζ_seq →
+        IsPerceptionClosedLoopTrajectory f X U_c W q p_hat grad_ϕ grad_ψ H τ η
+          w x u_seq ζ_seq →
         IsCompactDisturbanceSignal W W_c w →
         0 ≤ t → 0 ≤ w_bar → 0 ≤ Δu_star → 0 ≤ e_NN + ε_bar →
-        (∀ s ∈ Icc 0 t, HasDerivAt w (w' s) s) →
-        (∀ s ∈ Icc 0 t, ‖w' s‖ ≤ w_bar) →
-        (∀ j ≤ ⌊t / τ⌋₊, q (x (samplingTime τ j)) ∈ Q ∧ p_hat (q (x (samplingTime τ j))) ∈ X) →
+        (∀ s ∈ Ioo 0 t, HasDerivAt w (w' s) s) →
+        (∀ s ∈ Ioo 0 t, ‖w' s‖ ≤ w_bar) →
+        (∀ j ≤ ⌊t / τ⌋₊,
+          q (x (samplingTime τ j)) ∈ Q ∧ p_hat (q (x (samplingTime τ j))) ∈ X) →
         (∀ j ≤ ⌊t / τ⌋₊,
           GameTheory.IsVariationalInequalitySol U_c
             (trueCompositeGrad grad_ϕ grad_ψ H h (samplingTime τ j) (w (samplingTime τ j)))
@@ -453,7 +555,8 @@ theorem thm2_continuous_perception_transient_bound
   let β : ℝ → ℝ → ℝ := fun r t ↦
     (C_inter * (r_M1 * m₂ / m₁) * c_M1⁻¹) * r * Real.exp (-((-Real.log c_M1) / τ) * t)
   let γ_w : ℝ → ℝ := fun r ↦
-    (C_inter * b * ‖M₃‖ + Real.sqrt (τ / d₁)) * Real.sqrt (σ_w r) + ((ℓ_hw : ℝ) * τ + 1) * r
+    (C_inter * b * ‖M₃‖ + Real.sqrt (τ / d₁)) * Real.sqrt (σ_w r) +
+      ((ℓ_hw : ℝ) * τ + 1) * r
   let γ_u : ℝ → ℝ := fun r ↦ (C_inter * b * Matrix.l2OpNorm M₂ + 1) * r
   let γ_p : ℝ → ℝ := fun r ↦ (C_inter * b * Matrix.l2OpNorm M₂ + 1) * r
   have hm₁_pos : 0 < m₁ :=
@@ -463,7 +566,8 @@ theorem thm2_continuous_perception_transient_bound
   have hb_pos : 0 < b := div_pos hr_M1 (mul_pos hm₁_pos (sub_pos.mpr hc_M1.2))
   have hC_inter_pos : 0 < C_inter := by dsimp [C_inter]; positivity
   have hC_beta_pos : 0 < C_inter * (r_M1 * m₂ / m₁) * c_M1⁻¹ :=
-    mul_pos (mul_pos hC_inter_pos (div_pos (mul_pos hr_M1 hm₂_pos) hm₁_pos)) (inv_pos.mpr hc_M1.1)
+    mul_pos (mul_pos hC_inter_pos (div_pos (mul_pos hr_M1 hm₂_pos) hm₁_pos))
+      (inv_pos.mpr hc_M1.1)
   have h_rate_pos : 0 < (-Real.log c_M1) / τ :=
     div_pos (neg_pos.mpr (Real.log_neg hc_M1.1 hc_M1.2)) hτ
   have hβ_KL : ODE.IsClassKL β := ODE.isClassKL_mul_exp hC_beta_pos h_rate_pos
@@ -475,7 +579,8 @@ theorem thm2_continuous_perception_transient_bound
     isClassKInf_add_linear ((isClassK_sqrt_comp hσ).const_mul h_Cw_pos) (by positivity)
   have h_Cup_pos : 0 < C_inter * b * Matrix.l2OpNorm M₂ + 1 := by
     have h1 : 0 ≤ C_inter * b * Matrix.l2OpNorm M₂ :=
-      mul_nonneg (mul_nonneg (le_of_lt hC_inter_pos) (le_of_lt hb_pos)) (Matrix.l2OpNorm_nonneg M₂)
+      mul_nonneg (mul_nonneg (le_of_lt hC_inter_pos) (le_of_lt hb_pos))
+        (Matrix.l2OpNorm_nonneg M₂)
     linarith
   have hγ_u_KInf : ODE.IsClassKInf γ_u := ODE.isClassKInf_mul_left h_Cup_pos
   have hγ_p_KInf : ODE.IsClassKInf γ_p := ODE.isClassKInf_mul_left h_Cup_pos
@@ -489,8 +594,8 @@ theorem thm2_continuous_perception_transient_bound
     rw [Nat.cast_add, Nat.cast_one]
     exact (div_lt_iff₀ hτ).mp (Nat.lt_floor_add_one (t / τ))
   have hkτ_le_t : samplingTime τ k ≤ t := by simpa [samplingTime_def] using ht_Ico.1
-  have hIoo_sub : Ioo 0 (samplingTime τ k) ⊆ Icc 0 t :=
-    fun s hs ↦ ⟨le_of_lt hs.1, le_trans (le_of_lt hs.2) hkτ_le_t⟩
+  have hIoo_sub : Ioo 0 (samplingTime τ k) ⊆ Ioo 0 t :=
+    fun s hs ↦ ⟨hs.1, lt_of_lt_of_le hs.2 hkτ_le_t⟩
   have h_zk := hthm1 htraj.to_isSampledClosedLoopSequence hw_sig hw_bar
     (fun s hs ↦ hw_deriv s (hIoo_sub hs)) (fun s hs ↦ hw_bound s (hIoo_sub hs))
     hQ_mem hu_star hΔu_le
@@ -530,11 +635,93 @@ theorem thm2_continuous_perception_transient_bound
   dsimp [γ_w, γ_u, γ_p]
   linarith
 
+/-- **Theorem 2 (scalar-objective Fréchet bridge form)** (`main-corrected-2.tex`, Eqs. (2)–(3),
+Theorem 2): derives Eq. (16) directly from scalar steady-state objectives `\phi, \psi`,
+`HasSteadyStateObjectiveGradients`, `\mu`-strong convexity of `steadyStateObjective`, and
+`IsConstrainedSteadyStateOptimum` `(u_star j, x_star j)`. -/
+theorem thm2_continuous_perception_transient_bound_of_optimum
+    [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] [TopologicalSpace E_z]
+    {f : E_x → E_u → E_w → E_x}
+    {X : Set E_x} {U U_c : Set E_u} {W W_c : Set E_w} {Q : Set E_z}
+    {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0}
+    {V : E_x → E_u → E_w → ℝ} {q : E_x → E_z} {p p_hat : E_z → E_x}
+    {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)}
+    {d₁ d₂ d₃ ℓ_u ℓ_x μ ℓ τ η ε_bar e_NN : ℝ} {σ_w : ℝ → ℝ}
+    (hτ : 0 < τ) (hU_open : IsOpen U) (hW_ne : W.Nonempty)
+    (hU_ne : U_c.Nonempty) (hU_closed : IsClosed U_c)
+    (hUc_sub : U_c ⊆ U) (hUc_conv : Convex ℝ U_c)
+    (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
+    (hV : IsPlantLyapunovFunction f X U W h V d₁ d₂ d₃ σ_w)
+    (hp : IsPerceptionObservationPair X q p ε_bar)
+    (hgrad : HasSteadyStateObjectiveGradients U X W ϕ ψ h grad_ϕ grad_ψ H)
+    (hℓ_u : 0 ≤ ℓ_u) (hℓ_x : 0 ≤ ℓ_x) (hμ : 0 < μ)
+    (hlip_ϕ : ∀ t, ∀ u₁ ∈ U, ∀ u₂ ∈ U,
+      ‖grad_ϕ t u₁ - grad_ϕ t u₂‖ ≤ ℓ_u * ‖u₁ - u₂‖)
+    (hlip_ψ : ∀ t, ∀ x₁ ∈ X, ∀ x₂ ∈ X,
+      ‖grad_ψ t x₁ - grad_ψ t x₂‖ ≤ ℓ_x * ‖x₁ - x₂‖)
+    (hsc : ∀ t, ∀ w ∈ W, StrongConvexOn U μ (steadyStateObjective ϕ ψ h w t))
+    (hlip : ∀ t, ∀ w_val ∈ W, ∀ u₁ ∈ U, ∀ u₂ ∈ U,
+      ‖trueCompositeGrad grad_ϕ grad_ψ H h t w_val u₁ -
+        trueCompositeGrad grad_ϕ grad_ψ H h t w_val u₂‖ ≤ ℓ * ‖u₁ - u₂‖)
+    (hμℓ : μ ≤ ℓ)
+    (hcond : SatisfiesThm1Conditions d₁ d₂ d₃ μ ℓ τ η)
+    (hsg : 2 * lyapunovDecayFactor d₁ d₂ d₃ τ * η * ℓ_x * (ℓ_hu : ℝ) ^ 2 <
+      (1 - projGradContractionFactor η μ ℓ) * (1 - lyapunovDecayFactor d₁ d₂ d₃ τ))
+    (hNN : ∀ ζ ∈ Q, ‖p_hat ζ - p ζ‖ ≤ e_NN) :
+    ∃ (β : ℝ → ℝ → ℝ) (γ_w γ_u γ_p : ℝ → ℝ),
+      ODE.IsClassKL β ∧ ODE.IsClassKInf γ_w ∧ ODE.IsClassKInf γ_u ∧
+      ODE.IsClassKInf γ_p ∧
+      ∀ {w w' : ℝ → E_w} {x : ℝ → E_x} {x_star : ℕ → E_x}
+        {u_seq u_star : ℕ → E_u} {ζ_seq : ℕ → E_z} {w_bar Δu_star t : ℝ},
+        IsPerceptionClosedLoopTrajectory f X U_c W q p_hat grad_ϕ grad_ψ H τ η
+          w x u_seq ζ_seq →
+        IsCompactDisturbanceSignal W W_c w →
+        0 ≤ t → 0 ≤ w_bar → 0 ≤ Δu_star → 0 ≤ e_NN + ε_bar →
+        (∀ s ∈ Ioo 0 t, HasDerivAt w (w' s) s) →
+        (∀ s ∈ Ioo 0 t, ‖w' s‖ ≤ w_bar) →
+        (∀ j ≤ ⌊t / τ⌋₊,
+          q (x (samplingTime τ j)) ∈ Q ∧ p_hat (q (x (samplingTime τ j))) ∈ X) →
+        (∀ j ≤ ⌊t / τ⌋₊,
+          IsConstrainedSteadyStateOptimum U_c ϕ ψ h (w (samplingTime τ j))
+            (samplingTime τ j) (u_star j) (x_star j)) →
+        (∀ s < ⌊t / τ⌋₊, ‖u_star (s + 1) - u_star s‖ ≤ Δu_star) →
+        ‖continuousTrackingError τ x x_star u_seq u_star t‖ ≤
+          β ‖continuousTrackingError τ x x_star u_seq u_star 0‖ t +
+            γ_w w_bar + γ_u Δu_star + γ_p (e_NN + ε_bar) := by
+  have hcost := isStronglyMonotoneCostPair_of_scalarObjectives hU_open hW_ne hh hgrad hℓ_u hℓ_x
+    hμ hlip_ϕ hlip_ψ hsc hUc_sub hUc_conv
+  rcases thm2_continuous_perception_transient_bound (W_c := W_c) hτ hU_ne hU_closed hh hV hp
+      hcost hlip hμℓ hcond hsg hNN with
+    ⟨β, γ_w, γ_u, γ_p, hβ, hγw, hγu, hγp, hbound⟩
+  refine ⟨β, γ_w, γ_u, γ_p, hβ, hγw, hγu, hγp, ?_⟩
+  intro w w' x x_star u_seq u_star ζ_seq w_bar Δu_star t
+    htraj hw_sig ht hw_bar hΔu he_p hw_deriv hw_bound hQ_mem hopt hΔu_le
+  have hW_sub := (isCompactDisturbanceSignal_iff.mp hw_sig).1
+  have hu_star : ∀ j ≤ ⌊t / τ⌋₊,
+      GameTheory.IsVariationalInequalitySol U_c
+        (trueCompositeGrad grad_ϕ grad_ψ H h (samplingTime τ j) (w (samplingTime τ j)))
+        (u_star j) ∧
+        x_star j = h (u_star j) (w (samplingTime τ j)) := by
+    intro j hj
+    have hwj : w (samplingTime τ j) ∈ W := by
+      apply hW_sub
+      refine (isCompactDisturbanceSignal_iff.mp hw_sig).2.2.2 _ ?_
+      rw [samplingTime_def]
+      exact mul_nonneg (Nat.cast_nonneg j) (le_of_lt hτ)
+    have hred := isConstrainedSteadyStateOptimum_iff_isReducedSteadyStateOptimum.mp (hopt j hj)
+    exact ⟨hred.1.isVariationalInequalitySol hUc_conv
+      (hgrad.hasFDerivAt_steadyStateObjective
+        (fun u' hu' w' hw' ↦ ((isSteadyStateEquilibriumMap_iff.mp hh).2.1 u' hu' w' hw').1)
+        hwj (hUc_sub (isReducedSteadyStateOptimum_iff.mp hred.1).1)), hred.2⟩
+  exact hbound htraj hw_sig ht hw_bar hΔu he_p hw_deriv hw_bound hQ_mem hu_star hΔu_le
+
 omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
-/-- **Section 4 Sub-case (i)** (`main-corrected-2.tex`, lines 605–606): when the state `x(t)` is
+/-- **Section 4 Sub-case (i)** (`main-corrected-2.tex:662`): when the state `x(t)` is
 observed without error (`e_{\mathrm{NN}} = 0` and `\bar\varepsilon = 0`), the perception term
-`\gamma_p(0) = 0` vanishes and `\eqref{eq:transient}` reduces to
+`\gamma_p(0) = 0` vanishes and Eq. (16) reduces to
 `\|z(t)\| \le \beta(\|z(0)\|, t) + \gamma_w(\bar w) + \gamma_u(\Delta_u^*)`. -/
 theorem thm2_subcase_exact_state_observation
     {β : ℝ → ℝ → ℝ} {γ_w γ_u γ_p : ℝ → ℝ}
@@ -551,9 +738,9 @@ theorem thm2_subcase_exact_state_observation
 
 omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
-/-- **Section 4 Sub-case (ii)** (`main-corrected-2.tex`, lines 606–608): when the state `x(t)` is
+/-- **Section 4 Sub-case (ii)** (`main-corrected-2.tex:662`): when the state `x(t)` is
 observed without error (`e_{\mathrm{NN}} + \bar\varepsilon = 0`) and the optimization problem and
-disturbance are time-invariant (`\Delta_u^* = 0` and `\bar w = 0`), `\eqref{eq:transient}` reduces
+disturbance are time-invariant (`\Delta_u^* = 0` and `\bar w = 0`), Eq. (16) reduces
 to asymptotic `\mathcal{KL}` convergence `\|z(t)\| \le \beta(\|z(0)\|, t)`. -/
 theorem thm2_subcase_time_invariant_exact_observation
     {β : ℝ → ℝ → ℝ} {γ_w γ_u γ_p : ℝ → ℝ}
@@ -570,12 +757,12 @@ theorem thm2_subcase_time_invariant_exact_observation
 
 omit [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
-/-- **Remarks 3 & 4** (`main-corrected-2.tex`, lines 609–612): for any neural network estimator
-`\hat p` (such as a residual network in Remark 3 or a feedforward network in Remark 4) whose
+/-- **Remark 3** (`main-corrected-2.tex:666–669`): for any neural network estimator `\hat p`
+(such as a residual network in Remark 3) whose
 uniform approximation error `e_{\mathrm{NN}}` on `\mathcal{Q}` is bounded by an architecture- or
 training-dependent quantity `B_{\mathrm{net}}` (`0 \le e_{\mathrm{NN}} \le B_{\mathrm{net}}`),
 monotonicity of `\gamma_p \in \mathcal{K}_\infty` customizes the transient bound
-`\eqref{eq:transient}` by replacing `e_{\mathrm{NN}}` with `B_{\mathrm{net}}`. -/
+Eq. (16) by replacing `e_{\mathrm{NN}}` with `B_{\mathrm{net}}`. -/
 theorem thm2_remark_nn_uniform_approx_customization
     {β : ℝ → ℝ → ℝ} {γ_w γ_u γ_p : ℝ → ℝ}
     (hγ_p : ODE.IsClassKInf γ_p)
@@ -597,14 +784,14 @@ theorem thm2_remark_nn_uniform_approx_customization
 
 end ContinuousTrackingAnalysis
 
-/-! ### Section 5: Example on Autonomous Driving (`\label{S:numerical-example}`, lines 617–663) -/
+/-! ### Section 5: Example on Autonomous Driving (`main-corrected-2.tex:683–737`) -/
 
 section AutonomousDrivingExample
 
 /-- Unicycle kinematics `\dot a = v \cos \theta, \dot b = v \sin \theta, \dot \theta = \omega`
 for state `x = (a, b, \theta) \in \mathrm{EuclideanSpace}\ \mathbb{R}\ (\mathrm{Fin}\ 3)` and
 controllable forward/angular velocity inputs `(v, \omega)` (`main-corrected-2.tex`,
-lines 629–630). -/
+lines 686–688). -/
 noncomputable def unicycleVectorField (v ω : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun i ↦
@@ -635,7 +822,7 @@ theorem unicycleVectorField_def (v ω : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
   rfl
 
 /-- Open-loop polar tracking-error dynamics `\dot \xi = -v \cos \phi` and
-`\dot \phi = \frac{v}{\xi} \sin \phi - \omega` (`main-corrected-2.tex`, line 633). -/
+`\dot \phi = \frac{v}{\xi} \sin \phi - \omega` (`main-corrected-2.tex`, line 690). -/
 noncomputable def polarErrorVectorField (v ω ξ ϕ : ℝ) : ℝ × ℝ :=
   (-v * Real.cos ϕ, (v / ξ) * Real.sin ϕ - ω)
 
@@ -644,7 +831,7 @@ theorem polarErrorVectorField_def (v ω ξ ϕ : ℝ) :
   rfl
 
 /-- Stabilizing forward velocity feedback law `v = \kappa \xi \cos \phi` in
-`\eqref{eq:constants-for-uni-dynamics}` (`main-corrected-2.tex`, line 636). -/
+Eq. (17) (`main-corrected-2.tex`, line 692). -/
 noncomputable def unicycleStabilizingForwardVel (κ ξ ϕ : ℝ) : ℝ :=
   κ * ξ * Real.cos ϕ
 
@@ -658,7 +845,7 @@ theorem unicycleStabilizingForwardVel_def (κ ξ ϕ : ℝ) :
 
 /-- Stabilizing angular velocity feedback law
 `\omega = \kappa (\cos \phi + 1) \sin \phi + \kappa \phi` in
-`\eqref{eq:constants-for-uni-dynamics}` (`main-corrected-2.tex`, line 636). -/
+Eq. (17) (`main-corrected-2.tex`, line 692). -/
 noncomputable def unicycleStabilizingAngularVel (κ ϕ : ℝ) : ℝ :=
   κ * (Real.cos ϕ + 1) * Real.sin ϕ + κ * ϕ
 
@@ -671,19 +858,20 @@ theorem unicycleStabilizingAngularVel_def (κ ϕ : ℝ) :
   rfl
 
 /-- Closed-loop polar error vector field under the stabilizing feedback law
-`\eqref{eq:constants-for-uni-dynamics}`:
+Eq. (17):
 `\dot \xi = -\kappa \xi \cos^2 \phi` and `\dot \phi = -\kappa \sin \phi - \kappa \phi`
-(`main-corrected-2.tex`, lines 633–638). -/
+(`main-corrected-2.tex`, lines 690–698). -/
 noncomputable def closedLoopPolarErrorField (κ ξ ϕ : ℝ) : ℝ × ℝ :=
   (-κ * ξ * Real.cos ϕ ^ 2, -κ * Real.sin ϕ - κ * ϕ)
 
 theorem closedLoopPolarErrorField_def (κ ξ ϕ : ℝ) :
-    closedLoopPolarErrorField κ ξ ϕ = (-κ * ξ * Real.cos ϕ ^ 2, -κ * Real.sin ϕ - κ * ϕ) := by
+    closedLoopPolarErrorField κ ξ ϕ =
+      (-κ * ξ * Real.cos ϕ ^ 2, -κ * Real.sin ϕ - κ * ϕ) := by
   rfl
 
-/-- Substituting the stabilizing control law `\eqref{eq:constants-for-uni-dynamics}` into the polar
+/-- Substituting the stabilizing control law Eq. (17) into the polar
 error dynamics (`\xi \ne 0`) yields `closedLoopPolarErrorField` (`main-corrected-2.tex`,
-lines 633–638). -/
+lines 690–698). -/
 theorem polarErrorVectorField_stabilizing_eq {κ ξ ϕ : ℝ} (hξ : ξ ≠ 0) :
     polarErrorVectorField
       (unicycleStabilizingForwardVel κ ξ ϕ)
@@ -697,13 +885,13 @@ theorem polarErrorVectorField_stabilizing_eq {κ ξ ϕ : ℝ} (hξ : ξ ≠ 0) :
     ring
 
 /-- The origin `(\xi, \phi) = (0, 0)` is an equilibrium point of the closed-loop polar error
-dynamics (`main-corrected-2.tex`, line 638). -/
+dynamics (`main-corrected-2.tex`, line 695). -/
 @[simp] theorem closedLoopPolarErrorField_zero (κ : ℝ) :
     closedLoopPolarErrorField κ 0 0 = (0, 0) := by
   simp [closedLoopPolarErrorField]
 
 /-- Quadratic Lyapunov function `V_{\mathrm{polar}}(\xi, \phi) := \frac{1}{2} (\xi^2 + \phi^2)` for
-the closed-loop polar error dynamics (`main-corrected-2.tex`, line 638). -/
+the closed-loop polar error dynamics (`main-corrected-2.tex`, lines 690–695). -/
 noncomputable def polarLyapunov (ξ ϕ : ℝ) : ℝ :=
   (1 / 2) * (ξ ^ 2 + ϕ ^ 2)
 
@@ -733,7 +921,7 @@ theorem polarLyapunov_deriv_le_neg_two_kappa_cos_sq {κ ξ ϕ : ℝ}
   linarith
 
 /-- Inward normal vector `a_k^{(i)}(x_k) := x^{(i)} - x_k` pointing from the vehicle position `x_k`
-toward the `i`-th obstacle center `x^{(i)}` (`main-corrected-2.tex`, line 644). -/
+toward the `i`-th obstacle center `x^{(i)}` (`main-corrected-2.tex`, line 701). -/
 def obstacleNormal (x_obs x_k : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   x_obs - x_k
 
@@ -747,27 +935,27 @@ theorem obstacleNormal_def (x_obs x_k : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Obstacle-free polyhedral workspace at sampling time `k \tau`:
 `\mathcal{F}_k(x_k) := \{x \in \mathbb{R}^2 : \forall i, \langle a_k^{(i)}(x_k), x\rangle`
-`- b^{(i)}(x_k) \ge 0\}` (`main-corrected-2.tex`, lines 640–645). -/
+`- b^{(i)}(x_k) \ge 0\}` (`main-corrected-2.tex`, lines 697–702). -/
 def freeWorkspace {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (Fin 2)) (b : Fin M → ℝ)
     (x_k : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∀ i : Fin M, 0 ≤ ⟪obstacleNormal (x_obs i) x_k, x⟫_ℝ - b i}
 
-theorem freeWorkspace_def {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (Fin 2)) (b : Fin M → ℝ)
-    (x_k : EuclideanSpace ℝ (Fin 2)) :
+theorem freeWorkspace_def {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (Fin 2))
+    (b : Fin M → ℝ) (x_k : EuclideanSpace ℝ (Fin 2)) :
     freeWorkspace x_obs b x_k =
       {x | ∀ i : Fin M, 0 ≤ ⟪obstacleNormal (x_obs i) x_k, x⟫_ℝ - b i} := by
   rfl
 
-@[simp] theorem mem_freeWorkspace_iff {M : ℕ} {x_obs : Fin M → EuclideanSpace ℝ (Fin 2)}
+theorem mem_freeWorkspace_iff {M : ℕ} {x_obs : Fin M → EuclideanSpace ℝ (Fin 2)}
     {b : Fin M → ℝ} {x_k x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ freeWorkspace x_obs b x_k ↔
       ∀ i : Fin M, 0 ≤ ⟪obstacleNormal (x_obs i) x_k, x⟫_ℝ - b i :=
   Iff.rfl
 
 /-- The obstacle-free polyhedral workspace `\mathcal{F}_k(x_k)` is convex
-(`main-corrected-2.tex`, lines 640–645). -/
-theorem convex_freeWorkspace {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (Fin 2)) (b : Fin M → ℝ)
-    (x_k : EuclideanSpace ℝ (Fin 2)) :
+(`main-corrected-2.tex`, lines 697–702). -/
+theorem convex_freeWorkspace {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (Fin 2))
+    (b : Fin M → ℝ) (x_k : EuclideanSpace ℝ (Fin 2)) :
     Convex ℝ (freeWorkspace x_obs b x_k) := by
   intro x hx y hy α β hα hβ hαβ i
   rw [mem_freeWorkspace_iff] at hx hy
@@ -780,9 +968,9 @@ theorem convex_freeWorkspace {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (Fi
   linarith
 
 /-- The obstacle-free polyhedral workspace `\mathcal{F}_k(x_k)` is closed
-(`main-corrected-2.tex`, lines 640–645). -/
-theorem isClosed_freeWorkspace {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (Fin 2)) (b : Fin M → ℝ)
-    (x_k : EuclideanSpace ℝ (Fin 2)) :
+(`main-corrected-2.tex`, lines 697–702). -/
+theorem isClosed_freeWorkspace {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (Fin 2))
+    (b : Fin M → ℝ) (x_k : EuclideanSpace ℝ (Fin 2)) :
     IsClosed (freeWorkspace x_obs b x_k) := by
   have h_eq : freeWorkspace x_obs b x_k =
       ⋂ i : Fin M, {x | 0 ≤ ⟪obstacleNormal (x_obs i) x_k, x⟫_ℝ - b i} := by
@@ -794,7 +982,7 @@ theorem isClosed_freeWorkspace {M : ℕ} (x_obs : Fin M → EuclideanSpace ℝ (
     ((continuous_const.inner continuous_id).sub continuous_const)
 
 /-- Exponentially decaying barrier tuning parameter `\lambda_k := 1 / \exp(0.1 k) > 0` used in the
-autonomous driving simulations (`main-corrected-2.tex`, line 652). -/
+autonomous driving simulations (`main-corrected-2.tex`, line 710). -/
 noncomputable def barrierWeight (k : ℕ) : ℝ :=
   1 / Real.exp ((1 / 10 : ℝ) * (k : ℝ))
 
@@ -809,7 +997,7 @@ theorem barrierWeight_pos (k : ℕ) : 0 < barrierWeight k := by
 /-- Waypoint-tracking objective with logarithmic obstacle-avoidance barrier
 `\psi_k(x) := \frac{1}{2} \|x - x_{d,k}\|^2`
 `- \lambda_k \sum_{i=1}^M \log(b^{(i)}(x_k) - a^{(i)}(x_k)^\top x)`
-(`main-corrected-2.tex`, lines 649–652). -/
+(`main-corrected-2.tex`, lines 707–710). -/
 noncomputable def waypointBarrierCost {M : ℕ} (x_d : EuclideanSpace ℝ (Fin 2))
     (a : Fin M → EuclideanSpace ℝ (Fin 2)) (b : Fin M → ℝ) (lam_k : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
@@ -825,7 +1013,7 @@ theorem waypointBarrierCost_def {M : ℕ} (x_d : EuclideanSpace ℝ (Fin 2))
 /-- Gradient of the waypoint-tracking log-barrier objective `\psi_k`:
 `\nabla \psi_k(x) = (x - x_{d,k})`
 `+ \lambda_k \sum_{i=1}^M \frac{1}{b^{(i)}(x_k) - a^{(i)}(x_k)^\top x} a^{(i)}(x_k)`
-(`main-corrected-2.tex`, line 650). -/
+(`main-corrected-2.tex`, line 708). -/
 noncomputable def waypointBarrierGrad {M : ℕ} (x_d : EuclideanSpace ℝ (Fin 2))
     (a : Fin M → EuclideanSpace ℝ (Fin 2)) (b : Fin M → ℝ) (lam_k : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
@@ -841,10 +1029,11 @@ theorem waypointBarrierGrad_def {M : ℕ} (x_d : EuclideanSpace ℝ (Fin 2))
 /-- On the strict log-barrier domain
 `\{x \in \mathbb{R}^2 : \forall i, \langle a^{(i)}, x\rangle < b^{(i)}\}` with `\lambda_k \ge 0`,
 the waypoint-tracking log-barrier gradient `waypointBarrierGrad` is `1`-strongly monotone
-(`main-corrected-2.tex`, lines 397–401, 649–652). -/
+(`main-corrected-2.tex`, lines 436–444, 707–710). -/
 theorem isStronglyMonotoneOperatorOn_waypointBarrierGrad {M : ℕ}
     (x_d : EuclideanSpace ℝ (Fin 2))
-    (a : Fin M → EuclideanSpace ℝ (Fin 2)) (b : Fin M → ℝ) {lam_k : ℝ} (hlam : 0 ≤ lam_k) :
+    (a : Fin M → EuclideanSpace ℝ (Fin 2)) (b : Fin M → ℝ)
+    {lam_k : ℝ} (hlam : 0 ≤ lam_k) :
     GameTheory.IsStronglyMonotoneOperatorOn
       {x : EuclideanSpace ℝ (Fin 2) | ∀ i : Fin M, ⟪a i, x⟫_ℝ < b i} 1
       (waypointBarrierGrad x_d a b lam_k) := by
@@ -868,7 +1057,8 @@ theorem isStronglyMonotoneOperatorOn_waypointBarrierGrad {M : ℕ}
     have hsy : 0 < b i - ⟪a i, y⟫_ℝ := sub_pos.mpr (hy i)
     have h_id : (1 / (b i - ⟪a i, x⟫_ℝ) - 1 / (b i - ⟪a i, y⟫_ℝ)) *
         (⟪a i, x⟫_ℝ - ⟪a i, y⟫_ℝ) =
-        (⟪a i, x⟫_ℝ - ⟪a i, y⟫_ℝ) ^ 2 / ((b i - ⟪a i, x⟫_ℝ) * (b i - ⟪a i, y⟫_ℝ)) := by
+        (⟪a i, x⟫_ℝ - ⟪a i, y⟫_ℝ) ^ 2 /
+          ((b i - ⟪a i, x⟫_ℝ) * (b i - ⟪a i, y⟫_ℝ)) := by
       have hsx_ne : b i - ⟪a i, x⟫_ℝ ≠ 0 := ne_of_gt hsx
       have hsy_ne : b i - ⟪a i, y⟫_ℝ ≠ 0 := ne_of_gt hsy
       field_simp [hsx_ne, hsy_ne]
@@ -889,7 +1079,7 @@ theorem isStronglyMonotoneOperatorOn_waypointBarrierGrad {M : ℕ}
 ball `\mathcal{U}_c = \mathrm{closedBall}\ 0\ 1`, compact disturbance set `\mathcal{W}_c = \{0\}`,
 observation pair `q = p = \mathrm{id}` (`\bar\varepsilon = 0`), sampling period `\tau = \log 4`,
 and step size `\eta = 1` jointly satisfy Assumptions 1–6, the Theorem 1 step-size and
-sampling-period conditions `\eqref{eq:conditions_thm1}`, and the repaired small-gain condition
+sampling-period conditions Eq. (13), and the repaired small-gain condition
 `2 c_w \eta \ell_x \ell_{h_u}^2 < (1 - c_P)(1 - c_w)` with `c_P = 0` and `c_w = 1 / 4`. -/
 theorem autonomous_driving_joint_nonvacuity
     (x_d : EuclideanSpace ℝ (Fin 2)) :

@@ -45,7 +45,7 @@ algebraic identities.
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`): `eq:Cost`, `eq:PairEmp`, `eq:ContrForm`,
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`): `eq:Cost`, `eq:PairEmp`, `eq:ContrForm`,
   `eq:LevPair`, `eq:FinProofMarkov0`–`eq:nuT`, `eq:TiltMatr`, `eq:moment_trajectories`,
   `eq:FinAct`–`eq:l4`, and `eq:DrivenProcess` (lines 100–408).
 

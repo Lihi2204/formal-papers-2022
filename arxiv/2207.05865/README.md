@@ -1,5 +1,7 @@
 # Universal Expressiveness of Variational Quantum Classifiers and Quantum Kernels for Support Vector Machines (`arXiv:2207.05865`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jonas Jäger and Roman V. Krems, *"Universal expressiveness of variational
 quantum classifiers and quantum kernels for support vector machines"* (`arXiv:2207.05865`,
 DOI `10.1038/s41467-023-36144-5`).

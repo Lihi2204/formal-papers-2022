@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2210.02483"
     source_category: "arxiv"
     arxiv: "2210.02483"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-10-05"
     updated_date: "2023-03-06"
     doi: "10.1007/JHEP02(2023)062"

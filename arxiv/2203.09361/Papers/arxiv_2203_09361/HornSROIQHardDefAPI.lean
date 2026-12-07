@@ -29,27 +29,27 @@ open Turing Turing.MultiTapeTM Cslib.Complexity
 theorem ATMRow.inMove_def (r : ATMRow) (b : Bool) :
     ATMRow.inMove r b = (
  if b then r.inMove1 else r.inMove0
-) := rfl
+  ) := rfl
 
 theorem ATMRow.nextOut_def (r : ATMRow) (b : Bool) :
     ATMRow.nextOut r b = (
  if b then r.nextOut1 else r.nextOut0
-) := rfl
+  ) := rfl
 
 theorem ATMRow.nextQ_def (r : ATMRow) (b : Bool) :
     ATMRow.nextQ r b = (
  if b then r.nextQ1 else r.nextQ0
-) := rfl
+  ) := rfl
 
 theorem ATMRow.wMoves_def (r : ATMRow) (b : Bool) :
     ATMRow.wMoves r b = (
   if b then r.wMoves1 else r.wMoves0
-) := rfl
+  ) := rfl
 
 theorem ATMRow.wWrites_def (r : ATMRow) (b : Bool) :
     ATMRow.wWrites r b = (
   if b then r.wWrites1 else r.wWrites0
-) := rfl
+  ) := rfl
 
 theorem allWReads_eq1 :
     allWReads 0 = [[]] := rfl
@@ -79,7 +79,7 @@ theorem atmAcceptAxioms_def (tbl : ATMTable) :
     else
       [.conj [cState q, cHasAcc false] (some cAcc),
        .conj [cState q, cHasAcc true] (some cAcc)])
-) := rfl
+  ) := rfl
 
 theorem atmConcepts_def (tbl : ATMTable) (n B : ℕ) :
     atmConcepts tbl n B = (
@@ -101,7 +101,7 @@ theorem atmConcepts_def (tbl : ATMTable) (n B : ℕ) :
        cHeadMove i false s, cHeadMove i true s,
        cWriteCell i false s, cWriteCell i true s])) ++
   ((List.range tbl.rows.length).map cFire)
-) := rfl
+  ) := rfl
 
 theorem atmDomainPreds_def (tbl : ATMTable) (n B : ℕ) :
     atmDomainPreds tbl n B =
@@ -236,7 +236,7 @@ theorem atmTreeAxioms_def (tbl : ATMTable) (B : ℕ) :
      axForall (cHeadMove i true 0) (invRole rNext) (cNextHead i true),
      axForall (cNextHead i false) (rSame B false) (cHead i),
      axForall (cNextHead i true) (rSame B true) (cHead i)])
-) := rfl
+  ) := rfl
 
 theorem axForall_def (c r d : ℕ) : axForall c r d = .exL (invRole r) c d := rfl
 

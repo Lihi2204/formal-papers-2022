@@ -45,8 +45,8 @@ solution predicates for `arXiv:2206.09824`:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`):
-* Section 1: equation `\eqref{growth}` (`HasPolynomialGrowth`), Problem 1.1, and Definition 1.1
-  (`\label{def_viscos}`, `IsPaperViscositySolution`).
+* Section 1: Eq. (1.1) (`HasPolynomialGrowth`), Problem 1.1, and Definition 1.1
+  (`IsPaperViscositySolution`, `main.tex` lines 117–169).
 * Section 3: radial distance $r(\mathbf{x}) = |\mathbf{x} - \mathbf{x}_0|$ and
   Carleman weight derivatives in Theorem 3.1.
 
@@ -91,19 +91,15 @@ def carlemanHalfWeight (lam β : ℝ) (x₀ x : EuclideanSpace ℝ (Fin d)) : �
 def carlemanNegHalfWeight (lam β : ℝ) (x₀ x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.exp (-lam * (carlemanRadius x₀ x) ^ (-β))
 
-@[simp]
 theorem carlemanRadius_def (x₀ x : EuclideanSpace ℝ (Fin d)) :
     carlemanRadius x₀ x = ‖x - x₀‖ := rfl
 
-@[simp]
 theorem carlemanWeight_def (lam β : ℝ) (x₀ x : EuclideanSpace ℝ (Fin d)) :
     carlemanWeight lam β x₀ x = Real.exp (2 * lam * (carlemanRadius x₀ x) ^ (-β)) := rfl
 
-@[simp]
 theorem carlemanHalfWeight_def (lam β : ℝ) (x₀ x : EuclideanSpace ℝ (Fin d)) :
     carlemanHalfWeight lam β x₀ x = Real.exp (lam * (carlemanRadius x₀ x) ^ (-β)) := rfl
 
-@[simp]
 theorem carlemanNegHalfWeight_def (lam β : ℝ) (x₀ x : EuclideanSpace ℝ (Fin d)) :
     carlemanNegHalfWeight lam β x₀ x = Real.exp (-lam * (carlemanRadius x₀ x) ^ (-β)) := rfl
 
@@ -487,7 +483,6 @@ theorem hasPolynomialGrowth_def (C k : ℝ)
     HasPolynomialGrowth C k H =
       (0 ≤ C ∧ 0 < k ∧ ∀ x p : EuclideanSpace ℝ (Fin d), |H (x, p)| ≤ C * ‖p‖ ^ k) := rfl
 
-@[simp]
 theorem hasPolynomialGrowth_iff {C k : ℝ}
     {H : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ} :
     HasPolynomialGrowth C k H ↔

@@ -25,7 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 Structural properties, Taylor series characterizations, isometric/topological equivalences,
 pointwise growth estimates, and reproducing kernels from Section 1 of Jianjun Jin, Shuan Tang,
 and Xiaogao Feng, *Hilbert-type operators acting between weighted Fock spaces*
-(`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), proved unconditionally
+(`arXiv:2205.05210v5`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), proved unconditionally
 under standard Lean axioms.
 
 ## Main declarations

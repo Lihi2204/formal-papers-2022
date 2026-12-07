@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v1),
+Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v2),
 https://arxiv.org/abs/2212.07735. Original paper copyright (c) 2022–2023 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2212_07735.Games
 
 This module formalizes Section 4.1 (`\label{subsec:selection-functions}`) and Section 4.2 of
 Martín Escardó and Paulo Oliva, *"Higher-order Games with Dependent Types"*
-(`arXiv:2212.07735v1`), including the strong-monad remark unifying `K` and `J` and the Main
+(`arXiv:2212.07735v2`), including the strong-monad remark unifying `K` and `J` and the Main
 Lemma, Selection Strategy Lemma, and Selection Strategy Theorem.
 
 ## Main declarations
@@ -95,7 +95,7 @@ namespace Papers.arxiv_2212_07735
 universe u v w r
 
 /-- Selection functions over a move type `X : Type u` with outcomes in `R : Type r`
-(`J X = (X → R) → X` in `arXiv:2212.07735v1`). -/
+(`J X = (X → R) → X` in `arXiv:2212.07735v2`). -/
 abbrev Selection (R : Type r) (X : Type u) : Type (max u r) :=
   (X → R) → X
 
@@ -135,13 +135,13 @@ theorem attains_iff_toQuantifier_eq {R : Type r} {X : Type u}
 end Selection
 
 /-- Selection function trees over a dependent type tree `Xt : TypeTree.{u}` (`𝒥 Xt` in
-`arXiv:2212.07735v1`). -/
+`arXiv:2212.07735v2`). -/
 abbrev SelectionTree (R : Type r) (Xt : TypeTree.{u}) : Type (max u r) :=
   Structure (Selection R) Xt
 
 namespace SelectionTree
 
-/-- Treewise attainability (`εt attains φt` in `arXiv:2212.07735v1`): every node selection
+/-- Treewise attainability (`εt attains φt` in `arXiv:2212.07735v2`): every node selection
 function in `εt` attains the corresponding quantifier in `φt`. -/
 def Attains {R : Type r} :
     ∀ {Xt : TypeTree.{u}}, SelectionTree R Xt → QuantifierTree R Xt → Prop
@@ -211,7 +211,7 @@ theorem attains_toQuantifierTree {R : Type r} :
     rw [toQuantifierTree_cons, attains_cons_iff]
     exact ⟨Selection.attains_toQuantifier ε, fun x ↦ attains_toQuantifierTree (εf x)⟩
 
-/-- Treewise attainability equivalence (`arXiv:2212.07735v1`, Section 4.1): `εt` attains `φt`
+/-- Treewise attainability equivalence (`arXiv:2212.07735v2`, Section 4.1): `εt` attains `φt`
 if and only if `overline εt = φt`. -/
 theorem attains_iff_toQuantifierTree_eq {R : Type r} :
     ∀ {Xt : TypeTree.{u}} (εt : SelectionTree R Xt) (φt : QuantifierTree R Xt),
@@ -236,7 +236,7 @@ theorem attains_iff_toQuantifierTree_eq {R : Type r} :
 
 end SelectionTree
 
-/-- Dependent product of selection functions (`ε ⊗^J δ` in `arXiv:2212.07735v1`,
+/-- Dependent product of selection functions (`ε ⊗^J δ` in `arXiv:2212.07735v2`,
 Definition `\label{def-sel-fct-prod}`). -/
 def selProd {R : Type r} {X : Type u} {Y : X → Type v}
     (ε : Selection R X) (δ : ∀ x : X, Selection R (Y x)) :
@@ -300,7 +300,7 @@ theorem selProd_attains_quantProd {R : Type r} {X : Type u} {Y : X → Type v}
           congrArg φ (funext hInner)
 
 /-- Iterated product of selection functions along a selection function tree (`J-sequence` in
-`arXiv:2212.07735v1`, Definition `\label{def-J-sequence}`). -/
+`arXiv:2212.07735v2`, Definition `\label{def-J-sequence}`). -/
 def jSequence {R : Type r} :
     ∀ {Xt : TypeTree.{u}}, SelectionTree R Xt → Selection R (Path Xt)
   | .empty, _ => fun _ ↦ Path.empty
@@ -417,7 +417,7 @@ theorem lawfulMonad_selectionMonad (R : Type r) :
     rfl
 
 /-- General dependent product `t ⊗^T f` for any monad `T : Type u → Type v` (Remark in
-`arXiv:2212.07735v1`, Section 4.1). -/
+`arXiv:2212.07735v2`, Section 4.1). -/
 def monadProd {m : Type u → Type v} [Monad m] {X : Type u} {Y : X → Type u}
     (t : m X) (f : ∀ x : X, m (Y x)) : m (Σ x : X, Y x) :=
   t >>= fun x ↦ f x >>= fun y ↦ pure ⟨x, y⟩
@@ -570,7 +570,7 @@ end StrongMonadUnification
 
 namespace SelectionTree
 
-/-- Compute a strategy (`strategy (εt, q)` in `arXiv:2212.07735v1`, Section 4.2) from a
+/-- Compute a strategy (`strategy (εt, q)` in `arXiv:2212.07735v2`, Section 4.2) from a
 selection function tree `εt : SelectionTree R Xt` and an outcome function `q : Path Xt → R`. -/
 def strategy {R : Type r} :
     ∀ {Xt : TypeTree.{u}}, SelectionTree R Xt → (Path Xt → R) → Strategy Xt
@@ -608,7 +608,7 @@ theorem strategy_cons_head_eq {R : Type r} {X : Type u} {Xf : X → TypeTree.{u}
 
 end SelectionTree
 
-/-- **Main Lemma** (`\label{main-lemma}` in `arXiv:2212.07735v1`, Section 4.2): the strategic
+/-- **Main Lemma** (`\label{main-lemma}` in `arXiv:2212.07735v2`, Section 4.2): the strategic
 path traced by `SelectionTree.strategy εt q` equals `jSequence εt q`. -/
 theorem spath_strategy_eq_jSequence {R : Type r} :
     ∀ {Xt : TypeTree.{u}} (εt : SelectionTree R Xt) (q : Path Xt → R),
@@ -624,7 +624,7 @@ theorem spath_strategy_eq_jSequence {R : Type r} :
       spath_strategy_eq_jSequence (εf x₀) fun ys ↦ q (Path.cons x₀ ys)
     exact congrArg (Path.cons x₀) hSub
 
-/-- **Selection Strategy Lemma** (`\label{sel-strat-lemma}` in `arXiv:2212.07735v1`, Section 4.2):
+/-- **Selection Strategy Lemma** (`\label{sel-strat-lemma}` in `arXiv:2212.07735v2`, Section 4.2):
 for any type tree `Xt`, outcome function `q : Path Xt → R`, and selection function tree `εt`,
 `SelectionTree.strategy εt q` is optimal for the game `(Xt, R, q, overline εt)`. -/
 theorem isOptimalStrategy_strategy_toQuantifierTree {R : Type r} :
@@ -643,7 +643,7 @@ theorem isOptimalStrategy_strategy_toQuantifierTree {R : Type r} :
       fun x ↦ spath_strategy_eq_jSequence (εf x) fun ys ↦ q (Path.cons x ys)
     simp only [Selection.toQuantifier_apply, hMain]
 
-/-- **Selection Strategy Theorem** (`arXiv:2212.07735v1`, Section 4.2): if a selection function
+/-- **Selection Strategy Theorem** (`arXiv:2212.07735v2`, Section 4.2): if a selection function
 tree `εt : SelectionTree R Xt` attains a quantifier tree `φt : QuantifierTree R Xt`, then for
 any outcome function `q : Path Xt → R`, `SelectionTree.strategy εt q` is optimal for the game
 `(Xt, R, q, φt)`. -/

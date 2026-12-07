@@ -21,11 +21,11 @@ Completes the closed-loop Lyapunov stability analysis from Section IV-B and
 connects it to the Section V zinc solidification benchmark of Koga, Demir, and Krstic
 (`arXiv:2210.01454v1`), on the genuine one-phase Stefan free-boundary PDE:
 
-1. **Combined target-PDE and actuator-CBF Lyapunov functional (`\eqref{eq:Vbar-def}`)**:
+1. **Combined target-PDE and actuator-CBF Lyapunov functional (Eq. (76))**:
    `stefanCombinedLyapunov` defines $\bar V(t) = V(t) + p V_h(t)$, with nonnegativity, continuity
-   on $[0, \infty)$, inter-event differentiability of $h_3(t)$ (`\eqref{tar_h3}`) and $V_h(t)$
-   (`\eqref{eq:Vh-der}`–`\eqref{eq:Vh-der-ineq2}`), inter-event dissipation
-   $\dot{\bar V}(t) \le -\bar b \bar V(t) + a \dot s(t) \bar V(t)$ (`\eqref{eq:Vbar-der}`), and
+   on $[0, \infty)$, inter-event differentiability of $h_3(t)$ (Eq. (48)) and $V_h(t)$
+   (Eqs. (73)–(75)), inter-event dissipation
+   $\dot{\bar V}(t) \le -\bar b \bar V(t) + a \dot s(t) \bar V(t)$ (Eq. (77)), and
    global piecewise-smooth exponential decay $\bar V(t) \le e^{a s_r} \bar V(0) e^{-\bar b t}$
    across all event epochs.
 2. **Global exponential stability and boundary/benchmark theorems**:
@@ -60,10 +60,10 @@ connects it to the Section V zinc solidification benchmark of Koga, Demir, and K
 
 ## Source correspondence
 
-Labels refer to `tex/{ControlDesign,Analysis,Simulations}.tex` (`arXiv:2210.01454v1`):
-`\label{tar_h3}` (`ControlDesign.tex`, line 164); `\label{thm:nonover}`,
-`\label{eq:Vh-def}`–`\label{eq:Vbar-der}` (`Analysis.tex`, lines 87–141);
-Section V zinc simulation (`Simulations.tex`, line 2).
+Statements and equations refer to `tex/{ControlDesign,Analysis,Simulations}.tex`
+(`arXiv:2210.01454v1`): Eq. (48) (`ControlDesign.tex`, line 164); Theorem 2,
+Eqs. (72)–(77) (`Analysis.tex`, lines 87–141); Section V zinc simulation (`Simulations.tex`,
+line 2).
 
 ## Formalization Notes
 
@@ -71,11 +71,11 @@ Section V zinc simulation (`Simulations.tex`, line 2).
   $\bar b = \min\bigl\{b, \frac{1}{2} c_2(1 - \delta_2), \frac{1}{2} c_1\bigr\}$
   (`stefanCombinedDecayBarB`) and $\delta_1 > 0$ documented in `LyapunovEquivalence.lean` and
   `SafetyAndZeno.lean`; the existential stability bound $\Phi(t) \le M \Phi(0) e^{-b t}$ of
-  `\label{thm:nonover}` holds with uniform constants $M, b > 0$ across both $\sigma_0 > 0$ and the
+  Theorem 2 holds with uniform constants $M, b > 0$ across both $\sigma_0 > 0$ and the
   single-hold boundary $\sigma_0 = 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01454
 
@@ -87,9 +87,9 @@ open scoped Topology
 section CombinedLyapunov
 
 /-- Combined PDE-backstepping and actuator-CBF Lyapunov functional
-$\bar V(t) = V(t) + p V_h(t)$ (`\eqref{eq:Vbar-def}`) with weights $q = 2 c_1 \mu_1$ and
+$\bar V(t) = V(t) + p V_h(t)$ (Eq. (76)) with weights $q = 2 c_1 \mu_1$ and
 $p = \frac{8 s_r}{c_2 k^2 (1 - \delta_2)}$. -/
-noncomputable def stefanCombinedLyapunov
+@[expose] noncomputable def stefanCombinedLyapunov
     (α β k Tm sr c₁ c₂ δ₁ δ₂ ε : ℝ) (T : ℝ → ℝ → ℝ) (s qc : ℝ → ℝ) (t : ℝ) : ℝ :=
   let q := stefanLyapunovWeightQ c₁ (combinedMu1 c₁ c₂ δ₁ δ₂)
   let p := stefanLyapunovWeightP k sr c₂ δ₂
@@ -162,7 +162,7 @@ theorem continuousOn_stefanCombinedLyapunov
   rw [stefanCombinedLyapunov_def]
   exact hV_cont.add (hVh_cont.const_mul _)
 
-/-- Exact inter-event time derivative $\dot h_3(t) = -c_2 h_3(t) + \tilde U^*(t)$ (`\eqref{tar_h3}`)
+/-- Exact inter-event time derivative $\dot h_3(t) = -c_2 h_3(t) + \tilde U^*(t)$ (Eq. (48))
 on $(t_j, t_{j+1})$ along any solution of `IsClosedLoopEventTriggeredStefan`. -/
 theorem hasDerivAt_closedLoop_stefanBarrierH3
     {α β k Tm sr s₀ qc₀ c₁ c₂ δ₁ δ₂ : ℝ} {T₀ : ℝ → ℝ}
@@ -189,7 +189,7 @@ theorem hasDerivAt_closedLoop_stefanBarrierH3
     stefanBarrierH3_apply, stefanBarrierH1_apply]
   ring
 
-/-- Inter-event actuator-CBF Lyapunov dissipation (`\eqref{eq:Vh-der}`–`\eqref{eq:Vh-der-ineq2}`)
+/-- Inter-event actuator-CBF Lyapunov dissipation (Eqs. (73)–(75))
 on $(t_j, t_{j+1})$ along any closed-loop event-triggered Stefan trajectory. -/
 theorem hasDerivAt_closedLoop_stefanActuatorLyapunov_le
     {α β k Tm sr s₀ qc₀ c₁ c₂ δ₁ δ₂ : ℝ} {T₀ : ℝ → ℝ}
@@ -222,7 +222,7 @@ theorem hasDerivAt_closedLoop_stefanActuatorLyapunov_le
   simpa only [q, stefanLyapunovWeightQ_apply] using
     stefanActuatorLyapunov_deriv_le_of_two_mul hc₁ hμ₁_pos hh3_nn hcomb
 
-/-- Inter-event combined Lyapunov dissipation (`\eqref{eq:Vbar-der}`) on $(t_j, t_{j+1})$:
+/-- Inter-event combined Lyapunov dissipation (Eq. (77)) on $(t_j, t_{j+1})$:
 for $\varepsilon \in (0, \varepsilon^*)$, $\bar V$ is differentiable at every
 $t \in (t_j, t_{j+1})$ and satisfies
 $\dot{\bar V}(t) \le -\bar b \bar V(t) + a \dot s(t) \bar V(t)$. -/
@@ -324,7 +324,7 @@ section TheoremTwoAndBenchmark
 /-- Canonical closed-loop backstepping coupling parameter
 $\varepsilon = \frac{1}{2}\varepsilon^*(\alpha, \beta, c_1, s_r)$, depending solely on
 $(\alpha, \beta, c_1, s_r)$ and independent of all initial conditions. -/
-noncomputable def stefanClosedLoopCouplingEps (α β c₁ sr : ℝ) : ℝ :=
+@[expose] noncomputable def stefanClosedLoopCouplingEps (α β c₁ sr : ℝ) : ℝ :=
   stefanTargetEpsStar α β c₁ sr / 2
 
 theorem stefanClosedLoopCouplingEps_def (α β c₁ sr : ℝ) :
@@ -352,7 +352,7 @@ theorem stefanClosedLoopCouplingEps_mem_and_lt {α β c₁ sr : ℝ}
 /-- Closed-loop state squared-norm exponential decay rate
 $b_{\mathrm{cl}} = \bar b = \min\bigl\{\frac{1}{8}\min\{\alpha / s_r^2, c_1\},
 \frac{1}{2} c_2(1 - \delta_2), \frac{1}{2} c_1\bigr\}$, independent of initial conditions. -/
-noncomputable def stefanClosedLoopDecayRate (α c₁ c₂ δ₂ sr : ℝ) : ℝ :=
+@[expose] noncomputable def stefanClosedLoopDecayRate (α c₁ c₂ δ₂ sr : ℝ) : ℝ :=
   stefanCombinedDecayBarB (stefanTargetDecayB α c₁ sr) c₁ c₂ δ₂
 
 theorem stefanClosedLoopDecayRate_def (α c₁ c₂ δ₂ sr : ℝ) :
@@ -373,7 +373,7 @@ theorem stefanClosedLoopDecayRate_pos {α c₁ c₂ δ₂ sr : ℝ}
 /-- Explicit initial-condition-independent closed-loop norm overshoot factor
 $M = C_{\mathrm{lower}} e^{a s_r} C_{\mathrm{upper}} > 0$ in
 $\Phi(t) \le M \Phi(0) e^{-b_{\mathrm{cl}} t}$. -/
-noncomputable def stefanClosedLoopOvershootConst (α β k sr c₁ c₂ δ₁ δ₂ : ℝ) : ℝ :=
+@[expose] noncomputable def stefanClosedLoopOvershootConst (α β k sr c₁ c₂ δ₁ δ₂ : ℝ) : ℝ :=
   let ε := stefanClosedLoopCouplingEps α β c₁ sr
   let q := stefanLyapunovWeightQ c₁ (combinedMu1 c₁ c₂ δ₁ δ₂)
   let p := stefanLyapunovWeightP k sr c₂ δ₂
@@ -466,7 +466,7 @@ private lemma stateNormSq_exp_bound_of_combinedLyapunov_decay
           Real.exp (-stefanClosedLoopDecayRate α c₁ c₂ δ₂ sr * t) := by
         rw [stefanClosedLoopOvershootConst_apply]; dsimp only [ε, q, p]; ring
 
-/-- **Global exponential stability (explicit constants)** (`\label{thm:nonover}`, `Analysis.tex`,
+/-- **Global exponential stability (explicit constants)** (Theorem 2, `Analysis.tex`,
 lines 87–96): under the standing initial/setpoint assumptions, $\sigma_0 > 0$,
 $q_{\mathrm{c}, 0} / \sigma_0 \le c_1$, $c_1, c_2, \delta_1 > 0$, and $\delta_2 \in (0, 1)$,
 every closed-loop trajectory satisfies $\Phi(t) \le M \Phi(0) e^{-b_{\mathrm{cl}} t}$ for all
@@ -499,7 +499,7 @@ theorem theorem_two_exponential_stability_explicit
       hass_sr hσ₀ hc₁ hc₂ hδ₁ hδ₂ hgain
       (stefanClosedLoopCouplingEps_mem_and_lt hα hβ hc₁ hsr_pos).1 hcl ht)
 
-/-- **Global exponential stability** (`\label{thm:nonover}`, `Analysis.tex`, lines 87–96): for any
+/-- **Global exponential stability** (Theorem 2, `Analysis.tex`, lines 87–96): for any
 plant parameters $\alpha, \beta, k > 0$, domain length $L$, melting temperature $T_{\mathrm{m}}$,
 setpoint $s_r > 0$, and controller gains $c_1, c_2, \delta_1 > 0$, $\delta_2 \in (0, 1)$, there
 exist positive constants $M > 0$ and $b > 0$ **uniform over all initial conditions** $(s_0, T_0,

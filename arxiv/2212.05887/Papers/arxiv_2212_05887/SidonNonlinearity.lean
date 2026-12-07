@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gábor Péter Nagy, "Thin Sidon sets and the
-   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v1,
+   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v2,
    https://arxiv.org/abs/2212.05887. Copyright © 2022 Gábor Péter Nagy, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -68,7 +68,7 @@ $\mathbb{F}_2$, proved under standard Lean axioms, reusing canonical
 
 ## Source correspondence
 
-Formalizes Sections 1, 2, and 4 of `arXiv:2212.05887v1` (`apn_sidon_dist5.tex`, lines 90–216,
+Formalizes Sections 1, 2, and 4 of `arXiv:2212.05887v2` (`apn_sidon_dist5.tex`, lines 90–216,
 236, and 288–331): Definitions (i)–(vi) and Definition 3 (`IsBooleanAffine`,
 `componentNonlinearity`, `vectorialNonlinearity`, `Function.differentialUniformity`,
 `Function.IsAPN`, `IsSidonSet`, `IsCompleteSidonSet`, `IsThinSidonSet`); Theorem 1 /

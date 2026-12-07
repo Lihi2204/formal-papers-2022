@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yasaman Omid, S. M. Mahdi Shahabi, Cunhua
    Pan, Yansha Deng, Arumugam Nallanathan, "Low-Complexity Beamforming Design for IRS-Aided NOMA
-   Communication System with Imperfect CSI", arXiv:2203.03004 (v1),
+   Communication System with Imperfect CSI", arXiv:2203.03004 (v2),
    https://arxiv.org/abs/2203.03004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Closed-Form BSUM Block Updates for W, α, and T
 
-Formalization of Steps 2–4 of Algorithm 1 in `arXiv:2203.03004v1`: the positive-definite linear
+Formalization of Steps 2–4 of Algorithm 1 in `arXiv:2203.03004v2`: the positive-definite linear
 beamformer update `w1Update`/`w2Update` (eqs. (25)-(26)), the scalar power-allocation updates
 `a1Update`/`a2Update` (eqs. (27)-(28)), and the entrywise matrix target updates
 `t11Update`–`t22Update`/`tUpdate` (eqs. (29)-(32)), together with proofs of global blockwise

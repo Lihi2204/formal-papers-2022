@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yue Yu, Mengyuan Wang, Mehran Mesbahi, Ufuk
    Topcu, "Vertiport Selection in Hybrid Air-Ground Transportation Networks via Mathematical
-   Programs with Equilibrium Constraints", arXiv:2203.05702 (v1),
+   Programs with Equilibrium Constraints", arXiv:2203.05702 (v2),
    https://arxiv.org/abs/2203.05702. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -48,7 +48,7 @@ the necessity of large Big-$M$ thresholds due to unbounded optimal vertiport del
 
 Supports Section IV-B (Big-$M$ sensitivity and unbounded multiplier rays) and Section V-B--C
 (MPEC/MILP vs. demand-based Knapsack benchmark and ground-loading reduction) of
-`arXiv:2203.05702v1`.
+`arXiv:2203.05702v2`.
 -/
 
 public section

@@ -1,5 +1,7 @@
 # The Success Probability in Levine's Hat Problem, and Independent Sets in Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Noga Alon, Ehud Friedgut, Gil Kalai, and Guy Kindler, *"The Success Probability in Levine's Hat Problem, and Independent Sets in Graphs"* (`arXiv:2208.06858v2`, *SIAM Journal on Discrete Mathematics*, 2023).
 
 ## Formalization Notes

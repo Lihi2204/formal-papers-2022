@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto Natali, Geert Leus, "Blind
-   Polynomial Regression", arXiv:2210.11874 (v1), https://arxiv.org/abs/2210.11874. Original
+   Polynomial Regression", arXiv:2210.11874 (v2), https://arxiv.org/abs/2210.11874. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Appendix A gradient computation for the reduced subspace cost
 `subspaceCost P K x = (1 / 2 : ℝ) * ‖P * Matrix.vandermondeMat x K‖ ^ 2` from
-`arXiv:2210.11874v1` (Alberto Natali and Geert Leus, "Blind Polynomial Regression"), verified under
+`arXiv:2210.11874v2` (Alberto Natali and Geert Leus, "Blind Polynomial Regression"), verified under
 standard Lean axioms.
 
 ## Main declarations

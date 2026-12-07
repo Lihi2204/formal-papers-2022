@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.HadamardMatrix.CrnkovicRegular
 # Regular Hadamard Matrices, Bush-Type Constructions, and Kronecker Products
 
 This module formalizes Section 3.2 (lines 332–374) of Shi et al., "Self-dual Hadamard bent
-sequences" (`arXiv:2203.16439v1`), on top of `Papers.arxiv_2203_16439.Defs` and
+sequences" (`arXiv:2203.16439v2`), on top of `Papers.arxiv_2203_16439.Defs` and
 `PaperLib.Combinatorics.HadamardMatrix.CrnkovicRegular`:
 
 1. **Proposition 4 (`propFour_*`)**: For every regular Hadamard matrix `H` of order `4 * u ^ 2`

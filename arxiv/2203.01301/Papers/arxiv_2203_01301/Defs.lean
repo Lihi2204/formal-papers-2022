@@ -23,7 +23,7 @@ public import TauCeti.MeasureTheory.Function.Lp.Multiplication
 # Definitions and Carriers for `arxiv-2203.01301`
 
 This module defines the shared objects and operators for *Frames of iterations and vector-valued
-model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v1`), built on
+model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v3`), built on
 canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`:
 
 1. **Unilateral and bilateral operator orbits**: `unilateralOrbit`, `bilateralOrbit`, and the
@@ -142,7 +142,7 @@ theorem scalarHardyCoeffCLM_apply (n : ℕ) (f : TauCeti.HardySpace) :
 
 /-- The $n$-th Taylor/Fourier coefficient sequence $a_n \in \ell^2(J)$ of
 $g \in H^2(\mathbb{T}, \ell^2(J))$ in the representation $g(z) = \sum_{n \ge 0} a_n z^n$
-(equation `(2.1)` of `arXiv:2203.01301v1`). -/
+(equation `(2.1)` of `arXiv:2203.01301v3`). -/
 noncomputable def vecHardyTaylorCoeff {J : Type*} (g : VecHardySpace J) (n : ℕ) :
     lp (fun _ : J ↦ ℂ) 2 :=
   lp.ampliation J 2 (scalarHardyCoeffCLM n) g
@@ -768,7 +768,7 @@ theorem unilateralFrameNumberNat_def {H : Type*} [NormedAddCommGroup H]
 /-- The full unilateral frame number $\vartheta_+(T) \in \mathrm{Option}\, \mathbb{N}_\infty$,
 taking `some (k : ℕ∞)` when $k$ is the minimum finite number of orbits forming a frame, `some ⊤`
 when a countably infinite orbit frame exists but no finite one does, and `none` when $T$ has no
-unilateral frame number (Section 2.2 Definition in `arXiv:2203.01301v1`). -/
+unilateral frame number (Section 2.2 Definition in `arXiv:2203.01301v3`). -/
 noncomputable def unilateralFrameNumber {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (T : H →L[ℂ] H) : Option ℕ∞ :=
   by
@@ -910,7 +910,7 @@ theorem unilateralFrameNumberConjecture_def :
       (∀ (m : ℕ) (Θ : HInftyMatrix m m),
         IsRigidMatrix Θ → vecModelSpace Θ ≠ ⊥ → UnilateralFrameNumberConjectureFor Θ) := by rfl
 
-/-- A **measurable range function** (Section 3 Definition in `arXiv:2203.01301v1`) is a map
+/-- A **measurable range function** (Section 3 Definition in `arXiv:2203.01301v3`) is a map
 $\mathcal{J} : \mathbb{T} \to \{\text{closed subspaces of }\mathcal{H}\}$ such that
 $z \mapsto \langle P_{\mathcal{J}(z)} a, b \rangle_{\mathbb{C}}$ is measurable for all
 $a, b \in \mathcal{H}$. -/

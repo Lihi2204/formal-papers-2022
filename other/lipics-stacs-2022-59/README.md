@@ -1,5 +1,7 @@
 # Sharp Indistinguishability Bounds from Non-Uniform Approximations
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.STACS.2022.59`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Christopher Williamson, *Sharp Indistinguishability Bounds from Non-Uniform Approximations* (LIPIcs STACS 2022, DOI `10.4230/LIPIcs.STACS.2022.59`).
 
 All 22 numbered results of the paper (Theorems 1, 2, 18, 19; Corollaries 3, 4, 8, 9, 14; Lemmas 7, 10, 11, 16, 17, 21, 22; Claims 12, 15, 20; and Facts 5, 6, 13) are formally proved under standard Lean axioms with zero `sorry`s.

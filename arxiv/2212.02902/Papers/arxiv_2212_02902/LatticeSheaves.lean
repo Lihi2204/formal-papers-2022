@@ -30,15 +30,15 @@ if and only if `F(⊥)` is terminal in `C` and every binary join-meet square is 
 ## Main declarations
 
 - `Papers.arxiv_2212_02902.isLatticeSheaf_iff_terminal_and_isPullback`: `PBreduce`
-  (`categorytheory.tex`, ), characterizing `Order.IsLatticeSheaf F` via
+  (`categorytheory.tex`, Lemma 3), characterizing `Order.IsLatticeSheaf F` via
   terminality of `F.obj (op ⊥)` and binary pullback squares for all `x, y : L`.
 
 ## Source correspondence
 
 - `categorytheory.tex`, Section 4:
-  - , ,  (via canonical
-    `PaperLib.Order.Lattice.LatticeSheaf` carriers).
-  -  (lines 134–169).
+  - Definition 1 (`DLShfDiagCat`), Definition 2 (`SheafProp`), Definition 3 (`SheafPropBasis`)
+    (via canonical `PaperLib.Order.Lattice.LatticeSheaf` carriers).
+  - Lemma 3 (`PBreduce`, lines 134–169).
 
 ## Formalization Notes
 
@@ -511,7 +511,7 @@ private lemma isLimit_sheafCone_of_terminal_and_isPullback (F : Lᵒᵖ ⥤ C)
           _ = (m ≫ mapHomOfEq F hsup) ≫ mapHomOfEq F hsup.symm := (Category.assoc _ _ _).symm
           _ = pb.lift (s0 s) (fβ s) (hcomm s) ≫ mapHomOfEq F hsup.symm := by rw [hlift]
 
-/-- `PBreduce` (`categorytheory.tex`, ): a presheaf `F : Lᵒᵖ ⥤ C` on a bounded
+/-- `PBreduce` (`categorytheory.tex`, Lemma 3): a presheaf `F : Lᵒᵖ ⥤ C` on a bounded
 distributive lattice `L` is a lattice sheaf if and only if `F(⊥)` is terminal in `C` and for all
 `x, y : L` the canonical join-meet square is a pullback square. -/
 theorem isLatticeSheaf_iff_terminal_and_isPullback (F : Lᵒᵖ ⥤ C) :

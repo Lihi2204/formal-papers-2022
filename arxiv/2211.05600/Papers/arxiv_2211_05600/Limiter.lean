@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Quadrature Point Sets and Bound-Preserving Slope Limiter
 
 Formalization of the rectangular cell quadrature point sets `S_{k_1}`, `S_{k_2}`, `S_{K_{ij}}` and
-Section 3.4 of Zhu, Huang, and Yang (`arXiv:2211.05600`):
+Section 3.4 of Zhu, Huang, and Yang (`arXiv:2211.05600v1`):
 * Finite quadrature point sets `cellGaussPointSet`, `cellInterfacePointSet`, and
   `cellQuadratureNodeSet` on `[xL, xR] × [yB, yT]`, together with weight normalization
   `sum_gaussLegendre_weights_eq_one`,
@@ -52,7 +52,7 @@ Section 3.4 of Zhu, Huang, and Yang (`arXiv:2211.05600`):
 ## Source correspondence
 
 * `paper.tex`:
-  - `\eqref{S_k}` and Section 3.5 quadrature sets `S_{k_1}`, `S_{k_2}`, `S_{K_{ij}}` (lines 431,
+  - `Eq. (3.5)` and Section 3.5 quadrature sets `S_{k_1}`, `S_{k_2}`, `S_{K_{ij}}` (lines 431,
     522, 529): `cellGaussPointSet`, `cellInterfacePointSet`, `cellQuadratureNodeSet`.
   - Section 3.4 four-step bound-preserving slope limiter (lines 486–510): `densityLimiterCoeff`,
     `limiterDensityStep`, `speciesLimiterCoeff`, `limiterSpeciesStep`, `pressureLimiterCoeff`,
@@ -66,7 +66,9 @@ Section 3.4 of Zhu, Huang, and Yang (`arXiv:2211.05600`):
   boundary `c̃_i = 0 ∉ G`, Step 4 produces a negative coefficient when `U_tilde ∉ G` yet
   `p(U_tilde) > p(U_bar)`, and Step 4 maps negative pressure onto `p(U_new) = 0 ∉ G`. This is
   witnessed by `paperLimiter_step3_and_step4_boundary_counterexample`, while
-  `boundPreservingLimiter` uses the repaired strict positivity margins.
+  `boundPreservingLimiter` uses the repaired strict positivity margins and is applied over
+  `S_{K_{ij}} = S_{k_2} ∪ S_{k_1}` in `CoupledScheme.lean` (see
+  `step4_interface_only_counterexample`).
 -/
 
 public section
@@ -109,6 +111,22 @@ theorem gaussPoint_mem_cellGaussPointSet (xL xR yB yT : ℝ) (M_gauss : ℕ)
       cellGaussPointSet xL xR yB yT M_gauss := by
   classical
   exact Finset.mem_image.mpr ⟨(β₁, β₂), Finset.mem_univ _, rfl⟩
+
+theorem mem_cellGaussPointSet_iff (xL xR yB yT : ℝ) (M_gauss : ℕ) (p : ℝ × ℝ) :
+    p ∈ cellGaussPointSet xL xR yB yT M_gauss ↔
+      ∃ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+        (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2) = p := by
+  classical
+  simp [cellGaussPointSet]
+
+theorem mem_cellInterfacePointSet_iff (xL xR yB yT : ℝ) (M_gauss M_lob : ℕ) (p : ℝ × ℝ) :
+    p ∈ cellInterfacePointSet xL xR yB yT M_gauss M_lob ↔
+      (∃ l : Fin (M_lob + 1) × Fin (M_gauss + 1),
+        (cellLobattoNodes xL xR M_lob l.1, cellGaussNodes yB yT M_gauss l.2) = p) ∨
+      (∃ l : Fin (M_gauss + 1) × Fin (M_lob + 1),
+        (cellGaussNodes xL xR M_gauss l.1, cellLobattoNodes yB yT M_lob l.2) = p) := by
+  classical
+  simp [cellInterfacePointSet]
 
 /-- `cellGaussPointSet` is nonempty. -/
 theorem cellGaussPointSet_nonempty (xL xR yB yT : ℝ) (M_gauss : ℕ) :
@@ -265,31 +283,26 @@ noncomputable def limiterDensityStep {M : ℕ} (U_bar : ReactiveEulerState M) (�
 @[simp] theorem limiterDensityStep_rho {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U : P → ReactiveEulerState M) (x : P) :
     (limiterDensityStep U_bar ε S hS U x).rho =
-      U_bar.rho + densityLimiterCoeff U_bar ε S hS U * ((U x).rho - U_bar.rho) := by
-  rfl
+      U_bar.rho + densityLimiterCoeff U_bar ε S hS U * ((U x).rho - U_bar.rho) := by rfl
 
 @[simp] theorem limiterDensityStep_momX {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U : P → ReactiveEulerState M) (x : P) :
-    (limiterDensityStep U_bar ε S hS U x).momX = (U x).momX := by
-  rfl
+    (limiterDensityStep U_bar ε S hS U x).momX = (U x).momX := by rfl
 
 @[simp] theorem limiterDensityStep_momY {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U : P → ReactiveEulerState M) (x : P) :
-    (limiterDensityStep U_bar ε S hS U x).momY = (U x).momY := by
-  rfl
+    (limiterDensityStep U_bar ε S hS U x).momY = (U x).momY := by rfl
 
 @[simp] theorem limiterDensityStep_energy {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U : P → ReactiveEulerState M) (x : P) :
-    (limiterDensityStep U_bar ε S hS U x).energy = (U x).energy := by
-  rfl
+    (limiterDensityStep U_bar ε S hS U x).energy = (U x).energy := by rfl
 
 @[simp] theorem limiterDensityStep_species {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U : P → ReactiveEulerState M) (x : P)
     (i : Fin M) :
     (limiterDensityStep U_bar ε S hS U x).species i =
       U_bar.species i +
-        densityLimiterCoeff U_bar ε S hS U * ((U x).species i - U_bar.species i) := by
-  rfl
+        densityLimiterCoeff U_bar ε S hS U * ((U x).species i - U_bar.species i) := by rfl
 
 /-- The Step 2 density limiter coefficient lies in `(0, 1]` whenever `ε < U_bar.rho`. -/
 theorem densityLimiterCoeff_mem_Ioc {M : ℕ} {U_bar : ReactiveEulerState M} {ε : ℝ}
@@ -372,6 +385,21 @@ noncomputable def speciesLimiterCoeff {M : ℕ} (U_bar : ReactiveEulerState M) (
       else 0
   else 0
 
+theorem speciesLimiterCoeff_def {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
+    {P : Type*} (S : Finset P) (hS : S.Nonempty)
+    (U_hat : P → ReactiveEulerState M) :
+    speciesLimiterCoeff U_bar ε S hS U_hat =
+      if hM : 0 < M ∧ U_bar.rho ≠ 0 then
+        have : Nonempty (Fin M) := ⟨⟨0, hM.1⟩⟩
+        S.sup' hS fun x ↦ Finset.univ.sup' Finset.univ_nonempty fun i : Fin M ↦
+          let δ := (1 / 2 : ℝ) * ((U_bar.species i / U_bar.rho) * ε)
+          let target := (U_bar.species i / U_bar.rho) * (U_hat x).rho
+          if (U_hat x).species i < δ then
+            (δ - (U_hat x).species i) / (target - (U_hat x).species i)
+          else 0
+      else 0 := by
+  rfl
+
 /-- Step 3 species-limited state `U_tilde(x)` keeping `(ρ̂, m, n, E)` unchanged and blending
 `c_i` toward `(c̄_i / ρ̄) ρ̂`. -/
 noncomputable def limiterSpeciesStep {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
@@ -398,31 +426,26 @@ noncomputable def limiterSpeciesStep {M : ℕ} (U_bar : ReactiveEulerState M) (�
 
 @[simp] theorem limiterSpeciesStep_rho {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U_hat : P → ReactiveEulerState M) (x : P) :
-    (limiterSpeciesStep U_bar ε S hS U_hat x).rho = (U_hat x).rho := by
-  rfl
+    (limiterSpeciesStep U_bar ε S hS U_hat x).rho = (U_hat x).rho := by rfl
 
 @[simp] theorem limiterSpeciesStep_momX {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U_hat : P → ReactiveEulerState M) (x : P) :
-    (limiterSpeciesStep U_bar ε S hS U_hat x).momX = (U_hat x).momX := by
-  rfl
+    (limiterSpeciesStep U_bar ε S hS U_hat x).momX = (U_hat x).momX := by rfl
 
 @[simp] theorem limiterSpeciesStep_momY {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U_hat : P → ReactiveEulerState M) (x : P) :
-    (limiterSpeciesStep U_bar ε S hS U_hat x).momY = (U_hat x).momY := by
-  rfl
+    (limiterSpeciesStep U_bar ε S hS U_hat x).momY = (U_hat x).momY := by rfl
 
 @[simp] theorem limiterSpeciesStep_energy {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U_hat : P → ReactiveEulerState M) (x : P) :
-    (limiterSpeciesStep U_bar ε S hS U_hat x).energy = (U_hat x).energy := by
-  rfl
+    (limiterSpeciesStep U_bar ε S hS U_hat x).energy = (U_hat x).energy := by rfl
 
 @[simp] theorem limiterSpeciesStep_species {M : ℕ} (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty) (U_hat : P → ReactiveEulerState M) (x : P)
     (i : Fin M) :
     (limiterSpeciesStep U_bar ε S hS U_hat x).species i =
       (U_hat x).species i + speciesLimiterCoeff U_bar ε S hS U_hat *
-        ((U_bar.species i / U_bar.rho) * (U_hat x).rho - (U_hat x).species i) := by
-  rfl
+        ((U_bar.species i / U_bar.rho) * (U_hat x).rho - (U_hat x).species i) := by rfl
 
 /-- The Step 3 species limiter coefficient lies in `[0, 1)`. -/
 theorem speciesLimiterCoeff_mem_Ico {M : ℕ} {U_bar : ReactiveEulerState M} {ε : ℝ}
@@ -583,12 +606,29 @@ noncomputable def pressureLimiterCoeff {M : ℕ} (γ : ℝ) (q : Fin M → ℝ)
       (U_bar.pressure γ q - ε) / (U_bar.pressure γ q - (U_tilde x).pressure γ q)
     else 1
 
+theorem pressureLimiterCoeff_def {M : ℕ} (γ : ℝ) (q : Fin M → ℝ)
+    (U_bar : ReactiveEulerState M) (ε : ℝ)
+    {P : Type*} (S : Finset P) (hS : S.Nonempty)
+    (U_tilde : P → ReactiveEulerState M) :
+    pressureLimiterCoeff γ q U_bar ε S hS U_tilde =
+      S.inf' hS fun x ↦
+        if (U_tilde x).pressure γ q < ε then
+          (U_bar.pressure γ q - ε) / (U_bar.pressure γ q - (U_tilde x).pressure γ q)
+        else 1 := by rfl
+
 /-- Step 4 pressure-limited state `U_new(x) = U_bar + θ₃ (U_tilde(x) - U_bar)`. -/
 noncomputable def limiterPressureStep {M : ℕ} (γ : ℝ) (q : Fin M → ℝ)
     (U_bar : ReactiveEulerState M) (ε : ℝ)
     {P : Type*} (S : Finset P) (hS : S.Nonempty)
     (U_tilde : P → ReactiveEulerState M) (x : P) : ReactiveEulerState M :=
   U_bar + pressureLimiterCoeff γ q U_bar ε S hS U_tilde • (U_tilde x - U_bar)
+
+theorem limiterPressureStep_def {M : ℕ} (γ : ℝ) (q : Fin M → ℝ)
+    (U_bar : ReactiveEulerState M) (ε : ℝ)
+    {P : Type*} (S : Finset P) (hS : S.Nonempty)
+    (U_tilde : P → ReactiveEulerState M) (x : P) :
+    limiterPressureStep γ q U_bar ε S hS U_tilde x =
+      U_bar + pressureLimiterCoeff γ q U_bar ε S hS U_tilde • (U_tilde x - U_bar) := by rfl
 
 /-- The Step 4 pressure limiter coefficient lies in `(0, 1]` whenever `ε < U_bar.pressure γ q`. -/
 theorem pressureLimiterCoeff_mem_Ioc {M : ℕ} {γ : ℝ} {q : Fin M → ℝ}
@@ -641,6 +681,7 @@ theorem limiterPressureStep_inAdmissibleSet {M : ℕ} {γ : ℝ} (hγ : 1 < γ) 
       linarith
     · push Not at hlt
       nlinarith [hθ.1, hθ.2]
+  rw [inAdmissibleSet_iff]
   refine ⟨?_, lt_of_lt_of_le hε0 (hp_ge.trans hp_conc), fun i ↦ ?_⟩
   · simp only [add_rho, smul_rho]
     nlinarith [hbar.rho_pos, hρ_t x hx, hθ.1, hθ.2]
@@ -685,6 +726,19 @@ noncomputable def boundPreservingLimiter {M : ℕ} (γ : ℝ) (q : Fin M → ℝ
     let U_tilde := limiterSpeciesStep U_bar ε S hS U_hat
     let ε_p := min ε (U_bar.pressure γ q / 2)
     limiterPressureStep γ q U_bar ε_p S hS U_tilde x
+
+theorem boundPreservingLimiter_def {M : ℕ} (γ : ℝ) (q : Fin M → ℝ)
+    (U_bar : ReactiveEulerState M) (ε : ℝ)
+    {P : Type*} (S : Finset P) (hS : S.Nonempty)
+    (U : P → ReactiveEulerState M) (x : P) :
+    boundPreservingLimiter γ q U_bar ε S hS U x =
+      if U_bar.rho ≤ ε then U_bar
+      else
+        let U_hat := limiterDensityStep U_bar ε S hS U
+        let U_tilde := limiterSpeciesStep U_bar ε S hS U_hat
+        let ε_p := min ε (U_bar.pressure γ q / 2)
+        limiterPressureStep γ q U_bar ε_p S hS U_tilde x := by
+  rfl
 
 /-- **Bound preservation of the four-step limiter**: whenever `1 < γ`, `U_bar ∈ G`, and `0 < ε`,
 every limited point value on `S` belongs to `G`. -/
@@ -804,7 +858,8 @@ theorem paperLimiter_step3_and_step4_boundary_counterexample :
     norm_num
   refine ⟨U_bar, U_hat, U_tilde, U_tilde_neg, ?_, by norm_num [U_bar, U_hat],
     by norm_num [U_hat], ?_, ?_, ?_⟩
-  · refine ⟨by norm_num [U_bar], by rw [hp_bar]; norm_num, fun _ ↦ by norm_num [U_bar]⟩
+  · rw [inAdmissibleSet_iff]
+    refine ⟨by norm_num [U_bar], by rw [hp_bar]; norm_num, fun _ ↦ by norm_num [U_bar]⟩
   · refine ⟨rfl, rfl, rfl, rfl, fun i ↦ ?_, by simp [U_tilde], hnot_tilde⟩
     fin_cases i <;> simp [U_bar, U_hat, U_tilde] <;> norm_num
   · rw [hp_bar, hp_tilde]

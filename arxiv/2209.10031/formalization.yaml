@@ -23,7 +23,8 @@ sources:
     year: 2022
     url: "https://arxiv.org/abs/2209.10031v2"
     source_category: "arxiv"
-    arxiv: "2209.10031v2"
+    arxiv: "2209.10031"
+    arxiv_version: "v2"
     submitted_date: "2022-09-20"
     updated_date: "2022-09-25"
     doi: "10.16929/as/2017.1199.100"

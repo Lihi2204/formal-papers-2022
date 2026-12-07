@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yury A. Neretin, "On the Dotsenko-Fateev
-   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v1),
+   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v2),
    https://arxiv.org/abs/2212.09112, DOI: https://doi.org/10.1007/s11139-023-00804-3. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2212_09112.TheoremTwo
 Completes the evaluation of the extended Dotsenko–Fateev–Aomoto Corollary (`\label{eq:dfa}`,
 Remark a), Section 2.6) and the classical complex Selberg integral from
 Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its extensions*
-(`arXiv:2212.09112v1`):
+(`arXiv:2212.09112v2`):
 
 1. **Narrow-domain specialization ($m = n$, $\lfloor \theta \rfloor > 0$)**:
    - `dotsenkoFateevIntegral_eq_of_trapezoidConv` derives Eq. on
@@ -59,17 +59,17 @@ Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and
 ## Source correspondence
 
 - Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its
-  extensions*, `arXiv:2212.09112v1`: `\label{eq:selberg}`,
+  extensions*, `arXiv:2212.09112v2`: `\label{eq:selberg}`,
   `\label{eq:ds-convergence-1}`–`\label{eq:ds-convergence-3}`, Corollary,
   Remark a), and Section 2.6.
 
 ## Formalization Notes
 
-- In `arXiv:2212.09112v1`, Eq. retains `(-1) ^ (θ * n * (n - 1) / 2)` on the
+- In `arXiv:2212.09112v2`, Eq. retains `(-1) ^ (θ * n * (n - 1) / 2)` on the
   right-hand side, whereas uniting `(z_β - z_α)^(θ - 1/2)` with `(z_p - z_q)^1` at `m = n`
   produces the same sign on the left-hand side (`neretinTrapezoidIntegrand_self`), so the true
   identity has no `(-1)` prefactor (`dotsenkoFateevIntegral_two_nonzeroSpin_witness`).
-- In `arXiv:2212.09112v1`, Eq. (line 428) prints `\sin\pi(\sigma + (j - 1)\gamma)`
+- In `arXiv:2212.09112v2`, Eq. (line 428) prints `\sin\pi(\sigma + (j - 1)\gamma)`
   in place of `\sin\pi(\sigma + (j - 1)\theta)`
   (`dotsenkoFateevClassicalIntegral_gamma_typo_witness`).
 -/
@@ -291,7 +291,7 @@ theorem dotsenkoFateevIntegral_two_negFloor_nonzeroSpin_witness :
     dotsenkoFateevIntegral_ne_zero (by omega) hconv hθ_ne⟩
 
 /-- Discrepancy witness for the typographic slip `\sin\pi(\sigma + (j - 1)\gamma)` in
-`arXiv:2212.09112v1`, Eq. (`\label{eq:df}`, line 428): at `n = 2`, `σ = τ = 1 / 4`, `θ = 1 / 8`,
+`arXiv:2212.09112v2`, Eq. (`\label{eq:df}`, line 428): at `n = 2`, `σ = τ = 1 / 4`, `θ = 1 / 8`,
 and `γ = 0`, `dotsenkoFateevClassicalIntegral 2 (1 / 4) (1 / 4) (1 / 8)` is strictly unequal to
 the printed formula with `γ` in place of `θ` in the first sine factor. -/
 theorem dotsenkoFateevClassicalIntegral_gamma_typo_witness :

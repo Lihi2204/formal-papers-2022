@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Rybczyński, Zbigniew Włodarczyk,
-   "Non-exponential decay in classical stochastic processes with memory", arXiv:2205.13889 (v1),
+   "Non-exponential decay in classical stochastic processes with memory", arXiv:2205.13889 (v3),
    https://arxiv.org/abs/2205.13889, DOI: https://doi.org/10.5506/APhysPolB.54.2-A2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -36,7 +36,7 @@ import TauCeti.Probability.Distributions.Cauchy.Basic
 # Non-Local Master Equation with Memory (Section 3, Part 1)
 
 Formalizes Section 3, Part 1 (`sec:Non-local_master_equation_with_memory`) of Rybczyński and
-Włodarczyk (arXiv:2205.13889v1): Lorentzian spectrum `lorentzianSpectrum` (Eq. (7)), exponential
+Włodarczyk (arXiv:2205.13889v3): Lorentzian spectrum `lorentzianSpectrum` (Eq. (7)), exponential
 correlator `expCorrelator` (Eq. (8)), Fourier-cosine transform and Footnote 3 erratum
 `footnote_lorentzian_counterexample`, covariance `memoryKernel` (Eq. (6)), ensemble averaging
 `master_expectation_hasDerivWithinAt` and `master_expectation_isMasterVolterraSol` (Eq. (5) ->

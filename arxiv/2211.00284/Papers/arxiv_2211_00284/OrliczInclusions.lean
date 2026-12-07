@@ -51,17 +51,18 @@ Geometric Difference Sequence Spaces"* (`arXiv:2211.00284v1`, lines 523–614):
 
 ## Source correspondence
 
-* Section 4, Theorem (`\label{thm2.4.3}`, lines 523–547): `memGeomVpOrliczOneZero_of_le`,
+* Section 4, Theorem 4.3 (lines 523–547): `memGeomVpOrliczOneZero_of_le`,
   `memGeomVpOrliczOne_of_le`, `memGeomVpOrliczOneBounded_of_le`,
   `geomVpOrliczOneZero_ssubset_of_lt`, `geomVpOrliczOne_ssubset_of_lt`,
   `geomVpOrliczOneBounded_ssubset_of_lt`.
-* Section 4, Theorem (`\label{ch2th2.4.4}`, lines 558–568):
+* Section 4, Theorem 4.5 (lines 558–568):
   `memGeomVpOrliczZero_mul_of_gnorm_le_one`, `memGeomVpOrliczBounded_mul_of_gnorm_le_one`.
-* Section 4, $\Delta_2$ theorem (lines 585–601):
+* Section 4, $\Delta_2$ theorem (Theorem 4.6, lines 585–601):
   `exists_memGeomStrongCesaro_not_memGeomVpOrliczOne_sq`,
   `memGeomVpOrliczOne_of_memGeomStrongVp_of_linearGrowth`.
-* Section 4, statistical inclusion (lines 602–614): `geomVpStatTendsto_of_memGeomVpOrliczOne`,
-  `memGeomVpStat_of_memGeomVpOrliczOne`, `memGeomVpOrliczOne_subset_memGeomVpStat`.
+* Section 4, statistical inclusion (Theorem 4.7, lines 602–614):
+  `geomVpStatTendsto_of_memGeomVpOrliczOne`, `memGeomVpStat_of_memGeomVpOrliczOne`,
+  `memGeomVpOrliczOne_subset_memGeomVpStat`.
 
 ## Formalization Notes
 
@@ -72,7 +73,7 @@ Geometric Difference Sequence Spaces"* (`arXiv:2211.00284v1`, lines 523–614):
   (`memGeomVpOrliczOne_of_memGeomStrongVp_of_linearGrowth`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +85,7 @@ namespace Papers.arxiv_2211_00284
 /-! ### Unit-Exponent Spaces and Linear Growth Helper -/
 
 /-- Linear growth condition `∃ C > 0, ∀ t ≥ 0, M t ≤ C * t` on an Orlicz function `M`. -/
-def HasLinearGrowth (M : OrliczFun) : Prop :=
+@[expose] def HasLinearGrowth (M : OrliczFun) : Prop :=
   ∃ C > 0, ∀ t ≥ 0, M t ≤ C * t
 
 /-- The identity Orlicz function `OrliczFun.power 1 le_rfl` (`t ↦ t`) has linear growth. -/
@@ -92,17 +93,17 @@ theorem hasLinearGrowth_power_one : HasLinearGrowth (OrliczFun.power 1 le_rfl) :
   ⟨1, zero_lt_one, fun t _ ↦ by simp [OrliczFun.power_apply, Real.rpow_one]⟩
 
 /-- Unit-exponent space $[V, \lambda, M]^G(\Delta_G^m)$ ($p_k = 1$). -/
-def MemGeomVpOrliczOne (lam : ℕ → ℝ) (M : OrliczFun) (m : ℕ)
+@[expose] def MemGeomVpOrliczOne (lam : ℕ → ℝ) (M : OrliczFun) (m : ℕ)
     (x : ℕ → GeometricComplex) : Prop :=
   MemGeomVpOrlicz lam M (fun _ ↦ 1) m x
 
 /-- Unit-exponent null space $[V, \lambda, M]_0^G(\Delta_G^m)$ ($p_k = 1$). -/
-def MemGeomVpOrliczOneZero (lam : ℕ → ℝ) (M : OrliczFun) (m : ℕ)
+@[expose] def MemGeomVpOrliczOneZero (lam : ℕ → ℝ) (M : OrliczFun) (m : ℕ)
     (x : ℕ → GeometricComplex) : Prop :=
   MemGeomVpOrliczZero lam M (fun _ ↦ 1) m x
 
 /-- Unit-exponent bounded space $[V, \lambda, M]_\infty^G(\Delta_G^m)$ ($p_k = 1$). -/
-def MemGeomVpOrliczOneBounded (lam : ℕ → ℝ) (M : OrliczFun) (m : ℕ)
+@[expose] def MemGeomVpOrliczOneBounded (lam : ℕ → ℝ) (M : OrliczFun) (m : ℕ)
     (x : ℕ → GeometricComplex) : Prop :=
   MemGeomVpOrliczBounded lam M (fun _ ↦ 1) m x
 
@@ -201,7 +202,7 @@ theorem memGeomVpOrliczOne_power_one_iff_memGeomStrongVp {lam : ℕ → ℝ} (m 
     convert hL using 1; ext n
     simp [orliczVpMean_def, OrliczFun.power_apply, Real.rpow_one, vpAbsMean_def]
 
-/-! ### Order Inclusions Across Difference Orders (Theorem 4.3 / `\label{thm2.4.3}`) -/
+/-! ### Order Inclusions Across Difference Orders (Theorem 4.3) -/
 
 private theorem orliczVpMean_one_succ_le {lam : ℕ → ℝ} (hlam : IsValleePoussinWeight lam)
     (M : OrliczFun) (m : ℕ) (x : ℕ → GeometricComplex) (L : GeometricComplex)
@@ -512,7 +513,7 @@ theorem geomVpOrliczOneBounded_ssubset_of_lt {lam : ℕ → ℝ} (hlam : IsValle
   exact not_memGeomVpOrliczOneBounded_pow hlam M (by omega)
     (memGeomVpOrliczOneBounded_of_le hlam M (by omega : i ≤ m - 1) hmem)
 
-/-! ### Solidity at Order `m = 0` (Theorem 4.4 / `\label{ch2th2.4.4}`) -/
+/-! ### Solidity at Order `m = 0` (Theorem 4.5) -/
 
 private theorem orliczVpMean_zero_order_mul_le {lam : ℕ → ℝ} (hlam : ∀ n, 0 ≤ lam n)
     (M : OrliczFun) {p : ℕ → ℝ} (hp0 : ∀ k, 0 < p k)

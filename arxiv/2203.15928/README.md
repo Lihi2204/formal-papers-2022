@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.15928`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eric Hallman and Ilse C. F. Ipsen, *Precision-aware Deterministic and
 Probabilistic Error Bounds for Floating Point Summation*.
 
@@ -8,7 +10,7 @@ Probabilistic Error Bounds for Floating Point Summation*.
 - **Title**: *Precision-aware Deterministic and Probabilistic Error Bounds for Floating Point Summation*
 - **Author(s)**: Eric Hallman, Ilse C. F. Ipsen
 - **Copyright**: Copyright © 2022–2023 Eric Hallman, Ilse C. F. Ipsen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.15928 (`arXiv:2203.15928v3`; arXiv `math.NA`; published in
+- **Source**: https://arxiv.org/abs/2203.15928 (`arXiv:2203.15928v1`; arXiv `math.NA`; published in
   *Numerische Mathematik* 155, 2023, DOI: https://doi.org/10.1007/s00211-023-01370-y)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -28,7 +30,7 @@ Probabilistic Error Bounds for Floating Point Summation*.
   numerical experiments and empirical plots (`rec.png`, `pair.png`, `shift.png`, `shiftpair.png`,
   `comp.png`, `FABext.png`) with no theorem statements; those empirical simulations are outside the
   deductive proof scope.
-- **Formalization notes**: Five minor repairable discrepancies in `arXiv:2203.15928v3` (predictability in
+- **Formalization notes**: Five minor repairable discrepancies in `arXiv:2203.15928v1` (predictability in
   Lemma 1.3, missing absolute value on $s_n$ in Theorem 4.5, $u(1+u)^2 < 1$ in Lemma 4.6 /
   Theorem 4.7 / Appendix A, stray unbound scalar $u$ in Eq. (5.3), and leaf inclusion in
   $\tilde{h}$ in Theorem 5.2) are documented in [Formalization Notes](#formalization-notes), with formal counterexamples
@@ -124,7 +126,7 @@ Probabilistic Error Bounds for Floating Point Summation*.
 
 ## Formalization Notes
 
-Source version pinned: `arXiv:2203.15928v3` (*Precision-aware Deterministic and Probabilistic Error
+Source version pinned: `arXiv:2203.15928v1` (*Precision-aware Deterministic and Probabilistic Error
 Bounds for Floating Point Summation*, Eric Hallman and Ilse C. F. Ipsen, *Numerische Mathematik*
 155, 2023, DOI `10.1007/s00211-023-01370-y`, compiled sources in `arXiv:2203.15928`).
 
@@ -137,7 +139,7 @@ five items include sharp repaired statements and complete downstream proofs.
 
 ### 1. Relaxed Azuma–Hoeffding inequality omits predictability of the increment-bound event
 
-- **Source location**: Lemma 1.3 (`main.tex:352-366`, `arXiv:2203.15928v3`).
+- **Source location**: Lemma 1.3 (`main.tex:352-366`, `arXiv:2203.15928v1`).
 - **Discrepancy**: The printed lemma states that if $Z_1, \ldots, Z_n$ is a martingale with respect
   to $X_1, \ldots, X_n$ and the bounds $|Z_k - Z_{k-1}| \le c_k$ ($2 \le k \le n$) hold
   simultaneously with probability at least $1 - \eta$, then
@@ -161,7 +163,7 @@ five items include sharp repaired statements and complete downstream proofs.
 ### 2. Missing absolute value on $s_n$ in Theorem 4.5
 
 - **Source location**: Theorem 4.5 (`Compensated.tex:224-236`,
-  specifically line 232, `arXiv:2203.15928v3`).
+  specifically line 232, `arXiv:2203.15928v1`).
 - **Discrepancy**: The leading term inside the square root is printed as $(s_n + S_n)^2$ rather
   than $(|s_n| + S_n)^2$. When $s_n < 0$, the sum $s_n + S_n$ can suffer cancellation (and even
   vanish) while $|s_n + \ddot{s}_n|$ remains positive, violating the stated probability bound.
@@ -180,7 +182,7 @@ five items include sharp repaired statements and complete downstream proofs.
 
 - **Source location**: Lemma 4.6 (`Compensated.tex:254-258`),
   Theorem 4.7 (`Compensated.tex:266-288`), and Appendix A
-  (`appendix2.tex:6-51`, `arXiv:2203.15928v3`).
+  (`appendix2.tex:6-51`, `arXiv:2203.15928v1`).
 - **Discrepancy**: The explicit constant
   $\alpha = \sqrt{1 + 3(1+u)^2 + 2(1+u)^4} / (1 - u(1+u)^2)$ and the Neumann-series estimate
   $\|(I - \beta U)^{-1}\|_2 \le (1 - \beta)^{-1}$ with $\beta = u(1+u)^2$ (`appendix2.tex:35, 50`)
@@ -201,7 +203,7 @@ five items include sharp repaired statements and complete downstream proofs.
 
 ### 4. Stray scalar $u$ in Eq. (5.3) of Theorem 5.2
 
-- **Source location**: Theorem 5.2, Eq. (5.3) (`mixedPrec.tex:51-56`, `arXiv:2203.15928v3`).
+- **Source location**: Theorem 5.2, Eq. (5.3) (`mixedPrec.tex:51-56`, `arXiv:2203.15928v1`).
 - **Discrepancy**: Eq. (5.3) prints
   $\phi_{n,\tilde{h},\eta} \equiv \lambda_{n,\eta}\sqrt{2\tilde{h}}\,u\,\exp(\lambda_{n,\eta}^2\tilde{h}u^2)$
   with an unbound scalar $u$ carried over from the mono-precision definition in Eq. (2.7)
@@ -219,7 +221,7 @@ five items include sharp repaired statements and complete downstream proofs.
 ### 5. Weighted height $\tilde{h}$ in Theorem 5.2 must maximize over all vertices including leaves
 
 - **Source location**: Theorem 5.2 (`mixedPrec.tex:44-57`, specifically line 50, compared with
-  `mixedPrec.tex:76`, `arXiv:2203.15928v3`).
+  `mixedPrec.tex:76`, `arXiv:2203.15928v1`).
 - **Discrepancy**: Line 50 defines the weighted height $\tilde{h} \equiv \max_k \sum_{k \prec \ell \preceq n} u_\ell^2$
   without specifying the range of $k$, while line 76 indexes $\tilde{h}_k$ only over internal nodes
   $2 \le k \le n$. If the maximum in $\tilde{h}$ is restricted to internal nodes only

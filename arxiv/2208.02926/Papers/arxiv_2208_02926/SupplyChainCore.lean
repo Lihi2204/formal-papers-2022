@@ -42,7 +42,8 @@ tables appear in `Papers/arxiv_2208_02926/TruckInflation.lean`.
   `exists_eq_maxBuyerPrice`, `exists_eq_minSellerPrice`,
   `maxBuyerPrice_lt_minSellerPrice_of_forall_lt`, `maxBuyerPrice_le_minSellerPrice_of_forall_le`.
 - **Closed-loop inventory balance and directional slack**: `prevPeriodVal`,
-  `IsInventoryBalanced`, `inventoryDiscrepancy`, `abs_inventoryDiscrepancy_le_sum_delta`,
+  `prevPeriodValInit`, `IsInventoryBalanced`, `IsInventoryBalancedWithInit`,
+  `inventoryDiscrepancy`, `abs_inventoryDiscrepancy_le_sum_delta`,
   `sum_abs_inventoryDiscrepancy_le_totalInfeasibility`, `tight_slack_of_isDirectionalSplit`,
   `exists_tight_inventorySlack_of_directionalSplit`.
 
@@ -50,22 +51,24 @@ tables appear in `Papers/arxiv_2208_02926/TruckInflation.lean`.
 
 Corresponds to `main.tex` Section 3.2:
 - Parameter and decision indexing (`Fin 2` echelons `0` = supplier, `1` = buyer): Section 3.2.
-- Scenario objectives: , ,
-  .
-- Constraints: , ,
-  , .
-- Notation alignment:  prints `LC_{ijt}`, `ER_{ijt}`, `RE_{ijt}`,
-  and `TS_{ijt}` for the qualitative green score parameters declared as `EM_{ijt}`, `GP_{ijt}`,
-  `RE_{ijt}`, and `PT_{ijt}`; and  prints `CER_{ijt}` for the
-  supplier-independent remanufacturing emission rate `CER_{it}` used in
-  .
+- Scenario objectives: Eq. (15) (`costScenario`), Eq. (16) (`emissionScenario`), Eq. (17)
+  (`qualitativeGreenObj`).
+- Constraints: Eq. (23) (`IsCapFeasible`), Eqs. (24)–(25) (`IsPriceDetected`), Eq. (26)
+  (`IsInventoryBalanced`).
+- Notation alignment: Eq. (17) (`main.tex:414-415`) prints `LC_{ijt}`, `ER_{ijt}`, `RE_{ijt}`,
+  and `TS_{ijt}` for the qualitative green score parameters declared in Section 3.2 Parameters
+  and Table 2 as `EM_{ijt}`, `GP_{ijt}`, `RE_{ijt}`, and `PT_{ijt}`; Table 2 (`main.tex:606`)
+  prints `CER_{ijt}` for the supplier-independent remanufacturing emission rate `CER_{it}` used
+  in Eq. (16) (`main.tex:404`); and Eq. (26) (`main.tex:443-444`) uses `r_{i,t-1}` and
+  `b_{i,t-1}` at `t = 1` with unstated initial conditions `r_{i,0} = b_{i,0} = 0` (`prevPeriodVal`,
+  generalized by `prevPeriodValInit` and `IsInventoryBalancedWithInit`).
 
 ## Formalization Notes
 
 Recorded separately in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02926
 
@@ -194,9 +197,9 @@ lemma isDecisionNonneg_def {I J T K S : ℕ} (u : DecisionState I J T K S) :
       ((∀ i j t, 0 ≤ u.x i j t) ∧ (∀ i t, 0 ≤ u.r i t) ∧ (∀ i t, 0 ≤ u.b i t) ∧
         (∀ t, 0 ≤ u.alpha t) ∧ (∀ t, 0 ≤ u.beta t) ∧
         (∀ s i j t, 0 ≤ u.deltaPos s i j t) ∧ (∀ s i j t, 0 ≤ u.deltaNeg s i j t) ∧
-        (∀ j t k n, Optimization.IsBinary (u.q j t k n))) := rfl
+        (∀ j t k n, Optimization.IsBinary (u.q j t k n))) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isDecisionNonneg_iff {I J T K S : ℕ} (u : DecisionState I J T K S) :
     IsDecisionNonneg u ↔
       (∀ i j t, 0 ≤ u.x i j t) ∧ (∀ i t, 0 ≤ u.r i t) ∧ (∀ i t, 0 ≤ u.b i t) ∧
@@ -265,7 +268,7 @@ lemma operationalPeriodCost_def {I J T K S M : ℕ} (P : SupplyChainParams I J T
       (∑ i, P.p s i t * P.v s i t * P.RC i t * ∑ j, u.x i j t) +
       (∑ i, P.e s i t * (1 - P.u s i t) * P.DP i t * ∑ j, u.x i j t) +
       (∑ i, P.p s i t * (1 - P.v s i t) * P.DP i t * ∑ j, u.x i j t) +
-      (∑ j, ∑ k, ∑ n, P.TC j t k n * u.q j t k n) := rfl
+      (∑ j, ∑ k, ∑ n, P.TC j t k n * u.q j t k n) := by rfl
 
 /-- Total operational cost across all planning periods under scenario `s`. -/
 def operationalCost {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
@@ -274,7 +277,7 @@ def operationalCost {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
 
 lemma operationalCost_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) (s : Fin S) :
-    operationalCost P u s = ∑ t, operationalPeriodCost P u t s := rfl
+    operationalCost P u s = ∑ t, operationalPeriodCost P u t s := by rfl
 
 /-- First scenario objective (total cost including carbon trading) written in exact fourteen-term
 summation order. -/
@@ -307,7 +310,7 @@ lemma costScenario_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
       (∑ i, ∑ t, P.e s i t * (1 - P.u s i t) * P.DP i t * ∑ j, u.x i j t) +
       (∑ i, ∑ t, P.p s i t * (1 - P.v s i t) * P.DP i t * ∑ j, u.x i j t) +
       (∑ j, ∑ t, ∑ k, ∑ n, P.TC j t k n * u.q j t k n) -
-      (∑ t, u.alpha t * u.tau t) + (∑ t, u.beta t * u.phi t) := rfl
+      (∑ t, u.alpha t * u.tau t) + (∑ t, u.beta t * u.phi t) := by rfl
 
 private lemma operationalCost_eq_twelve_terms {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) (s : Fin S) :
@@ -359,7 +362,7 @@ def swappedCostScenario {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
 lemma swappedCostScenario_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) (s : Fin S) :
     swappedCostScenario P u s =
-      operationalCost P u s + ∑ t, u.alpha t * u.tau t - ∑ t, u.beta t * u.phi t := rfl
+      operationalCost P u s + ∑ t, u.alpha t * u.tau t - ∑ t, u.beta t * u.phi t := by rfl
 
 /-- Period-`t` carbon emission of the manufacturer under scenario `s` (`1 : Fin 2` is the
 manufacturer truck echelon). -/
@@ -374,7 +377,7 @@ lemma periodEmission_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     periodEmission P u t s =
       ∑ j, P.d j * ∑ k, P.CET j t k 1 * u.q j t k 1 +
         ∑ i, ∑ j, u.x i j t * P.CEP i j t +
-        ∑ i, (P.e s i t * P.u s i t + P.p s i t * P.v s i t) * P.CER i t * ∑ j, u.x i j t := rfl
+        ∑ i, (P.e s i t * P.u s i t + P.p s i t * P.v s i t) * P.CER i t * ∑ j, u.x i j t := by rfl
 
 /-- Second scenario objective (total carbon emissions across all periods under scenario `s`). -/
 def emissionScenario {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
@@ -388,7 +391,8 @@ lemma emissionScenario_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S 
     emissionScenario P u s =
       (∑ j, P.d j * ∑ k, ∑ t, P.CET j t k 1 * u.q j t k 1) +
         (∑ i, ∑ j, ∑ t, u.x i j t * P.CEP i j t) +
-        (∑ i, ∑ t, (P.e s i t * P.u s i t + P.p s i t * P.v s i t) * P.CER i t * ∑ j, u.x i j t) :=
+        (∑ i, ∑ t,
+          (P.e s i t * P.u s i t + P.p s i t * P.v s i t) * P.CER i t * ∑ j, u.x i j t) := by
   rfl
 
 /-- Summing `periodEmission` across all periods recovers `emissionScenario`. -/
@@ -428,7 +432,7 @@ lemma qualitativeGreenObj_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K
       (∑ i, ∑ j, ∑ t, P.EM i j t * u.x i j t) +
       (∑ i, ∑ j, ∑ t, P.GP i j t * u.x i j t) +
       (∑ i, ∑ j, ∑ t, P.RE i j t * u.x i j t) +
-      (∑ i, ∑ j, ∑ t, P.PT i j t * u.x i j t) := rfl
+      (∑ i, ∑ j, ∑ t, P.PT i j t * u.x i j t) := by rfl
 
 lemma qualitativeGreenObj_eq_sum_add {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
@@ -442,7 +446,7 @@ def totalInfeasibility {I J T K S : ℕ} (u : DecisionState I J T K S) (s : Fin 
   ∑ i, ∑ j, ∑ t, (u.deltaNeg s i j t + u.deltaPos s i j t)
 
 lemma totalInfeasibility_def {I J T K S : ℕ} (u : DecisionState I J T K S) (s : Fin S) :
-    totalInfeasibility u s = ∑ i, ∑ j, ∑ t, (u.deltaNeg s i j t + u.deltaPos s i j t) := rfl
+    totalInfeasibility u s = ∑ i, ∑ j, ∑ t, (u.deltaNeg s i j t + u.deltaPos s i j t) := by rfl
 
 lemma totalInfeasibility_nonneg {I J T K S : ℕ} {u : DecisionState I J T K S} {s : Fin S}
     (hPos : ∀ i j t, 0 ≤ u.deltaPos s i j t) (hNeg : ∀ i j t, 0 ≤ u.deltaNeg s i j t) :
@@ -458,12 +462,12 @@ def expectedInfeasibility {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M
 
 lemma expectedInfeasibility_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
-    expectedInfeasibility P u = ∑ s, P.Pr s * totalInfeasibility u s := rfl
+    expectedInfeasibility P u = ∑ s, P.Pr s * totalInfeasibility u s := by rfl
 
 lemma expectedInfeasibility_eq_recourseObjective {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
     expectedInfeasibility P u =
-      Optimization.recourseObjective P.Pr (fun s (_ : Unit) ↦ totalInfeasibility u s) () := rfl
+      Optimization.recourseObjective P.Pr (fun s (_ : Unit) ↦ totalInfeasibility u s) () := by rfl
 
 /-- Nonnegativity of `expectedInfeasibility` when scenario probabilities and both infeasibility
 slack families are nonnegative. -/
@@ -496,9 +500,9 @@ def IsCapFeasible {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
 
 lemma isCapFeasible_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
-    IsCapFeasible P u = ∀ t s, periodEmission P u t s ≤ P.CAP t - u.alpha t + u.beta t := rfl
+    IsCapFeasible P u = ∀ t s, periodEmission P u t s ≤ P.CAP t - u.alpha t + u.beta t := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isCapFeasible_iff {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
     IsCapFeasible P u ↔ ∀ t s, periodEmission P u t s ≤ P.CAP t - u.alpha t + u.beta t := Iff.rfl
@@ -511,10 +515,10 @@ def IsSwappedCapFeasible {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
 
 lemma isSwappedCapFeasible_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
-    IsSwappedCapFeasible P u = ∀ t s, periodEmission P u t s ≤ P.CAP t + u.alpha t - u.beta t :=
+    IsSwappedCapFeasible P u = ∀ t s, periodEmission P u t s ≤ P.CAP t + u.alpha t - u.beta t := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isSwappedCapFeasible_iff {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
     IsSwappedCapFeasible P u ↔ ∀ t s, periodEmission P u t s ≤ P.CAP t + u.alpha t - u.beta t :=
@@ -530,40 +534,46 @@ def swapCarbonRoles {I J T K S : ℕ} : DecisionState I J T K S ≃ DecisionStat
 
 @[simp, grind =]
 lemma swapCarbonRoles_alpha {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).alpha = u.beta := rfl
+    (swapCarbonRoles u).alpha = u.beta := by rfl
 
 @[simp, grind =]
 lemma swapCarbonRoles_beta {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).beta = u.alpha := rfl
+    (swapCarbonRoles u).beta = u.alpha := by rfl
 
 @[simp, grind =]
 lemma swapCarbonRoles_tau {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).tau = u.phi := rfl
+    (swapCarbonRoles u).tau = u.phi := by rfl
 
 @[simp, grind =]
 lemma swapCarbonRoles_phi {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).phi = u.tau := rfl
+    (swapCarbonRoles u).phi = u.tau := by rfl
 
 @[simp, grind =] lemma swapCarbonRoles_x {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).x = u.x := rfl
+    (swapCarbonRoles u).x = u.x := by rfl
 
 @[simp, grind =] lemma swapCarbonRoles_r {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).r = u.r := rfl
+    (swapCarbonRoles u).r = u.r := by rfl
 
 @[simp, grind =] lemma swapCarbonRoles_b {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).b = u.b := rfl
+    (swapCarbonRoles u).b = u.b := by rfl
 
 @[simp, grind =] lemma swapCarbonRoles_q {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).q = u.q := rfl
+    (swapCarbonRoles u).q = u.q := by rfl
 
 @[simp, grind =] lemma swapCarbonRoles_W {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).W = u.W := rfl
+    (swapCarbonRoles u).W = u.W := by rfl
 
 @[simp, grind =] lemma swapCarbonRoles_deltaPos {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).deltaPos = u.deltaPos := rfl
+    (swapCarbonRoles u).deltaPos = u.deltaPos := by rfl
 
 @[simp, grind =] lemma swapCarbonRoles_deltaNeg {I J T K S : ℕ} (u : DecisionState I J T K S) :
-    (swapCarbonRoles u).deltaNeg = u.deltaNeg := rfl
+    (swapCarbonRoles u).deltaNeg = u.deltaNeg := by rfl
+
+@[simp, grind =] lemma swapCarbonRoles_theta1 {I J T K S : ℕ} (u : DecisionState I J T K S) :
+    (swapCarbonRoles u).theta1 = u.theta1 := by rfl
+
+@[simp, grind =] lemma swapCarbonRoles_theta2 {I J T K S : ℕ} (u : DecisionState I J T K S) :
+    (swapCarbonRoles u).theta2 = u.theta2 := by rfl
 
 @[simp, grind =] lemma swapCarbonRoles_swapCarbonRoles {I J T K S : ℕ}
     (u : DecisionState I J T K S) : swapCarbonRoles (swapCarbonRoles u) = u :=
@@ -575,27 +585,27 @@ lemma swapCarbonRoles_involutive {I J T K S : ℕ} :
 
 lemma periodEmission_swapCarbonRoles {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) (t : Fin T) (s : Fin S) :
-    periodEmission P (swapCarbonRoles u) t s = periodEmission P u t s := rfl
+    periodEmission P (swapCarbonRoles u) t s = periodEmission P u t s := by rfl
 
 lemma emissionScenario_swapCarbonRoles {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) (s : Fin S) :
-    emissionScenario P (swapCarbonRoles u) s = emissionScenario P u s := rfl
+    emissionScenario P (swapCarbonRoles u) s = emissionScenario P u s := by rfl
 
 lemma operationalPeriodCost_swapCarbonRoles {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) (t : Fin T) (s : Fin S) :
-    operationalPeriodCost P (swapCarbonRoles u) t s = operationalPeriodCost P u t s := rfl
+    operationalPeriodCost P (swapCarbonRoles u) t s = operationalPeriodCost P u t s := by rfl
 
 lemma operationalCost_swapCarbonRoles {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) (s : Fin S) :
-    operationalCost P (swapCarbonRoles u) s = operationalCost P u s := rfl
+    operationalCost P (swapCarbonRoles u) s = operationalCost P u s := by rfl
 
 lemma qualitativeGreenObj_swapCarbonRoles {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
-    qualitativeGreenObj P (swapCarbonRoles u) = qualitativeGreenObj P u := rfl
+    qualitativeGreenObj P (swapCarbonRoles u) = qualitativeGreenObj P u := by rfl
 
 lemma totalInfeasibility_swapCarbonRoles {I J T K S : ℕ} (u : DecisionState I J T K S)
     (s : Fin S) :
-    totalInfeasibility (swapCarbonRoles u) s = totalInfeasibility u s := rfl
+    totalInfeasibility (swapCarbonRoles u) s = totalInfeasibility u s := by rfl
 
 lemma isDecisionNonneg_swapCarbonRoles_iff {I J T K S : ℕ} (u : DecisionState I J T K S) :
     IsDecisionNonneg (swapCarbonRoles u) ↔ IsDecisionNonneg u := by
@@ -642,7 +652,7 @@ def maxBuyerPrice {I J T K S M : ℕ} [NeZero M] (P : SupplyChainParams I J T K 
 
 lemma maxBuyerPrice_def {I J T K S M : ℕ} [NeZero M] (P : SupplyChainParams I J T K S M)
     (t : Fin T) :
-    maxBuyerPrice P t = Finset.univ.sup' Finset.univ_nonempty (P.BP t) := rfl
+    maxBuyerPrice P t = Finset.univ.sup' Finset.univ_nonempty (P.BP t) := by rfl
 
 /-- Minimum seller offer price in period `t` across all carbon-market participants. -/
 def minSellerPrice {I J T K S M : ℕ} [NeZero M] (P : SupplyChainParams I J T K S M)
@@ -651,7 +661,7 @@ def minSellerPrice {I J T K S M : ℕ} [NeZero M] (P : SupplyChainParams I J T K
 
 lemma minSellerPrice_def {I J T K S M : ℕ} [NeZero M] (P : SupplyChainParams I J T K S M)
     (t : Fin T) :
-    minSellerPrice P t = Finset.univ.inf' Finset.univ_nonempty (P.SP t) := rfl
+    minSellerPrice P t = Finset.univ.inf' Finset.univ_nonempty (P.SP t) := by rfl
 
 /-- Carbon-market price detection predicate: `tau t = maxBuyerPrice P t` and
 `phi t = minSellerPrice P t` for every period `t`. -/
@@ -662,9 +672,9 @@ def IsPriceDetected {I J T K S M : ℕ} [NeZero M] (P : SupplyChainParams I J T 
 lemma isPriceDetected_def {I J T K S M : ℕ} [NeZero M] (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
     IsPriceDetected P u =
-      ((∀ t, u.tau t = maxBuyerPrice P t) ∧ (∀ t, u.phi t = minSellerPrice P t)) := rfl
+      ((∀ t, u.tau t = maxBuyerPrice P t) ∧ (∀ t, u.phi t = minSellerPrice P t)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPriceDetected_iff {I J T K S M : ℕ} [NeZero M] (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
     IsPriceDetected P u ↔
@@ -740,7 +750,7 @@ def prevPeriodVal {I T : ℕ} (v : Fin I → Fin T → ℝ) (i : Fin I) (t : Fin
   if h : (t : ℕ) = 0 then 0 else v i ⟨(t : ℕ) - 1, by omega⟩
 
 lemma prevPeriodVal_def {I T : ℕ} (v : Fin I → Fin T → ℝ) (i : Fin I) (t : Fin T) :
-    prevPeriodVal v i t = if h : (t : ℕ) = 0 then 0 else v i ⟨(t : ℕ) - 1, by omega⟩ := rfl
+    prevPeriodVal v i t = if h : (t : ℕ) = 0 then 0 else v i ⟨(t : ℕ) - 1, by omega⟩ := by rfl
 
 @[simp, grind =]
 lemma prevPeriodVal_zero {I T : ℕ} [NeZero T] (v : Fin I → Fin T → ℝ) (i : Fin I) :
@@ -768,15 +778,55 @@ lemma isInventoryBalanced_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K
       ∀ i t s, P.u s i t * P.e s i t * (∑ j, u.x i j t) +
         P.v s i t * P.p s i t * (∑ j, u.x i j t) + (∑ j, u.x i j t) + u.b i t +
         prevPeriodVal u.r i t + (∑ j, u.deltaNeg s i j t) =
-        P.DE s i t + u.r i t + prevPeriodVal u.b i t + (∑ j, u.deltaPos s i j t) := rfl
+        P.DE s i t + u.r i t + prevPeriodVal u.b i t + (∑ j, u.deltaPos s i j t) := by rfl
 
-@[simp, grind =] lemma isInventoryBalanced_iff {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
+@[grind =] lemma isInventoryBalanced_iff {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
     (u : DecisionState I J T K S) :
     IsInventoryBalanced P u ↔
       ∀ i t s, P.u s i t * P.e s i t * (∑ j, u.x i j t) +
         P.v s i t * P.p s i t * (∑ j, u.x i j t) + (∑ j, u.x i j t) + u.b i t +
         prevPeriodVal u.r i t + (∑ j, u.deltaNeg s i j t) =
         P.DE s i t + u.r i t + prevPeriodVal u.b i t + (∑ j, u.deltaPos s i j t) := Iff.rfl
+
+/-- Previous-period lookup `v i (t - 1)` for `t > 0`, returning explicit initial value `v₀ i` at
+period `t = 0`. -/
+def prevPeriodValInit {I T : ℕ} (v₀ : Fin I → ℝ) (v : Fin I → Fin T → ℝ) (i : Fin I)
+    (t : Fin T) : ℝ :=
+  if _h : (t : ℕ) = 0 then v₀ i else v i ⟨(t : ℕ) - 1, by omega⟩
+
+lemma prevPeriodValInit_def {I T : ℕ} (v₀ : Fin I → ℝ) (v : Fin I → Fin T → ℝ) (i : Fin I)
+    (t : Fin T) :
+    prevPeriodValInit v₀ v i t =
+      if _h : (t : ℕ) = 0 then v₀ i else v i ⟨(t : ℕ) - 1, by omega⟩ := by rfl
+
+@[simp, grind =]
+lemma prevPeriodValInit_zero_init {I T : ℕ} (v : Fin I → Fin T → ℝ) (i : Fin I) (t : Fin T) :
+    prevPeriodValInit 0 v i t = prevPeriodVal v i t := by
+  rw [prevPeriodValInit_def, prevPeriodVal_def]
+  rfl
+
+/-- General closed-loop inventory balance equation (Eq. (26)) with explicit initial inventory
+`r₀` and initial backorder `b₀` at period `t = 0`. -/
+def IsInventoryBalancedWithInit {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
+    (r₀ b₀ : Fin I → ℝ) (u : DecisionState I J T K S) : Prop :=
+  ∀ i t s,
+    P.u s i t * P.e s i t * (∑ j, u.x i j t) + P.v s i t * P.p s i t * (∑ j, u.x i j t) +
+      (∑ j, u.x i j t) + u.b i t + prevPeriodValInit r₀ u.r i t + (∑ j, u.deltaNeg s i j t) =
+    P.DE s i t + u.r i t + prevPeriodValInit b₀ u.b i t + (∑ j, u.deltaPos s i j t)
+
+lemma isInventoryBalancedWithInit_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
+    (r₀ b₀ : Fin I → ℝ) (u : DecisionState I J T K S) :
+    IsInventoryBalancedWithInit P r₀ b₀ u =
+      ∀ i t s, P.u s i t * P.e s i t * (∑ j, u.x i j t) +
+        P.v s i t * P.p s i t * (∑ j, u.x i j t) + (∑ j, u.x i j t) + u.b i t +
+        prevPeriodValInit r₀ u.r i t + (∑ j, u.deltaNeg s i j t) =
+        P.DE s i t + u.r i t + prevPeriodValInit b₀ u.b i t + (∑ j, u.deltaPos s i j t) := by rfl
+
+@[simp, grind =]
+lemma isInventoryBalancedWithInit_zero_iff {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
+    (u : DecisionState I J T K S) :
+    IsInventoryBalancedWithInit P 0 0 u ↔ IsInventoryBalanced P u := by
+  simp only [IsInventoryBalancedWithInit, IsInventoryBalanced, prevPeriodValInit_zero_init]
 
 /-- Net slack-free inventory discrepancy (`LHS - RHS`) before adding the under-fulfillment and
 over-fulfillment deviation slacks. -/
@@ -791,7 +841,7 @@ lemma inventoryDiscrepancy_def {I J T K S M : ℕ} (P : SupplyChainParams I J T 
     inventoryDiscrepancy P u s i t =
       (P.u s i t * P.e s i t * (∑ j, u.x i j t) + P.v s i t * P.p s i t * (∑ j, u.x i j t) +
         (∑ j, u.x i j t) + u.b i t + prevPeriodVal u.r i t) -
-      (P.DE s i t + u.r i t + prevPeriodVal u.b i t) := rfl
+      (P.DE s i t + u.r i t + prevPeriodVal u.b i t) := by rfl
 
 lemma isInventoryBalanced_iff_discrepancy {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :

@@ -1,14 +1,16 @@
-# On the General Smarandache's Sigma Product of Digits (`arXiv:2203.07227v1`)
+# On the General Smarandache's Sigma Product of Digits (`arXiv:2203.07227v2`)
 
-Lean 4 formalization of Luca Onnis, *On the general Smarandache's sigma product of digits* (`arXiv:2203.07227v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or megatheorems. All definitions, lemmas, theorems, corollaries, and unconditional resolutions of the paper's two conjectures live in `namespace Papers.arxiv_2203_07227`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Luca Onnis, *On the general Smarandache's sigma product of digits* (`arXiv:2203.07227v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or megatheorems. All definitions, lemmas, theorems, corollaries, and unconditional resolutions of the paper's two conjectures live in `namespace Papers.arxiv_2203_07227`.
 
 ## Formalization Notes
 
-The notes below record minor statement discrepancies, display typos, and proof-level adjustments encountered while formalizing Luca Onnis, *On the general Smarandache's sigma product of digits* (`arXiv:2203.07227v1`, `main.tex`). Every amended statement is proved under standard Lean axioms together with a machine-checked counterexample witness in `namespace Papers.arxiv_2203_07227`.
+The notes below record minor statement discrepancies, display typos, and proof-level adjustments encountered while formalizing Luca Onnis, *On the general Smarandache's sigma product of digits* (`arXiv:2203.07227v2`, `main.tex`). Every amended statement is proved under standard Lean axioms together with a machine-checked counterexample witness in `namespace Papers.arxiv_2203_07227`.
 
 ### 1. Odd Interval Contribution Sum Definition and Example (`main.tex`, lines 84–87 and 95)
 
-- **Source (`arXiv:2203.07227v1`, Definition 3(2), lines 84–87)**:
+- **Source (`arXiv:2203.07227v2`, Definition 3(2), lines 84–87)**:
   > Let $d,e\in\mathbb{N}$ even numbers and $b(n)$ be the $n$th term of the Smarandache's odd sequence; we define $C(b\rightarrow c)$ as the sum of the "contributes" of all the odd numbers from $b$ to $c$. So:
   > $$C(d\rightarrow e) = b\Bigl(\Bigl\lceil\frac{e}{2}\Bigr\rceil\Bigr)-b\Bigl(\Bigl\lceil\frac{d}{2}\Bigr\rceil-1\Bigr)$$
   And on line 95, the accompanying example reads:
@@ -23,7 +25,7 @@ The notes below record minor statement discrepancies, display typos, and proof-l
 
 ### 2. Domain Convention $\mathbb{N} = \{1, 2, \dots\}$ and Proof of Upper Bounds (`main.tex`, Theorems 3 and 5, lines 343–379 and 513–543)
 
-- **Source (`arXiv:2203.07227v1`, Theorem 3 and Theorem 5)**:
+- **Source (`arXiv:2203.07227v2`, Theorem 3 and Theorem 5)**:
   Throughout the paper, $\mathbb{N}$ denotes the positive integers $\{1, 2, 3, \dots\}$ (as seen from the listed first terms $b(1)=1, c(1)=1$ on lines 59–63 and the expression $\log_{10}(n/5)$ in Theorem 5). Note that in the equality condition of Theorem 5 ($n = 5 \cdot 10^k$) and Theorem 3 ($n = 5 \cdot 10^k - 1$), the exponent $k$ ranges over $\{0, 1, 2, \dots\}$, since $n = 5$ ($b(5) = 25 = g(5)$) and $n = 4$ ($a(4) = 20 = f(4)$) correspond to $k = 0$.
 - **Proof-level note**:
   The prose proofs of Theorems 3 and 5 argue by contradiction from monotonicity and the intersection locus alone, and line 542 asserts $b(5 \cdot 10^k + 1) = b(5 \cdot 10^k)$. While $2(5 \cdot 10^k) + 1 = 10^{k+1} + 1$ contains a zero digit for $k \ge 1$ (so $b(5 \cdot 10^k + 1) = b(5 \cdot 10^k)$ holds for $k \ge 1$), at $k = 0$ one has $b(6) = 26 \neq 25 = b(5)$ (and on line 536, "$a(n) > f(n)$" is a display typo for "$b(n) > g(n)$"). More generally, monotonicity of $a, f$ (or $b, g$) together with equality only at $5 \cdot 10^k - 1$ (or $5 \cdot 10^k$) does not by itself exclude $a(n) > f(n)$ on an entire interval between consecutive equality points.
@@ -33,7 +35,7 @@ The notes below record minor statement discrepancies, display typos, and proof-l
 
 ### 3. Odd-Index Display Typo in Section 4.3 (`main.tex`, line 581)
 
-- **Source (`arXiv:2203.07227v1`, Section 4.3, Lemma 6 proof, line 581)**:
+- **Source (`arXiv:2203.07227v2`, Section 4.3, Lemma 6 proof, line 581)**:
   > $$c(n)=c(2n_2+1)=c(2n_2)+C(2n_2)=a(n_2)+b(n_2)+C(2n_2)$$
 - **Note**:
   The final summand writes $C(2n_2)$ instead of $C(2n_2 + 1) = C(n)$ (which is written accurately in the statement of Lemma 6 on line 565 and the concluding inequality on line 585). At $n_2 = 1$, $c(3) = 6 \neq 5 = c(2) + C(2)$.
@@ -43,7 +45,7 @@ The notes below record minor statement discrepancies, display typos, and proof-l
 
 ### 4. Pointwise Ratio Step in the Proof of Corollary 9 (`main.tex`, line 680)
 
-- **Source (`arXiv:2203.07227v1`, Corollary 9 proof, lines 678–694)**:
+- **Source (`arXiv:2203.07227v2`, Corollary 9 proof, lines 678–694)**:
   To deduce $\lim_{n \to +\infty} a(n)/b(n) = 4/5$ (while assuming Conjecture 8 for the lower bound $a(n)/b(n) \ge 4/5$), line 680 writes:
   > $$\frac{a(n)}{b(n)} \le \frac{\frac{5}{11}\bigl[45^{\log_{10}(\frac{n+1}{5})+1}-1\bigr]}{\frac{25}{44}\bigl[45^{\log_{10}(\frac{n}{5})+1}-1\bigr]}$$
 - **Note**:
@@ -58,14 +60,14 @@ The notes below record minor statement discrepancies, display typos, and proof-l
 - **Title**: *On the general Smarandache's sigma product of digits*
 - **Author(s)**: Luca Onnis
 - **Copyright**: Copyright © 2022 Luca Onnis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.07227 (`arXiv:2203.07227v1`); arXiv math.GM (2022)
+- **Source**: https://arxiv.org/abs/2203.07227 (`arXiv:2203.07227v2`); arXiv math.GM (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Highlights
 
-Every formalizable definition, block identity, closed formula, analytic upper bound, and asymptotic limit in `arXiv:2203.07227v1` is formalized and proved under standard Lean axioms, and both conjectures stated in the paper are proved unconditionally:
+Every formalizable definition, block identity, closed formula, analytic upper bound, and asymptotic limit in `arXiv:2203.07227v2` is formalized and proved under standard Lean axioms, and both conjectures stated in the paper are proved unconditionally:
 
 1. **Core Digit-Product Sequences and Interval Contributions (`Defs.lean`)**:
    - Base-10 digit product `digitProd` ($C(p)$, using `Nat.digits 10 p` with $C(0) = 0$) and prefix digit product `prefixDigitProd`.

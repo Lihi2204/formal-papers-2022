@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Max Sklar, "Relative Probability on Finite Outcome Spaces: A Systematic Examination of its
-Axiomatization, Properties, and Applications", arXiv:2212.14555 (v1),
+Axiomatization, Properties, and Applications", arXiv:2212.14555 (v3),
 https://arxiv.org/abs/2212.14555. Original paper copyright (c) 2022 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -13,14 +13,14 @@ public import Papers.arxiv_2212_14555.Structure
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-# Bayesian Inference, Digital Representation, and Thin Categories (`arXiv:2212.14555v1`)
+# Bayesian Inference, Digital Representation, and Thin Categories (`arXiv:2212.14555v3`)
 
 Formalization of Section 8 ("Bayesian Inference on Relative Distributions", including
 `\subsection{Degeneration of Mutually Possible Beliefs}`,
 `\subsection{Example: A Noisy Channel}`, and `\subsection{Digital Representation}`) and
 Section 10.2 (`\subsection{Relationship to Category Theory}`) of Max Sklar, *Relative Probability
 on Finite Outcome Spaces: A Systematic Examination of its Axiomatization, Properties, and
-Applications* (`main.tex`, `arXiv:2212.14555v1`, lines 1145–1269
+Applications* (`main.tex`, `arXiv:2212.14555v3`, lines 1145–1269
 and 1356–1395).
 
 ## Main declarations
@@ -43,7 +43,7 @@ and 1356–1395).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.14555v1`):
+- `main.tex` (`arXiv:2212.14555v3`):
   - Section 8 (`main.tex:1145–1195`): `RelProbFun.mul`, `RelProbFun.instCommMonoid`.
   - Section 8.1 (`main.tex:1196–1217`): `bayesPosterior_eq_zero_or_wildcard_of_zero`,
     `bayesPosterior_eq_wildcard_of_wildcard`.

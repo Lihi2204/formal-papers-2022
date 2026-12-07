@@ -46,25 +46,24 @@ algorithm (`Papers.arxiv_2207_11107.TsengExtrapolation`).
 ## Source correspondence
 
 Anchored to `arXiv_Upload_var_metric_Tseng.tex` (lines 864–991):
-- Section 4, Corollary 12 (`\label{Mono_Inclusion_Corollary}`, lines 868–917):
+- Section 4, Corollary 12 (lines 868–917):
   `primalDualBeta`, `primalDualStepNorm`, `primalDualMetricSupNorm`,
   `primalDualInclusion_convergence_of_opNorm_le`, `primalDualInclusion_convergence`, and
   error-free specializations `primalDualInclusion_errorFree_convergence_of_opNorm_le`,
   `primalDualInclusion_errorFree_convergence`.
-- Section 4, decoupled primal-dual scheme (`\label{Mono_inclusion_Algor}`, lines 880–906):
+- Section 4, decoupled primal-dual scheme (Eq. (67), lines 880–906):
   `primalDualInclusionState`, `primalDualInclusionX`, `primalDualInclusionV`,
   `primalDualInclusionP1Prev`, `primalDualInclusionP2Prev`, `primalDualInclusionY1`,
   `primalDualInclusionY2`, `primalDualInclusionP1`, `primalDualInclusionP2`,
   `primalDualInclusionQ1`, `primalDualInclusionQ2`.
-- Section 4, Kuhn–Tucker product-space proof (`\label{Proof_mono_inclu_1}`–
-  `\label{Proof_mono_inclu_7}`, lines 921–991): `PrimalDualSpace`, `primalDualSpace_inner_eq`,
-  `primalDualSpace_norm_sq_eq`, `primalDualOpA`, `primalDualOpB`, `primalDualMetricOp`,
-  `isMaximalMonotone_primalDualOpA`, `isMonotoneOperator_primalDualOpB`,
-  `norm_sub_primalDualOpB_le`, `inPosSelfAdjointCone_primalDualMetricOp`,
-  `opNorm_primalDualMetricOp_le`, `loewnerLE_primalDualMetricOp_step`,
-  `resolvent_primalDualOpA_fst`, `resolvent_primalDualOpA_snd`,
-  `mem_zeroSet_primalDualOp_iff`, `nonempty_zeroSet_primalDualOp_of_mem_range`,
-  `primalDualInclusion_eq_tsengEP`.
+- Section 4, Kuhn–Tucker product-space proof (Eqs. (68)–(75), lines 921–991):
+  `PrimalDualSpace`, `primalDualSpace_inner_eq`, `primalDualSpace_norm_sq_eq`, `primalDualOpA`,
+  `primalDualOpB`, `primalDualMetricOp`, `isMaximalMonotone_primalDualOpA`,
+  `isMonotoneOperator_primalDualOpB`, `norm_sub_primalDualOpB_le`,
+  `inPosSelfAdjointCone_primalDualMetricOp`, `opNorm_primalDualMetricOp_le`,
+  `loewnerLE_primalDualMetricOp_step`, `resolvent_primalDualOpA_fst`,
+  `resolvent_primalDualOpA_snd`, `mem_zeroSet_primalDualOp_iff`,
+  `nonempty_zeroSet_primalDualOp_of_mem_range`, `primalDualInclusion_eq_tsengEP`.
 
 ## Formalization Notes
 
@@ -817,7 +816,8 @@ theorem nonempty_zeroSet_primalDualOp_of_mem_range {z : H} {A : H → Set H}
     {B : ∀ i, G i → Set (G i)} {L : ∀ i, H →L[ℝ] G i} {r : ∀ i, G i} {C : H → H}
     (hz : z ∈ operatorRange (compositeInclusionOp A B L r C)) :
     (zeroSet (opAdd (primalDualOpA z A B r) (ofFun (primalDualOpB L C)))).Nonempty := by
-  obtain ⟨x, u, hu, w, hw, heq⟩ := hz
+  obtain ⟨x, hx⟩ := mem_operatorRange_compositeInclusionOp_iff.mp hz
+  obtain ⟨u, hu, w, hw, heq⟩ := isPrimalInclusionSol_iff.mp hx
   refine ⟨WithLp.toLp 2 (x, WithLp.toLp 2 w), mem_zeroSet_primalDualOp_iff.mpr ⟨?_, hw⟩⟩
   refine ⟨u, hu, C x, rfl, ?_⟩
   rw [heq]; abel
@@ -831,7 +831,8 @@ theorem primal_and_dual_sol_of_mem_zeroSet_primalDualOp {z : H} {A : H → Set H
     IsPrimalInclusionSol z A B L r C xw.ofLp.1 ∧ IsDualInclusionSol z A B L r C xw.ofLp.2 := by
   obtain ⟨h1, h2⟩ := mem_zeroSet_primalDualOp_iff.mp hxw
   obtain ⟨u, hu, _, rfl, heq⟩ := h1
-  refine ⟨⟨u, hu, fun i ↦ xw.ofLp.2 i, h2, ?_⟩, ⟨xw.ofLp.1, ⟨u, hu, C xw.ofLp.1, rfl, heq⟩, h2⟩⟩
+  refine ⟨isPrimalInclusionSol_iff.mpr ⟨u, hu, fun i ↦ xw.ofLp.2 i, h2, ?_⟩,
+    isDualInclusionSol_iff.mpr ⟨xw.ofLp.1, ⟨u, hu, heq⟩, h2⟩⟩
   calc z = (z - ∑ i, (L i).adjoint (xw.ofLp.2 i)) + ∑ i, (L i).adjoint (xw.ofLp.2 i) :=
         (sub_add_cancel _ _).symm
     _ = (u + C xw.ofLp.1) + ∑ i, (L i).adjoint (xw.ofLp.2 i) := by rw [heq]
@@ -847,7 +848,7 @@ theorem primalDualInclusion_eq_tsengEP (z : H) {A : H → Set H} (hA : IsMaximal
     {γ : ℕ → ℝ} (hγ : ∀ n, 0 < γ n)
     (a1 b1 c1 : ℕ → H) (a2 b2 c2 : ∀ i, ℕ → G i)
     (x₀ : H) (v₀ : PiLp 2 G) (p1_init : H) (p2_init : PiLp 2 G) :
-    let boldA := primalDualOpA z A B r
+    (let boldA := primalDualOpA z A B r
     let boldB := primalDualOpB L C
     let boldU : ℕ → PrimalDualSpace H G →L[ℝ] PrimalDualSpace H G :=
       fun n ↦ primalDualMetricOp (U n) (fun i ↦ U_dual i n)
@@ -884,7 +885,7 @@ theorem primalDualInclusion_eq_tsengEP (z : H) {A : H → Set H} (hA : IsMaximal
         WithLp.toLp 2 (primalDualInclusionQ1 z A B L r C U U_dual γ a1 b1 c1 a2 b2 c2
             x₀ v₀ p1_init p2_init n,
           primalDualInclusionQ2 z A B L r C U U_dual γ a1 b1 c1 a2 b2 c2
-            x₀ v₀ p1_init p2_init n)) := by
+            x₀ v₀ p1_init p2_init n))) := by
   intro boldA boldB boldU boldA_err boldB_err boldC_err X₀ P₀
   let xSeq := primalDualInclusionX z A B L r C U U_dual γ a1 b1 c1 a2 b2 c2 x₀ v₀ p1_init p2_init
   let vSeq := primalDualInclusionV z A B L r C U U_dual γ a1 b1 c1 a2 b2 c2 x₀ v₀ p1_init p2_init
@@ -942,7 +943,7 @@ theorem primalDualInclusion_eq_tsengEP (z : H) {A : H → Set H} (hA : IsMaximal
         WithLp.toLp 2 (p1p n, p2p n) := by
     intro n
     induction n with
-    | zero => exact ⟨rfl, rfl⟩
+    | zero => exact ⟨by rw [tsengEPX_zero]; rfl, by rw [tsengEPPPrev_zero]; rfl⟩
     | succ m ih =>
       obtain ⟨hYm, hPm, hQm⟩ := hstep m ih.1 ih.2
       refine ⟨?_, by rw [tsengEPPPrev_succ, hPm]; rfl⟩
@@ -1323,7 +1324,7 @@ $C = \mathrm{tsengSkewRot}$, set-valued normal cone $A = N_{\overline{B}(0,1)}$,
 monotone $B_0 = \mathrm{Id}$, nonzero coupling $L_0 = \mathrm{Id}$, nonzero shift $r_0 \ne 0$,
 variable metrics $U_n, U_{0,n}$, non-constant step sizes $\gamma_n$, and nonzero summable errors. -/
 theorem primalDualInclusion_noncocoercive_witness :
-    let H := EuclideanSpace ℝ (Fin 2)
+    (let H := EuclideanSpace ℝ (Fin 2)
     let G : Fin 1 → Type := fun _ ↦ H
     let e₀ : H := WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then 1 else 0
     let z : H := -e₀
@@ -1359,7 +1360,7 @@ theorem primalDualInclusion_noncocoercive_witness :
             IsExistentialDualInclusionSol z A B L r C v_bar ∧
             (Tendsto x atTop (𝓝 x_bar) ∧ Tendsto p1 atTop (𝓝 x_bar)) ∧
             ∀ i, Tendsto (fun n ↦ v n i) atTop (𝓝 (v_bar i)) ∧
-              Tendsto (fun n ↦ p2 n i) atTop (𝓝 (v_bar i)) := by
+              Tendsto (fun n ↦ p2 n i) atTop (𝓝 (v_bar i))) := by
   intro H G e₀ z A B L r C U U_dual γ a1 b1 c1 a2 b2 c2
   have ⟨hA_w, hC_mono, hC_lip, hC_not_coc, _⟩ := tsengEP_noncocoercive_witness
   have hB : ∀ i, IsMaximalMonotone (B i) := fun _ ↦ isMaximalMonotone_ofFun_id
@@ -1381,8 +1382,9 @@ theorem primalDualInclusion_noncocoercive_witness :
   have ha1_0 : a1 0 ≠ 0 := by simpa [a1] using he₀_ne
   have ha2_0 : a2 0 0 ≠ 0 := smul_ne_zero (by norm_num) he₀_ne
   have hz : z ∈ operatorRange (compositeInclusionOp A B L r C) := by
-    refine ⟨0, 0, VariationalAnalysis.zero_mem_convexNormalCone
-      (Metric.mem_closedBall_self zero_le_one), fun _ ↦ -e₀, fun _ ↦ by simp [B, L, r], ?_⟩
+    rw [mem_operatorRange_compositeInclusionOp_iff]
+    refine ⟨0, isPrimalInclusionSol_iff.mpr ⟨0, VariationalAnalysis.zero_mem_convexNormalCone
+      (Metric.mem_closedBall_self zero_le_one), fun _ ↦ -e₀, fun _ ↦ by simp [B, L, r], ?_⟩⟩
     have hC0 : C 0 = 0 := by ext i; fin_cases i <;> simp [C]
     simp [z, L, hC0, ContinuousLinearMap.adjoint_id]; rfl
   have hgeom : Summable (fun n : ℕ ↦ (2⁻¹ : ℝ) ^ n) := by

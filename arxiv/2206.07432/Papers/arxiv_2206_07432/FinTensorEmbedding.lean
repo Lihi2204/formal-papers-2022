@@ -12,10 +12,10 @@ module
 -/
 
 public import PaperLib.Analysis.PositiveDefinite.KernelTensorPower
-public import Papers.arxiv_2206_07432.CompactOperator
 public import Papers.arxiv_2206_07432.Defs
 
 import Mathlib.MeasureTheory.Integral.Prod
+import Papers.arxiv_2206_07432.CompactOperator
 
 /-!
 # Finite-Fold Tensor Product RKHS Embeddings into $L^2(\Omega^d, \mu^{\otimes d})$
@@ -43,7 +43,7 @@ tensor product RKHS into $L^2(\Omega^d, \mu^{\otimes d})$:
 ## Source correspondence
 
 * `CompactEmbedding3.tex` (`arXiv:2206.07432v1`):
-  - Section 2, `\label{InfDim}` and `\label{InfDimThm}` proof (lines 558–588, 601–619):
+  - Section 2 and Theorem 2.1 proof (lines 558–588, 601–619):
     `lpTensorProdToProd`, `finTensorToLpCLM`, `norm_finTensorToLpCLM_le`,
     `isCompactOperator_finTensorToLpCLM`, `norm_sq_finTensorToLpCLM_finPureTensor`.
 -/

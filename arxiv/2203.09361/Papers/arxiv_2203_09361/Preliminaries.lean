@@ -184,12 +184,16 @@ theorem mem_adom_of_mem_state {s : State} {a : GroundAtom} {c : ℕ}
 
 /-! ### First-Order Interpretations and Formulas -/
 
+/-- Predicate interpretation on tuples over domain `Δ`. -/
+@[expose]
+def TupleRel (Δ : Type*) : Type _ := List Δ → Prop
+
 /-- A first-order interpretation over a domain `Δ`. -/
 structure Interpretation (Δ : Type*) where
   /-- Interpretation of object constants. -/
   const : ℕ → Δ
   /-- Interpretation of predicate symbols as relations on tuples. -/
-  interp : PredSym → List Δ → Prop
+  interp : PredSym → TupleRel Δ
 
 /-- Evaluate a term in an interpretation `I` under variable valuation `ν`. -/
 @[expose]
@@ -285,6 +289,123 @@ def FOFormula.preds : FOFormula → Finset PredSym
   | .not φ => φ.preds
   | .and φ ψ | .or φ ψ => φ.preds ∪ ψ.preds
   | .ex _ φ | .all _ φ => φ.preds
+
+/-- Free variables occurring in an FO formula. -/
+@[expose]
+def FOFormula.freeVars : FOFormula → Finset ℕ
+  | .top | .bot => ∅
+  | .atom a => a.vars
+  | .eq t₁ t₂ => t₁.vars ∪ t₂.vars
+  | .not φ => φ.freeVars
+  | .and φ ψ | .or φ ψ => φ.freeVars ∪ ψ.freeVars
+  | .ex v φ | .all v φ => φ.freeVars.erase v
+
+/-- Predicate occurrences `(p, pos)` in the negation normal form (NNF) of an FO formula,
+starting at polarity `pos` (`true` = positive, `false` = negated). -/
+@[expose]
+def FOFormula.nnfPredOccs (pos : Bool) : FOFormula → List (PredSym × Bool)
+  | .top | .bot | .eq _ _ => []
+  | .atom a => [(a.pred, pos)]
+  | .not φ => φ.nnfPredOccs (!pos)
+  | .and φ ψ | .or φ ψ => φ.nnfPredOccs pos ++ ψ.nnfPredOccs pos
+  | .ex _ φ | .all _ φ => φ.nnfPredOccs pos
+
+theorem FOFormula.evalCW_mono_clamp (O : Finset ℕ) (Mprev M₁ M₂ : Set GroundAtom)
+    (stratum : PredSym → ℕ) (k : ℕ) (hsub : M₁ ⊆ M₂) :
+    ∀ (φ : FOFormula) (pos : Bool) (θ : ℕ → ℕ),
+      (∀ qb ∈ φ.nnfPredOccs pos,
+        if qb.2 then stratum qb.1 ≤ k else stratum qb.1 < k) →
+      let C₁ : Set GroundAtom := { x | if stratum x.pred < k then x ∈ Mprev else x ∈ M₁ }
+      let C₂ : Set GroundAtom := { x | if stratum x.pred < k then x ∈ Mprev else x ∈ M₂ }
+      (if pos then φ.evalCW O C₁ θ → φ.evalCW O C₂ θ
+       else φ.evalCW O C₂ θ → φ.evalCW O C₁ θ) := by
+  intro φ
+  induction φ with
+  | top | bot => intro pos θ _; cases pos <;> simp [FOFormula.evalCW]
+  | eq t₁ t₂ => intro pos θ _; cases pos <;> simp [FOFormula.evalCW]
+  | atom a =>
+    intro pos θ hocc
+    have ha := hocc (a.pred, pos) (by simp [FOFormula.nnfPredOccs])
+    cases pos with
+    | true =>
+      simp only [↓reduceIte] at ha ⊢
+      intro hmem
+      change (if stratum (a.ground θ).pred < k then a.ground θ ∈ Mprev else a.ground θ ∈ M₁) at hmem
+      change (if stratum (a.ground θ).pred < k then a.ground θ ∈ Mprev else a.ground θ ∈ M₂)
+      split_ifs at hmem ⊢
+      · exact hmem
+      · exact hsub hmem
+    | false =>
+      simp only [Bool.false_eq_true, ↓reduceIte] at ha ⊢
+      intro hmem
+      change (if stratum (a.ground θ).pred < k then a.ground θ ∈ Mprev else a.ground θ ∈ M₂) at hmem
+      change (if stratum (a.ground θ).pred < k then a.ground θ ∈ Mprev else a.ground θ ∈ M₁)
+      have hlt : stratum (a.ground θ).pred < k := ha
+      simp only [hlt, ↓reduceIte] at hmem ⊢
+      exact hmem
+  | not φ ih =>
+    intro pos θ hocc
+    have h1 := ih (!pos) θ hocc
+    cases pos <;> simp only [Bool.false_eq_true, Bool.not_false, Bool.not_true, ↓reduceIte,
+      FOFormula.evalCW] at h1 ⊢ <;> exact mt h1
+  | and φ ψ ih1 ih2 =>
+    intro pos θ hocc
+    have h1 := ih1 pos θ (fun qb h => hocc qb (List.mem_append_left _ h))
+    have h2 := ih2 pos θ (fun qb h => hocc qb (List.mem_append_right _ h))
+    cases pos <;> simp only [Bool.false_eq_true, ↓reduceIte, FOFormula.evalCW] at h1 h2 ⊢
+    · exact fun ⟨a, b⟩ => ⟨h1 a, h2 b⟩
+    · exact fun ⟨a, b⟩ => ⟨h1 a, h2 b⟩
+  | or φ ψ ih1 ih2 =>
+    intro pos θ hocc
+    have h1 := ih1 pos θ (fun qb h => hocc qb (List.mem_append_left _ h))
+    have h2 := ih2 pos θ (fun qb h => hocc qb (List.mem_append_right _ h))
+    cases pos <;> simp only [Bool.false_eq_true, ↓reduceIte, FOFormula.evalCW] at h1 h2 ⊢
+    · exact Or.imp h1 h2
+    · exact Or.imp h1 h2
+  | ex v φ ih =>
+    intro pos θ hocc
+    cases pos <;> simp only [Bool.false_eq_true, ↓reduceIte, FOFormula.evalCW]
+    · rintro ⟨o, ho, h⟩
+      have h1 := ih false (Function.update θ v o) hocc
+      simp only [Bool.false_eq_true, ↓reduceIte] at h1
+      exact ⟨o, ho, h1 h⟩
+    · rintro ⟨o, ho, h⟩
+      have h1 := ih true (Function.update θ v o) hocc
+      simp only [↓reduceIte] at h1
+      exact ⟨o, ho, h1 h⟩
+  | all v φ ih =>
+    intro pos θ hocc
+    cases pos <;> simp only [Bool.false_eq_true, ↓reduceIte, FOFormula.evalCW]
+    · intro h o ho
+      have h1 := ih false (Function.update θ v o) hocc
+      simp only [Bool.false_eq_true, ↓reduceIte] at h1
+      exact h1 (h o ho)
+    · intro h o ho
+      have h1 := ih true (Function.update θ v o) hocc
+      simp only [↓reduceIte] at h1
+      exact h1 (h o ho)
+
+theorem FOFormula.evalCW_congr_set (O : Finset ℕ) (M₁ M₂ : Set GroundAtom) (θ : ℕ → ℕ)
+    (φ : FOFormula) (h : ∀ a, a.pred ∈ φ.preds → (a ∈ M₁ ↔ a ∈ M₂)) :
+    φ.evalCW O M₁ θ ↔ φ.evalCW O M₂ θ := by
+  induction φ generalizing θ with
+  | top | bot | eq _ _ => rfl
+  | atom a =>
+    exact h (a.ground θ) (by simp [FOFormula.preds, Atom.ground])
+  | not φ ih =>
+    exact not_congr (ih θ fun x hx => h x hx)
+  | and φ ψ ih1 ih2 =>
+    exact and_congr
+      (ih1 θ fun x hx => h x (Finset.mem_union_left _ hx))
+      (ih2 θ fun x hx => h x (Finset.mem_union_right _ hx))
+  | or φ ψ ih1 ih2 =>
+    exact or_congr
+      (ih1 θ fun x hx => h x (Finset.mem_union_left _ hx))
+      (ih2 θ fun x hx => h x (Finset.mem_union_right _ hx))
+  | ex v φ ih =>
+    exact exists_congr fun o => and_congr_right fun _ => ih (Function.update θ v o) h
+  | all v φ ih =>
+    exact forall_congr' fun o => forall_congr' fun _ => ih (Function.update θ v o) h
 
 /-- Substitute variables in a term via a mapping. -/
 @[expose]
@@ -860,30 +981,26 @@ theorem entailsUCQ_append_fresh (s extra : State) (T : TBox) (θ : ℕ → ℕ) 
 
 /-- **Definition 1** (`def:datalog-rewriting`, `preliminaries.tex:110`):
 A TBox `T` and a UCQ `q` with free variables `freeVars` are Datalog¬-rewritable over original
-signature `sig` if there is a stratified (safe) Datalog¬ program `R` with a fresh answer predicate
-`ansPred` (and derived predicates disjoint from `sig`) such that for all well-typed states `s`
-over `sig`, finite object sets `O ⊇ s.adom ∪ R.consts`, and substitutions `θ` mapping `freeVars`
-into `s.adom`, `s, T, θ ⊨ q` iff `ansPred(θ(freeVars)) ∈ R(s)`. -/
+signature `sig` if there is a stratified Datalog¬ program `R` with an answer predicate `ansPred`
+such that for all well-typed states `s` over `sig` and substitutions `θ` mapping `freeVars` into
+`s.adom`, `s, T, θ ⊨ q` iff `ansPred(θ(freeVars)) ∈ R(s)` (where `R(s)` is the minimal Herbrand
+model of `s ∪ R` over `s.adom ∪ R.consts`). -/
 structure DatalogNegRewriting (sig : Finset PredSym) (T : TBox) (q : UCQ)
     (freeVars : List ℕ) where
   /-- The stratified Datalog¬ program `R_{T, q}`. -/
   prog : DatalogProgram
   /-- Stratification of `prog`. -/
   strat : Stratification prog
-  /-- Safety (range-restriction) of `prog`. -/
-  safe : prog.IsSafe
   /-- Answer predicate `P_q`. -/
   ansPred : PredSym
   /-- Arity of `ansPred` matches the number of free variables. -/
   arity_eq : ansPred.arity = freeVars.length
-  /-- Derived and answer predicates are fresh relative to the original signature `sig`. -/
-  disj : ∀ p ∈ sig, p ∉ prog.headPreds ∧ p ≠ ansPred
   /-- Correctness for all states `s` over original predicates `sig` and substitutions `θ` into
   `s.adom` (`preliminaries.tex:114, 121`). -/
-  correct : ∀ (s : State) (O : Finset ℕ) (θ : ℕ → ℕ),
+  correct : ∀ (s : State) (θ : ℕ → ℕ),
     (∀ a ∈ s, a.pred ∈ sig ∧ a.args.length = a.pred.arity) →
-    s.adom ⊆ O → prog.consts ⊆ O → (∀ v ∈ freeVars, θ v ∈ s.adom) →
-    (EntailsUCQ s T θ q ↔ ⟨ansPred, freeVars.map θ⟩ ∈ prog.model strat O s)
+    (∀ v ∈ freeVars, θ v ∈ s.adom) →
+    (EntailsUCQ s T θ q ↔ ⟨ansPred, freeVars.map θ⟩ ∈ prog.herbrandModel strat s)
 
 /-- Prop-level predicate for Definition 1: `T` and `q` are Datalog¬-rewritable over `sig`. -/
 @[expose]
@@ -990,7 +1107,7 @@ theorem evalStrata_congr_disjoint {R₁ R₂ : DatalogProgram} (S₁ : Stratific
 theorem Atom.consts_def (a : Atom) :
     Atom.consts a = (
   a.args.foldr (fun t acc => t.consts ∪ acc) ∅
-) := rfl
+  ) := rfl
 
 theorem Atom.ground_def (θ : ℕ → ℕ) (a : Atom) :
     Atom.ground θ a = ⟨a.pred, a.args.map (Term.eval θ)⟩ := rfl
@@ -1001,22 +1118,22 @@ theorem Atom.mapPred_def (f : PredSym → PredSym) (a : Atom) :
 theorem Atom.vars_def (a : Atom) :
     Atom.vars a = (
   a.args.foldr (fun t acc => t.vars ∪ acc) ∅
-) := rfl
+  ) := rfl
 
 theorem CQ.evalOW_def {Δ : Type*} (I : Interpretation Δ) (θ : ℕ → ℕ) (q : CQ) :
     CQ.evalOW I θ q = (
   ∃ σ : ℕ → Δ, (∀ v, v ∉ q.exVars → σ v = I.const (θ v)) ∧ ∀ a ∈ q.atoms, a.evalOW I σ
-) := rfl
+  ) := rfl
 
 theorem CQ.freeVars_def (q : CQ) :
     CQ.freeVars q = (
   (q.atoms.foldr (fun a acc => a.vars ∪ acc) ∅) \ q.exVars.toFinset
-) := rfl
+  ) := rfl
 
 theorem CQ.preds_def (cq : CQ) :
     CQ.preds cq = (
   cq.atoms.foldr (fun a acc => a.preds ∪ acc) ∅
-) := rfl
+  ) := rfl
 
 theorem CQAtom.consts_eq1 (t : Term) :
     (CQAtom.top t).consts = t.consts := rfl
@@ -1087,7 +1204,7 @@ theorem DatalogProgram.model_def (R : DatalogProgram) (S : Stratification R) (O 
     (s : State) :
     DatalogProgram.model R S O s = (
   R.evalStrata S.stratum O { a | a ∈ s } S.numStrata
-) := rfl
+  ) := rfl
 
 theorem DatalogProgram.preds_def (R : DatalogProgram) :
     DatalogProgram.preds R = (
@@ -1097,7 +1214,7 @@ theorem DatalogProgram.preds_def (R : DatalogProgram) :
 theorem DatalogRule.consts_def (r : DatalogRule) :
     DatalogRule.consts r = (
   r.head.consts ∪ r.body.foldr (fun l acc => l.atom.consts ∪ acc) ∅
-) := rfl
+  ) := rfl
 
 theorem DatalogRule.mapPred_def (f : PredSym → PredSym) (r : DatalogRule) :
     DatalogRule.mapPred f r = ⟨r.head.mapPred f, r.body.map (Literal.mapPred f)⟩ := rfl
@@ -1105,12 +1222,12 @@ theorem DatalogRule.mapPred_def (f : PredSym → PredSym) (r : DatalogRule) :
 theorem DatalogRule.preds_def (r : DatalogRule) :
     DatalogRule.preds r = (
   insert r.head.pred (r.body.foldr (fun l acc => insert l.atom.pred acc) ∅)
-) := rfl
+  ) := rfl
 
 theorem DatalogRule.vars_def (r : DatalogRule) :
     DatalogRule.vars r = (
   r.head.vars ∪ r.body.foldr (fun l acc => l.atom.vars ∪ acc) ∅
-) := rfl
+  ) := rfl
 
 theorem ECQ.eval_eq1 (O : Finset ℕ) (s : State) (T : TBox) (x : ℕ → ℕ) (a : Atom) :
     ECQ.eval O s T x (ECQ.atom a) = (Atom.ground x a ∈ s) := rfl
@@ -1255,12 +1372,12 @@ theorem GroundAtom.mapPred_def (f : PredSym → PredSym) (a : GroundAtom) :
 theorem Interpretation.satisfiesTBox_def {Δ : Type*} (I : Interpretation Δ) (T : TBox) :
     Interpretation.satisfiesTBox I T = (
   ∀ φ ∈ T, ∀ ν : ℕ → Δ, φ.evalOW I ν
-) := rfl
+  ) := rfl
 
 theorem Literal.holdsAt_def (Mprev M : Set GroundAtom) (θ : ℕ → ℕ) (l : Literal) :
     Literal.holdsAt Mprev M θ l = (
   if l.pos then l.atom.ground θ ∈ M else l.atom.ground θ ∉ Mprev
-) := rfl
+  ) := rfl
 
 theorem Literal.mapPred_def (f : PredSym → PredSym) (l : Literal) :
     Literal.mapPred f l = ⟨l.pos, l.atom.mapPred f⟩ := rfl
@@ -1297,7 +1414,7 @@ theorem Term.vars_eq2 (c : ℕ) :
 theorem UCQ.evalOW_def {Δ : Type*} (I : Interpretation Δ) (θ : ℕ → ℕ) (uq : UCQ) :
     UCQ.evalOW I θ uq = (
   ∃ q ∈ uq, q.evalOW I θ
-) := rfl
+  ) := rfl
 
 theorem UCQ.preds_def (uq : UCQ) :
     UCQ.preds uq = (
@@ -1318,5 +1435,54 @@ theorem stratumStep_def (R : DatalogProgram) (stratum : PredSym → ℕ) (k : �
       (Mprev ∪ { a | ∃ r ∈ R, stratum r.head.pred = k ∧
         ∃ θ : ℕ → ℕ, (∀ v ∈ r.vars, θ v ∈ O) ∧
           (∀ l ∈ r.body, l.holdsAt Mprev M θ) ∧ a = r.head.ground θ }) := rfl
+
+theorem DatalogProgram.herbrandModel_def (R : DatalogProgram) (S : Stratification R)
+    (s : State) :
+    R.herbrandModel S s = R.model S (s.adom ∪ R.consts) s := rfl
+
+theorem TBox.preds_def (T : TBox) :
+    TBox.preds T = T.foldr (fun φ acc => φ.preds ∪ acc) ∅ := rfl
+
+theorem FOFormula.preds_eq1 : FOFormula.top.preds = ∅ := rfl
+theorem FOFormula.preds_eq2 : FOFormula.bot.preds = ∅ := rfl
+theorem FOFormula.preds_eq3 (a : Atom) : (FOFormula.atom a).preds = {a.pred} := rfl
+theorem FOFormula.preds_eq4 (t₁ t₂ : Term) : (FOFormula.eq t₁ t₂).preds = ∅ := rfl
+theorem FOFormula.preds_eq5 (φ : FOFormula) : φ.not.preds = φ.preds := rfl
+theorem FOFormula.preds_eq6 (φ ψ : FOFormula) : (φ.and ψ).preds = φ.preds ∪ ψ.preds := rfl
+theorem FOFormula.preds_eq7 (φ ψ : FOFormula) : (φ.or ψ).preds = φ.preds ∪ ψ.preds := rfl
+theorem FOFormula.preds_eq8 (v : ℕ) (φ : FOFormula) : (FOFormula.ex v φ).preds = φ.preds := rfl
+theorem FOFormula.preds_eq9 (v : ℕ) (φ : FOFormula) : (FOFormula.all v φ).preds = φ.preds := rfl
+
+theorem FOFormula.freeVars_eq1 : FOFormula.top.freeVars = ∅ := rfl
+theorem FOFormula.freeVars_eq2 : FOFormula.bot.freeVars = ∅ := rfl
+theorem FOFormula.freeVars_eq3 (a : Atom) : (FOFormula.atom a).freeVars = a.vars := rfl
+theorem FOFormula.freeVars_eq4 (t₁ t₂ : Term) :
+    (FOFormula.eq t₁ t₂).freeVars = t₁.vars ∪ t₂.vars := rfl
+theorem FOFormula.freeVars_eq5 (φ : FOFormula) : φ.not.freeVars = φ.freeVars := rfl
+theorem FOFormula.freeVars_eq6 (φ ψ : FOFormula) :
+    (φ.and ψ).freeVars = φ.freeVars ∪ ψ.freeVars := rfl
+theorem FOFormula.freeVars_eq7 (φ ψ : FOFormula) :
+    (φ.or ψ).freeVars = φ.freeVars ∪ ψ.freeVars := rfl
+theorem FOFormula.freeVars_eq8 (v : ℕ) (φ : FOFormula) :
+    (FOFormula.ex v φ).freeVars = φ.freeVars.erase v := rfl
+theorem FOFormula.freeVars_eq9 (v : ℕ) (φ : FOFormula) :
+    (FOFormula.all v φ).freeVars = φ.freeVars.erase v := rfl
+
+theorem FOFormula.nnfPredOccs_eq1 (pos : Bool) : FOFormula.top.nnfPredOccs pos = [] := rfl
+theorem FOFormula.nnfPredOccs_eq2 (pos : Bool) : FOFormula.bot.nnfPredOccs pos = [] := rfl
+theorem FOFormula.nnfPredOccs_eq3 (pos : Bool) (a : Atom) :
+    (FOFormula.atom a).nnfPredOccs pos = [(a.pred, pos)] := rfl
+theorem FOFormula.nnfPredOccs_eq4 (pos : Bool) (t₁ t₂ : Term) :
+    (FOFormula.eq t₁ t₂).nnfPredOccs pos = [] := rfl
+theorem FOFormula.nnfPredOccs_eq5 (pos : Bool) (φ : FOFormula) :
+    φ.not.nnfPredOccs pos = φ.nnfPredOccs (!pos) := rfl
+theorem FOFormula.nnfPredOccs_eq6 (pos : Bool) (φ ψ : FOFormula) :
+    (φ.and ψ).nnfPredOccs pos = φ.nnfPredOccs pos ++ ψ.nnfPredOccs pos := rfl
+theorem FOFormula.nnfPredOccs_eq7 (pos : Bool) (φ ψ : FOFormula) :
+    (φ.or ψ).nnfPredOccs pos = φ.nnfPredOccs pos ++ ψ.nnfPredOccs pos := rfl
+theorem FOFormula.nnfPredOccs_eq8 (pos : Bool) (v : ℕ) (φ : FOFormula) :
+    (FOFormula.ex v φ).nnfPredOccs pos = φ.nnfPredOccs pos := rfl
+theorem FOFormula.nnfPredOccs_eq9 (pos : Bool) (v : ℕ) (φ : FOFormula) :
+    (FOFormula.all v φ).nnfPredOccs pos = φ.nnfPredOccs pos := rfl
 
 end Papers.arxiv_2203_09361

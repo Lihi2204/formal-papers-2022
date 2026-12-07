@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: G. A. Kavvos and Daniel Gratzer,
-"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v1),
+"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v2),
 https://arxiv.org/abs/2211.06217 (DOI: 10.1017/bsl.2023.14). Original paper copyright (c) 2022
 G. A. Kavvos and Daniel Gratzer, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
@@ -23,7 +23,7 @@ public import Papers.arxiv_2211_06217.NaturalDeduction
 
 General derived modal rules, necessity-modality equivalences, and concrete single-mode and
 multimode theories from Sections 2–4 of G. A. Kavvos and Daniel Gratzer, *Under Lock and Key: A
-Proof System for a Multimodal Logic* (arXiv:2211.06217v1).
+Proof System for a Multimodal Logic* (arXiv:2211.06217v2).
 
 ## Main declarations
 

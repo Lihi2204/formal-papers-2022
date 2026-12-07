@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Engsig, Qingjie Yang,
    "Generalization of Higher Order Methods for Fast Iterative Matrix Inversion Suitable for GPU
-   Acceleration", arXiv:2212.02406 (v1), https://arxiv.org/abs/2212.02406. Original paper
+   Acceleration", arXiv:2212.02406 (v3), https://arxiv.org/abs/2212.02406. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 This module defines the matrix iterative inversion schemes, preconditioners, algorithms, and
 operation-count models from *Generalization of Higher Order Methods for Fast Iterative Matrix
-Inversion Suitable for GPU Acceleration* (`arXiv:2212.02406v1`). All declarations live inside
+Inversion Suitable for GPU Acceleration* (`arXiv:2212.02406v3`). All declarations live inside
 `namespace Papers.arxiv_2212_02406` on canonical `Matrix` carriers from `Mathlib`.
 
 ## Main declarations
@@ -39,24 +39,23 @@ Inversion Suitable for GPU Acceleration* (`arXiv:2212.02406v1`). All declaration
 
 ## Source correspondence
 
-- `nestedNeumann.tex` (`arXiv:2212.02406v1`):
-  - : `neumannSeries`.
-  - : `powerQuotientPrecond`, `rayleighPowerPrecond`.
-  - : `newtonStep`, `newtonIter`.
-  - : `chebyshevStep`, `chebyshevIter`.
-  - : `nestedNeumann`.
-  - : `chebyshevNeumannSeries`, `newtonNeumannSeries`.
-  - : `nnLinearSystemApprox`.
-  - Section `Pseudo Code` (Algorithms 1 & 2): `alg1DenseNN`, `alg2SparseFactorizedNS`.
-  - , , :
+- `nestedNeumann.tex` (`arXiv:2212.02406v3`):
+  - §2.1 NS (Eq. (1), lines 55–59): `neumannSeries`.
+  - §2.1 Normalization (Eq. (3), lines 66–70): `powerQuotientPrecond`, `rayleighPowerPrecond`.
+  - §2.2 NI (Eq. (5), lines 74–84): `newtonStep`, `newtonIter`.
+  - §2.3 CI (Eq. (7), lines 88–97): `chebyshevStep`, `chebyshevIter`.
+  - §2.4 NN Theorem (Eq. (9), lines 104–114): `nestedNeumann`.
+  - Corollary 4 (Eq. (19), lines 186–192): `chebyshevNeumannSeries`, `newtonNeumannSeries`.
+  - Corollary 3 (Eq. (16), lines 150–167): `nnLinearSystemApprox`.
+  - §3 Pseudo Code (Algorithms 1 & 2, lines 234–275): `alg1DenseNN`, `alg2SparseFactorizedNS`.
+  - Eq. (10), Eq. (23), Eq. (24), Eq. (47) (lines 118, 217, 222, 552):
     `denseNNOps`, `denseFactorizedNSOps`, `sparseFactorizedNSMatMuls`, `sparseFactorizedNSOps`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for discrepancies in  (`\Theta_2(k)`
-scaling), Algorithm 1 (`Trace(W)` vs `1 / Trace(W)`), Algorithm 2 (`Z = B` vs `I`),
-, , and
-.
+See `README.md#formalization-notes` for discrepancies in Eq. (3) (`\Theta_2(k)` scaling),
+Algorithm 1 (`Trace(W)` vs `1 / Trace(W)`), Algorithm 2 (`Z = B` vs `I`), Eq. (10) vs Eq. (47),
+Eq. (12), and Eq. (24).
 -/
 
 public section
@@ -321,8 +320,8 @@ theorem denseNNMatMuls_def (i L : ℕ) :
 
 /-- Scalar operation count for dense Nested Neumann (`N` dimension, `i` nests, depth `L`):
 `i * (L + 1)` matrix multiplications (`N^3`) and `i * (L + 1)` matrix additions (`N^2`).
-This models `eq:cost` (`i * (L + 1) * N ^ 3 + i * (L + 1) * N ^ 2`) for positive inception
-depth `1 ≤ L` (`denseNNOps_eq_matMuls`), whereas `denseNNMatMuls i 0 = 0`. -/
+This models Eq. (47) (`nestedNeumann.tex:552`, `i * (L + 1) * N ^ 3 + i * (L + 1) * N ^ 2`) for
+positive inception depth `1 ≤ L` (`denseNNOps_eq_matMuls`), whereas `denseNNMatMuls i 0 = 0`. -/
 def denseNNOps (N i L : ℕ) : ℕ :=
   i * (L + 1) * N ^ 3 + i * (L + 1) * N ^ 2
 

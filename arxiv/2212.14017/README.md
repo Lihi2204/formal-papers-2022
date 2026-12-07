@@ -1,11 +1,13 @@
-# Related Problems in Spherical and Solid Geometry (`arXiv:2212.14017v1`)
+# Related Problems in Spherical and Solid Geometry (`arXiv:2212.14017v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Related Problems in Spherical and Solid Geometry*
 - **Author(s)**: Michael Q. Rieck
 - **Copyright**: Copyright © 2022 Michael Q. Rieck (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.14017 (`arXiv:2212.14017v1`); arXiv math.MG (2022)
+- **Source**: https://arxiv.org/abs/2212.14017 (`arXiv:2212.14017v2`); arXiv math.MG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 This development formalizes the mathematical definitions, constructions, intermediate lemmas,
 propositions, and corollaries in Michael Q. Rieck, *Related Problems in Spherical and Solid
-Geometry*, `arXiv:2212.14017v1` (`Rieck_Spherical_and_Solid_Geometry.tex`),
+Geometry*, `arXiv:2212.14017v2` (`Rieck_Spherical_and_Solid_Geometry.tex`),
 entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero
 custom axioms or `sorry`s.
 
@@ -34,7 +36,7 @@ custom axioms or `sorry`s.
 
 1. **Zero-Vertex Collapse in Corollary 6 and Strict Transversality in Question 1**
    (`Rieck_Spherical_and_Solid_Geometry.tex:87-95`, `Rieck_Spherical_and_Solid_Geometry.tex:238-242`,
-   `arXiv:2212.14017v1`):
+   `arXiv:2212.14017v2`):
    Deducing Corollary 6 (*"A tetrahedron with three prescribed edge lines at one of its vertices
    can have an opposite face that is congruent to any given acute or right triangle"*) directly
    from Proposition 2 places pairwise distinct vertices `A ∈ ℓ₁`, `B ∈ ℓ₂`, `C ∈ ℓ₃`, but does not
@@ -60,7 +62,7 @@ custom axioms or `sorry`s.
      `Papers.arxiv_2212_14017.tetrahedron_opposite_face_equilateral_witness`.
 
 2. **Coordinate Display of `C₁` in Section 3**
-   (`Rieck_Spherical_and_Solid_Geometry.tex:171`, `arXiv:2212.14017v1`):
+   (`Rieck_Spherical_and_Solid_Geometry.tex:171`, `arXiv:2212.14017v2`):
    In the coordinate display for `C₁` (obtained by rotating
    `C₀ = (b cos(∠A + γ), b sin(∠A + γ), 0)` about the origin by `θ`), the second coordinate is
    printed as `c sin(∠A + γ + θ)` rather than `b sin(∠A + γ + θ)` (whereas `C'` at line 174
@@ -72,7 +74,7 @@ custom axioms or `sorry`s.
      `Papers.arxiv_2212_14017.sullivan_triangle_A1B1C1`.
 
 3. **Inverse Planar Rigid Motion Formula in Section 3**
-   (`Rieck_Spherical_and_Solid_Geometry.tex:205`, `arXiv:2212.14017v1`):
+   (`Rieck_Spherical_and_Solid_Geometry.tex:205`, `arXiv:2212.14017v2`):
    For `T_θ(x, y) = (x cos θ - y sin θ + s₀, x sin θ + y cos θ)` with `s₀ = c csc γ sin θ`
    (line 161), the parenthetical formula for `T_θ⁻¹(x, y)` at line 205 includes an extra trailing
    `+ c csc γ sin θ` in its first coordinate. Because `T_θ` rotates by `θ` first and translates

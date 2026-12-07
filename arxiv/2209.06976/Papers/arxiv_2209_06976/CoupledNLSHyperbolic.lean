@@ -12,8 +12,8 @@ module
 
 public import Papers.arxiv_2209_06976.Defs
 public import Papers.arxiv_2209_06976.HyperbolicCalculus
-public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
 
+import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Real.Sqrt
@@ -57,20 +57,20 @@ under standard Lean axioms. For each of the seven families, we prove:
 
 ## Source correspondence
 
-* `main.tex` (v1), Section 2.1, Eqs. –.
+* `main.tex` (v1), Section 2.1, Eqs. `(1.1)`–`(1.26)`.
 
 ## Formalization Notes
 
-* Eq.  prints `g₁₁ A² = -2 B (2B + 1) β²`; exact PDE consistency and Eq.
+* Eq. `(1.5)` prints `g₁₁ A² = -2 B (2B + 1) β²`; exact PDE consistency and Eq. `(1.6)`
   require `g₁₁ A² = -2 B (B + 1) β²`.
-* Eq.  prints `v`'s amplitude as `√3 tanh(Δ) β / √(2 |g₂₁|)`; exact is
+* Eq. `(1.12)` prints `v`'s amplitude as `√3 tanh(Δ) β / √(2 |g₂₁|)`; exact is
   `√(3 (2B + 1)) β / √(2 g₁₂ (B + 1))`.
-* Eq.  prints `u`'s amplitude as `β / √(2 |g₁₁|)`; exact is
+* Eq. `(1.15)` prints `u`'s amplitude as `β / √(2 |g₁₁|)`; exact is
   `√(1 + 4B) β / √(2 (1 + B) |g₁₁|)`.
-* Eq.  prints `g₁₂ D² = -[√(8 + (2B + 1)²) - (2B + 1)] (3 A β² / 2)` with a minus
+* Eq. `(1.23)` prints `g₁₂ D² = -[√(8 + (2B + 1)²) - (2B + 1)] (3 A β² / 2)` with a minus
   sign; exact PDE consistency requires `+[√(8 + (2B + 1)²) - (2B + 1)] (3 A β² / 2) > 0`.
-* Eq.  omits a factor of `2` in the denominator of `u`'s superposition prefactor
-  (`K₁ β / (2 sinh(2Δ) √(2 |g₁₁|))`), and Eq.  misplaces `cosh(2Δ)` inside the
+* Eq. `(1.24)` omits a factor of `2` in the denominator of `u`'s superposition prefactor
+  (`K₁ β / (2 sinh(2Δ) √(2 |g₁₁|))`), and Eq. `(1.26)` misplaces `cosh(2Δ)` inside the
   square root (`√(8 + cosh(2Δ)²) - cosh(2Δ)`).
 -/
 

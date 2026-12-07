@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph E. Avron, Ari M. Turner, "Homotopy
-   of periodic two by two matrices", arXiv:2212.07529 (v1), https://arxiv.org/abs/2212.07529.
+   of periodic two by two matrices", arXiv:2212.07529 (v3), https://arxiv.org/abs/2212.07529.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.LinearCombination
 # Core Definitions for Two-Band Bloch Hamiltonians and Symmetries
 
 This module defines the basic mathematical objects of Avron and Turner's *Homotopy of periodic
-two by two matrices* (`arXiv:2212.07529v1`) on canonical `Mathlib` and `TauCeti` carriers:
+two by two matrices* (`arXiv:2212.07529v3`) on canonical `Mathlib` and `TauCeti` carriers:
 the Pauli matrices via `TauCeti.pauli`, the Bloch vector and trace decomposition of `2 × 2`
 Hermitian matrices, the gapped (non-degenerate) condition and ground-state projection `P`,
 the real-space translation-invariant lattice Hamiltonian and its Fourier Bloch matrix `H(z)`

@@ -1,5 +1,7 @@
 # A projection method for porous media flow (`arXiv:2206.14379v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the continuum theory, staggered finite-difference and ENO2 discretizations, Chorin-style projection time-stepping, bilinear finite-element pressure solver, finite-strain viscoelastic constitutive equations, analytical manufactured solutions, and Flory–Huggins / Cahn–Hilliard gel thermodynamics from Nicholas J. Derr and Chris H. Rycroft, *"A projection method for porous media flow"*.
 
 ## Formalization Notes

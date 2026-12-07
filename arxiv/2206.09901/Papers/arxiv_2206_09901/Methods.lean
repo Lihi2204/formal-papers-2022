@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonardo Cunha, Gauthier Gidel, Fabian
    Pedregosa, Damien Scieur, Courtney Paquette, "Only Tails Matter: Average-Case Universality
-   and Robustness in the Convex Regime", arXiv:2206.09901v1, https://arxiv.org/abs/2206.09901.
+   and Robustness in the Convex Regime", arXiv:2206.09901v2, https://arxiv.org/abs/2206.09901.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 
 Formalizes Section 3 and Appendix B of Cunha, Gidel, Pedregosa, Scieur, and Paquette,
 *Only Tails Matter: Average-Case Universality and Robustness in the Convex Regime*
-(`arXiv:2206.09901v1`): scaled Marchenko–Pastur and generalized Beta spectral distributions,
+(`arXiv:2206.09901v2`): scaled Marchenko–Pastur and generalized Beta spectral distributions,
 residual and affine-shift recurrence transformations, the Generalized Chebyshev Method (GCM),
 Nesterov's method (polynomials, non-momentum proof at degree `5`, and `(1, 1)` Jacobi identity),
 gradient descent, and the Laguerre method (all inside `Papers.«arxiv-2206.09901»`).

@@ -1,14 +1,16 @@
 # An Embedding Theorem for Uniform Measures on Topological Groups
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jan Pachl, *"An embedding theorem for uniform measures on topological
-groups"* (`arXiv:2207.01956v2`, June 5, 2023).
+groups"* (`arXiv:2207.01956v4`, June 5, 2023).
 
 ## Source & Attribution
 
 - **Title**: *An embedding theorem for uniform measures on topological groups*
 - **Author(s)**: Jan Pachl
 - **Copyright**: Copyright © 2022 Jan Pachl (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.01956 (`arXiv:2207.01956v2`, dated June 5, 2023; initial submission July 5, 2022; `arXiv math.GR`)
+- **Source**: https://arxiv.org/abs/2207.01956 (`arXiv:2207.01956v4`, dated June 5, 2023; initial submission July 5, 2022; `arXiv math.GR`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ groups"* (`arXiv:2207.01956v2`, June 5, 2023).
 ## Mathematical Scope & Verification
 
 All definitions, intermediate lemmas, propositions, theorems, equations, and counterexamples in
-`arXiv:2207.01956v2` — together with all cited foundational results from Pachl's *Uniform Spaces
+`arXiv:2207.01956v4` — together with all cited foundational results from Pachl's *Uniform Spaces
 and Measures* (2013) and Roelcke and Dierolf's *Uniform Structures on Topological Groups and Their
 Quotients* (1981) used in the paper's proofs and completion diagrams — are proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or unproved
@@ -42,4 +44,4 @@ any proof. All declarations reside in `namespace Papers.arxiv_2207_01956`.
 ## Formalization Notes
 
 None. All definitions, lemmas, propositions, theorems, equations, and counterexamples in
-`arXiv:2207.01956v2` are formalized faithfully without source errors.
+`arXiv:2207.01956v4` are formalized faithfully without source errors.

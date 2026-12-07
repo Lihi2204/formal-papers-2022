@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,15 +27,16 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 Formalization of Section 4.4 of Obmann–Haltmeier, *Convergence analysis of
 critical point regularization with non-convex regularizers* (`arXiv:2207.14480`):
 
-1. Calculus rules for quasi-derivatives and quasi-homogeneous maps (`\label{lem:quasi}` (1)–(5)):
-   composition, linear combinations, continuous affine maps, Hilbert inner-product pairings, and
-   compositions with nonnegative convex subdifferentiable potentials of polynomial growth.
+1. Calculus rules for quasi-derivatives and quasi-homogeneous maps (Lemma 4.3 (1)–(5),
+   `main.tex:838-847`): composition, linear combinations, continuous affine maps, Hilbert
+   inner-product pairings, and compositions with nonnegative convex subdifferentiable potentials of
+   polynomial growth.
 2. Multi-layer feedforward networks: backpropagation chain rule for
    `QuasiNet` quasi-derivatives, quasi-homogeneity of `QuasiNet.eval`, and relative
    subdifferentiability of `ψ ∘ net.eval` with backpropagation relative subgradients.
-3. ReLU and parametric ReLU (`PReLU`) activations (`Example 4.4`) on scalar `ℝ`, sequence spaces
-   `lp (fun _ : Λ ↦ ℝ) r`, finite-dimensional `EuclideanSpace ℝ (Fin n)`, Lebesgue spaces
-   `MeasureTheory.Lp ℝ p μ`, and Bochner sequence spaces `ℓ^r(Λ, L^p(Ω, μ))`.
+3. ReLU and parametric ReLU (`PReLU`) activations (Example 4.5, `main.tex:872-875`) on scalar `ℝ`,
+   sequence spaces `lp (fun _ : Λ ↦ ℝ) r`, finite-dimensional `EuclideanSpace ℝ (Fin n)`, Lebesgue
+   spaces `MeasureTheory.Lp ℝ p μ`, and Bochner sequence spaces `ℓ^r(Λ, L^p(Ω, μ))`.
 4. Concrete nonconvex multi-layer ReLU network witnesses with `ψ v = ‖v‖ ^ 2` on both
    `EuclideanSpace ℝ (Fin 2)` and the infinite-dimensional Hilbert space `lp (fun _ : ℕ ↦ ℝ) 2`.
 
@@ -65,29 +66,29 @@ critical point regularization with non-convex regularizers* (`arXiv:2207.14480`)
 
 ## Source correspondence
 
-* `main.tex`, Section 4.4:
-  `\label{lem:quasi}` (1)–(5), Example 4.4 (ReLU and PReLU on `ℓ^r`,
-  `ℝ^n`, and `ℓ^r(Λ, L^p(Ω, μ))`), and `\label{re:multiwell}`.
+* `main.tex`, Section 4.4: Lemma 4.3 (1)–(5) (`main.tex:838-847`), Theorem 4.4
+  (`main.tex:854-861`), Example 4.5 (ReLU and PReLU on `ℓ^r`, `ℝ^n`, and `ℓ^r(Λ, L^p(Ω, μ))`,
+  `main.tex:872-875`), and Remark 4.6 (`main.tex:881-885`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14480
 
 open Filter MeasureTheory Set
 open scoped ENNReal InnerProductSpace NNReal
 
-/-! ### Quasi-homogeneity rules and relative subdifferentiability (Lemma `lem:quasi`) -/
+/-! ### Quasi-homogeneity rules and relative subdifferentiability (Lemma 4.3) -/
 
 section QuasiCalculus
 
 variable {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Composition rule (`lem:quasi` (1)) for quasi-derivatives: if `g` has quasi-derivative `Lg`
+/-- Composition rule (Lemma 4.3 (1)) for quasi-derivatives: if `g` has quasi-derivative `Lg`
 and `f` has quasi-derivative `Lf`, then `g ∘ f` has quasi-derivative
 `x ↦ (Lg (f x)).comp (Lf x)`. -/
 theorem HasQuasiDeriv.comp {V U : Type*}
@@ -108,7 +109,7 @@ theorem HasQuasiDeriv.comp {V U : Type*}
     (((Lg (f x)).le_opNorm (f x - Lf x x)).trans
       (mul_le_mul (hCg (f x)) (hDf x) (norm_nonneg _) hCg_nn)))
 
-/-- Composition of two quasi-homogeneous maps is quasi-homogeneous (`lem:quasi` (1)). -/
+/-- Composition of two quasi-homogeneous maps is quasi-homogeneous (Lemma 4.3 (1)). -/
 theorem IsQuasiHomogeneous.comp {V U : Type*}
     [SeminormedAddCommGroup V] [NormedSpace ℝ V] [SeminormedAddCommGroup U] [NormedSpace ℝ U]
     {g : V → U} {f : X → V} (hg : IsQuasiHomogeneous g) (hf : IsQuasiHomogeneous f) :
@@ -117,7 +118,7 @@ theorem IsQuasiHomogeneous.comp {V U : Type*}
   let ⟨_, hLf⟩ := isQuasiHomogeneous_iff.mp hf
   (hLg.comp hLf).isQuasiHomogeneous
 
-/-- Linear-combination rule (`lem:quasi` (2)) for quasi-derivatives: `f + c • h` has
+/-- Linear-combination rule (Lemma 4.3 (2)) for quasi-derivatives: `f + c • h` has
 quasi-derivative `Lf + c • Lh`. -/
 theorem HasQuasiDeriv.add_smul {V : Type*} [SeminormedAddCommGroup V] [NormedSpace ℝ V]
     {f h : X → V} {Lf Lh : X → X →L[ℝ] V}
@@ -137,7 +138,7 @@ theorem HasQuasiDeriv.add_smul {V : Type*} [SeminormedAddCommGroup V] [NormedSpa
       rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul_of_nonneg_left (hDh x) (abs_nonneg c)))
 
 /-- Linear combination `f + c • h` of quasi-homogeneous maps is quasi-homogeneous
-(`lem:quasi` (2)). -/
+(Lemma 4.3 (2)). -/
 theorem IsQuasiHomogeneous.add_smul {V : Type*} [SeminormedAddCommGroup V] [NormedSpace ℝ V]
     {f h : X → V} (hf : IsQuasiHomogeneous f) (hh : IsQuasiHomogeneous h) (c : ℝ) :
     IsQuasiHomogeneous (fun x ↦ f x + c • h x) :=
@@ -146,17 +147,17 @@ theorem IsQuasiHomogeneous.add_smul {V : Type*} [SeminormedAddCommGroup V] [Norm
   (hLf.add_smul hLh c).isQuasiHomogeneous
 
 /-- Continuous affine map `x ↦ W x + b` has constant quasi-derivative `fun _ ↦ W`
-(`lem:quasi` (3)). -/
+(Lemma 4.3 (3)). -/
 theorem hasQuasiDeriv_affine {V : Type*} [SeminormedAddCommGroup V] [NormedSpace ℝ V]
     (W : X →L[ℝ] V) (b : V) : HasQuasiDeriv (fun x ↦ W x + b) (fun _ ↦ W) :=
   hasQuasiDeriv_iff.mpr ⟨⟨‖W‖, fun _ ↦ le_rfl⟩, ⟨‖b‖, fun x ↦ by rw [add_sub_cancel_left]⟩⟩
 
-/-- Every continuous affine map `x ↦ W x + b` is quasi-homogeneous (`lem:quasi` (3)). -/
+/-- Every continuous affine map `x ↦ W x + b` is quasi-homogeneous (Lemma 4.3 (3)). -/
 theorem isQuasiHomogeneous_affine {V : Type*} [SeminormedAddCommGroup V] [NormedSpace ℝ V]
     (W : X →L[ℝ] V) (b : V) : IsQuasiHomogeneous (fun x ↦ W x + b) :=
   (hasQuasiDeriv_affine W b).isQuasiHomogeneous
 
-/-- Inner-product pairing with a quasi-homogeneous map (`lem:quasi` (4)) over any real inner
+/-- Inner-product pairing with a quasi-homogeneous map (Lemma 4.3 (4)) over any real inner
 product space `V`, using `InnerProductSpace.toDualMap ℝ V`. -/
 theorem isRelSubdiff_innerMap_of_hasQuasiDeriv {V : Type*}
     [SeminormedAddCommGroup V] [InnerProductSpace ℝ V]
@@ -190,10 +191,11 @@ theorem isRelSubdiff_innerMap_of_hasQuasiDeriv {V : Type*}
         (by rw [norm_neg]; exact mul_le_mul_of_nonneg_left hfu (norm_nonneg v))
     rw [hdual]; dsimp [φ]; linarith
   exact ⟨φ, fun u ↦ by dsimp [φ]; positivity,
-    fun x ↦ ⟨(InnerProductSpace.toDualMap ℝ V v).comp (Lf x), mem_relSubdiff_iff.mpr (hbound x)⟩,
+    isRelSubdiff_iff.mpr
+      fun x ↦ ⟨(InnerProductSpace.toDualMap ℝ V v).comp (Lf x), mem_relSubdiff_iff.mpr (hbound x)⟩,
     fun x ↦ mem_relSubdiff_iff.mpr (hbound x)⟩
 
-/-- Inner-product pairing with a quasi-homogeneous map (`lem:quasi` (4)) over a real Hilbert
+/-- Inner-product pairing with a quasi-homogeneous map (Lemma 4.3 (4)) over a real Hilbert
 space `V`, producing `(InnerProductSpace.toDual ℝ V v).comp (Lf x)` as a relative subgradient. -/
 theorem isRelSubdiff_inner_of_hasQuasiDeriv {V : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
@@ -213,7 +215,7 @@ theorem isRelSubdiff_inner_of_isQuasiHomogeneous {V : Type*}
   let ⟨φ, hφ_nn, hφ_sub, _⟩ := isRelSubdiff_innerMap_of_hasQuasiDeriv hLf v; ⟨φ, hφ_nn, hφ_sub⟩
 
 /-- Composition of a nonnegative `0`-subdifferentiable potential `ψ` of polynomial growth with a
-quasi-homogeneous map `f` (`lem:quasi` (5)), with explicit subgradient chain rule
+quasi-homogeneous map `f` (Lemma 4.3 (5)), with explicit subgradient chain rule
 `(ψ' (f x)).comp (Lf x) ∈ relSubdiff (fun z ↦ ψ (f z)) φ x`. -/
 theorem isRelSubdiff_comp_of_hasQuasiDeriv {V : Type*}
     [SeminormedAddCommGroup V] [NormedSpace ℝ V]
@@ -240,7 +242,7 @@ theorem isRelSubdiff_comp_of_hasQuasiDeriv {V : Type*}
       (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (norm_nonneg y) hy_norm hp0) hC.le)
     linarith [hψ_nn (f u)]
   exact ⟨φ, fun u ↦ mul_nonneg hC.le (Real.rpow_nonneg (by positivity) p),
-    fun x ↦ ⟨(ψ' (f x)).comp (Lf x), mem_relSubdiff_iff.mpr (hbound x)⟩,
+    isRelSubdiff_iff.mpr fun x ↦ ⟨(ψ' (f x)).comp (Lf x), mem_relSubdiff_iff.mpr (hbound x)⟩,
     fun x ↦ mem_relSubdiff_iff.mpr (hbound x)⟩
 
 /-- Composition of a nonnegative `0`-subdifferentiable potential `ψ` of polynomial growth with a
@@ -259,7 +261,7 @@ theorem isRelSubdiff_comp_of_isQuasiHomogeneous {V : Type*}
 
 end QuasiCalculus
 
-/-! ### Multi-layer feedforward networks (`thm:network`) -/
+/-! ### Multi-layer feedforward networks (Theorem 4.4) -/
 
 section Network
 
@@ -271,8 +273,10 @@ variable {X : Type u} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
 theorem hasQuasiDeriv_eval_base {U' V : Type u}
     [SeminormedAddCommGroup U'] [NormedSpace ℝ U'] [SeminormedAddCommGroup V] [NormedSpace ℝ V]
     (W : X →L[ℝ] U') (b : U') {σ : U' → V} {Lσ : U' → U' →L[ℝ] V} (hσ : HasQuasiDeriv σ Lσ) :
-    HasQuasiDeriv (QuasiNet.base W b σ).eval (fun x ↦ (Lσ (W x + b)).comp W) :=
-  hσ.comp (hasQuasiDeriv_affine W b)
+    HasQuasiDeriv (QuasiNet.base W b σ).eval (fun x ↦ (Lσ (W x + b)).comp W) := by
+  have hev : (QuasiNet.base W b σ).eval = σ ∘ (fun x ↦ W x + b) := funext fun x ↦ by simp
+  rw [hev]
+  exact hσ.comp (hasQuasiDeriv_affine W b)
 
 /-- Inductive-layer backpropagation quasi-derivative rule for `QuasiNet.step rest W b σ`. -/
 theorem hasQuasiDeriv_eval_step {U U' V : Type u} [SeminormedAddCommGroup U] [NormedSpace ℝ U]
@@ -280,8 +284,11 @@ theorem hasQuasiDeriv_eval_step {U U' V : Type u} [SeminormedAddCommGroup U] [No
     {rest : QuasiNet X U} {Lrest : X → X →L[ℝ] U} (hrest : HasQuasiDeriv rest.eval Lrest)
     (W : U →L[ℝ] U') (b : U') {σ : U' → V} {Lσ : U' → U' →L[ℝ] V} (hσ : HasQuasiDeriv σ Lσ) :
     HasQuasiDeriv (QuasiNet.step rest W b σ).eval
-      (fun x ↦ (Lσ (W (rest.eval x) + b)).comp (W.comp (Lrest x))) :=
-  hσ.comp ((hasQuasiDeriv_affine W b).comp hrest)
+      (fun x ↦ (Lσ (W (rest.eval x) + b)).comp (W.comp (Lrest x))) := by
+  have hev : (QuasiNet.step rest W b σ).eval = σ ∘ (fun x ↦ W x + b) ∘ rest.eval :=
+    funext fun x ↦ by simp
+  rw [hev]
+  exact hσ.comp ((hasQuasiDeriv_affine W b).comp hrest)
 
 /-- Predicate asserting that `Lnet : X → X →L[ℝ] V` is obtained from layerwise quasi-derivatives
 of `net : QuasiNet X V` via the backpropagation chain rule. -/
@@ -327,36 +334,37 @@ theorem QuasiNet.IsBackpropQuasiDeriv.hasQuasiDeriv :
       exact hasQuasiDeriv_eval_step hLrest.hasQuasiDeriv W b hLσ
 
 /-- Every network with quasi-homogeneous activations admits a quasi-derivative obtained by
-backpropagation (`thm:network`). -/
+backpropagation (Theorem 4.4). -/
 theorem QuasiNet.AllQuasiHomogeneous.exists_isBackpropQuasiDeriv :
     ∀ {V : Type u} [SeminormedAddCommGroup V] [NormedSpace ℝ V]
       {net : QuasiNet X V}, net.AllQuasiHomogeneous →
       ∃ Lnet : X → X →L[ℝ] V, net.IsBackpropQuasiDeriv Lnet
   | _, _, _, @QuasiNet.base _ _ _ _ _ _ _ W b σ, hnet => by
-      obtain ⟨Lσ, hLσ⟩ := isQuasiHomogeneous_iff.mp hnet
+      obtain ⟨Lσ, hLσ⟩ :=
+        isQuasiHomogeneous_iff.mp ((QuasiNet.allQuasiHomogeneous_base W b σ).mp hnet)
       exact ⟨fun x ↦ (Lσ (W x + b)).comp W, Lσ, hLσ, fun _ ↦ rfl⟩
   | _, _, _, @QuasiNet.step _ _ _ _ _ _ _ _ _ _ rest W b σ, hnet => by
-      obtain ⟨hrest, hσ⟩ := hnet
+      obtain ⟨hrest, hσ⟩ := QuasiNet.allQuasiHomogeneous_step rest W b σ |>.mp hnet
       obtain ⟨Lrest, hLrest⟩ := exists_isBackpropQuasiDeriv hrest
       obtain ⟨Lσ, hLσ⟩ := isQuasiHomogeneous_iff.mp hσ
       exact ⟨fun x ↦ (Lσ (W (rest.eval x) + b)).comp (W.comp (Lrest x)),
         Lrest, Lσ, hLrest, hLσ, fun _ ↦ rfl⟩
 
-/-- Every network with quasi-homogeneous activations admits a quasi-derivative (`thm:network`). -/
+/-- Every network with quasi-homogeneous activations admits a quasi-derivative (Theorem 4.4). -/
 theorem QuasiNet.AllQuasiHomogeneous.exists_hasQuasiDeriv {V : Type u}
     [SeminormedAddCommGroup V] [NormedSpace ℝ V] {net : QuasiNet X V}
     (hnet : net.AllQuasiHomogeneous) : ∃ Lnet : X → X →L[ℝ] V, HasQuasiDeriv net.eval Lnet :=
   let ⟨Lnet, hbp⟩ := hnet.exists_isBackpropQuasiDeriv; ⟨Lnet, hbp.hasQuasiDeriv⟩
 
 /-- Every network with quasi-homogeneous activations evaluates to a quasi-homogeneous map
-(`thm:network`). -/
+(Theorem 4.4). -/
 theorem QuasiNet.AllQuasiHomogeneous.isQuasiHomogeneous {V : Type u}
     [SeminormedAddCommGroup V] [NormedSpace ℝ V] {net : QuasiNet X V}
     (hnet : net.AllQuasiHomogeneous) : IsQuasiHomogeneous net.eval :=
   let ⟨_, hLnet⟩ := hnet.exists_hasQuasiDeriv; hLnet.isQuasiHomogeneous
 
 /-- Composition of a nonnegative `0`-subdifferentiable outer potential `ψ` of polynomial growth
-with a quasi-homogeneous neural network `net` is relatively subdifferentiable (`thm:network`). -/
+with a quasi-homogeneous neural network `net` is relatively subdifferentiable (Theorem 4.4). -/
 theorem QuasiNet.AllQuasiHomogeneous.isRelSubdiff_comp {V : Type u}
     [SeminormedAddCommGroup V] [NormedSpace ℝ V] {net : QuasiNet X V}
     (hnet : net.AllQuasiHomogeneous) {ψ : V → ℝ} (hψ_nn : ∀ w : V, 0 ≤ ψ w)
@@ -365,7 +373,7 @@ theorem QuasiNet.AllQuasiHomogeneous.isRelSubdiff_comp {V : Type u}
     ∃ φ : X → ℝ, (∀ u : X, 0 ≤ φ u) ∧ IsRelSubdiff (fun x ↦ ψ (net.eval x)) φ :=
   isRelSubdiff_comp_of_isQuasiHomogeneous hnet.isQuasiHomogeneous hψ_nn hψ_sub hC hp hψ_growth
 
-/-- Explicit backpropagation chain-rule formula (`thm:network`) for relative subgradients of
+/-- Explicit backpropagation chain-rule formula (Theorem 4.4) for relative subgradients of
 `ψ ∘ net.eval` given any convex subgradient selection `ψ'` of `ψ`. -/
 theorem QuasiNet.AllQuasiHomogeneous.exists_relSubdiff_comp_chain {V : Type u}
     [SeminormedAddCommGroup V] [NormedSpace ℝ V] {net : QuasiNet X V}
@@ -390,7 +398,8 @@ section ScalarReLU
 /-- Slope multiplier `g_a(t) = if t ≤ 0 then a else 1` associated to parametric ReLU. -/
 noncomputable def preluSlope (a t : ℝ) : ℝ := if t ≤ 0 then a else 1
 
-theorem preluSlope_def (a t : ℝ) : preluSlope a t = if t ≤ 0 then a else 1 := rfl
+theorem preluSlope_def (a t : ℝ) : preluSlope a t = if t ≤ 0 then a else 1 := by
+  rw [preluSlope]
 
 /-- Uniform absolute bound `|preluSlope a t| ≤ max |a| 1`. -/
 theorem abs_preluSlope_le (a t : ℝ) : |preluSlope a t| ≤ max |a| 1 := by
@@ -406,14 +415,16 @@ theorem measurable_preluSlope (a : ℝ) : Measurable (preluSlope a) := by
 /-- Scalar parametric ReLU activation `PReLU_a(t) = if t ≤ 0 then a * t else t`. -/
 noncomputable def preluScalar (a t : ℝ) : ℝ := if t ≤ 0 then a * t else t
 
-theorem preluScalar_def (a t : ℝ) : preluScalar a t = if t ≤ 0 then a * t else t := rfl
+theorem preluScalar_def (a t : ℝ) : preluScalar a t = if t ≤ 0 then a * t else t := by
+  rw [preluScalar]
 
 /-- Nonpositive branch of `Papers.arxiv_2207_14480.preluScalar`. -/
-theorem preluScalar_of_nonpos {a t : ℝ} (ht : t ≤ 0) : preluScalar a t = a * t := ite_eq_left ht
+theorem preluScalar_of_nonpos {a t : ℝ} (ht : t ≤ 0) : preluScalar a t = a * t := by
+  rw [preluScalar_def]; exact ite_eq_left ht
 
 /-- Positive branch of `Papers.arxiv_2207_14480.preluScalar`. -/
-theorem preluScalar_of_pos {a t : ℝ} (ht : 0 < t) : preluScalar a t = t :=
-  ite_eq_right (not_le_of_gt ht)
+theorem preluScalar_of_pos {a t : ℝ} (ht : 0 < t) : preluScalar a t = t := by
+  rw [preluScalar_def]; exact ite_eq_right (not_le_of_gt ht)
 
 @[simp, grind =]
 theorem preluScalar_zero (a : ℝ) : preluScalar a 0 = 0 := by
@@ -447,7 +458,8 @@ theorem lipschitzWith_preluScalar (a : ℝ) : LipschitzWith (max ‖a‖₊ 1) (
 /-- Scalar ReLU activation `ReLU(t) = max 0 t`. -/
 def reluScalar (t : ℝ) : ℝ := max 0 t
 
-theorem reluScalar_def (t : ℝ) : reluScalar t = max 0 t := rfl
+theorem reluScalar_def (t : ℝ) : reluScalar t = max 0 t := by
+  rw [reluScalar]
 
 /-- `preluScalar 0` agrees pointwise with `reluScalar`. -/
 theorem preluScalar_zero_eq_reluScalar (t : ℝ) : preluScalar 0 t = reluScalar t := by
@@ -456,7 +468,8 @@ theorem preluScalar_zero_eq_reluScalar (t : ℝ) : preluScalar 0 t = reluScalar 
   · rw [max_eq_right (le_of_not_ge h)]
 
 @[simp, grind =]
-theorem reluScalar_zero : reluScalar 0 = 0 := max_self 0
+theorem reluScalar_zero : reluScalar 0 = 0 := by
+  rw [reluScalar_def, max_self]
 
 end ScalarReLU
 
@@ -472,11 +485,13 @@ noncomputable def preluLp (Λ : Type*) (r : ℝ≥0∞) (a : ℝ) (x : lp (fun _
     exact hmem⟩
 
 theorem preluLp_def (Λ : Type*) (r : ℝ≥0∞) (a : ℝ) (x : lp (fun _ : Λ ↦ ℝ) r) :
-    (preluLp Λ r a x : ∀ _ : Λ, ℝ) = fun i ↦ preluScalar a (x i) := rfl
+    (preluLp Λ r a x : ∀ _ : Λ, ℝ) = fun i ↦ preluScalar a (x i) := by
+  unfold preluLp; rfl
 
 @[simp, grind =]
 theorem preluLp_apply {Λ : Type*} {r : ℝ≥0∞} (a : ℝ) (x : lp (fun _ : Λ ↦ ℝ) r) (i : Λ) :
-    preluLp Λ r a x i = preluScalar a (x i) := rfl
+    preluLp Λ r a x i = preluScalar a (x i) := by
+  unfold preluLp; rfl
 
 /-- Coordinatewise `ReLU` activation on `lp (fun _ : Λ ↦ ℝ) r`. -/
 noncomputable def reluLp (Λ : Type*) (r : ℝ≥0∞) (x : lp (fun _ : Λ ↦ ℝ) r) :
@@ -488,17 +503,19 @@ noncomputable def reluLp (Λ : Type*) (r : ℝ≥0∞) (x : lp (fun _ : Λ ↦ �
     exact hmem⟩
 
 theorem reluLp_def (Λ : Type*) (r : ℝ≥0∞) (x : lp (fun _ : Λ ↦ ℝ) r) :
-    (reluLp Λ r x : ∀ _ : Λ, ℝ) = fun i ↦ reluScalar (x i) := rfl
+    (reluLp Λ r x : ∀ _ : Λ, ℝ) = fun i ↦ reluScalar (x i) := by
+  unfold reluLp; rfl
 
 @[simp, grind =]
 theorem reluLp_apply {Λ : Type*} {r : ℝ≥0∞} (x : lp (fun _ : Λ ↦ ℝ) r) (i : Λ) :
-    reluLp Λ r x i = reluScalar (x i) := rfl
+    reluLp Λ r x i = reluScalar (x i) := by
+  unfold reluLp; rfl
 
 /-- `preluLp Λ r 0` coincides with `reluLp Λ r`. -/
 theorem preluLp_zero_eq_reluLp (Λ : Type*) (r : ℝ≥0∞) : preluLp Λ r 0 = reluLp Λ r := by
   ext x i; exact preluScalar_zero_eq_reluScalar (x i)
 
-/-- Explicit diagonal quasi-derivative of `preluLp Λ r a` using `diagMulLpCLM` (`Example 4.4`). -/
+/-- Explicit diagonal quasi-derivative of `preluLp Λ r a` using `diagMulLpCLM` (Example 4.5). -/
 theorem hasQuasiDeriv_preluLp (Λ : Type*) (r : ℝ≥0∞) [Fact (1 ≤ r)] (a : ℝ) :
     HasQuasiDeriv (preluLp Λ r a)
       (fun x ↦ diagMulLpCLM r (fun i ↦ preluSlope a (x i))
@@ -517,7 +534,7 @@ theorem isQuasiHomogeneous_preluLp (Λ : Type*) (r : ℝ≥0∞) [Fact (1 ≤ r)
     IsQuasiHomogeneous (preluLp Λ r a) := (hasQuasiDeriv_preluLp Λ r a).isQuasiHomogeneous
 
 /-- `reluLp Λ r` is quasi-homogeneous on `lp (fun _ : Λ ↦ ℝ) r` for every `1 ≤ r`
-(`Example 4.4`). -/
+(Example 4.5). -/
 theorem isQuasiHomogeneous_reluLp (Λ : Type*) (r : ℝ≥0∞) [Fact (1 ≤ r)] :
     IsQuasiHomogeneous (reluLp Λ r) := by
   rw [← preluLp_zero_eq_reluLp Λ r]; exact isQuasiHomogeneous_preluLp Λ r 0
@@ -556,7 +573,8 @@ noncomputable def diagMulEuclideanCLM {n : ℕ} (k : Fin n → ℝ) :
 
 @[simp, grind =]
 theorem diagMulEuclideanCLM_apply {n : ℕ} (k : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n))
-    (i : Fin n) : diagMulEuclideanCLM k x i = k i * x i := rfl
+    (i : Fin n) : diagMulEuclideanCLM k x i = k i * x i := by
+  unfold diagMulEuclideanCLM; rfl
 
 /-- Operator norm bound for `Papers.arxiv_2207_14480.diagMulEuclideanCLM`. -/
 theorem norm_diagMulEuclideanCLM_le {n : ℕ} (k : Fin n → ℝ) {C : ℝ} (hC : 0 ≤ C)
@@ -568,22 +586,26 @@ noncomputable def preluEuclidean (n : ℕ) (a : ℝ) (x : EuclideanSpace ℝ (Fi
     EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (fun i : Fin n ↦ preluScalar a (x i))
 
 theorem preluEuclidean_def (n : ℕ) (a : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
-    preluEuclidean n a x = WithLp.toLp 2 (fun i : Fin n ↦ preluScalar a (x i)) := rfl
+    preluEuclidean n a x = WithLp.toLp 2 (fun i : Fin n ↦ preluScalar a (x i)) := by
+  rw [preluEuclidean]
 
 @[simp, grind =]
 theorem preluEuclidean_apply {n : ℕ} (a : ℝ) (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    preluEuclidean n a x i = preluScalar a (x i) := rfl
+    preluEuclidean n a x i = preluScalar a (x i) := by
+  rw [preluEuclidean_def]
 
 /-- Coordinatewise `ReLU` activation on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def reluEuclidean (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (fun i : Fin n ↦ reluScalar (x i))
 
 theorem reluEuclidean_def (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
-    reluEuclidean n x = WithLp.toLp 2 (fun i : Fin n ↦ reluScalar (x i)) := rfl
+    reluEuclidean n x = WithLp.toLp 2 (fun i : Fin n ↦ reluScalar (x i)) := by
+  rw [reluEuclidean]
 
 @[simp, grind =]
 theorem reluEuclidean_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    reluEuclidean n x i = reluScalar (x i) := rfl
+    reluEuclidean n x i = reluScalar (x i) := by
+  rw [reluEuclidean_def]
 
 /-- `preluEuclidean n 0` coincides with `reluEuclidean n`. -/
 theorem preluEuclidean_zero_eq_reluEuclidean (n : ℕ) : preluEuclidean n 0 = reluEuclidean n := by
@@ -605,7 +627,7 @@ theorem hasQuasiDeriv_preluEuclidean (n : ℕ) (a : ℝ) :
 theorem isQuasiHomogeneous_preluEuclidean (n : ℕ) (a : ℝ) :
     IsQuasiHomogeneous (preluEuclidean n a) := (hasQuasiDeriv_preluEuclidean n a).isQuasiHomogeneous
 
-/-- `reluEuclidean n` is quasi-homogeneous on `EuclideanSpace ℝ (Fin n)` (`Example 4.4`). -/
+/-- `reluEuclidean n` is quasi-homogeneous on `EuclideanSpace ℝ (Fin n)` (Example 4.5). -/
 theorem isQuasiHomogeneous_reluEuclidean (n : ℕ) : IsQuasiHomogeneous (reluEuclidean n) := by
   rw [← preluEuclidean_zero_eq_reluEuclidean n]; exact isQuasiHomogeneous_preluEuclidean n 0
 
@@ -679,7 +701,8 @@ noncomputable def preluMeasureLp (a : ℝ) (f : MeasureTheory.Lp ℝ p μ) :
     MeasureTheory.Lp ℝ p μ := (lipschitzWith_preluScalar a).compLp (preluScalar_zero a) f
 
 theorem preluMeasureLp_def (a : ℝ) (f : MeasureTheory.Lp ℝ p μ) :
-    preluMeasureLp p μ a f = (lipschitzWith_preluScalar a).compLp (preluScalar_zero a) f := rfl
+    preluMeasureLp p μ a f = (lipschitzWith_preluScalar a).compLp (preluScalar_zero a) f := by
+  rw [preluMeasureLp]
 
 /-- Almost-everywhere evaluation formula for `Papers.arxiv_2207_14480.preluMeasureLp`. -/
 theorem coeFn_preluMeasureLp (a : ℝ) (f : MeasureTheory.Lp ℝ p μ) :
@@ -698,7 +721,8 @@ noncomputable def reluMeasureLp (f : MeasureTheory.Lp ℝ p μ) : MeasureTheory.
   MeasureTheory.Lp.posPart f
 
 theorem reluMeasureLp_def (f : MeasureTheory.Lp ℝ p μ) :
-    reluMeasureLp p μ f = MeasureTheory.Lp.posPart f := rfl
+    reluMeasureLp p μ f = MeasureTheory.Lp.posPart f := by
+  rw [reluMeasureLp]
 
 /-- Almost-everywhere evaluation formula for `Papers.arxiv_2207_14480.reluMeasureLp`. -/
 theorem coeFn_reluMeasureLp (f : MeasureTheory.Lp ℝ p μ) :
@@ -790,7 +814,8 @@ noncomputable def diagOpLpCLM (r : ℝ≥0∞) [Fact (1 ≤ r)] (T : ∀ i : α,
 @[simp, grind =]
 theorem diagOpLpCLM_apply (r : ℝ≥0∞) [Fact (1 ≤ r)] (T : ∀ i : α, E i →L[ℝ] E i)
     (hT : ∃ C : ℝ, ∀ i : α, ‖T i‖ ≤ C) (y : lp E r) (i : α) :
-    diagOpLpCLM r T hT y i = T i (y i) := rfl
+    diagOpLpCLM r T hT y i = T i (y i) := by
+  unfold diagOpLpCLM; rfl
 
 /-- Operator norm bound for `Papers.arxiv_2207_14480.diagOpLpCLM`. -/
 theorem norm_diagOpLpCLM_le (r : ℝ≥0∞) [Fact (1 ≤ r)] (T : ∀ i : α, E i →L[ℝ] E i)
@@ -815,12 +840,14 @@ noncomputable def preluLpLp (Λ : Type*) (p r : ℝ≥0∞) (μ : Measure Ω) [F
 theorem preluLpLp_def (Λ : Type*) (p r : ℝ≥0∞) (μ : Measure Ω) [Fact (1 ≤ p)] (a : ℝ)
     (x : lp (fun _ : Λ ↦ MeasureTheory.Lp ℝ p μ) r) :
     (preluLpLp Λ p r μ a x : ∀ _ : Λ, MeasureTheory.Lp ℝ p μ) =
-      fun i ↦ preluMeasureLp p μ a (x i) := rfl
+      fun i ↦ preluMeasureLp p μ a (x i) := by
+  unfold preluLpLp; rfl
 
 @[simp, grind =]
 theorem preluLpLp_apply {Λ : Type*} {p r : ℝ≥0∞} {μ : Measure Ω} [Fact (1 ≤ p)] (a : ℝ)
     (x : lp (fun _ : Λ ↦ MeasureTheory.Lp ℝ p μ) r) (i : Λ) :
-    preluLpLp Λ p r μ a x i = preluMeasureLp p μ a (x i) := rfl
+    preluLpLp Λ p r μ a x i = preluMeasureLp p μ a (x i) := by
+  unfold preluLpLp; rfl
 
 /-- Coordinatewise `ReLU` activation on `ℓ^r(Λ, L^p(Ω, μ))`. -/
 noncomputable def reluLpLp (Λ : Type*) (p r : ℝ≥0∞) (μ : Measure Ω) [Fact (1 ≤ p)]
@@ -833,19 +860,21 @@ noncomputable def reluLpLp (Λ : Type*) (p r : ℝ≥0∞) (μ : Measure Ω) [Fa
 theorem reluLpLp_def (Λ : Type*) (p r : ℝ≥0∞) (μ : Measure Ω) [Fact (1 ≤ p)]
     (x : lp (fun _ : Λ ↦ MeasureTheory.Lp ℝ p μ) r) :
     (reluLpLp Λ p r μ x : ∀ _ : Λ, MeasureTheory.Lp ℝ p μ) =
-      fun i ↦ reluMeasureLp p μ (x i) := rfl
+      fun i ↦ reluMeasureLp p μ (x i) := by
+  unfold reluLpLp; rfl
 
 @[simp, grind =]
 theorem reluLpLp_apply {Λ : Type*} {p r : ℝ≥0∞} {μ : Measure Ω} [Fact (1 ≤ p)]
     (x : lp (fun _ : Λ ↦ MeasureTheory.Lp ℝ p μ) r) (i : Λ) :
-    reluLpLp Λ p r μ x i = reluMeasureLp p μ (x i) := rfl
+    reluLpLp Λ p r μ x i = reluMeasureLp p μ (x i) := by
+  unfold reluLpLp; rfl
 
 /-- `preluLpLp Λ p r μ 0` coincides with `reluLpLp Λ p r μ`. -/
 theorem preluLpLp_zero_eq_reluLpLp (Λ : Type*) (p r : ℝ≥0∞) (μ : Measure Ω) [Fact (1 ≤ p)] :
     preluLpLp Λ p r μ 0 = reluLpLp Λ p r μ := by
   ext x i; rw [preluLpLp_apply, reluLpLp_apply, preluMeasureLp_zero_eq_reluMeasureLp]
 
-/-- Explicit quasi-derivative of `preluLpLp` on `ℓ^r(Λ, L^p(Ω, μ))` (`Example 4.4`). -/
+/-- Explicit quasi-derivative of `preluLpLp` on `ℓ^r(Λ, L^p(Ω, μ))` (Example 4.5). -/
 theorem hasQuasiDeriv_preluLpLp (Λ : Type*) (p r : ℝ≥0∞) (μ : Measure Ω)
     [Fact (1 ≤ p)] [Fact (1 ≤ r)] (a : ℝ) :
     HasQuasiDeriv (preluLpLp Λ p r μ a)
@@ -866,7 +895,7 @@ theorem isQuasiHomogeneous_preluLpLp (Λ : Type*) (p r : ℝ≥0∞) (μ : Measu
   (hasQuasiDeriv_preluLpLp Λ p r μ a).isQuasiHomogeneous
 
 /-- `reluLpLp Λ p r μ` is quasi-homogeneous on `ℓ^r(Λ, L^p(Ω, μ))` for all `1 ≤ p, r`
-(`Example 4.4`). -/
+(Example 4.5). -/
 theorem isQuasiHomogeneous_reluLpLp (Λ : Type*) (p r : ℝ≥0∞) (μ : Measure Ω)
     [Fact (1 ≤ p)] [Fact (1 ≤ r)] : IsQuasiHomogeneous (reluLpLp Λ p r μ) := by
   rw [← preluLpLp_zero_eq_reluLpLp Λ p r μ]; exact isQuasiHomogeneous_preluLpLp Λ p r μ 0
@@ -875,7 +904,7 @@ end BochnerLpReLU
 
 end MeasureLpAndBochnerLpReLU
 
-/-! ### Concrete nonconvex multi-layer ReLU network witnesses (`thm:network`, `re:multiwell`) -/
+/-! ### Concrete nonconvex multi-layer ReLU network witnesses (Theorem 4.4, Remark 4.6) -/
 
 section ConcreteWitnesses
 
@@ -894,7 +923,7 @@ theorem two_smul_innerSL_mem_relSubdiff_norm_sq {V : Type*}
 
 /-- On any real inner product space `V`, `w ↦ ‖w‖ ^ 2` is `0`-relatively subdifferentiable. -/
 theorem isRelSubdiff_norm_sq (V : Type*) [SeminormedAddCommGroup V] [InnerProductSpace ℝ V] :
-    IsRelSubdiff (fun w : V ↦ ‖w‖ ^ 2) 0 := fun v ↦
+    IsRelSubdiff (fun w : V ↦ ‖w‖ ^ 2) 0 := isRelSubdiff_iff.mpr fun v ↦
   ⟨(2 : ℝ) • innerSL ℝ v, two_smul_innerSL_mem_relSubdiff_norm_sq v⟩
 
 /-- Non-trivial two-layer ReLU `QuasiNet` on `EuclideanSpace ℝ (Fin 2)` using `cumsumOp 2`,

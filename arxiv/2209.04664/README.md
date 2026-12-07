@@ -1,5 +1,7 @@
 # Backward Martingale Transport and Fitzpatrick Functions in Pseudo-Euclidean Spaces
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dmitry Kramkov and Mihai Sîrbu, *Backward martingale transport and
 Fitzpatrick functions in pseudo-Euclidean spaces* (`arXiv:2209.04664`).
 
@@ -17,7 +19,7 @@ Fitzpatrick functions in pseudo-Euclidean spaces* (`arXiv:2209.04664`).
 
 This formalization covers all 24 core statements (Theorems 2.5, 3.1–3.2, 3.4–3.5, 4.1–4.5, A.1–A.4,
 Lemmas 2.7–2.14, Claims 1–2) together with Examples 2.1–2.4 and Remarks 2.6, 3.3 from
-`bmt-plan.tex` (`arXiv:2209.04664v1`).
+`bmt-plan.tex` (`arXiv:2209.04664v3`).
 
 ## Theorem & Result Map
 

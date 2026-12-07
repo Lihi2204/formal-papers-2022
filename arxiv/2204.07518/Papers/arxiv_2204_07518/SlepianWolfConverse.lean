@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalization of the product-distribution marginal identities and the finite-blocklength and
 asymptotic converse part of Theorem 1 (, Section II.A) of
-*Random Access in Distributed Source Coding* (`arXiv:2204.07518v1`):
+*Random Access in Distributed Source Coding* (`arXiv:2204.07518v2`):
 - Product PMF marginals and sub-block indicator projections (`sum_pi_fst_eq_pi_marginalY`,
   `sum_pi_snd_eq_pi_marginalX`, `sum_pi_subblock_indicator`).
 - Quantitative finite-blocklength Slepian–Wolf converse (`slepian_wolf_finite_block_converse`).

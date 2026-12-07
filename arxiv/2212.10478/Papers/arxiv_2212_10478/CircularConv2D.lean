@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao Xuan, Kris T. Delaney, Hector D.
    Ceniceros, Glenn H. Fredrickson, "Machine Learning and Polymer Self-Consistent Field Theory
-   in Two Spatial Dimensions", arXiv:2212.10478 (v1), https://arxiv.org/abs/2212.10478, DOI:
+   in Two Spatial Dimensions", arXiv:2212.10478 (v2), https://arxiv.org/abs/2212.10478, DOI:
    https://doi.org/10.1063/5.0142608. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Abel
 # Circular-Padded 2D Convolution, Pooling Layers, and Translation Equivariance
 
 This module formalizes the two-dimensional periodic grid operators and translation-equivariance
-lemmas of Xuan, Delaney, Ceniceros, and Fredrickson (`arXiv:2212.10478v1`, Section 3.1):
+lemmas of Xuan, Delaney, Ceniceros, and Fredrickson (`arXiv:2212.10478v2`, Section 3.1):
 
 1. **2D periodic grids, feature maps, and spatial translations**: `Grid2D H W = Matrix (Fin H)
    (Fin W) ℝ`, `FeatureMap2D`, `shiftGrid2D` (defined via the canonical `Matrix.circShift2D`
@@ -61,7 +61,7 @@ lemmas of Xuan, Delaney, Ceniceros, and Fredrickson (`arXiv:2212.10478v1`, Secti
 
 ## Source correspondence
 
-From `XDCF2020_v3.tex` (`arXiv:2212.10478v1`, Section 3.1,
+From `XDCF2020_v3.tex` (`arXiv:2212.10478v2`, Section 3.1,
 ):
 
 - Section 3.1, Eq. (4) (line 239) & padding definition (lines 245–246): `shiftGrid2D`,

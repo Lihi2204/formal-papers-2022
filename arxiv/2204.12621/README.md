@@ -1,26 +1,28 @@
-# Formalization of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`)
+# Formalization of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`)
 
-Lean 4 formalization of Matthieu Dolbeault, David Krieg, and Mario Ullrich, *"A sharp upper bound for sampling numbers in $L_{2}$"* (`arXiv:2204.12621v1`, DOI `10.1016/j.acha.2022.12.001`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Matthieu Dolbeault, David Krieg, and Mario Ullrich, *"A sharp upper bound for sampling numbers in $L_{2}$"* (`arXiv:2204.12621v2`, DOI `10.1016/j.acha.2022.12.001`).
 
 ## Source & Attribution
 
 - **Title**: *A sharp upper bound for sampling numbers in $L_{2}$*
 - **Author(s)**: Matthieu Dolbeault, David Krieg, Mario Ullrich
 - **Copyright**: Copyright © 2022 Matthieu Dolbeault, David Krieg, Mario Ullrich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.12621 (`arXiv:2204.12621v1`); DOI: https://doi.org/10.1016/j.acha.2022.12.001; Appl. Comput. Harmon. Anal. 63 (2023), 113 pp
+- **Source**: https://arxiv.org/abs/2204.12621 (`arXiv:2204.12621v2`); DOI: https://doi.org/10.1016/j.acha.2022.12.001; Appl. Comput. Harmon. Anal. 63 (2023), 113 pp
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Non-Vacuity
 
-All definitions, intermediate lemmas, propositions, main theorems, corollaries, and examples from `main.tex` (`arXiv:2204.12621v1`) are formalized in Lean 4 inside `namespace Papers.arxiv_2204_12621` and exported via `Papers/arxiv_2204_12621.lean`.
+All definitions, intermediate lemmas, propositions, main theorems, corollaries, and examples from `main.tex` (`arXiv:2204.12621v2`) are formalized in Lean 4 inside `namespace Papers.arxiv_2204_12621` and exported via `Papers/arxiv_2204_12621.lean`.
 
 - **Non-vacuity**: Joint intended-domain non-vacuity witnesses (`Papers.arxiv_2204_12621.nonvacuity_main_theorem_and_local`, `Papers.arxiv_2204_12621.nonvacuity_thm_non_Hilbert_and_boundary`, `Papers.arxiv_2204_12621.nonvacuity_ex_tp`) verify all hypotheses simultaneously on infinite-rank Walsh RKHS and dyadic function classes.
 
 ## Formalization Notes
 
-All items below concern the compiled LaTeX source `main.tex` (`arXiv:2204.12621v1`, DOI `10.1016/j.acha.2022.12.001`).
+All items below concern the compiled LaTeX source `main.tex` (`arXiv:2204.12621v2`, DOI `10.1016/j.acha.2022.12.001`).
 
 1. **Missing initial sample-size lower bound in `prop:subsampling` (`main.tex:846-869`, proof at `main.tex:1032-1033`)**:
    - *Source statement*: Proposition `\ref{prop:subsampling}` quantifies over arbitrary $n, m \in \mathbb{N}$ under $\|y_i\|_2^2 \le 2m$ and operator-norm proximity $\frac{1}{2}$ to $\mathrm{diag}(I_m, \Lambda)$ (`\eqref{eq:prop}`), without stating a lower bound on $n$ in terms of $m$. In the proof (`main.tex:1032-1033`), `lemma_subsample` is invoked with $\delta = 2m$ and $\alpha = n/2$, asserting $\alpha > 100\delta$ (equivalently $n > 400m$).

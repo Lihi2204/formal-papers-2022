@@ -41,7 +41,7 @@ dual constructions and weak-integral reconstruction formulas from
 
 From `main.tex`:
 
-* Section 3, Lemma 3.1 (`main.tex:269-274`, `\cite{GAV}`): `gavruta_projection_lemma`.
+* Section 3, Lemma 3.1 (`main.tex:269-274`, Găvruță 2007): `gavruta_projection_lemma`.
 * Subsection 3.1, Theorem 3.2 (`main.tex:275-299`): `globalDualSubspace`, `globalDualOp`,
   `globalDual_isGenContinuousRelayFusionFrameWithBounds`, `globalDual_reconstruction_left`,
   `globalDual_reconstruction_right`, `ambientSliceToAmbientL2`.

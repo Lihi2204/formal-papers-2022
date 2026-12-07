@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Panasenko, "On radicals of Novikov
-   algebras", arXiv:2212.13358 (v1), https://arxiv.org/abs/2212.13358, DOI:
+   algebras", arXiv:2212.13358 (v2), https://arxiv.org/abs/2212.13358, DOI:
    https://doi.org/10.1080/00927872.2023.2235420. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -61,7 +61,7 @@ This module formalizes Section 3 of Panasenko's paper on radicals of Novikov alg
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.13358v1`, Section 3, lines 137–266):
+- `main.tex` (`arXiv:2212.13358v2`, Section 3, lines 137–266):
   Kurosh–Amitsur theorem (`\cite{Zhevl}`, lines 149–150), Proposition 1 (lines 157–161),
   Proposition 2 (lines 163–206), Proposition 3 and Zhevlakov Theorem 8.3 (lines 210–220),
   Proposition 4 (lines 222–224), Theorem 2 (lines 228–236), and Theorem 3 (lines 240, 250–256).

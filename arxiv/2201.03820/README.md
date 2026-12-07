@@ -1,5 +1,7 @@
 # Eternal Vertex Cover on Bipartite and Co-Bipartite Graphs (`arXiv:2201.03820v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Neeldhara Misra and Saraswati Girish Nanoti, *"Eternal Vertex
 Cover on Bipartite and Co-Bipartite Graphs"* (`arXiv:2201.03820v1`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero `megatheorem`
@@ -11,13 +13,13 @@ axioms.
   results for bipartite graphs of diameter six (**Theorem 1**, bipartite part; Propositions 1–2;
   Lemma 1; Claims 1–3), and the polynomial-time algorithm and full structural characterization of
   `evc(G)` on co-bipartite graphs (**Theorem 2**; Claim 4; Lemmas 2–6).
-- **Refuted key results (omitted broken claims)**: The split-graph reduction (`main.tex:1868`) and
-  the split-graph part of **Theorem 1** (`main.tex:434–436`, `1872–1874`) are unconditionally
-  refuted under standard Lean axioms. Eternal Vertex Cover (`SplitEVC`) and Eternal Connected
+- **Split-graph claims (not formalized as stated)**: The split-graph reduction (`main.tex:1868`)
+  and the split-graph part of **Theorem 1** (`main.tex:434–436`, `1872–1874`) are unconditionally
+  negated under standard Lean axioms. Eternal Vertex Cover (`SplitEVC`) and Eternal Connected
   Vertex Cover (`SplitECVC`) on finite split graphs admit exact closed-form characterizations,
-  polynomial-time algorithms (`∈ P`), and polynomial kernels/compressions. Accordingly, the false
+  polynomial-time algorithms (`∈ P`), and polynomial kernels/compressions. Accordingly, the
   split-graph `NP`-hardness and no-polynomial-compression claims are omitted (see
-  `## Refuted Key Results` and `## Formalization Notes`).
+  `## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -75,8 +77,8 @@ brevity).
 | Claim 2 (`main.tex:595–615`) | `claim_invariant_bipartiteConstruction` | Faithful |
 | Claim 3 & Forward/Backward (`main.tex:877–1848`) | `bipartiteConstruction_forward`, `bipartiteConstruction_backward` | Faithful |
 | Theorem 1, bipartite diameter-6 part (`main.tex:434–436`, `1872–1874`) | `bipartiteDiamSixEVC_npHard`, `bipartiteDiamSixECVC_npHard`, `coNP_subset_NPPoly_of_hasPolyCompression_bipartiteDiamSixEVC`, `NP_subset_coNPPoly_of_hasPolyCompression_bipartiteDiamSixEVC`, `not_hasPolyCompression_bipartiteDiamSixEVC`, `not_hasPolyKernel_bipartiteDiamSixEVC`, and `ECVC` counterparts | Faithful |
-| Split-graph reduction (`main.tex:1868`) | `splitConstruction_hasECVC_add_two`, `splitConstruction_always_yes`, `rbdsCycle6_valid`, `rbdsCycle6_notMem_RBDS`, `splitReduction_not_equivalent` | **Refuted** (see `## Refuted Key Results`) |
-| Theorem 1, split-graph part (`main.tex:434–436`, `1872–1874`) | `hasEternalVertexCover_splitGraph_iff`, `hasEternalConnectedVertexCover_splitGraph_iff`, `splitEVC_mem_P`, `splitECVC_mem_P`, `splitEVC_hasPolyKernel`, `splitEVC_hasPolyCompression`, `splitECVC_hasPolyKernel`, `splitECVC_hasPolyCompression`, `NP_subset_P_of_splitEVC_npHard`, `NP_subset_P_of_splitECVC_npHard` | **Refuted** (see `## Refuted Key Results`) |
+| Split-graph reduction (`main.tex:1868`) | `splitConstruction_hasECVC_add_two`, `splitConstruction_always_yes`, `rbdsCycle6_valid`, `rbdsCycle6_notMem_RBDS`, `splitReduction_not_equivalent` | **Refuted** (see `## Formalization Notes`) |
+| Theorem 1, split-graph part (`main.tex:434–436`, `1872–1874`) | `hasEternalVertexCover_splitGraph_iff`, `hasEternalConnectedVertexCover_splitGraph_iff`, `splitEVC_mem_P`, `splitECVC_mem_P`, `splitEVC_hasPolyKernel`, `splitEVC_hasPolyCompression`, `splitECVC_hasPolyKernel`, `splitECVC_hasPolyCompression`, `NP_subset_P_of_splitEVC_npHard`, `NP_subset_P_of_splitECVC_npHard` | **Refuted** (see `## Formalization Notes`) |
 | Claim 4 (`main.tex:1916–1970`) | `claim_vc_cobipartite` | Faithful |
 | Lemma 2 (`main.tex:1972–3223`) | `lemma_cobipartite_big` | Faithful |
 | Lemma 3 (`main.tex:3225–3229`) | `lemma_cobipartite_p_eq_zero` | Faithful |
@@ -85,55 +87,43 @@ brevity).
 | Lemma 6 (`main.tex:3437–3688`) | `lemma_cobipartite_p_eq_two_q_gt_two` | Faithful |
 | Theorem 2 (`main.tex:440–442`, `1905–1907`, `3690`) | `evc_cobipartite_eq`, `cobipartiteEVC_mem_P`, `cobipartite_nonvacuity_witness` | Faithful |
 
-## Refuted Key Results
-
-1. **Section 3 split-graph reduction (`main.tex:1868`, `arXiv:2201.03820v1`)** — disproved by
-   `Papers.arxiv_2201_03820.splitReduction_not_equivalent`,
-   `Papers.arxiv_2201_03820.splitConstruction_hasECVC_add_two`, and
-   `Papers.arxiv_2201_03820.splitConstruction_always_yes` (standing-hypothesis witness
-   `Papers.arxiv_2201_03820.rbdsCycle6_valid`, NO-instance proof
-   `Papers.arxiv_2201_03820.rbdsCycle6_notMem_RBDS`). Making `B ∪ {★}` a clique makes
-   `B ∪ {★, †}` a connected eternal vertex cover of size `|B| + 2` for *every* `RBDSInstance`, so
-   the connected 6-cycle NO-instance `rbdsCycle6` (`|B| = 3`, `k = 1`, all standing hypotheses
-   satisfied) maps to a split YES-instance of both `EVC` and `ECVC` at budget `|B| + k + 2 = 6`.
-2. **Theorem 1, split-graph part (`main.tex:434–436`, `1872–1874`, `arXiv:2201.03820v1`)** —
-   disproved by `Papers.arxiv_2201_03820.splitEVC_mem_P`,
-   `Papers.arxiv_2201_03820.splitECVC_mem_P`, `Papers.arxiv_2201_03820.splitEVC_hasPolyKernel`,
-   `Papers.arxiv_2201_03820.splitEVC_hasPolyCompression`,
-   `Papers.arxiv_2201_03820.splitECVC_hasPolyKernel`,
-   `Papers.arxiv_2201_03820.splitECVC_hasPolyCompression`,
-   `Papers.arxiv_2201_03820.NP_subset_P_of_splitEVC_npHard`, and
-   `Papers.arxiv_2201_03820.NP_subset_P_of_splitECVC_npHard` (via the exact closed-form
-   characterizations `Papers.arxiv_2201_03820.hasEternalVertexCover_splitGraph_iff` and
-   `Papers.arxiv_2201_03820.hasEternalConnectedVertexCover_splitGraph_iff`). Both `SplitEVC` and
-   `SplitECVC` belong to `P`, unconditionally admit polynomial kernels and compressions
-   parameterized by `k`, and `NP`-hardness of either implies `NP ⊆ P`.
-
-Downstream results not formalized (depend on refuted Theorem 1 split-graph claim and Section 3 split-graph reduction): the split-graph `NP`-hardness and no-polynomial-compression assertions of Theorem 1 (`main.tex:434–436`, `1872–1874`) for `SplitEVC` and `SplitECVC`.
-
 ## Formalization Notes
 
 1. **Split-graph reduction and Theorem 1 split-graph claim (`main.tex:434–436`, `1868`, `1872–1874`, `arXiv:2201.03820v1`)**:
    In Section 3 (`main.tex:1868`), making `B ∪ {★}` a clique turns the bipartite gadget into a
    split graph whose independent set is `R ∪ {†} ∪ D_★ ∪ D_B` (where every `v ∈ R ∪ D_★ ∪ D_B`
    has neighborhood contained in `B ∪ {★, †}`). Because every edge of `splitConstruction x` is
-   incident to `B ∪ {★, †}` and every two vertices of `B ∪ {★}` are adjacent, any attack on an
-   edge incident to `D_B` or `R` can be absorbed by shifting guards along a short path through
-   `B ∪ {★}` without moving off `B ∪ {★, †}`. Thus `|B| + 2` guards always suffice for both `EVC`
-   and `ECVC` (`splitConstruction_hasECVC_add_two`, `splitConstruction_always_yes`), yielding the
-   concrete connected 6-cycle counterexample `rbdsCycle6` (`rbdsCycle6_valid`,
-   `rbdsCycle6_notMem_RBDS`, `splitReduction_not_equivalent`). More generally, on any finite split
-   graph `G = (K ∪ I, E)` with `K` a maximal clique, if no vertex of `I` has a neighbor in `K` then
-   `evc(G) = |K| - 1`; otherwise `evc(G) = |K|` iff `SplitTight G K I` holds (some vertex of `K`
-   has no neighbor in `I`, or every non-isolated vertex of `I` has at least two neighbors in `K`
-   together with a private clique neighbor in `K`), and `evc(G) = |K| + 1` otherwise
-   (`hasEternalVertexCover_splitGraph_iff`), with the matching characterization for `ECVC`
-   (`hasEternalConnectedVertexCover_splitGraph_iff`). Testing these conditions via degree-sorted
-   candidate cliques runs in polynomial time (`splitEVC_mem_P`, `splitECVC_mem_P`), immediately
-   yielding polynomial kernels and compressions (`splitEVC_hasPolyKernel`,
-   `splitEVC_hasPolyCompression`, `splitECVC_hasPolyKernel`, `splitECVC_hasPolyCompression`) and
-   showing that `NP`-hardness implies `NP ⊆ P` (`NP_subset_P_of_splitEVC_npHard`,
-   `NP_subset_P_of_splitECVC_npHard`), refuting the split-graph part of Theorem 1.
+   incident to `B ∪ {★, †}` and every two vertices of `B ∪ {★}` are adjacent, `B ∪ {★, †}`
+   forms a connected eternal vertex cover of size `|B| + 2` for *every* `RBDSInstance`: any
+   attack on an edge incident to `D_B` or `R` can be absorbed by shifting guards along a short
+   path through `B ∪ {★}` without moving off `B ∪ {★, †}`. Thus `|B| + 2` guards always suffice
+   for both `EVC` and `ECVC` (`Papers.arxiv_2201_03820.splitConstruction_hasECVC_add_two`,
+   `Papers.arxiv_2201_03820.splitConstruction_always_yes`), so the connected 6-cycle NO-instance
+   `rbdsCycle6` (`|B| = 3`, `k = 1`, all standing hypotheses satisfied:
+   `Papers.arxiv_2201_03820.rbdsCycle6_valid`, `Papers.arxiv_2201_03820.rbdsCycle6_notMem_RBDS`)
+   maps to a split YES-instance of both `EVC` and `ECVC` at budget `|B| + k + 2 = 6`, negating the
+   literal reduction equivalence (`Papers.arxiv_2201_03820.splitReduction_not_equivalent`).
+
+   More generally, on any finite split graph `G = (K ∪ I, E)` with `K` a maximal clique, if no
+   vertex of `I` has a neighbor in `K` then `evc(G) = |K| - 1`; otherwise `evc(G) = |K|` iff
+   `SplitTight G K I` holds (some vertex of `K` has no neighbor in `I`, or every non-isolated
+   vertex of `I` has at least two neighbors in `K` together with a private clique neighbor in
+   `K`), and `evc(G) = |K| + 1` otherwise
+   (`Papers.arxiv_2201_03820.hasEternalVertexCover_splitGraph_iff`), with the matching
+   characterization for `ECVC`
+   (`Papers.arxiv_2201_03820.hasEternalConnectedVertexCover_splitGraph_iff`). Testing these
+   conditions via degree-sorted candidate cliques runs in polynomial time
+   (`Papers.arxiv_2201_03820.splitEVC_mem_P`, `Papers.arxiv_2201_03820.splitECVC_mem_P`),
+   unconditionally yielding polynomial kernels and compressions parameterized by `k`
+   (`Papers.arxiv_2201_03820.splitEVC_hasPolyKernel`,
+   `Papers.arxiv_2201_03820.splitEVC_hasPolyCompression`,
+   `Papers.arxiv_2201_03820.splitECVC_hasPolyKernel`,
+   `Papers.arxiv_2201_03820.splitECVC_hasPolyCompression`) and showing that `NP`-hardness of
+   either problem implies `NP ⊆ P` (`Papers.arxiv_2201_03820.NP_subset_P_of_splitEVC_npHard`,
+   `Papers.arxiv_2201_03820.NP_subset_P_of_splitECVC_npHard`). Downstream results not formalized
+   (strictly dependent on the split-graph part of Theorem 1 and the Section 3 split-graph
+   reduction): the split-graph `NP`-hardness and no-polynomial-compression assertions of Theorem 1
+   (`main.tex:434–436`, `1872–1874`) for `SplitEVC` and `SplitECVC`.
 
 2. **Exact diameter six in Section 3 (`main.tex:532–535`, `1849–1859`, `arXiv:2201.03820v1`)**:
    For the literal Section 3 construction `bipartiteConstruction`, every pair of vertices has

@@ -5,7 +5,7 @@ public import Papers.arxiv_2208_09875.VectorDeim
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Farazmand, Arvind K. Saibaba,
    "Tensor-based flow reconstruction from optimally located sensor measurements",
-   arXiv:2208.09875 (v1), https://arxiv.org/abs/2208.09875, DOI:
+   arXiv:2208.09875 (v2), https://arxiv.org/abs/2208.09875, DOI:
    https://doi.org/10.1017/jfm.2023.269. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2208_09875.VectorDeim
 # Tensor-Based POD-DEIM Reconstruction, Test Error, and Cost Analysis
 
 Formalization of Section 2.3 (Eqs. (2.5)–(2.6), Eq. (2.8), Section 2.3.1 Eq. (2.10), and
-Section 2.3.2) of `arXiv:2208.09875v1`:
+Section 2.3.2) of `arXiv:2208.09875v2`:
 - Cartesian sensor selection `cartesianSensorEmbed`, compressed measurement tensor
   `tensorDeimCompressed`, and tensor-DEIM reconstruction `tensorDeimRecon` (Eq. (2.5)).
 - Bridge to sequential mode products `Matrix.seqModeProd`, reduction to `vectorDeimRecon` at

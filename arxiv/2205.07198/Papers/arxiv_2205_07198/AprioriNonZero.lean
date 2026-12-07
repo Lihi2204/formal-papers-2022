@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Defines the unweighted supremum norm `normOne` (`‖·‖₁`), the characteristic-weighted supremum norm
 `normTwo` (`‖·‖₂`), and the `p`-th power weighted supremum `normTwoPow`, establishes their basic
 properties and Hölder-type product bounds, and proves the linear weighted Duhamel estimates and
-Proposition `prop:apriori` (equation (3.3)) of `arXiv:2205.07198v3`.
+Proposition `prop:apriori` (equation (3.3)) of `arXiv:2205.07198v4`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Proposition `prop:apriori` (equation (3.3)) of `arXiv:2205.07198v3`.
 ## Source correspondence
 
 - Equation (3.3), unnumbered norms (lines 709–713), and Section 4 (lines 1004–1166) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`, label `prop:apriori`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`, label `prop:apriori`).
 
 ## Formalization Notes
 
@@ -1260,7 +1260,7 @@ theorem duhamelDt_normOne_le_normOne {R : ℝ} (hR : 1 ≤ R) :
           rw [one_mul]
           exact mul_le_mul_of_nonneg_left hlin_sq hN_nonneg
 
-/-- **Proposition `prop:apriori`** (equation (3.3) in `arXiv:2205.07198v3`): for `1 < p`, `1 < q`,
+/-- **Proposition `prop:apriori`** (equation (3.3) in `arXiv:2205.07198v4`): for `1 < p`, `1 < q`,
 `1 ≤ R`, there exists a positive constant `C` independent of `T, u, w` such that for all `0 < T`
 and `(u, w) ∈ (C(ℝ × [0, T]))²` supported in `|x| ≤ t + R` on `ℝ × [0, T]`, all six weighted a
 priori Duhamel bounds hold simultaneously. -/

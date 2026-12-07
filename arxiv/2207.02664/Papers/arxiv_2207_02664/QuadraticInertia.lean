@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,7 +25,7 @@ This module formalizes Lemma 5.8 extended to arbitrary finite Berge-acyclic hype
 together with their `2`-uniform support hypergraphs `suppSignedHypergraph` and
 `posSignedHypergraph`, `2`-uniform Lemma 5.10 (`twoUniform_quadratic_inertia_bounds`), and a
 concrete rank-`3` counterexample (`quadratic_inertia_rank3_counterexample`) showing that Lemma 5.10
-requires `2`-uniformity (Zhang–Hou, `arXiv:2207.02664v1`).
+requires `2`-uniformity (Zhang–Hou, `arXiv:2207.02664v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ requires `2`-uniformity (Zhang–Hou, `arXiv:2207.02664v1`).
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Lemma 5.8: `SignedHypergraph.hyperforest_starDiff_linearIndependent`.
   - Lemma 5.10: `SignedHypergraph.twoUniform_quadratic_inertia_bounds`,
     `SignedHypergraph.quadratic_inertia_bounds_of_symmPairMatrix`,

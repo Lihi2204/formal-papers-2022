@@ -12,7 +12,8 @@ module
 -/
 
 public import PaperLib.Probability.Decision.RiskMeasure
-public import Papers.arxiv_2203_08635.MomentsAndQuantiles
+public import Papers.arxiv_2203_08635.SpectralAndSystemicRisk
+public import Papers.arxiv_2203_08635.GeneralizedQuantiles
 
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Convex.Topology
@@ -20,22 +21,22 @@ import Mathlib.Analysis.Convex.Topology
 /-!
 # Elicitable and Identifiable Functionals
 
-Formalization of Section 4 (`\label{sec:elicitable}`, lines 596–693) of Tobias Fissler and Hajo
+Formalization of Section 4 (lines 596–693) of Tobias Fissler and Hajo
 Holzmann, *Measurability of functionals and of ideal point forecasts* (`arXiv:2203.08635v1`,
-`main.tex`), covering general elicitable functionals, Theorem
-`\label{thm:main}`, expectiles and generalized $\tau$-quantiles, Variance and Expected Shortfall
-(`\label{ex:varianceES}`), and identifiable functionals.
+`main.tex`), covering general elicitable functionals, Theorem 4.1, expectiles and generalized
+$\tau$-quantiles, Variance and upper/lower Expected Shortfall (Example 4.3), and identifiable
+functionals.
 
 ## Source correspondence
 
 - Consistent losses, $T_{\min}$, $T_{\max}$, and Bayes risk $T_{\mathrm{ent}}$ (lines 599–634).
-- Theorem `\label{thm:main}` (lines 635–657).
-- Expectiles and generalized quantiles (lines 659–671).
-- Example `\label{ex:varianceES}` (lines 674–682).
+- Theorem 4.1 (lines 635–657).
+- Expectiles and generalized quantiles (Example 4.2, lines 659–671).
+- Example 4.3 (lines 674–682).
 - Identifiable functionals (lines 686–688).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08635
 
@@ -48,7 +49,7 @@ section ElicitableDefs
 
 /-- Expected loss $\bar{L}(a, \mathbb{P}) = \int_{\mathcal{O}} L(a, y)\,d\mathbb{P}(y)$
 (line 610). -/
-noncomputable def expectedLoss {O : Set ℝ} (L : ℝ → ↥O → ℝ) (a : ℝ)
+@[expose] noncomputable def expectedLoss {O : Set ℝ} (L : ℝ → ↥O → ℝ) (a : ℝ)
     (P : ProbabilityMeasure ↥O) : ℝ := ∫ y, L a y ∂(P : Measure ↥O)
 /-- Definitional unfolding of `expectedLoss`. -/
 theorem expectedLoss_def {O : Set ℝ} (L : ℝ → ↥O → ℝ) (a : ℝ) :
@@ -63,19 +64,19 @@ theorem expectedLoss_eq_momentFunctional {O : Set ℝ} (L : ℝ → ↥O → ℝ
 
 /-- Minimizer set $I_L(\mathbb{P}) = \arg\min_{a \in \mathcal{A}} \bar{L}(a, \mathbb{P})$
 over `A` (line 617). -/
-def minimizerSet {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ) (P : ProbabilityMeasure ↥O) : Set ℝ :=
+@[expose] def minimizerSet {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
+    (P : ProbabilityMeasure ↥O) : Set ℝ :=
   {a ∈ A | ∀ b ∈ A, expectedLoss L a P ≤ expectedLoss L b P}
 /-- Definitional unfolding of `minimizerSet`. -/
 theorem minimizerSet_def {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ) (P : ProbabilityMeasure ↥O) :
     minimizerSet L A P = {a ∈ A | ∀ b ∈ A, expectedLoss L a P ≤ expectedLoss L b P} := rfl
 /-- Membership characterization for `minimizerSet`. -/
-@[simp, grind =]
 theorem mem_minimizerSet_iff {O : Set ℝ} {L : ℝ → ↥O → ℝ} {A : Set ℝ}
     {P : ProbabilityMeasure ↥O} {a : ℝ} :
     a ∈ minimizerSet L A P ↔ a ∈ A ∧ ∀ b ∈ A, expectedLoss L a P ≤ expectedLoss L b P := Iff.rfl
 
 /-- Consistency (and order-sensitivity) of `L` on `A` for `S` (lines 600–622). -/
-def IsConsistentLoss {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
+@[expose] def IsConsistentLoss {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
     (S : Set (ProbabilityMeasure ↥O)) : Prop :=
   A.OrdConnected ∧ (∀ a ∈ A, Measurable (L a)) ∧
     (∀ a ∈ A, ∀ P ∈ S, Integrable (L a) (P : Measure ↥O)) ∧
@@ -99,7 +100,6 @@ theorem isConsistentLoss_def {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set �
         (∀ P ∈ S, ∀ a₁ ∈ A, ∀ a₂ ∈ A, a₁ ≤ a₂ →
           (∀ m ∈ minimizerSet L A P, m ≤ a₁) → expectedLoss L a₁ P ≤ expectedLoss L a₂ P)) := rfl
 /-- Characterization of `IsConsistentLoss`. -/
-@[simp, grind =]
 theorem isConsistentLoss_iff {O : Set ℝ} {L : ℝ → ↥O → ℝ} {A : Set ℝ}
     {S : Set (ProbabilityMeasure ↥O)} : IsConsistentLoss L A S ↔
       A.OrdConnected ∧ (∀ a ∈ A, Measurable (L a)) ∧
@@ -113,7 +113,7 @@ theorem isConsistentLoss_iff {O : Set ℝ} {L : ℝ → ↥O → ℝ} {A : Set �
           (∀ m ∈ minimizerSet L A P, m ≤ a₁) → expectedLoss L a₁ P ≤ expectedLoss L a₂ P) := Iff.rfl
 
 /-- Lower elicited functional $T_{\min}(\mathbb{P}) = \min I_L(\mathbb{P})$ (line 622). -/
-noncomputable def lowerElicitedFunctional {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
+@[expose] noncomputable def lowerElicitedFunctional {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
     (P : ProbabilityMeasure ↥O) : ℝ := sInf (minimizerSet L A P)
 /-- Definitional unfolding of `lowerElicitedFunctional`. -/
 theorem lowerElicitedFunctional_def {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ) :
@@ -124,7 +124,7 @@ theorem lowerElicitedFunctional_apply {O : Set ℝ} (L : ℝ → ↥O → ℝ) (
     (P : ProbabilityMeasure ↥O) : lowerElicitedFunctional L A P = sInf (minimizerSet L A P) := rfl
 
 /-- Upper elicited functional $T_{\max}(\mathbb{P}) = \max I_L(\mathbb{P})$ (line 622). -/
-noncomputable def upperElicitedFunctional {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
+@[expose] noncomputable def upperElicitedFunctional {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
     (P : ProbabilityMeasure ↥O) : ℝ := sSup (minimizerSet L A P)
 /-- Definitional unfolding of `upperElicitedFunctional`. -/
 theorem upperElicitedFunctional_def {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ) :
@@ -135,7 +135,7 @@ theorem upperElicitedFunctional_apply {O : Set ℝ} (L : ℝ → ↥O → ℝ) (
     (P : ProbabilityMeasure ↥O) : upperElicitedFunctional L A P = sSup (minimizerSet L A P) := rfl
 
 /-- Strict consistency of `L` on `A` for `S` (line 623). -/
-def IsStrictlyConsistentLoss {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
+@[expose] def IsStrictlyConsistentLoss {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
     (S : Set (ProbabilityMeasure ↥O)) : Prop :=
   IsConsistentLoss L A S ∧ ∀ P ∈ S, (minimizerSet L A P).Subsingleton
 /-- Definitional unfolding of `IsStrictlyConsistentLoss`. -/
@@ -143,14 +143,13 @@ theorem isStrictlyConsistentLoss_def {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A
     (S : Set (ProbabilityMeasure ↥O)) : IsStrictlyConsistentLoss L A S =
       (IsConsistentLoss L A S ∧ ∀ P ∈ S, (minimizerSet L A P).Subsingleton) := rfl
 /-- Characterization of `IsStrictlyConsistentLoss`. -/
-@[simp, grind =]
 theorem isStrictlyConsistentLoss_iff {O : Set ℝ} {L : ℝ → ↥O → ℝ} {A : Set ℝ}
     {S : Set (ProbabilityMeasure ↥O)} : IsStrictlyConsistentLoss L A S ↔
       IsConsistentLoss L A S ∧ ∀ P ∈ S, (minimizerSet L A P).Subsingleton := Iff.rfl
 
 /-- Bayes risk (entropy / uncertainty) functional
 $T_{\mathrm{ent}}(\mathbb{P}) = \bar{L}(T_{\min}(\mathbb{P}), \mathbb{P})$ (line 633). -/
-noncomputable def bayesRiskFunctional {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
+@[expose] noncomputable def bayesRiskFunctional {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ)
     (P : ProbabilityMeasure ↥O) : ℝ := expectedLoss L (lowerElicitedFunctional L A P) P
 /-- Definitional unfolding of `bayesRiskFunctional`. -/
 theorem bayesRiskFunctional_def {O : Set ℝ} (L : ℝ → ↥O → ℝ) (A : Set ℝ) :
@@ -231,7 +230,7 @@ theorem bayesRiskFunctional_eq_iInf (hL : IsConsistentLoss L A S)
 
 end ElicitableAPI
 
-/-! ### Section 2: Main measurability theorem (`\label{thm:main}`) and ideal forecasts -/
+/-! ### Section 2: Main measurability theorem (Theorem 4.1) and ideal forecasts -/
 
 section MainTheorem
 
@@ -285,7 +284,7 @@ private lemma lt_lowerElicitedFunctional_iff_exists_rat {O : Set ℝ} {L : ℝ �
         exact ha_min ((hL.2.2.2.2.1 P hP).2.2.out htmin hm ⟨hle, hlt.le⟩)
       exact hpos.not_ge (hL.2.2.2.2.2.2 P hP a ha (q : ℝ) hqA haq.le hmin_le)
 
-/-- **Theorem (`\label{thm:main}`, lower elicited functional $T_{\min}$).** -/
+/-- **Theorem (Theorem 4.1, lower elicited functional $T_{\min}$).** -/
 theorem measurable_lowerElicitedFunctional {O : Set ℝ} {L : ℝ → ↥O → ℝ} {A : Set ℝ}
     {S : Set (ProbabilityMeasure ↥O)} (hL : IsConsistentLoss L A S) :
     Measurable (fun P : ↥S ↦ lowerElicitedFunctional L A P.1) := by
@@ -338,7 +337,7 @@ private lemma upperElicitedFunctional_eq_neg_lower {O : Set ℝ} {L : ℝ → �
       -upperElicitedFunctional L A P ∈ minimizerSet (fun a y ↦ L (-a) y) (-A) P)
   rw [upperElicitedFunctional_apply, lowerElicitedFunctional_apply] at *; linarith
 
-/-- **Theorem (`\label{thm:main}`, upper elicited functional $T_{\max}$).** -/
+/-- **Theorem (Theorem 4.1, upper elicited functional $T_{\max}$).** -/
 theorem measurable_upperElicitedFunctional {O : Set ℝ} {L : ℝ → ↥O → ℝ} {A : Set ℝ}
     {S : Set (ProbabilityMeasure ↥O)} (hL : IsConsistentLoss L A S) :
     Measurable (fun P : ↥S ↦ upperElicitedFunctional L A P.1) := by
@@ -377,7 +376,7 @@ private lemma bayesRiskFunctional_lt_iff_exists_rat {O : Set ℝ} {L : ℝ → �
       exact ⟨⟨q, hqA⟩, by linarith [hd.2]⟩
   · rintro ⟨⟨q, hqA⟩, hlt⟩; exact (bayesRiskFunctional_le_expectedLoss hL hP hqA).trans_lt hlt
 
-/-- **Theorem (`\label{thm:main}`, Bayes risk / entropy functional $T_{\mathrm{ent}}$).** -/
+/-- **Theorem (Theorem 4.1, Bayes risk / entropy functional $T_{\mathrm{ent}}$).** -/
 theorem measurable_bayesRiskFunctional {O : Set ℝ} {L : ℝ → ↥O → ℝ} {A : Set ℝ}
     {S : Set (ProbabilityMeasure ↥O)} (hL : IsConsistentLoss L A S) :
     Measurable (fun P : ↥S ↦ bayesRiskFunctional L A P.1) := by
@@ -439,93 +438,6 @@ end MainTheorem
 
 section PrivateHelpers
 
-private noncomputable def toUnivProba (P : ProbabilityMeasure ℝ) :
-    ProbabilityMeasure ↥(Set.univ : Set ℝ) := P.map (MeasurableEquiv.Set.univ ℝ).symm
-
-private lemma toUnivProba_map_val (P : ProbabilityMeasure ℝ) :
-    (toUnivProba P).map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) = P := by
-  apply ProbabilityMeasure.toMeasure_injective
-  simp only [toUnivProba, ProbabilityMeasure.toMeasure_map]
-  rw [Measure.map_map measurable_subtype_coe (MeasurableEquiv.Set.univ ℝ).symm.measurable]
-  have : (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∘ (MeasurableEquiv.Set.univ ℝ).symm = id := by
-    ext x; rfl
-  rw [this, Measure.map_id]
-
-private lemma measurable_pullback_univ {S₀ : Set (ProbabilityMeasure ℝ)}
-    {F : ProbabilityMeasure ↥(Set.univ : Set ℝ) → ℝ}
-    (hF : Measurable (fun Q : ↥{Q : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
-        Q.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ S₀} ↦ F Q.1))
-    {S : Set (ProbabilityMeasure ℝ)} (hS : S ⊆ S₀) :
-    Measurable (fun P : ↥S ↦ F (toUnivProba P.1)) := by
-  have hmeas_map : Measurable (fun P : ProbabilityMeasure ℝ ↦ toUnivProba P) := by
-    refine measurable_probabilityMeasure_iff_forall_evalProba.mpr fun B hB ↦ ?_
-    have heq : (fun P : ProbabilityMeasure ℝ ↦ evalProba B (toUnivProba P)) =
-        fun P : ProbabilityMeasure ℝ ↦ evalProba ((MeasurableEquiv.Set.univ ℝ).symm ⁻¹' B) P := by
-      ext P; simp only [toUnivProba, evalProba_apply, ProbabilityMeasure.toMeasure_map,
-        Measure.real, Measure.map_apply (MeasurableEquiv.Set.univ ℝ).symm.measurable hB]
-    rw [heq]; exact measurable_evalProba ((MeasurableEquiv.Set.univ ℝ).symm.measurable hB)
-  have hmap : Measurable (fun P : ↥S ↦
-      (⟨toUnivProba P.1, by
-        change (toUnivProba P.1).map Subtype.val ∈ S₀
-        rw [toUnivProba_map_val]; exact hS P.2⟩ :
-        ↥{Q : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
-          Q.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ S₀})) :=
-    Measurable.subtype_mk (hmeas_map.comp measurable_subtype_coe)
-  exact hF.comp hmap
-
-private lemma integrable_univ_iff (P : ProbabilityMeasure ↥(Set.univ : Set ℝ)) (f : ℝ → ℝ) :
-    Integrable (fun y : ↥(Set.univ : Set ℝ) ↦ f y.1) (P : Measure ↥(Set.univ : Set ℝ)) ↔
-      Integrable f ((P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) : ProbabilityMeasure ℝ) :
-        Measure ℝ) := by
-  rw [ProbabilityMeasure.toMeasure_map,
-    (MeasurableEmbedding.subtype_coe MeasurableSet.univ).integrable_map_iff]; rfl
-
-private lemma integral_univ_eq (P : ProbabilityMeasure ↥(Set.univ : Set ℝ)) (f : ℝ → ℝ) :
-    ∫ y : ↥(Set.univ : Set ℝ), f y.1 ∂(P : Measure ↥(Set.univ : Set ℝ)) =
-      ∫ y : ℝ, f y ∂((P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) : ProbabilityMeasure ℝ) :
-        Measure ℝ) := by
-  rw [ProbabilityMeasure.toMeasure_map,
-    (MeasurableEmbedding.subtype_coe MeasurableSet.univ).integral_map]
-
-private lemma integrable_id_of_sq {P : ProbabilityMeasure ℝ}
-    (h2 : Integrable (fun y : ℝ ↦ y ^ 2) (P : Measure ℝ)) :
-    Integrable (fun y : ℝ ↦ y) (P : Measure ℝ) := by
-  refine Integrable.mono' ((integrable_const (1 : ℝ)).add h2.norm)
-    measurable_id.aestronglyMeasurable (ae_of_all _ fun y ↦ ?_)
-  simp only [Real.norm_eq_abs, abs_pow]
-  rcases le_total |y| 1 with hy | hy
-  · exact hy.trans (le_add_of_nonneg_right (sq_nonneg _))
-  · have : |y| ≤ |y| ^ 2 := by nlinarith
-    exact this.trans (le_add_of_nonneg_left zero_le_one)
-
-private lemma convex_antitone_left {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f)
-    {M : Set ℝ} (hM_ne : M.Nonempty) (hM_min : ∀ m ∈ M, ∀ b : ℝ, f m ≤ f b)
-    {a₁ a₂ : ℝ} (hle : a₁ ≤ a₂) (hleft : ∀ m ∈ M, a₂ ≤ m) : f a₂ ≤ f a₁ := by
-  rcases hle.eq_or_lt with rfl | hlt; · exact le_rfl
-  obtain ⟨m₀, hm₀⟩ := hM_ne
-  rcases (hleft m₀ hm₀).eq_or_lt with rfl | ha₂m; · exact hM_min a₂ hm₀ a₁
-  have hden : 0 < m₀ - a₁ := by linarith
-  set t : ℝ := (a₂ - a₁) / (m₀ - a₁)
-  have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hlt.le) hden.le
-  have ht1 : t ≤ 1 := (div_le_one hden).mpr (by linarith)
-  have hcomb : (1 - t) * a₁ + t * m₀ = a₂ := by dsimp only [t]; field_simp [hden.ne']; ring
-  have hconv := hf.2 (Set.mem_univ a₁) (Set.mem_univ m₀) (sub_nonneg.mpr ht1) ht0 (by ring)
-  simp only [smul_eq_mul, hcomb] at hconv; have := hM_min m₀ hm₀ a₁; nlinarith
-
-private lemma convex_monotone_right {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f)
-    {M : Set ℝ} (hM_ne : M.Nonempty) (hM_min : ∀ m ∈ M, ∀ b : ℝ, f m ≤ f b)
-    {a₁ a₂ : ℝ} (hle : a₁ ≤ a₂) (hright : ∀ m ∈ M, m ≤ a₁) : f a₁ ≤ f a₂ := by
-  rcases hle.eq_or_lt with rfl | hlt; · exact le_rfl
-  obtain ⟨m₀, hm₀⟩ := hM_ne
-  rcases (hright m₀ hm₀).eq_or_lt with rfl | hma₁; · exact hM_min m₀ hm₀ a₂
-  have hden : 0 < a₂ - m₀ := by linarith
-  set t : ℝ := (a₁ - m₀) / (a₂ - m₀)
-  have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hma₁.le) hden.le
-  have ht1 : t ≤ 1 := (div_le_one hden).mpr (by linarith)
-  have hcomb : (1 - t) * m₀ + t * a₂ = a₁ := by dsimp only [t]; field_simp [hden.ne']; ring
-  have hconv := hf.2 (Set.mem_univ m₀) (Set.mem_univ a₂) (sub_nonneg.mpr ht1) ht0 (by ring)
-  simp only [smul_eq_mul, hcomb] at hconv; have := hM_min m₀ hm₀ a₂; nlinarith
-
 private lemma consistent_of_convexOn_univ {L : ℝ → ↥(Set.univ : Set ℝ) → ℝ}
     {S : Set (ProbabilityMeasure ↥(Set.univ : Set ℝ))} (hmeas : ∀ a : ℝ, Measurable (L a))
     (hint : ∀ a : ℝ, ∀ P ∈ S, Integrable (L a) (P : Measure ↥(Set.univ : Set ℝ)))
@@ -586,12 +498,12 @@ private lemma isStrictlyConsistentLoss_add_const
 
 end PrivateHelpers
 
-/-! ### Section 3: Variance and Expected Shortfall (`\label{ex:varianceES}`) -/
+/-! ### Section 3: Variance and Expected Shortfall (Example 4.3) -/
 
 section VarianceAndExpectedShortfall
 
-/-- The squared error loss function $L(a, y) = (a - y)^2$ (`\label{ex:varianceES}`, line 675). -/
-def squaredLoss (a y : ℝ) : ℝ := (a - y) ^ 2
+/-- The squared error loss function $L(a, y) = (a - y)^2$ (Example 4.3, line 675). -/
+@[expose] def squaredLoss (a y : ℝ) : ℝ := (a - y) ^ 2
 /-- Definitional unfolding of `squaredLoss`. -/
 theorem squaredLoss_def : squaredLoss = fun a y : ℝ ↦ (a - y) ^ 2 := rfl
 /-- Evaluation formula for `squaredLoss`. -/
@@ -622,7 +534,7 @@ theorem expectedLoss_squaredLoss_eq {P : ProbabilityMeasure ↥(Set.univ : Set �
   change varianceFunctional (P.map Subtype.val) + (2 * (μ - a) * μ + (a ^ 2 - μ ^ 2)) = _
   ring
 
-/-- **Strict consistency of squared loss (`\label{ex:varianceES}`).** -/
+/-- **Strict consistency of squared loss (Example 4.3).** -/
 theorem isStrictlyConsistentLoss_squaredLoss :
     IsStrictlyConsistentLoss (fun a (y : ↥(Set.univ : Set ℝ)) ↦ squaredLoss a y.1) Set.univ
       {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
@@ -682,7 +594,7 @@ theorem bayesRiskFunctional_squaredLoss_eq_varianceFunctional
     exact sub_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hsq (sq_nonneg _)))
   rw [bayesRiskFunctional_apply, expectedLoss_squaredLoss_eq hP, hmean, sub_self]; ring
 
-/-- **Measurability of variance via elicitability (`\label{ex:varianceES}`, line 677).** -/
+/-- **Measurability of variance via elicitability (Example 4.3, line 677).** -/
 theorem measurable_varianceFunctional_via_elicitability {S : Set (ProbabilityMeasure ℝ)}
     (hS : S ⊆ momentProbaSet (fun y : ℝ ↦ y ^ 2)) :
     Measurable (fun P : ↥S ↦ varianceFunctional P.1) := by
@@ -696,8 +608,8 @@ theorem measurable_varianceFunctional_via_elicitability {S : Set (ProbabilityMea
   rw [heq]; exact hm
 
 /-- Rockafellar–Uryasev excess-loss scoring function
-$L_\alpha(a, y) = a + (1 - \alpha)^{-1} \max(y - a, 0)$ (`\label{ex:varianceES}`, line 680). -/
-noncomputable def ruLoss (α a y : ℝ) : ℝ := a + (1 - α)⁻¹ * max (y - a) 0
+$L_\alpha(a, y) = a + (1 - \alpha)^{-1} \max(y - a, 0)$ (Example 4.3, line 680). -/
+@[expose] noncomputable def ruLoss (α a y : ℝ) : ℝ := a + (1 - α)⁻¹ * max (y - a) 0
 /-- Definitional unfolding of `ruLoss`. -/
 theorem ruLoss_def (α : ℝ) : ruLoss α = fun a y : ℝ ↦ a + (1 - α)⁻¹ * max (y - a) 0 := rfl
 /-- Evaluation formula for `ruLoss`. -/
@@ -720,7 +632,7 @@ theorem expectedLoss_ruLoss_eq_rockafellarUryasevObj (α a : ℝ)
   rw [integral_add (integrable_const a) (hmax.const_mul _), integral_const, probReal_univ,
     one_smul, integral_const_mul]
 
-/-- **Consistency of Rockafellar–Uryasev loss (`\label{ex:varianceES}`, line 680).** -/
+/-- **Consistency of Rockafellar–Uryasev loss (Example 4.3, line 680).** -/
 theorem isConsistentLoss_ruLoss {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
     IsConsistentLoss (fun a (y : ↥(Set.univ : Set ℝ)) ↦ ruLoss α a y.1) Set.univ
       {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
@@ -784,7 +696,7 @@ theorem bayesRiskFunctional_ruLoss_eq_expectedShortfall {α : ℝ} (hα : α ∈
   rw [bayesRiskFunctional_apply, expectedLoss_ruLoss_eq_rockafellarUryasevObj α _ hP]
   exact le_antisymm hle₁ (expectedShortfall_le_rockafellarUryasevObj hP hα _)
 
-/-- **Measurability of Expected Shortfall via elicitability (`\label{ex:varianceES}`).** -/
+/-- **Measurability of Expected Shortfall via elicitability (Example 4.3).** -/
 theorem measurable_expectedShortfall_via_elicitability {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {S : Set (ProbabilityMeasure ℝ)} (hS : S ⊆ integrableProbaSet ℝ) :
     Measurable (fun P : ↥S ↦ expectedShortfall (P.1 : Measure ℝ) α) := by
@@ -798,189 +710,300 @@ theorem measurable_expectedShortfall_via_elicitability {α : ℝ} (hα : α ∈ 
     rw [bayesRiskFunctional_ruLoss_eq_expectedShortfall hα hmem, toUnivProba_map_val]
   rw [heq]; exact hm
 
+/-- Lower Rockafellar–Uryasev shortfall loss scoring function
+$L_\alpha^-(a, y) = -a + \alpha^{-1} \max(a - y, 0)$ (Example 4.3, line 680),
+whose Bayes risk equals $-\mathrm{ES}_\alpha^-(\mathbb{P})$ with $q_\alpha^-(\mathbb{P})$ in its
+minimizer set (`EmbrechtsWang2015`, Lemmas 2.3 and 3.3). -/
+@[expose] noncomputable def lowerRuLoss (α a y : ℝ) : ℝ := -a + α⁻¹ * max (a - y) 0
+/-- Definitional unfolding of `lowerRuLoss`. -/
+theorem lowerRuLoss_def (α : ℝ) : lowerRuLoss α = fun a y : ℝ ↦ -a + α⁻¹ * max (a - y) 0 := rfl
+/-- Evaluation formula for `lowerRuLoss`. -/
+@[simp, grind =]
+theorem lowerRuLoss_apply (α a y : ℝ) : lowerRuLoss α a y = -a + α⁻¹ * max (a - y) 0 := rfl
+
+/-- Symmetry relating `lowerRuLoss` to `ruLoss`:
+`lowerRuLoss α a y = ruLoss (1 - α) (-a) (-y)`. -/
+theorem lowerRuLoss_eq_ruLoss (α a y : ℝ) :
+    lowerRuLoss α a y = ruLoss (1 - α) (-a) (-y) := by
+  simp only [lowerRuLoss_apply, ruLoss_apply]
+  have h1 : 1 - (1 - α) = α := by ring
+  have h2 : -y - -a = a - y := by ring
+  rw [h1, h2]
+
+private lemma expectedLoss_lowerRuLoss_eq_quantile (α a : ℝ)
+    {P : ProbabilityMeasure ↥(Set.univ : Set ℝ)}
+    (hP : P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ integrableProbaSet ℝ) :
+    expectedLoss (fun a (y : ↥(Set.univ : Set ℝ)) ↦ lowerRuLoss α a y.1) a P =
+      -a + α⁻¹ * ∫ u in Set.Ioo (0 : ℝ) 1,
+        max (a - (P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) : Measure ℝ).quantile u) 0 := by
+  have h1 : Integrable (fun y : ℝ ↦ y)
+      ((P.map Subtype.val : ProbabilityMeasure ℝ) : Measure ℝ) := hP
+  have hmax : Integrable (fun y : ℝ ↦ max (a - y) 0)
+      ((P.map Subtype.val : ProbabilityMeasure ℝ) : Measure ℝ) :=
+    ((integrable_const a).sub h1).sup (integrable_zero _ _ _)
+  rw [expectedLoss_apply, integral_univ_eq]
+  simp only [lowerRuLoss_apply]
+  rw [integral_add (integrable_const (-a)) (hmax.const_mul _), integral_const, probReal_univ,
+    one_smul, integral_const_mul]
+  congr 2
+  conv_lhs =>
+    rw [← Measure.map_quantile_volume_Ioo
+      (P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) : Measure ℝ)]
+  exact integral_map (Measure.measurable_quantile _).aemeasurable
+    (Continuous.aestronglyMeasurable (by fun_prop))
+
+private lemma lowerExpectedShortfallFunctional_eq_inv_mul_setIntegral_quantile {α : ℝ}
+    (hα : α ∈ Set.Ioo (0 : ℝ) 1) {Q : ProbabilityMeasure ℝ} (hQ : Q ∈ integrableProbaSet ℝ) :
+    lowerExpectedShortfallFunctional α Q =
+      α⁻¹ * ∫ u in Set.Ioo (0 : ℝ) α, (Q : Measure ℝ).quantile u := by
+  rw [lowerExpectedShortfallFunctional_apply, weightedQuantileFunctional_apply]
+  have hq : IntegrableOn (Q : Measure ℝ).quantile (Set.Ioo (0 : ℝ) 1) :=
+    (Measure.integrableOn_quantile_iff (Q : Measure ℝ)).mpr hQ
+  have h_eq : ∫ γ in Set.Ioo (0 : ℝ) 1,
+      (Q : Measure ℝ).quantile γ * Set.indicator (Set.Icc (0 : ℝ) α) (fun _ ↦ α⁻¹) γ =
+      ∫ γ in Set.Ioc (0 : ℝ) α ∪ Set.Ioo α 1,
+        (Q : Measure ℝ).quantile γ * Set.indicator (Set.Icc (0 : ℝ) α) (fun _ ↦ α⁻¹) γ := by
+    rw [Set.Ioc_union_Ioo_eq_Ioo hα.1.le hα.2]
+  have hdisj : Disjoint (Set.Ioc (0 : ℝ) α) (Set.Ioo α 1) :=
+    Set.disjoint_left.mpr fun _ hx₁ hx₂ ↦ hx₁.2.not_gt hx₂.1
+  have hint₁ : IntegrableOn
+      (fun γ ↦ (Q : Measure ℝ).quantile γ * Set.indicator (Set.Icc (0 : ℝ) α) (fun _ ↦ α⁻¹) γ)
+      (Set.Ioc (0 : ℝ) α) := by
+    have hq_loc : IntegrableOn (Q : Measure ℝ).quantile (Set.Ioc (0 : ℝ) α) :=
+      hq.mono_set fun _ hx ↦ ⟨hx.1, hx.2.trans_lt hα.2⟩
+    refine (hq_loc.mul_const α⁻¹).congr
+      (ae_restrict_of_forall_mem measurableSet_Ioc fun γ hγ ↦ ?_)
+    simp [Set.indicator_of_mem (Set.mem_Icc.mpr ⟨hγ.1.le, hγ.2⟩)]
+  have hint₂ : IntegrableOn
+      (fun γ ↦ (Q : Measure ℝ).quantile γ * Set.indicator (Set.Icc (0 : ℝ) α) (fun _ ↦ α⁻¹) γ)
+      (Set.Ioo α 1) := by
+    refine integrableOn_zero.congr_fun (fun γ hγ ↦ ?_) measurableSet_Ioo
+    have hnmem : γ ∉ Set.Icc (0 : ℝ) α := fun h ↦ hγ.1.not_ge h.2
+    simp [Set.indicator_of_notMem hnmem]
+  rw [h_eq, setIntegral_union hdisj measurableSet_Ioo hint₁ hint₂]
+  have hpart₁ : ∫ γ in Set.Ioc (0 : ℝ) α,
+      (Q : Measure ℝ).quantile γ * Set.indicator (Set.Icc (0 : ℝ) α) (fun _ ↦ α⁻¹) γ =
+      α⁻¹ * ∫ u in Set.Ioo (0 : ℝ) α, (Q : Measure ℝ).quantile u := by
+    have hcongr : ∫ γ in Set.Ioc (0 : ℝ) α,
+        (Q : Measure ℝ).quantile γ * Set.indicator (Set.Icc (0 : ℝ) α) (fun _ ↦ α⁻¹) γ =
+        ∫ γ in Set.Ioc (0 : ℝ) α, (Q : Measure ℝ).quantile γ * α⁻¹ :=
+      setIntegral_congr_fun measurableSet_Ioc fun γ hγ ↦ by
+        simp [Set.indicator_of_mem (Set.mem_Icc.mpr ⟨hγ.1.le, hγ.2⟩)]
+    rw [hcongr, integral_Ioc_eq_integral_Ioo, integral_mul_const, mul_comm]
+  have hpart₂ : ∫ γ in Set.Ioo α 1,
+      (Q : Measure ℝ).quantile γ * Set.indicator (Set.Icc (0 : ℝ) α) (fun _ ↦ α⁻¹) γ = 0 := by
+    have hcongr : ∫ γ in Set.Ioo α 1,
+        (Q : Measure ℝ).quantile γ * Set.indicator (Set.Icc (0 : ℝ) α) (fun _ ↦ α⁻¹) γ =
+        ∫ _ in Set.Ioo α 1, (0 : ℝ) :=
+      setIntegral_congr_fun measurableSet_Ioo fun γ hγ ↦ by
+        have hnmem : γ ∉ Set.Icc (0 : ℝ) α := fun h ↦ hγ.1.not_ge h.2
+        simp [Set.indicator_of_notMem hnmem]
+    rw [hcongr, integral_zero]
+  rw [hpart₁, hpart₂, add_zero]
+
+private lemma neg_lowerExpectedShortfall_le_expectedLoss_lowerRuLoss {α : ℝ}
+    (hα : α ∈ Set.Ioo (0 : ℝ) 1) {P : ProbabilityMeasure ↥(Set.univ : Set ℝ)}
+    (hP : P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ integrableProbaSet ℝ) (a : ℝ) :
+    -lowerExpectedShortfallFunctional α (P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ)) ≤
+      expectedLoss (fun a (y : ↥(Set.univ : Set ℝ)) ↦ lowerRuLoss α a y.1) a P := by
+  let Q : ProbabilityMeasure ℝ := P.map Subtype.val
+  let μ : Measure ℝ := (Q : Measure ℝ)
+  have h1 : Integrable (fun y : ℝ ↦ y) μ := hP
+  have hq : IntegrableOn μ.quantile (Set.Ioo (0 : ℝ) 1) :=
+    (Measure.integrableOn_quantile_iff μ).mpr h1
+  have hq_α : IntegrableOn μ.quantile (Set.Ioo (0 : ℝ) α) :=
+    hq.mono_set (Set.Ioo_subset_Ioo le_rfl hα.2.le)
+  have hcall_int : Integrable (fun y : ℝ ↦ max (a - y) 0) μ :=
+    ((integrable_const a).sub h1).sup (integrable_zero _ _ _)
+  have hmax_int : IntegrableOn (fun u ↦ max (a - μ.quantile u) 0) (Set.Ioo (0 : ℝ) 1) :=
+    (Measure.measurePreserving_quantile μ).integrable_comp_of_integrable hcall_int
+  have hsub_le : ∫ u in Set.Ioo (0 : ℝ) α, (a - μ.quantile u) ≤
+      ∫ u in Set.Ioo (0 : ℝ) 1, max (a - μ.quantile u) 0 :=
+    (setIntegral_mono_on ((integrableOn_const (by simp)).sub hq_α)
+      (hmax_int.mono_set (Set.Ioo_subset_Ioo le_rfl hα.2.le)) measurableSet_Ioo
+      fun _ _ ↦ le_max_left _ _).trans
+      (setIntegral_mono_set hmax_int (ae_of_all _ fun _ ↦ le_max_right _ _)
+        (ae_of_all _ (Set.Ioo_subset_Ioo le_rfl hα.2.le)))
+  have hsub_eq : ∫ u in Set.Ioo (0 : ℝ) α, (a - μ.quantile u) =
+      α * a - ∫ u in Set.Ioo (0 : ℝ) α, μ.quantile u := by
+    rw [integral_sub (integrableOn_const (by simp)) hq_α, setIntegral_const, Measure.real,
+      Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal hα.1.le, smul_eq_mul]
+  rw [expectedLoss_lowerRuLoss_eq_quantile α a hP,
+    lowerExpectedShortfallFunctional_eq_inv_mul_setIntegral_quantile hα hP]
+  have hmul := mul_le_mul_of_nonneg_left (hsub_eq ▸ hsub_le) (inv_nonneg.mpr hα.1.le)
+  rw [mul_sub, inv_mul_cancel_left₀ hα.1.ne'] at hmul
+  linarith
+
+private lemma expectedLoss_lowerRuLoss_valueAtRisk {α : ℝ}
+    (hα : α ∈ Set.Ioo (0 : ℝ) 1) {P : ProbabilityMeasure ↥(Set.univ : Set ℝ)}
+    (hP : P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ integrableProbaSet ℝ) :
+    expectedLoss (fun a (y : ↥(Set.univ : Set ℝ)) ↦ lowerRuLoss α a y.1)
+        (valueAtRiskFunctional α (P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ))) P =
+      -lowerExpectedShortfallFunctional α (P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ)) := by
+  let Q : ProbabilityMeasure ℝ := P.map Subtype.val
+  let μ : Measure ℝ := (Q : Measure ℝ)
+  set t := valueAtRiskFunctional α Q
+  have ht : t = μ.quantile α := valueAtRiskFunctional_eq_quantile α Q
+  have h1 : Integrable (fun y : ℝ ↦ y) μ := hP
+  have hq_α : IntegrableOn μ.quantile (Set.Ioo (0 : ℝ) α) :=
+    ((Measure.integrableOn_quantile_iff μ).mpr h1).mono_set (Set.Ioo_subset_Ioo le_rfl hα.2.le)
+  have h_sdiff : ∫ u in Set.Ioo (0 : ℝ) 1, max (t - μ.quantile u) 0 =
+      ∫ u in Set.Ioo (0 : ℝ) α, max (t - μ.quantile u) 0 :=
+    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioo
+      (Set.Ioo_subset_Ioo le_rfl hα.2.le) fun u hu ↦ by
+        rw [ht]
+        exact max_eq_right (sub_nonpos.mpr (Measure.monotoneOn_quantile μ hα hu.1
+          (not_lt.mp fun hlt ↦ hu.2 ⟨hu.1.1, hlt⟩)))
+  have h_congr : ∫ u in Set.Ioo (0 : ℝ) α, max (t - μ.quantile u) 0 =
+      ∫ u in Set.Ioo (0 : ℝ) α, (t - μ.quantile u) :=
+    setIntegral_congr_fun measurableSet_Ioo fun u hu ↦ by
+      rw [ht]
+      exact max_eq_left (sub_nonneg.mpr
+        (Measure.monotoneOn_quantile μ ⟨hu.1, hu.2.trans hα.2⟩ hα hu.2.le))
+  have hsub_eq : ∫ u in Set.Ioo (0 : ℝ) α, (t - μ.quantile u) =
+      α * t - ∫ u in Set.Ioo (0 : ℝ) α, μ.quantile u := by
+    rw [integral_sub (integrableOn_const (by simp)) hq_α, setIntegral_const, Measure.real,
+      Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal hα.1.le, smul_eq_mul]
+  rw [expectedLoss_lowerRuLoss_eq_quantile α t hP,
+    lowerExpectedShortfallFunctional_eq_inv_mul_setIntegral_quantile hα hP,
+    h_sdiff, h_congr, hsub_eq, mul_sub, inv_mul_cancel_left₀ hα.1.ne']
+  ring
+
+/-- **Consistency of the lower Rockafellar–Uryasev shortfall loss (Example 4.3,
+line 680).** -/
+theorem isConsistentLoss_lowerRuLoss {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
+    IsConsistentLoss (fun a (y : ↥(Set.univ : Set ℝ)) ↦ lowerRuLoss α a y.1) Set.univ
+      {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
+        P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ integrableProbaSet ℝ} := by
+  let L : ℝ → ↥(Set.univ : Set ℝ) → ℝ := fun a y ↦ lowerRuLoss α a y.1
+  have hmeas : ∀ a : ℝ, Measurable (L a) := fun _ ↦
+    measurable_const.add
+      (((measurable_const.sub measurable_subtype_coe).max measurable_const).const_mul _)
+  have hint : ∀ a : ℝ, ∀ P ∈ {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
+      P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ integrableProbaSet ℝ},
+      Integrable (L a) (P : Measure ↥(Set.univ : Set ℝ)) := by
+    intro a P hP
+    rw [integrable_univ_iff]
+    have h1 : Integrable (fun y : ℝ ↦ y)
+        ((P.map Subtype.val : ProbabilityMeasure ℝ) : Measure ℝ) := hP
+    exact (integrable_const (-a)).add
+      ((((integrable_const a).sub h1).sup (integrable_zero _ _ _)).const_mul _)
+  refine consistent_of_convexOn_univ hmeas hint (fun P hP ↦ ?_) (fun P hP ↦ ?_)
+  · refine ⟨convex_univ, fun a₁ _ a₂ _ u v hu hv huv ↦ ?_⟩
+    simp only [smul_eq_mul]
+    have hpt : ∀ y : ↥(Set.univ : Set ℝ),
+        L (u * a₁ + v * a₂) y ≤ u * L a₁ y + v * L a₂ y := fun y ↦ by
+      simp only [L, lowerRuLoss_apply]
+      have hlin : (u * a₁ + v * a₂) - y.1 = u * (a₁ - y.1) + v * (a₂ - y.1) := by
+        calc (u * a₁ + v * a₂) - y.1 = (u * a₁ + v * a₂) - (u + v) * y.1 := by rw [huv, one_mul]
+          _ = u * (a₁ - y.1) + v * (a₂ - y.1) := by ring
+      have hmax_le : max ((u * a₁ + v * a₂) - y.1) 0 ≤
+          u * max (a₁ - y.1) 0 + v * max (a₂ - y.1) 0 := by
+        rw [hlin]
+        exact max_le (add_le_add (mul_le_mul_of_nonneg_left (le_max_left _ _) hu)
+          (mul_le_mul_of_nonneg_left (le_max_left _ _) hv))
+          (add_nonneg (mul_nonneg hu (le_max_right _ _)) (mul_nonneg hv (le_max_right _ _)))
+      have hmul_le := mul_le_mul_of_nonneg_left hmax_le (inv_nonneg.mpr hα.1.le)
+      linarith
+    have hadd : u * expectedLoss L a₁ P + v * expectedLoss L a₂ P =
+        ∫ y : ↥(Set.univ : Set ℝ), (u * L a₁ y + v * L a₂ y)
+          ∂(P : Measure ↥(Set.univ : Set ℝ)) := by
+      simp only [expectedLoss_apply]
+      rw [← integral_const_mul, ← integral_const_mul,
+        ← integral_add ((hint a₁ P hP).const_mul u) ((hint a₂ P hP).const_mul v)]
+    rw [hadd, expectedLoss_apply]
+    exact integral_mono (hint _ P hP)
+      (((hint a₁ P hP).const_mul u).add ((hint a₂ P hP).const_mul v)) hpt
+  · have h1 : Integrable (fun y : ℝ ↦ y)
+        ((P.map Subtype.val : ProbabilityMeasure ℝ) : Measure ℝ) := hP
+    have hinv_gt : 1 < α⁻¹ := (one_lt_inv₀ hα.1).mpr hα.2
+    set mStar := lowerExpectedShortfallFunctional α (P.map Subtype.val)
+    have ha_le : ∀ a ∈ minimizerSet L Set.univ P,
+        expectedLoss L a P ≤ -mStar := by
+      intro a ha
+      have h0 := ha.2 (valueAtRiskFunctional α (P.map Subtype.val)) (Set.mem_univ _)
+      rwa [expectedLoss_lowerRuLoss_valueAtRisk hα hP] at h0
+    have hexp_eq : ∀ a : ℝ, expectedLoss L a P =
+        -a + α⁻¹ * ∫ y : ℝ, max (a - y) 0 ∂(P.map Subtype.val : Measure ℝ) := by
+      intro a
+      have hmax : Integrable (fun y : ℝ ↦ max (a - y) 0) (P.map Subtype.val : Measure ℝ) :=
+        ((integrable_const a).sub h1).sup (integrable_zero _ _ _)
+      rw [expectedLoss_apply, integral_univ_eq]
+      simp only [lowerRuLoss_apply]
+      rw [integral_add (integrable_const (-a)) (hmax.const_mul _), integral_const, probReal_univ,
+        one_smul, integral_const_mul]
+    refine ⟨⟨valueAtRiskFunctional α (P.map Subtype.val), ?_⟩,
+      ⟨mStar, fun a ha ↦ ?_⟩,
+      ⟨(α⁻¹ * (∫ y, y ∂(P.map Subtype.val : Measure ℝ)) - mStar) / (α⁻¹ - 1),
+        fun a ha ↦ ?_⟩⟩
+    · simp only [mem_minimizerSet_iff, Set.mem_univ, true_and,
+        expectedLoss_lowerRuLoss_valueAtRisk hα hP]
+      exact fun b _ ↦ neg_lowerExpectedShortfall_le_expectedLoss_lowerRuLoss hα hP b
+    · have hle := ha_le a ha
+      rw [hexp_eq] at hle
+      have hnonneg : 0 ≤ α⁻¹ * ∫ y : ℝ, max (a - y) 0 ∂(P.map Subtype.val : Measure ℝ) :=
+        mul_nonneg (inv_nonneg.mpr hα.1.le) (integral_nonneg fun _ ↦ le_max_right _ _)
+      linarith
+    · have hle := ha_le a ha
+      rw [hexp_eq] at hle
+      have hlin : ∫ y, (a - y) ∂(P.map Subtype.val : Measure ℝ) =
+          a - ∫ y, y ∂(P.map Subtype.val : Measure ℝ) := by
+        rw [integral_sub (integrable_const a) h1, integral_const, probReal_univ, one_smul]
+      have hint_le : a - ∫ y, y ∂(P.map Subtype.val : Measure ℝ) ≤
+          ∫ y, max (a - y) 0 ∂(P.map Subtype.val : Measure ℝ) := by
+        rw [← hlin]
+        exact integral_mono ((integrable_const a).sub h1)
+          (((integrable_const a).sub h1).sup (integrable_zero _ _ _)) fun y ↦ le_max_left _ _
+      have hmul := mul_le_mul_of_nonneg_left hint_le (inv_nonneg.mpr hα.1.le)
+      rw [le_div_iff₀ (sub_pos.mpr hinv_gt)]; nlinarith
+
+/-- $q_\alpha^-(\mathbb{P})$ belongs to the minimizer set of `lowerRuLoss α` on
+`integrableProbaSet ℝ` (`EmbrechtsWang2015`, Lemmas 2.3 and 3.3). -/
+theorem valueAtRiskFunctional_mem_minimizerSet_lowerRuLoss {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    {P : ProbabilityMeasure ↥(Set.univ : Set ℝ)}
+    (hP : P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ integrableProbaSet ℝ) :
+    valueAtRiskFunctional α (P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ)) ∈
+      minimizerSet (fun a (y : ↥(Set.univ : Set ℝ)) ↦ lowerRuLoss α a y.1) Set.univ P := by
+  refine ⟨Set.mem_univ _, fun b _ ↦ ?_⟩
+  rw [expectedLoss_lowerRuLoss_valueAtRisk hα hP]
+  exact neg_lowerExpectedShortfall_le_expectedLoss_lowerRuLoss hα hP b
+
+/-- `bayesRiskFunctional` of `lowerRuLoss α` equals `-lowerExpectedShortfallFunctional α`. -/
+theorem bayesRiskFunctional_lowerRuLoss_eq_neg_lowerExpectedShortfall {α : ℝ}
+    (hα : α ∈ Set.Ioo (0 : ℝ) 1) {P : ProbabilityMeasure ↥(Set.univ : Set ℝ)}
+    (hP : P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ integrableProbaSet ℝ) :
+    bayesRiskFunctional (fun a (y : ↥(Set.univ : Set ℝ)) ↦ lowerRuLoss α a y.1) Set.univ P =
+      -lowerExpectedShortfallFunctional α (P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ)) := by
+  have hmem := lowerElicitedFunctional_mem_minimizerSet (isConsistentLoss_lowerRuLoss hα) hP
+  have hle₁ := hmem.2 (valueAtRiskFunctional α (P.map Subtype.val)) (Set.mem_univ _)
+  rw [expectedLoss_lowerRuLoss_valueAtRisk hα hP] at hle₁
+  rw [bayesRiskFunctional_apply]
+  exact le_antisymm hle₁ (neg_lowerExpectedShortfall_le_expectedLoss_lowerRuLoss hα hP _)
+
+/-- **Measurability of lower Expected Shortfall via elicitability (Example 4.3,
+lines 680–682).** -/
+theorem measurable_lowerExpectedShortfall_via_elicitability {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    {S : Set (ProbabilityMeasure ℝ)} (hS : S ⊆ integrableProbaSet ℝ) :
+    Measurable (fun P : ↥S ↦ lowerExpectedShortfallFunctional α P.1) := by
+  have hm := (measurable_pullback_univ
+    (measurable_bayesRiskFunctional (isConsistentLoss_lowerRuLoss hα)) hS).neg
+  have heq : (fun P : ↥S ↦ lowerExpectedShortfallFunctional α P.1) = fun P : ↥S ↦
+      -bayesRiskFunctional (fun a (y : ↥(Set.univ : Set ℝ)) ↦ lowerRuLoss α a y.1) Set.univ
+        (toUnivProba P.1) := by
+    ext P
+    have hmem : (toUnivProba P.1).map Subtype.val ∈ integrableProbaSet ℝ := by
+      rw [toUnivProba_map_val]; exact hS P.2
+    rw [bayesRiskFunctional_lowerRuLoss_eq_neg_lowerExpectedShortfall hα hmem,
+      toUnivProba_map_val, neg_neg]
+  rw [heq]; exact hm
+
 end VarianceAndExpectedShortfall
 
 /-! ### Section 4: Expectiles and generalized $\tau$-quantiles -/
 
 section ExpectilesAndGeneralizedQuantiles
 
-/-- Asymmetric piecewise quadratic expectile loss $L_\tau(a, y) = |\mathbf{1}\{y \le a\} - \tau|
-(a - y)^2$ (line 665). -/
-noncomputable def expectileLoss (τ a y : ℝ) : ℝ :=
-  |Set.indicator (Set.Iic a) 1 y - τ| * (a - y) ^ 2
-/-- Definitional unfolding of `expectileLoss`. -/
-theorem expectileLoss_def (τ : ℝ) :
-    expectileLoss τ = fun a y : ℝ ↦ |Set.indicator (Set.Iic a) 1 y - τ| * (a - y) ^ 2 := rfl
-/-- Evaluation formula for `expectileLoss`. -/
-@[simp, grind =]
-theorem expectileLoss_apply (τ a y : ℝ) :
-    expectileLoss τ a y = |Set.indicator (Set.Iic a) 1 y - τ| * (a - y) ^ 2 := rfl
-
-/-- Modified expectile loss $\widetilde{L}_\tau(a, y) = L_\tau(a, y) - L_\tau(0, y)$ (line 666). -/
-noncomputable def modifiedExpectileLoss (τ a y : ℝ) : ℝ :=
-  expectileLoss τ a y - expectileLoss τ 0 y
-/-- Definitional unfolding of `modifiedExpectileLoss`. -/
-theorem modifiedExpectileLoss_def (τ : ℝ) :
-    modifiedExpectileLoss τ = fun a y : ℝ ↦ expectileLoss τ a y - expectileLoss τ 0 y := rfl
-/-- Evaluation formula for `modifiedExpectileLoss`. -/
-@[simp, grind =]
-theorem modifiedExpectileLoss_apply (τ a y : ℝ) :
-    modifiedExpectileLoss τ a y = expectileLoss τ a y - expectileLoss τ 0 y := rfl
-
-private lemma abs_ind_Iic_sub_le {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1) (a y : ℝ) :
-    |Set.indicator (Set.Iic a) 1 y - τ| ≤ 1 := by
-  by_cases hya : y ∈ Set.Iic a
-  · simp only [Set.indicator_of_mem hya, Pi.one_apply, abs_of_pos (sub_pos.mpr hτ.2)]
-    linarith [hτ.1]
-  · simp only [Set.indicator_of_notMem hya, zero_sub, abs_neg, abs_of_pos hτ.1]; exact hτ.2.le
-
-private lemma expectileLoss_of_le {τ a y : ℝ} (hτ : τ < 1) (hy : y ≤ a) :
-    expectileLoss τ a y = (1 - τ) * (a - y) ^ 2 := by
-  simp only [expectileLoss_apply, Set.indicator_of_mem (Set.mem_Iic.mpr hy), Pi.one_apply,
-    abs_of_pos (sub_pos.mpr hτ)]
-
-private lemma expectileLoss_of_gt {τ a y : ℝ} (hτ : 0 < τ) (hy : a < y) :
-    expectileLoss τ a y = τ * (a - y) ^ 2 := by
-  simp only [expectileLoss_apply, Set.indicator_of_notMem (Set.notMem_Iic.mpr hy),
-    zero_sub, abs_neg, abs_of_pos hτ]
-
-private lemma measurable_expectileLoss (τ a : ℝ) : Measurable (fun y : ℝ ↦ expectileLoss τ a y) :=
-  (continuous_abs.measurable.comp
-    ((measurable_const.indicator measurableSet_Iic).sub measurable_const)).mul
-    ((measurable_const.sub measurable_id).pow_const 2)
-
-private lemma abs_modifiedExpectileLoss_le {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1) (a y : ℝ) :
-    |modifiedExpectileLoss τ a y| ≤ 2 * a ^ 2 + 2 * |a| * |y| := by
-  have h1τ : 0 < 1 - τ := sub_pos.mpr hτ.2
-  have h_le_abs : -(|a| * |y|) ≤ a * y ∧ a * y ≤ |a| * |y| := by
-    rw [← abs_mul a y]; exact ⟨neg_abs_le _, le_abs_self _⟩
-  have habs_quad : |a ^ 2 - 2 * a * y| ≤ 2 * a ^ 2 + 2 * |a| * |y| := by
-    rw [abs_le]; constructor <;> nlinarith [sq_nonneg a, abs_nonneg a, abs_nonneg y]
-  rcases le_or_gt y a with hya | hya <;> rcases le_or_gt y 0 with hy0 | hy0
-  · rw [modifiedExpectileLoss_apply, expectileLoss_of_le hτ.2 hya, expectileLoss_of_le hτ.2 hy0,
-      show (1 - τ) * (a - y) ^ 2 - (1 - τ) * (0 - y) ^ 2 = (1 - τ) * (a ^ 2 - 2 * a * y) by ring,
-      abs_mul, abs_of_pos h1τ]
-    nlinarith [hτ.1, abs_nonneg (a ^ 2 - 2 * a * y)]
-  · rw [modifiedExpectileLoss_apply, expectileLoss_of_le hτ.2 hya, expectileLoss_of_gt hτ.1 hy0,
-      show (1 - τ) * (a - y) ^ 2 - τ * (0 - y) ^ 2 =
-        (1 - τ) * (a ^ 2 - 2 * a * y) + (1 - 2 * τ) * y ^ 2 by ring, abs_le]
-    have hy_sq : y ^ 2 ≤ a ^ 2 := by nlinarith
-    constructor <;> nlinarith [hτ.1, sq_nonneg a, sq_nonneg y, abs_nonneg a, abs_nonneg y]
-  · rw [modifiedExpectileLoss_apply, expectileLoss_of_gt hτ.1 hya, expectileLoss_of_le hτ.2 hy0,
-      show τ * (a - y) ^ 2 - (1 - τ) * (0 - y) ^ 2 =
-        τ * (a ^ 2 - 2 * a * y) - (1 - 2 * τ) * y ^ 2 by ring, abs_le]
-    have hy_sq : y ^ 2 ≤ a ^ 2 := by nlinarith
-    constructor <;> nlinarith [hτ.1, sq_nonneg a, sq_nonneg y, abs_nonneg a, abs_nonneg y]
-  · rw [modifiedExpectileLoss_apply, expectileLoss_of_gt hτ.1 hya, expectileLoss_of_gt hτ.1 hy0,
-      show τ * (a - y) ^ 2 - τ * (0 - y) ^ 2 = τ * (a ^ 2 - 2 * a * y) by ring,
-      abs_mul, abs_of_pos hτ.1]
-    nlinarith [hτ.2, abs_nonneg (a ^ 2 - 2 * a * y)]
-
-private lemma modifiedExpectileLoss_ge {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1) (a y : ℝ) :
-    min (1 - τ) τ * a ^ 2 - 3 * |a| * |y| ≤ modifiedExpectileLoss τ a y := by
-  have h1τ : 0 < 1 - τ := sub_pos.mpr hτ.2
-  have h1τ_le : 1 - τ ≤ 1 := by linarith [hτ.1]
-  have hca1 : min (1 - τ) τ * a ^ 2 ≤ (1 - τ) * a ^ 2 :=
-    mul_le_mul_of_nonneg_right (min_le_left _ _) (sq_nonneg a)
-  have hca2 : min (1 - τ) τ * a ^ 2 ≤ τ * a ^ 2 :=
-    mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg a)
-  have h_le_abs : a * y ≤ |a| * |y| := abs_mul a y ▸ le_abs_self _
-  have hay1 : (1 - τ) * (a * y) ≤ |a| * |y| := by
-    rcases le_or_gt (a * y) 0 with h | h
-    · exact (mul_nonpos_of_nonneg_of_nonpos h1τ.le h).trans
-        (mul_nonneg (abs_nonneg a) (abs_nonneg y))
-    · exact (mul_le_mul_of_nonneg_right h1τ_le h.le).trans (by linarith)
-  have hay2 : τ * (a * y) ≤ |a| * |y| := by
-    rcases le_or_gt (a * y) 0 with h | h
-    · exact (mul_nonpos_of_nonneg_of_nonpos hτ.1.le h).trans
-        (mul_nonneg (abs_nonneg a) (abs_nonneg y))
-    · exact (mul_le_mul_of_nonneg_right hτ.2.le h.le).trans (by linarith)
-  rcases le_or_gt y a with hya | hya <;> rcases le_or_gt y 0 with hy0 | hy0
-  · rw [modifiedExpectileLoss_apply, expectileLoss_of_le hτ.2 hya, expectileLoss_of_le hτ.2 hy0]
-    nlinarith [abs_nonneg a, abs_nonneg y]
-  · rw [modifiedExpectileLoss_apply, expectileLoss_of_le hτ.2 hya, expectileLoss_of_gt hτ.1 hy0]
-    have hy_sq : y ^ 2 ≤ |a| * |y| := by
-      rw [abs_of_pos (hy0.trans_le hya), abs_of_pos hy0]; nlinarith
-    nlinarith [sq_nonneg y, abs_nonneg a, abs_nonneg y]
-  · rw [modifiedExpectileLoss_apply, expectileLoss_of_gt hτ.1 hya, expectileLoss_of_le hτ.2 hy0]
-    have hy_sq : y ^ 2 ≤ |a| * |y| := by
-      rw [abs_of_neg (hya.trans_le hy0), abs_of_nonpos hy0]; nlinarith
-    nlinarith [sq_nonneg y, abs_nonneg a, abs_nonneg y]
-  · rw [modifiedExpectileLoss_apply, expectileLoss_of_gt hτ.1 hya, expectileLoss_of_gt hτ.1 hy0]
-    nlinarith [abs_nonneg a, abs_nonneg y]
-
-private lemma convexOn_sq_max_linear (k b : ℝ) :
-    ConvexOn ℝ Set.univ (fun a : ℝ ↦ (max (k * a + b) 0) ^ 2) := by
-  refine ⟨convex_univ, fun u _ v _ α β hα hβ hαβ ↦ ?_⟩
-  simp only [smul_eq_mul]
-  have hlin : k * (α * u + β * v) + b = α * (k * u + b) + β * (k * v + b) := by
-    calc k * (α * u + β * v) + b = k * (α * u + β * v) + (α + β) * b := by rw [hαβ, one_mul]
-      _ = α * (k * u + b) + β * (k * v + b) := by ring
-  have hmax : max (k * (α * u + β * v) + b) 0 ≤ α * max (k * u + b) 0 + β * max (k * v + b) 0 := by
-    rw [hlin]
-    exact max_le (add_le_add (mul_le_mul_of_nonneg_left (le_max_left _ _) hα)
-      (mul_le_mul_of_nonneg_left (le_max_left _ _) hβ))
-      (add_nonneg (mul_nonneg hα (le_max_right _ _)) (mul_nonneg hβ (le_max_right _ _)))
-  have h1 : (max (k * (α * u + β * v) + b) 0) ^ 2 ≤
-      (α * max (k * u + b) 0 + β * max (k * v + b) 0) ^ 2 :=
-    pow_le_pow_left₀ (le_max_right _ _) hmax 2
-  have hdiff : (α * (max (k * u + b) 0) ^ 2 + β * (max (k * v + b) 0) ^ 2) -
-      (α * max (k * u + b) 0 + β * max (k * v + b) 0) ^ 2 =
-      α * β * (max (k * u + b) 0 - max (k * v + b) 0) ^ 2 := by
-    calc (α * (max (k * u + b) 0) ^ 2 + β * (max (k * v + b) 0) ^ 2) -
-          (α * max (k * u + b) 0 + β * max (k * v + b) 0) ^ 2
-        = (α + β) * (α * (max (k * u + b) 0) ^ 2 + β * (max (k * v + b) 0) ^ 2) -
-            (α * max (k * u + b) 0 + β * max (k * v + b) 0) ^ 2 := by rw [hαβ, one_mul]
-      _ = α * β * (max (k * u + b) 0 - max (k * v + b) 0) ^ 2 := by ring
-  have hnn : 0 ≤ α * β * (max (k * u + b) 0 - max (k * v + b) 0) ^ 2 :=
-    mul_nonneg (mul_nonneg hα hβ) (sq_nonneg _)
-  linarith
-
-private lemma modifiedExpectileLoss_strong_convex {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
-    (a₁ a₂ y : ℝ) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    modifiedExpectileLoss τ ((1 - t) * a₁ + t * a₂) y ≤
-      (1 - t) * modifiedExpectileLoss τ a₁ y + t * modifiedExpectileLoss τ a₂ y -
-        min (1 - τ) τ * t * (1 - t) * (a₁ - a₂) ^ 2 := by
-  set c := min (1 - τ) τ
-  have hc1 : 0 ≤ (1 - τ) - c := sub_nonneg.mpr (min_le_left _ _)
-  have hc2 : 0 ≤ τ - c := sub_nonneg.mpr (min_le_right _ _)
-  let h : ℝ → ℝ := fun a ↦ modifiedExpectileLoss τ a y - c * (a - y) ^ 2
-  have hh_eq : ∀ a : ℝ, h a + expectileLoss τ 0 y =
-      max (((1 - τ) - c) * (max (1 * a + (-y)) 0) ^ 2)
-        ((τ - c) * (max ((-1) * a + y) 0) ^ 2) := by
-    intro a; dsimp only [h]; rw [modifiedExpectileLoss_apply]
-    rw [show 1 * a + (-y) = a - y by ring, show (-1) * a + y = y - a by ring]
-    rcases le_or_gt y a with hya | hya
-    · rw [expectileLoss_of_le hτ.2 hya, max_eq_left (sub_nonneg.mpr hya),
-        max_eq_right (sub_nonpos.mpr hya)]
-      have hnn : 0 ≤ ((1 - τ) - c) * (a - y) ^ 2 := mul_nonneg hc1 (sq_nonneg _)
-      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
-      rw [max_eq_left hnn]; ring
-    · rw [expectileLoss_of_gt hτ.1 hya, max_eq_right (sub_nonpos.mpr hya.le),
-        max_eq_left (sub_nonneg.mpr hya.le)]
-      have hnn : 0 ≤ (τ - c) * (y - a) ^ 2 := mul_nonneg hc2 (sq_nonneg _)
-      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
-      rw [max_eq_right hnn]; ring
-  have hh_conv := (((convexOn_sq_max_linear 1 (-y)).smul hc1).sup
-    ((convexOn_sq_max_linear (-1) y).smul hc2)).2
-      (Set.mem_univ a₁) (Set.mem_univ a₂) (sub_nonneg.mpr ht1) ht0 (by ring)
-  simp only [Pi.sup_apply, smul_eq_mul] at hh_conv
-  rw [← hh_eq, ← hh_eq, ← hh_eq] at hh_conv; dsimp only [h] at hh_conv
-  have hquad : c * ((1 - t) * a₁ + t * a₂ - y) ^ 2 =
-      (1 - t) * (c * (a₁ - y) ^ 2) + t * (c * (a₂ - y) ^ 2) - c * t * (1 - t) * (a₁ - a₂) ^ 2 := by
-    ring
-  linarith
-
-private lemma integrable_modifiedExpectileLoss {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1) (a : ℝ)
-    {P : ProbabilityMeasure ℝ} (hP : P ∈ integrableProbaSet ℝ) :
-    Integrable (modifiedExpectileLoss τ a) (P : Measure ℝ) := by
-  have h1 : Integrable id (P : Measure ℝ) := hP
-  refine Integrable.mono' ((integrable_const (2 * a ^ 2)).add (h1.norm.const_mul (2 * |a|)))
-    ((measurable_expectileLoss τ a).sub (measurable_expectileLoss τ 0)).aestronglyMeasurable
-    (ae_of_all _ fun y ↦ ?_)
-  simpa only [Pi.add_apply, Real.norm_eq_abs, id_eq] using abs_modifiedExpectileLoss_le hτ a y
-
-/-- **Strict consistency of modified expectile loss (`Section \ref{sec:elicitable}`, line 666).** -/
+/-- **Strict consistency of modified expectile loss (Section 4, line 666).** -/
 theorem isStrictlyConsistentLoss_modifiedExpectileLoss {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1) :
     IsStrictlyConsistentLoss (fun a (y : ↥(Set.univ : Set ℝ)) ↦ modifiedExpectileLoss τ a y.1)
       Set.univ {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
@@ -993,27 +1016,10 @@ theorem isStrictlyConsistentLoss_modifiedExpectileLoss {τ : ℝ} (hτ : τ ∈ 
   have hstrong : ∀ P ∈ S, ∀ a₁ a₂ t : ℝ, 0 ≤ t → t ≤ 1 →
       expectedLoss L ((1 - t) * a₁ + t * a₂) P ≤
         (1 - t) * expectedLoss L a₁ P + t * expectedLoss L a₂ P -
-          min (1 - τ) τ * t * (1 - t) * (a₁ - a₂) ^ 2 := by
-    intro P hP a₁ a₂ t ht0 ht1
+          min (1 - τ) τ * t * (1 - t) * (a₁ - a₂) ^ 2 := fun P hP a₁ a₂ t ht0 ht1 ↦ by
     rw [expectedLoss_apply, expectedLoss_apply, expectedLoss_apply, integral_univ_eq,
       integral_univ_eq, integral_univ_eq]
-    have ha1 := (integrable_modifiedExpectileLoss hτ a₁ hP).const_mul (1 - t)
-    have ha2 := (integrable_modifiedExpectileLoss hτ a₂ hP).const_mul t
-    have hrhs : ((1 - t) * ∫ y, modifiedExpectileLoss τ a₁ y ∂(P.map Subtype.val : Measure ℝ)) +
-        (t * ∫ y, modifiedExpectileLoss τ a₂ y ∂(P.map Subtype.val : Measure ℝ)) -
-        min (1 - τ) τ * t * (1 - t) * (a₁ - a₂) ^ 2 =
-        ∫ y, ((1 - t) * modifiedExpectileLoss τ a₁ y + t * modifiedExpectileLoss τ a₂ y -
-          min (1 - τ) τ * t * (1 - t) * (a₁ - a₂) ^ 2) ∂(P.map Subtype.val : Measure ℝ) := by
-      rw [integral_sub (f := fun y ↦ (1 - t) * modifiedExpectileLoss τ a₁ y +
-            t * modifiedExpectileLoss τ a₂ y)
-          (g := fun _ ↦ min (1 - τ) τ * t * (1 - t) * (a₁ - a₂) ^ 2)
-          (ha1.add ha2) (integrable_const _),
-        integral_add ha1 ha2, integral_const_mul, integral_const_mul, integral_const,
-        probReal_univ, one_smul]
-    rw [hrhs]
-    exact integral_mono (integrable_modifiedExpectileLoss hτ _ hP)
-      ((ha1.add ha2).sub (integrable_const _))
-      fun y ↦ modifiedExpectileLoss_strong_convex hτ a₁ a₂ y ht0 ht1
+    exact strong_convex_integral_modifiedExpectileLoss hτ hP a₁ a₂ t ht0 ht1
   have hconv : ∀ P ∈ S, ConvexOn ℝ Set.univ (fun a ↦ expectedLoss L a P) := by
     intro P hP; refine ⟨convex_univ, fun a₁ _ a₂ _ α β hα hβ hαβ ↦ ?_⟩
     have hα_eq : α = 1 - β := by linarith
@@ -1026,32 +1032,15 @@ theorem isStrictlyConsistentLoss_modifiedExpectileLoss {τ : ℝ} (hτ : τ ∈ 
   refine ⟨consistent_of_convexOn_univ
       (fun a ↦ ((measurable_expectileLoss τ a).sub (measurable_expectileLoss τ 0)).comp
         measurable_subtype_coe) hint hconv (fun P hP ↦ ?_), fun P hP m₁ hm₁ m₂ hm₂ ↦ ?_⟩
-  · have h1 : Integrable id ((P.map Subtype.val : ProbabilityMeasure ℝ) : Measure ℝ) := hP
-    set c := min (1 - τ) τ; have hc_pos : 0 < c := lt_min (sub_pos.mpr hτ.2) hτ.1
-    set M₁ := ∫ y : ℝ, |y| ∂(P.map Subtype.val : Measure ℝ)
-    have hM₁ : 0 ≤ M₁ := integral_nonneg fun _ ↦ abs_nonneg _
-    set R := (3 * M₁ + 1) / c; have hR : 0 < R := div_pos (by linarith) hc_pos
+  · obtain ⟨R, hR, hcoercive⟩ := coercive_integral_modifiedExpectileLoss hτ hP
     have hcont : Continuous (fun a ↦ expectedLoss L a P) :=
       continuousOn_univ.mp ((hconv P hP).continuousOn isOpen_univ)
-    obtain ⟨m₀, _, hm₀⟩ := isCompact_Icc (a := -R) (b := R).exists_isMinOn
-      (Set.nonempty_Icc.mpr (by linarith)) hcont.continuousOn
     have hg0 : expectedLoss L 0 P = 0 := by
       simp [L, expectedLoss_apply, modifiedExpectileLoss_apply]
-    have hcoercive : ∀ a : ℝ, R < |a| → expectedLoss L 0 P < expectedLoss L a P := by
-      intro a haR; rw [hg0, expectedLoss_apply, integral_univ_eq]
-      have hy_abs : Integrable (fun y : ℝ ↦ |y|) (P.map Subtype.val : Measure ℝ) := h1.norm
-      have hlin : ∫ y, (c * a ^ 2 - 3 * |a| * |y|) ∂(P.map Subtype.val : Measure ℝ) =
-          c * a ^ 2 - 3 * |a| * M₁ := by
-        rw [integral_sub (integrable_const _) (hy_abs.const_mul _),
-          integral_const, probReal_univ, one_smul, integral_const_mul]
-      have hlow : c * a ^ 2 - 3 * |a| * M₁ ≤
-          ∫ y, modifiedExpectileLoss τ a y ∂(P.map Subtype.val : Measure ℝ) := by
-        rw [← hlin]; exact integral_mono ((integrable_const _).sub (hy_abs.const_mul _))
-          (integrable_modifiedExpectileLoss hτ a hP) (modifiedExpectileLoss_ge hτ a)
-      have ha_pos : 0 < |a| := hR.trans haR
-      have hmul : 3 * M₁ + 1 < |a| * c := (div_lt_iff₀ hc_pos).mp haR
-      have hsq_abs : a ^ 2 = |a| ^ 2 := (_root_.sq_abs a).symm
-      nlinarith
+    have hcoercive' : ∀ a : ℝ, R < |a| → expectedLoss L 0 P < expectedLoss L a P :=
+      fun a haR ↦ by rw [hg0, expectedLoss_apply, integral_univ_eq]; exact hcoercive a haR
+    obtain ⟨m₀, _, hm₀⟩ := isCompact_Icc (a := -R) (b := R).exists_isMinOn
+      (Set.nonempty_Icc.mpr (by linarith)) hcont.continuousOn
     refine ⟨⟨m₀, Set.mem_univ m₀, fun b _ ↦ ?_⟩, ⟨-R, fun m hm ↦ ?_⟩, ⟨R, fun m hm ↦ ?_⟩⟩
     · by_cases hbR : b ∈ Set.Icc (-R) R
       · exact hm₀ hbR
@@ -1060,12 +1049,12 @@ theorem isStrictlyConsistentLoss_modifiedExpectileLoss {τ : ℝ} (hτ : τ ∈ 
           rcases hbR with hlt | hgt
           · rw [abs_of_neg (by linarith)]; linarith
           · rw [abs_of_pos (by linarith)]; exact hgt
-        exact (hm₀ ⟨by linarith, by linarith⟩).trans (hcoercive b hb_abs).le
+        exact (hm₀ ⟨by linarith, by linarith⟩).trans (hcoercive' b hb_abs).le
     · by_contra hlt; push Not at hlt
-      exact (hcoercive m (by rw [abs_of_neg (by linarith)]; linarith)).not_ge
+      exact (hcoercive' m (by rw [abs_of_neg (by linarith)]; linarith)).not_ge
         (hm.2 0 (Set.mem_univ 0))
     · by_contra hgt; push Not at hgt
-      exact (hcoercive m (by rw [abs_of_pos (by linarith)]; exact hgt)).not_ge
+      exact (hcoercive' m (by rw [abs_of_pos (by linarith)]; exact hgt)).not_ge
         (hm.2 0 (Set.mem_univ 0))
   · have hc_pos : 0 < min (1 - τ) τ := lt_min (sub_pos.mpr hτ.2) hτ.1
     have hmid := hstrong P hP m₁ m₂ (1 / 2) (by norm_num) (by norm_num)
@@ -1076,7 +1065,7 @@ theorem isStrictlyConsistentLoss_modifiedExpectileLoss {τ : ℝ} (hτ : τ ∈ 
     exact sub_eq_zero.mp (sq_eq_zero_iff.mp hsq0)
 
 /-- The $\tau$-expectile functional $e_\tau(\mathbb{P})$ on `ProbabilityMeasure ℝ` (line 661). -/
-noncomputable def expectileFunctional (τ : ℝ) (P : ProbabilityMeasure ℝ) : ℝ :=
+@[expose] noncomputable def expectileFunctional (τ : ℝ) (P : ProbabilityMeasure ℝ) : ℝ :=
   lowerElicitedFunctional (fun a (y : ↥(Set.univ : Set ℝ)) ↦ modifiedExpectileLoss τ a y.1)
     Set.univ (P.map (MeasurableEquiv.Set.univ ℝ).symm)
 /-- Definitional unfolding of `expectileFunctional`. -/
@@ -1091,87 +1080,12 @@ theorem expectileFunctional_apply (τ : ℝ) (P : ProbabilityMeasure ℝ) :
       lowerElicitedFunctional (fun a (y : ↥(Set.univ : Set ℝ)) ↦ modifiedExpectileLoss τ a y.1)
         Set.univ (P.map (MeasurableEquiv.Set.univ ℝ).symm) := rfl
 
-/-- **Measurability of $\tau$-expectiles (`Section \ref{sec:elicitable}`, line 666).** -/
+/-- **Measurability of $\tau$-expectiles (Section 4, line 666).** -/
 theorem measurable_expectileFunctional {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
     {S : Set (ProbabilityMeasure ℝ)} (hS : S ⊆ integrableProbaSet ℝ) :
     Measurable (fun P : ↥S ↦ expectileFunctional τ P.1) :=
   measurable_pullback_univ
     (measurable_lowerElicitedFunctional (isStrictlyConsistentLoss_modifiedExpectileLoss hτ).1) hS
-
-private lemma hasDerivAt_modifiedExpectileLoss {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1) (y x : ℝ) :
-    HasDerivAt (fun a ↦ modifiedExpectileLoss τ a y)
-      (2 * |Set.indicator (Set.Iic x) 1 y - τ| * (x - y)) x := by
-  have hsq_d : HasDerivAt (fun a : ℝ ↦ (a - y) ^ 2) (2 * (x - y)) x := by
-    have h1 : HasDerivAt (fun a : ℝ ↦ a - y) 1 x := (hasDerivAt_id x).sub_const y
-    change HasDerivAt ((fun a : ℝ ↦ a - y) ^ 2) (2 * (x - y)) x
-    exact (h1.pow 2).congr_deriv (by simp [two_mul])
-  rcases lt_trichotomy y x with hyx | hyx | hxy
-  · have h_ev : (fun a ↦ modifiedExpectileLoss τ a y) =ᶠ[𝓝 x]
-        fun a ↦ (1 - τ) * (a - y) ^ 2 - expectileLoss τ 0 y := by
-      filter_upwards [eventually_gt_nhds hyx] with a ha
-      rw [modifiedExpectileLoss_apply, expectileLoss_of_le hτ.2 ha.le]
-    have hd : HasDerivAt (fun a ↦ (1 - τ) * (a - y) ^ 2 - expectileLoss τ 0 y)
-        (2 * (1 - τ) * (x - y)) x :=
-      ((hsq_d.const_mul (1 - τ)).sub_const _).congr_deriv (by ring)
-    have hval : 2 * |Set.indicator (Set.Iic x) 1 y - τ| * (x - y) = 2 * (1 - τ) * (x - y) := by
-      simp only [Set.indicator_of_mem (Set.mem_Iic.mpr hyx.le), Pi.one_apply,
-        abs_of_pos (sub_pos.mpr hτ.2)]
-    rw [hval]; exact hd.congr_of_eventuallyEq h_ev
-  · subst hyx
-    rw [hasDerivAt_iff_tendsto_slope_zero,
-      show 2 * |Set.indicator (Set.Iic y) 1 y - τ| * (y - y) = 0 by simp]
-    refine squeeze_zero_norm' (a := fun t : ℝ ↦ |t|) ?_
-      (by simpa using (continuous_abs.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds)
-    filter_upwards [self_mem_nhdsWithin] with t ht
-    rw [Set.mem_compl_iff, Set.mem_singleton_iff] at ht
-    simp only [smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_inv]
-    have hsub : modifiedExpectileLoss τ (y + t) y - modifiedExpectileLoss τ y y =
-        |Set.indicator (Set.Iic (y + t)) 1 y - τ| * t ^ 2 := by
-      simp [modifiedExpectileLoss_apply, expectileLoss_apply]
-    rw [hsub, abs_mul, abs_of_nonneg (abs_nonneg _), abs_of_nonneg (sq_nonneg t)]
-    calc |t|⁻¹ * (|Set.indicator (Set.Iic (y + t)) 1 y - τ| * t ^ 2)
-        ≤ |t|⁻¹ * (1 * t ^ 2) :=
-          mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_right (abs_ind_Iic_sub_le hτ (y + t) y) (sq_nonneg _))
-            (inv_nonneg.mpr (abs_nonneg _))
-      _ = |t| := by rw [← _root_.sq_abs]; field_simp [abs_ne_zero.mpr ht]
-  · have h_ev : (fun a ↦ modifiedExpectileLoss τ a y) =ᶠ[𝓝 x]
-        fun a ↦ τ * (a - y) ^ 2 - expectileLoss τ 0 y := by
-      filter_upwards [eventually_lt_nhds hxy] with a ha
-      rw [modifiedExpectileLoss_apply, expectileLoss_of_gt hτ.1 ha]
-    have hd : HasDerivAt (fun a ↦ τ * (a - y) ^ 2 - expectileLoss τ 0 y)
-        (2 * τ * (x - y)) x :=
-      ((hsq_d.const_mul τ).sub_const _).congr_deriv (by ring)
-    have hval : 2 * |Set.indicator (Set.Iic x) 1 y - τ| * (x - y) = 2 * τ * (x - y) := by
-      simp only [Set.indicator_of_notMem (Set.notMem_Iic.mpr hxy), zero_sub, abs_neg,
-        abs_of_pos hτ.1]
-    rw [hval]; exact hd.congr_of_eventuallyEq h_ev
-
-private lemma diffQuot_modifiedExpectileLoss_bound {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
-    {x h y : ℝ} (hh0 : h ≠ 0) (hh1 : |h| ≤ 1) :
-    |(modifiedExpectileLoss τ (x + h) y - modifiedExpectileLoss τ x y) / h| ≤
-      2 * (|x| + 1 + |y|) := by
-  have hbd : ∀ z ∈ Set.Icc (min x (x + h)) (max x (x + h)),
-      ‖deriv (fun a ↦ modifiedExpectileLoss τ a y) z‖ ≤ 2 * (|x| + 1 + |y|) := by
-    intro z hz
-    rw [(hasDerivAt_modifiedExpectileLoss hτ y z).deriv, Real.norm_eq_abs, abs_mul, abs_mul,
-      Nat.abs_ofNat, abs_of_nonneg (abs_nonneg _)]
-    have h_abs_h := abs_le.mp hh1; have hx_abs := abs_le.mp (le_rfl : |x| ≤ |x|)
-    have hz_abs : |z| ≤ |x| + 1 := by
-      rw [abs_le]; have := hz.1; have := hz.2
-      have : x - 1 ≤ min x (x + h) := le_min (by linarith) (by linarith)
-      have : max x (x + h) ≤ x + 1 := max_le (by linarith) (by linarith)
-      constructor <;> linarith
-    calc 2 * |Set.indicator (Set.Iic z) 1 y - τ| * |z - y|
-        ≤ 2 * 1 * (|x| + 1 + |y|) :=
-          mul_le_mul (mul_le_mul_of_nonneg_left (abs_ind_Iic_sub_le hτ z y) zero_le_two)
-            ((abs_sub z y).trans (add_le_add hz_abs le_rfl)) (abs_nonneg _) (by positivity)
-      _ = 2 * (|x| + 1 + |y|) := by ring
-  have hmvt := (convex_Icc (min x (x + h)) (max x (x + h))).norm_image_sub_le_of_norm_deriv_le
-    (fun z _ ↦ (hasDerivAt_modifiedExpectileLoss hτ y z).differentiableAt) hbd
-    ⟨min_le_left _ _, le_max_left _ _⟩ ⟨min_le_right _ _, le_max_right _ _⟩
-  simp only [Real.norm_eq_abs, add_sub_cancel_left] at hmvt
-  rwa [abs_div, div_le_iff₀ (abs_pos.mpr hh0)]
 
 /-- **Newey–Powell first-order characterization of $\tau$-expectiles (`line 663`).** -/
 theorem expectileFunctional_firstOrder_eq {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
@@ -1179,136 +1093,227 @@ theorem expectileFunctional_firstOrder_eq {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : 
     τ * ∫ y in Set.Ioi (expectileFunctional τ P), (y - expectileFunctional τ P) ∂(P : Measure ℝ) =
       (1 - τ) * ∫ y in Set.Iic (expectileFunctional τ P),
         (expectileFunctional τ P - y) ∂(P : Measure ℝ) := by
-  have h1 : Integrable id (P : Measure ℝ) := hP; set x := expectileFunctional τ P
   have hQ : (toUnivProba P).map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ integrableProbaSet ℝ := by
     rw [toUnivProba_map_val]; exact hP
   have hmin := lowerElicitedFunctional_mem_minimizerSet
     (isStrictlyConsistentLoss_modifiedExpectileLoss hτ).1 hQ
-  let g : ℝ → ℝ := fun a ↦ ∫ y : ℝ, modifiedExpectileLoss τ a y ∂(P : Measure ℝ)
-  have hx_min : ∀ b : ℝ, g x ≤ g b := fun b ↦ by
-    have hb := hmin.2 b (Set.mem_univ b)
-    rwa [expectedLoss_apply, integral_univ_eq, toUnivProba_map_val,
-      expectedLoss_apply, integral_univ_eq, toUnivProba_map_val] at hb
-  let d : ℝ → ℝ := fun y ↦ 2 * |Set.indicator (Set.Iic x) 1 y - τ| * (x - y)
-  have hd_int : Integrable d (P : Measure ℝ) := by
-    have hd_meas : Measurable d :=
-      (Measurable.const_mul (continuous_abs.measurable.comp
-        ((measurable_const.indicator measurableSet_Iic).sub measurable_const)) 2).mul
-        (measurable_const.sub measurable_id)
-    refine Integrable.mono' ((integrable_const (2 * |x|)).add (h1.norm.const_mul 2))
-      hd_meas.aestronglyMeasurable (ae_of_all _ fun y ↦ ?_)
-    simp only [d, Pi.add_apply, Real.norm_eq_abs, abs_mul, Nat.abs_ofNat,
-      abs_of_nonneg (abs_nonneg _), id_eq]
-    calc 2 * |Set.indicator (Set.Iic x) 1 y - τ| * |x - y|
-        ≤ 2 * 1 * (|x| + |y|) :=
-          mul_le_mul (mul_le_mul_of_nonneg_left (abs_ind_Iic_sub_le hτ x y) zero_le_two)
-            (abs_sub x y) (abs_nonneg _) (by positivity)
-      _ = 2 * |x| + 2 * |y| := by ring
-  have hlim_seq : ∀ u : ℕ → ℝ, (∀ n, u n ≠ 0) → (∀ n, |u n| ≤ 1) → Tendsto u atTop (𝓝 0) →
-      Tendsto (fun n ↦ (g (x + u n) - g x) / u n) atTop (𝓝 (∫ y : ℝ, d y ∂(P : Measure ℝ))) := by
-    intro u hu_ne hu_le1 hu_tend
-    have heq : (fun n ↦ (g (x + u n) - g x) / u n) = fun n ↦
-        ∫ y : ℝ, (modifiedExpectileLoss τ (x + u n) y - modifiedExpectileLoss τ x y) / u n
-          ∂(P : Measure ℝ) := by
-      ext n; dsimp only [g]
-      rw [← integral_sub (integrable_modifiedExpectileLoss hτ _ hP)
-        (integrable_modifiedExpectileLoss hτ _ hP), integral_div]
-    rw [heq]
-    refine tendsto_integral_of_dominated_convergence (fun y : ℝ ↦ 2 * (|x| + 1 + |y|))
-      (fun n ↦ (((measurable_expectileLoss τ (x + u n)).sub (measurable_expectileLoss τ 0)).sub
-        ((measurable_expectileLoss τ x).sub (measurable_expectileLoss τ 0))).div_const
-          (u n) |>.aestronglyMeasurable)
-      (((integrable_const (|x| + 1)).add h1.norm).const_mul 2)
-      (fun n ↦ ae_of_all _ fun y ↦ by
-        simpa only [Real.norm_eq_abs] using
-          diffQuot_modifiedExpectileLoss_bound hτ (hu_ne n) (hu_le1 n))
-      (ae_of_all _ fun y ↦ ?_)
-    have hslope := (hasDerivAt_modifiedExpectileLoss hτ y x).tendsto_slope_zero
-    simpa only [Function.comp_def, smul_eq_mul, inv_mul_eq_div] using
-      hslope.comp (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-        hu_tend (Eventually.of_forall hu_ne))
-  let uPos : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 1)
-  have huPos_pos : ∀ n : ℕ, 0 < uPos n := fun _ ↦ by positivity
-  have huPos_le1 : ∀ n : ℕ, |uPos n| ≤ 1 := fun n ↦ by
-    rw [abs_of_pos (huPos_pos n)]
-    exact div_le_one_of_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) n]) (by positivity)
-  have huPos_tend : Tendsto uPos atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  have hge0 : 0 ≤ ∫ y : ℝ, d y ∂(P : Measure ℝ) :=
-    ge_of_tendsto (hlim_seq uPos (fun n ↦ (huPos_pos n).ne') huPos_le1 huPos_tend)
-      (Eventually.of_forall fun n ↦ div_nonneg (sub_nonneg.mpr (hx_min _)) (huPos_pos n).le)
-  have hle0 : ∫ y : ℝ, d y ∂(P : Measure ℝ) ≤ 0 :=
-    le_of_tendsto (hlim_seq (fun n ↦ -uPos n) (fun n ↦ neg_ne_zero.mpr (huPos_pos n).ne')
-        (fun n ↦ by simpa only [abs_neg] using huPos_le1 n)
-        (by simpa only [neg_zero] using huPos_tend.neg))
-      (Eventually.of_forall fun n ↦ div_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (hx_min _))
-        (neg_nonpos.mpr (huPos_pos n).le))
-  have hd_zero : ∫ y : ℝ, d y ∂(P : Measure ℝ) = 0 := le_antisymm hle0 hge0
-  have hsplit : d = fun y : ℝ ↦ Set.indicator (Set.Iic x) d y + Set.indicator (Set.Ioi x) d y := by
-    ext y; by_cases hy : y ≤ x
-    · rw [Set.indicator_of_mem (Set.mem_Iic.mpr hy),
-        Set.indicator_of_notMem (Set.notMem_Ioi.mpr hy), add_zero]
-    · push Not at hy; rw [Set.indicator_of_notMem (Set.notMem_Iic.mpr hy),
-        Set.indicator_of_mem (Set.mem_Ioi.mpr hy), zero_add]
-  rw [hsplit, integral_add (hd_int.indicator measurableSet_Iic)
-      (hd_int.indicator measurableSet_Ioi),
-    integral_indicator measurableSet_Iic, integral_indicator measurableSet_Ioi] at hd_zero
-  have hIic : ∫ y in Set.Iic x, d y ∂(P : Measure ℝ) =
-      2 * (1 - τ) * ∫ y in Set.Iic x, (x - y) ∂(P : Measure ℝ) := by
-    rw [setIntegral_congr_fun (g := fun y ↦ 2 * (1 - τ) * (x - y)) measurableSet_Iic
-      (fun y hy ↦ by
-        simp only [d, Set.indicator_of_mem hy, Pi.one_apply, abs_of_pos (sub_pos.mpr hτ.2)]),
-      integral_const_mul]
-  have hIoi : ∫ y in Set.Ioi x, d y ∂(P : Measure ℝ) =
-      -(2 * τ * ∫ y in Set.Ioi x, (y - x) ∂(P : Measure ℝ)) := by
-    rw [setIntegral_congr_fun (g := fun y ↦ -(2 * τ * (y - x))) measurableSet_Ioi
-      (fun y hy ↦ by
-        simp only [d, Set.indicator_of_notMem (Set.notMem_Iic.mpr hy), zero_sub, abs_neg,
-          abs_of_pos hτ.1]; ring), integral_neg, integral_const_mul]
-  rw [hIic, hIoi] at hd_zero; linarith
+  refine modifiedExpectileLoss_firstOrder_of_isMin hτ hP fun b ↦ ?_
+  have hb := hmin.2 b (Set.mem_univ b)
+  rwa [expectedLoss_apply, integral_univ_eq, toUnivProba_map_val,
+    expectedLoss_apply, integral_univ_eq, toUnivProba_map_val] at hb
 
-/-- Generalized $\tau$-quantile loss $L_{\tau, \phi_1, \phi_2}(a, y) = \mathbf{1}\{y \le a\}
-(1 - \tau) \phi_1(|a - y|) + \mathbf{1}\{y > a\} \tau \phi_2(|a - y|)$ (line 669). -/
-noncomputable def generalizedQuantileLoss (τ : ℝ) (φ₁ φ₂ : ℝ → ℝ) (a y : ℝ) : ℝ :=
-  Set.indicator (Set.Iic a) 1 y * (1 - τ) * φ₁ |a - y| +
-    Set.indicator (Set.Ioi a) 1 y * τ * φ₂ |a - y|
-/-- Definitional unfolding of `generalizedQuantileLoss`. -/
-theorem generalizedQuantileLoss_def (τ : ℝ) (φ₁ φ₂ : ℝ → ℝ) :
-    generalizedQuantileLoss τ φ₁ φ₂ = fun a y : ℝ ↦
-      Set.indicator (Set.Iic a) 1 y * (1 - τ) * φ₁ |a - y| +
-        Set.indicator (Set.Ioi a) 1 y * τ * φ₂ |a - y| := rfl
-/-- Evaluation formula for `generalizedQuantileLoss`. -/
-@[simp, grind =]
-theorem generalizedQuantileLoss_apply (τ : ℝ) (φ₁ φ₂ : ℝ → ℝ) (a y : ℝ) :
-    generalizedQuantileLoss τ φ₁ φ₂ a y =
-      Set.indicator (Set.Iic a) 1 y * (1 - τ) * φ₁ |a - y| +
-        Set.indicator (Set.Ioi a) 1 y * τ * φ₂ |a - y| := rfl
+private lemma isConsistentLoss_mono_set {O : Set ℝ} {L : ℝ → ↥O → ℝ} {A : Set ℝ}
+    {S₁ S₂ : Set (ProbabilityMeasure ↥O)} (h : IsConsistentLoss L A S₂) (hsub : S₁ ⊆ S₂) :
+    IsConsistentLoss L A S₁ :=
+  ⟨h.1, h.2.1, fun a ha P hP ↦ h.2.2.1 a ha P (hsub hP),
+    fun P hP ↦ h.2.2.2.1 P (hsub hP), fun P hP ↦ h.2.2.2.2.1 P (hsub hP),
+    fun P hP ↦ h.2.2.2.2.2.1 P (hsub hP), fun P hP ↦ h.2.2.2.2.2.2 P (hsub hP)⟩
 
-/-- Measurability of the lower generalized $\tau$-quantile functional via `\label{thm:main}`. -/
-theorem measurable_generalizedQuantile_lower {τ : ℝ} {φ₁ φ₂ : ℝ → ℝ}
+/-- **Consistency of generalized $\tau$-quantile loss (`main.tex`, lines 668–671).**
+For $\tau \in (0, 1)$ and convex, strictly increasing functions $\phi_1, \phi_2 : [0, \infty) \to
+[0, \infty)$ normalized by $\phi_1(0) = \phi_2(0) = 0$, `generalizedQuantileLoss τ φ₁ φ₂` is
+consistent on `generalizedQuantileProbaSet τ φ₁ φ₂`. -/
+theorem isConsistentLoss_generalizedQuantileLoss {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
+    {φ₁ φ₂ : ℝ → ℝ} (hφ₁_conv : ConvexOn ℝ (Set.Ici (0 : ℝ)) φ₁)
+    (hφ₂_conv : ConvexOn ℝ (Set.Ici (0 : ℝ)) φ₂)
+    (hφ₁_mono : StrictMonoOn φ₁ (Set.Ici (0 : ℝ)))
+    (hφ₂_mono : StrictMonoOn φ₂ (Set.Ici (0 : ℝ)))
+    (hφ₁_zero : φ₁ 0 = 0) (hφ₂_zero : φ₂ 0 = 0) :
+    IsConsistentLoss
+      (fun a (y : ↥(Set.univ : Set ℝ)) ↦ generalizedQuantileLoss τ φ₁ φ₂ a y.1)
+      Set.univ (generalizedQuantileProbaSet τ φ₁ φ₂) := by
+  let L : ℝ → ↥(Set.univ : Set ℝ) → ℝ := fun a y ↦ generalizedQuantileLoss τ φ₁ φ₂ a y.1
+  have hφ₁_cont : ContinuousOn φ₁ (Set.Ici (0 : ℝ)) :=
+    continuousOn_Ici_of_convexOn hφ₁_conv
+      (continuousWithinAt_zero_of_convexOn_Ici hφ₁_conv hφ₁_mono.monotoneOn hφ₁_zero)
+  have hφ₂_cont : ContinuousOn φ₂ (Set.Ici (0 : ℝ)) :=
+    continuousOn_Ici_of_convexOn hφ₂_conv
+      (continuousWithinAt_zero_of_convexOn_Ici hφ₂_conv hφ₂_mono.monotoneOn hφ₂_zero)
+  have hmeas : ∀ a : ℝ, Measurable (L a) := fun a ↦
+    (continuous_generalizedQuantileLoss hφ₁_zero hφ₂_zero hφ₁_cont hφ₂_cont a).measurable.comp
+      measurable_subtype_coe
+  have hint : ∀ a : ℝ, ∀ P ∈ generalizedQuantileProbaSet τ φ₁ φ₂,
+      Integrable (L a) (P : Measure ↥(Set.univ : Set ℝ)) := fun a P hP ↦ hP a
+  have hconv : ∀ P ∈ generalizedQuantileProbaSet τ φ₁ φ₂,
+      ConvexOn ℝ Set.univ (fun a ↦ expectedLoss L a P) := by
+    intro P hP
+    refine ⟨convex_univ, fun a₁ _ a₂ _ u v hu hv huv ↦ ?_⟩
+    simp only [smul_eq_mul]
+    have hpt : ∀ y : ↥(Set.univ : Set ℝ), L (u * a₁ + v * a₂) y ≤ u * L a₁ y + v * L a₂ y :=
+      fun y ↦ (convexOn_generalizedQuantileLoss hτ hφ₁_conv hφ₂_conv
+        hφ₁_mono.monotoneOn hφ₂_mono.monotoneOn hφ₁_zero hφ₂_zero y.1).2
+        (Set.mem_univ a₁) (Set.mem_univ a₂) hu hv huv
+    have hadd : u * expectedLoss L a₁ P + v * expectedLoss L a₂ P =
+        ∫ y : ↥(Set.univ : Set ℝ), (u * L a₁ y + v * L a₂ y)
+          ∂(P : Measure ↥(Set.univ : Set ℝ)) := by
+      simp only [expectedLoss_apply]
+      rw [← integral_const_mul, ← integral_const_mul,
+        ← integral_add ((hint a₁ P hP).const_mul u) ((hint a₂ P hP).const_mul v)]
+    rw [hadd, expectedLoss_apply]
+    exact integral_mono (hint _ P hP)
+      (((hint a₁ P hP).const_mul u).add ((hint a₂ P hP).const_mul v)) hpt
+  refine consistent_of_convexOn_univ hmeas hint hconv fun P hP ↦ ?_
+  obtain ⟨⟨m₀, hm₀⟩, Lo, Hi, hLo, hHi⟩ := exists_minimizer_bounds_of_coercive
+    (continuousOn_univ.mp ((hconv P hP).continuousOn isOpen_univ))
+    (tendsto_integral_generalizedQuantileLoss_atTop hτ hφ₁_conv hφ₁_mono hφ₂_mono
+      hφ₁_zero hφ₂_zero hP)
+    (tendsto_integral_generalizedQuantileLoss_atBot hτ hφ₂_conv hφ₁_mono hφ₂_mono
+      hφ₁_zero hφ₂_zero hP)
+  exact ⟨⟨m₀, Set.mem_univ m₀, fun b _ ↦ hm₀ b⟩,
+    ⟨Lo, fun m hm ↦ hLo m fun b ↦ hm.2 b (Set.mem_univ b)⟩,
+    ⟨Hi, fun m hm ↦ hHi m fun b ↦ hm.2 b (Set.mem_univ b)⟩⟩
+
+/-- Measurability of the lower generalized $\tau$-quantile functional via Theorem 4.1
+(lines 668–671). -/
+theorem measurable_generalizedQuantile_lower {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
+    {φ₁ φ₂ : ℝ → ℝ} (hφ₁_conv : ConvexOn ℝ (Set.Ici (0 : ℝ)) φ₁)
+    (hφ₂_conv : ConvexOn ℝ (Set.Ici (0 : ℝ)) φ₂)
+    (hφ₁_mono : StrictMonoOn φ₁ (Set.Ici (0 : ℝ)))
+    (hφ₂_mono : StrictMonoOn φ₂ (Set.Ici (0 : ℝ)))
+    (hφ₁_zero : φ₁ 0 = 0) (hφ₂_zero : φ₂ 0 = 0)
     {S : Set (ProbabilityMeasure ↥(Set.univ : Set ℝ))}
-    (hL : IsConsistentLoss
-      (fun a (y : ↥(Set.univ : Set ℝ)) ↦ generalizedQuantileLoss τ φ₁ φ₂ a y.1) Set.univ S) :
+    (hS : S ⊆ generalizedQuantileProbaSet τ φ₁ φ₂) :
     Measurable (fun P : ↥S ↦ lowerElicitedFunctional
       (fun a (y : ↥(Set.univ : Set ℝ)) ↦ generalizedQuantileLoss τ φ₁ φ₂ a y.1) Set.univ P.1) :=
-  measurable_lowerElicitedFunctional hL
+  measurable_lowerElicitedFunctional
+    (isConsistentLoss_mono_set
+      (isConsistentLoss_generalizedQuantileLoss hτ hφ₁_conv hφ₂_conv hφ₁_mono hφ₂_mono
+        hφ₁_zero hφ₂_zero) hS)
 
-/-- Measurability of the upper generalized $\tau$-quantile functional via `\label{thm:main}`. -/
-theorem measurable_generalizedQuantile_upper {τ : ℝ} {φ₁ φ₂ : ℝ → ℝ}
+/-- Measurability of the upper generalized $\tau$-quantile functional via Theorem 4.1
+(lines 668–671). -/
+theorem measurable_generalizedQuantile_upper {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
+    {φ₁ φ₂ : ℝ → ℝ} (hφ₁_conv : ConvexOn ℝ (Set.Ici (0 : ℝ)) φ₁)
+    (hφ₂_conv : ConvexOn ℝ (Set.Ici (0 : ℝ)) φ₂)
+    (hφ₁_mono : StrictMonoOn φ₁ (Set.Ici (0 : ℝ)))
+    (hφ₂_mono : StrictMonoOn φ₂ (Set.Ici (0 : ℝ)))
+    (hφ₁_zero : φ₁ 0 = 0) (hφ₂_zero : φ₂ 0 = 0)
     {S : Set (ProbabilityMeasure ↥(Set.univ : Set ℝ))}
-    (hL : IsConsistentLoss
-      (fun a (y : ↥(Set.univ : Set ℝ)) ↦ generalizedQuantileLoss τ φ₁ φ₂ a y.1) Set.univ S) :
+    (hS : S ⊆ generalizedQuantileProbaSet τ φ₁ φ₂) :
     Measurable (fun P : ↥S ↦ upperElicitedFunctional
       (fun a (y : ↥(Set.univ : Set ℝ)) ↦ generalizedQuantileLoss τ φ₁ φ₂ a y.1) Set.univ P.1) :=
-  measurable_upperElicitedFunctional hL
+  measurable_upperElicitedFunctional
+    (isConsistentLoss_mono_set
+      (isConsistentLoss_generalizedQuantileLoss hτ hφ₁_conv hφ₂_conv hφ₁_mono hφ₂_mono
+        hφ₁_zero hφ₂_zero) hS)
 
-/-- Measurability of the Bayes risk of a generalized $\tau$-quantile loss via `\label{thm:main}`. -/
-theorem measurable_generalizedQuantile_bayesRisk {τ : ℝ} {φ₁ φ₂ : ℝ → ℝ}
+/-- Measurability of the Bayes risk of a generalized $\tau$-quantile loss via Theorem 4.1
+(lines 668–671). -/
+theorem measurable_generalizedQuantile_bayesRisk {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
+    {φ₁ φ₂ : ℝ → ℝ} (hφ₁_conv : ConvexOn ℝ (Set.Ici (0 : ℝ)) φ₁)
+    (hφ₂_conv : ConvexOn ℝ (Set.Ici (0 : ℝ)) φ₂)
+    (hφ₁_mono : StrictMonoOn φ₁ (Set.Ici (0 : ℝ)))
+    (hφ₂_mono : StrictMonoOn φ₂ (Set.Ici (0 : ℝ)))
+    (hφ₁_zero : φ₁ 0 = 0) (hφ₂_zero : φ₂ 0 = 0)
     {S : Set (ProbabilityMeasure ↥(Set.univ : Set ℝ))}
-    (hL : IsConsistentLoss
-      (fun a (y : ↥(Set.univ : Set ℝ)) ↦ generalizedQuantileLoss τ φ₁ φ₂ a y.1) Set.univ S) :
+    (hS : S ⊆ generalizedQuantileProbaSet τ φ₁ φ₂) :
     Measurable (fun P : ↥S ↦ bayesRiskFunctional
       (fun a (y : ↥(Set.univ : Set ℝ)) ↦ generalizedQuantileLoss τ φ₁ φ₂ a y.1) Set.univ P.1) :=
-  measurable_bayesRiskFunctional hL
+  measurable_bayesRiskFunctional
+    (isConsistentLoss_mono_set
+      (isConsistentLoss_generalizedQuantileLoss hτ hφ₁_conv hφ₂_conv hφ₁_mono hφ₂_mono
+        hφ₁_zero hφ₂_zero) hS)
+
+/-- Consistency of generalized $\tau$-quantile loss for Elliott et al. (2005) power functions
+$\phi_1(u) = u^p$, $\phi_2(u) = u^q$ with $p, q \ge 1$ (line 670). -/
+theorem isConsistentLoss_generalizedQuantileLoss_rpow {τ p q : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : 1 ≤ p) (hq : 1 ≤ q) :
+    IsConsistentLoss
+      (fun a (y : ↥(Set.univ : Set ℝ)) ↦
+        generalizedQuantileLoss τ (fun u : ℝ ↦ u ^ p) (fun u : ℝ ↦ u ^ q) a y.1)
+      Set.univ {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
+        P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ momentProbaSet (fun y : ℝ ↦ |y| ^ p) ∧
+        P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ momentProbaSet (fun y : ℝ ↦ |y| ^ q)} :=
+  isConsistentLoss_mono_set
+    (isConsistentLoss_generalizedQuantileLoss hτ (convexOn_rpow hp) (convexOn_rpow hq)
+      (fun _ hx _ _ hlt ↦ Real.rpow_lt_rpow hx hlt (zero_lt_one.trans_le hp))
+      (fun _ hx _ _ hlt ↦ Real.rpow_lt_rpow hx hlt (zero_lt_one.trans_le hq))
+      (Real.zero_rpow (zero_lt_one.trans_le hp).ne')
+      (Real.zero_rpow (zero_lt_one.trans_le hq).ne'))
+    (momentProbaSet_rpow_subset_generalizedQuantileProbaSet τ hp hq)
+
+/-- Measurability of the lower generalized $\tau$-quantile for Elliott et al. (2005) power
+functions $\phi_1(u) = u^p$, $\phi_2(u) = u^q$ with $p, q \ge 1$. -/
+theorem measurable_generalizedQuantile_rpow_lower {τ p q : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : 1 ≤ p) (hq : 1 ≤ q) {S : Set (ProbabilityMeasure ↥(Set.univ : Set ℝ))}
+    (hS : S ⊆ {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
+      P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ momentProbaSet (fun y : ℝ ↦ |y| ^ p) ∧
+      P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ momentProbaSet (fun y : ℝ ↦ |y| ^ q)}) :
+    Measurable (fun P : ↥S ↦ lowerElicitedFunctional
+      (fun a (y : ↥(Set.univ : Set ℝ)) ↦
+        generalizedQuantileLoss τ (fun u : ℝ ↦ u ^ p) (fun u : ℝ ↦ u ^ q) a y.1)
+      Set.univ P.1) :=
+  measurable_lowerElicitedFunctional
+    (isConsistentLoss_mono_set (isConsistentLoss_generalizedQuantileLoss_rpow hτ hp hq) hS)
+
+/-- Measurability of the upper generalized $\tau$-quantile for Elliott et al. (2005) power
+functions $\phi_1(u) = u^p$, $\phi_2(u) = u^q$ with $p, q \ge 1$. -/
+theorem measurable_generalizedQuantile_rpow_upper {τ p q : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : 1 ≤ p) (hq : 1 ≤ q) {S : Set (ProbabilityMeasure ↥(Set.univ : Set ℝ))}
+    (hS : S ⊆ {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
+      P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ momentProbaSet (fun y : ℝ ↦ |y| ^ p) ∧
+      P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ momentProbaSet (fun y : ℝ ↦ |y| ^ q)}) :
+    Measurable (fun P : ↥S ↦ upperElicitedFunctional
+      (fun a (y : ↥(Set.univ : Set ℝ)) ↦
+        generalizedQuantileLoss τ (fun u : ℝ ↦ u ^ p) (fun u : ℝ ↦ u ^ q) a y.1)
+      Set.univ P.1) :=
+  measurable_upperElicitedFunctional
+    (isConsistentLoss_mono_set (isConsistentLoss_generalizedQuantileLoss_rpow hτ hp hq) hS)
+
+/-- Measurability of the Bayes risk for Elliott et al. (2005) power functions
+$\phi_1(u) = u^p$, $\phi_2(u) = u^q$ with $p, q \ge 1$. -/
+theorem measurable_generalizedQuantile_rpow_bayesRisk {τ p q : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 1)
+    (hp : 1 ≤ p) (hq : 1 ≤ q) {S : Set (ProbabilityMeasure ↥(Set.univ : Set ℝ))}
+    (hS : S ⊆ {P : ProbabilityMeasure ↥(Set.univ : Set ℝ) |
+      P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ momentProbaSet (fun y : ℝ ↦ |y| ^ p) ∧
+      P.map (Subtype.val : ↥(Set.univ : Set ℝ) → ℝ) ∈ momentProbaSet (fun y : ℝ ↦ |y| ^ q)}) :
+    Measurable (fun P : ↥S ↦ bayesRiskFunctional
+      (fun a (y : ↥(Set.univ : Set ℝ)) ↦
+        generalizedQuantileLoss τ (fun u : ℝ ↦ u ^ p) (fun u : ℝ ↦ u ^ q) a y.1)
+      Set.univ P.1) :=
+  measurable_bayesRiskFunctional
+    (isConsistentLoss_mono_set (isConsistentLoss_generalizedQuantileLoss_rpow hτ hp hq) hS)
+
+/-- Counterexample showing that normalization $\phi_1(0) = \phi_2(0) = 0$ cannot be omitted from
+`isConsistentLoss_generalizedQuantileLoss`: for $\tau = 1/4$ and $\phi_1(u) = \phi_2(u) = u + 1$
+(which are convex, strictly increasing, and map $[0, \infty) \to [0, \infty)$), the expected loss at
+$\delta_0$ has empty minimizer set and is discontinuous at $0$. -/
+theorem not_isConsistentLoss_generalizedQuantileLoss_unnormalized :
+    ConvexOn ℝ (Set.Ici (0 : ℝ)) (fun u : ℝ ↦ u + 1) ∧
+      StrictMonoOn (fun u : ℝ ↦ u + 1) (Set.Ici (0 : ℝ)) ∧
+      (∀ u ∈ Set.Ici (0 : ℝ), 0 ≤ u + 1) ∧
+      ¬ IsConsistentLoss
+        (fun a (y : ↥(Set.univ : Set ℝ)) ↦
+          generalizedQuantileLoss (1 / 4) (fun u : ℝ ↦ u + 1) (fun u : ℝ ↦ u + 1) a y.1)
+        Set.univ {(⟨Measure.dirac ⟨(0 : ℝ), Set.mem_univ 0⟩, inferInstance⟩ :
+          ProbabilityMeasure ↥(Set.univ : Set ℝ))} := by
+  refine ⟨(convexOn_id (convex_Ici (0 : ℝ))).add (convexOn_const 1 (convex_Ici 0)),
+    fun _ _ _ _ hlt ↦ by linarith, fun u hu ↦ by linarith [Set.mem_Ici.mp hu], fun hL ↦ ?_⟩
+  let P₀ : ProbabilityMeasure ↥(Set.univ : Set ℝ) :=
+    ⟨Measure.dirac ⟨0, Set.mem_univ 0⟩, inferInstance⟩
+  let L : ℝ → ↥(Set.univ : Set ℝ) → ℝ := fun a y ↦
+    generalizedQuantileLoss (1 / 4) (fun u : ℝ ↦ u + 1) (fun u : ℝ ↦ u + 1) a y.1
+  obtain ⟨m, hm⟩ := (hL.2.2.2.2.1 P₀ (Set.mem_singleton P₀)).2.1
+  have hexp : ∀ a : ℝ, expectedLoss L a P₀ = L a ⟨0, Set.mem_univ 0⟩ := fun a ↦ by
+    rw [expectedLoss_apply]
+    exact integral_dirac' (L a) ⟨0, Set.mem_univ 0⟩
+      (hL.2.1 a (Set.mem_univ a)).stronglyMeasurable
+  have hL_ge : ∀ a : ℝ, 0 ≤ a → (3 / 4 : ℝ) ≤ L a ⟨0, Set.mem_univ 0⟩ := fun a ha ↦ by
+    simp only [L, generalizedQuantileLoss_apply, Set.indicator_of_mem (Set.mem_Iic.mpr ha),
+      Set.indicator_of_notMem (Set.notMem_Ioi.mpr ha), Pi.one_apply, zero_mul, add_zero]
+    nlinarith [abs_nonneg (a - 0)]
+  have hL_neg : ∀ a : ℝ, a < 0 → L a ⟨0, Set.mem_univ 0⟩ = (1 / 4 : ℝ) * (1 - a) := fun a ha ↦ by
+    simp only [L, generalizedQuantileLoss_apply, Set.indicator_of_notMem (Set.notMem_Iic.mpr ha),
+      Set.indicator_of_mem (Set.mem_Ioi.mpr ha), Pi.one_apply, zero_mul, zero_add]
+    rw [sub_zero, abs_of_neg ha]
+    ring
+  rcases le_or_gt 0 m with hm0 | hm0
+  · have hcmp := hm.2 (-1) (Set.mem_univ _)
+    rw [hexp, hexp, hL_neg (-1) (by norm_num)] at hcmp
+    linarith [hL_ge m hm0]
+  · have hcmp := hm.2 (m / 2) (Set.mem_univ _)
+    rw [hexp, hexp, hL_neg m hm0, hL_neg (m / 2) (by linarith)] at hcmp
+    linarith
 
 /-- With $\phi_1(u) = \phi_2(u) = u^2$ and $\tau \in (0, 1)$,
 `generalizedQuantileLoss τ (· ^ 2) (· ^ 2)` equals `expectileLoss τ`. -/
@@ -1366,7 +1371,7 @@ end ExpectilesAndGeneralizedQuantiles
 section IdentifiableFunctionals
 
 /-- Identification (moment) function `V : ℝ → ↥O → ℝ` on `A : Set ℝ` for `S` (lines 686–688). -/
-def IsIdentificationFunction {O : Set ℝ} (V : ℝ → ↥O → ℝ) (A : Set ℝ)
+@[expose] def IsIdentificationFunction {O : Set ℝ} (V : ℝ → ↥O → ℝ) (A : Set ℝ)
     (S : Set (ProbabilityMeasure ↥O)) : Prop :=
   A.OrdConnected ∧ (∀ a ∈ A, Measurable (V a)) ∧
     (∀ a ∈ A, ∀ P ∈ S, Integrable (V a) (P : Measure ↥O)) ∧
@@ -1382,7 +1387,6 @@ theorem isIdentificationFunction_def {O : Set ℝ} (V : ℝ → ↥O → ℝ) (A
         (∀ P ∈ S, StrictMonoOn (fun a ↦ expectedLoss V a P) A) ∧
         (∀ P ∈ S, ∃! t ∈ A, expectedLoss V t P = 0)) := rfl
 /-- Characterization of `IsIdentificationFunction`. -/
-@[simp, grind =]
 theorem isIdentificationFunction_iff {O : Set ℝ} {V : ℝ → ↥O → ℝ} {A : Set ℝ}
     {S : Set (ProbabilityMeasure ↥O)} : IsIdentificationFunction V A S ↔
       A.OrdConnected ∧ (∀ a ∈ A, Measurable (V a)) ∧
@@ -1393,7 +1397,7 @@ theorem isIdentificationFunction_iff {O : Set ℝ} {V : ℝ → ↥O → ℝ} {A
 
 /-- Canonical functional identified by `V` on `A`: $T(\mathbb{P}) = \inf \{t \in \mathcal{A} \mid
 \bar{V}(t, \mathbb{P}) = 0\}$. -/
-noncomputable def identifiedFunctional {O : Set ℝ} (V : ℝ → ↥O → ℝ) (A : Set ℝ)
+@[expose] noncomputable def identifiedFunctional {O : Set ℝ} (V : ℝ → ↥O → ℝ) (A : Set ℝ)
     (P : ProbabilityMeasure ↥O) : ℝ := sInf {t ∈ A | expectedLoss V t P = 0}
 /-- Definitional unfolding of `identifiedFunctional`. -/
 theorem identifiedFunctional_def {O : Set ℝ} (V : ℝ → ↥O → ℝ) (A : Set ℝ) :

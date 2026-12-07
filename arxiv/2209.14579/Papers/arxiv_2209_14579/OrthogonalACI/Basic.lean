@@ -20,16 +20,16 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Orthogonal $\mathrm{ACI}(1)$ Rayleigh Quotients and Limit Identities
 
 Formalization of the general orthogonal $\mathrm{ACI}(1)$ identities from Section 4.3
-(, lines 624–658 of `arXiv:2209.14579v1`):
+(lines 624–658 of `arXiv:2209.14579v1`):
 
 - Rayleigh quotients $\alpha_k = v_k^T A v_k$ and $\beta_k = w_k^T A w_k = w_k^T A^T w_k$
-  (`\eqref{eqn:ACI1a}`–`\eqref{eqn:ACI1b}`).
-- Residual norm identities $\|\widetilde{w}_k\|^2 = 1 - \alpha_k^2$ (`\eqref{eqn:norw}`) and
-  $\|\widetilde{v}_{k+1}\|^2 = 1 - \beta_k^2$ (`\eqref{eqn:norv}`).
+  ((26)–(29)).
+- Residual norm identities $\|\widetilde{w}_k\|^2 = 1 - \alpha_k^2$ ((30)) and
+  $\|\widetilde{v}_{k+1}\|^2 = 1 - \beta_k^2$ ((31)).
 - Open-interval bounds $\alpha_k, \beta_k \in (-1, 1)$, interlacing
-  $|\alpha_{k+1}| \le |\beta_k| \le |\alpha_k|$ (`\eqref{eqn:betalpha}`), and convergence
+  $|\alpha_{k+1}| \le |\beta_k| \le |\alpha_k|$ ((32)), and convergence
   $\alpha_k \to \alpha$, $\beta_k \to \beta$ with $|\alpha| = |\beta| < 1$
-  (`\eqref{eqn:alpha-lim}`).
+  ((33)).
 - Fixed-point equation $(1 - \alpha^2) v_* = (A^T - \alpha I)(A - \alpha I) v_*$ for limit
   vectors $v_* \in \Sigma_*^A$ and unitary/isometric equivariance of $\mathrm{ACI}(1)$.
 
@@ -51,10 +51,10 @@ All proofs run under standard Lean axioms.
 ## Source correspondence
 
 - `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 4.3
-  (, lines 624–658):
-  - `\eqref{eqn:ACI1a}`–`\eqref{eqn:ACI1b}`: `orthAlpha`, `orthBeta`, `orthBeta_eq_inner_transpose`.
-  - `\eqref{eqn:norw}`–`\eqref{eqn:norv}`: `norm_aciWTilde_one_sq`, `norm_aciVTilde_one_succ_sq`.
-  - `\eqref{eqn:betalpha}`–`\eqref{eqn:alpha-lim}`: `orthAlpha_mem_Ioo`, `orthBeta_mem_Ioo`,
+  (lines 624–658):
+  - (26)–(29): `orthAlpha`, `orthBeta`, `orthBeta_eq_inner_transpose`.
+  - (30)–(31): `norm_aciWTilde_one_sq`, `norm_aciVTilde_one_succ_sq`.
+  - (32)–(33): `orthAlpha_mem_Ioo`, `orthBeta_mem_Ioo`,
     `abs_orthBeta_le_abs_orthAlpha`, `abs_orthAlpha_succ_le_abs_orthBeta`,
     `exists_tendsto_orthAlpha_orthBeta`.
 
@@ -201,7 +201,7 @@ theorem aciV_one_succ_eq_matrix (A : Matrix I I ℝ) {v₀ : EuclideanSpace ℝ 
     aciWTilde_one_eq A hv₀_norm hv₀_grade k, matrix_step_toEuclideanLin]
   simp only [map_sub, map_smul, smul_sub, smul_smul, _root_.mul_inv_rev]; ring_nf
 
-/-- Residual norm identity $\|\widetilde{w}_k\|^2 = 1 - \alpha_k^2$ (`\eqref{eqn:norw}`). -/
+/-- Residual norm identity $\|\widetilde{w}_k\|^2 = 1 - \alpha_k^2$ ((30)). -/
 theorem norm_aciWTilde_one_sq {A : Matrix I I ℝ}
     (hA : A ∈ Matrix.orthogonalGroup I ℝ) {v₀ : EuclideanSpace ℝ I} (hv₀_norm : ‖v₀‖ = 1)
     (hv₀_grade : 2 ≤ Module.End.krylovGrade
@@ -210,7 +210,7 @@ theorem norm_aciWTilde_one_sq {A : Matrix I I ℝ}
   rw [aciWTilde_one_eq A hv₀_norm hv₀_grade k, orthAlpha_def]
   exact rayleigh_residual_norm_sq hA (aciV_one_norm_eq_one A hv₀_norm hv₀_grade k)
 
-/-- Residual norm identity $\|\widetilde{v}_{k+1}\|^2 = 1 - \beta_k^2$ (`\eqref{eqn:norv}`). -/
+/-- Residual norm identity $\|\widetilde{v}_{k+1}\|^2 = 1 - \beta_k^2$ ((31)). -/
 theorem norm_aciVTilde_one_succ_sq {A : Matrix I I ℝ}
     (hA : A ∈ Matrix.orthogonalGroup I ℝ) {v₀ : EuclideanSpace ℝ I} (hv₀_norm : ‖v₀‖ = 1)
     (hv₀_grade : 2 ≤ Module.End.krylovGrade
@@ -246,7 +246,7 @@ theorem orthBeta_mem_Ioo {A : Matrix I I ℝ}
   rw [norm_aciVTilde_one_succ_sq hA hv₀_norm hv₀_grade k] at hpos
   exact ⟨by nlinarith only [hpos], by nlinarith only [hpos]⟩
 
-/-- Monotone bound $|\beta_k| \le |\alpha_k|$ (`\eqref{eqn:betalpha}`). -/
+/-- Monotone bound $|\beta_k| \le |\alpha_k|$ ((32)). -/
 theorem abs_orthBeta_le_abs_orthAlpha {A : Matrix I I ℝ}
     (hA : A ∈ Matrix.orthogonalGroup I ℝ) {v₀ : EuclideanSpace ℝ I} (hv₀_norm : ‖v₀‖ = 1)
     (hv₀_grade : 2 ≤ Module.End.krylovGrade
@@ -338,7 +338,7 @@ private lemma tendsto_of_tendsto_abs_of_tendsto_diff {f : ℕ → ℝ} {γ : ℝ
 
 /-- Convergence of the orthogonal $\mathrm{ACI}(1)$ Rayleigh sequences
 $\alpha_k \to \alpha \in (-1, 1)$ and $\beta_k \to \beta \in (-1, 1)$ with $|\alpha| = |\beta|$
-(`\eqref{eqn:alpha-lim}`). -/
+((33)). -/
 theorem exists_tendsto_orthAlpha_orthBeta {A : Matrix I I ℝ}
     (hA : A ∈ Matrix.orthogonalGroup I ℝ) {v₀ : EuclideanSpace ℝ I} (hv₀_norm : ‖v₀‖ = 1)
     (hv₀_grade : 2 ≤ Module.End.krylovGrade
@@ -448,7 +448,7 @@ theorem orth_limit_pair_rayleigh {A : Matrix I I ℝ}
       (hβ_lim.comp hφ_mono.tendsto_atTop)⟩
 
 /-- Fixed-point characterization $(1 - \alpha^2) v_* = (A^T - \alpha I)(A - \alpha I) v_*$
-(`Lines 698–706`). -/
+(lines 698–706). -/
 theorem orth_limit_fixed_eq {A : Matrix I I ℝ}
     (hA : A ∈ Matrix.orthogonalGroup I ℝ) {v₀ v_star : EuclideanSpace ℝ I}
     (hv₀_norm : ‖v₀‖ = 1)

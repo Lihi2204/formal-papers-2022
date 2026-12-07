@@ -48,9 +48,8 @@ strong-solution Brezis–Kato theory (`StrongRegularity`) and the distributional
 
 ## Source correspondence
 
-Corresponds to `main.tex` Section 3: Theorem 3.2 (`\label{thm:2}`,
-`\eqref{eq:24}`, `\eqref{polynomial:2}`), Theorem 3.3 (`\label{thm:3}`, `\eqref{polynomial:3}`),
-and Corollary 3.4 (lines 903–922).
+Corresponds to `main.tex` Section 3: Theorem 3.2 (equations `(3.2)` and `(3.3)`),
+Theorem 3.3 (equation `(3.5)`), and Corollary 3.4 (lines 903–922).
 
 ## Formalization notes
 

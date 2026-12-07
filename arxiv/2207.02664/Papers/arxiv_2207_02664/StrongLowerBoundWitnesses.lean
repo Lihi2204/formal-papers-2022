@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Rank-3 Counterexample and Sharpness Witnesses for Strong Nodal Lower Bounds
 
 This module provides explicit finite witnesses complementing Theorem 5.6, Lemma 5.11, and
-Lemma 5.12 of Zhang–Hou (`arXiv:2207.02664v1`):
+Lemma 5.12 of Zhang–Hou (`arXiv:2207.02664v2`):
 
 - `SignedHypergraph.strongLowerBound_rank3_counterexample`: on `singleThreeEdgePos` (rank `3`,
   positive degrees), Lemma 5.11, Lemma 5.12, and Theorem 5.6 fail (`2 = S(f) < 3`).
@@ -32,7 +32,7 @@ Lemma 5.12 of Zhang–Hou (`arXiv:2207.02664v1`):
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Theorem 5.6, Lemma 5.11, Lemma 5.12:
     `SignedHypergraph.strongLowerBound_rank3_counterexample`,
     `SignedHypergraph.strongLowerBound_C4_sharpness_witness`,
@@ -42,7 +42,7 @@ Lemma 5.12 of Zhang–Hou (`arXiv:2207.02664v1`):
 ## Formalization Notes
 
 Lemma 5.11, Lemma 5.12, and Theorem 5.6 require `2`-uniformity; `singleThreeEdgePos` shows the
-general statement in `arXiv:2207.02664v1` fails in rank `3`.
+general statement in `arXiv:2207.02664v2` fails in rank `3`.
 See `README.md#formalization-notes`.
 -/
 

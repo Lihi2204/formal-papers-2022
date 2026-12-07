@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -59,11 +59,11 @@ axioms.
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Section 2.1 (`\label{sec:model_definition}`, lines 253–305):
+* `arXiv:2209.06753v2`, Section 2.1 (`\label{sec:model_definition}`, lines 253–305):
   Kronecker delta diagonal matrices (`\label{eqn:Kron_delta}`), global interwoven adjacency matrix
   (`\label{eqn:interwoven_adj_mat}`), input-output relation (`\label{eqn:input_to_output}`), and
   Example 2.1 (`\label{example:interweave_mats}`).
-* `arXiv:2209.06753v1`, Section 3.2 (line 649) and Appendix A (`\label{Appendix:Interweave}`,
+* `arXiv:2209.06753v2`, Section 3.2 (line 649) and Appendix A (`\label{Appendix:Interweave}`,
   lines 1102–1255): general interwoven constructor matrices (`\label{eqn: interwoven_Q}`),
   Lemma A.1 (`\label{lemma:permutation}`, `\label{eqn:tau_map}`), Lemma A.2
   (`\label{lemma:interweave_spec}`, `\label{kronecker_mat_prop}`, and Perron-root consequence on

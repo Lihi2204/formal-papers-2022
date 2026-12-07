@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 Formalizes Remark 6.1 and Proposition 6.2 (`\label{rem}`) from Section 6 of Jianjun Jin, Shuan
 Tang, and Xiaogao Feng, *Hilbert-type operators acting between weighted Fock spaces*
-(`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), under standard Lean
+(`arXiv:2205.05210v5`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), under standard Lean
 axioms.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yury A. Neretin, "On the Dotsenko-Fateev
-   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v1),
+   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v2),
    https://arxiv.org/abs/2212.09112, DOI: https://doi.org/10.1007/s11139-023-00804-3. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import PaperLib.Analysis.SpecialFunctions.ComplexFieldBeta.Dirichlet
 Defines the configuration spaces $\mathcal{C}_n^m$ and $\mathcal{C}_n$ with their
 volume-preserving row-peeling equivalences, Proposition 2.1, the Main and Dual Selberg Lemmas,
 and Theorem 1 from
-Neretin (`arXiv:2212.09112v1`):
+Neretin (`arXiv:2212.09112v2`):
 
 1. **Configuration spaces & volume-preserving equivalences**:
    `NeretinTrapezoidSpace`, `NeretinTriangleSpace`, `neretinTrapezoidSelfEquiv`,
@@ -81,13 +81,13 @@ Neretin (`arXiv:2212.09112v1`):
 ## Source correspondence
 
 - Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its
-  extensions*, `arXiv:2212.09112v1`: `\label{eq:gamma}`, Proposition 2.1,
+  extensions*, `arXiv:2212.09112v2`: `\label{eq:gamma}`, Proposition 2.1,
   `\label{th:2}` space $\mathcal{C}_n^m$, and
   `\label{l:dual}`.
 
 ## Formalization Notes
 
-- In `arXiv:2212.09112v1`, the final expression of `\label{eq:gamma}` (line 483) writes
+- In `arXiv:2212.09112v2`, the final expression of `\label{eq:gamma}` (line 483) writes
   `i^{a' - a} / π · Γ(a) Γ(a') sin(π a')` instead of `i^{a - a'} / π · Γ(a) Γ(a') sin(π a')`,
   which differs by `-1` whenever `a - a'` is odd
   (`Papers.arxiv_2212_09112.gammaC_paper_sin_reflection_discrepancy_witness`).
@@ -853,7 +853,7 @@ theorem isNeretinTriangleConv_nonzeroSpin_witness :
         witnessSpin_floor]
       norm_num
 
-/-- Discrepancy witness for `arXiv:2212.09112v1`, `\label{eq:gamma}` (line 483): at
+/-- Discrepancy witness for `arXiv:2212.09112v2`, `\label{eq:gamma}` (line 483): at
 `α = ⟨5 / 4, 1⟩` (`a = 5 / 4`, `a' = 1 / 4`, `a - a' = 1`), `Complex.gammaC α` differs by `-1`
 from `I ^ (-α.diff) / π * Gamma α.fst * Gamma α.snd * sin (π * α.snd)`. -/
 theorem gammaC_paper_sin_reflection_discrepancy_witness :

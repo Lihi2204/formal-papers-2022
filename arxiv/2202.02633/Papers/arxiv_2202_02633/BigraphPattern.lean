@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Bigraph Patterns, Potentially Orthogonal Patterns, and Upper Hessenberg Superpatterns
 
-This module formalizes the second half of Section 3 of `arXiv:2202.02633v1`
+This module formalizes the second half of Section 3 of `arXiv:2202.02633v2`
 (`main.tex`, lines 554--612) on canonical `SimpleGraph`,
 `Matrix`, and `EuclideanSpace` carriers under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -54,7 +54,7 @@ This module formalizes the second half of Section 3 of `arXiv:2202.02633v1`
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`), Section 3
+Corresponds to `main.tex` (`arXiv:2202.02633v2`), Section 3
 (`lines 554--612`).
 -/
 

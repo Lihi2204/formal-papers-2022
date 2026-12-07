@@ -26,8 +26,8 @@ import Mathlib.MeasureTheory.Constructions.Pi
 # Population and Empirical CVaR, Minimizer Uniqueness, and Beta Certificates
 
 Formalization of the population CVaR/VaR formulation, empirical scenario reformulation (Lemma 5.1
-and `\eqref{sample_final}`), strong-convexity uniqueness, and the exact Beta shortfall-probability
-law (Theorem 5.1 and Appendix Theorem A.1) in Sribalaji C. Anand and André M. H. Teixeira,
+and Eq. (25)), strong-convexity uniqueness, and the exact Beta shortfall-probability
+law (Theorem 5.2 and Appendix Theorem A.2) in Sribalaji C. Anand and André M. H. Teixeira,
 *Risk-averse controller design against data injection attacks on actuators for uncertain control
 systems* (`arXiv:2203.00055`), proved under standard Lean axioms via
 `PaperLib.Optimization.Stochastic.ScenarioShortfallLaw`.
@@ -35,7 +35,7 @@ systems* (`arXiv:2203.00055`), proved under standard Lean axioms via
 ## Main declarations
 
 * `cvarRisk`, `varLevel`, `cvarRisk_convexOn`, `var_convention_eq_quantile_compl`,
-  `var_convention_levelSet_eq_of_noAtoms`
+  `var_convention_levelSet_eq_of_noAtoms`, `cvarRisk_uniformOn_eq_empCVaR`
 * `empTopSum`, `empCVaR`, `empTopSum_eq_sSup_subset`, `empCVaR_eq_sSup_subset`,
   `empCVaR_convexOn`, `empCVaR_convexOn_sample`, `EpigraphFeasible`, `card_epigraph_constraints`,
   `epigraphFeasible_iff_empCVaR_le`, `empCVaR_epigraph_equiv`
@@ -52,18 +52,18 @@ systems* (`arXiv:2203.00055`), proved under standard Lean axioms via
 
 ## Source correspondence
 
-* `3_Problem_Formulation.tex` (, , `\eqref{problem_1}`):
+* `3_Problem_Formulation.tex` (Definition 3.1, Eq. (12)):
   `cvarRisk`, `varLevel`, `cvarRisk_convexOn`, `var_convention_eq_quantile_compl`,
   `var_convention_levelSet_eq_of_noAtoms`.
-* `4_Empirical_risk.tex` (, Lemma 5.1 / `\eqref{cvar_emp}`,
-  `\eqref{sample_final}`, `PS`, ) and `6_NE.tex` line 41: `empTopSum`, `empCVaR`,
+* `4_Empirical_risk.tex` (Assumption 5.1, Lemma 5.1 / Eq. (24), Eq. (25), Definition 5.1,
+  Theorem 5.2) and `6_NE.tex` line 41: `empTopSum`, `empCVaR`, `cvarRisk_uniformOn_eq_empCVaR`,
   `empTopSum_eq_sSup_subset`, `empCVaR_eq_sSup_subset`, `empCVaR_convexOn`,
   `empCVaR_convexOn_sample`, `EpigraphFeasible`, `card_epigraph_constraints`,
   `epigraphFeasible_iff_empCVaR_le`, `empCVaR_epigraph_equiv`, `probOfShortfall`,
   `betaConfidence`, `betaConfidence_eq_integral`, `betaConfidence_eq_binomial_tail`,
   `betaConfidence_mono_N`, `betaConfidence_anti_m`, `theorem_5_1_strongConvex_hasLaw_beta`,
   `theorem_5_1_strongConvex_prob_shortfall_le_eq_integral`.
-* `proof.tex` lines 60–73 (, conditions `(a)` and `(b)`):
+* `proof.tex` lines 60–73 (Theorem A.2, conditions `(a)` and `(b)`):
   `empCVaR_strongConvexOn`, `existsUnique_min_of_strongConvexOn_finiteDimensional`,
   `existsUnique_empCVaR_minimizer`, `existsUnique_epigraph_minimizer`,
   `exists_isEmpiricalCVaRUniqueMinimizer_of_strongConvexOn`, `appendix_thm_A1_hasLaw_beta`,
@@ -74,9 +74,9 @@ systems* (`arXiv:2203.00055`), proved under standard Lean axioms via
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` item 5 (`proof.tex` line 72): the appendix proof of
-condition `(b)` assumes $\theta \ge 0$ instead of $\theta > 0$ and swaps the existential quantifier
-over $K$ outside $\mathbf{P}^N$; `appendix_thm_A1_hasLaw_beta` and
+See `README.md#formalization-notes` (`proof.tex` line 72): the appendix proof of condition `(b)`
+for Theorem 5.2 (via Theorem A.2) assumes $\theta \ge 0$ instead of $\theta > 0$ and swaps the
+existential quantifier over $K$ outside $\mathbf{P}^N$; `appendix_thm_A1_hasLaw_beta` and
 `theorem_5_1_strongConvex_hasLaw_beta` retain the sharp non-tie condition
 `ChanceConstrained.HasNoSimultaneousSampleTie` on `(d + 2)`-tuples.
 -/
@@ -334,7 +334,7 @@ theorem empCVaR_epigraph_equiv {E Ω : Type*} {N : ℕ} (qBar : E → Ω → ℝ
     change y_star ≤ p.2
     linarith
 
-/-- **Lemma 5.1 (`4_Empirical_risk.tex`, `\eqref{cvar_emp}`)**: under Assumption 5.1 (convexity
+/-- **Lemma 5.1 (`4_Empirical_risk.tex`, Eq. (24))**: under Assumption 5.1 (convexity
 of each sampled objective `v i`), the empirical CVaR objective `K ↦ empCVaR m (fun i ↦ v i K)`
 is convex on `Set.univ` for every `m ≤ N`. -/
 theorem empCVaR_convexOn {E : Type*} [AddCommMonoid E] [Module ℝ E]
@@ -360,11 +360,156 @@ theorem empCVaR_convexOn_sample {E Ω : Type*} [AddCommMonoid E] [Module ℝ E]
   rw [heq]
   exact ChanceConstrained.empiricalCVaR_convexOn convex_univ hq hmN δ
 
-/-- Constraint count for `\eqref{sample_final}` (`4_Empirical_risk.tex` line 25): there are
+/-- Constraint count for Eq. (25) (`4_Empirical_risk.tex` line 25): there are
 exactly `N.choose m` index subsets `S ⊆ Fin N` of cardinality `m`. -/
 theorem card_epigraph_constraints (N m : ℕ) :
     ((Finset.univ : Finset (Fin N)).powersetCard m).card = N.choose m := by
   rw [Finset.card_powersetCard, Finset.card_fin]
+
+/-- Bridge between population `cvarRisk` on the empirical uniform measure `uniformOn Set.univ`
+over `Fin N` at level `1 - m / N` and `empCVaR m v` for `1 ≤ m ≤ N` (`4_Empirical_risk.tex`,
+Lemma 5.1 / Eq. (24)). -/
+theorem cvarRisk_uniformOn_eq_empCVaR {N m : ℕ} (hm1 : 1 ≤ m) (hmN : m ≤ N) (v : Fin N → ℝ) :
+    cvarRisk (uniformOn (Set.univ : Set (Fin N))) (1 - (m : ℝ) / (N : ℝ)) v =
+      empCVaR m v := by
+  have hNpos : 0 < N := lt_of_lt_of_le hm1 hmN
+  have hNe : Nonempty (Fin N) := ⟨⟨0, hNpos⟩⟩
+  let P : Measure (Fin N) := uniformOn (Set.univ : Set (Fin N))
+  let μ : Measure ℝ := P.map v
+  have hv_meas : Measurable v := measurable_of_finite v
+  have hP_prob : IsProbabilityMeasure P := isProbabilityMeasure_uniformOn Set.finite_univ
+    Set.univ_nonempty
+  have hμ_prob : IsProbabilityMeasure μ :=
+    (Measure.isProbabilityMeasure_map_iff hv_meas.aemeasurable).mpr hP_prob
+  have hint_P : Integrable v P := Integrable.of_finite
+  have hint_id : Integrable id μ := (integrable_map_measure aestronglyMeasurable_id
+    hv_meas.aemeasurable).mpr hint_P
+  have hP_int : ∀ g : Fin N → ℝ, ∫ i, g i ∂P = (N : ℝ)⁻¹ * ∑ i : Fin N, g i := fun g ↦ by
+    rw [integral_fintype]
+    · have hmeas_sing : ∀ i : Fin N, P.real {i} = (N : ℝ)⁻¹ := fun i ↦ by
+        simp [P, Measure.real, uniformOn_univ, Fintype.card_fin]
+      simp [hmeas_sing, smul_eq_mul, ← Finset.mul_sum]
+    · exact Integrable.of_finite
+  by_cases hm_eq : m = N
+  · subst hm_eq
+    have hβ0 : 1 - (m : ℝ) / (m : ℝ) = 0 := by
+      have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hNpos.ne'
+      simp [hm0]
+    rw [hβ0, cvarRisk_apply, ProbabilityTheory.rvExpectedShortfall_apply,
+      ProbabilityTheory.expectedShortfall_zero]
+    change ∫ y, id y ∂P.map v = empCVaR m v
+    rw [integral_map hv_meas.aemeasurable aestronglyMeasurable_id]
+    simp only [id_eq]
+    rw [hP_int v, empCVaR_apply, empTopSum_apply, TauCeti.prefixSum_def]
+    have hsum_dec : ∑ j : Fin m, TauCeti.decSort v j = ∑ i : Fin m, v i := by
+      obtain ⟨σ, hσ⟩ := TauCeti.exists_perm_decSort v
+      rw [hσ]
+      exact Fintype.sum_equiv σ (fun i ↦ (v ∘ σ) i) v (fun _ ↦ rfl)
+    have hfilter_univ : (Finset.univ.filter fun i : Fin m ↦ i.val < m) = Finset.univ :=
+      Finset.filter_true_of_mem fun i _ ↦ i.isLt
+    rw [hfilter_univ, hsum_dec, one_div]
+  · have hm_lt : m < N := lt_of_le_of_ne hmN hm_eq
+    let β : ℝ := 1 - (m : ℝ) / (N : ℝ)
+    have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm1
+    have hN_posR : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hNpos
+    have hmN_ltR : (m : ℝ) < (N : ℝ) := Nat.cast_lt.mpr hm_lt
+    have hβ_mem : β ∈ Set.Ioo (0 : ℝ) 1 := by
+      refine ⟨?_, ?_⟩
+      · dsimp [β]; rw [sub_pos, div_lt_one hN_posR]; exact hmN_ltR
+      · dsimp [β]; rw [sub_lt_self_iff]; exact div_pos hm_pos hN_posR
+    have hleast := ProbabilityTheory.isLeast_range_rockafellarUryasevObj hint_id hβ_mem
+    have hru_eq : ∀ t : ℝ, ProbabilityTheory.rockafellarUryasevObj μ β t =
+        t + (1 / (m : ℝ)) * ∑ i : Fin N, max (v i - t) 0 := fun t ↦ by
+      rw [ProbabilityTheory.rockafellarUryasevObj_apply]
+      have hint_max : ∫ x, max (x - t) 0 ∂μ =
+          (N : ℝ)⁻¹ * ∑ i : Fin N, max (v i - t) 0 := by
+        rw [integral_map hv_meas.aemeasurable
+          (by fun_prop : Continuous (fun x : ℝ ↦ max (x - t) 0)).aestronglyMeasurable]
+        exact hP_int (fun i ↦ max (v i - t) 0)
+      rw [hint_max]
+      have h1β : (1 - β)⁻¹ = (N : ℝ) / (m : ℝ) := by
+        dsimp [β]; field_simp [hm_pos.ne', hN_posR.ne']; ring
+      rw [h1β]
+      have hNne : (N : ℝ) ≠ 0 := hN_posR.ne'
+      field_simp [hNne]
+    have hle : ∀ t : ℝ, empCVaR m v ≤ ProbabilityTheory.rockafellarUryasevObj μ β t := fun t ↦ by
+      rw [hru_eq t]
+      obtain ⟨S, hScard, hSsum⟩ := exists_subset_card_eq_empTopSum hmN v
+      rw [empCVaR_apply, ← hSsum]
+      have h1 : (1 / (m : ℝ)) * ∑ i ∈ S, v i = t + (1 / (m : ℝ)) * ∑ i ∈ S, (v i - t) := by
+        rw [Finset.sum_sub_distrib, Finset.sum_const, hScard, nsmul_eq_mul, mul_sub]
+        have hmne : (m : ℝ) ≠ 0 := hm_pos.ne'
+        field_simp [hmne]
+        ring
+      have h2 : ∑ i ∈ S, (v i - t) ≤ ∑ i ∈ S, max (v i - t) 0 :=
+        Finset.sum_le_sum fun i _ ↦ le_max_left _ _
+      have h3 : ∑ i ∈ S, max (v i - t) 0 ≤ ∑ i : Fin N, max (v i - t) 0 :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S) fun _ _ _ ↦ le_max_right _ _
+      rw [h1]
+      exact add_le_add_right (mul_le_mul_of_nonneg_left (h2.trans h3) (by positivity)) t
+    let t₀ : ℝ := TauCeti.decSort v ⟨m - 1, by omega⟩
+    have hatt : ProbabilityTheory.rockafellarUryasevObj μ β t₀ = empCVaR m v := by
+      rw [hru_eq t₀]
+      obtain ⟨σ, hσ⟩ := TauCeti.exists_perm_decSort v
+      have hsum_perm : ∑ i : Fin N, max (v i - t₀) 0 =
+          ∑ j : Fin N, max (TauCeti.decSort v j - t₀) 0 := by
+        rw [hσ]
+        exact (Fintype.sum_equiv σ (fun i ↦ max ((v ∘ σ) i - t₀) 0)
+          (fun i ↦ max (v i - t₀) 0) (fun _ ↦ rfl)).symm
+      rw [hsum_perm]
+      let S₀ : Finset (Fin N) := Finset.univ.filter fun j : Fin N ↦ j.val < m
+      have hS₀_card : S₀.card = m := by
+        have h := Finset.card_bij (s := (Finset.univ : Finset (Fin m))) (t := S₀)
+          (fun i _ ↦ ⟨i.val, lt_of_lt_of_le i.isLt hmN⟩)
+          (fun i _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.isLt⟩)
+          (fun _ _ _ _ hij ↦ Fin.ext (by simpa using congrArg Fin.val hij))
+          (fun j hj ↦ ⟨⟨j.val, (Finset.mem_filter.mp hj).2⟩, Finset.mem_univ _, rfl⟩)
+        simpa [Finset.card_univ, Fintype.card_fin] using h.symm
+      have hsplit : ∑ j : Fin N, max (TauCeti.decSort v j - t₀) 0 =
+          ∑ j ∈ S₀, (TauCeti.decSort v j - t₀) := by
+        rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ : Finset (Fin N))
+          (fun j : Fin N ↦ j.val < m)]
+        have hhead : ∑ j ∈ S₀, max (TauCeti.decSort v j - t₀) 0 =
+            ∑ j ∈ S₀, (TauCeti.decSort v j - t₀) := by
+          refine Finset.sum_congr rfl fun j hj ↦ ?_
+          have hj_lt : j.val < m := (Finset.mem_filter.mp hj).2
+          have hj_le : j ≤ ⟨m - 1, by omega⟩ := Fin.mk_le_mk.mpr (by omega)
+          exact max_eq_left (sub_nonneg.mpr (TauCeti.decSort_antitone v hj_le))
+        have htail : ∑ j ∈ Finset.univ.filter (fun j : Fin N ↦ ¬ j.val < m),
+            max (TauCeti.decSort v j - t₀) 0 = 0 := by
+          refine Finset.sum_eq_zero fun j hj ↦ ?_
+          have hj_ge : m ≤ j.val := not_lt.mp (Finset.mem_filter.mp hj).2
+          have hle_idx : (⟨m - 1, by omega⟩ : Fin N) ≤ j := Fin.mk_le_mk.mpr (by omega)
+          exact max_eq_right (sub_nonpos.mpr (TauCeti.decSort_antitone v hle_idx))
+        change (∑ j ∈ S₀, max (TauCeti.decSort v j - t₀) 0) +
+            ∑ j ∈ Finset.univ.filter (fun j : Fin N ↦ ¬ j.val < m),
+              max (TauCeti.decSort v j - t₀) 0 =
+          ∑ j ∈ S₀, (TauCeti.decSort v j - t₀)
+        rw [hhead, htail, add_zero]
+      rw [hsplit, Finset.sum_sub_distrib, Finset.sum_const, hS₀_card, nsmul_eq_mul,
+        ← TauCeti.prefixSum_def, ← empTopSum_apply]
+      have hmne : (m : ℝ) ≠ 0 := hm_pos.ne'
+      rw [empCVaR_apply]
+      field_simp [hmne]
+      ring
+    rw [cvarRisk_apply, ProbabilityTheory.rvExpectedShortfall_apply]
+    obtain ⟨t, ht⟩ := hleast.1
+    exact le_antisymm (hleast.2 ⟨t₀, hatt⟩) ((hle t).trans_eq ht)
+
+/-- Exact specialization of `cvarRisk_uniformOn_eq_empCVaR` at `m = ⌈N * (1 - α)⌉` when
+`N * (1 - α)` is a positive integer `≤ N` (`4_Empirical_risk.tex`, Lemma 5.1). -/
+theorem cvarRisk_uniformOn_eq_empCVaR_of_ceil {N : ℕ} (hN : 0 < N) {α : ℝ}
+    (hm_int : (N : ℝ) * (1 - α) = (Nat.ceil ((N : ℝ) * (1 - α)) : ℝ))
+    (hm1 : 1 ≤ Nat.ceil ((N : ℝ) * (1 - α)))
+    (hmN : Nat.ceil ((N : ℝ) * (1 - α)) ≤ N) (v : Fin N → ℝ) :
+    cvarRisk (uniformOn (Set.univ : Set (Fin N))) α v =
+      empCVaR (Nat.ceil ((N : ℝ) * (1 - α))) v := by
+  have hα : α = 1 - (Nat.ceil ((N : ℝ) * (1 - α)) : ℝ) / (N : ℝ) := by
+    have hNne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+    field_simp [hNne]
+    linarith
+  conv_lhs => rw [hα]
+  exact cvarRisk_uniformOn_eq_empCVaR hm1 hmN v
 
 end EmpiricalCVaR
 
@@ -535,7 +680,7 @@ theorem existsUnique_epigraph_minimizer {E Ω : Type*}
 
 /-- Under `σ`-strong convexity (`0 < σ`), the unique empirical CVaR minimizer satisfies
 `ChanceConstrained.IsEmpiricalCVaRUniqueMinimizer Set.univ qBar m δ`, discharging condition `(a)`
-of Appendix Theorem A.1 for every sample size `N ≥ m`. -/
+of Appendix Theorem A.2 for every sample size `N ≥ m`. -/
 theorem exists_isEmpiricalCVaRUniqueMinimizer_of_strongConvexOn {E Ω : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {N m : ℕ} (hm1 : 1 ≤ m) (hmN : m ≤ N) {σ : ℝ} (hσ : 0 < σ)
@@ -686,7 +831,7 @@ theorem betaConfidence_anti_m {N m d : ℕ} (hN : m + 1 + d ≤ N)
     (pow_nonneg (sub_nonneg.mpr hε1) _)
 
 /-- Under i.i.d. draws from a `σ`-finite measure `P` where `qBar K ·` has no atom at `l`, the
-product measure that all `N ≥ 1` samples equal `l` is `0` (Appendix proof of Theorem 5.1, `(b)`). -/
+product measure that all `N ≥ 1` samples equal `l` is `0` (Appendix proof of Theorem 5.2, `(b)`). -/
 theorem pi_measure_all_eq_zero_of_no_point_mass {E Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [SigmaFinite P] (qBar : E → Ω → ℝ) {N : ℕ} (hN : 0 < N)
     (K : E) (l : ℝ) (h0 : P { x | qBar K x = l } = 0) :
@@ -698,7 +843,7 @@ theorem pi_measure_all_eq_zero_of_no_point_mass {E Ω : Type*} [MeasurableSpace 
   rw [hset, Measure.pi_pi]
   simp [h0, hN.ne']
 
-/-- **Appendix Theorem A.1 (, `proof.tex` lines 63–65)**: under convexity,
+/-- **Appendix Theorem A.2 (`proof.tex` lines 63–65)**: under convexity,
 continuity, measurability, atomlessness, `(a)` almost-sure unique existence of the empirical CVaR
 minimizer for every sample size `k ≥ m`, and `(b)` the Ramponi–Campi non-tie condition
 `HasNoSimultaneousSampleTie P Set.univ qBar d` on `(d + 2)`-tuples, the out-of-sample
@@ -734,7 +879,7 @@ theorem appendix_thm_A1_hasLaw_beta {E Ω : Type*}
     isClosed_univ hq_convex (fun ω ↦ (hq_cont ω).continuousOn) (fun K _ ↦ hq_meas K)
     (fun K _ ↦ hq_noAtoms K) hm1 hN huniq htie
 
-/-- CDF form of Appendix Theorem A.1: for every `ε : ℝ`, `P^N { PS(K_N^*) ≤ ε } =
+/-- CDF form of Appendix Theorem A.2: for every `ε : ℝ`, `P^N { PS(K_N^*) ≤ ε } =
 betaConfidence N m d ε`. -/
 theorem appendix_thm_A1_prob_shortfall_le_eq_betaConfidence {E Ω : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -766,7 +911,7 @@ theorem appendix_thm_A1_prob_shortfall_le_eq_betaConfidence {E Ω : Type*}
     isClosed_univ hq_convex (fun ω ↦ (hq_cont ω).continuousOn) (fun K _ ↦ hq_meas K)
     (fun K _ ↦ hq_noAtoms K) hm1 hN huniq htie ε
 
-/-- Euler Gamma integral form of Appendix Theorem A.1 for `ε ∈ [0, 1]`. -/
+/-- Euler Gamma integral form of Appendix Theorem A.2 for `ε ∈ [0, 1]`. -/
 theorem appendix_thm_A1_prob_shortfall_le_eq_integral {E Ω : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -800,7 +945,7 @@ theorem appendix_thm_A1_prob_shortfall_le_eq_integral {E Ω : Type*}
     isClosed_univ hq_convex (fun ω ↦ (hq_cont ω).continuousOn) (fun K _ ↦ hq_meas K)
     (fun K _ ↦ hq_noAtoms K) hm1 hN huniq htie hε0 hε1
 
-/-- Binomial upper-tail sum form of Appendix Theorem A.1 for `ε : unitInterval`. -/
+/-- Binomial upper-tail sum form of Appendix Theorem A.2 for `ε : unitInterval`. -/
 theorem appendix_thm_A1_prob_shortfall_le_eq_binomial_tail {E Ω : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -832,9 +977,10 @@ theorem appendix_thm_A1_prob_shortfall_le_eq_binomial_tail {E Ω : Type*}
     convex_univ isClosed_univ hq_convex (fun ω ↦ (hq_cont ω).continuousOn)
     (fun K _ ↦ hq_meas K) (fun K _ ↦ hq_noAtoms K) hm1 hN huniq htie ε
 
-/-- **Theorem 5.1 (strong-convexity form)**: when `qBar · ω` is `σ`-strongly convex (`0 < σ`) for
-every `ω`, convexity, continuity, and condition `(a)` (unique empirical CVaR minimizer existence)
-hold automatically, so `probOfShortfall` at `K_N^*` has exact `Beta(m + d, N + 1 - m - d)` law. -/
+/-- **Theorem 5.2 (`4_Empirical_risk.tex` line 35, strong-convexity form)**: when `qBar · ω` is
+`σ`-strongly convex (`0 < σ`) for every `ω`, convexity, continuity, and condition `(a)` (unique
+empirical CVaR minimizer existence) hold automatically, so `probOfShortfall` at `K_N^*` has exact
+`Beta(m + d, N + 1 - m - d)` law. -/
 theorem theorem_5_1_strongConvex_hasLaw_beta {E Ω : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -861,8 +1007,8 @@ theorem theorem_5_1_strongConvex_hasLaw_beta {E Ω : Type*}
         (fun i ↦ hq_strong (D' i))
   exact appendix_thm_A1_hasLaw_beta P hq_conv hq_cont hq_meas hq_noAtoms hm1 hN huniq htie
 
-/-- **Theorem 5.1 (, integral form for strongly convex objectives)**: for
-`ε ∈ [0, 1]`, `P^N { PS(K_N^*) ≤ ε }` equals the Euler Gamma integral of
+/-- **Theorem 5.2 (`4_Empirical_risk.tex` lines 35–41, integral form for strongly convex
+objectives)**: for `ε ∈ [0, 1]`, `P^N { PS(K_N^*) ≤ ε }` equals the Euler Gamma integral of
 `Beta(m + d, N + 1 - m - d)`. -/
 theorem theorem_5_1_strongConvex_prob_shortfall_le_eq_integral {E Ω : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

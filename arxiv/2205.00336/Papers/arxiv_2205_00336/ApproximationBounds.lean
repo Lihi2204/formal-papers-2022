@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 /-!
 # Conditional and Unconditional Approximation-Error Expectation Bounds
 
-Formalizes Lemma `\ref{lemma-approximation-expectation-bounds}` (`supplement.tex:452-494`) for
+Formalizes Lemma D (`supplement.tex:452-494`) for
 all three estimator classes `classD1`, `classD0`, and `classC0` under standard Lean axioms. By
 comparing against a sample-clipped constant rule `d_clip ∈ classD1 ⊆ classD0 ⊆ classC0` and
 factorizing the independent tail events around the extremal means `θ i₀` and `θ i₁`, we obtain
@@ -41,13 +41,13 @@ both the restricted integral bound and the conditional expectation bound on $\{d
 - `Papers.arxiv_2205_00336.cond_expect_oracleLoss_sub_oracleEst_le_classD1`,
   `Papers.arxiv_2205_00336.cond_expect_oracleLoss_sub_oracleEst_le_classD0`,
   `Papers.arxiv_2205_00336.cond_expect_oracleLoss_sub_oracleEst_le_classC0`: conditional
-  expectation bounds matching Lemma `\ref{lemma-approximation-expectation-bounds}`.
+  expectation bounds matching Lemma D.
 
 ## Source correspondence
 
 Corresponds to `supplement.tex`
-(`\ref{lemma-approximation-expectation-bounds}`, lines 452–494) as used in `\ref{thrm-pwl-rate}`,
-`\ref{thrm-pwc-rate}`, and `\ref{corollary-pwc-rate}`.
+(Lemma D, lines 452–494) as used in Theorem 2,
+Theorem 4, and Corollary 1.
 
 ## Formalization Notes
 
@@ -56,7 +56,7 @@ one intermediate line; the formal proof here retains exact tail conditioning by 
 factorization and `gaussian_tail_residual_sq_le`.)
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

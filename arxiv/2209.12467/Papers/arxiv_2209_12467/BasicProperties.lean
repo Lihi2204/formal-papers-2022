@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ import TauCeti.Probability.Independence.CondExp
 # Basic Properties of the (1+1)-ES Filtration, Assumption 1, and Standard Normal CDF
 
 Establishes the shared analytic and probabilistic foundation used across all subsequent
-sections of `arXiv:2209.12467v1`:
+sections of `arXiv:2209.12467v4`:
 - adaptedness, noise independence, and one-step conditional expectation freezing for the
   natural filtration `esFiltration`;
 - consequences of Assumption 1 (`StrongConvexOn`, unique critical point, quadratic bounds,
@@ -52,7 +52,7 @@ sections of `arXiv:2209.12467v1`:
 - `quadRem_bounds`, `sub_eq_gradProj_add_quadRem`: first-order expansion and sandwich bounds.
 - `stdNormalCdf_*`, `stdNormalInvCdf_*`: monotone, symmetry, and inverse identities for `Φ`/`Φ⁻¹`.
 
-## Source correspondence (`template.tex`, `arXiv:2209.12467v1`)
+## Source correspondence (`template.tex`, `arXiv:2209.12467v4`)
 - Section II.A (`def:algorithm`) filtration independence
 - Section II.C remarks following Assumption 1 (`asm:L_U_2diff`, L517–522)
 - Section III.A (`subsec:First-order expansion`, L604–607)

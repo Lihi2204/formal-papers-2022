@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.Probability.Quantile.Map
 # Distributionally Robust SVR, Stable Regression, and Laplace Case Study
 
 Formalizes Section 4.4 and Section 5 of Anton Malandii and Stan Uryasev, *Support Vector
-Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Lean axioms.
+Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v6`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,13 +33,13 @@ Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Le
   `Papers.arxiv_2212_09178.stochNuSVRObj_eq_sSup_cvarDualMeasureSet`,
   `Papers.arxiv_2212_09178.stochNuSVRObj_rescaled_eq_sSup_cvarDualMeasureSet`,
   `Papers.arxiv_2212_09178.stochNuSVRObj_eq_l1_at_zero`: stochastic distributionally robust
-  regression `(4.20)` and worst-case density attainment.
+  regression `(4.22)` and worst-case density attainment.
 * `Papers.arxiv_2212_09178.empiricalOptimalWeight`,
   `Papers.arxiv_2212_09178.empiricalOptimalWeight_eq_piecewise`,
   `Papers.arxiv_2212_09178.empiricalOptimalWeight_mem_empiricalCVaRWeightSet`,
   `Papers.arxiv_2212_09178.isGreatest_empiricalCVaRWeightSet`,
-  `Papers.arxiv_2212_09178.stochNuSVRObj_rescaled_eq_scaled_cvar`: empirical DRR `(4.21)–(4.23)`
-  and sparse weights `(4.25)`.
+  `Papers.arxiv_2212_09178.stochNuSVRObj_rescaled_eq_scaled_cvar`: empirical DRR `(4.23)–(4.25)`
+  and sparse weights `(4.26)`.
 * `Papers.arxiv_2212_09178.stable_regression_weight_equivalence`,
   `Papers.arxiv_2212_09178.errata_5_stable_regression_counterexample`: `Q_α`/`Q_k` equivalence
   for `k = l (1 - α)` and counterexample when `l (1 - α) ∉ ℕ`.
@@ -58,9 +58,9 @@ Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Le
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.09178v1`):
-* Section 4.4 (`\label{dual cvar formulation}`, Eqs. `(4.19)–(4.26)`).
-* Section 5 (`\label{dual SVR l2 numerical}`, Eqs. `(5.1)–(5.2)`, Table 1).
+Corresponds to `main.tex` (`arXiv:2212.09178v6`):
+* Section 4.4 (Eqs. `(4.21)–(4.27)`).
+* Section 5 (Eqs. `(5.1)–(5.2)`, Table 1).
 
 ## Formalization notes
 
@@ -116,7 +116,7 @@ private lemma integrable_abs_linearResidual {P : Measure Ω} [IsFiniteMeasure P]
   ((hY.sub ((integrable_inner_dro hX w).add (integrable_const b))).congr
     (Eventually.of_forall fun _ ↦ by simp)).abs
 
-/-- **Dual representation of `scaledCVaRNorm` (`\label{dual cvar formulation}`, Eq. `4.19`)**. -/
+/-- **Dual representation of `scaledCVaRNorm` (Eq. `4.21`)**. -/
 theorem isGreatest_scaledCVaRNorm_cvarDualMeasureSet {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → EuclideanSpace ℝ (Fin n)} {Y : Ω → ℝ}
     (hX : Integrable X P) (hY : Integrable Y P) {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1)
@@ -141,7 +141,7 @@ theorem cvarWorstCaseDensity_abs_linearResidual_attains {P : Measure Ω} [IsProb
     by rw [scaledCVaRNorm_apply]
        exact integral_withDensity_cvarWorstCaseDensity_eq_rvExpectedShortfall hZ hα⟩
 
-/-- **Stochastic DRR equivalence (`\label{nu svr dro stoch}`, Eq. `4.20`)**. -/
+/-- **Stochastic DRR equivalence (Eq. `4.22`)**. -/
 theorem stochNuSVRObj_eq_sSup_cvarDualMeasureSet {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → EuclideanSpace ℝ (Fin n)} {Y : Ω → ℝ}
     (hX : Integrable X P) (hY : Integrable Y P) {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1)
@@ -155,7 +155,7 @@ theorem stochNuSVRObj_eq_sSup_cvarDualMeasureSet {P : Measure Ω} [IsProbability
     exact integral_nonneg fun _ ↦ abs_nonneg _
   rw [iSup_mem_eq_of_isGreatest hgr hnn, stochNuSVRObj_apply, cvarNorm_apply, scaledCVaRNorm_apply]
 
-/-- **Exact rescaled stochastic DRR equivalence (`(4.6) ↔ (4.20)`)**. -/
+/-- **Exact rescaled stochastic DRR equivalence (`(4.2) ↔ (4.22)`)**. -/
 theorem stochNuSVRObj_rescaled_eq_sSup_cvarDualMeasureSet {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → EuclideanSpace ℝ (Fin n)} {Y : Ω → ℝ}
     (hX : Integrable X P) (hY : Integrable Y P) {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1)
@@ -186,7 +186,7 @@ section EmpiricalDRRAndOptimalWeights
 
 variable {l n : ℕ}
 
-/-- **Optimal empirical DRO weights (`\label{optimal q}`, Eq. `4.25`)** on `Fin l`. -/
+/-- **Optimal empirical DRO weights (Eq. `4.26`)** on `Fin l`. -/
 noncomputable def empiricalOptimalWeight (l : ℕ) (α : ℝ) (z : Fin l → ℝ) (i : Fin l) : ℝ :=
   (l : ℝ)⁻¹ * cvarWorstCaseDensity (uniformOn (univ : Set (Fin l))) α (fun j ↦ |z j|) i
 
@@ -206,8 +206,7 @@ theorem empiricalOptimalWeight_of_nonpos {α : ℝ} (hα : α ≤ 0) (z : Fin l 
     empiricalOptimalWeight l α z i = (l : ℝ)⁻¹ := by
   simp [empiricalOptimalWeight_apply, cvarWorstCaseDensity_apply, hα]
 
-/-- **Explicit piecewise formula for `empiricalOptimalWeight`
-(`\label{optimal q}`, Eq. `4.25`)**. -/
+/-- **Explicit piecewise formula for `empiricalOptimalWeight` (Eq. `4.26`)**. -/
 theorem empiricalOptimalWeight_eq_piecewise [NeZero l] {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1)
     (z : Fin l → ℝ) (i : Fin l) :
     let P := uniformOn (univ : Set (Fin l))
@@ -287,7 +286,7 @@ private lemma real_withDensity_cvarWorstCaseDensity_fin [NeZero l] {α : ℝ}
   rw [← hint_Q, integral_withDensity_fin (cvarWorstCaseDensity_fin_nonneg hα z), ← hind]
   simp [empiricalOptimalWeight_apply]
 
-/-- **Feasibility of optimal empirical weights (`\label{Q_alpha}`, Eq. `4.25`)**. -/
+/-- **Feasibility of optimal empirical weights (Eq. `4.26`)**. -/
 theorem empiricalOptimalWeight_mem_empiricalCVaRWeightSet [NeZero l] {α : ℝ}
     (hα : α ∈ Ico (0 : ℝ) 1) (z : Fin l → ℝ) :
     empiricalOptimalWeight l α z ∈ empiricalCVaRWeightSet l α := by
@@ -330,7 +329,7 @@ theorem sum_empiricalOptimalWeight_mul_abs_eq_empiricalScaledCVaRNorm [NeZero l]
   rw [← hQ_eval, empiricalScaledCVaRNorm_apply]
   exact integral_withDensity_cvarWorstCaseDensity_eq_rvExpectedShortfall Integrable.of_finite hα
 
-/-- **Empirical DRR minimax attainment (`\label{Q_alpha}`, Eq. `4.21`)**. -/
+/-- **Empirical DRR minimax attainment (Eq. `4.23`)**. -/
 theorem isGreatest_empiricalCVaRWeightSet [NeZero l] {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1)
     (z : Fin l → ℝ) :
     IsGreatest ((fun q : Fin l → ℝ ↦ ∑ i : Fin l, q i * |z i|) '' empiricalCVaRWeightSet l α)
@@ -381,7 +380,7 @@ theorem stochNuSVRObj_empiricalSampleMeasure_eq_uniformOn [NeZero l]
     show (fun ω : EuclideanSpace ℝ (Fin n) × ℝ ↦ |linearResidual Prod.fst Prod.snd w b ω|) = f by
       ext p; simp [f, linearResidual_apply], hmap]
 
-/-- **Empirical DRR equivalence (`(4.6) ↔ (4.21)`)** for `stochNuSVRObj (uniformOn univ)`. -/
+/-- **Empirical DRR equivalence (`(4.2) ↔ (4.23)`)** for `stochNuSVRObj (uniformOn univ)`. -/
 theorem stochNuSVRObj_rescaled_eq_scaled_cvar [NeZero l]
     (x : Fin l → EuclideanSpace ℝ (Fin n)) (y : Fin l → ℝ)
     {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1) (lam : ℝ) (w : EuclideanSpace ℝ (Fin n)) (b : ℝ) :
@@ -411,7 +410,7 @@ section StableRegressionAndErrata5
 
 variable {l n : ℕ}
 
-/-- **Stable-regression weight equivalence (`\label{Q_k}`, Eqs. `4.22–4.24`)** when
+/-- **Stable-regression weight equivalence (Eqs. `4.24–4.25`)** when
 `k = l * (1 - α) ∈ ℕ`. -/
 theorem stable_regression_weight_equivalence {l k : ℕ} (hl : 0 < l)
     {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1) (hk : (k : ℝ) = (l : ℝ) * (1 - α)) :
@@ -500,7 +499,7 @@ theorem stable_regression_weight_equivalence {l k : ℕ} (hl : 0 < l)
   exact ⟨fun hmin p ↦ (mul_le_mul_iff_right₀ (inv_pos.mpr hl_pos)).mp (hmin p),
     fun hmin p ↦ mul_le_mul_of_nonneg_left (hmin p) (inv_nonneg.mpr hl_pos.le)⟩
 
-/-- **Errata 5 counterexample (`main.tex:1031-1047`, Eqs. `4.21–4.24`)**: non-equivalence when
+/-- **Errata 5 counterexample (`main.tex:1031-1047`, Eqs. `4.22–4.25`)**: non-equivalence when
 `l (1 - α) ∉ ℕ` (`l = 3`, `α = 1 / 2`, `k = 1`, `z = ![0, 1, 2]`) and `λ` vs `λ / 2` scaling. -/
 theorem errata_5_stable_regression_counterexample :
     let α : ℝ := 1 / 2

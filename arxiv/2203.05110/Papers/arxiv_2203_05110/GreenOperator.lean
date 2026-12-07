@@ -14,6 +14,8 @@ module
 public import Papers.arxiv_2203_05110.GreenEstimates
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
 /-!
 # Green's Integral Operator on $\mathcal{PC}([0, \omega] : X)$ and Piecewise Equicontinuity
 
@@ -50,7 +52,7 @@ and piecewise equicontinuity needed for Schauder's fixed-point theorem in Sectio
   lines 666–708).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +70,7 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 /-- Green's integral-plus-impulse operator $R_0(h)$ mapping a forcing $h : \mathbb{R} \to X$
 to the $(\omega, \rho)$-periodic mild variation-of-constants expression on $[0, \omega]$:
 $$(R_0 h)(t) = \int_0^\omega H(t, \tau) h(\tau)\, d\tau + \sum_{i=1}^m H(t, \tau_i) d_i.$$ -/
-def greenOpApply (G : ImpulsiveGrid)
+@[expose] def greenOpApply (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (d : Fin G.numImpulses → X) (h : ℝ → X) (t : ℝ) : X :=
@@ -286,14 +288,47 @@ private lemma aestronglyMeasurable_pieceKernelOp_apply [CompleteSpace X] (G : Im
   simp only [Set.piecewise, Set.mem_Iio, pieceKernelOp, L₁, L₂, ContinuousLinearMap.comp_apply]
   split_ifs <;> rfl
 
+omit [NormedSpace ℂ X] in
+private lemma nonneg_of_ae_norm_le (G : ImpulsiveGrid) {h : ℝ → X} {K : ℝ}
+    (hh_bdd : ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖h τ‖ ≤ K) : 0 ≤ K := by
+  have hne : volume.restrict (Icc 0 G.omega) ≠ 0 := by
+    rw [ne_eq, Measure.restrict_eq_zero, Real.volume_Icc, ENNReal.ofReal_eq_zero]
+    linarith [G.omega_pos]
+  have : NeZero (volume.restrict (Icc 0 G.omega)) := ⟨hne⟩
+  obtain ⟨τ, hτ⟩ := hh_bdd.exists
+  exact (norm_nonneg (h τ)).trans hτ
+
+private lemma integral_le_piecewise_of_nonneg_ae {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
+    {f g₁ g₂ : ℝ → ℝ} (hf_int : IntervalIntegrable f volume a b)
+    (hle₁ : ∀ᵐ x ∂volume.restrict (Ioc a c), f x ≤ g₁ x)
+    (hle₂ : ∀ᵐ x ∂volume.restrict (Ioc c b), f x ≤ g₂ x)
+    (hg₁ : IntervalIntegrable g₁ volume a c) (hg₂ : IntervalIntegrable g₂ volume c b) :
+    (∫ x in a..b, f x) ≤ (∫ x in a..c, g₁ x) + ∫ x in c..b, g₂ x := by
+  have h1 : IntervalIntegrable f volume a c :=
+    hf_int.mono_set (by
+      rw [uIcc_of_le hac, uIcc_of_le (hac.trans hcb)]; exact Icc_subset_Icc_right hcb)
+  have h2 : IntervalIntegrable f volume c b :=
+    hf_int.mono_set (by
+      rw [uIcc_of_le hcb, uIcc_of_le (hac.trans hcb)]; exact Icc_subset_Icc_left hac)
+  rw [← intervalIntegral.integral_add_adjacent_intervals h1 h2,
+    intervalIntegral.integral_of_le hac, intervalIntegral.integral_of_le hcb,
+    intervalIntegral.integral_of_le hac, intervalIntegral.integral_of_le hcb]
+  exact add_le_add
+    (MeasureTheory.integral_mono_ae
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hac).mp h1)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hac).mp hg₁) hle₁)
+    (MeasureTheory.integral_mono_ae
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hcb).mp h2)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hcb).mp hg₂) hle₂)
+
 /-- Continuity of `t ↦ ∫_0^ω pieceKernelOp k t τ (h τ) dτ` on `[G.node k.castSucc, G.node k.succ]`
-for any strongly measurable bounded forcing `h`. -/
+for any strongly measurable a.e.-bounded forcing `h`. -/
 lemma continuousOn_integral_pieceKernelOp [CompleteSpace X] (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (k : Fin (G.numImpulses + 1))
     {h : ℝ → X} (hh_meas : AEStronglyMeasurable h (volume.restrict (Icc 0 G.omega)))
-    {K : ℝ} (hh_bdd : ∀ τ ∈ Icc 0 G.omega, ‖h τ‖ ≤ K) :
+    {K : ℝ} (hh_bdd : ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖h τ‖ ≤ K) :
     ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..G.omega, pieceKernelOp G S B Rinv k t τ (h τ))
       (Icc (G.node k.castSucc) (G.node k.succ)) := by
   obtain ⟨γ, M, hS⟩ := S.existsGrowthBound; have hM : 0 ≤ M := zero_le_one.trans hS.one_le
@@ -301,16 +336,18 @@ lemma continuousOn_integral_pieceKernelOp [CompleteSpace X] (G : ImpulsiveGrid)
   let E := max (Real.exp (γ * G.omega)) 1
   let C_op := (M ^ 2 * P ^ 2 * ‖Rinv‖ * E ^ 2 + 1) * (M * P * E)
   have hCop : 0 ≤ C_op := by positivity
-  have hK : 0 ≤ K := (norm_nonneg (h 0)).trans (hh_bdd 0 ⟨le_rfl, G.omega_pos.le⟩)
+  have hK : 0 ≤ K := nonneg_of_ae_norm_le G hh_bdd
+  have hh_bdd_ioc : ∀ᵐ τ ∂volume.restrict (Ioc 0 G.omega), ‖h τ‖ ≤ K :=
+    hh_bdd.filter_mono (ae_mono (Measure.restrict_mono Ioc_subset_Icc_self le_rfl))
   intro t₀ _; rw [ContinuousWithinAt]; simp_rw [intervalIntegral.integral_of_le G.omega_pos.le]
   refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence (fun _ ↦ C_op * K)
     (Eventually.of_forall fun t ↦ aestronglyMeasurable_pieceKernelOp_apply G S B Rinv k t hh_meas)
     ?_ (integrableOn_const (hs := measure_Ioc_lt_top.ne)) ?_
   · filter_upwards [self_mem_nhdsWithin] with t ht
-    rw [ae_restrict_iff' measurableSet_Ioc]; filter_upwards with τ hτ
+    filter_upwards [ae_restrict_mem measurableSet_Ioc, hh_bdd_ioc] with τ hτ hKτ
     exact (ContinuousLinearMap.le_opNorm _ _).trans
       (mul_le_mul (norm_pieceKernelOp_le G S B Rinv hS k ht (Ioc_subset_Icc_self hτ))
-        (hh_bdd τ (Ioc_subset_Icc_self hτ)) (norm_nonneg _) hCop)
+        hKτ (norm_nonneg _) hCop)
   · rw [ae_restrict_iff' measurableSet_Ioc]
     filter_upwards [compl_mem_ae_iff.mpr (measure_singleton t₀)] with τ hτt₀ _
     rcases lt_or_gt_of_ne hτt₀ with hlt | hgt
@@ -415,7 +452,7 @@ private lemma tendsto_pieceKernelOp_right [CompleteSpace X] (G : ImpulsiveGrid)
     (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (d : Fin G.numImpulses → X) (h : ℝ → X) (k : Fin (G.numImpulses + 1))
     (hh_meas : AEStronglyMeasurable h (volume.restrict (Icc 0 G.omega)))
-    {K : ℝ} (hh_bdd : ∀ τ ∈ Icc 0 G.omega, ‖h τ‖ ≤ K) :
+    {K : ℝ} (hh_bdd : ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖h τ‖ ≤ K) :
     let F_k : ℝ → X := fun t ↦
       (∫ τ in (0 : ℝ)..G.omega, pieceKernelOp G S B Rinv k t τ (h τ)) +
         ∑ i : Fin G.numImpulses, pieceImpulseOp G S B Rinv k t i (d i)
@@ -428,13 +465,14 @@ private lemma tendsto_pieceKernelOp_right [CompleteSpace X] (G : ImpulsiveGrid)
     ⟨Iio (G.node k.succ), isOpen_Iio, hab, fun _ hs ↦ ⟨le_of_lt hs.2, le_of_lt hs.1⟩⟩))
 
 /-- Package `greenOpApply G S B Rinv d h` as an element of `PiecewiseContOn G X` whenever `h` is
-strongly measurable and bounded on `[0, G.omega]`. -/
+strongly measurable and a.e. bounded on `[0, G.omega]`. -/
 def greenOpPiecewise [CompleteSpace X] (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (d : Fin G.numImpulses → X) (h : ℝ → X)
     (hh_meas : AEStronglyMeasurable h (volume.restrict (Icc 0 G.omega)))
-    (hh_bdd : ∃ K : ℝ, ∀ τ ∈ Icc 0 G.omega, ‖h τ‖ ≤ K) : PiecewiseContOn G X :=
+    (hh_bdd : ∃ K : ℝ, ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖h τ‖ ≤ K) :
+    PiecewiseContOn G X :=
   PiecewiseContOn.ofPiecewise (greenOpApply G S B Rinv d h)
     (fun k ↦ by
       obtain ⟨_, hK⟩ := hh_bdd
@@ -458,9 +496,10 @@ lemma greenOpPiecewise_apply_of_mem [CompleteSpace X] (G : ImpulsiveGrid)
     (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (d : Fin G.numImpulses → X) (h : ℝ → X)
     (hh_meas : AEStronglyMeasurable h (volume.restrict (Icc 0 G.omega)))
-    (hh_bdd : ∃ K : ℝ, ∀ τ ∈ Icc 0 G.omega, ‖h τ‖ ≤ K) {t : ℝ} (ht : t ∈ Icc 0 G.omega) :
+    (hh_bdd : ∃ K : ℝ, ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖h τ‖ ≤ K)
+    {t : ℝ} (ht : t ∈ Icc 0 G.omega) :
     greenOpPiecewise G S B Rinv d h hh_meas hh_bdd t = greenOpApply G S B Rinv d h t :=
-  PiecewiseContOn.ofPiecewise_apply_of_mem _ _ _ ht
+  PiecewiseContOn.ofPiecewise_apply_of_mem (G := G) _ _ _ ht
 
 /-- Explicit continuous extension formula for `(greenOpPiecewise ... h).pieceExt k t` on the closed
 subinterval `[G.node k.castSucc, G.node k.succ]`. -/
@@ -469,7 +508,8 @@ lemma greenOpPiecewise_pieceExt_eq [CompleteSpace X] (G : ImpulsiveGrid)
     (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (d : Fin G.numImpulses → X) (h : ℝ → X)
     (hh_meas : AEStronglyMeasurable h (volume.restrict (Icc 0 G.omega)))
-    (hh_bdd : ∃ K : ℝ, ∀ τ ∈ Icc 0 G.omega, ‖h τ‖ ≤ K) (k : Fin (G.numImpulses + 1))
+    (hh_bdd : ∃ K : ℝ, ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖h τ‖ ≤ K)
+    (k : Fin (G.numImpulses + 1))
     {t : ℝ} (ht : t ∈ Icc (G.node k.castSucc) (G.node k.succ)) :
     (greenOpPiecewise G S B Rinv d h hh_meas hh_bdd).pieceExt k t =
       (∫ τ in (0 : ℝ)..G.omega, pieceKernelOp G S B Rinv k t τ (h τ)) +
@@ -497,7 +537,7 @@ lemma greenOpPiecewise_pieceExt_eq [CompleteSpace X] (G : ImpulsiveGrid)
     · exact h_on_piece (by rw [G.pieceSet_of_ne_zero hk]; exact ⟨hat, ht.2⟩)
 
 /-- Uniform norm bound `‖greenOpPiecewise ... h‖ ≤ K * boundC2 + boundC1` whenever
-`‖h τ‖ ≤ K` on `[0, G.omega]`. -/
+`‖h τ‖ ≤ K` a.e. on `[0, G.omega]`. -/
 theorem norm_greenOpPiecewise_le [CompleteSpace X] (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
@@ -507,11 +547,13 @@ theorem norm_greenOpPiecewise_le [CompleteSpace X] (G : ImpulsiveGrid)
         ((B i).restrictScalars ℝ).comp (S.realOperator s))
     (hK : 0 ≤ K) (h : ℝ → X)
     (hh_meas : AEStronglyMeasurable h (volume.restrict (Icc 0 G.omega)))
-    (hh_bdd : ∀ τ ∈ Icc 0 G.omega, ‖h τ‖ ≤ K) :
+    (hh_bdd : ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖h τ‖ ≤ K) :
     ‖greenOpPiecewise G S B Rinv d h hh_meas ⟨K, hh_bdd⟩‖ ≤
       K * boundC2 G B Rinv M γ + boundC1 G B Rinv d M γ := by
   have hM : 0 ≤ M := zero_le_one.trans hS.one_le
   let P := impulseProdBound G B; let c₁ := M ^ 2 * P ^ 2 * ‖Rinv‖; let c₂ := M * P
+  have hh_bdd_ioc : ∀ᵐ τ ∂volume.restrict (Ioc 0 G.omega), ‖h τ‖ ≤ K :=
+    hh_bdd.filter_mono (ae_mono (Measure.restrict_mono Ioc_subset_Icc_self le_rfl))
   refine PiecewiseContOn.norm_le_of_forall
     (add_nonneg (mul_nonneg hK (boundC2_nonneg G B Rinv hM γ))
       (boundC1_nonneg G B Rinv d hM γ)) fun t ht ↦ ?_
@@ -533,24 +575,36 @@ theorem norm_greenOpPiecewise_le [CompleteSpace X] (G : ImpulsiveGrid)
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le G.omega_pos.le]
     refine (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := C_g * K)).mono'
       hmeas_g.norm ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with τ hτ
+    filter_upwards [ae_restrict_mem measurableSet_Ioc, hh_bdd_ioc] with τ hτ hKτ
     rw [Real.norm_of_nonneg (norm_nonneg _)]
     exact (ContinuousLinearMap.le_opNorm _ _).trans
       (mul_le_mul (norm_greenKernel_le G S B Rinv hS hcomm ht (Ioc_subset_Icc_self hτ))
-        (hh_bdd τ (Ioc_subset_Icc_self hτ)) (norm_nonneg _) hCg_nn)
+        hKτ (norm_nonneg _) hCg_nn)
   have hint_bound :
       ‖∫ τ in (0 : ℝ)..G.omega, greenKernel G S B Rinv t τ (h τ)‖ ≤
         K * boundC2 G B Rinv M γ := by
-    have hsplit := integral_le_piecewise_of_nonneg ht.1 ht.2 hf_int
-      (fun τ hτ ↦ (ContinuousLinearMap.le_opNorm _ _).trans
-        ((mul_le_mul_of_nonneg_left (hh_bdd τ ⟨hτ.1, hτ.2.le.trans ht.2⟩) (norm_nonneg _)).trans
-          ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_left
-            (norm_greenKernel_le_exp_of_lt G S B Rinv hS hcomm ht.1 ht.2 hτ.2
-              (hτ.2.le.trans ht.2)) hK))))
-      (fun τ hτ ↦ (ContinuousLinearMap.le_opNorm _ _).trans
-        ((mul_le_mul_of_nonneg_left (hh_bdd τ ⟨ht.1.trans hτ.1, hτ.2⟩) (norm_nonneg _)).trans
-          ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_left
-            (norm_greenKernel_le_exp_of_le G S B Rinv hS ht.1 hτ.1 hτ.2) hK))))
+    have hbdd_0t : ∀ᵐ τ ∂volume.restrict (Ioc 0 t), ‖h τ‖ ≤ K :=
+      hh_bdd.filter_mono (ae_mono
+        (Measure.restrict_mono (Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ht.2)) le_rfl))
+    have hbdd_tw : ∀ᵐ τ ∂volume.restrict (Ioc t G.omega), ‖h τ‖ ≤ K :=
+      hh_bdd.filter_mono (ae_mono
+        (Measure.restrict_mono (Ioc_subset_Icc_self.trans (Icc_subset_Icc_left ht.1)) le_rfl))
+    have hne_t : ∀ᵐ τ ∂volume.restrict (Ioc 0 t), τ ≠ t :=
+      ae_mono Measure.restrict_le_self (compl_mem_ae_iff.mpr (measure_singleton t))
+    have hsplit := integral_le_piecewise_of_nonneg_ae ht.1 ht.2 hf_int
+      (by
+        filter_upwards [ae_restrict_mem measurableSet_Ioc, hne_t, hbdd_0t] with τ hτ hne hKτ
+        exact (ContinuousLinearMap.le_opNorm _ _).trans
+          ((mul_le_mul_of_nonneg_left hKτ (norm_nonneg _)).trans
+            ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_left
+              (norm_greenKernel_le_exp_of_lt G S B Rinv hS hcomm ht.1 ht.2
+                (lt_of_le_of_ne hτ.2 hne) (hτ.2.trans ht.2)) hK))))
+      (by
+        filter_upwards [ae_restrict_mem measurableSet_Ioc, hbdd_tw] with τ hτ hKτ
+        exact (ContinuousLinearMap.le_opNorm _ _).trans
+          ((mul_le_mul_of_nonneg_left hKτ (norm_nonneg _)).trans
+            ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_left
+              (norm_greenKernel_le_exp_of_le G S B Rinv hS ht.1 hτ.1.le hτ.2) hK))))
       ((((intervalIntegrable_exp_const_sub γ (G.omega + t) 0 t).const_mul c₁).add
         ((intervalIntegrable_exp_const_sub γ t 0 t).const_mul c₂)).const_mul K)
       (((intervalIntegrable_exp_const_sub γ (G.omega + t) t G.omega).const_mul c₁).const_mul K)
@@ -595,7 +649,7 @@ private lemma integral_norm_pieceKernelOp_sub_apply_le [CompleteSpace X] (G : Im
     (hmod : ∀ s₁ ∈ Icc 0 G.omega, ∀ s₂ ∈ Icc 0 G.omega,
       |s₁ - s₂| ≤ t₂ - t₁ → ‖S.realOperator s₁ - S.realOperator s₂‖ ≤ η)
     {h : ℝ → X} (hh_meas : AEStronglyMeasurable h (volume.restrict (Icc 0 G.omega)))
-    (hh_bdd : ∀ τ ∈ Icc 0 G.omega, ‖h τ‖ ≤ K) :
+    (hh_bdd : ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖h τ‖ ≤ K) :
     (∫ τ in (0 : ℝ)..G.omega,
       ‖(pieceKernelOp G S B Rinv k t₁ τ - pieceKernelOp G S B Rinv k t₂ τ) (h τ)‖) ≤
       K * (G.omega * ((M * impulseProdBound G B * max (Real.exp (γ * G.omega)) 1) ^ 2 *
@@ -710,11 +764,13 @@ private lemma integral_norm_pieceKernelOp_sub_apply_le [CompleteSpace X] (G : Im
       ‖pieceKernelOp G S B Rinv k t₁ τ - pieceKernelOp G S B Rinv k t₂ τ‖ ≤ 2 * C_op := fun τ hτ ↦
     (norm_sub_le _ _).trans ((add_le_add (norm_pieceKernelOp_le G S B Rinv hS k ht₁ hτ)
       (norm_pieceKernelOp_le G S B Rinv hS k ht₂ hτ)).trans_eq (by ring))
-  have h_apply_bound : ∀ {τ Bnd : ℝ}, τ ∈ Icc 0 G.omega → 0 ≤ Bnd →
+  have h_apply_bound : ∀ {τ Bnd : ℝ}, ‖h τ‖ ≤ K → 0 ≤ Bnd →
       ‖pieceKernelOp G S B Rinv k t₁ τ - pieceKernelOp G S B Rinv k t₂ τ‖ ≤ Bnd →
       ‖(pieceKernelOp G S B Rinv k t₁ τ - pieceKernelOp G S B Rinv k t₂ τ) (h τ)‖ ≤ K * Bnd :=
-    fun {τ _} hτ hBnd hle ↦ (ContinuousLinearMap.le_opNorm _ _).trans
-      ((mul_le_mul hle (hh_bdd τ hτ) (norm_nonneg _) hBnd).trans_eq (mul_comm _ _))
+    fun {τ _} hKτ hBnd hle ↦ (ContinuousLinearMap.le_opNorm _ _).trans
+      ((mul_le_mul hle hKτ (norm_nonneg _) hBnd).trans_eq (mul_comm _ _))
+  have hh_bdd_ioc : ∀ᵐ τ ∂volume.restrict (Ioc 0 G.omega), ‖h τ‖ ≤ K :=
+    hh_bdd.filter_mono (ae_mono (Measure.restrict_mono Ioc_subset_Icc_self le_rfl))
   have hf_int : IntervalIntegrable
       (fun τ ↦ ‖(pieceKernelOp G S B Rinv k t₁ τ - pieceKernelOp G S B Rinv k t₂ τ) (h τ)‖)
       volume 0 G.omega := by
@@ -722,9 +778,9 @@ private lemma integral_norm_pieceKernelOp_sub_apply_le [CompleteSpace X] (G : Im
     refine (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := K * (2 * C_op))).mono'
       (((aestronglyMeasurable_pieceKernelOp_apply G S B Rinv k t₁ hh_meas).sub
         (aestronglyMeasurable_pieceKernelOp_apply G S B Rinv k t₂ hh_meas)).norm) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with τ hτ
+    filter_upwards [ae_restrict_mem measurableSet_Ioc, hh_bdd_ioc] with τ hτ hKτ
     rw [Real.norm_of_nonneg (norm_nonneg _)]
-    exact h_apply_bound (Ioc_subset_Icc_self hτ) (by positivity) (h_mid τ (Ioc_subset_Icc_self hτ))
+    exact h_apply_bound hKτ (by positivity) (h_mid τ (Ioc_subset_Icc_self hτ))
   have hf_int_lo : IntervalIntegrable
       (fun τ ↦ ‖(pieceKernelOp G S B Rinv k t₁ τ - pieceKernelOp G S B Rinv k t₂ τ) (h τ)‖)
       volume 0 t₂ :=
@@ -739,20 +795,39 @@ private lemma integral_norm_pieceKernelOp_sub_apply_le [CompleteSpace X] (G : Im
   have hstep1 : (∫ τ in t₂..G.omega,
       ‖(pieceKernelOp G S B Rinv k t₁ τ - pieceKernelOp G S B Rinv k t₂ τ) (h τ)‖) ≤
       K * (C_lin * η) * (G.omega - t₂) := by
-    refine (intervalIntegral.integral_mono_on ht₂_icc.2 hf_int_hi
-      (continuous_const.intervalIntegrable t₂ G.omega)
-      (fun τ hτ ↦ h_apply_bound ⟨ht₂_icc.1.trans hτ.1, hτ.2⟩ (by positivity)
-        (h_branch2 τ hτ))).trans_eq ?_
-    simp only [intervalIntegral.integral_const, smul_eq_mul]; ring
+    have hbdd_hi : ∀ᵐ τ ∂volume.restrict (Ioc t₂ G.omega), ‖h τ‖ ≤ K :=
+      hh_bdd.filter_mono (ae_mono
+        (Measure.restrict_mono (Ioc_subset_Icc_self.trans (Icc_subset_Icc_left ht₂_icc.1)) le_rfl))
+    rw [intervalIntegral.integral_of_le ht₂_icc.2]
+    refine (MeasureTheory.integral_mono_ae
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le ht₂_icc.2).mp hf_int_hi)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le ht₂_icc.2).mp
+        ((continuous_const (y := K * (C_lin * η))).intervalIntegrable t₂ G.omega)) ?_).trans_eq ?_
+    · filter_upwards [ae_restrict_mem measurableSet_Ioc, hbdd_hi] with τ hτ hKτ
+      exact h_apply_bound hKτ (by positivity) (h_branch2 τ ⟨hτ.1.le, hτ.2⟩)
+    · rw [← intervalIntegral.integral_of_le ht₂_icc.2]
+      simp only [intervalIntegral.integral_const, smul_eq_mul]; ring
   have hstep2 : (∫ τ in (0 : ℝ)..t₂,
       ‖(pieceKernelOp G S B Rinv k t₁ τ - pieceKernelOp G S B Rinv k t₂ τ) (h τ)‖) ≤
       K * (C_lin * η) * t₁ + K * (2 * C_op) * (t₂ - t₁) := by
-    refine (integral_le_piecewise_of_nonneg ht₁_icc.1 ht₁₂ hf_int_lo
-      (fun τ hτ ↦ h_apply_bound ⟨hτ.1, hτ.2.le.trans ht₁_icc.2⟩ (by positivity) (h_branch1 τ hτ))
-      (fun τ hτ ↦ h_apply_bound ⟨ht₁_icc.1.trans hτ.1, hτ.2.trans ht₂_icc.2⟩ (by positivity)
-        (h_mid τ ⟨ht₁_icc.1.trans hτ.1, hτ.2.trans ht₂_icc.2⟩))
-      (continuous_const.intervalIntegrable 0 t₁)
-      (continuous_const.intervalIntegrable t₁ t₂)).trans_eq ?_
+    have hbdd_01 : ∀ᵐ τ ∂volume.restrict (Ioc 0 t₁), ‖h τ‖ ≤ K :=
+      hh_bdd.filter_mono (ae_mono
+        (Measure.restrict_mono (Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ht₁_icc.2)) le_rfl))
+    have hbdd_12 : ∀ᵐ τ ∂volume.restrict (Ioc t₁ t₂), ‖h τ‖ ≤ K :=
+      hh_bdd.filter_mono (ae_mono (Measure.restrict_mono
+        (Ioc_subset_Icc_self.trans (Icc_subset_Icc ht₁_icc.1 ht₂_icc.2)) le_rfl))
+    have hne_t1 : ∀ᵐ τ ∂volume.restrict (Ioc 0 t₁), τ ≠ t₁ :=
+      ae_mono Measure.restrict_le_self (compl_mem_ae_iff.mpr (measure_singleton t₁))
+    refine (integral_le_piecewise_of_nonneg_ae ht₁_icc.1 ht₁₂ hf_int_lo
+      (by
+        filter_upwards [ae_restrict_mem measurableSet_Ioc, hne_t1, hbdd_01] with τ hτ hne hKτ
+        exact h_apply_bound hKτ (by positivity) (h_branch1 τ ⟨hτ.1.le, lt_of_le_of_ne hτ.2 hne⟩))
+      (by
+        filter_upwards [ae_restrict_mem measurableSet_Ioc, hbdd_12] with τ hτ hKτ
+        exact h_apply_bound hKτ (by positivity)
+          (h_mid τ ⟨ht₁_icc.1.trans hτ.1.le, hτ.2.trans ht₂_icc.2⟩))
+      ((continuous_const (y := K * (C_lin * η))).intervalIntegrable 0 t₁)
+      ((continuous_const (y := K * (2 * C_op))).intervalIntegrable t₁ t₂)).trans_eq ?_
     simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero]; ring
   have hnonneg : 0 ≤ K * (C_lin * η) := mul_nonneg hK (mul_nonneg hClin hη)
   have hsum_t : t₁ + (G.omega - t₂) ≤ G.omega := by linarith
@@ -763,7 +838,7 @@ private lemma integral_norm_pieceKernelOp_sub_apply_le [CompleteSpace X] (G : Im
 
 /-- **Piecewise equicontinuity of Green's integral operator**: when `X` is finite-dimensional, for
 any `K ≥ 0` and any uniformly bounded family `{H j | j : ι}` of strongly measurable forcings
-(`‖H j τ‖ ≤ K` on `[0, G.omega]`), the `k`-th continuous extensions `.toPieceCont k` of
+(`‖H j τ‖ ≤ K` a.e. on `[0, G.omega]`), the `k`-th continuous extensions `.toPieceCont k` of
 `greenOpPiecewise G S B Rinv d (H j)` are equicontinuous on `[G.node k.castSucc, G.node k.succ]`
 for every `k : Fin (G.numImpulses + 1)`. -/
 theorem equicontinuous_greenOpPiecewise_toPieceCont [CompleteSpace X] [FiniteDimensional ℂ X]
@@ -772,7 +847,7 @@ theorem equicontinuous_greenOpPiecewise_toPieceCont [CompleteSpace X] [FiniteDim
     (d : Fin G.numImpulses → X) {K : ℝ} (hK : 0 ≤ K)
     {ι : Type*} (H : ι → ℝ → X)
     (hmeas : ∀ j : ι, AEStronglyMeasurable (H j) (volume.restrict (Icc 0 G.omega)))
-    (hbdd : ∀ j : ι, ∀ τ ∈ Icc 0 G.omega, ‖H j τ‖ ≤ K)
+    (hbdd : ∀ j : ι, ∀ᵐ τ ∂volume.restrict (Icc 0 G.omega), ‖H j τ‖ ≤ K)
     (k : Fin (G.numImpulses + 1)) :
     Equicontinuous (fun j : ι ↦
       ((greenOpPiecewise G S B Rinv d (H j) (hmeas j) ⟨K, hbdd j⟩).toPieceCont k :
@@ -817,10 +892,12 @@ theorem equicontinuous_greenOpPiecewise_toPieceCont [CompleteSpace X] [FiniteDim
     intro s hs; rw [intervalIntegrable_iff_integrableOn_Ioc_of_le G.omega_pos.le]
     refine (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := C_op * K)).mono'
       (aestronglyMeasurable_pieceKernelOp_apply G S B Rinv k s (hmeas j)) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with τ hτ
+    have hbdd_ioc : ∀ᵐ τ ∂volume.restrict (Ioc 0 G.omega), ‖H j τ‖ ≤ K :=
+      (hbdd j).filter_mono (ae_mono (Measure.restrict_mono Ioc_subset_Icc_self le_rfl))
+    filter_upwards [ae_restrict_mem measurableSet_Ioc, hbdd_ioc] with τ hτ hKτ
     exact (ContinuousLinearMap.le_opNorm _ _).trans
       (mul_le_mul (norm_pieceKernelOp_le G S B Rinv hS k hs (Ioc_subset_Icc_self hτ))
-        (hbdd j τ (Ioc_subset_Icc_self hτ)) (norm_nonneg _) hCop)
+        hKτ (norm_nonneg _) hCop)
   rw [show ((∫ τ in (0 : ℝ)..G.omega, pieceKernelOp G S B Rinv k t₁.1 τ (H j τ)) + impSum t₁.1) -
       ((∫ τ in (0 : ℝ)..G.omega, pieceKernelOp G S B Rinv k t₂.1 τ (H j τ)) + impSum t₂.1) =
       (∫ τ in (0 : ℝ)..G.omega,

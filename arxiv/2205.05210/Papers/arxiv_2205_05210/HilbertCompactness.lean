@@ -23,7 +23,7 @@ import TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank
 
 Formalization of Section 1 lines 201--208 and Section 5 (Theorem 1.7, `\label{main-3}`) of Jianjun
 Jin, Shuan Tang, and Xiaogao Feng, *Hilbert-type operators acting between weighted Fock spaces*
-(`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), proved under standard
+(`arXiv:2205.05210v5`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), proved under standard
 Lean axioms.
 
 ## Main declarations

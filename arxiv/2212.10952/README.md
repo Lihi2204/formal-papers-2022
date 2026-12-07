@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2212.10952v1`: On W-operators and superintegrability for dessins d'enfant
+# Formalization of `arXiv:2212.10952v2`: On W-operators and superintegrability for dessins d'enfant
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On W-operators and superintegrability for dessins d'enfant*
 - **Author(s)**: Alexander Alexandrov
 - **Copyright**: Copyright © 2022 Alexander Alexandrov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.10952 (`arXiv:2212.10952v1`); DOI: https://doi.org/10.1140/epjc/s10052-023-11308-1; Eur. Phys. J. C 83, 147 (2023)
+- **Source**: https://arxiv.org/abs/2212.10952 (`arXiv:2212.10952v2`); DOI: https://doi.org/10.1140/epjc/s10052-023-11308-1; Eur. Phys. J. C 83, 147 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This Lean 4 formalization covers the mathematical statements and proofs of `arXiv:2212.10952v1` (`MM.tex`, Eqs. (1)–(20) and the accompanying $\mathfrak{gl}(\infty)$, Sato Grassmannian / Kac–Schwarz, dessin d'enfant / strictly monotone Hurwitz, and higher-Airy discussions).
+This Lean 4 formalization covers the mathematical statements and proofs of `arXiv:2212.10952v2` (`MM.tex`, Eqs. (1)–(20) and the accompanying $\mathfrak{gl}(\infty)$, Sato Grassmannian / Kac–Schwarz, dessin d'enfant / strictly monotone Hurwitz, and higher-Airy discussions).
 
-- **Errata repairs & formalized counterexamples**: Eqs. (11)–(16) and Eqs. (19)–(20) in `arXiv:2212.10952v1` contain contour/sign/normalization and matrix-size-range discrepancies (including a `(-det Λ)^N` sign discrepancy and an unnormalized divergent range claim `N < M`). Rather than weakening or omitting those matrix-model results, `TwoMatrixModel.lean` and `LaguerreMatrixModel.lean` prove explicit standard-Lean-axiom counterexamples together with the sharp repaired theorems and all downstream derivations; see [Formalization Notes](#formalization-notes).
+- **Errata repairs & formalized counterexamples**: Eqs. (11)–(16) and Eqs. (19)–(20) in `arXiv:2212.10952v2` contain contour/sign/normalization and matrix-size-range discrepancies (including a `(-det Λ)^N` sign discrepancy and an unnormalized divergent range claim `N < M`). Rather than weakening or omitting those matrix-model results, `TwoMatrixModel.lean` and `LaguerreMatrixModel.lean` prove explicit standard-Lean-axiom counterexamples together with the sharp repaired theorems and all downstream derivations; see [Formalization Notes](#formalization-notes).
 - **Formalization scope notes**:
   - Formal power-series generating identities with analytic matrix integrals (Eqs. (11), (12), (17), (19)) are proved coefficient-by-coefficient at every multi-index `[t^α]` / `[t^α s^β]`.
   - The remark after Eq. (17) (`MM.tex:433`) on $n > 2$ higher-Airy reductions is formalized concretely at $n = 3$ for the $N = 1$ and diagonal $N$-fold cubic Fourier Airy integrals (`tendsto_twoMatrix_n_three_airy_one`, `airyContour_one_mul_two_pi`, `tendsto_twoMatrix_n_three_diagonal_prod`).
@@ -44,7 +46,7 @@ Root aggregator: [`Papers/arxiv_2212_10952.lean`](Papers/arxiv_2212_10952/).
 
 ## Formalization Notes
 
-Source: Alexander Alexandrov, *"On W-operators and superintegrability for dessins d'enfant"*, `arXiv:2212.10952v1` (`MM.tex`).
+Source: Alexander Alexandrov, *"On W-operators and superintegrability for dessins d'enfant"*, `arXiv:2212.10952v2` (`MM.tex`).
 
 Every counterexample theorem below is formally proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) alongside the sharp repaired statements and downstream derivations.
 

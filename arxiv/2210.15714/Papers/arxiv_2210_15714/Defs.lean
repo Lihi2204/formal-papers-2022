@@ -159,14 +159,15 @@ noncomputable def topFaces (K : PureComplex V d) : Finset (Finset V) :=
 theorem mem_facesOfCard_zero (K : PureComplex V d) {σ : Finset V} :
     σ ∈ K.facesOfCard 0 ↔ σ = ∅ := by
   classical
-  simp [facesOfCard]
+  have h0 : K.facesOfCard 0 = {∅} := by simp [facesOfCard]
+  rw [h0, mem_singleton]
 
 /-- Membership in `facesOfCard K m` for positive cardinality `m`. -/
 theorem mem_facesOfCard_of_pos (K : PureComplex V d) {m : ℕ} (hm : 0 < m) {σ : Finset V} :
     σ ∈ K.facesOfCard m ↔ σ ∈ K.toComplex ∧ σ.card = m := by
   classical
-  simp only [facesOfCard, hm.ne', ↓reduceIte, mem_filter, Set.Finite.mem_toFinset]
-  rfl
+  simp only [facesOfCard, hm.ne', ↓reduceIte, mem_filter]
+  exact and_congr_left fun _ => K.finite_faces.mem_toFinset
 
 /-- Membership in `facesOfDim K i`. -/
 theorem mem_facesOfDim (K : PureComplex V d) (i : ℕ) {σ : Finset V} :
@@ -180,10 +181,10 @@ theorem mem_topFaces (K : PureComplex V d) {τ : Finset V} :
 
 /-- `K.facesOfDim i` coincides with `K.facesOfCard (i + 1)`. -/
 theorem facesOfDim_eq_facesOfCard (K : PureComplex V d) (i : ℕ) :
-    K.facesOfDim i = K.facesOfCard (i + 1) := (rfl)
+    K.facesOfDim i = K.facesOfCard (i + 1) := by rfl
 
 /-- `K.topFaces` coincides with `K.facesOfDim d`. -/
-theorem topFaces_eq_facesOfDim (K : PureComplex V d) : K.topFaces = K.facesOfDim d := (rfl)
+theorem topFaces_eq_facesOfDim (K : PureComplex V d) : K.topFaces = K.facesOfDim d := by rfl
 
 /-- Every face in `facesOfCard K m` has cardinality `m`. -/
 theorem card_of_mem_facesOfCard (K : PureComplex V d) {m : ℕ} {σ : Finset V}
@@ -252,11 +253,11 @@ noncomputable def toTwoComplex (K : PureComplex V d) : TauCeti.TwoComplex V wher
     exact (K.mem_facesOfDim 1).mpr ⟨(K.toComplex.isRelLowerSet_faces htK).2 het hne, hecard⟩
 
 @[simp]
-theorem toTwoComplex_edges (K : PureComplex V d) : K.toTwoComplex.edges = K.facesOfDim 1 := (rfl)
+theorem toTwoComplex_edges (K : PureComplex V d) : K.toTwoComplex.edges = K.facesOfDim 1 := by rfl
 
 @[simp]
 theorem toTwoComplex_triangles (K : PureComplex V d) :
-    K.toTwoComplex.triangles = K.facesOfDim 2 := (rfl)
+    K.toTwoComplex.triangles = K.facesOfDim 2 := by rfl
 
 /-- The `i`-skeleton of `K`, reusing `PreAbstractSimplicialComplex.skeleton`. -/
 def skeleton (K : PureComplex V d) (i : ℕ) : PreAbstractSimplicialComplex V :=
@@ -277,9 +278,9 @@ theorem weight_eq_div (K : PureComplex V d) (σ : Finset V) [DecidablePred (fun 
       ((K.topFaces.filter (fun τ => σ ⊆ τ)).card : ℝ) /
         (((d + 1).choose σ.card : ℝ) * (K.topFaces.card : ℝ)) := by
   unfold weight
-  congr 1
-  congr 1
-  congr 1
+  refine congrArg (fun n : ℕ =>
+      (n : ℝ) / (((d + 1).choose σ.card : ℝ) * (K.topFaces.card : ℝ))) ?_
+  refine congrArg Finset.card ?_
   ext τ
   simp
 
@@ -444,7 +445,7 @@ noncomputable def faceNorm (K : PureComplex V d) (S : Finset (Finset V)) : ℝ :
 
 /-- Unfolding lemma for `faceNorm` as a finite sum of face weights. -/
 theorem faceNorm_eq_sum (K : PureComplex V d) (S : Finset (Finset V)) :
-    K.faceNorm S = ∑ σ ∈ S, K.weight σ := (rfl)
+    K.faceNorm S = ∑ σ ∈ S, K.weight σ := by rfl
 
 /-- Face norm is nonnegative. -/
 theorem faceNorm_nonneg (K : PureComplex V d) (S : Finset (Finset V)) : 0 ≤ K.faceNorm S :=
@@ -452,7 +453,7 @@ theorem faceNorm_nonneg (K : PureComplex V d) (S : Finset (Finset V)) : 0 ≤ K.
 
 @[simp]
 theorem faceNorm_empty (K : PureComplex V d) : K.faceNorm ∅ = 0 := by
-  simp [faceNorm]
+  rw [K.faceNorm_eq_sum, Finset.sum_empty]
 
 /-- Face norm is monotone under subset inclusion. -/
 @[gcongr]
@@ -505,7 +506,7 @@ theorem mem_containmentCard (K : PureComplex V d) (n : ℕ) (S : Finset (Finset 
     {τ : Finset V} :
     τ ∈ K.containmentCard n S ↔ τ ∈ K.facesOfCard n ∧ ∃ σ ∈ S, σ ⊆ τ := by
   classical
-  simp [containmentCard]
+  exact mem_filter (s := K.facesOfCard n)
 
 /-- Helper double-sum identity relating sums over `σ ∈ S` and `τ ∈ containmentCard K n S`. -/
 private theorem sum_containment_count_mul_weight [DecidableEq V] (K : PureComplex V d) {m n : ℕ}
@@ -632,7 +633,7 @@ def link [DecidableEq V] (K : PureComplex V d) (σ : Finset V)
 theorem mem_link_iff [DecidableEq V] (K : PureComplex V d) {σ ρ : Finset V}
     (hσ : σ = ∅ ∨ σ ∈ K.toComplex) (hcard : σ.card ≤ d) :
     ρ ∈ (K.link σ hσ hcard).toComplex ↔ ρ.Nonempty ∧ Disjoint ρ σ ∧ ρ ∪ σ ∈ K.toComplex :=
-  PreAbstractSimplicialComplex.mem_link_nonempty
+  PreAbstractSimplicialComplex.mem_link_nonempty (K := K.toComplex)
 
 /-- The top faces of `K.link σ` are in bijection with the top faces of `K` containing `σ`. -/
 theorem topFaces_link_eq [DecidableEq V] (K : PureComplex V d) {σ : Finset V}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Craig Miller, "The $\mathcal{R}$-height of
-   semigroups and their bi-ideals", arXiv:2204.03377, https://arxiv.org/abs/2204.03377v1. Original
+   semigroups and their bi-ideals", arXiv:2204.03377, https://arxiv.org/abs/2204.03377v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2204_03377.AttainingBoundsBiIdeal
 
 Completes Section 3's introductory subsemigroup remark and Section 4 (`sec:attainbounds`) through
 Question (3) of Craig Miller, *"The $\mathcal{R}$-height of semigroups and their bi-ideals"*
-(`arXiv:2204.03377v1`, lines 191 and 415–594):
+(`arXiv:2204.03377v2`, lines 191 and 415–594):
 
 1. Subsemigroup contrast (`main.tex:191`): `rHeight_multiplicative_int`, `nonnegIntSubsemigroup`,
    `rHeight_multiplicative_nat`, `rHeight_nonnegIntSubsemigroup`.
@@ -33,7 +33,7 @@ Question (3) of Craig Miller, *"The $\mathcal{R}$-height of semigroups and their
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2204.03377v1`):
+- `main.tex` (`arXiv:2204.03377v2`):
   - `main.tex:191` → `rHeight_multiplicative_int`, `rHeight_multiplicative_nat`,
     `rHeight_nonnegIntSubsemigroup`.
   - `\label{thm:bi-ideal}`, Question (2) (`main.tex:415, 429–470`) → `thm_biIdeal`,

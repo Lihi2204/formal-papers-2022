@@ -41,7 +41,7 @@ import TauCeti.Analysis.Complex.Conformal.Moebius
 # Dimension-One Counterexamples and Higher-Dimensional Non-Möbius Witnesses
 
 This module establishes two complementary collections of results for Martin Chuaqui and Rodrigo
-Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v1`), proved
+Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v2`), proved
 in Lean under standard Lean axioms:
 
 1. **Dimension-one (`n = 1`) counterexamples**: In complex dimension `n = 1`, Oda's Schwarzian
@@ -61,7 +61,7 @@ in Lean under standard Lean axioms:
 
 ## Source correspondence
 
-* Sections 2–4 of `arXiv:2208.06934v1`: dimension-one boundary analysis for `2 ≤ n` hypotheses,
+* Sections 2–4 of `arXiv:2208.06934v2`: dimension-one boundary analysis for `2 ≤ n` hypotheses,
   `main.tex` line 198 index-condition counterexample, and non-Möbius witness verification on
   `polydisk n`.
 -/

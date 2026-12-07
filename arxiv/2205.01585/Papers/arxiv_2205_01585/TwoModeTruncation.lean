@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ Two-mode $\{2, 4\}$ spectral truncation equations, harmonic-oscillator energy in
 uniqueness of the linear ($\epsilon = 0$) solution, exact analytic evaluation of the $\{2, 4\}$
 cubic overlap integrals, sign proofs $\mathcal{A}(4, 2, 2) > 0 > \mathcal{A}(4, 2, 4)$, and the
 erratum disproof for Equation `(3.3)` in Panayotaros and Vargas-Magaña, *Water wave problem with
-inclined walls* (`arXiv:2205.01585v1`), §3.1, proved under standard Lean axioms.
+inclined walls* (`arXiv:2205.01585v2`), §3.1, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,11 +59,11 @@ inclined walls* (`arXiv:2205.01585v1`), §3.1, proved under standard Lean axioms
 ## Formalization Notes
 
 - `Beach-Model-1-May19-2022-Text.tex`, Equation  (line 1536, Eq. `(3.3)` of
-  `arXiv:2205.01585v1`): the coefficient of $a_4 b_2$ in the $\dot b_4$ equation is printed as
+  `arXiv:2205.01585v2`): the coefficient of $a_4 b_2$ in the $\dot b_4$ equation is printed as
   $\mathcal{A}(4, 2, 2)$ rather than $\mathcal{A}(4, 2, 4)$. Because
   $\mathcal{A}(4, 2, 2) > 0 > \mathcal{A}(4, 2, 4)$ for all $B > 0$ and $g > 0$, the printed
   equation differs from `spectralRhsB B g ε {2, 4} b a 4` whenever $\epsilon a_4 b_2 \ne 0$.
-- `Beach-Model-1-May19-2022-Text.tex`, Table  (line 1573, `arXiv:2205.01585v1`):
+- `Beach-Model-1-May19-2022-Text.tex`, Table  (line 1573, `arXiv:2205.01585v2`):
   prints a positive numerical value (`0.173666012259148` analytic / `0.173673159164457`
   Clenshaw–Curtis) for $\mathcal{A}(4, 2, 4)$ at $B = \pi, g = 1$, whereas
   `interactionA_4_2_4_neg` proves $\mathcal{A}(4, 2, 4) < 0$ for all $B > 0$ and $g > 0$.

@@ -40,9 +40,9 @@ $f(y_1, y_2) = y_1^3 y_2^2$. Proved under standard Lean axioms.
 
 ## Source correspondence
 - `Schurer_stancu_operators.tex` (`arXiv:2208.12740v1`):
-  Section 7 (Theorem 7.1, Theorem 7.2, Figure 3).
+  Section 7 (Theorem 7.1 at L644–666, Theorem 7.2 at L686–746, Figure 3 example at L748–755).
 
-## Formalization notes
+## Formalization Notes
 - Both Theorem 7.1 and Theorem 7.2 are proved on the positivity and convergence domain
   $y \in [0, 1]^2$ rather than $\mathcal{I}^2 = [0, 1 + q_1) \times [0, 1 + q_2)$, and
   Theorem 7.2 is proved for the sharp exponent range $\tau \in [0, 1]$ rather than

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Reduced Aggregated Hurricane Disaster Relief Model `(HDR^A)` (`Section 4.2`)
 
-This module formalizes Section 4.2 of Castro, Bodur, and Song (`arXiv:2207.14779v1`) under
+This module formalizes Section 4.2 of Castro, Bodur, and Song (`arXiv:2207.14779v2`) under
 standard Lean axioms:
 
 1. **One-leg delay capacity unrolling** (`HDRProgram.unrolledCapacityReal`,
@@ -56,16 +56,16 @@ standard Lean axioms:
 
 * `\label{aggregated-HDR}`,
   `\label{dr_aggre:capacity}`–`\label{dr_aggre:capacity2}` (`sec-application.tex`, Section 4.2 of
-  `arXiv:2207.14779v1`).
+  `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 
-* In `\label{dr_aggre}` (`sec-application.tex` lines 69–70, `arXiv:2207.14779v1`), the relocated
+* In `\label{dr_aggre}` (`sec-application.tex` lines 69–70, `arXiv:2207.14779v2`), the relocated
   modality-cost sum prints $\sum_{n \in \mathcal{N}} \sum_{\ell \in \mathcal{L}}
   z^A_{\phi_t(n)\ell} c_\ell$ without the unconditional node probabilities $p_n$, causing the
   unweighted objective to diverge from `(HDR)` even under injective `FH` aggregation
   (`exists_printedHDRAgg_prob_mismatch`).
-* In `\label{dr_aggre:capacity2}` (`sec-application.tex` line 84, `arXiv:2207.14779v1`), the
+* In `\label{dr_aggre:capacity2}` (`sec-application.tex` line 84, `arXiv:2207.14779v2`), the
   unrolled capacity sum ranges over $n' \in \mathcal{P}(n)$ (which includes $n$ by Section 2.1)
   rather than $\mathcal{P}(n) \setminus \{n\}$, omitting the one-leg modality delay of
   `\label{dr_node:capacity}` (`exists_printedHDRAgg_capacity_delay_invalid`).

@@ -21,10 +21,10 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Main Existence Theorem (`arXiv:2202.04588v1`, Section 8 and Theorem 1.4)
+# Main Existence Theorem (`arXiv:2202.04588v2`, Section 8 and Theorem 1.4)
 
 Formalizes Section 8 and Theorem 1.4 of Marco Buratti and Anamari Nakić,
-*"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`) under standard Lean axioms,
+*"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`) under standard Lean axioms,
 including the additive SDF–DM composition lemma (`Lemma 8.1`), the general additive SDF
 construction (`Theorem 8.2`), and the main existence and impossibility theorems for super-regular
 and strictly additive Steiner `2`-designs (`Theorem 1.4`).
@@ -50,7 +50,7 @@ and strictly additive Steiner `2`-designs (`Theorem 1.4`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 1 (`L199-L206`):  and its strictly additive corollary.
   - Section 8 (`L1175-L1294`): , , and proof of .
 

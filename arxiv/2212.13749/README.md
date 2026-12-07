@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2212.13749v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. I. Bolotnikov, *"On a matching arrangement of a graph and LP-orientations of a matching polyhedron"* (`arXiv:2212.13749v1`), proving every compiled definition, theorem, and enumerative corollary under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

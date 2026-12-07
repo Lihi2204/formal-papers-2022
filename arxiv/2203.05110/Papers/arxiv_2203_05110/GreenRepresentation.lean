@@ -35,7 +35,7 @@ complex Banach space $X$:
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter MeasureTheory Set Topology

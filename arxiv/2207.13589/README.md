@@ -1,5 +1,7 @@
 # Categorification of Negative Information using Enrichment (`arXiv:2207.13589`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of the category-theoretic framework of *nategories*, its motivating examples
 (thin categories, canonical constructions, $\mathbf{Berg}_{h,\sigma}$, and co-design $\mathbf{DP}$),
@@ -74,7 +76,7 @@ Information using Enrichment* (`arXiv:2207.13589`, EPTCS 380, 2023, pp. 22–40,
 - **Author(s)**: Andrea Censi, Emilio Frazzoli, Jonathan Lorand, Gioele Zardini
 - **Copyright**: Copyright © 2022–2023 Andrea Censi, Emilio Frazzoli, Jonathan Lorand, Gioele
   Zardini (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2207.13589> (`arXiv:2207.13589`, published in *Proceedings
+- **Source**: <https://arxiv.org/abs/2207.13589> (`arXiv:2207.13589v3`, published in *Proceedings
   of the Fifth International Conference on Applied Category Theory (ACT 2022)*, EPTCS 380, 2023,
   pp. 22–40, DOI: <https://doi.org/10.4204/EPTCS.380.2>)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

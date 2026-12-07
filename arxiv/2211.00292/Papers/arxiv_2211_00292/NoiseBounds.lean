@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Tran, Sansen Wei, Claire Donnat, "The
    Generalized Elastic Net for least squares regression with network-aligned signal and
-   correlated design", arXiv:2211.00292 (v1), https://arxiv.org/abs/2211.00292, DOI:
+   correlated design", arXiv:2211.00292 (v2), https://arxiv.org/abs/2211.00292, DOI:
    https://doi.org/10.1109/TSIPN.2025.3617171. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,21 +29,21 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 Formalizes Anderson's Gaussian comparison inequality with convex even
 dominance, isotropic noise concentration, projected design-noise concentration, and `ℓ_∞`
 dual-noise bounds from
-`arXiv:2211.00292v1`.
+`arXiv:2211.00292v2`.
 
 ## Source correspondence
 
-- `arXiv:2211.00292v1`, Appendix A `\label{lem:anderson}`: `anderson_gaussian_comparison`,
+- `arXiv:2211.00292v2`, Appendix A `\label{lem:anderson}`: `anderson_gaussian_comparison`,
   `multivariateGaussian_le_of_sub_posSemidef`,
   `measure_le_of_hasLaw_multivariateGaussian_of_sub_posSemidef`,
   `measureReal_lt_le_of_convex_even_multivariateGaussian`,
   `integral_le_of_convex_even_multivariateGaussian`.
-- `arXiv:2211.00292v1`, Appendix A `\label{lem:projection}`:
+- `arXiv:2211.00292v2`, Appendix A `\label{lem:projection}`:
   `IsGaussianDesignModel.measureReal_norm_noise_gt_le`,
   `integral_norm_proj_stdGaussian_le_sqrt_rank`,
   `IsGaussianDesignModel.probReal_norm_proj_design_noise_le`,
   `IsGaussianDesignModel.probReal_norm_kerProj_design_noise_le`.
-- `arXiv:2211.00292v1`, Appendix A `\label{lem:lambda1}`:
+- `arXiv:2211.00292v2`, Appendix A `\label{lem:lambda1}`:
   `integral_linftyNorm_pinv_sub_proj_le`,
   `IsGaussianDesignModel.probReal_linftyNorm_pinv_sub_proj_design_noise_le`,
   `IsGaussianDesignModel.probReal_linftyNorm_pinv_design_noise_le`,

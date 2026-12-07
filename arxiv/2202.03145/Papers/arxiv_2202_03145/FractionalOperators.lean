@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Fractional Integral and Derivative Operators of Generalized Riemann–Liouville Type
 
 Formalizes Sections 2 and 3 of Quintana, Rodríguez, and Sigarreta Almira, *Jensen-type inequalities
-for convex and $m$-convex functions via fractional calculus* (`arXiv:2202.03145v1`), together with
+for convex and $m$-convex functions via fractional calculus* (`arXiv:2202.03145v2`), together with
 the kernel normalization Jacobian identity and normalized probability measure required for the
 fractional Jensen–Mercer inequalities of Section 4, under standard Lean axioms.
 
@@ -88,7 +88,7 @@ Jacobian, and probability-measure identities.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2202.03145v1`):
+* `main.tex` (`arXiv:2202.03145v2`):
   - Section 2, Definition 1 (Eqs. (1)–(2)) and
     Riemann–Liouville fractional derivatives (lines 132–156): `rlIntegralLeftComplex`,
     `rlIntegralRightComplex`, `rlIntegralLeft`, `rlIntegralRight`, `rlIntegralLeftComplex_ofReal`,
@@ -126,7 +126,7 @@ Jacobian, and probability-measure identities.
 
 ## Formalization Notes
 
-- In Section 3, Specialization `(B)` (`arXiv:2202.03145v1`, `main.tex` line 331), substituting
+- In Section 3, Specialization `(B)` (`arXiv:2202.03145v2`, `main.tex` line 331), substituting
   $g(t) = \log t$ and $G(x, \alpha) = \Gamma(\alpha) x^{1 - \alpha}$ into
   $T(t, s, \alpha) = G(|g(t) - g(s)|, \alpha) / g'(s)$ with $g'(s) = 1 / s$ gives
   $T(t, s, \alpha) = \Gamma(\alpha) s |\log(t / s)|^{1 - \alpha}$ (`genKernel_log`), which recovers

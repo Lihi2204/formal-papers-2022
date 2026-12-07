@@ -51,7 +51,7 @@ This module formalizes under standard Lean axioms the characterization of closed
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2207.03623v1`):
+Source: `main.tex` (`arXiv:2207.03623v2`):
 
 * Section 3:
   * Part (a): `hasClosedEulerDynamicHTrail_to_hamiltonian`,

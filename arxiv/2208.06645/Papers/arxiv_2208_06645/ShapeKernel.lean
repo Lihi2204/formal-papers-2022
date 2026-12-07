@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 
 Second inclusion $\ker(\Psi_n) \le \pi_n^{\mathrm{Sp}}(X, x_0)$ and main equality
 $\pi_n^{\mathrm{Sp}}(X, x_0) = \ker(\Psi_n)$ on paracompact Hausdorff $LC^{n-1}$ spaces from
-Section 1 and Section 5 of Aceti–Brazas (`arXiv:2208.06645v1`), proved under standard Lean axioms:
+Section 1 and Section 5 of Aceti–Brazas (`arXiv:2208.06645v2`), proved under standard Lean axioms:
 
 - For $n \ge 1$, a paracompact Hausdorff $LC^{n-1}$ space $X$, $x_0 \in X$, and any open cover
   $\mathcal{U}$ of $X$, there exists a normal pointed open cover $(\mathcal{V}, V_0) \in \Lambda$
@@ -59,7 +59,7 @@ All declarations below reside in `namespace Papers.arxiv_2208_06645`:
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 1, , lines 198–202; Section 5, ,
   lines 444–477).
 

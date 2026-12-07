@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yue Yu, Mengyuan Wang, Mehran Mesbahi, Ufuk
    Topcu, "Vertiport Selection in Hybrid Air-Ground Transportation Networks via Mathematical
-   Programs with Equilibrium Constraints", arXiv:2203.05702 (v1),
+   Programs with Equilibrium Constraints", arXiv:2203.05702 (v2),
    https://arxiv.org/abs/2203.05702. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -67,7 +67,7 @@ Knapsack heuristic.
 ## Source correspondence
 
 Formalizes Section IV (`mixed/mpec.tex`, `mixed/mixed.tex`) and Section V
-(`experiment/experiment.tex`) of `arXiv:2203.05702v1`:
+(`experiment/experiment.tex`) of `arXiv:2203.05702v2`:
 - Section IV, Assumption 1 and ground-network baseline feasibility:
   `IsFeasibleBoundedFlowLP`, `bddBelow_flowPrimalObj`, `isFeasibleBoundedFlowLP_iff_feasible`,
   `IsFlowLPFeasible.mono_capacity`, `isFeasibleBoundedFlowLP_selectedCapacity_of_zero_capacity`.
@@ -88,7 +88,7 @@ Formalizes Section IV (`mixed/mpec.tex`, `mixed/mixed.tex`) and Section V
 
 ## Formalization Notes
 
-1. **Transpose on `D` in link loading and MPEC (`arXiv:2203.05702v1`, `mixed/mpec.tex` Eqs. (15)
+1. **Transpose on `D` in link loading and MPEC (`arXiv:2203.05702v2`, `mixed/mpec.tex` Eqs. (15)
    and (20), `experiment/experiment.tex` Eq. (25))**: as established in `NetworkEquilibrium.lean`,
    since `D ∈ ℝ^{n_v × n_l}` and `q ∈ ℝ^{n_v}`, the equilibrium link travel-time vector is
    `c + p + Dᵀ q ∈ ℝ^{n_l}` (matching Proposition 1 Eq. (9b) and the final MILP Eq. (23) in

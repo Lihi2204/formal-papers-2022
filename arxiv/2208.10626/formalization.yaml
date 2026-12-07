@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2208.10626"
     source_category: "arxiv"
     arxiv: "2208.10626"
+    arxiv_version: "v2"
     submitted_date: "2022-08-22"
     updated_date: "2022-12-22"
     venue: "Proc. Amer. Math. Soc. 151 (2023), no. 9, 3845-3854"

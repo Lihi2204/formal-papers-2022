@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nathan Fox, "Connecting Slow Solutions to
-Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v1),
+Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v2),
 https://arxiv.org/abs/2203.09340. Original paper copyright (c) 2022 Nathan Fox, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 
 Lean 4 formalization of Appendix B (`\section{Algorithms}`, `TreeStuff.tex`, lines
 1626–1752) of Nathan Fox, *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent
-Sequences* (`arXiv:2203.09340v1`), under standard Lean axioms.
+Sequences* (`arXiv:2203.09340v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Sequences* (`arXiv:2203.09340v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-*  (`TreeStuff.tex`, lines 1707 and 1710, `arXiv:2203.09340v1`): on the first loop
+*  (`TreeStuff.tex`, lines 1707 and 1710, `arXiv:2203.09340v2`): on the first loop
   iteration (`t = M`), `j = -1`, so lines 1707 and 1710 write `L(-1, M)` where `L(j, t)` is only
   defined for `0 ≤ t ≤ j` (, line 764), whereas  (lines 1653–1657)
   and  (`left <- a_M`, line 1733) use `a_M` when `j = -1` and `L(j, t)` when

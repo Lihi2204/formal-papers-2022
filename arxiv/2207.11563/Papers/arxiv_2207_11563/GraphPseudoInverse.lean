@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sona Pavlikova, Daniel Sevcovic, "On the
    Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph
-   theory", arXiv:2207.11563 (v1), https://arxiv.org/abs/2207.11563. Original paper copyright
+   theory", arXiv:2207.11563 (v2), https://arxiv.org/abs/2207.11563. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2207_11563.BlockMoorePenrose
 /-!
 # Graph Integral Invertibility, Pseudo-Invertibility, and Bipartite Characterization
 
-This module formalizes the graph-theoretic core of Section 3 of `arXiv:2207.11563v1`
+This module formalizes the graph-theoretic core of Section 3 of `arXiv:2207.11563v2`
 (`paper-bw.tex`): integral invertibility, positive/negative integral
 invertibility and Moore–Penrose pseudo-invertibility of finite simple graphs, involution and
 connectedness of pseudo-inverse graphs, and the bipartite characterization of simultaneous
@@ -44,7 +44,7 @@ positive and negative pseudo-invertibility. All declarations are exported in
 
 ## Source correspondence
 
-Corresponds to `arXiv:2207.11563v1` (`paper-bw.tex`), with all
+Corresponds to `arXiv:2207.11563v2` (`paper-bw.tex`), with all
 declarations in `Papers.«arxiv-2207.11563».Graph`:
 * `\label{def-integerinv}` (`ll. 692–696`), `\label{def:inv}` (`ll. 701–704`),
   `\label{def:pseudoinv}` and involution/connectedness (`ll. 708–720`).

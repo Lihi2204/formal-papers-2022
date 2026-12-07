@@ -747,7 +747,7 @@ variable {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω} {β : ℕ → �
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
 /-- Bochner expectation `∫ ω, (sarMildSolutionL2 ... t) ω ∂P = showalterMean A x₀ yδ t`
-(, line 156). -/
+(Eq. (8), line 156). -/
 @[simp]
 theorem integral_sarMildSolutionL2 (A : X →L[ℝ] Y) (x₀ : X) (yδ : Y)
     (hβ : IsIndepBrownianFamily β P)
@@ -758,7 +758,7 @@ theorem integral_sarMildSolutionL2 (A : X →L[ℝ] Y) (x₀ : X) (yδ : Y)
     integral_const_add_hilbertWienerSeriesL2]
 
 /-- Gaussian law of `sarMildSolutionL2` on a separable real Hilbert space `X`
-(, line 153). -/
+(Proposition 1, line 153). -/
 theorem hasGaussianLaw_sarMildSolutionL2 [MeasurableSpace X] [BorelSpace X]
     [SecondCountableTopology X] (A : X →L[ℝ] Y) (x₀ : X) (yδ : Y)
     (hβ : IsIndepBrownianFamily β P)
@@ -776,7 +776,7 @@ theorem hasGaussianLaw_sarMildSolutionL2 [MeasurableSpace X] [BorelSpace X]
   exact ⟨(Lp.stronglyMeasurable _).aemeasurable, hmap ▸ hlaw.2⟩
 
 /-- Centered covariance operator quadratic/bilinear form of `sarMildSolutionL2`
-(, line 161). -/
+(Eq. (9), line 161). -/
 theorem inner_centeredCovarianceOperator_sarMildSolutionL2 [MeasurableSpace X] [BorelSpace X]
     [SecondCountableTopology X] (A : X →L[ℝ] Y) (x₀ : X) (yδ : Y)
     (hβ : IsIndepBrownianFamily β P)
@@ -812,7 +812,7 @@ theorem integral_norm_sarNoiseL2_sq {A : X →L[ℝ] Y} (hβ : IsIndepBrownianFa
   exact tsum_congr fun j ↦ norm_modalSarIntegrand_sq_eq_modalSarVariance (lam j) (hq j) hf t
 
 omit [CompleteSpace Y] in
-/-- Proposition 1 Hilbert-Schmidt trace bound (, lines 169–180):
+/-- Proposition 1 Hilbert-Schmidt trace bound (proof of Proposition 1, lines 169–180):
 `𝔼‖∫_0^t exp(-A*A(t-s)) f(s) dB_s‖² ≤ (1/2) * (auxSupNorm f)² * invGramTrace lam q`. -/
 theorem integral_norm_sarNoiseL2_sq_le_half_invGramTrace {A : X →L[ℝ] Y}
     (hβ : IsIndepBrownianFamily β P)
@@ -914,7 +914,7 @@ theorem modalSarVariance_ge_of_antitoneOn {lam_j q_j : ℝ} (hlam : 0 < lam_j) (
   exact hlow
 
 omit [CompleteSpace Y] in
-/-- **Asymptotic variance decay (, lines 373–378)**:
+/-- **Asymptotic variance decay (Eq. (28), lines 373–378)**:
 if `IsBoundedAuxFun f`, `Tendsto f atTop (𝓝 0)`, and `SummableInvGramTrace lam q`, then
 `∫ ω, ‖(sarNoiseL2 hβ u lam q f t) ω‖ ^ 2 ∂P → 0` as `t → ∞`. -/
 theorem tendsto_integral_norm_sarNoiseL2_sq_atTop {A : X →L[ℝ] Y}
@@ -947,7 +947,7 @@ variable {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω} {β : ℕ → �
   [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
-/-- **Mean-square bias-variance decomposition (, line 340)**:
+/-- **Mean-square bias-variance decomposition (Eq. (22), line 340)**:
 `𝔼‖x^δ(t) - x†‖² = ‖showalterMean A x₀ yδ t - x†‖² + 𝔼‖sarNoiseL2(t)‖²`. -/
 theorem bias_variance_decomposition_sarMildSolutionL2 (A : X →L[ℝ] Y) (x₀ x_dag : X) (yδ : Y)
     (hβ : IsIndepBrownianFamily β P)
@@ -989,7 +989,7 @@ theorem integral_norm_sarMildSolutionL2_sub_sq_le {A : X →L[ℝ] Y}
     pow_le_pow_left₀ (norm_nonneg _) hbias 2
   linarith
 
-/-- **Expected squared residual decomposition (, line 420)**:
+/-- **Expected squared residual decomposition (Eq. (32), line 420)**:
 `𝔼‖A x^δ(t) - yδ‖² = ‖A (showalterMean A x₀ yδ t) - yδ‖² + ∑' j, (lam j)² * modalSarVariance j t`.
 -/
 theorem integral_norm_apply_sarMildSolutionL2_sub_sq {A : X →L[ℝ] Y}
@@ -1017,7 +1017,7 @@ theorem integral_norm_apply_sarMildSolutionL2_sub_sq {A : X →L[ℝ] Y}
   rw [hAu, norm_modalSarIntegrand_sq_eq_modalSarVariance (lam j) (hq j) hf t]
 
 /-- General range-type source condition `x₀ - x† = φ(A* A) v` with `‖v‖ ≤ ρ`
-(, line 238). -/
+(Eq. (13), line 238). -/
 def HasSourceCondition (A : X →L[ℝ] Y) (x₀ x_dag : X) (φ : ℝ → ℝ) (ρ : ℝ) : Prop :=
   ∃ v : X, ‖v‖ ≤ ρ ∧ x₀ - x_dag = cfc (indexZeroExt φ) A.gramOp v
 
@@ -1028,7 +1028,7 @@ theorem hasSourceCondition_def (A : X →L[ℝ] Y) (x₀ x_dag : X) (φ : ℝ �
 
 /-- Under `HasSourceCondition A x₀ x_dag φ ρ` with `φ ∈ InSourceClassConst φ (‖A‖ ^ 2) C_σ σ`
 and `σ ≤ 1`, `‖exp(-t A* A) (x₀ - x_dag)‖ ≤ C_σ * ρ * φ (t⁻¹)` for all `t > 0`
-(, line 403). -/
+(Eq. (29), line 403). -/
 theorem HasSourceCondition.norm_exp_neg_smul_gramOp_le {A : X →L[ℝ] Y}
     {x₀ x_dag : X} {φ : ℝ → ℝ} {ρ C_σ σ : ℝ}
     (hsrc : HasSourceCondition A x₀ x_dag φ ρ)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nasser Heydari, Kazuo Muroi, "Circular
-   Figures in Elamite Mathematics", arXiv:2212.12423 (v1), https://arxiv.org/abs/2212.12423.
+   Figures in Elamite Mathematics", arXiv:2212.12423 (v2), https://arxiv.org/abs/2212.12423.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Algebra.Field.GeomSum
 
 Exact planar Lebesgue measure (`volume.real`) formulas `measureReal_regularConcavePolyarc` and
 `measureReal_regularConcavePolyarc_of_arc` for Section 2.1 of Nasser Heydari
-and Kazuo Muroi, *Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v1`), proving
+and Kazuo Muroi, *Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v2`), proving
 `volume.real (regularConcavePolyarc n c r θ₀) = concavePolyarcArea n (concaveInteriorAngle n * r)`
 and `volume.real (regularConcavePolyarc n c (concaveRadius n a) θ₀) = concavePolyarcArea n a`
 in `EuclideanSpace ℝ (Fin 2)`.

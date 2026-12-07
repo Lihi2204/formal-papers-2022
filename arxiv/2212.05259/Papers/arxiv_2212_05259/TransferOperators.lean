@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Sinha, S. P. Nandanoori,
    D. A. Barajas-Solano, "Online Real-time Learning of Dynamical Systems from Noisy Streaming
-   Data: A Koopman Operator Approach", arXiv:2212.05259 (v1), https://arxiv.org/abs/2212.05259.
+   Data: A Koopman Operator Approach", arXiv:2212.05259 (v2), https://arxiv.org/abs/2212.05259.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -88,7 +88,7 @@ measurable and compact Euclidean state spaces:
 
 Formalizes Section 2 (`\label{sec_transfer_operator}`, lines 210–244) of S. Sinha,
 S. P. Nandanoori, and D. A. Barajas-Solano, *"Online Real-time Learning of Dynamical Systems from
-Noisy Streaming Data: A Koopman Operator Approach"*, `arXiv:2212.05259v1` inside
+Noisy Streaming Data: A Koopman Operator Approach"*, `arXiv:2212.05259v2` inside
 `namespace Papers.arxiv_2212_05259`:
 
 - Equation (1) (`\label{system}`, lines 212–216, modeling the self-map $T : X \subset \mathbb{R}^N

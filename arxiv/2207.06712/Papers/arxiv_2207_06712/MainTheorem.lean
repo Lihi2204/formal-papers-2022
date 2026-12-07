@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Divisibility of $7$-Elongated Plane Partition Diamonds by Powers of $8$
 
 Defines the exponent $\theta(n) = \lfloor (8n - 5)/4 \rfloor$ and the $U$-stable integer
-polynomial subspace $\mathcal{V}$, and proves the three main theorems of `arXiv:2207.06712v1`:
+polynomial subspace $\mathcal{V}$, and proves the three main theorems of `arXiv:2207.06712v2`:
 Theorem 4.1 (`bigtheorem`), Theorem 1.2 (`Thmmaintoc`), and Theorem 1.1 (`Thm12`), together with
 concrete non-vacuity checks including $d_7(3) = 2376$.
 
@@ -42,7 +42,7 @@ concrete non-vacuity checks including $d_7(3) = 2376$.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2207.06712v1):
+- `main.tex` (arXiv:2207.06712v2):
   - Section 1: Theorem 1.1, Theorem 1.2.
   - Section 4: $\theta(n)$, $\mathcal{V}$, Theorem 4.1, proofs of Theorems 1.2 and 1.1.
 

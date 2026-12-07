@@ -590,7 +590,7 @@ theorem nextStepJointLaw_apply_prod {ht : t < T} {h : StateHistory X t} (B : Set
     show (fun p : TailPath X t T × Θ ↦ (headIoc ht p.1, p.2)) ⁻¹' (B ×ˢ D) =
       (headIoc ht ⁻¹' B) ×ˢ D by ext ⟨_, _⟩; simp, tailJointLaw_apply_prod]
   exact lintegral_congr fun _ ↦ (Measure.map_apply (measurable_headIoc ht) .of_discrete).symm
-/-- Conditional-law identity (`\eqref{eq:new-measure-1}`): under `historyProb ≠ 0`,
+/-- Conditional-law identity (Eq. (2.14)): under `historyProb ≠ 0`,
 `P_{t+1}^{π^{t,h_t}}(B × D) = P^π(X_{t+1} ∈ B, Θ ∈ D | H_t = h_t)`. -/
 theorem nextStepJointLaw_apply_prod_eq_cond (ht₁ : 1 ≤ t) {ht : t < T} {h : StateHistory X t}
     (hpos : historyProb K π hT x₁ ξ₁ ht.le h ≠ 0) (B : Set X) (D : Set Θ) :

@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The $2$-Adic Valuation Lemma for $U(x^n)$
 
-Defines the lower-bound exponent function $\pi(n, r)$ from Section 3 of `arXiv:2207.06712v1`
+Defines the lower-bound exponent function $\pi(n, r)$ from Section 3 of `arXiv:2207.06712v2`
 and proves Lemma 3.1 (`mainlemmag`): for every $n \ge 1$, $U(x^n)$ is a polynomial in $x$
 supported on $\lceil (n+1)/4 \rceil \le r \le 20 + 4n$ whose $x^r$-coefficient is divisible
 by $2^{\pi(n, r)}$.
@@ -34,7 +34,7 @@ by $2^{\pi(n, r)}$.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2207.06712v1):
+- `main.tex` (arXiv:2207.06712v2):
   - Section 3 (`\label{mainlemmasection}`, Eq. `(3.1)`, Lemma 3.1 `\label{mainlemmag}`,
     Eqs. `\label{uxnform}`).
 

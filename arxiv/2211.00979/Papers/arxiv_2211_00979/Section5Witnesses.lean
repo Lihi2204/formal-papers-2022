@@ -22,6 +22,7 @@ public import TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.LieAlgeb
 
 import Mathlib.Algebra.Lie.Weights.IsSimple
 import Mathlib.LinearAlgebra.RootSystem.GeckConstruction.Basis
+import TauCeti.LinearAlgebra.RootSystem.Duality
 import TauCeti.LinearAlgebra.RootSystem.HomInvariance
 
 /-!
@@ -30,8 +31,8 @@ import TauCeti.LinearAlgebra.RootSystem.HomInvariance
 Non-vacuity instantiations of the repaired Table 1 results from
 `Papers/arxiv_2211_00979/Section5.lean` on the concrete split complex simple Lie algebras
 `TauCeti.DynkinType.lieAlgebraBaseChange t ht ℂ` across all 13 rows (types `Aₙ`, `Bₙ` long/short,
-`Cₙ` long/short, `Dₙ`, `G₂` long/short, `F₄` long/short, `E₆`, `E₇`, `E₈`), proved under standard
-Lean axioms.
+`Cₙ` long/short including rank-2 `C₂ ≅ B₂`, `Dₙ`, `G₂` long/short, `F₄` long/short, `E₆`, `E₇`,
+`E₈`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +41,8 @@ Lean axioms.
   `TauCeti.DynkinType.lieAlgebraBaseChange`.
 * `table1_lieAlgebraBaseChange_A`, `table1_lieAlgebraBaseChange_B_long`,
   `table1_lieAlgebraBaseChange_B_short`, `table1_lieAlgebraBaseChange_C_long`,
-  `table1_lieAlgebraBaseChange_C_short`, `table1_lieAlgebraBaseChange_D`,
+  `table1_lieAlgebraBaseChange_C_short`, `table1_lieAlgebraBaseChange_C_two_long`,
+  `table1_lieAlgebraBaseChange_C_two_short`, `table1_lieAlgebraBaseChange_D`,
   `table1_lieAlgebraBaseChange_G2_long`, `table1_lieAlgebraBaseChange_G2_short`,
   `table1_lieAlgebraBaseChange_F4_long`, `table1_lieAlgebraBaseChange_F4_short`,
   `table1_lieAlgebraBaseChange_E6`, `table1_lieAlgebraBaseChange_E7`,
@@ -187,7 +189,7 @@ private lemma table1_ad_of_raw {L : Type*} [LieRing L] [LieAlgebra ℂ L] [LieAl
            ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
          (k 0 = k₀ ∧ k 1 = k₁ ∧ k 2 = k₂ ∧ k 3 = k₃) ∧ Module.finrank ℂ L = d ∧
          (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-          def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) = p)) :
+          charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) = p)) :
     (adCorootMult H α 0 = k₀ ∧ adCorootMult H α 1 = k₁ ∧
       adCorootMult H α 2 = k₂ ∧ adCorootMult H α 3 = k₃) ∧
     Module.finrank ℂ L = d ∧ adSl2CharPoly x hx α = p := by
@@ -262,6 +264,55 @@ theorem table1_lieAlgebraBaseChange_C_short {n : ℕ} (hn : 3 ≤ n) :
             MvPolynomial.sl2QuadPoly (4 : ℂ) ^ 3 :=
   lieAlgebraBaseChange_table1_short _ _ (TauCeti.DynkinType.not_isSimplyLaced_C n)
     fun _ _ b hb _ hx _ hs ↦ table1_ad_of_raw hx (thm5_4_typeC_short b hb hx hs)
+
+/-- **Concrete Table 1 witness for rank-2 `C₂` long root (`C₂ ≅ B₂`)**. -/
+theorem table1_lieAlgebraBaseChange_C_two_long :
+    let t := TauCeti.DynkinType.B 2; let ht : t.Valid := TauCeti.DynkinType.valid_B.mpr le_rfl
+    let L : Type := ↥(t.lieAlgebraBaseChange ht ℂ); let _ := lieAlgebraBaseChange_isSimple t ht
+    ∃ (H : LieSubalgebra ℂ L) (_ : H.IsCartanSubalgebra)
+      (b : (IsKilling.rootSystem H).Base)
+      (_ : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C 2))
+      (x : Weight ℂ H L → L) (hx : TauCeti.IsSl2System x) (α : H.root),
+      IsLongRoot (H := H) α ∧ (adCorootMult H α 0 = 4 ∧ adCorootMult H α 1 = 2 ∧
+        adCorootMult H α 2 = 1 ∧ adCorootMult H α 3 = 0) ∧ Module.finrank ℂ L = 10 ∧
+      adSl2CharPoly x hx α =
+        MvPolynomial.X none ^ 4 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 2 *
+          MvPolynomial.sl2QuadPoly (4 : ℂ) := by
+  let t := TauCeti.DynkinType.B 2; let ht : t.Valid := TauCeti.DynkinType.valid_B.mpr le_rfl
+  let L : Type := ↥(t.lieAlgebraBaseChange ht ℂ); let _ := lieAlgebraBaseChange_isSimple t ht
+  obtain ⟨_, H, hH, b, hb⟩ := lieAlgebraBaseChange_classifiedDynkinType_eq t ht
+  have hB2 : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.B 2) := by
+    have h := TauCeti.hasCartanType_classifiedDynkinType b
+    rwa [hb] at h
+  have hc : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C 2) :=
+    TauCeti.hasCartanType_C_two_iff_B_two.mpr hB2
+  obtain ⟨x, hx⟩ := TauCeti.exists_isSl2System ℂ H (L := L)
+  obtain ⟨α, hl⟩ := exists_long_root_witness b hb
+  exact ⟨H, hH, b, hc, x, hx, α, hl, table1_ad_of_raw hx (thm5_4_typeC_two_long b hc hx hl)⟩
+
+/-- **Concrete Table 1 witness for rank-2 `C₂` short root (`C₂ ≅ B₂`)**. -/
+theorem table1_lieAlgebraBaseChange_C_two_short :
+    let t := TauCeti.DynkinType.B 2; let ht : t.Valid := TauCeti.DynkinType.valid_B.mpr le_rfl
+    let L : Type := ↥(t.lieAlgebraBaseChange ht ℂ); let _ := lieAlgebraBaseChange_isSimple t ht
+    ∃ (H : LieSubalgebra ℂ L) (_ : H.IsCartanSubalgebra)
+      (b : (IsKilling.rootSystem H).Base)
+      (_ : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C 2))
+      (x : Weight ℂ H L → L) (hx : TauCeti.IsSl2System x) (α : H.root),
+      ¬ IsLongRoot (H := H) α ∧ (adCorootMult H α 0 = 4 ∧ adCorootMult H α 1 = 0 ∧
+        adCorootMult H α 2 = 3 ∧ adCorootMult H α 3 = 0) ∧ Module.finrank ℂ L = 10 ∧
+      adSl2CharPoly x hx α =
+        MvPolynomial.X none ^ 4 * MvPolynomial.sl2QuadPoly (4 : ℂ) ^ 3 := by
+  let t := TauCeti.DynkinType.B 2; let ht : t.Valid := TauCeti.DynkinType.valid_B.mpr le_rfl
+  let L : Type := ↥(t.lieAlgebraBaseChange ht ℂ); let _ := lieAlgebraBaseChange_isSimple t ht
+  obtain ⟨_, H, hH, b, hb⟩ := lieAlgebraBaseChange_classifiedDynkinType_eq t ht
+  have hB2 : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.B 2) := by
+    have h := TauCeti.hasCartanType_classifiedDynkinType b
+    rwa [hb] at h
+  have hc : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C 2) :=
+    TauCeti.hasCartanType_C_two_iff_B_two.mpr hB2
+  obtain ⟨x, hx⟩ := TauCeti.exists_isSl2System ℂ H (L := L)
+  obtain ⟨α, hs⟩ := exists_short_root_witness b hb (TauCeti.DynkinType.not_isSimplyLaced_B 2)
+  exact ⟨H, hH, b, hc, x, hx, α, hs, table1_ad_of_raw hx (thm5_4_typeC_two_short b hc hx hs)⟩
 
 /-- **Concrete Table 1 witness for `Dₙ` (`4 ≤ n`)**. -/
 theorem table1_lieAlgebraBaseChange_D {n : ℕ} (hn : 4 ≤ n) :

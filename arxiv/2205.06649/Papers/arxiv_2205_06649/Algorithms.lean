@@ -25,30 +25,30 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Space-Time DD-4D-Var Solvers, Gauss–Newton Normal Equations, and B-Preconditioning
 
-Standard Lean axioms Lean 4 formalization of Section 4 (`lines 687–1041`) of Luisa D'Amore,
+Lean 4 formalization under standard Lean axioms of Section 4 (`lines 687–1041`) of Luisa D'Amore,
 Emil Constantinescu, and Luisa Carracciuolo, *A scalable space-time domain decomposition approach
 for solving large-scale nonlinear regularized inverse ill-posed problems in 4D variational data
 assimilation* (`DD4DVARrevisedversion2021.tex`).
 
 ## Main declarations
 
-* **Cumulative TLM & linearized observation**: `Papers.«arxiv-2205.06649».cumTLM`, `rolledState`,
+* **Cumulative TLM & linearized observation**: `Papers.arxiv_2205_06649.cumTLM`, `rolledState`,
   `linearizedObsOp`, `hasFDerivAt_rolledState`, `hasFDerivAt_linearizedObs`,
   `cumTLM_eq_seqMatProd`, `cumTLM_transpose`, `inner_cumTLM_eq`, `printedSingleStepG`,
   `printedG_singleStep_counterexample`.
-* **Quadratic models & least squares**: `Papers.«arxiv-2205.06649».printedQuadModel`,
+* **Quadratic models & least squares**: `Papers.arxiv_2205_06649.printedQuadModel`,
   `linearTaylorModel`, `leastSquaresHalfNormSq`, `quadraticModel_eq_linearTaylor_add`,
   `half_norm_sq_add_eq_linearTaylor_add`, `hasGradientAt_leastSquaresHalfNormSq`,
   `isGlobalMinimizer_leastSquaresHalfNormSq_iff`, `printedQuadModel_taylor_counterexample`,
   `printedModelGN_linear_eq_sq_counterexample`, `printedGrad_jacSq_counterexample`.
-* **Gauss–Newton, LM & BFGS**: `Papers.«arxiv-2205.06649».misfitVec`, `gnObjective`,
+* **Gauss–Newton, LM & BFGS**: `Papers.arxiv_2205_06649.misfitVec`, `gnObjective`,
   `gnObsHessian`, `gnHessian`, `gnRHS`, `gnStep`, `posSemidef_gnObsHessian`, `posDef_gnHessian`,
   `isUnit_gnHessian`, `gnObjective_eq_quadraticModel`, `hasGradientAt_gnObjective`,
   `isGlobalMinimizer_gnObjective_iff`, `gnHessian_toEuclideanLin_gnStep`, `existsUnique_gnStep`,
   `lmHessian`, `posDef_lmHessian`, `posDef_dampedObsGram`, `bfgsHessianUpdate`,
   `bfgsHessianUpdate_toEuclideanLin_self`, `posDef_bfgsHessianUpdate`,
   `printedGN_cov_not_inv_counterexample`, `printedGN_missing_bg_grad_counterexample`.
-* **`B`-preconditioning & solvers**: `Papers.«arxiv-2205.06649».precondObsHessian`,
+* **`B`-preconditioning & solvers**: `Papers.arxiv_2205_06649.precondObsHessian`,
   `precondHessian`, `precondRHS`, `posDef_precondHessian`, `transpose_mul_inv_mul_eq_one`,
   `transpose_mul_gnHessian_mul_eq`, `transpose_toEuclideanLin_gnRHS_eq`,
   `precondRHS_eq_pinv_control`, `gnNormalEq_of_precondNormalEq`,
@@ -61,9 +61,9 @@ assimilation* (`DD4DVARrevisedversion2021.tex`).
 
 ## Source correspondence
 
-* Section 4 (`\label{D-TR:algorithm}`, `\label{D-TR:algorithm:2}`, Alg. 1–7, `\label{model}`–
-  `\label{Eq_matrixAV:2}`, `lines 691–1040`): cumulative TLM, Taylor/GN/LM/BFGS models,
-  `B`-preconditioning, local Hessians, local normal equations, and outer gather (`alg1Gather`).
+* Section 4 (Defs. 4.1–4.2, Alg. 1–7, Eqs. (37)–(47), `lines 691–1040`): cumulative TLM,
+  Taylor/GN/LM/BFGS models, `B`-preconditioning, local Hessians, local normal equations, and
+  outer gather (`alg1Gather`).
 
 ## Formalization Notes
 
@@ -73,7 +73,7 @@ assimilation* (`DD4DVARrevisedversion2021.tex`).
   `printedGN_missing_bg_grad_counterexample`, and `printedPrecond_change_of_vars_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06649
 
@@ -89,10 +89,10 @@ def cumTLM {K : ℕ} (stepTLM : ℕ → Matrix (Fin K) (Fin K) ℝ) : ℕ → Ma
   | k + 1 => stepTLM k * cumTLM stepTLM k
 
 @[simp, grind =] theorem cumTLM_zero {K : ℕ} (stepTLM : ℕ → Matrix (Fin K) (Fin K) ℝ) :
-    cumTLM stepTLM 0 = 1 := rfl
+    cumTLM stepTLM 0 = 1 := by rfl
 
 @[simp, grind =] theorem cumTLM_succ {K : ℕ} (stepTLM : ℕ → Matrix (Fin K) (Fin K) ℝ) (k : ℕ) :
-    cumTLM stepTLM (k + 1) = stepTLM k * cumTLM stepTLM k := rfl
+    cumTLM stepTLM (k + 1) = stepTLM k * cumTLM stepTLM k := by rfl
 
 /-- Nonlinear rollout of single-step forecast maps `stepMap 0, ..., stepMap (k - 1)`. -/
 def rolledState {K : ℕ} (stepMap : ℕ → EuclideanSpace ℝ (Fin K) → EuclideanSpace ℝ (Fin K))
@@ -102,17 +102,17 @@ def rolledState {K : ℕ} (stepMap : ℕ → EuclideanSpace ℝ (Fin K) → Eucl
 
 @[simp, grind =] theorem rolledState_zero {K : ℕ}
     (stepMap : ℕ → EuclideanSpace ℝ (Fin K) → EuclideanSpace ℝ (Fin K))
-    (u : EuclideanSpace ℝ (Fin K)) : rolledState stepMap u 0 = u := rfl
+    (u : EuclideanSpace ℝ (Fin K)) : rolledState stepMap u 0 = u := by rfl
 
 @[simp, grind =] theorem rolledState_succ {K : ℕ}
     (stepMap : ℕ → EuclideanSpace ℝ (Fin K) → EuclideanSpace ℝ (Fin K))
     (u : EuclideanSpace ℝ (Fin K)) (k : ℕ) :
-    rolledState stepMap u (k + 1) = stepMap k (rolledState stepMap u k) := rfl
+    rolledState stepMap u (k + 1) = stepMap k (rolledState stepMap u k) := by rfl
 
 /-- Expresses `cumTLM stepTLM k` as `seqMatProd` in reverse order for discrete adjoint reversal. -/
 theorem cumTLM_eq_seqMatProd {K : ℕ} (stepTLM : ℕ → Matrix (Fin K) (Fin K) ℝ) :
     ∀ k : ℕ, cumTLM stepTLM k = seqMatProd (fun i : Fin k ↦ stepTLM (k - 1 - i.1))
-  | 0 => rfl
+  | 0 => by rw [cumTLM_zero, seqMatProd_zero]
   | k + 1 => by
     rw [cumTLM_succ, cumTLM_eq_seqMatProd stepTLM k, seqMatProd_succ]
     simp only [Fin.val_zero, Nat.sub_zero, Nat.add_sub_cancel]
@@ -152,7 +152,7 @@ def linearizedObsOp {M K nobs : ℕ} (H : Fin M → Matrix (Fin nobs) (Fin K) �
 
 theorem linearizedObsOp_def {M K nobs : ℕ} (H : Fin M → Matrix (Fin nobs) (Fin K) ℝ)
     (stepTLM : ℕ → Matrix (Fin K) (Fin K) ℝ) (k : Fin M) :
-    linearizedObsOp H stepTLM k = H k * cumTLM stepTLM k.1 := rfl
+    linearizedObsOp H stepTLM k = H k * cumTLM stepTLM k.1 := by rfl
 
 @[simp, grind =] theorem linearizedObsOp_zero {M K nobs : ℕ} [NeZero M]
     (H : Fin M → Matrix (Fin nobs) (Fin K) ℝ) (stepTLM : ℕ → Matrix (Fin K) (Fin K) ℝ) :
@@ -174,14 +174,14 @@ theorem hasFDerivAt_linearizedObs {M K nobs : ℕ} (H : Fin M → Matrix (Fin no
     ((H k * cumTLM stepTLM k.1).toEuclideanLin w) r
   rw [Matrix.toEuclideanCLM_apply, Matrix.mul_toEuclideanLin_apply]
 
-/-- Printed single-step block at index `k` from the flawed block-diagonal formula `\eqref{G}`. -/
+/-- Printed single-step block at index `k` from the flawed block-diagonal formula Eq. (41). -/
 def printedSingleStepG {M K nobs : ℕ} (H : Fin M → Matrix (Fin nobs) (Fin K) ℝ)
     (stepTLM : ℕ → Matrix (Fin K) (Fin K) ℝ) (k : Fin M) : Matrix (Fin nobs) (Fin K) ℝ :=
   if k.1 = 0 then H k else H k * stepTLM (k.1 - 1)
 
 theorem printedSingleStepG_def {M K nobs : ℕ} (H : Fin M → Matrix (Fin nobs) (Fin K) ℝ)
     (stepTLM : ℕ → Matrix (Fin K) (Fin K) ℝ) (k : Fin M) :
-    printedSingleStepG H stepTLM k = if k.1 = 0 then H k else H k * stepTLM (k.1 - 1) := rfl
+    printedSingleStepG H stepTLM k = if k.1 = 0 then H k else H k * stepTLM (k.1 - 1) := by rfl
 
 /-- Erratum 5d counterexample (`M = 3`): cumulative propagation gives `M₁ M₀ = 6 ≠ 3`,
 dimension `K * M ≠ K`, and stale derivative evaluation disagrees. -/
@@ -220,20 +220,20 @@ end CumulativeTLM
 
 section TaylorAndResidualModels
 
-/-- Printed second-order quadratic model `\eqref{model}` missing the `1 / 2` Hessian factor. -/
+/-- Printed second-order quadratic model Eq. (38) missing the `1 / 2` Hessian factor. -/
 noncomputable def printedQuadModel {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (f : ℝ) (g : X) (H : X →L[ℝ] X) (δ : X) : ℝ := f + ⟪g, δ⟫_ℝ + ⟪δ, H δ⟫_ℝ
 
 theorem printedQuadModel_def {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (f : ℝ) (g : X) (H : X →L[ℝ] X) (δ : X) :
-    printedQuadModel f g H δ = f + ⟪g, δ⟫_ℝ + ⟪δ, H δ⟫_ℝ := rfl
+    printedQuadModel f g H δ = f + ⟪g, δ⟫_ℝ + ⟪δ, H δ⟫_ℝ := by rfl
 
 /-- First-order linear Taylor model `f + ⟪g, δ⟫_ℝ`. -/
 noncomputable def linearTaylorModel {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (f : ℝ) (g : X) (δ : X) : ℝ := f + ⟪g, δ⟫_ℝ
 
 theorem linearTaylorModel_def {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
-    (f : ℝ) (g : X) (δ : X) : linearTaylorModel f g δ = f + ⟪g, δ⟫_ℝ := rfl
+    (f : ℝ) (g : X) (δ : X) : linearTaylorModel f g δ = f + ⟪g, δ⟫_ℝ := by rfl
 
 /-- `Optimization.quadraticModel` equals `linearTaylorModel` plus `(1 / 2) * ⟪δ, H δ⟫_ℝ`. -/
 theorem quadraticModel_eq_linearTaylor_add {X : Type*} [NormedAddCommGroup X]
@@ -250,7 +250,7 @@ noncomputable def leastSquaresHalfNormSq {X Y : Type*} [NormedAddCommGroup X]
 theorem leastSquaresHalfNormSq_def {X Y : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     (G : X →L[ℝ] Y) (r : Y) (δ : X) :
-    leastSquaresHalfNormSq G r δ = (1 / 2 : ℝ) * ‖G δ + r‖ ^ 2 := rfl
+    leastSquaresHalfNormSq G r δ = (1 / 2 : ℝ) * ‖G δ + r‖ ^ 2 := by rfl
 
 /-- Exact expansion of `(1 / 2) * ‖G δ + r‖ ^ 2` into linear Taylor + `(1 / 2) ‖G δ‖ ^ 2`. -/
 theorem half_norm_sq_add_eq_linearTaylor_add {X Y : Type*} [NormedAddCommGroup X]
@@ -351,7 +351,7 @@ def misfitVec (prob : VarAssimilationProb) (u : EuclideanSpace ℝ (Fin prob.K))
     (k : Fin prob.M) : EuclideanSpace ℝ (Fin prob.nobs) := prob.v k - prob.H k (prob.rollout u k)
 
 theorem misfitVec_def (prob : VarAssimilationProb) (u : EuclideanSpace ℝ (Fin prob.K))
-    (k : Fin prob.M) : misfitVec prob u k = prob.v k - prob.H k (prob.rollout u k) := rfl
+    (k : Fin prob.M) : misfitVec prob u k = prob.v k - prob.H k (prob.rollout u k) := by rfl
 
 /-- Linearized Gauss–Newton quadratic objective around `u`, normalized by `1 / 2`. -/
 noncomputable def gnObjective (prob : VarAssimilationProb)
@@ -367,7 +367,7 @@ theorem gnObjective_def (prob : VarAssimilationProb)
       (1 / 2 : ℝ) * (Matrix.weightedNorm prob.B⁻¹ (u + δ - prob.u0b) ^ 2 +
         prob.lam * ∑ k : Fin prob.M,
           Matrix.weightedNorm (prob.R k)⁻¹ ((G k).toEuclideanLin δ - misfitVec prob u k) ^ 2) :=
-  rfl
+  by rfl
 
 /-- Nonnegativity of `gnObjective` when `0 ≤ prob.lam`. -/
 theorem gnObjective_nonneg {prob : VarAssimilationProb} (hlam : 0 ≤ prob.lam)
@@ -384,7 +384,7 @@ noncomputable def gnObsHessian (prob : VarAssimilationProb)
 
 theorem gnObsHessian_def (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ) :
-    gnObsHessian prob G = prob.lam • ∑ k : Fin prob.M, (G k)ᵀ * (prob.R k)⁻¹ * G k := rfl
+    gnObsHessian prob G = prob.lam • ∑ k : Fin prob.M, (G k)ᵀ * (prob.R k)⁻¹ * G k := by rfl
 
 /-- Repaired Gauss–Newton Hessian `B⁻¹ + λ * ∑ k, G_kᵀ R_k⁻¹ G_k`. -/
 noncomputable def gnHessian (prob : VarAssimilationProb)
@@ -393,7 +393,7 @@ noncomputable def gnHessian (prob : VarAssimilationProb)
 
 theorem gnHessian_def (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ) :
-    gnHessian prob G = prob.B⁻¹ + gnObsHessian prob G := rfl
+    gnHessian prob G = prob.B⁻¹ + gnObsHessian prob G := by rfl
 
 /-- Repaired Gauss–Newton right-hand side `λ ∑ k, G_kᵀ R_k⁻¹ d_k - B⁻¹ (u - u^b)`. -/
 noncomputable def gnRHS (prob : VarAssimilationProb)
@@ -406,7 +406,7 @@ theorem gnRHS_def (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ)
     (u : EuclideanSpace ℝ (Fin prob.K)) : gnRHS prob G u = prob.lam • (∑ k : Fin prob.M,
       ((G k)ᵀ * (prob.R k)⁻¹).toEuclideanLin (misfitVec prob u k)) -
-      prob.B⁻¹.toEuclideanLin (u - prob.u0b) := rfl
+      prob.B⁻¹.toEuclideanLin (u - prob.u0b) := by rfl
 
 /-- Direct Gauss–Newton step `δu = (B⁻¹ + λ ∑ k, G_kᵀ R_k⁻¹ G_k)⁻¹ gnRHS`. -/
 noncomputable def gnStep (prob : VarAssimilationProb)
@@ -417,7 +417,7 @@ noncomputable def gnStep (prob : VarAssimilationProb)
 theorem gnStep_def (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ)
     (u : EuclideanSpace ℝ (Fin prob.K)) :
-    gnStep prob G u = (gnHessian prob G)⁻¹.toEuclideanLin (gnRHS prob G u) := rfl
+    gnStep prob G u = (gnHessian prob G)⁻¹.toEuclideanLin (gnRHS prob G u) := by rfl
 
 private lemma inner_toEuclideanLin_eq_dot {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (x y : EuclideanSpace ℝ (Fin n)) : ⟪x, M.toEuclideanLin y⟫_ℝ = x.ofLp ⬝ᵥ M *ᵥ y.ofLp := by
@@ -604,7 +604,7 @@ noncomputable def lmHessian (prob : VarAssimilationProb)
 theorem lmHessian_def (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ) (damp : ℝ) :
     lmHessian prob G damp = gnHessian prob G + damp • (1 : Matrix (Fin prob.K) (Fin prob.K) ℝ) :=
-  rfl
+  by rfl
 
 /-- Positive definiteness of Levenberg–Marquardt Hessian `lmHessian prob G damp`. -/
 theorem posDef_lmHessian {prob : VarAssimilationProb} (hB : prob.B.PosDef)
@@ -632,7 +632,7 @@ theorem bfgsHessianUpdate_def {K : ℕ} (H : Matrix (Fin K) (Fin K) ℝ)
     (s y : EuclideanSpace ℝ (Fin K)) : bfgsHessianUpdate H s y = H -
       (⟪s, H.toEuclideanLin s⟫_ℝ)⁻¹ •
         Matrix.of (fun r c ↦ H.toEuclideanLin s r * H.toEuclideanLin s c) +
-      (⟪s, y⟫_ℝ)⁻¹ • Matrix.of (fun r c ↦ y r * y c) := rfl
+      (⟪s, y⟫_ℝ)⁻¹ • Matrix.of (fun r c ↦ y r * y c) := by rfl
 
 private lemma rankOne_mulVec_eq {K : ℕ} (u x : EuclideanSpace ℝ (Fin K)) :
     (Matrix.of (fun r c ↦ u r * u c)).toEuclideanLin x = ⟪u, x⟫_ℝ • u := by
@@ -796,7 +796,7 @@ noncomputable def precondObsHessian {r : ℕ} (prob : VarAssimilationProb)
 theorem precondObsHessian_def {r : ℕ} (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ)
     (V : Matrix (Fin prob.K) (Fin r) ℝ) : precondObsHessian prob G V =
-      prob.lam • ∑ k : Fin prob.M, (G k * V)ᵀ * (prob.R k)⁻¹ * (G k * V) := rfl
+      prob.lam • ∑ k : Fin prob.M, (G k * V)ᵀ * (prob.R k)⁻¹ * (G k * V) := by rfl
 
 /-- `B`-preconditioned Hessian `I + λ * ∑ k, (G_k V)ᵀ R_k⁻¹ (G_k V)`. -/
 noncomputable def precondHessian {r : ℕ} (prob : VarAssimilationProb)
@@ -807,7 +807,7 @@ noncomputable def precondHessian {r : ℕ} (prob : VarAssimilationProb)
 theorem precondHessian_def {r : ℕ} (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ)
     (V : Matrix (Fin prob.K) (Fin r) ℝ) :
-    precondHessian prob G V = 1 + precondObsHessian prob G V := rfl
+    precondHessian prob G V = 1 + precondObsHessian prob G V := by rfl
 
 /-- Repaired `B`-preconditioned RHS `Vᵀ gnRHS = λ ∑ k, (G_k V)ᵀ R_k⁻¹ d_k - Vᵀ B⁻¹ (u - u^b)`. -/
 noncomputable def precondRHS {r : ℕ} (prob : VarAssimilationProb)
@@ -820,7 +820,7 @@ theorem precondRHS_def {r : ℕ} (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ) (V : Matrix (Fin prob.K) (Fin r) ℝ)
     (u : EuclideanSpace ℝ (Fin prob.K)) : precondRHS prob G V u = prob.lam • (∑ k : Fin prob.M,
         ((G k * V)ᵀ * (prob.R k)⁻¹).toEuclideanLin (misfitVec prob u k)) -
-      Vᵀ.toEuclideanLin (prob.B⁻¹.toEuclideanLin (u - prob.u0b)) := rfl
+      Vᵀ.toEuclideanLin (prob.B⁻¹.toEuclideanLin (u - prob.u0b)) := by rfl
 
 /-- Positive definiteness of `precondHessian` for any `V : Matrix (Fin prob.K) (Fin r) ℝ`. -/
 theorem posDef_precondHessian {r : ℕ} {prob : VarAssimilationProb} (hR : ∀ k, (prob.R k).PosDef)
@@ -949,7 +949,7 @@ noncomputable def alg7BLanczosStep {r : ℕ} (prob : VarAssimilationProb)
 theorem alg7BLanczosStep_def {r : ℕ} (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ) (V : Matrix (Fin prob.K) (Fin r) ℝ)
     (u : EuclideanSpace ℝ (Fin prob.K)) : alg7BLanczosStep prob G V u =
-      (precondHessian prob G V)⁻¹.toEuclideanLin (precondRHS prob G V u) := rfl
+      (precondHessian prob G V)⁻¹.toEuclideanLin (precondRHS prob G V u) := by rfl
 
 /-- Outer-loop `B`-preconditioned 4D-Var update `u + V (alg7BLanczosStep prob G V u)`. -/
 noncomputable def alg64DVarStep {r : ℕ} (prob : VarAssimilationProb)
@@ -960,7 +960,7 @@ noncomputable def alg64DVarStep {r : ℕ} (prob : VarAssimilationProb)
 theorem alg64DVarStep_def {r : ℕ} (prob : VarAssimilationProb)
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ) (V : Matrix (Fin prob.K) (Fin r) ℝ)
     (u : EuclideanSpace ℝ (Fin prob.K)) :
-    alg64DVarStep prob G V u = u + V.toEuclideanLin (alg7BLanczosStep prob G V u) := rfl
+    alg64DVarStep prob G V u = u + V.toEuclideanLin (alg7BLanczosStep prob G V u) := by rfl
 
 /-- Equivalence `alg64DVarStep prob G V u = u + gnStep prob G u` for any `V * Vᵀ = prob.B`. -/
 theorem alg64DVarStep_eq_gnStep {r : ℕ} {prob : VarAssimilationProb} (hB : prob.B.PosDef)
@@ -1008,7 +1008,7 @@ theorem localGnHessian_def (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeD
     localGnHessian prob dd hK hM obsIdx G j i = restrictCovMat (spaceIdxCast dd hK i) prob.B⁻¹ +
       prob.lam • ∑ k ∈ timeIdxCast dd hM j,
         let Gk := restrictObsMat (obsIdx i) (spaceIdxCast dd hK i) (G k)
-        Gkᵀ * restrictCovMat (obsIdx i) (prob.R k)⁻¹ * Gk := rfl
+        Gkᵀ * restrictCovMat (obsIdx i) (prob.R k)⁻¹ * Gk := by rfl
 
 /-- Positive definiteness of every subdomain local Gauss–Newton Hessian `localGnHessian`. -/
 theorem posDef_localGnHessian {prob : VarAssimilationProb} (hB : prob.B.PosDef)
@@ -1034,7 +1034,7 @@ theorem localGnStep_def (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDeco
     (G : Fin prob.M → Matrix (Fin prob.nobs) (Fin prob.K) ℝ) (j : Fin dd.Q) (i : Fin dd.P)
     (rhs : EuclideanSpace ℝ (Fin (spaceIdxCast dd hK i).card)) :
     localGnStep prob dd hK hM obsIdx G j i rhs =
-      (localGnHessian prob dd hK hM obsIdx G j i)⁻¹.toEuclideanLin rhs := rfl
+      (localGnHessian prob dd hK hM obsIdx G j i)⁻¹.toEuclideanLin rhs := by rfl
 
 /-- Exact normal-equation satisfaction of `localGnStep` on subdomain `(j, i)`. -/
 theorem localGnHessian_toEuclideanLin_localGnStep {prob : VarAssimilationProb} (hB : prob.B.PosDef)
@@ -1079,13 +1079,14 @@ theorem alg1Gather_def (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecom
     (uLoc : Fin dd.Q → ∀ i : Fin dd.P, EuclideanSpace ℝ (Fin (dd.spaceIdx i).card)) :
     alg1Gather prob dd hK hQ hP uLoc = extLocalVec dd hK uLoc
       (Classical.choose (exists_min_extLocalVec prob dd hK hQ hP uLoc)).1
-      (Classical.choose (exists_min_extLocalVec prob dd hK hQ hP uLoc)).2 := rfl
+      (Classical.choose (exists_min_extLocalVec prob dd hK hQ hP uLoc)).2 := by rfl
 
 /-- Algorithm 1 gather `alg1Gather` agrees with the Section 3 candidate `tildeUDA`. -/
 theorem alg1Gather_eq_tildeUDA (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
     (hK : dd.K = prob.K) (hQ : 0 < dd.Q) (hP : 0 < dd.P)
     (uLoc : Fin dd.Q → ∀ i : Fin dd.P, EuclideanSpace ℝ (Fin (dd.spaceIdx i).card)) :
-    alg1Gather prob dd hK hQ hP uLoc = tildeUDA prob dd hK hQ hP uLoc := rfl
+    alg1Gather prob dd hK hQ hP uLoc = tildeUDA prob dd hK hQ hP uLoc := by
+  rw [alg1Gather_def prob dd, tildeUDA_def prob dd]
 
 /-- Optimality of `alg1Gather` across all `Q * P` subdomains. -/
 theorem costFunctional_alg1Gather_le (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,10 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2210_00462.Defs
-public import Papers.arxiv_2210_00462.MatrixLogDet
-public import Papers.arxiv_2210_00462.RKHSBounds
-public import Papers.arxiv_2210_00462.PopulationCalculus
-public import Papers.arxiv_2210_00462.TruncatedSteinIBP
+import Papers.arxiv_2210_00462.MatrixLogDet
+import Papers.arxiv_2210_00462.RKHSBounds
+import Papers.arxiv_2210_00462.PopulationCalculus
+import Papers.arxiv_2210_00462.TruncatedSteinIBP
 
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -29,18 +29,16 @@ import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 # Discrete-Time Descent Lemma, Algorithm 1 Invariance, and Iteration Complexity
 
 Algorithm 1 invariants, truncation cap analysis, $L$-smooth Taylor remainder bounds,
-Proposition 1 (`\label{thm:main1}`, `\label{eq:descentlemma}`), and Corollary 2
-(`\label{cor:descentlemmacor1}`) for *Improved Stein Variational Gradient Descent with Importance
-Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik), proved under standard Lean
-axioms.
+Proposition 1 (Eq. (25)), and Corollary 2 for *Improved Stein Variational Gradient Descent with
+Importance Weights* (`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik), proved under standard
+Lean axioms.
 
 ## Main declarations
 
 * `initω_mem_stdSimplex`, `betaSVGDStep_mem_stdSimplex`, `betaSVGDStep_pos_of_pos`,
   `betaSVGDStates_mem_stdSimplex`, `betaSVGDStates_pos_of_pos`,
   `betaSVGDStep_beta_zero`, `betaSVGDAlgorithm_beta_zero`: probability simplex invariance,
-  strict positivity preservation, and $\beta = 0$ SVGD reduction of Algorithm 1
-  (`\label{alg:betasvgd}`).
+  strict positivity preservation, and $\beta = 0$ SVGD reduction of Algorithm 1.
 * `rpow_max_eq_min_rpow`, `errata_truncation_cap_counterexample`: truncation cap identity
   $(\max(u, \tau))^\beta = \min(u^\beta, \tau^\beta)$ for $\beta < 0$ and counterexample
   refuting $M := 1/\tau^\beta$ (`iclr2023_conference.tex:377`).
@@ -49,23 +47,22 @@ axioms.
 * `rpow_ratio_mul_integral_pos_le_one`, `integrable_pullback_ratio_rpow_of_neg`,
   `ae_log_abs_det_fderiv_popLimitMap_bounds`: Rényi normalization bound, pullback AM-GM
   integrability, and almost-everywhere Lemma 2 determinant bounds for `popLimitMap`.
-* `betaSVGDPop_descent_lemma`: Proposition 1 (`\label{thm:main1}`, `\label{eq:descentlemma}`)
+* `betaSVGDPop_descent_lemma`: Proposition 1 (Eq. (25))
   discrete-time Rényi descent lemma for $\beta \in (-1, 0)$.
-* `betaSVGDPop_iter_complexity`: Corollary 2 (`\label{cor:descentlemmacor1}`) $O(1/\varepsilon)$
+* `betaSVGDPop_iter_complexity`: Corollary 2 $O(1/\varepsilon)$
   iteration complexity for $\beta \in (-1, 0)$.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:319`, `353-377` (`\label{alg:betasvgd}`): Algorithm 1, $\beta = 0$
+* `iclr2023_conference.tex:319`, `353-377` (Algorithm 1): Algorithm 1, $\beta = 0$
   SVGD reduction, and truncation cap.
-* `iclr2023_conference.tex:424-452` (`\label{thm:main1}`, `\label{eq:descentlemma}`,
-  `\label{cor:descentlemmacor1}`): Proposition 1 and Corollary 2.
-* `iclr2023_conference.tex:660-837` (`\label{eq:tttt}`): proofs of Proposition 1 and
+* `iclr2023_conference.tex:424-452` (Proposition 1, Eq. (25), Corollary 2): Proposition 1 and
   Corollary 2.
+* `iclr2023_conference.tex:660-837` (Eq. (39)): proofs of Proposition 1 and Corollary 2.
 * See `README.md#formalization-notes` for discrepancy notes on
   `iclr2023_conference.tex:377` ($M := 1/\tau^\beta$ vs. $\tau^\beta$ for $\beta < 0$,
   `errata_truncation_cap_counterexample`) and `iclr2023_conference.tex:686-687, 739-750`
-  (`\label{eq:termthreemore}`, sign reversal in
+  (Eq. (40), sign reversal in
   $I = \log \pi(x) - \log \pi(\phi_n(x)) = V(\phi_n(x)) - V(x)$ and
   $+\langle \nabla V, g_n \rangle$).
 -/
@@ -95,7 +92,7 @@ theorem initω_pos {N : ℕ} (hN : 0 < N) (i : Fin N) : 0 < ((fun _ : Fin N ↦ 
   have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
   exact inv_pos.mpr hN'
 
-/-- One outer iteration of Algorithm 1 (`\label{alg:betasvgd}`) preserves membership of the
+/-- One outer iteration of Algorithm 1 preserves membership of the
 importance weights in `Convexity.StdSimplex`. -/
 theorem betaSVGDStep_mem_stdSimplex {d N : ℕ}
     (V : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -110,7 +107,7 @@ theorem betaSVGDStep_mem_stdSimplex {d N : ℕ}
   · exact iterate_mirrorDescentStep_mem_stdSimplex (steinMatrix V k_weight x) r (m + 1) hω
   · exact hω
 
-/-- One outer iteration of Algorithm 1 (`\label{alg:betasvgd}`) preserves strict positivity of
+/-- One outer iteration of Algorithm 1 preserves strict positivity of
 simplex importance weights. -/
 theorem betaSVGDStep_pos_of_pos {d N : ℕ}
     (V : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -567,11 +564,11 @@ theorem ae_step_log_ratio_bounds {d : ℕ} {H₀ : Type*}
 
 end DescentHelpers
 
-/-! ### Proposition 1 (`\label{thm:main1}`) and Corollary 2 (`\label{cor:descentlemmacor1}`) -/
+/-! ### Proposition 1 and Corollary 2 -/
 
 section Proposition1AndCorollary2
 
-/-- **Proposition 1 (Descent Lemma)** (`\label{thm:main1}`, `\label{eq:descentlemma}`,
+/-- **Proposition 1 (Descent Lemma)** (Eq. (25),
 `iclr2023_conference.tex:424-440`): for $\beta \in (-1, 0)$ with
 $I_{\mathrm{Stein}}(\rho_n \mid \pi) \ge 2\delta$ ($\delta > 0$) under Assumptions 1, 2, 4, and 5
 and step-size bounds (428)–(430), the population-limit step $\rho_{n+1} = (\phi_n)_\# \rho_n$
@@ -885,7 +882,7 @@ theorem betaSVGDPop_descent_lemma {d : ℕ} {H₀ : Type*}
     _ ≤ Z * (Real.exp E - 1) := hE_exp
     _ ≤ (∫ x, w x * Real.exp (f x)) - Z := hjensen_scaled
 
-/-- **Corollary 2** (`\label{cor:descentlemmacor1}`, `iclr2023_conference.tex:447-452`): under
+/-- **Corollary 2** (`iclr2023_conference.tex:447-452`): under
 Assumptions 1–5 with uniform bounds `M, C5, C` and uniform step size `γ > 0`, after `N + 1`
 iterations with `(N : ℝ) + 1 ≥ -2 / (β * (β + 1) * ε * γ)` (and hence also when
 `(N : ℝ) ≥ -2 / (β * (β + 1) * ε * γ)`), at least one iterate satisfies

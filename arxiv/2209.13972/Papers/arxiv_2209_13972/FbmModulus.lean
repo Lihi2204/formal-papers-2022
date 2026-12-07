@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Bisewski and Grigori Jasnovidov,
-   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v1,
+   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v2,
    https://arxiv.org/abs/2209.13972. Original paper copyright (c) 2022 Krzysztof Bisewski and
    Grigori Jasnovidov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode for the
@@ -11,25 +11,24 @@ module
 
 public import PaperLib.Probability.EmpiricalProcess.DudleyContinuity
 public import PaperLib.Probability.Gaussian.Extreme.FbmIncrements
-public import Papers.arxiv_2209_13972.Defs
 
 import PaperLib.Probability.Concentration.HansonWright.Basic
 import PaperLib.Probability.FunctionalLimit.PathConvergence
 import Mathlib.MeasureTheory.Integral.Layercake
 
 /-!
-# Fractional Brownian Motion Modulus of Continuity (`arXiv:2209.13972v1`, Lemma 3.2)
+# Fractional Brownian Motion Modulus of Continuity (`arXiv:2209.13972v2`, Lemma 3.2)
 
 This module formalizes under standard Lean axioms the Dudley metric-entropy supremum bounds and
-the uniform modulus-of-continuity `L^p` moment bound (Lemma 3.2, ) of Krzysztof
+the uniform modulus-of-continuity `L^p` moment bound (Lemma 3.2) of Krzysztof
 Bisewski and Grigori Jasnovidov, *On the speed of convergence of Piterbarg constants*
-(`arXiv:2209.13972v1`, Section 3):
+(`arXiv:2209.13972v2`, Section 3):
 
 1. **Dudley unit-interval supremum bounds for two-sided fBM**: equips `[0, 1]` with the
    `α / 2`-Hölder metric `|t - s| ^ (α / 2)` (`0 < α ≤ 2`), verifies finiteness of the extended
    Dudley entropy integral, and deduces uniform sub-Gaussian tail and `L^p` bounds for
    `sup_{t ∈ [0, 1]} |B_α(t)|`.
-2. **Modulus of continuity `L^p` moment bound (Lemma 3.2, )**: proves via
+2. **Modulus of continuity `L^p` moment bound (Lemma 3.2)**: proves via
    rescaling, stationary increments, overlapping subinterval covering, and union bounds that for
    all `p, T > 0` and `α ∈ (0, 2)`,
    `E[sup_{t, s ∈ [0, T], |t - s| ≤ δ} |B_α(t) - B_α(s)|^p]^{1/p} ≤ C δ^{α/2} √|ln(δ / T)|`
@@ -45,17 +44,15 @@ Bisewski and Grigori Jasnovidov, *On the speed of convergence of Piterbarg const
   `Papers.arxiv_2209_13972.fbmModulus_eq_rpow_mul`,
   `Papers.arxiv_2209_13972.aemeasurable_fbmModulus`,
   `Papers.arxiv_2209_13972.exists_const_rpow_integral_fbmModulus_le_of_lt_quarter`,
-  `Papers.arxiv_2209_13972.exists_const_rpow_integral_fbmModulus_le`,
-  `Papers.arxiv_2209_13972.not_literal_lemma_3_2_log_abs_inside`.
+  `Papers.arxiv_2209_13972.exists_const_rpow_integral_fbmModulus_le`.
 
 ## Source correspondence
 
 * `speed_of_convergence_piterbarg_01_11_2022.tex`
-  (`arXiv:2209.13972v1`):
-  * Lemma 3.2 (, lines 322–349): `fbmModulus`, `aemeasurable_fbmModulus`,
+  (`arXiv:2209.13972v2`):
+  * Lemma 3.2 (lines 322–349): `fbmModulus`, `aemeasurable_fbmModulus`,
     `exists_const_rpow_integral_fbmModulus_le_of_lt_quarter`,
-    `exists_const_rpow_integral_fbmModulus_le`, and Case-1 counterexample
-    `not_literal_lemma_3_2_log_abs_inside` for the literal `\sqrt{\ln(|\delta/T|)}` at line 328.
+    `exists_const_rpow_integral_fbmModulus_le`.
 -/
 
 public section
@@ -393,7 +390,7 @@ theorem exists_fbm_unit_sup_bounds {α : ℝ} (hα0 : 0 < α) (hα2 : α ≤ 2) 
 
 end DudleyFbmUnit
 
-/-! ### 2. Modulus of Continuity `L^p` Moment Bound (Lemma 3.2, ) -/
+/-! ### 2. Modulus of Continuity `L^p` Moment Bound (Lemma 3.2) -/
 
 section FbmModulus
 
@@ -1237,7 +1234,7 @@ theorem exists_const_rpow_integral_fbmModulus_le_of_lt_quarter {p α : ℝ} (hp 
 end FbmModulus
 
 
-/-- **Lemma 3.2 (, lines 322–330)**: for any `p, T > 0` and `α ∈ (0, 2)`, there
+/-- **Lemma 3.2 (lines 322–330)**: for any `p, T > 0` and `α ∈ (0, 2)`, there
 exist constants `C > 0` and `δ₀ > 0` (independent of `B, P` and `δ`) such that for any two-sided
 fractional Brownian motion `B` with index `α` under `P` and every `0 < δ < δ₀`,
 `(∫ ω, (fbmModulus B T δ ω) ^ p ∂P) ^ (1 / p) ≤ C * δ ^ (α / 2) * √(|Real.log (δ / T)|)`. -/
@@ -1253,80 +1250,5 @@ theorem exists_const_rpow_integral_fbmModulus_le {p T α : ℝ} (hp : 0 < p) (hT
   obtain ⟨C, hC, hbound⟩ := exists_const_rpow_integral_fbmModulus_le_of_lt_quarter hp hα0 hα2
   exact ⟨C, hC, T / 4, by linarith, by linarith,
     fun {Ω} _ {P} {B} hB {δ} hδ0 hδ_lt ↦ hbound hT hB hδ0 hδ_lt⟩
-
-/-- **Case-1 counterexample to literal Lemma 3.2 (, line 328 of
-`speed_of_convergence_piterbarg_01_11_2022.tex`)**: the literal statement writes
-`√(Real.log |δ / T|)` rather than `√(|Real.log (δ / T)|)`. For every `p, T > 0` and
-`α ∈ (0, 2)`, taking `0 < δ < min δ₀ (T / 4)` yields `|δ / T| < 1`, so `Real.log |δ / T| < 0`
-and `√(Real.log |δ / T|) = 0`, whereas the `L^p` modulus of continuity of a two-sided
-fractional Brownian motion on `[0, T]` is strictly positive. -/
-theorem not_literal_lemma_3_2_log_abs_inside {p T α : ℝ} (hp : 0 < p) (hT : 0 < T)
-    (hα0 : 0 < α) (hα2 : α < 2) :
-    ¬ (∃ C > 0, ∃ δ₀ > 0,
-      ∀ {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {B : ℝ → Ω → ℝ},
-        IsTwoSidedFBM (α / 2) B P →
-        ∀ {δ : ℝ}, 0 < δ → δ < δ₀ →
-          (∫ ω, (fbmModulus B T δ ω) ^ p ∂P) ^ (1 / p) ≤
-            C * δ ^ (α / 2) * √(Real.log |δ / T|)) := by
-  rintro ⟨C, _, δ₀, hδ₀, hle⟩
-  obtain ⟨B, hB, hcont⟩ :=
-    exists_continuous_isTwoSidedFBM (H := α / 2) (half_pos hα0) (by linarith)
-  let P : Measure (ℝ → ℝ) := gaussianProcessLaw 0 (twoSidedFbmCov (α / 2))
-    (isCovarianceKernel_twoSidedFbmCov (half_pos hα0) (by linarith))
-  have : IsProbabilityMeasure P := hB.isProbabilityMeasure
-  let δ : ℝ := min (δ₀ / 2) (T / 8)
-  have hδ_pos : 0 < δ := lt_min (half_pos hδ₀) (by linarith)
-  have hδ_lt_δ₀ : δ < δ₀ := (min_le_left _ _).trans_lt (half_lt_self hδ₀)
-  have hδ_lt_quarter : δ < T / 4 := (min_le_right _ _).trans_lt (by linarith)
-  have hδ_lt_T : δ < T := hδ_lt_quarter.trans (by linarith)
-  have hlog_neg : Real.log |δ / T| < 0 := by
-    rw [abs_of_pos (div_pos hδ_pos hT)]
-    exact Real.log_neg (div_pos hδ_pos hT) ((div_lt_one hT).mpr hδ_lt_T)
-  have hsqrt_zero : √(Real.log |δ / T|) = 0 := Real.sqrt_eq_zero_of_nonpos hlog_neg.le
-  obtain ⟨_, _, hbound_mod⟩ := exists_const_rpow_integral_fbmModulus_le_of_lt_quarter hp hα0 hα2
-  have hint_mod : Integrable (fun ω ↦ (fbmModulus B T δ ω) ^ p) P :=
-    (hbound_mod hT hB hδ_pos hδ_lt_quarter).1
-  have hmod_ge : ∀ ω, |B δ ω - B 0 ω| ^ p ≤ (fbmModulus B T δ ω) ^ p := fun ω ↦ by
-    refine Real.rpow_le_rpow (abs_nonneg _) ?_ hp.le
-    have hcomp : IsCompact (Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T) :=
-      isCompact_Icc.prod isCompact_Icc
-    have hcont_diff : ContinuousOn (fun q : ℝ × ℝ ↦ |B q.1 ω - B q.2 ω|)
-        (Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T) :=
-      (((hcont ω).comp continuous_fst).sub ((hcont ω).comp continuous_snd)).abs.continuousOn
-    obtain ⟨M, hM⟩ := hcomp.bddAbove_image hcont_diff
-    have hbdd : BddAbove ((fun q : ℝ × ℝ ↦ |B q.1 ω - B q.2 ω|) ''
-        {q : ℝ × ℝ | q.1 ∈ Set.Icc 0 T ∧ q.2 ∈ Set.Icc 0 T ∧ |q.1 - q.2| ≤ δ}) :=
-      ⟨M, by rintro _ ⟨q, hq, rfl⟩; exact hM ⟨q, ⟨hq.1, hq.2.1⟩, rfl⟩⟩
-    rw [fbmModulus_def]
-    refine le_csSup hbdd ⟨(δ, 0), ⟨⟨hδ_pos.le, hδ_lt_T.le⟩, ⟨le_rfl, hT.le⟩, ?_⟩, rfl⟩
-    rw [sub_zero, abs_of_pos hδ_pos]
-  have hnot_ae_zero : ¬ ∀ᵐ ω ∂P, (fbmModulus B T δ ω) ^ p = 0 := by
-    intro hae
-    have hae_diff : ∀ᵐ ω ∂P, (B δ ω - B 0 ω) ^ 2 = 0 := by
-      filter_upwards [hae] with ω hω
-      have h0 : |B δ ω - B 0 ω| ^ p = 0 :=
-        le_antisymm (hω ▸ hmod_ge ω) (Real.rpow_nonneg (abs_nonneg _) _)
-      have habs0 : |B δ ω - B 0 ω| = 0 := by
-        by_contra hne
-        exact (Real.rpow_pos_of_pos (lt_of_le_of_ne (abs_nonneg _) (Ne.symm hne)) p).ne' h0
-      simp [sub_eq_zero.mp (abs_eq_zero.mp habs0)]
-    have hint_zero : ∫ ω, (B δ ω - B 0 ω) ^ 2 ∂P = 0 := by
-      rw [integral_congr_ae hae_diff, integral_zero]
-    have hint_pos : 0 < ∫ ω, (B δ ω - B 0 ω) ^ 2 ∂P := by
-      rw [hB.integral_sub_sq (half_pos hα0).ne' 0 δ, sub_zero, abs_of_pos hδ_pos,
-        show 2 * (α / 2) = α by ring]
-      exact Real.rpow_pos_of_pos hδ_pos α
-    linarith
-  have hint_pos : 0 < ∫ ω, (fbmModulus B T δ ω) ^ p ∂P := by
-    refine (integral_pos_iff_support_of_nonneg_ae
-      (.of_forall fun ω ↦ Real.rpow_nonneg (fbmModulus_nonneg B T δ ω) p) hint_mod).mpr ?_
-    rw [pos_iff_ne_zero]
-    intro hzero
-    exact hnot_ae_zero (ae_iff.mpr (by simpa [Function.support] using hzero))
-  have hlhs_pos : 0 < (∫ ω, (fbmModulus B T δ ω) ^ p ∂P) ^ (1 / p) :=
-    Real.rpow_pos_of_pos hint_pos (1 / p)
-  have hle_δ := hle hB hδ_pos hδ_lt_δ₀
-  rw [hsqrt_zero, mul_zero] at hle_δ
-  linarith
 
 end Papers.arxiv_2209_13972

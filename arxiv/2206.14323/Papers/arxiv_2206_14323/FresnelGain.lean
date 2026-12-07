@@ -23,7 +23,7 @@ This module formalizes the compressed two-parameter space $(\gamma_1, \gamma_2)$
 Fresnel beamforming gain $\mathcal{G}(\gamma_1, \gamma_2)$, Lemma 2 (`lem: mu r theta f fresnel`),
 the narrowband specialization $\mathcal{G}^{\mathrm{nb}}(\gamma_2)$, and symmetry and unit-bound
 properties of Deshpande et al., *A wideband generalization of the near-field region for extremely
-large phased-arrays* (`arXiv:2206.14323v1`).
+large phased-arrays* (`arXiv:2206.14323v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ large phased-arrays* (`arXiv:2206.14323v1`).
 
 ## Source correspondence
 
-* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v1`):
+* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v2`):
   - Section III Equations (6)–(7) (`\label{eqn: gamma1}`, `L660-668`):
     `gamma1`, `gamma2`, `gamma1_mul_gamma2_eq`.
   - Section III Lemma 2 (`\label{lem: mu r theta f fresnel}`, Equations (8)–(10), `L676-695`):

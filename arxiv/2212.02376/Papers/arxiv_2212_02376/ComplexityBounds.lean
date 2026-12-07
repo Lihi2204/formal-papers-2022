@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,11 +17,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Sample and Communication Complexity Bounds of DIAMOND (Corollary 1, `arXiv:2212.02376v1`)
+# Sample and Communication Complexity Bounds of DIAMOND (Corollary 1, `arXiv:2212.02376v4`)
 
 Derivation of finite-horizon reachability of an `ε`-stationary point from Theorem 1's averaged
 rate bound, explicit polylogarithmic-to-polynomial horizon selection (`Õ(ε^{-3/2})`), and formal
-proof of Corollary 1's sample and communication complexity bounds for `arXiv:2212.02376v1`, proved
+proof of Corollary 1's sample and communication complexity bounds for `arXiv:2212.02376v4`, proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -43,9 +43,9 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec3_Preliminary.tex:35-53` (`\label{def:stationary_point}`, Definitions 1–3) and
+* `Sec3_Preliminary.tex:35-53` (Definitions 1–3) and
   `Sec5_ConvergenceAnalysis.tex:170-172` (Corollary 1): `diamondReaches`,
   `corollary1Horizon`, `corollary1_comm_complexity`, `corollary1_sample_complexity`,
   `corollary1_complexity_of_le_one`.
@@ -57,12 +57,18 @@ Anchored to compiled `arXiv:2212.02376v1`:
   from Theorem 1; the exact bounds implied by Theorem 1 are `O(ε^{-3/2} (log(1/ε) + 1)^6)`
   communication rounds and `O(ε^{-3/2} (log(1/ε) + 1)^7)` stochastic oracle samples per node
   (`Õ(ε^{-3/2})`).
+* `Sec5_ConvergenceAnalysis.tex:92-93,170-172`: `corollary1_comm_complexity`,
+  `corollary1_sample_complexity`, and `corollary1_complexity_of_le_one` inherit Assumption 4's
+  `K`-independent upper-level variance bound `σ_f` uniformly over `T ≥ 1` (non-vacuous e.g. when
+  `C_{f_y} = 0`), while genuinely coupled randomized Neumann estimators (`Sec4_Algorithm.tex:40-46`
+  with `C_{f_y}, C_{g_{xy}} > 0`) have `Ω(K)` variance as explicitly addressed on the 3-agent
+  witness in `WitnessRate.lean` (`σ_f = 5 + K`).
 -/
 
 public section
 
 open Filter MeasureTheory Optimization.Bilevel Set
-open scoped InnerProductSpace Matrix
+open scoped InnerProductSpace Matrix Papers.arxiv_2212_02376
 
 namespace Papers.arxiv_2212_02376
 
@@ -147,8 +153,8 @@ theorem diamondReaches_def
       ∃ t : ℕ, t < T ∧
         P.IsEpsStationaryPoint (algMeasure T π_f π_g (theoremK pm T))
           (fun ω ↦ (theorem1Iter net fStoch gStoch pm init T ω t).x)
-          (fun ω ↦ (theorem1Iter net fStoch gStoch pm init T ω t).y) ε := by
-  rfl
+          (fun ω ↦ (theorem1Iter net fStoch gStoch pm init T ω t).y) ε :=
+  by rfl
 
 /-- Reachability `diamondReaches ... T ε` from a horizon-`T` averaged `stationaryPointMetric`
 bound. -/
@@ -460,9 +466,10 @@ theorem corollary1_comm_complexity_explicit
     {ε : ℝ} (hε : 0 < ε) :
     let C := theorem1TotalCoeff P net pm init l_star
     let u := max 1 (C / ε) ^ (3 / 2 : ℝ)
-    (commComplexity diamondCommRounds
-        (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
-      (2 : ℝ) ^ 40 * u * (Real.log u + 1) ^ 6 := by
+    (∃ T : ℕ, 1 ≤ T ∧ diamondReaches P net π_f π_g fStoch gStoch pm init T ε) ∧
+      (commComplexity diamondCommRounds
+          (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
+        (2 : ℝ) ^ 40 * u * (Real.log u + 1) ^ 6 := by
   dsimp only
   set C := theorem1TotalCoeff P net pm init l_star
   set T₀ := corollary1Horizon C ε
@@ -479,8 +486,8 @@ theorem corollary1_comm_complexity_explicit
       (diamondReaches P net π_f π_g fStoch gStoch pm init) ε ≤ T₀ := by
     rw [commComplexity_def]
     simpa [diamondCommRounds_apply] using Nat.sInf_le hmem
-  exact (by exact_mod_cast hsInf : (commComplexity _ _ ε : ℝ) ≤ T₀).trans
-    (corollary1Horizon_le C ε)
+  exact ⟨⟨T₀, hT₀, hreach⟩, (by exact_mod_cast hsInf : (commComplexity _ _ ε : ℝ) ≤ T₀).trans
+    (corollary1Horizon_le C ε)⟩
 
 /-- Explicit horizon-based upper bound on `sampleComplexity` for `DIAMOND`. -/
 theorem corollary1_sample_complexity_explicit
@@ -498,9 +505,10 @@ theorem corollary1_sample_complexity_explicit
     {ε : ℝ} (hε : 0 < ε) :
     let C := theorem1TotalCoeff P net pm init l_star
     let u := max 1 (C / ε) ^ (3 / 2 : ℝ)
-    (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK pm T) T)
-        (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
-      (2 : ℝ) ^ 40 * (41 * pm.kLogFactor + 3) * u * (Real.log u + 1) ^ 7 := by
+    (∃ T : ℕ, 1 ≤ T ∧ diamondReaches P net π_f π_g fStoch gStoch pm init T ε) ∧
+      (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK pm T) T)
+          (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
+        (2 : ℝ) ^ 40 * (41 * pm.kLogFactor + 3) * u * (Real.log u + 1) ^ 7 := by
   dsimp only
   set C := theorem1TotalCoeff P net pm init l_star
   set T₀ := corollary1Horizon C ε
@@ -538,6 +546,7 @@ theorem corollary1_sample_complexity_explicit
       (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
       ((theoremK pm T₀ : ℝ) + 3) * (T₀ : ℝ) := by
     exact_mod_cast hsInf
+  refine ⟨⟨T₀, hT₀, hreach⟩, ?_⟩
   calc (sampleComplexity _ _ ε : ℝ)
       ≤ ((theoremK pm T₀ : ℝ) + 3) * (T₀ : ℝ) := hsInfR
     _ ≤ ((41 * pm.kLogFactor + 3) * (Real.log u + 1)) *
@@ -561,9 +570,10 @@ theorem corollary1_comm_complexity
     (hsg : ∀ T : ℕ, 1 ≤ T → StochasticGradAssumption P π_f π_g fStoch gStoch pm (theoremK pm T))
     (hlow : ∀ x : E, l_star ≤ P.globalUpperObj x) (hlam : net.lam < 1) :
     ∃ C_comm : ℝ, 0 < C_comm ∧ ∀ {ε : ℝ}, 0 < ε →
-      (commComplexity diamondCommRounds
-          (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
-        C_comm * max 1 (1 / ε) ^ (3 / 2 : ℝ) * (Real.log (max 1 (1 / ε)) + 1) ^ 6 := by
+      (∃ T : ℕ, 1 ≤ T ∧ diamondReaches P net π_f π_g fStoch gStoch pm init T ε) ∧
+        (commComplexity diamondCommRounds
+            (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
+          C_comm * max 1 (1 / ε) ^ (3 / 2 : ℝ) * (Real.log (max 1 (1 / ε)) + 1) ^ 6 := by
   set C := theorem1TotalCoeff P net pm init l_star
   set A : ℝ := (3 / 2 : ℝ) * Real.log (max 1 C) + 3 / 2
   have hA : 0 < A := by
@@ -571,15 +581,15 @@ theorem corollary1_comm_complexity
     have hlog := Real.log_nonneg (le_max_left (1 : ℝ) C)
     linarith
   refine ⟨(2 : ℝ) ^ 40 * max 1 C ^ (3 / 2 : ℝ) * A ^ 6, by positivity, fun {ε} hε ↦ ?_⟩
-  have hcomm := corollary1_comm_complexity_explicit net init l_star hup hlo hμL hLf horacle hsf
-    hsg hlow hlam hε
-  dsimp only at hcomm
+  obtain ⟨hex, hcomm⟩ := corollary1_comm_complexity_explicit net init l_star hup hlo hμL hLf
+    horacle hsf hsg hlow hlam hε
   obtain ⟨hu_le, hlog_le⟩ := max_div_rpow_and_log_le hε
   have h1u : 0 ≤ Real.log (max 1 (C / ε) ^ (3 / 2 : ℝ)) + 1 := by
     linarith [Real.log_nonneg (Real.one_le_rpow (le_max_left (1 : ℝ) (C / ε))
       (by norm_num : (0 : ℝ) ≤ 3 / 2))]
   have h1e : 0 ≤ Real.log (max 1 (1 / ε)) + 1 := by
     linarith [Real.log_nonneg (le_max_left 1 (1 / ε))]
+  refine ⟨hex, ?_⟩
   calc (commComplexity diamondCommRounds
           (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ)
       ≤ (2 : ℝ) ^ 40 * max 1 (C / ε) ^ (3 / 2 : ℝ) *
@@ -606,9 +616,10 @@ theorem corollary1_sample_complexity
     (hsg : ∀ T : ℕ, 1 ≤ T → StochasticGradAssumption P π_f π_g fStoch gStoch pm (theoremK pm T))
     (hlow : ∀ x : E, l_star ≤ P.globalUpperObj x) (hlam : net.lam < 1) :
     ∃ C_samp : ℝ, 0 < C_samp ∧ ∀ {ε : ℝ}, 0 < ε →
-      (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK pm T) T)
-          (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
-        C_samp * max 1 (1 / ε) ^ (3 / 2 : ℝ) * (Real.log (max 1 (1 / ε)) + 1) ^ 7 := by
+      (∃ T : ℕ, 1 ≤ T ∧ diamondReaches P net π_f π_g fStoch gStoch pm init T ε) ∧
+        (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK pm T) T)
+            (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
+          C_samp * max 1 (1 / ε) ^ (3 / 2 : ℝ) * (Real.log (max 1 (1 / ε)) + 1) ^ 7 := by
   set C := theorem1TotalCoeff P net pm init l_star
   set A : ℝ := (3 / 2 : ℝ) * Real.log (max 1 C) + 3 / 2
   have hA : 0 < A := by
@@ -618,15 +629,15 @@ theorem corollary1_sample_complexity
   have hcK := (pm.kLogFactor_pos hlo.μ_g_pos hlo.L_g_nonneg).le
   refine ⟨(2 : ℝ) ^ 40 * (41 * pm.kLogFactor + 3) * max 1 C ^ (3 / 2 : ℝ) * A ^ 7,
     by positivity, fun {ε} hε ↦ ?_⟩
-  have hsamp := corollary1_sample_complexity_explicit net init l_star hup hlo hμL hLf horacle
-    hsf hsg hlow hlam hε
-  dsimp only at hsamp
+  obtain ⟨hex, hsamp⟩ := corollary1_sample_complexity_explicit net init l_star hup hlo hμL hLf
+    horacle hsf hsg hlow hlam hε
   obtain ⟨hu_le, hlog_le⟩ := max_div_rpow_and_log_le hε
   have h1u : 0 ≤ Real.log (max 1 (C / ε) ^ (3 / 2 : ℝ)) + 1 := by
     linarith [Real.log_nonneg (Real.one_le_rpow (le_max_left (1 : ℝ) (C / ε))
       (by norm_num : (0 : ℝ) ≤ 3 / 2))]
   have h1e : 0 ≤ Real.log (max 1 (1 / ε)) + 1 := by
     linarith [Real.log_nonneg (le_max_left 1 (1 / ε))]
+  refine ⟨hex, ?_⟩
   calc (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK pm T) T)
           (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ)
       ≤ (2 : ℝ) ^ 40 * (41 * pm.kLogFactor + 3) * max 1 (C / ε) ^ (3 / 2 : ℝ) *
@@ -652,12 +663,13 @@ theorem corollary1_complexity_of_le_one
     (hsg : ∀ T : ℕ, 1 ≤ T → StochasticGradAssumption P π_f π_g fStoch gStoch pm (theoremK pm T))
     (hlow : ∀ x : E, l_star ≤ P.globalUpperObj x) (hlam : net.lam < 1) :
     ∃ C_comm > 0, ∃ C_samp > 0, ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
-      (commComplexity diamondCommRounds
-          (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
-        C_comm * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 6 ∧
-      (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK pm T) T)
-          (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
-        C_samp * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 7 := by
+      (∃ T : ℕ, 1 ≤ T ∧ diamondReaches P net π_f π_g fStoch gStoch pm init T ε) ∧
+        (commComplexity diamondCommRounds
+            (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
+          C_comm * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 6 ∧
+        (sampleComplexity (fun T ↦ diamondSamplesPerNode (theoremK pm T) T)
+            (diamondReaches P net π_f π_g fStoch gStoch pm init) ε : ℝ) ≤
+          C_samp * ε ^ (-(3 / 2 : ℝ)) * (Real.log (1 / ε) + 1) ^ 7 := by
   obtain ⟨C_comm, hCc, hcomm⟩ := corollary1_comm_complexity net init l_star hup hlo hμL hLf
     horacle hsf hsg hlow hlam
   obtain ⟨C_samp, hCs, hsamp⟩ := corollary1_sample_complexity net init l_star hup hlo hμL hLf
@@ -667,9 +679,11 @@ theorem corollary1_complexity_of_le_one
   have hmax : max 1 (1 / ε) = 1 / ε := max_eq_right h1e
   have hrpow : (1 / ε) ^ (3 / 2 : ℝ) = ε ^ (-(3 / 2 : ℝ)) := by
     rw [one_div, Real.rpow_neg hε.le, Real.inv_rpow hε.le]
-  refine ⟨?_, ?_⟩
-  · simpa only [hmax, hrpow] using hcomm hε
-  · simpa only [hmax, hrpow] using hsamp hε
+  obtain ⟨hex, hcommε⟩ := hcomm hε
+  obtain ⟨_, hsampε⟩ := hsamp hε
+  refine ⟨hex, ?_, ?_⟩
+  · simpa only [hmax, hrpow] using hcommε
+  · simpa only [hmax, hrpow] using hsampε
 
 end Corollary1
 

@@ -35,7 +35,7 @@ import TauCeti.Analysis.Contour.Residue.LogDeriv
 
 This module formalizes Section 3 of Lawrence C. Washington, *"Sums of Powers of Primes II"*
 (`arXiv:2209.12845`), establishing the Hadamard--Brent--Platt--Trudgian zero-sum bound,
-`Lemma \ref{Lemma7}`, and `Theorem 3` (`theorem3_forward_of_rh` and `theorem3_sign_equivalence`).
+Lemma 8, and `Theorem 3` (`theorem3_forward_of_rh` and `theorem3_sign_equivalence`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ This module formalizes Section 3 of Lawrence C. Washington, *"Sums of Powers of 
   $\sum_{\rho} |(\rho + k)(\rho + k + 1)|^{-1} < 0.04620999$ for $k > 0$ under RH.
 - `Papers.arxiv_2209_12845.lemma7_integral_psiPow_sub_div_log` and
   `Papers.arxiv_2209_12845.lemma7_integral_psiPow_sub_div_log_of_rh`:
-  `Lemma \ref{Lemma7}` (`main.tex:308–313`).
+  Lemma 8 (`main.tex:308–313`).
 - `Papers.arxiv_2209_12845.piPow_sub_primeCounting_isLittleO`:
   Pointwise RH asymptotic for $\pi_k(t) - \pi(\lfloor t^{k+1}\rfloor_+)$.
 - `Papers.arxiv_2209_12845.theorem3_forward_of_rh` and
@@ -55,9 +55,9 @@ This module formalizes Section 3 of Lawrence C. Washington, *"Sums of Powers of 
 
 ## Source correspondence
 
-- `main.tex` (lines 308–327, `Lemma \ref{Lemma7}`):
+- `main.tex` (lines 308–327, Lemma 8):
   `lemma7_integral_psiPow_sub_div_log`, `lemma7_integral_psiPow_sub_div_log_of_rh`.
-- `main.tex` (lines 244–245, 329–332, `(\ref{PiandPsi})` and
+- `main.tex` (lines 244–245, 329–332, equation (3) and
   $\Pi_k - \pi_k$): `piPow_sub_primeCounting_isLittleO`.
 - `main.tex` (lines 70–80, 304–348, `Theorem 3`):
   `theorem3_forward_of_rh`, `theorem3_sign_equivalence`.
@@ -74,7 +74,7 @@ open scoped BigOperators ArithmeticFunction
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 /-! ### 1. Hadamard--BPT Zero-Sum Bound -/
 
@@ -169,7 +169,7 @@ theorem tsum_two_inv_norm_zetaZero_shift_lt_bpt_of_rh (hRH : RiemannHypothesis) 
         (Complex.zetaZeroVal i.1 + (k : ℂ) + 1)‖⁻¹) < 4620999 / 100000000 :=
   tsum_two_inv_norm_zetaZero_shift_lt_bpt hRH hk
 
-/-! ### 2. Lemma 7 (`main.tex:308–313`) -/
+/-! ### 2. Lemma 8 (`main.tex:308–313`) -/
 
 private lemma measurable_psiPow (k : ℝ) : Measurable (psiPow k) := by
   have heq : psiPow k = fun x : ℝ ↦
@@ -180,7 +180,7 @@ private lemma measurable_psiPow (k : ℝ) : Measurable (psiPow k) := by
     ∑ n ∈ Finset.Icc 1 N, ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ k)).comp
     Nat.measurable_floor
 
-/-- **`Lemma \ref{Lemma7}` (`main.tex:308–313`)**: assuming the Riemann Hypothesis and $k > 0$,
+/-- **Lemma 8 (`main.tex:308–313`)**: assuming the Riemann Hypothesis and $k > 0$,
 $$\left|\int_2^x \frac{\psi_k(t) - t^{k+1}/(k+1)}{\log t}\,dt\right| <
   0.04621\,\frac{x^{k+3/2}}{\log x}$$
 for all sufficiently large $x$. -/

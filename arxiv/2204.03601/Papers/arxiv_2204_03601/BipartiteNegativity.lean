@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Rogerson, Frank Pollmann, Ananda Roy,
-   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v1),
+   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v3),
    https://arxiv.org/abs/2204.03601, DOI: https://doi.org/10.1007/JHEP06(2022)165. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -56,7 +56,7 @@ matrix, and concrete `Fin 2 × Fin 2` Bell-state and product-state witnesses.
 ## Source correspondence
 
 Supports Sections 1, 4, and Appendix A of `EE_EN_TFI_defect.tex`
-(`arXiv:2204.03601v1`), providing the definitions and exact properties of bipartite entanglement
+(`arXiv:2204.03601v3`), providing the definitions and exact properties of bipartite entanglement
 negativity, logarithmic negativity, local isometric invariance, and the pure-state Rényi-1/2
 identity.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2201_11947.UniformGreen
 # Planar Uniform Green Function Inequality ($d = 2$) and Quarter-Ball Green Ratio
 
 This module formalizes Proposition 2.2(b) (`\label{p:ugi}`, `\label{eq:ugi2}`) and the
-quarter-ball Green ratio comparison (`\label{eq:gh}`) of `arXiv:2201.11947v3` on $\mathbb{Z}^d$
+quarter-ball Green ratio comparison (`\label{eq:gh}`) of `arXiv:2201.11947v2` on $\mathbb{Z}^d$
 (`Fin d → ℤ`) under standard Lean axioms:
 1. **Uniform Green inequality for $d = 2$ (`\label{eq:ugi2}`)**:
    - Exact logarithmic bounds $G_1 \log(R / r) \le g_{B(x_0, R)}(x, y) \le G_2 \log(R / r)$
@@ -42,7 +42,7 @@ quarter-ball Green ratio comparison (`\label{eq:gh}`) of `arXiv:2201.11947v3` on
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`): Proposition 2.2(b)
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`): Proposition 2.2(b)
   (`\label{p:ugi}`, `\label{eq:ugi2}`), Section 4 (`\label{sec:ugi}`), and Theorem 1.1 step
   `\label{eq:gh}` (lines 396–398).
 

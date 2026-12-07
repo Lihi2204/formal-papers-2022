@@ -41,7 +41,7 @@ import TauCeti.Analysis.Complex.Conformal.Moebius
 This module establishes the refined one-dimensional `(1 - |z|^2)⁻¹`-weighted Cauchy derivative
 estimate with constant `10 / 3` and the resulting small-norm PDE slice bounds (`a₀ + b₀ ≤ 1` when
 `2 ≤ n` and `n √n α ≤ 1 / 6.1`) needed to prove Theorem 3.8 of Martin Chuaqui and Rodrigo
-Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v1`), under
+Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v2`), under
 standard Lean axioms.
 
 ## Main declarations

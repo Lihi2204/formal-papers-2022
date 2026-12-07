@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto De Marchi, Xiaoxi Jia, Christian
    Kanzow, Patrick Mehlitz, "Constrained composite optimization and augmented Lagrangian
-   methods", arXiv:2203.05276 (v1), https://arxiv.org/abs/2203.05276, DOI:
+   methods", arXiv:2203.05276 (v4), https://arxiv.org/abs/2203.05276, DOI:
    https://doi.org/10.1007/s10107-022-01922-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 First-order stationarity theory for the constrained composite optimization problem `(P)` and its
 slack reformulation `(P_S)` from Section 2.2 and Section 3.0 of De Marchi–Jia–Kanzow–Mehlitz
-(`arXiv:2203.05276v1`), proved entirely under standard Lean axioms.
+(`arXiv:2203.05276v4`), proved entirely under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ slack reformulation `(P_S)` from Section 2.2 and Section 3.0 of De Marchi–Jia�
 
 ## Source correspondence
 
-Anchored to `arXiv:2203.05276v1`:
+Anchored to `arXiv:2203.05276v4`:
 
 - `prop:minimizers_AM_stationary` (`TeX/Text/StationarityConcepts.tex:101-215`):
   `isAMStationary_of_isLocalMinimizer`.

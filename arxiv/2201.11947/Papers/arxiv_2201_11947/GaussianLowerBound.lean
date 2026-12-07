@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -44,7 +44,7 @@ $\mathbb{Z}^d$ (`Fin d → ℤ`) for all dimensions $d \ge 1$:
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`): Proposition 2.1(a)
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`): Proposition 2.1(a)
   (`\label{p:gb}`, `\label{eq:lhkb}`), Section 3.1 (`\label{thm:lclt_lawler}`), and Section 3.2
   (`\label{p:lclt}`, `\label{eq:ulclt}`, `\label{eq:llclt}`). In the proof of `\label{p:gb}`(a)
   Case 3 (lines 515–555), chaining across parity-filtered intermediate balls

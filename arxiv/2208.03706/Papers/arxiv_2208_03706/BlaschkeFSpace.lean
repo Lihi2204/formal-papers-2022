@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Complex.Conformal.Hyperbolic.Triangle
 Formalizes the Pérez-González–Rättyä characterizations of Blaschke products and general inner
 functions in the Möbius-invariant spaces $F(p, p-2, s)$ for $0 < s < 1$, proved in Lean with
 standard axioms for Guanlong Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius
-invariant function spaces"* (`arXiv:2208.03706v1`).
+invariant function spaces"* (`arXiv:2208.03706v2`).
 
 ## Main declarations
 - **Sufficiency for Blaschke products**:
@@ -50,7 +50,7 @@ invariant function spaces"* (`arXiv:2208.03706v1`).
   `isSCarlesonMeasure_dyadicBlaschkeSeq`, `memFSpace_blaschkeSeqMap_dyadicBlaschkeSeq`.
 
 ## Source correspondence
-`main.tex` (`arXiv:2208.03706v1`):
+`main.tex` (`arXiv:2208.03706v2`):
 - Section 2, Theorem A (`\label{1F-Inner}`, lines 199–202):
   `inner_memFSpace_iff_blaschke_isSCarlesonMeasure`,
   `inner_memFSpace_iff_blaschke_isSCarlesonMeasure_sq`.

@@ -1,5 +1,7 @@
 # HARQ-Aided Terahertz Communications (`arXiv:2209.13638v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the system model, exact outage probability formulas, high-SNR asymptotic
 expansions, diversity combining gain, and full time diversity order results for Type-I HARQ and
 HARQ with Chase combining (HARQ-CC) over combined $\alpha$-$\mu$ fading and stochastic pointing-error

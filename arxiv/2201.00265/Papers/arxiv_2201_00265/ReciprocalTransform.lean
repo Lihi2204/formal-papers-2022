@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Section 1 (Part II): Lagrangian Flow, Reciprocal Transformation, Ermakov–Pinney, and Ramp
 
 This module formalizes Section 1.5–1.7 (lines 314–415) of Lucy E. Barnes and Andrew N. W. Hone,
-*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v1`).
+*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v5`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ This module formalizes Section 1.5–1.7 (lines 314–415) of Lucy E. Barnes and
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2201.00265v1`, Section 1, lines 314–415):
+`main.tex` (`arXiv:2201.00265v5`, Section 1, lines 314–415):
 eq. (1.13) , eq. (1.14) , eq. (1.15) ,
 eq. (1.16) , eq. (1.17) , eq. (1.18) ,
 eq. (1.19) , eq. (1.20) .

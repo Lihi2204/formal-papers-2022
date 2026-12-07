@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Aguyar Brix, Pete Gautam, "On strong
-   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481,
+   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481v1,
    https://arxiv.org/abs/2212.05481, DOI: https://doi.org/10.2140/involve.2024.17.293. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,52 +16,50 @@ public import Papers.arxiv_2212_05481.SSEMorita
 /-!
 # Weight-Preserving Bijections and Weighted Gauge Actions under Strong Shift Equivalence
 
-Formalizes the second half of Section 3 (`\label{sec:sse}`, lines 335–406) of
-`main.tex` (`arXiv:2212.05481`):
+Formalizes the second half of Section 3 (lines 335–406) of `main.tex` (`arXiv:2212.05481v1`):
 
 1. **Weight-preserving bijections (`IsWeightPreservingLeft`, `IsWeightPreservingRight`,
-   `IsWeightPreserving`)** (Definition 3.4): compatibility of
+   `IsWeightPreserving`)** (Definition 3.5): compatibility of
    edge functions $f : E_1^1 \to \mathbb{Z}$, $g : E_2^1 \to \mathbb{Z}$, and
    $h : E_3^1 \to \mathbb{Z}$ with the length-2 path bijections $\theta_1$ and $\theta_2$.
-2. **Characterization via weighted gauge action intertwining** (Lemma 3.5): $(\theta_1,
-\theta_2)$ are weight-preserving
+2. **Characterization via weighted gauge action intertwining** (Lemma 3.6): $(\theta_1,
+   \theta_2)$ are weight-preserving
    if and only if $\pi_1 \circ \gamma_z^{E_1, f} = \gamma_z^{E_3, h} \circ \pi_1$ and
    $\pi_2 \circ \gamma_z^{E_2, g} = \gamma_z^{E_3, h} \circ \pi_2$ for all $z \in \mathbb{T}$,
    inducing Morita equivalence of the weighted triples
    $(C^*(E_1), \gamma^{E_1, f}, \mathcal{D}(E_1))$ and
    $(C^*(E_2), \gamma^{E_2, g}, \mathcal{D}(E_2))$.
-3. **One-sided weight construction** (Remark 3.6): defining
+3. **One-sided weight construction** (Remark 3.7): defining
    $g(\overline{e}) = h(\theta_2(\overline{e}))$ automatically makes $\theta_2$ weight-preserving.
-4. **Constructing $g$ and $h$ from bijections onto $E_{12}^1$ or $E_{21}^1$** (Propositions 3.7 and
-   3.8, `\label{prp:weight-preserving-with-bijection-E21}` and
-   `\label{prp:weight-preserving-with-bijection-E12}`).
+4. **Constructing $g$ and $h$ from bijections onto $E_{12}^1$ or $E_{21}^1$** (Propositions 3.8 and
+   3.9).
 
 ## Main declarations
 
 - `IsWeightPreservingLeft`, `isWeightPreservingLeft_def`, `IsWeightPreservingRight`,
-  `isWeightPreservingRight_def`, `IsWeightPreserving`, `isWeightPreserving_def`: Definition 3.4.
+  `isWeightPreservingRight_def`, `IsWeightPreserving`, `isWeightPreserving_def`: Definition 3.5.
 - `sseRightEquiv`, `coe_sseRightEquiv_p`, `coe_sseRightEquiv_s`, `sseRightEquiv_diagonal`:
   canonical right-hand SSE corner equivalence $\pi_2 : C^*(E_2) \simeq_{\star} P_2 C^*(E_3) P_2$.
 - `isWeightPreserving_iff_gaugeAction`, `IsWeightPreserving.areTripleMoritaEquivalent`:
-  Lemma 3.5 and triple Morita equivalence for weighted gauge actions.
-- `isWeightPreservingRight_of_comp`: Remark 3.6.
+  Lemma 3.6 and triple Morita equivalence for weighted gauge actions.
+- `isWeightPreservingRight_of_comp`: Remark 3.7.
 - `exists_weightPreserving_of_bijection_second`,
-  `areTripleMoritaEquivalent_weighted_of_bijection_second`: Proposition 3.7.
+  `areTripleMoritaEquivalent_weighted_of_bijection_second`: Proposition 3.8.
 - `exists_weightPreserving_of_bijection_first`,
-  `areTripleMoritaEquivalent_weighted_of_bijection_first`: Proposition 3.8.
+  `areTripleMoritaEquivalent_weighted_of_bijection_first`: Proposition 3.9.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05481`):
-  - Definition 3.4 (`\label{def:weight-preserving}`, lines 337–340): `IsWeightPreservingLeft`,
+- `main.tex` (`arXiv:2212.05481v1`):
+  - Definition 3.5 (lines 337–340): `IsWeightPreservingLeft`,
     `IsWeightPreservingRight`, `IsWeightPreserving`.
-  - Lemma 3.5 (`\label{prp:weight-preserving-iff-gauge-action}`, lines 342–361):
+  - Lemma 3.6 (lines 342–361):
     `isWeightPreserving_iff_gaugeAction`, `IsWeightPreserving.areTripleMoritaEquivalent`.
-  - Remark 3.6 (`\label{rmk:only-E3-weight}`, lines 363–365): `isWeightPreservingRight_of_comp`.
-  - Proposition 3.7 (`\label{prp:weight-preserving-with-bijection-E21}`, lines 370–391):
+  - Remark 3.7 (lines 363–365): `isWeightPreservingRight_of_comp`.
+  - Proposition 3.8 (lines 370–391):
     `exists_weightPreserving_of_bijection_second`,
     `areTripleMoritaEquivalent_weighted_of_bijection_second`.
-  - Proposition 3.8 (`\label{prp:weight-preserving-with-bijection-E12}`, lines 393–406):
+  - Proposition 3.9 (lines 393–406):
     `exists_weightPreserving_of_bijection_first`,
     `areTripleMoritaEquivalent_weighted_of_bijection_first`.
 
@@ -70,7 +68,7 @@ Formalizes the second half of Section 3 (`\label{sec:sse}`, lines 335–406) of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05481
 
@@ -79,7 +77,7 @@ open scoped CStarAlgebra ComplexOrder ComplexStarModule MultiplierAlgebra
 
 universe u
 
-/-! ### 1. Definition 3.4: Weight-Preserving Bijections -/
+/-! ### 1. Definition 3.5: Weight-Preserving Bijections -/
 
 section WeightPreservingDefs
 
@@ -88,7 +86,7 @@ variable {E₁ E₂ E₃ : DirectedGraph.{u}} {vEquiv : E₁.Vertex ⊕ E₂.Ver
 /-- Left bijection $\theta_1 : E_1^1 \simeq E_3^2(E_1^0, E_1^0)$ is *weight-preserving* with
 respect to edge functions $f : E_1^1 \to \mathbb{Z}$ and $h : E_3^1 \to \mathbb{Z}$ if
 $h(\theta_1(e)) = f(e)$ for all $e \in E_1^1$. -/
-def IsWeightPreservingLeft
+@[expose] def IsWeightPreservingLeft
     (θ₁ : E₁.Edge ≃
       LengthTwoPath E₃ (Set.range (vEquiv ∘ Sum.inl)) (Set.range (vEquiv ∘ Sum.inl)))
     (f : E₁.Edge → ℤ) (h : E₃.Edge → ℤ) : Prop :=
@@ -105,7 +103,7 @@ theorem isWeightPreservingLeft_def
 /-- Right bijection $\theta_2 : E_2^1 \simeq E_3^2(E_2^0, E_2^0)$ is *weight-preserving* with
 respect to edge functions $g : E_2^1 \to \mathbb{Z}$ and $h : E_3^1 \to \mathbb{Z}$ if
 $h(\theta_2(\overline{e})) = g(\overline{e})$ for all $\overline{e} \in E_2^1$. -/
-def IsWeightPreservingRight
+@[expose] def IsWeightPreservingRight
     (θ₂ : E₂.Edge ≃
       LengthTwoPath E₃ (Set.range (vEquiv ∘ Sum.inr)) (Set.range (vEquiv ∘ Sum.inr)))
     (g : E₂.Edge → ℤ) (h : E₃.Edge → ℤ) : Prop :=
@@ -120,7 +118,7 @@ theorem isWeightPreservingRight_def
   Iff.rfl
 
 /-- Both $\theta_1$ and $\theta_2$ are *weight-preserving* with respect to $f, g, h$. -/
-def IsWeightPreserving
+@[expose] def IsWeightPreserving
     (θ₁ : E₁.Edge ≃
       LengthTwoPath E₃ (Set.range (vEquiv ∘ Sum.inl)) (Set.range (vEquiv ∘ Sum.inl)))
     (θ₂ : E₂.Edge ≃
@@ -163,7 +161,7 @@ variable {E₁ E₂ E₃ : DirectedGraph.{u}}
 
 /-- Swap the two sides of a bipartite vertex equivalence $E_1^0 \oplus E_2^0 \simeq E_3^0$
 to obtain $E_2^0 \oplus E_1^0 \simeq E_3^0$. -/
-def sseSwapEquiv (vEquiv : E₁.Vertex ⊕ E₂.Vertex ≃ E₃.Vertex) :
+@[expose] def sseSwapEquiv (vEquiv : E₁.Vertex ⊕ E₂.Vertex ≃ E₃.Vertex) :
     E₂.Vertex ⊕ E₁.Vertex ≃ E₃.Vertex :=
   (Equiv.sumComm E₂.Vertex E₁.Vertex).trans vEquiv
 
@@ -191,7 +189,7 @@ lemma sseSwap_bip
   exact (hbip e).symm
 
 /-- Reindex a length-2 path bijection $\theta_2$ along `sseSwapEquiv vEquiv`. -/
-def sseSwapTheta
+@[expose] def sseSwapTheta
     (vEquiv : E₁.Vertex ⊕ E₂.Vertex ≃ E₃.Vertex)
     (θ₂ : E₂.Edge ≃
       LengthTwoPath E₃ (Set.range (vEquiv ∘ Sum.inr)) (Set.range (vEquiv ∘ Sum.inr))) :
@@ -259,7 +257,7 @@ theorem sseRightEquiv_diagonal :
 
 end RightCornerEquiv
 
-/-! ### 3. Lemma 3.5, Remark 3.6, and Propositions 3.7–3.8 -/
+/-! ### 3. Lemma 3.6, Remark 3.7, and Propositions 3.8–3.9 -/
 
 section WeightedGaugeResults
 
@@ -509,7 +507,7 @@ private lemma isWeightPreservingRight_iff_gaugeAction
       E₃.weightedGaugeAction_pathElem] at hz
     exact hz.symm
 
-/-- **Lemma 3.5**: $\theta_1$ and $\theta_2$
+/-- **Lemma 3.6**: $\theta_1$ and $\theta_2$
 are weight-preserving with respect to $f, g, h$ if and only if
 $\pi_1 \circ \gamma_z^{E_1, f} = \gamma_z^{E_3, h} \circ \pi_1$ and
 $\pi_2 \circ \gamma_z^{E_2, g} = \gamma_z^{E_3, h} \circ \pi_2$ for all $z \in \mathbb{T}$. -/
@@ -584,7 +582,7 @@ theorem IsWeightPreserving.areTripleMoritaEquivalent
     ((sseRightEquiv_diagonal hE₂ hE₃ vEquiv hbip θ₂ hθ₂ hsrc).trans
       (E₃.vertexProj_fst_image_diagonal_eq_compressCLM hE₃ V₂))
 
-/-- **Remark 3.6**: given $h : E_3^1 \to \mathbb{Z}$, defining
+/-- **Remark 3.7**: given $h : E_3^1 \to \mathbb{Z}$, defining
 $g(\overline{e}) = h(\theta_2(\overline{e}))$ makes $\theta_2$ weight-preserving with respect
 to $g$ and $h$. -/
 theorem isWeightPreservingRight_of_comp
@@ -594,7 +592,7 @@ theorem isWeightPreservingRight_of_comp
     IsWeightPreservingRight θ₂ (fun e ↦ (θ₂ e).1.weight h) h :=
   fun _ ↦ rfl
 
-/-- **Proposition 3.7**: if there is a
+/-- **Proposition 3.8**: if there is a
 bijection $\phi : E_1^1 \simeq E_{12}^1$ such that $\theta_1(e) = \eta_2 \eta_1$ implies
 $\phi(e) = \eta_2$, then for every edge function $f : E_1^1 \to \mathbb{Z}$, there exist edge
 functions $g : E_2^1 \to \mathbb{Z}$ and $h : E_3^1 \to \mathbb{Z}$ such that $\theta_1$ and
@@ -646,7 +644,7 @@ theorem exists_weightPreserving_of_bijection_second
     · rfl
   rw [hp, weight_lengthTwoPathOfEdges, hh₂, hh₁, add_zero]
 
-/-- Corollary of Proposition 3.7: under a bijection $\phi : E_1^1 \simeq E_{12}^1$ matching the
+/-- Corollary of Proposition 3.8: under a bijection $\phi : E_1^1 \simeq E_{12}^1$ matching the
 first-evaluated edge $\eta_2$ of $\theta_1(e) = \eta_2 \eta_1$, every edge function
 $f : E_1^1 \to \mathbb{Z}$ admits $g : E_2^1 \to \mathbb{Z}$ such that
 $(C^*(E_1), \gamma^{E_1, f}, \mathcal{D}(E_1))$ and
@@ -681,7 +679,7 @@ theorem areTripleMoritaEquivalent_weighted_of_bijection_second
     exists_weightPreserving_of_bijection_second vEquiv θ₁ θ₂ hbip φ hφ f
   exact ⟨g, hw.areTripleMoritaEquivalent vEquiv θ₁ θ₂ hE₁ hE₂ hE₃ hbip hθ₁ hθ₂ hsrc⟩
 
-/-- **Proposition 3.8**: if there is a
+/-- **Proposition 3.9**: if there is a
 bijection $\phi : E_1^1 \simeq E_{21}^1$ such that $\theta_1(e) = \eta_2 \eta_1$ implies
 $\phi(e) = \eta_1$, then for every edge function $f : E_1^1 \to \mathbb{Z}$, there exist edge
 functions $g : E_2^1 \to \mathbb{Z}$ and $h : E_3^1 \to \mathbb{Z}$ such that $\theta_1$ and
@@ -733,7 +731,7 @@ theorem exists_weightPreserving_of_bijection_first
     · exact absurd ⟨hη₁_src, hη₁_rng⟩ hmem
   rw [hp, weight_lengthTwoPathOfEdges, hh₂, hh₁, zero_add]
 
-/-- Corollary of Proposition 3.8: under a bijection $\phi : E_1^1 \simeq E_{21}^1$ matching the
+/-- Corollary of Proposition 3.9: under a bijection $\phi : E_1^1 \simeq E_{21}^1$ matching the
 first-traversed edge $\eta_1$ of $\theta_1(e) = \eta_2 \eta_1$, every edge function
 $f : E_1^1 \to \mathbb{Z}$ admits $g : E_2^1 \to \mathbb{Z}$ such that
 $(C^*(E_1), \gamma^{E_1, f}, \mathcal{D}(E_1))$ and

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Balázs Tóth, Zsombor Molnár, Róbert Kovács,
    "Two-field mixed hp-finite elements for time-dependent problems in the refined theories of
-   thermodynamics", arXiv:2209.08525 (v1), https://arxiv.org/abs/2209.08525. Original paper
+   thermodynamics", arXiv:2209.08525 (v2), https://arxiv.org/abs/2209.08525. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 
 This module formalizes under standard Lean axioms Sections 1 and 2.1 of Balázs Tóth, Zsombor
 Molnár, and Róbert Kovács, *Two-field mixed hp-finite elements for time-dependent problems in the
-refined theories of thermodynamics* (`arXiv:2209.08525v1`). It covers the classical algebraic
+refined theories of thermodynamics* (`arXiv:2209.08525v2`). It covers the classical algebraic
 constitutive equations, the strong one-dimensional energy balance and constitutive PDEs for the
 Maxwell--Cattaneo--Vernotte (MCV) and Guyer--Krumhansl (GK) heat conduction models, genuine
 first-order Sobolev (`TauCeti.W1p`) and square-integrable (`MeasureTheory.Lp`) carriers on
@@ -55,22 +55,21 @@ weak-to-strong equivalence theorems for both two-field mixed variational formula
 
 ## Source correspondence
 
-* : `IsFourierConstitutive`, `IsDynamicPressureConstitutive`, `IsHookeConstitutive`.
-* : `IsGKConstitutiveOn` (and `\kappa = 0` specialization `IsMCVConstitutiveOn`).
-* : `IsEnergyBalanceOn`.
-* , , : `HasDirichletTempBC`,
-  `HasNeumannFluxBC`, `HasInitialConditions`.
-* , : `mcvVarEq1`, `mcvVarEq2`,
+* Eq. (1): `IsFourierConstitutive`, `IsDynamicPressureConstitutive`, `IsHookeConstitutive`.
+* Eq. (2): `IsGKConstitutiveOn` (and `\kappa = 0` specialization `IsMCVConstitutiveOn`).
+* Eq. (3): `IsEnergyBalanceOn`.
+* Eqs. (4), (5), (6): `HasDirichletTempBC`, `HasNeumannFluxBC`, `HasInitialConditions`.
+* Eqs. (7), (8): `mcvVarEq1`, `mcvVarEq2`,
   `strong_implies_mcv_variational`, `mcv_variational_iff_strong`.
-* , : `gkVarEq1`, `gkVarEq2Literal`, `gkVarEq2`,
+* Eqs. (9), (10): `gkVarEq1`, `gkVarEq2Literal`, `gkVarEq2`,
   `strong_implies_gk_variational`, `gk_variational_iff_strong`.
 
 ## Formalization Notes
 
-* In  of `arXiv:2209.08525v1`, integrating `-\int_\Omega \kappa^2 q'' v` by
+* In Eq. (10) of `arXiv:2209.08525v2`, integrating `-\int_\Omega \kappa^2 q'' v` by
   parts yields `-\kappa^2 (q'(\ell) v(\ell) - q'(0) v(0)) + \int_\Omega \kappa^2 q' v'`, so
   moving the boundary term to the right-hand side introduces a factor `\kappa^2`:
-  `\kappa^2 (q'(\ell) v(\ell) - q'(0) v(0))`. The printed equation  omits this
+  `\kappa^2 (q'(\ell) v(\ell) - q'(0) v(0))`. The printed equation Eq. (10) omits this
   `\kappa^2` factor (`gkVarEq2Literal`), which fails whenever `\kappa^2 \ne 1` as demonstrated by
   `exists_strong_gk_counterexample_gkVarEq2Literal` and
   `rock_params_counterexample_gkVarEq2Literal`. The repaired form `gkVarEq2` restores exact
@@ -100,7 +99,7 @@ theorem isFourierConstitutive_def (lam : ℝ) (T q : ℝ → ℝ → ℝ) (t x :
       DifferentiableAt ℝ (T t) x ∧ q t x = -lam * deriv (T t) x := Iff.rfl
 
 /-- Characterization of `IsFourierConstitutive`. -/
-@[simp, grind =]
+@[grind =]
 theorem isFourierConstitutive_iff (lam : ℝ) (T q : ℝ → ℝ → ℝ) (t x : ℝ) :
     IsFourierConstitutive lam T q t x ↔
       DifferentiableAt ℝ (T t) x ∧ q t x = -lam * deriv (T t) x := Iff.rfl
@@ -116,7 +115,7 @@ theorem isDynamicPressureConstitutive_def (ν : ℝ) (v pDyn : ℝ → ℝ → �
       DifferentiableAt ℝ (v t) x ∧ pDyn t x = -ν * deriv (v t) x := Iff.rfl
 
 /-- Characterization of `IsDynamicPressureConstitutive`. -/
-@[simp, grind =]
+@[grind =]
 theorem isDynamicPressureConstitutive_iff (ν : ℝ) (v pDyn : ℝ → ℝ → ℝ) (t x : ℝ) :
     IsDynamicPressureConstitutive ν v pDyn t x ↔
       DifferentiableAt ℝ (v t) x ∧ pDyn t x = -ν * deriv (v t) x := Iff.rfl
@@ -148,7 +147,7 @@ theorem isEnergyBalanceOn_def (ρ cV ℓ : ℝ) (T q : ℝ → ℝ → ℝ) (t :
         ρ * cV * deriv (fun s ↦ T s x) t + deriv (q t) x = 0 := Iff.rfl
 
 /-- Characterization of `IsEnergyBalanceOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isEnergyBalanceOn_iff (ρ cV ℓ : ℝ) (T q : ℝ → ℝ → ℝ) (t : ℝ) :
     IsEnergyBalanceOn ρ cV ℓ T q t ↔
       ∀ x ∈ Set.Ioo 0 ℓ, DifferentiableAt ℝ (fun s ↦ T s x) t ∧ DifferentiableAt ℝ (q t) x ∧
@@ -172,7 +171,7 @@ theorem isGKConstitutiveOn_def (τ lam κ ℓ : ℝ) (T q : ℝ → ℝ → ℝ)
           κ ^ 2 * deriv (deriv (q t)) x = 0 := Iff.rfl
 
 /-- Characterization of `IsGKConstitutiveOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isGKConstitutiveOn_iff (τ lam κ ℓ : ℝ) (T q : ℝ → ℝ → ℝ) (t : ℝ) :
     IsGKConstitutiveOn τ lam κ ℓ T q t ↔
       ∀ x ∈ Set.Ioo 0 ℓ, DifferentiableAt ℝ (fun s ↦ q s x) t ∧ DifferentiableAt ℝ (T t) x ∧
@@ -193,7 +192,7 @@ theorem isMCVConstitutiveOn_def (τ lam ℓ : ℝ) (T q : ℝ → ℝ → ℝ) (
         τ * deriv (fun s ↦ q s x) t + q t x + lam * deriv (T t) x = 0 := Iff.rfl
 
 /-- Characterization of `IsMCVConstitutiveOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMCVConstitutiveOn_iff (τ lam ℓ : ℝ) (T q : ℝ → ℝ → ℝ) (t : ℝ) :
     IsMCVConstitutiveOn τ lam ℓ T q t ↔
       ∀ x ∈ Set.Ioo 0 ℓ, DifferentiableAt ℝ (fun s ↦ q s x) t ∧ DifferentiableAt ℝ (T t) x ∧
@@ -291,7 +290,7 @@ theorem hasInitialConditions_def (ℓ : ℝ) (T q : ℝ → ℝ → ℝ) (T₀ q
     HasInitialConditions ℓ T q T₀ q₀ ↔ ∀ x ∈ Set.Icc 0 ℓ, T 0 x = T₀ x ∧ q 0 x = q₀ x := Iff.rfl
 
 /-- Characterization of `HasInitialConditions`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasInitialConditions_iff (ℓ : ℝ) (T q : ℝ → ℝ → ℝ) (T₀ q₀ : ℝ → ℝ) :
     HasInitialConditions ℓ T q T₀ q₀ ↔ ∀ x ∈ Set.Icc 0 ℓ, T 0 x = T₀ x ∧ q 0 x = q₀ x := Iff.rfl
 

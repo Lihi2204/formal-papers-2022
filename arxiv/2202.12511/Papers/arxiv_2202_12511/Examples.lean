@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harrison H. Li, Art B. Owen, "A general
-   characterization of optimal tie-breaker designs", arXiv:2202.12511 (v1),
+   characterization of optimal tie-breaker designs", arXiv:2202.12511 (v2),
    https://arxiv.org/abs/2202.12511. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

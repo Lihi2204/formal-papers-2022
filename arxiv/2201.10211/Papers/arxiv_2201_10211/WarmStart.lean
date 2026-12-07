@@ -1,12 +1,11 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Spyridon Pougkakiotis and Jacek Gondzio,
-   "A semismooth Newton-proximal method of multipliers for $\ell_1$-regularized convex quadratic
-   programming", arXiv:2201.10211v1 (later arXiv revision with Dionysios S. Kalogerias titled
-   "An active-set method for sparse approximations. Part I: Separable $\ell_1$ terms"),
-   https://arxiv.org/abs/2201.10211. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Spyridon Pougkakiotis, Jacek Gondzio, and
+   Dionysios S. Kalogerias, "An active-set method for sparse approximations. Part I: Separable
+   $\ell_1$ terms", arXiv:2201.10211v2, https://arxiv.org/abs/2201.10211. Original paper copyright
+   (c) 2022-2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -22,9 +21,9 @@ import PaperLib.Optimization.VariationalAnalysis.ProximalRescaling
 This module formalizes under standard Lean axioms the proximal alternating direction method of
 multipliers (`pADMM`) warm-starting scheme, its $3 \times 3$ symmetric quasi-definite linear
 subproblem reformulation, the multiplier recovery map into the primal-dual proximal method of
-multipliers, and the relative residual termination criteria `(A.3)` from Spyridon Pougkakiotis and
-Jacek Gondzio, *A semismooth Newton-proximal method of multipliers for $\ell_1$-regularized convex
-quadratic programming* (`arXiv:2201.10211v1`).
+multipliers, and the relative residual termination criteria `(A.3)` from Spyridon Pougkakiotis,
+Jacek Gondzio, and Dionysios S. Kalogerias, *An active-set method for sparse approximations.
+Part I: Separable $\ell_1$ terms* (`arXiv:2201.10211v2`).
 
 ## Main declarations
 
@@ -50,7 +49,7 @@ quadratic programming* (`arXiv:2201.10211v1`).
 
 ## Source correspondence
 
-Anchored to `SSN_PMM_report.tex` (`arXiv:2201.10211v1`):
+Anchored to `SSN_PMM_report.tex` (`arXiv:2201.10211v2`):
 - Section 4 (`(P')`, augmented Lagrangian, Algorithm `pADMM` $w$-step, $x$-subproblem, $R_x$
   diagonalization, $3 \times 3$ SQD linear system, and warm-start KKT recovery, lines 564–615):
   `padmmSplitObj`, `iInf_padmmSplitObj_eq_iInf_primalObjective`, `padmmSplitObj_isMinOn_iff`,

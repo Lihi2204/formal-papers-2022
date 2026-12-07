@@ -34,7 +34,7 @@ This module formalizes the complete eigenpair classification across all three OD
 complete Hilbert bases `etaH2HilbertBasisSobolev` and `etaH2HilbertBasisL2` in `H²(0, 1)` and
 `L₂(0, 1)`, Theorem `\ref{h2basis}`, and the spectral truncation bound `\eqref{eq:R}` from
 Felix Bartel, *Error Guarantees for Least Squares Approximation with Noisy Samples in Domain
-Adaptation* (`arXiv:2204.04436v1`), under standard Lean axioms.
+Adaptation* (`arXiv:2204.04436v3`), under standard Lean axioms.
 
 ## Main declarations
 

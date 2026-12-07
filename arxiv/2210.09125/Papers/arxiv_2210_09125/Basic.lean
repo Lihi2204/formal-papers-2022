@@ -105,7 +105,7 @@ arXiv:2210.09125v1):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped EuclideanGeometry
@@ -125,7 +125,7 @@ def frobInner [Fintype m] [Fintype n] (A B : Matrix m n ℝ) : ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.frobInner`. -/
 theorem frobInner_def [Fintype m] [Fintype n] (A B : Matrix m n ℝ) :
-    frobInner A B = ∑ i, ∑ j, A i j * B i j := rfl
+    frobInner A B = ∑ i, ∑ j, A i j * B i j := by rfl
 
 /-- Symmetry of the matrix Frobenius inner product: `frobInner A B = frobInner B A`. -/
 theorem frobInner_comm [Fintype m] [Fintype n] (A B : Matrix m n ℝ) :
@@ -242,12 +242,12 @@ def rdot [Fintype n] (A B : Matrix m n ℝ) : m → ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.rdot`. -/
 theorem rdot_def [Fintype n] (A B : Matrix m n ℝ) :
-    rdot A B = fun i ↦ ∑ j, A i j * B i j := rfl
+    rdot A B = fun i ↦ ∑ j, A i j * B i j := by rfl
 
 /-- Evaluation of `Papers.arxiv_2210_09125.rdot` at row index `i`. -/
 @[simp, grind =]
 theorem rdot_apply [Fintype n] (A B : Matrix m n ℝ) (i : m) :
-    rdot A B i = ∑ j, A i j * B i j := rfl
+    rdot A B i = ∑ j, A i j * B i j := by rfl
 
 /-- Symmetry of the rowwise inner product: `rdot A B = rdot B A`. -/
 theorem rdot_comm [Fintype n] (A B : Matrix m n ℝ) :
@@ -326,7 +326,7 @@ theorem rdot_neg_right [Fintype n] (A B : Matrix m n ℝ) :
 
 /-- Summing `rdot A B` over all rows recovers `frobInner A B`. -/
 theorem sum_rdot_eq_frobInner [Fintype m] [Fintype n] (A B : Matrix m n ℝ) :
-    ∑ i, rdot A B i = frobInner A B := rfl
+    ∑ i, rdot A B i = frobInner A B := by rfl
 
 /-- For a two-column matrix `F : Matrix m (Fin 2) ℝ`, `rdot F F i = 1` holds if and only if row `i`
 lies on the unit circle `(F i 0) ^ 2 + (F i 1) ^ 2 = 1`. -/
@@ -351,7 +351,7 @@ def IsUnitBoundary {Γ : Type*} (F : Matrix Γ (Fin 2) ℝ) : Prop :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.IsUnitBoundary`. -/
 theorem isUnitBoundary_def {Γ : Type*} (F : Matrix Γ (Fin 2) ℝ) :
-    IsUnitBoundary F = ∀ i, rdot F F i = 1 := rfl
+    IsUnitBoundary F = ∀ i, rdot F F i = 1 := by rfl
 
 /-- Rowwise characterization of `Papers.arxiv_2210_09125.IsUnitBoundary`. -/
 @[simp, grind =]
@@ -385,17 +385,17 @@ noncomputable def angleMatrix {n : ℕ} (t : Fin n → ℝ) : Matrix (Fin n) (Fi
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.angleMatrix`. -/
 theorem angleMatrix_def {n : ℕ} (t : Fin n → ℝ) :
-    angleMatrix t = Matrix.of fun i j ↦ if j = 0 then Real.cos (t i) else Real.sin (t i) := rfl
+    angleMatrix t = Matrix.of fun i j ↦ if j = 0 then Real.cos (t i) else Real.sin (t i) := by rfl
 
 /-- First coordinate ($x$-component) of `angleMatrix t` at vertex `i`. -/
 @[simp, grind =]
 theorem angleMatrix_apply_zero {n : ℕ} (t : Fin n → ℝ) (i : Fin n) :
-    angleMatrix t i 0 = Real.cos (t i) := rfl
+    angleMatrix t i 0 = Real.cos (t i) := by rfl
 
 /-- Second coordinate ($y$-component) of `angleMatrix t` at vertex `i`. -/
 @[simp, grind =]
 theorem angleMatrix_apply_one {n : ℕ} (t : Fin n → ℝ) (i : Fin n) :
-    angleMatrix t i 1 = Real.sin (t i) := rfl
+    angleMatrix t i 1 = Real.sin (t i) := by rfl
 
 /-- Every central-angle matrix `angleMatrix t` satisfies `IsUnitBoundary`. -/
 theorem isUnitBoundary_angleMatrix {n : ℕ} (t : Fin n → ℝ) :
@@ -427,23 +427,23 @@ theorem thetaMat_def :
       | 0, 0 => 0
       | 0, 1 => -1
       | 1, 0 => 1
-      | 1, 1 => 0 := rfl
+      | 1, 1 => 0 := by rfl
 
 /-- Entry `(0, 0)` of `thetaMat` is `0`. -/
 @[simp, grind =]
-theorem thetaMat_00 : thetaMat 0 0 = 0 := rfl
+theorem thetaMat_00 : thetaMat 0 0 = 0 := by rfl
 
 /-- Entry `(0, 1)` of `thetaMat` is `-1`. -/
 @[simp, grind =]
-theorem thetaMat_01 : thetaMat 0 1 = -1 := rfl
+theorem thetaMat_01 : thetaMat 0 1 = -1 := by rfl
 
 /-- Entry `(1, 0)` of `thetaMat` is `1`. -/
 @[simp, grind =]
-theorem thetaMat_10 : thetaMat 1 0 = 1 := rfl
+theorem thetaMat_10 : thetaMat 1 0 = 1 := by rfl
 
 /-- Entry `(1, 1)` of `thetaMat` is `0`. -/
 @[simp, grind =]
-theorem thetaMat_11 : thetaMat 1 1 = 0 := rfl
+theorem thetaMat_11 : thetaMat 1 1 = 0 := by rfl
 
 /-- First column entry of `F * thetaMat` at row `i` equals `F i 1`. -/
 @[simp, grind =]
@@ -508,12 +508,12 @@ def cyclicShiftMat (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.cyclicShiftMat`. -/
 theorem cyclicShiftMat_def (n : ℕ) :
-    cyclicShiftMat n = Matrix.of fun i j ↦ if j = (finRotate n).symm i then 1 else 0 := rfl
+    cyclicShiftMat n = Matrix.of fun i j ↦ if j = (finRotate n).symm i then 1 else 0 := by rfl
 
 /-- Entry `(i, j)` of `cyclicShiftMat n`. -/
 @[simp, grind =]
 theorem cyclicShiftMat_apply (n : ℕ) (i j : Fin n) :
-    cyclicShiftMat n i j = if j = (finRotate n).symm i then 1 else 0 := rfl
+    cyclicShiftMat n i j = if j = (finRotate n).symm i then 1 else 0 := by rfl
 
 /-- Action of `cyclicShiftMat n` on a vector `v`: `(D₁ v)ᵢ = v ((finRotate n).symm i)`. -/
 @[simp, grind =]
@@ -580,7 +580,7 @@ def diffMat2 (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.diffMat2`. -/
 theorem diffMat2_def (n : ℕ) :
-    diffMat2 n = (cyclicShiftMat n)ᵀ - cyclicShiftMat n := rfl
+    diffMat2 n = (cyclicShiftMat n)ᵀ - cyclicShiftMat n := by rfl
 
 /-- Action of `diffMat2 n` on a vector `v`:
 `(diffMat2 n *ᵥ v) i = v (finRotate n i) - v ((finRotate n).symm i)`. -/
@@ -640,7 +640,7 @@ noncomputable def diskArea {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) : ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.diskArea`. -/
 theorem diskArea_def {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) :
-    diskArea F = (1 / 4 : ℝ) * frobInner F (diffMat2 n * F * thetaMat) := rfl
+    diskArea F = (1 / 4 : ℝ) * frobInner F (diffMat2 n * F * thetaMat) := by rfl
 
 private lemma sum_x_diffMat2_y_eq_sum_y_neg_diffMat2_x {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) :
     (∑ i : Fin n, F i 0 * (diffMat2 n *ᵥ fun k ↦ F k 1) i) =
@@ -704,12 +704,12 @@ def boundaryPolygon {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) :
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.boundaryPolygon`. -/
 theorem boundaryPolygon_def {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) :
-    boundaryPolygon F = ⟨fun i ↦ WithLp.toLp 2 (F i)⟩ := rfl
+    boundaryPolygon F = ⟨fun i ↦ WithLp.toLp 2 (F i)⟩ := by rfl
 
 /-- Vertex `i` of `boundaryPolygon F` is `WithLp.toLp 2 (F i)`. -/
 @[simp, grind =]
 theorem boundaryPolygon_apply {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) (i : Fin n) :
-    boundaryPolygon F i = WithLp.toLp 2 (F i) := rfl
+    boundaryPolygon F i = WithLp.toLp 2 (F i) := by rfl
 
 /-- Exact bridge between `diskArea F` and `Polygon.signedArea` under the canonical right-handed
 orientation `EuclideanGeometry.stdPlaneOrientation` on `EuclideanSpace ℝ (Fin 2)`. -/
@@ -792,8 +792,8 @@ theorem diskArea_angleMatrix_lt_pi {n : ℕ} (hn : 1 ≤ n) {t : Fin n → ℝ} 
     (hspan : t ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ - t ⟨0, hn⟩ ≤ 2 * Real.pi) :
     diskArea (angleMatrix t) < Real.pi := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  have hlast_eq : (⟨m + 1 - 1, Nat.sub_lt hn Nat.one_pos⟩ : Fin (m + 1)) = Fin.last m := rfl
-  have hzero_eq : (⟨0, hn⟩ : Fin (m + 1)) = 0 := rfl
+  have hlast_eq : (⟨m + 1 - 1, Nat.sub_lt hn Nat.one_pos⟩ : Fin (m + 1)) = Fin.last m := by rfl
+  have hzero_eq : (⟨0, hn⟩ : Fin (m + 1)) = 0 := by rfl
   rw [hlast_eq, hzero_eq] at hspan
   let δ : Fin (m + 1) → ℝ :=
     Fin.cases (2 * Real.pi - (t (Fin.last m) - t 0)) (fun k ↦ t k.succ - t k.castSucc)
@@ -842,12 +842,12 @@ noncomputable def regularAngles (n : ℕ) : Fin n → ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.regularAngles`. -/
 theorem regularAngles_def (n : ℕ) :
-    regularAngles n = fun i : Fin n ↦ 2 * Real.pi * (i : ℕ) / n := rfl
+    regularAngles n = fun i : Fin n ↦ 2 * Real.pi * (i : ℕ) / n := by rfl
 
 /-- Evaluation of `regularAngles n` at index `i : Fin n`. -/
 @[simp, grind =]
 theorem regularAngles_apply (n : ℕ) (i : Fin n) :
-    regularAngles n i = 2 * Real.pi * (i : ℕ) / n := rfl
+    regularAngles n i = 2 * Real.pi * (i : ℕ) / n := by rfl
 
 /-- `regularAngles n` is monotone for every `n : ℕ`. -/
 theorem monotone_regularAngles (n : ℕ) : Monotone (regularAngles n) := by

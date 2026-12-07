@@ -21,7 +21,7 @@ import Mathlib.Algebra.Polynomial.Taylor
 # Polynomial Identity Transfer and Univariate Poly-Bernoulli Identities
 
 This module formalizes the first part of Section 3 of Claudio Pita-Ruiz, *On bi-variate
-poly-Bernoulli polynomials* (`arXiv:2211.09278v1`), developing the $R$-linear umbral transfer
+poly-Bernoulli polynomials* (`arXiv:2211.09278v2`), developing the $R$-linear umbral transfer
 theorem (`Theorem \ref{Th1}`), its Hasse-derivative and Stirling-expansion proof, its $k = 1$
 Bernoulli specialization, its two-variable umbral counterpart, and the univariate addition,
 symmetry, and forward-difference identities over arbitrary commutative $\mathbb{Q}$-algebras $R$.
@@ -56,7 +56,7 @@ symmetry, and forward-difference identities over arbitrary commutative $\mathbb{
 
 ## Source correspondence
 
-Source: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v1`, Sec. 3,
+Source: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v2`, Sec. 3,
 lines 386--470):
 - `Theorem \ref{Th1}`, `\eqref{3.1}`--`\eqref{3.2}`, and proof (L405--427):
   `sum_choose_pow_sub_eq_of_polynomial_eq`, `polyBernoulliUmbral`, `polyBernoulliShiftOp`,

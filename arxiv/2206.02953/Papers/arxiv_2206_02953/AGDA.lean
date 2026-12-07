@@ -983,14 +983,33 @@ private theorem var_xy_le_joint_var (z : WithLp 2 (E₁ × E₂)) :
     mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ by
       rw [hpt i]; linarith [sq_nonneg ‖gx i z - avgGradX gx z‖]) (by positivity)⟩
 
-private theorem exists_variance_bound_on_compact (hn : 0 < n)
-    (hcomp : IsComponentSmooth (l : ℝ) f gx gy)
+/-- Local gradient-variance function `G_σ(z) = (1 / n) ∑ i, ‖ω_i(z) - ν(z)‖²`
+(`supplement.tex:1390`). -/
+noncomputable def localGradVariance {n : ℕ}
+    (gx : Fin n → WithLp 2 (E₁ × E₂) → E₁) (gy : Fin n → WithLp 2 (E₁ × E₂) → E₂)
+    (z : WithLp 2 (E₁ × E₂)) : ℝ :=
+  (n : ℝ)⁻¹ * ∑ i : Fin n,
+    ‖gradOperator (gx i) (gy i) z -
+      avgOperator (fun j ↦ gradOperator (gx j) (gy j)) z‖ ^ 2
+
+/-- Compact-set gradient-variance bound `σ = √(sup_{z ∈ W} G_σ(z))`
+(`supplement.tex:1390`), fixed solely by `(gx, gy, W)` independently of `K`, `α`, and `z₀`. -/
+noncomputable def compactGradVariance {n : ℕ}
+    (gx : Fin n → WithLp 2 (E₁ × E₂) → E₁) (gy : Fin n → WithLp 2 (E₁ × E₂) → E₂)
+    (W : Set (WithLp 2 (E₁ × E₂))) : ℝ :=
+  Real.sqrt (sSup (localGradVariance gx gy '' W))
+
+/-- `compactGradVariance` is always nonnegative. -/
+theorem compactGradVariance_nonneg {n : ℕ}
+    (gx : Fin n → WithLp 2 (E₁ × E₂) → E₁) (gy : Fin n → WithLp 2 (E₁ × E₂) → E₂)
+    (W : Set (WithLp 2 (E₁ × E₂))) : 0 ≤ compactGradVariance gx gy W :=
+  Real.sqrt_nonneg _
+
+/-- On any compact nonempty set `W` under component smoothness, `compactGradVariance gx gy W`
+satisfies `∀ z ∈ W, localGradVariance gx gy z ≤ (compactGradVariance gx gy W) ^ 2`. -/
+theorem compactGradVariance_spec (hn : 0 < n) (hcomp : IsComponentSmooth (l : ℝ) f gx gy)
     {W : Set (WithLp 2 (E₁ × E₂))} (hW : IsCompact W) (hW_ne : W.Nonempty) :
-    ∃ σ : ℝ, 0 ≤ σ ∧ ∀ z ∈ W, (n : ℝ)⁻¹ * ∑ i : Fin n,
-      ‖gradOperator (gx i) (gy i) z - avgOperator (fun j ↦ gradOperator (gx j) (gy j)) z‖ ^ 2 ≤
-        σ ^ 2 := by
-  let G : WithLp 2 (E₁ × E₂) → ℝ := fun z ↦ (n : ℝ)⁻¹ * ∑ i : Fin n,
-    ‖gradOperator (gx i) (gy i) z - avgOperator (fun j ↦ gradOperator (gx j) (gy j)) z‖ ^ 2
+    ∀ z ∈ W, localGradVariance gx gy z ≤ (compactGradVariance gx gy W) ^ 2 := by
   have hcont_avg : Continuous (avgOperator (fun j ↦ gradOperator (gx j) (gy j))) :=
     (lipschitzWith_avgOperator hn fun i ↦ hcomp.lipschitzWith_gradOperator i).continuous
   have hcont_term : ∀ i : Fin n, Continuous (fun z : WithLp 2 (E₁ × E₂) ↦
@@ -1003,14 +1022,23 @@ private theorem exists_variance_bound_on_compact (hn : 0 < n)
       (by simpa only [Finset.sum_empty] using (continuous_const : Continuous fun _ ↦ (0 : ℝ)))
       fun a t hat ht ↦ by
         simpa only [Finset.sum_insert hat] using Continuous.fun_add (hcont_term a) ht
-  obtain ⟨zMax, _, hzMax⟩ :=
+  obtain ⟨zMax, hzMax_mem, hzMax⟩ :=
     hW.exists_isMaxOn hW_ne (continuous_const.mul (hcont_sum univ)).continuousOn
-  refine ⟨Real.sqrt (G zMax), Real.sqrt_nonneg _, fun z hz ↦ ?_⟩
-  rw [Real.sq_sqrt (show 0 ≤ G zMax by dsimp only [G]; positivity)]; exact hzMax hz
+  have hbdd : BddAbove (localGradVariance gx gy '' W) :=
+    ⟨localGradVariance gx gy zMax, by rintro _ ⟨z, hz, rfl⟩; exact hzMax hz⟩
+  have hne : (localGradVariance gx gy '' W).Nonempty := ⟨_, zMax, hzMax_mem, rfl⟩
+  have hsup : sSup (localGradVariance gx gy '' W) = localGradVariance gx gy zMax :=
+    le_antisymm (csSup_le hne <| by rintro _ ⟨z, hz, rfl⟩; exact hzMax hz)
+      (le_csSup hbdd ⟨zMax, hzMax_mem, rfl⟩)
+  intro z hz
+  dsimp only [compactGradVariance]
+  rw [hsup, Real.sq_sqrt (show 0 ≤ localGradVariance gx gy zMax by
+    dsimp only [localGradVariance]; positivity)]
+  exact hzMax hz
 
 /-- **AGDA-RR convergence under compact bounded iterates** (`supplement.tex:1390-1395`):
-deduces a finite variance bound `σ ≥ 0` on compact nonempty `W` and establishes the exact AGDA-RR
-fixed-stepsize rate without assuming global `HasBoundedGradVariance`. -/
+for the deterministic compact-set variance bound `σ = compactGradVariance gx gy W`, establishes the
+exact AGDA-RR fixed-stepsize rate without assuming global `HasBoundedGradVariance`. -/
 theorem agda_rr_bounded_iterates_alpha_convergence [FiniteDimensional ℝ E₂]
     (hn : 0 < n) (hcomp : IsComponentSmooth (l : ℝ) f gx gy)
     (h2pl : IsTwoSidedPL μ₁ μ₂ (avgObj f) (avgGradX gx) (avgGradY gy))
@@ -1023,17 +1051,18 @@ theorem agda_rr_bounded_iterates_alpha_convergence [FiniteDimensional ℝ E₂]
       z ∈ W ∧ WithLp.toLp 2 (agdaXEpoch gx α (ps k).1 (WithLp.ofLp z).1 (WithLp.ofLp z).2,
         (WithLp.ofLp z).2) ∈ W) :
     let η : ℝ := 73 * (l : ℝ) ^ 2 / (2 * μ₂ ^ 2)
-    ∃ σ : ℝ, 0 ≤ σ ∧
-      (∀ z ∈ W, (n : ℝ)⁻¹ * ∑ i : Fin n,
-        ‖gradOperator (gx i) (gy i) z -
-          avgOperator (fun j ↦ gradOperator (gx j) (gy j)) z‖ ^ 2 ≤ σ ^ 2) ∧
+    let σ : ℝ := compactGradVariance gx gy W
+    0 ≤ σ ∧
+      (∀ z ∈ W, localGradVariance gx gy z ≤ σ ^ 2) ∧
       unifExpect (fun ps : Fin K → Equiv.Perm (Fin n) × Equiv.Perm (Fin n) ↦
           lyapunov (avgObj f) (1 / 10) (agdaWorRun gx gy α (η * α) ps z₀)) ≤
         (1 - μ₁ * n * α / 2) ^ K * lyapunov (avgObj f) (1 / 10) z₀ +
           (42 / 100 : ℝ) * n * α ^ 2 * (l : ℝ) ^ 2 * σ ^ 2 * (3 + η ^ 3) / μ₁ := by
-  intro η
-  obtain ⟨σ, hσ, hσW⟩ := exists_variance_bound_on_compact hn hcomp hW hW_ne
-  refine ⟨σ, hσ, hσW, agda_rr_unroll_of_local_var hn hcomp h2pl hμ₁l hμ₂l hα hα_le hσ z₀
+  intro η σ
+  have hσ : 0 ≤ σ := compactGradVariance_nonneg gx gy W
+  have hσW : ∀ z ∈ W, localGradVariance gx gy z ≤ σ ^ 2 :=
+    compactGradVariance_spec hn hcomp hW hW_ne
+  refine ⟨hσ, hσW, agda_rr_unroll_of_local_var hn hcomp h2pl hμ₁l hμ₂l hα hα_le hσ z₀
     fun m hm prev ↦ ?_⟩
   have hpad : ∀ τ : Equiv.Perm (Fin n),
       let z := agdaWorRun gx gy α (η * α) prev z₀
@@ -1048,8 +1077,8 @@ theorem agda_rr_bounded_iterates_alpha_convergence [FiniteDimensional ℝ E₂]
     fun τ ↦ (var_xy_le_joint_var _).2.trans (hσW _ (hpad τ).2)⟩
 
 /-- **AGDA-AS convergence under compact bounded iterates** (`supplement.tex:1395`):
-deduces a finite variance bound `σ ≥ 0` on compact nonempty `W` and establishes the exact AGDA-AS
-fixed-stepsize rate without assuming global `HasBoundedGradVariance`. -/
+for the deterministic compact-set variance bound `σ = compactGradVariance gx gy W`, establishes the
+exact AGDA-AS fixed-stepsize rate without assuming global `HasBoundedGradVariance`. -/
 theorem agda_as_bounded_iterates_alpha_convergence [FiniteDimensional ℝ E₂]
     (hn : 0 < n) (hcomp : IsComponentSmooth (l : ℝ) f gx gy)
     (h2pl : IsTwoSidedPL μ₁ μ₂ (avgObj f) (avgGradX gx) (avgGradY gy))
@@ -1063,16 +1092,17 @@ theorem agda_as_bounded_iterates_alpha_convergence [FiniteDimensional ℝ E₂]
       z ∈ W ∧ WithLp.toLp 2 (agdaXEpoch gx α (ps k).1 (WithLp.ofLp z).1 (WithLp.ofLp z).2,
         (WithLp.ofLp z).2) ∈ W) :
     let η : ℝ := 73 * (l : ℝ) ^ 2 / (2 * μ₂ ^ 2)
-    ∃ σ : ℝ, 0 ≤ σ ∧
-      (∀ z ∈ W, (n : ℝ)⁻¹ * ∑ i : Fin n,
-        ‖gradOperator (gx i) (gy i) z -
-          avgOperator (fun j ↦ gradOperator (gx j) (gy j)) z‖ ^ 2 ≤ σ ^ 2) ∧
+    let σ : ℝ := compactGradVariance gx gy W
+    0 ≤ σ ∧
+      (∀ z ∈ W, localGradVariance gx gy z ≤ σ ^ 2) ∧
       lyapunov (avgObj f) (1 / 10) (agdaWorRun gx gy α (η * α) ps z₀) ≤
         (1 - μ₁ * n * α / 2) ^ K * lyapunov (avgObj f) (1 / 10) z₀ +
           2 * (n : ℝ) ^ 2 * α ^ 2 * (l : ℝ) ^ 2 * σ ^ 2 * (2 + 3 * η ^ 3) / μ₁ := by
-  intro η
-  obtain ⟨σ, hσ, hσW⟩ := exists_variance_bound_on_compact hn hcomp hW hW_ne
-  exact ⟨σ, hσ, hσW, agda_as_unroll_of_local_var hn hcomp h2pl hμ₁l hμ₂l hα hα_le hσ z₀ ps fun k ↦
+  intro η σ
+  have hσ : 0 ≤ σ := compactGradVariance_nonneg gx gy W
+  have hσW : ∀ z ∈ W, localGradVariance gx gy z ≤ σ ^ 2 :=
+    compactGradVariance_spec hn hcomp hW hW_ne
+  exact ⟨hσ, hσW, agda_as_unroll_of_local_var hn hcomp h2pl hμ₁l hμ₂l hα hα_le hσ z₀ ps fun k ↦
     ⟨(var_xy_le_joint_var _).1.trans (hσW _ (hW_iter k).1),
       (var_xy_le_joint_var _).2.trans (hσW _ (hW_iter k).2)⟩⟩
 

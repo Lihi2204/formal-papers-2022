@@ -16,7 +16,7 @@ public import Papers.arxiv_2206_05525.ScalarPolyEngine
 # Verified Stepwise Polynomial Tables and Recurrence Computations (`p = 2, 3, 4`)
 
 Self-contained verified polynomial tables and stepwise `iterFun` computation theorems supporting
-Section 5.2 (`lines 485–531`) of `main.tex` (`arXiv:2206.05525v1`):
+Section 5.2 (`lines 485–531`) of `main.tex` (`arXiv:2206.05525v2`):
 
 1. **Stepwise power-chain verification helpers**: `checkMulChain`, `isPowChain`,
    `compPolyFromPows`, and soundness lemmas for evaluating sparse composition chains without deep
@@ -39,7 +39,7 @@ Section 5.2 (`lines 485–531`) of `main.tex` (`arXiv:2206.05525v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.05525v1`): computational polynomial
+* `main.tex` (`arXiv:2206.05525v2`): computational polynomial
   identities backing Section 5.2 (, `lines 485–531`).
 
 ## Formalization notes

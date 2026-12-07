@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Lp.lpSpace
 Formalizes the weighted reversibility pairing `wPair` and proves Hölder spectral duality
 `spectrum ℂ (laplacianCLM h p) = spectrum ℂ (laplacianCLM h q)` for all conjugate exponents
 `[ENNReal.HolderConjugate p q]` (`1 ≤ p, q ≤ ∞`, including endpoints `p = 1, ∞`) from Casadio
-Tarabusi and Picardello (`arXiv:2208.00910v1`, Remark `rem:reversible` and Section 9
+Tarabusi and Picardello (`arXiv:2208.00910v2`, Remark `rem:reversible` and Section 9
 `theo:the_spectrum_of_M1`) under standard Lean axioms.
 
 ## Source correspondence

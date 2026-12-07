@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Ben Geloun, Sanjaye Ramgoolam,
-   "Kronecker coefficients from algebras of bi-partite ribbon graphs", arXiv:2211.02544 (v1),
+   "Kronecker coefficients from algebras of bi-partite ribbon graphs", arXiv:2211.02544 (v2),
    https://arxiv.org/abs/2211.02544, DOI: https://doi.org/10.1140/epjs/s11734-023-00850-4.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.RepresentationTheory.Symmetric.Specht.Extremes
 # Erratum Counterexample and Non-Vacuity Witnesses
 
 This module constructs an explicit counterexample to the additive projected dimension formula
-`dim+sing` of `arXiv:2211.02544v1` (Section 4) and establishes non-vacuity witnesses for the
+`dim+sing` of `arXiv:2211.02544v2` (Section 4) and establishes non-vacuity witnesses for the
 main theorems on the bi-partite ribbon graph algebra $\mathcal{K}(n)$, under standard Lean axioms.
 
 At $n = 5$ and for the trivial partition triple $R = ((5), (5), (5))$, the Kronecker coefficient
@@ -440,7 +440,7 @@ theorem map_blockProj_trivTriple_pairsPlusSubspace_five :
   exact eq_of_le_of_finrank_eq_one hle (finrank_fourierBlockPlus_trivTriple 5) hmem hne
 
 /-- Concrete counterexample at $n = 5$ and $R = ((5), (5), (5))$ disproving the additive projected
-dimension formula `dim+sing` of `arXiv:2211.02544v1`: both projected subspaces equal the full
+dimension formula `dim+sing` of `arXiv:2211.02544v2`: both projected subspaces equal the full
 $1$-dimensional block $V^{\mathrm{Rib}(5) : R}_{S = +1}$, so their intersection has dimension $1$
 and $1 \neq 1 + 1$. -/
 theorem erratum_dimPlusSing_counterexample :

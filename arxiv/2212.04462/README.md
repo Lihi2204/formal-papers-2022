@@ -1,5 +1,7 @@
 # Formalization of *How to Sum and Exponentiate Hamiltonians in ZXW Calculus* (`arXiv:2212.04462`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a standalone Lean 4 (`v4.36.0`) formalization of Razin A. Shaikh, Quanlong Wang, and Richie Yeung, *How to Sum and Exponentiate Hamiltonians in ZXW Calculus* (`arXiv:2212.04462`, DOI `10.4204/EPTCS.394.14`). All theorems are proved unconditionally under standard Lean axioms with zero `sorry`s, zero `admit`s, zero `native_decide`s, zero custom axioms, and zero megatheorem axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This directory contains a standalone Lean 4 (`v4.36.0`) formalization of Razin A
 - **Title**: *How to Sum and Exponentiate Hamiltonians in ZXW Calculus*
 - **Author(s)**: Razin A. Shaikh, Quanlong Wang, Richie Yeung
 - **Copyright**: Copyright © 2022 Razin A. Shaikh, Quanlong Wang, Richie Yeung (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.04462 (`arXiv:2212.04462`); DOI: https://doi.org/10.4204/EPTCS.394.14
+- **Source**: https://arxiv.org/abs/2212.04462 (`arXiv:2212.04462v2`); DOI: https://doi.org/10.4204/EPTCS.394.14
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

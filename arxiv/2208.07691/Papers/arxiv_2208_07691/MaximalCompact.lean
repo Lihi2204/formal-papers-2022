@@ -18,7 +18,7 @@ public import Papers.arxiv_2208_07691.Preliminaries
 # Maximal Soft Compact Topologies
 
 Formalization of Subsection 3.1 (`Maximal soft compact topologies`, `main.tex:210-306`) of
-Samer Al Ghour and Zanyar A. Ameen, *Soft Maximal Topologies* (`arXiv:2208.07691v1`).
+Samer Al Ghour and Zanyar A. Ameen, *Soft Maximal Topologies* (`arXiv:2208.07691v2`).
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ Samer Al Ghour and Zanyar A. Ameen, *Soft Maximal Topologies* (`arXiv:2208.07691
 
 ## Formalization notes
 
-- In  (`arXiv:2208.07691v1`, `main.tex:219-221`), the raw family
+- In  (`arXiv:2208.07691v2`, `main.tex:219-221`), the raw family
   `{Y_E : Y_E = {n(e)} for n ≠ 1 or 1(e) ∈ Y_E if Y_E^c is finite} ∪ {Φ̃}` over `ℕ+` is closed
   under binary intersections and contains `⊥` and `⊤`, hence forms a soft base rather than a
   soft topology (for instance, `{2(e)} ⊔ {3(e)}` is not in the family, proved in
@@ -77,7 +77,7 @@ Samer Al Ghour and Zanyar A. Ameen, *Soft Maximal Topologies* (`arXiv:2208.07691
   `SoftTopology.alexandroff ⟨1, ()⟩`, which is maximal soft compact
   (`generateFrom_ex2Comprehension_eq_alexandroff`,
   `generateFrom_ex2Comprehension_isMaximalCompact`).
-- In  and  (`arXiv:2208.07691v1`,
+- In  and  (`arXiv:2208.07691v2`,
   `main.tex:245-262`), the implication that `(Z, τ, E)` is maximal soft compact whenever every
   soft continuous bijection from a soft compact space onto `(Z, τ, E)` is a soft homeomorphism
   requires `(Z, τ, E)` to be soft compact (`hτ : τ.IsCompact`). Without `τ.IsCompact`, the

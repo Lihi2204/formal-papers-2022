@@ -1,5 +1,7 @@
 # Expansion of Random 0/1 Polytopes (`arXiv:2207.03627v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Brett Leroux and Luis Rademacher, *"Expansion of random 0/1 polytopes"*
 (`arXiv:2207.03627v1`, `arXiv:2207.03627`), establishing that the edge expansion of a random $0/1$
 polytope in $\mathbb{R}^d$ is at least $1 / (12 d)$ with high probability and its vertex expansion

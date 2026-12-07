@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ Formalization under standard Lean axioms of $\Phi_{\eta,\mu} = u_{\eta,\mu} + \w
 and backtracking PGD (`alg:MSR3`, `alg:pgd with bt`), Basic Assumptions (A)--(C), Beck--Teboulle
 Theorem 10.9 gradient-mapping monotonicity, backtracking sufficient descent, level-set invariance,
 and Section 6 domain localization $\mathfrak{D}(\omega,\varepsilon)$, $\hat{u}_{\eta,\mu}$,
-$\hat{R}$ (`arXiv:2209.10575v1`, `FS-Theory.tex`).
+$\hat{R}$ (`arXiv:2209.10575v2`, `FS-Theory.tex`).
 
 ## Main declarations
 

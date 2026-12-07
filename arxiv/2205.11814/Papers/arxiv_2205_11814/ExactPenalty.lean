@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linrui Zhang, Li Shen, Long Yang, Shixiang
    Chen, Bo Yuan, Xueqian Wang, Dacheng Tao, "Penalized Proximal Policy Optimization for Safe
-   Reinforcement Learning", arXiv:2205.11814 (v1), https://arxiv.org/abs/2205.11814. Original
+   Reinforcement Learning", arXiv:2205.11814 (v2), https://arxiv.org/abs/2205.11814. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Exact $\ell_1$ Penalty Equivalence (Theorem 1) and Geometric Penalty Schedule
 
 Formalization of Lemma 2, Lemma 3, Theorem 1, and the geometric
-penalty update schedule in Algorithm 2 of `arXiv:2205.11814v1`.
+penalty update schedule in Algorithm 2 of `arXiv:2205.11814v2`.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ penalty update schedule in Algorithm 2 of `arXiv:2205.11814v1`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2205.11814v1`:
+Corresponds to `arXiv:2205.11814v2`:
 - Section 4 (`content/4_methdology.tex:34-54`, Theorem 1, and
   `content/4_methdology.tex:89-106`, Algorithm 2):
   `isPenalizedMinimizer_iff_isConstrainedOptimal`,

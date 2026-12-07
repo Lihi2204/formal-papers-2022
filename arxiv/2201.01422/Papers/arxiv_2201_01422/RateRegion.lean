@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
-   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v1),
+   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v2),
    https://arxiv.org/abs/2201.01422. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ communication–sensing rate regions, strict sensing-rate dominance of ISAC over
 positive communication rates, asymptotic ISAC rate floors (`M < L`) and decay (`M = L`), the
 communication–sensing power-allocation tradeoff, and joint hypothesis satisfiability on the concrete
 multi-antenna NOMA benchmark system from Ouyang, Liu, and Yang, "On the Performance of Uplink ISAC
-Systems" (`arXiv:2201.01422v1`), building on `Papers.arxiv-2201.01422.QoSInvariance`.
+Systems" (`arXiv:2201.01422v2`), building on `Papers.arxiv-2201.01422.QoSInvariance`.
 
 ## Main declarations
 - **Rate regions & ISAC vs. FDSAC comparison**: `isacAvgErgodicCommRate`, `isacRateRegion`,

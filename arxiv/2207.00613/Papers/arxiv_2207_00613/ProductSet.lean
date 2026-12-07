@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Anshelevich, Austin Pritchett,
-   "Product of exponentials concentrates around the exponential of the sum", arXiv:2207.00613v3,
+   "Product of exponentials concentrates around the exponential of the sum", arXiv:2207.00613v2,
    https://arxiv.org/abs/2207.00613. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Formalization of `Remark:Increasing` and Appendix Section A (`Sec:Set`: `The set of products`)
 of Michael Anshelevich and Austin Pritchett, *Product of exponentials concentrates around the
-exponential of the sum* (`arXiv:2207.00613v3`, `Revision3-arXiv.tex`, lines 474–481 and 715–811).
+exponential of the sum* (`arXiv:2207.00613v2`, `Revision3-arXiv.tex`, lines 474–481 and 715–811).
 
 ## Main declarations & source correspondence
 

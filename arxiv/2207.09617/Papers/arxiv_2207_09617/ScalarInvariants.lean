@@ -15,7 +15,7 @@ public import Papers.arxiv_2207_09617.Defs
 /-!
 # Scalar-Valued Isotropic Functions and the $P$-Property
 
-Formalization of Section 3.1 (, lines 188–267) and Appendix A (lines 611–646)
+Formalization of Section 3.1 (lines 188–267) and Appendix A (lines 611–646)
 of Shariff (`arXiv:2207.09617v1`).
 
 ## Main declarations
@@ -37,8 +37,7 @@ of Shariff (`arXiv:2207.09617v1`).
 
 ## Source correspondence
 
-- `main.tex`, Section 3.1 (, lines 188–267),
-  Appendix A (lines 611–646).
+- `main.tex`, Section 3.1 (lines 188–267), Appendix A (lines 611–646).
 -/
 
 public section
@@ -156,40 +155,50 @@ private theorem exists_frame_with_first (a₀ : Vec3) :
 /-! ### The $P$-Property and Coalescence Reductions (Appendix A) -/
 
 /-- The $P$-property (Appendix A, `main.tex:615-632`): frame-independence of a spectral
-representation function $\hat{W}(\lambda_i, A^{(r)}_{ij}, a^{(s)}_i)$ across all orthonormal
-eigenframes $(v, \lambda)$ of the reference symmetric tensor $\mathbf{A}_1$. -/
+representation function $\hat{W}(\lambda_i, A^{(r)}_{ij}, a^{(s)}_i)$ ($i \le j$) across all
+orthonormal eigenframes $(v, \lambda)$ of the reference symmetric tensor $\mathbf{A}_1$. -/
 def HasPProperty {K P : ℕ}
-    (What : (Fin 3 → ℝ) → (Fin K → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ) : Prop :=
+    (What : (Fin 3 → ℝ) → (Fin K → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) →
+      (Fin P → Fin 3 → ℝ) → ℝ) : Prop :=
   ∀ (A₀ : Tensor3) (v₁ v₂ : OrthonormalBasis (Fin 3) ℝ Vec3) (lam₁ lam₂ : Fin 3 → ℝ),
     IsEigenframe A₀ v₁ lam₁ → IsEigenframe A₀ v₂ lam₂ →
     ∀ (B : Fin K → Tensor3) (a : Fin P → Vec3),
       (∀ r, IsSymTensor (B r)) →
-      What lam₁ (fun r i j ↦ tensorComp v₁ (B r) i j) (fun s i ↦ vecComp v₁ (a s) i) =
-      What lam₂ (fun r i j ↦ tensorComp v₂ (B r) i j) (fun s i ↦ vecComp v₂ (a s) i)
+      What lam₁ (fun r p ↦ tensorComp v₁ (B r) p.1.1 p.1.2)
+        (fun s i ↦ vecComp v₁ (a s) i) =
+      What lam₂ (fun r p ↦ tensorComp v₂ (B r) p.1.1 p.1.2)
+        (fun s i ↦ vecComp v₂ (a s) i)
 
 theorem hasPProperty_def {K P : ℕ}
-    (What : (Fin 3 → ℝ) → (Fin K → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ) :
+    (What : (Fin 3 → ℝ) → (Fin K → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) →
+      (Fin P → Fin 3 → ℝ) → ℝ) :
     HasPProperty What ↔
       ∀ (A₀ : Tensor3) (v₁ v₂ : OrthonormalBasis (Fin 3) ℝ Vec3) (lam₁ lam₂ : Fin 3 → ℝ),
         IsEigenframe A₀ v₁ lam₁ → IsEigenframe A₀ v₂ lam₂ →
         ∀ (B : Fin K → Tensor3) (a : Fin P → Vec3),
           (∀ r, IsSymTensor (B r)) →
-          What lam₁ (fun r i j ↦ tensorComp v₁ (B r) i j) (fun s i ↦ vecComp v₁ (a s) i) =
-          What lam₂ (fun r i j ↦ tensorComp v₂ (B r) i j) (fun s i ↦ vecComp v₂ (a s) i) :=
+          What lam₁ (fun r p ↦ tensorComp v₁ (B r) p.1.1 p.1.2)
+            (fun s i ↦ vecComp v₁ (a s) i) =
+          What lam₂ (fun r p ↦ tensorComp v₂ (B r) p.1.1 p.1.2)
+            (fun s i ↦ vecComp v₂ (a s) i) :=
   Iff.rfl
 
 /-- Permutation symmetry of a $P$-invariant spectral function under simultaneous relabelling of
 the principal directions `(v₁, v₂, v₃)` (Appendix A, eq. `A2`). -/
 theorem pProperty_perm {K P : ℕ}
-    {What : (Fin 3 → ℝ) → (Fin K → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ}
+    {What : (Fin 3 → ℝ) → (Fin K → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) →
+      (Fin P → Fin 3 → ℝ) → ℝ}
     (hP : HasPProperty What) (σ : Equiv.Perm (Fin 3))
-    (lam : Fin 3 → ℝ) (C : Fin K → Fin 3 → Fin 3 → ℝ) (c : Fin P → Fin 3 → ℝ)
-    (hC : ∀ r i j, C r j i = C r i j) :
+    (lam : Fin 3 → ℝ) (C : Fin K → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ)
+    (c : Fin P → Fin 3 → ℝ) :
     What lam C c =
-      What (fun i ↦ lam (σ i)) (fun r i j ↦ C r (σ i) (σ j)) (fun s i ↦ c s (σ i)) := by
+      What (fun i ↦ lam (σ i))
+        (fun r p ↦ C r ⟨(min (σ p.1.1) (σ p.1.2), max (σ p.1.1) (σ p.1.2)), min_le_max⟩)
+        (fun s i ↦ c s (σ i)) := by
   let A₀ : Tensor3 := ∑ i : Fin 3, lam i • dyad (stdBasis i) (stdBasis i)
   let B : Fin K → Tensor3 := fun r ↦
-    ∑ i : Fin 3, ∑ j : Fin 3, C r i j • dyad (stdBasis i) (stdBasis j)
+    ∑ i : Fin 3, ∑ j : Fin 3,
+      C r ⟨(min i j, max i j), min_le_max⟩ • dyad (stdBasis i) (stdBasis j)
   let a : Fin P → Vec3 := fun s ↦ ∑ i : Fin 3, c s i • stdBasis i
   have hv : IsEigenframe A₀ stdBasis lam := isEigenframe_of_sum_dyad stdBasis lam
   have hvσ : IsEigenframe A₀ (stdBasis.reindex σ.symm) (fun i ↦ lam (σ i)) := fun i ↦ by
@@ -197,68 +206,79 @@ theorem pProperty_perm {K P : ℕ}
   have hB : ∀ r, IsSymTensor (B r) := fun r ↦ by
     rw [isSymTensor_iff_transpose]; dsimp [B]; rw [Matrix.transpose_sum, Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Matrix.transpose_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ by rw [Matrix.transpose_smul, dyad_transpose, hC r j i]
-  have hcompB : ∀ r i j, tensorComp stdBasis (B r) i j = C r i j := fun r i j ↦ by
+    exact Finset.sum_congr rfl fun j _ ↦ by
+      simp only [Matrix.transpose_smul, dyad_transpose, min_comm, max_comm]
+  have hcompB : ∀ r i j, tensorComp stdBasis (B r) i j =
+      C r ⟨(min i j, max i j), min_le_max⟩ := fun r i j ↦ by
     dsimp [B]; rw [tensorComp_def, Matrix.sum_mulVec, WithLp.toLp_sum, inner_sum]
     have hrow : ∀ p : Fin 3, ⟪stdBasis i, WithLp.toLp 2
-        ((∑ q : Fin 3, C r p q • dyad (stdBasis p) (stdBasis q)) *ᵥ (stdBasis j).ofLp)⟫ =
-        if p = i then C r i j else 0 := fun p ↦ by
+        ((∑ q : Fin 3, C r ⟨(min p q, max p q), min_le_max⟩ •
+          dyad (stdBasis p) (stdBasis q)) *ᵥ (stdBasis j).ofLp)⟫ =
+        if p = i then C r ⟨(min i j, max i j), min_le_max⟩ else 0 := fun p ↦ by
       rw [Matrix.sum_mulVec, WithLp.toLp_sum, inner_sum]
       have hcol : ∀ q : Fin 3, ⟪stdBasis i, WithLp.toLp 2
-          ((C r p q • dyad (stdBasis p) (stdBasis q)) *ᵥ (stdBasis j).ofLp)⟫ =
-          if q = j then (if p = i then C r i j else 0) else 0 := fun q ↦ by
+          ((C r ⟨(min p q, max p q), min_le_max⟩ •
+            dyad (stdBasis p) (stdBasis q)) *ᵥ (stdBasis j).ofLp)⟫ =
+          if q = j then (if p = i then C r ⟨(min i j, max i j), min_le_max⟩ else 0)
+          else 0 := fun q ↦ by
         rw [Matrix.smul_mulVec, dyad_mulVec, WithLp.toLp_smul, WithLp.toLp_smul,
           inner_smul_right, inner_smul_right, stdBasis.inner_eq_ite q j, stdBasis.inner_eq_ite i p]
         split_ifs with hqj hip <;> simp_all
       simp_rw [hcol, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     simp_rw [hrow, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  have hcompB_sub : ∀ r (p : {p : Fin 3 × Fin 3 // p.1 ≤ p.2}),
+      tensorComp stdBasis (B r) p.1.1 p.1.2 = C r p := fun r p ↦ by
+    rw [hcompB]; congr 1; ext <;> [exact min_eq_left p.2; exact max_eq_right p.2]
   have hcompa : ∀ s i, vecComp stdBasis (a s) i = c s i := fun s i ↦ by
     dsimp [a]; simp only [vecComp_def, sum_inner, real_inner_smul_left, stdBasis.inner_eq_ite]
     have hinner : ∀ p : Fin 3,
         c s p * (if p = i then (1 : ℝ) else 0) = if p = i then c s i else 0 := fun p ↦ by
       split_ifs <;> simp_all
     simp_rw [hinner, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  have hcompB' : ∀ r i j,
-      tensorComp (stdBasis.reindex σ.symm) (B r) i j = C r (σ i) (σ j) := fun r i j ↦ by
+  have hcompB' : ∀ r (p : {p : Fin 3 × Fin 3 // p.1 ≤ p.2}),
+      tensorComp (stdBasis.reindex σ.symm) (B r) p.1.1 p.1.2 =
+        C r ⟨(min (σ p.1.1) (σ p.1.2), max (σ p.1.1) (σ p.1.2)), min_le_max⟩ := fun r p ↦ by
     simp only [tensorComp_def, OrthonormalBasis.reindex_apply, Equiv.symm_symm]
-    exact hcompB r (σ i) (σ j)
+    exact hcompB r (σ p.1.1) (σ p.1.2)
   have hcompa' : ∀ s i, vecComp (stdBasis.reindex σ.symm) (a s) i = c s (σ i) := fun s i ↦ by
     simp only [vecComp_def, OrthonormalBasis.reindex_apply, Equiv.symm_symm]
     exact hcompa s (σ i)
   have h := hP A₀ stdBasis (stdBasis.reindex σ.symm) lam (fun i ↦ lam (σ i)) hv hvσ B a hB
-  simpa only [hcompB, hcompa, hcompB', hcompa'] using h
+  simpa only [hcompB_sub, hcompa, hcompB', hcompa'] using h
 
 /-- Invariance of a $P$-invariant spectral function under orthonormal basis changes within the
 degenerate $(v_i, v_j)$ eigenplane (`w k = v k`) when $\lambda_i = \lambda_j$. -/
 theorem pProperty_two_equal_frame {K P : ℕ}
-    {What : (Fin 3 → ℝ) → (Fin K → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ}
+    {What : (Fin 3 → ℝ) → (Fin K → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) →
+      (Fin P → Fin 3 → ℝ) → ℝ}
     (hP : HasPProperty What) {A₀ : Tensor3} {v w : OrthonormalBasis (Fin 3) ℝ Vec3}
     {lam : Fin 3 → ℝ} (hv : IsEigenframe A₀ v lam)
     {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     (hlam : lam i = lam j) (hwk : w k = v k)
     (B : Fin K → Tensor3) (a : Fin P → Vec3) (hB : ∀ r, IsSymTensor (B r)) :
-    What lam (fun r p q ↦ tensorComp v (B r) p q) (fun s p ↦ vecComp v (a s) p) =
-    What lam (fun r p q ↦ tensorComp w (B r) p q) (fun s p ↦ vecComp w (a s) p) :=
+    What lam (fun r p ↦ tensorComp v (B r) p.1.1 p.1.2) (fun s p ↦ vecComp v (a s) p) =
+    What lam (fun r p ↦ tensorComp w (B r) p.1.1 p.1.2) (fun s p ↦ vecComp w (a s) p) :=
   hP A₀ v w lam lam hv (isEigenframe_two_equal_of_third hv hij hik hjk hlam hwk) B a hB
 
 /-- Coalescence of two eigenvalues ($\lambda_i = \lambda_j = \lambda$ with $i, j, k$ distinct):
 the spectral representation reduces to $W_{(a)}(\lambda, \lambda_k, \mathbf{v}_k)$
 independent of $\mathbf{v}_i$ and $\mathbf{v}_j$ (`main.tex:630-631`). -/
 theorem pProperty_two_equal {K P : ℕ}
-    {What : (Fin 3 → ℝ) → (Fin K → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ}
+    {What : (Fin 3 → ℝ) → (Fin K → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) →
+      (Fin P → Fin 3 → ℝ) → ℝ}
     (hP : HasPProperty What) {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     ∃ Wa : ℝ → ℝ → Vec3 → (Fin K → Tensor3) → (Fin P → Vec3) → ℝ,
       ∀ (A₀ : Tensor3) (v : OrthonormalBasis (Fin 3) ℝ Vec3) (lam : Fin 3 → ℝ),
         IsEigenframe A₀ v lam → lam i = lam j →
         ∀ (B : Fin K → Tensor3) (a : Fin P → Vec3),
           (∀ r, IsSymTensor (B r)) →
-          What lam (fun r p q ↦ tensorComp v (B r) p q) (fun s p ↦ vecComp v (a s) p) =
+          What lam (fun r p ↦ tensorComp v (B r) p.1.1 p.1.2) (fun s p ↦ vecComp v (a s) p) =
             Wa (lam i) (lam k) (v k) B a := by
   classical
   refine ⟨fun lam0 lamk uk B a ↦
     if h : ∃ w : OrthonormalBasis (Fin 3) ℝ Vec3, w k = uk then
       What (Function.update (fun _ ↦ lam0) k lamk)
-        (fun r p q ↦ tensorComp h.choose (B r) p q) (fun s p ↦ vecComp h.choose (a s) p)
+        (fun r p ↦ tensorComp h.choose (B r) p.1.1 p.1.2) (fun s p ↦ vecComp h.choose (a s) p)
     else 0, ?_⟩
   intro A₀ v lam hv hlam B a hB; dsimp only; split_ifs with hex
   · have hlam_eq : Function.update (fun _ ↦ lam i) k (lam k) = lam := by
@@ -270,16 +290,18 @@ theorem pProperty_two_equal {K P : ℕ}
 representation reduces to $W_{(b)}(\lambda)$ independent of `{v₁, v₂, v₃}`
 (`main.tex:630, 632`). -/
 theorem pProperty_three_equal {K P : ℕ}
-    {What : (Fin 3 → ℝ) → (Fin K → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ}
+    {What : (Fin 3 → ℝ) → (Fin K → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) →
+      (Fin P → Fin 3 → ℝ) → ℝ}
     (hP : HasPProperty What) :
     ∃ Wb : ℝ → (Fin K → Tensor3) → (Fin P → Vec3) → ℝ,
       ∀ (A₀ : Tensor3) (v : OrthonormalBasis (Fin 3) ℝ Vec3) (lam : Fin 3 → ℝ) (lam0 : ℝ),
         IsEigenframe A₀ v lam → (∀ i, lam i = lam0) →
         ∀ (B : Fin K → Tensor3) (a : Fin P → Vec3),
           (∀ r, IsSymTensor (B r)) →
-          What lam (fun r p q ↦ tensorComp v (B r) p q) (fun s p ↦ vecComp v (a s) p) =
+          What lam (fun r p ↦ tensorComp v (B r) p.1.1 p.1.2) (fun s p ↦ vecComp v (a s) p) =
             Wb lam0 B a := by
-  refine ⟨fun lam0 B a ↦ What (fun _ ↦ lam0) (fun r p q ↦ tensorComp stdBasis (B r) p q)
+  refine ⟨fun lam0 B a ↦ What (fun _ ↦ lam0)
+    (fun r p ↦ tensorComp stdBasis (B r) p.1.1 p.1.2)
     (fun s p ↦ vecComp stdBasis (a s) p), ?_⟩
   intro A₀ v lam lam0 hv hlam B a hB; dsimp only
   have hA₀ : A₀ = ∑ i : Fin 3, lam0 • dyad (stdBasis i) (stdBasis i) := by
@@ -313,7 +335,8 @@ theorem appendixA_quadForm_eq_spectral {A₁ : Tensor3} {v : OrthonormalBasis (F
 /-- The spectral expression $\sum_{i=1}^3 \lambda_i (a_i)^2$ satisfies the $P$-property
 (`main.tex:643`). -/
 theorem appendixA_quadForm_hasPProperty :
-    HasPProperty (fun (lam : Fin 3 → ℝ) (_ : Fin 0 → Fin 3 → Fin 3 → ℝ) (c : Fin 1 → Fin 3 → ℝ) ↦
+    HasPProperty (fun (lam : Fin 3 → ℝ)
+      (_ : Fin 0 → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) (c : Fin 1 → Fin 3 → ℝ) ↦
       ∑ i : Fin 3, lam i * (c 0 i) ^ 2) := fun _ _ _ _ _ hv₁ hv₂ _ a _ ↦ by
   dsimp only
   rw [← appendixA_quadForm_eq_spectral hv₁ (a 0), ← appendixA_quadForm_eq_spectral hv₂ (a 0)]
@@ -360,40 +383,45 @@ theorem fintype_card_symSpectralIndex {N P : ℕ} (hN : 1 ≤ N) :
 
 /-- Scalar-valued isotropic function representation theorem for $N \ge 1$ (`main.tex:210-242`):
 $W(\mathbf{A}_r, \mathbf{a}_s)$ is scalar-valued isotropic iff there exists a $P$-invariant
-spectral function $\hat{W}(\lambda_i, A^{(r)}_{ij}, a^{(s)}_i)$ representing $W$ on every
-orthonormal eigenframe of $\mathbf{A}_1$. -/
+spectral function $\hat{W}(\lambda_i, A^{(r)}_{ij}, a^{(s)}_i)$ ($i \le j$) of the $3P + 6N - 3$
+spectral invariants representing $W$ on every orthonormal eigenframe of $\mathbf{A}_1$. -/
 theorem scalar_isotropic_iff_spectral_rep {N P : ℕ} (hN : 1 ≤ N)
     (W : (Fin N → Tensor3) → (Fin P → Vec3) → ℝ) :
     (∀ (Q : Orth3) (A : Fin N → Tensor3) (a : Fin P → Vec3),
       (∀ r, IsSymTensor (A r)) →
       W (fun r ↦ orthActTensor Q (A r)) (fun s ↦ orthActVec Q (a s)) = W A a) ↔
-    ∃ What : (Fin 3 → ℝ) → (Fin (N - 1) → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ,
+    ∃ What : (Fin 3 → ℝ) → (Fin (N - 1) → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) →
+        (Fin P → Fin 3 → ℝ) → ℝ,
       HasPProperty What ∧
       ∀ (A : Fin N → Tensor3) (a : Fin P → Vec3)
         (v : OrthonormalBasis (Fin 3) ℝ Vec3) (lam : Fin 3 → ℝ),
         (∀ r, IsSymTensor (A r)) →
         IsEigenframe (A ⟨0, hN⟩) v lam →
         W A a = What lam
-          (fun r i j ↦ tensorComp v (A ⟨r.1 + 1, by omega⟩) i j)
+          (fun r p ↦ tensorComp v (A ⟨r.1 + 1, by omega⟩) p.1.1 p.1.2)
           (fun s i ↦ vecComp v (a s) i) := by
   constructor
   · intro hiso
-    let Astd : (Fin 3 → ℝ) → (Fin (N - 1) → Fin 3 → Fin 3 → ℝ) → Fin N → Tensor3 :=
+    let Astd : (Fin 3 → ℝ) →
+        (Fin (N - 1) → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) → Fin N → Tensor3 :=
       fun lam C r ↦
         if hr : r.1 = 0 then ∑ i : Fin 3, lam i • dyad (stdBasis i) (stdBasis i)
-        else ∑ i : Fin 3, ∑ j : Fin 3, C ⟨r.1 - 1, by omega⟩ i j • dyad (stdBasis i) (stdBasis j)
+        else ∑ i : Fin 3, ∑ j : Fin 3,
+          C ⟨r.1 - 1, by omega⟩ ⟨(min i j, max i j), min_le_max⟩ •
+            dyad (stdBasis i) (stdBasis j)
     let astd : (Fin P → Fin 3 → ℝ) → Fin P → Vec3 := fun c s ↦ ∑ i : Fin 3, c s i • stdBasis i
-    let What : (Fin 3 → ℝ) → (Fin (N - 1) → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ :=
+    let What : (Fin 3 → ℝ) → (Fin (N - 1) → {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → ℝ) →
+        (Fin P → Fin 3 → ℝ) → ℝ :=
       fun lam C c ↦ W (Astd lam C) (astd c)
     have hrep : ∀ (A : Fin N → Tensor3) (a : Fin P → Vec3)
         (v : OrthonormalBasis (Fin 3) ℝ Vec3) (lam : Fin 3 → ℝ),
         (∀ r, IsSymTensor (A r)) → IsEigenframe (A ⟨0, hN⟩) v lam →
         W A a = What lam
-          (fun r i j ↦ tensorComp v (A ⟨r.1 + 1, by omega⟩) i j)
+          (fun r p ↦ tensorComp v (A ⟨r.1 + 1, by omega⟩) p.1.1 p.1.2)
           (fun s i ↦ vecComp v (a s) i) := by
       intro A a v lam hA hv; let Q : Orth3 := basisToOrth v
       have hA_conj : (fun r ↦ orthActTensor Q
-          (Astd lam (fun r' i j ↦ tensorComp v (A ⟨r'.1 + 1, by omega⟩) i j) r)) = A := by
+          (Astd lam (fun r' p ↦ tensorComp v (A ⟨r'.1 + 1, by omega⟩) p.1.1 p.1.2) r)) = A := by
         funext r; dsimp [Astd]; split_ifs with hr
         · have hr0 : r = ⟨0, hN⟩ := Fin.ext hr; subst hr0
           simp only [Q, orthActTensor_sum, orthActTensor_smul, orthActTensor_dyad,
@@ -401,27 +429,34 @@ theorem scalar_isotropic_iff_spectral_rep {N P : ℕ} (hN : 1 ≤ N)
         · have hr' : (⟨(r.1 - 1) + 1, by omega⟩ : Fin N) = r := Fin.ext (by dsimp; omega)
           simp only [Q, orthActTensor_sum, orthActTensor_smul, orthActTensor_dyad,
             orthActVec_basisToOrth_stdBasis]
-          rw [← tensor_eq_sum_tensorComp v (A ⟨(r.1 - 1) + 1, by omega⟩), hr']
+          have hsym_eq : ∀ i j : Fin 3,
+              tensorComp v (A ⟨r.1 - 1 + 1, by omega⟩) (min i j) (max i j) =
+                tensorComp v (A r) i j := fun i j ↦ by
+            rw [hr']
+            rcases le_total i j with hij | hij
+            · rw [min_eq_left hij, max_eq_right hij]
+            · rw [min_eq_right hij, max_eq_left hij, tensorComp_symm (hA r) v i j]
+          simp_rw [hsym_eq]
+          exact (tensor_eq_sum_tensorComp v (A r)).symm
       have ha_conj : (fun s ↦ orthActVec Q (astd (fun s' i ↦ vecComp v (a s') i) s)) = a := by
         funext s; dsimp [astd]
         simp only [Q, orthActVec_sum, orthActVec_smul, orthActVec_basisToOrth_stdBasis]
         exact (vec_eq_sum_vecComp v (a s)).symm
       have hAstd_sym : ∀ r, IsSymTensor
-          (Astd lam (fun r' i j ↦ tensorComp v (A ⟨r'.1 + 1, by omega⟩) i j) r) := by
+          (Astd lam (fun r' p ↦ tensorComp v (A ⟨r'.1 + 1, by omega⟩) p.1.1 p.1.2) r) := by
         intro r; dsimp [Astd]; split_ifs with hr
         · rw [isSymTensor_iff_transpose, Matrix.transpose_sum]
           exact Finset.sum_congr rfl fun i _ ↦ by rw [Matrix.transpose_smul, dyad_transpose]
         · rw [isSymTensor_iff_transpose, Matrix.transpose_sum, Finset.sum_comm]
           refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Matrix.transpose_sum]
           exact Finset.sum_congr rfl fun j _ ↦ by
-            rw [Matrix.transpose_smul, dyad_transpose,
-              tensorComp_symm (hA ⟨r.1 - 1 + 1, by omega⟩) v j i]
+            simp only [Matrix.transpose_smul, dyad_transpose, min_comm, max_comm]
       calc
         W A a = W (fun r ↦ orthActTensor Q
-              (Astd lam (fun r' i j ↦ tensorComp v (A ⟨r'.1 + 1, by omega⟩) i j) r))
+              (Astd lam (fun r' p ↦ tensorComp v (A ⟨r'.1 + 1, by omega⟩) p.1.1 p.1.2) r))
             (fun s ↦ orthActVec Q (astd (fun s' i ↦ vecComp v (a s') i) s)) := by
               rw [hA_conj, ha_conj]
-        _ = What lam (fun r i j ↦ tensorComp v (A ⟨r.1 + 1, by omega⟩) i j)
+        _ = What lam (fun r p ↦ tensorComp v (A ⟨r.1 + 1, by omega⟩) p.1.1 p.1.2)
               (fun s i ↦ vecComp v (a s) i) := hiso Q _ _ hAstd_sym
     refine ⟨What, ?_, hrep⟩
     intro A₀ v₁ v₂ lam₁ lam₂ hv₁ hv₂ B a hB
@@ -435,8 +470,10 @@ theorem scalar_isotropic_iff_spectral_rep {N P : ℕ} (hN : 1 ≤ N)
       · exact hB _
     have h0 : A ⟨0, hN⟩ = A₀ := by simp [A]
     have h1 := hrep A a v₁ lam₁ hA_sym (h0 ▸ hv₁); have h2 := hrep A a v₂ lam₂ hA_sym (h0 ▸ hv₂)
-    have hB_eq : ∀ (v : OrthonormalBasis (Fin 3) ℝ Vec3) (r : Fin (N - 1)) (i j : Fin 3),
-        tensorComp v (A ⟨r.1 + 1, by omega⟩) i j = tensorComp v (B r) i j := fun v r i j ↦ by
+    have hB_eq : ∀ (v : OrthonormalBasis (Fin 3) ℝ Vec3) (r : Fin (N - 1))
+        (p : {p : Fin 3 × Fin 3 // p.1 ≤ p.2}),
+        tensorComp v (A ⟨r.1 + 1, by omega⟩) p.1.1 p.1.2 =
+          tensorComp v (B r) p.1.1 p.1.2 := fun v r p ↦ by
       have hval : A ⟨r.1 + 1, by omega⟩ = B r := by simp [A]
       rw [hval]
     simp_rw [hB_eq] at h1 h2; exact h1.symm.trans h2
@@ -626,7 +663,8 @@ theorem example1_transverse_isotropy_rep (Wtilde : Tensor3 → Vec3 → ℝ)
   obtain ⟨What', _, hrep⟩ := (scalar_isotropic_iff_spectral_rep (by decide : 1 ≤ 1) W).1 hiso'
   refine ⟨fun lam c ↦ What' lam (fun r ↦ Fin.elim0 r) (fun _ ↦ c), ?_⟩
   intro U a v lam hU hv; have h := hrep (fun _ ↦ U) (fun _ ↦ a) v lam (fun _ ↦ hU) hv
-  have hzero : (fun (r : Fin 0) (i j : Fin 3) ↦ tensorComp v U i j) = fun r ↦ Fin.elim0 r :=
+  have hzero : (fun (r : Fin 0) (p : {p : Fin 3 × Fin 3 // p.1 ≤ p.2}) ↦
+      tensorComp v U p.1.1 p.1.2) = fun r ↦ Fin.elim0 r :=
     funext fun r ↦ Fin.elim0 r
   rw [hzero] at h; exact h
 

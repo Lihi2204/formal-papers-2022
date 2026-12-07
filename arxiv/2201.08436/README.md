@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2201.08436v1` — *A Method of Sequential Log-Convex Programming for Engineering Design*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical foundations, subproblem
 structure, damped BFGS quasi-Newton update, slack relaxation, algorithmic invariants, and
 engineering design benchmark formulations from Cody Karcher and Robert Haimes, *A Method of

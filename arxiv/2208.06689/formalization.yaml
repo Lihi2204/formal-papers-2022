@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2208.06689"
     source_category: "arxiv"
     arxiv: "2208.06689"
+    arxiv_version: "v1"
     doi: "10.1017/jsl.2023.47"
     venue: "Journal of Symbolic Logic 89 (2024), 1835-1849"
 

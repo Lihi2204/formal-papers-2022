@@ -46,7 +46,7 @@ import TauCeti.Algebra.Lie.Solvable.Derived
 # Structural Results on Nilradicals, Products, and Characteristic Nilpotency
 
 This module establishes the foundational Lie-algebraic structure theorems used throughout
-V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271v1`).
+V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271`).
 
 ## Main results
 
@@ -73,14 +73,14 @@ V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie algebras* (`arXiv:22
 
 ## Source correspondence
 
-* Section 1 of Gorbatsevich (`arXiv:2203.10271v1`): products with semisimple Lie algebras and
+* Section 1 of Gorbatsevich (`arXiv:2203.10271`): products with semisimple Lie algebras and
   characteristically nilpotent Lie algebras.
-* Section 2 of Gorbatsevich (`arXiv:2203.10271v1`): reductivity of `L ⧸ N` and generation of
+* Section 2 of Gorbatsevich (`arXiv:2203.10271`): reductivity of `L ⧸ N` and generation of
   nilpotent Lie algebras by subspaces supplementing `[N, N]`.
 
 ## Formalization Notes
 
-* In Section 1 of `arXiv:2203.10271v1`, characteristically nilpotent Lie algebras are defined as
+* In Section 1 of `arXiv:2203.10271`, characteristically nilpotent Lie algebras are defined as
   those whose derivation Lie algebra is nilpotent, and it is stated that they admit no nontrivial
   solvable extensions. For the 1-dimensional abelian Lie algebra `K`, `LieDerivation K K K` is
   1-dimensional abelian (hence nilpotent), whereas the 2-dimensional non-abelian solvable Lie

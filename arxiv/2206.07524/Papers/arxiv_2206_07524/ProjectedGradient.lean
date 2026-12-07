@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sajal Chakroborty, "Solving Fuzzy Quadratic
-   Programming Problems with a Proposed Algorithm", arXiv:2206.07524 (v1),
+   Programming Problems with a Proposed Algorithm", arXiv:2206.07524 (v2),
    https://arxiv.org/abs/2206.07524. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -14,11 +14,12 @@ public import Papers.arxiv_2206_07524.Defs
 public import PaperLib.Optimization.FirstOrder.ConvexProjection
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Projected Gradient Method for Parametric Fuzzy Quadratic Programs
 
-This module formalizes Steps 4–5 of Chakroborty's algorithm (`arXiv:2206.07524v1`, Section 4) for
+This module formalizes Steps 4–5 of Chakroborty's algorithm (`arXiv:2206.07524v2`, Section 4) for
 solving the parametric lower and upper $\alpha$-cut quadratic programming subproblems via projected
 gradient descent on `EuclideanSpace ℝ ι`:
 
@@ -41,6 +42,9 @@ gradient descent on `EuclideanSpace ℝ ι`:
 ## Main declarations
 
 - `Papers.arxiv_2206_07524.euclidQPObj`, `Papers.arxiv_2206_07524.qpGrad`,
+  `Papers.arxiv_2206_07524.exists_gradLipschitz`,
+  `Papers.arxiv_2206_07524.not_lipschitz_euclidQPObj`,
+  `Papers.arxiv_2206_07524.not_lipschitz_euclidQPObj_of_posDef`,
   `Papers.arxiv_2206_07524.euclidQPObj_sub_eq`,
   `Papers.arxiv_2206_07524.euclidQPObj_le_quadratic_upper`,
   `Papers.arxiv_2206_07524.euclidQPObj_ge_linear_lower`.
@@ -49,7 +53,8 @@ gradient descent on `EuclideanSpace ℝ ι`:
   `Papers.arxiv_2206_07524.euclidQPObj_pgStep_le`,
   `Papers.arxiv_2206_07524.antitone_euclidQPObj_pgIter`,
   `Papers.arxiv_2206_07524.pgStep_eq_self_iff_isMinOn`,
-  `Papers.arxiv_2206_07524.euclidQPObj_pgIter_sub_le`.
+  `Papers.arxiv_2206_07524.euclidQPObj_pgIter_sub_le`,
+  `Papers.arxiv_2206_07524.tendsto_euclidQPObj_pgIter`.
 - `Papers.arxiv_2206_07524.FuzzyQP.euclidLowerFeasibleSet`,
   `Papers.arxiv_2206_07524.FuzzyQP.euclidUpperFeasibleSet`,
   `Papers.arxiv_2206_07524.FuzzyQP.isClosed_euclidLowerFeasibleSet`,
@@ -58,18 +63,25 @@ gradient descent on `EuclideanSpace ℝ ι`:
   `Papers.arxiv_2206_07524.FuzzyQP.convex_euclidUpperFeasibleSet`,
   `Papers.arxiv_2206_07524.FuzzyQP.lowerPGStep`, `Papers.arxiv_2206_07524.FuzzyQP.lowerPGIter`,
   `Papers.arxiv_2206_07524.FuzzyQP.upperPGStep`, `Papers.arxiv_2206_07524.FuzzyQP.upperPGIter`,
+  `Papers.arxiv_2206_07524.FuzzyQP.tendsto_lowerObj_lowerPGIter`,
+  `Papers.arxiv_2206_07524.FuzzyQP.tendsto_upperObj_upperPGIter`,
+  `Papers.arxiv_2206_07524.FuzzyQP.exists_lowerPGIter_witness_fin2`,
   and their descent, fixed-point optimality, and $O(1/k)$ convergence corollaries.
 
 ## Source correspondence
 
-All anchors refer to `SajalFQP.tex` (`arXiv:2206.07524v1`):
+All anchors refer to `SajalFQP.tex` (`arXiv:2206.07524v2`):
 
-- Section 4, Step 4 (`SajalFQP.tex:209–217`, solving `\label{eqn: ALG 1.1}`): `euclidQPObj`,
-  `qpGrad`, `pgStep`, `pgIter`, `FuzzyQP.euclidLowerFeasibleSet`, `FuzzyQP.lowerPGStep`,
-  `FuzzyQP.lowerPGIter`, and their descent, fixed-point, and $O(1/k)$ convergence theorems.
-- Section 4, Step 5 (`SajalFQP.tex:219–227`, solving `\label{eqn: ALG 1.2}`):
-  `FuzzyQP.euclidUpperFeasibleSet`, `FuzzyQP.upperPGStep`, `FuzzyQP.upperPGIter`, and their
-  descent, fixed-point, and $O(1/k)$ convergence theorems.
+- Section 4, Step 4 (`SajalFQP.tex:209–217`, solving Eq. (6)): `euclidQPObj`,
+  `qpGrad`, `exists_gradLipschitz`, `not_lipschitz_euclidQPObj`, `pgStep`, `pgIter`,
+  `tendsto_euclidQPObj_pgIter`, `FuzzyQP.euclidLowerFeasibleSet`, `FuzzyQP.lowerPGStep`,
+  `FuzzyQP.lowerPGIter`, `FuzzyQP.tendsto_lowerObj_lowerPGIter`,
+  `FuzzyQP.exists_lowerPGIter_witness_fin2`, and their descent, fixed-point, and $O(1/k)$
+  convergence theorems.
+- Section 4, Step 5 (`SajalFQP.tex:219–227`, solving Eq. (7)):
+  `FuzzyQP.euclidUpperFeasibleSet`, `FuzzyQP.upperPGStep`, `FuzzyQP.upperPGIter`,
+  `FuzzyQP.tendsto_upperObj_upperPGIter`, and their descent, fixed-point, and $O(1/k)$
+  convergence theorems.
 
 ## Formalization Notes
 
@@ -77,14 +89,14 @@ All anchors refer to `SajalFQP.tex` (`arXiv:2206.07524v1`):
   Lipschitz constants of the quadratic objectives $z_\alpha^L$ and $z_\alpha^U$; in projected
   gradient descent $x_{k+1} = \mathrm{proj}(x_k - \frac{1}{L} \nabla z(x_k))$, $L$ is the
   Lipschitz constant of the gradient $\nabla z(x) = Q x + c$ (since a quadratic function with
-  $Q \neq 0$ is not globally Lipschitz on $\mathbb{R}^n$).
+  $Q \neq 0$ is not globally Lipschitz on $\mathbb{R}^n$, proved in `not_lipschitz_euclidQPObj`).
 - Section 4, Steps 4–5 (`SajalFQP.tex:216, 226`) refer to $\mathbb{S}_L$ and $\mathbb{S}_U$ as
-  "half spaces" and omit the nonnegativity constraint $x \ge 0$ present in (`ALG 1.1`)–(`ALG 1.2`);
+  "half spaces" and omit the nonnegativity constraint $x \ge 0$ present in Eqs. (6)–(7);
   the full feasible sets $S_L(\alpha)$ and $S_U(\alpha)$ are closed convex polyhedra given by
   intersecting $\{x \mid A_\alpha^{L,U} x \le b_\alpha^{L,U}\}$ with the nonnegative orthant.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_07524
 
@@ -108,17 +120,20 @@ private lemma inner_eq_dotProduct (u v : EuclideanSpace ℝ ι) : ⟪u, v⟫_ℝ
   simp [mul_comm]
 
 /-- Quadratic objective `cᵀ x + (1 / 2) xᵀ Q x` evaluated on `EuclideanSpace ℝ ι`. -/
-noncomputable def euclidQPObj (Q : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def euclidQPObj (Q : Matrix ι ι ℝ) (c : ι → ℝ)
+    (x : EuclideanSpace ℝ ι) : ℝ :=
   Optimization.qpObj Q c x.ofLp
 
 /-- Definitional formula for `euclidQPObj`. -/
 lemma euclidQPObj_def (Q : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    euclidQPObj Q c x = Optimization.qpObj Q c x.ofLp := rfl
+    euclidQPObj Q c x = Optimization.qpObj Q c x.ofLp := by
+  unfold euclidQPObj; rfl
 
 /-- Evaluation formula for `euclidQPObj`. -/
 @[simp, grind =]
 lemma euclidQPObj_apply (Q : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    euclidQPObj Q c x = c ⬝ᵥ x.ofLp + (1 / 2 : ℝ) * (x.ofLp ⬝ᵥ (Q *ᵥ x.ofLp)) := rfl
+    euclidQPObj Q c x = c ⬝ᵥ x.ofLp + (1 / 2 : ℝ) * (x.ofLp ⬝ᵥ (Q *ᵥ x.ofLp)) := by
+  unfold euclidQPObj; rfl
 
 /-- Evaluation of `euclidQPObj` at the origin. -/
 lemma euclidQPObj_zero (Q : Matrix ι ι ℝ) (c : ι → ℝ) : euclidQPObj Q c 0 = 0 := by
@@ -131,12 +146,14 @@ noncomputable def qpGrad (Q : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanS
 
 /-- Definitional formula for `qpGrad`. -/
 lemma qpGrad_def (Q : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    qpGrad Q c x = WithLp.toLp 2 (Q *ᵥ x.ofLp + c) := rfl
+    qpGrad Q c x = WithLp.toLp 2 (Q *ᵥ x.ofLp + c) := by
+  unfold qpGrad; rfl
 
 /-- Coordinate evaluation of `qpGrad`. -/
 @[simp, grind =]
 lemma qpGrad_apply (Q : Matrix ι ι ℝ) (c : ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    (qpGrad Q c x).ofLp = Q *ᵥ x.ofLp + c := rfl
+    (qpGrad Q c x).ofLp = Q *ᵥ x.ofLp + c := by
+  unfold qpGrad; rfl
 
 /-- Difference of gradients `qpGrad Q c y - qpGrad Q c x` equals `Q *ᵥ (y - x)`. -/
 @[simp, grind =]
@@ -152,6 +169,98 @@ theorem norm_qpGrad_sub_le {Q : Matrix ι ι ℝ} {L : ℝ}
     ‖qpGrad Q c y - qpGrad Q c x‖ ≤ L * ‖y - x‖ := by
   rw [qpGrad_sub_qpGrad]
   exact hLip (y - x)
+
+/-- Every matrix `Q` admits a strictly positive gradient Lipschitz constant `L > 0` satisfying
+`‖Q u‖₂ ≤ L ‖u‖₂` for all `u : EuclideanSpace ℝ ι`. -/
+theorem exists_gradLipschitz (Q : Matrix ι ι ℝ) :
+    ∃ L : ℝ, 0 < L ∧ ∀ u : EuclideanSpace ℝ ι, ‖WithLp.toLp 2 (Q *ᵥ u.ofLp)‖ ≤ L * ‖u‖ := by
+  let s : ℝ := ∑ i : ι, ∑ j : ι, (Q i j) ^ 2
+  have hs : 0 ≤ s := Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  refine ⟨1 + s, by linarith, fun u ↦ ?_⟩
+  have hu2 : ‖u‖ ^ 2 = ∑ j : ι, (u.ofLp j) ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [Real.norm_eq_abs, sq_abs]
+  have hq2 : ‖WithLp.toLp 2 (Q *ᵥ u.ofLp)‖ ^ 2 =
+      ∑ i : ι, (∑ j : ι, Q i j * u.ofLp j) ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [Matrix.mulVec, dotProduct, Real.norm_eq_abs, sq_abs]
+  have hcs : ∀ i : ι, (∑ j : ι, Q i j * u.ofLp j) ^ 2 ≤
+      (∑ j : ι, (Q i j) ^ 2) * ‖u‖ ^ 2 := fun i ↦ by
+    rw [hu2]
+    exact Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j ↦ Q i j) (fun j ↦ u.ofLp j)
+  have hsum : ‖WithLp.toLp 2 (Q *ᵥ u.ofLp)‖ ^ 2 ≤ ((1 + s) * ‖u‖) ^ 2 := by
+    calc ‖WithLp.toLp 2 (Q *ᵥ u.ofLp)‖ ^ 2
+        = ∑ i : ι, (∑ j : ι, Q i j * u.ofLp j) ^ 2 := hq2
+      _ ≤ ∑ i : ι, (∑ j : ι, (Q i j) ^ 2) * ‖u‖ ^ 2 :=
+          Finset.sum_le_sum fun i _ ↦ hcs i
+      _ = s * ‖u‖ ^ 2 := by rw [← Finset.sum_mul]
+      _ ≤ (1 + s) ^ 2 * ‖u‖ ^ 2 := by
+          refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
+          nlinarith
+      _ = ((1 + s) * ‖u‖) ^ 2 := by ring
+  exact le_of_sq_le_sq hsum (by positivity)
+
+/-- Counterexample showing why Steps 4–5 (`SajalFQP.tex:216, 226`) require Lipschitz constants of
+the gradient rather than of the quadratic objective: whenever `uᵀ Q u ≠ 0`, `euclidQPObj Q c` is
+not globally Lipschitz on `EuclideanSpace ℝ ι`. -/
+theorem not_lipschitz_euclidQPObj (Q : Matrix ι ι ℝ) (c : ι → ℝ)
+    {u : EuclideanSpace ℝ ι} (hu : u.ofLp ⬝ᵥ (Q *ᵥ u.ofLp) ≠ 0) (K : ℝ) :
+    ∃ x y : EuclideanSpace ℝ ι, K * ‖x - y‖ < |euclidQPObj Q c x - euclidQPObj Q c y| := by
+  have hu_ne : u ≠ 0 := by
+    intro h0
+    apply hu
+    simp [h0]
+  have hnorm_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu_ne
+  set a : ℝ := (1 / 2 : ℝ) * (u.ofLp ⬝ᵥ (Q *ᵥ u.ofLp))
+  have ha_ne : a ≠ 0 := mul_ne_zero (by norm_num) hu
+  have ha_pos : 0 < |a| := abs_pos.mpr ha_ne
+  set b : ℝ := c ⬝ᵥ u.ofLp
+  set t : ℝ := (|K| * ‖u‖ + |b| + 1) / |a|
+  have ht_pos : 0 < t := by positivity
+  refine ⟨t • u, 0, ?_⟩
+  have hdiff_norm : ‖t • u - (0 : EuclideanSpace ℝ ι)‖ = t * ‖u‖ := by
+    rw [sub_zero, norm_smul, Real.norm_of_nonneg ht_pos.le]
+  have hdiff_obj : euclidQPObj Q c (t • u) - euclidQPObj Q c 0 = t * b + t ^ 2 * a := by
+    rw [euclidQPObj_zero, sub_zero, euclidQPObj_def, show (t • u).ofLp = t • u.ofLp by rfl,
+      Optimization.qpObj_smul]
+    dsimp [a, b]
+    ring
+  have hta : t * |a| = |K| * ‖u‖ + |b| + 1 := by
+    dsimp [t]
+    field_simp [ha_pos.ne']
+  have h1 : K * ‖t • u - (0 : EuclideanSpace ℝ ι)‖ ≤ t * (|K| * ‖u‖) := by
+    rw [hdiff_norm]
+    have hK : K ≤ |K| := le_abs_self K
+    nlinarith [mul_nonneg ht_pos.le hnorm_pos.le]
+  have h2 : t * (|K| * ‖u‖) < t ^ 2 * |a| - t * |b| := by
+    have hlt : |K| * ‖u‖ < t * |a| - |b| := by linarith
+    have hmul := mul_lt_mul_of_pos_left hlt ht_pos
+    nlinarith
+  have h3 : t ^ 2 * |a| - t * |b| ≤ |t * b + t ^ 2 * a| := by
+    have htri : |t ^ 2 * a| - |t * b| ≤ |t * b + t ^ 2 * a| := by
+      have := abs_sub_abs_le_abs_sub (t ^ 2 * a) (-(t * b))
+      simpa [sub_neg_eq_add, add_comm] using this
+    have habs1 : |t ^ 2 * a| = t ^ 2 * |a| := by rw [abs_mul, abs_of_nonneg (sq_nonneg t)]
+    have habs2 : |t * b| = t * |b| := by rw [abs_mul, abs_of_nonneg ht_pos.le]
+    linarith
+  rw [hdiff_obj]
+  linarith
+
+/-- In particular, for any nonempty index type `ι` and positive definite `Q`, `euclidQPObj Q c` is
+not globally Lipschitz on `EuclideanSpace ℝ ι`. -/
+theorem not_lipschitz_euclidQPObj_of_posDef [Nonempty ι] {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
+    (c : ι → ℝ) (K : ℝ) :
+    ∃ x y : EuclideanSpace ℝ ι, K * ‖x - y‖ < |euclidQPObj Q c x - euclidQPObj Q c y| := by
+  classical
+  obtain ⟨i₀⟩ := ‹Nonempty ι›
+  let u : EuclideanSpace ℝ ι := WithLp.toLp 2 (Pi.single i₀ 1)
+  have hu_ne : u.ofLp ≠ 0 := by
+    intro h0
+    have := congr_fun h0 i₀
+    simp [u] at this
+  have hpos : 0 < u.ofLp ⬝ᵥ (Q *ᵥ u.ofLp) := by
+    simpa using hQ.dotProduct_mulVec_pos hu_ne
+  exact not_lipschitz_euclidQPObj Q c hpos.ne' K
 
 /-- Exact second-order Taylor identity for `euclidQPObj` when `Q` is symmetric. -/
 theorem euclidQPObj_sub_eq {Q : Matrix ι ι ℝ} (hQ : Q.IsSymm) (c : ι → ℝ)
@@ -199,18 +308,19 @@ section ProjectedGradient
 variable {ι : Type*} [Fintype ι]
 
 /-- Single projected gradient step `proj_C (x - (1 / L) • ∇q(x))` on `EuclideanSpace ℝ ι`. -/
-noncomputable def pgStep (Q : Matrix ι ι ℝ) (c : ι → ℝ) (C : Set (EuclideanSpace ℝ ι)) (L : ℝ)
-    (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def pgStep (Q : Matrix ι ι ℝ) (c : ι → ℝ) (C : Set (EuclideanSpace ℝ ι))
+    (L : ℝ) (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   Optimization.convexProj C (x - (1 / L) • qpGrad Q c x)
 
 /-- Definitional formula for `pgStep`. -/
 lemma pgStep_def (Q : Matrix ι ι ℝ) (c : ι → ℝ) (C : Set (EuclideanSpace ℝ ι)) (L : ℝ)
     (x : EuclideanSpace ℝ ι) :
-    pgStep Q c C L x = Optimization.convexProj C (x - (1 / L) • qpGrad Q c x) := rfl
+    pgStep Q c C L x = Optimization.convexProj C (x - (1 / L) • qpGrad Q c x) := by
+  unfold pgStep; rfl
 
 /-- Projected gradient iteration sequence `x_{k+1} = pgStep Q c C L x_k` initialized at `x₀`. -/
-noncomputable def pgIter (Q : Matrix ι ι ℝ) (c : ι → ℝ) (C : Set (EuclideanSpace ℝ ι)) (L : ℝ)
-    (x₀ : EuclideanSpace ℝ ι) : ℕ → EuclideanSpace ℝ ι
+@[expose] noncomputable def pgIter (Q : Matrix ι ι ℝ) (c : ι → ℝ) (C : Set (EuclideanSpace ℝ ι))
+    (L : ℝ) (x₀ : EuclideanSpace ℝ ι) : ℕ → EuclideanSpace ℝ ι
   | 0 => x₀
   | k + 1 => pgStep Q c C L (pgIter Q c C L x₀ k)
 
@@ -218,7 +328,8 @@ noncomputable def pgIter (Q : Matrix ι ι ℝ) (c : ι → ℝ) (C : Set (Eucli
 @[simp, grind =]
 lemma pgIter_zero (Q : Matrix ι ι ℝ) (c : ι → ℝ) (C : Set (EuclideanSpace ℝ ι)) (L : ℝ)
     (x₀ : EuclideanSpace ℝ ι) :
-    pgIter Q c C L x₀ 0 = x₀ := rfl
+    pgIter Q c C L x₀ 0 = x₀ := by
+  unfold pgIter; rfl
 
 /-- Inductive step `pgIter ... (k + 1) = pgStep ... (pgIter ... k)`. -/
 @[simp, grind =]
@@ -447,6 +558,38 @@ theorem euclidQPObj_pgIter_sub_le {Q : Matrix ι ι ℝ} (hQ : Q.PosSemidef) {L 
           linarith
   exact hsum_lower.trans hsum_upper
 
+/-- Asymptotic convergence of objective values `euclidQPObj Q c (pgIter Q c C L x₀ k)` to the
+minimum value `euclidQPObj Q c xStar` as `k → ∞`. -/
+theorem tendsto_euclidQPObj_pgIter {Q : Matrix ι ι ℝ} (hQ : Q.PosSemidef) {L : ℝ} (hL : 0 < L)
+    (hLip : ∀ u : EuclideanSpace ℝ ι, ‖WithLp.toLp 2 (Q *ᵥ u.ofLp)‖ ≤ L * ‖u‖)
+    {C : Set (EuclideanSpace ℝ ι)} (hCcl : IsClosed C) (hC : Convex ℝ C)
+    (c : ι → ℝ) {x₀ xStar : EuclideanSpace ℝ ι} (hx₀ : x₀ ∈ C)
+    (hxStar : xStar ∈ C) (hmin : IsMinOn (euclidQPObj Q c) C xStar) :
+    Filter.Tendsto (fun k ↦ euclidQPObj Q c (pgIter Q c C L x₀ k))
+      Filter.atTop (nhds (euclidQPObj Q c xStar)) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨N, hN⟩ := exists_nat_gt (((L / 2) * ‖x₀ - xStar‖ ^ 2) / ε)
+  refine ⟨max N 1, fun k hk ↦ ?_⟩
+  have hk1 : 1 ≤ k := le_trans (le_max_right N 1) hk
+  have hkN : N ≤ k := le_trans (le_max_left N 1) hk
+  have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one hk1)
+  have hmem : pgIter Q c C L x₀ k ∈ C := pgIter_mem Q c hCcl hC L hx₀ k
+  have hge : 0 ≤ euclidQPObj Q c (pgIter Q c C L x₀ k) - euclidQPObj Q c xStar :=
+    sub_nonneg.mpr (hmin hmem)
+  have hrate := euclidQPObj_pgIter_sub_le hQ hL hLip hCcl hC c hx₀ hxStar k
+  have hdiv : euclidQPObj Q c (pgIter Q c C L x₀ k) - euclidQPObj Q c xStar ≤
+      ((L / 2) * ‖x₀ - xStar‖ ^ 2) / k :=
+    (le_div_iff₀ hk_pos).mpr (by simpa [mul_comm] using hrate)
+  have hlt_k : (((L / 2) * ‖x₀ - xStar‖ ^ 2) / ε) < k :=
+    lt_of_lt_of_le hN (Nat.cast_le.mpr hkN)
+  have hlt_eps : ((L / 2) * ‖x₀ - xStar‖ ^ 2) / k < ε := by
+    rw [div_lt_iff₀ hk_pos]
+    have := (div_lt_iff₀ hε).mp hlt_k
+    linarith
+  rw [Real.dist_eq, abs_of_nonneg hge]
+  exact lt_of_le_of_lt hdiv hlt_eps
+
 end ProjectedGradient
 
 /-! ### Section 4 (Steps 4–5): Specialization to `FuzzyQP` $\alpha$-Cut Subproblems -/
@@ -457,33 +600,37 @@ section EuclidFeasible
 
 variable {ι κ : Type*} [Fintype ι] (P : FuzzyQP ι κ)
 
-/-- Euclidean feasible set `S_L(α)` in `EuclideanSpace ℝ ι` for the lower-bound QP (`ALG 1.1`). -/
+/-- Euclidean feasible set `S_L(α)` in `EuclideanSpace ℝ ι` for the lower-bound QP (Eq. (6)). -/
 def euclidLowerFeasibleSet (α : ℝ) : Set (EuclideanSpace ℝ ι) :=
   WithLp.toLp 2 '' P.lowerFeasibleSet α
 
 /-- Definitional formula for `FuzzyQP.euclidLowerFeasibleSet`. -/
 lemma euclidLowerFeasibleSet_def (α : ℝ) :
-    P.euclidLowerFeasibleSet α = WithLp.toLp 2 '' P.lowerFeasibleSet α := rfl
+    P.euclidLowerFeasibleSet α = WithLp.toLp 2 '' P.lowerFeasibleSet α := by
+  unfold euclidLowerFeasibleSet; rfl
 
 /-- Membership characterization for `FuzzyQP.euclidLowerFeasibleSet`. -/
 @[simp, grind =]
 lemma mem_euclidLowerFeasibleSet_iff {α : ℝ} {x : EuclideanSpace ℝ ι} :
-    x ∈ P.euclidLowerFeasibleSet α ↔ x.ofLp ∈ P.lowerFeasibleSet α :=
-  ⟨by rintro ⟨y, hy, rfl⟩; exact hy, fun hx ↦ ⟨x.ofLp, hx, by ext i; rfl⟩⟩
+    x ∈ P.euclidLowerFeasibleSet α ↔ x.ofLp ∈ P.lowerFeasibleSet α := by
+  unfold euclidLowerFeasibleSet
+  exact ⟨by rintro ⟨y, hy, rfl⟩; exact hy, fun hx ↦ ⟨x.ofLp, hx, by ext i; rfl⟩⟩
 
-/-- Euclidean feasible set `S_U(α)` in `EuclideanSpace ℝ ι` for the upper-bound QP (`ALG 1.2`). -/
+/-- Euclidean feasible set `S_U(α)` in `EuclideanSpace ℝ ι` for the upper-bound QP (Eq. (7)). -/
 def euclidUpperFeasibleSet (α : ℝ) : Set (EuclideanSpace ℝ ι) :=
   WithLp.toLp 2 '' P.upperFeasibleSet α
 
 /-- Definitional formula for `FuzzyQP.euclidUpperFeasibleSet`. -/
 lemma euclidUpperFeasibleSet_def (α : ℝ) :
-    P.euclidUpperFeasibleSet α = WithLp.toLp 2 '' P.upperFeasibleSet α := rfl
+    P.euclidUpperFeasibleSet α = WithLp.toLp 2 '' P.upperFeasibleSet α := by
+  unfold euclidUpperFeasibleSet; rfl
 
 /-- Membership characterization for `FuzzyQP.euclidUpperFeasibleSet`. -/
 @[simp, grind =]
 lemma mem_euclidUpperFeasibleSet_iff {α : ℝ} {x : EuclideanSpace ℝ ι} :
-    x ∈ P.euclidUpperFeasibleSet α ↔ x.ofLp ∈ P.upperFeasibleSet α :=
-  ⟨by rintro ⟨y, hy, rfl⟩; exact hy, fun hx ↦ ⟨x.ofLp, hx, by ext i; rfl⟩⟩
+    x ∈ P.euclidUpperFeasibleSet α ↔ x.ofLp ∈ P.upperFeasibleSet α := by
+  unfold euclidUpperFeasibleSet
+  exact ⟨by rintro ⟨y, hy, rfl⟩; exact hy, fun hx ↦ ⟨x.ofLp, hx, by ext i; rfl⟩⟩
 
 private lemma isClosed_nonnegQPFeasibleSet (A : Matrix κ ι ℝ) (b : κ → ℝ) :
     IsClosed (nonnegQPFeasibleSet A b) := by
@@ -543,41 +690,49 @@ section LowerAndUpperPG
 
 variable {ι κ : Type*} [Fintype ι] (P : FuzzyQP ι κ)
 
-/-- Projected gradient step for the lower $\alpha$-cut QP (`ALG 1.1`, Step 4). -/
-noncomputable def lowerPGStep (α L : ℝ) (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+/-- Projected gradient step for the lower $\alpha$-cut QP (Eq. (6), Step 4). -/
+@[expose] noncomputable def lowerPGStep (α L : ℝ) (x : EuclideanSpace ℝ ι) :
+    EuclideanSpace ℝ ι :=
   pgStep (P.lowerQuad α) (P.lowerCost α) (P.euclidLowerFeasibleSet α) L x
 
 /-- Definitional formula for `FuzzyQP.lowerPGStep`. -/
 lemma lowerPGStep_def (α L : ℝ) (x : EuclideanSpace ℝ ι) :
     P.lowerPGStep α L x =
-      pgStep (P.lowerQuad α) (P.lowerCost α) (P.euclidLowerFeasibleSet α) L x := rfl
+      pgStep (P.lowerQuad α) (P.lowerCost α) (P.euclidLowerFeasibleSet α) L x := by
+  unfold lowerPGStep; rfl
 
-/-- Projected gradient sequence for the lower $\alpha$-cut QP (`ALG 1.1`, Step 4). -/
-noncomputable def lowerPGIter (α L : ℝ) (x₀ : EuclideanSpace ℝ ι) : ℕ → EuclideanSpace ℝ ι :=
+/-- Projected gradient sequence for the lower $\alpha$-cut QP (Eq. (6), Step 4). -/
+@[expose] noncomputable def lowerPGIter (α L : ℝ) (x₀ : EuclideanSpace ℝ ι) :
+    ℕ → EuclideanSpace ℝ ι :=
   pgIter (P.lowerQuad α) (P.lowerCost α) (P.euclidLowerFeasibleSet α) L x₀
 
 /-- Definitional formula for `FuzzyQP.lowerPGIter`. -/
 lemma lowerPGIter_def (α L : ℝ) (x₀ : EuclideanSpace ℝ ι) :
     P.lowerPGIter α L x₀ =
-      pgIter (P.lowerQuad α) (P.lowerCost α) (P.euclidLowerFeasibleSet α) L x₀ := rfl
+      pgIter (P.lowerQuad α) (P.lowerCost α) (P.euclidLowerFeasibleSet α) L x₀ := by
+  unfold lowerPGIter; rfl
 
-/-- Projected gradient step for the upper $\alpha$-cut QP (`ALG 1.2`, Step 5). -/
-noncomputable def upperPGStep (α L : ℝ) (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+/-- Projected gradient step for the upper $\alpha$-cut QP (Eq. (7), Step 5). -/
+@[expose] noncomputable def upperPGStep (α L : ℝ) (x : EuclideanSpace ℝ ι) :
+    EuclideanSpace ℝ ι :=
   pgStep (P.upperQuad α) (P.upperCost α) (P.euclidUpperFeasibleSet α) L x
 
 /-- Definitional formula for `FuzzyQP.upperPGStep`. -/
 lemma upperPGStep_def (α L : ℝ) (x : EuclideanSpace ℝ ι) :
     P.upperPGStep α L x =
-      pgStep (P.upperQuad α) (P.upperCost α) (P.euclidUpperFeasibleSet α) L x := rfl
+      pgStep (P.upperQuad α) (P.upperCost α) (P.euclidUpperFeasibleSet α) L x := by
+  unfold upperPGStep; rfl
 
-/-- Projected gradient sequence for the upper $\alpha$-cut QP (`ALG 1.2`, Step 5). -/
-noncomputable def upperPGIter (α L : ℝ) (x₀ : EuclideanSpace ℝ ι) : ℕ → EuclideanSpace ℝ ι :=
+/-- Projected gradient sequence for the upper $\alpha$-cut QP (Eq. (7), Step 5). -/
+@[expose] noncomputable def upperPGIter (α L : ℝ) (x₀ : EuclideanSpace ℝ ι) :
+    ℕ → EuclideanSpace ℝ ι :=
   pgIter (P.upperQuad α) (P.upperCost α) (P.euclidUpperFeasibleSet α) L x₀
 
 /-- Definitional formula for `FuzzyQP.upperPGIter`. -/
 lemma upperPGIter_def (α L : ℝ) (x₀ : EuclideanSpace ℝ ι) :
     P.upperPGIter α L x₀ =
-      pgIter (P.upperQuad α) (P.upperCost α) (P.euclidUpperFeasibleSet α) L x₀ := rfl
+      pgIter (P.upperQuad α) (P.upperCost α) (P.euclidUpperFeasibleSet α) L x₀ := by
+  unfold upperPGIter; rfl
 
 /-- Feasibility of `FuzzyQP.lowerPGStep` when `P.euclidLowerFeasibleSet α` is nonempty. -/
 theorem lowerPGStep_mem {α : ℝ} (hne : (P.euclidLowerFeasibleSet α).Nonempty) (L : ℝ)
@@ -677,7 +832,104 @@ theorem upperObj_upperPGIter_sub_le {α L : ℝ} (hQ : (P.upperQuad α).PosSemid
   euclidQPObj_pgIter_sub_le hQ hL hLip (P.isClosed_euclidUpperFeasibleSet α)
     (P.convex_euclidUpperFeasibleSet α) (P.upperCost α) hx₀ hxStar k
 
+/-- Asymptotic objective convergence of `FuzzyQP.lowerPGIter` to the minimum value of
+`P.lowerObj α` on `S_L(α)`. -/
+theorem tendsto_lowerObj_lowerPGIter {α L : ℝ} (hQ : (P.lowerQuad α).PosSemidef) (hL : 0 < L)
+    (hLip : ∀ u : EuclideanSpace ℝ ι, ‖WithLp.toLp 2 (P.lowerQuad α *ᵥ u.ofLp)‖ ≤ L * ‖u‖)
+    {x₀ xStar : EuclideanSpace ℝ ι} (hx₀ : x₀ ∈ P.euclidLowerFeasibleSet α)
+    (hxStar : xStar ∈ P.euclidLowerFeasibleSet α)
+    (hmin : IsMinOn (fun z : EuclideanSpace ℝ ι ↦ P.lowerObj α z.ofLp)
+      (P.euclidLowerFeasibleSet α) xStar) :
+    Filter.Tendsto (fun k ↦ P.lowerObj α (P.lowerPGIter α L x₀ k).ofLp)
+      Filter.atTop (nhds (P.lowerObj α xStar.ofLp)) :=
+  tendsto_euclidQPObj_pgIter hQ hL hLip (P.isClosed_euclidLowerFeasibleSet α)
+    (P.convex_euclidLowerFeasibleSet α) (P.lowerCost α) hx₀ hxStar hmin
+
+/-- Asymptotic objective convergence of `FuzzyQP.upperPGIter` to the minimum value of
+`P.upperObj α` on `S_U(α)`. -/
+theorem tendsto_upperObj_upperPGIter {α L : ℝ} (hQ : (P.upperQuad α).PosSemidef) (hL : 0 < L)
+    (hLip : ∀ u : EuclideanSpace ℝ ι, ‖WithLp.toLp 2 (P.upperQuad α *ᵥ u.ofLp)‖ ≤ L * ‖u‖)
+    {x₀ xStar : EuclideanSpace ℝ ι} (hx₀ : x₀ ∈ P.euclidUpperFeasibleSet α)
+    (hxStar : xStar ∈ P.euclidUpperFeasibleSet α)
+    (hmin : IsMinOn (fun z : EuclideanSpace ℝ ι ↦ P.upperObj α z.ofLp)
+      (P.euclidUpperFeasibleSet α) xStar) :
+    Filter.Tendsto (fun k ↦ P.upperObj α (P.upperPGIter α L x₀ k).ofLp)
+      Filter.atTop (nhds (P.upperObj α xStar.ofLp)) :=
+  tendsto_euclidQPObj_pgIter hQ hL hLip (P.isClosed_euclidUpperFeasibleSet α)
+    (P.convex_euclidUpperFeasibleSet α) (P.upperCost α) hx₀ hxStar hmin
+
 end LowerAndUpperPG
+
+/-- Non-vacuity witness for Steps 4–5 (`SajalFQP.tex:209–227`): there exist a nontrivial
+two-variable `FuzzyQP`, Lipschitz constant `L > 0`, initial point `x₀`, and nonzero minimizer
+`x*` satisfying every hypothesis of `lowerObj_lowerPGIter_sub_le` and
+`tendsto_lowerObj_lowerPGIter`. -/
+theorem exists_lowerPGIter_witness_fin2 :
+    ∃ (P : FuzzyQP (Fin 2) (Fin 2)) (L : ℝ) (x₀ xStar : EuclideanSpace ℝ (Fin 2)),
+      xStar ≠ 0 ∧
+      (P.lowerQuad 1).PosDef ∧
+      0 < L ∧
+      (∀ u : EuclideanSpace ℝ (Fin 2), ‖WithLp.toLp 2 (P.lowerQuad 1 *ᵥ u.ofLp)‖ ≤ L * ‖u‖) ∧
+      x₀ ∈ P.euclidLowerFeasibleSet 1 ∧
+      xStar ∈ P.euclidLowerFeasibleSet 1 ∧
+      IsMinOn (fun z : EuclideanSpace ℝ (Fin 2) ↦ P.lowerObj 1 z.ofLp)
+        (P.euclidLowerFeasibleSet 1) xStar := by
+  let c : TriangularFuzzyNum := ⟨-2, -2, -2, le_rfl, le_rfl⟩
+  let q : TriangularFuzzyNum := ⟨2, 2, 2, le_rfl, le_rfl⟩
+  let z0 : TriangularFuzzyNum := ⟨0, 0, 0, le_rfl, le_rfl⟩
+  let o1 : TriangularFuzzyNum := ⟨1, 1, 1, le_rfl, le_rfl⟩
+  let b : TriangularFuzzyNum := ⟨1, 1, 1, le_rfl, le_rfl⟩
+  let P : FuzzyQP (Fin 2) (Fin 2) :=
+    { cost := ![c, c]
+      quad := ![![q, z0], ![z0, q]]
+      mat := ![![o1, z0], ![z0, o1]]
+      rhs := ![b, b] }
+  let x₀ : EuclideanSpace ℝ (Fin 2) := 0
+  let xStar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
+  have hQeq : P.lowerQuad 1 = (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [P, q, z0]
+  have hQ : (P.lowerQuad 1).PosDef := by
+    rw [hQeq]
+    exact Matrix.PosDef.one.smul (by norm_num)
+  have hLip : ∀ u : EuclideanSpace ℝ (Fin 2),
+      ‖WithLp.toLp 2 (P.lowerQuad 1 *ᵥ u.ofLp)‖ ≤ (2 : ℝ) * ‖u‖ := by
+    intro u
+    have hmul : WithLp.toLp 2 (P.lowerQuad 1 *ᵥ u.ofLp) = (2 : ℝ) • u := by
+      ext i
+      rw [hQeq]
+      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    rw [hmul, norm_smul, Real.norm_of_nonneg (by norm_num)]
+  have hx₀ : x₀ ∈ P.euclidLowerFeasibleSet 1 := by
+    rw [P.mem_euclidLowerFeasibleSet_iff, P.mem_lowerFeasibleSet_iff, isNonnegQPFeasible_iff]
+    refine ⟨fun i ↦ ?_, fun j ↦ ?_⟩
+    · fin_cases i <;>
+        simp [P, o1, z0, b, x₀, Matrix.mulVec, dotProduct]
+    · fin_cases j <;> simp [x₀]
+  have hxStar : xStar ∈ P.euclidLowerFeasibleSet 1 := by
+    rw [P.mem_euclidLowerFeasibleSet_iff, P.mem_lowerFeasibleSet_iff, isNonnegQPFeasible_iff]
+    refine ⟨fun i ↦ ?_, fun j ↦ ?_⟩
+    · fin_cases i <;>
+        simp [P, o1, z0, b, xStar, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    · fin_cases j <;> simp [xStar]
+  have hmin : IsMinOn (fun z : EuclideanSpace ℝ (Fin 2) ↦ P.lowerObj 1 z.ofLp)
+      (P.euclidLowerFeasibleSet 1) xStar := by
+    intro z _
+    have hc : P.lowerCost 1 = ![-2, -2] := by
+      ext j; fin_cases j <;> simp [P, c]
+    have hval : ∀ v : Fin 2 → ℝ, P.lowerObj 1 v = (v 0 - 1) ^ 2 + (v 1 - 1) ^ 2 - 2 := by
+      intro v
+      rw [lowerObj_def, Optimization.qpObj_def, hQeq, hc]
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]
+      ring
+    change P.lowerObj 1 xStar.ofLp ≤ P.lowerObj 1 z.ofLp
+    rw [hval, hval]
+    simp only [xStar, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    nlinarith [sq_nonneg (z.ofLp 0 - 1), sq_nonneg (z.ofLp 1 - 1)]
+  have hne : xStar ≠ 0 := by
+    intro h0
+    have hval := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v.ofLp 0) h0
+    simp [xStar] at hval
+  exact ⟨P, 2, x₀, xStar, hne, hQ, by norm_num, hLip, hx₀, hxStar, hmin⟩
 
 end FuzzyQP
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shun Watanabe, "On Sub-optimality of Random
-   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v1),
+   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v2),
    https://arxiv.org/abs/2201.13005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes the general sequential product testing scheme and operational error-event
 region comparison from Section VI ("Sequential Scheme for Product of BSDS") of Shun Watanabe,
-*"On Sub-optimality of Random Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v1`),
+*"On Sub-optimality of Random Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v2`),
 under standard Lean axioms:
 
 1. **Product source and sequential product scheme**:
@@ -54,7 +54,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v1`), Section VI
+Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v2`), Section VI
 (sequential product scheme error analysis and Figure 1(a)–(b) operational error-event regions).
 
 ## Formalization Notes

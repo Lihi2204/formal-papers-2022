@@ -16,16 +16,16 @@ public import PaperLib.Combinatorics.HereditaryGraph.P5KiteReduction
 import PaperLib.Combinatorics.HereditaryGraph.TwoK2Coloring
 
 /-!
-# Induction on Clique Number (Lemma `lem:omega+2`) and Small-`ω` Colorability
+# Induction on Clique Number (Lemma 1) and Small-`ω` Colorability
 
-This module formalizes Lemma `\label{lem:omega+2}` (`omega_plus_two_colorable`) of
+This module formalizes Lemma 1 (`omega_plus_two_colorable`) of
 `arXiv:2204.08631v1` (*Coloring ($P_5$, kite)-free graphs*, Huang–Ju–Karthick), along with its
 clique-free specialization for `(2K_2, K_3 + K_1, C_5 + K_1)`-free graphs and small-`ω` bounds
 (`ω ≤ 2 → χ ≤ 3`, `ω ≤ 3 → χ ≤ 4`, `ω ≤ 4 → χ ≤ 6`).
 
 ## Main declarations
 
-- `Papers.arxiv_2204_08631.omega_plus_two_colorable` (Lemma `\label{lem:omega+2}`):
+- `Papers.arxiv_2204_08631.omega_plus_two_colorable` (Lemma 1):
   hereditary class step `ω ≤ m → χ ≤ q` implies `ω ≤ m + 1 → χ ≤ q + 2` when non-neighborhoods
   induce bipartite subgraphs.
 - `Papers.arxiv_2204_08631.colorable_add_two_of_isReducedP5KiteFree_of_cliqueFree`
@@ -171,7 +171,7 @@ theorem colorable_four_of_isReducedP5KiteFree_of_cliqueFree_four
   colorable_four_of_twoK2Graph_free_of_cliqueFree_four hG.twoK2 hK4
 
 /-- Every finite `(2K_2, K_3 + K_1, C_5 + K_1, K_5)`-free graph is `6`-colorable (cited
-in Section 1 from Brause–Geißer 2021 + Gaspers–Huang 2019 + Lemma `\label{lem:omega+2}`). -/
+in Section 1 from Brause–Geißer 2021 + Gaspers–Huang 2019 + Lemma 1). -/
 theorem colorable_six_of_isReducedP5KiteFree_of_cliqueFree_five
     {V : Type*} [Finite V] {G : SimpleGraph V}
     (hG : IsReducedP5KiteFree G) (hK5 : G.CliqueFree 5) :
@@ -179,7 +179,7 @@ theorem colorable_six_of_isReducedP5KiteFree_of_cliqueFree_five
   colorable_add_two_of_isReducedP5KiteFree_of_cliqueFree_finite (m := 4) (q := 4)
     (fun hH hK4 ↦ colorable_four_of_isReducedP5KiteFree_of_cliqueFree_four hH hK4) hG hK5
 
-/-- Baseline linear bound from `lem:omega+2` + Gaspers–Huang (`ω ≥ 3`): every finite
+/-- Baseline linear bound from Lemma 1 + Gaspers–Huang (`ω ≥ 3`): every finite
 `(2K_2, K_3 + K_1, C_5 + K_1)`-free graph satisfies `χ(G) ≤ 2ω(G) - 2` for `ω(G) ≥ 3`. -/
 theorem colorable_linear_two_omega_minus_two_of_isReducedP5KiteFree.{u} :
     ∀ k : ℕ, ∀ {V : Type u} [Finite V] {G : SimpleGraph V},

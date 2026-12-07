@@ -22,7 +22,7 @@ This module assembles the Section 5 bivariate generating-series expansions (`Phi
 analytic $q$-series identities and $z = 1$ derivative (`PhiIdentities`), and the formal
 power-series positivity and analytic evaluation bridge (`PhiPositivity`) to establish the
 combinatorial $M_2$-rank expansion of $\phi(q)$ and the main Beck-type Theorem 5.1 for
-`arXiv:2202.03329v1` under standard Lean axioms.
+`arXiv:2202.03329v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ combinatorial $M_2$-rank expansion of $\phi(q)$ and the main Beck-type Theorem 5
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.03329v1`):
+Source file: `main.tex` (`arXiv:2202.03329v2`):
 
 - Section 5 (line 562): `mockThetaPhi_eq_tsum_doEven_sub_doOdd`.
 - Section 5, Theorem 5.1 (, , lines 586--590):

@@ -1,5 +1,7 @@
 # Locally Repairable Codes with Minimum Distance $7$ and Locality $2$ (`arXiv:2207.02994v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of Yuan Gao and Siman Yang, *Some results on locally repairable codes with minimum distance $7$ and locality $2$* (`arXiv:2207.02994v1`).
 
 ## Formalization Notes

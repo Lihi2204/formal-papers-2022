@@ -22,7 +22,7 @@ This module formalizes the foundational definitions, linear-programming duality 
 threshold characterizations, equivalence invariance, and motivating conjectures for
 $d$-dimensional $(0,1)$-matrices of order $n$ (`(Fin d → Fin n) → Bool`) from the Introduction and
 Section 1 of Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of
-order $2$* (`arXiv:2210.12405v1`):
+order $2$* (`arXiv:2210.12405v3`):
 
 1. **Support, hyperplanes, and matrix equivalence**: support `multiSupport`, hyperplanes
    `multiHyperplane` of cardinality $n^{d - 1}$ (`card_multiHyperplane`), multi-index
@@ -110,7 +110,7 @@ order $2$* (`arXiv:2210.12405v1`):
 ## Source correspondence
 
 Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of order $2$*,
-`arXiv:2210.12405v1`, Introduction and Section 1:
+`arXiv:2210.12405v3`, Introduction and Section 1:
 - Introduction (lines 47–55) and Section 1 (`\label{sec-prelim}`, lines 74–90):
   `multiSupport`, `multiHyperplane`, `card_multiHyperplane`,
   `reindexMultiIndexEquiv`, `reindexMultiMatrix`, `IsMultiMatrixEquiv`,
@@ -1224,7 +1224,7 @@ lemma hasUnitFractionDeficiency_def {d n : ℕ} (A : (Fin d → Fin n) → Bool)
     HasUnitFractionDeficiency A ↔ ∃ m : ℕ, 1 ≤ m ∧ deficiency A = 1 / (m : ℝ) := .rfl
 
 /-- **Unique Optimal Cover Conjecture** (Taranenko, *Discrete Math.* 344 (2021), Paper No. 112447;
-refuted at $n = 2, d = 9$ in `arXiv:2210.12405v1`): every extremal multidimensional matrix has a
+refuted at $n = 2, d = 9$ in `arXiv:2210.12405v3`): every extremal multidimensional matrix has a
 unique optimal hyperplane cover. -/
 def UniqueOptimalCoverConjecture : Prop :=
   ∀ (d n : ℕ) (A : (Fin d → Fin n) → Bool), IsExtremalMultiMatrix A → HasUniqueOptimalCover A
@@ -1240,7 +1240,7 @@ lemma uniqueOptimalCoverConjecture_iff :
         IsExtremalMultiMatrix A → HasUniqueOptimalCover A := .rfl
 
 /-- **Deficiency Multiples Conjecture** (Taranenko, *Discrete Math.* 344 (2021), Paper No. 112447;
-refuted at $n = 2, d = 9$ in `arXiv:2210.12405v1`): in every optimal hyperplane cover of an
+refuted at $n = 2, d = 9$ in `arXiv:2210.12405v3`): in every optimal hyperplane cover of an
 extremal multidimensional matrix, all weights are integer multiples of the deficiency. -/
 def DeficiencyMultiplesConjecture : Prop :=
   ∀ (d n : ℕ) (A : (Fin d → Fin n) → Bool),

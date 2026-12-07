@@ -24,7 +24,7 @@ import CslibFrontier.Tactic.PolyTime
 import Mathlib.Data.List.GetD
 
 /-!
-# Encodable Advice Generation Instances and `NP` Membership (Section 6)
+# Encodable Advice Generation Instances and `NP` Membership (Section 5)
 
 Defines the concrete poly-time encodable representation `RawAGInstance` of an Advice Generation
 instance (`main.tex:872-909`), the three decision languages `AGMRMLang`, `AGMRMOneGtOneLang`
@@ -166,9 +166,9 @@ theorem computableInPolyTime_isWellFormedBool :
       (univ.filter fun r : Fin x.numRounds => r.val ∈ (x.agents[i]).1.1.1).card
   req_le_card := fun _ => Nat.min_le_right _ _
   numLabels := fun i => (x.agents[i]).1.2.length
-  cost := fun i t => max 1 ((x.agents[i]).1.2[t])
-  cost_pos := fun _ _ => Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_max_left _ _)
-  budget := fun i => (x.agents[i]).2
+  cost := fun i t => ((max 1 ((x.agents[i]).1.2[t]) : ℕ) : ℝ)
+  cost_pos := fun _ _ => Nat.cast_pos.2 (Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_max_left _ _))
+  budget := fun i => ((x.agents[i]).2 : ℝ)
   edgeInGR := fun e => x.restrictedEdges.any fun p => decide (p.1 = (e.1.val, e.2.val))
   edgeLabels := fun i j =>
     univ.filter fun t =>
@@ -181,8 +181,8 @@ theorem toAGInstance_req_of_isWellFormed {x : RawAGInstance} (h : x.IsWellFormed
 
 theorem toAGInstance_cost_of_isWellFormed {x : RawAGInstance} (h : x.IsWellFormed)
     (i : Fin x.toAGInstance.n) (t : Fin (x.toAGInstance.numLabels i)) :
-    x.toAGInstance.cost i t = (x.agents[i.val]'i.isLt).1.2[t.val]'t.isLt :=
-  Nat.max_eq_right (h.2 i t)
+    x.toAGInstance.cost i t = (((x.agents[i.val]'i.isLt).1.2[t.val]'t.isLt : ℕ) : ℝ) :=
+  congrArg (Nat.cast : ℕ → ℝ) (Nat.max_eq_right (h.2 i t))
 
 /-- Predicate asserting that exactly one agent has `ρ_i > 1` (`main.tex:1374-1375`). -/
 def HasOneGtOne (x : RawAGInstance) : Prop :=
@@ -890,10 +890,11 @@ theorem AGMaxSAMRMLang_mem_NP :
         have hbud := (AGInstance.isValidAdvice_iff x.toAGInstance C).1 hC fi
         rw [AGInstance.removalCost_eq_sum] at hbud
         have hsum_eq :
-            (∑ t ∈ (Finset.range (x.agents.getD i ((([], 0), []), 0)).1.2.length).filter
+            (((∑ t ∈ (Finset.range (x.agents.getD i ((([], 0), []), 0)).1.2.length).filter
                 (fun t => ((0, 0), (i, t)) ∈ S),
-              (x.agents.getD i ((([], 0), []), 0)).1.2.getD t 0) =
+              (x.agents.getD i ((([], 0), []), 0)).1.2.getD t 0 : ℕ) : ℝ)) =
             ∑ t ∈ C fi, x.toAGInstance.cost fi t := by
+          rw [Nat.cast_sum]
           refine Finset.sum_bij (fun t ht => ⟨t, by
               have ht' := Finset.mem_range.1 (Finset.mem_filter.1 ht).1
               rwa [List.getD_eq_getElem _ _ hi] at ht'⟩) ?_
@@ -913,8 +914,13 @@ theorem AGMaxSAMRMLang_mem_NP :
             rw [x.toAGInstance_cost_of_isWellFormed hwf fi ⟨t, htlt⟩,
               List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ htlt]
             rfl
-        rw [hsum_eq, List.getD_eq_getElem _ _ hi]
-        exact hbud
+        have hleR : (((∑ t ∈ (Finset.range (x.agents.getD i ((([], 0), []), 0)).1.2.length).filter
+                (fun t => ((0, 0), (i, t)) ∈ S),
+              (x.agents.getD i ((([], 0), []), 0)).1.2.getD t 0 : ℕ) : ℝ)) ≤
+            ((x.agents.getD i ((([], 0), []), 0)).2 : ℝ) := by
+          rw [hsum_eq, List.getD_eq_getElem _ _ hi]
+          exact hbud
+        exact_mod_cast hleR
       · refine hQ.trans (le_of_eq ?_)
         rw [KRoundMatching.satCount_eq_card]
         refine Finset.card_bij (fun i _ => i.val) ?_ (fun _ _ _ _ h => Fin.ext h) ?_
@@ -1002,9 +1008,10 @@ theorem AGMaxSAMRMLang_mem_NP :
         have hiLt : i.val < x.agents.length := i.isLt
         have hsum_eq :
             (∑ t ∈ C i, x.toAGInstance.cost i t) =
-            ∑ t ∈ (Finset.range (x.agents.getD i.val ((([], 0), []), 0)).1.2.length).filter
+            (((∑ t ∈ (Finset.range (x.agents.getD i.val ((([], 0), []), 0)).1.2.length).filter
                 (fun t => ((0, 0), (i.val, t)) ∈ S),
-              (x.agents.getD i.val ((([], 0), []), 0)).1.2.getD t 0 := by
+              (x.agents.getD i.val ((([], 0), []), 0)).1.2.getD t 0 : ℕ) : ℝ)) := by
+          rw [Nat.cast_sum]
           refine Finset.sum_bij (fun t _ => t.val) ?_ (fun _ _ _ _ h => Fin.ext h) ?_ ?_
           · intro t ht
             refine Finset.mem_filter.2 ⟨Finset.mem_range.2 ?_, (Finset.mem_filter.1 ht).2⟩
@@ -1020,7 +1027,14 @@ theorem AGMaxSAMRMLang_mem_NP :
               List.getD_eq_getElem _ _ hiLt, List.getD_eq_getElem _ _ htLt]
             rfl
         rw [hsum_eq]
-        exact (hbud i.val hiLt).trans_eq (congrArg Prod.snd (List.getD_eq_getElem _ _ hiLt))
+        have hbudR :
+            (((∑ t ∈ (Finset.range (x.agents.getD i.val ((([], 0), []), 0)).1.2.length).filter
+                  (fun t => ((0, 0), (i.val, t)) ∈ S),
+                (x.agents.getD i.val ((([], 0), []), 0)).1.2.getD t 0 : ℕ) : ℝ)) ≤
+            (((x.agents[i.val]'hiLt).2 : ℕ) : ℝ) := by
+          exact_mod_cast
+            (hbud i.val hiLt).trans_eq (congrArg Prod.snd (List.getD_eq_getElem _ _ hiLt))
+        exact hbudR
       let M : KRoundMatching (x.toAGInstance.inducedMRM C) :=
         { round := fun r => univ.filter fun e => ((1, r.val), (e.1.val, e.2.val)) ∈ S
           isMatching := fun r => by

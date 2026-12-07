@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Algebra.Order.Star.Real
 
 This module develops the shared definitions and foundational API for the formalization of
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming"
-(`arXiv:2211.05645v1`), including:
+(`arXiv:2211.05645v2`), including:
 
 1. **Quadratic polynomials and symmetric matrix representations**: the symmetric matrix carrier
    `Matrix.SymmFrobenius (Fin n)` ($\mathrm{Sym}_n(\mathbb{R})$), the polynomial constructor
@@ -88,7 +88,7 @@ Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadra
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - `\label{eq:1}`, `\label{QP}` (Section 1): `quadPoly`, `quadMatrix`, `quadLinear`, `quadConst`,
   `qcqpObj`.
 - `\label{QP-Relax}` (Section 1): `shorLiftVec`, `shorLiftMatrix`, `shorBlockMatrix`,
@@ -104,7 +104,7 @@ Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
 
 ## Formalization notes
 
-- In `arXiv:2211.05645v1`, Section 1 (`\label{QP-Relax}`, line 269 of `revision1-arxiv.tex`), the
+- In `arXiv:2211.05645v2`, Section 1 (`\label{QP-Relax}`, line 269 of `revision1-arxiv.tex`), the
   displayed Shor relaxation writes $\langle \mathcal{A}_0, X \rangle = 0$ instead of
   $\langle \mathcal{A}_0, X \rangle = 1$ (as written in the equivalent lifted formulation just
   above on lines 230 and 260). Here `shorFeasible` enforces the intended normalization

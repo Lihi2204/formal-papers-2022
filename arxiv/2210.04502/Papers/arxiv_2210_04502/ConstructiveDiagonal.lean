@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Salehi, "A Reunion of Gödel,
-   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v1), https://arxiv.org/abs/2210.04502.
+   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v2), https://arxiv.org/abs/2210.04502.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2210_04502.Coding
 Constructive proof of the strong syntactic Gödel–Carnap Diagonal Lemma over Robinson's arithmetic
 $Q$ (`FirstOrder.StrictArithmetic.robinsonQLt`) in the language of strict arithmetic
 $\{0, 1, <, +, \times\}$ (`FirstOrder.Language.strictArithmetic`) from Section 4 (Appendix) of
-Saeed Salehi, *A Reunion of Gödel, Tarski, Carnap, and Rosser* (`arXiv:2210.04502v1`).
+Saeed Salehi, *A Reunion of Gödel, Tarski, Carnap, and Rosser* (`arXiv:2210.04502v2`).
 
 For $m, n \in \mathbb{N}$ and a Gödel coding $G$ on `Language.strictArithmetic`, the sentence
 $\boldsymbol{\delta}(\overline{m}, \overline{n})$ (`deltaSentence G m n`) asserts

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ This module assembles the genuinely computable, axiom-free decision procedures a
 Theorems 14 (`thm:proof-search`, `app-decid-proof.tex:96-102`) and 15
 (`thm:decid-simple-int-gram-logics`, `body-6.tex:562-564`, `app-decid-proof.tex:105-111`) of
 Tim S. Lyon, *"Nested Sequents for Intuitionistic Grammar Logics via Structural Refinement"*
-(`arXiv:2210.17139v1`), under standard Lean axioms.
+(`arXiv:2210.17139v2`), under standard Lean axioms.
 
 The core decision functions `decideSeqStateBool` and `decideValidBool` are purely computable
 `Bool`-valued algorithms over `SeqState P α` using **zero Lean axioms** (neither `Classical.choice`,

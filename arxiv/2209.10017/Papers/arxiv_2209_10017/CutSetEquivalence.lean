@@ -30,7 +30,7 @@ standard Lean axioms.
   and conditional entropy additivity of relay compressions under `cfJointPMF`.
 - `Papers.arxiv_2209_10017.compositeRateBound_sub_sum_relayCondMI`: exact identity relating
   `compositeRateBound`, `InformationTheory.relayCondMI`, and the two-sided cut-set mutual
-  informations (`cor1`–`cor9`).
+  informations (Eqs. (16)–(24)).
 - `Papers.arxiv_2209_10017.exists_mem_compositeRateRegion_of_cutSet`,
   `Papers.arxiv_2209_10017.exists_mem_compositeRateRegion_iff_cutSet`: existence and exact
   bidirectional equivalence between $\hat{\mathbf{R}} \in \hat{\mathcal{R}}_d$ satisfying
@@ -39,19 +39,19 @@ standard Lean axioms.
 ## Source correspondence
 
 In `arXiv:2209.10017`:
-- `mainresult.tex:25-86` (`\label{cor1}`–`\label{cor9}`):
+- `mainresult.tex:25-86` (Eqs. (16)–(24)):
   `compositeRateBound_sub_sum_relayCondMI`, `exists_mem_compositeRateRegion_of_cutSet`,
   `exists_mem_compositeRateRegion_iff_cutSet`.
 
 ## Formalization notes
 
-- In `mainresult.tex:37` (`\label{achievability}`), the right-hand side is printed with $Y_d$ on
+- In `mainresult.tex:37` (Eq. (14)), the right-hand side is printed with $Y_d$ on
   the right of the conditioning bar as $I(X_S; \hat{Y}_{\mathcal{S}(d)\setminus S} \mid
-  X_{\mathcal{S}(d)\setminus S} Y_d)$, whereas `mainresult.tex:83` (`\label{cor9}`) and
-  `introduction.tex:60` (`\label{compressionouter}`) place $Y_d$ on the left as
+  X_{\mathcal{S}(d)\setminus S} Y_d)$, whereas `mainresult.tex:83` (Eq. (24)) and
+  `introduction.tex:60` (Eq. (5)) place $Y_d$ on the left as
   $I(X_S; \hat{Y}_{\mathcal{S}(d)\setminus S} Y_d \mid X_{\mathcal{S}(d)\setminus S})$.
-  `compositeRateBound_sub_sum_relayCondMI` proves the exact identity matching `cor9`.
-- In `mainresult.tex:44` (`\label{typpiecomp}`), the covering inequality is printed with `>`
+  `compositeRateBound_sub_sum_relayCondMI` proves the exact identity matching Eq. (24).
+- In `mainresult.tex:44` (Eq. (15)), the covering inequality is printed with `>`
   instead of `<`; `exists_mem_compositeRateRegion_iff_cutSet` establishes the exact equivalence
   with $I(\hat{Y}_i; Y_i \mid X_i) < \hat{R}_i$ and $\hat{\mathbf{R}} \in \hat{\mathcal{R}}_d$.
 -/

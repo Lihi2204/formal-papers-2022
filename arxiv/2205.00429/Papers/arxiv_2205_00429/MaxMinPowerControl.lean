@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Miretti, Renato L. G. Cavalcante,
    Slawomir Stanczak, Martin Schubert, Ronald Boehnke, Wen Xu, "Closed-form max-min power
-   control for some cellular and cell-free massive MIMO networks", arXiv:2205.00429 (v1),
+   control for some cellular and cell-free massive MIMO networks", arXiv:2205.00429 (v2),
    https://arxiv.org/abs/2205.00429. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Max-Min Power Control with Polyhedral Power Constraints
 
 Formalizes Sections II-A and II-B of Miretti, Cavalcante, Stańczak, Schubert, Böhnke, and Xu
-(`arXiv:2205.00429v1`, `powercontrol_vtc22.tex:138-276`):
+(`arXiv:2205.00429v2`, `powercontrol_vtc22.tex:138-276`):
 
 1. **Problem (P1) and polyhedral feasible set**:
    - `Papers.arxiv_2205_00429.feasibleSet`, `Papers.arxiv_2205_00429.userUtility`,
@@ -79,7 +79,7 @@ Formalizes Sections II-A and II-B of Miretti, Cavalcante, Stańczak, Schubert, B
 
 ## Source correspondence
 
-Formalizes Sections II-A and II-B of `arXiv:2205.00429v1` (`powercontrol_vtc22.tex:138-276`):
+Formalizes Sections II-A and II-B of `arXiv:2205.00429v2` (`powercontrol_vtc22.tex:138-276`):
 
 * `\label{eq:P1}` (`powercontrol_vtc22.tex:141-154`): `feasibleSet`, `userUtility`, `minUtility`,
   `IsP1Solution`.

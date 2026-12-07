@@ -1,5 +1,7 @@
 # A Note on a Stable Algorithm for Computing the Fractional Integrals of Orthogonal Polynomials
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Pierluigi Amodio, Luigi Brugnano, and Felice Iavernaro
 - **Source**: `arXiv:2205.11182v1` (*Applied Mathematics Letters* **134** (2022), 108338, DOI `10.1016/j.aml.2022.108338`)
 - **Umbrella Module**: `Papers.arxiv_2205_11182` (`Papers/arxiv-2205.11182.lean`)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrew Corbett, Dmitry Kangin, "Imbedding
-   Deep Neural Networks", arXiv:2202.00113 (v1), https://arxiv.org/abs/2202.00113. Original
+   Deep Neural Networks", arXiv:2202.00113 (v2), https://arxiv.org/abs/2202.00113. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.FinCases
 # Joint Non-Vacuity Witnesses, Projectile Motion Benchmark, and Source Discrepancy Counterexamples
 
 This module formalizes concrete non-vacuity witnesses, the projectile motion regression benchmark,
-and compiling counterexamples to mathematical discrepancies in `arXiv:2202.00113v1` (*Imbedding
+and compiling counterexamples to mathematical discrepancies in `arXiv:2202.00113v2` (*Imbedding
 Deep Neural Networks*, Andrew Corbett and Dmitry Kangin) under standard Lean axioms.
 
 ## Main declarations
@@ -100,7 +100,7 @@ Corresponds to `inimnet-camera-ready.tex`:
   `erratum_2_nonoptimal_control_counterexample` satisfies flow consistency and both the state and
   adjoint ODEs while violating .
 - **Erratum 3 (double-counted drift term in the augmented depth adjoint PDE)**:
-  Appendix D.2 ( of `arXiv:2202.00113v1`) adds
+  Appendix D.2 ( of `arXiv:2202.00113v2`) adds
   `(\nabla_x \Phi(p, x) \cdot \Phi(p, x))^{\mathrm{T}} \cdot \Lambda^{(z)}(p, x)` to
   `-\nabla_p \Lambda^{(t)}(p, x)`, even though `\nabla_x \Lambda^{(t)}(p, x) \cdot \Phi(p, x)`
   already contains that term via the product rule on

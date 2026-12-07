@@ -102,7 +102,7 @@ P Paramanathan, `arXiv:2210.06435v1`:
   `hbase : ∀ n, max (|D.alpha1 n| + |D.alpha3 n|) (|D.alpha2 n| + |D.alpha4 n|) < 1` from
   Proposition 2.1 (`main.tex`, lines 184–227), ensuring hyperbolicity of the IFS in a weighted
   metric $\sigma$ on `WeightedR3 θ` and existence of the unique attractor $G$.
-- See `Papers/arxiv_2210_06435/README.md` (*Formalization Notes*).
+- See `README.md` (*Formalization Notes*).
 -/
 
 namespace Papers.arxiv_2210_06435
@@ -429,7 +429,7 @@ theorem subTriangle_def (D : TriangulationIFSData) (n : D.ι) :
 
 theorem subTriangle_domain_eq (D : TriangulationIFSData) (n : D.ι) :
     (D.subTriangle n).domain = D.subDomain n := by
-  dsimp [Triangle2.domain_def, subTriangle, subDomain_def]
+  rw [Triangle2.domain_def (D.subTriangle n), D.subDomain_def n, subTriangle]
   congr 1
   ext q
   simp [Fin.exists_fin_succ, eq_comm]
@@ -454,7 +454,7 @@ theorem validTriangulation_def (D : TriangulationIFSData) :
         p ∈ convexHull ℝ {q : Point2 | ∃ j : Fin 3, D.subVerts n j = q ∧ D.subVerts m j = q}) ∧
       (∀ (n m : D.ι) (p : Point2), p ∈ D.subDomain n → p ∈ D.subDomain m →
         (∀ j : Fin 3, p ≠ D.subVerts n j) → D.alpha7 n = D.alpha7 m) :=
-  Iff.rfl
+  (by unfold ValidTriangulation; rfl : D.ValidTriangulation ↔ _)
 
 /-- Constructor for `ValidTriangulation` when the vertical scaling factor $\alpha_{n7}$ is
 constant across all subtriangles. -/
@@ -641,7 +641,7 @@ instance InterpSpace.instNonempty (D : TriangulationIFSData) : Nonempty (InterpS
 
 /-- Nonemptiness of the interpolation space $\mathbb{F}$ for any triangulation data `D`. -/
 theorem nonempty_interpSpace (D : TriangulationIFSData) : Nonempty (InterpSpace D) :=
-  inferInstance
+  InterpSpace.instNonempty D
 
 namespace TriangulationIFSData
 
@@ -663,9 +663,8 @@ theorem rbBranch_def (D : TriangulationIFSData) (n : D.ι)
         D.verticalMap n
           (D.baseAffineInv n p.1, f.toContinuousMap ⟨D.baseAffineInv n p.1,
             D.baseAffineInv_mapsTo_baseDomain n hp⟩)
-      else 0 := by
-  unfold rbBranch
-  rfl
+      else 0 :=
+  (by unfold rbBranch; rfl : D.rbBranch n f p = _)
 
 theorem rbBranch_eq_of_mem (D : TriangulationIFSData) (n : D.ι)
     (f : InterpSpace D) (p : D.base.domain) (hp : p.1 ∈ D.subDomain n) :
@@ -673,7 +672,7 @@ theorem rbBranch_eq_of_mem (D : TriangulationIFSData) (n : D.ι)
       (D.baseAffineInv n p.1, f.toContinuousMap ⟨D.baseAffineInv n p.1,
         D.baseAffineInv_mapsTo_baseDomain n hp⟩) := by
   classical
-  rw [rbBranch_def]
+  rw [D.rbBranch_def n f p]
   simp [hp]
 
 theorem continuousOn_rbBranch (D : TriangulationIFSData) (n : D.ι)
@@ -835,16 +834,14 @@ noncomputable def rbOperator (D : TriangulationIFSData) (hvalid : D.ValidTriangu
 
 theorem rbOperator_def (D : TriangulationIFSData) (hvalid : D.ValidTriangulation)
     (f : InterpSpace D) :
-    (D.rbOperator hvalid f).toContinuousMap = ⟨D.rbFun f, D.continuous_rbFun hvalid f⟩ := by
-  unfold rbOperator
-  rfl
+    (D.rbOperator hvalid f).toContinuousMap = ⟨D.rbFun f, D.continuous_rbFun hvalid f⟩ :=
+  (by unfold rbOperator; rfl : (D.rbOperator hvalid f).toContinuousMap = _)
 
 @[simp]
 theorem rbOperator_apply (D : TriangulationIFSData) (hvalid : D.ValidTriangulation)
     (f : InterpSpace D) (p : D.base.domain) :
-    (D.rbOperator hvalid f).toContinuousMap p = D.rbFun f p := by
-  unfold rbOperator
-  rfl
+    (D.rbOperator hvalid f).toContinuousMap p = D.rbFun f p :=
+  (by unfold rbOperator; rfl : (D.rbOperator hvalid f).toContinuousMap p = _)
 
 /-- Contractivity of the Read–Bajraktarević operator $T$ with factor $\alpha = \max_n |\alpha_{n7}|
 < 1$ (Theorem 2.1 proof). -/
@@ -907,9 +904,8 @@ noncomputable def rbFixedPoint (D : TriangulationIFSData) (hvalid : D.ValidTrian
 
 theorem rbFixedPoint_def (D : TriangulationIFSData) (hvalid : D.ValidTriangulation) :
     D.rbFixedPoint hvalid =
-      (D.contractingWith_rbOperator hvalid).fixedPoint (D.rbOperator hvalid) := by
-  unfold rbFixedPoint
-  rfl
+      (D.contractingWith_rbOperator hvalid).fixedPoint (D.rbOperator hvalid) :=
+  (by unfold rbFixedPoint; rfl : D.rbFixedPoint hvalid = _)
 
 theorem rbOperator_rbFixedPoint (D : TriangulationIFSData) (hvalid : D.ValidTriangulation) :
     D.rbOperator hvalid (D.rbFixedPoint hvalid) = D.rbFixedPoint hvalid :=
@@ -973,9 +969,9 @@ theorem bfifGraphCompacts_def (D : TriangulationIFSData) (hvalid : D.ValidTriang
     (θ : ℝ) [Fact (0 < θ)] :
     (D.bfifGraphCompacts hvalid θ : Set (WeightedR3 θ)) =
       Set.range fun p : D.base.domain =>
-        WeightedR3.ofCoords p.1 ((D.rbFixedPoint hvalid).toContinuousMap p) := by
-  unfold bfifGraphCompacts
-  rfl
+        WeightedR3.ofCoords p.1 ((D.rbFixedPoint hvalid).toContinuousMap p) :=
+  (by unfold bfifGraphCompacts; rfl :
+    (D.bfifGraphCompacts hvalid θ : Set (WeightedR3 θ)) = _)
 
 /-- The graph $G' = \{(x, y, f^*(x, y)) : (x, y) \in D\}$ of the fixed-point BFIF is always
 invariant under the Hutchinson operator $W(G') = \bigcup_{n=1}^N w_n(G')$. -/
@@ -1072,9 +1068,8 @@ theorem interpDataFun_def (D : TriangulationIFSData) (p : Point2) :
       classical
       exact if h : ∃ q : D.ι × Fin 3, D.subVerts q.1 q.2 = p then
         D.zSub h.choose.1 h.choose.2
-      else 0 := by
-  unfold interpDataFun
-  rfl
+      else 0 :=
+  (by unfold interpDataFun; rfl : D.interpDataFun p = _)
 
 @[simp]
 theorem interpDataFun_apply_subVerts (D : TriangulationIFSData) (n : D.ι) (j : Fin 3) :

@@ -1,5 +1,7 @@
 # Closed-Form Global Optimization of Beyond Diagonal Reconfigurable Intelligent Surfaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical models, upper bounds, closed-form
 global optimization algorithms, and multi-antenna extensions in:
 
@@ -11,9 +13,9 @@ In `arXiv:2211.06117v1`, four intermediate statements—Proposition 1, Propositi
 unconstrained Cayley reactance surjectivity claim (Section III-A, `main.tex:313`), and the sign in
 Appendix A's outer-product factorization—do not hold literally as printed. Each is refuted by a
 public zero-`sorry` counterexample theorem under standard Lean axioms and paired with sharp
-repaired theorems in `Errata.lean` and `QuadraticForm.lean` (see `## Refuted Key Results` and
-`## Formalization Notes` below); Algorithm 1 and all received-power upper bounds hold
-unconditionally for every channel realization without relying on the unguarded claims.
+repaired theorems in `Errata.lean` and `QuadraticForm.lean` (see `## Formalization Notes` below);
+Algorithm 1 and all received-power upper bounds hold unconditionally for every channel realization
+without relying on the unguarded claims.
 
 ## Source & Attribution
 
@@ -44,51 +46,6 @@ hypotheses:
 - **Omitted empirical material**: Numerical Monte Carlo simulation curves (path-loss/Rician fading
   realizations) and empirical flop-count plots in Section VII are numerical illustrations rather
   than mathematical theorems and are not formalized.
-
-## Refuted Key Results
-
-- **Proposition 1 (`main.tex:405-408`, `arXiv:2211.06117v1`)**: Claims that for any
-  ($\mathbb{C}$-)linearly independent $\mathbf{h}_{RI} \in \mathbb{C}^{1 \times N_I}$ and
-  $\mathbf{h}_{IT} \in \mathbb{C}^{N_I \times 1}$ with $N_I \in \{2, 3\}$, the real symmetric
-  difference matrix $\mathbf{A} = \mathbf{A}_{RI} - \mathbf{A}_{IT}$ has full rank
-  $r(\mathbf{A}) = N_I$. Refuted for all $N_I \ge 2$ (and specifically $N_I = 2, 3$) on unit-norm,
-  all-nonzero, $\mathbb{C}$-linearly independent complex channels by
-  `Papers.arxiv_2211_06117.risDiffMatrix_star_right`,
-  `Papers.arxiv_2211_06117.exists_linearIndependent_unit_risDiffMatrix_eq_zero_of_two_le`,
-  `Papers.arxiv_2211_06117.exists_linearIndependent_unit_risDiffMatrix_eq_zero_fin_two`, and
-  `Papers.arxiv_2211_06117.exists_linearIndependent_unit_rank_risDiffMatrix_lt_fin_three`.
-  Downstream results not formalized (depend on refuted Proposition 1): None — Algorithm 1 and all
-  received-power upper bounds hold unconditionally for every channel realization via Weyl's
-  inequalities and unit-coordinate fallback when `δ₀ - δ₂ = 0`.
-- **Proposition 2 (`main.tex:473-477`, `arXiv:2211.06117v1`)**: Claims that for any
-  ($\mathbb{C}$-)linearly independent $\mathbf{h}_{RI} \in \mathbb{C}^{1 \times N_I}$ and
-  $\mathbf{h}_{IT} \in \mathbb{C}^{N_I \times 1}$ with $N_I \ge 4$, $\mathbf{A}$ has rank
-  $r(\mathbf{A}) = 4$ with two positive and two negative eigenvalues. Refuted for all $N_I \ge 4$ on
-  unit-norm, all-nonzero, $\mathbb{C}$-linearly independent channels (achieving `rank = 0` on
-  complex-conjugate channels and `rank ≤ 2` on real channels) by
-  `Papers.arxiv_2211_06117.exists_linearIndependent_unit_risDiffMatrix_eq_zero_of_two_le`,
-  `Papers.arxiv_2211_06117.exists_linearIndependent_unit_rank_risDiffMatrix_le_two_fin_four`, and
-  `Papers.arxiv_2211_06117.exists_linearIndependent_unit_rank_risDiffMatrix_le_two_of_four_le`.
-  Downstream results not formalized (depend on refuted Proposition 2): None — Algorithm 1 and all
-  received-power upper bounds hold unconditionally for every channel realization via Weyl's
-  inequalities (`risEigenvalues_nonpos_of_two_le`, `risEigenvalues_nonneg_of_add_two_lt`,
-  `risEigenvalues_eq_zero_of_middle`), while sharp rank `4` and `(2, 2)` eigenvalue inertia are
-  proved in `QuadraticForm.lean` under $\mathbb{R}$-linear independence of the four real/imaginary
-  component vectors.
-- **Cayley reactance surjectivity (`main.tex:313`, `arXiv:2211.06117v1`)**: Claims equivalence
-  between the blockwise complex symmetric unitary constraints and the finite real symmetric Cayley
-  transform (which excludes $+1$ as an eigenvalue of $\boldsymbol{\Theta}$). Refuted by
-  `Papers.arxiv_2211_06117.one_not_mem_range_reactanceScattering`,
-  `Papers.arxiv_2211_06117.signedDiag_not_mem_range_reactanceScattering`, and
-  `Papers.arxiv_2211_06117.one_not_mem_range_reactanceScattering_blockDiagonal`.
-  Downstream results not formalized (depend on refuted Cayley surjectivity): None — the
-  orthogonal spectral decomposition $\boldsymbol{\Theta} = \mathbf{V}\mathbf{D}\mathbf{V}^T$ holds
-  unconditionally for all complex symmetric unitary matrices via
-  `Papers.arxiv_2211_06117.exists_orthogonalPhaseScattering_eq`.
-- **Appendix A outer-product factorization sign (`main.tex:1138-1141`, `arXiv:2211.06117v1`)**:
-  Claims $\mathbf{A} = \mathbf{B}\mathbf{B}^H$, whereas $\mathbf{B}\mathbf{B}^H = \mathbf{A}_{RI} + \mathbf{A}_{IT} \ne \mathbf{A}$ whenever $\mathbf{h}_{IT} \ne \mathbf{0}$.
-  Refuted by `Papers.arxiv_2211_06117.appendixA_factor_eq_add_ne_sub`.
-  Downstream results not formalized (depend on refuted Appendix A factorization sign): None.
 
 ## Formalization Notes
 
@@ -141,6 +98,9 @@ hypotheses:
     $d : n \to \mathbb{R}$, proved directly by simultaneous orthogonal diagonalization of the
     commuting real symmetric matrices $\mathrm{Re}(\boldsymbol{\Theta})$ and
     $\mathrm{Im}(\boldsymbol{\Theta})$.
+- **Downstream results**: None omitted — the orthogonal spectral decomposition
+  $\boldsymbol{\Theta} = \mathbf{V}\mathbf{D}\mathbf{V}^T$ holds unconditionally for all complex
+  symmetric unitary matrices via `Papers.arxiv_2211_06117.exists_orthogonalPhaseScattering_eq`.
 
 ### 2. Complex vs. Real Linear Independence in Propositions 1 and 2
 
@@ -195,6 +155,12 @@ hypotheses:
     achieves the global upper bound for **every** channel pair (`sisoReceivedPower_fullyConnectedOptimalScattering`
     in `AlgorithmOne.lean`, handling $\delta_1 - \delta_{N_I-1} = 0$ or $\delta_2 - \delta_{N_I} = 0$
     cleanly by unit-coordinate fallback when the corresponding pair vanishes).
+- **Downstream results**: None omitted — Algorithm 1 and all received-power upper bounds hold
+  unconditionally for every channel realization via Weyl's inequalities
+  (`risEigenvalues_nonpos_of_two_le`, `risEigenvalues_nonneg_of_add_two_lt`,
+  `risEigenvalues_eq_zero_of_middle`) and unit-coordinate fallback when `δ₀ - δ₂ = 0`, while sharp
+  rank `4` and `(2, 2)` eigenvalue inertia are proved in `QuadraticForm.lean` under
+  $\mathbb{R}$-linear independence of the four real/imaginary component vectors.
 
 ### 3. Sign in the Appendix A Outer-Product Factorization
 
@@ -214,6 +180,7 @@ hypotheses:
     real $J$-signature factorization $\mathbf{A} = \mathbf{R}^T \mathrm{diag}(1, 1, -1, -1) \mathbf{R}$
     used in `rank_risDiffMatrix_eq_four_of_linearIndependent`): splitting $\mathbf{B} = [\mathbf{B}_1, \mathbf{B}_2]$
     yields the exact identity $\mathbf{A} = \mathbf{B}_1\mathbf{B}_1^H - \mathbf{B}_2\mathbf{B}_2^H$.
+- **Downstream results**: None omitted.
 
 ## Section-to-Module Mapping
 

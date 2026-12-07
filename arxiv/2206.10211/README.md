@@ -1,13 +1,15 @@
 # FEAT: Fair Coordinated Iterative Water-Filling Algorithm
 
-Lean 4 formalization of Majed Haddad, Piotr Wiecek, Oussama Habachi, Samir M. Perlaza, and Shahid M. Shah, *FEAT: Fair Coordinated Iterative Water-Filling Algorithm*, `arXiv:2206.10211v1` (`cs.IT`, `cs.GT`, `math.IT`, 2022), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Majed Haddad, Piotr Wiecek, Oussama Habachi, Samir M. Perlaza, and Shahid M. Shah, *FEAT: Fair Coordinated Iterative Water-Filling Algorithm*, `arXiv:2206.10211v2` (`cs.IT`, `cs.GT`, `math.IT`, 2022), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *FEAT: Fair Coordinated Iterative Water-Filling Algorithm*
 - **Author(s)**: Majed Haddad, Piotr Wiecek, Oussama Habachi, Samir M. Perlaza, Shahid M. Shah
 - **Copyright**: Copyright © 2022 Majed Haddad, Piotr Wiecek, Oussama Habachi, Samir M. Perlaza, Shahid M. Shah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.10211 (`arXiv:2206.10211v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2206.10211 (`arXiv:2206.10211v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This `README.md` file and the accompanying Lean 4 modules are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ Lean 4 formalization of Majed Haddad, Piotr Wiecek, Oussama Habachi, Samir M. Pe
 - **First-iteration threshold (`featAlphaLow` $\underline{\alpha}_1$ vs. `featAlphaLast` $\alpha^*_1$)**:
   - In Phase A of `Algorithm 1`, the bisection loop maintains a guaranteed feasible lower bound $\underline{\alpha}$ (`featAlphaLow`) and tests midpoints $\alpha^*$ (`featAlphaLast` at termination). Because the final midpoint $\alpha^*_1$ may fail the feasibility check (`featTryThreshold = none`), the carrier-quality guarantee (`feat_iter1_carrier_quality`) holds for $\underline{\alpha}_1 \le \alpha^*_1$, whereas both `Proposition 2(a)` and `Proposition 2(c)` (even with the $\ln 2$ normalization repair) fail on concrete $N = 2, K = 2$ instances when evaluated at `featAlphaLast` (formalized in `Papers.arxiv_2206_10211.prop_algo_properties_a_featAlphaLast_counterexample` and `Papers.arxiv_2206_10211.prop_algo_properties_c_featAlphaLast_counterexample` in `Papers/arxiv_2206_10211/Errata.lean`). Accordingly, `Proposition 2(a)–(c)` (`prop_algo_properties_a`, `prop_algo_properties_b`, `prop_algo_properties_c`, and their `*_featAlphaLow` specializations) are stated for $0 < \alpha \le \underline{\alpha}_1$ and instantiated at `featAlphaLow`.
 
-- **`Proposition 2(c)` (`arxiv.tex:396–397, 456–461`, `arXiv:2206.10211v1`)**:
+- **`Proposition 2(c)` (`arxiv.tex:396–397, 456–461`, `arXiv:2206.10211v2`)**:
   - **Source statement**: For an output $(\mathcal{L}_1, \dots, \mathcal{L}_N)$ of `FEAT` with subset water-filling strategies $\mathbf{p} = (p_1, \dots, p_N)$ and first-iteration threshold $\alpha^*_1$, Proposition 2(c) writes
     $$\frac{\max_{i \in \{1,\dots,N\}} u_i(\mathbf{p})}{\min_{i \in \{1,\dots,N\}} u_i(\mathbf{p})} \le \frac{\Theta_{\max}}{\sigma^2 \log_2\left(1 + \frac{\alpha^*_1 \Theta_{\min}}{\sigma^2}\right)},$$
     where $u_i(\mathbf{p}) = \sum_{k=1}^K \log_2(1 + \mathrm{SINR}_i^k(\mathbf{p}))$, $\Theta_{\max} = \max_i \max_k \overline{P}_i g_i^k$, and $\Theta_{\min} = \min_i \max_k \overline{P}_i g_i^k$.
@@ -53,6 +55,6 @@ All declarations live in `namespace Papers.arxiv_2206_10211` and build directly 
 
 ## Scope
 
-- Every mathematical definition, algorithm specification, lemma, proposition, and corollary compiled in `arxiv.tex` (`arXiv:2206.10211v1`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with explicit $N = 2, K = 2$ non-degenerate joint-hypothesis witness theorems (`exists_nontrivial_mac_nash_equilibrium`, `exists_nontrivial_feat_dcwg_ne`, `exists_nontrivial_prop_algo_properties_witness`).
+- Every mathematical definition, algorithm specification, lemma, proposition, and corollary compiled in `arxiv.tex` (`arXiv:2206.10211v2`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with explicit $N = 2, K = 2$ non-degenerate joint-hypothesis witness theorems (`exists_nontrivial_mac_nash_equilibrium`, `exists_nontrivial_feat_dcwg_ne`, `exists_nontrivial_prop_algo_properties_witness`).
 - Section VII ("Numerical results", `fig/*.pdf`) presents empirical Monte Carlo simulation figures evaluating average spectral efficiency, energy efficiency, fairness, service probability, and deflection ratios; all mathematical statements and proofs of the paper are formalized above.
 - `Proposition 2(c)` (`arxiv.tex:396`) omits a $\ln 2$ normalization factor in its denominator when converting from $\log_2$ to linear bounds, and `Proposition 2(a)–(c)` (`arxiv.tex:386–399`) reference the final midpoint $\alpha^*_1$ rather than the guaranteed feasible lower bound $\underline{\alpha}_1$; see `## Formalization Notes` above for the explicit counterexamples (`prop_algo_properties_c_unscaled_counterexample`, `prop_algo_properties_a_featAlphaLast_counterexample`, `prop_algo_properties_c_featAlphaLast_counterexample`) and the sharp repaired statements (`prop_algo_properties_a`–`c`, `*_featAlphaLow`).

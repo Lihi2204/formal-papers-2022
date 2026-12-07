@@ -13,20 +13,20 @@ module
 
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Papers.arxiv_2201_09411.MorozovDiscrepancy
-public import Papers.arxiv_2201_09411.MorozovLogarithmicRates
-public import Papers.arxiv_2201_09411.RegularizationRates
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2201_09411.MorozovLogarithmicRates
+import Papers.arxiv_2201_09411.RegularizationRates
 
 /-!
 # Section 2.3 Theorem 3: Repaired Stochastic Morozov Rates
 
 Proves the sharp repaired stochastic mean-square error (MSE) and stopping-time bounds for
-Theorem 3 (, `ChenZhang.tex`) under both
+Theorem 3 (Eqs. (33)–(34), `arXiv:2201.09411v1`, `ChenZhang.tex`) under both
 the deterministic-mean Morozov rule `χ₁` (`stoppingTimeMean`) and the stochastic-MSE Morozov
 rule `χ₂` (`stoppingTimeMSE`), for both Hölder (`holderIndex p`, `p > 0`) and logarithmic
 (`concaveLogIndex μ`, `μ > 0`) source conditions.
@@ -54,7 +54,7 @@ variable {Ω X Y : Type*} [MeasurableSpace Ω] {P : Measure Ω} {β : ℕ → �
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
 /-- General deterministic Showalter Hölder bias-plus-noise error bound from arbitrary residual
-and stopping-time upper bounds (, lines 463–513). -/
+and stopping-time upper bounds (Eqs. (35)–(45), lines 463–513). -/
 theorem norm_showalterMean_sub_sq_le_holder_of_bounds
     {A : X →L[ℝ] Y} {u : HilbertBasis ℕ ℝ (LinearMap.ker (A : X →ₗ[ℝ] Y))ᗮ} {v : ℕ → Y}
     {lam : ℕ → ℝ} (hA : IsSingularBasis A u v lam) {x₀ x_dag : X} {y : Y} (hy : A x_dag = y)
@@ -526,11 +526,11 @@ theorem mse_stoppingTimeMSE_le_concaveLog
   exact ⟨hinit, ht_ub, sarMildSolutionL2_mse_le_of_det_and_supNorm hA hq htr x₀ x_dag yδ hβ hf
     (Real.rpow_nonneg hlog_nn _) hdet_ub (hsqrt ▸ hf_rate)⟩
 
-/-- Non-degenerate joint witness on `(greenOp, greenCovOp)` instantiating all four repaired
-stochastic Morozov rate theorems (`mse_stoppingTimeMean_le_holder`,
-`mse_stoppingTimeMean_le_concaveLog`, `mse_stoppingTimeMSE_le_holder`, and
-`mse_stoppingTimeMSE_le_concaveLog`) on `greenBenchX` (`p = 1 / 2`) and `greenSineLp 0` (`μ = 1`)
-with positive decaying `f(s) = amp * (1 + max s 0)⁻¹`. -/
+/-- Non-degenerate joint witness on `(greenOp, greenCovOp)` instantiating the repaired
+stochastic Morozov `χ₂` rate theorems (`mse_stoppingTimeMSE_le_holder` and
+`mse_stoppingTimeMSE_le_concaveLog`, which share the same source/operator setup as the `χ₁`
+theorems) on `greenBenchX` (`p = 1 / 2`) and `greenSineLp 0` (`μ = 1`) with positive decaying
+`f(s) = amp * (1 + max s 0)⁻¹`. -/
 theorem nonvacuity_morozovStochasticRates_greenOp :
     ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : @Measure Ω mΩ)
       (_ : @IsProbabilityMeasure Ω mΩ P) (β : ℕ → ℝ≥0 → Ω → ℝ)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Colcombet, Nathanaël Fijalkow,
-   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024,
+   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024v4,
    https://arxiv.org/abs/2212.12024, DOI: https://doi.org/10.46298/lmcs-20(1:10)2024. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Order.CompleteLattice.Basic
 # Core Definitions for "Playing Safe, Ten Years Later"
 
 This module formalizes the core definitions from Sections 2 and 3 of Thomas Colcombet,
-Nathanaël Fijalkow, and Florian Horn, *"Playing Safe, Ten Years Later"* (`arXiv:2212.12024`,
+Nathanaël Fijalkow, and Florian Horn, *"Playing Safe, Ten Years Later"* (`arXiv:2212.12024v4`,
 LMCS 20(1:10), 2024), building directly on `Cslib.ωSequence`, `Cslib.ωLanguage`, and
 `Cslib.ωLanguage.IsSafety`.
 
@@ -47,7 +47,7 @@ LMCS 20(1:10), 2024), building directly on `Cslib.ωSequence`, `Cslib.ωLanguage
   on all consistent plays.
 * `isSafety_iff_exists_safeObj`: equivalence between `Cslib.ωLanguage.IsSafety` (closed sets in
   the Cantor topology) and `Safe(P)` for a set `P` of forbidden prefixes.
-* `prodMemory_positional_toMemoryStrategy`: translating positional strategies in `𝒜 × ℳ` into
+* `prodMemoryPositionalToMemoryStrategy`: translating positional strategies in `𝒜 × ℳ` into
   `ℳ`-memory strategies in `𝒜`.
 * Basic API for left quotients, residuals, poset width, and winning regions.
 -/
@@ -73,13 +73,23 @@ structure Arena (A : Type u) : Type (max u (v + 1)) where
   src : E → V
   /-- The target vertex of an edge. -/
   tgt : E → V
-  /-- Partition of vertices: `isEve v` means `v ∈ V_∃` (Eve), `¬ isEve v` means `v ∈ V_∀`
+  /-- Partition of vertices: `eveVertices` is `V_∃` (Eve), and its complement is `V_∀`
   (Adam). -/
-  isEve : V → Prop
+  eveVertices : Set V
   /-- Coloring function `c : E → A` on edges. -/
   color : E → A
   /-- Standing assumption: graphs have no dead-ends. -/
   noDeadEnd : ∀ v : V, ∃ e : E, src e = v
+
+/-- Partition predicate: `𝒜.isEve v` means `v ∈ V_∃` (Eve), `¬ 𝒜.isEve v` means `v ∈ V_∀`
+(Adam). -/
+@[expose] def Arena.isEve {A : Type u} (𝒜 : Arena.{u, v} A) (v : 𝒜.V) : Prop :=
+  v ∈ 𝒜.eveVertices
+
+/-- Characterization of `Arena.isEve`. -/
+theorem Arena.isEve_iff {A : Type u} {𝒜 : Arena.{u, v} A} {v : 𝒜.V} :
+    𝒜.isEve v ↔ v ∈ 𝒜.eveVertices :=
+  Iff.rfl
 
 /-- An arena has finite degree if every vertex has only finitely many outgoing edges. -/
 def Arena.FiniteDegree {A : Type u} (𝒜 : Arena.{u, v} A) : Prop :=
@@ -281,6 +291,16 @@ theorem outcome_consistentWith {A : Type u} (𝒜 : Arena.{u, v} A) (v₀ : 𝒜
   rw [← outcomeState_fst]
   exact outcomeStep_of_isEve hk
 
+/-- At every Adam vertex along `outcome 𝒜 v₀ σ τ`, the played edge is prescribed by `τ`. -/
+theorem outcome_step_adam {A : Type u} (𝒜 : Arena.{u, v} A) (v₀ : 𝒜.V)
+    (σ : EveStrategy 𝒜) (τ : AdamStrategy 𝒜) (k : ℕ)
+    (hk : ¬ 𝒜.isEve (𝒜.src (outcome 𝒜 v₀ σ τ k))) :
+    outcome 𝒜 v₀ σ τ k =
+      τ.next ((outcome 𝒜 v₀ σ τ).take k) (𝒜.src (outcome 𝒜 v₀ σ τ k)) := by
+  rw [src_outcome] at hk ⊢
+  rw [← outcomeState_fst]
+  exact outcomeStep_of_not_isEve hk
+
 /-- Eve's strategy `σ` is winning from `v₀` for objective `W` if every outcome `π(v₀, σ, τ)`
 has its color sequence in `W` (`main.tex`, Section 2). -/
 def EveStrategy.IsWinning {A : Type u} {𝒜 : Arena.{u, v} A} (σ : EveStrategy 𝒜)
@@ -349,6 +369,12 @@ theorem eveWins_iff {A : Type u} {𝒜 : Arena.{u, v} A} {W : ωLanguage A} {v�
 /-- Adam wins the game `(𝒜, W)` from initial vertex `v₀` (`v₀ ∈ W_A(𝒢)`). -/
 def AdamWins {A : Type u} (𝒜 : Arena.{u, v} A) (W : ωLanguage A) (v₀ : 𝒜.V) : Prop :=
   ∃ τ : AdamStrategy 𝒜, ∀ σ : EveStrategy 𝒜, (outcome 𝒜 v₀ σ τ).map 𝒜.color ∉ W
+
+/-- Characterization of `AdamWins`. -/
+theorem adamWins_iff {A : Type u} {𝒜 : Arena.{u, v} A} {W : ωLanguage A} {v₀ : 𝒜.V} :
+    AdamWins 𝒜 W v₀ ↔
+      ∃ τ : AdamStrategy 𝒜, ∀ σ : EveStrategy 𝒜, (outcome 𝒜 v₀ σ τ).map 𝒜.color ∉ W :=
+  Iff.rfl
 
 /-- Winning for Eve is monotone in the objective `W`. -/
 theorem eveWins_mono {A : Type u} {𝒜 : Arena.{u, v} A} {W₁ W₂ : ωLanguage A}
@@ -456,6 +482,13 @@ theorem PositionalStrategy.toMemoryStrategy_toEveStrategy {A : Type u} {𝒜 : A
     σ.toMemoryStrategy.toEveStrategy = σ.toEveStrategy := by
   rfl
 
+/-- Next-move characterization of `PositionalStrategy.toMemoryStrategy`. -/
+@[simp]
+theorem PositionalStrategy.toMemoryStrategy_nextMove {A : Type u} {𝒜 : Arena.{u, v} A}
+    (σ : PositionalStrategy 𝒜) (v : 𝒜.V) (m : (Memory.trivial 𝒜).State) :
+    σ.toMemoryStrategy.nextMove v m = σ.nextMove v := by
+  simp [PositionalStrategy.toMemoryStrategy]
+
 /-- Any memory strategy whose memory state space has cardinality at most `1` induces a
 positional strategy with the exact same behavior. -/
 theorem MemoryStrategy.exists_positional_of_encard_le_one {A : Type u} {𝒜 : Arena.{u, v} A}
@@ -479,7 +512,7 @@ theorem MemoryStrategy.exists_positional_of_encard_le_one {A : Type u} {𝒜 : A
   E := 𝒜.E × ℳ.State
   src e := (𝒜.src e.1, e.2)
   tgt e := (𝒜.tgt e.1, ℳ.update e.2 e.1)
-  isEve v := 𝒜.isEve v.1
+  eveVertices := { v | 𝒜.isEve v.1 }
   color e := c' e.1 e.2
   noDeadEnd v := by
     obtain ⟨e, he⟩ := 𝒜.noDeadEnd v.1
@@ -510,18 +543,26 @@ theorem Arena.liftPlay_isPlayFrom {A : Type u} {𝒜 : Arena.{u, v} A} (ℳ : Me
 
 /-- Key observation (`main.tex`, Section 2): a positional strategy in `𝒜 × ℳ` induces an
 `ℳ`-memory strategy in `𝒜` whose consistent plays lift to consistent plays in `𝒜 × ℳ`. -/
-def prodMemory_positional_toMemoryStrategy {A : Type u} {𝒜 : Arena.{u, v} A}
+def prodMemoryPositionalToMemoryStrategy {A : Type u} {𝒜 : Arena.{u, v} A}
     {ℳ : Memory.{u, v, w} 𝒜} {B : Type u'} {c' : 𝒜.E → ℳ.State → B}
     (σ : PositionalStrategy (𝒜.prodMemory ℳ B c')) : MemoryStrategy 𝒜 ℳ where
   nextMove v m := (σ.nextMove (v, m)).1
   src_nextMove v m hv := congrArg Prod.fst (σ.src_nextMove (v, m) hv)
 
-/-- Every play in `𝒜` consistent with `prodMemory_positional_toMemoryStrategy σ` lifts to a play
+/-- Next-move characterization of `prodMemoryPositionalToMemoryStrategy`. -/
+@[simp]
+theorem prodMemoryPositionalToMemoryStrategy_nextMove {A : Type u} {𝒜 : Arena.{u, v} A}
+    {ℳ : Memory.{u, v, w} 𝒜} {B : Type u'} {c' : 𝒜.E → ℳ.State → B}
+    (σ : PositionalStrategy (𝒜.prodMemory ℳ B c')) (v : 𝒜.V) (m : ℳ.State) :
+    (prodMemoryPositionalToMemoryStrategy σ).nextMove v m = (σ.nextMove (v, m)).1 := by
+  simp [prodMemoryPositionalToMemoryStrategy]
+
+/-- Every play in `𝒜` consistent with `prodMemoryPositionalToMemoryStrategy σ` lifts to a play
 in `𝒜 × ℳ` consistent with `σ`. -/
 theorem liftPlay_consistentWith_prodMemory {A : Type u} {𝒜 : Arena.{u, v} A}
     {ℳ : Memory.{u, v, w} 𝒜} {B : Type u'} {c' : 𝒜.E → ℳ.State → B}
     {σ : PositionalStrategy (𝒜.prodMemory ℳ B c')} {v₀ : 𝒜.V} {π : ωSequence 𝒜.E}
-    (hπ : PlayConsistentWith 𝒜 v₀ (prodMemory_positional_toMemoryStrategy σ).toEveStrategy π) :
+    (hπ : PlayConsistentWith 𝒜 v₀ (prodMemoryPositionalToMemoryStrategy σ).toEveStrategy π) :
     PlayConsistentWith (𝒜.prodMemory ℳ B c') (v₀, ℳ.init) σ.toEveStrategy (𝒜.liftPlay ℳ π) := by
   refine ⟨𝒜.liftPlay_isPlayFrom ℳ hπ.1, fun k hk ↦ ?_⟩
   have h1 : π k = (σ.nextMove (𝒜.src (π k), ℳ.updateStar (π.take k))).1 := hπ.2 k hk
@@ -535,6 +576,12 @@ theorem liftPlay_consistentWith_prodMemory {A : Type u} {𝒜 : Arena.{u, v} A}
 a play wins iff it never traverses an edge in `B` (`main.tex`, Section 3). -/
 def safetyCondition {A : Type u} {𝒜 : Arena.{u, v} A} (B : Set 𝒜.E) : ωLanguage 𝒜.E :=
   ⟨{ π : ωSequence 𝒜.E | ∀ i : ℕ, π i ∉ B }⟩
+
+/-- Membership characterization of `safetyCondition`. -/
+theorem mem_safetyCondition {A : Type u} {𝒜 : Arena.{u, v} A} {B : Set 𝒜.E}
+    {π : ωSequence 𝒜.E} :
+    π ∈ safetyCondition B ↔ ∀ i : ℕ, π i ∉ B :=
+  Iff.rfl
 
 /-- Eve wins the internal safety game `(𝒜, B)` from `v₀` if she has a strategy whose consistent
 plays never visit an edge in `B`. -/
@@ -1120,7 +1167,7 @@ theorem one_le_memFD {A : Type u} {W : ωLanguage A} (hW : W ≠ ⊥) :
       E := ULift.{v} ℕ
       src := id
       tgt := fun n ↦ ULift.up (n.down + 1)
-      isEve := fun _ ↦ True
+      eveVertices := Set.univ
       color := fun n ↦ ρ n.down
       noDeadEnd := fun n ↦ ⟨n, rfl⟩ }
   have hfd : 𝒜.FiniteDegree := by

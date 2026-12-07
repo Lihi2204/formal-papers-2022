@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sam Armon, "A proof of the $\frac{n!}{2}$
-   conjecture for hook shapes", arXiv:2203.15146 (v1), https://arxiv.org/abs/2203.15146.
+   conjecture for hook shapes", arXiv:2203.15146 (v2), https://arxiv.org/abs/2203.15146.
    Original paper copyright (c) 2022 Sam Armon, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module constructs the Foata-like bijection $\theta = \mathsf{leg}_v \circ \mathsf{arm}_u
 \circ \mathsf{bump} : \mathrm{SF}_<(\mu) \to \mathrm{SF}_<(\rho)$ from Section 4 of
-`arXiv:2203.15146v1`, proves preservation of per-label row and column inversion multiplicities
+`arXiv:2203.15146v2`, proves preservation of per-label row and column inversion multiplicities
 and Artin monomials $\varphi_S(X, Y) = \varphi_{\theta(S)}(X, Y)$, verifies the worked example
 $(5, 1^4) \to (4, 1^5)$, proves bijectivity of $\theta$, and deduces the lower bound
 $(a + \ell - 1)! / 2 \le \dim_{\mathbb{Q}}(\mathcal{H}_\mu \cap \mathcal{H}_\rho)$.
@@ -44,12 +44,12 @@ $(a + \ell - 1)! / 2 \le \dim_{\mathbb{Q}}(\mathcal{H}_\mu \cap \mathcal{H}_\rho
 
 ## Source correspondence
 
-* Section 4 (, lines 478–593 of `half-n-fact-hooks-short.tex`,
-  `arXiv:2203.15146v1`): Definition 4.4 (`armOnHookFilling`, `legOnHookFilling`, `thetaMap`),
-  Example 4.3 (`example43Filling`), Theorem 4.2 (:
-  `muPhiPoly_eq_rhoPhiPoly_thetaMap`, `rowInv_rightSupport_thetaMap_eq`,
-  `colInv_leftSupport_thetaMap_eq`), Corollary 4.1 (`thetaMap_bijective`, `thetaEquiv`), and
-  Corollary 4.2 (`half_factorial_le_finrank_artinSubspace_inf`).
+* Section 4 (lines 478–593 of `half-n-fact-hooks-short.tex`,
+  `arXiv:2203.15146v2`): Definition 4.4 (`armOnHookFilling`, `legOnHookFilling`, `thetaMap`),
+  Example 4.3 (`example43Filling`), Theorem 4.2 (`muPhiPoly_eq_rhoPhiPoly_thetaMap`,
+  `rowInv_rightSupport_thetaMap_eq`, `colInv_leftSupport_thetaMap_eq`), Corollary 4.1
+  (`thetaMap_bijective`, `thetaEquiv`), and Corollary 4.2
+  (`half_factorial_le_finrank_artinSubspace_inf`).
 
 ## Formalization Notes
 

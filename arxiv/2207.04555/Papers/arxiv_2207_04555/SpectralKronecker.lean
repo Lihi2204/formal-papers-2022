@@ -19,8 +19,8 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 Extremal eigenvalues, positive spectral condition numbers, extremal singular values, Rayleigh
 sandwich inequalities, and the Kronecker sum spectral theorem (`arXiv:2207.04555`, Lemma 1,
-) together with explicit counterexamples showing the necessity of
-symmetric positive semidefiniteness.
+`main.tex:90–110`) together with explicit counterexamples showing the necessity of symmetric
+positive semidefiniteness and nonzero matrices.
 
 ## Main declarations
 
@@ -37,7 +37,8 @@ symmetric positive semidefiniteness.
   `Papers.arxiv_2207_04555.norm_toEuclideanLin_sq_le_gram_symmMaxEig`,
   `Papers.arxiv_2207_04555.gram_symmMinPosEig_mul_norm_sq_le_of_mem_range`,
   `Papers.arxiv_2207_04555.singularMax_posSemidef_eq_symmMaxEig`,
-  `Papers.arxiv_2207_04555.singularMinPos_posSemidef_eq_symmMinPosEig`.
+  `Papers.arxiv_2207_04555.singularMinPos_posSemidef_eq_symmMinPosEig`,
+  `Papers.arxiv_2207_04555.singularMin_eq_zero_iff_exists_ker`.
 * `Papers.arxiv_2207_04555.kronecker_sum_symmMaxEig_eq`,
   `Papers.arxiv_2207_04555.kronecker_sum_symmMinPosEig_eq`,
   `Papers.arxiv_2207_04555.kronecker_sum_singularMax_eq`,
@@ -47,19 +48,21 @@ symmetric positive semidefiniteness.
 
 ## Source correspondence
 
-* `main.tex`.
+* `main.tex` (Section 2, Lemma 1, lines 85–110).
 
 ## Formalization Notes
 
-* Lemma 1 (, `main.tex:90`) omits the hypothesis that `P` and `Q`
-  are nonzero symmetric positive semidefinite matrices. Counterexamples with
-  `σ_min(P) = σ_min(Q) = 0` are formalized in `kronecker_lemma_counterexample_nonsymm` and
-  `kronecker_lemma_counterexample_indef`; the repaired theorem for nonzero symmetric PSD matrices
-  is proved in `kronecker_sum_symmMaxEig_eq`, `kronecker_sum_symmMinPosEig_eq`,
-  `kronecker_sum_singularMax_eq`, and `kronecker_sum_singularMinPos_eq`.
+* Lemma 1 (`main.tex:90–96`) omits the hypothesis that `P` and `Q` are nonzero symmetric positive
+  semidefinite matrices (`P, Q ≠ 0` ensures nonempty dimensions and nonempty positive spectra so
+  `σ_min^+` is well-defined). Counterexamples with `σ_min(P) = σ_min(Q) = 0` are formalized in
+  `kronecker_lemma_counterexample_nonsymm` and `kronecker_lemma_counterexample_indef`; the
+  repaired theorem for nonzero symmetric PSD matrices is proved in `kronecker_sum_symmMaxEig_eq`,
+  `kronecker_sum_symmMinPosEig_eq`, `kronecker_sum_singularMax_eq`, and
+  `kronecker_sum_singularMinPos_eq`, with `singularMin_eq_zero_iff_exists_ker` connecting
+  `σ_min(S) = 0` to nontrivial kernels.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace Kronecker Matrix.Norms.L2Operator
@@ -128,21 +131,21 @@ noncomputable def symmMinPosEig (S : Matrix n n ℝ) (hS : S.IsSymm) : ℝ :=
 
 theorem symmMinPosEig_def (S : Matrix n n ℝ) (hS : S.IsSymm) :
     symmMinPosEig S hS =
-      sInf {r : ℝ | 0 < r ∧ ∃ i : n, (isHermitian_iff_isSymm.mpr hS).eigenvalues i = r} := rfl
+      sInf {r : ℝ | 0 < r ∧ ∃ i : n, (isHermitian_iff_isSymm.mpr hS).eigenvalues i = r} := by rfl
 
 /-- Positive spectral condition number `\chi(S) = \lambda_{\max}(S) / \lambda_{\min}^+(S)`. -/
 noncomputable def symmPosCond (S : Matrix n n ℝ) (hS : S.IsSymm) : ℝ :=
   symmMaxEig S hS / symmMinPosEig S hS
 
 theorem symmPosCond_def (S : Matrix n n ℝ) (hS : S.IsSymm) :
-    symmPosCond S hS = symmMaxEig S hS / symmMinPosEig S hS := rfl
+    symmPosCond S hS = symmMaxEig S hS / symmMinPosEig S hS := by rfl
 
 /-- Maximal singular value `\sigma_{\max}(M) = \sqrt{\lambda_{\max}(M^\top M)}`. -/
 noncomputable def singularMax (M : Matrix m n ℝ) : ℝ :=
   Real.sqrt (symmMaxEig (Mᵀ * M) (isSymm_gram M))
 
 theorem singularMax_def (M : Matrix m n ℝ) :
-    singularMax M = Real.sqrt (symmMaxEig (Mᵀ * M) (isSymm_gram M)) := rfl
+    singularMax M = Real.sqrt (symmMaxEig (Mᵀ * M) (isSymm_gram M)) := by rfl
 
 /-- Minimal singular value `\sigma_{\min}(M) = \sqrt{\lambda_{\min}(M^\top M)}`. -/
 noncomputable def singularMin (M : Matrix m n ℝ) : ℝ := by
@@ -162,7 +165,7 @@ noncomputable def singularMinPos (M : Matrix m n ℝ) : ℝ :=
   Real.sqrt (symmMinPosEig (Mᵀ * M) (isSymm_gram M))
 
 theorem singularMinPos_def (M : Matrix m n ℝ) :
-    singularMinPos M = Real.sqrt (symmMinPosEig (Mᵀ * M) (isSymm_gram M)) := rfl
+    singularMinPos M = Real.sqrt (symmMinPosEig (Mᵀ * M) (isSymm_gram M)) := by rfl
 
 end SpectralDefs
 
@@ -1270,6 +1273,63 @@ theorem kronecker_lemma_counterexample_indef :
     rw [hexp, hnorm]
     nlinarith [sq_nonneg (x (0, 0)), sq_nonneg (x (1, 1))]
   linarith
+
+/-- For a real symmetric PSD matrix `S` on a nonempty index type, `singularMin S = 0` iff `S`
+has a nontrivial kernel. -/
+theorem singularMin_eq_zero_iff_exists_ker {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {S : Matrix n n ℝ} (_hS : S.PosSemidef) :
+    singularMin S = 0 ↔ ∃ u : EuclideanSpace ℝ n, u ≠ 0 ∧ S.toEuclideanLin u = 0 := by
+  have hGpsd : (Sᵀ * S).PosSemidef := posSemidef_gram S
+  let hHG : (Sᵀ * S).IsHermitian := isHermitian_iff_isSymm.mpr (isSymm_gram S)
+  have hmin_nn : 0 ≤ hHG.minEigenvalue := hHG.posSemidef_iff_minEigenvalue_nonneg.mp hGpsd
+  rw [singularMin_of_nonempty S, Real.sqrt_eq_zero hmin_nn]
+  constructor
+  · intro hmin0
+    obtain ⟨i, hi⟩ := hHG.isLeast_range_eigenvalues_minEigenvalue.1
+    have heig0 : hHG.eigenvalues i = 0 := hi.trans hmin0
+    let u : EuclideanSpace ℝ n := hHG.eigenvectorBasis i
+    refine ⟨u, hHG.eigenvectorBasis.orthonormal.ne_zero i, ?_⟩
+    have hGu : (Sᵀ * S).toEuclideanLin u = 0 := by
+      ext j
+      have hmul := hHG.mulVec_eigenvectorBasis i
+      rw [heig0, zero_smul] at hmul
+      simpa [ofLp_toEuclideanLin_apply] using congrFun hmul j
+    have hnorm : ‖S.toEuclideanLin u‖ ^ 2 = 0 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      calc ∑ j : n, ‖(S.toEuclideanLin u).ofLp j‖ ^ 2
+          = (S *ᵥ u.ofLp) ⬝ᵥ (S *ᵥ u.ofLp) := by
+              simp only [ofLp_toEuclideanLin_apply, Real.norm_eq_abs, sq_abs]
+              simp only [dotProduct, sq]
+        _ = dotProduct u.ofLp ((Sᵀ * S) *ᵥ u.ofLp) := by
+              symm
+              rw [← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
+        _ = ⟪u, (Sᵀ * S).toEuclideanLin u⟫_ℝ := by
+              rw [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toEuclideanLin_apply,
+                star_trivial, dotProduct_comm]
+        _ = 0 := by rw [hGu, inner_zero_right]
+    exact norm_eq_zero.1 (sq_eq_zero_iff.1 hnorm)
+  · rintro ⟨u, hu0, hSu⟩
+    have hGu : (Sᵀ * S).toEuclideanLin u = 0 := by
+      ext j
+      have hSu_mv : S *ᵥ u.ofLp = 0 := by
+        ext k; simpa [ofLp_toEuclideanLin_apply] using congrFun (congrArg WithLp.ofLp hSu) k
+      rw [ofLp_toEuclideanLin_apply, ← mulVec_mulVec, hSu_mv, mulVec_zero, PiLp.zero_apply,
+        Pi.zero_apply]
+    have hinner : ⟪u, (Sᵀ * S).toEuclideanLin u⟫_ℝ = 0 := by rw [hGu, inner_zero_right]
+    have hdot : dotProduct u.ofLp ((Sᵀ * S) *ᵥ u.ofLp) = 0 := by
+      rw [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toEuclideanLin_apply, star_trivial,
+        dotProduct_comm] at hinner
+      exact hinner
+    have hle : hHG.minEigenvalue * (u.ofLp ⬝ᵥ u.ofLp) ≤ 0 := by
+      have h1 := hHG.minEigenvalue_mul_dotProduct_le u.ofLp
+      linarith
+    have hu_pos : 0 < u.ofLp ⬝ᵥ u.ofLp := by
+      have hsq : ‖u‖ ^ 2 = u.ofLp ⬝ᵥ u.ofLp := by
+        rw [EuclideanSpace.norm_sq_eq]
+        simp [dotProduct, sq]
+      rw [← hsq]
+      exact sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hu0)
+    exact le_antisymm (nonpos_of_mul_nonpos_left hle hu_pos) hmin_nn
 
 end KroneckerSum
 

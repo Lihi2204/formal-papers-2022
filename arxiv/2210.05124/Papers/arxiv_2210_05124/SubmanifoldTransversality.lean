@@ -76,7 +76,7 @@ of Vineyards* (`arXiv:2210.05124v2`), proved under standard Lean axioms.
 ## Source correspondence
 
 - `theory.tex`:
-  - `\label{eq:Adef}` (lines 427–430): `Papers.arxiv_2210_05124.perturbationCone`,
+  - Eq. (8) (lines 427–430): `Papers.arxiv_2210_05124.perturbationCone`,
     `Papers.arxiv_2210_05124.measurableSet_perturbationCone`,
     `Papers.arxiv_2210_05124.volume_perturbationCone_pos`,
     `Papers.arxiv_2210_05124.ae_restrict_perturbationCone_of_ae`.
@@ -84,11 +84,11 @@ of Vineyards* (`arXiv:2210.05124v2`), proved under standard Lean axioms.
     `Papers.arxiv_2210_05124.inter_eq_empty_of_isTransverseSubmanifolds`,
     `Papers.arxiv_2210_05124.submanifoldTangentSubspace_inter_of_isTransverseSubmanifolds`,
     `Papers.arxiv_2210_05124.isEmbeddedSubmanifold_inter_of_isTransverseSubmanifolds`.
-  - `\label{lem:manifolds}` and `\label{lem:manifold_transverse}` (lines 497–527, 993–1010):
+  - Lemma 4.9 and Lemma A.1 (lines 497–527, 993–1010):
     `Papers.arxiv_2210_05124.ae_isRegularValue_comp_surjective_linearMap`,
     `Papers.arxiv_2210_05124.surjective_reducedDiffLinearMap`,
     `Papers.arxiv_2210_05124.surjective_chainDiffLinearMap`.
-  - `\label{lem:RV_restriction}` (lines 1039–1052):
+  - Lemma A.3 (lines 1039–1052):
     `Papers.arxiv_2210_05124.not_submanifoldTangentSubspace_le_ker_of_isTransverseSubmanifolds`,
     `Papers.arxiv_2210_05124.isRegularValue_restrict_submanifold`.
 
@@ -537,7 +537,7 @@ theorem isRegularValue_restrict_submanifold_of_isSmoothEmbedding
   exact ⟨v, hv, rfl⟩
 
 /-- **Regular Value of Restriction (Induced Smooth Manifold Form).**
-Under the hypotheses of `\label{lem:RV_restriction}`, `Z` admits an induced smooth-embedding
+Under the hypotheses of Lemma A.3 (`theory.tex:1039-1052`), `Z` admits an induced smooth-embedding
 manifold structure modeled on `Fin d → ℝ` on which `y` is a regular value of `g ∘ Subtype.val`. -/
 theorem isRegularValue_restrict_submanifold
     {g : B → ℝ} {y : ℝ} (hg : ContMDiff I 𝓘(ℝ) ∞ g) (hreg : TauCeti.IsRegularValue I 𝓘(ℝ) g y)

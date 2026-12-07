@@ -1,5 +1,7 @@
 # Quasiexact Posets and the Moderate Meet-Continuity (`arXiv:2211.14707v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhaorong He, Zhongqiang Yang, and Dongsheng Zhao, *"Quasiexact posets and the moderate meet-continuity"*, Electronic Notes in Theoretical Informatics and Computer Science, Vol. 2 — Proceedings of ISDT 9 (March 21, 2023), `entics:10383` (`arXiv:2211.14707v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 Core mathematical definitions, canonical carrier bridges, and standing assumptions for the
 formalization of *Improved Stein Variational Gradient Descent with Importance Weights*
-(`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik).
+(`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik).
 
 ## Main declarations
 
@@ -52,15 +52,13 @@ formalization of *Improved Stein Variational Gradient Descent with Importance We
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:140-216` (`\label{sec:pre}`): notation, Rényi divergence, SVGD,
-  Stein Fisher information (`\label{def:steinfisher}`), Stein log-Sobolev (`\label{eq:sli}`).
-* `iclr2023_conference.tex:228-290` (`\label{def:betaflow}`, `\label{eq:flowone}`,
-  `\label{eq:spi}`): $\beta$-SVGD flow, $1$-SVGD flow, Stein Poincaré inequality.
-* `iclr2023_conference.tex:321-378` (`\label{eq:optimi}`, `\label{eq:mirror}`,
-  `\label{alg:betasvgd}`): Stein importance weight optimization, mirror descent, Algorithm 1,
-  and population-limit $\beta$-SVGD update.
-* `iclr2023_conference.tex:382-419` (`\label{asp:4}`, `\label{asp:2}`, `\label{asp:3}`,
-  `\label{asp:1}`, `\label{asp:5}`): Assumptions 1–5.
+* `iclr2023_conference.tex:140-216` (Section 2): notation, Rényi divergence, SVGD,
+  Stein Fisher information (Definition 2), Stein log-Sobolev (Definition 3 / Eq. (11)).
+* `iclr2023_conference.tex:228-290` (Definition 4, Eq. (15), Definition 5 / Eq. (16)):
+  $\beta$-SVGD flow, $1$-SVGD flow, Stein Poincaré inequality.
+* `iclr2023_conference.tex:321-378` (Eq. (19), Eq. (21), Algorithm 1): Stein importance
+  weight optimization, mirror descent, Algorithm 1, and population-limit $\beta$-SVGD update.
+* `iclr2023_conference.tex:382-419` (Assumptions 1–5): Assumptions 1–5.
 -/
 
 public section
@@ -756,7 +754,7 @@ theorem kernelizedWassersteinGrad_def {d : ℕ}
     kernelizedWassersteinGrad k ρ π x =
       ∫ y, k x y • logRatioGrad ρ π y ∂(densityMeasure ρ) := (rfl)
 
-/-- Stein Fisher information (Definition `\ref{def:steinfisher}`):
+/-- Stein Fisher information (Definition 2):
 $I_{\mathrm{Stein}}(\rho \mid \pi) =
 \iint k(x, y) \langle \nabla\log(\rho/\pi)(x), \nabla\log(\rho/\pi)(y)\rangle\,
 d\rho(x)\, d\rho(y)$. -/
@@ -774,7 +772,7 @@ theorem steinFisherInfo_def {d : ℕ}
       ∫ x, ∫ y, k x y * ⟪logRatioGrad ρ π x, logRatioGrad ρ π y⟫_ℝ
         ∂(densityMeasure ρ) ∂(densityMeasure ρ) := (rfl)
 
-/-- The $\beta$-SVGD flow velocity field (`\label{def:betaflow}`, `\label{eq:flowbeta}`):
+/-- The $\beta$-SVGD flow velocity field (Definition 4, Eq. (13)):
 $v_t^\beta(x) = -(\pi(x)/\rho_t(x))^\beta \int k(x, y) \nabla \log(\rho_t/\pi)(y)\, d\rho_t(y)$. -/
 noncomputable def betaSVGDFlow {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -824,7 +822,7 @@ theorem isSteinRegular_def {d : ℕ}
           k p.1 p.2 * ⟪logRatioGrad ρ π p.1, logRatioGrad ρ π p.2⟫_ℝ)
           ((densityMeasure ρ).prod (densityMeasure ρ)) := Iff.rfl
 
-/-- Stein log-Sobolev inequality (`\label{eq:sli}`): $\pi$ satisfies Stein-LSI with constant
+/-- Stein log-Sobolev inequality (Definition 3 / Eq. (11)): $\pi$ satisfies Stein-LSI with constant
 $\lambda > 0$ if
 $\mathrm{KL}(\rho \mid \pi) \le \frac{1}{2\lambda} I_{\mathrm{Stein}}(\rho \mid \pi)$
 for every `IsSteinRegular` density $\rho$. -/
@@ -870,8 +868,8 @@ theorem isSteinPoincareTest_def {d : ℕ}
           k p.1 p.2 * ⟪gradient g p.1, gradient g p.2⟫_ℝ)
           ((densityMeasure π).prod (densityMeasure π)) := Iff.rfl
 
-/-- Stein Poincaré inequality (`\label{eq:spi}`): $\pi$ satisfies the Stein Poincaré inequality
-with constant $\lambda > 0$ if
+/-- Stein Poincaré inequality (Definition 5 / Eq. (16)): $\pi$ satisfies the Stein Poincaré
+inequality with constant $\lambda > 0$ if
 $\int g^2\, d\pi \le \frac{1}{\lambda} \iint k(x, y) \langle \nabla g(x), \nabla g(y)\rangle\,
 d\pi(x)\, d\pi(y)$
 for every mean-zero `IsSteinPoincareTest` function $g$. -/
@@ -943,7 +941,7 @@ theorem steinMatrix_apply {d N : ℕ}
     steinMatrix V k x i j = steinKernel V k (x i) (x j) := by
   rw [steinMatrix_def, Matrix.of_apply]
 
-/-- The quadratic objective $\frac{1}{2} w^\top K_\pi w$ of `\label{eq:optimi}` over the
+/-- The quadratic objective $\frac{1}{2} w^\top K_\pi w$ of Eq. (19) over the
 probability simplex `stdSimplex ℝ (Fin N)`. -/
 noncomputable def steinQuadObj {N : ℕ} (Kπ : Matrix (Fin N) (Fin N) ℝ)
     (w : Fin N → ℝ) : ℝ :=
@@ -953,7 +951,7 @@ noncomputable def steinQuadObj {N : ℕ} (Kπ : Matrix (Fin N) (Fin N) ℝ)
 theorem steinQuadObj_def {N : ℕ} (Kπ : Matrix (Fin N) (Fin N) ℝ) (w : Fin N → ℝ) :
     steinQuadObj Kπ w = (1 / 2 : ℝ) * dotProduct w (Kπ *ᵥ w) := (rfl)
 
-/-- One entropic mirror-descent step (`\label{eq:mirror}`) on the probability simplex with
+/-- One entropic mirror-descent step (Eq. (21)) on the probability simplex with
 step size `r`. -/
 noncomputable def mirrorDescentStep {N : ℕ} (Kπ : Matrix (Fin N) (Fin N) ℝ)
     (r : ℝ) (ω : Fin N → ℝ) : Fin N → ℝ :=
@@ -967,7 +965,7 @@ theorem mirrorDescentStep_def {N : ℕ} (Kπ : Matrix (Fin N) (Fin N) ℝ)
       let denom := ∑ l : Fin N, ω l * Real.exp (-r * (Kπ *ᵥ ω) l)
       fun i ↦ (ω i * Real.exp (-r * (Kπ *ᵥ ω) i)) / denom := (rfl)
 
-/-- One outer iteration of Algorithm 1 (`\label{alg:betasvgd}`): optionally refreshes the Stein
+/-- One outer iteration of Algorithm 1: optionally refreshes the Stein
 importance weights using `m + 1` mirror-descent steps whenever `g ∣ l` (or `g = 0` skips), then
 updates all `N` particles using the truncated importance weights `(max (N * ω_i) τ) ^ β`. -/
 noncomputable def betaSVGDStep {d N : ℕ}
@@ -1004,7 +1002,7 @@ theorem betaSVGDStep_def {d N : ℕ}
             (-(k (x i) (x j) • gradient V (x j)) + gradient (fun z ↦ k (x i) z) (x j))
       (xNext, ω) := (rfl)
 
-/-- State `(x_l, ω_l)` after `l` outer steps of Algorithm 1 (`\label{alg:betasvgd}`) initialized
+/-- State `(x_l, ω_l)` after `l` outer steps of Algorithm 1 initialized
 at particles `x₀` and uniform weights `ω_i = 1 / N`. -/
 noncomputable def betaSVGDStates {d N : ℕ}
     (V : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -1036,7 +1034,7 @@ theorem betaSVGDStates_succ {d N : ℕ}
       betaSVGDStep V k k_weight β γ r τ m g l
         (betaSVGDStates V k k_weight β γ r τ m g x₀ l) := (rfl)
 
-/-- Complete `n + 1`-step $\beta$-SVGD algorithm (`\label{alg:betasvgd}`) initialized at uniform
+/-- Complete `n + 1`-step $\beta$-SVGD algorithm (Algorithm 1) initialized at uniform
 weights `ω_i = 1 / N`. -/
 noncomputable def betaSVGDAlgorithm {d N : ℕ}
     (V : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -1100,7 +1098,7 @@ theorem popLimitPushforward_def {d : ℕ}
     popLimitPushforward k ρ π β M γ =
       (densityMeasure ρ).map (popLimitMap k ρ π β M γ) := (rfl)
 
-/-- Assumption 1 (`\label{asp:4}`): $V$ is $C^2$ and $L$-smooth, i.e.,
+/-- Assumption 1: $V$ is $C^2$ and $L$-smooth, i.e.,
 $\|\nabla^2 V(x)\|_{op} \le L$ for all $x \in \mathbb{R}^d$. -/
 def IsPotentialLSmooth {d : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) (L : ℝ) : Prop :=
   0 ≤ L ∧ ContDiff ℝ 2 V ∧ ∀ x : EuclideanSpace ℝ (Fin d), l2OpNorm (hessianMatrix V x) ≤ L
@@ -1111,7 +1109,7 @@ theorem isPotentialLSmooth_def {d : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ
       0 ≤ L ∧ ContDiff ℝ 2 V ∧
         ∀ x : EuclideanSpace ℝ (Fin d), l2OpNorm (hessianMatrix V x) ≤ L := Iff.rfl
 
-/-- Assumption 2 (`\label{asp:2}`): the feature map $x \mapsto k(x, \cdot) \in \mathcal{H}_0$ is
+/-- Assumption 2: the feature map $x \mapsto k(x, \cdot) \in \mathcal{H}_0$ is
 $C^1$ and uniformly bounded together with its partial derivatives by $B > 0$:
 $\|k(x, \cdot)\|_{\mathcal{H}_0} \le B$ and
 $\sum_{i=1}^d \|\partial_{x_i} k(x, \cdot)\|_{\mathcal{H}_0}^2 \le B^2$. -/
@@ -1139,7 +1137,7 @@ theorem isKernelBoundedDeriv_def {d : ℕ} (H₀ : Type*)
             ‖fderiv ℝ (fun z : EuclideanSpace ℝ (Fin d) ↦ RKHS.kerFun H₀ z 1) x
               (EuclideanSpace.basisFun (Fin d) ℝ i)‖ ^ 2 ≤ B ^ 2) := Iff.rfl
 
-/-- Assumption 3 (`\label{asp:3}`): uniform bound $\sqrt{I_{\mathrm{Stein}}(\rho_n \mid \pi)} \le C$
+/-- Assumption 3: uniform bound $\sqrt{I_{\mathrm{Stein}}(\rho_n \mid \pi)} \le C$
 over iterations $n \le N$. -/
 def HasUniformSteinFisherBound {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -1170,7 +1168,7 @@ theorem steinIntegrand_def {d : ℕ}
     (x y : EuclideanSpace ℝ (Fin d)) :
     steinIntegrand k ρ π x y = k x y * ⟪logRatioGrad ρ π x, logRatioGrad ρ π y⟫_ℝ := (rfl)
 
-/-- Assumption 4 (`\label{asp:1}`): truncation approximation error bound $\le \delta$ for the
+/-- Assumption 4: truncation approximation error bound $\le \delta$ for the
 truncated Stein Fisher integral with threshold $M > 0$. -/
 def HasTruncationApprox {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -1190,7 +1188,7 @@ theorem hasTruncationApprox_def {d : ℕ}
           ∫ x, ∫ y, (ρ x / π x) ^ β * min ((π x / ρ x) ^ β) M * steinIntegrand k ρ π x y
             ∂(densityMeasure ρ) ∂(densityMeasure ρ)| ≤ δ := Iff.rfl
 
-/-- Assumption 5 (`\label{asp:5}`): gradient bound on the importance weight on the sublevel set
+/-- Assumption 5: gradient bound on the importance weight on the sublevel set
 $\{x \mid (\pi(x)/\rho(x))^\beta \le M\}$. -/
 def HasTruncatedWeightGradBound {d : ℕ}
     (ρ π : EuclideanSpace ℝ (Fin d) → ℝ) (β M C : ℝ) : Prop :=

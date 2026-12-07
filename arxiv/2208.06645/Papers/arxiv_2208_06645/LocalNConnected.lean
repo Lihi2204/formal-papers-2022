@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ the hierarchy
 
 $$\text{locally } n\text{-connected} \implies LC^n \implies \text{semilocally } n\text{-connected}$$
 
-from Section 1 (line 196) and Section 4 (lines 394–395) of Aceti–Brazas (`arXiv:2208.06645v1`),
+from Section 1 (line 196) and Section 4 (lines 394–395) of Aceti–Brazas (`arXiv:2208.06645v2`),
 built on `TopologicalSpace.IsNConnected` from
 `PaperLib.AlgebraicTopology.Duality.HurewiczWhitehead`:
 
@@ -57,7 +57,7 @@ All declarations below reside in `namespace Papers.arxiv_2208_06645`:
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 1, line 196; Section 4, lines 394–395).
 
 ## Formalization Notes

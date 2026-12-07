@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2210.04336v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Product-type operators between minimal Möbius invariant spaces and Zygmund type spaces** by Mostafa Hassanlou, Ebrahim Abbasi, Mehdi Kanani Arpatapeh, and Sepideh Nasresfahani (`arXiv:2210.04336v1`).
 
 All definitions, intermediate lemmas, boundedness characterizations, essential-norm estimates, compactness characterizations, specializations, counterexamples and sharp repairs for two minor source discrepancies (see [Formalization Notes](#formalization-notes)), and joint non-vacuity witnesses are formalized unconditionally under standard Lean axioms in `namespace Papers.arxiv_2210_04336`.
@@ -19,17 +21,19 @@ All definitions, intermediate lemmas, boundedness characterizations, essential-n
 - **Canonical carriers**: Built directly on shared Banach-space and operator-theory carriers:
   - `Complex.DiskBergmanSpace 1`, `Complex.DiskDirichletSpace 1`, and `Complex.DiskBlochSpace` duality (`PaperLib.Analysis.Complex.DiskSpace.*`) for the minimal Möbius-invariant space $B_1$ (`MinimalMoebiusSpace`) with norm $\|f\|_{B_1} = |f(0)| + |f'(0)| + \int_{\mathbb{D}} |f''(z)|\,dA(z)$.
   - `Complex.DiskGrowthSpace α` (`PaperLib.Analysis.Complex.WeightedBanach.Basic`) for the Zygmund-type space $\mathcal{Z}_\alpha$ (`ZygmundSpace α`) with norm $\|f\|_{\mathcal{Z}_\alpha} = |f(0)| + |f'(0)| + \sup_{z \in \mathbb{D}} (1 - |z|^2)^\alpha |f''(z)|$.
-  - `Complex.diskMoebius` (`PaperLib.Analysis.Complex.WeightedBanach.MoebiusKernels`) for the atomic Möbius representation predicate `MinimalMoebiusSpace.HasMoebiusAtomicRep`.
+  - `Complex.diskMoebius` (`PaperLib.Analysis.Complex.WeightedBanach.MoebiusKernels`) for the atomic Möbius representation predicate `MinimalMoebiusSpace.HasMoebiusAtomicRep`, the atomic infimum norm `MinimalMoebiusSpace.moebiusAtomicNorm`, and the Banach-space equivalence `AtomicMoebiusSpace ≃L[ℂ] MinimalMoebiusSpace` (`MoebiusAtomic.lean`, proving the norm equivalence in Eq. (2) at `main.tex:109-117` along with operator transfer for boundedness, essential norm, and compactness).
   - `ContinuousLinearMap.essentialNorm` (`PaperLib.Analysis.Fredholm.CalkinAlgebra`) for $\|T\|_e = \inf \{ \|T - K\| : K \text{ compact} \}$.
-- **Errata**: Two localized discrepancies in `arXiv:2210.04336v1` (Lemma 2.3's 3-term formula and Theorem 3.3's omitted weight $(1 - |z|^2)^\alpha$ on the first $\limsup$) are documented in [Formalization Notes](#formalization-notes) with formalized counterexamples and sharp repairs; all downstream results hold unconditionally.
+- **Discrepancies & Repairs**: Two localized discrepancies in `arXiv:2210.04336v1` (Lemma 2.3's 3-term formula and Theorem 3.3's omitted weight $(1 - |z|^2)^\alpha$ on the first $\limsup$) are documented in [Formalization Notes](#formalization-notes) with formalized counterexamples and sharp repairs; all downstream results hold unconditionally.
 
 ## Module Map
 
 | Module | Paper Section | Key Declarations |
 | --- | --- | --- |
-| [`Papers/arxiv_2210_04336.lean`](Papers/arxiv_2210_04336/) | Root export | Re-exports all 8 submodules |
-| [`Defs.lean`](Papers/arxiv_2210_04336/Defs.lean) | Section 1 (`main.tex:86-117`) | `MinimalMoebiusSpace`, `MinimalMoebiusSpace.HasMoebiusAtomicRep`, `ZygmundSpace`, `SatisfiesZygmundBound`, `zygmundSeminorm`, `zygmundNorm` |
+| [`Defs.lean`](Papers/arxiv_2210_04336/Defs.lean) | Section 1 (`main.tex:86-117`) | `MinimalMoebiusSpace`, `MinimalMoebiusSpace.HasMoebiusAtomicRep`, `MinimalMoebiusSpace.moebiusAtomicNorm`, `ZygmundSpace`, `SatisfiesZygmundBound`, `zygmundSeminorm`, `zygmundNorm` |
 | [`Operators.lean`](Papers/arxiv_2210_04336/Operators.lean) | Sections 1–2 (`main.tex:118-134, 194-210`) | `genStevicSharmaFun`, `stevicSharmaFun`, `IsBoundedGenStevicSharma`, `genStevicSharmaCLM`, `indexSetQ`, `coeffI`, `coeffM2`, `coeffM1`, `deriv_genStevicSharmaFun_zero`, `iteratedDeriv_two_genStevicSharmaFun_eq_sum_indexSetQ` |
+| [`MoebiusAtomicCore.lean`](Papers/arxiv_2210_04336/MoebiusAtomicCore.lean) | Section 1 (`main.tex:109-117`) | `MinimalMoebiusSpace.diskMoebiusAtom`, `MinimalMoebiusSpace.norm_diskMoebiusAtom_le`, `MinimalMoebiusSpace.finAtomicCost`, `MinimalMoebiusSpace.finAtomicEval`, `MinimalMoebiusSpace.bergmanKernelB1`, `MinimalMoebiusSpace.bergmanKernelB1Ext` |
+| [`MoebiusAtomicApprox.lean`](Papers/arxiv_2210_04336/MoebiusAtomicApprox.lean) | Section 1 (`main.tex:109-117`) | `MinimalMoebiusSpace.exists_approx_bergmanKernelB1`, `MinimalMoebiusSpace.sub_taylor_one_eq_bochner_integral` |
+| [`MoebiusAtomic.lean`](Papers/arxiv_2210_04336/MoebiusAtomic.lean) | Section 1 (`main.tex:109-117`) | `MinimalMoebiusSpace.hasMoebiusAtomicRep_iff_mem_minimalMoebiusSpace`, `MinimalMoebiusSpace.norm_equiv_moebiusAtomicNorm`, `MinimalMoebiusSpace.moebiusAtomicNorm_equiv_norm`, `AtomicMoebiusSpace`, `AtomicMoebiusSpace.toMinimalMoebiusSpace`, `isBoundedGenStevicSharma_atomic_iff`, `essentialNorm_genStevicSharmaAtomicCLM_equiv`, `isCompactOperator_genStevicSharmaAtomicCLM_iff` |
 | [`TestFunctions.lean`](Papers/arxiv_2210_04336/TestFunctions.lean) | Section 2 (`main.tex:156-190`) | `lemma_2_1`, `lemma_2_2`, `lemma_2_3_three_term_counterexample`, `lemma_2_3_block_first`, `lemma_2_3_block_second`, `lemma_2_3`, `lemma_2_4` |
 | [`Boundedness.lean`](Papers/arxiv_2210_04336/Boundedness.lean) | Section 2 (`main.tex:211-314`) | `theorem_2_5_Icc`, `theorem_2_6`, `theorem_2_7`, `section2_boundedness_nonvacuous` |
 | [`BoundednessLiteral.lean`](Papers/arxiv_2210_04336/BoundednessLiteral.lean) | Section 2 (`main.tex:211-223`) | `theorem_2_5` (exact literal `j ∈ Q` formulation via Gamma-moment invertibility) |
@@ -41,17 +45,18 @@ All definitions, intermediate lemmas, boundedness characterizations, essential-n
 
 | Paper Result (`main.tex`) | Lean Declaration | Notes |
 | --- | --- | --- |
-| Lemma 2.1 (`\label{l10}`, L162–165) | `Papers.arxiv_2210_04336.lemma_2_1` | Proved via Bergman–Bloch duality and Cauchy estimates |
-| Lemma 2.2 (`\label{l11}`, L167–173) | `Papers.arxiv_2210_04336.lemma_2_2` | Uniform $B_1$-norm bound and compact uniform convergence to $0$ |
-| Lemma 2.3 (`\label{l12}`, L175–184) | `Papers.arxiv_2210_04336.lemma_2_3` | 6-term repair (`lemma_2_3_three_term_counterexample` refutes 3-term claim; `lemma_2_3_block_first`/`second` prove block-local 3-term versions) |
-| Lemma 2.4 (`\label{m123}`, L185–189) | `Papers.arxiv_2210_04336.lemma_2_4` | Interpolation test functions for $m \in \{1, 2\}$ (and all $m \in \mathbb{N}$) |
-| Theorem 2.5 (`\label{th10}`, L211–223) | `Papers.arxiv_2210_04336.theorem_2_5` & `theorem_2_5_Icc` | Both exact literal `j ∈ Q` form and `j ∈ {1, ..., 6}` variant proved for all $\alpha \in \mathbb{R}$ |
-| Theorem 2.6 (`\label{th11}`, L282–297) | `Papers.arxiv_2210_04336.theorem_2_6` | Boundedness for $m = 2$, proved for all $\alpha \in \mathbb{R}$ |
-| Theorem 2.7 (`\label{th11z}`, L299–314) | `Papers.arxiv_2210_04336.theorem_2_7` | Boundedness for $m = 1$, proved for all $\alpha \in \mathbb{R}$ |
-| Theorem 3.1 (`\label{th15}`, L320–325) | `Papers.arxiv_2210_04336.theorem_3_1` | Essential norm equivalence for $m > 2$ with universal constants depending only on $m$ |
-| Theorem 3.2 (`\label{th112}`, L413–420) | `Papers.arxiv_2210_04336.theorem_3_2` | Essential norm equivalence for $m = 2$ with universal constants |
-| Theorem 3.3 (`\label{th112z}`, L421–428) | `Papers.arxiv_2210_04336.theorem_3_3` | Sharp repair restoring $(1 - |z|^2)^\alpha$; unweighted literal form refuted by `theorem_3_3_unweighted_counterexample` |
-| Corollary 3.4 (`\label{th16}`, L430–442) | `Papers.arxiv_2210_04336.corollary_3_4`, `corollary_3_4_m2`, `corollary_3_4_m1` | Compactness characterizations for $m > 2$, $m = 2$, and $m = 1$ |
+| Eq. (2) / $B_1$ Norm Equivalence (L109–117) | `Papers.arxiv_2210_04336.MinimalMoebiusSpace.norm_equiv_moebiusAtomicNorm`, `Papers.arxiv_2210_04336.AtomicMoebiusSpace.toMinimalMoebiusSpace` | Two-sided equivalence between the atomic Möbius infimum norm and Eq. (2)'s integral norm, plus operator transfer |
+| Lemma 2.1 (L162–165) | `Papers.arxiv_2210_04336.lemma_2_1` | Proved via Bergman–Bloch duality and Cauchy estimates |
+| Lemma 2.2 (L167–173) | `Papers.arxiv_2210_04336.lemma_2_2` | Uniform $B_1$-norm bound and compact uniform convergence to $0$ |
+| Lemma 2.3 (L175–184) | `Papers.arxiv_2210_04336.lemma_2_3` | 6-term repair (`lemma_2_3_three_term_counterexample` refutes 3-term claim; `lemma_2_3_block_first`/`second` prove block-local 3-term versions) |
+| Lemma 2.4 (L185–189) | `Papers.arxiv_2210_04336.lemma_2_4` | Interpolation test functions for $m \in \{1, 2\}$ (and all $m \in \mathbb{N}$) |
+| Theorem 2.5 (L211–223) | `Papers.arxiv_2210_04336.theorem_2_5` & `theorem_2_5_Icc` | Both exact literal `j ∈ Q` form and `j ∈ {1, ..., 6}` variant proved for all $\alpha \in \mathbb{R}$ |
+| Theorem 2.6 (L282–297) | `Papers.arxiv_2210_04336.theorem_2_6` | Boundedness for $m = 2$, proved for all $\alpha \in \mathbb{R}$ |
+| Theorem 2.7 (L299–314) | `Papers.arxiv_2210_04336.theorem_2_7` | Boundedness for $m = 1$, proved for all $\alpha \in \mathbb{R}$ |
+| Theorem 3.1 (L320–325) | `Papers.arxiv_2210_04336.theorem_3_1` | Essential norm equivalence for $m > 2$ with universal constants depending only on $m$ |
+| Theorem 3.2 (L413–420) | `Papers.arxiv_2210_04336.theorem_3_2` | Essential norm equivalence for $m = 2$ with universal constants |
+| Theorem 3.3 (L421–428) | `Papers.arxiv_2210_04336.theorem_3_3` | Sharp repair restoring $(1 - |z|^2)^\alpha$; unweighted literal form refuted by `theorem_3_3_unweighted_counterexample` |
+| Corollary 3.4 (L430–442) | `Papers.arxiv_2210_04336.corollary_3_4`, `corollary_3_4_m2`, `corollary_3_4_m1` | Compactness characterizations for $m > 2$, $m = 2$, and $m = 1$ |
 | Remark 3.5 (L443–445) | `Papers.arxiv_2210_04336.remark_3_5_weightedComposition`, `remark_3_5_genWeightedComposition` | Specializations to $v = 0$ ($u C_\varphi$) and $u = 0$ ($D^m_{\varphi,v}$) |
 
 ## Formalization Notes
@@ -63,7 +68,7 @@ operators between minimal Möbius invariant spaces and Zygmund type spaces"*
 counterexamples and sharp repairs proved under standard Lean axioms in
 `Papers/arxiv_2210_04336/`.
 
-### 1. Lemma 2.3 (`\label{l12}`, `main.tex:175-184`, `arXiv:2210.04336v1`)
+### 1. Lemma 2.3 (`main.tex:175-184`, `arXiv:2210.04336v1`)
 
 - **Compiled statement**: For $m \in \mathbb{N} \setminus \{1, 2\}$, $0 \ne a \in \mathbb{D}$,
   and $i, k \in \mathfrak{Q} = \{0, 1, 2, m, m + 1, m + 2\}$, the lemma states that there exists
@@ -98,7 +103,7 @@ counterexamples and sharp repairs proved under standard Lean axioms in
   Corollary 3.4) hold unconditionally — including the exact literal `j ∈ Q` form of Theorem 2.5
   (`Papers.arxiv_2210_04336.theorem_2_5`).
 
-### 2. Theorem 3.3 (`\label{th112z}`, `main.tex:421-428`, `arXiv:2210.04336v1`)
+### 2. Theorem 3.3 (`main.tex:421-428`, `arXiv:2210.04336v1`)
 
 - **Compiled statement**: For $\alpha > 0$, $u, v, \varphi \in H(\mathbb{D})$ with
   $\varphi : \mathbb{D} \to \mathbb{D}$ and bounded $T_{u,v,\varphi} : B_1 \to \mathcal{Z}_\alpha$,

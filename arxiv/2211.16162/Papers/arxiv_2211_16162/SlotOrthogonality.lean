@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Viktoria
-   Fodor, "Scalable Hierarchical Over-the-Air Federated Learning", arXiv:2211.16162 (v1),
+   Fodor, "Scalable Hierarchical Over-the-Air Federated Learning", arXiv:2211.16162 (v3),
    https://arxiv.org/abs/2211.16162. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -34,7 +34,7 @@ over `MultiAirFedSlot`, and recursive $L^2$ and adaptivity guarantees for all in
 
 ## Source correspondence
 
-* `MultiServerFL_Revised_arXiv.tex` (`arXiv:2211.16162v1`), Appendix A (`\label{lipexp}`,
+* `MultiServerFL_Revised_arXiv.tex` (`arXiv:2211.16162v3`), Appendix A (`\label{lipexp}`,
   `\label{diffnorm}`, `\label{RHS2}`, `\label{2RHS2}`, `\label{2RHS22}`, `\label{new_var}`).
 
 ## Formalization notes

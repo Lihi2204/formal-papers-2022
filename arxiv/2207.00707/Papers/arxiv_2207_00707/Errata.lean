@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Compiled Source Discrepancy Counterexamples and Repaired Statements
 
-Formal verification of statement discrepancies identified in compiled `arXiv:2207.00707v1`
+Formal verification of statement discrepancies identified in compiled `arXiv:2207.00707v4`
 (`GeneralizedLambertWAndDottie3.tex`):
 
 1. **Table 3, row `n = 3` (L760)**: the `sin x` Laurent coefficient in the expansion of `j_3(x)`
@@ -58,7 +58,7 @@ Formal verification of statement discrepancies identified in compiled `arXiv:220
 
 ## Source correspondence
 
-* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v1`):
+* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v4`):
   - Table 3, row `n = 3` (L760): `erratum_table3_j3_*`.
   - Table 5, row `n = 3` (L1038): `erratum_table5_i3_*`.
   - Equation (17) (, L1172): `erratum_eq17_recurrence_*`.

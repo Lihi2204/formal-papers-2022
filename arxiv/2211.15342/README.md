@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2211.15342v1`
+# Formalization of `arXiv:2211.15342v4`
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Normal-sized hypercuboids in a given hypercube** by Takashi Hirotsu.
 
@@ -7,7 +9,7 @@ Lean 4 formalization of **Normal-sized hypercuboids in a given hypercube** by Ta
 - **Title**: *Normal-sized hypercuboids in a given hypercube*
 - **Author(s)**: Takashi Hirotsu
 - **Copyright**: Copyright © 2022 Takashi Hirotsu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.15342 (`arXiv:2211.15342v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2211.15342 (`arXiv:2211.15342v4`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ None.
 
 ## Scope
 
-This formalization covers every definition, proposition, theorem, proof identity, and motivating planar evaluation in `arXiv:2211.15342v1` (`main.tex`). All declarations are placed inside `namespace Papers.arxiv_2211_15342` and re-exported by `Papers/arxiv_2211_15342.lean`.
+This formalization covers every definition, proposition, theorem, proof identity, and motivating planar evaluation in `arXiv:2211.15342v4` (`main.tex`). All declarations are placed inside `namespace Papers.arxiv_2211_15342` and re-exported by `Papers/arxiv_2211_15342.lean`.
 
 Hypercubes $H \subset \mathbb{R}^n$ and hypercuboids are modeled directly as subsets of $n$-dimensional Euclidean space `EuclideanSpace ℝ (Fin n)` obtained as images of closed axis-aligned boxes under Euclidean rigid motions (`≃ᵢ`), with volume given by Lebesgue measure `MeasureTheory.volume.real` (reusing `TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace`'s `AffineIsometryEquiv.measurePreserving` via Mazur–Ulam) and uniform $m$-grid subdivisions proved independent of the choice of isometric coordinate frame on $H$ via signed coordinate permutations. Power-sum leading-term limits reuse `PaperLib.Analysis.SpecificLimits.StolzCesaro` (`Filter.tendsto_stolz_cesaro_atTop`).
 

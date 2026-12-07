@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2210.11310"
     source_category: "arxiv"
     arxiv: "2210.11310"
+    arxiv_version: "v1"
     submitted_date: "2022-10-06"
     doi: "10.2298/FIL2322401M"
     venue: "Filomat Vol. 37, No.22, (2023), 7401-7405"

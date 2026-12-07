@@ -1355,7 +1355,7 @@ theorem atomRoleNFA_def (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : ℕ → 
   match cq.atoms.get k with
   | .role r _ _ => buildRoleNFAs T rank dir B r
   | _ => singleRoleNFA 0
-) := rfl
+  ) := rfl
 
 theorem edgeDnAtoms_def (T : HornSROIQTBox) (cq : CQ) {N : ℕ} (par : Fin N → Option (Fin N))
     (nodeOf : Term → Fin N) (h₂ : Fin cq.atoms.length → Fin N) (j i : Fin N) :
@@ -1367,7 +1367,7 @@ theorem edgeDnAtoms_def (T : HornSROIQTBox) (cq : CQ) {N : ℕ} (par : Fin N →
       steinerAncB par N i (nodeOf t₂) &&
       steinerAncB par N (h₂ k) j
     | _ => false
-) := rfl
+  ) := rfl
 
 theorem edgeUpAtoms_def (T : HornSROIQTBox) (cq : CQ) {N : ℕ} (par : Fin N → Option (Fin N))
     (nodeOf : Term → Fin N) (h₁ : Fin cq.atoms.length → Fin N) (j i : Fin N) :
@@ -1379,7 +1379,7 @@ theorem edgeUpAtoms_def (T : HornSROIQTBox) (cq : CQ) {N : ℕ} (par : Fin N →
       steinerAncB par N i (nodeOf t₁) &&
       steinerAncB par N (h₁ k) j
     | _ => false
-) := rfl
+  ) := rfl
 
 theorem steinerAncB_eq1 {N : ℕ} (par : Fin N → Option (Fin N)) (x x_1 : Fin N) :
     steinerAncB par 0 x x_1 = (x == x_1) := rfl

@@ -36,7 +36,7 @@ Fourier decay, Stein--Tomas exponent comparison, and explicit finite-field witne
 
 ## Source correspondence
 
-Formalizes `arXiv:2208.07784v1` (`main.tex`): Sec. 3 (`main.tex:366-439`, partition
+Formalizes `arXiv:2208.07784v2` (`main.tex`): Sec. 3 (`main.tex:366-439`, partition
 $\Omega_0, \dots, \Omega_5$ and `Proposition \ref{Promain}` / `\ref{ProF}`); Sec. 1
 (`main.tex:160-163`, off-origin Fourier decay and suboptimal Stein--Tomas comparison).
 

@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2204.10309`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of:
 
 > Jinyoung Park and Huy Tuan Pham, *On a conjecture of Talagrand on selector processes and a consequence on positive empirical processes*, `arXiv:2204.10309v2` (updated 2024-01-22 from `arXiv:2204.10309v1` submitted 2022-04-21; published in *Annals of Mathematics* 199(3), 2024, https://doi.org/10.4007/annals.2024.199.3.6; source TeX in `main.tex`).
@@ -9,7 +11,7 @@ Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of:
 - **Title**: *On a conjecture of Talagrand on selector processes and a consequence on positive empirical processes*
 - **Author(s)**: Jinyoung Park, Huy Tuan Pham
 - **Copyright**: Copyright © 2022 Jinyoung Park, Huy Tuan Pham (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.10309 (`arXiv:2204.10309v2`, updated 2024-01-22 from `arXiv:2204.10309v1` submitted 2022-04-21; published in *Annals of Mathematics* 199(3), 2024, https://doi.org/10.4007/annals.2024.199.3.6)
+- **Source**: https://arxiv.org/abs/2204.10309 (`arXiv:2204.10309v2`, updated 2024-01-22 from `arXiv:2204.10309v2` submitted 2022-04-21; published in *Annals of Mathematics* 199(3), 2024, https://doi.org/10.4007/annals.2024.199.3.6)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

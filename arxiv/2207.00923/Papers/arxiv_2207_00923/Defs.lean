@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 This module defines the fractional sum $S_f(x) = \sum_{n \le x} f(\lfloor x/n \rfloor)$, the
 asymptotic series constant $C_f = \sum_{n=1}^\infty f(n)/(n(n+1))$, and the generalized $k$-fold
 divisor function $\tau_k(n) = (\zeta^k)(n)$ from Wei Zhang, *On fractional sums of the divisor
-functions*, `arXiv:2207.00923v1` (*International Journal of Number Theory*, 2023), together with
+functions*, `arXiv:2207.00923v2` (*International Journal of Number Theory*, 2023), together with
 their convergence, tail-decay, tuple-representation, subpolynomial growth, and $k = 0, 1$ base
 case properties.
 
@@ -46,7 +46,7 @@ case properties.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2207.00923v1`):
+`main.tex` (`arXiv:2207.00923v2`):
 - Section 1 (lines 70--91): `fractionalSum`, `fractionalConst`,
   `summable_div_mul_succ_of_le_rpow`, `norm_tsum_Ici_div_mul_succ_le`.
 - Section 1 & Section 2 (lines 126, 166, 266--279, 312): `divisorCount`,

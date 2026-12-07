@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarina M. Sutter, Klaas J. H. Giesbertz,
    "One-body reduced density-matrix functional theory for the canonical ensemble",
-   arXiv:2209.11663 (v1), https://arxiv.org/abs/2209.11663, DOI:
+   arXiv:2209.11663 (v3), https://arxiv.org/abs/2209.11663, DOI:
    https://doi.org/10.1103/PhysRevA.107.022210. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ This module establishes the symmetry, orthonormality, and completeness of the ca
 configuration-basis wavefunctions `basisState`, together with the algebraic, unitary equivariance,
 and gauge-injectivity properties of the second-quantized one-body potential operator
 `oneBodyPotentialOp` and one-body reduced density matrix `oneRDM`, following Sutter and Giesbertz
-(`arXiv:2209.11663v1`, Section II and Appendix A) under standard Lean axioms.
+(`arXiv:2209.11663v3`, Section II and Appendix A) under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ and gauge-injectivity properties of the second-quantized one-body potential oper
 
 ## Source correspondence
 
-- `CanonicalRDMFT.tex` (`arXiv:2209.11663v1`):
+- `CanonicalRDMFT.tex` (`arXiv:2209.11663v3`):
   - Section II (`lines 224–268`): `basisState_bosonic_perm`, `basisState_fermionic_perm`,
     `sum_star_basisState_mul_basisState`, `basisState_bosonic_expansion`,
     `basisState_fermionic_expansion`.

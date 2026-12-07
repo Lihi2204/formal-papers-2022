@@ -16,7 +16,7 @@ public import Papers.arxiv_2203_10720.Preliminaries
 
 This module formalizes the metrical subregularity theory and one-step contraction bounds for exact
 and inexact relaxed resolvents of Hui Ouyang, *Linear Convergence of Generalized Proximal Point
-Algorithms for Monotone Inclusion Problems* (`arXiv:2203.10720v1`), under standard Lean axioms:
+Algorithms for Monotone Inclusion Problems* (`arXiv:2203.10720v2`), under standard Lean axioms:
 
 - **Closed-ball metric subregularity at zero** (`IsSubregularAtZeroOnBall`), connecting
   `VariationalAnalysis.IsMetricallySubregularWithAt`,
@@ -83,7 +83,7 @@ Algorithms for Monotone Inclusion Problems* (`arXiv:2203.10720v1`), under standa
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2203.10720v1`):
+Anchored to `main.tex` (`arXiv:2203.10720v2`):
 -  (`main.tex:562–570`):
   `VariationalAnalysis.IsMetricallySubregularWithAt`,
   `VariationalAnalysis.IsMetricallySubregularAt`, `VariationalAnalysis.subregModulus`,

@@ -1,5 +1,7 @@
 # When Removing an Independent Set Is Optimal for Reducing the Chromatic Number
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stijn Cambie, John Haslegrave, and Ross J. Kang, *When removing an
 independent set is optimal for reducing the chromatic number* (`arXiv:2203.13833v2`,
 *European Journal of Combinatorics* **115** (2024), 103781).

@@ -1,5 +1,7 @@
 # The finest locally convex topology of an extended locally convex space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: `reference_file.tex` (*The finest locally convex topology of an extended locally convex space*, Akshay Kumar and Varun Jindal, `arXiv:2208.00389v1`, submitted `2022-07-31`, CC BY 4.0).

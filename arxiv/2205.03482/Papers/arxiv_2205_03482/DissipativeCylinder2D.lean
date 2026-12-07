@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael I. Tribelsky, Boris Y. Rubinstein,
    "Nature of the Poynting Vector Field Singularities in Resonant Light Scattering by
-   Nanoparticles", arXiv:2205.03482 (v1), https://arxiv.org/abs/2205.03482, DOI:
+   Nanoparticles", arXiv:2205.03482 (v2), https://arxiv.org/abs/2205.03482, DOI:
    https://doi.org/10.3390/nano12111878. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Papers.arxiv_2205_03482.StreamlinesAnd3D
 # Dissipative 2D Cylinder Poynting Streamlines, Bendixson Exclusion, and Center Perturbation
 
 This module formalizes the dissipative-cylinder analysis in Section 3.2 (line 325) of
-`arXiv:2205.03482v1` (M. I. Tribelsky and B. Y. Rubinstein, *Nature of the Poynting Vector Field
+`arXiv:2205.03482v2` (M. I. Tribelsky and B. Y. Rubinstein, *Nature of the Poynting Vector Field
 Singularities in Resonant Light Scattering by Nanoparticles*, *Nanomaterials* 2022, 12(11), 1878)
 under standard Lean axioms:
 

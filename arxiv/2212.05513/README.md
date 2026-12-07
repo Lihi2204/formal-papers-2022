@@ -1,5 +1,7 @@
 # Tiling and weak tiling in $(\mathbb{Z}_p)^d$ (`arXiv:2212.05513`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *Tiling and weak tiling in $(\mathbb{Z}_p)^d$* by Gergely Kiss,
 Dávid Matolcsi, Máté Matolcsi, and Gábor Somlai (`main.tex`,
 lines 1–633 up to `\end{document}`), built entirely under standard Lean axioms (`propext`,
@@ -10,7 +12,7 @@ lines 1–633 up to `\end{document}`), built entirely under standard Lean axioms
 - **Title**: *Tiling and weak tiling in $(\mathbb{Z}_p)^d$*
 - **Author(s)**: Gergely Kiss, Dávid Matolcsi, Máté Matolcsi, Gábor Somlai
 - **Copyright**: Copyright © 2022 Gergely Kiss, Dávid Matolcsi, Máté Matolcsi, Gábor Somlai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.05513 (`arXiv:2212.05513`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2212.05513 (`arXiv:2212.05513v1`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

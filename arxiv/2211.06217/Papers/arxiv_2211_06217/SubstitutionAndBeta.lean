@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: G. A. Kavvos and Daniel Gratzer,
-"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v1),
+"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v2),
 https://arxiv.org/abs/2211.06217 (DOI: 10.1017/bsl.2023.14). Original paper copyright (c) 2022
 G. A. Kavvos and Daniel Gratzer, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
@@ -20,7 +20,7 @@ Formalization of the partial key-weakening operation `M[Γ; α; Δ]` (`tmKeyOpt`
 `subst`), the typed equational theory (`EqTm`, `Γ ⊢ M = N : B @ m`) with implicational and modal
 `β`-rules, type preservation, and directed `β`-reduction (`BetaStep`, subject reduction) from
 Subsection 5.1 of G. A. Kavvos and Daniel Gratzer, *Under Lock and Key: A Proof System for a
-Multimodal Logic* (arXiv:2211.06217v1, `smtt.tex` lines 1605–1926: `\label{theorem:lockwk}`,
+Multimodal Logic* (arXiv:2211.06217v2, `smtt.tex` lines 1605–1926: `\label{theorem:lockwk}`,
 equational `β`-rules, and operational reductions).
 
 ## Main declarations

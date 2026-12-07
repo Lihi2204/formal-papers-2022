@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicklas Sindlev Andersen, Marco Chiarandini,
    and Kristian Debrabant, "A Comparison of Different Approaches to Dynamic Origin-Destination
-   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v1), https://arxiv.org/abs/2202.00099.
+   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v2), https://arxiv.org/abs/2202.00099.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,7 +29,7 @@ Formalization of the notation, traffic network model, time discretization, matri
 bi-level Dynamic Origin-Destination Estimation (DODE) objective function, box and generation
 constraints, global-minimum existence, and Root Mean Squared Error (RMSE) bridge from Sections 3,
 4, and 5 of Andersen, Chiarandini, and Debrabant, *"A Comparison of Different Approaches to
-Dynamic Origin-Destination Matrix Estimation in Urban Traffic"*, `arXiv:2202.00099v1`.
+Dynamic Origin-Destination Matrix Estimation in Urban Traffic"*, `arXiv:2202.00099v2`.
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ Dynamic Origin-Destination Matrix Estimation in Urban Traffic"*, `arXiv:2202.000
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.00099v1`):
+`main.tex` (`arXiv:2202.00099v2`):
 * Section 3 (Notation and Problem Statement, Eq. (1)): `TrafficNetwork`,
   `TrafficNetwork.odPairs`, `timeIntervalStart`, `timeSubinterval`,
   `pairwise_disjoint_timeSubinterval`, `iUnion_timeSubinterval_eq_Ico`, `colMajorEquiv`,

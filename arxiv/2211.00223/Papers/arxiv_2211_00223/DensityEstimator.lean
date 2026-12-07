@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Liang, Venugopal V. Veeravalli,
-   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v1),
+   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v2),
    https://arxiv.org/abs/2211.00223. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Lemma II.1: Connecting MISE, KL Loss, and Total Log-Ratio Variance
 
 This module formalizes Lemma II.1 of Yuchen Liang and Venugopal V. Veeravalli,
-*"Quickest Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v1`),
+*"Quickest Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v2`),
 together with:
 - Automatic finiteness of `μ (densitySupport p)` and automatic integrability / `MemLp 2` bounds
   from `SatisfiesBoundedSupportDensity`.
@@ -541,7 +541,7 @@ private lemma memLp_log_ratio_of_bdd {Γ : Type*} [MeasurableSpace Γ] {P : Meas
     (hpHat_bdd ω (X ω) hω).1 (hpHat_bdd ω (X ω) hω).2
 
 /-- **Single-sample log-ratio variance bound from the proof of Lemma II.1**
-(, lines 195–200 of `arXiv:2211.00223v1`): if `p̂(ω, x) = Φ(Y(ω), x)` where `Y`
+(`main.tex:195–200` of `arXiv:2211.00223v2`): if `p̂(ω, x) = Φ(Y(ω), x)` where `Y`
 is independent of `X` under `P`, `X` has density `p` with respect to `μ`, and `p, p̂` satisfy
 `SatisfiesBoundedSupportDensity μ p p̂ ζ_low ζ_high`, then
 `Var_p(log(p(X) / p̂(X))) ≤ (ζ_high / ζ_low^2) * MISE(p, p̂)`. -/
@@ -616,8 +616,8 @@ theorem variance_finset_sum_le_card_mul_sum {ι : Type*} {P : Measure Ω}
         congr 1; refine Finset.sum_congr rfl fun i hi ↦ ?_
         exact (variance_eq_integral (hf i hi).aemeasurable).symm
 
-/-- **Lemma II.1, Part 1 (, KL-loss bound)**: under the bounded-density
-hypothesis `\eqref{eq:compact_support}` and joint measurability of `pHat`,
+/-- **Lemma II.1, Part 1 (KL-loss bound)**: under the bounded-density
+hypothesis Eq. (4) (`main.tex:168–170`) and joint measurability of `pHat`,
 `klLoss P μ p pHat ≤ ζ_low⁻¹ * mise P μ p pHat`. -/
 theorem lemma_Dest_klLoss {P : Measure Ω} [IsProbabilityMeasure P] {μ : Measure α}
     {p : α → ℝ} {pHat : Ω → α → ℝ} {ζ_low ζ_high : ℝ}
@@ -635,7 +635,7 @@ theorem lemma_Dest_klLoss {P : Measure Ω} [IsProbabilityMeasure P] {μ : Measur
   rwa [integral_const_mul, ← klLoss_def, ← mise_def] at hle
 
 /-- Rate specialization of `lemma_Dest_klLoss`: under the bounded-density
-hypothesis `\eqref{eq:compact_support}` and `mise P μ p (pHat n k i) ≤ C₃ / (n - k)^β₁` for each
+hypothesis Eq. (4) (`main.tex:168–170`) and `mise P μ p (pHat n k i) ≤ C₃ / (n - k)^β₁` for each
 `i ∈ [k, n]`, `SatisfiesKLLossRate P μ p pHat (C₃ / ζ_low) β₁ n k` holds with `C₁ = C₃ / ζ_low`. -/
 theorem lemma_Dest_klLoss_rate {P : Measure Ω} [IsProbabilityMeasure P] {μ : Measure α}
     {p : α → ℝ} {pHat : ℕ → ℕ → ℕ → Ω → α → ℝ} {ζ_low ζ_high C₃ β₁ : ℝ} {n k : ℕ}
@@ -658,8 +658,8 @@ theorem lemma_Dest_klLoss_rate {P : Measure Ω} [IsProbabilityMeasure P] {μ : M
         mul_le_mul_of_nonneg_left (hmise_le i hi) (inv_nonneg.mpr hζ.le)
     _ = (C₃ / ζ_low) / ((n - k : ℕ) : ℝ) ^ β₁ := by ring
 
-/-- Total log-ratio variance bound from the proof of Lemma II.1 (, lines 197–204
-of `arXiv:2211.00223v1`). -/
+/-- Total log-ratio variance bound from the proof of Lemma II.1 (`main.tex:197–204`
+of `arXiv:2211.00223v2`). -/
 theorem totalLogRatioVariance_le_mul_sum_mise {Γ : Type*} [MeasurableSpace Γ] {P : Measure Ω}
     [IsProbabilityMeasure P] {μ : Measure α} {X : ℕ → Ω → α} {Y : ℕ → Ω → Γ}
     {p : α → ℝ} {Φ : ℕ → Γ → α → ℝ} {ζ_low ζ_high : ℝ} {n k : ℕ} (hkn : k ≤ n)
@@ -696,8 +696,8 @@ theorem totalLogRatioVariance_le_mul_sum_mise {Γ : Type*} [MeasurableSpace Γ] 
           ∑ i ∈ Finset.Icc k n, mise P μ p (fun ω x ↦ Φ i (Y i ω) x) := by
         rw [← Finset.mul_sum]; ring
 
-/-- **Lemma II.1, Part 2 (exact proof-term form, )**: under bounded support
-`\eqref{eq:compact_support}`, leave-one-out independence `IndepFun (Y i) (X i) P`, and
+/-- **Lemma II.1, Part 2 (exact proof-term form, `main.tex:202–205`)**: under bounded support
+Eq. (4) (`main.tex:168–170`), leave-one-out independence `IndepFun (Y i) (X i) P`, and
 `mise P μ p (pHat i) ≤ C₃ / (n - k)^β₁` for all `i ∈ [k, n]`,
 `totalLogRatioVariance P X p pHat n k ≤
   (ζ_high * C₃ / ζ_low^2) * (n - k + 1)^2 / (n - k)^β₁`. -/
@@ -737,7 +737,7 @@ theorem lemma_Dest_totalVariance {Γ : Type*} [MeasurableSpace Γ] {P : Measure 
     _ = (ζ_high * C₃ / ζ_low ^ 2) * ((n - k + 1 : ℕ) : ℝ) ^ 2 / ((n - k : ℕ) : ℝ) ^ β₁ := by
         ring
 
-/-- **Lemma II.1, Part 2 (repaired power form with `β₂ = 2 - β₁`, )**: for
+/-- **Lemma II.1, Part 2 (repaired power form with `β₂ = 2 - β₁`, Eq. (2))**: for
 `k < n` and `0 ≤ β₁`, since `n - k + 1 ≤ 2 * (n - k)`, we have
 `SatisfiesTotalVarianceRate P X p pHat (2^β₁ * ζ_high * C₃ / ζ_low^2) (2 - β₁) n k`. -/
 theorem lemma_Dest_totalVariance_rpow {Γ : Type*} [MeasurableSpace Γ] {P : Measure Ω}
@@ -835,11 +835,11 @@ theorem lemma_Dest_totalVariance_of_succ_mise {Γ : Type*} [MeasurableSpace Γ] 
           (((n - k + 1 : ℕ) : ℝ) ^ 2 / ((n - k + 1 : ℕ) : ℝ) ^ β₁) := by ring
     _ = (ζ_high * C₃ / ζ_low ^ 2) * ((n - k + 1 : ℕ) : ℝ) ^ (2 - β₁) := by rw [hpow]
 
-/-- **Combined Lemma II.1 (, lines 165–208 of `arXiv:2211.00223v1`)**:
-under the bounded-support condition `\eqref{eq:compact_support}`, leave-one-out independence
+/-- **Combined Lemma II.1 (`main.tex:165–208` of `arXiv:2211.00223v2`)**:
+under the bounded-support condition Eq. (4) (`main.tex:168–170`), leave-one-out independence
 `IndepFun (Y n k i) (X i) P`, and the MISE rate bound `MISE(p, p̂^{n,k}_{-i}) ≤ C₃ / (n - k)^β₁`,
-both `\eqref{eq:converg_m1_upper_bound}` (`SatisfiesKLLossRate` with `C₁ = C₃ / ζ_low`) and
-`\eqref{eq:converg_m2_bound}` (`SatisfiesTotalVarianceRate` with `β₂ = 2 - β₁`) hold. -/
+both Eq. (1) (`main.tex:139–142`, `SatisfiesKLLossRate` with `C₁ = C₃ / ζ_low`) and
+Eq. (2) (`main.tex:151–154`, `SatisfiesTotalVarianceRate` with `β₂ = 2 - β₁`) hold. -/
 theorem lemma_Dest {Γ : Type*} [MeasurableSpace Γ] {P : Measure Ω} [IsProbabilityMeasure P]
     {μ : Measure α} {X : ℕ → Ω → α} {Y : ℕ → ℕ → ℕ → Ω → Γ} {p : α → ℝ}
     {Φ : ℕ → ℕ → ℕ → Γ → α → ℝ} {ζ_low ζ_high C₃ β₁ : ℝ} {n k : ℕ}
@@ -864,8 +864,8 @@ theorem lemma_Dest {Γ : Type*} [MeasurableSpace Γ] {P : Measure Ω} [IsProbabi
     lemma_Dest_totalVariance_rpow hkn hC₃ hβ₁ hY hX hindep hX_law hΦ_meas hbdd hmise_le⟩
 
 omit [MeasurableSpace Ω] in
-/-- **Positivity and exponent-range companion to Lemma II.1 (, lines 138 and
-165–178 of `arXiv:2211.00223v1`)**: under `SatisfiesBoundedSupportDensity μ p pHat ζ_low ζ_high`
+/-- **Positivity and exponent-range companion to Lemma II.1 (`main.tex:138` and
+`165–178` of `arXiv:2211.00223v2`)**: under `SatisfiesBoundedSupportDensity μ p pHat ζ_low ζ_high`
 with `0 < C₃` and `0 < β₁ < 1`, the Lemma II.1 constants `C₁ = C₃ / ζ_low` and
 `C₂ = 2 ^ β₁ * ζ_high * C₃ / ζ_low ^ 2` are strictly positive, the variance exponent
 `β₂ = 2 - β₁` lies in `(1, 2)`, and `4 * β₁ + (2 - β₁) > 2` (so Case 1 of Lemma III.2 holds
@@ -926,7 +926,7 @@ uniform reference measure `μ`, exponent `β₁ = 3 / 4 ∈ (0, 1)` (so `β₂ =
 and window `k = 1, n = 2` (`n - k = 1`, `n - k + 1 = 2`), the sample-homogeneous leave-one-out
 density estimator `p̂ᵢ(ω, x) = Φ(X_{3-i}(ω), x)` satisfies all Section II standing assumptions
 (i.i.d. law with density `p`, leave-one-out factorization and independence `p̂ᵢ ⟂ Xᵢ`, sample
-homogeneity, `\eqref{eq:compact_support}`, and `MISE ≤ C₃ / (2 - 1)^β₁`), yet
+homogeneity, Eq. (4) (`main.tex:168–170`), and `MISE ≤ C₃ / (2 - 1)^β₁`), yet
 `totalLogRatioVariance` strictly exceeds `(ζ_high * C₃ / ζ_low^2) * (2 - 1 + 1)^(2 - β₁)`. -/
 theorem exists_lemma_Dest_unadjusted_variance_counterexample :
     ∃ (P : Measure (Bool × Bool)) (μ : Measure Bool)
@@ -1056,8 +1056,8 @@ theorem exists_lemma_Dest_unadjusted_variance_counterexample :
 containment**: on `(ℝ, volume)` with product law `P = ν × ν`, `ν = p · volume`, `p = 1_{[0, 1]}`,
 and deterministic density estimator
 `p̂(ω, x) = q(x) = (3 / 4) 1_{[0, 1]}(x) + (1 / 400) 1_{(1, 101]}(x)`, all standing hypotheses of
-Lemma II.1 and the literal pointwise bound `\eqref{eq:compact_support}`
-(`3 / 4 ≤ p(x), p̂(ω, x) ≤ 1` for all `x ∈ densitySupport p = [0, 1]`) hold with
+Lemma II.1 and the literal pointwise bound Eq. (4) (`main.tex:168–170`,
+`3 / 4 ≤ p(x), p̂(ω, x) ≤ 1` for all `x ∈ densitySupport p = [0, 1]`) hold with
 `C₃ = 101 / 1600`, `β₁ = 1 / 2`, and `MISE ≤ C₃ / (2 - 1)^β₁`, yet
 `klLoss = log(4 / 3) ≥ 1 / 4 > 101 / 1200 = (C₃ / ζ_low) / (2 - 1)^β₁`. The support-containment
 condition `∫ x in densitySupport p, p̂(ω, x) dμ(x) = 1` in `SatisfiesBoundedSupportDensity` is

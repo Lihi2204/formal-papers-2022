@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakub Bielawski, Thiparat Chotibut,
    Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras, "Unpredictable dynamics in
-   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v1),
+   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v2),
    https://arxiv.org/abs/2201.10992. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalization of Section 4.5 (Lemmas 4.15--4.19, Theorem 4.20, Lemmas 4.22--4.23, and
 Theorem 4.24) of Bielawski, Chotibut, Falniowski, Misiurewicz, and Piliouras
-(`arXiv:2201.10992v1`) for $F_{a,b,\sigma}(y) = (1 - \sigma) y + \frac{1}{\exp(a y) + 1} - b$:
+(`arXiv:2201.10992v2`) for $F_{a,b,\sigma}(y) = (1 - \sigma) y + \frac{1}{\exp(a y) + 1} - b$:
 
 - **Period-2 asymptotics ($b \in (\frac{1-\sigma}{2-\sigma}, \frac{1}{2-\sigma})$)**:
   bounds via $F_-, F_+$, asymptotic period-2 points $x_\pm$, derivative and trapping estimates on
@@ -44,7 +44,7 @@ Theorem 4.24) of Bielawski, Chotibut, Falniowski, Misiurewicz, and Piliouras
 
 ## Source correspondence
 
-`sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`, lines 1002--1270).
+`sigma-jet-arxiv.tex` (`arXiv:2201.10992v2`, lines 1002--1270).
 Source discrepancies: None.
 -/
 

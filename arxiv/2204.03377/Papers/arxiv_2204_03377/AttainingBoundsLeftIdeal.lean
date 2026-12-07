@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Craig Miller,
-   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v1),
-   https://arxiv.org/abs/2204.03377v1. Original paper copyright (c) 2022 Craig Miller, licensed
+   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v2),
+   https://arxiv.org/abs/2204.03377v2. Original paper copyright (c) 2022 Craig Miller, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Mathlib.Data.Fintype.Card
 # Attaining the Bounds on $\mathcal{R}$-Height for Left Ideals (Section 4, Part 2)
 
 This module formalizes the left-ideal attainability constructions in Section 4 (`main.tex`) of
-Craig Miller, *"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v1`):
+Craig Miller, *"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v2`):
 
 1. **Right simple idempotent-free base (`prop:rightsimple`)**: principal left ideals of right
    simple idempotent-free semigroups (instantiated on `BaerLevi ℕ`) have $\HR(S) = 1$ and
@@ -41,7 +41,7 @@ Craig Miller, *"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`a
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2204.03377v1`, Section 4, lines 595–657):
+- `main.tex` (`arXiv:2204.03377v2`, Section 4, lines 595–657):
   - `\label{prop:rightsimple}`: `prop_rightSimple`, `baerLevi_nat_leftIdeal_rHeight`.
   - `\label{thm:leftideal}`, `\label{fig:leftideal}`: `thm_leftIdeal`.
   - Question (4) Corollary (`main.tex:649-656`): `exists_leftIdeal_rHeight_eq_two_mul`.

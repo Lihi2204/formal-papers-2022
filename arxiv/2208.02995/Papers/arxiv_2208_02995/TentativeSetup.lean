@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlo Janna, Andrea Franceschini,
    Jacob B. Schroder, and Luke Olson, "Parallel Energy-Minimization Prolongation for Algebraic
-   Multigrid", arXiv:2208.02995, https://arxiv.org/abs/2208.02995 (SIAM J. Sci. Comput.,
+   Multigrid", arXiv:2208.02995v1, https://arxiv.org/abs/2208.02995v1 (SIAM J. Sci. Comput.,
    2023-09-26, DOI: https://doi.org/10.1137/22m1513794). Original paper copyright (c) 2022-2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,8 +22,8 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 /-!
 # Tentative Prolongation Setup, Repaired Thin-QR/SVD Null-Space Projectors, and Erratum 2
 
-Formalizes Section 3.2 (`\label{sec:construct-ptent}`) of Janna, Franceschini, Schroder, and
-Olson (`arXiv:2208.02995`): local residuals, `maxvol`, `PTENT_setup`, repaired thin-QR/SVD
+Formalizes Section 3.2 of Janna, Franceschini, Schroder, and
+Olson (`arXiv:2208.02995v1`): local residuals, `maxvol`, `PTENT_setup`, repaired thin-QR/SVD
 branches of `EMIN-SetUp`, global assembly of $\Pi_B$ and $P_0$, and Erratum 2 counterexamples.
 
 ## Main declarations
@@ -63,7 +63,7 @@ branches of `EMIN-SetUp`, global assembly of $\Pi_B$ and $P_0$, and Erratum 2 co
   while for `n_l < m_l`, `(B_i^T)^+ r = U (Σ^T)^† V^T r` (not `V Σ^† U^T r`).
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2208_02995
 open Matrix
 
@@ -115,7 +115,7 @@ theorem maxvolSparseSol_def [Fintype K] [DecidableEq K] [DecidableEq C] (V_c : M
     (pat : Finset (F × C)) (i : F) (I : K → {c : C // (i, c) ∈ pat}) (v_i : K → ℝ) :
     maxvolSparseSol V_c pat i I v_i =
       let u := (((localConstraintBlock V_c pat i).submatrix I id)ᵀ)⁻¹ *ᵥ v_i
-      fun c ↦ ∑ k : K, if I k = c then u k else 0 := rfl
+      fun c ↦ ∑ k : K, if I k = c then u k else 0 := by rfl
 @[simp, grind =] theorem maxvolSparseSol_apply_of_notMem_range [Fintype K] [DecidableEq K]
     [DecidableEq C] (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i : F)
     (I : K → {c : C // (i, c) ∈ pat}) (v_i : K → ℝ) {c : {c : C // (i, c) ∈ pat}}
@@ -228,13 +228,23 @@ noncomputable def ptentSetupLoop (V_c : Matrix C K ℝ) (pat₀ : Finset (F × C
 termination_by l_max - l
 decreasing_by exact Nat.sub_lt_sub_left (not_le.mp fun h ↦ by simp_all) (Nat.lt_succ_self l)
 
+theorem ptentSetupLoop_def (V_c : Matrix C K ℝ) (pat₀ : Finset (F × C))
+    (S : Matrix F F ℝ) (l_max : ℕ) (i : F) (v_i : K → ℝ) (l : ℕ) :
+    ptentSetupLoop V_c pat₀ S l_max i v_i l =
+      let pat_l := expandedPattern pat₀ S l; let B_l := localConstraintBlock V_c pat_l i
+      let w_l := Matrix.weightedMinNormSolPinv (1 : Matrix _ _ ℝ) B_lᵀ v_i
+      let row_l : C → ℝ := fun c ↦ if h : (i, c) ∈ pat_l then w_l ⟨c, h⟩ else 0
+      if ‖WithLp.toLp 2 (v_i - B_lᵀ *ᵥ w_l)‖ = 0 ∨ l_max ≤ l then (l, row_l)
+      else ptentSetupLoop V_c pat₀ S l_max i v_i (l + 1) := by
+  conv_lhs => rw [ptentSetupLoop]
+
 /-- Expansion distance `l*` selected for fine row `i` by `PTENT_setup`. -/
 noncomputable def ptentSetupDist (V_c : Matrix C K ℝ) (pat₀ : Finset (F × C))
     (S : Matrix F F ℝ) (l_max : ℕ) (i : F) (v_i : K → ℝ) : ℕ :=
   if l_max = 0 then 0 else (ptentSetupLoop V_c pat₀ S l_max i v_i 1).1
 theorem ptentSetupDist_def (V_c : Matrix C K ℝ) (pat₀ : Finset (F × C)) (S : Matrix F F ℝ)
     (l_max : ℕ) (i : F) (v_i : K → ℝ) : ptentSetupDist V_c pat₀ S l_max i v_i =
-      if l_max = 0 then 0 else (ptentSetupLoop V_c pat₀ S l_max i v_i 1).1 := rfl
+      if l_max = 0 then 0 else (ptentSetupLoop V_c pat₀ S l_max i v_i 1).1 := by rfl
 
 /-- Tentative prolongation row `w^T` produced for fine row `i` by `PTENT_setup`. -/
 noncomputable def ptentSetupRow (V_c : Matrix C K ℝ) (pat₀ : Finset (F × C))
@@ -242,7 +252,7 @@ noncomputable def ptentSetupRow (V_c : Matrix C K ℝ) (pat₀ : Finset (F × C)
   if l_max = 0 then 0 else (ptentSetupLoop V_c pat₀ S l_max i v_i 1).2
 theorem ptentSetupRow_def (V_c : Matrix C K ℝ) (pat₀ : Finset (F × C)) (S : Matrix F F ℝ)
     (l_max : ℕ) (i : F) (v_i : K → ℝ) : ptentSetupRow V_c pat₀ S l_max i v_i =
-      if l_max = 0 then 0 else (ptentSetupLoop V_c pat₀ S l_max i v_i 1).2 := rfl
+      if l_max = 0 then 0 else (ptentSetupLoop V_c pat₀ S l_max i v_i 1).2 := by rfl
 
 /-- Initial tentative prolongation weight matrix $\widehat{W}_0$ assembled by `PTENT_setup`. -/
 noncomputable def ptentSetupWeights (V_c : Matrix C K ℝ) (V_f : Matrix F K ℝ)
@@ -250,11 +260,11 @@ noncomputable def ptentSetupWeights (V_c : Matrix C K ℝ) (V_f : Matrix F K ℝ
   Matrix.of fun i ↦ ptentSetupRow V_c pat₀ S l_max i (fun k ↦ V_f i k)
 theorem ptentSetupWeights_def (V_c : Matrix C K ℝ) (V_f : Matrix F K ℝ) (pat₀ : Finset (F × C))
     (S : Matrix F F ℝ) (l_max : ℕ) : ptentSetupWeights V_c V_f pat₀ S l_max =
-      Matrix.of fun i ↦ ptentSetupRow V_c pat₀ S l_max i (fun k ↦ V_f i k) := rfl
+      Matrix.of fun i ↦ ptentSetupRow V_c pat₀ S l_max i (fun k ↦ V_f i k) := by rfl
 @[simp, grind =] theorem ptentSetupWeights_apply (V_c : Matrix C K ℝ) (V_f : Matrix F K ℝ)
     (pat₀ : Finset (F × C)) (S : Matrix F F ℝ) (l_max : ℕ) (i : F) (c : C) :
     ptentSetupWeights V_c V_f pat₀ S l_max i c =
-      ptentSetupRow V_c pat₀ S l_max i (fun k ↦ V_f i k) c := rfl
+      ptentSetupRow V_c pat₀ S l_max i (fun k ↦ V_f i k) c := by rfl
 
 private lemma ptentSetupLoop_bounds (V_c : Matrix C K ℝ) (pat₀ : Finset (F × C))
     (S : Matrix F F ℝ) (l_max : ℕ) (i : F) (v_i : K → ℝ) {k : ℕ} (hk : k ≤ l_max) :
@@ -406,11 +416,12 @@ theorem localConstraintBlockFin_def {F C K : Type*}
     (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i : F) {n_l m_l : ℕ}
     (eRow : Fin n_l ≃ {c : C // (i, c) ∈ pat}) (eCol : Fin m_l ≃ K) :
     localConstraintBlockFin V_c pat i eRow eCol =
-      (localConstraintBlock V_c pat i).submatrix eRow eCol := rfl
+      (localConstraintBlock V_c pat i).submatrix eRow eCol := by rfl
 @[simp, grind =] theorem localConstraintBlockFin_apply {F C K : Type*}
     (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i : F) {n_l m_l : ℕ}
     (eRow : Fin n_l ≃ {c : C // (i, c) ∈ pat}) (eCol : Fin m_l ≃ K) (a : Fin n_l) (b : Fin m_l) :
-    localConstraintBlockFin V_c pat i eRow eCol a b = V_c (eRow a).1 (eCol b) := rfl
+    localConstraintBlockFin V_c pat i eRow eCol a b = V_c (eRow a).1 (eCol b) := by
+  simp [localConstraintBlockFin_def, localConstraintBlock_apply]
 
 /-- Given thin QR `B_fin = Q * R` with `Q.IsUnitaryCols` and `IsUnit R`, `B_finᵀ.pinv = Q * Rᵀ⁻¹`.
 -/
@@ -450,7 +461,7 @@ noncomputable def thinQRFactorQ {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m
     (hmn : m_l ≤ n_l) : Matrix (Fin n_l) (Fin m_l) ℝ :=
   (Matrix.exists_thin_qr_factorization hmn B_fin).choose
 theorem thinQRFactorQ_def {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ) (hmn : m_l ≤ n_l) :
-    thinQRFactorQ B_fin hmn = (Matrix.exists_thin_qr_factorization hmn B_fin).choose := rfl
+    thinQRFactorQ B_fin hmn = (Matrix.exists_thin_qr_factorization hmn B_fin).choose := by rfl
 
 /-- Canonical thin-QR upper-triangular factor `R` from `Matrix.exists_thin_qr_factorization`. -/
 noncomputable def thinQRFactorR {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ)
@@ -458,7 +469,7 @@ noncomputable def thinQRFactorR {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m
   (Matrix.exists_thin_qr_factorization hmn B_fin).choose_spec.choose
 theorem thinQRFactorR_def {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ) (hmn : m_l ≤ n_l) :
     thinQRFactorR B_fin hmn =
-      (Matrix.exists_thin_qr_factorization hmn B_fin).choose_spec.choose := rfl
+      (Matrix.exists_thin_qr_factorization hmn B_fin).choose_spec.choose := by rfl
 
 private lemma thinQRFactors_spec {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ)
     (hmn : m_l ≤ n_l) : (thinQRFactorQ B_fin hmn).IsUnitaryCols ∧
@@ -473,7 +484,7 @@ noncomputable def thinQRProj {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l)
     (hmn : m_l ≤ n_l) : Matrix (Fin n_l) (Fin n_l) ℝ :=
   1 - thinQRFactorQ B_fin hmn * (thinQRFactorQ B_fin hmn)ᵀ
 theorem thinQRProj_def {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ) (hmn : m_l ≤ n_l) :
-    thinQRProj B_fin hmn = 1 - thinQRFactorQ B_fin hmn * (thinQRFactorQ B_fin hmn)ᵀ := rfl
+    thinQRProj B_fin hmn = 1 - thinQRFactorQ B_fin hmn * (thinQRFactorQ B_fin hmn)ᵀ := by rfl
 
 /-- Repaired minimum-norm thin-QR correction `δ_qr := Q *ᵥ (Rᵀ⁻¹ *ᵥ r)`. -/
 noncomputable def thinQRCorr {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ)
@@ -481,7 +492,7 @@ noncomputable def thinQRCorr {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l)
   thinQRFactorQ B_fin hmn *ᵥ ((thinQRFactorR B_fin hmn)ᵀ⁻¹ *ᵥ r)
 theorem thinQRCorr_def {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ) (hmn : m_l ≤ n_l)
     (r : Fin m_l → ℝ) : thinQRCorr B_fin hmn r =
-      thinQRFactorQ B_fin hmn *ᵥ ((thinQRFactorR B_fin hmn)ᵀ⁻¹ *ᵥ r) := rfl
+      thinQRFactorQ B_fin hmn *ᵥ ((thinQRFactorR B_fin hmn)ᵀ⁻¹ *ᵥ r) := by rfl
 
 /-- Under `m_l ≤ n_l` and `B_fin.rank = m_l`, `R` is invertible (`IsUnit R`) with `0 < R j j`. -/
 theorem isUnit_thinQRFactorR {n_l m_l : ℕ} {B_fin : Matrix (Fin n_l) (Fin m_l) ℝ}
@@ -597,10 +608,10 @@ section SVDBranch
 def svdRangeCols {n_l m_l : ℕ} (D : Matrix.FullSVD n_l m_l) (k : ℕ) (hk : k ≤ n_l) :
     Matrix (Fin n_l) (Fin k) ℝ := D.U.submatrix id (Fin.castLE hk)
 theorem svdRangeCols_def {n_l m_l : ℕ} (D : Matrix.FullSVD n_l m_l) (k : ℕ) (hk : k ≤ n_l) :
-    svdRangeCols D k hk = D.U.submatrix id (Fin.castLE hk) := rfl
+    svdRangeCols D k hk = D.U.submatrix id (Fin.castLE hk) := by rfl
 @[simp, grind =] theorem svdRangeCols_apply {n_l m_l : ℕ} (D : Matrix.FullSVD n_l m_l)
     (k : ℕ) (hk : k ≤ n_l) (i : Fin n_l) (j : Fin k) :
-    svdRangeCols D k hk i j = D.U i (Fin.castLE hk j) := rfl
+    svdRangeCols D k hk i j = D.U i (Fin.castLE hk j) := by rfl
 /-- Truncated pseudoinverse transpose singular-value matrix `(Σᵀ)† ∈ ℝ^{n_l × m_l}`. -/
 noncomputable def svdSigmaPinvTranspose {n_l m_l : ℕ} (D : Matrix.FullSVD n_l m_l) (k : ℕ) :
     Matrix (Fin n_l) (Fin m_l) ℝ :=
@@ -608,24 +619,24 @@ noncomputable def svdSigmaPinvTranspose {n_l m_l : ℕ} (D : Matrix.FullSVD n_l 
     if i.1 < k then (D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩)⁻¹ else 0 else 0
 theorem svdSigmaPinvTranspose_def {n_l m_l : ℕ} (D : Matrix.FullSVD n_l m_l) (k : ℕ) :
     svdSigmaPinvTranspose D k = Matrix.of fun i j ↦ if h : i.1 = j.1 then
-      if i.1 < k then (D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩)⁻¹ else 0 else 0 := rfl
+      if i.1 < k then (D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩)⁻¹ else 0 else 0 := by rfl
 @[simp, grind =] theorem svdSigmaPinvTranspose_apply {n_l m_l : ℕ} (D : Matrix.FullSVD n_l m_l)
     (k : ℕ) (i : Fin n_l) (j : Fin m_l) : svdSigmaPinvTranspose D k i j = if h : i.1 = j.1 then
-      if i.1 < k then (D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩)⁻¹ else 0 else 0 := rfl
+      if i.1 < k then (D.s ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩)⁻¹ else 0 else 0 := by rfl
 /-- Repaired local null-space projector `1 - Q_svd * Q_svdᵀ` from full SVD factorization. -/
 noncomputable def svdProj {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ)
     (D : Matrix.FullSVD n_l m_l) : Matrix (Fin n_l) (Fin n_l) ℝ :=
   let Q_svd := svdRangeCols D B_fin.rank B_fin.rank_le_height; 1 - Q_svd * Q_svdᵀ
 theorem svdProj_def {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ)
     (D : Matrix.FullSVD n_l m_l) : svdProj B_fin D =
-      let Q_svd := svdRangeCols D B_fin.rank B_fin.rank_le_height; 1 - Q_svd * Q_svdᵀ := rfl
+      let Q_svd := svdRangeCols D B_fin.rank B_fin.rank_le_height; 1 - Q_svd * Q_svdᵀ := by rfl
 /-- Repaired SVD minimum-norm least-squares correction `δ_svd = (D.U * (Σᵀ)† * D.Vᵀ) *ᵥ r`. -/
 noncomputable def svdCorr {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ)
     (D : Matrix.FullSVD n_l m_l) (r : Fin m_l → ℝ) : Fin n_l → ℝ :=
   (D.U * svdSigmaPinvTranspose D B_fin.rank * D.Vᵀ) *ᵥ r
 theorem svdCorr_def {n_l m_l : ℕ} (B_fin : Matrix (Fin n_l) (Fin m_l) ℝ)
     (D : Matrix.FullSVD n_l m_l) (r : Fin m_l → ℝ) :
-    svdCorr B_fin D r = (D.U * svdSigmaPinvTranspose D B_fin.rank * D.Vᵀ) *ᵥ r := rfl
+    svdCorr B_fin D r = (D.U * svdSigmaPinvTranspose D B_fin.rank * D.Vᵀ) *ᵥ r := by rfl
 
 private lemma submatrix_orthogonal_isUnitaryCols {p q : ℕ} {U : Matrix (Fin p) (Fin p) ℝ}
     (hU : U ∈ Matrix.orthogonalGroup (Fin p) ℝ) (hq : q ≤ p) :
@@ -941,7 +952,7 @@ theorem eminSetupLocalProj_def (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i
       let B_fin := localConstraintBlockFin V_c pat i eRow eCol
       (if h : Fintype.card K ≤ Fintype.card {c : C // (i, c) ∈ pat} ∧
           B_fin.rank = Fintype.card K then thinQRProj B_fin h.1
-        else svdProj B_fin (Matrix.canonicalFullSVD B_fin)).submatrix eRow.symm eRow.symm := rfl
+        else svdProj B_fin (Matrix.canonicalFullSVD B_fin)).submatrix eRow.symm eRow.symm := by rfl
 
 /-- Local `EMIN_SetUp` minimum-norm constraint correction `δ` at fine row `i`. -/
 noncomputable def eminSetupLocalCorr (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i : F)
@@ -958,7 +969,7 @@ theorem eminSetupLocalCorr_def (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i
       let B_fin := localConstraintBlockFin V_c pat i eRow eCol; let r_fin := r ∘ eCol
       (if h : Fintype.card K ≤ Fintype.card {c : C // (i, c) ∈ pat} ∧
           B_fin.rank = Fintype.card K then thinQRCorr B_fin h.1 r_fin
-        else svdCorr B_fin (Matrix.canonicalFullSVD B_fin) r_fin) ∘ eRow.symm := rfl
+        else svdCorr B_fin (Matrix.canonicalFullSVD B_fin) r_fin) ∘ eRow.symm := by rfl
 
 /-- `eminSetupLocalProj V_c pat i = (localConstraintBlock V_c pat i)ᵀ.nullSpaceProj`. -/
 theorem eminSetupLocalProj_eq_nullSpaceProj (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i : F) :
@@ -1001,7 +1012,7 @@ noncomputable def globalSetupProj (V_c : Matrix C K ℝ) (pat : Finset (F × C))
     (rowPartitionEquiv pat) (rowPartitionEquiv pat)
 theorem globalSetupProj_def (V_c : Matrix C K ℝ) (pat : Finset (F × C)) :
     globalSetupProj V_c pat = (Matrix.blockDiagonal' (eminSetupLocalProj V_c pat)).submatrix
-      (rowPartitionEquiv pat) (rowPartitionEquiv pat) := rfl
+      (rowPartitionEquiv pat) (rowPartitionEquiv pat) := by rfl
 /-- Repaired tentative prolongation weight matrix $W_0$ assembled by `EMIN_SetUp`. -/
 noncomputable def eminSetupWeights (V_c : Matrix C K ℝ) (V_f : Matrix F K ℝ)
     (pat : Finset (F × C)) (W₀_start : Matrix F C ℝ) : Matrix F C ℝ :=
@@ -1014,7 +1025,7 @@ theorem eminSetupWeights_def (V_c : Matrix C K ℝ) (V_f : Matrix F K ℝ) (pat 
       weightOfVec pat fun e ↦
         let i := e.1.1; let w₀_i : {c : C // (i, c) ∈ pat} → ℝ := fun c ↦ W₀_start i c.1
         let r_i : K → ℝ := (fun k ↦ V_f i k) - (localConstraintBlock V_c pat i)ᵀ *ᵥ w₀_i
-        W₀_start i e.1.2 + eminSetupLocalCorr V_c pat i r_i ⟨e.1.2, e.2⟩ := rfl
+        W₀_start i e.1.2 + eminSetupLocalCorr V_c pat i r_i ⟨e.1.2, e.2⟩ := by rfl
 @[simp, grind =] theorem eminSetupWeights_apply (V_c : Matrix C K ℝ) (V_f : Matrix F K ℝ)
     (pat : Finset (F × C)) (W₀_start : Matrix F C ℝ) (i : F) (c : C) :
     eminSetupWeights V_c V_f pat W₀_start i c =
@@ -1298,7 +1309,8 @@ private lemma finThree_witness_not_feas_zero (V_c V_f : Matrix (Fin 3) (Fin 2) �
   rintro ⟨w, hw⟩; have h1 := congr_fun hw 1
   have hzero : (∑ c : {c : Fin 3 // (0, c) ∈ pat}, V_c c.1 1 * w c) = 0 :=
     Finset.sum_eq_zero fun c _ ↦ by rcases hpat c.1 c.2 with h | h <;> simp [hVc, h]
-  change (∑ c : {c : Fin 3 // (0, c) ∈ pat}, V_c c.1 1 * w c) = V_f 0 1 at h1
+  simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+    localConstraintBlock_apply] at h1
   rw [hzero, hVf] at h1; norm_num at h1
 
 private lemma finThree_witness_feas_one (V_c V_f : Matrix (Fin 3) (Fin 2) ℝ)
@@ -1379,8 +1391,8 @@ theorem tentative_and_emin_setup_fin_three_witness :
   have hfeas₂ : ∀ i : Fin 3, (fun k ↦ V_f i k) ∈
       LinearMap.range (localConstraintBlock V_c pat₂ i)ᵀ.mulVecLin := fun i ↦ by
     refine ⟨fun c ↦ if c.1 = 0 then V_f i 0 else if c.1 = 2 then V_f i 1 else 0, ?_⟩
-    ext k; change (∑ c : {c : Fin 3 // (i, c) ∈ pat₂},
-      V_c c.1 k * (if c.1 = 0 then V_f i 0 else if c.1 = 2 then V_f i 1 else 0)) = V_f i k
+    ext k; simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+      localConstraintBlock_apply]
     rw [sum_subtype_eq_univ_fin3 (fun c ↦ hpat_mem (i, c))
       (fun c ↦ V_c c k * (if c = 0 then V_f i 0 else if c = 2 then V_f i 1 else 0)),
       Fin.sum_univ_three]
@@ -1399,10 +1411,10 @@ theorem tentative_and_emin_setup_fin_three_witness :
           have hnm : (0, c.1) ∉ expandedPattern pat₀ S
               (ptentSetupDist V_c pat₀ S 2 0 fun k ↦ V_f 0 k) := by rw [heq]; exact c.2
           rw [hcorr.2.2.2.1 c.1 hnm, mul_zero]
-      change (∑ c : {c : Fin 3 // (0, c) ∈ pat₁},
-        V_c c.1 k * ptentSetupRow V_c pat₀ S 2 0 (fun k ↦ V_f 0 k) c.1) = V_f 0 k
-      change (∑ c : Fin 3, V_c c k * ptentSetupRow V_c pat₀ S 2 0 (fun k ↦ V_f 0 k) c) =
-        V_f 0 k at hfull_k; linarith
+      simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+        localConstraintBlock_apply]
+      simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply] at hfull_k
+      linarith
     omega
   have hdist1 : ptentSetupDist V_c pat₀ S 2 1 (fun k ↦ V_f 1 k) = 1 := by
     have h := ptentSetupRow_correct_of_mem_range V_c pat₀ S le_rfl (by decide : 1 ≤ 2) 1 _

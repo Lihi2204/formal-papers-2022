@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Bruce Pell, Samantha Brozak, Tin Phan,
    Fuqing Wu, Yang Kuang, "The emergence of a virus variant: dynamics of a competition model
    with cross-immunity time-delay validated by wastewater surveillance data for COVID-19",
-   arXiv:2209.07563 (v1), https://arxiv.org/abs/2209.07563v1. Original paper copyright (c) 2022
+   arXiv:2209.07563 (v2), https://arxiv.org/abs/2209.07563v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module establishes global forward existence, uniqueness, positivity, and uniform boundedness
 for the four-dimensional two-strain virus competition model with cross-immunity time delay
-introduced in Section 2 of Pell, Brozak, Phan, Wu, and Kuang (`arXiv:2209.07563v1`) under standard
+introduced in Section 2 of Pell, Brozak, Phan, Wu, and Kuang (`arXiv:2209.07563v2`) under standard
 Lean axioms.
 
 ## Main declarations
@@ -77,7 +77,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `Draft6.tex` (`arXiv:2209.07563v1`), Section 2: integral representation `\label{eqn: R_l
+* `Draft6.tex` (`arXiv:2209.07563v2`), Section 2: integral representation `\label{eqn: R_l
   integral}` (L207–214),
   subsection 2.1 (L266–314), nonnegativity `\label{th: full positivity}` (L270–282), boundedness
   `\label{th: full bounded}` (L287–313), and global continuation $s = +\infty$ (L268, L314).

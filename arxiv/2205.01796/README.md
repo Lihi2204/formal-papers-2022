@@ -1,5 +1,7 @@
 # Iterated Jump Graphs (`arXiv:2205.01796`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Fran Herr and Legrand Jones II, *"Iterated Jump Graphs"* (`arXiv:2205.01796`), built on canonical `SimpleGraph` carriers from `Mathlib` and supporting modules in `PaperLib`.
 
 All declarations in `Papers/arxiv_2205_01796/` live inside `namespace Papers.arxiv_2205_01796`, are completely `sorry`-free, and depend solely on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems. All compiled definitions, constructions, lemmas, propositions, theorems, corollaries, and figure classifications from `Paper.tex` are formalized faithfully under the paper's standing assumptions (`Paper.tex:201`: simple, finite, nonempty graphs, considered up to isolated vertices before taking `J`), with empty-vertex and isolated-vertex support boundaries also handled explicitly (`## Formalization Notes`: `None.`).
@@ -9,7 +11,7 @@ All declarations in `Papers/arxiv_2205_01796/` live inside `namespace Papers.arx
 - **Title**: *Iterated Jump Graphs*
 - **Author(s)**: Fran Herr, Legrand Jones
 - **Copyright**: Copyright © 2022 Fran Herr, Legrand Jones (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.01796 (`arXiv:2205.01796`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2205.01796 (`arXiv:2205.01796v1`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

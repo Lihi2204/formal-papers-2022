@@ -24,7 +24,7 @@ Formalization of the even-sphere Haagerup inequality (`card_levelFinset_even_le`
 `card_levelFinset_odd_le`, `card_descendantFinset_even_mul_le`, `norm_sphereSumCLM_even_two_le`,
 `norm_sphereSumCLM_even_haagerup_le`) and restricted `2m`-sphere-sum operators
 (`sphereSumPlusCLM`, `sphereSumMinusCLM`, `norm_sphereSumPlusCLM_le`,
-`norm_sphereSumMinusCLM_le`) from Casadio Tarabusi and Picardello (`arXiv:2208.00910v1`) under
+`norm_sphereSumMinusCLM_le`) from Casadio Tarabusi and Picardello (`arXiv:2208.00910v2`) under
 standard Lean axioms.
 
 ## Source correspondence

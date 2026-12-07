@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.Computability.Hierarchy.Basic
 /-!
 # Unsolvabilities Without Weak Apartness
 
-This module formalizes Section 4 of Yuke Liao's paper (`arXiv:2206.06859v1`), removing the weak
+This module formalizes Section 4 of Yuke Liao's paper (`arXiv:2206.06859v6`), removing the weak
 apartness hypothesis from both the $\Delta^0_3$ unsolvability of $\mathrm{HT}^{\le 3}$ and the
 $\Pi^0_3$ unsolvability of Hindman's theorem, proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
@@ -57,14 +57,14 @@ $\Pi^0_3$ unsolvability of Hindman's theorem, proved under standard Lean axioms 
 
 ## Source correspondence
 
-- Lemma 4.1 (`\label{lem:remove}`, `mypaper_test.tex:734–751`, `arXiv:2206.06859v1`):
+- Lemma 4.1 (`mypaper_test.tex:734–751`, `arXiv:2206.06859v6`):
   `removeWeakApartnessColoring`, `primrec_removeWeakApartnessColoring`,
   `computable_removeWeakApartnessColoring`, `lem_remove`, `lem_remove_exists`, `lem_remove_fin`.
-- Theorem 4.2 (`mypaper_test.tex:756–767`, `arXiv:2206.06859v1`):
+- Theorem 4.2 (`mypaper_test.tex:756–767`, `arXiv:2206.06859v6`):
   `delta03RestrictedColoring`, `computable_delta03RestrictedColoring`,
   `not_isRestrictedHindmanSolution_delta03RestrictedColoring`,
   `delta03_ht_le_three_unsolvability`, `delta03_ht_le_three_unsolvability_fin`.
-- Theorem 4.3 (`mypaper_test.tex:769–779`, `arXiv:2206.06859v1`):
+- Theorem 4.3 (`mypaper_test.tex:769–779`, `arXiv:2206.06859v6`):
   `pi03FullColoring`, `computable_pi03FullColoring`,
   `not_isHindmanSolution_pi03FullColoring`, `pi03_ht_unsolvability`,
   `pi03_ht_unsolvability_fin`.

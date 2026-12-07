@@ -22,7 +22,7 @@ import Mathlib.Analysis.PSeries
 # General-Class Polynomial-Decay Corollaries, Sharpness, and Unbounded Counterexample
 
 Formalization of Corollary `\ref{cor:non-Hilbert}` (`main.tex` L407--438, proved Section 6.3
-L1584--1592) of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`), together with sharpness
+L1584--1592) of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`), together with sharpness
 witnesses across all three parameter regimes and a counterexample (Item 2 in `README.md`
 `## Formalization Notes`) showing that the `otherwise` branch (`0 < α < 1/2` or `α = 1/2, β ≤ 1`)
 requires an $L^2$-boundedness hypothesis on $F$.
@@ -40,7 +40,7 @@ requires an $L^2$-boundedness hypothesis on $F$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.12621v1`):
+* `main.tex` (`arXiv:2204.12621v2`):
   Corollary `\ref{cor:non-Hilbert}` (L407--438) and Section 6.3 (L1584--1592).
 
 ## Formalization Notes

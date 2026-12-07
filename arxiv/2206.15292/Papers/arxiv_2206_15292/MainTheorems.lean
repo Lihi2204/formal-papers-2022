@@ -20,7 +20,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Spectral Gap and Sample Complexity Bounds for Matching Protocols
 
 This module formalizes Sections 4.2–4.3
-of Zhu, Li, and Chen (`arXiv:2206.15292v1`) under standard Lean axioms: the auxiliary spectral-gap
+of Zhu, Li, and Chen (`arXiv:2206.15292v3`) under standard Lean axioms: the auxiliary spectral-gap
 function `f_m(x)`, matching-cover disjointification, Lemma 4 for the ideal matching protocol,
 Theorem 1 and its sample complexity and 2-local simple-graph corollaries, and a genuine-carrier
 counterexample to the paper's unguarded `γ ≤ 1` claim at `EVGS.tex:952`.
@@ -28,9 +28,11 @@ counterexample to the paper's unguarded `γ ≤ 1` claim at `EVGS.tex:952`.
 ## Main declarations
 
 - `gapAuxFn`, `gapAuxFn_nonneg`, `gapAuxFn_pos`, `gapAuxFn_lt_one`, `gapAuxFn_mono`,
-  `gapAuxFn_concaveOn`, `gapAuxFn_ge_linear_of_le_one`, `gapAuxFn_three_ge_div_six_iff`:
+  `gapAuxFn_concaveOn`, `gapAuxFn_ge_linear_of_le_one`, `gapAuxFn_two_ge_div_six_iff`,
+  `gapAuxFn_three_ge_div_six_iff`, `gapAuxFn_ge_div_six_of_le_threshold`:
   auxiliary spectral-gap function `f_m(x)`, monotonicity, concavity on `[0, ∞)`, linear lower
-  bounds on `[0, 1]`, and the exact `x / 6 ≤ f_3(x)` threshold `x ≤ 6 - 2√6`.
+  bounds on `[0, 1]`, and exact `x / 6 ≤ f_m(x)` thresholds (`x ≤ 3` for `m = 2`,
+  `x ≤ 6 - 2√6` for `m ≥ 3`).
 - `two_le_of_nonCommuteIndex_pos`, `exists_disjoint_sub_matchingCover`,
   `idealMatchingProj_le_of_subset`, `idealMatchingVerificationOp_le_of_subset`:
   matching-cover cardinality lower bound and disjointification monotonicity.
@@ -39,9 +41,11 @@ counterexample to the paper's unguarded `γ ≤ 1` claim at `EVGS.tex:952`.
   `idealMatchingVerificationOp_spectralGap_ge_div_six`: Lemma 4 for the ideal matching protocol.
 - `matchingVerificationOp_spectralGap_ge`, `matchingVerificationOp_spectralGap_ge_div_six`,
   `matchingVerificationOp_minSampleCount_le`: Theorem 1 spectral-gap and sample-complexity bounds.
-- `exists_highGap_frustrationFree_counterexample`: finite-dimensional frustration-free
-  counterexample on `K_{1, 8}` with `g = 1`, `γ > 6`, violating `γ ≤ 1` and the unguarded
-  `γ / (6 m g²)` linearization.
+- `exists_highGap_frustrationFree_counterexample`,
+  `exists_highGap_spectralGap_div_six_counterexample`: finite-dimensional frustration-free
+  counterexamples on `K_{1, 8}` (`ℂ³`, violating `γ ≤ 1` and `(1/m) f_m(γ/g²) ≥ γ/(6 m g²)`) and
+  on a 2-local simple graph with `Δ = 2, m = 2, g = 1, γ ≥ 49` (`ℂ⁴`, directly refuting the
+  unguarded Lemma 4, Theorem 1, and Eq. (37) spectral-gap lower bounds).
 - `nonCommuteIndex_le_two_mul_maxDegree_sub_two`,
   `matchingVerificationOp_spectralGap_twoLocal_ge`,
   `matchingVerificationOp_spectralGap_twoLocal_vizing_ge`,
@@ -50,30 +54,28 @@ counterexample to the paper's unguarded `γ ≤ 1` claim at `EVGS.tex:952`.
 
 ## Source correspondence
 
-- `\label{eq:fx}` (`EVGS.tex`): `gapAuxFn`.
-- `\label{lem:SpectralGap}`, `\label{eq:SpectralGapId}`:
+- Section 4.2 (`EVGS.tex:804`): `gapAuxFn`.
+- Lemma 4 (`EVGS.tex:913-920`):
   `idealMatchingVerificationOp_spectralGap_ge`,
   `idealMatchingVerificationOp_spectralGap_ge_div_six`.
-- `\label{thm:SpectralGap}`, `\label{eq:TestNumUB}`:
+- Theorem 1 (`EVGS.tex:798-818`):
   `matchingVerificationOp_spectralGap_ge`, `matchingVerificationOp_spectralGap_ge_div_six`,
   `matchingVerificationOp_minSampleCount_le`.
-- `\label{eq:SpectralGapMat2local}`: `nonCommuteIndex_le_two_mul_maxDegree_sub_two`,
+- Section 4.2 (`EVGS.tex:850`): `nonCommuteIndex_le_two_mul_maxDegree_sub_two`,
   `matchingVerificationOp_spectralGap_twoLocal_ge`,
   `matchingVerificationOp_spectralGap_twoLocal_vizing_ge`,
   `exists_optimal_matchingVerificationOp_spectralGap_twoLocal_vizing_ge`.
 
 ## Formalization Notes
 
-In the proof of Lemma 4 (`EVGS.tex:952` of `arXiv:2206.15292v1`), the paper asserts unconditionally
-that `γ ≤ 1` for a frustration-free projector Hamiltonian `H = ∑_{e ∈ E} P_e`, and uses this to
-deduce `γ / g² ≤ 1` and `f_m(γ / g²) / m > γ / (6 m g²)`. Because `H` is a sum of unnormalized
-orthogonal projectors, `γ` can exceed `1` (up to `|E|`). On `K_{1, 8}` with `H = ℂ³`,
-`exists_highGap_frustrationFree_counterexample` exhibits a frustration-free Hamiltonian with
-`g = 1`, `γ > 6`, and a matching cover of size `m = 8` for which both `(1 / m) f_m(γ / (s² g²))`
-and `(1 / m) f_m(γ / g²)` are strictly smaller than `γ / (6 m g²)`. The linearized `γ / (6 m g²)`
-bounds hold conditionally under `γ ≤ g²` (`idealMatchingVerificationOp_spectralGap_ge_div_six`,
-`matchingVerificationOp_spectralGap_ge_div_six`, `matchingVerificationOp_minSampleCount_le`), and
-the 2-local bound (`matchingVerificationOp_spectralGap_twoLocal_ge`) holds under `γ ≤ (2 Δ - 2)²`.
+In the proof of Lemma 4 (`EVGS.tex:952` of `arXiv:2206.15292v3`), the paper asserts unconditionally
+that `γ ≤ 1` for a projector Hamiltonian `H = ∑_e P_e`, whereas `γ` can exceed `1` (up to `|E|`).
+On `K_{1, 8}` (`ℂ³`), `exists_highGap_frustrationFree_counterexample` violates `(1/m) f_m(γ/g²) ≥
+γ/(6 m g²)`; on a 2-local graph with `Δ = 2, m = 2, g = 1, 49 ≤ γ` (`ℂ⁴`),
+`exists_highGap_spectralGap_div_six_counterexample` directly refutes the unguarded Lemma 4,
+Theorem 1, and `EVGS.tex:850` spectral-gap bounds. Linearized bounds hold under `γ ≤ g²` or
+`γ ≤ (2 Δ - 2)²`; on genuine tensor-product 2-local systems (`TwoLocalTensorProduct.lean`),
+`γ ≤ Δ` holds universally, so `EVGS.tex:850` needs no `γ` guard.
 -/
 
 public section
@@ -84,7 +86,7 @@ namespace Papers.arxiv_2206_15292
 
 section GapAuxFn
 
-/-- Auxiliary spectral-gap function `f_m(x)` from Eq. `\label{eq:fx}`. -/
+/-- Auxiliary spectral-gap function `f_m(x)` (`EVGS.tex:804`). -/
 noncomputable def gapAuxFn (m : ℕ) (x : ℝ) : ℝ :=
   if m = 2 then (Real.sqrt (1 + x) - 1) / Real.sqrt (1 + x)
   else (Real.sqrt (1 + x) - 1) / (Real.sqrt (1 + x) + 1)
@@ -297,6 +299,38 @@ theorem gapAuxFn_three_ge_div_six_iff {x : ℝ} (hx : 0 < x) :
     have hden : (u + 1) ^ 2 ≤ 6 := by
       linarith [pow_le_pow_left₀ (by linarith) (by linarith : u + 1 ≤ Real.sqrt 6) 2]
     exact div_le_div_of_nonneg_left hx.le (by positivity) hden
+
+/-- Exact characterization of `x / 6 ≤ gapAuxFn 2 x` for `0 < x`: `x ≤ 3`. -/
+theorem gapAuxFn_two_ge_div_six_iff {x : ℝ} (hx : 0 < x) :
+    x / 6 ≤ gapAuxFn 2 x ↔ x ≤ 3 := by
+  set u := Real.sqrt (1 + x)
+  have hu1 := one_lt_sqrt_one_add hx
+  have hu_sq : u ^ 2 = 1 + x := Real.sq_sqrt (by linarith)
+  have hfn : gapAuxFn 2 x = x / (u * (u + 1)) := by
+    rw [gapAuxFn_two]; field_simp [show u ≠ 0 by linarith, show u + 1 ≠ 0 by linarith]
+    nlinarith
+  rw [hfn]
+  constructor
+  · intro hle
+    have hmul : u * (u + 1) ≤ 6 := by
+      rw [div_le_div_iff₀ (by norm_num) (by positivity)] at hle; nlinarith
+    nlinarith [show u ≤ 2 by by_contra h; push Not at h; nlinarith]
+  · intro hx3
+    have hu2 : u ≤ 2 := (sq_le_sq₀ (by linarith) (by norm_num)).mp (by nlinarith)
+    exact div_le_div_of_nonneg_left hx.le (by positivity) (by nlinarith)
+
+/-- Sharp threshold `x / 6 ≤ gapAuxFn m x` for all `m`: holds whenever `0 ≤ x ≤ 6 - 2√6`. -/
+theorem gapAuxFn_ge_div_six_of_le_threshold {m : ℕ} {x : ℝ} (hx0 : 0 ≤ x)
+    (hx1 : x ≤ 6 - 2 * Real.sqrt 6) : x / 6 ≤ gapAuxFn m x := by
+  rcases eq_or_lt_of_le hx0 with rfl | hx_pos
+  · simp
+  · have hs6_gt2 : 2 < Real.sqrt 6 := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    by_cases hm : m = 2
+    · subst hm; exact (gapAuxFn_two_ge_div_six_iff hx_pos).mpr (by linarith)
+    · rw [gapAuxFn_of_ne_two hm, ← gapAuxFn_of_ge_three (le_refl 3)]
+      exact (gapAuxFn_three_ge_div_six_iff hx_pos).mpr hx1
 
 end GapAuxFn
 
@@ -542,7 +576,7 @@ private lemma inv_add_one_div_one_sub_mono {a b : ℝ} (ha : -1 < a) (hab : a �
     (1 - b) / (1 + b) ≤ (1 - a) / (1 + a) := by
   rw [div_le_div_iff₀ (by linarith) (by linarith)]; nlinarith
 
-/-- Lemma 4 (`\label{lem:SpectralGap}`, Eq. `\label{eq:SpectralGapId}`) for a pairwise-disjoint
+/-- Lemma 4 (`EVGS.tex:913-920`) for a pairwise-disjoint
 matching cover. -/
 theorem idealMatchingVerificationOp_spectralGap_ge_of_pairwiseDisjoint
     (G : Hypergraph V) [Fintype E(G)] (ham : FrustrationFreeHam E(G) H)
@@ -650,7 +684,7 @@ theorem idealMatchingVerificationOp_spectralGap_ge_of_pairwiseDisjoint
       exact hdiv.trans (by simpa [T] using hqub)
   exact ⟨hbound1, hbound2⟩
 
-/-- Lemma 4 (`\label{lem:SpectralGap}`, Eq. `\label{eq:SpectralGapId}`) for an arbitrary matching
+/-- Lemma 4 (`EVGS.tex:913-920`) for an arbitrary matching
 cover. -/
 theorem idealMatchingVerificationOp_spectralGap_ge
     (G : Hypergraph V) [Fintype E(G)] (ham : FrustrationFreeHam E(G) H)
@@ -702,7 +736,7 @@ theorem idealMatchingVerificationOp_spectralGap_ge_div_six
   have hlemma4 := idealMatchingVerificationOp_spectralGap_ge G ham hcomm hM hne hg
   exact ⟨h1, h2, h2.trans (hlemma4.2.trans hlemma4.1)⟩
 
-/-- Theorem 1 (`\label{thm:SpectralGap}`, Eq. `\label{eq:SpectralGapMat}`): lower bound on the
+/-- Theorem 1 (`EVGS.tex:798-810`): lower bound on the
 spectral gap of the uniform matching verification operator `Ω(M)`. -/
 theorem matchingVerificationOp_spectralGap_ge
     (G : Hypergraph V) [Fintype E(G)] {ham : FrustrationFreeHam E(G) H}
@@ -756,7 +790,7 @@ theorem matchingVerificationOp_spectralGap_ge_div_six
     exact mul_le_mul_of_nonneg_left (hdiv6.2.1.trans hlem4.2) hν_nn
   exact ⟨h1, h1.trans (matchingVerificationOp_spectralGap_ge G hprot hM hne hg).1⟩
 
-/-- Theorem 1 sample complexity upper bound (Eq. `\label{eq:TestNumUB}`). -/
+/-- Theorem 1 sample complexity upper bound (`EVGS.tex:811-818`). -/
 theorem matchingVerificationOp_minSampleCount_le
     (G : Hypergraph V) [Fintype E(G)] {ham : FrustrationFreeHam E(G) H}
     {Ω_bond : E(G) → (H →L[ℂ] H)} (hprot : IsLocalBondProtocol G ham Ω_bond)
@@ -818,6 +852,60 @@ end Lemma4AndTheorem1
 
 section Counterexample
 
+private lemma pureStateProj_comm_one_sub_of_inner {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] {x y : H} (hyx : inner ℂ y x = 0) :
+    Commute (1 - pureStateProj x) (pureStateProj y) := by
+  have hxy : inner ℂ x y = 0 := by rw [← inner_conj_symm, hyx, map_zero]
+  have h1 : pureStateProj x * pureStateProj y = 0 := by
+    ext z; simp [pureStateProj_def, InnerProductSpace.rankOne_apply, hxy]
+  have h2 : pureStateProj y * pureStateProj x = 0 := by
+    ext z; simp [pureStateProj_def, InnerProductSpace.rankOne_apply, hyx]
+  change (1 - pureStateProj x) * pureStateProj y = pureStateProj y * (1 - pureStateProj x)
+  rw [sub_mul, one_mul, mul_sub, mul_one, h1, h2]
+
+private lemma pureStateProj_not_commute_of_witness {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] {x y z : H} (hx : x ≠ 0) (hxz : inner ℂ x z = 0)
+    (hxy : inner ℂ x y ≠ 0) (hyz : inner ℂ y z ≠ 0) :
+    pureStateProj x * pureStateProj y ≠ pureStateProj y * pureStateProj x := fun h ↦ by
+  have h1 := DFunLike.congr_fun h z
+  change pureStateProj x (pureStateProj y z) = pureStateProj y (pureStateProj x z) at h1
+  simp only [pureStateProj_def, InnerProductSpace.rankOne_apply, hxz, zero_smul, map_zero,
+    inner_smul_right] at h1
+  exact mul_ne_zero hyz hxy ((smul_eq_zero.mp h1).resolve_right hx)
+
+private lemma norm_inv_sqrt2_smul_orth {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] {x y : H} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (hxy : inner ℂ x y = 0) :
+    ‖((1 / Real.sqrt 2 : ℝ) : ℂ) • (x + y)‖ = 1 := by
+  have hs : ‖x + y‖ ^ 2 = 2 := by rw [norm_add_sq (𝕜 := ℂ), hx, hy, hxy]; norm_num
+  rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity),
+    ← Real.sqrt_sq (norm_nonneg (x + y)), hs,
+    one_div_mul_cancel (Real.sqrt_pos.mpr (by norm_num)).ne']
+
+private lemma groundProjector_ne_one_of_apply {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] [FiniteDimensional ℂ H] (ham : FrustrationFreeHam ι H)
+    {e : ι} {v : H} (hv : ‖v‖ = 1) (hev : ham.proj e v = v) : ham.groundProjector ≠ 1 := fun h1 ↦ by
+  have hm : v ∈ ham.groundSpace := by
+    have h := ham.groundSpace.starProjection_apply_mem v
+    change ham.groundProjector v ∈ ham.groundSpace at h; rwa [h1, one_apply_eq_self] at h
+  have hz : ham.proj e v = 0 := (Submodule.mem_iInf _).mp hm e
+  rw [hev] at hz; rw [hz, norm_zero] at hv; norm_num at hv
+
+private lemma nonCommuteIndex_eq_one_of_two {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (ham : FrustrationFreeHam ι H) {e₁ e₂ : ι}
+    (hne : e₁ ≠ e₂) (hnc12 : ham.proj e₁ * ham.proj e₂ ≠ ham.proj e₂ * ham.proj e₁)
+    (honly : ∀ j k : ι, j ≠ k → ham.proj j * ham.proj k ≠ ham.proj k * ham.proj j →
+      (j = e₁ ∧ k = e₂) ∨ (j = e₂ ∧ k = e₁)) :
+    ham.nonCommuteIndex = 1 := by
+  classical
+  refine le_antisymm (nonCommuteIndex_le_of_forall_card_le ham fun k ↦
+    ⟨if k = e₁ then {e₂} else if k = e₂ then {e₁} else ∅, by split_ifs <;> simp,
+      fun j hjk hnc ↦ ?_⟩) ?_
+  · rcases honly j k hjk hnc with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · simp [hne.symm]
+    · simp
+  · refine le_trans (by simp) (card_le_nonCommuteIndex ham e₂ {e₁} fun j hj ↦ ?_)
+    rw [Finset.mem_singleton.mp hj]; exact ⟨hne, hnc12⟩
+
 private def starGraph8 : SimpleGraph (Fin 9) where
   Adj i j := (i = 0 ∧ j ≠ 0) ∨ (j = 0 ∧ i ≠ 0)
   symm := ⟨fun _ _ h ↦ h.symm⟩
@@ -854,48 +942,28 @@ theorem exists_highGap_frustrationFree_counterexample :
   let G := hypergraphOfSimpleGraph starGraph8
   let inst : Fintype E(G) := Fintype.ofFinite E(G)
   let b := EuclideanSpace.basisFun (Fin 3) ℂ
-  let Q₀ : EuclideanSpace ℂ (Fin 3) →L[ℂ] EuclideanSpace ℂ (Fin 3) := pureStateProj (b 0)
-  let Q₂ : EuclideanSpace ℂ (Fin 3) →L[ℂ] EuclideanSpace ℂ (Fin 3) := pureStateProj (b 2)
-  let u : EuclideanSpace ℂ (Fin 3) := ((1 / Real.sqrt 2 : ℝ) : ℂ) • (b 1 - b 2)
-  let Qu : EuclideanSpace ℂ (Fin 3) →L[ℂ] EuclideanSpace ℂ (Fin 3) := pureStateProj u
-  let P₁₂ : EuclideanSpace ℂ (Fin 3) →L[ℂ] EuclideanSpace ℂ (Fin 3) := 1 - Q₀
-  have hb0 : ‖b 0‖ = 1 := b.norm_eq_one 0
-  have hb1 : ‖b 1‖ = 1 := b.norm_eq_one 1
+  let Q₀ := pureStateProj (b 0); let Q₂ := pureStateProj (b 2)
+  let u : EuclideanSpace ℂ (Fin 3) := ((1 / Real.sqrt 2 : ℝ) : ℂ) • (b 1 + -b 2)
+  let Qu := pureStateProj u; let P₁₂ := 1 - Q₀
+  have hb0 : ‖b 0‖ = 1 := b.norm_eq_one 0; have hb1 : ‖b 1‖ = 1 := b.norm_eq_one 1
   have hb2 : ‖b 2‖ = 1 := b.norm_eq_one 2
-  have hu_norm : ‖u‖ = 1 := by
-    have hdiff_sq : ‖b 1 - b 2‖ ^ 2 = 2 := by
-      rw [norm_sub_sq (𝕜 := ℂ), hb1, hb2, b.inner_eq_zero (by decide)]; norm_num
-    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity),
-      ← Real.sqrt_sq (norm_nonneg (b 1 - b 2)), hdiff_sq,
-      one_div_mul_cancel (Real.sqrt_pos.mpr (by norm_num)).ne']
-  have hQ₀ : IsOrthProj Q₀ := isOrthProj_pureStateProj hb0
-  have hQ₂ : IsOrthProj Q₂ := isOrthProj_pureStateProj hb2
-  have hQu : IsOrthProj Qu := isOrthProj_pureStateProj hu_norm
-  have hP₁₂ : IsOrthProj P₁₂ := hQ₀.one_sub
+  have hu_norm : ‖u‖ = 1 := norm_inv_sqrt2_smul_orth hb1 (by simp [hb2])
+    (by simp [inner_neg_right, b.inner_eq_zero (by decide : (1 : Fin 3) ≠ 2)])
+  have hQ₀ := isOrthProj_pureStateProj hb0; have hQ₂ := isOrthProj_pureStateProj hb2
+  have hQu := isOrthProj_pureStateProj hu_norm; have hP₁₂ := hQ₀.one_sub
   let projFn : E(G) → (EuclideanSpace ℂ (Fin 3) →L[ℂ] EuclideanSpace ℂ (Fin 3)) := fun e ↦
     if (1 : Fin 9) ∈ e.1 then Q₂ else if (2 : Fin 9) ∈ e.1 then Qu else P₁₂
-  have hproj_orth : ∀ e : E(G), IsOrthProj (projFn e) := fun e ↦ by
-    dsimp [projFn]; split_ifs <;> assumption
   have hin_u_b0 : inner ℂ u (b 0) = 0 := by
-    simp only [u, inner_smul_left, inner_sub_left, b.inner_eq_zero (by decide : (1 : Fin 3) ≠ 0),
-      b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 0), sub_self, mul_zero]
-  have hQ₀_b0 : Q₀ (b 0) = b 0 := by
-    dsimp [Q₀]; rw [pureStateProj_def, InnerProductSpace.rankOne_apply,
-      inner_self_eq_norm_sq_to_K, hb0]; simp
-  have hQ₂_b0 : Q₂ (b 0) = 0 := by
-    dsimp [Q₂]; rw [pureStateProj_def, InnerProductSpace.rankOne_apply,
-      b.inner_eq_zero (by decide), zero_smul]
-  have hQu_b0 : Qu (b 0) = 0 := by
-    dsimp [Qu]; rw [pureStateProj_def, InnerProductSpace.rankOne_apply, hin_u_b0, zero_smul]
-  have hP₁₂_b0 : P₁₂ (b 0) = 0 := by simp [P₁₂, hQ₀_b0]
+    simp [u, inner_smul_left, inner_add_left, inner_neg_left,
+      b.inner_eq_zero (by decide : (1 : Fin 3) ≠ 0), b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 0)]
   have hb0_ker : ∀ e : E(G), b 0 ∈ (projFn e).ker := fun e ↦ by
-    change projFn e (b 0) = 0; dsimp [projFn]; split_ifs <;> assumption
-  have hground_ne : (⨅ e : E(G), (projFn e).ker) ≠ ⊥ := fun hbot ↦ by
-    have hb0_mem : b 0 ∈ (⨅ e : E(G), (projFn e).ker) := (Submodule.mem_iInf _).mpr hb0_ker
-    rw [hbot, Submodule.mem_bot] at hb0_mem
-    rw [hb0_mem, norm_zero] at hb0; norm_num at hb0
+    change projFn e (b 0) = 0; dsimp [projFn]
+    split_ifs <;> simp [P₁₂, Q₀, Q₂, Qu, pureStateProj_def, InnerProductSpace.rankOne_apply,
+      inner_self_eq_norm_sq_to_K, hb0, hin_u_b0]
   let ham : @FrustrationFreeHam E(G) inst (EuclideanSpace ℂ (Fin 3)) _ _ _ :=
-    ⟨projFn, hproj_orth, hground_ne⟩
+    ⟨projFn, fun e ↦ by dsimp [projFn]; split_ifs <;> assumption, fun hbot ↦ by
+      have hm : b 0 ∈ (⨅ e : E(G), (projFn e).ker) := (Submodule.mem_iInf _).mpr hb0_ker
+      rw [hbot, Submodule.mem_bot] at hm; rw [hm, norm_zero] at hb0; norm_num at hb0⟩
   have hcomm_vac : ∀ ⦃e₁ e₂ : E(G)⦄, Disjoint e₁.1 e₂.1 → Commute (ham.proj e₁) (ham.proj e₂) :=
     fun e₁ e₂ hd ↦ absurd (Set.disjoint_left.mp hd (zero_mem_edge_starGraph8 e₁.2))
       (fun hn ↦ hn (zero_mem_edge_starGraph8 e₂.2))
@@ -905,32 +973,25 @@ theorem exists_highGap_frustrationFree_counterexample :
     · rw [Set.mem_singleton_iff.mp he]; exact ⟨0, l.succ, Or.inl ⟨rfl, Fin.succ_ne_zero l⟩, rfl⟩
     · ext e; simp only [Set.mem_iUnion, Set.mem_singleton_iff, M]
       refine ⟨fun ⟨l, h⟩ ↦ h ▸ ⟨0, l.succ, Or.inl ⟨rfl, Fin.succ_ne_zero l⟩, rfl⟩, ?_⟩
-      rintro ⟨x, y, hxy, rfl⟩
-      rcases hxy with ⟨rfl, hy⟩ | ⟨rfl, hx⟩
+      rintro ⟨x, y, (⟨rfl, hy⟩ | ⟨rfl, hx⟩), rfl⟩
       · obtain ⟨l, rfl⟩ := Fin.eq_succ_of_ne_zero hy; exact ⟨l, rfl⟩
       · obtain ⟨l, rfl⟩ := Fin.eq_succ_of_ne_zero hx; exact ⟨l, Set.pair_comm _ _⟩
-  have hM_disj : Pairwise fun l₁ l₂ ↦ Disjoint (M l₁) (M l₂) := by
-    intro l₁ l₂ hne; rw [Set.disjoint_left]; intro e he₁ he₂
-    have hp : ({0, l₁.succ} : Set (Fin 9)) = {0, l₂.succ} :=
-      (Set.mem_singleton_iff.mp he₁).symm.trans (Set.mem_singleton_iff.mp he₂)
-    rcases Set.pair_eq_pair_iff.mp hp with ⟨_, hs⟩ | ⟨_, h1⟩
+  have hM_disj : Pairwise fun l₁ l₂ ↦ Disjoint (M l₁) (M l₂) := fun l₁ l₂ hne ↦ by
+    dsimp only; rw [Set.disjoint_left]; intro e he₁ he₂
+    rcases Set.pair_eq_pair_iff.mp ((Set.mem_singleton_iff.mp he₁).symm.trans
+      (Set.mem_singleton_iff.mp he₂)) with ⟨_, hs⟩ | ⟨_, h1⟩
     · exact hne (Fin.succ_inj.mp hs)
     · exact absurd h1 (Fin.succ_ne_zero l₁)
   let eOf : Fin 8 → E(G) := fun l ↦
     ⟨{0, l.succ}, ⟨0, l.succ, Or.inl ⟨rfl, Fin.succ_ne_zero l⟩, rfl⟩⟩
-  have heOf_bij : Function.Bijective eOf := by
-    refine ⟨fun l₁ l₂ h ↦ ?_, fun e ↦ ?_⟩
-    · rcases Set.pair_eq_pair_iff.mp (congrArg Subtype.val h) with ⟨_, hs⟩ | ⟨_, h1⟩
-      · exact Fin.succ_inj.mp hs
-      · exact absurd h1 (Fin.succ_ne_zero l₁)
-    · obtain ⟨l, hl⟩ := Set.mem_iUnion.mp (by rw [hM_cov.2]; exact e.2)
-      exact ⟨l, Subtype.ext (Set.mem_singleton_iff.mp hl).symm⟩
-  have hnot_mem : ∀ l : Fin 8, ∀ k : Fin 9, k ≠ 0 → k.val ≠ l.val + 1 → k ∉ (eOf l).1 := by
-    intro l k hk0 hkl hmem
-    simp only [eOf, Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
-    rcases hmem with rfl | h
-    · exact hk0 rfl
-    · exact hkl (by have hv := congrArg Fin.val h; simpa [Fin.val_succ] using hv)
+  have heOf_bij : Function.Bijective eOf := ⟨fun l₁ l₂ h ↦ by
+    rcases Set.pair_eq_pair_iff.mp (congrArg Subtype.val h) with ⟨_, hs⟩ | ⟨_, h1⟩
+    · exact Fin.succ_inj.mp hs
+    · exact absurd h1 (Fin.succ_ne_zero l₁),
+    fun e ↦ let ⟨l, hl⟩ := Set.mem_iUnion.mp (by rw [hM_cov.2]; exact e.2)
+      ⟨l, Subtype.ext (Set.mem_singleton_iff.mp hl).symm⟩⟩
+  have hnot_mem : ∀ l : Fin 8, ∀ k : Fin 9, k ≠ 0 → k.val ≠ l.val + 1 → k ∉ (eOf l).1 :=
+    fun l k hk0 hkl hm ↦ hm.elim hk0 fun h ↦ hkl (by simpa [Fin.val_succ] using congrArg Fin.val h)
   have hproj_eOf0 : ham.proj (eOf 0) = Q₂ := by
     have h1 : (1 : Fin 9) ∈ (eOf 0).1 := by simp [eOf]
     dsimp only [ham, projFn]; split_ifs; rfl
@@ -942,122 +1003,56 @@ theorem exists_highGap_frustrationFree_counterexample :
     have h1 : (1 : Fin 9) ∉ (eOf l).1 := hnot_mem l 1 (by decide) (by simp; omega)
     have h2 : (2 : Fin 9) ∉ (eOf l).1 := hnot_mem l 2 (by decide) (by simp; omega)
     dsimp only [ham, projFn]; split_ifs; rfl
-  have hcomm_P₁₂_Q₂ : Commute P₁₂ Q₂ := by
-    have h02 : Q₀ * Q₂ = 0 := by
-      ext x; simp [Q₀, Q₂, pureStateProj_def, InnerProductSpace.rankOne_apply,
-        b.inner_eq_zero (by decide : (0 : Fin 3) ≠ 2)]
-    have h20 : Q₂ * Q₀ = 0 := by
-      ext x; simp [Q₀, Q₂, pureStateProj_def, InnerProductSpace.rankOne_apply,
-        b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 0)]
-    change (1 - Q₀) * Q₂ = Q₂ * (1 - Q₀); rw [sub_mul, one_mul, mul_sub, mul_one, h02, h20]
-  have hcomm_P₁₂_Qu : Commute P₁₂ Qu := by
-    have hin_b0_u : inner ℂ (b 0) u = 0 := by rw [← inner_conj_symm, hin_u_b0, map_zero]
-    have h0u : Q₀ * Qu = 0 := by
-      ext x; simp [Q₀, Qu, pureStateProj_def, InnerProductSpace.rankOne_apply, hin_b0_u]
-    have hu0 : Qu * Q₀ = 0 := by
-      ext x; simp [Q₀, Qu, pureStateProj_def, InnerProductSpace.rankOne_apply, hin_u_b0]
-    change (1 - Q₀) * Qu = Qu * (1 - Q₀); rw [sub_mul, one_mul, mul_sub, mul_one, h0u, hu0]
-  have hnc_Q₂_Qu : Q₂ * Qu ≠ Qu * Q₂ := fun h ↦ by
-    have h1 := DFunLike.congr_fun h (b 1)
-    have hQ₂b1 : Q₂ (b 1) = 0 := by
-      simp [Q₂, pureStateProj_def, InnerProductSpace.rankOne_apply,
-        b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 1)]
-    have hin1 : inner ℂ u (b 1) = ((1 / Real.sqrt 2 : ℝ) : ℂ) := by
-      simp only [u, inner_smul_left, inner_sub_left, b.inner_eq_one,
-        b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 1), sub_zero, mul_one, Complex.conj_ofReal]
-    have hin2 : inner ℂ (b 2) u = ((-1 / Real.sqrt 2 : ℝ) : ℂ) := by
-      simp only [u, inner_smul_right, inner_sub_right,
-        b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 1), b.inner_eq_one, zero_sub]
-      push_cast; ring
-    have hnz : (Q₂ * Qu) (b 1) ≠ 0 := fun hz ↦ by
-      change Q₂ (Qu (b 1)) = 0 at hz
-      simp only [Qu, Q₂, pureStateProj_def, InnerProductSpace.rankOne_apply, hin1,
-        inner_smul_right, hin2] at hz
-      have hn : ‖(((-1 / Real.sqrt 2 : ℝ) : ℂ) * ((1 / Real.sqrt 2 : ℝ) : ℂ)) • b 2‖ = 0 := by
-        rw [mul_comm, hz, norm_zero]
-      rw [norm_smul, hb2, mul_one, norm_mul, Complex.norm_real, Complex.norm_real,
-        Real.norm_eq_abs, Real.norm_eq_abs] at hn
-      have hs2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-      have hpos_hn : 0 < |(-1 : ℝ) / Real.sqrt 2| * |1 / Real.sqrt 2| := by
-        rw [abs_div, abs_neg, abs_one, abs_div, abs_one, abs_of_pos hs2_pos]
-        positivity
-      linarith
-    apply hnz; rw [h1]; change Qu (Q₂ (b 1)) = 0; rw [hQ₂b1, map_zero]
-  have hg1 : ham.nonCommuteIndex = 1 := by
-    apply le_antisymm
-    · refine nonCommuteIndex_le_of_forall_card_le ham fun e ↦ ?_
-      obtain ⟨l, rfl⟩ := heOf_bij.2 e
-      refine ⟨if l = 0 then {eOf 1} else if l = 1 then {eOf 0} else ∅,
-        by split_ifs <;> simp, fun j hj hnc ↦ ?_⟩
-      obtain ⟨lj, rfl⟩ := heOf_bij.2 j
-      by_cases hl0 : l = 0
-      · subst hl0; simp only [ite_true, Finset.mem_singleton, heOf_bij.1.eq_iff]
-        by_contra h1
-        have hl2 : 2 ≤ lj.val := by
-          have h0 : lj ≠ 0 := fun h0 ↦ hj (congrArg eOf h0)
-          omega
-        rw [hproj_eOf0, hproj_eOf_ge2 lj hl2] at hnc; exact hnc hcomm_P₁₂_Q₂.eq
-      · by_cases hl1 : l = 1
-        · subst hl1; have h10 : (1 : Fin 8) ≠ 0 := by decide
-          simp only [h10, ite_false, ite_true, Finset.mem_singleton, heOf_bij.1.eq_iff]
-          by_contra h0
-          have hl2 : 2 ≤ lj.val := by
-            have h1 : lj ≠ 1 := fun h1 ↦ hj (congrArg eOf h1)
-            omega
-          rw [hproj_eOf1, hproj_eOf_ge2 lj hl2] at hnc; exact hnc hcomm_P₁₂_Qu.eq
-        · rw [hproj_eOf_ge2 l (by omega)] at hnc
-          by_cases h0 : lj = 0
-          · subst h0; rw [hproj_eOf0] at hnc; exact absurd hcomm_P₁₂_Q₂.symm.eq hnc
-          · by_cases h1 : lj = 1
-            · subst h1; rw [hproj_eOf1] at hnc; exact absurd hcomm_P₁₂_Qu.symm.eq hnc
-            · rw [hproj_eOf_ge2 lj (by omega)] at hnc; exact absurd rfl hnc
-    · refine le_trans (by simp) (card_le_nonCommuteIndex ham (eOf 0) {eOf 1} fun j hj ↦ ?_)
-      rw [Finset.mem_singleton.mp hj, hproj_eOf0, hproj_eOf1]
-      exact ⟨heOf_bij.1.ne (by decide : (1 : Fin 8) ≠ 0), hnc_Q₂_Qu.symm⟩
-  have hP₁₂_b1 : P₁₂ (b 1) = b 1 := by
-    have h01 : Q₀ (b 1) = 0 := by
-      simp [Q₀, pureStateProj_def, InnerProductSpace.rankOne_apply,
-        b.inner_eq_zero (by decide : (0 : Fin 3) ≠ 1)]
-    simp [P₁₂, h01]
-  have hne_Q₀ : ham.groundProjector ≠ 1 := fun h1 ↦ by
-    have hmem : b 1 ∈ ham.groundSpace := by
-      have h := ham.groundSpace.starProjection_apply_mem (b 1)
-      change ham.groundProjector (b 1) ∈ ham.groundSpace at h
-      rwa [h1, one_apply_eq_self] at h
-    have hz : ham.proj (eOf 2) (b 1) = 0 := (Submodule.mem_iInf _).mp hmem (eOf 2)
-    rw [hproj_eOf_ge2 2 (by decide), hP₁₂_b1] at hz
-    rw [hz, norm_zero] at hb1; norm_num at hb1
+  have hcomm_P₁₂_Q₂ : Commute P₁₂ Q₂ :=
+    pureStateProj_comm_one_sub_of_inner (b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 0))
+  have hcomm_P₁₂_Qu : Commute P₁₂ Qu := pureStateProj_comm_one_sub_of_inner hin_u_b0
+  have hs2_ne : Real.sqrt 2 ≠ 0 := by positivity
+  have hnc_Q₂_Qu : Q₂ * Qu ≠ Qu * Q₂ := pureStateProj_not_commute_of_witness
+    (fun h ↦ by rw [h, norm_zero] at hb2; norm_num at hb2)
+    (b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 1))
+    (fun h ↦ by simp [u, inner_smul_right, inner_add_right, inner_neg_right,
+      b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 1), hs2_ne] at h)
+    (fun h ↦ by simp [u, inner_smul_left, inner_add_left, inner_neg_left,
+      b.inner_eq_zero (by decide : (2 : Fin 3) ≠ 1), hs2_ne] at h)
+  have hp_eOf : ∀ l : Fin 8, ham.proj (eOf l) = if l = 0 then Q₂ else if l = 1 then Qu else P₁₂ :=
+    fun | ⟨0, _⟩ => hproj_eOf0 | ⟨1, _⟩ => hproj_eOf1 | ⟨_ + 2, _⟩ => hproj_eOf_ge2 _ (by simp)
+  have hg1 : ham.nonCommuteIndex = 1 := nonCommuteIndex_eq_one_of_two ham
+    (heOf_bij.1.ne (by decide : (0 : Fin 8) ≠ 1)) (by rw [hproj_eOf0, hproj_eOf1]; exact hnc_Q₂_Qu)
+    fun j k hjk hnc ↦ by
+      obtain ⟨lj, rfl⟩ := heOf_bij.2 j; obtain ⟨lk, rfl⟩ := heOf_bij.2 k
+      rw [hp_eOf lj, hp_eOf lk] at hnc; split_ifs at hnc <;>
+        first | exact absurd rfl hnc | exact absurd hcomm_P₁₂_Q₂.eq hnc |
+          exact absurd hcomm_P₁₂_Q₂.symm.eq hnc | exact absurd hcomm_P₁₂_Qu.eq hnc |
+          exact absurd hcomm_P₁₂_Qu.symm.eq hnc | simp_all
+  have hne_Q₀ : ham.groundProjector ≠ 1 := groundProjector_ne_one_of_apply ham hb1
+    (by rw [hproj_eOf_ge2 2 (by decide)]; simp [P₁₂, Q₀, pureStateProj_def,
+      InnerProductSpace.rankOne_apply])
   have hop_eq : ham.op = Q₂ + Qu + (6 : ℂ) • P₁₂ := by
     rw [FrustrationFreeHam.op_def, ← Fintype.sum_bijective eOf heOf_bij _ _ fun _ ↦ rfl]
     have hfilt : (Finset.univ : Finset (Fin 8)) =
-        insert 0 (insert 1 (Finset.univ.filter (fun l : Fin 8 ↦ 2 ≤ l.val))) := by
+        insert 0 (insert 1 (Finset.univ.filter fun l : Fin 8 ↦ 2 ≤ l.val)) := by
       ext l; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_filter, true_and, true_iff]
       omega
-    rw [hfilt, Finset.sum_insert (by simp), Finset.sum_insert (by simp), add_assoc,
-      hproj_eOf0, hproj_eOf1, Finset.sum_congr rfl fun l hl ↦
-        hproj_eOf_ge2 l (Finset.mem_filter.mp hl).2, Finset.sum_const,
-      show #(Finset.univ.filter (fun l : Fin 8 ↦ 2 ≤ l.val)) = 6 by decide,
-      ← Nat.cast_smul_eq_nsmul ℂ]
-    norm_num
+    rw [hfilt, Finset.sum_insert (by simp), Finset.sum_insert (by simp), add_assoc, hproj_eOf0,
+      hproj_eOf1, Finset.sum_congr rfl fun l hl ↦ hproj_eOf_ge2 l (Finset.mem_filter.mp hl).2,
+      Finset.sum_const, show #(Finset.univ.filter fun l : Fin 8 ↦ 2 ≤ l.val) = 6 by decide,
+      ← Nat.cast_smul_eq_nsmul ℂ]; norm_num
   have hgap_gt6 : 6 < ham.spectralGap := by
     obtain ⟨v, hv_norm, hv_orth, _, hv_eig⟩ := exists_unit_eigenvector_spectralGap ham hne_Q₀
     have hc0 : inner ℂ (b 0) v = 0 := hv_orth (b 0) ((Submodule.mem_iInf _).mpr hb0_ker)
-    have hQ₀_v : Q₀ v = 0 := by
-      dsimp [Q₀]; rw [pureStateProj_def, InnerProductSpace.rankOne_apply, hc0, zero_smul]
-    have hP₁₂_v : P₁₂ v = v := by simp [P₁₂, hQ₀_v]
+    have hP₁₂_v : P₁₂ v = v := by
+      simp [P₁₂, Q₀, pureStateProj_def, InnerProductSpace.rankOne_apply, hc0]
     have hv_norm_sq : ‖inner ℂ (b 1) v‖ ^ 2 + ‖inner ℂ (b 2) v‖ ^ 2 = 1 := by
       have hsum : ‖b.repr v‖ ^ 2 = ‖v‖ ^ 2 := by rw [b.repr.norm_map v]
       rw [PiLp.norm_sq_eq_of_L2, hv_norm, one_pow, Fin.sum_univ_three] at hsum
-      simp only [OrthonormalBasis.repr_apply_apply, hc0, norm_zero, zero_pow two_ne_zero,
-        zero_add] at hsum
-      exact hsum
-    set c₁ := inner ℂ (b 1) v
-    set c₂ := inner ℂ (b 2) v
+      simpa [OrthonormalBasis.repr_apply_apply, hc0] using hsum
+    set c₁ := inner ℂ (b 1) v; set c₂ := inner ℂ (b 2) v
     have hQ₂_sq : ‖Q₂ v‖ ^ 2 = ‖c₂‖ ^ 2 := by
       dsimp [Q₂]; rw [pureStateProj_def, InnerProductSpace.rankOne_apply, norm_smul, hb2, mul_one]
     have hQu_sq : ‖Qu v‖ ^ 2 = (1 / 2 : ℝ) * ‖c₁ - c₂‖ ^ 2 := by
       have hinu : inner ℂ u v = ((1 / Real.sqrt 2 : ℝ) : ℂ) * (c₁ - c₂) := by
-        simp only [u, inner_smul_left, inner_sub_left, Complex.conj_ofReal]; rfl
+        simp only [u, inner_smul_left, inner_add_left, inner_neg_left, Complex.conj_ofReal]
+        ring_nf; rfl
       dsimp [Qu]; rw [pureStateProj_def, InnerProductSpace.rankOne_apply, norm_smul, hu_norm,
         mul_one, hinu, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), mul_pow,
         div_pow, one_pow, Real.sq_sqrt (by norm_num)]
@@ -1069,8 +1064,7 @@ theorem exists_highGap_frustrationFree_counterexample :
       have hexp : ‖((1 / 2 : ℝ) : ℂ) • c₁ - c₂‖ ^ 2 =
           (1 / 4 : ℝ) * ‖c₁‖ ^ 2 - Complex.re (inner ℂ c₁ c₂) + ‖c₂‖ ^ 2 := by
         rw [norm_sub_sq (𝕜 := ℂ), norm_smul, Complex.norm_real, Real.norm_of_nonneg (by norm_num),
-          inner_smul_left, Complex.conj_ofReal, RCLike.re_to_complex, Complex.re_ofReal_mul]
-        ring
+          inner_smul_left, Complex.conj_ofReal, RCLike.re_to_complex, Complex.re_ofReal_mul]; ring
       linarith [sq_nonneg ‖((1 / 2 : ℝ) : ℂ) • c₁ - c₂‖, sq_nonneg ‖c₂‖]
     have hre_op : Complex.re (inner ℂ v (ham.op v)) = ham.spectralGap := by
       rw [hv_eig, inner_smul_right, inner_self_eq_norm_sq_to_K, hv_norm]; norm_num
@@ -1080,16 +1074,229 @@ theorem exists_highGap_frustrationFree_counterexample :
         inner_smul_right, Complex.add_re, Complex.add_re, show (6 : ℂ) = ((6 : ℝ) : ℂ) by norm_num,
         Complex.re_ofReal_mul, ← hQ₂.norm_sq_eq_re_inner, ← hQu.norm_sq_eq_re_inner,
         ← hP₁₂.norm_sq_eq_re_inner, hP₁₂_v]
-    rw [← hre_op, hre_exp, hv_norm, one_pow, mul_one, hQ₂_sq, hQu_sq]
-    nlinarith [hv_norm_sq, hquad]
+    rw [← hre_op, hre_exp, hv_norm, one_pow, mul_one, hQ₂_sq, hQu_sq]; nlinarith [hv_norm_sq, hquad]
   have hf_lt1 : ∀ x : ℝ, 0 ≤ x → (1 / (8 : ℝ)) * gapAuxFn 8 x <
-      ham.spectralGap / (6 * (8 : ℝ) * (ham.nonCommuteIndex : ℝ) ^ 2) := fun x hx ↦ by
-    have h1 : (1 / (8 : ℝ)) * gapAuxFn 8 x < 1 / 8 := by nlinarith [gapAuxFn_lt_one (m := 8) hx]
-    have h2 : (1 / 8 : ℝ) < ham.spectralGap / (6 * (8 : ℝ) * (ham.nonCommuteIndex : ℝ) ^ 2) := by
-      rw [hg1]; norm_num; linarith
-    exact h1.trans h2
+      ham.spectralGap / (6 * (8 : ℝ) * (ham.nonCommuteIndex : ℝ) ^ 2) := fun x hx ↦
+    (by nlinarith [gapAuxFn_lt_one (m := 8) hx] : (1 / (8 : ℝ)) * gapAuxFn 8 x < 1 / 8).trans
+      (by rw [hg1]; norm_num; linarith)
   exact ⟨G, inst, ham, M, hcomm_vac, hM_cov, hM_disj, hne_Q₀, hg1, hgap_gt6,
     hf_lt1 _ (by positivity), hf_lt1 _ (by positivity)⟩
+
+private def hiGapGraph : SimpleGraph (Fin 101) where
+  Adj u v :=
+    (u.val < 98 ∧ ((u.val % 2 = 0 ∧ v.val = u.val + 1) ∨ (u.val % 2 = 1 ∧ v.val + 1 = u.val))) ∨
+    (u.val = 98 ∧ v.val = 99) ∨ (u.val = 99 ∧ v.val = 98) ∨
+    (u.val = 99 ∧ v.val = 100) ∨ (u.val = 100 ∧ v.val = 99)
+  symm := ⟨fun _ _ _ ↦ by omega⟩
+  loopless := ⟨fun _ _ ↦ by omega⟩
+
+private lemma hiGapGraph_maxDegree :
+    let _instDec := Classical.decRel hiGapGraph.Adj
+    hiGapGraph.maxDegree = 2 := by
+  classical
+  refine le_antisymm (hiGapGraph.maxDegree_le_of_forall_degree_le _ fun w ↦ by
+    rw [← hiGapGraph.card_neighborFinset_eq_degree]
+    have := w.isLt
+    by_cases hw99 : w.val = 99
+    · refine (Finset.card_le_card (t := {⟨98, by omega⟩, ⟨100, by omega⟩}) fun z hz ↦ ?_).trans
+        Finset.card_le_two
+      have := z.isLt; have hadj := (hiGapGraph.mem_neighborFinset w z).mp hz
+      simp only [hiGapGraph, hw99] at hadj; simp [Fin.ext_iff]; omega
+    · refine (Finset.card_le_card (t := if hlt : w.val < 98 then if w.val % 2 = 0 then
+          {⟨w.val + 1, by omega⟩} else {⟨w.val - 1, by omega⟩} else {⟨99, by omega⟩})
+          fun z hz ↦ ?_).trans (by split_ifs <;> simp)
+      have := z.isLt; have hadj := (hiGapGraph.mem_neighborFinset w z).mp hz
+      simp only [hiGapGraph] at hadj; split_ifs at * <;> simp [Fin.ext_iff] at * <;> omega) ?_
+  refine le_trans (le_of_eq (Finset.card_pair
+    (by decide : (⟨98, by omega⟩ : Fin 101) ≠ ⟨100, by omega⟩)).symm)
+    (le_trans ?_ (hiGapGraph.degree_le_maxDegree ⟨99, by omega⟩))
+  rw [← hiGapGraph.card_neighborFinset_eq_degree]
+  refine Finset.card_le_card fun z hz ↦ ?_; rw [hiGapGraph.mem_neighborFinset]
+  rcases Finset.mem_insert.mp hz with rfl | hz
+  · simp [hiGapGraph]
+  · rw [Finset.mem_singleton.mp hz]; simp [hiGapGraph]
+
+private lemma hiGapGraph_adj_unique {x y₁ y₂ : Fin 101} (h1 : hiGapGraph.Adj x y₁)
+    (h2 : hiGapGraph.Adj x y₂)
+    (hn1 : ({x, y₁} : Set (Fin 101)) ≠ {⟨99, by omega⟩, ⟨100, by omega⟩})
+    (hn2 : ({x, y₂} : Set (Fin 101)) ≠ {⟨99, by omega⟩, ⟨100, by omega⟩}) : y₁ = y₂ := by
+  simp only [hiGapGraph] at h1 h2; by_contra hne
+  have h : x.val = 99 ∧ ((y₁.val = 98 ∧ y₂.val = 100) ∨ (y₁.val = 100 ∧ y₂.val = 98)) := by omega
+  rcases h with ⟨_, ⟨_, hy⟩ | ⟨hy, _⟩⟩ <;>
+    [exact hn2 (by ext z; simp [Fin.ext_iff]; omega);
+      exact hn1 (by ext z; simp [Fin.ext_iff]; omega)]
+
+/-- Genuine 2-local counterexample refuting the unguarded conclusions of Lemma 4, Theorem 1, and
+Eq. (37) when `γ > g²`: on a simple graph of maximum degree `Δ = 2` (`m = 2`, `g = 1`, `49 ≤ γ`,
+`ν_E = 1` on `ℂ⁴`), every verification operator has spectral gap `≤ 1` while `γ / (6 m g²)`,
+`ν_E γ / (6 m g²)`, and `ν_E γ / (24 m (Δ - 1)²)` all strictly exceed `1`. -/
+theorem exists_highGap_spectralGap_div_six_counterexample :
+    ∃ (G' : SimpleGraph (Fin 101)) (instDec : DecidableRel G'.Adj)
+      (inst : Fintype E(hypergraphOfSimpleGraph G'))
+      (ham : @FrustrationFreeHam E(hypergraphOfSimpleGraph G') inst
+        (EuclideanSpace ℂ (Fin 4)) _ _ _)
+      (Ω_bond : E(hypergraphOfSimpleGraph G') →
+        (EuclideanSpace ℂ (Fin 4) →L[ℂ] EuclideanSpace ℂ (Fin 4)))
+      (M : Fin 2 → Set (Set (Fin 101))),
+      let _instD := instDec; let _instF := inst
+      IsLocalBondProtocol (hypergraphOfSimpleGraph G') ham Ω_bond ∧
+      IsHypergraphMatchingCover (hypergraphOfSimpleGraph G') 2 M ∧
+      (Pairwise fun l₁ l₂ ↦ Disjoint (M l₁) (M l₂)) ∧
+      ham.groundProjector ≠ 1 ∧ G'.maxDegree = 2 ∧ ham.nonCommuteIndex = 1 ∧
+      49 ≤ ham.spectralGap ∧ minBondSpectralGap (hypergraphOfSimpleGraph G') ham Ω_bond = 1 ∧
+      subspaceSpectralGap ham.groundProjector
+          (idealMatchingVerificationOp (hypergraphOfSimpleGraph G') ham M) <
+        ham.spectralGap / (6 * (2 : ℝ) * (ham.nonCommuteIndex : ℝ) ^ 2) ∧
+      subspaceSpectralGap ham.groundProjector
+          (uniformMatchingVerificationOp (hypergraphOfSimpleGraph G') Ω_bond M) <
+        minBondSpectralGap (hypergraphOfSimpleGraph G') ham Ω_bond * ham.spectralGap /
+          (6 * (2 : ℝ) * (ham.nonCommuteIndex : ℝ) ^ 2) ∧
+      subspaceSpectralGap ham.groundProjector
+          (uniformMatchingVerificationOp (hypergraphOfSimpleGraph G') Ω_bond M) <
+        minBondSpectralGap (hypergraphOfSimpleGraph G') ham Ω_bond * ham.spectralGap /
+          (24 * (2 : ℝ) * ((G'.maxDegree : ℝ) - 1) ^ 2) := by
+  classical
+  let G' := hiGapGraph; let G := hypergraphOfSimpleGraph G'
+  let instDec : DecidableRel G'.Adj := Classical.decRel _
+  let inst : Fintype E(G) := Fintype.ofFinite E(G)
+  let v98 : Fin 101 := ⟨98, by omega⟩; let v99 : Fin 101 := ⟨99, by omega⟩
+  let v100 : Fin 101 := ⟨100, by omega⟩
+  let e98 : Set (Fin 101) := {v98, v99}; let e99 : Set (Fin 101) := {v99, v100}
+  have he98_mem : e98 ∈ E(G) := ⟨v98, v99, by simp [G', hiGapGraph, v98, v99], rfl⟩
+  have he99_mem : e99 ∈ E(G) := ⟨v99, v100, by simp [G', hiGapGraph, v99, v100], rfl⟩
+  have he98_ne : e98 ≠ e99 := fun h ↦ by
+    have : v98 ∈ e99 := h ▸ Set.mem_insert v98 {v99}
+    simp [e99, Fin.ext_iff, v98, v99, v100] at this
+  let b := EuclideanSpace.basisFun (Fin 4) ℂ
+  let Q₃ := pureStateProj (b 3); let P₀₁₂ := 1 - Q₃; let Q₁ := pureStateProj (b 1)
+  let u : EuclideanSpace ℂ (Fin 4) := ((1 / Real.sqrt 2 : ℝ) : ℂ) • (b 1 + b 2)
+  let Qu := pureStateProj u
+  have hb0 : ‖b 0‖ = 1 := b.norm_eq_one 0; have hb1 : ‖b 1‖ = 1 := b.norm_eq_one 1
+  have hb2 : ‖b 2‖ = 1 := b.norm_eq_one 2; have hb3 : ‖b 3‖ = 1 := b.norm_eq_one 3
+  have hu_norm : ‖u‖ = 1 := norm_inv_sqrt2_smul_orth hb1 hb2 (b.inner_eq_zero (by decide))
+  have hQ₃ := isOrthProj_pureStateProj hb3; have hP₀₁₂ := hQ₃.one_sub
+  have hQ₁ := isOrthProj_pureStateProj hb1; have hQu := isOrthProj_pureStateProj hu_norm
+  let projFn : E(G) → (EuclideanSpace ℂ (Fin 4) →L[ℂ] EuclideanSpace ℂ (Fin 4)) := fun e ↦
+    if e.1 = e98 then Q₁ else if e.1 = e99 then Qu else P₀₁₂
+  have hin_u_b3 : inner ℂ u (b 3) = 0 := by
+    simp [u, inner_smul_left, inner_add_left, b.inner_eq_zero (by decide : (1 : Fin 4) ≠ 3),
+      b.inner_eq_zero (by decide : (2 : Fin 4) ≠ 3)]
+  have hb3_ker : ∀ e : E(G), b 3 ∈ (projFn e).ker := fun e ↦ by
+    change projFn e (b 3) = 0; dsimp [projFn]
+    split_ifs <;> simp [P₀₁₂, Q₃, Q₁, Qu, pureStateProj_def, InnerProductSpace.rankOne_apply,
+      inner_self_eq_norm_sq_to_K, hb3, hin_u_b3]
+  let ham : @FrustrationFreeHam E(G) inst (EuclideanSpace ℂ (Fin 4)) _ _ _ :=
+    ⟨projFn, fun e ↦ by dsimp [projFn]; split_ifs <;> assumption, fun hbot ↦ by
+      have hm : b 3 ∈ (⨅ e : E(G), (projFn e).ker) := (Submodule.mem_iInf _).mpr hb3_ker
+      rw [hbot, Submodule.mem_bot] at hm; rw [hm, norm_zero] at hb3; norm_num at hb3⟩
+  have hcomm_P₀₁₂_Q₁ : Commute P₀₁₂ Q₁ :=
+    pureStateProj_comm_one_sub_of_inner (b.inner_eq_zero (by decide : (1 : Fin 4) ≠ 3))
+  have hcomm_P₀₁₂_Qu : Commute P₀₁₂ Qu := pureStateProj_comm_one_sub_of_inner hin_u_b3
+  have hs2_ne : Real.sqrt 2 ≠ 0 := by positivity
+  have hnc_Q₁_Qu : Q₁ * Qu ≠ Qu * Q₁ := pureStateProj_not_commute_of_witness
+    (fun h ↦ by rw [h, norm_zero] at hb1; norm_num at hb1)
+    (b.inner_eq_zero (by decide : (1 : Fin 4) ≠ 2))
+    (fun h ↦ by simp [u, inner_smul_right, inner_add_right,
+      b.inner_eq_zero (by decide : (1 : Fin 4) ≠ 2), hs2_ne] at h)
+    (fun h ↦ by simp [u, inner_smul_left, inner_add_left,
+      b.inner_eq_zero (by decide : (1 : Fin 4) ≠ 2), hs2_ne] at h)
+  have hcomm_disj : ∀ ⦃e₁ e₂ : E(G)⦄, Disjoint e₁.1 e₂.1 → Commute (ham.proj e₁) (ham.proj e₂) := by
+    intro e₁ e₂ hd
+    have hnd : ¬ ((e₁.1 = e98 ∧ e₂.1 = e99) ∨ (e₁.1 = e99 ∧ e₂.1 = e98)) := by
+      rintro (⟨h1, h2⟩ | ⟨h1, h2⟩) <;>
+        exact Set.disjoint_left.mp hd (by simp [h1, e98, e99] : v99 ∈ _) (by simp [h2, e98, e99])
+    change Commute (projFn e₁) (projFn e₂); dsimp [projFn]
+    split_ifs <;> simp_all [Commute.refl, hcomm_P₀₁₂_Q₁.symm, hcomm_P₀₁₂_Qu.symm]
+  let M : Fin 2 → Set (Set (Fin 101)) := fun l ↦ if l.val = 0 then {e ∈ E(G) | e ≠ e99} else {e99}
+  have hM_cov : IsHypergraphMatchingCover G 2 M := by
+    refine ⟨fun l ↦ ?_, ?_⟩
+    · rcases l with ⟨_ | _ | _, hl⟩
+      · simp only [M, ite_true]
+        refine ⟨fun _ he ↦ he.1, fun e₁ h₁ e₂ h₂ hne ↦ Set.disjoint_left.mpr fun x hx₁ hx₂ ↦ ?_⟩
+        obtain ⟨u₁, v₁, hu₁, rfl⟩ := h₁.1; obtain ⟨u₂, v₂, hu₂, rfl⟩ := h₂.1
+        have hpair : ∀ {a b : Fin 101}, G'.Adj a b → x ∈ ({a, b} : Set (Fin 101)) →
+            ∃ y, G'.Adj x y ∧ ({a, b} : Set (Fin 101)) = {x, y} := fun hab hx ↦ by
+          rcases hx with rfl | rfl
+          · exact ⟨_, hab, rfl⟩
+          · exact ⟨_, hab.symm, Set.pair_comm _ _⟩
+        obtain ⟨y₁, hy₁, he₁⟩ := hpair hu₁ hx₁; obtain ⟨y₂, hy₂, he₂⟩ := hpair hu₂ hx₂
+        exact absurd (he₁.trans (he₂ ▸ congrArg (fun y ↦ ({x, y} : Set (Fin 101)))
+          (hiGapGraph_adj_unique hy₁ hy₂ (he₁ ▸ h₁.2) (he₂ ▸ h₂.2)))) hne
+      · rw [show M ⟨0 + 1, hl⟩ = {e99} by simp [M]]
+        exact ⟨fun _ he ↦ (Set.mem_singleton_iff.mp he) ▸ he99_mem,
+          fun _ h₁ _ h₂ hne ↦ absurd (h₁.trans h₂.symm) hne⟩
+      · omega
+    · ext e; simp only [Set.mem_iUnion]; constructor
+      · rintro ⟨⟨_ | _ | _, hl⟩, hm⟩
+        · exact (by simpa [M] using hm : e ∈ E(G) ∧ e ≠ e99).1
+        · exact (by simpa [M] using hm : e = e99) ▸ he99_mem
+        · omega
+      · intro he; by_cases heq : e = e99
+        · exact ⟨1, by simp [M, heq]⟩
+        · exact ⟨0, by simp [M, he, heq]⟩
+  have hM_disj : Pairwise fun l₁ l₂ ↦ Disjoint (M l₁) (M l₂) := fun l₁ l₂ hne ↦ by
+    dsimp only; rw [Set.disjoint_left]; intro e h₁ h₂
+    rcases l₁ with ⟨_ | _ | _, _⟩ <;> rcases l₂ with ⟨_ | _ | _, _⟩ <;> simp_all [M] <;> omega
+  let e98_edge : E(G) := ⟨e98, he98_mem⟩; let e99_edge : E(G) := ⟨e99, he99_mem⟩
+  have hg1 : ham.nonCommuteIndex = 1 := nonCommuteIndex_eq_one_of_two ham
+    (fun h ↦ he98_ne (congrArg Subtype.val h))
+    (by change projFn e98_edge * projFn e99_edge ≠ projFn e99_edge * projFn e98_edge
+        simp [projFn, e98_edge, e99_edge, he98_ne.symm, hnc_Q₁_Qu])
+    fun j k _ hnc ↦ by
+      change projFn j * projFn k ≠ projFn k * projFn j at hnc; dsimp [projFn] at hnc
+      split_ifs at hnc <;> first | exact absurd rfl hnc | exact absurd hcomm_P₀₁₂_Q₁.eq hnc |
+        exact absurd hcomm_P₀₁₂_Q₁.symm.eq hnc | exact absurd hcomm_P₀₁₂_Qu.eq hnc |
+        exact absurd hcomm_P₀₁₂_Qu.symm.eq hnc |
+        exact Or.inl ⟨Subtype.ext ‹j.1 = e98›, Subtype.ext ‹k.1 = e99›⟩ |
+        exact Or.inr ⟨Subtype.ext ‹j.1 = e99›, Subtype.ext ‹k.1 = e98›⟩
+  let eDisj : Fin 49 → E(G) := fun i ↦
+    ⟨{⟨2 * i.val, by omega⟩, ⟨2 * i.val + 1, by omega⟩},
+      ⟨⟨2 * i.val, by omega⟩, ⟨2 * i.val + 1, by omega⟩, by simp [G', hiGapGraph]; omega, rfl⟩⟩
+  have heDisj_inj : Function.Injective eDisj := fun i₁ i₂ h ↦ by
+    rcases Set.pair_eq_pair_iff.mp (congrArg Subtype.val h) with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
+      · ext; have := congrArg Fin.val h1; dsimp at this; omega
+  have heDisj_proj : ∀ i : Fin 49, ham.proj (eDisj i) = P₀₁₂ := fun i ↦ by
+    have hn98 : (eDisj i).1 ≠ e98 := fun h ↦ by
+      have : (⟨2 * i.val, by omega⟩ : Fin 101) ∈ e98 := h ▸ Set.mem_insert _ _
+      simp [e98, Fin.ext_iff, v98, v99] at this; omega
+    have hn99 : (eDisj i).1 ≠ e99 := fun h ↦ by
+      have : (⟨2 * i.val, by omega⟩ : Fin 101) ∈ e99 := h ▸ Set.mem_insert _ _
+      simp [e99, Fin.ext_iff, v99, v100] at this; omega
+    simp [ham, projFn, hn98, hn99]
+  have hne_Q₀ : ham.groundProjector ≠ 1 := groundProjector_ne_one_of_apply ham hb0
+    (by rw [heDisj_proj 0]; simp [P₀₁₂, Q₃, pureStateProj_def, InnerProductSpace.rankOne_apply])
+  have hgap_ge49 : 49 ≤ ham.spectralGap := by
+    obtain ⟨v, hv_norm, hv_orth, _, hv_eig⟩ := exists_unit_eigenvector_spectralGap ham hne_Q₀
+    have hc3 : inner ℂ (b 3) v = 0 := hv_orth (b 3) ((Submodule.mem_iInf _).mpr hb3_ker)
+    have hP₀₁₂_v : P₀₁₂ v = v := by
+      simp [P₀₁₂, Q₃, pureStateProj_def, InnerProductSpace.rankOne_apply, hc3]
+    have hsum_ge : 49 ≤ ∑ e : E(G), ‖ham.proj e v‖ ^ 2 := calc
+      (49 : ℝ) = ∑ _i : Fin 49, (1 : ℝ) := by simp
+      _ = ∑ i : Fin 49, ‖ham.proj (eDisj i) v‖ ^ 2 :=
+        Finset.sum_congr rfl fun i _ ↦ by rw [heDisj_proj i, hP₀₁₂_v, hv_norm, one_pow]
+      _ = ∑ e ∈ Finset.univ.image eDisj, ‖ham.proj e v‖ ^ 2 :=
+        (Finset.sum_image (f := fun e ↦ ‖ham.proj e v‖ ^ 2) fun _ _ _ _ h ↦ heDisj_inj h).symm
+      _ ≤ ∑ e : E(G), ‖ham.proj e v‖ ^ 2 :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _
+    have hexp : Complex.re (inner ℂ v (ham.op v)) = ∑ e : E(G), ‖ham.proj e v‖ ^ 2 := by
+      rw [FrustrationFreeHam.op_def]; simp only [FunLike.coe_sum, Finset.sum_apply, inner_sum,
+        Complex.re_sum]
+      exact Finset.sum_congr rfl fun e _ ↦ ((ham.isOrthProj_proj e).norm_sq_eq_re_inner v).symm
+    rw [hv_eig, inner_smul_right, inner_self_eq_norm_sq_to_K, hv_norm] at hexp
+    norm_num at hexp; linarith
+  let Ω_bond : E(G) → (EuclideanSpace ℂ (Fin 4) →L[ℂ] EuclideanSpace ℂ (Fin 4)) :=
+    fun e ↦ 1 - ham.proj e
+  have hmaxDeg : G'.maxDegree = 2 := hiGapGraph_maxDegree
+  have hgap_le1 : ∀ Ω : EuclideanSpace ℂ (Fin 4) →L[ℂ] EuclideanSpace ℂ (Fin 4),
+      subspaceSpectralGap ham.groundProjector Ω ≤ 1 := fun Ω ↦ by
+    rw [subspaceSpectralGap_def, subspaceBeta_def]; linarith [norm_nonneg (Ω - ham.groundProjector)]
+  refine ⟨G', instDec, inst, ham, Ω_bond, M, isLocalBondProtocol_ideal G ham hcomm_disj,
+    hM_cov, hM_disj, hne_Q₀, hmaxDeg, hg1, hgap_ge49, minBondSpectralGap_ideal G ham, ?_, ?_, ?_⟩
+  · have := hgap_le1 (idealMatchingVerificationOp G ham M); rw [hg1]; norm_num at this ⊢; linarith
+  · have := hgap_le1 (uniformMatchingVerificationOp G Ω_bond M)
+    rw [minBondSpectralGap_ideal G ham, hg1]; norm_num at this ⊢; linarith
+  · have := hgap_le1 (uniformMatchingVerificationOp G Ω_bond M)
+    rw [minBondSpectralGap_ideal G ham, hmaxDeg]; norm_num at this ⊢; linarith
 
 end Counterexample
 
@@ -1152,7 +1359,7 @@ theorem nonCommuteIndex_le_two_mul_maxDegree_sub_two [Fintype V]
           (by rw [he'_eq, Set.pair_comm])
 
 /-- Theorem 1 corollary for 2-local Hamiltonians on simple graphs
-(Eq. `\label{eq:SpectralGapMat2local}`). -/
+(`EVGS.tex:850`). -/
 theorem matchingVerificationOp_spectralGap_twoLocal_ge [FiniteDimensional ℂ H]
     [Fintype V] (G' : SimpleGraph V) [DecidableRel G'.Adj]
     [Fintype E(hypergraphOfSimpleGraph G')]

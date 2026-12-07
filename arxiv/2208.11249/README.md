@@ -1,5 +1,7 @@
 # Elementary Proofs of Infinite Families of Congruences for Merca's Cubic Partitions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Robson da Silva and James A. Sellers, *"Elementary Proofs of Infinite Families of Congruences for Merca's Cubic Partitions"* (`arXiv:2208.11249v1`, DOI `10.1007/s11139-022-00660-7`).
 
 ## Formalization Notes

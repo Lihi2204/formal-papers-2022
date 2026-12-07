@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Giovanni Domenico Di Salvo (Giovanni D. Di Salvo), "Extended explanation of
    Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in C^2 and a
-   discussion of their measure", arXiv:2211.05046 (v2), https://arxiv.org/abs/2211.05046
+   discussion of their measure", arXiv:2211.05046 (v3), https://arxiv.org/abs/2211.05046
    (DOI: 10.48550/arXiv.2211.05046v2). Copyright (c) 2022 Giovanni Domenico Di Salvo, retained
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode); provided without warranties (Section 5).
@@ -17,7 +17,7 @@ import Mathlib.Analysis.Complex.LocallyUniformLimit
 /-!
 # Proper Holomorphic Embedding of the Complement of a Zero-Dimensional Cantor Set
 
-This module completes the formalization of Giovanni D. Di Salvo's exposition `arXiv:2211.05046v2`
+This module completes the formalization of Giovanni D. Di Salvo's exposition `arXiv:2211.05046v3`
 of S. Yu. Orevkov's theorem (Theorem 1.1 `\label{main}`, Section 4.2 `\label{phe}`, Section 4.3,
 and Section 4.4 `\label{orevkovdef}`, `\label{lastdefinition}`):
 

@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 This module proves the complete invariance $F^{-1}(U) = U$ of the Baker domain $U$ of `skewMap`
 and the resulting inclusion $A = \bigcup_{n \in \mathbb{N}} F^{-n}(L) \subseteq U$ needed for
 Lemma 4 (`\label{l4}`) of Ramanpreet Kaur, *Baker domain for a transcendental skew-product*
-(`arXiv:2212.04426v1`, Section 2, lines 115--116 and 149--154), under standard Lean axioms.
+(`arXiv:2212.04426v2`, Section 2, lines 115--116 and 149--154), under standard Lean axioms.
 
 Because $F(z, w) = (h(z + w),\, h(2w) + 1)$ factors as a product of copies of the one-variable
 entire function $h(\zeta) = e^{-\zeta} + \zeta$ composed with a linear shear, we prove

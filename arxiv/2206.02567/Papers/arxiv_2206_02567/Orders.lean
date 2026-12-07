@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinxing Wu, Zhiyi Zhu, Chuan Chen, Guanrong
    Chen, Peide Liu, "A Monotonous Intuitionistic Fuzzy TOPSIS Method under General Linear Orders
-   via Admissible Distance Measures", arXiv:2206.02567 (v1), https://arxiv.org/abs/2206.02567,
+   via Admissible Distance Measures", arXiv:2206.02567 (v3), https://arxiv.org/abs/2206.02567,
    DOI: https://doi.org/10.1109/TFUZZ.2022.3205435. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Admissible Linear Orders and Similarity Measures for Intuitionistic Fuzzy Sets
 
 This module formalizes the order structures and admissible similarity axioms from Section 2 of
-Wu, Zhu, Chen, Chen, and Liu (`arXiv:2206.02567v1`):
+Wu, Zhu, Chen, Chen, and Liu (`arXiv:2206.02567v3`):
 
 1. **IF-admissible orders** (`IsIFAdmissibleOrder`): linear orders on `IntuitionisticFuzzy.IFV`
    refining Atanassov's partial order `≤`.
@@ -58,7 +58,7 @@ Wu, Zhu, Chen, Chen, and Liu (`arXiv:2206.02567v1`):
 ## Source correspondence
 
 All references correspond to `TFS-2022-0555R2.tex`
-(`arXiv:2206.02567v1`):
+(`arXiv:2206.02567v3`):
 
 - Section 2, Definition (De Miguel et al. 2016, line 343): `IsIFAdmissibleOrder`.
 - Section 2, `\label{de-order(Xu)}` (lines 354–371): `ltXY`, `leXY`, `isIFAdmissibleOrder_leXY`.

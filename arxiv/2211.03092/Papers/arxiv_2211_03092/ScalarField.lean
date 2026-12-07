@@ -9,52 +9,38 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2211_03092.MaxwellTensor
+public import Papers.arxiv_2211_03092.CoframeVolume
 public import TauCeti.Geometry.Manifold.DifferentialForm.Complexification
-public import TauCeti.Geometry.Manifold.VectorField.Regularity
 
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Topology.LocallyConstant.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Interior
 
 /-!
-# Canonical Coframe Volumes, Concrete Minkowski Spacetime, and the Complex Scalar Field
+# Complex Scalar Field
 
-This module formalizes the `4`-dimensional Minkowski setup and Section 4.1 ("Applications: Scalar
-field", `main.tex` lines 665–726) of Yakov Itin, *Hilbert's energy-momentum tensor extended*
-(`arXiv:2211.03092v1`):
+This module formalizes Section 4.1 ("Applications: Scalar field", `main.tex` lines 668–726,
+Eqs. (97)–(104)) of Yakov Itin, *Hilbert's energy-momentum tensor extended*
+(`arXiv:2211.03092v1`), building on `CoframeVolume` (canonical coframe volumes and concrete
+Minkowski spacetime):
 
-1. **Canonical coframe volume and concrete Minkowski spacetime (`main.tex` lines 666–667)**:
-   - Every `SmoothCoframe I M n` canonically determines a nowhere-vanishing twisted `0`-form
-     `SmoothCoframe.orientationSign` (`±1` on the two clopen sheets of `OrientationCover I M`) and
-     a nowhere-vanishing twisted volume `n`-form `SmoothCoframe.canonicalVolumeForm`
-     (`isVolumeElement_canonicalVolumeForm`).
-   - Standard coordinate coframe `euclideanCoframe n` (`dx^α` and `∂_α`) on `Fin n → ℝ`,
-     `minkowskiCoframe`, `minkowskiVolumeForm`, `minkowskiMetric = diag(+1, -1, -1, -1)`, and a
-     concrete 4D Minkowski Hodge-star counterexample to unguarded `\label{2.3--5xy}` for `p = 0`,
-     `q = 4` (`not_variation_commutes_scalar_coframe_minkowskiHodge`).
-2. **Section 4.1: Complex scalar field (`main.tex` lines 668–726,
-   `\label{4.1}`–`\label{4.1--2x}`)**:
-   - Complex-valued smooth and twisted differential forms (`complexFormConj`,
-     `complexCoframeHodgeDual`, `wedgeComplexLeft`), complex scalar Lagrangian `n`-form
-     `complexScalarLagrangian`, proof that its imaginary part vanishes and its real
-     part equals `L • vol`, and holonomic metric identity
-     `η^{μν} φ_μ \overline{φ}_ν = g^{ij} φ_{,i} \overline{φ}_{,j}`.
-   - Variational Euler–Lagrange characterization of `d(*d\overline{φ}) = m^2 *\overline{φ}`.
-   - Kinetic energy-momentum current `{}^{(1)}Σ_α` and its explicit
-     coframe component identity `\label{4.1--2y}`, plus mass energy-momentum currents `{}^{(2)}Σ_α`
-     and `4`-dimensional trace formulas (`\label{4.1--2x}`, `main.tex` line 721) for both mass-term
-     sign conventions.
+- Complex-valued smooth and twisted differential forms (`complexFormConj`,
+  `complexCoframeHodgeDual`, `wedgeComplexLeft`), complex scalar Lagrangian `n`-form
+  `complexScalarLagrangian`, proof that its imaginary part vanishes and its real
+  part equals `L • vol`, and holonomic metric identity
+  `η^{μν} φ_μ \overline{φ}_ν = g^{ij} φ_{,i} \overline{φ}_{,j}`.
+- Variational Euler–Lagrange characterization of `d(*d\overline{φ}) = m^2 *\overline{φ}`
+  (`complexScalar_eulerLagrange_iff` from `complexScalarLagrangian` via `complexScalarActionDiff`,
+  and real/imaginary splitting `complexScalar_fieldEquation_iff_re_im`).
+- Kinetic energy-momentum current `{}^{(1)}Σ_α` and its explicit
+  coframe component identity Eq. (102), plus mass energy-momentum currents `{}^{(2)}Σ_α`
+  and `4`-dimensional trace formulas (Eq. (104), `main.tex` line 721) for both mass-term
+  sign conventions.
 
 ## Main declarations
 
-- `Papers.arxiv_2211_03092.SmoothCoframe.canonicalVolumeForm`,
-  `Papers.arxiv_2211_03092.SmoothCoframe.isVolumeElement_canonicalVolumeForm`
-- `Papers.arxiv_2211_03092.euclideanCoframe`, `Papers.arxiv_2211_03092.minkowskiCoframe`,
-  `Papers.arxiv_2211_03092.minkowskiVolumeForm`, `Papers.arxiv_2211_03092.minkowskiMetric`,
-  `Papers.arxiv_2211_03092.not_variation_commutes_scalar_coframe_minkowskiHodge`
 - `Papers.arxiv_2211_03092.complexScalarLagrangian`,
   `Papers.arxiv_2211_03092.complexScalarLagrangian_eq_scalar_vol`,
+  `Papers.arxiv_2211_03092.complexScalarActionDiff`,
+  `Papers.arxiv_2211_03092.complexScalar_eulerLagrange_iff`,
   `Papers.arxiv_2211_03092.complexScalar_fieldEquation_iff_re_im`,
   `Papers.arxiv_2211_03092.complexScalarKineticCurrent_eq_components`,
   `Papers.arxiv_2211_03092.complexScalar_trace_positiveDual`,
@@ -63,22 +49,20 @@ field", `main.tex` lines 665–726) of Yakov Itin, *Hilbert's energy-momentum te
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.03092v1`):
-  - Section 4 intro (lines 665–667): `minkowskiCoframe`, `minkowskiVolumeForm`, `minkowskiMetric`.
-  - `\label{4.1}`,
-    `\label{4.1--2x}` (lines 670–726): `complexScalarLagrangian_eq_scalar_vol`,
-    `complexScalar_holonomic_kinetic_eq`, `complexScalar_fieldEquation_iff_re_im`,
-    `complexScalarKineticCurrent_eq_components`, `scalarMassCurrent_canonical`,
-    `scalarMassCurrent_positiveDual`, `complexScalar_trace_positiveDual`,
-    `complexScalar_trace_canonical`.
+  - Eqs. (97)–(104) (lines 670–726): `complexScalarLagrangian_eq_scalar_vol`,
+    `complexScalar_holonomic_kinetic_eq`, `complexScalar_eulerLagrange_iff`,
+    `complexScalar_fieldEquation_iff_re_im`, `complexScalarKineticCurrent_eq_components`,
+    `scalarMassCurrent_canonical`, `scalarMassCurrent_positiveDual`,
+    `complexScalar_trace_positiveDual`, `complexScalar_trace_canonical`.
 
 ## Formalization Notes
 
 1. In Section 4.1 (`main.tex` lines 671, 709–722), `{}^{(2)}L = +(1 / 2) m^2 φ *\overline{φ}` in
-   `\label{4.1}` matches canonical `-(1 / 2) F ∧ ⋄F` via `⋄φ = -m^2 *\overline{φ}`, giving
+   Eq. (97) matches canonical `-(1 / 2) F ∧ ⋄F` via `⋄φ = -m^2 *\overline{φ}`, giving
    `{}^{(2)}Σ_α = -(1 / 2) m^2 |φ|^2 (e_α ⌋ vol)` (`scalarMassCurrent_canonical`) and trace
    `(-η^{μν} φ_μ \overline{φ}_ν - 2 m^2 |φ|^2) vol` (`complexScalar_trace_canonical`); choosing
    `⋄φ = +m^2 *\overline{φ}` (`main.tex` line 709, corresponding to `-(1 / 2) m^2 φ *\overline{φ}`)
-   gives `\label{4.1--2x}` (`+(1 / 2) m^2 |φ|^2 (e_α ⌋ vol)`, `scalarMassCurrent_positiveDual`) and
+   gives Eq. (103) (`+(1 / 2) m^2 |φ|^2 (e_α ⌋ vol)`, `scalarMassCurrent_positiveDual`) and
    trace `(-η^{μν} φ_μ \overline{φ}_ν + 2 m^2 |φ|^2) vol` (`complexScalar_trace_positiveDual`).
 -/
 
@@ -91,291 +75,7 @@ open scoped BigOperators ComplexConjugate ContDiff Manifold Matrix Topology
 
 namespace Papers.arxiv_2211_03092
 
-/-! ### Part 1: Canonical Coframe Volume Element and Concrete 4D Minkowski Spacetime -/
-
-namespace SmoothCoframe
-
-section CanonicalVolume
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I ∞ M] {n : ℕ}
-
-/-- Smooth bundle orientation of `TangentSpace I` canonically induced by a smooth frame `C`. -/
-def bundleOrientation (C : SmoothCoframe I M n) :
-    VectorBundleOrientation E (TangentSpace I : M → Type _) (Fin (Module.finrank ℝ E)) :=
-  VectorBundleOrientation.ofContinuous
-    (fun x ↦ ((C.frameBasisAt x).reindex (finCongr C.dim_eq.symm)).orientation)
-    (VectorBundleOrientationCover.continuous_mk_basis_orientation continuous_id
-      (fun x ↦ (C.frameBasisAt x).reindex (finCongr C.dim_eq.symm))
-      (fun i ↦ by
-        simpa [Module.Basis.reindex_apply, frameBasisAt_apply] using
-          (C.frame (finCongr C.dim_eq i)).contMDiff.continuous))
-
-private def orientationSignRaw (C : SmoothCoframe I M n) (p : OrientationCover I M) : ℝ :=
-  @ite ℝ (p.orientation = C.bundleOrientation p.proj) (Classical.propDecidable _) 1 (-1)
-
-private theorem isLocallyConstant_orientationSignRaw (C : SmoothCoframe I M n) :
-    IsLocallyConstant C.orientationSignRaw := by
-  classical
-  let S : Set (OrientationCover I M) := {p | p.orientation = C.bundleOrientation p.proj}
-  have hS : IsClopen S := C.bundleOrientation.isClopen_setOf_orientation_eq (Fintype.card_fin _)
-  rw [IsLocallyConstant.iff_isOpen_fiber]
-  intro r
-  have hpre : C.orientationSignRaw ⁻¹' {r} =
-      if 1 = r then (if (-1 : ℝ) = r then Set.univ else S)
-      else (if (-1 : ℝ) = r then Sᶜ else ∅) := by
-    ext p
-    have hmem : p ∈ S ↔ p.orientation = C.bundleOrientation p.proj := Iff.rfl
-    by_cases hp : p ∈ S
-    · have hpo : p.orientation = C.bundleOrientation p.proj := hp
-      by_cases hr1 : (1 : ℝ) = r <;> by_cases hr2 : (-1 : ℝ) = r <;>
-        simp [orientationSignRaw, hp, hpo, hr1, hr2]
-    · have hpo : p.orientation ≠ C.bundleOrientation p.proj := hp
-      by_cases hr1 : (1 : ℝ) = r <;> by_cases hr2 : (-1 : ℝ) = r <;>
-        simp [orientationSignRaw, hp, hpo, hr1, hr2]
-  rw [hpre]
-  split_ifs
-  · exact isOpen_univ
-  · exact hS.2
-  · exact hS.1.isOpen_compl
-  · exact isOpen_empty
-
-private def orientationSignMap (C : SmoothCoframe I M n) :
-    C^∞⟮I, OrientationCover I M; ℝ⟯ :=
-  ⟨C.orientationSignRaw, C.isLocallyConstant_orientationSignRaw.contMDiff⟩
-
-private theorem mpullback_deck_orientationSignMap (C : SmoothCoframe I M n) :
-    SmoothForm.mpullback VectorBundleOrientationCover.deck OrientationCover.contMDiff_deck
-      (SmoothForm.ofFunction C.orientationSignMap) =
-    -SmoothForm.ofFunction C.orientationSignMap := by
-  classical
-  apply Subtype.ext; funext p; ext v
-  simp only [SmoothForm.mpullback_apply, SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply,
-    SmoothForm.neg_toRoughForm, Pi.neg_apply, ContinuousAlternatingMap.neg_apply]
-  change C.orientationSignRaw (VectorBundleOrientationCover.deck p) = -C.orientationSignRaw p
-  rcases p with ⟨x, o⟩
-  rw [VectorBundleOrientationCover.deck_apply]
-  by_cases hp : o = C.bundleOrientation x
-  · have hnd : -C.bundleOrientation x ≠ C.bundleOrientation x :=
-      fun hd ↦ Module.Ray.ne_neg_self (C.bundleOrientation x) hd.symm
-    simp [orientationSignRaw, hp, hnd]
-  · have hd : -o = C.bundleOrientation x := by
-      rcases VectorBundleOrientationCover.eq_or_eq_deck (Fintype.card_fin _)
-          (p := ⟨x, C.bundleOrientation x⟩) (q := ⟨x, o⟩) rfl with heq | hdeck
-      · exact absurd (VectorBundleOrientationCover.mk_eq_mk_iff.mp heq) hp
-      · rw [VectorBundleOrientationCover.deck_apply] at hdeck
-        rw [VectorBundleOrientationCover.mk_eq_mk_iff.mp hdeck, neg_neg]
-    simp [orientationSignRaw, hp, hd]
-
-/-- Canonical nowhere-vanishing pseudo-scalar (`±1`-valued twisted `0`-form) comparing the cover
-point's orientation against `C.bundleOrientation`. -/
-def orientationSign (C : SmoothCoframe I M n) : TwistedForm I M ℝ 0 :=
-  ⟨SmoothForm.ofFunction C.orientationSignMap, C.mpullback_deck_orientationSignMap⟩
-
-theorem orientationSign_ne_zero (C : SmoothCoframe I M n) (p : OrientationCover I M) :
-    C.orientationSign.toCoverForm.1 p 0 ≠ 0 := by
-  classical
-  rw [show C.orientationSign.toCoverForm = SmoothForm.ofFunction C.orientationSignMap from rfl,
-    SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply]
-  change C.orientationSignRaw p ≠ 0
-  unfold orientationSignRaw; split_ifs <;> norm_num
-
-/-- **Canonical nowhere-vanishing twisted volume `n`-form `C.orientationSign ∧ (ϑ^0 ∧ ⋯ ∧ ϑ^{n-1})`
-associated with any smooth coframe `C`.** -/
-def canonicalVolumeForm (C : SmoothCoframe I M n) : TwistedForm I M ℝ n :=
-  TwistedForm.cast (Nat.zero_add n) (TwistedForm.wedgeRight C.orientationSign (C.basisForm id))
-
-/-- Every smooth coframe's canonical twisted `n`-form is a genuine volume element
-(`IsVolumeElement C.canonicalVolumeForm`). -/
-theorem isVolumeElement_canonicalVolumeForm (C : SmoothCoframe I M n) :
-    IsVolumeElement C.canonicalVolumeForm := by
-  rw [isVolumeElement_iff]; intro p h0
-  have heval := congrArg (fun f : TangentSpace I p [⋀^Fin n]→L[ℝ] ℝ ↦
-    f (fun j ↦ TwistedForm.liftVectorField (C.frame (id j)) p)) h0
-  change _ = 0 at heval
-  have hcanon :
-      C.canonicalVolumeForm = TwistedForm.wedgeLeft (C.basisForm id) C.orientationSign := by
-    unfold canonicalVolumeForm
-    rw [TwistedForm.wedgeRight_comm, zero_mul, pow_zero, one_smul, TwistedForm.cast_cast,
-      TwistedForm.cast_rfl]
-  have hval : C.canonicalVolumeForm.toCoverForm.1 p
-        (fun j ↦ TwistedForm.liftVectorField (C.frame (id j)) p) =
-      C.orientationSign.toCoverForm.1 p 0 := by
-    rw [hcanon, TwistedForm.toCoverForm_wedgeLeft, SmoothForm.wedge_apply_zero_right,
-      C.liftUntwisted_apply_frame (C.basisForm id) id p, C.basisForm_apply_frame,
-      show (Matrix.of fun r s : Fin n ↦ if id r = id s then (1 : ℝ) else 0) = 1 by
-        ext r s; simp [Matrix.one_apply], Matrix.det_one, one_mul]
-  rw [hval] at heval; exact C.orientationSign_ne_zero p heval
-
-@[simp]
-theorem twistedComponent_canonicalVolumeForm_sq_eq_one (C : SmoothCoframe I M n) :
-    TwistedForm.wedgeTwisted
-        (C.twistedComponent C.canonicalVolumeForm id)
-        (C.twistedComponent C.canonicalVolumeForm id) =
-      SmoothForm.ofFunction 1 := by
-  classical
-  have hcanon :
-      C.canonicalVolumeForm = TwistedForm.wedgeLeft (C.basisForm id) C.orientationSign := by
-    unfold canonicalVolumeForm
-    rw [TwistedForm.wedgeRight_comm, zero_mul, pow_zero, one_smul, TwistedForm.cast_cast,
-      TwistedForm.cast_rfl]
-  have hcomp : C.twistedComponent C.canonicalVolumeForm id = C.orientationSign := by
-    ext1; apply Subtype.ext; funext p; ext v; rcases Subsingleton.elim v 0 with rfl
-    rw [C.twistedComponent_apply, hcanon, TwistedForm.toCoverForm_wedgeLeft,
-      SmoothForm.wedge_apply_zero_right, C.liftUntwisted_apply_frame (C.basisForm id) id p,
-      C.basisForm_apply_frame,
-      show (Matrix.of fun r s : Fin n ↦ if id r = id s then (1 : ℝ) else 0) = 1 by
-        ext r s; simp [Matrix.one_apply], Matrix.det_one, one_mul]
-  rw [hcomp]
-  let ψ := TwistedForm.wedgeTwisted C.orientationSign C.orientationSign
-  change ψ = SmoothForm.ofFunction 1; rw [← ofFunction_zeroFormEquiv ψ]; congr 1; ext x
-  let p : OrientationCover I M := ⟨x, C.bundleOrientation x⟩
-  have hψ : (TwistedForm.liftUntwisted ψ).1 p 0 = zeroFormEquiv ψ x := by
-    conv_lhs => rw [← ofFunction_zeroFormEquiv ψ, TwistedForm.liftUntwisted_ofFunction]
-    rw [SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply, TwistedForm.liftSmoothFun_apply]
-  have hp := congrArg (fun φ : SmoothForm I (OrientationCover I M) ℝ 0 ↦ φ.1 p 0)
-    (TwistedForm.liftUntwisted_wedgeTwisted C.orientationSign C.orientationSign)
-  rw [hψ, SmoothForm.wedge_apply_zero_right] at hp
-  rw [hp, ContMDiffMap.coe_one, Pi.one_apply,
-    show C.orientationSign.toCoverForm = SmoothForm.ofFunction C.orientationSignMap from rfl,
-    SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply]
-  change C.orientationSignRaw p * C.orientationSignRaw p = 1
-  unfold orientationSignRaw; split_ifs <;> norm_num
-end CanonicalVolume
-end SmoothCoframe
-
-section MinkowskiWitnesses
-
-/-- Standard `α`-th Cartesian coordinate function `x ↦ x α` on `Fin n → ℝ`. -/
-def euclideanCoordFun (n : ℕ) (α : Fin n) : C^∞⟮𝓘(ℝ, Fin n → ℝ), Fin n → ℝ; ℝ⟯ :=
-  let L : (Fin n → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj α
-  ⟨L, L.contDiff.contMDiff⟩
-
-/-- Standard holonomic coordinate coframe `dx^α` and frame `∂_α` on `Fin n → ℝ`. -/
-def euclideanCoframe (n : ℕ) : SmoothCoframe 𝓘(ℝ, Fin n → ℝ) (Fin n → ℝ) n where
-  coframe α := mextDerivₗ 𝓘(ℝ, Fin n → ℝ) 0 (SmoothForm.ofFunction (euclideanCoordFun n α))
-  frame α :=
-    ⟨fun _ ↦ Pi.single α 1,
-      contMDiff_tangentBundleModelSpaceHomeomorph_symm_prodMk_const
-        𝓘(ℝ, Fin n → ℝ) (Pi.single α 1) ∞⟩
-  dim_eq := Module.finrank_fin_fun ℝ
-  eval_duality α β := by
-    ext x
-    rw [SmoothForm.evalVectorField_apply, SmoothForm.degreeOneEquiv_apply_apply_vec,
-      mextDerivₗ_apply, SmoothForm.coe_ofFunction, mextDeriv_ofFunction_apply,
-      kroneckerFun_apply]
-    let L : (Fin n → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj β
-    have hfn : ⇑(euclideanCoordFun n β) = ⇑L := rfl
-    have hd : mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, ℝ) (euclideanCoordFun n β) x = L := by
-      rw [mfderiv_eq_fderiv, hfn]; exact L.fderiv
-    change (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, ℝ) (euclideanCoordFun n β) x)
-      (Pi.single (M := fun _ : Fin n ↦ ℝ) α 1) = _
-    rw [hd]; change Pi.single (M := fun _ : Fin n ↦ ℝ) α (1 : ℝ) β = _; rw [Pi.single_apply]
-    by_cases hab : α = β
-    · subst hab; simp
-    · simp [hab, Ne.symm hab]
-
-/-- Standard coordinate coframe on `4`-dimensional Minkowski spacetime `Fin 4 → ℝ`. -/
-def minkowskiCoframe : SmoothCoframe 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) 4 := euclideanCoframe 4
-
-/-- Canonical nowhere-vanishing twisted volume `4`-form on `Fin 4 → ℝ`. -/
-def minkowskiVolumeForm : TwistedForm 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) ℝ 4 :=
-  minkowskiCoframe.canonicalVolumeForm
-
-theorem isVolumeElement_minkowskiVolumeForm : IsVolumeElement minkowskiVolumeForm :=
-  minkowskiCoframe.isVolumeElement_canonicalVolumeForm
-
-/-- Conventional Minkowski metric `η_{αβ} = diag(+1, -1, -1, -1)` (`main.tex` line 666). -/
-def minkowskiMetric : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![1, -1, -1, -1]
-
-@[simp]
-theorem minkowskiMetric_apply (i j : Fin 4) :
-    minkowskiMetric i j = Matrix.diagonal ![1, -1, -1, -1] i j := by rfl
-
-theorem minkowskiMetric_isSymm : minkowskiMetric.IsSymm := by exact Matrix.isSymm_diagonal _
-
-theorem minkowskiMetric_mul_self : minkowskiMetric * minkowskiMetric = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [minkowskiMetric]
-
-/-- **Concrete 4D Minkowski Hodge-star counterexample to unguarded `\label{2.3--5xy}`.**
-Under unit scalar coframe dilation `δϑ^α = 1 • ϑ^α` on `Fin 4 → ℝ` with the `4`-dimensional
-Minkowski Hodge dual `* : Ω^0(ℝ^4) → Ω^4_tw(ℝ^4)` (`p = 0 ≠ 4 = q`) and constant scalar `A = 1`,
-`*(δA) = 0` whereas `δ(*A) = 4 • minkowskiVolumeForm ≠ 0`. -/
-theorem not_variation_commutes_scalar_coframe_minkowskiHodge :
-    ∃ (C : ℝ → SmoothCoframe 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) 4)
-      (D : ℝ → SmoothForm 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) ℝ 0 →ₗ[C^∞⟮𝓘(ℝ, Fin 4 → ℝ), Fin 4 → ℝ; ℝ⟯]
-        TwistedForm 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) ℝ 4)
-      (A : ℝ → SmoothForm 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) ℝ 0)
-      (δA : SmoothForm 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) ℝ 0)
-      (δDA : TwistedForm 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) ℝ 4),
-      C 0 = minkowskiCoframe ∧
-      (∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α)
-        ((1 : C^∞⟮𝓘(ℝ, Fin 4 → ℝ), Fin 4 → ℝ; ℝ⟯) • (C 0).coframe α)) ∧
-      IsNonDynamicalTwistedMap C
-        (fun α ↦ (1 : C^∞⟮𝓘(ℝ, Fin 4 → ℝ), Fin 4 → ℝ; ℝ⟯) • (C 0).coframe α) D ∧
-      HasUntwistedVariation A δA ∧
-      HasTwistedVariation (fun s ↦ D s (A s)) δDA ∧
-      D 0 δA ≠ δDA := by
-  let C : ℝ → SmoothCoframe 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) 4 := fun s ↦
-    { coframe := fun α ↦ Real.exp s • minkowskiCoframe.coframe α
-      frame := fun α ↦ Real.exp (-s) • minkowskiCoframe.frame α
-      dim_eq := minkowskiCoframe.dim_eq
-      eval_duality := fun α β ↦ by
-        ext x
-        rw [SmoothForm.evalVectorField_apply, SmoothForm.degreeOneEquiv_apply_apply_vec,
-          SmoothForm.smul_toRoughForm, Pi.smul_apply, ContinuousAlternatingMap.smul_apply,
-          ContMDiffSection.coe_smul, Pi.smul_apply, smul_eq_mul]
-        have hlin :
-            (minkowskiCoframe.coframe β).1 x ![Real.exp (-s) • minkowskiCoframe.frame α x] =
-              Real.exp (-s) * (minkowskiCoframe.coframe β).1 x ![minkowskiCoframe.frame α x] := by
-          have hd := (SmoothForm.degreeOneEquiv (minkowskiCoframe.coframe β) x).map_smul
-            (Real.exp (-s)) (minkowskiCoframe.frame α x)
-          simpa only [SmoothForm.degreeOneEquiv_apply_apply_vec, smul_eq_mul] using hd
-        rw [hlin, minkowskiCoframe.coframe_apply_frame, ← mul_assoc, ← Real.exp_add,
-          add_neg_cancel, Real.exp_zero, one_mul, kroneckerFun_apply] }
-  have hC0 : C 0 = minkowskiCoframe := by cases h : minkowskiCoframe; simp [C, h]
-  have hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α)
-      ((1 : C^∞⟮𝓘(ℝ, Fin 4 → ℝ), Fin 4 → ℝ; ℝ⟯) • (C 0).coframe α) := by
-    intro α; rw [hasUntwistedVariation_iff]; intro x v; rw [hC0, one_smul]
-    have hd := (Real.hasDerivAt_exp 0).mul_const ((minkowskiCoframe.coframe α).1 x v : ℝ)
-    rw [Real.exp_zero, one_mul] at hd
-    exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s ↦ by simp [C, smul_eq_mul])
-  let D := fun s ↦ (C s).coframeHodgeDual minkowskiMetric
-    (SmoothCoframe.coframeScaledVolume (C 0) (C s) minkowskiVolumeForm) (Nat.zero_add 4)
-  have hD := SmoothCoframe.isNonDynamicalTwistedMap_coframeHodgeDual C hϑ minkowskiMetric
-    minkowskiVolumeForm (Nat.zero_add 4)
-  let A : ℝ → SmoothForm 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) ℝ 0 := fun _ ↦ SmoothForm.ofFunction 1
-  have hA : HasUntwistedVariation A 0 := hasUntwistedVariation_const _
-  let δDA := D 0 0 -
-      D 0 (∑ α : Fin 4,
-        wedgeInteriorUntwisted
-          ((1 : C^∞⟮𝓘(ℝ, Fin 4 → ℝ), Fin 4 → ℝ; ℝ⟯) • (C 0).coframe α)
-          ((C 0).frame α) (A 0)) +
-    ∑ α : Fin 4,
-      wedgeInteriorTwisted
-        ((1 : C^∞⟮𝓘(ℝ, Fin 4 → ℝ), Fin 4 → ℝ; ℝ⟯) • (C 0).coframe α)
-        ((C 0).frame α) (D 0 (A 0))
-  have hDA : HasTwistedVariation (fun s ↦ D s (A s)) δDA :=
-    hasTwistedVariation_mapped hϑ hD hA
-  refine ⟨C, D, A, 0, δDA, hC0, hϑ, hD, hA, hDA, ?_⟩
-  intro heq
-  have hcomm := variation_commutator_scalar_coframe_twisted 1 hϑ hD hA hDA
-  rw [heq, sub_self, one_smul] at hcomm
-  have hd0 : D 0 (A 0) = minkowskiVolumeForm := by
-    simp only [D, A, hC0, SmoothCoframe.coframeScaledVolume_self]
-    exact minkowskiCoframe.coframeHodgeDual_one minkowskiMetric minkowskiVolumeForm
-  rw [hd0] at hcomm
-  have hvol0 : minkowskiVolumeForm = 0 :=
-    (smul_eq_zero.mp hcomm.symm).resolve_left (by norm_num)
-  let p₀ : OrientationCover 𝓘(ℝ, Fin 4 → ℝ) (Fin 4 → ℝ) :=
-    ⟨0, minkowskiCoframe.bundleOrientation 0⟩
-  exact (isVolumeElement_iff minkowskiVolumeForm).mp isVolumeElement_minkowskiVolumeForm p₀
-    (by simp [hvol0])
-
-end MinkowskiWitnesses
-
-/-! ### Part 2: Section 4.1 — Complex Scalar Field -/
+/-! ### Section 4.1: Complex Scalar Field -/
 
 section ComplexScalarField
 
@@ -621,7 +321,7 @@ theorem complexScalarTraceDensity_apply {n : ℕ} (C : SmoothCoframe I M n)
             (frameDerivComplex C φ μ x * (starRingEnd ℂ) (frameDerivComplex C φ ν x))) +
         (cMass : ℂ) * (φ x * (starRingEnd ℂ) (φ x)) := by rfl
 
-/-- **Complex scalar Lagrangian `n`-form (`main.tex` `\label{4.1}`, line 671).**
+/-- **Complex scalar Lagrangian `n`-form (`main.tex` Eq. (97), line 671).**
 `L = (1 / 2) dφ ∧ *\overline{dφ} + (1 / 2) m^2 φ ∧ *\overline{φ}` (`1 + r = n`, in particular
 `n = 4, r = 3`). -/
 def complexScalarLagrangian {n r : ℕ} (C : SmoothCoframe I M n) (ηInv : Matrix (Fin n) (Fin n) ℝ)
@@ -636,7 +336,7 @@ def complexScalarLagrangian {n r : ℕ} (C : SmoothCoframe I M n) (ηInv : Matri
         (complexCoframeHodgeDual C ηInv vol (Nat.zero_add n) (complexFormConj φ0)))
 
 /-- Standard scalar Lagrangian density
-`L = (1 / 2) η^{μν} Re(φ_μ \overline{φ}_ν) + (1 / 2) m^2 |φ|^2` (`main.tex` `\label{4.1x}`). -/
+`L = (1 / 2) η^{μν} Re(φ_μ \overline{φ}_ν) + (1 / 2) m^2 |φ|^2` (`main.tex` Eq. (99)). -/
 def complexScalarDensity {n : ℕ} (C : SmoothCoframe I M n) (ηInv : Matrix (Fin n) (Fin n) ℝ)
     (m : ℝ) (φ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) : C^∞⟮I, M; ℝ⟯ :=
   let dφ := mextDerivₗ I 0 (SmoothForm.ofFunction φ)
@@ -713,8 +413,91 @@ private theorem oneForm_wedge_hodgeDual_eq {n r : ℕ} (C : SmoothCoframe I M n)
   simp [TwistedForm.toCoverForm_smul_contMDiffMap, TwistedForm.liftSmoothFun_apply, smul_eq_mul,
     mul_left_comm, mul_assoc]
 
-/-- **Equivalence between the differential-form Lagrangian `\label{4.1}` and the standard scalar
-density `\label{4.1x}` (`main.tex` lines 671, 689).**
+private theorem cast_twistedMapCoeff {a b : ℕ} (hab : a = b) (L : ℂ →L[ℝ] ℝ)
+    (ξ : TwistedForm I M ℂ a) :
+    twistedMapCoeff L (TwistedForm.cast hab ξ) = TwistedForm.cast hab (twistedMapCoeff L ξ) := by
+  ext1
+  simp only [toCoverForm_twistedMapCoeff, TwistedForm.toCoverForm_cast, SmoothForm.mapCoeff_cast]
+
+private theorem extDeriv_twistedMapCoeff {k : ℕ} (L : ℂ →L[ℝ] ℝ) (ξ : TwistedForm I M ℂ k) :
+    twistedMapCoeff L (TwistedForm.extDeriv k ξ) =
+      TwistedForm.extDeriv k (twistedMapCoeff L ξ) := by
+  ext1
+  simp only [toCoverForm_twistedMapCoeff, TwistedForm.toCoverForm_extDeriv,
+    SmoothForm.mextDerivₗ_mapCoeff]
+
+omit [FiniteDimensional ℝ E] in
+private theorem mapCoeff_re_complexFormConj {k : ℕ} (w : SmoothForm I M ℂ k) :
+    SmoothForm.mapCoeff Complex.reCLM (complexFormConj w) =
+      SmoothForm.mapCoeff Complex.reCLM w := by
+  apply Subtype.ext; funext x; ext vec; simp [complexFormConj, RoughForm.mapCoeff_apply]
+
+omit [FiniteDimensional ℝ E] in
+private theorem mapCoeff_im_complexFormConj {k : ℕ} (w : SmoothForm I M ℂ k) :
+    SmoothForm.mapCoeff Complex.imCLM (complexFormConj w) =
+      -SmoothForm.mapCoeff Complex.imCLM w := by
+  apply Subtype.ext; funext x; ext vec; simp [complexFormConj, RoughForm.mapCoeff_apply]
+
+omit [FiniteDimensional ℝ E] in
+private theorem mapCoeff_re_ofFunction (φ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) :
+    SmoothForm.mapCoeff Complex.reCLM (SmoothForm.ofFunction φ) =
+      SmoothForm.ofFunction (scalarReFun φ) := by
+  apply Subtype.ext; funext x; ext vec; simp [RoughForm.mapCoeff_apply]
+
+omit [FiniteDimensional ℝ E] in
+private theorem mapCoeff_im_ofFunction (φ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) :
+    SmoothForm.mapCoeff Complex.imCLM (SmoothForm.ofFunction φ) =
+      SmoothForm.ofFunction (scalarImFun φ) := by
+  apply Subtype.ext; funext x; ext vec; simp [RoughForm.mapCoeff_apply]
+
+private theorem coframeHodgeDual_ofFunction {n : ℕ} (C : SmoothCoframe I M n)
+    (ηInv : Matrix (Fin n) (Fin n) ℝ) (vol : TwistedForm I M ℝ n) (g : C^∞⟮I, M; ℝ⟯) :
+    C.coframeHodgeDual ηInv vol (Nat.zero_add n) (SmoothForm.ofFunction g) = g • vol := by
+  have hg : SmoothForm.ofFunction g = g • SmoothForm.ofFunction 1 := by
+    apply Subtype.ext; funext x; ext vec
+    simp [SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply]
+  rw [hg, LinearMap.map_smul, C.coframeHodgeDual_one]
+
+private theorem wedgeLeft_zero_hodgeDual {n : ℕ} (C : SmoothCoframe I M n)
+    (ηInv : Matrix (Fin n) (Fin n) ℝ) (vol : TwistedForm I M ℝ n) (f g : C^∞⟮I, M; ℝ⟯) :
+    TwistedForm.cast (Nat.zero_add n) (TwistedForm.wedgeLeft (SmoothForm.ofFunction f)
+      (C.coframeHodgeDual ηInv vol (Nat.zero_add n) (SmoothForm.ofFunction g))) =
+      (f * g) • vol := by
+  rw [coframeHodgeDual_ofFunction, wedgeLeft_ofFunction, smul_smul]
+
+private theorem re_complexScalarLagrangian {n r : ℕ} (C : SmoothCoframe I M n)
+    (ηInv : Matrix (Fin n) (Fin n) ℝ) (vol : TwistedForm I M ℝ n) (h1r : 1 + r = n) (m : ℝ)
+    (ψ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) :
+    twistedMapCoeff Complex.reCLM (complexScalarLagrangian C ηInv vol h1r m ψ) =
+      (2⁻¹ : ℝ) • TwistedForm.cast h1r
+          (TwistedForm.wedgeLeft (mextDerivₗ I 0 (SmoothForm.ofFunction (scalarReFun ψ)))
+              (C.coframeHodgeDual ηInv vol h1r
+                (mextDerivₗ I 0 (SmoothForm.ofFunction (scalarReFun ψ)))) +
+            TwistedForm.wedgeLeft (mextDerivₗ I 0 (SmoothForm.ofFunction (scalarImFun ψ)))
+              (C.coframeHodgeDual ηInv vol h1r
+                (mextDerivₗ I 0 (SmoothForm.ofFunction (scalarImFun ψ))))) +
+        (2⁻¹ * m ^ 2 : ℝ) •
+          ((scalarReFun ψ * scalarReFun ψ + scalarImFun ψ * scalarImFun ψ) • vol) := by
+  let φ0 := SmoothForm.ofFunction ψ
+  let dφ := mextDerivₗ I 0 φ0
+  have hd_re : SmoothForm.mapCoeff Complex.reCLM dφ =
+      mextDerivₗ I 0 (SmoothForm.ofFunction (scalarReFun ψ)) := by
+    rw [← mapCoeff_re_ofFunction ψ]; simp [dφ, φ0]
+  have hd_im : SmoothForm.mapCoeff Complex.imCLM dφ =
+      mextDerivₗ I 0 (SmoothForm.ofFunction (scalarImFun ψ)) := by
+    rw [← mapCoeff_im_ofFunction ψ]; simp [dφ, φ0]
+  simp only [complexScalarLagrangian, map_add, LinearMap.map_smul, cast_twistedMapCoeff]
+  rw [(re_im_wedgeComplexLeft dφ _).1, (re_im_wedgeComplexLeft φ0 _).1]
+  simp only [complexCoframeHodgeDual, LinearMap.coe_mk, AddHom.coe_mk,
+    twistedMapCoeff_re_complexTwistedOfReIm, twistedMapCoeff_im_complexTwistedOfReIm,
+    mapCoeff_re_complexFormConj, mapCoeff_im_complexFormConj, map_neg, sub_neg_eq_add,
+    map_add]
+  dsimp only [φ0, dφ] at hd_re hd_im ⊢
+  rw [hd_re, hd_im, mapCoeff_re_ofFunction, mapCoeff_im_ofFunction,
+    wedgeLeft_zero_hodgeDual, wedgeLeft_zero_hodgeDual, add_smul]
+
+/-- **Equivalence between the differential-form Lagrangian Eq. (97) and the standard scalar
+density Eq. (99) (`main.tex` lines 671, 689).**
 For any symmetric inverse metric `ηInv`, `complexScalarLagrangian` is purely real (`Im = 0`) and
 equals `(complexScalarDensity C ηInv m φ • vol)` viewed in `TwistedForm I M ℂ n`. -/
 theorem complexScalarLagrangian_eq_scalar_vol {n r : ℕ} (C : SmoothCoframe I M n)
@@ -726,53 +509,31 @@ theorem complexScalarLagrangian_eq_scalar_vol {n r : ℕ} (C : SmoothCoframe I M
   let dφ := mextDerivₗ I 0 φ0
   let u := SmoothForm.mapCoeff Complex.reCLM dφ
   let v := SmoothForm.mapCoeff Complex.imCLM dφ
-  have hconj_re {k : ℕ} (w : SmoothForm I M ℂ k) :
-      SmoothForm.mapCoeff Complex.reCLM (complexFormConj w) =
-        SmoothForm.mapCoeff Complex.reCLM w := by
-    apply Subtype.ext; funext x; ext vec; simp [complexFormConj, RoughForm.mapCoeff_apply]
-  have hconj_im {k : ℕ} (w : SmoothForm I M ℂ k) :
-      SmoothForm.mapCoeff Complex.imCLM (complexFormConj w) =
-        -SmoothForm.mapCoeff Complex.imCLM w := by
-    apply Subtype.ext; funext x; ext vec; simp [complexFormConj, RoughForm.mapCoeff_apply]
-  have hcast_map {a b : ℕ} (hab : a = b) (L : ℂ →L[ℝ] ℝ) (ξ : TwistedForm I M ℂ a) :
-      twistedMapCoeff L (TwistedForm.cast hab ξ) = TwistedForm.cast hab (twistedMapCoeff L ξ) := by
-    ext1
-    simp only [toCoverForm_twistedMapCoeff, TwistedForm.toCoverForm_cast, SmoothForm.mapCoeff_cast]
-  have hφ_re : SmoothForm.mapCoeff Complex.reCLM φ0 = SmoothForm.ofFunction (scalarReFun φ) := by
-    apply Subtype.ext; funext x; ext vec; simp [φ0, RoughForm.mapCoeff_apply]
-  have hφ_im : SmoothForm.mapCoeff Complex.imCLM φ0 = SmoothForm.ofFunction (scalarImFun φ) := by
-    apply Subtype.ext; funext x; ext vec; simp [φ0, RoughForm.mapCoeff_apply]
-  have h0_wedge (f g : C^∞⟮I, M; ℝ⟯) :
-      TwistedForm.cast (Nat.zero_add n) (TwistedForm.wedgeLeft (SmoothForm.ofFunction f)
-        (C.coframeHodgeDual ηInv vol (Nat.zero_add n) (SmoothForm.ofFunction g))) =
-      (f * g) • vol := by
-    have hg : SmoothForm.ofFunction g = g • SmoothForm.ofFunction 1 := by
-      apply Subtype.ext; funext x; ext vec
-      simp [SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply]
-    rw [hg, LinearMap.map_smul, C.coframeHodgeDual_one, wedgeLeft_ofFunction, smul_smul]
   apply ext_complexTwisted
-  · simp only [complexScalarLagrangian, map_add, LinearMap.map_smul, hcast_map]
-    rw [(re_im_wedgeComplexLeft dφ _).1, (re_im_wedgeComplexLeft φ0 _).1]
-    simp only [complexCoframeHodgeDual, LinearMap.coe_mk, AddHom.coe_mk,
-      twistedMapCoeff_re_complexTwistedOfReIm, twistedMapCoeff_im_complexTwistedOfReIm,
-      hconj_re, hconj_im, map_neg, sub_neg_eq_add, map_add]
-    rw [oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r u u,
-      oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r v v, hφ_re, hφ_im,
-      h0_wedge (scalarReFun φ) (scalarReFun φ), h0_wedge (scalarImFun φ) (scalarImFun φ)]
+  · rw [re_complexScalarLagrangian]
+    have hdu : mextDerivₗ I 0 (SmoothForm.ofFunction (scalarReFun φ)) = u := by
+      rw [← mapCoeff_re_ofFunction φ]; simp [u, dφ, φ0]
+    have hdv : mextDerivₗ I 0 (SmoothForm.ofFunction (scalarImFun φ)) = v := by
+      rw [← mapCoeff_im_ofFunction φ]; simp [v, dφ, φ0]
+    rw [hdu, hdv, map_add, oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r u u,
+      oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r v v]
     have hofR : twistedMapCoeff Complex.reCLM
           (twistedMapCoeff Complex.ofRealCLM (complexScalarDensity C ηInv m φ • vol)) =
         complexScalarDensity C ηInv m φ • vol := by
       ext1; apply Subtype.ext; funext p; ext vec; simp [RoughForm.mapCoeff_apply]
     rw [hofR]; simp only [complexScalarDensity, ← add_smul, ← smul_assoc]; congr 1; ext x
     simp [u, v, dφ, φ0, smul_eq_mul, Finset.sum_add_distrib]
-  · simp only [complexScalarLagrangian, map_add, LinearMap.map_smul, hcast_map]
+  · simp only [complexScalarLagrangian, map_add, LinearMap.map_smul, cast_twistedMapCoeff]
     rw [(re_im_wedgeComplexLeft dφ _).2, (re_im_wedgeComplexLeft φ0 _).2]
     simp only [complexCoframeHodgeDual, LinearMap.coe_mk, AddHom.coe_mk,
       twistedMapCoeff_re_complexTwistedOfReIm, twistedMapCoeff_im_complexTwistedOfReIm,
-      hconj_re, hconj_im, map_neg, map_add]
-    rw [oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r u v,
-      oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r v u, hφ_re, hφ_im,
-      h0_wedge (scalarReFun φ) (scalarImFun φ), h0_wedge (scalarImFun φ) (scalarReFun φ)]
+      mapCoeff_re_complexFormConj, mapCoeff_im_complexFormConj, map_neg, map_add]
+    dsimp only [φ0]
+    rw [mapCoeff_re_ofFunction, mapCoeff_im_ofFunction,
+      oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r u v,
+      oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r v u,
+      wedgeLeft_zero_hodgeDual C ηInv vol (scalarReFun φ) (scalarImFun φ),
+      wedgeLeft_zero_hodgeDual C ηInv vol (scalarImFun φ) (scalarReFun φ)]
     have hsym1 :
         (∑ μ : Fin n, ∑ ν : Fin n, ηInv μ ν • (SmoothForm.evalVectorField u (C.frame μ) *
             SmoothForm.evalVectorField v (C.frame ν))) =
@@ -786,7 +547,7 @@ theorem complexScalarLagrangian_eq_scalar_vol {n r : ℕ} (C : SmoothCoframe I M
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [TopologicalSpace H]
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] in
-/-- **Holonomic coordinate metric identity (`main.tex` `\label{4.1x}`, second equality).**
+/-- **Holonomic coordinate metric identity (`main.tex` Eq. (99), second equality).**
 Whenever `φ_{,i} = ∑_μ φ_μ ϑ^μ_i`, `∑_i e_μ^i ϑ^ν_i = δ_μ^ν`, and `g^{ij} = ∑_{μ,ν} η^{μν} e_μ^i
 e_ν^j`, `∑_{μ,ν} η^{μν} φ_μ \overline{φ}_ν = ∑_{i,j} g^{ij} φ_{,i} \overline{φ}_{,j}`. -/
 theorem complexScalar_holonomic_kinetic_eq {n : ℕ} (ηInv : Matrix (Fin n) (Fin n) ℝ)
@@ -815,33 +576,27 @@ theorem complexScalar_holonomic_kinetic_eq {n : ℕ} (ηInv : Matrix (Fin n) (Fi
   symm
   calc
     (∑ i : Fin n, ∑ j : Fin n, (gInv i j : ℂ) * (φCoord i * (starRingEnd ℂ) (φCoord j))) =
-        ∑ μ : Fin n, ∑ ν : Fin n,
-          (ηInv μ ν : ℂ) *
-            ((∑ i : Fin n, (eMat μ i : ℂ) * φCoord i) *
-              (starRingEnd ℂ) (∑ j : Fin n, (eMat ν j : ℂ) * φCoord j)) := by
+        ∑ μ : Fin n, ∑ ν : Fin n, (ηInv μ ν : ℂ) * ((∑ i : Fin n, (eMat μ i : ℂ) * φCoord i) *
+          (starRingEnd ℂ) (∑ j : Fin n, (eMat ν j : ℂ) * φCoord j)) := by
       simp only [gInv, Complex.ofReal_sum, Complex.ofReal_mul, map_sum, map_mul,
         Complex.conj_ofReal, Finset.sum_mul, Finset.mul_sum]
-      trans (∑ i : Fin n, ∑ μ : Fin n, ∑ j : Fin n, ∑ ν : Fin n,
-        (ηInv μ ν : ℂ) * (eMat μ i : ℂ) * (eMat ν j : ℂ) *
-          (φCoord i * (starRingEnd ℂ) (φCoord j)))
+      trans (∑ i : Fin n, ∑ μ : Fin n, ∑ j : Fin n, ∑ ν : Fin n, (ηInv μ ν : ℂ) *
+        (eMat μ i : ℂ) * (eMat ν j : ℂ) * (φCoord i * (starRingEnd ℂ) (φCoord j)))
       · refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-      trans (∑ μ : Fin n, ∑ i : Fin n, ∑ ν : Fin n, ∑ j : Fin n,
-        (ηInv μ ν : ℂ) * (eMat μ i : ℂ) * (eMat ν j : ℂ) *
-          (φCoord i * (starRingEnd ℂ) (φCoord j)))
-      · rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-      · refine Finset.sum_congr rfl fun μ _ ↦ ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun ν _ ↦ ?_
-        conv_rhs => rw [Finset.sum_comm]
+      trans (∑ μ : Fin n, ∑ i : Fin n, ∑ ν : Fin n, ∑ j : Fin n, (ηInv μ ν : ℂ) *
+        (eMat μ i : ℂ) * (eMat ν j : ℂ) * (φCoord i * (starRingEnd ℂ) (φCoord j)))
+      · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun μ _ ↦
+          Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+      · refine Finset.sum_congr rfl fun μ _ ↦ ?_; rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun ν _ ↦ ?_; conv_rhs => rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
     _ = ∑ μ : Fin n, ∑ ν : Fin n, (ηInv μ ν : ℂ) * (φFrame μ * (starRingEnd ℂ) (φFrame ν)) := by
       simp_rw [hrec]
 
-/-- **Complex scalar field equation (`main.tex` `\label{4.1--1}`, line 695).**
+/-- **Complex scalar field equation (`main.tex` Eq. (100), line 695).**
 `d(*d\overline{φ}) = m^2 *\overline{φ}` holds on `TwistedForm I M ℂ n` (`1 + r = n`) **if and only
 if** both the real and imaginary components `u = Re φ`, `v = Im φ` satisfy the real scalar wave
-equation `d(*du) = m^2 *u` (characterized variationally by `euler_lagrange_sourced_iff`). -/
+equation `d(*du) = m^2 *u`. -/
 theorem complexScalar_fieldEquation_iff_re_im {n r : ℕ} (C : SmoothCoframe I M n)
     (ηInv : Matrix (Fin n) (Fin n) ℝ) (vol : TwistedForm I M ℝ n) (h1r : 1 + r = n) (m : ℝ)
     (φ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) :
@@ -866,22 +621,12 @@ theorem complexScalar_fieldEquation_iff_re_im {n r : ℕ} (C : SmoothCoframe I M
         (m ^ 2 : ℝ) •
           C.coframeHodgeDual ηInv vol (Nat.zero_add n)
             (SmoothForm.ofFunction (scalarImFun φ))) := by
-  have hcast_map (L : ℂ →L[ℝ] ℝ) (ξ : TwistedForm I M ℂ (r + 1)) :
-      twistedMapCoeff L (TwistedForm.cast (show r + 1 = n by omega) ξ) =
-        TwistedForm.cast (show r + 1 = n by omega) (twistedMapCoeff L ξ) := by
-    ext1
-    simp only [toCoverForm_twistedMapCoeff, TwistedForm.toCoverForm_cast, SmoothForm.mapCoeff_cast]
-  have hext_map (L : ℂ →L[ℝ] ℝ) (ξ : TwistedForm I M ℂ r) :
-      twistedMapCoeff L (TwistedForm.extDeriv r ξ) =
-        TwistedForm.extDeriv r (twistedMapCoeff L ξ) := by
-    ext1; simp only [toCoverForm_twistedMapCoeff, TwistedForm.toCoverForm_extDeriv,
-      SmoothForm.mextDerivₗ_mapCoeff]
   have h0_re : SmoothForm.mapCoeff Complex.reCLM (complexFormConj (SmoothForm.ofFunction φ)) =
       SmoothForm.ofFunction (scalarReFun φ) := by
-    apply Subtype.ext; funext x; ext vec; simp [complexFormConj, RoughForm.mapCoeff_apply]
+    rw [mapCoeff_re_complexFormConj, mapCoeff_re_ofFunction]
   have h0_im : SmoothForm.mapCoeff Complex.imCLM (complexFormConj (SmoothForm.ofFunction φ)) =
       -SmoothForm.ofFunction (scalarImFun φ) := by
-    apply Subtype.ext; funext x; ext vec; simp [complexFormConj, RoughForm.mapCoeff_apply]
+    rw [mapCoeff_im_complexFormConj, mapCoeff_im_ofFunction]
   have hd_re : SmoothForm.mapCoeff Complex.reCLM
         (complexFormConj (mextDerivₗ I 0 (SmoothForm.ofFunction φ))) =
       mextDerivₗ I 0 (SmoothForm.ofFunction (scalarReFun φ)) := by
@@ -894,22 +639,319 @@ theorem complexScalar_fieldEquation_iff_re_im {n r : ℕ} (C : SmoothCoframe I M
   · intro heq
     have hre := congrArg (twistedMapCoeff Complex.reCLM) heq
     have him := congrArg (twistedMapCoeff Complex.imCLM) heq
-    simp only [hcast_map, hext_map, LinearMap.map_smul, complexCoframeHodgeDual, LinearMap.coe_mk,
-      AddHom.coe_mk, twistedMapCoeff_re_complexTwistedOfReIm,
-      twistedMapCoeff_im_complexTwistedOfReIm, hd_re, hd_im, h0_re, h0_im, map_neg,
-      smul_neg] at hre him
+    simp only [cast_twistedMapCoeff, extDeriv_twistedMapCoeff, LinearMap.map_smul,
+      complexCoframeHodgeDual, LinearMap.coe_mk, AddHom.coe_mk,
+      twistedMapCoeff_re_complexTwistedOfReIm, twistedMapCoeff_im_complexTwistedOfReIm,
+      hd_re, hd_im, h0_re, h0_im, map_neg, smul_neg] at hre him
     exact ⟨hre, neg_inj.mp him⟩
   · rintro ⟨hre, him⟩
     apply ext_complexTwisted
-    · simp only [hcast_map, hext_map, LinearMap.map_smul, complexCoframeHodgeDual,
-        LinearMap.coe_mk, AddHom.coe_mk, twistedMapCoeff_re_complexTwistedOfReIm, hd_re, h0_re,
-        hre]
-    · simp only [hcast_map, hext_map, LinearMap.map_smul, complexCoframeHodgeDual,
-        LinearMap.coe_mk, AddHom.coe_mk, twistedMapCoeff_im_complexTwistedOfReIm, hd_im, h0_im,
-        map_neg, smul_neg, him]
+    · simp only [cast_twistedMapCoeff, extDeriv_twistedMapCoeff, LinearMap.map_smul,
+        complexCoframeHodgeDual, LinearMap.coe_mk, AddHom.coe_mk,
+        twistedMapCoeff_re_complexTwistedOfReIm, hd_re, h0_re, hre]
+    · simp only [cast_twistedMapCoeff, extDeriv_twistedMapCoeff, LinearMap.map_smul,
+        complexCoframeHodgeDual, LinearMap.coe_mk, AddHom.coe_mk,
+        twistedMapCoeff_im_complexTwistedOfReIm, hd_im, h0_im, map_neg, smul_neg, him]
+
+private theorem integral_cast_eq {k l : ℕ} (hk : k = l) (hl : Module.finrank ℝ E = l)
+    (η : TwistedForm I M ℝ k) :
+    TwistedForm.integral hl (TwistedForm.cast hk η) =
+      TwistedForm.integral (hl.trans hk.symm) η := by
+  cases hk; rw [TwistedForm.cast_rfl]
+
+private theorem cast_wedgeLeft_ofFunction {k l : ℕ} (hkl : k = l)
+    (f : C^∞⟮I, M; ℝ⟯) (η : TwistedForm I M ℝ k) :
+    TwistedForm.cast (show 0 + k = l by omega)
+        (TwistedForm.wedgeLeft (SmoothForm.ofFunction f) η) =
+      f • TwistedForm.cast hkl η := by
+  cases hkl; rw [wedgeLeft_ofFunction, TwistedForm.cast_rfl]
+
+/-- Local action difference `∫_M Re(L(φ + s • δφ) - L(φ))` for the complex scalar field
+Lagrangian Eq. (97) (`main.tex` line 671; `Im(L) = 0` by
+`complexScalarLagrangian_eq_scalar_vol`). -/
+@[expose] def complexScalarActionDiff {n r : ℕ} (C : SmoothCoframe I M n)
+    (ηInv : Matrix (Fin n) (Fin n) ℝ) (vol : TwistedForm I M ℝ n) (h1r : 1 + r = n) (m : ℝ)
+    (φ δφ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) (s : ℝ) : ℝ :=
+  let φPert : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ :=
+    ⟨fun x ↦ φ x + (s : ℂ) * δφ x,
+      φ.contMDiff.add (contMDiff_complex_mul contMDiff_const δφ.contMDiff)⟩
+  TwistedForm.integral C.dim_eq
+    (twistedMapCoeff Complex.reCLM
+      (complexScalarLagrangian C ηInv vol h1r m φPert -
+        complexScalarLagrangian C ηInv vol h1r m φ))
+
+/-- **Variational derivation of the complex Klein–Gordon equation (`main.tex` Eq. (100),
+line 695) from Eq. (97) (line 671).**
+On a boundaryless Hausdorff `σ`-compact manifold `M` (`1 + r = n`), `d(*d\overline{φ}) =
+m^2 *\overline{φ}` holds **if and only if** `complexScalarActionDiff` is stationary at `s = 0`
+for every compactly supported smooth complex scalar perturbation `δφ`. -/
+theorem complexScalar_eulerLagrange_iff [BoundarylessManifold I M] [T2Space M]
+    [SigmaCompactSpace M] {n r : ℕ} (C : SmoothCoframe I M n)
+    (ηInv : Matrix (Fin n) (Fin n) ℝ) (hη : ηInv.IsSymm) (vol : TwistedForm I M ℝ n)
+    (h1r : 1 + r = n) (m : ℝ) (φ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) :
+    TwistedForm.cast (show r + 1 = n by omega)
+        (TwistedForm.extDeriv r
+          (complexCoframeHodgeDual C ηInv vol h1r
+            (complexFormConj (mextDerivₗ I 0 (SmoothForm.ofFunction φ))))) =
+      (m ^ 2 : ℝ) •
+        complexCoframeHodgeDual C ηInv vol (Nat.zero_add n)
+          (complexFormConj (SmoothForm.ofFunction φ)) ↔
+      ∀ δφ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯,
+        _root_.HasCompactSupport δφ →
+        HasDerivAt (complexScalarActionDiff C ηInv vol h1r m φ δφ) 0 0 := by
+  let D₁ := C.coframeHodgeDual ηInv vol h1r
+  let u := scalarReFun φ
+  let v := scalarImFun φ
+  let u0 := SmoothForm.ofFunction u
+  let v0 := SmoothForm.ofFunction v
+  let du := mextDerivₗ I 0 u0
+  let dv := mextDerivₗ I 0 v0
+  let Rre : TwistedForm I M ℝ n :=
+    (m ^ 2 : ℝ) • C.coframeHodgeDual ηInv vol (Nat.zero_add n) u0 -
+      TwistedForm.cast (show r + 1 = n by omega) (TwistedForm.extDeriv r (D₁ du))
+  let Rim : TwistedForm I M ℝ n :=
+    (m ^ 2 : ℝ) • C.coframeHodgeDual ηInv vol (Nat.zero_add n) v0 -
+      TwistedForm.cast (show r + 1 = n by omega) (TwistedForm.extDeriv r (D₁ dv))
+  have hc_cast {k k' : ℕ} (hk : k = k') {η : TwistedForm I M ℝ k} (hηc : η.HasCompactSupport) :
+      (TwistedForm.cast hk η).HasCompactSupport := by cases hk; rwa [TwistedForm.cast_rfl]
+  have hderiv (δφ : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) (hδφ : _root_.HasCompactSupport δφ) :
+      HasDerivAt (complexScalarActionDiff C ηInv vol h1r m φ δφ)
+        (TwistedForm.integral C.dim_eq (scalarReFun δφ • Rre) +
+          TwistedForm.integral C.dim_eq (scalarImFun δφ • Rim)) 0 := by
+    let δu := scalarReFun δφ
+    let δv := scalarImFun δφ
+    let δu0 := SmoothForm.ofFunction δu
+    let δv0 := SmoothForm.ofFunction δv
+    let dδu := mextDerivₗ I 0 δu0
+    let dδv := mextDerivₗ I 0 δv0
+    have hcomp_re : _root_.HasCompactSupport δu := hδφ.of_isClosed_subset (isClosed_tsupport _)
+      (closure_mono fun x hx h0 ↦ hx (by change (δφ x).re = 0; simp [h0]))
+    have hcomp_im : _root_.HasCompactSupport δv := hδφ.of_isClosed_subset (isClosed_tsupport _)
+      (closure_mono fun x hx h0 ↦ hx (by change (δφ x).im = 0; simp [h0]))
+    have hcomp_f (f : C^∞⟮I, M; ℝ⟯) (hf : _root_.HasCompactSupport f) :
+        IsCompact (_root_.tsupport (α := E [⋀^Fin 0]→L[ℝ] ℝ) (SmoothForm.ofFunction f).1) :=
+      hf.of_isClosed_subset (isClosed_tsupport _)
+        (closure_mono fun x hx h0 ↦
+          hx (by ext v; simp only [SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply, h0]; rfl))
+    have hcomp_df (f : C^∞⟮I, M; ℝ⟯) (hf : _root_.HasCompactSupport f) :
+        IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ)
+          (mextDerivₗ I 0 (SmoothForm.ofFunction f)).1) := by
+      rw [mextDerivₗ_apply]
+      exact (hcomp_f f hf).of_isClosed_subset (isClosed_tsupport _)
+        (RoughForm.tsupport_mextDeriv_subset _)
+    have hc_du := hcomp_df δu hcomp_re
+    have hc_dv := hcomp_df δv hcomp_im
+    have hc_smul (f : C^∞⟮I, M; ℝ⟯) (hf : _root_.HasCompactSupport f)
+        (η : TwistedForm I M ℝ n) : (f • η).HasCompactSupport := by
+      rw [← wedgeLeft_ofFunction]
+      exact hc_cast (Nat.zero_add n)
+        (TwistedForm.hasCompactSupport_wedgeLeft_of_left (hcomp_f f hf) η)
+    have hcomp_mul (f g : C^∞⟮I, M; ℝ⟯) (hf : _root_.HasCompactSupport f) :
+        _root_.HasCompactSupport (f * g) := hf.of_isClosed_subset (isClosed_tsupport _)
+      (closure_mono fun x hx h0 ↦ hx (by change f x * g x = 0; rw [h0, zero_mul]))
+    let ξ₁ := TwistedForm.cast h1r (TwistedForm.wedgeLeft dδu (D₁ du)) +
+      TwistedForm.cast h1r (TwistedForm.wedgeLeft dδv (D₁ dv)) +
+      (m ^ 2 : ℝ) • ((δu * u + δv * v) • vol)
+    let ξ₂ := TwistedForm.cast h1r (TwistedForm.wedgeLeft dδu (D₁ dδu)) +
+      TwistedForm.cast h1r (TwistedForm.wedgeLeft dδv (D₁ dδv)) +
+      (m ^ 2 : ℝ) • ((δu * δu + δv * δv) • vol)
+    have hdiff_form (s : ℝ) :
+        let φPert : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ :=
+          ⟨fun x ↦ φ x + (s : ℂ) * δφ x,
+            φ.contMDiff.add (contMDiff_complex_mul contMDiff_const δφ.contMDiff)⟩
+        twistedMapCoeff Complex.reCLM
+            (complexScalarLagrangian C ηInv vol h1r m φPert -
+              complexScalarLagrangian C ηInv vol h1r m φ) =
+          s • ξ₁ + (2⁻¹ * s ^ 2 : ℝ) • ξ₂ := by
+      intro φPert
+      have hre_p : scalarReFun φPert = u + s • δu := by
+        ext x; simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_smul, Pi.add_apply, Pi.smul_apply,
+          smul_eq_mul, scalarReFun_apply]; dsimp only [φPert, u, δu]; simp
+      have him_p : scalarImFun φPert = v + s • δv := by
+        ext x; simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_smul, Pi.add_apply, Pi.smul_apply,
+          smul_eq_mul, scalarImFun_apply]; dsimp only [φPert, v, δv]; simp
+      have hof_add (a b : C^∞⟮I, M; ℝ⟯) :
+          SmoothForm.ofFunction (a + s • b) =
+            SmoothForm.ofFunction a + s • SmoothForm.ofFunction b := by
+        apply Subtype.ext; funext x; ext vec
+        simp only [SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply,
+          SmoothForm.add_toRoughForm, SmoothForm.smul_toRoughForm, Pi.add_apply, Pi.smul_apply,
+          ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
+          ContMDiffMap.coe_add, ContMDiffMap.coe_smul, smul_eq_mul]
+      have hquad_kin (a b : SmoothForm I M ℝ 1) :
+          TwistedForm.cast h1r (TwistedForm.wedgeLeft (a + s • b) (D₁ (a + s • b))) -
+            TwistedForm.cast h1r (TwistedForm.wedgeLeft a (D₁ a)) =
+          (2 * s) • TwistedForm.cast h1r (TwistedForm.wedgeLeft b (D₁ a)) +
+            (s ^ 2) • TwistedForm.cast h1r (TwistedForm.wedgeLeft b (D₁ b)) := by
+        have hsa : TwistedForm.cast h1r (TwistedForm.wedgeLeft a (D₁ b)) =
+            TwistedForm.cast h1r (TwistedForm.wedgeLeft b (D₁ a)) := by
+          dsimp only [D₁]
+          rw [oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r a b,
+            oneForm_wedge_hodgeDual_eq C ηInv hη vol h1r b a]
+          congr 1; rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦ ?_
+          rw [hη.apply ν μ, mul_comm]
+        have hD_smul : D₁ (s • b) = s • D₁ b := (D₁.restrictScalars ℝ).map_smul s b
+        rw [D₁.map_add, hD_smul]
+        simp only [map_add, LinearMap.map_smul, LinearMap.add_apply, LinearMap.smul_apply,
+          LinearEquiv.map_smul]
+        rw [hsa, show (2 * s : ℝ) = s + s by ring, show s ^ 2 = s * s by ring]; module
+      have hquad_mass (a b : C^∞⟮I, M; ℝ⟯) :
+          ((a + s • b) * (a + s • b) - a * a) • vol =
+            (2 * s) • ((b * a) • vol) + (s ^ 2) • ((b * b) • vol) := by
+        rw [show (a + s • b) * (a + s • b) - a * a =
+            (2 * s : ℝ) • (b * a) + (s ^ 2 : ℝ) • (b * b) by
+              ext x; simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_mul, ContMDiffMap.coe_add,
+                ContMDiffMap.coe_smul, Pi.sub_apply, Pi.mul_apply, Pi.add_apply, Pi.smul_apply,
+                smul_eq_mul]; ring, add_smul, smul_assoc, smul_assoc]
+      have hdm (a b : SmoothForm I M ℝ 0) : mextDerivₗ I 0 (a + s • b) =
+          mextDerivₗ I 0 a + s • mextDerivₗ I 0 b := by rw [map_add, LinearMap.map_smul]
+      rw [map_sub, re_complexScalarLagrangian, re_complexScalarLagrangian, hre_p, him_p,
+        hof_add u δu, hof_add v δv, add_sub_add_comm, ← smul_sub, ← smul_sub,
+        hdm u0 δu0, hdm v0 δv0]
+      change (2⁻¹ : ℝ) • (TwistedForm.cast h1r
+            (TwistedForm.wedgeLeft (du + s • dδu) (D₁ (du + s • dδu)) +
+              TwistedForm.wedgeLeft (dv + s • dδv) (D₁ (dv + s • dδv))) -
+          TwistedForm.cast h1r
+            (TwistedForm.wedgeLeft du (D₁ du) + TwistedForm.wedgeLeft dv (D₁ dv))) +
+        (2⁻¹ * m ^ 2 : ℝ) • (((u + s • δu) * (u + s • δu) + (v + s • δv) * (v + s • δv)) • vol -
+          (u * u + v * v) • vol) = _
+      rw [(TwistedForm.cast h1r).map_add, (TwistedForm.cast h1r).map_add, add_sub_add_comm,
+        hquad_kin du dδu, hquad_kin dv dδv, ← sub_smul,
+        show (u + s • δu) * (u + s • δu) + (v + s • δv) * (v + s • δv) - (u * u + v * v) =
+          ((u + s • δu) * (u + s • δu) - u * u) + ((v + s • δv) * (v + s • δv) - v * v) by ring,
+        add_smul, hquad_mass u δu, hquad_mass v δv]
+      dsimp only [ξ₁, ξ₂]; simp only [smul_add, smul_smul, add_smul]
+      rw [show (2⁻¹ : ℝ) * (2 * s) = s by ring,
+        show (2⁻¹ * m ^ 2 : ℝ) * (2 * s) = s * m ^ 2 by ring,
+        show (2⁻¹ * m ^ 2 : ℝ) * s ^ 2 = (2⁻¹ * s ^ 2) * m ^ 2 by ring]
+      simp only [← smul_assoc]; abel
+    have hc_quad (a₁ a₂ b₁ b₂ : SmoothForm I M ℝ 1)
+        (ha₁ : IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) a₁.1))
+        (ha₂ : IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) a₂.1))
+        (f₁ f₂ : C^∞⟮I, M; ℝ⟯)
+        (hf₁ : _root_.HasCompactSupport f₁) (hf₂ : _root_.HasCompactSupport f₂) :
+        (TwistedForm.cast h1r (TwistedForm.wedgeLeft a₁ (D₁ b₁)) +
+          TwistedForm.cast h1r (TwistedForm.wedgeLeft a₂ (D₁ b₂)) +
+          (m ^ 2 : ℝ) • ((f₁ + f₂) • vol)).HasCompactSupport := by
+      rw [add_smul, smul_add]
+      exact ((hc_cast h1r (TwistedForm.hasCompactSupport_wedgeLeft_of_left ha₁ _)).add
+        (hc_cast h1r (TwistedForm.hasCompactSupport_wedgeLeft_of_left ha₂ _))).add
+        (((hc_smul _ hf₁ vol).smul_real _).add ((hc_smul _ hf₂ vol).smul_real _))
+    have hc₁ : ξ₁.HasCompactSupport :=
+      hc_quad dδu dδv du dv hc_du hc_dv (δu * u) (δv * v)
+        (hcomp_mul _ _ hcomp_re) (hcomp_mul _ _ hcomp_im)
+    have hc₂ : ξ₂.HasCompactSupport :=
+      hc_quad dδu dδv dδu dδv hc_du hc_dv (δu * δu) (δv * δv)
+        (hcomp_mul _ _ hcomp_re) (hcomp_mul _ _ hcomp_im)
+    have hact_eq : complexScalarActionDiff C ηInv vol h1r m φ δφ = fun s ↦
+        s * TwistedForm.integral C.dim_eq ξ₁ +
+          (2⁻¹ * s ^ 2) * TwistedForm.integral C.dim_eq ξ₂ := by
+      funext s; dsimp only [complexScalarActionDiff]
+      rw [hdiff_form s, TwistedForm.integral_add C.dim_eq (hc₁.smul_real s) (hc₂.smul_real _),
+        TwistedForm.integral_smul, TwistedForm.integral_smul]
+    have hstokes (w : C^∞⟮I, M; ℝ⟯) (hw : _root_.HasCompactSupport w) (g : C^∞⟮I, M; ℝ⟯) :
+        TwistedForm.integral C.dim_eq (TwistedForm.cast h1r (TwistedForm.wedgeLeft
+            (mextDerivₗ I 0 (SmoothForm.ofFunction w))
+            (D₁ (mextDerivₗ I 0 (SmoothForm.ofFunction g))))) =
+          -TwistedForm.integral C.dim_eq (w • TwistedForm.cast (show r + 1 = n by omega)
+              (TwistedForm.extDeriv r (D₁ (mextDerivₗ I 0 (SmoothForm.ofFunction g))))) := by
+      let w0 := SmoothForm.ofFunction w
+      let H := D₁ (mextDerivₗ I 0 (SmoothForm.ofFunction g))
+      have hm := congrArg (TwistedForm.cast (show r + 1 = n by omega))
+        (maxwell_potential_leibniz (show (0 + 1) + r = r + 1 by omega) w0 H)
+      rw [TwistedForm.cast_cast] at hm
+      simp only [pow_zero, one_smul, map_sub, TwistedForm.cast_cast] at hm
+      rw [hm]
+      have hcw0 := hcomp_f w hw
+      have hcbd :
+          (TwistedForm.cast (Nat.zero_add r) (TwistedForm.wedgeLeft w0 H)).HasCompactSupport :=
+        hc_cast (Nat.zero_add r) (TwistedForm.hasCompactSupport_wedgeLeft_of_left hcw0 H)
+      have hcext : (TwistedForm.cast (show r + 1 = n by omega)
+          (TwistedForm.extDeriv r (TwistedForm.cast (Nat.zero_add r)
+            (TwistedForm.wedgeLeft w0 H)))).HasCompactSupport := hc_cast _ <| by
+        have hc' := hcbd
+        rw [TwistedForm.hasCompactSupport_iff] at hc'
+        rw [TwistedForm.hasCompactSupport_iff, TwistedForm.toCoverForm_extDeriv, mextDerivₗ_apply]
+        exact hc'.of_isClosed_subset (isClosed_tsupport _) (RoughForm.tsupport_mextDeriv_subset _)
+      have hcel : (TwistedForm.cast (show 0 + (r + 1) = n by omega)
+          (TwistedForm.wedgeLeft w0 (TwistedForm.extDeriv r H))).HasCompactSupport :=
+        hc_cast _ (TwistedForm.hasCompactSupport_wedgeLeft_of_left hcw0 _)
+      rw [TwistedForm.integral_sub C.dim_eq hcext hcel,
+        integral_cast_eq (show r + 1 = n by omega) C.dim_eq _,
+        TwistedForm.integral_extDeriv_eq_zero _ hcbd, zero_sub,
+        cast_wedgeLeft_ofFunction (show r + 1 = n by omega) w (TwistedForm.extDeriv r H)]
+    have hmass_term (w g : C^∞⟮I, M; ℝ⟯) : (w * g) • vol =
+        w • C.coframeHodgeDual ηInv vol (Nat.zero_add n) (SmoothForm.ofFunction g) := by
+      rw [coframeHodgeDual_ofFunction, smul_smul]
+    have hint_ξ₁ : TwistedForm.integral C.dim_eq ξ₁ =
+        TwistedForm.integral C.dim_eq (δu • Rre) + TwistedForm.integral C.dim_eq (δv • Rim) := by
+      have hc_du_int := hc_cast h1r (TwistedForm.hasCompactSupport_wedgeLeft_of_left hc_du (D₁ du))
+      have hc_dv_int := hc_cast h1r (TwistedForm.hasCompactSupport_wedgeLeft_of_left hc_dv (D₁ dv))
+      have hc_m_u := (hc_smul _ (hcomp_mul δu u hcomp_re) vol).smul_real (m ^ 2)
+      have hc_m_v := (hc_smul _ (hcomp_mul δv v hcomp_im) vol).smul_real (m ^ 2)
+      have hR_int (w : C^∞⟮I, M; ℝ⟯) (hw : _root_.HasCompactSupport w)
+          (A B : TwistedForm I M ℝ n) :
+          TwistedForm.integral C.dim_eq (w • ((m ^ 2 : ℝ) • A - B)) =
+            m ^ 2 * TwistedForm.integral C.dim_eq (w • A) -
+              TwistedForm.integral C.dim_eq (w • B) := by
+        rw [smul_sub, TwistedForm.integral_sub C.dim_eq (hc_smul _ hw _) (hc_smul _ hw _),
+          smul_comm, TwistedForm.integral_smul]
+      rw [show ξ₁ = (TwistedForm.cast h1r (TwistedForm.wedgeLeft dδu (D₁ du)) +
+              (m ^ 2 : ℝ) • ((δu * u) • vol)) +
+            (TwistedForm.cast h1r (TwistedForm.wedgeLeft dδv (D₁ dv)) +
+              (m ^ 2 : ℝ) • ((δv * v) • vol)) by dsimp only [ξ₁]; rw [add_smul, smul_add]; abel,
+        TwistedForm.integral_add C.dim_eq (hc_du_int.add hc_m_u) (hc_dv_int.add hc_m_v),
+        TwistedForm.integral_add C.dim_eq hc_du_int hc_m_u,
+        TwistedForm.integral_add C.dim_eq hc_dv_int hc_m_v,
+        hstokes δu hcomp_re u, hstokes δv hcomp_im v, hmass_term δu u, hmass_term δv v,
+        TwistedForm.integral_smul, TwistedForm.integral_smul]
+      dsimp only [Rre, Rim, u0, v0, du, dv]
+      rw [hR_int δu hcomp_re, hR_int δv hcomp_im]; ring
+    rw [hact_eq, hint_ξ₁]
+    have hp1 := ((hasDerivAt_id (0 : ℝ)).mul_const (TwistedForm.integral C.dim_eq (δu • Rre) +
+      TwistedForm.integral C.dim_eq (δv • Rim))).congr_deriv (one_mul _)
+    have hp2 : HasDerivAt (fun s : ℝ ↦ (2⁻¹ * s ^ 2) * TwistedForm.integral C.dim_eq ξ₂) 0 0 := by
+      rw [show (fun s : ℝ ↦ (2⁻¹ * s ^ 2) * TwistedForm.integral C.dim_eq ξ₂) =
+          fun s : ℝ ↦ (2⁻¹ * TwistedForm.integral C.dim_eq ξ₂) * (s * s) by funext s; ring]
+      exact (((hasDerivAt_id (0 : ℝ)).mul (hasDerivAt_id (0 : ℝ))).const_mul
+        (2⁻¹ * TwistedForm.integral C.dim_eq ξ₂)).congr_deriv (by simp)
+    exact (hp1.add hp2).congr_deriv (add_zero _)
+  rw [complexScalar_fieldEquation_iff_re_im]
+  constructor
+  · rintro ⟨hre, him⟩ δφ hδφ
+    have hRre : Rre = 0 := by dsimp [Rre, D₁, du, u0, u]; rw [hre]; exact sub_self _
+    have hRim : Rim = 0 := by dsimp [Rim, D₁, dv, v0, v]; rw [him]; exact sub_self _
+    have hd := hderiv δφ hδφ
+    rwa [hRre, hRim, smul_zero, smul_zero, TwistedForm.integral_zero, add_zero] at hd
+  · intro hstat
+    have : NeZero n := ⟨by omega⟩
+    let cTest (c : ℂ) (f : C^∞⟮I, M; ℝ⟯) : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ :=
+      ⟨fun x ↦ c * (f x : ℂ), contMDiff_complex_mul contMDiff_const
+        (Complex.ofRealCLM.contDiff.comp_contMDiff f.contMDiff)⟩
+    have htest (c : ℂ) (f : C^∞⟮I, M; ℝ⟯) (hf : _root_.HasCompactSupport f) :
+        _root_.HasCompactSupport (cTest c f) :=
+      hf.of_isClosed_subset (isClosed_tsupport _)
+        (closure_mono fun x hx h0 ↦ hx (by dsimp [cTest]; simp [h0]))
+    have hRre0 : Rre = 0 :=
+      TwistedForm.eq_zero_of_forall_integral_smul_eq_zero C.dim_eq Rre fun f hf ↦ by
+        have h0 := (hderiv _ (htest 1 f hf)).unique (hstat _ (htest 1 f hf))
+        have hre1 : scalarReFun (cTest 1 f) = f := by ext x; rw [scalarReFun_apply]; simp [cTest]
+        have him1 : scalarImFun (cTest 1 f) = 0 := by
+          ext x; rw [scalarImFun_apply, ContMDiffMap.coe_zero, Pi.zero_apply]; simp [cTest]
+        rwa [hre1, him1, zero_smul, TwistedForm.integral_zero, add_zero] at h0
+    have hRim0 : Rim = 0 :=
+      TwistedForm.eq_zero_of_forall_integral_smul_eq_zero C.dim_eq Rim fun f hf ↦ by
+        have h0 := (hderiv _ (htest Complex.I f hf)).unique (hstat _ (htest Complex.I f hf))
+        have hreI : scalarReFun (cTest Complex.I f) = 0 := by
+          ext x; rw [scalarReFun_apply, ContMDiffMap.coe_zero, Pi.zero_apply]; simp [cTest]
+        have himI : scalarImFun (cTest Complex.I f) = f := by
+          ext x; rw [scalarImFun_apply]; simp [cTest]
+        rwa [hreI, himI, zero_smul, TwistedForm.integral_zero, zero_add] at h0
+    exact ⟨(sub_eq_zero.mp hRre0).symm, (sub_eq_zero.mp hRim0).symm⟩
 
 /-- **Kinetic energy-momentum current `{}^{(1)}Σ_α` of a complex scalar field
-(`main.tex` `\label{3.1--9scalar}`, line 701).**
+(`main.tex` Eq. (101), line 701).**
 `{}^{(1)}Σ_α = (1 / 2) (dφ ∧ (e_α ⌋ *d\overline{φ}) + (e_α ⌋ dφ) ∧ *d\overline{φ})`. -/
 def complexScalarKineticCurrent {n r : ℕ} (C : SmoothCoframe I M n)
     (ηInv : Matrix (Fin n) (Fin n) ℝ) (vol : TwistedForm I M ℝ n) (h1r : 1 + (r + 1) = n)
@@ -932,27 +974,18 @@ theorem toCoverForm_smulComplexFunTwisted_apply {k : ℕ} (f : C^∞⟮I, M; �
     (η : TwistedForm I M ℂ k) (p : OrientationCover I M) (v : Fin k → TangentSpace I p) :
     (smulComplexFunTwisted f η).toCoverForm.1 p v = f p.proj * η.toCoverForm.1 p v := by
   let f0 := SmoothForm.ofFunction f
-  have hcast_map (L : ℂ →L[ℝ] ℝ) (ξ : TwistedForm I M ℂ (0 + k)) :
-      twistedMapCoeff L (TwistedForm.cast (Nat.zero_add k) ξ) =
-        TwistedForm.cast (Nat.zero_add k) (twistedMapCoeff L ξ) := by
-    ext1
-    simp only [toCoverForm_twistedMapCoeff, TwistedForm.toCoverForm_cast, SmoothForm.mapCoeff_cast]
-  have hf_re : SmoothForm.mapCoeff Complex.reCLM f0 = SmoothForm.ofFunction (scalarReFun f) := by
-    apply Subtype.ext; funext x; ext u; simp [f0, RoughForm.mapCoeff_apply]
-  have hf_im : SmoothForm.mapCoeff Complex.imCLM f0 = SmoothForm.ofFunction (scalarImFun f) := by
-    apply Subtype.ext; funext x; ext u; simp [f0, RoughForm.mapCoeff_apply]
   have heq_re : twistedMapCoeff Complex.reCLM (smulComplexFunTwisted f η) =
       scalarReFun f • twistedMapCoeff Complex.reCLM η -
         scalarImFun f • twistedMapCoeff Complex.imCLM η := by
     unfold smulComplexFunTwisted
-    rw [hcast_map Complex.reCLM (wedgeComplexLeft f0 η), (re_im_wedgeComplexLeft f0 η).1,
-      map_sub, hf_re, hf_im, wedgeLeft_ofFunction, wedgeLeft_ofFunction]
+    rw [cast_twistedMapCoeff, (re_im_wedgeComplexLeft f0 η).1, map_sub,
+      mapCoeff_re_ofFunction, mapCoeff_im_ofFunction, wedgeLeft_ofFunction, wedgeLeft_ofFunction]
   have heq_im : twistedMapCoeff Complex.imCLM (smulComplexFunTwisted f η) =
       scalarReFun f • twistedMapCoeff Complex.imCLM η +
         scalarImFun f • twistedMapCoeff Complex.reCLM η := by
     unfold smulComplexFunTwisted
-    rw [hcast_map Complex.imCLM (wedgeComplexLeft f0 η), (re_im_wedgeComplexLeft f0 η).2,
-      map_add, hf_re, hf_im, wedgeLeft_ofFunction, wedgeLeft_ofFunction]
+    rw [cast_twistedMapCoeff, (re_im_wedgeComplexLeft f0 η).2, map_add,
+      mapCoeff_re_ofFunction, mapCoeff_im_ofFunction, wedgeLeft_ofFunction, wedgeLeft_ofFunction]
   apply Complex.ext
   · have h1 := congrArg (fun ξ : TwistedForm I M ℝ k ↦ ξ.toCoverForm.1 p v) heq_re
     simp only [toCoverForm_twistedMapCoeff, SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
@@ -1051,7 +1084,7 @@ private theorem kinetic_wedge_eq_sum {n r : ℕ} (C : SmoothCoframe I M n)
     SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply, Complex.ofRealCLM_apply]
   ring
 
-/-- **Component formula for `{}^{(1)}Σ_α` (`main.tex` `\label{4.1--2y}`, line 705).**
+/-- **Component formula for `{}^{(1)}Σ_α` (`main.tex` Eq. (102), line 705).**
 When `ηInv` is symmetric (`1 + (r + 1) = n`, in particular `n = 4, r = 2`),
 `{}^{(1)}Σ_α = (1 / 2) ∑_{μ,ν,β} (φ_μ \overline{φ}_ν) (2 δ^μ_α η^{βν} - δ^β_α η^{μν})`
 `• (e_β ⌋ vol)`. -/
@@ -1217,7 +1250,7 @@ theorem complexScalarKineticCurrent_eq_components {n r : ℕ} (C : SmoothCoframe
   dsimp only [fKin, volInt]; push_cast; ring
 
 /-- **Mass energy-momentum current under `⋄φ = -m^2 *\overline{φ}` (matching `{}^{(2)}L = +(1 / 2)
-m^2 φ *\overline{φ}` in `\label{4.1}`).**
+m^2 φ *\overline{φ}` in Eq. (97)).**
 Gives `{}^{(2)}Σ_α = -(1 / 2) m^2 |φ|^2 (e_α ⌋ vol)`. -/
 theorem scalarMassCurrent_canonical {r : ℕ} (C : SmoothCoframe I M (r + 1))
     (ηInv : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ) (vol : TwistedForm I M ℝ (r + 1)) (m : ℝ)
@@ -1226,15 +1259,9 @@ theorem scalarMassCurrent_canonical {r : ℕ} (C : SmoothCoframe I M (r + 1))
         (-(m ^ 2 : ℝ) • C.coframeHodgeDual ηInv vol (Nat.zero_add (r + 1))
           (SmoothForm.ofFunction u)) α =
       (-(2⁻¹ * m ^ 2 : ℝ)) • ((u * u) • vol.interior (C.frame α)) := by
-  have hdual :
-      C.coframeHodgeDual ηInv vol (Nat.zero_add (r + 1)) (SmoothForm.ofFunction u) = u • vol := by
-    have hu : SmoothForm.ofFunction u = u • SmoothForm.ofFunction 1 := by
-      apply Subtype.ext; funext x; ext vec
-      simp [SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply]
-    rw [hu, LinearMap.map_smul, C.coframeHodgeDual_one]
-  rw [hilbertCurrent_zero_source, maxwellLagrangianForm_def, hdual, LinearMap.map_smul,
-    LinearEquiv.map_smul, wedgeLeft_ofFunction, smul_smul, smul_smul, TwistedForm.interior_smul,
-    TwistedForm.interior_smul_contMDiffMap, ← neg_smul]
+  rw [hilbertCurrent_zero_source, maxwellLagrangianForm_def, coframeHodgeDual_ofFunction,
+    LinearMap.map_smul, LinearEquiv.map_smul, wedgeLeft_ofFunction, smul_smul, smul_smul,
+    TwistedForm.interior_smul, TwistedForm.interior_smul_contMDiffMap, ← neg_smul]
   congr 1; ring
 
 /-- **Mass energy-momentum current under `⋄φ = +m^2 *\overline{φ}` (`main.tex` line 709).**
@@ -1246,18 +1273,12 @@ theorem scalarMassCurrent_positiveDual {r : ℕ} (C : SmoothCoframe I M (r + 1))
         ((m ^ 2 : ℝ) • C.coframeHodgeDual ηInv vol (Nat.zero_add (r + 1))
           (SmoothForm.ofFunction u)) α =
       (2⁻¹ * m ^ 2 : ℝ) • ((u * u) • vol.interior (C.frame α)) := by
-  have hdual :
-      C.coframeHodgeDual ηInv vol (Nat.zero_add (r + 1)) (SmoothForm.ofFunction u) = u • vol := by
-    have hu : SmoothForm.ofFunction u = u • SmoothForm.ofFunction 1 := by
-      apply Subtype.ext; funext x; ext vec
-      simp [SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply]
-    rw [hu, LinearMap.map_smul, C.coframeHodgeDual_one]
-  rw [hilbertCurrent_zero_source, maxwellLagrangianForm_def, hdual, LinearMap.map_smul,
-    LinearEquiv.map_smul, wedgeLeft_ofFunction, smul_smul, smul_smul, TwistedForm.interior_smul,
-    TwistedForm.interior_smul_contMDiffMap, ← neg_smul]
+  rw [hilbertCurrent_zero_source, maxwellLagrangianForm_def, coframeHodgeDual_ofFunction,
+    LinearMap.map_smul, LinearEquiv.map_smul, wedgeLeft_ofFunction, smul_smul, smul_smul,
+    TwistedForm.interior_smul, TwistedForm.interior_smul_contMDiffMap, ← neg_smul]
   congr 1; ring
 
-/-- **`4`-dimensional trace identity for the complex scalar field with `\label{4.1--2x}` mass
+/-- **`4`-dimensional trace identity for the complex scalar field with Eq. (103) mass
 current (`main.tex` line 721):
 `∑_α ϑ^α ∧ ({}^{(1)}Σ_α + {}^{(2)}Σ_α) = (-η^{μν} φ_μ \overline{φ}_ν + 2 m^2 |φ|^2) vol`.** -/
 theorem complexScalar_trace_positiveDual (C : SmoothCoframe I M 4)
@@ -1337,11 +1358,9 @@ theorem complexScalar_trace_positiveDual (C : SmoothCoframe I M 4)
     rw [TwistedForm.cast_rfl,
       complexScalarKineticCurrent_eq_components (r := 2) C ηInv hη vol rfl φ α,
       TwistedForm.cast_rfl, map_add, LinearMap.map_smul, LinearMap.map_smul, hwedge_int, smul_smul]
-    congr 2
-    rw [map_sum]; refine Finset.sum_congr rfl fun μ _ ↦ ?_
-    rw [map_sum]; refine Finset.sum_congr rfl fun ν _ ↦ ?_
-    rw [map_sum]; refine Finset.sum_congr rfl fun β _ ↦ ?_
-    rw [LinearMap.map_smul, hwedge_int, smul_smul]
+    congr 2; simp_rw [map_sum]
+    refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦
+      Finset.sum_congr rfl fun β _ ↦ by rw [LinearMap.map_smul, hwedge_int, smul_smul]
   rw [Finset.sum_congr rfl fun α _ ↦ hexp_α α, Finset.sum_add_distrib, ← Finset.smul_sum]
   ext1; apply Subtype.ext; funext p; ext vec
   rw [TwistedForm.toCoverForm_add, SmoothForm.add_toRoughForm, Pi.add_apply,
@@ -1351,6 +1370,13 @@ theorem complexScalar_trace_positiveDual (C : SmoothCoframe I M 4)
     TwistedForm.toCoverForm_sum, smoothForm_sum_apply_any, toCoverForm_smulComplexFunTwisted_apply,
     toCoverForm_twistedMapCoeff, SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
     Complex.ofRealCLM_apply, complexScalarTraceDensity_apply]
+  have hterm_eval (c : ℝ) (g : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯) :
+      (c • smulComplexFunTwisted g volC).toCoverForm.1 p vec =
+        (c : ℂ) * (g p.proj * (vol.toCoverForm.1 p vec : ℂ)) := by
+    rw [TwistedForm.toCoverForm_smul_real, SmoothForm.smul_toRoughForm, Pi.smul_apply,
+      ContinuousAlternatingMap.smul_apply, Complex.real_smul,
+      toCoverForm_smulComplexFunTwisted_apply, toCoverForm_twistedMapCoeff,
+      SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply, Complex.ofRealCLM_apply]
   have hkin_eval (α : Fin 4) :
       (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ β : Fin 4,
         (((2 * (if μ = α then (1 : ℝ) else 0) * ηInv β ν -
@@ -1360,25 +1386,9 @@ theorem complexScalar_trace_positiveDual (C : SmoothCoframe I M 4)
         (((2 * (if μ = α then (1 : ℝ) else 0) * ηInv β ν -
             (if β = α then 1 else 0) * ηInv μ ν) * (if α = β then 1 else 0) : ℝ) : ℂ) *
           (fKin μ ν p.proj * (vol.toCoverForm.1 p vec : ℂ)) := by
-    rw [TwistedForm.toCoverForm_sum, smoothForm_sum_apply_any]
-    refine Finset.sum_congr rfl fun μ _ ↦ ?_
-    rw [TwistedForm.toCoverForm_sum, smoothForm_sum_apply_any]
-    refine Finset.sum_congr rfl fun ν _ ↦ ?_
-    rw [TwistedForm.toCoverForm_sum, smoothForm_sum_apply_any]
-    refine Finset.sum_congr rfl fun β _ ↦ ?_
-    rw [TwistedForm.toCoverForm_smul_real, SmoothForm.smul_toRoughForm, Pi.smul_apply,
-      ContinuousAlternatingMap.smul_apply, Complex.real_smul,
-      toCoverForm_smulComplexFunTwisted_apply, toCoverForm_twistedMapCoeff,
-      SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply, Complex.ofRealCLM_apply]
-  have hmass_eval (α : Fin 4) :
-      ((((2⁻¹ * m ^ 2) * (if α = α then (1 : ℝ) else 0)) : ℝ) •
-        smulComplexFunTwisted fSq volC).toCoverForm.1 p vec =
-      (((2⁻¹ * m ^ 2) * (if α = α then (1 : ℝ) else 0) : ℝ) : ℂ) *
-        (fSq p.proj * (vol.toCoverForm.1 p vec : ℂ)) := by
-    rw [TwistedForm.toCoverForm_smul_real, SmoothForm.smul_toRoughForm, Pi.smul_apply,
-      ContinuousAlternatingMap.smul_apply, Complex.real_smul,
-      toCoverForm_smulComplexFunTwisted_apply, toCoverForm_twistedMapCoeff,
-      SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply, Complex.ofRealCLM_apply]
+    simp_rw [TwistedForm.toCoverForm_sum, smoothForm_sum_apply_any, hterm_eval]
+  have hmass_eval (α : Fin 4) :=
+    hterm_eval (((2⁻¹ * m ^ 2) * (if α = α then (1 : ℝ) else 0)) : ℝ) fSq
   rw [Finset.sum_congr rfl fun α _ ↦ hkin_eval α, Finset.sum_congr rfl fun α _ ↦ hmass_eval α]
   have hpart1 :
       ((2⁻¹ : ℝ) : ℂ) * (∑ α : Fin 4, ∑ x : Fin 4, ∑ x_1 : Fin 4, ∑ x_2 : Fin 4,
@@ -1391,8 +1401,7 @@ theorem complexScalar_trace_positiveDual (C : SmoothCoframe I M 4)
     trans (((2⁻¹ : ℝ) : ℂ) * ∑ α : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
       (((2 * (if μ = α then (1 : ℝ) else 0) * ηInv α ν - ηInv μ ν) : ℝ) : ℂ) *
         (fKin μ ν p.proj * (vol.toCoverForm.1 p vec : ℂ)))
-    · congr 1
-      refine Finset.sum_congr rfl fun α _ ↦ Finset.sum_congr rfl fun μ _ ↦
+    · congr 1; refine Finset.sum_congr rfl fun α _ ↦ Finset.sum_congr rfl fun μ _ ↦
         Finset.sum_congr rfl fun ν _ ↦ ?_
       rw [Finset.sum_eq_single α]
       · simp
@@ -1403,9 +1412,8 @@ theorem complexScalar_trace_positiveDual (C : SmoothCoframe I M 4)
     · congr 1; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun μ _ ↦ ?_
       rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ν _ ↦ ?_
       rw [← Finset.sum_mul]; congr 1
-      have hsum_α :
-          (∑ α : Fin 4, (2 * (if μ = α then (1 : ℝ) else 0) * ηInv α ν - ηInv μ ν)) =
-            -2 * ηInv μ ν := by
+      have hsum_α : (∑ α : Fin 4,
+          (2 * (if μ = α then (1 : ℝ) else 0) * ηInv α ν - ηInv μ ν)) = -2 * ηInv μ ν := by
         rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
           nsmul_eq_mul, Finset.sum_eq_single μ]
         · simp only [↓reduceIte]; ring
@@ -1423,13 +1431,11 @@ theorem complexScalar_trace_positiveDual (C : SmoothCoframe I M 4)
     simp only [↓reduceIte, mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     push_cast; ring
-  rw [hpart1, hpart2]
-  dsimp only [fKin, fSq]
-  simp only [complexSmoothMul_apply, complexSmoothConj_apply]
-  push_cast; ring
+  rw [hpart1, hpart2]; dsimp only [fKin, fSq]
+  simp only [complexSmoothMul_apply, complexSmoothConj_apply]; push_cast; ring
 
 /-- **`4`-dimensional trace identity for the complex scalar field with canonical mass current
-`⋄φ = -m^2 *\overline{φ}` (matching `{}^{(2)}L = +(1 / 2) m^2 φ *\overline{φ}` in `\label{4.1}`):
+`⋄φ = -m^2 *\overline{φ}` (matching `{}^{(2)}L = +(1 / 2) m^2 φ *\overline{φ}` in Eq. (97)):
 `∑_α ϑ^α ∧ ({}^{(1)}Σ_α + {}^{(2)}Σ_α) = (-η^{μν} φ_μ \overline{φ}_ν - 2 m^2 |φ|^2) vol`.** -/
 theorem complexScalar_trace_canonical (C : SmoothCoframe I M 4)
     (ηInv : Matrix (Fin 4) (Fin 4) ℝ) (hη : ηInv.IsSymm) (vol : TwistedForm I M ℝ 4) (m : ℝ)
@@ -1451,19 +1457,16 @@ theorem complexScalar_trace_canonical (C : SmoothCoframe I M 4)
   dsimp only at hpos hzero
   let fSq : C^∞⟮I, M; 𝓘(ℝ, ℂ), ℂ⟯ := complexSmoothMul φ (complexSmoothConj φ)
   let S (c : ℝ) : TwistedForm I M ℂ 4 :=
-    ∑ α : Fin 4,
-      TwistedForm.cast (show 1 + 3 = 4 by rfl)
-        (wedgeComplexLeft (SmoothForm.mapCoeff Complex.ofRealCLM (C.coframe α))
-          (complexScalarKineticCurrent C ηInv vol rfl φ α +
-            c • smulComplexFunTwisted fSq (twistedMapCoeff Complex.ofRealCLM
-              (vol.interior (C.frame α)))))
+    ∑ α : Fin 4, TwistedForm.cast (show 1 + 3 = 4 by rfl)
+      (wedgeComplexLeft (SmoothForm.mapCoeff Complex.ofRealCLM (C.coframe α))
+        (complexScalarKineticCurrent C ηInv vol rfl φ α +
+          c • smulComplexFunTwisted fSq (twistedMapCoeff Complex.ofRealCLM
+            (vol.interior (C.frame α)))))
   have hlhs : S (-(2⁻¹ * m ^ 2 : ℝ)) = (2 : ℝ) • S (2⁻¹ * (0 : ℝ) ^ 2) - S (2⁻¹ * m ^ 2) := by
     dsimp only [S]; rw [two_smul]
     simp only [zero_pow two_ne_zero, mul_zero, zero_smul, add_zero, neg_smul,
-      map_add, map_neg, Finset.sum_add_distrib, Finset.sum_neg_distrib]
-    abel
-  change S (-(2⁻¹ * m ^ 2 : ℝ)) = _
-  ext1; apply Subtype.ext; funext p; ext vec
+      map_add, map_neg, Finset.sum_add_distrib, Finset.sum_neg_distrib]; abel
+  change S (-(2⁻¹ * m ^ 2 : ℝ)) = _; ext1; apply Subtype.ext; funext p; ext vec
   have hlhs_p := congrArg (fun ξ : TwistedForm I M ℂ 4 ↦ ξ.toCoverForm.1 p vec) hlhs
   have hp := congrArg (fun ξ : TwistedForm I M ℂ 4 ↦ ξ.toCoverForm.1 p vec) hpos
   have hz := congrArg (fun ξ : TwistedForm I M ℂ 4 ↦ ξ.toCoverForm.1 p vec) hzero

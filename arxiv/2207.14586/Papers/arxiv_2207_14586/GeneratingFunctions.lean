@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_14586.DiagramOps
 
 Infinite sums and products in `MvPowerSeries.WithPiTopology`, the $q$-binomial rectangle
 identity from Section 2, and Cauchy/Euler generating function identities used in Sections 3–4
-of Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v1`).
+of Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v2`).
 
 ## Main declarations
 
@@ -37,9 +37,9 @@ of Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 2 (`Preliminaries`): $q$-binomial rectangle sum
+- `arXiv:2207.14586v2`, Section 2 (`Preliminaries`): $q$-binomial rectangle sum
   `MvPowerSeries.sum_rect_eq_qBinom`.
-- `arXiv:2207.14586v1`, Sections 3–4 (auxiliary generating function infrastructure):
+- `arXiv:2207.14586v2`, Sections 3–4 (auxiliary generating function infrastructure):
   Cauchy product, Euler column-height / row-height identities, and bounded-rows odd-row-sum
   identity.
 

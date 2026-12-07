@@ -18,18 +18,18 @@ This module formalizes Section 3 ("Variation of a Maxwell-type Lagrangian", `mai
 378–660) of Yakov Itin, *Hilbert's energy-momentum tensor extended* (`arXiv:2211.03092v1`):
 
 1. **Generalized Maxwell-type Lagrangian, variational Euler–Lagrange equations, and Hilbert's
-   energy-momentum current (Section 3.1, `\label{3.1--2}`–`\label{sum-energy}`)**:
+   energy-momentum current (Section 3.1, Eqs. (48)–(66))**:
    - Maxwell Lagrangian `n`-form `maxwellLagrangianForm` (`-(1 / 2) F ∧ H`), global action
      `maxwellAction`, and local action difference `maxwellActionDiff`.
    - Hilbert's energy-momentum current `(n - 1)`-form `hilbertCurrent`, its equivalent
      interior-product representations, and its top-degree (`p = n`) and scalar (`p = 0`)
      specializations.
-   - Full Lagrangian variation formula (`\label{3.1--3}`–`\label{3.1--5}`) under joint field and
+   - Full Lagrangian variation formula (Eqs. (49)–(52)) under joint field and
      coframe deformations, plus the variational Euler–Lagrange equivalences `d(⋄F) = 0` and `dH
      = J` on boundaryless Hausdorff `σ`-compact
      manifolds.
 2. **Mixed energy-momentum tensor `Θ_α^β` and comparison with Hilbert's metric energy-momentum
-   tensor `T^{ij}` (Section 3.2, `\label{3.2--1}`–`\label{3.2-7}`)**:
+   tensor `T^{ij}` (Section 3.2, Eqs. (67)–(74))**:
    - Volume-prescribed mixed tensor `energyMomentumMixedTensor` satisfying `ϑ^β ∧ Σ_α = Θ_α^β
      vol` and `Σ_α = ∑_β Θ_α^β (e_β ⌋ vol)`.
    - Orthonormal coframe metric relation and `T^{αβ} vol = (1 / 2) ∑_γ Σ_γ ∧
@@ -62,34 +62,34 @@ This module formalizes Section 3 ("Variation of a Maxwell-type Lagrangian", `mai
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.03092v1`):
-  - `\label{3.1--2}`–`\label{3.1--5}`, `\label{sum-act}` (lines 384–407, 465):
+  - Eqs. (48)–(52), Eq. (63) (lines 384–407, 465):
     `maxwellLagrangianForm`, `maxwellAction`, `maxwellLagrangian_variation`.
-  - `\label{3.1--8}`, `\label{sum-eqs}` (lines 429–431, 473–475):
+  - Eq. (57), Eq. (65) (lines 429–431, 473–475):
     `euler_lagrange_vacuum_iff`, `euler_lagrange_sourced_iff`.
-  - `\label{3.1--9}`, `\label{sum-energy}` (lines 439–460,
+  - Eq. (59), Eq. (66) (lines 439–460,
     477–479): `hilbertCurrent`, `hilbertCurrent_eq_interior_lagrangian_add`,
     `hilbertCurrent_eq_neg_interior_lagrangian_sub`, `hilbertCurrent_top_source`,
     `hilbertCurrent_zero_source`.
-  - `\label{3.2--1}`–`\label{3.2-7}` (lines 487–582): `energyMomentumMixedTensor`,
+  - Eqs. (67)–(74) (lines 487–582): `energyMomentumMixedTensor`,
     `coframe_wedge_current_eq_mixedTensor`, `current_eq_sum_mixedTensor_interior_vol`,
     `hilbert_tensor_eq_current_symmetrization`.
-  - `\label{3.3--1}`, `\label{3.3--2}` (lines 587–620): `sum_coframe_wedge_current_eq_trace`,
+  - Eq. (86), Eq. (87) (lines 587–620): `sum_coframe_wedge_current_eq_trace`,
     `sum_coframe_wedge_hilbertCurrent`, `hilbertCurrent_traceless_iff`.
-  - Section 3.4, `\label{W}` (lines 625–659): `skewCurrentForm`, `energyMomentumRaisedTensor`,
+  - Section 3.4, Eq. (94) (lines 625–659): `skewCurrentForm`, `energyMomentumRaisedTensor`,
     `skewCurrentForm_eq_zero_iff_raisedTensor_symm`, `skewCurrentForm_hilbertCurrent`.
 
 ## Formalization Notes
 
-1. Comparing `\label{3.1--5}` (`δL|_{\mathrm{coframe}} = - ∑_α δϑ^α ∧ Σ_α`) with `\label{3.2--1}`
+1. Comparing Eq. (52) (`δL|_{\mathrm{coframe}} = - ∑_α δϑ^α ∧ Σ_α`) with Eq. (67)
    (`δL = ∑_α Σ_α ∧ δϑ^α`), commuting `δϑ^α` (`deg 1`) past `Σ_α` (`deg n - 1`) introduces
    `(-1)^{n - 1}`, so `- ∑_α δϑ^α ∧ Σ_α = (-1)^n ∑_α Σ_α ∧ δϑ^α`
    (`coframe_variation_wedgeRight_hilbertCurrent`), agreeing with `+ ∑_α Σ_α ∧ δϑ^α` in even
-   spacetime dimension `n` (such as `n = 4`). By contrast, `\label{3.2--6}` holds in every
+   spacetime dimension `n` (such as `n = 4`). By contrast, Eq. (73) holds in every
    dimension `n` because commuting twice cancels `((-1)^{n - 1})^2 = 1`.
-2. In the proof of `\label{3.3--2}`, `\label{3.3--5}` (`main.tex` line 614) prints `(n - p) F` on
-   the right-hand side instead of `(n - p) ⋄F`; substituting `(n - p) ⋄F` into `\label{3.3--3}`
-   immediately gives `\label{3.3--6}` and `\label{3.3--2}`.
-3. In the prose of `\label{W}` (`main.tex` line 641), `L = -(1 / 2) F ∧ ⋄F` is written without the
+2. In the proof of Eq. (87), Eq. (90) (`main.tex` line 614) prints `(n - p) F` on
+   the right-hand side instead of `(n - p) ⋄F`; substituting `(n - p) ⋄F` into Eq. (88)
+   immediately gives Eq. (91) and Eq. (87).
+3. In the prose of Eq. (94) (`main.tex` line 641), `L = -(1 / 2) F ∧ ⋄F` is written without the
    minus sign and `W` is referred to as a `2`-form (the `n = 4` case of `(n - 2)`-form).
 -/
 
@@ -266,7 +266,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
 
-/-- **Maxwell-type Lagrangian `n`-form (`main.tex` `\label{3.1--2}`).**
+/-- **Maxwell-type Lagrangian `n`-form (`main.tex` Eq. (48)).**
 `L = -(1 / 2) F ∧ H` for an untwisted `p`-form `F` and twisted `q`-form `H` (`p + q = n`). -/
 def maxwellLagrangianForm {p q n : ℕ} (hpq : p + q = n) (F : SmoothForm I M ℝ p)
     (H : TwistedForm I M ℝ q) : TwistedForm I M ℝ n :=
@@ -278,7 +278,7 @@ theorem maxwellLagrangianForm_def {p q n : ℕ} (hpq : p + q = n) (F : SmoothFor
       -(2⁻¹ : ℝ) • TwistedForm.cast hpq (TwistedForm.wedgeLeft F H) := by
   rfl
 
-/-- **Maxwell-type action functional (`main.tex` `\label{3.1--2}`).**
+/-- **Maxwell-type action functional (`main.tex` Eq. (48)).**
 `S = ∫_M L = -(1 / 2) ∫_M F ∧ ⋄F`. -/
 def maxwellAction {n p q : ℕ} (D : HodgeTypeMap I M n p q) (F : SmoothForm I M ℝ p) : ℝ :=
   TwistedForm.integral D.dim_eq (maxwellLagrangianForm D.deg_sum F (D F))
@@ -293,7 +293,7 @@ def maxwellActionDiff {n p' q : ℕ} (D : HodgeTypeMap I M n (p' + 1) q)
       maxwellLagrangianForm D.deg_sum (mextDerivₗ I p' A₀) (D (mextDerivₗ I p' A₀)))
 
 /-- Source-coupled local Maxwell action difference for potential perturbations `A₀ + s • δA` against
-a non-dynamical source `(q + 1)`-form `J` (`main.tex` `\label{sum-eqs}`). -/
+a non-dynamical source `(q + 1)`-form `J` (`main.tex` Eq. (65)). -/
 def sourcedMaxwellActionDiff {n p' q : ℕ} (D : HodgeTypeMap I M n (p' + 1) q)
     (hpq' : p' + (q + 1) = n) (J : TwistedForm I M ℝ (q + 1))
     (A₀ δA : SmoothForm I M ℝ p') (s : ℝ) : ℝ :=
@@ -304,7 +304,7 @@ def sourcedMaxwellActionDiff {n p' q : ℕ} (D : HodgeTypeMap I M n (p' + 1) q)
       (maxwellLagrangianForm D.deg_sum (mextDerivₗ I p' A₀) (D (mextDerivₗ I p' A₀)) -
         (-1 : ℝ) ^ p' • TwistedForm.cast hpq' (TwistedForm.wedgeLeft A₀ J)))
 
-/-- **Hilbert's energy-momentum current (`main.tex` `\label{3.1--9}`).**
+/-- **Hilbert's energy-momentum current (`main.tex` Eq. (59)).**
 For an untwisted `p`-form `F` and twisted `q`-form `H` with `p + q = m + 1` (`n = m + 1`),
 `Σ_α = (1 / 2) ((-1)^p F ∧ (e_α ⌋ H) - (e_α ⌋ F) ∧ H)`. -/
 def hilbertCurrent {n : ℕ} (C : SmoothCoframe I M n) {p q m : ℕ} (hpq : p + q = m + 1)
@@ -319,9 +319,9 @@ theorem hilbertCurrent_def {n : ℕ} (C : SmoothCoframe I M n) {p q m : ℕ} (hp
       (2⁻¹ : ℝ) •
         ((-1 : ℝ) ^ p • wedgeInteriorRight hpq (C.frame α) F H -
           interiorWedgeLeft hpq (C.frame α) F H) := by
-  rfl
+  exact Eq.refl (hilbertCurrent C hpq F H α)
 
-/-- **First interior-product representation of Hilbert's current (`main.tex` `\label{3.1--10}`).**
+/-- **First interior-product representation of Hilbert's current (`main.tex` Eq. (61)).**
 `Σ_α = e_α ⌋ L + (-1)^p F ∧ (e_α ⌋ H)`. -/
 theorem hilbertCurrent_eq_interior_lagrangian_add {n : ℕ} (C : SmoothCoframe I M n)
     {p q m : ℕ} (hpq : p + q = m + 1) (F : SmoothForm I M ℝ p) (H : TwistedForm I M ℝ q)
@@ -334,7 +334,7 @@ theorem hilbertCurrent_eq_interior_lagrangian_add {n : ℕ} (C : SmoothCoframe I
     interior_wedgeLeft_all hpq (C.frame α) F H]
   module
 
-/-- **Second interior-product representation of Hilbert's current (`main.tex` `\label{3.1--10x}`).**
+/-- **Second interior-product representation of Hilbert's current (`main.tex` Eq. (62)).**
 `Σ_α = - e_α ⌋ L - (e_α ⌋ F) ∧ H`. -/
 theorem hilbertCurrent_eq_neg_interior_lagrangian_sub {n : ℕ} (C : SmoothCoframe I M n)
     {p q m : ℕ} (hpq : p + q = m + 1) (F : SmoothForm I M ℝ p) (H : TwistedForm I M ℝ q)
@@ -352,17 +352,17 @@ theorem hilbertCurrent_top_source {n m : ℕ} (C : SmoothCoframe I M n)
     (hpq : (m + 1) + 0 = m + 1) (F : SmoothForm I M ℝ (m + 1)) (H : TwistedForm I M ℝ 0)
     (α : Fin n) :
     hilbertCurrent C hpq F H α = (maxwellLagrangianForm hpq F H).interior (C.frame α) := by
-  rw [hilbertCurrent_eq_interior_lagrangian_add, wedgeInteriorRight_zero, smul_zero, add_zero]
+  rw [hilbertCurrent_eq_interior_lagrangian_add C, wedgeInteriorRight_zero, smul_zero, add_zero]
 
 /-- **Scalar specialization (`main.tex` line 460): `Σ_α = - e_α ⌋ L` when `p = 0` (`q = n`).** -/
 theorem hilbertCurrent_zero_source {n m : ℕ} (C : SmoothCoframe I M n)
     (hpq : 0 + (m + 1) = m + 1) (F : SmoothForm I M ℝ 0) (H : TwistedForm I M ℝ (m + 1))
     (α : Fin n) :
     hilbertCurrent C hpq F H α = -(maxwellLagrangianForm hpq F H).interior (C.frame α) := by
-  rw [hilbertCurrent_eq_neg_interior_lagrangian_sub, interiorWedgeLeft_zero, sub_zero]
+  rw [hilbertCurrent_eq_neg_interior_lagrangian_sub C, interiorWedgeLeft_zero, sub_zero]
 
 /-- **Variation of the Maxwell-type Lagrangian `n`-form
-(`main.tex` `\label{3.1--3}`–`\label{3.1--5}`).**
+(`main.tex` Eqs. (49)–(52)).**
 Under joint variations of the `p`-form field `F` and smooth coframe `C` on a Hausdorff manifold
 `M` (`n = m + 1`),
 `δL = - (δF ∧ ⋄F₀) - ∑_α δϑ^α ∧ Σ_α`. -/
@@ -444,8 +444,8 @@ theorem maxwellLagrangian_variation [T2Space M] {m p q : ℕ} (hpq : p + q = m +
   rw [hcur_sum]
   module
 
-/-- Parity relation `- ∑_α δϑ^α ∧ Σ_α = (-1)^(m + 1) • ∑_α Σ_α ∧ δϑ^α` connecting `\label{3.1--5}`
-and `\label{3.2--1}` (`(-1)^n = +1` when `n = m + 1` is even). -/
+/-- Parity relation `- ∑_α δϑ^α ∧ Σ_α = (-1)^(m + 1) • ∑_α Σ_α ∧ δϑ^α` connecting Eq. (52)
+and Eq. (67) (`(-1)^n = +1` when `n = m + 1` is even). -/
 theorem coframe_variation_wedgeRight_hilbertCurrent {n m : ℕ}
     (δϑ : Fin n → SmoothForm I M ℝ 1) (cur : Fin n → TwistedForm I M ℝ m) :
     -(∑ α : Fin n, TwistedForm.cast (Nat.add_comm 1 m) (TwistedForm.wedgeLeft (δϑ α) (cur α))) =
@@ -596,7 +596,7 @@ private theorem eq_zero_of_forall_integral_wedgeLeft_compact [T2Space M] {m p' r
   exact h (f • C₀.revBasisForm μ) (isCompact_tsupport_smul_smoothForm hf _)
 
 /-- **Variational Euler–Lagrange Equivalence for Vacuum Maxwell Models
-(`main.tex` `\label{3.1--8}`).**
+(`main.tex` Eq. (57)).**
 On a boundaryless Hausdorff `σ`-compact manifold `M` of dimension `m + 1` equipped with a smooth
 coframe `C₀` and Hodge-type map `D₀`, a potential `p'`-form `A₀` (`F₀ = dA₀`) satisfies
 `d(⋄F₀) = 0` **if and only if** the local Maxwell action `maxwellActionDiff D₀ A₀ δA` is stationary
@@ -620,7 +620,7 @@ theorem euler_lagrange_vacuum_iff [BoundarylessManifold I M] [T2Space M] [SigmaC
     exact (mul_eq_zero.mp h0).resolve_left hpow
 
 /-- **Variational Euler–Lagrange Equivalence for Source-Coupled Maxwell Models
-(`main.tex` `\label{sum-eqs}`).**
+(`main.tex` Eq. (65)).**
 A potential `p'`-form `A₀` (`F₀ = dA₀`, `H₀ = ⋄F₀`) satisfies `dH₀ = J` **if and only if**
 `sourcedMaxwellActionDiff D₀ hpq' J A₀ δA` is stationary at `s = 0` for every compactly supported
 smooth `p'`-form perturbation `δA`. -/
@@ -729,7 +729,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {n : ℕ}
 
-/-- **Mixed energy-momentum tensor `Θ_α^β` (`main.tex` `\label{3.2--3}`).**
+/-- **Mixed energy-momentum tensor `Θ_α^β` (`main.tex` Eq. (68)).**
 Extracted from a twisted `(n - 1)`-form current `Σ_α` (`1 + m = n`) and volume element `vol` via
 `ϑ^β ∧ Σ_α = Θ_α^β vol`. -/
 def energyMomentumMixedTensor (C : SmoothCoframe I M n) (vol : TwistedForm I M ℝ n)
@@ -737,7 +737,7 @@ def energyMomentumMixedTensor (C : SmoothCoframe I M n) (vol : TwistedForm I M �
     (α β : Fin n) : C^∞⟮I, M; ℝ⟯ :=
   C.topFormRatio vol hvol (TwistedForm.cast h1m (TwistedForm.wedgeLeft (C.coframe β) (cur α)))
 
-/-- **`ϑ^β ∧ Σ_α = Θ_α^β • vol` (`main.tex` `\label{3.2--3x}`).** -/
+/-- **`ϑ^β ∧ Σ_α = Θ_α^β • vol` (`main.tex` Eq. (69)).** -/
 theorem coframe_wedge_current_eq_mixedTensor (C : SmoothCoframe I M n) (vol : TwistedForm I M ℝ n)
     (hvol : IsVolumeElement vol) {m : ℕ} (h1m : 1 + m = n) (cur : Fin n → TwistedForm I M ℝ m)
     (α β : Fin n) :
@@ -745,7 +745,7 @@ theorem coframe_wedge_current_eq_mixedTensor (C : SmoothCoframe I M n) (vol : Tw
       energyMomentumMixedTensor C vol hvol h1m cur α β • vol := by
   exact (C.topFormRatio_smul_vol vol hvol _).symm
 
-/-- **`Σ_α = ∑_β Θ_α^β • (e_β ⌋ vol)` (`main.tex` `\label{3.2--3}`).** -/
+/-- **`Σ_α = ∑_β Θ_α^β • (e_β ⌋ vol)` (`main.tex` Eq. (68)).** -/
 theorem current_eq_sum_mixedTensor_interior_vol (C : SmoothCoframe I M n)
     (vol : TwistedForm I M ℝ n) (hvol : IsVolumeElement vol) {m : ℕ} (h1m : 1 + m = n)
     (cur : Fin n → TwistedForm I M ℝ m) (α : Fin n) :
@@ -773,10 +773,10 @@ theorem current_eq_sum_mixedTensor_interior_vol (C : SmoothCoframe I M n)
   rfl
 
 /-- **Comparison between Hilbert's metric energy-momentum tensor `T^{ij}` and the coframe
-energy-momentum current `Σ_α` (`main.tex` `\label{3.2-5}`).**
+energy-momentum current `Σ_α` (`main.tex` Eq. (72)).**
 Suppose `T^{ij}` is symmetric (`T i j = T j i`), `η` and `ηInv` are mutually inverse symmetric
 matrices (`g_{ij} = η_{αβ} ϑ^α_i ϑ^β_j`), `T^{αβ} = ∑_{i, j} T^{ij} ϑ^α_i ϑ^β_j`,
-and the metric variation `\label{3.2-4}` agrees with the coframe variation `\label{3.2--1}` along
+and the metric variation Eq. (70) agrees with the coframe variation Eq. (67) along
 all `η`-symmetric coframe variations `ε^a_ρ = ∑_σ η^{aσ} s_{σρ}` (`s_{σρ} = s_{ρσ}`). Then
 `T^{αβ} • vol = (1 / 2) ∑_γ Σ_γ ∧ (η^{αγ} ϑ^β + η^{βγ} ϑ^α)`. -/
 theorem hilbert_tensor_eq_current_symmetrization (C : SmoothCoframe I M n)
@@ -1002,7 +1002,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
 
-/-- **Trace top-form identity (`main.tex` `\label{3.3--1}`).**
+/-- **Trace top-form identity (`main.tex` Eq. (86)).**
 `∑_α ϑ^α ∧ Σ_α = (∑_α Θ_α^α) • vol`. -/
 theorem sum_coframe_wedge_current_eq_trace {n m : ℕ} (C : SmoothCoframe I M n)
     (vol : TwistedForm I M ℝ n) (hvol : IsVolumeElement vol) (h1m : 1 + m = n)
@@ -1011,7 +1011,7 @@ theorem sum_coframe_wedge_current_eq_trace {n m : ℕ} (C : SmoothCoframe I M n)
       (∑ α : Fin n, energyMomentumMixedTensor C vol hvol h1m cur α α) • vol := by
   simp_rw [coframe_wedge_current_eq_mixedTensor C vol hvol h1m cur, Finset.sum_smul]
 
-/-- **Trace identity for Maxwell-type Lagrangians (`main.tex` `\label{3.3--2}`).**
+/-- **Trace identity for Maxwell-type Lagrangians (`main.tex` Eq. (87)).**
 For any `p`-form field strength `F` and dual `q`-form `H` (`p + q = m + 1`, `n = m + 1`),
 `∑_α ϑ^α ∧ Σ_α = (2p - n) • L`. -/
 theorem sum_coframe_wedge_hilbertCurrent {m p q : ℕ} (C : SmoothCoframe I M (m + 1))
@@ -1101,7 +1101,7 @@ theorem energyMomentumRaisedTensor_def (C : SmoothCoframe I M n) (ηInv : Matrix
     (cur : Fin n → TwistedForm I M ℝ m) (α ν : Fin n) :
     energyMomentumRaisedTensor C ηInv vol hvol h1m cur α ν =
       ∑ β : Fin n, ηInv α β • energyMomentumMixedTensor C vol hvol h1m cur β ν := by
-  rfl
+  exact Eq.refl (energyMomentumRaisedTensor C ηInv vol hvol h1m cur α ν)
 
 /-- Expansion `W = ∑_{α,ν} Θ^{αν} • (e_α ⌋ (e_ν ⌋ vol))` (`main.tex` line 635). -/
 theorem skewCurrentForm_eq_sum_raisedTensor (C : SmoothCoframe I M n)
@@ -1283,7 +1283,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {n : ℕ}
 
-/-- **Explicit Maxwell-type formula for `W` (`main.tex` `\label{W}`).**
+/-- **Explicit Maxwell-type formula for `W` (`main.tex` Eq. (94)).**
 For any symmetric inverse metric `ηInv`, `p + q = k + 2`, `F : Ω^p(M)`, and `H : Ω^q_tw(M)`,
 `W = (-1)^p ∑_{α,β} η^{αβ} • ((e_α ⌋ F) ∧ (e_β ⌋ H))`. -/
 theorem skewCurrentForm_hilbertCurrent (C : SmoothCoframe I M n)

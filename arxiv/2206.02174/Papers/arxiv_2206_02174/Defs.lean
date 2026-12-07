@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ public import Papers.arxiv_2206_02174.LambDipole
 
 Core definitions, canonical carriers, and basic symmetry/conservation bridges for the
 quasi-geostrophic shallow-water (QGSW) Lamb dipole stability formalization of Shanfa Lai, Guolin
-Qin, and Weicheng Zhan (`main.tex`, `arXiv:2206.02174v1`), proved
+Qin, and Weicheng Zhan (`main.tex`, `arXiv:2206.02174v2`), proved
 under standard Lean axioms:
 
 1. **Planar geometry and odd extension** (`horizUnit`, `horizTranslate`, `oddExtendSecond`):
@@ -58,7 +58,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`):
+* `main.tex` (`arXiv:2206.02174v2`):
   - Section 1.1 (`(1.1)` / `\label{1.1}`) and Section 1.3, Definition `1.1` (`\label{def:1.3}`) and
     Theorem `1.2` (`\label{thm1.4}`): `qgswVelocityKernel`, `qgswVelocity`, `IsLpRegularSolution`,
     `orbitalNorm`, `orbitalDistDipole`.

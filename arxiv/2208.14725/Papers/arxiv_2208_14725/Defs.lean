@@ -260,9 +260,9 @@ theorem mem_sltLanguage_of_ge {k : ℕ} {B I E F : Set (List α)} {w : List α} 
 def IsFiniteOn (U : Finset α) (L : Language α) : Prop :=
   OverAlphabet U L ∧ (L : Set (List α)).Finite
 
-/-- `L` is monoidal with respect to alphabet `U`: `L = U*`. -/
+/-- `L` is monoidal with respect to nonempty finite alphabet `U`: `L = U*` (`U.Nonempty`). -/
 def IsMonoidalOn (U : Finset α) (L : Language α) : Prop :=
-  L = alphabetStar U
+  U.Nonempty ∧ L = alphabetStar U
 
 /-- `L` is nilpotent with respect to alphabet `U`: `L` or `U* \ L` is finite. -/
 def IsNilpotentOn (U : Finset α) (L : Language α) : Prop :=
@@ -403,7 +403,7 @@ theorem isDefiniteOn_overAlphabet {U : Finset α} {L : Language α}
 
 theorem isMonoidalOn_overAlphabet {U : Finset α} {L : Language α}
     (h : IsMonoidalOn U L) : OverAlphabet U L := by
-  rw [h]
+  rw [h.2]
   exact fun _ hw ↦ hw
 
 /-! ## Alphabet Restriction Equivalence for All 15 Families -/
@@ -531,7 +531,7 @@ theorem alphabetCompatible_fin : AlphabetCompatible (IsFiniteOn (α := α)) := b
 
 theorem alphabetCompatible_mon : AlphabetCompatible (IsMonoidalOn (α := α)) := by
   refine alphabetCompatible_of_restrict (fun _ _ h ↦ isMonoidalOn_overAlphabet h) ?_
-  intro U V L hV hU
+  intro U V L hV ⟨hUne, hU⟩
   have hUV : U ⊆ V := by
     intro a ha
     have hmem : [a] ∈ L := by
@@ -540,7 +540,7 @@ theorem alphabetCompatible_mon : AlphabetCompatible (IsMonoidalOn (α := α)) :=
       simp only [List.mem_singleton] at hc
       exact hc ▸ ha
     exact hV [a] hmem a (by simp)
-  exact ⟨U, hUV, hU⟩
+  exact ⟨U, hUV, hUne, hU⟩
 
 theorem alphabetCompatible_nil : AlphabetCompatible (IsNilpotentOn (α := α)) := by
   classical
@@ -1077,7 +1077,7 @@ theorem isFiniteOn_iff {U : Finset α} {L : Language α} :
     IsFiniteOn U L ↔ OverAlphabet U L ∧ (L : Set (List α)).Finite := Iff.rfl
 
 theorem isMonoidalOn_iff {U : Finset α} {L : Language α} :
-    IsMonoidalOn U L ↔ L = alphabetStar U := Iff.rfl
+    IsMonoidalOn U L ↔ U.Nonempty ∧ L = alphabetStar U := Iff.rfl
 
 theorem isNilpotentOn_iff {U : Finset α} {L : Language α} :
     IsNilpotentOn U L ↔

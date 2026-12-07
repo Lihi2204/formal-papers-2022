@@ -18,7 +18,7 @@ public import Papers.arxiv_2202_06880.SingleQueryStability
 
 Formalization of the remaining single-query ZoSS generalization theorems and corollaries from
 Nikolakakis, Haddadpour, Kalogerias, and Karbasi,
-*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v1`):
+*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v2`):
 
 - **Dimension- and query-free bounded nonconvex generalization (Corollary 1)**:
   `corollary1_dimensional_free` and `corollary1_canonical`, eliminating the factor
@@ -586,7 +586,7 @@ theorem theorem2_nonconvex_unbounded_constant_exp {Ω Z : Type*} [MeasurableSpac
   exact hgen.trans_eq (by field_simp)
 
 /-- **Unbounded Loss | Constant Stepsize (Unified Theorem 2):**
-combines both items of Eq. (25)–(26) of `arXiv:2202.06880v1` into a single compound statement. -/
+combines both items of Eq. (25)–(26) of `arXiv:2202.06880v2` into a single compound statement. -/
 theorem theorem2_unbounded_constant {Ω Z : Type*} [MeasurableSpace Ω] [MeasurableSpace Z]
     {P : Measure Ω} {D : Measure Z} [IsProbabilityMeasure P] [IsProbabilityMeasure D]
     {d n K T : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (hK : 1 ≤ K) (hT : 1 ≤ T)

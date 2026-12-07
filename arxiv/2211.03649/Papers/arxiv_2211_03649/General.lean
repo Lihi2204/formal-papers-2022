@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Charpenay, Maël le Treust, Aline
    Roumy, "Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information",
-   arXiv:2211.03649 (v1), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
+   arXiv:2211.03649 (v2), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Zero-Error Coding for Computing and General Characteristic Graph Formula
 
-Sections 2–3 of Charpenay–le Treust–Roumy (`arXiv:2211.03649v1`): $(n, R_n)$-zero-error source
+Sections 2–3 of Charpenay–le Treust–Roumy (`arXiv:2211.03649v2`): $(n, R_n)$-zero-error source
 codes (`ZeroErrorCode`) for computing $f(X_t, Y_t)$ with side information $g(Y_t)$ at the
 encoder and $Y_t$ at the decoder, achievable rates (`IsAchievableRate`), the optimal rate $R^*$
 (`optimalRate`), the $n$-letter characteristic graph $G_{[n]}$ (`charGraph`), and the general
@@ -38,7 +38,7 @@ asymptotic characterization $R^* = \lim_{n \to \infty} \frac{1}{n} H_\chi(G_{[n]
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2211.03649v1`), Sections 2–3:
+Corresponds to `main.tex` (`arXiv:2211.03649v2`), Sections 2–3:
 - `\label{section:nota}`, `\label{eq:zeroerr}`: `ZeroErrorCode`, `ZeroErrorCode.rate`,
   `IsAchievableRate`, `optimalRate`.
 - `\label{section:Gen}`, `\label{eq:GnB}`: `nInputPMF`,

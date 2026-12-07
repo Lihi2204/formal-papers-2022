@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Krishnendu De, Young Jin Suh, and Uday Chand De,
 "Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with
-different gradient solitons", arXiv:2202.03254 (v1), https://arxiv.org/abs/2202.03254 (DOI:
+different gradient solitons", arXiv:2202.03254 (v2), https://arxiv.org/abs/2202.03254 (DOI:
 10.1142/S0219887823501748). Original paper copyright (c) 2022 the author(s), licensed under CC BY
 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 Formalization of Section 5 of Krishnendu De, Young Jin Suh, and Uday Chand De,
 *Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with
-different gradient solitons* (`arXiv:2202.03254v1`), covering:
+different gradient solitons* (`arXiv:2202.03254v2`), covering:
 
 1. Covariant derivative of the Ricci operator $Q$ and the twice-contracted second Bianchi
    identities $3\,d\alpha_2(\rho) + \alpha_1\,\mathrm{div}\,\rho = 0$ and
@@ -68,7 +68,7 @@ different gradient solitons* (`arXiv:2202.03254v1`), covering:
 
 ## Source correspondence
 
-- `arXiv:2202.03254v1` (`gradient_soliton_in_F_R_-gravity.tex`),
+- `arXiv:2202.03254v2` (`gradient_soliton_in_F_R_-gravity.tex`),
   Section 5, Eqs. (5.2), (5.4), (5.5), (5.9)–(5.11) (, , ,
   –) and Theorem 5.1 (, lines 412–415):
   `leviCivitaConnection_lorentzGrad_perfectFluid_etaRicci`,
@@ -696,7 +696,7 @@ theorem exists_p_add_sigma_eq_const_of_isGradientEtaRicciSoliton [PreconnectedSp
     linarith
   · exact ⟨0, fun x ↦ False.elim (hne ⟨x⟩)⟩
 
-/-- **Theorem 5.1 (`arXiv:2202.03254v1`, , lines 412–415)**: on a connected
+/-- **Theorem 5.1 (`arXiv:2202.03254v2`, , lines 412–415)**: on a connected
 four-dimensional perfect fluid spacetime with constant scalar curvature `R₀` obeying `f(R)`-gravity
 (`f'(R₀) ≠ 0`) that admits a gradient `η`-Ricci soliton with `η = B` such that `α₂` and `ψ` are
 invariant under `ρ` (`dα₂(ρ) = 0` and `dψ(ρ) = 0`), either the spacetime satisfies the constant

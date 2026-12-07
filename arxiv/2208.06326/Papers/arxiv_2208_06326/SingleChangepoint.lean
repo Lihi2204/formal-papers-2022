@@ -21,7 +21,7 @@ import Mathlib.Probability.BorelCantelli
 # Single-Changepoint Testing, Projection Estimation, and Localization (Theorem 2, Prop. 3, Thm. 4)
 
 Finite-sample and almost-sure results for single-changepoint testing and projection localization
-in Gao and Wang (`arXiv:2208.06326v1`): `thm_test` (`\label{thm:test}`, plus tunable-constant
+in Gao and Wang (`arXiv:2208.06326v2`): `thm_test` (`\label{thm:test}`, plus tunable-constant
 `thm_test_of_const_ge`), `prop_projAngle` (`\label{Prop:ProjAngle}`, without `k ≤ p / 2`), and
 `thm_localisationRate2` (`\label{Thm:LocalisationRate2}`, without `k ≤ p / 2`).
 

@@ -42,7 +42,7 @@ polynomial reconstruction `discreteVolterraEval`, and existence with polynomial 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   Section 2 (`L169–191`) and Section 4.4 (`L1617–1668`).
 -/
 

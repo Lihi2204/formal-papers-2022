@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2208.09373"
     source_category: "arxiv"
     arxiv: "2208.09373"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Formalizes the revised main.tex manuscript (2023+, citing arXiv:2307.12646) titled 'A $2\\sqrt{2k}$-approximation algorithm for minimum power $k$ edge disjoint $st$-paths'; arXiv landing-page metadata retains the earlier title ('An $2\\sqrt{k}$-approximation algorithm for minimum power $k$ edge disjoint $st$ -paths')."
 

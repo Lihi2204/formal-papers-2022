@@ -23,9 +23,9 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Spectral Energy Budget, Energy Fluxes, and `\label{eq:enonlin}` Counterexample
+# Spectral Energy Budget, Energy Fluxes, and Eq. (6.22) Counterexample
 
-Sections 6.2.1–6.2.2 of `arXiv:2206.00414v2` on `V_d = [0, 1]^d` under
+Sections 6.3 (`arxiv-2.tex:432–506`) on `V_d = [0, 1]^d` under
 standard Lean axioms: spectral energy budget ODEs (`hasDerivAt_modeEnergy`,
 `hasDerivAt_shellEnergy`), fluxes `advectiveFlux` and `cubicFlux`
 (`tendsto_advectiveFlux_atTop_zero`, `tendsto_cubicFlux_atTop_neg`), time-averaged budget and
@@ -35,13 +35,13 @@ flux limits (`timeAvg_shell_budget`, `tendsto_timeAvgAdvectiveFlux_atTop_zero`,
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  `\label{subsec:seb}`, `\label{eq:flux}`.
+  Section 6.3, Eqs. (6.24)–(6.25).
 
 ## Formalization Notes
 
-* `\label{eq:enonlin}` (`arxiv-2.tex:454`) prints `T_\alpha = -2\alpha \mathcal{E}(k)` with a
-  minus sign, conflicting with `+\alpha \mathbf{u}`, `+T_\alpha(k)` in `\label{eq:enbudget}`
-  (`arxiv-2.tex:447`), the prose, and Fig. 6(a). The exact budget has
+* Eq. (6.22) (`arxiv-2.tex:454`) prints `T_\alpha = -2\alpha \mathcal{E}(k)` with a
+  minus sign, conflicting with `+\alpha \mathbf{u}`, `+T_\alpha(k)` in Eq. (6.19)
+  (`arxiv-2.tex:447`), the prose, and Fig. 3(a). The exact budget has
   `T_\alpha(k) = +2 \alpha_0 \mathcal{E}(k)`, and `not_spectralBudget_of_neg_activity_sign`
   disproves the minus sign on `uniformFrozenVelocity d P e₀`.
 -/
@@ -116,7 +116,7 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_modeEnergy {d : ℕ} {P : Dimensionle
     HasDerivAt (fun τ ↦ modeEnergy (u τ) n)
       (modeAdvectiveTransfer (u t) n - modeCubicDamping P (u t) n +
         2 * P.α₀ * modeEnergy (u t) n -
-        2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2 * kModSq n * modeEnergy (u t) n) t := by
+        2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2 * kModSq n * modeEnergy (u t) n) t := by
   refine (((hasDerivAt_norm_sq_euclideanℂ
     (hsol.hasDerivAt_vecMFourierCoeff hU ht n)).const_mul (1 / 2 : ℝ)).congr_of_eventuallyEq
     (Eventually.of_forall fun τ ↦ modeEnergy_apply (u τ) n)).congr_deriv ?_
@@ -132,18 +132,18 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_modeEnergy {d : ℕ} {P : Dimensionle
     exact (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin d))).symm.continuous.comp
       ((hp_cd.fderiv_right (m := 1) (by norm_num)).continuous)
   have hp0 := hu_per.const_smul P.α₀
-  have hp1 := hu_per.laplacian.const_smul P.Re_ν⁻¹
-  have hp2 := (isSpatiallyPeriodic_cubic hu_per).const_smul P.Re_β
+  have hp1 := hu_per.laplacian.const_smul P.Reν⁻¹
+  have hp2 := (isSpatiallyPeriodic_cubic hu_per).const_smul P.Reβ
   have hc0 := hu_cont.const_smul P.α₀
-  have hc1 := (hu_cd.of_le (by norm_num)).continuous_laplacian.const_smul P.Re_ν⁻¹
-  have hc2 := ((hu_cont.norm.pow 2).smul hu_cont).const_smul P.Re_β
+  have hc1 := (hu_cd.of_le (by norm_num)).continuous_laplacian.const_smul P.Reν⁻¹
+  have hc2 := ((hu_cont.norm.pow 2).smul hu_cont).const_smul P.Reβ
   have hpde_eq : timeDerivVec u t = fun x ↦
-      (P.α₀ • u t x + P.Re_ν⁻¹ • Δ (u t) x - P.Re_β • (‖u t x‖ ^ 2 • u t x)) -
+      (P.α₀ • u t x + P.Reν⁻¹ • Δ (u t) x - P.Reβ • (‖u t x‖ ^ 2 • u t x)) -
         TauCeti.PDE.directionalConvection (u t) (u t) x - ∇ (p t) x := funext fun x ↦ by
     have hpde := hsol.pde t ht x; abel_nf at hpde ⊢; rw [← hpde]; abel
   have hdt_coeff : vecMFourierCoeff (timeDerivVec u t) n =
-      P.α₀ • vecMFourierCoeff (u t) n + P.Re_ν⁻¹ • vecMFourierCoeff (Δ (u t)) n -
-        P.Re_β • vecMFourierCoeff (fun x ↦ ‖u t x‖ ^ 2 • u t x) n -
+      P.α₀ • vecMFourierCoeff (u t) n + P.Reν⁻¹ • vecMFourierCoeff (Δ (u t)) n -
+        P.Reβ • vecMFourierCoeff (fun x ↦ ‖u t x‖ ^ 2 • u t x) n -
         vecMFourierCoeff (TauCeti.PDE.directionalConvection (u t) (u t)) n -
         vecMFourierCoeff (∇ (p t)) n := by
     rw [hpde_eq,
@@ -258,7 +258,7 @@ theorem hasSum_shellCubicDamping_eq {d : ℕ} (P : DimensionlessITT)
     {u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     (hu_per : IsSpatiallyPeriodic 1 u) (hu_cd : ContDiff ℝ 1 u)
     (hdiv : ∀ x, TauCeti.PDE.pointwiseDiv u x = 0) :
-    HasSum (shellCubicDamping P u) (P.Re_β * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)) := by
+    HasSum (shellCubicDamping P u) (P.Reβ * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)) := by
   have hparse := hasSum_inner_vecMFourierCoeff hu_per (isSpatiallyPeriodic_cubic hu_per)
     hu_cd.continuous ((hu_cd.continuous.norm.pow 2).smul hu_cd.continuous)
   have hint_eq : ∫ x in unitPeriodicBox d, ⟪u x, ‖u x‖ ^ 2 • u x⟫_ℝ =
@@ -268,8 +268,8 @@ theorem hasSum_shellCubicDamping_eq {d : ℕ} (P : DimensionlessITT)
       Real.rpow_natCast]; ring
   rw [hint_eq] at hparse
   have hmode : HasSum (modeCubicDamping P u)
-      (P.Re_β * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)) := by
-    refine (hparse.mul_left P.Re_β).congr_fun fun n ↦ ?_
+      (P.Reβ * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)) := by
+    refine (hparse.mul_left P.Reβ).congr_fun fun n ↦ ?_
     rw [modeCubicDamping_apply, ← transverseProj_inner_left,
       transverseProj_vecMFourierCoeff_eq_self hu_per hu_cd hdiv n]
   exact (hasSum_shellFinset_of_hasSum hmode).congr_fun fun k ↦ shellCubicDamping_apply P u k
@@ -282,20 +282,20 @@ theorem tendsto_cubicFlux_atTop_neg {d : ℕ} (P : DimensionlessITT)
     (hu_per : IsSpatiallyPeriodic 1 u) (hu_cd : ContDiff ℝ 1 u)
     (hdiv : ∀ x, TauCeti.PDE.pointwiseDiv u x = 0) :
     Tendsto (cubicFlux P u) Filter.atTop
-        (𝓝 (-(P.Re_β * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)))) ∧
-      -(P.Re_β * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)) ≤ 0 ∧
+        (𝓝 (-(P.Reβ * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)))) ∧
+      -(P.Reβ * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)) ≤ 0 ∧
       (0 < totalKineticEnergy u →
-        -(P.Re_β * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)) < 0) := by
+        -(P.Reβ * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ)) < 0) := by
   have hlim := ((hasSum_shellCubicDamping_eq P hu_per hu_cd hdiv).tendsto_sum_nat.comp
     (tendsto_add_atTop_nat 1)).neg
-  have hnonneg : 0 ≤ P.Re_β * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ) :=
-    mul_nonneg P.Re_β_pos.le (setIntegral_nonneg (measurableSet_unitPeriodicBox d)
+  have hnonneg : 0 ≤ P.Reβ * ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ) :=
+    mul_nonneg P.Reβ_pos.le (setIntegral_nonneg (measurableSet_unitPeriodicBox d)
       fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
   refine ⟨hlim.congr fun K ↦ (cubicFlux_apply P u K).symm, neg_nonpos.mpr hnonneg, fun hE ↦ ?_⟩
   have hH0 : 0 < sobolevH 0 u := by rw [totalKineticEnergy_apply] at hE; linarith
   have hl4 : 0 < ∫ x in unitPeriodicBox d, ‖u x‖ ^ (4 : ℝ) :=
     lt_of_lt_of_le (sq_pos_of_pos hH0) (sobolevH_zero_sq_le_integral_norm_pow_four hu_cd.continuous)
-  linarith [mul_pos P.Re_β_pos hl4]
+  linarith [mul_pos P.Reβ_pos hl4]
 
 /-- Finite-`T` time-averaged shell energy spectrum `\langle \mathcal{E}(k)\rangle_T`. -/
 def timeAvgShellEnergy {d : ℕ} (T : ℝ)
@@ -519,7 +519,7 @@ private lemma IsPeriodicITTSolutionOn.continuousOn_shell_terms {d : ℕ} {P : Di
       fun t _ ↦ modeAdvectiveTransfer_apply (u t) n
   have hmodeCub : ∀ n : Fin d → ℤ,
       ContinuousOn (fun t ↦ modeCubicDamping P (u t) n) (Set.Icc 0 T) := fun n ↦
-    ((continuousOn_const (c := P.Re_β)).mul (Complex.reCLM.continuous.comp_continuousOn
+    ((continuousOn_const (c := P.Reβ)).mul (Complex.reCLM.continuous.comp_continuousOn
       ((hu_c n).inner ((transverseProj n).continuous.comp_continuousOn (hcub_c n))))).congr
       fun t _ ↦ modeCubicDamping_apply P (u t) n
   refine ⟨(continuousOn_finsetSum (shellFinset d k) fun n _ ↦ hmodeAdv n).congr
@@ -528,7 +528,7 @@ private lemma IsPeriodicITTSolutionOn.continuousOn_shell_terms {d : ℕ} {P : Di
       fun t _ ↦ shellCubicDamping_apply P (u t) k,
     ((continuousOn_const (c := 2 * P.α₀)).mul hshellE).congr
       fun t _ ↦ shellActivitySource_apply P (u t) k,
-    ((continuousOn_const (c := 2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2)).mul
+    ((continuousOn_const (c := 2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2)).mul
       (continuousOn_finsetSum (shellFinset d k) fun n _ ↦
         (continuousOn_const (c := kModSq n)).mul (hmodeE n))).congr
       fun t _ ↦ shellViscousDissipation_apply P (u t) k⟩
@@ -673,8 +673,8 @@ theorem IsPeriodicITTSolutionOn.tendsto_timeAvgCubicFlux_atTop {d : ℕ}
     (hsol : IsPeriodicITTSolutionOn d P U u p) {T : ℝ} (hT : 0 < T)
     (hsub : Set.Icc 0 T ⊆ U) :
     Tendsto (timeAvgCubicFlux P T u) Filter.atTop
-        (𝓝 (-(P.Re_β * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))))) ∧
-      -(P.Re_β * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) ≤ 0 := by
+        (𝓝 (-(P.Reβ * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))))) ∧
+      -(P.Reβ * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) ≤ 0 := by
   have hu_joint := hsol.continuousOn_joint_u hU hsub
   have hcub_cont : ∀ t ∈ Set.Icc 0 T, Continuous (fun x ↦ ‖u t x‖ ^ 2 • u t x) := fun t ht ↦
     ((hsol.u_spatial_smooth t (hsub ht)).continuous.norm.pow 2).smul
@@ -682,36 +682,36 @@ theorem IsPeriodicITTSolutionOn.tendsto_timeAvgCubicFlux_atTop {d : ℕ}
   obtain ⟨C₁, hC₁⟩ := sobolevH_zero_bdd_of_joint
     (fun t ht ↦ (hsol.u_spatial_smooth t (hsub ht)).continuous) hu_joint
   obtain ⟨C₃, hC₃⟩ := sobolevH_zero_bdd_of_joint hcub_cont ((hu_joint.norm.pow 2).smul hu_joint)
-  have haux := tendsto_timeAvg_flux_aux hT (C := P.Re_β * ((1 / 2 : ℝ) * (C₁ + C₃)))
+  have haux := tendsto_timeAvg_flux_aux hT (C := P.Reβ * ((1 / 2 : ℝ) * (C₁ + C₃)))
     (fun t k ↦ shellCubicDamping P (u t) k) (fun t K ↦ cubicFlux P (u t) K)
-    (fun t ↦ -(P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)))
+    (fun t ↦ -(P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)))
     (fun t K ↦ cubicFlux_apply P (u t) K) (fun k ↦ (hsol.continuousOn_shell_terms hU hsub k).2.1)
     (fun K t ht ↦ by
       have hu_per := hsol.u_periodic t (hsub ht)
-      rw [Real.norm_eq_abs, show cubicFlux P (u t) K = -(P.Re_β * ∑ k ∈ Finset.range (K + 1),
+      rw [Real.norm_eq_abs, show cubicFlux P (u t) K = -(P.Reβ * ∑ k ∈ Finset.range (K + 1),
           ∑ n ∈ shellFinset d k, (⟪vecMFourierCoeff (u t) n, transverseProj n
             (vecMFourierCoeff (fun x ↦ ‖u t x‖ ^ 2 • u t x) n)⟫_ℂ).re) by
           simp [cubicFlux_apply, shellCubicDamping_apply, modeCubicDamping_apply, Finset.mul_sum],
-        abs_neg, abs_mul, abs_of_pos P.Re_β_pos]
+        abs_neg, abs_mul, abs_of_pos P.Reβ_pos]
       refine mul_le_mul_of_nonneg_left ((abs_sum_shell_inner_le hu_per
         ((hsol.u_spatial_smooth t (hsub ht)).of_le (by norm_num)) (hsol.div_free t (hsub ht))
         (isSpatiallyPeriodic_cubic hu_per) (hcub_cont t ht) K).trans
         (mul_le_mul_of_nonneg_left (add_le_add (hC₁ t ht) (hC₃ t ht)) (by norm_num)))
-        P.Re_β_pos.le)
+        P.Reβ_pos.le)
     (fun t ht ↦ (tendsto_cubicFlux_atTop_neg P (hsol.u_periodic t (hsub ht))
       ((hsol.u_spatial_smooth t (hsub ht)).of_le (by norm_num)) (hsol.div_free t (hsub ht))).1)
   have hlim_eq : T⁻¹ * ∫ t in Set.Ioc 0 T,
-      -(P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) =
-      -(P.Re_β * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) := by
+      -(P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) =
+      -(P.Reβ * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) := by
     rw [integral_neg, integral_const_mul, ← intervalIntegral.integral_of_le hT.le, timeAvg_apply]
     ring
   rw [hlim_eq] at haux
   exact ⟨haux.congr fun K ↦ (timeAvgCubicFlux_apply P T u K).symm,
-    neg_nonpos.mpr (mul_nonneg P.Re_β_pos.le (timeAvg_nonneg hT fun _ _ ↦
+    neg_nonpos.mpr (mul_nonneg P.Reβ_pos.le (timeAvg_nonneg hT fun _ _ ↦
       setIntegral_nonneg (measurableSet_unitPeriodicBox d)
         fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _))⟩
 
-/-! ### 6. Counterexample to `\label{eq:enonlin}` (`T_\alpha = -2\alpha \mathcal{E}(k)`) -/
+/-! ### 6. Counterexample to Eq. (6.22) (`T_\alpha = -2\alpha \mathcal{E}(k)`) -/
 
 /-- The `k = 0` shell energy of `uniformFrozenVelocity d P e₀` equals `\mathcal{A}_0 / 2 > 0`. -/
 theorem shellEnergy_uniformFrozenVelocity_zero {d : ℕ} (P : DimensionlessITT)
@@ -733,12 +733,12 @@ theorem shellEnergy_uniformFrozenVelocity_zero {d : ℕ} (P : DimensionlessITT)
     simp_rw [hcomp, mul_pow, Real.sq_sqrt P.activityParam_pos.le, ← Finset.mul_sum, he2, mul_one]
   rw [hnorm]; ring
 
-/-- Counterexample disproving `\label{eq:enonlin}` (`arxiv-2.tex:454`,
+/-- Counterexample disproving Eq. (6.22) (`arxiv-2.tex:454`,
 `T_\alpha = -2 \alpha \mathcal{E}(k)`): on `uniformFrozenVelocity d P e₀`, every `k = 0` spectral
 budget quantity is constant with `\mathcal{E}(0) = \mathcal{A}_0 / 2 > 0`,
 `\partial_t \mathcal{E}(0) = 0`, `T(0) = 0`, `D_\nu(0) = 0`, and
 `T_\beta(0) = 2 \alpha_0 \mathcal{E}(0) > 0`, so substituting `-2 \alpha_0 \mathcal{E}(0)` into
-`\label{eq:enbudget}` (`arxiv-2.tex:447`) yields `-4 \alpha_0 \mathcal{E}(0) < 0 \ne 0`, whereas
+Eq. (6.19) (`arxiv-2.tex:447`) yields `-4 \alpha_0 \mathcal{E}(0) < 0 \ne 0`, whereas
 `+2 \alpha_0 \mathcal{E}(0)` holds identically. -/
 theorem not_spectralBudget_of_neg_activity_sign {d : ℕ} (hd : 0 < d) (P : DimensionlessITT) :
     ∃ u : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d),

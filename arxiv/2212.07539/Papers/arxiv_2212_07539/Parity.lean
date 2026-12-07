@@ -40,10 +40,10 @@ Formalizes Sections 1.1, 1.2, and 2 of John Cullinan, *"On the Irreducibility of
 Polynomials"* (`arXiv:2212.07539v1`, `main.tex`):
 * Unnumbered Jacobi relation `K_n^{(t)}(x) = 2^n P_n^{(t - x - n, x - n)}(0)` (lines 213–215):
   `krawtchoukEval_two_eq_jacobiEval` and `binaryKrawtchouk_eq_jacobi`.
-* Equations `(1.2.4)`–`(1.2.5)` (`\label{underlying}`, lines 331–334): `underlyingKrawtchouk`,
+* Equations `(1.2.4)`–`(1.2.5)` (lines 331–334): `underlyingKrawtchouk`,
   `underlyingKrawtchouk_zero_comp_sq`, `X_mul_underlyingKrawtchouk_one_comp_sq`, and
   `X_pow_mul_underlyingKrawtchouk_comp_sq`.
-* Lemma `2.0.1` (`\label{evenoddlem}`, lines 366–418): `eval_binaryKrawtchouk_neg_add_half`,
+* Lemma `2.0.1` (lines 366–418): `eval_binaryKrawtchouk_neg_add_half`,
   `comp_binaryKrawtchouk_neg_X_add_half`, and `coeff_binaryKrawtchouk_comp_add_half_eq_zero`.
 -/
 

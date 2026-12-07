@@ -88,7 +88,7 @@ theorem ic_mon_subset_ic_comb : (IC (α := α) MON) ⊆ IC COMB := by
     · have hpMon := (hValid.2 p hp).2.1
       rw [mem_mon_iff] at hpMon
       rcases hpMon with ⟨U, hU⟩
-      rw [isMonoidalOn_iff] at hU
+      rcases isMonoidalOn_iff.mp hU with ⟨_, hU⟩
       have hsub : U ⊆ G.alphabet := fun a ha ↦ by
         have hmem : [a] ∈ p.selection := by
           rw [hU]; exact mem_alphabetStar.mpr (fun z hz ↦ by
@@ -262,7 +262,8 @@ theorem ic_mon_not_fin {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a �
     rcases hq with rfl | rfl
     · refine ⟨overAlphabet_iff.mpr (fun w hw ↦ mem_alphabetStar.mpr (fun z hz ↦
           (Finset.mem_singleton.mp (mem_alphabetStar.mp hw z hz)) ▸ hbV)),
-        mem_mon_iff.mpr ⟨{b}, isMonoidalOn_iff.mpr rfl⟩, fun ctx hctx ↦ ?_⟩
+        mem_mon_iff.mpr ⟨{b}, isMonoidalOn_iff.mpr ⟨Finset.singleton_nonempty b, rfl⟩⟩,
+        fun ctx hctx ↦ ?_⟩
       simp only [p1, List.mem_singleton] at hctx; subst hctx
       exact ⟨mem_alphabetStar.mpr (fun z hz ↦ by
           simp only [List.mem_singleton] at hz; exact hz ▸ haV),
@@ -270,7 +271,8 @@ theorem ic_mon_not_fin {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a �
           simp only [List.mem_singleton] at hz; exact hz ▸ hcV)⟩
     · refine ⟨overAlphabet_iff.mpr (fun w hw ↦ mem_alphabetStar.mpr (fun z hz ↦
           (Finset.mem_singleton.mp (mem_alphabetStar.mp hw z hz)) ▸ hcV)),
-        mem_mon_iff.mpr ⟨{c}, isMonoidalOn_iff.mpr rfl⟩, fun ctx hctx ↦ ?_⟩
+        mem_mon_iff.mpr ⟨{c}, isMonoidalOn_iff.mpr ⟨Finset.singleton_nonempty c, rfl⟩⟩,
+        fun ctx hctx ↦ ?_⟩
       simp only [p2, List.mem_singleton] at hctx; subst hctx
       exact ⟨mem_alphabetStar.mpr (fun z hz ↦ by
           simp only [List.mem_singleton] at hz; exact hz ▸ hbV),
@@ -735,7 +737,7 @@ theorem ic_fin_comb_not_mon_not_suf {a b c : α} (hab : a ≠ b) (hac : a ≠ c)
               ⟨[], nil_mem_alphabetStar V, c, by simp, rfl⟩, ([a], [b]), by simp, rfl⟩)
   · exact hNotNilSel (fun S hS _ _ ↦ by
       obtain ⟨U, hU⟩ := mem_mon_iff.mp hS
-      rw [isMonoidalOn_iff.mp hU]; exact nil_mem_alphabetStar U)
+      rw [(isMonoidalOn_iff.mp hU).2]; exact nil_mem_alphabetStar U)
   · exact hNotNilSel (fun S hS w hw ↦ by
       obtain ⟨U, hU⟩ := mem_suf_iff.mp hS
       exact (isSuffixClosedOn_iff.mp hU).2 w [] (by simpa using hw))

@@ -39,8 +39,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Section 3, `\label{eigenvectors_separable}` (`MAIN_IFAC_draft.tex`,
-  lines 391–412): Lemma 1 and its repaired product-state and convex-mixture characterizations.
+- Section 3, Lemma 1 and Eqs. (15)–(16) (`MAIN_IFAC_draft.tex`, lines 391–412): Lemma 1 and its
+  repaired product-state and convex-mixture characterizations.
 
 ## Formalization Notes
 
@@ -53,7 +53,7 @@ standard Lean axioms.
   counterexamples are proved in `Errata.lean` and documented in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -196,7 +196,7 @@ theorem optimalAttackerAlt_eq_piKronecker_iff [Nonempty m]
     (hP.smul (IsSelfAdjoint.all β⁻¹)).sub
       (Matrix.isHermitian_iff_isSelfAdjoint.mpr (cfc_predicate _ _))
   have hneg : -H = cfc Real.log (tensorState n ρ₁) - β⁻¹ • P := neg_sub _ _
-  rw [← hneg, ← gibbsDensity_eq_piKronecker_iff n hH]
+  rw [← hneg, optimalAttackerAlt_def, ← gibbsDensity_eq_piKronecker_iff n hH]
   constructor
   · rintro ⟨α, hα_dens, heq⟩
     refine ⟨α, fun i ↦ ⟨hα_dens i, ?_⟩, heq⟩
@@ -231,7 +231,7 @@ theorem isConvexProductSeparable_def (n : ℕ) (σ : Matrix (Fin n → m) (Fin n
       (∃ (κ : Type u) (_ : Fintype κ) (w : κ → ℝ) (α : κ → Fin n → Matrix m m 𝕜),
         (∀ k, 0 ≤ w k) ∧ ∑ k, w k = 1 ∧
         (∀ k i, (α k i).IsDensityMatrix) ∧
-        σ = ∑ k, w k • Matrix.piKronecker (α k)) := rfl
+        σ = ∑ k, w k • Matrix.piKronecker (α k)) := by rfl
 
 variable [DecidableEq m]
 

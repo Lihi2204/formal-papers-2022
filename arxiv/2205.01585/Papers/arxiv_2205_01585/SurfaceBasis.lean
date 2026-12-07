@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ Normalized Kirchhoff–Lamb normal modes $\Phi_n$ and flat-surface eigenfunction
 normalization factors, rest-surface derivative laws, zero-mean and $L^2([-B, B])$ orthonormality
 properties, triple surface overlap integrals, cubic interaction tensors $\mathcal{A}, \mathcal{B}$,
 and finite-mode spectral ODE right-hand sides for Panayotaros and Vargas-Magaña, *Water wave
-problem with inclined walls* (`arXiv:2205.01585v1`), §2.5, §2.7, §3.1, and Appendix.
+problem with inclined walls* (`arXiv:2205.01585v2`), §2.5, §2.7, §3.1, and Appendix.
 
 ## Main declarations
 

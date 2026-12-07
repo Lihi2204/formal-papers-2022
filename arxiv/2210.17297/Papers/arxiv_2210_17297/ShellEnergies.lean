@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 Formalizes the spherical-shell surface mass integral, kinetic energy, and Rayleigh–Ritz elastic
 mass matrix (Section 2.3), and axisymmetric membrane strains, elastic stiffness matrix, and
 gravitational potential energy (Section 2.4) of Mohamed A. Shabara and Ossama Abdelkhalik, *Dynamic
-modeling of the motions of variable-shape wave energy converters*, `arXiv:2210.17297v1`, under
+modeling of the motions of variable-shape wave energy converters*, `arXiv:2210.17297v3`, under
 standard Lean axioms.
 
 ## Main declarations
@@ -43,13 +43,13 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `Main_File.tex` (`arXiv:2210.17297v1`): Section 2.3
+* `Main_File.tex` (`arXiv:2210.17297v3`): Section 2.3
   (`\label{eq:32_3}`, lines 371–386) and Section 2.4
   (`\label{eq:15.1}`–`\label{eq:29}`, lines 388–422).
 
 ## Formalization Notes
 
-In Section 2.4 (`arXiv:2210.17297v1`, line 412 vs. `\label{eq:19}`, lines 405–407), lines 405–406
+In Section 2.4 (`arXiv:2210.17297v3`, line 412 vs. `\label{eq:19}`, lines 405–407), lines 405–406
 write $\nu(\zeta_{\phi\phi}^T\zeta_{\theta\theta} + \zeta_{\theta\theta}^T\zeta_{\phi\phi})$
 matching `\eqref{eq:18}`, whereas line 412 prints
 $\nu(\zeta_{\phi\phi}^T\zeta_{\phi\phi} + \zeta_{\theta\theta}^T\zeta_{\theta\theta})$, disagreeing

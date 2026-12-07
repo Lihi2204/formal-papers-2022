@@ -7,13 +7,13 @@ public import Papers.arxiv_2208_05765.ComplexFuzzySets
 # Graded Complex Intuitionistic Fuzzy Vector Subspaces, Level Cuts, and Complements
 
 Formalization of Section 3.1 of Ameer Jaber, *On Complex Intuitionistic Fuzzy Lie
-Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`,
+Sub-superalgebras* (`arXiv:2208.05765v2`, `main.tex`,
 `lines 181–349`).
 
 ## Main declarations
 
 - `cifExtendEven`, `cifExtendOdd`: zero/top extensions `𝔞₀` and `𝔞₁` of CIF vector subspaces
-  on the even and odd homogeneous pieces `ℒ 0` and `ℒ 1` (`\label{def-2}`, `main.tex:183–197`).
+  on the even and odd homogeneous pieces `ℒ 0` and `ℒ 1` (Definition 3.1, `main.tex:183–197`).
 - `IsZ2GradedCIFVectorSubspace`, `isZ2GradedCIFVectorSubspace_iff`: `ℤ₂`-graded CIF vector
   subspaces and their componentwise decomposition `λ_A(x) = λ_{A₀}(x₀) ∧ λ_{A₁}(x₁)`
   (`main.tex:197–212`).
@@ -44,7 +44,7 @@ Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`,
   `main.tex:315` for reconstructing a normalized CIF Lie sub-superalgebra from its level cuts.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_05765
 
@@ -56,9 +56,9 @@ section Z2Graded
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 variable (ℒ : ZMod 2 → Submodule K V)
 
-/-- Extension `𝔞₀` of a CIF set `A₀` on the even piece `ℒ 0` to `V` (`\label{def-2}`,
+/-- Extension `𝔞₀` of a CIF set `A₀` on the even piece `ℒ 0` to `V` (Definition 3.1,
 `main.tex:184–188`). -/
-noncomputable def cifExtendEven (A₀ : CIFSet (ℒ 0)) : CIFSet V where
+@[expose] noncomputable def cifExtendEven (A₀ : CIFSet (ℒ 0)) : CIFSet V where
   mem x := by
     classical
     exact if hx : x ∈ ℒ 0 then A₀.mem ⟨x, hx⟩ else ⊥
@@ -91,9 +91,9 @@ noncomputable def cifExtendEven (A₀ : CIFSet (ℒ 0)) : CIFSet V where
     (cifExtendEven ℒ A₀).nonMem x = ⊤ := by
   classical simp [cifExtendEven, hx]
 
-/-- Extension `𝔞₁` of a CIF set `A₁` on the odd piece `ℒ 1` to `V` (`\label{def-2}`,
+/-- Extension `𝔞₁` of a CIF set `A₁` on the odd piece `ℒ 1` to `V` (Definition 3.1,
 `main.tex:189–194`). -/
-noncomputable def cifExtendOdd (A₁ : CIFSet (ℒ 1)) : CIFSet V where
+@[expose] noncomputable def cifExtendOdd (A₁ : CIFSet (ℒ 1)) : CIFSet V where
   mem x := by
     classical
     exact if hx : x ∈ ℒ 1 then A₁.mem ⟨x, hx⟩ else ⊥
@@ -192,14 +192,21 @@ theorem isCIFVectorSubspace_cifExtendOdd {A₁ : CIFSet (ℒ 1)}
 
 variable [DirectSum.Decomposition ℒ]
 
-/-- Disjointness `𝔞₀ ⊓ 𝔞₁ = (0, 1)` off `0` (`main.tex:196–197`). -/
-theorem isCIFDirectSum_cifExtend (A₀ : CIFSet (ℒ 0)) (A₁ : CIFSet (ℒ 1)) :
+/-- Disjointness `𝔞₀ ⊓ 𝔞₁ = (1, 0)` at `0` and `(0, 1)` off `0` (`main.tex:196–197`). -/
+theorem isCIFDirectSum_cifExtend {A₀ : CIFSet (ℒ 0)} {A₁ : CIFSet (ℒ 1)}
+    (hA₀ : IsCIFVectorSubspace K A₀) (hA₁ : IsCIFVectorSubspace K A₁) :
     IsCIFDirectSum (cifExtendEven ℒ A₀) (cifExtendOdd ℒ A₁) := by
-  intro x hx0
-  by_cases hx : x ∈ ℒ 0
-  · have hx1 : x ∉ ℒ 1 := fun h1 ↦ hx0 (eq_zero_of_mem_of_mem_add_one ℒ hx h1)
-    simp [hx, hx1]
-  · simp [hx]
+  refine ⟨⟨?_, ?_⟩, fun x hx0 ↦ ?_⟩
+  · rw [CIFSet.inf_mem, cifExtendEven_mem_of_mem ℒ A₀ (zero_mem _),
+      cifExtendOdd_mem_of_mem ℒ A₁ (zero_mem _)]
+    exact inf_eq_top_iff.mpr ⟨hA₀.mem_zero, hA₁.mem_zero⟩
+  · rw [CIFSet.inf_nonMem, cifExtendEven_nonMem_of_mem ℒ A₀ (zero_mem _),
+      cifExtendOdd_nonMem_of_mem ℒ A₁ (zero_mem _)]
+    exact sup_eq_bot_iff.mpr ⟨hA₀.nonMem_zero, hA₁.nonMem_zero⟩
+  · by_cases hx : x ∈ ℒ 0
+    · have hx1 : x ∉ ℒ 1 := fun h1 ↦ hx0 (eq_zero_of_mem_of_mem_add_one ℒ hx h1)
+      simp [hx, hx1]
+    · simp [hx]
 
 /-- Remark 3.2(1) (`main.tex:198–208`): membership of `A₀ ⊕ A₁ = 𝔞₀ + 𝔞₁` evaluates at `x` as
 `A₀.mem (x₀) ⊓ A₁.mem (x₁)`. -/
@@ -261,8 +268,8 @@ end Z2Graded
 
 /-- A CIF vector subspace `A` of `(V, ℒ)` is `ℤ₂`-graded (`main.tex:197`) if it decomposes as
 `A = A₀ ⊕ A₁ = 𝔞₀ + 𝔞₁` for CIF vector subspaces `A₀` of `ℒ 0` and `A₁` of `ℒ 1`. -/
-def IsZ2GradedCIFVectorSubspace (K : Type*) {V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (ℒ : ZMod 2 → Submodule K V) (A : CIFSet V) : Prop :=
+@[expose] def IsZ2GradedCIFVectorSubspace (K : Type*) {V : Type*} [Field K] [AddCommGroup V]
+    [Module K V] (ℒ : ZMod 2 → Submodule K V) (A : CIFSet V) : Prop :=
   IsCIFVectorSubspace K A ∧
     ∃ (A₀ : CIFSet (ℒ 0)) (A₁ : CIFSet (ℒ 1)),
       IsCIFVectorSubspace K A₀ ∧ IsCIFVectorSubspace K A₁ ∧
@@ -326,14 +333,14 @@ variable (K : Type*) {V : Type*} [Field K] [AddCommGroup V] [Module K V]
 variable (ℒ : ZMod 2 → Submodule K V) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
 /-- Complex intuitionistic fuzzy (CIF) Lie sub-superalgebra of `(V, ℒ)` (`main.tex:213–217`). -/
-def IsCIFLieSubsuperalgebra (A : CIFSet V) : Prop :=
+@[expose] def IsCIFLieSubsuperalgebra (A : CIFSet V) : Prop :=
   IsZ2GradedCIFVectorSubspace K ℒ A ∧
     ∀ x y : V,
       A.mem x ⊓ A.mem y ≤ A.mem (LieSuperalgebra.bracket ℒ x y) ∧
         A.nonMem (LieSuperalgebra.bracket ℒ x y) ≤ A.nonMem x ⊔ A.nonMem y
 
 /-- Complex intuitionistic fuzzy (CIF) ideal of `(V, ℒ)` (`main.tex:217–218`). -/
-def IsCIFIdeal (A : CIFSet V) : Prop :=
+@[expose] def IsCIFIdeal (A : CIFSet V) : Prop :=
   IsZ2GradedCIFVectorSubspace K ℒ A ∧
     ∀ x y : V,
       A.mem x ⊔ A.mem y ≤ A.mem (LieSuperalgebra.bracket ℒ x y) ∧
@@ -346,11 +353,11 @@ theorem IsCIFIdeal.isCIFLieSubsuperalgebra {A : CIFSet V} (hA : IsCIFIdeal K ℒ
     ⟨inf_le_sup.trans (hA.2 x y).1, (hA.2 x y).2.trans inf_le_sup⟩⟩
 
 /-- Ordinary `ℤ₂`-graded Lie sub-superalgebra predicate on `Submodule K V` (`main.tex:233`). -/
-def IsLieSubsuperalgebra (S : Submodule K V) : Prop :=
+@[expose] def IsLieSubsuperalgebra (S : Submodule K V) : Prop :=
   IsGradedSubmodule ℒ S ∧ ∀ x ∈ S, ∀ y ∈ S, LieSuperalgebra.bracket ℒ x y ∈ S
 
 /-- Ordinary `ℤ₂`-graded Lie superideal predicate on `Submodule K V` (`main.tex:233`). -/
-def IsLieSuperideal (S : Submodule K V) : Prop :=
+@[expose] def IsLieSuperideal (S : Submodule K V) : Prop :=
   IsGradedSubmodule ℒ S ∧ ∀ x y : V, (x ∈ S ∨ y ∈ S) → LieSuperalgebra.bracket ℒ x y ∈ S
 
 /-- Every Lie superideal is a Lie sub-superalgebra. -/
@@ -364,11 +371,11 @@ section LevelCuts
 variable {V : Type*}
 
 /-- Image `Im(λ) ⊆ [0, 1] × [0, 1]` of a complex fuzzy membership function `λ` (`main.tex:224`). -/
-def complexFuzzyImage (μ : V → ComplexFuzzyGrade) : Set ComplexFuzzyGrade :=
+@[expose] def complexFuzzyImage (μ : V → ComplexFuzzyGrade) : Set ComplexFuzzyGrade :=
   Set.range μ
 
 /-- Upper `(t, s)`-level cut `U(λ, (t, s)) = {x ∈ V | (t, s) ≤ λ(x)}` (`main.tex:228`). -/
-def upperLevelCut (μ : V → ComplexFuzzyGrade) (p : ComplexFuzzyGrade) : Set V :=
+@[expose] def upperLevelCut (μ : V → ComplexFuzzyGrade) (p : ComplexFuzzyGrade) : Set V :=
   {x : V | p ≤ μ x}
 
 /-- Membership in `upperLevelCut μ p`. -/
@@ -376,7 +383,7 @@ def upperLevelCut (μ : V → ComplexFuzzyGrade) (p : ComplexFuzzyGrade) : Set V
     {x : V} : x ∈ upperLevelCut μ p ↔ p ≤ μ x := Iff.rfl
 
 /-- Lower `(t, s)`-level cut `L(λ, (t, s)) = {x ∈ V | λ(x) ≤ (t, s)}` (`main.tex:229`). -/
-def lowerLevelCut (μ : V → ComplexFuzzyGrade) (p : ComplexFuzzyGrade) : Set V :=
+@[expose] def lowerLevelCut (μ : V → ComplexFuzzyGrade) (p : ComplexFuzzyGrade) : Set V :=
   {x : V | μ x ≤ p}
 
 /-- Membership in `lowerLevelCut μ p`. -/
@@ -389,16 +396,18 @@ section LevelCutTheorems
 variable (K : Type*) {V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 /-- Upper `(t, s)`-level cut of a CIF vector subspace as a `K`-submodule when `p ≤ A.mem 0`. -/
-def IsCIFVectorSubspace.upperLevelCutSubmodule {A : CIFSet V} (hA : IsCIFVectorSubspace K A)
-    (p : ComplexFuzzyGrade) (hp : p ≤ A.mem 0) : Submodule K V where
+@[expose] def IsCIFVectorSubspace.upperLevelCutSubmodule {A : CIFSet V}
+    (hA : IsCIFVectorSubspace K A) (p : ComplexFuzzyGrade) (hp : p ≤ A.mem 0) :
+    Submodule K V where
   carrier := upperLevelCut A.mem p
   zero_mem' := hp
   add_mem' hx hy := (le_inf hx hy).trans (hA.2.1 _ _).1
   smul_mem' α _ hx := hx.trans (hA.2.2 α _).1
 
 /-- Lower `(t, s)`-level cut of a CIF vector subspace as a `K`-submodule when `A.nonMem 0 ≤ p`. -/
-def IsCIFVectorSubspace.lowerLevelCutSubmodule {A : CIFSet V} (hA : IsCIFVectorSubspace K A)
-    (p : ComplexFuzzyGrade) (hp : A.nonMem 0 ≤ p) : Submodule K V where
+@[expose] def IsCIFVectorSubspace.lowerLevelCutSubmodule {A : CIFSet V}
+    (hA : IsCIFVectorSubspace K A) (p : ComplexFuzzyGrade) (hp : A.nonMem 0 ≤ p) :
+    Submodule K V where
   carrier := lowerLevelCut A.nonMem p
   zero_mem' := hp
   add_mem' hx hy := (hA.2.1 _ _).2.trans (sup_le hx hy)

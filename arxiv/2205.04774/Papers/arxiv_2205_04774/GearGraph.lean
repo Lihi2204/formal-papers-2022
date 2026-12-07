@@ -23,7 +23,7 @@ import Mathlib.GroupTheory.OrderOfElement
 # Cyclic Group Shuffles and Gear Graphs
 
 Formalization of the definitions and foundational results of Section 4
-(`04_CyclicGroupShuffle.tex`) of `arXiv:2205.04774v1` under
+(`04_CyclicGroupShuffle.tex`) of `arXiv:2205.04774v2` under
 standard Lean axioms:
 
 1. Cyclic group shuffles (`cyclicGroupShufflePMF`) and uniformity over `Subgroup.zpowers g`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. H. Nzokem, V. T. Montshiwa, "Fitting
    Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach",
-   arXiv:2205.00586 (v1), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
+   arXiv:2205.00586 (v2), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ Formalization under standard Lean axioms of the log-return identities, general p
 likelihood optimality conditions, Newton--Raphson iteration, and Fractional Fourier Transform
 (FRFT) quadrature density approximation from Section 3 and Section 4 of A. H. Nzokem and
 V. T. Montshiwa, *Fitting Generalized Tempered Stable distribution: Fractional Fourier Transform
-(FRFT) Approach* (`arXiv:2205.00586v1`). Specialization to the 7-parameter Generalized Tempered
+(FRFT) Approach* (`arXiv:2205.00586v2`). Specialization to the 7-parameter Generalized Tempered
 Stable (GTS) family, $C^2$ parameter regularity, and density positivity is in
 `Papers.arxiv_2205_00586.GtsMaximumLikelihood`.
 

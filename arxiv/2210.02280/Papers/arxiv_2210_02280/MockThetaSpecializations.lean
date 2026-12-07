@@ -18,7 +18,7 @@ import Papers.arxiv_2210_02280.ThetaDerivative
 # Specializations at $z_1 - z_2 = (2p+1)\tau - 1$ and $(2p+1)\tau$ (Section 4)
 
 This module formalizes Section 4 of Minoru Wakimoto, *Mock theta functions and indefinite modular
-forms II* (`arXiv:2210.02280v1`):
+forms II* (`arXiv:2210.02280v2`):
 
 - **Lemma 4.1** (`\label{m1:lemma:2022-918a}`, Eq. `\label{m1:eqn:2022-918a}`, repaired):
   specialization of Proposition 3.2 at $(z_1, z_2) = (\frac{z+\tau-1}{2} + p\tau,
@@ -29,7 +29,7 @@ forms II* (`arXiv:2210.02280v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 4,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 4,
 lines 1142--1914.
 
 ## Formalization Notes

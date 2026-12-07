@@ -34,7 +34,7 @@ standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2211_00979.def3_1_linearization`,
+* `Papers.arxiv_2211_00979.linearization`,
   `Papers.arxiv_2211_00979.def3_1_eval_linearization_eq_det`,
   `Papers.arxiv_2211_00979.def3_1_linearization_eq_restrict`,
   `Papers.arxiv_2211_00979.def3_1_linearization_eq_restrict_canonical`,
@@ -42,11 +42,11 @@ standard Lean axioms.
   Cartan linearization $\tilde{f}_\phi(\tilde{z})$, specialization from an extended basis or the
   canonical Cartan–Weyl basis `cartanWeylBasis`, and existence of an extended basis of
   $\mathfrak{g}$ from a basis of a subalgebra $\mathfrak{h}$.
-* `Papers.arxiv_2211_00979.def3_1_charPolySet`,
-  `Papers.arxiv_2211_00979.def3_1_linearizedCharPolySet`,
+* `Papers.arxiv_2211_00979.charPolySet`,
+  `Papers.arxiv_2211_00979.linearizedCharPolySet`,
   `Papers.arxiv_2211_00979.mem_def3_1_charPolySet_iff_univ`,
   `Papers.arxiv_2211_00979.mem_def3_1_linearizedCharPolySet_iff_univ`,
-  `Papers.arxiv_2211_00979.def3_1_restrictionMap`:
+  `Papers.arxiv_2211_00979.restrictionMap`:
   characteristic polynomial sets $\mathbf{CP}_{\mathfrak{g}}$ and
   $\widetilde{\mathbf{CP}_{\mathfrak{g}}}$, universe-lifting invariance, and specialization $\rho$.
 * `Papers.arxiv_2211_00979.prop3_2_restrictionMap_bijective`,
@@ -58,16 +58,16 @@ standard Lean axioms.
   factorization (`DECOM` / `linfac`), and uniqueness of a finite-dimensional $\mathfrak{g}$-module
   from its characteristic polynomial.
 * `Papers.arxiv_2211_00979.def3_1_linearization_eq_prod_weights`,
-  `Papers.arxiv_2211_00979.def4_1_resolutionMul`,
+  `Papers.arxiv_2211_00979.resolutionMul`,
   `Papers.arxiv_2211_00979.def4_1_resolutionMul_eq_prod_weights`,
   `Papers.arxiv_2211_00979.prop4_2_resolutionMul_eq_tensorProduct`:
   weight-factorization formula, resolution product on $\widetilde{\mathbf{CP}_{\mathfrak{g}}}$,
   and tensor-product compatibility.
-* `Papers.arxiv_2211_00979.thm4_3_linearizedCharPolySet_commMonoid`,
+* `Papers.arxiv_2211_00979.instCommMonoidLinearizedCharPolySet`,
   `Papers.arxiv_2211_00979.instCommMonoidCharPolySet`,
   `Papers.arxiv_2211_00979.thm4_4_mul_charPoly_eq_tensorProduct`,
-  `Papers.arxiv_2211_00979.thm4_4_restrictionMulEquiv`,
-  `Papers.arxiv_2211_00979.thm4_4_canonical_restrictionMulEquiv`,
+  `Papers.arxiv_2211_00979.restrictionMulEquiv`,
+  `Papers.arxiv_2211_00979.canonicalRestrictionMulEquiv`,
   `Papers.arxiv_2211_00979.thm4_4_charPolySet_commMonoid_and_mulEquiv`:
   commutative monoid structures with unit $z_0$ and monoid isomorphism via $\rho$ (including on
   `cartanWeylBasis`).
@@ -80,9 +80,9 @@ standard Lean axioms.
 
 In `main.tex` (Sections 3–4, lines 541–717):
 * Definition 3.1 & sets $\mathbf{CP}_{\mathfrak{g}}, \widetilde{\mathbf{CP}_{\mathfrak{g}}}$
-  (lines 545–555): `def3_1_linearization`, `def3_1_eval_linearization_eq_det`,
+  (lines 545–555): `linearization`, `def3_1_eval_linearization_eq_det`,
   `def3_1_linearization_eq_restrict`, `def3_1_linearization_eq_restrict_canonical`,
-  `def3_1_charPolySet`, `def3_1_linearizedCharPolySet`, `def3_1_restrictionMap`,
+  `charPolySet`, `linearizedCharPolySet`, `restrictionMap`,
   `def3_1_restrictionMap_apply_charPoly`.
 * Proposition 3.2 & Equations (3.1)–(3.2) ,  (lines 559–588):
   `prop3_2_restrictionMap_bijective`, `prop3_2_canonical_restrictionMap_bijective`,
@@ -90,14 +90,14 @@ In `main.tex` (Sections 3–4, lines 541–717):
 * Theorem 3.3 & weight factorization (lines 591–612): `def3_1_linearization_eq_prod_weights`,
   `thm3_3_unique_module_of_charPoly_eq`, `thm3_3_unique_module_of_linearization_eq`,
   `thm3_3_nonempty_lieModuleEquiv_iff_charPoly_eq`.
-* Definition 4.1 (lines 639–654): `def4_1_resolutionMul`, `def4_1_resolutionMul_eq_prod_weights`.
+* Definition 4.1 (lines 639–654): `resolutionMul`, `def4_1_resolutionMul_eq_prod_weights`.
 * Proposition 4.2 (lines 656–689): `prop4_2_resolutionMul_eq_tensorProduct`,
   `prop4_2_resolutionMul_linearization_eq`.
-* Theorem 4.3 (lines 692–705): `thm4_3_linearizedCharPolySet_commMonoid`,
+* Theorem 4.3 (lines 692–705): `instCommMonoidLinearizedCharPolySet`,
   `X_none_mem_def3_1_linearizedCharPolySet`.
 * Theorem 4.4 (lines 707–717): `instCommMonoidCharPolySet`, `thm4_4_mul_eq_symm_resolutionMul`,
-  `thm4_4_mul_charPoly_eq_tensorProduct`, `thm4_4_restrictionMulEquiv`,
-  `thm4_4_canonical_restrictionMulEquiv`, `thm4_4_canonical_restrictionMulEquiv_apply`,
+  `thm4_4_mul_charPoly_eq_tensorProduct`, `restrictionMulEquiv`,
+  `canonicalRestrictionMulEquiv`, `thm4_4_canonical_restrictionMulEquiv_apply`,
   `thm4_4_charPolySet_commMonoid_and_mulEquiv`.
 
 ## Formalization Notes
@@ -195,28 +195,28 @@ private def restrictLieModuleEquiv {g : Type*} [LieRing g] [LieAlgebra ℂ g]
 
 /-- The Cartan linearization $\tilde{f}_\phi(\tilde{z})$ of the characteristic polynomial of a
 finite-dimensional complex `g`-module `V` with respect to a finite basis `BH` of `H`. -/
-noncomputable def def3_1_linearization (g : Type*) [LieRing g] [LieAlgebra ℂ g]
+noncomputable def linearization (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] : MvPolynomial (Option ιH) ℂ :=
-  def2_1_charPoly H V BH
+  charPoly H V BH
 
-/-- Definitional unfolding of `def3_1_linearization` as `def2_1_charPoly H V BH`. -/
+/-- Definitional unfolding of `linearization` as `charPoly H V BH`. -/
 theorem def3_1_linearization_def (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] :
-    def3_1_linearization g H BH V = def2_1_charPoly H V BH := by
-  unfold def3_1_linearization
+    linearization g H BH V = charPoly H V BH := by
+  unfold linearization
   rfl
 
-/-- Determinant evaluation formula for `def3_1_linearization`:
+/-- Determinant evaluation formula for `linearization`:
 $\tilde{f}_\phi(\tilde{z}) = \det(z_0 I + \sum_i z_i \phi(h_i))$. -/
 theorem def3_1_eval_linearization_eq_det (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] (z : Option ιH → ℂ) :
-    MvPolynomial.eval z (def3_1_linearization g H BH V) =
+    MvPolynomial.eval z (linearization g H BH V) =
       LinearMap.det (z none • LinearMap.id +
         ∑ i : ιH, z (some i) • LieModule.toEnd ℂ g V (BH i : g)) := by
   rw [def3_1_linearization_def, def2_1_eval_charPoly_eq_det]; rfl
@@ -227,12 +227,12 @@ theorem def3_1_linearization_congr {g : Type*} [LieRing g] [LieAlgebra ℂ g]
     {V W : Type*} [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W] (e : V ≃ₗ⁅ℂ,g⁆ W) :
-    def3_1_linearization g H BH V = def3_1_linearization g H BH W := by
+    linearization g H BH V = linearization g H BH W := by
   rw [def3_1_linearization_def, def3_1_linearization_def, def2_1_charPoly_def, def2_1_charPoly_def]
   exact LieModule.charPoly_congr BH (restrictLieModuleEquiv H e)
 
-/-- Specializing the complementary coordinates `some (.inr j) ↦ 0` in `def2_1_charPoly g V B`
-for any basis `B : Module.Basis (ιH ⊕ ιC) ℂ g` extending `BH` yields `def3_1_linearization`. -/
+/-- Specializing the complementary coordinates `some (.inr j) ↦ 0` in `charPoly g V B`
+for any basis `B : Module.Basis (ιH ⊕ ιC) ℂ g` extending `BH` yields `linearization`. -/
 theorem def3_1_linearization_eq_restrict (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
@@ -242,8 +242,8 @@ theorem def3_1_linearization_eq_restrict (g : Type*) [LieRing g] [LieAlgebra ℂ
     MvPolynomial.aeval
         (fun x ↦ Option.elim x (MvPolynomial.X none)
           (Sum.elim (fun i ↦ MvPolynomial.X (some i)) (fun _ ↦ 0)))
-        (def2_1_charPoly g V B) =
-      def3_1_linearization g H BH V := by
+        (charPoly g V B) =
+      linearization g H BH V := by
   rw [def2_1_charPoly_def, def3_1_linearization_def, def2_1_charPoly_def]
   exact LieModule.charPoly_restrict_sum H BH B hB
 
@@ -252,7 +252,7 @@ theorem def2_1_charPoly_of_isTrivial_finrank_one
     {g : Type*} [LieRing g] [LieAlgebra ℂ g] {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [LieModule.IsTrivial g V] (hfin : Module.finrank ℂ V = 1) :
-    def2_1_charPoly g V B = MvPolynomial.X none :=
+    charPoly g V B = MvPolynomial.X none :=
   LieModule.charPoly_of_isTrivial_of_finrank_eq_one B hfin
 
 /-- Any `1`-dimensional trivial `g`-module has Cartan linearization `MvPolynomial.X none`. -/
@@ -261,43 +261,43 @@ theorem def3_1_linearization_of_isTrivial_finrank_one
     {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [LieModule.IsTrivial g V] (hfin : Module.finrank ℂ V = 1) :
-    def3_1_linearization g H BH V = MvPolynomial.X none := by
+    linearization g H BH V = MvPolynomial.X none := by
   have _ : LieModule.IsTrivial H V := ⟨fun x v ↦ LieModule.IsTrivial.trivial (x : g) v⟩
   rw [def3_1_linearization_def, def2_1_charPoly_def]
   exact LieModule.charPoly_of_isTrivial_of_finrank_eq_one BH hfin
 
 /-- The set $\mathbf{CP}_{\mathfrak{g}}$ of multivariable characteristic polynomials of all
 finite-dimensional complex representations of `g` with respect to a basis `B`. -/
-def def3_1_charPolySet (g : Type*) [LieRing g] [LieAlgebra ℂ g]
+def charPolySet (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) : Set (MvPolynomial (Option ι) ℂ) :=
   {p | ∃ (V : Type) (_ : AddCommGroup V) (_ : Module ℂ V) (_ : LieRingModule g V)
-    (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), def2_1_charPoly g V B = p}
+    (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), charPoly g V B = p}
 
-/-- Definitional characterization of `def3_1_charPolySet`. -/
+/-- Definitional characterization of `charPolySet`. -/
 theorem def3_1_charPolySet_def (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    def3_1_charPolySet g B =
+    charPolySet g B =
       {p | ∃ (V : Type) (_ : AddCommGroup V) (_ : Module ℂ V) (_ : LieRingModule g V)
-        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), def2_1_charPoly g V B = p} := by
-  unfold def3_1_charPolySet
+        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), charPoly g V B = p} := by
+  unfold charPolySet
   rfl
 
 @[grind =]
 theorem mem_def3_1_charPolySet_iff {g : Type*} [LieRing g] [LieAlgebra ℂ g]
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) {p : MvPolynomial (Option ι) ℂ} :
-    p ∈ def3_1_charPolySet g B ↔
+    p ∈ charPolySet g B ↔
       ∃ (V : Type) (_ : AddCommGroup V) (_ : Module ℂ V) (_ : LieRingModule g V)
-        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), def2_1_charPoly g V B = p :=
+        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), charPoly g V B = p :=
   Iff.rfl
 
 /-- Every finite-dimensional `g`-module `V : Type*` (in any universe) has characteristic
-polynomial belonging to `def3_1_charPolySet g B`. -/
+polynomial belonging to `charPolySet g B`. -/
 @[simp]
 theorem def2_1_charPoly_mem_charPolySet (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] :
-    def2_1_charPoly g V B ∈ def3_1_charPolySet g B := by
+    charPoly g V B ∈ charPolySet g B := by
   let V₀ : Type := Fin (Module.finrank ℂ V) → ℂ
   let e : V₀ ≃ₗ[ℂ] V := (Module.finBasis ℂ V).equivFun.symm
   let _ : LieRingModule g V₀ := transportLieRingModule (g := g) e
@@ -305,13 +305,13 @@ theorem def2_1_charPoly_mem_charPolySet (g : Type*) [LieRing g] [LieAlgebra ℂ 
   exact ⟨V₀, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     LieModule.charPoly_congr B (transportLieModuleEquiv (g := g) e)⟩
 
-/-- Universe-lifting invariance of `def3_1_charPolySet`: quantifying over representations in any
+/-- Universe-lifting invariance of `charPolySet`: quantifying over representations in any
 universe `Type w` yields the exact same set of characteristic polynomials. -/
 theorem mem_def3_1_charPolySet_iff_univ.{w} {g : Type*} [LieRing g] [LieAlgebra ℂ g]
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) {p : MvPolynomial (Option ι) ℂ} :
-    p ∈ def3_1_charPolySet g B ↔
+    p ∈ charPolySet g B ↔
       ∃ (V : Type w) (_ : AddCommGroup V) (_ : Module ℂ V) (_ : LieRingModule g V)
-        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), def2_1_charPoly g V B = p := by
+        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), charPoly g V B = p := by
   refine ⟨fun ⟨V₀, _, _, _, _, _, hV₀⟩ ↦ ?_, fun ⟨V, _, _, _, _, _, hV⟩ ↦
     hV ▸ def2_1_charPoly_mem_charPolySet g B V⟩
   let e : ULift.{w} V₀ ≃ₗ[ℂ] V₀ := ULift.moduleEquiv
@@ -321,12 +321,12 @@ theorem mem_def3_1_charPolySet_iff_univ.{w} {g : Type*} [LieRing g] [LieAlgebra 
   exact ⟨ULift.{w} V₀, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     (LieModule.charPoly_congr B (transportLieModuleEquiv (g := g) e)).trans hV₀⟩
 
-/-- The variable $z_0$ (`MvPolynomial.X none`) belongs to `def3_1_charPolySet g B`, realized by
+/-- The variable $z_0$ (`MvPolynomial.X none`) belongs to `charPolySet g B`, realized by
 the `1`-dimensional trivial `g`-module `ℂ` (`LieModule.IsTrivial g ℂ`). -/
 @[simp]
 theorem X_none_mem_def3_1_charPolySet {g : Type*} [LieRing g] [LieAlgebra ℂ g]
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    MvPolynomial.X none ∈ def3_1_charPolySet g B := by
+    MvPolynomial.X none ∈ charPolySet g B := by
   let _ : LieRingModule g ℂ := LieRingModule.compLieHom ℂ (0 : g →ₗ⁅ℂ⁆ Module.End ℂ ℂ)
   let _ : LieModule ℂ g ℂ := LieModule.compLieHom ℂ (0 : g →ₗ⁅ℂ⁆ Module.End ℂ ℂ)
   have _ : LieModule.IsTrivial g ℂ := ⟨fun _ _ ↦ rfl⟩
@@ -335,38 +335,38 @@ theorem X_none_mem_def3_1_charPolySet {g : Type*} [LieRing g] [LieAlgebra ℂ g]
 
 /-- The set $\widetilde{\mathbf{CP}_{\mathfrak{g}}}$ of linearized characteristic polynomials of
 all finite-dimensional complex representations of `g` on `H` with respect to `BH`. -/
-def def3_1_linearizedCharPolySet (g : Type*) [LieRing g] [LieAlgebra ℂ g]
+def linearizedCharPolySet (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H) :
     Set (MvPolynomial (Option ιH) ℂ) :=
   {q | ∃ (V : Type) (_ : AddCommGroup V) (_ : Module ℂ V) (_ : LieRingModule g V)
-    (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), def3_1_linearization g H BH V = q}
+    (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), linearization g H BH V = q}
 
-/-- Definitional characterization of `def3_1_linearizedCharPolySet`. -/
+/-- Definitional characterization of `linearizedCharPolySet`. -/
 theorem def3_1_linearizedCharPolySet_def (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H) :
-    def3_1_linearizedCharPolySet g H BH =
+    linearizedCharPolySet g H BH =
       {q | ∃ (V : Type) (_ : AddCommGroup V) (_ : Module ℂ V) (_ : LieRingModule g V)
-        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), def3_1_linearization g H BH V = q} := by
-  unfold def3_1_linearizedCharPolySet
+        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), linearization g H BH V = q} := by
+  unfold linearizedCharPolySet
   rfl
 
 @[grind =]
 theorem mem_def3_1_linearizedCharPolySet_iff {g : Type*} [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     {q : MvPolynomial (Option ιH) ℂ} :
-    q ∈ def3_1_linearizedCharPolySet g H BH ↔
+    q ∈ linearizedCharPolySet g H BH ↔
       ∃ (V : Type) (_ : AddCommGroup V) (_ : Module ℂ V) (_ : LieRingModule g V)
-        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), def3_1_linearization g H BH V = q :=
+        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), linearization g H BH V = q :=
   Iff.rfl
 
 /-- Every finite-dimensional `g`-module `V : Type*` (in any universe) has Cartan linearization
-belonging to `def3_1_linearizedCharPolySet g H BH`. -/
+belonging to `linearizedCharPolySet g H BH`. -/
 @[simp]
 theorem def3_1_linearization_mem_linearizedCharPolySet (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] :
-    def3_1_linearization g H BH V ∈ def3_1_linearizedCharPolySet g H BH := by
+    linearization g H BH V ∈ linearizedCharPolySet g H BH := by
   let V₀ : Type := Fin (Module.finrank ℂ V) → ℂ
   let e : V₀ ≃ₗ[ℂ] V := (Module.finBasis ℂ V).equivFun.symm
   let _ : LieRingModule g V₀ := transportLieRingModule (g := g) e
@@ -374,14 +374,14 @@ theorem def3_1_linearization_mem_linearizedCharPolySet (g : Type*) [LieRing g] [
   exact ⟨V₀, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     def3_1_linearization_congr H BH (transportLieModuleEquiv (g := g) e)⟩
 
-/-- Universe-lifting invariance of `def3_1_linearizedCharPolySet`: quantifying over
+/-- Universe-lifting invariance of `linearizedCharPolySet`: quantifying over
 representations in any universe `Type w` yields the exact same linearized polynomial set. -/
 theorem mem_def3_1_linearizedCharPolySet_iff_univ.{w} {g : Type*} [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     {q : MvPolynomial (Option ιH) ℂ} :
-    q ∈ def3_1_linearizedCharPolySet g H BH ↔
+    q ∈ linearizedCharPolySet g H BH ↔
       ∃ (V : Type w) (_ : AddCommGroup V) (_ : Module ℂ V) (_ : LieRingModule g V)
-        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), def3_1_linearization g H BH V = q := by
+        (_ : LieModule ℂ g V) (_ : FiniteDimensional ℂ V), linearization g H BH V = q := by
   refine ⟨fun ⟨V₀, _, _, _, _, _, hV₀⟩ ↦ ?_, fun ⟨V, _, _, _, _, _, hV⟩ ↦
     hV ▸ def3_1_linearization_mem_linearizedCharPolySet g H BH V⟩
   let e : ULift.{w} V₀ ≃ₗ[ℂ] V₀ := ULift.moduleEquiv
@@ -391,12 +391,12 @@ theorem mem_def3_1_linearizedCharPolySet_iff_univ.{w} {g : Type*} [LieRing g] [L
   exact ⟨ULift.{w} V₀, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     (def3_1_linearization_congr H BH (transportLieModuleEquiv (g := g) e)).trans hV₀⟩
 
-/-- The variable $z_0$ (`MvPolynomial.X none`) belongs to `def3_1_linearizedCharPolySet g H BH`,
+/-- The variable $z_0$ (`MvPolynomial.X none`) belongs to `linearizedCharPolySet g H BH`,
 realized by the `1`-dimensional trivial `g`-module `ℂ` (`LieModule.IsTrivial g ℂ`). -/
 @[simp]
 theorem X_none_mem_def3_1_linearizedCharPolySet {g : Type*} [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H) :
-    MvPolynomial.X none ∈ def3_1_linearizedCharPolySet g H BH := by
+    MvPolynomial.X none ∈ linearizedCharPolySet g H BH := by
   let _ : LieRingModule g ℂ := LieRingModule.compLieHom ℂ (0 : g →ₗ⁅ℂ⁆ Module.End ℂ ℂ)
   let _ : LieModule ℂ g ℂ := LieModule.compLieHom ℂ (0 : g →ₗ⁅ℂ⁆ Module.End ℂ ℂ)
   have _ : LieModule.IsTrivial g ℂ := ⟨fun _ _ ↦ rfl⟩
@@ -406,11 +406,11 @@ theorem X_none_mem_def3_1_linearizedCharPolySet {g : Type*} [LieRing g] [LieAlge
 /-- The specialization map $\rho : \mathbf{CP}_{\mathfrak{g}} \to
 \widetilde{\mathbf{CP}_{\mathfrak{g}}}$ setting the complementary variables of an extended basis
 `B : Module.Basis (ιH ⊕ ιC) ℂ g` (`∀ i, B (.inl i) = BH i`) to zero. -/
-noncomputable def def3_1_restrictionMap (g : Type*) [LieRing g] [LieAlgebra ℂ g]
+noncomputable def restrictionMap (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
     (hB : ∀ i, B (.inl i) = (BH i : g)) :
-    def3_1_charPolySet g B → def3_1_linearizedCharPolySet g H BH := fun f ↦
+    charPolySet g B → linearizedCharPolySet g H BH := fun f ↦
   ⟨MvPolynomial.aeval
       (fun x ↦ Option.elim x (MvPolynomial.X none)
         (Sum.elim (fun i ↦ MvPolynomial.X (some i)) (fun _ ↦ 0))) f.1, by
@@ -418,28 +418,28 @@ noncomputable def def3_1_restrictionMap (g : Type*) [LieRing g] [LieAlgebra ℂ 
     refine ⟨V, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, ?_⟩
     rw [← def3_1_linearization_eq_restrict g H BH B hB V, hV]⟩
 
-/-- Definitional characterization of `def3_1_restrictionMap`. -/
+/-- Definitional characterization of `restrictionMap`. -/
 theorem def3_1_restrictionMap_def (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     (H : LieSubalgebra ℂ g) {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
-    (hB : ∀ i, B (.inl i) = (BH i : g)) (f : def3_1_charPolySet g B) :
-    (def3_1_restrictionMap g H BH B hB f : MvPolynomial (Option ιH) ℂ) =
+    (hB : ∀ i, B (.inl i) = (BH i : g)) (f : charPolySet g B) :
+    (restrictionMap g H BH B hB f : MvPolynomial (Option ιH) ℂ) =
       MvPolynomial.aeval
         (fun x ↦ Option.elim x (MvPolynomial.X none)
           (Sum.elim (fun i ↦ MvPolynomial.X (some i)) (fun _ ↦ 0))) f.1 := by
-  unfold def3_1_restrictionMap
+  unfold restrictionMap
   rfl
 
 @[simp, grind =]
 theorem coe_def3_1_restrictionMap_apply {g : Type*} [LieRing g] [LieAlgebra ℂ g]
     {H : LieSubalgebra ℂ g} {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     {BH : Module.Basis ιH ℂ H} {B : Module.Basis (ιH ⊕ ιC) ℂ g}
-    (hB : ∀ i, B (.inl i) = (BH i : g)) (f : def3_1_charPolySet g B) :
-    (def3_1_restrictionMap g H BH B hB f : MvPolynomial (Option ιH) ℂ) =
+    (hB : ∀ i, B (.inl i) = (BH i : g)) (f : charPolySet g B) :
+    (restrictionMap g H BH B hB f : MvPolynomial (Option ιH) ℂ) =
       MvPolynomial.aeval
         (fun x ↦ Option.elim x (MvPolynomial.X none)
           (Sum.elim (fun i ↦ MvPolynomial.X (some i)) (fun _ ↦ 0))) f.1 := by
-  unfold def3_1_restrictionMap
+  unfold restrictionMap
   rfl
 
 /-- The restriction map sends the characteristic polynomial of any finite-dimensional `g`-module
@@ -450,9 +450,9 @@ theorem def3_1_restrictionMap_apply_charPoly (g : Type*) [LieRing g] [LieAlgebra
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
     (hB : ∀ i, B (.inl i) = (BH i : g))
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
-    [FiniteDimensional ℂ V] (hf : def2_1_charPoly g V B ∈ def3_1_charPolySet g B) :
-    def3_1_restrictionMap g H BH B hB ⟨def2_1_charPoly g V B, hf⟩ =
-      ⟨def3_1_linearization g H BH V,
+    [FiniteDimensional ℂ V] (hf : charPoly g V B ∈ charPolySet g B) :
+    restrictionMap g H BH B hB ⟨charPoly g V B, hf⟩ =
+      ⟨linearization g H BH V,
         def3_1_linearization_mem_linearizedCharPolySet g H BH V⟩ :=
   Subtype.ext (def3_1_linearization_eq_restrict g H BH B hB V)
 
@@ -480,7 +480,7 @@ private theorem cartanWeylBasis_inl_eq_coweight {g : Type*} [LieRing g] [LieAlge
     IsKilling.rootSystem_coroot_apply]
 
 /-- Specializing the complementary root variables `some (.inr α) ↦ 0` in
-`def2_1_canonicalCharPoly g V b E hE` yields `def3_1_linearization g H b.toCoweightBasis V`. -/
+`canonicalCharPoly g V b E hE` yields `linearization g H b.toCoweightBasis V`. -/
 theorem def3_1_linearization_eq_restrict_canonical (g : Type*) [LieRing g] [LieAlgebra ℂ g]
     [LieAlgebra.IsSimple ℂ g] [FiniteDimensional ℂ g]
     (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
@@ -491,8 +491,8 @@ theorem def3_1_linearization_eq_restrict_canonical (g : Type*) [LieRing g] [LieA
     MvPolynomial.aeval
         (fun x ↦ Option.elim x (MvPolynomial.X none)
           (Sum.elim (fun i ↦ MvPolynomial.X (some i)) (fun _ ↦ 0)))
-        (def2_1_canonicalCharPoly g V b E hE) =
-      def3_1_linearization g H b.toCoweightBasis V := by
+        (canonicalCharPoly g V b E hE) =
+      linearization g H b.toCoweightBasis V := by
   rw [def2_1_canonicalCharPoly_def]
   exact def3_1_linearization_eq_restrict g H b.toCoweightBasis (cartanWeylBasis b E hE)
     (cartanWeylBasis_inl_eq_coweight b E hE) V
@@ -512,7 +512,7 @@ theorem def3_1_linearization_eq_prod_weights (H : LieSubalgebra ℂ g) [H.IsCart
     {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] :
-    def3_1_linearization g H BH V =
+    linearization g H BH V =
       ∏ w : LieModule.Weight ℂ H V,
         (MvPolynomial.X none +
           ∑ i : ιH, MvPolynomial.C (w (BH i)) * MvPolynomial.X (some i)) ^
@@ -523,22 +523,22 @@ theorem def3_1_linearization_eq_prod_weights (H : LieSubalgebra ℂ g) [H.IsCart
     rw [MvPolynomial.monicLinearPoly_def]
     rfl
 
-/-- `def3_1_linearization` coincides with `MvPolynomial.weightPoly` of the Cartan weight
+/-- `linearization` coincides with `MvPolynomial.weightPoly` of the Cartan weight
 multiplicity measure `LieModule.cartanWeightMult ℂ H V BH`. -/
 theorem def3_1_linearization_eq_weightPoly (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] :
-    def3_1_linearization g H BH V =
+    linearization g H BH V =
       MvPolynomial.weightPoly (LieModule.cartanWeightMult ℂ H V BH) :=
   LieModule.charPoly_cartan_eq_weightPoly (L := g) V BH
 
-/-- Every polynomial in `def3_1_linearizedCharPolySet g H BH` belongs to
+/-- Every polynomial in `linearizedCharPolySet g H BH` belongs to
 `MvPolynomial.weightPolySet ιH ℂ`. -/
 theorem def3_1_linearizedCharPolySet_subset_weightPolySet
     (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H) :
-    def3_1_linearizedCharPolySet g H BH ⊆ MvPolynomial.weightPolySet ιH ℂ := by
+    linearizedCharPolySet g H BH ⊆ MvPolynomial.weightPolySet ιH ℂ := by
   rintro q ⟨V, _, _, _, _, _, rfl⟩
   exact LieModule.charPoly_cartan_mem_weightPolySet (L := g) V BH
 
@@ -549,13 +549,13 @@ theorem prop3_2_restrictionMap_bijective (H : LieSubalgebra ℂ g) [H.IsCartanSu
     {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
     (hB : ∀ i, B (.inl i) = (BH i : g)) :
-    Function.Bijective (def3_1_restrictionMap g H BH B hB) := by
+    Function.Bijective (restrictionMap g H BH B hB) := by
   refine ⟨fun f₁ f₂ h ↦ ?_, fun q ↦ ?_⟩
   · obtain ⟨V₁, _, _, _, _, _, hV₁⟩ := f₁.2
     obtain ⟨V₂, _, _, _, _, _, hV₂⟩ := f₂.2
-    have hf₁ : f₁ = ⟨def2_1_charPoly g V₁ B, def2_1_charPoly_mem_charPolySet g B V₁⟩ :=
+    have hf₁ : f₁ = ⟨charPoly g V₁ B, def2_1_charPoly_mem_charPolySet g B V₁⟩ :=
       Subtype.ext hV₁.symm
-    have hf₂ : f₂ = ⟨def2_1_charPoly g V₂ B, def2_1_charPoly_mem_charPolySet g B V₂⟩ :=
+    have hf₂ : f₂ = ⟨charPoly g V₂ B, def2_1_charPoly_mem_charPolySet g B V₂⟩ :=
       Subtype.ext hV₂.symm
     rw [hf₁, hf₂, def3_1_restrictionMap_apply_charPoly,
       def3_1_restrictionMap_apply_charPoly] at h
@@ -564,7 +564,7 @@ theorem prop3_2_restrictionMap_bijective (H : LieSubalgebra ℂ g) [H.IsCartanSu
       ((LieModule.nonempty_lieModuleEquiv_tfae V₁ V₂ BH B).out 3 4).mp hH
     exact Subtype.ext (hV₁.symm.trans (hB_eq.trans hV₂))
   · obtain ⟨V, _, _, _, _, _, hV⟩ := q.2
-    exact ⟨⟨def2_1_charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩,
+    exact ⟨⟨charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩,
       (def3_1_restrictionMap_apply_charPoly g H BH B hB V _).trans (Subtype.ext hV)⟩
 
 /-- Two finite-dimensional complex `g`-modules have equal Cartan linearizations if and only if
@@ -576,7 +576,7 @@ theorem thm3_3_nonempty_lieModuleEquiv_iff_linearization_eq
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W] :
     Nonempty (V ≃ₗ⁅ℂ,g⁆ W) ↔
-      def3_1_linearization g H BH V = def3_1_linearization g H BH W :=
+      linearization g H BH V = linearization g H BH W :=
   (LieModule.nonempty_lieModuleEquiv_tfae V W BH (Module.finBasis ℂ g)).out 1 3
 
 /-- Equality of Cartan linearizations uniquely determines the isomorphism class of a
@@ -587,7 +587,7 @@ theorem thm3_3_unique_module_of_linearization_eq
     (V W : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W]
-    (h : def3_1_linearization g H BH V = def3_1_linearization g H BH W) :
+    (h : linearization g H BH V = linearization g H BH W) :
     Nonempty (V ≃ₗ⁅ℂ,g⁆ W) :=
   (thm3_3_nonempty_lieModuleEquiv_iff_linearization_eq g H BH V W).mpr h
 
@@ -598,7 +598,7 @@ theorem thm3_3_nonempty_lieModuleEquiv_iff_charPoly_eq
     (V W : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W] :
-    Nonempty (V ≃ₗ⁅ℂ,g⁆ W) ↔ def2_1_charPoly g V B = def2_1_charPoly g W B := by
+    Nonempty (V ≃ₗ⁅ℂ,g⁆ W) ↔ charPoly g V B = charPoly g W B := by
   obtain ⟨x, hCartan⟩ := LieAlgebra.exists_isCartanSubalgebra_engel (K := ℂ) (L := g)
   let H : LieSubalgebra ℂ g := LieSubalgebra.engel ℂ x
   exact (LieModule.nonempty_lieModuleEquiv_tfae V W (Module.finBasis ℂ H) B).out 1 4
@@ -609,19 +609,19 @@ theorem thm3_3_unique_module_of_charPoly_eq
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g)
     (V W : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
-    [FiniteDimensional ℂ W] (h : def2_1_charPoly g V B = def2_1_charPoly g W B) :
+    [FiniteDimensional ℂ W] (h : charPoly g V B = charPoly g W B) :
     Nonempty (V ≃ₗ⁅ℂ,g⁆ W) :=
   (thm3_3_nonempty_lieModuleEquiv_iff_charPoly_eq g B V W).mpr h
 
 /-- Canonical Cartan–Weyl specialization of `prop3_2_restrictionMap_bijective`: the restriction
-map from `def3_1_charPolySet g (cartanWeylBasis b E hE)` to
-`def3_1_linearizedCharPolySet g H b.toCoweightBasis` is bijective. -/
+map from `charPolySet g (cartanWeylBasis b E hE)` to
+`linearizedCharPolySet g H b.toCoweightBasis` is bijective. -/
 theorem prop3_2_canonical_restrictionMap_bijective [LieAlgebra.IsSimple ℂ g]
     (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     (b : (IsKilling.rootSystem H).Base) (E : H.root → g)
     (hE : ∀ α : H.root, E α ∈ rootSpace H (α.1 : H → ℂ) ∧ E α ≠ 0) :
     Function.Bijective
-      (def3_1_restrictionMap g H b.toCoweightBasis (cartanWeylBasis b E hE)
+      (restrictionMap g H b.toCoweightBasis (cartanWeylBasis b E hE)
         (fun i ↦ by
           rw [cartanWeylBasis_inl, RootPairing.Base.toCoweightBasis_apply,
             IsKilling.rootSystem_coroot_apply])) :=
@@ -642,8 +642,8 @@ theorem prop3_2_complete_decomposition {H : LieSubalgebra ℂ g} [H.IsCartanSuba
       (_ : ∀ k, LieModule ℂ g (M k)) (_ : ∀ k, FiniteDimensional ℂ (M k)),
       (∀ k, LieModule.IsIrreducible ℂ g (M k)) ∧
         Nonempty (V ≃ₗ⁅ℂ,g⁆ ⨁ k : κ, M k) ∧
-        def2_1_charPoly g V B = ∏ k : κ, def2_1_charPoly g (M k) B ∧
-        def3_1_linearization g H BH V = ∏ k : κ, def3_1_linearization g H BH (M k) := by
+        charPoly g V B = ∏ k : κ, charPoly g (M k) B ∧
+        linearization g H BH V = ∏ k : κ, linearization g H BH (M k) := by
   classical
   obtain ⟨b⟩ := RootPairing.nonempty_base (P := IsKilling.rootSystem H)
   obtain ⟨e⟩ :=
@@ -707,35 +707,35 @@ variable (g : Type*) [LieRing g] [LieAlgebra ℂ g] [FiniteDimensional ℂ g]
 
 /-- The resolution product $\tilde{f}_\phi * \tilde{f}_\varphi$ on the linearized characteristic
 polynomial set $\widetilde{\mathbf{CP}_{\mathfrak{g}}}$. -/
-noncomputable def def4_1_resolutionMul (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
+noncomputable def resolutionMul (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H) :
-    def3_1_linearizedCharPolySet g H BH → def3_1_linearizedCharPolySet g H BH →
-      def3_1_linearizedCharPolySet g H BH := fun p q ↦
+    linearizedCharPolySet g H BH → linearizedCharPolySet g H BH →
+      linearizedCharPolySet g H BH := fun p q ↦
   ⟨MvPolynomial.resolutionMul p.1 q.1, by
     obtain ⟨V, _, _, _, _, _, hV⟩ := p.2
     obtain ⟨W, _, _, _, _, _, hW⟩ := q.2
     rw [← hV, ← hW,
-      show MvPolynomial.resolutionMul (def3_1_linearization g H BH V)
-          (def3_1_linearization g H BH W) = def3_1_linearization g H BH (V ⊗[ℂ] W) from
+      show MvPolynomial.resolutionMul (linearization g H BH V)
+          (linearization g H BH W) = linearization g H BH (V ⊗[ℂ] W) from
         (LieModule.charPoly_cartan_tensorProduct (L := g) V W BH).symm]
     exact def3_1_linearization_mem_linearizedCharPolySet g H BH (V ⊗[ℂ] W)⟩
 
-/-- Definitional characterization of `def4_1_resolutionMul`. -/
+/-- Definitional characterization of `resolutionMul`. -/
 theorem def4_1_resolutionMul_def (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H)
-    (p q : def3_1_linearizedCharPolySet g H BH) :
-    (def4_1_resolutionMul g H BH p q : MvPolynomial (Option ιH) ℂ) =
+    (p q : linearizedCharPolySet g H BH) :
+    (resolutionMul g H BH p q : MvPolynomial (Option ιH) ℂ) =
       MvPolynomial.resolutionMul p.1 q.1 := by
-  unfold def4_1_resolutionMul
+  unfold resolutionMul
   rfl
 
 @[simp, grind =]
 theorem coe_def4_1_resolutionMul_apply {H : LieSubalgebra ℂ g} [H.IsCartanSubalgebra]
     {ιH : Type*} [Fintype ιH] {BH : Module.Basis ιH ℂ H}
-    (p q : def3_1_linearizedCharPolySet g H BH) :
-    (def4_1_resolutionMul g H BH p q : MvPolynomial (Option ιH) ℂ) =
+    (p q : linearizedCharPolySet g H BH) :
+    (resolutionMul g H BH p q : MvPolynomial (Option ιH) ℂ) =
       MvPolynomial.resolutionMul p.1 q.1 := by
-  unfold def4_1_resolutionMul
+  unfold resolutionMul
   rfl
 
 /-- Explicit pairwise weight-sum expansion of the resolution product:
@@ -746,10 +746,10 @@ theorem def4_1_resolutionMul_eq_prod_weights (H : LieSubalgebra ℂ g) [H.IsCart
     (V W : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W]
-    (hp : def3_1_linearization g H BH V ∈ def3_1_linearizedCharPolySet g H BH)
-    (hq : def3_1_linearization g H BH W ∈ def3_1_linearizedCharPolySet g H BH) :
-    (def4_1_resolutionMul g H BH ⟨def3_1_linearization g H BH V, hp⟩
-        ⟨def3_1_linearization g H BH W, hq⟩ : MvPolynomial (Option ιH) ℂ) =
+    (hp : linearization g H BH V ∈ linearizedCharPolySet g H BH)
+    (hq : linearization g H BH W ∈ linearizedCharPolySet g H BH) :
+    (resolutionMul g H BH ⟨linearization g H BH V, hp⟩
+        ⟨linearization g H BH W, hq⟩ : MvPolynomial (Option ιH) ℂ) =
       ∏ wV : LieModule.Weight ℂ H V, ∏ wW : LieModule.Weight ℂ H W,
         (MvPolynomial.X none +
           ∑ i : ιH, MvPolynomial.C (wV (BH i) + wW (BH i)) * MvPolynomial.X (some i)) ^
@@ -757,8 +757,8 @@ theorem def4_1_resolutionMul_eq_prod_weights (H : LieSubalgebra ℂ g) [H.IsCart
             Module.finrank ℂ (LieModule.weightSpace W (wW : H → ℂ))) := by
   classical
   rw [coe_def4_1_resolutionMul_apply]
-  change MvPolynomial.resolutionMul (def3_1_linearization g H BH V)
-      (def3_1_linearization g H BH W) = _
+  change MvPolynomial.resolutionMul (linearization g H BH V)
+      (linearization g H BH W) = _
   rw [def3_1_linearization_eq_weightPoly, def3_1_linearization_eq_weightPoly,
     MvPolynomial.resolutionMul_weightPoly, LieModule.cartanWeightMult_def,
     LieModule.cartanWeightMult_def, Finset.sum_mul_sum, MvPolynomial.weightPoly_sum]
@@ -776,9 +776,9 @@ theorem prop4_2_resolutionMul_linearization_eq (H : LieSubalgebra ℂ g) [H.IsCa
     (V W : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W] :
-    MvPolynomial.resolutionMul (def3_1_linearization g H BH V)
-        (def3_1_linearization g H BH W) =
-      def3_1_linearization g H BH (V ⊗[ℂ] W) :=
+    MvPolynomial.resolutionMul (linearization g H BH V)
+        (linearization g H BH W) =
+      linearization g H BH (V ⊗[ℂ] W) :=
   (LieModule.charPoly_cartan_tensorProduct (L := g) V W BH).symm
 
 /-- On $\widetilde{\mathbf{CP}_{\mathfrak{g}}}$, the resolution product of the linearizations of
@@ -789,64 +789,64 @@ theorem prop4_2_resolutionMul_eq_tensorProduct (H : LieSubalgebra ℂ g) [H.IsCa
     (V W : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W]
-    (hp : def3_1_linearization g H BH V ∈ def3_1_linearizedCharPolySet g H BH)
-    (hq : def3_1_linearization g H BH W ∈ def3_1_linearizedCharPolySet g H BH) :
-    def4_1_resolutionMul g H BH ⟨def3_1_linearization g H BH V, hp⟩
-        ⟨def3_1_linearization g H BH W, hq⟩ =
-      ⟨def3_1_linearization g H BH (V ⊗[ℂ] W),
+    (hp : linearization g H BH V ∈ linearizedCharPolySet g H BH)
+    (hq : linearization g H BH W ∈ linearizedCharPolySet g H BH) :
+    resolutionMul g H BH ⟨linearization g H BH V, hp⟩
+        ⟨linearization g H BH W, hq⟩ =
+      ⟨linearization g H BH (V ⊗[ℂ] W),
         def3_1_linearization_mem_linearizedCharPolySet g H BH (V ⊗[ℂ] W)⟩ :=
   Subtype.ext (prop4_2_resolutionMul_linearization_eq g H BH V W)
 
 /-- Commutative monoid structure on $\widetilde{\mathbf{CP}_{\mathfrak{g}}}$ under the resolution
-product `def4_1_resolutionMul` with identity element $z_0$ (`MvPolynomial.X none`). -/
-noncomputable instance thm4_3_linearizedCharPolySet_commMonoid
+product `resolutionMul` with identity element $z_0$ (`MvPolynomial.X none`). -/
+noncomputable instance instCommMonoidLinearizedCharPolySet
     (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH : Type*} [Fintype ιH] (BH : Module.Basis ιH ℂ H) :
-    CommMonoid (def3_1_linearizedCharPolySet g H BH) where
+    CommMonoid (linearizedCharPolySet g H BH) where
   one := ⟨MvPolynomial.X none, X_none_mem_def3_1_linearizedCharPolySet H BH⟩
-  mul := def4_1_resolutionMul g H BH
+  mul := resolutionMul g H BH
   mul_assoc a b c := by
     apply Subtype.ext
-    change (def4_1_resolutionMul g H BH (def4_1_resolutionMul g H BH a b) c :
+    change (resolutionMul g H BH (resolutionMul g H BH a b) c :
         MvPolynomial (Option ιH) ℂ) =
-      (def4_1_resolutionMul g H BH a (def4_1_resolutionMul g H BH b c) :
+      (resolutionMul g H BH a (resolutionMul g H BH b c) :
         MvPolynomial (Option ιH) ℂ)
     simp only [coe_def4_1_resolutionMul_apply, MvPolynomial.resolutionMul_assoc]
   one_mul a := by
     apply Subtype.ext
-    change (def4_1_resolutionMul g H BH ⟨MvPolynomial.X none, _⟩ a :
+    change (resolutionMul g H BH ⟨MvPolynomial.X none, _⟩ a :
         MvPolynomial (Option ιH) ℂ) = a.1
     rw [coe_def4_1_resolutionMul_apply]
     exact MvPolynomial.X_none_resolutionMul
       (def3_1_linearizedCharPolySet_subset_weightPolySet g H BH a.2)
   mul_one a := by
     apply Subtype.ext
-    change (def4_1_resolutionMul g H BH a ⟨MvPolynomial.X none, _⟩ :
+    change (resolutionMul g H BH a ⟨MvPolynomial.X none, _⟩ :
         MvPolynomial (Option ιH) ℂ) = a.1
     rw [coe_def4_1_resolutionMul_apply]
     exact MvPolynomial.resolutionMul_X_none
       (def3_1_linearizedCharPolySet_subset_weightPolySet g H BH a.2)
   mul_comm a b := by
     apply Subtype.ext
-    change (def4_1_resolutionMul g H BH a b : MvPolynomial (Option ιH) ℂ) =
-      (def4_1_resolutionMul g H BH b a : MvPolynomial (Option ιH) ℂ)
+    change (resolutionMul g H BH a b : MvPolynomial (Option ιH) ℂ) =
+      (resolutionMul g H BH b a : MvPolynomial (Option ιH) ℂ)
     rw [coe_def4_1_resolutionMul_apply, coe_def4_1_resolutionMul_apply,
       MvPolynomial.resolutionMul_comm]
 
 @[simp]
 theorem coe_one_linearizedCharPolySet {H : LieSubalgebra ℂ g} [H.IsCartanSubalgebra]
     {ιH : Type*} [Fintype ιH] {BH : Module.Basis ιH ℂ H} :
-    ((1 : def3_1_linearizedCharPolySet g H BH) : MvPolynomial (Option ιH) ℂ) =
+    ((1 : linearizedCharPolySet g H BH) : MvPolynomial (Option ιH) ℂ) =
       MvPolynomial.X none := by
   rfl
 
 @[simp]
 theorem coe_mul_linearizedCharPolySet {H : LieSubalgebra ℂ g} [H.IsCartanSubalgebra]
     {ιH : Type*} [Fintype ιH] {BH : Module.Basis ιH ℂ H}
-    (p q : def3_1_linearizedCharPolySet g H BH) :
-    ((p * q : def3_1_linearizedCharPolySet g H BH) : MvPolynomial (Option ιH) ℂ) =
+    (p q : linearizedCharPolySet g H BH) :
+    ((p * q : linearizedCharPolySet g H BH) : MvPolynomial (Option ιH) ℂ) =
       MvPolynomial.resolutionMul p.1 q.1 := by
-  change (def4_1_resolutionMul g H BH p q : MvPolynomial (Option ιH) ℂ) = _
+  change (resolutionMul g H BH p q : MvPolynomial (Option ιH) ℂ) = _
   exact coe_def4_1_resolutionMul_apply g p q
 
 private noncomputable def defaultCartan : LieSubalgebra ℂ g :=
@@ -855,10 +855,10 @@ private noncomputable def defaultCartan : LieSubalgebra ℂ g :=
 private instance : (defaultCartan g).IsCartanSubalgebra :=
   (LieAlgebra.exists_isCartanSubalgebra_engel (K := ℂ) (L := g)).choose_spec
 
-/-- Multiplication on `def3_1_charPolySet g B` induced by tensor products of witness
+/-- Multiplication on `charPolySet g B` induced by tensor products of witness
 representations. -/
 noncomputable def charPolySetMul {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g)
-    (f f' : def3_1_charPolySet g B) : def3_1_charPolySet g B :=
+    (f f' : charPolySet g B) : charPolySet g B :=
   let V := Classical.choose f.2
   let h1 := Classical.choose_spec f.2
   let _ : AddCommGroup V := Classical.choose h1
@@ -881,16 +881,16 @@ noncomputable def charPolySetMul {ι : Type*} [Fintype ι] (B : Module.Basis ι 
   let _ : LieModule ℂ g V' := Classical.choose h4'
   let h5' := Classical.choose_spec h4'
   let _ : FiniteDimensional ℂ V' := Classical.choose h5'
-  ⟨def2_1_charPoly g (V ⊗[ℂ] V') B, def2_1_charPoly_mem_charPolySet g B (V ⊗[ℂ] V')⟩
+  ⟨charPoly g (V ⊗[ℂ] V') B, def2_1_charPoly_mem_charPolySet g B (V ⊗[ℂ] V')⟩
 
 private theorem charPolySetMul_apply_charPoly {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g)
     (V W : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W]
-    (hf : def2_1_charPoly g V B ∈ def3_1_charPolySet g B)
-    (hf' : def2_1_charPoly g W B ∈ def3_1_charPolySet g B) :
-    charPolySetMul g B ⟨def2_1_charPoly g V B, hf⟩ ⟨def2_1_charPoly g W B, hf'⟩ =
-      ⟨def2_1_charPoly g (V ⊗[ℂ] W) B, def2_1_charPoly_mem_charPolySet g B (V ⊗[ℂ] W)⟩ := by
+    (hf : charPoly g V B ∈ charPolySet g B)
+    (hf' : charPoly g W B ∈ charPolySet g B) :
+    charPolySetMul g B ⟨charPoly g V B, hf⟩ ⟨charPoly g W B, hf'⟩ =
+      ⟨charPoly g (V ⊗[ℂ] W) B, def2_1_charPoly_mem_charPolySet g B (V ⊗[ℂ] W)⟩ := by
   let V₀ := Classical.choose hf
   let h1 := Classical.choose_spec hf
   let _ : AddCommGroup V₀ := Classical.choose h1
@@ -926,22 +926,22 @@ private theorem charPolySetMul_apply_charPoly {ι : Type*} [Fintype ι] (B : Mod
   exact Subtype.ext
     (((LieModule.nonempty_lieModuleEquiv_tfae (V₀ ⊗[ℂ] W₀) (V ⊗[ℂ] W) BH B).out 3 4).mp hHten)
 
-/-- Commutative monoid structure on $\mathbf{CP}_{\mathfrak{g}}$ (`def3_1_charPolySet g B`) with
+/-- Commutative monoid structure on $\mathbf{CP}_{\mathfrak{g}}$ (`charPolySet g B`) with
 identity element $z_0$ (`MvPolynomial.X none`) and multiplication induced by the resolution
 product (equivalently, tensor product of representations). -/
 noncomputable instance instCommMonoidCharPolySet {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    CommMonoid (def3_1_charPolySet g B) where
+    CommMonoid (charPolySet g B) where
   one := ⟨MvPolynomial.X none, X_none_mem_def3_1_charPolySet B⟩
   mul := charPolySetMul g B
   mul_assoc f₁ f₂ f₃ := by
     obtain ⟨V₁, _, _, _, _, _, hV₁⟩ := f₁.2
     obtain ⟨V₂, _, _, _, _, _, hV₂⟩ := f₂.2
     obtain ⟨V₃, _, _, _, _, _, hV₃⟩ := f₃.2
-    have hf₁ : f₁ = ⟨def2_1_charPoly g V₁ B, def2_1_charPoly_mem_charPolySet g B V₁⟩ :=
+    have hf₁ : f₁ = ⟨charPoly g V₁ B, def2_1_charPoly_mem_charPolySet g B V₁⟩ :=
       Subtype.ext hV₁.symm
-    have hf₂ : f₂ = ⟨def2_1_charPoly g V₂ B, def2_1_charPoly_mem_charPolySet g B V₂⟩ :=
+    have hf₂ : f₂ = ⟨charPoly g V₂ B, def2_1_charPoly_mem_charPolySet g B V₂⟩ :=
       Subtype.ext hV₂.symm
-    have hf₃ : f₃ = ⟨def2_1_charPoly g V₃ B, def2_1_charPoly_mem_charPolySet g B V₃⟩ :=
+    have hf₃ : f₃ = ⟨charPoly g V₃ B, def2_1_charPoly_mem_charPolySet g B V₃⟩ :=
       Subtype.ext hV₃.symm
     change charPolySetMul g B (charPolySetMul g B f₁ f₂) f₃ =
       charPolySetMul g B f₁ (charPolySetMul g B f₂ f₃)
@@ -956,15 +956,15 @@ noncomputable instance instCommMonoidCharPolySet {ι : Type*} [Fintype ι] (B : 
       ((V₁ ⊗[ℂ] V₂) ⊗[ℂ] V₃) (V₁ ⊗[ℂ] (V₂ ⊗[ℂ] V₃)) BH B).out 3 4).mp hH)
   one_mul f := by
     obtain ⟨V, _, _, _, _, _, hV⟩ := f.2
-    have hf : f = ⟨def2_1_charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩ :=
+    have hf : f = ⟨charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩ :=
       Subtype.ext hV.symm
     let _ : LieRing (Module.End ℂ ℂ) := LieRing.ofAssociativeRing
     let _ : LieRingModule g ℂ := LieRingModule.compLieHom ℂ (0 : g →ₗ⁅ℂ⁆ Module.End ℂ ℂ)
     let _ : LieModule ℂ g ℂ := LieModule.compLieHom ℂ (0 : g →ₗ⁅ℂ⁆ Module.End ℂ ℂ)
     have _ : LieModule.IsTrivial g ℂ := ⟨fun _ _ ↦ rfl⟩
     have hone : (⟨MvPolynomial.X none, X_none_mem_def3_1_charPolySet B⟩ :
-        def3_1_charPolySet g B) =
-        ⟨def2_1_charPoly g ℂ B, def2_1_charPoly_mem_charPolySet g B ℂ⟩ :=
+        charPolySet g B) =
+        ⟨charPoly g ℂ B, def2_1_charPoly_mem_charPolySet g B ℂ⟩ :=
       Subtype.ext (def2_1_charPoly_of_isTrivial_finrank_one B ℂ (Module.finrank_self ℂ)).symm
     change charPolySetMul g B ⟨MvPolynomial.X none, X_none_mem_def3_1_charPolySet B⟩ f = f
     rw [hone, hf, charPolySetMul_apply_charPoly]
@@ -982,9 +982,9 @@ noncomputable instance instCommMonoidCharPolySet {ι : Type*} [Fintype ι] (B : 
   mul_comm f₁ f₂ := by
     obtain ⟨V₁, _, _, _, _, _, hV₁⟩ := f₁.2
     obtain ⟨V₂, _, _, _, _, _, hV₂⟩ := f₂.2
-    have hf₁ : f₁ = ⟨def2_1_charPoly g V₁ B, def2_1_charPoly_mem_charPolySet g B V₁⟩ :=
+    have hf₁ : f₁ = ⟨charPoly g V₁ B, def2_1_charPoly_mem_charPolySet g B V₁⟩ :=
       Subtype.ext hV₁.symm
-    have hf₂ : f₂ = ⟨def2_1_charPoly g V₂ B, def2_1_charPoly_mem_charPolySet g B V₂⟩ :=
+    have hf₂ : f₂ = ⟨charPoly g V₂ B, def2_1_charPoly_mem_charPolySet g B V₂⟩ :=
       Subtype.ext hV₂.symm
     change charPolySetMul g B f₁ f₂ = charPolySetMul g B f₂ f₁
     rw [hf₁, hf₂, charPolySetMul_apply_charPoly, charPolySetMul_apply_charPoly]
@@ -997,15 +997,15 @@ noncomputable instance instCommMonoidCharPolySet {ι : Type*} [Fintype ι] (B : 
       (V₁ ⊗[ℂ] V₂) (V₂ ⊗[ℂ] V₁) BH B).out 3 4).mp hH)
   mul_one f := by
     obtain ⟨V, _, _, _, _, _, hV⟩ := f.2
-    have hf : f = ⟨def2_1_charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩ :=
+    have hf : f = ⟨charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩ :=
       Subtype.ext hV.symm
     let _ : LieRing (Module.End ℂ ℂ) := LieRing.ofAssociativeRing
     let _ : LieRingModule g ℂ := LieRingModule.compLieHom ℂ (0 : g →ₗ⁅ℂ⁆ Module.End ℂ ℂ)
     let _ : LieModule ℂ g ℂ := LieModule.compLieHom ℂ (0 : g →ₗ⁅ℂ⁆ Module.End ℂ ℂ)
     have _ : LieModule.IsTrivial g ℂ := ⟨fun _ _ ↦ rfl⟩
     have hone : (⟨MvPolynomial.X none, X_none_mem_def3_1_charPolySet B⟩ :
-        def3_1_charPolySet g B) =
-        ⟨def2_1_charPoly g ℂ B, def2_1_charPoly_mem_charPolySet g B ℂ⟩ :=
+        charPolySet g B) =
+        ⟨charPoly g ℂ B, def2_1_charPoly_mem_charPolySet g B ℂ⟩ :=
       Subtype.ext (def2_1_charPoly_of_isTrivial_finrank_one B ℂ (Module.finrank_self ℂ)).symm
     change charPolySetMul g B f ⟨MvPolynomial.X none, X_none_mem_def3_1_charPolySet B⟩ = f
     rw [hone, hf, charPolySetMul_apply_charPoly]
@@ -1023,7 +1023,7 @@ noncomputable instance instCommMonoidCharPolySet {ι : Type*} [Fintype ι] (B : 
 
 @[simp]
 theorem coe_one_charPolySet {ι : Type*} [Fintype ι] {B : Module.Basis ι ℂ g} :
-    ((1 : def3_1_charPolySet g B) : MvPolynomial (Option ι) ℂ) = MvPolynomial.X none := by
+    ((1 : charPolySet g B) : MvPolynomial (Option ι) ℂ) = MvPolynomial.X none := by
   rfl
 
 /-- On $\mathbf{CP}_{\mathfrak{g}}$, the resolution product of the characteristic polynomials of
@@ -1034,52 +1034,52 @@ theorem thm4_4_mul_charPoly_eq_tensorProduct {ι : Type*} [Fintype ι] (B : Modu
     (V W : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [LieRingModule g W] [LieModule ℂ g W]
     [FiniteDimensional ℂ W]
-    (hf : def2_1_charPoly g V B ∈ def3_1_charPolySet g B)
-    (hf' : def2_1_charPoly g W B ∈ def3_1_charPolySet g B) :
-    (⟨def2_1_charPoly g V B, hf⟩ : def3_1_charPolySet g B) * ⟨def2_1_charPoly g W B, hf'⟩ =
-      ⟨def2_1_charPoly g (V ⊗[ℂ] W) B, def2_1_charPoly_mem_charPolySet g B (V ⊗[ℂ] W)⟩ := by
-  change charPolySetMul g B ⟨def2_1_charPoly g V B, hf⟩ ⟨def2_1_charPoly g W B, hf'⟩ = _
+    (hf : charPoly g V B ∈ charPolySet g B)
+    (hf' : charPoly g W B ∈ charPolySet g B) :
+    (⟨charPoly g V B, hf⟩ : charPolySet g B) * ⟨charPoly g W B, hf'⟩ =
+      ⟨charPoly g (V ⊗[ℂ] W) B, def2_1_charPoly_mem_charPolySet g B (V ⊗[ℂ] W)⟩ := by
+  change charPolySetMul g B ⟨charPoly g V B, hf⟩ ⟨charPoly g W B, hf'⟩ = _
   exact charPolySetMul_apply_charPoly g B V W hf hf'
 
-/-- The multiplication on `def3_1_charPolySet g B` coincides with $\rho^{-1}(\rho(f) * \rho(f'))$
+/-- The multiplication on `charPolySet g B` coincides with $\rho^{-1}(\rho(f) * \rho(f'))$
 for any Cartan subalgebra `H` with basis `BH` extended to `B`. -/
 theorem thm4_4_mul_eq_symm_resolutionMul (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
-    (hB : ∀ i, B (.inl i) = (BH i : g)) (f f' : def3_1_charPolySet g B) :
+    (hB : ∀ i, B (.inl i) = (BH i : g)) (f f' : charPolySet g B) :
     f * f' =
-      (Equiv.ofBijective (def3_1_restrictionMap g H BH B hB)
+      (Equiv.ofBijective (restrictionMap g H BH B hB)
         (prop3_2_restrictionMap_bijective g H BH B hB)).symm
-        (def4_1_resolutionMul g H BH
-          (def3_1_restrictionMap g H BH B hB f)
-          (def3_1_restrictionMap g H BH B hB f')) := by
-  let e := Equiv.ofBijective (def3_1_restrictionMap g H BH B hB)
+        (resolutionMul g H BH
+          (restrictionMap g H BH B hB f)
+          (restrictionMap g H BH B hB f')) := by
+  let e := Equiv.ofBijective (restrictionMap g H BH B hB)
     (prop3_2_restrictionMap_bijective g H BH B hB)
   apply e.injective
   rw [e.apply_symm_apply]
   obtain ⟨V, _, _, _, _, _, hV⟩ := f.2
   obtain ⟨W, _, _, _, _, _, hW⟩ := f'.2
-  have hf : f = ⟨def2_1_charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩ :=
+  have hf : f = ⟨charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩ :=
     Subtype.ext hV.symm
-  have hf' : f' = ⟨def2_1_charPoly g W B, def2_1_charPoly_mem_charPolySet g B W⟩ :=
+  have hf' : f' = ⟨charPoly g W B, def2_1_charPoly_mem_charPolySet g B W⟩ :=
     Subtype.ext hW.symm
   rw [hf, hf', thm4_4_mul_charPoly_eq_tensorProduct]
   simp only [e, Equiv.ofBijective_apply, def3_1_restrictionMap_apply_charPoly,
     prop4_2_resolutionMul_eq_tensorProduct]
 
 /-- Monoid isomorphism $\mathbf{CP}_{\mathfrak{g}} \simeq^* \widetilde{\mathbf{CP}_{\mathfrak{g}}}$
-induced by the Cartan linearization map `def3_1_restrictionMap`. -/
-noncomputable def thm4_4_restrictionMulEquiv (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
+induced by the Cartan linearization map `restrictionMap`. -/
+noncomputable def restrictionMulEquiv (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
     (hB : ∀ i, B (.inl i) = (BH i : g)) :
-    def3_1_charPolySet g B ≃* def3_1_linearizedCharPolySet g H BH :=
-  { Equiv.ofBijective (def3_1_restrictionMap g H BH B hB)
+    charPolySet g B ≃* linearizedCharPolySet g H BH :=
+  { Equiv.ofBijective (restrictionMap g H BH B hB)
       (prop3_2_restrictionMap_bijective g H BH B hB) with
     map_mul' := fun f f' ↦ by
-      let e := Equiv.ofBijective (def3_1_restrictionMap g H BH B hB)
+      let e := Equiv.ofBijective (restrictionMap g H BH B hB)
         (prop3_2_restrictionMap_bijective g H BH B hB)
-      change e (f * f') = def4_1_resolutionMul g H BH (e f) (e f')
+      change e (f * f') = resolutionMul g H BH (e f) (e f')
       rw [thm4_4_mul_eq_symm_resolutionMul g H BH B hB f f', e.apply_symm_apply]
       rfl }
 
@@ -1087,8 +1087,8 @@ noncomputable def thm4_4_restrictionMulEquiv (H : LieSubalgebra ℂ g) [H.IsCart
 theorem thm4_4_restrictionMulEquiv_apply (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
-    (hB : ∀ i, B (.inl i) = (BH i : g)) (f : def3_1_charPolySet g B) :
-    thm4_4_restrictionMulEquiv g H BH B hB f = def3_1_restrictionMap g H BH B hB f := by
+    (hB : ∀ i, B (.inl i) = (BH i : g)) (f : charPolySet g B) :
+    restrictionMulEquiv g H BH B hB f = restrictionMap g H BH B hB f := by
   rfl
 
 @[simp]
@@ -1099,43 +1099,43 @@ theorem thm4_4_restrictionMulEquiv_symm_apply_linearization
     (hB : ∀ i, B (.inl i) = (BH i : g))
     (V : Type*) [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V]
-    (hq : def3_1_linearization g H BH V ∈ def3_1_linearizedCharPolySet g H BH) :
-    (thm4_4_restrictionMulEquiv g H BH B hB).symm ⟨def3_1_linearization g H BH V, hq⟩ =
-      ⟨def2_1_charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩ := by
-  apply (thm4_4_restrictionMulEquiv g H BH B hB).injective
+    (hq : linearization g H BH V ∈ linearizedCharPolySet g H BH) :
+    (restrictionMulEquiv g H BH B hB).symm ⟨linearization g H BH V, hq⟩ =
+      ⟨charPoly g V B, def2_1_charPoly_mem_charPolySet g B V⟩ := by
+  apply (restrictionMulEquiv g H BH B hB).injective
   simp
 
 /-- Combined monoid-structure and linearization-isomorphism theorem for $\mathbf{CP}_{\mathfrak{g}}$
-and $\widetilde{\mathbf{CP}_{\mathfrak{g}}}$: `def3_1_charPolySet g B` is a commutative monoid with
+and $\widetilde{\mathbf{CP}_{\mathfrak{g}}}$: `charPolySet g B` is a commutative monoid with
 unit `MvPolynomial.X none`, multiplication $f * f' = \rho^{-1}(\rho(f) * \rho(f'))$, and monoid
-isomorphism `thm4_4_restrictionMulEquiv` onto `def3_1_linearizedCharPolySet g H BH`. -/
+isomorphism `restrictionMulEquiv` onto `linearizedCharPolySet g H BH`. -/
 theorem thm4_4_charPolySet_commMonoid_and_mulEquiv
     (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     {ιH ιC : Type*} [Fintype ιH] [Fintype ιC]
     (BH : Module.Basis ιH ℂ H) (B : Module.Basis (ιH ⊕ ιC) ℂ g)
     (hB : ∀ i, B (.inl i) = (BH i : g)) :
-    ((1 : def3_1_charPolySet g B) : MvPolynomial (Option (ιH ⊕ ιC)) ℂ) = MvPolynomial.X none ∧
-      (∀ f f' : def3_1_charPolySet g B,
+    ((1 : charPolySet g B) : MvPolynomial (Option (ιH ⊕ ιC)) ℂ) = MvPolynomial.X none ∧
+      (∀ f f' : charPolySet g B,
         f * f' =
-          (Equiv.ofBijective (def3_1_restrictionMap g H BH B hB)
+          (Equiv.ofBijective (restrictionMap g H BH B hB)
             (prop3_2_restrictionMap_bijective g H BH B hB)).symm
-            (def4_1_resolutionMul g H BH
-              (def3_1_restrictionMap g H BH B hB f)
-              (def3_1_restrictionMap g H BH B hB f'))) ∧
-      (∀ f : def3_1_charPolySet g B,
-        thm4_4_restrictionMulEquiv g H BH B hB f = def3_1_restrictionMap g H BH B hB f) := by
+            (resolutionMul g H BH
+              (restrictionMap g H BH B hB f)
+              (restrictionMap g H BH B hB f'))) ∧
+      (∀ f : charPolySet g B,
+        restrictionMulEquiv g H BH B hB f = restrictionMap g H BH B hB f) := by
   exact ⟨rfl, thm4_4_mul_eq_symm_resolutionMul g H BH B hB, fun _ ↦ rfl⟩
 
 /-- Canonical Cartan–Weyl monoid isomorphism
 $\mathbf{CP}_{\mathfrak{g}} \simeq^* \widetilde{\mathbf{CP}_{\mathfrak{g}}}$ specializing
-`thm4_4_restrictionMulEquiv` to `cartanWeylBasis b E hE` and `b.toCoweightBasis`. -/
-noncomputable def thm4_4_canonical_restrictionMulEquiv [LieAlgebra.IsSimple ℂ g]
+`restrictionMulEquiv` to `cartanWeylBasis b E hE` and `b.toCoweightBasis`. -/
+noncomputable def canonicalRestrictionMulEquiv [LieAlgebra.IsSimple ℂ g]
     (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     (b : (IsKilling.rootSystem H).Base) (E : H.root → g)
     (hE : ∀ α : H.root, E α ∈ rootSpace H (α.1 : H → ℂ) ∧ E α ≠ 0) :
-    def3_1_charPolySet g (cartanWeylBasis b E hE) ≃*
-      def3_1_linearizedCharPolySet g H b.toCoweightBasis :=
-  thm4_4_restrictionMulEquiv g H b.toCoweightBasis (cartanWeylBasis b E hE)
+    charPolySet g (cartanWeylBasis b E hE) ≃*
+      linearizedCharPolySet g H b.toCoweightBasis :=
+  restrictionMulEquiv g H b.toCoweightBasis (cartanWeylBasis b E hE)
     (cartanWeylBasis_inl_eq_coweight b E hE)
 
 @[simp]
@@ -1143,9 +1143,9 @@ theorem thm4_4_canonical_restrictionMulEquiv_apply [LieAlgebra.IsSimple ℂ g]
     (H : LieSubalgebra ℂ g) [H.IsCartanSubalgebra]
     (b : (IsKilling.rootSystem H).Base) (E : H.root → g)
     (hE : ∀ α : H.root, E α ∈ rootSpace H (α.1 : H → ℂ) ∧ E α ≠ 0)
-    (f : def3_1_charPolySet g (cartanWeylBasis b E hE)) :
-    thm4_4_canonical_restrictionMulEquiv g H b E hE f =
-      def3_1_restrictionMap g H b.toCoweightBasis (cartanWeylBasis b E hE)
+    (f : charPolySet g (cartanWeylBasis b E hE)) :
+    canonicalRestrictionMulEquiv g H b E hE f =
+      restrictionMap g H b.toCoweightBasis (cartanWeylBasis b E hE)
         (fun i ↦ by
           rw [cartanWeylBasis_inl, RootPairing.Base.toCoweightBasis_apply,
             IsKilling.rootSystem_coroot_apply]) f := by
@@ -1201,19 +1201,19 @@ theorem sl2ExtendedBasis_inl (i : Fin 1) :
 `TauCeti.Sl2Std ℂ 1` (standard `2`-dimensional) and `TauCeti.Sl2Std ℂ 2` (adjoint `3`-dimensional)
 have distinct characteristic polynomials and distinct Cartan linearizations. -/
 theorem sl2_charPoly_sl2Std_one_ne_two :
-    def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1) (sl2StandardBasis ℂ) ≠
-        def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 2) (sl2StandardBasis ℂ) ∧
-      def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1) sl2ExtendedBasis ≠
-        def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 2) sl2ExtendedBasis ∧
-      def3_1_linearization (sl (Fin 2) ℂ) (TauCeti.slTwoDiagonalCartan ℂ) sl2CartanBasis
+    charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1) (sl2StandardBasis ℂ) ≠
+        charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 2) (sl2StandardBasis ℂ) ∧
+      charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1) sl2ExtendedBasis ≠
+        charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 2) sl2ExtendedBasis ∧
+      linearization (sl (Fin 2) ℂ) (TauCeti.slTwoDiagonalCartan ℂ) sl2CartanBasis
           (TauCeti.Sl2Std ℂ 1) ≠
-        def3_1_linearization (sl (Fin 2) ℂ) (TauCeti.slTwoDiagonalCartan ℂ) sl2CartanBasis
+        linearization (sl (Fin 2) ℂ) (TauCeti.slTwoDiagonalCartan ℂ) sl2CartanBasis
           (TauCeti.Sl2Std ℂ 2) := by
   have hdeg1 : ∀ {ι : Type} [Fintype ι] (B : Module.Basis ι ℂ (sl (Fin 2) ℂ)),
-      (def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1) B).totalDegree = 2 := fun B ↦ by
+      (charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1) B).totalDegree = 2 := fun B ↦ by
     rw [def2_1_charPoly_def, LieModule.totalDegree_charPoly, TauCeti.Sl2Std.finrank_eq]
   have hdeg2 : ∀ {ι : Type} [Fintype ι] (B : Module.Basis ι ℂ (sl (Fin 2) ℂ)),
-      (def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 2) B).totalDegree = 3 := fun B ↦ by
+      (charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 2) B).totalDegree = 3 := fun B ↦ by
     rw [def2_1_charPoly_def, LieModule.totalDegree_charPoly, TauCeti.Sl2Std.finrank_eq]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_, fun h ↦ ?_⟩
   · have hd := congrArg MvPolynomial.totalDegree h
@@ -1226,31 +1226,31 @@ theorem sl2_charPoly_sl2Std_one_ne_two :
       TauCeti.Sl2Std.finrank_eq, TauCeti.Sl2Std.finrank_eq] at hd
     omega
 
-/-- Intended-domain monoid-isomorphism witness on `sl (Fin 2) ℂ`: `thm4_4_restrictionMulEquiv`
-transports the product of `TauCeti.Sl2Std ℂ 1` and `TauCeti.Sl2Std ℂ 2` in `def3_1_charPolySet`
+/-- Intended-domain monoid-isomorphism witness on `sl (Fin 2) ℂ`: `restrictionMulEquiv`
+transports the product of `TauCeti.Sl2Std ℂ 1` and `TauCeti.Sl2Std ℂ 2` in `charPolySet`
 to the resolution product of their Cartan linearizations, corresponding to the `6`-dimensional
 tensor product `TauCeti.Sl2Std ℂ 1 ⊗[ℂ] TauCeti.Sl2Std ℂ 2`. -/
 theorem sl2_restrictionMulEquiv_tensor_witness :
-    let f₁ : def3_1_charPolySet (sl (Fin 2) ℂ) sl2ExtendedBasis :=
-      ⟨def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1) sl2ExtendedBasis,
+    let f₁ : charPolySet (sl (Fin 2) ℂ) sl2ExtendedBasis :=
+      ⟨charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1) sl2ExtendedBasis,
         def2_1_charPoly_mem_charPolySet _ _ _⟩
-    let f₂ : def3_1_charPolySet (sl (Fin 2) ℂ) sl2ExtendedBasis :=
-      ⟨def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 2) sl2ExtendedBasis,
+    let f₂ : charPolySet (sl (Fin 2) ℂ) sl2ExtendedBasis :=
+      ⟨charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 2) sl2ExtendedBasis,
         def2_1_charPoly_mem_charPolySet _ _ _⟩
-    let Φ := thm4_4_restrictionMulEquiv (sl (Fin 2) ℂ) (TauCeti.slTwoDiagonalCartan ℂ)
+    let Φ := restrictionMulEquiv (sl (Fin 2) ℂ) (TauCeti.slTwoDiagonalCartan ℂ)
       sl2CartanBasis sl2ExtendedBasis sl2ExtendedBasis_inl
     Φ (f₁ * f₂) = Φ f₁ * Φ f₂ ∧
-      ((f₁ * f₂ : def3_1_charPolySet (sl (Fin 2) ℂ) sl2ExtendedBasis) :
+      ((f₁ * f₂ : charPolySet (sl (Fin 2) ℂ) sl2ExtendedBasis) :
           MvPolynomial (Option (Fin 1 ⊕ Fin 2)) ℂ).totalDegree = 6 := by
   intro f₁ f₂ Φ
   refine ⟨map_mul Φ f₁ f₂, ?_⟩
   have hten : f₁ * f₂ =
-      ⟨def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1 ⊗[ℂ] TauCeti.Sl2Std ℂ 2)
+      ⟨charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1 ⊗[ℂ] TauCeti.Sl2Std ℂ 2)
         sl2ExtendedBasis, def2_1_charPoly_mem_charPolySet _ _ _⟩ :=
     thm4_4_mul_charPoly_eq_tensorProduct (sl (Fin 2) ℂ) sl2ExtendedBasis
       (TauCeti.Sl2Std ℂ 1) (TauCeti.Sl2Std ℂ 2) f₁.2 f₂.2
   rw [hten]
-  change (def2_1_charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1 ⊗[ℂ] TauCeti.Sl2Std ℂ 2)
+  change (charPoly (sl (Fin 2) ℂ) (TauCeti.Sl2Std ℂ 1 ⊗[ℂ] TauCeti.Sl2Std ℂ 2)
     sl2ExtendedBasis).totalDegree = 6
   rw [def2_1_charPoly_def, LieModule.totalDegree_charPoly, Module.finrank_tensorProduct,
     TauCeti.Sl2Std.finrank_eq, TauCeti.Sl2Std.finrank_eq]

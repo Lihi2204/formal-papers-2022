@@ -12,37 +12,36 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Papers.arxiv_2205_14598.Defs
 
 /-!
 # Reactor-Separator Process Carriers, Kinetics, and ODE Vector Field
 
 Physical parameter structures, Table S1 and simulation parameter sets, Table S4 state/input box
 bounds, flash vapor–liquid equilibrium laws, Arrhenius reaction rates, and the 6-state CSTR–flash
-ODE vector field `(S8)`–`(S13)` for Baader, Althaus, Bardow, and Dahmen, *Demand Response for Flat
-Nonlinear MIMO Processes using Dynamic Ramping Constraints* (`arXiv:2205.14598v1`), proved under
+ODE vector field `(S7)`–`(S12)` for Baader, Althaus, Bardow, and Dahmen, *Demand Response for Flat
+Nonlinear MIMO Processes using Dynamic Ramping Constraints* (`arXiv:2205.14598v3`), proved under
 standard Lean axioms.
 
 ## Main declarations
 
-- **Physical parameters & bounds**: `Papers.«arxiv-2205.14598».ReactorProcess`,
-  `Papers.«arxiv-2205.14598».tableS1Process`, `Papers.«arxiv-2205.14598».caseStudySimProcess`,
-  `Papers.«arxiv-2205.14598».ReactorBounds`, `Papers.«arxiv-2205.14598».tableS4Bounds`,
-  `Papers.«arxiv-2205.14598».cA2Nom`, `Papers.«arxiv-2205.14598».cA2Nom_def`,
-  `Papers.«arxiv-2205.14598».cB2Nom`, `Papers.«arxiv-2205.14598».cB2Nom_def`,
-  `Papers.«arxiv-2205.14598».T2Nom`, `Papers.«arxiv-2205.14598».T2Nom_def`,
-  `Papers.«arxiv-2205.14598».ρNom`, `Papers.«arxiv-2205.14598».ρNom_def`.
-- **Vapor equilibrium, Arrhenius kinetics & 6-state ODE `(S8)`–`(S13)`**:
-  `Papers.«arxiv-2205.14598».flashDenom`, `Papers.«arxiv-2205.14598».vaporCAv`,
-  `Papers.«arxiv-2205.14598».vaporCBv`, `Papers.«arxiv-2205.14598».reactionRate₁`,
-  `Papers.«arxiv-2205.14598».reactionRate₂`, `Papers.«arxiv-2205.14598».reactorRHS`.
+- **Physical parameters & bounds**: `Papers.arxiv_2205_14598.ReactorProcess`,
+  `Papers.arxiv_2205_14598.tableS1Process`, `Papers.arxiv_2205_14598.caseStudySimProcess`,
+  `Papers.arxiv_2205_14598.ReactorBounds`, `Papers.arxiv_2205_14598.tableS4Bounds`,
+  `Papers.arxiv_2205_14598.cA2Nom`, `Papers.arxiv_2205_14598.cA2Nom_def`,
+  `Papers.arxiv_2205_14598.cB2Nom`, `Papers.arxiv_2205_14598.cB2Nom_def`,
+  `Papers.arxiv_2205_14598.T2Nom`, `Papers.arxiv_2205_14598.T2Nom_def`,
+  `Papers.arxiv_2205_14598.ρNom`, `Papers.arxiv_2205_14598.ρNom_def`.
+- **Vapor equilibrium, Arrhenius kinetics & 6-state ODE `(S7)`–`(S12)`**:
+  `Papers.arxiv_2205_14598.flashDenom`, `Papers.arxiv_2205_14598.vaporCAv`,
+  `Papers.arxiv_2205_14598.vaporCBv`, `Papers.arxiv_2205_14598.reactionRate₁`,
+  `Papers.arxiv_2205_14598.reactionRate₂`, `Papers.arxiv_2205_14598.reactorRHS`.
 
 ## Source correspondence
 
 - `ms.tex`: reactor-separator process overview (`ll. 549–572`) and
   nominal product-stream specifications (`ll. 564, 591`).
 - `supplement.tex`: CSTR–flash component and energy balances
-  `(S8)`–`(S13)` (`ll. 216–241`), Table S1 (`ll. 244–271`), and Table S4 (`ll. 326–342`).
+  `(S7)`–`(S12)` (`ll. 216–241`), Table S1 (`ll. 244–271`), and Table S4 (`ll. 326–342`).
 -/
 
 public section
@@ -146,35 +145,35 @@ def flashDenom (p : ReactorProcess) (cA2 cB2 : ℝ) : ℝ :=
 theorem flashDenom_def (p : ReactorProcess) (cA2 cB2 : ℝ) :
     flashDenom p cA2 cB2 = p.αA * cA2 + p.αB * cB2 + p.αC * (1 - cA2 - cB2) := by rfl
 
-/-- Vapor-phase equilibrium concentration `c_{Av}` leaving the flash unit (`(S11)`). -/
+/-- Vapor-phase equilibrium concentration `c_{Av}` leaving the flash unit (`(S10)`). -/
 noncomputable def vaporCAv (p : ReactorProcess) (cA2 cB2 : ℝ) : ℝ :=
   p.αA * cA2 / flashDenom p cA2 cB2
 
 theorem vaporCAv_def (p : ReactorProcess) (cA2 cB2 : ℝ) :
     vaporCAv p cA2 cB2 = p.αA * cA2 / flashDenom p cA2 cB2 := by rfl
 
-/-- Vapor-phase equilibrium concentration `c_{Bv}` leaving the flash unit (`(S12)`). -/
+/-- Vapor-phase equilibrium concentration `c_{Bv}` leaving the flash unit (`(S11)`). -/
 noncomputable def vaporCBv (p : ReactorProcess) (cA2 cB2 : ℝ) : ℝ :=
   p.αB * cB2 / flashDenom p cA2 cB2
 
 theorem vaporCBv_def (p : ReactorProcess) (cA2 cB2 : ℝ) :
     vaporCBv p cA2 cB2 = p.αB * cB2 / flashDenom p cA2 cB2 := by rfl
 
-/-- Arrhenius reaction rate `k₁ c_{A1} exp(-E₁ / (R T₁))` (`(S8)`–`(S10)`). -/
+/-- Arrhenius reaction rate `k₁ c_{A1} exp(-E₁ / (R T₁))` (`(S7)`–`(S9)`). -/
 noncomputable def reactionRate₁ (p : ReactorProcess) (cA1 T1 : ℝ) : ℝ :=
   p.k₁ * cA1 * Real.exp (-p.E₁ / (p.R * T1))
 
 theorem reactionRate₁_def (p : ReactorProcess) (cA1 T1 : ℝ) :
     reactionRate₁ p cA1 T1 = p.k₁ * cA1 * Real.exp (-p.E₁ / (p.R * T1)) := by rfl
 
-/-- Arrhenius reaction rate `k₂ c_{B1} exp(-E₂ / (R T₁))` (`(S9)`–`(S10)`). -/
+/-- Arrhenius reaction rate `k₂ c_{B1} exp(-E₂ / (R T₁))` (`(S8)`–`(S9)`). -/
 noncomputable def reactionRate₂ (p : ReactorProcess) (cB1 T1 : ℝ) : ℝ :=
   p.k₂ * cB1 * Real.exp (-p.E₂ / (p.R * T1))
 
 theorem reactionRate₂_def (p : ReactorProcess) (cB1 T1 : ℝ) :
     reactionRate₂ p cB1 T1 = p.k₂ * cB1 * Real.exp (-p.E₂ / (p.R * T1)) := by rfl
 
-/-- Right-hand side `f(x, u, ρ)` of the 6-state ODE `(S8)`–`(S13)` with state
+/-- Right-hand side `f(x, u, ρ)` of the 6-state ODE `(S7)`–`(S12)` with state
 `x = ![cA1, cB1, T1, cA2, cB2, T2]`, input `u = ![FB, Fp, Q1, Q2]`, and production rate `ρ`. -/
 noncomputable def reactorRHS (p : ReactorProcess) (x : Fin 6 → ℝ) (u : Fin 4 → ℝ) (ρ : ℝ) :
     Fin 6 → ℝ :=

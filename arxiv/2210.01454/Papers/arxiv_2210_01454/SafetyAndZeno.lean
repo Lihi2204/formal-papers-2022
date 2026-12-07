@@ -26,18 +26,18 @@ Koga, Demir, and Krstic (`arXiv:2210.01454v1`) on the genuine one-phase Stefan f
 
 1. **Section II Lemma 1 (`lemma_one_stefan_wellPosed`)**: Global classical existence and
    physical-domain uniqueness for bounded piecewise continuous nonnegative fluxes $q_{\mathrm{c}}$,
-   with liquid superheating $T(x, t) \ge T_{\mathrm{m}}$ (`\eqref{temp-valid}`) and nonnegative
-   interface velocity $\dot s(t) \ge 0$ (`\eqref{eq:sdot-pos}`).
+   with liquid superheating $T(x, t) \ge T_{\mathrm{m}}$ (Eq. (7)) and nonnegative
+   interface velocity $\dot s(t) \ge 0$ (Eq. (10)).
 2. **Section II Lemma 2 (`lemma_two_overshoot_barriers`, `lemma_two_interface_valid`)**: Nonnegative
-   CBFs $h_1(t) \ge 0$ and $h_2(t) \ge 0$ imply superheating $h(x, t) \ge 0$ (`\eqref{eq:hxt-pos}`),
-   non-overshooting bounds $0 < s_0 \le s(t) \le s_r$ (`\eqref{eq:s-ineq}`), and domain validity
-   $0 < s(t) < L$ (`\eqref{int-valid}`).
-3. **PDE-coupled CBF identity (`\eqref{eq:doth1-h3}`)**: Integral and differential energy-deficit
+   CBFs $h_1(t) \ge 0$ and $h_2(t) \ge 0$ imply superheating $h(x, t) \ge 0$ (Eq. (17)),
+   non-overshooting bounds $0 < s_0 \le s(t) \le s_r$ (Eq. (18)), and domain validity
+   $0 < s(t) < L$ (Eq. (8)).
+3. **PDE-coupled CBF identity (Eq. (20))**: Integral and differential energy-deficit
    identities $\dot h_1(t) = -c_1 h_1(t) + h_3(t) = -h_2(t)$ along classical Stefan solutions, plus
    forward invariance of $h_1 \ge 0$ from $h_3 \ge 0$.
 4. **Closed-loop event-triggered Stefan PDE-actuator system (`IsClosedLoopEventTriggeredStefan`)**:
    Causal Zero-Order Hold (ZOH) coupled PDE-actuator-triggering predicate, agreement of true PDE
-   barriers with `zohStep*` on every $[t_j, t_{j+1}]$, satisfaction of `\eqref{eq:cond-safe-stable}`
+   barriers with `zohStep*` on every $[t_j, t_{j+1}]$, satisfaction of Eq. (52)
    by the actual PDE barriers, global closed-loop existence
    (`exists_isClosedLoopEventTriggeredStefan`), and trajectory uniqueness
    (`isClosedLoopEventTriggeredStefan_unique`).
@@ -64,10 +64,9 @@ Koga, Demir, and Krstic (`arXiv:2210.01454v1`) on the genuine one-phase Stefan f
 
 ## Source correspondence
 
-Labels refer to `tex/{ProblemStatement,ControlDesign,Analysis}.tex`
-(`arXiv:2210.01454v1`): `\label{lem1}`,
-`\label{eq:doth1-h3}` (`ProblemStatement.tex`); `\label{eq:digital}`,
-`\label{eq:triggering-safe-stable}` (`ControlDesign.tex`); Theorem 1 (`Analysis.tex`, lines 10–14).
+Statements and equations refer to `tex/{ProblemStatement,ControlDesign,Analysis}.tex`
+(`arXiv:2210.01454v1`): Lemma 1, Lemma 2, Eq. (20) (`ProblemStatement.tex`); Eq. (23),
+Eq. (54) (`ControlDesign.tex`); Theorem 1 (`Analysis.tex`, lines 10–14).
 
 ## Formalization Notes
 
@@ -76,7 +75,7 @@ Labels refer to `tex/{ProblemStatement,ControlDesign,Analysis}.tex`
   $\inf S_0 = 0$ on a genuine Stefan PDE solution when $\delta_1 = 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01454
 
@@ -90,8 +89,8 @@ section StefanLemmas
 /-- **Section II Lemma 1**: under `IsInitialStefanAssum` and a bounded piecewise
 continuous nonnegative boundary heat flux $q_{\mathrm{c}}$ on $[0, \infty)$, there exists a global
 classical one-phase Stefan solution, unique on $[0, \infty)$ and $\overline{\Omega}_s$, and every
-classical solution satisfies liquid superheating (`\eqref{temp-valid}`) and nonnegative interface
-velocity (`\eqref{eq:sdot-pos}`). -/
+classical solution satisfies liquid superheating (Eq. (7)) and nonnegative interface
+velocity (Eq. (10)). -/
 theorem lemma_one_stefan_wellPosed
     {α β k L Tm s₀ : ℝ} {T₀ qc : ℝ → ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hk : 0 < k)
@@ -123,7 +122,7 @@ theorem lemma_one_stefan_wellPosed
 /-- **Section II Lemma 2**: under `IsInitialStefanAssum` and any classical
 solution $(T, s)$ with piecewise continuous flux $q_{\mathrm{c}}$, if the CBFs $h_1(t) \ge 0$ and
 $h_2(t) \ge 0$ hold for all $t \ge 0$, then liquid superheating $h(x, t) \ge 0$
-(`\eqref{eq:hxt-pos}`) and non-overshooting bounds $0 < s_0 \le s(t) \le s_r$ (`\eqref{eq:s-ineq}`)
+(Eq. (17)) and non-overshooting bounds $0 < s_0 \le s(t) \le s_r$ (Eq. (18))
 hold for all $t \ge 0$. -/
 theorem lemma_two_overshoot_barriers
     {α β k L Tm s₀ sr : ℝ} {T₀ qc : ℝ → ℝ} {T : ℝ → ℝ → ℝ} {s : ℝ → ℝ}
@@ -155,7 +154,7 @@ theorem lemma_two_overshoot_barriers
     fun t ht x hx ↦ sub_nonneg.mpr (hT_ge t ht x hx),
     fun t ht ↦ ⟨hs₀, hs_ge t ht, hs_le t ht⟩⟩
 
-/-- Physical domain validity (`\eqref{int-valid}`) $0 < s(t) < L$ from
+/-- Physical domain validity (Eq. (8)) $0 < s(t) < L$ from
 `lemma_two_overshoot_barriers` when $s_r < L$. -/
 theorem lemma_two_interface_valid
     {α β k L Tm s₀ sr : ℝ} {T₀ qc : ℝ → ℝ} {T : ℝ → ℝ → ℝ} {s : ℝ → ℝ}
@@ -189,7 +188,7 @@ theorem stefanBarrierH1_sub_zero_eq_neg_integral
     stefanEnergyDeficit_eq_sub_enthalpy]
   linarith
 
-/-- Differential CBF identity `\eqref{eq:doth1-h3}` within $[0, \infty)$: for continuous flux
+/-- Differential CBF identity Eq. (20) within $[0, \infty)$: for continuous flux
 $q_{\mathrm{c}}$ on $[0, \infty)$, $\dot h_1(t) = -c_1 h_1(t) + h_3(t) = -h_2(t)$ at every
 $t \ge 0$. -/
 theorem hasDerivWithinAt_stefanBarrierH1_of_continuousOn
@@ -213,7 +212,7 @@ theorem hasDerivWithinAt_stefanBarrierH1_of_continuousOn
     rw [stefanBarrierH3_apply, stefanEnergyDeficit_eq_sub_enthalpy]; ring
   exact ⟨h1 ▸ hd, by simpa [stefanBarrierH2_apply] using hd⟩
 
-/-- Two-sided differential CBF identity `\eqref{eq:doth1-h3}` at strictly positive times $t > 0$.
+/-- Two-sided differential CBF identity Eq. (20) at strictly positive times $t > 0$.
 -/
 theorem hasDerivAt_stefanBarrierH1_of_continuousOn
     {α β k Tm s₀ sr : ℝ} (c₁ : ℝ) {T₀ qc : ℝ → ℝ} {T : ℝ → ℝ → ℝ} {s : ℝ → ℝ}
@@ -226,7 +225,7 @@ theorem hasDerivAt_stefanBarrierH1_of_continuousOn
   let ⟨h1, h2⟩ := hasDerivWithinAt_stefanBarrierH1_of_continuousOn c₁ hα hβ hk hqc_cont hsol ht.le
   ⟨h1.hasDerivAt (Ici_mem_nhds ht), h2.hasDerivAt (Ici_mem_nhds ht)⟩
 
-/-- Positivity propagation via `\eqref{eq:doth1-h3}`: if $\sigma_0 \ge 0$, $q_{\mathrm{c}}$ is
+/-- Positivity propagation via Eq. (20): if $\sigma_0 \ge 0$, $q_{\mathrm{c}}$ is
 continuous on $[0, \infty)$, and $h_3(\tau) \ge 0$ on $[0, t]$, then $h_1(t) \ge 0$. -/
 theorem stefanBarrierH1_nonneg_of_h3_nonneg
     {α β k Tm s₀ sr c₁ : ℝ} {T₀ qc : ℝ → ℝ} {T : ℝ → ℝ → ℝ} {s : ℝ → ℝ}
@@ -276,7 +275,7 @@ $q_{\mathrm{c}}$, initial condition $q_{\mathrm{c}}(0) = q_{\mathrm{c}, 0}$, con
 $q_{\mathrm{c}}$ on $[0, \infty)$, initial event time $t_0 = 0$, actuator dynamics
 $\dot q_{\mathrm{c}}(t) = U(t) = U^*(t_j)$ on every half-open inter-event interval
 $[t_j, t_{j+1})$, and causal ZOH combined event-triggering recurrence $t_{j+1} = \inf S_j$. -/
-def IsClosedLoopEventTriggeredStefan
+@[expose] def IsClosedLoopEventTriggeredStefan
     (α β k Tm sr s₀ qc₀ c₁ c₂ δ₁ δ₂ : ℝ) (T₀ : ℝ → ℝ)
     (T : ℝ → ℝ → ℝ) (s qc U : ℝ → ℝ) (tSeq : ℕ → ℝ) : Prop :=
   IsOnePhaseStefanSolution α β k Tm s₀ T₀ qc T s ∧
@@ -553,7 +552,7 @@ theorem isClosedLoopEventTriggeredStefan_schedule_props
   exact zohStepTriggerSet_nonempty hc₁ hc₂ hδ₂ (tSeq j) (hind j).2.2.2.1 (hind j).2.2.2.2.1
     (hind j).2.2.2.2.2
 
-/-- Actual PDE barriers satisfy `\eqref{eq:cond-safe-stable}` along every closed inter-event
+/-- Actual PDE barriers satisfy Eq. (52) along every closed inter-event
 interval $[t_j, t_{j+1}]$ of `IsClosedLoopEventTriggeredStefan`. -/
 theorem isClosedLoopEventTriggeredStefan_combined_cond_on_Icc
     {α β k Tm sr s₀ qc₀ c₁ c₂ δ₁ δ₂ : ℝ} {T₀ : ℝ → ℝ}

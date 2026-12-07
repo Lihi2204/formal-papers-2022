@@ -1,5 +1,7 @@
 # Current Correlations, Drude Weights and Large Deviations in a Box-Ball System
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Atsuo Kuniba, Grégoire Misguich, and Vincent Pasquier**, *"Current correlations, Drude weights and large deviations in a box-ball system"*, `arXiv:2201.13126` (DOI: `10.1088/1751-8121/ac6d8c`), inside `namespace Papers.arxiv_2201_13126` (with domain subnamespace `BoxBallSystem`).
 
 ## Formalization Notes
@@ -29,7 +31,7 @@ Two minor sign/domain slips in the compiled LaTeX source (`bbs_current_fluctuati
 - **Title**: *Current correlations, Drude weights and large deviations in a box-ball system*
 - **Author(s)**: Atsuo Kuniba, Grégoire Misguich, Vincent Pasquier
 - **Copyright**: Copyright © 2022 Atsuo Kuniba, Grégoire Misguich, Vincent Pasquier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.13126 (`arXiv:2201.13126`); DOI: https://doi.org/10.1088/1751-8121/ac6d8c; IOP Mathematics (Nonlinearity / Inverse Problems)
+- **Source**: https://arxiv.org/abs/2201.13126 (`arXiv:2201.13126v2`); DOI: https://doi.org/10.1088/1751-8121/ac6d8c; IOP Mathematics (Nonlinearity / Inverse Problems)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

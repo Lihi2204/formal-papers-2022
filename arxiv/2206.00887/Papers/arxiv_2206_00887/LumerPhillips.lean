@@ -28,10 +28,10 @@ import Mathlib.Analysis.Real.Cardinality
 
 This module formalizes the core Section 3 (`sect:lumer_phillips`) theorems of Karsten Kruse and
 Christian Seifert, *A note on the Lumer--Phillips theorem for bi-continuous semigroups*
-(`arXiv:2206.00887v1`, `lumer_phillips-rev01.tex`, lines 409–913),
+(`arXiv:2206.00887v2`, `lumer_phillips-rev01.tex`, lines 409–913),
 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Source correspondence (`arXiv:2206.00887v1`)
+## Source correspondence (`arXiv:2206.00887v2`)
 
 * Items 3.1–3.2 (`rem:mixed_closed_densely_defined`): `mixed_closed_densely_defined`
 * Item 3.5 (`rem:norming_diss_Banach_diss`): `normDissipative_of_norming_seminormDissipative`

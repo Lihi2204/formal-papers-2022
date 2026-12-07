@@ -142,7 +142,7 @@ pp. 3–4; see `README.md#formalization-notes`):
    range $1 < \lambda \le \Lambda$ (`exists_abs_primePowTailDelta_lt_div_of_le`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter MeasureTheory
 open scoped ArithmeticFunction.sigma Topology
@@ -317,10 +317,10 @@ section ThresholdAndDefs
 
 /-- The cutoff threshold $X_\lambda := \exp(\max(1, 2 / (\lambda - 1)))$ for prime-power
 reciprocal tail estimates ($\lambda > 1$). -/
-noncomputable def primePowTailThreshold (lam : ℝ) : ℝ :=
+@[expose] noncomputable def primePowTailThreshold (lam : ℝ) : ℝ :=
   Real.exp (max 1 (2 / (lam - 1)))
 
-/-- Definitional unfolding of `EulerProduct.primePowTailThreshold`. -/
+/-- Definitional unfolding of `primePowTailThreshold`. -/
 theorem primePowTailThreshold_def (lam : ℝ) :
     primePowTailThreshold lam = Real.exp (max 1 (2 / (lam - 1))) := rfl
 
@@ -384,10 +384,10 @@ theorem inv_mul_log_lt_half {lam x : ℝ} (hlam : 1 < lam)
   exact one_div_lt_one_div_of_lt zero_lt_two hmul_gt
 
 /-- The prime-power reciprocal tail series $Y(x, \lambda) := \sum_{p > x} p^{-\lambda}$. -/
-noncomputable def primePowTailSum (x lam : ℝ) : ℝ :=
+@[expose] noncomputable def primePowTailSum (x lam : ℝ) : ℝ :=
   ∑' p : ℕ, if p.Prime ∧ x < (p : ℝ) then 1 / (p : ℝ) ^ lam else 0
 
-/-- Definitional unfolding of `EulerProduct.primePowTailSum`. -/
+/-- Definitional unfolding of `primePowTailSum`. -/
 theorem primePowTailSum_def (x lam : ℝ) :
     primePowTailSum x lam =
       ∑' p : ℕ, if p.Prime ∧ x < (p : ℝ) then 1 / (p : ℝ) ^ lam else 0 := rfl
@@ -420,19 +420,19 @@ theorem primePowTailSum_pos {lam : ℝ} (hlam : 1 < lam) (x : ℝ) :
   exact (div_pos one_pos (Real.rpow_pos_of_pos hp_pos lam)).trans_le hle
 
 /-- The comparison integral $J(x, \lambda) := \int_x^\infty (t^\lambda \log t)^{-1}\,dt$. -/
-noncomputable def primePowTailIntegral (x lam : ℝ) : ℝ :=
+@[expose] noncomputable def primePowTailIntegral (x lam : ℝ) : ℝ :=
   ∫ t in Set.Ioi x, 1 / (t ^ lam * Real.log t)
 
-/-- Definitional unfolding of `EulerProduct.primePowTailIntegral`. -/
+/-- Definitional unfolding of `primePowTailIntegral`. -/
 theorem primePowTailIntegral_def (x lam : ℝ) :
     primePowTailIntegral x lam = ∫ t in Set.Ioi x, 1 / (t ^ lam * Real.log t) := rfl
 
 /-- The relative remainder $\delta(x, \lambda)$ defined by
 $Y(x, \lambda) = (1 + \delta(x, \lambda)) / ((\lambda - 1) x^{\lambda - 1} \log x)$. -/
-noncomputable def primePowTailDelta (x lam : ℝ) : ℝ :=
+@[expose] noncomputable def primePowTailDelta (x lam : ℝ) : ℝ :=
   primePowTailSum x lam * ((lam - 1) * x ^ (lam - 1) * Real.log x) - 1
 
-/-- Definitional unfolding of `EulerProduct.primePowTailDelta`. -/
+/-- Definitional unfolding of `primePowTailDelta`. -/
 theorem primePowTailDelta_def (x lam : ℝ) :
     primePowTailDelta x lam =
       primePowTailSum x lam * ((lam - 1) * x ^ (lam - 1) * Real.log x) - 1 := rfl

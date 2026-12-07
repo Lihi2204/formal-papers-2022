@@ -1,5 +1,7 @@
 # Formalization of *Results on the Small Quasi-Kernel Conjecture* (`arXiv:2207.12157`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Jiangdong Ai, Stefanie Gerke, Gregory Gutin, Anders Yeo, and Yacong Zhou, *"Results on the small quasi-kernel conjecture"* (`arXiv:2207.12157v1`, *Discrete Mathematics*, `main.tex`), verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 One minor missing hypothesis in Theorem 4 (`main.tex:283-286`, which omits `D.IsSinkFree`) is documented in `## Formalization Notes` alongside both a literal counterexample on `(⊥ : Digraph (Fin 1))` (`Papers.arxiv_2207_12157.unlabelled_thm_counterexample_finOne`) and the amended theorem under the intended sink-free hypothesis (`Papers.arxiv_2207_12157.exists_five_inNeighbors_or_two_indep_arcs_of_not_hasSmallQK`).

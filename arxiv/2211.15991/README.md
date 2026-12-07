@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2211.15991`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dimitrios Betsakos and Alexander Yu. Solynin, *Temperature on rods with Robin boundary conditions* (`arXiv:2211.15991v1`, `BetsakosSolynin2022-11-20.tex`), covering Sections 1–6 (including sharp repaired statements for all main theorems and compiling counterexamples for five source divergences under standard Lean axioms).
 
 ## Source & Attribution

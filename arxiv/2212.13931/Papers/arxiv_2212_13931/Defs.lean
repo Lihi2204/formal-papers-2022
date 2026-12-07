@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Distributions.Hypoexponential.PartialFractions
 /-!
 # Core Definitions for Wireless Backhaul Secrecy with Colluding Eavesdroppers
 
-This module collects the core definitions and unfolding APIs for `arXiv:2212.13931v1`, covering
+This module collects the core definitions and unfolding APIs for `arXiv:2212.13931v3`, covering
 Bernoulli backhaul reliability, colluding MRC eavesdropper SNRs, secrecy metrics (NZSR, SOP, ESR),
 deterministic tie-breaking transmitter selectors, multinomial index sets, and the six transmitter
 selection schemes (`MIN-ES`, `TTS`, `OTS` under `BKU` and `BKA`).
@@ -134,7 +134,7 @@ lemma gatedSnrRatio_apply {Ω : Type*} (B : Ω → Bool) (γSD γSE : Ω → ℝ
     gatedSnrRatio B γSD γSE ω = if B ω then (1 + γSD ω) / (1 + γSE ω) else 1 := rfl
 
 /-- Instantaneous achievable secrecy rate $C_S = \max\{\log_2(\Gamma_{\mathrm{R}}), 0\}$ in bits
-per channel use (Eq. (5) of `arXiv:2212.13931v1`). -/
+per channel use (Eq. (5) of `arXiv:2212.13931v3`). -/
 def secrecyRate {Ω : Type*} (r : Ω → ℝ) (ω : Ω) : ℝ :=
   max (Real.logb 2 (r ω)) 0
 
@@ -148,7 +148,7 @@ lemma secrecyRate_apply {Ω : Type*} (r : Ω → ℝ) (ω : Ω) :
     secrecyRate r ω = max (Real.logb 2 (r ω)) 0 := rfl
 
 /-- Non-zero secrecy rate (NZSR) $\mathcal{P}_{\mathrm{NZ}} = \mathbb{P}[C_S > 0]$
-(Eq. (7) of `arXiv:2212.13931v1`). -/
+(Eq. (7) of `arXiv:2212.13931v3`). -/
 def nzsr {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (r : Ω → ℝ) : ℝ :=
   P.real {ω | 0 < secrecyRate r ω}
 
@@ -162,7 +162,7 @@ lemma nzsr_apply {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (r : Ω → 
     nzsr P r = P.real {ω | 0 < secrecyRate r ω} := rfl
 
 /-- Secrecy outage probability (SOP) $\mathcal{P}_{\mathrm{out}}(R_{th}) = \mathbb{P}[C_S \le
-R_{th}]$ for threshold secrecy rate $R_{th}$ (Eq. (8) of `arXiv:2212.13931v1`). -/
+R_{th}]$ for threshold secrecy rate $R_{th}$ (Eq. (8) of `arXiv:2212.13931v3`). -/
 def sop {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (r : Ω → ℝ) (rTh : ℝ) : ℝ :=
   P.real {ω | secrecyRate r ω ≤ rTh}
 
@@ -176,7 +176,7 @@ lemma sop_apply {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (r : Ω → �
     sop P r rTh = P.real {ω | secrecyRate r ω ≤ rTh} := rfl
 
 /-- Ergodic secrecy rate (ESR) $\mathcal{C}_{\mathrm{erg}} = \mathbb{E}[C_S]$
-(Eq. (9) of `arXiv:2212.13931v1`). -/
+(Eq. (9) of `arXiv:2212.13931v3`). -/
 def esr {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (r : Ω → ℝ) : ℝ :=
   ∫ ω, secrecyRate r ω ∂P
 

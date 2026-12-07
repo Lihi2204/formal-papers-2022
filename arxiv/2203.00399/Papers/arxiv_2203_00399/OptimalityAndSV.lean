@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ju Liu, Ling-Wei Huang, Yuan-Hai Shao,
    Wei-Jie Chen, Chun-Na Li, "Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin
-   Loss", arXiv:2203.00399 (v1), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
+   Loss", arXiv:2203.00399 (v2), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes the first-order optimality theory, global-minimizer existence, support
 vector characterizations, and stopping-residual equivalences for the nonlinear kernel support
-vector machine with 0-1 soft-margin loss ($L_{0/1}$-KSVM) from `arXiv:2203.00399v1` under
+vector machine with 0-1 soft-margin loss ($L_{0/1}$-KSVM) from `arXiv:2203.00399v2` under
 standard Lean axioms:
 
 1. **Moreau-Yosida resolvent bridge and spectral reciprocal identity**: identification of
@@ -79,7 +79,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `L01-KSVM.tex` (`arXiv:2203.00399v1`):
+* `L01-KSVM.tex` (`arXiv:2203.00399v2`):
   - Section 3.2 Theorem 3 (`\label{gol-p}`, `\label{gol-prox1}`, `\label{gol-prox2}`, `L406-411`).
   - Section 3.3.1 (`\label{sec:alg11}`, `\label{index}`, `\label{proxm1}`, `\label{lambdaSV}`,
     `\label{proxm1222}`, `L417-462`).

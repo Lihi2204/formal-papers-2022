@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2203_09871.FeedbackOutputInputMap
 public import Papers.arxiv_2203_09871.WeissRegularity
 public import Papers.arxiv_2203_09871.ClosedLoopWellPosed
 
@@ -20,8 +21,8 @@ import Mathlib.Analysis.Normed.Operator.Banach
 # Output-Injection Regularity and Semigroup Construction for the Observer Controller
 
 First half of the operator-theoretic construction for the observer-based dynamic error feedback
-controller (`\eqref{eq:maincontroller}`, Theorem 3.2) of Paunonen and Humaloja (2022),
-*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v1`):
+controller (Eq. (4), `Theorem 3.2`) of Paunonen and Humaloja (2022),
+*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v2`):
 
 - Output-injection regularity on `FeedbackStabilizable`: continuity and multi-step $L^2$ bounds
   for `outputInjectionInputMap`, closed-graph boundedness of $C_\Lambda$ on $D(A_L)$,
@@ -32,7 +33,7 @@ controller (`\eqref{eq:maincontroller}`, Theorem 3.2) of Paunonen and Humaloja (
   `(K_1, K_2, L)`, together with Volterra output regularity and unforced unit-interval $L^2$ bounds.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -494,89 +495,12 @@ theorem outputInjectionInputMap_bound_nat (N : ℕ) :
 theorem obsLambda_graph_bound_on_outputInjectionDomain :
     ∃ C_gr : ℝ, 0 ≤ C_gr ∧ ∀ x : stab.outputInjectionGenerator.domain,
       ‖sys.obsLambda ⟨(x : X), stab.outputInjection_domain_le_obsLambda x.2⟩‖ ≤
-        C_gr * (‖(x : X)‖ + ‖stab.outputInjectionGenerator x‖) := by
-  have h0_mem : (0 : ℂ) ∈ LinearPMap.resolventSet stab.outputInjectionGenerator := by
-    simpa using stab.imaginary_mem_resolventSet_outputInjection 0
-  let R0 : X →L[ℂ] X := LinearPMap.resolvent stab.outputInjectionGenerator 0
-  have hR0_domA : ∀ w : X, R0 w ∈ sys.generator.domain := fun w ↦
-    stab.outputInjection_domain_le_generator (LinearPMap.resolvent_mem_domain h0_mem w)
-  let g_lin : X →ₗ[ℂ] X :=
-    { toFun := fun w ↦ sys.generator ⟨R0 w, hR0_domA w⟩
-      map_add' := fun w1 w2 ↦ by
-        have h : (⟨R0 (w1 + w2), hR0_domA (w1 + w2)⟩ : sys.generator.domain) =
-            ⟨R0 w1, hR0_domA w1⟩ + ⟨R0 w2, hR0_domA w2⟩ := Subtype.ext (map_add R0 w1 w2)
-        rw [h, sys.generator.map_add]
-      map_smul' := fun c w ↦ by
-        have h : (⟨R0 (c • w), hR0_domA (c • w)⟩ : sys.generator.domain) =
-            c • ⟨R0 w, hR0_domA w⟩ := Subtype.ext (map_smul R0 c w)
-        rw [h, sys.generator.map_smul]; rfl }
-  have hg_closed : IsClosed (g_lin.graph : Set (X × X)) := by
-    have hpre : (g_lin.graph : Set (X × X)) =
-        (fun p : X × X ↦ (R0 p.1, p.2)) ⁻¹' (sys.generator.graph : Set (X × X)) := by
-      ext p
-      simp only [SetLike.mem_coe, LinearMap.mem_graph_iff, Set.mem_preimage,
-        LinearPMap.mem_graph_iff]
-      constructor
-      · intro hp
-        exact ⟨⟨R0 p.1, hR0_domA p.1⟩, rfl, hp.symm⟩
-      · rintro ⟨y, hy1, hy2⟩
-        have hyeq : y = ⟨R0 p.1, hR0_domA p.1⟩ := Subtype.ext hy1
-        rw [← hy2, hyeq]
-        rfl
-    rw [hpre]
-    exact sys.isClosed_generator.preimage
-      ((R0.continuous.comp continuous_fst).prodMk continuous_snd)
-  let AR0 : X →L[ℂ] X := ContinuousLinearMap.ofIsClosedGraph hg_closed
-  obtain ⟨ωA, MA, hbA⟩ := sys.semigroup.existsGrowthBound
-  let lam0 : ℝ := max ωA 0 + 1
-  have hlam0_re : ωA < ((lam0 : ℂ)).re := by simp [lam0]; linarith [le_max_left ωA 0]
-  have hlam0_res : (lam0 : ℂ) ∈ LinearPMap.resolventSet sys.generator :=
-    sys.semigroup.mem_resolventSet_complexGenerator sys.isComplexLinear hbA hlam0_re
-  let C_Rlam : X →L[ℂ] Y := sys.obsResolvent (lam0 : ℂ)
-  let C_gr : ℝ := ‖C_Rlam‖ * max (‖(lam0 : ℂ)‖) ‖AR0‖
-  refine ⟨C_gr, by positivity, fun x ↦ ?_⟩
-  have hxA : (x : X) ∈ sys.generator.domain := stab.outputInjection_domain_le_generator x.2
-  have hR0_eq : R0 (-stab.outputInjectionGenerator x) = (x : X) := by
-    simpa only [zero_smul, zero_sub] using LinearPMap.resolvent_smul_sub_apply h0_mem x
-  have hAx_eq : sys.generator ⟨(x : X), hxA⟩ = -AR0 (stab.outputInjectionGenerator x) := by
-    have hsub : (⟨(x : X), hxA⟩ : sys.generator.domain) =
-        ⟨R0 (-stab.outputInjectionGenerator x), hR0_domA _⟩ := Subtype.ext hR0_eq.symm
-    rw [hsub]
-    change g_lin (-stab.outputInjectionGenerator x) = _
-    rw [map_neg]
-    rfl
-  have hRlam_eq : LinearPMap.resolvent sys.generator (lam0 : ℂ)
-      ((lam0 : ℂ) • (x : X) - sys.generator ⟨(x : X), hxA⟩) = (x : X) :=
-    LinearPMap.resolvent_smul_sub_apply hlam0_res ⟨(x : X), hxA⟩
-  have hobs_eq : sys.obsLambda ⟨(x : X), stab.outputInjection_domain_le_obsLambda x.2⟩ =
-      C_Rlam ((lam0 : ℂ) • (x : X) - sys.generator ⟨(x : X), hxA⟩) := by
-    dsimp [C_Rlam]
-    rw [sys.obsResolvent_spec hlam0_res]
-    exact congrArg sys.obsLambda (Subtype.ext hRlam_eq.symm)
-  rw [hobs_eq]
-  have hnorm_arg : ‖(lam0 : ℂ) • (x : X) - sys.generator ⟨(x : X), hxA⟩‖ ≤
-      max (‖(lam0 : ℂ)‖) ‖AR0‖ * (‖(x : X)‖ + ‖stab.outputInjectionGenerator x‖) := by
-    rw [hAx_eq, sub_neg_eq_add]
-    calc ‖(lam0 : ℂ) • (x : X) + AR0 (stab.outputInjectionGenerator x)‖
-        ≤ ‖(lam0 : ℂ) • (x : X)‖ + ‖AR0 (stab.outputInjectionGenerator x)‖ := norm_add_le _ _
-      _ ≤ ‖(lam0 : ℂ)‖ * ‖(x : X)‖ + ‖AR0‖ * ‖stab.outputInjectionGenerator x‖ := by
-          rw [norm_smul]
-          exact add_le_add le_rfl (AR0.le_opNorm _)
-      _ ≤ max (‖(lam0 : ℂ)‖) ‖AR0‖ * ‖(x : X)‖ +
-            max (‖(lam0 : ℂ)‖) ‖AR0‖ * ‖stab.outputInjectionGenerator x‖ :=
-          add_le_add (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
-            (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
-      _ = max (‖(lam0 : ℂ)‖) ‖AR0‖ * (‖(x : X)‖ + ‖stab.outputInjectionGenerator x‖) := by ring
-  calc ‖C_Rlam ((lam0 : ℂ) • (x : X) - sys.generator ⟨(x : X), hxA⟩)‖
-      ≤ ‖C_Rlam‖ * ‖(lam0 : ℂ) • (x : X) - sys.generator ⟨(x : X), hxA⟩‖ := C_Rlam.le_opNorm _
-    _ ≤ ‖C_Rlam‖ *
-          (max (‖(lam0 : ℂ)‖) ‖AR0‖ * (‖(x : X)‖ + ‖stab.outputInjectionGenerator x‖)) :=
-        mul_le_mul_of_nonneg_left hnorm_arg (norm_nonneg _)
-    _ = C_gr * (‖(x : X)‖ + ‖stab.outputInjectionGenerator x‖) := by dsimp [C_gr]; ring
+        C_gr * (‖(x : X)‖ + ‖stab.outputInjectionGenerator x‖) :=
+  stab.outputInjection_obsLambda_graph_bound
 
 /-- Auxiliary abstract controller $(T_L, -L, 0)$ representing the homogeneous output-injection
 dynamics $\dot{x}_{\mathrm{hom}} = A_L x_{\mathrm{hom}} - L e$. -/
-def outputInjectionController : AbstractController X U Y where
+@[expose] def outputInjectionController : AbstractController X U Y where
   semigroup := stab.outputInjectionSemigroup
   isComplexLinear := stab.outputInjection_isComplexLinear
   inputOp := -stab.L
@@ -584,22 +508,27 @@ def outputInjectionController : AbstractController X U Y where
 
 @[simp]
 theorem outputInjectionController_semigroup :
-    stab.outputInjectionController.semigroup = stab.outputInjectionSemigroup := rfl
+    stab.outputInjectionController.semigroup = stab.outputInjectionSemigroup := by
+  unfold outputInjectionController; rfl
 
 @[simp]
 theorem outputInjectionController_inputOp :
-    stab.outputInjectionController.inputOp = -stab.L := rfl
+    stab.outputInjectionController.inputOp = -stab.L := by
+  unfold outputInjectionController; rfl
 
 @[simp]
 theorem outputInjectionController_outputOp :
-    stab.outputInjectionController.outputOp = 0 := rfl
+    stab.outputInjectionController.outputOp = 0 := by
+  unfold outputInjectionController; rfl
 
 @[simp]
 theorem outputInjectionController_generator :
-    stab.outputInjectionController.generator = stab.outputInjectionGenerator := rfl
+    stab.outputInjectionController.generator = stab.outputInjectionGenerator := by
+  unfold outputInjectionController
+  rw [AbstractController.generator_def, FeedbackStabilizable.outputInjectionGenerator_def]
 
 /-- $C_\Lambda|_{D(A_L)}$ is an admissible output operator for $(T_L, -L, 0)$. -/
-def outputInjectionAdmissibleOutput :
+@[expose] def outputInjectionAdmissibleOutput :
     AdmissibleControllerOutput stab.outputInjectionController Y where
   obsOp :=
     { toFun := fun x ↦ sys.obsLambda ⟨(x : X), stab.outputInjection_domain_le_obsLambda x.2⟩
@@ -737,94 +666,6 @@ theorem outputInjection_hom_weak (xhat_0 : X) {e : ℝ → Y} (he : MemL2Loc e) 
     rw [hcongr]
     linear_combination hweak_AL
 
-/-- **Uniqueness of weak solutions of $\dot{d} = (A + L C_\Lambda) d$**: any continuous curve $d$
-on $[0, \infty)$ with $d(0) = d_0$ and $L^2_{\mathrm{loc}}$ observation $\Delta y = C_\Lambda d$
-a.e. satisfying $\langle d(t) - d_0, \phi \rangle = \int_0^t (\langle d(s), A^* \phi \rangle +
-\langle L \Delta y(s), \phi \rangle)\,ds$ for all $\phi \in D(A^*)$ coincides with $T_L(t) d_0$. -/
-theorem outputInjection_weak_unique {d0 : X} {d : ℝ → X} {dy : ℝ → Y}
-    (hd_cont : ContinuousOn d (Ici 0)) (hd0 : d 0 = d0) (hdy_l2 : MemL2Loc dy)
-    (hdy_ae : ∀ᵐ s ∂(volume.restrict (Ioi 0)),
-      ∃ hx : d s ∈ sys.obsLambda.domain, dy s = sys.obsLambda ⟨d s, hx⟩)
-    (hweak : ∀ (t : ℝ) (phi : sys.generator.adjoint.domain), 0 ≤ t →
-      ⟪d t - d0, (phi : X)⟫_ℂ =
-        ∫ s in Ioc 0 t, (⟪d s, sys.generator.adjoint phi⟫_ℂ + ⟪stab.L (dy s), (phi : X)⟫_ℂ)) :
-    ∀ {t : ℝ}, 0 ≤ t → d t = stab.outputInjectionSemigroup.realOperator t d0 := by
-  have hf_L : MemL2Loc (fun s ↦ stab.L (dy s)) := hdy_l2.comp_clm stab.L
-  have hd_duh : ∀ {s : ℝ}, 0 ≤ s →
-      d s = sys.semigroup.realOperator s d0 +
-        ∫ r in Ioc 0 s, sys.semigroup.realOperator (s - r) (stab.L (dy r)) := fun {s} hs ↦
-    weak_solution_eq_duhamel sys.semigroup sys.isComplexLinear hd_cont hd0 hf_L hweak hs
-  have hTL_weak : ∀ (t : ℝ) (psi : stab.outputInjectionGenerator.adjoint.domain), 0 ≤ t →
-      ⟪d t - d0, (psi : X)⟫_ℂ =
-        ∫ s in Ioc 0 t,
-          (⟪d s, stab.outputInjectionGenerator.adjoint psi⟫_ℂ + ⟪(0 : X), (psi : X)⟫_ℂ) := by
-    intro t psi ht
-    obtain ⟨hDA, hgenA⟩ :=
-      integral_mem_domain_of_weak (z0 := d0) sys.semigroup sys.isComplexLinear hd_cont hf_L
-        hweak ht
-    have hDA' : (∫ s in Ioc 0 t, d s) ∈ sys.generator.domain := hDA
-    have hgenA' : sys.generator ⟨∫ s in Ioc 0 t, d s, hDA'⟩ =
-        d t - d0 - ∫ s in Ioc 0 t, stab.L (dy s) := hgenA
-    have hDC : (∫ s in Ioc 0 t, d s) ∈ sys.obsLambda.domain := sys.domain_le_obsLambda hDA'
-    have hd_mild_eq : ∀ {s : ℝ}, 0 ≤ s →
-        d s = sys.semigroup.realOperator s d0 +
-          sys.controlChannel.inputMap s (fun _ ↦ (0 : U)) +
-          ∫ r in Ioc 0 s, sys.semigroup.realOperator (s - r) (stab.L (dy r)) := fun {s} hs ↦ by
-      rw [sys.controlChannel.inputMap_zero_fun, add_zero]
-      exact hd_duh hs
-    have hcongr_int : (∫ s in Ioc 0 t,
-          (sys.semigroup.realOperator s d0 + sys.controlChannel.inputMap s (fun _ ↦ (0 : U)) +
-            ∫ r in Ioc 0 s, sys.semigroup.realOperator (s - r) (stab.L (dy r)))) =
-        ∫ s in Ioc 0 t, d s :=
-      setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ (hd_mild_eq hs.1.le).symm
-    have hDC' : (∫ s in Ioc 0 t,
-        (sys.semigroup.realOperator s d0 + sys.controlChannel.inputMap s (fun _ ↦ (0 : U)) +
-          ∫ r in Ioc 0 s, sys.semigroup.realOperator (s - r) (stab.L (dy r)))) ∈
-        sys.obsLambda.domain := by
-      rwa [hcongr_int]
-    have hobs_int := sys.traj_obs_integral ht MemL2Loc.zero hf_L hdy_l2
-      (by
-        filter_upwards [ae_restrict_mem measurableSet_Ioi, hdy_ae] with s hs_pos ⟨hx, hdys⟩
-        have hms := hd_mild_eq hs_pos.le
-        have hx' : (sys.semigroup.realOperator s d0 +
-            sys.controlChannel.inputMap s (fun _ ↦ (0 : U)) +
-            ∫ r in Ioc 0 s, sys.semigroup.realOperator (s - r) (stab.L (dy r))) ∈
-            sys.obsLambda.domain := hms ▸ hx
-        refine ⟨hx', ?_⟩
-        simp only [map_zero, add_zero]
-        exact hdys.trans (congrArg sys.obsLambda (Subtype.ext hms)))
-      hDC'
-    simp only [integral_zero, map_zero, add_zero] at hobs_int
-    have hCD_eq : sys.obsLambda ⟨∫ s in Ioc 0 t, d s, hDC⟩ = ∫ s in Ioc 0 t, dy s :=
-      (congrArg sys.obsLambda (Subtype.ext hcongr_int.symm)).trans hobs_int
-    obtain ⟨hDAL, hgenAL⟩ := stab.outputInjection_generator_apply ⟨∫ s in Ioc 0 t, d s, hDA'⟩
-    have hAL_val : stab.outputInjectionGenerator ⟨∫ s in Ioc 0 t, d s, hDAL⟩ = d t - d0 := by
-      change stab.outputInjectionSemigroup.complexGenerator stab.outputInjection_isComplexLinear
-          ⟨∫ s in Ioc 0 t, d s, hDAL⟩ = d t - d0
-      rw [hgenAL]
-      change sys.generator ⟨∫ s in Ioc 0 t, d s, hDA'⟩ +
-          stab.L (sys.obsLambda ⟨∫ s in Ioc 0 t, d s, hDC⟩) = d t - d0
-      rw [hgenA', hCD_eq, ← stab.L.integral_comp_comm (hdy_l2.integrableOn ht)]
-      abel
-    have hdense_AL : Dense (stab.outputInjectionGenerator.domain : Set X) := by
-      rw [stab.outputInjectionGenerator_def,
-        stab.outputInjectionSemigroup.complexGenerator_domain]
-      exact stab.outputInjectionSemigroup.dense_complexDomain stab.outputInjection_isComplexLinear
-    have hadj := congrArg (starRingEnd ℂ)
-      (LinearPMap.adjoint_isFormalAdjoint hdense_AL psi ⟨∫ s in Ioc 0 t, d s, hDAL⟩)
-    simp only [inner_conj_symm] at hadj
-    rw [← hAL_val, ← hadj]
-    have hint_d : IntegrableOn d (Ioc 0 t) volume :=
-      ((hd_cont.mono (Icc_subset_Ici_self : Icc 0 t ⊆ Ici 0)).integrableOn_compact
-        isCompact_Icc).mono_set Ioc_subset_Icc_self
-    simp only [inner_zero_left, add_zero]
-    exact inner_integral_left hint_d _
-  intro t ht
-  have hduh_L := weak_solution_eq_duhamel stab.outputInjectionSemigroup
-    stab.outputInjection_isComplexLinear hd_cont hd0 MemL2Loc.zero hTL_weak ht
-  simpa only [duhamelIntegral_zero_fun _ stab.outputInjection_isComplexLinear, add_zero]
-    using hduh_L
-
 end FeedbackStabilizable
 
 /-! ### 3. General Observer Semigroup and Controller Construction -/
@@ -842,26 +683,28 @@ variable {Z0 X U Y : Type*}
   {sys : RegularLinearSystem X U Y}
 
 /-- Error-injection operator $\mathcal{G}_2 = [G_2; -L] \in \mathcal{L}(Y, Z_0 \oplus_2 X)$. -/
-def generalObserverInputOp (stab : FeedbackStabilizable sys) (G2 : Y →L[ℂ] Z0) :
+@[expose] def generalObserverInputOp (stab : FeedbackStabilizable sys) (G2 : Y →L[ℂ] Z0) :
     Y →L[ℂ] GeneralObserverSpace Z0 X :=
   (WithLp.prodContinuousLinearEquiv 2 ℂ Z0 X).symm.toContinuousLinearMap.comp (G2.prod (-stab.L))
 
 omit [CompleteSpace Z0] in
 @[simp] theorem generalObserverInputOp_apply (stab : FeedbackStabilizable sys) (G2 : Y →L[ℂ] Z0)
-    (e : Y) : generalObserverInputOp stab G2 e = WithLp.toLp 2 (G2 e, -stab.L e) := rfl
+    (e : Y) : generalObserverInputOp stab G2 e = WithLp.toLp 2 (G2 e, -stab.L e) :=
+  rfl
 
 /-- Controller output operator $K = [K_1, K_2] \in \mathcal{L}(Z_0 \oplus_2 X, U)$. -/
-def generalObserverOutputOp (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U) :
+@[expose] def generalObserverOutputOp (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U) :
     GeneralObserverSpace Z0 X →L[ℂ] U :=
   K1.comp (WithLp.fstL 2 ℂ Z0 X) + K2.comp (WithLp.sndL 2 ℂ Z0 X)
 
 omit [CompleteSpace Z0] [CompleteSpace X] [CompleteSpace U] in
 @[simp] theorem generalObserverOutputOp_apply (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U)
     (z : GeneralObserverSpace Z0 X) :
-    generalObserverOutputOp K1 K2 z = K1 (WithLp.ofLp z).1 + K2 (WithLp.ofLp z).2 := rfl
+    generalObserverOutputOp K1 K2 z = K1 (WithLp.ofLp z).1 + K2 (WithLp.ofLp z).2 := by
+  unfold generalObserverOutputOp; rfl
 
 /-- Submodule $Z_0 \oplus_2 D(C_\Lambda) \subseteq Z_0 \oplus_2 X$. -/
-def generalObserverObsDomain (sys : RegularLinearSystem X U Y) :
+@[expose] def generalObserverObsDomain (sys : RegularLinearSystem X U Y) :
     Submodule ℂ (GeneralObserverSpace Z0 X) where
   carrier := {z | (WithLp.ofLp z).2 ∈ sys.obsLambda.domain}
   zero_mem' := sys.obsLambda.domain.zero_mem
@@ -870,7 +713,8 @@ def generalObserverObsDomain (sys : RegularLinearSystem X U Y) :
 
 /-- Auxiliary operator $Q_{\mathrm{obs}} = [K_1, K_2; 0, C_\Lambda]$ on
 $Z_0 \oplus_2 D(C_\Lambda)$. -/
-def generalObserverQOp (sys : RegularLinearSystem X U Y) (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U) :
+@[expose] def generalObserverQOp (sys : RegularLinearSystem X U Y) (K1 : Z0 →L[ℂ] U)
+    (K2 : X →L[ℂ] U) :
     GeneralObserverSpace Z0 X →ₗ.[ℂ] WithLp 2 (U × Y) where
   domain := generalObserverObsDomain sys
   toFun :=
@@ -1175,7 +1019,7 @@ variable (stab : FeedbackStabilizable sys)
   (G1 : Z0 →L[ℂ] Z0) (G2 : Y →L[ℂ] Z0) (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U)
 
 /-- Concrete Volterra trajectory map $(z_0, e) \mapsto z_{\mathrm{vol}}(z_0, e)$ of the observer. -/
-def observerVolterraMap (stab : FeedbackStabilizable sys)
+@[expose] def observerVolterraMap (stab : FeedbackStabilizable sys)
     (G1 : Z0 →L[ℂ] Z0) (G2 : Y →L[ℂ] Z0) (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U)
     (z0 : GeneralObserverSpace Z0 X) (e : ℝ → Y) : ℝ → GeneralObserverSpace Z0 X :=
   (exists_observerVolterraMap stab G1 G2 K1 K2).choose z0 e
@@ -1212,7 +1056,7 @@ theorem observerVolterraMap_spec (z0 : GeneralObserverSpace Z0 X) {e : ℝ → Y
     fun z' hc heq ↦ h.2.2.2 z' hc fun t ht ↦ (heq t ht).trans (hrhs z' t).symm⟩
 
 /-- Strongly continuous semigroup $\mathcal{T}_1(t)$ generated by the coupled observer dynamics. -/
-def generalObserverSemigroup (stab : FeedbackStabilizable sys)
+@[expose] def generalObserverSemigroup (stab : FeedbackStabilizable sys)
     (G1 : Z0 →L[ℂ] Z0) (G2 : Y →L[ℂ] Z0) (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U) :
     TauCeti.Semigroups.StronglyContinuousSemigroup (GeneralObserverSpace Z0 X) :=
   let h := (exists_observerVolterraMap stab G1 G2 K1 K2).choose_spec
@@ -1250,7 +1094,7 @@ theorem generalObserverSemigroup_realOperator_apply {t : ℝ} (ht : 0 ≤ t)
   rw [Real.coe_toNNReal t ht]
 
 /-- Concrete observer-based dynamic error feedback controller on $Z_0 \oplus_2 X$. -/
-def generalObserverController (stab : FeedbackStabilizable sys)
+@[expose] def generalObserverController (stab : FeedbackStabilizable sys)
     (G1 : Z0 →L[ℂ] Z0) (G2 : Y →L[ℂ] Z0) (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U) :
     AbstractController (GeneralObserverSpace Z0 X) U Y where
   semigroup := generalObserverSemigroup stab G1 G2 K1 K2
@@ -1260,13 +1104,16 @@ def generalObserverController (stab : FeedbackStabilizable sys)
 
 @[simp] theorem generalObserverController_semigroup :
     (generalObserverController stab G1 G2 K1 K2).semigroup =
-      generalObserverSemigroup stab G1 G2 K1 K2 := rfl
+      generalObserverSemigroup stab G1 G2 K1 K2 := by
+  unfold generalObserverController; rfl
 
 @[simp] theorem generalObserverController_inputOp :
-    (generalObserverController stab G1 G2 K1 K2).inputOp = generalObserverInputOp stab G2 := rfl
+    (generalObserverController stab G1 G2 K1 K2).inputOp = generalObserverInputOp stab G2 := by
+  unfold generalObserverController; rfl
 
 @[simp] theorem generalObserverController_outputOp :
-    (generalObserverController stab G1 G2 K1 K2).outputOp = generalObserverOutputOp K1 K2 := rfl
+    (generalObserverController stab G1 G2 K1 K2).outputOp = generalObserverOutputOp K1 K2 := by
+  unfold generalObserverController; rfl
 
 /-- Output regularity, ODE integral equation, and weak PDE observer equation along every Volterra
 trajectory `observerVolterraMap stab G1 G2 K1 K2 z0 e`. -/

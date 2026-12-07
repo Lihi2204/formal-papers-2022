@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Veliz-Cuba, Vanessa Newsome-Slade,
    Elena S. Dimitrova, "A unified approach to reverse engineering and data selection for unique
-   network identification", arXiv:2212.05348 (v1), https://arxiv.org/abs/2212.05348, DOI:
+   network identification", arXiv:2212.05348 (v2), https://arxiv.org/abs/2212.05348, DOI:
    https://doi.org/10.1137/22m1540570. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 # Unified Ideal Primary Decomposition Benchmarks
 
 Formalization of the finite-field unified primary decomposition benchmarks from Section 3.2 and the
-Boolean parity ideal decompositions from Section 4.1 of `arXiv:2212.05348v1`
+Boolean parity ideal decompositions from Section 4.1 of `arXiv:2212.05348v2`
 (`main.tex`), illustrating how the extended squarefree monomial
 ideal $I^{\mathrm{ext}}$ simultaneously encodes both unsigned and signed minimal wiring diagrams
 and demonstrating the mutual independence of unsigned and signed min-set counts and ideal

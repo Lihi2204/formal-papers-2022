@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.LinearMap
 
 This module formalizes the wavenumber shell decomposition, the Fourier-space Leray transverse
 projector `\mathbf{P}(n)`, and the spectral energy transfer, source, and viscous dissipation
-functionals of Section 6.2 of `arXiv:2206.00414v2` under standard Lean
+functionals of Section 6.3 of `arXiv:2206.00414v2` under standard Lean
 axioms:
 
 1. Integer-to-half-integer wavenumber separation `kMod n \ne k + 1/2`, disjoint covering shells
@@ -56,14 +56,12 @@ axioms:
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{subsec:seb}`,
-    `\label{Pdef}`.
+  * Section 6.3, Eq. (6.23).
 
 ## Formalization Notes
 
 See `Papers/arxiv_2206_00414/SpectralBudget.lean` and `README.md#formalization-notes` for the
-`\label{eq:enonlin}`
-(`arxiv-2.tex:454`) sign error on `shellActivitySource`.
+Eq. (6.22) (`arxiv-2.tex:454`) sign error on `shellActivitySource`.
 -/
 
 public section
@@ -393,20 +391,20 @@ theorem shellAdvectiveTransfer_apply {d : ℕ}
 /-- Modal cubic-friction transfer `T_{\beta}(n)` at wavevector `n \in \mathbb{Z}^d`. -/
 def modeCubicDamping {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (n : Fin d → ℤ) : ℝ :=
-  P.Re_β * (⟪vecMFourierCoeff u n,
+  P.Reβ * (⟪vecMFourierCoeff u n,
       transverseProj n (vecMFourierCoeff (fun x ↦ ‖u x‖ ^ 2 • u x) n)⟫_ℂ).re
 
 theorem modeCubicDamping_def {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (n : Fin d → ℤ) :
     modeCubicDamping P u n =
-      P.Re_β * (⟪vecMFourierCoeff u n,
+      P.Reβ * (⟪vecMFourierCoeff u n,
           transverseProj n (vecMFourierCoeff (fun x ↦ ‖u x‖ ^ 2 • u x) n)⟫_ℂ).re := by rfl
 
 @[simp, grind =]
 theorem modeCubicDamping_apply {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (n : Fin d → ℤ) :
     modeCubicDamping P u n =
-      P.Re_β * (⟪vecMFourierCoeff u n,
+      P.Reβ * (⟪vecMFourierCoeff u n,
           transverseProj n (vecMFourierCoeff (fun x ↦ ‖u x‖ ^ 2 • u x) n)⟫_ℂ).re := by rfl
 
 /-- Shell-averaged cubic-friction transfer `T_\beta(k)`. -/
@@ -424,7 +422,7 @@ theorem shellCubicDamping_apply {d : ℕ} (P : DimensionlessITT)
     shellCubicDamping P u k = ∑ n ∈ shellFinset d k, modeCubicDamping P u n := by rfl
 
 /-- Shell-averaged activity energy source `T_\alpha(k) = +2 \alpha_0 \mathcal{E}(k)`
-(correcting the minus sign in `\label{eq:enonlin}`, `arxiv-2.tex:454`). -/
+(correcting the minus sign in Eq. (6.22), `arxiv-2.tex:454`). -/
 def shellActivitySource {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (k : ℕ) : ℝ :=
   2 * P.α₀ * shellEnergy u k
@@ -441,25 +439,25 @@ theorem shellActivitySource_apply {d : ℕ} (P : DimensionlessITT)
 /-- Shell-averaged viscous dissipation `D_\nu(k)` on `V_d = [0, 1]^d`. -/
 def shellViscousDissipation {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (k : ℕ) : ℝ :=
-  2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2 * ∑ n ∈ shellFinset d k, kModSq n * modeEnergy u n
+  2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2 * ∑ n ∈ shellFinset d k, kModSq n * modeEnergy u n
 
 theorem shellViscousDissipation_def {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     shellViscousDissipation P u k =
-      2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2 * ∑ n ∈ shellFinset d k, kModSq n * modeEnergy u n :=
+      2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2 * ∑ n ∈ shellFinset d k, kModSq n * modeEnergy u n :=
   by rfl
 
 @[simp, grind =]
 theorem shellViscousDissipation_apply {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     shellViscousDissipation P u k =
-      2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2 * ∑ n ∈ shellFinset d k, kModSq n * modeEnergy u n :=
+      2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2 * ∑ n ∈ shellFinset d k, kModSq n * modeEnergy u n :=
   by rfl
 
 theorem shellViscousDissipation_nonneg {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     0 ≤ shellViscousDissipation P u k := by
-  have := P.Re_ν_pos
+  have := P.Reν_pos
   rw [shellViscousDissipation_apply]
   exact mul_nonneg (by positivity)
     (Finset.sum_nonneg fun n _ ↦ mul_nonneg (kModSq_nonneg n) (modeEnergy_nonneg u n))
@@ -473,10 +471,10 @@ theorem shellViscousDissipation_zero {d : ℕ} (P : DimensionlessITT)
 theorem shellViscousDissipation_le {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     shellViscousDissipation P u k ≤
-      2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2 * ((k : ℝ) + 1 / 2) ^ 2 * shellEnergy u k := by
-  have := P.Re_ν_pos
+      2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2 * ((k : ℝ) + 1 / 2) ^ 2 * shellEnergy u k := by
+  have := P.Reν_pos
   rw [shellViscousDissipation_apply, shellEnergy_apply,
-    mul_assoc (2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2) (((k : ℝ) + 1 / 2) ^ 2)]
+    mul_assoc (2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2) (((k : ℝ) + 1 / 2) ^ 2)]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun n hn ↦ ?_
@@ -488,11 +486,11 @@ theorem shellViscousDissipation_le {d : ℕ} (P : DimensionlessITT)
 /-- Lower shell-enclosure viscous dissipation bound using `(k - 1/2)^2` for `k \ge 1`. -/
 theorem le_shellViscousDissipation {d : ℕ} (P : DimensionlessITT)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) {k : ℕ} (hk : 1 ≤ k) :
-    2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2 * ((k : ℝ) - 1 / 2) ^ 2 * shellEnergy u k ≤
+    2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2 * ((k : ℝ) - 1 / 2) ^ 2 * shellEnergy u k ≤
       shellViscousDissipation P u k := by
-  have := P.Re_ν_pos
+  have := P.Reν_pos
   rw [shellViscousDissipation_apply, shellEnergy_apply,
-    mul_assoc (2 * P.Re_ν⁻¹ * (2 * Real.pi) ^ 2) (((k : ℝ) - 1 / 2) ^ 2)]
+    mul_assoc (2 * P.Reν⁻¹ * (2 * Real.pi) ^ 2) (((k : ℝ) - 1 / 2) ^ 2)]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun n hn ↦ ?_

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,7 +65,7 @@ analysis of Markov-modulated discounted reward series:
 
 ## Note on reducible chains
 
-* In `arXiv:2202.00081v1` (Section 3.1), the proof of the convergence equivalence states that one
+* In `arXiv:2202.00081v3` (Section 3.1), the proof of the convergence equivalence states that one
   may reduce without loss of generality to $(K_t)_t$ being irreducible and asserts that if an
   accessible essential state $l$ has $\mathbb{E}[\log^+|X_{lt}|] = \infty$, then
   $\mathbb{P}[\limsup_t \{|\gamma^t X_{K_t, t}|^{1/t} > \tilde{C}\}] = 1$ and $S_n$ diverges

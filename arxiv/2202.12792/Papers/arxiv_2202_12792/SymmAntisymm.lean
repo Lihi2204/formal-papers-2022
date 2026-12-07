@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changqing Xu, "Separable symmetric tensors
-   and separable anti-symmetric tensors", arXiv:2202.12792 (v1),
+   and separable anti-symmetric tensors", arXiv:2202.12792 (v3),
    https://arxiv.org/abs/2202.12792. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -29,7 +29,7 @@ Formalization of outer products, CP rank, mode permutations, symmetrization and 
 operators, exterior and symmetric wedge products, Gram determinant and permanent identities,
 singular-value Frobenius norm formulas, the bowtie product, and order-2 / order-4 examples from
 Changqing Xu, *Separable symmetric tensors and separable anti-symmetric tensors*,
-`arXiv:2202.12792v1`, under standard Lean axioms.
+`arXiv:2202.12792v3`, under standard Lean axioms.
 
 ## Main declarations
 

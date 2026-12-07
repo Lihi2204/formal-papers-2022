@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Beugnot, Julien Mairal, Alessandro
-   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v1),
+   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v2),
    https://arxiv.org/abs/2202.13733. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 Compiling counterexamples on canonical reproducing kernel Hilbert spaces (`RKHS.OfKernel`) and
 Borel probability spaces (`MeasureTheory.Measure`) verifying the regularized RKHS empirical-risk
 operator and low-noise binary classification boundary discrepancies documented in
-`README.md#formalization-notes` for `arXiv:2202.13733v1` under standard Lean axioms.
+`README.md#formalization-notes` for `arXiv:2202.13733v2` under standard Lean axioms.
 
 ## Main declarations
 - `counterexample_rkhs_reg_empirical_loss`: refutes unregularized `empiricalCovOp H x` as the
@@ -29,14 +29,14 @@ operator and low-noise binary classification boundary discrepancies documented i
   binary classification error `1` on a 1D RKHS and Dirac probability measure.
 
 ## Source correspondence
-- `arXiv:2202.13733v1`, `main.tex` (`\label{eq:def_empirical_risk_quadratic}` line 479);
+- `arXiv:2202.13733v2`, `main.tex` (`\label{eq:def_empirical_risk_quadratic}` line 479);
   `sections/appendix.tex` (`\label{lem:small_hilbert_norm_statistically_optimal}` line 74).
 
 ## Formalization notes
-1. **Regularized RKHS quadratic operator (`main.tex` line 479, `arXiv:2202.13733v1`)**: omits
+1. **Regularized RKHS quadratic operator (`main.tex` line 479, `arXiv:2202.13733v2`)**: omits
    `λ I_H` from the quadratic operator of regularized RKHS empirical risk when `λ > 0`.
 2. **Low-noise classification boundary (`sections/appendix.tex` Lemma 8 line 74,
-   `arXiv:2202.13733v1`)**: weak inequality `‖θ - νStar‖ ≤ δ / (2 * C_K)` permits `θ(x) = 0` at
+   `arXiv:2202.13733v2`)**: weak inequality `‖θ - νStar‖ ≤ δ / (2 * C_K)` permits `θ(x) = 0` at
    boundary equality, giving `Real.sign 0 = 0` and positive excess classification error.
 -/
 

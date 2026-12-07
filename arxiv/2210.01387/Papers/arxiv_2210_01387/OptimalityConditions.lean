@@ -53,17 +53,17 @@ witnesses in dimension two.
 ## Source correspondence
 
 * `Version9.tex`:
-  * `\label{tyr}` -> `ghWeakSubdiff_subset_of_weakEfficient_markovSub_of_eq`
-  * Note after `\label{tyr}` -> `isEfficientPoint_diffEx1`, `not_isWeakEfficientPoint_diffEx1`,
+  * Theorem 11 -> `ghWeakSubdiff_subset_of_weakEfficient_markovSub_of_eq`
+  * Note after Theorem 11 -> `isEfficientPoint_diffEx1`, `not_isWeakEfficientPoint_diffEx1`,
     `not_ghWeakSubdiff_subset_diffEx1`
-  * `\label{plk}` -> `ghWeakSubdiff_subset_of_weakEfficient_markovSub_of_width`
-  * Note after `\label{plk}` -> `isEfficientPoint_diffEx2`,
+  * Theorem 12 -> `ghWeakSubdiff_subset_of_weakEfficient_markovSub_of_width`
+  * Note after Theorem 12 -> `isEfficientPoint_diffEx2`,
     `not_ghWeakSubdiff_subset_diffEx2_12`, `not_ghWeakSubdiff_subset_diffEx2_21`
-  * Remark after `\label{plk}` -> `ghWeakSubdiff_remExPhi2_subset_remExPhi1`,
+  * Remark 4 (after Theorem 12) -> `ghWeakSubdiff_remExPhi2_subset_remExPhi1`,
     `not_ghWeakSubdiff_remExPhi1_subset_remExPhi2`, `not_isWeakEfficientPoint_remEx`,
     `ghWeakSubdiff_remExSwappedPhi1_subset_remExSwappedPhi2`,
     `not_isWeakEfficientPoint_remExSwapped`
-  * `\label{ybnm}` -> `indicatorExt`, `ghWeakSubdiffExt_indicatorExt_eq_augNormalCone`,
+  * Theorem 13 -> `indicatorExt`, `ghWeakSubdiffExt_indicatorExt_eq_augNormalCone`,
     `ghWeakSubdiffExt_add_indicatorExt`, `isWeakEfficientPoint_iff_zero_mem_add_augNormalCone`
 -/
 

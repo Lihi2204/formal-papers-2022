@@ -1,5 +1,7 @@
 # Sample Optimal Tomography of Quantum Markov Chains (`arXiv:2209.02240`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Li Gao and Nengkun Yu, *Sample optimal tomography of quantum Markov
 chains* (`arXiv:2209.02240`), proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -18,7 +20,7 @@ Markov chain tomography (Theorem 1 and Remark 4.1), certification (Theorem 2), t
 - **Title**: *Sample optimal tomography of quantum Markov chains*
 - **Author(s)**: Li Gao, Nengkun Yu
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2209.02240 (`arXiv:2209.02240`); DOI: https://doi.org/10.1109/TIT.2025.3584694
+- **Source**: https://arxiv.org/abs/2209.02240 (`arXiv:2209.02240v1`); DOI: https://doi.org/10.1109/TIT.2025.3584694
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

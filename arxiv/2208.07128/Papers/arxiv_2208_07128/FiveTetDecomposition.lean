@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aman Timalsina, Matthew G. Knepley,
-   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v1),
+   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v2),
    https://arxiv.org/abs/2208.07128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Five-Tetrahedron Cube Decomposition and Uniform Cut Parity
 
 This module formalizes the 5-tetrahedron decomposition of the unit cube from Section 3.2 of
-Timalsina and Knepley, *Tetrahedralization of a Hexahedral Mesh* (`arXiv:2208.07128v1`), under
+Timalsina and Knepley, *Tetrahedralization of a Hexahedral Mesh* (`arXiv:2208.07128v2`), under
 standard Lean axioms:
 
 1. **Uniform Cut Parity Predicate (`HasUniformCutParity`)**:

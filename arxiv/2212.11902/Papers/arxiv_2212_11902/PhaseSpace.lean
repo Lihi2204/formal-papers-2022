@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace.Real
 # Punctured Velocity Space, Pinpointed Configurations, and Plato Space
 
 This module constructs the foundational spaces of Section 2.1 of *Classical gases with singular
-densities* (`arXiv:2212.11902v1`):
+densities* (`arXiv:2212.11902v3`):
 
 - `PuncturedEuclidean d`: the locally compact punctured velocity space `ℝ^d \ {0}` equipped with a
   proper metric inducing the subspace topology from `EuclideanSpace ℝ (Fin d)`, so bounded sets
@@ -45,7 +45,7 @@ densities* (`arXiv:2212.11902v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 2.1):
+- `main.tex` (`arXiv:2212.11902v3`, Section 2.1):
   - `PuncturedEuclidean`, `PhaseSpace`, `ConfigSpace`, `vagueTopologyConfig`: lines 234–241.
   - `IsPinpointed`, `measurableSet_isPinpointed`, `spatialSupport`: lines 243–254.
   - `localVelFunctional`, `IsPlatoConfig`, `PlatoSpace`: lines 259–269.

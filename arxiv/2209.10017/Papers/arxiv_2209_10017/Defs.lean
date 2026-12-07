@@ -48,19 +48,19 @@ selection (`maxViolatingSet`), valid relay subsets, iterative shifted layering s
 ## Source correspondence
 
 In `arXiv:2209.10017`:
-- `layerings.tex:19-46` (`(L1)`–`(L5)`, `\label{A}`, `\label{Atilde}`): `Layering`,
+- `layerings.tex:19-46` (`(L1)`–`(L5)`, Eqs. (8)–(9)): `Layering`,
   `Layering.layerIndex`, `Layering.layerSet`, `Layering.activeSet`, `Layering.prefixLayers`,
-  `Layering.condSet`; `layerings.tex:85-92` (`\label{compdecomp3}`): `layerRateBound`,
-  `layerRateRegion`; `mainresult.tex:3-9` (`\label{boundary}`): `compositeRateBound`,
+  `Layering.condSet`; `layerings.tex:85-92` (Eq. (11)): `layerRateBound`,
+  `layerRateRegion`; `mainresult.tex:3-9` (Eq. (12)): `compositeRateBound`,
   `compositeRateRegion`.
-- `compressforward.tex:584-589` (`\label{shift2}`): `shiftNumLayers`, `shiftLayering`,
-  `layerIndex_shiftLayering`, `layerSet_shiftLayering`; `disjoint.tex:1-9` (`\label{disjoint}`),
-  `remain.tex:1-7` (`\label{remain}`), `join.tex:1-7` (`\label{join}`), `induction.tex:53-60`
-  (`\label{subclaim}`, `\label{subclaim2}`): `activeSet_sdiff_eq_shift_of_disjoint`,
+- `compressforward.tex:584-589` (Eq. (25)): `shiftNumLayers`, `shiftLayering`,
+  `layerIndex_shiftLayering`, `layerSet_shiftLayering`; `disjoint.tex:1-9` (Lemma 1),
+  `remain.tex:1-7` (Lemma 2), `join.tex:1-7` (Lemma 3), `induction.tex:53-60`
+  (Eqs. (36)–(37)): `activeSet_sdiff_eq_shift_of_disjoint`,
   `activeSet_shift_eq_of_disjoint`, `activeSet_shift_sdiff`, `activeSet_pred_inter_eq_shift`,
   `prefixLayers_shift`.
-- `compressforward.tex:641-645` (`\label{hdef}`), `induction.tex:299-326` (`\label{shift4}`,
-  `\label{inductionupdate}`), `lemma7.tex:7-19` (`\label{liminf}`, `\label{U}`):
+- `compressforward.tex:641-645` (Eq. (27)), `induction.tex:299-326` (Eqs. (80)–(81)),
+  `lemma7.tex:7-19` (Eqs. (82)–(83)):
   `layerCondEntropy`, `IsViolatingSet`, `IsMaximalViolatingSet`, `maxViolatingSet`,
   `IsValidSubset`, `shiftLayeringSeq`, `violatingSeq`, `validSeq`, `liminfFinset`,
   `coe_liminfFinset`.

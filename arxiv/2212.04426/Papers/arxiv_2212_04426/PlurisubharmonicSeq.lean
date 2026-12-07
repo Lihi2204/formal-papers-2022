@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 This module defines the auxiliary functions
 $$u_{\mathrm{base}}(z, w) = -\frac{\mathrm{Re}\,w - \mathrm{Re}\,z}{|w| + |z|} - 1, \qquad
 u_n(p) = u_{\mathrm{base}}(F^n(p))$$
-from Ramanpreet Kaur, *Baker domain for a transcendental skew-product* (`arXiv:2212.04426v1`,
+from Ramanpreet Kaur, *Baker domain for a transcendental skew-product* (`arXiv:2212.04426v2`,
 Section 2, lines 125--141), proves the uniform bounds $-2 \le u_n \le 0$ and Lemma 2 (`\label{l2}`)
 on $A = \bigcup_{n \in \mathbb{N}} F^{-n}(L)$, and proves that $u_n$ fails to be plurisubharmonic
 on $L$ and on $U$ for every $n \in \mathbb{N}$, all under standard Lean axioms.
@@ -51,7 +51,7 @@ on $L$ and on $U$ for every $n \in \mathbb{N}$, all under standard Lean axioms.
 
 ## Formalization notes
 
-* In `arXiv:2212.04426v1`, Section 2, lines 125--127 state that the functions $u_n : U \to
+* In `arXiv:2212.04426v2`, Section 2, lines 125--127 state that the functions $u_n : U \to
   \mathbb{R}$ given by $u_n(z_0, w_0) = -(\mathrm{Re}\,w_n - \mathrm{Re}\,z_n) / (|w_n| + |z_n|)
   - 1$ are plurisubharmonic on $U$. Along the complex slice $\zeta \mapsto (2 + \zeta, 4)$ in
   $L \subseteq U$, the second coordinate $W_n = \mathrm{skewSnd}^n(4) \in (1, \infty)$ is constant

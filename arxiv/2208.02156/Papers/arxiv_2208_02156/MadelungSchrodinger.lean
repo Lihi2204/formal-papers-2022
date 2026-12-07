@@ -37,13 +37,13 @@ Hilbert-space Dirac representation:
    ($\psi = \rho^{1/2} e^{i\phi/\hbar}$), `normSq_madelungWavefn`, `norm_sq_madelungWavefn`, and
    `madelung_kinetic_energy_split` (splitting $\frac{\hbar^2}{2m_n}\|\nabla_n\psi\|^2$ into the
    Hamilton–Jacobi kinetic term and Fisher-information quantum potential term).
-2. **Bilinear Hermitian kernel energy and nonlocal Schrödinger equation (`Eqs. (4)–(5)`,
-   , )**: `bilinearKernelEnergy`,
+2. **Bilinear Hermitian kernel energy and nonlocal Schrödinger equation (`Eqs. (4)–(5)`)**:
+   `bilinearKernelEnergy`,
    `IsHermitianKernel`, `im_bilinearKernelEnergy_eq_zero_of_isHermitianKernel`,
    `IsNonlocalSchrodingerSolution`, `hasDerivAt_norm_sq_of_nonlocalSchrodinger`, and
    `total_prob_deriv_eq_zero_of_nonlocalSchrodinger`.
 3. **Local $N$-particle Schrödinger equation and Madelung–Hamilton–Schrödinger equivalence
-   (`Eqs. (3), (6)`, )**: `IsLocalSchrodingerSolution`,
+   (`Eqs. (3), (6)`)**: `IsLocalSchrodingerSolution`,
    `madelung_localSchrodinger_iff`, `continuity_of_localSchrodinger`, and
    `epistemicHamiltonSolution_of_localSchrodinger`.
 4. **Hilbert-space Dirac bridge (`Eq. (7)`)**: `madelungL2`, `madelungL2_coeFn_ae`,
@@ -53,11 +53,11 @@ Hilbert-space Dirac representation:
 ## Source correspondence
 
 Corresponds to `main.tex`, Section 2 (lines 238–274):
-- Equation (4) (, lines 242–243): `bilinearKernelEnergy`,
+- Equation (4) (lines 242–243): `bilinearKernelEnergy`,
   `IsHermitianKernel`, `im_bilinearKernelEnergy_eq_zero_of_isHermitianKernel`.
-- Equation (5) (, lines 248–249): `IsNonlocalSchrodingerSolution`,
+- Equation (5) (lines 248–249): `IsNonlocalSchrodingerSolution`,
   `hasDerivAt_norm_sq_of_nonlocalSchrodinger`, `total_prob_deriv_eq_zero_of_nonlocalSchrodinger`.
-- Equation (6) (, lines 255–256): `IsLocalSchrodingerSolution`,
+- Equation (6) (lines 255–256): `IsLocalSchrodingerSolution`,
   `madelung_localSchrodinger_iff`, `continuity_of_localSchrodinger`,
   `epistemicHamiltonSolution_of_localSchrodinger`.
 - Equation (7) (lines 270–272): `madelungL2`, `madelungL2_coeFn_ae`, `norm_sq_madelungL2`,
@@ -76,10 +76,11 @@ namespace Papers.arxiv_2208_02156
 
 section MadelungAndSchrodinger
 
-@[expose] public section
+public section
 
 /-- The Madelung polar decomposition of the quantum wave function
 $\psi(x) = \rho(x)^{1/2} \exp(i \phi(x) / \hbar)$ (`main.tex:190, 224–225`). -/
+@[expose]
 noncomputable def madelungWavefn {N : ℕ} (hbar : ℝ) (ρ φ : ConfigSpace N → ℝ)
     (x : ConfigSpace N) : ℂ :=
   (Real.sqrt (ρ x) : ℂ) * Complex.exp (Complex.I * ((φ x / hbar : ℝ) : ℂ))
@@ -170,9 +171,10 @@ theorem madelung_kinetic_energy_split {N : ℕ} {hbar : ℝ} (hhbar : 0 < hbar) 
   rw [← mul_add]
   field_simp [hhbar.ne', hρ.ne']
 
-/-- The bilinear Hermitian kernel Hamiltonian functional (`Eq. (4)`, ,
+/-- The bilinear Hermitian kernel Hamiltonian functional (`Eq. (4)`,
 `main.tex:242–243`):
 $$\tilde{H}[\psi, \psi^*] = \int d^{3N}x\, d^{3N}x'\, \psi^*(x)\,\hat{H}(x, x')\,\psi(x').$$ -/
+@[expose]
 noncomputable def bilinearKernelEnergy {N : ℕ} (K : ConfigSpace N → ConfigSpace N → ℂ)
     (ψ : ConfigSpace N → ℂ) : ℂ :=
   ∫ x, star (ψ x) * ∫ x', K x x' * ψ x'
@@ -185,6 +187,7 @@ lemma bilinearKernelEnergy_def {N : ℕ} (K : ConfigSpace N → ConfigSpace N �
 
 /-- Hermiticity predicate for a configuration-space integral kernel
 $\hat{H}(x', x) = \hat{H}(x, x')^*$ (`main.tex:242–243`). -/
+@[expose]
 def IsHermitianKernel {N : ℕ} (K : ConfigSpace N → ConfigSpace N → ℂ) : Prop :=
   ∀ x x', K x' x = star (K x x')
 
@@ -225,8 +228,9 @@ theorem im_bilinearKernelEnergy_eq_zero_of_isHermitianKernel {N : ℕ}
     simpa [Complex.star_def, Complex.conj_im] using congrArg Complex.im hconj
   linarith
 
-/-- **Nonlocal linear Schrödinger equation** (`Eq. (5)`, , `main.tex:248–249`):
+/-- **Nonlocal linear Schrödinger equation** (`Eq. (5)`, `main.tex:248–249`):
 $$i\hbar \frac{d\psi(x)}{dt} = \int d^{3N}x'\, \hat{H}(x, x')\, \psi(x').$$ -/
+@[expose]
 def IsNonlocalSchrodingerSolution {N : ℕ} (hbar : ℝ)
     (K : ConfigSpace N → ConfigSpace N → ℂ)
     (ψ : ℝ → ConfigSpace N → ℂ) (t : ℝ) (x : ConfigSpace N) : Prop :=
@@ -306,8 +310,9 @@ theorem total_prob_deriv_eq_zero_of_nonlocalSchrodinger {N : ℕ} {hbar : ℝ} (
     simpa only [Complex.imCLM_apply] using Complex.imCLM.integral_comp_comm hint_x
   rw [him, im_bilinearKernelEnergy_eq_zero_of_isHermitianKernel hK hint, mul_zero]
 
-/-- **Local $N$-particle Schrödinger equation** (`Eq. (6)`, , `main.tex:255–256`):
+/-- **Local $N$-particle Schrödinger equation** (`Eq. (6)`, `main.tex:255–256`):
 $$i\hbar \partial_t \psi = \sum_{n=1}^N \frac{-\hbar^2}{2 m_n} \nabla_n^2 \psi + V(x)\psi.$$ -/
+@[expose]
 def IsLocalSchrodingerSolution {N : ℕ} (hbar : ℝ) (m : Fin N → ℝ)
     (V : ConfigSpace N → ℝ)
     (ψ : ℝ → ConfigSpace N → ℂ) (t : ℝ) (x : ConfigSpace N) : Prop :=

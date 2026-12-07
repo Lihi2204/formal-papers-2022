@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad A. Nazari, Gonzalo Seco-Granados,
    Pontus Johannisson, Henk Wymeersch, "MmWave 6D Radio Localization with a Snapshot Observation
-   from a Single BS", arXiv:2204.05189 (v1), https://arxiv.org/abs/2204.05189. Original paper
+   from a Single BS", arXiv:2204.05189 (v2), https://arxiv.org/abs/2204.05189. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 Formalizes Appendix A (Eqs. (33)–(38)) and the channel-to-localization Jacobian matrix `Υ` of
 Section V-B (Eqs. (25)–(26)) from Mohammad A. Nazari, Gonzalo Seco-Granados, Pontus Johannisson,
 and Henk Wymeersch, *MmWave 6D Radio Localization with a Snapshot Observation from a Single BS*
-(`arXiv:2204.05189v1`), proved in Lean with standard Lean axioms.
+(`arXiv:2204.05189v2`), proved in Lean with standard Lean axioms.
 
 ## Main declarations
 

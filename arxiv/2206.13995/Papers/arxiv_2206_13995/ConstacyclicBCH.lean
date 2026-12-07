@@ -15,7 +15,7 @@ import TauCeti.FieldTheory.Finite.FrobeniusFixed
 This module establishes the constacyclic BCH minimum-distance bound, generator-polynomial
 presentation of constacyclic codes, and the impossibility of realizing Table 1 Row 5 of
 Hao Chen, "New MDS Entanglement-Assisted Quantum Codes from MDS Hermitian Self-Orthogonal
-Codes" (`arXiv:2206.13995v1`) at `k = 2` via `λ`-constacyclic codes (`λ ^ (q + 1) = 1`), under
+Codes" (`arXiv:2206.13995v5`) at `k = 2` via `λ`-constacyclic codes (`λ ^ (q + 1) = 1`), under
 standard Lean axioms:
 
 1. **Constacyclic BCH bound** (`add_one_le_hammingNorm_constacyclic_of_aeval_pow_eq_zero`,

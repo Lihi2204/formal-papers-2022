@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlo Janna, Andrea Franceschini,
    Jacob B. Schroder, and Luke Olson, "Parallel Energy-Minimization Prolongation for Algebraic
-   Multigrid", arXiv:2208.02995, https://arxiv.org/abs/2208.02995 (SIAM J. Sci. Comput.,
+   Multigrid", arXiv:2208.02995v1, https://arxiv.org/abs/2208.02995v1 (SIAM J. Sci. Comput.,
    2023-09-26, DOI: https://doi.org/10.1137/22m1513794). Original paper copyright (c) 2022-2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,26 +20,26 @@ public import Papers.arxiv_2208_02995.ConstrainedMinimization
 /-!
 # Krylov Subspace Projection, Nullspace Equivalence, and CG Energy Monitoring
 
-Formalization of Sections 3.1 (`\label{sect:min}`) and 3.3 and the orthogonal projector `\Pi_B`
-from `EMIN.tex` (`arXiv:2208.02995`):
+Formalization of Sections 3.1 and 3.3 and the orthogonal projector `\Pi_B`
+from `EMIN.tex` (`arXiv:2208.02995v1`):
 
 1. **Orthogonal projector (`Papers.«arxiv-2208.02995».orthoProjB`, $\Pi_B$)**:
    `Bᵀ.nullSpaceProj` is symmetric, idempotent, PSD, annihilates `B`/`Bᵀ`, projects onto
    `ker Bᵀ`, vanishes on `range B`, and equals `1 - B * (Bᵀ * B)⁻¹ * Bᵀ`, `1 - Q * Qᵀ`, and
    `Z * Zᵀ` (with existence of `Z`).
-2. **Shifted tentative prolongation & trace expansion (`\eqref{eq:trInc}`, repaired
-   `\eqref{eqn:mindeltaw}`)**: shifts `w = w₀ + δw` and `W = W₀ + ΔW`, exact trace splitting around
+2. **Shifted tentative prolongation & trace expansion (Eq. (3.17), repaired
+   Eq. (3.18))**: shifts `w = w₀ + δw` and `W = W₀ + ΔW`, exact trace splitting around
    `W₀`, and equivalence with `δw ⬝ᵥ (K *ᵥ δw) + 2 * (w₀ ⬝ᵥ (K *ᵥ δw)) - 2 * (f ⬝ᵥ δw)`.
-3. **Projected system, nullspace equivalence, & Krylov subspace (`\eqref{eq:projSys}` repaired,
-   `\eqref{K_m}`)**: four-way `List.TFAE` between KKT solvability, `projEnergyOp K B *ᵥ δw =
+3. **Projected system, nullspace equivalence, & Krylov subspace (Eq. (3.21) repaired,
+   Eq. (3.23))**: four-way `List.TFAE` between KKT solvability, `projEnergyOp K B *ᵥ δw =
    orthoProjB B *ᵥ (f - K *ᵥ w₀)`, quadratic minimization over `{δ | Bᵀ *ᵥ δ = 0}`, and
    `(Zᵀ * K * Z) *ᵥ u = Zᵀ *ᵥ (f - K *ᵥ w₀)`; Krylov intertwining and `Matrix.cgIterate`
    optimality and finite termination.
-4. **CG energy monitoring (`\eqref{eq:CG_a}`–`\eqref{relRed}`)**: line-search optimality of
+4. **CG energy monitoring (Eqs. (3.32)–(3.36))**: line-search optimality of
    `cgStepAlpha`, exact signed drop `cgEnergyDiff A b x p = -((p ⬝ᵥ r)^2 / (p ⬝ᵥ (A *ᵥ p))) < 0`,
-   and sign cancellation in `\eqref{relRed}`.
+   and sign cancellation in Eq. (3.36).
 5. **Errata 1 & 3 witnesses**: explicit SPD counterexamples refuting the misprinted signs in
-   `\eqref{eqn:mindeltaw}`/`\eqref{eq:projSys}` and `\eqref{eq:CG_dEa}`.
+   Eq. (3.18)/Eq. (3.21) and Eq. (3.35).
 
 ## Main declarations
 
@@ -73,9 +73,9 @@ from `EMIN.tex` (`arXiv:2208.02995`):
 - `EMIN.tex`:
   - `EMIN.tex:189, 259-277`: `orthoProjB`, `orthoProjB_eq_one_sub_gram`,
     `orthoProjB_eq_one_sub_mul_transpose`, `orthoProjB_eq_Z_mul_transpose`.
-  - Section 3.1 (`EMIN.tex:198-288`): `\eqref{eq:vec_tent_constraint}`, `\eqref{eq:trInc}`,
-    `\eqref{eqn:mindeltaw}` (repaired), `\eqref{eq:projSys}` (repaired), and `\eqref{K_m}`.
-  - Section 3.3 (`EMIN.tex:520-581`): `\eqref{eq:CG_a}`–`\eqref{relRed}`.
+  - Section 3.1 (`EMIN.tex:198-288`): Eq. (3.14), Eq. (3.17),
+    Eq. (3.18) (repaired), Eq. (3.21) (repaired), and Eq. (3.23).
+  - Section 3.3 (`EMIN.tex:520-581`): Eqs. (3.32)–(3.36).
 
 ## Formalization notes
 
@@ -90,7 +90,7 @@ from `EMIN.tex` (`arXiv:2208.02995`):
   `Papers.arxiv_2208_02995.erratum_cg_energy_diff_sign_fin_two`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02995
 
@@ -130,10 +130,10 @@ section OrthoProjB
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
 
 /-- Orthogonal projector `orthoProjB B = Bᵀ.nullSpaceProj : Matrix m m ℝ` onto `ker Bᵀ`. -/
-noncomputable def orthoProjB (B : Matrix m n ℝ) : Matrix m m ℝ := Bᵀ.nullSpaceProj
+@[expose] noncomputable def orthoProjB (B : Matrix m n ℝ) : Matrix m m ℝ := Bᵀ.nullSpaceProj
 
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».orthoProjB`. -/
-theorem orthoProjB_def (B : Matrix m n ℝ) : orthoProjB B = Bᵀ.nullSpaceProj := rfl
+theorem orthoProjB_def (B : Matrix m n ℝ) : orthoProjB B = Bᵀ.nullSpaceProj := by rfl
 
 @[simp, grind =] theorem orthoProjB_zero : orthoProjB (0 : Matrix m n ℝ) = 1 := by
   rw [orthoProjB_def, Matrix.transpose_zero, Matrix.nullSpaceProj_zero]
@@ -497,7 +497,7 @@ noncomputable def projEnergyOp (K : Matrix m m ℝ) (B : Matrix m n ℝ) : Matri
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».projEnergyOp`. -/
 theorem projEnergyOp_def (K : Matrix m m ℝ) (B : Matrix m n ℝ) :
-    projEnergyOp K B = orthoProjB B * K * orthoProjB B := rfl
+    projEnergyOp K B = orthoProjB B * K * orthoProjB B := by rfl
 
 /-- Symmetry of `projEnergyOp K B` when `K` is symmetric. -/
 theorem isSymm_projEnergyOp {K : Matrix m m ℝ} (hK : K.IsSymm) (B : Matrix m n ℝ) :
@@ -943,7 +943,7 @@ theorem cgIterate_nullspace_optimality [Fintype k] [DecidableEq k] {K : Matrix m
     exact (((Matrix.existsUnique_cgIterate_orthog hKZ b_Z 0 d).2 u_d hu_sub).1.mpr
       ((((Matrix.existsUnique_cgIterate_orthog hKZ b_Z 0 d).2 u_d hu_sub).2).mpr rfl))
         y (by simpa only [sub_zero, map_zero] using hy)
-  have huStar_ofLp : (K_Z⁻¹.toEuclideanLin b_Z).ofLp = K_Z⁻¹ *ᵥ (Zᵀ *ᵥ f_bar) := rfl
+  have huStar_ofLp : (K_Z⁻¹.toEuclideanLin b_Z).ofLp = K_Z⁻¹ *ᵥ (Zᵀ *ᵥ f_bar) := by rfl
   refine ⟨?_, ?_, hmin_KZ, ?_, fun hcard ↦ ?_⟩
   · rw [show δw_d = Z *ᵥ u_d.ofLp from rfl, Matrix.mulVec_mulVec, hBtZ, Matrix.zero_mulVec]
   · rw [← map_krylovSubspace_reducedEnergyOp K B hZ hZZ f_bar d]
@@ -979,13 +979,13 @@ def cgAlphaNum (A : Matrix n n ℝ) (b x p : n → ℝ) : ℝ := p ⬝ᵥ (b - A
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».cgAlphaNum`. -/
 theorem cgAlphaNum_def (A : Matrix n n ℝ) (b x p : n → ℝ) :
-    cgAlphaNum A b x p = p ⬝ᵥ (b - A *ᵥ x) := rfl
+    cgAlphaNum A b x p = p ⬝ᵥ (b - A *ᵥ x) := by rfl
 
 /-- Conjugate gradient step-size denominator $\alpha_{\mathrm{den}} = p^T A p$. -/
 def cgAlphaDen (A : Matrix n n ℝ) (p : n → ℝ) : ℝ := p ⬝ᵥ (A *ᵥ p)
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».cgAlphaDen`. -/
-theorem cgAlphaDen_def (A : Matrix n n ℝ) (p : n → ℝ) : cgAlphaDen A p = p ⬝ᵥ (A *ᵥ p) := rfl
+theorem cgAlphaDen_def (A : Matrix n n ℝ) (p : n → ℝ) : cgAlphaDen A p = p ⬝ᵥ (A *ᵥ p) := by rfl
 
 /-- Positivity of `cgAlphaDen A p` when `A.PosDef` and `p ≠ 0`. -/
 theorem cgAlphaDen_pos {A : Matrix n n ℝ} (hA : A.PosDef) {p : n → ℝ} (hp : p ≠ 0) :
@@ -998,7 +998,7 @@ noncomputable def cgStepAlpha (A : Matrix n n ℝ) (b x p : n → ℝ) : ℝ :=
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».cgStepAlpha`. -/
 theorem cgStepAlpha_def (A : Matrix n n ℝ) (b x p : n → ℝ) :
-    cgStepAlpha A b x p = cgAlphaNum A b x p / cgAlphaDen A p := rfl
+    cgStepAlpha A b x p = cgAlphaNum A b x p / cgAlphaDen A p := by rfl
 
 /-- Squared error energy $E(x) = (x - A^{-1} b)^T A (x - A^{-1} b)$. -/
 noncomputable def cgErrorEnergy [DecidableEq n] (A : Matrix n n ℝ) (b x : n → ℝ) : ℝ :=
@@ -1006,7 +1006,7 @@ noncomputable def cgErrorEnergy [DecidableEq n] (A : Matrix n n ℝ) (b x : n �
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».cgErrorEnergy`. -/
 theorem cgErrorEnergy_def [DecidableEq n] (A : Matrix n n ℝ) (b x : n → ℝ) :
-    cgErrorEnergy A b x = (x - A⁻¹ *ᵥ b) ⬝ᵥ (A *ᵥ (x - A⁻¹ *ᵥ b)) := rfl
+    cgErrorEnergy A b x = (x - A⁻¹ *ᵥ b) ⬝ᵥ (A *ᵥ (x - A⁻¹ *ᵥ b)) := by rfl
 
 /-- Whenever `IsUnit A` and `A *ᵥ h = b`, `cgErrorEnergy A b x = (x - h) ⬝ᵥ (A *ᵥ (x - h))`. -/
 theorem cgErrorEnergy_eq_sub_mulVec [DecidableEq n] {A : Matrix n n ℝ} (hA : IsUnit A)
@@ -1024,7 +1024,7 @@ noncomputable def cgEnergyDiff [DecidableEq n] (A : Matrix n n ℝ) (b x p : n �
 /-- Definitional formula for `Papers.«arxiv-2208.02995».cgEnergyDiff`. -/
 theorem cgEnergyDiff_def [DecidableEq n] (A : Matrix n n ℝ) (b x p : n → ℝ) :
     cgEnergyDiff A b x p =
-      cgErrorEnergy A b (x + cgStepAlpha A b x p • p) - cgErrorEnergy A b x := rfl
+      cgErrorEnergy A b (x + cgStepAlpha A b x p • p) - cgErrorEnergy A b x := by rfl
 
 /-- Exact quadratic completion-of-the-square along the search line `t ↦ x + t • p`. -/
 theorem cgErrorEnergy_add_smul_eq [DecidableEq n] {A : Matrix n n ℝ} (hA : A.PosDef)
@@ -1129,7 +1129,7 @@ private def patFin2Equiv : PatternIdx (Finset.univ : Finset (Fin 1 × Fin 2)) �
   left_inv e := by
     rcases e with ⟨⟨i, c⟩, _⟩
     exact Subtype.ext (Prod.ext (Subsingleton.elim _ _) rfl)
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 private lemma sum_pat_fin2 (g : PatternIdx (Finset.univ : Finset (Fin 1 × Fin 2)) → ℝ) :
     (∑ e, g e) = g ⟨(0, 0), Finset.mem_univ _⟩ + g ⟨(0, 1), Finset.mem_univ _⟩ := by

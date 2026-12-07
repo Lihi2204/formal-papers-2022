@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, Yu-Chen Sun, Li-Yuan Wang,
-   Yutong Xia, "A note on additive complements of the squares", arXiv:2211.16810 (v1),
+   Yutong Xia, "A note on additive complements of the squares", arXiv:2211.16810 (v3),
    https://arxiv.org/abs/2211.16810. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Papers.arxiv_2211_16810.QuarterCircleSum
 
 This module formalizes Section 3 and the main `limsup` bounds on Ben Green's problem from
 Yuchen Ding, Yu-Chen Sun, Li-Yuan Wang, and Yutong Xia, *A note on additive complements of
-squares* (`arXiv:2211.16810v1`), quantifying how far any additive complement `W = {w_n}_{n=1}^∞` of
+squares* (`arXiv:2211.16810v3`), quantifying how far any additive complement `W = {w_n}_{n=1}^∞` of
 `Set.positiveSquares` must deviate from the ideal quadratic growth `(π ^ 2 / 16) * n ^ 2`:
 
 1. **Parametric reduction from representation excess to `limsup` deviation

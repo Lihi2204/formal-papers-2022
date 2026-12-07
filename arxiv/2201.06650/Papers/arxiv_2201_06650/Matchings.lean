@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,16 +20,19 @@ import Mathlib.Topology.MetricSpace.Pseudo.Defs
 # Matchings and Bottleneck Distance
 
 Formalizes Subsection 6.2 of Gülen and McCleary, *Galois Connections in Persistent Homology*
-(`arXiv:2201.06650`), under standard Lean axioms (`Matching`, `matchingCost`, `bottleneckDist`,
+(`arXiv:2201.06650v4`), under standard Lean axioms (`Matching`, `matchingCost`, `bottleneckDist`,
 `SignedMatching`, `ex65SignedMatching`, `erratum_triangle_ineq_distinct_posets`, `FiberPoset`,
 `gluingMatching`, `Matching.comp`, `bottleneckDist_triangle`, `ex68Nu`, `ex68Eta`, `ex68Gamma`,
-`exists_matching_iff_nonneg`).
+`exists_matching_iff_nonneg`, `erratum_exists_matching_empty_counterexample`).
 
 ## Formalization Notes
 
-- Proposition 6.7 (`main.tex:1040–1055`) fails on distinct posets
+- Proposition 6.8 (`main.tex:1040–1055`) fails on distinct posets
   (`erratum_triangle_ineq_distinct_posets`), fixed via `gluing_of_eq_middle_pushforward` and
   `bottleneckDist_triangle`.
+- Proposition 6.10 (`main.tex:1119–1121`) requires nonempty indexing posets `[Nonempty P]
+  [Nonempty Q]` (`exists_matching_iff_nonneg`, witnessed by
+  `erratum_exists_matching_empty_counterexample`).
 -/
 
 public section
@@ -299,7 +302,7 @@ theorem bottleneckDist_self_of_nonneg {P : Type v} [PartialOrder P] {c : Diagram
   exact le_antisymm ((bottleneckDist_le_of_matching (Matching.refl hw_eq hw_nn)).trans_eq
     (matchingCost_refl hw_eq hw_nn emb)) bot_le
 
-/-! ### 2. Signed Matchings and Example 6.5 -/
+/-! ### 2. Signed Matchings and Example 6.6 -/
 
 /-- A *signed matching* omitting nonnegativity on the apex diagram (`negative-matchings.pdf`). -/
 structure SignedMatching {P Q : Type v} [PartialOrder P] [PartialOrder Q]
@@ -370,10 +373,10 @@ theorem signedBottleneckDist_le_of_matching {embP : P → X} {embQ : Q → X}
     signedBottleneckDist c₁ c₂ embP embQ ≤ signedMatchingCost embP embQ ν := iInf_le _ ν
 end SignedMatchingCost
 
-/-- First diagram $w_1 = \delta_{[0, 5]}$ on $[0, \infty)$ in Example 6.5. -/
+/-- First diagram $w_1 = \delta_{[0, 5]}$ on $[0, \infty)$ in Example 6.6. -/
 noncomputable def ex65W1 : PersistenceDiagram ℝ≥0 := Finsupp.single ⟨0, 5, by norm_num⟩ 1
 
-/-- Second diagram $w_2 = \delta_{[3, 5]}$ on $[0, \infty)$ in Example 6.5. -/
+/-- Second diagram $w_2 = \delta_{[3, 5]}$ on $[0, \infty)$ in Example 6.6. -/
 noncomputable def ex65W2 : PersistenceDiagram ℝ≥0 := Finsupp.single ⟨3, 5, by norm_num⟩ 1
 
 private noncomputable def ex65GridPt (m k : ℕ) : ℝ≥0 :=
@@ -461,7 +464,7 @@ private theorem ex65RefinedMatching_cost_le (m : ℕ) :
   · exact ⟨(edist_comm _ _).trans_le (hstep (2 * j + 1) (by omega)), by simp [ex65NegTerm]⟩
 
 /-- The explicit 3-step signed matching between $w_1 = \delta_{[0, 5]}$ and
-$w_2 = \delta_{[3, 5]}$ in Example 6.5 (`negative-matchings.pdf`). -/
+$w_2 = \delta_{[3, 5]}$ in Example 6.6 (`negative-matchings.pdf`). -/
 noncomputable def ex65SignedMatching :
     SignedMatching (Quotient.mk (diagEquivSetoid ℝ≥0) ex65W1)
       (Quotient.mk (diagEquivSetoid ℝ≥0) ex65W2) := ex65RefinedMatching 1
@@ -499,7 +502,7 @@ theorem ex65_signed_matching_inf_zero :
     (ex65RefinedMatching_cost_le m).trans <|
       (ENNReal.ofReal_le_ofReal hm_lt).trans_eq ENNReal.ofReal_coe_nnreal
 
-/-! ### 3. Triangle Inequality Erratum, Gluing Lemma, and Shared-Poset Composition -/
+/-! ### 3. Triangle Inequality Discrepancy, Gluing Lemma, and Shared-Poset Composition -/
 
 private theorem exists_mem_support_of_single_left {P Q : Type v} [PartialOrder P] [PartialOrder Q]
     {I₀ : ProdInterval P} (hnd : ¬ I₀.IsDiag) {c₂ : DiagramClass Q}
@@ -509,7 +512,7 @@ private theorem exists_mem_support_of_single_left {P Q : Type v} [PartialOrder P
     rw [(diagEquiv_iff _ _).mp ((diagramClass_mk_eq_iff _ _).mp ν.leftPush) I₀ hnd,
       Finsupp.single_eq_same]; omega
 
-/-- **Source erratum (`main.tex:1040–1055`)**: the distinct-poset triangle inequality fails on
+/-- **Source discrepancy (`main.tex:1040–1055`)**: the distinct-poset triangle inequality fails on
 $P_1 = \{0, 2\}$, $P_2 = \{1\}$, $P_3 = \{100\}$ embedded in $\mathbb{R}$, with
 $d_B([w_1], [w_2]) = 1$, $d_B([w_2], [w_3]) = 0$, and $d_B([w_1], [w_3]) = 100$. -/
 theorem erratum_triangle_ineq_distinct_posets :
@@ -708,7 +711,7 @@ theorem matchingCost_gluingMatching_le {P₁ P₂ P₃ : Type v}
     (edist_triangle _ (emb₂ (ν.rightMap K.snd.1.1)) _).trans (add_le_add
       ((le_max_right _ _).trans hI) (by rw [K.snd.2]; exact (le_max_right _ _).trans hJ))⟩
 
-/-- **Proposition 6.7 (gluing version, )**: when middle
+/-- **Proposition 6.8 (gluing version)**: when middle
 pushforwards agree everywhere on $P_2$, `gluingMatching` yields a composite matching of cost
 at most $\|\nu\| + \|\eta\|$. -/
 theorem gluing_of_eq_middle_pushforward {P₁ P₂ P₃ : Type v}
@@ -854,7 +857,7 @@ theorem matchingCost_comp_le {P : Type v} [PartialOrder P] {c₁ c₂ c₃ : Dia
     (add_le_add (matchingCost_padMatching_le _ _ _ _ emb)
       (matchingCost_padMatching_le _ _ _ _ emb))
 
-/-- **Proposition 6.7 (shared-poset triangle inequality, )**:
+/-- **Proposition 6.8 (shared-poset triangle inequality)**:
 $d_B(c_1, c_3) \le d_B(c_1, c_2) + d_B(c_2, c_3)$ on a shared poset $P$. -/
 theorem bottleneckDist_triangle {P : Type v} [PartialOrder P]
     (c₁ c₂ c₃ : DiagramClass P) {X : Type w} [TopologicalSpace X] [WeakPseudoEMetricSpace X]
@@ -905,16 +908,16 @@ theorem bottleneckDist_range_chain_le {P : Type v} [PartialOrder P] {X : Type w}
     rw [Finset.sum_range_succ]
     exact (bottleneckDist_triangle (c 0) (c n) (c (n + 1)) emb).trans (add_le_add ih le_rfl)
 
-/-! ### 4. Example 6.8: Composing Matchings -/
+/-! ### 4. Example 6.9: Composing Matchings -/
 
-/-- Diagram $w_1 = \delta_{[0, 3]} + \delta_{[1, 2]}$ on $[0, \infty)$ in Example 6.8. -/
+/-- Diagram $w_1 = \delta_{[0, 3]} + \delta_{[1, 2]}$ on $[0, \infty)$ in Example 6.9. -/
 noncomputable def ex68W1 : PersistenceDiagram ℝ≥0 :=
   Finsupp.single ⟨0, 3, by norm_num⟩ 1 + Finsupp.single ⟨1, 2, by norm_num⟩ 1
 
-/-- Diagram $w_2 = 2\delta_{[1, 3]}$ on $[0, \infty)$ in Example 6.8. -/
+/-- Diagram $w_2 = 2\delta_{[1, 3]}$ on $[0, \infty)$ in Example 6.9. -/
 noncomputable def ex68W2 : PersistenceDiagram ℝ≥0 := Finsupp.single ⟨1, 3, by norm_num⟩ 2
 
-/-- Diagram $w_3 = \delta_{[1, 4]} + \delta_{[2, 3]}$ on $[0, \infty)$ in Example 6.8. -/
+/-- Diagram $w_3 = \delta_{[1, 4]} + \delta_{[2, 3]}$ on $[0, \infty)$ in Example 6.9. -/
 noncomputable def ex68W3 : PersistenceDiagram ℝ≥0 :=
   Finsupp.single ⟨1, 4, by norm_num⟩ 1 + Finsupp.single ⟨2, 3, by norm_num⟩ 1
 
@@ -946,7 +949,7 @@ private theorem ex68EtaDiag_push_snd :
   dsimp only [ex68EtaDiag, ex68W3]; rw [pushforward_add, pushforward_single, pushforward_single]
   congr 2 <;> ext <;> simp
 
-/-- Explicit matching $\nu$ between $[w_1]$ and $[w_2]$ in Example 6.8
+/-- Explicit matching $\nu$ between $[w_1]$ and $[w_2]$ in Example 6.9
 (`composing-matchings.pdf`). -/
 noncomputable def ex68Nu :
     Matching (Quotient.mk (diagEquivSetoid ℝ≥0) ex68W1)
@@ -955,7 +958,7 @@ noncomputable def ex68Nu :
     (fun _ ↦ add_nonneg (single_one_nonneg _ _) (single_one_nonneg _ _))
     OrderHom.fst OrderHom.snd (by rw [ex68NuDiag_push_fst]) (by rw [ex68NuDiag_push_snd])
 
-/-- Explicit matching $\eta$ between $[w_2]$ and $[w_3]$ in Example 6.8
+/-- Explicit matching $\eta$ between $[w_2]$ and $[w_3]$ in Example 6.9
 (`composing-matchings.pdf`). -/
 noncomputable def ex68Eta :
     Matching (Quotient.mk (diagEquivSetoid ℝ≥0) ex68W2)
@@ -1014,7 +1017,7 @@ theorem ex68Eta_cost_eq_one :
   exact ex68_cost_eq_one _ _ _ _ _ ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩
     (Or.inr (by norm_num))
 
-/-- Glued matching between $[w_1]$ and $[w_3]$ in Example 6.8 (`composing-matchings.pdf`). -/
+/-- Glued matching between $[w_1]$ and $[w_3]$ in Example 6.9 (`composing-matchings.pdf`). -/
 noncomputable def ex68Gamma :
     Matching (Quotient.mk (diagEquivSetoid ℝ≥0) ex68W1)
       (Quotient.mk (diagEquivSetoid ℝ≥0) ex68W3) :=
@@ -1025,9 +1028,9 @@ theorem ex68Gamma_cost_le_two :
   (matchingCost_gluingMatching_le _ _ _ _ _ _).trans_eq <| by
     rw [ex68Nu_cost_eq_one, ex68Eta_cost_eq_one]; norm_num
 
-/-! ### 5. Existence of Matchings (Proposition 6.9) -/
+/-! ### 5. Existence of Matchings (Proposition 6.10) -/
 
-/-- **Proposition 6.9**: for nonempty posets $P$ and $Q$,
+/-- **Proposition 6.10**: for nonempty posets $P$ and $Q$,
 a matching between `c₁` and `c₂` exists iff both classes admit nonnegative representatives. -/
 theorem exists_matching_iff_nonneg {P Q : Type v} [PartialOrder P] [PartialOrder Q]
     [Nonempty P] [Nonempty Q] (c₁ : DiagramClass P) (c₂ : DiagramClass Q) :
@@ -1072,5 +1075,28 @@ theorem exists_matching_iff_nonneg {P Q : Type v} [PartialOrder P] [PartialOrder
   ext K; rw [show K = ProdInterval.diag PUnit.unit by ext]
   change _ = pushforward (ProdInterval.map ν₂.rightMap) ν₂.diag (ProdInterval.diag PUnit.unit)
   exact hν₁.trans (by rw [hν₂, add_comm])
+
+/-- Witness showing why Proposition 6.10 (`exists_matching_iff_nonneg`) requires
+`[Nonempty P] [Nonempty Q]`: between the zero diagram on `Empty` and the single off-diagonal bar
+`δ_{[false, true]}` on `Bool`, both classes admit nonnegative representatives yet no matching
+exists. -/
+theorem erratum_exists_matching_empty_counterexample :
+    ∃ (w₁ : PersistenceDiagram Empty) (w₂ : PersistenceDiagram Bool),
+      (∀ I, 0 ≤ w₁ I) ∧ (∀ J, 0 ≤ w₂ J) ∧
+      IsEmpty (Matching (Quotient.mk (diagEquivSetoid Empty) w₁)
+        (Quotient.mk (diagEquivSetoid Bool) w₂)) := by
+  let w₁ : PersistenceDiagram Empty := 0
+  let J₀ : ProdInterval Bool := ⟨false, true, by decide⟩
+  let w₂ : PersistenceDiagram Bool := Finsupp.single J₀ 1
+  refine ⟨w₁, w₂, fun _ ↦ le_rfl, fun J ↦ ?_, ⟨fun ν ↦ ?_⟩⟩
+  · by_cases h : J₀ = J <;> simp [w₂, h]
+  · have hJ₀ : ¬ J₀.IsDiag := by simp [J₀, ProdInterval.isDiag_iff]
+    have hEq := (diagEquiv_iff _ _).mp ((diagramClass_mk_eq_iff _ _).mp ν.rightPush) J₀ hJ₀
+    have hnz : pushforward (ProdInterval.map ν.rightMap) ν.diag J₀ ≠ 0 := by
+      rw [hEq]; simp [w₂]
+    have hmem : J₀ ∈ (pushforward (ProdInterval.map ν.rightMap) ν.diag).support :=
+      Finsupp.mem_support_iff.mpr hnz
+    obtain ⟨I, _, _⟩ := mem_support_pushforward _ _ hmem
+    exact Empty.elim (ν.leftMap I.fst)
 
 end Papers.arxiv_2201_06650

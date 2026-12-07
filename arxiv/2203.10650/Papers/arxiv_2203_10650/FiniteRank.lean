@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.Spectrum
 Inverse spectral theorem and non-trivial kernel property for finite-rank self-adjoint Hankel
 operators on $\ell^2(\mathbb{N}, \mathbb{C})$ from finite intertwining eigenvalue sequences
 $(\lambda_n)_{n=0}^{N-1}$ and $(\mu_n)_{n=0}^{N-1}$, following Section 1 of Zhehui Liang and Sergei
-Treil (`arXiv:2203.10650v1`), proved under standard Lean axioms.
+Treil (`arXiv:2203.10650v6`), proved under standard Lean axioms.
 
 ## Main declarations
 

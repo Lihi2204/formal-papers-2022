@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Refik Mansuroglu, Hanno Sahlmann, "No
-   invariant perfect qubit codes", arXiv:2210.02483 (v1), https://arxiv.org/abs/2210.02483, DOI:
+   invariant perfect qubit codes", arXiv:2210.02483 (v2), https://arxiv.org/abs/2210.02483, DOI:
    https://doi.org/10.1007/JHEP02(2023)062. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.RepresentationTheory.SU2.Exhaustion
 
 This module formalizes Section 3 (`Chapters/Limitations_on_spin.tex`, Lemmas 3.1–3.3 and
 Example 3.4) and the 3-valent automatic-perfectness remark in Section 4
-(`Chapters/sufficient_cond.tex`, line 100) of Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under
+(`Chapters/sufficient_cond.tex`, line 100) of Mansuroglu and Sahlmann (`arXiv:2210.02483v2`) under
 standard Lean axioms.
 
 Here spin `j_i` is represented by `d i = 2 * j_i : ℕ`, so `d i = 1` corresponds to a qubit

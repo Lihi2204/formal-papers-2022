@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Probability.Kernel.WithDensity
 # Measure-Level Unknown-Mean Conjugate Priors for Compound-Symmetric Models
 
 Formalizes the hierarchical probability measures and measure-level `withDensity` Bayesian
-posterior identities for Theorems 4.1 and 4.2 of `arXiv:2212.13612v1` (Section 4), complementing
+posterior identities for Theorems 4.1 and 4.2 of `arXiv:2212.13612v2` (Section 4), complementing
 the pointwise kernel identities in `UnknownMean.lean` and proved unconditionally under standard
 Lean axioms:
 
@@ -33,7 +33,7 @@ Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`):
+* `main.tex` (`arXiv:2212.13612v2`):
   * Section 4, Theorem 4.1: `normalCsPrecCondKernel`, `normalCsPrecPriorMeasure`,
     `thm_prec_prior_unknown_mean`.
   * Section 4, Theorem 4.2: `normalCsCovCondKernel`, `normalCsCovPriorMeasure`,

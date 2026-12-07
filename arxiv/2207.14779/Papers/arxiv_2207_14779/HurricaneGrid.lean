@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the spatial grid, Markov chain dynamics, Euclidean shelter demand
 generation, initial capacity formula, and contingency modality structure of the Hurricane
 Disaster Relief (HDR) case study in Appendix B.1–B.4, Figure 4, and Section 4.1–4.2 of Castro,
-Bodur, and Song (`arXiv:2207.14779v1`) under standard Lean axioms:
+Bodur, and Song (`arXiv:2207.14779v2`) under standard Lean axioms:
 
 1. **Grid geometry and reachable cone** (`HurricaneCell`, `IsSeaCell`, `IsLandCell`, `cellBox`,
    `hurricaneCellCenter`, `hurricaneCellCenter_mem_cellBox`, `IsHurricaneReachableFrom`,
@@ -71,12 +71,12 @@ Bodur, and Song (`arXiv:2207.14779v1`) under standard Lean axioms:
 ## Source correspondence
 
 * `\label{app:hdr}`, `\label{fig:hurricane_grid}` (`sec-appendix.tex`, Appendix B.1–B.4 of
-  `arXiv:2207.14779v1`).
-* `\label{sec:application}` (`sec-application.tex`, Sections 4.1–4.2 of `arXiv:2207.14779v1`).
+  `arXiv:2207.14779v2`).
+* `\label{sec:application}` (`sec-application.tex`, Sections 4.1–4.2 of `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 
-* In Appendix B.2 (`sec-appendix.tex` lines 92–100, `arXiv:2207.14779v1`), the displayed $6\times
+* In Appendix B.2 (`sec-appendix.tex` lines 92–100, `arXiv:2207.14779v2`), the displayed $6\times
   6$ hurricane intensity transition matrix $P$ prints $P_{1,4} = 0.6$ and $P_{4,1} = 1$, giving
   row sums $1.6$ and $2.0$ (`printedHurricaneIntensityMatrix_row_one_sum`,
   `printedHurricaneIntensityMatrix_row_four_sum`,

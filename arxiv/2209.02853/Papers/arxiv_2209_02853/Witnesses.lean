@@ -29,8 +29,10 @@ canonical bounded domains for `arxiv-2209.02853` under standard Lean axioms:
   `spacetimeSupHkNorm`, `spacetimeLpHkNorm`, `spacetimeSupWkpNorm`, `spacetimeLpWkpNorm`.
 - Canonical domain and nontrivial finite-dimensional LBB pair: `unitBall2`,
   `witness_exists_lbb_pair` (containing a nonzero element in `discretelyDivFreeSubmodule Xh Qh`).
-- Continuous strong-form solution witnesses: `witness_strong_mhd_2d` (`convTest`),
-  `witness_strong_mhd_3d` (`curlReal`), and `witness_modified_mhd_and_energy_identity` (`stabTest`).
+- Continuous strong-form solution and 3D-ball IBP witnesses: `witness_strong_mhd_2d`
+  (`convTest`), `witness_strong_mhd_3d` (`curlReal`), `witness_ibp_energy_identity_ball3`
+  (`continuous_ibp_energy_identity_ball3`), and `witness_modified_mhd_and_energy_identity`
+  (`stabTest`).
 -/
 
 public section
@@ -652,8 +654,8 @@ theorem witness_modified_mhd_and_energy_identity :
                  ‖fderiv ℝ (fun y ↦ B (t, y)) x (EuclideanSpace.single i 1)‖ ^ 2)) +
            (∫ x in boxIcc (0 : Fin 2 → ℝ) 1, (⟪f (t, x), u (t, x)⟫_ℝ +
              s * ⟪gCurl (t, x), B (t, x)⟫_ℝ)) + bs) +
-         (1 - ξ) * |∫ x in boxIcc (0 : Fin 2 → ℝ) 1, (⟪f (t, x), u (t, x)⟫_ℝ +
-           s * ⟪gCurl (t, x), B (t, x)⟫_ℝ) + bs|) := by
+         (1 - ξ) * |(∫ x in boxIcc (0 : Fin 2 → ℝ) 1, (⟪f (t, x), u (t, x)⟫_ℝ +
+           s * ⟪gCurl (t, x), B (t, x)⟫_ℝ)) + bs|) := by
   have hu_joint : ContDiff ℝ (⊤ : ℕ∞ω) modTestU := by
     have ht : ContDiff ℝ (⊤ : ℕ∞ω) (fun q : ℝ × EuclideanSpace ℝ (Fin 2) ↦ q.1) := contDiff_fst
     have h0 : ContDiff ℝ (⊤ : ℕ∞ω) (fun q : ℝ × EuclideanSpace ℝ (Fin 2) ↦ q.2 0) :=
@@ -845,6 +847,88 @@ theorem witness_modified_mhd_and_energy_identity :
         (differentiable_const x)) t
     · exact (hB_joint.differentiable (by norm_num)).comp (differentiable_id.prodMk
         (differentiable_const x)) t
+
+/-- Non-degenerate 3D ball continuous IBP witness exercising `continuous_ibp_energy_identity_ball3`
+and `boundaryForcingTerm` on `Metric.ball (0 : Euclid3) 1`. -/
+theorem witness_ibp_energy_identity_ball3 :
+    ∃ (x₀ : Euclid3) (R s ν γ : ℝ) (u B f gCurl : Euclid3 → Euclid3) (p lam : Euclid3 → ℝ),
+      0 < R ∧ 0 < s ∧ 0 < ν ∧ 0 < γ ∧
+      u x₀ ≠ 0 ∧ B x₀ ≠ 0 ∧ ∇ p x₀ ≠ 0 ∧
+      (∫ x in Metric.ball x₀ R,
+          ⟪u x, ν • Δ u x - ∇ p x + s • directionalConvection B B x -
+            directionalConvection u u x + f x⟫_ℝ) +
+        (∫ x in Metric.ball x₀ R,
+          s * ⟪B x, γ • Δ B x - ∇ lam x + directionalConvection B u x -
+            directionalConvection u B x + gCurl x⟫_ℝ) =
+        -(∫ x in Metric.ball x₀ R,
+            (ν * ∑ i : Fin 3, ‖fderiv ℝ u x (EuclideanSpace.single i 1)‖ ^ 2 +
+              s * γ * ∑ i : Fin 3, ‖fderiv ℝ B x (EuclideanSpace.single i 1)‖ ^ 2)) +
+          (∫ x in Metric.ball x₀ R, (⟪f x, u x⟫_ℝ + s * ⟪gCurl x, B x⟫_ℝ)) +
+          boundaryForcingTerm (Metric.ball x₀ R) s ν γ
+            (fun x ↦ ‖x - x₀‖⁻¹ • (x - x₀)) u B p lam := by
+  let e0 : Euclid3 := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  let e1 : Euclid3 := EuclideanSpace.single (1 : Fin 3) (1 : ℝ)
+  let e2 : Euclid3 := EuclideanSpace.single (2 : Fin 3) (1 : ℝ)
+  let u : Euclid3 → Euclid3 := fun x ↦ (x 2 ^ 2 + 1) • e0
+  let B : Euclid3 → Euclid3 := fun x ↦ (x 0 ^ 2 + 1) • e1
+  let p : Euclid3 → ℝ := fun x ↦ x 0
+  let lam : Euclid3 → ℝ := fun x ↦ x 1
+  let f : Euclid3 → Euclid3 := fun _ ↦ e0
+  let gCurl : Euclid3 → Euclid3 := fun _ ↦ e1
+  have hu_cd : ContDiff ℝ 2 u :=
+    ((((EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.pow 2).add contDiff_const).smul
+      contDiff_const)
+  have hB_cd : ContDiff ℝ 2 B :=
+    ((((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.pow 2).add contDiff_const).smul
+      contDiff_const)
+  have hp_cd : ContDiff ℝ 1 p := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff
+  have hlam_cd : ContDiff ℝ 1 lam := (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff
+  have hdivU : ∀ x ∈ (Set.univ : Set Euclid3), pointwiseDiv u x = 0 := fun x _ ↦ by
+    have heq : u = fun y ↦ (y 2 ^ 2 + 1) • e0 + (0 : ℝ) • e1 + (0 : ℝ) • e2 :=
+      funext fun y ↦ by simp [u]
+    rw [heq]
+    have hd0 : HasFDerivAt (fun y : Euclid3 ↦ y 2 ^ 2 + 1)
+        ((2 * x 2) • EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)) x := by
+      have h1 :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).hasFDerivAt (x := x).pow 2).add_const 1
+      exact h1.congr_fderiv (by ext v; simp)
+    rw [pointwiseDiv_fin3_basis hd0 (hasFDerivAt_const _ x) (hasFDerivAt_const _ x)]
+    simp [EuclideanSpace.single]
+  have hdivB : ∀ x ∈ (Set.univ : Set Euclid3), pointwiseDiv B x = 0 := fun x _ ↦ by
+    have heq : B = fun y ↦ (0 : ℝ) • e0 + (y 0 ^ 2 + 1) • e1 + (0 : ℝ) • e2 :=
+      funext fun y ↦ by simp [B]
+    rw [heq]
+    have hd1 : HasFDerivAt (fun y : Euclid3 ↦ y 0 ^ 2 + 1)
+        ((2 * x 0) • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)) x := by
+      have h1 :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).hasFDerivAt (x := x).pow 2).add_const 1
+      exact h1.congr_fderiv (by ext v; simp)
+    rw [pointwiseDiv_fin3_basis (hasFDerivAt_const _ x) hd1 (hasFDerivAt_const _ x)]
+    simp [EuclideanSpace.single]
+  have hgrad_p : ∇ p 0 = e0 := by
+    apply (InnerProductSpace.toDual ℝ Euclid3).injective
+    ext v
+    rw [toDual_gradient, show p = EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3) from rfl,
+      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).hasFDerivAt.fderiv]
+    simp [e0, EuclideanSpace.inner_single_left]
+  refine ⟨0, 1, 1, 1, 1, u, B, f, gCurl, p, lam, zero_lt_one, zero_lt_one, zero_lt_one,
+    zero_lt_one, ?_, ?_, ?_, ?_⟩
+  · intro h0
+    have hval := congrArg (fun v : Euclid3 ↦ v 0) h0
+    simp [u, e0, EuclideanSpace.single] at hval
+  · intro h0
+    have hval := congrArg (fun v : Euclid3 ↦ v 1) h0
+    simp [B, e1, EuclideanSpace.single] at hval
+  · rw [hgrad_p]
+    intro h0
+    have hval := congrArg (fun v : Euclid3 ↦ v 0) h0
+    simp [e0, EuclideanSpace.single] at hval
+  · exact continuous_ibp_energy_identity_ball3 0 zero_lt_one 1 1 1 isOpen_univ (subset_univ _)
+      hu_cd.contDiffOn hB_cd.contDiffOn hp_cd.contDiffOn hlam_cd.contDiffOn hdivU hdivB
+      ((continuousOn_const.integrableOn_compact (isCompact_closedBall (0 : Euclid3) 1)).mono_set
+        ball_subset_closedBall)
+      ((continuousOn_const.integrableOn_compact (isCompact_closedBall (0 : Euclid3) 1)).mono_set
+        ball_subset_closedBall)
 
 end ContinuousWitnesses
 

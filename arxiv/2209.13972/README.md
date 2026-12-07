@@ -1,13 +1,15 @@
-# On the Speed of Convergence of Piterbarg Constants (`arXiv:2209.13972v1`)
+# On the Speed of Convergence of Piterbarg Constants (`arXiv:2209.13972v2`)
 
-Lean 4 formalization of Krzysztof Bisewski and Grigori Jasnovidov, *"On the speed of convergence of Piterbarg constants"* (`arXiv:2209.13972v1`, `speed_of_convergence_piterbarg_01_11_2022.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Krzysztof Bisewski and Grigori Jasnovidov, *"On the speed of convergence of Piterbarg constants"* (`arXiv:2209.13972v2`, `speed_of_convergence_piterbarg_01_11_2022.tex`).
 
 ## Source & Attribution
 
 - **Title**: *On the speed of convergence of Piterbarg constants*
 - **Author(s)**: Krzysztof Bisewski, Grigori Jasnovidov
 - **Copyright**: Copyright © 2022 Krzysztof Bisewski, Grigori Jasnovidov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.13972 (`arXiv:2209.13972v1`); arXiv math.PR (2022)
+- **Source**: https://arxiv.org/abs/2209.13972 (`arXiv:2209.13972v2`); arXiv math.PR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -28,7 +30,7 @@ All declarations live in `namespace Papers.arxiv_2209_13972` on the canonical tw
   - Dudley metric-entropy supremum bounds for two-sided fractional Brownian motion (`exists_fbm_unit_sup_bounds`).
   - **Lemma 3.2**: Uniform $L^p$ modulus-of-continuity bound
     $$\mathbb{E}\!\left[\sup_{t, s \in [0, T],\, |t - s| \le \delta} |B_\alpha(t) - B_\alpha(s)|^p\right]^{1/p} \le \mathcal{C}\, \delta^{\alpha/2} \sqrt{|\ln(\delta / T)|}$$
-    for all $p, T > 0$, $\alpha \in (0, 2)$, and sufficiently small $\delta > 0$ (`exists_const_rpow_integral_fbmModulus_le_of_lt_quarter`, `exists_const_rpow_integral_fbmModulus_le`), together with the counterexample `not_literal_lemma_3_2_log_abs_inside` for the literal `\sqrt{\ln(|\delta/T|)}` expression in the source statement.
+    for all $p, T > 0$, $\alpha \in (0, 2)$, and sufficiently small $\delta > 0$ (`exists_const_rpow_integral_fbmModulus_le_of_lt_quarter`, `exists_const_rpow_integral_fbmModulus_le`).
 - [`Papers/arxiv_2209_13972/TailAndStandardized.lean`](Papers/arxiv_2209_13972/TailAndStandardized.lean):
   - Infinite-horizon crossing tail bounds (`exists_crossing_tail_bound_Ici`, `exists_crossing_tail_bound`), almost-sure boundedness above of $Z_\alpha(\cdot)$ (`ae_bddAbove_piterbargDriftProcess_univ`), uniform $L^q$ ($q > 1$) integrability of $\sup_{t \in \mathbb{R}} e^{Z_\alpha(t)}$ (`exists_gt_one_integrable_rpow_piterbargSup_univ`, `integrable_piterbargSup_of_nonempty`), and positivity/monotonicity bounds $1 \le \mathcal{P}_\alpha^\delta(d, \mathcal{K}) \le \mathcal{P}_\alpha(d, \mathcal{K})$ (`one_le_discretePiterbargConst`, `one_le_piterbargConst`, `piterbargConst_pos`, `discretePiterbargConst_le_piterbargConst`).
   - **Lemma 3.1 structural reductions**: Self-similarity tail equivalence with $V(t) = \frac{\sqrt{2} B_\alpha(t)}{(d + 1) t^\alpha + 1}$ (`measureReal_piterbargSup_Ici_gt_eq_standardized`), variance formula (`variance_standardizedPiterbargProcess`), global variance upper bound $1 / (2(d + 1))$ (`variance_standardizedPiterbargProcess_le`), unique global variance maximizer at $t_0 = (1/\sqrt{d + 1})^{2/\alpha}$ (`variance_standardizedPiterbargProcess_max_unique`), and exact Brownian ($\alpha = 1$) tail asymptotic (`lemma_tail_behaviour_pick_const_one`).
@@ -43,7 +45,7 @@ All declarations live in `namespace Papers.arxiv_2209_13972` on the canonical tw
 
 ## Formalization Notes
 
-- **Lemma 3.2 logarithmic modulus factor (`speed_of_convergence_piterbarg_01_11_2022.tex:328`, `arXiv:2209.13972v1`)**: The displayed statement of Lemma 3.2 writes $\sqrt{\ln(|\delta / T|)}$ with the absolute value inside the logarithm. Because $\ln(\delta / T) < 0$ for $0 < \delta < T$, this literal upper bound vanishes in $\mathbb{R}$ while the $L^p$ modulus of continuity is strictly positive (`Papers.arxiv_2209_13972.not_literal_lemma_3_2_log_abs_inside`). Following the paper's own proof (`speed_of_convergence_piterbarg_01_11_2022.tex:343–346`), `Papers.arxiv_2209_13972.exists_const_rpow_integral_fbmModulus_le` places the absolute value outside the logarithm, proving the intended bound with $\sqrt{|\ln(\delta / T)|}$.
+- **Lemma 3.2 logarithmic modulus factor (`speed_of_convergence_piterbarg_01_11_2022.tex:328`, `arXiv:2209.13972v2`)**: The displayed statement of Lemma 3.2 writes $\sqrt{\ln(|\delta / T|)}$ with the absolute value inside the logarithm. Because $\ln(|\delta / T|) < 0$ for $0 < \delta < T$, this square root is undefined in $\mathbb{R}$. Following the paper's own proof (`speed_of_convergence_piterbarg_01_11_2022.tex:343–346`), `Papers.arxiv_2209_13972.exists_const_rpow_integral_fbmModulus_le` and `Papers.arxiv_2209_13972.exists_const_rpow_integral_fbmModulus_le_of_lt_quarter` place the absolute value outside the logarithm, proving the intended bound with $\sqrt{|\ln(\delta / T)|}$.
 
 ## Scope & Foundations
 

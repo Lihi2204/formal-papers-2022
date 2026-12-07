@@ -30,7 +30,7 @@ In Lean with standard axioms, this module formalizes the weak existence theorem
 (`Theorem \ref{ExistenceWeakSol}`) in Section 3 ("Applications to Contact Mechanics") of
 Yunru Bai, Nicușor Costea, and Shengda Zeng, *Existence results for
 variational-quasi-hemivariational inequality systems with nonlinear couplings*
-(`arXiv:2207.07076v2`, `ERVHIS.tex`, lines 1182–1251):
+(`arXiv:2207.07076v3`, `ERVHIS.tex`, lines 1182–1251):
 
 1. **Aubin–Clarke boundary friction functional and estimate**: defines
    `contactFrictionEnergy` ($J(y) = \int_{\Gamma_3^a} j(x, y(x))\,d\Gamma$) on `L2GammaVec Ω Γ₃a`,
@@ -63,7 +63,7 @@ variational-quasi-hemivariational inequality systems with nonlinear couplings*
   `Papers.arxiv_2207_07076.not_isCompactOperator_id_l2OmegaSymm`.
 
 ## Source correspondence
-`ERVHIS.tex` (`arXiv:2207.07076v2`, Section 3, lines 1182–1251):
+`ERVHIS.tex` (`arXiv:2207.07076v3`, Section 3, lines 1182–1251):
 * Aubin–Clarke inequality `\label{Aub-Cla_Est}` (1201–1208): `contactFrictionEnergy`,
   `lipschitzWith_contactFrictionEnergy`, `aubin_clarke_contact_estimate`.
 * Verification of `(H_0')` and `(C)` (1209–1214): `contactExternalLoad`, `condH0'_contact`,
@@ -74,7 +74,7 @@ variational-quasi-hemivariational inequality systems with nonlinear couplings*
 
 ## Formalization Notes
 1. **Non-compact `γ₂` in proof of Theorem 3.1 (`\label{ExistenceWeakSol}`, `ERVHIS.tex`
-   line 1187, `arXiv:2207.07076v2`)**:
+   line 1187, `arXiv:2207.07076v3`)**:
    The printed proof sets $Z_2 := L^2(\Omega; \mathcal{S}^m)$, $\gamma_2 : Y \to Z_2$ to be the
    embedding (identity) operator, and $L \equiv 0$, and then invokes Theorem 2.1, which requires
    $\gamma_2$ to be a compact linear operator under

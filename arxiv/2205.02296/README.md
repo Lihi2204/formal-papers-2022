@@ -1,5 +1,7 @@
 # Formalization of arXiv:2205.02296 — *Counterexample to a conjecture of Aharoni and Korman*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Source Paper**: Dominic van der Zypen, *Counterexample to a conjecture of Aharoni and Korman*
 (`main.tex`, `arXiv:2205.02296`, posted 2022-05-04).  
 **Umbrella Target**: `Papers.arxiv_2205_02296` (`Papers/arxiv_2205_02296.lean`).  
@@ -15,7 +17,7 @@ None. See `## Formalization Notes`.
 
 - **Title**: *Counterexample to a conjecture of Aharoni and Korman*
 - **Author(s)**: Dominic van der Zypen
-- **Source**: [https://arxiv.org/abs/2205.02296](https://arxiv.org/abs/2205.02296) (`arXiv:2205.02296`, posted 2022-05-04)
+- **Source**: [https://arxiv.org/abs/2205.02296](https://arxiv.org/abs/2205.02296) (`arXiv:2205.02296v1`, posted 2022-05-04)
 - **Copyright**: Copyright © 2022 Dominic van der Zypen (retained by the original author under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Moumanti Podder, Dhruv Bhasin,
    "Combinatorial games on Galton-Watson trees involving several-generation-jump moves",
-   arXiv:2205.02124 (v1), https://arxiv.org/abs/2205.02124, DOI:
+   arXiv:2205.02124 (v3), https://arxiv.org/abs/2205.02124, DOI:
    https://doi.org/10.2140/cnt.2024.13.1. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ as $\lambda \to \infty$, and Theorem `main:normal_draw_probab_limit_Poisson`
 
 ## Source correspondence
 
-- `Paper_draft_after_RSA_review.tex` (`arXiv:2205.02124v1`):
+- `Paper_draft_after_RSA_review.tex` (`arXiv:2205.02124v3`):
   Theorem `\ref{main:normal_draw_probab_limit_Poisson}` (L286–288),
   `\S 5.4` (L715–775), Lemma `\ref{lem:draw_probab_limit_lemma_1}` (L716–730),
   Appendix B (L1300–1329).

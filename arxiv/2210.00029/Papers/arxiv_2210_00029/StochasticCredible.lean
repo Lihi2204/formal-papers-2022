@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harlan Campbell, Paul Gustafson, "Defining
    a credible interval is not always possible with "point-null'' priors: A lesser-known
-   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v1),
+   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v2),
    https://arxiv.org/abs/2210.00029. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_00029.PointNullCredible
 # Stochastic Credible Intervals and Asymptotic Data Irrelevance
 
 Formalizes Section 3 Part 2 (`eq:sto1`, `eq:sto2`, lines 387–473) of Campbell and Gustafson
-(`arXiv:2210.00029v1`): randomized credible interval weights `γ` and `ψ` inside the incredibility
+(`arXiv:2210.00029v2`): randomized credible interval weights `γ` and `ψ` inside the incredibility
 interval, finite-sample boundary calibration, and large-sample convergence `γ → 1 - α` and
 `ψ → 1 - α` independent of the standardized test statistic `z`.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Branka
    Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of Multiple Systems
-   over Semi-Markov Fading Channels", arXiv:2203.16826 (v1), https://arxiv.org/abs/2203.16826.
+   over Semi-Markov Fading Channels", arXiv:2203.16826 (v3), https://arxiv.org/abs/2203.16826.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes **Theorem 1** (`\label{theo:main}`, `\label{eq:key1}`) an
 persistent serial scheduling action (`PersistentSerialScheduling`) on `currentCSILaw` from
 Section III (`\label{sec:key}`) of Wanchun Liu, Daniel E. Quevedo, Branka Vucetic, and Yonghui Li,
 *"Stability Conditions for Remote State Estimation of Multiple Systems over Semi-Markov Fading
-Channels"* (`arXiv:2203.16826v1`), proved under standard Lean axioms (greedy frequency selection,
+Channels"* (`arXiv:2203.16826v3`), proved under standard Lean axioms (greedy frequency selection,
 nonnegative spectral monotonicity, Lemma 2, and Lemma 3 live in
 `Papers.«arxiv-2203.16826».GreedyAndPreCycle`):
 

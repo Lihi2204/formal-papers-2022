@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Goswami, Kuldip Singh Patel,
    Pradeep Kumar Sahu, "A novel difference equation approach for the stability and robustness of
-   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v1),
+   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v3),
    https://arxiv.org/abs/2209.02873. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ and leading-coefficient bounds, and explicit symbolic expansions of `D_N^1` for 
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`), Section 2.1 and Table 1:
+* `revision_1.tex` (`arXiv:2209.02873v3`), Section 2.1 and Table 1:
   - Degree bound (line 309) -> `natDegree_compactCharD1_le`
   - Table 1 (`N = 4..8`) -> `compactPolyD1_four`..`compactPolyD1_eight`
 

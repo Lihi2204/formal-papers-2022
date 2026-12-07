@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrew Corbett, Dmitry Kangin, "Imbedding
-   Deep Neural Networks", arXiv:2202.00113 (v1), https://arxiv.org/abs/2202.00113. Original
+   Deep Neural Networks", arXiv:2202.00113 (v2), https://arxiv.org/abs/2202.00113. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes (in Lean with standard Lean axioms) the constant-parameter augmented state
 and adjoint equations, depth-sensitivity PDE, and endpoint-observation time-series regression
-loss and discrete adjoint recursion for `arXiv:2202.00113v1` (*Imbedding Deep Neural Networks*,
+loss and discrete adjoint recursion for `arXiv:2202.00113v2` (*Imbedding Deep Neural Networks*,
 Andrew Corbett and Dmitry Kangin).
 
 ## Main declarations
@@ -69,7 +69,7 @@ Corresponds to `inimnet-camera-ready.tex`:
 
 ## Formalization Notes
 
-- Appendix D.2 ( of `arXiv:2202.00113v1`): by the product rule,
+- Appendix D.2 ( of `arXiv:2202.00113v2`): by the product rule,
   `\nabla_x \langle \Lambda^{(z)}, \Phi \rangle \cdot \Phi` already includes
   `\langle \Lambda^{(z)}, \nabla_x \Phi \cdot \Phi \rangle`, so
   double-counts that term (`appendix_d2_aug_lam_t_pde_counterexample`; repaired in

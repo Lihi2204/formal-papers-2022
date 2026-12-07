@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of Examples 3.2 and 3.3 and the Section 5
 test-problem setups of *Regularized minimal-norm
 solution of an overdetermined system of first kind integral equations* (P. Díaz de Alba, L. Fermo,
-F. Pes, G. Rodriguez, `arXiv:2201.12054v1`).
+F. Pes, G. Rodriguez, `arXiv:2201.12054v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ F. Pes, G. Rodriguez, `arXiv:2201.12054v1`).
 
 Corresponds to  (lines 647–718),  (lines 720–752),
  (lines 1200–1223), and  (lines 1301–1314) of
-`paperarxiv2.tex` (`arXiv:2201.12054v1`). Zero source discrepancies.
+`paperarxiv2.tex` (`arXiv:2201.12054v2`). Zero source discrepancies.
 -/
 
 public noncomputable section

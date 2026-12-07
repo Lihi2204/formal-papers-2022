@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yue Yu, Mengyuan Wang, Mehran Mesbahi, Ufuk
    Topcu, "Vertiport Selection in Hybrid Air-Ground Transportation Networks via Mathematical
-   Programs with Equilibrium Constraints", arXiv:2203.05702 (v1),
+   Programs with Equilibrium Constraints", arXiv:2203.05702 (v2),
    https://arxiv.org/abs/2203.05702. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes under standard Lean axioms the mixed-integer design-variable model,
 budget and logical linear constraints, and Big-$M$ McCormick bilinear product linearization from
-Section IV, Section V-A, and Appendix C of `arXiv:2203.05702v1`:
+Section IV, Section V-A, and Appendix C of `arXiv:2203.05702v2`:
 
 1. **Discrete capacity grids and binary selection matrices**: strictly positive matrices
    `IsPositiveMatrix`, row-ordered candidate capacity grids `IsNonnegOrderedCapacityGrid` and
@@ -77,7 +77,7 @@ Section IV, Section V-A, and Appendix C of `arXiv:2203.05702v1`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2203.05702v1`:
+Corresponds to `arXiv:2203.05702v2`:
 
 - Section IV-A.1, Assumption 2 and Eq. (14):
   `IsNonnegOrderedCapacityGrid`, `IsOrderedCapacityGrid`, `IsDiscreteCapacityVec`,
@@ -102,7 +102,7 @@ Corresponds to `arXiv:2203.05702v1`:
 
 ## Formalization Notes
 
-Two minor statement discrepancies in `arXiv:2203.05702v1` are recorded and resolved here:
+Two minor statement discrepancies in `arXiv:2203.05702v2` are recorded and resolved here:
 
 1. **Row-major vectorization stride typo (`mixed/mpec.tex`, line 67)**: the text defines
    $\mathrm{vec} : \mathbb{R}^{n_v \times n_c} \to \mathbb{R}^{n_v n_c}$ via the 1-indexed stride

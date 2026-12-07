@@ -1,20 +1,22 @@
-# Improved Stein Variational Gradient Descent with Importance Weights (`arXiv:2210.00462v1`)
+# Improved Stein Variational Gradient Descent with Importance Weights (`arXiv:2210.00462v3`)
 
-Lean 4 formalization of Lukang Sun and Peter Richtárik, *Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Lukang Sun and Peter Richtárik, *Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v3`).
 
 ## Source & Attribution
 
 - **Title**: *Improved Stein Variational Gradient Descent with Importance Weights*
 - **Author(s)**: Lukang Sun, Peter Richtárik
 - **Copyright**: Copyright © 2022 Lukang Sun, Peter Richtárik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.00462 (`arXiv:2210.00462v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2210.00462 (`arXiv:2210.00462v3`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All declarations are packaged strictly inside `namespace Papers.arxiv_2210_00462`, exported by `Papers/arxiv-2210.00462.lean`, and verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms.
+All declarations are packaged strictly inside `namespace Papers.arxiv_2210_00462` across the 16 modules in `Papers/arxiv_2210_00462/` and verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms.
 
 - **Shared mathematical carriers**: Densities on $\mathbb{R}^d$ are represented on `EuclideanSpace ℝ (Fin d)` via Lebesgue-density measures `densityMeasure p`, bridged directly to `InformationTheory.klDiv`, `InformationTheory.renyiDiv`, `RKHS ℝ H₀ (EuclideanSpace ℝ (Fin d)) ℝ`, `RadialBasis.gaussianKernel` / `Matrix.PosSemidef.rkhs`, `TauCeti.IsContinuityEquation`, `TauCeti.HasFiniteMoment`, and `Convexity.StdSimplex`.
 - **Continuous-time dynamics** (`ContinuityPDE.lean`, `AppendixCalculus.lean`, `ContinuousFlow.lean`, `SteinInequalities.lean`): Formalizes the continuity-equation PDE bridge (Eq. (12)), Appendix A Wasserstein derivatives and Jensen nonnegativity, Theorem 1 (including Footnote 1 and the $\beta = -1/2$ rate $4/T$), Remark 1 ($\beta < -1$, $\beta = -1$, and $\lim_{\beta \to -1^-}$), Lemma 1, Theorem 2, Corollary 1, and an explicit non-equilibrium 1D Gaussian $1$-SVGD flow witness (`oneSVGD_noneq_witness`) for smooth positive densities under explicit integrability and dominated-differentiation hypotheses.
@@ -23,46 +25,45 @@ All declarations are packaged strictly inside `namespace Papers.arxiv_2210_00462
 
 ## Module Map
 
-- `Papers/arxiv-2210.00462.lean`: Root umbrella module exporting all 16 submodules.
-- `Papers/arxiv-2210.00462/Defs.lean`: Core differential/matrix operators, `densityMeasure`, `IsSmoothProbDensity`, Rényi/KL divergence bridges, `productRKHS`, `rkhsKernel`, `steinFisherInfo`, `betaSVGDFlow`, `SteinLogSobolev`, `SteinPoincare`, Stein kernel/matrix, mirror descent, Algorithm 1, population-limit map, and Assumptions 1–5.
-- `Papers/arxiv-2210.00462/MatrixLogDet.lean`: $\|B\|_{op} \le \|B\|_F$, spatial IBP for Eq. (7), mirror-descent simplex invariance, Lemma 2 positive definiteness and lower/repaired upper log-determinant bounds, and Lemma 2 upper-bound counterexamples.
-- `Papers/arxiv-2210.00462/ContinuityPDE.lean`: $C^1$ spatial IBP and bidirectional equivalence between `TauCeti.IsContinuityEquation` and the continuity PDE.
-- `Papers/arxiv-2210.00462/RKHSBounds.lean`: Hilbert-norm identity $\sum_i \|s_i\|_{\mathcal{H}_0}^2 = I_{\mathrm{Stein}}(\rho \mid \pi)$ and global Lipschitz / Jacobian Frobenius bounds for $s$ and $g_n$.
-- `Papers/arxiv-2210.00462/GaussianWitnesses.lean`: 1D Gaussian densities, Assumption 2 verification for `RadialBasis.gaussianKernel`, and 1D `SteinPoincare` / `SteinLogSobolev` witnesses via `steinPoincareKernel1D`.
-- `Papers/arxiv-2210.00462/AppendixCalculus.lean`: Appendix A Wasserstein time-derivative formulas and Jensen nonnegativity for Rényi and KL divergences.
-- `Papers/arxiv-2210.00462/PopulationCalculus.lean`: Rademacher Jacobian Frobenius bound on $g_n$, contraction homeomorphism $\phi_n = \mathrm{id} - \gamma g_n$, pushforward density, and Rényi change-of-variables identity.
-- `Papers/arxiv-2210.00462/TruncatedSteinIBP.lean`: Locally Lipschitz spatial IBP, sign-repaired truncated Stein IBP (Eq. (40)), and dominated-convergence attainability of Assumption 4.
-- `Papers/arxiv-2210.00462/ContinuousFlow.lean`: Theorem 1 (+ Footnote 1), $\beta = -1/2$ rate $4/T$, and Remark 1 ($\beta < -1$, $\beta = -1$, and $\beta \to -1^-$ limit).
-- `Papers/arxiv-2210.00462/SteinInequalities.lean`: Lemma 1, Theorem 2, Corollary 1, and the explicit non-equilibrium 1D Gaussian $1$-SVGD continuity-equation witness.
-- `Papers/arxiv-2210.00462/DescentLemma.lean`: Algorithm 1 simplex invariance and $\beta = 0$ SVGD reduction, truncation-cap identity and counterexample, $L$-smooth Taylor remainder bounds, Proposition 1, and Corollary 2.
-- `Papers/arxiv-2210.00462/AsymptoticBetaPos.lean`: Elementary exponential remainder bound (`exp_sub_one_le_add_sq`), repaired Proposition 2, and repaired Corollary 3.
-- `Papers/arxiv-2210.00462/GaussianRBF1D.lean`: Closed-form 1D Gaussian RBF identities, Assumption 5 and global $C_3$ estimates, and truncation-gap witness lemmas.
-- `Papers/arxiv-2210.00462/DiscreteWitnesses.lean`: Joint non-vacuity witnesses `betaSVGDPop_neg_witness` (Proposition 1) and `betaSVGDPop_pos_witness` (repaired Proposition 2).
-- `Papers/arxiv-2210.00462/DiscreteErrata.lean`: Compiling counterexamples `errata_descentlemma_beta_pos` (Eq. (25) for $\beta > 0$) and `errata_asymptotic_eq_and_missing_delta` (Eq. (53) equality and missing $-\delta$).
-- `Papers/arxiv-2210.00462/TermThreeErratum.lean`: Compiling counterexample `errata_termthreemore_plus_gradV` for the reversed-sign integrand in Eq. (40).
+- `Papers/arxiv_2210_00462/Defs.lean`: Core differential/matrix operators, `densityMeasure`, `IsSmoothProbDensity`, Rényi/KL divergence bridges, `productRKHS`, `rkhsKernel`, `steinFisherInfo`, `betaSVGDFlow`, `SteinLogSobolev`, `SteinPoincare`, Stein kernel/matrix, mirror descent, Algorithm 1, population-limit map, and Assumptions 1–5.
+- `Papers/arxiv_2210_00462/MatrixLogDet.lean`: $\|B\|_{op} \le \|B\|_F$, spatial IBP for Eq. (7), mirror-descent simplex invariance, Lemma 2 positive definiteness and lower/repaired upper log-determinant bounds, and Lemma 2 upper-bound counterexamples.
+- `Papers/arxiv_2210_00462/ContinuityPDE.lean`: $C^1$ spatial IBP and bidirectional equivalence between `TauCeti.IsContinuityEquation` and the continuity PDE.
+- `Papers/arxiv_2210_00462/RKHSBounds.lean`: Hilbert-norm identity $\sum_i \|s_i\|_{\mathcal{H}_0}^2 = I_{\mathrm{Stein}}(\rho \mid \pi)$ and global Lipschitz / Jacobian Frobenius bounds for $s$ and $g_n$.
+- `Papers/arxiv_2210_00462/GaussianWitnesses.lean`: 1D Gaussian densities, Assumption 2 verification for `RadialBasis.gaussianKernel`, and 1D `SteinPoincare` / `SteinLogSobolev` witnesses via `steinPoincareKernel1D`.
+- `Papers/arxiv_2210_00462/AppendixCalculus.lean`: Appendix A Wasserstein time-derivative formulas and Jensen nonnegativity for Rényi and KL divergences.
+- `Papers/arxiv_2210_00462/PopulationCalculus.lean`: Rademacher Jacobian Frobenius bound on $g_n$, contraction homeomorphism $\phi_n = \mathrm{id} - \gamma g_n$, pushforward density, and Rényi change-of-variables identity.
+- `Papers/arxiv_2210_00462/TruncatedSteinIBP.lean`: Locally Lipschitz spatial IBP, sign-repaired truncated Stein IBP (Eq. (40)), and dominated-convergence attainability of Assumption 4.
+- `Papers/arxiv_2210_00462/ContinuousFlow.lean`: Theorem 1 (+ Footnote 1), $\beta = -1/2$ rate $4/T$, and Remark 1 ($\beta < -1$, $\beta = -1$, and $\beta \to -1^-$ limit).
+- `Papers/arxiv_2210_00462/SteinInequalities.lean`: Lemma 1, Theorem 2, Corollary 1, and the explicit non-equilibrium 1D Gaussian $1$-SVGD continuity-equation witness.
+- `Papers/arxiv_2210_00462/DescentLemma.lean`: Algorithm 1 simplex invariance and $\beta = 0$ SVGD reduction, truncation-cap identity and counterexample, $L$-smooth Taylor remainder bounds, Proposition 1, and Corollary 2.
+- `Papers/arxiv_2210_00462/AsymptoticBetaPos.lean`: Elementary exponential remainder bound (`exp_sub_one_le_add_sq`), repaired Proposition 2, and repaired Corollary 3.
+- `Papers/arxiv_2210_00462/GaussianRBF1D.lean`: Closed-form 1D Gaussian RBF identities, Assumption 5 and global $C_3$ estimates, and truncation-gap witness lemmas.
+- `Papers/arxiv_2210_00462/DiscreteWitnesses.lean`: Joint non-vacuity witnesses `betaSVGDPop_neg_witness` (Proposition 1) and `betaSVGDPop_pos_witness` (repaired Proposition 2).
+- `Papers/arxiv_2210_00462/DiscreteErrata.lean`: Compiling counterexamples `errata_descentlemma_beta_pos` (Eq. (25) for $\beta > 0$) and `errata_asymptotic_eq_and_missing_delta` (Eq. (53) equality and missing $-\delta$).
+- `Papers/arxiv_2210_00462/TermThreeErratum.lean`: Compiling counterexample `errata_termthreemore_plus_gradV` for the reversed-sign integrand in Eq. (40).
 
 ## Formalized Results Summary
 
 | Paper Item | Source Location | Main Lean Declaration(s) |
 | :--- | :--- | :--- |
-| Rényi & KL divergences | `iclr2023_conference.tex:150-159` | `exp_mul_renyiDiv_densityMeasure`, `renyiDiv_densityMeasure_eq`, `klDiv_densityMeasure_eq`, `tendsto_renyiDiv_densityMeasure_nhds_one` |
-| SVGD IBP & Stein Fisher info (`def:steinfisher`) | `iclr2023_conference.tex:176-202` | `kernelizedWassersteinGrad_eq_neg_integral`, `steinFisherInfo`, `norm_sq_bochner_sum_eq_steinFisherInfo` |
-| Stein LSI (`eq:sli`) & Stein Poincaré (`eq:spi`) | `iclr2023_conference.tex:210-215, 284-290` | `SteinLogSobolev`, `SteinPoincare`, `steinLogSobolev_stdGaussian1D`, `steinPoincare_stdGaussian1D` |
-| Continuity PDE (`eq:conservationofmass`) & $\beta$-SVGD flow (`def:betaflow`) | `iclr2023_conference.tex:222-234` | `isContinuityEquation_implies_pde`, `isContinuityEquation_of_pde`, `betaSVGDFlow`, `betaSVGDFlow_zero` |
-| Theorem 1 (`thm:betaflow`), Footnote 1, $\beta = -1/2$ | `iclr2023_conference.tex:238-260, 529-560` | `hasDerivAt_exp_mul_renyiDiv_betaSVGDFlow`, `betaSVGDFlow_steinFisher_rate`, `betaSVGDFlow_neg_half_rate` |
-| Remark 1 (`rmk:111`, $\beta \le -1$) | `iclr2023_conference.tex:267-273, 561-579` | `betaSVGDFlow_subcrit_rate`, `betaSVGDFlow_neg_one_rate`, `tendsto_subcrit_rate_neg_one` |
-| Lemma 1 (`lem:1`) | `iclr2023_conference.tex:292-294, 581-609` | `steinLogSobolev_imp_steinPoincare`, `steinPoincare_stdGaussian1D_half_of_logSobolev` |
-| Theorem 2 (`thm:flowone`) & Corollary 1 (`cor:renyicor`) | `iclr2023_conference.tex:298-314, 610-659` | `oneSVGD_renyiTwo_exp_decay`, `oneSVGD_renyiAlpha_exp_decay`, `oneSVGD_noneq_witness` |
-| Mirror descent (`eq:mirror`) & Algorithm 1 (`alg:betasvgd`) | `iclr2023_conference.tex:319-378` | `mirrorDescentStep_mem_stdSimplex`, `betaSVGDStates_mem_stdSimplex`, `betaSVGDAlgorithm_beta_zero`, `rpow_max_eq_min_rpow` |
-| Assumptions 1–5 (`asp:4,2,3,1,5`) | `iclr2023_conference.tex:382-419` | `IsPotentialLSmooth`, `IsKernelBoundedDeriv`, `isKernelBoundedDeriv_gaussianKernel`, `HasUniformSteinFisherBound`, `HasTruncationApprox`, `exists_hasTruncationApprox_of_integrable`, `HasTruncatedWeightGradBound` |
-| Proposition 1 (`thm:main1`) & Corollary 2 (`cor:descentlemmacor1`) | `iclr2023_conference.tex:424-452, 660-837` | `betaSVGDPop_descent_lemma`, `betaSVGDPop_iter_complexity`, `betaSVGDPop_neg_witness` |
+| Rényi & KL divergences (Definition 1) | `iclr2023_conference.tex:150-159` | `exp_mul_renyiDiv_densityMeasure`, `renyiDiv_densityMeasure_eq`, `klDiv_densityMeasure_eq`, `tendsto_renyiDiv_densityMeasure_nhds_one` |
+| SVGD IBP & Stein Fisher info (Definition 2) | `iclr2023_conference.tex:176-202` | `kernelizedWassersteinGrad_eq_neg_integral`, `steinFisherInfo`, `norm_sq_bochner_sum_eq_steinFisherInfo` |
+| Stein LSI (Definition 3 / Eq. (11)) & Stein Poincaré (Definition 5 / Eq. (16)) | `iclr2023_conference.tex:210-215, 284-290` | `SteinLogSobolev`, `SteinPoincare`, `steinLogSobolev_stdGaussian1D`, `steinPoincare_stdGaussian1D` |
+| Continuity PDE (Eq. (12)) & $\beta$-SVGD flow (Definition 4 / Eq. (13)) | `iclr2023_conference.tex:222-234` | `isContinuityEquation_implies_pde`, `isContinuityEquation_of_pde`, `betaSVGDFlow`, `betaSVGDFlow_zero` |
+| Theorem 1 (Eq. (14)), Footnote 1, $\beta = -1/2$ | `iclr2023_conference.tex:238-260, 529-560` | `hasDerivAt_exp_mul_renyiDiv_betaSVGDFlow`, `betaSVGDFlow_steinFisher_rate`, `betaSVGDFlow_neg_half_rate` |
+| Remark 1 ($\beta \le -1$) | `iclr2023_conference.tex:267-273, 561-579` | `betaSVGDFlow_subcrit_rate`, `betaSVGDFlow_neg_one_rate`, `tendsto_subcrit_rate_neg_one` |
+| Lemma 1 | `iclr2023_conference.tex:292-294, 581-609` | `steinLogSobolev_imp_steinPoincare`, `steinPoincare_stdGaussian1D_half_of_logSobolev` |
+| Theorem 2 (Eq. (17)) & Corollary 1 (Eq. (18)) | `iclr2023_conference.tex:298-314, 610-659` | `oneSVGD_renyiTwo_exp_decay`, `oneSVGD_renyiAlpha_exp_decay`, `oneSVGD_noneq_witness` |
+| Mirror descent (Eq. (21)) & Algorithm 1 | `iclr2023_conference.tex:319-378` | `mirrorDescentStep_mem_stdSimplex`, `betaSVGDStates_mem_stdSimplex`, `betaSVGDAlgorithm_beta_zero`, `rpow_max_eq_min_rpow` |
+| Assumptions 1–5 | `iclr2023_conference.tex:382-419` | `IsPotentialLSmooth`, `IsKernelBoundedDeriv`, `isKernelBoundedDeriv_gaussianKernel`, `HasUniformSteinFisherBound`, `HasTruncationApprox`, `exists_hasTruncationApprox_of_integrable`, `HasTruncatedWeightGradBound` |
+| Proposition 1 (Eq. (25)) & Corollary 2 | `iclr2023_conference.tex:424-452, 660-837` | `betaSVGDPop_descent_lemma`, `betaSVGDPop_iter_complexity`, `betaSVGDPop_neg_witness` |
 | Appendix A calculus & Jensen nonnegativity | `iclr2023_conference.tex:468-526` | `hasDerivAt_renyiDiv_continuityEq`, `hasDerivAt_klDiv_continuityEq`, `hasDerivAt_revKlDiv_continuityEq`, `renyiDiv_densityMeasure_nonneg_by_jensen`, `klDiv_densityMeasure_nonneg_by_jensen` |
-| Repaired Proposition 2 (`thm:main`) & Corollary 3 (`cor:descentlemmacor2`) | `iclr2023_conference.tex:855-974` | `betaSVGDPop_asymptotic_beta_pos_repaired`, `betaSVGDPop_iter_complexity_beta_pos`, `betaSVGDPop_pos_witness` |
-| Lemma 2 (`lem:2`, lower & repaired upper bounds) | `iclr2023_conference.tex:976-1061` | `posDef_one_add_symmetric_part`, `log_abs_det_one_add_smul_ge`, `log_abs_det_one_add_smul_ge_of_le`, `log_abs_det_one_add_smul_le_repaired`, `log_abs_det_one_add_smul_le_of_le_five` |
+| Repaired Proposition 2 (Eq. (53)) & Corollary 3 | `iclr2023_conference.tex:855-974` | `betaSVGDPop_asymptotic_beta_pos_repaired`, `betaSVGDPop_iter_complexity_beta_pos`, `betaSVGDPop_pos_witness` |
+| Lemma 2 (lower & repaired upper bounds) | `iclr2023_conference.tex:976-1061` | `posDef_one_add_symmetric_part`, `log_abs_det_one_add_smul_ge`, `log_abs_det_one_add_smul_ge_of_le`, `log_abs_det_one_add_smul_le_repaired`, `log_abs_det_one_add_smul_le_of_le_five` |
 
 ## Formalization Notes
 
-This document records the compiled mathematical statement discrepancies identified while formalizing Lukang Sun and Peter Richtárik, *Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`, `iclr2023_conference.tex`), together with compiling Lean 4 counterexamples and repaired statements proved under standard Lean axioms.
+This section records the compiled mathematical statement discrepancies and analytic regularity clarifications identified while formalizing Lukang Sun and Peter Richtárik, *Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v3`, `iclr2023_conference.tex`), together with compiling Lean 4 counterexamples and repaired statements proved under standard Lean axioms.
 
 ### 1. Truncation Cap Formula for $\beta < 0$ (`iclr2023_conference.tex:377`)
 
@@ -115,3 +116,8 @@ This document records the compiled mathematical statement discrepancies identifi
 - **Discrepancy**: With $A := B + B^\top + \epsilon B B^\top$, line 1031 uses $\frac{1}{2} \epsilon \mathrm{tr}(A) = \epsilon \mathrm{tr}(B) + \frac{\epsilon^2}{2} \|B\|_F^2$. In the lower bound this extra $+\frac{\epsilon^2}{2}\|B\|_F^2$ is nonnegative and can be dropped (or subtracted cleanly), whereas in the upper bound its sign is $+$, not $-$, and the Frobenius norm upper bound $\|A\|_F \le 3\|B\|_F$ cannot reverse a lower bound on $\|A\|_F^2$ inside $-\frac{\epsilon^2}{4}\frac{\|A\|_F^2}{1 + \epsilon \varrho(A)}$. Consequently both printed upper bounds fail on diagonal and skew-symmetric matrices. Using $\log(1 + \epsilon \mu_i) \le \epsilon \mu_i$ on $I + \epsilon A$ directly yields the sharp upper bound $\epsilon\mathrm{tr}(B) + \frac{\epsilon^2}{2}\|B\|_F^2$. (Also, line 977 requires $0 \le \epsilon < 1/(3\|B\|_F)$, since $\epsilon < 0$ violates $I + \epsilon A \succ 0$ or the $\mathrm{tr}(B)$ sign.)
 - **Compiling counterexamples**: `errata_lem2_upper_scalar_counterexample` ($B = (1) \in \mathbb{R}^{1 \times 1}$, $\epsilon = 1/6$) and `errata_lem2_upper_skew_counterexample` ($B = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, $\epsilon = 1/10$) in `MatrixLogDet.lean` refute both printed upper bounds.
 - **Repaired statements**: `log_abs_det_one_add_smul_le_repaired` ($\le \epsilon\,\mathrm{tr}(B) + \frac{\epsilon^2}{2}\|B\|_F^2$) and `log_abs_det_one_add_smul_le_of_le_five` ($\le \epsilon\,\mathrm{tr}(B) + 5\epsilon^2\|B\|_F^2$) in `MatrixLogDet.lean`, alongside the verified lower bounds `log_abs_det_one_add_smul_ge` and `log_abs_det_one_add_smul_ge_of_le`.
+
+### 6. Analytic Regularity and Integration-by-Parts Hypotheses (`ContinuousFlow.lean`, `SteinInequalities.lean`)
+
+- **Context**: In the continuous-time analysis (Theorem 1, Remark 1, Theorem 2, Corollary 1, and Appendix A), the source manuscript treats densities $\rho_t, \pi$ as smooth positive probability densities allowing differentiation under the integral sign and spatial integration by parts on $\mathbb{R}^d$, as well as finite Rényi/KL divergences where required ($\beta > 0$ or $\beta \le -1$).
+- **Formalization**: `ContinuousFlow.lean` (`hasDerivAt_exp_mul_renyiDiv_betaSVGDFlow`, `hasDerivAt_klDiv_betaSVGDFlow`, `betaSVGDFlow_steinFisher_rate`, `betaSVGDFlow_neg_half_rate`, `hasDerivAt_subcrit_betaSVGDFlow`, `betaSVGDFlow_subcrit_rate`, `betaSVGDFlow_neg_one_rate`) and `SteinInequalities.lean` (`oneSVGD_renyiTwo_exp_decay`, `oneSVGD_renyiAlpha_exp_decay`) make these standard hypotheses explicit (`IsSmoothProbDensity`, joint `ContDiffOn ℝ 1`, locally uniform integrable derivative domination, spatial divergence/vector-field integrability, and `L¹` / product-integrability of `logRatioGrad` and the Stein Fisher kernel). Note also that `betaSVGDFlow_steinFisher_rate` and `betaSVGDFlow_neg_half_rate` prove the Footnote 1, $\beta > 0$, $\beta = 0$, and $\beta \in (-1, 0)$ bounds without assuming nonnegativity of `steinFisherInfo k (ρ t) π` for general kernels $k$. All continuous-time regularity and continuity-equation hypotheses are jointly instantiated on a non-equilibrium 1D Gaussian $1$-SVGD flow by `oneSVGD_noneq_witness` (`SteinInequalities.lean`).

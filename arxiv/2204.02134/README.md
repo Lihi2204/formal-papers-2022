@@ -1,10 +1,12 @@
-# Scalable Tube Model Predictive Control of Uncertain Linear Systems Using Ellipsoidal Sets (`arXiv:2204.02134v1`)
+# Scalable Tube Model Predictive Control of Uncertain Linear Systems Using Ellipsoidal Sets (`arXiv:2204.02134v3`)
 
-Formalization in Lean 4 of *Scalable tube model predictive control of uncertain linear systems using ellipsoidal sets* (`arXiv:2204.02134v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of *Scalable tube model predictive control of uncertain linear systems using ellipsoidal sets* (`arXiv:2204.02134v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-During formalization of *Scalable tube model predictive control of uncertain linear systems using ellipsoidal sets* (`arXiv:2204.02134v1`), the following statement discrepancies and minor notational issues were identified and resolved under standard Lean axioms.
+During formalization of *Scalable tube model predictive control of uncertain linear systems using ellipsoidal sets* (`arXiv:2204.02134v3`), the following statement discrepancies and minor notational issues were identified and resolved under standard Lean axioms.
 
 ### 1. Block-Diagonality of $P_\Delta$ in Componentwise Perturbation Bounds (Section 2 & Proposition 1)
 
@@ -41,14 +43,14 @@ During formalization of *Scalable tube model predictive control of uncertain lin
 - **Title**: *Scalable tube model predictive control of uncertain linear systems using ellipsoidal sets*
 - **Author(s)**: Anilkumar Parsi, Andrea Iannelli, Roy S. Smith
 - **Copyright**: Copyright © 2022 Anilkumar Parsi, Andrea Iannelli, Roy S. Smith (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.02134 (`arXiv:2204.02134v1`); arXiv eess.SY (2022)
+- **Source**: https://arxiv.org/abs/2204.02134 (`arXiv:2204.02134v3`); arXiv eess.SY (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Main Results
 
-All declarations live inside `namespace Papers.arxiv_2204_02134` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The formalization covers all analytical results in Sections 1.1, 2, 3, 4, and Appendix A of `arXiv:2204.02134v1`, together with a concrete discrete-time uncertain mass-spring-damper benchmark modeled on Section 5.1; numerical solver timings and simulation plots in Section 5 (Figures 1–4 and Table 1) are outside the scope of formal proof.
+All declarations live inside `namespace Papers.arxiv_2204_02134` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The formalization covers all analytical results in Sections 1.1, 2, 3, 4, and Appendix A of `arXiv:2204.02134v3`, together with a concrete discrete-time uncertain mass-spring-damper benchmark modeled on Section 5.1; numerical solver timings and simulation plots in Section 5 (Figures 1–4 and Table 1) are outside the scope of formal proof.
 
 | Source Item | Lean Declaration(s) | Module |
 |:--- |:--- |:--- |

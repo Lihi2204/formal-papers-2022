@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamza Keurti, Hsiao-Ru Pan, Michel
    Besserve, Benjamin F. Grewe, Bernhard Schölkopf, "Homomorphism Autoencoder -- Learning Group
-   Structured Representations from Observed Transitions", arXiv:2207.12067 (v1),
-   https://arxiv.org/abs/2207.12067v1. Original paper copyright (c) 2022 the author(s), licensed
+   Structured Representations from Observed Transitions", arXiv:2207.12067 (v3),
+   https://arxiv.org/abs/2207.12067v3. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,12 +14,12 @@ module
 public import Papers.arxiv_2207_12067.TheoreticalFoundations
 
 /-!
-# Two-Step Latent Prediction Learns a Group Representation (`arXiv:2207.12067v1`)
+# Two-Step Latent Prediction Learns a Group Representation (`arXiv:2207.12067v3`)
 
 This module formalizes Proposition 1 (`prop:twosteps`, Section 4 and Appendix B.1) of Hamza Keurti,
 Hsiao-Ru Pan, Michel Besserve, Benjamin F. Grewe, and Bernhard Schölkopf, *"Homomorphism
 Autoencoder -- Learning Group Structured Representations from Observed Transitions"*
-(`arXiv:2207.12067v1`):
+(`arXiv:2207.12067v3`):
 
 * `prop_twosteps_general`, `prop_twosteps`: continuous minimizers `(ρ, h, d)` of
   `E[L_pred^2(ρ, h) + γ L_rec^k(ρ, h, d)]` (for `γ > 0`, `t + 2 ≤ n`, `t + k ≤ n`) restrict on

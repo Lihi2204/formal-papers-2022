@@ -13,21 +13,21 @@ import Mathlib.Tactic.LinearCombination
 This module formalizes Theorems 4.1 and 4.2 of Shamsaki, Niroomand, and Ladra (`arXiv:2209.02507`),
 proved under standard Lean axioms:
 
-- **Theorem 4.1 (`\label{M1}`)**: A finite-dimensional nilpotent Lie superalgebra `(L, ℒ)` over a
+- **Theorem 4.1 (`main.tex:764`)**: A finite-dimensional nilpotent Lie superalgebra `(L, ℒ)` over a
   field of characteristic `≠ 2` has `b(L) = (2, 0)` if and only if `superdim [L, L] = (2, 0)`, or
   `superdim [L, L] = (3, 0)` and `quotSuperdim (Z(L)) ∈ {(0, 2), (3, 0)}`.
-- **Theorem 4.2 (`\label{M2}`)**: `(L, ℒ)` has `b(L) = (0, 2)` if and only if
+- **Theorem 4.2 (`main.tex:822`)**: `(L, ℒ)` has `b(L) = (0, 2)` if and only if
   `superdim [L, L] = (0, 2)`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».hasSuperbreadth_two_zero_iff`: Theorem 4.1 (`\label{M1}`).
-- `Papers.«arxiv-2209.02507».hasSuperbreadth_zero_two_iff`: Theorem 4.2 (`\label{M2}`).
+- `Papers.arxiv_2209_02507.hasSuperbreadth_two_zero_iff`: Theorem 4.1 (`main.tex:764`).
+- `Papers.arxiv_2209_02507.hasSuperbreadth_zero_two_iff`: Theorem 4.2 (`main.tex:822`).
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.02507`, Section 4, lines 762–832):
-  Theorem 4.1 (`\label{M1}`) and Theorem 4.2 (`\label{M2}`).
+  Theorem 4.1 (`main.tex:764–821`) and Theorem 4.2 (`main.tex:822–833`).
 
 ## Formalization notes
 
@@ -42,7 +42,7 @@ open LieSuperalgebra hiding Module Subalgebra
 open Superalgebra
 open scoped LieSuperalgebra
 
-/-! ### Theorem 4.1 (`\label{M1}`): Superbreadth `(2, 0)` -/
+/-! ### Theorem 4.1 (`main.tex:764–821`): Superbreadth `(2, 0)` -/
 
 section Theorem4_1
 
@@ -473,7 +473,7 @@ private lemma finrank_derived_le_two_of_odd_three_coset_dep
       simp only [smul_add, smul_smul, inv_mul_cancel₀ hb, one_smul, smul_zero] at h1
       rw [eq_neg_of_add_eq_zero_right h1, ← neg_smul]
 
-/-- **Theorem 4.1 (`\label{M1}`)**: A finite-dimensional nilpotent Lie superalgebra `(L, ℒ)` over
+/-- **Theorem 4.1 (`main.tex:764`)**: A finite-dimensional nilpotent Lie superalgebra `(L, ℒ)` over
 a field of characteristic `≠ 2` has `b(L) = (2, 0)` if and only if `superdim [L, L] = (2, 0)`,
 or `superdim [L, L] = (3, 0)` and `quotSuperdim (Z(L)) = (0, 2)`, or `superdim [L, L] = (3, 0)`
 and `quotSuperdim (Z(L)) = (3, 0)`. -/
@@ -846,14 +846,14 @@ theorem hasSuperbreadth_two_zero_iff (hN : IsNilpotent ℒ) :
 
 end Theorem4_1
 
-/-! ### Theorem 4.2 (`\label{M2}`): Superbreadth `(0, 2)` -/
+/-! ### Theorem 4.2 (`main.tex:822–833`): Superbreadth `(0, 2)` -/
 
 section Theorem4_2
 
 variable {K L : Type*} [Field K] [NeZero (2 : K)] [AddCommGroup L] [Module K L] [Module.Finite K L]
 variable (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
-/-- **Theorem 4.2 (`\label{M2}`)**: A finite-dimensional nilpotent Lie superalgebra `(L, ℒ)` over
+/-- **Theorem 4.2 (`main.tex:822`)**: A finite-dimensional nilpotent Lie superalgebra `(L, ℒ)` over
 a field of characteristic `≠ 2` has `b(L) = (0, 2)` if and only if `superdim [L, L] = (0, 2)`. -/
 theorem hasSuperbreadth_zero_two_iff (hN : IsNilpotent ℒ) :
     HasSuperbreadth ℒ 0 2 ↔ superdim ℒ (derivedSubmodule ℒ) = (0, 2) := by

@@ -25,7 +25,7 @@ import TauCeti.Probability.UniformSampling
 
 Formalization of the mini-batch ZoSS algorithm, growth recursions, and batch-size-independent
 stability theorems from Nikolakakis, Haddadpour, Kalogerias, and Karbasi,
-*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v1`):
+*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v2`):
 
 - **Mini-batch ZoSS oracle & update rule**: `zossMiniBatchDir`, `zossMiniBatchStep`,
   `zossMiniBatchIterate`, exact reduction to single-query `zossStep` when `m = 1`

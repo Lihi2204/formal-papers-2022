@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Fominyh, "On differential
-   inclusions arising from some discontinuous systems", arXiv:2204.11266v1,
+   inclusions arising from some discontinuous systems", arXiv:2204.11266v2,
    https://arxiv.org/abs/2204.11266. Copyright © 2022 Alexander Fominyh, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Sections 2 and 3 of Alexander Fominyh, *"On differential inclusions arising from
 some discontinuous systems"* (compiled manuscript title: *"A method for solving discontinuous
-systems with sliding modes"*, `arXiv:2204.11266v1`) under standard Lean axioms.
+systems with sliding modes"*, `arXiv:2204.11266v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -69,12 +69,12 @@ systems with sliding modes"*, `arXiv:2204.11266v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2204.11266v1`): right-hand and left-hand derivative conventions on $[0, T]$
+* Section 1 (`arXiv:2204.11266v2`): right-hand and left-hand derivative conventions on $[0, T]$
   (`hasDerivWithinAt_right_trajectory`, `hasDerivWithinAt_left_trajectory`).
-* Section 2 (`arXiv:2204.11266v1`): Filippov sliding-mode differential inclusion `(8)`, `(9)`,
+* Section 2 (`arXiv:2204.11266v2`): Filippov sliding-mode differential inclusion `(8)`, `(9)`,
   `(2.10)` (`filippovCoord`, `filippovField`, `isMarchaudMap_filippovField`) and Problem 1
   (`IsProblem1Sol`, `IsProblem1Sol.isNonautDiffInclusionSolOn`).
-* Section 3 (`arXiv:2204.11266v1`): support function formula `supportFun1D_filippovCoord`,
+* Section 3 (`arXiv:2204.11266v2`): support function formula `supportFun1D_filippovCoord`,
   unit-sphere inclusion characterization (`mem_filippovCoord_iff_forall_unit_mul_le`,
   `mem_filippovCoord_iff_forall_sphere_mul_le`), trajectory reconstruction `(3.11'')`
   (`trajectory`), residuals `(3.12)` (`ellCoord`, `hCoord`, `hVec`, `hNormSq`), Remark 4

@@ -1,5 +1,7 @@
 # On the Efficiency of Energy Markets with Non-Merchant Storage (`arXiv:2210.05305v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all mathematical formulations, lemmas, theorems, market-clearing properties, restored sequential clearing mechanism, and illustrative examples from *On the Efficiency of Energy Markets with Non-Merchant Storage* (`arXiv:2210.05305v2`).
 
 ## Source & Attribution

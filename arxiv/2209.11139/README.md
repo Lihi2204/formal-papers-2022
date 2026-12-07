@@ -1,5 +1,7 @@
 # Extensions of True Skewness for Unimodal Distributions (`arXiv:2209.11139v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yevgeniy Kovchegov, Alex Negrón, Clarice Pertel, and Christopher Wang,
 *Extensions of True Skewness for Unimodal Distributions* (`arXiv:2209.11139v1`,
 `SkewnessJournalARXIV.tex`), under namespace `Papers.arxiv_2209_11139`
@@ -142,8 +144,7 @@ amended form in `Papers/arxiv_2209_11139/`.
   `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Formalization notes and repairs**: Four local statement or proof-step discrepancies in `arXiv:2209.11139v1`
   are documented in [Formalization Notes](#formalization-notes), each paired with a formal
-  counterexample under standard Lean axioms and a sharp amended theorem. There are no refuted key
-  results blocking downstream theorems.
+  counterexample under standard Lean axioms and a sharp amended theorem.
 - **Standing median-uniqueness convention ($p = 1$)**: For a measure $\mu$, `pMean μ 1` is defined
   via the lower $1/2$-quantile (`quantile μ (1 / 2)`), which equals the unique median whenever
   `HasUniqueMedian μ m` holds (`pMean_one_eq_of_hasUniqueMedian`). In Proposition 2.3,

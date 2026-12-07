@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -16,7 +16,7 @@ public import Papers.arxiv_2207_14152.Algorithm
 /-!
 # Large Examples (`n = 50`, `n = 1001`) and Symmetric Reconstruction Summary
 
-This module completes Subsection 4.1 (`arXiv:2207.14152`) by verifying the local-descent
+This module completes Subsection 4.9 (`arXiv:2207.14152v2`) by verifying the local-descent
 algorithm (`algoRun`) and unique global symmetric left-interval site counts `(k, m)` for `n = 50`
 (`a(50) = 15`, `k = 15`, `m = 10`) and `n = 1001` (`a(1001) = 304`, `k = 307`, `m = 193`), together
 with the resulting symmetric reconstruction corollaries via Remark 4.8.
@@ -25,32 +25,33 @@ with the resulting symmetric reconstruction corollaries via Remark 4.8.
 
 - `FEven_fifteen_ten_lt`, `FEven_thirteen_twelve_eq_top`, `FEven_fourteen_eleven_eq_top`,
   `lt_FEven_sixteen_nine`, `lt_FEven_seventeen_eight`: branch evaluations and brackets for `n = 50`.
-- `algoRun_fifty`, `example_fifty_left_card`, `example_fifty_reconstruction`: Subsection 4.1
+- `algoRun_fifty`, `example_fifty_left_card`, `example_fifty_reconstruction`: Subsection 4.9
   algorithm termination `algoRun 50 = 15`, global symmetric optimality of `(k, m) = (15, 10)`,
   and codebook reconstruction for `n = 50`.
 - `FOdd_three_hundred_seven_lt`, `algoRun_1001`, `example_1001_left_card`,
-  `example_1001_reconstruction`: Subsection 4.1 multi-step algorithm trajectory `304 → 305 → 306 →
+  `example_1001_reconstruction`: Subsection 4.9 multi-step algorithm trajectory `304 → 305 → 306 →
   307`, global symmetric optimality of `(k, m) = (307, 193)`, and codebook reconstruction for
   `n = 1001`.
-- `prop56_discrepancy_counterexample`: explicit witness showing Proposition 2.4
+- `prop56_discrepancy_counterexample`: explicit witness showing Proposition 2.5
   both requires the endpoint constraint `b ∈ α` (`1/192 < 1/108`) and gives the unnormalized value
   `1/432` rather than the normalized conditional value `1/108`.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Subsection 4.1 (L817): `n = 50` (`algoRun_fifty`, `example_fifty_left_card`) and `n = 1001`
-    (`algoRun_1001`, `example_1001_left_card`), plus reconstruction summary via `\label{rem90}`.
-  - Section 2 (`\label{prop56}`, L296–306): `prop56_discrepancy_counterexample`.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Subsection 4.9 (line 908): `n = 50` (`algoRun_fifty`, `example_fifty_left_card`) and
+    `n = 1001` (`algoRun_1001`, `example_1001_left_card`), plus reconstruction summary via
+    Remark 4.8.
+  - Section 2 (Proposition 2.5, lines 381–430): `prop56_discrepancy_counterexample`.
 
 ## Formalization Notes
 
 - For `n = 50`, `FEven 13 12 = ⊤` and `FEven 14 11 = ⊤` (neither `V1` nor `V2` has a real
   straddling root); see `SymmetricReduction.lean` regarding Definition 4.6.
-- Subsection 4.1 concludes for all `n ≥ 5` that `(k, m)` is determined by `a(n)` and the local
+- Subsection 4.9 concludes for all `n ≥ 5` that `(k, m)` is determined by `a(n)` and the local
   descent algorithm; global symmetric optimality at `(k, m)` for `n = 50` and `n = 1001` is proved
   explicitly here via tail convexity bounds and certified quadratic brackets.
-- Proposition 2.4 requires `b ∈ α` and normalization by `P([a, b]) = t(b - a)`
+- Proposition 2.5 requires `b ∈ α` and normalization by `P([a, b]) = t(b - a)`
   (`prop56_discrepancy_counterexample`).
 -/
 
@@ -61,7 +62,7 @@ open scoped ENNReal NNReal BigOperators
 
 namespace Papers.arxiv_2207_14152
 
-/-! ### Subsection 4.1 Example: `n = 50` (`N = 25`, `a(50) = 15`, `k = 15`, `m = 10`) -/
+/-! ### Subsection 4.9 Example: `n = 50` (`N = 25`, `a(50) = 15`, `k = 15`, `m = 10`) -/
 
 private lemma aSeq_fifty : aSeq 50 = 15 := by
   have h := congrArg (fun L ↦ L[49]?) aSeq_values_one_to_fifty
@@ -120,7 +121,7 @@ theorem lt_FEven_seventeen_eight :
       (numUb := 71815) (denUb := 1000000000) (checkRight := false)
       (by norm_num) (by decide) (by norm_num)
 
-/-- Subsection 4.1 (`n = 50`): `aSeq 50 = 15` and Algorithm `(i)–(iv)` terminates immediately at
+/-- Subsection 4.9 (`n = 50`): `aSeq 50 = 15` and Algorithm `(i)–(iv)` terminates immediately at
 `algoRun 50 = 15`. -/
 theorem algoRun_fifty : algoRun 50 = 15 := by
   refine algoRun_eq_of_iterate (t := 0) (by norm_num) (by simpa using aSeq_fifty) ?_
@@ -135,7 +136,7 @@ theorem algoRun_fifty : algoRun 50 = 15 := by
   · rw [FEven_fourteen_eleven_eq_top]; exact not_lt.mpr le_top
   · exact not_lt.mpr (FEven_fifteen_ten_lt.trans lt_FEven_sixteen_nine).le
 
-/-- Subsection 4.1 (`n = 50`): every optimal symmetric $50$-means has exactly `k = 15` sites in
+/-- Subsection 4.9 (`n = 50`): every optimal symmetric $50$-means has exactly `k = 15` sites in
 $[0, 1/2]$ and `m = 10` sites in $(1/2, 3/4)$. -/
 theorem example_fifty_left_card {α : Finset ℝ}
     (hopt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 50 α) :
@@ -156,7 +157,7 @@ theorem example_fifty_left_card {α : Finset ℝ}
       · exact FEven_fifteen_ten_lt.trans lt_FEven_sixteen_nine
       · exact FEven_fifteen_ten_lt.trans lt_FEven_seventeen_eight
 
-/-- Subsection 4.1 (`n = 50`): symmetric reconstruction corollary showing that every optimal
+/-- Subsection 4.9 (`n = 50`): symmetric reconstruction corollary showing that every optimal
 symmetric $50$-means reconstructs from `(k, m) = (15, 10)` via Remark 4.8. -/
 theorem example_fifty_reconstruction {α : Finset ℝ}
     (hopt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 50 α) :
@@ -188,7 +189,7 @@ theorem example_fifty_reconstruction {α : Finset ℝ}
   have hres := hmain (m' := 25 - _) hk_eq (by omega) a b hsplit hcent hrecon hF
   exact ⟨hk_eq, hm_eq, hres.2.2⟩
 
-/-! ### Subsection 4.1 Example: `n = 1001` (`N = 500`, `a(1001) = 304`, `k = 307`, `m = 193`) -/
+/-! ### Subsection 4.9 Example: `n = 1001` (`N = 500`, `a(1001) = 304`, `k = 307`, `m = 193`) -/
 
 private structure OddWindowCert where
   k : ℕ
@@ -381,14 +382,14 @@ private lemma algoStep_1001_307 : algoStep 1001 307 = 307 := by
   · exact (FOdd_three_hundred_seven_lt.trans
       (lt_FOdd_window (by norm_num) (by norm_num) (by norm_num))).le
 
-/-- Subsection 4.1 (`n = 1001`): starting from `aSeq 1001 = 304`, Algorithm `(i)–(iv)` steps
+/-- Subsection 4.9 (`n = 1001`): starting from `aSeq 1001 = 304`, Algorithm `(i)–(iv)` steps
 `304 → 305 → 306 → 307` and terminates at `algoRun 1001 = 307`. -/
 theorem algoRun_1001 : algoRun 1001 = 307 := by
   refine algoRun_eq_of_iterate (t := 3) (by norm_num) ?_ algoStep_1001_307
   rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_one,
     aSeq_1001, algoStep_1001_304, algoStep_1001_305, algoStep_1001_306]
 
-/-- Subsection 4.1 (`n = 1001`): every optimal symmetric $1001$-means has exactly `k = 307` sites
+/-- Subsection 4.9 (`n = 1001`): every optimal symmetric $1001$-means has exactly `k = 307` sites
 in $[0, 1/2]$ and `m = 193` sites in $(1/2, 3/4)$. -/
 theorem example_1001_left_card {α : Finset ℝ}
     (hopt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 1001 α) :
@@ -407,7 +408,7 @@ theorem example_1001_left_card {α : Finset ℝ}
     · exact FOdd_three_hundred_seven_lt.trans
         (lt_FOdd_window (by omega) (by omega) hne)
 
-/-- Subsection 4.1 (`n = 1001`): symmetric reconstruction corollary showing that every optimal
+/-- Subsection 4.9 (`n = 1001`): symmetric reconstruction corollary showing that every optimal
 symmetric $1001$-means reconstructs from `(k, m) = (307, 193)` and `3/4` via Remark 4.8. -/
 theorem example_1001_reconstruction {α : Finset ℝ}
     (hopt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 1001 α) :
@@ -439,9 +440,9 @@ theorem example_1001_reconstruction {α : Finset ℝ}
   have hres := hmain (m' := 500 - _) hk_eq (by omega) a b hsplit hcent hrecon hF
   exact ⟨hk_eq, hm_eq, hres.2.2⟩
 
-/-! ### Proposition 2.4 Discrepancy Counterexample -/
+/-! ### Proposition 2.5 Discrepancy Counterexample -/
 
-/-- Witness for Proposition 2.4: on
+/-- Witness for Proposition 2.5: on
 `P_cond = (overlapUniformMeasure (1 / 2))[|Icc 0 (1 / 2)]` (`t = 1 / 2`, `[a, b] = [0, 1 / 2]`,
 `n = 1`), the endpoint-constrained $2$-means containing `1 / 2` has normalized distortion
 `1 / 108`, which differs from the unnormalized formula `(1/2)^3 * (1/2) / (3 * 3^2) = 1 / 432`
@@ -451,8 +452,8 @@ theorem prop56_discrepancy_counterexample :
     let α_end : Finset ℝ := rightEndpointUniformCodebook 0 (1 / 2) 1
     (1 / 2 : ℝ) ∈ α_end ∧ α_end.card = 2 ∧
       distortionError P_cond α_end = 1 / 108 ∧
-      quantizationError P_cond 2 = 1 / 192 ∧
-      quantizationError P_cond 2 < distortionError P_cond α_end ∧
+      quantizationError 2 P_cond = 1 / 192 ∧
+      quantizationError 2 P_cond < distortionError P_cond α_end ∧
       (1 / 2 - (0 : ℝ)) ^ 3 * (1 / 2) / (3 * (2 * (1 : ℝ) + 1) ^ 2) = 1 / 432 ∧
       distortionError P_cond α_end ≠
         (1 / 2 - (0 : ℝ)) ^ 3 * (1 / 2) / (3 * (2 * (1 : ℝ) + 1) ^ 2) := by
@@ -466,7 +467,7 @@ theorem prop56_discrepancy_counterexample :
     rw [hcond]
     have h := (prop56_normalized (a := (0 : ℝ)) (b := 1 / 2) (by norm_num) 1).1
     norm_num at h; exact h
-  have h55 : quantizationError P_cond 2 = 1 / 192 := by
+  have h55 : quantizationError 2 P_cond = 1 / 192 := by
     rw [hcond]
     have h := (prop55_normalized (a := (0 : ℝ)) (b := 1 / 2) (by norm_num)
       (by norm_num : 1 ≤ 2)).2.1

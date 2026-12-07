@@ -1,5 +1,7 @@
 # Massera's Theorems for a Higher Order Dispersive System (`arXiv:2205.12200v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all definitions, propositions, theorems, claims, and proofs in Roberto de A. Capistrano-Filho and Isadora Maria de Jesus, *Massera's theorems for a higher order dispersive system* (`arXiv:2205.12200v1`, *Acta Applicandae Mathematicae* 185, 5 (2023)). All declarations live in `namespace Papers.arxiv_2205_12200`, are built on canonical `Mathlib`, `TauCeti`, and `PaperLib` Sobolev, semigroup, real-interpolation, bounded continuous function, and recurrence carriers, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external megatheorems or conjecture hypotheses.
 
 ## Formalization Notes

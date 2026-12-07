@@ -1,5 +1,7 @@
 # Complex Structures on Stratified Lie Algebras (`arXiv:2202.02111v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Complex structures on stratified Lie algebras* by Junze Zhang (`arXiv:2202.02111v1`, 2022). Every compiled definition, lemma, proposition, theorem, corollary, and remark in `Complex_structures_on_stratified_Lie_algebras.tex` is formalized inside `namespace Papers.arxiv_2202_02111` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external axioms.
 
 Several compiled statements in `arXiv:2202.02111v1` require sharpened hypotheses or corrected conclusions; each is documented in [Formalization Notes](#formalization-notes), shown not to hold as stated via counterexample on an explicit finite-dimensional real Lie algebra, and proved in its sharp amended form.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import TauCeti.Analysis.SpecialFunctions.Elliptic.Uniformization
 
 This module formalizes Examples 2.2 and 2.4 of Section 2 (lines 572–608 and 683–707) of
 Lucy E. Barnes and Andrew N. W. Hone, *"Similarity reductions of peakon equations: the $b$-family"*
-(`arXiv:2201.00265v1`), together with shared Weierstrass $\wp$, $\zeta$, and $\sigma$ identities
+(`arXiv:2201.00265v5`), together with shared Weierstrass $\wp$, $\zeta$, and $\sigma$ identities
 reused by the Degasperis–Procesi formalization in
 `Papers.arxiv_2201_00265.DegasperisProcesiTravelling`.
 
@@ -61,7 +61,7 @@ reused by the Degasperis–Procesi formalization in
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.00265v1`, Section 2):
+* `main.tex` (`arXiv:2201.00265v5`, Section 2):
   - Example 2.2 (lines 572–608, ): `chWeierstrassP`, `chParamC`, `chParamD`,
     `chParamE`, `chLamePotential`, `chWavefunctionPos`, `chWavefunctionNeg`, `chParamZ`,
     `deriv_chWeierstrassP_sq_eq`, `chLamePotential_eq_inv_d_mul_sub`,

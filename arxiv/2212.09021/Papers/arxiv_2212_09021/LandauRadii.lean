@@ -53,13 +53,13 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 Corresponds to the radius definitions and bounds in `main.tex`
 (Section 2, `arXiv:2212.09021v2`):
 
-* `\label{Rohi-Vasu-P1-Theorem-002}` (Theorem 2.5):
+* Theorem 2.5:
   `Papers.arxiv_2212_09021.ellipticLandauRadius`,
   `Papers.arxiv_2212_09021.ellipticLandauSchlichtRadius`.
-* `\label{Rohi-Vasu-P1-Corollary-002}` (Corollary 2.6):
+* Corollary 2.6:
   `Papers.arxiv_2212_09021.quasiregularLandauRadius`,
   `Papers.arxiv_2212_09021.quasiregularLandauSchlichtRadius`.
-* `\label{Rohi-Vasu-P1-Theorem-003}` (Theorem 2.7):
+* Theorem 2.7:
   `Papers.arxiv_2212_09021.quasiregularJacobianOneLandauRadius`,
   `Papers.arxiv_2212_09021.quasiregularJacobianOneLandauSchlichtRadius`.
 

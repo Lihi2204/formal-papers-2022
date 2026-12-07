@@ -16,7 +16,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Sphere
 # Radial Minkowski Gauges and Compactly Supported `OnePoint` / `S²` Transfers
 
 This module provides the geometric and topological transfer machinery used in Section 5 of
-Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v1`):
+Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v3`):
 
 1. **Radial Minkowski gauges (`gaugeRadialRetraction`, `gaugeHomeomorphClosedBall`)**:
    For any center `c₀ : ℂ` and continuous positively homogeneous gauge `μ : ℂ → ℝ` vanishing only
@@ -43,7 +43,7 @@ Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 5 (Example 5.3 & Remark 5.4 transfer):
+- `arXiv:2206.03244v3`, Section 5 (Example 5.3 & Remark 5.4 transfer):
   `gaugeRadialRetraction`, `gaugeHomeomorphClosedBall`, `onePointExtendOfConstOutsideCompact`,
   `exists_ifs_complex_onePoint_sphere2_hole`.
 -/

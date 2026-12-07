@@ -1,6 +1,8 @@
-# Formalization of arXiv:2207.11563v1 — *On the Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph theory*
+# Formalization of arXiv:2207.11563v2 — *On the Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph theory*
 
-- **Paper**: Soňa Pavlíková and Daniel Ševčovič, *On the Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph theory*, `arXiv:2207.11563v1` (published in *Linear Algebra and its Applications* 673 (2023), 280–303, https://doi.org/10.1016/j.laa.2023.05.016)
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **Paper**: Soňa Pavlíková and Daniel Ševčovič, *On the Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph theory*, `arXiv:2207.11563v2` (published in *Linear Algebra and its Applications* 673 (2023), 280–303, https://doi.org/10.1016/j.laa.2023.05.016)
 - **Source**: `paper-bw.tex`
 - **Root module**: `Papers/arxiv-2207.11563.lean` (namespaces `Papers.arxiv_2207_11563` and `Papers.arxiv_2207_11563.Graph`)
 - **Upstream `PaperLib` / `TauCeti` foundations reused**:
@@ -17,14 +19,14 @@
 - **Title**: *On the Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph theory*
 - **Author(s)**: Sona Pavlikova, Daniel Sevcovic
 - **Copyright**: Copyright © 2022 Sona Pavlikova, Daniel Sevcovic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.11563 (`arXiv:2207.11563v1`); DOI: https://doi.org/10.1016/j.laa.2023.05.016; arXiv math.SP (2022)
+- **Source**: https://arxiv.org/abs/2207.11563 (`arXiv:2207.11563v2`); DOI: https://doi.org/10.1016/j.laa.2023.05.016; arXiv math.SP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Conventions
 
-- Every compiled mathematical definition, proposition, theorem, corollary, remark, and concrete graph example in `paper-bw.tex` (`arXiv:2207.11563v1`) is formalized with zero `sorry`s strictly inside `namespace Papers.arxiv_2207_11563` (matrix results) and `namespace Papers.arxiv_2207_11563.Graph` (graph results).
+- Every compiled mathematical definition, proposition, theorem, corollary, remark, and concrete graph example in `paper-bw.tex` (`arXiv:2207.11563v2`) is formalized with zero `sorry`s strictly inside `namespace Papers.arxiv_2207_11563` (matrix results) and `namespace Papers.arxiv_2207_11563.Graph` (graph results).
 - Throughout `paper-bw.tex`, $\mathbb{N}$ denotes the positive integers $\{1, 2, \dots\}$ (as reflected in the $1/k^2$ factor of Eq. (20) and the pendant-attachment parameters $k, l \in \mathbb{N}$); in Lean, where `ℕ` includes `0`, this convention is stated explicitly as `1 ≤ k` where required.
 - Table 1 (`paper-bw.tex`, lines 727–766) reports external computational counts over McKay's database of connected graphs on $m \le 10$ vertices and is not re-enumerated in Lean.
 
@@ -80,7 +82,7 @@ stated explicitly as `1 ≤ k` and is not counted as an erratum.)*
 
 ### 1. Spurious unconditional inclusion $0 \in \sigma(\mathscr{M})$ at $k = 1$ in Proposition 5
 
-- **Source location**: `paper-bw.tex`, lines 840–842 (`arXiv:2207.11563v1`):
+- **Source location**: `paper-bw.tex`, lines 840–842 (`arXiv:2207.11563v2`):
   $$\sigma(\mathscr{M}) = \{ \lambda \in \mathbb{R}, \ \lambda = 0, \ \text{or} \ \lambda = (\mu \pm \sqrt{\mu^2 + 4k}) / 2, \ \text{for some} \ \mu \in \sigma(B) \}.$$
 - **Mathematical explanation**: For $k = 1$, the bordered matrix is
   $\mathscr{M} = \begin{pmatrix} 0 & I_m \\ I_m & B \end{pmatrix}$, which is invertible for every
@@ -104,7 +106,7 @@ stated explicitly as `1 ≤ k` and is not counted as an erratum.)*
 - **Source location**: `paper-bw.tex`, line 854
   (*"The matrix $\mathscr{M}$ is negatively pseudo-invertible"*) and proof line 888
   (*"Hence $\mathscr{M}^\dagger$ is signable to nonpositive matrix by the signature matrix
-  $D = \mathrm{diag}(I, \ldots, I, -I)$"*), `arXiv:2207.11563v1`.
+  $D = \mathrm{diag}(I, \ldots, I, -I)$"*), `arXiv:2207.11563v2`.
 - **Mathematical explanation**: Line 888 tacitly assumes $B \ge 0$ (which holds when $B$ is a graph
   adjacency matrix, as in Proposition 6, but fails for general
   symmetric nonsingular real matrices $B \in \mathbb{R}^{m \times m}$). By Eq. (20),

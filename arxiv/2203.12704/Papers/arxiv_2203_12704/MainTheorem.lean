@@ -21,9 +21,9 @@ import PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder
 /-!
 # Main Theorems (Sections 1 and 5)
 
-This module formalizes the main theorems of Elsharif and Lewis (`arXiv:2203.12704` v1):
+This module formalizes the main theorems of Elsharif and Lewis (`arXiv:2203.12704v1`):
 
-* **Theorem 5.1** (`\label{thm5.1}`): `hasNormalPComplement_of_acdSubfieldPPrime_lt` — if $G$ is a
+* **Theorem 5.1**: `hasNormalPComplement_of_acdSubfieldPPrime_lt` — if $G$ is a
   finite group of odd order, $p$ is an odd prime, $k \le \mathbb{C}$ contains a primitive $p$-th
   root of unity, and one of the seven subfield-average character degree bounds holds (with clause
   (7) repaired to also exclude $121$st roots of unity in $k$), then $G$ has a normal $p$-complement.
@@ -31,7 +31,7 @@ This module formalizes the main theorems of Elsharif and Lewis (`arXiv:2203.1270
   with $k = \mathbb{Q}(\zeta_{363})$ and $G = \mathbb{F}_{3^5} \rtimes C_{121}$, $k$ contains a
   primitive cube root of unity and no primitive $13$th root of unity,
   $\mathrm{acd}_{k,3'}(G) = 121 / 41 < 182 / 61$, yet $G$ has no normal $3$-complement.
-* **Theorem 1.1** (`\label{thm1.1}`): `hasNormalPComplement_of_acd_lt` — specialization to
+* **Theorem 1.1**: `hasNormalPComplement_of_acd_lt` — specialization to
   $k = \mathbb{C}$ and $k = \mathbb{Q}_p$.
 
 See `Papers/arxiv_2203_12704/Section5Examples.lean` for Section 5 Examples 1–3.

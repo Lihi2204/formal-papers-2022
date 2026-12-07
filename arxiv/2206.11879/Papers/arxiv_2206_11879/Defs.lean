@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikashkali Midya, "Topological directed
-   amplification", arXiv:2206.11879 (v1), https://arxiv.org/abs/2206.11879, DOI:
+   amplification", arXiv:2206.11879 (v2), https://arxiv.org/abs/2206.11879, DOI:
    https://doi.org/10.1103/PhysRevA.106.053513. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,13 +30,13 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
-# Definitions for *Topological directed amplification* (`arXiv:2206.11879v1`)
+# Definitions for *Topological directed amplification* (`arXiv:2206.11879v2`)
 
 Canonical definitions and evaluation APIs for the Hatano--Nelson lattice, gauge transformation,
 OBC/PBC spectral objects, semi-infinite Hardy Toeplitz operator, Schrödinger propagator and optical
 power, spectral/numerical/pseudospectral ordinates, Kreiss constant, group velocity and transient
 time, saturable nonlinear laser array, and passive PT-symmetric lattice from Bikashkali Midya,
-*Topological directed amplification* (`arXiv:2206.11879v1`, Physical Review A 106, 053513, 2022).
+*Topological directed amplification* (`arXiv:2206.11879v2`, Physical Review A 106, 053513, 2022).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ time, saturable nonlinear laser array, and passive PT-symmetric lattice from Bik
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2206.11879v1`):
+- `manuscript.tex` (`arXiv:2206.11879v2`):
   - Eqs. (1)–(2), Sec. II: `hatanoNelson`, `gaugeMatrix`, `obcEigenvalue`,
     `obcEigenvector`, `pbcCurve`, `pbcEllipseInterior`, `hatanoSymbol`, `hatanoToeplitz`.
   - Eqs. (3), (9)–(13), Sec. III: `propagator`, `power`, `maxPower`,

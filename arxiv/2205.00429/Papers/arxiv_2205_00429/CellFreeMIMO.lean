@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Miretti, Renato L. G. Cavalcante,
    Slawomir Stanczak, Martin Schubert, Ronald Boehnke, Wen Xu, "Closed-form max-min power
-   control for some cellular and cell-free massive MIMO networks", arXiv:2205.00429 (v1),
+   control for some cellular and cell-free massive MIMO networks", arXiv:2205.00429 (v2),
    https://arxiv.org/abs/2205.00429. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Applications to Cell-Free and Cellular Massive MIMO Power Control
 
 Formalizes Section III of Miretti, Cavalcante, Stańczak, Schubert, Böhnke, and Xu
-(`arXiv:2205.00429v1`, `powercontrol_vtc22.tex:310-438`):
+(`arXiv:2205.00429v2`, `powercontrol_vtc22.tex:310-438`):
 
 1. **System model and complex channel statistics (Section III-A)**:
    - `Papers.arxiv_2205_00429.complexExpectation`, `Papers.arxiv_2205_00429.complexVariance`,
@@ -82,7 +82,7 @@ Formalizes Section III of Miretti, Cavalcante, Stańczak, Schubert, Böhnke, and
 
 ## Source correspondence
 
-Formalizes Section III of `arXiv:2205.00429v1` (`powercontrol_vtc22.tex:310-438`):
+Formalizes Section III of `arXiv:2205.00429v2` (`powercontrol_vtc22.tex:310-438`):
 
 * Section III-A (`powercontrol_vtc22.tex:312-335`): `complexExpectation`, `complexVariance`,
   `channelInner`, `channelGainMatrix`, `desiredSignalVec`, `desiredSignalDiag`, `sinrUL`,

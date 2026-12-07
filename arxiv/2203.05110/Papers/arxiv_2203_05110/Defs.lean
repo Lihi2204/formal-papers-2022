@@ -12,14 +12,14 @@ module
 -/
 
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Mathlib.Topology.ContinuousMap.Basic
 public import TauCeti.Analysis.Semigroups.Basic
-public import TauCeti.Analysis.Semigroups.GrowthBound
-public import TauCeti.Analysis.Semigroups.Generator.ComplexLinear
 
+import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
 
 /-!
@@ -75,17 +75,17 @@ integro-differential impulsive equations on complex Banach spaces:
 - In `(A4)` (line 133), only injectivity of $\rho - T(\omega)\prod_{k=1}^m (E + B_k)$ is stated,
   whereas Lemmas 2.3–2.8 and Theorems 3.1–3.2 apply its bounded inverse on $X$; we explicitly
   provide a bounded two-sided inverse `Rinv : X →L[ℝ] X`.
-- In Lemma 2.5 (, lines 373, 375) and Lemma 2.6 (, line 440), the
+- In Lemma 2.5 (`main.tex`, lines 373, 375) and Lemma 2.6 (`main.tex`, line 440), the
   impulse sum ranges over `Fin G.numImpulses` ($\sum_{i=1}^m$) rather than $1 < i < m$, and the
   operator norm bound uses $\prod_{k=1}^m \max\{\|E + B_k\|, 1\}$ so subproducts are bounded even
   when $\|E + B_k\| < 1$.
-- In Lemma 2.6 (, lines 438, 440) and Lemma 2.8 (, lines 536, 538),
+- In Lemma 2.6 (`main.tex`, lines 438, 440) and Lemma 2.8 (`main.tex`, lines 536, 538),
   `‖ρ‖` replaces the typographical `‖T‖`.
-- In Lemma 2.7 (, line 482), `max (Real.exp (γ * ω)) 1` replaces `Real.exp (γ * ω)`
+- In Lemma 2.7 (`main.tex`, line 482), `max (Real.exp (γ * ω)) 1` replaces `Real.exp (γ * ω)`
   so that the bound remains valid when $\gamma < 0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -120,18 +120,22 @@ namespace ImpulsiveGrid
 
 /-- The $k$-th partition node in $[0, \omega]$ for $k \in \{0, \dots, m + 1\}$, with
 $\mathrm{node}_0 = 0$, $\mathrm{node}_{i+1} = \tau_i$, and $\mathrm{node}_{m+1} = \omega$. -/
-def node (G : ImpulsiveGrid) (k : Fin (G.numImpulses + 2)) : ℝ :=
+@[expose] def node (G : ImpulsiveGrid) (k : Fin (G.numImpulses + 2)) : ℝ :=
   if hk0 : k.val = 0 then 0
   else if hkl : k.val ≤ G.numImpulses then G.tau ⟨k.val - 1, by omega⟩
   else G.omega
 
 @[simp]
 lemma node_zero (G : ImpulsiveGrid) : G.node 0 = 0 := by
-  simp [node]
+  change (if hk0 : (0 : Fin (G.numImpulses + 2)).val = 0 then 0 else _) = 0
+  simp
 
 @[simp]
 lemma node_last (G : ImpulsiveGrid) : G.node (Fin.last (G.numImpulses + 1)) = G.omega := by
-  simp [node]
+  change (if hk0 : (Fin.last (G.numImpulses + 1)).val = 0 then 0
+    else if hkl : (Fin.last (G.numImpulses + 1)).val ≤ G.numImpulses then _ else G.omega) =
+    G.omega
+  simp
 
 @[simp]
 lemma node_succ_castSucc (G : ImpulsiveGrid) (i : Fin G.numImpulses) :
@@ -170,17 +174,19 @@ lemma node_mem_Icc (G : ImpulsiveGrid) (k : Fin (G.numImpulses + 2)) :
 
 /-- The $k$-th continuity subinterval of $[0, \omega]$ for $k \in \{0, \dots, m\}$:
 $[0, \mathrm{node}_1]$ for $k = 0$ and $(\mathrm{node}_k, \mathrm{node}_{k+1}]$ for $k > 0$. -/
-def pieceSet (G : ImpulsiveGrid) (k : Fin (G.numImpulses + 1)) : Set ℝ :=
+@[expose] def pieceSet (G : ImpulsiveGrid) (k : Fin (G.numImpulses + 1)) : Set ℝ :=
   if k = 0 then Icc (G.node k.castSucc) (G.node k.succ)
   else Ioc (G.node k.castSucc) (G.node k.succ)
 
 lemma pieceSet_zero (G : ImpulsiveGrid) :
     G.pieceSet 0 = Icc (G.node 0) (G.node 1) := by
-  simp [pieceSet]
+  change (if (0 : Fin (G.numImpulses + 1)) = 0 then Icc (G.node 0) (G.node 1) else _) = _
+  simp
 
 lemma pieceSet_of_ne_zero (G : ImpulsiveGrid) {k : Fin (G.numImpulses + 1)} (hk : k ≠ 0) :
     G.pieceSet k = Ioc (G.node k.castSucc) (G.node k.succ) := by
-  simp [pieceSet, hk]
+  change (if k = 0 then _ else Ioc (G.node k.castSucc) (G.node k.succ)) = _
+  simp [hk]
 
 lemma pieceSet_subset_Icc (G : ImpulsiveGrid) (k : Fin (G.numImpulses + 1)) :
     G.pieceSet k ⊆ Icc 0 G.omega := by
@@ -267,7 +273,7 @@ lemma existsUnique_mem_pieceSet (G : ImpulsiveGrid) {t : ℝ} (ht : t ∈ Icc 0 
 
 /-- Deterministic index `k : Fin (G.numImpulses + 1)` of the piece containing `t` (equal to the
 number of impulsive times `G.tau i < t`). -/
-def pieceIdx (G : ImpulsiveGrid) (t : ℝ) : Fin (G.numImpulses + 1) :=
+@[expose] def pieceIdx (G : ImpulsiveGrid) (t : ℝ) : Fin (G.numImpulses + 1) :=
   ⟨(Finset.univ.filter fun i : Fin G.numImpulses ↦ G.tau i < t).card,
     Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans (by simp))⟩
 
@@ -328,7 +334,7 @@ lemma not_tau_mem_Ioo_node (G : ImpulsiveGrid) (k : Fin (G.numImpulses + 1))
 
 /-- The periodic extension of the impulse times $(\tau_k)_{k \in \mathbb{N}}$ to $[0, \infty)$:
 for $m > 0$, $\tau_{n m + r} = \tau_r + n \omega$. -/
-def seqTime (G : ImpulsiveGrid) (k : ℕ) : ℝ :=
+@[expose] def seqTime (G : ImpulsiveGrid) (k : ℕ) : ℝ :=
   if hm : 0 < G.numImpulses then
     G.tau ⟨k % G.numImpulses, Nat.mod_lt k hm⟩ + (k / G.numImpulses : ℕ) * G.omega
   else
@@ -423,14 +429,15 @@ lemma ext_Icc {y₁ y₂ : PiecewiseContOn G X} (h : ∀ t ∈ Icc 0 G.omega, y�
 
 /-- Continuous extension of `y : PiecewiseContOn G X` to the closed subinterval
 `[G.node k.castSucc, G.node k.succ]`. -/
-def pieceExt (y : PiecewiseContOn G X) (k : Fin (G.numImpulses + 1)) (t : ℝ) : X :=
+@[expose] def pieceExt (y : PiecewiseContOn G X) (k : Fin (G.numImpulses + 1)) (t : ℝ) : X :=
   if hk : k = 0 then y t
   else if t = G.node k.castSucc then Classical.choose (y.exists_rightLim k hk)
   else y t
 
 lemma pieceExt_eq_of_mem_pieceSet (y : PiecewiseContOn G X) (k : Fin (G.numImpulses + 1))
     {t : ℝ} (ht : t ∈ G.pieceSet k) : y.pieceExt k t = y t := by
-  unfold pieceExt
+  change (if hk : k = 0 then y t
+    else if t = G.node k.castSucc then Classical.choose (y.exists_rightLim k hk) else y t) = y t
   by_cases hk : k = 0
   · simp [hk]
   · rw [G.pieceSet_of_ne_zero hk] at ht
@@ -518,7 +525,7 @@ variable {G : ImpulsiveGrid} {X : Type*} [NormedAddCommGroup X]
 
 /-- Bundle the `k`-th continuous piece as a continuous map on `[G.node k.castSucc, G.node k.succ]`.
 -/
-def toPieceCont (y : PiecewiseContOn G X) (k : Fin (G.numImpulses + 1)) :
+@[expose] def toPieceCont (y : PiecewiseContOn G X) (k : Fin (G.numImpulses + 1)) :
     C(Icc (G.node k.castSucc) (G.node k.succ), X) where
   toFun t := y.pieceExt k t.1
   continuous_toFun := (y.continuousOn_pieceExt k).domRestrict
@@ -676,7 +683,7 @@ variable {G : ImpulsiveGrid} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ
 
 /-- The canonical linear map embedding `PiecewiseContOn G X` into the product of `C(I_k, X)`
 spaces over the `m + 1` subintervals. -/
-def toPieceProdLM :
+@[expose] def toPieceProdLM :
     PiecewiseContOn G X →ₗ[ℝ]
       (∀ k : Fin (G.numImpulses + 1), C(Icc (G.node k.castSucc) (G.node k.succ), X)) where
   toFun y k := y.toPieceCont k
@@ -752,7 +759,7 @@ lemma clampToPiece_of_mem (G : ImpulsiveGrid) (k : Fin (G.numImpulses + 1))
     {t : ℝ} (ht : t ∈ Icc (G.node k.castSucc) (G.node k.succ)) :
     clampToPiece G k t = ⟨t, ht⟩ := by
   ext
-  dsimp only [clampToPiece]
+  change max (G.node k.castSucc) (min t (G.node k.succ)) = t
   rw [min_eq_left ht.2, max_eq_right ht.1]
 
 /-- The gluing inverse sending a family of continuous functions on the `m + 1` closed subintervals
@@ -935,7 +942,7 @@ end PiecewiseContOn
 
 /-- A function $y : [0, \infty) \to X$ is $(\omega, \rho)$-periodic if
 $y(t + \omega) = \rho(y(t))$ for all $t \ge 0$. -/
-def IsOmegaRhoPeriodic {X : Type*} (ω : ℝ) (ρ : X → X) (y : ℝ → X) : Prop :=
+@[expose] def IsOmegaRhoPeriodic {X : Type*} (ω : ℝ) (ρ : X → X) (y : ℝ → X) : Prop :=
   ∀ t : ℝ, 0 ≤ t → y (t + ω) = ρ (y t)
 
 lemma isOmegaRhoPeriodic_iff {X : Type*} (ω : ℝ) (ρ : X → X) (y : ℝ → X) :
@@ -945,13 +952,13 @@ lemma isOmegaRhoPeriodic_iff {X : Type*} (ω : ℝ) (ρ : X → X) (y : ℝ → 
 /-- A function $y : \mathbb{R} \to X$ is piecewise continuous on $[0, \infty)$ with respect to the
 periodic grid `G` if on every period $[n \omega, (n + 1) \omega]$ its shifted restriction agrees
 with an element of `PiecewiseContOn G X`. -/
-def IsPiecewiseContHalfLine {X : Type*} [TopologicalSpace X] [Zero X]
+@[expose] def IsPiecewiseContHalfLine {X : Type*} [TopologicalSpace X] [Zero X]
     (G : ImpulsiveGrid) (y : ℝ → X) : Prop :=
   ∀ n : ℕ, ∃ z : PiecewiseContOn G X, ∀ t ∈ Icc 0 G.omega, y (t + (n : ℝ) * G.omega) = z t
 
 /-- The set $\Phi_{\omega, \rho}$ of piecewise continuous $(\omega, \rho)$-periodic functions on
 $[0, \infty)$. -/
-def PhiOmegaRho {X : Type*} [TopologicalSpace X] [Zero X]
+@[expose] def PhiOmegaRho {X : Type*} [TopologicalSpace X] [Zero X]
     (G : ImpulsiveGrid) (ρ : X → X) : Set (ℝ → X) :=
   {y | IsPiecewiseContHalfLine G y ∧ IsOmegaRhoPeriodic G.omega ρ y}
 
@@ -959,7 +966,7 @@ def PhiOmegaRho {X : Type*} [TopologicalSpace X] [Zero X]
 $\tilde{y}(t) = \rho^n(y(t - n \omega))$ for $t \in (n \omega, (n + 1) \omega]$ (and $t = 0$ for
 $n = 0$). When $y(\omega) = \rho(y(0))$, this yields an element of $\Phi_{\omega, \rho}$ without
 artificial jumps at $n \omega$. -/
-def periodicExtend {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+@[expose] def periodicExtend {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
     (G : ImpulsiveGrid) (ρ : X ≃L[ℂ] X) (y : PiecewiseContOn G X) (t : ℝ) : X :=
   if t < 0 then 0
   else if t ≤ G.omega then y t
@@ -975,13 +982,14 @@ lemma periodicExtend_def {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
       else
         let n := Nat.ceil (t / G.omega) - 1
         (ρ ^ n) (y (t - (n : ℝ) * G.omega)) :=
-  rfl
+  by rfl
 
 lemma periodicExtend_of_mem_Icc {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
     (G : ImpulsiveGrid) (ρ : X ≃L[ℂ] X) (y : PiecewiseContOn G X)
     {t : ℝ} (ht : t ∈ Icc 0 G.omega) :
     periodicExtend G ρ y t = y t := by
-  simp [periodicExtend, not_lt_of_ge ht.1, ht.2]
+  change (if t < 0 then 0 else if t ≤ G.omega then y t else _) = y t
+  simp [not_lt_of_ge ht.1, ht.2]
 
 lemma periodicExtend_add_omega {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
     (G : ImpulsiveGrid) (ρ : X ≃L[ℂ] X) (y : PiecewiseContOn G X)
@@ -1056,7 +1064,7 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
 /-- Ordered product $\overrightarrow{\prod}_{P(i)} (E + B_i)$ in `X →L[ℝ] X` (applying smaller
 impulse indices first). -/
-def impulseProd (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
+@[expose] def impulseProd (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
     (P : Fin G.numImpulses → Prop) [DecidablePred P] : X →L[ℝ] X :=
   ((List.finRange G.numImpulses).reverse.filter (fun i ↦ decide (P i))).foldl
     (fun acc i ↦ acc.comp (ContinuousLinearMap.id ℝ X + (B i).restrictScalars ℝ))
@@ -1068,17 +1076,17 @@ lemma impulseProd_def (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ]
       ((List.finRange G.numImpulses).reverse.filter (fun i ↦ decide (P i))).foldl
         (fun acc i ↦ acc.comp (ContinuousLinearMap.id ℝ X + (B i).restrictScalars ℝ))
         (ContinuousLinearMap.id ℝ X) :=
-  rfl
+  by rfl
 
 /-- Uniform upper bound $P_{\max} = \prod_{i=0}^{m-1} \max\{\|E + B_i\|, 1\}$ bounding the
 operator norm of every subproduct `impulseProd G B P`. -/
-def impulseProdBound (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) : ℝ :=
+@[expose] def impulseProdBound (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) : ℝ :=
   ∏ i : Fin G.numImpulses, max ‖ContinuousLinearMap.id ℝ X + (B i).restrictScalars ℝ‖ 1
 
 lemma impulseProdBound_def (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) :
     impulseProdBound G B =
       ∏ i : Fin G.numImpulses, max ‖ContinuousLinearMap.id ℝ X + (B i).restrictScalars ℝ‖ 1 :=
-  rfl
+  by rfl
 
 lemma one_le_impulseProdBound (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) :
     1 ≤ impulseProdBound G B := by
@@ -1090,7 +1098,7 @@ lemma one_le_impulseProdBound (G : ImpulsiveGrid) (B : Fin G.numImpulses → X �
     exact one_le_mul_of_one_le_of_one_le (le_max_right _ _) ih
 
 /-- The monodromy operator $R_\omega = \rho - T(\omega) \prod_{k=1}^m (E + B_k)$ in `X →L[ℝ] X`. -/
-def monodromyOp (G : ImpulsiveGrid) (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
+@[expose] def monodromyOp (G : ImpulsiveGrid) (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (ρ : X ≃L[ℂ] X) : X →L[ℝ] X :=
   ρ.toContinuousLinearMap.restrictScalars ℝ -
     (S.realOperator G.omega).comp (impulseProd G B (fun _ ↦ True))
@@ -1100,17 +1108,17 @@ lemma monodromyOp_def (G : ImpulsiveGrid) (S : TauCeti.Semigroups.StronglyContin
     monodromyOp G S B ρ =
       ρ.toContinuousLinearMap.restrictScalars ℝ -
         (S.realOperator G.omega).comp (impulseProd G B (fun _ ↦ True)) :=
-  rfl
+  by rfl
 
 lemma monodromyOp_apply (G : ImpulsiveGrid) (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (ρ : X ≃L[ℂ] X) (x : X) :
     monodromyOp G S B ρ x =
       ρ x - S.realOperator G.omega (impulseProd G B (fun _ ↦ True) x) :=
-  rfl
+  by rfl
 
 /-- Green's function $H(t, \tau)$ for the $(\omega, \rho)$-periodic linear impulsive problem
-(Lemma 2.3, ). -/
-def greenKernel (G : ImpulsiveGrid) (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
+(Lemma 2.3, `main.tex`). -/
+@[expose] def greenKernel (G : ImpulsiveGrid) (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (t τ : ℝ) : X →L[ℝ] X :=
   if τ < t then
@@ -1135,10 +1143,11 @@ lemma greenKernel_def (G : ImpulsiveGrid) (S : TauCeti.Semigroups.StronglyContin
         (S.realOperator t).comp ((impulseProd G B (fun i ↦ G.tau i < t)).comp
           (Rinv.comp ((S.realOperator (G.omega - τ)).comp
             (impulseProd G B (fun i ↦ τ < G.tau i))))) :=
-  rfl
+  by rfl
 
 /-- Simplified Green's function $H(t, \tau)$ when $R_\omega^{-1}$ commutes with $T(t)$
 (Lemma 2.4, lines 319–324). -/
+@[expose]
 def greenKernelComm (G : ImpulsiveGrid) (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (ρ : X ≃L[ℂ] X) (Rinv : X →L[ℝ] X)
     (t τ : ℝ) : X →L[ℝ] X :=
@@ -1163,10 +1172,10 @@ lemma greenKernelComm_def (G : ImpulsiveGrid)
         (S.realOperator (t + G.omega - τ)).comp
           ((impulseProd G B (fun i ↦ G.tau i < t)).comp
             ((impulseProd G B (fun i ↦ τ < G.tau i)).comp Rinv)) :=
-  rfl
+  by rfl
 
-/-- Bound constant $C_1$ from Lemma 2.5 (, lines 368–376). -/
-def boundC1 (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
+/-- Bound constant $C_1$ from Lemma 2.5 (`main.tex`, lines 368–376). -/
+@[expose] def boundC1 (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (d : Fin G.numImpulses → X) (M γ : ℝ) : ℝ :=
   if 0 < γ then
     M * (impulseProdBound G B) ^ 2 * max (Real.exp (2 * γ * G.omega)) 1 *
@@ -1182,10 +1191,10 @@ lemma boundC1_def (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) 
           (M * ‖Rinv‖ + 1) * ∑ i : Fin G.numImpulses, Real.exp (γ * (G.omega - G.tau i)) * ‖d i‖
       else
         M * (impulseProdBound G B) ^ 2 * (M * ‖Rinv‖ + 1) * ∑ i : Fin G.numImpulses, ‖d i‖ :=
-  rfl
+  by rfl
 
-/-- Sharper bound constant $C'_1$ from Lemma 2.6 (, lines 434–442). -/
-def boundC1' (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (ρ : X ≃L[ℂ] X)
+/-- Sharper bound constant $C'_1$ from Lemma 2.6 (`main.tex`, lines 434–442). -/
+@[expose] def boundC1' (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (ρ : X ≃L[ℂ] X)
     (Rinv : X →L[ℝ] X) (d : Fin G.numImpulses → X) (M γ : ℝ) : ℝ :=
   if 0 < γ then
     M * ‖Rinv‖ * impulseProdBound G B * max ‖(ρ : X →L[ℂ] X)‖ (Real.exp (γ * G.omega)) *
@@ -1203,10 +1212,10 @@ lemma boundC1'_def (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
       else
         M * ‖Rinv‖ * impulseProdBound G B * max ‖(ρ : X →L[ℂ] X)‖ 1 *
           ∑ i : Fin G.numImpulses, ‖d i‖ :=
-  rfl
+  by rfl
 
-/-- Bound constant $C_2$ from Lemma 2.7 (, lines 479–487). -/
-def boundC2 (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
+/-- Bound constant $C_2$ from Lemma 2.7 (`main.tex`, lines 479–487). -/
+@[expose] def boundC2 (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (Rinv : X →L[ℝ] X)
     (M γ : ℝ) : ℝ :=
   if γ ≠ 0 then
     (M * (impulseProdBound G B) ^ 2 * ‖Rinv‖ * max (Real.exp (γ * G.omega)) 1 +
@@ -1222,10 +1231,10 @@ lemma boundC2_def (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) 
           impulseProdBound G B) * M * ((Real.exp (γ * G.omega) - 1) / γ)
       else
         (M * (impulseProdBound G B) ^ 2 * ‖Rinv‖ + impulseProdBound G B) * M * G.omega :=
-  rfl
+  by rfl
 
-/-- Sharper bound constant $C'_2$ from Lemma 2.8 (, lines 533–539). -/
-def boundC2' (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (ρ : X ≃L[ℂ] X)
+/-- Sharper bound constant $C'_2$ from Lemma 2.8 (`main.tex`, lines 533–539). -/
+@[expose] def boundC2' (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (ρ : X ≃L[ℂ] X)
     (Rinv : X →L[ℝ] X) (M γ : ℝ) : ℝ :=
   if γ ≠ 0 then
     M * ‖Rinv‖ * impulseProdBound G B * max ‖(ρ : X →L[ℂ] X)‖ 1 *
@@ -1241,13 +1250,13 @@ lemma boundC2'_def (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
           ((Real.exp (γ * G.omega) - 1) / γ)
       else
         M * ‖Rinv‖ * impulseProdBound G B * max ‖(ρ : X →L[ℂ] X)‖ 1 * G.omega :=
-  rfl
+  by rfl
 
 /-! ### 5. Solution Predicates for the ODE, Linear Impulsive, and Semilinear Problems -/
 
 /-- A function $y : \mathbb{R} \to X$ is a classical solution on $[0, \infty)$ of the
 integro-differential ODE `y'(t) = f(t, y(t), ∫_0^t g(t, s, y(t)) ds)`. -/
-def IsIntegroDiffOdeSol (f : ℝ → X → X → X) (g : ℝ → ℝ → X → X) (y : ℝ → X) : Prop :=
+@[expose] def IsIntegroDiffOdeSol (f : ℝ → X → X → X) (g : ℝ → ℝ → X → X) (y : ℝ → X) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
     HasDerivWithinAt y (f t (y t) (∫ s in (0 : ℝ)..t, g t s (y t))) (Ici 0) t
 
@@ -1259,7 +1268,7 @@ lemma isIntegroDiffOdeSol_iff (f : ℝ → X → X → X) (g : ℝ → ℝ → X
 
 /-- A function $y : \mathbb{R} \to X$ is a mild solution on $[0, \omega]$ of the nonhomogeneous
 linear impulsive evolution problem with initial value $y(0) = y_0$. -/
-def IsLinearImpulsiveMildSolOn (G : ImpulsiveGrid)
+@[expose] def IsLinearImpulsiveMildSolOn (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (d : Fin G.numImpulses → X)
     (f : ℝ → X) (y : ℝ → X) : Prop :=
@@ -1285,14 +1294,14 @@ lemma isLinearImpulsiveMildSolOn_iff (G : ImpulsiveGrid)
           ∑ i ∈ Finset.univ.filter (fun i ↦ G.tau i < t),
             S.realOperator (t - G.tau i)
               (impulseProd G B (fun j ↦ G.tau i < G.tau j ∧ G.tau j < t) (d i)) :=
-  Iff.rfl
+  by rfl
 
 /-- Left fold composing a list of continuous linear operators in order. -/
-def foldOps {ι : Type*} (step : ι → X →L[ℝ] X) (L : List ι) : X →L[ℝ] X :=
+@[expose] def foldOps {ι : Type*} (step : ι → X →L[ℝ] X) (L : List ι) : X →L[ℝ] X :=
   L.foldl (fun acc i ↦ acc.comp (step i)) (ContinuousLinearMap.id ℝ X)
 
 lemma foldOps_def {ι : Type*} (step : ι → X →L[ℝ] X) (L : List ι) :
-    foldOps step L = L.foldl (fun acc i ↦ acc.comp (step i)) (ContinuousLinearMap.id ℝ X) := rfl
+    foldOps step L = L.foldl (fun acc i ↦ acc.comp (step i)) (ContinuousLinearMap.id ℝ X) := by rfl
 
 /-- Commutativity between the semigroup operators $T(t)$ ($t \ge 0$) and the impulse jump
 operators $B_i$ ($i = 1, \dots, m$). -/
@@ -1320,7 +1329,7 @@ abbrev CommutesImpulseRho (G : ImpulsiveGrid)
       ((B i).restrictScalars ℝ).comp (ρ.toContinuousLinearMap.restrictScalars ℝ)
 
 /-- Periodic impulse jump operator $E + B_{k \bmod m}$ at step $k \in \mathbb{N}$. -/
-def periodicImpulseOp (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (k : ℕ) :
+@[expose] def periodicImpulseOp (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (k : ℕ) :
     X →L[ℝ] X := if hm : 0 < G.numImpulses then
     ContinuousLinearMap.id ℝ X + (B ⟨k % G.numImpulses, Nat.mod_lt k hm⟩).restrictScalars ℝ
   else ContinuousLinearMap.id ℝ X
@@ -1328,10 +1337,10 @@ def periodicImpulseOp (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ]
 lemma periodicImpulseOp_def (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (k : ℕ) :
     periodicImpulseOp G B k = if hm : 0 < G.numImpulses then
       ContinuousLinearMap.id ℝ X + (B ⟨k % G.numImpulses, Nat.mod_lt k hm⟩).restrictScalars ℝ
-    else ContinuousLinearMap.id ℝ X := rfl
+    else ContinuousLinearMap.id ℝ X := by rfl
 
 /-- Periodic impulse jump vector $d_k = \rho^{\lfloor k / m \rfloor} d_{k \bmod m}$. -/
-def periodicImpulseJump (G : ImpulsiveGrid) (d : Fin G.numImpulses → X) (ρ : X ≃L[ℂ] X)
+@[expose] def periodicImpulseJump (G : ImpulsiveGrid) (d : Fin G.numImpulses → X) (ρ : X ≃L[ℂ] X)
     (k : ℕ) : X := if hm : 0 < G.numImpulses then
     (ρ ^ (k / G.numImpulses)) (d ⟨k % G.numImpulses, Nat.mod_lt k hm⟩)
   else 0
@@ -1340,17 +1349,17 @@ lemma periodicImpulseJump_def (G : ImpulsiveGrid) (d : Fin G.numImpulses → X) 
     (k : ℕ) :
     periodicImpulseJump G d ρ k = if hm : 0 < G.numImpulses then
       (ρ ^ (k / G.numImpulses)) (d ⟨k % G.numImpulses, Nat.mod_lt k hm⟩)
-    else 0 := rfl
+    else 0 := by rfl
 
 /-- Periodic impulse time $\tau_{n m + r} = \tau_r + n \omega$ for $m > 0$. -/
-def periodicImpulseTime (G : ImpulsiveGrid) (k : ℕ) : ℝ := if hm : 0 < G.numImpulses then
+@[expose] def periodicImpulseTime (G : ImpulsiveGrid) (k : ℕ) : ℝ := if hm : 0 < G.numImpulses then
     G.tau ⟨k % G.numImpulses, Nat.mod_lt k hm⟩ + (k / G.numImpulses : ℕ) * G.omega
   else ((k + 1 : ℕ) : ℝ) * G.omega
 
 lemma periodicImpulseTime_def (G : ImpulsiveGrid) (k : ℕ) :
     periodicImpulseTime G k = if hm : 0 < G.numImpulses then
       G.tau ⟨k % G.numImpulses, Nat.mod_lt k hm⟩ + (k / G.numImpulses : ℕ) * G.omega
-    else ((k + 1 : ℕ) : ℝ) * G.omega := rfl
+    else ((k + 1 : ℕ) : ℝ) * G.omega := by rfl
 
 /-- Predicate indicating that `G` has an active periodic impulse at index `k`
 strictly before `t`. -/
@@ -1358,28 +1367,29 @@ abbrev hasPeriodicImpulse (G : ImpulsiveGrid) (k : ℕ) (t : ℝ) : Prop :=
   0 < G.numImpulses ∧ periodicImpulseTime G k < t
 
 lemma hasPeriodicImpulse_iff (G : ImpulsiveGrid) (k : ℕ) (t : ℝ) :
-    hasPeriodicImpulse G k t ↔ 0 < G.numImpulses ∧ periodicImpulseTime G k < t := Iff.rfl
+    hasPeriodicImpulse G k t ↔ 0 < G.numImpulses ∧ periodicImpulseTime G k < t := by rfl
 
 /-- Upper index bound strictly exceeding all periodic impulse indices before `t`. -/
-def periodicBoundIdx (G : ImpulsiveGrid) (t : ℝ) : ℕ :=
+@[expose] def periodicBoundIdx (G : ImpulsiveGrid) (t : ℝ) : ℕ :=
   (Nat.ceil (t / G.omega) + 1) * (G.numImpulses + 1)
 
 lemma periodicBoundIdx_def (G : ImpulsiveGrid) (t : ℝ) :
-    periodicBoundIdx G t = (Nat.ceil (t / G.omega) + 1) * (G.numImpulses + 1) := rfl
+    periodicBoundIdx G t = (Nat.ceil (t / G.omega) + 1) * (G.numImpulses + 1) := by rfl
 
 /-- Ordered product of periodic impulse operators over `k < M` satisfying `Q k`. -/
-def periodicImpulseProd (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
+@[expose] def periodicImpulseProd (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
     (M : ℕ) (Q : ℕ → Prop) [DecidablePred Q] : X →L[ℝ] X :=
   foldOps (periodicImpulseOp G B) ((List.range M).reverse.filter (fun k ↦ decide (Q k)))
 
 lemma periodicImpulseProd_def (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
     (M : ℕ) (Q : ℕ → Prop) [DecidablePred Q] :
     periodicImpulseProd G B M Q =
-      foldOps (periodicImpulseOp G B) ((List.range M).reverse.filter (fun k ↦ decide (Q k))) := rfl
+      foldOps (periodicImpulseOp G B) ((List.range M).reverse.filter (fun k ↦ decide (Q k))) :=
+  by rfl
 
 /-- A function $y : \mathbb{R} \to X$ is a mild solution on $[0, \infty)$ of the homogeneous
 linear impulsive evolution problem under the periodic grid `G` and `(A2)`. -/
-def IsHomLinearImpulsiveMildSol (G : ImpulsiveGrid)
+@[expose] def IsHomLinearImpulsiveMildSol (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X) (B : Fin G.numImpulses → X →L[ℂ] X)
     (d : Fin G.numImpulses → X) (ρ : X ≃L[ℂ] X) (y : ℝ → X) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
@@ -1393,7 +1403,7 @@ def IsHomLinearImpulsiveMildSol (G : ImpulsiveGrid)
 
 /-- A function $y : \mathbb{R} \to X$ is a mild solution on $[0, \infty)$ of the nonhomogeneous
 linear impulsive evolution problem under the periodic grid `G` and `(A2)`. -/
-def IsLinearImpulsiveMildSol (G : ImpulsiveGrid)
+@[expose] def IsLinearImpulsiveMildSol (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (d : Fin G.numImpulses → X) (ρ : X ≃L[ℂ] X)
     (f : ℝ → X) (y : ℝ → X) : Prop :=
@@ -1431,14 +1441,14 @@ lemma isLinearImpulsiveMildSol_iff (G : ImpulsiveGrid)
                 (fun l ↦
                   hasPeriodicImpulse G k (periodicImpulseTime G l) ∧ hasPeriodicImpulse G l t)
                 (periodicImpulseJump G d ρ k)) :=
-  Iff.rfl
+  by rfl
 
 /-- A function $y : \mathbb{R} \to X$ is an $(\omega, \rho)$-periodic mild solution on
 $[0, \infty)$ of the abstract semilinear integro-differential impulsive problem
 when $y \in \Phi_{\omega, \rho}$ and $y$ satisfies the full half-line mild variation-of-constants
 equation on $[0, \infty)$ with forcing
 $F_y(\tau) = f(\tau, y(\tau), \int_0^\tau g(\tau, s, y(\tau))\,ds)$. -/
-def IsSemilinearImpulsiveMildSol (G : ImpulsiveGrid)
+@[expose] def IsSemilinearImpulsiveMildSol (G : ImpulsiveGrid)
     (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (B : Fin G.numImpulses → X →L[ℂ] X) (d : Fin G.numImpulses → X) (ρ : X ≃L[ℂ] X)
     (f : ℝ → X → X → X) (g : ℝ → ℝ → X → X) (y : ℝ → X) : Prop :=
@@ -1454,7 +1464,7 @@ lemma isSemilinearImpulsiveMildSol_iff (G : ImpulsiveGrid)
       y ∈ PhiOmegaRho G ρ ∧
       IsLinearImpulsiveMildSol G S B d ρ
         (fun τ ↦ f τ (y τ) (∫ s in (0 : ℝ)..τ, g τ s (y τ))) y :=
-  Iff.rfl
+  by rfl
 
 end GreenKernel
 

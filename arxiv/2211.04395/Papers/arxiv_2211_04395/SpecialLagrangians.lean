@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anand Rangarajan, Pan He, Jaemoon Lee,
    Tania Banerjee, Sanjay Ranka, "Expressing linear equality constraints in feedforward neural
-   networks", arXiv:2211.04395 (v1), https://arxiv.org/abs/2211.04395. Original paper copyright
+   networks", arXiv:2211.04395 (v2), https://arxiv.org/abs/2211.04395. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2211_04395.SquaredL2Lagrangian
 # Special Saddle-Point Lagrangian Formulations
 
 Umbrella module re-exporting the two concrete saddle-point Lagrangian formulations of
-`arXiv:2211.04395v1`:
+`arXiv:2211.04395v2`:
 
 - `Papers.arxiv_2211_04395.MultiClassLogisticRegression` (Section 3.1, Lemma 1): multi-class
   logistic regression (MC-LR) saddle-point Lagrangian, unique primal and dual optimality, recovery

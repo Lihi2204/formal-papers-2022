@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixiang Ren, Xianxin Song, Yuan Fang, Ling
    Qiu, Jie Xu, "Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC",
-   arXiv:2205.15615 (v1), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
+   arXiv:2205.15615 (v2), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -70,7 +70,7 @@ matrix over `radarSamples` radar symbols.
 
 Corresponds to Section II (System Model) of Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, and
 Jie Xu, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC*
-(`arXiv:2205.15615v1`):
+(`arXiv:2205.15615v2`):
 * Transmit signal law `\boldsymbol{x}(n) \sim \mathcal{CN}(\boldsymbol{0}, \boldsymbol{S}_x)` and
   power constraint: `cov_properComplexGaussianMeasure`,
   `MulticastISACChannel.expected_power_eq_powerTrace`, and `MulticastISACChannel.powerTrace`.

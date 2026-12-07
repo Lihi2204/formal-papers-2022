@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 # Uniform Monotone Stage Approximations Enumerating All $\Pi^0_3$ Sets
 
 This module constructs the uniform monotone stage approximation family `F(i, x, y, s)` enumerating
-all $\Pi^0_3$ subsets of `ℕ`, established in Section 3 of Yuke Liao's paper (`arXiv:2206.06859v1`),
+all $\Pi^0_3$ subsets of `ℕ`, established in Section 3 of Yuke Liao's paper (`arXiv:2206.06859v6`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `pi03Approx` is a primitive-recursive function `F(i, x, y, s)` that is separately monotone in
@@ -55,7 +55,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- `\label{lem:list}` (`mypaper_test.tex:461–492`, `arXiv:2206.06859v1`): `pi03Approx`, `pi03Limit`,
+- Lemma 3.2 (`mypaper_test.tex:461–492`, `arXiv:2206.06859v6`): `pi03Approx`, `pi03Limit`,
   `pi03Set`, `isPi_three_pi03Set`, `exists_eq_pi03Set`, `lem_list`, `notMem_pi03Set_iff`,
   `pi03Set_zero`.
 

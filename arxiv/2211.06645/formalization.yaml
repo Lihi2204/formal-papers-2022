@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2211.06645"
     source_category: "arxiv"
     arxiv: "2211.06645"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2022-11-12"
     doi: "10.1016/j.jalgebra.2020.12.040"
     venue: "J. Algebra 573 (2021), 476--491"

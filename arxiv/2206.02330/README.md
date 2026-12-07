@@ -1,13 +1,15 @@
-# Linear MSRD Codes with Various Matrix Sizes and Unrestricted Lengths (`arXiv:2206.02330v1`)
+# Linear MSRD Codes with Various Matrix Sizes and Unrestricted Lengths (`arXiv:2206.02330v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Hao Chen**, *"Linear MSRD codes with Various Matrix Sizes and Unrestricted
-Lengths"* (`arXiv:2206.02330v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+Lengths"* (`arXiv:2206.02330v3`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
 Source: Hao Chen, *"Linear MSRD codes with Various Matrix Sizes and Unrestricted Lengths"*,
-`arXiv:2206.02330v1` (`main.tex`).
+`arXiv:2206.02330v3` (`main.tex`).
 
 ### 1. Theorem 3.1 (`main.tex`, lines 77–80): Intra-block Distance Range $1 \le d_1 \le n_j$ vs. $0 \le d_1 \le n_j - 1$
 
@@ -48,14 +50,14 @@ Source: Hao Chen, *"Linear MSRD codes with Various Matrix Sizes and Unrestricted
 - **Title**: *Linear MSRD codes with Various Matrix Sizes and Unrestricted Lengths*
 - **Author(s)**: Hao Chen
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2206.02330 (`arXiv:2206.02330v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2206.02330 (`arXiv:2206.02330v3`); arXiv cs.IT (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every mathematical definition, construction, theorem, and corollary in `arXiv:2206.02330v1`
+Every mathematical definition, construction, theorem, and corollary in `arXiv:2206.02330v3`
 (Sections 1–4) is formalized and proved under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with zero custom axioms, zero megatheorems, and zero external
 conjecture hypotheses.

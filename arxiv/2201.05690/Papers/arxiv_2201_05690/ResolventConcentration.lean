@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes the `L²` concentration around expectation of the empirical resolvent traces
 `L(z)`, `G(z)`, and `H(z)` in the proof of Theorem  in Florent Benaych-Georges,
-*A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v1`,
+*A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v5`,
 under standard Lean axioms:
 
 1. **General symmetric-weight `L²` Poincaré concentration**:
@@ -38,7 +38,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.05690v1`, `line 601`):
+* `main.tex` (`arXiv:2201.05690v5`, `line 601`):
   Gaussian Poincaré concentration combined with
   `[FloRomain1, Lem. B.2]` on normalized resolvent traces (`L`, `G`, and `H`).
 

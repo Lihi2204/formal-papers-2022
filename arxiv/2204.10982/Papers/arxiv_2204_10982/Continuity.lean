@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Rauh, Pradeep Kr. Banerjee,
    Eckehard Olbrich, Guido Montúfar, and Jürgen Jost, "Continuity and Additivity Properties
-   of Information Decompositions", arXiv:2204.10982 (v1), https://arxiv.org/abs/2204.10982.
+   of Information Decompositions", arXiv:2204.10982 (v2), https://arxiv.org/abs/2204.10982.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2204_10982.MeasuresBasic
 /-!
 # Continuity of Basic, Construction, and $I_{\BROJA}$ Decompositions
 
-Formalizes continuity results from Section 3 of `arXiv:2204.10982v1`:
+Formalizes continuity results from Section 3 of `arXiv:2204.10982v2`:
 continuity of $I_{\min}$, $I_{\MMI}$, continuity preservation of the UI construction,
 continuity of the conditional-independence coupling $P_{Y-S-Z}$, quantitative polytope transport on
 $\Delta_P$, and continuity of $I_{\BROJA}$.

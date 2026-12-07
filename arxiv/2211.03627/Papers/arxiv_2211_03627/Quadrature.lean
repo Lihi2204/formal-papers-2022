@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Uriarte, David Pardo, Ignacio Muga,
    Judit Muñoz-Matute, "A Deep Double Ritz Method (D$^2$RM) for solving Partial Differential
-   Equations using Neural Networks", arXiv:2211.03627 (v1), https://arxiv.org/abs/2211.03627v1, DOI:
+   Equations using Neural Networks", arXiv:2211.03627 (v3), https://arxiv.org/abs/2211.03627v3, DOI:
    https://doi.org/10.1016/j.cma.2023.115892. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Composite Intermediate-Point Quadrature Rules (Section 3.2)
 
 Formalization of the 1D and 2D composite intermediate-point quadrature rules from Section 3.2
-(`main.tex`, `arXiv:2211.03627v1`, Algorithm 2 and cartesian-product
+(`main.tex`, `arXiv:2211.03627v3`, Algorithm 2 and cartesian-product
 extension, lines 336–360) in `namespace Papers.arxiv_2211_03627`.
 
 ## Main declarations

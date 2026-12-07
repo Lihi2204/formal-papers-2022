@@ -1,5 +1,7 @@
 # Event-Triggered $\ell_2$-Optimal Formation Control with State-Estimation for Agents Modeled as LPV Systems (`arXiv:2209.01888v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Documented mathematical discrepancies in the compiled source `sample.tex` (`arXiv:2209.01888v1`, Gerald Gebhardt, Hamideh Saadabadi, and Herbert Werner, *Event-Triggered $\ell_2$-Optimal Formation Control with State-Estimation for Agents Modeled as LPV Systems*).

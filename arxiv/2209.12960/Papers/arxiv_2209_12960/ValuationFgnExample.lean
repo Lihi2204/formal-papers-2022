@@ -77,7 +77,7 @@ topology on `WithLower (Ideal R_p)`, fails to be quasi-sober:
 
 ## Source correspondence
 
-- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v1`, Section 4.2,
+- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v2`, Section 4.2,
   lines 303–305):
   - Construction and spectrum of `R = ℤ_{(p)} + T ℚ[T]_{(T)}`:
     `Papers.arxiv_2209_12960.fgnCounterexampleSubring`,

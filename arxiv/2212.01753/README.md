@@ -1,12 +1,14 @@
 # Ergodicity of a Generalized Probabilistic Cellular Automaton with Parity-Based Neighbourhoods
 
-Lean 4 formalization of `arXiv:2212.01753` (`arXiv:2212.01753v1`, submitted 2022-12-04) in
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2212.01753` (`arXiv:2212.01753v2`, submitted 2022-12-04) in
 `namespace Papers.arxiv_2212_01753`, verified strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero additional axioms or unproven hypotheses.
 
 ## Formalization Notes
 
-All headline results of `arXiv:2212.01753v1` (`mainTCS.tex`,
+All headline results of `arXiv:2212.01753v2` (`mainTCS.tex`,
 submitted 2022-12-04) — Theorem 1.1, Proposition 2.1, Proposition 2.2, Theorem 2.3, Remark 2.4 (`p = 0`), Lemma 3.1, and
 Lemma 4.2 — hold without modification. Below we record five local
 typographical or intermediate-step discrepancies encountered in Section 4 during formalization,
@@ -17,7 +19,7 @@ configurations and symmetric distributions in `namespace Papers.arxiv_2212_01753
 
 ### 1. Index Shifts in `f₃` and `f₄` of Lemma 4.1 (, `mainTCS.tex:437–456`)
 
-- **Source statement (`arXiv:2212.01753v1`, `mainTCS.tex:437–456`)**:
+- **Source statement (`arXiv:2212.01753v2`, `mainTCS.tex:437–456`)**:
   For an even starting site $i \in \mathbb{Z}$, parts (3) and (4) of Lemma 4.1 express
   $\widehat{E}_{p,q}\mu(b_1, \dots, b_{2k})_i$ and $\widehat{E}_{p,q}\mu(b_1, \dots, b_{2k-1})_i$
   using transition weights:
@@ -48,7 +50,7 @@ configurations and symmetric distributions in `namespace Papers.arxiv_2212_01753
 
 ### 2. Marginalization of $\mu(0\text{?})_0$ in Section 4.1 (`mainTCS.tex:912–924`)
 
-- **Source calculation (`arXiv:2212.01753v1`, `mainTCS.tex:912–924`)**:
+- **Source calculation (`arXiv:2212.01753v2`, `mainTCS.tex:912–924`)**:
   Line 912 rewrites $2\mu(0\text{?})_0$ inside $w_0(\widehat{E}_{p,q}\mu) = (1 - (p+q)^2)(2\mu(0\text{?})_0 + \mu(\text{??})_0)$
   as $2(\mu(0\text{?}0)_0 + \mu(1\text{?}0)_0 + \mu(\text{??}0)_0)$ (which is $2\mu(\text{?}0)_1$ by left
   marginalization, rather than $2(\mu(0\text{?}0)_0 + \mu(0\text{?}1)_0 + \mu(0\text{??})_0)$ by right
@@ -71,7 +73,7 @@ configurations and symmetric distributions in `namespace Papers.arxiv_2212_01753
 
 ### 3. Coefficient of $\mu(00\widehat{**})_0$ in $\widehat{E}_{p,q}\mu(1\text{?}1)_0$ (`mainTCS.tex:948`)
 
-- **Source equation (`arXiv:2212.01753v1`, `mainTCS.tex:948`)**:
+- **Source equation (`arXiv:2212.01753v2`, `mainTCS.tex:948`)**:
   $$\widehat{E}_{p,q}\mu(1\text{?}1)_0 = (1-p)^2 r\,\mu(00\widehat{**})_0 + r q^2 \mu(\widehat{1*}\widehat{**})_0 + r q^2 \mu(\widehat{**}\widehat{**})_0.$$
 - **Note**:
   In $(1\text{?}1)_0$, site $0$ (even) reads $(0, 1) \mapsto 00$ and updates to $1$ with probability
@@ -89,7 +91,7 @@ configurations and symmetric distributions in `namespace Papers.arxiv_2212_01753
 
 ### 4. Missing Factors of `2` in the $\mu(00\widehat{**})_0$ Coefficient of $w_1(\mu) - w_1(\widehat{E}_{p,q}\mu)$ (`mainTCS.tex:966–969`)
 
-- **Source equation (`arXiv:2212.01753v1`, `mainTCS.tex:966–969`)**:
+- **Source equation (`arXiv:2212.01753v2`, `mainTCS.tex:966–969`)**:
   Lines 966 and 969 write the $\mu(00\widehat{**})_0$ coefficient in $w_1(\mu) - w_1(\widehat{E}_{p,q}\mu)$
   as $(p+q)^2 + (1-p)^2 r^2 + (1-p)pr + (1-p)rq - p^2 r^2$.
 - **Note**:
@@ -111,7 +113,7 @@ configurations and symmetric distributions in `namespace Papers.arxiv_2212_01753
 
 ### 5. Boundary Vanishing of the Relaxed Lower Bound in Section 4.1 (`mainTCS.tex:979–993`)
 
-- **Source inequality (`arXiv:2212.01753v1`, `mainTCS.tex:979–993`)**:
+- **Source inequality (`arXiv:2212.01753v2`, `mainTCS.tex:979–993`)**:
   Line 979 lower-bounds $w_1(\mu) - w_1(\widehat{E}_{p,q}\mu)$ by
   $$r p q\,\mu(00\widehat{**})_0 + (-2q^2 + 2q(2-p) + 2p - 1)\,\mu(\widehat{1*}\widehat{**})_0 + r^2 p q\,\mu(\widehat{**}\widehat{**})_0$$
   and concludes on lines 988–993 that stationarity forces $\mu(00\widehat{**})_0 = \mu(\widehat{1*}\widehat{**})_0 = \mu(\widehat{**}\widehat{**})_0 = 0$
@@ -137,14 +139,14 @@ configurations and symmetric distributions in `namespace Papers.arxiv_2212_01753
 - **Title**: *Ergodicity of a generalized probabilistic cellular automaton with parity-based neighbourhoods*
 - **Author(s)**: Dhruv Bhasin, Sayar Karmakar, Moumanti Podder, Souvik Roy
 - **Copyright**: Copyright © 2022 Dhruv Bhasin, Sayar Karmakar, Moumanti Podder, Souvik Roy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.01753 (`arXiv:2212.01753` / `arXiv:2212.01753v1`, submitted 2022-12-04); arXiv math.PR (2022)
+- **Source**: https://arxiv.org/abs/2212.01753 (`arXiv:2212.01753` / `arXiv:2212.01753v2`, submitted 2022-12-04); arXiv math.PR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized source**: `mainTCS.tex` (`arXiv:2212.01753v1`,
+- **Formalized source**: `mainTCS.tex` (`arXiv:2212.01753v2`,
   compiled body up to `\end{document}` at line 1006).
 - **Canonical carriers reused**:
   - `ProbabilityTheory.Kernel` and `ProbabilityTheory.IsMarkovKernel` (`Mathlib`) for the general

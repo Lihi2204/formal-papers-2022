@@ -61,13 +61,13 @@ periodic box `V_d = [0, 1]^d` for `arXiv:2206.00414v2` under standard Lean axiom
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{subsec:seb}`, `\label{Edef}`.
+  * Section 6.3, Eq. (6.18).
 
 ## Formalization Notes
 
 None in this module (see `Papers/arxiv_2206_00414/SpectralBudget.lean` and
 `README.md#formalization-notes` for the
-`\label{eq:enonlin}` (`arxiv-2.tex:454`) sign error).
+Eq. (6.22) (`arxiv-2.tex:454`) sign error).
 -/
 
 public section
@@ -106,8 +106,8 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_totalKineticEnergy {d : ℕ} {P : Dim
     {p : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hsol : IsPeriodicITTSolutionOn d P U u p) {t : ℝ} (ht : t ∈ U) :
     HasDerivAt (fun τ ↦ totalKineticEnergy (u τ))
-      (P.α₀ * sobolevH 0 (u t) - P.Re_ν⁻¹ * sobolevH 1 (u t) -
-        P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) t := by
+      (P.α₀ * sobolevH 0 (u t) - P.Reν⁻¹ * sobolevH 1 (u t) -
+        P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) t := by
   have hd := (hsol.hasDerivAt_sobolevH_zero hU ht).const_mul (1 / 2 : ℝ)
   refine (hd.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦
     (totalKineticEnergy_apply (u τ)).symm)).congr_deriv (by ring)

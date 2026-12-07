@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Pitois, Mohammed Haddad, Hamida Seba, Olivier Togni, "Hypergraphs with Polynomial
-Representation: Introducing r-splits", arXiv:2212.13822 (v1), https://arxiv.org/abs/2212.13822.
+Representation: Introducing r-splits", arXiv:2212.13822 (v3), https://arxiv.org/abs/2212.13822.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ import Mathlib.Data.Nat.Choose.Bounds
 
 This module formalizes the hypergraph of $r$-splits $H_r(G)$ and Section 2 of Pitois, Haddad,
 Seba, and Togni, *Hypergraphs with Polynomial Representation: Introducing $r$-splits*
-(`arXiv:2212.13822v1`), proving that every $r$-closed hypergraph on $n$ vertices (and in
+(`arXiv:2212.13822v3`), proving that every $r$-closed hypergraph on $n$ vertices (and in
 particular $H_r(G)$ for any $r$-rank connected graph $G$) is generated under
 $\langle \cdot \rangle_r$ by at most $\binom{n}{r+1} \le n^{r+1}$ essential hyperedges.
 

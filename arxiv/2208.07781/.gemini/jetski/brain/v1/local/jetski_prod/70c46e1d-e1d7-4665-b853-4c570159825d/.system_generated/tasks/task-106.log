@@ -1,6 +1,0 @@
-Build completed successfully (7654 jobs).
-duplicate-declarations: checked 3 local modules and 6239 dependency modules; no duplicate declarations.
-axioms: audited 242 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.FiniteFieldIncidence.murphy_petridis_pham_rudnev_stevens_nonzeroIsoscelesTriples"]
-[«arxiv-2208-07781»/Papers_arxiv_2208_07781:default] Axiom audit: 2923 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Combinatorics.Additive.FiniteFieldIncidence.IsoscelesPillar.0.PaperLib.FiniteFieldIncidence.murphy_petridis_pham_rudnev_stevens_nonzeroIsoscelesTriples.megatheoremAx, propext]
--- Linting passed for «arxiv-2208-07781»/Papers_arxiv_2208_07781:default.

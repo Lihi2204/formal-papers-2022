@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicklas Sindlev Andersen, Marco Chiarandini,
    and Kristian Debrabant, "A Comparison of Different Approaches to Dynamic Origin-Destination
-   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v1), https://arxiv.org/abs/2202.00099.
+   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v2), https://arxiv.org/abs/2202.00099.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ Dynamic Origin-Destination Estimation (DODE) objective terms, the denominator di
 printed second-term gradient formula, and strict local descent along the exact negative gradient
 from Section 4.1, Section 4.1.1, and Appendix A of Andersen, Chiarandini, and Debrabant,
 *"A Comparison of Different Approaches to Dynamic Origin-Destination Matrix Estimation in Urban
-Traffic"*, `arXiv:2202.00099v1`.
+Traffic"*, `arXiv:2202.00099v2`.
 
 ## Main declarations
 
@@ -78,7 +78,7 @@ Traffic"*, `arXiv:2202.00099v1`.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.00099v1`):
+`main.tex` (`arXiv:2202.00099v2`):
 * Section 4.1 (Gradient-based Approaches), Eq. (8):
   `gradientUpdateStep`, `gradientUpdateStep_zero`, `gradientUpdateStep_apply`.
 * Section 4.1.1 (An Assignment Matrix-based Approach), Eq. (9):
@@ -101,7 +101,7 @@ Traffic"*, `arXiv:2202.00099v1`.
 
 ## Formalization notes
 
-* Section 4.1.1, Eq. (12) (`arXiv:2202.00099v1`): the displayed formula
+* Section 4.1.1, Eq. (12) (`arXiv:2202.00099v2`): the displayed formula
   for $g^{(2)}_{ws} = \partial f^{(2)} / \partial x_{ws}$ writes the second square-root factor in
   the denominator as $\sqrt{\sum_{q' \in Q, r' \in S} \hat{c}_{q'r'}}$, omitting the square
   exponent on $\hat{c}_{q'r'}$ present in the definition of $f^{(2)}$

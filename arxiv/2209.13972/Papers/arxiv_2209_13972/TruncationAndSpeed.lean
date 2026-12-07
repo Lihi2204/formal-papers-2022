@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Bisewski and Grigori Jasnovidov,
-   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v1,
+   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v2,
    https://arxiv.org/abs/2209.13972. Original paper copyright (c) 2022 Krzysztof Bisewski and
    Grigori Jasnovidov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode for the
@@ -9,20 +9,23 @@ module
    translated and formalized in Lean 4; no endorsement by the original authors is implied.
    See Papers/arxiv_2209_13972/README.md for full attribution details. -/
 
-public import Papers.arxiv_2209_13972.TailAndStandardized
+public import Papers.arxiv_2209_13972.Defs
+
+import Papers.arxiv_2209_13972.FbmModulus
+import Papers.arxiv_2209_13972.TailAndStandardized
 
 /-!
-# Truncation Error and Speed of Convergence for Piterbarg Constants (`arXiv:2209.13972v1`)
+# Truncation Error and Speed of Convergence for Piterbarg Constants (`arXiv:2209.13972v2`)
 
 This module formalizes under standard Lean axioms Theorems 2.1 and 2.2 and the Monte Carlo
 truncation error bound of Krzysztof Bisewski and Grigori Jasnovidov, *On the speed of convergence of
-Piterbarg constants* (`arXiv:2209.13972v1`, Sections 2 and 4):
+Piterbarg constants* (`arXiv:2209.13972v2`, Sections 2 and 3):
 
-1. **Truncation error bound (Theorem 2.2, , lines 231–238)**:
+1. **Truncation error bound (Theorem 2.2, lines 231–238)**:
    for `0 < α < 2` and `0 < d`, uniformly in `δ ≥ 0` and for all sufficiently large `T`,
    `discretePiterbargConst B P α δ d K - truncatedPiterbargConst B P α δ d K T ≤
    Real.exp (-C * T ^ α)`.
-2. **Speed of convergence (Theorem 2.1, , lines 204–212)**:
+2. **Speed of convergence (Theorem 2.1, lines 204–212)**:
    for `0 < α < 2`, `0 < d`, and `K ∈ {Set.Ici 0, Set.univ}`, as `δ → 0⁺`,
    `piterbargConst B P α d K - discretePiterbargConst B P α δ d K ≤
    C * δ ^ (α / 2) * (-Real.log δ) ^ (1 / 2 : ℝ)`.
@@ -40,10 +43,10 @@ Piterbarg constants* (`arXiv:2209.13972v1`, Sections 2 and 4):
 ## Source correspondence
 
 * `speed_of_convergence_piterbarg_01_11_2022.tex`
-  (`arXiv:2209.13972v1`):
-  * Theorem 2.2 (, lines 231–238; proof lines 419–447):
+  (`arXiv:2209.13972v2`):
+  * Theorem 2.2 (lines 231–238; proof lines 419–447):
     `exists_const_truncatedPiterbargConst_sub_le`.
-  * Theorem 2.1 (, lines 204–212; proof lines 356–417):
+  * Theorem 2.1 (lines 204–212; proof lines 356–417):
     `exists_const_piterbargConst_sub_discrete_le`.
   * Section 2, Monte Carlo simulation error bound (lines 242–255):
     `exists_const_piterbargConst_sub_truncated_le`.
@@ -234,15 +237,14 @@ private lemma abs_rpow_sub_rpow_le_of_one_lt {α T t s : ℝ} (hα1 : 1 < α) (h
 
 end Helpers
 
-/-! ### 1. Truncation Error Bound (Theorem 2.2, ) -/
+/-! ### 1. Truncation Error Bound (Theorem 2.2) -/
 
 section Theorem22
 
-/-- **Truncation error bound for Piterbarg constants (Theorem 2.2,
-, lines 231–238)**: for `0 < α < 2` and `0 < d`, there exist
-constants `C > 0` and `T₀ > 0` (independent of `Ω, P, B, K, δ, T`) such that for any two-sided
-fractional Brownian motion `B` with index `α` under `P`, any `K : Set ℝ` containing `0`, any
-`0 ≤ δ`, and every `T ≥ T₀`,
+/-- **Truncation error bound for Piterbarg constants (Theorem 2.2, lines 231–238)**:
+for `0 < α < 2` and `0 < d`, there exist constants `C > 0` and `T₀ > 0` (independent of
+`Ω, P, B, K, δ, T`) such that for any two-sided fractional Brownian motion `B` with index `α` under
+`P`, `K ∈ {Set.Ici 0, Set.univ}`, any `0 ≤ δ`, and every `T ≥ T₀`,
 `discretePiterbargConst B P α δ d K - truncatedPiterbargConst B P α δ d K T ≤
 Real.exp (-C * T ^ α)`. -/
 theorem exists_const_truncatedPiterbargConst_sub_le {α d : ℝ} (hα0 : 0 < α) (hα2 : α < 2)
@@ -778,11 +780,10 @@ private lemma truncatedPiterbargConst_zero_sub_le_two_mul {Ω : Type*} [Measurab
     set e := piterbargSup B α d (discretizedIcc 0 T δ) ω
     exact max_le (by linarith [le_max_left c e]) (by linarith [le_max_right c e])
 
-/-- **Speed of convergence of discrete Piterbarg constants (Theorem 2.1,
-, lines 204–212)**: for `0 < α < 2`, `0 < d`, and
-`K ∈ {Set.Ici 0, Set.univ}`, there exist constants `C > 0` and `δ₀ > 0` (`δ₀ < 1`, independent
-of `Ω, P, B, K, δ`) such that for any two-sided fractional Brownian motion `B` with index `α` under
-`P` and every `0 < δ < δ₀`,
+/-- **Speed of convergence of discrete Piterbarg constants (Theorem 2.1, lines 204–212)**:
+for `0 < α < 2`, `0 < d`, and `K ∈ {Set.Ici 0, Set.univ}`, there exist constants `C > 0` and
+`δ₀ > 0` (`δ₀ < 1`, independent of `Ω, P, B, K, δ`) such that for any two-sided fractional
+Brownian motion `B` with index `α` under `P` and every `0 < δ < δ₀`,
 `piterbargConst B P α d K - discretePiterbargConst B P α δ d K ≤
 C * δ ^ (α / 2) * (-Real.log δ) ^ (1 / 2 : ℝ)`. -/
 theorem exists_const_piterbargConst_sub_discrete_le {α d : ℝ} (hα0 : 0 < α) (hα2 : α < 2)

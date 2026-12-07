@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,13 +17,13 @@ import Papers.arxiv_2209_08657.DualConcentrationUniform
 /-!
 # Algorithm 1 (Known Distribution) and `O(√n)` Regenerative Regret Bound
 
-Formalization of Algorithm 1 (Known Distribution) and Theorem `\ref{Al1}` for Owen Shen,
-*Online Regenerative Learning* (`arXiv:2209.08657v1`), under standard Lean axioms:
+Formalization of Algorithm 1 (Known Distribution) and Theorem 4.6 for Owen Shen,
+*Online Regenerative Learning* (`arXiv:2209.08657v2`), under standard Lean axioms:
 
 - Definition and price API for the fixed-price online policy `alg1KnownDistPolicy`.
 - Coordinatewise cycle-mean resource consumption identities and maximal `L¹` deviation bounds via
   `DiscreteRegenerativeProcess.regen_partialSum_max_l1_le`, closing the `t > τ₁` gap in the
-  paper's proof of Theorem `\ref{Al1}` unconditionally for all `n ≥ 1`.
+  paper's proof of Theorem 4.6 unconditionally for all `n : ℕ`.
 - Expected remaining-time and binding-leftover bounds (`alg1_remTime_expectation_le`,
   `alg1_bindingLeftover_expectation_le`, `alg1_depletion_leftover_expectation_le`).
 - Explicit constant and existential `O(√n)` regret bounds (`thm_Al1_knownDist_regret_explicit`,
@@ -38,9 +38,9 @@ Formalization of Algorithm 1 (Known Distribution) and Theorem `\ref{Al1}` for Ow
   `thm_Al1_knownDist_regret_uniform_witness`.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2209.08657v1`):
-  - Algorithm 1 (`\label{alg:1}`, L680–701): `alg1KnownDistPolicy`.
-  - Theorem `\ref{Al1}` (L234–239, L703–708, L1556–1596): `thm_Al1_knownDist_regret_explicit`,
+- `main.tex` (`arXiv:2209.08657v2`):
+  - Algorithm 1 (L680–701): `alg1KnownDistPolicy`.
+  - Theorem 4.6 (L234–239, L703–708, L1556–1596): `thm_Al1_knownDist_regret_explicit`,
     `thm_Al1_knownDist_regret`.
 -/
 
@@ -98,7 +98,8 @@ theorem regret_zero {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {m T : �
     (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T)
     (d : EuclideanSpace ℝ (Fin m)) (π : DualBasedPolicy m) :
     regret P d π 0 = 0 := by
-  simp [regret_def, offlineOptRev_zero, dualPolicyRev_def]
+  rw [regret_def P]
+  simp [offlineOptRev_zero, dualPolicyRev_def]
 
 /-- At horizon `n = 0`, Algorithm 1 incurs zero regret. -/
 theorem regret_alg1_zero {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {m T : ℕ}
@@ -769,42 +770,43 @@ end CoordConsumptionAndDepletion
 
 section MainRegretTheorem
 
-/-- **Explicit `O(√n)` regret bound for Algorithm 1 (Theorem `\ref{Al1}`)**: for every `1 ≤ n`,
+/-- **Explicit `O(√n)` regret bound for Algorithm 1 (Theorem 4.6)**: for every `n : ℕ`,
 expected regret of `alg1KnownDistPolicy pStar` satisfies an explicit bound in
 `(m, T, d_under, rbar, abar)` times `Real.sqrt n`. -/
 theorem thm_Al1_knownDist_regret_explicit {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {m T n : ℕ}
     {P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T}
     {d pStar : EuclideanSpace ℝ (Fin m)} {d_under d_bar rbar abar lamMin lamDens muDens : ℝ}
-    (hOLP : IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens)
-    (hn : 1 ≤ n) :
+    (hOLP : IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens) :
     regret P d (alg1KnownDistPolicy pStar) n ≤
       max (rbar + rbar * abar / d_under) (rbar / d_under) *
         ((1 + 2 * (m : ℝ) * abar) * (abar / d_under) +
           (1 + (1 + 2 * (m : ℝ) * abar) / d_under) * (6 * (m : ℝ) * abar * (T : ℝ))) *
         Real.sqrt n := by
-  have hr2 := thm_R2_const_policy (n := n) P d pStar (alg1KnownDistPolicy pStar)
-    hOLP.hd_under_pos (fun i ↦ (hOLP.hd_bounds i).1.le) hOLP.hrbar_pos.le hOLP.habar_pos.le
-    hOLP.pStar_mem_omegaP (alg1KnownDistPolicy_priceRule pStar)
-    (fun t _ ↦ (hOLP.value_ae_bounded t).mono fun _ h ↦ h.1)
-    (fun t _ ↦ (hOLP.value_ae_bounded t).mono fun _ h ↦ h.2)
-  have hK_nn : 0 ≤ max (rbar + rbar * abar / d_under) (rbar / d_under) :=
-    le_max_of_le_right (div_nonneg hOLP.hrbar_pos.le hOLP.hd_under_pos.le)
-  exact (hr2.trans (mul_le_mul_of_nonneg_left
-    (alg1_depletion_leftover_expectation_le hOLP hn) hK_nn)).trans_eq (by ring)
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [regret_alg1_zero]
+  · have hr2 := thm_R2_const_policy (n := n) P d pStar (alg1KnownDistPolicy pStar)
+      hOLP.hd_under_pos (fun i ↦ (hOLP.hd_bounds i).1.le) hOLP.hrbar_pos.le hOLP.habar_pos.le
+      hOLP.pStar_mem_omegaP (alg1KnownDistPolicy_priceRule pStar)
+      (fun t _ ↦ (hOLP.value_ae_bounded t).mono fun _ h ↦ h.1)
+      (fun t _ ↦ (hOLP.value_ae_bounded t).mono fun _ h ↦ h.2)
+    have hK_nn : 0 ≤ max (rbar + rbar * abar / d_under) (rbar / d_under) :=
+      le_max_of_le_right (div_nonneg hOLP.hrbar_pos.le hOLP.hd_under_pos.le)
+    exact (hr2.trans (mul_le_mul_of_nonneg_left
+      (alg1_depletion_leftover_expectation_le hOLP hn) hK_nn)).trans_eq (by ring)
 
-/-- **Theorem `\ref{Al1}` (Regenerative Regret for Algorithm 1)**: for fixed structural constants
+/-- **Theorem 4.6 (Regenerative Regret for Algorithm 1)**: for fixed structural constants
 `(m, T, d_under, rbar, abar)`, there exists a uniform constant `C > 0` such that for every
-`IsRegenerativeOLP` process and horizon `n ≥ 1`,
+`IsRegenerativeOLP` process and horizon `n : ℕ`,
 `regret P d (alg1KnownDistPolicy pStar) n ≤ C * Real.sqrt n`. -/
 theorem thm_Al1_knownDist_regret {m T : ℕ} {d_under rbar abar : ℝ}
-    (hd_under : 0 < d_under) (hrbar : 0 < rbar) (habar : 0 < abar) (_hT : 1 ≤ T) :
+    (hd_under : 0 < d_under) (hrbar : 0 < rbar) (habar : 0 < abar) :
     ∃ C : ℝ, 0 < C ∧ ∀ {d_bar lamMin lamDens muDens : ℝ} {Ω : Type u} [MeasurableSpace Ω]
       {μ : Measure Ω} [IsProbabilityMeasure μ]
       (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin m) × ℝ) T)
       (d pStar : EuclideanSpace ℝ (Fin m)),
       IsRegenerativeOLP P d pStar d_under d_bar rbar abar lamMin lamDens muDens →
-      ∀ {n : ℕ}, 1 ≤ n → regret P d (alg1KnownDistPolicy pStar) n ≤ C * Real.sqrt n := by
+      ∀ {n : ℕ}, regret P d (alg1KnownDistPolicy pStar) n ≤ C * Real.sqrt n := by
   let C : ℝ := max (rbar + rbar * abar / d_under) (rbar / d_under) *
     ((1 + 2 * (m : ℝ) * abar) * (abar / d_under) +
       (1 + (1 + 2 * (m : ℝ) * abar) / d_under) * (6 * (m : ℝ) * abar * (T : ℝ)))
@@ -815,20 +817,20 @@ theorem thm_Al1_knownDist_regret {m T : ℕ} {d_under rbar abar : ℝ}
   have hterm2 : 0 ≤ (1 + (1 + 2 * (m : ℝ) * abar) / d_under) * (6 * (m : ℝ) * abar * (T : ℝ)) :=
     by positivity
   refine ⟨C, mul_pos hK_pos (by linarith), fun {d_bar lamMin lamDens muDens Ω} _ {μ} _ P d
-    pStar hOLP {n} hn ↦ ?_⟩
-  exact thm_Al1_knownDist_regret_explicit hOLP hn
+    pStar hOLP {n} ↦ ?_⟩
+  exact thm_Al1_knownDist_regret_explicit hOLP
 
 /-- Non-vacuity sanity corollary: on the `Uniform[-1, 1]` regenerative OLP witness, Algorithm 1
-achieves `regret P d (alg1KnownDistPolicy pStar) n ≤ 54 * Real.sqrt n` for all `n ≥ 1`. -/
+achieves `regret P d (alg1KnownDistPolicy pStar) n ≤ 54 * Real.sqrt n` for all `n : ℕ`. -/
 theorem thm_Al1_knownDist_regret_uniform_witness :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (P : DiscreteRegenerativeProcess Ω μ (EuclideanSpace ℝ (Fin 1) × ℝ) 1)
       (d pStar : EuclideanSpace ℝ (Fin 1)),
       IsRegenerativeOLP P d pStar 1 2 1 1 1 (1 / 2) (1 / 2) ∧
-      ∀ {n : ℕ}, 1 ≤ n → regret P d (alg1KnownDistPolicy pStar) n ≤ 54 * Real.sqrt n := by
+      ∀ {n : ℕ}, regret P d (alg1KnownDistPolicy pStar) n ≤ 54 * Real.sqrt n := by
   obtain ⟨Ω, hM, μ, hP, P, d, pStar, hOLP⟩ := exists_isRegenerativeOLP_uniform
-  refine ⟨Ω, hM, μ, hP, P, d, pStar, hOLP, fun {n} hn ↦ ?_⟩
-  have h := thm_Al1_knownDist_regret_explicit hOLP hn
+  refine ⟨Ω, hM, μ, hP, P, d, pStar, hOLP, fun {n} ↦ ?_⟩
+  have h := thm_Al1_knownDist_regret_explicit (n := n) hOLP
   norm_num at h
   exact h
 

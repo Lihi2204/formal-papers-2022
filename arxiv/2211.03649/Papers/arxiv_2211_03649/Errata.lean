@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Charpenay, Maël le Treust, Aline
    Roumy, "Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information",
-   arXiv:2211.03649 (v1), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
+   arXiv:2211.03649 (v2), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Formalization Notes Counterexamples for Lemma 3 Proof (`eq:proofA38`–`eq:proofA39`)
 
 Formal counterexample on genuine source carriers `(errPXY, errF, errG)` satisfying all standing
-assumptions of Charpenay–le Treust–Roumy (`arXiv:2211.03649v1`)—full-support marginals
+assumptions of Charpenay–le Treust–Roumy (`arXiv:2211.03649v2`)—full-support marginals
 (`errPXY_fst_fullSupport`, `errPXY_snd_fullSupport`) and `PairwiseSharedSI`
 (`err_pairwiseSharedSI`)—refuting intermediate steps `eq:proofA38` and `eq:proofA39` in Section 6
 (Proof of Theorem 4.6 / `th:mainA`, Proof of Lemma 3 / `lemma:proofA3`, lines 887–894 of
@@ -57,13 +57,13 @@ $G^f_1 = \bot$ with uniform marginal on $\mathrm{Fin}\,4$. We prove:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2211.03649v1`), Section 6,
+Corresponds to `main.tex` (`arXiv:2211.03649v2`), Section 6,
 Proof of Lemma 3, lines 887–894
 (`\label{eq:proofA38}`–`\label{eq:proofA39b}`).
 
 ## Formalization Notes
 
-Refutes `eq:proofA38` and `eq:proofA39` in `arXiv:2211.03649v1` on a genuine intended-domain
+Refutes `eq:proofA38` and `eq:proofA39` in `arXiv:2211.03649v2` on a genuine intended-domain
 model; `eq:proofA39b` is consequently left unproved by that chain while Lemma 3 (`lemma:proofA3`)
 is repaired via `exists_forall_sum_eq_chromaticEntropy_piOrProd_orPow_le`.
 -/

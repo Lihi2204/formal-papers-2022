@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.09090v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jiao Wu, Seungnyun Kim, and Byonghyo Shim, *"Energy-Efficient Power Control and Beamforming for Reconfigurable Intelligent Surface-Aided Uplink IoT Networks"* (`arXiv:2203.09090v1`).
 
 ## Formalization Notes
@@ -59,6 +61,7 @@ standard Lean axioms) and adjusted formulations.
   `Papers.arxiv_2203_09090.remark1_not_local_minimizer_counterexample` constructs an explicit $K = 1, M = 2, N = 1$ RIS instance and non-constant `IsRCGTrajectory` with `riemannianGradL ... (xSeq i) ≠ 0` for all $i$, converging to `x_star` with gradient norms converging to $0$, while every manifold neighborhood of `x_star` contains points with strictly smaller $L$.
 - **Formalization**:
   `Papers.arxiv_2203_09090.theorem_2_stationary_accumulation` proves that every RCG trajectory satisfying Theorem 2 has a convergent subsequence whose limit $\mathbf{\Sigma}^* \in \mathcal{M}$ is a stationary point ($\mathrm{grad}_{\mathcal{M}} L(\mathbf{\Sigma}^*) = \mathbf{0}$).
+- **Downstream results**: None depend on Remark 1; all remaining sections of `arXiv:2203.09090v1` are independent and formalized.
 
 ---
 
@@ -81,13 +84,8 @@ standard Lean axioms) and adjusted formulations.
 
 ## Scope
 
-- **Mathematical scope**: All sound compiled definitions, problem formulations, algorithms, lemmas, propositions, theorems, and asymptotic complexity bounds in Sections II–IV and Appendices A–E of `bare_jrnl.tex` (`arXiv:2203.09090v1`) are formalized, while Remark 1 (`bare_jrnl.tex:709-711`) is refuted under all standing and Algorithm 2 hypotheses (see `## Refuted Key Results` and `## Formalization Notes`). Section V (`Simulation Results`, `bare_jrnl.tex:782–914`) and Section VI (`Conclusion`) report empirical numerical experiments without mathematical theorem claims.
+- **Mathematical scope**: All sound compiled definitions, problem formulations, algorithms, lemmas, propositions, theorems, and asymptotic complexity bounds in Sections II–IV and Appendices A–E of `bare_jrnl.tex` (`arXiv:2203.09090v1`) are formalized, while Remark 1 (`bare_jrnl.tex:709-711`) is negated under all standing and Algorithm 2 hypotheses (see `## Formalization Notes`). Section V (`Simulation Results`, `bare_jrnl.tex:782–914`) and Section VI (`Conclusion`) report empirical numerical experiments without mathematical theorem claims.
 - **Verified statement repairs**: Lemma 4 Eq. (27b) oblique retraction scaling and Lemma 5 / Appendix A real-Euclidean gradient factor of 2 and Lipschitz constant $K_{\boldsymbol{\theta}}$ are accompanied by formal counterexamples and adjusted formulations (`obliqueRetract`, exact factor-2 `lagrangianGradTheta`/`lagrangianGradW`, and `proposition_1`) documented in `## Formalization Notes`.
-
-## Refuted Key Results
-
-- **Remark 1 (`bare_jrnl.tex:709-711`, `arXiv:2203.09090v1`)**: Claims that Theorem 2 implies convergence of the RCG iteration to a local minimizer $\mathbf{\Sigma}^*$ of $L(\mathbf{\Sigma})$ on $\mathcal{M}$. This claim is refuted under all standing and Algorithm 2 hypotheses by `Papers.arxiv_2203_09090.remark1_not_local_minimizer_counterexample` (and replaced with the sharp stationary-accumulation statement `Papers.arxiv_2203_09090.theorem_2_stationary_accumulation`), as logged in `## Formalization Notes`.
-  - Downstream results not formalized (depend on refuted Remark 1): None (all remaining sections of `arXiv:2203.09090v1` are independent and formalized).
 
 ## Module Overview
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,15 +30,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Parameter Schedule Optimization, Overlap Identities, and Monotonicity
 
-This module formalizes the analytical core of Section 3.1 of Li & Shang (arXiv:2209.04162):
+This module formalizes the analytical core of Section 3.1 of Li & Shang (`arXiv:2209.04162v1`):
 
-- **Schedule optimization** (`eq:theta`, `main.tex:350–379`): maximizing
+- **Schedule optimization** (Eq. (4), `main.tex:350–379`): maximizing
   `G(X, r) = ∏_{i=0}^r cos(ϑ_i)` over nonnegative `ϑ_i` summing to `θ_tot ∈ (0, π/2]` via
   concavity of `log ∘ cos` on `[0, π/2)`.
-- **Overlap reduction** (`eq:9`, `eq:ab`, `main.tex:380–400`): exact identity
+- **Overlap reduction** (Eqs. (5)–(6), `main.tex:380–400`): exact identity
   `β_k^i = (sin(θ_i - θ_{i-1}) / sin θ_i) α_{k,0}^i` and `‖β_k^i‖ ≤ ‖α_{k,0}^i‖`.
 - **Repaired and small-`π_g` interpolation schedules** (`main.tex:379, 619`), together with
-  compiling Case-1 counterexamples showing that `s_1 < 0` in the paper's uniform-from-`0`
+  compiling counterexamples showing that `s_1 < 0` in the paper's uniform-from-`0`
   schedule whenever `π_g > sin²(π / (2(r+1)))` and that `√((1 - s)/s) > 1` for `s < 1/2`
   (`main.tex:324`).
 - **No-soufflé monotonicity and convergence** (`main.tex:466–481`): `f(r) = cos^r(π/(2r))` is
@@ -120,7 +120,7 @@ private theorem cos_le_one_sub_sq_div_two_add_pow_four {x : ℝ} (hx : 0 ≤ x) 
     simpa using h0
   linarith
 
-/-! ## Schedule optimization (`eq:theta`, `main.tex:350–379`) -/
+/-! ## Schedule optimization (Eq. (4), `main.tex:350–379`) -/
 
 /-- `log ∘ cos` is concave on `[0, π / 2)`. -/
 theorem concaveOn_log_cos :
@@ -149,7 +149,7 @@ theorem concaveOn_log_cos :
       ⟨by linarith [hy.1, Real.pi_pos], hy.2⟩
     exact neg_le_neg (Real.strictMonoOn_tan.monotoneOn hx' hy' hxy)
 
-/-- **Schedule Optimization (`eq:theta`, `main.tex:350–379`)**:
+/-- **Schedule Optimization (Eq. (4), `main.tex:350–379`)**:
 For any `r : ℕ` and nonnegative angle increments `ϑ : Fin (r + 1) → ℝ` with total sum
 `∑ i, ϑ i = θ_tot ∈ (0, π / 2]`, the product `∏ i, cos (ϑ i)` is maximized when all increments
 are equal to `θ_tot / (r + 1)`. -/
@@ -212,7 +212,7 @@ theorem cos_prod_le_cos_avg {r : ℕ} {ϑ : Fin (r + 1) → ℝ} {θ_tot : ℝ}
     rw [hzero]
     exact pow_nonneg havg_cos_nn _
 
-/-- Specialization of `cos_prod_le_cos_avg` to `θ_tot = π / 2` (`eq:theta`, `main.tex:377`). -/
+/-- Specialization of `cos_prod_le_cos_avg` to `θ_tot = π / 2` (Eq. (4), `main.tex:377`). -/
 theorem cos_prod_le_cos_pi_div {r : ℕ} {ϑ : Fin (r + 1) → ℝ}
     (hnn : ∀ i, 0 ≤ ϑ i) (hsum : ∑ i : Fin (r + 1), ϑ i = Real.pi / 2) :
     ∏ i : Fin (r + 1), Real.cos (ϑ i) ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) := by
@@ -464,9 +464,9 @@ theorem interpAngle_unmarkedParam {V : Type*} {π : PMF V} {g : V}
   interpAngle_interpParamOfAngle hgpos hglt
     (unmarkedAngle_mem_Ico hsmall i).1 (unmarkedAngle_mem_Ico hsmall i).2.le
 
-/-! ### Case-1 counterexamples to `main.tex:324` and `main.tex:379, 619` -/
+/-! ### Counterexamples to `main.tex:324` and `main.tex:379, 619` -/
 
-/-- **Case-1 counterexample (`main.tex:324`)**: the formula `cos θ_i = √((1 - s_i) / s_i)` written
+/-- **Counterexample (`main.tex:324`)**: the formula `cos θ_i = √((1 - s_i) / s_i)` written
 at `main.tex:324` exceeds `1` for `s_i = 1 / 4 ∈ (0, 1)` (the correct formula is `main.tex:616`,
 proved in `cos_interpAngle`). -/
 theorem counterexample_line324_cos_formula :
@@ -475,7 +475,7 @@ theorem counterexample_line324_cos_formula :
   rw [h, ← Real.sqrt_one]
   exact Real.sqrt_lt_sqrt zero_le_one (by norm_num)
 
-/-- **Case-1 counterexample (`main.tex:379, 619`)**: for `π_g = 1 / 2` (e.g. uniform distribution
+/-- **Counterexample (`main.tex:379, 619`)**: for `π_g = 1 / 2` (e.g. uniform distribution
 on `K_2`) and `r = 11`, the paper's formula `s_1 = (1 - π_g / sin²(π / (2(r+1)))) / (1 - π_g)`
 is strictly negative and therefore outside `[0, 1]`. -/
 theorem counterexample_unmarked_param_neg :
@@ -490,7 +490,7 @@ theorem counterexample_unmarked_param_neg :
     (one_lt_div (pow_pos hsin_pos 2)).mpr hsq_lt
   exact div_neg_of_neg_of_pos (by linarith) (by norm_num)
 
-/-! ## Overlap reduction identities (`eq:9` and `eq:ab`, `main.tex:380–400`) -/
+/-! ## Overlap reduction identities (Eqs. (5) and (6), `main.tex:380–400`) -/
 
 /-- Trigonometric identity `cos θ_prev - sin θ_prev * (cos θ_cur / sin θ_cur) =
 sin (θ_cur - θ_prev) / sin θ_cur`. -/
@@ -515,7 +515,7 @@ theorem cos_sub_sin_mul_cot_mem_Icc {θ_prev θ_cur : ℝ}
     exact Real.sin_le_sin_of_le_of_le_pi_div_two
       (by linarith [Real.pi_pos]) hpi (by linarith)
 
-/-- **Overlap identity (`eq:9`, `main.tex:388–396`)**:
+/-- **Overlap identity (Eq. (5), `main.tex:388–396`)**:
 If `ψ` is orthogonal to `cos θ_cur |π̄⟩ + sin θ_cur |g⟩` and `sin θ_cur ≠ 0`, then
 `⟨ψ, cos θ_prev |π̄⟩ + sin θ_prev |g⟩⟩ = (cos θ_prev - sin θ_prev · cos θ_cur / sin θ_cur) ⟨ψ, π̄⟩`.
 -/
@@ -542,7 +542,7 @@ theorem inner_ortho_angle_eq_ratio {V : Type*} [Fintype V] [DecidableEq V]
   push_cast
   ring
 
-/-- **Overlap bound (`eq:ab`, `main.tex:397–400`)**:
+/-- **Overlap bound (Eq. (6), `main.tex:397–400`)**:
 For any `0 ≤ θ_prev ≤ θ_cur ≤ π / 2` with `0 < θ_cur`, if `ψ` is orthogonal to
 `cos θ_cur |π̄⟩ + sin θ_cur |g⟩`, then
 `‖⟨ψ, cos θ_prev |π̄⟩ + sin θ_prev |g⟩⟩‖ ≤ ‖⟨ψ, π̄⟩‖`. -/
@@ -755,9 +755,9 @@ theorem tendsto_cos_pow_atTop :
           _ = Real.pi / 2 := div_one _⟩)
       (Real.cos_le_one _)
 
-/-! ## Sharp `4 / 5` threshold and Case-1 counterexample (`main.tex:481`) -/
+/-! ## Sharp `4 / 5` threshold and counterexample (`main.tex:481`) -/
 
-/-- **Case-1 counterexample to `r ≥ 10` (`main.tex:481`)**:
+/-- **Counterexample to `r ≥ 10` (`main.tex:481`)**:
 At `r = 10`, the squared ideal amplitude `(cos(π / 22)^11)^2 ≈ 0.798456 < 4 / 5`, so the lower
 bound `(cos^{r+1}(π / (2(r+1))) - ε)^2` cannot exceed `4 / 5` at `r = 10` for any `ε ≥ 0`. -/
 theorem counterexample_r10_lt_four_fifths :

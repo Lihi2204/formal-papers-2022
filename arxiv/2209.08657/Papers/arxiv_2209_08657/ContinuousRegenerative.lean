@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ import TauCeti.Probability.Renewal.StrongLaw
 Continuous-time regenerative processes, renewal-reward strong law of large numbers
 (Proposition 2.1), and central limit theorem (Proposition 2.2, with Smith's 1955 centered variance
 and a counterexample to the uncentered verbatim variance formula) for Owen Shen,
-*Online Regenerative Learning* (`arXiv:2209.08657v1`).
+*Online Regenerative Learning* (`arXiv:2209.08657v2`).
 
 ## Main declarations
 
@@ -44,14 +44,14 @@ and a counterexample to the uncentered verbatim variance formula) for Owen Shen,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.08657v1`):
+- `main.tex` (`arXiv:2209.08657v2`):
   Section 2, Proposition 2.1 (L260–268: `regen_lln_continuous`) and Proposition 2.2
   (L270–281: `regen_clt_continuous`, `not_regen_clt_continuous_verbatim`).
 
 ## Formalization notes
 
 See `Papers/arxiv-2209.08657/README.md` (`## Formalization Notes`) and
-`not_regen_clt_continuous_verbatim`: Proposition 2.2 (`main.tex:270-281`, `arXiv:2209.08657v1`)
+`not_regen_clt_continuous_verbatim`: Proposition 2.2 (`main.tex:270-281`, `arXiv:2209.08657v2`)
 states an uncentered variance `Var[R₀] / E[τ₀]` rather than Smith's centered variance
 `Var[R₀ - α τ₀] / E[τ₀]`, and inserts an extraneous `t⁻¹` inside the parentheses on the
 left-hand side.
@@ -692,7 +692,7 @@ theorem regen_clt_continuous {Ω α : Type*} [MeasurableSpace Ω] {μ : Measure 
     _ < η := by linarith [hnull_arr]
 
 /-- **Source-statement counterexample to the verbatim Proposition 2.2 variance formula**
-(`arXiv:2209.08657v1`, L270–281): for constant `f ≡ 1` and i.i.d. cycle lengths
+(`arXiv:2209.08657v2`, L270–281): for constant `f ≡ 1` and i.i.d. cycle lengths
 `τ_k ∈ {1, 2}` (fair coin), `P.cycleMean = 1`, the centered CLT fluctuation is identically `0`
 with Smith variance `Var[R₀ - α τ₀] / E[τ₀] = 0`, whereas the verbatim uncentered variance
 `Var[R₀] / E[τ₀] = 1 / 6 > 0` and `(E[∫_{T₀}^{T₁} f(X(s))² ds]) / E[τ₀] = 1 > 0`, so convergence

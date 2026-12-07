@@ -20,7 +20,7 @@ import Papers.arxiv_2210_02280.MockThetaProp71
 This module defines the functions $G^{(i)[m,p]\,\ast}(\tau, z)$ and their indefinite theta-series
 coefficients $g_k^{(i)[m,p]\,\ast}(\tau)$, proves summability of the block coefficients, and
 establishes the $S$- and $T$-transformations of $G^{(i)[m,p]\,\ast}(\tau, z)$ in
-Minoru Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`).
+Minoru Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Minoru Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Sections
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Sections
 9.1--9.2, lines 4397--4547, together with the explicit coefficient formulas in Section 9.3
 (Proposition 9.4).
 

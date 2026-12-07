@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Tran, Sansen Wei, Claire Donnat, "The
    Generalized Elastic Net for least squares regression with network-aligned signal and
-   correlated design", arXiv:2211.00292 (v1), https://arxiv.org/abs/2211.00292, DOI:
+   correlated design", arXiv:2211.00292 (v2), https://arxiv.org/abs/2211.00292, DOI:
    https://doi.org/10.1109/TSIPN.2025.3617171. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,13 +25,13 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 Formalizes the uniform restricted eigenvalue (RE) lower bound for random Gaussian designs with
 correlated `N(0, covMat)` rows and its quadratic corollary
-for the augmented design `\tilde{X}` from `arXiv:2211.00292v1`.
+for the augmented design `\tilde{X}` from `arXiv:2211.00292v2`.
 
 ## Source correspondence
-- `arXiv:2211.00292v1`, Section 2.1 `\label{lem:re}` and Appendix A `\label{lem:re-app}`:
+- `arXiv:2211.00292v2`, Section 2.1 `\label{lem:re}` and Appendix A `\label{lem:re-app}`:
   `reConst1`, `reConst2`, `reConst1_pos`, `reConst2_pos`, `probReal_restricted_eigenvalue_proj`,
   `probReal_restricted_eigenvalue`, `IsGaussianDesignModel.probReal_restricted_eigenvalue`.
-- `arXiv:2211.00292v1`, Appendix A `\label{cor:re}`: `probReal_restricted_eigenvalue_sq_proj`,
+- `arXiv:2211.00292v2`, Appendix A `\label{cor:re}`: `probReal_restricted_eigenvalue_sq_proj`,
   `probReal_augDesign_restricted_eigenvalue_proj`, `probReal_augDesign_restricted_eigenvalue`,
   `IsGaussianDesignModel.probReal_augDesign_restricted_eigenvalue`.
 

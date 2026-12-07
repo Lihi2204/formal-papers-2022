@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Benfenati, Alessio Marta, "A
    singular Riemannian geometry approach to Deep Neural Networks I. Theoretical foundations",
-   arXiv:2201.09656 (v1), https://arxiv.org/abs/2201.09656. Original paper copyright (c) 2021
+   arXiv:2201.09656 (v2), https://arxiv.org/abs/2201.09656. Original paper copyright (c) 2021
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 This module formalizes a full-rank $1 \to 2 \to 1$ smooth softplus neural network refuting the
 Section 4 claims of Alessandro Benfenati and Alessio Marta, *A singular Riemannian geometry
-approach to Deep Neural Networks I. Theoretical foundations* (`arXiv:2201.09656v1`), that
+approach to Deep Neural Networks I. Theoretical foundations* (`arXiv:2201.09656v2`), that
 Assumption 2 (`\label{as_2}`) alone makes the composite network map $\mathcal{N}$ a submersion,
 that $\dim \ker g^{(0)}$ is constant, or that an embedding layer reflects metric equivalence
 $\sim_1$ back to $\sim_0$.

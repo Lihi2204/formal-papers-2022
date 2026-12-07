@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. L. Polyakov, "A note on the Canonical
-   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v1),
+   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v2),
    https://arxiv.org/abs/2203.10293. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Order.Fin.Basic
 
 This module formalizes the foundational Section 1 definitions and preliminary properties from
 N. L. Polyakov, *"A note on the Canonical Ramsey Theorem and Ramsey ultrafilters"*
-(`arXiv:2203.10293v1`), under standard Lean axioms:
+(`arXiv:2203.10293v2`), under standard Lean axioms:
 
 1. **Partitions, equivalence relations, and homogeneity**: `IsPartition` (allowing the empty set
    as an optional block), the induced relation `partEquiv` ($\approx_{\mathcal{P}}$), and
@@ -52,7 +52,7 @@ N. L. Polyakov, *"A note on the Canonical Ramsey Theorem and Ramsey ultrafilters
 
 ## Source correspondence
 
-Corresponds to Section 1 of `main.tex` (`arXiv:2203.10293v1`,
+Corresponds to Section 1 of `main.tex` (`arXiv:2203.10293v2`,
 lines 54–128):
 - Partitions, $\approx_{\mathcal{P}}$, and Definition 1 (homogeneity): `IsPartition`, `partEquiv`,
   `IsHomogeneous`.

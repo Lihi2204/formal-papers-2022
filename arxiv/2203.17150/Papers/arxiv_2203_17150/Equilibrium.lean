@@ -13,6 +13,9 @@ module
 
 public import Papers.arxiv_2203_17150.NetworkModel
 
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+
 /-!
 # User Equilibria and Efficiency of Market-Clearing Tolls
 
@@ -54,7 +57,7 @@ Formalizes Sections 3.1–3.2 of `Arxiv_March_2022.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_17150
 
@@ -69,6 +72,7 @@ variable {V : Type*} {Q : V → V → Type*} [Fintype V] [∀ a b, Fintype (Q a 
 /-- Atomic user equilibrium under edge tolls `τ`: a binary unit-sum flow `(f, f₀)` in which every
 selected path (`f u P = 1`) and every selected outside option (`f₀ u = 1`) achieves the minimum
 user cost `minUserCost l τ (v u) (lam u) (od u)`. -/
+@[expose]
 def IsEquilibrium (l : TauCeti.Assignment Q ℝ) {U : Type*} (od : U → V × V)
     (v lam : U → ℝ) (τ : TauCeti.Assignment Q ℝ)
     (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=
@@ -120,6 +124,7 @@ end EquilibriumProj
 /-- Non-atomic user equilibrium under edge tolls `τ`: a nonnegative unit-sum flow `(f, f₀)` in
 which every positively used path (`0 < f u P`) and positively used outside option (`0 < f₀ u`)
 attains `minUserCost l τ (v u) (lam u) (od u)`. -/
+@[expose]
 def IsNonAtomicEquilibrium (l : TauCeti.Assignment Q ℝ) {U : Type*} (od : U → V × V)
     (v lam : U → ℝ) (τ : TauCeti.Assignment Q ℝ)
     (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=
@@ -251,6 +256,7 @@ theorem exists_isEquilibrium (l : TauCeti.Assignment Q ℝ) {U : Type*} (od : U 
 /-- Market-clearing tolls and equilibrium flows on a road network `N`: `(f, f₀)` is an atomic
 equilibrium under latencies `N.latency` and tolls `τ`, tolls are nonnegative on every edge,
 aggregate edge flows respect `N.capacity`, and every under-capacity edge carries zero toll. -/
+@[expose]
 def IsMarketClearing {U : Type*} [Fintype U] (N : RoadNetwork V Q) (od : U → V × V)
     (v lam : U → ℝ) (τ : TauCeti.Assignment Q ℝ)
     (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=

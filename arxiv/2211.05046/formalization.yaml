@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2211.05046"
-  description: "Lean 4 formalization of \"Extended explanation of Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in $\\Bbb C^2$ and a discussion of their measure\" (arXiv:2211.05046v2)."
+  description: "Lean 4 formalization of \"Extended explanation of Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in $\\Bbb C^2$ and a discussion of their measure\" (arXiv:2211.05046v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2211.05046"
     source_category: "arxiv"
     arxiv: "2211.05046"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2022-11-09"
     updated_date: "2023-06-17"
 

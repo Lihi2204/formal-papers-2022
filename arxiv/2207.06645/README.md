@@ -1,10 +1,12 @@
 # Estimates for the Nonlinear Viscoelastic Damped Wave Equation on Compact Lie Groups
 
-Formalization in Lean 4 (`v4.36.0`) of Arun Kumar Bhardwaj, Vishvesh Kumar, and Shyam Swarup Mondal, *"Estimates for the nonlinear viscoelastic damped wave equation on compact Lie groups"* (`arXiv:2207.06645v2`, DOI `10.1017/prm.2023.38`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Arun Kumar Bhardwaj, Vishvesh Kumar, and Shyam Swarup Mondal, *"Estimates for the nonlinear viscoelastic damped wave equation on compact Lie groups"* (`arXiv:2207.06645v3`, DOI `10.1017/prm.2023.38`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement and proof discrepancies encountered while formalizing Arun Kumar Bhardwaj, Vishvesh Kumar, and Shyam Swarup Mondal, *"Estimates for the nonlinear viscoelastic damped wave equation on compact Lie groups"* (`arXiv:2207.06645v2`, DOI `10.1017/prm.2023.38`, compiled source `main.tex`, lines 1–949).
+The notes below record mathematical statement and proof discrepancies encountered while formalizing Arun Kumar Bhardwaj, Vishvesh Kumar, and Shyam Swarup Mondal, *"Estimates for the nonlinear viscoelastic damped wave equation on compact Lie groups"* (`arXiv:2207.06645v3`, DOI `10.1017/prm.2023.38`, compiled source `main.tex`, lines 1–949).
 
 ### 1. Intermediate Duhamel $L^2$ Symbol Estimate in Eq. (5.6) at $(i, j) = (1, 1)$
 
@@ -38,7 +40,7 @@ The notes below record mathematical statement and proof discrepancies encountere
 - **Title**: *Estimates for the nonlinear viscoelastic damped wave equation on compact Lie groups*
 - **Author(s)**: Arun Kumar Bhardwaj, Vishvesh Kumar, Shyam Swarup Mondal
 - **Copyright**: Copyright © 2022 Arun Kumar Bhardwaj, Vishvesh Kumar, Shyam Swarup Mondal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.06645v2 (`arXiv:2207.06645v2`); DOI: https://doi.org/10.1017/prm.2023.38; Proceedings of the Royal Society of Edinburgh Section A: Mathematics
+- **Source**: https://arxiv.org/abs/2207.06645v3 (`arXiv:2207.06645v3`); DOI: https://doi.org/10.1017/prm.2023.38; Proceedings of the Royal Society of Edinburgh Section A: Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

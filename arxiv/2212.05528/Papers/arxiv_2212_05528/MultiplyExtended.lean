@@ -29,12 +29,11 @@ Umberto Martínez-Peñas, *Doubly and triply extended MSRD codes* (`arXiv:2212.0
      `finrank_multiplyExtendedCode`, `finrank_subcodeEmb`, `finrank_subcodeI`,
      `subcodeEmb_eq_bot_iff`, `subcodeI_eq_bot_iff`: linear independence of the rows of $G_e$ and
      the dimension formulas $\dim(\mathcal{C}_e) = k$ and $\dim(\mathcal{C}_I) = k + |I| - t$.
-2. **Theorem 1 (`\label{th multiply extended}`, `main.tex:142-176`)**:
+2. **Theorem 1 (`main.tex:142-176`)**:
    - `minWeight_multiplyExtendedCodeEmb`, `minWeight_multiplyExtendedCode`,
      `subcodeDist_multiplyExtendedCodeEmb`, `subcodeDist_multiplyExtendedCode`:
      $d_e(\mathcal{C}_e) = \min \{ d_I + |I| \mid I \subseteq [t] \}$.
-3. **Corollary 1 (`\label{cor multiply singleton}`, `main.tex:180-195`) & Remark 1
-   (`main.tex:197-199`)**:
+3. **Corollary 1 (`main.tex:180-195`) & Remark 2 (`main.tex:197-199`)**:
    - `attainsSingletonBound_multiplyExtendedCodeEmb_iff`,
      `attainsSingletonBound_multiplyExtendedCode_iff`,
      `attainsSingletonBound_multiplyExtendedCodeEmb_iff_ne_bot`,
@@ -42,11 +41,10 @@ Umberto Martínez-Peñas, *Doubly and triply extended MSRD codes* (`arXiv:2212.0
      bound for $d_e$ if and only if every $\mathcal{C}_I$ ($I \subseteq [t]$) attains the Singleton
      bound for $d$.
    - `extWeight_hammingNorm_eq_hammingNorm`, `isMDS_multiplyExtendedCode_self_iff`,
-     `isMDS_multiplyExtendedCode_self_iff_submatrix_det_ne_zero`: Remark 1 specialization when
+     `isMDS_multiplyExtendedCode_self_iff_submatrix_det_ne_zero`: Remark 2 specialization when
      $t = k$ and $d = d_H$, recovering the square-submatrix invertibility characterization of
      systematic MDS generator matrices.
-4. **Subcode inclusion lattice and Proposition 1 (`\label{prop dual lattice}`,
-   `main.tex:201-222`)**:
+4. **Subcode inclusion lattice and Proposition 3 (`main.tex:201-222`)**:
    - `subcodeEmb_sup`, `subcodeEmb_inf`, `subcodeEmb_le_iff`, `subcodeEmb_injective`,
      `subcodeI_sup`, `subcodeI_inf`, `subcodeI_le_iff`, `subcodeI_injective`: the map
      $I \mapsto \mathcal{C}_I$ is a lattice isomorphism onto its image.
@@ -54,7 +52,7 @@ Umberto Martínez-Peñas, *Doubly and triply extended MSRD codes* (`arXiv:2212.0
      `isCodeLatticeEmbedding_subcodeI`, `dualCodeFamily`, `dualCodeFamily_union`,
      `dualCodeFamily_inter`, `dualCodeFamily_le_iff`, `dualCodeFamily_injective`,
      `isCodeLatticeEmbedding_dualCodeFamily`, `isCodeLatticeEmbedding_dualCodeFamily_iff`:
-     Proposition 1 for the dual family $\mathcal{D}_I = (\mathcal{C}_{I^c})^\perp$.
+     Proposition 3 for the dual family $\mathcal{D}_I = (\mathcal{C}_{I^c})^\perp$.
 -/
 
 public section
@@ -129,9 +127,8 @@ def subcodeEmb {k t : ℕ} (g : Fin k → ι → F) (e : Fin t ↪ Fin k) (I : F
 theorem subcodeEmb_def {k t : ℕ} (g : Fin k → ι → F) (e : Fin t ↪ Fin k) (I : Finset (Fin t)) :
     subcodeEmb g e I = Submodule.span F (g '' (subcodeIndexSetEmb e I : Set (Fin k))) := by rfl
 
-/-- The canonical multiply extended generator matrix $G_e$ of Theorem 1
-(`\label{th multiply extended}`, `main.tex:144-153`), placing the $t \times t$ identity matrix on
-the first $t$ rows ($t \le k$). -/
+/-- The canonical multiply extended generator matrix $G_e$ of Theorem 1 (`main.tex:144-153`),
+placing the $t \times t$ identity matrix on the first $t$ rows ($t \le k$). -/
 def multiplyExtendedMatrix {k : ℕ} (g : Fin k → ι → F) (t : ℕ) (ht : t ≤ k) :
     Matrix (Fin k) (ι ⊕ Fin t) F :=
   multiplyExtendedMatrixEmb g (Fin.castLEEmb ht)
@@ -497,7 +494,7 @@ theorem vecMul_multiplyExtendedMatrixEmb_inl_ne_zero {k t : ℕ} {g : Fin k → 
   apply hc
   simp [ha0]
 
-/-- **Theorem 1** (`\label{th multiply extended}`, `main.tex:142-176`, general embedding version):
+/-- **Theorem 1** (`main.tex:142-176`, general embedding version):
 for linearly independent $\mathbf{g}_1, \ldots, \mathbf{g}_k \in F^\iota$ ($k \ge 1$) and any
 weight function `wt`, the minimum distance of the multiply extended code $\mathcal{C}_e$ for the
 extended metric $d_e = d + d_H$ is
@@ -565,8 +562,7 @@ theorem minWeight_multiplyExtendedCodeEmb [DecidableEq F] {k t : ℕ} (hk : 1 �
       _ = extWeight wt (a ᵥ* multiplyExtendedMatrixEmb g e) := by
         rw [extWeight_apply, hammingNorm_vecMul_multiplyExtendedMatrixEmb_inr]
 
-/-- **Theorem 1** (`\label{th multiply extended}`, `main.tex:142-176`, canonical first-$t$-rows
-form):
+/-- **Theorem 1** (`main.tex:142-176`, canonical first-$t$-rows form):
 $$
   d_e(\mathcal{C}_e) = \min \{ d(\mathcal{C}_I) + |I| \mid I \subseteq [t],\,
     \mathcal{C}_I \neq \{0\} \}.
@@ -579,14 +575,14 @@ theorem minWeight_multiplyExtendedCode [DecidableEq F] {k : ℕ} (hk : 1 ≤ k)
         {I : Finset (Fin t) | subcodeI g t ht I ≠ ⊥}) :=
   minWeight_multiplyExtendedCodeEmb hk hli (Fin.castLEEmb ht)
 
-/-- **Theorem 1** (`\label{th multiply extended}`, `main.tex:154`, all-$I \subseteq [t]$ formula
-using `subcodeDist` under `SatisfiesSingletonBound wt`, general embedding version):
+/-- **Theorem 1** (`main.tex:154`, all-$I \subseteq [t]$ formula using `subcodeDist` under
+`SatisfiesLinearSingletonBound wt`, general embedding version):
 $$
   d_e(\mathcal{C}_e) = \min_{I \subseteq [t]} (d_I + |I|).
 $$ -/
 theorem subcodeDist_multiplyExtendedCodeEmb [Fintype ι] [DecidableEq F] {k t : ℕ} (hk : 1 ≤ k)
     {g : Fin k → ι → F} (hli : LinearIndependent F g) (e : Fin t ↪ Fin k)
-    {wt : (ι → F) → ℕ} (hs : SatisfiesSingletonBound wt) :
+    {wt : (ι → F) → ℕ} (hs : SatisfiesLinearSingletonBound wt) :
     minWeight (extWeight wt) (multiplyExtendedCodeEmb g e) =
       Finset.inf' Finset.univ Finset.univ_nonempty
         (fun I : Finset (Fin t) ↦ subcodeDist wt (subcodeEmb g e I) + I.card) := by
@@ -608,7 +604,8 @@ theorem subcodeDist_multiplyExtendedCodeEmb [Fintype ι] [DecidableEq F] {k t : 
           sInf S ≤ minWeight wt (subcodeEmb g e Finset.univ) +
             (Finset.univ : Finset (Fin t)).card :=
         Nat.sInf_le ⟨Finset.univ, huniv_ne, rfl⟩
-      have hsing := (satisfiesSingletonBound_iff wt).mp hs (subcodeEmb g e Finset.univ) huniv_ne
+      have hsing :=
+        (satisfiesLinearSingletonBound_iff wt).mp hs (subcodeEmb g e Finset.univ) huniv_ne
       have hfin := finrank_subcodeEmb hli e Finset.univ
       rw [Finset.card_univ, Fintype.card_fin] at hle_univ hfin
       omega
@@ -622,14 +619,14 @@ theorem subcodeDist_multiplyExtendedCodeEmb [Fintype ι] [DecidableEq F] {k t : 
       (fun J : Finset (Fin t) ↦ subcodeDist wt (subcodeEmb g e J) + J.card)
       (Finset.mem_univ I)
 
-/-- **Theorem 1** (`\label{th multiply extended}`, `main.tex:154`, all-$I \subseteq [t]$ formula
-using `subcodeDist` under `SatisfiesSingletonBound wt`, canonical first-$t$-rows version):
+/-- **Theorem 1** (`main.tex:154`, all-$I \subseteq [t]$ formula using `subcodeDist` under
+`SatisfiesLinearSingletonBound wt`, canonical first-$t$-rows version):
 $$
   d_e(\mathcal{C}_e) = \min_{I \subseteq [t]} (d_I + |I|).
 $$ -/
 theorem subcodeDist_multiplyExtendedCode [Fintype ι] [DecidableEq F] {k : ℕ} (hk : 1 ≤ k)
     {g : Fin k → ι → F} (hli : LinearIndependent F g) (t : ℕ) (ht : t ≤ k)
-    {wt : (ι → F) → ℕ} (hs : SatisfiesSingletonBound wt) :
+    {wt : (ι → F) → ℕ} (hs : SatisfiesLinearSingletonBound wt) :
     minWeight (extWeight wt) (multiplyExtendedCode g t ht) =
       Finset.inf' Finset.univ Finset.univ_nonempty
         (fun I : Finset (Fin t) ↦ subcodeDist wt (subcodeI g t ht I) + I.card) :=
@@ -637,14 +634,13 @@ theorem subcodeDist_multiplyExtendedCode [Fintype ι] [DecidableEq F] {k : ℕ} 
 
 /-! ### Corollary 1: Singleton-Bound Attainment for Multiply Extended Codes (`main.tex:180-195`) -/
 
-/-- **Corollary 1** (`\label{cor multiply singleton}`, `main.tex:180-195`, general embedding
-version): the multiply extended code $\mathcal{C}_e$ attains the Singleton bound for $d_e$ if and
-only if every subcode $\mathcal{C}_I$ ($I \subseteq [t]$) attains the Singleton bound for $d$
-(using the Singleton-normalized convention `AttainsSingletonBoundOrBot` when
-$\mathcal{C}_I = \{0\}$). -/
+/-- **Corollary 1** (`main.tex:180-195`, general embedding version): the multiply extended code
+$\mathcal{C}_e$ attains the Singleton bound for $d_e$ if and only if every subcode $\mathcal{C}_I$
+($I \subseteq [t]$) attains the Singleton bound for $d$ (using the Singleton-normalized convention
+`AttainsSingletonBoundOrBot` when $\mathcal{C}_I = \{0\}$). -/
 theorem attainsSingletonBound_multiplyExtendedCodeEmb_iff [Fintype ι] [DecidableEq F]
     {k t : ℕ} (hk : 1 ≤ k) {g : Fin k → ι → F} (hli : LinearIndependent F g) (e : Fin t ↪ Fin k)
-    {wt : (ι → F) → ℕ} (hwt : IsWeightFn wt) (hs : SatisfiesSingletonBound wt) :
+    {wt : (ι → F) → ℕ} (hwt : IsWeightFn wt) (hs : SatisfiesLinearSingletonBound wt) :
     AttainsSingletonBound (extWeight wt) (multiplyExtendedCodeEmb g e) ↔
       ∀ I : Finset (Fin t), AttainsSingletonBoundOrBot wt (subcodeEmb g e I) := by
   have hCe_ne : multiplyExtendedCodeEmb g e ≠ ⊥ :=
@@ -693,24 +689,24 @@ theorem attainsSingletonBound_multiplyExtendedCodeEmb_iff [Fintype ι] [Decidabl
         simpa using Finset.card_le_univ I
       omega
 
-/-- **Corollary 1** (`\label{cor multiply singleton}`, `main.tex:180-195`, canonical
-first-$t$-rows version): $\mathcal{C}_e$ attains the Singleton bound for $d_e$ if and only if
-every $\mathcal{C}_I$ ($I \subseteq [t]$) attains the Singleton bound for $d$. -/
+/-- **Corollary 1** (`main.tex:180-195`, canonical first-$t$-rows version): $\mathcal{C}_e$
+attains the Singleton bound for $d_e$ if and only if every $\mathcal{C}_I$ ($I \subseteq [t]$)
+attains the Singleton bound for $d$. -/
 theorem attainsSingletonBound_multiplyExtendedCode_iff [Fintype ι] [DecidableEq F]
     {k : ℕ} (hk : 1 ≤ k) {g : Fin k → ι → F} (hli : LinearIndependent F g)
     (t : ℕ) (ht : t ≤ k) {wt : (ι → F) → ℕ} (hwt : IsWeightFn wt)
-    (hs : SatisfiesSingletonBound wt) :
+    (hs : SatisfiesLinearSingletonBound wt) :
     AttainsSingletonBound (extWeight wt) (multiplyExtendedCode g t ht) ↔
       ∀ I : Finset (Fin t), AttainsSingletonBoundOrBot wt (subcodeI g t ht I) :=
   attainsSingletonBound_multiplyExtendedCodeEmb_iff hk hli (Fin.castLEEmb ht) hwt hs
 
-/-- **Corollary 1** (`\label{cor multiply singleton}`, `main.tex:180-195`, nonzero-subcode
-general embedding version): $\mathcal{C}_e$ attains the Singleton bound for $d_e$ if and only if
-every nonzero subcode $\mathcal{C}_I$ ($I \subseteq [t]$, $\mathcal{C}_I \neq \{0\}$) attains the
-Singleton bound for $d$. -/
+/-- **Corollary 1** (`main.tex:180-195`, nonzero-subcode general embedding version):
+$\mathcal{C}_e$ attains the Singleton bound for $d_e$ if and only if every nonzero subcode
+$\mathcal{C}_I$ ($I \subseteq [t]$, $\mathcal{C}_I \neq \{0\}$) attains the Singleton bound for
+$d$. -/
 theorem attainsSingletonBound_multiplyExtendedCodeEmb_iff_ne_bot [Fintype ι] [DecidableEq F]
     {k t : ℕ} (hk : 1 ≤ k) {g : Fin k → ι → F} (hli : LinearIndependent F g) (e : Fin t ↪ Fin k)
-    {wt : (ι → F) → ℕ} (hwt : IsWeightFn wt) (hs : SatisfiesSingletonBound wt) :
+    {wt : (ι → F) → ℕ} (hwt : IsWeightFn wt) (hs : SatisfiesLinearSingletonBound wt) :
     AttainsSingletonBound (extWeight wt) (multiplyExtendedCodeEmb g e) ↔
       ∀ I : Finset (Fin t), subcodeEmb g e I ≠ ⊥ →
         AttainsSingletonBound wt (subcodeEmb g e I) := by
@@ -724,19 +720,19 @@ theorem attainsSingletonBound_multiplyExtendedCodeEmb_iff_ne_bot [Fintype ι] [D
       exact attainsSingletonBoundOrBot_bot wt
     · exact (attainsSingletonBoundOrBot_iff_of_ne_bot hwt hI).mpr (hall I hI)
 
-/-- **Corollary 1** (`\label{cor multiply singleton}`, `main.tex:180-195`, nonzero-subcode
-canonical first-$t$-rows version): $\mathcal{C}_e$ attains the Singleton bound for $d_e$ if and
-only if every nonzero subcode $\mathcal{C}_I$ attains the Singleton bound for $d$. -/
+/-- **Corollary 1** (`main.tex:180-195`, nonzero-subcode canonical first-$t$-rows version):
+$\mathcal{C}_e$ attains the Singleton bound for $d_e$ if and only if every nonzero subcode
+$\mathcal{C}_I$ attains the Singleton bound for $d$. -/
 theorem attainsSingletonBound_multiplyExtendedCode_iff_ne_bot [Fintype ι] [DecidableEq F]
     {k : ℕ} (hk : 1 ≤ k) {g : Fin k → ι → F} (hli : LinearIndependent F g)
     (t : ℕ) (ht : t ≤ k) {wt : (ι → F) → ℕ} (hwt : IsWeightFn wt)
-    (hs : SatisfiesSingletonBound wt) :
+    (hs : SatisfiesLinearSingletonBound wt) :
     AttainsSingletonBound (extWeight wt) (multiplyExtendedCode g t ht) ↔
       ∀ I : Finset (Fin t), subcodeI g t ht I ≠ ⊥ →
         AttainsSingletonBound wt (subcodeI g t ht I) :=
   attainsSingletonBound_multiplyExtendedCodeEmb_iff_ne_bot hk hli (Fin.castLEEmb ht) hwt hs
 
-/-! ### Remark 1: MDS Specialization and Square Submatrix Invertibility (`main.tex:197-199`) -/
+/-! ### Remark 2: MDS Specialization and Square Submatrix Invertibility (`main.tex:197-199`) -/
 
 /-- Extending the Hamming weight `hammingNorm` by `extWeight` yields `hammingNorm` on
 $F^{\iota \oplus \mathrm{Fin}\,t}$ (`main.tex:198`). -/
@@ -746,7 +742,7 @@ theorem extWeight_hammingNorm_eq_hammingNorm [Fintype ι] [DecidableEq F] {t : �
   simp only [extWeight_apply, hammingNorm, Finset.card_filter, Fintype.sum_sum_type,
     Function.comp_apply]
 
-/-- **Remark 1** (`main.tex:197-199`, subcode MDS form): setting $t = k$ and $d = d_H$, the
+/-- **Remark 2** (`main.tex:197-199`, subcode MDS form): setting $t = k$ and $d = d_H$, the
 systematic multiply extended code $\mathcal{C}_e$ is MDS if and only if every subcode
 $\mathcal{C}_I$ ($\varnothing \neq I \subseteq [k]$) is MDS. -/
 theorem isMDS_multiplyExtendedCode_self_iff [Fintype ι] [DecidableEq F] {k : ℕ} (hk : 1 ≤ k)
@@ -758,7 +754,7 @@ theorem isMDS_multiplyExtendedCode_self_iff [Fintype ι] [DecidableEq F] {k : �
     exact extWeight_hammingNorm_eq_hammingNorm c
   rw [← attainsSingletonBound_hammingNorm_iff_isMDS, ← hext,
     attainsSingletonBound_multiplyExtendedCode_iff_ne_bot hk hli k le_rfl
-      isWeightFn_hammingNorm satisfiesSingletonBound_hammingNorm]
+      isWeightFn_hammingNorm satisfiesLinearSingletonBound_hammingNorm]
   refine forall_congr' fun I ↦ ?_
   have hne : subcodeI g k le_rfl I ≠ ⊥ ↔ I.Nonempty := by
     simp [subcodeI_eq_bot_iff hli k le_rfl I, Finset.nonempty_iff_ne_empty]
@@ -780,7 +776,7 @@ private theorem hammingNorm_add_card_zero_eq [Fintype ι] [DecidableEq F] (x : �
         Finset.sum_congr rfl fun p _ ↦ by by_cases h : x p = 0 <;> simp [h]
     _ = Fintype.card ι := by simp
 
-/-- **Remark 1** (`main.tex:198`, MacWilliams–Sloane Ch. 11, Thm. 8): setting $t = k$ and
+/-- **Remark 2** (`main.tex:198`, MacWilliams–Sloane Ch. 11, Thm. 8): setting $t = k$ and
 $d = d_H$, the systematic multiply extended code $\mathcal{C}_e$ with generator matrix
 $(G \mid I_k)$ is MDS if and only if every square submatrix of $G$ is invertible (has nonzero
 determinant). -/
@@ -857,7 +853,7 @@ theorem isMDS_multiplyExtendedCode_self_iff_submatrix_det_ne_zero [Fintype ι] [
       omega
     rw [hfinI]
     refine le_antisymm ?_ ?_
-    · simpa [hfinI] using satisfiesSingletonBound_hammingNorm.minWeight_le hsub_ne
+    · simpa [hfinI] using satisfiesLinearSingletonBound_hammingNorm.minWeight_le hsub_ne
     · rw [le_minWeight_iff hsub_ne]
       intro x hx_mem hx_ne
       by_contra hlt
@@ -1004,7 +1000,7 @@ theorem subcodeI_injective {k : ℕ} {g : Fin k → ι → F} (hli : LinearIndep
     Function.Injective (subcodeI g t ht) :=
   subcodeEmb_injective hli (Fin.castLEEmb ht)
 
-/-! ### Proposition 1: Dual Lattice of Linear Codes (`main.tex:215-222`) -/
+/-! ### Proposition 3: Dual Lattice of Linear Codes (`main.tex:215-222`) -/
 
 /-- A family of linear codes $\mathcal{C}_I \le F^\iota$ ($I \subseteq [t]$) is a lattice
 embedding (a lattice isomorphism onto its image) if $I \mapsto \mathcal{C}_I$ is injective and
@@ -1101,9 +1097,9 @@ theorem dualCodeFamily_injective [Fintype ι] {t : ℕ}
   intro I J h
   exact compl_injective (hC.injective (Submodule.euclideanDual_injective h))
 
-/-- **Proposition 1** (`\label{prop dual lattice}`, `main.tex:215-222`): if
-$I \mapsto \mathcal{C}_I$ ($I \subseteq [t]$) is a lattice isomorphism onto its image, then so is
-the dual family $I \mapsto \mathcal{D}_I = (\mathcal{C}_{I^c})^\perp$. -/
+/-- **Proposition 3** (`main.tex:215-222`): if $I \mapsto \mathcal{C}_I$ ($I \subseteq [t]$) is a
+lattice isomorphism onto its image, then so is the dual family
+$I \mapsto \mathcal{D}_I = (\mathcal{C}_{I^c})^\perp$. -/
 theorem isCodeLatticeEmbedding_dualCodeFamily [Fintype ι] {t : ℕ}
     {C : Finset (Fin t) → TauCeti.LinearCode F ι} (hC : IsCodeLatticeEmbedding C) :
     IsCodeLatticeEmbedding (dualCodeFamily C) where
@@ -1111,9 +1107,9 @@ theorem isCodeLatticeEmbedding_dualCodeFamily [Fintype ι] {t : ℕ}
   map_union := dualCodeFamily_union hC
   map_inter := dualCodeFamily_inter hC
 
-/-- Equivalence form of **Proposition 1** (`\label{prop dual lattice}`, `main.tex:215-222`):
-the dual family $I \mapsto (\mathcal{C}_{I^c})^\perp$ is a lattice isomorphism onto its image if
-and only if $I \mapsto \mathcal{C}_I$ is. -/
+/-- Equivalence form of **Proposition 3** (`main.tex:215-222`): the dual family
+$I \mapsto (\mathcal{C}_{I^c})^\perp$ is a lattice isomorphism onto its image if and only if
+$I \mapsto \mathcal{C}_I$ is. -/
 theorem isCodeLatticeEmbedding_dualCodeFamily_iff [Fintype ι] {t : ℕ}
     (C : Finset (Fin t) → TauCeti.LinearCode F ι) :
     IsCodeLatticeEmbedding (dualCodeFamily C) ↔ IsCodeLatticeEmbedding C := by

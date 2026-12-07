@@ -1,7 +1,9 @@
-# Hilbert-Type Operators Acting Between Weighted Fock Spaces (`arXiv:2205.05210v1`)
+# Hilbert-Type Operators Acting Between Weighted Fock Spaces (`arXiv:2205.05210v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jianjun Jin, Shuan Tang, and Xiaogao Feng, *Hilbert-type operators acting
-between weighted Fock spaces* (`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory* **16**, 103
+between weighted Fock spaces* (`arXiv:2205.05210v5`, *Complex Anal. Oper. Theory* **16**, 103
 (2022)).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ between weighted Fock spaces* (`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory
 - **Title**: *Hilbert-type operators acting between weighted Fock spaces*
 - **Author(s)**: Jianjun Jin, Shuan Tang, Xiaogao Feng
 - **Copyright**: Copyright © 2022 Jianjun Jin, Shuan Tang, Xiaogao Feng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.05210 (`arXiv:2205.05210v1`); DOI:
+- **Source**: https://arxiv.org/abs/2205.05210 (`arXiv:2205.05210v5`); DOI:
   https://doi.org/10.1007/s11785-022-01284-x; Complex Anal. Oper. Theory 16, 103 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -25,7 +27,7 @@ between weighted Fock spaces* (`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory
 
 All compiled definitions, remarks, lemmas, theorems, and propositions in Sections 1–6 of
 `main.tex` are formalized inside `namespace Papers.arxiv_2205_05210`
-with no `sorry`s. Four minor statement discrepancies in `arXiv:2205.05210v1` (Remarks 1.3, 1.4,
+with no `sorry`s. Four minor statement discrepancies in `arXiv:2205.05210v5` (Remarks 1.3, 1.4,
 Lemma 2.1 for $0 < \theta < 1$, and Remark 6.1(3)) are proved false as printed via explicit
 counterexamples and proved in sharply repaired form; see `## Formalization Notes` below.
 
@@ -102,12 +104,12 @@ counterexamples and proved in sharply repaired form; see `## Formalization Notes
 
 ## Formalization Notes
 
-Four minor statement discrepancies in `main.tex` (`arXiv:2205.05210v1`)
+Four minor statement discrepancies in `main.tex` (`arXiv:2205.05210v5`)
 are false as literally printed under the standing hypotheses; none affect the main theorems
 (Theorems 1.5, 1.6, 1.7, Proposition 6.2, or Proposition 6.4). Each is accompanied by a formal
 counterexample and a sharp repaired theorem proved under standard Lean axioms.
 
-### 1. Pointwise Exponential Growth Bound (Remark 1.3, `main.tex:138–142`, `arXiv:2205.05210v1`)
+### 1. Pointwise Exponential Growth Bound (Remark 1.3, `main.tex:138–142`, `arXiv:2205.05210v5`)
 
 - **Printed claim**: For every $\theta > 0$, $\alpha \in \mathbb{R}$, and
   $f \in \mathcal{F}^2_{\theta, \alpha}$, $|f(z)| \le e^{C|z|^2} \|f\|_{\theta, \alpha}$ for all
@@ -124,7 +126,7 @@ counterexample and a sharp repaired theorem proved under standard Lean axioms.
   `Papers.arxiv_2205_05210.exists_norm_apply_le_exp_sq_of_rpow_neg_le_one` establishes the sharp
   prefactor-free criterion under $\theta^{-\alpha} \le 1$.
 
-### 2. Reproducing Kernel at $\alpha = -1$ (Remark 1.4, `main.tex:162`, `arXiv:2205.05210v1`)
+### 2. Reproducing Kernel at $\alpha = -1$ (Remark 1.4, `main.tex:162`, `arXiv:2205.05210v5`)
 
 - **Printed claim**: For $\theta \in \mathbb{N}$ and $\alpha = -1$,
   $K_{\theta, -1}(z, w) = e^{z\overline{w}}(z\overline{w} + \alpha)$.
@@ -137,7 +139,7 @@ counterexample and a sharp repaired theorem proved under standard Lean axioms.
 - **Sharp repair**: `Papers.arxiv_2205_05210.weightedFockKernel_neg_one` (`FockProperties.lean`)
   proves $K_{\theta, -1}(z, w) = e^{z\overline{w}}(z\overline{w} + \theta)$ for all $\theta \in \mathbb{R}$.
 
-### 3. Beta Constant in Schur Weight Bounds for $0 < \theta < 1$ (Lemma 2.1, `main.tex:213–248`, `arXiv:2205.05210v1`)
+### 3. Beta Constant in Schur Weight Bounds for $0 < \theta < 1$ (Lemma 2.1, `main.tex:213–248`, `arXiv:2205.05210v5`)
 
 - **Printed claim** (Lemma 2.1, (2.1)–(2.2)): For all $\theta > 0$ and
   $-1 < \alpha, \beta < 1$,
@@ -158,7 +160,7 @@ counterexample and a sharp repaired theorem proved under standard Lean axioms.
   $B((1 + \beta)/2, (1 - \alpha)/2) + \theta^{-1}$ for all $\theta > 0$, preserving Lemma 2.3 and
   Sections 3–5.
 
-### 4. Property $(\star)$ Exponent for Weighted Bergman Spaces (Remark 6.1(3), `main.tex:470–474`, `arXiv:2205.05210v1`)
+### 4. Property $(\star)$ Exponent for Weighted Bergman Spaces (Remark 6.1(3), `main.tex:470–474`, `arXiv:2205.05210v5`)
 
 - **Printed claim**: For $1 < p < \infty$, $-1 < \alpha < p - 2$, and
   $f(z) = \sum_{n=0}^\infty a_n z^n \in \mathcal{H}(\mathbb{D})$ with non-negative decreasing

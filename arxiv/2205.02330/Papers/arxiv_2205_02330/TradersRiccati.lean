@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the deterministic Riccati equations, characteristic roots, expectation
 ODEs, decoupling shift, integrating factor, and benchmark parameter witness for the finite-horizon
 linear-quadratic Trader's Problem from Section 5.2 and Appendix B.2 of Angiuli, Detering, Fouque,
-Laurière, and Lin (`arXiv:2205.02330v1`):
+Laurière, and Lin (`arXiv:2205.02330v4`):
 
 1. **Parameters and Riccati constants**: `TraderLQParams` (`cAlpha`, `cX`, `cH`, `cG`, `σ`, `T`),
    Riccati auxiliary constants `traderB`, `traderC`, `traderD`, `traderR`, `traderDeltaPlus`,
@@ -55,7 +55,7 @@ Laurière, and Lin (`arXiv:2205.02330v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.02330v1`):
+* `main.tex` (`arXiv:2205.02330v4`):
   *  (Section 5.2): LQ parameters (`TraderLQParams`) and benchmark parameters
     (`benchmarkTraderLQParams`).
   *  (Appendix B.2): Riccati constants, `traderEtaBar`, coupled mean

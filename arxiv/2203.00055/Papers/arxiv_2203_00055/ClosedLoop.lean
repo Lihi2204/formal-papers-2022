@@ -38,18 +38,18 @@ $\ell_2$-gain problem) from Anand and Teixeira (`arXiv:2203.00055`).
 ## Source correspondence
 
 In `arXiv:2203.00055` (`2_Problembackground.tex`, `3_Problem_Formulation.tex`):
-- `\eqref{P}`, `\eqref{C}`, `\eqref{D}`: `processState`, `detectorState`, `perfOut`, `residueOut`.
+- Eq. (3), Eq. (4), Eq. (6): `processState`, `detectorState`, `perfOut`, `residueOut`.
 - Assumption 2.1, Assumption 2.2, Assumption 2.3:
   `IsControllablePlant`, `IsInvertibleBC`, zero-initial-state `clPerfOut`/`clResidueOut`.
-- `\eqref{system:CL}`: `clA`, `clB`, `clCp`, `clCr`, `clTraj`, `closedLoop_eq_coupled`.
-- `\eqref{opti_oog_primal}`, `\eqref{eqq4}`: `horizonEnergy`, `oogPrimal`, `detOOGPrimal`.
+- Eq. (7): `clA`, `clB`, `clCp`, `clCr`, `clTraj`, `closedLoop_eq_coupled`.
+- Eq. (8), Eq. (10): `horizonEnergy`, `oogPrimal`, `detOOGPrimal`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -69,7 +69,7 @@ structure UncertainPlant (n_x : ℕ) (Ω : Type*) where
   /-- Measurement output matrix $C$. -/
   C : Matrix (Fin n_x) (Fin n_x) ℝ
   /-- Virtual performance output matrix $C_J$. -/
-  C_J : Matrix (Fin n_x) (Fin n_x) ℝ
+  CJ : Matrix (Fin n_x) (Fin n_x) ℝ
   /-- Detector observer gain $L$. -/
   L : Matrix (Fin n_x) (Fin n_x) ℝ
   /-- Parametric uncertainty perturbation $\Delta A(\delta)$. -/
@@ -87,7 +87,7 @@ def UncertainPlant.plantMatrix (sys : UncertainPlant n_x Ω) (δ : Ω) :
 
 /-- Definitional formula for `UncertainPlant.plantMatrix`. -/
 theorem plantMatrix_def (sys : UncertainPlant n_x Ω) (δ : Ω) :
-    sys.plantMatrix δ = sys.A + sys.ΔA δ := rfl
+    sys.plantMatrix δ = sys.A + sys.ΔA δ := by rfl
 
 /-- At `sys.zeroΩ`, `UncertainPlant.plantMatrix` equals `sys.A`. -/
 @[simp, grind =]
@@ -101,7 +101,7 @@ def IsControllablePlant (sys : UncertainPlant n_x Ω) (Ω_set : Set Ω) : Prop :
 /-- Definitional proposition for `IsControllablePlant`. -/
 theorem isControllablePlant_def (sys : UncertainPlant n_x Ω) (Ω_set : Set Ω) :
     IsControllablePlant sys Ω_set =
-      (∀ δ ∈ Ω_set, Matrix.IsControllable (sys.plantMatrix δ) sys.B) := rfl
+      (∀ δ ∈ Ω_set, Matrix.IsControllable (sys.plantMatrix δ) sys.B) := by rfl
 
 /-- Characterization of `IsControllablePlant` by pointwise controllability on `Ω_set`. -/
 @[simp, grind =]
@@ -114,7 +114,7 @@ def IsInvertibleBC (sys : UncertainPlant n_x Ω) : Prop := IsUnit sys.B.det ∧ 
 
 /-- Definitional proposition for `IsInvertibleBC`. -/
 theorem isInvertibleBC_def (sys : UncertainPlant n_x Ω) :
-    IsInvertibleBC sys = (IsUnit sys.B.det ∧ IsUnit sys.C.det) := rfl
+    IsInvertibleBC sys = (IsUnit sys.B.det ∧ IsUnit sys.C.det) := by rfl
 
 /-- Characterization of `IsInvertibleBC`. -/
 @[simp, grind =]
@@ -122,16 +122,16 @@ lemma isInvertibleBC_iff {sys : UncertainPlant n_x Ω} :
     IsInvertibleBC sys ↔ IsUnit sys.B.det ∧ IsUnit sys.C.det := Iff.rfl
 
 /-- Invertibility of the performance output matrix $C_J$. -/
-def IsInvertibleCJ (sys : UncertainPlant n_x Ω) : Prop := IsUnit sys.C_J.det
+def IsInvertibleCJ (sys : UncertainPlant n_x Ω) : Prop := IsUnit sys.CJ.det
 
 /-- Definitional proposition for `IsInvertibleCJ`. -/
 theorem isInvertibleCJ_def (sys : UncertainPlant n_x Ω) :
-    IsInvertibleCJ sys = IsUnit sys.C_J.det := rfl
+    IsInvertibleCJ sys = IsUnit sys.CJ.det := by rfl
 
 /-- Characterization of `IsInvertibleCJ`. -/
 @[simp, grind =]
 lemma isInvertibleCJ_iff {sys : UncertainPlant n_x Ω} :
-    IsInvertibleCJ sys ↔ IsUnit sys.C_J.det := Iff.rfl
+    IsInvertibleCJ sys ↔ IsUnit sys.CJ.det := Iff.rfl
 
 end Plant
 
@@ -163,7 +163,7 @@ def processState (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (
 @[simp, grind =]
 lemma processState_zero (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) :
-    processState sys δ K x_p0 xhat_p0 a 0 = x_p0 := rfl
+    processState sys δ K x_p0 xhat_p0 a 0 = x_p0 := by rfl
 
 /-- One-step recursion for `processState`. -/
 @[simp, grind =]
@@ -171,7 +171,7 @@ lemma processState_succ (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) (k : ℕ) :
     processState sys δ K x_p0 xhat_p0 a (k + 1) =
       sys.plantMatrix δ *ᵥ processState sys δ K x_p0 xhat_p0 a k +
-        sys.B *ᵥ (K *ᵥ (sys.C *ᵥ processState sys δ K x_p0 xhat_p0 a k) + a k) := rfl
+        sys.B *ᵥ (K *ᵥ (sys.C *ᵥ processState sys δ K x_p0 xhat_p0 a k) + a k) := by rfl
 
 /-- Detector state estimate trajectory $\hat{x}_p[k]$ in the coupled loop. -/
 def detectorState (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
@@ -182,7 +182,7 @@ def detectorState (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) 
 @[simp, grind =]
 lemma detectorState_zero (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) :
-    detectorState sys δ K x_p0 xhat_p0 a 0 = xhat_p0 := rfl
+    detectorState sys δ K x_p0 xhat_p0 a 0 = xhat_p0 := by rfl
 
 /-- One-step recursion for `detectorState`. -/
 @[simp, grind =]
@@ -192,17 +192,17 @@ lemma detectorState_succ (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fi
       sys.A *ᵥ detectorState sys δ K x_p0 xhat_p0 a k +
         sys.B *ᵥ (K *ᵥ (sys.C *ᵥ processState sys δ K x_p0 xhat_p0 a k)) +
         sys.L *ᵥ (sys.C *ᵥ processState sys δ K x_p0 xhat_p0 a k -
-          sys.C *ᵥ detectorState sys δ K x_p0 xhat_p0 a k) := rfl
+          sys.C *ᵥ detectorState sys δ K x_p0 xhat_p0 a k) := by rfl
 
 /-- Virtual performance output $y_p[k] = C_J x_p[k]$ of the coupled loop. -/
 def perfOut (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) (k : ℕ) : Fin n_x → ℝ :=
-  sys.C_J *ᵥ processState sys δ K x_p0 xhat_p0 a k
+  sys.CJ *ᵥ processState sys δ K x_p0 xhat_p0 a k
 
 /-- Definitional formula for `perfOut`. -/
 theorem perfOut_def (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) (k : ℕ) :
-    perfOut sys δ K x_p0 xhat_p0 a k = sys.C_J *ᵥ processState sys δ K x_p0 xhat_p0 a k := rfl
+    perfOut sys δ K x_p0 xhat_p0 a k = sys.CJ *ᵥ processState sys δ K x_p0 xhat_p0 a k := by rfl
 
 /-- Detector residue output $y_r[k] = C x_p[k] - C \hat{x}_p[k]$ of the coupled loop. -/
 def residueOut (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
@@ -215,7 +215,7 @@ theorem residueOut_def (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin 
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) (k : ℕ) :
     residueOut sys δ K x_p0 xhat_p0 a k =
       sys.C *ᵥ processState sys δ K x_p0 xhat_p0 a k -
-        sys.C *ᵥ detectorState sys δ K x_p0 xhat_p0 a k := rfl
+        sys.C *ᵥ detectorState sys δ K x_p0 xhat_p0 a k := by rfl
 
 /-- Augmented closed-loop transition matrix $A_{cl}^{\Delta}$ on $(x_p, x_p - \hat{x}_p)$. -/
 def clA (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ) :
@@ -225,28 +225,28 @@ def clA (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) 
 /-- Definitional formula for `clA`. -/
 theorem clA_def (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ) :
     clA sys δ K = Matrix.fromBlocks (sys.plantMatrix δ + sys.B * K * sys.C) 0
-      (sys.ΔA δ) (sys.A - sys.L * sys.C) := rfl
+      (sys.ΔA δ) (sys.A - sys.L * sys.C) := by rfl
 
 /-- Augmented closed-loop attack input matrix $B_{cl} = [B^T, B^T]^T$. -/
 def clB (sys : UncertainPlant n_x Ω) : Matrix (Fin n_x ⊕ Fin n_x) (Fin n_x) ℝ :=
   Matrix.fromRows sys.B sys.B
 
 /-- Definitional formula for `clB`. -/
-theorem clB_def (sys : UncertainPlant n_x Ω) : clB sys = Matrix.fromRows sys.B sys.B := rfl
+theorem clB_def (sys : UncertainPlant n_x Ω) : clB sys = Matrix.fromRows sys.B sys.B := by rfl
 
 /-- Augmented closed-loop performance output matrix $C_p = [C_J, 0]$. -/
 def clCp (sys : UncertainPlant n_x Ω) : Matrix (Fin n_x) (Fin n_x ⊕ Fin n_x) ℝ :=
-  Matrix.fromCols sys.C_J 0
+  Matrix.fromCols sys.CJ 0
 
 /-- Definitional formula for `clCp`. -/
-theorem clCp_def (sys : UncertainPlant n_x Ω) : clCp sys = Matrix.fromCols sys.C_J 0 := rfl
+theorem clCp_def (sys : UncertainPlant n_x Ω) : clCp sys = Matrix.fromCols sys.CJ 0 := by rfl
 
 /-- Augmented closed-loop residue output matrix $C_r = [0, C]$. -/
 def clCr (sys : UncertainPlant n_x Ω) : Matrix (Fin n_x) (Fin n_x ⊕ Fin n_x) ℝ :=
   Matrix.fromCols 0 sys.C
 
 /-- Definitional formula for `clCr`. -/
-theorem clCr_def (sys : UncertainPlant n_x Ω) : clCr sys = Matrix.fromCols 0 sys.C := rfl
+theorem clCr_def (sys : UncertainPlant n_x Ω) : clCr sys = Matrix.fromCols 0 sys.C := by rfl
 
 /-- Augmented closed-loop state trajectory starting from $(x_p[0], x_p[0] - \hat{x}_p[0])$. -/
 def clTraj (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
@@ -257,20 +257,20 @@ def clTraj (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_
 theorem clTraj_def (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) :
     clTraj sys δ K x_p0 xhat_p0 a =
-      Matrix.controlTrajectory (clA sys δ K) (clB sys) (Sum.elim x_p0 (x_p0 - xhat_p0)) a := rfl
+      Matrix.controlTrajectory (clA sys δ K) (clB sys) (Sum.elim x_p0 (x_p0 - xhat_p0)) a := by rfl
 
 /-- Initial value of `clTraj` at $k = 0$. -/
 @[simp, grind =]
 lemma clTraj_zero (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) :
-    clTraj sys δ K x_p0 xhat_p0 a 0 = Sum.elim x_p0 (x_p0 - xhat_p0) := rfl
+    clTraj sys δ K x_p0 xhat_p0 a 0 = Sum.elim x_p0 (x_p0 - xhat_p0) := by rfl
 
 /-- One-step transition of `clTraj`. -/
 @[simp, grind =]
 lemma clTraj_succ (sys : UncertainPlant n_x Ω) (δ : Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (x_p0 xhat_p0 : Fin n_x → ℝ) (a : ℕ → Fin n_x → ℝ) (k : ℕ) :
     clTraj sys δ K x_p0 xhat_p0 a (k + 1) =
-      clA sys δ K *ᵥ clTraj sys δ K x_p0 xhat_p0 a k + clB sys *ᵥ a k := rfl
+      clA sys δ K *ᵥ clTraj sys δ K x_p0 xhat_p0 a k + clB sys *ᵥ a k := by rfl
 
 /-- Equivalence between the augmented closed-loop state trajectory and the coupled
 process–controller–detector recursion $(x_p[k], x_p[k] - \hat{x}_p[k])$. -/
@@ -325,7 +325,7 @@ def clPerfOut (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
 theorem clPerfOut_def (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω)
     (a : ℕ → Fin n_x → ℝ) (k : ℕ) :
     clPerfOut sys K δ a k =
-      clCp sys *ᵥ Matrix.controlTrajectory (clA sys δ K) (clB sys) 0 a k := rfl
+      clCp sys *ᵥ Matrix.controlTrajectory (clA sys δ K) (clB sys) 0 a k := by rfl
 
 /-- Residue output of the closed-loop system starting from equilibrium $x[0] = 0$. -/
 def clResidueOut (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω)
@@ -336,29 +336,31 @@ def clResidueOut (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) �
 theorem clResidueOut_def (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω)
     (a : ℕ → Fin n_x → ℝ) (k : ℕ) :
     clResidueOut sys K δ a k =
-      clCr sys *ᵥ Matrix.controlTrajectory (clA sys δ K) (clB sys) 0 a k := rfl
+      clCr sys *ᵥ Matrix.controlTrajectory (clA sys δ K) (clB sys) 0 a k := by rfl
 
 /-- At $k = 0$, `clPerfOut` vanishes. -/
 @[simp, grind =]
 lemma clPerfOut_zero (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω)
-    (a : ℕ → Fin n_x → ℝ) : clPerfOut sys K δ a 0 = 0 := by simp [clPerfOut]
+    (a : ℕ → Fin n_x → ℝ) : clPerfOut sys K δ a 0 = 0 := by
+  rw [clPerfOut_def sys]; simp
 
 /-- At $k = 0$, `clResidueOut` vanishes. -/
 @[simp, grind =]
 lemma clResidueOut_zero (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω)
-    (a : ℕ → Fin n_x → ℝ) : clResidueOut sys K δ a 0 = 0 := by simp [clResidueOut]
+    (a : ℕ → Fin n_x → ℝ) : clResidueOut sys K δ a 0 = 0 := by
+  rw [clResidueOut_def sys]; simp
 
 /-- Under zero attack $a = 0$, `clPerfOut` vanishes identically. -/
 @[simp, grind =]
 lemma clPerfOut_zero_attack (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (δ : Ω) : clPerfOut sys K δ 0 = 0 := by
-  ext k i; simp [clPerfOut, Matrix.controlTrajectory_zero_init_zero_control]
+  ext k i; rw [clPerfOut_def sys]; simp [Matrix.controlTrajectory_zero_init_zero_control]
 
 /-- Under zero attack $a = 0$, `clResidueOut` vanishes identically. -/
 @[simp, grind =]
 lemma clResidueOut_zero_attack (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (δ : Ω) : clResidueOut sys K δ 0 = 0 := by
-  ext k i; simp [clResidueOut, Matrix.controlTrajectory_zero_init_zero_control]
+  ext k i; rw [clResidueOut_def sys]; simp [Matrix.controlTrajectory_zero_init_zero_control]
 
 /-- Under zero initial states $x_p[0] = \hat{x}_p[0] = 0$, `clPerfOut` equals `perfOut`. -/
 theorem clPerfOut_eq_perfOut (sys : UncertainPlant n_x Ω) (K : Matrix (Fin n_x) (Fin n_x) ℝ)
@@ -388,7 +390,7 @@ def horizonEnergy (N_h : ℕ) (y : ℕ → Fin n_x → ℝ) : ℝ :=
 
 /-- Definitional formula for `horizonEnergy`. -/
 theorem horizonEnergy_def (N_h : ℕ) (y : ℕ → Fin n_x → ℝ) :
-    horizonEnergy N_h y = ∑ k ∈ Finset.range (N_h + 1), ∑ i : Fin n_x, (y k i) ^ 2 := rfl
+    horizonEnergy N_h y = ∑ k ∈ Finset.range (N_h + 1), ∑ i : Fin n_x, (y k i) ^ 2 := by rfl
 
 /-- Finite-horizon squared $\ell_2$ energy is nonnegative. -/
 theorem horizonEnergy_nonneg (N_h : ℕ) (y : ℕ → Fin n_x → ℝ) : 0 ≤ horizonEnergy N_h y :=
@@ -430,7 +432,7 @@ theorem oogPrimal_def (sys : UncertainPlant n_x Ω) (N_h : ℕ) (ε_r : ℝ)
     (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω) :
     oogPrimal sys N_h ε_r K δ = sSup { val : ℝ | ∃ a : ℕ → Fin n_x → ℝ,
       horizonEnergy N_h (clResidueOut sys K δ a) ≤ ε_r ∧
-        val = horizonEnergy N_h (clPerfOut sys K δ a) } := rfl
+        val = horizonEnergy N_h (clPerfOut sys K δ a) } := by rfl
 
 /-- Deterministic primal OOG $q(K, 0)$ at nominal uncertainty `sys.zeroΩ`. -/
 noncomputable def detOOGPrimal (sys : UncertainPlant n_x Ω) (N_h : ℕ) (ε_r : ℝ)
@@ -439,7 +441,7 @@ noncomputable def detOOGPrimal (sys : UncertainPlant n_x Ω) (N_h : ℕ) (ε_r :
 /-- Definitional formula for `detOOGPrimal`. -/
 theorem detOOGPrimal_def (sys : UncertainPlant n_x Ω) (N_h : ℕ) (ε_r : ℝ)
     (K : Matrix (Fin n_x) (Fin n_x) ℝ) :
-    detOOGPrimal sys N_h ε_r K = oogPrimal sys N_h ε_r K sys.zeroΩ := rfl
+    detOOGPrimal sys N_h ε_r K = oogPrimal sys N_h ε_r K sys.zeroΩ := by rfl
 
 private def vecNormSq {α : Type*} [Fintype α] (v : α → ℝ) : ℝ := ∑ i : α, (v i) ^ 2
 
@@ -577,45 +579,32 @@ theorem oogPrimalSet_bddAbove (sys : UncertainPlant n_x Ω) (hBC : IsInvertibleB
   exact hsum.trans (mul_le_mul_of_nonneg_left ha_res
     (Finset.sum_nonneg fun k _ ↦ mul_nonneg (matFrobSq_nonneg _) (hC_nn k)))
 
-/-- For $\varepsilon_r \ge 0$, `oogPrimal` is nonnegative. -/
-theorem oogPrimal_nonneg (sys : UncertainPlant n_x Ω) (N_h : ℕ) {ε_r : ℝ} (hε : 0 ≤ ε_r)
-    (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω) : 0 ≤ oogPrimal sys N_h ε_r K δ := by
+/-- For $\varepsilon_r \ge 0$ and invertible $B, C$, `oogPrimal` is nonnegative. -/
+theorem oogPrimal_nonneg (sys : UncertainPlant n_x Ω) (hBC : IsInvertibleBC sys) (N_h : ℕ)
+    {ε_r : ℝ} (hε : 0 ≤ ε_r) (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω) :
+    0 ≤ oogPrimal sys N_h ε_r K δ := by
   rw [oogPrimal_def]
-  by_cases hBdd : BddAbove { val : ℝ | ∃ a : ℕ → Fin n_x → ℝ,
-      horizonEnergy N_h (clResidueOut sys K δ a) ≤ ε_r ∧
-        val = horizonEnergy N_h (clPerfOut sys K δ a) }
-  · exact le_csSup hBdd ⟨0, by simpa using hε, by simp⟩
-  · rw [Real.sSup_of_not_bddAbove hBdd]
+  exact le_csSup (oogPrimalSet_bddAbove sys hBC N_h ε_r K δ) ⟨0, by simpa using hε, by simp⟩
 
-/-- The primal OOG `oogPrimal` is monotonically nondecreasing in $\varepsilon_r$, provided the
-upper feasible objective set is bounded above. -/
+/-- The primal OOG `oogPrimal` is monotonically nondecreasing in $\varepsilon_r \ge 0$, provided
+the upper feasible objective set is bounded above. -/
 theorem oogPrimal_mono_threshold (sys : UncertainPlant n_x Ω) (N_h : ℕ) {ε₁ ε₂ : ℝ}
-    (hε : ε₁ ≤ ε₂) (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω)
+    (hε₁ : 0 ≤ ε₁) (hε : ε₁ ≤ ε₂) (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω)
     (hBdd : BddAbove { val : ℝ | ∃ a : ℕ → Fin n_x → ℝ,
       horizonEnergy N_h (clResidueOut sys K δ a) ≤ ε₂ ∧
         val = horizonEnergy N_h (clPerfOut sys K δ a) }) :
     oogPrimal sys N_h ε₁ K δ ≤ oogPrimal sys N_h ε₂ K δ := by
   rw [oogPrimal_def, oogPrimal_def]
-  set S₁ := { val : ℝ | ∃ a : ℕ → Fin n_x → ℝ,
-    horizonEnergy N_h (clResidueOut sys K δ a) ≤ ε₁ ∧
-      val = horizonEnergy N_h (clPerfOut sys K δ a) }
-  set S₂ := { val : ℝ | ∃ a : ℕ → Fin n_x → ℝ,
-    horizonEnergy N_h (clResidueOut sys K δ a) ≤ ε₂ ∧
-      val = horizonEnergy N_h (clPerfOut sys K δ a) }
-  by_cases hne₁ : S₁.Nonempty
-  · exact csSup_le_csSup hBdd hne₁ fun val ⟨a, ha, hval⟩ ↦ ⟨a, ha.trans hε, hval⟩
-  · rw [Set.not_nonempty_iff_eq_empty.mp hne₁, Real.sSup_empty]
-    by_cases hne₂ : S₂.Nonempty
-    · obtain ⟨v, a, ha, rfl⟩ := hne₂
-      exact (horizonEnergy_nonneg N_h _).trans (le_csSup hBdd ⟨a, ha, rfl⟩)
-    · rw [Set.not_nonempty_iff_eq_empty.mp hne₂, Real.sSup_empty]
+  exact csSup_le_csSup hBdd ⟨0, 0, by simpa using hε₁, by simp⟩
+    fun val ⟨a, ha, hval⟩ ↦ ⟨a, ha.trans hε, hval⟩
 
-/-- Threshold monotonicity of `oogPrimal` under invertibility of $B$ and $C$. -/
+/-- Threshold monotonicity of `oogPrimal` for $\varepsilon_1 \ge 0$ under invertibility of $B$ and
+$C$. -/
 theorem oogPrimal_mono_threshold_of_invertibleBC (sys : UncertainPlant n_x Ω)
-    (hBC : IsInvertibleBC sys) (N_h : ℕ) {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂)
+    (hBC : IsInvertibleBC sys) (N_h : ℕ) {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (hε : ε₁ ≤ ε₂)
     (K : Matrix (Fin n_x) (Fin n_x) ℝ) (δ : Ω) :
     oogPrimal sys N_h ε₁ K δ ≤ oogPrimal sys N_h ε₂ K δ :=
-  oogPrimal_mono_threshold sys N_h hε K δ (oogPrimalSet_bddAbove sys hBC N_h ε₂ K δ)
+  oogPrimal_mono_threshold sys N_h hε₁ hε K δ (oogPrimalSet_bddAbove sys hBC N_h ε₂ K δ)
 
 /-- Under invertibility of $B$ and $C$, vanishing closed-loop residue output over $[0, N_h]$
 forces $a[k] = 0$ for all $k < N_h$. -/

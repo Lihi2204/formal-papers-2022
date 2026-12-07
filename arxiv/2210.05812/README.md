@@ -1,10 +1,12 @@
-# Cramér–Rao Lower Bound Optimization for Hidden Moving Target Sensing via Multi-IRS-Aided Radar (`arXiv:2210.05812v1`)
+# Cramér–Rao Lower Bound Optimization for Hidden Moving Target Sensing via Multi-IRS-Aided Radar (`arXiv:2210.05812v3`)
 
-Lean 4 formalization of Zahra Esmaeilbeig, Kumar Vijay Mishra, Arian Eamaz, and Mojtaba Soltanalian, *"Cramér–Rao Lower Bound Optimization for Hidden Moving Target Sensing via Multi-IRS-Aided Radar"* (`arXiv:2210.05812v1`, IEEE Signal Processing Letters, DOI `10.1109/LSP.2022.3224681`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zahra Esmaeilbeig, Kumar Vijay Mishra, Arian Eamaz, and Mojtaba Soltanalian, *"Cramér–Rao Lower Bound Optimization for Hidden Moving Target Sensing via Multi-IRS-Aided Radar"* (`arXiv:2210.05812v3`, IEEE Signal Processing Letters, DOI `10.1109/LSP.2022.3224681`).
 
 ## Formalization Notes
 
-This section records typographical adjustments and modeling conventions made while formalizing `CRLB_IRS.tex` (`arXiv:2210.05812v1`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records typographical adjustments and modeling conventions made while formalizing `CRLB_IRS.tex` (`arXiv:2210.05812v3`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Submatrix Dimensions in Theorem 1 (lines 238–243)
 
@@ -48,7 +50,7 @@ This section records typographical adjustments and modeling conventions made whi
 - **Title**: *Cramer-Rao Lower Bound Optimization for Hidden Moving Target Sensing via Multi-IRS-Aided Radar*
 - **Author(s)**: Zahra Esmaeilbeig, Kumar Vijay Mishra, Arian Eamaz, Mojtaba Soltanalian
 - **Copyright**: Copyright © 2022 Zahra Esmaeilbeig, Kumar Vijay Mishra, Arian Eamaz, Mojtaba Soltanalian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.05812 (`arXiv:2210.05812v1`); DOI: https://doi.org/10.1109/LSP.2022.3224681; arXiv eess.SP (2022)
+- **Source**: https://arxiv.org/abs/2210.05812 (`arXiv:2210.05812v3`); DOI: https://doi.org/10.1109/LSP.2022.3224681; arXiv eess.SP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

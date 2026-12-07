@@ -25,9 +25,9 @@ import TauCeti.Geometry.Manifold.VectorBundle.LocalFrame
 /-!
 # Pullback Naturality of Hodge Raising, Lowering, and Galilean/Carrollian Structures
 
-Formalization of Section 3.3 (, `\eqref{*compfree}`–`\eqref{f*ofvolforms}`) of
+Formalization of Section 3.3 (`Eq. (28)`–`Eq. (36)`) of
 Fecko (2024): between-manifold diffeomorphism pullbacks, pointwise naturality of `hodgeRaiseAt` /
-`hodgeLowerAt`, smooth pullback naturality (`\eqref{f^**_g}`) of `SmoothForm.hodgeRaise` /
+`hodgeLowerAt`, smooth pullback naturality (`Eq. (31)`) of `SmoothForm.hodgeRaise` /
 `SmoothForm.hodgeLower`, recalled Galilean/Carrollian pullbacks, and rank-1 tensor compatibility.
 -/
 
@@ -517,7 +517,7 @@ theorem contMDiffAt_pullbackDualTopForm {n : ℕ} (hE' : finrank ℝ E' = n + 1)
 
 end DiffeomorphPullbackHelpers
 
-/-! ### 3. General Smooth Pullback Naturality (`\eqref{f^**_g}`) -/
+/-! ### 3. General Smooth Pullback Naturality (`Eq. (31)`) -/
 
 section SmoothPullbackNaturality
 
@@ -561,7 +561,7 @@ theorem SmoothForm.hodgeLower_congr {n p q : ℕ} {hE : finrank ℝ E = n + 1}
       SmoothForm.hodgeLower hE h₂ hh₂ ΩT₂ hΩT₂ hpq α₂ := by
   ext x v; simp only [SmoothForm.hodgeLower_apply_at, hh_eq x, hΩT_eq x, hα_eq]
 
-/-- General smooth pullback naturality of `SmoothForm.hodgeRaise` (`\eqref{f^**_g}`):
+/-- General smooth pullback naturality of `SmoothForm.hodgeRaise` (`Eq. (31)`):
 `f^* (*_{H', Ω'} α') = *_{f^* H', f^* Ω'} (f^* α')` for `f : M ≃ₘ^∞⟮I, I'⟯ M'`. -/
 theorem SmoothForm.mpullback_hodgeRaise {n p q : ℕ}
     (hE : finrank ℝ E = n + 1) (hE' : finrank ℝ E' = n + 1)
@@ -638,22 +638,22 @@ theorem pullback_xi : (G'.pullback f hf_or).xi = pullbackFormBetween f G'.xi :=
 theorem pullback_h (x : M) (α β : TangentSpace I x →L[ℝ] ℝ) : (G'.pullback f hf_or).h x α β =
     G'.h (f x) (α.comp (mfderiv I' I f.symm (f x))) (β.comp (mfderiv I' I f.symm (f x))) :=
   DifferentialGeometry.GalileanManifold.pullback_h G' f hf_or x α β
-/-- Pullback compatibility of the canonical Galilean volume form (`\eqref{f*ofvolforms}`). -/
+/-- Pullback compatibility of the canonical Galilean volume form (`Eq. (36)`). -/
 theorem mpullback_volumeForm :
     pullbackFormBetween f G'.volumeForm = (G'.pullback f hf_or).volumeForm :=
   DifferentialGeometry.GalileanManifold.mpullback_volumeForm G' f hf_or
-/-- Pullback compatibility of the canonical Galilean dual top form (`\eqref{f*ofvolforms}`). -/
+/-- Pullback compatibility of the canonical Galilean dual top form (`Eq. (36)`). -/
 theorem dualTopFormAt_pullback (x : M) (α : Fin (n + 1) → (TangentSpace I x →L[ℝ] ℝ)) :
     G'.dualTopFormAt (f x) (fun j ↦ (α j).comp (mfderiv I' I f.symm (f x))) =
       (G'.pullback f hf_or).dualTopFormAt x α :=
   DifferentialGeometry.GalileanManifold.dualTopFormAt_pullback G' f hf_or x α
-/-- Frame compatibility of the canonical Galilean top polyvector (`\eqref{f*ofvolforms}`). -/
+/-- Frame compatibility of the canonical Galilean top polyvector (`Eq. (36)`). -/
 theorem topPolyvectorAt_pullback_eq (x : M) {e' : Basis (Fin (n + 1)) ℝ (TangentSpace I' (f x))}
     (he' : IsGalileanAdaptedBasisAt G'.xi G'.h o' (f x) e') :
     (G'.pullback f hf_or).topPolyvectorAt x =
       frameTopPolyvector (e'.map (tangentDerivEquiv f x).symm.toLinearEquiv) :=
   DifferentialGeometry.GalileanManifold.topPolyvectorAt_pullback_eq G' f hf_or x he'
-/-- Pullback compatibility of `kField lam = lam • (ξ ⊗ ξ)` (`\eqref{f*ofvolforms}`). -/
+/-- Pullback compatibility of `kField lam = lam • (ξ ⊗ ξ)` (`Eq. (36)`). -/
 theorem kField_pullback (lam : ℝ) (x : M) (v w : TangentSpace I x) :
     G'.kField lam (f x) (mfderiv I I' f x v) (mfderiv I I' f x w) =
       (G'.pullback f hf_or).kField lam x v w := by
@@ -662,7 +662,7 @@ theorem kField_pullback (lam : ℝ) (x : M) (v w : TangentSpace I x) :
       ext i; fin_cases i; rfl,
     show (fun i : Fin 1 ↦ mfderiv I I' f x (![w] i)) = ![mfderiv I I' f x w] by
       ext i; fin_cases i; rfl]
-/-- Adapted-frame pullback compatibility of `kTensor = ξ ⊗ ξ` (`\eqref{f*ofvolforms}`). -/
+/-- Adapted-frame pullback compatibility of `kTensor = ξ ⊗ ξ` (`Eq. (36)`). -/
 theorem kTensor_pullback_adapted (x : M) {e : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
     (he : IsGalileanAdaptedBasisAt (G'.pullback f hf_or).xi (G'.pullback f hf_or).h o x e)
     (a b : Fin (n + 1)) : G'.kTensor (f x) (mfderiv I I' f x (e a)) (mfderiv I I' f x (e b)) =
@@ -694,28 +694,28 @@ theorem pullback_xiTilde (x : M) :
 theorem pullback_hTilde (x : M) (v w : TangentSpace I x) : (C'.pullback f hf_or).hTilde x v w =
     C'.hTilde (f x) (mfderiv I I' f x v) (mfderiv I I' f x w) :=
   DifferentialGeometry.CarrollianManifold.pullback_hTilde C' f hf_or x v w
-/-- Pullback compatibility of the canonical Carrollian volume form (`\eqref{f*ofvolforms}`). -/
+/-- Pullback compatibility of the canonical Carrollian volume form (`Eq. (36)`). -/
 theorem mpullback_volumeForm :
     pullbackFormBetween f C'.volumeForm = (C'.pullback f hf_or).volumeForm :=
   DifferentialGeometry.CarrollianManifold.mpullback_volumeForm C' f hf_or
-/-- Pullback compatibility of the canonical Carrollian dual top form (`\eqref{f*ofvolforms}`). -/
+/-- Pullback compatibility of the canonical Carrollian dual top form (`Eq. (36)`). -/
 theorem dualTopFormAt_pullback (x : M) (α : Fin (n + 1) → (TangentSpace I x →L[ℝ] ℝ)) :
     C'.dualTopFormAt (f x) (fun j ↦ (α j).comp (mfderiv I' I f.symm (f x))) =
       (C'.pullback f hf_or).dualTopFormAt x α :=
   DifferentialGeometry.CarrollianManifold.dualTopFormAt_pullback C' f hf_or x α
-/-- Frame compatibility of the canonical Carrollian top polyvector (`\eqref{f*ofvolforms}`). -/
+/-- Frame compatibility of the canonical Carrollian top polyvector (`Eq. (36)`). -/
 theorem topPolyvectorAt_pullback_eq (x : M) {e' : Basis (Fin (n + 1)) ℝ (TangentSpace I' (f x))}
     (he' : IsCarrollianAdaptedBasisAt C'.xiTilde C'.hTilde o' (f x) e') :
     (C'.pullback f hf_or).topPolyvectorAt x =
       frameTopPolyvector (e'.map (tangentDerivEquiv f x).symm.toLinearEquiv) :=
   DifferentialGeometry.CarrollianManifold.topPolyvectorAt_pullback_eq C' f hf_or x he'
-/-- Pullback compatibility of `kTildeField lam = lam • (ξ̃ ⊗ ξ̃)` (`\eqref{f*ofvolforms}`). -/
+/-- Pullback compatibility of `kTildeField lam = lam • (ξ̃ ⊗ ξ̃)` (`Eq. (36)`). -/
 theorem kTildeField_pullback (lam : ℝ) (x : M) (α β : TangentSpace I x →L[ℝ] ℝ) :
     C'.kTildeField lam (f x) (α.comp (mfderiv I' I f.symm (f x)))
         (β.comp (mfderiv I' I f.symm (f x))) =
       (C'.pullback f hf_or).kTildeField lam x α β := by
   simp only [kTildeField_apply, pullback_xiTilde]; rfl
-/-- Adapted-frame pullback compatibility of `kTildeTensor = ξ̃ ⊗ ξ̃` (`\eqref{f*ofvolforms}`). -/
+/-- Adapted-frame pullback compatibility of `kTildeTensor = ξ̃ ⊗ ξ̃` (`Eq. (36)`). -/
 theorem kTildeTensor_pullback_adapted (x : M) {e : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
     (he : IsCarrollianAdaptedBasisAt (C'.pullback f hf_or).xiTilde
       (C'.pullback f hf_or).hTilde o x e) (a b : Fin (n + 1)) :

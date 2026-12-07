@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 Formalizes the AH-polytope inner approximation linear programs, homothetic comparison,
 block-separable decomposition, and closed-form disaggregation from Feras Al Taha, Tyrone
 Vincent, and Eilyan Bitar, *"An Efficient Method for Quantifying the Aggregate Flexibility of
-Plug-in Electric Vehicle Populations"* (`arXiv:2207.07067v1`), under standard Lean axioms
+Plug-in Electric Vehicle Populations"* (`arXiv:2207.07067v3`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

@@ -45,7 +45,7 @@ for the contraction proof in `LowerBoundZero`.
 
 - Section 5 (`Proof of Theorem \ref{thm:lower-bound_zero}`, equations (5.1)–(5.3), lines
   1173–1213, and unnumbered free-wave bounds, lines 1294–1331) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

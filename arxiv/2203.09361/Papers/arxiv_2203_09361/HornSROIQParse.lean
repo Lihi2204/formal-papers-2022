@@ -1052,7 +1052,7 @@ theorem parseSROIQFormula_eq11 :
 theorem HornSROIQTBox.evenRoles_def (T : HornSROIQTBox) :
     HornSROIQTBox.evenRoles T = (
   T.base.roles.filter fun r => r % 2 == 0
-) := rfl
+  ) := rfl
 
 theorem checkRankDir_def (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : ℕ → Bool) :
     checkRankDir T rank dir = (

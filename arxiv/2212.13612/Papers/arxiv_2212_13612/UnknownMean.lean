@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import TauCeti.Probability.Distributions.InverseGamma.Basic
 # Unknown-Mean Conjugate Bayesian Analysis for Compound-Symmetric Gaussian Models
 
 Formalizes Section 4 (Theorems 4.1 and 4.2) and Appendix A of
-`arXiv:2212.13612v1`, proved unconditionally under
+`arXiv:2212.13612v2`, proved unconditionally under
 standard Lean axioms:
 
 1. **Unknown-mean Gaussian likelihood and sufficient-statistic decomposition**:

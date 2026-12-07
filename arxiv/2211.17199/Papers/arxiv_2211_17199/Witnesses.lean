@@ -57,9 +57,9 @@ def witnessMRM : MRMInstance where
   req_le_card := fun i => by fin_cases i <;> decide
 
 /-- Concrete non-degenerate `2`-agent, `2`-resource, `2`-round `AGInstance` where agent `0` has
-two restriction labels with costs `(2, 3)` and budget `2`, edge `(0, 0)` carries label `0`, and
-edges `(0, 1)` and `(1, 1)` are unlabeled. -/
-def witnessAG : AGInstance where
+two restriction labels with non-integer real costs `(3 / 2, 5 / 2)` and budget `3 / 2`,
+edge `(0, 0)` carries label `0`, and edges `(0, 1)` and `(1, 1)` are unlabeled. -/
+noncomputable def witnessAG : AGInstance where
   n := 2
   m := 2
   k := 2
@@ -67,9 +67,10 @@ def witnessAG : AGInstance where
   req := fun i => if i.val = 0 then 2 else 1
   req_le_card := fun i => by fin_cases i <;> decide
   numLabels := fun i => if i.val = 0 then 2 else 0
-  cost := fun i t => if i.val = 0 then (if t.val = 0 then 2 else 3) else 1
-  cost_pos := fun i t => by by_cases hi : i.val = 0 <;> by_cases ht : t.val = 0 <;> simp [hi, ht]
-  budget := fun i => if i.val = 0 then 2 else 0
+  cost := fun i t => if i.val = 0 then (if t.val = 0 then 3 / 2 else 5 / 2) else 1
+  cost_pos := fun i t => by
+    by_cases hi : i.val = 0 <;> by_cases ht : t.val = 0 <;> simp [hi, ht]
+  budget := fun i => if i.val = 0 then 3 / 2 else 0
   edgeInGR := fun e => decide (e.1.val = 0 ∨ e.2.val = 1)
   edgeLabels := fun i j =>
     if h : i.val = 0 ∧ j.val = 0 then
@@ -162,9 +163,12 @@ theorem witness_ag_ilp_joint :
     · have hi0 : i = ⟨0, by decide⟩ := Fin.ext hi
       subst hi0
       simp only [C, ↓reduceDIte, Finset.sum_singleton]
-      decide
+      dsimp only [witnessAG]
+      norm_num
     · simp only [C, hi, ↓reduceDIte, Finset.sum_empty]
-      exact Nat.zero_le _
+      dsimp only [witnessAG]
+      simp only [hi, ↓reduceIte]
+      norm_num
   let a0 : Fin (witnessAG.inducedMRM C).n := ⟨0, by decide⟩
   let a1 : Fin (witnessAG.inducedMRM C).n := ⟨1, by decide⟩
   let b0 : Fin (witnessAG.inducedMRM C).m := ⟨0, by decide⟩
@@ -305,9 +309,9 @@ theorem witness_languages_joint :
     · have hi0 : i = ⟨0, by decide⟩ := Fin.ext hi
       subst hi0
       simp only [C', ↓reduceDIte, Finset.sum_singleton]
-      decide
-    · simp only [C', hi, ↓reduceDIte, Finset.sum_empty]
-      exact Nat.zero_le _
+      simp [RawAGInstance.toAGInstance, rAG]
+    · simp only [C', hi, ↓reduceDIte, RawAGInstance.toAGInstance]
+      exact Nat.cast_nonneg _
   let u0 : Fin (rAG.toAGInstance.inducedMRM C').n := ⟨0, by decide⟩
   let u1 : Fin (rAG.toAGInstance.inducedMRM C').n := ⟨1, by decide⟩
   let v0 : Fin (rAG.toAGInstance.inducedMRM C').m := ⟨0, by decide⟩

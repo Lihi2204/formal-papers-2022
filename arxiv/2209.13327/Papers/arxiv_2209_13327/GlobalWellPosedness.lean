@@ -54,7 +54,7 @@ Corresponds to `sy1019.tex` (`arXiv:2209.13327`):
 ## Formalization notes
 
 In `Theorem \ref{1.1}` (`sy1019.tex`, lines 182–188,
-`arXiv:2209.13327v1`), `existsUnique_lvBoundarySol` includes the `t = 0` boundary compatibility
+`arXiv:2209.13327v4`), `existsUnique_lvBoundarySol` includes the `t = 0` boundary compatibility
 condition `B u_0 = B v_0 = 0` on `\partial \Omega` (witnessed by
 `counterexample_dirichlet_without_compat`). Additionally, as shown by
 `counterexample_dirichlet_boundary_only_support`, under Dirichlet boundary conditions `u_0 = 0` on

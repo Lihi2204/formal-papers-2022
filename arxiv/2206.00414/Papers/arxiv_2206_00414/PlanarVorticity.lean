@@ -54,7 +54,7 @@ sign identity of `arXiv:2206.00414v2`:
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{subsec:reg1}`, `\label{reg3}`.
+  * Section 6.2, Eq. (6.13).
 
 ## Formalization Notes
 
@@ -317,13 +317,13 @@ theorem isPeriodicITTSolutionOn_timeDerivVec_eq_rhs {d : ℕ} {P : Dimensionless
     {p : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hsol : IsPeriodicITTSolutionOn d P U u p) {t : ℝ} (ht : t ∈ U) :
     timeDerivVec u t = fun y ↦
-      P.α₀ • u t y + P.Re_ν⁻¹ • Δ (u t) y - P.Re_β • (‖u t y‖ ^ 2 • u t y) -
+      P.α₀ • u t y + P.Reν⁻¹ • Δ (u t) y - P.Reβ • (‖u t y‖ ^ 2 • u t y) -
         TauCeti.PDE.directionalConvection (u t) (u t) y - ∇ (p t) y := funext fun y ↦ by
   have hpde := hsol.pde t ht y
   calc timeDerivVec u t y
       = (timeDerivVec u t y + TauCeti.PDE.directionalConvection (u t) (u t) y + ∇ (p t) y) -
           TauCeti.PDE.directionalConvection (u t) (u t) y - ∇ (p t) y := by abel
-    _ = P.α₀ • u t y + P.Re_ν⁻¹ • Δ (u t) y - P.Re_β • (‖u t y‖ ^ 2 • u t y) -
+    _ = P.α₀ • u t y + P.Reν⁻¹ • Δ (u t) y - P.Reβ • (‖u t y‖ ^ 2 • u t y) -
           TauCeti.PDE.directionalConvection (u t) (u t) y - ∇ (p t) y := by rw [hpde]
 
 /-- Smoothness (`C^\infty`) of the dimensionless ITT momentum right-hand side for `C^\infty`
@@ -333,17 +333,17 @@ theorem contDiff_itt_rhs {d : ℕ} (P : DimensionlessITT)
     {p : EuclideanSpace ℝ (Fin d) → ℝ}
     (hu : ContDiff ℝ ∞ u) (hp : ContDiff ℝ ∞ p) :
     ContDiff ℝ ∞ (fun y ↦
-      P.α₀ • u y + P.Re_ν⁻¹ • Δ u y - P.Re_β • (‖u y‖ ^ 2 • u y) -
+      P.α₀ • u y + P.Reν⁻¹ • Δ u y - P.Reβ • (‖u y‖ ^ 2 • u y) -
         TauCeti.PDE.directionalConvection u u y - ∇ p y) := by
   have h1 : ContDiff ℝ ∞ (fun y ↦ P.α₀ • u y) := hu.const_smul P.α₀
-  have h2 : ContDiff ℝ ∞ (fun y ↦ P.Re_ν⁻¹ • Δ u y) :=
-    (hu.laplacian (by simp)).const_smul P.Re_ν⁻¹
-  have h3 : ContDiff ℝ ∞ (fun y ↦ P.Re_β • (‖u y‖ ^ 2 • u y)) := by
-    have heq : (fun y ↦ P.Re_β • (‖u y‖ ^ 2 • u y)) =
-        fun y ↦ P.Re_β • (⟪u y, u y⟫_ℝ • u y) :=
+  have h2 : ContDiff ℝ ∞ (fun y ↦ P.Reν⁻¹ • Δ u y) :=
+    (hu.laplacian (by simp)).const_smul P.Reν⁻¹
+  have h3 : ContDiff ℝ ∞ (fun y ↦ P.Reβ • (‖u y‖ ^ 2 • u y)) := by
+    have heq : (fun y ↦ P.Reβ • (‖u y‖ ^ 2 • u y)) =
+        fun y ↦ P.Reβ • (⟪u y, u y⟫_ℝ • u y) :=
       funext fun y ↦ by rw [real_inner_self_eq_norm_sq]
     rw [heq]
-    exact ((hu.inner ℝ hu).smul hu).const_smul P.Re_β
+    exact ((hu.inner ℝ hu).smul hu).const_smul P.Reβ
   have h4 : ContDiff ℝ ∞ (TauCeti.PDE.directionalConvection u u) := by
     have heq : TauCeti.PDE.directionalConvection u u = fun y ↦ fderiv ℝ u y (u y) :=
       funext fun y ↦ TauCeti.PDE.directionalConvection_apply u u y
@@ -404,19 +404,19 @@ theorem IsPeriodicITTSolutionOn.planarVorticity_evolution {P : DimensionlessITT}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) {t : ℝ} (ht : t ∈ U)
     (x : EuclideanSpace ℝ (Fin 2)) :
     deriv (fun τ ↦ planarVorticity (u τ) x) t + ⟪u t x, ∇ (planarVorticity (u t)) x⟫_ℝ =
-      P.α₀ * planarVorticity (u t) x + P.Re_ν⁻¹ * Δ (planarVorticity (u t)) x -
-        P.Re_β * planarVorticity (fun y ↦ ‖u t y‖ ^ 2 • u t y) x := by
+      P.α₀ * planarVorticity (u t) x + P.Reν⁻¹ * Δ (planarVorticity (u t)) x -
+        P.Reβ * planarVorticity (fun y ↦ ‖u t y‖ ^ 2 • u t y) x := by
   have hu_cd := hsol.u_spatial_smooth t ht
   have hp_cd := hsol.p_spatial_smooth t ht
   have h1_cd : ContDiff ℝ ∞ (fun y ↦ P.α₀ • u t y) := hu_cd.const_smul P.α₀
-  have h2_cd : ContDiff ℝ ∞ (fun y ↦ P.Re_ν⁻¹ • Δ (u t) y) :=
-    (hu_cd.laplacian (by simp)).const_smul P.Re_ν⁻¹
-  have h3_cd : ContDiff ℝ ∞ (fun y ↦ P.Re_β • (‖u t y‖ ^ 2 • u t y)) := by
-    have heq : (fun y ↦ P.Re_β • (‖u t y‖ ^ 2 • u t y)) =
-        fun y ↦ P.Re_β • (⟪u t y, u t y⟫_ℝ • u t y) :=
+  have h2_cd : ContDiff ℝ ∞ (fun y ↦ P.Reν⁻¹ • Δ (u t) y) :=
+    (hu_cd.laplacian (by simp)).const_smul P.Reν⁻¹
+  have h3_cd : ContDiff ℝ ∞ (fun y ↦ P.Reβ • (‖u t y‖ ^ 2 • u t y)) := by
+    have heq : (fun y ↦ P.Reβ • (‖u t y‖ ^ 2 • u t y)) =
+        fun y ↦ P.Reβ • (⟪u t y, u t y⟫_ℝ • u t y) :=
       funext fun y ↦ by rw [real_inner_self_eq_norm_sq]
     rw [heq]
-    exact ((hu_cd.inner ℝ hu_cd).smul hu_cd).const_smul P.Re_β
+    exact ((hu_cd.inner ℝ hu_cd).smul hu_cd).const_smul P.Reβ
   have h4_cd : ContDiff ℝ ∞ (TauCeti.PDE.directionalConvection (u t) (u t)) := by
     have heq : TauCeti.PDE.directionalConvection (u t) (u t) =
         fun y ↦ fderiv ℝ (u t) y (u t y) :=

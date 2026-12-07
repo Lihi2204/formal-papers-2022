@@ -37,7 +37,7 @@ needed in Section 6 of `arXiv:2205.05864v1`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `Optimal_convergence_rate_high_dimension.tex`, Section 6 (lines 615--624 and Remark 6.3),
+* `Optimal_convergence_rate_high_dimension.tex`, Section 6 (lines 615--624 and Remark 3),
   `arXiv:2205.05864v1`.
 -/
 

@@ -1,5 +1,7 @@
 # Percolation of terraces, and enhancements for the orthant model (`arXiv:2208.13115`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two statement discrepancies in intermediate proof steps of Proposition 42 (`prop:modification`) and one boundary-case hypothesis repair in Lemma 44 (`lem:slabboundary`) in the compiled source `Enhancements_Final.tex` (`arXiv:2208.13115`, DOI `10.1090/btran/220`). All other theorem, proposition, and lemma statements in the paper hold without modification under their stated hypotheses.
@@ -29,7 +31,7 @@ The notes below record two statement discrepancies in intermediate proof steps o
 - **Title**: *Percolation of terraces, and enhancements for the orthant model*
 - **Author(s)**: Mark Holmes, Thomas S. Salisbury
 - **Copyright**: Copyright © 2022–2025 Mark Holmes, Thomas S. Salisbury (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.13115 (`arXiv:2208.13115`); DOI: https://doi.org/10.1090/btran/220; Transactions of the American Mathematical Society, Series B
+- **Source**: https://arxiv.org/abs/2208.13115 (`arXiv:2208.13115v1`); DOI: https://doi.org/10.1090/btran/220; Transactions of the American Mathematical Society, Series B
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.

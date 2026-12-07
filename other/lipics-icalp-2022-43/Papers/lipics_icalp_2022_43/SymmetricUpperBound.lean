@@ -103,22 +103,6 @@ theorem ceil_half_le_card_validGapSets {k : ℕ} {I : Finset (Fin (k - 1))}
     · omega
   · rw [validGapSets_eq_empty_of_lt hk] at hI; exact absurd hI (notMem_empty _)
 
-private lemma choose_sub_le_choose :
-    ∀ (r a b : ℕ), r ≤ b → b ≤ a → Nat.choose (a - r) (b - r) ≤ Nat.choose a b
-  | 0, a, b, _, _ => by simp
-  | r + 1, a, b, hr, hba => by
-    cases a with
-    | zero => omega
-    | succ a' =>
-      cases b with
-      | zero => omega
-      | succ b' =>
-        calc Nat.choose ((a' + 1) - (r + 1)) ((b' + 1) - (r + 1))
-            = Nat.choose (a' - r) (b' - r) := by congr 1 <;> omega
-          _ ≤ Nat.choose a' b' := choose_sub_le_choose r a' b' (by omega) (by omega)
-          _ ≤ Nat.choose a' b' + Nat.choose a' (b' + 1) := Nat.le_add_right _ _
-          _ = Nat.choose (a' + 1) (b' + 1) := (Nat.choose_succ_succ a' b').symm
-
 private lemma geom_sum_fin_pow_succ_le (t : ℕ) {lam : ℝ} (hlam0 : 0 ≤ lam) (hlam1 : lam < 1) :
     ∑ d : Fin t, lam ^ (d.1 + 1) ≤ lam / (1 - lam) := by
   have h1m : 0 < 1 - lam := by linarith
@@ -140,24 +124,25 @@ private lemma geom_sum_fin_pow_succ_le (t : ℕ) {lam : ℝ} (hlam0 : 0 ≤ lam)
 $$\sum_{|S| = k} \lambda^{\sum_{i \in I} \delta_i(S)} \le
   \binom{t - 1}{\lfloor k / 2 \rfloor}
     \left(\frac{\lambda}{1 - \lambda}\right)^{\lceil k / 2 \rceil}$$
-for all $0 \le \lambda \le 1 / 2$ and $k \ge 2$. -/
+for all $0 \le \lambda < 1$ and $k \ge 2$. -/
 theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))}
-    (hI : I ∈ validGapSets k) {lam : ℝ} (hlam0 : 0 ≤ lam) (hlam_half : lam ≤ 1 / 2) :
+    (hI : I ∈ validGapSets k) {lam : ℝ} (hlam0 : 0 ≤ lam) (hlam1 : lam < 1) :
     ∑ S ∈ powersetCard k (univ : Finset (Fin t)), lam ^ (∑ i ∈ I, gapAtNat S i.1) ≤
       (Nat.choose (t - 1) (k / 2) : ℝ) * (lam / (1 - lam)) ^ ((k + 1) / 2) := by
   by_cases hkt : k ≤ t
-  · have hIcard : (k + 1) / 2 ≤ #I := ceil_half_le_card_validGapSets hI
-    have hIcard_le : #I ≤ k - 1 := by
-      calc #I ≤ #(univ : Finset (Fin (k - 1))) := card_le_univ I
+  · obtain ⟨I', hI'sub, hI'card⟩ :=
+      Finset.exists_subset_card_eq (ceil_half_le_card_validGapSets hI)
+    have hI'card_le : #I' ≤ k - 1 := by
+      calc #I' ≤ #(univ : Finset (Fin (k - 1))) := card_le_univ I'
         _ = k - 1 := by simp
     let nonColl : Finset (Fin k) :=
       univ.filter fun j : Fin k =>
-        j.1 = 0 ∨ ∀ h : j.1 - 1 < k - 1, (⟨j.1 - 1, h⟩ : Fin (k - 1)) ∉ I
-    have hnonColl_card : #nonColl = k - #I := by
+        j.1 = 0 ∨ ∀ h : j.1 - 1 < k - 1, (⟨j.1 - 1, h⟩ : Fin (k - 1)) ∉ I'
+    have hnonColl_card : #nonColl = k - #I' := by
       let shiftEmb : Fin (k - 1) ↪ Fin k :=
         ⟨fun i => ⟨i.1 + 1, by omega⟩,
           fun a b h => Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)⟩
-      have hcompl : (univ : Finset (Fin k)) \ nonColl = I.map shiftEmb := by
+      have hcompl : (univ : Finset (Fin k)) \ nonColl = I'.map shiftEmb := by
         ext j
         simp only [mem_sdiff, mem_univ, true_and, nonColl, mem_filter, mem_map]
         push Not
@@ -165,7 +150,7 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
         · rintro ⟨hj0, ⟨h, hi⟩⟩
           exact ⟨⟨j.1 - 1, h⟩, hi, Fin.ext (by change (j.1 - 1) + 1 = j.1; omega)⟩
         · rintro ⟨i, hi, rfl⟩
-          change i.1 + 1 ≠ 0 ∧ ∃ h : (i.1 + 1) - 1 < k - 1, (⟨(i.1 + 1) - 1, h⟩ : Fin (k - 1)) ∈ I
+          change i.1 + 1 ≠ 0 ∧ ∃ h : (i.1 + 1) - 1 < k - 1, (⟨(i.1 + 1) - 1, h⟩ : Fin (k - 1)) ∈ I'
           exact ⟨by omega, ⟨by omega, by simpa using hi⟩⟩
       have hcard_sdiff : #((univ : Finset (Fin k)) \ nonColl) = k - #nonColl := by
         rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin]
@@ -186,7 +171,7 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
       rw [gapAtNat_eq_gapAt S i]
       exact gapAt_pos S i
     let cumGap (S : Finset (Fin t)) (j : Fin k) : ℕ :=
-      ∑ i ∈ I.filter (fun i => i.1 < j.1), gapAtNat S i.1
+      ∑ i ∈ I'.filter (fun i => i.1 < j.1), gapAtNat S i.1
     have htot_range : ∀ (S : Finset (Fin t)) (hS : #S = k) (a b : ℕ) (hb : b < k) (hab : a ≤ b),
         ∑ i ∈ (univ : Finset (Fin (k - 1))).filter (fun i => a ≤ i.1 ∧ i.1 < b),
           gapAtNat S i.1 =
@@ -230,18 +215,18 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
             htot_range S hS 0 j.1 j.2 (Nat.zero_le _)
         _ ≤ (S.orderEmbOfFin hS j).1 := Nat.sub_le _ _
     have hdiff_lt : ∀ (S : Finset (Fin t)) (hS : #S = k) (j : Fin k),
-        (S.orderEmbOfFin hS j).1 - cumGap S j < t - #I := by
+        (S.orderEmbOfFin hS j).1 - cumGap S j < t - #I' := by
       intro S hS j
-      have hge1 : #(I.filter (fun i => i.1 < j.1)) ≤ cumGap S j := by
-        calc #(I.filter (fun i => i.1 < j.1))
-            = ∑ _i ∈ I.filter (fun i => i.1 < j.1), 1 := by simp
-          _ ≤ ∑ i ∈ I.filter (fun i => i.1 < j.1), gapAtNat S i.1 :=
+      have hge1 : #(I'.filter (fun i => i.1 < j.1)) ≤ cumGap S j := by
+        calc #(I'.filter (fun i => i.1 < j.1))
+            = ∑ _i ∈ I'.filter (fun i => i.1 < j.1), 1 := by simp
+          _ ≤ ∑ i ∈ I'.filter (fun i => i.1 < j.1), gapAtNat S i.1 :=
               Finset.sum_le_sum fun i _ => hgap_pos S hS i
-      have hge2 : #(I.filter (fun i => j.1 ≤ i.1)) ≤
+      have hge2 : #(I'.filter (fun i => j.1 ≤ i.1)) ≤
           (S.orderEmbOfFin hS ⟨k - 1, by omega⟩).1 - (S.orderEmbOfFin hS j).1 := by
-        calc #(I.filter (fun i => j.1 ≤ i.1))
-            = ∑ _i ∈ I.filter (fun i => j.1 ≤ i.1), 1 := by simp
-          _ ≤ ∑ i ∈ I.filter (fun i => j.1 ≤ i.1), gapAtNat S i.1 :=
+        calc #(I'.filter (fun i => j.1 ≤ i.1))
+            = ∑ _i ∈ I'.filter (fun i => j.1 ≤ i.1), 1 := by simp
+          _ ≤ ∑ i ∈ I'.filter (fun i => j.1 ≤ i.1), gapAtNat S i.1 :=
               Finset.sum_le_sum fun i _ => hgap_pos S hS i
           _ ≤ ∑ i ∈ (univ : Finset (Fin (k - 1))).filter (fun i => j.1 ≤ i.1 ∧ i.1 < k - 1),
                 gapAtNat S i.1 := by
@@ -250,8 +235,8 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
               exact ⟨hi.2, i.isLt⟩
           _ = (S.orderEmbOfFin hS ⟨k - 1, by omega⟩).1 - (S.orderEmbOfFin hS j).1 :=
               htot_range S hS j.1 (k - 1) (by omega) (by omega)
-      have hpart : #(I.filter (fun i => i.1 < j.1)) + #(I.filter (fun i => j.1 ≤ i.1)) = #I := by
-        have h := Finset.card_filter_add_card_filter_not (s := I)
+      have hpart : #(I'.filter (fun i => i.1 < j.1)) + #(I'.filter (fun i => j.1 ≤ i.1)) = #I' := by
+        have h := Finset.card_filter_add_card_filter_not (s := I')
           (p := fun i : Fin (k - 1) => i.1 < j.1)
         simpa [not_lt] using h
       have hlast_lt : (S.orderEmbOfFin hS ⟨k - 1, by omega⟩).1 < t := (S.orderEmbOfFin hS _).2
@@ -265,15 +250,15 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
           (S.orderEmbOfFin hS j₂).1 - cumGap S j₂ := by
       intro S hS j₁ j₂ _ hj₂ hlt
       have hj₂_pos : 0 < j₂.1 := by omega
-      have hnotI : (⟨j₂.1 - 1, by omega⟩ : Fin (k - 1)) ∉ I := by
+      have hnotI : (⟨j₂.1 - 1, by omega⟩ : Fin (k - 1)) ∉ I' := by
         rcases (mem_filter.mp hj₂).2 with h0 | hnot
         · omega
         · exact hnot (by omega)
       have hcum_diff : cumGap S j₂ = cumGap S j₁ +
-          ∑ i ∈ I.filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1), gapAtNat S i.1 := by
+          ∑ i ∈ I'.filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1), gapAtNat S i.1 := by
         unfold cumGap
-        have hdisj : Disjoint (I.filter fun i => i.1 < j₁.1)
-            (I.filter fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1) := by
+        have hdisj : Disjoint (I'.filter fun i => i.1 < j₁.1)
+            (I'.filter fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1) := by
           rw [Finset.disjoint_filter]; intro i _ h1 h2; omega
         rw [← Finset.sum_union hdisj]
         congr 1; ext i; simp only [mem_union, mem_filter]; constructor
@@ -284,18 +269,18 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
         · rintro (⟨hi, h1⟩ | ⟨hi, _, h2⟩)
           · exact ⟨hi, lt_trans h1 hlt⟩
           · exact ⟨hi, h2⟩
-      have hsub_strict : (∑ i ∈ I.filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1), gapAtNat S i.1) + 1 ≤
+      have hsub_strict : (∑ i ∈ I'.filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1), gapAtNat S i.1) + 1 ≤
           ∑ i ∈ (univ : Finset (Fin (k - 1))).filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1),
             gapAtNat S i.1 := by
         have hsub : insert (⟨j₂.1 - 1, by omega⟩ : Fin (k - 1))
-            (I.filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1)) ⊆
+            (I'.filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1)) ⊆
             (univ : Finset (Fin (k - 1))).filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1) := by
           intro i hi
           rcases mem_insert.mp hi with rfl | hmem
           · simp only [mem_filter, mem_univ, true_and]; omega
           · exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hmem).2⟩
         have hnotmem : (⟨j₂.1 - 1, by omega⟩ : Fin (k - 1)) ∉
-            I.filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1) := fun h => hnotI (mem_filter.mp h).1
+            I'.filter (fun i => j₁.1 ≤ i.1 ∧ i.1 < j₂.1) := fun h => hnotI (mem_filter.mp h).1
         have hle := Finset.sum_le_sum_of_subset (f := fun i : Fin (k - 1) => gapAtNat S i.1) hsub
         rw [Finset.sum_insert hnotmem] at hle
         have hpos' := hgap_pos S hS ⟨j₂.1 - 1, by omega⟩
@@ -308,7 +293,7 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
         (S.orderEmbOfFin hS).monotone (le_of_lt hlt)
       omega
     let encode (S : Finset (Fin t)) (hS : #S = k) :
-        (I → Fin t) × Finset (Fin (t - #I)) :=
+        (I' → Fin t) × Finset (Fin (t - #I')) :=
       (fun i => ⟨gapAtNat S i.1.1 - 1, by
           have hlt := (S.orderEmbOfFin hS ⟨i.1.1 + 1, by omega⟩).2
           have heq := hgap_eq S hS i.1
@@ -317,7 +302,7 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
        nonColl.image fun j => ⟨(S.orderEmbOfFin hS j).1 - cumGap S j, hdiff_lt S hS j⟩)
     have henc_inj : ∀ S₁ hS₁ S₂ hS₂, encode S₁ hS₁ = encode S₂ hS₂ → S₁ = S₂ := by
       intro S₁ hS₁ S₂ hS₂ heq
-      have hgap_eq' : ∀ i : I, gapAtNat S₁ i.1.1 = gapAtNat S₂ i.1.1 := by
+      have hgap_eq' : ∀ i : I', gapAtNat S₁ i.1.1 = gapAtNat S₂ i.1.1 := by
         intro i
         have hv := congrArg Fin.val (congrFun (congrArg Prod.fst heq) i)
         have hp1 := hgap_pos S₁ hS₁ i.1
@@ -328,13 +313,13 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
       have hnonColl_eq : ∀ j ∈ nonColl,
           (S₁.orderEmbOfFin hS₁ j).1 - cumGap S₁ j =
             (S₂.orderEmbOfFin hS₂ j).1 - cumGap S₂ j := by
-        let f₁ : Fin #nonColl ↪o Fin (t - #I) :=
+        let f₁ : Fin #nonColl ↪o Fin (t - #I') :=
           OrderEmbedding.ofStrictMono (fun r =>
             ⟨(S₁.orderEmbOfFin hS₁ (nonColl.orderEmbOfFin rfl r)).1 -
               cumGap S₁ (nonColl.orderEmbOfFin rfl r), hdiff_lt S₁ hS₁ _⟩)
             (fun r₁ r₂ hr => hstrict_nonColl S₁ hS₁ (Finset.orderEmbOfFin_mem _ _ _)
               (Finset.orderEmbOfFin_mem _ _ _) ((nonColl.orderEmbOfFin rfl).strictMono hr))
-        let f₂ : Fin #nonColl ↪o Fin (t - #I) :=
+        let f₂ : Fin #nonColl ↪o Fin (t - #I') :=
           OrderEmbedding.ofStrictMono (fun r =>
             ⟨(S₂.orderEmbOfFin hS₂ (nonColl.orderEmbOfFin rfl r)).1 -
               cumGap S₂ (nonColl.orderEmbOfFin rfl r), hdiff_lt S₂ hS₂ _⟩)
@@ -362,7 +347,7 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
         have hj' : j ∈ Set.range (nonColl.orderEmbOfFin rfl) := by
           rw [Finset.range_orderEmbOfFin]; exact hj
         obtain ⟨r, rfl⟩ := hj'
-        exact congrArg (fun f : Fin #nonColl ↪o Fin (t - #I) => (f r).1) hf_eq
+        exact congrArg (fun f : Fin #nonColl ↪o Fin (t - #I') => (f r).1) hf_eq
       have hcum_eq : ∀ j : Fin k, cumGap S₁ j = cumGap S₂ j := fun j =>
         Finset.sum_congr rfl fun i hi => hgap_eq' ⟨i, (mem_filter.mp hi).1⟩
       have hemb_eq : ∀ n : ℕ, (hn : n < k) →
@@ -379,9 +364,9 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
           exact Fin.ext (by omega)
         | succ n ihn =>
           intro hn
-          by_cases hI_mem : (⟨n, by omega⟩ : Fin (k - 1)) ∈ I
+          by_cases hI'_mem : (⟨n, by omega⟩ : Fin (k - 1)) ∈ I'
           · have hprev := congrArg Fin.val (ihn (by omega))
-            have hg := hgap_eq' ⟨⟨n, by omega⟩, hI_mem⟩
+            have hg := hgap_eq' ⟨⟨n, by omega⟩, hI'_mem⟩
             have hg1 := hgap_eq S₁ hS₁ ⟨n, by omega⟩
             have hg2 := hgap_eq S₂ hS₂ ⟨n, by omega⟩
             dsimp only at hg hg1 hg2
@@ -394,7 +379,7 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
             exact Fin.ext (by omega)
           · have hnc : (⟨n + 1, hn⟩ : Fin k) ∈ nonColl := by
               simp only [nonColl, mem_filter, mem_univ, true_and]
-              right; intro h; simpa using hI_mem
+              right; intro h; simpa using hI'_mem
             have hne := hnonColl_eq ⟨n + 1, hn⟩ hnc
             have hc := hcum_eq ⟨n + 1, hn⟩
             have hl1 := hcum_le S₁ hS₁ ⟨n + 1, hn⟩
@@ -408,27 +393,27 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
       rw [hmem1, hmem2]
       exact ⟨fun ⟨j, hj⟩ => ⟨j, by rw [← hemb_eq j.1 j.2]; exact hj⟩,
              fun ⟨j, hj⟩ => ⟨j, by rw [hemb_eq j.1 j.2]; exact hj⟩⟩
-    let target : Finset ((I → Fin t) × Finset (Fin (t - #I))) :=
-      (univ : Finset (I → Fin t)) ×ˢ powersetCard (k - #I) (univ : Finset (Fin (t - #I)))
-    let weight (p : (I → Fin t) × Finset (Fin (t - #I))) : ℝ :=
-      ∏ i : I, lam ^ ((p.1 i).1 + 1)
+    let target : Finset ((I' → Fin t) × Finset (Fin (t - #I'))) :=
+      (univ : Finset (I' → Fin t)) ×ˢ powersetCard (k - #I') (univ : Finset (Fin (t - #I')))
+    let weight (p : (I' → Fin t) × Finset (Fin (t - #I'))) : ℝ :=
+      ∏ i : I', lam ^ ((p.1 i).1 + 1)
     have hsum_le : ∑ S ∈ powersetCard k (univ : Finset (Fin t)),
-        lam ^ (∑ i ∈ I, gapAtNat S i.1) ≤ ∑ p ∈ target, weight p := by
+        lam ^ (∑ i ∈ I', gapAtNat S i.1) ≤ ∑ p ∈ target, weight p := by
       have hrew : ∑ S ∈ powersetCard k (univ : Finset (Fin t)),
-          lam ^ (∑ i ∈ I, gapAtNat S i.1) =
+          lam ^ (∑ i ∈ I', gapAtNat S i.1) =
           ∑ S ∈ (powersetCard k (univ : Finset (Fin t))).attach,
             weight (encode S.1 (mem_powersetCard.mp S.2).2) := by
         rw [← Finset.sum_attach (powersetCard k (univ : Finset (Fin t)))]
         refine Finset.sum_congr rfl fun S _ => ?_
         dsimp only [weight, encode]
         rw [← Finset.prod_pow_eq_pow_sum,
-          ← Finset.prod_coe_sort I (fun i => lam ^ gapAtNat S.1 i.1)]
+          ← Finset.prod_coe_sort I' (fun i => lam ^ gapAtNat S.1 i.1)]
         refine Finset.prod_congr rfl fun i _ => ?_
         have hpos := hgap_pos S.1 (mem_powersetCard.mp S.2).2 i.1
         congr 1; omega
       rw [hrew]
       let emb : {S // S ∈ powersetCard k (univ : Finset (Fin t))} ↪
-          (I → Fin t) × Finset (Fin (t - #I)) :=
+          (I' → Fin t) × Finset (Fin (t - #I')) :=
         ⟨fun S => encode S.1 (mem_powersetCard.mp S.2).2,
           fun S₁ S₂ h => Subtype.ext (henc_inj S₁.1 (mem_powersetCard.mp S₁.2).2
             S₂.1 (mem_powersetCard.mp S₂.2).2 h)⟩
@@ -451,39 +436,40 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
             Finset.sum_le_sum_of_subset_of_nonneg hmap_sub fun p _ _ =>
               Finset.prod_nonneg fun _ _ => pow_nonneg hlam0 _
     have htarget_eq : ∑ p ∈ target, weight p =
-        (Nat.choose (t - #I) (k - #I) : ℝ) * (∑ d : Fin t, lam ^ (d.1 + 1)) ^ #I := by
+        (Nat.choose (t - #I') (k - #I') : ℝ) * (∑ d : Fin t, lam ^ (d.1 + 1)) ^ #I' := by
       unfold target weight
       rw [Finset.sum_product]
       simp only [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin,
         nsmul_eq_mul]
       rw [← Finset.mul_sum]
       congr 1
-      rw [← Fintype.prod_sum (fun (_ : I) (d : Fin t) => lam ^ (d.1 + 1)), Finset.prod_const,
+      rw [← Fintype.prod_sum (fun (_ : I') (d : Fin t) => lam ^ (d.1 + 1)), Finset.prod_const,
         Finset.card_univ, Fintype.card_coe]
     have hgeom : ∑ d : Fin t, lam ^ (d.1 + 1) ≤ lam / (1 - lam) :=
-      geom_sum_fin_pow_succ_le t hlam0 (by linarith)
-    have hratio_le1 : lam / (1 - lam) ≤ 1 := by
-      rw [div_le_one (by linarith)]; linarith
-    have hratio_nn : 0 ≤ lam / (1 - lam) := div_nonneg hlam0 (by linarith)
-    have hchoose_le : Nat.choose (t - #I) (k - #I) ≤ Nat.choose (t - 1) (k / 2) := by
-      let r := #I - (k + 1) / 2
-      have hr : r ≤ k / 2 := by omega
-      have h1 : t - #I ≤ (t - 1) - r := by omega
-      have h2 : k - #I = k / 2 - r := by omega
+      geom_sum_fin_pow_succ_le t hlam0 hlam1
+    have hchoose_le : Nat.choose (t - #I') (k - #I') ≤ Nat.choose (t - 1) (k / 2) := by
+      have h1 : t - #I' ≤ t - 1 := by omega
+      have h2 : k - #I' = k / 2 := by omega
       rw [h2]
-      exact (Nat.choose_le_choose _ h1).trans
-        (choose_sub_le_choose r (t - 1) (k / 2) hr (by omega))
+      exact Nat.choose_le_choose _ h1
+    have hsub_lam : ∑ S ∈ powersetCard k (univ : Finset (Fin t)),
+        lam ^ (∑ i ∈ I, gapAtNat S i.1) ≤
+        ∑ S ∈ powersetCard k (univ : Finset (Fin t)),
+        lam ^ (∑ i ∈ I', gapAtNat S i.1) := by
+      refine Finset.sum_le_sum fun S _ => ?_
+      exact pow_le_pow_of_le_one hlam0 hlam1.le (Finset.sum_le_sum_of_subset hI'sub)
     calc ∑ S ∈ powersetCard k (univ : Finset (Fin t)), lam ^ (∑ i ∈ I, gapAtNat S i.1)
-        ≤ (Nat.choose (t - #I) (k - #I) : ℝ) * (∑ d : Fin t, lam ^ (d.1 + 1)) ^ #I := by
+        ≤ ∑ S ∈ powersetCard k (univ : Finset (Fin t)), lam ^ (∑ i ∈ I', gapAtNat S i.1) :=
+          hsub_lam
+      _ ≤ (Nat.choose (t - #I') (k - #I') : ℝ) * (∑ d : Fin t, lam ^ (d.1 + 1)) ^ #I' := by
           rw [← htarget_eq]; exact hsum_le
-      _ ≤ (Nat.choose (t - 1) (k / 2) : ℝ) * (lam / (1 - lam)) ^ #I := by
+      _ ≤ (Nat.choose (t - 1) (k / 2) : ℝ) * (lam / (1 - lam)) ^ #I' := by
           refine mul_le_mul (by exact_mod_cast hchoose_le) ?_
             (pow_nonneg (Finset.sum_nonneg fun _ _ => pow_nonneg hlam0 _) _)
             (Nat.cast_nonneg _)
           exact pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => pow_nonneg hlam0 _) hgeom _
-      _ ≤ (Nat.choose (t - 1) (k / 2) : ℝ) * (lam / (1 - lam)) ^ ((k + 1) / 2) := by
-          refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-          exact pow_le_pow_of_le_one hratio_nn hratio_le1 hIcard
+      _ = (Nat.choose (t - 1) (k / 2) : ℝ) * (lam / (1 - lam)) ^ ((k + 1) / 2) := by
+          rw [hI'card]
   · have hempty : powersetCard k (univ : Finset (Fin t)) = ∅ := by
       rw [Finset.powersetCard_eq_empty]
       simp; omega
@@ -494,13 +480,13 @@ theorem sum_pow_gapAtNat_le {t k : ℕ} (hk : 2 ≤ k) {I : Finset (Fin (k - 1))
 variable {V D : Type*} [Fintype V] [Fintype D]
 
 /-- **Lemma 12 (general $\mu$-biased version)**: for any regular $\lambda$-spectral expander `G`
-with `G.spectralExpansion ≤ λ ≤ 1/2`, labelling `val` with $|\mu| < 1$, and $k \ge 2$,
+with `G.spectralExpansion ≤ λ < 1`, labelling `val` with $|\mu| < 1$, and $k \ge 2$,
 $$\sum_{|S| = k} \mathcal{E}_{G, \mathrm{val}}(\chi_S^\mu) \le
   \left(\frac{1 + |\mu|}{1 - |\mu|}\right)^{(k-1)/2} 2^{k-1} \binom{t-1}{\lfloor k/2 \rfloor}
     \left(\frac{\lambda}{1 - \lambda}\right)^{\lceil k/2 \rceil}.$$ -/
 theorem lemma12_sum_walkError_biased_le [Nonempty V] [Nonempty D]
     (G : RotationMap V D) (val : V → Bool) (hμ : |labelMean val| < 1)
-    {lam : ℝ} (hlam : G.spectralExpansion ≤ lam) (hlam_half : lam ≤ 1 / 2)
+    {lam : ℝ} (hlam : G.spectralExpansion ≤ lam) (hlam1 : lam < 1)
     {t k : ℕ} (hk : 2 ≤ k) :
     ∑ S ∈ powersetCard k (univ : Finset (Fin t)),
       walkError G val t (biasedChi (labelMean val) S) ≤
@@ -531,7 +517,7 @@ theorem lemma12_sum_walkError_biased_le [Nonempty V] [Nonempty D]
         lam ^ (∑ i ∈ I, gapAtNat S i.1)
       ≤ ∑ _I ∈ validGapSets k,
           (Nat.choose (t - 1) (k / 2) : ℝ) * (lam / (1 - lam)) ^ ((k + 1) / 2) :=
-        Finset.sum_le_sum fun I hI => sum_pow_gapAtNat_le hk hI hlam0 hlam_half
+        Finset.sum_le_sum fun I hI => sum_pow_gapAtNat_le hk hI hlam0 hlam1
     _ = (#(validGapSets k) : ℝ) *
           ((Nat.choose (t - 1) (k / 2) : ℝ) * (lam / (1 - lam)) ^ ((k + 1) / 2)) := by
         rw [Finset.sum_const, nsmul_eq_mul]
@@ -542,12 +528,14 @@ theorem lemma12_sum_walkError_biased_le [Nonempty V] [Nonempty D]
         positivity
 
 /-- **Lemma 12 (balanced $\mu = 0$ form from [11, Lemma 4.4])**:
+for any regular $\lambda$-spectral expander `G` with `G.spectralExpansion ≤ λ < 1`,
+balanced labelling `val`, and $k \ge 2$,
 $$\sum_{|S| = k} \mathcal{E}_{G, \mathrm{val}}(\chi_S) \le
   2^k \binom{t-1}{\lfloor k/2 \rfloor}
     \left(\frac{\lambda}{1 - \lambda}\right)^{\lceil k/2 \rceil}.$$ -/
 theorem lemma12_sum_walkError_balanced_le [Nonempty V] [Nonempty D]
     (G : RotationMap V D) (val : V → Bool) (hμ : labelMean val = 0)
-    {lam : ℝ} (hlam : G.spectralExpansion ≤ lam) (hlam_half : lam ≤ 1 / 2)
+    {lam : ℝ} (hlam : G.spectralExpansion ≤ lam) (hlam1 : lam < 1)
     {t k : ℕ} (hk : 2 ≤ k) :
     ∑ S ∈ powersetCard k (univ : Finset (Fin t)),
       walkError G val t (chi ℝ S) ≤
@@ -555,7 +543,7 @@ theorem lemma12_sum_walkError_balanced_le [Nonempty V] [Nonempty D]
         (lam / (1 - lam)) ^ ((k + 1) / 2) := by
   have hlam0 : 0 ≤ lam := G.spectralExpansion_nonneg.trans hlam
   have h1 := lemma12_sum_walkError_biased_le (t := t) G val
-    (by rw [hμ]; norm_num) hlam hlam_half hk
+    (by rw [hμ]; norm_num) hlam hlam1 hk
   have hchi : ∀ S : Finset (Fin t), biasedChi (labelMean val) S = chi ℝ S := fun S => by
     rw [hμ]; exact funext (biasedChi_zero S)
   simp_rw [hchi, hμ, abs_zero, add_zero, sub_zero, div_one, Real.one_rpow, one_mul] at h1
@@ -811,7 +799,8 @@ theorem theorem3_symmetric_upper_bound [Nonempty V] [Nonempty D]
       have h := hsym.abs_biasedFourierCoeff_le_inv_sqrt_choose hμ hbound S
       rwa [Fintype.card_fin, (mem_powersetCard.mp hS).2] at h
     have hsum_step := (Finset.sum_le_sum hcoeff).trans_eq (Finset.mul_sum _ _ _).symm
-    have hlem12 := lemma12_sum_walkError_biased_le (t := t) G val hμ hlam hlam_half hk2
+    have hlem12 := lemma12_sum_walkError_biased_le (t := t) G val hμ hlam
+      (by linarith : lam < 1) hk2
     have hbin := choose_half_div_sqrt_choose_le hk2 hkt
     have hratio_le : (lam / (1 - lam)) ^ ((k + 1) / 2) ≤ (2 * lam) ^ ((k : ℝ) / 2) := by
       have h2lam : lam / (1 - lam) ≤ 2 * lam := by

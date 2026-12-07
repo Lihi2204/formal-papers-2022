@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tipaluck Krityakierne, Thotsaporn Aek
    Thanatipanonda, "Ansatz in a Nutshell: A comprehensive step-by-step guide to polynomial,
-   $C$-finite, holonomic, and $C^2$-finite sequences", arXiv:2201.08035 (v1),
+   $C$-finite, holonomic, and $C^2$-finite sequences", arXiv:2201.08035 (v2),
    https://arxiv.org/abs/2201.08035. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 
 This module formalizes Sections 2.1 and 2.2 of Tipaluck Krityakierne and Thotsaporn Aek
 Thanatipanonda, *"Ansatz in a Nutshell: A comprehensive step-by-step guide to polynomial,
-$C$-finite, holonomic, and $C^2$-finite sequences"* (`arXiv:2201.08035v1`), in Lean with standard
+$C$-finite, holonomic, and $C^2$-finite sequences"* (`arXiv:2201.08035v2`), in Lean with standard
 axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ axioms.
 
 ## Source correspondence
 
-* Section 2.1 of `arXiv:2201.08035v1` (§2.1.1–2.1.3): `IsPolySeqOfDeg`, `IsPolySeq`, `sumSqSeq*`,
+* Section 2.1 of `arXiv:2201.08035v2` (§2.1.1–2.1.3): `IsPolySeqOfDeg`, `IsPolySeq`, `sumSqSeq*`,
   `vandermondeNatNodes`, `det_vandermondeNatNodes_ne_zero`, `existsUnique_vandermonde_poly_coeffs`,
   `eq_eval_of_isPolySeqOfDeg_of_eval_eq_le`, Proposition 1
   (`isPolySeqOfDeg_iff_shiftOp_sub_one_pow_eq_zero`), Corollary 2
@@ -57,7 +57,7 @@ axioms.
   (`polySeqNumerator`, `isPolySeqOfDeg_generatingFunction`, `sumSqSeq_generatingFunction`,
   `isPolySeqOfDeg_of_generatingFunction`), Theorem 6 (`IsPolySeqOfDeg.{add,mul,cauchy,partialSum,
   subseq}`).
-* Section 2.2 of `arXiv:2201.08035v1` (§2.2.1–2.2.3): `IsCFiniteOfOrder`, `IsCFiniteOfOrderLe`,
+* Section 2.2 of `arXiv:2201.08035v2` (§2.2.1–2.2.3): `IsCFiniteOfOrder`, `IsCFiniteOfOrderLe`,
   `IsPolySeqOfDeg.isCFiniteOfOrder`, `IsPolySeq.isCFinite`, `floorQuarterSq*`, `hankelMatrix`,
   `hankelMatrix_vecMul_of_aeval_eq_zero`, `existsUnique_hankel_recurrence_coeffs`, Propositions 7–8
   (`cFiniteNumerator`, `cFinite_generatingFunction*`, `isCFiniteOfOrderLe_of_generatingFunction*`),

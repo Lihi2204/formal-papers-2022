@@ -1,5 +1,7 @@
 # A Generalization of Newton–Maclaurin's Inequalities (`arXiv:2205.00873`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`module` system) of Changyu Ren, *A Generalization of Newton–Maclaurin's
 Inequalities* (`arXiv:2205.00873`). All statements are proved unconditionally in Lean with
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -86,7 +88,7 @@ main.tex (`arXiv:2205.00873`).
 - **Author(s)**: Changyu Ren
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2205.00873 (`arXiv:2205.00873`); DOI:
+- **Source**: https://arxiv.org/abs/2205.00873 (`arXiv:2205.00873v1`); DOI:
   https://doi.org/10.1093/imrn/rnad120; International Mathematics Research Notices
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:

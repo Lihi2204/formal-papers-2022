@@ -1,5 +1,7 @@
 # Einstein's Brownian Motion Model for Chemotactic System and Traveling Band (`arXiv:2201.12980`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a `sorry`-free Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`) of Rahnuma Islam and Akif Ibraguimov (Akif Ibragimov), *Einstein's Brownian motion model for chemotactic system and traveling band* (`arXiv:2201.12980`).
 
 ## Formalization Notes
@@ -21,7 +23,7 @@ Source audited: Rahnuma Islam and Akif Ibraguimov (Akif Ibragimov), *Einstein's 
 - **Title**: *Einstein's Brownian motion model for chemotactic system and traveling band*
 - **Authors**: Rahnuma Islam and Akif Ibragimov (spelled Akif Ibraguimov in `chemotaxis.tex`)
 - **Copyright**: Copyright © 2022 Rahnuma Islam and Akif Ibragimov, retained by the authors under the Creative Commons Attribution 4.0 International license
-- **Source**: [`arXiv:2201.12980`](https://arxiv.org/abs/2201.12980) (`https://arxiv.org/abs/2201.12980`, `math.DS`, publication date `2022-01-30`)
+- **Source**: [`arXiv:2201.12980v1`](https://arxiv.org/abs/2201.12980) (`https://arxiv.org/abs/2201.12980`, `math.DS`, publication date `2022-01-30`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Both the source preprint and this adapted formalization are provided as-is, without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2201_12980.lean`, `Papers/arxiv_2201_12980/*.lean`) and accompanying documentation (`README.md`) are an AI-generated formalization adapted from `chemotaxis.tex`, translating the definitions, PDE/ODE reductions, exact solutions, and asymptotic/extremal proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

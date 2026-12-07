@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,10 +17,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Single-Step Lyapunov Potential Descent (`arXiv:2212.02376v1`)
+# Single-Step Lyapunov Potential Descent (`arXiv:2212.02376v4`)
 
 Pointwise `potentialBase` one-step upper bound and single-step expected Lyapunov potential descent
-(Step 6, Lemma 9) for `arXiv:2212.02376v1`, proved under standard Lean axioms.
+(Step 6, Lemma 9) for `arXiv:2212.02376v4`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -31,9 +31,9 @@ Pointwise `potentialBase` one-step upper bound and single-step expected Lyapunov
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec5_ConvergenceAnalysis.tex:286-306` (`\label{lemma:descent_potential_function}`, Step 6):
+* `Sec5_ConvergenceAnalysis.tex:286-306` (Step 6, Lemma 9):
   `potentialBase_sub_pointwise`, `lemma_descent_potential_function`.
 -/
 

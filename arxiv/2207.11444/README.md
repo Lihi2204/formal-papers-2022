@@ -1,5 +1,7 @@
 # Finite-Blocklength RIS-Aided Transmit Beamforming (`arXiv:2207.11444v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four typographical discrepancies in the compiled source `TVT_final_21_07_22.tex` (`arXiv:2207.11444v1`) encountered during formalization. Each item below is verified with an explicit compiling counterexample on a genuine `RisSystem` instance in [ErrataVerification.lean](Papers/arxiv_2207_11444/ErrataVerification.lean).

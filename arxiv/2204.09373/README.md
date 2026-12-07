@@ -1,12 +1,14 @@
 # On Lipschitz Functions on Groups Equipped with Conjugation-Invariant Norms
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jarek Kędra, *On Lipschitz functions on groups equipped with
 conjugation-invariant norms* (`arXiv:2204.09373`, source `2023-08-03-lqm-lipschitz.tex`). All
 formalized theorems, disproofs, and supporting results are proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`). In particular, the homogeneity claim of
 Proposition 11 for `f_ω(g) = lim_ω f(g^n)/n` is formally refuted, while Theorem 1 Part 2 and all
 remaining compiled theorems are proved in full (via a logarithmic Cesàro ultralimit
-homogenization; see `## Refuted Key Results` and `## Formalization Notes`).
+homogenization; see `## Formalization Notes`).
 
 ## Formalization Notes
 
@@ -40,12 +42,13 @@ Every counterexample and disproof cited below is proved under standard Lean axio
   - Standing-hypothesis non-vacuity: `Papers.arxiv_2204_09373.exists_isLinearUltrafilter`.
 - **Downstream resolution**: Theorem 1 Part 2 remains true as stated. Replacing
   `f_ω` by the logarithmic Cesàro ultralimit
-  `logCesaroHomogenisation ω f g = lim_ω ((∑_{m=1}^N f(g^m)/m^2) / (∑_{m=1}^N 1/m))`
+  `Papers.arxiv_2204_09373.logCesaroHomogenisation`
+  (`logCesaroHomogenisation ω f g = lim_ω ((∑_{m=1}^N f(g^m)/m^2) / (∑_{m=1}^N 1/m))`)
   produces a genuinely homogeneous, antisymmetric partial quasimorphism
   (`Papers.arxiv_2204_09373.logCesaroHomogenisation_isSemiHomogeneous`,
   `Papers.arxiv_2204_09373.logCesaroHomogenisation_isPartialQuasimorphism`,
   `Papers.arxiv_2204_09373.logCesaroHomogenisation_isAntisymmetric`), completing the proof of
-  `Papers.arxiv_2204_09373.theorem_main_part2_iff`.
+  `Papers.arxiv_2204_09373.theorem_main_part2_iff`. No downstream results were left unformalized.
 
 ### 2. Theorem 1 Part 1 (`2023-08-03-lqm-lipschitz.tex:135-138, 558-573`) — Normalization `f(1) = 0`
 
@@ -134,15 +137,11 @@ Every compiled theorem, proposition, lemma, and corollary of `2023-08-03-lqm-lip
   - In **Proposition 11**: the partial-quasimorphism and antisymmetry
     conclusions for `f_ω(g) = lim_ω f(g^n)/n` hold for every non-principal ultrafilter `ω` and are
     proved in full; however, the claim that `f_ω` is homogeneous whenever `ω` is a linear
-    ultrafilter is formally refuted (see `## Refuted Key Results` below and `## Formalization Notes`). Because
+    ultrafilter is formally refuted (see `## Formalization Notes`). Because
     the main detection theorem (Theorem 1, Part 2) only requires *some* homogeneous
     antisymmetric partial quasimorphism extending `f'`, we also formalize a valid logarithmic
     Cesàro ultralimit homogenization (`logCesaroHomogenisation`) and complete the proof of Theorem 1
     Part 2 under standard Lean axioms.
-
-## Refuted Key Results
-
-- **Proposition 11 (`2023-08-03-lqm-lipschitz.tex:256-267`, `arXiv:2204.09373`) — homogeneity claim for `f_ω`**: Disproved under standard Lean axioms by `Papers.arxiv_2204_09373.refutation_proposition_homo_pqm_homogeneity` and `Papers.arxiv_2204_09373.refutation_proposition_homo_pqm_linear` (with 2-adic obstruction `Papers.arxiv_2204_09373.not_exists_mul_two_invariant_free_ultrafilter` and standing-hypothesis non-vacuity witness `Papers.arxiv_2204_09373.exists_isLinearUltrafilter`); see `## Formalization Notes`. Downstream results not formalized (depend on refuted Proposition 11 homogeneity): None (Theorem 1 Part 2 is true as stated and is proved unconditionally under standard Lean axioms via `Papers.arxiv_2204_09373.logCesaroHomogenisation`).
 
 ## Module Map
 

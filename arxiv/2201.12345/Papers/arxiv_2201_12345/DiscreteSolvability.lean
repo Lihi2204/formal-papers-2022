@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Papers.arxiv_2201_12345.IterativeMethod
 Single-step Banach fixed-point solvability and uniqueness in $D(B)$, global multi-step existence of
 three-layer discrete solutions via uniform Lyapunov/Grönwall prefix bounds, and an
 infinite-dimensional $\ell^2(\mathbb{N}, \mathbb{R})$ large-step divergence counterexample for
-Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v1`,
+Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`).
 All declarations are verified under standard Lean axioms.
 
@@ -45,7 +45,7 @@ All declarations are verified under standard Lean axioms.
 
 ## Formalization Notes
 
-* Erratum 3c (`README.md#formalization-notes`): `theorem7.4` (line 1081) omits from its
+* Note 3c (`README.md#formalization-notes`): `theorem7.4` (line 1081) omits from its
   displayed statement the smallness conditions $\sqrt{\tau} M_3 \le q_0 < 1$ and
   $\sqrt{\tau} K_0 \le q < 1$ (together with $1 - \tau \|N\| > 0$ from `theorem2.1`) assumed in
   its proof at lines 960 and 1075. Without small $\tau$,

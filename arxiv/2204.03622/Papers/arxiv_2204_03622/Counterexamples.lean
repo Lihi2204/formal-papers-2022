@@ -51,23 +51,23 @@ dimension theorem in Verma, Priyadarshi, and Verma (`arXiv:2204.03622v1`).
 
 Formalizes clarifying counterexamples for `arXiv:2204.03622v1` (`main.tex`, lines 194–218 and
 453–519):
-- Section 2.3 (, , lines 194–218):
+- Section 2.3 (lines 194–218):
   `Dynamics.dyadicThreeNode`, `Dynamics.invAlphaGerm`, `Dynamics.isAlphaFractalData_invAlphaGerm`,
   `Dynamics.eqOn_alphaFractal_invAlphaGerm`.
-- Section 3, Theorem 3.12 (, lines 453–519):
+- Section 3, Theorem 3.11 (lines 453–519):
   `Dynamics.exists_alphaFractal_pointwise_oscillation_lowerBoxDim_eq_one`,
   `Dynamics.exists_alphaFractal_repaired_oscillation_not_hasBoxDim_complex`.
 
 ## Formalization Notes
 
-- In Section 3, Theorem 3.12 (, `arXiv:2204.03622v1`, `main.tex` line 463), the
+- In Section 3, Theorem 3.11 (`arXiv:2204.03622v1`, `main.tex` line 463), the
   lower oscillation hypothesis writes `|f_i(t₁) - f_i(t₂)| ≥ l_{f_i} |t₁ - t₂| ^ σ` rather than
   Falconer's uniform scale bound `|f_i(t₁) - f_i(t₂)| ≥ l_{f_i} δ ^ σ` used on lines 501–516;
   `Dynamics.exists_alphaFractal_pointwise_oscillation_lowerBoxDim_eq_one` shows that even under all
   standing `α`-fractal assumptions (`b ≠ f`, nonzero `α_k`, `σ = 1 / 2`, positive Hölder constants,
   strict `t₂ ≠ t₁` separation, and the smallness inequality of line 464), the literal
   `|t₁ - t₂| ^ (1 / 2)` condition permits `lowerBoxDim(G(f^α_i)) = 1 < 3 / 2`.
-- In Section 3, Theorem 3.12 (, `arXiv:2204.03622v1`, `main.tex` line 464), writing
+- In Section 3, Theorem 3.11 (`arXiv:2204.03622v1`, `main.tex` line 464), writing
   `1 ≤ dim_H(G(f^α)) ≤ dim_B(G(f^α)) ≥ 2 - σ` implicitly asserts existence of the two-sided
   box-counting dimension `dim_B(G(f^α))` of the complex graph;
   `Dynamics.exists_alphaFractal_repaired_oscillation_not_hasBoxDim_complex` shows that even after
@@ -76,7 +76,7 @@ Formalizes clarifying counterexamples for `arXiv:2204.03622v1` (`main.tex`, line
   `lowerBoxDim(G(f^α)) = 3 / 2 < 27 / 16 ≤ upperBoxDim(G(f^α))`.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped ENNReal NNReal
@@ -90,7 +90,7 @@ open _root_.Dynamics
 /-! ### 1. Inverse Read–Bajraktarević Germ Perturbation on `[0, 1]` -/
 
 /-- Canonical two-subinterval dyadic partition `n ↦ n / 2` (`0 < 1 / 2 < 1`) of `[0, 1]`. -/
-noncomputable def dyadicThreeNode (n : Fin 3) : ℝ := (n : ℝ) / 2
+@[expose] noncomputable def dyadicThreeNode (n : Fin 3) : ℝ := (n : ℝ) / 2
 theorem dyadicThreeNode_def (n : Fin 3) : dyadicThreeNode n = (n : ℝ) / 2 := rfl
 @[simp, grind =] theorem dyadicThreeNode_zero : dyadicThreeNode 0 = 0 := by
   norm_num [dyadicThreeNode]
@@ -117,7 +117,7 @@ private lemma fifSubMap_dyadicThreeNode_one (t : ℝ) :
 
 /-- Inverse Read–Bajraktarević germ function on `[0, 1]` associated with target `g : ℝ → ℂ`, base
 function `b : ℝ → ℂ`, and constant scaling `ε : ℝ` over `Dynamics.dyadicThreeNode`. -/
-noncomputable def invAlphaGerm (g b : ℝ → ℂ) (ε : ℝ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def invAlphaGerm (g b : ℝ → ℂ) (ε : ℝ) (t : ℝ) : ℂ :=
   if t ≤ 1 / 2 then g t - (ε : ℂ) * (g (2 * t) - b (2 * t))
   else g t - (ε : ℂ) * (g (2 * t - 1) - b (2 * t - 1))
 theorem invAlphaGerm_def (g b : ℝ → ℂ) (ε : ℝ) (t : ℝ) :

@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Affirmative Solution to the Classical and Quantum Exact Catalytic Entropy Conjectures
 
 This module completes the formalization of Henrik Wilming, *"Correlations in typicality and an
-affirmative solution to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v1`, by
+affirmative solution to the exact catalytic entropy conjecture"*, `arXiv:2205.08915v2`, by
 combining the multi-copy marginal majorization characterizations (`MultiCopyMajorization.lean`)
 with the classical and quantum catalytic shift constructions (`ClassicalCatalysis.lean`,
 `QuantumCatalyticShift.lean`):
@@ -56,7 +56,7 @@ with the classical and quantum catalytic shift constructions (`ClassicalCatalysi
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Conjecture 1 (CEC) (lines 168–178, and lines 190–196 / Figure 1):
   `exists_catalyst_unitary_of_entropy_lt_and_rank_le`,
@@ -71,7 +71,7 @@ Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
 
 ## Formalization Notes
 
-* In lines 308–309 of `arXiv:2205.08915v1`, setting `2δ = H(ρ') - H(ρ)` and taking
+* In lines 308–309 of `arXiv:2205.08915v2`, setting `2δ = H(ρ') - H(ρ)` and taking
   `C = {τ ∈ D | H(τ) ≥ H(ρ) + δ}` fails the strict inequality `H(τ) > H(ρ) + 2δ` required by
   Lemma 5 with the same `δ` (even at `τ = ρ'`, as certified by
   `counterexample_proof_lemma1_delta_gap`); passing a smaller gap parameter `δ / 3` repairs the
@@ -492,7 +492,7 @@ theorem witness_sharpness_unitarily_equiv_fin2 :
   · simp only [OneMemClass.coe_one, Matrix.one_mul, star_one, Matrix.mul_one]
     rw [Matrix.partialTraceRight_kronecker, hσ.trace, one_smul]
 
-/-- Compiling counterexample for lines 308–309 of `arXiv:2205.08915v1`: for the pure state
+/-- Compiling counterexample for lines 308–309 of `arXiv:2205.08915v2`: for the pure state
 `ρ = diag(1, 0)` and maximally mixed state `ρ' = 2⁻¹ • 1` on `Fin 2` with
 `δ = (ρ'.vonNeumannEntropyTwo - ρ.vonNeumannEntropyTwo) / 2`, we have `0 < δ` and `ρ'` lies
 in the convex superlevel set `C = {τ | τ.IsDensityMatrix ∧ H(ρ) + δ ≤ H(τ)}`, yet

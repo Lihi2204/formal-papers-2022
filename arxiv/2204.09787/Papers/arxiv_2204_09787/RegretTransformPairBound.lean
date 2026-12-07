@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qi Cai, Zhuoran Yang, Zhaoran Wang,
    "Reinforcement Learning from Partial Observation: Linear Function Approximation with Provable
-   Sample Efficiency", arXiv:2204.09787 (v1), https://arxiv.org/abs/2204.09787. Original paper
+   Sample Efficiency", arXiv:2204.09787 (v2), https://arxiv.org/abs/2204.09787. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module proves `single_action_pair_bound`, bounding the single-action-pair state-marginal
 observation integral by the $L^1$ discrepancy of $\mathbb{V}^\theta_{h, a'}$
-(`appendix.tex:1772-1833`, `arXiv:2204.09787v1`), under standard Lean axioms.
+(`appendix.tex:1772-1833`, `arXiv:2204.09787v2`), under standard Lean axioms.
 
 ## Main declarations
 

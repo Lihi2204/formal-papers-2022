@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marat S. Mukhametzhanov, "High Precision
    Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed
-   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v1. Original
+   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v2. Original
    paper copyright (c) 2022 Marat S. Mukhametzhanov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ Formalizes the 5-hidden-layer width-64 PINN architecture (`[2, 64, 64, 64, 64, 6
 smooth `tanh` neural-network initial-condition surrogate for data-driven unknown `g(x)`, and the
 derivative-augmented and Taylor `PointSetBC` PINN loss functionals from Marat S. Mukhametzhanov,
 *High Precision Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by
-Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Section 1, lines 45–47; Section 3,
+Physics-Informed Neural Networks* (`arXiv:2210.00518v2`, Section 1, lines 45–47; Section 3,
 line 189; and Section 5, lines 362–374).
 
 ## Main declarations (`Papers.arxiv_2210_00518.*`)
@@ -46,7 +46,7 @@ line 189; and Section 5, lines 362–374).
 
 ## Source correspondence
 
-`pde_diff.tex` (`arXiv:2210.00518v1`):
+`pde_diff.tex` (`arXiv:2210.00518v2`):
 - Section 1 (lines 45–47): derivative-augmented PINN loss $L_d(t, x)$
   (`Papers.arxiv_2210_00518.derivLoss`, `Papers.arxiv_2210_00518.derivAugmentedPINNLoss`).
 - Section 3 (line 189): differentiable neural-network surrogate for an unknown initial condition

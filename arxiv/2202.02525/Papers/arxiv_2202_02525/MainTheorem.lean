@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to a
-   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v2,
+   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v3,
    https://arxiv.org/abs/2202.02525v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.Geometry.GeometricFlowsMinMax.MinMaxWidth
 # Mountain Pass Second Solution and Main Existence Theorem (Theorem 1.1)
 
 This module completes the proof of Theorem 1.1 (`\label{t1}`, `main.tex:105-107`) of Yuanyang Hu
-(`arXiv:2202.02525v2`):
+(`arXiv:2202.02525v3`):
 
 - **Second solution for $\lambda > \hat{\lambda}$ (`main.tex:424-452`)**:
   `exists_two_reducedSolutions_of_gt_criticalLambda`, combining the local minimum $v_\lambda$
@@ -41,7 +41,7 @@ This module completes the proof of Theorem 1.1 (`\label{t1}`, `main.tex:105-107`
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02525v2`):
+Corresponds to `main.tex` (`arXiv:2202.02525v3`):
 - Section 3, second solution (`main.tex:424-452`):
   `exists_two_reducedSolutions_of_gt_criticalLambda`
 - Section 1, Theorem 1.1 (`\label{t1}`, `main.tex:105-107`): `theorem_1_1`

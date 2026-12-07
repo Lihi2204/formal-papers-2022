@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yoshinori Kanamura and Hyuga Yoshizaki, "Some periodic integer continued fraction expansions of
-sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v1),
+sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v3),
 https://arxiv.org/abs/2208.08347. Original paper copyright (c) 2022 Yoshinori Kanamura and Hyuga
 Yoshizaki, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import PaperLib.Algebra.ContinuedFractions.Evaluation
 
 Foundational algebraic and analytic framework for periodic integer continued fraction (PICF)
 expansions and Periodic Continued Fraction (PCF) varieties following Kanamura and Yoshizaki
-(`arXiv:2208.08347v1`):
+(`arXiv:2208.08347v3`):
 
 1. **Parameter polynomials**: `polyM1`, `polyM2`, `polyM2Prime`, `polyM3`, symmetries, lower
    bounds (`≥ 2`), and non-squareness over `ℤ`.
@@ -57,7 +57,7 @@ expansions and Periodic Continued Fraction (PCF) varieties following Kanamura an
 
 ## Source correspondence
 
-In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v1`):
+In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v3`):
 - Section 1 (Equation (1.1)): `polyM1`, `polyM2`, `polyM2Prime`, `polyM3`, `periodicSeq`,
   `HasMinimalPeriod`, `IsRegularCFSeq`, `isRegularCFSeq_unique`.
 - Section 2.1: `cfMatrix`, `cfConvNum`, `cfConvDen` and initial/recurrence lemmas.

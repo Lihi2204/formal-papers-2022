@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.Stochastic
 /-!
 # Large Deviation Principle Bridge, Rate Functional Properties, Asymptotics, and Duality
 
-This module bridges the finite-time combinatorial and spectral analysis of `arXiv:2201.00582v1`
+This module bridges the finite-time combinatorial and spectral analysis of `arXiv:2201.00582v2`
 to canonical Markov-chain path laws, discrete Kullback–Leibler divergence, contraction principles,
 and asymptotic large-deviation duality under standard Lean axioms:
 
@@ -51,7 +51,7 @@ and asymptotic large-deviation duality under standard Lean axioms:
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`): Sections 1, 2, and 3.3, `eq:SCGFdef`–
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`): Sections 1, 2, and 3.3, `eq:SCGFdef`–
   `eq:nuT`, `eq:SCGF`, `eq:FinAct`–`eq:LegFenSCGF`, and lines 338–423.
 -/
 

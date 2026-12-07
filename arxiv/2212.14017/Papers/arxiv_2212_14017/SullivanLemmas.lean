@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Q. Rieck, "Related Problems in
-   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v1. Original
+   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 # Sullivan Lemma 4, Lemma 5, and Coordinate-Frame Proposition 2
 
 Second half of Section 3 of Michael Q. Rieck, *Related Problems in Spherical and Solid Geometry*,
-`arXiv:2212.14017v1`, formalized on `EuclideanSpace ℝ (Fin 3)`:
+`arXiv:2212.14017v2`, formalized on `EuclideanSpace ℝ (Fin 3)`:
 Lemma 4 (`(i) ↔ (ii)`, `(iii) ↔ (iv)`, `(iii) → (ii)`), Lemma 5 (in general form and specialized
 to spherical-side vertex coordinates), and the coordinate-frame proof of Proposition 2.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Papers.arxiv_2201_00265.Variational
 # Section 2 (Part II): Hodograph Transformation, Reciprocal Reduction, and Theorem 2.1
 
 This module formalizes Sections 2.5–2.6 (lines 509–570) of Lucy E. Barnes and Andrew N. W. Hone,
-*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v1`), covering
+*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v5`), covering
 the reciprocal travelling-wave reduction, the hodograph transformation
 $\mathrm{d}Z = P(z)\,\mathrm{d}z$, the hodograph action $L^*$ and Hamiltonian $h^*$, the
 Ermakov–Pinney potential $V(Z)$, the forward and constructive parametric Theorem 2.1, and the
@@ -64,7 +64,7 @@ sign repair in eq. (2.12).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.00265v1`, Section 2, lines 509–570):
+* `main.tex` (`arXiv:2201.00265v5`, Section 2, lines 509–570):
   - Lines 509–516: `reciprocalTravellingField`, `reciprocalTravelling_inv_deriv_sub`.
   -  (eq. 2.8) and  (eq. 2.9): `hodographPolyFStar`,
     `travellingWavePolyF_eq_sq_mul_hodographPolyFStar`, `hodograph_deriv_relation`,
@@ -85,7 +85,7 @@ sign repair in eq. (2.12).
 
 ## Formalization Notes
 
-* `main.tex:543` (`arXiv:2201.00265v1`, Theorem 2.1,
+* `main.tex:543` (`arXiv:2201.00265v5`, Theorem 2.1,
   ): prints $U(Z) = c + d / P(Z)$, whereas the conservation integral
   $(U - c) P + d = 0$ gives $U(Z) = c - d / P(Z)$. Disproved under all hypotheses
   of Theorem 2.1 in `travellingWave_hodograph_printed_sign_counterexample` and repaired in

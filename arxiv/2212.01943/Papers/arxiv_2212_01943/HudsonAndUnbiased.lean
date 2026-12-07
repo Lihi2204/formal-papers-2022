@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natalia L. Oliveira, Jing Lei, Ryan J.
    Tibshirani, "Unbiased Test Error Estimation in the Poisson Means Problem via Coupled
-   Bootstrap Techniques", arXiv:2212.01943 (v1), https://arxiv.org/abs/2212.01943. Original
+   Bootstrap Techniques", arXiv:2212.01943 (v3), https://arxiv.org/abs/2212.01943. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.SpecificCodomains.WithLp
 # Hudson's Lemma and Unbiased Bregman Test Error Estimation
 
 This module formalizes Hudson's identity for independent Poisson random vectors and the resulting
-unbiased estimator of population test error under Bregman divergence losses (`arXiv:2212.01943v1`,
+unbiased estimator of population test error under Bregman divergence losses (`arXiv:2212.01943v3`,
 Sections 1.3–1.4):
 
 - One-dimensional and multivariate Poisson Hudson identities (`hudson_lemma_1d`, `hudson_lemma`,

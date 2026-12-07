@@ -1,5 +1,7 @@
 # New Generalized Geometric Difference Sequence Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 During the formalization of Saubhagyalaxmi Singh, *"New Generalized Geometric Difference Sequence Spaces"* (`arXiv:2211.00284v1`, `main.tex`), five statement discrepancies were identified and resolved with compiling counterexamples on genuine geometric sequence spaces and sharpened theorem statements:
@@ -20,7 +22,7 @@ During the formalization of Saubhagyalaxmi Singh, *"New Generalized Geometric Di
    - *Amended statement*: Using the uniform infimum exponent `sInf (Set.range p) / max 1 (sSup (Set.range p))` under the positive lower bound `0 < sInf (Set.range p)` yields a genuine paranorm satisfying nonnegativity, vanishing at $0_G$, symmetry, subadditivity, and joint continuity of scalar multiplication (`geomVpOrliczZeroParanorm` and its properties in `OrliczSpaces.lean`).
 
 4. **$\Delta_2$-condition vs. linear upper growth in Theorem 4.6 (`main.tex`, lines 585–601)**:
-   - *Source statement*: States $[V, \lambda](\Delta_G^m) \subset [V, \lambda, M](\Delta_G^m)$ for every Orlicz function $M$ satisfying the $\Delta_2$-condition, bounding the large-modulus terms in the proof (lines 596–598) by a scalar multiple $K \odot \delta^{-1} \odot M(t) \odot A_n$ as for sublinear/modulus functions.
+   - *Source statement*: States `[V, \lambda](\Delta_G^m) \subset [V, \lambda, M](\Delta_G^m)` for every Orlicz function $M$ satisfying the $\Delta_2$-condition, bounding the large-modulus terms in the proof (lines 596–598) by a scalar multiple $K \odot \delta^{-1} \odot M(t) \odot A_n$ as for sublinear/modulus functions.
    - *Counterexample*: `Papers.arxiv_2211_00284.exists_memGeomStrongCesaro_not_memGeomVpOrliczOne_sq` constructs a dyadic spike sequence in $[C, 1]_G(\Delta_G^m) \setminus [C, 1, M]^G(\Delta_G^m)$ for the Orlicz function $M(t) = t^2$, which satisfies the $\Delta_2$-condition ($M(2t) = 4M(t)$).
    - *Amended statement*: Under linear upper growth $M(t) \le C t$ (`HasLinearGrowth`), the inclusion $[V, \lambda]_G(\Delta_G^m) \subseteq [V, \lambda, M]^G(\Delta_G^m)$ holds (`memGeomVpOrliczOne_of_memGeomStrongVp_of_linearGrowth`).
 
@@ -47,7 +49,6 @@ This formalization covers the definitions, topological structures, strict inclus
 
 | Module | Paper Section | Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2211_00284.lean` | Root umbrella | Re-exports all paper modules under `Papers.arxiv_2211_00284`. |
 | `Papers/arxiv_2211_00284/Topological.lean` | Sections 1 & 2.1 | Geometric difference sequence spaces $(C, 1)_G(\Delta_G^m)$, $[C, 1]_G(\Delta_G^m)$, $(V, \lambda)_G(\Delta_G^m)$, $[V, \lambda]_G(\Delta_G^m)$, $\ell_\infty^G(\Delta_G^m)$; $\mathbb{C}(G)$-linearity (Theorem 2.1); strict inclusions (Theorem 2.5). |
 | `Papers/arxiv_2211_00284/BanachSpace.lean` | Section 2.1 | Geometric norms (Eqs. (2.1)–(2.4)), normed linear space theorem (Theorem 2.2), and Banach space completeness (Theorem 2.3, Remark 2.4). |
 | `Papers/arxiv_2211_00284/StatisticalConvergence.lean` | Section 3 | $\Delta_G^m$- and $\lambda$-geometric statistical convergence $S(\Delta_G^m)$, $S_\lambda(\Delta_G^m)$, Tauberian equivalence on $\ell_\infty^G(\Delta_G^m)$ (Theorem 3.3), and statistical inclusion theorem (Theorem 3.4). |

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sona Pavlikova, Daniel Sevcovic, "On the
    Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph
-   theory", arXiv:2207.11563 (v1), https://arxiv.org/abs/2207.11563. Original paper copyright
+   theory", arXiv:2207.11563 (v2), https://arxiv.org/abs/2207.11563. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import PaperLib.Combinatorics.SpectralGraph.OddCycleMoments
 # Concrete Graph Examples, Star Pseudoinverses, and Spectral Symmetry
 
 This module formalizes the concrete graph families, counterexamples, and spectral symmetry
-characterization from Section 3 of `arXiv:2207.11563v1`
+characterization from Section 3 of `arXiv:2207.11563v2`
 (`paper-bw.tex`), complementing
 `Papers.«arxiv-2207.11563».GraphPseudoInverse`. All declarations are exported in
 `namespace Papers.«arxiv-2207.11563».Graph`.
@@ -57,7 +57,7 @@ characterization from Section 3 of `arXiv:2207.11563v1`
 
 ## Source correspondence
 
-Corresponds to `arXiv:2207.11563v1` (`paper-bw.tex`), with all
+Corresponds to `arXiv:2207.11563v2` (`paper-bw.tex`), with all
 declarations in `Papers.«arxiv-2207.11563».Graph`:
 * `\label{remark-offdiagonal}` (`ll. 342–359`) and `\label{remark3}` (`ll. 791–796`):
   `pathGraphFiveOffDiagEquiv` through `not_isNegPseudoInvertible_pathGraph_five`, plus

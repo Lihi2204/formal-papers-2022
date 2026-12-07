@@ -44,6 +44,8 @@ Symmetry Issues in Shape Matching*, `arXiv:2204.13453v1`), proved under standard
 * `Papers.arxiv_2204_13453.SpectralEigenbasis`,
   `Papers.arxiv_2204_13453.SpectralEigenbasis.compIsometry`,
   `Papers.arxiv_2204_13453.isometryEigenMatrix`,
+  `Papers.arxiv_2204_13453.isometryEigenMatrix_refl`,
+  `Papers.arxiv_2204_13453.isometryEigenMatrix_ne_one_of_exists_eigfun_comp_ne`,
   `Papers.arxiv_2204_13453.isometryEigenMatrix_mul_transpose`,
   `Papers.arxiv_2204_13453.isometryEigenMatrix_transpose_mul`,
   `Papers.arxiv_2204_13453.isometryEigenMatrix_mem_orthogonalGroup`,
@@ -60,27 +62,30 @@ Symmetry Issues in Shape Matching*, `arXiv:2204.13453v1`), proved under standard
   spectral feature projections, descriptor multiplication operators, least-squares functional map
   estimation via `estimatedFunctionalMap`, and exact orthogonal conjugation equivariance under
   pulling back smooth features along Riemannian self-isometries.
-* `Papers.arxiv_2204_13453.wksDescriptor`, `Papers.arxiv_2204_13453.wksDescriptor_of_pos`,
+* `Papers.arxiv_2204_13453.wksNorm`, `Papers.arxiv_2204_13453.wksDescriptor`,
+  `Papers.arxiv_2204_13453.wksDescriptor_of_pos`,
   `Papers.arxiv_2204_13453.wksDescriptor_nonneg`,
   `Papers.arxiv_2204_13453.wksDescriptor_le_sum_sq`,
   `Papers.arxiv_2204_13453.wksDescriptor_pos_of_exists_pos_eigval`,
+  `Papers.arxiv_2204_13453.wksDescriptor_integral_eq_one`,
   `Papers.arxiv_2204_13453.wksDescriptor_comp_isometry`:
-  Wave Kernel Signature point descriptor summing over strictly positive Laplace–Beltrami
-  eigenvalues `λ_a > 0` for positive bandwidth `σ > 0`, with nonnegativity, Gaussian envelope
-  bound, strict positivity in the presence of an active positive mode, and exact invariance under
-  Riemannian self-isometries.
+  normalized Wave Kernel Signature point descriptor (Aubry–Schlickewei–Cremers 2011) with spectral
+  normalization factor `C_t = (wksNorm B σ t)⁻¹` summing over strictly positive Laplace–Beltrami
+  eigenvalues `λ_a > 0` for positive bandwidth `σ > 0`, with nonnegativity, upper bound, strict
+  positivity, unit total integral, and exact invariance under Riemannian self-isometries.
 
 ## Source correspondence
 
-* `2backg.tex` (Section 3.1, Theorem `\ref{thm:main}` setup):
+* `2backg.tex` (Section 3.1, Theorem 1 setup):
   `IsOrientationReversingSymmetry`, `SpectralEigenbasis`, `spectralProj`, `spectralMulMat`,
   `fmapBetween`, `fmapBetween_comp_isometry` (together with geodesic distance preservation directly
   from `TauCeti.RiemannianIsometry.riemannianEDist_eq`).
-* `7sup_theorems.tex` (Appendix A, proof of Theorem `\ref{thm:main}`
+* `7sup_theorems.tex` (Appendix A, proof of Theorem 1
   equivariance mechanism): `isometryEigenMatrix`, `spectralProj_comp_isometry`,
   `spectralMulMat_comp_isometry`, `fmapBetween_comp_isometry`.
 * `8sup_ablation.tex` (Appendix B.1, WKS descriptors as intrinsic
-  input features): `wksDescriptor`, `wksDescriptor_nonneg`, `wksDescriptor_comp_isometry`.
+  input features): `wksNorm`, `wksDescriptor`, `wksDescriptor_nonneg`,
+  `wksDescriptor_integral_eq_one`, `wksDescriptor_comp_isometry`.
 
 ## Formalization Notes
 
@@ -408,6 +413,28 @@ theorem isometryEigenMatrix_comm_heatKernel (B : SpectralEigenbasis I M k)
   · rw [h, mul_comm]
   · rw [isometryEigenMatrix_eq_zero_of_eigval_ne B T h, zero_mul, mul_zero]
 
+/-- The spectral representation matrix of the identity isometry `RiemannianIsometry.refl` is `1`. -/
+@[simp]
+theorem isometryEigenMatrix_refl (B : SpectralEigenbasis I M k) :
+    isometryEigenMatrix B (TauCeti.RiemannianIsometry.refl I M) = 1 := by
+  ext a b
+  rw [isometryEigenMatrix_apply, Matrix.one_apply]
+  simpa [RiemannianIsometry.refl_apply] using B.orthonormal a b
+
+/-- If some basis eigenfunction of `B` is not invariant under `T`, then
+`isometryEigenMatrix B T ≠ 1`. -/
+theorem isometryEigenMatrix_ne_one_of_exists_eigfun_comp_ne (B : SpectralEigenbasis I M k)
+    (T : TauCeti.RiemannianIsometry I I M M)
+    (h : ∃ a : Fin k, ((B.eigfun a : M → ℝ) ∘ T) ≠ B.eigfun a) :
+    isometryEigenMatrix B T ≠ 1 := by
+  intro h1
+  obtain ⟨a, ha⟩ := h
+  apply ha
+  ext x
+  simp only [Function.comp_apply]
+  rw [eigfun_comp_isometry_eq_sum B T a x, h1]
+  simp [Matrix.one_apply]
+
 /-- Spectral projection matrix of `d` smooth functions `F : Fin d → C^∞⟮I, M; ℝ⟯` onto `B`. -/
 def spectralProj (B : SpectralEigenbasis I M k) {d : ℕ}
     (F : Fin d → C^∞⟮I, M; ℝ⟯) : Matrix (Fin k) (Fin d) ℝ :=
@@ -572,27 +599,99 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [IsContinuousRiemannianBundle E (TangentSpace I : M → Type _)]
   [IsContMDiffRiemannianBundle I ∞ E (TangentSpace I : M → Type _)] {k : ℕ}
 
-/-- Wave Kernel Signature (WKS) intrinsic point descriptor at logarithmic energy scale `t` and
-positive band width `σ > 0`, summing over strictly positive Laplace–Beltrami eigenvalues
-`0 < B.eigval a` so neither `Real.log` at nonpositive eigenvalues nor division by zero at `σ ≤ 0`
-is ever evaluated:
-`WKS(t, x) = ∑_{λ_a > 0} exp(-(t - log λ_a)² / (2σ²)) φ_a(x)²` for `0 < σ`, and `0` otherwise. -/
-def wksDescriptor (B : SpectralEigenbasis I M k) (σ : ℝ) (t : ℝ) (x : M) : ℝ :=
+/-- Spectral normalization denominator
+`Z_t = ∑_{λ_a > 0} exp(-(t - log λ_a)² / (2σ²))` for the Wave Kernel Signature
+(Aubry–Schlickewei–Cremers 2011), defined for positive band width `σ > 0` and `0` otherwise. -/
+def wksNorm (B : SpectralEigenbasis I M k) (σ : ℝ) (t : ℝ) : ℝ :=
   if 0 < σ then
     ∑ a : Fin k,
       if 0 < B.eigval a then
-        Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a x) ^ 2
+        Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2))
       else 0
+  else 0
+
+/-- Definitional unfolding of `wksNorm`. -/
+theorem wksNorm_def (B : SpectralEigenbasis I M k) (σ : ℝ) (t : ℝ) :
+    wksNorm B σ t =
+      if 0 < σ then
+        ∑ a : Fin k,
+          if 0 < B.eigval a then
+            Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2))
+          else 0
+      else 0 := by
+  rfl
+
+/-- Evaluation of `wksNorm` for positive band width `0 < σ`. -/
+@[simp]
+theorem wksNorm_of_pos (B : SpectralEigenbasis I M k) {σ : ℝ} (hσ : 0 < σ) (t : ℝ) :
+    wksNorm B σ t =
+      ∑ a : Fin k,
+        if 0 < B.eigval a then
+          Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2))
+        else 0 := by
+  rw [wksNorm_def, ite_eq_left_iff.mpr fun h ↦ absurd hσ h]
+
+/-- Nonnegativity of `wksNorm`. -/
+theorem wksNorm_nonneg (B : SpectralEigenbasis I M k) (σ : ℝ) (t : ℝ) :
+    0 ≤ wksNorm B σ t := by
+  rw [wksNorm_def]
+  split_ifs
+  · refine Finset.sum_nonneg fun a _ ↦ ?_
+    split_ifs
+    · exact (Real.exp_pos _).le
+    · exact le_rfl
+  · exact le_rfl
+
+/-- For positive band width `0 < σ`, `wksNorm B σ t` is strictly positive if and only if `B`
+contains at least one strictly positive Laplace–Beltrami eigenvalue. -/
+theorem wksNorm_pos_iff (B : SpectralEigenbasis I M k) {σ : ℝ} (hσ : 0 < σ) (t : ℝ) :
+    0 < wksNorm B σ t ↔ ∃ a : Fin k, 0 < B.eigval a := by
+  rw [wksNorm_of_pos B hσ]
+  constructor
+  · intro hpos
+    by_contra hno
+    push Not at hno
+    have hzero : (∑ a : Fin k,
+        if 0 < B.eigval a then
+          Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2))
+        else 0) = 0 :=
+      Finset.sum_eq_zero fun a _ ↦ ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr (hno a))
+    linarith
+  · rintro ⟨a₀, ha₀⟩
+    refine Finset.sum_pos' (fun a _ ↦ ?_) ⟨a₀, Finset.mem_univ a₀, ?_⟩
+    · split_ifs
+      · exact (Real.exp_pos _).le
+      · exact le_rfl
+    · rw [ite_eq_left_iff.mpr fun h ↦ absurd ha₀ h]
+      exact Real.exp_pos _
+
+/-- Wave Kernel Signature (WKS) intrinsic point descriptor (Aubry–Schlickewei–Cremers 2011) at
+logarithmic energy scale `t` and positive band width `σ > 0`, summing over strictly positive
+Laplace–Beltrami eigenvalues `0 < B.eigval a` with spectral normalization factor
+`C_t = (wksNorm B σ t)⁻¹`:
+`WKS(t, x) = C_t * ∑_{λ_a > 0} exp(-(t - log λ_a)² / (2σ²)) φ_a(x)²`
+whenever `0 < σ` and `0 < wksNorm B σ t`, and `0` otherwise, so neither `Real.log` at nonpositive
+eigenvalues nor division by zero is ever evaluated. -/
+def wksDescriptor (B : SpectralEigenbasis I M k) (σ : ℝ) (t : ℝ) (x : M) : ℝ :=
+  if 0 < σ then
+    if 0 < wksNorm B σ t then
+      (wksNorm B σ t)⁻¹ * ∑ a : Fin k,
+        if 0 < B.eigval a then
+          Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a x) ^ 2
+        else 0
+    else 0
   else 0
 
 /-- Definitional unfolding of `wksDescriptor`. -/
 theorem wksDescriptor_def (B : SpectralEigenbasis I M k) (σ : ℝ) (t : ℝ) (x : M) :
     wksDescriptor B σ t x =
       if 0 < σ then
-        ∑ a : Fin k,
-          if 0 < B.eigval a then
-            Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a x) ^ 2
-          else 0
+        if 0 < wksNorm B σ t then
+          (wksNorm B σ t)⁻¹ * ∑ a : Fin k,
+            if 0 < B.eigval a then
+              Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a x) ^ 2
+            else 0
+        else 0
       else 0 := by
   rfl
 
@@ -601,10 +700,12 @@ theorem wksDescriptor_def (B : SpectralEigenbasis I M k) (σ : ℝ) (t : ℝ) (x
 theorem wksDescriptor_of_pos (B : SpectralEigenbasis I M k) {σ : ℝ} (hσ : 0 < σ)
     (t : ℝ) (x : M) :
     wksDescriptor B σ t x =
-      ∑ a : Fin k,
-        if 0 < B.eigval a then
-          Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a x) ^ 2
-        else 0 := by
+      if 0 < wksNorm B σ t then
+        (wksNorm B σ t)⁻¹ * ∑ a : Fin k,
+          if 0 < B.eigval a then
+            Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a x) ^ 2
+          else 0
+      else 0 := by
   rw [wksDescriptor_def, ite_eq_left_iff.mpr fun h ↦ absurd hσ h]
 
 /-- Nonnegativity of `wksDescriptor` for positive band width `0 < σ`. -/
@@ -612,24 +713,49 @@ theorem wksDescriptor_nonneg (B : SpectralEigenbasis I M k) {σ : ℝ} (hσ : 0 
     (t : ℝ) (x : M) :
     0 ≤ wksDescriptor B σ t x := by
   rw [wksDescriptor_of_pos B hσ]
-  refine Finset.sum_nonneg fun a _ ↦ ?_
-  split_ifs
-  · exact mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
+  split_ifs with hZ
+  · refine mul_nonneg (inv_nonneg.mpr hZ.le) (Finset.sum_nonneg fun a _ ↦ ?_)
+    split_ifs
+    · exact mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
+    · exact le_rfl
   · exact le_rfl
 
-/-- Gaussian envelope upper bound on `wksDescriptor` for positive band width `0 < σ`. -/
+/-- Convex-weight upper bound on `wksDescriptor` for positive band width `0 < σ`. -/
 theorem wksDescriptor_le_sum_sq (B : SpectralEigenbasis I M k) {σ : ℝ} (hσ : 0 < σ)
     (t : ℝ) (x : M) :
     wksDescriptor B σ t x ≤
       ∑ a : Fin k, if 0 < B.eigval a then (B.eigfun a x) ^ 2 else 0 := by
   rw [wksDescriptor_of_pos B hσ]
-  refine Finset.sum_le_sum fun a _ ↦ ?_
-  split_ifs
-  · have hexp : Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) ≤ 1 := by
-      rw [Real.exp_le_one_iff]
-      exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (by positivity)
-    exact mul_le_of_le_one_left (sq_nonneg _) hexp
-  · exact le_rfl
+  split_ifs with hZ
+  · rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun a _ ↦ ?_
+    split_ifs with ha
+    · have hw_le : Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) ≤
+          wksNorm B σ t := by
+        rw [wksNorm_of_pos B hσ]
+        let f : Fin k → ℝ := fun b ↦
+          if 0 < B.eigval b then
+            Real.exp (-((t - Real.log (B.eigval b)) ^ 2) / (2 * σ ^ 2))
+          else 0
+        have hfa : f a = Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) :=
+          ite_eq_left_iff.mpr fun h ↦ absurd ha h
+        rw [← hfa]
+        refine Finset.single_le_sum (f := f) (fun b _ ↦ ?_) (Finset.mem_univ a)
+        dsimp only [f]
+        split_ifs
+        · exact (Real.exp_pos _).le
+        · exact le_rfl
+      have hcoef : (wksNorm B σ t)⁻¹ *
+          Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) ≤ 1 := by
+        rw [← inv_mul_cancel₀ hZ.ne']
+        exact mul_le_mul_of_nonneg_left hw_le (inv_nonneg.mpr hZ.le)
+      rw [← mul_assoc]
+      exact mul_le_of_le_one_left (sq_nonneg _) hcoef
+    · simp
+  · refine Finset.sum_nonneg fun a _ ↦ ?_
+    split_ifs
+    · exact sq_nonneg _
+    · exact le_rfl
 
 /-- Strict positivity of `wksDescriptor` at `x` whenever `0 < σ` and at least one strictly
 positive Laplace–Beltrami mode in `B` does not vanish at `x`. -/
@@ -637,13 +763,44 @@ theorem wksDescriptor_pos_of_exists_pos_eigval (B : SpectralEigenbasis I M k) {�
     (t : ℝ) (x : M) (hex : ∃ a : Fin k, 0 < B.eigval a ∧ B.eigfun a x ≠ 0) :
     0 < wksDescriptor B σ t x := by
   obtain ⟨a₀, ha₀, hφ₀⟩ := hex
-  rw [wksDescriptor_of_pos B hσ]
-  refine Finset.sum_pos' (fun a _ ↦ ?_) ⟨a₀, Finset.mem_univ a₀, ?_⟩
+  have hZ : 0 < wksNorm B σ t := (wksNorm_pos_iff B hσ t).mpr ⟨a₀, ha₀⟩
+  rw [wksDescriptor_of_pos B hσ, ite_eq_left_iff.mpr fun h ↦ absurd hZ h]
+  refine mul_pos (inv_pos.mpr hZ) (Finset.sum_pos' (fun a _ ↦ ?_) ⟨a₀, Finset.mem_univ a₀, ?_⟩)
   · split_ifs
     · exact mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
     · exact le_rfl
   · rw [ite_eq_left_iff.mpr fun h ↦ absurd ha₀ h]
     exact mul_pos (Real.exp_pos _) (sq_pos_of_ne_zero hφ₀)
+
+/-- Unit total integral of the normalized Wave Kernel Signature: whenever `0 < σ` and `B` has at
+least one strictly positive Laplace–Beltrami eigenvalue, `∫ x, wksDescriptor B σ t x = 1`. -/
+theorem wksDescriptor_integral_eq_one (B : SpectralEigenbasis I M k) {σ : ℝ} (hσ : 0 < σ)
+    (t : ℝ) (hex : ∃ a : Fin k, 0 < B.eigval a) :
+    ∫ x, wksDescriptor B σ t x ∂TauCeti.riemannianVolume I M = 1 := by
+  have hZ : 0 < wksNorm B σ t := (wksNorm_pos_iff B hσ t).mpr hex
+  simp_rw [wksDescriptor_of_pos B hσ, ite_eq_left_iff.mpr fun h ↦ absurd hZ h]
+  rw [integral_const_mul]
+  have hint : ∀ a ∈ (Finset.univ : Finset (Fin k)),
+      Integrable (fun x : M ↦ if 0 < B.eigval a then
+        Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a x) ^ 2
+      else 0) (TauCeti.riemannianVolume I M) := fun a _ ↦ by
+    split_ifs
+    · exact (((map_continuous (B.eigfun a)).pow 2).integrable_of_compactSpace).const_mul _
+    · exact integrable_zero M ℝ (TauCeti.riemannianVolume I M)
+  rw [integral_finsetSum Finset.univ hint]
+  have hsum : (∑ a : Fin k, ∫ x : M,
+      (if 0 < B.eigval a then
+        Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a x) ^ 2
+      else 0) ∂TauCeti.riemannianVolume I M) = wksNorm B σ t := by
+    rw [wksNorm_of_pos B hσ]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    split_ifs
+    · rw [integral_const_mul]
+      have hsq : ∫ x : M, (B.eigfun a x) ^ 2 ∂TauCeti.riemannianVolume I M = 1 := by
+        simpa only [sq, ↓reduceIte] using B.orthonormal a a
+      rw [hsq, mul_one]
+    · exact integral_zero M ℝ
+  rw [hsum, inv_mul_cancel₀ hZ.ne']
 
 /-- Intrinsic symmetry invariance of the Wave Kernel Signature: for any Riemannian self-isometry
 `T` of `(M, g)` and positive band width `0 < σ`, `wksDescriptor B σ t (T x) = wksDescriptor B σ t x`
@@ -652,45 +809,48 @@ theorem wksDescriptor_comp_isometry (B : SpectralEigenbasis I M k)
     (T : TauCeti.RiemannianIsometry I I M M) {σ : ℝ} (hσ : 0 < σ) (t : ℝ) (x : M) :
     wksDescriptor B σ t (T x) = wksDescriptor B σ t x := by
   rw [wksDescriptor_of_pos B hσ, wksDescriptor_of_pos B hσ]
-  let w : Fin k → ℝ := fun a ↦
-    if 0 < B.eigval a then
-      Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2))
-    else 0
-  have hterm : ∀ y : M, ∀ a : Fin k,
-      (if 0 < B.eigval a then
-        Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a y) ^ 2
-      else 0) = w a * (B.eigfun a y) ^ 2 := fun y a ↦ by
-    dsimp only [w]
-    split_ifs <;> ring
-  simp_rw [hterm]
-  let O := isometryEigenMatrix B T
-  have hO : Oᵀ * O = 1 := isometryEigenMatrix_transpose_mul B T
-  have hw_comm : ∀ a d : Fin k, w a * O a d = w d * O a d := fun a d ↦ by
-    rcases eq_or_ne (B.eigval d) (B.eigval a) with h | h
-    · simp only [w, h]
-    · dsimp only [O]
-      rw [isometryEigenMatrix_eq_zero_of_eigval_ne B T h, mul_zero, mul_zero]
-  calc ∑ a : Fin k, w a * (B.eigfun a (T x)) ^ 2
-      = ∑ a : Fin k, w a *
-          ((∑ b : Fin k, O a b * B.eigfun b x) * (∑ d : Fin k, O a d * B.eigfun d x)) := by
-        refine Finset.sum_congr rfl fun a _ ↦ ?_
-        rw [eigfun_comp_isometry_eq_sum B T a x, sq]
-    _ = ∑ b : Fin k, ∑ d : Fin k,
-          (∑ a : Fin k, O a b * (w a * O a d)) * B.eigfun b x * B.eigfun d x := by
-        simp_rw [Finset.sum_mul, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun b _ ↦ ?_
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun d _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
-    _ = ∑ b : Fin k, ∑ d : Fin k, w d * ((Oᵀ * O) b d) * B.eigfun b x * B.eigfun d x := by
-        refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
-        have hsum : ∑ a : Fin k, O a b * (w a * O a d) = w d * ((Oᵀ * O) b d) := by
-          rw [Matrix.mul_apply, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun a _ ↦ by rw [hw_comm a d, Matrix.transpose_apply]; ring
-        rw [hsum]
-    _ = ∑ b : Fin k, w b * (B.eigfun b x) ^ 2 := by
-        simp only [hO, Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
-          Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, mul_assoc, sq]
+  split_ifs with hZ
+  · refine congrArg ((wksNorm B σ t)⁻¹ * ·) ?_
+    let w : Fin k → ℝ := fun a ↦
+      if 0 < B.eigval a then
+        Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2))
+      else 0
+    have hterm : ∀ y : M, ∀ a : Fin k,
+        (if 0 < B.eigval a then
+          Real.exp (-((t - Real.log (B.eigval a)) ^ 2) / (2 * σ ^ 2)) * (B.eigfun a y) ^ 2
+        else 0) = w a * (B.eigfun a y) ^ 2 := fun y a ↦ by
+      dsimp only [w]
+      split_ifs <;> ring
+    simp_rw [hterm]
+    let O := isometryEigenMatrix B T
+    have hO : Oᵀ * O = 1 := isometryEigenMatrix_transpose_mul B T
+    have hw_comm : ∀ a d : Fin k, w a * O a d = w d * O a d := fun a d ↦ by
+      rcases eq_or_ne (B.eigval d) (B.eigval a) with h | h
+      · simp only [w, h]
+      · dsimp only [O]
+        rw [isometryEigenMatrix_eq_zero_of_eigval_ne B T h, mul_zero, mul_zero]
+    calc ∑ a : Fin k, w a * (B.eigfun a (T x)) ^ 2
+        = ∑ a : Fin k, w a *
+            ((∑ b : Fin k, O a b * B.eigfun b x) * (∑ d : Fin k, O a d * B.eigfun d x)) := by
+          refine Finset.sum_congr rfl fun a _ ↦ ?_
+          rw [eigfun_comp_isometry_eq_sum B T a x, sq]
+      _ = ∑ b : Fin k, ∑ d : Fin k,
+            (∑ a : Fin k, O a b * (w a * O a d)) * B.eigfun b x * B.eigfun d x := by
+          simp_rw [Finset.sum_mul, Finset.mul_sum]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun b _ ↦ ?_
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun d _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
+      _ = ∑ b : Fin k, ∑ d : Fin k, w d * ((Oᵀ * O) b d) * B.eigfun b x * B.eigfun d x := by
+          refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
+          have hsum : ∑ a : Fin k, O a b * (w a * O a d) = w d * ((Oᵀ * O) b d) := by
+            rw [Matrix.mul_apply, Finset.mul_sum]
+            exact Finset.sum_congr rfl fun a _ ↦ by rw [hw_comm a d, Matrix.transpose_apply]; ring
+          rw [hsum]
+      _ = ∑ b : Fin k, w b * (B.eigfun b x) ^ 2 := by
+          simp only [hO, Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
+            Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, mul_assoc, sq]
+  · rfl
 
 end WaveKernelSignature
 

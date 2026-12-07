@@ -28,8 +28,6 @@ import TauCeti.NumberTheory.Height.MahlerMeasure
 import TauCeti.RingTheory.Polynomial.Resultant.Discriminant
 import PaperLib.NumberTheory.Cyclotomic.Evaluation
 
-import all Papers.arxiv_2210_00086.Defs
-
 /-!
 # Polynomial-Time Certificate Verification for Algebraic Equations with Exponents (§3, Lemma 3.1)
 

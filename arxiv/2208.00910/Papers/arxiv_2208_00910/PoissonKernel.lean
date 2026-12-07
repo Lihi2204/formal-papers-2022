@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Semi-Homogeneous Poisson Kernel and Complex Powers
 
 Formalization of Sections 3 and 4 of Casadio Tarabusi and Picardello
-(`arXiv:2208.00910v1`) under standard Lean axioms:
+(`arXiv:2208.00910v2`) under standard Lean axioms:
 1. **Boundary arcs, Poisson kernel & transform**: `dissymmetrizationFactor`, `poissonTransform`,
    `poissonTransform_eq_integral_kernel`, and `semiHomogeneousPoissonKernel_eq_div`.
 2. **Complex powers `K^z`**: `poissonKernelPow`, neighbor Busemann split, homogeneous `K^z`

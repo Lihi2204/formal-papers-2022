@@ -21,14 +21,14 @@ public import Mathlib.Data.Nat.Nth
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Core Definitions for Inexact Reduced Gradient Methods (`arXiv:2204.01806v1`)
+# Core Definitions for Inexact Reduced Gradient Methods (`arXiv:2204.01806v2`)
 
 This module defines the paper-level mathematical predicates, step-size rules, Kurdyka–Łojasiewicz
 properties, Fréchet `ε`-subdifferential, and the Master Inexact Reduced Gradient (`IRG`) scheme
 from Sections 2–5 of:
 
 - Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran,
-  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v1` (2022).
+  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v2` (2022).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ from Sections 2–5 of:
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2204.01806v1`), Sections 2–5:
+Compiled `main.tex` (`arXiv:2204.01806v2`), Sections 2–5:
 `\eqref{descent condition}`, `\ref{defi: approximate gradient}`, `\ref{KL ine}`, `\ref{KL-attouch}`,
 `\eqref{armijo}`, `\eqref{diminishing}`, `\eqref{constant}`, `\eqref{(b)}`, `\eqref{ef}`,
 `Algorithm~\ref{al gd inexact}`, `\ref{nul iter}`, `\eqref{defi: tk}`, and `\eqref{z_k}`.

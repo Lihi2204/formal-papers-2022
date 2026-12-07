@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ruy Coimbra Charão and Ryo Ikehata, "Asymptotic profile of L^2-norm of solutions for wave
-equations with critical log-damping", arXiv:2209.10154 (v1), https://arxiv.org/abs/2209.10154.
+equations with critical log-damping", arXiv:2209.10154 (v2), https://arxiv.org/abs/2209.10154.
 Original paper copyright (c) 2022 Ruy Coimbra Charão and Ryo Ikehata, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -54,7 +54,7 @@ regime `0 < μ ≤ 2`:
 
 ## Source correspondence
 
-From `arXiv:2209.10154v1` (`main.tex`):
+From `arXiv:2209.10154v2` (`main.tex`):
 - Section 2: `nuOscProfile`, `chiProfile`,
   `norm_nuOscProfile_sub_chiProfile_le`, `lemma23_subcritical_profile_error`.
 - Section 1 & Section 2.1 (`\label{theorem-2}`, Theorem 1.1): `theorem_1_1_subcritical_profile`.

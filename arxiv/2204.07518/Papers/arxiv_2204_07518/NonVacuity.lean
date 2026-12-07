@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import Papers.arxiv_2204_07518.MultiSourceLocalCoding
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Intended-Domain Non-Vacuity Witnesses (`arXiv:2204.07518v1`)
+# Intended-Domain Non-Vacuity Witnesses (`arXiv:2204.07518v2`)
 
 Instantiates the main converse, achievability, non-confusable strong-locality, and multi-source
-theorems of *Random Access in Distributed Source Coding* (`arXiv:2204.07518v1`) on concrete
+theorems of *Random Access in Distributed Source Coding* (`arXiv:2204.07518v2`) on concrete
 non-degenerate sources (`zChannelExamplePMF`, `perfectBinaryChannelPMF`, and
 `parityThreeSourcePMF`):
 - `nonvacuity_thm_converse_zChannel`: instantiates Theorem 2 (`thm_converse_general_distributed`)

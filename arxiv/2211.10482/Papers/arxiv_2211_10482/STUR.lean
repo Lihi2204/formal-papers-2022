@@ -181,37 +181,39 @@ end STURSyntax
 section FreeVariables
 
 /-- Free variables of an index term (`fig:freevars`, `main.tex:476, 480-481`). -/
-public def IdxTerm.fv : IdxTerm → Finset Var
+@[expose] public def IdxTerm.fv : IdxTerm → Finset Var
   | .var x => {x}
   | .const _ => ∅
   | .binOp _ l r => l.fv ∪ r.fv
 
 /-- Free variables of a collection access (`fig:freevars`, `main.tex:471`). -/
-public def Access.fv (a : Access) : Finset Var :=
+@[expose] public def Access.fv (a : Access) : Finset Var :=
   a.args.toFinset
 
 /-- Free variables of an atomic expression (`fig:freevars`, `main.tex:479`). -/
-public def Expr.fv : Expr → Finset Var
+@[expose] public def Expr.fv : Expr → Finset Var
   | .cmpVarLeft x _ t => insert x t.fv
   | .cmpVarRight t _ x => insert x t.fv
   | .access a => a.fv
 
 /-- Free variables of a factor product (`fig:freevars`, `main.tex:475`): union of expression
 free variables. -/
-public def Factor.fv (F : Factor) : Finset Var :=
+@[expose] public def Factor.fv (F : Factor) : Finset Var :=
   F.foldr (fun e s ↦ e.fv ∪ s) ∅
 
 /-- Free variables of a rule body (`fig:freevars`, `main.tex:474`): intersection of summand
 free variables (`FV(e₁ + e₂) = FV(e₁) ∩ FV(e₂)`). -/
-public def Body.fv : Body → Finset Var
+@[expose] public def Body.fv : Body → Finset Var
   | [] => ∅
   | [F] => Factor.fv F
   | F :: G :: rest => Factor.fv F ∩ Body.fv (G :: rest)
 
 /-- Well-formedness of a STUR rule (`fig:freevars`, `main.tex:467-469`):
-`FV(head) ⊆ FV(body)`. -/
-public def Rule.WellFormed (R : Rule) : Prop :=
-  R.head.fv ⊆ Body.fv R.body
+every summand `G ∈ R.body` contains all head variables `FV(head) ⊆ FV(G)`. On non-empty
+core-grammar bodies (`R.body ≠ []`) this coincides with `FV(head) ⊆ Body.fv R.body`, while also
+admitting empty-body rules `A := ∅` (such as `T_R(x, x') := ∅` in Figure 9 Rules 7–8). -/
+@[expose] public def Rule.WellFormed (R : Rule) : Prop :=
+  ∀ G ∈ R.body, R.head.fv ⊆ Factor.fv G
 
 @[simp]
 public theorem factor_fv_nil : Factor.fv [] = ∅ := by
@@ -245,11 +247,46 @@ public theorem body_fv_subset_mem {B : Body} {F : Factor} (hF : F ∈ B) :
       · exact Finset.inter_subset_left
       · exact Finset.inter_subset_right.trans (ih hmem)
 
+private theorem subset_body_fv_of_forall_mem {B : Body} (hne : B ≠ []) {S : Finset Var}
+    (h : ∀ F ∈ B, S ⊆ Factor.fv F) : S ⊆ Body.fv B := by
+  induction B with
+  | nil => contradiction
+  | cons G rest ih =>
+    cases rest with
+    | nil => exact h G (by simp)
+    | cons H tail =>
+      simp only [Body.fv]
+      refine Finset.subset_inter (h G (by simp)) (ih (by simp) fun F hF ↦ h F (by simp [hF]))
+
+/-- On any non-empty rule body `R.body ≠ []` (the STUR core grammar `B ::= F | F + B`),
+`Rule.WellFormed` is equivalent to `FV(head) ⊆ FV(body)`. -/
+public theorem Rule.wellFormed_iff_of_ne_nil {R : Rule} (hne : R.body ≠ []) :
+    R.WellFormed ↔ R.head.fv ⊆ Body.fv R.body :=
+  ⟨fun hwf ↦ subset_body_fv_of_forall_mem hne hwf,
+   fun hsub _ hF ↦ hsub.trans (body_fv_subset_mem hF)⟩
+
+/-- General characterization of `Rule.WellFormed`: either the body is empty (`∅`) or
+`FV(head) ⊆ Body.fv R.body`. -/
+public theorem Rule.wellFormed_iff {R : Rule} :
+    R.WellFormed ↔ R.body = [] ∨ R.head.fv ⊆ Body.fv R.body := by
+  cases hB : R.body with
+  | nil => simp [Rule.WellFormed, hB]
+  | cons G rest =>
+    have hne : R.body ≠ [] := by simp [hB]
+    simpa [hB] using Rule.wellFormed_iff_of_ne_nil (R := R) hne
+
+/-- Any empty-body rule `A := ∅` (such as `T_R(x, x') := ∅` in Figure 9 Rules 7–8) is
+well-formed regardless of `FV(A)`. -/
+public theorem Rule.wellFormed_nil (A : Access) :
+    ({ head := A, body := [] } : Rule).WellFormed := by
+  intro G hG
+  cases hG
+
 /-- In any well-formed rule `R`, every summand `F ∈ R.body` contains all head variables. -/
 public theorem Rule.head_fv_subset_factor_fv {R : Rule} (hwf : R.WellFormed)
     {F : Factor} (hF : F ∈ R.body) :
     R.head.fv ⊆ Factor.fv F :=
-  hwf.trans (body_fv_subset_mem hF)
+  hwf F hF
 
 end FreeVariables
 
@@ -262,7 +299,7 @@ public abbrev Valuation : Type := Var → ℤ
 public abbrev TensorEnv (S : Type*) : Type _ := String → TensorKind → List ℤ → S
 
 /-- Evaluation of STUR arithmetic operators over `ℤ`. -/
-public def evalArith : ArithOp → ℤ → ℤ → ℤ
+@[expose] public def evalArith : ArithOp → ℤ → ℤ → ℤ
   | .add, a, b => a + b
   | .sub, a, b => a - b
   | .mul, a, b => a * b
@@ -270,7 +307,7 @@ public def evalArith : ArithOp → ℤ → ℤ → ℤ
   | .mod, a, b => a % b
 
 /-- Evaluation of STUR comparison operators over `ℤ`. -/
-public def evalCmp : CmpOp → ℤ → ℤ → Bool
+@[expose] public def evalCmp : CmpOp → ℤ → ℤ → Bool
   | .eq, a, b => decide (a = b)
   | .ne, a, b => decide (a ≠ b)
   | .lt, a, b => decide (a < b)
@@ -279,19 +316,20 @@ public def evalCmp : CmpOp → ℤ → ℤ → Bool
   | .ge, a, b => decide (a ≥ b)
 
 /-- Evaluation of an index term under a variable valuation `σ`. -/
-public def evalIdx (σ : Valuation) : IdxTerm → ℤ
+@[expose] public def evalIdx (σ : Valuation) : IdxTerm → ℤ
   | .var x => σ x
   | .const c => c
   | .binOp op l r => evalArith op (evalIdx σ l) (evalIdx σ r)
 
 /-- Evaluation of an atomic STUR expression in any semiring `S`. -/
-public def evalExpr {S : Type*} [Semiring S] (env : TensorEnv S) (σ : Valuation) : Expr → S
+@[expose] public def evalExpr {S : Type*} [Semiring S] (env : TensorEnv S) (σ : Valuation) :
+    Expr → S
   | .cmpVarLeft x op t => if evalCmp op (σ x) (evalIdx σ t) then 1 else 0
   | .cmpVarRight t op x => if evalCmp op (evalIdx σ t) (σ x) then 1 else 0
   | .access a => env a.name a.kind (a.args.map σ)
 
 /-- Evaluation of a STUR factor product under a valuation `σ` in any commutative semiring `S`. -/
-public def evalFactor {S : Type*} [CommSemiring S] (env : TensorEnv S) (σ : Valuation)
+@[expose] public def evalFactor {S : Type*} [CommSemiring S] (env : TensorEnv S) (σ : Valuation)
     (F : Factor) : S :=
   (F.map (evalExpr env σ)).prod
 
@@ -312,20 +350,21 @@ public theorem evalFactor_append {S : Type*} [CommSemiring S] (env : TensorEnv S
   simp [evalFactor, List.map_append, List.prod_append]
 
 /-- Override valuation `σ` on a finite variable set `V` using `τ : V → D`. -/
-public def override (σ : Valuation) {V : Finset Var} {D : Finset ℤ} (τ : V → D) : Valuation :=
+@[expose] public def override (σ : Valuation) {V : Finset Var} {D : Finset ℤ}
+    (τ : V → D) : Valuation :=
   fun x ↦ if hx : x ∈ V then (τ ⟨x, hx⟩).val else σ x
 
 /-- Marginalized semantics of a single STUR factor `F` with respect to head variables `headVars`
 over a finite index domain `D : Finset ℤ`: sums over all assignments to `FV(F) \ headVars`
 (`main.tex:448, 980`). -/
-public def evalFactorMarg {S : Type*} [CommSemiring S] (D : Finset ℤ) (env : TensorEnv S)
-    (headVars : Finset Var) (F : Factor) (σ : Valuation) : S :=
+@[expose] public def evalFactorMarg {S : Type*} [CommSemiring S] (D : Finset ℤ)
+    (env : TensorEnv S) (headVars : Finset Var) (F : Factor) (σ : Valuation) : S :=
   ∑ τ : ↥(Factor.fv F \ headVars) → D, evalFactor env (override σ τ) F
 
 /-- Marginalized semantics of a STUR body `B` (`sum` of marginalized factor products,
 `main.tex:447-449, 980`). -/
-public def evalBodyMarg {S : Type*} [CommSemiring S] (D : Finset ℤ) (env : TensorEnv S)
-    (headVars : Finset Var) (B : Body) (σ : Valuation) : S :=
+@[expose] public def evalBodyMarg {S : Type*} [CommSemiring S] (D : Finset ℤ)
+    (env : TensorEnv S) (headVars : Finset Var) (B : Body) (σ : Valuation) : S :=
   (B.map (evalFactorMarg D env headVars · σ)).sum
 
 @[simp]
@@ -472,8 +511,12 @@ private theorem sum_override_union_disjoint {S : Type*} [CommSemiring S]
       simp [hxB, hxA, hxU]
 
 /-- Factor-level inlining of rule body `B₁` at an access position `F_pre ++ [access] ++ F_post`. -/
-public def inlineFactorAt (F_pre F_post : Factor) (B₁ : Body) : Body :=
+@[expose] public def inlineFactorAt (F_pre F_post : Factor) (B₁ : Body) : Body :=
   B₁.map fun G ↦ F_pre ++ G ++ F_post
+
+public theorem inlineFactorAt_def (F_pre F_post : Factor) (B₁ : Body) :
+    inlineFactorAt F_pre F_post B₁ = B₁.map fun G ↦ F_pre ++ G ++ F_post := by
+  rfl
 
 /-- Section 6.2 Proposition [Substitution Lemma] (`main.tex:1149-1151`): over ANY commutative
 semiring `S` (both `ℝ` for tensors and `BoolSemiring` for unique sets / redundancy maps),
@@ -634,32 +677,37 @@ and `T₂(0, 1) := T₁(0) * V(1)` (`y = {0, 1}`, `y' = ∅`), both `x' ∩ y' =
 yet naive unrenamed inlining `T₂(0, 1) := M(0, 1) * V(1)` captures variable `1` and changes the
 semantics (`1 ≠ 2`) over `D = {0, 1}` with `M = 1, V = 1`. -/
 public theorem substitution_lemma_head_capture_counterexample :
-    ∃ (D : Finset ℤ) (env : TensorEnv ℝ) (R₁ R₂ : Rule) (σ : Valuation),
+    ∃ (D : Finset ℤ) (env : TensorEnv ℝ) (R₁ R₂ : Rule)
+      (F₁ F_pre F_post : Factor) (σ : Valuation),
       R₁.WellFormed ∧ R₂.WellFormed ∧
+      R₁.body = [F₁] ∧
+      R₂.body = [F_pre ++ Expr.access R₁.head :: F_post] ∧
       (∀ σ', evalExpr env σ' (Expr.access R₁.head) = evalBodyMarg D env R₁.head.fv R₁.body σ') ∧
-      Disjoint (Factor.fv [Expr.access ⟨"M", .tensor, [0, 1]⟩] \ R₁.head.fv)
-        (Factor.fv [Expr.access R₁.head, Expr.access ⟨"V", .tensor, [1]⟩] \ R₂.head.fv) ∧
+      Disjoint (Factor.fv F₁ \ R₁.head.fv)
+        (Factor.fv (F_pre ++ Expr.access R₁.head :: F_post) \ R₂.head.fv) ∧
       Disjoint R₁.head.fv
-        (Factor.fv [Expr.access R₁.head, Expr.access ⟨"V", .tensor, [1]⟩] \ R₂.head.fv) ∧
-      evalBodyMarg D env R₂.head.fv
-          (inlineFactorAt [] [Expr.access ⟨"V", .tensor, [1]⟩] R₁.body) σ ≠
+        (Factor.fv (F_pre ++ Expr.access R₁.head :: F_post) \ R₂.head.fv) ∧
+      evalBodyMarg D env R₂.head.fv (inlineFactorAt F_pre F_post R₁.body) σ ≠
         evalBodyMarg D env R₂.head.fv R₂.body σ := by
   let D : Finset ℤ := {0, 1}
   let head₁ : Access := ⟨"T1", .tensor, [0]⟩
   let accM : Access := ⟨"M", .tensor, [0, 1]⟩
   let accV : Access := ⟨"V", .tensor, [1]⟩
-  let R₁ : Rule := ⟨head₁, [[Expr.access accM]]⟩
-  let R₂ : Rule := ⟨⟨"T2", .tensor, [0, 1]⟩, [[Expr.access head₁, Expr.access accV]]⟩
+  let F₁ : Factor := [Expr.access accM]
+  let F_pre : Factor := []
+  let F_post : Factor := [Expr.access accV]
+  let R₁ : Rule := ⟨head₁, [F₁]⟩
+  let R₂ : Rule := ⟨⟨"T2", .tensor, [0, 1]⟩, [F_pre ++ Expr.access head₁ :: F_post]⟩
   let env : TensorEnv ℝ := fun name _ _ ↦ if name = "T1" then 2 else 1
   let σ : Valuation := fun _ ↦ 0
-  refine ⟨D, env, R₁, R₂, σ, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [Rule.WellFormed, R₁, head₁, accM, Access.fv, Body.fv, Factor.fv, Expr.fv]
+  refine ⟨D, env, R₁, R₂, F₁, F_pre, F_post, σ, ?_, ?_, rfl, rfl, ?_, ?_, ?_, ?_⟩
+  · simp only [Rule.WellFormed, R₁, F₁, head₁, accM, Access.fv, Factor.fv, Expr.fv]
     decide
-  · simp only [Rule.WellFormed, R₂, head₁, accV, Access.fv, Body.fv, Factor.fv, Expr.fv]
+  · simp only [Rule.WellFormed, R₂, F_pre, F_post, head₁, accV, Access.fv, Factor.fv, Expr.fv]
     decide
   · intro σ'
     simp only [evalExpr, evalBodyMarg_cons, evalBodyMarg_nil, add_zero, evalFactorMarg,
-      evalFactor_cons, evalFactor_nil, mul_one, env, R₁, head₁, accM]
+      evalFactor_cons, evalFactor_nil, mul_one, env, R₁, F₁, head₁, accM]
     have hset : Factor.fv [Expr.access accM] \ head₁.fv = {1} := by
       simp only [Factor.fv, Expr.fv, Access.fv, accM, head₁]
       decide
@@ -669,14 +717,14 @@ public theorem substitution_lemma_head_capture_counterexample :
       rfl
     rw [Finset.sum_const, Finset.card_univ, hcard]
     norm_num
-  · simp [R₁, R₂, head₁, Access.fv, Factor.fv, Expr.fv]
-  · simp [R₁, R₂, head₁, Access.fv, Factor.fv, Expr.fv]
+  · simp [R₁, R₂, F₁, F_pre, F_post, head₁, accM, accV, Access.fv, Factor.fv, Expr.fv]
+  · simp [R₁, R₂, F_pre, F_post, head₁, accV, Access.fv, Factor.fv, Expr.fv]
   · intro heq
     have hlhs : evalBodyMarg D env R₂.head.fv
-        (inlineFactorAt [] [Expr.access accV] R₁.body) σ = 1 := by
-      simp only [inlineFactorAt, R₁, List.map_cons, List.map_nil, List.nil_append,
-        List.singleton_append, evalBodyMarg_cons, evalBodyMarg_nil, add_zero, evalFactorMarg,
-        evalFactor_cons, evalFactor_nil, mul_one, evalExpr, env, accM, accV]
+        (inlineFactorAt F_pre F_post R₁.body) σ = 1 := by
+      simp only [inlineFactorAt, R₁, F₁, F_pre, F_post, List.map_cons, List.map_nil,
+        List.nil_append, List.singleton_append, evalBodyMarg_cons, evalBodyMarg_nil, add_zero,
+        evalFactorMarg, evalFactor_cons, evalFactor_nil, mul_one, evalExpr, env, accM, accV]
       have hempty : Factor.fv [Expr.access accM, Expr.access accV] \ R₂.head.fv = ∅ := by
         simp [Factor.fv, Expr.fv, Access.fv, accM, accV, R₂]
       have hcard : Fintype.card
@@ -686,8 +734,8 @@ public theorem substitution_lemma_head_capture_counterexample :
       rw [Finset.sum_const, Finset.card_univ, hcard]
       norm_num
     have hrhs : evalBodyMarg D env R₂.head.fv R₂.body σ = 2 := by
-      simp only [R₂, evalBodyMarg_cons, evalBodyMarg_nil, add_zero, evalFactorMarg,
-        evalFactor_cons, evalFactor_nil, mul_one, evalExpr, env, head₁, accV]
+      simp only [R₂, F_pre, F_post, List.nil_append, evalBodyMarg_cons, evalBodyMarg_nil, add_zero,
+        evalFactorMarg, evalFactor_cons, evalFactor_nil, mul_one, evalExpr, env, head₁, accV]
       have hempty : Factor.fv [Expr.access head₁, Expr.access accV] \ R₂.head.fv = ∅ := by
         simp [Factor.fv, Expr.fv, Access.fv, head₁, accV, R₂]
       have hcard : Fintype.card
@@ -756,7 +804,7 @@ public theorem nonvacuity_substitution_lemma_real_and_bool :
   let headVars : Finset Var := {0, 1}
   let σ : Valuation := fun _ ↦ 0
   have hwf : R₁.WellFormed := by
-    simp only [Rule.WellFormed, R₁, head₁, accM, Access.fv, Body.fv, Factor.fv, Expr.fv]
+    simp only [Rule.WellFormed, R₁, head₁, accM, Access.fv, Factor.fv, Expr.fv]
     decide
   have hdefR : ∀ σ', evalExpr envR σ' (Expr.access R₁.head) =
       evalBodyMarg D envR R₁.head.fv R₁.body σ' := fun σ' ↦ by

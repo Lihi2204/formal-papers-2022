@@ -30,6 +30,8 @@ This module provides compositional builders for `Program Unbounded.extSignature 
   the same `n` inputs.
 * `rewireExtWire`, `rewireExtProgram`: substituting wires of a base program into the inputs of
   another program.
+* `collapseNotCircuit`: eliminating chained `.not` gates (`extGateCost`-depth `d` to raw depth
+  `≤ 2 * d + 1`).
 -/
 
 public section
@@ -566,5 +568,294 @@ theorem rewireExtProgram_wireDepthsWith_le {n g0 m g : ℕ}
             (Wire.gate j' : Wire m g).castSucc := rfl
         rw [hcs2, Program.wireDepthsWith_gate_castSucc]
         exact ih (.gate j')
+
+/-! ### Collapsing Chained `.not` Gates -/
+
+private def negateInputsProg (n : ℕ) : (k : ℕ) → k ≤ n → Program Unbounded.extSignature n k
+  | 0, _ => .empty
+  | k + 1, hk =>
+    Program.gate (negateInputsProg n k (Nat.le_of_succ_le hk))
+      ⟨.ac .not, fun _ => .input ⟨k, hk⟩⟩
+
+private lemma negateInputsProg_trace {n : ℕ} (extra : ∀ ar, BooleanFunction ar)
+    (x : BitString n) : ∀ (k : ℕ) (hk : k ≤ n) (j : Fin k),
+    (negateInputsProg n k hk).trace (Unbounded.extInterpretation extra) x (.gate j) =
+      !(x ⟨j.val, lt_of_lt_of_le j.isLt hk⟩)
+  | 0, _, j => j.elim0
+  | k + 1, hk, j => by
+    refine Fin.lastCases ?_ (fun j' => ?_) j
+    · simp only [negateInputsProg, Program.trace_gateWire, Program.gateFunction,
+        Program.eval_gate_last, Line.eval, Unbounded.extInterpretation, Fin.val_last]
+      rfl
+    · have hcs : (Wire.gate j'.castSucc : Wire n (k + 1)) = (Wire.gate j' : Wire n k).castSucc :=
+        rfl
+      rw [negateInputsProg, hcs, Program.trace_gate_castSucc]
+      exact negateInputsProg_trace extra x k (Nat.le_of_succ_le hk) j'
+
+private lemma negateInputsProg_wireDepths_gate {n : ℕ} : ∀ (k : ℕ) (hk : k ≤ n) (j : Fin k),
+    (negateInputsProg n k hk).wireDepths (.gate j) ≤ 1
+  | 0, _, j => j.elim0
+  | k + 1, hk, j => by
+    refine Fin.lastCases ?_ (fun j' => ?_) j
+    · simp only [negateInputsProg, Program.wireDepths_gateWire, Program.depths_gate_last]
+      rw [Line.depth_le_add_one_iff]
+      intro _; simp
+    · have hcs : (Wire.gate j'.castSucc : Wire n (k + 1)) = (Wire.gate j' : Wire n k).castSucc :=
+        rfl
+      rw [negateInputsProg, hcs, Program.wireDepths_gate_castSucc]
+      exact negateInputsProg_wireDepths_gate k (Nat.le_of_succ_le hk) j'
+
+private lemma negateInputsProg_fanIn {n : ℕ} {R : ℕ} (hR : 1 ≤ R) :
+    ∀ (k : ℕ) (hk : k ≤ n), (negateInputsProg n k hk).FanInAtMost R
+  | 0, _ => trivial
+  | k + 1, hk => ⟨negateInputsProg_fanIn hR k (Nat.le_of_succ_le hk), by simpa using hR⟩
+
+private lemma collapseNot_step_cost_one {n g₀ g' : ℕ}
+    (P₀ : Program Unbounded.extSignature n g₀)
+    (op : Unbounded.ExtOp) (wires : Fin (Unbounded.extSignature.Arity op) → Wire n g₀)
+    (hcost : extGateCost op = 1)
+    (Q : Program Unbounded.extSignature n g') (posW negW : Wire n g₀ → Wire n g')
+    (hg' : g' ≤ n + 2 * g₀)
+    (hfanQ : ∀ R, 1 ≤ R → P₀.FanInAtMost R → Q.FanInAtMost R)
+    (hdepP : ∀ w, Q.wireDepths (posW w) ≤ 2 * P₀.wireDepthsWith extGateCost w + 1)
+    (hdepN : ∀ w, Q.wireDepths (negW w) ≤ 2 * P₀.wireDepthsWith extGateCost w + 1)
+    (htrP : ∀ (extra : ∀ ar, BooleanFunction ar) x w,
+      Q.trace (Unbounded.extInterpretation extra) x (posW w) =
+        P₀.trace (Unbounded.extInterpretation extra) x w)
+    (htrN : ∀ (extra : ∀ ar, BooleanFunction ar) x w,
+      Q.trace (Unbounded.extInterpretation extra) x (negW w) =
+        !(P₀.trace (Unbounded.extInterpretation extra) x w)) :
+    ∃ (g'' : ℕ) (Q' : Program Unbounded.extSignature n g'')
+      (posW' negW' : Wire n (g₀ + 1) → Wire n g''),
+      g'' ≤ n + 2 * (g₀ + 1) ∧
+      (∀ R, 1 ≤ R → (Program.gate P₀ ⟨op, wires⟩).FanInAtMost R → Q'.FanInAtMost R) ∧
+      (∀ w, Q'.wireDepths (posW' w) ≤
+        2 * (Program.gate P₀ ⟨op, wires⟩).wireDepthsWith extGateCost w + 1) ∧
+      (∀ w, Q'.wireDepths (negW' w) ≤
+        2 * (Program.gate P₀ ⟨op, wires⟩).wireDepthsWith extGateCost w + 1) ∧
+      (∀ (extra : ∀ ar, BooleanFunction ar) x w,
+        Q'.trace (Unbounded.extInterpretation extra) x (posW' w) =
+          (Program.gate P₀ ⟨op, wires⟩).trace (Unbounded.extInterpretation extra) x w) ∧
+      (∀ (extra : ∀ ar, BooleanFunction ar) x w,
+        Q'.trace (Unbounded.extInterpretation extra) x (negW' w) =
+          !((Program.gate P₀ ⟨op, wires⟩).trace (Unbounded.extInterpretation extra) x w)) := by
+  let l_pos : Line Unbounded.extSignature n g' := ⟨op, fun a => posW (wires a)⟩
+  let Q₁ := Program.gate Q l_pos
+  let l_neg : Line Unbounded.extSignature n (g' + 1) :=
+    ⟨.ac .not, fun _ => .gate (Fin.last g')⟩
+  let Q₂ := Program.gate Q₁ l_neg
+  let posW' : Wire n (g₀ + 1) → Wire n (g' + 2) := fun w => match w with
+    | .input i => (posW (.input i)).castSucc.castSucc
+    | .gate j => Fin.lastCases ((Wire.gate (Fin.last g')).castSucc)
+        (fun j' => (posW (.gate j')).castSucc.castSucc) j
+  let negW' : Wire n (g₀ + 1) → Wire n (g' + 2) := fun w => match w with
+    | .input i => (negW (.input i)).castSucc.castSucc
+    | .gate j => Fin.lastCases (.gate (Fin.last (g' + 1)))
+        (fun j' => (negW (.gate j')).castSucc.castSucc) j
+  have hd_pos : 1 ≤
+      (Program.gate P₀ ⟨op, wires⟩).wireDepthsWith extGateCost (.gate (Fin.last g₀)) := by
+    rw [Program.wireDepthsWith_gateWire, Program.depthsWith_gate_last, Line.depthWith_eq_sup,
+      hcost]
+    exact Nat.le_add_left 1 _
+  have harg_dep : ∀ a, P₀.wireDepthsWith extGateCost (wires a) + 1 ≤
+      (Program.gate P₀ ⟨op, wires⟩).wireDepthsWith extGateCost (.gate (Fin.last g₀)) := by
+    intro a
+    rw [Program.wireDepthsWith_gateWire, Program.depthsWith_gate_last, ← hcost]
+    exact Line.wireDepth_add_le_depthWith extGateCost
+      (⟨op, wires⟩ : Line Unbounded.extSignature n g₀) (P₀.wireDepthsWith extGateCost) a
+  have hQ1_dep : Q₁.wireDepths (.gate (Fin.last g')) ≤
+      2 * (Program.gate P₀ ⟨op, wires⟩).wireDepthsWith extGateCost (.gate (Fin.last g₀)) := by
+    simp only [Q₁, Program.wireDepths_gateWire, Program.depths_gate_last]
+    set d := (Program.gate P₀ ⟨op, wires⟩).wireDepthsWith extGateCost (.gate (Fin.last g₀))
+    have hle : 2 * d = (2 * d - 1) + 1 := by omega
+    rw [hle, Line.depth_le_add_one_iff]
+    intro a
+    have ha := harg_dep a
+    exact (hdepP (wires a)).trans (by omega)
+  have hQ2_dep : Q₂.wireDepths (.gate (Fin.last (g' + 1))) ≤
+      2 * (Program.gate P₀ ⟨op, wires⟩).wireDepthsWith extGateCost (.gate (Fin.last g₀)) + 1 := by
+    simp only [Q₂, Program.wireDepths_gateWire, Program.depths_gate_last]
+    rw [Line.depth_le_add_one_iff]
+    intro _
+    exact hQ1_dep
+  refine ⟨g' + 2, Q₂, posW', negW', by omega, ?_, ?_, ?_, ?_, ?_⟩
+  · intro R hR hP
+    exact ⟨⟨hfanQ R hR hP.1, hP.2⟩, by simpa using hR⟩
+  · rintro (i | j)
+    · simpa [posW', Q₂, Q₁] using hdepP (.input i)
+    · refine Fin.lastCases ?_ (fun j' => ?_) j
+      · simpa [posW', Q₂, Q₁] using hQ1_dep.trans (Nat.le_succ _)
+      · simpa [posW', Q₂, Q₁, Program.wireDepthsWith_gate_castSucc] using hdepP (.gate j')
+  · rintro (i | j)
+    · simpa [negW', Q₂, Q₁] using hdepN (.input i)
+    · refine Fin.lastCases ?_ (fun j' => ?_) j
+      · simpa [negW'] using hQ2_dep
+      · simpa [negW', Q₂, Q₁, Program.wireDepthsWith_gate_castSucc] using hdepN (.gate j')
+  · intro extra x w
+    cases w with
+    | input i => simpa [posW', Q₂, Q₁] using htrP extra x (.input i)
+    | gate j =>
+      refine Fin.lastCases ?_ (fun j' => ?_) j
+      · simp only [posW', Fin.lastCases_last, Q₂, Program.trace_gate_castSucc, Q₁,
+          Program.trace_gateWire, Program.gateFunction, Program.eval_gate_last, Line.eval, l_pos]
+        congr 1; funext a; exact htrP extra x (wires a)
+      · simp only [posW', Fin.lastCases_castSucc, Q₂, Q₁, Program.trace_gate_castSucc]
+        have hcs : (Wire.gate j'.castSucc : Wire n (g₀ + 1)) =
+            (Wire.gate j' : Wire n g₀).castSucc := rfl
+        rw [hcs, Program.trace_gate_castSucc]
+        exact htrP extra x (.gate j')
+  · intro extra x w
+    cases w with
+    | input i => simpa [negW', Q₂, Q₁] using htrN extra x (.input i)
+    | gate j =>
+      refine Fin.lastCases ?_ (fun j' => ?_) j
+      · simp only [negW', Fin.lastCases_last, Q₂, Program.trace_gateWire,
+          Program.gateFunction, Program.eval_gate_last, Line.eval, l_neg]
+        change (!(Q₁.eval (Unbounded.extInterpretation extra) x (Fin.last g'))) =
+          !(Unbounded.extInterpretation extra op
+              (fun a => P₀.trace (Unbounded.extInterpretation extra) x (wires a)))
+        rw [Program.eval_gate_last]
+        congr 1; simp only [Line.eval, l_pos]; congr 1; funext a
+        exact htrP extra x (wires a)
+      · simp only [negW', Fin.lastCases_castSucc, Q₂, Q₁, Program.trace_gate_castSucc]
+        have hcs : (Wire.gate j'.castSucc : Wire n (g₀ + 1)) =
+            (Wire.gate j' : Wire n g₀).castSucc := rfl
+        rw [hcs, Program.trace_gate_castSucc]
+        exact htrN extra x (.gate j')
+
+private lemma exists_collapseNot_program {n : ℕ} :
+    ∀ {g : ℕ} (P : Program Unbounded.extSignature n g),
+      ∃ (g' : ℕ) (Q : Program Unbounded.extSignature n g') (posW negW : Wire n g → Wire n g'),
+        g' ≤ n + 2 * g ∧
+        (∀ R, 1 ≤ R → P.FanInAtMost R → Q.FanInAtMost R) ∧
+        (∀ w, Q.wireDepths (posW w) ≤ 2 * P.wireDepthsWith extGateCost w + 1) ∧
+        (∀ w, Q.wireDepths (negW w) ≤ 2 * P.wireDepthsWith extGateCost w + 1) ∧
+        (∀ (extra : ∀ ar, BooleanFunction ar) x w,
+          Q.trace (Unbounded.extInterpretation extra) x (posW w) =
+            P.trace (Unbounded.extInterpretation extra) x w) ∧
+        (∀ (extra : ∀ ar, BooleanFunction ar) x w,
+          Q.trace (Unbounded.extInterpretation extra) x (negW w) =
+            !(P.trace (Unbounded.extInterpretation extra) x w))
+  | 0, .empty => by
+    let Q := negateInputsProg n n le_rfl
+    let posW : Wire n 0 → Wire n n := fun w => match w with
+      | .input i => .input i
+      | .gate j => j.elim0
+    let negW : Wire n 0 → Wire n n := fun w => match w with
+      | .input i => .gate i
+      | .gate j => j.elim0
+    refine ⟨n, Q, posW, negW, by omega, fun R hR _ => negateInputsProg_fanIn hR n le_rfl,
+      ?_, ?_, ?_, ?_⟩
+    · rintro (i | j)
+      · simp [posW]
+      · exact j.elim0
+    · rintro (i | j)
+      · simpa [negW] using (negateInputsProg_wireDepths_gate n le_rfl i).trans (by omega)
+      · exact j.elim0
+    · intro extra x w; cases w with | input i => rfl | gate j => exact j.elim0
+    · intro extra x w; cases w with
+      | input i => exact negateInputsProg_trace extra x n le_rfl i
+      | gate j => exact j.elim0
+  | g₀ + 1, .gate P₀ l => by
+    obtain ⟨g', Q, posW, negW, hg', hfanQ, hdepP, hdepN, htrP, htrN⟩ :=
+      exists_collapseNot_program P₀
+    cases l with
+    | mk op wires =>
+      cases op with
+      | ac acop =>
+        cases acop with
+        | not =>
+          let w₀ := wires 0
+          let posW' : Wire n (g₀ + 1) → Wire n g' := fun w => match w with
+            | .input i => posW (.input i)
+            | .gate j => Fin.lastCases (negW w₀) (fun j' => posW (.gate j')) j
+          let negW' : Wire n (g₀ + 1) → Wire n g' := fun w => match w with
+            | .input i => negW (.input i)
+            | .gate j => Fin.lastCases (posW w₀) (fun j' => negW (.gate j')) j
+          have hdep_w0 : P₀.wireDepthsWith extGateCost w₀ ≤
+              (Program.gate P₀ ⟨.ac .not, wires⟩).wireDepthsWith extGateCost
+                (.gate (Fin.last g₀)) := by
+            rw [Program.wireDepthsWith_gateWire, Program.depthsWith_gate_last]
+            have h1 := Line.wireDepth_add_le_depthWith extGateCost
+              (⟨.ac .not, wires⟩ : Line Unbounded.extSignature n g₀)
+              (P₀.wireDepthsWith extGateCost) 0
+            simpa [w₀] using h1
+          refine ⟨g', Q, posW', negW', by omega, fun R hR hP => hfanQ R hR hP.1, ?_, ?_, ?_, ?_⟩
+          · rintro (i | j)
+            · simpa [posW'] using hdepP (.input i)
+            · refine Fin.lastCases ?_ (fun j' => ?_) j
+              · simp only [posW', Fin.lastCases_last]
+                exact (hdepN w₀).trans (by omega)
+              · simpa [posW', Program.wireDepthsWith_gate_castSucc] using hdepP (.gate j')
+          · rintro (i | j)
+            · simpa [negW'] using hdepN (.input i)
+            · refine Fin.lastCases ?_ (fun j' => ?_) j
+              · simp only [negW', Fin.lastCases_last]
+                exact (hdepP w₀).trans (by omega)
+              · simpa [negW', Program.wireDepthsWith_gate_castSucc] using hdepN (.gate j')
+          · intro extra x w
+            cases w with
+            | input i => simpa [posW'] using htrP extra x (.input i)
+            | gate j =>
+              refine Fin.lastCases ?_ (fun j' => ?_) j
+              · simp only [posW', Fin.lastCases_last, htrN]
+                rw [Program.trace_gateWire, Program.gateFunction, Program.eval_gate_last, Line.eval]
+                rfl
+              · simp only [posW', Fin.lastCases_castSucc]
+                have hcs : (Wire.gate j'.castSucc : Wire n (g₀ + 1)) =
+                    (Wire.gate j' : Wire n g₀).castSucc := rfl
+                rw [hcs, Program.trace_gate_castSucc]
+                exact htrP extra x (.gate j')
+          · intro extra x w
+            cases w with
+            | input i => simpa [negW'] using htrN extra x (.input i)
+            | gate j =>
+              refine Fin.lastCases ?_ (fun j' => ?_) j
+              · simp only [negW', Fin.lastCases_last, htrP]
+                rw [Program.trace_gateWire, Program.gateFunction, Program.eval_gate_last, Line.eval]
+                have hev : Unbounded.extInterpretation extra (.ac .not)
+                    (fun a => P₀.trace (Unbounded.extInterpretation extra) x (wires a)) =
+                    !(P₀.trace (Unbounded.extInterpretation extra) x w₀) := rfl
+                change P₀.trace (Unbounded.extInterpretation extra) x w₀ =
+                  !(Unbounded.extInterpretation extra (.ac .not)
+                    (fun a => P₀.trace (Unbounded.extInterpretation extra) x (wires a)))
+                rw [hev, Bool.not_not]
+              · simp only [negW', Fin.lastCases_castSucc]
+                have hcs : (Wire.gate j'.castSucc : Wire n (g₀ + 1)) =
+                    (Wire.gate j' : Wire n g₀).castSucc := rfl
+                rw [hcs, Program.trace_gate_castSucc]
+                exact htrN extra x (.gate j')
+        | and ar =>
+          exact collapseNot_step_cost_one P₀ (.ac (.and ar)) wires rfl Q posW negW hg' hfanQ
+            hdepP hdepN htrP htrN
+        | or ar =>
+          exact collapseNot_step_cost_one P₀ (.ac (.or ar)) wires rfl Q posW negW hg' hfanQ
+            hdepP hdepN htrP htrN
+      | gate ar =>
+        exact collapseNot_step_cost_one P₀ (.gate ar) wires rfl Q posW negW hg' hfanQ
+          hdepP hdepN htrP htrN
+
+/-- Collapse chained `.not` gates in any `Unbounded.extSignature` circuit: produces an equivalent
+circuit with raw depth `≤ 2 * C.depthWith extGateCost + 1`, size `≤ n + 2 * C.size`, and the same
+fan-in bound `R ≥ 1`. -/
+theorem collapseNotCircuit {n m : ℕ} (C : Circuit Unbounded.extSignature n m) :
+    ∃ C' : Circuit Unbounded.extSignature n m,
+      (∀ (extra : ∀ ar, BooleanFunction ar),
+        C'.eval (Unbounded.extInterpretation extra) =
+          C.eval (Unbounded.extInterpretation extra)) ∧
+      C'.depth ≤ 2 * C.depthWith extGateCost + 1 ∧
+      C'.size ≤ n + 2 * C.size ∧
+      (∀ R, 1 ≤ R → C.FanInAtMost R → C'.FanInAtMost R) := by
+  obtain ⟨g', Q, posW, _, hg', hfanQ, hdepP, _, htrP, _⟩ :=
+    exists_collapseNot_program C.program
+  refine ⟨⟨Q, fun i => posW (C.outputs i)⟩, ?_, ?_, hg', hfanQ⟩
+  · intro extra; funext x i
+    exact htrP extra x (C.outputs i)
+  · rw [Circuit.depth_le_iff]
+    intro i
+    change Q.wireDepths (posW (C.outputs i)) ≤ 2 * C.depthWith extGateCost + 1
+    have h1 := hdepP (C.outputs i)
+    have h2 := C.wireDepthsWith_outputs_le_depthWith extGateCost i
+    omega
 
 end Papers.lipics_itcs_2022_38

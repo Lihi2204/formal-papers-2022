@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Anshelevich, Austin Pritchett,
-   "Product of exponentials concentrates around the exponential of the sum", arXiv:2207.00613v3,
+   "Product of exponentials concentrates around the exponential of the sum", arXiv:2207.00613v2,
    https://arxiv.org/abs/2207.00613. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 Formalization of `Thm:Continuity` (Section 3) and Section 4 (`The main result`: `Thm:Main`,
 Borel-Cantelli lemma, almost-sure convergence in the infinite product space, and the
 large-deviation rate function `H(ε)`) of Michael Anshelevich and Austin Pritchett,
-*Product of exponentials concentrates around the exponential of the sum* (`arXiv:2207.00613v3`,
+*Product of exponentials concentrates around the exponential of the sum* (`arXiv:2207.00613v2`,
 `Revision3-arXiv.tex`, lines 110–117 and 450–565).
 
 ## Main declarations

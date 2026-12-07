@@ -27,7 +27,7 @@ import TauCeti.Analysis.PDE.Harnack.Planar
 Partial fraction expansion of the spectral infinite product $\Phi(z)$ with positive spectral
 weights $a_n$, residue formula at $\lambda_n^2$, and the two trivial-kernel series equivalences for
 the abstract Borg theorem via the planar Harnack inequality, following Sections 4.2.4 and 4.3 of
-Zhehui Liang and Sergei Treil (`arXiv:2203.10650v1`), proved under standard Lean axioms.
+Zhehui Liang and Sergei Treil (`arXiv:2203.10650v6`), proved under standard Lean axioms.
 
 ## Source correspondence
 * Section 4.2.4 (, , Lemma 4.7 ):

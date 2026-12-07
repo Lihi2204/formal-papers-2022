@@ -1,5 +1,15 @@
 module
 
+/-
+Source paper attribution (adapted work):
+  Adapted (AI-generated Lean 4 formalization) from: Yuusuke Sugiyama, "Formation of
+  singularities for a family of 1D quasilinear wave equations", arXiv:2203.04807 (v1),
+  https://arxiv.org/abs/2203.04807. Public domain dedication under CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+  Lean 4; no endorsement by the original authors is implied.
+-/
+
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -64,32 +74,32 @@ equations", `arXiv:2203.04807`).
 
 ## Source correspondence
 
--  (eq. (1.1)): `Papers.arxiv_2203_04807.IsClassicalWaveSol`.
--  (eq. (1.3)): `Papers.arxiv_2203_04807.HasScaledInitData`,
+- Eq. (1.1): `Papers.arxiv_2203_04807.IsClassicalWaveSol`.
+- Eq. (1.3): `Papers.arxiv_2203_04807.HasScaledInitData`,
   `Papers.arxiv_2203_04807.riemannR_zero_of_hasScaledInitData`,
   `Papers.arxiv_2203_04807.riemannS_zero_of_hasScaledInitData`.
--  (eq. (1.4)): `Papers.arxiv_2203_04807.lifespan`,
+- Eq. (1.4): `Papers.arxiv_2203_04807.lifespan`,
   `Papers.arxiv_2203_04807.ofReal_le_lifespan_of_bounds`,
   `Papers.arxiv_2203_04807.lifespan_lt_top_of_le`.
--  (eq. (1.10)): `Papers.arxiv_2203_04807.firstOrder_R_expanded`,
+- Eq. (1.12): `Papers.arxiv_2203_04807.firstOrder_R_expanded`,
   `Papers.arxiv_2203_04807.firstOrder_S_expanded`.
--  (eq. (2.1)): `Papers.arxiv_2203_04807.riemannR`,
+- Eq. (2.1): `Papers.arxiv_2203_04807.riemannR`,
   `Papers.arxiv_2203_04807.riemannS`.
--  (eq. (2.2)): `Papers.arxiv_2203_04807.firstOrder_R`,
+- Eq. (2.2): `Papers.arxiv_2203_04807.firstOrder_R`,
   `Papers.arxiv_2203_04807.dx_eq_sub_riemann_div`,
   `Papers.arxiv_2203_04807.firstOrder_S`.
--  (eq. (2.3)): `Papers.arxiv_2203_04807.IsPlusChar`,
+- Eq. (2.3): `Papers.arxiv_2203_04807.IsPlusChar`,
   `Papers.arxiv_2203_04807.IsMinusChar`,
   `Papers.arxiv_2203_04807.exists_isPlusChar_through`,
   `Papers.arxiv_2203_04807.exists_isMinusChar_through`.
--  (eq. (2.4)): `Papers.arxiv_2203_04807.IsPlusSpaceChar`,
+- Eq. (2.4): `Papers.arxiv_2203_04807.IsPlusSpaceChar`,
   `Papers.arxiv_2203_04807.IsMinusSpaceChar`,
   `Papers.arxiv_2203_04807.exists_plusSpaceChar_and_minusSpaceChar`.
--  (eq. (2.5)):
+- Eq. (2.5):
   `Papers.arxiv_2203_04807.hasDerivAt_weighted_riemannR_minusChar`.
--  (eq. (2.6)):
+- Eq. (2.6):
   `Papers.arxiv_2203_04807.hasDerivAt_weighted_riemannS_plusChar`.
--  (Lemma 2.1): `Papers.arxiv_2203_04807.riemannR_nonpos_of_init_nonpos`,
+- Lemma 2.1: `Papers.arxiv_2203_04807.riemannR_nonpos_of_init_nonpos`,
   `Papers.arxiv_2203_04807.riemannS_nonpos_of_init_nonpos`.
 
 ## Formalization Notes
@@ -104,7 +114,7 @@ equations", `arXiv:2203.04807`).
   (since `0 ≤ λ ≤ 2`, `λ c' c^{-(λ + 1)/2} R̃^2 / 4` holds directly from eq. (2.5)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -135,29 +145,29 @@ def dtx (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := dt (dx f) t x
 /-- Mixed partial derivative `∂_x ∂_t f(t, x)`. -/
 def dxt (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := dx (dt f) t x
 
-theorem dt_def (f : ℝ → ℝ → ℝ) : dt f = fun t x ↦ deriv (fun s ↦ f s x) t := rfl
-@[simp, grind =]
-theorem dt_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dt f t x = deriv (fun s ↦ f s x) t := rfl
+theorem dt_def (f : ℝ → ℝ → ℝ) : dt f = fun t x ↦ deriv (fun s ↦ f s x) t := by rfl
 
-theorem dx_def (f : ℝ → ℝ → ℝ) : dx f = fun t x ↦ deriv (fun y ↦ f t y) x := rfl
-@[simp, grind =]
-theorem dx_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dx f t x = deriv (fun y ↦ f t y) x := rfl
+theorem dt_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dt f t x = deriv (fun s ↦ f s x) t := by rfl
 
-theorem dtt_def (f : ℝ → ℝ → ℝ) : dtt f = fun t x ↦ dt (dt f) t x := rfl
-@[simp, grind =]
-theorem dtt_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dtt f t x = dt (dt f) t x := rfl
+theorem dx_def (f : ℝ → ℝ → ℝ) : dx f = fun t x ↦ deriv (fun y ↦ f t y) x := by rfl
 
-theorem dxx_def (f : ℝ → ℝ → ℝ) : dxx f = fun t x ↦ dx (dx f) t x := rfl
-@[simp, grind =]
-theorem dxx_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dxx f t x = dx (dx f) t x := rfl
+theorem dx_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dx f t x = deriv (fun y ↦ f t y) x := by rfl
 
-theorem dtx_def (f : ℝ → ℝ → ℝ) : dtx f = fun t x ↦ dt (dx f) t x := rfl
-@[simp, grind =]
-theorem dtx_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dtx f t x = dt (dx f) t x := rfl
+theorem dtt_def (f : ℝ → ℝ → ℝ) : dtt f = fun t x ↦ dt (dt f) t x := by rfl
 
-theorem dxt_def (f : ℝ → ℝ → ℝ) : dxt f = fun t x ↦ dx (dt f) t x := rfl
-@[simp, grind =]
-theorem dxt_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dxt f t x = dx (dt f) t x := rfl
+theorem dtt_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dtt f t x = dt (dt f) t x := by rfl
+
+theorem dxx_def (f : ℝ → ℝ → ℝ) : dxx f = fun t x ↦ dx (dx f) t x := by rfl
+
+theorem dxx_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dxx f t x = dx (dx f) t x := by rfl
+
+theorem dtx_def (f : ℝ → ℝ → ℝ) : dtx f = fun t x ↦ dt (dx f) t x := by rfl
+
+theorem dtx_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dtx f t x = dt (dx f) t x := by rfl
+
+theorem dxt_def (f : ℝ → ℝ → ℝ) : dxt f = fun t x ↦ dx (dt f) t x := by rfl
+
+theorem dxt_apply (f : ℝ → ℝ → ℝ) (t x : ℝ) : dxt f t x = dx (dt f) t x := by rfl
 
 private lemma hasDerivAt_time_of_differentiableAt {f : ℝ → ℝ → ℝ} {t x : ℝ}
     (hf : DifferentiableAt ℝ (uncurry f) (t, x)) :
@@ -326,18 +336,16 @@ def riemannS (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   dt u t x - c (u t x) * dx u t x
 
 theorem riemannR_def (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
-    riemannR c u = fun t x ↦ dt u t x + c (u t x) * dx u t x := rfl
+    riemannR c u = fun t x ↦ dt u t x + c (u t x) * dx u t x := by rfl
 
-@[simp, grind =]
 theorem riemannR_apply (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
-    riemannR c u t x = dt u t x + c (u t x) * dx u t x := rfl
+    riemannR c u t x = dt u t x + c (u t x) * dx u t x := by rfl
 
 theorem riemannS_def (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
-    riemannS c u = fun t x ↦ dt u t x - c (u t x) * dx u t x := rfl
+    riemannS c u = fun t x ↦ dt u t x - c (u t x) * dx u t x := by rfl
 
-@[simp, grind =]
 theorem riemannS_apply (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
-    riemannS c u t x = dt u t x - c (u t x) * dx u t x := rfl
+    riemannS c u t x = dt u t x - c (u t x) * dx u t x := by rfl
 
 /-- Recovery of `∂_t u` from the Riemann variables: `∂_t u = (R + S) / 2`. -/
 theorem dt_eq_half_add_riemann (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
@@ -396,7 +404,6 @@ structure IsClassicalWaveSol (c : ℝ → ℝ) (lam : ℝ) (I : Set ℝ) (u : �
     dtt u t x = (c (u t x)) ^ 2 * dxx u t x +
       lam * c (u t x) * deriv c (u t x) * (dx u t x) ^ 2
 
-@[simp, grind =]
 theorem isClassicalWaveSol_iff (c : ℝ → ℝ) (lam : ℝ) (I : Set ℝ) (u : ℝ → ℝ → ℝ) :
     IsClassicalWaveSol c lam I u ↔
       (∀ t ∈ I, ∀ x : ℝ, ContDiffAt ℝ 2 (uncurry u) (t, x)) ∧
@@ -429,9 +436,8 @@ def HasCompactSpatialSupportOn (u : ℝ → ℝ → ℝ) (I : Set ℝ) : Prop :=
 
 theorem hasCompactSpatialSupportOn_def (u : ℝ → ℝ → ℝ) (I : Set ℝ) :
     HasCompactSpatialSupportOn u I =
-      (∀ T' ∈ I, ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0) := rfl
+      (∀ T' ∈ I, ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0) := by rfl
 
-@[simp, grind =]
 theorem hasCompactSpatialSupportOn_iff (u : ℝ → ℝ → ℝ) (I : Set ℝ) :
     HasCompactSpatialSupportOn u I ↔
       ∀ T' ∈ I, ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0 := Iff.rfl
@@ -494,16 +500,15 @@ theorem vanishing_and_hasCompactSupport_of_compactSpatialSupport {c : ℝ → �
     hcs _ (fun x hx ↦ (hvan x hx).2.2.1), hcs _ (fun x hx ↦ (hvan x hx).2.2.2.1),
     hcs _ (fun x hx ↦ (hvan x hx).2.2.2.2)⟩
 
-/-- Scaled initial data (eq. (1.3), ):
+/-- Scaled initial data (eq. (1.3)):
 `u(0, x) = ε φ(x / ε)` and `∂_t u(0, x) = -c(u(0, x)) ∂_x u(0, x)`. -/
 def HasScaledInitData (c : ℝ → ℝ) (φ : ℝ → ℝ) (ε : ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x : ℝ, u 0 x = ε * φ (x / ε) ∧ dt u 0 x = -c (u 0 x) * dx u 0 x
 
 theorem hasScaledInitData_def (c : ℝ → ℝ) (φ : ℝ → ℝ) (ε : ℝ) (u : ℝ → ℝ → ℝ) :
     HasScaledInitData c φ ε u =
-      (∀ x : ℝ, u 0 x = ε * φ (x / ε) ∧ dt u 0 x = -c (u 0 x) * dx u 0 x) := rfl
+      (∀ x : ℝ, u 0 x = ε * φ (x / ε) ∧ dt u 0 x = -c (u 0 x) * dx u 0 x) := by rfl
 
-@[simp, grind =]
 theorem hasScaledInitData_iff (c : ℝ → ℝ) (φ : ℝ → ℝ) (ε : ℝ) (u : ℝ → ℝ → ℝ) :
     HasScaledInitData c φ ε u ↔
       ∀ x : ℝ, u 0 x = ε * φ (x / ε) ∧ dt u 0 x = -c (u 0 x) * dx u 0 x := Iff.rfl
@@ -536,7 +541,7 @@ theorem riemannS_zero_of_hasScaledInitData {c φ : ℝ → ℝ} {ε : ℝ} {u : 
     riemannS c u 0 x = -2 * c (ε * φ (x / ε)) * deriv φ (x / ε) := by
   rw [riemannS_apply, (hinit x).2, (hinit x).1, dx_zero_of_hasScaledInitData hinit hε hφ]; ring
 
-/-- Classical lifespan `T^*` of `u` (eq. (1.4), ): the supremum in `ℝ≥0∞` of
+/-- Classical lifespan `T^*` of `u` (eq. (1.4)): the supremum in `ℝ≥0∞` of
 `T' > 0` such that `|∂_x u| + |∂_t u|` is uniformly bounded on `[0, T'] × ℝ` and `c(u)` has a
 uniform positive lower bound on `[0, T'] × ℝ`. -/
 def lifespan (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : ℝ≥0∞ :=
@@ -548,7 +553,7 @@ theorem lifespan_def (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
     lifespan c u =
       sSup {T : ℝ≥0∞ | ∃ T' : ℝ, T = ENNReal.ofReal T' ∧ 0 < T' ∧
         (∃ M : ℝ, ∀ t ∈ Icc 0 T', ∀ x : ℝ, |dx u t x| + |dt u t x| ≤ M) ∧
-        (∃ δ : ℝ, 0 < δ ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, δ ≤ c (u t x))} := rfl
+        (∃ δ : ℝ, 0 < δ ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, δ ≤ c (u t x))} := by rfl
 
 /-- If `|∂_x u| + |∂_t u|` is uniformly bounded and `c(u) ≥ δ > 0` on `[0, T'] × ℝ` (`T' > 0`),
 then `ENNReal.ofReal T' ≤ lifespan c u`. -/
@@ -580,9 +585,21 @@ theorem lifespan_le_ofReal {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {T_b : �
   rintro _ ⟨T', rfl, hT', hgrad, hc⟩
   exact ENNReal.ofReal_le_ofReal (hbound T' hT' hgrad hc)
 
+/-- General upper bound criterion for `lifespan`: if every `T' > 0` witnessing uniform gradient
+boundedness and positive wave speed satisfies `ENNReal.ofReal T' ≤ T`, then `lifespan c u ≤ T`. -/
+theorem lifespan_le_of_forall_bounds {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {T : ℝ≥0∞}
+    (hbound : ∀ T' : ℝ, 0 < T' →
+      (∃ M : ℝ, ∀ t ∈ Icc 0 T', ∀ x : ℝ, |dx u t x| + |dt u t x| ≤ M) →
+      (∃ δ : ℝ, 0 < δ ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, δ ≤ c (u t x)) →
+      ENNReal.ofReal T' ≤ T) :
+    lifespan c u ≤ T := by
+  refine sSup_le ?_
+  rintro _ ⟨T', rfl, hT', hgrad, hc⟩
+  exact hbound T' hT' hgrad hc
+
 end ClassicalSolutions
 
-/-! ### 4. First-order Riemann system (eqs. (2.2) and (1.10)) -/
+/-! ### 4. First-order Riemann system (eqs. (2.2) and (1.12)) -/
 
 section FirstOrderSystem
 
@@ -642,7 +659,7 @@ private lemma dx_riemannS_eq {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {t x : 
     h1.sub h2
   rw [dx_apply, hd.deriv]; ring
 
-/-- First equation of the first-order Riemann system (eq. (2.2), ):
+/-- First equation of the first-order Riemann system (eq. (2.2)):
 `∂_t R - c(u) ∂_x R = (c'(u) / (2 c(u))) (R S - S^2) + λ (c'(u) / (4 c(u))) (R - S)^2`. -/
 theorem firstOrder_R {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ} {u : ℝ → ℝ → ℝ}
     (hsol : IsClassicalWaveSol c lam I u) {t x : ℝ} (ht : t ∈ I) (hc : c (u t x) ≠ 0) :
@@ -656,7 +673,7 @@ theorem firstOrder_R {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ} {u : ℝ → �
   rw [dt_riemannR_eq hu hcc, dx_riemannR_eq hu hcc, hsol.pde t ht x, dtx_eq_dxt hu]
   simp only [riemannR_apply, riemannS_apply]; field_simp [hc]; ring
 
-/-- Third equation of the first-order Riemann system (eq. (2.2), ):
+/-- Third equation of the first-order Riemann system (eq. (2.2)):
 `∂_t S + c(u) ∂_x S = (c'(u) / (2 c(u))) (S R - R^2) + λ (c'(u) / (4 c(u))) (S - R)^2`. -/
 theorem firstOrder_S {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ} {u : ℝ → ℝ → ℝ}
     (hsol : IsClassicalWaveSol c lam I u) {t x : ℝ} (ht : t ∈ I) (hc : c (u t x) ≠ 0) :
@@ -670,7 +687,7 @@ theorem firstOrder_S {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ} {u : ℝ → �
   rw [dt_riemannS_eq hu hcc, dx_riemannS_eq hu hcc, hsol.pde t ht x, dtx_eq_dxt hu]
   simp only [riemannR_apply, riemannS_apply]; field_simp [hc]; ring
 
-/-- Expanded form of the `R`-equation (eq. (1.10), ):
+/-- Expanded form of the `R`-equation (eq. (1.12)):
 `∂_t R - c(u) ∂_x R = (c'(u) / (4 c(u))) (λ R^2 + 2(1 - λ) R S - (2 - λ) S^2)`. -/
 theorem firstOrder_R_expanded {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ} {u : ℝ → ℝ → ℝ}
     (hsol : IsClassicalWaveSol c lam I u) {t x : ℝ} (ht : t ∈ I) (hc : c (u t x) ≠ 0) :
@@ -681,7 +698,7 @@ theorem firstOrder_R_expanded {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ} {u : �
           (2 - lam) * (riemannS c u t x) ^ 2) := by
   rw [firstOrder_R hsol ht hc]; field_simp [hc]; ring
 
-/-- Expanded form of the `S`-equation (eq. (1.10), ):
+/-- Expanded form of the `S`-equation (eq. (1.12)):
 `∂_t S + c(u) ∂_x S = (c'(u) / (4 c(u))) (λ S^2 + 2(1 - λ) R S - (2 - λ) R^2)`. -/
 theorem firstOrder_S_expanded {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ} {u : ℝ → ℝ → ℝ}
     (hsol : IsClassicalWaveSol c lam I u) {t x : ℝ} (ht : t ∈ I) (hc : c (u t x) ≠ 0) :
@@ -699,7 +716,7 @@ end FirstOrderSystem
 section Characteristics
 
 /-- Forward (`+`) characteristic curve `x_+(t)` on `[a, b]` solving `x_+'(t) = c(u(t, x_+(t)))`
-(eq. (2.3), ). -/
+(eq. (2.3)). -/
 structure IsPlusChar (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (a b : ℝ) (γ : ℝ → ℝ) : Prop where
   /-- Continuity on `[a, b]`. -/
   continuousOn : ContinuousOn γ (Icc a b)
@@ -707,7 +724,7 @@ structure IsPlusChar (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (a b : ℝ) (γ
   hasDerivWithinAt : ∀ t ∈ Icc a b, HasDerivWithinAt γ (c (u t (γ t))) (Icc a b) t
 
 /-- Backward (`-`) characteristic curve `x_-(t)` on `[a, b]` solving `x_-'(t) = -c(u(t, x_-(t)))`
-(eq. (2.3), ). -/
+(eq. (2.3)). -/
 structure IsMinusChar (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (a b : ℝ) (γ : ℝ → ℝ) : Prop where
   /-- Continuity on `[a, b]`. -/
   continuousOn : ContinuousOn γ (Icc a b)
@@ -715,7 +732,7 @@ structure IsMinusChar (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (a b : ℝ) (�
   hasDerivWithinAt : ∀ t ∈ Icc a b, HasDerivWithinAt γ (-c (u t (γ t))) (Icc a b) t
 
 /-- Spatial-variable forward characteristic `t_+(y)` on `[x₁, x₂]` solving
-`t_+'(y) = 1 / c(u(t_+(y), y))` (eq. (2.4), ). -/
+`t_+'(y) = 1 / c(u(t_+(y), y))` (eq. (2.4)). -/
 structure IsPlusSpaceChar (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (x₁ x₂ : ℝ) (τ : ℝ → ℝ) : Prop where
   /-- Continuity on `[x₁, x₂]`. -/
   continuousOn : ContinuousOn τ (Icc x₁ x₂)
@@ -723,35 +740,31 @@ structure IsPlusSpaceChar (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (x₁ x₂
   hasDerivWithinAt : ∀ y ∈ Icc x₁ x₂, HasDerivWithinAt τ (1 / c (u (τ y) y)) (Icc x₁ x₂) y
 
 /-- Spatial-variable backward characteristic `t_-(y)` on `[x₁, x₂]` solving
-`t_-'(y) = -1 / c(u(t_-(y), y))` (eq. (2.4), ). -/
+`t_-'(y) = -1 / c(u(t_-(y), y))` (eq. (2.4)). -/
 structure IsMinusSpaceChar (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (x₁ x₂ : ℝ) (τ : ℝ → ℝ) : Prop where
   /-- Continuity on `[x₁, x₂]`. -/
   continuousOn : ContinuousOn τ (Icc x₁ x₂)
   /-- Within-interval derivative `τ'(y) = -1 / c(u(τ(y), y))` on `[x₁, x₂]`. -/
   hasDerivWithinAt : ∀ y ∈ Icc x₁ x₂, HasDerivWithinAt τ (-1 / c (u (τ y) y)) (Icc x₁ x₂) y
 
-@[simp, grind =]
 theorem isPlusChar_iff (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (a b : ℝ) (γ : ℝ → ℝ) :
     IsPlusChar c u a b γ ↔
       ContinuousOn γ (Icc a b) ∧
       ∀ t ∈ Icc a b, HasDerivWithinAt γ (c (u t (γ t))) (Icc a b) t :=
   ⟨fun h ↦ ⟨h.1, h.2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
 
-@[simp, grind =]
 theorem isMinusChar_iff (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (a b : ℝ) (γ : ℝ → ℝ) :
     IsMinusChar c u a b γ ↔
       ContinuousOn γ (Icc a b) ∧
       ∀ t ∈ Icc a b, HasDerivWithinAt γ (-c (u t (γ t))) (Icc a b) t :=
   ⟨fun h ↦ ⟨h.1, h.2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
 
-@[simp, grind =]
 theorem isPlusSpaceChar_iff (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (x₁ x₂ : ℝ) (τ : ℝ → ℝ) :
     IsPlusSpaceChar c u x₁ x₂ τ ↔
       ContinuousOn τ (Icc x₁ x₂) ∧
       ∀ y ∈ Icc x₁ x₂, HasDerivWithinAt τ (1 / c (u (τ y) y)) (Icc x₁ x₂) y :=
   ⟨fun h ↦ ⟨h.1, h.2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
 
-@[simp, grind =]
 theorem isMinusSpaceChar_iff (c : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (x₁ x₂ : ℝ) (τ : ℝ → ℝ) :
     IsMinusSpaceChar c u x₁ x₂ τ ↔
       ContinuousOn τ (Icc x₁ x₂) ∧
@@ -887,8 +900,8 @@ private lemma exists_inverse_of_strictMono_hasDerivWithinAt {f f' : ℝ → ℝ}
   ext; simp [one_div]
 
 /-- Existence of backward `+`- and `-`-characteristics through `(t, x)` (`0 ≤ t ≤ T'`) together
-with their spatial parameterizations `t_+` on `[x₁, x]` and `t_-` on `[x, x₂]` (eqs. (2.3)–(2.4),
- and ). -/
+with their spatial parameterizations `t_+` on `[x₁, x]` and `t_-` on `[x, x₂]`
+(eqs. (2.3)–(2.4)). -/
 theorem exists_plusSpaceChar_and_minusSpaceChar {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {T' K t x : ℝ}
     (ht : t ∈ Icc 0 T')
     (hcont : ContinuousOn (uncurry fun s y ↦ c (u s y)) (Icc 0 T' ×ˢ univ))
@@ -976,7 +989,7 @@ theorem hasDerivAt_comp_minusChar {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {�
     HasDerivAt (fun s ↦ u s (γ s)) (riemannS c u t (γ t)) t := by
   simpa only [riemannS_apply, neg_mul, sub_eq_add_neg] using hasDerivAt_comp_curve hu hγ
 
-/-- Weighted transport identity for `R` along a `-`-characteristic (eq. (2.5), ):
+/-- Weighted transport identity for `R` along a `-`-characteristic (eq. (2.5)):
 `d/dt (c(u(t, x_-(t)))^((λ - 1)/2) R(t, x_-(t))) = (c' c^((λ - 3)/2) / 4) (λ R^2 - (2 - λ) S^2)`. -/
 theorem hasDerivAt_weighted_riemannR_minusChar {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
     {u : ℝ → ℝ → ℝ} {γ : ℝ → ℝ} {t : ℝ}
@@ -1009,7 +1022,7 @@ theorem hasDerivAt_weighted_riemannR_minusChar {c : ℝ → ℝ} {lam : ℝ} {I 
     rw [Real.rpow_add hcpos, Real.rpow_one]
   rw [hexp1, hexp2]; field_simp [hcpos.ne']; ring
 
-/-- Weighted transport identity for `S` along a `+`-characteristic (eq. (2.6), ):
+/-- Weighted transport identity for `S` along a `+`-characteristic (eq. (2.6)):
 `d/dt (c(u(t, x_+(t)))^((λ - 1)/2) S(t, x_+(t))) = (c' c^((λ - 3)/2) / 4) (λ S^2 - (2 - λ) R^2)`. -/
 theorem hasDerivAt_weighted_riemannS_plusChar {c : ℝ → ℝ} {lam : ℝ} {I : Set ℝ}
     {u : ℝ → ℝ → ℝ} {γ : ℝ → ℝ} {t : ℝ}
@@ -1044,7 +1057,7 @@ theorem hasDerivAt_weighted_riemannS_plusChar {c : ℝ → ℝ} {lam : ℝ} {I :
 
 end Characteristics
 
-/-! ### 6. Sign preservation (Lemma 2.1, ) -/
+/-! ### 6. Sign preservation (Lemma 2.1) -/
 
 section SignPreservation
 
@@ -1277,6 +1290,80 @@ theorem riemannS_nonpos_of_init_nonpos {c : ℝ → ℝ} {lam T : ℝ} {u : ℝ 
   have hres := riemannS_nonpos_along_plusChar hsol ht.1 hsub hlam0 hlam2 hγ
     (fun s hs ↦ hcpos s (hsub hs) (γ s)) (fun s hs ↦ hc'_nonneg s (hsub hs) (γ s)) (hS0 (γ 0))
   rwa [hγt] at hres
+
+/-- Locally uniform spatial Lipschitz bound on `x ↦ c(u(s, x))` derived automatically from
+`HasCompactSpatialSupportOn u (Ico 0 T)`. -/
+theorem spatial_lipschitz_of_compactSpatialSupport {c : ℝ → ℝ} {lam T : ℝ} {u : ℝ → ℝ → ℝ}
+    (hsol : IsClassicalWaveSol c lam (Ico 0 T) u)
+    (hsupp : HasCompactSpatialSupportOn u (Ico 0 T)) :
+    ∀ t ∈ Ico 0 T, ∃ K : ℝ,
+      ∀ s ∈ Icc 0 t, ∀ x y : ℝ, ‖c (u s x) - c (u s y)‖ ≤ K * ‖x - y‖ := by
+  intro t ht
+  obtain ⟨M₀, hM₀pos, hM₀⟩ := hsupp t ht
+  let M : ℝ := M₀ + 1
+  have hsub : Icc 0 t ⊆ Ico 0 T := Icc_subset_Ico_right ht.2
+  have hcont_c'_univ :
+      ContinuousOn (fun q : ℝ × ℝ ↦ deriv c (u q.1 q.2)) (Icc 0 t ×ˢ univ) := by
+    intro q hq
+    have hcd : ContDiffAt ℝ 1 c (u q.1 q.2) := hsol.contDiffAt_c q.1 (hsub hq.1) q.2
+    have hcont_deriv : ContinuousAt (deriv c) (u q.1 q.2) := by
+      have h0 : ContDiffAt ℝ 0 (deriv c) (u q.1 q.2) := hcd.derivWithin (by norm_num)
+      exact h0.continuousAt
+    have hu_cwa : ContinuousWithinAt (fun p : ℝ × ℝ ↦ u p.1 p.2) (Icc 0 t ×ˢ univ) q :=
+      (continuousOn_uncurry_of_contDiffAt (fun s hs y ↦ hsol.contDiffAt_u s (hsub hs) y)) q hq
+    exact hcont_deriv.tendsto.comp hu_cwa
+  have hcont_c' :
+      ContinuousOn (fun q : ℝ × ℝ ↦ deriv c (u q.1 q.2)) (Icc 0 t ×ˢ Icc (-M) M) :=
+    hcont_c'_univ.mono (prod_mono_right (subset_univ _))
+  have hcont_dx : ContinuousOn (fun q : ℝ × ℝ ↦ dx u q.1 q.2) (Icc 0 t ×ˢ Icc (-M) M) :=
+    (continuousOn_uncurry_dx_of_contDiffAt (fun s hs y ↦ hsol.contDiffAt_u s (hsub hs) y)).mono
+      (prod_mono_right (subset_univ _))
+  have hcont_prod :
+      ContinuousOn (fun q : ℝ × ℝ ↦ |deriv c (u q.1 q.2) * dx u q.1 q.2|)
+        (Icc 0 t ×ˢ Icc (-M) M) := (hcont_c'.mul hcont_dx).abs
+  obtain ⟨B, hB⟩ :=
+    ((isCompact_Icc.prod isCompact_Icc).image_of_continuousOn
+      hcont_prod).isBounded.subset_closedBall 0
+  refine ⟨max B 0, spatial_lipschitz_of_deriv_bound
+    (fun s hs y ↦ hsol.contDiffAt_u s (hsub hs) y)
+    (fun s hs y ↦ hsol.contDiffAt_c s (hsub hs) y) fun s hs y ↦ ?_⟩
+  by_cases hy : y ∈ Icc (-M) M
+  · have hmem := hB (mem_image_of_mem (fun q : ℝ × ℝ ↦ |deriv c (u q.1 q.2) * dx u q.1 q.2|)
+      (⟨hs, hy⟩ : (s, y) ∈ Icc 0 t ×ˢ Icc (-M) M))
+    rw [Metric.mem_closedBall, Real.dist_eq, sub_zero, abs_of_nonneg (abs_nonneg _)] at hmem
+    exact hmem.trans (le_max_left _ _)
+  · have hy_gt : M₀ < |y| := by
+      have hnot : ¬ |y| ≤ M := fun h ↦ hy (abs_le.mp h)
+      linarith [not_le.mp hnot]
+    have hdx0 : dx u s y = 0 := dx_eq_zero_of_abs_gt hM₀ hs hy_gt
+    rw [hdx0, mul_zero, abs_zero]
+    exact le_max_right _ _
+
+/-- **Lemma 2.1, `R`-part (compactly supported version)**: derives spatial Lipschitz continuity
+of `x ↦ c(u(s, x))` automatically from `HasCompactSpatialSupportOn u (Ico 0 T)`. -/
+theorem riemannR_nonpos_of_compactSupport {c : ℝ → ℝ} {lam T : ℝ} {u : ℝ → ℝ → ℝ}
+    (hsol : IsClassicalWaveSol c lam (Ico 0 T) u)
+    (hsupp : HasCompactSpatialSupportOn u (Ico 0 T))
+    (hlam0 : 0 ≤ lam) (hlam2 : lam ≤ 2)
+    (hcpos : ∀ t ∈ Ico 0 T, ∀ x : ℝ, 0 < c (u t x))
+    (hc'_nonneg : ∀ t ∈ Ico 0 T, ∀ x : ℝ, 0 ≤ deriv c (u t x))
+    (hR0 : ∀ y : ℝ, riemannR c u 0 y ≤ 0) :
+    ∀ t ∈ Ico 0 T, ∀ x : ℝ, riemannR c u t x ≤ 0 :=
+  riemannR_nonpos_of_init_nonpos hsol hlam0 hlam2 hcpos hc'_nonneg
+    (spatial_lipschitz_of_compactSpatialSupport hsol hsupp) hR0
+
+/-- **Lemma 2.1, `S`-part (compactly supported version)**: derives spatial Lipschitz continuity
+of `x ↦ c(u(s, x))` automatically from `HasCompactSpatialSupportOn u (Ico 0 T)`. -/
+theorem riemannS_nonpos_of_compactSupport {c : ℝ → ℝ} {lam T : ℝ} {u : ℝ → ℝ → ℝ}
+    (hsol : IsClassicalWaveSol c lam (Ico 0 T) u)
+    (hsupp : HasCompactSpatialSupportOn u (Ico 0 T))
+    (hlam0 : 0 ≤ lam) (hlam2 : lam ≤ 2)
+    (hcpos : ∀ t ∈ Ico 0 T, ∀ x : ℝ, 0 < c (u t x))
+    (hc'_nonneg : ∀ t ∈ Ico 0 T, ∀ x : ℝ, 0 ≤ deriv c (u t x))
+    (hS0 : ∀ y : ℝ, riemannS c u 0 y ≤ 0) :
+    ∀ t ∈ Ico 0 T, ∀ x : ℝ, riemannS c u t x ≤ 0 :=
+  riemannS_nonpos_of_init_nonpos hsol hlam0 hlam2 hcpos hc'_nonneg
+    (spatial_lipschitz_of_compactSpatialSupport hsol hsupp) hS0
 
 end SignPreservation
 

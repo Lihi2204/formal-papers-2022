@@ -27,25 +27,25 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Space-Time Domain and Functional Decomposition for 4D-Var
 
-Standard Lean axioms Lean 4 formalization of Sections 2–3 (`lines 155–682`) of Luisa D'Amore,
+Lean 4 formalization under standard Lean axioms of Sections 2–3 (`lines 155–682`) of Luisa D'Amore,
 Emil Constantinescu, and Luisa Carracciuolo, *A scalable space-time domain decomposition approach
 for solving large-scale nonlinear regularized inverse ill-posed problems in 4D variational data
 assimilation* (`DD4DVARrevisedversion2021.tex`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.06649».ContinuousDomainDecomp.sum_contEO_eq_sum_indicator`,
+* `Papers.arxiv_2205_06649.ContinuousDomainDecomp.sum_contEO_eq_sum_indicator`,
   `contRO_sum_contEO_eq_of_mem`, `contRO_sum_contEO_eq_of_compatible`,
   `contRO_sum_contEO_eq_of_unique`, `contPrintedRO_three_way_overlap_counterexample`,
   `printedDiscSpaceRO_three_way_overlap_counterexample`, `contRO_sum_contEO_overlap_counterexample`.
-* `Papers.«arxiv-2205.06649».timeIdxCast`, `rawLocalCost`, `weightedLocalCost`,
+* `Papers.arxiv_2205_06649.timeIdxCast`, `rawLocalCost`, `weightedLocalCost`,
   `localRegularizedCost`, `unsquaredLocalCost`,
   `sum_rawLocalCost_eq_costFunctional_of_partition`,
   `sum_weightedLocalCost_eq_costFunctional_of_diagonal`, `localRegularizedCost_nonneg`,
   `localRegularizedCost_eq_of_consistent`, `unsquaredLocalCost_counterexample`,
   `sum_rawLocalCost_overlap_counterexample`, `sum_rawLocalCost_coupled_cov_counterexample`,
   `overlapPenalty_spaceOnly_eq`, `overlapPenalty_timeOnly_eq`.
-* `Papers.«arxiv-2205.06649».localCostOnSubdomain`, `localCostOnSubdomain_def`,
+* `Papers.arxiv_2205_06649.localCostOnSubdomain`, `localCostOnSubdomain_def`,
   `extLocalVec`, `costFunctional_le_extLocalVec`, `exists_min_extLocalVec`, `tildeUDA`,
   `costFunctional_le_tildeUDA`, `costFunctional_eq_assembled_of_separable`,
   `theorem215_strict_ineq_convex_counterexample`, `theorem215_order_reflection_counterexample`,
@@ -53,33 +53,33 @@ assimilation* (`DD4DVARrevisedversion2021.tex`).
 
 ## Source correspondence
 
-* Section 3.1 (`\label{defrestrfun}`–`\label{Eq_ROprop}`, `lines 294–355`):
+* Section 3.1 (Def. 3.2–Eq. (14), `lines 294–355`):
   `ContinuousDomainDecomp.sum_contEO_eq_sum_indicator`, `contRO_sum_contEO_eq_of_mem`,
   `contRO_sum_contEO_eq_of_compatible`, `contPrintedRO_three_way_overlap_counterexample`,
   `contRO_sum_contEO_overlap_counterexample`.
-* Section 3.2 (`\label{ROdisc}`–`\label{restJ}`, `lines 380–505`):
+* Section 3.2 (Defs. 3.5–3.10, Eqs. (16)–(19), `lines 380–505`):
   `rawLocalCost`, `weightedLocalCost`, `sum_rawLocalCost_eq_costFunctional_of_partition`,
   `sum_weightedLocalCost_eq_costFunctional_of_diagonal`,
   `printedDiscSpaceRO_three_way_overlap_counterexample`, `unsquaredLocalCost_counterexample`,
   `sum_rawLocalCost_overlap_counterexample`, `sum_rawLocalCost_coupled_cov_counterexample`.
-* Section 3.3 (`\label{overl}`–`\label{eq:cost:parallel1}`, `lines 511–586`):
+* Section 3.3 (Eqs. (20)–(25), `lines 511–586`):
   `localRegularizedCost`, `localRegularizedCost_nonneg`,
   `localRegularizedCost_eq_of_consistent`, `overlapPenalty_spaceOnly_eq`,
   `overlapPenalty_timeOnly_eq`, `localCostOnSubdomain`, `localCostOnSubdomain_def`.
-* Section 3.4 (`\label{theorem215}`, `\label{zero0fun}`–`\label{thesis}`, `lines 593–680`):
+* Section 3.4 (Thm. 3.12, Eqs. (26)–(28), `lines 593–680`):
   `extLocalVec`, `costFunctional_le_extLocalVec`, `exists_min_extLocalVec`, `tildeUDA`,
   `costFunctional_le_tildeUDA`, `costFunctional_eq_assembled_of_separable`,
   `theorem215_strict_ineq_convex_counterexample`, `theorem215_order_reflection_counterexample`.
 
 ## Formalization Notes
 
-* Erratum 1 (`lines 298–305, 543–548`): `{1, 1/2, 1/4}` fails `\eqref{rest}` on `≥ 3`-way
+* Erratum 1 (`lines 298–305, 543–548`): `{1, 1/2, 1/4}` fails Eq. (12) on `≥ 3`-way
   overlaps (`contPrintedRO_three_way_overlap_counterexample`,
   `printedDiscSpaceRO_three_way_overlap_counterexample`).
 * Erratum 2 (`lines 347–355`): `RO_{ji}[∑ EO[u_{kh}]] = u_{ji}` needs overlap compatibility
   (`contRO_sum_contEO_overlap_counterexample`, `contRO_sum_contEO_eq_of_compatible`).
-* Erratum 3 (`lines 451–583`): unsquared `\eqref{funrestr}` is non-smooth and linear (`Erratum 3a`,
-  `unsquaredLocalCost_counterexample`); unweighted `∑ J_{ji}` fails `\eqref{restJ}` under overlaps
+* Erratum 3 (`lines 451–583`): unsquared Eq. (16) is non-smooth and linear (`Erratum 3a`,
+  `unsquaredLocalCost_counterexample`); unweighted `∑ J_{ji}` fails Eq. (19) under overlaps
   or off-diagonal `B⁻¹` (`Erratum 3b`, `sum_rawLocalCost_overlap_counterexample`,
   `sum_rawLocalCost_coupled_cov_counterexample`).
 * Erratum 4 (`lines 618–677`): `\tilde{u}_{ji}` need not be stationary or equalize `J` on
@@ -87,7 +87,7 @@ assimilation* (`DD4DVARrevisedversion2021.tex`).
   `theorem215_order_reflection_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06649
 
@@ -117,7 +117,7 @@ theorem contRO_sum_contEO_eq_of_mem (g : Fin dd.Q → Fin dd.P → ℝ × F → 
         ∑ p : Fin dd.Q × Fin dd.P, (dd.subdomain p.1 p.2).indicator (g p.1 p.2) z := by
   rw [dd.contRO_apply_mem j i _ hz, dd.sum_contEO_eq_sum_indicator]
 
-/-- Repaired `\eqref{Eq_ROprop}`: if `g` takes consistent values on all subdomains containing
+/-- Repaired Eq. (14): if `g` takes consistent values on all subdomains containing
 `z ∈ dd.subdomain j i`, then `contRO j i (∑ j' i', contEO j' i' (g j' i')) z = g j i z`. -/
 theorem contRO_sum_contEO_eq_of_compatible (g : Fin dd.Q → Fin dd.P → ℝ × F → ℝ)
     {j : Fin dd.Q} {i : Fin dd.P} {z : ℝ × F} (hz : z ∈ dd.subdomain j i)
@@ -145,7 +145,7 @@ theorem contRO_sum_contEO_eq_of_compatible (g : Fin dd.Q → Fin dd.P → ℝ ×
   rw [hconst, ← mul_assoc, mul_comm (dd.contWeight z),
     dd.contMultiplicity_mul_contWeight_of_pos hpos, one_mul]
 
-/-- Unique-subdomain special case of `\eqref{Eq_ROprop}` without overlap compatibility needed. -/
+/-- Unique-subdomain special case of Eq. (14) without overlap compatibility needed. -/
 theorem contRO_sum_contEO_eq_of_unique (g : Fin dd.Q → Fin dd.P → ℝ × F → ℝ)
     {j : Fin dd.Q} {i : Fin dd.P} {z : ℝ × F} (hz : z ∈ dd.subdomain j i)
     (huniq : ∀ j' i', z ∈ dd.subdomain j' i' → (j', i') = (j, i)) :
@@ -158,7 +158,7 @@ theorem contRO_sum_contEO_eq_of_unique (g : Fin dd.Q → Fin dd.P → ℝ × F �
 end ContinuousDomainDecomp
 
 /-- Erratum 1 disproof (continuous): on a 3-way spatial overlap, `contPrintedRO` fails the
-partition-of-unity identity `\eqref{rest}`, yielding `3 / 2 ≠ 1`, whereas `contRO` gives `1`. -/
+partition-of-unity identity Eq. (12), yielding `3 / 2 ≠ 1`, whereas `contRO` gives `1`. -/
 theorem contPrintedRO_three_way_overlap_counterexample :
     ∃ (dd : ContinuousDomainDecomp ℝ) (f : ℝ × ℝ → ℝ) (z : ℝ × ℝ),
       dd.IsCovering ∧ z ∈ dd.domDelta ×ˢ dd.domOmega ∧
@@ -217,7 +217,7 @@ theorem printedDiscSpaceRO_three_way_overlap_counterexample :
   refine ⟨dd, u, 0, hcov, ?_, dd.sum_discSpaceExtend_discSpaceRO_eq_of_isCovering hcov u⟩
   rw [happly]; simp [u]; norm_num
 
-/-- Erratum 2 disproof: `\eqref{Eq_ROprop}` fails on overlapping subdomains when local functions
+/-- Erratum 2 disproof: Eq. (14) fails on overlapping subdomains when local functions
 disagree on the overlap, as `contRO` computes the overlap average `(1 + 3) / 2 = 2 ≠ 1`. -/
 theorem contRO_sum_contEO_overlap_counterexample :
     ∃ (dd : ContinuousDomainDecomp ℝ) (g : Fin dd.Q → Fin dd.P → ℝ × ℝ → ℝ)
@@ -308,7 +308,7 @@ def timeIdxCast (dd : DiscreteSpaceTimeDecomp) {M : ℕ} (hM : dd.M = M) (j : Fi
 
 /-- Definitional equation for `timeIdxCast`. -/
 theorem timeIdxCast_def (dd : DiscreteSpaceTimeDecomp) {M : ℕ} (hM : dd.M = M) (j : Fin dd.Q) :
-    timeIdxCast dd hM j = (dd.timeIdx j).map (Fin.castOrderIso hM).toEquiv.toEmbedding := rfl
+    timeIdxCast dd hM j = (dd.timeIdx j).map (Fin.castOrderIso hM).toEquiv.toEmbedding := by rfl
 
 @[simp, grind =]
 theorem mem_timeIdxCast_iff (dd : DiscreteSpaceTimeDecomp) {M : ℕ} (hM : dd.M = M)
@@ -317,8 +317,8 @@ theorem mem_timeIdxCast_iff (dd : DiscreteSpaceTimeDecomp) {M : ℕ} (hM : dd.M 
   rw [timeIdxCast_def, Finset.mem_map]
   exact ⟨fun ⟨r, hr, h⟩ ↦ h ▸ hr, fun hk ↦ ⟨Fin.cast hM.symm k, hk, by ext; simp⟩⟩
 
-/-- Unweighted squared local 4D-Var functional (`\eqref{funrestr}` / `\eqref{eq:cost:parallel}`
-with squares restored) on subdomain `(j, i)`. -/
+/-- Unweighted squared local 4D-Var functional (Eqs. (16)–(17) with squares restored) on
+subdomain `(j, i)`. -/
 noncomputable def rawLocalCost (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
     (hK : dd.K = prob.K) (hM : dd.M = prob.M)
     (obsIdx : Fin dd.P → Finset (Fin prob.nobs))
@@ -335,7 +335,8 @@ theorem rawLocalCost_def (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDec
     rawLocalCost prob dd hK hM obsIdx j i u =
       weightedLocalNormSq (spaceIdxCast dd hK i) prob.B u prob.u0b +
         prob.lam * ∑ k ∈ timeIdxCast dd hM j,
-          weightedLocalNormSq (obsIdx i) (prob.R k) (prob.H k (prob.rollout u k)) (prob.v k) := rfl
+          weightedLocalNormSq (obsIdx i) (prob.R k) (prob.H k (prob.rollout u k)) (prob.v k)
+    := by rfl
 
 /-- Multiplicity-weighted local 4D-Var functional enabling exact partition-of-unity additivity on
 overlapping space-time subdomains. -/
@@ -360,9 +361,9 @@ theorem weightedLocalCost_def (prob : VarAssimilationProb) (dd : DiscreteSpaceTi
         prob.lam * dd.weightedTimeSum j fun k ↦
           weightedLocalNormSq (obsIdx i) (prob.R (Fin.cast hM k))
             (prob.H (Fin.cast hM k) (prob.rollout u (Fin.cast hM k)))
-            (prob.v (Fin.cast hM k)) := rfl
+            (prob.v (Fin.cast hM k)) := by rfl
 
-/-- Regularized local 4D-Var functional (`\eqref{solloc1}`, `\eqref{eq:cost:parallel1}`) adding the
+/-- Regularized local 4D-Var functional (Eqs. (23), (25)) adding the
 squared overlap consistency penalty `μ_{ji} * overlapPenalty`. -/
 noncomputable def localRegularizedCost (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
     (hK : dd.K = prob.K) (hM : dd.M = prob.M)
@@ -381,7 +382,7 @@ theorem localRegularizedCost_def (prob : VarAssimilationProb) (dd : DiscreteSpac
     (uNbr : Fin dd.Q → Fin dd.P → EuclideanSpace ℝ (Fin prob.K)) :
     localRegularizedCost prob dd hK hM obsIdx mu j i u uNbr =
       weightedLocalCost prob dd hK hM obsIdx j i u +
-        mu j i * overlapPenalty prob dd hK j i u uNbr := rfl
+        mu j i * overlapPenalty prob dd hK j i u uNbr := by rfl
 
 /-- Nonnegativity of `localRegularizedCost` when `0 ≤ prob.lam`, `0 ≤ prob.B⁻¹ s s`, and
 `0 ≤ mu j i`. -/
@@ -411,7 +412,7 @@ theorem localRegularizedCost_eq_of_consistent (prob : VarAssimilationProb)
       weightedLocalCost prob dd hK hM obsIdx j i u := by
   rw [localRegularizedCost_def, overlapPenalty_self, mul_zero, add_zero]
 
-/-- Case 1 of `\eqref{overl}` (`\eqref{ospatial}`): for spatial-only domain decomposition
+/-- Case 1 of Eq. (20) (Eq. (21)): for spatial-only domain decomposition
 (`dd.Q = 1`, `dd.timeIdx ⟨0, _⟩ ≠ ∅`), `overlapPenalty` reduces to the sum over neighboring
 spatial subdomains `i' ≠ i` sharing indices with `dd.spaceIdx i`. -/
 theorem overlapPenalty_spaceOnly_eq (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
@@ -439,7 +440,7 @@ theorem overlapPenalty_spaceOnly_eq (prob : VarAssimilationProb) (dd : DiscreteS
   · rw [ite_eq_left (hiff.mpr hcond), ite_eq_left hcond]
   · rw [ite_eq_right (mt hiff.mp hcond), ite_eq_right hcond]
 
-/-- Case 2 of `\eqref{overl}` (`\eqref{otime}`): for temporal-only domain decomposition
+/-- Case 2 of Eq. (20) (Eq. (22)): for temporal-only domain decomposition
 (`dd.P = 1`, `dd.spaceIdx ⟨0, _⟩ ≠ ∅`), `overlapPenalty` reduces to the sum over neighboring
 temporal subdomains `j' ≠ j` sharing time steps with `dd.timeIdx j`. -/
 theorem overlapPenalty_timeOnly_eq (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
@@ -468,7 +469,7 @@ theorem overlapPenalty_timeOnly_eq (prob : VarAssimilationProb) (dd : DiscreteSp
   · rw [ite_eq_left (hiff.mpr hcond), ite_eq_left hcond, Finset.inter_self]
   · rw [ite_eq_right (mt hiff.mp hcond), ite_eq_right hcond]
 
-/-- Local 4D-Var functional `RO_{ji}[J](u_{ji})` (`\eqref{funrestr}`, `\eqref{solloc}`) defined
+/-- Local 4D-Var functional `RO_{ji}[J](u_{ji})` (Eqs. (16), (24)) defined
 directly on local subdomain vectors `uLoc : EuclideanSpace ℝ (Fin (dd.spaceIdx i).card)` via
 zero-extension `dd.discSpaceExtend i uLoc`. -/
 noncomputable def localCostOnSubdomain (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
@@ -485,9 +486,9 @@ theorem localCostOnSubdomain_def (prob : VarAssimilationProb) (dd : DiscreteSpac
     (j : Fin dd.Q) (i : Fin dd.P)
     (uLoc : EuclideanSpace ℝ (Fin (dd.spaceIdx i).card)) :
     localCostOnSubdomain prob dd hK hM obsIdx j i uLoc =
-      rawLocalCost prob dd hK hM obsIdx j i (castSpaceVec hK (dd.discSpaceExtend i uLoc)) := rfl
+      rawLocalCost prob dd hK hM obsIdx j i (castSpaceVec hK (dd.discSpaceExtend i uLoc)) := by rfl
 
-/-- Printed unsquared version of `\eqref{funrestr}` on spatial subset `s`. -/
+/-- Printed unsquared version of Eq. (16) on spatial subset `s`. -/
 noncomputable def unsquaredLocalCost (prob : VarAssimilationProb) (s : Finset (Fin prob.K))
     (u : EuclideanSpace ℝ (Fin prob.K)) : ℝ :=
   Matrix.weightedNorm (restrictCovMat s prob.B⁻¹) (vecRestrict s (u - prob.u0b)) +
@@ -499,7 +500,7 @@ theorem unsquaredLocalCost_def (prob : VarAssimilationProb) (s : Finset (Fin pro
     (u : EuclideanSpace ℝ (Fin prob.K)) : unsquaredLocalCost prob s u =
     Matrix.weightedNorm (restrictCovMat s prob.B⁻¹) (vecRestrict s (u - prob.u0b)) +
       prob.lam * ∑ k : Fin prob.M,
-        Matrix.weightedNorm (prob.R k)⁻¹ (prob.H k (prob.rollout u k) - prob.v k) ^ 2 := rfl
+        Matrix.weightedNorm (prob.R k)⁻¹ (prob.H k (prob.rollout u k) - prob.v k) ^ 2 := by rfl
 
 private lemma vecExtend_vecRestrict_apply_mem {N : ℕ} (s : Finset (Fin N))
     (w : EuclideanSpace ℝ (Fin N)) {r : Fin N} (hr : r ∈ s) :
@@ -588,7 +589,7 @@ private lemma sum_weightedLocalNormSq_eq_of_partition {N P : ℕ}
       (fun h ↦ absurd (Finset.mem_univ i₀) h)).trans (ite_eq_left ⟨hr₀, hc₀⟩)
     exact ite_eq_right fun ⟨hr, _⟩ ↦ Finset.disjoint_left.mp (hpartDisj i i₀ hi) hr hr₀
 
-/-- Repaired exact additive decomposition `\eqref{restJ}` for a disjoint partition of space and
+/-- Repaired exact additive decomposition Eq. (19) for a disjoint partition of space and
 observations with a single global time block (`Q = 1`) and subdomain-separable covariances. -/
 theorem sum_rawLocalCost_eq_costFunctional_of_partition (prob : VarAssimilationProb)
     (dd : DiscreteSpaceTimeDecomp) (hK : dd.K = prob.K) (hM : dd.M = prob.M)
@@ -628,7 +629,7 @@ theorem sum_rawLocalCost_eq_costFunctional_of_partition (prob : VarAssimilationP
         (prob.H k (prob.rollout u k)) (prob.v k)
   rw [hbg, hobsSum, prob.costFunctional_def]
 
-/-- Repaired exact additive decomposition `\eqref{restJ}` for arbitrary overlapping space-time
+/-- Repaired exact additive decomposition Eq. (19) for arbitrary overlapping space-time
 subdomains under diagonal `prob.B⁻¹`, spatial cover, and partitioned observations. -/
 theorem sum_weightedLocalCost_eq_costFunctional_of_diagonal (prob : VarAssimilationProb)
     (dd : DiscreteSpaceTimeDecomp) (hK : dd.K = prob.K) (hM : dd.M = prob.M)
@@ -696,7 +697,7 @@ theorem sum_weightedLocalCost_eq_costFunctional_of_diagonal (prob : VarAssimilat
       (hR k) (hRSep k) (prob.H k (prob.rollout u k)) (prob.v k)
   rw [hbgQ, hbg, hobs, prob.costFunctional_def]
 
-/-- Erratum 3a disproof: the unsquared local cost `\eqref{funrestr}` grows linearly (`1 → 2`) vs
+/-- Erratum 3a disproof: the unsquared local cost Eq. (16) grows linearly (`1 → 2`) vs
 quadratically (`1 → 4`) under doubling `u - u^b`, and fails differentiability at `u^b`. -/
 theorem unsquaredLocalCost_counterexample :
     ∃ (prob : VarAssimilationProb) (s : Finset (Fin prob.K))
@@ -738,7 +739,7 @@ theorem unsquaredLocalCost_counterexample :
   exact ⟨prob, s, e, Matrix.PosDef.one, by simpa using heval 1,
     by simpa using (heval 2).trans (by norm_num), hsq2, hndiff⟩
 
-/-- Erratum 3b disproof (overlaps): unweighted local functional summation `\eqref{restJ}` fails on
+/-- Erratum 3b disproof (overlaps): unweighted local functional summation Eq. (19) fails on
 overlapping subdomains (`2 > 1`), whereas `weightedLocalCost` sums exactly to `costFunctional`. -/
 theorem sum_rawLocalCost_overlap_counterexample :
     ∃ (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
@@ -779,7 +780,7 @@ theorem sum_rawLocalCost_overlap_counterexample :
     by norm_num [prob], by rw [hlhs, hrhs]; norm_num⟩
 
 /-- Erratum 3b disproof (coupled covariance): even for a disjoint spatial partition with `Q = 1`,
-an off-diagonal coupling entry in `B⁻¹` violates `\eqref{restJ}` (`2 ≠ 3`). -/
+an off-diagonal coupling entry in `B⁻¹` violates Eq. (19) (`2 ≠ 3`). -/
 theorem sum_rawLocalCost_coupled_cov_counterexample :
     ∃ (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
       (hK : dd.K = prob.K) (hM : dd.M = prob.M)
@@ -847,11 +848,11 @@ theorem sum_rawLocalCost_coupled_cov_counterexample :
 
 end LocalFunctionalsAndDecomposition
 
-/-! ### Local vs Global Minimization (`\label{theorem215}`) & Erratum 4 -/
+/-! ### Local vs Global Minimization (Theorem 3.12) & Erratum 4 -/
 
 section LocalMinimization
 
-/-- Zero-extension (`\eqref{zero0fun}`) of local subdomain solution vectors `vLoc j i` to `ℝ^K`. -/
+/-- Zero-extension (Eq. (26)) of local subdomain solution vectors `vLoc j i` to `ℝ^K`. -/
 def extLocalVec (dd : DiscreteSpaceTimeDecomp) {K : ℕ} (hK : dd.K = K)
     (vLoc : ∀ _j : Fin dd.Q, ∀ i : Fin dd.P, EuclideanSpace ℝ (Fin (dd.spaceIdx i).card))
     (j : Fin dd.Q) (i : Fin dd.P) : EuclideanSpace ℝ (Fin K) :=
@@ -861,9 +862,9 @@ def extLocalVec (dd : DiscreteSpaceTimeDecomp) {K : ℕ} (hK : dd.K = K)
 theorem extLocalVec_def (dd : DiscreteSpaceTimeDecomp) {K : ℕ} (hK : dd.K = K)
     (vLoc : ∀ _j : Fin dd.Q, ∀ i : Fin dd.P, EuclideanSpace ℝ (Fin (dd.spaceIdx i).card))
     (j : Fin dd.Q) (i : Fin dd.P) :
-    extLocalVec dd hK vLoc j i = castSpaceVec hK (dd.discSpaceExtend i (vLoc j i)) := rfl
+    extLocalVec dd hK vLoc j i = castSpaceVec hK (dd.discSpaceExtend i (vLoc j i)) := by rfl
 
-/-- Generalized `\label{theorem215}` / `\eqref{thesis}`: for ANY global minimizer `uDA` of
+/-- Generalized Theorem 3.12 / Eq. (28): for ANY global minimizer `uDA` of
 `prob.costFunctional` (without requiring convexity), `J(u^{DA}) ≤ J(\tilde{u}_{ji})` for every
 extended local candidate `(j, i)`, and hence `J(u^{DA}) ≤ J(\tilde{u}^{DA})`. -/
 theorem costFunctional_le_extLocalVec (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
@@ -874,7 +875,7 @@ theorem costFunctional_le_extLocalVec (prob : VarAssimilationProb) (dd : Discret
     prob.costFunctional uDA ≤ prob.costFunctional (extLocalVec dd hK vLoc j i) :=
   huDA (extLocalVec dd hK vLoc j i)
 
-/-- Existence of a minimizing subdomain index pair `\tilde{u}^{DA}` in `\eqref{zero0}` whenever
+/-- Existence of a minimizing subdomain index pair `\tilde{u}^{DA}` in Eq. (27) whenever
 `0 < dd.Q` and `0 < dd.P`. -/
 theorem exists_min_extLocalVec (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
     (hK : dd.K = prob.K) (hQ : 0 < dd.Q) (hP : 0 < dd.P)
@@ -887,7 +888,7 @@ theorem exists_min_extLocalVec (prob : VarAssimilationProb) (dd : DiscreteSpaceT
     ⟨(⟨0, hQ⟩, ⟨0, hP⟩), Finset.mem_univ _⟩
   exact ⟨pMin, fun p ↦ hp p (Finset.mem_univ p)⟩
 
-/-- Minimum of the extended local candidates `\tilde{u}^{DA}` (`\eqref{zero0}`): selects a pair
+/-- Minimum of the extended local candidates `\tilde{u}^{DA}` (Eq. (27)): selects a pair
 `pMin : Fin dd.Q × Fin dd.P` minimizing `J(\tilde{u}_{ji})`. -/
 noncomputable def tildeUDA (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
     (hK : dd.K = prob.K) (hQ : 0 < dd.Q) (hP : 0 < dd.P)
@@ -902,9 +903,9 @@ theorem tildeUDA_def (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
     (vLoc : ∀ _j : Fin dd.Q, ∀ i : Fin dd.P, EuclideanSpace ℝ (Fin (dd.spaceIdx i).card)) :
     tildeUDA prob dd hK hQ hP vLoc = extLocalVec dd hK vLoc
       (Classical.choose (exists_min_extLocalVec prob dd hK hQ hP vLoc)).1
-      (Classical.choose (exists_min_extLocalVec prob dd hK hQ hP vLoc)).2 := rfl
+      (Classical.choose (exists_min_extLocalVec prob dd hK hQ hP vLoc)).2 := by rfl
 
-/-- Theorem `\label{theorem215}` / `\eqref{thesis}`: for any global minimizer `uDA` of
+/-- Theorem 3.12 / Eq. (28): for any global minimizer `uDA` of
 `prob.costFunctional`, `J(u^{DA}) ≤ J(\tilde{u}^{DA})`, and `\tilde{u}^{DA}` minimizes `J` over
 all extended local candidates `\tilde{u}_{ji}`. -/
 theorem costFunctional_le_tildeUDA (prob : VarAssimilationProb) (dd : DiscreteSpaceTimeDecomp)
@@ -914,7 +915,7 @@ theorem costFunctional_le_tildeUDA (prob : VarAssimilationProb) (dd : DiscreteSp
     prob.costFunctional uDA ≤ prob.costFunctional (tildeUDA prob dd hK hQ hP vLoc) :=
   huDA (tildeUDA prob dd hK hQ hP vLoc)
 
-/-- Repaired gluing equality complementing `\label{theorem215}`: if `J` decomposes additively as
+/-- Repaired gluing equality complementing Theorem 3.12: if `J` decomposes additively as
 `∑ j i, Jloc j i` and an assembled global state `uAssem` minimizes every local term `Jloc j i`,
 then `prob.costFunctional uDA = prob.costFunctional uAssem`. -/
 theorem costFunctional_eq_assembled_of_separable (prob : VarAssimilationProb)
@@ -925,10 +926,12 @@ theorem costFunctional_eq_assembled_of_separable (prob : VarAssimilationProb)
     (huDA : IsGlobalMinimizer prob.costFunctional uDA)
     (huAssem : ∀ j i, IsGlobalMinimizer (Jloc j i) uAssem) :
     prob.costFunctional uDA = prob.costFunctional uAssem := by
-  refine le_antisymm (huDA uAssem) ?_; rw [← hDecomp uAssem, ← hDecomp uDA]
-  exact Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun i _ ↦ huAssem j i uDA
+  have hle : prob.costFunctional uDA ≤ prob.costFunctional uAssem := huDA uAssem
+  refine le_antisymm hle ?_; rw [← hDecomp uAssem, ← hDecomp uDA]
+  exact Finset.sum_le_sum fun (j : Fin dd.Q) _ ↦
+    Finset.sum_le_sum fun (i : Fin dd.P) _ ↦ huAssem j i uDA
 
-/-- Erratum 4 disproof (gradient & strict-inequality claims in `\label{theorem215}`, `lines
+/-- Erratum 4 disproof (gradient & strict-inequality claims in Theorem 3.12, `lines
 634, 649–653`): even for a strictly convex quadratic diagonal 4D-Var functional on `K = 2` with
 disjoint partition `P = 2`, every zero-extended local minimizer has nonzero gradient in `ℝ^K` and
 strictly larger global cost `J(\tilde{u}^{DA}) = 2 > 0 = J(u^{DA})`. -/

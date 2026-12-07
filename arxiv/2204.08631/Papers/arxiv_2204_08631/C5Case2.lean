@@ -18,7 +18,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 /-!
 # Maximal $C_5$ Blowup Case 2: $G[D]$ is $C_5$-Free and Contains $\overline{C_6}$
 
-Formalizes Case 2 of Lemma `\label{thm:ghasc5}` of `arXiv:2204.08631v1`
+Formalizes Case 2 of Lemma 3 of `arXiv:2204.08631v1`
 (*Coloring ($P_5$, kite)-free graphs*, Huang–Ju–Karthick): if `G` is `(2K_2, K_3 + K_1,
 C_5 + K_1, K_6)`-free, `P : C5Blowup G` has `D ≠ ∅`, `[B_i, B_{i+2}]` is not anticomplete for
 each `i`, `G[D]` is `C_5`-free, and `G[D]` contains an induced `\overline{C_6}`, then `G` is
@@ -31,9 +31,8 @@ and `(15)` / `colorable_three_or_four_of_sub_AB`).
 
 ## Source correspondence
 
-- `main.tex`, Section 2.2, Case 2 (`\label{C5-case2}`,
-  ll. 732–802): sets `S_j`, `T_j`, `W_j`, properties `(i)`–`(viii)`, first branch (`B_i ⊆ W_j`),
-  and contradiction ruling out `∀ i j, ¬ (B_i ⊆ W_j)`.
+- `main.tex`, Section 2.2, Case 2 (ll. 732–802): sets `S_j`, `T_j`, `W_j`, properties
+  `(i)`–`(viii)`, first branch (`B_i ⊆ W_j`), and contradiction ruling out `∀ i j, ¬ (B_i ⊆ W_j)`.
 
 ## Formalization Notes
 
@@ -955,7 +954,7 @@ private lemma not_forall_B_not_subset_W6 {P : C5Blowup G} (hG : IsReducedP5KiteF
   · exact hadj_disj 4 d ⟨hd, (show (4 : Fin 5) + 1 = 0 by decide) ▸ ha⟩
   · exact hadj_disj 4 (a + 3) ⟨hd, (show (4 : Fin 5) + 1 = 0 by decide) ▸ hb⟩
 
-/-- **Case 2 of Lemma `\label{thm:ghasc5}`**: if `G` is
+/-- **Case 2 of Lemma 3**: if `G` is
 `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free, `P : C5Blowup G`, `[B_i, B_{i+2}]` is
 not anticomplete for any `i`, `G[D]` is `C_5`-free, and `G[D]` contains an induced
 `\overline{C_6}`, then `G` is `7`-colorable. -/

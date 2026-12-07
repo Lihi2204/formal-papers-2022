@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anilkumar Parsi, Andrea Iannelli, and Roy S. Smith, "Scalable tube model predictive control of
-uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v1),
+uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v3),
 https://arxiv.org/abs/2204.02134. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Uncertain LFT Dynamics, Perturbation Bounds, and Homothetic Ellipsoidal Tubes
 
 Formalization of Sections 2 and 3.1 of *Scalable tube model predictive control of uncertain linear
-systems using ellipsoidal sets* (`arXiv:2204.02134v1`):
+systems using ellipsoidal sets* (`arXiv:2204.02134v3`):
 
 1. **Uncertain linear fractional transformation (LFT) dynamics**:
    `Papers.«arxiv-2204.02134».LFTPlant`, `LFTPlant.perturbationOutput`, `LFTPlant.nextState`,
@@ -82,7 +82,7 @@ systems using ellipsoidal sets* (`arXiv:2204.02134v1`):
 
 ## Formalization notes
 
-- **Erratum 1 (`\eqref{eq:DeltaBound}`–`\eqref{eq:pq_Delta}`)**: in `arXiv:2204.02134v1`
+- **Erratum 1 (`\eqref{eq:DeltaBound}`–`\eqref{eq:pq_Delta}`)**: in `arXiv:2204.02134v3`
   (lines 163--170), $P_\Delta \succ 0$ is not assumed to be block-diagonal across the $\delta$
   uncertainty blocks. When $\delta \ge 2$ and $P_\Delta$ has nonzero off-diagonal blocks,
   `\eqref{eq:pq_Delta}` does not imply existence of block-diagonal $\Delta \in \mathcal{D}$ with
@@ -573,7 +573,7 @@ theorem pqBlockBound_iff_exists_delta_of_isBlockDiag (plant : LFTPlant nx nu nw 
       exact False.elim (hj (Finset.mem_univ j))
 
 /-- **Erratum 1 (set non-equivalence without block-diagonal `P_Δ`)**:
-In `arXiv:2204.02134v1` (lines 163--170), $P_\Delta \succ 0$ is not assumed to be block-diagonal
+In `arXiv:2204.02134v3` (lines 163--170), $P_\Delta \succ 0$ is not assumed to be block-diagonal
 across the $\delta$ perturbation blocks. For $\delta = 2$, $n_\Delta = (1, 1)$, and the positive
 definite matrix $P_\Delta = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, the vectors
 $p = (2/3, 2/3)^\top$ and $q = (1, 1)^\top$ satisfy `\eqref{eq:pq_Delta}` ($8/9 \le 1$ on both

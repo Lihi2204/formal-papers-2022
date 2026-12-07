@@ -1,5 +1,7 @@
 # Robust Remote Estimation over the Collision Channel in the Presence of an Intelligent Jammer (`arXiv:2204.00148v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Xu Zhang and Marcos M. Vasconcelos, *"Robust remote estimation over the collision channel in the presence of an intelligent jammer"* (`arXiv:2204.00148v1`), strictly inside `namespace Papers.arxiv_2204_00148` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

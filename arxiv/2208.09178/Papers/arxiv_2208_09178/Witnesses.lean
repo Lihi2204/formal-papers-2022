@@ -14,22 +14,25 @@ module
 public import Papers.arxiv_2208_09178.Defs
 public import Papers.arxiv_2208_09178.QuantumTools
 public import Papers.arxiv_2208_09178.KatsubeAndContinuity
+public import Papers.arxiv_2208_09178.ContinuityBounds
 public import Papers.arxiv_2208_09178.DepolarizingContraction
 public import Papers.arxiv_2208_09178.SamplingBounds
 public import Papers.arxiv_2208_09178.LayeredCircuits
+public import Papers.arxiv_2208_09178.WitnessesThermodynamics
 
 /-!
 # Boundary Counterexamples and Non-Vacuity Witnesses
 
 This module provides:
 
-1. Two compiling 1-qubit Case-1 boundary/side-condition counterexamples documented in
+1. Two compiling 1-qubit boundary/side-condition counterexamples documented in
    `## Formalization Notes` of `Papers/arxiv_2208_09178/README.md`:
    * `counterexample_thm3_at_equality`: boundary equality `D_𝕆(ρ, σ) = 2 b_max` in Theorems 3, 5, 6.
    * `counterexample_thm6_reversed_xi`: reversed inequality `ξ_{𝒩_{n,l}} ≥ ξ` at `main.tex:954`.
 2. Non-degenerate intended-domain joint-hypothesis non-vacuity witnesses on concrete qubit systems
-   certifying that all hypotheses of Theorems 1, 3, 4, 5, 6, Proposition 2, and Appendix D
-   alternative bounds are jointly satisfiable:
+   certifying that all hypotheses of Theorems 1, 3, 4, 5, 6, Proposition 2, and Appendix F
+   alternative bounds are jointly satisfiable (see `WitnessesThermodynamics.lean` for Appendix G
+   thermodynamic bounds and continuous-outcome Borel `TrailingProcess` witnesses):
    * `nonvacuity_theorem1_and_theorem3`
    * `nonvacuity_proposition2`
    * `nonvacuity_theorems4_5_6_and_appendixD`
@@ -96,11 +99,10 @@ theorem counterexample_thm3_at_equality :
   have hσ : IsDensityMatrix σ :=
     ⟨Matrix.posSemidef_diagonal_iff.mpr fun b => by cases b <;> norm_num,
       by simp [σ, trace_diagonal]⟩
-  let constZero : TrailingProcess Bool 1 :=
-    { numOutcomes := 1
-      povm := { effect := fun _ => 1, posSemidef := fun _ => Matrix.PosSemidef.one,
-                sum_effect := by simp }
-      readout := fun _ => 0 }
+  let constZeroM : POVM (Fin 1) (Fin 1 → Bool) :=
+    { effect := fun _ => 1, posSemidef := fun _ => Matrix.PosSemidef.one,
+      sum_effect := by simp }
+  let constZero : TrailingProcess Bool 1 := TrailingProcess.ofFinitePOVM constZeroM (fun _ => 0)
   let S : QEMStrategy Bool 1 :=
     { noise := fun _ => wBoolCompleteDepol, process := fun _ => constZero }
   have hZρ : expVal Z ρ = 1 := by
@@ -108,16 +110,28 @@ theorem counterexample_thm3_at_equality :
   have hZσ : expVal Z σ = -1 := by
     simp [expVal_eq_trace_re, Z, σ, diagonal_mul_diagonal, trace_diagonal]
   refine ⟨S, {ρ, σ}, {Z}, ρ, σ, hρ, hσ, Or.inl rfl, Or.inr rfl, ?_, ?_, ?_⟩
-  · constructor
+  · refine ⟨?_, ?_, ?_⟩
+    · intro τ _ hτ A _
+      exact TrailingProcess.integrable_ofFinitePOVM constZeroM (fun _ => 0)
+        (S.isDensityMatrix_distortedState hτ).posSemidef _
     · intro τ hτ A hA
       have hAZ : A = Z := hA; subst hAZ
+      have hτ_dm : IsDensityMatrix τ := by rcases hτ with rfl | rfl <;> assumption
       have hmean : constZero.mean (S.distortedState τ) = 0 := by
-        simp [TrailingProcess.mean_eq_sum, constZero]
+        rw [show constZero = TrailingProcess.ofFinitePOVM constZeroM (fun _ => 0) from rfl,
+          TrailingProcess.mean_ofFinitePOVM _ _ (S.isDensityMatrix_distortedState hτ_dm).posSemidef]
+        simp
       simp only [QEMStrategy.bias_eq_mean_sub, S, hmean, zero_sub, abs_neg]
       rcases hτ with rfl | rfl <;> simp [hZρ, hZσ]
-    · intro τ _ A _
-      simp [QEMStrategy.stdDev_eq_process_stdDev, S, TrailingProcess.stdDev_eq_sqrt_variance,
-        TrailingProcess.variance_eq_sum, TrailingProcess.mean_eq_sum, constZero]
+    · intro τ hτ A _
+      have hτ_dm : IsDensityMatrix τ := by rcases hτ with rfl | rfl <;> assumption
+      have hvar : constZero.variance (S.distortedState τ) = 0 := by
+        rw [show constZero = TrailingProcess.ofFinitePOVM constZeroM (fun _ => 0) from rfl,
+          TrailingProcess.variance_ofFinitePOVM _ _
+            (S.isDensityMatrix_distortedState hτ_dm).posSemidef,
+          TrailingProcess.mean_ofFinitePOVM _ _ (S.isDensityMatrix_distortedState hτ_dm).posSemidef]
+        simp
+      simp [QEMStrategy.stdDev_eq_process_stdDev, S, TrailingProcess.stdDev_eq_sqrt_variance, hvar]
   · rw [obsDistinguishability_eq_sSup]
     have hset : { r : ℝ | ∃ A ∈ ({Z} : Set _), r = |expVal A ρ - expVal A σ| } = {2} := by
       ext r; simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -186,57 +200,90 @@ private theorem obsDist_qZ_qKet0_qKet1 : obsDistinguishability {qZ} qKet0 qKet1 
     · rintro rfl; refine ⟨qZ, rfl, ?_⟩; rw [expVal_qZ_qKet0, expVal_qZ_qKet1]; norm_num
   rw [hset, csSup_singleton]
 
+private def qZPOVM : POVM (Fin 2) (Fin 1 → Fin 1 → Bool) where
+  effect k := diagonal fun f =>
+    if (k.1 = 0 ∧ f 0 0 = false) ∨ (k.1 = 1 ∧ f 0 0 = true) then 1 else 0
+  posSemidef k := Matrix.posSemidef_diagonal_iff.mpr fun f => by split_ifs <;> norm_num
+  sum_effect := by
+    rw [Fin.sum_univ_two]
+    ext f g
+    by_cases hfg : f = g
+    · subst hfg; cases h : f 0 0 <;> simp [h]
+    · simp [Matrix.diagonal_apply_ne _ hfg, Matrix.one_apply_ne hfg]
+
+private def qZReadout (k : Fin 2) : ℝ := if k.1 = 0 then 1 else -1
+
 /-- Computational-basis 1-copy measurement process on `Fin 1 → Bool` with readouts `(+1, -1)`. -/
 private def qZMeasProcess : TrailingProcess (Fin 1 → Bool) 1 :=
-  { numOutcomes := 2
-    povm :=
-      { effect := fun k => diagonal fun f =>
-          if (k.1 = 0 ∧ f 0 0 = false) ∨ (k.1 = 1 ∧ f 0 0 = true) then 1 else 0
-        posSemidef := fun k => Matrix.posSemidef_diagonal_iff.mpr fun f => by
-          split_ifs <;> norm_num
-        sum_effect := by
-          rw [Fin.sum_univ_two]
-          ext f g
-          by_cases hfg : f = g
-          · subst hfg; cases h : f 0 0 <;> simp [h]
-          · simp [Matrix.diagonal_apply_ne _ hfg, Matrix.one_apply_ne hfg] }
-    readout := fun k => if k.1 = 0 then 1 else -1 }
+  TrailingProcess.ofFinitePOVM qZPOVM qZReadout
 
-private def qZIdx0 : Fin qZMeasProcess.numOutcomes := ⟨0, by simp [qZMeasProcess]⟩
-private def qZIdx1 : Fin qZMeasProcess.numOutcomes := ⟨1, by simp [qZMeasProcess]⟩
+private def qZIdx0 : Fin 2 := 0
+private def qZIdx1 : Fin 2 := 1
 
-private theorem qZMeasProcess_prob0 (M : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) :
-    qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => M) qZIdx0 = (M q0 q0).re := by
-  rw [TrailingProcess.prob_eq_densityProb]
+private theorem qZPOVM_prob0 (M : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) :
+    qZPOVM.densityProb (tensorProdMatrix fun _ : Fin 1 => M) qZIdx0 = (M q0 q0).re := by
   unfold POVM.densityProb
-  simp only [qZMeasProcess, qZIdx0, Matrix.trace, Matrix.diag, Matrix.diagonal_mul,
+  simp only [qZPOVM, qZIdx0, Matrix.trace, Matrix.diag, Matrix.diagonal_mul,
     tensorProdMatrix_apply, Fin.prod_univ_one]
   let e1 : (Fin 1 → Fin 1 → Bool) ≃ (Fin 1 → Bool) := Equiv.funUnique (Fin 1) (Fin 1 → Bool)
   rw [← e1.symm.sum_comp, Complex.re_sum, univ_oneBool, Finset.sum_pair q0_ne_q1]
   simp [e1, q0, q1]
 
-private theorem qZMeasProcess_prob1 (M : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) :
-    qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => M) qZIdx1 = (M q1 q1).re := by
-  rw [TrailingProcess.prob_eq_densityProb]
+private theorem qZPOVM_prob1 (M : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) :
+    qZPOVM.densityProb (tensorProdMatrix fun _ : Fin 1 => M) qZIdx1 = (M q1 q1).re := by
   unfold POVM.densityProb
-  simp only [qZMeasProcess, qZIdx1, Matrix.trace, Matrix.diag, Matrix.diagonal_mul,
+  simp only [qZPOVM, qZIdx1, Matrix.trace, Matrix.diag, Matrix.diagonal_mul,
     tensorProdMatrix_apply, Fin.prod_univ_one]
   let e1 : (Fin 1 → Fin 1 → Bool) ≃ (Fin 1 → Bool) := Equiv.funUnique (Fin 1) (Fin 1 → Bool)
   rw [← e1.symm.sum_comp, Complex.re_sum, univ_oneBool, Finset.sum_pair q0_ne_q1]
   simp [e1, q0, q1]
 
-private theorem qZMeasProcess_sum {α : Type*} [AddCommMonoid α]
-    (f : Fin qZMeasProcess.numOutcomes → α) :
-    ∑ k : Fin qZMeasProcess.numOutcomes, f k = f qZIdx0 + f qZIdx1 := by
-  have hcard : (Finset.univ : Finset (Fin qZMeasProcess.numOutcomes)) = {qZIdx0, qZIdx1} := by
-    ext k
-    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff, Fin.ext_iff,
-      qZIdx0, qZIdx1]
-    have hk : k.1 < 2 := k.2
-    omega
-  have hne : qZIdx0 ≠ qZIdx1 := fun h => by
-    have := congrArg Fin.val h; simp [qZIdx0, qZIdx1] at this
-  rw [hcard, Finset.sum_pair hne]
+private theorem qZPOVM_sum {α : Type*} [AddCommMonoid α] (f : Fin 2 → α) :
+    ∑ k : Fin 2, f k = f qZIdx0 + f qZIdx1 :=
+  Fin.sum_univ_two f
+
+private theorem qZMeasProcess_probWithin_ge_zero
+    {M : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ} (hM : IsDensityMatrix M)
+    {δ : ℝ} (hδ : 0 ≤ δ) :
+    (M q0 q0).re ≤ qZMeasProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => M) 1 δ := by
+  rw [show qZMeasProcess = TrailingProcess.ofFinitePOVM qZPOVM qZReadout from rfl,
+    TrailingProcess.probWithin_ofFinitePOVM]
+  have h0mem : qZIdx0 ∈ Finset.univ.filter (fun k : Fin 2 => |1 - qZReadout k| ≤ δ) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa [qZReadout, qZIdx0]⟩
+  have hge := Finset.single_le_sum (fun k _ => qZPOVM.densityProb_nonneg
+    (isDensityMatrix_tensorProdMatrix fun _ => hM).posSemidef k) h0mem
+  rwa [qZPOVM_prob0] at hge
+
+private theorem qZMeasProcess_probWithin_ge_one
+    {M : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ} (hM : IsDensityMatrix M)
+    {δ : ℝ} (hδ : 0 ≤ δ) :
+    (M q1 q1).re ≤ qZMeasProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => M) (-1) δ := by
+  rw [show qZMeasProcess = TrailingProcess.ofFinitePOVM qZPOVM qZReadout from rfl,
+    TrailingProcess.probWithin_ofFinitePOVM]
+  have h1mem : qZIdx1 ∈ Finset.univ.filter (fun k : Fin 2 => |-1 - qZReadout k| ≤ δ) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa [qZReadout, qZIdx1]⟩
+  have hge := Finset.single_le_sum (fun k _ => qZPOVM.densityProb_nonneg
+    (isDensityMatrix_tensorProdMatrix fun _ => hM).posSemidef k) h1mem
+  rwa [qZPOVM_prob1] at hge
+
+private theorem qZMeasProcess_mean_eq {M : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ}
+    (hM : IsDensityMatrix M) :
+    qZMeasProcess.mean (tensorProdMatrix fun _ : Fin 1 => M) = (M q0 q0).re - (M q1 q1).re := by
+  rw [show qZMeasProcess = TrailingProcess.ofFinitePOVM qZPOVM qZReadout from rfl,
+    TrailingProcess.mean_ofFinitePOVM _ _ (isDensityMatrix_tensorProdMatrix fun _ => hM).posSemidef,
+    qZPOVM_sum, qZPOVM_prob0, qZPOVM_prob1]
+  simp [qZReadout, qZIdx0, qZIdx1]; ring
+
+private theorem qZMeasProcess_variance_eq {M : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ}
+    (hM : IsDensityMatrix M) {μ : ℝ}
+    (hμ : qZMeasProcess.mean (tensorProdMatrix fun _ : Fin 1 => M) = μ) :
+    qZMeasProcess.variance (tensorProdMatrix fun _ : Fin 1 => M) =
+      (M q0 q0).re * (1 - μ) ^ 2 + (M q1 q1).re * (-1 - μ) ^ 2 := by
+  rw [show qZMeasProcess = TrailingProcess.ofFinitePOVM qZPOVM qZReadout from rfl] at hμ ⊢
+  rw [TrailingProcess.variance_ofFinitePOVM _ _
+      (isDensityMatrix_tensorProdMatrix fun _ => hM).posSemidef,
+    hμ, qZPOVM_sum, qZPOVM_prob0, qZPOVM_prob1]
+  simp [qZReadout, qZIdx0, qZIdx1]
 
 /-- **Counterexample for the reversed inequality `ξ_{𝒩_{n,l}} ≥ ξ` in Theorem 6 (`main.tex:954`)**:
 for a noiseless 1-qubit `L = 10` layered circuit (`𝒩_l = id`, whose exact contraction constant is
@@ -288,25 +335,13 @@ theorem counterexample_thm6_reversed_xi :
     rcases hτ with rfl | rfl
     · rw [expVal_qZ_qKet0, hdist]
       change 1 - 0 ≤ qZMeasProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => qKet0) 1 0
-      rw [TrailingProcess.probWithin_eq_sum]
-      have h0mem : qZIdx0 ∈ Finset.univ.filter
-          (fun k : Fin qZMeasProcess.numOutcomes => |1 - qZMeasProcess.readout k| ≤ 0) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [qZMeasProcess, qZIdx0]⟩
-      have hge := Finset.single_le_sum (fun k _ => qZMeasProcess.prob_nonneg
-        (isDensityMatrix_tensorProdMatrix fun _ => isDensityMatrix_qKet0).posSemidef k) h0mem
-      have hval : qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => qKet0) qZIdx0 = 1 := by
-        rw [qZMeasProcess_prob0]; simp [qKet0, q0]
+      have hge := qZMeasProcess_probWithin_ge_zero isDensityMatrix_qKet0 le_rfl
+      have hval : (qKet0 q0 q0).re = 1 := by simp [qKet0, q0]
       linarith
     · rw [expVal_qZ_qKet1, hdist]
       change 1 - 0 ≤ qZMeasProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => qKet1) (-1) 0
-      rw [TrailingProcess.probWithin_eq_sum]
-      have h1mem : qZIdx1 ∈ Finset.univ.filter
-          (fun k : Fin qZMeasProcess.numOutcomes => |-1 - qZMeasProcess.readout k| ≤ 0) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [qZMeasProcess, qZIdx1]⟩
-      have hge := Finset.single_le_sum (fun k _ => qZMeasProcess.prob_nonneg
-        (isDensityMatrix_tensorProdMatrix fun _ => isDensityMatrix_qKet1).posSemidef k) h1mem
-      have hval : qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => qKet1) qZIdx1 = 1 := by
-        rw [qZMeasProcess_prob1]; simp [qKet1, q1]
+      have hge := qZMeasProcess_probWithin_ge_one isDensityMatrix_qKet1 le_rfl
+      have hval : (qKet1 q1 q1).re = 1 := by simp [qKet1, q1]
       linarith
   · have hlog_lt : Real.log 2 < 1 := log_two_lt_one
     have hlog_pos : 0 < Real.log 2 := log_two_pos
@@ -464,47 +499,30 @@ theorem nonvacuity_theorem1_and_theorem3 :
     · rw [expVal_qZ_qKet0]
       change 1 - 1 / 8 ≤ qZMeasProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet0)
         1 (1 / 4)
-      rw [TrailingProcess.probWithin_eq_sum]
-      have h0mem : qZIdx0 ∈ Finset.univ.filter
-          (fun k : Fin qZMeasProcess.numOutcomes => |1 - qZMeasProcess.readout k| ≤ 1 / 4) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [qZMeasProcess, qZIdx0]⟩
-      have hge := Finset.single_le_sum (fun k _ => qZMeasProcess.prob_nonneg
-        (isDensityMatrix_tensorProdMatrix fun _ =>
-          Φ.apply_isDensityMatrix isDensityMatrix_qKet0).posSemidef k) h0mem
-      have hval : qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet0) qZIdx0 =
-          7 / 8 := by rw [qZMeasProcess_prob0, hΦ0]; simp [q0]
+      have hge := qZMeasProcess_probWithin_ge_zero
+        (Φ.apply_isDensityMatrix isDensityMatrix_qKet0) (by norm_num : (0 : ℝ) ≤ 1 / 4)
+      have hval : ((Φ.apply qKet0) q0 q0).re = 7 / 8 := by rw [hΦ0]; simp [q0]
       linarith
     · rw [expVal_qZ_qKet1]
       change 1 - 1 / 8 ≤ qZMeasProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet1)
         (-1) (1 / 4)
-      rw [TrailingProcess.probWithin_eq_sum]
-      have h1mem : qZIdx1 ∈ Finset.univ.filter
-          (fun k : Fin qZMeasProcess.numOutcomes => |-1 - qZMeasProcess.readout k| ≤ 1 / 4) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [qZMeasProcess, qZIdx1]⟩
-      have hge := Finset.single_le_sum (fun k _ => qZMeasProcess.prob_nonneg
-        (isDensityMatrix_tensorProdMatrix fun _ =>
-          Φ.apply_isDensityMatrix isDensityMatrix_qKet1).posSemidef k) h1mem
-      have hval : qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet1) qZIdx1 =
-          7 / 8 := by rw [qZMeasProcess_prob1, hΦ1]; simp [q1]
+      have hge := qZMeasProcess_probWithin_ge_one
+        (Φ.apply_isDensityMatrix isDensityMatrix_qKet1) (by norm_num : (0 : ℝ) ≤ 1 / 4)
+      have hval : ((Φ.apply qKet1) q1 q1).re = 7 / 8 := by rw [hΦ1]; simp [q1]
       linarith
   · -- HasBoundedBiasStdDev
     have hmean0 : qZMeasProcess.mean (S.distortedState qKet0) = 3 / 4 := by
-      rw [TrailingProcess.mean_eq_sum, qZMeasProcess_sum]
-      change qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet0) qZIdx0 *
-          qZMeasProcess.readout qZIdx0 +
-        qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet0) qZIdx1 *
-          qZMeasProcess.readout qZIdx1 = 3 / 4
-      rw [qZMeasProcess_prob0, qZMeasProcess_prob1, hΦ0]
-      simp [qZMeasProcess, qZIdx0, qZIdx1, q0, q1]; norm_num
+      rw [QEMStrategy.distortedState_eq_tensorProd,
+        qZMeasProcess_mean_eq (Φ.apply_isDensityMatrix isDensityMatrix_qKet0), hΦ0]
+      simp [q0, q1]; norm_num
     have hmean1 : qZMeasProcess.mean (S.distortedState qKet1) = -3 / 4 := by
-      rw [TrailingProcess.mean_eq_sum, qZMeasProcess_sum]
-      change qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet1) qZIdx0 *
-          qZMeasProcess.readout qZIdx0 +
-        qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet1) qZIdx1 *
-          qZMeasProcess.readout qZIdx1 = -3 / 4
-      rw [qZMeasProcess_prob0, qZMeasProcess_prob1, hΦ1]
-      simp [qZMeasProcess, qZIdx0, qZIdx1, q0, q1]; norm_num
-    constructor
+      rw [QEMStrategy.distortedState_eq_tensorProd,
+        qZMeasProcess_mean_eq (Φ.apply_isDensityMatrix isDensityMatrix_qKet1), hΦ1]
+      simp [q0, q1]; norm_num
+    refine ⟨?_, ?_, ?_⟩
+    · intro τ _ hτ A _
+      exact TrailingProcess.integrable_ofFinitePOVM qZPOVM qZReadout
+        (S.isDensityMatrix_distortedState hτ).posSemidef _
     · intro τ hτ A hA
       have hAZ : A = qZ := hA; subst hAZ
       rcases hτ with rfl | rfl
@@ -513,27 +531,17 @@ theorem nonvacuity_theorem1_and_theorem3 :
     · intro τ hτ A hA
       have hAZ : A = qZ := hA; subst hAZ
       have hvar_le : qZMeasProcess.variance (S.distortedState τ) ≤ 1 := by
-        rw [TrailingProcess.variance_eq_sum, qZMeasProcess_sum]
         rcases hτ with rfl | rfl
-        · rw [hmean0]
-          change qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet0) qZIdx0 *
-              (qZMeasProcess.readout qZIdx0 - 3 / 4) ^ 2 +
-            qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet0) qZIdx1 *
-              (qZMeasProcess.readout qZIdx1 - 3 / 4) ^ 2 ≤ 1
-          rw [qZMeasProcess_prob0, qZMeasProcess_prob1, hΦ0]
-          simp [qZMeasProcess, qZIdx0, qZIdx1, q0, q1]; norm_num
-        · rw [hmean1]
-          change qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet1) qZIdx0 *
-              (qZMeasProcess.readout qZIdx0 - (-3 / 4)) ^ 2 +
-            qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => Φ.apply qKet1) qZIdx1 *
-              (qZMeasProcess.readout qZIdx1 - (-3 / 4)) ^ 2 ≤ 1
-          rw [qZMeasProcess_prob0, qZMeasProcess_prob1, hΦ1]
-          simp [qZMeasProcess, qZIdx0, qZIdx1, q0, q1]; norm_num
+        · rw [QEMStrategy.distortedState_eq_tensorProd, qZMeasProcess_variance_eq
+            (Φ.apply_isDensityMatrix isDensityMatrix_qKet0)
+            (by simpa [QEMStrategy.distortedState_eq_tensorProd] using hmean0), hΦ0]
+          simp [q0, q1]; norm_num
+        · rw [QEMStrategy.distortedState_eq_tensorProd, qZMeasProcess_variance_eq
+            (Φ.apply_isDensityMatrix isDensityMatrix_qKet1)
+            (by simpa [QEMStrategy.distortedState_eq_tensorProd] using hmean1), hΦ1]
+          simp [q0, q1]; norm_num
       change Real.sqrt (qZMeasProcess.variance (S.distortedState τ)) ≤ 1
-      calc
-        Real.sqrt (qZMeasProcess.variance (S.distortedState τ)) ≤ Real.sqrt 1 :=
-          Real.sqrt_le_sqrt hvar_le
-        _ = 1 := Real.sqrt_one
+      exact (Real.sqrt_le_sqrt hvar_le).trans_eq Real.sqrt_one
 
 /-- Dephasing-plus-depolarizing channel on `Bool`:
 `ℰ(τ) = ((15/16) τ_{00} + 1/32) |0⟩⟨0| + ((15/16) τ_{11} + 1/32) |1⟩⟨1|`, whose exact generalized
@@ -615,20 +623,18 @@ theorem nonvacuity_proposition2 :
   have hσ₀ : IsDensityMatrix σ₀ :=
     ⟨Matrix.posSemidef_diagonal_iff.mpr fun b => by cases b <;> norm_num,
       by simp [σ₀, trace_diagonal]⟩
-  let P : TrailingProcess Bool 1 :=
-    { numOutcomes := 2
-      povm :=
-        { effect := fun k => diagonal fun f =>
-            if (k.1 = 0 ∧ f 0 = false) ∨ (k.1 = 1 ∧ f 0 = true) then 1 else 0
-          posSemidef := fun k => Matrix.posSemidef_diagonal_iff.mpr fun f => by
-            split_ifs <;> norm_num
-          sum_effect := by
-            rw [Fin.sum_univ_two]
-            ext f g
-            by_cases hfg : f = g
-            · subst hfg; cases h : f 0 <;> simp [h]
-            · simp [Matrix.diagonal_apply_ne _ hfg, Matrix.one_apply_ne hfg] }
-      readout := fun k => if k.1 = 0 then 1 / 4 else -1 / 4 }
+  let P_povm : POVM (Fin 2) (Fin 1 → Bool) :=
+    { effect := fun k => diagonal fun f =>
+        if (k.1 = 0 ∧ f 0 = false) ∨ (k.1 = 1 ∧ f 0 = true) then 1 else 0
+      posSemidef := fun k => Matrix.posSemidef_diagonal_iff.mpr fun f => by split_ifs <;> norm_num
+      sum_effect := by
+        rw [Fin.sum_univ_two]
+        ext f g
+        by_cases hfg : f = g
+        · subst hfg; cases h : f 0 <;> simp [h]
+        · simp [Matrix.diagonal_apply_ne _ hfg, Matrix.one_apply_ne hfg] }
+  let P_readout : Fin 2 → ℝ := fun k => if k.1 = 0 then 1 / 4 else -1 / 4
+  let P : TrailingProcess Bool 1 := TrailingProcess.ofFinitePOVM P_povm P_readout
   let S : QEMStrategy Bool 1 := { noise := fun _ => wDephaseDepol, process := fun _ => P }
   have hexpZ : ∀ τ : Matrix Bool Bool ℂ, IsDensityMatrix τ →
       expVal Z τ = 2 * (τ false false).re - 1 := fun τ hτ => by
@@ -746,21 +752,20 @@ theorem nonvacuity_proposition2 :
       (Complex.nonneg_iff.mp (hτ.posSemidef.diag_nonneg (i := true))).1
     set p : ℝ := (τ false false).re
     have hexp : expVal Z τ = 2 * p - 1 := hexpZ τ hτ
-    let PIdx0 : Fin P.numOutcomes := ⟨0, by simp [P]⟩
-    let PIdx1 : Fin P.numOutcomes := ⟨1, by simp [P]⟩
-    have hprob0 : P.prob (S.distortedState τ) PIdx0 = (15 / 16 : ℝ) * p + 1 / 32 := by
-      rw [TrailingProcess.prob_eq_densityProb]
+    let PIdx0 : Fin 2 := 0
+    let PIdx1 : Fin 2 := 1
+    have hprob0 : P_povm.densityProb (S.distortedState τ) PIdx0 = (15 / 16 : ℝ) * p + 1 / 32 := by
       unfold POVM.densityProb
-      simp only [QEMStrategy.distortedState_eq_tensorProd, S, P, PIdx0, Matrix.trace, Matrix.diag,
-        Matrix.diagonal_mul, tensorProdMatrix_apply, Fin.prod_univ_one]
+      simp only [QEMStrategy.distortedState_eq_tensorProd, S, P_povm, PIdx0, Matrix.trace,
+        Matrix.diag, Matrix.diagonal_mul, tensorProdMatrix_apply, Fin.prod_univ_one]
       let e1 : (Fin 1 → Bool) ≃ Bool := Equiv.funUnique (Fin 1) Bool
       rw [← e1.symm.sum_comp, Complex.re_sum, Fintype.sum_bool, wDephaseDepol_apply hτ]
       simp [e1, p, Complex.mul_re]
-    have hprob1 : P.prob (S.distortedState τ) PIdx1 = (15 / 16 : ℝ) * (1 - p) + 1 / 32 := by
-      rw [TrailingProcess.prob_eq_densityProb]
+    have hprob1 : P_povm.densityProb (S.distortedState τ) PIdx1 =
+        (15 / 16 : ℝ) * (1 - p) + 1 / 32 := by
       unfold POVM.densityProb
-      simp only [QEMStrategy.distortedState_eq_tensorProd, S, P, PIdx1, Matrix.trace, Matrix.diag,
-        Matrix.diagonal_mul, tensorProdMatrix_apply, Fin.prod_univ_one]
+      simp only [QEMStrategy.distortedState_eq_tensorProd, S, P_povm, PIdx1, Matrix.trace,
+        Matrix.diag, Matrix.diagonal_mul, tensorProdMatrix_apply, Fin.prod_univ_one]
       let e1 : (Fin 1 → Bool) ≃ Bool := Equiv.funUnique (Fin 1) Bool
       rw [← e1.symm.sum_comp, Complex.re_sum, Fintype.sum_bool, wDephaseDepol_apply hτ]
       simp [e1, Complex.mul_re]
@@ -768,24 +773,27 @@ theorem nonvacuity_proposition2 :
     have hdm := S.isDensityMatrix_distortedState hτ
     rw [hexp]
     change 1 - 1 / 4 ≤ P.probWithin (S.distortedState τ) (2 * p - 1) (7 / 8)
-    rw [TrailingProcess.probWithin_eq_sum]
+    rw [show P = TrailingProcess.ofFinitePOVM P_povm P_readout from rfl,
+      TrailingProcess.probWithin_ofFinitePOVM]
     by_cases hhi : 13 / 16 ≤ p
     · have h0mem : PIdx0 ∈ Finset.univ.filter
-          (fun k : Fin P.numOutcomes => |2 * p - 1 - P.readout k| ≤ 7 / 8) :=
+          (fun k : Fin 2 => |2 * p - 1 - P_readout k| ≤ 7 / 8) :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          simp only [P, PIdx0, ↓reduceIte]; rw [abs_le]; constructor <;> linarith⟩
-      have hge := Finset.single_le_sum (fun k _ => P.prob_nonneg hdm.posSemidef k) h0mem
+          simp only [P_readout, PIdx0, Fin.val_zero, ↓reduceIte]
+          rw [abs_le]; constructor <;> linarith⟩
+      have hge := Finset.single_le_sum (fun k _ => P_povm.densityProb_nonneg hdm.posSemidef k) h0mem
       linarith
     · by_cases hlo : p ≤ 3 / 16
       · have h1mem : PIdx1 ∈ Finset.univ.filter
-            (fun k : Fin P.numOutcomes => |2 * p - 1 - P.readout k| ≤ 7 / 8) :=
+            (fun k : Fin 2 => |2 * p - 1 - P_readout k| ≤ 7 / 8) :=
           Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-            simp only [P, PIdx1, Nat.one_ne_zero, ↓reduceIte]
+            simp only [P_readout, PIdx1, Fin.val_one, Nat.one_ne_zero, ↓reduceIte]
             rw [abs_le]; constructor <;> linarith⟩
-        have hge := Finset.single_le_sum (fun k _ => P.prob_nonneg hdm.posSemidef k) h1mem
+        have hge := Finset.single_le_sum (fun k _ => P_povm.densityProb_nonneg hdm.posSemidef k)
+          h1mem
         linarith
       · have hall : Finset.univ.filter
-            (fun k : Fin P.numOutcomes => |2 * p - 1 - P.readout k| ≤ 7 / 8) = Finset.univ := by
+            (fun k : Fin 2 => |2 * p - 1 - P_readout k| ≤ 7 / 8) = Finset.univ := by
           ext k
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
           have hk : k = PIdx0 ∨ k = PIdx1 := by
@@ -794,12 +802,13 @@ theorem nonvacuity_proposition2 :
             · left; exact Fin.ext (Nat.lt_one_iff.mp h0)
             · right; exact Fin.ext h1
           rcases hk with rfl | rfl
-          · simp only [P, PIdx0, ↓reduceIte]; rw [abs_le]; constructor <;> linarith
-          · simp only [P, PIdx1, Nat.one_ne_zero, ↓reduceIte]
+          · simp only [P_readout, PIdx0, Fin.val_zero, ↓reduceIte]
             rw [abs_le]; constructor <;> linarith
-        rw [hall, P.sum_prob hdm]; norm_num
+          · simp only [P_readout, PIdx1, Fin.val_one, Nat.one_ne_zero, ↓reduceIte]
+            rw [abs_le]; constructor <;> linarith
+        rw [hall, P_povm.sum_densityProb _, hdm.trace_eq_one, Complex.one_re]; norm_num
 
-/-- **Joint non-vacuity witness for Theorems 4, 5, 6 and ALL Appendix D alternative bounds
+/-- **Joint non-vacuity witness for Theorems 4, 5, 6 and ALL Appendix F alternative bounds
 (eqs. (900), (916), (924), (931))**:
 concrete 1-qubit `L = 6`-layer local depolarizing circuit with `γ = 1/4`, `N = 1`,
 `states = {|0⟩⟨0|, |1⟩⟨1|}`, `observables = {Z}`, `δ = 1/4`, `ε = (1 - (3/4)^6)/2 ∈ (0, 1/2)`,
@@ -933,52 +942,40 @@ theorem nonvacuity_theorems4_5_6_and_appendixD :
       change 1 - (1 - r) / 2 ≤
         qZMeasProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet0)
           1 (1 / 4)
-      rw [TrailingProcess.probWithin_eq_sum]
-      have h0mem : qZIdx0 ∈ Finset.univ.filter
-          (fun k : Fin qZMeasProcess.numOutcomes => |1 - qZMeasProcess.readout k| ≤ 1 / 4) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [qZMeasProcess, qZIdx0]⟩
-      have hge := Finset.single_le_sum (fun k _ => qZMeasProcess.prob_nonneg
-        (isDensityMatrix_tensorProdMatrix fun _ =>
-          C.effectiveNoise.apply_isDensityMatrix isDensityMatrix_qKet0).posSemidef k) h0mem
-      have hval : qZMeasProcess.prob
-          (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet0) qZIdx0 =
-          (1 + r) / 2 := by rw [qZMeasProcess_prob0, hΦ0]; simp [q0]
+      have hge := qZMeasProcess_probWithin_ge_zero
+        (C.effectiveNoise.apply_isDensityMatrix isDensityMatrix_qKet0)
+        (by norm_num : (0 : ℝ) ≤ 1 / 4)
+      have hval : ((C.effectiveNoise.apply qKet0) q0 q0).re = (1 + r) / 2 := by
+        rw [hΦ0]
+        simp only [Matrix.diagonal_apply_eq, q0_zero, Bool.false_eq_true, ↓reduceIte,
+          Complex.ofReal_re]
       linarith
     · rw [expVal_qZ_qKet1]
       change 1 - (1 - r) / 2 ≤
         qZMeasProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet1)
           (-1) (1 / 4)
-      rw [TrailingProcess.probWithin_eq_sum]
-      have h1mem : qZIdx1 ∈ Finset.univ.filter
-          (fun k : Fin qZMeasProcess.numOutcomes => |-1 - qZMeasProcess.readout k| ≤ 1 / 4) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [qZMeasProcess, qZIdx1]⟩
-      have hge := Finset.single_le_sum (fun k _ => qZMeasProcess.prob_nonneg
-        (isDensityMatrix_tensorProdMatrix fun _ =>
-          C.effectiveNoise.apply_isDensityMatrix isDensityMatrix_qKet1).posSemidef k) h1mem
-      have hval : qZMeasProcess.prob
-          (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet1) qZIdx1 =
-          (1 + r) / 2 := by rw [qZMeasProcess_prob1, hΦ1]; simp [q1]
+      have hge := qZMeasProcess_probWithin_ge_one
+        (C.effectiveNoise.apply_isDensityMatrix isDensityMatrix_qKet1)
+        (by norm_num : (0 : ℝ) ≤ 1 / 4)
+      have hval : ((C.effectiveNoise.apply qKet1) q1 q1).re = (1 + r) / 2 := by
+        rw [hΦ1]
+        simp only [Matrix.diagonal_apply_eq, q1_zero, ↓reduceIte, Complex.ofReal_re]
       linarith
   · -- HasBoundedBiasStdDev
     have hmean0 : qZMeasProcess.mean (S.distortedState qKet0) = r := by
-      rw [TrailingProcess.mean_eq_sum, qZMeasProcess_sum]
-      change qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet0)
-          qZIdx0 * qZMeasProcess.readout qZIdx0 +
-        qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet0)
-          qZIdx1 * qZMeasProcess.readout qZIdx1 = r
-      rw [qZMeasProcess_prob0, qZMeasProcess_prob1, hΦ0]
-      simp [qZMeasProcess, qZIdx0, qZIdx1, q0, q1]; ring
+      rw [QEMStrategy.distortedState_eq_tensorProd]
+      rw [qZMeasProcess_mean_eq (C.effectiveNoise.apply_isDensityMatrix isDensityMatrix_qKet0), hΦ0]
+      simp [q0_zero, q1_zero]; ring
     have hmean1 : qZMeasProcess.mean (S.distortedState qKet1) = -r := by
-      rw [TrailingProcess.mean_eq_sum, qZMeasProcess_sum]
-      change qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet1)
-          qZIdx0 * qZMeasProcess.readout qZIdx0 +
-        qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet1)
-          qZIdx1 * qZMeasProcess.readout qZIdx1 = -r
-      rw [qZMeasProcess_prob0, qZMeasProcess_prob1, hΦ1]
-      simp [qZMeasProcess, qZIdx0, qZIdx1, q0, q1]; ring
+      rw [QEMStrategy.distortedState_eq_tensorProd]
+      rw [qZMeasProcess_mean_eq (C.effectiveNoise.apply_isDensityMatrix isDensityMatrix_qKet1), hΦ1]
+      simp [q0_zero, q1_zero]; ring
     have hr0 : 0 ≤ r := by dsimp [r]; positivity
     have hr1 : r ≤ 1 := by dsimp [r]; norm_num
-    constructor
+    refine ⟨?_, ?_, ?_⟩
+    · intro τ _ hτ A _
+      exact TrailingProcess.integrable_ofFinitePOVM qZPOVM qZReadout
+        (S.isDensityMatrix_distortedState hτ).posSemidef _
     · intro τ hτ A hA
       have hAZ : A = qZ := hA; subst hAZ
       rcases hτ with rfl | rfl
@@ -989,31 +986,22 @@ theorem nonvacuity_theorems4_5_6_and_appendixD :
     · intro τ hτ A hA
       have hAZ : A = qZ := hA; subst hAZ
       have hvar_le : qZMeasProcess.variance (S.distortedState τ) ≤ 1 := by
-        rw [TrailingProcess.variance_eq_sum, qZMeasProcess_sum]
         rcases hτ with rfl | rfl
-        · rw [hmean0]
-          change qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet0)
-              qZIdx0 * (qZMeasProcess.readout qZIdx0 - r) ^ 2 +
-            qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet0)
-              qZIdx1 * (qZMeasProcess.readout qZIdx1 - r) ^ 2 ≤ 1
-          rw [qZMeasProcess_prob0, qZMeasProcess_prob1, hΦ0]
-          simp only [Matrix.diagonal_apply_eq, qZMeasProcess, qZIdx0, qZIdx1, q0_zero, q1_zero,
-            Bool.false_eq_true, ↓reduceIte, Nat.one_ne_zero, Complex.ofReal_re]
+        · rw [QEMStrategy.distortedState_eq_tensorProd, qZMeasProcess_variance_eq
+            (C.effectiveNoise.apply_isDensityMatrix isDensityMatrix_qKet0)
+            (by simpa [QEMStrategy.distortedState_eq_tensorProd] using hmean0), hΦ0]
+          simp only [Matrix.diagonal_apply_eq, q0_zero, q1_zero, Bool.false_eq_true, ↓reduceIte,
+            Complex.ofReal_re]
           nlinarith
-        · rw [hmean1]
-          change qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet1)
-              qZIdx0 * (qZMeasProcess.readout qZIdx0 - -r) ^ 2 +
-            qZMeasProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply qKet1)
-              qZIdx1 * (qZMeasProcess.readout qZIdx1 - -r) ^ 2 ≤ 1
-          rw [qZMeasProcess_prob0, qZMeasProcess_prob1, hΦ1]
-          simp only [Matrix.diagonal_apply_eq, qZMeasProcess, qZIdx0, qZIdx1, q0_zero, q1_zero,
-            Bool.false_eq_true, ↓reduceIte, Nat.one_ne_zero, Complex.ofReal_re]
+        · rw [QEMStrategy.distortedState_eq_tensorProd, qZMeasProcess_variance_eq
+            (C.effectiveNoise.apply_isDensityMatrix isDensityMatrix_qKet1)
+            (by simpa [QEMStrategy.distortedState_eq_tensorProd] using hmean1), hΦ1]
+          simp only [Matrix.diagonal_apply_eq, q0_zero, q1_zero, Bool.false_eq_true, ↓reduceIte,
+            Complex.ofReal_re]
           nlinarith
       change Real.sqrt (qZMeasProcess.variance (S.distortedState τ)) ≤ 1
-      calc
-        Real.sqrt (qZMeasProcess.variance (S.distortedState τ)) ≤ Real.sqrt 1 :=
-          Real.sqrt_le_sqrt hvar_le
-        _ = 1 := Real.sqrt_one
+      exact (Real.sqrt_le_sqrt hvar_le).trans_eq Real.sqrt_one
+
 
 end Papers.arxiv_2208_09178
 

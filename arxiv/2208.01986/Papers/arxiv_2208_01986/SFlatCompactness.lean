@@ -16,7 +16,7 @@ public import Papers.arxiv_2208_01986.SZariski
 # The $S$-Flat Topology and Quasi-Compactness of $S$-Varieties
 
 This file formalizes Section 3 and the quasi-compactness theorems of Section 4 of
-`arXiv:2208.01986v1`:
+`arXiv:2208.01986v2`:
 
 * the flat topology on $\mathrm{Spec} R$ and the $S$-flat topology on $\mathrm{Spec}_S R$, their
   bases $\{V(I) \mid I\text{ finitely generated}\}$ and

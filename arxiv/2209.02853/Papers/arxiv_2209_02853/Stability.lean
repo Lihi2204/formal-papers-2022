@@ -24,17 +24,17 @@ Algorithms for the Magnetohydrodynamics Equations"* (`arXiv:2209.02853`).
 - **Crank–Nicolson**:
   - `algoCND_forcing_energy_diff`, `algoCND_forcing_energy_eq`,
     `algoCND_zero_forcing_energy_eq`: one-step modified-energy identities with general forcing and
-    with zero forcing (`\eqref{fTermCN}`).
+    with zero forcing (`fTermCN`).
   - `algoCND_step_pos_decay`, `theorem_3_1_stability_CN_of_F_pos`, `theorem_3_1_stability_CN`,
     `theorem_3_1_stability_CN_init`: unconditional positivity of `xi` and `gp.F (r n)` and
-    monotonicity `gp.F (r (n + 1)) ≤ gp.F (r n)` (`Theorem 3.1`, `\eqref{Fineq}`).
+    monotonicity `gp.F (r (n + 1)) ≤ gp.F (r n)` (`Theorem 5`, Sec. 3.1, `Fineq`).
 - **BDF2**:
   - `algoBDFD_forcing_energy_diff`, `algoBDFD_forcing_energy_eq_repaired` (restoring the missing
     `dt` factor on `|S₀|` in the numerator of the paper's BDF2 forcing formula),
-    `algoBDFD_zero_forcing_energy_eq` (`\eqref{fTermBDF}`).
+    `algoBDFD_zero_forcing_energy_eq` (`fTermBDF`).
   - `algoBDFD_step_pos_decay`, `theorem_3_2_stability_BDF2_of_F_pos`,
     `theorem_3_2_stability_BDF2`: unconditional positivity and decay when `0 < rStar 0`
-    (`Theorem 3.2`, `\eqref{FineqBDF}`).
+    (`Theorem 6`, Sec. 3.2, `FineqBDF`).
 - **Quadratic GPAV remark**:
   - `bdf2_quadratic_nonneg_decay`, `bdf2_quadratic_pos_decay_of_ne_zero`,
     `bdf2_quadratic_pos_iff_ne_zero`, `bdf2_quadratic_zero_eq_zero`: sharp analysis for
@@ -230,7 +230,7 @@ theorem algoCND_forcing_energy_eq {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin
     (shiftedEnergy_pos Ω hs hC₀ uBarNext.1 BBarNext.1)
     (discreteDissipation_nonneg Ω hs hν hγ _ _)
 
-/-- Zero-forcing single-step Crank–Nicolson modified-energy update (`\eqref{fTermCN}`,
+/-- Zero-forcing single-step Crank–Nicolson modified-energy update (`fTermCN`,
 Section 3.1). -/
 theorem algoCND_zero_forcing_energy_eq {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))}
@@ -272,8 +272,8 @@ theorem algoCND_step_pos_decay {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d)
     (shiftedEnergy_pos Ω hs hC₀ uBarNext.1 BBarNext.1)
     (discreteDissipation_nonneg Ω hs hν hγ _ _) hr
 
-/-- Multi-step Crank–Nicolson unconditional stability assuming `0 < gp.F (r 0)` (`Theorem 3.1`,
-). -/
+/-- Multi-step Crank–Nicolson unconditional stability assuming `0 < gp.F (r 0)`
+(`Theorem 5`, Sec. 3.1). -/
 theorem theorem_3_1_stability_CN_of_F_pos {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))}
     {hd1 : 1 ≤ d} {hd3 : d ≤ 3}
@@ -291,7 +291,7 @@ theorem theorem_3_1_stability_CN_of_F_pos {d : ℕ} {Ω : Opens (EuclideanSpace 
   seq_pos_decay_of_step
     (fun n hn ↦ algoCND_step_pos_decay (hstep n) hdt hs hC₀ hν hγ hn) hr0
 
-/-- `Theorem 3.1`: With homogeneous boundary conditions and zero forcing,
+/-- `Theorem 5` (Sec. 3.1): With homogeneous boundary conditions and zero forcing,
 the Crank–Nicolson GPAV scheme is unconditionally stable (`0 < xi n` and
 `0 < gp.F (r (n + 1)) ≤ gp.F (r n)`) whenever `0 < r 0`. -/
 theorem theorem_3_1_stability_CN {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
@@ -310,7 +310,7 @@ theorem theorem_3_1_stability_CN {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin 
       gp.F (r (n + 1)) ≤ gp.F (r n) ∧ gp.F (r n) ≤ gp.F (r 0) :=
   theorem_3_1_stability_CN_of_F_pos hstep hdt hs hC₀ hν hγ (gp.F_pos hr0)
 
-/-- `Theorem 3.1`, initialized from
+/-- `Theorem 5` (Sec. 3.1), initialized from
 `r 0 = gp.G (shiftedEnergy Ω s C₀ (u 0).1 (B 0).1)`: positivity of `r 0` follows from
 `GPAVPair.G_pos`, and `gp.F (r n)` remains bounded by the initial shifted energy. -/
 theorem theorem_3_1_stability_CN_init {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
@@ -403,7 +403,7 @@ theorem algoBDFD_forcing_energy_eq_repaired {d : ℕ} {Ω : Opens (EuclideanSpac
     (shiftedEnergy_pos Ω hs hC₀ uBarHalfNext.1 BBarHalfNext.1)
     (discreteDissipation_nonneg Ω hs hν hγ _ _)
 
-/-- Zero-forcing single-step BDF2 modified-energy update (`\eqref{fTermBDF}`, Section 3.2). -/
+/-- Zero-forcing single-step BDF2 modified-energy update (`fTermBDF`, Section 3.2). -/
 theorem algoBDFD_zero_forcing_energy_eq {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))}
     {hd1 : 1 ≤ d} {hd3 : d ≤ 3}
@@ -445,8 +445,8 @@ theorem algoBDFD_step_pos_decay {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d
     (shiftedEnergy_pos Ω hs hC₀ uBarHalfNext.1 BBarHalfNext.1)
     (discreteDissipation_nonneg Ω hs hν hγ _ _) hr
 
-/-- Multi-step BDF2 unconditional stability assuming `0 < gp.F (rStar 0)` (`Theorem 3.2`,
-). -/
+/-- Multi-step BDF2 unconditional stability assuming `0 < gp.F (rStar 0)`
+(`Theorem 6`, Sec. 3.2). -/
 theorem theorem_3_2_stability_BDF2_of_F_pos {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))}
     {hd1 : 1 ≤ d} {hd3 : d ≤ 3}
@@ -466,7 +466,7 @@ theorem theorem_3_2_stability_BDF2_of_F_pos {d : ℕ} {Ω : Opens (EuclideanSpac
   seq_pos_decay_of_step
     (fun n hn ↦ algoBDFD_step_pos_decay (hstep n) hdt hs hC₀ hν hγ hn) hr0
 
-/-- `Theorem 3.2`: With homogeneous boundary conditions and zero forcing,
+/-- `Theorem 6` (Sec. 3.2): With homogeneous boundary conditions and zero forcing,
 the BDF2 GPAV scheme is unconditionally stable (`0 < xi n` and
 `0 < gp.F (rStar (n + 1)) ≤ gp.F (rStar n)`) whenever `0 < rStar 0`. -/
 theorem theorem_3_2_stability_BDF2 {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}

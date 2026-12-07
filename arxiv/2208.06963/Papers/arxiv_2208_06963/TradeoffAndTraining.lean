@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengyuan Lee, Guanding Yu, Huaiyu Dai,
    "Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks",
-   arXiv:2208.06963 (v1), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
+   arXiv:2208.06963 (v2), https://arxiv.org/abs/2208.06963. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 # SNR-Privacy Trade-off, Privacy-Guaranteed Training, and D2D Sum-Rate Model
 
 This module formalizes Sections 4.3, 5, and 7.1 of Lee, Yu, and Dai, *Privacy-Preserving
-Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v1`),
+Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v2`),
 proved under standard Lean axioms:
 
 1. **SNR-Privacy Trade-off Function (`Section 4.3`, `Definition 3`, `(20)-(21)`)**:
@@ -72,7 +72,7 @@ proved under standard Lean axioms:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2208.06963v1`):
+From `main.tex` (`arXiv:2208.06963v2`):
 
 - `Section 4.3` (`(20)`), `Definition 3`, `Section 4.3` (`(21)`), `Fig. 2`:
   `aircompTradeoffFn`, `AircompAchievablePair`, `PrivacyLimitedRegion`,

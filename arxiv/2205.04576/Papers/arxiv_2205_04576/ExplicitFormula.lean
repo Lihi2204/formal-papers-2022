@@ -12,16 +12,20 @@ module
 -/
 
 public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Analysis.MellinTransform
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Papers.arxiv_2205_04576.ExplicitFormulaAux
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.HadamardZeta
+public import Papers.arxiv_2205_04576.Defs
 
-import PaperLib.NumberTheory.ColossallyAbundant.ZetaZeroOrdinates
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.RosserZetaLog
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaMellinKernel
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.NumberTheory.LSeries.RiemannZetaLogDeriv
+import PaperLib.NumberTheory.ColossallyAbundant.ZetaZeroOrdinates
+import PaperLib.NumberTheory.ExplicitPrimeAbundancy.RosserZetaLog
+import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaMellinKernel
+import Papers.arxiv_2205_04576.ExplicitFormulaAux
 import TauCeti.Analysis.Contour.Curve.Rectangle
 import TauCeti.Analysis.Contour.Residue.Cycle
 import TauCeti.Analysis.Contour.Residue.LogDeriv
@@ -55,7 +59,7 @@ Mangoldt sums.
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Section 4 (`\label{sec:vonMangoldt-twist}`, eq. `(4.1)`, `\label{eq:explform}`, lines 653–665):
+  Section 4 (eq. `(4.1)`, lines 653–665):
   `testFunctionTwist`, `smooth_explicit_formula`, `smooth_explicit_formula_twist`.
 
 ## Formalization notes

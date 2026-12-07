@@ -27,7 +27,7 @@ import TauCeti.Algebra.Lie.Weights.IsSimple
 # Section 2: Auxiliary Lemmas on $\delta$-Derivations
 
 Formalization of Section 2 (Lemmas 1–8) of Arezoo Zohrabi and Pasha Zusmanovich,
-*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v2`, *J. Algebra* **573** (2021), 476–491),
+*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v1`, *J. Algebra* **573** (2021), 476–491),
 on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **Direct-sum target decomposition (Lemma 1)**:
@@ -67,7 +67,7 @@ on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 ## Formalization Notes
 
-* **Lemma 8 (`\label{lemma-u}`, lines 444–451 of `arXiv:2211.06645v2`)**: the source preprint
+* **Lemma 8 (`\label{lemma-u}`, lines 444–451 of `arXiv:2211.06645v1`)**: the source preprint
   concludes both $\mathfrak{g} \simeq \mathfrak{sl}(2)$ and $\dim V \le 3$. While
   $\mathfrak{g} \simeq \mathfrak{sl}(2)$ holds unconditionally (formalized in
   `nonempty_lieEquiv_slFinTwo_of_root_vanishing`), $\dim V \le 3$ fails in general: for

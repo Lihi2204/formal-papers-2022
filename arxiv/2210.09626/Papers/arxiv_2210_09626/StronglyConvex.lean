@@ -11,23 +11,24 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.Process.Filtration
 public import Papers.arxiv_2210_09626.Preliminaries
-public import Papers.arxiv_2210_09626.MatrixOperators
 public import Papers.arxiv_2210_09626.Algorithm
-public import Papers.arxiv_2210_09626.AlgorithmMoments
 
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Positivity
+import Papers.arxiv_2210_09626.MatrixOperators
+import Papers.arxiv_2210_09626.AlgorithmMoments
 
 /-!
-# FLECS-CGD Strongly Convex Convergence Theorem (Theorem 1)
+# FLECS-CGD Strongly Convex Convergence Theorem (Theorem 1 / compiled Theorem 4)
 
 Formalization of the global linear convergence theorem in the strongly convex case (Theorem 1 /
-`\label{thm:str_conv}`, Section 4 & Appendix C.2) of Agafonov, Erraji, and Takáč
+compiled Theorem 4, Section 4 & Appendix C.2) of Agafonov, Erraji, and Takáč
 (arXiv:2210.09626v1), together with verified counterexamples for the compiled-source step-size
 and Lyapunov-weight discrepancies.
 
@@ -36,10 +37,12 @@ and Lyapunov-weight discrepancies.
 * `strConvLyapunov`, `strConvLyapunov_def`, `strConvLyapunov_nonneg`.
 * `IsAdmissibleStrConvWeight`, `isAdmissibleStrConvWeight_def`,
   `isAdmissibleStrConvWeight_iff`, `exists_admissible_strConvWeight`.
-* `IsFlecsCgdProcess.strConv_f_diff_step_le` (`\eqref{eq:f_diff_bound}`).
+* `IsFlecsCgdProcess.strConv_f_diff_step_le` (Eq. (19), `main.tex` line 706).
 * `IsFlecsCgdProcess.strConv_lyapunov_step_le`, `IsFlecsCgdProcess.strConv_lyapunov_converges`
-  (Theorem 1 / `\label{thm:str_conv}`).
+  (Theorem 1 / compiled Theorem 4).
+* `exists_nontrivial_strConv_witness`.
 * `erratum_strConv_alpha_bound_counterexample`,
+  `erratum_strConv_exponent_counterexample`,
   `erratum_strConv_c_def_positive_counterexample`,
   `erratum_strConv_c_def_contraction_counterexample`.
 
@@ -47,11 +50,13 @@ and Lyapunov-weight discrepancies.
 
 * **Strongly convex step size (`main.tex`, lines 291, 662, 702)**: The displayed step-size
   bound $\alpha \le \frac{5\mu \mu_1}{2L^2 \mu_2^2(1 + \omega/n)}$ is too large for the
-  coefficient reduction at line 698; the sharp bound verified here is
-  $0 < \alpha \le \frac{\mu\mu_1}{2 L^2 \mu_2^2 (1 + \omega/n)}$ (see
-  `erratum_strConv_alpha_bound_counterexample`). Moreover, the Theorem 1 display writes exponent
-  $k + 1$ on $\Psi_k$, whereas one-step unrolling from $0$ to $k$ yields exponent $k$ on
-  $\Psi_k$.
+  coefficient reduction at line 698 ($2\alpha\mu\mu_1 - 2 L^2 \mu_2^2 \alpha^2 (1 + \omega/n) \ge
+  \frac{1}{2}\alpha\mu\mu_1$); the exact sharp bound verified here is
+  $0 < \alpha \le \frac{3\mu\mu_1}{4 L^2 \mu_2^2 (1 + \omega/n)}$ (see
+  `erratum_strConv_alpha_bound_counterexample`). Moreover, in the Theorem 1 bound for $\Psi_k$,
+  the display writes exponent $k + 1$ on $1 - \frac{\alpha\mu\mu_1}{2}$ multiplying $\Psi_0$,
+  whereas one-step unrolling from $0$ to $k$ yields exponent $k$ (see
+  `erratum_strConv_exponent_counterexample`).
 * **Strongly convex Lyapunov weight `c` (`main.tex`, lines 294, 664, 745)**: The paper defines
   $c = \min\big(\frac{1 - \alpha\mu\mu_1/2 - \omega/n}{1 - \gamma}, \frac{\mu}{2\gamma L}\big)$,
   whereas line 743 requires $c(1 - \gamma) + \frac{\omega}{n} \le c(1 - \frac{\alpha\mu\mu_1}{2})$.
@@ -63,7 +68,7 @@ and Lyapunov-weight discrepancies.
   `erratum_strConv_c_def_contraction_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -196,7 +201,7 @@ local notation "FlecsProc" =>
 $$\Psi_k = \mathbb{E}[F(w_k) - F(w_*)] +
 \frac{c_{\mathrm{lyap}} L \mu_2^2 \alpha_0^2}{n}
 \sum_{i=1}^n \mathbb{E}[\|h_k^i - h_*^i\|^2].$$ -/
-def strConvLyapunov (P : Measure Ω_prob) (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] def strConvLyapunov (P : Measure Ω_prob) (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ)
     (w : ℕ → Ω_prob → EuclideanSpace ℝ (Fin d))
     (h : ℕ → Fin n → Ω_prob → EuclideanSpace ℝ (Fin d))
     (w_star : EuclideanSpace ℝ (Fin d)) (h_star : Fin n → EuclideanSpace ℝ (Fin d))
@@ -237,7 +242,7 @@ theorem strConvLyapunov_nonneg
 
 /-- Admissible strongly convex Lyapunov weight conditions matching the exact contraction
 inequalities of Appendix C.2 (`main.tex` lines 729–745). -/
-def IsAdmissibleStrConvWeight (n : ℕ) (ω_comp μ L μ₁ α₀ γ₀ c_lyap : ℝ) : Prop :=
+@[expose] def IsAdmissibleStrConvWeight (n : ℕ) (ω_comp μ L μ₁ α₀ γ₀ c_lyap : ℝ) : Prop :=
   0 ≤ c_lyap ∧ 2 * c_lyap * γ₀ * L ≤ μ ∧
     (1 - γ₀) * c_lyap + ω_comp / (n : ℝ) ≤ (1 - α₀ * μ * μ₁ / 2) * c_lyap
 
@@ -248,7 +253,7 @@ theorem isAdmissibleStrConvWeight_def (n : ℕ) (ω_comp μ L μ₁ α₀ γ₀ 
         (1 - γ₀) * c_lyap + ω_comp / (n : ℝ) ≤ (1 - α₀ * μ * μ₁ / 2) * c_lyap) := rfl
 
 /-- Characterization of `IsAdmissibleStrConvWeight`. -/
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleStrConvWeight_iff {n : ℕ} {ω_comp μ L μ₁ α₀ γ₀ c_lyap : ℝ} :
     IsAdmissibleStrConvWeight n ω_comp μ L μ₁ α₀ γ₀ c_lyap ↔
       0 ≤ c_lyap ∧ 2 * c_lyap * γ₀ * L ≤ μ ∧
@@ -519,15 +524,15 @@ private theorem IsFlecsCgdProcess.strConv_f_diff_step_raw [IsProbabilityMeasure 
   exact hcombine1
 
 /-- One-step function-value descent inequality in the strongly convex case
-(`\eqref{eq:f_diff_bound}` under the sharp step-size bound
-$0 < \alpha_0 \le \frac{\mu\mu_1}{2 L^2 \mu_2^2 (1 + \omega_{\mathrm{comp}}/n)}$). -/
+(Eq. (19), `main.tex` line 706, under the exact sharp step-size bound
+$0 < \alpha_0 \le \frac{3\mu\mu_1}{4 L^2 \mu_2^2 (1 + \omega_{\mathrm{comp}}/n)}$). -/
 theorem IsFlecsCgdProcess.strConv_f_diff_step_le [IsProbabilityMeasure P] (hp : FlecsProc)
     (hn : 0 < n) (hd : 0 < d) {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ}
     {μ L μ₁ μ₂ α₀ : ℝ} (hconv : ∀ i : Fin n, IsStronglyConvexDiff μ (f i) (gradF i))
     (hsmooth : ∀ i : Fin n, IsLSmoothDiff L (f i) (gradF i))
     (hbnd : FlecsDirectionBounds ω_trunc Ω_trunc dirRule μ₁ μ₂)
     (hα_const : ∀ k, α k = α₀) (hα_pos : 0 < α₀)
-    (hα_ub : α₀ ≤ μ * μ₁ / (2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ))))
+    (hα_ub : α₀ ≤ 3 * μ * μ₁ / (4 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ))))
     (w_star : EuclideanSpace ℝ (Fin d)) (hmin : IsMinOn (fedAvgObj f) Set.univ w_star)
     (h_star : Fin n → EuclideanSpace ℝ (Fin d)) (hh_star : ∀ i, h_star i = gradF i w_star)
     {σ : Fin n → ℝ} (hvar : HasBoundedGradVariance P ℋ g gradF w σ) (k : ℕ) :
@@ -572,19 +577,19 @@ theorem IsFlecsCgdProcess.strConv_f_diff_step_le [IsProbabilityMeasure P] (hp : 
       rw [zero_sub, norm_neg]; simp [e₀]
     rw [hn1] at htan hup
     linarith
-  have hden : 0 < 2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ)) := by
+  have hden : 0 < 4 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ)) := by
     have h1 : 0 < 1 + ω_comp / (n : ℝ) := by
       have hw : 0 ≤ ω_comp := hp.omega_comp_nonneg
       positivity
     positivity
-  have hα_mul : 2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ)) * α₀ ≤ μ * μ₁ := by
+  have hα_mul : 2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ)) * α₀ ≤ (3 / 2) * μ * μ₁ := by
     nlinarith [(le_div_iff₀ hden).mp hα_ub]
   have h1wn : 1 ≤ 1 + ω_comp / (n : ℝ) := by linarith [div_nonneg hp.omega_comp_nonneg hn_pos.le]
   have hrem_pos : 0 ≤ α₀ * μ₁ - L * α₀ ^ 2 * μ₂ ^ 2 / 2 := by
-    have h2L2 : 2 * L ^ 2 * μ₂ ^ 2 * α₀ ≤ μ * μ₁ := by
+    have h2L2 : 2 * L ^ 2 * μ₂ ^ 2 * α₀ ≤ (3 / 2) * μ * μ₁ := by
       have := mul_le_mul_of_nonneg_left h1wn (by positivity : 0 ≤ 2 * L ^ 2 * μ₂ ^ 2 * α₀)
       linarith
-    have hLmu : L * α₀ * μ₂ ^ 2 ≤ μ₁ := by nlinarith [hL_pos, hμ_le_L, hμ₁_pos]
+    have hLmu : L * α₀ * μ₂ ^ 2 ≤ 2 * μ₁ := by nlinarith [hL_pos, hμ_le_L, hμ₁_pos]
     nlinarith [hα_pos]
   have hG2_split : -(α₀ * μ₁ * G2) ≤
       -(2 * μ * (α₀ * μ₁ - L * α₀ ^ 2 * μ₂ ^ 2 / 2) * ΔF) - (L * α₀ ^ 2 * μ₂ ^ 2 / 2) * G2 := by
@@ -607,7 +612,7 @@ theorem IsFlecsCgdProcess.strConv_f_diff_step_le [IsProbabilityMeasure P] (hp : 
             2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ)) * α₀ ^ 2 := by ring
       linarith
     have hbound_α : 2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ)) * α₀ ^ 2 ≤
-        α₀ * μ * μ₁ := by
+        (3 / 2) * α₀ * μ * μ₁ := by
       have := mul_le_mul_of_nonneg_right hα_mul hα_pos.le
       linarith
     have hcoef_le :
@@ -620,9 +625,6 @@ theorem IsFlecsCgdProcess.strConv_f_diff_step_le [IsProbabilityMeasure P] (hp : 
             1 - 2 * α₀ * μ * μ₁ +
               (L * μ * μ₂ ^ 2 * α₀ ^ 2 +
                 L ^ 2 * μ₂ ^ 2 * (2 * ω_comp / (n : ℝ) + 1) * α₀ ^ 2) := by ring
-      have hhalf : α₀ * μ * μ₁ ≤ (3 / 2) * α₀ * μ * μ₁ := by
-        have hpos : 0 ≤ α₀ * μ * μ₁ := by positivity
-        linarith
       linarith
     exact mul_le_mul_of_nonneg_right hcoef_le hΔF_nn
   have hclean1 :
@@ -673,7 +675,7 @@ theorem IsFlecsCgdProcess.strConv_lyapunov_step_le [IsProbabilityMeasure P] (hp 
     (hsmooth : ∀ i : Fin n, IsLSmoothDiff L (f i) (gradF i))
     (hbnd : FlecsDirectionBounds ω_trunc Ω_trunc dirRule μ₁ μ₂)
     (hα_const : ∀ k, α k = α₀) (hα_pos : 0 < α₀)
-    (hα_ub : α₀ ≤ μ * μ₁ / (2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ))))
+    (hα_ub : α₀ ≤ 3 * μ * μ₁ / (4 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ))))
     (hγ_const : ∀ k, γ k = γ₀) (hγ_pos : 0 < γ₀) (hγ_ub : γ₀ * (ω_comp + 1) ≤ 1)
     (hc_adm : IsAdmissibleStrConvWeight n ω_comp μ L μ₁ α₀ γ₀ c_lyap)
     (w_star : EuclideanSpace ℝ (Fin d)) (hmin : IsMinOn (fedAvgObj f) Set.univ w_star)
@@ -897,7 +899,7 @@ theorem IsFlecsCgdProcess.strConv_lyapunov_step_le [IsProbabilityMeasure P] (hp 
   exact hstep1.trans (hstep2 ▸ hstep3)
 
 /-- Global linear convergence to an $O(\alpha_0 \sigma^2)$-neighborhood in the strongly convex
-setting (Theorem 1 / `\label{thm:str_conv}`, `main.tex` lines 289–297 & 660–756). -/
+setting (Theorem 1 / compiled Theorem 4, `main.tex` lines 289–297 & 660–756). -/
 theorem IsFlecsCgdProcess.strConv_lyapunov_converges [IsProbabilityMeasure P] (hp : FlecsProc)
     (hn : 0 < n) (hd : 0 < d) {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ}
     {μ L μ₁ μ₂ α₀ γ₀ c_lyap : ℝ}
@@ -905,7 +907,7 @@ theorem IsFlecsCgdProcess.strConv_lyapunov_converges [IsProbabilityMeasure P] (h
     (hsmooth : ∀ i : Fin n, IsLSmoothDiff L (f i) (gradF i))
     (hbnd : FlecsDirectionBounds ω_trunc Ω_trunc dirRule μ₁ μ₂)
     (hα_const : ∀ k, α k = α₀) (hα_pos : 0 < α₀)
-    (hα_ub : α₀ ≤ μ * μ₁ / (2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ))))
+    (hα_ub : α₀ ≤ 3 * μ * μ₁ / (4 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ))))
     (hγ_const : ∀ k, γ k = γ₀) (hγ_pos : 0 < γ₀) (hγ_ub : γ₀ * (ω_comp + 1) ≤ 1)
     (hc_adm : IsAdmissibleStrConvWeight n ω_comp μ L μ₁ α₀ γ₀ c_lyap)
     (w_star : EuclideanSpace ℝ (Fin d)) (hmin : IsMinOn (fedAvgObj f) Set.univ w_star)
@@ -936,16 +938,16 @@ theorem IsFlecsCgdProcess.strConv_lyapunov_converges [IsProbabilityMeasure P] (h
     have hn_nn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
     have h1 : (1 : ℝ) ≤ 1 + ω_comp / (n : ℝ) := by linarith [div_nonneg hw hn_nn]
     have h1pos : 0 < 1 + ω_comp / (n : ℝ) := by linarith
-    have hden : 0 < 2 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ)) := by positivity
+    have hden : 0 < 4 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (n : ℝ)) := by positivity
     have hα_mul := (le_div_iff₀ hden).mp hα_ub
-    have h2L2 : 2 * L ^ 2 * μ₂ ^ 2 * α₀ ≤ μ * μ₁ := by
+    have h2L2 : 2 * L ^ 2 * μ₂ ^ 2 * α₀ ≤ (3 / 2) * μ * μ₁ := by
       have := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 2 * L ^ 2 * μ₂ ^ 2 * α₀)
       linarith
     have hsq_le : μ ^ 2 * μ₁ ^ 2 ≤ L ^ 2 * μ₂ ^ 2 := by
       have h1' : μ * μ₁ ≤ L * μ₂ := mul_le_mul hμ_le_L hμ₁₂ hμ₁_pos.le hL_pos.le
       nlinarith [mul_pos hμ_pos hμ₁_pos]
-    have hα_prod : α₀ * μ * μ₁ ≤ 1 / 2 := by
-      have hmul : 2 * (μ ^ 2 * μ₁ ^ 2) * α₀ ≤ μ * μ₁ := by
+    have hα_prod : α₀ * μ * μ₁ ≤ 3 / 4 := by
+      have hmul : 2 * (μ ^ 2 * μ₁ ^ 2) * α₀ ≤ (3 / 2) * μ * μ₁ := by
         have := mul_le_mul_of_nonneg_right hsq_le (by positivity : 0 ≤ 2 * α₀)
         linarith
       nlinarith [mul_pos hμ_pos hμ₁_pos]
@@ -972,24 +974,454 @@ theorem IsFlecsCgdProcess.strConv_lyapunov_converges [IsProbabilityMeasure P] (h
 
 end StronglyConvex
 
-/-! ### 2. Strongly Convex Compiled-Source Discrepancy Counterexamples -/
+/-! ### 2. Strongly Convex Joint Non-Vacuity Witness -/
+
+section StrConvWitness
+
+private abbrev StrConvSpace : Type := (Fin 2 → Bool) × (Fin 2 → Bool)
+
+private def strConvBoolMeas : Measure Bool :=
+  ((1 / 2 : ENNReal) • Measure.dirac false) + ((1 / 2 : ENNReal) • Measure.dirac true)
+
+private instance : IsProbabilityMeasure strConvBoolMeas := ⟨by
+  simp only [strConvBoolMeas, add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one, one_div,
+    ENNReal.inv_two_add_inv_two]⟩
+
+private def strConvCoin2 : Measure (Fin 2 → Bool) := Measure.pi (fun _ : Fin 2 ↦ strConvBoolMeas)
+
+private instance : IsProbabilityMeasure strConvCoin2 := by dsimp [strConvCoin2]; infer_instance
+
+private def strConvMeas : Measure StrConvSpace := strConvCoin2.prod strConvCoin2
+
+private instance : IsProbabilityMeasure strConvMeas := by dsimp [strConvMeas]; infer_instance
+
+private def strConvE0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+private def strConvCenter (i : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
+  if i = 0 then strConvE0 else -strConvE0
+private def strConvObj (i : Fin 2) (w : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  (1 / 2 : ℝ) * ‖w - strConvCenter i‖ ^ 2
+private def strConvGrad (i : Fin 2) (w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+  w - strConvCenter i
+private def strConvRad (b : Bool) : EuclideanSpace ℝ (Fin 2) := if b then strConvE0 else -strConvE0
+private def strConvScale (b : Bool) : ℝ := if b then 3 / 2 else 1 / 2
+private def strConvS0 : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 0 then 1 else 0
+
+private def strConvℱ : Filtration ℕ (inferInstance : MeasurableSpace StrConvSpace) where
+  seq k := if k = 0 then ⊥ else inferInstance
+  mono' j k hjk := by
+    by_cases hj : j = 0
+    · simp [hj]
+    · simp [hj, show k ≠ 0 by omega]
+  le' k := by by_cases hk : k = 0 <;> simp [hk]
+
+private def strConv𝒢 : Filtration ℕ (inferInstance : MeasurableSpace StrConvSpace) where
+  seq k := if k = 0 then MeasurableSpace.comap Prod.fst inferInstance else inferInstance
+  mono' j k hjk := by
+    by_cases hj : j = 0
+    · by_cases hk : k = 0
+      · simp [hj, hk]
+      · simp only [hj, ↓reduceIte, hk]; exact measurable_fst.comap_le
+    · simp [hj, show k ≠ 0 by omega]
+  le' k := by
+    by_cases hk : k = 0
+    · simp only [hk, ↓reduceIte]; exact measurable_fst.comap_le
+    · simp [hk]
+
+private lemma strConvℱ_zero : strConvℱ 0 = ⊥ := rfl
+private lemma strConvℱ_pos {k : ℕ} (hk : k ≠ 0) :
+    strConvℱ k = (inferInstance : MeasurableSpace StrConvSpace) := by
+  dsimp [strConvℱ]; simp [hk]
+private lemma strConv𝒢_zero :
+    strConv𝒢 0 = MeasurableSpace.comap Prod.fst (inferInstance : MeasurableSpace (Fin 2 → Bool)) :=
+  rfl
+private lemma strConv𝒢_pos {k : ℕ} (hk : k ≠ 0) :
+    strConv𝒢 k = (inferInstance : MeasurableSpace StrConvSpace) := by
+  dsimp [strConv𝒢]; simp [hk]
+
+private def strConvState :
+    ℕ → StrConvSpace →
+      EuclideanSpace ℝ (Fin 2) × (Fin 2 → EuclideanSpace ℝ (Fin 2)) ×
+        (Fin 2 → Matrix (Fin 2) (Fin 2) ℝ)
+  | 0, _ => (strConvE0, fun _ ↦ 0, fun _ ↦ 1)
+  | k + 1, ω =>
+      let st := strConvState k ω
+      let g_cur : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+        if k = 0 then fun i ↦ strConvGrad i st.1 + strConvRad (ω.1 i)
+        else fun i ↦ strConvGrad i st.1
+      let c_cur : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+        if k = 0 then fun i ↦ strConvScale (ω.2 i) • (g_cur i - st.2.1 i)
+        else fun i ↦ g_cur i - st.2.1 i
+      let B_next : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ := fun i ↦
+        flecsHessianUpdate (.truncatedLSR1 (1 / 2)) k
+          (flecsWorkerHessEst 0 (st.2.2 i) strConvS0) (strConvS0ᵀ * strConvS0) (st.2.2 i)
+          strConvS0
+      (flecsIterateUpdate (1 / 4 : ℝ) st.1
+        (flecsSearchDirection 1 2 .truncInvHessian k
+          (flecsServerAvgMat B_next)
+          (flecsServerAvgMat (fun i ↦ flecsWorkerHessEst 0 (st.2.2 i) strConvS0))
+          (flecsServerAvgMat (fun _ : Fin 2 ↦ strConvS0ᵀ * strConvS0))
+          (fedAvgGrad (fun i _ ↦ flecsWorkerGradEst (c_cur i) (st.2.1 i)) 0)),
+        fun i ↦ flecsWorkerMemoryUpdate (1 / 2 : ℝ) (st.2.1 i) (c_cur i), B_next)
+
+private def strConvW (k : ℕ) (ω : StrConvSpace) := (strConvState k ω).1
+private def strConvH (k : ℕ) (i : Fin 2) (ω : StrConvSpace) := (strConvState k ω).2.1 i
+private def strConvB (k : ℕ) (i : Fin 2) (ω : StrConvSpace) := (strConvState k ω).2.2 i
+private def strConvG (k : ℕ) (i : Fin 2) (ω : StrConvSpace) : EuclideanSpace ℝ (Fin 2) :=
+  if k = 0 then strConvGrad i (strConvW 0 ω) + strConvRad (ω.1 i) else strConvGrad i (strConvW k ω)
+private def strConvCGrad (k : ℕ) (i : Fin 2) (ω : StrConvSpace) : EuclideanSpace ℝ (Fin 2) :=
+  if k = 0 then strConvScale (ω.2 i) • (strConvG 0 i ω - strConvH 0 i ω)
+  else strConvG k i ω - strConvH k i ω
+
+private lemma strConv_memLp_of_finite {α E : Type*} [Finite α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] [NormedAddCommGroup E] [SecondCountableTopology E]
+    [MeasurableSpace E] [BorelSpace E] {μ : Measure α} [IsFiniteMeasure μ] (f : α → E) :
+    MemLp f 2 μ := by
+  have := Fintype.ofFinite α
+  have hbdd : ∃ C : ℝ, ∀ x : α, ‖f x‖ ≤ C := by
+    by_cases hne : Nonempty α
+    · exact ⟨Finset.univ.sup' Finset.univ_nonempty (fun x ↦ ‖f x‖), fun x ↦
+        Finset.le_sup' (fun x ↦ ‖f x‖) (Finset.mem_univ x)⟩
+    · exact ⟨0, fun x ↦ (hne ⟨x⟩).elim⟩
+  rcases hbdd with ⟨C, hC⟩
+  exact MemLp.of_bound Measurable.of_discrete.aestronglyMeasurable C
+    (Filter.Eventually.of_forall hC)
+
+private lemma strConv_condExp_self {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    (f : StrConvSpace → E) : strConvMeas[f | inferInstance] = f :=
+  condExp_of_stronglyMeasurable le_rfl Measurable.of_discrete.stronglyMeasurable
+    Integrable.of_finite
+
+private lemma strConv_int_coin2_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] (φ : (Fin 2 → Bool) → E) :
+    ∫ y, φ y ∂strConvCoin2 =
+      (1 / 4 : ℝ) •
+        (φ ![false, false] + φ ![false, true] + φ ![true, false] + φ ![true, true]) := by
+  rw [integral_fintype Integrable.of_finite]
+  have hmu : ∀ y : Fin 2 → Bool, strConvCoin2.real {y} = 1 / 4 := fun y ↦ by
+    simp only [Measure.real, strConvCoin2]
+    have hs : ({y} : Set (Fin 2 → Bool)) = Set.univ.pi (fun i ↦ {y i}) := by
+      ext z; simp [funext_iff]
+    rw [hs, Measure.pi_pi, Fin.prod_univ_two]
+    have hb : ∀ b : Bool, strConvBoolMeas {b} = (1 / 2 : ENNReal) := fun b ↦ by
+      cases b <;> simp [strConvBoolMeas, add_apply, smul_apply]
+    rw [hb, hb, ENNReal.toReal_mul]; norm_num
+  rw [Finset.sum_congr rfl fun y _ ↦ by rw [hmu y], ← Finset.smul_sum]
+  congr 1
+  have h1 : (Finset.univ : Finset (Fin 2 → Bool)) =
+      {![false, false], ![false, true], ![true, false], ![true, true]} := by
+    ext y; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    rw [show y = ![y 0, y 1] from by ext i; fin_cases i <;> rfl]
+    cases y 0 <;> cases y 1 <;> simp
+  rw [h1, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_insert (by decide), Finset.sum_singleton]; abel
+
+private lemma strConv_condExp_fst {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    (φ : StrConvSpace → E) :
+    strConvMeas[φ | MeasurableSpace.comap Prod.fst inferInstance] =ᵐ[strConvMeas]
+      fun ω ↦ ∫ y, φ (ω.1, y) ∂strConvCoin2 := by
+  have hm_le :
+      MeasurableSpace.comap (Prod.fst : StrConvSpace → Fin 2 → Bool)
+        (inferInstance : MeasurableSpace (Fin 2 → Bool)) ≤
+        (inferInstance : MeasurableSpace StrConvSpace) := measurable_fst.comap_le
+  have : SigmaFinite (strConvMeas.trim hm_le) := (isFiniteMeasure_trim hm_le).toSigmaFinite
+  refine (ae_eq_condExp_of_forall_setIntegral_eq hm_le Integrable.of_finite
+    (fun _ _ _ ↦ Integrable.of_finite.integrableOn) ?_ ?_).symm
+  · intro s hs _; rcases hs with ⟨A, _, rfl⟩
+    have hset : (Prod.fst : StrConvSpace → Fin 2 → Bool) ⁻¹' A = A ×ˢ Set.univ := by
+      ext ⟨x, y⟩; simp
+    have h1 : ∫ ω in Prod.fst ⁻¹' A, φ ω ∂strConvMeas =
+        ∫ x in A, (∫ y, φ (x, y) ∂strConvCoin2) ∂strConvCoin2 := by
+      rw [hset, strConvMeas, setIntegral_prod _ Integrable.of_finite.integrableOn]
+      simp [Measure.restrict_univ]
+    have h2 : ∫ ω in Prod.fst ⁻¹' A, (∫ y, φ (ω.1, y) ∂strConvCoin2) ∂strConvMeas =
+        ∫ x in A, (∫ y, φ (x, y) ∂strConvCoin2) ∂strConvCoin2 := by
+      rw [hset, strConvMeas, setIntegral_prod _ Integrable.of_finite.integrableOn]
+      simp [Measure.restrict_univ, integral_const, probReal_univ]
+    rw [h1, h2]
+  · have hcomp : (fun ω : StrConvSpace ↦ ∫ y, φ (ω.1, y) ∂strConvCoin2) =
+        (fun x : Fin 2 → Bool ↦ ∫ y, φ (x, y) ∂strConvCoin2) ∘ Prod.fst := rfl
+    rw [hcomp]
+    exact ((Measurable.of_discrete
+      (f := fun x : Fin 2 → Bool ↦ ∫ y, φ (x, y) ∂strConvCoin2)).comp
+      (comap_measurable Prod.fst)).stronglyMeasurable.aestronglyMeasurable
+
+/-- Joint non-vacuity witness for Theorem 1 (`IsFlecsCgdProcess.strConv_lyapunov_converges`):
+all standing and local hypotheses hold simultaneously on a non-degenerate two-worker process
+with `ω_comp = 1/4 > 0`, `ω_trunc = 1 < 2 = Ω_trunc`, `μ₁ = 1/2 < 1 = μ₂`, `.truncatedLSR1 (1/2)`,
+`.truncInvHessian`, `σ = fun _ ↦ 1`, `α₀ = 1/4`, `γ₀ = 1/2`, `c_lyap = 1`, and strictly positive
+initial Lyapunov function `0 < strConvLyapunov ... 0`. -/
+theorem exists_nontrivial_strConv_witness :
+    ∃ (Ω_prob : Type) (mΩ : MeasurableSpace Ω_prob) (P : @Measure Ω_prob mΩ)
+      (_ : @IsProbabilityMeasure Ω_prob mΩ P)
+      (ℱ ℋ 𝒢 : @Filtration Ω_prob ℕ _ mΩ)
+      (f : Fin 2 → EuclideanSpace ℝ (Fin 2) → ℝ)
+      (gradF : Fin 2 → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+      (w : ℕ → Ω_prob → EuclideanSpace ℝ (Fin 2))
+      (h : ℕ → Fin 2 → Ω_prob → EuclideanSpace ℝ (Fin 2))
+      (B : ℕ → Fin 2 → Ω_prob → Matrix (Fin 2) (Fin 2) ℝ)
+      (S : ℕ → Ω_prob → Matrix (Fin 2) (Fin 1) ℝ)
+      (g : ℕ → Fin 2 → Ω_prob → EuclideanSpace ℝ (Fin 2))
+      (Y : ℕ → Fin 2 → Ω_prob → Matrix (Fin 2) (Fin 1) ℝ)
+      (c : ℕ → Fin 2 → Ω_prob → EuclideanSpace ℝ (Fin 2))
+      (C : ℕ → Fin 2 → Ω_prob → Matrix (Fin 2) (Fin 1) ℝ)
+      (α γ : ℕ → ℝ) (ω_comp ω_trunc Ω_trunc μ L μ₁ μ₂ α₀ γ₀ c_lyap : ℝ)
+      (w_star : EuclideanSpace ℝ (Fin 2)) (h_star : Fin 2 → EuclideanSpace ℝ (Fin 2))
+      (σ : Fin 2 → ℝ),
+      0 < ω_comp ∧ 0 < ω_trunc ∧ ω_trunc < Ω_trunc ∧
+        0 < μ ∧ μ ≤ L ∧ 0 < μ₁ ∧ μ₁ < μ₂ ∧ 0 < α₀ ∧ 0 < γ₀ ∧ 0 < c_lyap ∧
+        0 < avgVarBound σ ∧
+        0 < strConvLyapunov P f w h w_star h_star c_lyap L μ₂ α₀ 0 ∧
+        (∀ i : Fin 2, IsStronglyConvexDiff μ (f i) (gradF i)) ∧
+        (∀ i : Fin 2, IsLSmoothDiff L (f i) (gradF i)) ∧
+        FlecsDirectionBounds ω_trunc Ω_trunc .truncInvHessian μ₁ μ₂ ∧
+        (∀ k : ℕ, α k = α₀) ∧
+        α₀ ≤ 3 * μ * μ₁ / (4 * L ^ 2 * μ₂ ^ 2 * (1 + ω_comp / (2 : ℝ))) ∧
+        (∀ k : ℕ, γ k = γ₀) ∧ γ₀ * (ω_comp + 1) ≤ 1 ∧
+        IsAdmissibleStrConvWeight 2 ω_comp μ L μ₁ α₀ γ₀ c_lyap ∧
+        IsMinOn (fedAvgObj f) Set.univ w_star ∧ (∀ i : Fin 2, h_star i = gradF i w_star) ∧
+        @HasBoundedGradVariance Ω_prob (EuclideanSpace ℝ (Fin 2)) mΩ _ 2 P ℋ g gradF w σ ∧
+        @IsFlecsCgdProcess Ω_prob mΩ 2 2 1 P ℱ ℋ 𝒢 w h B S g Y c C α γ
+          ω_comp ω_trunc Ω_trunc (.truncatedLSR1 (1 / 2)) .truncInvHessian gradF := by
+  have hobj_grad : ∀ i : Fin 2, ∀ x : EuclideanSpace ℝ (Fin 2),
+      HasGradientAt (strConvObj i) (strConvGrad i x) x := by
+    intro i x; rw [hasGradientAt_iff_hasFDerivAt]
+    have h1 : HasFDerivAt (fun w : EuclideanSpace ℝ (Fin 2) ↦ w - strConvCenter i)
+        (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))) x :=
+      ((hasFDerivAt_id (𝕜 := ℝ) x).sub (hasFDerivAt_const (strConvCenter i) x)).congr_fderiv
+        (by ext v; simp)
+    refine ((h1.norm_sq).const_smul (1 / 2 : ℝ)).congr_fderiv ?_; ext v
+    simp only [smul_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
+      smul_eq_mul, innerSL_apply_apply ℝ, InnerProductSpace.toDual_apply_apply, strConvGrad]; ring
+  have hquad : ∀ i : Fin 2, ∀ x y : EuclideanSpace ℝ (Fin 2),
+      strConvObj i y = strConvObj i x + ⟪strConvGrad i x, y - x⟫_ℝ + (1 / 2 : ℝ) * ‖x - y‖ ^ 2 :=
+    fun i x y ↦ by
+      simp only [strConvObj, strConvGrad]
+      have hnorm := norm_add_sq_real (x - strConvCenter i) (y - x)
+      rw [show (x - strConvCenter i) + (y - x) = y - strConvCenter i by abel,
+        norm_sub_rev y x] at hnorm
+      linarith
+  have hconv : ∀ i : Fin 2, IsStronglyConvexDiff 1 (strConvObj i) (strConvGrad i) := fun i ↦
+    ⟨zero_lt_one, hobj_grad i, fun x y ↦ by linarith [hquad i x y]⟩
+  have hsmooth : ∀ i : Fin 2, IsLSmoothDiff 1 (strConvObj i) (strConvGrad i) := fun i ↦
+    ⟨zero_lt_one, hobj_grad i, fun x y ↦ by linarith [hquad i x y]⟩
+  have hmin : IsMinOn (fedAvgObj strConvObj) Set.univ (0 : EuclideanSpace ℝ (Fin 2)) := by
+    intro w _; change fedAvgObj strConvObj 0 ≤ fedAvgObj strConvObj w
+    have havg : ∀ u : EuclideanSpace ℝ (Fin 2),
+        fedAvgObj strConvObj u = (1 / 2 : ℝ) * (‖u‖ ^ 2 + 1) := fun u ↦ by
+      simp only [fedAvgObj, Fin.sum_univ_two, strConvObj, strConvCenter, ↓reduceIte,
+        show (1 : Fin 2) ≠ 0 by decide, sub_neg_eq_add]
+      have hpar := parallelogram_law_with_norm ℝ u strConvE0
+      have he : ‖strConvE0‖ = 1 := by simp [strConvE0, PiLp.norm_single]
+      rw [he] at hpar; norm_num; linarith
+    rw [havg w, havg 0]; simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      zero_pow, zero_add]; nlinarith [sq_nonneg ‖w‖]
+  have hbnd : FlecsDirectionBounds 1 2 .truncInvHessian (1 / 2) 1 := by
+    rw [flecsDirectionBounds_def]; norm_num
+  have hc_adm : IsAdmissibleStrConvWeight 2 (1 / 4) 1 1 (1 / 2) (1 / 4) (1 / 2) 1 := by
+    rw [isAdmissibleStrConvWeight_def]; norm_num
+  have hvar : HasBoundedGradVariance strConvMeas strConvℱ strConvG strConvGrad strConvW
+      (fun _ : Fin 2 ↦ (1 : ℝ)) := by
+    intro k i; by_cases hk : k = 0
+    · subst hk
+      have hbot : strConvMeas[fun ω ↦ ‖strConvG 0 i ω - strConvGrad i (strConvW 0 ω)‖ ^ 2 |
+          strConvℱ 0] =ᵐ[strConvMeas] fun _ ↦ (1 : ℝ) := by
+        rw [strConvℱ_zero, condExp_bot]
+        refine Filter.Eventually.of_forall fun _ ↦ ?_
+        have h1 : ∀ ω : StrConvSpace, ‖strConvG 0 i ω - strConvGrad i (strConvW 0 ω)‖ ^ 2 = 1 :=
+          fun ω ↦ by
+            simp only [strConvG, ↓reduceIte, add_sub_cancel_left, strConvRad]
+            cases ω.1 i <;> simp [strConvE0, PiLp.norm_single]
+        simp [h1]
+      filter_upwards [hbot] with ω hω; norm_num [hω]
+    · rw [strConvℱ_pos hk, strConv_condExp_self]
+      refine Filter.Eventually.of_forall fun ω ↦ by simp [strConvG, hk]
+  have hproc : IsFlecsCgdProcess strConvMeas strConvℱ strConvℱ strConv𝒢 strConvW strConvH strConvB
+      (fun _ _ ↦ strConvS0) strConvG (fun _ _ _ ↦ strConvS0) strConvCGrad (fun _ _ _ ↦ 0)
+      (fun _ ↦ (1 / 4 : ℝ)) (fun _ ↦ (1 / 2 : ℝ)) (1 / 4) 1 2
+      (.truncatedLSR1 (1 / 2)) .truncInvHessian strConvGrad := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · intro k; by_cases hk : k = 0
+      · simp only [strConvℱ, strConv𝒢, hk, ↓reduceIte, Nat.succ_ne_zero]
+        exact ⟨le_rfl, bot_le, measurable_fst.comap_le⟩
+      · simp [strConvℱ, strConv𝒢, hk]
+    · intro k; refine ⟨?_, strConv_memLp_of_finite _⟩
+      by_cases hk : k = 0
+      · subst hk; exact stronglyMeasurable_const
+      · rw [strConvℱ_pos hk]; exact Measurable.of_discrete.stronglyMeasurable
+    · intro k i; refine ⟨?_, strConv_memLp_of_finite _⟩
+      by_cases hk : k = 0
+      · subst hk; exact stronglyMeasurable_const
+      · rw [strConvℱ_pos hk]; exact Measurable.of_discrete.stronglyMeasurable
+    · intro k i; by_cases hk : k = 0
+      · subst hk; exact stronglyMeasurable_const
+      · rw [strConvℱ_pos hk]; exact StronglyMeasurable.of_discrete
+    · intro k; exact stronglyMeasurable_const
+    · intro k i; exact ⟨stronglyMeasurable_const, stronglyMeasurable_const⟩
+    · intro k; by_cases hk : k = 0
+      · subst hk
+        have hc : flecsProcPrecond 1 2 .truncInvHessian strConvB (fun _ _ ↦ strConvS0)
+            (fun _ _ _ ↦ strConvS0) (fun _ _ _ ↦ 0) 0 =
+            fun _ ↦ flecsProcPrecond 1 2 .truncInvHessian strConvB (fun _ _ ↦ strConvS0)
+              (fun _ _ _ ↦ strConvS0) (fun _ _ _ ↦ 0) 0 (fun _ ↦ false, fun _ ↦ false) := by
+          ext ω i j; rfl
+        rw [hc]; exact stronglyMeasurable_const
+      · rw [strConvℱ_pos hk]; exact StronglyMeasurable.of_discrete
+    · intro k i; refine ⟨?_, strConv_memLp_of_finite _⟩
+      by_cases hk : k = 0
+      · subst hk; rw [strConv𝒢_zero]
+        have hcomp : strConvG 0 i =
+            (fun x : Fin 2 → Bool ↦ strConvGrad i strConvE0 + strConvRad (x i)) ∘ Prod.fst := rfl
+        rw [hcomp]
+        exact ((Measurable.of_discrete
+          (f := fun x : Fin 2 → Bool ↦ strConvGrad i strConvE0 + strConvRad (x i))).comp
+          (comap_measurable Prod.fst)).stronglyMeasurable
+      · rw [strConv𝒢_pos hk]; exact Measurable.of_discrete.stronglyMeasurable
+    · intro k i; refine ⟨?_, strConv_memLp_of_finite _⟩
+      rw [strConvℱ_pos (Nat.succ_ne_zero k)]; exact Measurable.of_discrete.stronglyMeasurable
+    · intro k i ω; by_cases hk : k = 0 <;>
+        simp [strConvH, strConvCGrad, strConvG, strConvW, strConvState, hk]
+    · intro k i ω; rfl
+    · intro k ω; by_cases hk : k = 0 <;>
+        simp only [strConvW, strConvH, strConvB, strConvCGrad, strConvG, strConvState, hk,
+          ↓reduceIte, flecsProcGtildeAvg_def, flecsProcYtilde_def, flecsProcM_def]
+    · intro k i; by_cases hk : k = 0
+      · subst hk; rw [strConvℱ_zero, condExp_bot]
+        refine Filter.Eventually.of_forall fun ω ↦ ?_
+        have hEq : ∫ ω', strConvG 0 i ω' ∂strConvMeas = strConvGrad i strConvE0 := by
+          simp only [strConvG, ↓reduceIte, strConvW, strConvState, strConvMeas]
+          rw [integral_prod _ Integrable.of_finite]
+          simp only [integral_const, probReal_univ, one_smul]
+          rw [strConv_int_coin2_eq]
+          ext j; fin_cases i <;> fin_cases j <;>
+            simp [strConvRad, strConvGrad, strConvCenter, strConvE0]; norm_num
+        simpa [strConvW, strConvState, probReal_univ] using hEq
+      · rw [strConvℱ_pos hk, strConv_condExp_self]
+        refine Filter.Eventually.of_forall fun ω ↦ by simp [strConvG, hk]
+    · intro k i j hij; by_cases hk : k = 0
+      · subst hk; rw [strConvℱ_zero, condExp_bot]
+        refine Filter.Eventually.of_forall fun ω ↦ ?_
+        have hEq : ∫ ω', ⟪strConvG 0 i ω' - strConvGrad i (strConvW 0 ω'),
+            strConvG 0 j ω' - strConvGrad j (strConvW 0 ω')⟫_ℝ ∂strConvMeas = 0 := by
+          simp only [strConvG, ↓reduceIte, add_sub_cancel_left, strConvMeas]
+          rw [integral_prod _ Integrable.of_finite]
+          simp only [integral_const, probReal_univ, one_smul]
+          rw [strConv_int_coin2_eq]
+          fin_cases i <;> fin_cases j <;> simp_all [strConvRad]
+        simpa [probReal_univ] using hEq
+      · rw [strConvℱ_pos hk, strConv_condExp_self]
+        refine Filter.Eventually.of_forall fun ω ↦ by simp [strConvG, hk]
+    · norm_num
+    · intro k i; by_cases hk : k = 0
+      · subst hk; rw [strConv𝒢_zero]
+        filter_upwards [strConv_condExp_fst (strConvCGrad 0 i)] with ω hω
+        rw [hω, strConv_int_coin2_eq]
+        ext j; cases h0 : ω.1 0 <;> cases h1 : ω.1 1 <;> fin_cases i <;> fin_cases j <;>
+          simp [strConvCGrad, strConvScale, strConvG, strConvH, strConvW, strConvState,
+            strConvGrad, strConvCenter, strConvE0, strConvRad, h0, h1] <;> norm_num
+      · rw [strConv𝒢_pos hk, strConv_condExp_self]
+        refine Filter.Eventually.of_forall fun ω ↦ by simp [strConvCGrad, hk]
+    · intro k i; by_cases hk : k = 0
+      · subst hk; rw [strConv𝒢_zero]
+        filter_upwards [strConv_condExp_fst
+          (fun ω ↦ ‖strConvCGrad 0 i ω - (strConvG 0 i ω - strConvH 0 i ω)‖ ^ 2)] with ω hω
+        rw [hω, strConv_int_coin2_eq]
+        have hsc : ∀ (b : Bool) (u : EuclideanSpace ℝ (Fin 2)),
+            ‖strConvScale b • u - u‖ ^ 2 = (1 / 4 : ℝ) * ‖u‖ ^ 2 := fun b u ↦ by
+          rw [show strConvScale b • u - u = (strConvScale b - 1) • u by rw [sub_smul, one_smul],
+            norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+          cases b <;> simp only [strConvScale, Bool.false_eq_true, ↓reduceIte] <;> ring
+        simp only [strConvCGrad, ↓reduceIte, hsc, strConvG, strConvH, strConvW, strConvState,
+          smul_eq_mul]
+        ring_nf; exact le_rfl
+      · rw [strConv𝒢_pos hk, strConv_condExp_self]
+        refine Filter.Eventually.of_forall fun ω ↦ by
+          simp only [strConvCGrad, hk, ↓reduceIte, sub_self, norm_zero, ne_eq,
+            OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]; positivity
+    · intro k i j hij; by_cases hk : k = 0
+      · subst hk; rw [strConv𝒢_zero]
+        filter_upwards [strConv_condExp_fst (fun ω ↦
+          ⟪strConvCGrad 0 i ω - (strConvG 0 i ω - strConvH 0 i ω),
+            strConvCGrad 0 j ω - (strConvG 0 j ω - strConvH 0 j ω)⟫_ℝ)] with ω hω
+        rw [hω, strConv_int_coin2_eq]; simp only [strConvCGrad, ↓reduceIte]
+        have hinner : ∀ (b₁ b₂ : Bool) (u v : EuclideanSpace ℝ (Fin 2)),
+            ⟪strConvScale b₁ • u - u, strConvScale b₂ • v - v⟫_ℝ =
+              (strConvScale b₁ - 1) * (strConvScale b₂ - 1) * ⟪u, v⟫_ℝ := fun b₁ b₂ u v ↦ by
+          rw [show strConvScale b₁ • u - u = (strConvScale b₁ - 1) • u by rw [sub_smul, one_smul],
+              show strConvScale b₂ • v - v = (strConvScale b₂ - 1) • v by rw [sub_smul, one_smul],
+              real_inner_smul_left, real_inner_smul_right]; ring
+        simp only [hinner]
+        fin_cases i <;> fin_cases j <;>
+          simp_all [strConvScale, strConvG, strConvH, strConvW, strConvState] <;> ring
+      · rw [strConv𝒢_pos hk, strConv_condExp_self]
+        refine Filter.Eventually.of_forall fun ω ↦ by simp [strConvCGrad, hk]
+  have hlyap0 :
+      0 < strConvLyapunov strConvMeas strConvObj strConvW strConvH 0 (fun i ↦ strConvGrad i 0)
+        1 1 1 (1 / 4) 0 := by
+    have h1 : ∀ ω : StrConvSpace, fedAvgObj strConvObj (strConvW 0 ω) - fedAvgObj strConvObj 0 =
+        1 / 2 := fun ω ↦ by
+      simp only [fedAvgObj, Fin.sum_univ_two, strConvObj, strConvW, strConvState, strConvCenter,
+        ↓reduceIte, show (1 : Fin 2) ≠ 0 by decide, sub_self, norm_zero, zero_sub, norm_neg,
+        sub_neg_eq_add]
+      have he : ‖strConvE0‖ = 1 := by simp [strConvE0, PiLp.norm_single]
+      have h2e : ‖strConvE0 + strConvE0‖ = 2 := by
+        rw [show strConvE0 + strConvE0 = (2 : ℝ) • strConvE0 by rw [two_smul], norm_smul, he]
+        norm_num
+      rw [he, h2e]; norm_num
+    have h2 : ∀ i : Fin 2, ∀ ω : StrConvSpace, ‖strConvH 0 i ω - strConvGrad i 0‖ ^ 2 = 1 :=
+      fun i ω ↦ by
+        simp only [strConvH, strConvState, strConvGrad, zero_sub, neg_neg, strConvCenter]
+        fin_cases i <;> simp [strConvE0, PiLp.norm_single]
+    simp only [strConvLyapunov, h1, h2, integral_const, probReal_univ, smul_eq_mul, mul_one,
+      Fin.sum_univ_two]
+    norm_num
+  have hvar_avg : 0 < avgVarBound (fun _ : Fin 2 ↦ (1 : ℝ)) := by rw [avgVarBound_def]; norm_num
+  refine ⟨StrConvSpace, inferInstance, strConvMeas, inferInstance,
+    strConvℱ, strConvℱ, strConv𝒢, strConvObj, strConvGrad, strConvW, strConvH, strConvB,
+    fun _ _ ↦ strConvS0, strConvG, fun _ _ _ ↦ strConvS0, strConvCGrad, fun _ _ _ ↦ 0,
+    fun _ ↦ 1 / 4, fun _ ↦ 1 / 2, 1 / 4, 1, 2, 1, 1, 1 / 2, 1, 1 / 4, 1 / 2, 1,
+    0, fun i ↦ strConvGrad i 0, fun _ ↦ 1,
+    by norm_num, by norm_num, by norm_num, by norm_num, le_rfl, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, hvar_avg, hlyap0,
+    hconv, hsmooth, hbnd, fun _ ↦ rfl, by norm_num, fun _ ↦ rfl, by norm_num,
+    hc_adm, hmin, fun _ ↦ rfl, hvar, hproc⟩
+
+end StrConvWitness
+
+/-! ### 3. Strongly Convex Compiled-Source Discrepancy Counterexamples -/
 
 section ErrataStronglyConvex
 
 /-- Counterexample showing that the paper's strongly convex step-size upper bound
 $\alpha = \frac{5\mu \mu_1}{2 L^2 \mu_2^2(1 + \omega/n)}$ (`main.tex`, lines 291, 662, 702)
-is too large for the line-698 reduction: at $\omega = 0$, $\mu = L = \mu_1 = \mu_2 = 1$,
-line 696 has $2\alpha\mu\mu_1 - 2 L^2 \mu_2^2 \alpha^2(\omega + 1) = 2\alpha - 2\alpha^2$,
-which at $\alpha = \frac{5}{2}$ equals $-\frac{15}{2} < \frac{5}{4} = \frac{\alpha\mu\mu_1}{2}$. -/
+is too large for the line-698 reduction under valid Definition 3 (`0 < ω`) and Lemma 9
+(`0 < μ₁ ≤ μ₂`) parameters: at $\mu = L = \mu_1 = \mu_2 = \omega = 1$, $n = 2$,
+$\alpha = \frac{5}{3}$ gives $2\alpha\mu\mu_1 - 2 L^2 \mu_2^2 \alpha^2(1 + \omega/n) = -5 <
+\frac{5}{6} = \frac{\alpha\mu\mu_1}{2}$. -/
 theorem erratum_strConv_alpha_bound_counterexample :
     let μ : ℝ := 1
     let L : ℝ := 1
     let μ₁ : ℝ := 1
     let μ₂ : ℝ := 1
-    let ω : ℝ := 0
-    let n : ℕ := 1
+    let ω : ℝ := 1
+    let n : ℕ := 2
     let α : ℝ := 5 * μ * μ₁ / (2 * L ^ 2 * μ₂ ^ 2 * (1 + ω / (n : ℝ)))
-    0 < α ∧ 2 * α * μ * μ₁ - 2 * L ^ 2 * μ₂ ^ 2 * α ^ 2 * (ω + 1) < α * μ * μ₁ / 2 := by
+    0 < ω ∧ 0 < n ∧ 0 < μ₁ ∧ μ₁ ≤ μ₂ ∧ 0 < α ∧
+      2 * α * μ * μ₁ - 2 * L ^ 2 * μ₂ ^ 2 * α ^ 2 * (1 + ω / (n : ℝ)) < α * μ * μ₁ / 2 := by
+  norm_num
+
+/-- Counterexample showing that at $k = 0$ with $\sigma^2 = 0$ and $\Psi_0 > 0$, the Theorem 1
+display (`main.tex`, lines 296, 666) with exponent $k + 1$ on $\Psi_0$ fails:
+$\Psi_0 > (1 - \frac{\alpha \mu \mu_1}{2})^{0 + 1} \Psi_0 + 0$, whereas exponent $k$ gives
+equality at $k = 0$. -/
+theorem erratum_strConv_exponent_counterexample :
+    let μ : ℝ := 1
+    let μ₁ : ℝ := 1
+    let α : ℝ := 1 / 2
+    let Ψ₀ : ℝ := 1
+    0 < α ∧ 0 < μ ∧ 0 < μ₁ ∧ 0 < Ψ₀ ∧
+      (1 - α * μ * μ₁ / 2) ^ (0 + 1) * Ψ₀ < Ψ₀ := by
   norm_num
 
 /-- Counterexample showing that the numerator $1 - \frac{\alpha\mu\mu_1}{2} - \frac{\omega}{n}$
@@ -1007,7 +1439,7 @@ theorem erratum_strConv_c_def_positive_counterexample :
     let γ : ℝ := 1 / 3
     let α : ℝ := 1 / 4
     let c_paper : ℝ := min ((1 - α * μ * μ₁ / 2 - ω / (n : ℝ)) / (1 - γ)) (μ / (2 * γ * L))
-    0 < α ∧ α ≤ μ * μ₁ / (2 * L ^ 2 * μ₂ ^ 2 * (1 + ω / (n : ℝ))) ∧
+    0 < α ∧ α ≤ 3 * μ * μ₁ / (4 * L ^ 2 * μ₂ ^ 2 * (1 + ω / (n : ℝ))) ∧
       0 < γ ∧ γ ≤ 1 / (ω + 1) ∧ c_paper ≤ 0 := by
   norm_num
 
@@ -1028,7 +1460,7 @@ theorem erratum_strConv_c_def_contraction_counterexample :
     let γ : ℝ := 1 / 3
     let α : ℝ := 1 / 4
     let c_paper : ℝ := min ((1 - α * μ * μ₁ / 2 - ω / (n : ℝ)) / (1 - γ)) (μ / (2 * γ * L))
-    0 < α ∧ α ≤ μ * μ₁ / (2 * L ^ 2 * μ₂ ^ 2 * (1 + ω / (n : ℝ))) ∧
+    0 < α ∧ α ≤ 3 * μ * μ₁ / (4 * L ^ 2 * μ₂ ^ 2 * (1 + ω / (n : ℝ))) ∧
       0 < γ ∧ γ ≤ 1 / (ω + 1) ∧ 0 < c_paper ∧
       (1 - α * μ * μ₁ / 2) * c_paper < (1 - γ) * c_paper + ω / (n : ℝ) := by
   norm_num

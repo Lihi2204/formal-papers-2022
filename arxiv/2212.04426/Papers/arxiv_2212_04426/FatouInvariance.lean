@@ -24,7 +24,7 @@ principle for $\mathbb{C}\mathbb{P}^2$-valued maps, upgrade of locally uniform c
 preconnected normal regions, and the definitions and basic properties of Fatou components,
 essential singularities at infinity, Baker domains, and absorbing domains for Section 1 and
 Section 2 of Ramanpreet Kaur, *Baker domain for a transcendental skew-product*
-(`arXiv:2212.04426v1`), under standard Lean axioms.
+(`arXiv:2212.04426v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Section 2 of Ramanpreet Kaur, *Baker domain for a transcendental skew-product*
 
 ## Formalization notes
 
-* In `arXiv:2212.04426v1`, Section 1, line 73 swaps the roles of $[p : q : 0]$ and $[s : t : 0]$
+* In `arXiv:2212.04426v2`, Section 1, line 73 swaps the roles of $[p : q : 0]$ and $[s : t : 0]$
   relative to Arosio et al. (`Math. Ann.` 373 (2019), 853--894) and lines 75--81 of the same
   section. `IsEssentialSingularityAtInfty` formalizes the standard definition of Arosio et al. used
   by the author in lines 75--81.

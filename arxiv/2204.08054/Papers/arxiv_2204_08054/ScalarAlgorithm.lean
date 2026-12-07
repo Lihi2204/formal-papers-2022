@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adriana Aragon, Julian Fernandez Bonder,
    Diana Rubio, "Effective numerical computation of $p(x)-$Laplace equations in 2D",
-   arXiv:2204.08054v1, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
+   arXiv:2204.08054v2, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Sobolev.W1p.IntegrationByParts
 This module formalizes the continuous decomposition–coordination iteration (Sections 1–2) and
 the pointwise scalar nonlinear algebraic reduction and bisection solver (Section 2 and Section 3)
 from Adriana Aragón, Julián Fernández Bonder, and Diana Rubio, *Effective numerical computation of
-$p(x)$-Laplace equations in 2D* (`arXiv:2204.08054v1`), under standard Lean axioms.
+$p(x)$-Laplace equations in 2D* (`arXiv:2204.08054v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ $p(x)$-Laplace equations in 2D* (`arXiv:2204.08054v1`), under standard Lean axio
 
 ## Formalization Notes
 
-* Section 2 (line 167 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v1`): the vector update is
+* Section 2 (line 167 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v2`): the vector update is
   written as `\nu_n = (\eta_n + \nabla u_n) / (t_n^{p-1} + 1)`, whereas dividing
   `|\nu_n|^{p-2} \nu_n + \nu_n = \eta_n + \nabla u_n` by `t_n^{p-2} + 1` requires the exponent
   `p - 2`, matching Section 3 (line 244), `\bar{\nu}(i,:) = (\eta(i,:) + \mathrm{gradu}(i,:)) /

@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Invariance Threshold Bounds and Stability Necessity
 
 This module formalizes the positive-invariance threshold bounds and the necessity direction of the
-stability characterization in Section 6 of `arXiv:2202.00223v1`
+stability characterization in Section 6 of `arXiv:2202.00223v2`
 (`arXiv:2202.00223`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ stability characterization in Section 6 of `arXiv:2202.00223v1`
 
 ## Formalization Notes
 
-* Condition (4) of `Proposition \ref{th_stability}` in `arXiv:2202.00223v1` omits the boundary
+* Condition (4) of `Proposition \ref{th_stability}` in `arXiv:2202.00223v2` omits the boundary
   configuration $p = 0, p' = 1, q = b + 1, n'_1 = 1, A(\mathbf{z}) = 1$ with
   $\mathcal{L}(\mathbf{z}) = \emptyset$; `th_stability_necessity` records the sharp necessary
   disjunction.

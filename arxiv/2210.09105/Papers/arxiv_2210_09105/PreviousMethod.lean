@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupam Das, Z. E. Musielak, "New Role of
    Null Lagrangians in Derivation of Equations of Motion for Dynamical Systems",
-   arXiv:2210.09105 (v1), https://arxiv.org/abs/2210.09105, DOI:
+   arXiv:2210.09105 (v2), https://arxiv.org/abs/2210.09105, DOI:
    https://doi.org/10.1088/1402-4896/acbdcf. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Null Lagrangians and the Previous Method for Second-Order ODEs
 
 Formalization of Sections 1 and 2 of R. Das and Z. E. Musielak, *New Role of Null Lagrangians in
-Derivation of Equations of Motion for Dynamical Systems* (`arXiv:2210.09105v1`,
+Derivation of Equations of Motion for Dynamical Systems* (`arXiv:2210.09105v2`,
 `HO_rd_zm_v12.tex`, lines 84–407), built on `PaperLib.Analysis.Variational.NullLagrangian`
 (`TauCeti` namespace) 1D Euler–Lagrange calculus, tangent-bundle local trivializations, stationary
 action, total time derivatives, and planar rectangular Poincaré exactness.
@@ -89,7 +89,7 @@ action, total time derivatives, and planar rectangular Poincaré exactness.
 
 ## Source correspondence & errata
 
-`HO_rd_zm_v12.tex` (`arXiv:2210.09105v1`, Sections 1–2,
+`HO_rd_zm_v12.tex` (`arXiv:2210.09105v2`, Sections 1–2,
 lines 84–407): `\label{eom-null}` (128–183); `\label{phinulleom}`–`\label{phi3}` (185–244);
 `\label{relation-gen}`–`\label{relation1}` (245–271); `\label{relation2}`–`\label{sol-beta}`
 (273–310); `\label{phi_inertia}`–`\label{eom-damp}` (312–395).

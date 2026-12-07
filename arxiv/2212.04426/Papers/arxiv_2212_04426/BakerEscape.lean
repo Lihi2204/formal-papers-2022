@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.Liouville
 
 This module proves the inclusion $U \subseteq A = \bigcup_{n \in \mathbb{N}} F^{-n}(L)$ for the
 Baker domain $U$ of `skewMap` from Section 2 of Ramanpreet Kaur, *Baker domain for a transcendental
-skew-product* (`arXiv:2212.04426v1`, lines 115--116), under standard Lean axioms.
+skew-product* (`arXiv:2212.04426v2`, lines 115--116), under standard Lean axioms.
 
 Because the paper's plurisubharmonic argument on $U \setminus A$ relies on non-plurisubharmonic
 auxiliary functions and a broken inequality in Lemma 3 (`\label{l3}`), we establish $U \subseteq A$
@@ -50,7 +50,7 @@ $z_m / w_m \to 1$ drives the orbit into `rightQuadrant ⊆ absorbingUnion`.
 ## Formalization notes
 
 * None in this module; the direct escape proof bypasses the plurisubharmonic argument in lines
-  118--154 of `arXiv:2212.04426v1`.
+  118--154 of `arXiv:2212.04426v2`.
 -/
 
 public section

@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2209.00042v1`: Minimum Flow Decomposition in Graphs with Cycles using Integer Linear Programming
+# Formalization of `arXiv:2209.00042v4`: Minimum Flow Decomposition in Graphs with Cycles using Integer Linear Programming
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Minimum Flow Decomposition in Graphs with Cycles using Integer Linear Programming*
 - **Author(s)**: Fernando H. C. Dias, Lucia Williams, Brendan Mumey, Alexandru I. Tomescu
 - **Copyright**: Copyright © 2022 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, Alexandru I. Tomescu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.00042 (`arXiv:2209.00042v1`); arXiv cs.DS (2022)
+- **Source**: https://arxiv.org/abs/2209.00042 (`arXiv:2209.00042v4`); arXiv cs.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 ## Overview
 
-This directory formalizes the mathematical definitions, structural lemmas, integer linear programming (ILP) models, exact-`k` variants, algorithmic correctness results, and running examples (Figures 1–6) of Dias, Williams, Mumey, and Tomescu (`arXiv:2209.00042v1`, `main.tex`).
+This directory formalizes the mathematical definitions, structural lemmas, integer linear programming (ILP) models, exact-`k` variants, algorithmic correctness results, and running examples (Figures 1–6) of Dias, Williams, Mumey, and Tomescu (`arXiv:2209.00042v4`, `main.tex`).
 
 - **Canonical shared carriers**: Built directly on `TauCeti.Digraph`, `TauCeti.ArrowWalk`, `TauCeti.Assignment`, `TauCeti.excessAt`, `TauCeti.Flow`, `TauCeti.exists_pathCycleDecomposition`, `PaperLib.Combinatorics.Digraph.{Acyclic,Basic,Components,Connectivity,Eulerian}`, and `PaperLib.Optimization.IsBinary`.
 - **Source discrepancies repaired and witnessed**: Nine repairable mathematical and ILP specification discrepancies in `main.tex` are both sharply repaired in the main equivalence theorems (`hasFDPC_iff_exists_repairedModPC`, `hasExactFDPC_iff_exists_exactRepairedModPC`, `tarjanAux_isStronglyConnected_iff`, `algoTrail_termination_and_correctness`, `hasFDT_iff_exists_repairedModPW`, `hasFDW_iff_exists_repairedModPWII`) and refuted in their literal un-repaired forms by concrete `FlowNetwork` counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2209_00042/ErrataCounterexamples.lean); see `## Formalization Notes` below for exact citations and theorem names.
@@ -72,7 +74,7 @@ Root entry point: [`../arxiv-2209.00042.lean`](Papers/arxiv_2209_00042/) (export
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2209.00042v1`), nine local formulation discrepancies in the ILP constraints and auxiliary-graph characterization were identified, sharply repaired in the main equivalence theorems, and documented with explicit counterexample theorems proved under standard Lean axioms in [`ErrataCounterexamples.lean`](Papers/arxiv_2209_00042/ErrataCounterexamples.lean):
+During formalization of `main.tex` (`arXiv:2209.00042v4`), nine local formulation discrepancies in the ILP constraints and auxiliary-graph characterization were identified, sharply repaired in the main equivalence theorems, and documented with explicit counterexample theorems proved under standard Lean axioms in [`ErrataCounterexamples.lean`](Papers/arxiv_2209_00042/ErrataCounterexamples.lean):
 
 ### 1. Omitted vertex out-degree bound (`\eqref{eq:pc:s_cons}`) in `mod:pc` (`main.tex:337, 810`)
 

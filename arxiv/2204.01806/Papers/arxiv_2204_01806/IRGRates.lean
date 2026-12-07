@@ -24,14 +24,14 @@ import PaperLib.Optimization.NonlinearProgramming.MeritFunction
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
-# Convergence Rates for Inexact Reduced Gradient Methods (`arXiv:2204.01806v1`, Section 5 Part 2)
+# Convergence Rates for Inexact Reduced Gradient Methods (`arXiv:2204.01806v2`, Section 5 Part 2)
 
 This module formalizes the stepsize lower-bound proposition and the linear/sublinear convergence
 rate theorems for Algorithm 1 (`IRGTrace`) under power-type Kurdyka–Łojasiewicz inequalities from
 Section 5 (`main.tex:1130–1245`) of:
 
 - Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran,
-  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v1` (2022).
+  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v2` (2022).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Section 5 (`main.tex:1130–1245`) of:
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2204.01806v1`), Section 5,
+Compiled `main.tex` (`arXiv:2204.01806v2`), Section 5,
 lines 1130–1245: Proposition `\ref{bounded away}`, Theorem `\ref{rate}`, and
 Theorem `\ref{rate constant}`.
 

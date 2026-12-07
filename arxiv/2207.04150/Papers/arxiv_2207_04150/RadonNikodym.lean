@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, Anh N. Le, Thái Hoàng Lê,
-   "Bohr sets in sumsets II: countable abelian groups", arXiv:2207.04150 (v1),
+   "Bohr sets in sumsets II: countable abelian groups", arXiv:2207.04150 (v3),
    https://arxiv.org/abs/2207.04150, DOI: https://doi.org/10.1017/fms.2023.49. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Integral.RieszMarkovKakutani.Compact
 # Radon–Nikodym Densities of Invariant Means on Compact Closures
 
 Formalization of Section 4 of Griesmer–Le–Lê, *Bohr sets in sumsets II: countable abelian groups*
-(`arXiv:2207.04150v1`), associating to `f : G → [0, 1]` on a discrete abelian group `G`, an
+(`arXiv:2207.04150v3`), associating to `f : G → [0, 1]` on a discrete abelian group `G`, an
 invariant mean `ν`, and a dense-range homomorphism `τ : G →ₜ+ K` into a compact abelian group `K`
 its Radon–Nikodym density `ρ_f^ν : K → [0, 1]`.
 

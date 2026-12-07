@@ -1,5 +1,7 @@
 # PDM Klein–Gordon Particles in Gödel-Type Som–Raychaudhuri Cosmic String Spacetime Background (`arXiv:2204.13298v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of O. Mustafa's paper studying spin-0 Klein–Gordon (KG) oscillators and position-dependent mass (PDM) Klein–Gordon particles with Lorentz 4-vector, Lorentz scalar, and magnetic interactions in Som–Raychaudhuri (SR) and pseudo-Gödel cosmic string spacetimes.
 
 All definitions, intermediate derivations, separation theorems, eigenfunction solutions, spectral branches, limiting cases, and seven source statement discrepancies (with compiling counterexamples and sharp repairs) across Sections 1–5 (`main.tex`, `arXiv:2204.13298v1`) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms and no open-conjecture assumptions.

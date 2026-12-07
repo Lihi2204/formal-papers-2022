@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ Viscosity-type, constant-inertial viscosity-type, and variable-inertial viscosit
 forward-reflected-backward (FRB) splitting iterations with self-adaptive step sizes, specialization
 identities, contraction-extrapolation norm estimates, and unified eventual Lyapunov dissipation
 under standard Lean axioms for $0 \in (S + T)(w)$ in Izuchukwu, Reich, Shehu, and Taiwo
-(`arXiv:2208.06871v4`, `IRST.tex`):
+(`arXiv:2208.06871v1`, `IRST.tex`):
 
 1. **Viscosity, constant-inertial, and variable-inertial FRB iterations**: `viscosityFRB*`,
    `inertialViscosityFRB*`, and `varInertialViscosityFRB*`, `@[simp]` specializations at
@@ -52,7 +52,7 @@ All declarations reside in `namespace Papers.arxiv_2208_06871`:
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`, lines 615–754):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`, lines 615–754):
 - Algorithm 5.1 (`IRST.tex:619-626`): `viscosityFRBState`, `viscosityFRBSeq`, `viscosityFRBStep`,
   `viscosityFRBStep_pos`, `exists_tendsto_viscosityFRBStep`, `tendsto_div_viscosityFRBStep_one`.
 - Algorithm 5.4 (`IRST.tex:730-737`): `inertialViscosityFRBState`, `inertialViscosityFRBSeq`,

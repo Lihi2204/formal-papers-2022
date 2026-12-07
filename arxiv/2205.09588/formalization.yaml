@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2205.09588"
     source_category: "arxiv"
     arxiv: "2205.09588"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-05-19"
     updated_date: "2022-05-25"
     venue: "35th Annual Conference on Learning Theory (2022)"

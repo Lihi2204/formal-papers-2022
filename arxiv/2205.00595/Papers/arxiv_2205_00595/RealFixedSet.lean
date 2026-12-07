@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -15,7 +15,7 @@ public import Papers.arxiv_2205_00595.ComplexSubdivision
 # The Real Fixed-Point Set of $T = (23)(56)(89)$ in $|\mathbb{CP}^2_9|$
 
 Formalization of Section 6 (first paragraph, `CP2paper.tex` lines 601–612) of Richard Evan
-Schwartz, *Trisecting the $9$-vertex complex projective plane* (`arXiv:2205.00595v1`):
+Schwartz, *Trisecting the $9$-vertex complex projective plane* (`arXiv:2205.00595v4`):
 
 * Explicit $S$-equivariant barycentric embeddings `rp2SixVertexVec` and `rp2SubdivVertexVec`
   identifying $|\mathbb{R}\mathbb{P}^2_6|$ and $|\mathrm{subdiv}(\mathbb{R}\mathbb{P}^2_6)|$ with

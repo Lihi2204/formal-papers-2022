@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Itay Evron, Edward Moroshko, Rachel Ward,
    Nati Srebro, Daniel Soudry, "How catastrophic can catastrophic forgetting be in linear
-   regression?", arXiv:2205.09588 (v1), https://arxiv.org/abs/2205.09588. Original paper
+   regression?", arXiv:2205.09588 (v2), https://arxiv.org/abs/2205.09588. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2205_09588.PrincipalAngles
 
 This module formalizes Section 4.1 (`04_non_alternating.tex`), Appendix B.1 (`92_sec4.tex`), and
 the two-task cyclic convergence warm-up (`thm:2_tasks_distance` in `05_alternating.tex`) of
-`arXiv:2205.09588v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2205.09588v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - two-task pairing (`taskPair`) and the exact identity-ordering forgetting formula;
 - the necessary and sufficient principal-angle characterization for zero forgetting
   (`thm:noforgetting`), together with four subspace-inclusion sufficient conditions;

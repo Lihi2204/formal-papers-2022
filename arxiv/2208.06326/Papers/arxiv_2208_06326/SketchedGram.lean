@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Beta.Basic
 # Sketched Gram Matrix Expectations and Partial-Gram Bilinear Tail Bounds
 
 Formalization of Lemma 9 (`\label{Lemma:WtWz}`, `cpreg.tex:1292-1348`) and Lemma 10
-(`\label{lem:S0t-S0z}`, `cpreg.tex:1351-1387`, `871-877`) of Gao and Wang (`arXiv:2208.06326v1`).
+(`\label{lem:S0t-S0z}`, `cpreg.tex:1351-1387`, `871-877`) of Gao and Wang (`arXiv:2208.06326v2`).
 -/
 
 public section
@@ -652,7 +652,7 @@ theorem sketchedGramEta_eq {n p : ℕ} (hp : 1 ≤ p) (hpn : p < n) :
   field_simp [hn1_pos.ne', hn_pos.ne', hn2_pos.ne'] at h1 ⊢; linarith
 
 /-- **Counterexample to the printed `n`-factor in Lemma 9 (`cpreg.tex:1299, 1347`,
-`arXiv:2208.06326v1`)**: at `(n, p, z, t) = (2, 1, 1, 1)` under standard Gaussian design,
+`arXiv:2208.06326v2`)**: at `(n, p, z, t) = (2, 1, 1, 1)` under standard Gaussian design,
 `η(2, 1) = 1 / 2` and `𝔼[W_1^\top W_1] = I_1 ≠ 4 I_1`. -/
 theorem exists_lemma_WtWz_expectation_counterexample :
     ∃ (n p z t : ℕ), 1 ≤ p ∧ p < n ∧ 1 ≤ z ∧ z ≤ n ∧ 1 ≤ t ∧ t ≤ z ∧

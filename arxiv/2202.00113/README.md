@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2202.00113v1`: *Imbedding Deep Neural Networks*
+# Formalization of `arXiv:2202.00113v2`: *Imbedding Deep Neural Networks*
 
-Lean 4 formalization of the continuous-depth Neural ODE invariant imbedding theory, Bolza variational optimality derivation, discrete Euler and integral architectures, numerical input-gradient approximations, constant-parameter augmented adjoint system, and time-series regression formulation from Andrew Corbett and Dmitry Kangin, *Imbedding Deep Neural Networks* (`arXiv:2202.00113v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the continuous-depth Neural ODE invariant imbedding theory, Bolza variational optimality derivation, discrete Euler and integral architectures, numerical input-gradient approximations, constant-parameter augmented adjoint system, and time-series regression formulation from Andrew Corbett and Dmitry Kangin, *Imbedding Deep Neural Networks* (`arXiv:2202.00113v2`).
 
 All formalization declarations reside strictly inside `namespace Papers.arxiv_2202_00113` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies and convention clarifications identified while formalizing Andrew Corbett and Dmitry Kangin, *Imbedding Deep Neural Networks* (`arXiv:2202.00113v1`, compiled source `inimnet-camera-ready.tex`). Each substantive discrepancy is accompanied by a compiling Lean 4 counterexample and a repaired formalization inside `namespace Papers.arxiv_2202_00113`.
+The notes below record mathematical discrepancies and convention clarifications identified while formalizing Andrew Corbett and Dmitry Kangin, *Imbedding Deep Neural Networks* (`arXiv:2202.00113v2`, compiled source `inimnet-camera-ready.tex`). Each substantive discrepancy is accompanied by a compiling Lean 4 counterexample and a repaired formalization inside `namespace Papers.arxiv_2202_00113`.
 
 ### Substantive Mathematical Discrepancies
 
@@ -72,14 +74,14 @@ The notes below record mathematical discrepancies and convention clarifications 
 - **Title**: *Imbedding Deep Neural Networks*
 - **Author(s)**: Andrew Corbett, Dmitry Kangin
 - **Copyright**: Copyright © 2022 Andrew Corbett, Dmitry Kangin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.00113 (`arXiv:2202.00113v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2202.00113 (`arXiv:2202.00113v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Coverage
 
-This formalization covers all mathematical definitions, theorems, derivations, algorithmic/discrete updates, and dynamical-system formulations in `inimnet-camera-ready.tex` (`arXiv:2202.00113v1`), on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+This formalization covers all mathematical definitions, theorems, derivations, algorithmic/discrete updates, and dynamical-system formulations in `inimnet-camera-ready.tex` (`arXiv:2202.00113v2`), on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 - **Sections 1–2 & Appendix A–B**: Euclidean Jacobian/adjoint/gradient calculus (`jacobian`, `toEuclideanLin_jacobian*`), Bolza loss (`bolzaLoss`, bridged to `PaperLib`'s `Dynamics.bolzaCost`), continuous Neural ODE trajectories (`IsStateTrajectory`), invariant imbedding flow consistency (`IsFlowConsistent`) and Bellman's Principle of Optimality (`bellman_optimality_of_unique_minimizer`), forward state and control invariant imbedding PDEs (`Theorem 1` / Eqs. (1), (6), (8)), backward adjoint ODE and `Theorem 2` (Eq. (10)), and `Theorem 3` (Eq. (13)).
 - **Appendix E (Derivations)**: Gateaux first variation and perturbed `ODE.nonautFlow` sensitivity (Appendix E.1), Lagrange-multiplier insertion and control stationarity (Appendix E.2), Euler--Lagrange integration by parts and the Fundamental Lemma of the Calculus of Variations (Appendix E.3), invariant imbedding PDEs for state/control/adjoint (Appendix E.4–E.5), the differentiated simplified first variation (Appendix E.6), and recovery of the backward adjoint integral equation via coordinate basis variations (Appendix E.7).
@@ -88,7 +90,7 @@ This formalization covers all mathematical definitions, theorems, derivations, a
 - **Axiom profile**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`); no external axioms or open conjecture assumptions are used.
 - **Empirical experiments and appendices**: Deep learning training experiments, accuracy/runtime tables, qualitative sample figures, and TensorFlow hyperparameter listings (Section 4, Tables 1–5, Figures 3–9, Appendices F.1, F.3–F.5, and G) report empirical experimental measurements rather than mathematical definitions or theorem statements.
 
-Several source claims in `arXiv:2202.00113v1` omit regularity or flow-consistency hypotheses or contain sign/missing-term discrepancies as printed; each is documented with a compiling counterexample or clarification and an amended theorem in `## Formalization Notes`.
+Several source claims in `arXiv:2202.00113v2` omit regularity or flow-consistency hypotheses or contain sign/missing-term discrepancies as printed; each is documented with a compiling counterexample or clarification and an amended theorem in `## Formalization Notes`.
 
 ## Module Map
 

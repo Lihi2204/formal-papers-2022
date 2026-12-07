@@ -36,7 +36,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 This module formalizes Remark 4.4, the quadratic B-spline cutout
 test function `B₂^cut` (`\eqref{eq:B2cut}`), its `H²(0, 1)` eigenbasis coefficient decay, and the
 Parseval `L₂` error and error-splitting identities from Felix Bartel, *Error Guarantees for Least
-Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`, Subsections
+Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v3`, Subsections
 4.2 and 4.3), under standard Lean axioms.
 
 ## Main declarations
@@ -70,14 +70,14 @@ Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.0443
 
 ## Formalization Notes
 
-* Line 793 & line 798 (`arXiv:2204.04436v1`, Remark `\ref{crazyfunctionspaces}`): the paper writes
+* Line 793 & line 798 (`arXiv:2204.04436v3`, Remark `\ref{crazyfunctionspaces}`): the paper writes
   `B^s_{1,\infty}` with `Δ_h^2 f^{(s-1)}` (which has modulus `O(|h|)` at `s = 1` for `f ∈ X^0`),
   whereas `B^{s+1}_{1,\infty}` uses `Δ_h^2 f^{(s)}`; and line 798 prints "the finite difference
   `Δ_h^2 f` is of bounded variation" where `f^{(s)} ∈ BV` yields `‖Δ_h^2 f^{(s)}‖_{L₁} = O(|h|)`.
-* Line 877 (`arXiv:2204.04436v1`, Subsection 4.3): the paper states `B₂^cut ∈ X³`, whereas
+* Line 877 (`arXiv:2204.04436v3`, Subsection 4.3): the paper states `B₂^cut ∈ X³`, whereas
   `(B₂^cut)''` has a jump discontinuity from `-2` to `1` at `x = 1 / 2`, so `B₂^cut ∈ X² \ X³`
   (`b2Cut_memXS_two`, `b2Cut_not_memXS_three`).
-* Line 878 (`arXiv:2204.04436v1`, Subsection 4.3): the coefficient bound omits `|·|` around
+* Line 878 (`arXiv:2204.04436v3`, Subsection 4.3): the coefficient bound omits `|·|` around
   `⟪f, η_k⟫_{L₂}` and holds for `k ≥ 1` (and indeed at rate `O(k^{-3})`).
 -/
 
@@ -603,7 +603,7 @@ theorem b2Cut_memXSDeriv_two : MemXSDeriv 2 b2Cut b2CutSecondDeriv := by
 
 theorem b2Cut_memXS_two : MemXS 2 b2Cut := b2Cut_memXSDeriv_two.memXS
 
-/-- Erratum to line 877 (`arXiv:2204.04436v1`): `b2Cut` does NOT belong to `X^3([0, 1])`, because
+/-- Erratum to line 877 (`arXiv:2204.04436v3`): `b2Cut` does NOT belong to `X^3([0, 1])`, because
 its second derivative has a jump discontinuity from `-2` to `1` at `x = 1 / 2`. -/
 theorem b2Cut_not_memXS_three : ¬ MemXS 3 b2Cut := by
   intro hg0; rw [memXS_iff] at hg0; rcases hg0 with ⟨g, hg⟩
@@ -825,7 +825,7 @@ private lemma abs_etaH2D1_bound {k : ℕ} (hk : 2 ≤ k) :
   exact ⟨h0, h1, hhalf⟩
 
 /-- Sharp `O(k^{-3})` and `O(k^{-5/2 + ε})` decay of `b2Cut` coefficients in the `H²(0, 1)`
-eigenbasis (`arXiv:2204.04436v1`, line 878). -/
+eigenbasis (`arXiv:2204.04436v3`, line 878). -/
 theorem b2Cut_etaH2_coeff_decay :
     ∃ C : ℝ, 0 ≤ C ∧
       (∀ k : ℕ, 1 ≤ k → |⟪etaH2Lp k, sobolevH2ToL2 b2CutSobolev⟫_ℝ| ≤ C * (k : ℝ) ^ (-3 : ℝ)) ∧

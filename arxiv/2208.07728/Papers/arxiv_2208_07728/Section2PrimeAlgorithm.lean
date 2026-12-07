@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seokhwan Choi, Hanpil Kang, Dongjae Lim,
    "Simple deterministic O(n log n) algorithm finding a solution of Erd\H{o}s-Ginzburg-Ziv
-   theorem", arXiv:2208.07728 (v1), https://arxiv.org/abs/2208.07728. Original paper copyright
+   theorem", arXiv:2208.07728 (v2), https://arxiv.org/abs/2208.07728. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module formalizes the tree representation of single-element swaps, Figure 1
 (`EGZ_prime`) with parent-pointer backtracking and $\mathcal{O}(p \log p)$ time complexity from
 Subsection 2.1 of Seokhwan Choi, Hanpil Kang, and Dongjae Lim, *"Simple deterministic
 $\mathcal{O}(n \log n)$ algorithm finding a solution of Erdős-Ginzburg-Ziv theorem"*
-(`arXiv:2208.07728v1`, `egz.tex`, lines 244–328).
+(`arXiv:2208.07728v2`, `egz.tex`, lines 244–328).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ $\mathcal{O}(n \log n)$ algorithm finding a solution of Erdős-Ginzburg-Ziv theo
 
 ## Formalization notes
 
-- In Figure 1 (`egz.tex`, line 264, `arXiv:2208.07728v1`), for
+- In Figure 1 (`egz.tex`, line 264, `arXiv:2208.07728v2`), for
   $p = 5$ and $A = \{0, 1, 6, 2, 7, 3, 8, 4, 9\}$ (already sorted modulo $5$ as
   $b = [0, 1, 6, 2, 7, 3, 8, 4, 9]$ in 1-based indexing), node $i = 5$ ($t_5 = 0$) is obtained
   from $C_3 = \{0, 8, 6, 2, 7\}$ by replacing $b_4 = 2$ with $b_9 = 9$, yielding

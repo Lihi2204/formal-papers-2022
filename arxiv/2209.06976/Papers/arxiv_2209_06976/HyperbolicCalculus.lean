@@ -10,13 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_06976.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
 
+import Papers.arxiv_2209_06976.Defs
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Hyperbolic Denominator Profile Calculus
@@ -42,10 +45,10 @@ under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (v1):
-  - Section 2.1, Eqs. –: hyperbolic superposed NLS profiles.
-  - Section 3.1, Eqs. –: hyperbolic nonlocal mKdV profiles.
-  - Appendix A, Eqs. –: uncoupled nonlocal NLS hyperbolic profiles.
-  - Appendix B, Eqs. –: uncoupled nonlocal mKdV hyperbolic profiles.
+  - Section 2.1, Eqs. `(1.4)`–`(1.26)`: hyperbolic superposed NLS profiles.
+  - Section 3.1, Eqs. `(5.22)`–`(5.29)`: hyperbolic nonlocal mKdV profiles.
+  - Appendix A, Eqs. `(3.12)`–`(3.16)`: uncoupled nonlocal NLS hyperbolic profiles.
+  - Appendix B, Eqs. `(4.51)`–`(4.53)`: uncoupled nonlocal mKdV hyperbolic profiles.
 -/
 
 public section

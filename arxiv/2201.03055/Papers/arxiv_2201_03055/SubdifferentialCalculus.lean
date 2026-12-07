@@ -62,8 +62,7 @@ joint numerical radius of a tuple of matrices* (`arXiv:2201.03055v2`,
 
 Formalizes the preliminary subdifferential calculus of
 `Subdifferential_of_the_joint_numerical_radius.tex`,
-Section 1 (eq. (1.1), `\label{chap5:7898}`) and Section 2 (Proposition 2.1 `\label{chainrule}`,
-Proposition 2.2 `\label{maxsubdifferential}`).
+Section 1 (eq. (1.1)) and Section 2 (Proposition 2.1, Proposition 2.2).
 -/
 
 public section

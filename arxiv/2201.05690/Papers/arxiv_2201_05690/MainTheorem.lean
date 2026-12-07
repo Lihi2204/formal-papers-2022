@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 This module completes the proof of the asymptotic Ledoit–Péché rotationally invariant estimator
 (RIE) formula (Theorem , master equation , and Remark 2) in
 Florent Benaych-Georges, *A short proof of Ledoit-Péché's RIE formula for covariance matrices*,
-`arXiv:2201.05690v1`, under standard Lean axioms:
+`arXiv:2201.05690v5`, under standard Lean axioms:
 
 1. **Master equation  (`main.tex`, lines 601–602)**:
    * `integral_norm_empAuxH_sub_empWeightedL_add_mul_le`: quantitative `O(T⁻¹)` `L¹` error bound
@@ -55,7 +55,7 @@ Florent Benaych-Georges, *A short proof of Ledoit-Péché's RIE formula for cova
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.05690v1`):
+* `main.tex` (`arXiv:2201.05690v5`):
   * Theorem  and Equation  (`lines 563, 603–608`):
     `rieStieltjesApprox`, `one_add_empAuxH_eq_rieDenominator`,
     `empWeightedL_sub_rieFormula_eq_neg_div`, `tendsto_prob_empWeightedL_sub_rieFormula`,

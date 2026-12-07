@@ -34,7 +34,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 Formalization of the benchmark test problems and analytical properties from Section 4
 (`Numerical results`) of Calhoun, Chudzik, and Helzel, "The Cartesian Grid Active Flux Method with
-Adaptive Mesh Refinement" (`arXiv:2205.07572`), using the canonical `ℝ × ℝ → ℝ` and
+Adaptive Mesh Refinement" (`arXiv:2205.07572v2`), using the canonical `ℝ × ℝ → ℝ` and
 `ℝ → ℝ → ℝ → ℝ` function spaces from `ScalarEquations` and `Acoustics`:
 
 1. **Advection benchmark**:
@@ -52,7 +52,7 @@ Adaptive Mesh Refinement" (`arXiv:2205.07572`), using the canonical `ℝ × ℝ 
    - Exact time-dependent pressure and velocity fields `lukacovaPressure`, `lukacovaVelX`, and
      `lukacovaVelY`, matching initial data `(p₀, 0, 0)`, zero vorticity, `C^n` regularity,
      satisfaction of `IsAcousticSol2D c` for `c ≠ 0`, and spatial/temporal periodicity.
-4. **High-frequency acoustics & stationary vortex (`\label{eqn:highfreq}`, Section 4.6)**:
+4. **High-frequency acoustics & stationary vortex (Eq. (32), Section 4.6)**:
    - High-frequency radially oscillatory acoustic initial pressure `highFreqAcousticInit` with
      bounds in `[1, 3]`, global continuity, and `C^n` smoothness away from `(0, 0)`.
    - Stationary vortex speed profile `vortexProfile` and velocity `(vortexVelX, vortexVelY)`,
@@ -94,7 +94,7 @@ Adaptive Mesh Refinement" (`arXiv:2205.07572`), using the canonical `ℝ × ℝ 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
@@ -200,7 +200,7 @@ noncomputable def advectionStepH (r : ℝ) : ℝ :=
   (Real.tanh (r / 0.02) + 1) / 2
 
 theorem advectionStepH_def (r : ℝ) :
-    advectionStepH r = (Real.tanh (r / 0.02) + 1) / 2 := rfl
+    advectionStepH r = (Real.tanh (r / 0.02) + 1) / 2 := by rfl
 
 @[simp]
 theorem advectionStepH_zero : advectionStepH 0 = 1 / 2 := by
@@ -242,7 +242,7 @@ noncomputable def advectionTestInit (x₀ y₀ r₀ x y : ℝ) : ℝ :=
 theorem advectionTestInit_def (x₀ y₀ r₀ x y : ℝ) :
     advectionTestInit x₀ y₀ r₀ x y =
       advectionStepH (Real.sqrt ((x - x₀) ^ 2 + (y - y₀) ^ 2) + r₀) -
-        advectionStepH (Real.sqrt ((x - x₀) ^ 2 + (y - y₀) ^ 2) - r₀) := rfl
+        advectionStepH (Real.sqrt ((x - x₀) ^ 2 + (y - y₀) ^ 2) - r₀) := by rfl
 
 @[simp]
 theorem advectionTestInit_center (x₀ y₀ r₀ : ℝ) :
@@ -283,7 +283,7 @@ theorem continuous_advectionTestInit (x₀ y₀ r₀ : ℝ) :
   have hfun : Function.uncurry (advectionTestInit x₀ y₀ r₀) =
       fun p : ℝ × ℝ ↦
         advectionStepH (Real.sqrt ((p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2) + r₀) -
-          advectionStepH (Real.sqrt ((p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2) - r₀) := rfl
+          advectionStepH (Real.sqrt ((p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2) - r₀) := by rfl
   rw [hfun]
   have hH : Continuous advectionStepH := (contDiff_advectionStepH 0).continuous
   have hr := continuous_radius x₀ y₀
@@ -296,7 +296,7 @@ theorem contDiffAt_advectionTestInit {x₀ y₀ x y : ℝ} (r₀ : ℝ) (hxy : (
   have hfun : Function.uncurry (advectionTestInit x₀ y₀ r₀) =
       fun p : ℝ × ℝ ↦
         advectionStepH (Real.sqrt ((p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2) + r₀) -
-          advectionStepH (Real.sqrt ((p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2) - r₀) := rfl
+          advectionStepH (Real.sqrt ((p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2) - r₀) := by rfl
   rw [hfun]
   have hr : ContDiffAt ℝ n
       (fun p : ℝ × ℝ ↦ Real.sqrt ((p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2)) (x, y) :=
@@ -316,7 +316,7 @@ noncomputable def advectionTestSol (a b x₀ y₀ r₀ x y t : ℝ) : ℝ :=
 
 theorem advectionTestSol_def (a b x₀ y₀ r₀ x y t : ℝ) :
     advectionTestSol a b x₀ y₀ r₀ x y t =
-      advectionTestInit x₀ y₀ r₀ (x - a * t) (y - b * t) := rfl
+      advectionTestInit x₀ y₀ r₀ (x - a * t) (y - b * t) := by rfl
 
 @[simp]
 theorem advectionTestSol_zero_time (a b x₀ y₀ r₀ x y : ℝ) :
@@ -416,7 +416,7 @@ noncomputable def swirlSmoothInit (x y : ℝ) : ℝ :=
 theorem swirlSmoothInit_def (x y : ℝ) :
     swirlSmoothInit x y =
       Real.exp (-100 * ((x - 0.5) ^ 2 + (y - 0.25) ^ 2)) +
-        Real.exp (-100 * ((x - 0.5) ^ 2 + (y - 0.75) ^ 2)) := rfl
+        Real.exp (-100 * ((x - 0.5) ^ 2 + (y - 0.75) ^ 2)) := by rfl
 
 /-- `swirlSmoothInit` is strictly positive everywhere on `ℝ × ℝ`. -/
 theorem swirlSmoothInit_pos (x y : ℝ) : 0 < swirlSmoothInit x y := by
@@ -490,7 +490,7 @@ theorem contDiff_swirlSmoothInit (n : WithTop ℕ∞) :
   have hfun : Function.uncurry swirlSmoothInit =
       fun p : ℝ × ℝ ↦
         Real.exp (-100 * ((p.1 - 0.5) ^ 2 + (p.2 - 0.25) ^ 2)) +
-          Real.exp (-100 * ((p.1 - 0.5) ^ 2 + (p.2 - 0.75) ^ 2)) := rfl
+          Real.exp (-100 * ((p.1 - 0.5) ^ 2 + (p.2 - 0.75) ^ 2)) := by rfl
   rw [hfun]
   have he1 : ContDiff ℝ n (fun p : ℝ × ℝ ↦
       Real.exp (-100 * ((p.1 - 0.5) ^ 2 + (p.2 - 0.25) ^ 2))) :=
@@ -510,7 +510,7 @@ noncomputable def burgersTestInit (x y : ℝ) : ℝ :=
   Real.sin (2 * Real.pi * x) * Real.sin (2 * Real.pi * y) + 0.1
 
 theorem burgersTestInit_def (x y : ℝ) :
-    burgersTestInit x y = Real.sin (2 * Real.pi * x) * Real.sin (2 * Real.pi * y) + 0.1 := rfl
+    burgersTestInit x y = Real.sin (2 * Real.pi * x) * Real.sin (2 * Real.pi * y) + 0.1 := by rfl
 
 /-- `burgersTestInit` takes values in `[-0.9, 1.1]` everywhere on `ℝ × ℝ`. -/
 theorem burgersTestInit_mem_Icc (x y : ℝ) :
@@ -609,7 +609,7 @@ theorem burgersTestInit_sign_change_witnesses :
 theorem contDiff_burgersTestInit (n : WithTop ℕ∞) :
     ContDiff ℝ n (Function.uncurry burgersTestInit) := by
   have hfun : Function.uncurry burgersTestInit =
-      fun p : ℝ × ℝ ↦ Real.sin (2 * Real.pi * p.1) * Real.sin (2 * Real.pi * p.2) + 0.1 := rfl
+      fun p : ℝ × ℝ ↦ Real.sin (2 * Real.pi * p.1) * Real.sin (2 * Real.pi * p.2) + 0.1 := by rfl
   rw [hfun]
   have hfst : ContDiff ℝ n (fun p : ℝ × ℝ ↦ p.1) := contDiff_fst
   have hsnd : ContDiff ℝ n (fun p : ℝ × ℝ ↦ p.2) := contDiff_snd
@@ -646,20 +646,20 @@ noncomputable def lukacovaVelY (c _x y t : ℝ) : ℝ :=
 
 theorem lukacovaInitPressure_def (c x y : ℝ) :
     lukacovaInitPressure c x y =
-      -(1 / c) * (Real.sin (2 * Real.pi * x) + Real.sin (2 * Real.pi * y)) := rfl
+      -(1 / c) * (Real.sin (2 * Real.pi * x) + Real.sin (2 * Real.pi * y)) := by rfl
 
 theorem lukacovaPressure_def (c x y t : ℝ) :
     lukacovaPressure c x y t =
       -(1 / c) * Real.cos (2 * Real.pi * c * t) *
-        (Real.sin (2 * Real.pi * x) + Real.sin (2 * Real.pi * y)) := rfl
+        (Real.sin (2 * Real.pi * x) + Real.sin (2 * Real.pi * y)) := by rfl
 
 theorem lukacovaVelX_def (c x y t : ℝ) :
     lukacovaVelX c x y t =
-      (1 / c) * Real.sin (2 * Real.pi * c * t) * Real.cos (2 * Real.pi * x) := rfl
+      (1 / c) * Real.sin (2 * Real.pi * c * t) * Real.cos (2 * Real.pi * x) := by rfl
 
 theorem lukacovaVelY_def (c x y t : ℝ) :
     lukacovaVelY c x y t =
-      (1 / c) * Real.sin (2 * Real.pi * c * t) * Real.cos (2 * Real.pi * y) := rfl
+      (1 / c) * Real.sin (2 * Real.pi * c * t) * Real.cos (2 * Real.pi * y) := by rfl
 
 /-- At `t = 0`, the Lukacova exact solution recovers `(p₀, 0, 0)`. -/
 @[simp]
@@ -814,7 +814,7 @@ noncomputable def highFreqAcousticInit (x y : ℝ) : ℝ :=
 theorem highFreqAcousticInit_def (x y : ℝ) :
     highFreqAcousticInit x y =
       2 + Real.exp (-100 * (Real.sqrt (x ^ 2 + y ^ 2) - 0.5) ^ 2) *
-        Real.sin (100 * Real.sqrt (x ^ 2 + y ^ 2)) := rfl
+        Real.sin (100 * Real.sqrt (x ^ 2 + y ^ 2)) := by rfl
 
 @[simp]
 theorem highFreqAcousticInit_origin : highFreqAcousticInit 0 0 = 2 := by
@@ -841,7 +841,7 @@ theorem continuous_highFreqAcousticInit :
   have hfun : Function.uncurry highFreqAcousticInit =
       fun p : ℝ × ℝ ↦
         2 + Real.exp (-100 * (Real.sqrt (p.1 ^ 2 + p.2 ^ 2) - 0.5) ^ 2) *
-          Real.sin (100 * Real.sqrt (p.1 ^ 2 + p.2 ^ 2)) := rfl
+          Real.sin (100 * Real.sqrt (p.1 ^ 2 + p.2 ^ 2)) := by rfl
   rw [hfun]
   have hr : Continuous (fun p : ℝ × ℝ ↦ Real.sqrt (p.1 ^ 2 + p.2 ^ 2)) := by
     simpa using continuous_radius 0 0
@@ -858,7 +858,7 @@ theorem contDiffAt_highFreqAcousticInit {x y : ℝ} (hxy : (x, y) ≠ (0, 0)) (n
   have hfun : Function.uncurry highFreqAcousticInit =
       fun p : ℝ × ℝ ↦
         2 + Real.exp (-100 * (Real.sqrt (p.1 ^ 2 + p.2 ^ 2) - 0.5) ^ 2) *
-          Real.sin (100 * Real.sqrt (p.1 ^ 2 + p.2 ^ 2)) := rfl
+          Real.sin (100 * Real.sqrt (p.1 ^ 2 + p.2 ^ 2)) := by rfl
   rw [hfun]
   have hr : ContDiffAt ℝ n (fun p : ℝ × ℝ ↦ Real.sqrt (p.1 ^ 2 + p.2 ^ 2)) (x, y) := by
     simpa using contDiffAt_radius (x₀ := 0) (y₀ := 0) hxy (n := n)
@@ -883,7 +883,7 @@ noncomputable def vortexProfile (r : ℝ) : ℝ :=
 
 theorem vortexProfile_def (r : ℝ) :
     vortexProfile r =
-      if r < 0 then 0 else if r ≤ 0.2 then 5 * r else if r ≤ 0.4 then 2 - 5 * r else 0 := rfl
+      if r < 0 then 0 else if r ≤ 0.2 then 5 * r else if r ≤ 0.4 then 2 - 5 * r else 0 := by rfl
 
 theorem vortexProfile_inner {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 0.2) :
     vortexProfile r = 5 * r := by
@@ -923,12 +923,12 @@ noncomputable def vortexVelY (x y : ℝ) : ℝ :=
 theorem vortexVelX_def (x y : ℝ) :
     vortexVelX x y =
       let r := Real.sqrt (x ^ 2 + y ^ 2)
-      if r = 0 then 0 else -(vortexProfile r / r) * y := rfl
+      if r = 0 then 0 else -(vortexProfile r / r) * y := by rfl
 
 theorem vortexVelY_def (x y : ℝ) :
     vortexVelY x y =
       let r := Real.sqrt (x ^ 2 + y ^ 2)
-      if r = 0 then 0 else (vortexProfile r / r) * x := rfl
+      if r = 0 then 0 else (vortexProfile r / r) * x := by rfl
 
 @[simp]
 theorem vortexVelX_zero : vortexVelX 0 0 = 0 := by
@@ -1338,9 +1338,9 @@ theorem vortex_local_stationary_acoustic_equilibrium (c : ℝ) {x y t : ℝ}
   have hdiv_eq : dx' u x y t + dy' v x y t = 0 := by
     simpa [dx'_def, dy'_def, div2D_def, dx2_def, dy2_def, u, v] using hdiv
   have hu_eq : (fun q : ℝ × ℝ × ℝ ↦ u q.1 q.2.1 q.2.2) =
-      Function.uncurry vortexVelX ∘ fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.1) := rfl
+      Function.uncurry vortexVelX ∘ fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.1) := by rfl
   have hv_eq : (fun q : ℝ × ℝ × ℝ ↦ v q.1 q.2.1 q.2.2) =
-      Function.uncurry vortexVelY ∘ fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.1) := rfl
+      Function.uncurry vortexVelY ∘ fun q : ℝ × ℝ × ℝ ↦ (q.1, q.2.1) := by rfl
   have hu_cd : ContDiffAt ℝ n (fun q : ℝ × ℝ × ℝ ↦ u q.1 q.2.1 q.2.2) (x, y, t) := by
     rw [hu_eq]
     exact hcd.1.comp (x, y, t) hproj.contDiffAt

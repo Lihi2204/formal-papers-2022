@@ -1,6 +1,8 @@
-# Mean-field nature of synchronization stability in networks with multiple interaction layers (`arXiv:2203.01673v1`)
+# Mean-field nature of synchronization stability in networks with multiple interaction layers (`arXiv:2203.01673v2`)
 
-Lean 4 formalization of the analytical theory in Charo I. del Genio, Sergio Faci-Lázaro, Jesús Gómez-Gardeñes, and Stefano Boccaletti, *Mean-field nature of synchronization stability in networks with multiple interaction layers* (`arXiv:2203.01673v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the analytical theory in Charo I. del Genio, Sergio Faci-Lázaro, Jesús Gómez-Gardeñes, and Stefano Boccaletti, *Mean-field nature of synchronization stability in networks with multiple interaction layers* (`arXiv:2203.01673v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -17,14 +19,14 @@ Lean 4 formalization of the analytical theory in Charo I. del Genio, Sergio Faci
 - **Title**: *Mean-field nature of synchronization stability in networks with multiple interaction layers*
 - **Author(s)**: Charo I. del Genio, Sergio Faci-Lázaro, Jesús Gómez-Gardeñes, Stefano Boccaletti
 - **Copyright**: Copyright © 2022 Charo I. del Genio, Sergio Faci-Lázaro, Jesús Gómez-Gardeñes, Stefano Boccaletti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.01673 (`arXiv:2203.01673v1`); arXiv physics.soc-ph (2022)
+- **Source**: https://arxiv.org/abs/2203.01673 (`arXiv:2203.01673v2`); arXiv physics.soc-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all analytical derivations and algebraic identities in `QIsynch.tex` (`arXiv:2203.01673v1`) under standard Lean axioms:
+This formalization covers all analytical derivations and algebraic identities in `QIsynch.tex` (`arXiv:2203.01673v2`) under standard Lean axioms:
 
 1. **Multilayer Diffusive Coupling & Master Stability Projection (`Model.lean`)**:
    - Graph Laplacian construction $L^{(\alpha)}_{i,i} = \sum_j W^{(\alpha)}_{i,j}$ and $L^{(\alpha)}_{i,j} = -W^{(\alpha)}_{i,j}$ ($i \neq j$), row-sum vanishing, symmetry, and agreement with `SimpleGraph.WeightedGraph.laplacian`.

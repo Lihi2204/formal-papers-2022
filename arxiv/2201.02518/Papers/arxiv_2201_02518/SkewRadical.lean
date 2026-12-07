@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v1),
+"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v2),
 https://arxiv.org/abs/2201.02518. Original paper copyright (c) 2022 Helmut Prodinger,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ factorizations, geometric `tsum` evaluations in the coefficientwise topology on
 $\mathbb{Q}\llbracket X \rrbracket$, the rationalized closed-form generating series for skew Dyck
 paths with catastrophes, and their initial series expansions, formalizing the algebraic and
 analytic-combinatorial core of Sections 3 and 4 of Helmut Prodinger,
-*Skew Dyck paths with catastrophes* (`arXiv:2201.02518v1`).
+*Skew Dyck paths with catastrophes* (`arXiv:2201.02518v2`).
 
 ## Main declarations
 
@@ -67,15 +67,15 @@ analytic-combinatorial core of Sections 3 and 4 of Helmut Prodinger,
 
 ## Source correspondence
 
-* `arXiv:2201.02518v1`, Section 3 (lines 540–548) and Section 3 Theorem 1 (line 629):
+* `arXiv:2201.02518v2`, Section 3 (lines 540–548) and Section 3 Theorem 1 (line 629):
   `skewRadical`, `skewInvRoot1Series`, `skewRoot2Series`, `bivariate_skewKernel_factor`,
   `skewRoot1`, `skewRoot2`, `laurent_skewKernel_factor`.
-* `arXiv:2201.02518v1`, Section 3 (lines 555–590) and Section 4 (lines 645–647):
+* `arXiv:2201.02518v2`, Section 3 (lines 555–590) and Section 4 (lines 645–647):
   `one_add_X_sq_sub_X_mul_skewRoot2Series_mul_skewInvRoot1Series`,
   `one_sub_X_mul_skewRoot2Series`, `one_sub_laurentZ_mul_skewRoot1_div_laurentZ`,
   `tsum_pow_skewInvRoot1Series`, `tsum_pow_add_skewInvRoot1Series`,
   `tsum_even_pow_add_two_skewInvRoot1Series`.
-* `arXiv:2201.02518v1`, Section 3 (lines 593–619) and Theorem 1 (lines 632–640):
+* `arXiv:2201.02518v2`, Section 3 (lines 593–619) and Theorem 1 (lines 632–640):
   `skewClosedF0`, `skewClosedF0_linear_eq`, `skewClosedExcursion`, `skewClosedExcursion_eq`,
   `skewClosedOpen`, `skewClosedOpen_eq`, `trunc_skewClosedF0`, `trunc_skewClosedExcursion`,
   `trunc_skewClosedOpen`, `map_coeff_skewClosedF0_range`,
@@ -83,7 +83,7 @@ analytic-combinatorial core of Sections 3 and 4 of Helmut Prodinger,
 
 ## Formalization Notes
 
-* In Section 3 (`main.tex`, line 594 of `arXiv:2201.02518v1`), the displayed rationalized formula
+* In Section 3 (`main.tex`, line 594 of `arXiv:2201.02518v2`), the displayed rationalized formula
   for $f_0$ prints a minus sign before $(1 - z^2 - z^3)\sqrt{1 - 6z^2 + 5z^4}$ in the numerator
   (`skewPrintedTypoF0`), which has constant coefficient $0$ (`constantCoeff_skewPrintedTypoF0`)
   instead of $1$. Solving the linear equation for $f_0$ gives a plus sign before

@@ -64,7 +64,7 @@ interpolation, exponential enstrophy bound, and uniform-in-time absorbing ball o
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{subsec:reg1}`, and `\label{ee3c}`.
+  * Section 6.2, and Eq. (4.9).
 
 ## Formalization Notes
 
@@ -90,8 +90,8 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_one_two {P : DimensionlessIT
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) {t : ℝ} (ht : t ∈ U) :
     HasDerivAt (fun τ ↦ sobolevH 1 (u τ))
-      (2 * (P.α₀ * sobolevH 1 (u t) - P.Re_ν⁻¹ * sobolevH 2 (u t) -
-        P.Re_β * ∫ x in unitPeriodicBox 2,
+      (2 * (P.α₀ * sobolevH 1 (u t) - P.Reν⁻¹ * sobolevH 2 (u t) -
+        P.Reβ * ∫ x in unitPeriodicBox 2,
           planarVorticity (u t) x *
             planarVorticity (fun y ↦ ‖u t y‖ ^ 2 • u t y) x)) t := by
   have hd1 := hsol.hasDerivAt_unitSobolevEnergy hU ht 1
@@ -125,8 +125,8 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_one_two {P : DimensionlessIT
   have hw_per : IsSpatiallyPeriodic 1 (timeDerivVec u t) := by
     rw [hrhs_eq]
     exact (((((hu_per.const_smul P.α₀).add
-      (hu_per.laplacian.const_smul P.Re_ν⁻¹)).sub
-      ((hu_per.norm.comp (· ^ 2) |>.smul hu_per).const_smul P.Re_β))).sub hc_per).sub
+      (hu_per.laplacian.const_smul P.Reν⁻¹)).sub
+      ((hu_per.norm.comp (· ^ 2) |>.smul hu_per).const_smul P.Reβ))).sub hc_per).sub
       hp_grad_per
   have hibp_w : ∑ α : Fin 1 → Fin 2,
       ∫ x in unitPeriodicBox 2,
@@ -166,18 +166,18 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_one_two {P : DimensionlessIT
       (hu_cd.of_le (by norm_num))
     rw [periodicBox_one, periodicSobolevEnergy_one] at hlap
     rw [hpt, integral_const_mul, ← mul_neg, hlap]
-  have hΔ_visc : -∫ x in unitPeriodicBox 2, ⟪Δ (u t) x, P.Re_ν⁻¹ • Δ (u t) x⟫_ℝ =
-      -P.Re_ν⁻¹ * unitSobolevEnergy 2 (u t) := by
-    have hpt : (fun x ↦ ⟪Δ (u t) x, P.Re_ν⁻¹ • Δ (u t) x⟫_ℝ) =
-        fun x ↦ P.Re_ν⁻¹ * ‖Δ (u t) x‖ ^ 2 := funext fun x ↦ by
+  have hΔ_visc : -∫ x in unitPeriodicBox 2, ⟪Δ (u t) x, P.Reν⁻¹ • Δ (u t) x⟫_ℝ =
+      -P.Reν⁻¹ * unitSobolevEnergy 2 (u t) := by
+    have hpt : (fun x ↦ ⟪Δ (u t) x, P.Reν⁻¹ • Δ (u t) x⟫_ℝ) =
+        fun x ↦ P.Reν⁻¹ * ‖Δ (u t) x‖ ^ 2 := funext fun x ↦ by
       rw [inner_smul_right, real_inner_self_eq_norm_sq]
     have hlap2 := setIntegral_norm_laplacian_sq_periodicBox zero_lt_one hu_per
       (hu_cd.of_le (by norm_num))
     rw [periodicBox_one, periodicSobolevEnergy_one] at hlap2
     rw [hpt, integral_const_mul, hlap2]; ring
   have hΔ_cub : -∫ x in unitPeriodicBox 2,
-      ⟪Δ (u t) x, -(P.Re_β • (‖u t x‖ ^ 2 • u t x))⟫_ℝ =
-      -P.Re_β * ∫ x in unitPeriodicBox 2,
+      ⟪Δ (u t) x, -(P.Reβ • (‖u t x‖ ^ 2 • u t x))⟫_ℝ =
+      -P.Reβ * ∫ x in unitPeriodicBox 2,
         planarVorticity (u t) x * planarVorticity (fun y ↦ ‖u t y‖ ^ 2 • u t y) x := by
     have hF_per : IsSpatiallyPeriodic 1 (fun y ↦ ‖u t y‖ ^ 2 • u t y) := fun y j ↦ by
       dsimp only; rw [hu_per y j]
@@ -188,8 +188,8 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_one_two {P : DimensionlessIT
       exact (((hu_cd.inner ℝ hu_cd).smul hu_cd).of_le (by simp))
     have hcub := neg_setIntegral_planarVorticity_mul_eq_inner_laplacian hu_per hF_per
       (hu_cd.of_le (by norm_num)) hF_cd hdiv
-    have hpt : (fun x ↦ ⟪Δ (u t) x, -(P.Re_β • (‖u t x‖ ^ 2 • u t x))⟫_ℝ) =
-        fun x ↦ (-P.Re_β) * ⟪Δ (u t) x, ‖u t x‖ ^ 2 • u t x⟫_ℝ := funext fun x ↦ by
+    have hpt : (fun x ↦ ⟪Δ (u t) x, -(P.Reβ • (‖u t x‖ ^ 2 • u t x))⟫_ℝ) =
+        fun x ↦ (-P.Reβ) * ⟪Δ (u t) x, ‖u t x‖ ^ 2 • u t x⟫_ℝ := funext fun x ↦ by
       rw [inner_neg_right, inner_smul_right]; ring
     rw [hpt, integral_const_mul, ← hcub]; ring
   have hΔ_conv : ∫ x in unitPeriodicBox 2,
@@ -233,13 +233,13 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_one_two {P : DimensionlessIT
   have h1_int : IntegrableOn (fun x ↦ ⟪Δ (u t) x, P.α₀ • u t x⟫_ℝ) (unitPeriodicBox 2) volume :=
     (hΔ_cont.inner (hu_cd.continuous.const_smul P.α₀)).continuousOn.integrableOn_compact
       (isCompact_unitPeriodicBox 2)
-  have h2_int : IntegrableOn (fun x ↦ ⟪Δ (u t) x, P.Re_ν⁻¹ • Δ (u t) x⟫_ℝ)
+  have h2_int : IntegrableOn (fun x ↦ ⟪Δ (u t) x, P.Reν⁻¹ • Δ (u t) x⟫_ℝ)
       (unitPeriodicBox 2) volume :=
-    (hΔ_cont.inner (hΔ_cont.const_smul P.Re_ν⁻¹)).continuousOn.integrableOn_compact
+    (hΔ_cont.inner (hΔ_cont.const_smul P.Reν⁻¹)).continuousOn.integrableOn_compact
       (isCompact_unitPeriodicBox 2)
-  have h3_int : IntegrableOn (fun x ↦ ⟪Δ (u t) x, P.Re_β • (‖u t x‖ ^ 2 • u t x)⟫_ℝ)
+  have h3_int : IntegrableOn (fun x ↦ ⟪Δ (u t) x, P.Reβ • (‖u t x‖ ^ 2 • u t x)⟫_ℝ)
       (unitPeriodicBox 2) volume :=
-    (hΔ_cont.inner (((hu_cd.continuous.norm.pow 2).smul hu_cd.continuous).const_smul P.Re_β))
+    (hΔ_cont.inner (((hu_cd.continuous.norm.pow 2).smul hu_cd.continuous).const_smul P.Reβ))
       |>.continuousOn.integrableOn_compact (isCompact_unitPeriodicBox 2)
   have h4_int : IntegrableOn
       (fun x ↦ ⟪Δ (u t) x, TauCeti.PDE.directionalConvection (u t) (u t) x⟫_ℝ)
@@ -256,10 +256,10 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_one_two {P : DimensionlessIT
       (isCompact_unitPeriodicBox 2)
   rw [hibp_w, hrhs_eq]
   have hpt : (fun x ↦ ⟪Δ (u t) x,
-        P.α₀ • u t x + P.Re_ν⁻¹ • Δ (u t) x - P.Re_β • (‖u t x‖ ^ 2 • u t x) -
+        P.α₀ • u t x + P.Reν⁻¹ • Δ (u t) x - P.Reβ • (‖u t x‖ ^ 2 • u t x) -
           TauCeti.PDE.directionalConvection (u t) (u t) x - ∇ (p t) x⟫_ℝ) =
-      fun x ↦ ⟪Δ (u t) x, P.α₀ • u t x⟫_ℝ + ⟪Δ (u t) x, P.Re_ν⁻¹ • Δ (u t) x⟫_ℝ -
-        ⟪Δ (u t) x, P.Re_β • (‖u t x‖ ^ 2 • u t x)⟫_ℝ -
+      fun x ↦ ⟪Δ (u t) x, P.α₀ • u t x⟫_ℝ + ⟪Δ (u t) x, P.Reν⁻¹ • Δ (u t) x⟫_ℝ -
+        ⟪Δ (u t) x, P.Reβ • (‖u t x‖ ^ 2 • u t x)⟫_ℝ -
         ⟪Δ (u t) x, TauCeti.PDE.directionalConvection (u t) (u t) x⟫_ℝ -
         ⟪Δ (u t) x, ∇ (p t) x⟫_ℝ := funext fun x ↦ by
     rw [inner_sub_right, inner_sub_right, inner_sub_right, inner_add_right]
@@ -269,8 +269,8 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_one_two {P : DimensionlessIT
   have ha12 := integral_add h1_int h2_int
   dsimp only [Pi.sub_apply, Pi.add_apply] at hs5 hs4 hs3 ha12
   rw [hpt, hs5, hs4, hs3, ha12]
-  have h3_neg : -∫ x in unitPeriodicBox 2, ⟪Δ (u t) x, P.Re_β • (‖u t x‖ ^ 2 • u t x)⟫_ℝ =
-      ∫ x in unitPeriodicBox 2, ⟪Δ (u t) x, -(P.Re_β • (‖u t x‖ ^ 2 • u t x))⟫_ℝ := by
+  have h3_neg : -∫ x in unitPeriodicBox 2, ⟪Δ (u t) x, P.Reβ • (‖u t x‖ ^ 2 • u t x)⟫_ℝ =
+      ∫ x in unitPeriodicBox 2, ⟪Δ (u t) x, -(P.Reβ • (‖u t x‖ ^ 2 • u t x))⟫_ℝ := by
     simp_rw [inner_neg_right, integral_neg]
   linarith [hΔ_lin, hΔ_visc, hΔ_cub, h3_neg, hΔ_conv, hΔ_grad]
 
@@ -281,8 +281,8 @@ theorem IsPeriodicITTSolutionOn.sobolevH_one_energy_identity_two {P : Dimensionl
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) {t : ℝ} (ht : t ∈ U) :
     (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 1 (u τ)) t =
-      P.α₀ * sobolevH 1 (u t) - P.Re_ν⁻¹ * sobolevH 2 (u t) -
-        P.Re_β * ∫ x in unitPeriodicBox 2,
+      P.α₀ * sobolevH 1 (u t) - P.Reν⁻¹ * sobolevH 2 (u t) -
+        P.Reβ * ∫ x in unitPeriodicBox 2,
           planarVorticity (u t) x *
             planarVorticity (fun y ↦ ‖u t y‖ ^ 2 • u t y) x := by
   rw [(hsol.hasDerivAt_sobolevH_one_two hU ht).deriv]
@@ -295,14 +295,14 @@ theorem IsPeriodicITTSolutionOn.sobolevH_one_sharp_inequality_two {P : Dimension
     {u : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) {t : ℝ} (ht : t ∈ U) :
-    (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 1 (u τ)) t + P.Re_ν⁻¹ * sobolevH 2 (u t) ≤
+    (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 1 (u τ)) t + P.Reν⁻¹ * sobolevH 2 (u t) ≤
       P.α₀ * sobolevH 1 (u t) := by
   have hid := hsol.sobolevH_one_energy_identity_two hU ht
   have hcub := neg_setIntegral_planarVorticity_mul_cubic_nonpos (hsol.u_periodic t ht)
     ((hsol.u_spatial_smooth t ht).of_le (by norm_num)) (hsol.div_free t ht)
-  have hmul : -P.Re_β * ∫ x in unitPeriodicBox 2,
+  have hmul : -P.Reβ * ∫ x in unitPeriodicBox 2,
       planarVorticity (u t) x * planarVorticity (fun y ↦ ‖u t y‖ ^ 2 • u t y) x ≤ 0 := by
-    have := mul_nonpos_of_nonneg_of_nonpos P.Re_β_pos.le hcub
+    have := mul_nonpos_of_nonneg_of_nonpos P.Reβ_pos.le hcub
     linarith
   linarith
 
@@ -313,15 +313,15 @@ theorem IsPeriodicITTSolutionOn.sobolevH_one_inequality_two {P : DimensionlessIT
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) {t : ℝ} (ht : t ∈ U) :
     (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 1 (u τ)) t ≤
-      P.α₀ * sobolevH 1 (u t) - (1 / 2 : ℝ) * P.Re_ν⁻¹ * sobolevH 2 (u t) +
-        (1 / 2 : ℝ) * P.Re_β ^ 2 * P.Re_ν *
+      P.α₀ * sobolevH 1 (u t) - (1 / 2 : ℝ) * P.Reν⁻¹ * sobolevH 2 (u t) +
+        (1 / 2 : ℝ) * P.Reβ ^ 2 * P.Reν *
           ∫ x in unitPeriodicBox 2, ‖u t x‖ ^ 6 := by
   have hsharp := hsol.sobolevH_one_sharp_inequality_two hU ht
-  have h2_nn : 0 ≤ P.Re_ν⁻¹ * sobolevH 2 (u t) :=
-    mul_nonneg (inv_nonneg.mpr P.Re_ν_pos.le) (sobolevH_nonneg 2 (u t))
-  have hl6_nn : 0 ≤ (1 / 2 : ℝ) * P.Re_β ^ 2 * P.Re_ν *
+  have h2_nn : 0 ≤ P.Reν⁻¹ * sobolevH 2 (u t) :=
+    mul_nonneg (inv_nonneg.mpr P.Reν_pos.le) (sobolevH_nonneg 2 (u t))
+  have hl6_nn : 0 ≤ (1 / 2 : ℝ) * P.Reβ ^ 2 * P.Reν *
       ∫ x in unitPeriodicBox 2, ‖u t x‖ ^ 6 :=
-    mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (sq_nonneg P.Re_β)) P.Re_ν_pos.le)
+    mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (sq_nonneg P.Reβ)) P.Reν_pos.le)
       (setIntegral_nonneg (measurableSet_unitPeriodicBox 2) fun _ _ ↦ pow_nonneg (norm_nonneg _) 6)
   linarith
 
@@ -470,8 +470,8 @@ theorem IsPeriodicITTSolutionOn.sobolevH_one_le_exp_two {P : DimensionlessITT}
       Real.exp (-2 * P.α₀ * τ) *
         (deriv (fun s ↦ sobolevH 1 (u s)) τ - 2 * P.α₀ * sobolevH 1 (u τ)) ≤ 0 := fun τ hτ ↦ by
     have hsharp := hsol.sobolevH_one_sharp_inequality_two hU (hsub hτ)
-    have h2_nn : 0 ≤ P.Re_ν⁻¹ * sobolevH 2 (u τ) :=
-      mul_nonneg (inv_nonneg.mpr P.Re_ν_pos.le) (sobolevH_nonneg 2 (u τ))
+    have h2_nn : 0 ≤ P.Reν⁻¹ * sobolevH 2 (u τ) :=
+      mul_nonneg (inv_nonneg.mpr P.Reν_pos.le) (sobolevH_nonneg 2 (u τ))
     exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
   have hanti : AntitoneOn Ψ (Set.Icc 0 t) :=
     antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 t)
@@ -678,11 +678,11 @@ theorem IsPeriodicITTSolutionOn.sobolevH_one_le_uniform_two {P : DimensionlessIT
     (hsub : Set.Icc 0 t ⊆ U) :
     sobolevH 1 (u t) ≤
       max (sobolevH 1 (u 0))
-        (P.α₀ * P.Re_ν * max (sobolevH 0 (u 0)) P.activityParam) := by
+        (P.α₀ * P.Reν * max (sobolevH 0 (u 0)) P.activityParam) := by
   let M₀ : ℝ := max (sobolevH 0 (u 0)) P.activityParam
   have hM₀_pos : 0 < M₀ := lt_of_lt_of_le P.activityParam_pos (le_max_right _ _)
   have hH0_le : ∀ τ ∈ Set.Icc 0 t, sobolevH 0 (u τ) ≤ M₀ := fun τ hτ ↦ by
-    have hmax := le_max_of_logistic_deriv hτ.1 P.Re_β_pos
+    have hmax := le_max_of_logistic_deriv hτ.1 P.Reβ_pos
       (f' := fun s ↦ deriv (fun r ↦ sobolevH 0 (u r)) s)
       (fun s _ ↦ sobolevH_nonneg 0 (u s))
       (fun s hs ↦ by
@@ -692,7 +692,7 @@ theorem IsPeriodicITTSolutionOn.sobolevH_one_le_uniform_two {P : DimensionlessIT
       (fun s hs ↦ hsol.logistic_energy_deriv_inequality hU (hsub ⟨hs.1, hs.2.trans hτ.2⟩))
     dsimp only [M₀]
     simpa only [DimensionlessITT.activityParam_def] using hmax
-  have hβ_pos : 0 < P.Re_ν⁻¹ / M₀ := div_pos (inv_pos.mpr P.Re_ν_pos) hM₀_pos
+  have hβ_pos : 0 < P.Reν⁻¹ / M₀ := div_pos (inv_pos.mpr P.Reν_pos) hM₀_pos
   have hres := le_max_of_logistic_deriv (α := P.α₀) ht hβ_pos
     (f' := fun τ ↦ deriv (fun s ↦ sobolevH 1 (u s)) τ)
     (fun τ _ ↦ sobolevH_nonneg 1 (u τ))
@@ -710,13 +710,13 @@ theorem IsPeriodicITTSolutionOn.sobolevH_one_le_uniform_two {P : DimensionlessIT
       have hH2_lb : sobolevH 1 (u τ) ^ 2 / M₀ ≤ sobolevH 2 (u τ) := by
         rw [div_le_iff₀' hM₀_pos]
         exact hlc.trans (mul_le_mul_of_nonneg_right (hH0_le τ hτ) (sobolevH_nonneg 2 (u τ)))
-      have hmul := mul_le_mul_of_nonneg_left hH2_lb (inv_nonneg.mpr P.Re_ν_pos.le)
-      have hdiv_eq : P.Re_ν⁻¹ * (sobolevH 1 (u τ) ^ 2 / M₀) =
-          (P.Re_ν⁻¹ / M₀) * sobolevH 1 (u τ) ^ 2 := by ring
+      have hmul := mul_le_mul_of_nonneg_left hH2_lb (inv_nonneg.mpr P.Reν_pos.le)
+      have hdiv_eq : P.Reν⁻¹ * (sobolevH 1 (u τ) ^ 2 / M₀) =
+          (P.Reν⁻¹ / M₀) * sobolevH 1 (u τ) ^ 2 := by ring
       rw [hdiv_eq] at hmul
       linarith)
-  have heq : P.α₀ / (P.Re_ν⁻¹ / M₀) = P.α₀ * P.Re_ν * M₀ := by
-    have hν0 := P.Re_ν_pos.ne'
+  have heq : P.α₀ / (P.Reν⁻¹ / M₀) = P.α₀ * P.Reν * M₀ := by
+    have hν0 := P.Reν_pos.ne'
     field_simp
   rwa [heq] at hres
 
@@ -729,18 +729,18 @@ theorem IsPeriodicITTSolutionOn.limsup_sobolevH_one_le_two {P : DimensionlessITT
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U) :
     Filter.limsup (fun t ↦ sobolevH 1 (u t)) Filter.atTop ≤
-      P.α₀ * P.activityParam * P.Re_ν := by
+      P.α₀ * P.activityParam * P.Reν := by
   have hcob : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop (fun t ↦ sobolevH 1 (u t)) :=
     Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop
       (Eventually.of_forall fun t ↦ sobolevH_nonneg 1 (u t))
   have hbdd : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun t ↦ sobolevH 1 (u t)) :=
-    ⟨max (sobolevH 1 (u 0)) (P.α₀ * P.Re_ν * max (sobolevH 0 (u 0)) P.activityParam),
+    ⟨max (sobolevH 1 (u 0)) (P.α₀ * P.Reν * max (sobolevH 0 (u 0)) P.activityParam),
       (eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
         hsol.sobolevH_one_le_uniform_two hU ht (fun _ hτ ↦ hsub hτ.1)⟩
   have hbdd0 : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun t ↦ sobolevH 0 (u t)) :=
     ⟨max (sobolevH 0 (u 0)) P.activityParam,
       (eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦ by
-        have hmax := le_max_of_logistic_deriv ht P.Re_β_pos
+        have hmax := le_max_of_logistic_deriv ht P.Reβ_pos
           (f' := fun s ↦ deriv (fun r ↦ sobolevH 0 (u r)) s)
           (fun s _ ↦ sobolevH_nonneg 0 (u s))
           (fun s hs ↦ by
@@ -750,8 +750,8 @@ theorem IsPeriodicITTSolutionOn.limsup_sobolevH_one_le_two {P : DimensionlessITT
           (fun s hs ↦ hsol.logistic_energy_deriv_inequality hU (hsub hs.1))
         rwa [← DimensionlessITT.activityParam_def] at hmax⟩
   refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-  let δ : ℝ := ε / (P.α₀ * P.Re_ν)
-  have hδ : 0 < δ := div_pos hε (mul_pos P.α₀_pos P.Re_ν_pos)
+  let δ : ℝ := ε / (P.α₀ * P.Reν)
+  have hδ : 0 < δ := div_pos hε (mul_pos P.α₀_pos P.Reν_pos)
   have hlim0 := hsol.limsup_sobolevH_zero_le hU hsub
   have hev0 : ∀ᶠ t in Filter.atTop, sobolevH 0 (u t) < P.activityParam + δ :=
     eventually_lt_of_limsup_lt (lt_of_le_of_lt hlim0 (lt_add_of_pos_right _ hδ)) hbdd0
@@ -760,7 +760,7 @@ theorem IsPeriodicITTSolutionOn.limsup_sobolevH_one_le_two {P : DimensionlessITT
   let t₀ : ℝ := max t₁ 0
   let M : ℝ := P.activityParam + δ
   have hM_pos : 0 < M := add_pos P.activityParam_pos hδ
-  have hβ_pos : 0 < P.Re_ν⁻¹ / M := div_pos (inv_pos.mpr P.Re_ν_pos) hM_pos
+  have hβ_pos : 0 < P.Reν⁻¹ / M := div_pos (inv_pos.mpr P.Reν_pos) hM_pos
   have hlim1 := limsup_le_of_logistic_deriv P.α₀_pos hβ_pos
     (f' := fun τ ↦ deriv (fun s ↦ sobolevH 1 (u s)) τ)
     (fun τ _ ↦ sobolevH_nonneg 1 (u τ))
@@ -780,13 +780,13 @@ theorem IsPeriodicITTSolutionOn.limsup_sobolevH_one_le_two {P : DimensionlessITT
       have hH2_lb : sobolevH 1 (u τ) ^ 2 / M ≤ sobolevH 2 (u τ) := by
         rw [div_le_iff₀' hM_pos]
         exact hlc.trans (mul_le_mul_of_nonneg_right h0τ (sobolevH_nonneg 2 (u τ)))
-      have hmul := mul_le_mul_of_nonneg_left hH2_lb (inv_nonneg.mpr P.Re_ν_pos.le)
-      have hdiv_eq : P.Re_ν⁻¹ * (sobolevH 1 (u τ) ^ 2 / M) =
-          (P.Re_ν⁻¹ / M) * sobolevH 1 (u τ) ^ 2 := by ring
+      have hmul := mul_le_mul_of_nonneg_left hH2_lb (inv_nonneg.mpr P.Reν_pos.le)
+      have hdiv_eq : P.Reν⁻¹ * (sobolevH 1 (u τ) ^ 2 / M) =
+          (P.Reν⁻¹ / M) * sobolevH 1 (u τ) ^ 2 := by ring
       rw [hdiv_eq] at hmul
       linarith)
-  have heq : P.α₀ / (P.Re_ν⁻¹ / M) = P.α₀ * P.activityParam * P.Re_ν + ε := by
-    have hν0 := P.Re_ν_pos.ne'
+  have heq : P.α₀ / (P.Reν⁻¹ / M) = P.α₀ * P.activityParam * P.Reν + ε := by
+    have hν0 := P.Reν_pos.ne'
     have hα0 := P.α₀_pos.ne'
     dsimp only [M, δ]
     field_simp

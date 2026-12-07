@@ -1,13 +1,15 @@
-# On Weighted Greedy-type Bases (`arXiv:2205.06839v1`)
+# On Weighted Greedy-type Bases (`arXiv:2205.06839v3`)
 
-Lean 4 formalization of every definition, construction, lemma, proposition, theorem, corollary, and remark in Hung Viet Chu, *"On Weighted Greedy-type Bases"* (`arXiv:2205.06839v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, and all declarations wrapped inside `namespace Papers.arxiv_2205_06839`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of every definition, construction, lemma, proposition, theorem, corollary, and remark in Hung Viet Chu, *"On Weighted Greedy-type Bases"* (`arXiv:2205.06839v3`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, and all declarations wrapped inside `namespace Papers.arxiv_2205_06839`.
 
 ## Source & Attribution
 
 - **Title**: *On Weighted Greedy-type Bases*
 - **Author(s)**: Hung Viet Chu
 - **Copyright**: Copyright © 2022 Hung Viet Chu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.06839 (`arXiv:2205.06839v1`, 2022-05-05); arXiv math.FA (2022)
+- **Source**: https://arxiv.org/abs/2205.06839 (`arXiv:2205.06839v3`, 2022-05-05); arXiv math.FA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -68,11 +70,11 @@ Lean 4 formalization of every definition, construction, lemma, proposition, theo
 
 ## Formalization Notes
 
-This section records statement discrepancies encountered when formalizing Hung Viet Chu, *"On Weighted Greedy-type Bases"* (`arXiv:2205.06839v1`, 2022-05-05, `CC BY 4.0`), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records statement discrepancies encountered when formalizing Hung Viet Chu, *"On Weighted Greedy-type Bases"* (`arXiv:2205.06839v3`, 2022-05-05, `CC BY 4.0`), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Subscript Typo in Proposition 2.5 (`main.tex:249`)
 
-- **Source statement (`main.tex`, line 249, `arXiv:2205.06839v1`)**:
+- **Source statement (`main.tex`, line 249, `arXiv:2205.06839v3`)**:
   For a $\mathbf{K}_s$-suppression unconditional basis $(e_n)_{n=1}^\infty$ and fixed $N \in \mathbb{N}$, Proposition 2.5 states:
   > *"For any scalars $a_1, \ldots, a_N, b_1, \ldots, b_N$ so that either $a_0 = 0$ or $\mathrm{sgn}(a_n) = \mathrm{sgn}(b_n)$ and $|a_n| \leqslant |b_n|$ for all $1 \le n \le N$, we have $\|\sum_{n=1}^N a_n e_n\| \le \mathbf{K}_s \|\sum_{n=1}^N b_n e_n\|$."*
 - **Discrepancy**: In the paper's 1-indexed notation ($1 \le n \le N$), `$a_0 = 0$` is a subscript typographical error for the coordinate-wise alternative `$a_n = 0$` (for each index $n$, either $a_n = 0$ or $\mathrm{sgn}(a_n) = \mathrm{sgn}(b_n)$ and $|a_n| \le |b_n|$), as used in the cited `[AW, Proposition 2.1]`. Taking literally a single vanishing scalar (`a 0 = 0` in 0-indexed coordinates) while leaving remaining coordinates unconstrained violates the inequality.

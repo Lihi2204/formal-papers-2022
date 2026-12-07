@@ -33,7 +33,7 @@ Riemannian isometry whose pullback $C(f) = f \circ \varphi$ exactly transfers sc
 functions $C(F_{N,r}) = F_{M,r}$, and $Q$ is a complex-linear bundle morphism over $\varphi$
 (`IsBundleMapOver`) transferring the descriptor gradients $Q(\nabla_M F_{M,r}) = \nabla_N F_{N,r}$.
 Whenever the descriptor gradients $\{\nabla_M F_{M,r}(p)\}$ span $T_p M$ over $\mathbb{R}$ on a
-dense subset of $M$, $(C, Q)$ satisfies the weak gradient equation Eq.~\eqref{eq:defdT}, $Q$
+dense subset of $M$, $(C, Q)$ satisfies the weak gradient equation Eq. (2), $Q$
 equals the pushforward $\mathrm{d}\varphi$, and $\varphi$ is everywhere orientation-preserving.
 When $M$ is connected, spanning $T_{p_0} M$ over $\mathbb{R}$ at even a single point $p_0 \in M$
 forces $\varphi$ to be everywhere orientation-preserving.
@@ -559,7 +559,7 @@ be a Riemannian isometry whose pullback `C(f) = f ∘ φ` transfers scalar descr
 `C(F_{N,r}) = F_{M,r}`, and let `Q` be a complex-linear bundle morphism over `φ` satisfying
 `Q (∇_M F_{M,r}) = ∇_N F_{N,r}`. If the descriptor gradients `{∇_M F_{M,r}(p)}` span `T_p M`
 over `ℝ` on a dense subset of `M`, then `Q = pushforwardVectorField φ.toDiffeomorph`,
-`(C, Q)` satisfies the weak gradient relation Eq.~\eqref{eq:defdT} (`PushforwardInnerEq`), and `φ`
+`(C, Q)` satisfies the weak gradient relation Eq. (2) (`PushforwardInnerEq`), and `φ`
 is everywhere orientation-preserving. -/
 theorem correlation_of_functional_map_blocks
     [T2Space M]

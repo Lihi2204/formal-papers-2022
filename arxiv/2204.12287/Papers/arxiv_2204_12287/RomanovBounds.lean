@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,48 +23,48 @@ import Mathlib.Topology.Order.IntermediateValue
 import Papers.arxiv_2204_12287.LinearClustersDensity
 
 /-!
-# Quantitative Romanov-Type Representation Bounds (Theorem `\ref{thm1}` and Corollary `\ref{cor1}`)
+# Quantitative Romanov-Type Representation Bounds (Theorem 1.1 and Corollary 1.2)
 
-This module formalizes Theorem `\ref{thm1}`, Erdős's 1950 representation-function conjecture,
-Corollary `\ref{cor1}`, and its specialization remarks (`a_i = 2^i` and `a_i = 2^{p_i}`) from
+This module formalizes Theorem 1.1, Erdős's 1950 representation-function conjecture,
+Corollary 1.2, and its specialization Remark 1.1 (`a_i = 2^i` and `a_i = 2^{p_i}`) from
 Sections 1 and 4 of Yong-Gao Chen and Yuchen Ding, *Quantitative results of the Romanov type
-representation functions* (`arXiv:2204.12287`), inside `Papers.arxiv_2204_12287.Romanov`.
+representation functions* (`arXiv:2204.12287v4`), inside `Papers.arxiv_2204_12287.Romanov`.
 
 All results derive from `LinearClusters.theorem_M` (via the allowlisted Maynard dense-clusters
 megatheorem `Int.maynard_dense_clusters`). Quantitative density corollaries
-(`Corollary \ref{cor1a}`, `Corollary \ref{cor2}`, and Remark) and Section 6 conditional
+(Corollary 1.3, Corollary 1.4, and Remark 1.2) and Section 6 conditional
 consequences of `Nat.QuantitativeDicksonConjecture` live in
 `Papers.arxiv_2204_12287.RomanovCorollaries`.
 
 ## Main declarations
 
-- `Papers.arxiv_2204_12287.Romanov.theorem_1`: Theorem `\ref{thm1}` giving at least
+- `Papers.arxiv_2204_12287.Romanov.theorem_1`: Theorem 1.1 giving at least
   $x^{1/\alpha} \exp(-c (\log x)^\alpha)$ integers $n \in [(x \log\log x)^{1/\alpha},
   2 (x \log\log x)^{1/\alpha})$ with at least $c' \log\log n$ representations
   $\ell_i n = p + a_i$.
 - `Papers.arxiv_2204_12287.Romanov.theorem_1_seq`: sequence-index variant of `theorem_1`.
 - `Papers.arxiv_2204_12287.Romanov.erdos_1950_conjecture`: Erdős's 1950 representation-function
   conjecture deduced from `theorem_1`.
-- `Papers.arxiv_2204_12287.Romanov.corollary_cor1`: Corollary `\ref{cor1}` showing
+- `Papers.arxiv_2204_12287.Romanov.corollary_cor1`: Corollary 1.2 showing
   $\limsup_{n \to \infty} f_{\mathscr{A}, \mathscr{L}}(n) / \log\log n > 0$.
 - `Papers.arxiv_2204_12287.Romanov.remark_cor1_erdos`,
-  `Papers.arxiv_2204_12287.Romanov.remark_cor1_prime_exp`: Remark following Corollary `\ref{cor1}`
+  `Papers.arxiv_2204_12287.Romanov.remark_cor1_prime_exp`: Remark 1.1 following Corollary 1.2
   specializing to $a_i = 2^i$ (Erdős) and $a_i = 2^{p_i}$ (Ding--Zhou).
 
 ## Source correspondence
 
 - `main.tex`:
   - Section 1, Conjecture (Erdős 1950) (lines 184–189): `erdos_1950_conjecture`.
-  - Section 1, Theorem `\ref{thm1}` (lines 221–230) and Section 4 proof (lines 899–947):
+  - Section 1, Theorem 1.1 (lines 221–230) and Section 4 proof (lines 899–947):
     `theorem_1`.
-  - Section 1, Corollary `\ref{cor1}` (lines 238–243) and Section 4 proof (lines 950–964):
+  - Section 1, Corollary 1.2 (lines 238–243) and Section 4 proof (lines 950–964):
     `corollary_cor1`.
-  - Section 1, Remark after Corollary `\ref{cor1}` (lines 245–250): `remark_cor1_erdos`,
+  - Section 1, Remark 1.1 after Corollary 1.2 (lines 245–250): `remark_cor1_erdos`,
     `remark_cor1_prime_exp`.
 
 ## Formalization Notes
 
-None. (In the proof of Theorem `\ref{thm1}` at `main.tex` lines 939–944, shifting $n \in [X, 2X)$
+None. (In the proof of Theorem 1.1 at `main.tex` lines 939–944, shifting $n \in [X, 2X)$
 to $\tilde{n} = n + a_t$ can push at most $a_t \le x$ integers across $2X$; removing those at most
 $x = o(X \exp(-C_0 (\log X)^\alpha))$ indices preserves the stated bound.)
 -/
@@ -316,9 +316,9 @@ private lemma limsup_ereals_pos_of_frequently {f : ℕ → ℝ} {c : ℝ} (hc : 
     · exact Filter.isBoundedUnder_of ⟨⊤, fun _ ↦ le_top⟩
   exact lt_of_lt_of_le (EReal.coe_pos.mpr hc) hc_le
 
-/-! ### 2. Theorem `\ref{thm1}` and Erdős's 1950 Conjecture -/
+/-! ### 2. Theorem 1.1 and Erdős's 1950 Conjecture -/
 
-/-- **Theorem `\ref{thm1}`** (`main.tex` lines 221–230): for $0 < \alpha < 1/4$, there exist
+/-- **Theorem 1.1** (`main.tex` lines 221–230): for $0 < \alpha < 1/4$, there exist
 positive constants $c, c'$ and $x_0 \ge e^{e^2}$ depending only on $\alpha$ such that for all
 $x \ge x_0$ and any $t > (\log x)^\alpha$ pairs $(a_i, \ell_i)$ of positive integers with
 $a_1 < \dots < a_t \le x$, $1 \le \ell_i < 0.9 \log\log x$, and $\gcd(\ell_i, a_i) = 1$, there are
@@ -868,9 +868,9 @@ theorem erdos_1950_conjecture (c_bound : ℝ) :
   refine ⟨n, hc'_bound.trans_le ?_⟩
   simpa only [one_mul] using hn.2
 
-/-! ### 3. Corollaries `\ref{cor1}`, `\ref{cor1a}`, `\ref{cor2}` and Remarks -/
+/-! ### 3. Corollaries 1.2, 1.3, 1.4 and Remarks -/
 
-/-- **Corollary `\ref{cor1}`** (`main.tex` lines 238–243, standing coprimality `(a_i, \ell_i) = 1`
+/-- **Corollary 1.2** (`main.tex` lines 238–243, standing coprimality `(a_i, \ell_i) = 1`
 from lines 118 and 234): if $\alpha > 0$, $\mathscr{A} = \{a_1 < a_2 < \dots\}$ satisfies
 $\mathscr{A}(m) > (\log m)^\alpha$ for infinitely many $m$, and $\ell_m < 0.9 \log\log m$ for
 sufficiently large $m$ with $\gcd(a_i, \ell_i) = 1$, then there exists $c' > 0$ such that
@@ -1003,7 +1003,7 @@ private lemma log_two_lt_one_romanov : Real.log 2 < 1 := by
     nlinarith
   simpa [Real.log_exp] using Real.log_lt_log zero_lt_two h_two
 
-/-- **Remark after Corollary `\ref{cor1}` (Erdős 1950)** (`main.tex` lines 245–247): taking
+/-- **Remark after Corollary 1.2 (Erdős 1950)** (`main.tex` lines 245–247): taking
 $a_i = 2^{i+1}$ and $\ell_i = 1$ in `corollary_cor1` recovers Erdős's theorem
 $\limsup_{n \to \infty} f(n) / \log\log n > 0$. -/
 theorem remark_cor1_erdos :
@@ -1056,7 +1056,7 @@ theorem remark_cor1_erdos :
     rw [extRepFun_const_one, ← erdosRepFun_eq_addRepFun]
   simpa only [heq] using hcor
 
-/-- **Remark after Corollary `\ref{cor1}` (Ding--Zhou)** (`main.tex` lines 247–250): taking
+/-- **Remark after Corollary 1.2 (Ding--Zhou)** (`main.tex` lines 247–250): taking
 $a_i = 2^{p_i}$ and $\ell_i = 1$ in `corollary_cor1` proves
 $\limsup_{n \to \infty} f_{2^{\mathbb{P}}}(n) / \log\log n > 0$. -/
 theorem remark_cor1_prime_exp :

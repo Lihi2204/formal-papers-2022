@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalizes Figure 1's flight-path angle geometry and Section 2.2 (*"Kepler's Equation and the
 Hodograph"*, Equations 13–21) of John A. Christian, *"Initial Orbit Determination from Only Heading
-Measurements"* (`arXiv:2210.10120v1`):
+Measurements"* (`arXiv:2210.10120v2`):
 
 1. **Flight-path angle and local horizontal decomposition (Figure 1, `main.tex:169–174`)**:
    - `radialUnitDir`, `localHorizontalDir`, `flightPathAngle`: radial unit vector

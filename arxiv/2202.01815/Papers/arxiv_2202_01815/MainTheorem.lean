@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v1),
+Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v4),
 https://arxiv.org/abs/2202.01815. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import Mathlib.Tactic
 # Main Theorem and Sharpness of the Ratio $4 / 21$
 
 This module completes the formalization of Marek Lassak, *Position of the centroid of a planar
-convex body* (`arXiv:2202.01815v1`, Section 2, Theorem and sharpness example):
+convex body* (`arXiv:2202.01815v4`, Section 2, Theorem and sharpness example):
 
 - Preservation of `canonicalHexagon` and `starOverCanonicalHexagon` under horizontal Steiner
   symmetrization across `x = 0` (`steinerSymmetral_canonicalHexagon`,
@@ -43,17 +43,17 @@ convex body* (`arXiv:2202.01815v1`, Section 2, Theorem and sharpness example):
   `Papers.«arxiv-2202.01815».not_part7_outerCap_cenY_le`,
   `Papers.«arxiv-2202.01815».not_part8_wing_centroid_and_le`:
   geometric counterexamples on genuine inscribed planar convex bodies for intermediate printed
-  claims in Section 2, Parts 5, 7, and 8 of `arXiv:2202.01815v1`.
+  claims in Section 2, Parts 5, 7, and 8 of `arXiv:2202.01815v4`.
 
 ## Source correspondence
 
-- `arXivCentroid.tex` (`arXiv:2202.01815v1`, Section 2, Theorem
+- `arXivCentroid.tex` (`arXiv:2202.01815v4`, Section 2, Theorem
   and concluding sharpness remark).
 
 ## Formalization notes
 
 See `README.md#formalization-notes` for all six intermediate printed proof discrepancies in
-`arXiv:2202.01815v1` (Parts 3, 5, 7, and 8); `not_part5_wing_centroid_and_eq8`,
+`arXiv:2202.01815v4` (Parts 3, 5, 7, and 8); `not_part5_wing_centroid_and_eq8`,
 `not_part7_outerCap_cenY_le`, and `not_part8_wing_centroid_and_le` witness the geometric
 discrepancies in Parts 5, 7, and 8 directly on genuine inscribed convex bodies.
 -/
@@ -431,7 +431,7 @@ private theorem cenY_le_four_div_21_of_inscribed_canonicalHexagon
 
 /-! ### Main Theorem and Sharpness -/
 
-/-- **Main Theorem** (`arXiv:2202.01815v1`, Section 2): For every planar convex body
+/-- **Main Theorem** (`arXiv:2202.01815v4`, Section 2): For every planar convex body
 $A \subset \mathbb{R}^2$ and every affine-regular hexagon $H_A$ inscribed in $A$ with center $c$,
 the centroid of $A$ belongs to the homothety $\frac{4}{21} H_A$ centered at $c$. -/
 theorem centroid_mem_homothety_hexagon
@@ -781,7 +781,7 @@ private lemma lassakHeptagon_standing_hyps {w z : ℝ} (hw : w ∈ Set.Icc (1 : 
     exact ⟨hp.2.2.2.1, hp.2.2.2.2.1⟩
   exact ⟨h_body, h_insc, h_upper, h_sym, h_supp⟩
 
-/-- Sharpness witness (`arXiv:2202.01815v1`, Section 2): `sharpnessPentagon` is a planar convex
+/-- Sharpness witness (`arXiv:2202.01815v4`, Section 2): `sharpnessPentagon` is a planar convex
 body with `canonicalHexagon` inscribed at center `0` and centroid `(0, 4 / 21)` on the boundary of
 `(4 / 21) • canonicalHexagon`. -/
 theorem exists_sharpness_pentagon :
@@ -812,7 +812,7 @@ theorem exists_sharpness_pentagon :
     · simp [hcenY, canonicalHexagonVertices_def]; norm_num
   exact ⟨hP_body, h_insc, hcent_eq⟩
 
-/-- Optimality of $4 / 21$ (`arXiv:2202.01815v1`, Section 2): no smaller nonnegative homothety
+/-- Optimality of $4 / 21$ (`arXiv:2202.01815v4`, Section 2): no smaller nonnegative homothety
 ratio $r < 4 / 21$ contains the centroid of every planar convex body relative to an inscribed
 affine-regular hexagon. -/
 theorem four_div_21_optimal (r : ℝ) (hr : 0 ≤ r)
@@ -831,7 +831,7 @@ theorem four_div_21_optimal (r : ℝ) (hr : 0 ≤ r)
   norm_num at h1
   nlinarith
 
-/-! ### Geometric counterexamples for printed intermediate proof claims in `arXiv:2202.01815v1` -/
+/-! ### Geometric counterexamples for printed intermediate proof claims in `arXiv:2202.01815v4` -/
 
 /-- Counterexample for Section 2, Part 5 (Eq. (8)) at $w = 7/4 \in [w_0, 2]$: the right wing
 $W_1 = a_1 a_6 p_1(z_w)$ does not have vertical centroid $(z_w \frac{2 - 2w}{w} + 1) / 2$, and that

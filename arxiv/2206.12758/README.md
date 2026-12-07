@@ -1,4 +1,6 @@
-# Central Products and the Chermak–Delgado Lattice (`arXiv:2206.12758v1`)
+# Central Products and the Chermak–Delgado Lattice (`arXiv:2206.12758v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 (`v4.36.0`, `module` system) of every compiled mathematical theorem,
 proposition, lemma, corollary, and concrete witness appearing before `\end{document}` in
@@ -9,7 +11,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no ad
 ## Formalization Notes
 
 Source: William Cocke and Ryan McCulloch, *Central Products and the Chermak–Delgado Lattice*
-(`arXiv:2206.12758v1`, *Journal of Pure and Applied Algebra* 2024, DOI
+(`arXiv:2206.12758v3`, *Journal of Pure and Applied Algebra* 2024, DOI
 <https://doi.org/10.1016/j.jpaa.2024.107769>; compiled `updates.tex`).
 
 ### Minor Formalization Notes (Non-Formalization notes)
@@ -42,7 +44,7 @@ reading the Lean proofs are:
 - **Authors**: William Cocke, Ryan McCulloch
 - **Copyright Notice**: Copyright © 2022–2024 William Cocke and Ryan McCulloch (retained under the
   Creative Commons Attribution 4.0 International License)
-- **Source Preprint & Publication**: `arXiv:2206.12758v1`
+- **Source Preprint & Publication**: `arXiv:2206.12758v3`
   (<https://arxiv.org/abs/2206.12758>); published in *Journal of Pure and Applied Algebra*
   (2024-12-01), DOI <https://doi.org/10.1016/j.jpaa.2024.107769>
 - **Source License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Max Sklar, "Relative Probability on Finite Outcome Spaces: A Systematic Examination of its
-Axiomatization, Properties, and Applications", arXiv:2212.14555 (v1),
+Axiomatization, Properties, and Applications", arXiv:2212.14555 (v3),
 https://arxiv.org/abs/2212.14555. Original paper copyright (c) 2022 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -12,11 +12,11 @@ See README.md. -/
 public import Papers.arxiv_2212_14555.Events
 
 /-!
-# Composing Relative Probability Functions (`arXiv:2212.14555v1`)
+# Composing Relative Probability Functions (`arXiv:2212.14555v3`)
 
 Formalization of Section 7 (`\section{Composing Relative Probability Functions}`) of Max Sklar,
 *Relative Probability on Finite Outcome Spaces: A Systematic Examination of its Axiomatization,
-Properties, and Applications* (`main.tex`, `arXiv:2212.14555v1`,
+Properties, and Applications* (`main.tex`, `arXiv:2212.14555v3`,
 lines 1022–1144).
 
 ## Main declarations
@@ -39,7 +39,7 @@ lines 1022–1144).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.14555v1`, Section 7, lines 1022–1144):
+- `main.tex` (`arXiv:2212.14555v3`, Section 7, lines 1022–1144):
   - Branch mass & composition rule (`main.tex:1024-1071`):
     `branchMass`, `outcomeToSpace`, `composeFun`, `composeFun_same`, `composeFun_of_ne`.
   - First theorem (`main.tex:1074-1076`): `composeRPF`, assuming each component `P k` is totally

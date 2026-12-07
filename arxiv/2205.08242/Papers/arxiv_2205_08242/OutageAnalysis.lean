@@ -11,13 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2205_08242.Optimization
-public import Papers.arxiv_2205_08242.ProductMoments
 public import Papers.arxiv_2205_08242.SystemModel
 public import TauCeti.Probability.Distributions.Gamma.Cdf
 public import TauCeti.Probability.Distributions.Gamma.Sum
 public import TauCeti.Probability.Distributions.Gaussian.Cdf
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2205_08242.ProductMoments
 import TauCeti.Probability.Cdf
 import TauCeti.Probability.Distributions.Gamma.PDF
 

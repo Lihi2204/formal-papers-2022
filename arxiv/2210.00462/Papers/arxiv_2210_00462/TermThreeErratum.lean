@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,6 @@ module
 
 public import PaperLib.NumericalAnalysis.Approximation.Kernel
 public import PaperLib.NumericalAnalysis.ScatteredData.PowerFunctionBound
-public import Papers.arxiv_2210_00462.Defs
 public import Papers.arxiv_2210_00462.GaussianRBF1D
 public import Papers.arxiv_2210_00462.GaussianWitnesses
 
@@ -21,17 +20,18 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2210_00462.Defs
 import Papers.arxiv_2210_00462.PopulationCalculus
 import Papers.arxiv_2210_00462.RKHSBounds
 import Papers.arxiv_2210_00462.TruncatedSteinIBP
 
 /-!
-# Source Erratum Counterexample for Truncated Integration by Parts (`\label{eq:termthreemore}`)
+# Source Erratum Counterexample for Truncated Integration by Parts (Eq. (40))
 
 Compiling 1D Gaussian counterexample refuting the reversed-sign integrand
-$+\langle \nabla V(x), g_n(x)\rangle$ printed in `\label{eq:termthreemore}`
+$+\langle \nabla V(x), g_n(x)\rangle$ printed in Eq. (40)
 (`iclr2023_conference.tex:739-751`) of *Improved Stein Variational Gradient Descent with Importance
-Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
+Weights* (`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik), proved under s
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:739-752` (`\label{eq:termthreemore}`): sign counterexample on term $III$.
+* `iclr2023_conference.tex:739-752` (Eq. (40)): sign counterexample on term $III$.
 -/
 
 public section
@@ -383,7 +383,7 @@ private lemma termthreemore_J_lower_bound :
     rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; ring
   exact ⟨hJ_int, by rw [hJ_val, hJ_split]; linarith [hIic_eq, hJ_pos_gt]⟩
 
-/-- **Errata counterexample (`iclr2023_conference.tex:739-751`, `\label{eq:termthreemore}`)**
+/-- **Errata counterexample (`iclr2023_conference.tex:739-751`, Eq. (40))**
 refuting the wrong-sign integral $III = \int (\rho_n/\pi)^\beta (\langle \nabla V, g_n\rangle +
 \mathrm{div}(g_n))\, d\rho_n$: at `β = -1/2`, `ρ = gaussian1D 10 1`, `π = stdGaussian1D`,
 `potentialQuad1D x = (x 0)^2 / 2`, `M = Real.exp 25`, and `C5 = 5 * Real.exp 25`, all assumptions

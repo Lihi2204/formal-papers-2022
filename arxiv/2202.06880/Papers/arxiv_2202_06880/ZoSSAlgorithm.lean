@@ -50,7 +50,7 @@ conditioning, and tower-law stability unrolling for the single-query Zeroth-Orde
 Formalizes Section 2, Lemma 1, Lemma 2, Definition 1, and the
 conditional stability recurrence (Lemma 3 / `\eqref{eq:Recur_sol_R}` and Appendix
 ) of Nikolakakis, Haddadpour, Kalogerias, and Karbasi,
-*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v1`).
+*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v2`).
 
 ## Formalization Notes
 

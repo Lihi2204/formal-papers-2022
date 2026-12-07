@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Albright, Kimberly P. Hadaway, Ari
    Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix, "On the Edge Derivative
-   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v1,
+   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v2,
    https://arxiv.org/abs/2211.01495. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2211_01495.RationalCore
 
 Formalization of Example `\ref{derivatives}` / Figures `\ref{fig:ex1}` and `\ref{fig:fuzzy paw}`
 from *On the Edge Derivative of the Normalized Laplacian with Applications to Kemeny's Constant*
-(`arXiv:2211.01495v1`), under standard Lean axioms:
+(`arXiv:2211.01495v2`), under standard Lean axioms:
 
 - Definition of `fuzzyPawGraph` on `Fin 5` (triangle `{0, 1, 2}` with two pendant leaves `3, 4`
   attached to `2`), connectivity, degrees `(2, 2, 4, 1, 1)`, true twins `{0, 1}`, and false twins

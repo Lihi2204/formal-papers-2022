@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,11 +30,10 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Differentiable Regularizers and Classical Critical Points (`arxiv-2207.14480`)
 
-Formalization of Section 3.1 of Obmann–Haltmeier, *Convergence analysis of critical point
-regularization with non-convex regularizers* (`arXiv:2207.14480`): repaired differentiable
-existence, stability, convergence, and normality, the norm-power
-discrepancy annihilator result, and a jointly non-vacuous
-infinite-dimensional `ℓ²(ℕ)` witness.
+Formalization of Section 3.3 (`main.tex:656-698`) of Obmann–Haltmeier, *Convergence analysis of
+critical point regularization with non-convex regularizers* (`arXiv:2207.14480`): repaired
+differentiable existence, stability, convergence, and normality, the norm-power discrepancy
+annihilator result, and a jointly non-vacuous infinite-dimensional `ℓ²(ℕ)` witness.
 
 ## Main declarations
 
@@ -51,10 +50,10 @@ infinite-dimensional `ℓ²(ℕ)` witness.
   `Papers.arxiv_2207_14480.lemma_convergence_of_normPow`.
 * `Papers.arxiv_2207_14480.l2Regularization_witness`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`main.tex`, Section 3.1: repaired `\label{prop:convergence}` and
-repaired `\label{lemma:convergence}`. See `README.md#formalization-notes`.
+`main.tex`, Section 3.3: repaired Proposition 3.8 (`main.tex:662-674`) and
+Lemma 3.9 (`main.tex:689-692`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -405,7 +404,8 @@ theorem classicalCrit_normality_of_convex (hcond : CriticalPointRegCond X Y S R 
   exact classicalCrit_normality_of_monotone hcond hS_diff hR'_wcont hR'_sub hR'_mono hsol
     hy hα_pos hα_lim hδα hz_norm hz_nonpos hσ hxPlus
 
-/-- **Repaired differentiable proposition (`\label{prop:convergence}`, bundled statement).** -/
+/-- **Repaired differentiable proposition (Proposition 3.8, `main.tex:662-674`, bundled
+statement).** -/
 theorem prop_convergence (hcond : CriticalPointRegCond X Y S R φ p)
     {S' : X → Y → StrongDual ℝ X} {R' : X → StrongDual ℝ X}
     (hS_diff : ∀ x y', HasFDerivAt (fun u ↦ S u y') (S' x y') x)
@@ -474,7 +474,7 @@ private lemma normDiscrepancy_hasFDerivAt_and_ker {X Y : Type*}
   refine ⟨hcomp.differentiableAt, fun x₀ hx₀ ↦ ?_⟩
   rw [hcomp.fderiv, ContinuousLinearMap.comp_apply, hx₀, map_zero]
 
-/-- **Repaired Lemma `\label{lemma:convergence}`.** For `S x y' = (1 / p) * ‖K x - y'‖ ^ p`
+/-- **Repaired Lemma 3.9 (`main.tex:689-692`).** For `S x y' = (1 / p) * ‖K x - y'‖ ^ p`
 with differentiable `‖·‖ ^ p`, any weak limit `xPlus` satisfies `(-R' xPlus) ∈ ker(K)^⊥`
 directly without needing weak continuity of `S'` or the `liminf` hypothesis of the differentiable
 normality criterion. -/
@@ -574,7 +574,7 @@ theorem lemma_convergence_of_normPow {X Y : Type*}
   have hcond : CriticalPointRegCond X Y (fun x y' ↦ (1 / p) * ‖K x - y'‖ ^ p) R φ p := by
     simpa only [ContinuousLinearMap.id_apply] using criticalPointRegCond_of_scaledNormPow K
       (ContinuousLinearMap.id ℝ Y) (div_nonneg zero_le_one (zero_lt_one.trans hp).le) hp.le hrefl
-      hR_nonneg hφ_nonneg hR_wlsc (fun x ↦ ⟨R' x, hR'_sub x⟩)
+      hR_nonneg hφ_nonneg hR_wlsc (isRelSubdiff_iff.mpr fun x ↦ ⟨R' x, hR'_sub x⟩)
       (fun α hα yδ ↦ by simpa only [ContinuousLinearMap.id_apply] using hcoerc α hα yδ)
   exact lemma_convergence K hnorm_diff hcond hR'_wcont hR'_sub hsol hy hα_pos hα_lim hδα
     hz_norm hz_nonpos
@@ -712,7 +712,7 @@ private lemma l2_hcond : CriticalPointRegCond L2Seq L2Seq l2S l2R l2φ 2 := by
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 : ℝ) ≤ 2)
     TauCeti.surjective_inclusionInDoubleDual_of_innerProductSpace
     (fun x ↦ by dsimp [l2R, l2Quartic]; positivity) (fun x ↦ l2φ₀_nn (x 0)) hR_wlsc
-    (fun x ↦ ⟨l2R' x, l2_hR'_sub x⟩)
+    (isRelSubdiff_iff.mpr fun x ↦ ⟨l2R' x, l2_hR'_sub x⟩)
     (fun α hα yδ ↦ by simpa only [ContinuousLinearMap.id_apply] using hcoerc α hα yδ)
   rwa [show (fun x y' : L2Seq ↦ (1 / 2 : ℝ) * ‖ContinuousLinearMap.id ℝ L2Seq
     (l2K x - y')‖ ^ (2 : ℝ)) = l2S from by ext x y'; simp [l2S]] at hc

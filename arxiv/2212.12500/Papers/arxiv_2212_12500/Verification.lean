@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,18 +20,21 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Boundary Reduction for Three-Point Sawin Gap (`arxiv-2212.12500`)
 
 Analytic concavity reduction for the 4-parameter three-point Sawin entropy gap across distributions
-supported on `{a₁, a₂, 1}` with `0 ≤ a₁ ≤ 1 / 4` and `a₁ ≤ a₂ ≤ 1 / 2` at `(α₀, c₀)`, reducing
+supported on `{a₁, a₂, 1}` with `0 ≤ a₁ ≤ 1 / 4` and `a₁ ≤ a₂ ≤ 1 / 2` for general `(α, c)` with
+`α ≤ 1` and `c < 1 / 2` (in particular `(α₀, c₀)` and `(alphaOpt b₂, cOfRoot b₂)`), reducing
 general feasibility to three boundary/crease families (`p₁ = 0 ∨ p₂ = 0`, `p₃ = 0`, and
 `p₁ = 1 - 2 * p₃ ∧ p₂ = p₃`) under standard Lean axioms.
 
 ## Main declarations
 
-* `threePointSawinGap_nonneg_of_families`: exact analytic concavity reduction from general
-  4-parameter 3-point distributions on `{a₁, a₂, 1}` to the three boundary/crease families.
+* `threePointSawinGap_nonneg_of_families_gen`, `threePointSawinGap_nonneg_of_families`: exact
+  analytic concavity reduction from general 4-parameter 3-point distributions on `{a₁, a₂, 1}` to
+  the three boundary/crease families.
 
 ## Source correspondence
 
-* `UCconj.tex:398-414`: `threePointSawinGap_nonneg_of_families`.
+* `main.tex:590-605`: `threePointSawinGap_nonneg_of_families_gen`,
+  `threePointSawinGap_nonneg_of_families`.
 -/
 
 public section
@@ -332,17 +335,17 @@ private lemma psiExp_midpoint_nonpos {a₁ a₂ : ℝ}
     field_simp [hx1_ne, hx2_ne]
   linarith
 
-private lemma threePoint_family1_p1_zero
-    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ (c₀ : ℝ) →
-      0 ≤ (1 - (alpha₀ : ℝ)) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
-        (alpha₀ : ℝ) * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
+private lemma threePoint_family1_p1_zero {α c : ℝ} (hc_half : c < 1 / 2)
+    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ c →
+      0 ≤ (1 - α) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
+        α * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
         (1 - a) * binEntropy₂ b)
     {a₁ a₂ p₂ p₃ : ℝ} (ha₂0 : 0 ≤ a₂) (ha₂ : a₂ ≤ 1 / 2)
     (hp₂ : 0 ≤ p₂) (hp₃ : 0 ≤ p₃) (hsum : 0 + p₂ + p₃ = 1)
-    (hexp : 0 * a₁ + p₂ * a₂ + p₃ ≤ (c₀ : ℝ)) :
-    0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ 0 p₂ p₃ := by
+    (hexp : 0 * a₁ + p₂ * a₂ + p₃ ≤ c) :
+    0 ≤ threePointSawinGap α a₁ a₂ 0 p₂ p₃ := by
   have hp₂_eq : p₂ = 1 - p₃ := by linarith
-  have hp₃_le : p₃ ≤ 1 / 2 := by nlinarith [c₀_lt_half]
+  have hp₃_le : p₃ ≤ 1 / 2 := by nlinarith [hc_half]
   have hd1 : min (0 : ℝ) (1 - 2 * p₃) = 0 := min_eq_left (by linarith)
   have hd2 : max (0 : ℝ) (1 - 2 * p₃ - 0) = 1 - 2 * p₃ := by
     rw [sub_zero]
@@ -354,17 +357,17 @@ private lemma threePoint_family1_p1_zero
   rw [hd1, hd2, hind, hp₂_eq]
   linarith
 
-private lemma threePoint_family1_p2_zero
-    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ (c₀ : ℝ) →
-      0 ≤ (1 - (alpha₀ : ℝ)) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
-        (alpha₀ : ℝ) * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
+private lemma threePoint_family1_p2_zero {α c : ℝ} (hc_half : c < 1 / 2)
+    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ c →
+      0 ≤ (1 - α) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
+        α * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
         (1 - a) * binEntropy₂ b)
     {a₁ a₂ p₁ p₃ : ℝ} (ha₁0 : 0 ≤ a₁) (ha₁ : a₁ ≤ 1 / 2)
     (hp₁ : 0 ≤ p₁) (hp₃ : 0 ≤ p₃) (hsum : p₁ + 0 + p₃ = 1)
-    (hexp : p₁ * a₁ + 0 * a₂ + p₃ ≤ (c₀ : ℝ)) :
-    0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ p₁ 0 p₃ := by
+    (hexp : p₁ * a₁ + 0 * a₂ + p₃ ≤ c) :
+    0 ≤ threePointSawinGap α a₁ a₂ p₁ 0 p₃ := by
   have hp₁_eq : p₁ = 1 - p₃ := by linarith
-  have hp₃_le : p₃ ≤ 1 / 2 := by nlinarith [c₀_lt_half]
+  have hp₃_le : p₃ ≤ 1 / 2 := by nlinarith [hc_half]
   have hd1 : min p₁ (1 - 2 * p₃) = 1 - 2 * p₃ := min_eq_right (by linarith)
   have hd2 : max (0 : ℝ) (1 - 2 * p₃ - p₁) = 0 := max_eq_left (by linarith)
   have hind : sawinIndepArg a₁ a₁ = 2 * a₁ - a₁ ^ 2 := by rw [sawinIndepArg_def]; ring
@@ -374,16 +377,16 @@ private lemma threePoint_family1_p2_zero
   rw [hd1, hd2, hind, hp₁_eq]
   linear_combination hf1
 
-private lemma threePoint_eq_atoms
-    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ (c₀ : ℝ) →
-      0 ≤ (1 - (alpha₀ : ℝ)) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
-        (alpha₀ : ℝ) * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
+private lemma threePoint_eq_atoms {α c : ℝ} (hc_half : c < 1 / 2)
+    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ c →
+      0 ≤ (1 - α) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
+        α * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
         (1 - a) * binEntropy₂ b)
     {b p₁ p₂ p₃ : ℝ} (hb0 : 0 ≤ b) (hb : b ≤ 1 / 2)
     (hp₁ : 0 ≤ p₁) (hp₂ : 0 ≤ p₂) (hp₃ : 0 ≤ p₃) (hsum : p₁ + p₂ + p₃ = 1)
-    (hexp : p₁ * b + p₂ * b + p₃ ≤ (c₀ : ℝ)) :
-    0 ≤ threePointSawinGap (alpha₀ : ℝ) b b p₁ p₂ p₃ := by
-  have hp₃_le : p₃ ≤ 1 / 2 := by nlinarith [c₀_lt_half]
+    (hexp : p₁ * b + p₂ * b + p₃ ≤ c) :
+    0 ≤ threePointSawinGap α b b p₁ p₂ p₃ := by
+  have hp₃_le : p₃ ≤ 1 / 2 := by nlinarith [hc_half]
   have hd_sum : min p₁ (1 - 2 * p₃) + max 0 (1 - 2 * p₃ - p₁) = 1 - 2 * p₃ := by
     rcases le_total p₁ (1 - 2 * p₃) with hle | hge
     · rw [min_eq_left hle, max_eq_right (sub_nonneg.2 hle)]; ring
@@ -392,53 +395,53 @@ private lemma threePoint_eq_atoms
   have hf1 := hF1 b p₃ hb0 hb hp₃ hp₃_le (by nlinarith)
   rw [threePointSawinGap_def]
   dsimp only
-  have hrew : (1 - (alpha₀ : ℝ)) * (p₁ ^ 2 * binEntropy₂ (sawinIndepArg b b) +
+  have hrew : (1 - α) * (p₁ ^ 2 * binEntropy₂ (sawinIndepArg b b) +
         2 * p₁ * p₂ * binEntropy₂ (sawinIndepArg b b) +
         p₂ ^ 2 * binEntropy₂ (sawinIndepArg b b)) +
-      (alpha₀ : ℝ) * (min p₁ (1 - 2 * p₃) * binEntropy₂ (min (2 * b) (1 / 2)) +
+      α * (min p₁ (1 - 2 * p₃) * binEntropy₂ (min (2 * b) (1 / 2)) +
         max 0 (1 - 2 * p₃ - p₁) * binEntropy₂ (min (2 * b) (1 / 2))) -
       (p₁ * binEntropy₂ b + p₂ * binEntropy₂ b) =
-      (1 - (alpha₀ : ℝ)) * (p₁ + p₂) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
-        (alpha₀ : ℝ) * (min p₁ (1 - 2 * p₃) + max 0 (1 - 2 * p₃ - p₁)) *
+      (1 - α) * (p₁ + p₂) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
+        α * (min p₁ (1 - 2 * p₃) + max 0 (1 - 2 * p₃ - p₁)) *
           binEntropy₂ (min (2 * b) (1 / 2)) -
         (p₁ + p₂) * binEntropy₂ b := by
     rw [hind]; ring
   rw [hrew, hd_sum, show p₁ + p₂ = 1 - p₃ by linarith]
   exact hf1
 
-private lemma threePoint_step_B_exp_eq
-    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ (c₀ : ℝ) →
-      0 ≤ (1 - (alpha₀ : ℝ)) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
-        (alpha₀ : ℝ) * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
+private lemma threePoint_step_B_exp_eq {α c : ℝ} (hα₁ : α ≤ 1) (hc_half : c < 1 / 2)
+    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ c →
+      0 ≤ (1 - α) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
+        α * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
         (1 - a) * binEntropy₂ b)
     (hF2 : ∀ a₁ a₂ p₁ : ℝ, 0 ≤ a₁ → a₁ ≤ 1 / 4 → a₁ ≤ a₂ → a₂ ≤ 1 / 2 →
-      0 ≤ p₁ → p₁ ≤ 1 → p₁ * a₁ + (1 - p₁) * a₂ ≤ (c₀ : ℝ) →
-      0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ p₁ (1 - p₁) 0)
+      0 ≤ p₁ → p₁ ≤ 1 → p₁ * a₁ + (1 - p₁) * a₂ ≤ c →
+      0 ≤ threePointSawinGap α a₁ a₂ p₁ (1 - p₁) 0)
     (hF3 : ∀ a₁ a₂ p₃ : ℝ, 0 ≤ a₁ → a₁ ≤ 1 / 4 → a₁ ≤ a₂ → a₂ ≤ 1 / 2 →
-      0 ≤ p₃ → p₃ ≤ 1 / 2 → (1 - 2 * p₃) * a₁ + p₃ * a₂ + p₃ ≤ (c₀ : ℝ) →
-      0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ (1 - 2 * p₃) p₃ p₃)
+      0 ≤ p₃ → p₃ ≤ 1 / 2 → (1 - 2 * p₃) * a₁ + p₃ * a₂ + p₃ ≤ c →
+      0 ≤ threePointSawinGap α a₁ a₂ (1 - 2 * p₃) p₃ p₃)
     {a₁ a₂ p₁ p₂ p₃ : ℝ} (ha₁ : 0 ≤ a₁) (ha₁4 : a₁ ≤ 1 / 4) (hlt : a₁ < a₂) (ha₂ : a₂ ≤ 1 / 2)
     (hp₁ : 0 ≤ p₁) (hp₂ : 0 ≤ p₂) (hp₃ : 0 ≤ p₃) (hsum : p₁ + p₂ + p₃ = 1)
-    (hexp : p₁ * a₁ + p₂ * a₂ + p₃ = (c₀ : ℝ)) :
-    0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ p₁ p₂ p₃ := by
+    (hexp : p₁ * a₁ + p₂ * a₂ + p₃ = c) :
+    0 ≤ threePointSawinGap α a₁ a₂ p₁ p₂ p₃ := by
   set Δ := a₂ - a₁
   have hΔ : 0 < Δ := sub_pos.2 hlt
-  set α₁ := (a₂ - (c₀ : ℝ)) / Δ
+  set α₁ := (a₂ - c) / Δ
   set β₁ := (1 - a₂) / Δ
-  set α₂ := ((c₀ : ℝ) - a₁) / Δ
+  set α₂ := (c - a₁) / Δ
   set β₂ := -(1 - a₁) / Δ
   have hβ₁ : 0 < β₁ := div_pos (by linarith) hΔ
   have hβ₂ : β₂ < 0 := by
     dsimp [β₂]; exact div_neg_of_neg_of_pos (by linarith) hΔ
   let P₁ : ℝ → ℝ := fun s ↦ α₁ + β₁ * s
   let P₂ : ℝ → ℝ := fun s ↦ α₂ + β₂ * s
-  let G : ℝ → ℝ := fun s ↦ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ (P₁ s) (P₂ s) s
+  let G : ℝ → ℝ := fun s ↦ threePointSawinGap α a₁ a₂ (P₁ s) (P₂ s) s
   have hP_sum : ∀ s, P₁ s + P₂ s + s = 1 := fun s ↦ by
     dsimp [P₁, P₂, α₁, β₁, α₂, β₂, Δ]; field_simp [hΔ.ne']; ring
-  have hP_exp : ∀ s, P₁ s * a₁ + P₂ s * a₂ + s = (c₀ : ℝ) := fun s ↦ by
+  have hP_exp : ∀ s, P₁ s * a₁ + P₂ s * a₂ + s = c := fun s ↦ by
     dsimp [P₁, P₂, α₁, β₁, α₂, β₂, Δ]; field_simp [hΔ.ne']; ring
   have hp₁_eq : p₁ = P₁ p₃ := by
-    have : p₁ * Δ = (a₂ - (c₀ : ℝ)) + (1 - a₂) * p₃ := by
+    have : p₁ * Δ = (a₂ - c) + (1 - a₂) * p₃ := by
       dsimp [Δ]; nlinarith [hsum, hexp]
     dsimp [P₁, α₁, β₁]; field_simp [hΔ.ne']; linarith
   have hp₂_eq : p₂ = P₂ p₃ := by linarith [hsum, hP_sum p₃, hp₁_eq]
@@ -469,7 +472,7 @@ private lemma threePoint_step_B_exp_eq
       rw [hP1z] at hexpL
       dsimp [G]
       rw [hP1z]
-      exact threePoint_family1_p1_zero hF1 (ha₁.trans hlt.le) ha₂ hLP2 hL0
+      exact threePoint_family1_p1_zero hc_half hF1 (ha₁.trans hlt.le) ha₂ hLP2 hL0
         (by linarith [hP_sum L, hP1z]) hexpL.le
     · have hL_eq : L = 0 := max_eq_left hge
       have hP2_eq : P₂ 0 = 1 - P₁ 0 := by linarith [hP_sum 0]
@@ -490,7 +493,7 @@ private lemma threePoint_step_B_exp_eq
     rw [hP2z] at hexpR
     dsimp [G]
     rw [hP2z]
-    exact threePoint_family1_p2_zero hF1 ha₁ (ha₁4.trans (by norm_num)) hRP1 hR0
+    exact threePoint_family1_p2_zero hc_half hF1 ha₁ (ha₁4.trans (by norm_num)) hRP1 hR0
       (by linarith [hP_sum R, hP2z]) hexpR.le
   set sCr := (1 - α₁) / (2 + β₁)
   have h2β₁ : 0 < 2 + β₁ := by linarith
@@ -519,10 +522,10 @@ private lemma threePoint_step_B_exp_eq
   set HD₂ := binEntropy₂ (min (2 * a₂) (1 / 2))
   set HA₁ := binEntropy₂ a₁
   set HA₂ := binEntropy₂ a₂
-  set A_B := (1 - (alpha₀ : ℝ)) * (β₁ ^ 2 * H₁₁ + 2 * β₁ * β₂ * H₁₂ + β₂ ^ 2 * H₂₂)
+  set A_B := (1 - α) * (β₁ ^ 2 * H₁₁ + 2 * β₁ * β₂ * H₁₂ + β₂ ^ 2 * H₂₂)
   have hAB_nonpos : A_B ≤ 0 := by
     have hpsi := psiExp_midpoint_nonpos ha₁ hlt.le ha₂
-    have hα : 0 ≤ 1 - (alpha₀ : ℝ) := sub_nonneg.2 alpha₀_lt_one.le
+    have hα : 0 ≤ 1 - α := sub_nonneg.2 hα₁
     have hid : β₁ ^ 2 * H₁₁ + 2 * β₁ * β₂ * H₁₂ + β₂ ^ 2 * H₂₂ =
         ((1 - a₂) ^ 2 * H₁₁ - 2 * (1 - a₁) * (1 - a₂) * H₁₂ + (1 - a₁) ^ 2 * H₂₂) / Δ ^ 2 := by
       dsimp [β₁, β₂]
@@ -536,11 +539,11 @@ private lemma threePoint_step_B_exp_eq
   rcases le_total p₃ sCr with hle_cr | hge_cr
   · set R' := min R sCr
     have hp₃_R' : p₃ ≤ R' := le_min hp₃_R hle_cr
-    let B_lo := (1 - (alpha₀ : ℝ)) * (2 * α₁ * β₁ * H₁₁ + 2 * (α₁ * β₂ + α₂ * β₁) * H₁₂ +
-        2 * α₂ * β₂ * H₂₂) + (alpha₀ : ℝ) * (β₁ * HD₁ - (2 + β₁) * HD₂) -
+    let B_lo := (1 - α) * (2 * α₁ * β₁ * H₁₁ + 2 * (α₁ * β₂ + α₂ * β₁) * H₁₂ +
+        2 * α₂ * β₂ * H₂₂) + α * (β₁ * HD₁ - (2 + β₁) * HD₂) -
         (β₁ * HA₁ + β₂ * HA₂)
-    let C_lo := (1 - (alpha₀ : ℝ)) * (α₁ ^ 2 * H₁₁ + 2 * α₁ * α₂ * H₁₂ + α₂ ^ 2 * H₂₂) +
-        (alpha₀ : ℝ) * (α₁ * HD₁ + (1 - α₁) * HD₂) - (α₁ * HA₁ + α₂ * HA₂)
+    let C_lo := (1 - α) * (α₁ ^ 2 * H₁₁ + 2 * α₁ * α₂ * H₁₂ + α₂ ^ 2 * H₂₂) +
+        α * (α₁ * HD₁ + (1 - α₁) * HD₂) - (α₁ * HA₁ + α₂ * HA₂)
     have hG_eq : ∀ s, s ≤ sCr → G s = A_B * s ^ 2 + B_lo * s + C_lo := by
       intro s hs
       have hcr : P₁ s ≤ 1 - 2 * s := (hcr_iff s).2 hs
@@ -560,10 +563,10 @@ private lemma threePoint_step_B_exp_eq
     exact (le_min hGL hGR').trans hmin
   · set L' := max L sCr
     have hp₃_L' : L' ≤ p₃ := max_le hp₃_L hge_cr
-    let B_hi := (1 - (alpha₀ : ℝ)) * (2 * α₁ * β₁ * H₁₁ + 2 * (α₁ * β₂ + α₂ * β₁) * H₁₂ +
-        2 * α₂ * β₂ * H₂₂) - 2 * (alpha₀ : ℝ) * HD₁ - (β₁ * HA₁ + β₂ * HA₂)
-    let C_hi := (1 - (alpha₀ : ℝ)) * (α₁ ^ 2 * H₁₁ + 2 * α₁ * α₂ * H₁₂ + α₂ ^ 2 * H₂₂) +
-        (alpha₀ : ℝ) * HD₁ - (α₁ * HA₁ + α₂ * HA₂)
+    let B_hi := (1 - α) * (2 * α₁ * β₁ * H₁₁ + 2 * (α₁ * β₂ + α₂ * β₁) * H₁₂ +
+        2 * α₂ * β₂ * H₂₂) - 2 * α * HD₁ - (β₁ * HA₁ + β₂ * HA₂)
+    let C_hi := (1 - α) * (α₁ ^ 2 * H₁₁ + 2 * α₁ * α₂ * H₁₂ + α₂ ^ 2 * H₂₂) +
+        α * HD₁ - (α₁ * HA₁ + α₂ * HA₂)
     have hG_eq : ∀ s, sCr ≤ s → G s = A_B * s ^ 2 + B_hi * s + C_hi := by
       intro s hs
       have hcr : 1 - 2 * s ≤ P₁ s := by
@@ -585,33 +588,33 @@ private lemma threePoint_step_B_exp_eq
       · simpa [L', max_eq_left hs] using hGL
     exact (le_min hGL' hGR).trans hmin
 
-/-- **Analytic boundary reduction** (`subsec:ver_support3`): nonnegativity of `threePointSawinGap`
-at `(α₀, c₀)` across all 3-point distributions on `{a₁, a₂, 1}` with `0 ≤ a₁ ≤ 1 / 4` and
-`a₁ ≤ a₂ ≤ 1 / 2` reduces analytically (by concavity in `p₁` for fixed `(a₁, a₂, p₃)` and
-concavity in `p₃` along `p₁ * a₁ + p₂ * a₂ + p₃ = c₀`) to the three boundary/crease families:
-Family 1 (`p₁ = 0 ∨ p₂ = 0`), Family 2 (`p₃ = 0`), and Family 3 (`p₁ = 1 - 2 * p₃, p₂ = p₃`). -/
-theorem threePointSawinGap_nonneg_of_families
-    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ (c₀ : ℝ) →
-      0 ≤ (1 - (alpha₀ : ℝ)) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
-        (alpha₀ : ℝ) * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
+/-- **General analytic boundary reduction** (`subsec:ver_support3`): nonnegativity of
+`threePointSawinGap` at any `(α, c)` with `α ≤ 1` and `c < 1 / 2` across all 3-point distributions
+on `{a₁, a₂, 1}` with `0 ≤ a₁ ≤ 1 / 4` and `a₁ ≤ a₂ ≤ 1 / 2` reduces analytically to the three
+boundary/crease families: Family 1 (`p₁ = 0 ∨ p₂ = 0`), Family 2 (`p₃ = 0`), and Family 3
+(`p₁ = 1 - 2 * p₃, p₂ = p₃`). -/
+theorem threePointSawinGap_nonneg_of_families_gen {α c : ℝ} (hα₁ : α ≤ 1) (hc_half : c < 1 / 2)
+    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ c →
+      0 ≤ (1 - α) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
+        α * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
         (1 - a) * binEntropy₂ b)
     (hF2 : ∀ a₁ a₂ p₁ : ℝ, 0 ≤ a₁ → a₁ ≤ 1 / 4 → a₁ ≤ a₂ → a₂ ≤ 1 / 2 →
-      0 ≤ p₁ → p₁ ≤ 1 → p₁ * a₁ + (1 - p₁) * a₂ ≤ (c₀ : ℝ) →
-      0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ p₁ (1 - p₁) 0)
+      0 ≤ p₁ → p₁ ≤ 1 → p₁ * a₁ + (1 - p₁) * a₂ ≤ c →
+      0 ≤ threePointSawinGap α a₁ a₂ p₁ (1 - p₁) 0)
     (hF3 : ∀ a₁ a₂ p₃ : ℝ, 0 ≤ a₁ → a₁ ≤ 1 / 4 → a₁ ≤ a₂ → a₂ ≤ 1 / 2 →
-      0 ≤ p₃ → p₃ ≤ 1 / 2 → (1 - 2 * p₃) * a₁ + p₃ * a₂ + p₃ ≤ (c₀ : ℝ) →
-      0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ (1 - 2 * p₃) p₃ p₃)
+      0 ≤ p₃ → p₃ ≤ 1 / 2 → (1 - 2 * p₃) * a₁ + p₃ * a₂ + p₃ ≤ c →
+      0 ≤ threePointSawinGap α a₁ a₂ (1 - 2 * p₃) p₃ p₃)
     {a₁ a₂ p₁ p₂ p₃ : ℝ}
     (ha₁ : 0 ≤ a₁) (ha₁4 : a₁ ≤ 1 / 4) (ha₁₂ : a₁ ≤ a₂) (ha₂ : a₂ ≤ 1 / 2)
     (hp₁ : 0 ≤ p₁) (hp₂ : 0 ≤ p₂) (hp₃ : 0 ≤ p₃)
-    (hsum : p₁ + p₂ + p₃ = 1) (hexp : p₁ * a₁ + p₂ * a₂ + p₃ ≤ (c₀ : ℝ)) :
-    0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ p₁ p₂ p₃ := by
+    (hsum : p₁ + p₂ + p₃ = 1) (hexp : p₁ * a₁ + p₂ * a₂ + p₃ ≤ c) :
+    0 ≤ threePointSawinGap α a₁ a₂ p₁ p₂ p₃ := by
   rcases eq_or_lt_of_le ha₁₂ with rfl | hlt
-  · exact threePoint_eq_atoms hF1 ha₁ ha₂ hp₁ hp₂ hp₃ hsum hexp
+  · exact threePoint_eq_atoms hc_half hF1 ha₁ ha₂ hp₁ hp₂ hp₃ hsum hexp
   set Δ := a₂ - a₁
   have hΔ : 0 < Δ := sub_pos.2 hlt
-  have hp₃_half : p₃ ≤ 1 / 2 := by nlinarith [c₀_lt_half]
-  set p₁Min := ((1 - p₃) * a₂ + p₃ - (c₀ : ℝ)) / Δ
+  have hp₃_half : p₃ ≤ 1 / 2 := by nlinarith [hc_half]
+  set p₁Min := ((1 - p₃) * a₂ + p₃ - c) / Δ
   set L := max (0 : ℝ) p₁Min
   set R := 1 - p₃
   have hp₁_L : L ≤ p₁ := by
@@ -620,41 +623,41 @@ theorem threePointSawinGap_nonneg_of_families
     rw [div_le_iff₀ hΔ]
     nlinarith [hsum, hexp]
   have hp₁_R : p₁ ≤ R := by linarith
-  let F : ℝ → ℝ := fun x ↦ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ x (1 - p₃ - x) p₃
+  let F : ℝ → ℝ := fun x ↦ threePointSawinGap α a₁ a₂ x (1 - p₃ - x) p₃
   have hFL : 0 ≤ F L := by
     rcases le_total 0 p₁Min with hle | hge
     · have hL_eq : L = p₁Min := max_eq_right hle
       have hLP2 : 0 ≤ 1 - p₃ - L := by linarith [hp₁_L, hp₁_R]
-      have hexpL : L * a₁ + (1 - p₃ - L) * a₂ + p₃ = (c₀ : ℝ) := by
+      have hexpL : L * a₁ + (1 - p₃ - L) * a₂ + p₃ = c := by
         rw [hL_eq]; dsimp [p₁Min, Δ]; field_simp [hΔ.ne']; ring
-      exact threePoint_step_B_exp_eq hF1 hF2 hF3 ha₁ ha₁4 hlt ha₂ (hL_eq.symm ▸ hle) hLP2 hp₃
-        (by ring) hexpL
+      exact threePoint_step_B_exp_eq hα₁ hc_half hF1 hF2 hF3 ha₁ ha₁4 hlt ha₂
+        (hL_eq.symm ▸ hle) hLP2 hp₃ (by ring) hexpL
     · have hL_eq : L = 0 := max_eq_left hge
-      have hexp0 : 0 * a₁ + (1 - p₃ - 0) * a₂ + p₃ ≤ (c₀ : ℝ) := by
+      have hexp0 : 0 * a₁ + (1 - p₃ - 0) * a₂ + p₃ ≤ c := by
         dsimp [p₁Min, Δ] at hge
         rw [div_le_iff₀ hΔ] at hge
         linarith
       dsimp [F]
       rw [hL_eq]
-      exact threePoint_family1_p1_zero hF1 (ha₁.trans hlt.le) ha₂ (by linarith) hp₃
+      exact threePoint_family1_p1_zero hc_half hF1 (ha₁.trans hlt.le) ha₂ (by linarith) hp₃
         (by ring) hexp0
   have hFR : 0 ≤ F R := by
-    have hexpR : R * a₁ + 0 * a₂ + p₃ ≤ (c₀ : ℝ) := by
+    have hexpR : R * a₁ + 0 * a₂ + p₃ ≤ c := by
       have : p₁Min ≤ R := (le_max_right _ _).trans (hp₁_L.trans hp₁_R)
       dsimp [p₁Min, R, Δ] at this ⊢
       rw [div_le_iff₀ hΔ] at this
       nlinarith
     dsimp [F]
     rw [show 1 - p₃ - R = 0 by dsimp [R]; ring]
-    exact threePoint_family1_p2_zero hF1 ha₁ (ha₁4.trans (by norm_num)) (by dsimp [R]; linarith)
-      hp₃ (by dsimp [R]; ring) hexpR
+    exact threePoint_family1_p2_zero hc_half hF1 ha₁ (ha₁4.trans (by norm_num))
+      (by dsimp [R]; linarith) hp₃ (by dsimp [R]; ring) hexpR
   set xCr := 1 - 2 * p₃
   have hxCr_0 : 0 ≤ xCr := by dsimp [xCr]; linarith
   have hxCr_R : xCr ≤ R := by dsimp [xCr, R]; linarith
   have hF_cr : L ≤ xCr → 0 ≤ F xCr := by
     intro hLcr
     have hpmin : p₁Min ≤ xCr := (le_max_right _ _).trans hLcr
-    have hexp_cr : (1 - 2 * p₃) * a₁ + p₃ * a₂ + p₃ ≤ (c₀ : ℝ) := by
+    have hexp_cr : (1 - 2 * p₃) * a₁ + p₃ * a₂ + p₃ ≤ c := by
       dsimp [p₁Min, xCr, Δ] at hpmin
       rw [div_le_iff₀ hΔ] at hpmin
       nlinarith
@@ -668,17 +671,17 @@ theorem threePointSawinGap_nonneg_of_families
   set HD₂ := binEntropy₂ (min (2 * a₂) (1 / 2))
   set HA₁ := binEntropy₂ a₁
   set HA₂ := binEntropy₂ a₂
-  set A_A := (1 - (alpha₀ : ℝ)) * (H₁₁ - 2 * H₁₂ + H₂₂)
+  set A_A := (1 - α) * (H₁₁ - 2 * H₁₂ + H₂₂)
   have hAA_nonpos : A_A ≤ 0 :=
-    mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 alpha₀_lt_one.le)
+    mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hα₁)
       (phiExp_midpoint_nonpos ha₁ hlt.le ha₂)
   rw [show p₂ = 1 - p₃ - p₁ by linarith]
   change 0 ≤ F p₁
   rcases le_total p₁ xCr with hle_cr | hge_cr
-  · let B_lo := (1 - (alpha₀ : ℝ)) * (2 * (1 - p₃) * (H₁₂ - H₂₂)) +
-        (alpha₀ : ℝ) * (HD₁ - HD₂) - (HA₁ - HA₂)
-    let C_lo := (1 - (alpha₀ : ℝ)) * ((1 - p₃) ^ 2 * H₂₂) +
-        (alpha₀ : ℝ) * (xCr * HD₂) - (1 - p₃) * HA₂
+  · let B_lo := (1 - α) * (2 * (1 - p₃) * (H₁₂ - H₂₂)) +
+        α * (HD₁ - HD₂) - (HA₁ - HA₂)
+    let C_lo := (1 - α) * ((1 - p₃) ^ 2 * H₂₂) +
+        α * (xCr * HD₂) - (1 - p₃) * HA₂
     have hF_eq : ∀ x, x ≤ xCr → F x = A_A * x ^ 2 + B_lo * x + C_lo := by
       intro x hx
       dsimp [F]
@@ -692,9 +695,9 @@ theorem threePointSawinGap_nonneg_of_families
     exact (le_min hFL (hF_cr (hp₁_L.trans hle_cr))).trans hmin
   · set L' := max L xCr
     have hp₁_L' : L' ≤ p₁ := max_le hp₁_L hge_cr
-    let B_hi := (1 - (alpha₀ : ℝ)) * (2 * (1 - p₃) * (H₁₂ - H₂₂)) - (HA₁ - HA₂)
-    let C_hi := (1 - (alpha₀ : ℝ)) * ((1 - p₃) ^ 2 * H₂₂) +
-        (alpha₀ : ℝ) * (xCr * HD₁) - (1 - p₃) * HA₂
+    let B_hi := (1 - α) * (2 * (1 - p₃) * (H₁₂ - H₂₂)) - (HA₁ - HA₂)
+    let C_hi := (1 - α) * ((1 - p₃) ^ 2 * H₂₂) +
+        α * (xCr * HD₁) - (1 - p₃) * HA₂
     have hF_eq : ∀ x, xCr ≤ x → F x = A_A * x ^ 2 + B_hi * x + C_hi := by
       intro x hx
       dsimp [F]
@@ -710,6 +713,28 @@ theorem threePointSawinGap_nonneg_of_families
       · simpa [L', max_eq_right hL] using hF_cr hL
       · simpa [L', max_eq_left hx] using hFL
     exact (le_min hFL' hFR).trans hmin
+
+/-- **Analytic boundary reduction** (`subsec:ver_support3`): nonnegativity of `threePointSawinGap`
+at `(α₀, c₀)` across all 3-point distributions on `{a₁, a₂, 1}` with `0 ≤ a₁ ≤ 1 / 4` and
+`a₁ ≤ a₂ ≤ 1 / 2` reduces analytically to the three boundary/crease families. -/
+theorem threePointSawinGap_nonneg_of_families
+    (hF1 : ∀ b a : ℝ, 0 ≤ b → b ≤ 1 / 2 → 0 ≤ a → a ≤ 1 / 2 → a + (1 - a) * b ≤ (c₀ : ℝ) →
+      0 ≤ (1 - (alpha₀ : ℝ)) * (1 - a) ^ 2 * binEntropy₂ (2 * b - b ^ 2) +
+        (alpha₀ : ℝ) * (1 - 2 * a) * binEntropy₂ (min (2 * b) (1 / 2)) -
+        (1 - a) * binEntropy₂ b)
+    (hF2 : ∀ a₁ a₂ p₁ : ℝ, 0 ≤ a₁ → a₁ ≤ 1 / 4 → a₁ ≤ a₂ → a₂ ≤ 1 / 2 →
+      0 ≤ p₁ → p₁ ≤ 1 → p₁ * a₁ + (1 - p₁) * a₂ ≤ (c₀ : ℝ) →
+      0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ p₁ (1 - p₁) 0)
+    (hF3 : ∀ a₁ a₂ p₃ : ℝ, 0 ≤ a₁ → a₁ ≤ 1 / 4 → a₁ ≤ a₂ → a₂ ≤ 1 / 2 →
+      0 ≤ p₃ → p₃ ≤ 1 / 2 → (1 - 2 * p₃) * a₁ + p₃ * a₂ + p₃ ≤ (c₀ : ℝ) →
+      0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ (1 - 2 * p₃) p₃ p₃)
+    {a₁ a₂ p₁ p₂ p₃ : ℝ}
+    (ha₁ : 0 ≤ a₁) (ha₁4 : a₁ ≤ 1 / 4) (ha₁₂ : a₁ ≤ a₂) (ha₂ : a₂ ≤ 1 / 2)
+    (hp₁ : 0 ≤ p₁) (hp₂ : 0 ≤ p₂) (hp₃ : 0 ≤ p₃)
+    (hsum : p₁ + p₂ + p₃ = 1) (hexp : p₁ * a₁ + p₂ * a₂ + p₃ ≤ (c₀ : ℝ)) :
+    0 ≤ threePointSawinGap (alpha₀ : ℝ) a₁ a₂ p₁ p₂ p₃ :=
+  threePointSawinGap_nonneg_of_families_gen alpha₀_lt_one.le c₀_lt_half hF1 hF2 hF3
+    ha₁ ha₁4 ha₁₂ ha₂ hp₁ hp₂ hp₃ hsum hexp
 
 end AnalyticBoundaryReduction
 

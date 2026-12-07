@@ -14,12 +14,15 @@ module
 public import Papers.arxiv_2211_10020.Defs
 public import PaperLib.Optimization.GameTheory.VariationalInequality
 public import PaperLib.Optimization.TrustRegion.ProjectedGradient
+public import Mathlib.Analysis.Convex.Strong
+public import Mathlib.Topology.MetricSpace.ProperSpace
+import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Steady-State Optimization Problem and Perception-Based Sampled-Data Controller
 
-This module formalizes Subsection 2.2 (`\label{SS:target-control-problem}`) and Section 3
-(`\label{SS:optimal-regulation-with-perception-in-the-loop}`) of Cothren, Bianchin, Dean, and
+This module formalizes Subsection 2.2 (Regulation to Solutions of an Optimization Problem) and
+Section 3 (Perception-Based System Regulation) of Cothren, Bianchin, Dean, and
 Dall'Anese, *Perception-Based Sampled-Data Optimization of Dynamical Systems*
 (`arXiv:2211.10020v3`, `main-corrected-2.tex`).
 
@@ -30,8 +33,7 @@ Dall'Anese, *Perception-Based Sampled-Data Optimization of Dynamical Systems*
   `Papers.arxiv_2211_10020.IsReducedSteadyStateOptimum`,
   `Papers.arxiv_2211_10020.isConstrainedSteadyStateOptimum_iff_isReducedSteadyStateOptimum`:
   equivalence of the constrained time-varying steady-state optimization problem Eq. (2)
-  (`\eqref{opt:objectiveproblem}`) and its reduced form Eq. (3)
-  (`\eqref{opt:optimization-problem-ss}`).
+  (Eqs. (2a)–(2b)) and its reduced form Eq. (3).
 - `Papers.arxiv_2211_10020.approxCompositeGrad`,
   `Papers.arxiv_2211_10020.trueCompositeGrad`,
   `Papers.arxiv_2211_10020.IsStronglyMonotoneCostPair`,
@@ -39,8 +41,16 @@ Dall'Anese, *Perception-Based Sampled-Data Optimization of Dynamical Systems*
   `Papers.arxiv_2211_10020.norm_approxCompositeGrad_sub_right_le`,
   `Papers.arxiv_2211_10020.norm_trueCompositeGrad_sub_le`,
   `Papers.arxiv_2211_10020.existsUnique_variationalOptimizer`,
-  `Papers.arxiv_2211_10020.isVariationalInequalitySol_iff_metricProj_eq`: Assumption 5
-  (`\label{as:costFunctionAssumptions}`), composite Lipschitz constant
+  `Papers.arxiv_2211_10020.isVariationalInequalitySol_iff_metricProj_eq`,
+  `Papers.arxiv_2211_10020.HasSteadyStateObjectiveGradients`,
+  `Papers.arxiv_2211_10020.hasFDerivAt_steadyStateObjective`,
+  `Papers.arxiv_2211_10020.norm_jacobian_le_of_steadyStateEquilibriumMap`,
+  `Papers.arxiv_2211_10020.isStronglyMonotoneOperatorOn_of_strongConvexOn`,
+  `Papers.arxiv_2211_10020.isStronglyMonotoneCostPair_of_scalarObjectives`,
+  `Papers.arxiv_2211_10020.isVariationalInequalitySol_iff_isReducedSteadyStateOptimum`,
+  `Papers.arxiv_2211_10020.isVariationalInequalitySol_and_eq_iff_isConstrainedSteadyStateOptimum`:
+  Assumption 5, Fréchet gradient/Jacobian and strong
+  convexity bridges to scalar objectives, optimality equivalence, composite Lipschitz constant
   `\ell := \ell_u + \ell_{h_u}^2 \ell_x` (see `README.md#formalization-notes`, Sections 6 and 10),
   and unique projected-gradient fixed-point optimizer.
 - `Papers.arxiv_2211_10020.samplingTime`,
@@ -48,26 +58,21 @@ Dall'Anese, *Perception-Based Sampled-Data Optimization of Dynamical Systems*
   `Papers.arxiv_2211_10020.sampledGradMap`,
   `Papers.arxiv_2211_10020.projectedGradStep`,
   `Papers.arxiv_2211_10020.IsIdealControllerSequence`: sampling instants `\mathbb{S}` and ideal
-  full-state projected-gradient controller Eq. (4) (`\eqref{eq:ideal-controller}`).
+  full-state projected-gradient controller Eq. (4).
 - `Papers.arxiv_2211_10020.IsTrainingSetInDomain`,
   `Papers.arxiv_2211_10020.perceptionTrainingSet`,
   `Papers.arxiv_2211_10020.isCompact_closedThickenedEquilibriumSet`,
   `Papers.arxiv_2211_10020.isCompact_perceptionTrainingSet`,
   `Papers.arxiv_2211_10020.zohControl`,
-  `Papers.arxiv_2211_10020.IsPerceptionClosedLoopTrajectory`: Assumption 6
-  (`\label{as:trainingSet}`), compactness of the perception training domain `\mathcal{Q}`,
-  zero-order hold control signal, and Algorithm 1
-  (`\label{alg:perception_cost}`, Eq. (5), `\eqref{eq:closedloop_perception}`).
+  `Papers.arxiv_2211_10020.IsPerceptionClosedLoopTrajectory`: Assumption 6,
+  compactness of the perception training domain `\mathcal{Q}`,
+  zero-order hold control signal, and Algorithm 1 (Eq. (5)).
 
 ## Source correspondence
 
-- `main-corrected-2.tex`, lines 337–510:
-  `\label{SS:target-control-problem}`, Eq. (2) (`\label{opt:objectiveproblem}`),
-  Eq. (3) (`\label{opt:optimization-problem-ss}`), `\label{rem:time-variance-in-costs}`,
-  `\label{as:costFunctionAssumptions}`,
-  `\label{SS:optimal-regulation-with-perception-in-the-loop}`,
-  Eq. (4) (`\label{eq:ideal-controller}`), `\label{as:trainingSet}`,
-  `\label{alg:perception_cost}`, Eq. (5) (`\label{eq:closedloop_perception}`).
+- `main-corrected-2.tex`, lines 363–537:
+  Subsection 2.2, Eq. (2) (Eqs. (2a)–(2b)), Eq. (3), Remark 1,
+  Assumption 5, Section 3, Eq. (4), Assumption 6, Algorithm 1, Eq. (5).
 -/
 
 public section
@@ -77,16 +82,15 @@ open scoped Pointwise NNReal InnerProductSpace
 
 namespace Papers.arxiv_2211_10020
 
-/-! ### Section 2.3: Regulation to Solutions of an Optimization Problem
-(`\label{SS:target-control-problem}`) -/
+/-! ### Subsection 2.2: Regulation to Solutions of an Optimization Problem -/
 
 section TargetOptimizationProblem
 
 variable {E_x E_u E_w : Type*}
 
 /-- Reduced steady-state objective function
-`\bar u \mapsto \phi(\bar u, t) + \psi(h(\bar u, w), t)` (`\eqref{opt:optimization-problem-ss}`,
-line 336). -/
+`\bar u \mapsto \phi(\bar u, t) + \psi(h(\bar u, w), t)` (Eq. (3),
+`main-corrected-2.tex:387`). -/
 def steadyStateObjective (ϕ : E_u → ℝ → ℝ) (ψ : E_x → ℝ → ℝ) (h : E_u → E_w → E_x)
     (w : E_w) (t : ℝ) (u : E_u) : ℝ :=
   ϕ u t + ψ (h u w) t
@@ -102,7 +106,7 @@ theorem steadyStateObjective_def (ϕ : E_u → ℝ → ℝ) (ψ : E_x → ℝ �
   rfl
 
 /-- Optimality of a state-input pair `(u^*(t), x^*(t))` for the constrained steady-state
-optimization problem `\eqref{opt:objectiveproblem}` (lines 318–327):
+optimization problem Eq. (2) (`main-corrected-2.tex:368–375`):
 `\min_{\bar u \in \mathcal{U}_c} \phi(\bar u, t) + \psi(\bar x, t)` subject to
 `\bar x = h(\bar u, w(t))`. -/
 def IsConstrainedSteadyStateOptimum (U_c : Set E_u) (ϕ : E_u → ℝ → ℝ) (ψ : E_x → ℝ → ℝ)
@@ -117,7 +121,7 @@ theorem isConstrainedSteadyStateOptimum_def (U_c : Set E_u) (ϕ : E_u → ℝ �
         ∀ u ∈ U_c, ∀ x : E_x, x = h u w → ϕ u_star t + ψ x_star t ≤ ϕ u t + ψ x t) := by
   rfl
 
-@[simp] theorem isConstrainedSteadyStateOptimum_iff {U_c : Set E_u} {ϕ : E_u → ℝ → ℝ}
+theorem isConstrainedSteadyStateOptimum_iff {U_c : Set E_u} {ϕ : E_u → ℝ → ℝ}
     {ψ : E_x → ℝ → ℝ} {h : E_u → E_w → E_x} {w : E_w} {t : ℝ} {u_star : E_u} {x_star : E_x} :
     IsConstrainedSteadyStateOptimum U_c ϕ ψ h w t u_star x_star ↔
       u_star ∈ U_c ∧ x_star = h u_star w ∧
@@ -125,7 +129,7 @@ theorem isConstrainedSteadyStateOptimum_def (U_c : Set E_u) (ϕ : E_u → ℝ �
   Iff.rfl
 
 /-- Optimality of `u^*(t) \in \mathcal{U}_c` for the reduced steady-state optimization problem
-`\eqref{opt:optimization-problem-ss}` (line 336):
+Eq. (3) (`main-corrected-2.tex:387`):
 `u^*(t) \in \arg\min_{\bar u \in \mathcal{U}_c} \phi(\bar u, t) + \psi(h(\bar u, w(t)), t)`. -/
 def IsReducedSteadyStateOptimum (U_c : Set E_u) (ϕ : E_u → ℝ → ℝ) (ψ : E_x → ℝ → ℝ)
     (h : E_u → E_w → E_x) (w : E_w) (t : ℝ) (u_star : E_u) : Prop :=
@@ -139,15 +143,15 @@ theorem isReducedSteadyStateOptimum_def (U_c : Set E_u) (ϕ : E_u → ℝ → �
         ∀ u ∈ U_c, steadyStateObjective ϕ ψ h w t u_star ≤ steadyStateObjective ϕ ψ h w t u) := by
   rfl
 
-@[simp] theorem isReducedSteadyStateOptimum_iff {U_c : Set E_u} {ϕ : E_u → ℝ → ℝ}
+theorem isReducedSteadyStateOptimum_iff {U_c : Set E_u} {ϕ : E_u → ℝ → ℝ}
     {ψ : E_x → ℝ → ℝ} {h : E_u → E_w → E_x} {w : E_w} {t : ℝ} {u_star : E_u} :
     IsReducedSteadyStateOptimum U_c ϕ ψ h w t u_star ↔
       u_star ∈ U_c ∧
         ∀ u ∈ U_c, steadyStateObjective ϕ ψ h w t u_star ≤ steadyStateObjective ϕ ψ h w t u :=
   Iff.rfl
 
-/-- Equivalence of the constrained problem `\eqref{opt:objectiveproblem}` and the reduced problem
-`\eqref{opt:optimization-problem-ss}` (`main-corrected-2.tex`, lines 342–357). -/
+/-- Equivalence of the constrained problem Eq. (2) and the reduced problem
+Eq. (3) (`main-corrected-2.tex:368–395`). -/
 theorem isConstrainedSteadyStateOptimum_iff_isReducedSteadyStateOptimum
     {U_c : Set E_u} {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ} {h : E_u → E_w → E_x}
     {w : E_w} {t : ℝ} {u_star : E_u} {x_star : E_x} :
@@ -168,7 +172,7 @@ variable [NormedAddCommGroup E_x] [InnerProductSpace ℝ E_x] [CompleteSpace E_x
 `\Psi(t, u, x) := \nabla \phi(u, t) + H(u)^\top \nabla \psi(x, t)` evaluated at control `u` and
 state estimate `x`, where `H(u) : E_u →L[ℝ] E_x` is the Jacobian of the steady-state map `h_u` at
 `u` and `(H u).adjoint : E_x →L[ℝ] E_u` is its Hilbert transpose (`main-corrected-2.tex`,
-lines 408, 434). -/
+lines 440, 450, 477–481). -/
 noncomputable def approxCompositeGrad (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ → E_x → E_x)
     (H : E_u → (E_u →L[ℝ] E_x)) (t : ℝ) (u : E_u) (x : E_x) : E_u :=
   grad_ϕ t u + (H u).adjoint (grad_ψ t x)
@@ -185,7 +189,7 @@ theorem approxCompositeGrad_def (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ �
 
 /-- Exact steady-state composite gradient map
 `u \mapsto \nabla \phi(u, t) + \partial_u h(u, w)^\top \nabla \psi(h(u, w), t)`
-(`main-corrected-2.tex`, line 408). -/
+(`main-corrected-2.tex`, lines 440–441, 450). -/
 noncomputable def trueCompositeGrad (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ → E_x → E_x)
     (H : E_u → (E_u →L[ℝ] E_x)) (h : E_u → E_w → E_x) (t : ℝ) (w : E_w) (u : E_u) : E_u :=
   approxCompositeGrad grad_ϕ grad_ψ H t u (h u w)
@@ -202,7 +206,7 @@ theorem trueCompositeGrad_def (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ →
       grad_ϕ t u + (H u).adjoint (grad_ψ t (h u w)) := by
   rfl
 
-/-- **Assumption 5** (`\label{as:costFunctionAssumptions}`, lines 379–390):
+/-- **Assumption 5** (`main-corrected-2.tex:433–444`):
 - (i) `u \mapsto \nabla \phi(u, t)` is `\ell_u`-Lipschitz on `\mathcal{U}` for all `t`;
 - (ii) `x \mapsto \nabla \psi(x, t)` is `\ell_x`-Lipschitz on `\mathcal{X}` for all `t`;
 - (iii) `u \mapsto \nabla \phi(u, t) + \partial_u h(u, w)^\top \nabla \psi(h(u, w), t)` is
@@ -235,7 +239,7 @@ theorem isStronglyMonotoneCostPair_def (U U_c : Set E_u) (X : Set E_x) (W : Set 
         ∀ u ∈ U, ‖H u‖ ≤ ℓ_hu) := by
   rfl
 
-@[simp] theorem isStronglyMonotoneCostPair_iff {U U_c : Set E_u} {X : Set E_x} {W : Set E_w}
+theorem isStronglyMonotoneCostPair_iff {U U_c : Set E_u} {X : Set E_x} {W : Set E_w}
     {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
     {H : E_u → (E_u →L[ℝ] E_x)} {h : E_u → E_w → E_x}
     {ℓ_u ℓ_x ℓ_hu μ : ℝ} :
@@ -250,7 +254,7 @@ theorem isStronglyMonotoneCostPair_def (U U_c : Set E_u) (X : Set E_x) (W : Set 
   Iff.rfl
 
 /-- Composite gradient Lipschitz constant `\ell := \ell_u + \ell_{h_u}^2 \ell_x`
-(`main-corrected-2.tex`, line 408). -/
+(`main-corrected-2.tex`, line 450). -/
 def compositeLipschitzConst (ℓ_u ℓ_hu ℓ_x : ℝ) : ℝ :=
   ℓ_u + ℓ_hu ^ 2 * ℓ_x
 
@@ -301,7 +305,7 @@ theorem norm_approxCompositeGrad_sub_right_le
 composite gradient map
 `u \mapsto \nabla \phi(u, t) + \partial_u h(u, w)^\top \nabla \psi(h(u, w), t)`
 is `\ell`-Lipschitz continuous on `U` with constant `\ell := \ell_u + \ell_{h_u}^2 \ell_x`
-(`main-corrected-2.tex`, line 408). -/
+(`main-corrected-2.tex`, line 450). -/
 theorem norm_trueCompositeGrad_sub_le
     {U U_c : Set E_u} {X : Set E_x} {W : Set E_w}
     {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
@@ -370,17 +374,297 @@ theorem isVariationalInequalitySol_iff_metricProj_eq {U_c : Set E_u}
   exact GameTheory.isVariationalInequalitySol_iff_hilbertProjection_eq
     hne hclosed.isComplete hconv hη
 
+/-- Fréchet gradient and Jacobian link tying the scalar objectives `\phi, \psi` and steady-state
+map `h` to `grad_ϕ`, `grad_ψ`, and `H` (`main-corrected-2.tex`, Assumption 5 and Eq. (4)). -/
+def HasSteadyStateObjectiveGradients (U : Set E_u) (X : Set E_x) (W : Set E_w)
+    (ϕ : E_u → ℝ → ℝ) (ψ : E_x → ℝ → ℝ) (h : E_u → E_w → E_x)
+    (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ → E_x → E_x)
+    (H : E_u → (E_u →L[ℝ] E_x)) : Prop :=
+  (∀ t, ∀ u ∈ U, HasFDerivAt (fun u' ↦ ϕ u' t) (innerSL ℝ (grad_ϕ t u)) u) ∧
+    (∀ t, ∀ x ∈ X, HasFDerivAt (fun x' ↦ ψ x' t) (innerSL ℝ (grad_ψ t x)) x) ∧
+    ∀ w ∈ W, ∀ u ∈ U, HasFDerivAt (fun u' ↦ h u' w) (H u) u
+
+omit [CompleteSpace E_x] [CompleteSpace E_u] in
+theorem hasSteadyStateObjectiveGradients_def (U : Set E_u) (X : Set E_x) (W : Set E_w)
+    (ϕ : E_u → ℝ → ℝ) (ψ : E_x → ℝ → ℝ) (h : E_u → E_w → E_x)
+    (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ → E_x → E_x)
+    (H : E_u → (E_u →L[ℝ] E_x)) :
+    HasSteadyStateObjectiveGradients U X W ϕ ψ h grad_ϕ grad_ψ H =
+      ((∀ t, ∀ u ∈ U, HasFDerivAt (fun u' ↦ ϕ u' t) (innerSL ℝ (grad_ϕ t u)) u) ∧
+        (∀ t, ∀ x ∈ X, HasFDerivAt (fun x' ↦ ψ x' t) (innerSL ℝ (grad_ψ t x)) x) ∧
+        ∀ w ∈ W, ∀ u ∈ U, HasFDerivAt (fun u' ↦ h u' w) (H u) u) := by
+  rfl
+
+omit [CompleteSpace E_x] [CompleteSpace E_u] in
+theorem hasSteadyStateObjectiveGradients_iff {U : Set E_u} {X : Set E_x} {W : Set E_w}
+    {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ} {h : E_u → E_w → E_x}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)} :
+    HasSteadyStateObjectiveGradients U X W ϕ ψ h grad_ϕ grad_ψ H ↔
+      (∀ t, ∀ u ∈ U, HasFDerivAt (fun u' ↦ ϕ u' t) (innerSL ℝ (grad_ϕ t u)) u) ∧
+        (∀ t, ∀ x ∈ X, HasFDerivAt (fun x' ↦ ψ x' t) (innerSL ℝ (grad_ψ t x)) x) ∧
+        ∀ w ∈ W, ∀ u ∈ U, HasFDerivAt (fun u' ↦ h u' w) (H u) u :=
+  Iff.rfl
+
+/-- Chain rule for `steadyStateObjective`: when `grad_ϕ`, `grad_ψ`, and `H` are the Fréchet
+gradients and partial Jacobian of `ϕ`, `ψ`, and `h(\cdot, w)`, `trueCompositeGrad` is the Fréchet
+gradient of `steadyStateObjective ϕ ψ h w t` (`main-corrected-2.tex`, line 440). -/
+theorem hasFDerivAt_steadyStateObjective {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ}
+    {h : E_u → E_w → E_x} {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)} {w : E_w} {t : ℝ} {u : E_u}
+    (hϕ : HasFDerivAt (fun u' ↦ ϕ u' t) (innerSL ℝ (grad_ϕ t u)) u)
+    (hψ : HasFDerivAt (fun x' ↦ ψ x' t) (innerSL ℝ (grad_ψ t (h u w))) (h u w))
+    (hh : HasFDerivAt (fun u' ↦ h u' w) (H u) u) :
+    HasFDerivAt (steadyStateObjective ϕ ψ h w t)
+      (innerSL ℝ (trueCompositeGrad grad_ϕ grad_ψ H h t w u)) u := by
+  have hcomp : HasFDerivAt (fun u' ↦ ψ (h u' w) t)
+      ((innerSL ℝ (grad_ψ t (h u w))).comp (H u)) u := by
+    change HasFDerivAt ((fun x' ↦ ψ x' t) ∘ fun u' ↦ h u' w) _ u
+    exact hψ.comp u hh
+  change HasFDerivAt (fun u' ↦ ϕ u' t + ψ (h u' w) t) _ u
+  convert hϕ.add hcomp using 1
+  rw [trueCompositeGrad_apply, map_add, ContinuousLinearMap.innerSL_apply_comp]
+
+/-- Pointwise Fréchet differentiability of `steadyStateObjective` from
+`HasSteadyStateObjectiveGradients` and `h(u, w) \in X`. -/
+theorem HasSteadyStateObjectiveGradients.hasFDerivAt_steadyStateObjective
+    {U : Set E_u} {X : Set E_x} {W : Set E_w}
+    {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ} {h : E_u → E_w → E_x}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)}
+    (hgrad : HasSteadyStateObjectiveGradients U X W ϕ ψ h grad_ϕ grad_ψ H)
+    (hh_mem : ∀ u ∈ U, ∀ w ∈ W, h u w ∈ X)
+    {t : ℝ} {w : E_w} (hw : w ∈ W) {u : E_u} (hu : u ∈ U) :
+    HasFDerivAt (steadyStateObjective ϕ ψ h w t)
+      (innerSL ℝ (trueCompositeGrad grad_ϕ grad_ψ H h t w u)) u :=
+  Papers.arxiv_2211_10020.hasFDerivAt_steadyStateObjective
+    (hgrad.1 t u hu) (hgrad.2.1 t (h u w) (hh_mem u hu w hw)) (hgrad.2.2 w hw u hu)
+
+omit [CompleteSpace E_x] [CompleteSpace E_u] in
+/-- Bridge from `norm_fderiv_steadyState_le` (`Defs.lean`) to the Jacobian bound `‖H u‖ ≤ ℓ_hu`
+for any `H(u)` representing `\partial_u h(u, w)` on an open control domain `U`
+(`main-corrected-2.tex`, lines 297–298). -/
+theorem norm_jacobian_le_of_steadyStateEquilibriumMap [NormedAddCommGroup E_w] [NormedSpace ℝ E_w]
+    {f : E_x → E_u → E_w → E_x} {X : Set E_x} {U : Set E_u} {W : Set E_w}
+    {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0}
+    {H : E_u → (E_u →L[ℝ] E_x)}
+    (hU_open : IsOpen U) (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
+    {w : E_w} (hw : w ∈ W) {u : E_u} (hu : u ∈ U)
+    (hderiv : HasFDerivAt (fun u' ↦ h u' w) (H u) u) :
+    ‖H u‖ ≤ (ℓ_hu : ℝ) := by
+  rw [← hderiv.fderiv]
+  exact norm_fderiv_steadyState_le hU_open hh hu hw
+
+omit [NormedAddCommGroup E_x] [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
+  [CompleteSpace E_u] in
+/-- A Fréchet-differentiable `\mu`-strongly convex function on `U` has `\mu`-strongly monotone
+gradient on `U` (`main-corrected-2.tex`, Assumption 5(iii)). -/
+theorem isStronglyMonotoneOperatorOn_of_strongConvexOn {U : Set E_u} {μ : ℝ}
+    {F : E_u → ℝ} {G : E_u → E_u}
+    (hF : StrongConvexOn U μ F) (hgrad : ∀ u ∈ U, HasFDerivAt F (innerSL ℝ (G u)) u) :
+    GameTheory.IsStronglyMonotoneOperatorOn U μ G := by
+  have hconv : ConvexOn ℝ U (fun u ↦ F u - (μ / 2) * ‖u‖ ^ 2) :=
+    strongConvexOn_iff_convex.mp hF
+  have h_tan : ∀ x ∈ U, ∀ y ∈ U,
+      (F x - (μ / 2) * ‖x‖ ^ 2) + ⟪G x - μ • x, y - x⟫_ℝ ≤ F y - (μ / 2) * ‖y‖ ^ 2 := by
+    intro x hx y hy
+    by_cases hxy : x = y
+    · subst hxy; simp
+    · let g : E_u → ℝ := fun u ↦ F u - (μ / 2) * ‖u‖ ^ 2
+      have hg_deriv : HasFDerivAt g (innerSL ℝ (G x - μ • x)) x := by
+        have hsq : HasFDerivAt (fun u : E_u ↦ (μ / 2) * ‖u‖ ^ 2)
+            (innerSL ℝ (μ • x)) x := by
+          have h1 := (hasStrictFDerivAt_norm_sq x).hasFDerivAt.const_mul (μ / 2)
+          convert h1 using 1
+          ext v
+          simp [smul_eq_mul]
+          ring
+        convert (hgrad x hx).sub hsq using 1
+        simp [map_sub]
+      let γ : ℝ → ℝ := fun s ↦ g (x + s • (y - x))
+      have hγ_deriv : HasDerivAt γ ⟪G x - μ • x, y - x⟫_ℝ (0 : ℝ) := by
+        have hline : HasDerivAt (fun s : ℝ ↦ x + s • (y - x)) (y - x) (0 : ℝ) := by
+          simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (y - x)).const_add x
+        have hg0 : HasFDerivAt g (innerSL ℝ (G x - μ • x)) (x + (0 : ℝ) • (y - x)) := by
+          simpa using hg_deriv
+        have hc := hg0.comp_hasDerivAt (0 : ℝ) hline
+        simpa only [γ, Function.comp_def, innerSL_apply_apply] using hc
+      have hslope_le : ∀ s ∈ Ioc (0 : ℝ) 1, s⁻¹ * (γ (0 + s) - γ 0) ≤ g y - g x := by
+        intro s hs
+        have hconv_ineq := hconv.2 hx hy (sub_nonneg.mpr hs.2) (le_of_lt hs.1) (by ring)
+        have heq : (1 - s) • x + s • y = x + s • (y - x) := by module
+        rw [heq, smul_eq_mul, smul_eq_mul] at hconv_ineq
+        have hnum : g (x + s • (y - x)) - g x ≤ s * (g y - g x) := by
+          dsimp [g]
+          linarith
+        rw [zero_add, inv_mul_eq_div]
+        exact (div_le_iff₀ hs.1).mpr (by simpa [γ, mul_comm] using hnum)
+      have htend := hγ_deriv.tendsto_slope_zero_right
+      have hev : ∀ᶠ s in 𝓝[>] (0 : ℝ), s⁻¹ • (γ (0 + s) - γ 0) ≤ g y - g x := by
+        filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with s hs
+        simpa only [smul_eq_mul] using hslope_le s hs
+      have hle := le_of_tendsto htend hev
+      dsimp [g] at hle
+      linarith
+  intro x hx y hy
+  have h1 := h_tan x hx y hy
+  have h2 := h_tan y hy x hx
+  have h3 : ⟪G x - μ • x, y - x⟫_ℝ + ⟪G y - μ • y, x - y⟫_ℝ ≤ 0 := by linarith
+  have hid : ⟪G x - μ • x, y - x⟫_ℝ + ⟪G y - μ • y, x - y⟫_ℝ =
+      μ * ‖x - y‖ ^ 2 - ⟪G x - G y, x - y⟫_ℝ := by
+    rw [← real_inner_self_eq_norm_sq (x - y)]
+    simp only [inner_sub_left, inner_sub_right, real_inner_smul_left]
+    rw [real_inner_comm y x]
+    ring
+  linarith
+
+/-- Bridge constructing `IsStronglyMonotoneCostPair` directly from scalar objectives `\phi, \psi`,
+Assumption 1 (`IsSteadyStateEquilibriumMap`), `HasSteadyStateObjectiveGradients`, Lipschitz
+gradients, and `\mu`-strong convexity of `steadyStateObjective` (`main-corrected-2.tex`,
+Assumption 5). -/
+theorem isStronglyMonotoneCostPair_of_scalarObjectives
+    [NormedAddCommGroup E_w] [NormedSpace ℝ E_w]
+    {f : E_x → E_u → E_w → E_x} {U U_c : Set E_u} {X : Set E_x} {W : Set E_w}
+    {h : E_u → E_w → E_x} {h_u : E_u → E_x} {h_w : E_w → E_x} {ℓ_hu ℓ_hw : ℝ≥0}
+    {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)} {ℓ_u ℓ_x μ : ℝ}
+    (hU_open : IsOpen U) (hW_ne : W.Nonempty)
+    (hh : IsSteadyStateEquilibriumMap f X U W h h_u h_w ℓ_hu ℓ_hw)
+    (hgrad : HasSteadyStateObjectiveGradients U X W ϕ ψ h grad_ϕ grad_ψ H)
+    (hℓ_u : 0 ≤ ℓ_u) (hℓ_x : 0 ≤ ℓ_x) (hμ : 0 < μ)
+    (hlip_ϕ : ∀ t, ∀ u₁ ∈ U, ∀ u₂ ∈ U, ‖grad_ϕ t u₁ - grad_ϕ t u₂‖ ≤ ℓ_u * ‖u₁ - u₂‖)
+    (hlip_ψ : ∀ t, ∀ x₁ ∈ X, ∀ x₂ ∈ X, ‖grad_ψ t x₁ - grad_ψ t x₂‖ ≤ ℓ_x * ‖x₁ - x₂‖)
+    (hsc : ∀ t, ∀ w ∈ W, StrongConvexOn U μ (steadyStateObjective ϕ ψ h w t))
+    (hUc_sub : U_c ⊆ U) (hUc_conv : Convex ℝ U_c) :
+    IsStronglyMonotoneCostPair U U_c X W grad_ϕ grad_ψ H h ℓ_u ℓ_x (ℓ_hu : ℝ) μ := by
+  refine ⟨hℓ_u, hℓ_x, NNReal.coe_nonneg ℓ_hu, hμ, hlip_ϕ, hlip_ψ, ?_, hUc_sub, hUc_conv, ?_⟩
+  · intro t w hw
+    exact isStronglyMonotoneOperatorOn_of_strongConvexOn (hsc t w hw)
+      (fun u hu ↦ hgrad.hasFDerivAt_steadyStateObjective
+        (fun u' hu' w' hw' ↦ ((isSteadyStateEquilibriumMap_iff.mp hh).2.1 u' hu' w' hw').1)
+        hw hu)
+  · intro u hu
+    obtain ⟨w, hw⟩ := hW_ne
+    exact norm_jacobian_le_of_steadyStateEquilibriumMap hU_open hh hw hu (hgrad.2.2 w hw u hu)
+
+/-- First-order necessary optimality condition: on convex `U_c`, any minimizer `u_star` of the
+reduced steady-state problem Eq. (3) (`IsReducedSteadyStateOptimum`) solves the variational
+inequality `VI(U_c, trueCompositeGrad ...)` (`main-corrected-2.tex`, Eqs. (2)–(3)). -/
+theorem IsReducedSteadyStateOptimum.isVariationalInequalitySol
+    {U_c : Set E_u} {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ} {h : E_u → E_w → E_x}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)} {w : E_w} {t : ℝ} {u_star : E_u}
+    (hconv : Convex ℝ U_c)
+    (hopt : IsReducedSteadyStateOptimum U_c ϕ ψ h w t u_star)
+    (hderiv : HasFDerivAt (steadyStateObjective ϕ ψ h w t)
+      (innerSL ℝ (trueCompositeGrad grad_ϕ grad_ψ H h t w u_star)) u_star) :
+    GameTheory.IsVariationalInequalitySol U_c (trueCompositeGrad grad_ϕ grad_ψ H h t w) u_star := by
+  refine ⟨hopt.1, fun y hy ↦ ?_⟩
+  let γ : ℝ → ℝ := fun s ↦ steadyStateObjective ϕ ψ h w t (u_star + s • (y - u_star))
+  have hline : HasDerivAt (fun s : ℝ ↦ u_star + s • (y - u_star)) (y - u_star) (0 : ℝ) := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (y - u_star)).const_add u_star
+  have hd0 : HasFDerivAt (steadyStateObjective ϕ ψ h w t)
+      (innerSL ℝ (trueCompositeGrad grad_ϕ grad_ψ H h t w u_star))
+      (u_star + (0 : ℝ) • (y - u_star)) := by
+    simpa using hderiv
+  have hγ_deriv : HasDerivAt γ
+      ⟪trueCompositeGrad grad_ϕ grad_ψ H h t w u_star, y - u_star⟫_ℝ (0 : ℝ) := by
+    simpa only [γ, Function.comp_def, innerSL_apply_apply] using
+      hd0.comp_hasDerivAt (0 : ℝ) hline
+  have hev : ∀ᶠ s in 𝓝[>] (0 : ℝ), 0 ≤ s⁻¹ • (γ (0 + s) - γ 0) := by
+    filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with s hs
+    have hmem : u_star + s • (y - u_star) ∈ U_c := by
+      have h_eq : (1 - s) • u_star + s • y = u_star + s • (y - u_star) := by module
+      rw [← h_eq]
+      exact hconv hopt.1 hy (sub_nonneg.mpr hs.2) (le_of_lt hs.1) (by ring)
+    have hle : γ 0 ≤ γ s := by
+      dsimp [γ]
+      simpa using hopt.2 _ hmem
+    rw [smul_eq_mul, zero_add, inv_mul_eq_div]
+    exact div_nonneg (sub_nonneg.mpr hle) hs.1.le
+  exact ge_of_tendsto hγ_deriv.tendsto_slope_zero_right hev
+
+/-- Bidirectional equivalence between `GameTheory.IsVariationalInequalitySol` and
+`IsReducedSteadyStateOptimum` (Eq. (3)) when `trueCompositeGrad` is monotone on convex `U_c` and
+represents the Fréchet gradient of `steadyStateObjective` on `U_c`. -/
+theorem isVariationalInequalitySol_iff_isReducedSteadyStateOptimum
+    {U_c : Set E_u} {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ} {h : E_u → E_w → E_x}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)} {w : E_w} {t : ℝ} {u_star : E_u}
+    (hconv : Convex ℝ U_c)
+    (hmono : GameTheory.IsMonotoneOperatorOn U_c (trueCompositeGrad grad_ϕ grad_ψ H h t w))
+    (hderiv : ∀ u ∈ U_c, HasFDerivAt (steadyStateObjective ϕ ψ h w t)
+      (innerSL ℝ (trueCompositeGrad grad_ϕ grad_ψ H h t w u)) u) :
+    GameTheory.IsVariationalInequalitySol U_c (trueCompositeGrad grad_ϕ grad_ψ H h t w) u_star ↔
+      IsReducedSteadyStateOptimum U_c ϕ ψ h w t u_star := by
+  constructor
+  · intro hvi
+    refine ⟨hvi.1, fun y hy ↦ ?_⟩
+    let γ : ℝ → ℝ := fun s ↦ steadyStateObjective ϕ ψ h w t (u_star + s • (y - u_star))
+    have hmem_seg : ∀ s ∈ Icc (0 : ℝ) 1, u_star + s • (y - u_star) ∈ U_c := by
+      intro s hs
+      have h_eq : (1 - s) • u_star + s • y = u_star + s • (y - u_star) := by module
+      rw [← h_eq]
+      exact hconv hvi.1 hy (sub_nonneg.mpr hs.2) hs.1 (by ring)
+    have hγ_deriv : ∀ s ∈ Icc (0 : ℝ) 1,
+        HasDerivAt γ
+          ⟪trueCompositeGrad grad_ϕ grad_ψ H h t w (u_star + s • (y - u_star)), y - u_star⟫_ℝ
+          s := by
+      intro s hs
+      have hline : HasDerivAt (fun r : ℝ ↦ u_star + r • (y - u_star)) (y - u_star) s := by
+        simpa using ((hasDerivAt_id s).smul_const (y - u_star)).const_add u_star
+      simpa only [γ, Function.comp_def, innerSL_apply_apply] using
+        (hderiv _ (hmem_seg s hs)).comp_hasDerivAt s hline
+    have hγ_cont : ContinuousOn γ (Icc 0 1) :=
+      fun s hs ↦ (hγ_deriv s hs).continuousAt.continuousWithinAt
+    have hγ_nonneg : ∀ s ∈ Ioo (0 : ℝ) 1, 0 ≤ deriv γ s := by
+      intro s hs
+      rw [(hγ_deriv s (Ioo_subset_Icc_self hs)).deriv]
+      have hm := hmono (u_star + s • (y - u_star)) (hmem_seg s (Ioo_subset_Icc_self hs))
+        u_star hvi.1
+      rw [show u_star + s • (y - u_star) - u_star = s • (y - u_star) by abel,
+        inner_smul_right, inner_sub_left] at hm
+      have hdiff : 0 ≤ ⟪trueCompositeGrad grad_ϕ grad_ψ H h t w (u_star + s • (y - u_star)),
+          y - u_star⟫_ℝ - ⟪trueCompositeGrad grad_ϕ grad_ψ H h t w u_star, y - u_star⟫_ℝ :=
+        nonneg_of_mul_nonneg_right hm hs.1
+      linarith [hvi.2 y hy]
+    have hmono_γ : MonotoneOn γ (Icc 0 1) :=
+      monotoneOn_of_deriv_nonneg (convex_Icc 0 1) hγ_cont
+        (fun s hs ↦ (hγ_deriv s (interior_subset hs)).differentiableAt.differentiableWithinAt)
+        (fun s hs ↦ hγ_nonneg s (by simpa [interior_Icc] using hs))
+    simpa [γ] using hmono_γ (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one)
+      zero_le_one
+  · intro hopt
+    exact hopt.isVariationalInequalitySol hconv (hderiv u_star hopt.1)
+
+/-- Equivalence between `(IsVariationalInequalitySol U_c (trueCompositeGrad ...) u_star ∧
+x_star = h u_star w)` and `IsConstrainedSteadyStateOptimum U_c ϕ ψ h w t u_star x_star`
+(Eqs. (2)–(3)). -/
+theorem isVariationalInequalitySol_and_eq_iff_isConstrainedSteadyStateOptimum
+    {U_c : Set E_u} {ϕ : E_u → ℝ → ℝ} {ψ : E_x → ℝ → ℝ} {h : E_u → E_w → E_x}
+    {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
+    {H : E_u → (E_u →L[ℝ] E_x)} {w : E_w} {t : ℝ} {u_star : E_u} {x_star : E_x}
+    (hconv : Convex ℝ U_c)
+    (hmono : GameTheory.IsMonotoneOperatorOn U_c (trueCompositeGrad grad_ϕ grad_ψ H h t w))
+    (hderiv : ∀ u ∈ U_c, HasFDerivAt (steadyStateObjective ϕ ψ h w t)
+      (innerSL ℝ (trueCompositeGrad grad_ϕ grad_ψ H h t w u)) u) :
+    (GameTheory.IsVariationalInequalitySol U_c (trueCompositeGrad grad_ϕ grad_ψ H h t w) u_star ∧
+        x_star = h u_star w) ↔
+      IsConstrainedSteadyStateOptimum U_c ϕ ψ h w t u_star x_star := by
+  rw [isConstrainedSteadyStateOptimum_iff_isReducedSteadyStateOptimum,
+    isVariationalInequalitySol_iff_isReducedSteadyStateOptimum hconv hmono hderiv]
+
 end TargetOptimizationProblem
 
-/-! ### Section 3: Perception-Based System Regulation
-(`\label{SS:optimal-regulation-with-perception-in-the-loop}`) -/
+/-! ### Section 3: Perception-Based System Regulation -/
 
 section SampledDataRegulation
 
 variable {E_x E_u E_w E_z : Type*}
 
 /-- Sampling instant `t_k := k \tau` for sampling index `k \in \mathbb{N}` and period `\tau > 0`
-(`main-corrected-2.tex`, line 417). -/
+(`main-corrected-2.tex:466`). -/
 def samplingTime (τ : ℝ) (k : ℕ) : ℝ :=
   (k : ℝ) * τ
 
@@ -395,19 +679,19 @@ theorem samplingTime_def (τ : ℝ) (k : ℕ) : samplingTime τ k = (k : ℝ) * 
   simp [samplingTime, add_mul]
 
 /-- The discrete set of sampling instants `\mathbb{S} := \{k \tau : k \in \mathbb{N}\}`
-(`main-corrected-2.tex`, lines 365, 417). -/
+(`main-corrected-2.tex:466`). -/
 def samplingTimeSet (τ : ℝ) : Set ℝ :=
   Set.range (samplingTime τ)
 
 theorem samplingTimeSet_def (τ : ℝ) : samplingTimeSet τ = Set.range (samplingTime τ) := by
   rfl
 
-@[simp] theorem mem_samplingTimeSet_iff {τ : ℝ} {t : ℝ} :
+theorem mem_samplingTimeSet_iff {τ : ℝ} {t : ℝ} :
     t ∈ samplingTimeSet τ ↔ ∃ k : ℕ, (k : ℝ) * τ = t :=
   Iff.rfl
 
 /-- Zero-order hold piecewise-constant signal `u(t) := u_k` for `t \in [k \tau, (k + 1) \tau)`
-(`main-corrected-2.tex`, lines 484, 505). -/
+(`main-corrected-2.tex:530–535`). -/
 noncomputable def zohControl (τ : ℝ) (u_seq : ℕ → E_u) (t : ℝ) : E_u :=
   u_seq ⌊t / τ⌋₊
 
@@ -416,7 +700,7 @@ theorem zohControl_def (τ : ℝ) (u_seq : ℕ → E_u) (t : ℝ) :
   rfl
 
 /-- On each sampling interval `[k \tau, (k + 1) \tau)` with `\tau > 0`, the zero-order hold signal
-`zohControl τ u_seq` equals `u_seq k` (`\eqref{eq:closedloop_perception}`, line 476). -/
+`zohControl τ u_seq` equals `u_seq k` (Eq. (5), `main-corrected-2.tex:528–537`). -/
 theorem zohControl_eq_of_mem_Ico {τ : ℝ} (hτ : 0 < τ) (u_seq : ℕ → E_u) {k : ℕ} {t : ℝ}
     (ht : t ∈ Ico ((k : ℝ) * τ) (((k + 1 : ℕ) : ℝ) * τ)) :
     zohControl τ u_seq t = u_seq k := by
@@ -434,7 +718,7 @@ theorem zohControl_eq_of_mem_Ico {τ : ℝ} (hτ : 0 < τ) (u_seq : ℕ → E_u)
 
 variable [NormedAddCommGroup E_x]
 
-/-- **Assumption 6** (`\label{as:trainingSet}`, lines 438–440): the training points
+/-- **Assumption 6** (`main-corrected-2.tex:495–497`): the training points
 `\{x^{(i)}\}_{i=1}^N` are drawn from the compact set
 `\mathcal{X}_{\mathrm{tr}} := \mathcal{X}_{eq} + \mathcal{B}_n[r_{\mathrm{tr}}]` with
 `0 < r₀ \le r_{\mathrm{tr}} \le r`. -/
@@ -450,7 +734,7 @@ theorem isTrainingSetInDomain_def (h : E_u → E_w → E_x) (U_c : Set E_u) (W_c
         ∀ i : Fin N, x_train i ∈ closedThickenedEquilibriumSet h U_c W_c r_tr) := by
   rfl
 
-@[simp] theorem isTrainingSetInDomain_iff {h : E_u → E_w → E_x} {U_c : Set E_u} {W_c : Set E_w}
+theorem isTrainingSetInDomain_iff {h : E_u → E_w → E_x} {U_c : Set E_u} {W_c : Set E_w}
     {r₀ r_tr r : ℝ} {N : ℕ} {x_train : Fin N → E_x} :
     IsTrainingSetInDomain h U_c W_c r₀ r_tr r x_train ↔
       0 < r₀ ∧ r₀ ≤ r_tr ∧ r_tr ≤ r ∧
@@ -459,7 +743,7 @@ theorem isTrainingSetInDomain_def (h : E_u → E_w → E_x) (U_c : Set E_u) (W_c
 
 /-- The perception training set `\mathcal{Q} := q(\mathcal{X}_{\mathrm{tr}})` associated with the
 state training set `\mathcal{X}_{\mathrm{tr}} := \mathcal{X}_{eq} + \mathcal{B}_n[r_{\mathrm{tr}}]`
-(`main-corrected-2.tex`, line 454). -/
+(`main-corrected-2.tex:495–505`). -/
 def perceptionTrainingSet (q : E_x → E_z) (h : E_u → E_w → E_x)
     (U_c : Set E_u) (W_c : Set E_w) (r_tr : ℝ) : Set E_z :=
   q '' closedThickenedEquilibriumSet h U_c W_c r_tr
@@ -470,7 +754,7 @@ theorem perceptionTrainingSet_def (q : E_x → E_z) (h : E_u → E_w → E_x)
       q '' closedThickenedEquilibriumSet h U_c W_c r_tr := by
   rfl
 
-@[simp] theorem mem_perceptionTrainingSet_iff {q : E_x → E_z} {h : E_u → E_w → E_x}
+theorem mem_perceptionTrainingSet_iff {q : E_x → E_z} {h : E_u → E_w → E_x}
     {U_c : Set E_u} {W_c : Set E_w} {r_tr : ℝ} {ζ : E_z} :
     ζ ∈ perceptionTrainingSet q h U_c W_c r_tr ↔
       ∃ x ∈ closedThickenedEquilibriumSet h U_c W_c r_tr, q x = ζ :=
@@ -478,7 +762,7 @@ theorem perceptionTrainingSet_def (q : E_x → E_z) (h : E_u → E_w → E_x)
 
 /-- In a proper normed space (such as `\mathbb{R}^{n_x}`), the training domain
 `\mathcal{X}_{\mathrm{tr}} = \mathcal{X}_{eq} + \mathcal{B}_n[r_{\mathrm{tr}}]` is compact whenever
-`\mathcal{X}_{eq}` is compact (`main-corrected-2.tex`, line 448). -/
+`\mathcal{X}_{eq}` is compact (`main-corrected-2.tex:495–505`). -/
 theorem isCompact_closedThickenedEquilibriumSet [ProperSpace E_x]
     {h : E_u → E_w → E_x} {U_c : Set E_u} {W_c : Set E_w}
     (hXeq : IsCompact (equilibriumSet h U_c W_c)) (r_tr : ℝ) :
@@ -487,7 +771,7 @@ theorem isCompact_closedThickenedEquilibriumSet [ProperSpace E_x]
   exact hXeq.add (isCompact_closedBall (0 : E_x) r_tr)
 
 /-- Under Assumption 4 and Assumption 6, the perception set
-`\mathcal{Q} := q(\mathcal{X}_{\mathrm{tr}})` is compact (`main-corrected-2.tex`, line 454). -/
+`\mathcal{Q} := q(\mathcal{X}_{\mathrm{tr}})` is compact (`main-corrected-2.tex:495–505`). -/
 theorem isCompact_perceptionTrainingSet [ProperSpace E_x] [TopologicalSpace E_z]
     {X : Set E_x} {q : E_x → E_z} {p : E_z → E_x} {ε_bar : ℝ}
     (hp : IsPerceptionObservationPair X q p ε_bar)
@@ -503,7 +787,7 @@ variable [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [NormedAddCommGroup E_u] [InnerProductSpace ℝ E_u] [CompleteSpace E_u]
 
 /-- Sampled gradient map `\Psi_k(u, x) := \nabla \phi_k(u) + H(u)^\top \nabla \psi_k(x)` at
-sampling time `k \tau` (`main-corrected-2.tex`, line 434). -/
+sampling time `k \tau` (`main-corrected-2.tex:472`). -/
 noncomputable def sampledGradMap (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ → E_x → E_x)
     (H : E_u → (E_u →L[ℝ] E_x)) (τ : ℝ) (k : ℕ) (u : E_u) (x : E_x) : E_u :=
   approxCompositeGrad grad_ϕ grad_ψ H (samplingTime τ k) u x
@@ -522,8 +806,8 @@ theorem sampledGradMap_def (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ → E_
 
 /-- Projected-gradient update map
 `T_k(u, x) := \Pi_{\mathcal{U}_c}\{u - \eta \Psi_k(u, x)\}` used in both the ideal controller
-`\eqref{eq:ideal-controller}` (line 418) and the perception-based controller
-`\eqref{eq:closedloop_perception}` (lines 475, 702–704). -/
+Eq. (4) (`main-corrected-2.tex:472`) and the perception-based controller
+Eq. (5) (`main-corrected-2.tex:528–537`). -/
 noncomputable def projectedGradStep (U_c : Set E_u)
     (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ → E_x → E_x)
     (H : E_u → (E_u →L[ℝ] E_x)) (τ η : ℝ) (k : ℕ) (u : E_u) (x : E_x) : E_u :=
@@ -554,7 +838,7 @@ theorem projectedGradStep_mem {U_c : Set E_u}
 
 /-- Ideal full-state feedback projected-gradient controller recursion
 `u_{k+1} = \Pi_{\mathcal{U}_c}\{u_k - \eta \Psi_{k+1}(u_k, x_{k+1})\}`
-(`\eqref{eq:ideal-controller}`, line 418). -/
+(Eq. (4), `main-corrected-2.tex:472`). -/
 def IsIdealControllerSequence (U_c : Set E_u)
     (grad_ϕ : ℝ → E_u → E_u) (grad_ψ : ℝ → E_x → E_x)
     (H : E_u → (E_u →L[ℝ] E_x)) (τ η : ℝ) (x_seq : ℕ → E_x) (u_seq : ℕ → E_u) : Prop :=
@@ -571,7 +855,7 @@ theorem isIdealControllerSequence_def (U_c : Set E_u)
           projectedGradStep U_c grad_ϕ grad_ψ H τ η (k + 1) (u_seq k) (x_seq (k + 1))) := by
   rfl
 
-@[simp] theorem isIdealControllerSequence_iff {U_c : Set E_u}
+theorem isIdealControllerSequence_iff {U_c : Set E_u}
     {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
     {H : E_u → (E_u →L[ℝ] E_x)} {τ η : ℝ} {x_seq : ℕ → E_x} {u_seq : ℕ → E_u} :
     IsIdealControllerSequence U_c grad_ϕ grad_ψ H τ η x_seq u_seq ↔
@@ -580,8 +864,8 @@ theorem isIdealControllerSequence_def (U_c : Set E_u)
           projectedGradStep U_c grad_ϕ grad_ψ H τ η (k + 1) (u_seq k) (x_seq (k + 1)) :=
   Iff.rfl
 
-/-- **Algorithm 1** (`\label{alg:perception_cost}`, `\eqref{eq:closedloop_perception}`,
-lines 451–479): closed-loop perception-based sampled-data dynamical system
+/-- **Algorithm 1** (Eq. (5), `main-corrected-2.tex:508–537`): closed-loop perception-based
+sampled-data dynamical system
 - `x` is continuous on `[0, \infty)` and satisfies `\dot x(t) = f(x(t), u_k, w(t))` on every open
   sampling interval `(k \tau, (k + 1) \tau)` (where `u(t) = u_k` is held constant by the
   zero-order hold),
@@ -620,7 +904,7 @@ theorem isPerceptionClosedLoopTrajectory_def (f : E_x → E_u → E_w → E_x)
           projectedGradStep U_c grad_ϕ grad_ψ H τ η (k + 1) (u_seq k) (p_hat (ζ_seq (k + 1)))) := by
   rfl
 
-@[simp] theorem isPerceptionClosedLoopTrajectory_iff {f : E_x → E_u → E_w → E_x}
+theorem isPerceptionClosedLoopTrajectory_iff {f : E_x → E_u → E_w → E_x}
     {X : Set E_x} {U_c : Set E_u} {W : Set E_w}
     {q : E_x → E_z} {p_hat : E_z → E_x}
     {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}

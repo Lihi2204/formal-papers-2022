@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ahmadi-Asl, "An Efficient Randomized
-   Fixed-Precision Algorithm for Tensor Singular Value Decomposition", arXiv:2207.08307 (v1),
+   Fixed-Precision Algorithm for Tensor Singular Value Decomposition", arXiv:2207.08307 (v11),
    https://arxiv.org/abs/2207.08307. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.08307v1`), Section II (`\label{Sec:TSVD}`,
+* `main.tex` (`arXiv:2207.08307v11`), Section II (`\label{Sec:TSVD}`,
   lines 283–370):
   * Line 286 (tubal rank, nonzero tubes, and least-squares optimality): `nonzeroTubeCount`,
     `tubalRank`, `isLeast_tubalRank_factorization`, `isLeast_nonzeroTubeCount_factorization`,

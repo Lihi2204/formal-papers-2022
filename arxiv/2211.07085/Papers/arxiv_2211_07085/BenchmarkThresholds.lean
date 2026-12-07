@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
    Cheng-Shang Chang, Duan-Shin Lee, "Degree-degree Correlated Low-density Parity-check Codes
-   Over a Binary Erasure Channel", arXiv:2211.07085 (v1), https://arxiv.org/abs/2211.07085.
+   Over a Binary Erasure Channel", arXiv:2211.07085 (v2), https://arxiv.org/abs/2211.07085.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,14 +22,14 @@ import Mathlib.Tactic.Ring
 import Papers.arxiv_2211_07085.ThresholdAnalysis
 
 /-!
-# Benchmark Decoding Threshold Separations (`arXiv:2211.07085v1`)
+# Benchmark Decoding Threshold Separations (`arXiv:2211.07085v2`)
 
 Rigorous decoding-threshold upper bounds on the three independent benchmark LDPC ensembles,
 lower bounds on the marginal-matched correlated benchmark ensembles via certified integer-step
 contraction trajectories (`BenchmarkCerts`) and linear tail contraction, and strict threshold
 separation theorems for Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang, Cheng-Shang Chang, and Duan-Shin
 Lee, *Degree-degree Correlated Low-density Parity-check Codes Over a Binary Erasure Channel*
-(`arXiv:2211.07085v1`), formalized under standard Lean axioms.
+(`arXiv:2211.07085v2`), formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Lee, *Degree-degree Correlated Low-density Parity-check Codes Over a Binary Eras
 
 ## Source correspondence
 
-Anchored to `arXiv2023.tex` (`arXiv:2211.07085v1`):
+Anchored to `arXiv2023.tex` (`arXiv:2211.07085v2`):
 - Section I (`lines 523–524`), Section IV-B (`\label{sec:generalnum}`, lines 1461–1462), and
   Appendix D (`\label{sec:appdetail}`, lines 1960–2058):
   `threshold_richardsonUrbankeIndependent_lt_correlated`,

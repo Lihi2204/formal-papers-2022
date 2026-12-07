@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 # Lebesgue–Poisson Minlos / Campbell–Mecke Identities on Finite Plato Space
 
 Formalization of the Minlos (Campbell–Mecke) identities for the Lebesgue–Poisson measure `ℒ_σ`
-on `Π_0(ℝ^d_0 × ℝ^d)` in *Classical gases with singular densities* (`arXiv:2212.11902v1`), proved
+on `Π_0(ℝ^d_0 × ℝ^d)` in *Classical gases with singular densities* (`arXiv:2212.11902v3`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 4.1, Lemma 4.11
+- `main.tex` (`arXiv:2212.11902v3`, Section 4.1, Lemma 4.11
   `\label{Minlos}`, lines 999–1018).
 
 ## Formalization Notes

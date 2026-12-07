@@ -1,16 +1,18 @@
-# Symmetric Polynomials over Finite Fields (`arXiv:2211.08124v1`)
+# Symmetric Polynomials over Finite Fields (`arXiv:2211.08124v2`)
 
-Lean 4 formalization of *Symmetric polynomials over finite fields* (`arXiv:2211.08124v1`) by Mátyás Domokos and Botond Miklósi.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Symmetric polynomials over finite fields* (`arXiv:2211.08124v2`) by Mátyás Domokos and Botond Miklósi.
 
 All definitions, lemmas, propositions, theorems, corollaries, concrete witness verifications, and non-irreplaceability results in the compiled source `main.tex` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
 ## Formalization Notes
 
-All notes below concern compiled text in `main.tex` (`arXiv:2211.08124v1`).
+All notes below concern compiled text in `main.tex` (`arXiv:2211.08124v2`).
 
 ### 1. Cardinality of the Draisma–Kemper–Wehlau Separating Set in Example `example:26`
 
-* **Source location**: `main.tex:709-711` and `718-719` (`example:26`, referencing `prop:DKW` at `637-641`, `arXiv:2211.08124v1`).
+* **Source location**: `main.tex:709-711` and `718-719` (`example:26`, referencing `prop:DKW` at `637-641`, `arXiv:2211.08124v2`).
 * **Note**: Example `example:26` states that the separating set in $A_{n,m}^{S_n}$ given by Proposition `prop:DKW`,
   $$\left\{\sum_{\alpha_2 + 2\alpha_3 + \cdots + (m-1)\alpha_m = d} s_{k,\alpha}^{(n)} \;\middle|\; k = 1, \dots, n;\; d = 0, 1, \dots, (m-1)n\right\},$$
   "has $n(n(m-1)+1)$ elements in general, so it has $26\cdot 27 = 702$ elements in our case $n=26$, $m=2$" (part (i)) and "$72$ elements" for $n=8$, $m=2$ (part (ii)).
@@ -24,7 +26,7 @@ All notes below concern compiled text in `main.tex` (`arXiv:2211.08124v1`).
 - **Title**: *Symmetric polynomials over finite fields*
 - **Author(s)**: Mátyás Domokos, Botond Miklósi
 - **Copyright**: Copyright © 2022 Mátyás Domokos, Botond Miklósi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.08124 (`arXiv:2211.08124v1`); arXiv math.AC (2022)
+- **Source**: https://arxiv.org/abs/2211.08124 (`arXiv:2211.08124v2`); arXiv math.AC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

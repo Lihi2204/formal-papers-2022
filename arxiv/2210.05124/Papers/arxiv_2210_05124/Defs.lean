@@ -8,23 +8,24 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warra
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
 implied. See README.md. -/
 
-public import PaperLib.AlgebraicTopology.PersistentHomology.FiberedBarcode
 public import PaperLib.AlgebraicTopology.PersistentHomology.BoundedInterleaving.PersistentBetti
+public import PaperLib.AlgebraicTopology.PersistentHomology.SimplicialDiagram
 public import PaperLib.AlgebraicTopology.PersistentHomology.SimplicialFiltration
 public import PaperLib.Geometry.Manifold.EmbeddedSubmanifold.Basic
-public import Mathlib.Analysis.Convex.SimplicialComplex.AffineIndependentUnion
 public import Mathlib.Analysis.Convex.SimplicialComplex.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Affine.ContinuousAffineMap
-public import Mathlib.Data.Fin.Tuple.Sort
-public import Mathlib.Topology.Instances.EReal.Lemmas
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Basic
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 
+import Mathlib.Analysis.Convex.SimplicialComplex.AffineIndependentUnion
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.LinearAlgebra.AffineSpace.Independent
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Topology.Connected.Basic
+import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Topology.LocallyFinite
+import PaperLib.AlgebraicTopology.PersistentHomology.FiberedBarcode
+import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 
 /-!
 # Persistence Diagram Bundles: Core Definitions, Cellular Sheaves, and Stratifications
@@ -43,32 +44,37 @@ filtration functions and PD bundles, base-space stratifications, and bundle sect
   `Papers.arxiv_2210_05124.persistenceDiagramSet`, `Papers.arxiv_2210_05124.CellComplex`,
   `Papers.arxiv_2210_05124.SetCellularSheaf`, `Papers.arxiv_2210_05124.FiberedFiltration`,
   `Papers.arxiv_2210_05124.PDBundle`, `Papers.arxiv_2210_05124.IsPiecewiseLinearFiltration`,
-  `Papers.arxiv_2210_05124.ManifoldStratification`, `Papers.arxiv_2210_05124.GlobalSection`.
+  `Papers.arxiv_2210_05124.ManifoldStratification`, `Papers.arxiv_2210_05124.GlobalSection`,
+  `Papers.arxiv_2210_05124.HasVineDecomposition`,
+  `Papers.arxiv_2210_05124.HasMultisetVineDecomposition`.
 
 ## Source correspondence
 - Source file: `theory.tex` (`arXiv:2210.05124v2`)
-- `\label{sec:background}`, `\label{sec:ph}`: `vietorisRipsWeight`, `diagramDiagonal`,
+- Section 2, Section 2.2: `vietorisRipsWeight`, `diagramDiagonal`,
   `strictWeightSublevel`, `inclusionBetti`, `homologicalMultiplicity`, `offDiagPersistenceMultiset`,
   `persistenceDiagramSet`.
-- `\label{def:spx_ordering}`, `\label{def:spx_indexing}`: `simplexOrder`, `simplexOrder_eq_iff`,
+- Definition 2.1, Definition 2.2: `simplexOrder`, `simplexOrder_eq_iff`,
   `IsFaceCompatibleOrder`, `exists_faceCompatibleIndexing`, `IsCompatibleSimplexIndexing`,
   `inducedSimplexIndexing`, `inducedSimplexIndexing_unique`, `isCompatibleSimplexIndexing_induced`,
   `prefixComplex`, `weightSublevel_eq_prefixComplex`,
   `inducedSimplexIndexing_eq_of_simplexOrder_eq`.
-- `\label{eq:composition}`, `\label{def:PL_pdbundle}`:
+- Eq. (5), Definition 3.4:
   `CellComplex`, `CellularSheaf`, `SetCellularSheaf`, `FiberedFiltration`, `TotalSpace`,
   `bundleProj`, `PDBundle`, `IsPiecewiseLinearFiltration`.
-- `\label{ex:main}`, `\label{eq:vine_decomp}`: `vietorisRipsFiberedFiltration`,
-  `rgbWeightComplex`, `rgbSinglePixelFiltration`, `isPiecewiseLinearFiltration_rgbSinglePixel`,
+- Example 3.5, Eq. (3): `vietorisRipsFiberedFiltration`,
+  `rgbWeightComplex`, `mem_rgbWeightComplex_space_iff`, `rgbSinglePixelFiltration`,
+  `isPiecewiseLinearFiltration_rgbSinglePixel`,
   `lowerStarFiberedFiltration`, `Multifiltration`, `exists_fiberedFiltration_not_jointlyMonotone`,
   `fiberedBarcodeFiltration`, `ManifoldStratification`, `LocalSection`, `GlobalSection`,
-  `HasVineDecomposition`, `exists_nontrivialGlobalSection_of_hasVineDecomposition`.
+  `HasVineDecomposition`, `HasMultisetVineDecomposition`,
+  `HasMultisetVineDecomposition.hasVineDecomposition`,
+  `exists_nontrivialGlobalSection_of_hasVineDecomposition`.
 
 ## Formalization notes
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2210_05124
 open CategoryTheory Set Topology
 open scoped ContDiff Manifold
@@ -128,10 +134,10 @@ section SimplexOrdersAndIndexings
 variable {V : Type*} {N : ℕ} {K : PreAbstractSimplicialComplex V}
 
 /-- Strict partial order `≺_f` on `Face K` induced by `f : Finset V → ℝ` (`σ ≺_f τ ↔ f σ < f τ`). -/
-def simplexOrder (K : PreAbstractSimplicialComplex V) (f : Finset V → ℝ)
+@[expose] def simplexOrder (K : PreAbstractSimplicialComplex V) (f : Finset V → ℝ)
     (σ τ : TauCeti.SetLike.Face K) : Prop := f σ.1 < f τ.1
 lemma simplexOrder_def (K : PreAbstractSimplicialComplex V) (f : Finset V → ℝ)
-    (σ τ : TauCeti.SetLike.Face K) : simplexOrder K f σ τ = (f σ.1 < f τ.1) := rfl
+    (σ τ : TauCeti.SetLike.Face K) : simplexOrder K f σ τ = (f σ.1 < f τ.1) := by rfl
 @[simp, grind =] lemma simplexOrder_iff {f : Finset V → ℝ} {σ τ : TauCeti.SetLike.Face K} :
     simplexOrder K f σ τ ↔ f σ.1 < f τ.1 := Iff.rfl
 
@@ -155,12 +161,12 @@ theorem simplexOrder_eq_iff {f₁ f₂ : Finset V → ℝ} :
   rw [eq_iff_le_not_lt, eq_iff_le_not_lt, ← not_lt, ← not_lt, hlt σ τ, hlt τ σ]
 
 /-- An indexing `idx : Face K ≃ Fin N` is face-compatible if `σ.1 ⊂ τ.1 → idx σ < idx τ`. -/
-def IsFaceCompatibleOrder (K : PreAbstractSimplicialComplex V)
+@[expose] def IsFaceCompatibleOrder (K : PreAbstractSimplicialComplex V)
     (idx : TauCeti.SetLike.Face K ≃ Fin N) : Prop :=
   ∀ σ τ : TauCeti.SetLike.Face K, σ.1 ⊂ τ.1 → idx σ < idx τ
 
 /-- Compatible simplex indexing for `f`: `idx σ < idx τ` whenever `f σ < f τ` or `σ ⊂ τ`. -/
-def IsCompatibleSimplexIndexing (K : PreAbstractSimplicialComplex V) (f : Finset V → ℝ)
+@[expose] def IsCompatibleSimplexIndexing (K : PreAbstractSimplicialComplex V) (f : Finset V → ℝ)
     (idx : TauCeti.SetLike.Face K ≃ Fin N) : Prop :=
   ∀ σ τ : TauCeti.SetLike.Face K, (simplexOrder K f σ τ ∨ σ.1 ⊂ τ.1) → idx σ < idx τ
 
@@ -272,8 +278,9 @@ theorem prefixComplex_eq_self {idx : TauCeti.SetLike.Face K ≃ Fin N}
   exact ⟨fun ⟨hσ, _⟩ ↦ hσ, fun hσ ↦ ⟨hσ, Nat.lt_of_lt_of_le (idx ⟨σ, hσ⟩).2 hm⟩⟩
 
 /-- Number of faces of `K` with filtration value `≤ r`. -/
-noncomputable def sublevelFaceCount (idx : TauCeti.SetLike.Face K ≃ Fin N) (f : Finset V → ℝ)
-    (r : ℝ) : ℕ := by classical exact (Finset.univ.filter fun i : Fin N ↦ f (idx.symm i).1 ≤ r).card
+@[expose] noncomputable def sublevelFaceCount (idx : TauCeti.SetLike.Face K ≃ Fin N)
+    (f : Finset V → ℝ) (r : ℝ) : ℕ := by
+  classical exact (Finset.univ.filter fun i : Fin N ↦ f (idx.symm i).1 ≤ r).card
 
 /-- Strict weight sublevel precomplex `K_{< r}(f) = {σ ∈ K | f σ < r}`. -/
 def strictWeightSublevel (K : PreAbstractSimplicialComplex V) {f : Finset V → ℝ}
@@ -329,19 +336,20 @@ section PersistenceDiagram
 variable {V : Type u} {K : PreAbstractSimplicialComplex V}
 
 /-- Diagonal `Δ = {(x, y) ∈ EReal × EReal | x = y}` of the extended persistence plane. -/
-def diagramDiagonal : Set (EReal × EReal) := {z | z.1 = z.2}
+@[expose] def diagramDiagonal : Set (EReal × EReal) := {z | z.1 = z.2}
 @[simp, grind =] lemma mem_diagramDiagonal_iff {z : EReal × EReal} :
     z ∈ diagramDiagonal ↔ z.1 = z.2 := Iff.rfl
 
 /-- Finite set of critical filtration values `{f σ | σ ∈ K}` of a finite simplicial precomplex. -/
-noncomputable def critVals (hK : K.faces.Finite) (f : Finset V → ℝ) : Finset ℝ := by
-  classical exact hK.toFinset.image f
-@[simp] lemma mem_critVals_iff (hK : K.faces.Finite) (f : Finset V → ℝ) {r : ℝ} :
-    r ∈ critVals hK f ↔ ∃ σ ∈ K, f σ = r := by
-  classical simp only [critVals, Finset.mem_image, Set.Finite.mem_toFinset]; rfl
+noncomputable abbrev critVals (hK : K.faces.Finite) (f : Finset V → ℝ) : Finset ℝ :=
+  K.critValues hK f
+lemma mem_critVals_iff (hK : K.faces.Finite) (f : Finset V → ℝ) {r : ℝ} :
+    r ∈ critVals hK f ↔ ∃ σ ∈ K, f σ = r :=
+  PreAbstractSimplicialComplex.mem_critValues_iff
 
 /-- Dimension over `ZMod 2` of `im(H_q(L; ZMod 2) → H_q(M; ZMod 2))` induced by `L ≤ M`. -/
-noncomputable def inclusionBetti {L M : PreAbstractSimplicialComplex V} (hLM : L ≤ M) (q : ℕ) : ℕ :=
+@[expose] noncomputable def inclusionBetti {L M : PreAbstractSimplicialComplex V}
+    (hLM : L ≤ M) (q : ℕ) : ℕ :=
   Module.finrank (ZMod 2) (LinearMap.range
     (((PreAbstractSimplicialComplex.zmodTwoHomologyFunctor V q).map (homOfLE hLM)).hom))
 
@@ -349,12 +357,12 @@ noncomputable def inclusionBetti {L M : PreAbstractSimplicialComplex V} (hLM : L
 theorem inclusionBetti_def {L M : PreAbstractSimplicialComplex V} (hLM : L ≤ M) (q : ℕ) :
     inclusionBetti hLM q = Module.finrank (ZMod 2) (LinearMap.range
       (((PreAbstractSimplicialComplex.zmodTwoHomologyFunctor V q).map
-        (homOfLE hLM)).hom)) := rfl
+        (homOfLE hLM)).hom)) := by rfl
 
 /-- On weight sublevels, `inclusionBetti` agrees with `K.persistentSimplicialBetti`. -/
 theorem inclusionBetti_weightSublevel_eq (K : PreAbstractSimplicialComplex V) {f : Finset V → ℝ}
     (hf : K.IsFaceMonotone f) (q : ℕ) {a b : ℝ} (hab : a ≤ b) :
-    inclusionBetti (K.weightSublevel_mono hf hab) q = K.persistentSimplicialBetti hf q hab := rfl
+    inclusionBetti (K.weightSublevel_mono hf hab) q = K.persistentSimplicialBetti hf q hab := by rfl
 
 /-- On finite `K`, `strictWeightSublevel K hf r` equals `K.weightSublevel hf r'` (`r' < r`). -/
 theorem exists_weightSublevel_eq_strictWeightSublevel (hK : K.faces.Finite)
@@ -389,7 +397,7 @@ lemma strictWeightSublevel_le_self (K : PreAbstractSimplicialComplex V)
     strictWeightSublevel K hf a ≤ K := fun _ ⟨hσ, _⟩ ↦ hσ
 
 /-- Off-diagonal homological persistence multiplicity `μ_q(z)` at `z ∈ EReal × EReal`. -/
-noncomputable def homologicalMultiplicity (hK : K.faces.Finite) {f : Finset V → ℝ}
+@[expose] noncomputable def homologicalMultiplicity (hK : K.faces.Finite) {f : Finset V → ℝ}
     (hf : K.IsFaceMonotone f) (q : ℕ) (z : EReal × EReal) : ℕ := by
   classical exact if z.1 ≠ ⊥ ∧ z.1 ≠ ⊤ then
     if z.2 = ⊤ then
@@ -485,8 +493,8 @@ theorem count_offDiagPersistenceMultiset (hK : K.faces.Finite) {f : Finset V →
     rw [Multiset.count_replicate, ite_eq_right (fun h : w = z ↦ hz (h ▸ hw))]
 
 /-- Underlying set `PD_q(f) = Δ ∪ {z | 0 < μ_q(z)}` of the `q`th persistence diagram. -/
-def persistenceDiagramSet (hK : K.faces.Finite) {f : Finset V → ℝ} (hf : K.IsFaceMonotone f)
-    (q : ℕ) : Set (EReal × EReal) :=
+@[expose] def persistenceDiagramSet (hK : K.faces.Finite) {f : Finset V → ℝ}
+    (hf : K.IsFaceMonotone f) (q : ℕ) : Set (EReal × EReal) :=
   diagramDiagonal ∪ {z | 0 < homologicalMultiplicity hK hf q z}
 @[simp, grind =] lemma mem_persistenceDiagramSet_iff {hK : K.faces.Finite} {f : Finset V → ℝ}
     {hf : K.IsFaceMonotone f} {q : ℕ} {z : EReal × EReal} :
@@ -497,7 +505,8 @@ end PersistenceDiagram
 
 /-! ### 3. Cell complexes and cellular sheaves -/
 
-/-- Cell complex decomposition `{cell α}_{α ∈ P}` of a topological space `Y`. -/
+/-- Regular cell complex decomposition `{cell α}_{α ∈ P}` of a topological space `Y`
+(`theory.tex:221-228`, where item 2 specifies closed-ball homeomorphisms onto cell closures). -/
 structure CellComplex (Y : Type*) [TopologicalSpace Y] (P : Type*) where
   /-- Dimension `k_α ≥ 0` of each cell `α : P`. -/
   dim : P → ℕ
@@ -520,7 +529,7 @@ structure CellComplex (Y : Type*) [TopologicalSpace Y] (P : Type*) where
   locallyFinite_cell : LocallyFinite cell
 
 /-- Face relation `α ≤ β ↔ cell α ⊆ closure (cell β)` on the cell index type `P`. -/
-@[instance_reducible] def CellComplex.facePreorder {Y P : Type*} [TopologicalSpace Y]
+@[expose, instance_reducible] def CellComplex.facePreorder {Y P : Type*} [TopologicalSpace Y]
     (C : CellComplex Y P) : Preorder P where
   le α β := C.cell α ⊆ closure (C.cell β)
   le_refl _ := subset_closure
@@ -574,24 +583,25 @@ section BaseSpace
 variable {B : Type*} [TopologicalSpace B] {V : Type u}
 
 /-- Constant-complex constructor for `FiberedFiltration B V` on a fixed finite complex `K`. -/
-def FiberedFiltration.ofConst (K : PreAbstractSimplicialComplex V) (hK : K.faces.Finite)
+@[expose] def FiberedFiltration.ofConst (K : PreAbstractSimplicialComplex V) (hK : K.faces.Finite)
     (f : Finset V → B → ℝ) (hf : ∀ p : B, K.IsFaceMonotone (fun σ ↦ f σ p)) :
     FiberedFiltration B V := ⟨fun _ ↦ K, fun _ ↦ hK, fun p σ ↦ f σ p, hf⟩
 @[simp] lemma FiberedFiltration.ofConst_complex (K : PreAbstractSimplicialComplex V)
     (hK : K.faces.Finite) (f : Finset V → B → ℝ)
     (hf : ∀ p : B, K.IsFaceMonotone (fun σ ↦ f σ p)) (p : B) :
-    (FiberedFiltration.ofConst K hK f hf).complex p = K := rfl
+    (FiberedFiltration.ofConst K hK f hf).complex p = K := by rfl
 @[simp] lemma FiberedFiltration.ofConst_val (K : PreAbstractSimplicialComplex V)
     (hK : K.faces.Finite) (f : Finset V → B → ℝ)
     (hf : ∀ p : B, K.IsFaceMonotone (fun σ ↦ f σ p)) (p : B) (σ : Finset V) :
-    (FiberedFiltration.ofConst K hK f hf).val p σ = f σ p := rfl
+    (FiberedFiltration.ofConst K hK f hf).val p σ = f σ p := by rfl
 
 /-- Continuity predicate `∀ σ ∈ K, Continuous (fun p ↦ f σ p)` for a constant-complex filtration. -/
-def IsContinuousFiltration (K : PreAbstractSimplicialComplex V) (f : Finset V → B → ℝ) : Prop :=
+@[expose] def IsContinuousFiltration (K : PreAbstractSimplicialComplex V) (f : Finset V → B → ℝ) :
+    Prop :=
   ∀ σ ∈ K, Continuous fun p ↦ f σ p
 
 /-- Continuity of a `FiberedFiltration` in the base parameter `p : B`. -/
-def FiberedFiltration.IsContinuous (F : FiberedFiltration B V) : Prop :=
+@[expose] def FiberedFiltration.IsContinuous (F : FiberedFiltration B V) : Prop :=
   ∀ p₀ : B, ∀ σ ∈ F.complex p₀, Continuous fun p ↦ F.val p σ
 
 /-- Total space `E = {(p, z) ∈ B × (EReal × EReal) | z ∈ PD_q(f_p)}` with subspace topology. -/
@@ -600,9 +610,9 @@ abbrev TotalSpace (F : FiberedFiltration B V) (q : ℕ) : Type _ :=
     pz.2 ∈ persistenceDiagramSet (F.finite_faces pz.1) (F.isFaceMonotone pz.1) q}
 
 /-- Bundle projection `π : TotalSpace F q → B` sending `(p, z) ↦ p`. -/
-def bundleProj (F : FiberedFiltration B V) (q : ℕ) : TotalSpace F q → B := fun pz ↦ pz.1.1
+@[expose] def bundleProj (F : FiberedFiltration B V) (q : ℕ) : TotalSpace F q → B := fun pz ↦ pz.1.1
 @[simp, grind =] lemma bundleProj_apply (F : FiberedFiltration B V) (q : ℕ) (pz : TotalSpace F q) :
-    bundleProj F q pz = pz.1.1 := rfl
+    bundleProj F q pz = pz.1.1 := by rfl
 
 /-- Continuity of `bundleProj F q : TotalSpace F q → B`. -/
 theorem continuous_bundleProj (F : FiberedFiltration B V) (q : ℕ) : Continuous (bundleProj F q) :=
@@ -610,7 +620,7 @@ theorem continuous_bundleProj (F : FiberedFiltration B V) (q : ℕ) : Continuous
 end BaseSpace
 
 /-- Smoothness (`C^∞`) predicate for a constant-complex filtration on `(B, I)`. -/
-def IsSmoothFiltration {E H B V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsSmoothFiltration {E H B V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [TopologicalSpace B] [ChartedSpace H B]
     (K : PreAbstractSimplicialComplex V) (f : Finset V → B → ℝ) : Prop :=
   ∀ σ ∈ K, ContMDiff I 𝓘(ℝ, ℝ) ∞ fun p ↦ f σ p
@@ -633,11 +643,11 @@ abbrev PDBundle.totalSpace {B : Type*} [TopologicalSpace B] {V : Type u} (P : PD
     Type _ := TotalSpace P.filtration P.degree
 
 /-- Projection map `π : E → B` of a `PDBundle`. -/
-def PDBundle.proj {B : Type*} [TopologicalSpace B] {V : Type u} (P : PDBundle B V) :
+@[expose] def PDBundle.proj {B : Type*} [TopologicalSpace B] {V : Type u} (P : PDBundle B V) :
     P.totalSpace → B := bundleProj P.filtration P.degree
 
 /-- Piecewise-linear filtration predicate over a geometric simplicial complex `B`. -/
-def IsPiecewiseLinearFiltration {V E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsPiecewiseLinearFiltration {V E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (K : PreAbstractSimplicialComplex V) (B : Geometry.SimplicialComplex ℝ E)
     (f : Finset V → B.space → ℝ) : Prop :=
   ∀ s ∈ B.faces, ∀ σ ∈ K, ∃ A : E →ᴬ[ℝ] ℝ,
@@ -690,6 +700,73 @@ noncomputable def rgbWeightComplex : Geometry.SimplicialComplex ℝ (Fin 2 → �
     (hind.mono (Set.iUnion₂_subset fun _ hs ↦
       Finset.coe_subset.mpr (PreAbstractSimplicialComplex.mem_simplex.mp hs).2))
 
+/-- Membership characterization `w ∈ rgbWeightComplex.space ↔ 0 ≤ w 0 ∧ 0 ≤ w 1 ∧ w 0 + w 1 ≤ 1`. -/
+theorem mem_rgbWeightComplex_space_iff (w : Fin 2 → ℝ) :
+    w ∈ rgbWeightComplex.space ↔ 0 ≤ w 0 ∧ 0 ≤ w 1 ∧ w 0 + w 1 ≤ 1 := by
+  let p : Fin 3 → Fin 2 → ℝ := ![0, Pi.single 0 1, Pi.single 1 1]
+  let V₀ : Finset (Fin 2 → ℝ) := Finset.univ.image p
+  have hfaces : rgbWeightComplex.faces = (PreAbstractSimplicialComplex.simplex V₀).faces := rfl
+  have hsp : rgbWeightComplex.space = convexHull ℝ (V₀ : Set (Fin 2 → ℝ)) := by
+    rw [Geometry.SimplicialComplex.space, hfaces]
+    refine Subset.antisymm (Set.iUnion₂_subset fun s hs ↦ ?_) (Set.subset_iUnion₂_of_subset
+      V₀ (PreAbstractSimplicialComplex.mem_simplex.mpr ⟨Finset.univ_nonempty.image _,
+        Subset.rfl⟩) Subset.rfl)
+    exact convexHull_mono
+      (Finset.coe_subset.mpr (PreAbstractSimplicialComplex.mem_simplex.mp hs).2)
+  have h01 : (0 : Fin 2 → ℝ) ≠ Pi.single 0 1 := fun h ↦ by simpa using congrFun h 0
+  have h02 : (0 : Fin 2 → ℝ) ≠ Pi.single 1 1 := fun h ↦ by simpa using congrFun h 1
+  have h12 : (Pi.single 0 (1 : ℝ) : Fin 2 → ℝ) ≠ Pi.single 1 1 := fun h ↦ by
+    simpa using congrFun h 0
+  have hV₀_list : V₀ = {0, Pi.single 0 1, Pi.single 1 1} := by
+    ext y
+    simp only [V₀, Finset.mem_image, Finset.mem_univ, true_and, Fin.exists_fin_succ,
+      Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_succ, IsEmpty.exists_iff, or_false,
+      Finset.mem_insert, Finset.mem_singleton, p]
+    tauto
+  have hsum_V₀_r : ∀ (g : (Fin 2 → ℝ) → ℝ),
+      ∑ y ∈ V₀, g y = g 0 + (g (Pi.single 0 1) + g (Pi.single 1 1)) := fun g ↦ by
+    rw [hV₀_list, Finset.sum_insert (by simp [h01, h02]), Finset.sum_insert (by simp [h12]),
+      Finset.sum_singleton]
+  have hsum_V₀_v : ∀ (g : (Fin 2 → ℝ) → Fin 2 → ℝ),
+      ∑ y ∈ V₀, g y = g 0 + (g (Pi.single 0 1) + g (Pi.single 1 1)) := fun g ↦ by
+    rw [hV₀_list, Finset.sum_insert (by simp [h01, h02]), Finset.sum_insert (by simp [h12]),
+      Finset.sum_singleton]
+  rw [hsp, Finset.mem_convexHull']
+  constructor
+  · rintro ⟨c, hc0, hc1, hcw⟩
+    rw [hV₀_list] at hc0
+    rw [hsum_V₀_r c] at hc1
+    rw [hsum_V₀_v (fun y ↦ c y • y)] at hcw
+    have h01' : (Pi.single 0 (1 : ℝ) : Fin 2 → ℝ) 1 = 0 := by simp
+    have h10' : (Pi.single 1 (1 : ℝ) : Fin 2 → ℝ) 0 = 0 := by simp
+    have hw0 : w 0 = c (Pi.single 0 1) := by
+      have h := congrFun hcw 0
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_zero, zero_add,
+        Pi.single_eq_same, mul_one, h10', add_zero] at h
+      exact h.symm
+    have hw1 : w 1 = c (Pi.single 1 1) := by
+      have h := congrFun hcw 1
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_zero, zero_add,
+        h01', Pi.single_eq_same, mul_one] at h
+      exact h.symm
+    refine ⟨hw0 ▸ hc0 (Pi.single 0 1) (by simp), hw1 ▸ hc0 (Pi.single 1 1) (by simp), ?_⟩
+    linarith [hc0 0 (by simp)]
+  · rintro ⟨hw0, hw1, hw01⟩
+    let c : (Fin 2 → ℝ) → ℝ := fun y ↦
+      if y = 0 then 1 - w 0 - w 1 else if y = Pi.single 0 1 then w 0
+      else if y = Pi.single 1 1 then w 1 else 0
+    refine ⟨c, fun y hy ↦ ?_, ?_, ?_⟩
+    · rw [hV₀_list] at hy
+      rcases Finset.mem_insert.mp hy with rfl | hy
+      · simp [c]; linarith
+      · rcases Finset.mem_insert.mp hy with rfl | hy
+        · simp [c, h01.symm, hw0]
+        · rw [Finset.mem_singleton.mp hy]; simp [c, h02.symm, h12.symm, hw1]
+    · rw [hsum_V₀_r c]; simp [c, h01.symm, h02.symm, h12.symm]
+    · rw [hsum_V₀_v (fun y ↦ c y • y)]
+      simp only [c, ↓reduceIte, smul_zero, zero_add, h01.symm, h02.symm, h12.symm]
+      ext j; fin_cases j <;> simp
+
 /-- Single-pixel RGB weighted-average filtration function over `rgbWeightComplex.space`. -/
 noncomputable def rgbSinglePixelFiltration {V : Type*} (r g b : ℝ) :
     Finset V → rgbWeightComplex.space → ℝ := fun _ w ↦ rgbAffineMap r g b w.1
@@ -702,18 +779,16 @@ theorem isPiecewiseLinearFiltration_rgbSinglePixel {V : Type*}
   ⟨fun _ _ _ _ _ _ ↦ le_rfl, fun _ _ _ _ ↦ ⟨rgbAffineMap r g b, fun _ _ ↦ rfl⟩⟩
 
 /-- Lower-star (vertex-sublevel) filtration weight `max_{v ∈ σ} ρ(v)`, equal to `0` on `∅`. -/
-noncomputable def lowerStarWeight {V : Type*} (ρ : V → ℝ) (σ : Finset V) : ℝ :=
-  if h : σ.Nonempty then (σ.image ρ).max' (h.image ρ) else 0
+noncomputable abbrev lowerStarWeight {V : Type*} (ρ : V → ℝ) (σ : Finset V) : ℝ :=
+  PreAbstractSimplicialComplex.vertexMaxWeight ρ σ
 
 /-- Every `lowerStarWeight ρ` is face-monotone on any simplicial precomplex `K`. -/
 theorem isFaceMonotone_lowerStarWeight {V : Type*} (K : PreAbstractSimplicialComplex V)
-    (ρ : V → ℝ) : K.IsFaceMonotone (lowerStarWeight ρ) := by
-  intro σ τ hσ hτ hτσ
-  rw [lowerStarWeight, lowerStarWeight, dite_eq_left hτ, dite_eq_left (K.isRelLowerSet_faces hσ).1]
-  exact Finset.max'_le _ _ _ fun y hy ↦ Finset.le_max' _ y (Finset.image_subset_image hτσ hy)
+    (ρ : V → ℝ) : K.IsFaceMonotone (lowerStarWeight ρ) :=
+  K.isFaceMonotone_vertexMaxWeight ρ
 
 /-- Lower-star fibered filtration induced by `ρ : B → V → ℝ` on a finite triangulation `K`. -/
-noncomputable def lowerStarFiberedFiltration {B V : Type*} [TopologicalSpace B]
+@[expose] noncomputable def lowerStarFiberedFiltration {B V : Type*} [TopologicalSpace B]
     (K : PreAbstractSimplicialComplex V) (hK : K.faces.Finite) (ρ : B → V → ℝ) :
     FiberedFiltration B V :=
   FiberedFiltration.ofConst K hK (fun σ p ↦ lowerStarWeight (ρ p) σ)
@@ -807,13 +882,13 @@ theorem weightSublevel_fiberedBarcodeFiltration {n : ℕ} {V : Type u}
 /-! ### 5. Base-space stratifications and sections of PD bundles -/
 
 /-- Set of connected components `{connectedComponentIn S x | x ∈ S}` of a subset `S ⊆ B`. -/
-noncomputable def connectedComponentsOf {B : Type*} [TopologicalSpace B] (S : Set B) :
+@[expose] noncomputable def connectedComponentsOf {B : Type*} [TopologicalSpace B] (S : Set B) :
     Set (Set B) := connectedComponentIn S '' S
 @[simp] lemma mem_connectedComponentsOf_iff {B : Type*} [TopologicalSpace B] {S Y : Set B} :
     Y ∈ connectedComponentsOf S ↔ ∃ x ∈ S, connectedComponentIn S x = Y := Iff.rfl
 
 /-- Difference `B^m \ B^{m - 1}` of consecutive skeletons (`B^0` for `m = 0`). -/
-def diffSkeleton {B : Type*} {n : ℕ} (skeleton : Fin (n + 1) → Set B) (m : Fin (n + 1)) :
+@[expose] def diffSkeleton {B : Type*} {n : ℕ} (skeleton : Fin (n + 1) → Set B) (m : Fin (n + 1)) :
     Set B := if _ : m.1 = 0 then skeleton m else skeleton m \ skeleton ⟨m.1 - 1, by omega⟩
 @[simp] lemma diffSkeleton_zero {B : Type*} {n : ℕ} (skeleton : Fin (n + 1) → Set B) :
     diffSkeleton skeleton 0 = skeleton 0 := dite_eq_left rfl
@@ -822,13 +897,14 @@ def diffSkeleton {B : Type*} {n : ℕ} (skeleton : Fin (n + 1) → Set B) (m : F
   dite_eq_right (Nat.succ_ne_zero k.1)
 
 /-- Collection of strata `{Y ⊆ B | ∃ m, Y ∈ connectedComponentsOf (diffSkeleton skeleton m)}`. -/
-def strataSets {B : Type*} [TopologicalSpace B] {n : ℕ} (skeleton : Fin (n + 1) → Set B) :
+@[expose] def strataSets {B : Type*} [TopologicalSpace B] {n : ℕ}
+    (skeleton : Fin (n + 1) → Set B) :
     Set (Set B) := {Y | ∃ m, Y ∈ connectedComponentsOf (diffSkeleton skeleton m)}
 
 /-- Unfolding definition of `strataSets`. -/
 theorem strataSets_def {B : Type*} [TopologicalSpace B] {n : ℕ}
     (skeleton : Fin (n + 1) → Set B) :
-    strataSets skeleton = {Y | ∃ m, Y ∈ connectedComponentsOf (diffSkeleton skeleton m)} := rfl
+    strataSets skeleton = {Y | ∃ m, Y ∈ connectedComponentsOf (diffSkeleton skeleton m)} := by rfl
 
 /-- Membership characterization for `strataSets`. -/
 theorem mem_strataSets_iff {B : Type*} [TopologicalSpace B] {n : ℕ}
@@ -883,12 +959,12 @@ variable {E H B : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B] {n : ℕ}
 
 /-- Set of strata of a `ManifoldStratification`. -/
-def ManifoldStratification.strata (S : ManifoldStratification I B n) : Set (Set B) :=
+@[expose] def ManifoldStratification.strata (S : ManifoldStratification I B n) : Set (Set B) :=
   strataSets S.skeleton
 
 /-- Unfolding definition of `ManifoldStratification.strata`. -/
 theorem ManifoldStratification.strata_def (S : ManifoldStratification I B n) :
-    S.strata = strataSets S.skeleton := rfl
+    S.strata = strataSets S.skeleton := by rfl
 
 /-- Bundled subtype of strata `{Y : Set B // Y ∈ S.strata}`. -/
 abbrev ManifoldStratification.Stratum (S : ManifoldStratification I B n) : Type _ :=
@@ -991,11 +1067,12 @@ def GlobalSection.restrict {F : FiberedFiltration B V} {q : ℕ} (s : GlobalSect
   ⟨hU, fun p ↦ s p.1, s.continuous_toFun.comp continuous_subtype_val, fun p ↦ s.proj_apply p.1⟩
 
 /-- A global section `s` is nontrivial if `s(p)` lies off the diagonal at some `p : B`. -/
-def IsNontrivialGlobalSection {F : FiberedFiltration B V} {q : ℕ} (s : GlobalSection F q) : Prop :=
+@[expose] def IsNontrivialGlobalSection {F : FiberedFiltration B V} {q : ℕ}
+    (s : GlobalSection F q) : Prop :=
   ∃ p : B, (s p).1.2 ∉ diagramDiagonal
 
 /-- Vine decomposition: finitely many global sections cover all off-diagonal points. -/
-def HasVineDecomposition (F : FiberedFiltration B V) (q : ℕ) : Prop :=
+@[expose] def HasVineDecomposition (F : FiberedFiltration B V) (q : ℕ) : Prop :=
   ∃ (m : ℕ) (γ : Fin m → GlobalSection F q), ∀ p : B,
     persistenceDiagramSet (F.finite_faces p) (F.isFaceMonotone p) q =
       diagramDiagonal ∪ Set.range fun i : Fin m ↦ (γ i p).1.2
@@ -1008,6 +1085,39 @@ theorem exists_nontrivialGlobalSection_of_hasVineDecomposition {F : FiberedFiltr
   rcases h with ⟨m, γ, hγ⟩; rcases hoff with ⟨p, z, hz_mem, hz_not_diag⟩
   rw [hγ p] at hz_mem; rcases hz_mem with hd | ⟨i, rfl⟩
   exacts [(hz_not_diag hd).elim, ⟨γ i, p, hz_not_diag⟩]
+
+/-- Multiset-level vine decomposition (`theory.tex:92-95`): finitely many global sections whose
+off-diagonal values recover `offDiagPersistenceMultiset` with exact multiplicities at every
+`p : B`. -/
+@[expose] def HasMultisetVineDecomposition (F : FiberedFiltration B V) (q : ℕ) : Prop := by
+  classical
+  exact ∃ (m : ℕ) (γ : Fin m → GlobalSection F q), ∀ p : B,
+    ((Finset.univ.val.map fun i ↦ (γ i p).1.2).filter (· ∉ diagramDiagonal)) =
+      offDiagPersistenceMultiset (F.finite_faces p) (F.isFaceMonotone p) q
+
+/-- Any multiset-level vine decomposition yields a set-level `HasVineDecomposition`. -/
+theorem HasMultisetVineDecomposition.hasVineDecomposition {F : FiberedFiltration B V} {q : ℕ}
+    (h : HasMultisetVineDecomposition F q) : HasVineDecomposition F q := by
+  classical
+  rcases h with ⟨m, γ, hγ⟩
+  refine ⟨m, γ, fun p ↦ Set.ext fun z ↦ ?_⟩
+  rw [mem_persistenceDiagramSet_iff, Set.mem_union, Set.mem_range]
+  constructor
+  · rintro (hz | hz)
+    · exact Or.inl hz
+    · have hcnt : 0 < (offDiagPersistenceMultiset (F.finite_faces p) (F.isFaceMonotone p) q).count
+          z := by
+        rw [count_offDiagPersistenceMultiset]; exact hz
+      have hmem : z ∈ offDiagPersistenceMultiset (F.finite_faces p) (F.isFaceMonotone p) q :=
+        Multiset.count_pos.mp hcnt
+      rw [← hγ p, Multiset.mem_filter, Multiset.mem_map] at hmem
+      rcases hmem.1 with ⟨i, _, hi⟩
+      exact Or.inr ⟨i, hi⟩
+  · rintro (hz | ⟨i, rfl⟩)
+    · exact Or.inl hz
+    · have hprop := (γ i p).2
+      simp only [(γ i).fst_val p] at hprop
+      exact mem_persistenceDiagramSet_iff.mp hprop
 end BundleSections
 
 end Papers.arxiv_2210_05124

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,12 +22,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Even-Order Branch Structure, Worked $k_2$ Example, and Canonical Branches (`arXiv:2207.00707v1`)
+# Even-Order Branch Structure, Worked $k_2$ Example, and Canonical Branches (`arXiv:2207.00707v4`)
 
 Even-order negative local maximum `kNegExtrema`, 3-branch monotonicity, 4-regime solution counts,
 the `n = 2` worked example, and the unconditional general-`n` canonical branch partition from
 Section 5 (, Bullets 4 & 6, Proposition 4, and L1361–1380) of
-`arXiv:2207.00707v1`:
+`arXiv:2207.00707v4`:
 
 1. **Even-order negative extremum and 3-branch structure (Bullets 4 & 6, L1237, L1240–1242)**:
    for even `n`, `k_n(x) < 0` on `(-∞, 0)` with a unique critical point `kNegExtrema n hn < 0`,
@@ -63,7 +63,7 @@ Section 5 (, Bullets 4 & 6, Proposition 4, and L1361–1380) of
 
 ## Source correspondence
 
-* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v1`):
+* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v4`):
   - Section 5, Bullets 4 & 6 (L1237, L1240–1242): `existsUnique_kNegExtrema_of_even`,
     `kNegExtrema`, `solutionSet_modifiedSphericalBesselK_even_*`.
   - Section 5, Proposition 4 (L1304–1325): `kBranchInterval`, `kActiveBranches`,

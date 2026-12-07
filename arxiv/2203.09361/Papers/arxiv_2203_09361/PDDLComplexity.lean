@@ -35,11 +35,13 @@ open Turing Turing.MultiTapeTM Cslib.Complexity
 
 /-! ### Compiling Any `MultiTapeTM` to a `TMTable` and Soundness / Completeness -/
 
-private def allWorkReads : (kT : ℕ) → List (List ℕ)
+/-- Enumerate all `kT`-tuples of work-tape symbol indices in `{0, 1, 2}`. -/
+@[expose]
+def allWorkReads : (kT : ℕ) → List (List ℕ)
   | 0 => [[]]
   | k + 1 => (allWorkReads k).flatMap fun rest => [0 :: rest, 1 :: rest, 2 :: rest]
 
-private theorem mem_allWorkReads_iff (kT : ℕ) (l : List ℕ) :
+theorem mem_allWorkReads_iff (kT : ℕ) (l : List ℕ) :
     l ∈ allWorkReads kT ↔ l.length = kT ∧ ∀ x ∈ l, x < 3 := by
   induction kT generalizing l with
   | zero =>
@@ -74,51 +76,45 @@ private theorem mem_allWorkReads_iff (kT : ℕ) (l : List ℕ) :
           (ih rest).mpr ⟨by simp at hlen; omega, fun x hx => hb x (List.mem_cons_of_mem _ hx)⟩
         refine ⟨rest, hrest, ?_⟩
         interval_cases a <;> simp
-private def idxToOptBool : ℕ → Option Bool
-  | 0 => none
-  | 1 => some false
-  | _ => some true
-private theorem idxToOptBool_optBoolIdx (o : Option Bool) : idxToOptBool (optBoolIdx o) = o := by
-  cases o with
-  | none => rfl
-  | some b => cases b <;> rfl
-private noncomputable def compileTM {kT numStates : ℕ} {State : Type*}
+/-- Decode a tape-symbol index `{0, 1, 2}` back into `Option Bool`. -/
+@[expose]
+def tmIdxToOptBool : ℕ → Option Bool
+  | 0 => none | 1 => some false | _ => some true
+
+private theorem tmIdxToOptBool_optBoolIdx (o : Option Bool) :
+    tmIdxToOptBool (optBoolIdx o) = o := by
+  cases o with | none => rfl | some b => cases b <;> rfl
+
+/-- Compile a `MultiTapeTM` into an explicit transition table `TMTable`. -/
+@[expose]
+noncomputable def compileTM {kT numStates : ℕ} {State : Type*}
     (tm : MultiTapeTM kT Bool State) (eS : State ≃ Fin numStates) : TMTable :=
-  let optStateIdx (o : Option State) : ℕ :=
-    match o with
-    | some q => (eS q).val
-    | none => numStates
+  let optStateIdx : Option State → ℕ | some q => (eS q).val | none => numStates
   let rows : List TMTransRow :=
-    (List.finRange numStates).flatMap fun q =>
-      (List.range 3).flatMap fun out =>
-        (List.range 3).flatMap fun inSym =>
-          (allWorkReads kT).map fun wReads =>
-            let readFn : Fin kT → Option Bool := fun i => idxToOptBool (wReads.getD i.val 0)
-            let act := tm.tr (eS.symm q) (idxToOptBool inSym) readFn
-            { q := q.val
-              out := out
-              inSym := inSym
-              wReads := wReads
-              nextQ := optStateIdx act.state
-              nextOut := stepOutStatus out act.output
-              inMove := signIdx act.inputTape
-              wWrites := (List.finRange kT).map fun i =>
-                optBoolIdx ((act.workTapes i).1.getD (readFn i))
-              wMoves := (List.finRange kT).map fun i => signIdx (act.workTapes i).2 }
+    (List.finRange numStates).flatMap fun q => (List.range 3).flatMap fun out =>
+      (List.range 3).flatMap fun inSym => (allWorkReads kT).map fun wReads =>
+        let readFn : Fin kT → Option Bool := fun i => tmIdxToOptBool (wReads.getD i.val 0)
+        let act := tm.tr (eS.symm q) (tmIdxToOptBool inSym) readFn
+        { q := q.val, out := out, inSym := inSym, wReads := wReads,
+          nextQ := optStateIdx act.state, nextOut := stepOutStatus out act.output,
+          inMove := signIdx act.inputTape,
+          wWrites := (List.finRange kT).map fun i =>
+            optBoolIdx ((act.workTapes i).1.getD (readFn i)),
+          wMoves := (List.finRange kT).map fun i => signIdx (act.workTapes i).2 }
   { kT := kT, numStates := numStates, q0 := (eS tm.q₀).val, rows := rows }
+
 private theorem stepOutStatus_lt_three (out : ℕ) (opt : Option Bool) (hout : out < 3) :
     stepOutStatus out opt < 3 := by
   cases opt with
   | none => exact hout
-  | some b =>
-    cases b with
+  | some b => cases b with
     | false => simp [stepOutStatus_eq3]
     | true => simp only [stepOutStatus_eq2]; split_ifs <;> decide
+
 private theorem optBoolIdx_lt_three (o : Option Bool) : optBoolIdx o < 3 := by
-  cases o with
-  | none => decide
-  | some b => cases b <;> decide
-private theorem compileTM_rows_ok {kT numStates : ℕ} {State : Type*}
+  cases o with | none => decide | some b => cases b <;> decide
+
+theorem compileTM_rows_ok {kT numStates : ℕ} {State : Type*}
     (tm : MultiTapeTM kT Bool State) (eS : State ≃ Fin numStates) :
     (compileTM tm eS).q0 < (compileTM tm eS).numStates ∧
     ∀ row ∈ (compileTM tm eS).rows,
@@ -130,15 +126,30 @@ private theorem compileTM_rows_ok {kT numStates : ℕ} {State : Type*}
     true_and] at hrow
   rcases hrow with ⟨q, out, hout, inSym, hinSym, wReads, _, rfl⟩
   refine ⟨?_, stepOutStatus_lt_three out _ hout, ?_⟩
-  · cases (tm.tr (eS.symm q) (idxToOptBool inSym) fun i => idxToOptBool (wReads.getD i.val 0)).state
-      with
-    | none => exact le_rfl
-    | some q' => exact Nat.le_of_lt (eS q').isLt
+  · cases (tm.tr (eS.symm q) (tmIdxToOptBool inSym) fun i =>
+        tmIdxToOptBool (wReads.getD i.val 0)).state with
+    | none => exact le_rfl | some q' => exact Nat.le_of_lt (eS q').isLt
   · intro i hi
     simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem
         (by simp only [List.length_finRange]; exact hi : i < (List.finRange kT).length),
       Option.map_some, Option.getD_some]
     exact optBoolIdx_lt_three _
+
+theorem compileTM_row_bounds {kT numStates : ℕ} {State : Type*}
+    (tm : MultiTapeTM kT Bool State) (eS : State ≃ Fin numStates) :
+    ∀ row ∈ (compileTM tm eS).rows,
+      row.q < (compileTM tm eS).numStates ∧ row.out < 3 ∧ row.inSym < 3 ∧ row.inMove < 3 ∧
+      ∀ i < (compileTM tm eS).kT, row.wReads.getD i 0 < 3 := by
+  rintro row hrow
+  simp only [compileTM, List.mem_flatMap, List.mem_map, List.mem_range, List.mem_finRange,
+    true_and] at hrow
+  rcases hrow with ⟨q, out, hout, inSym, hinSym, wReads, hwReads, rfl⟩
+  have hwr := (mem_allWorkReads_iff kT wReads).mp hwReads
+  have hsign : ∀ s, signIdx s < 3 := by rintro (_ | _ | _) <;> decide
+  refine ⟨q.isLt, hout, hinSym, hsign _, fun i hi => ?_⟩
+  simp only [List.getD_eq_getElem?_getD,
+    List.getElem?_eq_getElem (by rw [hwr.1]; exact hi : i < wReads.length), Option.getD_some]
+  exact hwr.2 _ (List.getElem_mem _)
 private theorem ground_varVec_bin {B bl : ℕ} {θ : ℕ → ℕ}
     (hθ : ∀ j < B, θ (bl * B + j) ∈ ([0, 1] : List ℕ).toFinset) :
     ∃ x < 2 ^ B, (varVec B bl).map (Term.eval θ) = natBits B x := by
@@ -189,7 +200,7 @@ private theorem pred_id_eq {p₁ p₂ : PredSym} {a₁ a₂ : List ℕ}
 /-- **Exact simulation theorem**: for `tm` halting within `T_bound < 2 ^ (B - 2)` steps on `w`
 with `w.length + 1 < 2 ^ B`, `mkTMPDDLTask (compileTM tm eS) B w` has a plan iff `tm` halts with
 output `[true]`. -/
-private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
+theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
     (tm : MultiTapeTM kT Bool State) (eS : State ≃ Fin numStates)
     (w : List Bool) (B T_bound : ℕ)
     (hB2 : 2 ≤ B) (hTlt : T_bound < 2 ^ (B - 2)) (hnlt : w.length + 1 < 2 ^ B)
@@ -587,14 +598,14 @@ private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
         simp only [tbl, compileTM, List.mem_flatMap, List.mem_map, List.mem_range,
           List.mem_finRange, true_and] at hrow
         rcases hrow with ⟨q, out, hout, inSym, hinSym, wReads, hwReads, rfl⟩
-        let act0 := tm.tr (eS.symm q) (idxToOptBool inSym)
-          (fun i => idxToOptBool (wReads.getD i.val 0))
+        let act0 := tm.tr (eS.symm q) (tmIdxToOptBool inSym)
+          (fun i => tmIdxToOptBool (wReads.getD i.val 0))
         let row0 : TMTransRow :=
           { q := q.val, out := out, inSym := inSym, wReads := wReads,
             nextQ := match act0.state with | some q => (eS q).val | none => numStates,
             nextOut := stepOutStatus out act0.output, inMove := signIdx act0.inputTape,
             wWrites := (List.finRange kT).map fun i => optBoolIdx
-              ((act0.workTapes i).1.getD (idxToOptBool (wReads.getD i.val 0))),
+              ((act0.workTapes i).1.getD (tmIdxToOptBool (wReads.getD i.val 0))),
             wMoves := (List.finRange kT).map fun i => signIdx (act0.workTapes i).2 }
         have hSuccT := hInt_pSucc _ (hmemBody ⟨true, ⟨pSucc B, varVec B 0 ++ varVec B 1⟩⟩
           (by simp [mkRowBody_def]))
@@ -606,8 +617,8 @@ private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
         have hInSymT := hInt_pInSym inSym _ (hmemBody ⟨true, ⟨pInSym B inSym, varVec B 2⟩⟩
           (by simp [mkRowBody_def])) hinSym
         have hInNextT := hInt_pInNext _ _
-          (hmemBody ⟨true, ⟨pInNext B (signIdx (tm.tr (eS.symm q) (idxToOptBool inSym)
-            (fun i => idxToOptBool (wReads.getD i.val 0))).inputTape),
+          (hmemBody ⟨true, ⟨pInNext B (signIdx (tm.tr (eS.symm q) (tmIdxToOptBool inSym)
+            (fun i => tmIdxToOptBool (wReads.getD i.val 0))).inputTape),
             varVec B 2 ++ varVec B 3⟩⟩ (by simp [mkRowBody_def]))
           (by cases (tm.tr (eS.symm q) _ _).inputTape <;> decide)
         rcases hStateT with ⟨t, htle, hstEq, houtEqT, htVec⟩
@@ -644,8 +655,8 @@ private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
           natBits_inj (by omega) (by have := (hcfg t).inputPos.isLt; omega)
             (hpInVec.symm.trans hinVec)
         subst hpInEq
-        have hinSymEq : idxToOptBool inSym = (hcfg t).inputSymbol := by
-          rw [← hsymAt, ← optBoolIdx_inputSymbol, idxToOptBool_optBoolIdx]
+        have hinSymEq : tmIdxToOptBool inSym = (hcfg t).inputSymbol := by
+          rw [← hsymAt, ← optBoolIdx_inputSymbol, tmIdxToOptBool_optBoolIdx]
         rcases hInNextT with ⟨pIn2, hpIn2le, hinNextEq⟩
         simp only [List.map_append] at hinNextEq
         have hinNextSplit := List.append_inj hinNextEq (by simp [varVec_def, natBits_length])
@@ -660,7 +671,7 @@ private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
         have hWork : ∀ i : Fin kT,
             (varVec B (4 + 2 * i.val)).map (Term.eval θ) =
               natBits B ((hcfg t).workTapePos i + offset).toNat ∧
-            idxToOptBool (wReads.getD i.val 0) = (hcfg t).workTapeSymbols i := by
+            tmIdxToOptBool (wReads.getD i.val 0) = (hcfg t).workTapeSymbols i := by
           intro i
           have hriLt : wReads.getD i.val 0 < 3 := by
             rw [List.getD_eq_getElem?_getD,
@@ -703,12 +714,12 @@ private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
           subst hp2Eq; rcases hor with ⟨_, hsym⟩ | heq
           · have hsub : (((hcfg t).workTapePos i + (offset : ℤ)).toNat : ℤ) - offset =
                 (hcfg t).workTapePos i := by omega
-            rw [hsub] at hsym; exact ⟨hhVec, by rw [← hsym, idxToOptBool_optBoolIdx]; rfl⟩
+            rw [hsub] at hsym; exact ⟨hhVec, by rw [← hsym, tmIdxToOptBool_optBoolIdx]; rfl⟩
           · omega
-        have hreadFnEq : (fun i : Fin kT => idxToOptBool (wReads.getD i.val 0)) =
+        have hreadFnEq : (fun i : Fin kT => tmIdxToOptBool (wReads.getD i.val 0)) =
             (hcfg t).workTapeSymbols := funext fun i => (hWork i).2
-        set act := tm.tr (eS.symm q) (idxToOptBool inSym)
-          (fun i : Fin kT => idxToOptBool (wReads.getD i.val 0))
+        set act := tm.tr (eS.symm q) (tmIdxToOptBool inSym)
+          (fun i : Fin kT => tmIdxToOptBool (wReads.getD i.val 0))
         have hactEq : act0 = act := rfl
         have hstepCfg : hcfg (t + 1) = act.apply (hcfg t) := by
           dsimp only [hcfg]
@@ -779,15 +790,15 @@ private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
           have hbnd := hheadInBounds t htle fi
           have hbndNat : ((hcfg t).workTapePos fi + offset).toNat < 2 ^ B :=
             (Int.toNat_lt (by omega)).mpr (by exact_mod_cast hbnd.2)
-          have hwrEq : ((List.finRange kT).map fun j =>
-              optBoolIdx ((act.workTapes j).1.getD (idxToOptBool (wReads.getD j.val 0)))).getD i 0 =
+          have hwrEq : ((List.finRange kT).map fun j => optBoolIdx
+              ((act.workTapes j).1.getD (tmIdxToOptBool (wReads.getD j.val 0)))).getD i 0 =
               optBoolIdx ((act.workTapes fi).1.getD ((hcfg t).workTapeSymbols fi)) := by
             simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem
                 (by simp only [List.length_finRange]; exact hi : i < (List.finRange kT).length),
               Option.map_some, Option.getD_some, List.getElem_finRange]
             exact congrArg (fun x => optBoolIdx ((act.workTapes fi).1.getD x)) (hWork fi).2
           let symW := ((List.finRange kT).map fun j =>
-            optBoolIdx ((act.workTapes j).1.getD (idxToOptBool (wReads.getD j.val 0)))).getD i 0
+            optBoolIdx ((act.workTapes j).1.getD (tmIdxToOptBool (wReads.getD j.val 0)))).getD i 0
           change Atom.ground θ ⟨pWTape B kT i symW, varVec B 1 ++ varVec B (4 + 2 * i)⟩ ∈ Intended
           refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
             ⟨t + 1, ((hcfg t).workTapePos fi + offset).toNat, fi, symW, ?_, hbndNat, ?_,
@@ -1085,12 +1096,12 @@ private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
         (mem_allWorkReads_iff kT wReads).mpr ⟨by simp [wReads], fun x hx => by
           rcases List.mem_map.mp hx with ⟨i, _, rfl⟩; exact optBoolIdx_lt_three _⟩
       have hreadFnEq' : ∀ i : Fin kT,
-          idxToOptBool (wReads.getD i.val 0) = (hcfg t).workTapeSymbols i := fun i => by
+          tmIdxToOptBool (wReads.getD i.val 0) = (hcfg t).workTapeSymbols i := fun i => by
         simp only [wReads, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem
             (by simp only [List.length_finRange]; exact i.isLt : i.val < (List.finRange kT).length),
-          Option.map_some, Option.getD_some, List.getElem_finRange, idxToOptBool_optBoolIdx]
+          Option.map_some, Option.getD_some, List.getElem_finRange, tmIdxToOptBool_optBoolIdx]
         rfl
-      have hreadFnEq : (fun i : Fin kT => idxToOptBool (wReads.getD i.val 0)) =
+      have hreadFnEq : (fun i : Fin kT => tmIdxToOptBool (wReads.getD i.val 0)) =
           (hcfg t).workTapeSymbols := funext hreadFnEq'
       have houtLt : out < 3 := by dsimp only [out]; rw [outStatus_unfold]; split <;> decide
       have hinSymLt : inSym < 3 := optBoolIdx_lt_three _
@@ -1110,7 +1121,7 @@ private theorem mkTMPDDLTask_plan_iff {kT numStates : ℕ} {State : Type*}
           List.mem_finRange, true_and]
         refine ⟨q, out, houtLt, inSym, hinSymLt, wReads, hwReadsMem, ?_⟩
         have hqEq : eS.symm q = qS := eS.symm_apply_apply qS
-        have hinEq : idxToOptBool inSym = (hcfg t).inputSymbol := idxToOptBool_optBoolIdx _
+        have hinEq : tmIdxToOptBool inSym = (hcfg t).inputSymbol := tmIdxToOptBool_optBoolIdx _
         simp only [row, hqEq, hinEq, hreadFnEq', hoptIdx, act]
       let blockVal (bl : ℕ) : ℕ :=
         if bl = 0 then t

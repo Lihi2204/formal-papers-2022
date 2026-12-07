@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import Mathlib.Data.Fin.VecNotation
 
 Formalization of Section 1 observations and open question, along with Section 2 (Lemmas 2.3–2.6
 and Corollaries 2.7–2.8) of Zhou–Zhu, including explicit counterexamples and sharp repairs for two
-overstated lemmas in Section 2.
+unqualified lemmas in Section 2.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Corresponds to `2021-10-16.tex`:
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_12028/README.md` (`## Formalization Notes`) for counterexamples and sharp
+See `README.md` (`## Formalization Notes`) for counterexamples and sharp
 repairs to Lemma 2.4 part 2 and Lemma 2.5.
 -/
 
@@ -289,7 +289,7 @@ private lemma exists_mem_list_not_adj {V C : Type*} {G : SimpleGraph V}
 
 /-- Explicit counterexample to Lemma 2.4, part 2 without an isolation hypothesis:
 on `K₂` with `X = univ`, `X' = {0}`, `f = (2, 1)`, `g = (1, 1)`, `h = (0, 0)`, `(f, h)` is
-strongly `(f, g)`-extendable from `X` to `K₂`, but NOT from `X'` to `K₂`. -/
+strongly `(f, g)`-extendable from `X` to `K₂`, but not from `X'` to `K₂`. -/
 theorem not_lemB_part2_completeGraph_fin_two :
     let G := completeGraph (Fin 2)
     let X : Set (Fin 2) := Set.univ

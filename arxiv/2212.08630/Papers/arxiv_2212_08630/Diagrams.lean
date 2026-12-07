@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module formalizes $(k,l)$-Brauer diagrams, $(l+k)\backslash n$-diagrams (Br
 diagrams), their counting formulas and concrete examples, the diagram vector spaces $B_k^l(n)$ and
 $D_k^l(n)$, and the standard matrix-unit basis $\{E_{I,J}\}$ for linear maps between tensor-power
 spaces from Section 6 of Edward Pearce-Crump, *"Brauer's Group Equivariant Neural Networks"*
-(`arXiv:2212.08630v1`).
+(`arXiv:2212.08630v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ spaces from Section 6 of Edward Pearce-Crump, *"Brauer's Group Equivariant Neura
 
 ## Source correspondence
 
-* Section 6 (Definitions 6.1–6.5, Eqs. (19)–(21), Figure 1) of `arXiv:2212.08630v1`:
+* Section 6 (Definitions 6.1–6.5, Eqs. (19)–(21), Figure 1) of `arXiv:2212.08630v2`:
   `BrauerDiagramKL`, `card_brauerDiagramKL_of_even`, `exampleBrauer64`, `BrauerGroodDiagram`,
   `card_brauerGroodDiagram`, `exampleGrood64_6`, `BrauerSpace`, `BrauerGroodSpace`,
   `brauerSpaceEquivBrauerGroodSpace`, `matrixUnit`, `tensorStdBasis`, `toTensorMatrix`.

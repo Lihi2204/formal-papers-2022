@@ -11,20 +11,23 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2206_07432.CompactEmbedding
+public import Papers.arxiv_2206_07432.AnovaWitnessHelpers
 public import Papers.arxiv_2206_07432.InfiniteVariateEmbedding
 public import Papers.arxiv_2206_07432.WeightedSequence
+public import Papers.arxiv_2206_07432.ZeroAtomCounter
 
 import Mathlib.Analysis.SpecificLimits.Normed
+import Papers.arxiv_2206_07432.CompactEmbedding
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
 import TauCeti.Analysis.Normed.Lp.Diagonal.Basic
+import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
 # Infinite-Variate ANOVA RKHS Witness and Counterexamples for Section 2
 
 Concrete reproducing kernel Hilbert space constructions on genuine countable product spaces
-establishing non-vacuity of the repaired infinite-variate compactness theorem (Theorem 2.1,
-`\label{InfDimThm}`) and refuting two omitted-hypothesis formulations in Section 2 of
+establishing non-vacuity of the repaired infinite-variate compactness theorem (Theorem 2.1) and
+refuting two omitted-hypothesis formulations in Section 2 of
 `arXiv:2206.07432v1`:
 
 1. **Infinite-dimensional ANOVA RKHS non-vacuity witness (`theorem2_1_nonvacuity`)**:
@@ -43,19 +46,21 @@ establishing non-vacuity of the repaired infinite-variate compactness theorem (T
    (`refutation_infDimThm_without_fullMeasure`)**:
    - On $\Omega = \mathbb{N}$ with $\mu(\{0\}) = \frac{1}{2}$ and
      $\mu(\{2m+1\}) = \mu(\{2m+2\}) = 2^{-(m+3)}$, the zero-at-$0$ antipodal RKHS `ZeroAtomSpace`
-     satisfies all standing hypotheses (including separability, infinite-dimensionality, zero
-     constants only, `IsAnovaKernel`, compact injective $S$ with $\lVert S \rVert > 0$), while for
-     unit singleton weights $\gamma_{\{n\}} = 1$ the domain $\mathcal{X}$ consists of finitely
-     supported sequences: $\mathcal{X}$ is nonempty and $H_\gamma$ is infinite-dimensional, yet
-     $\mu^{\mathbb{N}}(\mathcal{X}) = 0$, so $L^2(\mathcal{X}, \mu^{\mathbb{N}}) = \{0\}$ and
-     $S_\gamma = 0$ is compact even though
-     $\limsup_{j \to \infty} \gamma_{\{j\}} \lVert S \rVert^2 = \lVert S \rVert^2 > 0$.
+     satisfies all standing hypotheses (separable infinite-dimensional $H$ and $L^2(\Omega, \mu)$,
+     zero constants only, `IsAnovaKernel`, compact injective $S$ with $\lVert S \rVert > 0$).
+   - With weights $\gamma_{\{0, j\}} = 1$ and $\gamma_{\{j\}} = 2^{-j}$ ($j \ge 1$, `0` otherwise),
+     the domain $\mathcal{X}$ has measure $\mu^{\mathbb{N}}(\mathcal{X}) = \frac{1}{2} \in (0, 1)$,
+     both $H_\gamma$ and $L^2(\mathcal{X}, \mu^{\mathbb{N}})$ are separable and
+     infinite-dimensional, and $S_\gamma : H_\gamma \to L^2(\mathcal{X}, \mu^{\mathbb{N}})$ is
+     continuous, compact, and nonzero with infinite-dimensional range (since $x_0 = 0$ a.e. on
+     $\mathcal{X}$), even though $\limsup_{k \to \infty} \gamma_{u_k} \lVert S \rVert^{2|u_k|}
+     = \lVert S \rVert^4 > 0$.
 3. **Counterexample to $L^2$-orthogonality of $H_u$ and $H_v$ without the ANOVA condition
    (`refutation_l2_orthogonality_without_anova`)**:
    - On $\Omega = \mathbb{N}_+$ with $\mu(\{i\}) = 2^{-i}$ and unweighted $\ell^2(\mathbb{N}_+)$
      ($\nu_i = 1$), all standing hypotheses hold and $\mathcal{X} = \Omega^{\mathbb{N}}$ for
      $\gamma_{\{0\}} = \gamma_{\{1\}} = 1$, yet $H_{\{0\}}$ and $H_{\{1\}}$ are not orthogonal in
-     $L^2(\Omega^{\mathbb{N}}, \mu^{\mathbb{N}})$.
+     $L^2(\Omega^{\mathbb{N}}, \mu^{\mathbb{N}})$ (inner product `1 / 4 ≠ 0`).
 
 ## Main declarations
 
@@ -63,17 +68,14 @@ establishing non-vacuity of the repaired infinite-variate compactness theorem (T
   `AnovaWitnessSpace`, `anovaWitnessEquivLp`, `anovaWitness_memLp`, `isAnovaKernel_anovaWitness`,
   `isCompactOperator_rkhsToL2CLM_anovaWitness`, `injective_rkhsToL2CLM_anovaWitness`,
   `anovaWitnessGamma`, `theorem2_1_nonvacuity`
-* `zeroAtomMeasure`, `zeroAtomKernel`, `posSemidef_zeroAtomKernel`, `ZeroAtomSpace`,
-  `zeroAtomEquivLp`, `zeroAtom_memLp`, `isAnovaKernel_zeroAtom`,
-  `isCompactOperator_rkhsToL2CLM_zeroAtom`, `injective_rkhsToL2CLM_zeroAtom`,
-  `unitSingletonGamma`, `refutation_infDimThm_without_fullMeasure`
+* `refutation_infDimThm_without_fullMeasure`
 * `geomProbWeight`, `constOneWeight`, `geomProb_memLp`, `twoSingletonGamma`,
   `refutation_l2_orthogonality_without_anova`
 
 ## Source correspondence
 
 * `CompactEmbedding3.tex` (`arXiv:2206.07432v1`):
-  - Section 2, `\label{InfDim}` and `\label{InfDimThm}` (lines 553–636):
+  - Section 2 and Theorem 2.1 (lines 553–636):
     `theorem2_1_nonvacuity`, `refutation_infDimThm_without_fullMeasure`,
     `refutation_l2_orthogonality_without_anova`.
 -/
@@ -86,113 +88,6 @@ namespace Papers.arxiv_2206_07432
 
 open Bornology ContinuousLinearMap Filter MeasureTheory RKHS Set TopologicalSpace
 open scoped ENNReal InnerProductSpace Topology lp Papers.arxiv_2206_07432
-
-/-! ### 0. Discrete Weighted $L^2$ and Singleton Equivalence Helpers -/
-
-section DiscreteHelpers
-
-private def singletonEquivActive (γ : Finset ℕ → ℝ)
-    (hbij : BijOn (fun n : ℕ ↦ ({n} : Finset ℕ)) univ (activeSubsets γ)) :
-    ℕ ≃ activeSubsets γ :=
-  Equiv.ofBijective (fun n : ℕ ↦ (⟨{n}, hbij.mapsTo (mem_univ n)⟩ : activeSubsets γ))
-    ⟨fun _ _ h ↦ Finset.singleton_injective (congrArg Subtype.val h),
-     fun u ↦ by
-       obtain ⟨n, -, hn⟩ := hbij.surjOn u.2
-       exact ⟨n, Subtype.ext hn⟩⟩
-
-private lemma singletonEquivActive_apply (γ : Finset ℕ → ℝ)
-    (hbij : BijOn (fun n : ℕ ↦ ({n} : Finset ℕ)) univ (activeSubsets γ)) (n : ℕ) :
-    singletonEquivActive γ hbij n = ⟨{n}, hbij.mapsTo (mem_univ n)⟩ :=
-  rfl
-
-private def lpToDiscreteWeightedL2Equiv {α : Type*} [Countable α] [MeasurableSpace α]
-    [DiscreteMeasurableSpace α] (w : α → ℝ) (hw : ∀ a : α, 0 < w a) :
-    lp (fun _ : α ↦ ℝ) 2 ≃ₗᵢ[ℝ]
-      Lp ℝ 2 (Measure.count.withDensity (fun a : α ↦ ENNReal.ofReal (w a))) := by
-  let μ := Measure.count.withDensity (fun a : α ↦ ENNReal.ofReal (w a))
-  have hlint : ∀ f : α → ℝ≥0∞, ∫⁻ a, f a ∂μ = ∑' a : α, ENNReal.ofReal (w a) * f a := fun f ↦ by
-    dsimp only [μ]
-    rw [lintegral_withDensity_eq_lintegral_mul _ Measurable.of_discrete Measurable.of_discrete,
-      lintegral_count]
-    rfl
-  have hmem_of_lp : ∀ u : lp (fun _ : α ↦ ℝ) 2,
-      MemLp (fun a : α ↦ u a / Real.sqrt (w a)) 2 μ := by
-    intro u
-    rw [memLp_two_iff_integrable_sq Measurable.of_discrete.aestronglyMeasurable, Integrable,
-      and_iff_right Measurable.of_discrete.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm,
-      hlint, lt_top_iff_ne_top]
-    have hlp := (lp.memℓp u).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
-    have hsum : Summable (fun a : α ↦ w a * (u a / Real.sqrt (w a)) ^ 2) :=
-      hlp.congr fun a ↦ by
-        rw [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs, div_pow,
-          Real.sq_sqrt (hw a).le, mul_div_cancel₀ _ (hw a).ne']
-    have heq : (fun a : α ↦ ENNReal.ofReal (w a) * ‖(u a / Real.sqrt (w a)) ^ 2‖ₑ) =
-        fun a : α ↦ ENNReal.ofReal (w a * (u a / Real.sqrt (w a)) ^ 2) := funext fun a ↦ by
-      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _), ← ENNReal.ofReal_mul (hw a).le]
-    rw [heq, ← ENNReal.ofReal_tsum_of_nonneg
-      (fun a ↦ mul_nonneg (hw a).le (sq_nonneg _)) hsum]
-    exact ENNReal.ofReal_ne_top
-  let L : lp (fun _ : α ↦ ℝ) 2 →ₗᵢ[ℝ] Lp ℝ 2 μ :=
-    { toFun := fun u ↦ (hmem_of_lp u).toLp (fun a : α ↦ u a / Real.sqrt (w a))
-      map_add' := fun u v ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(hmem_of_lp (u + v)).coeFn_toLp,
-          Lp.coeFn_add ((hmem_of_lp u).toLp _) ((hmem_of_lp v).toLp _),
-          (hmem_of_lp u).coeFn_toLp, (hmem_of_lp v).coeFn_toLp] with a huv hadd hu hv
-        rw [huv, lp.coeFn_add, Pi.add_apply, add_div, hadd, Pi.add_apply, hu, hv]
-      map_smul' := fun c u ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(hmem_of_lp (c • u)).coeFn_toLp,
-          Lp.coeFn_smul c ((hmem_of_lp u).toLp _), (hmem_of_lp u).coeFn_toLp] with a hcu hsmul hu
-        rw [hcu, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_div_assoc,
-          hsmul, Pi.smul_apply, smul_eq_mul, hu]
-      norm_map' := fun u ↦ by
-        refine sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _) |>.mp ?_
-        change ‖(hmem_of_lp u).toLp (fun a : α ↦ u a / Real.sqrt (w a))‖ ^ 2 = ‖u‖ ^ 2
-        have hrpow := lp.norm_rpow_eq_tsum (p := 2) (by norm_num) u
-        simp only [ENNReal.toReal_ofNat, Real.rpow_two] at hrpow
-        have hnorm_sq : ‖(hmem_of_lp u).toLp (fun a : α ↦ u a / Real.sqrt (w a))‖ ^ 2 =
-            ∫ a, (u a / Real.sqrt (w a)) ^ 2 ∂μ := by
-          rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-          refine integral_congr_ae ?_
-          filter_upwards [(hmem_of_lp u).coeFn_toLp] with a ha
-          rw [ha, RCLike.inner_apply, conj_trivial, sq]
-        rw [hnorm_sq, hrpow]
-        have h1 : ENNReal.ofReal (∫ a, (u a / Real.sqrt (w a)) ^ 2 ∂μ) =
-            ENNReal.ofReal (∑' a : α, ‖u a‖ ^ 2) := by
-          rw [ofReal_integral_eq_lintegral_ofReal (hmem_of_lp u).integrable_sq
-              (Eventually.of_forall fun _ ↦ sq_nonneg _),
-            hlint, ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) (by
-              have hlp := (lp.memℓp u).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
-              simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using hlp)]
-          refine tsum_congr fun a ↦ ?_
-          rw [← ENNReal.ofReal_mul (hw a).le]
-          congr 1
-          rw [div_pow, Real.sq_sqrt (hw a).le, mul_div_cancel₀ _ (hw a).ne',
-            Real.norm_eq_abs, sq_abs]
-        rw [← ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ sq_nonneg _), h1,
-          ENNReal.toReal_ofReal (tsum_nonneg fun _ ↦ sq_nonneg _)] }
-  refine LinearIsometryEquiv.ofSurjective L fun F ↦ ?_
-  have hsq : Integrable (fun a : α ↦ ((F : α → ℝ) a) ^ 2) μ := (Lp.memLp F).integrable_sq
-  have hfin : (∫⁻ a, ‖((F : α → ℝ) a) ^ 2‖ₑ ∂μ) < ⊤ := hsq.2
-  rw [hlint, lt_top_iff_ne_top] at hfin
-  have hsum : Summable (fun a : α ↦ ((F : α → ℝ) a * Real.sqrt (w a)) ^ 2) :=
-    (ENNReal.summable_toReal hfin).congr fun a ↦ by
-      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _),
-        ← ENNReal.ofReal_mul (hw a).le,
-        ENNReal.toReal_ofReal (mul_nonneg (hw a).le (sq_nonneg _)),
-        mul_pow, Real.sq_sqrt (hw a).le, mul_comm]
-  let u : lp (fun _ : α ↦ ℝ) 2 :=
-    ⟨fun a : α ↦ (F : α → ℝ) a * Real.sqrt (w a), memℓp_gen (hsum.congr fun a ↦ by
-      rw [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs])⟩
-  refine ⟨u, Lp.ext ?_⟩
-  filter_upwards [(hmem_of_lp u).coeFn_toLp] with a ha
-  change ((hmem_of_lp u).toLp (fun b : α ↦ u b / Real.sqrt (w b)) : α → ℝ) a = (F : α → ℝ) a
-  rw [ha]
-  dsimp only [u]
-  exact mul_div_cancel_right₀ _ (Real.sqrt_pos.mpr (hw a)).ne'
-
-end DiscreteHelpers
 
 /-! ### 1. Infinite-Dimensional ANOVA RKHS Non-Vacuity Witness (`theorem2_1_nonvacuity`) -/
 
@@ -569,7 +464,136 @@ private lemma not_finiteDimensional_infiniteVariate_anovaWitness :
   have hfin_nat : Finite ℕ := hv_ortho.linearIndependent.finite
   exact not_finite ℕ
 
-/-- **Unconditional non-degenerate joint-hypothesis witness for Theorem 2.1 (`\label{InfDimThm}`)**:
+private lemma separableSpace_infiniteVariate_anovaWitness :
+    SeparableSpace
+      (InfiniteVariateSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace))
+        anovaWitnessGamma) := by
+  have hX_ae : ∀ᵐ z ∂(infiniteProductMeasure anovaWitnessMeasure),
+      z ∈ infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma :=
+    Eventually.of_forall fun z ↦ by rw [infiniteDomain_anovaWitness_eq_univ]; trivial
+  have hsep_fiber :
+      ∀ u : activeSubsets anovaWitnessGamma,
+        SeparableSpace (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1) := by
+    intro u
+    obtain ⟨n, -, hn⟩ := bijOn_singleton_anovaWitnessGamma.surjOn u.2
+    let S : Set (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1) :=
+      range fun p : ℕ+ × Bool ↦
+        RKHS.kerFun (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1)
+          (fun _ ↦ p) 1
+    have hS_count : S.Countable := countable_range _
+    have hker_mem : ∀ x : ℕ → ℕ+ × Bool,
+        RKHS.kerFun (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1) x 1 ∈
+          S := by
+      intro x
+      refine ⟨x n, RKHS.ext fun z ↦ ?_⟩
+      simp only [kerFun_one_apply, scalarKernel_subsetSpace, subsetKernel_def, ← hn,
+        Finset.prod_singleton]
+    have hspan_top : (Submodule.span ℝ S).topologicalClosure = ⊤ := by
+      have hsub : Submodule.span ℝ {y | ∃ (x : ℕ → ℕ+ × Bool) (c : ℝ),
+          RKHS.kerFun (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1) x c =
+            y} ≤ Submodule.span ℝ S := by
+        refine Submodule.span_le.mpr ?_
+        rintro _ ⟨x, c, rfl⟩
+        have hc :
+            RKHS.kerFun (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1) x c =
+              c • RKHS.kerFun
+                (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1) x 1 := by
+          simpa using (RKHS.kerFun
+            (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1) x).map_smul
+            c (1 : ℝ)
+        rw [hc]
+        exact Submodule.smul_mem _ c (Submodule.subset_span (hker_mem x))
+      rw [eq_top_iff, ← RKHS.kerFun_dense
+        (H := SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1)]
+      exact Submodule.topologicalClosure_mono hsub
+    have hsep_span :
+        IsSeparable
+          (Submodule.span ℝ S :
+            Set (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1)) :=
+      hS_count.isSeparable.span
+    have hdense_span :
+        Dense
+          (Submodule.span ℝ S :
+            Set (SubsetSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace)) u.1)) :=
+      Submodule.dense_iff_topologicalClosure_eq_top.mpr hspan_top
+    exact hdense_span.isSeparable_iff.mp hsep_span
+  have hsep_sum : SeparableSpace (HDirectSum anovaWitnessGamma AnovaWitnessSpace) :=
+    lp.separableSpace (by norm_num)
+  let e :=
+    (infiniteVariateEquivLpDirectSum anovaWitness_memLp isAnovaKernel_anovaWitness
+      injective_rkhsToL2CLM_anovaWitness anovaWitnessGamma bddAbove_anovaWitnessGamma
+      hX_ae).symm.toHomeomorph
+  exact e.isQuotientMap.separableSpace
+
+private lemma separableSpace_l2_domain_anovaWitness :
+    SeparableSpace
+      (Lp ℝ 2
+        (infiniteDomainMeasure (scalarKernel AnovaWitnessSpace) anovaWitnessGamma
+          anovaWitnessMeasure)) := by
+  have :
+      IsFiniteMeasure
+        (infiniteDomainMeasure (scalarKernel AnovaWitnessSpace) anovaWitnessGamma
+          anovaWitnessMeasure) :=
+    isFiniteMeasure_infiniteDomainMeasure_discrete (scalarKernel AnovaWitnessSpace)
+      posSemidef_scalarKernel anovaWitnessGamma
+  exact separableSpace_lp_two_subtype_pi
+    (infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma) _
+
+private lemma not_finiteDimensional_l2_domain_anovaWitness :
+    ¬ FiniteDimensional ℝ
+      (Lp ℝ 2
+        (infiniteDomainMeasure (scalarKernel AnovaWitnessSpace) anovaWitnessGamma
+          anovaWitnessMeasure)) := by
+  let μX :=
+    infiniteDomainMeasure (scalarKernel AnovaWitnessSpace) anovaWitnessGamma anovaWitnessMeasure
+  let S : ℕ → Set (infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma) :=
+    fun n ↦ {x | x.1 0 = (Nat.succPNat n, true)}
+  have hS_meas : ∀ n : ℕ, MeasurableSet (S n) := fun n ↦
+    ((measurable_pi_apply 0).comp measurable_subtype_coe) (MeasurableSet.singleton _)
+  have hS_disj : ∀ {m n : ℕ}, m ≠ n → Disjoint (S m) (S n) := by
+    intro m n hmn
+    rw [Set.disjoint_left]
+    intro x hxm hxn
+    dsimp only [S] at hxm hxn
+    have heq := hxm.symm.trans hxn
+    have h1 := congrArg (fun p : ℕ+ × Bool ↦ (p.1 : ℕ)) heq
+    simp only [Nat.succPNat_coe] at h1
+    omega
+  have hS_pos : ∀ n : ℕ, 0 < μX (S n) := by
+    intro n
+    let p : ℕ+ × Bool := (Nat.succPNat n, true)
+    have hX_meas :
+        MeasurableSet (infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma) :=
+      measurableSet_infiniteDomain (posSemidef_scalarKernel (H := AnovaWitnessSpace))
+        Measurable.of_discrete anovaWitnessGamma
+    dsimp only [μX]
+    rw [infiniteDomainMeasure_def, Measure.comap_apply Subtype.val Subtype.val_injective
+      (fun t ht ↦ hX_meas.subtype_image ht) _ (hS_meas n)]
+    have himg : Subtype.val '' S n =
+        (({0} : Finset ℕ) : Set ℕ).pi (fun _ ↦ ({p} : Set (ℕ+ × Bool))) := by
+      ext z
+      refine ⟨?_, fun hz ↦ ?_⟩
+      · rintro ⟨x, hx, rfl⟩ k hk
+        rw [Finset.coe_singleton, mem_singleton_iff] at hk
+        subst hk
+        exact hx
+      · have hzX : z ∈ infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma := by
+          rw [infiniteDomain_anovaWitness_eq_univ]; trivial
+        refine ⟨⟨z, hzX⟩, ?_, rfl⟩
+        exact hz 0 (by simp)
+    rw [himg, infiniteProductMeasure_def,
+      Measure.infinitePi_pi (fun _ : ℕ ↦ anovaWitnessMeasure)
+        (fun _ _ ↦ MeasurableSet.singleton _),
+      Finset.prod_singleton, anovaWitnessMeasure_singleton]
+    rw [ENNReal.ofReal_pos]
+    positivity
+  have : IsFiniteMeasure μX :=
+    isFiniteMeasure_infiniteDomainMeasure_discrete (scalarKernel AnovaWitnessSpace)
+      posSemidef_scalarKernel anovaWitnessGamma
+  exact not_finiteDimensional_lp_of_disjoint μX S hS_meas hS_disj hS_pos
+    (fun n ↦ measure_ne_top μX (S n))
+
+/-- **Unconditional non-degenerate joint-hypothesis witness for Theorem 2.1**:
 all standing and local hypotheses of Theorem 2.1 are jointly satisfied on the infinite-dimensional
 ANOVA reproducing kernel Hilbert space `AnovaWitnessSpace` over `ℕ+ × Bool` with singleton weights
 `anovaWitnessGamma`, and both `IsCompactOperator S_γ` and `limsup_{j → ∞} γ_{u_j} ‖S‖^{2|u_j|} = 0`
@@ -578,8 +602,6 @@ theorem theorem2_1_nonvacuity :
     ∃ (hL2 : ∀ f : AnovaWitnessSpace, MemLp (⇑f) 2 anovaWitnessMeasure)
       (hbdd : BddAbove (range fun u : activeSubsets anovaWitnessGamma ↦
         anovaWitnessGamma u.1 * ‖rkhsToL2CLM hL2‖ ^ (2 * u.1.card)))
-      (hX_meas :
-        MeasurableSet (infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma))
       (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure anovaWitnessMeasure),
         z ∈ infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma),
       Nonempty (ℕ+ × Bool) ∧
@@ -594,9 +616,20 @@ theorem theorem2_1_nonvacuity :
       Function.Injective (rkhsToL2CLM hL2) ∧
       0 < ‖rkhsToL2CLM hL2‖ ∧
       BijOn (fun n : ℕ ↦ ({n} : Finset ℕ)) univ (activeSubsets anovaWitnessGamma) ∧
+      SeparableSpace
+        (InfiniteVariateSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace))
+          anovaWitnessGamma) ∧
       ¬ FiniteDimensional ℝ
         (InfiniteVariateSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace))
           anovaWitnessGamma) ∧
+      SeparableSpace
+        (Lp ℝ 2
+          (infiniteDomainMeasure (scalarKernel AnovaWitnessSpace) anovaWitnessGamma
+            anovaWitnessMeasure)) ∧
+      ¬ FiniteDimensional ℝ
+        (Lp ℝ 2
+          (infiniteDomainMeasure (scalarKernel AnovaWitnessSpace) anovaWitnessGamma
+            anovaWitnessMeasure)) ∧
       (∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := AnovaWitnessSpace))
           anovaWitnessGamma,
         MemLp (⇑f) 2
@@ -604,15 +637,11 @@ theorem theorem2_1_nonvacuity :
             anovaWitnessMeasure)) ∧
       IsCompactOperator
         ⇑(infiniteVariateToDomainL2CLM hL2 isAnovaKernel_anovaWitness
-          injective_rkhsToL2CLM_anovaWitness anovaWitnessGamma hbdd hX_meas hX_ae) ∧
+          injective_rkhsToL2CLM_anovaWitness anovaWitnessGamma hbdd hX_ae) ∧
       Filter.limsup
         (fun j : ℕ ↦
           anovaWitnessGamma {j} * ‖rkhsToL2CLM hL2‖ ^ (2 * ({j} : Finset ℕ).card))
         atTop = 0 := by
-  have hX_meas :
-      MeasurableSet (infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma) := by
-    rw [infiniteDomain_anovaWitness_eq_univ]
-    exact MeasurableSet.univ
   have hX_ae : ∀ᵐ z ∂(infiniteProductMeasure anovaWitnessMeasure),
       z ∈ infiniteDomain (scalarKernel AnovaWitnessSpace) anovaWitnessGamma :=
     Eventually.of_forall fun z ↦ by rw [infiniteDomain_anovaWitness_eq_univ]; trivial
@@ -637,22 +666,24 @@ theorem theorem2_1_nonvacuity :
       simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
         (by norm_num : (1 / 2 : ℝ) < 1)).mul_const (‖rkhsToL2CLM anovaWitness_memLp‖ ^ 2)
     exact htend.limsup_eq
-  refine ⟨anovaWitness_memLp, bddAbove_anovaWitnessGamma, hX_meas, hX_ae,
+  refine ⟨anovaWitness_memLp, bddAbove_anovaWitnessGamma, hX_ae,
     inferInstance, instIsProbabilityMeasureAnovaWitness,
     separableSpace_anovaWitnessSpace, not_finiteDimensional_anovaWitnessSpace,
     separableSpace_l2_anovaWitnessMeasure, not_finiteDimensional_l2_anovaWitnessMeasure,
     fun f c hf ↦ eq_zero_of_const_of_isAnovaKernel isAnovaKernel_anovaWitness hf,
     isAnovaKernel_anovaWitness, isCompactOperator_rkhsToL2CLM_anovaWitness,
     injective_rkhsToL2CLM_anovaWitness, pos_opNorm_rkhsToL2CLM_anovaWitness,
-    bijOn_singleton_anovaWitnessGamma, not_finiteDimensional_infiniteVariate_anovaWitness,
+    bijOn_singleton_anovaWitnessGamma, separableSpace_infiniteVariate_anovaWitness,
+    not_finiteDimensional_infiniteVariate_anovaWitness,
+    separableSpace_l2_domain_anovaWitness, not_finiteDimensional_l2_domain_anovaWitness,
     fun f ↦ (Lp.memLp _).ae_eq
       (coeFn_infiniteVariateToDomainL2CLM anovaWitness_memLp isAnovaKernel_anovaWitness
         injective_rkhsToL2CLM_anovaWitness anovaWitnessGamma bddAbove_anovaWitnessGamma
-        hX_meas hX_ae f),
+        hX_ae f),
     (isCompactOperator_infiniteVariateToDomainL2CLM_iff_limsup_bijOn_eq_zero
       anovaWitness_memLp isAnovaKernel_anovaWitness isCompactOperator_rkhsToL2CLM_anovaWitness
       injective_rkhsToL2CLM_anovaWitness anovaWitnessGamma bddAbove_anovaWitnessGamma
-      hX_meas hX_ae bijOn_singleton_anovaWitnessGamma).mpr hlimsup,
+      hX_ae bijOn_singleton_anovaWitnessGamma).mpr hlimsup,
     hlimsup⟩
 
 end AnovaWitness
@@ -660,338 +691,6 @@ end AnovaWitness
 /-! ### 2. Disproof of Theorem 2.1 Without Full $\mu^{\mathbb{N}}$-Measure of $\mathcal{X}$ -/
 
 section RefutationFullMeasure
-
-/-- Point weights `w(0) = 1/2` and `w(n + 1) = 2^{-(n / 2 + 3)}` on `ℕ`. -/
-def zeroAtomWeight : ℕ → ℝ
-  | 0 => 1 / 2
-  | n + 1 => (1 / 2 : ℝ) ^ (n / 2 + 3)
-
-/-- Strict positivity of `zeroAtomWeight`. -/
-theorem zeroAtomWeight_pos (n : ℕ) : 0 < zeroAtomWeight n := by
-  cases n with
-  | zero => simp [zeroAtomWeight]
-  | succ n => simp [zeroAtomWeight]
-
-private lemma summable_zeroAtomWeight_succ : Summable (fun n : ℕ ↦ zeroAtomWeight (n + 1)) := by
-  refine Summable.even_add_odd ?_ ?_
-  · refine (summable_geometric_two.mul_left ((1 / 2 : ℝ) ^ 3)).congr fun m ↦ ?_
-    simp only [zeroAtomWeight]
-    have hdiv : (2 * m) / 2 = m := by omega
-    rw [hdiv, pow_add, mul_comm]
-  · refine (summable_geometric_two.mul_left ((1 / 2 : ℝ) ^ 3)).congr fun m ↦ ?_
-    simp only [zeroAtomWeight]
-    have hdiv : (2 * m + 1) / 2 = m := by omega
-    rw [hdiv, pow_add, mul_comm]
-
-private lemma tsum_zeroAtomWeight : ∑' n : ℕ, zeroAtomWeight n = 1 := by
-  have hsum : Summable zeroAtomWeight :=
-    summable_nat_add_iff 1 |>.mp summable_zeroAtomWeight_succ
-  rw [hsum.tsum_eq_zero_add]
-  have heven_sum : Summable (fun m : ℕ ↦ zeroAtomWeight (2 * m + 1)) :=
-    (summable_geometric_two.mul_left (1 / 8 : ℝ)).congr fun m ↦ by
-      simp only [zeroAtomWeight]
-      have hdiv : (2 * m) / 2 = m := by omega
-      rw [hdiv]; ring
-  have hodd_sum : Summable (fun m : ℕ ↦ zeroAtomWeight (2 * m + 1 + 1)) :=
-    (summable_geometric_two.mul_left (1 / 8 : ℝ)).congr fun m ↦ by
-      simp only [zeroAtomWeight]
-      have hdiv : (2 * m + 1) / 2 = m := by omega
-      rw [hdiv]; ring
-  have hsucc : (∑' n : ℕ, zeroAtomWeight (n + 1)) = 1 / 2 := by
-    rw [← _root_.tsum_even_add_odd (f := fun n : ℕ ↦ zeroAtomWeight (n + 1)) heven_sum hodd_sum]
-    have heven : (∑' m : ℕ, zeroAtomWeight (2 * m + 1)) = 1 / 4 := by
-      have hterm : (fun m : ℕ ↦ zeroAtomWeight (2 * m + 1)) =
-          fun m : ℕ ↦ (1 / 8 : ℝ) * (1 / 2 : ℝ) ^ m := by
-        ext m
-        simp only [zeroAtomWeight]
-        have hdiv : (2 * m) / 2 = m := by omega
-        rw [hdiv]; ring
-      rw [hterm, tsum_mul_left, tsum_geometric_two]
-      norm_num
-    have hodd : (∑' m : ℕ, zeroAtomWeight (2 * m + 1 + 1)) = 1 / 4 := by
-      have hterm : (fun m : ℕ ↦ zeroAtomWeight (2 * m + 1 + 1)) =
-          fun m : ℕ ↦ (1 / 8 : ℝ) * (1 / 2 : ℝ) ^ m := by
-        ext m
-        simp only [zeroAtomWeight]
-        have hdiv : (2 * m + 1) / 2 = m := by omega
-        rw [hdiv]; ring
-      rw [hterm, tsum_mul_left, tsum_geometric_two]
-      norm_num
-    rw [heven, hodd]
-    norm_num
-  rw [hsucc]
-  simp [zeroAtomWeight]
-  norm_num
-
-/-- Probability measure on `ℕ` with `μ({0}) = 1/2` and `μ({2m+1}) = μ({2m+2}) = 2^{-(m+3)}`. -/
-def zeroAtomMeasure : Measure ℕ :=
-  Measure.count.withDensity (fun n : ℕ ↦ ENNReal.ofReal (zeroAtomWeight n))
-
-/-- Explicit unfolding equation for `zeroAtomMeasure`. -/
-theorem zeroAtomMeasure_def :
-    zeroAtomMeasure =
-      Measure.count.withDensity (fun n : ℕ ↦ ENNReal.ofReal (zeroAtomWeight n)) := by
-  rfl
-
-/-- Singleton measure under `zeroAtomMeasure`. -/
-@[simp, grind =]
-theorem zeroAtomMeasure_singleton (n : ℕ) :
-    zeroAtomMeasure {n} = ENNReal.ofReal (zeroAtomWeight n) := by
-  rw [zeroAtomMeasure_def, withDensity_apply _ (MeasurableSet.singleton n),
-    Measure.restrict_singleton, Measure.count_singleton, one_smul,
-    lintegral_dirac' _ Measurable.of_discrete]
-
-/-- `zeroAtomMeasure` is a probability measure on `ℕ`. -/
-instance instIsProbabilityMeasureZeroAtom : IsProbabilityMeasure zeroAtomMeasure where
-  measure_univ := by
-    have hsum : Summable zeroAtomWeight :=
-      summable_nat_add_iff 1 |>.mp summable_zeroAtomWeight_succ
-    rw [zeroAtomMeasure_def, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-      lintegral_count, ← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ (zeroAtomWeight_pos n).le) hsum,
-      tsum_zeroAtomWeight, ENNReal.ofReal_one]
-
-private def zeroAtomFeature : ℕ → lp (fun _ : ℕ ↦ ℝ) 2
-  | 0 => 0
-  | n + 1 => lp.single 2 (n / 2) (if n % 2 = 0 then 1 else -1)
-
-/-- Reproducing kernel on `ℕ` vanishing at `0` and taking antipodal unit vectors on
-`{2m+1, 2m+2}`. -/
-def zeroAtomKernel (s t : ℕ) : ℝ :=
-  ⟪zeroAtomFeature s, zeroAtomFeature t⟫_ℝ
-
-/-- Explicit evaluation of `zeroAtomKernel` on the diagonal. -/
-@[simp, grind =]
-theorem zeroAtomKernel_self (n : ℕ) : zeroAtomKernel n n = if n = 0 then 0 else 1 := by
-  cases n with
-  | zero => simp [zeroAtomKernel, zeroAtomFeature]
-  | succ n =>
-    simp only [zeroAtomKernel, zeroAtomFeature, Nat.succ_ne_zero, ↓reduceIte,
-      real_inner_self_eq_norm_sq, lp.norm_single (by norm_num : (0 : ℝ≥0∞) < 2)]
-    split_ifs <;> norm_num
-
-/-- Positive semidefiniteness of `zeroAtomKernel`. -/
-theorem posSemidef_zeroAtomKernel : Matrix.PosSemidef zeroAtomKernel := by
-  rw [TauCeti.posSemidef_iff_finite_sum.{_, _, 0}]
-  refine ⟨fun s t ↦ by rw [star_trivial, zeroAtomKernel, real_inner_comm, zeroAtomKernel],
-    fun {ι} _ v c ↦ ?_⟩
-  have hsum : (∑ i : ι, ∑ j : ι, star (c i) * zeroAtomKernel (v i) (v j) * c j) =
-      ‖∑ i : ι, c i • zeroAtomFeature (v i)‖ ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, sum_inner]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [inner_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [real_inner_smul_left, real_inner_smul_right, zeroAtomKernel, star_trivial]
-    ring
-  rw [hsum]
-  exact sq_nonneg _
-
-/-- Concrete infinite-dimensional ANOVA RKHS on `ℕ` whose functions all vanish at `0`. -/
-abbrev ZeroAtomSpace := posSemidef_zeroAtomKernel.KolmogorovSpace
-
-/-- Scalar reproducing kernel of `ZeroAtomSpace`. -/
-theorem scalarKernel_zeroAtomSpace (s t : ℕ) :
-    scalarKernel ZeroAtomSpace s t = zeroAtomKernel s t :=
-  scalarKernel_kolmogorovSpace posSemidef_zeroAtomKernel s t
-
-private lemma inner_kerFun_zeroAtomSpace (s t : ℕ) :
-    ⟪RKHS.kerFun ZeroAtomSpace s 1, RKHS.kerFun ZeroAtomSpace t 1⟫_ℝ = zeroAtomKernel s t := by
-  rw [inner_kerFun_one, kerFun_one_apply, scalarKernel_zeroAtomSpace,
-    zeroAtomKernel, real_inner_comm, zeroAtomKernel]
-
-private lemma dense_span_kerFun_zeroAtomSpace :
-    Submodule.topologicalClosure
-      (Submodule.span ℝ (range fun s : ℕ ↦ RKHS.kerFun ZeroAtomSpace s 1)) = ⊤ := by
-  have hspan :
-      Submodule.span ℝ {y | ∃ (s : ℕ) (z : ℝ), RKHS.kerFun ZeroAtomSpace s z = y} =
-        Submodule.span ℝ (range fun s : ℕ ↦ RKHS.kerFun ZeroAtomSpace s 1) := by
-    refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_)
-    · rintro _ ⟨s, z, rfl⟩
-      have hz : RKHS.kerFun ZeroAtomSpace s z = z • RKHS.kerFun ZeroAtomSpace s 1 := by
-        simpa using (RKHS.kerFun ZeroAtomSpace s).map_smul z (1 : ℝ)
-      rw [hz]
-      exact Submodule.smul_mem _ z (Submodule.subset_span (mem_range_self s))
-    · rintro _ ⟨s, rfl⟩
-      exact Submodule.subset_span ⟨s, 1, rfl⟩
-  have hdense := RKHS.kerFun_dense (H := ZeroAtomSpace)
-  rwa [hspan] at hdense
-
-private lemma dense_span_zeroAtomFeature :
-    Submodule.topologicalClosure (Submodule.span ℝ (range zeroAtomFeature)) = ⊤ := by
-  rw [eq_top_iff]
-  intro u _
-  have hsingle_mem : ∀ (m : ℕ) (c : ℝ),
-      lp.single (E := fun _ : ℕ ↦ ℝ) 2 m c ∈ Submodule.span ℝ (range zeroAtomFeature) := by
-    intro m c
-    have hfeat : zeroAtomFeature (2 * m + 1) = lp.single 2 m 1 := by
-      simp [zeroAtomFeature]
-    have heq : lp.single (E := fun _ : ℕ ↦ ℝ) 2 m c = c • zeroAtomFeature (2 * m + 1) := by
-      rw [hfeat, ← lp.single_smul, smul_eq_mul, mul_one]
-    rw [heq]
-    exact Submodule.smul_mem _ c (Submodule.subset_span (mem_range_self (2 * m + 1)))
-  exact mem_closure_of_tendsto (lp.hasSum_single (by norm_num) u)
-    (Eventually.of_forall fun s ↦ Submodule.sum_mem _ fun m _ ↦ hsingle_mem m (u m))
-
-/-- Canonical linear isometric equivalence `ZeroAtomSpace ≃ₗᵢ[ℝ] lp (fun _ : ℕ ↦ ℝ) 2`. -/
-def zeroAtomEquivLp : ZeroAtomSpace ≃ₗᵢ[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
-  ((posSemidef_zeroAtomKernel).kolmogorovEquiv
-      (fun s : ℕ ↦ RKHS.kerFun ZeroAtomSpace s 1)
-      (inner_kerFun_zeroAtomSpace) (dense_span_kerFun_zeroAtomSpace)).symm.trans
-    ((posSemidef_zeroAtomKernel).kolmogorovEquiv zeroAtomFeature
-      (fun _ _ ↦ rfl) dense_span_zeroAtomFeature)
-
-/-- `ZeroAtomSpace` is separable. -/
-theorem separableSpace_zeroAtomSpace : SeparableSpace ZeroAtomSpace := by
-  have : SeparableSpace (lp (fun _ : ℕ ↦ ℝ) 2) := lp.separableSpace (by norm_num)
-  let e := zeroAtomEquivLp.symm.toHomeomorph
-  exact e.isQuotientMap.separableSpace
-
-/-- `ZeroAtomSpace` is infinite-dimensional over `ℝ`. -/
-theorem not_finiteDimensional_zeroAtomSpace : ¬ FiniteDimensional ℝ ZeroAtomSpace := by
-  intro hfin
-  have : FiniteDimensional ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
-    LinearEquiv.finiteDimensional zeroAtomEquivLp.toLinearEquiv
-  have : Finite ℕ := (lp.linearIndependent_single_one (ι := ℕ) (𝕜 := ℝ) (p := 2)).finite
-  exact not_finite ℕ
-
-/-- `Lp ℝ 2 zeroAtomMeasure` is separable. -/
-theorem separableSpace_l2_zeroAtomMeasure : SeparableSpace (Lp ℝ 2 zeroAtomMeasure) := by
-  have : SeparableSpace (lp (fun _ : ℕ ↦ ℝ) 2) := lp.separableSpace (by norm_num)
-  let e := (lpToDiscreteWeightedL2Equiv zeroAtomWeight zeroAtomWeight_pos).toHomeomorph
-  exact e.isQuotientMap.separableSpace
-
-/-- `Lp ℝ 2 zeroAtomMeasure` is infinite-dimensional over `ℝ`. -/
-theorem not_finiteDimensional_l2_zeroAtomMeasure :
-    ¬ FiniteDimensional ℝ (Lp ℝ 2 zeroAtomMeasure) := by
-  intro hfin
-  let e : Lp ℝ 2 zeroAtomMeasure ≃ₗ[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
-    (lpToDiscreteWeightedL2Equiv zeroAtomWeight zeroAtomWeight_pos).symm.toLinearEquiv
-  have : FiniteDimensional ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
-    LinearEquiv.finiteDimensional e
-  have : Finite ℕ := (lp.linearIndependent_single_one (ι := ℕ) (𝕜 := ℝ) (p := 2)).finite
-  exact not_finite ℕ
-
-/-- Every function in `ZeroAtomSpace` belongs to `MemLp · 2 zeroAtomMeasure`. -/
-theorem zeroAtom_memLp (f : ZeroAtomSpace) : MemLp (⇑f) 2 zeroAtomMeasure := by
-  refine MemLp.of_bound Measurable.of_discrete.aestronglyMeasurable ‖f‖
-    (Eventually.of_forall fun n ↦ ?_)
-  rw [Real.norm_eq_abs, ← inner_kerFun_one f n]
-  have hker : ‖RKHS.kerFun ZeroAtomSpace n 1‖ ≤ 1 := by
-    refine (sq_le_sq₀ (norm_nonneg _) zero_le_one).mp ?_
-    rw [norm_kerFun_one_sq, scalarKernel_zeroAtomSpace, zeroAtomKernel_self]
-    split_ifs <;> norm_num
-  calc
-    |⟪f, RKHS.kerFun ZeroAtomSpace n 1⟫_ℝ|
-      ≤ ‖f‖ * ‖RKHS.kerFun ZeroAtomSpace n 1‖ := abs_real_inner_le_norm _ _
-    _ ≤ ‖f‖ * 1 := mul_le_mul_of_nonneg_left hker (norm_nonneg _)
-    _ = ‖f‖ := mul_one _
-
-/-- `ZeroAtomSpace` satisfies the ANOVA zero-mean condition with respect to `zeroAtomMeasure`. -/
-theorem isAnovaKernel_zeroAtom : IsAnovaKernel ZeroAtomSpace zeroAtomMeasure := by
-  rw [isAnovaKernel_iff_forall_scalarKernel_integral_eq_zero zeroAtom_memLp]
-  intro s
-  cases s with
-  | zero =>
-    have heq : (fun t : ℕ ↦ scalarKernel ZeroAtomSpace 0 t) = fun _ ↦ (0 : ℝ) :=
-      funext fun t ↦ by simp [zeroAtomKernel, zeroAtomFeature]
-    rw [heq, integral_zero]
-  | succ n =>
-    let m : ℕ := n / 2
-    let S : Set ℕ := {2 * m + 1, 2 * m + 2}
-    have hind : (fun t : ℕ ↦ scalarKernel ZeroAtomSpace (n + 1) t) =
-        S.indicator (fun t ↦ scalarKernel ZeroAtomSpace (n + 1) t) := by
-      ext t
-      by_cases ht : t ∈ S
-      · rw [Set.indicator_of_mem ht]
-      · rw [Set.indicator_of_notMem ht]
-        cases t with
-        | zero => simp [zeroAtomKernel, zeroAtomFeature]
-        | succ k =>
-          simp only [scalarKernel_zeroAtomSpace, zeroAtomKernel, zeroAtomFeature,
-            lp.inner_single_left]
-          have hne : m ≠ k / 2 := by
-            intro heq
-            have hmem : k + 1 = 2 * m + 1 ∨ k + 1 = 2 * m + 2 := by omega
-            exact ht hmem
-          rw [lp.single_apply_ne 2 (k / 2) _ hne, inner_zero_right]
-    have hint_ker : Integrable (fun t : ℕ ↦ scalarKernel ZeroAtomSpace (n + 1) t)
-        zeroAtomMeasure :=
-      (zeroAtom_memLp (RKHS.kerFun ZeroAtomSpace (n + 1) 1)).integrable one_le_two |>.congr
-        (Eventually.of_forall fun t ↦ by rw [kerFun_one_apply, scalarKernel_symm])
-    have hsplit : S = {2 * m + 1} ∪ {2 * m + 2} := by
-      ext t; simp [S, or_comm]
-    rw [hind, integral_indicator (MeasurableSet.of_discrete), hsplit,
-      setIntegral_union (disjoint_singleton.mpr (by omega)) (MeasurableSet.singleton _)
-        hint_ker.integrableOn hint_ker.integrableOn,
-      integral_singleton, integral_singleton]
-    have hw1 : zeroAtomWeight (2 * m + 1) = (1 / 2 : ℝ) ^ (m + 3) := by
-      simp [zeroAtomWeight, show (2 * m) / 2 = m by omega]
-    have hw2 : zeroAtomWeight (2 * m + 2) = (1 / 2 : ℝ) ^ (m + 3) := by
-      simp [zeroAtomWeight, show (2 * m + 1) / 2 = m by omega]
-    have hk1 : scalarKernel ZeroAtomSpace (n + 1) (2 * m + 1) = if n % 2 = 0 then 1 else -1 := by
-      simp only [scalarKernel_zeroAtomSpace, zeroAtomKernel, zeroAtomFeature, lp.inner_single_left]
-      have hdiv : (2 * m) / 2 = m := by omega
-      rw [hdiv, lp.single_apply_self, RCLike.inner_apply, conj_trivial,
-        ite_eq_left_iff.mpr (by omega)]
-      split_ifs <;> norm_num
-    have hk2 : scalarKernel ZeroAtomSpace (n + 1) (2 * m + 2) = if n % 2 = 0 then -1 else 1 := by
-      simp only [scalarKernel_zeroAtomSpace, zeroAtomKernel, zeroAtomFeature, lp.inner_single_left]
-      have hdiv : (2 * m + 1) / 2 = m := by omega
-      rw [hdiv, lp.single_apply_self, RCLike.inner_apply, conj_trivial,
-        ite_eq_right_iff.mpr (by omega)]
-      split_ifs <;> norm_num
-    simp only [measureReal_def, zeroAtomMeasure_singleton,
-      ENNReal.toReal_ofReal (zeroAtomWeight_pos _).le, smul_eq_mul]
-    rw [hw1, hw2, hk1, hk2]
-    split_ifs <;> ring
-
-/-- `rkhsToL2CLM zeroAtom_memLp` is a compact operator. -/
-theorem isCompactOperator_rkhsToL2CLM_zeroAtom :
-    IsCompactOperator ⇑(rkhsToL2CLM zeroAtom_memLp) := by
-  have : SeparableSpace ZeroAtomSpace := separableSpace_zeroAtomSpace
-  refine isCompactOperator_rkhsToL2CLM_of_integrable_scalarKernel_diag zeroAtom_memLp ?_
-  refine Integrable.of_bound Measurable.of_discrete.aestronglyMeasurable 1
-    (Eventually.of_forall fun n ↦ ?_)
-  rw [scalarKernel_zeroAtomSpace, zeroAtomKernel_self, Real.norm_eq_abs]
-  split_ifs <;> norm_num
-
-/-- Injectivity of `rkhsToL2CLM zeroAtom_memLp`. -/
-theorem injective_rkhsToL2CLM_zeroAtom :
-    Function.Injective (rkhsToL2CLM zeroAtom_memLp) := by
-  rw [injective_iff_map_eq_zero]
-  intro f hf
-  refine RKHS.ext fun n ↦ ?_
-  rw [RKHS.coe_zero, Pi.zero_apply]
-  by_contra hn
-  have hae := coeFn_rkhsToL2CLM zeroAtom_memLp f
-  rw [hf] at hae
-  have hzero : (fun m : ℕ ↦ (0 : Lp ℝ 2 zeroAtomMeasure) m) =ᵐ[zeroAtomMeasure] 0 :=
-    Lp.coeFn_zero ℝ 2 zeroAtomMeasure
-  have hae0 : (⇑f : ℕ → ℝ) =ᵐ[zeroAtomMeasure] 0 := hae.symm.trans hzero
-  have hnull : zeroAtomMeasure {m | f m ≠ 0} = 0 := ae_iff.mp hae0
-  have hle : zeroAtomMeasure {n} ≤ zeroAtomMeasure {m | f m ≠ 0} :=
-    measure_mono (singleton_subset_iff.mpr hn)
-  rw [hnull, zeroAtomMeasure_singleton, nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at hle
-  exact (zeroAtomWeight_pos n).not_ge hle
-
-/-- Strict positivity of the operator norm `‖rkhsToL2CLM zeroAtom_memLp‖`. -/
-theorem pos_opNorm_rkhsToL2CLM_zeroAtom : 0 < ‖rkhsToL2CLM zeroAtom_memLp‖ := by
-  let f₀ : ZeroAtomSpace := RKHS.kerFun ZeroAtomSpace 1 1
-  have hf₀ : f₀ ≠ 0 := by
-    intro h0
-    have hval : f₀ 1 = 1 := by
-      dsimp only [f₀]
-      rw [kerFun_one_apply, scalarKernel_zeroAtomSpace, zeroAtomKernel_self]
-      norm_num
-    rw [h0, RKHS.coe_zero, Pi.zero_apply] at hval
-    norm_num at hval
-  have hSf₀ : rkhsToL2CLM zeroAtom_memLp f₀ ≠ 0 := fun h0 ↦
-    hf₀ (injective_rkhsToL2CLM_zeroAtom (h0.trans (map_zero _).symm))
-  have hpos : 0 < ‖rkhsToL2CLM zeroAtom_memLp f₀‖ := norm_pos_iff.mpr hSf₀
-  have hle := (rkhsToL2CLM zeroAtom_memLp).le_opNorm f₀
-  by_contra hno
-  have h0 : ‖rkhsToL2CLM zeroAtom_memLp‖ = 0 := le_antisymm (not_lt.mp hno) (norm_nonneg _)
-  rw [h0, zero_mul] at hle
-  linarith
 
 /-- Unit singleton weights `γ_{\{n\}} = 1` and `γ_u = 0` for `|u| ≠ 1`. -/
 def unitSingletonGamma (u : Finset ℕ) : ℝ :=
@@ -1002,146 +701,21 @@ def unitSingletonGamma (u : Finset ℕ) : ℝ :=
 theorem unitSingletonGamma_singleton (n : ℕ) : unitSingletonGamma {n} = 1 := by
   simp [unitSingletonGamma]
 
-private lemma bijOn_singleton_unitSingletonGamma :
-    BijOn (fun n : ℕ ↦ ({n} : Finset ℕ)) univ (activeSubsets unitSingletonGamma) := by
-  refine ⟨fun n _ ↦ ?_, fun m _ n _ h ↦ Finset.singleton_injective h, fun u hu ↦ ?_⟩
-  · rw [mem_activeSubsets_iff, unitSingletonGamma_singleton]
-    exact zero_lt_one
-  · rw [mem_activeSubsets_iff, unitSingletonGamma] at hu
-    split_ifs at hu with hcard
-    · obtain ⟨n, rfl⟩ := Finset.card_eq_one.mp hcard
-      exact ⟨n, mem_univ n, rfl⟩
-    · linarith
-
-private lemma mem_infiniteDomain_zeroAtom_iff (x : ℕ → ℕ) :
-    x ∈ infiniteDomain (scalarKernel ZeroAtomSpace) unitSingletonGamma ↔
-      ∃ N : ℕ, ∀ n ≥ N, x n = 0 := by
-  rw [mem_infiniteDomain_iff]
-  let e : ℕ ≃ activeSubsets unitSingletonGamma :=
-    singletonEquivActive unitSingletonGamma bijOn_singleton_unitSingletonGamma
-  rw [← e.summable_iff]
-  have hterm :
-      (fun u : activeSubsets unitSingletonGamma ↦
-        unitSingletonGamma u.1 * subsetKernel (scalarKernel ZeroAtomSpace) u.1 x x) ∘ e =
-        fun n : ℕ ↦ if x n = 0 then (0 : ℝ) else 1 := by
-    ext n
-    dsimp only [Function.comp_apply, e]
-    rw [singletonEquivActive_apply, unitSingletonGamma_singleton, one_mul, subsetKernel_def,
-      Finset.prod_singleton, scalarKernel_zeroAtomSpace, zeroAtomKernel_self]
-  rw [hterm]
-  refine ⟨fun hsum ↦ ?_, fun ⟨N, hN⟩ ↦ ?_⟩
-  · have hev := Metric.tendsto_nhds.mp hsum.tendsto_atTop_zero (1 / 2) (by norm_num)
-    rw [Filter.eventually_atTop] at hev
-    obtain ⟨N, hN⟩ := hev
-    refine ⟨N, fun n hn ↦ ?_⟩
-    by_contra hne
-    have hlt := hN n hn
-    simp [hne] at hlt
-    linarith
-  · rw [← summable_nat_add_iff N]
-    refine (summable_zero (α := ℝ) (β := ℕ)).congr fun k ↦ ?_
-    rw [ite_eq_left_iff.mpr fun h ↦ (h (hN (k + N) (by omega))).elim]
-
-private lemma infiniteProductMeasure_zeroAtom_domain_eq_zero :
-    infiniteProductMeasure zeroAtomMeasure
-      (infiniteDomain (scalarKernel ZeroAtomSpace) unitSingletonGamma) = 0 := by
-  let A : ℕ → Set (ℕ → ℕ) := fun N ↦ {x : ℕ → ℕ | ∀ n ≥ N, x n = 0}
-  have hsub : infiniteDomain (scalarKernel ZeroAtomSpace) unitSingletonGamma ⊆ ⋃ N : ℕ, A N := by
-    intro x hx
-    rw [mem_iUnion]
-    exact (mem_infiniteDomain_zeroAtom_iff x).mp hx
-  refine measure_mono_null hsub (measure_iUnion_null fun N ↦ ?_)
-  rw [← nonpos_iff_eq_zero]
-  refine le_of_tendsto_of_tendsto tendsto_const_nhds
-    (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (1 / 2 : ℝ≥0∞) < 1))
-    (Eventually.of_forall fun k ↦ ?_)
-  let I : Finset ℕ := Finset.Ico N (N + k)
-  have hsub_k : A N ⊆ (↑I : Set ℕ).pi (fun _ : ℕ ↦ ({0} : Set ℕ)) := by
-    intro x hx n hn
-    rw [Finset.mem_coe, Finset.mem_Ico] at hn
-    exact hx n hn.1
-  calc
-    infiniteProductMeasure zeroAtomMeasure (A N)
-      ≤ infiniteProductMeasure zeroAtomMeasure ((↑I : Set ℕ).pi (fun _ : ℕ ↦ ({0} : Set ℕ))) :=
-        measure_mono hsub_k
-    _ = ∏ _ ∈ I, zeroAtomMeasure {0} := by
-        rw [infiniteProductMeasure_def]
-        exact Measure.infinitePi_pi (fun _ : ℕ ↦ zeroAtomMeasure)
-          (fun _ _ ↦ MeasurableSet.singleton 0)
-    _ = (1 / 2 : ℝ≥0∞) ^ k := by
-        rw [Finset.prod_const, Nat.card_Ico, Nat.add_sub_cancel_left,
-          zeroAtomMeasure_singleton]
-        simp [zeroAtomWeight, ENNReal.ofReal_inv_of_pos]
-
-private lemma infiniteDomainMeasure_zeroAtom_eq_zero :
-    infiniteDomainMeasure (scalarKernel ZeroAtomSpace) unitSingletonGamma zeroAtomMeasure = 0 := by
-  have hX_meas : MeasurableSet (infiniteDomain (scalarKernel ZeroAtomSpace) unitSingletonGamma) :=
-    measurableSet_infiniteDomain (posSemidef_scalarKernel (H := ZeroAtomSpace))
-      Measurable.of_discrete unitSingletonGamma
-  ext s hs
-  rw [infiniteDomainMeasure_def, Measure.comap_apply Subtype.val Subtype.val_injective
-    (fun t ht ↦ hX_meas.subtype_image ht) _ hs, FunLike.coe_zero, Pi.zero_apply]
-  exact measure_mono_null (Subtype.coe_image_subset _ s)
-    infiniteProductMeasure_zeroAtom_domain_eq_zero
-
-private lemma not_finiteDimensional_infiniteVariate_zeroAtom :
-    ¬ FiniteDimensional ℝ
-      (InfiniteVariateSpace (posSemidef_scalarKernel (H := ZeroAtomSpace))
-        unitSingletonGamma) := by
-  intro hfin
-  let x : ℕ → infiniteDomain (scalarKernel ZeroAtomSpace) unitSingletonGamma := fun n ↦
-    ⟨fun m ↦ if m = n then 1 else 0,
-      (mem_infiniteDomain_zeroAtom_iff _).mpr ⟨n + 1, fun m hm ↦ by simp [show m ≠ n by omega]⟩⟩
-  let v : ℕ → InfiniteVariateSpace (posSemidef_scalarKernel (H := ZeroAtomSpace))
-      unitSingletonGamma := fun n ↦
-    RKHS.kerFun (InfiniteVariateSpace (posSemidef_scalarKernel (H := ZeroAtomSpace))
-      unitSingletonGamma) (x n) 1
-  have hv_ortho : Orthonormal ℝ v := by
-    refine ⟨fun n ↦ ?_, fun {m n} hmn ↦ ?_⟩
-    · refine sq_eq_sq₀ (norm_nonneg _) zero_le_one |>.mp ?_
-      dsimp only [v]
-      rw [norm_kerFun_one_sq, scalarKernel_infiniteVariateSpace, infiniteKernel_def]
-      let e : ℕ ≃ activeSubsets unitSingletonGamma :=
-        singletonEquivActive unitSingletonGamma bijOn_singleton_unitSingletonGamma
-      rw [← e.tsum_eq, tsum_eq_single n fun k hkn ↦ ?_]
-      · dsimp only [Function.comp_apply, e]
-        rw [singletonEquivActive_apply]
-        simp [x, subsetKernel_def, zeroAtomKernel_self]
-      · dsimp only [Function.comp_apply, e]
-        rw [singletonEquivActive_apply]
-        simp [x, hkn, subsetKernel_def, zeroAtomKernel_self]
-    · dsimp only [v]
-      rw [inner_kerFun_one, kerFun_one_apply, scalarKernel_infiniteVariateSpace, infiniteKernel_def]
-      let e : ℕ ≃ activeSubsets unitSingletonGamma :=
-        singletonEquivActive unitSingletonGamma bijOn_singleton_unitSingletonGamma
-      rw [← e.tsum_eq]
-      refine (tsum_congr fun k ↦ ?_).trans tsum_zero
-      dsimp only [Function.comp_apply, e]
-      rw [singletonEquivActive_apply, unitSingletonGamma_singleton, one_mul, subsetKernel_def,
-        Finset.prod_singleton, scalarKernel_zeroAtomSpace, zeroAtomKernel]
-      by_cases hkn : k = n
-      · subst hkn
-        have hxm : (x m).1 k = 0 := by simp [x, Ne.symm hmn]
-        simp [hxm, zeroAtomFeature]
-      · have hxn : (x n).1 k = 0 := by simp [x, hkn]
-        simp [hxn, zeroAtomFeature]
-  have hfin_nat : Finite ℕ := hv_ortho.linearIndependent.finite
-  exact not_finite ℕ
-
-/-- **Public counterexample refuting Theorem 2.1 (`\label{InfDimThm}`) without full
+/-- **Public counterexample refuting Theorem 2.1 without full
 $\mu^{\mathbb{N}}$-measure of $\mathcal{X}$ (`README.md#formalization-notes` §1)**: even under all
-standing and local
-hypotheses (nonempty `Ω`, probability measure `μ`, separable infinite-dimensional `H` and
-`L²(Ω, μ)`, zero constants only, `IsAnovaKernel H μ`, compact injective `S` with `‖S‖ > 0`,
-nonempty domain `X`, and infinite-dimensional `H_γ`), when `μ^ℕ(X) = 0` the operator
-`S_γ : H_γ →L[ℝ] L²(X, μ^ℕ)` vanishes identically and is therefore compact even though
-`limsup_{j → ∞} γ_{u_j} ‖S‖^{2|u_j|} = ‖S‖^2 ≠ 0`. -/
+standing and local hypotheses (nonempty `Ω`, probability measure `μ`, separable
+infinite-dimensional `H` and `L²(Ω, μ)`, zero constants only, `IsAnovaKernel H μ`, compact
+injective `S` with `‖S‖ > 0`, separable infinite-dimensional `H_γ`, and separable
+infinite-dimensional `L²(X, μ^ℕ)` with `μ^ℕ(X) = 1 / 2 ∈ (0, 1)`), the operator
+`S_γ : H_γ →L[ℝ] L²(X, μ^ℕ)` is continuous, compact, and nonzero with infinite-dimensional range,
+even though `limsup_{k → ∞} γ_{u_k} ‖S‖^{2|u_k|} ≠ 0`. -/
 theorem refutation_infDimThm_without_fullMeasure :
     ∃ (hL2 : ∀ f : ZeroAtomSpace, MemLp (⇑f) 2 zeroAtomMeasure)
       (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := ZeroAtomSpace))
-          unitSingletonGamma,
+          zeroAtomCounterGamma,
         MemLp (⇑f) 2
-          (infiniteDomainMeasure (scalarKernel ZeroAtomSpace) unitSingletonGamma zeroAtomMeasure)),
+          (infiniteDomainMeasure (scalarKernel ZeroAtomSpace) zeroAtomCounterGamma
+            zeroAtomMeasure)),
       Nonempty ℕ ∧
       IsProbabilityMeasure zeroAtomMeasure ∧
       SeparableSpace ZeroAtomSpace ∧
@@ -1153,58 +727,115 @@ theorem refutation_infDimThm_without_fullMeasure :
       IsCompactOperator ⇑(rkhsToL2CLM hL2) ∧
       Function.Injective (rkhsToL2CLM hL2) ∧
       0 < ‖rkhsToL2CLM hL2‖ ∧
-      BijOn (fun n : ℕ ↦ ({n} : Finset ℕ)) univ (activeSubsets unitSingletonGamma) ∧
-      Nonempty (infiniteDomain (scalarKernel ZeroAtomSpace) unitSingletonGamma) ∧
+      BijOn zeroAtomCounterEnum univ (activeSubsets zeroAtomCounterGamma) ∧
+      infiniteProductMeasure zeroAtomMeasure
+        (infiniteDomain (scalarKernel ZeroAtomSpace) zeroAtomCounterGamma) =
+        ENNReal.ofReal (1 / 2) ∧
+      ¬ (∀ᵐ z ∂(infiniteProductMeasure zeroAtomMeasure),
+        z ∈ infiniteDomain (scalarKernel ZeroAtomSpace) zeroAtomCounterGamma) ∧
+      SeparableSpace
+        (InfiniteVariateSpace (posSemidef_scalarKernel (H := ZeroAtomSpace))
+          zeroAtomCounterGamma) ∧
       ¬ FiniteDimensional ℝ
         (InfiniteVariateSpace (posSemidef_scalarKernel (H := ZeroAtomSpace))
-          unitSingletonGamma) ∧
+          zeroAtomCounterGamma) ∧
+      SeparableSpace
+        (Lp ℝ 2
+          (infiniteDomainMeasure (scalarKernel ZeroAtomSpace) zeroAtomCounterGamma
+            zeroAtomMeasure)) ∧
+      ¬ FiniteDimensional ℝ
+        (Lp ℝ 2
+          (infiniteDomainMeasure (scalarKernel ZeroAtomSpace) zeroAtomCounterGamma
+            zeroAtomMeasure)) ∧
+      rkhsToL2CLM hL2_γ ≠ 0 ∧
+      ¬ FiniteDimensional ℝ (LinearMap.range (rkhsToL2CLM hL2_γ).toLinearMap) ∧
       IsCompactOperator ⇑(rkhsToL2CLM hL2_γ) ∧
       Filter.limsup
-        (fun j : ℕ ↦
-          unitSingletonGamma {j} * ‖rkhsToL2CLM hL2‖ ^ (2 * ({j} : Finset ℕ).card))
+        (fun k : ℕ ↦
+          zeroAtomCounterGamma (zeroAtomCounterEnum k) *
+            ‖rkhsToL2CLM hL2‖ ^ (2 * (zeroAtomCounterEnum k).card))
         atTop ≠ 0 ∧
       ¬ (IsCompactOperator ⇑(rkhsToL2CLM hL2_γ) ↔
         Filter.limsup
-          (fun j : ℕ ↦
-            unitSingletonGamma {j} * ‖rkhsToL2CLM hL2‖ ^ (2 * ({j} : Finset ℕ).card))
+          (fun k : ℕ ↦
+            zeroAtomCounterGamma (zeroAtomCounterEnum k) *
+              ‖rkhsToL2CLM hL2‖ ^ (2 * (zeroAtomCounterEnum k).card))
           atTop = 0) := by
-  have hL2_γ :
-      ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := ZeroAtomSpace)) unitSingletonGamma,
-        MemLp (⇑f) 2
-          (infiniteDomainMeasure (scalarKernel ZeroAtomSpace) unitSingletonGamma zeroAtomMeasure)
-            := by
-    intro f
-    rw [MemLp, infiniteDomainMeasure_zeroAtom_eq_zero, eLpNorm_measure_zero]
-    exact ENNReal.zero_lt_top
-  have hSγ_zero : rkhsToL2CLM hL2_γ = 0 := by
-    ext f : 1
-    refine Lp.ext ?_
-    rw [Filter.EventuallyEq, ae_iff]
-    exact DFunLike.congr_fun infiniteDomainMeasure_zeroAtom_eq_zero _
-  have hcpt_γ : IsCompactOperator ⇑(rkhsToL2CLM hL2_γ) := by
-    rw [hSγ_zero]
-    exact isCompactOperator_zero
-  have hlimsup_ne :
-      Filter.limsup
-        (fun j : ℕ ↦
-          unitSingletonGamma {j} * ‖rkhsToL2CLM zeroAtom_memLp‖ ^ (2 * ({j} : Finset ℕ).card))
-        atTop ≠ 0 := by
-    have heq :
-        (fun j : ℕ ↦
-          unitSingletonGamma {j} * ‖rkhsToL2CLM zeroAtom_memLp‖ ^ (2 * ({j} : Finset ℕ).card)) =
-          fun _ : ℕ ↦ ‖rkhsToL2CLM zeroAtom_memLp‖ ^ 2 :=
-      funext fun j ↦ by simp [unitSingletonGamma_singleton]
-    rw [heq, limsup_const]
-    exact (sq_pos_of_pos pos_opNorm_rkhsToL2CLM_zeroAtom).ne'
-  refine ⟨zeroAtom_memLp, hL2_γ, inferInstance, instIsProbabilityMeasureZeroAtom,
+  let H_γ :=
+    InfiniteVariateSpace (posSemidef_scalarKernel (H := ZeroAtomSpace)) zeroAtomCounterGamma
+  let μX :=
+    infiniteDomainMeasure (scalarKernel ZeroAtomSpace) zeroAtomCounterGamma zeroAtomMeasure
+  have : IsFiniteMeasure μX :=
+    isFiniteMeasure_infiniteDomainMeasure_discrete (scalarKernel ZeroAtomSpace)
+      posSemidef_scalarKernel zeroAtomCounterGamma
+  have : SeparableSpace H_γ := separableSpace_infiniteVariate_zeroAtomCounter
+  have hint_diag : Integrable (fun z : infiniteDomain (scalarKernel ZeroAtomSpace)
+      zeroAtomCounterGamma ↦ scalarKernel H_γ z z) μX := by
+    refine Integrable.of_bound measurable_zeroAtomCounter_diag.aestronglyMeasurable 1 ?_
+    filter_upwards [ae_zero_coord0_zeroAtomCounter] with z hz0
+    rw [Real.norm_of_nonneg (posSemidef_scalarKernel (H := H_γ)).diag_nonneg]
+    exact scalarKernel_zeroAtomCounter_le_one_of_zero hz0
+  have hcpt_γ : IsCompactOperator ⇑(rkhsToL2CLM zeroAtomCounter_memLp) :=
+    isCompactOperator_rkhsToL2CLM_of_integrable_scalarKernel_diag zeroAtomCounter_memLp hint_diag
+  have hSγ_ne : rkhsToL2CLM zeroAtomCounter_memLp ≠ 0 := by
+    intro h0
+    have hr := not_finiteDimensional_range_rkhsToL2CLM_zeroAtomCounter
+    have hrange0 : LinearMap.range (rkhsToL2CLM zeroAtomCounter_memLp).toLinearMap = ⊥ := by
+      ext y
+      simp [h0]
+    rw [hrange0] at hr
+    exact hr inferInstance
+  let a : ℕ → ℝ := fun k ↦
+    zeroAtomCounterGamma (zeroAtomCounterEnum k) *
+      ‖rkhsToL2CLM zeroAtom_memLp‖ ^ (2 * (zeroAtomCounterEnum k).card)
+  have ha_bdd : BddAbove (range a) := by
+    refine ⟨max (‖rkhsToL2CLM zeroAtom_memLp‖ ^ 4) (‖rkhsToL2CLM zeroAtom_memLp‖ ^ 2), ?_⟩
+    rintro _ ⟨k, rfl⟩
+    by_cases hk : k % 2 = 0
+    · obtain ⟨m, rfl⟩ := Nat.dvd_of_mod_eq_zero hk
+      dsimp only [a]
+      rw [zeroAtomCounterEnum_two_mul, zeroAtomCounterGamma_pair_zero_succ, one_mul,
+        Finset.card_pair (by omega)]
+      exact le_max_left _ _
+    · have hdiv : k = 2 * (k / 2) + 1 := by omega
+      dsimp only [a]
+      rw [hdiv, zeroAtomCounterEnum_two_mul_add_one, zeroAtomCounterGamma_singleton_succ,
+        Finset.card_singleton, mul_one]
+      have hpow : (1 / 2 : ℝ) ^ (k / 2 + 1) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      calc
+        (1 / 2 : ℝ) ^ (k / 2 + 1) * ‖rkhsToL2CLM zeroAtom_memLp‖ ^ 2
+          ≤ 1 * ‖rkhsToL2CLM zeroAtom_memLp‖ ^ 2 :=
+            mul_le_mul_of_nonneg_right hpow (sq_nonneg _)
+        _ = ‖rkhsToL2CLM zeroAtom_memLp‖ ^ 2 := one_mul _
+        _ ≤ max (‖rkhsToL2CLM zeroAtom_memLp‖ ^ 4) (‖rkhsToL2CLM zeroAtom_memLp‖ ^ 2) :=
+            le_max_right _ _
+  have ha_isBdd : Filter.IsBoundedUnder (· ≤ ·) atTop a := by
+    obtain ⟨C, hC⟩ := ha_bdd
+    exact ⟨C, Filter.eventually_map.mpr (Eventually.of_forall fun k ↦ @hC (a k) ⟨k, rfl⟩)⟩
+  have ha_freq : ∃ᶠ k in atTop, ‖rkhsToL2CLM zeroAtom_memLp‖ ^ 4 ≤ a k := by
+    rw [Filter.frequently_atTop]
+    intro N
+    refine ⟨2 * N, by omega, ?_⟩
+    dsimp only [a]
+    rw [zeroAtomCounterEnum_two_mul, zeroAtomCounterGamma_pair_zero_succ, one_mul,
+      Finset.card_pair (by omega)]
+  have hlimsup_ge : ‖rkhsToL2CLM zeroAtom_memLp‖ ^ 4 ≤ Filter.limsup a atTop :=
+    Filter.le_limsup_of_frequently_le ha_freq ha_isBdd
+  have hlimsup_ne : Filter.limsup a atTop ≠ 0 := by
+    have hpos4 : 0 < ‖rkhsToL2CLM zeroAtom_memLp‖ ^ 4 :=
+      pow_pos pos_opNorm_rkhsToL2CLM_zeroAtom 4
+    linarith
+  refine ⟨zeroAtom_memLp, zeroAtomCounter_memLp, inferInstance, instIsProbabilityMeasureZeroAtom,
     separableSpace_zeroAtomSpace, not_finiteDimensional_zeroAtomSpace,
     separableSpace_l2_zeroAtomMeasure, not_finiteDimensional_l2_zeroAtomMeasure,
     fun f c hf ↦ eq_zero_of_const_of_isAnovaKernel isAnovaKernel_zeroAtom hf,
     isAnovaKernel_zeroAtom, isCompactOperator_rkhsToL2CLM_zeroAtom,
     injective_rkhsToL2CLM_zeroAtom, pos_opNorm_rkhsToL2CLM_zeroAtom,
-    bijOn_singleton_unitSingletonGamma,
-    ⟨⟨fun _ ↦ 0, (mem_infiniteDomain_zeroAtom_iff _).mpr ⟨0, fun _ _ ↦ rfl⟩⟩⟩,
-    not_finiteDimensional_infiniteVariate_zeroAtom, hcpt_γ, hlimsup_ne,
+    bijOn_zeroAtomCounterEnum, infiniteProductMeasure_zeroAtomCounter_domain,
+    not_ae_mem_infiniteDomain_zeroAtomCounter, separableSpace_infiniteVariate_zeroAtomCounter,
+    not_finiteDimensional_infiniteVariate_zeroAtomCounter,
+    separableSpace_l2_domain_zeroAtomCounter, not_finiteDimensional_l2_domain_zeroAtomCounter,
+    hSγ_ne, not_finiteDimensional_range_rkhsToL2CLM_zeroAtomCounter, hcpt_γ, hlimsup_ne,
     fun hiff ↦ hlimsup_ne (hiff.mp hcpt_γ)⟩
 
 end RefutationFullMeasure
@@ -1309,6 +940,7 @@ theorem refutation_l2_orthogonality_without_anova :
       ({0} : Finset ℕ) ≠ {1} ∧
       ∃ (f : SubsetSpace (posSemidef_scalarKernel (H := WeightedEll2 constOneWeight_pos)) {0})
         (g : SubsetSpace (posSemidef_scalarKernel (H := WeightedEll2 constOneWeight_pos)) {1}),
+        ⟪subsetToInfiniteL2CLM hL2 {0} f, subsetToInfiniteL2CLM hL2 {1} g⟫_ℝ = 1 / 4 ∧
         ⟪subsetToInfiniteL2CLM hL2 {0} f, subsetToInfiniteL2CLM hL2 {1} g⟫_ℝ ≠ 0 := by
   have hconst_zero :
       ∀ (f : WeightedEll2 constOneWeight_pos) (c : ℝ), (∀ i : ℕ+, f i = c) → f = 0 := by
@@ -1437,7 +1069,7 @@ theorem refutation_l2_orthogonality_without_anova :
     separableSpace_l2_weightedCountMeasure geomProbWeight_pos,
     not_finiteDimensional_l2_weightedCountMeasure geomProbWeight_pos,
     hconst_zero, hcpt, hinj, hpos_norm, infiniteDomain_geomProb_eq_univ,
-    by decide, f₀, g₁, ?_⟩
+    by decide, f₀, g₁, hinner_val, ?_⟩
   rw [hinner_val]
   norm_num
 

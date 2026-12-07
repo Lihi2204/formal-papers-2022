@@ -21,30 +21,31 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Population Empirical Measure and Empirical Flow
 
-Formalization of Section 3.1 (Definition 1, Proposition 2, Eqs. (10)–(16)) and the empirical flow
-variation-of-constants representation (Appendix A.1, Eq. (28)) of Della Noce and Cournède
+Formalization of Section 3.1 (Definition 1, Proposition 2, Eqs. (13)–(19)) and the empirical flow
+variation-of-constants representation (Appendix A.1, Eq. (71)) of Della Noce and Cournède
 (`arXiv:2207.01748`).
 
 ## Main declarations
 
-* `Papers.arxiv_2207_01748.populationEmpiricalMeasure` — Definition 1 (`org6c37da2`, Eq. (10)):
+* `Papers.arxiv_2207_01748.populationEmpiricalMeasure` — Definition 1 (Eq. (13)):
   the empirical probability measure `μ̂_N(t, z⁰_{1:N})`.
 * `Papers.arxiv_2207_01748.meanCompetitionPotential` and
   `Papers.arxiv_2207_01748.empiricalCompetitionIndex` — the measure-valued competition
-  potential and finite-sample corrected index `Ĉ_N(s, x, μ̂_N(t))` (Eq. (12)), together with
-  bounds `empiricalCompetitionIndex_populationEmpiricalMeasure_bounds` (Eq. (15)) and exact
+  potential and finite-sample corrected index `Ĉ_N(s, x, μ̂_N(t))` (Eq. (16)), together with
+  bounds `empiricalCompetitionIndex_populationEmpiricalMeasure_bounds` (Eq. (18)) and exact
   particle evaluation `empiricalCompetitionIndex_populationEmpiricalMeasure_eq_finite`.
 * `Papers.arxiv_2207_01748.effectiveGamma` — the effective damping rate
-  `γ_N(θ) = γ (1 - log(S / sₘ) / (2 (N - 1) Rₘ))` (Eq. (28)).
+  `γ_N(θ) = γ (1 - log(S / sₘ) / (2 (N - 1) Rₘ))` (Eq. (71)).
 * `Papers.arxiv_2207_01748.existsUnique_empiricalFlow`,
   `Papers.arxiv_2207_01748.empiricalFlow`, `Papers.arxiv_2207_01748.empiricalFlow_bounds`,
   `Papers.arxiv_2207_01748.empiricalFlow_eq_finitePlantSol`,
   `Papers.arxiv_2207_01748.populationEmpiricalMeasure_eq_map_empiricalFlow`, and
-  `Papers.arxiv_2207_01748.empiricalFlow_integral_eq` — Proposition 2 (`org23105ac`), uniform
-  bounds Eq. (16), pushforward property Eq. (11), and integral formula Eq. (28).
+  `Papers.arxiv_2207_01748.empiricalFlow_integral_eq` — Proposition 2
+  (`schneider_article.tex:439-471`), uniform bounds Eq. (19), pushforward property Eq. (14),
+  and integral formula Eq. (71).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set intervalIntegral
 open scoped NNReal Topology
@@ -55,8 +56,10 @@ noncomputable section
 
 /-! ### Definition 1: Population empirical measure and empirical competition index -/
 
-/-- **Definition 1 (`org6c37da2`, Eq. (10))**: the population empirical probability measure
+/-- **Definition 1 (Eq. (13), `schneider_article.tex:413-416`)**: the population empirical
+probability measure
 `μ̂_N(t, z⁰_{1:N}) = (1 / N) ∑_{i=1}^N δ_{(s_i(t), x_i, S_i, γ_i)}` on `ℝ × ℝ² × ℝ × ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def populationEmpiricalMeasure {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (s₀ S γ : Fin N → ℝ)
@@ -84,6 +87,7 @@ lemma populationEmpiricalMeasure_def {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ �
   rfl
 
 /-- Average pairwise competition potential `∫ C(s, s', ‖x - x'‖) dμ(s', x', S', γ')`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def meanCompetitionPotential (sₘ Rₘ σᵣ σₓ : ℝ)
     (s : ℝ) (x : EuclideanSpace ℝ (Fin 2))
     (μ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) : ℝ :=
@@ -98,8 +102,9 @@ lemma meanCompetitionPotential_def (sₘ Rₘ σᵣ σₓ : ℝ)
         competitionPotential sₘ Rₘ σᵣ σₓ s z.1 ‖x - z.2.1‖ ∂(μ : Measure _) :=
   rfl
 
-/-- **Equation (12) (`schneider_article.tex:458`)**: empirical competition index
+/-- **Equation (16) (`schneider_article.tex:458`)**: empirical competition index
 `Ĉ_N(s, x, μ) = (N / (N - 1)) ∫ C(s, s', ‖x - x'‖) dμ - C(s, s, 0) / (N - 1)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalCompetitionIndex (N : ℕ) (sₘ Rₘ σᵣ σₓ : ℝ)
     (s : ℝ) (x : EuclideanSpace ℝ (Fin 2))
     (μ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) : ℝ :=
@@ -174,7 +179,7 @@ theorem meanCompetitionPotential_populationEmpiricalMeasure_mem_Icc {N : ℕ} (h
       _ = (N : ℝ)⁻¹ * (N : ℝ) := by simp
       _ = 1 := inv_mul_cancel₀ hN_pos.ne'
 
-/-- **Equation (15) (`schneider_article.tex:479-480`)**: bounds on `Ĉ_N(s, x₀, μ̂_N(t))` for any
+/-- **Equation (18) (`schneider_article.tex:479-480`)**: bounds on `Ĉ_N(s, x₀, μ̂_N(t))` for any
 `s > 0`, `x₀ ∈ ℝ²`, and `t ≥ 0`. -/
 theorem empiricalCompetitionIndex_populationEmpiricalMeasure_bounds {N : ℕ} (hN : 2 ≤ N)
     (sₘ Rₘ σᵣ σₓ : ℝ) (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)
@@ -250,7 +255,8 @@ theorem empiricalCompetitionIndex_populationEmpiricalMeasure_eq_finite {N : ℕ}
 /-! ### Proposition 2: Empirical flow `ŝ_N` -/
 
 /-- Effective damping rate `γ_N(θ) = γ (1 - log(S / sₘ) / (2 (N - 1) Rₘ))` (`schneider_article.tex`,
-Appendix A.1, Eq. (28)). -/
+Appendix A.1, Eq. (71)). -/
+@[expose, nolint defsWithUnderscore]
 def effectiveGamma (N : ℕ) (sₘ Rₘ S γ : ℝ) : ℝ :=
   γ * (1 - Real.log (S / sₘ) / (2 * ((N : ℝ) - 1) * Rₘ))
 
@@ -278,7 +284,8 @@ theorem effectiveGamma_bounds {N : ℕ} (hN : 2 ≤ N) {sₘ Rₘ S γ : ℝ}
   dsimp [effectiveGamma]
   constructor <;> nlinarith
 
-/-- Right-hand side of the empirical flow ODE (Eq. (13)). -/
+/-- Right-hand side of the empirical flow ODE (Eq. (16)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalFlowRhs (N : ℕ) (sₘ Rₘ σᵣ σₓ : ℝ)
     (μ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ))
     (θ : EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) (s : ℝ) : ℝ :=
@@ -421,7 +428,8 @@ private theorem exists_global_nonautonomous_ode {f : ℝ → ℝ → ℝ} {K : �
   · exact (hderiv_seg n t ⟨hgt.le, hlt.le⟩).hasDerivAt (Icc_mem_nhds hgt hlt)
 
 /-- Clamped logarithmic vector field governing the empirical flow `r(t) = log(ŝ_N(t) / sₘ)`
-(`schneider_article.tex`, Appendix A.1, Eq. (28)). -/
+(`schneider_article.tex`, Appendix A.1, Eq. (71)). -/
+@[nolint defsWithUnderscore]
 noncomputable def clampedLogEmpField {N : ℕ} (Rₘ σᵣ σₓ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (r_sol : ℝ → Fin N → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin 2)) (R₀ γ₀ : ℝ) (t r : ℝ) : ℝ :=
@@ -512,9 +520,9 @@ theorem clampedLogEmpField_lipschitz {N : ℕ} (hN : 2 ≤ N) {Rₘ σᵣ : ℝ}
           effectiveGamma N 1 Rₘ (Real.exp R₀) γ₀ * |u - v| := by gcongr
     _ = K * |u - v| := by dsimp [K]; ring
 
-/-- **Proposition 2 (`org23105ac`)**: global existence and uniqueness of the empirical flow
-`ŝ_N(t, s⁰, θ₀, z⁰_{1:N})` on `[0, ∞)` (extended constantly to `(-∞, 0)`), together with uniform
-positive upper and lower bounds (Eq. (16)). -/
+/-- **Proposition 2 (`schneider_article.tex:439-471`)**: global existence and uniqueness of the
+empirical flow `ŝ_N(t, s⁰, θ₀, z⁰_{1:N})` on `[0, ∞)` (extended constantly to `(-∞, 0)`), together
+with uniform positive upper and lower bounds (Eq. (19)). -/
 theorem existsUnique_empiricalFlow {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (s₀ S γ : Fin N → ℝ)
@@ -996,7 +1004,8 @@ theorem existsUnique_empiricalFlow {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σ�
       rw [← heq_r, Real.exp_log (div_pos (hf'_pos t ht) hsₘ), mul_div_cancel₀ _ hsₘ.ne']
 
 /-- **Empirical flow `ŝ_N(t, s⁰, θ₀, z⁰_{1:N})`** (`schneider_article.tex`, Proposition 2,
-Eq. (14)), canonically extended by `s_init` outside the invariant parameter tube. -/
+Eq. (17)), canonically extended by `s_init` outside the invariant parameter tube. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalFlow {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (s₀ S γ : Fin N → ℝ)
@@ -1110,7 +1119,7 @@ theorem hasDerivWithinAt_empiricalFlow {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ
   (empiricalFlow_spec hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
     hs₀_low hs₀_high hS_high hγ s_init θ₀ hs_init_low hs_init_high hS₀_high hγ₀).2.2.1 t ht
 
-/-- **Equation (16) (`schneider_article.tex:485-486`)**: uniform positive lower and upper bounds
+/-- **Equation (19) (`schneider_article.tex:485-486`)**: uniform positive lower and upper bounds
 on the empirical flow `ŝ_N(t, s⁰, θ₀, z⁰_{1:N})` for all `t ≥ 0`. -/
 theorem empiricalFlow_bounds {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)

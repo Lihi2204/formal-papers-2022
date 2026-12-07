@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Jie, Michael C Fu, "Using Importance
-   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v1),
+   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v3),
    https://arxiv.org/abs/2209.13184. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ probability-space WD/ISWD expectation and unbiasedness identities
 `integral_wdSumEstimator_eq_integral_iswdSumEstimator`,
 `integral_wdIidEstimator_eq_integral_iswdIidEstimator`, `hasDerivAt_integral_wdCoordEstimator`,
 `hasDerivAt_integral_wdIidEstimator`, `integral_iswdIidEstimator_eq_deriv`) from Cheng Jie and
-Michael C. Fu, *Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v1`,
+Michael C. Fu, *Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v3`,
 Sections 2.1, 2.2, and 3.2).
 -/
 

@@ -1,5 +1,7 @@
 # Quantitative bounds for products of simplices in subsets of the unit cube
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **arXiv:2206.10004v1** (*Quantitative bounds for products of simplices in subsets of the unit cube*, submitted 2022-06-20) by Polona Durcik and Mario Stipčić.
 
 All definitions, intermediate constructions, lemmas, and the main theorem are formalized inside `namespace Papers.arxiv_2206_10004` and proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.

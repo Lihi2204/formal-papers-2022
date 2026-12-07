@@ -20,9 +20,9 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Carleman Convexification Functional and Fréchet Derivative
 
-Formalizes the Carleman weighted mismatch functional $J_{\lambda, \eta}$ (`\eqref{4.1}`), its
-Fréchet derivative `carlemanFunctionalFDeriv`, and Fréchet differentiability of
-$J_{\lambda, \eta}$ on the supercritical Hilbert–Sobolev space $H^p(\Omega)$
+Formalizes the Carleman weighted mismatch functional $J_{\lambda, \eta}$ (Eq. (4.1),
+`main.tex` lines 1070–1075), its Fréchet derivative `carlemanFunctionalFDeriv`, and Fréchet
+differentiability of $J_{\lambda, \eta}$ on the supercritical Hilbert–Sobolev space $H^p(\Omega)$
 ($p > \lceil d/2 \rceil + 2$) for all dimensions $d \ge 1$.
 
 ## Main declarations
@@ -41,8 +41,8 @@ $J_{\lambda, \eta}$ on the supercritical Hilbert–Sobolev space $H^p(\Omega)$
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`):
-* Section 4: mismatch functional `\eqref{4.1}` (`carlemanFunctional`) and
-  Theorem 4.1 Part 1 (`\label{thm convex}`, `theorem_4_1_frechet_deriv`).
+* Section 4: mismatch functional Eq. (4.1) (`carlemanFunctional`) and
+  Theorem 4.1 Part 1 (`theorem_4_1_frechet_deriv`, `main.tex` lines 1086–1105).
 
 ## Formalization Notes
 
@@ -153,7 +153,7 @@ theorem carlemanFunctional_def (hd : 1 ≤ d) (hΩ : TauCeti.PDE.IsSmoothBounded
     (F : EuclideanSpace ℝ (Fin d) × ℝ × EuclideanSpace ℝ (Fin d) → ℝ)
     (ε₀ lam β η : ℝ) (x₀ : EuclideanSpace ℝ (Fin d))
     (v : Sobolev.SobolevHk ⟨Ω, hΩ.isOpen⟩ p) :
-    let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ
+    (let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ;
     carlemanFunctional hd hΩ hp F ε₀ lam β η x₀ v =
       (∫ x in Ω, carlemanWeight lam β x₀ x *
         (-ε₀ * Sobolev.SobolevHk.laplacianOnClosure (hp_two_le hp) (hp_d_lt_two_sub_two hp)
@@ -166,7 +166,7 @@ theorem carlemanFunctional_def (hd : 1 ≤ d) (hΩ : TauCeti.PDE.IsSmoothBounded
         (|Sobolev.SobolevHk.evalOnClosure (hp_d_lt_two hp) hΩ_lip v x| ^ 2 +
           ‖Sobolev.SobolevHk.gradOnClosure (hp_one_le hp) (hp_d_lt_two_sub_one hp)
             hΩ_lip v x‖ ^ 2) ∂(TauCeti.PDE.surfaceMeasure Ω)) +
-      η * ‖v‖ ^ 2 := by rfl
+      η * ‖v‖ ^ 2) := by rfl
 
 /-- Nonnegativity of `carlemanFunctional` for nonnegative regularization parameter `η ≥ 0`. -/
 theorem carlemanFunctional_nonneg (hd : 1 ≤ d) (hΩ : TauCeti.PDE.IsSmoothBoundedDomain Ω)
@@ -850,7 +850,7 @@ theorem carlemanFunctionalFDeriv_apply (hd : 1 ≤ d)
     (hF : ContDiff ℝ 1 F) (ε₀ lam β η : ℝ)
     (v h : Sobolev.SobolevHk ⟨Ω, hΩ.isOpen⟩ p) :
     carlemanFunctionalFDeriv hd hΩ hx₀ hp hF ε₀ lam β η v h =
-      let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ
+      (let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ;
       2 * (∫ x in Ω, carlemanWeight lam β x₀ x *
         (-ε₀ * SobolevHk.laplacianOnClosure (hp_two_le hp) (hp_d_lt_two_sub_two hp)
             hΩ_lip v x +
@@ -877,7 +877,7 @@ theorem carlemanFunctionalFDeriv_apply (hd : 1 ≤ d)
           ⟪SobolevHk.gradOnClosure (hp_one_le hp) (hp_d_lt_two_sub_one hp) hΩ_lip v x,
             SobolevHk.gradOnClosure (hp_one_le hp) (hp_d_lt_two_sub_one hp) hΩ_lip h x⟫_ℝ)
         ∂(TauCeti.PDE.surfaceMeasure Ω)) +
-      2 * η * ⟪v, h⟫_ℝ := by
+      2 * η * ⟪v, h⟫_ℝ) := by
   rw [carlemanFunctionalFDeriv, LinearMap.mkContinuous_apply]
   rfl
 

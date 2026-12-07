@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Kravitz, M. Brio, J. -G. Caputo,
-   "Localized eigenvectors on metric graphs", arXiv:2203.09635 (v1),
+   "Localized eigenvectors on metric graphs", arXiv:2203.09635 (v3),
    https://arxiv.org/abs/2203.09635. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Exact Localized Eigenvectors on Metric Graph Configurations
 
 This module formalizes Definition 2.1 (localized eigenvectors) and all positive exact-localization
-results from Section 3, Table 4, and Appendix A of `arXiv:2203.09635v1`:
+results from Section 3, Table 4, and Appendix A of `arXiv:2203.09635v3`:
 1. **Localized eigenvectors**: `IsSupportedOn` (nontrivial mode vanishing outside a subgraph edge
    set `S`) and `IsLocalized` (supported on a proper subset `S ≠ Set.univ`).
 2. **Triangle 1-2-3 (Theorem 3.1)**: `IsEmbeddedTriangle`, `triangleState`, sufficiency
@@ -57,7 +57,7 @@ results from Section 3, Table 4, and Appendix A of `arXiv:2203.09635v1`:
 ## Source correspondence
 
 Corresponds to Definition 2.1, Section 3, Table 4, and Appendix A of
-`arXiv:2203.09635v1`:
+`arXiv:2203.09635v3`:
 - Definition 2.1: `IsSupportedOn`, `IsLocalized`.
 - Theorem 3.1: `triangle_exists_localized_eigenvector`,
   `triangle_localized_imp_resonance`.

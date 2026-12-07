@@ -30,7 +30,7 @@ This module formalizes the continuous-time Cesàro / Reynolds time-averaging ope
 fluctuation decomposition, multi-harmonic zero-mean oscillation laws, averaged irregular-wave
 excitation and radiation memory forces, and the one-way fluid-structure interaction (FSI)
 equations of motion from M. A. Shabara and O. Abdelkhalik, *Dynamic modeling of the motions of
-variable-shape wave energy converters* (`arXiv:2210.17297v1`).
+variable-shape wave energy converters* (`arXiv:2210.17297v3`).
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ variable-shape wave energy converters* (`arXiv:2210.17297v1`).
 
 ## Source correspondence
 
-- `Main_File.tex` (`arXiv:2210.17297v1`):
+- `Main_File.tex` (`arXiv:2210.17297v3`):
   - Section 6 (`\label{sec:one-two_way}`, lines 902–908): Reynolds decomposition and averaging
     identities for $\tilde{\boldsymbol{M}}(t)$, $\tilde{\boldsymbol{D}}(t)$,
     $\tilde{\boldsymbol{K}}(t)$.
@@ -93,7 +93,7 @@ variable-shape wave energy converters* (`arXiv:2210.17297v1`).
 
 ## Formalization Notes
 
-- **Statement discrepancy in `Main_File.tex:904–906` (`arXiv:2210.17297v1`)**: Equations (68)–(70)
+- **Statement discrepancy in `Main_File.tex:904–906` (`arXiv:2210.17297v3`)**: Equations (68)–(70)
   print the Reynolds time-average operator without the normalizing factor $1/T$, writing
   $\overline{\tilde{\boldsymbol{M}}} = \lim_{T \to \infty} \int_0^T \tilde{\boldsymbol{M}}(t)\,dt$
   (and analogously for $\tilde{\boldsymbol{D}}$ and $\tilde{\boldsymbol{K}}$) while simultaneously

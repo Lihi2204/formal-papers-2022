@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,8 +17,8 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Primal-Dual Equivalence and Strong Duality for Matrix SVR
 
-Formalizes Proposition 4.2 of Anton Malandii and Stan Uryasev, *Support Vector Regression: Risk
-Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Lean axioms.
+Formalizes Proposition 4.8 of Anton Malandii and Stan Uryasev, *Support Vector Regression: Risk
+Quadrangle Framework* (`arXiv:2212.09178v6`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.09178v1`):
+Corresponds to `main.tex` (`arXiv:2212.09178v6`):
 * Section 4.5.
 * Appendix A.4.
 
@@ -170,7 +170,7 @@ theorem primalMatrixSVRObj_eq_mul_stochNuSVRObj [NeZero l] {C : ℝ} (hC : 0 < C
   rw [stochNuSVRObj_apply, hcvar, primalMatrixSVRObj_apply, mul_add, ← mul_assoc,
     ← mul_assoc (C : ℝ) (C⁻¹ / 2), mul_div_assoc', mul_inv_cancel₀ hC.ne', one_div]
 
-/-- **Proposition 4.2 (Weak Duality)**: every dual feasible `μ ∈ dualSVRFeasibleSet l C α`
+/-- **Proposition 4.8 (Weak Duality)**: every dual feasible `μ ∈ dualSVRFeasibleSet l C α`
 bounds the primal objective from below for all `(w, b)`. -/
 theorem dualKernelSVRObj_le_primalMatrixSVRObj [NeZero l] {C α : ℝ}
     (hα : α ∈ Set.Ico 0 1) (Xmat : Matrix (Fin l) (Fin n) ℝ) (y : Fin l → ℝ)
@@ -552,7 +552,7 @@ private lemma concaveOn_svrLagrangian_snd (Xmat : Matrix (Fin l) (Fin n) ℝ)
   simp_rw [add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum]
   linarith
 
-/-- **Proposition 4.2 (Strong Duality and Primal-Dual Recovery)**: for `[NeZero l]`, `0 < C`,
+/-- **Proposition 4.8 (Strong Duality and Primal-Dual Recovery)**: for `[NeZero l]`, `0 < C`,
 and `α ∈ [0, 1)`, the primal and dual SVR problems attain equal optimal values `d★ = p★`, form a
 saddle point of the Lagrangian on `univ × {μ | dualCVaRNorm l α μ ≤ C (1 - α)}`, and satisfy the
 KKT primal weight recovery formula `w* = X̂ᵀ μ*`. -/

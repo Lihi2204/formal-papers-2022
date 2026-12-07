@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Fullwood, Arthur J. Parzygnat, "On
-   quantum states over time", arXiv:2202.03607 (v1), https://arxiv.org/abs/2202.03607, DOI:
+   quantum states over time", arXiv:2202.03607 (v3), https://arxiv.org/abs/2202.03607, DOI:
    https://doi.org/10.1098/rspa.2022.0104. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 
 This module formalizes the foundational finite-dimensional unital $C^*$-algebra (multi-matrix
 algebra) carriers and canonical unnormalized trace from Notation 2.1 of Fullwood and Parzygnat,
-*On quantum states over time* (`arXiv:2202.03607v1`).
+*On quantum states over time* (`arXiv:2202.03607v3`).
 
 ## Main declarations
 

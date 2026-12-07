@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, and Alexandru I. Tomescu, "Minimum Flow
-Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v1),
+Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v4),
 https://arxiv.org/abs/2209.00042. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Papers.arxiv_2209_00042.WalkDecomposition
 # Exact-`k` Walk-Reachability ILP Models (Remark 8)
 
 Formalizes the exact-`k` variants of repaired Models 3 and 4 from Remark 8 of Dias, Williams, Mumey,
-and Tomescu (`arXiv:2209.00042v1`):
+and Tomescu (`arXiv:2209.00042v4`):
 
 1. **Exact-`k` predicates**: `SatisfiesExactRepairedModPW` and `SatisfiesExactRepairedModPWII`,
    imposing unit source out-flow `∑ v, ∑ e : s ⟶ v, x i e = 1` on every component `i : Fin k`.
@@ -28,7 +28,7 @@ and Tomescu (`arXiv:2209.00042v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): Section 3.3 / Remark 8
+- `main.tex` (`arXiv:2209.00042v4`): Section 3.3 / Remark 8
   (lines 646–661) and Appendices C–D (lines 849–913).
 -/
 

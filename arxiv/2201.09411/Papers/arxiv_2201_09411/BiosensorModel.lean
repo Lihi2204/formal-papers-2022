@@ -27,19 +27,18 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Mathematical Biosensor Kinetic Model and Continuous Fredholm Forward Operator
 
-Formalizes Section 4.2.1 (, , ,
-, lines 990–1040) of Ye Zhang and Chuchu Chen, *Stochastic asymptotical
-regularization for linear inverse problems* (`arXiv:2201.09411v1`, `ChenZhang.tex`) under
-standard Lean axioms:
-1. Single-complex kinetic ODE & erratum refutation (`literalBiosensorResponse`,
+Formalizes Section 4.2.1 (Eqs. (72)–(76), lines 990–1040) of Ye Zhang and Chuchu Chen,
+*Stochastic asymptotical regularization for linear inverse problems* (`arXiv:2201.09411v1`,
+`ChenZhang.tex`) under standard Lean axioms:
+1. Single-complex kinetic ODE & literal sign-discrepancy refutation (`literalBiosensorResponse`,
    `not_hasDerivAt_literalBiosensorResponse`, `biosensorSingleResponse`,
    `hasDerivAt_biosensorSingleResponse`, `eq_biosensorSingleResponse_of_hasDerivAt`).
 2. `m`-to-`n` kinetic kernel and finite-sum response (`biosensorKernel`,
    `biosensorPairResponse`, `biosensorFiniteSumResponse`, `continuousOn_biosensorKernel_rates`).
 3. Continuous integral model (`biosensorResponse`, `biosensorEvalOp`, `biosensorForwardOp`).
 
-Erratum (`ChenZhang.tex` line 1006, ): prints positive exponent
-`(k_d + k_a C)(t - t_0)` instead of `-(k_d + k_a C)(t - t_0)`, contradicting
+Sign discrepancy (`ChenZhang.tex` line 1006, Eq. (73)): prints positive exponent
+`(k_d + k_a C)(t - t_0)` instead of `-(k_d + k_a C)(t - t_0)`, contradicting Eq. (72)
 at `t = t₀` (`not_hasDerivAt_literalBiosensorResponse`); lines 1015 and 1034 use the negative
 exponent.
 -/
@@ -51,12 +50,12 @@ open scoped ENNReal
 
 namespace Papers.arxiv_2201_09411
 
-/-! ### 1. Single-Complex Kinetic ODE and Erratum Disproof
+/-! ### 1. Single-Complex Kinetic ODE and Sign-Discrepancy Disproof
 -/
 
 section SingleComplexODE
 
-/-- Literal positive-exponent formula from  (`ChenZhang.tex` line 1006). -/
+/-- Literal positive-exponent formula from Eq. (73) (`ChenZhang.tex` line 1006). -/
 noncomputable def literalBiosensorResponse (Rmax ka kd C t₀ t : ℝ) : ℝ :=
   Rmax * (ka * C / (kd + ka * C)) * (1 - Real.exp ((kd + ka * C) * (t - t₀)))
 
@@ -84,8 +83,8 @@ theorem hasDerivAt_literalBiosensorResponse_self {Rmax ka kd C : ℝ} (hk : kd +
   refine (hexp.const_mul (Rmax * (ka * C / a))).congr_deriv ?_
   dsimp only [a]; field_simp [hk]
 
-/-- **Erratum disproof (, `ChenZhang.tex` line 1006)**: for positive
-`Rmax, ka, kd, C`, `literalBiosensorResponse` fails ODE  at `t = t₀`. -/
+/-- **Literal sign-discrepancy disproof (Eq. (73), `ChenZhang.tex` line 1006)**: for positive
+`Rmax, ka, kd, C`, `literalBiosensorResponse` fails ODE Eq. (72) at `t = t₀`. -/
 theorem not_hasDerivAt_literalBiosensorResponse {Rmax ka kd C t₀ : ℝ} (hR : 0 < Rmax)
     (hka : 0 < ka) (hkd : 0 < kd) (hC : 0 < C) :
     ¬ HasDerivAt (literalBiosensorResponse Rmax ka kd C t₀)
@@ -98,7 +97,7 @@ theorem not_hasDerivAt_literalBiosensorResponse {Rmax ka kd C t₀ : ℝ} (hR : 
   have hpos : 0 < ka * C * Rmax := by positivity
   linarith
 
-/-- Repaired single-complex biosensor kinetic response solving  with initial
+/-- Repaired single-complex biosensor kinetic response solving Eq. (72) with initial
 value `R(t₀) = 0`. -/
 noncomputable def biosensorSingleResponse (Rmax ka kd C t₀ t : ℝ) : ℝ :=
   Rmax * (ka * C / (kd + ka * C)) * (1 - Real.exp (-(kd + ka * C) * (t - t₀)))
@@ -114,7 +113,7 @@ theorem biosensorSingleResponse_def (Rmax ka kd C t₀ t : ℝ) :
 theorem biosensorSingleResponse_self (Rmax ka kd C t₀ : ℝ) :
     biosensorSingleResponse Rmax ka kd C t₀ t₀ = 0 := by simp [biosensorSingleResponse_apply]
 
-/-- `biosensorSingleResponse` satisfies  everywhere for `kd + ka * C ≠ 0`. -/
+/-- `biosensorSingleResponse` satisfies Eq. (72) everywhere for `kd + ka * C ≠ 0`. -/
 theorem hasDerivAt_biosensorSingleResponse {Rmax ka kd C t₀ : ℝ} (hk : kd + ka * C ≠ 0)
     (t : ℝ) :
     HasDerivAt (biosensorSingleResponse Rmax ka kd C t₀)
@@ -129,7 +128,7 @@ theorem hasDerivAt_biosensorSingleResponse {Rmax ka kd C t₀ : ℝ} (hk : kd + 
   refine (hexp.const_mul (Rmax * (ka * C / a))).congr_deriv ?_
   rw [biosensorSingleResponse_apply]; dsimp only [a]; field_simp [hk]; ring
 
-/-- Global uniqueness for  with initial data `R t₀ = 0`. -/
+/-- Global uniqueness for Eq. (72) with initial data `R t₀ = 0`. -/
 theorem eq_biosensorSingleResponse_of_hasDerivAt {Rmax ka kd C t₀ : ℝ} (hk : kd + ka * C ≠ 0)
     {R : ℝ → ℝ} (hR₀ : R t₀ = 0)
     (hderiv : ∀ t : ℝ, HasDerivAt R (ka * C * (Rmax - R t) - kd * R t) t) (t : ℝ) :
@@ -189,7 +188,7 @@ end SingleComplexODE
 
 section KineticKernel
 
-/-- Dimensionless biosensor binding kernel `K(t, C; k_a, k_d)` from
+/-- Dimensionless biosensor binding kernel `K(t, C; k_a, k_d)` from Eq. (76)
 (`ChenZhang.tex` lines 1031–1039). -/
 noncomputable def biosensorKernel (t₀ dt tinj t C ka kd : ℝ) : ℝ :=
   if t ≤ t₀ + dt then 0
@@ -236,7 +235,7 @@ theorem biosensorKernel_of_gt {t₀ dt tinj t C ka kd : ℝ} (ht1 : t₀ + dt < 
   rw [biosensorKernel_apply, ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr ht1),
     ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr ht2)]
 
-/-- Single `(i, j)` analyte–ligand pair response `R_{i,j}(t)` (, line 1011). -/
+/-- Single `(i, j)` analyte–ligand pair response `R_{i,j}(t)` (Eq. (74), line 1011). -/
 noncomputable def biosensorPairResponse (Rmax t₀ dt tinj t C ka kd : ℝ) : ℝ :=
   Rmax * biosensorKernel t₀ dt tinj t C ka kd
 
@@ -316,7 +315,7 @@ end KineticKernel
 
 section ContinuousIntegralModel
 
-/-- Continuous biosensor tomography integral forward model (, line 1026):
+/-- Continuous biosensor tomography integral forward model (Eq. (75), line 1026):
 `R_obs(t; C) = ∫ p in Ω, K(t, C; p.1, p.2) * x p`. -/
 noncomputable def biosensorResponse (Ω : Set (ℝ × ℝ)) (t₀ dt tinj t C : ℝ)
     (x : ℝ × ℝ → ℝ) : ℝ :=

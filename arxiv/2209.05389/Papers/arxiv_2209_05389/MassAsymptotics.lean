@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: H. Hajaiej, L. Song, "Comment on the
+   Adapted (AI-generated Lean 4 formalization) from: Hichem Hajaiej, Linjie Song, "Comment on the
    Uniqueness of the Ground State Solutions of a Fractional NLS with a Harmonic Potential",
-   arXiv:2209.05389, https://arxiv.org/abs/2209.05389. Original paper copyright (c) 2022 the
+   arXiv:2209.05389v1, https://arxiv.org/abs/2209.05389v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2209_05389.Pohozaev
 /-!
 # Algebraic Elimination and Zero-Mass Asymptotics as $\lambda \to -\infty$ (Lemma 2.2)
 
-This module formalizes Section 2, Lemma 2.2 of Hajaiej and Song (`arXiv:2209.05389`):
+This module formalizes Section 2, Lemma 2.2 of Hajaiej and Song (`arXiv:2209.05389v1`):
 1. Algebraic elimination of $\lambda \int_{\mathbb{R}^N} u_\lambda^2 \, dx$ and
    $\int_{\mathbb{R}^N} |(-\Delta)^{s/2} u_\lambda|^2 \, dx$ between the Nehari identity and the
    Pohožaev identity (2.2).
@@ -44,7 +44,7 @@ This module formalizes Section 2, Lemma 2.2 of Hajaiej and Song (`arXiv:2209.053
 
 ## Source correspondence
 
-Corresponds to Section 2, Lemma 2.2 and its proof (`arXiv:2209.05389`, lines 102–123):
+Corresponds to Section 2, Lemma 2.2 and its proof (`arXiv:2209.05389v1`, lines 102–123):
 * Lemma 2.2 (`tendsto_mass_atBot`):
   $\lim_{\lambda \to -\infty} \int_{\mathbb{R}^N} u_\lambda^2 = 0$.
 -/

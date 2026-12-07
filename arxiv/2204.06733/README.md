@@ -1,5 +1,7 @@
 # Cyclic Negations and Four-valuedness (`arXiv:2204.06733v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the four-valued cyclic-negation logics $\mathbf{CNL}_4^2$ and
 $\mathbf{CNLL}_4^2$, their binary consequence calculi, classical logic embedding, and soundness
 and completeness metatheory.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -31,7 +31,7 @@ Green quadratic forms `u ↦ ∫_{x ∈ B} ∫_{y ∈ B} u(x) G_Π(x, y) u(y) dy
 subsets `B ⊆ PDE.upperHalfPlane`, for Section 3 (`\label{sect2}`) and Section 5 (`\label{sect4}`) of
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, *Existence and Stability of the Lamb Dipoles for the
 Quasi-Geostrophic Shallow-Water Equations* (`main.tex`,
-`arXiv:2206.02174v1`), proved under standard Lean axioms.
+`arXiv:2206.02174v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Quasi-Geostrophic Shallow-Water Equations* (`main.tex`,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 3 / `\label{sect2}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 3 / `\label{sect2}`):
   - Proof of Lemma `3.6` (`\label{lm2.5}`, lines 703–733, weak `L²(Π)` subsequence, moment bounds,
     and `G_Π ∈ L²_{loc}` convergence on bounded subsets):
     `exists_tendsto_subseq_toWeakSpace_lp_two`, `tendsto_local_green_quadratic_of_weak`,

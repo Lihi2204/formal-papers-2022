@@ -1,12 +1,14 @@
-# A Normal Approximation for Joint Frequency Estimation under Local Differential Privacy (`arXiv:2205.11121v1`)
+# A Normal Approximation for Joint Frequency Estimation under Local Differential Privacy (`arXiv:2205.11121v2`)
 
-Lean 4 formalization of Thomas Carette, *A normal approximation for joint frequency estimatation under Local Differential Privacy* (`arXiv:2205.11121v1`, source file `XTable_mathModel.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Thomas Carette, *A normal approximation for joint frequency estimatation under Local Differential Privacy* (`arXiv:2205.11121v2`, source file `XTable_mathModel.tex`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled text of Thomas Carette,
 *A normal approximation for joint frequency estimatation under Local Differential Privacy*
-(`arXiv:2205.11121v1`, staged file `XTable_mathModel.tex`, compiled
+(`arXiv:2205.11121v2`, staged file `XTable_mathModel.tex`, compiled
 lines 1–1222 stopping at `\end{document}`; uncompiled post-`\end{document}` lines 1225–1313 are
 excluded), together with compiling Lean 4 counterexamples on genuine carriers satisfying all standing
 assumptions of the paper and amended identities in
@@ -161,14 +163,14 @@ assumptions of the paper and amended identities in
 - **Title**: *A normal approximation for joint frequency estimatation under Local Differential Privacy*
 - **Author(s)**: Thomas Carette
 - **Copyright**: Copyright © 2022 Thomas Carette (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.11121 (`arXiv:2205.11121v1`); arXiv cs.CR (2022)
+- **Source**: https://arxiv.org/abs/2205.11121 (`arXiv:2205.11121v2`); arXiv cs.CR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source version**: `arXiv:2205.11121v1` (`XTable_mathModel.tex`, compiled lines 1–1222 stopping at `\end{document}`; post-`\end{document}` lines 1225–1313 are excluded).
+- **Source version**: `arXiv:2205.11121v2` (`XTable_mathModel.tex`, compiled lines 1–1222 stopping at `\end{document}`; post-`\end{document}` lines 1225–1313 are excluded).
 - **Compiled TeX coverage**: Every formalizable compiled definition, lemma, proposition, and theorem in Sections 2–4 and Appendices A–C is proved without `sorry` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, together with compiling counterexamples and amended statements for five intermediate/section statement discrepancies documented in `## Formalization Notes`.
 - **Out-of-scope heuristic and empirical discussion**: Sections 3 and 4 invoke the multivariate Central Limit Theorem heuristically (Eqs. (20)–(21)) and display Monte Carlo simulation plots (Figures 1–3 in `figures/*.png`). No quantitative CLT / Berry–Esseen limit theorem is stated or proved in the paper or formalized here; all finite-sample PMDH/TMDH normal-parameter formulas, matrix-inversion theorems, hypergeometric exact conditional laws/moments, and 3D Gaussian Schur-complement conditional formulas are proved in full.
 

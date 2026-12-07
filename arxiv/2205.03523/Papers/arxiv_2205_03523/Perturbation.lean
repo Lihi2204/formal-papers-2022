@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,7 +14,7 @@ public import Papers.arxiv_2205_03523.PDTI
 # Perturbation Formulas for Parametrization Double Tensor Integrals
 
 Formalizes the divided-difference and divided-sum operator perturbation formulas for the
-parametrization double tensor integral $T_\psi$ (Section 4 of `arXiv:2205.03523v2`), together with
+parametrization double tensor integral $T_\psi$ (Section 4 of `arXiv:2205.03523v1`), together with
 reusable general spectral-function perturbation identities and the anti-diagonal cancellation
 counterexample for the divided-sum corollary.
 
@@ -46,7 +46,7 @@ counterexample for the divided-sum corollary.
 
 ## Formalization Notes
 
-- In `\label{cor:perturbation theory}` (Section 4, lines 706–740 of `arXiv:2205.03523v2`), changing
+- In `\label{cor:perturbation theory}` (Section 4, lines 706–740 of `arXiv:2205.03523v1`), changing
   $-$ to $+$ in Theorem 2 on arbitrary Hermitian tensors $\mathcal{E}_{\mathcal{A}},
   \mathcal{E}_{\mathcal{B}}$ allows $\lambda_{\mathcal{A}}^{k_{\mathcal{A}}} +
   \lambda_{\mathcal{B}}^{k_{\mathcal{B}}} = 0$ without forcing $f(\lambda_{\mathcal{A}}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua
    Geng, Syed A. Jafar, "The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$
-   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v1),
+   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v2),
    https://arxiv.org/abs/2205.02216. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,15 +40,15 @@ all network topologies and over strictly active topologies.
 
 ## Source correspondence
 
-* `arXiv:2205.02216v1`, Section `sec:model`, Subsection `sec:pwrctrl`: `eq:dsumo`, `eq:dsumb`.
-* `arXiv:2205.02216v1`, Section `sec:results`: `eq:muK` (including the boundedness remark for
+* `arXiv:2205.02216v2`, Section `sec:model`, Subsection `sec:pwrctrl`: `eq:dsumo`, `eq:dsumb`.
+* `arXiv:2205.02216v2`, Section `sec:results`: `eq:muK` (including the boundedness remark for
   $\mu_K \le K$), Corollary `cor:2-4usr` (`eq:etaK`).
-* `arXiv:2205.02216v1`, Section `Key Lemmas`: definition of $\mathcal{A}_K^+$ preceding Lemma
+* `arXiv:2205.02216v2`, Section `Key Lemmas`: definition of $\mathcal{A}_K^+$ preceding Lemma
   `lemma:increase` (`eq:plusplus`).
 
 ## Formalization Notes
 
-* In `arXiv:2205.02216v1`, `eq:etaK` writes $P \ge 0$ in the supremum defining $\eta_K$, whereas
+* In `arXiv:2205.02216v2`, `eq:etaK` writes $P \ge 0$ in the supremum defining $\eta_K$, whereas
   the unit transmit power constraint $\mathbb{E}[|X_i|^2] = P^{r_i} \le 1$ for $r_i \le 0$ in
   Section `sec:model` requires $P \ge 1$ (for $0 < P < 1$, letting $r_i \to -\infty$ sends
   $P^{r_i} \to +\infty$, as proved in `SumRateGain.lean`). Accordingly, `extremalSumRateGain`

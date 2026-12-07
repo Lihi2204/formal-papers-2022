@@ -27,7 +27,7 @@ import TauCeti.Topology.Algebra.UnitaryGroup
 This module proves compactness, convexity, maximally mixed inclusion, and affine-span geometry for
 the marginal average set $S_n(\rho)$, together with uniform quantum typicality approximation from
 Henrik Wilming, *"Correlations in typicality and an affirmative solution to the exact catalytic
-entropy conjecture"*, `arXiv:2205.08915v1`.
+entropy conjecture"*, `arXiv:2205.08915v2`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ entropy conjecture"*, `arXiv:2205.08915v1`.
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Unlabelled Lemma 4 (lines 241–248, compactness, convexity, maximally mixed inclusion, and full
   affine dimension of $S_n(\rho)$): `convex_marginalAverageSet`, `isCompact_marginalAverageSet`,
@@ -60,7 +60,7 @@ Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
 
 ## Formalization Notes
 
-* Unlabelled Lemma 4 (lines 241–248 of `arXiv:2205.08915v1`) asserts unconditionally for every
+* Unlabelled Lemma 4 (lines 241–248 of `arXiv:2205.08915v2`) asserts unconditionally for every
   $\rho$ on $\mathbb{C}^d$ that $S_n(\rho)$ contains an open ball around $I / d$ and has full
   dimension in the set of density matrices. At $\rho = I / d$ ($d \ge 2$, $n \ge 1$),
   $(I / d)^{\otimes n} = I / d^n$ is unitarily invariant so $S_n(I / d) = \{I / d\}$

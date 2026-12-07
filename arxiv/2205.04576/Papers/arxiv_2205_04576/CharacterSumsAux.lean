@@ -11,15 +11,16 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Distribution.TestFunction
 public import PaperLib.NumberTheory.RiemannHypothesis.DirichletQuasi
-public import Papers.arxiv_2205_04576.Defs
 
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.NumberTheory.Harmonic.Bounds
 import PaperLib.NumberTheory.Analytic.PolyaVinogradov
 import PaperLib.NumberTheory.DirichletCharacter.GaussSum
 import PaperLib.NumberTheory.LFunctions.DirichletBounds
 import PaperLib.NumberTheory.LFunctions.DirichletExplicitFormula
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.NumberTheory.Harmonic.Bounds
+import Papers.arxiv_2205_04576.Defs
 import TauCeti.Data.ZMod.Count
 import TauCeti.NumberTheory.DirichletCharacter.GaussSum
 
@@ -46,11 +47,11 @@ dyadic zero-band summation, and partial-summation bounds underlying Section 5:
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Section 5 (`\label{sec:pfThm1}`, lines 757–788 and 838–870).
+  Section 5 (lines 757–788 and 838–870).
 
 ## Formalization notes
 
-- In equations `\label{eq:chi-basic}`–`\label{eq:calcu}` (lines 838–855), the paper writes the
+- In equations `(5.3)`–`(5.4)` (lines 838–855), the paper writes the
   prefactor $\frac{\chi(-1)\tau(\chi)}{q}$ alongside the sum
   $\sum_{m \bmod q} \overline{\chi}(m)\mathbf{e}(-nm/q)$ with $\tau(\chi) = \sum_{n \bmod q}
   \chi(n)\mathbf{e}(n/q)$. For an odd primitive character ($\chi(-1) = -1$), the correct identity

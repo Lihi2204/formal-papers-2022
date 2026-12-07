@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2202.07772` — *Universal properties of the isotropic Laplace operator on homogeneous trees*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free, under standard Lean axioms Lean 4 (`v4.36.0`, `module` system) formalization of Joel M. Cohen, Mauro Pagliacci, and Massimo A. Picardello's paper *Universal properties of the isotropic Laplace operator on homogeneous trees* (`main.tex`), exported via `Papers/arxiv_2202_07772.lean` (`Papers.«arxiv_2202_07772»`).
 
 ## Formalization Notes

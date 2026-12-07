@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Engsig, Qingjie Yang,
    "Generalization of Higher Order Methods for Fast Iterative Matrix Inversion Suitable for GPU
-   Acceleration", arXiv:2212.02406 (v1), https://arxiv.org/abs/2212.02406. Original paper
+   Acceleration", arXiv:2212.02406 (v3), https://arxiv.org/abs/2212.02406. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the spectral-norm contraction properties of scalar trace 
 power-quotient preconditioners for positive definite matrices, sharpness on singular positive
 semidefinite matrices, and normal-equation preconditioning for nonsingular linear systems from
 *Generalization of Higher Order Methods for Fast Iterative Matrix Inversion Suitable for GPU
-Acceleration* (`arXiv:2212.02406v1`). All declarations live inside
+Acceleration* (`arXiv:2212.02406v3`). All declarations live inside
 `namespace Papers.arxiv_2212_02406` under standard Lean axioms.
 
 ## Main declarations

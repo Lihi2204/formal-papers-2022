@@ -23,7 +23,7 @@ This module combines Theorem 1 (`exists_layering_mem_layerRateRegion`), empty-la
 (`exists_mem_compositeRateRegion_of_cutSet`), and the Yassaee–Aref ordered-partition
 compress-forward achievability theorem (`yassaee_aref_ordered_partition_cf_achievable`, proved
 unconditionally under standard Lean axioms in `PaperLib`) to prove **Corollary 1**
-(`\label{maincorollary}`) of `arXiv:2209.10017v1` under both average and maximum block decoding
+of `arXiv:2209.10017v1` under both average and maximum block decoding
 error.
 
 ## Main declarations
@@ -37,25 +37,25 @@ error.
 - `Papers.arxiv_2209_10017.cutSetAdmissibleSourceRates`,
   `Papers.arxiv_2209_10017.isAchievableRelayAvgRate_of_lt_sSup_cutSet`,
   `Papers.arxiv_2209_10017.isAchievableRelayMaxRate_of_lt_sSup_cutSet`: **Corollary 1** in
-  supremum (`max_p`) form (`mainresult.tex:30`).
+  supremum (`max_p`) form (`mainresult.tex:30`, Eq. (13)).
 
 ## Source correspondence
 
 In `arXiv:2209.10017`:
-- `mainresult.tex:11-14` (`\label{theoremone}`) + `layerings.tex:31`:
+- `mainresult.tex:11-14` (Theorem 1) + `layerings.tex:31`:
   `exists_orderedRelayPartition_mem_of_compositeRateRegion`.
-- `mainresult.tex:25-86` (`\label{maincorollary}`, `\label{cor9}`):
+- `mainresult.tex:25-86` (Corollary 1, Eq. (24)):
   `cutSetAdmissibleSourceRates`, `isAchievableRelayAvgRate_of_cutSet`,
   `isAchievableRelayMaxRate_of_cutSet`, `isAchievableRelayAvgRate_of_lt_sSup_cutSet`,
   `isAchievableRelayMaxRate_of_lt_sSup_cutSet`.
 
 ## Formalization notes
 
-- In `mainresult.tex:37` (`\label{achievability}`), the right-hand side is printed as
+- In `mainresult.tex:37` (Eq. (14)), the right-hand side is printed as
   $I(X_S; \hat{Y}_{\mathcal{S}(d)\setminus S} \mid X_{\mathcal{S}(d)\setminus S} Y_d)$ instead of
-  the derived inequality (`mainresult.tex:83`, `\label{cor9}`)
+  the derived inequality (`mainresult.tex:83`, Eq. (24))
   $I(X_S; \hat{Y}_{\mathcal{S}(d)\setminus S} Y_d \mid X_{\mathcal{S}(d)\setminus S})$;
-  Corollary 1 is formalized here with the true derived cut-set condition (`cor9`).
+  Corollary 1 is formalized here with the true derived cut-set condition (Eq. (24)).
 -/
 
 public section
@@ -84,7 +84,7 @@ theorem exists_orderedRelayPartition_mem_of_compositeRateRegion
 
 /-- **Corollary 1 (`mainresult.tex:25-86`, maximum block error, fixed single-letter law)**:
 under the factored distribution `cfJointPMF hd pX1 pX pYhat W` satisfying the strict cut-set
-condition (`\label{cor9}`) for all nonempty relay subsets $S \subseteq \mathcal{S}(d)$, every
+condition (Eq. (24)) for all nonempty relay subsets $S \subseteq \mathcal{S}(d)$, every
 nonnegative rate $R < I(X_0; \hat{Y}_{\mathcal{S}(d)} Y_{d-1} \mid X_{\mathcal{S}(d)})$ is
 achievable under maximum block decoding error. -/
 theorem isAchievableRelayMaxRate_of_cutSet
@@ -116,7 +116,7 @@ theorem isAchievableRelayMaxRate_of_cutSet
 
 /-- **Corollary 1 (`mainresult.tex:25-86`, average block error, fixed single-letter law)**:
 under the factored distribution `cfJointPMF hd pX1 pX pYhat W` satisfying the strict cut-set
-condition (`\label{cor9}`) for all nonempty relay subsets $S \subseteq \mathcal{S}(d)$, every
+condition (Eq. (24)) for all nonempty relay subsets $S \subseteq \mathcal{S}(d)$, every
 nonnegative rate $R < I(X_0; \hat{Y}_{\mathcal{S}(d)} Y_{d-1} \mid X_{\mathcal{S}(d)})$ is
 achievable under average block decoding error. -/
 theorem isAchievableRelayAvgRate_of_cutSet
@@ -144,7 +144,7 @@ theorem isAchievableRelayAvgRate_of_cutSet
 
 /-- Set of source mutual-information rates $I(X_0; \hat{Y}_{\mathcal{S}(d)} Y_{d-1} \mid
 X_{\mathcal{S}(d)})$ realized by factored single-letter distributions `cfJointPMF hd pX1 pX pYhat W`
-satisfying the strict cut-set condition (`\label{cor9}`) for all nonempty $S \subseteq
+satisfying the strict cut-set condition (Eq. (24)) for all nonempty $S \subseteq
 \mathcal{S}(d)$. -/
 def cutSetAdmissibleSourceRates {d : ℕ} (hd : 3 ≤ d) {X Y Yhat : Fin d → Type*}
     [∀ i, Fintype (X i)] [∀ i, Fintype (Y i)] [∀ i, Fintype (Yhat i)]

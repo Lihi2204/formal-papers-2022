@@ -1,13 +1,15 @@
-# Fractional Brownian Motion with Random Hurst Exponent (`arXiv:2206.03818v1`)
+# Fractional Brownian Motion with Random Hurst Exponent (`arXiv:2206.03818v2`)
 
-Lean 4 formalization of Michał Balcerek, Krzysztof Burnecki, Samudrajit Thapa, Agnieszka Wyłomańska, and Aleksei Chechkin, *"Fractional Brownian motion with random Hurst exponent: accelerating diffusion and persistence transitions"* (`arXiv:2206.03818v1`, *Chaos* 32, 093114 (2022), DOI `10.1063/5.0101913`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Michał Balcerek, Krzysztof Burnecki, Samudrajit Thapa, Agnieszka Wyłomańska, and Aleksei Chechkin, *"Fractional Brownian motion with random Hurst exponent: accelerating diffusion and persistence transitions"* (`arXiv:2206.03818v2`, *Chaos* 32, 093114 (2022), DOI `10.1063/5.0101913`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Fractional Brownian motion with random Hurst exponent: accelerating diffusion and persistence transitions*
 - **Author(s)**: Michał Balcerek, Krzysztof Burnecki, Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin
 - **Copyright**: Copyright © 2022 Michał Balcerek, Krzysztof Burnecki, Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.03818 (`arXiv:2206.03818v1`); DOI: https://doi.org/10.1063/5.0101913; *Chaos* 32, 093114 (2022)
+- **Source**: https://arxiv.org/abs/2206.03818 (`arXiv:2206.03818v2`); DOI: https://doi.org/10.1063/5.0101913; *Chaos* 32, 093114 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Michał Balcerek, Krzysztof Burnecki, Samudrajit Thapa, 
 
 - **Formalized mathematical content**: Every definition, identity, asymptotic regime, and qualitative transition in Sections 2 and 3, the log-log linearity vs. strict convexity of the mean squared displacement noted in Section 5.2, the analytical parameter benchmarks of Section 4, and the derivations and asymptotics in Appendices A–D are formalized in Lean 4 on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 - **Numerical and empirical figures**: Monte Carlo trajectory simulations (Section 4, Figs. 1 and 3–8) and empirical single-particle-tracking histogram fits (Section 5.1, Figs. 9–10) are numerical and experimental illustrations rather than mathematical theorems; the exact analytical formulas and parameter regimes underlying Section 4 are formalized in `NumericalBenchmarksAndErrata.lean`.
-- **Statement discrepancies**: Six algebraic/prefactor discrepancies in `Chaos_text.tex` (`arXiv:2206.03818v1`) are documented below under `## Formalization Notes`, accompanied by Lean counterexamples and repaired statements.
+- **Statement discrepancies**: Six algebraic/prefactor discrepancies in `Chaos_text.tex` (`arXiv:2206.03818v2`) are documented below under `## Formalization Notes`, accompanied by Lean counterexamples and repaired statements.
 
 ## Module Map
 
@@ -33,7 +35,7 @@ Lean 4 formalization of Michał Balcerek, Krzysztof Burnecki, Samudrajit Thapa, 
 
 ## Formalization Notes
 
-All line and label references below refer to the compiled LaTeX source `Chaos_text.tex` (`arXiv:2206.03818v1`, *Chaos* 32, 093114 (2022)).
+All line and label references below refer to the compiled LaTeX source `Chaos_text.tex` (`arXiv:2206.03818v2`, *Chaos* 32, 093114 (2022)).
 
 ### 1. Finite-`a` integration-by-parts boundary terms in Appendix A (`\label{eq-dera3}`, `Chaos_text.tex:884-886`)
 

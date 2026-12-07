@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ import TauCeti.Probability.Distributions.Relations
 # Minimal Eavesdropping Selection in the BKU Case (`MIN-ES-BKU`)
 
 This module formalizes Section III-A (`\label{sub_sec_min_es_bku}`, Lemma 1 and Eqs. (10)–(14))
-of `arXiv:2212.13931v1`: the CDF of $\Gamma_{\mathrm{SE}}^{(n^*)}$, the CDF of the end-to-end
+of `arXiv:2212.13931v3`: the CDF of $\Gamma_{\mathrm{SE}}^{(n^*)}$, the CDF of the end-to-end
 SNR ratio $\Gamma_{\mathrm{R}}^{(n^*)}$, the secrecy outage probability (SOP), and the non-zero
 secrecy rate (NZSR) for `MIN-ES-BKU`.
 -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -56,7 +56,7 @@ regimes live in `Papers.«arxiv-2209.06753».CrosstalkRegimes`.
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Sec. 3.2, Example 3.1 (`\label{example:laminar_existence}`, ll. 767–862).
+* `arXiv:2209.06753v2`, Sec. 3.2, Example 3.1 (`\label{example:laminar_existence}`, ll. 767–862).
 -/
 
 public section

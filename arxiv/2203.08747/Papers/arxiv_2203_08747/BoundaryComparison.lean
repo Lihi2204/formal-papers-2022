@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to
-relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v1),
+relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v2),
 https://arxiv.org/abs/2203.08747. Original paper copyright (c) 2022 Yuanyang Hu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Boundary Lower Bound and Interior Comparison Estimates for the Constrained Energy
 
-This module formalizes Lemmas 4.6 (Eq. (4.50)) and 4.7 of Hu (`arXiv:2203.08747v1`):
+This module formalizes Lemmas 4.6 (Eq. (4.50)) and 4.7 of Hu (`arXiv:2203.08747v2`):
 1. **Boundary lower bound on $\partial\mathscr{A}$ (Lemma 4.6, Eq. (4.50))**: for any
    $\mathbf{w} \in \mathscr{A} \setminus \mathscr{A}^\circ$,
    $$J(\mathbf{w}) \ge \frac{|V|\lambda}{2} \min_{1 \le i \le n}\left\{\frac{R_i}{P_i}\right\}
@@ -52,7 +52,7 @@ This module formalizes Lemmas 4.6 (Eq. (4.50)) and 4.7 of Hu (`arXiv:2203.08747v
 
 ## Source correspondence
 
-Formalizes the boundary and interior barrier estimates of Section 4 of `arXiv:2203.08747v1`:
+Formalizes the boundary and interior barrier estimates of Section 4 of `arXiv:2203.08747v2`:
 - Lemma 4.6 (Eq. (4.50), `main.tex:649-683`);
 - Lemma 4.7 (`main.tex:685-765`).
 

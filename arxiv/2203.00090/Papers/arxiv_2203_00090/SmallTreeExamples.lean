@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Damnjanović,
-   "Assigned rational functions of a rooted tree", arXiv:2203.00090 (v1),
+   "Assigned rational functions of a rooted tree", arXiv:2203.00090 (v2),
    https://arxiv.org/abs/2203.00090 (Appl. Math. Comput. Sci. 7 (2023) 1-16).
    Original paper copyright (c) 2022 the author, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.SimpleGraph.Energy
 # Small Rooted Tree Examples
 
 Formalizes Section 2.2 (, Examples 1 and 2, Figures `\ref{small_tree_1}`–
-`\ref{small_tree_4}`) of `main.tex` (`arXiv:2203.00090v1`):
+`\ref{small_tree_4}`) of `main.tex` (`arXiv:2203.00090v2`):
 
 1. **Example 1**: the 8-vertex rooted tree `smallTree1` (`Fin 8`, root `7`),
    its adjacency and Laplacian assigned rational functions `adjAssignedRatFunc` and
@@ -58,7 +58,7 @@ Formalizes Section 2.2 (, Examples 1 and 2, Figures `\ref{small_tree_1}`–
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2203.00090v1`), Section 2.2:
+Corresponds to `main.tex` (`arXiv:2203.00090v2`), Section 2.2:
 - Example 1 (, Figures `\ref{small_tree_1}` & `\ref{small_tree_2}`,
   lines 356–444): `smallTree1`, `smallTree1_isTree`, `adjAssignedRatFunc_smallTree1_*`,
   `charpoly_adjMatrix_smallTree1`, `charpoly_adjMatrix_smallTree1_real`,

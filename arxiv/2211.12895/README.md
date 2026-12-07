@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2211.12895v1`
+# Formalization of `arXiv:2211.12895v2`
 
-Lean 4 formalization of Aleksandr O. Smirnov and Aleksandra A. Caplieva, *The vector form of Kundu-Eckhaus equation and its simplest solutions*, `arXiv:2211.12895v1` (`Ufa Mathematical Journal`, 2023, Vol. 15, Issue 3, pp. 148–163, DOI [`10.13108/2023-15-3-148`](https://doi.org/10.13108/2023-15-3-148)), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Aleksandr O. Smirnov and Aleksandra A. Caplieva, *The vector form of Kundu-Eckhaus equation and its simplest solutions*, `arXiv:2211.12895v2` (`Ufa Mathematical Journal`, 2023, Vol. 15, Issue 3, pp. 148–163, DOI [`10.13108/2023-15-3-148`](https://doi.org/10.13108/2023-15-3-148)), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All entries below document discrepancies observed in the compiled TeX of `manres.tex` (`arXiv:2211.12895v1`) together with the corresponding Lean 4 disproof or witness theorems and amended statements (all formalized inside `namespace Papers.arxiv_2211_12895` under standard Lean axioms).
+All entries below document discrepancies observed in the compiled TeX of `manres.tex` (`arXiv:2211.12895v2`) together with the corresponding Lean 4 disproof or witness theorems and amended statements (all formalized inside `namespace Papers.arxiv_2211_12895` under standard Lean axioms).
 
 ### 1. Scalar NLS-to-Kundu–Eckhaus gauge boundary flux (Introduction, `manres.tex:152`)
 
@@ -80,7 +82,7 @@ All entries below document discrepancies observed in the compiled TeX of `manres
 - **Title**: *The vector form of Kundu-Eckhaus equation and its simplest solutions*
 - **Author(s)**: Aleksandr O. Smirnov, Aleksandra A. Caplieva
 - **Copyright**: Copyright © 2022 Aleksandr O. Smirnov, Aleksandra A. Caplieva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.12895 (`arXiv:2211.12895v1`); DOI: https://doi.org/10.13108/2023-15-3-148; Ufa Mathematical Journal, 2023, Volume 15, Issue 3, Pages 148-163
+- **Source**: https://arxiv.org/abs/2211.12895 (`arXiv:2211.12895v2`); DOI: https://doi.org/10.13108/2023-15-3-148; Ufa Mathematical Journal, 2023, Volume 15, Issue 3, Pages 148-163
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -95,7 +97,7 @@ All entries below document discrepancies observed in the compiled TeX of `manres
 
 ## Module Map
 
-| Module | Source Coverage (`manres.tex`, `arXiv:2211.12895v1`) | Main Contents |
+| Module | Source Coverage (`manres.tex`, `arXiv:2211.12895v2`) | Main Contents |
 |:--- |:--- |:--- |
 | `Papers.arxiv_2211_12895` ([`Papers/arxiv-2211.12895.lean`](Papers/arxiv_2211_12895/)) | Full compiled preprint | Entry point re-exporting all 22 leaf modules |
 | [`Equations.lean`](Papers/arxiv_2211_12895/Equations.lean) | Intro, §§1–3 | Differential operators, scalar NLS/KE, `3 × 3` Lax matrices `U, V_k, W_k, M`, `IsLaxRecurrence`, `IsStationaryEquation`, `IsHierarchyEquation`, `IsKunduEckhausSolution`, `IsManakovSolution`, `IsReducedLinearODE`, `IsAppellSystem`, `IsUVSystem`, `IsWeierstrassODE`, `IsTwoGapODE` |

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Majed Haddad, Piotr Wiecek, Oussama
    Habachi, Samir M. Perlaza, Shahid M. Shah, "FEAT: Fair Coordinated Iterative Water-Filling
-   Algorithm", arXiv:2206.10211 (v1), https://arxiv.org/abs/2206.10211. Original paper copyright
+   Algorithm", arXiv:2206.10211 (v2), https://arxiv.org/abs/2206.10211. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization of the worst-case approximation factor $\Omega > 1$, the $(\Omega - 1)$-Nash
 equilibrium guarantee, the $\Omega$-factor social welfare and MAC sum-rate capacity approximation
 bounds, the repaired worst-case user utility fairness ratio bound, and the $O(N K^2 \log(K))$
-arithmetic complexity bound of `FEAT` from `arXiv:2206.10211v1`.
+arithmetic complexity bound of `FEAT` from `arXiv:2206.10211v2`.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ arithmetic complexity bound of `FEAT` from `arXiv:2206.10211v1`.
 
 ## Source correspondence
 
-Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
+Anchored to `arxiv.tex` (`arXiv:2206.10211v2`):
 - Proposition 2 (`arxiv.tex:386–399`): `thetaMax`, `thetaMin`, `featOmega`,
   `featOmega_gt_one`, `prop_algo_properties_a`, `prop_algo_properties_b`,
   `prop_algo_properties_c` (incorporating the $\ln 2$ base-conversion factor in part (c); see
@@ -72,21 +72,21 @@ section WorstCaseBounds
 variable {N K : ℕ}
 
 /-- Worst-case peak user SNR $\Theta_{\max} = \max_{i} \max_{k} \overline{P}_i g_i^k$
-(`Proposition 2`, `arxiv.tex:386–399` of `arXiv:2206.10211v1`). -/
+(`Proposition 2`, `arxiv.tex:386–399` of `arXiv:2206.10211v2`). -/
 noncomputable def thetaMax [NeZero N] [NeZero K] (g : Fin N → Fin K → ℝ)
     (Pbar : Fin N → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun i ↦
     Pbar i * Finset.univ.sup' Finset.univ_nonempty (g i)
 
 /-- Worst-case minimum-peak user SNR $\Theta_{\min} = \min_{i} \max_{k} \overline{P}_i g_i^k$
-(`Proposition 2`, `arxiv.tex:386–399` of `arXiv:2206.10211v1`). -/
+(`Proposition 2`, `arxiv.tex:386–399` of `arXiv:2206.10211v2`). -/
 noncomputable def thetaMin [NeZero N] [NeZero K] (g : Fin N → Fin K → ℝ)
     (Pbar : Fin N → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun i ↦
     Pbar i * Finset.univ.sup' Finset.univ_nonempty (g i)
 
 /-- Worst-case approximation factor $\Omega$ of `FEAT` (`Proposition 2`,
-`arxiv.tex:386–399` of `arXiv:2206.10211v1`):
+`arxiv.tex:386–399` of `arXiv:2206.10211v2`):
 $$\Omega(\alpha) = \frac{\Theta_{\max}}{\sigma^2 \alpha \ln(1 + \Theta_{\max} / \sigma^2)} +
 \frac{1 - \alpha}{\alpha^2 \ln(1 + \Theta_{\min} / \sigma^2)}.$$ -/
 noncomputable def featOmega [NeZero N] [NeZero K] (g : Fin N → Fin K → ℝ)
@@ -480,7 +480,7 @@ private lemma macUtility_deviation_le_omega_mul [NeZero N] [NeZero K] {g : Fin N
     (singleUser_free_utility_le_omega_mul hg hP hsigma hN hNK hdelta hp hα0 hα_le i hq)
 
 /-- $(\Omega - 1)$-Nash equilibrium guarantee for `FEAT` (`Proposition 2(a)`,
-`arxiv.tex:394` of `arXiv:2206.10211v1`): when $1 \le N \le K$ and
+`arxiv.tex:394` of `arXiv:2206.10211v2`): when $1 \le N \le K$ and
 $0 < \alpha \le \underline{\alpha}_1$, the water-filling profile $\mathbf{p}$ on the carrier
 subsets produced by `FEAT` is an $(\Omega(\alpha) - 1)$-Nash equilibrium of the parallel
 Gaussian MAC power-control game. -/
@@ -501,7 +501,7 @@ theorem prop_algo_properties_a [NeZero N] [NeZero K] {g : Fin N → Fin K → �
   exact macUtility_deviation_le_omega_mul hg hP hsigma hN hNK hdelta hp hα0 hα_le i hq
 
 /-- Social welfare and MAC sum-rate capacity approximation guarantee for `FEAT`
-(`Proposition 2(b)`, `arxiv.tex:395` of `arXiv:2206.10211v1`): for every
+(`Proposition 2(b)`, `arxiv.tex:395` of `arXiv:2206.10211v2`): for every
 feasible strategy profile $\mathbf{q} \in \prod_n \mathcal{P}_n$, both the interference-as-noise
 social welfare and the MAC sum-rate capacity are at most $\Omega(\alpha)$ times the social
 welfare achieved by `FEAT`. -/
@@ -561,7 +561,7 @@ theorem prop_algo_properties_b [NeZero N] [NeZero K] {g : Fin N → Fin K → �
   exact ⟨hsw_le.trans hsum_single, hcap_le.trans hsum_single⟩
 
 /-- Worst-case user utility fairness ratio bound (`Proposition 2(c)`, `arxiv.tex:396`
-of `arXiv:2206.10211v1`, repaired with the $\ln 2$ base-conversion factor):
+of `arXiv:2206.10211v2`, repaired with the $\ln 2$ base-conversion factor):
 $$\frac{\max_{i} u_i(\mathbf{p})}{\min_{i} u_i(\mathbf{p})} \le
 \frac{\Theta_{\max}}{\sigma^2 \ln 2 \cdot
   \log_2\left(1 + \frac{\alpha \Theta_{\min}}{\sigma^2}\right)}.$$ -/
@@ -652,7 +652,7 @@ theorem prop_algo_properties_c [NeZero N] [NeZero K] {g : Fin N → Fin K → �
         rw [div_div]
 
 /-- Direct `featAlphaLow`-instantiated $(\Omega - 1)$-Nash equilibrium guarantee for `FEAT`
-(`Proposition 2(a)`, `arxiv.tex:394` of `arXiv:2206.10211v1`). -/
+(`Proposition 2(a)`, `arxiv.tex:394` of `arXiv:2206.10211v2`). -/
 theorem prop_algo_properties_a_featAlphaLow [NeZero N] [NeZero K] {g : Fin N → Fin K → ℝ}
     {Pbar : Fin N → ℝ} {sigmaSq delta beta : ℝ} {p : Fin N → Fin K → ℝ}
     (hg : ∀ n k, 0 < g n k) (hP : ∀ n, 0 < Pbar n) (hsigma : 0 < sigmaSq)
@@ -665,7 +665,7 @@ theorem prop_algo_properties_a_featAlphaLow [NeZero N] [NeZero K] {g : Fin N →
   prop_algo_properties_a hg hP hsigma hN hNK hdelta hp hα0 le_rfl
 
 /-- Direct `featAlphaLow`-instantiated social welfare and MAC sum-rate capacity approximation
-guarantee for `FEAT` (`Proposition 2(b)`, `arxiv.tex:395` of `arXiv:2206.10211v1`). -/
+guarantee for `FEAT` (`Proposition 2(b)`, `arxiv.tex:395` of `arXiv:2206.10211v2`). -/
 theorem prop_algo_properties_b_featAlphaLow [NeZero N] [NeZero K] {g : Fin N → Fin K → ℝ}
     {Pbar : Fin N → ℝ} {sigmaSq delta beta : ℝ} {p : Fin N → Fin K → ℝ}
     (hg : ∀ n k, 0 < g n k) (hP : ∀ n, 0 < Pbar n) (hsigma : 0 < sigmaSq)
@@ -683,7 +683,7 @@ theorem prop_algo_properties_b_featAlphaLow [NeZero N] [NeZero K] {g : Fin N →
   prop_algo_properties_b hg hP hsigma hN hNK hdelta hp hα0 le_rfl hq
 
 /-- Direct `featAlphaLow`-instantiated worst-case user utility fairness ratio bound
-(`Proposition 2(c)`, `arxiv.tex:396` of `arXiv:2206.10211v1`, repaired with the $\ln 2$
+(`Proposition 2(c)`, `arxiv.tex:396` of `arXiv:2206.10211v2`, repaired with the $\ln 2$
 base-conversion factor). -/
 theorem prop_algo_properties_c_featAlphaLow [NeZero N] [NeZero K] {g : Fin N → Fin K → ℝ}
     {Pbar : Fin N → ℝ} {sigmaSq delta beta : ℝ} {p : Fin N → Fin K → ℝ}
@@ -852,7 +852,7 @@ private lemma clog_two_add_two_le_log {K : ℕ} (hK : 4 ≤ K) :
   linarith
 
 /-- Asymptotic complexity of `FEAT` (`Proposition 3`, `arxiv.tex:490–493` of
-`arXiv:2206.10211v1`): for fixed tolerance $\delta > 0$ and any family of instances with
+`arXiv:2206.10211v2`): for fixed tolerance $\delta > 0$ and any family of instances with
 $1 \le N(K) \le K$, the total executed operation count of `FEAT` is $O(N K^2 \log(K))$. -/
 theorem prop_complexity_isBigO {delta : ℝ} (N : ℕ → ℕ)
     (g : ∀ K : ℕ, Fin (N K) → Fin K → ℝ)

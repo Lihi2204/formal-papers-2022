@@ -1,5 +1,7 @@
 # Uncertainty Quantification for Sparse Spectral Variational Approximations in Gaussian Process Regression
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Uncertainty quantification for sparse spectral variational approximations
 in Gaussian process regression* (`arXiv:2212.11031v2`, submitted 2022-12-21, updated 2023-09-28).
 

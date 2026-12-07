@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sam Armon, "A proof of the $\frac{n!}{2}$
-   conjecture for hook shapes", arXiv:2203.15146 (v1), https://arxiv.org/abs/2203.15146.
+   conjecture for hook shapes", arXiv:2203.15146 (v2), https://arxiv.org/abs/2203.15146.
    Original paper copyright (c) 2022 Sam Armon, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -72,8 +72,8 @@ Garsia–Haiman module $\mathcal{H}_{(a, 1^\ell)}$ (hence $\dim_{\mathbb{Q}} \ma
 
 ## Source correspondence
 
-* Section 3 (lines 247–267 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v1`): Adin–Remmel–
-  Roichman Artin basis theorem (`\cite{ARR}`, Corollary 1.7; Theorem 3.3) proved via the
+* Section 3 (lines 247–267 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v2`): Adin–Remmel–
+  Roichman Artin basis theorem (Adin–Remmel–Roichman, Corollary 1.7; Theorem 3.3) proved via the
   Garsia–Haiman orbit-harmonics method of Remark 3.1.
 
 ## Formalization Notes

@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 
 This module formalizes the dynamical definitions, interval characterizations, and gluing /
 conjugacy constructions from Section 3 and Subsection 3.1 (through Lemma 3.11) of Magdalena
-Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v1`), in Lean with standard
+Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v3`), in Lean with standard
 axioms:
 
 1. **Local repellors, attracting maps, and ALR-maps** (Section 3, Definitions 3.1 and 3.4):
@@ -59,14 +59,14 @@ axioms:
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 3:
+- `arXiv:2206.03244v3`, Section 3:
   - Fixed points closedness (p. 4): `isClosed_fixedPoints_of_continuous`.
   - Definition 3.1: `IsWitnessingSeq`, `IsLocalRepellor`, `HasLocalRepellor`,
     `IsWitnessingSeq.notMem_fixedPoints`.
   - Observation on Example 1.4 (p. 5): `kwietniakRealMap`, `isALRMap_kwietniakRealMap`.
   - Definition 3.4: `IsAttractingMap`, `isAttractingMap_iff_of_t2Space`,
     `IsALRMap`.
-- `arXiv:2206.03244v1`, Subsection 3.1:
+- `arXiv:2206.03244v3`, Subsection 3.1:
   - Unit-interval examples (p. 5): `unitIntervalSqMap`, `unitIntervalSqrtMap`,
     `isALRMap_unitIntervalSqMap`, `isALRMap_unitIntervalSqrtMap`.
   - Lemma 3.7: `isALRMap_of_fixedPoints_endpoints`, `not_isALRMap_subsingleton`.

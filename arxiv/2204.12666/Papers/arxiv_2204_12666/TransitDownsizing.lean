@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaotong Guo, Baichuan Mo, Haris N.
    Koutsopoulos, Shenhao Wang, Jinhua Zhao, "Transit Frequency Setting Problem with Demand
-   Uncertainty", arXiv:2204.12666 (v1), https://arxiv.org/abs/2204.12666. Original paper
+   Uncertainty", arXiv:2204.12666 (v2), https://arxiv.org/abs/2204.12666. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Order.Filter.Tendsto
 
 Formalization of Section 3.5 (robust sparsity extension of Proposition 1, Lemma 2, Definition of
 the dimensionality reduction function, and Proposition 2) and Section 4.1 (CTA Route 49 / X49
-parameters and joint intended-domain non-vacuity) of `arXiv:2204.12666v1`:
+parameters and joint intended-domain non-vacuity) of `arXiv:2204.12666v2`:
 
 1. **Exact sparsity reduction for `(RO')`** (`prop:sparsity`, line 424):
    `TransitLine.adaptiveRobustOptVal_eq_posFlowSet`, proving that removing zero-mean,
@@ -68,7 +68,7 @@ parameters and joint intended-domain non-vacuity) of `arXiv:2204.12666v1`:
 
 Corresponds to Section 3.5 (`\label{prop:sparsity}`, `\label{lemma:unit_loss_bound}`,
 `\label{prop:finite_loss_bound}`) and Section 4.1 (`\label{tab:model_parameter}`) of
-`main.tex` (`arXiv:2204.12666v1`).
+`main.tex` (`arXiv:2204.12666v2`).
 
 ## Formalization notes
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamas G. Molnar, Anil Alan,
    Adam K. Kiss, Aaron D. Ames, and Gábor Orosz, "Input-to-State Safety with Input Delay in
-   Longitudinal Vehicle Control", arXiv:2205.14567 (v1), https://arxiv.org/abs/2205.14567.
+   Longitudinal Vehicle Control", arXiv:2205.14567 (v2), https://arxiv.org/abs/2205.14567.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Restrict
 /-!
 # Delay-Free Tunable Input-to-State Safety
 
-Formalization of Section 4.1 and the calculus estimates of Appendix A of `arXiv:2205.14567v1`
+Formalization of Section 4.1 and the calculus estimates of Appendix A of `arXiv:2205.14567v2`
 (*Input-to-State Safety with Input Delay in Longitudinal Vehicle Control*):
 
 1. **Delay-Free Tunable Input-to-State Safety (`IsTISSfCBF`, `issfMargin`, `issfBarrier`,
@@ -66,7 +66,7 @@ Formalization of Section 4.1 and the calculus estimates of Appendix A of `arXiv:
 
 ## Formalization Notes
 
-- Appendix A, unnumbered display Eq. `(A.4)` (`tds2022.tex`, lines 759–764 of `arXiv:2205.14567v1`):
+- Appendix A, unnumbered display Eq. `(A.4)` (`tds2022.tex`, lines 759–764 of `arXiv:2205.14567v2`):
   claims $\frac{\partial \gamma}{\partial h}(h(x_{\rm p}), \delta) > 0$. The sharp inequality
   $\frac{\partial \gamma}{\partial h}(h(x_{\rm p}), \delta) \ge 0$ (`deriv_issfMargin_nonneg`)
   yields $1 + \frac{\partial \gamma}{\partial h} \ge 1 > 0$; see

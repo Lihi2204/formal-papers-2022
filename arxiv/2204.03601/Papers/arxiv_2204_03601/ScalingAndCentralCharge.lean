@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Rogerson, Frank Pollmann, Ananda Roy,
-   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v1),
+   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v3),
    https://arxiv.org/abs/2204.03601, DOI: https://doi.org/10.1007/JHEP06(2022)165. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,7 +39,7 @@ Formalization in Lean 4 under standard Lean axioms of the exact analytical scali
 definite integrals, complex dilogarithm identities, monotonicity and strict convexity properties of
 the interface effective central charge, and finite-size chord-length estimates from Rogerson,
 Pollmann, and Roy, *"Entanglement entropy and negativity in the Ising model with defects"*
-(`arXiv:2204.03601v1`).
+(`arXiv:2204.03601v3`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Pollmann, and Roy, *"Entanglement entropy and negativity in the Ising model with
 
 ## Source correspondence
 
-Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`):
+Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v3`):
 * Section 2 (Eqs. (2.2)–(2.3) and Footnote 1):
   `casimirF`, `openCasimirAmplitude`, `periodicCasimirAmplitude`, and their evaluations, bounds,
   and inversion symmetries.
@@ -85,7 +85,7 @@ Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`):
 ## Formalization Notes
 
 * **Missing factor of $3$ in Eq. (3.8) (Section 3.2.2, `EE_EN_TFI_defect.tex:229-233`)**:
-  Eq. (3.8) in `arXiv:2204.03601v1` writes
+  Eq. (3.8) in `arXiv:2204.03601v3` writes
   $c_{\mathrm{eff}}(s) = \frac{s}{6} - \frac{1}{6} - \frac{1}{\pi^2}[(s+1)\ln(s+1)\ln s +
   (s-1)\mathrm{Li}_2(1-s) + (s+1)\mathrm{Li}_2(-s)]$, omitting an overall factor of $3$.
   At $s = 1$ ($b_\epsilon = \pm 1$), the literal formula yields $1/6$ (`ceffLiteral_one_eq`)

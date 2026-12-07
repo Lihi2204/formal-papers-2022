@@ -31,7 +31,7 @@ Formalization of the entry-side classification ($C_{\mathrm{v}}(n)$, $C_{\mathrm
 $C_{\mathrm{e}}(n)$), uniqueness of counterclockwise circle entry points, and exact box counts
 $|C_{\mathrm{v}}(n)| = |C_{\mathrm{h}}(n)| = 4n$ and $|C_{\mathrm{e}}(n)| = r_2(n^2)$ from
 Section 2 (`main.tex`, lines 317–328, 394–404) of Martin Klazar,
-"Bertrand's paradox on a monitor" (`arXiv:2211.06749v1`), under standard Lean axioms.
+"Bertrand's paradox on a monitor" (`arXiv:2211.06749v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Section 2 (`main.tex`, lines 317–328, 394–404) of Martin Klazar,
 
 ## Source correspondence
 
-* `main.tex`, `arXiv:2211.06749v1`:
+* `main.tex`, `arXiv:2211.06749v2`:
   * Lines 317–328, 394–404: `verticalBoxSides`, `horizontalBoxSides`, `IsCircleEntryPoint`,
     `IsVerticalCircleBox`, `IsHorizontalCircleBox`, `verticalCircleBoxes`,
     `horizontalCircleBoxes`, `vertexEntryCircleBoxes`, `verticalArcBoxes`, `horizontalArcBoxes`,
@@ -59,7 +59,7 @@ Section 2 (`main.tex`, lines 317–328, 394–404) of Martin Klazar,
 
 ## Formalization Notes
 
-None for the statements and proofs formalized here (`arXiv:2211.06749v1`, lines 317–328, 394–404).
+None for the statements and proofs formalized here (`arXiv:2211.06749v2`, lines 317–328, 394–404).
 -/
 
 public section

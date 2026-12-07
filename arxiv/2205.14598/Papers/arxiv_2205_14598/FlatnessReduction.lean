@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 Formalization of flat MIMO process properties, input-Jacobian injectivity, transformed integrator
 chains, differential-independence Condition `(5c)` and rank obstructions, Faà di Bruno
 operating-strategy order reduction, monotone/antitone row-bound inversion, and convex/concave joint
-ramping envelopes for Baader et al. (`arXiv:2205.14598v1`), proved under standard Lean axioms.
+ramping envelopes for Baader et al. (`arXiv:2205.14598v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -644,10 +644,10 @@ private lemma iteratedDeriv_two_sq_real (r : ℝ) : iteratedDeriv 2 (fun s : ℝ
     from funext deriv_sq_real]
   exact (((hasDerivAt_id' r).const_mul (2 : ℝ)).congr_deriv (by ring)).deriv
 
-/-- Joint instantiation of `reducedTraj_solves_nonlinearMIMO_and_boxBounds` and
-`rowBound_inversion_mono` on a 3-state, 2-input nonlinear flat MIMO process (`β = 2, ζ = 1,
-δ = 2`) under a nominal operating strategy (`l = 1 < m = 2`, `ξ₀ = 1`, `ξ₁(ρ) = ρ^2`). -/
-theorem flatMIMO_nominalStrategy_reduction_example :
+/-- Explicit joint-hypothesis witness for `reducedTraj_solves_nonlinearMIMO_and_boxBounds` exposing
+nonemptiness of `drcFeasibleStateSet`, `IsConservativeBound (drcTopBound ...)`,
+`IsDynamicRamping`, `hν_nhds`, and the feasible-set box conditions. -/
+theorem flatMIMO_nominalStrategy_drc_joint_witness :
     let f : (Fin 3 → ℝ) → (Fin 2 → ℝ) → ℝ → Fin 3 → ℝ :=
       fun x u r ↦ ![x 1 + r, u 0 - x 1, x 1 ^ 2 + u 1]
     let φ : (Fin 3 → ℝ) → (Fin 2 → Fin 1 → ℝ) → (Fin 1 → ℝ) → Fin 2 → ℝ := fun x _ _ ↦ ![x 2, x 0]
@@ -658,15 +658,33 @@ theorem flatMIMO_nominalStrategy_reduction_example :
     let π : Fin 2 → ℝ → ℝ := ![fun _ ↦ 1, fun r ↦ r ^ 2]
     let ρ : ℝ → ℝ := fun t ↦ t ^ 2 + 1
     let ν : ℝ → ℝ := fun _ ↦ 2
+    let rampMin : (k : Fin 2) → (Fin (k.1 + 1) → ℝ) → ℝ := fun
+      | ⟨0, _⟩, _ => 0 | ⟨1, _⟩, _ => -1
+    let rampMax : (k : Fin 2) → (Fin (k.1 + 1) → ℝ) → ℝ := fun
+      | ⟨0, _⟩, _ => 2 | ⟨1, _⟩, _ => 4
+    let g : (Fin 2 → ℝ) → ℝ := fun z ↦ 2 * z 1 ^ 2 - z 1 + (2 * z 1 - 1) * z 0
+    let νLo : (Fin 2 → ℝ) → ℝ := fun z ↦ (-10 - g z) / (2 * z 0)
+    let νHi : (Fin 2 → ℝ) → ℝ := fun z ↦ (30 - g z) / (2 * z 0)
+    let S := drcFeasibleStateSet 2 (drcStateLower 2 1 rampMin) (drcStateUpper 2 2 rampMax)
     let x := fun t ↦ reducedStateMap 2 1 ψ₁ π (rampingStateVec 2 ρ t)
     let u := fun t ↦ reducedInputMap 2 1 ψ₂ π (rampingStateVec 2 ρ t) (ν t)
     IsFlatMIMOProcessOn (α := 0) (κ := 0) (β := 2) (ζ := 1) f φ ψ₁ ψ₂ Set.univ ∧
-      IsNominalStrategy 1 2 ![1, 0] π ∧ Dynamics.IsControlledODESolOn f x u ρ (Set.Icc 0 1) ∧
+      IsNominalStrategy 1 2 ![1, 0] π ∧ rampingStateVec 2 ρ 0 ∈ S ∧
+      IsConservativeBound (drcTopBound (δ := 2) (by decide) rampMin)
+        (drcTopBound (δ := 2) (by decide) rampMax) νLo νHi S ∧
+      (∀ z ∈ S, ∀ i : Fin 3,
+        reducedStateMap 2 1 ψ₁ π z i ∈ Set.Icc (![1, -2, 0] i) (![4, 6, 2] i)) ∧
+      (∀ z ∈ S, ∀ ν₀ ∈ Set.Icc (νLo z) (νHi z), ∀ j : Fin 2,
+        reducedInputMap 2 1 ψ₂ π z ν₀ j ∈ Set.Icc (![-10, -36] j) (![30, 0] j)) ∧
+      IsDynamicRamping 2 rampMin rampMax ρ ν (Set.Icc 0 1) ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ρ t ∈ Set.Icc 1 2) ∧
+      (iteratedDeriv 2 ρ =ᶠ[𝓝ˢ (Set.Icc 0 1)] ν) ∧
+      Dynamics.IsControlledODESolOn f x u ρ (Set.Icc 0 1) ∧
       IsForwardFlatMapOn 0 0 φ x u ρ (fun k ↦ (π k) ∘ ρ) (Set.Icc 0 1) ∧
       (∀ t ∈ Set.Icc (0 : ℝ) 1, ((π 0) ∘ ρ) t = 1) ∧
       Dynamics.IsBoxConstrainedOn ![1, -2, 0] ![4, 6, 2] x (Set.Icc 0 1) ∧
       Dynamics.IsBoxConstrainedOn ![-10, -36] ![30, 0] u (Set.Icc 0 1) := by
-  intro f φ ψ₁ ψ₂ π ρ ν x u
+  intro f φ ψ₁ ψ₂ π ρ ν rampMin rampMax g νLo νHi S x u
   have hsys : IsFlatMIMOProcessOn (α := 0) (κ := 0) (β := 2) (ζ := 1) f φ ψ₁ ψ₂ Set.univ := by
     rw [isFlatMIMOProcessOn_def]
     let fst := ContinuousLinearMap.fst ℝ (Fin 2 → Fin 2 → ℝ) (Fin 1 → ℝ)
@@ -708,12 +726,6 @@ theorem flatMIMO_nominalStrategy_reduction_example :
   have hν_all : ∀ t, iteratedDeriv 2 ρ t = ν t := fun t ↦ by
     rw [iteratedDeriv_succ, iteratedDeriv_one, hd_ρ]
     exact (((hasDerivAt_id' t).const_mul (2 : ℝ)).congr_deriv (by ring)).deriv
-  let rampMin : (k : Fin 2) → (Fin (k.1 + 1) → ℝ) → ℝ | ⟨0, _⟩ => fun _ ↦ 0 | ⟨1, _⟩ => fun _ ↦ -1
-  let rampMax : (k : Fin 2) → (Fin (k.1 + 1) → ℝ) → ℝ | ⟨0, _⟩ => fun _ ↦ 2 | ⟨1, _⟩ => fun _ ↦ 4
-  let g : (Fin 2 → ℝ) → ℝ := fun z ↦ 2 * z 1 ^ 2 - z 1 + (2 * z 1 - 1) * z 0
-  let νLo : (Fin 2 → ℝ) → ℝ := fun z ↦ (-10 - g z) / (2 * z 0)
-  let νHi : (Fin 2 → ℝ) → ℝ := fun z ↦ (30 - g z) / (2 * z 0)
-  let S := drcFeasibleStateSet 2 (drcStateLower 2 1 rampMin) (drcStateUpper 2 2 rampMax)
   have hS_b : ∀ z ∈ S, (1 ≤ z 0 ∧ z 0 ≤ 2) ∧ (0 ≤ z 1 ∧ z 1 ≤ 2) := fun z hz ↦ by
     rw [mem_drcFeasibleStateSet_iff] at hz; exact ⟨by simpa using hz 0, by simpa using hz 1⟩
   have hδ : 1 ≤ max 2 1 := by decide
@@ -788,8 +800,459 @@ theorem flatMIMO_nominalStrategy_reduction_example :
             (change iteratedDeriv 2 ρ t ∈ Set.Icc (-1) 4; rw [hν_all t]; dsimp [ν]; norm_num)]⟩
   have hρ_box : ∀ t ∈ Set.Icc (0 : ℝ) 1, ρ t ∈ Set.Icc 1 2 := fun t ⟨_, _⟩ ↦
     ⟨by dsimp [ρ]; nlinarith, by dsimp [ρ]; nlinarith⟩
+  have hS0 : rampingStateVec 2 ρ 0 ∈ S := by
+    rw [mem_drcFeasibleStateSet_iff]; intro γ; fin_cases γ
+    · simpa [rampingStateVec_apply, drcStateLower_apply, drcStateUpper_apply] using
+        hρ_box 0 ⟨le_rfl, zero_le_one⟩
+    · simp only [Fin.mk_one, drcStateLower_apply, drcStateUpper_apply, rampingStateVec_apply,
+        Fin.val_one, one_ne_zero, ↓reduceDIte, Nat.add_one_sub_one, iteratedDeriv_one, Set.mem_Icc]
+      rw [hd_ρ]; dsimp [rampMin, rampMax]; norm_num
+  have hν_nhds : iteratedDeriv 2 ρ =ᶠ[𝓝ˢ (Set.Icc 0 1)] ν := Filter.Eventually.of_forall hν_all
   have hmain := reducedTraj_solves_nonlinearMIMO_and_boxBounds hδ hsys hnom hρ_cd
-    (fun _ _ ↦ Set.mem_univ _) hcons hx_box hu_box hdrc hρ_box (Filter.Eventually.of_forall hν_all)
-  exact ⟨hsys, hnom, hmain.1, hmain.2.1, hmain.2.2.1 0 (by decide), hmain.2.2.2.1, hmain.2.2.2.2⟩
+    (fun _ _ ↦ Set.mem_univ _) hcons hx_box hu_box hdrc hρ_box hν_nhds
+  exact ⟨hsys, hnom, hS0, hcons, hx_box, hu_box, hdrc, hρ_box, hν_nhds,
+    hmain.1, hmain.2.1, hmain.2.2.1 0 (by decide), hmain.2.2.2.1, hmain.2.2.2.2⟩
+
+/-- Joint instantiation of `reducedTraj_solves_nonlinearMIMO_and_boxBounds` and
+`rowBound_inversion_mono` on a 3-state, 2-input nonlinear flat MIMO process (`β = 2, ζ = 1,
+δ = 2`) under a nominal operating strategy (`l = 1 < m = 2`, `ξ₀ = 1`, `ξ₁(ρ) = ρ^2`). -/
+theorem flatMIMO_nominalStrategy_reduction_example :
+    let f : (Fin 3 → ℝ) → (Fin 2 → ℝ) → ℝ → Fin 3 → ℝ :=
+      fun x u r ↦ ![x 1 + r, u 0 - x 1, x 1 ^ 2 + u 1]
+    let φ : (Fin 3 → ℝ) → (Fin 2 → Fin 1 → ℝ) → (Fin 1 → ℝ) → Fin 2 → ℝ := fun x _ _ ↦ ![x 2, x 0]
+    let ψ₁ : (Fin 2 → Fin 2 → ℝ) → (Fin 1 → ℝ) → Fin 3 → ℝ :=
+      fun Y R ↦ ![Y 1 0, Y 1 1 - R 0, Y 0 0]
+    let ψ₂ : (Fin 2 → Fin 3 → ℝ) → (Fin 2 → ℝ) → Fin 2 → ℝ :=
+      fun Y R ↦ ![Y 1 2 - R 1 + (Y 1 1 - R 0), Y 0 1 - (Y 1 1 - R 0) ^ 2]
+    let π : Fin 2 → ℝ → ℝ := ![fun _ ↦ 1, fun r ↦ r ^ 2]
+    let ρ : ℝ → ℝ := fun t ↦ t ^ 2 + 1
+    let ν : ℝ → ℝ := fun _ ↦ 2
+    let x := fun t ↦ reducedStateMap 2 1 ψ₁ π (rampingStateVec 2 ρ t)
+    let u := fun t ↦ reducedInputMap 2 1 ψ₂ π (rampingStateVec 2 ρ t) (ν t)
+    IsFlatMIMOProcessOn (α := 0) (κ := 0) (β := 2) (ζ := 1) f φ ψ₁ ψ₂ Set.univ ∧
+      IsNominalStrategy 1 2 ![1, 0] π ∧ Dynamics.IsControlledODESolOn f x u ρ (Set.Icc 0 1) ∧
+      IsForwardFlatMapOn 0 0 φ x u ρ (fun k ↦ (π k) ∘ ρ) (Set.Icc 0 1) ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ((π 0) ∘ ρ) t = 1) ∧
+      Dynamics.IsBoxConstrainedOn ![1, -2, 0] ![4, 6, 2] x (Set.Icc 0 1) ∧
+      Dynamics.IsBoxConstrainedOn ![-10, -36] ![30, 0] u (Set.Icc 0 1) :=
+  let h := flatMIMO_nominalStrategy_drc_joint_witness
+  ⟨h.1, h.2.1, h.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
+
+/-! ### General active-order DRC reduction (`δ` potentially smaller than `max β ζ`) -/
+
+section ActiveOrderReduction
+
+/-- Reduced state map `x = ψ₁(φ)` at active free-channel order `βFree` and rate order `ζFree`,
+setting constant-channel (`k < l`) derivatives to `(ξNom k, 0, ...)` and higher unused slots to `0`.
+-/
+noncomputable def reducedStateMapOfOrders {n m : ℕ} (β ζ βFree ζFree l : ℕ)
+    (ξNom : Fin m → ℝ) (ψ₁ : (Fin m → Fin β → ℝ) → (Fin ζ → ℝ) → Fin n → ℝ)
+    (π : Fin m → ℝ → ℝ) (φ : Fin (max βFree ζFree) → ℝ) : Fin n → ℝ :=
+  ψ₁
+    (fun k i ↦
+      if k.1 < l then (if i.1 = 0 then ξNom k else 0)
+      else if h : i.1 < βFree then operatingStrategyStateJet βFree ζFree π φ k ⟨i.1, h⟩
+      else 0)
+    (fun j ↦
+      if h : j.1 < ζFree then φ ⟨j.1, lt_of_lt_of_le h (le_max_right βFree ζFree)⟩
+      else 0)
+
+/-- Reduced input map `u = ψ₂(φ, ν)` at active free-channel order `βFree` and rate order `ζFree`
+with `δ = max βFree ζFree`. -/
+noncomputable def reducedInputMapOfOrders {m : ℕ} (β ζ βFree ζFree l : ℕ)
+    (ξNom : Fin m → ℝ) (ψ₂ : (Fin m → Fin (β + 1) → ℝ) → (Fin (ζ + 1) → ℝ) → Fin m → ℝ)
+    (π : Fin m → ℝ → ℝ) (φ : Fin (max βFree ζFree) → ℝ) (ν : ℝ) : Fin m → ℝ :=
+  ψ₂
+    (fun k i ↦
+      if k.1 < l then (if i.1 = 0 then ξNom k else 0)
+      else if h : i.1 < βFree + 1 then
+        operatingStrategyJet βFree (max βFree ζFree) (le_max_left βFree ζFree) π
+          (Fin.snoc (α := fun _ ↦ ℝ) φ ν) k ⟨i.1, h⟩
+      else 0)
+    (fun j ↦
+      if h : j.1 < ζFree + 1 then
+        Fin.snoc (α := fun _ ↦ ℝ) φ ν
+          ⟨j.1, lt_of_lt_of_le h (Nat.succ_le_succ (le_max_right βFree ζFree))⟩
+      else 0)
+
+/-- **General active-order operating-strategy reduction (`ms.tex:447–457`)**: when constant nominal
+channels `k < l` annihilate higher derivatives and `(ψ₁, ψ₂)` depend on free channels `l ≤ k`
+and `ρ` only up to orders `(βFree, ζFree)` (`βFree ≤ β`, `ζFree ≤ ζ`), the DRC order reduces to
+`δ = max βFree ζFree` (potentially strictly smaller than `max β ζ`). -/
+theorem reducedTraj_of_activeOrders_solves_nonlinearMIMO_and_boxBounds
+    {n m l α κ β ζ βFree ζFree : ℕ} (hβ : βFree ≤ β) (_hζ : ζFree ≤ ζ)
+    (hδ : 1 ≤ max βFree ζFree)
+    {f : (Fin n → ℝ) → (Fin m → ℝ) → ℝ → Fin n → ℝ}
+    {φ : (Fin n → ℝ) → (Fin m → Fin (α + 1) → ℝ) → (Fin (κ + 1) → ℝ) → Fin m → ℝ}
+    {ψ₁ : (Fin m → Fin β → ℝ) → (Fin ζ → ℝ) → Fin n → ℝ}
+    {ψ₂ : (Fin m → Fin (β + 1) → ℝ) → (Fin (ζ + 1) → ℝ) → Fin m → ℝ}
+    {D : Set ((Fin m → Fin (β + 1) → ℝ) × (Fin (ζ + 1) → ℝ))}
+    (hsys : IsFlatMIMOProcessOn f φ ψ₁ ψ₂ D)
+    {ξNom : Fin m → ℝ} {π : Fin m → ℝ → ℝ}
+    (hπ : IsNominalStrategy l (max β (max βFree ζFree) + α) ξNom π)
+    (hψ₁_inv : ∀ Y₁ Y₂ R₁ R₂,
+      (∀ k : Fin m, (k.1 < l → ∀ i : Fin β, Y₁ k i = Y₂ k i) ∧
+        (l ≤ k.1 → ∀ i : Fin β, i.1 < βFree → Y₁ k i = Y₂ k i)) →
+      (∀ j : Fin ζ, j.1 < ζFree → R₁ j = R₂ j) → ψ₁ Y₁ R₁ = ψ₁ Y₂ R₂)
+    (hψ₂_inv : ∀ Y₁ Y₂ R₁ R₂,
+      (∀ k : Fin m, (k.1 < l → ∀ i : Fin (β + 1), Y₁ k i = Y₂ k i) ∧
+        (l ≤ k.1 → ∀ i : Fin (β + 1), i.1 ≤ βFree → Y₁ k i = Y₂ k i)) →
+      (∀ j : Fin (ζ + 1), j.1 ≤ ζFree → R₁ j = R₂ j) → ψ₂ Y₁ R₁ = ψ₂ Y₂ R₂)
+    {ρMin ρMax : ℝ} {rampMin rampMax : (k : Fin (max βFree ζFree)) → (Fin (k.1 + 1) → ℝ) → ℝ}
+    {νLo νHi : (Fin (max βFree ζFree) → ℝ) → ℝ} {xMin xMax : Fin n → ℝ} {uMin uMax : Fin m → ℝ}
+    {ρ ν : ℝ → ℝ} {T : Set ℝ}
+    (hρ : ContDiff ℝ (max (max β ζ) (max (max βFree ζFree) κ) + α : ℕ) ρ)
+    (hD : ∀ t ∈ T, (fun k ↦ Dynamics.jetVector β ((π k) ∘ ρ) t, Dynamics.jetVector ζ ρ t) ∈ D)
+    (hcons : IsConservativeBound (drcTopBound hδ rampMin) (drcTopBound hδ rampMax) νLo νHi
+      (drcFeasibleStateSet (max βFree ζFree) (drcStateLower (max βFree ζFree) ρMin rampMin)
+        (drcStateUpper (max βFree ζFree) ρMax rampMax)))
+    (hx_box : ∀ φ₀ ∈ drcFeasibleStateSet (max βFree ζFree)
+        (drcStateLower (max βFree ζFree) ρMin rampMin)
+        (drcStateUpper (max βFree ζFree) ρMax rampMax),
+      ∀ i : Fin n, reducedStateMapOfOrders β ζ βFree ζFree l ξNom ψ₁ π φ₀ i ∈
+        Set.Icc (xMin i) (xMax i))
+    (hu_box : ∀ φ₀ ∈ drcFeasibleStateSet (max βFree ζFree)
+        (drcStateLower (max βFree ζFree) ρMin rampMin)
+        (drcStateUpper (max βFree ζFree) ρMax rampMax),
+      ∀ ν₀ ∈ Set.Icc (νLo φ₀) (νHi φ₀),
+      ∀ j : Fin m, reducedInputMapOfOrders β ζ βFree ζFree l ξNom ψ₂ π φ₀ ν₀ j ∈
+        Set.Icc (uMin j) (uMax j))
+    (hdrc : IsDynamicRamping (max βFree ζFree) rampMin rampMax ρ ν T)
+    (hρ_box : ∀ t ∈ T, ρ t ∈ Set.Icc ρMin ρMax)
+    (hν_nhds : iteratedDeriv (max βFree ζFree) ρ =ᶠ[𝓝ˢ T] ν) :
+    let δ := max βFree ζFree
+    let x := fun t ↦ reducedStateMapOfOrders β ζ βFree ζFree l ξNom ψ₁ π (rampingStateVec δ ρ t)
+    let u := fun t ↦ reducedInputMapOfOrders β ζ βFree ζFree l ξNom ψ₂ π
+      (rampingStateVec δ ρ t) (ν t)
+    Dynamics.IsControlledODESolOn f x u ρ T ∧
+      IsForwardFlatMapOn α κ φ x u ρ (fun k ↦ (π k) ∘ ρ) T ∧
+      (∀ k : Fin m, k.1 < l → ∀ t ∈ T, ((π k) ∘ ρ) t = ξNom k) ∧
+      Dynamics.IsBoxConstrainedOn xMin xMax x T ∧ Dynamics.IsBoxConstrainedOn uMin uMax u T := by
+  intro δ x u
+  have hπ_cd := (isNominalStrategy_iff.mp hπ).2.2
+  have hρ_βδa : ContDiff ℝ (max β δ + α : ℕ) ρ :=
+    hρ.of_le (Nat.cast_le.mpr (Nat.add_le_add_right
+      (max_le (le_trans (le_max_left β ζ) (le_max_left _ _))
+        (le_trans (le_max_left δ κ) (le_max_right _ _))) α))
+  have hρ_β : ContDiff ℝ (β : ℕ) ρ :=
+    hρ_βδa.of_le (Nat.cast_le.mpr (le_trans (le_max_left β δ) (Nat.le_add_right _ α)))
+  have hρ_ζ : ContDiff ℝ (ζ : ℕ) ρ :=
+    hρ.of_le (Nat.cast_le.mpr (le_trans (le_trans (le_max_right β ζ) (le_max_left _ _))
+      (Nat.le_add_right _ α)))
+  have hρ_βFree : ContDiff ℝ (βFree : ℕ) ρ :=
+    hρ_β.of_le (Nat.cast_le.mpr hβ)
+  have hπ_β : ∀ k, ContDiff ℝ (β : ℕ) (π k) := fun k ↦
+    (hπ_cd k).of_le (Nat.cast_le.mpr (le_trans (le_max_left β δ) (Nat.le_add_right _ α)))
+  have hπ_βFree : ∀ k, ContDiff ℝ (βFree : ℕ) (π k) := fun k ↦
+    (hπ_β k).of_le (Nat.cast_le.mpr hβ)
+  have hξ_βa : ∀ k, ContDiff ℝ (β + α : ℕ) ((π k) ∘ ρ) := fun k ↦
+    ((hπ_cd k).comp hρ_βδa).of_le (Nat.cast_le.mpr (Nat.add_le_add_right (le_max_left β δ) α))
+  have hρ_ζκa : ContDiff ℝ (max ζ κ + α : ℕ) ρ :=
+    hρ.of_le (Nat.cast_le.mpr (Nat.add_le_add_right
+      (max_le (le_trans (le_max_right β ζ) (le_max_left _ _))
+        (le_trans (le_max_right δ κ) (le_max_right _ _))) α))
+  have hx_eq : x = fun t ↦ ψ₁ (fun k ↦ Dynamics.integratorChainState β ((π k) ∘ ρ) t)
+      (Dynamics.integratorChainState ζ ρ t) := by
+    ext t; refine congrFun (hψ₁_inv _ _ _ _ (fun k ↦ ⟨fun hkl i ↦ ?_, fun _ i hi ↦ ?_⟩)
+      (fun j hj ↦ ?_)) _
+    · simp only [hkl, ↓reduceIte, Dynamics.integratorChainState_apply]
+      rcases eq_or_ne i.1 0 with hi0 | hi0
+      · simp only [hi0, ↓reduceIte, iteratedDeriv_zero, Function.comp_apply]
+        rw [(isNominalStrategy_iff.mp hπ).2.1 k hkl]
+      · simp only [hi0, ↓reduceIte]; exact (hπ.iteratedDeriv_comp_eq_zero hkl
+          (Nat.one_le_iff_ne_zero.mpr hi0) ρ t).symm
+    · simp only [not_lt.mpr (by assumption : l ≤ k.1), ↓reduceIte, hi, ↓reduceDIte]
+      have hst := operatingStrategyStateJet_eq_integratorChainState (ζ := ζFree)
+        ((hπ_βFree k).contDiffAt (x := ρ t)) (hρ_βFree.contDiffAt (x := t))
+      have hval := congrFun hst ⟨i.1, hi⟩
+      simpa [Dynamics.integratorChainState_apply] using hval
+    · simp only [hj, ↓reduceDIte, rampingStateVec_apply, Dynamics.integratorChainState_apply]
+  have hu_pt : ∀ t, iteratedDeriv δ ρ t = ν t →
+      u t = ψ₂ (fun k ↦ Dynamics.jetVector β ((π k) ∘ ρ) t) (Dynamics.jetVector ζ ρ t) := by
+    intro t hνt; dsimp only [u, reducedInputMapOfOrders]
+    refine hψ₂_inv _ _ _ _ (fun k ↦ ⟨fun hkl i ↦ ?_, fun hlk i hi ↦ ?_⟩) (fun j hj ↦ ?_)
+    · simp only [hkl, ↓reduceIte, Dynamics.jetVector_apply]
+      rcases eq_or_ne i.1 0 with hi0 | hi0
+      · simp only [hi0, ↓reduceIte, iteratedDeriv_zero, Function.comp_apply]
+        rw [(isNominalStrategy_iff.mp hπ).2.1 k hkl]
+      · simp only [hi0, ↓reduceIte]; exact (hπ.iteratedDeriv_comp_eq_zero hkl
+          (Nat.one_le_iff_ne_zero.mpr hi0) ρ t).symm
+    · have hi_lt : i.1 < βFree + 1 := Nat.lt_succ_of_le hi
+      simp only [not_lt.mpr hlk, ↓reduceIte, hi_lt, ↓reduceDIte]
+      have hjt := operatingStrategyJet_eq_jetVector (β := βFree) (ζ := ζFree)
+        ((hπ_βFree k).contDiffAt (x := ρ t)) (hρ_βFree.contDiffAt (x := t)) hνt
+      have hval := congrFun hjt ⟨i.1, hi_lt⟩
+      dsimp only [δ]; simpa [Dynamics.jetVector_apply] using hval
+    · have hj_lt : j.1 < ζFree + 1 := Nat.lt_succ_of_le hj
+      simp only [hj_lt, ↓reduceDIte, Dynamics.jetVector_apply]
+      rw [snoc_rampingStateVec_eq_jetVector hνt, Dynamics.jetVector_apply]
+  let S := drcFeasibleStateSet δ (drcStateLower δ ρMin rampMin) (drcStateUpper δ ρMax rampMax)
+  have hφ_S : ∀ t ∈ T, rampingStateVec δ ρ t ∈ S := fun t ht ↦ by
+    rw [mem_drcFeasibleStateSet_iff]; intro γ
+    simp only [drcStateLower_apply, drcStateUpper_apply]; split_ifs with h0
+    · simpa [rampingStateVec_apply, h0] using hρ_box t ht
+    · have hk := ((isDynamicRamping_iff.mp hdrc) t ht).2.2
+        ⟨γ.1 - 1, Nat.lt_of_lt_of_le (Nat.pred_lt h0) γ.2.le⟩
+      have heq_arg : (fun j : Fin ((γ.1 - 1) + 1) ↦ rampingStateVec δ ρ t ⟨j.1, by omega⟩) =
+          Dynamics.integratorChainState ((γ.1 - 1) + 1) ρ t := by ext j; simp
+      rw [heq_arg]; simpa only [rampingStateVec_apply, show (γ.1 - 1) + 1 = γ.1 by omega] using hk
+  have hν_true : ∀ t ∈ T, ν t ∈
+      Set.Icc (νLo (rampingStateVec δ ρ t)) (νHi (rampingStateVec δ ρ t)) := fun t ht ↦ by
+    obtain ⟨-, hνt, hramp⟩ := (isDynamicRamping_iff.mp hdrc) t ht
+    let k_top : Fin δ := ⟨δ - 1, Nat.sub_lt hδ zero_lt_one⟩
+    have hk := hramp k_top
+    have hν_c : ν t ∈ Set.Icc (drcTopBound hδ rampMin (rampingStateVec δ ρ t))
+        (drcTopBound hδ rampMax (rampingStateVec δ ρ t)) := by
+      have heq_arg : (fun j : Fin ((δ - 1) + 1) ↦ rampingStateVec δ ρ t ⟨j.1, by omega⟩) =
+          Dynamics.integratorChainState ((δ - 1) + 1) ρ t := by ext j; simp
+      rw [drcTopBound_apply, drcTopBound_apply, heq_arg]
+      rwa [show iteratedDeriv (k_top.1 + 1) ρ t = ν t by
+        dsimp only [k_top, δ]; rw [Nat.sub_add_cancel hδ]; exact hνt] at hk
+    exact hcons.subset_Icc (hφ_S t ht) hν_c
+  have hode_flat := hsys.solves_ode_of_flatOutput (ξ := fun k ↦ (π k) ∘ ρ)
+    (fun k _ _ ↦ ((hπ_β k).comp hρ_β).contDiffAt) (fun _ _ ↦ hρ_ζ.contDiffAt) hD
+  have hode : Dynamics.IsControlledODESolOn f x u ρ T :=
+    Dynamics.isControlledODESolOn_iff.mpr fun t ht ↦ by
+      have h := Dynamics.isControlledODESolOn_iff.mp hode_flat t ht
+      rwa [← congrFun hx_eq t, ← hx_eq, ← hu_pt t ((isDynamicRamping_iff.mp hdrc t ht).2.1)] at h
+  have hff_flat := hsys.forwardFlat_reconstructed hξ_βa hρ_ζκa hD
+  have hff : IsForwardFlatMapOn α κ φ x u ρ (fun k ↦ (π k) ∘ ρ) T := by
+    rw [isForwardFlatMapOn_iff] at hff_flat ⊢; intro t ht k
+    have h := hff_flat t ht k; rw [← congrFun hx_eq t] at h
+    have hu_nhds : u =ᶠ[𝓝 t] fun τ ↦
+        ψ₂ (fun k ↦ Dynamics.jetVector β ((π k) ∘ ρ) τ) (Dynamics.jetVector ζ ρ τ) := by
+      filter_upwards [hν_nhds.filter_mono (nhds_le_nhdsSet ht)] with τ hτ using hu_pt τ hτ
+    have hjet_u : (fun j ↦ Dynamics.jetVector α (fun τ ↦ u τ j) t) = fun j ↦ Dynamics.jetVector α
+        (fun τ ↦ ψ₂ (fun k ↦ Dynamics.jetVector β ((π k) ∘ ρ) τ) (Dynamics.jetVector ζ ρ τ) j) t :=
+      by ext j i; rw [Dynamics.jetVector_apply, Dynamics.jetVector_apply]
+         exact (hu_nhds.fun_comp (fun w ↦ w j)).iteratedDeriv_eq i.1
+    rwa [← hjet_u] at h
+  exact ⟨hode, hff, fun k hk _ _ ↦ by simp [(isNominalStrategy_iff.mp hπ).2.1 k hk],
+    Dynamics.isBoxConstrainedOn_iff.mpr fun t ht i ↦ hx_box _ (hφ_S t ht) i,
+    Dynamics.isBoxConstrainedOn_iff.mpr fun t ht j ↦ hu_box _ (hφ_S t ht) (ν t) (hν_true t ht) j⟩
+
+/-- Explicit joint-hypothesis witness for
+`reducedTraj_of_activeOrders_solves_nonlinearMIMO_and_boxBounds` exposing `hψ₁_inv`, `hψ₂_inv`,
+nonemptiness of `drcFeasibleStateSet`, `IsConservativeBound`, `IsDynamicRamping`, `hν_nhds`,
+and the feasible-set box conditions. -/
+theorem flatMIMO_strictOrderDrop_drc_joint_witness :
+    let f : (Fin 5 → ℝ) → (Fin 2 → ℝ) → ℝ → Fin 5 → ℝ :=
+      fun x u _ ↦ ![x 1, x 2, u 0, x 4, x 3 ^ 2 + u 1]
+    let φ : (Fin 5 → ℝ) → (Fin 2 → Fin 1 → ℝ) → (Fin 1 → ℝ) → Fin 2 → ℝ := fun x _ _ ↦ ![x 0, x 3]
+    let ψ₁ : (Fin 2 → Fin 3 → ℝ) → (Fin 0 → ℝ) → Fin 5 → ℝ :=
+      fun Y _ ↦ ![Y 0 0, Y 0 1, Y 0 2, Y 1 0, Y 1 1]
+    let ψ₂ : (Fin 2 → Fin 4 → ℝ) → (Fin 1 → ℝ) → Fin 2 → ℝ :=
+      fun Y _ ↦ ![Y 0 3, Y 1 2 - Y 1 0 ^ 2]
+    let ξNom : Fin 2 → ℝ := ![1, 0]; let π : Fin 2 → ℝ → ℝ := ![fun _ ↦ 1, fun r ↦ 2 * r]
+    let ρ : ℝ → ℝ := fun t ↦ 1 + t ^ 2 / 2; let ν : ℝ → ℝ := fun _ ↦ 1
+    let rampMin : (k : Fin 2) → (Fin (k.1 + 1) → ℝ) → ℝ := fun
+      | ⟨0, _⟩, _ => 0 | ⟨1, _⟩, _ => 0
+    let rampMax : (k : Fin 2) → (Fin (k.1 + 1) → ℝ) → ℝ := fun
+      | ⟨0, _⟩, _ => 1 | ⟨1, _⟩, _ => 2
+    let νLo : (Fin 2 → ℝ) → ℝ := fun _ ↦ 0
+    let νHi : (Fin 2 → ℝ) → ℝ := fun _ ↦ 2
+    let S := drcFeasibleStateSet 2 (drcStateLower 2 1 rampMin) (drcStateUpper 2 (3 / 2) rampMax)
+    let x := fun t ↦ reducedStateMapOfOrders 3 0 2 0 1 ξNom ψ₁ π (rampingStateVec 2 ρ t)
+    let u := fun t ↦ reducedInputMapOfOrders 3 0 2 0 1 ξNom ψ₂ π (rampingStateVec 2 ρ t) (ν t)
+    (2 : ℕ) < max 3 0 ∧ IsFlatMIMOProcessOn f φ ψ₁ ψ₂ Set.univ ∧
+      IsNominalStrategy 1 (max 3 2 + 0) ξNom π ∧
+      (∀ Y₁ Y₂ R₁ R₂,
+        (∀ k : Fin 2, (k.1 < 1 → ∀ i : Fin 3, Y₁ k i = Y₂ k i) ∧
+          (1 ≤ k.1 → ∀ i : Fin 3, i.1 < 2 → Y₁ k i = Y₂ k i)) →
+        (∀ j : Fin 0, j.1 < 0 → R₁ j = R₂ j) → ψ₁ Y₁ R₁ = ψ₁ Y₂ R₂) ∧
+      (∀ Y₁ Y₂ R₁ R₂,
+        (∀ k : Fin 2, (k.1 < 1 → ∀ i : Fin 4, Y₁ k i = Y₂ k i) ∧
+          (1 ≤ k.1 → ∀ i : Fin 4, i.1 ≤ 2 → Y₁ k i = Y₂ k i)) →
+        (∀ j : Fin 1, j.1 ≤ 0 → R₁ j = R₂ j) → ψ₂ Y₁ R₁ = ψ₂ Y₂ R₂) ∧
+      rampingStateVec 2 ρ 0 ∈ S ∧
+      IsConservativeBound (drcTopBound (δ := 2) (by decide) rampMin)
+        (drcTopBound (δ := 2) (by decide) rampMax) νLo νHi S ∧
+      (∀ φ₀ ∈ S, ∀ i : Fin 5,
+        reducedStateMapOfOrders 3 0 2 0 1 ξNom ψ₁ π φ₀ i ∈
+          Set.Icc (![1, 0, 0, 2, 0] i) (![1, 0, 0, 3, 2] i)) ∧
+      (∀ φ₀ ∈ S, ∀ ν₀ ∈ Set.Icc (νLo φ₀) (νHi φ₀), ∀ j : Fin 2,
+        reducedInputMapOfOrders 3 0 2 0 1 ξNom ψ₂ π φ₀ ν₀ j ∈
+          Set.Icc (![0, -16] j) (![0, 0] j)) ∧
+      IsDynamicRamping 2 rampMin rampMax ρ ν (Set.Icc 0 1) ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ρ t ∈ Set.Icc 1 (3 / 2)) ∧
+      (iteratedDeriv 2 ρ =ᶠ[𝓝ˢ (Set.Icc 0 1)] ν) ∧
+      Dynamics.IsControlledODESolOn f x u ρ (Set.Icc 0 1) ∧
+      IsForwardFlatMapOn 0 0 φ x u ρ (fun k ↦ (π k) ∘ ρ) (Set.Icc 0 1) ∧
+      Dynamics.IsBoxConstrainedOn ![1, 0, 0, 2, 0] ![1, 0, 0, 3, 2] x (Set.Icc 0 1) ∧
+      Dynamics.IsBoxConstrainedOn ![0, -16] ![0, 0] u (Set.Icc 0 1) := by
+  intro f φ ψ₁ ψ₂ ξNom π ρ ν rampMin rampMax νLo νHi S x u
+  have hsys : IsFlatMIMOProcessOn f φ ψ₁ ψ₂ Set.univ := by
+    rw [isFlatMIMOProcessOn_def]
+    let L1 : ((Fin 2 → Fin 3 → ℝ) × (Fin 0 → ℝ)) →L[ℝ] (Fin 5 → ℝ) :=
+      let fst := ContinuousLinearMap.fst ℝ (Fin 2 → Fin 3 → ℝ) (Fin 0 → ℝ)
+      let p (a : Fin 2) (b : Fin 3) :=
+        (ContinuousLinearMap.proj (R := ℝ) b).comp ((ContinuousLinearMap.proj (R := ℝ) a).comp fst)
+      ContinuousLinearMap.pi ![p 0 0, p 0 1, p 0 2, p 1 0, p 1 1]
+    have hL1 : Function.uncurry ψ₁ = L1 := by ext q i; fin_cases i <;> rfl
+    have hflat : Dynamics.IsFlatBacktransformationOn 3 0 f ψ₁ ψ₂ Set.univ := by
+      rw [Dynamics.isFlatBacktransformationOn_iff]; intro Y R _
+      rw [hL1]; refine ⟨L1.differentiableAt, ?_⟩; rw [L1.fderiv]; ext i; fin_cases i
+      · rfl
+      · rfl
+      · rfl
+      · rfl
+      · simp [L1, f, ψ₁, ψ₂, Fin.tail, Fin.init]
+    refine ⟨hflat, fun _ _ _ _ _ _ ↦ isForwardFlatMapOn_iff.mpr fun _ _ k ↦ by
+      fin_cases k <;> simp [φ, ψ₁], fun Y R _ ↦ ?_⟩
+    let x₀ := ψ₁ (fun k ↦ Fin.init (Y k)) (Fin.init R)
+    let u₀ := ψ₂ Y R
+    let q (j : Fin 2) : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ ↦ ℝ) j
+    let Lu : (Fin 2 → ℝ) →L[ℝ] (Fin 5 → ℝ) := ContinuousLinearMap.pi ![0, 0, q 0, 0, q 1]
+    have hfu : HasFDerivAt (fun u : Fin 2 → ℝ ↦ f x₀ u (R 0)) Lu u₀ := by
+      refine hasFDerivAt_pi.mpr fun i : Fin 5 ↦ ?_; fin_cases i
+      · simpa [f, Lu] using hasFDerivAt_const (x₀ 1) u₀
+      · simpa [f, Lu] using hasFDerivAt_const (x₀ 2) u₀
+      · simpa [f, Lu, q] using hasFDerivAt_apply (0 : Fin 2) u₀
+      · simpa [f, Lu] using hasFDerivAt_const (x₀ 4) u₀
+      · simpa [f, Lu, q] using (hasFDerivAt_apply (1 : Fin 2) u₀).const_add (x₀ 3 ^ 2)
+    have hinj : Function.Injective Lu.toLinearMap := fun v₁ v₂ hv ↦ by
+      ext j; fin_cases j
+      · exact congrFun hv 2
+      · exact congrFun hv 4
+    exact ⟨hfu.differentiableAt,
+      by rw [hfu.fderiv, LinearMap.finrank_range_of_inj hinj, Module.finrank_fin_fun]⟩
+  have hnom : IsNominalStrategy 1 (max 3 2 + 0) ξNom π :=
+    isNominalStrategy_iff.mpr ⟨by decide, fun k hk ↦ by fin_cases k <;> [rfl; contradiction],
+      fun k ↦ by fin_cases k <;> [exact contDiff_const; exact contDiff_const.mul contDiff_id]⟩
+  have hψ₁_inv : ∀ Y₁ Y₂ R₁ R₂,
+      (∀ k : Fin 2, (k.1 < 1 → ∀ i : Fin 3, Y₁ k i = Y₂ k i) ∧
+        (1 ≤ k.1 → ∀ i : Fin 3, i.1 < 2 → Y₁ k i = Y₂ k i)) →
+      (∀ j : Fin 0, j.1 < 0 → R₁ j = R₂ j) → ψ₁ Y₁ R₁ = ψ₁ Y₂ R₂ := by
+    intro Y₁ Y₂ _ _ hY _; ext i; fin_cases i
+    · exact (hY 0).1 (by decide) 0
+    · exact (hY 0).1 (by decide) 1
+    · exact (hY 0).1 (by decide) 2
+    · exact (hY 1).2 (by decide) 0 (by decide)
+    · exact (hY 1).2 (by decide) 1 (by decide)
+  have hψ₂_inv : ∀ Y₁ Y₂ R₁ R₂,
+      (∀ k : Fin 2, (k.1 < 1 → ∀ i : Fin 4, Y₁ k i = Y₂ k i) ∧
+        (1 ≤ k.1 → ∀ i : Fin 4, i.1 ≤ 2 → Y₁ k i = Y₂ k i)) →
+      (∀ j : Fin 1, j.1 ≤ 0 → R₁ j = R₂ j) → ψ₂ Y₁ R₁ = ψ₂ Y₂ R₂ := by
+    intro Y₁ Y₂ _ _ hY _; ext i; fin_cases i
+    · exact (hY 0).1 (by decide) 3
+    · have h2 := (hY 1).2 (by decide) 2 (by decide)
+      have h0 := (hY 1).2 (by decide) 0 (by decide)
+      dsimp [ψ₂]; rw [h2, h0]
+  have hS_b : ∀ z ∈ S, (1 ≤ z 0 ∧ z 0 ≤ 3 / 2) ∧ (0 ≤ z 1 ∧ z 1 ≤ 1) := fun z hz ↦ by
+    rw [mem_drcFeasibleStateSet_iff] at hz; exact ⟨hz 0, hz 1⟩
+  have hρ_cd : ContDiff ℝ (max (max 3 0) (max (max 2 0) 0) + 0 : ℕ) ρ :=
+    contDiff_const.add ((contDiff_id.pow 2).div_const 2)
+  have hd_ρ : deriv ρ = fun t ↦ t := funext fun t ↦
+    (((hasDerivAt_id' t).pow 2 |>.div_const 2 |>.const_add (1 : ℝ)).congr_deriv (by ring)).deriv
+  have hν_all : ∀ t, iteratedDeriv 2 ρ t = ν t := fun t ↦ by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, hd_ρ]; exact (hasDerivAt_id' t).deriv
+  have hπ1_d1 : ∀ r : ℝ, deriv (π 1) r = 2 := fun r ↦ by
+    change deriv (fun s : ℝ ↦ 2 * s) r = 2
+    exact (((hasDerivAt_id' r).const_mul (2 : ℝ)).congr_deriv (by ring)).deriv
+  have hπ1_d2 : ∀ r : ℝ, iteratedDeriv 2 (π 1) r = 0 := fun r ↦ by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, funext hπ1_d1]; exact deriv_const _ _
+  have hx_box : ∀ φ₀ ∈ S, ∀ i : Fin 5,
+      reducedStateMapOfOrders 3 0 2 0 1 ξNom ψ₁ π φ₀ i ∈
+        Set.Icc (![1, 0, 0, 2, 0] i) (![1, 0, 0, 3, 2] i) := by
+    intro φ₀ hφ₀ i; obtain ⟨⟨h0l, h0u⟩, ⟨h1l, h1u⟩⟩ := hS_b φ₀ hφ₀
+    have h1_0 : operatingStrategyStateJet 2 0 π φ₀ 1 0 = 2 * φ₀ 0 := by
+      simp [operatingStrategyStateJet_apply, π]
+    have h1_1 : operatingStrategyStateJet 2 0 π φ₀ 1 1 = 2 * φ₀ 1 := by
+      simp only [operatingStrategyStateJet_apply, Fin.val_one, Dynamics.faaDiBrunoJet_one,
+        Dynamics.jetVector_apply, iteratedDeriv_one, hπ1_d1]
+      rfl
+    fin_cases i
+    · simp [reducedStateMapOfOrders, ψ₁, ξNom]
+    · simp [reducedStateMapOfOrders, ψ₁, ξNom]
+    · simp [reducedStateMapOfOrders, ψ₁, ξNom]
+    · change operatingStrategyStateJet 2 0 π φ₀ 1 0 ∈ Set.Icc 2 3
+      rw [h1_0, Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
+    · change operatingStrategyStateJet 2 0 π φ₀ 1 1 ∈ Set.Icc 0 2
+      rw [h1_1, Set.mem_Icc]; exact ⟨by linarith, by linarith⟩
+  have hu_box : ∀ φ₀ ∈ S, ∀ ν₀ ∈ Set.Icc (νLo φ₀) (νHi φ₀), ∀ j : Fin 2,
+      reducedInputMapOfOrders 3 0 2 0 1 ξNom ψ₂ π φ₀ ν₀ j ∈
+        Set.Icc (![0, -16] j) (![0, 0] j) := by
+    intro φ₀ hφ₀ ν₀ hν₀ j; obtain ⟨⟨h0l, h0u⟩, _⟩ := hS_b φ₀ hφ₀
+    have h1_0 : operatingStrategyJet 2 (max 2 0) (le_max_left 2 0) π
+        (Fin.snoc (α := fun _ ↦ ℝ) φ₀ ν₀) 1 0 = 2 * φ₀ 0 := by
+      rw [operatingStrategyJet_apply]
+      erw [Dynamics.faaDiBrunoJet_zero, Dynamics.jetVector_zero_apply]
+      rw [show (0 : Fin (max 2 0 + 1)) = Fin.castSucc (0 : Fin 2) from rfl, Fin.snoc_castSucc]; rfl
+    have h1_2 : operatingStrategyJet 2 (max 2 0) (le_max_left 2 0) π
+        (Fin.snoc (α := fun _ ↦ ℝ) φ₀ ν₀) 1 2 = 2 * ν₀ := by
+      have := operatingStrategyJet_two (m := 2) (γ := 2) (δ := max 2 0) (by decide)
+        (le_max_left 2 0) π (Fin.snoc (α := fun _ ↦ ℝ) φ₀ ν₀) 1
+      change operatingStrategyJet 2 (max 2 0) (le_max_left 2 0) π
+        (Fin.snoc (α := fun _ ↦ ℝ) φ₀ ν₀) 1 2 = _ at this
+      have hs2 : Fin.snoc (α := fun _ ↦ ℝ) φ₀ ν₀ ⟨2, by omega⟩ = ν₀ := by
+        trans Fin.snoc (α := fun _ ↦ ℝ) φ₀ ν₀ (Fin.last 2)
+        · rfl
+        · exact Fin.snoc_last _ _
+      rw [this, hπ1_d2, hπ1_d1, hs2]; ring
+    fin_cases j
+    · simp [reducedInputMapOfOrders, ψ₂]
+    · change operatingStrategyJet 2 (max 2 0) (le_max_left 2 0) π
+          (Fin.snoc (α := fun _ ↦ ℝ) φ₀ ν₀) 1 2 -
+          (operatingStrategyJet 2 (max 2 0) (le_max_left 2 0) π
+            (Fin.snoc (α := fun _ ↦ ℝ) φ₀ ν₀) 1 0) ^ 2 ∈ Set.Icc (-16) 0
+      rw [h1_2, h1_0, Set.mem_Icc]
+      dsimp [νLo, νHi] at hν₀
+      exact ⟨by nlinarith [h0l, h0u, hν₀.1], by nlinarith [h0l, h0u, hν₀.2]⟩
+  have hdrc : IsDynamicRamping 2 rampMin rampMax ρ ν (Set.Icc 0 1) :=
+    isDynamicRamping_iff.mpr fun t ⟨ht0, ht1⟩ ↦
+      ⟨fun k ↦ (hasDerivAt_iteratedDeriv_pt hρ_cd.contDiffAt
+          (lt_of_lt_of_le k.isLt (by decide))).differentiableAt,
+        hν_all t, fun k ↦ by
+          fin_cases k <;> [
+            (change iteratedDeriv 1 ρ t ∈ Set.Icc 0 1; rw [iteratedDeriv_one, hd_ρ];
+             exact ⟨ht0, ht1⟩);
+            (change iteratedDeriv 2 ρ t ∈ Set.Icc 0 2; rw [hν_all t]; dsimp [ν]; norm_num)]⟩
+  have hρ_box : ∀ t ∈ Set.Icc (0 : ℝ) 1, ρ t ∈ Set.Icc 1 (3 / 2) := fun t ⟨_, _⟩ ↦
+    ⟨by dsimp [ρ]; nlinarith, by dsimp [ρ]; nlinarith⟩
+  have hS0 : rampingStateVec 2 ρ 0 ∈ S := by
+    rw [mem_drcFeasibleStateSet_iff]; intro γ; fin_cases γ
+    · simpa [rampingStateVec_apply, drcStateLower_apply, drcStateUpper_apply] using
+        hρ_box 0 ⟨le_rfl, zero_le_one⟩
+    · simp only [Fin.mk_one, drcStateLower_apply, drcStateUpper_apply, rampingStateVec_apply,
+        Fin.val_one, one_ne_zero, ↓reduceDIte, Nat.add_one_sub_one, iteratedDeriv_one, Set.mem_Icc]
+      rw [hd_ρ]; dsimp [rampMin, rampMax]; norm_num
+  have hcons : IsConservativeBound (drcTopBound (δ := 2) (by decide) rampMin)
+      (drcTopBound (δ := 2) (by decide) rampMax) νLo νHi S :=
+    isConservativeBound_iff.mpr fun _ _ ↦ ⟨le_rfl, le_rfl⟩
+  have hν_nhds : iteratedDeriv 2 ρ =ᶠ[𝓝ˢ (Set.Icc 0 1)] ν := Filter.Eventually.of_forall hν_all
+  have hmain := reducedTraj_of_activeOrders_solves_nonlinearMIMO_and_boxBounds
+    (β := 3) (ζ := 0) (βFree := 2) (ζFree := 0) (by decide) (by decide) (by decide)
+    hsys hnom hψ₁_inv hψ₂_inv hρ_cd (fun _ _ ↦ Set.mem_univ _) hcons hx_box hu_box
+    hdrc hρ_box hν_nhds
+  exact ⟨by decide, hsys, hnom, hψ₁_inv, hψ₂_inv, hS0, hcons, hx_box, hu_box, hdrc,
+    hρ_box, hν_nhds, hmain.1, hmain.2.1, hmain.2.2.2.1, hmain.2.2.2.2⟩
+
+/-- Concrete strict-order-drop witness (`β = 3, ζ = 0`, `l = 1`, `βFree = 2, ζFree = 0`,
+`δ = 2 < 3 = max β ζ`): holding `ξ₀ = x₀` constant drops the DRC order from `3` to `2` via
+`reducedTraj_of_activeOrders_solves_nonlinearMIMO_and_boxBounds`. -/
+theorem flatMIMO_strictOrderDrop_example :
+    let f : (Fin 5 → ℝ) → (Fin 2 → ℝ) → ℝ → Fin 5 → ℝ :=
+      fun x u _ ↦ ![x 1, x 2, u 0, x 4, x 3 ^ 2 + u 1]
+    let φ : (Fin 5 → ℝ) → (Fin 2 → Fin 1 → ℝ) → (Fin 1 → ℝ) → Fin 2 → ℝ := fun x _ _ ↦ ![x 0, x 3]
+    let ψ₁ : (Fin 2 → Fin 3 → ℝ) → (Fin 0 → ℝ) → Fin 5 → ℝ :=
+      fun Y _ ↦ ![Y 0 0, Y 0 1, Y 0 2, Y 1 0, Y 1 1]
+    let ψ₂ : (Fin 2 → Fin 4 → ℝ) → (Fin 1 → ℝ) → Fin 2 → ℝ :=
+      fun Y _ ↦ ![Y 0 3, Y 1 2 - Y 1 0 ^ 2]
+    let ξNom : Fin 2 → ℝ := ![1, 0]; let π : Fin 2 → ℝ → ℝ := ![fun _ ↦ 1, fun r ↦ 2 * r]
+    let ρ : ℝ → ℝ := fun t ↦ 1 + t ^ 2 / 2; let ν : ℝ → ℝ := fun _ ↦ 1
+    let x := fun t ↦ reducedStateMapOfOrders 3 0 2 0 1 ξNom ψ₁ π (rampingStateVec 2 ρ t)
+    let u := fun t ↦ reducedInputMapOfOrders 3 0 2 0 1 ξNom ψ₂ π (rampingStateVec 2 ρ t) (ν t)
+    (2 : ℕ) < max 3 0 ∧ IsFlatMIMOProcessOn f φ ψ₁ ψ₂ Set.univ ∧
+      IsNominalStrategy 1 (max 3 2 + 0) ξNom π ∧
+      Dynamics.IsControlledODESolOn f x u ρ (Set.Icc 0 1) ∧
+      IsForwardFlatMapOn 0 0 φ x u ρ (fun k ↦ (π k) ∘ ρ) (Set.Icc 0 1) ∧
+      Dynamics.IsBoxConstrainedOn ![1, 0, 0, 2, 0] ![1, 0, 0, 3, 2] x (Set.Icc 0 1) ∧
+      Dynamics.IsBoxConstrainedOn ![0, -16] ![0, 0] u (Set.Icc 0 1) :=
+  let h := flatMIMO_strictOrderDrop_drc_joint_witness
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
+
+end ActiveOrderReduction
 end Papers.arxiv_2205_14598
 end

@@ -59,7 +59,7 @@ representations of Subsection 5.3 (`main.tex`, lines 273–286, 300):
 - `main.tex`, Subsection 5.3 (lines 273–286, 300).
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap TauCeti.QuadraticMap
 
@@ -154,6 +154,7 @@ theorem quotient_center_swap_ne_of_swap_ne {H : Type*} [Group H] {n : ℕ} (hn :
 /-- Lift a permutation homomorphism `Equiv.Perm (Fin n) →* orthogonalGroup Q` whose swap images are
 norm-`1` reflections into `orthReflectionGroupF3 Q 1`, then transport along `e : Q.IsometryEquiv Q'`
 into `orthReflectionGroupF3 Q' 1`. -/
+@[expose]
 noncomputable def liftAndTransportOrthF3 {V V' : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     [AddCommGroup V'] [Module (ZMod 3) V'] {Q : QuadraticForm (ZMod 3) V}
     {Q' : QuadraticForm (ZMod 3) V'} (e : Q.IsometryEquiv Q') {n : ℕ}
@@ -249,7 +250,7 @@ lemma sum_hadamard4 (z : Fin 4 → ZMod 3) : ∑ i : Fin 4, hadamard4 z i = z 0 
   linear_combination z 0 * zmod3_zero
 
 /-- Zero-sum hyperplane `{x : Fin N → ZMod 3 | ∑ i, x i = 0}`. -/
-def zeroSumSubspaceF3 (N : ℕ) : Submodule (ZMod 3) (Fin N → ZMod 3) where
+@[expose] def zeroSumSubspaceF3 (N : ℕ) : Submodule (ZMod 3) (Fin N → ZMod 3) where
   carrier := {x | ∑ i : Fin N, x i = 0}
   zero_mem' := by simp
   add_mem' {a b} ha hb := by
@@ -271,7 +272,7 @@ private lemma sum_fin_add_four {R : Type*} [AddCommMonoid R] (m : ℕ) (f : Fin 
 
 /-- One Hadamard step `zeroSumSubspaceF3 (m + 4)` to `zeroSumSubspaceF3 (m + 1) × (Fin 3 → ZMod 3)`
 preserving `orthFormPlusF3`. -/
-def hadamardStepZeroSumEquiv (m : ℕ) :
+@[expose] def hadamardStepZeroSumEquiv (m : ℕ) :
     zeroSumSubspaceF3 (m + 4) ≃ₗ[ZMod 3] (zeroSumSubspaceF3 (m + 1) × (Fin 3 → ZMod 3)) where
   toFun x :=
     let h := hadamard4 (vec4F3 (x.1 ⟨m, by omega⟩) (x.1 ⟨m + 1, by omega⟩)
@@ -614,7 +615,7 @@ noncomputable def isometryEquiv_zeroSumPlusF3_mod2 (t : ℕ) :
 
 /-- Difference vector `w_i - w_j` inside `zeroSumSubspaceF3 N` (`Q = 1` under `orthFormPlusF3 N`
 when `i ≠ j`). -/
-def diffZeroSumF3 {N : ℕ} (i j : Fin N) : zeroSumSubspaceF3 N :=
+@[expose] def diffZeroSumF3 {N : ℕ} (i j : Fin N) : zeroSumSubspaceF3 N :=
   ⟨Pi.single i 1 - Pi.single j 1, by
     rw [mem_zeroSumSubspaceF3_iff, Pi.sub_def, Finset.sum_sub_distrib,
       sum_pi_single_apply, sum_pi_single_apply, sub_self]⟩
@@ -643,7 +644,7 @@ lemma orthFormPlusF3_diffZeroSumF3 {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
 
 /-- Coordinate-permutation representation of `Equiv.Perm (Fin N)` on `zeroSumSubspaceF3 N`
 preserving `(orthFormPlusF3 N).restrict (zeroSumSubspaceF3 N)`. -/
-def zeroSumPlusF3PermHom (N : ℕ) :
+@[expose] def zeroSumPlusF3PermHom (N : ℕ) :
     Equiv.Perm (Fin N) →*
       TauCeti.QuadraticMap.orthogonalGroup
         ((orthFormPlusF3 N).restrict (zeroSumSubspaceF3 N)) where

@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.TimeIntegration.MultipleShooting
-public import TauCeti.Analysis.Semigroups.CauchyProblem.Uniqueness
+public import TauCeti.Analysis.Semigroups.CauchyProblem.Inhomogeneous
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the parallel-in-time multiple-shooting problem and algebraic Parareal recurrence
 from Section 2 of Mohamed Kamel Riahi, *PiTSBiCG: Parallel in Time Stable Bi-Conjugate Gradient
-Algorithm* (`arXiv:2203.10148`), under standard Lean axioms over arbitrary real inner-product
+Algorithm* (`arXiv:2203.10148v1`), under standard Lean axioms over arbitrary real inner-product
 and Hilbert spaces $H$.
 
 ## Main declarations
@@ -37,9 +37,11 @@ and Hilbert spaces $H$.
   `Papers.arxiv_2203_10148.coarseSystemOp`,
   `Papers.arxiv_2203_10148.coarseSystemInvOp`,
   `Papers.arxiv_2203_10148.systemRHS`,
-  `Papers.arxiv_2203_10148.forcedSystemRHS`: block lower-bidiagonal fine and coarse time-stepping
-  operators $\mathbfcal{F}$ and $\mathbfcal{G}$ on $\ell^2(\mathrm{Fin}\ N; H)$, lower-triangular
-  preconditioner inverse $\mathbfcal{G}^{-1}$, and unforced/forced shooting right-hand sides.
+  `Papers.arxiv_2203_10148.forcedSystemRHS`,
+  `Papers.arxiv_2203_10148.forcedSubintervalSource`: block lower-bidiagonal fine and coarse
+  time-stepping operators $\mathbfcal{F}$ and $\mathbfcal{G}$ on $\ell^2(\mathrm{Fin}\ N; H)$,
+  lower-triangular preconditioner inverse $\mathbfcal{G}^{-1}$, and unforced/forced shooting
+  right-hand sides.
 - `Papers.arxiv_2203_10148.IsContinuityCondition`,
   `Papers.arxiv_2203_10148.IsForcedContinuityCondition`,
   `Papers.arxiv_2203_10148.isContinuityCondition_iff_fineSystemOp`,
@@ -47,8 +49,13 @@ and Hilbert spaces $H$.
   `Papers.arxiv_2203_10148.isForcedContinuityCondition_iff_fineSystemOp`: equivalence between
   sub-interval continuity across $[T_n, T_{n+1}]$ and the block lower-bidiagonal linear system.
 - `Papers.arxiv_2203_10148.mildSolution_solves_fineSystemOp`,
-  `Papers.arxiv_2203_10148.classicalSolution_solves_fineSystemOp`: unique satisfaction of the
-  multiple-shooting linear system by mild and classical Cauchy problem solutions.
+  `Papers.arxiv_2203_10148.classicalSolution_solves_fineSystemOp`,
+  `Papers.arxiv_2203_10148.forcedMildSolution_solves_fineSystemOp`,
+  `Papers.arxiv_2203_10148.subintervalMildSolution_continuity_iff_fineSystemOp`,
+  `Papers.arxiv_2203_10148.IsEvolutionFamily`,
+  `Papers.arxiv_2203_10148.evolutionFamily_solves_fineSystemOp`: unique satisfaction of the
+  multiple-shooting linear system by homogeneous, forced/inhomogeneous, sub-interval, and
+  two-parameter evolution-family Cauchy problem solutions.
 - `Papers.arxiv_2203_10148.pararealSchemeStep`,
   `Papers.arxiv_2203_10148.pararealAlgebraicStep`,
   `Papers.arxiv_2203_10148.pararealSchemeStep_eq_pararealAlgebraicStep`,
@@ -64,23 +71,26 @@ and Hilbert spaces $H$.
 
 ## Source correspondence
 
-- `pitsbicg-riahi2021.tex`, Section 2 (`sec:ParallelSettings`):
+- `pitsbicg-riahi2021.tex`, Section 2 (*Parallel in time settings*):
   - Time-interval decomposition $[T_n, T_{n+1}]$: `subintervalStep`, `subintervalStepNNReal`,
     `timeBreakpoint` and its monotonicity/endpoint properties.
-  - Sub-interval continuity (`continuity`) and block system (`algebraiclinearsystem`):
-    `IsContinuityCondition`, `IsForcedContinuityCondition`, `fineSystemOp`, `systemRHS`,
-    `forcedSystemRHS`, `isContinuityCondition_iff_fineSystemOp`, `isContinuityCondition_iff_pow`,
-    `isForcedContinuityCondition_iff_fineSystemOp`, `mildSolution_solves_fineSystemOp`,
-    `classicalSolution_solves_fineSystemOp`.
-  - Parareal predictor–corrector update (`pararealscheme`) and preconditioned algebraic form
-    (`pararealAlgebraic`): `pararealSchemeStep`, `pararealAlgebraicStep`, `coarseSystemOp`,
-    `coarseSystemInvOp`, `pararealSchemeStep_eq_pararealAlgebraicStep`,
-    `pararealAlgebraicStep_iterate_eq_exact`, together with `literalPrintedPararealStep` and its
-    counterexample `exists_literalPrintedPararealStep_ne_algebraic`.
+  - Global Cauchy problem Eq. (1), sub-interval Cauchy problems Eq. (2), continuity condition
+    Eq. (3), and block linear system Eq. (4): `IsContinuityCondition`,
+    `IsForcedContinuityCondition`, `fineSystemOp`, `systemRHS`, `forcedSystemRHS`,
+    `forcedSubintervalSource`, `isContinuityCondition_iff_fineSystemOp`,
+    `isContinuityCondition_iff_pow`, `isForcedContinuityCondition_iff_fineSystemOp`,
+    `mildSolution_solves_fineSystemOp`, `classicalSolution_solves_fineSystemOp`,
+    `forcedMildSolution_solves_fineSystemOp`, `subintervalMildSolution_continuity_iff_fineSystemOp`,
+    `IsEvolutionFamily`, `evolutionFamily_solves_fineSystemOp`.
+  - Parareal predictor–corrector update Eq. (5) and preconditioned algebraic form Eq. (6):
+    `pararealSchemeStep`, `pararealAlgebraicStep`, `coarseSystemOp`, `coarseSystemInvOp`,
+    `pararealSchemeStep_eq_pararealAlgebraicStep`, `pararealAlgebraicStep_iterate_eq_exact`,
+    together with `literalPrintedPararealStep` and its counterexample
+    `exists_literalPrintedPararealStep_ne_algebraic`.
 
 ## Formalization Notes
 
-- Typographical discrepancy in `pitsbicg-riahi2021.tex`, Section 2 (`pararealscheme`): the
+- Typographical discrepancy in `pitsbicg-riahi2021.tex`, Section 2, Eq. (5): the
   printed Parareal recurrence writes
   $\lambda_{n+1}^{k+1} = \mathcal{G}_\Delta(\lambda_n^{k+1}) + \mathcal{F}_\Delta(\lambda_n^{k+1})
   - \mathcal{G}_\Delta(\lambda_n^{k+1})$ with superscript $k+1$ on all three right-hand side
@@ -92,7 +102,7 @@ and Hilbert spaces $H$.
   `pararealSchemeStep` agrees with the preconditioned algebraic update `pararealAlgebraicStep`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,6 +114,7 @@ section TimeGrid
 
 /-- Uniform sub-interval step size `Δt = T / N` for partitioning `[0, T]` into `N`
 sub-intervals. -/
+@[expose]
 def subintervalStep (T : ℝ) (N : ℕ) : ℝ :=
   T / (N : ℝ)
 
@@ -137,6 +148,7 @@ theorem subintervalStep_pos {T : ℝ} (hT : 0 < T) {N : ℕ} (hN : N ≠ 0) :
   exact div_pos hT (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN))
 
 /-- Nonnegative real sub-interval step size `Δt = T / N` for `T : ℝ≥0`. -/
+@[expose]
 def subintervalStepNNReal (T : ℝ≥0) (N : ℕ) : ℝ≥0 :=
   T / (N : ℝ≥0)
 
@@ -152,6 +164,7 @@ theorem coe_subintervalStepNNReal (T : ℝ≥0) (N : ℕ) :
   rw [subintervalStepNNReal_def, subintervalStep_def, NNReal.coe_div, NNReal.coe_natCast]
 
 /-- Uniform time-grid breakpoint `T_n = n * Δt` on `[0, T]` with `N` sub-intervals. -/
+@[expose]
 def timeBreakpoint (T : ℝ) (N n : ℕ) : ℝ :=
   (n : ℝ) * subintervalStep T N
 
@@ -210,6 +223,7 @@ section ShootingRHS
 
 /-- Forced multiple-shooting right-hand side `(y0, fStep 0, ..., fStep (N - 2))` in
 `PiLp 2 (fun _ : Fin N ↦ H)`. -/
+@[expose]
 def forcedSystemRHS {H : Type*} (N : ℕ) (y0 : H) (fStep : Fin (N - 1) → H) :
     PiLp 2 (fun _ : Fin N ↦ H) :=
   NumericalAnalysis.MultipleShooting.forcedShootingRHS N y0 fStep
@@ -241,6 +255,7 @@ theorem forcedSystemRHS_mk_succ {H : Type*} {N : ℕ} (y0 : H) (fStep : Fin (N -
 
 /-- Unforced multiple-shooting right-hand side `(y0, 0, ..., 0)` in
 `PiLp 2 (fun _ : Fin N ↦ H)`. -/
+@[expose]
 def systemRHS {H : Type*} [Zero H] (N : ℕ) (y0 : H) : PiLp 2 (fun _ : Fin N ↦ H) :=
   NumericalAnalysis.MultipleShooting.shootingRHS N y0
 
@@ -268,6 +283,7 @@ section MultipleShootingSystem
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Block lower-bidiagonal fine time-stepping operator `F` on `PiLp 2 (fun _ : Fin N ↦ H)`. -/
+@[expose]
 def fineSystemOp (N : ℕ) (F : H →L[ℝ] H) :
     PiLp 2 (fun _ : Fin N ↦ H) →L[ℝ] PiLp 2 (fun _ : Fin N ↦ H) :=
   NumericalAnalysis.MultipleShooting.blockLowerBidiagOp N F
@@ -285,6 +301,7 @@ theorem fineSystemOp_apply (N : ℕ) (F : H →L[ℝ] H)
   NumericalAnalysis.MultipleShooting.blockLowerBidiagOp_apply N F x i
 
 /-- Block lower-bidiagonal coarse time-stepping operator `G` on `PiLp 2 (fun _ : Fin N ↦ H)`. -/
+@[expose]
 def coarseSystemOp (N : ℕ) (G : H →L[ℝ] H) :
     PiLp 2 (fun _ : Fin N ↦ H) →L[ℝ] PiLp 2 (fun _ : Fin N ↦ H) :=
   NumericalAnalysis.MultipleShooting.blockLowerBidiagOp N G
@@ -302,6 +319,7 @@ theorem coarseSystemOp_apply (N : ℕ) (G : H →L[ℝ] H)
   NumericalAnalysis.MultipleShooting.blockLowerBidiagOp_apply N G x i
 
 /-- Explicit lower-triangular power inverse `G⁻¹` of the coarse operator `coarseSystemOp N G`. -/
+@[expose]
 def coarseSystemInvOp (N : ℕ) (G : H →L[ℝ] H) :
     PiLp 2 (fun _ : Fin N ↦ H) →L[ℝ] PiLp 2 (fun _ : Fin N ↦ H) :=
   NumericalAnalysis.MultipleShooting.blockLowerTriPowersOp N G
@@ -334,6 +352,7 @@ theorem coarseSystemInvOp_comp_coarseSystemOp (N : ℕ) (G : H →L[ℝ] H) :
 
 /-- Continuity condition across the sub-intervals `[T_n, T_{n+1}]` for the homogeneous Cauchy
 problem: `lam 0 = y0` (when `0 < N`) and `lam (n + 1) = F (lam n)` for all `n + 1 < N`. -/
+@[expose]
 def IsContinuityCondition (N : ℕ) (F : H →L[ℝ] H) (y0 : H) (lam : Fin N → H) : Prop :=
   (∀ h0 : 0 < N, lam ⟨0, h0⟩ = y0) ∧
     (∀ n : Fin N, ∀ hn : n.1 + 1 < N, lam ⟨n.1 + 1, hn⟩ = F (lam n))
@@ -348,6 +367,7 @@ theorem isContinuityCondition_def (N : ℕ) (F : H →L[ℝ] H) (y0 : H) (lam : 
 /-- Forced continuity condition across the sub-intervals `[T_n, T_{n+1}]` with sub-interval
 source contributions `fStep`: `lam 0 = y0` (when `0 < N`) and
 `lam (n + 1) = F (lam n) + fStep n` for all `n + 1 < N`. -/
+@[expose]
 def IsForcedContinuityCondition (N : ℕ) (F : H →L[ℝ] H) (y0 : H)
     (fStep : Fin (N - 1) → H) (lam : Fin N → H) : Prop :=
   (∀ h0 : 0 < N, lam ⟨0, h0⟩ = y0) ∧
@@ -476,6 +496,295 @@ theorem classicalSolution_solves_fineSystemOp [CompleteSpace H]
       ∀ z : PiLp 2 (fun _ : Fin N ↦ H), fineSystemOp N F z = systemRHS N y0 → z = x :=
   orbit_solves_fineSystemOp S T N y0 fun _ ht ↦ hu.eq_realOperator ht
 
+/-- Sub-interval Duhamel source vector `fStep : Fin (N - 1) → H` associated with a strongly
+continuous semigroup `S` and forcing term `f : ℝ → H` on `[0, T]`:
+`fStep n = ∫ s in Ioc (T_n) (T_{n+1}), S.realOperator (T_{n+1} - s) (f s)`. -/
+@[expose]
+def forcedSubintervalSource (S : TauCeti.Semigroups.StronglyContinuousSemigroup H)
+    (T : ℝ≥0) (N : ℕ) (f : ℝ → H) (n : Fin (N - 1)) : H :=
+  ∫ s in Set.Ioc (timeBreakpoint (T : ℝ) N n.1) (timeBreakpoint (T : ℝ) N (n.1 + 1)),
+    S.realOperator (timeBreakpoint (T : ℝ) N (n.1 + 1) - s) (f s)
+
+/-- Definitional expansion of `forcedSubintervalSource`. -/
+theorem forcedSubintervalSource_def (S : TauCeti.Semigroups.StronglyContinuousSemigroup H)
+    (T : ℝ≥0) (N : ℕ) (f : ℝ → H) (n : Fin (N - 1)) :
+    forcedSubintervalSource S T N f n =
+      ∫ s in Set.Ioc (timeBreakpoint (T : ℝ) N n.1) (timeBreakpoint (T : ℝ) N (n.1 + 1)),
+        S.realOperator (timeBreakpoint (T : ℝ) N (n.1 + 1) - s) (f s) :=
+  rfl
+
+/-- Vanishing forcing gives zero sub-interval Duhamel source. -/
+@[simp, grind =]
+theorem forcedSubintervalSource_zero (S : TauCeti.Semigroups.StronglyContinuousSemigroup H)
+    (T : ℝ≥0) (N : ℕ) :
+    forcedSubintervalSource S T N 0 = 0 := by
+  ext n
+  simp [forcedSubintervalSource_def]
+
+private lemma duhamel_timeBreakpoint_succ [CompleteSpace H]
+    (S : TauCeti.Semigroups.StronglyContinuousSemigroup H)
+    (T : ℝ≥0) (N : ℕ) {f : ℝ → H}
+    (hf : MeasureTheory.LocallyIntegrableOn f (Set.Ici 0))
+    (n : ℕ) (hn : n + 1 < N) :
+    S.duhamel f (timeBreakpoint (T : ℝ) N (n + 1)) =
+      S (subintervalStepNNReal T N) (S.duhamel f (timeBreakpoint (T : ℝ) N n)) +
+        forcedSubintervalSource S T N f ⟨n, Nat.lt_pred_of_succ_lt hn⟩ := by
+  set t0 := timeBreakpoint (T : ℝ) N n
+  set t1 := timeBreakpoint (T : ℝ) N (n + 1)
+  set Δt : ℝ≥0 := subintervalStepNNReal T N
+  have ht0 : 0 ≤ t0 := timeBreakpoint_nonneg T.coe_nonneg N n
+  have hdt : 0 ≤ (Δt : ℝ) := Δt.coe_nonneg
+  have ht1_eq : t1 = t0 + (Δt : ℝ) := by
+    simp [t1, t0, Δt, timeBreakpoint_succ, coe_subintervalStepNNReal]
+  have ht01 : t0 ≤ t1 := by linarith
+  have hf_int1 : MeasureTheory.IntegrableOn f (Set.Ioc 0 t1) :=
+    (hf.integrableOn_compact_subset
+      (Set.Icc_subset_Ici_self : Set.Icc 0 t1 ⊆ Set.Ici 0) isCompact_Icc).mono_set
+      Set.Ioc_subset_Icc_self
+  have hf_int0 : MeasureTheory.IntegrableOn f (Set.Ioc 0 t0) :=
+    hf_int1.mono_set (Set.Ioc_subset_Ioc_right ht01)
+  have hduhamel1 :
+      MeasureTheory.IntegrableOn (fun s ↦ S.realOperator (t1 - s) (f s)) (Set.Ioc 0 t1) :=
+    S.integrableOn_realOperator_sub_apply hf_int1
+  have hduhamel0 :
+      MeasureTheory.IntegrableOn (fun s ↦ S.realOperator (t0 - s) (f s)) (Set.Ioc 0 t0) :=
+    S.integrableOn_realOperator_sub_apply hf_int0
+  have hint_0t0 :
+      MeasureTheory.IntegrableOn (fun s ↦ S.realOperator (t1 - s) (f s)) (Set.Ioc 0 t0) :=
+    hduhamel1.mono_set (Set.Ioc_subset_Ioc_right ht01)
+  have hint_t0t1 :
+      MeasureTheory.IntegrableOn (fun s ↦ S.realOperator (t1 - s) (f s)) (Set.Ioc t0 t1) :=
+    hduhamel1.mono_set (Set.Ioc_subset_Ioc_left ht0)
+  have hsplit : S.duhamel f t1 =
+      (∫ s in Set.Ioc 0 t0, S.realOperator (t1 - s) (f s)) +
+        ∫ s in Set.Ioc t0 t1, S.realOperator (t1 - s) (f s) := by
+    rw [S.duhamel_def,
+      ← Set.Ioc_union_Ioc_eq_Ioc (show (0 : ℝ) ≤ t0 by linarith) ht01]
+    exact MeasureTheory.setIntegral_union (Set.Ioc_disjoint_Ioc_of_le le_rfl)
+      measurableSet_Ioc hint_0t0 hint_t0t1
+  have hleft :
+      (∫ s in Set.Ioc 0 t0, S.realOperator (t1 - s) (f s)) =
+        S Δt (S.duhamel f t0) := by
+    have hcongr :
+        (∫ s in Set.Ioc 0 t0, S.realOperator (t1 - s) (f s)) =
+          ∫ s in Set.Ioc 0 t0, S Δt (S.realOperator (t0 - s) (f s)) := by
+      refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+      have hts : 0 ≤ t0 - s := sub_nonneg.mpr hs.2
+      rw [show t1 - s = (Δt : ℝ) + (t0 - s) by linarith [ht1_eq],
+        S.realOperator_add (Δt : ℝ) (t0 - s) hdt hts, ContinuousLinearMap.comp_apply,
+        S.realOperator_coe]
+    rw [hcongr, (S Δt).integral_comp_comm hduhamel0.integrable, S.duhamel_def]
+  rw [hsplit, hleft, forcedSubintervalSource_def]
+
+/-- For any mild solution `u` of the inhomogeneous (forced) autonomous Cauchy problem
+`∂ₜu - A u = f`, `u(0) = y0` (`TauCeti.Semigroups.IsForcedMildSolution`), the time-grid
+evaluation vector `x` at `timeBreakpoint T N n` equals Duhamel's formula on the grid, satisfies
+`IsForcedContinuityCondition`, and is the unique solution of the forced multiple-shooting
+linear system `fineSystemOp N (S Δt) x = forcedSystemRHS N y0 (forcedSubintervalSource S T N f)`.
+-/
+theorem forcedMildSolution_solves_fineSystemOp [CompleteSpace H]
+    (S : TauCeti.Semigroups.StronglyContinuousSemigroup H)
+    (T : ℝ≥0) (N : ℕ) (y0 : H) {f u : ℝ → H}
+    (hu : TauCeti.Semigroups.IsForcedMildSolution S.generator f y0 u) :
+    let Δt : ℝ≥0 := subintervalStepNNReal T N
+    let F : H →L[ℝ] H := S Δt
+    let fStep : Fin (N - 1) → H := forcedSubintervalSource S T N f
+    let x : PiLp 2 (fun _ : Fin N ↦ H) :=
+      WithLp.toLp 2 (fun n : Fin N ↦ u (timeBreakpoint (T : ℝ) N n))
+    (∀ n : Fin N, x n = S ((n : ℕ) * Δt) y0 + S.duhamel f (timeBreakpoint (T : ℝ) N n)) ∧
+      IsForcedContinuityCondition N F y0 fStep (WithLp.ofLp x) ∧
+      fineSystemOp N F x = forcedSystemRHS N y0 fStep ∧
+      ∀ z : PiLp 2 (fun _ : Fin N ↦ H),
+        fineSystemOp N F z = forcedSystemRHS N y0 fStep → z = x := by
+  set Δt : ℝ≥0 := subintervalStepNNReal T N
+  set F : H →L[ℝ] H := S Δt
+  set fStep : Fin (N - 1) → H := forcedSubintervalSource S T N f
+  set x : PiLp 2 (fun _ : Fin N ↦ H) :=
+    WithLp.toLp 2 (fun n : Fin N ↦ u (timeBreakpoint (T : ℝ) N n))
+  have hx_eq : ∀ n : Fin N,
+      x n = S ((n : ℕ) * Δt) y0 + S.duhamel f (timeBreakpoint (T : ℝ) N n) := fun n ↦ by
+    have hnonneg : 0 ≤ timeBreakpoint (T : ℝ) N n := timeBreakpoint_nonneg T.coe_nonneg N n
+    have htime : timeBreakpoint (T : ℝ) N n = (((n : ℕ) * Δt : ℝ≥0) : ℝ) := by
+      rw [timeBreakpoint_def, NNReal.coe_mul, NNReal.coe_natCast, coe_subintervalStepNNReal]
+    change u (timeBreakpoint (T : ℝ) N n) =
+      S ((n : ℕ) * Δt) y0 + S.duhamel f (timeBreakpoint (T : ℝ) N n)
+    rw [hu.eq_realOperator_add_duhamel hnonneg, htime, S.realOperator_coe]
+  have hcont : IsForcedContinuityCondition N F y0 fStep (WithLp.ofLp x) := by
+    refine ⟨fun h0 ↦ ?_, fun n hn ↦ ?_⟩
+    · change u (timeBreakpoint (T : ℝ) N 0) = y0
+      rw [timeBreakpoint_zero]
+      exact hu.apply_zero
+    · change x ⟨n.1 + 1, hn⟩ = F (x n) + fStep ⟨n.1, Nat.lt_pred_of_succ_lt hn⟩
+      rw [hx_eq ⟨n.1 + 1, hn⟩, hx_eq n]
+      have hsem : S (((n.1 + 1 : ℕ) : ℝ≥0) * Δt) y0 = F (S ((n.1 : ℝ≥0) * Δt) y0) := by
+        rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_comm ((n.1 : ℝ≥0) * Δt) Δt,
+          S.map_add, ContinuousLinearMap.comp_apply]
+      have hdu :
+          S.duhamel f (timeBreakpoint (T : ℝ) N (n.1 + 1)) =
+            F (S.duhamel f (timeBreakpoint (T : ℝ) N n.1)) +
+              fStep ⟨n.1, Nat.lt_pred_of_succ_lt hn⟩ :=
+        duhamel_timeBreakpoint_succ S T N hu.locallyIntegrableOn n.1 hn
+      dsimp only [Fin.val_mk]
+      rw [hsem, hdu, map_add]
+      abel
+  have hsolve : fineSystemOp N F x = forcedSystemRHS N y0 fStep :=
+    (isForcedContinuityCondition_iff_fineSystemOp N F y0 fStep x).mp hcont
+  refine ⟨hx_eq, hcont, hsolve, fun z hz ↦ ?_⟩
+  have hinv := DFunLike.congr_fun (coarseSystemInvOp_comp_coarseSystemOp N F)
+  have hzx : coarseSystemInvOp N F (fineSystemOp N F z) =
+      coarseSystemInvOp N F (fineSystemOp N F x) := by
+    rw [hz, hsolve]
+  simpa [coarseSystemOp_def, fineSystemOp_def] using
+    (hinv z).symm.trans (hzx.trans (hinv x))
+
+/-- Sub-interval Cauchy formulation (Eqs. (2) and (3) in Section 2): given sub-interval
+mild solutions `y n` on `[T_n, T_{n+1}]` of `∂ₜy_n - A y_n = f` with initial values
+`y n (T_n) = lam n`, the sub-interval continuity condition (`lam 0 = y0` and
+`lam (n + 1) = y n (T_{n+1})`) holds if and only if `WithLp.toLp 2 lam` solves
+`fineSystemOp N (S Δt) x = forcedSystemRHS N y0 (forcedSubintervalSource S T N f)`. -/
+theorem subintervalMildSolution_continuity_iff_fineSystemOp [CompleteSpace H]
+    (S : TauCeti.Semigroups.StronglyContinuousSemigroup H)
+    (T : ℝ≥0) (N : ℕ) (y0 : H) {f : ℝ → H}
+    (hf : MeasureTheory.LocallyIntegrableOn f (Set.Ici 0))
+    (lam : Fin N → H) (y : Fin (N - 1) → ℝ → H)
+    (hy_cont : ∀ n : Fin (N - 1),
+      ContinuousOn (y n) (Set.Icc (timeBreakpoint (T : ℝ) N n.1)
+        (timeBreakpoint (T : ℝ) N (n.1 + 1))))
+    (hy_init : ∀ n : Fin (N - 1), y n (timeBreakpoint (T : ℝ) N n.1) = lam ⟨n.1, by omega⟩)
+    (hy_mild : ∀ n : Fin (N - 1),
+      ∀ t ∈ Set.Icc (timeBreakpoint (T : ℝ) N n.1) (timeBreakpoint (T : ℝ) N (n.1 + 1)),
+        ∃ hdom :
+          (∫ s in Set.Ioc (timeBreakpoint (T : ℝ) N n.1) t, y n s) ∈ S.generator.domain,
+          S.generator ⟨∫ s in Set.Ioc (timeBreakpoint (T : ℝ) N n.1) t, y n s, hdom⟩ =
+            y n t - y n (timeBreakpoint (T : ℝ) N n.1) -
+              ∫ s in Set.Ioc (timeBreakpoint (T : ℝ) N n.1) t, f s) :
+    ((∀ h0 : 0 < N, lam ⟨0, h0⟩ = y0) ∧
+      ∀ n : Fin N, ∀ hn : n.1 + 1 < N,
+        lam ⟨n.1 + 1, hn⟩ =
+          y ⟨n.1, Nat.lt_pred_of_succ_lt hn⟩ (timeBreakpoint (T : ℝ) N (n.1 + 1))) ↔
+      fineSystemOp N (S (subintervalStepNNReal T N)) (WithLp.toLp 2 lam) =
+        forcedSystemRHS N y0 (forcedSubintervalSource S T N f) := by
+  set Δt : ℝ≥0 := subintervalStepNNReal T N
+  set F : H →L[ℝ] H := S Δt
+  set fStep : Fin (N - 1) → H := forcedSubintervalSource S T N f
+  have hy_end : ∀ (n : Fin N) (hn : n.1 + 1 < N),
+      y ⟨n.1, Nat.lt_pred_of_succ_lt hn⟩ (timeBreakpoint (T : ℝ) N (n.1 + 1)) =
+        F (lam n) + fStep ⟨n.1, Nat.lt_pred_of_succ_lt hn⟩ := fun n hn ↦ by
+    set k : Fin (N - 1) := ⟨n.1, Nat.lt_pred_of_succ_lt hn⟩
+    set t0 := timeBreakpoint (T : ℝ) N k.1
+    set t1 := timeBreakpoint (T : ℝ) N (k.1 + 1)
+    have ht0 : 0 ≤ t0 := timeBreakpoint_nonneg T.coe_nonneg N k.1
+    have ht1_eq : t1 = t0 + (Δt : ℝ) := by
+      simp [t1, t0, Δt, timeBreakpoint_succ, coe_subintervalStepNNReal]
+    have ht01 : t0 ≤ t1 := by linarith [Δt.coe_nonneg]
+    have hf_int : MeasureTheory.IntegrableOn f (Set.Ioc t0 t1) :=
+      (hf.integrableOn_compact_subset
+        (fun _ hx ↦ ht0.trans hx.1 : Set.Icc t0 t1 ⊆ Set.Ici 0) isCompact_Icc).mono_set
+        Set.Ioc_subset_Icc_self
+    have hduh := S.eqOn_realOperator_sub_add_setIntegral_of_generator_setIntegral_eq
+      hf_int (hy_cont k) (hy_mild k) (⟨ht01, le_rfl⟩ : t1 ∈ Set.Icc t0 t1)
+    dsimp only at hduh
+    rw [hduh, show t1 - t0 = (Δt : ℝ) by linarith [ht1_eq], S.realOperator_coe,
+      hy_init k]
+    rfl
+  rw [← isForcedContinuityCondition_iff_fineSystemOp N F y0 fStep (WithLp.toLp 2 lam),
+    isForcedContinuityCondition_def]
+  constructor
+  · rintro ⟨h0, hstep⟩
+    refine ⟨h0, fun n hn ↦ ?_⟩
+    rw [WithLp.ofLp_toLp, hstep n hn, hy_end n hn]
+  · rintro ⟨h0, hstep⟩
+    refine ⟨h0, fun n hn ↦ ?_⟩
+    have hs := hstep n hn
+    rw [WithLp.ofLp_toLp, ← hy_end n hn] at hs
+    exact hs
+
+/-- Two-parameter evolution family `U : ℝ → ℝ → H →L[ℝ] H` generated by a possibly
+time-dependent linear differential operator `A(t, ·)` in Eq. (1): `U t t = id` and
+`U t r ∘L U r s = U t s` for all `s ≤ r ≤ t`. -/
+@[expose]
+def IsEvolutionFamily (U : ℝ → ℝ → H →L[ℝ] H) : Prop :=
+  (∀ t : ℝ, U t t = ContinuousLinearMap.id ℝ H) ∧
+    ∀ s r t : ℝ, s ≤ r → r ≤ t → U t r ∘L U r s = U t s
+
+/-- Definitional expansion of `IsEvolutionFamily`. -/
+theorem isEvolutionFamily_def (U : ℝ → ℝ → H →L[ℝ] H) :
+    IsEvolutionFamily U ↔
+      (∀ t : ℝ, U t t = ContinuousLinearMap.id ℝ H) ∧
+        ∀ s r t : ℝ, s ≤ r → r ≤ t → U t r ∘L U r s = U t s :=
+  Iff.rfl
+
+/-- Every strongly continuous semigroup `S` induces a two-parameter evolution family
+`(t, s) ↦ S.realOperator (t - s)`. -/
+theorem isEvolutionFamily_realOperator
+    (S : TauCeti.Semigroups.StronglyContinuousSemigroup H) :
+    IsEvolutionFamily (fun t s ↦ S.realOperator (t - s)) := by
+  refine ⟨fun t ↦ by simp, fun s r t hsr hrt ↦ ?_⟩
+  rw [← S.realOperator_add (t - r) (r - s) (sub_nonneg.mpr hrt) (sub_nonneg.mpr hsr),
+    sub_add_sub_cancel]
+
+/-- For a two-parameter evolution family `U` generated by `A(t, ·)` on `[0, T]` (`0 ≤ T`) whose
+sub-interval propagators `U (T_{n+1}) (T_n)` agree with a single step propagator `F` (the
+autonomous / shift-invariant reduction in Section 2), `U (T_m) (T_n) = F ^ (m - n)` for all
+`n ≤ m < N`, and any trajectory `u` satisfying the sub-interval Duhamel variation-of-constants
+relation `u (T_{n+1}) = U (T_{n+1}) (T_n) (u (T_n)) + fStep n` with `u 0 = y0` uniquely solves
+`fineSystemOp N F x = forcedSystemRHS N y0 fStep`. -/
+theorem evolutionFamily_solves_fineSystemOp
+    (U : ℝ → ℝ → H →L[ℝ] H) (hU : IsEvolutionFamily U)
+    {T : ℝ} (hT : 0 ≤ T) (N : ℕ) (F : H →L[ℝ] H)
+    (hstep_eq : ∀ n : ℕ, n + 1 < N →
+      U (timeBreakpoint T N (n + 1)) (timeBreakpoint T N n) = F)
+    (y0 : H) (fStep : Fin (N - 1) → H) (u : ℝ → H)
+    (hu0 : u 0 = y0)
+    (hvar : ∀ (n : ℕ) (hn : n + 1 < N),
+      u (timeBreakpoint T N (n + 1)) =
+        U (timeBreakpoint T N (n + 1)) (timeBreakpoint T N n) (u (timeBreakpoint T N n)) +
+          fStep ⟨n, Nat.lt_pred_of_succ_lt hn⟩) :
+    let x : PiLp 2 (fun _ : Fin N ↦ H) :=
+      WithLp.toLp 2 (fun n : Fin N ↦ u (timeBreakpoint T N n))
+    (∀ n m : ℕ, n ≤ m → m < N →
+      U (timeBreakpoint T N m) (timeBreakpoint T N n) = F ^ (m - n)) ∧
+      IsForcedContinuityCondition N F y0 fStep (WithLp.ofLp x) ∧
+      fineSystemOp N F x = forcedSystemRHS N y0 fStep ∧
+      ∀ z : PiLp 2 (fun _ : Fin N ↦ H),
+        fineSystemOp N F z = forcedSystemRHS N y0 fStep → z = x := by
+  have hcomp : ∀ n m : ℕ, n ≤ m → m < N →
+      U (timeBreakpoint T N m) (timeBreakpoint T N n) = F ^ (m - n) := by
+    intro n m hnm
+    refine Nat.le_induction ?_ ?_ m hnm
+    · intro _
+      rw [Nat.sub_self, pow_zero, hU.1 (timeBreakpoint T N n)]
+      rfl
+    · intro k hnk ih hk1
+      have hkN : k < N := Nat.lt_of_succ_lt hk1
+      have hle1 : timeBreakpoint T N n ≤ timeBreakpoint T N k := by
+        rw [timeBreakpoint_def, timeBreakpoint_def]
+        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hnk) (subintervalStep_nonneg hT N)
+      have hle2 : timeBreakpoint T N k ≤ timeBreakpoint T N (k + 1) := by
+        rw [timeBreakpoint_def, timeBreakpoint_def]
+        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.le_succ k))
+          (subintervalStep_nonneg hT N)
+      rw [← hU.2 _ _ _ hle1 hle2, hstep_eq k hk1, ih hkN,
+        show k + 1 - n = (k - n) + 1 by omega, pow_succ']
+      rfl
+  set x : PiLp 2 (fun _ : Fin N ↦ H) :=
+    WithLp.toLp 2 (fun n : Fin N ↦ u (timeBreakpoint T N n))
+  have hcont : IsForcedContinuityCondition N F y0 fStep (WithLp.ofLp x) := by
+    refine ⟨fun _ ↦ by change u (timeBreakpoint T N 0) = y0; rw [timeBreakpoint_zero, hu0],
+      fun n hn ↦ ?_⟩
+    change u (timeBreakpoint T N (n.1 + 1)) =
+      F (u (timeBreakpoint T N n.1)) + fStep ⟨n.1, Nat.lt_pred_of_succ_lt hn⟩
+    rw [hvar n.1 hn, hstep_eq n.1 hn]
+  have hsolve : fineSystemOp N F x = forcedSystemRHS N y0 fStep :=
+    (isForcedContinuityCondition_iff_fineSystemOp N F y0 fStep x).mp hcont
+  refine ⟨hcomp, hcont, hsolve, fun z hz ↦ ?_⟩
+  have hinv := DFunLike.congr_fun (coarseSystemInvOp_comp_coarseSystemOp N F)
+  have hzx : coarseSystemInvOp N F (fineSystemOp N F z) =
+      coarseSystemInvOp N F (fineSystemOp N F x) := by
+    rw [hz, hsolve]
+  simpa [coarseSystemOp_def, fineSystemOp_def] using
+    (hinv z).symm.trans (hzx.trans (hinv x))
+
 end MultipleShootingSystem
 
 section PararealRecurrence
@@ -484,6 +793,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Coordinatewise Parareal predictor–corrector update mapping `u` to `uNext` with `uNext 0 = y0`
 and `uNext (n + 1) = G (uNext n) + F (u n) - G (u n)`. -/
+@[expose]
 def pararealSchemeStep (F G : H →L[ℝ] H) (y0 : H) {N : ℕ} (u : Fin N → H) : Fin N → H :=
   NumericalAnalysis.MultipleShooting.pararealStep F G y0 u
 
@@ -519,6 +829,7 @@ theorem pararealSchemeStep_mk_succ (F G : H →L[ℝ] H) (y0 : H) {N : ℕ}
 
 /-- Preconditioned Richardson algebraic Parareal step
 `x ↦ x + coarseSystemInvOp N G (rhs - fineSystemOp N F x)` on `PiLp 2 (fun _ : Fin N ↦ H)`. -/
+@[expose]
 def pararealAlgebraicStep (N : ℕ) (F G : H →L[ℝ] H)
     (rhs x : PiLp 2 (fun _ : Fin N ↦ H)) : PiLp 2 (fun _ : Fin N ↦ H) :=
   NumericalAnalysis.MultipleShooting.pararealPrecondStep N F G rhs x
@@ -579,6 +890,7 @@ theorem pararealAlgebraicStep_iterate_eq_exact (N : ℕ) (F G : H →L[ℝ] H) (
 /-- Literal printed Parareal recurrence in which all three right-hand side terms carry the
 updated iterate `uNext n`: `uNext 0 = y0` and
 `uNext (n + 1) = G (uNext n) + F (uNext n) - G (uNext n)`. -/
+@[expose]
 def literalPrintedPararealStep (F G : H →L[ℝ] H) (y0 : H) :
     ∀ {N : ℕ}, (Fin N → H) → (Fin N → H)
   | _, _, i => Nat.rec y0 (fun _ acc ↦ G acc + F acc - G acc) (i : ℕ)

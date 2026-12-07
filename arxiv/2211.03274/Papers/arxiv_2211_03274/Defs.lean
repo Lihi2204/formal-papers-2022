@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yang Liu and Robert J. B. Goudie, "A General Framework for Cutting Feedback within Modularised
-Bayesian Inference", arXiv:2211.03274 (v1), https://arxiv.org/abs/2211.03274 (published in J R Stat
+Bayesian Inference", arXiv:2211.03274 (v3), https://arxiv.org/abs/2211.03274 (published in J R Stat
 Soc Series B Stat Methodol (2025) 87(4):1171-1199, https://doi.org/10.1093/jrsssb/qkaf012).
 Original paper copyright (c) 2022-2025 Yang Liu and Robert J. B. Goudie, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import PaperLib.Statistics.Causal.DSeparation
 
 This module formalizes the foundational graph-theoretic definitions and identities of Sections 2.1,
 2.2, and 2.3.1 of Yang Liu and Robert J. B. Goudie, *"A General Framework for Cutting Feedback
-within Modularised Bayesian Inference"* (`arXiv:2211.03274v1`), under standard Lean axioms:
+within Modularised Bayesian Inference"* (`arXiv:2211.03274v3`), under standard Lean axioms:
 
 1. **Set-level DAG operators (Section 2.1)**: external parent sets `dagParents` ($\mathrm{pa}(B)$),
    external child sets `dagChildren` ($\mathrm{ch}(B)$), and external ancestor sets `dagAncestors`

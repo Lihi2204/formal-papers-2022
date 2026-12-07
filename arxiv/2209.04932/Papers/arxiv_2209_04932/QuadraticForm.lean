@@ -31,10 +31,10 @@ Section 2.3) under standard Lean axioms.
 Source file: `main.tex` (`arXiv:2209.04932`, Section 2.3):
 - Quadratic/linear/constant decomposition and polarization: `quadPart`, `linPart`, `constPart`,
   `eq_quadPart_add_linPart_add_constPart`, `quadBilinForm`, `poly_polarization_eq`.
-- Definition `\label{Essential rank of a quadratic form}` (line 348): `diagQuad`, `IsDiagQuad`,
+- Definition 2.8 (essential rank of a quadratic form, line 348): `diagQuad`, `IsDiagQuad`,
   `quadEssentialRank`, `bilinEssentialRank`.
-- Lemma `\label{The Essential rank of a quadratic form is at least the essential rank of the
-  associated bilinear form}` (line 350): `quadEssentialRank_le_bilinEssentialRank`.
+- Lemma 2.9 (essential rank of a quadratic form vs. associated bilinear form, line 350):
+  `quadEssentialRank_le_bilinEssentialRank`.
 -/
 
 public section

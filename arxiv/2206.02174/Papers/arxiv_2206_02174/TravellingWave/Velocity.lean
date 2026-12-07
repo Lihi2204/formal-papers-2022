@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -24,7 +24,7 @@ Integrability of the screened Biot–Savart kernel `qgswVelocityKernel`, perpend
 representation of the Lamb dipole velocity `qgswVelocity (oddExtendSecond (lambVorticity lam W))`,
 and cocompact velocity decay `(1.2)` (`\label{1.33}`) from Shanfa Lai, Guolin Qin, and Weicheng
 Zhan, *Existence and Stability of the Lamb Dipoles for the Quasi-Geostrophic Shallow-Water
-Equations* (`main.tex`, `arXiv:2206.02174v1`), proved under standard
+Equations* (`main.tex`, `arXiv:2206.02174v2`), proved under standard
 Lean axioms:
 
 1. **Biot–Savart kernel integrability** (`integrable_qgswVelocityKernel`): proof that
@@ -40,7 +40,7 @@ Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`):
+* `main.tex` (`arXiv:2206.02174v2`):
   - Section 1.1 (`(1.1)` / `\label{1.1}`) and Section 1.2 (`(1.2)` / `\label{1.33}`):
     `integrable_qgswVelocityKernel`, `qgswVelocity_oddExtendSecond_lambVorticity`, `lambVelocity`,
     `tendsto_qgswVelocity_oddExtendSecond_lambVorticity_cocompact`,

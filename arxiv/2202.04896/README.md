@@ -1,4 +1,6 @@
-# Faulty Isogenies: A New Kind of Leakage (`arXiv:2202.04896v1`)
+# Faulty Isogenies: A New Kind of Leakage (`arXiv:2202.04896v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Faulty isogenies: a new kind of leakage* by Gora Adj,
 Jesús-Javier Chi-Domínguez, Víctor Mateu, and Francisco Rodríguez-Henríquez.
@@ -7,7 +9,7 @@ Jesús-Javier Chi-Domínguez, Víctor Mateu, and Francisco Rodríguez-Henríquez
 
 All references below are to the compiled LaTeX source of Gora Adj, Jesús-Javier Chi-Domínguez,
 Víctor Mateu, and Francisco Rodríguez-Henríquez, *Faulty isogenies: a new kind of leakage*,
-`arXiv:2202.04896v1` (2022-02-10 source). All Lean declarations referenced below reside in
+`arXiv:2202.04896v2` (2022-02-10 source). All Lean declarations referenced below reside in
 `namespace Papers.arxiv_2202_04896`.
 
 1. **Montgomery $j$-invariant formula (`preliminaries.tex`, `eq:jinvariant`)**
@@ -127,7 +129,7 @@ Víctor Mateu, and Francisco Rodríguez-Henríquez, *Faulty isogenies: a new kin
 - **Author(s)**: Gora Adj, Jesús-Javier Chi-Domínguez, Víctor Mateu, Francisco Rodríguez-Henríquez
 - **Copyright**: Copyright © 2022 Gora Adj, Jesús-Javier Chi-Domínguez, Víctor Mateu, Francisco
   Rodríguez-Henríquez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.04896 (`arXiv:2202.04896v1`, 2022-02-10 LaTeX source);
+- **Source**: https://arxiv.org/abs/2202.04896 (`arXiv:2202.04896v2`, 2022-02-10 LaTeX source);
   arXiv math.NT (2022).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -141,7 +143,7 @@ Víctor Mateu, and Francisco Rodríguez-Henríquez, *Faulty isogenies: a new kin
 
 ## Scope
 
-All mathematical statements in `arXiv:2202.04896v1` are formalized and proved in Lean 4 under
+All mathematical statements in `arXiv:2202.04896v2` are formalized and proved in Lean 4 under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all declarations
 scoped inside `namespace Papers.arxiv_2202_04896`:
 

@@ -52,7 +52,7 @@ formula at $z = 1$ expressing $\left.\frac{\partial}{\partial z}\right|_{z=1}
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.03329v1`), Section 5
+`main.tex` (`arXiv:2202.03329v2`), Section 5
 (, lines 555, 562, 570, 587, 631--645): identity `\eqref{eqn_bphiid}`,
 $B_\phi(-1; q) = \phi(q)$, `\eqref{phi_ABCD}`, the bivariate identity
 $A_\phi(z; q) + B_\phi(-z^{-1}; q) = D_\phi(z; q)$, the Jacobi triple product rewrite of

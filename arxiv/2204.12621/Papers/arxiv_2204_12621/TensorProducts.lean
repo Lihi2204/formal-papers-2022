@@ -25,7 +25,7 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Schmidt
 # Tensor-Product RKHS Embeddings, SVD Rearrangements, and Hyperbolic-Cross Counting
 
 Preparation for Section 8 (`Example \ref{ex:tp}`, `main.tex` L1603--1639) of Dolbeault, Krieg, and
-Ullrich (`arXiv:2204.12621v1`), proved under standard Lean axioms:
+Ullrich (`arXiv:2204.12621v2`), proved under standard Lean axioms:
 
 1. **Tensor-product Hilbert basis and separability**: `inner_finPureTensor`,
    `finTensorHilbertBasis`, and `separableSpace_finTensorProdSpace` on `RKHS.FinTensorProdSpace`.
@@ -41,7 +41,7 @@ Ullrich (`arXiv:2204.12621v1`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2204.12621v1`, Section 8,
+From `main.tex` (`arXiv:2204.12621v2`, Section 8,
  L1603--1639).
 
 ## Formalization Notes

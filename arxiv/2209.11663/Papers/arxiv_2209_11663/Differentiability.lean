@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarina M. Sutter, Klaas J. H. Giesbertz,
    "One-body reduced density-matrix functional theory for the canonical ensemble",
-   arXiv:2209.11663 (v1), https://arxiv.org/abs/2209.11663, DOI:
+   arXiv:2209.11663 (v3), https://arxiv.org/abs/2209.11663, DOI:
    https://doi.org/10.1103/PhysRevA.107.022210. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.Differentiability
 
 This module completes the formalization of canonical-ensemble one-body reduced density-matrix
 functional theory (1RDMFT) at finite basis size `Nb` and inverse temperature `β > 0` under
-standard Lean axioms, following Sutter and Giesbertz (`arXiv:2209.11663v1`, Sections III–VI).
+standard Lean axioms, following Sutter and Giesbertz (`arXiv:2209.11663v3`, Sections III–VI).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ standard Lean axioms, following Sutter and Giesbertz (`arXiv:2209.11663v1`, Sect
 
 ## Source correspondence
 
-- `CanonicalRDMFT.tex` (`arXiv:2209.11663v1`):
+- `CanonicalRDMFT.tex` (`arXiv:2209.11663v3`):
   - Section III, Eqs. (14)–(15) (,
     lines 324–338): `equilibriumHelmholtz_eq_csInf_universalFunctional`,
     `equilibriumHelmholtz_isLeast_universalFunctional`.
@@ -85,12 +85,12 @@ standard Lean axioms, following Sutter and Giesbertz (`arXiv:2209.11663v1`, Sect
 
 ## Formalization Notes
 
-- In `arXiv:2209.11663v1`, Section IV, Eqs. (19)–(20) (lines 384–387) write the open 1RDM sets
+- In `arXiv:2209.11663v3`, Section IV, Eqs. (19)–(20) (lines 384–387) write the open 1RDM sets
   `𝒩_{N,+}` and `𝒩_{N,-}` without repeating the particle-number normalization `tr(γ) = N` from
   Eqs. (6a)–(6b) (whereas Section V, line 533 explicitly identifies `𝒩_{N,±}` as the relative
   interior of `𝒩̄_{N,±}` inside `(N / Nb) • 1 + 𝒱`). Without `tr(γ) = N`, `𝒩_{N,±} = 𝒱_{N,±}` in
   Theorem V.2(i) fails, as certified by `openNRepresentable1RDMs_trace_constraint_counterexample`.
-- In `arXiv:2209.11663v1`, Section V, Theorem V.1 (lines 472–482) states nonemptiness of
+- In `arXiv:2209.11663v3`, Section V, Theorem V.1 (lines 472–482) states nonemptiness of
   `∂_L f(x)` for any `x ∈ M` rather than `x ∈ intrinsicInterior ℝ M`; on boundary points of `M`,
   `∂_L f(x)` can be empty, as certified on `𝒩̄_{1,+}` (`Nb = 2`) by
   `affineSubdifferential_boundary_empty_counterexample`.

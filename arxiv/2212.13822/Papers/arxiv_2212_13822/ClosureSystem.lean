@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Pitois, Mohammed Haddad, Hamida Seba, Olivier Togni, "Hypergraphs with Polynomial
-Representation: Introducing r-splits", arXiv:2212.13822 (v1), https://arxiv.org/abs/2212.13822.
+Representation: Introducing r-splits", arXiv:2212.13822 (v3), https://arxiv.org/abs/2212.13822.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ and $r$-Cross-Freeness
 
 This module formalizes Section 1.2 (Definitions 4–5, Lemmas 4–5, Example 2) and Section 3
 definitions (Definitions 7–10, Lemma 11) of Pitois, Haddad, Seba, and Togni,
-*Hypergraphs with Polynomial Representation: Introducing $r$-splits* (`arXiv:2212.13822v1`),
+*Hypergraphs with Polynomial Representation: Introducing $r$-splits* (`arXiv:2212.13822v3`),
 using `Hypergraph V` (`PaperLib.Combinatorics.Hypergraph.Defs`) and `ClosureOperator`
 (`Mathlib.Order.Closure`).
 

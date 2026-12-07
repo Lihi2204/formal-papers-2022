@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Moumanti Podder, Dhruv Bhasin,
    "Combinatorial games on Galton-Watson trees involving several-generation-jump moves",
-   arXiv:2205.02124 (v1), https://arxiv.org/abs/2205.02124, DOI:
+   arXiv:2205.02124 (v3), https://arxiv.org/abs/2205.02124, DOI:
    https://doi.org/10.2140/cnt.2024.13.1. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -43,7 +43,7 @@ $\mathbb{N}$ satisfying $0 < \mu(\{0\}) < 1$ (without finite offspring-mean assu
 
 ## Source correspondence
 
-`Paper_draft_after_RSA_review.tex` (`arXiv:2205.02124v1`):
+`Paper_draft_after_RSA_review.tex` (`arXiv:2205.02124v3`):
 Theorem `\ref{main:avg_dur}` (L310--312) and `\S 10` (`\label{sec:avg_dur}`, L1136--1182).
 
 ## Formalization Notes

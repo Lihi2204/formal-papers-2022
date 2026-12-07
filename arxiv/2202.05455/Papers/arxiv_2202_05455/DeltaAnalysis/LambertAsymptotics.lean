@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Deepest nodes in marked
-   ordered trees", arXiv:2202.05455 (v1), https://arxiv.org/abs/2202.05455. Original paper
+   ordered trees", arXiv:2202.05455 (v2), https://arxiv.org/abs/2202.05455. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.NumberTheory.ZetaValues
 This module evaluates the improper Laplace integral `laplace_lambert_integral` and proves the
 uniform second-order Euler–Maclaurin trapezoidal bound `trapezoidal_lambert_bound` for the
 Lambert series `∑_{k ≥ 1} k e^{-4kw} / (1 - e^{-kw})` in the right half-plane
-(`arXiv:2202.05455v1`, Section 4).
+(`arXiv:2202.05455v2`, Section 4).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Lambert series `∑_{k ≥ 1} k e^{-4kw} / (1 - e^{-kw})` in the right half-plan
 ## Source correspondence
 
 Section 4 (`\section{Asymptotics}`) of Helmut Prodinger, "Deepest nodes in marked ordered trees",
-`arXiv:2202.05455v1`.
+`arXiv:2202.05455v2`.
 
 ## Formalization Notes
 

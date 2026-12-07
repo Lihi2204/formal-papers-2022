@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Integral.Bind
 # Correlation Measures and Transition Kernels on the Discrete Radon Cone `𝕂(ℝ^d)`
 
 This module formalizes Section 4.2 of *Classical gases with singular densities*
-(`arXiv:2212.11902v1`), constructing the pre-kernel `conePreKernel` and its unique kernel
+(`arXiv:2212.11902v3`), constructing the pre-kernel `conePreKernel` and its unique kernel
 extension `coneKernel : 𝕂(ℝ^d) ⇝ 𝕂_0(ℝ^d)`, kernel integration formulas, the correlation measure
 `coneCorrelationMeasure`, and the finite-local-moment characterization of local finiteness
 on `𝕂_0(ℝ^d)`, all proved under standard Lean axioms.
@@ -67,7 +67,7 @@ on `𝕂_0(ℝ^d)`, all proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 4.2, lines 1141–1189):
+- `main.tex` (`arXiv:2212.11902v3`, Section 4.2, lines 1141–1189):
   - Definition 4.16 (`\label{pre-kernel}`, lines 1146–1153): `conePreKernel`,
     `conePreKernel_lt_top_of_isCompactMarkConeSet`,
     `errata_def4_16_conePreKernel_eq_top_on_bounded`.

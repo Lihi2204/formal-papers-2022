@@ -1,5 +1,7 @@
 # Mutual Information Learned Classifiers (`arXiv:2210.01000v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Jirong Yi, Qiaosheng Zhang, Zhen Chen, Qiao Liu,
 and Wei Shao, *Mutual Information Learned Classifiers: an Information-theoretic Viewpoint of
 Training Deep Learning Classification Systems* (`arXiv:2210.01000v1`).

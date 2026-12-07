@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikashkali Midya, "Topological directed
-   amplification", arXiv:2206.11879 (v1), https://arxiv.org/abs/2206.11879, DOI:
+   amplification", arXiv:2206.11879 (v2), https://arxiv.org/abs/2206.11879, DOI:
    https://doi.org/10.1103/PhysRevA.106.053513. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,10 +29,10 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
-# Group Velocity, Nonlinear Laser Array, and Passive PT Lattice (`arXiv:2206.11879v1`)
+# Group Velocity, Nonlinear Laser Array, and Passive PT Lattice (`arXiv:2206.11879v2`)
 
 Formalization of Sections V, VI, and VII of Bikashkali Midya, *Topological directed amplification*
-(`arXiv:2206.11879v1`, Physical Review A 106, 053513, 2022), verified entirely under standard
+(`arXiv:2206.11879v2`, Physical Review A 106, 053513, 2022), verified entirely under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Section V (Group velocity & transient time)**: complex derivative of `pbcCurve`, identity
@@ -70,7 +70,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2206.11879v1`):
+- `manuscript.tex` (`arXiv:2206.11879v2`):
   - Sec. V, Eq.: `hasDerivAt_pbcCurve` through `tendsto_transientTime_atTop`.
   - Sec. VI, Eq. (`228`): `contDiff_laserRhs` through `norm_sq_rightEdgeGauge_bounds`.
   - Sec. VII: `ptLattice_commutator_conjTranspose_apply_zero_one` through

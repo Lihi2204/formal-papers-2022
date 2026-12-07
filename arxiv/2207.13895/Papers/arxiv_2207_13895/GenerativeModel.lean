@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xue Gong, Desmond J. Higham, Konstantinos
-   Zygalakis, "Generative Hypergraph Models and Spectral Embedding", arXiv:2207.13895 (v1),
+   Zygalakis, "Generative Hypergraph Models and Spectral Embedding", arXiv:2207.13895 (v2),
    https://arxiv.org/abs/2207.13895. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 # Generative Hypergraph Models and Likelihood Equivalence
 
 Section 5 (, , Remark 5.1) and line 784 of Gong, Higham, and
-Zygalakis (`arXiv:2207.13895v1`) on `Hypergraph V`: `edgeProb`, `hypergraphLikelihood`,
+Zygalakis (`arXiv:2207.13895v2`) on `Hypergraph V`: `edgeProb`, `hypergraphLikelihood`,
 `nullLogLikelihood`, `hypergraphLogLikelihood`, Theorem 5.1 and Remark 5.1,
 `randomHyperedgeMeasure`, `prob_mem_randomHyperedgeMeasure`, `iIndepFun_mem_randomHyperedgeMeasure`,
 `expectedHyperedgeCount`, Bernoulli edge-indicator `ProbabilityTheory.variance`, and

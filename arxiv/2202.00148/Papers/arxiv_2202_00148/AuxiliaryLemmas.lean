@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xhevat Z. Krasniqi,
 "On the degree of approximation of continuous functions by a linear transformation of their Fourier
-series", arXiv:2202.00148 (v1), https://arxiv.org/abs/2202.00148 (Communications in Mathematics 30
+series", arXiv:2202.00148 (v2), https://arxiv.org/abs/2202.00148 (Communications in Mathematics 30
 (2022), no. 1, 37-53, DOI: 10.46298/cm.9273). Original paper copyright (c) 2022 Xhevat Z. Krasniqi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -33,7 +33,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes Section 2 (Auxiliary Results, Lemmas 6–9) of Xhevat Z. Krasniqi, *On the
 degree of approximation of continuous functions by a linear transformation of their Fourier series*
-(`arXiv:2202.00148v1`), including Chandra's mediate-function integral estimates for `t⁻¹ ω(t, f)`
+(`arXiv:2202.00148v2`), including Chandra's mediate-function integral estimates for `t⁻¹ ω(t, f)`
 and `ω(t, f)`, Lenski–Szal's weighted Dirichlet kernel bound, and Krasniqi's weighted
 rest-bounded-variation and head-bounded-variation upper bounds for the matrix kernel `K_n(t)`.
 

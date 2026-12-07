@@ -16,8 +16,8 @@ public import Papers.arxiv_2206_09788.FourHodgeFormulae
 # `(1 + 3)`-Dimensional Differential Forms and 3D Spatial Hodge Star Identities
 
 Formalization of the `(1 + 3)`-dimensional differential form constructors and 3D Euclidean
-Hodge star identities of Appendix A.3 (, equations
-`\eqref{adaptedcoordframe}`–`\eqref{E3hat*}`, `\eqref{adr2}`–`\eqref{dV2}`) of Fecko (2024):
+Hodge star identities of Appendix A.3 (equations
+`Eq. (119)`–`Eq. (130)`, `Eq. (146)`–`Eq. (148)`) of Fecko (2024):
 
 1. Covector-wedge and basis-wedge identities (`wedgeCovector_constOfIsEmpty_one`,
    `oneFormOfCovector_spatial_eq_spatialBasisWedge`,
@@ -26,7 +26,7 @@ Hodge star identities of Appendix A.3 (, equations
    `vecDotDS` (`a · dS`), and `spatialVol3` (`dV = e¹ ∧ e² ∧ e³`), with algebraic
    properties, spatiality predicates, and frame volume decomposition `ω = e⁰ ∧ dV`
    (`frameVolumeForm_eq_wedge_spatialVol3`).
-3. 3D Euclidean Hodge star identities `\eqref{E3hat*}` (`spatialHodgeStarAt_const_three`,
+3. 3D Euclidean Hodge star identities `Eq. (130)` (`spatialHodgeStarAt_const_three`,
    `spatialHodgeStarAt_vecDotDr`, `spatialHodgeStarAt_vecDotDS`,
    `spatialHodgeStarAt_smul_spatialVol3`).
 -/
@@ -87,7 +87,7 @@ theorem wedgeCovector_spatial_eq_spatialBasisWedge {n : ℕ}
     oneFormOfCovector_apply]
   ring
 
-/-- The spatial `1`-form `a · dr = a₀ e¹ + a₁ e² + a₂ e³` (`\eqref{adr}`, `\eqref{adr2}`). -/
+/-- The spatial `1`-form `a · dr = a₀ e¹ + a₁ e² + a₂ e³` (`Eq. (126)`, `Eq. (146)`). -/
 def vecDotDr (e : Basis (Fin 4) ℝ V) (a : Fin 3 → ℝ) : V [⋀^Fin 1]→L[ℝ] ℝ :=
   a 0 • oneFormOfCovector (continuousDualBasis e 1) +
     a 1 • oneFormOfCovector (continuousDualBasis e 2) +
@@ -110,7 +110,7 @@ theorem vecDotDr_eq_sum_spatialBasisWedge (e : Basis (Fin 4) ℝ V) (a : Fin 3 �
   rfl
 
 /-- The spatial `2`-form `a · dS = a₀ (e² ∧ e³) + a₁ (e³ ∧ e¹) + a₂ (e¹ ∧ e²)`
-(`\eqref{adS}`, `\eqref{adS2}`). -/
+(`Eq. (127)`, `Eq. (147)`). -/
 def vecDotDS (e : Basis (Fin 4) ℝ V) (a : Fin 3 → ℝ) : V [⋀^Fin 2]→L[ℝ] ℝ :=
   a 0 • ContinuousAlternatingMap.wedgeCovector (continuousDualBasis e 2)
       (oneFormOfCovector (continuousDualBasis e 3)) +
@@ -138,7 +138,7 @@ theorem vecDotDS_eq_sum_spatialBasisWedge (e : Basis (Fin 4) ℝ V) (a : Fin 3 �
   simp only [← wedgeCovector_spatial_eq_spatialBasisWedge e]
   rfl
 
-/-- The spatial volume `3`-form `dV = e¹ ∧ e² ∧ e³` (`\eqref{dV}`, `\eqref{dV2}`). -/
+/-- The spatial volume `3`-form `dV = e¹ ∧ e² ∧ e³` (`Eq. (129)`, `Eq. (148)`). -/
 def spatialVol3 (e : Basis (Fin 4) ℝ V) : V [⋀^Fin 3]→L[ℝ] ℝ :=
   ContinuousAlternatingMap.wedgeCovector (continuousDualBasis e 1)
     (ContinuousAlternatingMap.wedgeCovector (continuousDualBasis e 2)
@@ -272,7 +272,7 @@ private lemma spatialHodgeStarAt_basis1_cyclic (e : Basis (Fin 4) ℝ V) (i j k 
        module), smul_smul, Nat.factorial_two]
   norm_num
 
-/-- `\eqref{E3hat*}` (1): `*̂(f) = f • dV` in 3D Euclidean space. -/
+/-- `Eq. (130)` (1): `*̂(f) = f • dV` in 3D Euclidean space. -/
 theorem spatialHodgeStarAt_const_three (e : Basis (Fin 4) ℝ V) (f : ℝ) :
     spatialHodgeStarAt e (by decide : 0 + 3 = 3)
         (ContinuousAlternatingMap.constOfIsEmpty ℝ V (Fin 0) f) =
@@ -282,7 +282,7 @@ theorem spatialHodgeStarAt_const_three (e : Basis (Fin 4) ℝ V) (f : ℝ) :
     ext v; simp
   rw [hc, spatialHodgeStarAt_smul, spatialHodgeStarAt_const, spatialVol3_eq_spatialVolumeForm]
 
-/-- `\eqref{E3hat*}` (2): `*̂(a · dr) = a · dS` in 3D Euclidean space. -/
+/-- `Eq. (130)` (2): `*̂(a · dr) = a · dS` in 3D Euclidean space. -/
 theorem spatialHodgeStarAt_vecDotDr (e : Basis (Fin 4) ℝ V) (a : Fin 3 → ℝ) :
     spatialHodgeStarAt e (by decide : 1 + 2 = 3) (vecDotDr e a) = vecDotDS e a := by
   rw [vecDotDr_eq_sum_spatialBasisWedge, vecDotDS_eq_sum_spatialBasisWedge,
@@ -292,14 +292,14 @@ theorem spatialHodgeStarAt_vecDotDr (e : Basis (Fin 4) ℝ V) (a : Fin 3 → ℝ
     spatialHodgeStarAt_basis1_cyclic e 1 2 0 (Or.inr (Or.inl rfl)),
     spatialHodgeStarAt_basis1_cyclic e 2 0 1 (Or.inr (Or.inr rfl))]
 
-/-- `\eqref{E3hat*}` (3): `*̂(a · dS) = a · dr` in 3D Euclidean space. -/
+/-- `Eq. (130)` (3): `*̂(a · dS) = a · dr` in 3D Euclidean space. -/
 theorem spatialHodgeStarAt_vecDotDS (e : Basis (Fin 4) ℝ V) (a : Fin 3 → ℝ) :
     spatialHodgeStarAt e (by decide : 2 + 1 = 3) (vecDotDS e a) = vecDotDr e a := by
   rw [← spatialHodgeStarAt_vecDotDr e a]
   simpa using spatialHodgeStarAt_spatialHodgeStarAt e (by decide : 1 + 2 = 3)
     (isSpatialForm_vecDotDr e a)
 
-/-- `\eqref{E3hat*}` (4): `*̂(f • dV) = f` in 3D Euclidean space. -/
+/-- `Eq. (130)` (4): `*̂(f • dV) = f` in 3D Euclidean space. -/
 theorem spatialHodgeStarAt_smul_spatialVol3 (e : Basis (Fin 4) ℝ V) (f : ℝ) :
     spatialHodgeStarAt e (by decide : 3 + 0 = 3) (f • spatialVol3 e) =
       ContinuousAlternatingMap.constOfIsEmpty ℝ V (Fin 0) f := by

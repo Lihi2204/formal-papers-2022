@@ -18,11 +18,11 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import TauCeti.Probability.Distributions.ChiSquared.Basic
 
 /-!
-# Empirical Covariance Vectors, Kronecker Matrices, and Test Statistics (`arXiv:2203.10405v1`)
+# Empirical Covariance Vectors, Kronecker Matrices, and Test Statistics (`arXiv:2203.10405v2`)
 
 This module formalizes the vector/matrix carriers, Kronecker product identities (Remark 1,
 `\label{rmk:Kronecker}`), and omnibus Box–Pierce and Ljung–Box test statistics of Andrey Sarantsev,
-*"IID Time Series Testing"* (`arXiv:2203.10405v1`):
+*"IID Time Series Testing"* (`arXiv:2203.10405v2`):
 
 1. **Theoretical and Limiting Covariance / Correlation Matrices** (Section 2, lines 142–208):
    * `theoreticalCovMatrix` ($\mathcal{Q}$), `limitingCovMatrix` ($\mathbf{Q}$, eq. (8)

@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2201_02663.ExtremalPrimeFactorization
+public import Papers.arxiv_2201_02663.PrimePowerTail
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 

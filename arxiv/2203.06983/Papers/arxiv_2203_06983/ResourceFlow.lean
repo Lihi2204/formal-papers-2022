@@ -68,7 +68,7 @@ matrix `y : V → V → ℝ`, renewable resource demands `r : V → ℝ`, and av
   dummy source/sink project network `G(V, E)` and forbidden sets `F_m`.
 - `paper.tex`, Section 3:
   transitive closure `T(E ∪ X_m)` (`transClosureDigraph`), resource-flow capacity and
-  conservation constraints (–; `IsSingleResourceFlow`),
+  conservation constraints (Eqs. (12)–(14), `paper.tex:143-145`; `IsSingleResourceFlow`),
   and equivalence between resource-flow feasibility and absence of forbidden antichains.
 
 ## Formalization Notes
@@ -76,7 +76,7 @@ matrix `y : V → V → ℝ`, renewable resource demands `r : V → ℝ`, and av
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_06983
 
@@ -88,12 +88,12 @@ variable {V : Type*}
 
 /-- The transitive closure digraph `transClosureDigraph G` on `V`, whose arcs `(u, v)` are pairs
 connected by a positive-length directed walk `Relation.TransGen G.Adj u v`. -/
-def transClosureDigraph (G : Digraph V) : Digraph V where
+@[expose] def transClosureDigraph (G : Digraph V) : Digraph V where
   Adj u v := Relation.TransGen G.Adj u v
 
 /-- Definitional unfolding of `transClosureDigraph`. -/
 lemma transClosureDigraph_def (G : Digraph V) :
-    transClosureDigraph G = ⟨Relation.TransGen G.Adj⟩ := rfl
+    transClosureDigraph G = ⟨Relation.TransGen G.Adj⟩ := by rfl
 
 /-- Adjacency in `transClosureDigraph G` is positive-length reachability in `G`. -/
 @[simp, grind =] theorem transClosureDigraph_adj (G : Digraph V) (u v : V) :
@@ -182,7 +182,7 @@ noncomputable def transClosureIndicator (G : Digraph V) (i j : V) : ℝ :=
 /-- Definitional unfolding of `transClosureIndicator`. -/
 lemma transClosureIndicator_def (G : Digraph V) (i j : V) :
     transClosureIndicator G i j =
-      @ite ℝ (Relation.TransGen G.Adj i j) (Classical.dec _) 1 0 := rfl
+      @ite ℝ (Relation.TransGen G.Adj i j) (Classical.dec _) 1 0 := by rfl
 
 /-- On a reachable pair `(i, j)`, `transClosureIndicator G i j` equals `1`. -/
 @[simp] theorem transClosureIndicator_of_transGen {G : Digraph V} {i j : V}

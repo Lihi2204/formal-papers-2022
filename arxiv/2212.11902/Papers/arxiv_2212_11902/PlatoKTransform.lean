@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 # The `K`-Transform, Coherent States, and `⋆`-Convolution on Plato Space
 
 This module formalizes Definitions 3.4, 3.7, Propositions 3.5 and 3.8, and Example 3.6 of
-*Classical gases with singular densities* (`arXiv:2212.11902v1`):
+*Classical gases with singular densities* (`arXiv:2212.11902v3`):
 
 - Finite subconfigurations `FinSub`, `K`-transform `kTransformPi` / `kTransformPiENN`, Möbius
   inverse `kTransformInvPi`, Proposition 3.5 (1)–(5), and counterexample
@@ -32,13 +32,13 @@ This module formalizes Definitions 3.4, 3.7, Propositions 3.5 and 3.8, and Examp
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 3.1, lines 513–568).
+- `main.tex` (`arXiv:2212.11902v3`, Section 3.1, lines 513–568).
 
 ## Formalization Notes
 
-- Proposition 3.5(3) (`arXiv:2212.11902v1`, lines 534–537): `K⁻¹` on bounded measurable cylinder
+- Proposition 3.5(3) (`arXiv:2212.11902v3`, lines 534–537): `K⁻¹` on bounded measurable cylinder
   functions need not be uniformly bounded; see `errata_prop3_5_kTransformInvPi_not_bdd`.
-- Example 3.6 (`arXiv:2212.11902v1`, lines 544–553): `e_ℒ(f)` need not be uniformly bounded when
+- Example 3.6 (`arXiv:2212.11902v3`, lines 544–553): `e_ℒ(f)` need not be uniformly bounded when
   `‖f‖_∞ > 1`; see `errata_example3_6_lebesguePoissonExp_not_bdd`.
 -/
 
@@ -706,7 +706,7 @@ private lemma not_isBoundedLocalSupportPi_of_unbounded {d : ℕ} {G : FinitePlat
     · simp only [indicator_of_notMem hmem, mul_zero] at h1; exact h1.trans hC.le
   linarith
 
-/-- Source erratum witness for Proposition 3.5(3) (`arXiv:2212.11902v1`, lines 534–537): for every
+/-- Source erratum witness for Proposition 3.5(3) (`arXiv:2212.11902v3`, lines 534–537): for every
 `d > 0`, the bounded measurable cylinder function `F(γ) = (-1)^{|γ ∩ Λ|}` satisfies `|F(γ)| ≤ 1`,
 yet `(K⁻¹ F)(γ_n) = (-2)^n` on `n`-point configurations in `Λ`, so `K⁻¹ F ∉ B_ls(Π_0)`. -/
 theorem errata_prop3_5_kTransformInvPi_not_bdd {d : ℕ} (hd : 0 < d) :
@@ -910,7 +910,7 @@ theorem isBoundedLocalSupportPi_lebesguePoissonExp_of_abs_le_one {d : ℕ}
       (FinitePlatoSpace.mem_toFinset.mpr hpγ) (image_eq_zero_of_notMem_tsupport hpf)
     simp [h0, indicator_of_notMem hγ]
 
-/-- Source erratum witness for Example 3.6 (`arXiv:2212.11902v1`, lines 544–553): for every
+/-- Source erratum witness for Example 3.6 (`arXiv:2212.11902v3`, lines 544–553): for every
 `d > 0`, there exists `f : C_c(PhaseSpace d, ℝ)` with `e_ℒ(f) ∉ B_ls(Π_0)`. -/
 theorem errata_example3_6_lebesguePoissonExp_not_bdd {d : ℕ} (hd : 0 < d) :
     ∃ f : C_c(PhaseSpace d, ℝ), ¬ IsBoundedLocalSupportPi (lebesguePoissonExp f) := by

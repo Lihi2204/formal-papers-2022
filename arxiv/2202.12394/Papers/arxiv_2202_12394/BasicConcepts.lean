@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitri Martila, Stefan Groote, "Evaluation
-   of the Gauss integral", arXiv:2202.12394 (v1), https://arxiv.org/abs/2202.12394, DOI:
+   of the Gauss integral", arXiv:2202.12394 (v2), https://arxiv.org/abs/2202.12394, DOI:
    https://doi.org/10.3390/stats5020032. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalizes Section 2 (*Basic concepts*, `gauss.tex` lines 84–146) and Section 3 (*Simple
 extensions*, `gauss.tex` lines 147–191) of Dmitri Martila and Stefan Groote, *Evaluation of the
-Gauss integral* (`arXiv:2202.12394v1`): 2D square Fubini factorization of $P^2(t)$, polar disk
+Gauss integral* (`arXiv:2202.12394v2`): 2D square Fubini factorization of $P^2(t)$, polar disk
 evaluation $I^2(R) = 1 - e^{-R^2/2}$ and monotonicity, inscribed/circumscribed disk-square
 inclusions, effective width $k(t) \in (1, \sqrt{4/\pi}) \subset (1, \sqrt{2})$, Pólya bounds
 $P_m(t) < P(t) < P_M(t)$, Shenton's (1954) bounds and range comparison, and $N$-exponential

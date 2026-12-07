@@ -1,16 +1,18 @@
 # On the Erdős–Tuza–Valtr Conjecture
 
-Lean 4 formalization of **Jineon Baek**, *On the Erdős-Tuza-Valtr Conjecture* (`arXiv:2206.04260v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Jineon Baek**, *On the Erdős-Tuza-Valtr Conjecture* (`arXiv:2206.04260v2`).
 
 ## Source & Attribution
 
 - **Title**: *On the Erdős-Tuza-Valtr Conjecture*
 - **Author(s)**: Jineon Baek (Department of Mathematics, University of Michigan)
 - **Copyright**: Copyright © 2022 Jineon Baek (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2206.04260](https://arxiv.org/abs/2206.04260) (`arXiv:2206.04260v1`, `arXiv:2206.04260`, posted 2022-06-09); arXiv math.CO (2022)
+- **Source**: [https://arxiv.org/abs/2206.04260](https://arxiv.org/abs/2206.04260) (`arXiv:2206.04260v2`, `arXiv:2206.04260`, posted 2022-06-09); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2206_04260.lean` and `Papers/arxiv_2206_04260/*.lean`) and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from `arXiv:2206.04260v1`.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2206_04260.lean` and `Papers/arxiv_2206_04260/*.lean`) and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from `arXiv:2206.04260v2`.
 - **Non-Endorsement Notice**: No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
@@ -29,7 +31,7 @@ All formalized theorems, propositions, lemmas, and corollaries are proved in **L
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2206.04260v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2206.04260v2`) | Lean Module | Key Declarations |
 | :--- | :--- | :--- |
 | Umbrella export | `Papers/arxiv_2206_04260.lean` | Re-exports all six paper modules below |
 | §1 Introduction (Conjectures 1–2, Theorems 1.5 & 1.7, Figure 1) | `PaperLib/Geometry/Convex/Position/{Defs,Slopes,Hull,ErdosSzekeres,Extremal}.lean` | `EuclideanSpace.IsInConvexPositionSet`, `EuclideanSpace.IsPlanarGeneralPosition`, `EuclideanSpace.IsPlanarCap`, `EuclideanSpace.IsPlanarCup`, `EuclideanSpace.erdos_szekeres_cups_caps`, `EuclideanSpace.etvStatement_mono`, `EuclideanSpace.erdosSzekeresConjecture_iff_erdosTuzaValtrConjecture` |
@@ -39,22 +41,22 @@ All formalized theorems, propositions, lemmas, and corollaries are proved in **L
 | §5 Interweaved laced cups (Lemmas 5.1–5.3, Definition 5.4, Lemmas 5.6–5.7, Definition 5.8, Lemma 5.9, Theorem 5.10, Theorem 2.7, Conjecture 5) | `Papers/arxiv_2206_04260/LacedCups.lean` | `Configuration.hasWeakABGon_of_shared_endpoint`, `Configuration.hasWeakABGon_of_areInterweaved_isLaced`, `Configuration.exists_interweaved_laced_of_flanking_cups`, `Configuration.pS_le_qS`, `Configuration.exists_interweaved_laced_of_pS_qS`, `SlopeLabeling.row_nonempty`, `Configuration.exists_interweaved_laced_of_card_eq`, `Configuration.exists_four_cap_or_n_cup_or_weakABGon`, `InterweavedLacedConjecture` |
 | §1 Main Theorem (Theorem 1.6, Figure 2), §2 exact extremal identities (Theorem 2.6), Figures 3–4 benchmarks & non-vacuity witnesses | `Papers/arxiv_2206_04260/MainTheorem.lean` | `maxCapCupFreeSize_eq_choose`, `setErdosTuzaValtrNumber_four`, `exists_planarCap_four_or_planarNGon`, `etvNumber_four_eq_choose`, `etvStatement_four`, `etvStatement_four_right`, `exists_planar_realizable_witness_all_n`, `figExampleConfig` |
 
-See [Formalization Notes](#formalization-notes) for two minor statement discrepancies noted during formalization of `arXiv:2206.04260v1`.
+See [Formalization Notes](#formalization-notes) for two minor statement discrepancies noted during formalization of `arXiv:2206.04260v2`.
 
 ## Formalization Notes
 
-The following two minor statement discrepancies were noted in the compiled LaTeX source (`main.tex`) of Jineon Baek, *On the Erdős-Tuza-Valtr Conjecture* (`arXiv:2206.04260v1`, posted 2022-06-09). Neither affects any subsequent proof or main conclusion of the paper.
+The following two minor statement discrepancies were noted in the compiled LaTeX source (`main.tex`) of Jineon Baek, *On the Erdős-Tuza-Valtr Conjecture* (`arXiv:2206.04260v2`, posted 2022-06-09). Neither affects any subsequent proof or main conclusion of the paper.
 
 ### 1. Leftmost vs. Rightmost Vertex in the $\alpha$-Statistic Remark
 
-- **Source location**: `arXiv:2206.04260v1`, Section 3 (`main.tex`, lines 601–608, Definition 3.4, specifically line 605).
+- **Source location**: `arXiv:2206.04260v2`, Section 3 (`main.tex`, lines 601–608, Definition 3.4, specifically line 605).
 - **Discrepancy**: After defining $\alpha_i(p)$ as the maximum length of a cup that *ends* with the point $p$ and an edge of slope label at most $i$ (or $\alpha_i(p) = 1$ when no such cup exists), line 605 remarks: *"In particular, the rightmost point $p$ has the value $\alpha^i(p) = 1$ for any $i$."* Because $\alpha_i(p)$ maximizes over cups whose right endpoint (maximum vertex) is $p$, it is instead the *leftmost* vertex of $S$ that admits no cup of size at least $2$ ending at it and therefore satisfies $\alpha_i(p) = 1$ for all $i$. By contrast, in the paper's own 6-point 4-cap, 4-cup free planar configuration of Figures 3 and 4 ($a = b = 4$), the leftmost point $A = (-4, 0)$ has $(\alpha_1(A), \alpha_2(A)) = (1, 1)$, whereas the rightmost point $F = (4, 0)$ has $(\alpha_1(F), \alpha_2(F)) = (3, 3)$.
 - **Lean witness**: `Papers.arxiv_2206_04260.figExample_alphaCoord_max_ne_one` (`Papers/arxiv_2206_04260/MainTheorem.lean`) verifies on the realizable 6-point planar general-position configuration `figExampleConfig` (which is 4-cap free and 4-cup free) that the rightmost vertex `planarToLex figPtF` satisfies $\alpha_1 = 3 \ne 1$ and $\alpha_2 = 3 \ne 1$, while the leftmost vertex `planarToLex figPtA` satisfies $\alpha_1 = 1$ and $\alpha_2 = 1$ (see also the minimal 2-point witness `exists_alphaCoord_max_ne_one` in `Papers/arxiv_2206_04260/AlphaStatistic.lean`).
 - **Repaired statement**: `Papers.arxiv_2206_04260.SlopeLabeling.alphaCoord_min_eq_one` (`Papers/arxiv_2206_04260/AlphaStatistic.lean`) proves $\alpha_i(\min S) = 1$ for every $i$ on any nonempty configuration $S$.
 
 ### 2. Omitted Hypothesis $n \ge 4$ in Lemma 5.7
 
-- **Source location**: `arXiv:2206.04260v1`, Section 5 (`main.tex`, lines 999–1014, Lemma 5.7).
+- **Source location**: `arXiv:2206.04260v2`, Section 5 (`main.tex`, lines 999–1014, Lemma 5.7).
 - **Discrepancy**: Following Definition 5.4 (which sets $n \ge 3$ and defines $p_S$ and $q_S$), Lemma 5.7 states without assuming $n \ge 4$ that for any 4-cap, $n$-cup free configuration $S$ of size at least $\binom{n - 1}{2} + 1$, if an $(n - 2)$-cup in $S$ ends with $p_S$ and an $(n - 2)$-cup in $S$ starts with $q_S$, then $S$ contains a pair of interweaved laced $(n - 1)$-cups. Its proof on lines 1011–1012 handles the equality cases $p' = p_S$ and $q_S = q'$ by invoking Lemma 5.3 (lines 911–918), which explicitly requires $n \ge 4$. At $n = 3$, any realizable 2-point planar general-position configuration $S$ has size $2 = \binom{3 - 1}{2} + 1$, is 4-cap free and 3-cup free, and admits 1-cups ($(3 - 2)$-cups, explicitly permitted by Definition 2.2 on line 326) ending at $p_S$ and starting at $q_S$, yet contains no pair of interweaved 2-cups because interweaving $p < q \le r < s$ requires at least three distinct vertices. In Theorem 5.10, the base case $n = 3$ (size $\binom{2}{2} + 2 = 3$) is proved directly on line 1055 and Lemma 5.7 is invoked on line 1065 solely inside the inductive step where $n \ge 4$ (line 1058), so Theorem 5.10, Theorem 2.7, and Theorem 1.6 are completely unaffected.
 - **Lean witness**: `Papers.arxiv_2206_04260.realizable_counterexample_lem_david_three` (`Papers/arxiv_2206_04260/MainTheorem.lean`) verifies on the realizable 2-point planar general-position configuration `lemDavidCounterexampleConfig` at $n = 3$ that $|S| = \binom{3 - 1}{2} + 1 = 2$, $S$ is 4-cap free and 3-cup free, $(3 - 2)$-cups exist ending at $p_S$ and starting at $q_S$, and no pair of interweaved cups exists in $S$ (see also `exists_counterexample_lem_david_three` in `Papers/arxiv_2206_04260/LacedCups.lean`).
 - **Repaired statement**: `Papers.arxiv_2206_04260.Configuration.exists_interweaved_laced_of_pS_qS` (`Papers/arxiv_2206_04260/LacedCups.lean`) proves Lemma 5.7 with the explicit hypothesis `4 ≤ n`.

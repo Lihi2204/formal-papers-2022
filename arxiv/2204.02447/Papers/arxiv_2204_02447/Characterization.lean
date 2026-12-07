@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the free part $\mathrm{Free}(X)$, root set $R_G(M)$, conjugacy class
 $\mathrm{Cl}(g)$, Proposition 3, Theorem 4, Corollary 5, and the
 subgroup inclusion remark (line 331) of Sebastián Barbieri, *Aperiodic subshifts of finite type on
-groups which are not finitely generated* (`arXiv:2204.02447v2`, *Proc. Amer. Math. Soc.* 151
+groups which are not finitely generated* (`arXiv:2204.02447v3`, *Proc. Amer. Math. Soc.* 151
 (2023), 3539–3543).
 
 ## Main declarations
@@ -52,7 +52,7 @@ groups which are not finitely generated* (`arXiv:2204.02447v2`, *Proc. Amer. Mat
 ## Source correspondence
 
 All references are to `CountableAperiodic.tex`
-(`arXiv:2204.02447v2`):
+(`arXiv:2204.02447v3`):
 - Lines 261–264 (`\mathrm{Free}(X)`, $R_G(M)$, $\mathrm{Cl}(g)$, SA equivalence):
   `freePart`, `isStronglyAperiodic_iff_freePart_eq`, `rootSet`, `conjClass`.
 - Lines 270–301 (Proposition 3):
@@ -68,7 +68,7 @@ All references are to `CountableAperiodic.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 
@@ -82,7 +82,7 @@ variable {G A : Type*} [Group G]
 
 /-- The **free part** of a configuration set `X : Set (G → A)`:
 `freePart X = {g : G | ∀ x ∈ X, leftShift g x ≠ x}`. -/
-def freePart (X : Set (G → A)) : Set G :=
+@[expose] def freePart (X : Set (G → A)) : Set G :=
   {g : G | ∀ x ∈ X, leftShift g x ≠ x}
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.freePart`. -/
@@ -118,7 +118,7 @@ theorem isStronglyAperiodic_iff_freePart_eq {X : Set (G → A)} (hne : X.Nonempt
 
 /-- The set of **roots** in `G` of a subset `M : Set G`:
 `rootSet M = {g : G | ∃ n : ℕ, 0 < n ∧ g ^ n ∈ M}`. -/
-def rootSet (M : Set G) : Set G :=
+@[expose] def rootSet (M : Set G) : Set G :=
   {g : G | ∃ n : ℕ, 0 < n ∧ g ^ n ∈ M}
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.rootSet`. -/
@@ -139,7 +139,7 @@ theorem subset_rootSet (M : Set G) : M ⊆ rootSet M :=
 
 /-- The **conjugacy class** of `g : G`:
 `conjClass g = {u : G | ∃ t : G, u = t * g * t⁻¹}`. -/
-def conjClass (g : G) : Set G :=
+@[expose] def conjClass (g : G) : Set G :=
   {u : G | ∃ t : G, u = t * g * t⁻¹}
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.conjClass`. -/

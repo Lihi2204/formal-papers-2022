@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2202.10267"
     source_category: "arxiv"
     arxiv: "2202.10267"
+    arxiv_version: "v1"
     doi: "10.5565/publmat6812411"
     venue: "Publicacions Matemàtiques"
     submitted_date: "2022-02-21"

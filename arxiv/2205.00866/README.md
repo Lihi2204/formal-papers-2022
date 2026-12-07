@@ -1,20 +1,22 @@
 # The Laplacians, Kirchhoff Index and Complexity of Linear Möbius and Cylinder Octagonal-Quadrilateral Networks
 
-Lean 4 formalization of **Jia-Bao Liu, Lu-Lu Fang, Qian Zheng, and Xin-Bei Peng**, *"The Laplacians, Kirchhoff index and complexity of linear Möbius and cylinder octagonal-quadrilateral networks"*, `arXiv:2205.00866v1` (2022).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Jia-Bao Liu, Lu-Lu Fang, Qian Zheng, and Xin-Bei Peng**, *"The Laplacians, Kirchhoff index and complexity of linear Möbius and cylinder octagonal-quadrilateral networks"*, `arXiv:2205.00866v2` (2022).
 
 ## Source & Attribution
 
 - **Title**: *The Laplacians, Kirchhoff index and complexity of linear Möbius and cylinder octagonal-quadrilateral networks*
 - **Author(s)**: Jia-Bao Liu, Lu-Lu Fang, Qian Zheng, Xin-Bei Peng
 - **Copyright**: Copyright © 2022 Jia-Bao Liu, Lu-Lu Fang, Qian Zheng, Xin-Bei Peng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.00866 (`arXiv:2205.00866v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2205.00866 (`arXiv:2205.00866v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2205.00866v1` (Sections 1–4 in full; Section 5 is concluding prose with no formal mathematical statements).
+- **Formalized version**: `arXiv:2205.00866v2` (Sections 1–4 in full; Section 5 is concluding prose with no formal mathematical statements).
 - **Canonical carriers**: Uses `SimpleGraph.kirchhoffIndex` (`PaperLib.Combinatorics.ElectricalNetwork.KirchhoffIndex`), `SimpleGraph.spanningTreeCount` (`PaperLib.Combinatorics.MatrixTree.SpectralKirchhoff`), and `SimpleGraph.wienerIndex` (`PaperLib.Combinatorics.SimpleGraph.WienerIndex`).
 - **Namespace**: All declarations reside in `namespace Papers.arxiv_2205_00866`, exported via `Papers/arxiv_2205_00866.lean`.
 
@@ -42,7 +44,7 @@ Let $L_n^{8,4}$ (`linearOctQuadGraph n`) denote the linear octagonal-quadrilater
 
 ## Module Structure & Source Correspondence
 
-| Source section / item (`arXiv:2205.00866v1`) | Module | Principal Lean declarations |
+| Source section / item (`arXiv:2205.00866v2`) | Module | Principal Lean declarations |
 |:--- |:--- |:--- |
 | Abstract & Section 1: $L_n^{8,4}$, opposite-edge identifications to $Q_n(8,4)$ & $Q'_n(8,4)$, vertex/edge counts, $Kf(G)$ (`SimpleGraph.kirchhoffIndex`), $\mathscr{L}(G)$ (`SimpleGraph.spanningTreeCount`), Section 3 Laplacian blocks | `Papers/arxiv_2205_00866/Defs.lean` | `kirchhoffIndex_eq_sum_sym2`, `kirchhoffIndex_fin_eq_sum_lt`, `OctQuadVertex`, `LinearOctQuadVertex`, `linearOctQuadGraph`, `mobiusOctQuadGraph`, `cylinderOctQuadGraph`, `mobiusOctQuadGraph_adj_iff_linearOctQuadGraph`, `cylinderOctQuadGraph_adj_iff_linearOctQuadGraph`, `card_octQuadVertex`, `card_linearOctQuadVertex`, `card_edgeFinset_linearOctQuadGraph`, `card_edgeFinset_mobiusOctQuadGraph`, `card_edgeFinset_cylinderOctQuadGraph`, `connected_linearOctQuadGraph`, `connected_mobiusOctQuadGraph`, `connected_cylinderOctQuadGraph`, `mobiusLapA`, `mobiusLapS`, `cylinderLapA`, `cylinderLapS`, `lapMatrix_mobiusOctQuadGraph`, `lapMatrix_cylinderOctQuadGraph` |
 | Section 2: Eqs. (2.2)–(2.4), Lemma 2.1 (block decomposition), Lemma 2.2 (Gutman–Mohar), Lemma 2.3 (complexity product), Lemma 2.4 ($C_n$ spectrum & $Kf(C_n)$) | `Papers/arxiv_2205_00866/Preliminaries.lean` | `involutionDecompP`, `charpoly_involutionBlockMatrix`, `charpoly_lapMatrix_of_involutive_aut`, `kirchhoffIndex_eq_card_mul_sum_inv_lapEigenvaluesAsc`, `complexity_eq_inv_card_mul_prod_lapEigenvaluesAsc`, `spectrum_lapMatrix_cycleGraph`, `kirchhoffIndex_cycleGraph` |
@@ -52,18 +54,18 @@ Let $L_n^{8,4}$ (`linearOctQuadGraph n`) denote the linear octagonal-quadrilater
 
 ## Formalization Notes
 
-Four minor display/boundary discrepancies in `arXiv:2205.00866v1` are documented below with compiling counterexamples and amended statements: the $+8n$ vs. $-8n$ linear term when halving Equations (4.15)–(4.16) in Theorem 4.2 / Equation (4.17), making the proof's $n \ge 2$ condition explicit in Theorem 4.1 ($W(Q_1(8,4)) = 50 \neq 52$), starting the spanning-tree eigenvalue product at $i = 2$ rather than $i = 1$ in Lemma 2.3, and the $+2$ vs. $-2$ denominator typo in Equation (3.11).
+Four minor display/boundary discrepancies in `arXiv:2205.00866v2` are documented below with compiling counterexamples and amended statements: the $+8n$ vs. $-8n$ linear term when halving Equations (4.15)–(4.16) in Theorem 4.2 / Equation (4.17), making the proof's $n \ge 2$ condition explicit in Theorem 4.1 ($W(Q_1(8,4)) = 50 \neq 52$), starting the spanning-tree eigenvalue product at $i = 2$ rather than $i = 1$ in Lemma 2.3, and the $+2$ vs. $-2$ denominator typo in Equation (3.11).
 
 All citations below refer to the compiled LaTeX source
 `The_Laplacians,_Kirchhoff_index_and_complexity_of_linear_M__bius_and_cylinder_octagonal-quadrilateral_networks.tex`
 of Jia-Bao Liu, Lu-Lu Fang, Qian Zheng, and Xin-Bei Peng, *"The Laplacians, Kirchhoff index and
-complexity of linear Möbius and cylinder octagonal-quadrilateral networks"*, `arXiv:2205.00866v1`
+complexity of linear Möbius and cylinder octagonal-quadrilateral networks"*, `arXiv:2205.00866v2`
 (2022). Every counterexample and amended statement below compiles under standard Lean axioms on
 connected finite simple graphs (`SimpleGraph`).
 
 ### 1. Theorem 4.2 and Equation (4.17) (Section 4, lines 833–856): $+8n$ vs. $-8n$ in $W(Q'_n(8,4))$
 
-- **Compiled source (`arXiv:2205.00866v1`, Section 4, Theorem 4.2, lines 833–838, and Equation (4.17), lines 850–856)**:
+- **Compiled source (`arXiv:2205.00866v2`, Section 4, Theorem 4.2, lines 833–838, and Equation (4.17), lines 850–856)**:
   Theorem 4.2 and the final line of Equation (4.17) state the Wiener index of the cylinder
   octagonal-quadrilateral network $Q'_n(8,4)$ as
   $$W\big(Q'_n(8,4)\big) = 32n^3 + 16n^2 - 8n.$$
@@ -101,7 +103,7 @@ connected finite simple graphs (`SimpleGraph`).
 
 ### 2. Theorem 4.1 (Section 4, lines 802–831): Explicit $n \ge 2$ Bound for $W(Q_n(8,4))$
 
-- **Compiled source (`arXiv:2205.00866v1`, Section 4, Theorem 4.1, lines 802–806, and proof line 809)**:
+- **Compiled source (`arXiv:2205.00866v2`, Section 4, Theorem 4.1, lines 802–806, and proof line 809)**:
   Theorem 4.1 states
   $$W\big(Q_n(8,4)\big) = 32n^3 + 16n^2 + 4n$$
   without displaying a lower bound on $n$ in the theorem statement, while the opening sentence of
@@ -126,7 +128,7 @@ connected finite simple graphs (`SimpleGraph`).
 
 ### 3. Lemma 2.3 (Section 2, lines 187–192): Product Lower Index $i = 2$ vs. $i = 1$
 
-- **Compiled source (`arXiv:2205.00866v1`, Section 2, Lemma 2.3, lines 187–192)**:
+- **Compiled source (`arXiv:2205.00866v2`, Section 2, Lemma 2.3, lines 187–192)**:
   Under the paper's ascending Laplacian eigenvalue convention $0 = \mu_1 < \mu_2 \le \cdots \le \mu_n$
   (Section 1, line 88; Lemma 2.2, line 185), Lemma 2.3 displays the spanning-tree complexity as
   $$\mathscr{L}(G) = \frac{1}{n}\prod_{i=1}^{n} \mu_i.$$
@@ -134,7 +136,7 @@ connected finite simple graphs (`SimpleGraph`).
   Starting the product at $i = 1$ includes the zero Laplacian eigenvalue $\mu_1 = 0$, making the
   right-hand side identically $0$ for every nonempty graph, whereas a connected graph has at least
   one spanning tree. In the cited reference (H. Y. Chen and F. J. Zhang, *Discrete Appl. Math.* 155
-  (2007), 654–661) and in Section 3 of `arXiv:2205.00866v1` itself (proof of Theorem 3.4, lines
+  (2007), 654–661) and in Section 3 of `arXiv:2205.00866v2` itself (proof of Theorem 3.4, lines
   756–775), the product is taken over the $n - 1$ nonzero eigenvalues $i = 2, \dots, n$.
 - **Lean counterexample (`Papers/arxiv_2205_00866/Preliminaries.lean`)**:
   - `Papers.arxiv_2205_00866.prod_univ_lapEigenvaluesAsc_eq_zero` proves that the full product
@@ -149,7 +151,7 @@ connected finite simple graphs (`SimpleGraph`).
 
 ### 4. Equation (3.11) in the Proof of Lemma 3.1 (Section 3, line 618): Denominator $+2$ vs. $-2$
 
-- **Compiled source (`arXiv:2205.00866v1`, Section 3, Equation (3.11), line 618)**:
+- **Compiled source (`arXiv:2205.00866v2`, Section 3, Equation (3.11), line 618)**:
   Combining Claims 3 and 4 at the end of the proof of Lemma 3.1, Equation (3.11) displays
   $$\sum_{j=1}^{4n} \frac{1}{\beta_j} = \frac{9n\sqrt{14}}{14}\left(\frac{\mu^n - \nu^n}{\mu^n + \nu^n - 2}\right)$$
   for the eigenvalues $\beta_1, \dots, \beta_{4n}$ of the Möbius block $L_S$.

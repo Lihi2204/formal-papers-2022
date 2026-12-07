@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the foundational objects from Sections 2.1, 2.2, and 3.3 of
 Xinying Li and Yun Shang, *Improvement of quantum walk-based search algorithms in single
-marked vertex graphs* (`arXiv:2209.04162`):
+marked vertex graphs* (`arXiv:2209.04162v1`):
 
 * Absorbing Markov chain `P'` for a marked vertex set `M`, interpolated Markov chain
   `P(s) = (1 - s) P + s P'` for `s ∈ [0, 1]`, and the generalized interpolated walk framework
@@ -37,13 +37,13 @@ marked vertex graphs* (`arXiv:2209.04162`):
   (Krovi, Ambainis, and sequential walks; Table 1 & Remark 2, `main.tex:239-269`).
 * Irreducibility (`IsIrreducible`) and positive semidefiniteness (`IsPositiveSemidefinite`,
   the lazy-walk eigenvalue condition of `main.tex:138-140`), together with the fact that
-  `P.lazy` is always positive semidefinite.
+  `P.lazy` preserves irreducibility and reversibility and is always positive semidefinite.
 * Interpolated stationary distribution `π(s)` (`main.tex:598`), Krovi et al. Proposition 11
   (reversibility, stationarity, uniqueness for `s < 1`, and preservation of positive
   semidefiniteness for all `s ∈ [0, 1]`).
 * Discriminant matrix `D(P) = √(P ∘ Pᵀ)` (`main.tex:133`), quantum stationary state `|π⟩`,
   unmarked stationary state `|π̄⟩` (`main.tex:322`), interpolated `1`-eigenvector `|v₀(s)⟩`
-  (`eq:v0`, `main.tex:167`), its exact angular decomposition `cos θ(s) |π̄⟩ + sin θ(s) |g⟩`
+  (Eq. (2), `main.tex:167`), its exact angular decomposition `cos θ(s) |π̄⟩ + sin θ(s) |g⟩`
   (`main.tex:616`), and the inverse parameter map `s(θ) = (1 - π_g / sin² θ) / (1 - π_g)`
   (`main.tex:619`) on the valid range `θ ∈ [arcsin √π_g, π/2]`.
 -/
@@ -845,7 +845,7 @@ theorem interpAngle_mem_Icc {π : PMF V} {g : V} (hgpos : 0 < (π g).toReal)
     exact le_div_self hgpos.le hden_pos hden_le
   · exact Real.arcsin_le_pi_div_two _
 
-/-- **Exact angular decomposition of `|v₀(s)⟩ = |π(s)⟩`** (`eq:v0`, `main.tex:167, 616`):
+/-- **Exact angular decomposition of `|v₀(s)⟩ = |π(s)⟩`** (Eq. (2), `main.tex:167, 616`):
 `|π(s)⟩ = cos(θ(s)) |π̄⟩ + sin(θ(s)) |g⟩`. -/
 theorem quantumStationary_interpolated_eq_cos_sin [Fintype V] [DecidableEq V] {π : PMF V} {g : V}
     (hgpos : 0 < (π g).toReal) (hglt : (π g).toReal < 1)

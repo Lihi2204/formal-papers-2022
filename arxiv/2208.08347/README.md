@@ -1,14 +1,16 @@
-# `arXiv:2208.08347v1` — Periodic Integer Continued Fractions of $\sqrt{m}$ and Pell Equations
+# `arXiv:2208.08347v3` — Periodic Integer Continued Fractions of $\sqrt{m}$ and Pell Equations
 
-Complete Lean 4 formalization of Yoshinori Kanamura and Hyuga Yoshizaki, *Some periodic integer continued fraction expansions of $\sqrt{m}$ and application to the Pell equations* (`arXiv:2208.08347v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Yoshinori Kanamura and Hyuga Yoshizaki, *Some periodic integer continued fraction expansions of $\sqrt{m}$ and application to the Pell equations* (`arXiv:2208.08347v3`).
 
 All declarations live strictly inside `namespace Papers.arxiv_2208_08347` and are exported through [`Papers/arxiv-2208.08347.lean`](Papers/arxiv_2208_08347/).
 
 ## Scope
 
-- Every compiled definition, construction, lemma, proposition, theorem, corollary, and appendix calculation in Sections 1–5 and Appendix A of `arXiv:2208.08347v1` is formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`.
+- Every compiled definition, construction, lemma, proposition, theorem, corollary, and appendix calculation in Sections 1–5 and Appendix A of `arXiv:2208.08347v3` is formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`.
 - **Conditional theorem**: Proposition 5.5 (`RE_n = A_n` for all $n \ge 1$) is conditional on Weber's class number conjecture (Conjecture 5.4, $h_n = 1$ for all $n \ge 1$), formalized by passing the canonical predicate `NumberField.TwoPowerCyclotomic.WeberClassNumberConjecture` as an explicit hypothesis binder (`fundsolofXn`), together with the pointwise version (`relUnits_eq_horieGalSubgroup_of_weberAt`) and the unconditional base case $n = 1$ (`relUnits_zero_eq_horieGalSubgroup`).
-- **Formalization notes**: Where a compiled statement in `arXiv:2208.08347v1` fails for specific boundary or sign parameters under the paper's standing assumptions, the sharp repaired theorem is proved alongside explicit compiling counterexample witnesses; see [Formalization Notes](#formalization-notes).
+- **Formalization notes**: Where a compiled statement in `arXiv:2208.08347v3` fails for specific boundary or sign parameters under the paper's standing assumptions, the sharp repaired theorem is proved alongside explicit compiling counterexample witnesses; see [Formalization Notes](#formalization-notes).
 
 ## Conditional Hypotheses
 
@@ -31,14 +33,14 @@ All declarations live strictly inside `namespace Papers.arxiv_2208_08347` and ar
 - **Title**: *Some periodic integer continued fraction expansions of $\sqrt{m}$ and application to the Pell equations*
 - **Author(s)**: Yoshinori Kanamura, Hyuga Yoshizaki
 - **Copyright**: Copyright © 2022 Yoshinori Kanamura, Hyuga Yoshizaki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.08347 (`arXiv:2208.08347v1`); arXiv math.NT (2022)
+- **Source**: https://arxiv.org/abs/2208.08347 (`arXiv:2208.08347v3`); arXiv math.NT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-This section records compiled mathematical discrepancies identified in Yoshinori Kanamura and Hyuga Yoshizaki, *Some periodic integer continued fraction expansions of $\sqrt{m}$ and application to the Pell equations* (`arXiv:2208.08347v1`, `contifrac_third_draft_ver2.tex`), together with Lean 4 counterexample witnesses and the sharp repaired statements formalized in `Papers/arxiv_2208_08347/`.
+This section records compiled mathematical discrepancies identified in Yoshinori Kanamura and Hyuga Yoshizaki, *Some periodic integer continued fraction expansions of $\sqrt{m}$ and application to the Pell equations* (`arXiv:2208.08347v3`, `contifrac_third_draft_ver2.tex`), together with Lean 4 counterexample witnesses and the sharp repaired statements formalized in `Papers/arxiv_2208_08347/`.
 
 ---
 

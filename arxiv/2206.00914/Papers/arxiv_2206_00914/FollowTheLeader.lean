@@ -50,7 +50,7 @@ and Tosin:
 
 ## Source correspondence
 
-- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v1`), Section 3:
+- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v2`), Section 3:
   `eq:FTL_particle.1`, `eq:FTL_particle.2`, `eq:int.FTL`, `eq:eta.small`, `eq:f.approx`,
   `eq:Q.approx`, `eq:B0.B1`, `eq:Q.approx-weak`, `eq:kinetic.strong.eps-2nd.ord`.
 

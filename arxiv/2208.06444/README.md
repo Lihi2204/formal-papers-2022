@@ -1,6 +1,8 @@
 # A Successive Linear Relaxation Method for MINLPs with Multivariate Lipschitz Continuous Nonlinearities
 
-Lean 4 formalization (`Papers.arxiv_2208_06444`) of `arXiv:2208.06444v1` by Julia Grübel,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization (`Papers.arxiv_2208_06444`) of `arXiv:2208.06444v2` by Julia Grübel,
 Richard Krug, Martin Schmidt, and Winnifried Wollner.
 
 ## Source & Attribution
@@ -8,7 +10,7 @@ Richard Krug, Martin Schmidt, and Winnifried Wollner.
 - **Title**: *A Successive Linear Relaxation Method for MINLPs with Multivariate Lipschitz Continuous Nonlinearities*
 - **Author(s)**: Julia Grübel, Richard Krug, Martin Schmidt, Winnifried Wollner
 - **Copyright**: Copyright © 2022 Julia Grübel, Richard Krug, Martin Schmidt, Winnifried Wollner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06444 (`arXiv:2208.06444v1`, submitted 2022-08-12); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2208.06444 (`arXiv:2208.06444v2`, submitted 2022-08-12); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Richard Krug, Martin Schmidt, and Winnifried Wollner.
 ## Scope
 
 - **Deductive coverage**: Covers Sections 2, 3.1–3.3, 4.1–4.2, 5.1–5.3, and Appendix A of
-  `arXiv:2208.06444v1`, including the general multivariate Lipschitz MINLP framework, the master
+  `arXiv:2208.06444v2`, including the general multivariate Lipschitz MINLP framework, the master
   problem and Big-$M$ MILP equivalence, $\lambda$-shrunk subproblem separability, Algorithm 1
   finite-time convergence and worst-case iteration bounds, optimistic quadratic-quadratic bilevel
   optimization with Hoffman error bounds and midpoint ($\lambda = 1 / 2$) subproblem collapse,
@@ -29,7 +31,7 @@ Richard Krug, Martin Schmidt, and Winnifried Wollner.
   tighter Lipschitz bound, and Big-$M$ formula introduced in Sections 4.2 and 5.3 is formalized,
   together with concrete non-vacuous benchmark instances (`benchmarkMINLP`,
   `indefiniteBilevelWitness`, and `cyclicGasNetwork`).
-- **Source discrepancies**: Four statement and notation discrepancies in `arXiv:2208.06444v1`
+- **Source discrepancies**: Four statement and notation discrepancies in `arXiv:2208.06444v2`
   (coordinatewise norm monotonicity in Proposition 3.1 and Theorem 3.6, relaxed lower-bound
   optimality vs. global optimality of the $\varepsilon$-relaxed problem in Theorem 3.6, the
   composite total derivative vs. literal slot-3 second partial derivative in Lemma A.6, and the
@@ -39,7 +41,7 @@ Richard Krug, Martin Schmidt, and Winnifried Wollner.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2208.06444v1`) | Lean 4 Module | Key Formalized Contents |
+| Paper Section (`arXiv:2208.06444v2`) | Lean 4 Module | Key Formalized Contents |
 | :--- | :--- | :--- |
 | Section 2 (`problem-definition.tex`) & Section 3.1 (`algorithm.tex`) | `Papers/arxiv_2208_06444/ProblemAndMaster.lean` | `MINLPData`, mixed-integer feasibility, `IsMonotoneSeminorm`, Lipschitz box relaxations $\Omega_i^k$, Proposition 3.1 (`graph_subset_omegaRegion`), master problem `(M(k))`, Lemma 3.2 Big-$M$ MILP equivalence (`isMasterOptimal_iff_exists_isMasterMIPOptimal`), Erratum 1 counterexamples, `benchmarkMINLP` |
 | Section 3.2 & Section 3.3 (`algorithm.tex`, Lemma 3.3, Prop. 3.4, Lemma 3.5, Remark 3.8) | `Papers/arxiv_2208_06444/SubproblemAndAlgorithm.lean` | $\lambda$-shrunk boxes, `HasDisjointNonlinearIndices`, subproblem `(S(k))` and separated subproblems `(S_i(k))` (`isSubproblemOptimal_glueSepSolutions`), $2^{l_i}$-ary box splitting (`splitBoxSet`), Proposition 3.4, Lemma 3.5 (`exists_isSubproblemOptimal`), $(1 - \lambda)$-contraction, midpoint collapse (`isSepSubproblemFeasible_half_iff`) |
@@ -67,8 +69,8 @@ lake exe axioms --module Papers.arxiv_2208_06444
 This section records four statement and notation discrepancies identified while formalizing
 **Julia Grübel, Richard Krug, Martin Schmidt, and Winnifried Wollner**, *"A Successive Linear
 Relaxation Method for MINLPs with Multivariate Lipschitz Continuous Nonlinearities"*,
-`arXiv:2208.06444v1` (submitted 2022-08-12, https://arxiv.org/abs/2208.06444). Each item cites the
-exact compiled LaTeX location in `arXiv:2208.06444v1`, provides a compiling Lean 4 counterexample
+`arXiv:2208.06444v2` (submitted 2022-08-12, https://arxiv.org/abs/2208.06444). Each item cites the
+exact compiled LaTeX location in `arXiv:2208.06444v2`, provides a compiling Lean 4 counterexample
 satisfying the standing assumptions of the paper, and points to the repaired statement proved in
 `Papers.arxiv_2208_06444`.
 
@@ -76,7 +78,7 @@ satisfying the standing assumptions of the paper, and points to the repaired sta
 
 ### 1. Coordinatewise Monotonicity of Norms in Box Relaxations and Child-Box Contraction
 
-- **Compiled source location**: `arXiv:2208.06444v1`, Section 3.1 (`algorithm.tex`, lines 112–149,
+- **Compiled source location**: `arXiv:2208.06444v2`, Section 3.1 (`algorithm.tex`, lines 112–149,
   the vertical box-bound display, and lines 171–175, Proposition 3.1) and Section 3.3
   (`algorithm.tex`, lines 458–464, proof of Theorem 3.6).
 - **Discrepancy**: Section 3.1 allows an arbitrary norm $\|\cdot\|$ on $\mathbb{R}^{l_i}$, notes
@@ -123,7 +125,7 @@ satisfying the standing assumptions of the paper, and points to the repaired sta
 
 ### 2. Relaxed Lower-Bound Optimality vs. Global Optimality of the $\varepsilon$-Relaxed Problem
 
-- **Compiled source location**: `arXiv:2208.06444v1`, Section 2 (`problem-definition.tex`,
+- **Compiled source location**: `arXiv:2208.06444v2`, Section 2 (`problem-definition.tex`,
   lines 44–61, the $\varepsilon$-relaxed MINLP) and Section 3.3 (`algorithm.tex`, lines 412–419,
   Theorem 3.6).
 - **Discrepancy**: Section 2 defines an *approximate global optimal solution* as a global minimizer
@@ -161,7 +163,7 @@ satisfying the standing assumptions of the paper, and points to the repaired sta
 
 ### 3. Total Composite Derivative vs. Slot-3 Second Partial Derivative in Reversed Pipe Flow
 
-- **Compiled source location**: `arXiv:2208.06444v1`, Appendix A (`appendix.tex`, lines 438–477,
+- **Compiled source location**: `arXiv:2208.06444v2`, Appendix A (`appendix.tex`, lines 438–477,
   Lemma A.6, invoked in the proof of Theorem 5.5 on lines 509–515; note also the unsubscripted $p$
   on line 448 standing for $p_u$).
 - **Discrepancy**: Lines 438–440 announce that for
@@ -190,7 +192,7 @@ satisfying the standing assumptions of the paper, and points to the repaired sta
 
 ### 4. Asymmetric Bidirectional Flow Regime in the Gas-Pipe Big-$M$ Constant
 
-- **Compiled source location**: `arXiv:2208.06444v1`, Section 5.3 (`case-study-gas.tex`,
+- **Compiled source location**: `arXiv:2208.06444v2`, Section 5.3 (`case-study-gas.tex`,
   lines 492–496, unlabelled display for the master-problem Big-$M$ constant of a pipe).
 - **Discrepancy**: For the Big-$M$ master MILP constraints of a gas pipe with variable bounds
   $(p_u, q, p_v) \in [\underline{p}_u, \overline{p}_u] \times [\underline{q}, \overline{q}] \times

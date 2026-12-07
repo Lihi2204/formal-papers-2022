@@ -50,14 +50,14 @@ this file are proved under standard Lean axioms.
 ## Source correspondence
 
 * `template.tex`:
-  * Subsection 4.1 (, , lines 296–330):
+  * Subsection 4.1 (Eqs. (4.2)–(4.3), lines 296–330):
     `BoundaryPanelPartition`, `panelBasis`, `panelSpace`, `galerkinMatrix`, `galerkinMatrix2D`,
     `galerkinMatrix3D`, `galerkinMatrix_apply_eq_panel_integral`, `panelDist`,
     `norm_exp_mul_galerkinMatrix3D_le`, `norm_exp_mul_galerkinMatrix2D_le`,
     `not_exists_bound_exp_mul_galerkinMatrix2D_re_pos`, `galerkinRHS`,
     `SolvesGalerkinSemiDiscrete2D`, `SolvesGalerkinSemiDiscrete3D`,
     `unitCircleThreePanelPartition`, `unitSphereThreePanelPartition`.
-  * Subsection 4.2 (, , lines 331–366):
+  * Subsection 4.2 (Eqs. (4.4)–(4.7), lines 331–366):
     `MFSConfig`, `mfsPotential2D`, `mfsPotential3D`, `mfsMatrix2D`, `mfsMatrix3D`,
     `IsMFSLeastSquaresSol2D`, `IsMFSLeastSquaresSol3D`, `norm_exp_mul_mfsMatrix3D_apply`,
     `norm_exp_mul_mfsMatrix2D_apply_le`, `mfsRHS`, `SolvesMFSSemiDiscrete2D`,

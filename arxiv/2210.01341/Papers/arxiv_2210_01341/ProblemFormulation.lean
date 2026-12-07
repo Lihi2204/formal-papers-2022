@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov,
    "Safe and Stable Control Synthesis for Uncertain System Models via Distributionally Robust
-   Optimization", arXiv:2210.01341 (v1), https://arxiv.org/abs/2210.01341v1.
+   Optimization", arXiv:2210.01341 (v2), https://arxiv.org/abs/2210.01341v2.
    Copyright (c) 2022 Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -23,7 +23,7 @@ Formalization of the data-driven safety and stability control synthesis problem,
 CVaR-approximated CLF-CBF distributionally robust chance-constrained program, closed-loop barrier
 forward invariance, and the general multi-constraint control synthesis program from Kehan Long,
 Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov, *Safe and Stable Control Synthesis for Uncertain
-System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v1`):
+System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v2`):
 
 1. **Distributionally robust CLF-CBF safety and stability problem and CVaR-DRCCP**
    (`tex/Problem_formulation.tex`):

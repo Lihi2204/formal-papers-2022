@@ -32,24 +32,23 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 /-!
 # Frame-Graph Sign Transitions, Epigraph Flattening, and Opposite-Normal Subgraphs
 
-Formalization of Lemmas 2.3–2.8 and Remarks 2.6, 2.9 (`\label{PPP1000}`, `\label{PPP7000}`,
-`\label{CCC1000}`, `\label{CCC2000}`, `\label{DDD1000}`, `\label{EEE1000}`) of Kim and Shin
+Formalization of Lemmas 2.3–2.8 and Remarks 2.6, 2.9 (Section 2) of Kim and Shin
 (`arXiv:2206.08291v1`):
 
-1. **Same- and opposite-orientation transitions (`\label{PPP1000}`, `\label{PPP7000}`)**: relates
+1. **Same- and opposite-orientation transitions (Lemmas 2.3 and 2.4)**: relates
    `frameGraphUpper V 0 ψ R` and `frameGraphUpper`/`Lower (Wᵀ * V) 0 φ R` both under preconnected
    `U⁺, U⁻` (matching the paper's four-step proof) and under the zero-locus inclusion `U⁰ ⊆ V⁰`
    supplied by Lemmas 2.2 and 2.7, with smooth counterexamples without `U⁰ ⊆ V⁰`.
-2. **Tangent-frame epigraph flattening (`\label{CCC1000}`, Remark `\label{CCC2000}`)**: upgrades
+2. **Tangent-frame epigraph flattening (Lemma 2.5, Remark 2.6)**: upgrades
    `exists_tangentFrame_graph_of_small_holder` to `U ∩ ball 0 R = frameGraphUpper V 0 φ R`.
-3. **Opposite-normal graph and subgraph representation (`\label{DDD1000}`, `\label{EEE1000}`,
+3. **Opposite-normal graph and subgraph representation (Lemmas 2.7 and 2.8,
    Remark 2.9)**: rewrites `frameGraphUpper V 0 ψ R` as `frameGraphLower 1 0 φ R` (or `W`) when
    `‖frameFirstVec V + e₁‖ ≤ τ ≤ 1 / (8 n)`.
 
 ## Formalization notes
 
-In `arXiv:2206.08291v1`, Step 1 of Lemma 2.3 (`\label{PPP1000}`, `main.tex:1004`) treats the ball
-epigraph slice `U⁺` as connected, and Lemma 2.4 (`\label{PPP7000}`, `main.tex:1118-1164`) omits the
+In `arXiv:2206.08291v1`, Step 1 of Lemma 2.3 (Section 2, `main.tex:1004`) treats the ball
+epigraph slice `U⁺` as connected, and Lemma 2.4 (Section 2, `main.tex:1118-1164`) omits the
 parallel proof. When `U⁰` exits and re-enters `B_R` while `φ` covers only one branch, `U⁺` is
 disconnected (`not_ppp1000_without_zeroLocus_inclusion`, `not_ppp7000_without_zeroLocus_inclusion`).
 Downstream callers (Lemmas 2.5 and 2.8) already supply `U⁰ ⊆ V⁰`, under which the repaired
@@ -568,11 +567,11 @@ private lemma image_rowMulMat_inter_ball_eq_frameGraphLower
 
 end FrameGraphHelpers
 
-/-! ### 2. Same- and Opposite-Orientation Transitions (`\label{PPP1000}`, `\label{PPP7000}`) -/
+/-! ### 2. Same- and Opposite-Orientation Transitions (Lemmas 2.3 and 2.4) -/
 
 section SignTransitionLemmas
 
-/-- **Lemma 2.3 (`\label{PPP1000}`, preconnected version)**: verbatim four-step proof from
+/-- **Lemma 2.3 (preconnected version)**: verbatim four-step proof from
 `main.tex:920-1114` when `U⁺` and `U⁻` are preconnected in `B_R`. -/
 theorem frameGraphUpper_eq_of_isPreconnected_same_orientation {n : ℕ} (hn : 0 < n)
     {U : Set (EuclideanSpace ℝ (Fin n))} {V W : Matrix (Fin n) (Fin n) ℝ}
@@ -650,7 +649,7 @@ theorem frameGraphUpper_eq_of_isPreconnected_same_orientation {n : ℕ} (hn : 0 
           (hUpos_sub (mem_frameGraphUpper_iff.mpr ⟨hzB, h⟩))).2 (mem_frameGraphLower_iff.mp hz).2)
   exact ⟨heq_pos, Subset.antisymm hU0_sub hV0_sub_U0, heq_neg, hU.trans heq_pos⟩
 
-/-- **Lemma 2.3 (`\label{PPP1000}`, repaired via `U⁰ ⊆ V⁰`)**: without assuming connectedness of
+/-- **Lemma 2.3 (repaired via `U⁰ ⊆ V⁰`)**: without assuming connectedness of
 `U⁺` or `U⁻`, `frameGraphEq V 0 ψ R ⊆ frameGraphEq (Wᵀ * V) 0 φ R` gives `U⁺ = V⁺`, `U⁰ = V⁰`,
 `U⁻ = V⁻`, and `U ∩ ball 0 R = frameGraphUpper (Wᵀ * V) 0 φ R`. -/
 theorem frameGraphUpper_eq_of_graphSurface_eq_same_orientation {n : ℕ} (hn : 0 < n)
@@ -772,7 +771,7 @@ theorem frameGraphUpper_eq_of_graphSurface_eq_same_orientation {n : ℕ} (hn : 0
     exact sub_neg.mp (neg_of_mul_pos_left (hprod_pos z hzB hU0) (sub_neg.mpr hlt).le)
   exact ⟨heq_pos, hzero_eq, heq_neg, hU.trans heq_pos⟩
 
-/-- **Lemma 2.4 (`\label{PPP7000}`, preconnected version)**: opposite-orientation transition
+/-- **Lemma 2.4 (preconnected version)**: opposite-orientation transition
 deduced from Lemma 2.3 via `flipFirstTwoMatrix n ∈ SO(n)`. -/
 theorem frameGraphUpper_eq_lower_of_isPreconnected_opposite_orientation {n : ℕ} (hn : 2 ≤ n)
     {U : Set (EuclideanSpace ℝ (Fin n))} {V W : Matrix (Fin n) (Fin n) ℝ}
@@ -794,7 +793,7 @@ theorem frameGraphUpper_eq_lower_of_isPreconnected_opposite_orientation {n : ℕ
     hU hres' hconn_pos hconn_neg (by rwa [hup_eq]) (by rwa [hlo_eq])
   rwa [hup_eq, heq_eq, hlo_eq] at hmain
 
-/-- **Lemma 2.4 (`\label{PPP7000}`, repaired via `U⁰ ⊆ V⁰`)**: opposite-sign transition under
+/-- **Lemma 2.4 (repaired via `U⁰ ⊆ V⁰`)**: opposite-sign transition under
 `frameGraphEq V 0 ψ R ⊆ frameGraphEq (Wᵀ * V) 0 φ R`. -/
 theorem frameGraphUpper_eq_lower_of_graphSurface_eq_opposite_orientation {n : ℕ} (hn : 2 ≤ n)
     {U : Set (EuclideanSpace ℝ (Fin n))} {V W : Matrix (Fin n) (Fin n) ℝ}
@@ -823,7 +822,7 @@ theorem frameGraphUpper_eq_lower_of_graphSurface_eq_opposite_orientation {n : �
 
 end SignTransitionLemmas
 
-/-! ### 3. Counterexamples to Unrepaired `\label{PPP1000}` and `\label{PPP7000}` -/
+/-! ### 3. Counterexamples to Unrepaired Lemmas 2.3 and 2.4 -/
 
 section CounterexamplesPPP
 
@@ -844,7 +843,7 @@ private lemma abs_fin1_apply_lt_one {y' : EuclideanSpace ℝ (Fin 1)} (hy' : y' 
   have h := PiLp.norm_apply_le y' (0 : Fin 1); rw [Real.norm_eq_abs] at h
   exact h.trans_lt (mem_ball_zero_iff.mp hy')
 
-/-- Smooth counterexample demonstrating that Lemma 2.3 (`\label{PPP1000}`, `main.tex:920-966`)
+/-- Smooth counterexample demonstrating that Lemma 2.3 (Section 2, `main.tex:920-966`)
 requires either connectedness of `U⁺, U⁻` or `U⁰ ⊆ V⁰` (`n = 2, R = 1`, `V = I₂`,
 `W = [[0, 1], [-1, 0]]`, `ψ(x') = 2 - 4 x'²`, `φ(y') = √((2 - y') / 4)`). -/
 theorem not_ppp1000_without_zeroLocus_inclusion :
@@ -921,7 +920,7 @@ theorem not_ppp1000_without_zeroLocus_inclusion :
     linarith [Real.sqrt_nonneg
       ((2 - (tailCoords (toFrameCoords (Wᵀ * V) 0 (WithLp.toLp 2 ![0, (4 : ℝ) / 5]))) 0) / 4)]
 
-/-- Smooth counterexample demonstrating that Lemma 2.4 (`\label{PPP7000}`, `main.tex:1118-1164`)
+/-- Smooth counterexample demonstrating that Lemma 2.4 (Section 2, `main.tex:1118-1164`)
 likewise requires either connectedness of `U⁺, U⁻` or `U⁰ ⊆ V⁰`. -/
 theorem not_ppp7000_without_zeroLocus_inclusion :
     ∃ (U : Set (EuclideanSpace ℝ (Fin 2))) (V W : Matrix (Fin 2) (Fin 2) ℝ)
@@ -946,7 +945,7 @@ theorem not_ppp7000_without_zeroLocus_inclusion :
 
 end CounterexamplesPPP
 
-/-! ### 4. Tangent-Frame Epigraph Flattening (`\label{CCC1000}`, Remark `\label{CCC2000}`) -/
+/-! ### 4. Tangent-Frame Epigraph Flattening (Lemma 2.5, Remark 2.6) -/
 
 section TangentFrameEpigraph
 
@@ -1006,7 +1005,7 @@ private lemma norm_rowMulMat_consCoords_zero_lt {n : ℕ} (hn : 0 < n)
     tailCoords_consCoords, norm_zero, zero_pow two_ne_zero, add_zero, ← sq_abs]
   exact sq_lt_sq₀ (abs_nonneg _) hR.le |>.mpr ha
 
-/-- **Lemma 2.5 (`\label{CCC1000}`)**: upgrades `exists_tangentFrame_graph_of_small_holder` to the
+/-- **Lemma 2.5**: upgrades `exists_tangentFrame_graph_of_small_holder` to the
 epigraph identity `U ∩ ball 0 R = frameGraphUpper V 0 φ R` with `|φ 0| < R`, `Dφ(0') = 0'`,
 `‖Dφ‖_{L^∞(B'_R)} ≤ 2 √n`, and `[Dφ]_{C^γ(B'_R)} ≤ 18 n [Dψ]_{C^γ(B'_{8R})} / ‖(-1, Dψ)‖_{L^∞}`. -/
 theorem exists_tangentFrame_epigraph_of_small_holder {n : ℕ} (hn : 2 ≤ n) {γ R : ℝ}
@@ -1073,7 +1072,7 @@ theorem exists_tangentFrame_epigraph_of_small_holder {n : ℕ} (hn : 2 ≤ n) {�
   exact ⟨V, hV_SO, φ, hφ, by simpa [V, Matrix.mul_one] using htrans.2.2.2,
     fun z hz ↦ by rw [htoV]; exact hφ_pt z hz, hφ0_lt, hφ0_grad, hφ_sup, hφ_hld, hφ0_zero, hφ0_le⟩
 
-/-- **Remark 2.6 (`\label{CCC2000}`)**: arbitrary-frame `W₀ ∈ SO(n)` version of Lemma 2.5. -/
+/-- **Remark 2.6**: arbitrary-frame `W₀ ∈ SO(n)` version of Lemma 2.5. -/
 theorem exists_tangentFrame_epigraph_of_small_holder_in_frame {n : ℕ} (hn : 2 ≤ n) {γ R : ℝ}
     (hγ : γ ∈ Ioc 0 1) {U : Set (EuclideanSpace ℝ (Fin n))} {W₀ : Matrix (Fin n) (Fin n) ℝ}
     (hW₀ : W₀ ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ)
@@ -1101,7 +1100,7 @@ theorem exists_tangentFrame_epigraph_of_small_holder_in_frame {n : ℕ} (hn : 2 
 
 end TangentFrameEpigraph
 
-/-! ### 5. Opposite-Normal Graph and Subgraphs (`\label{DDD1000}`, `\label{EEE1000}`) -/
+/-! ### 5. Opposite-Normal Graph and Subgraphs (Lemmas 2.7 and 2.8) -/
 
 section OppositeNormalTransition
 
@@ -1126,7 +1125,7 @@ private lemma norm_inv_smul_sub_le' {E : Type*} [NormedAddCommGroup E] [NormedSp
         (mul_le_mul_of_nonneg_right hd_inv (norm_nonneg _))
     _ = (K * |d - b| + ‖a - c‖) / m := by ring
 
-/-- **Lemma 2.7 (`\label{DDD1000}`)**: when `V ∈ SO(n)` satisfies `‖frameFirstVec V + e₁‖ ≤ τ`
+/-- **Lemma 2.7**: when `V ∈ SO(n)` satisfies `‖frameFirstVec V + e₁‖ ≤ τ`
 (`τ ∈ (0, 1 / (8 n)]`), `|ψ 0| < R`, and `‖Dψ‖_{L^∞(B'_{8R})} ≤ τ`, constructs `φ ∈ C¹(B'_R)` with
 `rotatedGraphResidual V ψ (consCoords (φ x') x') = 0`, `‖Dφ‖_{L^∞(B'_R)} ≤ 8 τ √n`, and (when
 `ψ ∈ C^{1,γ}`) `[Dφ]_{C^γ(B'_R)} ≤ 16 [Dψ]_{C^γ(B'_{8R})}`. -/
@@ -1373,7 +1372,7 @@ theorem exists_graph_in_standardFrame_of_close_normal {n : ℕ} (hn : 2 ≤ n) {
   exact ⟨(isC1GammaOn_def _ _ _).mpr ⟨hφ_cd, hφ_b0, hφ_b1, ⟨16 * H, by positivity, hhld_bound⟩⟩,
     gradHolderSeminormOn_le_of_forall (by positivity) hhld_bound⟩
 
-/-- **Lemma 2.8 (`\label{EEE1000}`)**: upgrades Lemma 2.7 to
+/-- **Lemma 2.8**: upgrades Lemma 2.7 to
 `U ∩ ball 0 R = frameGraphLower 1 0 φ R` with `‖Dφ‖_{L^∞(B'_R)} ≤ 8 τ √n` and
 `[Dφ]_{C^γ(B'_R)} ≤ 16 [Dψ]_{C^γ(B'_{8R})}`. -/
 theorem exists_subgraph_in_standardFrame_of_opposite_normal {n : ℕ} (hn : 2 ≤ n) {τ R : ℝ}

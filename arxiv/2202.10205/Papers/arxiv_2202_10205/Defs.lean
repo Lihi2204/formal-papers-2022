@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v1),
+   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v2),
    https://arxiv.org/abs/2202.10205. Original paper copyright (c) 2022
    Helmut Prodinger, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 
 Combinatorial models, maximal down-run compression, state-layer decompositions, and formal power
 series recursions for left-to-right and right-to-left partial Dyck paths with air pockets following
-Helmut Prodinger, *Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v1`).
+Helmut Prodinger, *Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v2`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zaiwei Chen, John Paul Clarke, Siva Theja
    Maguluri, "Target Network and Truncation Overcome The Deadly Triad in $Q$-Learning",
-   arXiv:2203.02628 (v1), https://arxiv.org/abs/2203.02628. Original paper copyright (c) 2022
+   arXiv:2203.02628 (v2), https://arxiv.org/abs/2203.02628. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ import Mathlib.Tactic
 
 Formalization of Appendix E (, lines 741–834) of *Target Network and
 Truncation Overcome the Deadly Triad in $Q$-learning* (Zaiwei Chen, John-Paul Clarke, and Siva
-Theja Maguluri, `arXiv:2203.02628v1`), analyzing limitations of prior linear $Q$-learning
+Theja Maguluri, `arXiv:2203.02628v2`), analyzing limitations of prior linear $Q$-learning
 approaches under standard Lean axioms.
 
 ## Main declarations and source correspondence

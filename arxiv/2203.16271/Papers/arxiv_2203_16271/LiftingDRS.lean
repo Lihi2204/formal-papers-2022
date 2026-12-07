@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang,
-   "Alternating direction method of multipliers for convex programming: a lift-and-permute scheme",
-   arXiv:2203.16271, https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang, "Alternating
+   direction method of multipliers for convex programming: a lift-and-permute scheme",
+   arXiv:2203.16271 (v1), https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
@@ -15,7 +15,7 @@ public import Papers.arxiv_2203_16271.Core
 
 /-!
 # Primal Lifting, Sherman–Morrison–Woodbury Solve, and Douglas–Rachford Equivalences
-  (`arXiv:2203.16271`)
+  (`arXiv:2203.16271v1`)
 
 Formalization of Section 2 ("Why lift") of Shiru Li, Yong Xia, and Tao Zhang, *Alternating direction
 method of multipliers for convex programming: a lift-and-permute scheme* (`arXiv:2203.16271v1`),
@@ -25,46 +25,47 @@ under standard Lean axioms:
   feasible set `primalLiftedFeasible`, four-step / two-block lifted ADMM (`IsPrimalLiftedAdmmStep`),
   equivalence between the $y$-subproblem and normal equations $(A^\top A + I_n) z = q^k$, and the
   Sherman–Morrison–Woodbury reduction to $(I_m + A A^\top) \widetilde{y} = A q^k$.
-- **Section 2.2 (Lifted reformulation `\eqref{dr2}`, explicit proximal mappings & DRS
+- **Section 2.2 (Lifted reformulation Eq. (12), explicit proximal mappings & DRS
   equivalences)**: indicator potentials `drsIndicatorSigmaYEqB`, `drsPotentialF`, and
   `drsIndicatorAxEqSigmaY`, closed-form proximal mappings / Euclidean projections
   (`drsProjAxEqSigmaY`), equivalence between Douglas–Rachford splitting with $(\mathcal{A},
-  \mathcal{B}) = (\partial \varphi_{Ax = \sigma y}, \partial F)$ and Balanced ALM `\eqref{BALM}`
+  \mathcal{B}) = (\partial \varphi_{Ax = \sigma y}, \partial F)$ and Balanced ALM Eq. (1)
   under $\tau r = 1$ and $\tau \sigma^2 = \delta$, and equivalence between DRS with $(\mathcal{A},
   \mathcal{B}) = (\partial F, \partial \varphi_{Ax = \sigma y})$ and Dual-Primal Balanced ALM
-  `\eqref{311}` under $\tau r = 1$ and $\tau \sigma^2 = \delta$.
+  Eq. (4) under $\tau r = 1$ and $\tau \sigma^2 = \delta$.
 
 ## Source correspondence
 
 Read against `main.tex` (Section 2, lines 284–441):
-- Primal lifted reformulation & `\eqref{ADMM2}`: `primalLiftedFeasible`, `primalLiftedAdmmYObj`,
+- Primal lifted reformulation & Eq. (11): `primalLiftedFeasible`, `primalLiftedAdmmYObj`,
   `primalLiftedAdmmRhs`, `IsPrimalLiftedAdmmStep`, `isMinOn_primalLiftedAdmmYObj_iff`,
   `isPrimalLiftedAdmmStep_iff_normalEq`.
 - Sherman–Morrison–Woodbury system: `normalEq_eq_iff_shermanMorrisonWoodbury`,
   `exists_shermanMorrisonWoodbury_iff`.
-- Lifted reformulation `\eqref{dr2}` & explicit proximal operators: `drsIndicatorSigmaYEqB`,
+- Lifted reformulation Eq. (12) & explicit proximal operators: `drsIndicatorSigmaYEqB`,
   `drsPotentialF`, `drsIndicatorAxEqSigmaY`, `drsProjAxEqSigmaY`,
   `isMinOn_charIndicator_sigmaYEqB_quad_iff`, `proximalOp_charIndicator_sigmaYEqB`,
   `isMinOn_drsPotentialF_quad_iff`, `proximalOp_drsPotentialF_prodL2`,
   `isMinOn_drsIndicatorAxEqSigmaY_quad_iff`, `proximalOp_drsIndicatorAxEqSigmaY_prodL2`.
-- Equivalence between DRS and Balanced ALM `\eqref{BALM}` (`\eqref{dr5}`–`\eqref{dr7}`):
+- Equivalence between DRS and Balanced ALM Eq. (1) (Eqs. (13)–(16)):
   `drsStep`, `drsIter`, `IsDrsStep`, `drs_step_implies_balmStep`, `drsIter_implies_balmIter`,
   `balmStep_lifts_to_drs_step`, `balmIter_lifts_to_drsIter`.
-- Equivalence between DRS and Dual-Primal Balanced ALM `\eqref{311}`
-  (`\eqref{dr9}`–`\eqref{dr16}`): `drsReversedStep`, `drsReversedIter`, `IsDrsReversedStep`,
+- Equivalence between DRS and Dual-Primal Balanced ALM Eq. (4)
+  (Eqs. (17)–(24)): `drsReversedStep`, `drsReversedIter`, `IsDrsReversedStep`,
   `drs_reversed_step_implies_dpBalmStep`, `drsReversedIter_implies_dpBalmIter`,
   `dpBalmStep_lifts_to_drs_reversed_step`, `dpBalmIter_lifts_to_drsReversedIter`, and
-  non-vacuity witness `exists_nontrivial_lifting_drs_fin2`.
+  non-vacuity witnesses `exists_nontrivial_lifting_drs_fin2` and
+  `exists_nontrivial_drsReversed_fin2`.
 
 ## Formalization notes
 
 In the display formula for $\mathrm{prox}_{\varphi_{Ax = \sigma y}}(z)$ on lines 347–353 of
 `main.tex`, the sign before $\binom{A^\top}{-\sigma I}$ is printed as $+$ rather than $-$, while
-`\eqref{dr5}` and `\eqref{dr11}`–`\eqref{dr12}` use the exact minus sign; we formalize the exact
-projection formula matching `\eqref{dr5}` and `\eqref{dr11}`–`\eqref{dr12}`.
+Eq. (13) and Eqs. (19)–(20) use the exact minus sign; we formalize the exact
+projection formula matching Eq. (13) and Eqs. (19)–(20).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,13 +86,12 @@ def primalLiftedFeasible (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace �
 
 /-- Definitional unfolding of `primalLiftedFeasible`. -/
 theorem primalLiftedFeasible_def (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) :
-    primalLiftedFeasible A b = {p | A.toEuclideanLin p.2 = b ∧ p.1 = p.2} := rfl
+    primalLiftedFeasible A b = {p | A.toEuclideanLin p.2 = b ∧ p.1 = p.2} := by rfl
 
 /-- Membership characterization for `primalLiftedFeasible`. -/
-@[simp, grind =]
 theorem mem_primalLiftedFeasible_iff {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)} :
-    p ∈ primalLiftedFeasible A b ↔ A.toEuclideanLin p.2 = b ∧ p.1 = p.2 := Iff.rfl
+    p ∈ primalLiftedFeasible A b ↔ A.toEuclideanLin p.2 = b ∧ p.1 = p.2 := by exact Iff.rfl
 
 /-- Equivalence between membership in `primalLiftedFeasible` and `primalFeasible`. -/
 theorem mem_primalLiftedFeasible_iff_mem_primalFeasible {A : Matrix (Fin m) (Fin n) ℝ}
@@ -121,7 +121,7 @@ theorem isPrimalMinimizer_iff_primalLifted (f : EuclideanSpace ℝ (Fin n) → E
       ⟨(mem_primalLiftedFeasible_iff_mem_primalFeasible.mp hxx).1,
         fun y hy ↦ hmin (y, y) (mem_primalLiftedFeasible_iff_mem_primalFeasible.mpr ⟨hy, rfl⟩)⟩⟩
 
-/-- Quadratic $y$-subproblem objective in `\eqref{ADMM2}`:
+/-- Quadratic $y$-subproblem objective in Eq. (11):
 $(\lambda_1^k)^\top A y - (\lambda_2^k)^\top y + \frac{\beta}{2}\|A y - b\|^2 +
 \frac{\beta}{2}\|x^{k+1} - y\|^2$. -/
 def primalLiftedAdmmYObj (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (β : ℝ)
@@ -136,7 +136,7 @@ theorem primalLiftedAdmmYObj_def (A : Matrix (Fin m) (Fin n) ℝ) (b : Euclidean
     (lam₂ : EuclideanSpace ℝ (Fin n)) :
     primalLiftedAdmmYObj A b β xNext y lam₁ lam₂ =
       ⟪lam₁, A.toEuclideanLin y⟫_ℝ - ⟪lam₂, y⟫_ℝ +
-        (β / 2) * ‖A.toEuclideanLin y - b‖ ^ 2 + (β / 2) * ‖xNext - y‖ ^ 2 := rfl
+        (β / 2) * ‖A.toEuclideanLin y - b‖ ^ 2 + (β / 2) * ‖xNext - y‖ ^ 2 := by rfl
 
 /-- Right-hand side $q^k := \beta^{-1}(\lambda_2^k + \beta A^\top b + \beta x^{k+1} -
 A^\top \lambda_1^k)$ of the normal equations $(A^\top A + I_n) z = q^k$ in Section 2.1. -/
@@ -150,10 +150,10 @@ theorem primalLiftedAdmmRhs_def (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanS
     (β : ℝ) (xNext : EuclideanSpace ℝ (Fin n)) (lam₁ : EuclideanSpace ℝ (Fin m))
     (lam₂ : EuclideanSpace ℝ (Fin n)) :
     primalLiftedAdmmRhs A b β xNext lam₁ lam₂ =
-      β⁻¹ • (lam₂ + β • Aᵀ.toEuclideanLin b + β • xNext - Aᵀ.toEuclideanLin lam₁) := rfl
+      β⁻¹ • (lam₂ + β • Aᵀ.toEuclideanLin b + β • xNext - Aᵀ.toEuclideanLin lam₁) := by rfl
 
 /-- Single iteration relation $(x^k, y^k, \lambda_1^k, \lambda_2^k) \mapsto
-(x^{k+1}, y^{k+1}, \lambda_1^{k+1}, \lambda_2^{k+1})$ of the primal lifted ADMM `\eqref{ADMM2}`. -/
+(x^{k+1}, y^{k+1}, \lambda_1^{k+1}, \lambda_2^{k+1})$ of the primal lifted ADMM Eq. (11). -/
 def IsPrimalLiftedAdmmStep (f : EuclideanSpace ℝ (Fin n) → EReal)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (β : ℝ)
     (_x y xNext yNext : EuclideanSpace ℝ (Fin n)) (lam₁ lam₁Next : EuclideanSpace ℝ (Fin m))
@@ -172,7 +172,7 @@ theorem isPrimalLiftedAdmmStep_def (f : EuclideanSpace ℝ (Fin n) → EReal)
       xNext = VariationalAnalysis.proximalOp f (Real.toNNReal β⁻¹) (y - β⁻¹ • lam₂) ∧
         IsMinOn (fun u ↦ primalLiftedAdmmYObj A b β xNext u lam₁ lam₂) Set.univ yNext ∧
         lam₁Next = lam₁ + β • (A.toEuclideanLin yNext - b) ∧
-        lam₂Next = lam₂ + β • (xNext - yNext) := Iff.rfl
+        lam₂Next = lam₂ + β • (xNext - yNext) := by exact Iff.rfl
 
 private lemma primalLiftedAdmmYObj_sub_eq (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) {β : ℝ} (hβ : β ≠ 0) (xNext y z : EuclideanSpace ℝ (Fin n))
@@ -212,7 +212,7 @@ private lemma primalLiftedAdmmYObj_sub_eq (A : Matrix (Fin m) (Fin n) ℝ)
       real_inner_smul_left, real_inner_smul_left]
   linear_combination h1 - h2 + (β / 2) * h3 + (β / 2) * h4 - hinner_grad
 
-/-- Characterization of the $y$-subproblem in `\eqref{ADMM2}` by the normal equations
+/-- Characterization of the $y$-subproblem in Eq. (11) by the normal equations
 $(A^\top A + I_n) z = q^k$ for $\beta > 0$. -/
 theorem isMinOn_primalLiftedAdmmYObj_iff (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) {β : ℝ} (hβ : 0 < β) (xNext z : EuclideanSpace ℝ (Fin n))
@@ -325,7 +325,7 @@ section DrsPotentialsAndProx
 variable {n m : ℕ}
 
 /-- Indicator potential $\phi_{\sigma y = b}(x, y)$ of $\{y \in \mathbb{R}^m \mid \sigma y = b\}$
-on $\mathbb{R}^n \times \mathbb{R}^m$ (`\eqref{dr2}`). -/
+on $\mathbb{R}^n \times \mathbb{R}^m$ (Eq. (12)). -/
 def drsIndicatorSigmaYEqB (σ : ℝ) (b : EuclideanSpace ℝ (Fin m))
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) : EReal :=
   VariationalAnalysis.charIndicator {y' : EuclideanSpace ℝ (Fin m) | σ • y' = b} z.2
@@ -334,7 +334,7 @@ def drsIndicatorSigmaYEqB (σ : ℝ) (b : EuclideanSpace ℝ (Fin m))
 theorem drsIndicatorSigmaYEqB_def (σ : ℝ) (b : EuclideanSpace ℝ (Fin m))
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
     drsIndicatorSigmaYEqB σ b z =
-      VariationalAnalysis.charIndicator {y' : EuclideanSpace ℝ (Fin m) | σ • y' = b} z.2 := rfl
+      VariationalAnalysis.charIndicator {y' : EuclideanSpace ℝ (Fin m) | σ • y' = b} z.2 := by rfl
 
 /-- Evaluation of `drsIndicatorSigmaYEqB` on feasible $y$. -/
 @[simp, grind =]
@@ -350,7 +350,7 @@ theorem drsIndicatorSigmaYEqB_of_ne {σ : ℝ} {b : EuclideanSpace ℝ (Fin m)}
     drsIndicatorSigmaYEqB σ b z = ⊤ :=
   VariationalAnalysis.charIndicator_of_notMem hz
 
-/-- Lifted primal objective $F(x, y) := f(x) + \phi_{\sigma y = b}(y)$ in `\eqref{dr2}`. -/
+/-- Lifted primal objective $F(x, y) := f(x) + \phi_{\sigma y = b}(y)$ in Eq. (12). -/
 def drsPotentialF (f : EuclideanSpace ℝ (Fin n) → EReal) (σ : ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
     EReal :=
@@ -359,10 +359,10 @@ def drsPotentialF (f : EuclideanSpace ℝ (Fin n) → EReal) (σ : ℝ)
 /-- Definitional unfolding of `drsPotentialF`. -/
 theorem drsPotentialF_def (f : EuclideanSpace ℝ (Fin n) → EReal) (σ : ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
-    drsPotentialF f σ b z = f z.1 + drsIndicatorSigmaYEqB σ b z := rfl
+    drsPotentialF f σ b z = f z.1 + drsIndicatorSigmaYEqB σ b z := by rfl
 
 /-- Indicator potential $\varphi_{Ax = \sigma y}(x, y)$ of $\{(x, y) \mid A x = \sigma y\}$ in
-`\eqref{dr2}`. -/
+Eq. (12). -/
 def drsIndicatorAxEqSigmaY (A : Matrix (Fin m) (Fin n) ℝ) (σ : ℝ) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) → EReal :=
   VariationalAnalysis.charIndicator
@@ -373,7 +373,7 @@ theorem drsIndicatorAxEqSigmaY_def (A : Matrix (Fin m) (Fin n) ℝ) (σ : ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
     drsIndicatorAxEqSigmaY A σ z = VariationalAnalysis.charIndicator
       {w : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) | A.toEuclideanLin w.1 = σ • w.2}
-      z := rfl
+      z := by rfl
 
 /-- Evaluation of `drsIndicatorAxEqSigmaY` when $A x = \sigma y$. -/
 @[simp, grind =]
@@ -390,8 +390,8 @@ theorem drsIndicatorAxEqSigmaY_of_ne {A : Matrix (Fin m) (Fin n) ℝ} {σ : ℝ}
     drsIndicatorAxEqSigmaY A σ z = ⊤ := VariationalAnalysis.charIndicator_of_notMem hz
 
 /-- Explicit Euclidean projection onto $\{z' = (x', y') \mid A x' = \sigma y'\}$ using
-$H = (A A^\top + \sigma^2 I_m)^{-1} = \mathrm{balmPrecondInv}\;A\;1\;\sigma^2$ (`\eqref{dr5}`,
-`\eqref{dr11}`–`\eqref{dr12}`). -/
+$H = (A A^\top + \sigma^2 I_m)^{-1} = \mathrm{balmPrecondInv}\;A\;1\;\sigma^2$ (Eq. (13),
+Eqs. (19)–(20)). -/
 def drsProjAxEqSigmaY (A : Matrix (Fin m) (Fin n) ℝ) (σ : ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) :=
@@ -403,7 +403,7 @@ theorem drsProjAxEqSigmaY_def (A : Matrix (Fin m) (Fin n) ℝ) (σ : ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
     drsProjAxEqSigmaY A σ z =
       let w := (balmPrecondInv A 1 (σ ^ 2)).toEuclideanLin (A.toEuclideanLin z.1 - σ • z.2)
-      (z.1 - Aᵀ.toEuclideanLin w, z.2 + σ • w) := rfl
+      (z.1 - Aᵀ.toEuclideanLin w, z.2 + σ • w) := by rfl
 
 /-- Feasibility of `drsProjAxEqSigmaY A σ z`: $A x' = \sigma y'$ whenever $\sigma \neq 0$. -/
 theorem drsProjAxEqSigmaY_mem (A : Matrix (Fin m) (Fin n) ℝ) {σ : ℝ} (hσ : σ ≠ 0)
@@ -456,20 +456,15 @@ private lemma proximalOp_charIndicator_eq_of_isMinOn {E : Type*} [NormedAddCommG
       · rw [VariationalAnalysis.charIndicator_of_notMem hz]; simp)
     (fun q₁ hq₁ q₂ hq₂ a b ha hb hab ↦ ?_)
     ⟨z₀, by rw [VariationalAnalysis.charIndicator_of_mem hz₀]; exact EReal.coe_ne_top 0⟩ hmin
-  change VariationalAnalysis.charIndicator s q₁.1 ≤ (q₁.2 : EReal) at hq₁
-  change VariationalAnalysis.charIndicator s q₂.1 ≤ (q₂.2 : EReal) at hq₂
-  have h1 : q₁.1 ∈ s ∧ 0 ≤ q₁.2 := by
-    by_cases hm : q₁.1 ∈ s
-    · rw [VariationalAnalysis.charIndicator_of_mem hm, ← EReal.coe_zero, EReal.coe_le_coe_iff]
-        at hq₁; exact ⟨hm, hq₁⟩
-    · exfalso; rw [VariationalAnalysis.charIndicator_of_notMem hm, top_le_iff] at hq₁
-      exact EReal.coe_ne_top _ hq₁
-  have h2 : q₂.1 ∈ s ∧ 0 ≤ q₂.2 := by
-    by_cases hm : q₂.1 ∈ s
-    · rw [VariationalAnalysis.charIndicator_of_mem hm, ← EReal.coe_zero, EReal.coe_le_coe_iff]
-        at hq₂; exact ⟨hm, hq₂⟩
-    · exfalso; rw [VariationalAnalysis.charIndicator_of_notMem hm, top_le_iff] at hq₂
-      exact EReal.coe_ne_top _ hq₂
+  have hq (q : E × ℝ) (hq : VariationalAnalysis.charIndicator s q.1 ≤ (q.2 : EReal)) :
+      q.1 ∈ s ∧ 0 ≤ q.2 := by
+    by_cases hm : q.1 ∈ s
+    · rw [VariationalAnalysis.charIndicator_of_mem hm, ← EReal.coe_zero,
+        EReal.coe_le_coe_iff] at hq
+      exact ⟨hm, hq⟩
+    · exfalso; rw [VariationalAnalysis.charIndicator_of_notMem hm, top_le_iff] at hq
+      exact EReal.coe_ne_top _ hq
+  have h1 := hq q₁ hq₁; have h2 := hq q₂ hq₂
   have hm : (a • q₁ + b • q₂).1 ∈ s := hs h1.1 h2.1 ha hb hab
   have hr : 0 ≤ (a • q₁ + b • q₂).2 := add_nonneg (mul_nonneg ha h1.2) (mul_nonneg hb h2.2)
   change VariationalAnalysis.charIndicator s (a • q₁ + b • q₂).1 ≤ ((a • q₁ + b • q₂).2 : EReal)
@@ -535,23 +530,19 @@ theorem isMinOn_drsPotentialF_quad_iff {f : EuclideanSpace ℝ (Fin n) → EReal
     rwa [TauCeti.coe_edist_sq_div_eq_coe_dist_sq_div hτ z.1 p.1,
       TauCeti.coe_edist_sq_div_eq_coe_dist_sq_div hτ z.1 u, dist_comm z.1 p.1, dist_comm z.1 u,
       dist_eq_norm, dist_eq_norm] at hpu
-  have hp_val : drsPotentialF f σ b p +
-      (((‖p.1 - z.1‖ ^ 2 + ‖p.2 - z.2‖ ^ 2) / (2 * (τ : ℝ)) : ℝ) : EReal) =
-      (f p.1 + ((‖p.1 - z.1‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal)) +
-        ((‖p.2 - z.2‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal) := by
-    rw [drsPotentialF_def, drsIndicatorSigmaYEqB_of_eq hb_mem, add_zero, add_div, EReal.coe_add,
-      add_assoc]
+  have hquad_val (u : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) (hu : σ • u.2 = b) :
+      drsPotentialF f σ b u +
+          (((‖u.1 - z.1‖ ^ 2 + ‖u.2 - z.2‖ ^ 2) / (2 * (τ : ℝ)) : ℝ) : EReal) =
+        (f u.1 + ((‖u.1 - z.1‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal)) +
+          ((‖p.2 - z.2‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal) := by
+    rw [drsPotentialF_def, drsIndicatorSigmaYEqB_of_eq hu, add_zero,
+      smul_inv_eq_of_smul_eq hσ hu, add_div, EReal.coe_add, add_assoc]
+  have hp_val := hquad_val p hb_mem
   rw [isMinOn_univ_iff]; constructor
   · intro hmin; have hle := hmin p
     by_cases hz'2 : σ • z'.2 = b
     · have hz'2_eq : z'.2 = σ⁻¹ • b := smul_inv_eq_of_smul_eq hσ hz'2
-      have hz'_val : drsPotentialF f σ b z' +
-          (((‖z'.1 - z.1‖ ^ 2 + ‖z'.2 - z.2‖ ^ 2) / (2 * (τ : ℝ)) : ℝ) : EReal) =
-          (f z'.1 + ((‖z'.1 - z.1‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal)) +
-            ((‖p.2 - z.2‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal) := by
-        rw [drsPotentialF_def, drsIndicatorSigmaYEqB_of_eq hz'2, add_zero, hz'2_eq, add_div,
-          EReal.coe_add, add_assoc]
-      rw [hz'_val, hp_val] at hle
+      rw [hquad_val z' hz'2, hp_val] at hle
       have hx_le : f z'.1 + ((‖z'.1 - z.1‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal) ≤
           f p.1 + ((‖p.1 - z.1‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal) := by
         cases hfz' : f z'.1 <;> cases hfp : f p.1 <;>
@@ -574,13 +565,7 @@ theorem isMinOn_drsPotentialF_quad_iff {f : EuclideanSpace ℝ (Fin n) → EReal
       exact EReal.add_ne_top h1 (EReal.coe_ne_top _) hle
   · rintro rfl u
     by_cases hu2 : σ • u.2 = b
-    · have hu_val : drsPotentialF f σ b u +
-          (((‖u.1 - z.1‖ ^ 2 + ‖u.2 - z.2‖ ^ 2) / (2 * (τ : ℝ)) : ℝ) : EReal) =
-          (f u.1 + ((‖u.1 - z.1‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal)) +
-            ((‖p.2 - z.2‖ ^ 2 / (2 * (τ : ℝ)) : ℝ) : EReal) := by
-        rw [drsPotentialF_def, drsIndicatorSigmaYEqB_of_eq hu2, add_zero,
-          smul_inv_eq_of_smul_eq hσ hu2, add_div, EReal.coe_add, add_assoc]
-      rw [hp_val, hu_val]; exact add_le_add (hp_norm u.1) le_rfl
+    · rw [hp_val, hquad_val u hu2]; exact add_le_add (hp_norm u.1) le_rfl
     · rw [hp_val, drsPotentialF_def f σ b u, drsIndicatorSigmaYEqB_of_ne hu2,
         EReal.add_top_of_ne_bot (hf.1.ne_bot u.1),
         EReal.top_add_of_ne_bot (EReal.coe_ne_bot _)]; exact le_top
@@ -609,30 +594,23 @@ theorem proximalOp_drsPotentialF_prodL2 {f : EuclideanSpace ℝ (Fin n) → ERea
   have hconv : Convex ℝ {q : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) × ℝ |
       drsPotentialF f σ b (WithLp.ofLp q.1) ≤ (q.2 : EReal)} := by
     intro q₁ hq₁ q₂ hq₂ a b' ha hb' hab'
-    change drsPotentialF f σ b (WithLp.ofLp q₁.1) ≤ (q₁.2 : EReal) at hq₁
-    change drsPotentialF f σ b (WithLp.ofLp q₂.1) ≤ (q₂.2 : EReal) at hq₂
-    have h1 : ((WithLp.ofLp q₁.1).1, q₁.2) ∈ {p : EuclideanSpace ℝ (Fin n) × ℝ |
-        f p.1 ≤ (p.2 : EReal)} ∧ σ • (WithLp.ofLp q₁.1).2 = b := by
-      rw [drsPotentialF_def] at hq₁
-      by_cases hy : σ • (WithLp.ofLp q₁.1).2 = b
-      · rw [drsIndicatorSigmaYEqB_of_eq hy, add_zero] at hq₁; exact ⟨hq₁, hy⟩
+    have hq (q : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) × ℝ)
+        (hq : drsPotentialF f σ b (WithLp.ofLp q.1) ≤ (q.2 : EReal)) :
+        ((WithLp.ofLp q.1).1, q.2) ∈ {p : EuclideanSpace ℝ (Fin n) × ℝ |
+          f p.1 ≤ (p.2 : EReal)} ∧ σ • (WithLp.ofLp q.1).2 = b := by
+      rw [drsPotentialF_def] at hq
+      by_cases hy : σ • (WithLp.ofLp q.1).2 = b
+      · rw [drsIndicatorSigmaYEqB_of_eq hy, add_zero] at hq; exact ⟨hq, hy⟩
       · exfalso; rw [drsIndicatorSigmaYEqB_of_ne hy, EReal.add_top_of_ne_bot (hf.1.ne_bot _),
-          top_le_iff] at hq₁; exact EReal.coe_ne_top _ hq₁
-    have h2 : ((WithLp.ofLp q₂.1).1, q₂.2) ∈ {p : EuclideanSpace ℝ (Fin n) × ℝ |
-        f p.1 ≤ (p.2 : EReal)} ∧ σ • (WithLp.ofLp q₂.1).2 = b := by
-      rw [drsPotentialF_def] at hq₂
-      by_cases hy : σ • (WithLp.ofLp q₂.1).2 = b
-      · rw [drsIndicatorSigmaYEqB_of_eq hy, add_zero] at hq₂; exact ⟨hq₂, hy⟩
-      · exfalso; rw [drsIndicatorSigmaYEqB_of_ne hy, EReal.add_top_of_ne_bot (hf.1.ne_bot _),
-          top_le_iff] at hq₂; exact EReal.coe_ne_top _ hq₂
+          top_le_iff] at hq; exact EReal.coe_ne_top _ hq
+    have h1 := hq q₁ hq₁; have h2 := hq q₂ hq₂
     have hy_comb : σ • (WithLp.ofLp (a • q₁ + b' • q₂).1).2 = b := by
       change σ • (a • (WithLp.ofLp q₁.1).2 + b' • (WithLp.ofLp q₂.1).2) = b
       rw [smul_add, smul_smul, mul_comm σ a, ← smul_smul, h1.2,
         smul_smul, mul_comm σ b', ← smul_smul, h2.2, ← add_smul, hab', one_smul]
-    have hf_comb : f (WithLp.ofLp (a • q₁ + b' • q₂).1).1 ≤ ((a • q₁ + b' • q₂).2 : EReal) :=
-      hf.2.1 h1.1 h2.1 ha hb' hab'
     change drsPotentialF f σ b (WithLp.ofLp (a • q₁ + b' • q₂).1) ≤ ((a • q₁ + b' • q₂).2 : EReal)
-    rw [drsPotentialF_def, drsIndicatorSigmaYEqB_of_eq hy_comb, add_zero]; exact hf_comb
+    rw [drsPotentialF_def, drsIndicatorSigmaYEqB_of_eq hy_comb, add_zero]
+    exact hf.2.1 h1.1 h2.1 ha hb' hab'
   refine proximalOp_eq_of_isMinOn_norm_sq hτ hbot hconv hne ?_
   rw [isMinOn_univ_iff]; intro u
   have hmin := isMinOn_univ_iff.mp ((isMinOn_drsPotentialF_quad_iff hf hσ b z
@@ -640,7 +618,7 @@ theorem proximalOp_drsPotentialF_prodL2 {f : EuclideanSpace ℝ (Fin n) → ERea
   convert hmin using 2 <;> simp only [WithLp.prod_norm_sq_eq_of_L2] <;> rfl
 
 /-- Unique proximal minimizer characterization for $\varphi_{Ax = \sigma y}(z') +
-\frac{\|x' - x\|^2 + \|y' - y\|^2}{2\tau}$ (`\eqref{dr5}`, `\eqref{dr11}`–`\eqref{dr12}`):
+\frac{\|x' - x\|^2 + \|y' - y\|^2}{2\tau}$ (Eq. (13), Eqs. (19)–(20)):
 $z'$ minimizes iff $z' = \mathrm{drsProjAxEqSigmaY}\;A\;\sigma\;z$ ($\sigma > 0$, $\tau > 0$). -/
 theorem isMinOn_drsIndicatorAxEqSigmaY_quad_iff (A : Matrix (Fin m) (Fin n) ℝ) {σ : ℝ}
     (hσ : 0 < σ) (z z' : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) {τ : ℝ≥0}
@@ -730,13 +708,13 @@ section DrsAlgorithmsAndEquivalences
 variable {n m : ℕ}
 
 /-- Lifted state space `(w, z) = ((xTilde, yTilde), (x, y))` for Douglas–Rachford splitting on
-`\eqref{dr2}`. -/
+Eq. (12). -/
 abbrev DrsState (n m : ℕ) :=
   (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) ×
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m))
 
 /-- Single Douglas–Rachford splitting step with $(\mathcal{A}, \mathcal{B}) =
-(\partial \varphi_{Ax = \sigma y}, \partial F)$ for `\eqref{dr2}` (Theorem 1). -/
+(\partial \varphi_{Ax = \sigma y}, \partial F)$ for Eq. (12) (Theorem 1). -/
 def drsStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (σ τ : ℝ) (s : DrsState n m) : DrsState n m :=
   let u := ((2 : ℝ) • s.2.1 - s.1.1, (2 : ℝ) • s.2.2 - s.1.2)
@@ -751,7 +729,7 @@ theorem drsStep_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin 
       let u := ((2 : ℝ) • s.2.1 - s.1.1, (2 : ℝ) • s.2.2 - s.1.2)
       let p := drsProjAxEqSigmaY A σ u
       let wNext := (p.1 + s.1.1 - s.2.1, p.2 + s.1.2 - s.2.2)
-      (wNext, (VariationalAnalysis.proximalOp f (Real.toNNReal τ) wNext.1, σ⁻¹ • b)) := rfl
+      (wNext, (VariationalAnalysis.proximalOp f (Real.toNNReal τ) wNext.1, σ⁻¹ • b)) := by rfl
 
 /-- Sequence $\{(w^k, z^k)\}_{k \ge 0}$ generated by `drsStep`. -/
 def drsIter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -761,12 +739,12 @@ def drsIter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin 
 /-- Definitional unfolding of `drsIter`. -/
 theorem drsIter_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (σ τ : ℝ) (s₀ : DrsState n m) (k : ℕ) :
-    drsIter f A b σ τ s₀ k = (drsStep f A b σ τ)^[k] s₀ := rfl
+    drsIter f A b σ τ s₀ k = (drsStep f A b σ τ)^[k] s₀ := by rfl
 
 @[simp, grind =]
 theorem drsIter_zero (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (σ τ : ℝ) (s₀ : DrsState n m) :
-    drsIter f A b σ τ s₀ 0 = s₀ := rfl
+    drsIter f A b σ τ s₀ 0 = s₀ := by rfl
 
 @[simp, grind =]
 theorem drsIter_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -774,7 +752,7 @@ theorem drsIter_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin
     drsIter f A b σ τ s₀ (k + 1) = drsStep f A b σ τ (drsIter f A b σ τ s₀ k) :=
   Function.iterate_succ_apply' (drsStep f A b σ τ) k s₀
 
-/-- Explicit optimality-condition relation `\eqref{dr5}`–`\eqref{dr6}` characterizing a single
+/-- Explicit optimality-condition relation Eqs. (13)–(15) characterizing a single
 step of `drsStep`. -/
 def IsDrsStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (σ τ : ℝ) (s sNext : DrsState n m) : Prop :=
@@ -796,7 +774,7 @@ theorem isDrsStep_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fi
         sNext.1.2 = s.2.2 + σ • (H.toEuclideanLin u) ∧
         τ⁻¹ • (sNext.1.1 - sNext.2.1) ∈
           TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f sNext.2.1 ∧
-        σ • sNext.2.2 = b := Iff.rfl
+        σ • sNext.2.2 = b := by exact Iff.rfl
 
 private lemma inv_eq_of_mul_eq_one {a b : ℝ} (ha : a ≠ 0) (hab : a * b = 1) : a⁻¹ = b := by
   rw [← mul_one a⁻¹, ← hab, ← mul_assoc, inv_mul_cancel₀ ha, one_mul]
@@ -873,17 +851,17 @@ For $\tau r = 1$ and $\tau \sigma^2 = \delta$ ($\sigma > 0$, $\tau > 0$), two co
 $s_0 \mapsto s_1 \mapsto s_2$ of `IsDrsStep` with $\sigma s_0.2.2 = b$ recover a full step
 `IsBalmStep f A b r δ s₀.2.1 s₁.2.1 lam₀ lam₁` with
 $\lambda^k = \frac{1}{\tau\sigma}(\widetilde{y}^{k+1} - \sigma^{-1} b)$
-(`\eqref{dr5}`–`\eqref{dr7}`). -/
+(Eqs. (13)–(16)). -/
 theorem drs_step_implies_balmStep {f : EuclideanSpace ℝ (Fin n) → EReal}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     {σ τ r δ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (hr : 0 < r) (hδ : 0 < δ)
     (hτr : τ * r = 1) (hτσ : τ * σ ^ 2 = δ)
     (s₀ s₁ s₂ : DrsState n m) (hy₀ : σ • s₀.2.2 = b)
     (hs₁ : IsDrsStep f A b σ τ s₀ s₁) (hs₂ : IsDrsStep f A b σ τ s₁ s₂) :
-    let lam₀ := (τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b)
-    let lam₁ := (τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b)
-    IsBalmStep f A b r δ s₀.2.1 s₁.2.1 lam₀ lam₁ := by
-  intro lam₀ lam₁
+    IsBalmStep f A b r δ s₀.2.1 s₁.2.1
+      ((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b)) ((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b)) := by
+  set lam₀ := (τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b)
+  set lam₁ := (τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b)
   have hr_eq : τ⁻¹ = r := inv_eq_of_mul_eq_one hτ.ne' hτr
   have hdr7 := drsStep_x_sub_y_rel hσ.ne' hy₀ hs₁
   have hx_cond : -(r • (s₁.2.1 - s₀.2.1) + Aᵀ.toEuclideanLin lam₀) ∈
@@ -930,24 +908,20 @@ theorem drsIter_implies_balmIter {f : EuclideanSpace ℝ (Fin n) → EReal}
     (b : EuclideanSpace ℝ (Fin m)) {σ τ r δ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (hr : 0 < r)
     (hδ : 0 < δ) (hτr : τ * r = 1) (hτσ : τ * σ ^ 2 = δ)
     (s₀ : DrsState n m) (hy₀ : σ • s₀.2.2 = b) (k : ℕ) :
-    let s := drsIter f A b σ τ s₀ k
-    let sNext := drsIter f A b σ τ s₀ (k + 1)
-    let lam₀ := (τ * σ)⁻¹ • ((drsIter f A b σ τ s₀ 1).1.2 - σ⁻¹ • b)
-    balmIter f A b r δ s₀.2.1 lam₀ k = (s.2.1, (τ * σ)⁻¹ • (sNext.1.2 - σ⁻¹ • b)) := by
-  dsimp only
-  have hy_all : ∀ j, σ • (drsIter f A b σ τ s₀ j).2.2 = b := by
-    intro j; cases j with
+    balmIter f A b r δ s₀.2.1 ((τ * σ)⁻¹ • ((drsIter f A b σ τ s₀ 1).1.2 - σ⁻¹ • b)) k =
+      ((drsIter f A b σ τ s₀ k).2.1,
+        (τ * σ)⁻¹ • ((drsIter f A b σ τ s₀ (k + 1)).1.2 - σ⁻¹ • b)) := by
+  have hy_all : ∀ j, σ • (drsIter f A b σ τ s₀ j).2.2 = b := fun j ↦ by
+    cases j with
     | zero => exact hy₀
     | succ j =>
-      rw [drsIter_succ, drsStep_def]; dsimp only
-      rw [smul_smul, mul_inv_cancel₀ hσ.ne', one_smul]
+      rw [drsIter_succ, drsStep_def]; dsimp only; rw [smul_smul, mul_inv_cancel₀ hσ.ne', one_smul]
   induction k with
   | zero => simp [drsIter_zero, balmIter_zero]
   | succ k ih =>
     rw [balmIter_succ, ih, eq_comm, balmStep_eq_iff hf A b hr hδ]
-    exact drs_step_implies_balmStep A b hσ hτ hr hδ hτr hτσ _ _ _ (hy_all k)
-      ((drsStep_eq_iff hf A b hσ.ne' hτ _ _).mp (drsIter_succ f A b σ τ s₀ k))
-      ((drsStep_eq_iff hf A b hσ.ne' hτ _ _).mp (drsIter_succ f A b σ τ s₀ (k + 1)))
+    have hs (j : ℕ) := (drsStep_eq_iff hf A b hσ.ne' hτ _ _).mp (drsIter_succ f A b σ τ s₀ j)
+    exact drs_step_implies_balmStep A b hσ hτ hr hδ hτr hτσ _ _ _ (hy_all k) (hs k) (hs (k + 1))
 
 /-- **Converse of Theorem 1 (Balanced ALM $\Rightarrow$ DRS)**:
 Every Balanced ALM step `IsBalmStep f A b r δ x₀ x₁ lam₀ lam₁` lifts to two consecutive steps
@@ -987,36 +961,32 @@ theorem balmStep_lifts_to_drs_step {f : EuclideanSpace ℝ (Fin n) → EReal}
     rcases hs1 with ⟨_, hw1y, _, _⟩; dsimp only [s₀] at hw1y ⊢
     rw [hw1y, hu0, hH_cancel, smul_smul, mul_comm σ τ]
   have hw1_x : s₁.1.1 = x₀ - τ • Aᵀ.toEuclideanLin lam₀ := by
-    rcases hs1 with ⟨hw1x, _, _, _⟩; dsimp only [s₀] at hw1x ⊢
-    rw [hw1x, hu0, hH_cancel, map_smul]
+    rcases hs1 with ⟨hw1x, _, _, _⟩; dsimp only [s₀] at hw1x ⊢; rw [hw1x, hu0, hH_cancel, map_smul]
   have hlam0_eq : lam₀ = (τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b) := by
     rw [hw1_y, show σ⁻¹ • b + (τ * σ) • lam₀ - σ⁻¹ • b = (τ * σ) • lam₀ by module,
       smul_smul, inv_mul_cancel₀ (mul_ne_zero hτ.ne' hσ.ne'), one_smul]
-  have hs1_x : s₁.2.1 = x₁ := by
-    have h1 := (eq_proximalOp_of_pos_iff hf hτ s₁.1.1 s₁.2.1).mpr hs1.2.2.1
-    have h2 := (eq_proximalOp_of_pos_iff hf hτ s₁.1.1 x₁).mpr (by
-      rw [show τ⁻¹ • (s₁.1.1 - x₁) = -(r • (x₁ - x₀) + Aᵀ.toEuclideanLin lam₀) by
-        rw [hw1_x, hr_eq, smul_sub, smul_sub, smul_smul, mul_comm r τ, hτr, one_smul]; module]
-      exact hstep0.1)
-    exact h1.trans h2.symm
+  have hs1_x : s₁.2.1 = x₁ :=
+    ((eq_proximalOp_of_pos_iff hf hτ s₁.1.1 s₁.2.1).mpr hs1.2.2.1).trans
+      ((eq_proximalOp_of_pos_iff hf hτ s₁.1.1 x₁).mpr (by
+        rw [show τ⁻¹ • (s₁.1.1 - x₁) = -(r • (x₁ - x₀) + Aᵀ.toEuclideanLin lam₀) by
+          rw [hw1_x, hr_eq, smul_sub, smul_sub, smul_smul, mul_comm r τ, hτr, one_smul]; module]
+        exact hstep0.1)).symm
   have hy0 : σ • s₀.2.2 = b := by dsimp only [s₀]; rw [smul_smul, mul_inv_cancel₀ hσ.ne', one_smul]
   have hbalm' := drs_step_implies_balmStep A b hσ hτ hr hδ hτr hτσ s₀ s₁ s₂ hy0 hs1 hs2
-  dsimp only at hbalm'; rw [hs1_x, ← hlam0_eq] at hbalm'
+  rw [hs1_x, ← hlam0_eq] at hbalm'
   have hr_inv : 0 < r⁻¹ := inv_pos.mpr hr
   have hlam1_eq : lam₁ = (τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b) :=
     sub_left_inj.mp (((balmPrecond_toEuclideanLin_eq_iff A hr_inv.le hδ (lam₁ - lam₀)
       (A.toEuclideanLin ((2 : ℝ) • x₁ - x₀) - b)).mp (sub_eq_zero.mp hstep0.2)).trans
       ((balmPrecond_toEuclideanLin_eq_iff A hr_inv.le hδ ((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b) - lam₀)
         (A.toEuclideanLin ((2 : ℝ) • x₁ - x₀) - b)).mp (sub_eq_zero.mp hbalm'.2)).symm)
-  have hs2_x : s₂.2.1 = x₂ := by
-    have hdr7_2 := drsStep_x_sub_y_rel hσ.ne' hs1.2.2.2 hs2
-    have h1 := (eq_proximalOp_of_pos_iff hf hτ s₂.1.1 s₂.2.1).mpr hs2.2.2.1
-    have h2 := (eq_proximalOp_of_pos_iff hf hτ s₂.1.1 x₂).mpr (by
-      have heq : τ⁻¹ • (s₂.1.1 - x₂) = -(r • (x₂ - x₁) + Aᵀ.toEuclideanLin lam₁) := by
-        rw [hdr7_2, hs1_x, hlam1_eq, map_smul, smul_sub, smul_sub, smul_smul,
-          show τ⁻¹ * σ⁻¹ = (τ * σ)⁻¹ by rw [mul_inv], hr_eq]; module
-      rw [heq]; exact (eq_balmStepX_iff hf A hr x₁ x₂ lam₁).mp hx2)
-    exact h1.trans h2.symm
+  have hs2_x : s₂.2.1 = x₂ :=
+    ((eq_proximalOp_of_pos_iff hf hτ s₂.1.1 s₂.2.1).mpr hs2.2.2.1).trans
+      ((eq_proximalOp_of_pos_iff hf hτ s₂.1.1 x₂).mpr (by
+        rw [show τ⁻¹ • (s₂.1.1 - x₂) = -(r • (x₂ - x₁) + Aᵀ.toEuclideanLin lam₁) by
+          rw [drsStep_x_sub_y_rel hσ.ne' hs1.2.2.2 hs2, hs1_x, hlam1_eq, map_smul, smul_sub,
+            smul_sub, smul_smul, show τ⁻¹ * σ⁻¹ = (τ * σ)⁻¹ by rw [mul_inv], hr_eq]; module]
+        exact (eq_balmStepX_iff hf A hr x₁ x₂ lam₁).mp hx2)).symm
   exact ⟨s₀, s₁, s₂, rfl, hs1_x, hs2_x, hy0, hlam0_eq, hlam1_eq, hs1, hs2⟩
 
 /-- Global trajectory lift for Theorem 1: every Balanced ALM sequence `balmIter f A b r δ x₀ lam₀`
@@ -1028,22 +998,21 @@ theorem balmIter_lifts_to_drsIter {f : EuclideanSpace ℝ (Fin n) → EReal}
     (x₀ : EuclideanSpace ℝ (Fin n)) (lam₀ : EuclideanSpace ℝ (Fin m)) :
     ∃ s₀ : DrsState n m, σ • s₀.2.2 = b ∧
       ∀ k : ℕ,
-        let s := drsIter f A b σ τ s₀ k
-        let sNext := drsIter f A b σ τ s₀ (k + 1)
-        balmIter f A b r δ x₀ lam₀ k = (s.2.1, (τ * σ)⁻¹ • (sNext.1.2 - σ⁻¹ • b)) := by
+        balmIter f A b r δ x₀ lam₀ k =
+          ((drsIter f A b σ τ s₀ k).2.1,
+            (τ * σ)⁻¹ • ((drsIter f A b σ τ s₀ (k + 1)).1.2 - σ⁻¹ • b)) := by
   let p₁ := balmStep f A b r δ (x₀, lam₀)
   obtain ⟨s₀, s₁, _, hs0_x, _, _, hy0, hlam0_eq, _, hs1, _⟩ :=
     balmStep_lifts_to_drs_step hf A b hσ hτ hr hδ hτr hτσ x₀ p₁.1
       (balmStepX f A r p₁.1 p₁.2) lam₀ p₁.2
-      ((balmStep_eq_iff hf A b hr hδ x₀ p₁.1 lam₀ p₁.2).mp rfl) rfl
+      ((balmStep_eq_iff hf A b hr hδ x₀ p₁.1 lam₀ p₁.2).mp (by dsimp only [p₁])) rfl
   refine ⟨s₀, hy0, fun k ↦ ?_⟩
   have htraj := drsIter_implies_balmIter hf A b hσ hτ hr hδ hτr hτσ s₀ hy0 k
-  dsimp only at htraj ⊢
   rwa [hs0_x, drsIter_succ, drsIter_zero, ((drsStep_eq_iff hf A b hσ.ne' hτ s₀ s₁).mpr hs1).symm,
     ← hlam0_eq] at htraj
 
 /-- Single reversed-order Douglas–Rachford splitting step with $(\mathcal{A}, \mathcal{B}) =
-(\partial F, \partial \varphi_{Ax = \sigma y})$ for `\eqref{dr2}` (Theorem 2). -/
+(\partial F, \partial \varphi_{Ax = \sigma y})$ for Eq. (12) (Theorem 2). -/
 def drsReversedStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (σ τ : ℝ) (s : DrsState n m) : DrsState n m :=
   let u := ((2 : ℝ) • s.2.1 - s.1.1, (2 : ℝ) • s.2.2 - s.1.2)
@@ -1058,7 +1027,7 @@ theorem drsReversedStep_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matr
       let u := ((2 : ℝ) • s.2.1 - s.1.1, (2 : ℝ) • s.2.2 - s.1.2)
       let wNext := (VariationalAnalysis.proximalOp f (Real.toNNReal τ) u.1 + s.1.1 - s.2.1,
         σ⁻¹ • b + s.1.2 - s.2.2)
-      (wNext, drsProjAxEqSigmaY A σ wNext) := rfl
+      (wNext, drsProjAxEqSigmaY A σ wNext) := by rfl
 
 /-- Sequence $\{(w^k, z^k)\}_{k \ge 0}$ generated by `drsReversedStep`. -/
 def drsReversedIter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -1068,12 +1037,12 @@ def drsReversedIter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin 
 /-- Definitional unfolding of `drsReversedIter`. -/
 theorem drsReversedIter_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (σ τ : ℝ) (s₀ : DrsState n m) (k : ℕ) :
-    drsReversedIter f A b σ τ s₀ k = (drsReversedStep f A b σ τ)^[k] s₀ := rfl
+    drsReversedIter f A b σ τ s₀ k = (drsReversedStep f A b σ τ)^[k] s₀ := by rfl
 
 @[simp, grind =]
 theorem drsReversedIter_zero (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (σ τ : ℝ) (s₀ : DrsState n m) :
-    drsReversedIter f A b σ τ s₀ 0 = s₀ := rfl
+    drsReversedIter f A b σ τ s₀ 0 = s₀ := by rfl
 
 @[simp, grind =]
 theorem drsReversedIter_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -1082,7 +1051,7 @@ theorem drsReversedIter_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Mat
       drsReversedStep f A b σ τ (drsReversedIter f A b σ τ s₀ k) :=
   Function.iterate_succ_apply' (drsReversedStep f A b σ τ) k s₀
 
-/-- Explicit optimality-condition relation `\eqref{dr9}`–`\eqref{dr12}` characterizing a single
+/-- Explicit optimality-condition relation Eqs. (17)–(20) characterizing a single
 step of `drsReversedStep` with $\widehat{x}^{k+1} = \widetilde{x}^{k+1} - \widetilde{x}^k + x^k$. -/
 def IsDrsReversedStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (σ τ : ℝ) (s sNext : DrsState n m) : Prop :=
@@ -1106,7 +1075,7 @@ theorem isDrsReversedStep_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Ma
           TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f xHat ∧
         σ • (sNext.1.2 - s.1.2 + s.2.2) = b ∧
         sNext.2.1 = sNext.1.1 - Aᵀ.toEuclideanLin (H.toEuclideanLin v) ∧
-        sNext.2.2 = sNext.1.2 + σ • (H.toEuclideanLin v) := Iff.rfl
+        sNext.2.2 = sNext.1.2 + σ • (H.toEuclideanLin v) := by exact Iff.rfl
 
 /-- Exact equivalence between `sNext = drsReversedStep f A b σ τ s` and the optimality conditions
 `IsDrsReversedStep` (`0 < τ`, `σ ≠ 0`, closed proper convex `f`). -/
@@ -1158,74 +1127,6 @@ private lemma drsReversedStep_hdr14 {f : EuclideanSpace ℝ (Fin n) → EReal}
     smul_smul, mul_inv_cancel₀ hσ, one_smul, ← map_add,
     show s₁.1.2 + (s₀.2.2 - s₀.1.2) = s₁.1.2 - s₀.1.2 + s₀.2.2 by module,
     smul_inv_eq_of_smul_eq hσ hs₁.2.1, map_smul]
-
-/-- **Theorem 2 (Reversed DRS $\Rightarrow$ Dual-Primal Balanced ALM, Section 2.2)**:
-For $\tau r = 1$ and $\tau \sigma^2 = \delta$ ($\sigma > 0$, $\tau > 0$), two consecutive steps
-$s_0 \mapsto s_1 \mapsto s_2$ of `IsDrsReversedStep` initialized with
-$s_0.2 = \mathrm{drsProjAxEqSigmaY}\;A\;\sigma\;s_0.1$ recover `IsDpBalmStep` with
-$\widehat{x}^{k+1} = \widetilde{x}^{k+1} - \widetilde{x}^k + x^k$ and
-$\lambda^k = -\frac{1}{\tau\sigma}(\widetilde{y}^{k+1} - \sigma^{-1} b)$
-(`\eqref{dr9}`–`\eqref{dr16}`). -/
-theorem drs_reversed_step_implies_dpBalmStep {f : EuclideanSpace ℝ (Fin n) → EReal}
-    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
-    {σ τ r δ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (hr : 0 < r) (hδ : 0 < δ)
-    (hτr : τ * r = 1) (_hτσ : τ * σ ^ 2 = δ)
-    (s₀ s₁ s₂ : DrsState n m) (hz₀ : s₀.2 = drsProjAxEqSigmaY A σ s₀.1)
-    (hs₁ : IsDrsReversedStep f A b σ τ s₀ s₁) (hs₂ : IsDrsReversedStep f A b σ τ s₁ s₂) :
-    let xHat₁ := s₁.1.1 - s₀.1.1 + s₀.2.1
-    let xHat₂ := s₂.1.1 - s₁.1.1 + s₁.2.1
-    let lamNeg1 := -((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b))
-    let lam₀ := -((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b))
-    let lam₁ := lam₀ + (balmPrecondInv A r⁻¹ δ).toEuclideanLin (A.toEuclideanLin xHat₂ - b)
-    IsDpBalmStep f A b r δ xHat₁ xHat₂ lamNeg1 lam₀ lam₁ := by
-  intro xHat₁ xHat₂ lamNeg1 lam₀ lam₁
-  have hr_eq : τ⁻¹ = r := inv_eq_of_mul_eq_one hτ.ne' hτr
-  have hσ_sq_inv : σ⁻¹ * σ⁻¹ = (σ ^ 2)⁻¹ := by rw [sq, mul_inv]
-  have hdr13_1 : s₁.2.1 = -σ⁻¹ • Aᵀ.toEuclideanLin (s₁.2.2 - s₁.1.2) + s₁.1.1 := by
-    set v₁ := (balmPrecondInv A 1 (σ ^ 2)).toEuclideanLin (A.toEuclideanLin s₁.1.1 - σ • s₁.1.2)
-    rw [hs₁.2.2.1, show s₁.2.2 - s₁.1.2 = σ • v₁ by rw [hs₁.2.2.2]; module,
-      map_smul, neg_smul, smul_smul, inv_mul_cancel₀ hσ.ne', one_smul]; module
-  have hdr14_0 := drsReversedStep_hdr14 hσ.ne' hz₀ hs₁
-  have hdr16 : -(2 : ℝ) • s₁.2.1 + s₁.1.1 =
-      Aᵀ.toEuclideanLin (-((2 : ℝ) * σ⁻¹) • s₂.1.2 + σ⁻¹ • s₁.1.2 + (σ ^ 2)⁻¹ • b) - xHat₁ := by
-    have hstep2 : -s₁.1.1 = σ⁻¹ • Aᵀ.toEuclideanLin s₁.1.2 - xHat₁ -
-        (σ ^ 2)⁻¹ • Aᵀ.toEuclideanLin b := by
-      have hdiff : s₁.1.1 - xHat₁ =
-          (σ ^ 2)⁻¹ • Aᵀ.toEuclideanLin b - σ⁻¹ • Aᵀ.toEuclideanLin s₁.1.2 := by
-        rw [show s₁.1.1 - xHat₁ = σ⁻¹ • (σ • (s₁.1.1 - xHat₁)) by
-            rw [smul_smul, inv_mul_cancel₀ hσ.ne', one_smul],
-          show σ • (s₁.1.1 - xHat₁) = σ⁻¹ • Aᵀ.toEuclideanLin b - Aᵀ.toEuclideanLin s₁.1.2 by
-            rw [← hdr14_0]; module,
-          smul_sub, smul_smul, hσ_sq_inv]
-      rw [show -s₁.1.1 = -(s₁.1.1 - xHat₁) - xHat₁ by module, hdiff]; module
-    have hy12 : s₁.2.2 - s₁.1.2 = σ⁻¹ • b - s₂.1.2 := by
-      rw [← smul_inv_eq_of_smul_eq hσ.ne' hs₂.2.1]; module
-    rw [hdr13_1,
-      show -(2 : ℝ) • (-σ⁻¹ • Aᵀ.toEuclideanLin (s₁.2.2 - s₁.1.2) + s₁.1.1) + s₁.1.1 =
-        ((2 : ℝ) * σ⁻¹) • Aᵀ.toEuclideanLin (s₁.2.2 - s₁.1.2) + (-s₁.1.1) by module,
-      hy12, hstep2, map_add, map_add, map_sub, map_smul, map_smul, map_smul, map_smul]; module
-  have hmult_comb : -((2 : ℝ) * σ⁻¹) • s₂.1.2 + σ⁻¹ • s₁.1.2 + (σ ^ 2)⁻¹ • b =
-      τ • ((2 : ℝ) • lam₀ - lamNeg1) := by
-    dsimp only [lam₀, lamNeg1]
-    have ht1 : τ • ((2 : ℝ) • ((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b))) =
-        ((2 : ℝ) * σ⁻¹) • (s₂.1.2 - σ⁻¹ • b) := by
-      rw [smul_comm τ (2 : ℝ), mul_smul]; congr 1
-      rw [smul_smul, mul_inv, ← mul_assoc, mul_inv_cancel₀ hτ.ne', one_mul]
-    have ht2 : τ • ((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b)) = σ⁻¹ • (s₁.1.2 - σ⁻¹ • b) := by
-      rw [smul_smul, mul_inv, ← mul_assoc, mul_inv_cancel₀ hτ.ne', one_mul]
-    rw [smul_sub, smul_neg, smul_neg, smul_neg, ht1, ht2, smul_sub, smul_sub, smul_smul,
-      mul_assoc, hσ_sq_inv]; module
-  have hx_cond : -(r • (xHat₂ - xHat₁) + Aᵀ.toEuclideanLin ((2 : ℝ) • lam₀ - lamNeg1)) ∈
-      TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f xHat₂ := by
-    have heq : τ⁻¹ • ((2 : ℝ) • s₁.2.1 - s₁.1.1 - xHat₂) =
-        -(r • (xHat₂ - xHat₁) + Aᵀ.toEuclideanLin ((2 : ℝ) • lam₀ - lamNeg1)) := by
-      rw [show (2 : ℝ) • s₁.2.1 - s₁.1.1 = -(-(2 : ℝ) • s₁.2.1 + s₁.1.1) by module,
-        hdr16, hmult_comb, map_smul, hr_eq, smul_sub, smul_sub, smul_neg, smul_sub,
-        smul_smul, mul_comm r τ, hτr, one_smul]; module
-    rw [← heq]; exact hs₂.1
-  have hr_inv : 0 < r⁻¹ := inv_pos.mpr hr
-  exact ⟨hx_cond, (balmPrecond_toEuclideanLin_eq_iff A hr_inv.le hδ (lam₁ - lam₀)
-    (A.toEuclideanLin xHat₂ - b)).mpr (by dsimp only [lam₁]; module)⟩
 
 private lemma drsReversedStep_lam_update {f : EuclideanSpace ℝ (Fin n) → EReal}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -1286,6 +1187,81 @@ private lemma drsReversedStep_lam_update {f : EuclideanSpace ℝ (Fin n) → ERe
   have hcoeff : (τ * σ)⁻¹ * σ = r := by rw [mul_inv, inv_mul_cancel_right₀ hσ.ne', hr_eq]
   rw [← hcoeff, smul_sub, smul_sub, smul_smul]; module
 
+/-- **Theorem 2 (Reversed DRS $\Rightarrow$ Dual-Primal Balanced ALM, Section 2.2)**:
+For $\tau r = 1$ and $\tau \sigma^2 = \delta$ ($\sigma > 0$, $\tau > 0$), three consecutive steps
+$s_0 \mapsto s_1 \mapsto s_2 \mapsto s_3$ of `IsDrsReversedStep` initialized with
+$s_0.2 = \mathrm{drsProjAxEqSigmaY}\;A\;\sigma\;s_0.1$ recover `IsDpBalmStep` with
+$\widehat{x}^{k+1} = \widetilde{x}^{k+1} - \widetilde{x}^k + x^k$ and
+$\lambda^k = -\frac{1}{\tau\sigma}(\widetilde{y}^{k+1} - \sigma^{-1} b)$
+(Eqs. (17)–(24)). -/
+theorem drs_reversed_step_implies_dpBalmStep {f : EuclideanSpace ℝ (Fin n) → EReal}
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
+    {σ τ r δ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (hr : 0 < r) (hδ : 0 < δ)
+    (hτr : τ * r = 1) (hτσ : τ * σ ^ 2 = δ)
+    (s₀ s₁ s₂ s₃ : DrsState n m) (hz₀ : s₀.2 = drsProjAxEqSigmaY A σ s₀.1)
+    (hs₁ : IsDrsReversedStep f A b σ τ s₀ s₁) (hs₂ : IsDrsReversedStep f A b σ τ s₁ s₂)
+    (hs₃ : IsDrsReversedStep f A b σ τ s₂ s₃) :
+    IsDpBalmStep f A b r δ (s₁.1.1 - s₀.1.1 + s₀.2.1) (s₂.1.1 - s₁.1.1 + s₁.2.1)
+      (-((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b))) (-((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b)))
+      (-((τ * σ)⁻¹ • (s₃.1.2 - σ⁻¹ • b))) := by
+  set xHat₁ := s₁.1.1 - s₀.1.1 + s₀.2.1
+  set xHat₂ := s₂.1.1 - s₁.1.1 + s₁.2.1
+  set lamNeg1 := -((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b))
+  set lam₀ := -((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b))
+  set lam₁ := -((τ * σ)⁻¹ • (s₃.1.2 - σ⁻¹ • b))
+  have hr_eq : τ⁻¹ = r := inv_eq_of_mul_eq_one hτ.ne' hτr
+  have hσ_sq_inv : σ⁻¹ * σ⁻¹ = (σ ^ 2)⁻¹ := by rw [sq, mul_inv]
+  have hdr13_1 : s₁.2.1 = -σ⁻¹ • Aᵀ.toEuclideanLin (s₁.2.2 - s₁.1.2) + s₁.1.1 := by
+    set v₁ := (balmPrecondInv A 1 (σ ^ 2)).toEuclideanLin (A.toEuclideanLin s₁.1.1 - σ • s₁.1.2)
+    rw [hs₁.2.2.1, show s₁.2.2 - s₁.1.2 = σ • v₁ by rw [hs₁.2.2.2]; module,
+      map_smul, neg_smul, smul_smul, inv_mul_cancel₀ hσ.ne', one_smul]; module
+  have hdr14_0 := drsReversedStep_hdr14 hσ.ne' hz₀ hs₁
+  have hdr16 : -(2 : ℝ) • s₁.2.1 + s₁.1.1 =
+      Aᵀ.toEuclideanLin (-((2 : ℝ) * σ⁻¹) • s₂.1.2 + σ⁻¹ • s₁.1.2 + (σ ^ 2)⁻¹ • b) - xHat₁ := by
+    have hstep2 : -s₁.1.1 = σ⁻¹ • Aᵀ.toEuclideanLin s₁.1.2 - xHat₁ -
+        (σ ^ 2)⁻¹ • Aᵀ.toEuclideanLin b := by
+      have hdiff : s₁.1.1 - xHat₁ =
+          (σ ^ 2)⁻¹ • Aᵀ.toEuclideanLin b - σ⁻¹ • Aᵀ.toEuclideanLin s₁.1.2 := by
+        rw [show s₁.1.1 - xHat₁ = σ⁻¹ • (σ • (s₁.1.1 - xHat₁)) by
+            rw [smul_smul, inv_mul_cancel₀ hσ.ne', one_smul],
+          show σ • (s₁.1.1 - xHat₁) = σ⁻¹ • Aᵀ.toEuclideanLin b - Aᵀ.toEuclideanLin s₁.1.2 by
+            rw [← hdr14_0]; module,
+          smul_sub, smul_smul, hσ_sq_inv]
+      rw [show -s₁.1.1 = -(s₁.1.1 - xHat₁) - xHat₁ by module, hdiff]; module
+    have hy12 : s₁.2.2 - s₁.1.2 = σ⁻¹ • b - s₂.1.2 := by
+      rw [← smul_inv_eq_of_smul_eq hσ.ne' hs₂.2.1]; module
+    rw [hdr13_1,
+      show -(2 : ℝ) • (-σ⁻¹ • Aᵀ.toEuclideanLin (s₁.2.2 - s₁.1.2) + s₁.1.1) + s₁.1.1 =
+        ((2 : ℝ) * σ⁻¹) • Aᵀ.toEuclideanLin (s₁.2.2 - s₁.1.2) + (-s₁.1.1) by module,
+      hy12, hstep2, map_add, map_add, map_sub, map_smul, map_smul, map_smul, map_smul]; module
+  have hmult_comb : -((2 : ℝ) * σ⁻¹) • s₂.1.2 + σ⁻¹ • s₁.1.2 + (σ ^ 2)⁻¹ • b =
+      τ • ((2 : ℝ) • lam₀ - lamNeg1) := by
+    dsimp only [lam₀, lamNeg1]
+    have ht1 : τ • ((2 : ℝ) • ((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b))) =
+        ((2 : ℝ) * σ⁻¹) • (s₂.1.2 - σ⁻¹ • b) := by
+      rw [smul_comm τ (2 : ℝ), mul_smul]; congr 1
+      rw [smul_smul, mul_inv, ← mul_assoc, mul_inv_cancel₀ hτ.ne', one_mul]
+    have ht2 : τ • ((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b)) = σ⁻¹ • (s₁.1.2 - σ⁻¹ • b) := by
+      rw [smul_smul, mul_inv, ← mul_assoc, mul_inv_cancel₀ hτ.ne', one_mul]
+    rw [smul_sub, smul_neg, smul_neg, smul_neg, ht1, ht2, smul_sub, smul_sub, smul_smul,
+      mul_assoc, hσ_sq_inv]; module
+  have hx_cond : -(r • (xHat₂ - xHat₁) + Aᵀ.toEuclideanLin ((2 : ℝ) • lam₀ - lamNeg1)) ∈
+      TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f xHat₂ := by
+    have heq : τ⁻¹ • ((2 : ℝ) • s₁.2.1 - s₁.1.1 - xHat₂) =
+        -(r • (xHat₂ - xHat₁) + Aᵀ.toEuclideanLin ((2 : ℝ) • lam₀ - lamNeg1)) := by
+      rw [show (2 : ℝ) • s₁.2.1 - s₁.1.1 = -(-(2 : ℝ) • s₁.2.1 + s₁.1.1) by module,
+        hdr16, hmult_comb, map_smul, hr_eq, smul_sub, smul_sub, smul_neg, smul_sub,
+        smul_smul, mul_comm r τ, hτr, one_smul]; module
+    rw [← heq]; exact hs₂.1
+  have hz₁ : s₁.2 = drsProjAxEqSigmaY A σ s₁.1 := by
+    rw [drsProjAxEqSigmaY_def]; exact Prod.ext hs₁.2.2.1 hs₁.2.2.2
+  have hlam_up := drsReversedStep_lam_update A b hσ hτ hr hδ hτr hτσ s₁ s₂ s₃ hz₁ hs₂ hs₃
+  dsimp only at hlam_up
+  refine ⟨hx_cond, (balmPrecond_toEuclideanLin_eq_iff A (inv_pos.mpr hr).le hδ (lam₁ - lam₀)
+    (A.toEuclideanLin xHat₂ - b)).mpr ?_⟩
+  dsimp only [lam₁, lam₀, xHat₂]
+  rw [hlam_up, dpBalmStepLam_def]; module
+
 /-- Trajectory correspondence for Theorem 2: when
 $s_0.2 = \mathrm{drsProjAxEqSigmaY}\;A\;\sigma\;s_0.1$ (or from $k = 1$ onward for arbitrary
 $s_0.2$), the iterates of `drsReversedStep` project onto `dpBalmIter`. -/
@@ -1294,49 +1270,39 @@ theorem drsReversedIter_implies_dpBalmIter {f : EuclideanSpace ℝ (Fin n) → E
     (b : EuclideanSpace ℝ (Fin m)) {σ τ r δ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (hr : 0 < r)
     (hδ : 0 < δ) (hτr : τ * r = 1) (hτσ : τ * σ ^ 2 = δ)
     (s₀ : DrsState n m) (hz₀ : s₀.2 = drsProjAxEqSigmaY A σ s₀.1) (k : ℕ) :
-    let s := drsReversedIter f A b σ τ s₀ k
-    let sNext := drsReversedIter f A b σ τ s₀ (k + 1)
-    let sNext2 := drsReversedIter f A b σ τ s₀ (k + 2)
-    let xHat₀ := (drsReversedIter f A b σ τ s₀ 1).1.1 - s₀.1.1 + s₀.2.1
-    let lamNeg1 := -((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ 1).1.2 - σ⁻¹ • b))
-    let lam₀ := -((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ 2).1.2 - σ⁻¹ • b))
-    dpBalmIter f A b r δ xHat₀ lamNeg1 lam₀ k =
-      (sNext.1.1 - s.1.1 + s.2.1, -((τ * σ)⁻¹ • (sNext.1.2 - σ⁻¹ • b)),
-        -((τ * σ)⁻¹ • (sNext2.1.2 - σ⁻¹ • b))) := by
-  dsimp only
+    dpBalmIter f A b r δ
+        ((drsReversedIter f A b σ τ s₀ 1).1.1 - s₀.1.1 + s₀.2.1)
+        (-((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ 1).1.2 - σ⁻¹ • b)))
+        (-((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ 2).1.2 - σ⁻¹ • b))) k =
+      ((drsReversedIter f A b σ τ s₀ (k + 1)).1.1 -
+          (drsReversedIter f A b σ τ s₀ k).1.1 + (drsReversedIter f A b σ τ s₀ k).2.1,
+        -((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ (k + 1)).1.2 - σ⁻¹ • b)),
+        -((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ (k + 2)).1.2 - σ⁻¹ • b))) := by
   have hz_all : ∀ j, (drsReversedIter f A b σ τ s₀ j).2 =
-      drsProjAxEqSigmaY A σ (drsReversedIter f A b σ τ s₀ j).1 := by
-    intro j; cases j with
-    | zero => exact hz₀
-    | succ j => rw [drsReversedIter_succ, drsReversedStep_def]
+      drsProjAxEqSigmaY A σ (drsReversedIter f A b σ τ s₀ j).1 := fun j ↦ by
+    cases j with | zero => exact hz₀ | succ j => rw [drsReversedIter_succ, drsReversedStep_def]
   induction k with
   | zero => simp [drsReversedIter_zero, dpBalmIter_zero]
   | succ k ih =>
     rw [dpBalmIter_succ, ih, dpBalmStep_def]; dsimp only
-    have hs1 :=
-      (drsReversedStep_eq_iff hf A b hσ.ne' hτ _ _).mp (drsReversedIter_succ f A b σ τ s₀ k)
-    have hs2 :=
-      (drsReversedStep_eq_iff hf A b hσ.ne' hτ _ _).mp (drsReversedIter_succ f A b σ τ s₀ (k + 1))
-    have hs3 :=
-      (drsReversedStep_eq_iff hf A b hσ.ne' hτ _ _).mp (drsReversedIter_succ f A b σ τ s₀ (k + 2))
-    have hdp := drs_reversed_step_implies_dpBalmStep A b hσ hτ hr hδ hτr hτσ _ _ _
-      (hz_all k) hs1 hs2
+    have hs (j : ℕ) := (drsReversedStep_eq_iff hf A b hσ.ne' hτ _ _).mp
+      (drsReversedIter_succ f A b σ τ s₀ j)
+    have hdp := drs_reversed_step_implies_dpBalmStep A b hσ hτ hr hδ hτr hτσ _ _ _ _
+      (hz_all k) (hs k) (hs (k + 1)) (hs (k + 2))
     have hlam_next := drsReversedStep_lam_update A b hσ hτ hr hδ hτr hτσ _ _ _
-      (hz_all (k + 1)) hs2 hs3
+      (hz_all (k + 1)) (hs (k + 1)) (hs (k + 2))
     dsimp only at hdp hlam_next
     rw [← (eq_dpBalmStepX_iff hf A hr _ _ _ _).mpr hdp.1, ← hlam_next]
 
 /-- **Converse of Theorem 2 (Dual-Primal Balanced ALM $\Rightarrow$ Reversed DRS)**:
-Every Dual-Primal Balanced ALM step `IsDpBalmStep f A b r δ x₀ x₁ lamNeg1 lam₀ lam₁` (with
-compatible initial multiplier step $(A x^0 - b) = (\frac{1}{r} A A^\top + \delta I_m)
-(\lambda^0 - \lambda^{-1})$) and next $x$-update $x^2 = \mathrm{dpBalmStepX}\;f\;A\;r\;x^1\;
-\lambda^0\;\lambda^1$ lift to two steps $s_0 \mapsto s_1 \mapsto s_2$ of `IsDrsReversedStep`. -/
+Every Dual-Primal Balanced ALM step `IsDpBalmStep f A b r δ x₀ x₁ lamNeg1 lam₀ lam₁`
+and next $x$-update $x^2 = \mathrm{dpBalmStepX}\;f\;A\;r\;x^1\;\lambda^0\;\lambda^1$ lift to
+two steps $s_0 \mapsto s_1 \mapsto s_2$ of `IsDrsReversedStep`. -/
 theorem dpBalmStep_lifts_to_drs_reversed_step {f : EuclideanSpace ℝ (Fin n) → EReal}
     (hf : IsClosedProperConvex f) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) {σ τ r δ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (hr : 0 < r)
     (hδ : 0 < δ) (hτr : τ * r = 1) (hτσ : τ * σ ^ 2 = δ)
     (x₀ x₁ x₂ : EuclideanSpace ℝ (Fin n)) (lamNeg1 lam₀ lam₁ : EuclideanSpace ℝ (Fin m))
-    (hcompat : (balmPrecond A r⁻¹ δ).toEuclideanLin (lam₀ - lamNeg1) = A.toEuclideanLin x₀ - b)
     (hstep : IsDpBalmStep f A b r δ x₀ x₁ lamNeg1 lam₀ lam₁)
     (hx2 : x₂ = dpBalmStepX f A r x₁ lam₀ lam₁) :
     ∃ s₀ s₁ s₂ : DrsState n m,
@@ -1344,108 +1310,108 @@ theorem dpBalmStep_lifts_to_drs_reversed_step {f : EuclideanSpace ℝ (Fin n) �
         s₁.1.1 - s₀.1.1 + s₀.2.1 = x₁ ∧ s₂.1.1 - s₁.1.1 + s₁.2.1 = x₂ ∧
         lam₀ = -((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b)) ∧ lam₁ = -((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b)) ∧
         IsDrsReversedStep f A b σ τ s₀ s₁ ∧ IsDrsReversedStep f A b σ τ s₁ s₂ := by
-  have hσ2 : 0 < σ ^ 2 := sq_pos_of_ne_zero hσ.ne'
   have hr_inv_eq : r⁻¹ = τ := inv_eq_of_mul_eq_one hr.ne' (mul_comm r τ ▸ hτr)
-  set H := balmPrecondInv A 1 (σ ^ 2)
-  set w₀ := (x₀ + τ • Aᵀ.toEuclideanLin lamNeg1, σ⁻¹ • b - (τ * σ) • lamNeg1)
-  set s₀ : DrsState n m := (w₀, drsProjAxEqSigmaY A σ w₀)
-  set s₁ := drsReversedStep f A b σ τ s₀; set s₂ := drsReversedStep f A b σ τ s₁
+  let x0 : EuclideanSpace ℝ (Fin n) := x₀ - r⁻¹ • Aᵀ.toEuclideanLin (lam₀ - lamNeg1)
+  let y0 : EuclideanSpace ℝ (Fin m) := σ⁻¹ • A.toEuclideanLin x0
+  let xT0 : EuclideanSpace ℝ (Fin n) := x0 + r⁻¹ • Aᵀ.toEuclideanLin lam₀
+  let yT0 : EuclideanSpace ℝ (Fin m) := y0 - (τ * σ) • lam₀
+  let s₀ : DrsState n m := ((xT0, yT0), (x0, y0))
+  have hinv_cancel : ∀ v, (balmPrecondInv A 1 (σ ^ 2)).toEuclideanLin
+      ((balmPrecond A 1 (σ ^ 2)).toEuclideanLin v) = v := fun v ↦
+    ((balmPrecond_toEuclideanLin_eq_iff A zero_le_one (sq_pos_of_pos hσ) v _).mp rfl).symm
+  have hz₀ : s₀.2 = drsProjAxEqSigmaY A σ s₀.1 := by
+    rw [drsProjAxEqSigmaY_def]; dsimp only [s₀]
+    have hAx : A.toEuclideanLin xT0 - σ • yT0 =
+        (balmPrecond A 1 (σ ^ 2)).toEuclideanLin (τ • lam₀) := by
+      rw [balmPrecond_toEuclideanLin_apply]; dsimp only [xT0, yT0, y0]
+      simp only [map_add, map_smul, smul_sub, smul_smul, mul_inv_cancel₀ hσ.ne', one_smul]
+      rw [hr_inv_eq, show σ * (τ * σ) = τ * σ ^ 2 by ring]; module
+    rw [hAx, hinv_cancel]
+    ext1
+    · dsimp only [xT0]; rw [hr_inv_eq, map_smul, add_sub_cancel_right]
+    · dsimp only [yT0]; rw [smul_smul, mul_comm σ τ, sub_add_cancel]
+  set s₁ := drsReversedStep f A b σ τ s₀
+  set s₂ := drsReversedStep f A b σ τ s₁
+  set s₃ := drsReversedStep f A b σ τ s₂
   have hs1 : IsDrsReversedStep f A b σ τ s₀ s₁ :=
     (drsReversedStep_eq_iff hf A b hσ.ne' hτ s₀ s₁).mp rfl
   have hs2 : IsDrsReversedStep f A b σ τ s₁ s₂ :=
     (drsReversedStep_eq_iff hf A b hσ.ne' hτ s₁ s₂).mp rfl
-  have hcompat_scaled : A.toEuclideanLin x₀ - b =
-      τ • (A.toEuclideanLin (Aᵀ.toEuclideanLin (lam₀ - lamNeg1)) + (σ ^ 2) • (lam₀ - lamNeg1)) := by
-    rw [← hcompat, balmPrecond_toEuclideanLin_apply, hr_inv_eq, ← hτσ, smul_add, smul_smul]
-  have hv₀ : A.toEuclideanLin w₀.1 - σ • w₀.2 =
-      τ • (A.toEuclideanLin (Aᵀ.toEuclideanLin lam₀) + (σ ^ 2) • lam₀) := by
-    dsimp only [w₀]
-    rw [map_add, map_smul, smul_sub, smul_smul, mul_inv_cancel₀ hσ.ne', one_smul,
-      smul_smul, show σ * (τ * σ) = τ * σ ^ 2 by ring,
-      show A.toEuclideanLin x₀ + τ • A.toEuclideanLin (Aᵀ.toEuclideanLin lamNeg1) -
-          (b - (τ * σ ^ 2) • lamNeg1) = (A.toEuclideanLin x₀ - b) +
-        τ • (A.toEuclideanLin (Aᵀ.toEuclideanLin lamNeg1) + (σ ^ 2) • lamNeg1) by
-          rw [smul_add, smul_smul]; module,
-      hcompat_scaled, ← smul_add]
-    congr 1; rw [map_sub, map_sub, smul_sub]; module
-  have hH_lam₀ : H.toEuclideanLin (A.toEuclideanLin w₀.1 - σ • w₀.2) = τ • lam₀ := by
-    rw [hv₀]; refine ((balmPrecond_toEuclideanLin_eq_iff A zero_le_one hσ2 _ _).mp ?_).symm
-    rw [balmPrecond_toEuclideanLin_apply, one_smul, map_smul, smul_add, smul_smul,
-      mul_comm (σ ^ 2) τ, map_smul, mul_smul]
-  have hz₀_x : s₀.2.1 = x₀ - τ • Aᵀ.toEuclideanLin (lam₀ - lamNeg1) := by
-    change w₀.1 - Aᵀ.toEuclideanLin (H.toEuclideanLin (A.toEuclideanLin w₀.1 - σ • w₀.2)) = _
-    rw [hH_lam₀, map_smul]; dsimp only [w₀]; rw [map_sub, smul_sub]; module
-  have hz₀_y : s₀.2.2 = σ⁻¹ • b + (τ * σ) • (lam₀ - lamNeg1) := by
-    change w₀.2 + σ • (H.toEuclideanLin (A.toEuclideanLin w₀.1 - σ • w₀.2)) = _
-    rw [hH_lam₀, smul_smul, mul_comm σ τ]; dsimp only [w₀]; rw [smul_sub]; module
-  have hw1_y : s₁.1.2 = σ⁻¹ • b - (τ * σ) • lam₀ := by
-    rw [show s₁.1.2 = (s₁.1.2 - s₀.1.2 + s₀.2.2) + s₀.1.2 - s₀.2.2 by module,
-      smul_inv_eq_of_smul_eq hσ.ne' hs1.2.1,
-      show s₀.1.2 = σ⁻¹ • b - (τ * σ) • lamNeg1 from rfl, hz₀_y, smul_sub]; module
+  have hs3 : IsDrsReversedStep f A b σ τ s₂ s₃ :=
+    (drsReversedStep_eq_iff hf A b hσ.ne' hτ s₂ s₃).mp rfl
   have hlam₀_eq : lam₀ = -((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b)) := by
-    rw [hw1_y, show σ⁻¹ • b - (τ * σ) • lam₀ - σ⁻¹ • b = -((τ * σ) • lam₀) by module,
+    change lam₀ = -((τ * σ)⁻¹ • ((σ⁻¹ • b + yT0 - y0) - σ⁻¹ • b))
+    dsimp only [yT0]
+    rw [show σ⁻¹ • b + (y0 - (τ * σ) • lam₀) - y0 - σ⁻¹ • b = -((τ * σ) • lam₀) by module,
       smul_neg, neg_neg, smul_smul, inv_mul_cancel₀ (mul_ne_zero hτ.ne' hσ.ne'), one_smul]
   have hxHat1 : s₁.1.1 - s₀.1.1 + s₀.2.1 = x₁ := by
     have harg : (2 : ℝ) • s₀.2.1 - s₀.1.1 =
         x₀ - r⁻¹ • Aᵀ.toEuclideanLin ((2 : ℝ) • lam₀ - lamNeg1) := by
-      rw [hz₀_x, hr_inv_eq, two_smul, two_smul]; simp only [map_sub, map_add, smul_sub]; module
+      dsimp only [s₀, xT0, x0]; simp only [map_sub, map_smul, smul_sub]; module
     have hprox1 := ((eq_dpBalmStepX_iff hf A hr x₀ x₁ lamNeg1 lam₀).mpr hstep.1).symm
     rw [dpBalmStepX_def, ← harg, hr_inv_eq] at hprox1
     rw [show s₁.1.1 = VariationalAnalysis.proximalOp f (Real.toNNReal τ)
       ((2 : ℝ) • s₀.2.1 - s₀.1.1) + s₀.1.1 - s₀.2.1 from rfl, hprox1]; module
-  have hdp' := drs_reversed_step_implies_dpBalmStep A b hσ hτ hr hδ hτr hτσ s₀ s₁ s₂ rfl hs1 hs2
-  dsimp only at hdp'; rw [hxHat1, ← hlam₀_eq] at hdp'
+  have hdp' := drs_reversed_step_implies_dpBalmStep A b hσ hτ hr hδ hτr hτσ
+    s₀ s₁ s₂ s₃ hz₀ hs1 hs2 hs3
+  rw [hxHat1, ← hlam₀_eq] at hdp'
   have hlam₁_eq : lam₁ = -((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b)) := by
-    have hlam_up := drsReversedStep_lam_update A b hσ hτ hr hδ hτr hτσ s₀ s₁ s₂ rfl hs1 hs2
+    have hlam_up := drsReversedStep_lam_update A b hσ hτ hr hδ hτr hτσ s₀ s₁ s₂ hz₀ hs1 hs2
     dsimp only at hlam_up; rw [hxHat1, ← hlam₀_eq] at hlam_up
     exact (congrArg Prod.snd ((dpBalmStep_eq_iff hf A b hr hδ x₀ x₁ lamNeg1 lam₀ lam₁).mpr
       hstep)).trans hlam_up.symm
   have hxHat2 : s₂.1.1 - s₁.1.1 + s₁.2.1 = x₂ := by
     have hdp1 := hdp'.1; rw [← hlam₁_eq] at hdp1
     exact ((eq_dpBalmStepX_iff hf A hr x₁ _ lam₀ lam₁).mpr hdp1).trans hx2.symm
-  exact ⟨s₀, s₁, s₂, rfl, hxHat1, hxHat2, hlam₀_eq, hlam₁_eq, hs1, hs2⟩
+  exact ⟨s₀, s₁, s₂, hz₀, hxHat1, hxHat2, hlam₀_eq, hlam₁_eq, hs1, hs2⟩
 
 /-- Global trajectory lift for Theorem 2: every Dual-Primal Balanced ALM sequence
-`dpBalmIter f A b r δ x₀ lamNeg1 lam₀` (with compatible initial step) arises from a
-`drsReversedIter` trajectory starting at $s_0.2 = \mathrm{drsProjAxEqSigmaY}\;A\;\sigma\;s_0.1$. -/
+`dpBalmIter f A b r δ x₀ lamNeg1 lam₀` arises from a `drsReversedIter` trajectory starting at
+$s_0.2 = \mathrm{drsProjAxEqSigmaY}\;A\;\sigma\;s_0.1$. -/
 theorem dpBalmIter_lifts_to_drsReversedIter {f : EuclideanSpace ℝ (Fin n) → EReal}
     (hf : IsClosedProperConvex f) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) {σ τ r δ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (hr : 0 < r)
     (hδ : 0 < δ) (hτr : τ * r = 1) (hτσ : τ * σ ^ 2 = δ)
-    (x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 lam₀ : EuclideanSpace ℝ (Fin m))
-    (hcompat : (balmPrecond A r⁻¹ δ).toEuclideanLin (lam₀ - lamNeg1) = A.toEuclideanLin x₀ - b) :
+    (x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 lam₀ : EuclideanSpace ℝ (Fin m)) :
     ∃ s₀ : DrsState n m, s₀.2 = drsProjAxEqSigmaY A σ s₀.1 ∧
       ∀ k : ℕ,
-        let s := drsReversedIter f A b σ τ s₀ k
-        let sNext := drsReversedIter f A b σ τ s₀ (k + 1)
-        let sNext2 := drsReversedIter f A b σ τ s₀ (k + 2)
         dpBalmIter f A b r δ x₀ lamNeg1 lam₀ (k + 1) =
-          (sNext.1.1 - s.1.1 + s.2.1, -((τ * σ)⁻¹ • (sNext.1.2 - σ⁻¹ • b)),
-            -((τ * σ)⁻¹ • (sNext2.1.2 - σ⁻¹ • b))) := by
+          ((drsReversedIter f A b σ τ s₀ (k + 1)).1.1 -
+              (drsReversedIter f A b σ τ s₀ k).1.1 + (drsReversedIter f A b σ τ s₀ k).2.1,
+            -((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ (k + 1)).1.2 - σ⁻¹ • b)),
+            -((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ (k + 2)).1.2 - σ⁻¹ • b))) := by
   let p₁ := dpBalmStep f A b r δ (x₀, lamNeg1, lam₀)
   obtain ⟨s₀, s₁, _, hz0, hxHat1, _, hlam0_eq, _, hs1, _⟩ :=
     dpBalmStep_lifts_to_drs_reversed_step hf A b hσ hτ hr hδ hτr hτσ x₀ p₁.1
-      (dpBalmStepX f A r p₁.1 lam₀ p₁.2.2) lamNeg1 lam₀ p₁.2.2 hcompat
-      ((dpBalmStep_eq_iff hf A b hr hδ x₀ p₁.1 lamNeg1 lam₀ p₁.2.2).mp rfl) rfl
+      (dpBalmStepX f A r p₁.1 lam₀ p₁.2.2) lamNeg1 lam₀ p₁.2.2
+      ((dpBalmStep_eq_iff hf A b hr hδ x₀ p₁.1 lamNeg1 lam₀ p₁.2.2).mp
+        (by dsimp only [p₁]; rw [dpBalmStep_def])) rfl
   refine ⟨s₀, hz0, fun k ↦ ?_⟩
   have hs1_eq : drsReversedIter f A b σ τ s₀ 1 = s₁ :=
     ((drsReversedStep_eq_iff hf A b hσ.ne' hτ s₀ s₁).mpr hs1).symm
   have htraj := drsReversedIter_implies_dpBalmIter hf A b hσ hτ hr hδ hτr hτσ s₀ hz0 k
-  dsimp only at htraj ⊢; rw [hs1_eq, hxHat1, ← hlam0_eq] at htraj
+  rw [hs1_eq, hxHat1, ← hlam0_eq] at htraj
   have hiter_shift : ∀ j, dpBalmIter f A b r δ x₀ lamNeg1 lam₀ (j + 1) =
-      dpBalmIter f A b r δ p₁.1 lam₀ p₁.2.2 j := by
-    intro j; induction j with | zero => rfl | succ j ih => rw [dpBalmIter_succ, ih, dpBalmIter_succ]
+      dpBalmIter f A b r δ p₁.1 lam₀ p₁.2.2 j := fun j ↦ by
+    induction j with
+    | zero =>
+      rw [dpBalmIter_succ, dpBalmIter_zero, dpBalmIter_zero]; dsimp only [p₁]; rw [dpBalmStep_def]
+    | succ j ih => rw [dpBalmIter_succ, ih, dpBalmIter_succ]
   have hlam2_match :
       -((τ * σ)⁻¹ • ((drsReversedIter f A b σ τ s₀ 2).1.2 - σ⁻¹ • b)) = p₁.2.2 := by
     have hlam_up := drsReversedStep_lam_update A b hσ hτ hr hδ hτr hτσ s₀ s₁
       (drsReversedStep f A b σ τ s₁) hz0 hs1 ((drsReversedStep_eq_iff hf A b hσ.ne' hτ s₁ _).mp rfl)
     dsimp only at hlam_up; rw [hxHat1, ← hlam0_eq] at hlam_up
-    rw [drsReversedIter_succ, hs1_eq, hlam_up]; rfl
+    rw [drsReversedIter_succ, hs1_eq, hlam_up]; dsimp only [p₁]; rw [dpBalmStep_def]
   rwa [hlam2_match, ← hiter_shift k] at htraj
 
 end DrsAlgorithmsAndEquivalences
 
 section IntendedDomainWitness
+
+private lemma drs_tau_sigma_sq {r δ : ℝ} (hr : 0 < r) (hδ : 0 < δ) :
+    r⁻¹ * (Real.sqrt (δ * r)) ^ 2 = δ := by
+  rw [Real.sq_sqrt (mul_pos hδ hr).le, mul_comm δ r, ← mul_assoc, inv_mul_cancel₀ hr.ne', one_mul]
 
 /-- Non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` with `m = 2`: jointly inhabits
 `IsPrimalLiftedAdmmStep`, `IsDrsStep` / `IsBalmStep`, and non-zero iterates. -/
@@ -1462,16 +1428,13 @@ theorem exists_nontrivial_lifting_drs_fin2 :
         s₁.2.1 ≠ 0 := by
   obtain ⟨f, A, b, r, δ, x₀, x₁, lam₀, lam₁, _, hf, hr, hδ, _, _, hbalm, _, hx1_ne⟩ :=
     exists_nontrivial_balm_dpBalm_fin2
-  set τ := r⁻¹; set σ := Real.sqrt (δ * r); have hδr : 0 < δ * r := mul_pos hδ hr
-  have hτσ : τ * σ ^ 2 = δ := by
-    dsimp only [τ, σ]
-    rw [Real.sq_sqrt hδr.le, mul_comm δ r, ← mul_assoc, inv_mul_cancel₀ hr.ne', one_mul]
+  set τ := r⁻¹; set σ := Real.sqrt (δ * r)
+  have hδr : 0 < δ * r := mul_pos hδ hr; have hτσ : τ * σ ^ 2 = δ := drs_tau_sigma_sq hr hδ
   obtain ⟨s₀, s₁, s₂, _, hs1_x, _, hy0, _, _, hs1, hs2⟩ :=
     balmStep_lifts_to_drs_step hf A b (Real.sqrt_pos.mpr hδr) (inv_pos.mpr hr) hr hδ
       (inv_mul_cancel₀ hr.ne') hτσ x₀ x₁ (balmStepX f A r x₁ lam₁) lam₀ lam₁ hbalm rfl
   have hbalm_drs := drs_step_implies_balmStep A b (Real.sqrt_pos.mpr hδr) (inv_pos.mpr hr) hr hδ
     (inv_mul_cancel₀ hr.ne') hτσ s₀ s₁ s₂ hy0 hs1 hs2
-  dsimp only at hbalm_drs
   let xAdmm₁ := VariationalAnalysis.proximalOp f (Real.toNNReal (1 : ℝ)⁻¹)
     (s₁.2.1 - (1 : ℝ)⁻¹ • (0 : EuclideanSpace ℝ (Fin 2)))
   let qAdmm := primalLiftedAdmmRhs A b 1 xAdmm₁ 0 0
@@ -1486,6 +1449,35 @@ theorem exists_nontrivial_lifting_drs_fin2 :
   exact ⟨f, A, b, σ, τ, r, δ, s₀, s₁, s₂, xAdmm₁, yAdmm₁, _, _, hf, Real.sqrt_pos.mpr hδr,
     inv_pos.mpr hr, hr, hδ, inv_mul_cancel₀ hr.ne', hτσ, hadmm, hs1, hs2, hbalm_drs,
     hs1_x ▸ hx1_ne⟩
+
+/-- Non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` for Theorem 2 (`IsDrsReversedStep` and
+`IsDpBalmStep`), with non-zero iterate `s₁.1.1 - s₀.1.1 + s₀.2.1 ≠ 0`. -/
+theorem exists_nontrivial_drsReversed_fin2 :
+    ∃ (f : EuclideanSpace ℝ (Fin 2) → EReal) (A : Matrix (Fin 2) (Fin 2) ℝ)
+      (b : EuclideanSpace ℝ (Fin 2)) (σ τ r δ : ℝ) (s₀ s₁ s₂ s₃ : DrsState 2 2),
+      IsClosedProperConvex f ∧ 0 < σ ∧ 0 < τ ∧ 0 < r ∧ 0 < δ ∧
+        τ * r = 1 ∧ τ * σ ^ 2 = δ ∧ s₀.2 = drsProjAxEqSigmaY A σ s₀.1 ∧
+        IsDrsReversedStep f A b σ τ s₀ s₁ ∧ IsDrsReversedStep f A b σ τ s₁ s₂ ∧
+        IsDrsReversedStep f A b σ τ s₂ s₃ ∧
+        IsDpBalmStep f A b r δ (s₁.1.1 - s₀.1.1 + s₀.2.1) (s₂.1.1 - s₁.1.1 + s₁.2.1)
+          (-((τ * σ)⁻¹ • (s₁.1.2 - σ⁻¹ • b))) (-((τ * σ)⁻¹ • (s₂.1.2 - σ⁻¹ • b)))
+          (-((τ * σ)⁻¹ • (s₃.1.2 - σ⁻¹ • b))) ∧
+        s₁.1.1 - s₀.1.1 + s₀.2.1 ≠ 0 := by
+  obtain ⟨f, A, b, r, δ, x₀, x₁, lam₀, _, lam₁', hf, hr, hδ, _, _, _, hdp, hx1_ne⟩ :=
+    exists_nontrivial_balm_dpBalm_fin2
+  set τ := r⁻¹; set σ := Real.sqrt (δ * r)
+  have hδr : 0 < δ * r := mul_pos hδ hr; have hτσ : τ * σ ^ 2 = δ := drs_tau_sigma_sq hr hδ
+  obtain ⟨s₀, s₁, s₂, hz0, hx1_eq, _, _, _, hs1, hs2⟩ :=
+    dpBalmStep_lifts_to_drs_reversed_step hf A b (Real.sqrt_pos.mpr hδr) (inv_pos.mpr hr) hr hδ
+      (inv_mul_cancel₀ hr.ne') hτσ x₀ x₁ (dpBalmStepX f A r x₁ lam₀ lam₁')
+      lam₀ lam₀ lam₁' hdp rfl
+  set s₃ := drsReversedStep f A b σ τ s₂
+  have hs3 : IsDrsReversedStep f A b σ τ s₂ s₃ :=
+    (drsReversedStep_eq_iff hf A b (Real.sqrt_pos.mpr hδr).ne' (inv_pos.mpr hr) s₂ s₃).mp rfl
+  have hdp_drs := drs_reversed_step_implies_dpBalmStep A b (Real.sqrt_pos.mpr hδr)
+    (inv_pos.mpr hr) hr hδ (inv_mul_cancel₀ hr.ne') hτσ s₀ s₁ s₂ s₃ hz0 hs1 hs2 hs3
+  exact ⟨f, A, b, σ, τ, r, δ, s₀, s₁, s₂, s₃, hf, Real.sqrt_pos.mpr hδr, inv_pos.mpr hr, hr, hδ,
+    inv_mul_cancel₀ hr.ne', hτσ, hz0, hs1, hs2, hs3, hdp_drs, hx1_eq ▸ hx1_ne⟩
 
 end IntendedDomainWitness
 

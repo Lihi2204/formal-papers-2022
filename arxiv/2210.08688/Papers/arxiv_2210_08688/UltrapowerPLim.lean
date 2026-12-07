@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -75,8 +75,8 @@ torsion-free countably compact group topologies on $\mathbb{Q}^{(\kappa)}$ and W
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 4:
-  - Proposition -> `Papers.arxiv_2210_08688.prop_plim_mem_addSubgroup_closure`,
+- `main.tex` (`arXiv:2210.08688v2`), Section 4:
+  - Proposition 4.1 -> `Papers.arxiv_2210_08688.prop_plim_mem_addSubgroup_closure`,
     `Papers.arxiv_2210_08688.prop_plim_mem_addSubgroup_closure_of_eq`,
     `Papers.arxiv_2210_08688.limUnder_mem_addSubgroup_closure`
   - Initial torus topologies, torsion-free subgroup embeddings, and ultrapower basis extensions
@@ -91,7 +91,7 @@ torsion-free countably compact group topologies on $\mathbb{Q}^{(\kappa)}$ and W
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 
@@ -314,7 +314,7 @@ variable {ι κ : Type*}
 /-- The evaluation additive group homomorphism $\mathbb{Q}^{(\kappa)} \to \mathbb{T}^\iota$
 associated with a family of homomorphisms $H : \iota \to (\mathbb{Q}^{(\kappa)} \to+ \mathbb{T})$.
 -/
-def inducedTorusHom (H : ι → ((κ →₀ ℚ) →+ UnitAddCircle)) :
+@[expose] def inducedTorusHom (H : ι → ((κ →₀ ℚ) →+ UnitAddCircle)) :
     (κ →₀ ℚ) →+ (ι → UnitAddCircle) where
   toFun x i := H i x
   map_zero' := by ext i; exact map_zero (H i)
@@ -329,7 +329,7 @@ lemma inducedTorusHom_apply (H : ι → ((κ →₀ ℚ) →+ UnitAddCircle)) (x
 
 /-- The initial topology on $\mathbb{Q}^{(\kappa)}$ induced by a family of additive group
 homomorphisms $H : \iota \to (\mathbb{Q}^{(\kappa)} \to+ \mathbb{T})$ into `UnitAddCircle`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def inducedTorusTopology (H : ι → ((κ →₀ ℚ) →+ UnitAddCircle)) :
     TopologicalSpace (κ →₀ ℚ) :=
   ⨅ i : ι, TopologicalSpace.induced (H i) inferInstance

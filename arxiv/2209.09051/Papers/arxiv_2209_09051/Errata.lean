@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Formalization Notes: Counterexamples and Adjusted Formulations
 
 Counterexamples and adjusted mathematical formulations for claims in `manuscript_v0.tex`
-(`arXiv:2209.09051v1`) that do not hold as stated, formalized over genuine carriers inside
+(`arXiv:2209.09051v2`) that do not hold as stated, formalized over genuine carriers inside
 `namespace Papers.«arxiv-2209.09051»`:
 
 1. **Example 3 (`manuscript_v0.tex`, lines 744–745)**: the claimed derivative vector

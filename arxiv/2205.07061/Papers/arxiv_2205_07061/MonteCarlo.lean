@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.StrongLaw
 # Strong-Law Convergence of MIND Monte Carlo Estimators
 
 Formalization under standard Lean axioms of the Monte Carlo estimators in Section 5
-(, `MIND.tex`, `arXiv:2205.07061v1`):
+(, `MIND.tex`, `arXiv:2205.07061v2`):
 
 1. **Source prior and source entropy**: Eq. `\eqref{eq:monte-carlo_source}` (`mcSourcePriorEst`),
    plug-in source entropy estimator `mcSourceEntropyEst`, and almost-sure convergence under

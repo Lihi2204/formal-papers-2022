@@ -20,7 +20,7 @@ import Mathlib.GroupTheory.GroupAction.Quotient
 # Nilpotency of $2$-Closures on Finite Sets
 
 Formalization of Lemma 2.9 of Gang Chen and Qing Ren, *Notes on finite
-totally $2$-closed permutation groups* (`arXiv:2202.09765v1`), proved under standard Lean axioms.
+totally $2$-closed permutation groups* (`arXiv:2202.09765v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

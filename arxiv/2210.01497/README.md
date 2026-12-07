@@ -1,5 +1,7 @@
 # On the Distance Spectrum and Distance-Based Topological Indices of Central Vertex-Edge Join of Three Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the preprint:
 
 > Haritha T and Chithra A. V., *On the distance spectrum and distance-based topological indices of central vertex-edge join of three graphs*, `arXiv:2210.01497v1` (2022-10-04).

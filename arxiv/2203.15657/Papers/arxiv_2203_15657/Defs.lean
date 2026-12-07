@@ -55,7 +55,7 @@ codes with $\alpha_1 \neq 0$:
   * Section 1: `MixedWord`, `ZpZp2AdditiveCode`, `HasCodeType`,
     `card_eq_of_hasCodeType`, `IsZpZp2AdditiveGHCode`, `IsZpZp2AdditiveGHCodePerm`,
     `IsZpZp2AdditiveGHCodeOfType`.
-  * Section 3 (, Proposition on p. 6, ):
+  * Section 3 (Propositions 3.1 and 3.2):
     `alpha1`, `alpha2`, `alpha2_eq_sub`, `alpha1_add_p_mul_alpha2`, `alpha2_pos`,
     `params_of_length_eq_pow`.
   * Section 4: `standardGenTuple`,

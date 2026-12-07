@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shunhua Sun, Anjian Xu, "Characterizations
    of functions in wandering subspaces of the Bergman Shift via the Hardy space of the Bidisc",
-   arXiv:2209.08981 (arXiv:2209.08981v1), https://arxiv.org/abs/2209.08981v1, DOI:
+   arXiv:2209.08981 (arXiv:2209.08981v2), https://arxiv.org/abs/2209.08981v2, DOI:
    https://doi.org/10.1007/s11425-022-2011-6. Original paper copyright (c) 2022 Shunhua Sun,
    Anjian Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ public import Papers.arxiv_2209_08981.WanderingCharacterization
 
 Formalizes Section 3 (Proposition 3.1, Definitions 3.2–3.3, Propositions 3.4–3.5, and Theorem 3.6)
 of Shunhua Sun and Anjian Xu, *Characterizations of functions in wandering subspaces of the Bergman
-Shift via the Hardy space of the Bidisc* (`arXiv:2209.08981v1`,
+Shift via the Hardy space of the Bidisc* (`arXiv:2209.08981v2`,
 `main.tex`), together with an intended-domain witness triple of
 infinite-wandering invariant subspaces of `Papers.arxiv_2209_08981.bergmanCompression`, under
 standard Lean axioms.

@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2202.04446v1`
+# Formalization of `arXiv:2202.04446v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This document logs verified mathematical findings in the compiled source text (`main.tex`, lines 1–1188 up to `\end{document}`, `arXiv:2202.04446v1`) of Darryl D. Holm, Ruiao Hu, and Oliver D. Street, *"Coupling of waves to sea surface currents via horizontal density gradients"*, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`): Sections 1–2 document two statement discrepancies with machine-checked counterexamples, consistent repairs, and full downstream proofs, while Section 3 records exact analytical SVE phase-averaging and $\delta\hat{\mathbf{v}}$ calculations alongside the literal `SatisfiesSveVariations` formalization.
+This document logs verified mathematical findings in the compiled source text (`main.tex`, lines 1–1188 up to `\end{document}`, `arXiv:2202.04446v2`) of Darryl D. Holm, Ruiao Hu, and Oliver D. Street, *"Coupling of waves to sea surface currents via horizontal density gradients"*, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`): Sections 1–2 document two statement discrepancies with machine-checked counterexamples, consistent repairs, and full downstream proofs, while Section 3 records exact analytical SVE phase-averaging and $\delta\hat{\mathbf{v}}$ calculations alongside the literal `SatisfiesSveVariations` formalization.
 
 ### 1. Variational Sign in the $\delta\zeta$ Equation (Eq. (2.10), `main.tex:375`)
 
-* **Printed statement (`main.tex:373–376`, `arXiv:2202.04446v1`)**:
+* **Printed statement (`main.tex:373–376`, `arXiv:2202.04446v2`)**:
   In Eq. (2.10), the Euler–Lagrange equation from varying $\zeta$ in Hamilton's principle Eq. (2.9) is printed as
   $$\partial_t(\sigma^2 D \rho \widehat{w}) + \operatorname{div}_{\mathbf{r}}(\sigma^2 D \rho \widehat{w}\,\hat{\mathbf{v}}) - D \frac{\zeta \rho_{\mathrm{ref}}}{Fr^2} = 0.$$
 * **Discrepancy and counterexample**:
@@ -19,7 +21,7 @@ This document logs verified mathematical findings in the compiled source text (`
 
 ### 2. Sign of Kinetic Energy in Theorem 3 (Eq. (2.27), `main.tex:613–664`)
 
-* **Printed statement (`main.tex:613–664`, `arXiv:2202.04446v1`)**:
+* **Printed statement (`main.tex:613–664`, `arXiv:2202.04446v2`)**:
   In Theorem 3, Eq. (2.27) writes the Hamiltonian on $[0, 1]^2$ with `+\frac{1}{2}` in front of the inverse-elliptic term:
   $$h(Q,\rho,\widetilde{w},\zeta) = \int \frac{1}{2}\big(Q - J(\sigma^2\widetilde{w},\zeta)\big)(\operatorname{div}\rho\nabla)^{-1}\big(Q - J(\sigma^2\widetilde{w},\zeta)\big) + \left(\frac{\sigma^2\widetilde{w}^2}{2\rho^2} + \frac{\rho_{\mathrm{ref}}}{\rho}\frac{\zeta^2}{2Fr^2}\right)\rho\,d^2r,$$
   paired with the block-diagonal operator Eq. (2.26) having `+J(Q, \cdot)` and `+J(\rho, \cdot)` in the top-left `Diff` block and right-hand column $(\psi, \widetilde{\varpi}, \widetilde{w}/\rho + J(\zeta, \psi), -J(\sigma^2\widetilde{w}, \psi) + \rho_{\mathrm{ref}}\zeta/Fr^2)$.
@@ -39,7 +41,7 @@ This document logs verified mathematical findings in the compiled source text (`
 
 ### 3. Phase-Averaging Factor and $\delta\hat{\mathbf{v}}$ Variation in Section 2.4 (Eq. (2.30), Eq. (2.32), `main.tex:700, 705–714, 742`)
 
-* **Printed statements (`main.tex:700, 705–714, 742`, `arXiv:2202.04446v1`)**:
+* **Printed statements (`main.tex:700, 705–714, 742`, `arXiv:2202.04446v2`)**:
   1. In Eq. (2.30) (the SVE Hamilton's principle at lines 696–716; note that Eq. (2.31) at lines 718–723 is the separate SVE scaling condition), the potential energy term inside the outer $\frac{\sigma^2}{2} D\rho(\cdots)$ prefactor at line 700 is written as $-\frac{\rho_{\mathrm{ref}}}{\rho}\frac{\zeta^2}{2\sigma^2 Fr^2}$ (an extra factor of $1/2$ relative to Eq. (2.9) at line 341), and lines 705–714 print prefactor $\frac{\sigma^2}{8}$ after phase averaging $\zeta = \Re(a e^{i\theta/\varepsilon})$.
   2. In Eq. (2.32) (line 742), the $\delta\hat{\mathbf{v}}$ variational derivative is written as $D\rho(\hat{\mathbf{v}}\cdot d\mathbf{r} + \mathcal{N}\,d(\frac{d\theta}{dt})) \otimes d^2 r$ with $\mathcal{N} := \frac{\sigma^2|a|^2}{4\varepsilon^2}$.
 * **Formalization notes and exact calculation**:
@@ -51,21 +53,21 @@ This document logs verified mathematical findings in the compiled source text (`
 - **Title**: *Coupling of waves to sea surface currents via horizontal density gradients*
 - **Author(s)**: Darryl D. Holm, Ruiao Hu, Oliver D. Street
 - **Copyright**: Copyright © 2022 Darryl D. Holm, Ruiao Hu, Oliver D. Street (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.04446 (`arXiv:2202.04446v1`); DOI: https://doi.org/10.1007/978-3-031-18988-3_8; arXiv physics.ao-ph (2022)
+- **Source**: https://arxiv.org/abs/2202.04446 (`arXiv:2202.04446v2`); DOI: https://doi.org/10.1007/978-3-031-18988-3_8; arXiv physics.ao-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Formalization Scope
 
-This package formalizes the mathematical results in the compiled LaTeX source (`main.tex`, lines 1–1188 up to `\end{document}`; written in English) of Holm, Hu, and Street (`arXiv:2202.04446v1`).
+This package formalizes the mathematical results in the compiled LaTeX source (`main.tex`, lines 1–1188 up to `\end{document}`; written in English) of Holm, Hu, and Street (`arXiv:2202.04446v2`).
 
 All definitions, identities, theorems, corollaries, remarks, counterexamples, and non-vacuity witnesses are proved with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using canonical shared geometric and PDE carriers (`EuclideanSpace ℝ (Fin 2)`, `TauCeti` differential forms, Cartan magic formula, path integrals, and elliptic Dirichlet solvers, `PaperLib` planar Biot–Savart and fluid operators, and `Mathlib` divergence/calculus APIs). No external megatheorems or conjecture axioms are used.
 
 ### Scope Notes (Observations, Numerical Runs, and Source Discrepancies)
 
 * **Observational figures and numerical simulation snapshots**: Section 1 satellite glitter/SST imagery (`figs/rough_cyclone.jpg`, `figs/GS_SST.jpg`, `figs/GS_rough.jpg`), dimensional scale estimates (Eqs. (2.6)–(2.7)), and Section 3 Firedrake finite-element / SSPRK3 $512^2$ simulation snapshots (`figs/WKB_*.jpeg`, `figs/full_*.jpeg`) are empirical/computational descriptions rather than mathematical theorems; all analytical initial data, boundary/periodicity properties, elliptic Dirichlet solvability (Eq. (2.24) and Eq. (2.46)), and Remark 3.1 phase–buoyancy level-set results from Section 3 are formalized in `SVESimulation.lean`.
-* **Verified statement discrepancies and analytical notes (`## Formalization Notes`)**: Two verified source discrepancies in `arXiv:2202.04446v1`—the printed `-` sign in Eq. (2.10) (`main.tex:375`) and the `+\frac{1}{2}` elliptic-kinetic sign in Theorem 3, Eq. (2.27) (`main.tex:653–655`)—are documented in `## Formalization Notes` (§§1–2) with machine-checked counterexamples and consistent repairs (`SatisfiesComEulerLagrange`, `repairedTpvHamiltonian`, `tpvPoissonOpRepaired`), proving all downstream results. In addition, `## Formalization Notes` §3 records exact SVE phase-averaging ($\sigma^2/4$ vs intermediate $\sigma^2/8$, `phaseAvg_sveWaveLagrangian`) and $\delta\hat{\mathbf{v}}$ variational calculations (`sveLeadingWaveLagrangian_vel_variation`) for Section 2.4 (`main.tex:700, 705–714, 742`), while keeping `SatisfiesSveVariations` faithful to the literal $d(d\theta/dt)$ equation used downstream.
+* **Verified statement discrepancies and analytical notes (`## Formalization Notes`)**: Two verified source discrepancies in `arXiv:2202.04446v2`—the printed `-` sign in Eq. (2.10) (`main.tex:375`) and the `+\frac{1}{2}` elliptic-kinetic sign in Theorem 3, Eq. (2.27) (`main.tex:653–655`)—are documented in `## Formalization Notes` (§§1–2) with machine-checked counterexamples and consistent repairs (`SatisfiesComEulerLagrange`, `repairedTpvHamiltonian`, `tpvPoissonOpRepaired`), proving all downstream results. In addition, `## Formalization Notes` §3 records exact SVE phase-averaging ($\sigma^2/4$ vs intermediate $\sigma^2/8$, `phaseAvg_sveWaveLagrangian`) and $\delta\hat{\mathbf{v}}$ variational calculations (`sveLeadingWaveLagrangian_vel_variation`) for Section 2.4 (`main.tex:700, 705–714, 742`), while keeping `SatisfiesSveVariations` faithful to the literal $d(d\theta/dt)$ equation used downstream.
 
 ## Module Architecture
 

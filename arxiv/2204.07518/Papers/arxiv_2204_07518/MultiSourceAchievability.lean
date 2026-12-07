@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Multi-Source Hierarchical Refinement Recurrence (Section VI)
 
 Hierarchical refinement building blocks supporting Theorem 7 (, Section VI,
-lines 799–801) of *Random Access in Distributed Source Coding* (`arXiv:2204.07518v1`):
+lines 799–801) of *Random Access in Distributed Source Coding* (`arXiv:2204.07518v2`):
 - $k$-source hierarchical probe complexity and multi-source error recurrence
   (`multiProbedBitsNat`, `multiAchGamma1`, `multiAchGamma2`, `multiProbedBitsNat_le_two_rpow`,
   `lemma_multi_ach_pe_step`).

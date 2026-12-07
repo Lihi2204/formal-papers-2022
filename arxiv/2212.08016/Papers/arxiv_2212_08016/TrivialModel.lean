@@ -21,7 +21,7 @@ import Mathlib.Order.ConditionallyCompleteLattice.Group
 
 This module formalizes the metric comparison side of vertex fusion and the real-line comparison
 model construction for multipaths with trivial level sequences from Nina Lebedeva and Anton
-Petrunin, *Graph comparison meets Alexandrov* (`arXiv:2212.08016v1`,
+Petrunin, *Graph comparison meets Alexandrov* (`arXiv:2212.08016v2`,
 `graph-alexandrov-en.tex`, lines 217–231 and 393–417):
 
 1. **Vertex-fusion monotonicity of graph comparison

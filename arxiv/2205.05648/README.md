@@ -1,5 +1,7 @@
 # A Computationally Governed Log-domain Interior-point Method for Model Predictive Control
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jordan Leung, Frank Permenter, and Ilya V. Kolmanovsky, *A Computationally Governed Log-domain Interior-point Method for Model Predictive Control* (`arXiv:2205.05648v1`).
 
 ## Scope

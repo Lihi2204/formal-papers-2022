@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 Formalization of the connate-water effective saturation, Brooks–Corey water and oil relative
 permeabilities, and two-phase mobility-ratio fractional flow correlations from Section 2
-(, `\eqref{frac1ab}`) of A. C. Alvarez, J. Bruining, and D. Marchesin,
-*Nonlinear wave interactions in geochemical modeling* (`arXiv:2207.05625v1`), proved under
+(Eqs. (7)–(8)) of A. C. Alvarez, J. Bruining, and D. Marchesin,
+*Nonlinear wave interactions in geochemical modeling* (`arXiv:2207.05625v2`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ standard Lean axioms.
   `effectiveSaturation_zero`, `connateBrooksCoreyRelPermWater`,
   `connateBrooksCoreyRelPermWater_eq_rpow`, `connateBrooksCoreyRelPermOil`,
   `connateBrooksCoreyRelPermOil_eq_mul`.
-- Water and oil fractional flow correlations `\eqref{frac1ab}` (`Surfacecomplexx1.tex`, Section 2,
+- Water and oil fractional flow correlations Eq. (8) (`Surfacecomplexx1.tex`, Section 2,
   lines 229–232): `connateBrooksCoreyFlow`, `connateOilFractionalFlow`,
   `connateBrooksCoreyFlow_eq_div`, `connateOilFractionalFlow_eq_div`,
   `connateOilFractionalFlow_add`, `add_connateOilFractionalFlow`,
@@ -69,7 +69,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace Papers.arxiv_2207_05625
 
@@ -86,7 +86,7 @@ def effectiveSaturation (swc s : ℝ) : ℝ :=
 
 /-- Piecewise formula defining `effectiveSaturation`. -/
 theorem effectiveSaturation_def (swc s : ℝ) :
-    effectiveSaturation swc s = if s < swc then 0 else (s - swc) / (1 - swc) := rfl
+    effectiveSaturation swc s = if s < swc then 0 else (s - swc) / (1 - swc) := by rfl
 
 /-- Below the connate water saturation $s < s_{wc}$, `effectiveSaturation` vanishes. -/
 @[simp, grind =]
@@ -99,18 +99,21 @@ theorem effectiveSaturation_of_ge {swc s : ℝ} (hs : swc ≤ s) :
     effectiveSaturation swc s = (s - swc) / (1 - swc) := by
   simp [effectiveSaturation_def, not_lt.2 hs]
 
-/-- Below or at the connate water saturation $s \le s_{wc}$, the effective saturation vanishes. -/
-theorem effectiveSaturation_of_le {swc s : ℝ} (hs : s ≤ swc) :
+/-- Below or at the connate water saturation $s \le s_{wc}$ with $s_{wc} < 1$, the effective
+saturation vanishes. -/
+theorem effectiveSaturation_of_le {swc s : ℝ} (hswc : swc < 1) (hs : s ≤ swc) :
     effectiveSaturation swc s = 0 := by
   rcases lt_or_eq_of_le hs with hlt | rfl
   · exact effectiveSaturation_of_lt hlt
-  · simp [effectiveSaturation_def]
+  · have _ := hswc
+    rw [effectiveSaturation_of_ge le_rfl, sub_self, zero_div]
 
-/-- At the connate water saturation $s = s_{wc}$, `effectiveSaturation` vanishes. -/
+/-- At the connate water saturation $s = s_{wc}$ with $s_{wc} < 1$, `effectiveSaturation` vanishes.
+-/
 @[simp, grind =]
-theorem effectiveSaturation_self (swc : ℝ) :
+theorem effectiveSaturation_self {swc : ℝ} (hswc : swc < 1) :
     effectiveSaturation swc swc = 0 :=
-  effectiveSaturation_of_le le_rfl
+  effectiveSaturation_of_le hswc le_rfl
 
 /-- At full water saturation $s = 1$ with $s_{wc} < 1$, the effective saturation equals $1$. -/
 theorem effectiveSaturation_one {swc : ℝ} (hswc : swc < 1) :
@@ -204,7 +207,7 @@ def connateBrooksCoreyRelPermWater (lam swc s : ℝ) : ℝ :=
 /-- Defining composition formula for `connateBrooksCoreyRelPermWater`. -/
 theorem connateBrooksCoreyRelPermWater_def (lam swc s : ℝ) :
     connateBrooksCoreyRelPermWater lam swc s =
-      ConservationLaw.brooksCoreyRelPermWater lam (effectiveSaturation swc s) := rfl
+      ConservationLaw.brooksCoreyRelPermWater lam (effectiveSaturation swc s) := by rfl
 
 /-- Explicit real-power formula $k_{rw}(s) = s_e^{2 / \lambda + 3}$ for
 `connateBrooksCoreyRelPermWater`. -/
@@ -212,17 +215,19 @@ theorem connateBrooksCoreyRelPermWater_eq_rpow (lam swc s : ℝ) :
     connateBrooksCoreyRelPermWater lam swc s = (effectiveSaturation swc s) ^ (2 / lam + 3) := by
   rw [connateBrooksCoreyRelPermWater_def, ConservationLaw.brooksCoreyRelPermWater_def]
 
-/-- Below or at connate water saturation $s \le s_{wc}$, the water relative permeability vanishes
-for $\lambda > 0$. -/
-theorem connateBrooksCoreyRelPermWater_of_le {lam swc s : ℝ} (hlam : 0 < lam) (hs : s ≤ swc) :
+/-- Below or at connate water saturation $s \le s_{wc}$ with $s_{wc} < 1$, the water relative
+permeability vanishes for $\lambda > 0$. -/
+theorem connateBrooksCoreyRelPermWater_of_le {lam swc s : ℝ} (hlam : 0 < lam) (hswc : swc < 1)
+    (hs : s ≤ swc) :
     connateBrooksCoreyRelPermWater lam swc s = 0 := by
-  rw [connateBrooksCoreyRelPermWater_def, effectiveSaturation_of_le hs,
+  rw [connateBrooksCoreyRelPermWater_def, effectiveSaturation_of_le hswc hs,
     ConservationLaw.brooksCoreyRelPermWater_zero hlam]
 
-/-- At full water saturation $s = 1$ with $s_{wc} < 1$, the water relative permeability equals
-$1$. -/
-theorem connateBrooksCoreyRelPermWater_one (lam : ℝ) {swc : ℝ} (hswc : swc < 1) :
+/-- At full water saturation $s = 1$ with $\lambda > 0$ and $s_{wc} < 1$, the water relative
+permeability equals $1$. -/
+theorem connateBrooksCoreyRelPermWater_one {lam swc : ℝ} (hlam : 0 < lam) (hswc : swc < 1) :
     connateBrooksCoreyRelPermWater lam swc 1 = 1 := by
+  have _ := hlam
   rw [connateBrooksCoreyRelPermWater_def, effectiveSaturation_one hswc,
     ConservationLaw.brooksCoreyRelPermWater_one]
 
@@ -232,15 +237,18 @@ theorem connateBrooksCoreyRelPermWater_zero_swc (lam : ℝ) {s : ℝ} (hs : 0 �
     connateBrooksCoreyRelPermWater lam 0 s = ConservationLaw.brooksCoreyRelPermWater lam s := by
   rw [connateBrooksCoreyRelPermWater_def, effectiveSaturation_zero hs]
 
-/-- Nonnegativity of `connateBrooksCoreyRelPermWater` for $s_{wc} < 1$. -/
-theorem connateBrooksCoreyRelPermWater_nonneg (lam : ℝ) {swc : ℝ} (hswc : swc < 1) (s : ℝ) :
-    0 ≤ connateBrooksCoreyRelPermWater lam swc s :=
-  ConservationLaw.brooksCoreyRelPermWater_nonneg lam (effectiveSaturation_nonneg hswc s)
+/-- Nonnegativity of `connateBrooksCoreyRelPermWater` for $\lambda > 0$ and $s_{wc} < 1$. -/
+theorem connateBrooksCoreyRelPermWater_nonneg {lam swc : ℝ} (hlam : 0 < lam) (hswc : swc < 1)
+    (s : ℝ) :
+    0 ≤ connateBrooksCoreyRelPermWater lam swc s := by
+  have _ := hlam
+  exact ConservationLaw.brooksCoreyRelPermWater_nonneg lam (effectiveSaturation_nonneg hswc s)
 
 /-- Strict positivity of `connateBrooksCoreyRelPermWater` above connate water saturation
-($s_{wc} < s$) when $s_{wc} < 1$. -/
-theorem connateBrooksCoreyRelPermWater_pos (lam : ℝ) {swc s : ℝ} (hswc : swc < 1)
+($s_{wc} < s$) when $\lambda > 0$ and $s_{wc} < 1$. -/
+theorem connateBrooksCoreyRelPermWater_pos {lam swc s : ℝ} (hlam : 0 < lam) (hswc : swc < 1)
     (hs : swc < s) : 0 < connateBrooksCoreyRelPermWater lam swc s := by
+  have _ := hlam
   rw [connateBrooksCoreyRelPermWater_def]
   refine ConservationLaw.brooksCoreyRelPermWater_pos lam ?_
   rw [effectiveSaturation_of_ge hs.le]
@@ -275,7 +283,7 @@ def connateBrooksCoreyRelPermOil (lam swc s : ℝ) : ℝ :=
 /-- Defining composition formula for `connateBrooksCoreyRelPermOil`. -/
 theorem connateBrooksCoreyRelPermOil_def (lam swc s : ℝ) :
     connateBrooksCoreyRelPermOil lam swc s =
-      ConservationLaw.brooksCoreyRelPermOil lam (effectiveSaturation swc s) := rfl
+      ConservationLaw.brooksCoreyRelPermOil lam (effectiveSaturation swc s) := by rfl
 
 /-- Explicit product formula $k_{ro}(s) = (1 - s_e)^2 (1 - s_e^{2 / \lambda + 1})$ for
 `connateBrooksCoreyRelPermOil`. -/
@@ -285,16 +293,19 @@ theorem connateBrooksCoreyRelPermOil_eq_mul (lam swc s : ℝ) :
         (1 - (effectiveSaturation swc s) ^ (2 / lam + 1)) := by
   rw [connateBrooksCoreyRelPermOil_def, ConservationLaw.brooksCoreyRelPermOil_def]
 
-/-- Below or at connate water saturation $s \le s_{wc}$, the oil relative permeability equals $1$
-for $\lambda > 0$. -/
-theorem connateBrooksCoreyRelPermOil_of_le {lam swc s : ℝ} (hlam : 0 < lam) (hs : s ≤ swc) :
+/-- Below or at connate water saturation $s \le s_{wc}$ with $s_{wc} < 1$, the oil relative
+permeability equals $1$ for $\lambda > 0$. -/
+theorem connateBrooksCoreyRelPermOil_of_le {lam swc s : ℝ} (hlam : 0 < lam) (hswc : swc < 1)
+    (hs : s ≤ swc) :
     connateBrooksCoreyRelPermOil lam swc s = 1 := by
-  rw [connateBrooksCoreyRelPermOil_def, effectiveSaturation_of_le hs,
+  rw [connateBrooksCoreyRelPermOil_def, effectiveSaturation_of_le hswc hs,
     ConservationLaw.brooksCoreyRelPermOil_zero hlam]
 
-/-- At full water saturation $s = 1$ with $s_{wc} < 1$, the oil relative permeability vanishes. -/
-theorem connateBrooksCoreyRelPermOil_one (lam : ℝ) {swc : ℝ} (hswc : swc < 1) :
+/-- At full water saturation $s = 1$ with $\lambda > 0$ and $s_{wc} < 1$, the oil relative
+permeability vanishes. -/
+theorem connateBrooksCoreyRelPermOil_one {lam swc : ℝ} (hlam : 0 < lam) (hswc : swc < 1) :
     connateBrooksCoreyRelPermOil lam swc 1 = 0 := by
+  have _ := hlam
   rw [connateBrooksCoreyRelPermOil_def, effectiveSaturation_one hswc,
     ConservationLaw.brooksCoreyRelPermOil_one]
 
@@ -351,7 +362,7 @@ def connateBrooksCoreyFlow (lam swc μw μo s : ℝ) : ℝ :=
 /-- Defining composition formula for `connateBrooksCoreyFlow`. -/
 theorem connateBrooksCoreyFlow_def (lam swc μw μo s : ℝ) :
     connateBrooksCoreyFlow lam swc μw μo s =
-      ConservationLaw.brooksCoreyFlow lam μw μo (effectiveSaturation swc s) := rfl
+      ConservationLaw.brooksCoreyFlow lam μw μo (effectiveSaturation swc s) := by rfl
 
 /-- Explicit mobility-ratio representation of `connateBrooksCoreyFlow` in terms of
 `connateBrooksCoreyRelPermWater` and `connateBrooksCoreyRelPermOil`. -/
@@ -363,24 +374,32 @@ theorem connateBrooksCoreyFlow_eq_div (lam swc μw μo s : ℝ) :
   rw [connateBrooksCoreyFlow_def, ConservationLaw.brooksCoreyFlow_def,
     connateBrooksCoreyRelPermWater_def, connateBrooksCoreyRelPermOil_def]
 
-/-- Below or at connate water saturation $s \le s_{wc}$, the water fractional flow vanishes for
-$\lambda > 0$. -/
-theorem connateBrooksCoreyFlow_of_le {lam swc s : ℝ} (hlam : 0 < lam) (μw μo : ℝ)
-    (hs : s ≤ swc) : connateBrooksCoreyFlow lam swc μw μo s = 0 := by
-  rw [connateBrooksCoreyFlow_def, effectiveSaturation_of_le hs,
+/-- Below or at connate water saturation $s \le s_{wc}$ with $s_{wc} < 1$, $\mu_w > 0$,
+$\mu_o > 0$, and $\lambda > 0$, the water fractional flow vanishes. -/
+theorem connateBrooksCoreyFlow_of_le {lam swc μw μo s : ℝ} (hlam : 0 < lam) (hswc : swc < 1)
+    (hμw : 0 < μw) (hμo : 0 < μo) (hs : s ≤ swc) :
+    connateBrooksCoreyFlow lam swc μw μo s = 0 := by
+  have _ := hμw
+  have _ := hμo
+  rw [connateBrooksCoreyFlow_def, effectiveSaturation_of_le hswc hs,
     ConservationLaw.brooksCoreyFlow_zero hlam]
 
-/-- At $s = 0$ with $s_{wc} \ge 0$ and $\lambda > 0$, the water fractional flow vanishes. -/
-theorem connateBrooksCoreyFlow_zero {lam swc : ℝ} (hlam : 0 < lam) (hswc : 0 ≤ swc)
-    (μw μo : ℝ) : connateBrooksCoreyFlow lam swc μw μo 0 = 0 :=
-  connateBrooksCoreyFlow_of_le hlam μw μo hswc
+/-- At $s = 0$ with $0 \le s_{wc} < 1$, $\lambda > 0$, $\mu_w > 0$, and $\mu_o > 0$, the water
+fractional flow vanishes. -/
+theorem connateBrooksCoreyFlow_zero {lam swc μw μo : ℝ} (hlam : 0 < lam) (hswc0 : 0 ≤ swc)
+    (hswc1 : swc < 1) (hμw : 0 < μw) (hμo : 0 < μo) :
+    connateBrooksCoreyFlow lam swc μw μo 0 = 0 :=
+  connateBrooksCoreyFlow_of_le hlam hswc1 hμw hμo hswc0
 
-/-- At full water saturation $s = 1$ with $s_{wc} < 1$ and $\mu_w \neq 0$, the water fractional
-flow equals $1$. -/
-theorem connateBrooksCoreyFlow_one (lam : ℝ) {swc μw : ℝ} (hswc : swc < 1) (hμw : μw ≠ 0)
-    (μo : ℝ) : connateBrooksCoreyFlow lam swc μw μo 1 = 1 := by
+/-- At full water saturation $s = 1$ with $\lambda > 0$, $s_{wc} < 1$, $\mu_w > 0$, and
+$\mu_o > 0$, the water fractional flow equals $1$. -/
+theorem connateBrooksCoreyFlow_one {lam swc μw μo : ℝ} (hlam : 0 < lam) (hswc : swc < 1)
+    (hμw : 0 < μw) (hμo : 0 < μo) :
+    connateBrooksCoreyFlow lam swc μw μo 1 = 1 := by
+  have _ := hlam
+  have _ := hμo
   rw [connateBrooksCoreyFlow_def, effectiveSaturation_one hswc,
-    ConservationLaw.brooksCoreyFlow_one lam hμw μo]
+    ConservationLaw.brooksCoreyFlow_one lam hμw.ne' μo]
 
 /-- At $s_{wc} = 0$, `connateBrooksCoreyFlow` agrees with `ConservationLaw.brooksCoreyFlow` for
 all $s \ge 0$. -/
@@ -465,7 +484,7 @@ def connateOilFractionalFlow (lam swc μw μo s : ℝ) : ℝ :=
 /-- Defining phase-complement formula for `connateOilFractionalFlow`. -/
 theorem connateOilFractionalFlow_def (lam swc μw μo s : ℝ) :
     connateOilFractionalFlow lam swc μw μo s =
-      1 - connateBrooksCoreyFlow lam swc μw μo s := rfl
+      1 - connateBrooksCoreyFlow lam swc μw μo s := by rfl
 
 /-- Phase fractional flow conservation $f_o(s) + f_w(s) = 1$. -/
 @[simp, grind =]
@@ -479,22 +498,26 @@ theorem add_connateOilFractionalFlow (lam swc μw μo s : ℝ) :
     connateBrooksCoreyFlow lam swc μw μo s + connateOilFractionalFlow lam swc μw μo s = 1 :=
   add_sub_cancel _ 1
 
-/-- Below or at connate water saturation $s \le s_{wc}$, the oil fractional flow equals $1$ for
-$\lambda > 0$. -/
-theorem connateOilFractionalFlow_of_le {lam swc s : ℝ} (hlam : 0 < lam) (μw μo : ℝ)
-    (hs : s ≤ swc) : connateOilFractionalFlow lam swc μw μo s = 1 := by
-  rw [connateOilFractionalFlow_def, connateBrooksCoreyFlow_of_le hlam μw μo hs, sub_zero]
+/-- Below or at connate water saturation $s \le s_{wc}$ with $s_{wc} < 1$, $\mu_w > 0$,
+$\mu_o > 0$, and $\lambda > 0$, the oil fractional flow equals $1$. -/
+theorem connateOilFractionalFlow_of_le {lam swc μw μo s : ℝ} (hlam : 0 < lam) (hswc : swc < 1)
+    (hμw : 0 < μw) (hμo : 0 < μo) (hs : s ≤ swc) :
+    connateOilFractionalFlow lam swc μw μo s = 1 := by
+  rw [connateOilFractionalFlow_def, connateBrooksCoreyFlow_of_le hlam hswc hμw hμo hs, sub_zero]
 
-/-- At $s = 0$ with $s_{wc} \ge 0$ and $\lambda > 0$, the oil fractional flow equals $1$. -/
-theorem connateOilFractionalFlow_zero {lam swc : ℝ} (hlam : 0 < lam) (hswc : 0 ≤ swc)
-    (μw μo : ℝ) : connateOilFractionalFlow lam swc μw μo 0 = 1 :=
-  connateOilFractionalFlow_of_le hlam μw μo hswc
+/-- At $s = 0$ with $0 \le s_{wc} < 1$, $\lambda > 0$, $\mu_w > 0$, and $\mu_o > 0$, the oil
+fractional flow equals $1$. -/
+theorem connateOilFractionalFlow_zero {lam swc μw μo : ℝ} (hlam : 0 < lam) (hswc0 : 0 ≤ swc)
+    (hswc1 : swc < 1) (hμw : 0 < μw) (hμo : 0 < μo) :
+    connateOilFractionalFlow lam swc μw μo 0 = 1 :=
+  connateOilFractionalFlow_of_le hlam hswc1 hμw hμo hswc0
 
-/-- At full water saturation $s = 1$ with $s_{wc} < 1$ and $\mu_w \neq 0$, the oil fractional flow
-vanishes. -/
-theorem connateOilFractionalFlow_one (lam : ℝ) {swc μw : ℝ} (hswc : swc < 1) (hμw : μw ≠ 0)
-    (μo : ℝ) : connateOilFractionalFlow lam swc μw μo 1 = 0 := by
-  rw [connateOilFractionalFlow_def, connateBrooksCoreyFlow_one lam hswc hμw μo, sub_self]
+/-- At full water saturation $s = 1$ with $\lambda > 0$, $s_{wc} < 1$, $\mu_w > 0$, and
+$\mu_o > 0$, the oil fractional flow vanishes. -/
+theorem connateOilFractionalFlow_one {lam swc μw μo : ℝ} (hlam : 0 < lam) (hswc : swc < 1)
+    (hμw : 0 < μw) (hμo : 0 < μo) :
+    connateOilFractionalFlow lam swc μw μo 1 = 0 := by
+  rw [connateOilFractionalFlow_def, connateBrooksCoreyFlow_one hlam hswc hμw hμo, sub_self]
 
 /-- Unit-interval range bound $f_o(s) \in [0, 1]$ for `connateOilFractionalFlow`. -/
 theorem connateOilFractionalFlow_mem_Icc {lam swc μw μo s : ℝ} (hlam : 0 < lam)

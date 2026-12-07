@@ -13,9 +13,12 @@ module
 
 public import Papers.arxiv_2209_10124.BlockOperators
 
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.PSeries
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2209_10124.HilbertDrazin
 
 /-!
 # Section 4 Counterexamples and Non-`*-DMP` Block-Operator Witnesses
@@ -38,9 +41,15 @@ Banach \*-algebras and its applications* (`arXiv:2209.10124v1`,
 - `Papers.arxiv_2209_10124.exists_counterexample_literal_cor4_4`: Hilbert-space counterexample on
   `WithLp 2 (ℓ² × ℓ²)` refuting literal Corollary 4.4 even when `X = Y`.
 - `Papers.arxiv_2209_10124.exists_section4_nonStarDMP_witness`: joint intended-domain cross-space
-  (`X ≠ Y`) witness satisfying every hypothesis of Theorems 4.1 and 4.3 and Corollaries 4.2 and 4.4
-  with non-`*-DMP` entry `A` (`pseudoCoreIndex A = 2`,
-  `A * pseudoCoreInverse A ≠ pseudoCoreInverse A * A`) and nonzero off-diagonal blocks `B`, `C`.
+  (`Module.finrank ℂ X ≠ Module.finrank ℂ Y`, `¬ Nonempty (X ≃L[ℂ] Y)`) witness satisfying every
+  hypothesis of Theorems 4.1 and 4.3 and Corollaries 4.2 and 4.4 with non-`*-DMP` entry `A`
+  (`pseudoCoreIndex A = 2`, `A * pseudoCoreInverse A ≠ pseudoCoreInverse A * A`) and nonzero
+  off-diagonal blocks `B`, `C` (`B ∘L C ≠ 0`, `C ∘L B = 1`).
+- `Papers.arxiv_2209_10124.exists_not_cor4_6_nonCStar_starAlgebra`: non-`C*` finite-dimensional
+  complex Banach `*-algebra` counterexample (`M₃(ℂ)` with `L²`-operator norm and conjugate-linear
+  Krein involution `X* = G Xᴴ G`, `G = diag(1, 1, -1)`) satisfying every hypothesis of
+  Corollary 4.6 as well as `IsDrazinInvertible M` and `IsPseudoCoreInvertible (star M)`, yet
+  `¬ IsPseudoCoreInvertible M`.
 
 ## Source correspondence
 
@@ -53,6 +62,8 @@ Banach \*-algebras and its applications* (`arXiv:2209.10124v1`,
     `exists_counterexample_literal_cor4_4`.
   - Section 4, Theorems 4.1 & 4.3 joint non-vacuity (lines 450, 511):
     `exists_section4_nonStarDMP_witness`.
+  - Section 4, Corollary 4.6 non-`C*` necessity (lines 497, 507, 655–656):
+    `exists_not_cor4_6_nonCStar_starAlgebra`.
 
 ## Formalization Notes
 
@@ -439,15 +450,17 @@ private lemma section4_witness_offDiag_nilpotent :
     rw [hN2, map_zero]
   exact ⟨1, by rw [pow_one, hprod0]⟩
 
-/-- Intended-domain cross-space witness (`X ≠ Y`) for block-operator pseudo-core invertibility
-with non-`*-DMP` component `A` (`pseudoCoreIndex A = 2`,
+/-- Intended-domain cross-space witness (`¬ Nonempty (X ≃L[ℂ] Y)`,
+`Module.finrank ℂ X ≠ Module.finrank ℂ Y`) for block-operator pseudo-core invertibility with
+non-`*-DMP` component `A` (`pseudoCoreIndex A = 2`,
 `A * pseudoCoreInverse A ≠ pseudoCoreInverse A * A`) and nonzero off-diagonal blocks `B, C`
 (`B ∘L C ≠ 0`, `C ∘L B = 1`). -/
 theorem exists_section4_nonStarDMP_witness :
     ∃ (X Y : Type) (_ : NormedAddCommGroup X) (_ : InnerProductSpace ℂ X) (_ : CompleteSpace X)
       (_ : NormedAddCommGroup Y) (_ : InnerProductSpace ℂ Y) (_ : CompleteSpace Y)
       (A : X →L[ℂ] X) (B : Y →L[ℂ] X) (C : X →L[ℂ] Y) (D : Y →L[ℂ] Y),
-      A ≠ 0 ∧ B ≠ 0 ∧ C ≠ 0 ∧ D ≠ 0 ∧
+      ¬ Nonempty (X ≃L[ℂ] Y) ∧ Module.finrank ℂ X ≠ Module.finrank ℂ Y ∧
+      A ≠ 0 ∧ B ≠ 0 ∧ C ≠ 0 ∧ D ≠ 0 ∧ B ∘L C ≠ 0 ∧ C ∘L B = 1 ∧
       ¬ IsStarDMP A ∧ A * pseudoCoreInverse A ≠ pseudoCoreInverse A * A ∧
       pseudoCoreIndex A = 2 ∧
       IsPseudoCoreInvertible A ∧ IsPseudoCoreInvertible D ∧
@@ -553,11 +566,353 @@ theorem exists_section4_nonStarDMP_witness :
     rw [hN_pc_of.eq_pseudoCoreInverse.symm]
     exact ⟨1, by simp⟩
   have hnil2 := section4_witness_offDiag_nilpotent
+  have hdim_Y : Module.finrank ℂ Y = 2 := by
+    dsimp only [Y, H2]
+    rw [(WithLp.linearEquiv 2 ℂ (ℂ × ℂ)).finrank_eq, Module.finrank_prod,
+      Module.finrank_self ℂ]
+  have hdim_X : Module.finrank ℂ X = 4 := by
+    dsimp only [X]
+    rw [(WithLp.linearEquiv 2 ℂ (H2 × H2)).finrank_eq, Module.finrank_prod]
+    change Module.finrank ℂ Y + Module.finrank ℂ Y = 4
+    omega
+  have hdim_ne : Module.finrank ℂ X ≠ Module.finrank ℂ Y := by omega
+  have hno_equiv : ¬ Nonempty (X ≃L[ℂ] Y) := fun ⟨e⟩ ↦ hdim_ne e.toLinearEquiv.finrank_eq
+  have hBC_ne : B ∘L C ≠ 0 := fun h ↦ by
+    have hv := congrArg (fun T : X →L[ℂ] X ↦
+      (T (WithLp.toLp 2 (0, WithLp.toLp 2 ((1 : ℂ), 0)))).snd.fst) h
+    rw [hBC_eq] at hv
+    dsimp only [X, H2] at hv
+    simp at hv
   exact ⟨X, Y, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-    inferInstance, A, B, C, D, hA_ne, hB_ne, hC_ne, hD_ne, hA_ndmp, hA_ncomm, hA_idx,
-    hA_pc, ⟨_, 2, hN_pc_of⟩, hBC_pc, hCB_pc, hAB, hDC, hABAdj, hDCAdj, hnil1, hnil2,
+    inferInstance, A, B, C, D, hno_equiv, hdim_ne, hA_ne, hB_ne, hC_ne, hD_ne, hBC_ne, hCB_eq,
+    hA_ndmp, hA_ncomm, hA_idx, hA_pc, ⟨_, 2, hN_pc_of⟩, hBC_pc, hCB_pc, hAB, hDC, hABAdj,
+    hDCAdj, hnil1, hnil2,
     isPseudoCoreInvertible_blockOp_of_isNilpotent_pseudoCoreInverse_mul
       hA_pc ⟨_, 2, hN_pc_of⟩ hBC_pc hCB_pc hAB hDC hABAdj hDCAdj hnil1⟩
+
+section NonCStarCounterexample
+
+open scoped Matrix Matrix.Norms.L2Operator
+
+private def kreinG : Matrix (Fin 3) (Fin 3) ℂ :=
+  Matrix.diagonal ![1, 1, (-1 : ℂ)]
+
+private lemma kreinG_sq : kreinG * kreinG = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [kreinG, Matrix.mul_apply, Fin.sum_univ_three]
+
+private lemma kreinG_conjTranspose : kreinGᴴ = kreinG := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [kreinG, Matrix.conjTranspose_apply]
+
+@[ext]
+private structure KreinMat3 where
+  val : Matrix (Fin 3) (Fin 3) ℂ
+
+@[instance_reducible]
+private def ringKreinMat3 : Ring KreinMat3 where
+  zero := ⟨0⟩
+  one := ⟨1⟩
+  add a b := ⟨a.val + b.val⟩
+  neg a := ⟨-a.val⟩
+  sub a b := ⟨a.val - b.val⟩
+  mul a b := ⟨a.val * b.val⟩
+  nsmul n a := ⟨n • a.val⟩
+  zsmul n a := ⟨n • a.val⟩
+  npow n a := ⟨a.val ^ n⟩
+  natCast n := ⟨n⟩
+  intCast n := ⟨n⟩
+  add_assoc a b c := congrArg KreinMat3.mk (add_assoc a.val b.val c.val)
+  zero_add a := congrArg KreinMat3.mk (zero_add a.val)
+  add_zero a := congrArg KreinMat3.mk (add_zero a.val)
+  nsmul_zero a := congrArg KreinMat3.mk (zero_nsmul a.val)
+  nsmul_succ n a := congrArg KreinMat3.mk (succ_nsmul a.val n)
+  zsmul_zero' a := congrArg KreinMat3.mk (zero_zsmul a.val)
+  zsmul_succ' n a := congrArg KreinMat3.mk <| by
+    change (Int.ofNat n.succ) • a.val = Int.ofNat n • a.val + a.val
+    simp only [Int.ofNat_eq_natCast, natCast_zsmul, succ_nsmul]
+  zsmul_neg' n a := congrArg KreinMat3.mk <| by
+    change (Int.negSucc n) • a.val = -((Int.ofNat n.succ) • a.val)
+    rw [Int.ofNat_eq_natCast, natCast_zsmul, negSucc_zsmul]
+  neg_add_cancel a := congrArg KreinMat3.mk (neg_add_cancel a.val)
+  add_comm a b := congrArg KreinMat3.mk (add_comm a.val b.val)
+  sub_eq_add_neg a b := congrArg KreinMat3.mk (sub_eq_add_neg a.val b.val)
+  mul_assoc a b c := congrArg KreinMat3.mk (mul_assoc a.val b.val c.val)
+  zero_mul a := congrArg KreinMat3.mk (zero_mul a.val)
+  mul_zero a := congrArg KreinMat3.mk (mul_zero a.val)
+  one_mul a := congrArg KreinMat3.mk (one_mul a.val)
+  mul_one a := congrArg KreinMat3.mk (mul_one a.val)
+  npow_zero a := congrArg KreinMat3.mk (pow_zero a.val)
+  npow_succ n a := congrArg KreinMat3.mk (pow_succ a.val n)
+  left_distrib a b c := congrArg KreinMat3.mk (left_distrib a.val b.val c.val)
+  right_distrib a b c := congrArg KreinMat3.mk (right_distrib a.val b.val c.val)
+  natCast_zero := congrArg KreinMat3.mk Nat.cast_zero
+  natCast_succ n := congrArg KreinMat3.mk (Nat.cast_succ n)
+  intCast_ofNat n := congrArg KreinMat3.mk (Int.cast_natCast n)
+  intCast_negSucc n := congrArg KreinMat3.mk (Int.cast_negSucc n)
+
+private noncomputable local instance instNormedRingKreinMat3 : NormedRing KreinMat3 :=
+  let _ : Ring KreinMat3 := ringKreinMat3
+  let hom : KreinMat3 →+* Matrix (Fin 3) (Fin 3) ℂ :=
+    { toFun := KreinMat3.val
+      map_one' := rfl
+      map_mul' := fun _ _ ↦ rfl
+      map_zero' := rfl
+      map_add' := fun _ _ ↦ rfl }
+  NormedRing.induced KreinMat3 (Matrix (Fin 3) (Fin 3) ℂ) hom fun _ _ h ↦ KreinMat3.ext h
+
+private local instance instStarRingKreinMat3 : StarRing KreinMat3 where
+  star a := ⟨kreinG * a.valᴴ * kreinG⟩
+  star_involutive a := KreinMat3.ext <| by
+    change kreinG * (kreinG * a.valᴴ * kreinG)ᴴ * kreinG = a.val
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      kreinG_conjTranspose]
+    calc kreinG * (kreinG * (a.val * kreinG)) * kreinG
+        = (kreinG * kreinG) * a.val * (kreinG * kreinG) := by noncomm_ring
+      _ = a.val := by rw [kreinG_sq, one_mul, mul_one]
+  star_mul a b := KreinMat3.ext <| by
+    change kreinG * (a.val * b.val)ᴴ * kreinG =
+      (kreinG * b.valᴴ * kreinG) * (kreinG * a.valᴴ * kreinG)
+    rw [Matrix.conjTranspose_mul]
+    calc kreinG * (b.valᴴ * a.valᴴ) * kreinG
+        = kreinG * b.valᴴ * (kreinG * kreinG) * a.valᴴ * kreinG := by
+          rw [kreinG_sq]; simp only [mul_assoc, one_mul]
+      _ = (kreinG * b.valᴴ * kreinG) * (kreinG * a.valᴴ * kreinG) := by noncomm_ring
+  star_add a b := KreinMat3.ext <| by
+    change kreinG * (a.val + b.val)ᴴ * kreinG =
+      kreinG * a.valᴴ * kreinG + kreinG * b.valᴴ * kreinG
+    rw [Matrix.conjTranspose_add, Matrix.mul_add, Matrix.add_mul]
+
+private local instance instSMulComplexKreinMat3 : SMul ℂ KreinMat3 where
+  smul c a := ⟨c • a.val⟩
+
+private noncomputable local instance instNormedAlgebraComplexKreinMat3 :
+    NormedAlgebra ℂ KreinMat3 where
+  algebraMap :=
+    { toFun := fun c ↦ ⟨algebraMap ℂ (Matrix (Fin 3) (Fin 3) ℂ) c⟩
+      map_one' := KreinMat3.ext (map_one _)
+      map_mul' := fun x y ↦ KreinMat3.ext (map_mul _ x y)
+      map_zero' := KreinMat3.ext (map_zero _)
+      map_add' := fun x y ↦ KreinMat3.ext (map_add _ x y) }
+  smul_def' c x := KreinMat3.ext (Algebra.smul_def c x.val)
+  commutes' c x := KreinMat3.ext (Algebra.commutes c x.val)
+  norm_smul_le r x := by
+    change ‖r • x.val‖ ≤ ‖r‖ * ‖x.val‖
+    exact norm_smul_le r x.val
+
+private local instance instStarModuleComplexKreinMat3 : StarModule ℂ KreinMat3 where
+  star_smul c x := KreinMat3.ext <| by
+    change kreinG * (c • x.val)ᴴ * kreinG = star c • (kreinG * x.valᴴ * kreinG)
+    rw [Matrix.conjTranspose_smul, Matrix.mul_smul, Matrix.smul_mul]
+
+private local instance instFiniteDimensionalComplexKreinMat3 :
+    FiniteDimensional ℂ KreinMat3 :=
+  let e : Matrix (Fin 3) (Fin 3) ℂ ≃ₗ[ℂ] KreinMat3 :=
+    { toFun := KreinMat3.mk
+      invFun := KreinMat3.val
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  Module.Finite.equiv e
+
+private noncomputable local instance instNormedStarGroupKreinMat3 :
+    NormedStarGroup KreinMat3 where
+  norm_star_le a := by
+    change ‖kreinG * a.valᴴ * kreinG‖ ≤ ‖a.val‖
+    have hG : ‖kreinG‖ = 1 := by
+      rw [kreinG, Matrix.l2_opNorm_diagonal]
+      have h1 : (1 : ℝ) ≤ ‖![(1 : ℂ), 1, -1]‖ := by
+        simpa using norm_le_pi_norm (![(1 : ℂ), 1, -1]) 0
+      have h2 : ‖![(1 : ℂ), 1, -1]‖ ≤ 1 := by
+        refine (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun i ↦ ?_
+        fin_cases i <;> simp
+      exact le_antisymm h2 h1
+    calc ‖kreinG * a.valᴴ * kreinG‖
+        ≤ ‖kreinG * a.valᴴ‖ * ‖kreinG‖ := Matrix.l2_opNorm_mul _ _
+      _ ≤ (‖kreinG‖ * ‖a.valᴴ‖) * ‖kreinG‖ := by
+          gcongr
+          exact Matrix.l2_opNorm_mul _ _
+      _ = ‖a.val‖ := by rw [hG, Matrix.l2_opNorm_conjTranspose, one_mul, mul_one]
+
+@[simp]
+private lemma kreinMat3_val_zero : (0 : KreinMat3).val = 0 := rfl
+
+@[simp]
+private lemma kreinMat3_val_one : (1 : KreinMat3).val = 1 := rfl
+
+@[simp]
+private lemma kreinMat3_val_add (a b : KreinMat3) : (a + b).val = a.val + b.val := rfl
+
+@[simp]
+private lemma kreinMat3_val_neg (a : KreinMat3) : (-a).val = -a.val := rfl
+
+@[simp]
+private lemma kreinMat3_val_sub (a b : KreinMat3) : (a - b).val = a.val - b.val := rfl
+
+@[simp]
+private lemma kreinMat3_val_mul (a b : KreinMat3) : (a * b).val = a.val * b.val := rfl
+
+@[simp]
+private lemma kreinMat3_val_star (a : KreinMat3) :
+    (star a).val = kreinG * a.valᴴ * kreinG := rfl
+
+/-- Non-`C*` finite-dimensional complex Banach `*-algebra` counterexample showing that
+Corollary 4.6 (`main.tex`, line 655) and its `M^* ∈ A^ⓒ ⇒ M ∈ A^ⓒ` duality step (`main.tex`,
+lines 507, 656) fail without `C*` structure: in `M₃(ℂ)` with the `L²`-operator norm and the
+conjugate-linear Krein involution `X* = G Xᴴ G` (`G = diag(1, 1, -1)`), the star projection
+`p = diag(1, 1, 0)` decomposes `M = A + B + C + D = E₁₁ + E₃₁` satisfying every hypothesis of
+Corollary 4.6, `M^2 = M` (`IsDrazinInvertible M`), and `IsPseudoCoreInvertible (star M)`, yet
+`¬ IsPseudoCoreInvertible M`. -/
+theorem exists_not_cor4_6_nonCStar_starAlgebra :
+    ∃ (R : Type) (_ : NormedRing R) (_ : StarRing R) (_ : NormedAlgebra ℂ R) (_ : StarModule ℂ R)
+      (_ : CompleteSpace R) (_ : NormedStarGroup R) (_ : FiniteDimensional ℂ R)
+      (p : R) (hp : IsStarProjection p)
+      (A : StarProjectionCorner hp) (D : StarProjectionCorner hp.one_sub) (B C : R),
+      p * B = B ∧ B * (1 - p) = B ∧ (1 - p) * C = C ∧ C * p = C ∧
+      IsPseudoCoreInvertible A ∧ IsPseudoCoreInvertible D ∧
+      B * C = 0 ∧ C * B = 0 ∧
+      A.val * B = B * D.val ∧ star A.val * B = B * star D.val ∧
+      (∑ i ∈ Finset.Icc 1 (posDrazinIndex A.val),
+        C * A.val ^ (i - 1) * drazinSpectralIdempotent A.val = 0) ∧
+      IsDrazinInvertible (A.val + B + C + D.val) ∧
+      IsPseudoCoreInvertible (star (A.val + B + C + D.val)) ∧
+      ¬ IsPseudoCoreInvertible (A.val + B + C + D.val) := by
+  let p : KreinMat3 :=
+    ⟨Matrix.of fun i j ↦ if i = j ∧ (i = 0 ∨ i = 1) then 1 else 0⟩
+  have hp : IsStarProjection p := by
+    refine ⟨?_, ?_⟩
+    · refine KreinMat3.ext ?_
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [p, Matrix.mul_apply, Fin.sum_univ_three]
+    · refine KreinMat3.ext ?_
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [p, kreinG, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]
+  let a0 : KreinMat3 := ⟨Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 1 else 0⟩
+  have ha0_mem : a0 ∈ Subsemigroup.corner p :=
+    (Subsemigroup.mem_corner_iff hp.isIdempotentElem).mpr
+      ⟨KreinMat3.ext (by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [p, a0, Matrix.mul_apply]),
+       KreinMat3.ext (by
+        ext i j; fin_cases i <;> fin_cases j <;>
+          simp [p, a0, Matrix.mul_apply, Fin.sum_univ_three])⟩
+  let A : StarProjectionCorner hp := ⟨⟨a0, ha0_mem⟩⟩
+  have hA_val : A.val = a0 := StarProjectionCorner.val_mk _
+  let D : StarProjectionCorner hp.one_sub := 0
+  let B : KreinMat3 := 0
+  let C : KreinMat3 := ⟨Matrix.of fun i j ↦ if i = 2 ∧ j = 0 then 1 else 0⟩
+  have hCp : (1 - p) * C = C := KreinMat3.ext <| by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [p, C, Matrix.mul_apply]
+  have hCq : C * p = C := KreinMat3.ext <| by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [p, C, Matrix.mul_apply, Fin.sum_univ_three]
+  have hAval_sq : A.val * A.val = A.val := KreinMat3.ext <| by
+    rw [hA_val]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [a0, Matrix.mul_apply]
+  have hA_sq : A * A = A :=
+    StarProjectionCorner.val_injective <| by rw [StarProjectionCorner.val_mul, hAval_sq]
+  have hAval_star : star A.val = A.val := KreinMat3.ext <| by
+    rw [hA_val]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [a0, kreinG, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]
+  have hA_star : star A = A :=
+    StarProjectionCorner.val_injective <| by rw [StarProjectionCorner.val_star, hAval_star]
+  have hA_pc : IsPseudoCoreInvertible A :=
+    ⟨A, 1, le_rfl, by simp [pow_succ, hA_sq], by simp [sq, hA_sq], by simp [hA_sq, hA_star]⟩
+  have hD_pc : IsPseudoCoreInvertible D := ⟨0, 1, by simp [D]⟩
+  have hAval_drz : IsDrazinInverseOf A.val A.val 1 :=
+    ⟨Commute.refl A.val, by rw [hAval_sq, hAval_sq], by simp [pow_succ, hAval_sq]⟩
+  have hAval_pi : drazinSpectralIdempotent A.val = 1 - A.val := by
+    rw [hAval_drz.drazinSpectralIdempotent_eq, hAval_sq]
+  have hAval_idx : posDrazinIndex A.val = 1 :=
+    le_antisymm (hAval_drz.posDrazinIndex_le le_rfl)
+      (IsDrazinInvertible.one_le_posDrazinIndex ⟨A.val, 1, hAval_drz⟩)
+  have hCA_zero : C * (1 - A.val) = 0 := KreinMat3.ext <| by
+    rw [hA_val]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [C, a0, Matrix.mul_apply]
+  have hsum : ∑ i ∈ Finset.Icc 1 (posDrazinIndex A.val),
+      C * A.val ^ (i - 1) * drazinSpectralIdempotent A.val = 0 := by
+    rw [hAval_idx, Finset.Icc_self, Finset.sum_singleton, Nat.sub_self, pow_zero, mul_one,
+      hAval_pi, hCA_zero]
+  set M : KreinMat3 := A.val + B + C + D.val
+  have hM_val : M.val = Matrix.of fun i j ↦ if (i = 0 ∨ i = 2) ∧ j = 0 then 1 else 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [M, hA_val, a0, B, C, D]
+  have hM_sq : M * M = M := KreinMat3.ext <| by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [hM_val, Matrix.mul_apply, Fin.sum_univ_three]
+  have hM_drz : IsDrazinInvertible M :=
+    ⟨M, 1, ⟨Commute.refl M, by rw [hM_sq, hM_sq], by simp [pow_succ, hM_sq]⟩⟩
+  have hStarM_pc : IsPseudoCoreInvertible (star M) := by
+    refine ⟨a0, 1, le_rfl, ?_, ?_, ?_⟩
+    · refine KreinMat3.ext ?_
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [hM_val, a0, kreinG, pow_succ, Matrix.mul_apply, Matrix.conjTranspose_apply,
+          Fin.sum_univ_three]
+    · refine KreinMat3.ext ?_
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [hM_val, a0, kreinG, sq, Matrix.mul_apply, Matrix.conjTranspose_apply,
+          Fin.sum_univ_three]
+    · refine KreinMat3.ext ?_
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [hM_val, a0, kreinG, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]
+  have hNotM_pc : ¬ IsPseudoCoreInvertible M := by
+    rintro ⟨x, m, hm, hx1, -, hx3⟩
+    have hpow : ∀ k : ℕ, 1 ≤ k → M ^ k = M := fun k hk ↦ by
+      induction k with
+      | zero => exact absurd hk (by decide)
+      | succ k ih =>
+        rcases k with _ | k
+        · exact pow_one M
+        · rw [pow_succ, ih (Nat.succ_pos k), hM_sq]
+    have hxM : x * M = M := by
+      simpa [hpow m hm, hpow (m + 1) (Nat.le_succ_of_le hm)] using hx1
+    set Z : KreinMat3 := M * x
+    have hZM : Z * M = M := by
+      calc Z * M = M * (x * M) := mul_assoc M x M
+        _ = M * M := by rw [hxM]
+        _ = M := hM_sq
+    have hZ01 : Z.val 0 1 = 0 := by
+      have hs := congrArg (fun T : KreinMat3 ↦ T.val 0 1) hx3
+      have h10 : Z.val 1 0 = 0 := by
+        change (M * x).val 1 0 = 0
+        rw [kreinMat3_val_mul]
+        simp [Matrix.mul_apply, hM_val]
+      rw [kreinMat3_val_star] at hs
+      simpa [kreinG, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three, h10] using
+        hs.symm
+    have hZ20 : Z.val 2 0 = Z.val 0 0 := by
+      change (M * x).val 2 0 = (M * x).val 0 0
+      rw [kreinMat3_val_mul]
+      simp [Matrix.mul_apply, hM_val]
+    have hZ00_real : starRingEnd ℂ (Z.val 0 0) = Z.val 0 0 := by
+      have hs := congrArg (fun T : KreinMat3 ↦ T.val 0 0) hx3
+      rw [kreinMat3_val_star] at hs
+      simpa [kreinG, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three] using hs
+    have hZ02 : Z.val 0 2 = -Z.val 0 0 := by
+      have hs := congrArg (fun T : KreinMat3 ↦ T.val 0 2) hx3
+      rw [kreinMat3_val_star] at hs
+      have hs' : -starRingEnd ℂ (Z.val 2 0) = Z.val 0 2 := by
+        simpa [kreinG, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three] using hs
+      rw [hZ20, hZ00_real] at hs'
+      exact hs'.symm
+    have hZM00 := congrArg (fun T : KreinMat3 ↦ T.val 0 0) hZM
+    rw [kreinMat3_val_mul] at hZM00
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hM_val, hZ02] at hZM00
+  have hComplete : CompleteSpace KreinMat3 :=
+    let _ : ProperSpace KreinMat3 := FiniteDimensional.proper ℂ KreinMat3
+    inferInstance
+  exact ⟨KreinMat3, instNormedRingKreinMat3, instStarRingKreinMat3,
+    instNormedAlgebraComplexKreinMat3, instStarModuleComplexKreinMat3, hComplete,
+    instNormedStarGroupKreinMat3, instFiniteDimensionalComplexKreinMat3, p, hp, A, D, B, C,
+    by simp [B], by simp [B], hCp, hCq, hA_pc, hD_pc, by simp [B], by simp [B], by simp [B],
+    by simp [B], hsum, hM_drz, hStarM_pc, hNotM_pc⟩
+
+end NonCStarCounterexample
 
 end Section4Witnesses
 

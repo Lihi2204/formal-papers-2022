@@ -1,5 +1,7 @@
 # Diameter Minimization by Shortcutting with Degree Constraints (`arXiv:2209.00370`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Florian Adriaens and Aristides Gionis,
 *Diameter Minimization by Shortcutting with Degree Constraints* (`arXiv:2209.00370`,
 DOI `10.1109/ICDM54844.2022.00095`).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Bilbao, Michele Ducceschi, Fabiana
-   Zama, "Explicit Exactly Energy-conserving Methods for Hamiltonian Systems", arXiv:2206.12391v1,
+   Zama, "Explicit Exactly Energy-conserving Methods for Hamiltonian Systems", arXiv:2206.12391v2,
    https://arxiv.org/abs/2206.12391. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 This module formalizes under standard Lean axioms the continuous-time analytical foundations of
 Stefan Bilbao, Michele Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods
-for Hamiltonian Systems* (`arXiv:2206.12391v1`), over finite-dimensional real Euclidean state
+for Hamiltonian Systems* (`arXiv:2206.12391v2`), over finite-dimensional real Euclidean state
 spaces `EuclideanSpace ℝ ι` and constant real matrices `Matrix ι ι ℝ`:
 
 1. **Separable Hamiltonian systems with constant mass matrix**: kinetic energy

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlo Janna, Andrea Franceschini,
    Jacob B. Schroder, and Luke Olson, "Parallel Energy-Minimization Prolongation for Algebraic
-   Multigrid", arXiv:2208.02995, https://arxiv.org/abs/2208.02995 (SIAM J. Sci. Comput.,
+   Multigrid", arXiv:2208.02995v1, https://arxiv.org/abs/2208.02995v1 (SIAM J. Sci. Comput.,
    2023-09-26, DOI: https://doi.org/10.1137/22m1513794). Original paper copyright (c) 2022-2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,9 +19,9 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 /-!
 # Introduction to Classical, Ideal, and Optimal Algebraic Multigrid Interpolation
 
-Formalization of Section 2 (`\label{sec:amg}`) of Carlo Janna, Andrea Franceschini, Jacob B.
+Formalization of Section 2 of Carlo Janna, Andrea Franceschini, Jacob B.
 Schroder, and Luke Olson, *Parallel Energy-Minimization Prolongation for Algebraic Multigrid*
-(`arXiv:2208.02995`):
+(`arXiv:2208.02995v1`):
 
 1. **C-F partition and block matrix**: F-first, C-second block matrices `cfBlockMatrix`, symmetry
    and positive-definiteness of the principal blocks, and direct equivalence bridging via
@@ -105,13 +105,13 @@ Schroder, and Luke Olson, *Parallel Energy-Minimization Prolongation for Algebra
 
 ## Source correspondence
 
-- `AMG_General.tex`, Section 2 (`\label{sec:amg}`):
-  - `\eqref{CFspl}`: `Papers.«arxiv-2208.02995».cfBlockMatrix`,
+- `AMG_General.tex`, Section 2:
+  - Eq. (2.1): `Papers.«arxiv-2208.02995».cfBlockMatrix`,
     `Papers.«arxiv-2208.02995».isSymm_cfBlockMatrix`,
     `Papers.«arxiv-2208.02995».eq_cfBlockMatrix_of_posDef`,
     `Papers.«arxiv-2208.02995».posDef_ff_of_cfBlockMatrix`,
     `Papers.«arxiv-2208.02995».posDef_cc_of_cfBlockMatrix`.
-  - `\eqref{prol}` and `P_id`: `Papers.«arxiv-2208.02995».prolongation`,
+  - Eq. (2.2) and `P_id`: `Papers.«arxiv-2208.02995».prolongation`,
     `Papers.«arxiv-2208.02995».idealWeight`, `Papers.«arxiv-2208.02995».idealProlongationFC`,
     `Papers.«arxiv-2208.02995».coarseSchur`, `Papers.«arxiv-2208.02995».mul_idealProlongationFC`,
     `Papers.«arxiv-2208.02995».idealProlongationFC_transpose_mul`,
@@ -120,7 +120,7 @@ Schroder, and Luke Olson, *Parallel Energy-Minimization Prolongation for Algebra
     `Papers.«arxiv-2208.02995».twoGrid_ideal_fRelaxation_eq_zero`,
     `Papers.«arxiv-2208.02995».falgoutVassilevski_twoGrid_ideal_optimal`,
     `Papers.«arxiv-2208.02995».falgoutVassilevski_twoGrid_ideal_optimal_scalar`.
-  - `\eqref{popt}`: `Papers.«arxiv-2208.02995».genEigenvalue`,
+  - Eq. (2.4): `Papers.«arxiv-2208.02995».genEigenvalue`,
     `Papers.«arxiv-2208.02995».genEigenvector`, `Papers.«arxiv-2208.02995».optimalProlongation`,
     `Papers.«arxiv-2208.02995».exists_mOrthogonal_rayleigh_le`,
     `Papers.«arxiv-2208.02995».exists_aOrthogonal_rayleigh_le`,
@@ -131,7 +131,7 @@ Schroder, and Luke Olson, *Parallel Energy-Minimization Prolongation for Algebra
     `Papers.«arxiv-2208.02995».exists_twoGrid_approx_ge`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02995
 
@@ -151,13 +151,13 @@ variable {F C R : Type*}
 
 /-- C-F partitioned block matrix `fromBlocks A_ff A_fc A_fcᵀ A_cc` on `(F ⊕ C) × (F ⊕ C)`,
 ordering fine unknowns `F` before coarse unknowns `C`. -/
-def cfBlockMatrix (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cc : Matrix C C R) :
+@[expose] def cfBlockMatrix (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cc : Matrix C C R) :
     Matrix (F ⊕ C) (F ⊕ C) R :=
   Matrix.fromBlocks A_ff A_fc A_fcᵀ A_cc
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».cfBlockMatrix`. -/
 theorem cfBlockMatrix_def (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cc : Matrix C C R) :
-    cfBlockMatrix A_ff A_fc A_cc = Matrix.fromBlocks A_ff A_fc A_fcᵀ A_cc := rfl
+    cfBlockMatrix A_ff A_fc A_cc = Matrix.fromBlocks A_ff A_fc A_fcᵀ A_cc := by rfl
 
 section CFBlockSimp
 
@@ -165,31 +165,31 @@ variable (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cc : Matrix C C R)
 
 @[simp, grind =]
 theorem cfBlockMatrix_apply₁₁ (i j : F) :
-    cfBlockMatrix A_ff A_fc A_cc (Sum.inl i) (Sum.inl j) = A_ff i j := rfl
+    cfBlockMatrix A_ff A_fc A_cc (Sum.inl i) (Sum.inl j) = A_ff i j := by rfl
 
 @[simp, grind =]
 theorem cfBlockMatrix_apply₁₂ (i : F) (j : C) :
-    cfBlockMatrix A_ff A_fc A_cc (Sum.inl i) (Sum.inr j) = A_fc i j := rfl
+    cfBlockMatrix A_ff A_fc A_cc (Sum.inl i) (Sum.inr j) = A_fc i j := by rfl
 
 @[simp, grind =]
 theorem cfBlockMatrix_apply₂₁ (i : C) (j : F) :
-    cfBlockMatrix A_ff A_fc A_cc (Sum.inr i) (Sum.inl j) = A_fc j i := rfl
+    cfBlockMatrix A_ff A_fc A_cc (Sum.inr i) (Sum.inl j) = A_fc j i := by rfl
 
 @[simp, grind =]
 theorem cfBlockMatrix_apply₂₂ (i j : C) :
-    cfBlockMatrix A_ff A_fc A_cc (Sum.inr i) (Sum.inr j) = A_cc i j := rfl
+    cfBlockMatrix A_ff A_fc A_cc (Sum.inr i) (Sum.inr j) = A_cc i j := by rfl
 
 @[simp, grind =]
-theorem cfBlockMatrix_toBlocks₁₁ : (cfBlockMatrix A_ff A_fc A_cc).toBlocks₁₁ = A_ff := rfl
+theorem cfBlockMatrix_toBlocks₁₁ : (cfBlockMatrix A_ff A_fc A_cc).toBlocks₁₁ = A_ff := by rfl
 
 @[simp, grind =]
-theorem cfBlockMatrix_toBlocks₁₂ : (cfBlockMatrix A_ff A_fc A_cc).toBlocks₁₂ = A_fc := rfl
+theorem cfBlockMatrix_toBlocks₁₂ : (cfBlockMatrix A_ff A_fc A_cc).toBlocks₁₂ = A_fc := by rfl
 
 @[simp, grind =]
-theorem cfBlockMatrix_toBlocks₂₁ : (cfBlockMatrix A_ff A_fc A_cc).toBlocks₂₁ = A_fcᵀ := rfl
+theorem cfBlockMatrix_toBlocks₂₁ : (cfBlockMatrix A_ff A_fc A_cc).toBlocks₂₁ = A_fcᵀ := by rfl
 
 @[simp, grind =]
-theorem cfBlockMatrix_toBlocks₂₂ : (cfBlockMatrix A_ff A_fc A_cc).toBlocks₂₂ = A_cc := rfl
+theorem cfBlockMatrix_toBlocks₂₂ : (cfBlockMatrix A_ff A_fc A_cc).toBlocks₂₂ = A_cc := by rfl
 
 end CFBlockSimp
 
@@ -289,14 +289,14 @@ weights `W` on fine nodes `F` and identity injection on coarse nodes `C`. -/
 def prolongation : Matrix (F ⊕ C) C R := Matrix.fromRows W (1 : Matrix C C R)
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».prolongation`. -/
-theorem prolongation_def : prolongation W = Matrix.fromRows W (1 : Matrix C C R) := rfl
+theorem prolongation_def : prolongation W = Matrix.fromRows W (1 : Matrix C C R) := by rfl
 
 @[simp, grind =]
-theorem prolongation_apply_inl (f : F) (c : C) : prolongation W (Sum.inl f) c = W f c := rfl
+theorem prolongation_apply_inl (f : F) (c : C) : prolongation W (Sum.inl f) c = W f c := by rfl
 
 @[simp, grind =]
 theorem prolongation_apply_inr (c c' : C) :
-    prolongation W (Sum.inr c) c' = (1 : Matrix C C R) c c' := rfl
+    prolongation W (Sum.inr c) c' = (1 : Matrix C C R) c c' := by rfl
 
 /-- Reindexing `prolongation W` by `Equiv.sumComm C F` produces `fromRows 1 W` in `C ⊕ F`
 ordering. -/
@@ -335,7 +335,7 @@ noncomputable def idealWeight (A_ff : Matrix F F R) (A_fc : Matrix F C R) : Matr
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».idealWeight`. -/
 theorem idealWeight_def (A_ff : Matrix F F R) (A_fc : Matrix F C R) :
-    idealWeight A_ff A_fc = -(A_ff⁻¹ * A_fc) := rfl
+    idealWeight A_ff A_fc = -(A_ff⁻¹ * A_fc) := by rfl
 
 /-- Ideal AMG prolongation matrix `fromRows (-(A_ff⁻¹ * A_fc)) 1` in `F ⊕ C` ordering. -/
 noncomputable def idealProlongationFC [DecidableEq C] (A_ff : Matrix F F R)
@@ -344,7 +344,7 @@ noncomputable def idealProlongationFC [DecidableEq C] (A_ff : Matrix F F R)
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».idealProlongationFC`. -/
 theorem idealProlongationFC_def [DecidableEq C] (A_ff : Matrix F F R) (A_fc : Matrix F C R) :
-    idealProlongationFC A_ff A_fc = prolongation (idealWeight A_ff A_fc) := rfl
+    idealProlongationFC A_ff A_fc = prolongation (idealWeight A_ff A_fc) := by rfl
 
 /-- Reindexing `idealProlongationFC A_ff A_fc` by `Equiv.sumComm C F` recovers
 `Matrix.idealProlongation A_fc A_ff`. -/
@@ -371,7 +371,7 @@ noncomputable def coarseSchur (A_ff : Matrix F F R) (A_fc : Matrix F C R)
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».coarseSchur`. -/
 theorem coarseSchur_def (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cc : Matrix C C R) :
-    coarseSchur A_ff A_fc A_cc = Matrix.genSchurComplement₂₂ A_cc A_fcᵀ A_fc A_ff⁻¹ := rfl
+    coarseSchur A_ff A_fc A_cc = Matrix.genSchurComplement₂₂ A_cc A_fcᵀ A_fc A_ff⁻¹ := by rfl
 
 /-- Explicit difference formula `A_cc - A_fcᵀ * A_ff⁻¹ * A_fc` for
 `Papers.«arxiv-2208.02995».coarseSchur`. -/
@@ -581,15 +581,15 @@ def fineRestriction [DecidableEq F] : Matrix F (F ⊕ C) R :=
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».fineRestriction`. -/
 theorem fineRestriction_def [DecidableEq F] :
-    fineRestriction F C R = Matrix.fromCols (1 : Matrix F F R) (0 : Matrix F C R) := rfl
+    fineRestriction F C R = Matrix.fromCols (1 : Matrix F F R) (0 : Matrix F C R) := by rfl
 
 @[simp, grind =]
 theorem fineRestriction_apply_inl [DecidableEq F] (f f' : F) :
-    fineRestriction F C R f (Sum.inl f') = (1 : Matrix F F R) f f' := rfl
+    fineRestriction F C R f (Sum.inl f') = (1 : Matrix F F R) f f' := by rfl
 
 @[simp, grind =]
 theorem fineRestriction_apply_inr [DecidableEq F] (f : F) (c : C) :
-    fineRestriction F C R f (Sum.inr c) = 0 := rfl
+    fineRestriction F C R f (Sum.inr c) = 0 := by rfl
 
 /-- Canonical restriction / injection map `R_C = [0, I] : Matrix C (F ⊕ C) R` onto coarse
 points. -/
@@ -598,15 +598,15 @@ def coarseRestriction [DecidableEq C] : Matrix C (F ⊕ C) R :=
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».coarseRestriction`. -/
 theorem coarseRestriction_def [DecidableEq C] :
-    coarseRestriction F C R = Matrix.fromCols (0 : Matrix C F R) (1 : Matrix C C R) := rfl
+    coarseRestriction F C R = Matrix.fromCols (0 : Matrix C F R) (1 : Matrix C C R) := by rfl
 
 @[simp, grind =]
 theorem coarseRestriction_apply_inl [DecidableEq C] (c : C) (f : F) :
-    coarseRestriction F C R c (Sum.inl f) = 0 := rfl
+    coarseRestriction F C R c (Sum.inl f) = 0 := by rfl
 
 @[simp, grind =]
 theorem coarseRestriction_apply_inr [DecidableEq C] (c c' : C) :
-    coarseRestriction F C R c (Sum.inr c') = (1 : Matrix C C R) c c' := rfl
+    coarseRestriction F C R c (Sum.inr c') = (1 : Matrix C C R) c c' := by rfl
 
 end RestrictionDefs
 
@@ -826,7 +826,7 @@ noncomputable def symmTransformed (A : Matrix I I ℝ) {M_tilde : Matrix I I ℝ
 
 /-- Definitional formula for `Papers.«arxiv-2208.02995».symmTransformed`. -/
 theorem symmTransformed_def (A : Matrix I I ℝ) {M_tilde : Matrix I I ℝ} (hM : M_tilde.PosDef) :
-    symmTransformed A hM = hM.invSqrt * A * hM.invSqrt := rfl
+    symmTransformed A hM = hM.invSqrt * A * hM.invSqrt := by rfl
 
 /-- When `A` is symmetric and `M_tilde` is positive definite, `symmTransformed A hM` is
 symmetric. -/
@@ -878,7 +878,7 @@ theorem genEigenvalue_def {M_tilde A : Matrix I I ℝ} (hM : M_tilde.PosDef) (hA
     (k : Fin (Fintype.card I)) :
     genEigenvalue hM hA k =
       (Matrix.isSymmetric_toEuclideanLin_iff.mpr
-        (symmTransformed_posDef hM hA).isHermitian).eigenvalues finrank_euclideanSpace k.rev :=
+        (symmTransformed_posDef hM hA).isHermitian).eigenvalues finrank_euclideanSpace k.rev := by
   rfl
 
 /-- Generalized eigenvalues `genEigenvalue hM hA` are ordered monotonically nondecreasingly. -/
@@ -905,7 +905,7 @@ theorem genEigenvector_def {M_tilde A : Matrix I I ℝ} (hM : M_tilde.PosDef) (h
       hM.invSqrt *ᵥ
         ((Matrix.isSymmetric_toEuclideanLin_iff.mpr
           (symmTransformed_posDef hM hA).isHermitian).eigenvectorBasis
-            finrank_euclideanSpace k.rev).ofLp :=
+            finrank_euclideanSpace k.rev).ofLp := by
   rfl
 
 /-- Every generalized eigenvalue of real SPD matrices `(A, M_tilde)` is strictly positive. -/
@@ -985,7 +985,7 @@ noncomputable def optimalProlongation {C : Type*} [Fintype C] {M_tilde A : Matri
 theorem optimalProlongation_def {C : Type*} [Fintype C] {M_tilde A : Matrix I I ℝ}
     (hM : M_tilde.PosDef) (hA : A.PosDef) (hcard : Fintype.card C ≤ Fintype.card I) :
     optimalProlongation hM hA hcard =
-      Matrix.of fun i c ↦ genEigenvector hM hA (Fin.castLE hcard (Fintype.equivFin C c)) i := rfl
+      Matrix.of fun i c ↦ genEigenvector hM hA (Fin.castLE hcard (Fintype.equivFin C c)) i := by rfl
 
 /-- The range of `optimalProlongation` equals `span {v_k | k < Fintype.card C}`. -/
 theorem range_optimalProlongation_mulVecLin {C : Type*} [Fintype C] {M_tilde A : Matrix I I ℝ}
@@ -1286,7 +1286,7 @@ theorem optimalProlongation_aOrthogonal_rayleigh_ge {C : Type*} [Fintype C]
   rwa [mulVec_dotProduct_eq, hM.isHermitian.isSymm.eq] at hMe
 
 /-- **Optimal two-grid approximation constant `1 / μ_{n_c}` for any `P` spanning the lowest `n_c`
-generalized eigenmodes (`\eqref{popt}`)**: for any `P : Matrix I C ℝ` with
+generalized eigenmodes (Eq. (2.4))**: for any `P : Matrix I C ℝ` with
 `range P.mulVecLin = span {v_0, ..., v_{n_c - 1}}`, `P.mulVec` is injective and every fine vector
 `x` satisfies `‖(1 - P (Pᵀ A P)⁻¹ Pᵀ A) x‖_{M_tilde}^2 ≤ (1 / μ_{n_c}) * ‖x‖_A^2`. -/
 theorem twoGrid_approx_le_of_range_eq {C : Type*} [Fintype C] [DecidableEq C]

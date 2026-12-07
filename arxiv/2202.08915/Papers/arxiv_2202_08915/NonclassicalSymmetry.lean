@@ -42,11 +42,11 @@ solutions under standard Lean axioms.
 
 ## Source correspondence
 * `McCue__arXiv2020.tex` (`arXiv:2202.08915v1`),
-  Section 2.1 (`\eqref{eq:relationship}`–`\eqref{eq:nonclasssolution}`) & Section 3 (line 217).
+  Section 2.1 (`(5)`–`(9)`) & Section 3 (line 217).
 
 ## Formalization Notes
-In `\eqref{eq:nonclasssolution}` (`bFamilyAnsatz`), the exponent denominator `β(b - 1)` has the
-opposite sign of `β(1 - b)` obtained by inverting `\eqref{eq:transformation}` (`bFamilyAnsatz`
+In `(9)` (`bFamilyAnsatz`), the exponent denominator `β(b - 1)` has the
+opposite sign of `β(1 - b)` obtained by inverting `(6)` (`bFamilyAnsatz`
 satisfies `∫₀^u D_b = -e^{-β t} Ψ` rather than `+e^{-β t} Ψ`, witnessed by
 `bFamilyAnsatz_negates_transformation`); both `bFamilyAnsatz` and `bFamilyAnsatzRepaired` solve
 the reaction-diffusion PDE because `-Ψ` also satisfies the homogeneous Helmholtz equation.
@@ -390,7 +390,7 @@ theorem satisfiesReactionDiffusion1D_bFamilyAnsatzRepaired {α β b : ℝ} (hα 
   have hflux_fun : (fun y ↦ bFamilyDiffusivity α β b (bFamilyAnsatzRepaired α β b Ψ y t) *
       deriv (fun z ↦ bFamilyAnsatzRepaired α β b Ψ z t) y) =
       fun y ↦ Real.exp (-β * t) * deriv Ψ y := funext fun y ↦ by
-    by_cases hy : DifferentiableAt ℝ Ψ y
+    rcases Classical.em (DifferentiableAt ℝ Ψ y) with hy | hy
     · rw [(hasDerivAt_bFamily_x k t y hy rfl).deriv, bFamilyDiffusivity_apply,
         bFamilyAnsatzRepaired_apply]
       have hsub_eq : b * (1 - Real.exp (k * Real.exp (-β * t) * Ψ y)) - b =
@@ -431,7 +431,7 @@ theorem satisfiesReactionDiffusion1D_bFamilyAnsatz {α β b : ℝ} (hα : α ≠
   exact satisfiesReactionDiffusion1D_bFamilyAnsatzRepaired hα hβ hb0 hb1
     (satisfiesHelmholtz1D_neg hΨ)
 
-/-- Explicit sign-erratum witness for `\eqref{eq:nonclasssolution}`: for `b = -1`, `α = 2`,
+/-- Explicit sign-erratum witness for `(9)`: for `b = -1`, `α = 2`,
 `β = 1`, and Helmholtz solution `Ψ(x) = cos(√2 x)`, `bFamilyAnsatz` negates the transformation
 `∫₀^u D_b = e^{-β t} Ψ` at `(x, t) = (0, 0)`. -/
 theorem bFamilyAnsatz_negates_transformation :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Density
 # Unsupervised and Supervised Neural Discriminator Formulations of MIND
 
 Formalization under standard Lean axioms of Sections 4.1–4.2 of
-Tonello & Letizia, *MIND: Maximum Mutual Information Based Neural Decoder* (`arXiv:2205.07061v1`):
+Tonello & Letizia, *MIND: Maximum Mutual Information Based Neural Decoder* (`arXiv:2205.07061v2`):
 unsupervised decoding (`4.1`), one-hot vector equivalence (`4.2a`), and supervised optimality,
 uniqueness & marginal specialization (`4.2b`).
 

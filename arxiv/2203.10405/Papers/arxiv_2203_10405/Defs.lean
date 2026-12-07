@@ -15,11 +15,11 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 
 /-!
-# Moment, Covariance, and Cumulant Definitions for IID Time Series Testing (`arXiv:2203.10405v1`)
+# Moment, Covariance, and Cumulant Definitions for IID Time Series Testing (`arXiv:2203.10405v2`)
 
 This module formalizes the scalar theoretical and empirical moment, autocovariance,
 cross-covariance, cross-correlation, and fourth-cumulant definitions of Andrey Sarantsev,
-*"IID Time Series Testing"* (`arXiv:2203.10405v1`):
+*"IID Time Series Testing"* (`arXiv:2203.10405v2`):
 
 1. **Null Hypothesis and Moment / Covariance Functionals** (Section 2, lines 107–140):
    * `IsIIDTimeSeries`: the null hypothesis that $X_0, X_1, X_2, \ldots$ are mutually independent

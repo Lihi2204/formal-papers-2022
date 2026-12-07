@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,7 +30,7 @@ import Mathlib.Algebra.Order.Star.Real
 
 This module formalizes the second half of Section 3 (`\label{sec:3}`) of Julia Lindberg and
 Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming"
-(`arXiv:2211.05645v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2211.05645v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 linear changes of variables on spectrahedral shadows and SDP exact regions (Theorem 3.2,
 `\label{thm:affine_sdp}`), congruence bijections of shadows and orbit decompositions under
 subgroup actions (Corollary 3.3), and the two-variable symmetry example (Example 3.4,
@@ -70,7 +70,7 @@ subgroup actions (Corollary 3.3), and the two-variable symmetry example (Example
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - `\label{sec:3}` (Section 3, lines 572–575): `realVariety_actPolyLeft_eq_image`,
   `realVariety_compLinear_eq_image`.
 - `\label{thm:affine_sdp}`, `\label{M-QP}` (Theorem 3.2, lines 578–611):
@@ -91,7 +91,7 @@ Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
 
 ## Formalization notes
 
-- In `arXiv:2211.05645v1`, Section 3, Theorem 3.2 (`\label{thm:affine_sdp}`, lines 572–584 of
+- In `arXiv:2211.05645v2`, Section 3, Theorem 3.2 (`\label{thm:affine_sdp}`, lines 572–584 of
   `revision1-arxiv.tex`), the prose defines $M \cdot F = \{f_1(Mx), \dots, f_m(Mx)\}$
   (`compLinear M.val`) and `(M-QCQP)` (`\label{M-QP}`) imposes $f_i(Mx) = 0$, while concluding
   $(M^{-\top} C M^{-1}, M^{-\top} c) \in \mathcal{R}_{M \cdot F}$. The proof
@@ -102,7 +102,7 @@ Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
   congruence is $(M^\top C M, M^\top c)$ (`mem_sdpExactRegion_compLinear_iff`), whereas
   $(M^{-\top} C M^{-1}, M^{-\top} c)$ does not lie in $\mathcal{R}_{M \cdot F}$ in general
   (`affine_sdp_compLinear_erratum`).
-- In `arXiv:2211.05645v1`, Section 3, Corollary 3.3 (lines 546–548 and 617–620 of
+- In `arXiv:2211.05645v2`, Section 3, Corollary 3.3 (lines 546–548 and 617–620 of
   `revision1-arxiv.tex`), a group $\mathfrak{G} \subseteq \mathrm{GL}_n(\mathbb{R})$ is said to act
   on $F$ whenever $F(g \cdot x) = 0$ for all $x \in \mathcal{V}_{\mathbb{C}}(F)$ and
   $g \in \mathfrak{G}$ (`IsComplexVarietyInvariant`), and Corollary 3.3 asserts that $S_x$ and

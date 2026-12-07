@@ -1,5 +1,7 @@
 # An Inverse Random Source Problem for the Helium Production-Diffusion Equation Driven by a Fractional Brownian Motion
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jing Li, Hao Cheng, and Xiaoxiao Geng, *"An inverse random source problem for the Helium production-diffusion equation driven by a fractional Brownian motion"* (`arXiv:2206.02359v1`, staged source `new.tex`).
 
 ## Formalization Notes

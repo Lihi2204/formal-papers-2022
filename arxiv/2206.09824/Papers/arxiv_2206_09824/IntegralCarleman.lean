@@ -11,9 +11,11 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2206_09824.PointwiseCarleman
-public import Papers.arxiv_2206_09824.SmoothDomainBridge
+public import Papers.arxiv_2206_09824.PointwiseCarlemanDefs
+public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainGreen
 
+import Papers.arxiv_2206_09824.PointwiseCarleman
+import Papers.arxiv_2206_09824.SmoothDomainBridge
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 import TauCeti.Analysis.Calculus.Gradient
 
@@ -45,8 +47,8 @@ all spatial dimensions $d \ge 1$, together with counterexamples when $\mathbf{x}
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`):
-* Section 3: Corollary 3.1, Corollary 3.2
-  (`\label{col222}`, `\eqref{3.40}`, `\eqref{CarlemanExercise}`).
+* Section 3: Corollary 3.1 (`main.tex` lines 949–959) and Corollary 3.2
+  (`main.tex` lines 962–985).
 
 ## Formalization Notes
 

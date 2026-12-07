@@ -1,5 +1,7 @@
 # The Normal Map as a Vector Field (`arXiv:2209.04279`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Thomas Waters and Matthew Cherrie
 - **Title**: *The normal map as a vector field*
 - **Source**: `arXiv:2209.04279v1` (*Balkan Journal of Geometry and its Applications*, 2022)
@@ -51,17 +53,45 @@ This formalization covers all compiled sections (Sections 1–5) of `arXiv:2209.
    `F_p(u, v, ρ) = r(u, v) + ρ n(u, v) - p` (`surfaceNormalMap`), principal-frame Jacobian
    `det DF_p = (1 - ρ κ₁)(1 - ρ κ₂)` and Poincaré index formula
    `ind(F_p, q*) = sign((1 - ρ* κ₁)(1 - ρ* κ₂))` (`vectorFieldIndex_surfaceNormalMap_principal`,
-   Equation (6)), Poincaré–Hopf Euler characteristic index sums on `S²` (`χ(S²) = 2`) and `S³`
-   (`χ(S³) = 0`), conditional algebraic focal-sheet winding relations (`surface_focal_winding_relations`
-   and `surface_total_normals_eq`: `N_p = 2(1 + w^{β₁}_p + w^{β₂}_p)`, given the Section 4
-   focal-sheet winding relations `w^{β₁}_p = n^+_p - d` and `w^{β₂}_p = n^-_p - d` as in the
-   paper), and a concrete triaxial ellipsoid axial witness (`0 < c < b < a`) computing critical
-   points, principal curvatures, and 3D Poincaré indices directly via
-   `vectorFieldIndex_surfaceNormalMap_principal`.
+   Equation (6)), second derivative of `D²_p` along principal directions
+   (`secondDeriv_surfaceDistSq_principal`), concrete `S²` distance-squared `D²_p` Morse sum
+   (`morse_surfaceDistSqSphere_index_sum`: `n⁺_p + n⁻_p - n⁰_p = 2`, `1 ≤ n⁺_p`, `1 ≤ n⁻_p`,
+   adapted gradient-like index sum `2`), explicit `S³` two-point compactification
+   `compactifiedSurfaceNormalMap` with individual pole indices `i_N = -1` and `i_S = -1`
+   (`vectorFieldIndex_compactifiedSurfaceNormalMap_northPole`,
+   `vectorFieldIndex_compactifiedSurfaceNormalMap_southPole`,
+   `compactifiedSurfaceNormalMap_finite_index_sum`), conditional algebraic focal-sheet winding
+   relations (`surface_focal_winding_relations` and `surface_total_normals_eq`:
+   `N_p = 2(1 + w^{β₁}_p + w^{β₂}_p)`), a triaxial ellipsoid witness (`0 < c < b < a`) computing
+   axial critical points, 3D Poincaré indices, and non-umbilic saddle second derivatives
+   (`ellipsoid_saddle_secondDeriv_witness`), and an unconditional unit-sphere witness
+   (`unitSphere_compactified_witness`).
 5. **Section 5 (Concluding Remarks — Signed Curvature)**: Extension of Theorem 1
    (`signed_curvature_finite_critical_points`), saddle/centre regions (`1 - ρ κ(s) ≶ 0`), and
    Theorem 4 (`signed_curvature_winding_index`: `w^α_p = r^α - (m⁺_p - m⁻_p)`) to curves whose
    signed curvature `κ(s)` changes sign.
+
+## Formalization Notes
+
+- **Section 4 focal-sheet winding relations (`surface_focal_winding_relations`,
+  `surface_total_normals_eq`)**: The source manuscript (`arXiv:2209.04279v1`, Section 4) does not
+  formally define focal-surface winding indices `w^{β₁}_p`, `w^{β₂}_p` in `ℝ³`, argues the
+  `d = 1` relations `w^{β₁}_p = n⁺_p - 1`, `w^{β₂}_p = n⁻_p - 1` via a heuristic bifurcation
+  discussion, and explicitly states the degree-`d` extension `w^{β₁}_p = n⁺_p - d`,
+  `w^{β₂}_p = n⁻_p - d` (and general-degree pole indices `-d`) as a conjecture left to future
+  work. Accordingly, `surface_focal_winding_relations` and `surface_total_normals_eq` formalize the
+  exact algebraic consistency identity `N_p = 2(w^{β₁}_p + w^{β₂}_p) + 2d` with those focal-sheet
+  winding relations taken as explicit hypotheses.
+- **Section 4 `S²`/`S³` global results and principal-direction helper**:
+  `sum_vectorFieldIndex_sphereTwo_eq_two`, `sum_vectorFieldIndex_sphereThree_eq_zero`,
+  `surface_morse_index_sum`, and `surface_pole_index_sum` state the Euler-characteristic index
+  identities (`χ(S²) = 2`, `χ(S³) = 0`) abstractly, while `SurfaceDistSqMorse.lean` and
+  `SurfaceCompactification.lean` construct the concrete `D²_p` Morse function on `S²` and the
+  explicit `S³` compactification `compactifiedSurfaceNormalMap` proving `i_N = -1` and `i_S = -1`
+  individually. In `SurfaceNormalMap.lean`, `secondDeriv_surfaceDistSq_principal` takes only the
+  directional derivative along `w` (`HasDerivAt (fun t ↦ n (uv + t • w)) ((-k) • e) 0`) so it
+  applies at non-umbilic saddles (`ellipsoid_saddle_secondDeriv_witness`) as well as umbilic
+  points.
 
 ## Section-to-Module Mapping
 
@@ -75,4 +105,7 @@ This formalization covers all compiled sections (Sections 1–5) of `arXiv:2209.
 | Section 3.3 | `Papers/arxiv_2209_04279/PoleIndices.lean` | `theorem_two_pole_indices` |
 | Section 3.4 & Section 5 | `Papers/arxiv_2209_04279/CurveWindingAndNormals.lean` | `isNormalSegment`, `negNormalSegmentSet`, `signed_curvature_winding_index`, `theorem_four_curve_winding` |
 | Section 3.5–3.6 | `Papers/arxiv_2209_04279/EvoluteWindingAndCusps.lean` | `theorem_three_evolute_winding`, `total_normals_evolute_winding`, `deriv_planarEvolute_of_norm_deriv_eq_one`, `deriv_planarEvolute_eq_zero_iff`, `section_three_matrix_identity`, `ellipse_origin_winding_and_counts` |
-| Section 4 | `Papers/arxiv_2209_04279/SurfaceNormalMap.lean` | `surfaceNormalMap`, `vectorFieldIndex_surfaceNormalMap_principal`, `sum_vectorFieldIndex_sphereTwo_eq_two`, `sum_vectorFieldIndex_sphereThree_eq_zero`, `surface_total_normals_eq`, `ellipsoid_axial_critical_signs` |
+| Section 4 | `Papers/arxiv_2209_04279/SurfaceNormalMap.lean` | `surfaceNormalMap`, `vectorFieldIndex_surfaceNormalMap_principal`, `secondDeriv_surfaceDistSq_principal`, `sum_vectorFieldIndex_sphereTwo_eq_two`, `sum_vectorFieldIndex_sphereThree_eq_zero`, `surface_total_normals_eq`, `ellipsoid_axial_critical_signs`, `ellipsoid_saddle_secondDeriv_witness` |
+| Section 4 (`S²` Morse) | `Papers/arxiv_2209_04279/SurfaceDistSqMorse.lean` | `surfaceDistSqSphere`, `criticalPoint_surfaceDistSqSphere_iff_normal`, `morse_surfaceDistSqSphere_index_sum` |
+| Section 4 (`S³` compactification) | `Papers/arxiv_2209_04279/SurfaceCompactification.lean` | `sphereTwoProdRealToSphereThree`, `compactifiedSurfaceNormalMap`, `compactifiedSurfaceNormalMap_eq_zero_iff_normal`, `vectorFieldIndex_compactifiedSurfaceNormalMap_northPole`, `vectorFieldIndex_compactifiedSurfaceNormalMap_southPole`, `compactifiedSurfaceNormalMap_finite_index_sum` |
+| Section 4 (witness) | `Papers/arxiv_2209_04279/SurfaceSphereWitness.lean` | `unitSphere_compactified_witness` |

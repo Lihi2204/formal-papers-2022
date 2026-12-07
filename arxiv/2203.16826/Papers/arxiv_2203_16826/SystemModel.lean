@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Branka
    Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of Multiple Systems
-   over Semi-Markov Fading Channels", arXiv:2203.16826 (v1), https://arxiv.org/abs/2203.16826.
+   over Semi-Markov Fading Channels", arXiv:2203.16826 (v3), https://arxiv.org/abs/2203.16826.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.QuadraticBounds
 
 This module formalizes Section II (`\label{sec:sys}`, `draft_v1.tex:172-405`) of Wanchun Liu,
 Daniel E. Quevedo, Branka Vucetic, and Yonghui Li, *"Stability Conditions for Remote State
-Estimation of Multiple Systems over Semi-Markov Fading Channels"* (`arXiv:2203.16826v1`):
+Estimation of Multiple Systems over Semi-Markov Fading Channels"* (`arXiv:2203.16826v3`):
 
 1. **LTI process and local Kalman filter (`\label{sys}`, `\label{sec:local}`, `\label{sub:1}`,
    `\label{eq:Ps}`, `draft_v1.tex:188-221`)**:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Q. Rieck, "Related Problems in
-   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v1. Original
+   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Geometry.Euclidean.Triangle
 
 Coordinate-free versions of Propositions 1 and 2 and the Section 4 orthogonal-lines
 characterization for Michael Q. Rieck, *Related Problems in Spherical and Solid Geometry*,
-`arXiv:2212.14017v1` (Corollary 7 is formalized in `EllipticPlane.lean`).
+`arXiv:2212.14017v2` (Corollary 7 is formalized in `EllipticPlane.lean`).
 
 ## Main declarations
 

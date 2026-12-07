@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiangming Meng, Yoshiyuki Kabashima,
-   "Quantized Compressed Sensing with Score-based Generative Models", arXiv:2211.13006 (v1),
+   "Quantized Compressed Sensing with Score-based Generative Models", arXiv:2211.13006 (v4),
    https://arxiv.org/abs/2211.13006. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,18 +47,19 @@ matrix) used in quantized compressed sensing with score-based generative models.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex` (`arXiv:2211.13006v1`):
-  linear model `\ref{linear model}`, quantized model `\ref{quantized model}`, uniform `Q`-bit
-  quantizer `\ref{quantizer-def}`, 1-bit sign model `\ref{1-bit model}`, uninformative prior
-  assumption `\ref{uninformative-assumption}`, and row-orthogonality assumption
-  `\ref{row-assumption}`.
+* `iclr2023_conference.tex` (`arXiv:2211.13006v4`):
+  linear model (`iclr2023_conference.tex:106-109`), quantized model
+  (`iclr2023_conference.tex:136-139`), uniform `Q`-bit quantizer
+  (`iclr2023_conference.tex:141-155`), 1-bit sign model (`iclr2023_conference.tex:160-164`),
+  Assumption 1 (`iclr2023_conference.tex:201-204`), and Assumption 2
+  (`iclr2023_conference.tex:209-212`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Matrix
 open scoped ENNReal RealInnerProductSpace
@@ -86,8 +87,7 @@ def ScalarQuantizer.quantizesTo {α : Type*} (Q : ScalarQuantizer α) (s : ℝ) 
 
 /-- Unfolding lemma for `ScalarQuantizer.quantizesTo`. -/
 theorem ScalarQuantizer.quantizesTo_def {α : Type*} (Q : ScalarQuantizer α) (s : ℝ) (q : α) :
-    Q.quantizesTo s q ↔ Q.lower q ≤ (s : EReal) ∧ (s : EReal) < Q.upper q :=
-  Iff.rfl
+    Q.quantizesTo s q ↔ Q.lower q ≤ (s : EReal) ∧ (s : EReal) < Q.upper q := by rfl
 
 /-- Element-wise quantization relation `y_m ∈ [Q.lower (y m), Q.upper (y m))` for vector
 measurements `y : M → α` of `z + n : EuclideanSpace ℝ M`. -/
@@ -98,8 +98,7 @@ def ScalarQuantizer.quantizesVec {M α : Type*} (Q : ScalarQuantizer α)
 /-- Unfolding lemma for `ScalarQuantizer.quantizesVec`. -/
 theorem ScalarQuantizer.quantizesVec_def {M α : Type*} (Q : ScalarQuantizer α)
     (v : EuclideanSpace ℝ M) (y : M → α) :
-    Q.quantizesVec v y ↔ ∀ m, Q.quantizesTo (v m) (y m) :=
-  Iff.rfl
+    Q.quantizesVec v y ↔ ∀ m, Q.quantizesTo (v m) (y m) := by rfl
 
 /-- Partition condition on a scalar quantizer `Q`: every real scalar `s : ℝ` falls into the
 half-open quantization cell `[Q.lower q, Q.upper q)` of a unique codeword `q : α`. -/
@@ -131,7 +130,7 @@ noncomputable def ScalarQuantizer.quantizeVec {M α : Type*} (Q : ScalarQuantize
 theorem ScalarQuantizer.quantizeVec_eq_iff {M α : Type*} (Q : ScalarQuantizer α)
     (hQ : Q.IsPartition) (v : EuclideanSpace ℝ M) (y : M → α) :
     Q.quantizeVec hQ v = y ↔ Q.quantizesVec v y := by
-  simp [funext_iff, ScalarQuantizer.quantizeVec, ScalarQuantizer.quantizesVec_def]
+  simp [funext_iff, ScalarQuantizer.quantizeVec, Q.quantizesVec_def]
 
 /-- Reconstruction codeword `q_r = (2 r - 2^Q - 1) Δ / 2` (for 1-indexed `r = r₀ + 1`, with
 `r₀ : Fin (2 ^ Q)`) of a uniform `Q`-bit quantizer with step size `Δ`. -/
@@ -140,7 +139,7 @@ noncomputable def uniformCodeword (Q : ℕ) (Δ : ℝ) (r : Fin (2 ^ Q)) : ℝ :
 
 /-- Unfolding lemma for `uniformCodeword`. -/
 theorem uniformCodeword_def (Q : ℕ) (Δ : ℝ) (r : Fin (2 ^ Q)) :
-    uniformCodeword Q Δ r = (2 * ((r.1 : ℝ) + 1) - (2 ^ Q : ℝ) - 1) * Δ / 2 :=
+    uniformCodeword Q Δ r = (2 * ((r.1 : ℝ) + 1) - (2 ^ Q : ℝ) - 1) * Δ / 2 := by
   rfl
 
 /-- Lower threshold of bin `r : Fin (2 ^ Q)` of a uniform `Q`-bit quantizer with step size `Δ`:
@@ -157,13 +156,13 @@ noncomputable def uniformUpper (Q : ℕ) (Δ : ℝ) (r : Fin (2 ^ Q)) : EReal :=
 /-- Unfolding lemma for `uniformLower`. -/
 theorem uniformLower_def (Q : ℕ) (Δ : ℝ) (r : Fin (2 ^ Q)) :
     uniformLower Q Δ r =
-      if r.1 = 0 then (⊥ : EReal) else (((r.1 : ℝ) - (2 ^ (Q - 1) : ℝ)) * Δ : ℝ) :=
+      if r.1 = 0 then (⊥ : EReal) else (((r.1 : ℝ) - (2 ^ (Q - 1) : ℝ)) * Δ : ℝ) := by
   rfl
 
 /-- Unfolding lemma for `uniformUpper`. -/
 theorem uniformUpper_def (Q : ℕ) (Δ : ℝ) (r : Fin (2 ^ Q)) :
     uniformUpper Q Δ r =
-      if r.1 + 1 = 2 ^ Q then (⊤ : EReal) else ((((r.1 : ℝ) + 1) - (2 ^ (Q - 1) : ℝ)) * Δ : ℝ) :=
+      if r.1 + 1 = 2 ^ Q then (⊤ : EReal) else ((((r.1 : ℝ) + 1) - (2 ^ (Q - 1) : ℝ)) * Δ : ℝ) := by
   rfl
 
 /-- For positive step size `Δ > 0`, the lower threshold of each uniform `Q`-bit quantization bin is
@@ -187,12 +186,12 @@ noncomputable def uniformQuantizer (Q : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) :
 
 @[simp]
 theorem uniformQuantizer_lower (Q : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) (r : Fin (2 ^ Q)) :
-    (uniformQuantizer Q hΔ).lower r = uniformLower Q Δ r :=
+    (uniformQuantizer Q hΔ).lower r = uniformLower Q Δ r := by
   rfl
 
 @[simp]
 theorem uniformQuantizer_upper (Q : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) (r : Fin (2 ^ Q)) :
-    (uniformQuantizer Q hΔ).upper r = uniformUpper Q Δ r :=
+    (uniformQuantizer Q hΔ).upper r = uniformUpper Q Δ r := by
   rfl
 
 /-- For `1 ≤ Q`, the codeword `uniformCodeword Q Δ r` is the exact midpoint of the finite
@@ -311,11 +310,11 @@ def SignBit.toReal : SignBit → ℝ
   | .pos => 1
 
 @[simp]
-theorem SignBit.toReal_neg : SignBit.neg.toReal = -1 :=
+theorem SignBit.toReal_neg : SignBit.neg.toReal = -1 := by
   rfl
 
 @[simp]
-theorem SignBit.toReal_pos : SignBit.pos.toReal = 1 :=
+theorem SignBit.toReal_pos : SignBit.pos.toReal = 1 := by
   rfl
 
 /-- Lower threshold of the 1-bit sign quantizer: `-∞` for `-1` and `0` for `+1`. -/
@@ -338,19 +337,19 @@ noncomputable def signQuantizer : ScalarQuantizer SignBit where
     | .pos => le_top
 
 @[simp]
-theorem signQuantizer_lower_neg : signQuantizer.lower .neg = (⊥ : EReal) :=
+theorem signQuantizer_lower_neg : signQuantizer.lower .neg = (⊥ : EReal) := by
   rfl
 
 @[simp]
-theorem signQuantizer_upper_neg : signQuantizer.upper .neg = (0 : ℝ) :=
+theorem signQuantizer_upper_neg : signQuantizer.upper .neg = (0 : ℝ) := by
   rfl
 
 @[simp]
-theorem signQuantizer_lower_pos : signQuantizer.lower .pos = (0 : ℝ) :=
+theorem signQuantizer_lower_pos : signQuantizer.lower .pos = (0 : ℝ) := by
   rfl
 
 @[simp]
-theorem signQuantizer_upper_pos : signQuantizer.upper .pos = (⊤ : EReal) :=
+theorem signQuantizer_upper_pos : signQuantizer.upper .pos = (⊤ : EReal) := by
   rfl
 
 /-- A real scalar `s` quantizes to `+1` under `signQuantizer` iff `0 ≤ s`. -/
@@ -433,8 +432,8 @@ theorem isUninformativePrior_iff {N : Type*} [Fintype N] [DecidableEq N]
     IsUninformativePrior pCond β xTilde ↔
       ∃ c : ℝ, 0 < c ∧ ∀ x : EuclideanSpace ℝ N,
         pCond x = c * TauCeti.Probability.multivariateGaussianPDFReal x
-          (β ^ 2 • (1 : Matrix N N ℝ)) xTilde :=
-  Iff.rfl
+          (β ^ 2 • (1 : Matrix N N ℝ)) xTilde := by
+  rfl
 
 /-- The exact isotropic Gaussian posterior density `N(x; x̃, β² I_N)` satisfies
 `IsUninformativePrior` with proportionality constant `c = 1`. -/
@@ -492,6 +491,15 @@ noncomputable def bayesPosteriorDensity {N : Type*} [Fintype N]
   pLik x * pPrior x /
     ∫ u : EuclideanSpace ℝ N, pLik u * pPrior u ∂(volume : Measure (EuclideanSpace ℝ N))
 
+/-- Unfolding lemma for `bayesPosteriorDensity`. -/
+theorem bayesPosteriorDensity_def {N : Type*} [Fintype N]
+    (pLik pPrior : EuclideanSpace ℝ N → ℝ) (x : EuclideanSpace ℝ N) :
+    bayesPosteriorDensity pLik pPrior x =
+      pLik x * pPrior x /
+        ∫ u : EuclideanSpace ℝ N, pLik u * pPrior u
+          ∂(volume : Measure (EuclideanSpace ℝ N)) := by
+  rfl
+
 /-- Under a flat prior `p(x) = c₀ > 0` and isotropic Gaussian perturbation likelihood
 `p(x̃ ∣ x) = N(x̃; x, β² I_N)` (`β ≠ 0`), the normalized Bayesian posterior density equals
 `N(x; x̃, β² I_N)` (Appendix A, eq. (20)). -/
@@ -535,8 +543,8 @@ def IsRowOrthogonal {M N : Type*} [Fintype N] (A : Matrix M N ℝ) : Prop :=
 
 /-- Unfolding lemma for `IsRowOrthogonal`. -/
 theorem isRowOrthogonal_iff {M N : Type*} [Fintype N] (A : Matrix M N ℝ) :
-    IsRowOrthogonal A ↔ (A * Aᵀ).IsDiag :=
-  Iff.rfl
+    IsRowOrthogonal A ↔ (A * Aᵀ).IsDiag := by
+  rfl
 
 /-- Row-orthogonality holds iff distinct rows of `A` have zero Euclidean inner product. -/
 theorem isRowOrthogonal_iff_dotProduct {M N : Type*} [Fintype N] (A : Matrix M N ℝ) :
@@ -552,12 +560,12 @@ noncomputable def rowVec {M N : Type*} (A : Matrix M N ℝ) (m : M) :
 
 /-- Unfolding lemma for `rowVec`. -/
 theorem rowVec_def {M N : Type*} (A : Matrix M N ℝ) (m : M) :
-    rowVec A m = WithLp.toLp 2 (A m) :=
+    rowVec A m = WithLp.toLp 2 (A m) := by
   rfl
 
 @[simp]
 theorem rowVec_apply {M N : Type*} (A : Matrix M N ℝ) (m : M) (n : N) :
-    rowVec A m n = A m n :=
+    rowVec A m n = A m n := by
   rfl
 
 /-- The squared Euclidean norm of the `m`-th row of `A` equals `(A * Aᵀ) m m`. -/

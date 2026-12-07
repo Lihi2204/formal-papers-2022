@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmay Singal, Che Chiang, Eugene Hsu,
    Eunsang Kim, Hsi-Sheng Goan, Min-Hsiu Hsieh, "Counting stabiliser codes for arbitrary
-   dimension", arXiv:2209.01449 (v1), https://arxiv.org/abs/2209.01449, DOI:
+   dimension", arXiv:2209.01449 (v2), https://arxiv.org/abs/2209.01449, DOI:
    https://doi.org/10.22331/q-2023-07-06-1048. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Generalized Pauli Operators and Clifford Group over `ZMod d`
 
 This module formalizes Section 2.3 of
-"Counting stabiliser codes for arbitrary dimension" (`arXiv:2209.01449v1`) under standard Lean
+"Counting stabiliser codes for arbitrary dimension" (`arXiv:2209.01449v2`) under standard Lean
 axioms:
 
 - **Section 2.3**: Single-qudit and `n`-qudit Weyl–Heisenberg / generalized Pauli operators over

@@ -13,6 +13,12 @@ module
 
 public import Papers.arxiv_2203_17150.Duality
 
+import Mathlib.Data.Set.Finite.Lemmas
+import Mathlib.Data.Set.Finite.Range
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
 /-!
 # No-Outside-Option Routing and the VCG Clarke Pivot Mechanism
 
@@ -62,7 +68,7 @@ line 990 and in the Figure 7 calculation at lines 1053–1054). Both the compili
 `vcgPayment_eq_sum_latency_diff` are proved here; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_17150
 
@@ -78,6 +84,7 @@ variable {V : Type*} {Q : V → V → Type*} [Finite V] [∀ a b, Finite (Q a b)
 /-- Feasibility for the system-optimum integer program without an outside option: `(f, 0)` is
 IP-feasible, so every user routes unit binary flow on a simple path in `N` while respecting
 `N.capacity`. -/
+@[expose]
 def IsNoOutsideFeasible (N : RoadNetwork V Q) (od : U → V × V) (f : PathFlow V Q U od) : Prop :=
   IsIPFeasible N od f 0
 
@@ -109,6 +116,7 @@ theorem IsNoOutsideFeasible.capacity_le {N : RoadNetwork V Q} {od : U → V × V
 
 omit [Fintype U] in
 /-- Value-of-time weighted travel latency cost of user `u` under path flow `f`. -/
+@[expose]
 noncomputable def userLatencyCost (l : TauCeti.Assignment Q ℝ) (v : U → ℝ)
     {od : U → V × V} (f : PathFlow V Q U od) (u : U) : ℝ :=
   v u * ∑ P ∈ TauCeti.simplePathFinset Q (od u).1 (od u).2, TauCeti.walkCost l P.1 * f u P
@@ -122,6 +130,7 @@ theorem userLatencyCost_def (l : TauCeti.Assignment Q ℝ) (v : U → ℝ)
         TauCeti.walkCost l P.1 * f u P := rfl
 
 /-- Total system cost without an outside option, equal to `systemCost l v 0 f 0`. -/
+@[expose]
 noncomputable def noOutsideCost (l : TauCeti.Assignment Q ℝ) (v : U → ℝ)
     {od : U → V × V} (f : PathFlow V Q U od) : ℝ :=
   systemCost l v 0 f 0
@@ -139,6 +148,7 @@ theorem noOutsideCost_eq_sum (l : TauCeti.Assignment Q ℝ) (v : U → ℝ)
 
 /-- Optimality for the system-optimum integer program without an outside option: `f` is feasible
 and minimizes `noOutsideCost N.latency v` over all `IsNoOutsideFeasible N od` assignments. -/
+@[expose]
 def IsNoOutsideOptimal (N : RoadNetwork V Q) (od : U → V × V) (v : U → ℝ)
     (f : PathFlow V Q U od) : Prop :=
   IsNoOutsideFeasible N od f ∧
@@ -247,6 +257,7 @@ omit [Fintype V] [∀ a b, Fintype (Q a b)] in
 /-- Atomic user routing equilibrium without an outside option: `(f, 0)` is a binary unit-sum flow
 in which every user's chosen path minimizes `pathCost l τ (v u)` across all simple paths connecting
 `od u`. -/
+@[expose]
 def IsNoOutsideEquilibrium [Finite V] [∀ a b, Finite (Q a b)] (l : TauCeti.Assignment Q ℝ)
     {U : Type*} (od : U → V × V) (v : U → ℝ) (τ : TauCeti.Assignment Q ℝ)
     (f : PathFlow V Q U od) : Prop :=
@@ -293,6 +304,7 @@ theorem isNoOutsideEquilibrium_iff_isEquilibrium {l : TauCeti.Assignment Q ℝ} 
   · exact ((le_minUserCost_iff l τ (v u) (lam u) (od u) _).mp (hopt u P hP)).1 Q'
 
 /-- Market-clearing tolls and equilibrium flows without an outside option. -/
+@[expose]
 def IsNoOutsideMarketClearing {U : Type*} [Fintype U] (N : RoadNetwork V Q)
     (od : U → V × V) (v : U → ℝ) (τ : TauCeti.Assignment Q ℝ)
     (f : PathFlow V Q U od) : Prop :=
@@ -441,6 +453,7 @@ theorem isNoOutsideFeasible_without {N : RoadNetwork V Q} {od : U → V × V}
 
 /-- Clarke pivot VCG payment `p_u = (U*(v) - v_u l_{P*_u}) - U*(v_{-u})` imposed on user `u` under
 allocation `f`. -/
+@[expose]
 noncomputable def vcgPayment (N : RoadNetwork V Q) (od : U → V × V) (v : U → ℝ)
     (f : PathFlow V Q U od) (u : U) : ℝ :=
   (noOutsideCost N.latency v f - userLatencyCost N.latency v f u) -

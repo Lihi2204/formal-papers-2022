@@ -13,7 +13,6 @@ module
 public import PaperLib.Probability.CentralLimitTheorem.BerryEsseen.Rate
 public import PaperLib.Probability.CentralLimitTheorem.BerryEsseen.SharpConstant
 public import Papers.arxiv_2205_08242.ProductMoments
-public import Papers.arxiv_2205_08242.SystemModel
 public import TauCeti.Probability.Distributions.Chi.Moments
 public import TauCeti.Probability.Distributions.NoncentralChi.Moments
 
@@ -21,6 +20,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2205_08242.SystemModel
 import TauCeti.Probability.Distributions.Gaussian.Cdf
 
 /-!

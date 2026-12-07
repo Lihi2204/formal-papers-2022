@@ -47,7 +47,7 @@ exponential inner-product matrices `(exp ⟪v_i, w_j⟫)_{i, j}` in Lean with st
 ## Source correspondence
 
 Section 6.2 (`prop:detbound`) and Appendix B (`lem:rank_one_terms`, `lem:eigbound`) of
-`arXiv:2205.12250v1`.
+`arXiv:2205.12250v2`.
 
 ## Formalization notes
 

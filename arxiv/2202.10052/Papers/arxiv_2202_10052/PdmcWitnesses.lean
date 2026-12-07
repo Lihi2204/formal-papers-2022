@@ -22,7 +22,7 @@ Formalizes the sharpness and counterexample witnesses accompanying Section 5 and
 (Remark (b), Remark , and
 Corollary ) of Jan Harold Alcantara and Ching-pei Lee, *Global
 convergence and acceleration of projection methods for feasibility problems involving union convex
-sets* (`arXiv:2202.10052v1`, `pm-lcp.tex`, lines 2282–2613), under
+sets* (`arXiv:2202.10052v4`, `pm-lcp.tex`, lines 2282–2613), under
 standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ standard Lean axioms.
 
 ## Source notes
 
-In Remark (b) (`arXiv:2202.10052v1`, `pm-lcp.tex` lines
+In Remark (b) (`arXiv:2202.10052v4`, `pm-lcp.tex` lines
 2282–2294), the active piece set $D_j(g) = \{w \in \mathrm{dom}(g) \mid g(w) = g_j(w)\}$ need not
 be closed when pieces $g_{j_1}, g_{j_2}$ have distinct closed domains (witnessed on `ℝ` by
 `not_isClosed_activeMinSet_g_witness`).

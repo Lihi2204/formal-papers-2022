@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yubo Zhuang, Xiaohui Chen, Yun Yang,
    "Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data",
-   arXiv:2209.15097 (v1), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
+   arXiv:2209.15097 (v2), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 Signal-to-noise separation parameters, cluster-size estimates, and relative covariance operator-norm
 and spectral KL-ratio bounds for *Likelihood Adjusted Semidefinite Programs for Clustering
-Heterogeneous Data* (Yubo Zhuang, Xiaohui Chen, Yun Yang, `arXiv:2209.15097v1`), formalized in Lean
+Heterogeneous Data* (Yubo Zhuang, Xiaohui Chen, Yun Yang, `arXiv:2209.15097v2`), formalized in Lean
 with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Separation, cluster-size, and SNR threshold definitions**: `centroidSepSq`,
@@ -212,7 +212,7 @@ def chosenDualLambda (p : ℕ) (beta M m deltaSq : ℝ) : ℝ :=
 lemma chosenDualLambda_def (p : ℕ) (beta M m deltaSq : ℝ) :
     chosenDualLambda p beta M m deltaSq = (p : ℝ) + (beta / (4 * M)) * m * deltaSq := rfl
 
-/-- First SNR separation threshold `E₁` from `arXiv:2209.15097v1` (Appendix A.5.3). -/
+/-- First SNR separation threshold `E₁` from `arXiv:2209.15097v2` (Appendix A.5.3). -/
 def snrThresholdE1 (p n : ℕ) (delta beta eta M m nMin C4 : ℝ) : ℝ :=
   let Rn := ((1 - beta) ^ 2 / ((1 + delta) * Real.log n)) *
     (√((p : ℝ) * Real.log n) / nMin + Real.log n / nMin)
@@ -228,7 +228,7 @@ lemma snrThresholdE1_def (p n : ℕ) (delta beta eta M m nMin C4 : ℝ) :
         (M + √(M ^ 2 + ((1 - beta) ^ 2 / (1 + delta)) * ((p : ℝ) / (m * Real.log n)) + C4 * Rn)) :=
   rfl
 
-/-- Second SNR separation threshold `E₂` from `arXiv:2209.15097v1` (Appendix A.5.3). -/
+/-- Second SNR separation threshold `E₂` from `arXiv:2209.15097v2` (Appendix A.5.3). -/
 def snrThresholdE2 (p n K : ℕ) (beta eta M m C5 C6 : ℝ) : ℝ :=
   (C5 * (M - 1) ^ 3 * M ^ 2 / ((1 - beta) * (1 - eta))) * ((p : ℝ) / Real.log n + 1) +
     (C6 * (K : ℝ) ^ 2 * (1 - beta) / beta) *
@@ -248,7 +248,7 @@ lemma snrThresholdE2_def (p n K : ℕ) (beta eta M m C5 C6 : ℝ) :
               (√((p : ℝ) ^ 3 / Real.log n) + √((p : ℝ) * Real.log n)) * ((n : ℝ) / √m)) :=
   rfl
 
-/-- Residual fluctuation term `r_{k,l,l'}` (`lem:sepa1`) from `arXiv:2209.15097v1`. -/
+/-- Residual fluctuation term `r_{k,l,l'}` (`lem:sepa1`) from `arXiv:2209.15097v2`. -/
 def centerSepResidual {p n K : ℕ} (z : Fin n → Fin K)
     (μ : Fin K → EuclideanSpace ℝ (Fin p)) (Sigma : Fin K → Matrix (Fin p) (Fin p) ℝ)
     (l' l : Fin K) : ℝ :=

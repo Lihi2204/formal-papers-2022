@@ -1,10 +1,12 @@
-# Efficient-Adam: Communication-Efficient Distributed Adam (`arXiv:2205.14473v1`)
+# Efficient-Adam: Communication-Efficient Distributed Adam (`arXiv:2205.14473v2`)
 
-Lean 4 formalization of the algorithm, quantization and compression frameworks, error-feedback recursion bounds, virtual-iterate descent analysis, and nonconvex convergence and complexity theorems of Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo, *"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the algorithm, quantization and compression frameworks, error-feedback recursion bounds, virtual-iterate descent analysis, and nonconvex convergence and complexity theorems of Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo, *"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo, *"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v1`), together with machine-checked counterexamples in `Papers/arxiv_2205_14473/Errata.lean` and the corresponding amended definitions and theorems across `Papers/arxiv_2205_14473/Defs.lean`, `Papers/arxiv_2205_14473/DescentBounds.lean`, and `Papers/arxiv_2205_14473/Convergence.lean`.
+The notes below record statement discrepancies identified while formalizing Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo, *"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v2`), together with machine-checked counterexamples in `Papers/arxiv_2205_14473/Errata.lean` and the corresponding amended definitions and theorems across `Papers/arxiv_2205_14473/Defs.lean`, `Papers/arxiv_2205_14473/DescentBounds.lean`, and `Papers/arxiv_2205_14473/Convergence.lean`.
 
 ### 1. Missing Server Growth Factor `(2 - δ_s)` and Circular Constants in Summed Drift Bound (Appendix A, Lemma 7)
 
@@ -37,14 +39,14 @@ The notes below record statement discrepancies identified while formalizing Cong
 - **Title**: *Efficient-Adam: Communication-Efficient Distributed Adam*
 - **Author(s)**: Congliang Chen, Li Shen, Wei Liu, Zhi-Quan Luo
 - **Copyright**: Copyright © 2022 Congliang Chen, Li Shen, Wei Liu, Zhi-Quan Luo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.14473 (`arXiv:2205.14473v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2205.14473 (`arXiv:2205.14473v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2205.14473v1` (`root.tex`, covering all formal definitions, algorithms, assumptions, theorems, corollaries, and technical lemmas in Sections 2–3 and Appendix A via `texfiles/preliminary.tex`, `texfiles/efficient_Adam.tex`, and `texfiles/supplementary_proof.tex`; Section 4 empirical benchmarks in `texfiles/experiment.tex` contain no formal theorems and are outside scope; amended statements for Example 2, Lemma 7, and Corollary 1 are documented in `## Formalization Notes`).
+- **Formalized version**: `arXiv:2205.14473v2` (`root.tex`, covering all formal definitions, algorithms, assumptions, theorems, corollaries, and technical lemmas in Sections 2–3 and Appendix A via `texfiles/preliminary.tex`, `texfiles/efficient_Adam.tex`, and `texfiles/supplementary_proof.tex`; Section 4 empirical benchmarks in `texfiles/experiment.tex` contain no formal theorems and are outside scope; amended statements for Example 2, Lemma 7, and Corollary 1 are documented in `## Formalization Notes`).
 - **Mathematical objects**: Objectives are formalized as differentiable functions `F : EuclideanSpace ℝ (Fin d) → ℝ` with `L`-Lipschitz gradient; stochastic gradients `g : ℕ → Fin N → Ω → EuclideanSpace ℝ (Fin d)` are adapted to a discrete-time filtration `ℱ : Filtration ℕ mΩ.toMeasurableSpace` on a probability space `(Ω, volume)` with unbiased conditional expectation `volume[g t i | ℱ t] =ᵐ[volume] fun ω ↦ gradient F x_{t}(ω)`; server and worker quantizers/compressors act on `EuclideanSpace ℝ (Fin d)`.
 
 ## Module Overview

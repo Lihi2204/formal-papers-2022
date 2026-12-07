@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Michael Bowling, John D. Martin, David Abel,
-Will Dabney, "Settling the Reward Hypothesis", arXiv:2212.10420 (v1),
+Will Dabney, "Settling the Reward Hypothesis", arXiv:2212.10420 (v2),
 https://arxiv.org/abs/2212.10420. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -37,7 +37,7 @@ Formalization of Section 4 (preference-difference observations, Example 1, and T
 , ), Appendix A
 (Section 8, proof of the Markov Reward Theorem), Section 11 (POMDP state-action designer
 observations), and Section 14 (Constant Discounting) of Bowling, Martin, Abel, and Dabney,
-*Settling the Reward Hypothesis* (`arXiv:2212.10420v1`,
+*Settling the Reward Hypothesis* (`arXiv:2212.10420v2`,
 `icml_paper.tex`).
 
 ## Main declarations
@@ -74,7 +74,7 @@ observations), and Section 14 (Constant Discounting) of Bowling, Martin, Abel, a
 
 ## Source correspondence
 
-Corresponds to `icml_paper.tex` (`arXiv:2212.10420v1`):
+Corresponds to `icml_paper.tex` (`arXiv:2212.10420v2`):
 - Section 4 (lines 290–378, ,
   ) and Section 8 / Appendix A (lines 726–775):
   `sub_eq_sub_iff_indiff_half_mix`,

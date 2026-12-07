@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 This module formalizes the Helson–Lowdenslager–Srinivasan measurable range-function bijection
 for doubly invariant subspaces $\mathfrak{M} \subset (L^2)^m$ and the full `Option ℕ∞` version of
 Theorem 3.6 (`minimum-double`) in Section 3 of *Frames of iterations and vector-valued model
-spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v1`):
+spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v3`):
 
 1. **Range-function subspace and projection matrix**: `subspaceOfRangeFunction`
    $\mathfrak{M}_{\mathcal{J}} = \{f \in (L^2)^m : f(t) \in \mathcal{J}(t) \text{ a.e.}\}$,

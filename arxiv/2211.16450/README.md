@@ -1,5 +1,7 @@
 # Secure Secondary Utilization System of Genomic Data Using Quantum Secure Cloud (`arXiv:2211.16450`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical and cryptographic constructions and security claims in
 *Secure secondary utilization system of genomic data using quantum secure cloud*
 (`arXiv:2211.16450`), proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -10,7 +12,7 @@ Lean 4 formalization of the mathematical and cryptographic constructions and sec
 - **Title**: *Secure secondary utilization system of genomic data using quantum secure cloud*
 - **Author(s)**: Mikio Fujiwara, Hiroki Hashimoto, Kazuaki Doi, Mamiko Kujiraoka, Yoshimichi Tanizawa, Yusuke Ishida, Masahide Sasaki, Masao Nagasaki
 - **Copyright**: Copyright © 2022 Mikio Fujiwara, Hiroki Hashimoto, Kazuaki Doi, Mamiko Kujiraoka, Yoshimichi Tanizawa, Yusuke Ishida, Masahide Sasaki, Masao Nagasaki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.16450 (`arXiv:2211.16450`); DOI: https://doi.org/10.1038/s41598-022-22804-x
+- **Source**: https://arxiv.org/abs/2211.16450 (`arXiv:2211.16450v1`); DOI: https://doi.org/10.1038/s41598-022-22804-x
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

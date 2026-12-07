@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import TauCeti.Analysis.PDE.HeatKernel.CauchyPotential
 
 Whole-plane and half-plane Bessel Green representations and variational energy positivity for the
 quasi-geostrophic shallow-water (QGSW) Lamb dipole of Shanfa Lai, Guolin Qin, and Weicheng Zhan
-(`main.tex`, `arXiv:2206.02174v1`), proved under standard Lean
+(`main.tex`, `arXiv:2206.02174v2`), proved under standard Lean
 axioms:
 
 1. **Whole-plane screened-Poisson Green representation**
@@ -38,7 +38,7 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`):
+* `main.tex` (`arXiv:2206.02174v2`):
   - Section 1.2 (`(1.6)` / `\label{1.7}`, `(1.7)` / `\label{1.8}`) and Section 2 (`(2.2)` /
     `\label{1.10}`):
     `neg_laplacian_add_lambStreamFun_eq_oddExtendSecond`,

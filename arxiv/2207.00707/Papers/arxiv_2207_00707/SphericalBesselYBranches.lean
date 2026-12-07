@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Table 2 Infsupum Abscissas and Canonical Proposition 1 Branches for `y_0(x)`
 
 Formalization of Table 2 (`Table:y0(x)InfimaAndSuprema`) and the canonical maximally monotonic
-branch partition of `y_0(x) = -cos x / x` from Section 2 of `arXiv:2207.00707v1`: positive
+branch partition of `y_0(x) = -cos x / x` from Section 2 of `arXiv:2207.00707v4`: positive
 stationary points `y0ExtremaPos`, signed Table 2 abscissas `y0InfsupumAbscissa`, certified
 enclosures at `m = ±1, ±2`, and the canonical Proposition 1 branch partition `y0BranchInterval`.
 -/

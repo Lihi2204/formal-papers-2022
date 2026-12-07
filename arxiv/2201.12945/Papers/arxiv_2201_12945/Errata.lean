@@ -50,14 +50,18 @@ continuous. All results are proved under standard Lean axioms.
   is differentiable everywhere on `ℝ` and solves `x' = counterexampleA x + counterexampleF x`.
 * `Papers.arxiv_2201_12945.counterexample_any_conjugacy_exact_formula`: exact values `H(0, 0) = 0`
   and `H(0, ξ) = (9 / 8) ξ^{8 / 9}` (`0 < ξ < 1`) for every global topological conjugacy `(H, G)`.
-* `Papers.arxiv_2201_12945.counterexample_not_lipschitz`: non-existence of any globally
-  Lipschitz forward conjugacy `H` for this system.
+* `Papers.arxiv_2201_12945.counterexample_not_lipschitz`,
+  `Papers.arxiv_2201_12945.counterexample_not_local_lipschitz`: non-existence of any globally
+  or locally Lipschitz forward conjugacy `H` for this system.
+* `Papers.arxiv_2201_12945.not_global_holder_of_bdd_disp`: refutation of global sublinear Hölder
+  regularity `‖G y - G y_bar‖ ≤ q ‖y - y_bar‖ ^ β` (`0 < β < 1`) for any bounded-displacement
+  conjugacy `G` on `ℝⁿ` (`0 < n`).
 
 ## Source correspondence
 
 * Source: `main.tex` (`arXiv:2201.12945v1`).
-* Theorem 2.11, Corollary 2.13: refutation of the global Lipschitz bound claimed for `H`; see
-  `README.md#formalization-notes`.
+* Theorem 2.11, Corollaries 2.13–2.14: refutation of the global Lipschitz bound claimed for `H`
+  and the global sublinear Hölder bound claimed for `G`; see `README.md#formalization-notes`.
 -/
 
 public section
@@ -587,6 +591,115 @@ theorem counterexample_not_lipschitz :
   have hpow8_pos : 0 < (1 / M) ^ (8 : ℕ) := pow_pos (one_div_pos.mpr hM_pos) 8
   have hLM_lt1 : (L : ℝ) / M < 1 := (div_lt_one hM_pos).mpr hL_lt_M
   nlinarith
+
+/-- **Refutation of local Lipschitz regularity for `H` near `0`**: on every closed ball
+`Metric.closedBall 0 δ` (`0 < δ`), no global topological conjugacy `(H, G)` between
+`x' = counterexampleA x + counterexampleF x` and `y' = counterexampleA y` is Lipschitz on
+`Metric.closedBall 0 δ` at time `0`. -/
+theorem counterexample_not_local_lipschitz :
+    ∀ H G, isTopConjugate (fun _ x ↦ counterexampleA x + counterexampleF x)
+      (fun _ y ↦ counterexampleA y) H G →
+      ∀ δ : ℝ, 0 < δ → ∀ L : ℝ≥0, ¬ LipschitzOnWith L (H 0) (Metric.closedBall 0 δ) := by
+  intro H G hConj δ hδ L hLip
+  obtain ⟨hH0, hH_formula⟩ := counterexample_any_conjugacy_exact_formula hConj
+  have hH0_vec : H 0 0 = 0 := by
+    ext i; fin_cases i; exact hH0
+  let M : ℝ := max 2 (max (1 / δ + 1) ((L : ℝ) + 1))
+  have hM_ge2 : 2 ≤ M := le_max_left 2 _
+  have hM_gt_invδ : 1 / δ < M :=
+    lt_of_lt_of_le (lt_add_one _) ((le_max_left _ _).trans (le_max_right 2 _))
+  have hL_lt_M : (L : ℝ) < M :=
+    lt_of_lt_of_le (lt_add_one _) ((le_max_right _ _).trans (le_max_right 2 _))
+  have hM_pos : 0 < M := by linarith
+  let ξ : ℝ := (1 / M) ^ (9 : ℕ)
+  have hξ_pos : 0 < ξ := pow_pos (one_div_pos.mpr hM_pos) 9
+  have h1M_lt1 : 1 / M < 1 := (div_lt_one hM_pos).mpr (by linarith)
+  have hξ_lt1 : ξ < 1 := pow_lt_one₀ (one_div_nonneg.mpr hM_pos.le) h1M_lt1 (by norm_num)
+  have hξ_le_δ : ξ ≤ δ := by
+    have h1M_le_δ : 1 / M ≤ δ := (div_lt_iff₀ hM_pos).mpr
+      ((div_lt_iff₀ hδ).mp hM_gt_invδ |>.trans_eq (mul_comm _ _)) |>.le
+    exact (pow_le_of_le_one (one_div_nonneg.mpr hM_pos.le) h1M_lt1.le
+      (by norm_num : (9 : ℕ) ≠ 0)).trans h1M_le_δ
+  let x_ξ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ ↦ ξ
+  have hx_mem : x_ξ ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) δ := by
+    rw [Metric.mem_closedBall, dist_zero_right, norm_fin1_eq]
+    simpa only [x_ξ, abs_of_pos hξ_pos] using hξ_le_δ
+  have hlip_ξ := hLip.norm_sub_le hx_mem (Metric.mem_closedBall_self hδ.le)
+  rw [hH0_vec, sub_zero, sub_zero, norm_fin1_eq, norm_fin1_eq,
+    hH_formula ξ ⟨hξ_pos, hξ_lt1⟩] at hlip_ξ
+  have hrpow_ξ : ξ ^ (8 / 9 : ℝ) = (1 / M) ^ (8 : ℕ) := by
+    dsimp only [ξ]
+    rw [← Real.rpow_natCast (1 / M) 9, ← Real.rpow_mul (one_div_nonneg.mpr hM_pos.le)]
+    norm_num
+  have h_lhs : |(9 / 8 : ℝ) * ξ ^ (8 / 9 : ℝ)| = (9 / 8 : ℝ) * (1 / M) ^ (8 : ℕ) := by
+    rw [hrpow_ξ, abs_of_pos (mul_pos (by norm_num) (pow_pos (one_div_pos.mpr hM_pos) 8))]
+  have h_rhs : (L : ℝ) * |x_ξ.ofLp 0| = ((L : ℝ) / M) * (1 / M) ^ (8 : ℕ) := by
+    have hx0 : |x_ξ.ofLp 0| = (1 / M) ^ (9 : ℕ) := abs_of_pos hξ_pos
+    rw [hx0, pow_succ']; ring
+  rw [h_lhs, h_rhs] at hlip_ξ
+  have hpow8_pos : 0 < (1 / M) ^ (8 : ℕ) := pow_pos (one_div_pos.mpr hM_pos) 8
+  have hLM_lt1 : (L : ℝ) / M < 1 := (div_lt_one hM_pos).mpr hL_lt_M
+  nlinarith
+
+/-- **Refutation of global sublinear Hölder regularity for `G`**: no map
+`G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)` (`0 < n`) with globally bounded
+displacement `‖G y - y‖ ≤ C` satisfies a global Hölder bound
+`‖G y - G y_bar‖ ≤ q * ‖y - y_bar‖ ^ β` with `0 < β < 1` (showing why `main.tex:379, 414`
+must be weakened outside unit pairs `‖y - y_bar‖ ≤ 1`). -/
+theorem not_global_holder_of_bdd_disp {n : ℕ} (hn : 0 < n)
+    {G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {C q β : ℝ}
+    (hC : ∀ y : EuclideanSpace ℝ (Fin n), ‖G y - y‖ ≤ C)
+    (hβ0 : 0 < β) (hβ1 : β < 1) :
+    ¬ ∀ y y_bar : EuclideanSpace ℝ (Fin n), ‖G y - G y_bar‖ ≤ q * ‖y - y_bar‖ ^ β := by
+  intro hHol
+  let v₀ : EuclideanSpace ℝ (Fin n) :=
+    WithLp.toLp 2 (fun i : Fin n ↦ if i = ⟨0, hn⟩ then (1 : ℝ) else 0)
+  have hv₀ : ‖v₀‖ = 1 := by
+    rw [EuclideanSpace.norm_eq]
+    have hsum : (∑ i : Fin n, ‖(if i = ⟨0, hn⟩ then (1 : ℝ) else 0)‖ ^ 2) = 1 := by
+      simp [Finset.sum_ite_eq']
+    change Real.sqrt (∑ i : Fin n, ‖(if i = ⟨0, hn⟩ then (1 : ℝ) else 0)‖ ^ 2) = 1
+    rw [hsum, Real.sqrt_one]
+  let A₀ : ℝ := max q 0 + 2 * max C 0 + 1
+  have hA₀_pos : 0 < A₀ := by dsimp only [A₀]; positivity
+  let R : ℝ := Real.exp (max (Real.log A₀ / (1 - β)) 0)
+  have hR_ge1 : 1 ≤ R := Real.one_le_exp (le_max_right _ _)
+  have hR_pos : 0 < R := Real.exp_pos _
+  have h1mβ_pos : 0 < 1 - β := sub_pos.mpr hβ1
+  have hR_pow : A₀ ≤ R ^ (1 - β) := by
+    have hexp_ge : Real.log A₀ ≤ max (Real.log A₀ / (1 - β)) 0 * (1 - β) := by
+      have := mul_le_mul_of_nonneg_right (le_max_left (Real.log A₀ / (1 - β)) 0) h1mβ_pos.le
+      rwa [div_mul_cancel₀ _ h1mβ_pos.ne'] at this
+    calc A₀ = Real.exp (Real.log A₀) := (Real.exp_log hA₀_pos).symm
+      _ ≤ Real.exp (max (Real.log A₀ / (1 - β)) 0 * (1 - β)) := Real.exp_le_exp.mpr hexp_ge
+      _ = R ^ (1 - β) := by rw [Real.rpow_def_of_pos hR_pos, Real.log_exp]
+  let y : EuclideanSpace ℝ (Fin n) := R • v₀
+  have hy_norm : ‖y‖ = R := by
+    rw [norm_smul, hv₀, mul_one, Real.norm_of_nonneg hR_pos.le]
+  have hhol_y : ‖G y - G 0‖ ≤ q * R ^ β := by
+    simpa only [sub_zero, hy_norm] using hHol y 0
+  have hdisp_y : ‖G y - y‖ ≤ C := hC y
+  have hdisp_0 : ‖G 0 - 0‖ ≤ C := hC 0
+  have htri : R - 2 * C ≤ ‖G y - G 0‖ := by
+    have hnorm : ‖(y - G y) + (G y - G 0) + (G 0 - 0)‖ ≤
+        ‖y - G y‖ + ‖G y - G 0‖ + ‖G 0 - 0‖ :=
+      (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+    have hid : (y - G y) + (G y - G 0) + (G 0 - 0) = y := by abel
+    rw [hid, hy_norm, norm_sub_rev y (G y)] at hnorm
+    linarith
+  have hR_beta_ge1 : 1 ≤ R ^ β := Real.one_le_rpow hR_ge1 hβ0.le
+  have hR_split : R ^ β * R ^ (1 - β) = R := by
+    rw [← Real.rpow_add hR_pos, add_sub_cancel, Real.rpow_one]
+  have hpow_ge : max q 0 * R ^ β + (2 * max C 0 + 1) ≤ R := by
+    have h1 := mul_le_mul_of_nonneg_left hR_pow (Real.rpow_nonneg hR_pos.le β)
+    rw [hR_split] at h1
+    have h2 : R ^ β * (2 * max C 0 + 1) ≥ 1 * (2 * max C 0 + 1) :=
+      mul_le_mul_of_nonneg_right hR_beta_ge1 (by positivity)
+    nlinarith
+  have hq_le : q * R ^ β ≤ max q 0 * R ^ β :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hR_pos.le β)
+  have hC_le : C ≤ max C 0 := le_max_left _ _
+  linarith
 
 end MainResults
 

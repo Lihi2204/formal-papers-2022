@@ -474,7 +474,7 @@ theorem compl_closure_inter_ball_eq_frameGraphLower {n : ℕ} (hn : 0 < n)
 
 end OrientationFlip
 
-/-! ### 3. Tangent-Frame $C^{1,\gamma}$ Epigraph Flattening (`\label{CTS8000}`) -/
+/-! ### 3. Tangent-Frame $C^{1,\gamma}$ Epigraph Flattening (Lemma 3.5) -/
 
 section TangentFrameGraph
 
@@ -609,7 +609,7 @@ theorem exists_tangentFrame_c1Gamma_graph {n : ℕ} {γ θ τ R : ℝ}
 
 end TangentFrameGraph
 
-/-! ### 4. $C^{1,\gamma}$-Domains Are Reifenberg Flat (`\label{GGG1000}`) -/
+/-! ### 4. $C^{1,\gamma}$-Domains Are Reifenberg Flat (Lemma 3.6) -/
 
 section C1GammaToReifenberg
 
@@ -853,7 +853,7 @@ theorem IsC1GammaDomain.isReifenbergFlatDomain {n : ℕ} {γ R θ δ : ℝ}
 
 end C1GammaToReifenberg
 
-/-! ### 5. Disjoint $C^{1,\gamma}$-Subgraph Alignment (`\label{HHH1000}`) -/
+/-! ### 5. Disjoint $C^{1,\gamma}$-Subgraph Alignment (Lemma 3.7) -/
 
 section DisjointSubgraph
 

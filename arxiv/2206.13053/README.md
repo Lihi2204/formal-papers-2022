@@ -1,13 +1,15 @@
-# Run and Frequency Quotas for $q$-Binary Trials (`arXiv:2206.13053v1`)
+# Run and Frequency Quotas for $q$-Binary Trials (`arXiv:2206.13053v6`)
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"*
-(`arXiv:2206.13053v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2206.13053v6`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) inside `namespace Papers.arxiv_2206_13053`.
 
 ## Formalization Notes
 
 The notes below record statement discrepancies and minor typographical notes encountered while
-formalizing Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"*, `arXiv:2206.13053v1`
+formalizing Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"*, `arXiv:2206.13053v6`
 (`q-sooner_and_laterf_combine_2022-12-03.tex`, submitted 2022-06-27).
 Note that in the compiled LaTeX preamble (`\newtheorem{lemma}{Lemma}[section]`), labels of the form
 `\label{lemma:6.1}`–`\label{lemma:6.16}` appear in Section 7 and compile as Lemmas 7.1–7.16, while
@@ -23,7 +25,7 @@ $k_1, k_2 \ge 1$).
 ### 1. Coefficient Recurrences and Threshold Definitions
 
 #### 1.1 Base-case weight $q^{x_1 y_1}$ vs. $1$ at $s = 1$ for $(0, 1)$-type coefficients
-- **Source locations (`arXiv:2206.13053v1`)**:
+- **Source locations (`arXiv:2206.13053v6`)**:
   - Lemma 3.4 (`\label{lemma:3.4}`, line 889) for $D_q^{k_1, k_2}(m, r, s)$
   - Lemma 3.11 (`\label{lemma:3.11}`, line 2648) for $\overline{H}_{q, 0, 0}^{\infty, k_2}(u, v, s)$
   - Lemma 3.12 (`\label{lemma:3.12}`, line 2792) for $H_{q, k_1, 0}^{\infty, k_2}(m, r, s)$
@@ -49,7 +51,7 @@ $k_1, k_2 \ge 1$).
     `coeffQBar_counterexample_printed_lemma_7_9`, `coeffQ_counterexample_printed_lemma_7_10`.
 
 #### 1.2 Threshold index $S_{m, s}^{k_1 - 1}$ vs. $S_{m, s}^{k_1}$ in $L_{q, k_1, 0}(m, r, s)$
-- **Source location (`arXiv:2206.13053v1`)**: Section 4.2.2, Definition 4.8 (line 5675), propagated
+- **Source location (`arXiv:2206.13053v6`)**: Section 4.2.2, Definition 4.8 (line 5675), propagated
   into Theorem 4.4 (`\label{thm:4.4}`, line 5803).
 - **Note**: Section 3.2 (line 1622) defines $S_{r, s}^k$ using strict inequality
   $\exists j,\ x_j > k$, so "at least one success run of length $\ge k_1$" corresponds to
@@ -63,7 +65,7 @@ $k_1, k_2 \ge 1$).
   `laterRunSuccFreqFailFailWaitingTime_counterexample_printed_def_4_8` (`MixedWaiting.lean`).
 
 #### 1.3 Recursive condition $0 \le s$ vs. $r < s$ in Lemma 6.1 ($U_q^k(r, s, t)$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 6.1, Lemma 6.1 (`\label{lemma3.1-n}`, line 7087).
+- **Source location (`arXiv:2206.13053v6`)**: Section 6.1, Lemma 6.1 (`\label{lemma3.1-n}`, line 7087).
 - **Note**: Weak compositions of $s \ge 0$ successes into $r$ cells admit zero-length cells
   whenever $0 \le s \le r k$; imposing $r < s$ on the $r > 1$ branch sets valid non-zero values such
   as $U_{1/2}^1(2, 1, 1) = 3/2$ to $0$.
@@ -71,7 +73,7 @@ $k_1, k_2 \ge 1$).
   (`CellSums.lean`).
 
 #### 1.4 Empty $s = 1$ base cases in Lemmas 7.6 and 7.14
-- **Source locations (`arXiv:2206.13053v1`)**:
+- **Source locations (`arXiv:2206.13053v6`)**:
   - Section 7.3, Lemma 7.6 (`\label{lemma:6.6}`, line 8913) for $O_{q, k_1, 0}^{\infty, k_2}(m, r, s)$
   - Section 7.4, Lemma 7.14 (`\label{lemma:6.14}`, line 10389) for $S_{q, k_1, k_2}(m, r, s)$
 - **Note**: At $s = 1$, $O_{q, k_1, 0}^{\infty, k_2}$ sums over $(x_1, \ldots, x_{s-1}) \in
@@ -84,7 +86,7 @@ $k_1, k_2 \ge 1$).
   (`JointRunCoefficients.lean`).
 
 #### 1.5 Second double-sum bounds in Lemma 7.8 ($P_{q, k_1, 0}^{\infty, k_2}(m, r, s)$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 7.3, Lemma 7.8 (`\label{lemma:6.8}`, line 9221).
+- **Source location (`arXiv:2206.13053v6`)**: Section 7.3, Lemma 7.8 (`\label{lemma:6.8}`, line 9221).
 - **Note**: In $P_{q, k_1, 0}^{\infty, k_2}(m, r, s)$, every $y_j$ satisfies $1 \le y_j \le k_2 - 1$
   while $(x_1, \ldots, x_s) \in S_{m, s}^{k_1 - 1}$. As derived in the author's proof on line 9248,
   splitting on $x_s = a$ gives second double-sum bounds $b \in [1, k_2 - 1]$ and
@@ -98,7 +100,7 @@ $k_1, k_2 \ge 1$).
 ### 2. Waiting-Time and Longest-Run Distribution Formulas
 
 #### 2.1 Lower summation bound $i = 0$ vs. $i = 1$ in Theorem 3.1 and Remark 5 ($f_{q, S}^{(0)}$ and $P_S^{(0)}$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 3.1, Theorem 3.1 (`\label{thm:3.1}`, lines
+- **Source location (`arXiv:2206.13053v6`)**: Section 3.1, Theorem 3.1 (`\label{thm:3.1}`, lines
   1092–1093) and Remark 5 (`q-sooner_and_laterf_combine_2022-12-03.tex`, line 1566).
 - **Note**: For $n > k_2$, the failure-quota branch $W_S^{(0)} = n$ decomposes prefixes as
   $u \, 1 \, 0^{k_2}$ where $u$ has length $n - k_2 - 1$ and $i$ zeros. When $u = 1^{n - k_2 - 1}$
@@ -111,7 +113,7 @@ $k_1, k_2 \ge 1$).
   `i = 1` lower summation limit in Remark 5, line 1566) (`RunQuotaWaiting.lean`).
 
 #### 2.2 Duplicated $S(s - 1, \cdot)$ summand in Remark 5 ($f_S^{(1)}$ at $q = 1$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 3.1, Remark 5 (lines 1557–1558).
+- **Source location (`arXiv:2206.13053v6`)**: Section 3.1, Remark 5 (lines 1557–1558).
 - **Note**: Specializing $A_q^{k_1, k_2} + B_q^{k_1, k_2}$ at $q = 1$ via Remarks 1–2 yields
   $S(s, k_2, i)[S(s - 1, k_1, n - k_1 - i) + S(s, k_1, n - k_1 - i)]$, whereas lines 1557–1558 repeat
   $S(s - 1, k_1, n - k_1 - i)$ twice.
@@ -119,7 +121,7 @@ $k_1, k_2 \ge 1$).
   `soonerRunSuccWaitingTime_one_counterexample_printed_remark_5` (`RunQuotaWaiting.lean`).
 
 #### 2.3 Failure-threshold subscript $k_2$ vs. $k_2 - 1$ in Theorem 3.2 ($f_{q, L}^{(1)}$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 3.2, Theorem 3.2 (`\label{thm:3.2}`, lines
+- **Source location (`arXiv:2206.13053v6`)**: Section 3.2, Theorem 3.2 (`\label{thm:3.2}`, lines
   3006–3007).
 - **Note**: In $W_L^{(1)} = n$, the failure quota $\ge k_2$ must already be met in the prefix,
   requiring $(y_1, \ldots, y_s) \in S_{i, s}^{k_2 - 1}$, i.e., coefficients $E_{q, 0, k_2}^{k_1, \infty}$
@@ -129,7 +131,7 @@ $k_1, k_2 \ge 1$).
   `laterRunSuccWaitingTime_counterexample_printed_thm_3_2` (`RunQuotaWaiting.lean`).
 
 #### 2.4 Inner summation start $s = 1$ vs. $s = k_1$ in Theorem 4.2 and Remark 20 ($\widehat{W}_L^{(0)}$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 4.1.2, Theorem 4.2 (`\label{thm:4.2}`, line
+- **Source location (`arXiv:2206.13053v6`)**: Section 4.1.2, Theorem 4.2 (`\label{thm:4.2}`, line
   4367) and Remark 20 (line 4730).
 - **Note**: A prefix with $i \ge k_1$ total successes can arrange those $i$ successes into as
   few as $s = 1$ contiguous success block (for example `110` at $k_1 = 2, k_2 = 1, n = 3$), matching
@@ -140,7 +142,7 @@ $k_1, k_2 \ge 1$).
   `laterFreqSuccRunFailFailWaitingTime_one_counterexample_printed_remark_20` (`MixedWaiting.lean`).
 
 #### 2.5 Swapped composition-sum arguments of $M$ and $S$ in Remark 21 ($\widetilde{W}_S^{(1)}$ at $q = 1$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 4.2.1, Remark 21 (lines 5305–5306).
+- **Source location (`arXiv:2206.13053v6`)**: Section 4.2.1, Remark 21 (lines 5305–5306).
 - **Note**: In $\widetilde{W}_S^{(1)} = n$ ($n > k_1$), $i$ failures form $s$ unrestricted
   failure blocks ($M(s, i)$) while $n - k_1 - i$ pre-terminal successes form $s - 1$ or $s$ blocks
   bounded below $k_1$ ($S(s - 1, k_1, n - k_1 - i) + S(s, k_1, n - k_1 - i)$); lines 5305–5306 swap
@@ -150,7 +152,7 @@ $k_1, k_2 \ge 1$).
   (`MixedWaiting.lean`).
 
 #### 2.6 Sign $- i k$ vs. $+ i k$ in Remark 31 ($L_n^{(1)} = k$ at $q = 1$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 6.1, Remark 31 (line 7269).
+- **Source location (`arXiv:2206.13053v6`)**: Section 6.1, Remark 31 (line 7269).
 - **Note**: Removing $i$ cells of exact size $k$ from $n - y$ total successes leaves
   $n - y - i k$ successes (`C(n - y - i k, y + 1 - i, k - 1)`, matching Remark 30 on line 7149),
   whereas line 7269 prints $C(n - y + i k, y + 1 - i, k - 1)$.
@@ -158,7 +160,7 @@ $k_1, k_2 \ge 1$).
   `longestSuccessRun_one_counterexample_printed_remark_31` (`LongestRunDistributions.lean`).
 
 #### 2.7 Upper summation limit $y = n$ vs. $y = n - k$ in Theorem 6.2 ($L_n^{(1)} \le k$)
-- **Source location (`arXiv:2206.13053v1`)**: Section 6.2, Theorem 6.2 (line 7414).
+- **Source location (`arXiv:2206.13053v6`)**: Section 6.2, Theorem 6.2 (line 7414).
 - **Note**: The event $L_n^{(1)} \le k$ includes sequences with $y > n - k$ failures (in
   particular the all-failure sequence $0^n$ at $y = n$), as shown in the proof (lines 7420, 7483) and
   Remark 33 (line 7497), whereas Theorem 6.2 prints upper limit $y = n - k$.
@@ -166,7 +168,7 @@ $k_1, k_2 \ge 1$).
   `longestSuccessRun_le_counterexample_printed_thm_6_2` (`LongestRunDistributions.lean`).
 
 #### 2.8 Duplicated $S(s, \cdot)$ summand in Remark 34 and $S(s + 1, \cdot)$ vs. $R(s + 1, \cdot)$ in Remark 44
-- **Source locations (`arXiv:2206.13053v1`)**:
+- **Source locations (`arXiv:2206.13053v6`)**:
   - Section 7.1, Remark 34 (line 7875) for $P_{1, \theta}(L_n^{(1)} \le k_1 \wedge L_n^{(0)} \le k_2)$
   - Section 7.3, Remark 44 (line 9573) for $P_{1, \theta}(L_n^{(1)} \ge k_1 \wedge L_n^{(0)} \le k_2)$
 - **Discrepancies**:
@@ -203,7 +205,7 @@ $k_1, k_2 \ge 1$).
 - **Title**: *Run and Frequency quotas for q-binary trials*
 - **Author(s)**: Jungtaek Oh
 - **Copyright**: Copyright © 2022 Jungtaek Oh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.13053 (`arXiv:2206.13053v1`, submitted 2022-06-27; source file `q-sooner_and_laterf_combine_2022-12-03.tex`); arXiv math.PR (2022)
+- **Source**: https://arxiv.org/abs/2206.13053 (`arXiv:2206.13053v6`, submitted 2022-06-27; source file `q-sooner_and_laterf_combine_2022-12-03.tex`); arXiv math.PR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. Statement discrepancies identified during formalization are documented with concrete counterexamples in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -213,11 +215,11 @@ $k_1, k_2 \ge 1$).
 - **Canonical Probability & Combinatorial Carriers**:
   - The infinite $q$-binary trial trajectory measure `qBinaryMeasure q θ : Measure (ℕ → Bool)` (`0 ≤ q ≤ 1`, `0 ≤ θ ≤ 1`) is constructed via Ionescu–Tulcea's theorem (`ProbabilityTheory.Kernel.trajMeasure`) with geometric transition probabilities $P(X_j = 0 \mid F_{j-1} = i - 1) = 1 - \theta q^{i-1}$, specializing at $q = 1$ to the IID Bernoulli product measure (`Measure.infinitePi`, `iIndepFun`).
   - $q$-calculus and composition enumerations are stated directly on `TauCeti.qPochhammer`, `QAnalogue.qInt`, `QAnalogue.qFactorial`, `QAnalogue.qBinom`, `Combinatorics.weakCompositions`, and `Combinatorics.posCompositionsOfLength`.
-- **Coverage (`arXiv:2206.13053v1`, Sections 1–7)**:
+- **Coverage (`arXiv:2206.13053v6`, Sections 1–7)**:
   - **Sections 1–2**: Cylinder inversion-weight formulas, conditional failure law (Eq. 1.2), IID Bernoulli specialization at $q = 1$ and $q \to 1^-$ left-hand limit theorems along `𝓝[<] 1` (Eq. 1.3), 10-trial longest-run example (`0011110110`), $q$-Newton binomial theorem (Eq. 2.4), and $q$-binomial distribution of $Z_n$ (Definition 2.1, Eqs. 2.5–2.6). *(Note: Figure 1 on line 220 references an external graphic `q-sequence` absent from the arXiv source bundle; the surrounding $q$-sequence probability law is formalized directly via `qBinaryMeasure_real_prefixWords_eq` and `cond_qBinaryMeasure_real_eq_false`.)*
   - **Sections 3–5**: Measurable `ℕ∞`-valued stopping times and directional decompositions for all eight sooner and later waiting times ($W_S, W_L, \widehat{W}_S, \widehat{W}_L, \widetilde{W}_S, \widetilde{W}_L, \overline{W}_S, \overline{W}_L$), all 20 waiting-time bilinear $q$-coefficients (`coeffA`–`coeffL`) with two-sided recurrences (Lemmas 3.1–3.12, 4.1–4.8) and $q = 1$ composition-count factorizations, exact PMFs (Theorems 3.1–3.2, 4.1–4.4, 5.1, 5.3), the closed-form $q$-binomial tail-difference identity for $\overline{W}_S$ (Theorem 5.2), classical $q = 1$ reductions (Remarks 1–29), and $q \to 1^-$ left-hand convergence theorems.
   - **Sections 6–7**: Cell-weighted weak-composition sums `U_q` and `V_q` with recurrences (Lemmas 6.1–6.2) and $q = 1$ reductions (Remarks 30, 32), marginal longest success run PMF and CDF (Theorems 6.1–6.2, Remarks 31, 33), all 16 joint longest-run bilinear $q$-coefficients (`coeffMBar`–`coeffT`) with recurrences (Lemmas 7.1–7.16) and $q = 1$ evaluations (Remarks 35–38, 40–43, 45–52), all four joint $(L_n^{(1)}, L_n^{(0)})$ quadrant distributions (Theorems 7.1–7.4, Remarks 34, 39, 44, 53), $q \to 1^-$ convergence, and four-quadrant total-probability consistency (`jointLongestRun_four_quadrant_sum_eq_one`).
-  - **Statement Discrepancies**: 25 boundary, summation-index, and subscript discrepancies in `arXiv:2206.13053v1` are repaired and accompanied by machine-checked rational counterexamples; see `## Formalization Notes`.
+  - **Statement Discrepancies**: 25 boundary, summation-index, and subscript discrepancies in `arXiv:2206.13053v6` are repaired and accompanied by machine-checked rational counterexamples; see `## Formalization Notes`.
 
 ## Module Map
 

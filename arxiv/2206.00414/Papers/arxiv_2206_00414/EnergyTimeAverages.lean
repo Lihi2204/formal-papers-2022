@@ -62,12 +62,11 @@ time-averaged energy and enstrophy estimates of Section 4 of `arXiv:2206.00414v2
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{sec:energy}`,
-    `\label{ee4b}`.
+  * Section 4, Eq. (4.11).
 
 ## Formalization Notes
 
-* In `\label{ee3c}`, the source states `\langle H_1 / H_0 \rangle_T \le \alpha_0 \mathrm{Re}_\nu`
+* In Eq. (4.9), the source states `\langle H_1 / H_0 \rangle_T \le \alpha_0 \mathrm{Re}_\nu`
   (up to `O(T^{-1})`) in every dimension without a positive lower bound on `H_0(t)`. For
   high-wavenumber zero-mean 3D helical solutions `u(t, x) = a(t) w_k(x)` with
   `(2 \pi k)^2 / \mathrm{Re}_\nu > \alpha_0`, `H_0(t) = a(t)^2 > 0` decays exponentially while
@@ -185,13 +184,13 @@ private lemma IsPeriodicITTSolutionOn.timeAvg_energy_balance {d : ℕ} {P : Dime
     (hsol : IsPeriodicITTSolutionOn d P U u p) {T : ℝ} (hT : 0 < T)
     (hsub : Set.Icc 0 T ⊆ U) :
     (sobolevH 0 (u T) - sobolevH 0 (u 0)) / (2 * T) +
-        P.Re_ν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) +
-        P.Re_β * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) =
+        P.Reν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) +
+        P.Reβ * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) =
       P.α₀ * timeAvg T (fun t ↦ sobolevH 0 (u t)) := by
   have hE_deriv : ∀ t ∈ Set.Icc 0 T,
       HasDerivAt (fun τ ↦ sobolevH 0 (u τ))
-        (2 * (P.α₀ * sobolevH 0 (u t) - P.Re_ν⁻¹ * sobolevH 1 (u t) -
-          P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) t :=
+        (2 * (P.α₀ * sobolevH 0 (u t) - P.Reν⁻¹ * sobolevH 1 (u t) -
+          P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) t :=
     fun t ht ↦ hsol.hasDerivAt_sobolevH_zero hU (hsub ht)
   have hE_cont : ContinuousOn (fun t ↦ sobolevH 0 (u t)) (Set.Icc 0 T) :=
     fun t ht ↦ (hE_deriv t ht).continuousAt.continuousWithinAt
@@ -205,10 +204,10 @@ private lemma IsPeriodicITTSolutionOn.timeAvg_energy_balance {d : ℕ} {P : Dime
       (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) volume 0 T :=
     (hsol.continuousOn_integral_norm_pow_four hU hsub).intervalIntegrable_of_Icc hT.le
   have hftc := timeAvg_deriv hT hE_deriv
-    (((hE_int.const_mul P.α₀).sub (hH1_int.const_mul P.Re_ν⁻¹)).sub
-      (hL4_int.const_mul P.Re_β) |>.const_mul 2)
-  rw [timeAvg_const_mul, timeAvg_sub ((hE_int.const_mul P.α₀).sub (hH1_int.const_mul P.Re_ν⁻¹))
-    (hL4_int.const_mul P.Re_β), timeAvg_sub (hE_int.const_mul P.α₀) (hH1_int.const_mul P.Re_ν⁻¹),
+    (((hE_int.const_mul P.α₀).sub (hH1_int.const_mul P.Reν⁻¹)).sub
+      (hL4_int.const_mul P.Reβ) |>.const_mul 2)
+  rw [timeAvg_const_mul, timeAvg_sub ((hE_int.const_mul P.α₀).sub (hH1_int.const_mul P.Reν⁻¹))
+    (hL4_int.const_mul P.Reβ), timeAvg_sub (hE_int.const_mul P.α₀) (hH1_int.const_mul P.Reν⁻¹),
     timeAvg_const_mul, timeAvg_const_mul, timeAvg_const_mul] at hftc
   have hdiv2 : (sobolevH 0 (u T) - sobolevH 0 (u 0)) / (2 * T) =
       ((sobolevH 0 (u T) - sobolevH 0 (u 0)) / T) / 2 := by ring
@@ -228,8 +227,8 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_zero_le {d : ℕ} {P : Dimensio
   have hE_cont : ContinuousOn (fun t ↦ sobolevH 0 (u t)) (Set.Icc 0 T) :=
     fun t ht ↦ (hsol.hasDerivAt_sobolevH_zero hU (hsub ht)).continuousAt.continuousWithinAt
   have hE_nn : ∀ t ∈ Set.Icc 0 T, 0 ≤ sobolevH 0 (u t) := fun t _ ↦ sobolevH_nonneg 0 (u t)
-  have hH1_nn : 0 ≤ P.Re_ν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) :=
-    mul_nonneg (inv_nonneg.mpr P.Re_ν_pos.le)
+  have hH1_nn : 0 ≤ P.Reν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) :=
+    mul_nonneg (inv_nonneg.mpr P.Reν_pos.le)
       (timeAvg_nonneg hT fun t _ ↦ sobolevH_nonneg 1 (u t))
   have hE2_int : IntervalIntegrable (fun t ↦ sobolevH 0 (u t) ^ 2) volume 0 T :=
     (hE_cont.pow 2).intervalIntegrable_of_Icc hT.le
@@ -257,11 +256,11 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_zero_le {d : ℕ} {P : Dimensio
   let A : ℝ := timeAvg T (fun t ↦ sobolevH 0 (u t))
   have h2T_pos : 0 < 2 * T := mul_pos zero_lt_two hT
   have h2αT_pos : 0 < 2 * P.α₀ * T := mul_pos (mul_pos zero_lt_two P.α₀_pos) hT
-  have hquad : P.Re_β * A ^ 2 ≤
+  have hquad : P.Reβ * A ^ 2 ≤
       P.α₀ * A + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (2 * T) := by
-    have h1 : P.Re_β * A ^ 2 ≤
+    have h1 : P.Reβ * A ^ 2 ≤
         P.α₀ * A - (sobolevH 0 (u T) - sobolevH 0 (u 0)) / (2 * T) := by
-      have := mul_le_mul_of_nonneg_left (hsq_le.trans hE2_le_L4) P.Re_β_pos.le
+      have := mul_le_mul_of_nonneg_left (hsq_le.trans hE2_le_L4) P.Reβ_pos.le
       linarith
     have h2 : -((sobolevH 0 (u T) - sobolevH 0 (u 0)) / (2 * T)) ≤
         max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (2 * T) := by
@@ -271,16 +270,16 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_zero_le {d : ℕ} {P : Dimensio
     linarith
   rcases le_or_gt A P.activityParam with hleA | hgtA
   · exact hleA.trans (le_add_of_nonneg_right (div_nonneg (le_max_right _ _) h2αT_pos.le))
-  · have hA_eq : P.α₀ = P.Re_β * P.activityParam := P.reBeta_mul_activityParam.symm
+  · have hA_eq : P.α₀ = P.Reβ * P.activityParam := P.reBeta_mul_activityParam.symm
     have hstep : P.α₀ * (A - P.activityParam) ≤
         max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (2 * T) := by
-      have h1 : P.Re_β * P.activityParam * (A - P.activityParam) ≤
-          P.Re_β * A * (A - P.activityParam) :=
+      have h1 : P.Reβ * P.activityParam * (A - P.activityParam) ≤
+          P.Reβ * A * (A - P.activityParam) :=
         mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left hgtA.le P.Re_β_pos.le) (sub_pos.mpr hgtA).le
+          (mul_le_mul_of_nonneg_left hgtA.le P.Reβ_pos.le) (sub_pos.mpr hgtA).le
       rw [hA_eq] at hquad ⊢
-      linarith [show P.Re_β * A * (A - P.activityParam) =
-        P.Re_β * A ^ 2 - P.Re_β * P.activityParam * A by ring]
+      linarith [show P.Reβ * A * (A - P.activityParam) =
+        P.Reβ * A ^ 2 - P.Reβ * P.activityParam * A by ring]
     have hdiv : A - P.activityParam ≤
         max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (2 * T) / P.α₀ :=
       (le_div_iff₀ P.α₀_pos).mpr (by linarith)
@@ -337,18 +336,18 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_le {d : ℕ} {P : Dimension
     (hsol : IsPeriodicITTSolutionOn d P U u p) {T : ℝ} (hT : 0 < T)
     (hsub : Set.Icc 0 T ⊆ U) :
     timeAvg T (fun t ↦ sobolevH 1 (u t)) ≤
-      P.α₀ * P.activityParam * P.Re_ν +
-        P.Re_ν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T := by
+      P.α₀ * P.activityParam * P.Reν +
+        P.Reν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T := by
   have hbal := hsol.timeAvg_energy_balance hU hT hsub
   have h0 := hsol.timeAvg_sobolevH_zero_le hU hT hsub
-  have hl4_nn : 0 ≤ P.Re_β * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) :=
-    mul_nonneg P.Re_β_pos.le (timeAvg_nonneg hT fun _ _ ↦
+  have hl4_nn : 0 ≤ P.Reβ * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) :=
+    mul_nonneg P.Reβ_pos.le (timeAvg_nonneg hT fun _ _ ↦
       setIntegral_nonneg (measurableSet_unitPeriodicBox d)
         fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
-  have hinv_le : P.Re_ν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) ≤
+  have hinv_le : P.Reν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) ≤
       P.α₀ * P.activityParam + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T := by
     have h2T_pos : 0 < 2 * T := mul_pos zero_lt_two hT
-    have h1 : P.Re_ν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) ≤
+    have h1 : P.Reν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) ≤
         P.α₀ * (P.activityParam + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (2 * P.α₀ * T)) +
           max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (2 * T) := by
       have hsub0 : -((sobolevH 0 (u T) - sobolevH 0 (u 0)) / (2 * T)) ≤
@@ -370,12 +369,12 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_le {d : ℕ} {P : Dimension
       field_simp
       ring
     linarith
-  have hmul := mul_le_mul_of_nonneg_left hinv_le P.Re_ν_pos.le
-  rw [← mul_assoc, mul_inv_cancel₀ P.Re_ν_pos.ne', one_mul] at hmul
-  linarith [show P.Re_ν * (P.α₀ * P.activityParam +
+  have hmul := mul_le_mul_of_nonneg_left hinv_le P.Reν_pos.le
+  rw [← mul_assoc, mul_inv_cancel₀ P.Reν_pos.ne', one_mul] at hmul
+  linarith [show P.Reν * (P.α₀ * P.activityParam +
       max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T) =
-      P.α₀ * P.activityParam * P.Re_ν +
-        P.Re_ν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T by ring]
+      P.α₀ * P.activityParam * P.Reν +
+        P.Reν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T by ring]
 
 /-- Asymptotic time-averaged enstrophy bound
 `\limsup_{T \to \infty} \langle H_1 \rangle_T \le \alpha_0 \mathcal{A}_0 \mathrm{Re}_\nu`. -/
@@ -385,12 +384,12 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_sobolevH_one_le {d : ℕ} {P : Di
     {p : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hsol : IsPeriodicITTSolutionOn d P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U) :
     Filter.limsup (fun T ↦ timeAvg T (fun t ↦ sobolevH 1 (u t))) Filter.atTop ≤
-      P.α₀ * P.activityParam * P.Re_ν := by
+      P.α₀ * P.activityParam * P.Reν := by
   let B : ℝ → ℝ := fun T ↦
-    P.α₀ * P.activityParam * P.Re_ν + (P.Re_ν * sobolevH 0 (u 0)) / (1 * T)
-  have hlim : Tendsto B Filter.atTop (𝓝 (P.α₀ * P.activityParam * P.Re_ν)) :=
-    tendsto_const_add_const_div_mul_atTop (P.α₀ * P.activityParam * P.Re_ν)
-      (P.Re_ν * sobolevH 0 (u 0)) 1 zero_lt_one
+    P.α₀ * P.activityParam * P.Reν + (P.Reν * sobolevH 0 (u 0)) / (1 * T)
+  have hlim : Tendsto B Filter.atTop (𝓝 (P.α₀ * P.activityParam * P.Reν)) :=
+    tendsto_const_add_const_div_mul_atTop (P.α₀ * P.activityParam * P.Reν)
+      (P.Reν * sobolevH 0 (u 0)) 1 zero_lt_one
   have hcob : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop
       (fun T ↦ timeAvg T (fun t ↦ sobolevH 1 (u t))) :=
     Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop
@@ -406,9 +405,9 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_sobolevH_one_le {d : ℕ} {P : Di
         dsimp only [B]
         rw [one_mul]
         have hdiv := div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left hmax P.Re_ν_pos.le) hT.le
-        exact h1.trans (add_le_add_right hdiv (P.α₀ * P.activityParam * P.Re_ν))
-    _ = P.α₀ * P.activityParam * P.Re_ν := hlim.limsup_eq
+          (mul_le_mul_of_nonneg_left hmax P.Reν_pos.le) hT.le
+        exact h1.trans (add_le_add_right hdiv (P.α₀ * P.activityParam * P.Reν))
+    _ = P.α₀ * P.activityParam * P.Reν := hlim.limsup_eq
 
 /-- Finite-horizon time-averaged `L^4` energy bound with explicit `O(T^{-1})` transient term on
 `\langle \int_{V_d} |u|^4 \, dx \rangle_T`. -/
@@ -419,15 +418,15 @@ theorem IsPeriodicITTSolutionOn.timeAvg_integral_norm_pow_four_le {d : ℕ} {P :
     (hsol : IsPeriodicITTSolutionOn d P U u p) {T : ℝ} (hT : 0 < T)
     (hsub : Set.Icc 0 T ⊆ U) :
     timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) ≤
-      P.activityParam ^ 2 + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (P.Re_β * T) := by
+      P.activityParam ^ 2 + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (P.Reβ * T) := by
   have hbal := hsol.timeAvg_energy_balance hU hT hsub
   have h0 := hsol.timeAvg_sobolevH_zero_le hU hT hsub
-  have hH1_nn : 0 ≤ P.Re_ν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) :=
-    mul_nonneg (inv_nonneg.mpr P.Re_ν_pos.le) (timeAvg_nonneg hT fun _ _ ↦ sobolevH_nonneg 1 _)
-  have hbeta_le : P.Re_β * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) ≤
+  have hH1_nn : 0 ≤ P.Reν⁻¹ * timeAvg T (fun t ↦ sobolevH 1 (u t)) :=
+    mul_nonneg (inv_nonneg.mpr P.Reν_pos.le) (timeAvg_nonneg hT fun _ _ ↦ sobolevH_nonneg 1 _)
+  have hbeta_le : P.Reβ * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) ≤
       P.α₀ * P.activityParam + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T := by
     have h2T_pos : 0 < 2 * T := mul_pos zero_lt_two hT
-    have h1 : P.Re_β * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) ≤
+    have h1 : P.Reβ * timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) ≤
         P.α₀ * (P.activityParam + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (2 * P.α₀ * T)) +
           max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (2 * T) := by
       have hsub0 : -((sobolevH 0 (u T) - sobolevH 0 (u 0)) / (2 * T)) ≤
@@ -450,14 +449,14 @@ theorem IsPeriodicITTSolutionOn.timeAvg_integral_norm_pow_four_le {d : ℕ} {P :
       ring
     linarith
   have hdiv : timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) ≤
-      (P.α₀ * P.activityParam + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T) / P.Re_β :=
-    (le_div_iff₀ P.Re_β_pos).mpr (by linarith)
-  have hA : P.α₀ = P.Re_β * P.activityParam := P.reBeta_mul_activityParam.symm
-  have hβ0 := P.Re_β_pos.ne'
+      (P.α₀ * P.activityParam + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T) / P.Reβ :=
+    (le_div_iff₀ P.Reβ_pos).mpr (by linarith)
+  have hA : P.α₀ = P.Reβ * P.activityParam := P.reBeta_mul_activityParam.symm
+  have hβ0 := P.Reβ_pos.ne'
   have hT0 := hT.ne'
   have hrhs : (P.α₀ * P.activityParam +
-      max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T) / P.Re_β =
-      P.activityParam ^ 2 + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (P.Re_β * T) := by
+      max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T) / P.Reβ =
+      P.activityParam ^ 2 + max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / (P.Reβ * T) := by
     rw [hA]
     field_simp
   linarith
@@ -471,10 +470,10 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_integral_norm_pow_four_le {d : �
     (hsol : IsPeriodicITTSolutionOn d P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U) :
     Filter.limsup (fun T ↦ timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)))
       Filter.atTop ≤ P.activityParam ^ 2 := by
-  let B : ℝ → ℝ := fun T ↦ P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Re_β * T)
+  let B : ℝ → ℝ := fun T ↦ P.activityParam ^ 2 + sobolevH 0 (u 0) / (P.Reβ * T)
   have hlim : Tendsto B Filter.atTop (𝓝 (P.activityParam ^ 2)) :=
-    tendsto_const_add_const_div_mul_atTop (P.activityParam ^ 2) (sobolevH 0 (u 0)) P.Re_β
-      P.Re_β_pos
+    tendsto_const_add_const_div_mul_atTop (P.activityParam ^ 2) (sobolevH 0 (u 0)) P.Reβ
+      P.Reβ_pos
   have hcob : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop
       (fun T ↦ timeAvg T (fun t ↦ ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) :=
     Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop
@@ -489,7 +488,7 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_integral_norm_pow_four_le {d : �
         have h1 := hsol.timeAvg_integral_norm_pow_four_le hU hT (fun _ hτ ↦ hsub hτ.1)
         have hmax : max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 ≤ sobolevH 0 (u 0) :=
           max_le (by linarith [sobolevH_nonneg 0 (u T)]) (sobolevH_nonneg 0 (u 0))
-        have hdiv := div_le_div_of_nonneg_right hmax (mul_pos P.Re_β_pos hT).le
+        have hdiv := div_le_div_of_nonneg_right hmax (mul_pos P.Reβ_pos hT).le
         exact h1.trans (add_le_add_right hdiv (P.activityParam ^ 2))
     _ = P.activityParam ^ 2 := hlim.limsup_eq
 
@@ -501,8 +500,8 @@ theorem IsPeriodicITTSolutionOn.timeAvg_planarNormP_one_one_le {P : Dimensionles
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) {T : ℝ} (hT : 0 < T)
     (hsub : Set.Icc 0 T ⊆ U) :
     timeAvg T (fun t ↦ planarNormP 1 1 (u t)) ≤
-      P.α₀ * P.activityParam * P.Re_ν +
-        P.Re_ν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T := by
+      P.α₀ * P.activityParam * P.Reν +
+        P.Reν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T := by
   have heq : (fun t ↦ planarNormP 1 1 (u t)) = fun t ↦ sobolevH 1 (u t) := by
     ext t
     rw [planarNormP_one_one, sobolevH_def]
@@ -517,7 +516,7 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_planarNormP_one_one_le {P : Dimen
     {p : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hsol : IsPeriodicITTSolutionOn 2 P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U) :
     Filter.limsup (fun T ↦ timeAvg T (fun t ↦ planarNormP 1 1 (u t))) Filter.atTop ≤
-      P.α₀ * P.activityParam * P.Re_ν := by
+      P.α₀ * P.activityParam * P.Reν := by
   have heq : (fun t ↦ planarNormP 1 1 (u t)) = fun t ↦ sobolevH 1 (u t) := by
     ext t
     rw [planarNormP_one_one, sobolevH_def]
@@ -532,8 +531,8 @@ theorem IsPeriodicITTSolutionOn.timeAvg_threeDimNormQ_one_one_le {P : Dimensionl
     (hsol : IsPeriodicITTSolutionOn 3 P U u p) {T : ℝ} (hT : 0 < T)
     (hsub : Set.Icc 0 T ⊆ U) :
     timeAvg T (fun t ↦ threeDimNormQ 1 1 (u t)) ≤
-      P.α₀ * P.activityParam * P.Re_ν +
-        P.Re_ν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T := by
+      P.α₀ * P.activityParam * P.Reν +
+        P.Reν * max (sobolevH 0 (u 0) - sobolevH 0 (u T)) 0 / T := by
   simpa only [threeDimNormQ_one_one, ← sobolevH_def] using hsol.timeAvg_sobolevH_one_le hU hT hsub
 
 /-- Three-dimensional (`d = 3`) asymptotic base bound
@@ -544,7 +543,7 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_threeDimNormQ_one_one_le {P : Dim
     {p : ℝ → EuclideanSpace ℝ (Fin 3) → ℝ}
     (hsol : IsPeriodicITTSolutionOn 3 P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U) :
     Filter.limsup (fun T ↦ timeAvg T (fun t ↦ threeDimNormQ 1 1 (u t))) Filter.atTop ≤
-      P.α₀ * P.activityParam * P.Re_ν := by
+      P.α₀ * P.activityParam * P.Reν := by
   simpa only [threeDimNormQ_one_one, ← sobolevH_def] using
     hsol.limsup_timeAvg_sobolevH_one_le hU hsub
 
@@ -561,12 +560,12 @@ theorem not_limsup_timeAvg_sobolevH_one_div_zero_le (P : DimensionlessITT) (C : 
         IsPeriodicITTSolutionOn 3 P U u (fun _ _ ↦ 0) ∧
         (∀ t ≥ 0, IsPeriodicZeroMean 1 (u t)) ∧
         (∀ t ≥ 0, 0 < sobolevH 0 (u t)) ∧
-        (∀ T > 0, C * (P.α₀ * P.Re_ν) <
+        (∀ T > 0, C * (P.α₀ * P.Reν) <
           timeAvg T (fun t ↦ sobolevH 1 (u t) / sobolevH 0 (u t))) ∧
-        C * (P.α₀ * P.Re_ν) <
+        C * (P.α₀ * P.Reν) <
           Filter.limsup (fun T ↦ timeAvg T (fun t ↦ sobolevH 1 (u t) / sobolevH 0 (u t)))
             Filter.atTop := by
-  let B : ℝ := max (P.α₀ * P.Re_ν) (C * (P.α₀ * P.Re_ν)) + 1
+  let B : ℝ := max (P.α₀ * P.Reν) (C * (P.α₀ * P.Reν)) + 1
   obtain ⟨n, hn⟩ := exists_nat_gt B
   let k : ℤ := (n : ℤ) + 1
   have hk_gt : B < (2 * Real.pi * (k : ℝ)) ^ 2 := by
@@ -581,16 +580,16 @@ theorem not_limsup_timeAvg_sobolevH_one_div_zero_le (P : DimensionlessITT) (C : 
       push_cast
       linarith
     nlinarith
-  have hk_mode : P.α₀ < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν := by
-    rw [lt_div_iff₀ P.Re_ν_pos]
-    have h1 : P.α₀ * P.Re_ν < B := by
+  have hk_mode : P.α₀ < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν := by
+    rw [lt_div_iff₀ P.Reν_pos]
+    have h1 : P.α₀ * P.Reν < B := by
       dsimp only [B]
-      linarith [le_max_left (P.α₀ * P.Re_ν) (C * (P.α₀ * P.Re_ν))]
+      linarith [le_max_left (P.α₀ * P.Reν) (C * (P.α₀ * P.Reν))]
     linarith
-  have hC_lt : C * (P.α₀ * P.Re_ν) < (2 * Real.pi * (k : ℝ)) ^ 2 := by
-    have h1 : C * (P.α₀ * P.Re_ν) < B := by
+  have hC_lt : C * (P.α₀ * P.Reν) < (2 * Real.pi * (k : ℝ)) ^ 2 := by
+    have h1 : C * (P.α₀ * P.Reν) < B := by
       dsimp only [B]
-      linarith [le_max_right (P.α₀ * P.Re_ν) (C * (P.α₀ * P.Re_ν))]
+      linarith [le_max_right (P.α₀ * P.Reν) (C * (P.α₀ * P.Reν))]
     linarith
   refine ⟨decayingHelicalDomain P k 1, decayingHelicalVelocity P k 1,
     isOpen_decayingHelicalDomain P k 1, Ici_subset_decayingHelicalDomain hk_mode zero_lt_one,
@@ -665,7 +664,7 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_div_zero_le {d : ℕ} {P : 
     (hsol : IsPeriodicITTSolutionOn d P U u p) {T : ℝ} (hT : 0 < T)
     (hsub : Set.Icc 0 T ⊆ U) (hpos : ∀ t ∈ Set.Icc 0 T, 0 < sobolevH 0 (u t)) :
     timeAvg T (fun t ↦ sobolevH 1 (u t) / sobolevH 0 (u t)) ≤
-      P.α₀ * P.Re_ν + (P.Re_ν / (2 * T)) * Real.log (sobolevH 0 (u 0) / sobolevH 0 (u T)) := by
+      P.α₀ * P.Reν + (P.Reν / (2 * T)) * Real.log (sobolevH 0 (u 0) / sobolevH 0 (u T)) := by
   have hE_cont : ContinuousOn (fun t ↦ sobolevH 0 (u t)) (Set.Icc 0 T) :=
     fun t ht ↦ (hsol.hasDerivAt_sobolevH_zero hU (hsub ht)).continuousAt.continuousWithinAt
   have hH1_cont : ContinuousOn (fun t ↦ sobolevH 1 (u t)) (Set.Icc 0 T) :=
@@ -682,8 +681,8 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_div_zero_le {d : ℕ} {P : 
     exact hd'.log (hpos t ht).ne'
   have hdt_cont : ContinuousOn (fun t ↦ deriv (fun τ ↦ sobolevH 0 (u τ)) t) (Set.Icc 0 T) := by
     have heq : ∀ t ∈ Set.Icc 0 T, deriv (fun τ ↦ sobolevH 0 (u τ)) t =
-        2 * (P.α₀ * sobolevH 0 (u t) - P.Re_ν⁻¹ * sobolevH 1 (u t) -
-          P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) :=
+        2 * (P.α₀ * sobolevH 0 (u t) - P.Reν⁻¹ * sobolevH 1 (u t) -
+          P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) :=
       fun t ht ↦ (hsol.hasDerivAt_sobolevH_zero hU (hsub ht)).deriv
     refine ContinuousOn.congr ?_ heq
     exact (((continuousOn_const.mul hE_cont).sub (continuousOn_const.mul hH1_cont)).sub
@@ -693,39 +692,39 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_div_zero_le {d : ℕ} {P : 
     (hdt_cont.div hE_cont fun t ht ↦ (hpos t ht).ne').intervalIntegrable_of_Icc hT.le
   have hftc := timeAvg_deriv hT hlog_deriv hlog_int
   have hpt : ∀ t ∈ Set.Icc 0 T,
-      P.Re_ν⁻¹ * (sobolevH 1 (u t) / sobolevH 0 (u t)) ≤
+      P.Reν⁻¹ * (sobolevH 1 (u t) / sobolevH 0 (u t)) ≤
         P.α₀ - (1 / 2 : ℝ) * (deriv (fun τ ↦ sobolevH 0 (u τ)) t / sobolevH 0 (u t)) := by
     intro t ht
     have hid := hsol.sobolevH_zero_energy_identity hU (hsub ht)
     have hEt_pos := hpos t ht
-    have hl4_nn : 0 ≤ P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) :=
-      mul_nonneg P.Re_β_pos.le (setIntegral_nonneg (measurableSet_unitPeriodicBox d)
+    have hl4_nn : 0 ≤ P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) :=
+      mul_nonneg P.Reβ_pos.le (setIntegral_nonneg (measurableSet_unitPeriodicBox d)
         fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
     have h1 : (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 0 (u τ)) t +
-        P.Re_ν⁻¹ * sobolevH 1 (u t) ≤ P.α₀ * sobolevH 0 (u t) := by linarith
+        P.Reν⁻¹ * sobolevH 1 (u t) ≤ P.α₀ * sobolevH 0 (u t) := by linarith
     have h2 := div_le_div_of_nonneg_right h1 hEt_pos.le
     rw [add_div, mul_div_assoc, mul_div_assoc, mul_div_cancel_right₀ _ hEt_pos.ne'] at h2
     linarith
   have hratio_int : IntervalIntegrable
-      (fun t ↦ P.Re_ν⁻¹ * (sobolevH 1 (u t) / sobolevH 0 (u t))) volume 0 T :=
-    ((hH1_cont.div hE_cont fun t ht ↦ (hpos t ht).ne').const_mul P.Re_ν⁻¹).intervalIntegrable_of_Icc
+      (fun t ↦ P.Reν⁻¹ * (sobolevH 1 (u t) / sobolevH 0 (u t))) volume 0 T :=
+    ((hH1_cont.div hE_cont fun t ht ↦ (hpos t ht).ne').const_mul P.Reν⁻¹).intervalIntegrable_of_Icc
       hT.le
   have hmono := timeAvg_mono hT hratio_int
     (intervalIntegrable_const.sub (hlog_int.const_mul (1 / 2 : ℝ))) hpt
   rw [timeAvg_const_mul,
     timeAvg_sub intervalIntegrable_const (hlog_int.const_mul (1 / 2 : ℝ)),
     timeAvg_const hT.ne' P.α₀, timeAvg_const_mul, hftc] at hmono
-  have hmul := mul_le_mul_of_nonneg_left hmono P.Re_ν_pos.le
-  rw [← mul_assoc, mul_inv_cancel₀ P.Re_ν_pos.ne', one_mul] at hmul
+  have hmul := mul_le_mul_of_nonneg_left hmono P.Reν_pos.le
+  rw [← mul_assoc, mul_inv_cancel₀ P.Reν_pos.ne', one_mul] at hmul
   have hlog_sub : Real.log (sobolevH 0 (u T)) - Real.log (sobolevH 0 (u 0)) =
       -Real.log (sobolevH 0 (u 0) / sobolevH 0 (u T)) := by
     rw [Real.log_div (hpos 0 ⟨le_rfl, hT.le⟩).ne' (hpos T ⟨hT.le, le_rfl⟩).ne']
     ring
   rw [hlog_sub] at hmul
   have hT0 := hT.ne'
-  have hrhs : P.Re_ν * (P.α₀ - (1 / 2 : ℝ) *
+  have hrhs : P.Reν * (P.α₀ - (1 / 2 : ℝ) *
       (-Real.log (sobolevH 0 (u 0) / sobolevH 0 (u T)) / T)) =
-      P.α₀ * P.Re_ν + (P.Re_ν / (2 * T)) * Real.log (sobolevH 0 (u 0) / sobolevH 0 (u T)) := by
+      P.α₀ * P.Reν + (P.Reν / (2 * T)) * Real.log (sobolevH 0 (u 0) / sobolevH 0 (u T)) := by
     field_simp
     ring
   linarith
@@ -740,12 +739,12 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_sobolevH_one_div_zero_le_of_ge {d
     (hsol : IsPeriodicITTSolutionOn d P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U)
     {c : ℝ} (hc : 0 < c) (hfloor : ∀ t ≥ 0, c ≤ sobolevH 0 (u t)) :
     Filter.limsup (fun T ↦ timeAvg T (fun t ↦ sobolevH 1 (u t) / sobolevH 0 (u t)))
-      Filter.atTop ≤ P.α₀ * P.Re_ν := by
+      Filter.atTop ≤ P.α₀ * P.Reν := by
   have h0_pos : 0 < sobolevH 0 (u 0) := lt_of_lt_of_le hc (hfloor 0 le_rfl)
   let Clog : ℝ := max (Real.log (sobolevH 0 (u 0) / c)) 0
-  let B : ℝ → ℝ := fun T ↦ P.α₀ * P.Re_ν + (P.Re_ν * Clog) / (2 * T)
-  have hlim : Tendsto B Filter.atTop (𝓝 (P.α₀ * P.Re_ν)) :=
-    tendsto_const_add_const_div_mul_atTop (P.α₀ * P.Re_ν) (P.Re_ν * Clog) 2 zero_lt_two
+  let B : ℝ → ℝ := fun T ↦ P.α₀ * P.Reν + (P.Reν * Clog) / (2 * T)
+  have hlim : Tendsto B Filter.atTop (𝓝 (P.α₀ * P.Reν)) :=
+    tendsto_const_add_const_div_mul_atTop (P.α₀ * P.Reν) (P.Reν * Clog) 2 zero_lt_two
   have hcob : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop
       (fun T ↦ timeAvg T (fun t ↦ sobolevH 1 (u t) / sobolevH 0 (u t))) :=
     Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop
@@ -763,13 +762,13 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_sobolevH_one_div_zero_le_of_ge {d
           (Real.log_le_log (div_pos h0_pos hT_pos)
             (div_le_div_of_nonneg_left h0_pos.le hc (hfloor T hT.le))).trans (le_max_left _ _)
         dsimp only [B]
-        have hstep : (P.Re_ν / (2 * T)) * Real.log (sobolevH 0 (u 0) / sobolevH 0 (u T)) ≤
-            (P.Re_ν * Clog) / (2 * T) := by
+        have hstep : (P.Reν / (2 * T)) * Real.log (sobolevH 0 (u 0) / sobolevH 0 (u T)) ≤
+            (P.Reν * Clog) / (2 * T) := by
           rw [div_mul_eq_mul_div]
           exact div_le_div_of_nonneg_right
-            (mul_le_mul_of_nonneg_left hlog_le P.Re_ν_pos.le) (mul_pos zero_lt_two hT).le
+            (mul_le_mul_of_nonneg_left hlog_le P.Reν_pos.le) (mul_pos zero_lt_two hT).le
         linarith
-    _ = P.α₀ * P.Re_ν := hlim.limsup_eq
+    _ = P.α₀ * P.Reν := hlim.limsup_eq
 
 /-- Unconditional platform-regularized finite-horizon bound on
 `\langle H_1 / (H_0 + \mathcal{A}_0) \rangle_T` for smooth periodic dimensionless ITT solutions. -/
@@ -780,8 +779,8 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_div_zero_add_activityParam_
     (hsol : IsPeriodicITTSolutionOn d P U u p) {T : ℝ} (hT : 0 < T)
     (hsub : Set.Icc 0 T ⊆ U) :
     timeAvg T (fun t ↦ sobolevH 1 (u t) / (sobolevH 0 (u t) + P.activityParam)) ≤
-      P.α₀ * P.Re_ν +
-        (P.Re_ν / (2 * T)) *
+      P.α₀ * P.Reν +
+        (P.Reν / (2 * T)) *
           Real.log ((sobolevH 0 (u 0) + P.activityParam) / P.activityParam) := by
   have hE_cont : ContinuousOn (fun t ↦ sobolevH 0 (u t)) (Set.Icc 0 T) :=
     fun t ht ↦ (hsol.hasDerivAt_sobolevH_zero hU (hsub ht)).continuousAt.continuousWithinAt
@@ -801,8 +800,8 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_div_zero_add_activityParam_
     exact (hd'.add_const P.activityParam).log (hden_pos t).ne'
   have hdt_cont : ContinuousOn (fun t ↦ deriv (fun τ ↦ sobolevH 0 (u τ)) t) (Set.Icc 0 T) := by
     have heq : ∀ t ∈ Set.Icc 0 T, deriv (fun τ ↦ sobolevH 0 (u τ)) t =
-        2 * (P.α₀ * sobolevH 0 (u t) - P.Re_ν⁻¹ * sobolevH 1 (u t) -
-          P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) :=
+        2 * (P.α₀ * sobolevH 0 (u t) - P.Reν⁻¹ * sobolevH 1 (u t) -
+          P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ)) :=
       fun t ht ↦ (hsol.hasDerivAt_sobolevH_zero hU (hsub ht)).deriv
     refine ContinuousOn.congr ?_ heq
     exact (((continuousOn_const.mul hE_cont).sub (continuousOn_const.mul hH1_cont)).sub
@@ -815,33 +814,33 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_div_zero_add_activityParam_
     (hdt_cont.div hden_cont fun t _ ↦ (hden_pos t).ne').intervalIntegrable_of_Icc hT.le
   have hftc := timeAvg_deriv hT hlog_deriv hlog_int
   have hpt : ∀ t ∈ Set.Icc 0 T,
-      P.Re_ν⁻¹ * (sobolevH 1 (u t) / (sobolevH 0 (u t) + P.activityParam)) ≤
+      P.Reν⁻¹ * (sobolevH 1 (u t) / (sobolevH 0 (u t) + P.activityParam)) ≤
         P.α₀ - (1 / 2 : ℝ) *
           (deriv (fun τ ↦ sobolevH 0 (u τ)) t / (sobolevH 0 (u t) + P.activityParam)) := by
     intro t ht
     have hid := hsol.sobolevH_zero_energy_identity hU (hsub ht)
     have hdp := hden_pos t
-    have hl4_nn : 0 ≤ P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) :=
-      mul_nonneg P.Re_β_pos.le (setIntegral_nonneg (measurableSet_unitPeriodicBox d)
+    have hl4_nn : 0 ≤ P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) :=
+      mul_nonneg P.Reβ_pos.le (setIntegral_nonneg (measurableSet_unitPeriodicBox d)
         fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
     have h1 : (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 0 (u τ)) t +
-        P.Re_ν⁻¹ * sobolevH 1 (u t) ≤ P.α₀ * (sobolevH 0 (u t) + P.activityParam) := by
+        P.Reν⁻¹ * sobolevH 1 (u t) ≤ P.α₀ * (sobolevH 0 (u t) + P.activityParam) := by
       have hα_nn : 0 ≤ P.α₀ * P.activityParam := mul_pos P.α₀_pos P.activityParam_pos |>.le
       nlinarith
     have h2 := div_le_div_of_nonneg_right h1 hdp.le
     rw [add_div, mul_div_assoc, mul_div_assoc, mul_div_cancel_right₀ _ hdp.ne'] at h2
     linarith
   have hratio_int : IntervalIntegrable
-      (fun t ↦ P.Re_ν⁻¹ * (sobolevH 1 (u t) / (sobolevH 0 (u t) + P.activityParam))) volume 0 T :=
+      (fun t ↦ P.Reν⁻¹ * (sobolevH 1 (u t) / (sobolevH 0 (u t) + P.activityParam))) volume 0 T :=
     ((hH1_cont.div hden_cont fun t _ ↦
-      (hden_pos t).ne').const_mul P.Re_ν⁻¹).intervalIntegrable_of_Icc hT.le
+      (hden_pos t).ne').const_mul P.Reν⁻¹).intervalIntegrable_of_Icc hT.le
   have hmono := timeAvg_mono hT hratio_int
     (intervalIntegrable_const.sub (hlog_int.const_mul (1 / 2 : ℝ))) hpt
   rw [timeAvg_const_mul,
     timeAvg_sub intervalIntegrable_const (hlog_int.const_mul (1 / 2 : ℝ)),
     timeAvg_const hT.ne' P.α₀, timeAvg_const_mul, hftc] at hmono
-  have hmul := mul_le_mul_of_nonneg_left hmono P.Re_ν_pos.le
-  rw [← mul_assoc, mul_inv_cancel₀ P.Re_ν_pos.ne', one_mul] at hmul
+  have hmul := mul_le_mul_of_nonneg_left hmono P.Reν_pos.le
+  rw [← mul_assoc, mul_inv_cancel₀ P.Reν_pos.ne', one_mul] at hmul
   have hlog_le : -(Real.log (sobolevH 0 (u T) + P.activityParam) -
       Real.log (sobolevH 0 (u 0) + P.activityParam)) ≤
       Real.log ((sobolevH 0 (u 0) + P.activityParam) / P.activityParam) := by
@@ -850,22 +849,22 @@ theorem IsPeriodicITTSolutionOn.timeAvg_sobolevH_one_div_zero_add_activityParam_
       Real.log_le_log P.activityParam_pos (by linarith [sobolevH_nonneg 0 (u T)])
     linarith
   have hT0 := hT.ne'
-  have hstep : P.Re_ν * (P.α₀ - (1 / 2 : ℝ) *
+  have hstep : P.Reν * (P.α₀ - (1 / 2 : ℝ) *
       ((Real.log (sobolevH 0 (u T) + P.activityParam) -
         Real.log (sobolevH 0 (u 0) + P.activityParam)) / T)) ≤
-      P.α₀ * P.Re_ν + (P.Re_ν / (2 * T)) *
+      P.α₀ * P.Reν + (P.Reν / (2 * T)) *
         Real.log ((sobolevH 0 (u 0) + P.activityParam) / P.activityParam) := by
-    have hsub_eq : P.Re_ν * (P.α₀ - (1 / 2 : ℝ) *
+    have hsub_eq : P.Reν * (P.α₀ - (1 / 2 : ℝ) *
         ((Real.log (sobolevH 0 (u T) + P.activityParam) -
           Real.log (sobolevH 0 (u 0) + P.activityParam)) / T)) =
-        P.α₀ * P.Re_ν + (P.Re_ν / (2 * T)) *
+        P.α₀ * P.Reν + (P.Reν / (2 * T)) *
           (-(Real.log (sobolevH 0 (u T) + P.activityParam) -
             Real.log (sobolevH 0 (u 0) + P.activityParam))) := by
       field_simp
       ring
     rw [hsub_eq]
-    have hcoeff : 0 ≤ P.Re_ν / (2 * T) := div_nonneg P.Re_ν_pos.le (mul_pos zero_lt_two hT).le
-    exact add_le_add_right (mul_le_mul_of_nonneg_left hlog_le hcoeff) (P.α₀ * P.Re_ν)
+    have hcoeff : 0 ≤ P.Reν / (2 * T) := div_nonneg P.Reν_pos.le (mul_pos zero_lt_two hT).le
+    exact add_le_add_right (mul_le_mul_of_nonneg_left hlog_le hcoeff) (P.α₀ * P.Reν)
   exact hmul.trans hstep
 
 /-- Unconditional asymptotic platform-regularized ratio bound on
@@ -877,11 +876,11 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_sobolevH_one_div_zero_add_activit
     (hsol : IsPeriodicITTSolutionOn d P U u p) (hsub : Set.Ici (0 : ℝ) ⊆ U) :
     Filter.limsup
       (fun T ↦ timeAvg T (fun t ↦ sobolevH 1 (u t) / (sobolevH 0 (u t) + P.activityParam)))
-      Filter.atTop ≤ P.α₀ * P.Re_ν := by
+      Filter.atTop ≤ P.α₀ * P.Reν := by
   let Clog : ℝ := Real.log ((sobolevH 0 (u 0) + P.activityParam) / P.activityParam)
-  let B : ℝ → ℝ := fun T ↦ P.α₀ * P.Re_ν + (P.Re_ν * Clog) / (2 * T)
-  have hlim : Tendsto B Filter.atTop (𝓝 (P.α₀ * P.Re_ν)) :=
-    tendsto_const_add_const_div_mul_atTop (P.α₀ * P.Re_ν) (P.Re_ν * Clog) 2 zero_lt_two
+  let B : ℝ → ℝ := fun T ↦ P.α₀ * P.Reν + (P.Reν * Clog) / (2 * T)
+  have hlim : Tendsto B Filter.atTop (𝓝 (P.α₀ * P.Reν)) :=
+    tendsto_const_add_const_div_mul_atTop (P.α₀ * P.Reν) (P.Reν * Clog) 2 zero_lt_two
   have hcob : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop (fun T ↦
       timeAvg T (fun t ↦ sobolevH 1 (u t) / (sobolevH 0 (u t) + P.activityParam))) :=
     Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop
@@ -898,7 +897,7 @@ theorem IsPeriodicITTSolutionOn.limsup_timeAvg_sobolevH_one_div_zero_add_activit
           (fun _ hτ ↦ hsub hτ.1)
         dsimp only [B, Clog]
         rwa [div_mul_eq_mul_div] at h1
-    _ = P.α₀ * P.Re_ν := hlim.limsup_eq
+    _ = P.α₀ * P.Reν := hlim.limsup_eq
 
 end Papers.arxiv_2206_00414
 

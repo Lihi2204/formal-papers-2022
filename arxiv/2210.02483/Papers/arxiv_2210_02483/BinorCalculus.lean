@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Refik Mansuroglu, Hanno Sahlmann, "No
-   invariant perfect qubit codes", arXiv:2210.02483 (v1), https://arxiv.org/abs/2210.02483, DOI:
+   invariant perfect qubit codes", arXiv:2210.02483 (v2), https://arxiv.org/abs/2210.02483, DOI:
    https://doi.org/10.1007/JHEP02(2023)062. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.RepresentationTheory.Continuous.Schur
 
 This module formalizes Appendix B (`Chapters/thetaNet.tex`, lines 1–63) and the theta-network and
 coupling-path prerequisites of Section 4 (`Chapters/sufficient_cond.tex`, lines 13–40, 54–60) of
-Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under standard Lean axioms. Throughout, the natural
+Mansuroglu and Sahlmann (`arXiv:2210.02483v2`) under standard Lean axioms. Throughout, the natural
 number `d : ℕ` denotes twice the `SU(2)` spin quantum number (`d = 2j`).
 
 ## Main declarations

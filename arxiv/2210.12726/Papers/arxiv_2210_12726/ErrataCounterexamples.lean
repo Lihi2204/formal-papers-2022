@@ -45,7 +45,7 @@ display typos identified in `README.md#formalization-notes`.
   `n p (1 - p)` denominator limit in `Theorem 6.1` (`test.tex`, line 679) on `Bin(n, 1/2)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -203,10 +203,10 @@ theorem counterexample_corollary_4_2_and_4_3_variance :
 
 /-- **Counterexample to `Section 5` (`Theorems 5.1–5.4`, `test.tex`, lines 574, 606, 633, 665)**:
 at `n = 3`, uniform attachment probabilities, and `a = 0`, the printed variance factor
-`16a^2 - 72a + 84 - 8√2 v_1 |2 - a| = 84 - 16√26` (for `GPC_n` and `PPC_n`) and
-`3 v_1^2 + 2|2 - a||3 - a| - 2√2(|2 - a| + |3 - a|) = 51 - 10√2` (for `P_n` and `COC_n`, using
-the `+` form inherited from Corollary 4.2 / Theorem 5.2; line 665 prints `*` in the final factor)
-both disagree with the true variance `(102 - 20√26) / 4`. -/
+`16a^2 - 72a + 84 - 8√2 v_1 |2 - a| = 84 - 16√26` (for `GPC_n` and `PPC_n`),
+`3 v_1^2 + 2|2 - a||3 - a| - 2√2(|2 - a| + |3 - a|) = 51 - 10√2` (for `P_n`), and
+`3 v_1^2 + 2|2 - a||3 - a| - 2√2(|2 - a| * |3 - a|) = 51 - 12√2` (for `COC_n`, line 665)
+all disagree with the true variance `(102 - 20√26) / 4`. -/
 theorem counterexample_section_5_theorems :
     let p2 : StdSimplex NNReal (Fin 2) := uniformSimplex 2
     let p3 : StdSimplex NNReal (Fin 3) := uniformSimplex 3
@@ -228,7 +228,7 @@ theorem counterexample_section_5_theorems :
     (Var[fun ω ↦ (polygonalChainGraph 8 3 (by omega) ω).shiftedSomborIndex 0;
         randomChainMeasure 3 p4] ≠
       (3 * v1 ^ 2 + 2 * |(2 : ℝ) - 0| * |(3 : ℝ) - 0| -
-        2 * Real.sqrt 2 * (|(2 : ℝ) - 0| + |(3 : ℝ) - 0|)) *
+        2 * Real.sqrt 2 * (|(2 : ℝ) - 0| * |(3 : ℝ) - 0|)) *
         ((3 - 2 : ℕ) : ℝ) * (p4.weights 0 : ℝ) * (1 - (p4.weights 0 : ℝ))) := by
   intro p2 p3 p4 v1
   have h1 := (integral_and_variance_generalSomborIndex_polyominoChain 3 (by omega) p2 0).2

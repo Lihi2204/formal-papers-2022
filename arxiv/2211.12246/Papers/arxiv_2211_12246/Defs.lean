@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Standing Assumptions, Operators, and Functionals (`arXiv:2211.12246v5`, Section 2)
+# Standing Assumptions, Operators, and Functionals (`arXiv:2211.12246v7`, Section 2)
 
 Core definitions, standing assumptions `(A1)`–`(A6)` and `(A4')`–`(A5')`, cutoff and $L^p$
 inclusion operators, extended-real control objective, value function, and measure-theoretic /
@@ -45,32 +45,32 @@ convex-analytic foundations for optimal control problems with $L^0(\Omega)$ cont
   `Papers.arxiv_2211_12246.HasBoundedDom` (`(A4')`),
   `Papers.arxiv_2211_12246.HasSmoothingOperator` (`(A5)`),
   `Papers.arxiv_2211_12246.HasAdjointSmoothing` (`(A5')`): standing cost and smoothing classes,
-  quadratic growth (`eq_g_coercive`), and strong-convexity subgradient inequality.
-- `Papers.arxiv_2211_12246.costIntegral`, `Papers.arxiv_2211_12246.controlObj` (`eq002`),
-  `Papers.arxiv_2211_12246.valueFunc` (`eq003`), `Papers.arxiv_2211_12246.stateOf`
-  (`eq_def_y`), `Papers.arxiv_2211_12246.adjointOf` (`eq_def_p`): control objective, value
+  quadratic growth (Eq. (2.2)), and strong-convexity subgradient inequality.
+- `Papers.arxiv_2211_12246.costIntegral`, `Papers.arxiv_2211_12246.controlObj` (Eq. (1.4)),
+  `Papers.arxiv_2211_12246.valueFunc` (Eq. (1.5)), `Papers.arxiv_2211_12246.stateOf`
+  (Eq. (2.4)), `Papers.arxiv_2211_12246.adjointOf` (Eq. (2.5)): control objective, value
   function, state, and adjoint state.
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 2:
-- `\label{ass1_Omega}`: `IsFiniteLebesgueSet`
-- `\label{ass1_g}`: `IsAdmissibleCost`
-- `\label{ass1_strongc}`: `IsStronglyConvexCost`
-- `\label{ass1_smooth}`: `HasSmoothingOperator`
-- `\label{ass2_g}`: `HasBoundedDom`
-- `\label{ass2_Sstar}`: `HasAdjointSmoothing`
-- `\label{eq002}`, `\label{eq003}`: `controlObj`, `valueFunc`
-- `\label{eq_J_chi}`: `controlObj_chi_le`
-- `\label{eq_g_coercive}`: `IsStrongConvexCost.coercive`
-- `\label{eq_def_y}`, `\label{eq_def_p}`: `stateOf`, `adjointOf`
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Section 2:
+- `(A1)` (`top.tex:308–309`): `IsFiniteLebesgueSet`
+- `(A3)` (`top.tex:312–313`): `IsAdmissibleCost`
+- `(A4)` (`top.tex:314–319`): `IsStronglyConvexCost`
+- `(A5)` (`top.tex:320–322`): `HasSmoothingOperator`
+- `(A4')` (`top.tex:979–980`): `HasBoundedDom`
+- `(A5')` (`top.tex:981–982`): `HasAdjointSmoothing`
+- Eqs. (1.4)–(1.5) (`top.tex:151–169`): `controlObj`, `valueFunc`
+- Eq. (2.1) (`top.tex:386–389`): `controlObj_chi_le`
+- Eq. (2.2) (`top.tex:392–394`): `IsStrongConvexCost.coercive`
+- Eqs. (2.4)–(2.5) (`top.tex:420–426`): `stateOf`, `adjointOf`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -192,12 +192,12 @@ def charFun {E : Type*} (A : Set E) (x : E) : ℝ :=
 
 /-- Definitional unfolding of `charFun`. -/
 theorem charFun_def {E : Type*} (A : Set E) :
-    (charFun A : E → ℝ) = A.indicator (fun _ ↦ (1 : ℝ)) := rfl
+    (charFun A : E → ℝ) = A.indicator (fun _ ↦ (1 : ℝ)) := by rfl
 
 /-- Pointwise evaluation of `charFun A`. -/
 @[simp, grind =]
 theorem charFun_apply {E : Type*} (A : Set E) (x : E) :
-    charFun A x = A.indicator (fun _ ↦ (1 : ℝ)) x := rfl
+    charFun A x = A.indicator (fun _ ↦ (1 : ℝ)) x := by rfl
 
 /-- `charFun A x = 1` when `x ∈ A`. -/
 theorem charFun_of_mem {E : Type*} {A : Set E} {x : E} (hx : x ∈ A) : charFun A x = 1 :=
@@ -517,7 +517,7 @@ section CostFunctionals
 def effDom (g : ℝ → EReal) : Set ℝ := {u : ℝ | g u < ⊤}
 
 /-- Definitional unfolding of `effDom`. -/
-theorem effDom_def (g : ℝ → EReal) : effDom g = {u : ℝ | g u < ⊤} := rfl
+theorem effDom_def (g : ℝ → EReal) : effDom g = {u : ℝ | g u < ⊤} := by rfl
 
 /-- Membership characterization of `effDom`. -/
 @[simp, grind =]
@@ -581,7 +581,7 @@ def realSubdiff (g : ℝ → EReal) (u : ℝ) : Set ℝ :=
 
 /-- Definitional unfolding of `realSubdiff`. -/
 theorem realSubdiff_def (g : ℝ → EReal) (u : ℝ) :
-    realSubdiff g u = TauCeti.subdifferential (LinearMap.mul ℝ ℝ) g u := rfl
+    realSubdiff g u = TauCeti.subdifferential (LinearMap.mul ℝ ℝ) g u := by rfl
 
 /-- Characterization of membership in `realSubdiff`. -/
 @[simp, grind =]
@@ -725,7 +725,7 @@ def domBound (g : ℝ → EReal) : ℝ :=
 
 /-- Definitional unfolding of `domBound`. -/
 theorem domBound_def (g : ℝ → EReal) :
-    domBound g = max 1 (sSup ((fun u : ℝ ↦ |u|) '' effDom g)) := rfl
+    domBound g = max 1 (sSup ((fun u : ℝ ↦ |u|) '' effDom g)) := by rfl
 
 /-- `0 < domBound g` and `1 ≤ domBound g`. -/
 theorem one_le_domBound (g : ℝ → EReal) : 1 ≤ domBound g :=
@@ -840,7 +840,7 @@ def costIntegral {E : Type*} [MeasurableSpace E] (μ : Measure E)
 /-- Definitional unfolding of `costIntegral`. -/
 theorem costIntegral_def {E : Type*} [MeasurableSpace E] (μ : Measure E)
     (g : ℝ → EReal) (u : Lp ℝ 2 μ) :
-    costIntegral μ g u = ((∫⁻ x, (g (u x)).toENNReal ∂μ : ℝ≥0∞) : EReal) := rfl
+    costIntegral μ g u = ((∫⁻ x, (g (u x)).toENNReal ∂μ : ℝ≥0∞) : EReal) := by rfl
 
 /-- `costIntegral μ g u` never takes `⊥`. -/
 theorem costIntegral_ne_bot {E : Type*} [MeasurableSpace E] (μ : Measure E)
@@ -941,7 +941,7 @@ theorem costIntegral_eq_coe_of_integrable {E : Type*} [MeasurableSpace E] {μ : 
   exact (costIntegral_integrable_of_ne_top hg (by
     rw [costIntegral_def, ne_eq, EReal.coe_ennreal_eq_top_iff]; exact hlt)).2.2
 
-/-- Control objective `(1.2)`:
+/-- Control objective (Eq. `(1.4)`, `top.tex:151–153`):
 $J(u, A) := \frac{1}{2}\|S(\chi_A u) - y_d\|_Y^2 + \int_\Omega (g(u(x)) + \chi_A(x)\beta(x))\,dx$.
 -/
 def controlObj {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
@@ -966,7 +966,7 @@ theorem controlObj_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     controlObj Ω S yd g β A hA u =
       (((1 / 2 : ℝ) * ‖S (chiMulCLM (volume.restrict Ω) hA u) - yd‖ ^ 2 +
         ∫ x in A, β x ∂(volume.restrict Ω) : ℝ) : EReal) +
-          costIntegral (volume.restrict Ω) g u := rfl
+          costIntegral (volume.restrict Ω) g u := by rfl
 
 /-- `controlObj` never takes `⊥`. -/
 theorem controlObj_ne_bot {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -990,7 +990,7 @@ theorem controlObj_zero {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
       (((1 / 2 : ℝ) * ‖yd‖ ^ 2 + ∫ x in A, β x ∂(volume.restrict Ω) : ℝ) : EReal) := by
   simp [controlObj_def, costIntegral_zero _ hg0]
 
-/-- Inequality `(2.1)` (`\label{eq_J_chi}`): $J(\chi_A u, A) \le J(u, A)$. -/
+/-- Inequality (2.1) (`top.tex:386–388`): $J(\chi_A u, A) \le J(u, A)$. -/
 theorem controlObj_chi_le {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     (S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y) (yd : Y)
@@ -1024,7 +1024,7 @@ theorem isSubproblemMin_iff {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
         controlObj Ω S yd g β A hA uA ≤ controlObj Ω S yd g β A hA u := by
   simp [IsSubproblemMin, isMinOn_univ_iff]
 
-/-- Associated state `(2.3)`: $y_A := S(\chi_A u_A)$. -/
+/-- Associated state `(2.4)`: $y_A := S(\chi_A u_A)$. -/
 def stateOf {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     (S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y)
@@ -1038,9 +1038,9 @@ theorem stateOf_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y)
     (A : Set (EuclideanSpace ℝ (Fin d))) (hA : NullMeasurableSet A (volume.restrict Ω))
     (uA : Lp ℝ 2 (volume.restrict Ω)) :
-    stateOf Ω S A hA uA = S (chiMulCLM (volume.restrict Ω) hA uA) := rfl
+    stateOf Ω S A hA uA = S (chiMulCLM (volume.restrict Ω) hA uA) := by rfl
 
-/-- Associated adjoint state `(2.4)`: $p_A := S^*(y_A - y_d)$. -/
+/-- Associated adjoint state `(2.5)`: $p_A := S^*(y_A - y_d)$. -/
 def adjointOf {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
     (S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y) (yd : Y)
@@ -1054,11 +1054,11 @@ theorem adjointOf_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y) (yd : Y)
     (A : Set (EuclideanSpace ℝ (Fin d))) (hA : NullMeasurableSet A (volume.restrict Ω))
     (uA : Lp ℝ 2 (volume.restrict Ω)) :
-    adjointOf Ω S yd A hA uA = S.adjoint (stateOf Ω S A hA uA - yd) := rfl
+    adjointOf Ω S yd A hA uA = S.adjoint (stateOf Ω S A hA uA - yd) := by rfl
 
 /-- Canonical $L^q(\Omega)$ representative of the adjoint state $p_A = S^*(S(\chi_A u_A) - y_d)$
 under `(A5)`. -/
-def adjointLq {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def adjointLq {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
     {S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y} {yd : Y} {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (hS : HasSmoothingOperator S yd q)
@@ -1098,7 +1098,7 @@ theorem adjointLq_coeFn {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (Filter.EventuallyEq.of_eq
       (congrArg (fun f : Lp ℝ 2 (volume.restrict Ω) ↦ ⇑f) hadj.symm))
 
-/-- Value function `(1.3)`: $J(A) := \inf_{u \in L^2(\Omega)} J(u, A)$ (evaluated in $\mathbb{R}$;
+/-- Value function `(1.5)`: $J(A) := \inf_{u \in L^2(\Omega)} J(u, A)$ (evaluated in $\mathbb{R}$;
 equal to the exact extended-real infimum under `(A1)–(A3), (A6)`). -/
 def valueFunc {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
@@ -1114,7 +1114,7 @@ theorem valueFunc_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (g : ℝ → EReal) (β : EuclideanSpace ℝ (Fin d) → ℝ)
     (A : Set (EuclideanSpace ℝ (Fin d))) (hA : NullMeasurableSet A (volume.restrict Ω)) :
     valueFunc Ω S yd g β A hA =
-      (⨅ u : Lp ℝ 2 (volume.restrict Ω), controlObj Ω S yd g β A hA u).toReal := rfl
+      (⨅ u : Lp ℝ 2 (volume.restrict Ω), controlObj Ω S yd g β A hA u).toReal := by rfl
 
 /-- Uniform lower bound on `controlObj` under `(A3), (A6)`. -/
 theorem neg_lintegral_abs_beta_le_controlObj {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}

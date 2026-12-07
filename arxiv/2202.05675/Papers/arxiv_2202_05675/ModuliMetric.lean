@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Reindex
 
 This module formalizes the $2N$-dimensional collective-coordinate moduli-space metric
 $\mathbf{g}^{\mathbf{X}\mathbf{X}}$ from Section II.E of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v1`):
+*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v2`):
 
 * **Block-tridiagonal moduli-space metric (`moduliMetricMatrix`, `moduliMetricExtended`)**:
   exact entries of the symmetric blocks $g^{xx}$, $g^{x\phi}$, and $g^{\phi\phi}$ on the
@@ -49,7 +49,7 @@ coordinates, see `ModuliMetricDet`.
 
 ## Source correspondence
 
-* `master2.tex` (`arXiv:2202.05675v1`), Section II.E,
+* `master2.tex` (`arXiv:2202.05675v2`), Section II.E,
   Eqs. (33)–(38) (lines 399–414).
 
 ## Formalization Notes

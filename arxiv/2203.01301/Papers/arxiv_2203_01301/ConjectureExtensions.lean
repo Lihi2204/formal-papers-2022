@@ -17,7 +17,7 @@ public import Papers.arxiv_2203_01301.BilateralRangeFunctions
 
 This module completes the remaining Subsection 2.2 results of *Frames of iterations and
 vector-valued model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez
-(`arXiv:2203.01301v1`):
+(`arXiv:2203.01301v3`):
 
 1. **Finite Blaschke × Interpolating Blaschke Case of Conjecture 2.13**: proof that
    `UnilateralFrameNumberConjectureFor Θ` holds whenever $\Theta \in (H^\infty)^{m \times m}$ is
@@ -514,7 +514,7 @@ private lemma exists_countable_uniformlySeparated_of_isInterpolatingBlaschke'
   · exact ⟨ℕ, inferInstance, u, z, hz, rfl⟩
 
 /-- **Finite Blaschke × Interpolating Blaschke Case of Conjecture 2.13 (lines 921–923 of
-`arXiv:2203.01301v1`)**: if $\Theta \in (H^\infty)^{m \times m}$ is a rigid matrix whose
+`arXiv:2203.01301v3`)**: if $\Theta \in (H^\infty)^{m \times m}$ is a rigid matrix whose
 determinant factors as $B_1 B_2$, where $B_1$ is a finite Blaschke product (allowing repeated
 zeros) and $B_2$ is an interpolating Blaschke product, then Conjecture 2.13
 (`UnilateralFrameNumberConjectureFor Θ`) holds. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akif Ibragimov, Ernest Zakirov, Ilya
    Indrupskiy, Daniil Anikeev, "Fundamentals in Peaceman Model for Well-Block radius For
-   Non-Linear Flows Near Well", arXiv:2203.10140, https://arxiv.org/abs/2203.10140. Original
+   Non-Linear Flows Near Well", arXiv:2203.10140v1, https://arxiv.org/abs/2203.10140v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ This module formalizes the continuous radial ODEs, 2D planar harmonic annular bo
 problems, flux conservation identities, well connection transmissibility / productivity indices,
 and two-term Forchheimer radial solutions from Ibragimov, Zakirov, Indrupskiy, and Anikeev,
 *Fundamentals in Peaceman Model for Well-Block radius For Non-Linear Flows Near Well*
-(`arXiv:2203.10140`), under standard Lean axioms.
+(`arXiv:2203.10140v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,17 +61,18 @@ and two-term Forchheimer radial solutions from Ibragimov, Zakirov, Indrupskiy, a
 
 ## Source correspondence (`AAPeaceman_Find_Arch.tex`)
 
-- Sec. 3 (eqs. `(282)`–`(295)`, `(301)`–`(306)`): `wellIndex`, `productivityIndex`,
+- Section 3 (Eqs. (3.1)–(3.5)): `wellIndex`, `productivityIndex`,
   `flowRate_eq_wellIndex_mul_div`, `radialDarcyWellIndex`, `wellIndex_planarRadialDarcyPressure`.
-- Sec. 4.1 (eqs. `(352)`–`(373)`): `darcyRadialPressure`, `darcy_pressure_drop`.
-- Sec. 4.3 (eqs. `(526)`–`(530)`, `(568)`, `(603)`–`(622)`): `planarAnnulus`,
+- Section 5.1 (Eqs. (5.1)–(5.4)): `darcyRadialPressure`, `darcy_pressure_drop`.
+- Section 5.3 (Eqs. (5.17)–(5.18), (5.26), (5.29)–(5.30), Definition 2): `planarAnnulus`,
   `planarRadialDarcyPressure`, `darcy_radial_ode_solution`, `darcy_radial_ode_unique`,
   `bvp_annulus_darcy_solution`, `planarAnnulus_dirichlet_flux_unique`,
   `annularCapacity_eq_dirichletEnergy`.
-- Sec. 4.4 (eqs. `(702)`–`(726)`, `(744)`–`(750)`, `(832)`): `forchheimerRadialPressure`,
-  `forchheimerRadialPressureSigned`, `hasDerivAt_forchheimerRadialPressure`,
-  `forchheimerRadialPressure_drop`, `forchheimer_radial_ode_solution`,
-  `forchheimer_radial_ode_unique`, `forchheimer_pressure_drop_eq`.
+- Section 5.4 (Eqs. (5.41)–(5.45)), Section 5.5 (Eqs. (5.47)–(5.48)), and Section 6.1 (Eq. (6.1)):
+  `forchheimerRadialPressure`, `forchheimerRadialPressureSigned`,
+  `hasDerivAt_forchheimerRadialPressure`, `forchheimerRadialPressure_drop`,
+  `forchheimer_radial_ode_solution`, `forchheimer_radial_ode_unique`,
+  `forchheimer_pressure_drop_eq`.
 
 ## Formalization Notes
 

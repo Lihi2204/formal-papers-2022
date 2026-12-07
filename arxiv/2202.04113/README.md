@@ -1,5 +1,7 @@
 # Physical Zero-Knowledge Proofs for Flow Free, Hamiltonian Cycles, and Many-to-Many $k$-Disjoint Covering Paths (`arXiv:2202.04113`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eammon Hart and Joshua A. McGinnis, *"Physical Zero-knowledge Proofs for Flow Free, Hamiltonian Cycles, and Many-to-many k-disjoint Covering Paths"* (`arXiv:2202.04113`), establishing perfect completeness, perfect soundness, exact perfect zero-knowledge (with witness indistinguishability and Bayesian posterior invariance), and card-complexity bounds for all three card-based protocols.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Eammon Hart and Joshua A. McGinnis, *"Physical Zero-know
 - **Title**: *Physical Zero-knowledge Proofs for Flow Free, Hamiltonian Cycles, and Many-to-many k-disjoint Covering Paths*
 - **Author(s)**: Eammon Hart, Joshua A. McGinnis
 - **Copyright**: Copyright © 2022 Eammon Hart, Joshua A. McGinnis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.04113 (`arXiv:2202.04113`)
+- **Source**: https://arxiv.org/abs/2202.04113 (`arXiv:2202.04113v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

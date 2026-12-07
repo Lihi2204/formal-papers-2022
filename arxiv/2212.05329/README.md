@@ -1,5 +1,7 @@
 # Super edge-magic total strength of some unicyclic graphs (`arXiv:2212.05329v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nayana Shibu Deepthi, *Super edge-magic total strength of some unicyclic graphs* (`arXiv:2212.05329v1`). All definitions, theorems, lemmas, corollaries, and examples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), Lemma `\label{lem:SEM}` is formalized in sharp repaired form with counterexamples to its literal wording, and Conjecture `\label{cnj:main}` is disproved (`Papers.arxiv_2212_05329.not_unicyclicSuperEdgeMagicConjecture`) via $G(7; 0, 0, 0, 0, 0, 0, 4)$.
 
 ## Source & Attribution

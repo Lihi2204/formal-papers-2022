@@ -53,7 +53,7 @@ bounds on the Gaussian overlap line in Lean with standard axioms.
 ## Source correspondence
 
 Sections 5 (`\eqref{FdefA}`, `lem:Eiint`), 6 (`lem:highpass_A_or_not`, `lem:almost_fourier_X`,
-`lem:delta`), and 9 (`lem:gradbound`, `cor:Dgradbound`) of `arXiv:2205.12250v1`.
+`lem:delta`), and 9 (`lem:gradbound`, `cor:Dgradbound`) of `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

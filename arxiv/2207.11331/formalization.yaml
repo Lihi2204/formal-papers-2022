@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2207.11331"
     source_category: "arxiv"
     arxiv: "2207.11331"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-07-22"
     updated_date: "2022-07-27"
     doi: "10.26637/mjm1003/003"

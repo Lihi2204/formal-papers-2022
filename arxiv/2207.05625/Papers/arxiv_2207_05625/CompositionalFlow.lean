@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 # Compositional S-Shaped Fractional Flows and Unit-Slope Loci
 
 This module formalizes the compositional S-shaped fractional flow framework of
-`arXiv:2207.05625v1` across $m$-component chemical composition vectors $y \in \mathbb{R}^m$,
+`arXiv:2207.05625v2` across $m$-component chemical composition vectors $y \in \mathbb{R}^m$,
 including composition-dependent inflection, unit-slope, and interior fixed-point loci together
 with quadratic Brooks–Corey viscosity constructors and non-tautology witnesses, under standard
 Lean axioms.
@@ -41,10 +41,10 @@ Lean axioms.
 
 ## Source correspondence
 
-- Source paper: `arXiv:2207.05625v1` (`Surfacecomplexx1.tex`),
-  Section 2 (, lines 233–255).
+- Source paper: `arXiv:2207.05625v2` (`Surfacecomplexx1.tex`),
+  Section 2 (Assumption 1, lines 233–255).
 - Assumption 1 and inflection / unit-slope equations
-  (, , lines 235–254):
+  (Eqs. (9)–(10), lines 235–254):
   `Papers.arxiv_2207_05625.CompSpace`, `Papers.arxiv_2207_05625.IsParamSShapedFlow`,
   `Papers.arxiv_2207_05625.IsParamSShapedFlow.map_zero`,
   `Papers.arxiv_2207_05625.IsParamSShapedFlow.map_one`,
@@ -78,7 +78,7 @@ $\lim_{s \to 1^-} \partial_s f(s, y) = 0$ on $(0, 1)$, inherited from
 when $2 / \lambda + 1 \notin \mathbb{N}$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,20 +98,20 @@ abbrev CompSpace (m : ℕ) : Type := EuclideanSpace ℝ (Fin m)
 \mathbb{R}$ with composition-dependent inflection locus $s^* : \mathbb{R}^m \to \mathbb{R}$: for
 every composition $y \in \mathbb{R}^m$, the saturation slice $s \mapsto f(s, y)$ is a canonical
 Buckley–Leverett S-shaped fractional flow with interior inflection point $s^*(y) \in (0, 1)$. -/
-def IsParamSShapedFlow {m : ℕ} (f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ)
+@[expose] def IsParamSShapedFlow {m : ℕ} (f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ)
     (sStar : EuclideanSpace ℝ (Fin m) → ℝ) : Prop :=
   ∀ y, ConservationLaw.IsSShapedFlow (fun s ↦ f s y) (sStar y)
 
 theorem isParamSShapedFlow_def {m : ℕ} (f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ)
     (sStar : EuclideanSpace ℝ (Fin m) → ℝ) :
     IsParamSShapedFlow f sStar ↔
-      ∀ y, ConservationLaw.IsSShapedFlow (fun s ↦ f s y) (sStar y) := Iff.rfl
+      ∀ y, ConservationLaw.IsSShapedFlow (fun s ↦ f s y) (sStar y) := by rfl
 
 @[simp, grind =]
 theorem isParamSShapedFlow_iff {m : ℕ} (f : ℝ → EuclideanSpace ℝ (Fin m) → ℝ)
     (sStar : EuclideanSpace ℝ (Fin m) → ℝ) :
     IsParamSShapedFlow f sStar ↔
-      ∀ y, ConservationLaw.IsSShapedFlow (fun s ↦ f s y) (sStar y) := Iff.rfl
+      ∀ y, ConservationLaw.IsSShapedFlow (fun s ↦ f s y) (sStar y) := by rfl
 
 namespace IsParamSShapedFlow
 
@@ -257,7 +257,7 @@ def unitSlopeLeftAt (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (F
   ConservationLaw.unitSlopeLeft (hf y)
 
 theorem unitSlopeLeftAt_def (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (Fin m)) :
-    unitSlopeLeftAt hf y = ConservationLaw.unitSlopeLeft (hf y) := rfl
+    unitSlopeLeftAt hf y = ConservationLaw.unitSlopeLeft (hf y) := by rfl
 
 /-- Membership of the left unit-slope state `unitSlopeLeftAt hf y` in $(0, s^*(y))$. -/
 theorem unitSlopeLeftAt_mem (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (Fin m)) :
@@ -294,7 +294,7 @@ def unitSlopeRightAt (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (
   ConservationLaw.unitSlopeRight (hf y)
 
 theorem unitSlopeRightAt_def (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (Fin m)) :
-    unitSlopeRightAt hf y = ConservationLaw.unitSlopeRight (hf y) := rfl
+    unitSlopeRightAt hf y = ConservationLaw.unitSlopeRight (hf y) := by rfl
 
 /-- Membership of the right unit-slope state `unitSlopeRightAt hf y` in $(s^*(y), 1)$. -/
 theorem unitSlopeRightAt_mem (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (Fin m)) :
@@ -336,7 +336,7 @@ def fixedPointAt (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (Fin 
   ConservationLaw.fixedPoint (hf y)
 
 theorem fixedPointAt_def (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (Fin m)) :
-    fixedPointAt hf y = ConservationLaw.fixedPoint (hf y) := rfl
+    fixedPointAt hf y = ConservationLaw.fixedPoint (hf y) := by rfl
 
 /-- Membership of the interior fixed point `fixedPointAt hf y` in $(0, 1)$. -/
 theorem fixedPointAt_mem (hf : IsParamSShapedFlow f sStar) (y : EuclideanSpace ℝ (Fin m)) :

@@ -81,7 +81,7 @@ lemma isAdmissiblePhaseG_def (S : TrafficSignal) (t : ℝ) (x : StateVec) (a : �
         (∀ r ∈ Set.Icc t T, odeTraj t x a r ∈ spatialDomain S) ∧
         dCoord (odeTraj t x a T) = S.dStar ∧
         ∀ r ∈ Set.Ico t T, S.dStar < dCoord (odeTraj t x a r)) := by
-  rw [IsAdmissiblePhaseG]
+  have _ := S; rw [IsAdmissiblePhaseG]
 
 @[simp, grind =] lemma isAdmissiblePhaseG_iff {S : TrafficSignal} {t : ℝ} {x : StateVec}
     {a : ℝ → ℝ} {T : ℝ} :
@@ -104,12 +104,12 @@ def phaseGValue (S : TrafficSignal) (x : StateVec) : ℝ :=
 
 lemma phaseGCost_def (S : TrafficSignal) (x : StateVec) (t T : ℝ) (a : ℝ → ℝ) :
     phaseGCost S x t T a = ∫ r in t..T, runningCost S (odeTraj t x a r) (a r) := by
-  rw [phaseGCost]
+  have _ := S; rw [phaseGCost]
 
 lemma phaseGValue_def (S : TrafficSignal) (x : StateVec) :
     phaseGValue S x =
       sInf {c : ℝ | ∃ a T, IsAdmissiblePhaseG S 0 x a T ∧ c = phaseGCost S x 0 T a} := by
-  rw [phaseGValue]
+  have _ := S; rw [phaseGValue]
 
 @[simp, grind =] lemma phaseGCost_apply (S : TrafficSignal) (x : StateVec) (t T : ℝ)
     (a : ℝ → ℝ) :
@@ -171,7 +171,7 @@ lemma phaseGUniformBound_def (S : TrafficSignal) :
       (S.c1 * S.beta + S.c2 * S.beta ^ 2 + S.c3) *
         (S.vBar / S.beta + 2 * (S.dBar - S.dStar) / S.vBar +
           4 * Real.sqrt ((S.dBar - S.dStar) / S.beta)) := by
-  rw [phaseGUniformBound]
+  have _ := S; rw [phaseGUniformBound]
 
 theorem phaseGUniformBound_nonneg (S : TrafficSignal) : 0 ≤ phaseGUniformBound S := by
   rw [phaseGUniformBound_def]

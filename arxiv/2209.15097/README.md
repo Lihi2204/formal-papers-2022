@@ -1,14 +1,16 @@
 # Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data
 
-Lean 4 formalization of *Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data* (`arXiv:2209.15097v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data* (`arXiv:2209.15097v2`).
 
 ## Formalization Notes
 
-All entries below apply to the compiled source `MAIN.tex` of *Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data* (`arXiv:2209.15097v1`, Yubo Zhuang, Xiaohui Chen, Yun Yang).
+All entries below apply to the compiled source `MAIN.tex` of *Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data* (`arXiv:2209.15097v2`, Yubo Zhuang, Xiaohui Chen, Yun Yang).
 
 ### 1. Objective Value Equality in Isotropic Equivalence (`prop:asdp_to_sdp`)
 
-- **Source location**: `MAIN.tex`, Section 3.1, Proposition 1 (`prop:asdp_to_sdp`), lines 568–570 (`arXiv:2209.15097v1`).
+- **Source location**: `MAIN.tex`, Section 3.1, Proposition 1 (`prop:asdp_to_sdp`), lines 568–570 (`arXiv:2209.15097v2`).
 - **Note**: The proposition states that when `\Sigma_k = \sigma^2 I_p` for all `k \in [K]`, the maximum `M₁` of the $K$-means SDP (`eqn:kmeans_sdp`) and the maximum `M₂` of the isotropic LA-SDP (`eqn:kmeans_asdp`; referenced as `eqn:kmeans_sdp` on line 569) satisfy `M₁ = M₂`. Because `laSimMatrix (σ² • I_p) X` carries the constant diagonal-and-determinant shift `-log(σ^{2p}) - (1/2) σ⁻² (‖X_i‖² + ‖X_j‖²)` relative to `σ⁻² (Xᵀ X)_{ij}`, the two objectives are related by the affine identity
   $$M_2 = \sigma^{-2} M_1 - n p \log(\sigma^2) - \sigma^{-2} \operatorname{tr}(X^\top X),$$
   so `M₁ = M₂` fails in general whenever `X ≠ 0` or `σ ≠ 1`.
@@ -17,14 +19,14 @@ All entries below apply to the compiled source `MAIN.tex` of *Likelihood Adjuste
 
 ### 2. Direction of Monotonicity in iLA-SDP (`rem:mono`)
 
-- **Source location**: `MAIN.tex`, Section 3.2, Remark 5 (`rem:mono`), lines 664–667 (`arXiv:2209.15097v1`).
+- **Source location**: `MAIN.tex`, Section 3.2, Remark 5 (`rem:mono`), lines 664–667 (`arXiv:2209.15097v2`).
 - **Note**: Referring to `thm:lasdp` (lines 660–662, which states that Algorithm 1 monotonically maximizes the log-likelihood objective), the remark states that *"the objective values are non-increasing over the iterations"*, reversing the direction of monotonicity (`"non-increasing"` rather than `"non-decreasing"`).
 - **Lean counterexample**: `Papers.arxiv_2209_15097.errata_rem_mono_strict_increase_witness` in `Papers/arxiv-2209.15097/AlternatingMax.lean` exhibits an explicit `IsILASDPTrace` (`p = 1`, `n = 4`, `K = 2`, `X = ![!₂[-10], !₂[-8], !₂[8], !₂[10]]`) with positive-definite covariance iterates and positive cluster weights whose objective strictly increases from iteration `0` to iteration `1`: `ilaspObjective X (Z 0) (Sigma 0) < ilaspObjective X (Z 1) (Sigma 1)`. (`exists_covUpdate_strict_improvement_witness` also exhibits strict increase of a single covariance update step.)
 - **Amended formalization**: `ilaspObjective_step_le` and `thm_lasdp_monotone` in `Papers/arxiv-2209.15097/AlternatingMax.lean` establish that `s ↦ ilaspObjective X (Z s) (Sigma s)` is monotonically non-decreasing (`s₁ ≤ s₂ → obj(s₁) ≤ obj(s₂)`).
 
 ### 3. Hypotheses and Scaling Factor in Covariance Separation (`lem:sepa2`)
 
-- **Source location**: `MAIN.tex`, Appendix A.5.3, Lemma 8 (`lem:sepa2`), lines 1203–1214 and lines 1312–1331 (`arXiv:2209.15097v1`).
+- **Source location**: `MAIN.tex`, Appendix A.5.3, Lemma 8 (`lem:sepa2`), lines 1203–1214 and lines 1312–1331 (`arXiv:2209.15097v2`).
 - **Discrepancies**:
   1. *Constant upper bound (`C < 1`)*: Because `min (D_{(k,l)}, D_{(l,k)}) ≤ 1` holds for every pair of positive-definite covariance matrices (`min_klDivEigRatio_le_one`), the hypothesis `min_{k ≠ l} D_{(k,l)} ≥ C (1 + log n / p + p / n)` is uninhabited whenever `C ≥ 1` (`K ≥ 2`, `p ≥ 1`, `n ≥ 2`); distinct constants `C₁ < 1` (separation threshold) and `C₂ > 0` (failure probability coefficient) are required.
   2. *Omitted cluster-size lower bound*: Without a minimum cluster-size bound (such as `n / (2 K) ≤ |G_l^*|` or `8 ≤ |G_l^*|`), a singleton cluster `|G_1^*| = 1` satisfies `min_{k ≠ l} D_{(k,l)} ≥ C (1 + log n / p + p / n)` for any `C` with `C (1 + log n / p + p / n) < 1`, while the within-block similarity difference equals `log |\Sigma_0| - log |\Sigma_1| < 0` deterministically for every sample outcome (`P(...) = 0 < 1 - C K² / n`).
@@ -36,7 +38,7 @@ All entries below apply to the compiled source `MAIN.tex` of *Likelihood Adjuste
 
 ### 4. Tail Direction, Index Set, Absolute Value, and Hypotheses in Center Separation (`lem:sepa1`)
 
-- **Source location**: `MAIN.tex`, Appendix A.5.3, Lemma 9 (`lem:sepa1`), lines 1216–1241 (`arXiv:2209.15097v1`).
+- **Source location**: `MAIN.tex`, Appendix A.5.3, Lemma 9 (`lem:sepa1`), lines 1216–1241 (`arXiv:2209.15097v2`).
 - **Discrepancies**:
   1. *Probability direction (line 1234)*: The display states `P(...) ≤ C K^3 / n^δ` for the favorable separation event instead of `≥ 1 - C K^3 / n^δ` (or `≤ C K^3 / n^δ` for the complement failure event).
   2. *Index domain `(k, l, l') ≠ (k, k, k)` (line 1233)*: Allowing diagonal pairs `l' = l` with `k ≠ l` makes the sample-mean Mahalanobis difference vanish identically, so the left-hand side is `-(2 / n_l) |[A_{l, G_l G_l} 1_{G_l}]_j - [A_{k, G_l G_l} 1_{G_l}]_j| ≤ 0` while the right-hand side `(2 / n_l) p - r_{k,l,l}` is strictly positive for large `p`, causing deterministic failure (`P(...) = 0`). The intended quantification is over `l ≠ l'` (`l' ≠ l`, off-diagonal blocks).
@@ -51,14 +53,14 @@ All entries below apply to the compiled source `MAIN.tex` of *Likelihood Adjuste
 
 ### 5. Unbounded-`δ` Exponent Regime in Exact Recovery (`thm:main_thm`)
 
-- **Source location**: `MAIN.tex`, Section 3.1, Theorem 2 (`thm:main_thm`), lines 574–592, and Appendix A.5.3, lines 1127–1157 (`arXiv:2209.15097v1`).
+- **Source location**: `MAIN.tex`, Section 3.1, Theorem 2 (`thm:main_thm`), lines 574–592, and Appendix A.5.3, lines 1127–1157 (`arXiv:2209.15097v2`).
 - **Note**: The theorem allows arbitrary `δ > 0`, `β ∈ (0, 1)`, and `η ∈ (0, 1)` subject only to `(H1)–(H5)` without a joint upper bound relating `(1 + δ) log n` to `p` and `n` (such as `(1 + δ) log n ≤ min(p / 2000, √n / 7)`). Because `(H1)` and `(H3)–(H5)` do not prevent holding `(p, n, M)` fixed once `m ≥ 16` and `δ ≥ 1` while `(H2)` grows as `β² / (1 - β)² = (k - 1)² → +∞` with `β = 1 - k⁻¹` and centroid separation `Δ² = O(k⁴ log n)` satisfies `(H4)` for any prescribed constants `C₁, …, C₇ > 0` (`C₃ < 1`), letting `δ = (k - 1)² C₂ √M / 2 → +∞` drives `1 - C₇ K³ n^{-δ}` closer to `1` than the fixed-dimension probability `P(E_rect) ≳ c_coord^{np} k^{-8np}` of a Gaussian box event on which a feasible rank-2 perturbation `mainPerturbZ` strictly outperforms `Z^*` and every feasible family summing to `Z^*`. Consequently, literal `thm:main_thm` fails for large `δ` whenever `C₁, …, C₇ > 0` and `C₃ < 1`.
 - **Lean counterexample**: `Papers.arxiv_2209_15097.errata_thm_main_thm_unbounded_delta_counterexample` (`Papers/arxiv-2209.15097/ErrataMainCounterexample.lean`, using `ErrataMainPerturbation.lean`, `ErrataMainBox.lean`, and `ErrataMainEvent.lean`) proves that for every `C₁, …, C₇ > 0` with `C₃ < 1`, there exist a heterogeneous 2-cluster GMM and parameters `(δ, β, η)` satisfying every literal hypothesis `(H1)–(H5)` of `thm:main_thm`, yet both the unique-maximizer exact recovery event (`Zhat = Z^*`) and the weaker partition-sum maximizer event (`∑ k, Zhat_k = Z^*`) have probability strictly less than `1 - C₇ K³ n^{-δ}`.
 - **Amended formalization**: `thm_main_thm`, `thm_main_thm_explicit`, `thm_main_thm_explicit_cubic`, and `thm_main_thm_bm` (`Papers/arxiv-2209.15097/ExactRecovery.lean`) prove exact recovery for every `0 < δ` under `(1 + δ) log n ≤ min(p / 2000, √n / 7)` (inhabited at `δ = 2 > 1` on non-isotropic heterogeneous covariances by `exists_thm_main_thm_regime_witness`), while `thm_main_thm_of_delta_le_four` and `thm_main_thm_bm_of_delta_le_four` prove that on the bounded regime `0 < δ ≤ 4` strengthening `C₃` in `(H5)` from `99 / 100` to `19999 / 20000 < 1` forces `(1 + δ) log n ≤ min(p / 2000, √n / 7)` automatically with no extra hypothesis beyond `(H1)–(H5)`.
 
 ### 6. Dimension Exponent in GMM Log-Likelihood (`MAIN.tex`, Section 2)
 
-- **Source location**: `MAIN.tex`, Section 2, inline log-likelihood display (`\ell((G_k, \mu_k, \Sigma_k)_{k=1}^K \mid \mathbf{X})`), lines 472–473 (`arXiv:2209.15097v1`).
+- **Source location**: `MAIN.tex`, Section 2, inline log-likelihood display (`\ell((G_k, \mu_k, \Sigma_k)_{k=1}^K \mid \mathbf{X})`), lines 472–473 (`arXiv:2209.15097v2`).
 - **Note**: The source display writes `-\sum_{k=1}^K \frac{|G_k|}{2} \log(2\pi |\Sigma_k|)` rather than `-\sum_{k=1}^K \frac{|G_k|}{2} \log((2\pi)^p |\Sigma_k|)` (omitting the dimension exponent `p` on `2\pi` when `p ≠ 1`). Because `2\pi` is independent of `(G, \mu, \Sigma)`, this shifts `\ell` by an additive constant (`\frac{n(p - 1)}{2} \log(2\pi)`) independent of model parameters and leaves centroid profiling (`profileLogLik`) and all optimization and recovery results unaffected.
 - **Lean formalization**: `gmmLogLik` in `Papers/arxiv-2209.15097/Model.lean` faithfully transcribes the literal formula in `MAIN.tex` lines 472–473, and `two_mul_gmmLogLik_add_eq_profileLogLik_sub`, `gmmLogLik_le_profileLogLik`, and `gmmLogLik_eq_profileLogLik_iff` establish the exact profiling identity with offset `(n : ℝ) * Real.log (2 * Real.pi)`.
 
@@ -67,7 +69,7 @@ All entries below apply to the compiled source `MAIN.tex` of *Likelihood Adjuste
 - **Title**: *Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data*
 - **Author(s)**: Yubo Zhuang, Xiaohui Chen, Yun Yang
 - **Copyright**: Copyright © 2022 Yubo Zhuang, Xiaohui Chen, Yun Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.15097 (`arXiv:2209.15097v1`); arXiv stat.ML (2022)
+- **Source**: https://arxiv.org/abs/2209.15097 (`arXiv:2209.15097v2`); arXiv stat.ML (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,7 +80,7 @@ All entries below apply to the compiled source `MAIN.tex` of *Likelihood Adjuste
 - **Formalized scope**:
   - Sections 2, 3, and 4 (`sec:likelihood_model`, `subsec:LA-SDP_oracle`, `subsec:LA-SDP_feasible`, `subsec:connections`, `sec:real_data`) together with the full Appendix A.5.3 exact-recovery proof (`appendix:proof`).
   - The main exact-recovery theorem (`thm:main_thm`, `thm_main_thm`, `thm_main_thm_explicit`, `thm_main_thm_explicit_cubic`) and its Burer–Monteiro corollary (`thm_main_thm_bm`) are formalized for every `0 < δ` under the repaired sample-size cap `(1 + δ) log n ≤ min (p / 2000) (√n / 7)` with explicit verified universal constants `C₁ = 500`, `C₂ = 1 / 20`, `C₃ = 99 / 100`, `C₄ = 10`, `C₅ = 100`, `C₆ = 100`, `C₇ = 28` (and tighter quadratic tail `16 K² n^{-δ}`). Condition `(H2)` (`C₂`) is unused in this proof and omitted from the explicit versions (`thm_main_thm_explicit`, `thm_main_thm_explicit_cubic`, `thm_main_thm_bm`). On the bounded regime `0 < δ ≤ 4` (including `δ = 2 > 1`), `thm_main_thm_of_delta_le_four` and `thm_main_thm_bm_of_delta_le_four` derive the exponent cap automatically from `(H5)` with `C₃ = 19999 / 20000 < 1` and no extra hypotheses beyond `(H1)–(H5)`.
-  - Five mathematical statements in `arXiv:2209.15097v1` (`prop:asdp_to_sdp`, `rem:mono`, `lem:sepa2`, `lem:sepa1`, and `thm:main_thm`) require repairs relative to their literal source text; compiling counterexamples on genuine carriers and sharp amended theorems are documented in `## Formalization Notes`.
+  - Five mathematical statements in `arXiv:2209.15097v2` (`prop:asdp_to_sdp`, `rem:mono`, `lem:sepa2`, `lem:sepa1`, and `thm:main_thm`) require repairs relative to their literal source text; compiling counterexamples on genuine carriers and sharp amended theorems are documented in `## Formalization Notes`.
 - **Out of scope**: Empirical simulation benchmarks, numerical plots, real-data experiments, heuristic algorithm variants, and narrative discussion in Section 5 (`sec:discuss`) and Appendices A.1–A.4 (`MAIN.tex` lines 880–1056) contain no mathematical proofs and are not formalized.
 
 ## Section-to-Module Mapping

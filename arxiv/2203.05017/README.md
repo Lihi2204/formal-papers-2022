@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.05017v1`: *Asymmetric Duffing oscillator: jump manifold and border set*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jan Kyzioł and Andrzej Okniński, *Asymmetric Duffing oscillator: jump manifold and border set*, `arXiv:2203.05017v1` (2022-03-06), published in *Nonlinear Dynamics and Systems Theory* 23 (1) (2023) 46–57, compiled from `Duffing1-2-3-v6b.tex`.
 
 ## Formalization Notes

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 Self-adaptive forward-reflected-anchored-backward splitting method, step-size positivity and
 convergence, iterate boundedness, strong convergence to $P_{\mathrm{zer}(S + T)}(\hat{v})$ on
 general real Hilbert spaces, and the forward-backward stopping-criterion characterization under
-standard Lean axioms in Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`,
+standard Lean axioms in Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v1`,
 `IRST.tex`):
 
 1. **Self-adaptive anchored FRB state, iterate sequence, and step-size sequence**:
@@ -73,7 +73,7 @@ standard Lean axioms in Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`):
 - Algorithm 3.2 and Eqs. (3.1)-(3.2) (`IRST.tex:199-212`): `anchoredFRBState`,
   `anchoredFRBState_def`, `anchoredFRBState_zero`, `anchoredFRBState_succ`, `anchoredFRBSeq`,
   `anchoredFRBSeq_def`, `anchoredFRBSeq_zero`, `anchoredFRBSeq_one`, `anchoredFRBSeq_add_two`,

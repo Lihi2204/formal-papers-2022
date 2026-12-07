@@ -1,5 +1,7 @@
 # The Tight Spanning Ratio of the Rectangle Delaunay Triangulation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **arXiv:2211.11987v1** (*The Tight Spanning Ratio of the Rectangle Delaunay Triangulation*) by Andrè van Renssen, Yuan Sha, Yucheng Sun, and Sampson Wong, proving unconditionally under standard Lean axioms that the spanning ratio of the rectangle Delaunay triangulation for any axis-aligned rectangle of aspect ratio $A \ge 1$ is at most $\sqrt{2}\sqrt{1 + A^2 + A\sqrt{1 + A^2}}$.
 
 ## Source & Attribution

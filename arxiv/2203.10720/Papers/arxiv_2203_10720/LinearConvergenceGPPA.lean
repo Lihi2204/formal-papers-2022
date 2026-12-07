@@ -19,7 +19,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 This module formalizes Section 5.2 ("Linear convergence of generalized proximal point
 algorithms") of Hui Ouyang, *Linear Convergence of Generalized Proximal Point Algorithms for
-Monotone Inclusion Problems* (`arXiv:2203.10720v1`), under standard Lean axioms:
+Monotone Inclusion Problems* (`arXiv:2203.10720v2`), under standard Lean axioms:
 
 - **Q-linear and R-linear convergence under metric subregularity**, proving local Q-linear,
   R-linear, and geometric decay when $J_{c_k A} x_k \to \bar{x}$, the $\lambda_k \equiv 1$ rate
@@ -54,7 +54,7 @@ Monotone Inclusion Problems* (`arXiv:2203.10720v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2203.10720v1`,
+Anchored to `main.tex` (`arXiv:2203.10720v2`,
 , lines 1589–1893):
 -  (`main.tex:1594–1662`): `gppa_qLinear_of_metricSub`,
   `gppa_qLinear_of_metricSub_singleton`, `gppa_convergesQLinearlyTo_of_metricSub_singleton`,
@@ -80,7 +80,7 @@ Anchored to `main.tex` (`arXiv:2203.10720v1`,
 
 ## Formalization Notes
 
-One statement discrepancy in Section 5.2 of `arXiv:2203.10720v1` is documented with compiling
+One statement discrepancy in Section 5.2 of `arXiv:2203.10720v2` is documented with compiling
 counterexamples and repaired forms:
 - (i) (`main.tex:1674–1695`, proof lines 1711–1715): assumes
   $\mathcal{H} = \mathbb{R}^n$ and metric subregularity of $A$ at $\bar{x} \in \mathrm{zer}\, A$,

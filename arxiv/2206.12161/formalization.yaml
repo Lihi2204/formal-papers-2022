@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2206.12161"
     source_category: "arxiv"
     arxiv: "2206.12161"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2022-06-24"
     doi: "10.1007/s00440-023-01242-4"
     venue: "Probability Theory and Related Fields"

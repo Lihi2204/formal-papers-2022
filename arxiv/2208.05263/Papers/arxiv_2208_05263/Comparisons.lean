@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalizes the analytical uniform-degree-of-freedom (`uDOF` and `generalUDOF`) a
 comparisons between the proposed `(4r)`-, `(4r+1)`-, and `(4r+3)`-Type low-redundancy arrays and
 the Table I baseline families in Remarks 1–3 of Shidong Zhang, Zhengchun Zhou, Guolong Cui, Xiaohu
 Tang, and Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-Estimation" (`arXiv:2208.05263v1`).
+Estimation" (`arXiv:2208.05263v3`).
 
 ## Main declarations
 
@@ -72,7 +72,7 @@ Estimation" (`arXiv:2208.05263v1`).
 
 ## Formalization Notes
 
-- In `arXiv:2208.05263v1`, Remark 2, Item 1 (line 1012) states that `(4r+1)`-Type 1 decreases all of
+- In `arXiv:2208.05263v3`, Remark 2, Item 1 (line 1012) states that `(4r+1)`-Type 1 decreases all of
   the first three weights relative to known `(4r+1)`-Type arrays; because `(4r+1)`-Type 1 has
   weights `(2r - 2, 2r - 3, 2r - 5)` for `r ≥ 5` (see `ModOneArrays`), it strictly decreases
   `\omega(1)` against all three prior `(4r+1)`-Type arrays and strictly decreases all three weights

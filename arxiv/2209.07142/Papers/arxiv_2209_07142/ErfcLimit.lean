@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ Built on `Papers.arxiv_2209_07142.ErfcAsymp`, this module formalizes the element
 Laplace/Gaussian vanishing-viscosity limits, ratio and weighted Gaussian/`paperErfc` limits for
 `P_ε = |x - p| / √(2tε)` and `Q_ε = |x - q| / √(2tε)` as `ε → 0⁺`, and the explicit Case 1
 (`u_a < 0`, `u_b > 0`, `x < a`) appendix limit evaluations in Abhishek Das's paper
-`arXiv:2209.07142v1`.
+`arXiv:2209.07142v2`.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ From `Interaction_between_two_delta_waves.tex`:
 
 ## Formalization Notes
 
-In Appendix Item 2 (lines 2936 and 2942 of `arXiv:2209.07142v1`), the intermediate step for the
+In Appendix Item 2 (lines 2936 and 2942 of `arXiv:2209.07142v2`), the intermediate step for the
 limits involving `C_ε` and `D_ε` writes `f(B_ε)` where `f(C_ε)` and `f(D_ε)` are intended; the
 resulting limit values `0` are unaffected and proved directly for every `p` with
 `|x - a| < |x - p|` in `tendsto_scaled_exp_mul_other_paperErfc_exp_abs_zero`.

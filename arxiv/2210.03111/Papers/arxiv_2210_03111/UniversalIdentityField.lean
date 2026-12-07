@@ -18,7 +18,7 @@ public import Papers.arxiv_2210_03111.DeformedBC
 
 This module completes **Theorem 8.5** (`\label{universal e}`, `main.tex:2633-2699`) of Maali
 Alkadhem and Misha Feigin, *Commutativity equations and their trigonometric solutions*
-(`arXiv:2210.03111v2`), under standard Lean axioms, covering:
+(`arXiv:2210.03111v1`), under standard Lean axioms, covering:
 
 - **Cases (1) and (2)** (`isIdentityFieldAt_universal_f4_and_projections_case1`,
   `isIdentityFieldAt_universal_f4_and_projections_case2`,

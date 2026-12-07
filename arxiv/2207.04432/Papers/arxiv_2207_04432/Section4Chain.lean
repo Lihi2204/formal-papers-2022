@@ -21,21 +21,21 @@ import Mathlib.Tactic.Ring
 This module formalizes the Section 4 chain lemmas (`Proof of Main Theorem`) of Zhou, Tan, and
 Xia (`arXiv:2207.04432`):
 
-- **Lemma 4.1** (`\label{lem1}`, `lemma4_1_exists_u`): Existence of $u \in V_{\mu-2}$ with
+- **Lemma 4.1** (`main.tex:373–375`, `lemma4_1_exists_u`): Existence of $u \in V_{\mu-2}$ with
   $X_0^+ \cdot u = w$.
-- **Corollary 4.2** (`\label{cor1}`, `corollary4_2_coeffs`): Scalar proportionality
+- **Corollary 4.2** (`main.tex:389–391`, `corollary4_2_coeffs`): Scalar proportionality
   $X_k^+ \cdot u = a_k w$ and $X_0^+ H_m \cdot u = b_m w$.
 - **TikZ Chain Diagrams 1 & 2** (`diagram1_chain_relations`, `diagram2_chain_relations`):
   Non-vanishing and chain actions
   $u \in V_{\mu-2} \xrightarrow{X_0^+} w \in V_\mu \xrightarrow{X_0^+} w_1 \in V_{\mu+2}$
   and $v \in V_{\mu+2} \xrightarrow{X_0^-} w \in V_\mu \xrightarrow{X_0^-} w_{-1} \in V_{\mu-2}$.
-- **Lemma 4.3** (`\label{lem2}`, `lemma4_3_xPlus_w`): $X_n^+ \cdot w = c_n w_1$ for all
+- **Lemma 4.3** (`main.tex:445–447`, `lemma4_3_xPlus_w`): $X_n^+ \cdot w = c_n w_1$ for all
   $n \in \mathbb{N}$.
-- **Proposition 4.4** (`\label{prop1}`, `proposition4_4_h_w1`): $w_1$ is a common eigenvector for
+- **Proposition 4.4** (`main.tex:471–473`, `proposition4_4_h_w1`): $w_1$ is a common eigenvector for
   all $H_n$ ($n \in \mathbb{N}$).
 - **Proposition 4.5** (`proposition4_5_minus_and_h_wm1`): Dual statements
   $X_n^- \cdot w = f_n w_{-1}$ and $H_k \cdot w_{-1} = g_k w_{-1}$.
-- **Lemma 4.6 & Proposition 4.7** (`\label{prop2}`, `lemma4_6_w2`,
+- **Lemma 4.6 & Proposition 4.7** (`main.tex:582–591`, `lemma4_6_w2`,
   `proposition4_7_common_eigenvector`): Every $w_n$ ($n \in \mathbb{Z}$) is a common eigenvector
   for all $H_k$ ($k \in \mathbb{N}$).
 -/
@@ -100,9 +100,10 @@ theorem lemma4_1_exists_u (hsimp : IsSimpleModule YangianSl2 V)
   refine ⟨c⁻¹ • u₁, (sl2WeightSpace V (μ - 2)).smul_mem c⁻¹ hu₁_mem, ?_⟩
   rw [y_smul_c_smul, ← hc, smul_smul, inv_mul_cancel₀ hc_ne, one_smul]
 
-/-- **Corollary 4.2**: Under the hypotheses of Lemma 4.1, for all
-$k, m \in \mathbb{N}$, $X_k^+ \cdot u = a_k w$ and $X_0^+ H_m \cdot u = b_m w$ for scalars
-$a_k, b_m \in \mathbb{C}$. -/
+/-- **Corollary 4.2** (`main.tex:389–391`): Under the hypotheses of Lemma 4.1, for all
+$k, m \in \mathbb{N}$ (matching the $\mathbb{N}$-indexed Yangian generators of `main.tex:134`,
+where `main.tex:390` prints $\mathbb{Z}$), $X_k^+ \cdot u = a_k w$ and
+$X_0^+ H_m \cdot u = b_m w$ for scalars $a_k, b_m \in \mathbb{C}$. -/
 theorem corollary4_2_coeffs {μ : ℂ} {w u : V}
     (hws : sl2WeightSpace V μ = Submodule.span ℂ {w})
     (hu : u ∈ sl2WeightSpace V (μ - 2)) (k : ℕ) :
@@ -719,7 +720,7 @@ theorem lemma4_6_w2 {μ : ℂ} {w u : V}
     (∀ k : ℕ, ∃ d : ℂ, sl2H k • chainVec w 2 = d • chainVec w 2) :=
   ⟨(chain_nat_prop hws hu hu_w 1).1, (chain_nat_prop hws hu hu_w 2).2⟩
 
-/-- **Proposition 4.7** (`\label{prop2}`, `main.tex`, lines 589–591):
+/-- **Proposition 4.7** (`main.tex:589–591`):
 Every $w_n$ ($n \in \mathbb{Z}$) is a common eigenvector for all $H_k$ ($k \in \mathbb{N}$). -/
 theorem proposition4_7_common_eigenvector {μ : ℂ} {w u v : V}
     (hws : sl2WeightSpace V μ = Submodule.span ℂ {w})

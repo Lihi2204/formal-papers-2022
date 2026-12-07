@@ -29,7 +29,7 @@ coefficient in $d_{\mathrm{ERD}}(\theta) = 0.367 \cos^2(\theta) d_{\mathrm{FA}}$
 $\mathcal{G}^{\mathrm{nb}}(1 / 2) \in (0.993, 0.994)$, and the concrete 5G NR n260
 ($f_{\mathrm{c}} = 39\text{ GHz}, N = 64$) joint non-vacuity witness from Section V of
 Deshpande et al., *A wideband generalization of the near-field region for extremely large
-phased-arrays* (`arXiv:2206.14323v1`).
+phased-arrays* (`arXiv:2206.14323v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ phased-arrays* (`arXiv:2206.14323v1`).
 
 ## Source correspondence
 
-* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v1`):
+* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v2`):
   - Section III effective Rayleigh distance (`L727`): `fresnelGainNb_sqrt_two_lt`,
     `existsUnique_fresnelGainNb_eq`, `gamma2Erd`, `effectiveRayleighDist`,
     `effectiveRayleighDist_eq_fraunhoferDist_mul`, `fresnelGainNb_sq_ge_taylor`,

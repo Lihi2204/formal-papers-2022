@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2211.01841"
     source_category: "arxiv"
     arxiv: "2211.01841"
+    arxiv_version: "v1"
     doi: "10.4204/EPTCS.372.26"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

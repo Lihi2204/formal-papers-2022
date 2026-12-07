@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaan Ul Haque, Vivek Borkar,
-   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v1),
+   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v2),
    https://arxiv.org/abs/2206.03328. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Constructs genuine-carrier counterexamples on `ProbabilityTheory.WeightedSupFun`
 `Matrix.IsUnichain`, `MeasureTheory.IsMartingaleDifference`,
 `ProbabilityTheory.IsUnichainMDP`, and `Papers.«arxiv-2206.03328».CoupledMarkovSA`
 documenting five mathematical statement discrepancies in the compiled source of
-`arXiv:2206.03328v1` (`main.tex`, lines 1–473):
+`arXiv:2206.03328v2` (`main.tex`, lines 1–473):
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ documenting five mathematical statement discrepancies in the compiled source of
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.03328v1`):
+* `main.tex` (`arXiv:2206.03328v2`):
   * Section 2.2 (lines 129–130, 137, 143–144) and Section 3 (`\label{fixed_point}`, line 189):
     `Papers.«arxiv-2206.03328».counterexample_literal_line143_drift_mismatch`.
   * Section 3 (lines 198–201, eq. (8)), Section 3 (`\label{inequality_b}`, lines 238–248), and

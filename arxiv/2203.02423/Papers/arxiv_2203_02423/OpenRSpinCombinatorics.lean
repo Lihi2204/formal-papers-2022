@@ -58,7 +58,7 @@ This module formalizes the combinatorial results in Section 4 of Gross, Kelly, a
   multiset partitions of $I$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_02423
 
@@ -69,7 +69,7 @@ open scoped BigOperators Nat
 /-- Selection rule for primary genus-zero open $r$-spin invariants with $k + 1$ boundary
 marked points of twist $r - 2$ and internal twist multiset `a` (Theorem 4.1 of
 Gross–Kelly–Tessler, `arXiv:2203.02423`). -/
-def openRSpinSelection (r k : ℕ) (a : Multiset ℕ) : Prop :=
+@[expose] def openRSpinSelection (r k : ℕ) (a : Multiset ℕ) : Prop :=
   (∀ x ∈ a, x ≤ r - 1) ∧
     ((r - 2 : ℤ) * k + 2 * (a.sum : ℤ) = (r : ℤ) * (2 * (a.card : ℤ) + k - 2))
 
@@ -126,7 +126,7 @@ instance instDecidableOpenRSpinSelection (r k : ℕ) (a : Multiset ℕ) :
 /-- Closed formula for the primary genus-zero open $r$-spin invariant
 $\langle \prod_{i=1}^l \tau_0^{a_i} \sigma^{k+1} \rangle^{\frac{1}{r}, o}$
 (Theorem 4.1 of Gross–Kelly–Tessler, `arXiv:2203.02423`, after Buryak–Clader–Tessler). -/
-def openRSpinInvariant (r k : ℕ) (a : Multiset ℕ) : ℚ :=
+@[expose] def openRSpinInvariant (r k : ℕ) (a : Multiset ℕ) : ℚ :=
   if openRSpinSelection r k a then
     ((k + a.card - 1).factorial : ℚ) / ((- (r : ℚ)) ^ ((a.card : ℤ) - 1))
   else 0
@@ -202,7 +202,7 @@ theorem openRSpinInvariant_ne_zero_bounds {r k : ℕ} {a : Multiset ℕ} (hr : 2
   omega
 
 /-- Multiset induced by a finite tuple `a : Fin l → α`. -/
-def multisetOfFn {l : ℕ} {α : Type*} (a : Fin l → α) : Multiset α :=
+@[expose] def multisetOfFn {l : ℕ} {α : Type*} (a : Fin l → α) : Multiset α :=
   Finset.univ.val.map a
 
 lemma multisetOfFn_def {l : ℕ} {α : Type*} (a : Fin l → α) :
@@ -254,7 +254,7 @@ theorem openRSpinInvariant_finite_support {r : ℕ} (hr : 2 ≤ r) :
 
 /-- Remainder $r(I) \in \{0, \dots, r-1\}$ of the sum of twists $\sum_{a \in I} a \bmod r$
 (Lemma 4.3 of Gross–Kelly–Tessler, `arXiv:2203.02423`). -/
-def twistRem (r : ℕ) (I : Multiset ℕ) : ℕ := I.sum % r
+@[expose] def twistRem (r : ℕ) (I : Multiset ℕ) : ℕ := I.sum % r
 
 lemma twistRem_def (r : ℕ) (I : Multiset ℕ) : twistRem r I = I.sum % r := rfl
 
@@ -429,7 +429,7 @@ theorem combo_corollary_partition {r : ℕ} {I : Multiset ℕ} (hr : 2 ≤ r) (h
 /-- Order of the automorphism group of a multiset $I$, defined as
 $|\mathrm{Aut}(I)| = \prod_{x \in \mathrm{supp}(I)} (\mathrm{count}(x, I))!$
 (Section 4 of Gross–Kelly–Tessler, `arXiv:2203.02423`, lines 672–677). -/
-def autCard {α : Type*} [DecidableEq α] (I : Multiset α) : ℕ :=
+@[expose] def autCard {α : Type*} [DecidableEq α] (I : Multiset α) : ℕ :=
   ∏ x ∈ I.toFinset, (I.count x)!
 
 lemma autCard_def {α : Type*} [DecidableEq α] (I : Multiset α) :
@@ -746,7 +746,7 @@ theorem sum_image_ofFn_div_autCard {l : ℕ} {α : Type*} [Fintype α] [Decidabl
 /-- Induced unordered multiset partition ${\bf a}(\{Q_1, \dots, Q_h\}) = \{I_1, \dots, I_h\}$
 associated to a set partition `P` of `Fin l` and tuple `a : Fin l → ℕ` (Section 4 of
 Gross–Kelly–Tessler, `arXiv:2203.02423`, lines 768–771). -/
-def inducedMultisetPart {l : ℕ} (a : Fin l → ℕ)
+@[expose] def inducedMultisetPart {l : ℕ} (a : Fin l → ℕ)
     (P : Finpartition (Finset.univ : Finset (Fin l))) : Multiset (Multiset ℕ) :=
   P.parts.val.map (fun Q ↦ Q.val.map a)
 

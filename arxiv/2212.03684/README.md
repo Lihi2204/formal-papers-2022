@@ -1,5 +1,7 @@
 # A Decision Diagram Operation for Reachability (`arXiv:2212.03684v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Decision Diagram Operation for Reachability* by Sebastiaan Brand, Thomas Bäck, and Alfons Laarman (`arXiv:2212.03684v1`, DOI `10.1007/978-3-031-27481-7_29`).
 
 All definitions, algorithms, theorems, corollaries, complexity analyses, and concrete examples in Sections 1–3 and Appendix A of the source paper are formalized and verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms. Section 4 of the source paper consists solely of empirical benchmark evaluations and contains no formal mathematical claims.

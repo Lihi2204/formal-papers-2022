@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seokhwan Choi, Hanpil Kang, Dongjae Lim,
    "Simple deterministic O(n log n) algorithm finding a solution of Erd\H{o}s-Ginzburg-Ziv
-   theorem", arXiv:2208.07728 (v1), https://arxiv.org/abs/2208.07728. Original paper copyright
+   theorem", arXiv:2208.07728 (v2), https://arxiv.org/abs/2208.07728. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Subsections 2.2 and 2.3 of Seokhwan Choi, Hanpil Kang, and Dongjae Lim,
 *"Simple deterministic $\mathcal{O}(n \log n)$ algorithm finding a solution of
-Erdős-Ginzburg-Ziv theorem"* (`arXiv:2208.07728v1`, `egz.tex`,
+Erdős-Ginzburg-Ziv theorem"* (`arXiv:2208.07728v2`, `egz.tex`,
 lines 329–418).
 
 We formalize:

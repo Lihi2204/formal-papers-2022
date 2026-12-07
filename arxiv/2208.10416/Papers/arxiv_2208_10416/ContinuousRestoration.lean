@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -11,15 +11,9 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2208_10416.Defs
-public import Papers.arxiv_2208_10416.WaveletTransform
-public import Papers.arxiv_2208_10416.ProbabilityBounds
-public import Papers.arxiv_2208_10416.SensingOperators
-public import Papers.arxiv_2208_10416.BSplineFrame
-public import Papers.arxiv_2208_10416.TVQuantizationAndCovering
 public import Papers.arxiv_2208_10416.BSplineApproximation
-public import Papers.arxiv_2208_10416.DiscreteRestoration
-public import Papers.arxiv_2208_10416.AsymptoticApproximation
+
+import Papers.arxiv_2208_10416.Defs
 
 import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
@@ -38,7 +32,7 @@ of the periodized cardinal B-spline quasi-interpolant $f_M = \sum_{\mathbf{k}} \
 \phi_{M,\mathbf{k}}^{\mathrm{per}} \rangle \phi_{M,\mathbf{k}}^{\mathrm{per}}$ for all
 $f \in L_2([0, 1)^2)$, proved via periodic mollification and density of continuous compactly
 supported functions for Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang, *Approximation Theory of
-Wavelet Frame Based Image Restoration* (`arXiv:2208.10416`), under standard Lean axioms.
+Wavelet Frame Based Image Restoration* (`arXiv:2208.10416v1`), under standard Lean axioms.
 
 ## Main declarations
 

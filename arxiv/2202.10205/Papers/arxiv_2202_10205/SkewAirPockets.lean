@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v1),
+   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v2),
    https://arxiv.org/abs/2202.10205. Original paper copyright (c) 2022
    Helmut Prodinger, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Skew Dyck Paths with Air Pockets: Generating Functions, Cubic Kernel, and Errata
 
 Complete formalization of Section 4 (*Skew Dyck paths with air pockets*) of Helmut Prodinger,
-*Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v1`), proved under standard Lean axioms:
+*Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v2`), proved under standard Lean axioms:
 
 1. **Closed-form level generating functions**: exact closed forms for $a_k(z)$, $b_k(z)$, $c_k(z)$,
    and $a_k(z) + b_k(z) + c_k(z)$ in `R⟦X⟧` via `skewKernelRoot R`, Laurent-series forms in `K⸨X⸩`

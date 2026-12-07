@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thang Pham, Steven Senger, Dung The Tran,
-   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v1),
+   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v3),
    https://arxiv.org/abs/2203.10423. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module proves the inductive two-set pinned-tree realization theorem and the main single-set
 pinned-tree theorem over prime fields $\mathbb{Z}/p\mathbb{Z}$ from Pham–Senger–Tran
-(`arXiv:2203.10423v1`). All inductive tree decompositions, disjoint set splittings, and
+(`arXiv:2203.10423v3`). All inductive tree decompositions, disjoint set splittings, and
 regime-bridging reductions are proved atop the prime-field non-isotropic isosceles triple corollary
 `PlanarDistance.murphy_isoscelesTriples_prime_le` (via `Papers.«arxiv-2203.10423».PinnedLemmas`,
 whose underlying pillar is
@@ -59,7 +59,7 @@ simultaneously.
 
 ## Source correspondence
 
-- `arXiv:2203.10423v1` (`main.tex`):
+- `arXiv:2203.10423v3` (`main.tex`):
   - Theorem 3.1 (`\label{techP}`, lines 264–298): `primePinnedDistConst`,
     `exists_medium_subset_pinnedTreeEdgeLengthVectors_prime`, `theorem_3_1_medium_size`.
   - Theorem 1.2 (`\label{tree0}`, lines 122–124 and 306–309):

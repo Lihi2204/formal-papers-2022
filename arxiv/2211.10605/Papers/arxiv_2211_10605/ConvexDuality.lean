@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yilong Chen, Haocheng Hua, Jie Xu, Derrick
    Wing Kwan Ng, "ISAC Meets SWIPT: Multi-functional Wireless Systems Integrating Sensing,
-   Communication, and Powering", arXiv:2211.10605 (v1), https://arxiv.org/abs/2211.10605v1.
+   Communication, and Powering", arXiv:2211.10605 (v2), https://arxiv.org/abs/2211.10605v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.Instances.Matrix
 
 This module develops the reusable spectral, matrix-analytic, and convex duality results used in the
 solutions of problems $(\mathrm{P}1)$, $(\mathrm{P}2)$, and $(\mathrm{P}3)$ and the R-max
-vertex characterization in `arXiv:2211.10605v1`, proved under standard Lean axioms on canonical
+vertex characterization in `arXiv:2211.10605v2`, proved under standard Lean axioms on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Main declarations

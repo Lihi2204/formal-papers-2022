@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongdong Liu, Bin Li, Zizhan Zheng, Y.
    Thomas Hou, Bo Ji, "Towards Optimal Tradeoff Between Data Freshness and Update Cost in
-   Information-update Systems", arXiv:2204.14123 (v1), https://arxiv.org/abs/2204.14123, DOI:
+   Information-update Systems", arXiv:2204.14123 (v2), https://arxiv.org/abs/2204.14123, DOI:
    https://doi.org/10.1109/JIOT.2023.3234872. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Geometric.Basic
 # Bernoulli Request Arrival Process and Geometric Inter-Arrival Equivalence
 
 This module formalizes the discrete-time $\mathrm{Bernoulli}(\lambda)$ request arrival process
-($\lambda \in (0, 1)$) for `arXiv:2204.14123v1` on canonical `Mathlib` and `TauCeti` probability
+($\lambda \in (0, 1)$) for `arXiv:2204.14123v2` on canonical `Mathlib` and `TauCeti` probability
 carriers:
 
 1. **Geometric inter-arrival process** (`bernoulliArrivalMeasure`, `geometricInterarrivalStream`):

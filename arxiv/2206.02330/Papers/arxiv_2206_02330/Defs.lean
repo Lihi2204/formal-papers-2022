@@ -11,7 +11,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 This module develops the shared $q$-polynomial matrix encoding and subspace-slicing primitives over
 an arbitrary finite field $F$ used to construct explicit linear MSRD codes with various square
 matrix sizes in Hao Chen, *Linear MSRD Codes with Various Matrix Sizes and Unrestricted Lengths*
-(`arXiv:2206.02330v1`).
+(`arXiv:2206.02330v3`).
 
 For each positive integer $n > 0$, we choose the degree-$n$ finite field extension
 `extField F n := FiniteField.Extension F (ringChar F) n` with an $F$-basis

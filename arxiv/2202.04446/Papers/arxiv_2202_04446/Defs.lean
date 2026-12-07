@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ import TauCeti.Analysis.PDE.EnergyForm.Sobolev
 
 Core definitions, canonical planar carriers on `EuclideanSpace ℝ (Fin 2)`, differential-form
 helpers, elliptic `div (ρ ∇)` existence/uniqueness, and the governing equations from
-Section 2 of Holm–Hu–Street (`arXiv:2202.04446v1`).
+Section 2 of Holm–Hu–Street (`arXiv:2202.04446v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Section 2 of Holm–Hu–Street (`arXiv:2202.04446v1`).
 
 * Section 2.1, eqs. `\eqref{HP-WCI}`, `\eqref{var-derivs}`,
   `\eqref{AdvecQuants}`, and Section 2.3 eqs. `\eqref{Q-PV-def}`, `\eqref{psi-def}`,
-  `\eqref{PV-sys-Bdyn}` of `main.tex` (`arXiv:2202.04446v1`).
+  `\eqref{PV-sys-Bdyn}` of `main.tex` (`arXiv:2202.04446v2`).
 
 ## Formalization Notes
 

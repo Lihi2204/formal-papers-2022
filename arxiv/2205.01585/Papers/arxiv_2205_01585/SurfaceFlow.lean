@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ import Papers.arxiv_2205_01585.GreenIdentities
 Free-surface potential-flow parametrization $\mathcal{G}^\epsilon$, geometric wall invariance,
 interior wall avoidance, non-self-intersection, small-amplitude existence, and exact fluid area
 conservation for Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls*
-(`arXiv:2205.01585v1`), §2.1 and §2.2.
+(`arXiv:2205.01585v2`), §2.1 and §2.2.
 
 ## Main declarations
 

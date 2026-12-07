@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charo I. del Genio, Sergio Faci-Lázaro,
    Jesús Gómez-Gardeñes, Stefano Boccaletti, "Mean-field nature of synchronization stability in
-   networks with multiple interaction layers", arXiv:2203.01673 (v1),
+   networks with multiple interaction layers", arXiv:2203.01673 (v2),
    https://arxiv.org/abs/2203.01673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalizes the pairwise product table, the first-order truncation
 (`O(\varepsilon^2)` error bound), the algebraic reduction of the mean-field double sum
 (`\eqref{MFMSF}`), the sorted-eigenvalue absolute-difference Master Stability Equations
 (`\eqref{MFsync}`), the commuting-layer limit, and a concrete $N = 3$ connected 2-layer Rössler
-network witness of del Genio et al. (`arXiv:2203.01673v1`).
+network witness of del Genio et al. (`arXiv:2203.01673v2`).
 
 ## Main declarations
 

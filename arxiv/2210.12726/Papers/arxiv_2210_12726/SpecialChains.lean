@@ -59,7 +59,7 @@ In `arXiv:2210.12726v1`, the display formulas in Section 5 contain several algeb
 here establish the exact corrected identities.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

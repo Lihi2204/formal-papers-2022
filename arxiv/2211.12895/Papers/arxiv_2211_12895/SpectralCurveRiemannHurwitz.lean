@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -38,7 +38,7 @@ import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Basic
 # Riemann–Hurwitz Genus Computation for the Trigonal Spectral Curve
 
 Formalizes the Riemann–Hurwitz genus formula `g = 2n` for the trigonal spectral curve
-`\mu^3 + \mathcal{A}(\lambda)\mu + \mathcal{B}(\lambda) = 0` of `arXiv:2211.12895v1` on the
+`\mu^3 + \mathcal{A}(\lambda)\mu + \mathcal{B}(\lambda) = 0` of `arXiv:2211.12895v2` on the
 canonical `TauCeti` algebraic function-field / divisor / different / Hurwitz library, under the
 sharp mathematical hypotheses `n \ge 1`, irreducibility of the bivariate curve polynomial,
 squarefreeness of the cubic discriminant `\Delta(\lambda)`, and non-degeneracy
@@ -54,7 +54,7 @@ squarefreeness of the cubic discriminant `\Delta(\lambda)`, and non-degeneracy
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Discussions & conclusions
+* `manres.tex` (`arXiv:2211.12895v2`), Discussions & conclusions
   (`\label{eq.curve.mu}`–`\label{eq.disc}`, lines 1062–1081): `monodromyCurve_genus_eq`,
   `exists_functionField_monodromyCurve_genus_eq`.
 -/

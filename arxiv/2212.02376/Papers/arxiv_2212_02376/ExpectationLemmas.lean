@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,12 +17,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Expectation-Form Descent, Tracking, and Iterate Bounds (`arXiv:2212.02376v1`)
+# Expectation-Form Descent, Tracking, and Iterate Bounds (`arXiv:2212.02376v4`)
 
 Expectation-form intermediate lemmas obtained by integrating the deterministic pointwise descent
 and iterate-contraction bounds over the finite-horizon product probability measure
 `algMeasure T π_f π_g K`, together with the unified four-part iterate contraction statement, for
-`arXiv:2212.02376v1`, proved under standard Lean axioms.
+`arXiv:2212.02376v4`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ and iterate-contraction bounds over the finite-horizon product probability measu
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
 * `Sec5_ConvergenceAnalysis.tex:182-193`: `lemma_upper_level`.
 * `Sec5_ConvergenceAnalysis.tex:206-215`: `lemma_err_y`.

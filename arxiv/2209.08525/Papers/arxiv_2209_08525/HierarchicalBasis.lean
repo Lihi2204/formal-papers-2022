@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Balázs Tóth, Zsombor Molnár, Róbert Kovács,
    "Two-field mixed hp-finite elements for time-dependent problems in the refined theories of
-   thermodynamics", arXiv:2209.08525 (v1), https://arxiv.org/abs/2209.08525. Original paper
+   thermodynamics", arXiv:2209.08525 (v2), https://arxiv.org/abs/2209.08525. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ This module formalizes under standard Lean axioms Section 2.2 (master element, a
 element mapping, hierarchical Legendre bubble shape functions, Table 1 polynomial approximation
 spaces) and the Section 3 degree-of-freedom (DOF) counts of Balázs Tóth, Zsombor Molnár, and
 Róbert Kovács, *Two-field mixed hp-finite elements for time-dependent problems in the refined
-theories of thermodynamics* (`arXiv:2209.08525v1`).
+theories of thermodynamics* (`arXiv:2209.08525v2`).
 
 ## Main declarations
 
@@ -87,7 +87,7 @@ theories of thermodynamics* (`arXiv:2209.08525v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,21 +99,21 @@ open scoped Polynomial
 /-! ### Section 1: Master Element `Ω_mas = (-1, 1)` and Affine Element Mapping -/
 
 /-- External linear master shape polynomial `N₁(X) = (1 - X) / 2` on `[-1, 1]`. -/
-def externalShapePoly₁ : ℝ[X] := Polynomial.C (1 / 2 : ℝ) * (1 - Polynomial.X)
+@[expose] def externalShapePoly₁ : ℝ[X] := Polynomial.C (1 / 2 : ℝ) * (1 - Polynomial.X)
 theorem externalShapePoly₁_def :
     externalShapePoly₁ = Polynomial.C (1 / 2 : ℝ) * (1 - Polynomial.X) := rfl
 
 /-- External linear master shape polynomial `N₂(X) = (1 + X) / 2` on `[-1, 1]`. -/
-def externalShapePoly₂ : ℝ[X] := Polynomial.C (1 / 2 : ℝ) * (1 + Polynomial.X)
+@[expose] def externalShapePoly₂ : ℝ[X] := Polynomial.C (1 / 2 : ℝ) * (1 + Polynomial.X)
 theorem externalShapePoly₂_def :
     externalShapePoly₂ = Polynomial.C (1 / 2 : ℝ) * (1 + Polynomial.X) := rfl
 
 /-- External linear master shape function `N₁(η) = (1 - η) / 2`. -/
-def externalShape₁ (η : ℝ) : ℝ := (1 - η) / 2
+@[expose] def externalShape₁ (η : ℝ) : ℝ := (1 - η) / 2
 theorem externalShape₁_def (η : ℝ) : externalShape₁ η = (1 - η) / 2 := rfl
 
 /-- External linear master shape function `N₂(η) = (1 + η) / 2`. -/
-def externalShape₂ (η : ℝ) : ℝ := (1 + η) / 2
+@[expose] def externalShape₂ (η : ℝ) : ℝ := (1 + η) / 2
 theorem externalShape₂_def (η : ℝ) : externalShape₂ η = (1 + η) / 2 := rfl
 
 @[simp, grind =] theorem eval_externalShapePoly₁ (η : ℝ) :
@@ -173,7 +173,7 @@ theorem hasDerivAt_externalShape₂ (η : ℝ) : HasDerivAt externalShape₂ (1 
     Polynomial.natDegree_X_add_C]
 
 /-- Affine physical element mapping `x(η) = N₁(η) xL + N₂(η) xR`. -/
-def elementMap (xL xR η : ℝ) : ℝ := externalShape₁ η * xL + externalShape₂ η * xR
+@[expose] def elementMap (xL xR η : ℝ) : ℝ := externalShape₁ η * xL + externalShape₂ η * xR
 theorem elementMap_def (xL xR η : ℝ) :
     elementMap xL xR η = externalShape₁ η * xL + externalShape₂ η * xR := rfl
 
@@ -202,7 +202,7 @@ theorem hasDerivAt_elementMap (xL xR η : ℝ) :
   simpa using (((hasDerivAt_id η).const_mul ((xR - xL) / 2)).add_const ((xL + xR) / 2))
 
 /-- Bundled `AffineEquiv` from the master interval `[-1, 1]` onto `[xL, xR]` when `xL < xR`. -/
-def elementAffineEquiv {xL xR : ℝ} (hx : xL < xR) : ℝ ≃ᵃ[ℝ] ℝ where
+@[expose] def elementAffineEquiv {xL xR : ℝ} (hx : xL < xR) : ℝ ≃ᵃ[ℝ] ℝ where
   toFun := elementMap xL xR
   invFun := fun x ↦ (2 * x - (xL + xR)) / (xR - xL)
   left_inv η := by
@@ -295,7 +295,7 @@ theorem integral_elementMap {xL xR : ℝ} (hx : xL < xR) (g : ℝ → ℝ) :
 /-! ### Section 2: Hierarchical Legendre Shape Functions & Bubble Modes -/
 
 /-- Classical Legendre polynomial `L_m(X) = P_m^{(0, 0)}(X)` on `[-1, 1]`. -/
-def legendrePoly (m : ℕ) : ℝ[X] := Polynomial.jacobiPoly ℝ 0 0 m
+@[expose] def legendrePoly (m : ℕ) : ℝ[X] := Polynomial.jacobiPoly ℝ 0 0 m
 theorem legendrePoly_def (m : ℕ) : legendrePoly m = Polynomial.jacobiPoly ℝ 0 0 m := rfl
 @[simp, grind =] theorem natDegree_legendrePoly (m : ℕ) : (legendrePoly m).natDegree = m := by
   rw [legendrePoly_def]
@@ -309,7 +309,7 @@ theorem legendrePoly_def (m : ℕ) : legendrePoly m = Polynomial.jacobiPoly ℝ 
     Nat.choose_self, Nat.cast_one, mul_one]
 
 /-- Legendre polynomials packaged as a `Polynomial.Sequence ℝ`. -/
-def legendreSequence : Polynomial.Sequence ℝ where
+@[expose] def legendreSequence : Polynomial.Sequence ℝ where
   elems' := legendrePoly
   degree_eq' i := by
     have hne : legendrePoly i ≠ 0 := by
@@ -336,7 +336,7 @@ theorem linearIndependent_eval_legendrePoly_Ioo (p : ℕ) :
 
 /-- Unified 0-indexed hierarchical Legendre shape polynomials `(N₁, N₂, N₃, N₄, ...)` on `[-1, 1]`.
 -/
-def hierShapePoly : ℕ → ℝ[X]
+@[expose] def hierShapePoly : ℕ → ℝ[X]
   | 0 => externalShapePoly₁
   | 1 => externalShapePoly₂
   | m + 2 => Polynomial.C (1 / Real.sqrt (2 * (2 * ((m : ℝ) + 3) - 3))) *
@@ -354,14 +354,14 @@ theorem hierShapePoly_def (j : ℕ) :
       (legendrePoly (m + 2) - legendrePoly m) := rfl
 
 /-- Paper's 1-indexed bubble shape function `N_k(η)` for `k ≥ 3`. -/
-def bubbleShapeFun (k : ℕ) (η : ℝ) : ℝ :=
+@[expose] def bubbleShapeFun (k : ℕ) (η : ℝ) : ℝ :=
   if 3 ≤ k then
     ((legendrePoly (k - 1)).eval η - (legendrePoly (k - 3)).eval η) /
       Real.sqrt (2 * (2 * (k : ℝ) - 3))
   else 0
 
 /-- Paper's 1-indexed shape function family `N_k(η)` for `k ≥ 1`. -/
-def paperShapeFun (k : ℕ) (η : ℝ) : ℝ :=
+@[expose] def paperShapeFun (k : ℕ) (η : ℝ) : ℝ :=
   if k = 0 then 0 else if k = 1 then externalShape₁ η else if k = 2 then externalShape₂ η
   else bubbleShapeFun k η
 @[simp, grind =] theorem paperShapeFun_one (η : ℝ) :
@@ -677,7 +677,7 @@ theorem top_le_span_hierShapePoly {d : ℕ} (hd : 1 ≤ d) :
 
 /-- Hierarchical Legendre shape-function basis `(N₁, N₂, N₃, ..., N_{d+1})` of
 `Polynomial.degreeLE ℝ d` for every `d ≥ 1`. -/
-def hierBasisDegreeLE (d : ℕ) (hd : 1 ≤ d) :
+@[expose] def hierBasisDegreeLE (d : ℕ) (hd : 1 ≤ d) :
     Module.Basis (Fin (d + 1)) ℝ (Polynomial.degreeLE ℝ d) :=
   Module.Basis.mk
     (v := fun j : Fin (d + 1) ↦
@@ -700,11 +700,11 @@ abbrev HpHomogLeftDOF (n : ℕ) (d : Fin n → ℕ) : Type := Fin n ⊕ (Σ i : 
 abbrev HpBrokenDOF (n : ℕ) (p : Fin n → ℕ) : Type := Σ i : Fin n, Fin (p i + 1)
 
 /-- Canonical embedding of left-homogeneous DOFs into full conforming DOFs via `Fin.succ`. -/
-def homogLeftToConforming {n : ℕ} {d : Fin n → ℕ} :
+@[expose] def homogLeftToConforming {n : ℕ} {d : Fin n → ℕ} :
     HpHomogLeftDOF n d → HpConformingDOF n d := Sum.map Fin.succ id
 
 /-- Extension by zero of left-homogeneous DOF coefficients to full conforming DOF coefficients. -/
-def extendHomogLeftCoeff {n : ℕ} {d : Fin n → ℕ} :
+@[expose] def extendHomogLeftCoeff {n : ℕ} {d : Fin n → ℕ} :
     (HpHomogLeftDOF n d → ℝ) →ₗ[ℝ] (HpConformingDOF n d → ℝ) where
   toFun c := Sum.elim (Fin.cons 0 (fun j ↦ c (Sum.inl j))) (fun b ↦ c (Sum.inr b))
   map_add' c₁ c₂ := by
@@ -913,6 +913,7 @@ theorem hpBubbleBasis_node (hmesh : Order.IsStrictIntervalSubdivision nodes 0 �
   simp only [Fin.val_castSucc, Fin.val_succ] at h1 h2; omega
 
 /-- Global `C^0` conforming `hp`-FEM basis indexed by `HpConformingDOF n d`. -/
+@[expose]
 def hpConformingBasis (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (d : Fin n → ℕ) :
     HpConformingDOF n d → ℝ → ℝ
   | Sum.inl v => hpVertexBasis hmesh v
@@ -926,6 +927,7 @@ theorem continuous_hpConformingBasis (hmesh : Order.IsStrictIntervalSubdivision 
   · exact continuous_hpBubbleBasis hmesh d i m
 
 /-- Linear evaluation map `(HpConformingDOF n d → ℝ) →ₗ[ℝ] (ℝ → ℝ)` for `V_h`. -/
+@[expose]
 def hpConformingEval (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (d : Fin n → ℕ) :
     (HpConformingDOF n d → ℝ) →ₗ[ℝ] (ℝ → ℝ) where
   toFun c x := ∑ α : HpConformingDOF n d, c α * hpConformingBasis hmesh d α x
@@ -1163,14 +1165,14 @@ theorem hpConformingEval_eq_primitive (hmesh : Order.IsStrictIntervalSubdivision
     (continuous_hpConformingEval hmesh d c).continuousOn hd_off hint_0x]
 
 /-- Broken `L^2` `hp`-FEM basis indexed by `HpBrokenDOF n p` with Legendre polynomials. -/
-def hpBrokenBasis (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : Fin n → ℕ) :
+@[expose] def hpBrokenBasis (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : Fin n → ℕ) :
     HpBrokenDOF n p → ℝ → ℝ
   | ⟨i, j⟩ => Set.indicator (Set.Ioo (nodes i.castSucc) (nodes i.succ))
       fun x ↦ (legendrePoly j.val).eval
         ((elementAffineEquiv (hmesh.apply_castSucc_lt_succ i)).symm x)
 
 /-- Linear evaluation map `(HpBrokenDOF n p → ℝ) →ₗ[ℝ] (ℝ → ℝ)` for the broken `L^2` space. -/
-def hpBrokenEval (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : Fin n → ℕ) :
+@[expose] def hpBrokenEval (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : Fin n → ℕ) :
     (HpBrokenDOF n p → ℝ) →ₗ[ℝ] (ℝ → ℝ) where
   toFun c x := ∑ α : HpBrokenDOF n p, c α * hpBrokenBasis hmesh p α x
   map_add' c₁ c₂ := by ext x; simp [add_mul, Finset.sum_add_distrib]
@@ -1306,6 +1308,7 @@ theorem integral_sq_hpConformingEval_eq_zero_iff (hn : 0 < n)
   · rintro rfl; simp
 
 /-- Entrywise formula for `hpHomogDerivMap` using `Fin.cases` on `Fin (d i - 1 + 1)`. -/
+@[expose]
 def hpHomogDerivEntry (nodes : Fin (n + 1) → ℝ) (d : Fin n → ℕ) (c : HpHomogLeftDOF n d → ℝ) :
     HpBrokenDOF n (fun i ↦ d i - 1) → ℝ
   | ⟨i, j⟩ =>
@@ -1326,7 +1329,7 @@ def hpHomogDerivEntry (nodes : Fin (n + 1) → ℝ) (d : Fin n → ℕ) (c : HpH
 
 /-- Coefficient-level spatial derivative map from left-homogeneous conforming `hp`-FEM DOFs
 (degree `d i`) to broken `L^2` Legendre DOFs (degree `d i - 1`). -/
-def hpHomogDerivMap (nodes : Fin (n + 1) → ℝ) (d : Fin n → ℕ) :
+@[expose] def hpHomogDerivMap (nodes : Fin (n + 1) → ℝ) (d : Fin n → ℕ) :
     (HpHomogLeftDOF n d → ℝ) →ₗ[ℝ] (HpBrokenDOF n (fun i ↦ d i - 1) → ℝ) where
   toFun c := hpHomogDerivEntry nodes d c
   map_add' c₁ c₂ := by
@@ -1399,6 +1402,7 @@ theorem hpHomogDerivMap_injective (hmesh : Order.IsStrictIntervalSubdivision nod
 `hpHomogDerivMap nodes d` induces a linear equivalence
 `(HpHomogLeftDOF n d → ℝ) ≃ₗ[ℝ] (HpBrokenDOF n (fun i ↦ d i - 1) → ℝ)` realizing
 `\partial_x (V_h \cap H_{0,L}^1) = Q_h`. -/
+@[expose]
 def hpHomogDerivEquiv (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (d : Fin n → ℕ) :
     (HpHomogLeftDOF n d → ℝ) ≃ₗ[ℝ] (HpBrokenDOF n (fun i ↦ d i - 1) → ℝ) :=
   (hpHomogDerivMap nodes d).linearEquivOfInjective (hpHomogDerivMap_injective hmesh d) (by
@@ -1418,17 +1422,17 @@ end HpSpaces
 inductive HeatModel : Type | mcv | gk deriving DecidableEq, Repr
 
 /-- Table 1 polynomial degree for temperature `T, u`. -/
-def tempPolyDegree (_ : HeatModel) (p : ℕ) : ℕ := p + 1
+@[expose] def tempPolyDegree (_ : HeatModel) (p : ℕ) : ℕ := p + 1
 
 /-- Table 1 polynomial degree for heat flux `q, v`. -/
-def fluxPolyDegree : HeatModel → ℕ → ℕ | .mcv, p => p | .gk, p => p + 1
+@[expose] def fluxPolyDegree : HeatModel → ℕ → ℕ | .mcv, p => p | .gk, p => p + 1
 @[simp, grind =] theorem tempPolyDegree_mcv (p : ℕ) : tempPolyDegree .mcv p = p + 1 := rfl
 @[simp, grind =] theorem tempPolyDegree_gk (p : ℕ) : tempPolyDegree .gk p = p + 1 := rfl
 @[simp, grind =] theorem fluxPolyDegree_mcv (p : ℕ) : fluxPolyDegree .mcv p = p := rfl
 @[simp, grind =] theorem fluxPolyDegree_gk (p : ℕ) : fluxPolyDegree .gk p = p + 1 := rfl
 
 /-- Uniform mesh subdivision of `[0, ℓ]` into `n` elements (`nodes k = k * ℓ / n`). -/
-def uniformMesh (n : ℕ) (ℓ : ℝ) (k : Fin (n + 1)) : ℝ := (k.val : ℝ) * ℓ / n
+@[expose] def uniformMesh (n : ℕ) (ℓ : ℝ) (k : Fin (n + 1)) : ℝ := (k.val : ℝ) * ℓ / n
 /-- Uniform mesh nodes `k ↦ k * ℓ / n` form a strict interval subdivision of `[0, ℓ]`. -/
 theorem uniformMesh_isStrictIntervalSubdivision {n : ℕ} (hn : 0 < n) {ℓ : ℝ} (hℓ : 0 < ℓ) :
     Order.IsStrictIntervalSubdivision (uniformMesh n ℓ) 0 ℓ :=

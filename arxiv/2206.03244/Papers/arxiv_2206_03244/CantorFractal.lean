@@ -34,7 +34,7 @@ The commuting ALR-map `cantorCommutingALR` and Theorem 5.1 on `[0, 1]` and `ℝ`
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 5:
+- `arXiv:2206.03244v3`, Section 5:
   - Example 5.2 & Remark 5.4 ($\varphi = \varphi_0 \circ r_0$ on `\R` and `\hat{\R}`):
     `exists_ifs_cantorSet_retracted_hole_real`, `exists_ifs_onePointReal_cantorSet`.
   - Theorem 5.1 exterior-point counterexample:

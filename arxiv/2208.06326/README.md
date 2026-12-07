@@ -1,10 +1,12 @@
 # Sparse change detection in high-dimensional linear regression
 
-Formalization in Lean 4 (`v4.36.0`, `module` system) of Fengnan Gao and Tengyao Wang, *Sparse change detection in high-dimensional linear regression* (`arXiv:2208.06326v1`, math.ST, 2022).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`, `module` system) of Fengnan Gao and Tengyao Wang, *Sparse change detection in high-dimensional linear regression* (`arXiv:2208.06326v2`, math.ST, 2022).
 
 ## Formalization Notes
 
-During formalization of `arXiv:2208.06326v1` (`cpreg.tex`), several statements in the manuscript required minor repairs, disambiguations, or explicit counterexamples under edge parameters:
+During formalization of `arXiv:2208.06326v2` (`cpreg.tex`), several statements in the manuscript required minor repairs, disambiguations, or explicit counterexamples under edge parameters:
 
 1. **Lemma 8 Part 1 (`cpreg.tex:1192–1194`)**: The inequality `sup_{u, v ∈ B_0(k)} u^\top A v ≤ sup_{v ∈ B_0(2k)} v^\top A v` without absolute values fails for negative-definite matrices such as `A = -I_3` with `k = 1` (where the left-hand side is `1` and the right-hand side is `0`; verified in `exists_symmetric_kOpNorm_part1_counterexample` in `AncillaryNorms.lean`). Inserting absolute values (`sup_{u, v ∈ B_0(k)} |u^\top A v| ≤ sup_{w ∈ B_0(2k)} |w^\top A w|`, proved in `iSup_sparseUnitBall_bilinear_le` and `iSup_sparseUnitBall_signed_bilinear_le`) repairs both parts and suffices for all downstream spectral bounds.
 2. **Lemma 11 (`cpreg.tex:1296–1300, 1347`)**: For `t ≤ z`, while the algebraic identity `W_t^\top W_z = 4 S_{0,t} S_{0,n}^{-1} S_{z,n}` holds verbatim (`sketchedDesign_transpose_mul_of_le`), the printed expectation formula `𝔼[W_t^\top W_z] = 4 t (n - z) n η(n, p) I_p` (`cpreg.tex:1299`) has an extraneous `n` factor in place of `n⁻¹`: at `(n, p, z, t) = (2, 1, 1, 1)` under standard Gaussian design, `η(2, 1) = 1/2` and `𝔼[W_1^\top W_1] = I_1 ≠ 4 I_1` (`exists_lemma_WtWz_expectation_counterexample` in `SketchedGram.lean`). The exact finite-sample expectation is `(4 t (n - z) / n) η(n, p) I_p` with `η(n, p) = n (n - p) / ((n - 1)(n + 2))` (`sketchedGramEta_eq`, `integral_sketchedDesign_transpose_mul`), which satisfies `η(n, p) / ((n - p)/n) → 1` (`tendsto_sketchedGramEta_div`) and `η(n, p) → η` (`tendsto_sketchedGramEta`), preserving Proposition 1 and all downstream theorems. The CUSUM signal scale in Section 3 (Equation (6), `cpreg.tex:410–416`) correspondingly carries `(n - p) / n` (`expectedGramScale` and `cusumFactor` in `Algorithms.lean`).
@@ -19,7 +21,7 @@ During formalization of `arXiv:2208.06326v1` (`cpreg.tex`), several statements i
 - **Title**: *Sparse change detection in high-dimensional linear regression*
 - **Author(s)**: Fengnan Gao, Tengyao Wang
 - **Copyright**: Copyright © 2022 Fengnan Gao, Tengyao Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06326 (`arXiv:2208.06326v1`); arXiv math.ST
+- **Source**: https://arxiv.org/abs/2208.06326 (`arXiv:2208.06326v2`); arXiv math.ST
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

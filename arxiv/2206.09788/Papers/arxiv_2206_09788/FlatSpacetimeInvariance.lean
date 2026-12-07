@@ -18,11 +18,11 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Flat `(1 + n)`-Dimensional Minkowski, Galilei, and Carroll Spacetimes and Boost Invariance
 
-Formalization of Sections 3.1–3.3 and 4.1 (, `\eqref{*gsquared}`,
-`\eqref{tgalcarflat}`–`\eqref{rgalcarflat}`) of Fecko (2024): flat Galilei, Carroll, and Minkowski
-spacetimes (`flatGalileanManifold`, `flatCarrollianManifold`, `flatMinkowskiHodgeStar`,
-`flatMinkowskiHodgeStar_comp_self`) and Hodge-star invariance under translations, `SO(n)`
-rotations, Galilean, Carrollian, and Lorentz boosts, with `(1 + 3)`-dimensional non-vacuity.
+Formalization of Sections 3.1–3.3 and 4.1 (`Eq. (25)`, `Section 3.3`, `main.tex:600-605`) of
+Fecko (2024): flat Galilei, Carroll, and Minkowski spacetimes (`flatGalileanManifold`,
+`flatCarrollianManifold`, `flatMinkowskiHodgeStar`, `flatMinkowskiHodgeStar_comp_self`) and
+Hodge-star invariance under translations, `SO(n)` rotations, Galilean, Carrollian, and Lorentz
+boosts, with `(1 + 3)`-dimensional non-vacuity.
 -/
 
 public section
@@ -261,7 +261,7 @@ theorem flatMinkowskiHodgeStar_apply_at {n p q : ℕ} (hpq : p + q = n + 1)
     (flatMinkowskiHodgeStar n hpq α).1 x = minkowskiHodgeStarAt (flatBasis n x) hpq (α.1 x) := by
   rw [flatMinkowskiHodgeStar_eq_hodgeRaise, SmoothForm.hodgeRaise_apply_at,
     minkowskiHodgeStarAt_def, flatMinkowskiVolumeForm_apply_at]; rfl
-/-- Smooth Minkowski Hodge star involution (`\eqref{*gsquared}`). -/
+/-- Smooth Minkowski Hodge star involution (`Eq. (25)`). -/
 theorem flatMinkowskiHodgeStar_comp_self {n p q : ℕ} (hpq : p + q = n + 1)
     (hqp : q + p = n + 1 := add_comm p q ▸ hpq) (α : SmoothForm (FlatModel n) (FlatSpace n) ℝ p) :
     flatMinkowskiHodgeStar n hqp (flatMinkowskiHodgeStar n hpq α) =
@@ -406,7 +406,7 @@ theorem flatTranslation_preserves_minkowskiVolumeForm {n : ℕ} (a : FlatSpace n
     pullbackForm (flatTranslation a) (flatMinkowskiVolumeForm n) = flatMinkowskiVolumeForm n := by
   ext x v; rw [pullbackForm_apply, mfderiv_flatTranslation, flatMinkowskiVolumeForm_apply,
     flatMinkowskiVolumeForm_apply]; rfl
-/-- Invariance of `flatGalileanManifold` Hodge star under translations (`\eqref{f^**=*f^*all}`). -/
+/-- Invariance of `flatGalileanManifold` Hodge star under translations (`Eq. (41)`). -/
 theorem flatTranslation_comm_galileanHodgeStar {n p q : ℕ} (a : FlatSpace n) (hpq : p + q = n + 1)
     (α : SmoothForm (FlatModel n) (FlatSpace n) ℝ p) :
     pullbackForm (flatTranslation a) ((flatGalileanManifold n).hodgeStar hpq α) =
@@ -421,7 +421,7 @@ theorem flatTranslation_comm_carrollianHodgeStar {n p q : ℕ} (a : FlatSpace n)
   (flatCarrollianManifold n).mpullback_hodgeStar_of_structurePreserving
     (flatTranslation_orientationPreserving a) (flatTranslation_carrollianStructurePreserving a)
     hpq α
-/-- Invariance of `flatMinkowskiHodgeStar` under translations (`\eqref{f^**=*f^*all}`). -/
+/-- Invariance of `flatMinkowskiHodgeStar` under translations (`Eq. (41)`). -/
 theorem flatTranslation_comm_minkowskiHodgeStar {n p q : ℕ} (a : FlatSpace n)
     (hpq : p + q = n + 1) (α : SmoothForm (FlatModel n) (FlatSpace n) ℝ p) :
     pullbackForm (flatTranslation a) (flatMinkowskiHodgeStar n hpq α) =
@@ -535,7 +535,7 @@ theorem flatRotation_comm_carrollianHodgeStar {n p q : ℕ} (R : Matrix (Fin n) 
   (flatCarrollianManifold n).mpullback_hodgeStar_of_structurePreserving
     (flatRotation_orientationPreserving R hR) (flatRotation_carrollianStructurePreserving R hR)
     hpq α
-/-- Invariance of `flatMinkowskiHodgeStar` under `SO(n)` rotations (`\eqref{f^**=*f^*all}`). -/
+/-- Invariance of `flatMinkowskiHodgeStar` under `SO(n)` rotations (`Eq. (41)`). -/
 theorem flatRotation_comm_minkowskiHodgeStar {n p q : ℕ} (R : Matrix (Fin n) (Fin n) ℝ)
     (hR : R * Rᵀ = 1 ∧ R.det = 1) (hpq : p + q = n + 1)
     (α : SmoothForm (FlatModel n) (FlatSpace n) ℝ p) :
@@ -552,7 +552,8 @@ private def galileanBoostCLE {n : ℕ} (v : Fin n → ℝ) : FlatCLE n :=
   flatLinearMapToCLE (galileanBoostLinearMap v) (galileanBoostLinearMap (-v))
     (fun _ ↦ PiLp.ext fun a ↦ Fin.cases rfl (fun _ ↦ by simp [galileanBoostLinearMap]) a)
     (fun _ ↦ PiLp.ext fun a ↦ Fin.cases rfl (fun _ ↦ by simp [galileanBoostLinearMap]) a)
-/-- Galilean boost `(t, r) ↦ (t, r + v t)` (`\eqref{tgalcarflat}`) on flat Galilei spacetime. -/
+/-- Galilean boost `(t, r) ↦ (t, r + v t)` (`Section 3.3`, `main.tex:600-605`) on flat Galilei
+spacetime. -/
 def galileanBoost {n : ℕ} (v : Fin n → ℝ) : FlatDiffeo n :=
   flatLinearDiffeomorph (galileanBoostCLE v)
 @[simp] theorem galileanBoost_apply_zero {n : ℕ} (v : Fin n → ℝ) (x : FlatSpace n) :
@@ -578,7 +579,7 @@ theorem galileanBoost_structurePreserving {n : ℕ} (v : Fin n → ℝ) :
       simp [galileanBoostLinearMap, EuclideanSpace.single]
   simp only [flatGalileanCometric_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearEquiv.coe_coe, hsp]
-/-- Invariance of Galilean Hodge star under Galilean boosts (`\eqref{f^**=*f^*all}`). -/
+/-- Invariance of Galilean Hodge star under Galilean boosts (`Eq. (41)`). -/
 theorem galileanBoost_comm_hodgeStar {n p q : ℕ} (v : Fin n → ℝ) (hpq : p + q = n + 1)
     (α : SmoothForm (FlatModel n) (FlatSpace n) ℝ p) :
     pullbackForm (galileanBoost v) ((flatGalileanManifold n).hodgeStar hpq α) =
@@ -598,7 +599,8 @@ private def carrollianBoostCLE {n : ℕ} (v : Fin n → ℝ) : FlatCLE n :=
   flatLinearMapToCLE (carrollianBoostLinearMap v) (carrollianBoostLinearMap (-v))
     (fun _ ↦ PiLp.ext fun a ↦ Fin.cases (by simp [carrollianBoostLinearMap]) (fun _ ↦ rfl) a)
     (fun _ ↦ PiLp.ext fun a ↦ Fin.cases (by simp [carrollianBoostLinearMap]) (fun _ ↦ rfl) a)
-/-- Carrollian boost `(t, r) ↦ (t + v · r, r)` (`\eqref{rgalcarflat}`) on flat Carroll spacetime. -/
+/-- Carrollian boost `(t, r) ↦ (t + v · r, r)` (`Section 3.3`, `main.tex:603-605`) on flat Carroll
+spacetime. -/
 def carrollianBoost {n : ℕ} (v : Fin n → ℝ) : FlatDiffeo n :=
   flatLinearDiffeomorph (carrollianBoostCLE v)
 @[simp] theorem carrollianBoost_apply_zero {n : ℕ} (v : Fin n → ℝ) (x : FlatSpace n) :
@@ -619,7 +621,7 @@ theorem carrollianBoost_structurePreserving {n : ℕ} (v : Fin n → ℝ) :
   flatLinearDiffeomorph_carrollianStructurePreserving (carrollianBoostCLE v) (PiLp.ext fun a ↦
     Fin.cases (by simp [carrollianBoostCLE, flatLinearMapToCLE, carrollianBoostLinearMap,
       EuclideanSpace.single]) (fun _ ↦ rfl) a) (fun _ _ ↦ rfl)
-/-- Invariance of Carrollian Hodge star under Carrollian boosts (`\eqref{f^**=*f^*all}`). -/
+/-- Invariance of Carrollian Hodge star under Carrollian boosts (`Eq. (41)`). -/
 theorem carrollianBoost_comm_hodgeStar {n p q : ℕ} (v : Fin n → ℝ) (hpq : p + q = n + 1)
     (α : SmoothForm (FlatModel n) (FlatSpace n) ℝ p) :
     pullbackForm (carrollianBoost v) ((flatCarrollianManifold n).hodgeStar hpq α) =
@@ -753,7 +755,7 @@ theorem lorentzBoost_preserves_minkowskiCometric {n : ℕ} (i : Fin n) (η : ℝ
   simp only [ContinuousLinearMap.comp_apply, hs0, hsi, map_sub, map_add, map_neg, map_smul,
     smul_eq_mul]
   linear_combination (α (e 0) * β (e 0) - α (e i.succ) * β (e i.succ)) * Real.cosh_sq_sub_sinh_sq η
-/-- Invariance of `flatMinkowskiHodgeStar` under Lorentz boosts (`\eqref{f^**=*f^*all}`). -/
+/-- Invariance of `flatMinkowskiHodgeStar` under Lorentz boosts (`Eq. (41)`). -/
 theorem lorentzBoost_comm_minkowskiHodgeStar {n p q : ℕ} (i : Fin n) (η : ℝ) (hpq : p + q = n + 1)
     (α : SmoothForm (FlatModel n) (FlatSpace n) ℝ p) :
     pullbackForm (lorentzBoost i η) (flatMinkowskiHodgeStar n hpq α) =

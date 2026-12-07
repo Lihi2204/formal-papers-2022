@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ This module formalizes tree-likeness of vertices in Berge-acyclic hypergraphs wi
 greedy spanning hyperforest existence for `2`-uniform signed hypergraphs, the support strong
 subhypergraph `supportStrongSubhypergraph`, agreement of `strongCyclomaticNum` with its cyclomatic
 number, and `2`-uniform Lemma 3.5 (`S(f) = |V| - z - ∑_{e ∈ T_S} (|e| - 1)`) together with a
-rank-`3` counterexample on `singleThreeEdgePos` (Zhang–Hou, `arXiv:2207.02664v1`).
+rank-`3` counterexample on `singleThreeEdgePos` (Zhang–Hou, `arXiv:2207.02664v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ rank-`3` counterexample on `singleThreeEdgePos` (Zhang–Hou, `arXiv:2207.02664v
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Observation (`111.tex:640`): `SignedHypergraph.isTreeLikeVertex_of_isAcyclic`.
   - Lemma 3.5: `SignedHypergraph.supportStrongSubhypergraph`,
     `SignedHypergraph.twoUniform_strongDomainCount_eq_card_sub_zeros_sub_sum`,

@@ -30,7 +30,7 @@ conjuncts.
 
 From `main.tex`:
 
-* Section 2, Definition 2.1 (`main.tex:95-108`, `\label{eq1}`):
+* Section 2, Definition 2.1 (`main.tex:95-108`, Eq. (2.1)):
   `IsContinuousRelayFusionBesselWithBound`, `IsContinuousRelayFusionBessel`,
   `IsContinuousRelayFusionFrameWithBounds`, `IsContinuousRelayFusionFrame`,
   `IsTightContinuousRelayFusionFrameWithBound`, `IsParsevalContinuousRelayFusionFrame`,

@@ -1,16 +1,18 @@
-# Complex Networks with Complex Weights (`arXiv:2212.06257v1`)
+# Complex Networks with Complex Weights (`arXiv:2212.06257v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Authors**: Lucas Böttcher, Mason A. Porter
 - **Title**: *Complex networks with complex weights*
-- **Preprint**: [`arXiv:2212.06257v1`](https://arxiv.org/abs/2212.06257)
+- **Preprint**: [`arXiv:2212.06257v2`](https://arxiv.org/abs/2212.06257)
 - **Published Reference**: *Phys. Rev. E* **109**, 024314 (2024), DOI: [`10.1103/PhysRevE.109.024314`](https://doi.org/10.1103/PhysRevE.109.024314)
 - **Root Umbrella**: `Papers/arxiv_2212_06257.lean` (`namespace Papers.arxiv_2212_06257`)
 
 ## Overview and Scope
 
-This directory contains a Lean 4 formalization of the mathematical definitions, analytical derivations, small-network examples, and spectral/random-matrix theorems in Böttcher and Porter, *Complex networks with complex weights* (`arXiv:2212.06257v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of the mathematical definitions, analytical derivations, small-network examples, and spectral/random-matrix theorems in Böttcher and Porter, *Complex networks with complex weights* (`arXiv:2212.06257v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-All analytical derivations across Sections II–VII and Appendices A–E are formalized, including exact evaluations for the triad and three-node networks depicted in Figs. 1, 3, and 5, almost-sure and in-probability Wigner semicircle and $N^{3/2}$ Erdős–Rényi graph-energy asymptotics (`Eqs. (24), (B1), (B4), (B5)`), and a block-perturbation bound for the two-block SBM remark in Section V. Monte Carlo and ODE integration plots in Figs. 2, 4, and 6 are represented through their underlying analytical models, exact variance expressions, and asymptotic Wigner semicircle laws rather than numerical simulation data. Nine minor discrepancies/clarifications in `arXiv:2212.06257v1` are logged with standard-Lean-axioms counterexamples and repairs in `## Formalization Notes`.
+All analytical derivations across Sections II–VII and Appendices A–E are formalized, including exact evaluations for the triad and three-node networks depicted in Figs. 1, 3, and 5, almost-sure and in-probability Wigner semicircle and $N^{3/2}$ Erdős–Rényi graph-energy asymptotics (`Eqs. (24), (B1), (B4), (B5)`), and a block-perturbation bound for the two-block SBM remark in Section V. Monte Carlo and ODE integration plots in Figs. 2, 4, and 6 are represented through their underlying analytical models, exact variance expressions, and asymptotic Wigner semicircle laws rather than numerical simulation data. Nine minor discrepancies/clarifications in `arXiv:2212.06257v2` are logged with standard-Lean-axioms counterexamples and repairs in `## Formalization Notes`.
 
 ## Module Map
 
@@ -27,7 +29,7 @@ All analytical derivations across Sections II–VII and Appendices A–E are for
 
 ## Formalization Notes
 
-Nine minor typographical, branch-cut, periodicity, or regularization discrepancies in `arXiv:2212.06257v1` (`cplx-weights.tex`) are documented with counterexample theorems and amended statements in `## Formalization Notes`:
+Nine minor typographical, branch-cut, periodicity, or regularization discrepancies in `arXiv:2212.06257v2` (`cplx-weights.tex`) are documented with counterexample theorems and amended statements in `## Formalization Notes`:
 
 1. **Section II.B, Eq. (11) (`cplx-weights.tex:274-279`)**: With the literal weights $w_{ij} = K e^{-\mathrm{i}\alpha}/(2N)$ and $w_{ji} = K e^{\mathrm{i}\alpha}/(2N)$ in Eq. (10), the phase reduction yields $\sin(\theta_j - \theta_i - \alpha)$ rather than $\sin(\theta_j - \theta_i + \alpha)$ (`weightedSchrodingerLoheHam_sakaguchiKuramoto_literal`, `erratum_eq11_counterexample`); swapping the phase signs recovers Eq. (11) (`weightedSchrodingerLoheHam_sakaguchiKuramoto_reduction`).
 2. **Section III (`cplx-weights.tex:365`)**: Line 365 states the strict bounds $0 < |\bar{s}_i|^2 < r^2$ and $0 < |\bar{s}_i|^2 < r_{\mathrm{max}}^2$ unconditionally; constant phases attain $|\bar{s}_i|^2 = r^2$ and balanced phases attain $|\bar{s}_i|^2 = 0$ (`normSq_normNodeStrength_bounds`, `erratum_sec3_const_phase_counterexample`, `erratum_sec3_balanced_phase_counterexample`).
@@ -39,7 +41,7 @@ Nine minor typographical, branch-cut, periodicity, or regularization discrepanci
 8. **Appendix D, Eq. (D2) (`cplx-weights.tex:790-792`)**: The compiled leading-eigenvalue formula $\frac{1}{2}(a + c\sqrt{(a-c)^2 + 4b^2})$ omits the `$+$` sign between `$c$` and the radical; the exact expression is $\frac{1}{2}(a + c + \sqrt{(a-c)^2 + 4b^2})$ (`hermitianTwoByTwoMaxEigval`, `erratum_eqD2_counterexample`).
 9. **Appendix E, Eq. (E2) (`cplx-weights.tex:612, 824-845`)**: The unregularized $\lim_{s\to 0}$ in Eq. (E2) diverges as $((N-1)s)^{-1} \to +\infty$ for every $N \ge 2$ (`sum_qwBetweenness`, `tendsto_sum_qwBetweenness_nhdsWithin_zero`, `tendsto_qwMeanFirstPassageTime_nhdsWithin_zero`), and on the 3-node star network normalized ratios collapse to $(5/8, 1)$ as $s \to 0^+$ rather than the paper's regularized $s = 10^{-1}$ values (`tendsto_qwBetweenness_threeNodeStar_ratio_nhdsWithin_zero`, `tendsto_qwCloseness_threeNodeStar_ratio_nhdsWithin_zero`, `qwBetweenness_threeNodeStar_normalized_at_tenth`, `qwCloseness_threeNodeStar_normalized_at_tenth`).
 
-Collegial log of minor typographical, branch-cut, periodicity, and regularization discrepancies identified while formalizing Lucas Böttcher and Mason A. Porter, *Complex networks with complex weights*, [`arXiv:2212.06257v1`](https://arxiv.org/abs/2212.06257) (`cplx-weights.tex`, *Phys. Rev. E* **109**, 024314 (2024)). In each case, the repaired or clarified statement and all downstream consequences hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and are formalized in `Papers/arxiv_2212_06257/`.
+Collegial log of minor typographical, branch-cut, periodicity, and regularization discrepancies identified while formalizing Lucas Böttcher and Mason A. Porter, *Complex networks with complex weights*, [`arXiv:2212.06257v2`](https://arxiv.org/abs/2212.06257) (`cplx-weights.tex`, *Phys. Rev. E* **109**, 024314 (2024)). In each case, the repaired or clarified statement and all downstream consequences hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and are formalized in `Papers/arxiv_2212_06257/`.
 
 ---
 
@@ -164,7 +166,7 @@ Collegial log of minor typographical, branch-cut, periodicity, and regularizatio
 - **Title**: Complex networks with complex weights
 - **Authors / Creators**: Lucas Böttcher, Mason A. Porter
 - **Copyright**: Copyright © 2022 Lucas Böttcher and Mason A. Porter
-- **Source Identifier & URLs**: [`arXiv:2212.06257v1`](https://arxiv.org/abs/2212.06257), DOI: [`10.1103/PhysRevE.109.024314`](https://doi.org/10.1103/PhysRevE.109.024314)
+- **Source Identifier & URLs**: [`arXiv:2212.06257v2`](https://arxiv.org/abs/2212.06257), DOI: [`10.1103/PhysRevE.109.024314`](https://doi.org/10.1103/PhysRevE.109.024314)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Warranty Disclaimer**: Under CC BY 4.0 §5 (Disclaimer of Warranties and Limitation of Liability), the original work and this adapted formalization are provided "as is", without warranties or conditions of any kind, either express or implied.
 - **Modification / Adaptation Notice**: Adapted work — AI-generated Lean 4 formalization and accompanying documentation translated and adapted from the original LaTeX preprint (`cplx-weights.tex`).

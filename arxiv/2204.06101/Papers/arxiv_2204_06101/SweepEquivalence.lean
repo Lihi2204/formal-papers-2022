@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Dumitrescu, "The
-   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101, https://arxiv.org/abs/2204.06101, DOI:
+   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101v3, https://arxiv.org/abs/2204.06101v3, DOI:
    https://doi.org/10.1007/s00454-023-00487-z. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the piecewise-linear wiring-diagram construction from Section 2
 (Figs. 1–2) of Adrian Dumitrescu, *"The Dirac–Goodman–Pollack Conjecture"*
-(`arXiv:2204.06101`, *Discrete & Computational Geometry*, 2023), establishing the reduction from
+(`arXiv:2204.06101v3`, *Discrete & Computational Geometry*, 2023), establishing the reduction from
 Conjecture 2 for Euclidean pseudoline arrangements to Statement
 `\mathrm{B}'` in Section 1 for allowable sequences of permutations.
 
@@ -55,14 +55,14 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_06101
 
 section WiringDiagramDefs
 
 /-- Height of wire `i` at integer column `t` in the wiring diagram of `seq`. -/
-def wiringGridY {n : ℕ} (seq : List (Equiv.Perm (Fin n))) (t : ℕ) (i : Fin n) : ℝ :=
+@[expose] def wiringGridY {n : ℕ} (seq : List (Equiv.Perm (Fin n))) (t : ℕ) (i : Fin n) : ℝ :=
   ((seq.getD t 1).symm i : ℝ)
 
 /-- Definitional unfolding of `wiringGridY`. -/
@@ -74,7 +74,7 @@ For `m := halfPeriod seq`, wire `i` is defined by `(i : ℝ) * (1 - x)` for `x �
 `((Fin.revPerm i : Fin n) : ℝ) * (1 + (x - m))` for `x ≥ m` (when `1 ≤ m`), and linear
 interpolation between `wiringGridY seq t i` and `wiringGridY seq (t + 1) i` on `[t, t + 1]` for
 `0 ≤ t < m`. -/
-noncomputable def wiringDiagram {n : ℕ} (seq : List (Equiv.Perm (Fin n)))
+@[expose] noncomputable def wiringDiagram {n : ℕ} (seq : List (Equiv.Perm (Fin n)))
     (i : Fin n) (x : ℝ) : ℝ :=
   let m := halfPeriod seq
   if x ≤ 0 then

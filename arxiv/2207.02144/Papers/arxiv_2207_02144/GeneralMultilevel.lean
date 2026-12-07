@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Edinburgh, Ari Ercole, Stephen J.
    Eglen, "Bayesian model selection for multilevel models using integrated likelihoods",
-   arXiv:2207.02144 (v1), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
+   arXiv:2207.02144 (v3), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_02144.LinearModel
 # General Multilevel Linear Model Integrated Likelihood
 
 Formalizes Section 2.1 (`eq:mm2`) and Section 2.5 (`eq:mm2_sol`) of Edinburgh, Ercole, and
-Eglen (`arXiv:2207.02144v1`): the general multilevel Gaussian linear model with group-varying
+Eglen (`arXiv:2207.02144v3`): the general multilevel Gaussian linear model with group-varying
 covariates $z_{ij}$ and random effects $\eta_j \sim \mathcal{N}(0, \Sigma_\eta(\nu))$, the
 two-stage matrix completion of squares (first integrating out $\eta_j$ per group, then
 integrating out population coefficients $\beta$ via the Schur-complement posterior precision
@@ -50,7 +50,7 @@ $\hat{\Sigma}^{-1}$), and the closed-form log integrated likelihood (`eq:mm2_sol
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.02144v1`): Section 2.1 (,
+* `main.tex` (`arXiv:2207.02144v3`): Section 2.1 (,
   lines 82–88) and Section 2.5 (, lines 184–233).
 
 ## Formalization Notes

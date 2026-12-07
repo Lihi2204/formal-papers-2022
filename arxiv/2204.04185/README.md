@@ -1,5 +1,7 @@
 # Quantum Routing with Teleportation (`arXiv:2204.04185`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Dhruv Devulapalli, Eddie Schoute, Aniruddha Bapat, Andrew M. Childs, and Alexey V. Gorshkov**, *"Quantum Routing with Teleportation"* (`arXiv:2204.04185`, DOI `10.1103/PhysRevResearch.6.033313`).
 
 All definitions, intermediate lemmas, headline theorems, boundary counterexamples, sharp repairs, and non-vacuity witnesses are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2204_04185` and exported through [Papers/arxiv_2204_04185.lean](Papers/arxiv_2204_04185/).

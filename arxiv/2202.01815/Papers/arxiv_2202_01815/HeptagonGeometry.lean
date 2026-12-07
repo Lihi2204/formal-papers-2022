@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v1),
+Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v4),
 https://arxiv.org/abs/2202.01815. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 # Planar Heptagon Geometry, Supporting Apex, and Wing Decomposition
 
 This module constructs the planar heptagon $G(w, z)$ and pentagon $P(w)$ of Marek Lassak,
-*Position of the centroid of a planar convex body* (`arXiv:2202.01815v1`, Section 2, Parts 1–2),
+*Position of the centroid of a planar convex body* (`arXiv:2202.01815v4`, Section 2, Parts 1–2),
 proves their exact area and vertical centroid formulas matching Eq. (2), extracts the symmetric
 supporting lines $L_1, L_2$ at $a_1, a_2$ meeting `x = 0` at $u = (0, w)$ with $w \in [1, 2]$,
 and establishes the containment $A \subseteq P(w)$ and wing splitting along $a_6 p_1(z)$.
@@ -49,7 +49,7 @@ and establishes the containment $A \subseteq P(w)$ and wing splitting along $a_6
 
 ## Source correspondence
 
-- `arXivCentroid.tex` (`arXiv:2202.01815v1`, Section 2, supporting
+- `arXivCentroid.tex` (`arXiv:2202.01815v4`, Section 2, supporting
   lines $L_1, L_2$ and Part 1 Eq. (2)).
 -/
 

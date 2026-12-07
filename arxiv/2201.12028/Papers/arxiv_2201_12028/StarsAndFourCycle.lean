@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -45,7 +45,7 @@ Corresponds to `2021-10-16.tex`:
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_12028/README.md` (`## Formalization Notes`) for a counterexample to the
+See `README.md` (`## Formalization Notes`) for a counterexample to the
 intermediate claim at line 552 of Lemma 3.4 (`not_lem34_step552_starFour`).
 -/
 
@@ -685,9 +685,9 @@ theorem isMultiDpColorable_starFour_3m (m : ℕ) :
 
 end Lemma34
 
-/-! ### Erratum 4: Counterexample to Line 552 of Lemma 3.4 -/
+/-! ### Counterexample to Line 552 of Lemma 3.4 -/
 
-section Erratum4
+section Lemma34Counterexample
 
 private def lem34PartFn (x : Fin 24) : Fin 5 :=
   if hx : x.1 < 16 then ⟨x.1 / 4, by omega⟩ else 4
@@ -871,9 +871,9 @@ private lemma lem34_subcover_props {K : Set (Fin 24)}
   dsimp [lem34Mate4] at hxy₂ hxy₃; split_ifs at hxy₂ hxy₃ <;> omega
 
 /-- Counterexample to the intermediate claim at line 552 of Lemma 3.4 for
-`m = 2, k = 1`: after choosing `S₁ = {16}` in `N_H(L(0)) ∩ N_H(L(1)) ∩ L(4)` and removing
-`N_H[φ(0) ∪ φ(1)]`, the remaining list `L₁(4)` satisfies
-`L₁(4) ∩ N_{H₁}(L₁(2)) ∩ N_{H₁}(L₁(3)) = ∅`. -/
+`m = 2, k = 1` (even under Convention 1, where every leaf color is matched into `L(4)`): after
+choosing `S₁ = {16}` in `N_H(L(0)) ∩ N_H(L(1)) ∩ L(4)` and removing `N_H[φ(0) ∪ φ(1)]`, the
+remaining list `L₁(4)` satisfies `L₁(4) ∩ N_{H₁}(L₁(2)) ∩ N_{H₁}(L₁(3)) = ∅`. -/
 theorem not_lem34_step552_starFour :
     ∃ (ℋ : DpCover (starGraph (4 : Fin 5)) (Fin 24)) (S₁ : Finset (Fin 24)),
       let A₀₁ : Finset (Fin 24) := by
@@ -892,6 +892,7 @@ theorem not_lem34_step552_starFour :
         exact (ℋ₁.list 4).filter fun y ↦
           (∃ x ∈ ℋ₁.list 2, ℋ₁.graph.Adj x y) ∧ (∃ x ∈ ℋ₁.list 3, ℋ₁.graph.Adj x y)
       ℋ.IsCoverSize ![4, 4, 4, 4, 8] ∧
+        (∀ v : Fin 5, v ≠ 4 → ∀ x ∈ ℋ.list v, ∃ y ∈ ℋ.list 4, ℋ.graph.Adj x y) ∧
         A₀₁.card < 2 ∧ S₁ ⊆ A₀₁ ∧ S₁.card = k ∧
         (ℋ₁.list 4).card = 8 - k ∧ (ℋ₁.list 2).card = 4 ∧ (ℋ₁.list 3).card = 4 ∧
         A₂₃ = ∅ ∧ A₂₃.card < k := by
@@ -900,6 +901,19 @@ theorem not_lem34_step552_starFour :
   dsimp only
   have hcov : lem34Cover.IsCoverSize ![4, 4, 4, 4, 8] := fun v ↦ by
     dsimp [lem34Cover, lem34List]; fin_cases v <;> decide
+  have hsat : ∀ v : Fin 5, v ≠ 4 → ∀ x ∈ lem34Cover.list v,
+      ∃ y ∈ lem34Cover.list 4, lem34Cover.graph.Adj x y := by
+    intro v hv x hx
+    have hx' := (Finset.mem_filter.mp hx).2
+    have hx16 : x.1 < 16 := by
+      by_contra hge
+      rw [lem34PartFn_ge16 (by omega)] at hx'
+      exact hv hx'.symm
+    have hm16 : 16 ≤ lem34Mate4 x.1 ∧ lem34Mate4 x.1 < 24 := by
+      dsimp [lem34Mate4]; split_ifs <;> omega
+    refine ⟨⟨lem34Mate4 x.1, hm16.2⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩,
+      Or.inr (Or.inl ⟨hx16, rfl⟩)⟩
+    exact lem34PartFn_ge16 hm16.1
   have hA₀₁ : ((lem34Cover.list 4).filter fun y ↦
       (∃ x ∈ lem34Cover.list 0, lem34Cover.graph.Adj x y) ∧
         (∃ x ∈ lem34Cover.list 1, lem34Cover.graph.Adj x y)) = {16} := by
@@ -962,7 +976,7 @@ theorem not_lem34_step552_starFour :
         (∃ x ∈ lem34Cover.list 1, lem34Cover.graph.Adj x y)).card 2 = 1 := by
     rw [hA₀₁_c]; rfl
   have hsub := lem34_subcover_props (lem34_K_iff hφ₀ hφ₁)
-  refine ⟨hcov, by omega, by rw [hA₀₁], by rw [hk_val, Finset.card_singleton],
+  refine ⟨hcov, hsat, by omega, by rw [hA₀₁], by rw [hk_val, Finset.card_singleton],
     by rw [hk_val]; exact hsub.1, hsub.2.1, hsub.2.2.1, ?_, ?_⟩
   · convert hsub.2.2.2
   · rw [hk_val]
@@ -970,13 +984,13 @@ theorem not_lem34_step552_starFour :
       _ = 0 := by convert (congrArg Finset.card hsub.2.2.2).trans Finset.card_empty
       _ < 1 := Nat.one_pos
 
-end Erratum4
+end Lemma34Counterexample
 
 /-! ### Corollary 3.5: Four-Cycle Gadget (`cor-4c+2`) -/
 
 section Corollary35
 
-/-- Six-vertex graph from Figure 1 (, `4-face.png`) with edges
+/-- Six-vertex graph from Figure 1 (`4-face.png`) with edges
 `0–5, 5–1, 1–4, 4–0, 4–2, 4–3` (`0 ↦ v₁, 1 ↦ v₂, 2 ↦ v₃, 3 ↦ v₄, 4 ↦ v₅, 5 ↦ v₆`). -/
 def cor4c2Graph : SimpleGraph (Fin 6) where
   Adj u v := s(u, v) = s(0, 5) ∨ s(u, v) = s(5, 1) ∨ s(u, v) = s(1, 4) ∨

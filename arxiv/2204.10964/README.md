@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2204.10964v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Statistical inference of travelers' route choice preferences with system-level data*
@@ -14,35 +16,13 @@
 
 This directory formalizes the mathematical definitions, derivations, and propositions of Guarda & Qian (`arXiv:2204.10964v1`) in Lean 4 inside `namespace Papers.arxiv_2204_10964`, built entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or megatheorems.
 
-**Important note on refuted propositions**: Five compiled propositions in `arXiv:2204.10964v1` (Proposition 3, Proposition 4, Proposition 6, Proposition 13, and Proposition 14) are mathematically false as stated under the paper's standing hypotheses. For each of these five results, this formalization provides (i) a formal disproof on a genuine uncongested LUE network satisfying all standing and local hypotheses (`Refutations.lean`, detailed below in `## Refuted Key Results` and `## Formalization Notes`) and (ii) sharp repaired theorems characterizing the exact regimes (single observed link, 1D, joint pseudo-convexity, strict quasi-convexity, slice-wise range) in which the conclusions do hold (`CoordinateWiseRepairs.lean`). All eleven sound propositions, the multi-attribute SUE-Logit KKT/Gibbs derivation, analytical first and second derivatives, NLLS covariance algebra, OLS-NLLS Taylor linearization, and the illustrative example are formalized faithfully; empirical simulation sections (Sections 6–7 and Appendix C) carry no theorem obligations.
-
-## Refuted Key Results
-
-Each refuted literal statement is disproved under standard Lean axioms on an explicit `ExogenousLUE` network retaining all standing hypotheses:
-
-- **Proposition 13 (sections/appendix.tex:611)** (`prop:pseudoconvexity-uncongested-network`, `arXiv:2204.10964v1`):
-  Refuted by `Papers.arxiv_2204_10964.refute_prop_pseudoconvexity_uncongested_network` (1D two-link counterexample with strictly monotone link flows and counts strictly inside their ranges) and `Papers.arxiv_2204_10964.refute_prop_pseudoconvexity_zero_error` (2D zero-measurement-error counterexample). Sharp repairs: `Papers.arxiv_2204_10964.pseudoconvex_of_single_obsLink`, `Papers.arxiv_2204_10964.pseudoconvex_1d_no_error`.
-  Downstream impact: all remaining propositions are proved unconditionally of this refuted statement (Proposition 8 / `prop:convergence-ngd-uncongested-network` takes pseudo-convexity as an explicit hypothesis and is independently proved).
-
-- **Proposition 3 (sections/methodology.tex:547)** (`prop:global-optimality-pseudo-convexity-uncongested-network`, `arXiv:2204.10964v1`):
-  Refuted for $|D| \ge 2$ by `Papers.arxiv_2204_10964.refute_prop_global_optimality_coordinate_wise_pseudoconvex` on a coordinate-wise pseudo-convex 2D three-link LUE network admitting a non-global stationary point. Sharp repairs: `Papers.arxiv_2204_10964.isMinOn_of_pseudoconvexOn_of_fderiv_eq_zero`, `Papers.arxiv_2204_10964.isMinOn_of_coordinateWisePseudoconvex_unique`.
-  Downstream impact: no sound proposition depends on this refuted statement.
-
-- **Proposition 4 (sections/methodology.tex:593)** (`prop:uniqueness-uncongested-network`, `arXiv:2204.10964v1`):
-  Refuted by `Papers.arxiv_2204_10964.refute_prop_uniqueness_jointly_pseudoconvex` (jointly pseudo-convex 2D LUE network with non-unique global minima) and `Papers.arxiv_2204_10964.refute_prop_uniqueness_coordinate_wise_pseudoconvex` (coordinate-wise pseudo-convex 2D LUE network with two distinct isolated global minima). Sharp repairs: `Papers.arxiv_2204_10964.unique_global_min_of_strictlyQuasiconvexOn`, `Papers.arxiv_2204_10964.StrictlyPseudoconvexOn.unique_global_min`, `Papers.arxiv_2204_10964.unique_global_min_1d_of_pseudoconvexOn_not_const_Icc`.
-  Downstream impact: no sound proposition depends on this refuted statement.
-
-- **Proposition 6 (sections/methodology.tex:675)** (`prop:gradients-direction-small-uncongested-network`, `arXiv:2204.10964v1`):
-  Refuted for $|D| \ge 2$ by `Papers.arxiv_2204_10964.refute_prop_gradients_direction_coordinate_wise_pseudoconvex` (failure of $\langle -\nabla \ell(\bar{\theta}), \theta^\star - \bar{\theta}\rangle > 0$ for every global minimum $\theta^\star$) and `Papers.arxiv_2204_10964.counterexNetJointPC2D_coordinateWise_descent_counterexample` (failure of coordinate-wise Eq. `eq:coordinate-wise-pseudoconvexity-congested-case` even under joint pseudo-convexity). Sharp repairs: `Papers.arxiv_2204_10964.neg_fderiv_pos_toward_global_min_of_pseudoconvexOn`, `Papers.arxiv_2204_10964.neg_deriv_direction_1d_of_coordinateWisePseudoconvex`.
-  Downstream impact: no sound proposition depends on this refuted statement.
-
-- **Proposition 14 (sections/appendix.tex:865)** (`prop:existence-local-optima-uncongested-network-with-error`, `arXiv:2204.10964v1`):
-  Refuted for $|D| \ge 2$ by `Papers.arxiv_2204_10964.refute_prop_existence_local_optima_multidim` on a 2D four-O-D-pair LUE network whose first partial derivative is strictly negative everywhere on $\mathbb{R}^2$ despite coordinate-wise monotonicity and full range coverage. Sharp repairs: `Papers.arxiv_2204_10964.exists_deriv_eq_zero_1d_of_range`, `Papers.arxiv_2204_10964.exists_partialDeriv_eq_zero_of_slice_range`.
-  Downstream impact: no sound proposition depends on this refuted statement.
+**Important note on refuted propositions**: Five compiled propositions in `arXiv:2204.10964v1` (Proposition 3, Proposition 4, Proposition 6, Proposition 13, and Proposition 14) are mathematically false as stated under the paper's standing hypotheses. For each of these five results, this formalization provides (i) a formal disproof on a genuine uncongested LUE network satisfying all standing and local hypotheses (`Refutations.lean`, detailed below in `## Formalization Notes`) and (ii) sharp repaired theorems characterizing the exact regimes (single observed link, 1D, joint pseudo-convexity, strict quasi-convexity, slice-wise range) in which the conclusions do hold (`CoordinateWiseRepairs.lean`). All eleven sound propositions, the multi-attribute SUE-Logit KKT/Gibbs derivation, analytical first and second derivatives, NLLS covariance algebra, OLS-NLLS Taylor linearization, and the illustrative example are formalized faithfully; empirical simulation sections (Sections 6–7 and Appendix C) carry no theorem obligations.
 
 ## Formalization Notes
 
 ### Refuted Propositions (Mathematical Details)
+
+Each refuted literal statement is disproved under standard Lean axioms on an explicit `ExogenousLUE` network retaining all standing hypotheses:
 
 1. **Proposition 13 (sections/appendix.tex:611–792, `prop:pseudoconvexity-uncongested-network`, `arXiv:2204.10964v1`)**:
    - **Claimed**: The uncongested LUE objective $\ell(\theta) = \|x(\theta) - \bar{x}\|_2^2$ is coordinate-wise pseudo-convex whenever the link traffic flow functions $x_a(\theta)$ are coordinate-wise monotonic.
@@ -51,12 +31,14 @@ Each refuted literal statement is disproved under standard Lean axioms on an exp
      - `Papers.arxiv_2204_10964.refute_prop_pseudoconvexity_uncongested_network` on the 1D single-attribute network `counterexNet1D` with two O-D pairs, two parallel links per O-D pair, demands $q_1 = q_2 = 1$, strictly increasing link flows $x_1(\theta) = \sigma(\theta)$ and $x_2(\theta) = \sigma(10\theta)$, and observed counts $\bar{x}_1 = 9/10, \bar{x}_2 = 1/10$ strictly inside their ranges ($\ell(0) < \ell(1)$ while $\ell'(1)(0 - 1) > 0$).
      - `Papers.arxiv_2204_10964.refute_prop_pseudoconvexity_zero_error` on the 2D network `counterexNetZeroErr2D`, demonstrating failure even with zero measurement error $\bar{x} = x(\theta^\star)$.
    - **Sharp repairs**: Holds for a single observed link (`|A^o| = 1`, `Papers.arxiv_2204_10964.pseudoconvex_of_single_obsLink`) and in 1D with zero measurement error (`Papers.arxiv_2204_10964.pseudoconvex_1d_no_error`).
+   - **Downstream impact**: All remaining propositions are proved unconditionally of this refuted statement (Proposition 8 / `prop:convergence-ngd-uncongested-network` takes pseudo-convexity as an explicit hypothesis and is independently proved).
 
 2. **Proposition 3 (sections/methodology.tex:547–555, `prop:global-optimality-pseudo-convexity-uncongested-network`, `arXiv:2204.10964v1`)**:
    - **Claimed**: If the exogenous LUE objective $\ell : \mathbb{R}^{|D|} \to \mathbb{R}$ is coordinate-wise pseudo-convex and $\nabla \ell(\theta^\star) = 0$, then $\theta^\star$ is a global minimizer.
    - **Mathematical analysis**: Coordinate-wise pseudo-convexity implies global minimality along each coordinate axis through $\theta^\star$ (`Papers.arxiv_2204_10964.isMinOn_coordSlice_of_coordinateWisePseudoconvex_of_partialDeriv_eq_zero`), but not off-axis when $|D| \ge 2$; a coordinate-wise pseudo-convex objective can admit a non-global saddle point.
    - **Formal disproof**: `Papers.arxiv_2204_10964.refute_prop_global_optimality_coordinate_wise_pseudoconvex` on the 2D three-link LUE network `counterexNet2D3Link` with objective $\ell(\theta_1, \theta_2) = 100(\sigma(\theta_1)\sigma(\theta_2) - 7/100)^2 + (\sigma(\theta_1) - 9/10)^2 + (\sigma(\theta_2) - 9/10)^2$, which is coordinate-wise pseudo-convex (`counterexNet2D3Link_coordinateWisePseudoconvex`) and satisfies $\nabla \ell(\ln(3/7), \ln(3/7)) = 0$ with value $0.76 > 0.6728$.
    - **Sharp repairs**: Holds under joint pseudo-convexity (`Papers.arxiv_2204_10964.isMinOn_of_pseudoconvexOn_of_fderiv_eq_zero`) and in 1D (`Papers.arxiv_2204_10964.isMinOn_of_coordinateWisePseudoconvex_unique`).
+   - **Downstream impact**: No sound proposition depends on this refuted statement.
 
 3. **Proposition 4 (sections/methodology.tex:593–608, `prop:uniqueness-uncongested-network`, `arXiv:2204.10964v1`)**:
    - **Claimed**: If the LUE objective is (coordinate-wise) pseudo-convex and a global minimizer exists, then the global minimizer is unique.
@@ -65,6 +47,7 @@ Each refuted literal statement is disproved under standard Lean axioms on an exp
      - `Papers.arxiv_2204_10964.refute_prop_uniqueness_jointly_pseudoconvex` on the 2D single-link LUE network `counterexNetJointPC2D` with jointly pseudo-convex objective $\ell(\theta_1, \theta_2) = (\sigma(\theta_1 + \theta_2) - 1/2)^2$ and distinct global minima $(0, 0)$ and $(1, -1)$.
      - `Papers.arxiv_2204_10964.refute_prop_uniqueness_coordinate_wise_pseudoconvex` on the coordinate-wise pseudo-convex 2D three-link LUE network `counterexNet2D3Link`, which admits two distinct global minima $(\theta_1^\star, \theta_2^\star)$ and $(\theta_2^\star, \theta_1^\star)$ with $\theta_1^\star \ne \theta_2^\star$.
    - **Sharp repairs**: Holds under strict quasi-convexity (`Papers.arxiv_2204_10964.unique_global_min_of_strictlyQuasiconvexOn`), strict pseudo-convexity (`Papers.arxiv_2204_10964.StrictlyPseudoconvexOn.unique_global_min`), and 1D pseudo-convexity without flat intervals (`Papers.arxiv_2204_10964.unique_global_min_1d_of_pseudoconvexOn_not_const_Icc`).
+   - **Downstream impact**: No sound proposition depends on this refuted statement.
 
 4. **Proposition 6 (sections/methodology.tex:675–692, `prop:gradients-direction-small-uncongested-network`, `arXiv:2204.10964v1`)**:
    - **Claimed**: If the outer LUE objective is coordinate-wise pseudo-convex and admits a global minimum $\theta^\star$, then $-\nabla \ell(\bar{\theta})$ points in the global descent direction (with Eq. `eq:coordinate-wise-pseudoconvexity-congested-case`, line 686, claiming $\frac{\partial \ell(\bar{\theta})}{\partial \theta_i}(\theta_i^\star - \bar{\theta}_i) < 0$ for every coordinate $i \in D$).
@@ -73,12 +56,14 @@ Each refuted literal statement is disproved under standard Lean axioms on an exp
      - `Papers.arxiv_2204_10964.counterexNetJointPC2D_coordinateWise_descent_counterexample` (failure of Eq. `eq:coordinate-wise-pseudoconvexity-congested-case` on `counterexNetJointPC2D`).
      - `Papers.arxiv_2204_10964.refute_prop_gradients_direction_coordinate_wise_pseudoconvex` (failure of $\langle -\nabla \ell(\bar{\theta}), \theta^\star - \bar{\theta}\rangle > 0$ for every global minimizer $\theta^\star$ on `counterexNet2D3Link` at $\bar{\theta} = (\ln(31/69), \ln(31/69))$).
    - **Sharp repairs**: Holds under joint pseudo-convexity (`Papers.arxiv_2204_10964.neg_fderiv_pos_toward_global_min_of_pseudoconvexOn`) and in 1D (`Papers.arxiv_2204_10964.neg_deriv_direction_1d_of_coordinateWisePseudoconvex`).
+   - **Downstream impact**: No sound proposition depends on this refuted statement.
 
 5. **Proposition 14 (sections/appendix.tex:865–950, `prop:existence-local-optima-uncongested-network-with-error`, `arXiv:2204.10964v1`)**:
    - **Claimed**: If every traffic flow function $x_n(\theta)$ is coordinate-wise monotonic and its range includes $\bar{x}_n$ (Assumption `assumption:traffic-count-functions-reach-link-counts`), then the gradient of the uncongested LUE objective vanishes coordinate-wise at least once.
    - **Mathematical analysis**: In dimension $|D| \ge 2$, knowing $\bar{x}_i \in \mathrm{range}(x_i)$ over $\mathbb{R}^{|D|}$ does not guarantee that a fixed 1D coordinate slice $\theta_d \mapsto x_i(\theta_d, \theta_{-d})$ reaches $\bar{x}_i$, and $\partial \ell / \partial \theta_1$ can be strictly negative everywhere on $\mathbb{R}^2$.
    - **Formal disproof**: `Papers.arxiv_2204_10964.refute_prop_existence_local_optima_multidim` on the 2D four-O-D-pair, two-observed-link LUE network `counterexNetNoZeroGrad2D` with $x_1(\theta_1, \theta_2) = \sigma(\theta_1) + \sigma(\theta_2)$, $x_2(\theta_1, \theta_2) = \sigma(\theta_1) + \sigma(-\theta_2)$, and $\bar{x}_1 = \bar{x}_2 = 19/10 \in (0, 2)$: $\partial \ell / \partial \theta_1 < 0$ everywhere on $\mathbb{R}^2$.
    - **Sharp repairs**: Holds in 1D (matching the paper's own remark at `sections/methodology.tex:559`, `Papers.arxiv_2204_10964.exists_deriv_eq_zero_1d_of_range`) and in any dimension along slices where every observed count lies in the 1D slice range (`Papers.arxiv_2204_10964.exists_partialDeriv_eq_zero_of_slice_range`).
+   - **Downstream impact**: No sound proposition depends on this refuted statement.
 
 ### Minor Formula, Hypothesis, and Proof Discrepancies
 

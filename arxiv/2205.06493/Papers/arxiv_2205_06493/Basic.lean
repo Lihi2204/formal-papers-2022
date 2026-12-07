@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clemens Arndt, "Regularization Theory of
-   the Analytic Deep Prior Approach", arXiv:2205.06493 (v1), https://arxiv.org/abs/2205.06493,
+   the Analytic Deep Prior Approach", arXiv:2205.06493 (v2), https://arxiv.org/abs/2205.06493,
    DOI: https://doi.org/10.1088/1361-6420/ac9011. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).

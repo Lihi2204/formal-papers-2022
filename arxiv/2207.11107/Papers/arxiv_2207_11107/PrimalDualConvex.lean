@@ -52,20 +52,21 @@ for the unshifted objective display when $z \ne 0$ or $r_i \ne 0$.
 
 Anchored to `arXiv_Upload_var_metric_Tseng.tex`
 (lines 107–118 and 1000–1099):
-- Algorithm (`\label{Primal-Dual 5_Algor}`, lines 1023–1046): `primalDualConvexState`–
-  `primalDualConvexQ2`, `primalDualConvex_eq_primalDualInclusion`.
-- Theorem 13 (`\label{Primal-Dual Tseng-EP with var matrices and error}`, lines 1006–1078):
-  `primal_dual_convex_sol_of_kuhn_tucker`, `primalDualConvex_convergence*`.
+- Algorithm (Eq. (79), lines 1023–1046): `primalDualConvexState`–`primalDualConvexQ2`,
+  `primalDualConvex_eq_primalDualInclusion`.
+- Theorem 13 (lines 1006–1078): `primal_dual_convex_sol_of_kuhn_tucker`,
+  `primalDualConvex_convergence*`.
 - Remark 14 (lines 1082–1098): `range_qualification_of_mem_strongRelInterior`,
   `range_qualification_of_forall_ne_top`, `range_qualification_unshifted_of_forall_ne_top`,
   `range_qualification_of_mem_intrinsicInterior`.
 
 ## Formalization Notes
 
-- Problem 2 displays (`\label{Primal-Dual 1}`–`\label{Primal-Dual 2}`, lines 109–117) and
-  Theorem 13(ii) (lines 1050–1055): Problem 2 retains shifts $z, r_i$ in (21) and (23), whereas
-  displays (5)–(6) omit them; `primal_dual_unshifted_display_counterexample` proves convergence to
-  the shifted solution rather than literal (5)–(6).
+- Problem 2 displays (Eqs. (5)–(6), lines 109–117) and Theorem 13(ii) (lines 1050–1055):
+  Problem 2 and Theorem 13 retain shifts $z, r_i$ in Eqs. (76) and (79)
+  (lines 1008–1046), whereas Eqs. (5)–(6) omit them;
+  `primal_dual_unshifted_display_counterexample` proves convergence to the shifted solution
+  rather than literal Eqs. (5)–(6).
 - Error-free corollaries require $\gamma_n \le \lambda < (2\mu\beta)^{-1}$
   (`README.md#formalization-notes` §3).
 -/
@@ -649,8 +650,8 @@ theorem primal_dual_convex_sol_of_kuhn_tucker {z : H} {f : H → EReal} (hf : In
   have hmin_d := isMinOn_univ_of_zero_add_nonneg (dualConvexObj z f g L r h) hd_val fun v ↦ by
     have h0 := nonneg_primalConvexObj_add_dualConvexObj z hf hg L r h x_bar v
     rw [hp_val, add_comm] at h0; simpa only [neg_neg] using h0
-  exact ⟨⟨hmin_p, hp_val ▸ EReal.coe_ne_top p_val⟩,
-    ⟨hmin_d, hd_val ▸ EReal.coe_ne_top (-p_val)⟩,
+  exact ⟨isPrimalConvexSol_iff.mpr ⟨hmin_p, hp_val ▸ EReal.coe_ne_top p_val⟩,
+    isDualConvexSol_iff.mpr ⟨hmin_d, hd_val ▸ EReal.coe_ne_top (-p_val)⟩,
     by rw [hp_val, hd_val, ← EReal.coe_add, add_neg_cancel, EReal.coe_zero]⟩
 
 end OptimalityBridge
@@ -1107,7 +1108,8 @@ theorem range_qualification_of_mem_strongRelInterior {z : H} {f : H → EReal} (
     (hqual : WithLp.toLp 2 r ∈ strongRelInterior (compositeDomainDiff f g L)) :
     z ∈ operatorRange (compositeInclusionOp (TauCeti.subdifferential (innerₗ H) f)
       (fun i ↦ TauCeti.subdifferential (innerₗ (G i)) (g i)) L r (gradient h)) := by
-  obtain ⟨x_bar, hmin, _⟩ := hsol
+  obtain ⟨x_bar, hx_bar⟩ := hsol
+  obtain ⟨hmin, _⟩ := isPrimalConvexSol_iff.mp hx_bar
   let f_tot : H → EReal := fun x ↦ f x + (h x : EReal)
   obtain ⟨x₀, hfx₀⟩ := hf.exists_ne_top
   have hh_gamma0 := inGamma0_coe_of_convexOn_continuous h_conv h_diff.continuous
@@ -1135,8 +1137,9 @@ theorem range_qualification_of_mem_strongRelInterior {z : H} {f : H → EReal} (
     simp only [← EReal.coe_add]; congr 1; ring
   obtain ⟨v, hv_sub, hz_sub⟩ := attouch_brezis_sum_comp_hilbert_of_isMinOn
     hf_tot hg L (WithLp.toLp 2 r) (hdom_eq.symm ▸ hqual) (hobj_eq.symm ▸ hmin)
-  exact ⟨x_bar, (z - ∑ i, (L i).adjoint (v i)) - gradient h x_bar,
-    sub_gradient_mem_subdifferential_of_mem_add hf h_diff hz_sub, fun i ↦ v i, hv_sub, by abel⟩
+  rw [mem_operatorRange_compositeInclusionOp_iff]
+  exact ⟨x_bar, isPrimalInclusionSol_iff.mpr ⟨(z - ∑ i, (L i).adjoint (v i)) - gradient h x_bar,
+    sub_gradient_mem_subdifferential_of_mem_add hf h_diff hz_sub, fun i ↦ v i, hv_sub, by abel⟩⟩
 
 /-- Full-domain Attouch–Brezis range qualification criterion ($g_i(y) \ne +\infty$ for all $i,y$).
 -/
@@ -1248,8 +1251,9 @@ theorem primal_dual_unshifted_display_counterexample :
     fun h0 ↦ one_ne_zero (α := ℝ) (by simpa [L] using DFunLike.congr_fun h0 1)
   have hz : z ∈ operatorRange (compositeInclusionOp (TauCeti.subdifferential (innerₗ ℝ) f)
       (fun i ↦ TauCeti.subdifferential (innerₗ (G i)) (g i)) L r (gradient h)) := by
-    refine ⟨3 / 2, 0, by rw [TauCeti.mem_subdifferential_iff]; simp [f], fun _ ↦ 1 / 2,
-      fun _ ↦ ?_, ?_⟩
+    rw [mem_operatorRange_compositeInclusionOp_iff]
+    refine ⟨3 / 2, isPrimalInclusionSol_iff.mpr ⟨0, ?_, fun _ ↦ 1 / 2, fun _ ↦ ?_, ?_⟩⟩
+    · rw [TauCeti.mem_subdifferential_iff]; simp [f]
     · change (1 / 2 : ℝ) ∈ TauCeti.subdifferential (innerₗ ℝ) halfNormSq (3 / 2 - 1)
       rw [subdifferential_halfNormSq]; norm_num
     · rw [Fin.sum_univ_one, hgrad (3 / 2)]; dsimp only [z, L]
@@ -1289,13 +1293,15 @@ theorem primal_dual_unshifted_display_counterexample :
   rw [fenchelConjugate_halfNormSq, subdifferential_halfNormSq, mem_singleton_iff] at hkt2_0
   have hx_bar : x_bar = 3 / 2 := by linarith [hkt1_eq, hkt2_0]
   have hv_bar0 : (v_bar 0 : ℝ) = 1 / 2 := by linarith [hkt1_eq, hkt2_0]
-  have hnot_primal : ¬ IsPrimalConvexSolUnshifted f g L h x_bar := fun ⟨hmin, _⟩ ↦ by
+  have hnot_primal : ¬ IsPrimalConvexSolUnshifted f g L h x_bar := fun hp ↦ by
+    obtain ⟨hmin, _⟩ := isPrimalConvexSolUnshifted_iff.mp hp
     have hle := isMinOn_univ_iff.mp hmin 0
     rw [primalConvexObjUnshifted_apply, primalConvexObjUnshifted_apply, Fin.sum_univ_one,
       Fin.sum_univ_one, hx_bar] at hle
     simp only [f, g, L, h, ContinuousLinearMap.id_apply, halfNormSq_apply, Real.norm_eq_abs,
       sq_abs] at hle; norm_num at hle
-  have hnot_dual : ¬ IsDualConvexSolUnshifted f g L h v_bar := fun ⟨hmin, _⟩ ↦ by
+  have hnot_dual : ¬ IsDualConvexSolUnshifted f g L h v_bar := fun hd ↦ by
+    obtain ⟨hmin, _⟩ := isDualConvexSolUnshifted_iff.mp hd
     have hinf_nn : 0 ≤ infConv (TauCeti.fenchelConjugate (innerₗ ℝ) f)
         (TauCeti.fenchelConjugate (innerₗ ℝ) (fun x : ℝ ↦ (h x : EReal)))
         (-∑ i, (L i).adjoint (v_bar i)) :=
@@ -1405,7 +1411,8 @@ theorem primalDualConvex_witness :
       change f x + g 0 (L 0 x - r 0) + ((h x : EReal) - (⟪x, z⟫_ℝ : EReal)) = _
       dsimp only [f, g, L, r]; rw [charIndicator_of_mem hx, zero_add, ContinuousLinearMap.id_apply,
         ← EReal.coe_sub, ← EReal.coe_add]
-    refine ⟨x_bar, ⟨isMinOn_univ_iff.mpr fun x ↦ ?_, hobj_mem x_bar hx_mem ▸ EReal.coe_ne_top _⟩⟩
+    refine ⟨x_bar, isPrimalConvexSol_iff.mpr
+      ⟨isMinOn_univ_iff.mpr fun x ↦ ?_, hobj_mem x_bar hx_mem ▸ EReal.coe_ne_top _⟩⟩
     by_cases hx : x ∈ Metric.closedBall (0 : H) 1
     · rw [hobj_mem x_bar hx_mem, hobj_mem x hx, EReal.coe_le_coe_iff]
       exact isMinOn_iff.mp hx_min x hx

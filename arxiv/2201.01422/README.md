@@ -1,15 +1,17 @@
-# On the Performance of Uplink ISAC Systems (`arXiv:2201.01422v1`)
+# On the Performance of Uplink ISAC Systems (`arXiv:2201.01422v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, corollaries, analytical
 remarks, and appendices of Chongjun Ouyang, Yuanwei Liu, and Hongwen Yang, *"On the Performance of
-Uplink ISAC Systems"* (`arXiv:2201.01422v1`).
+Uplink ISAC Systems"* (`arXiv:2201.01422v2`).
 
 ## Formalization Notes
 
 Source: Chongjun Ouyang, Yuanwei Liu, and Hongwen Yang, *"On the Performance of Uplink ISAC
-Systems"*, `arXiv:2201.01422v1` (`Manuscript.tex`).
+Systems"*, `arXiv:2201.01422v2` (`Manuscript.tex`).
 
-All items below concern compiled mathematical formulas in `arXiv:2201.01422v1` and are accompanied
+All items below concern compiled mathematical formulas in `arXiv:2201.01422v2` and are accompanied
 by explicit counterexamples on the paper's genuine probability and matrix carriers under all
 standing system assumptions, together with amended theorems proved under standard Lean axioms.
 
@@ -17,7 +19,7 @@ standing system assumptions, together with amended theorems proved under standar
 
 ### 1. Theorem 1, eq. (5a) and eq. (6a) (`Manuscript.tex:155–156, 168`) — Extra Factorial Factors in Near-User Outage Probability and High-SNR Floor
 
-- **Compiled statement (`arXiv:2201.01422v1`)**: Equation (5a)
+- **Compiled statement (`arXiv:2201.01422v2`)**: Equation (5a)
   writes
   $$P_{k,i} = 1 - e^{-\frac{\bar{\gamma}_{k,i}}{\alpha_k \rho}} \sum_{l=0}^{N_K} \sum_{n=0}^{l} \frac{\alpha_k^{-l} \alpha_{k'}^n \rho^{n-l} \bar{\gamma}_{k,i}^l}{(l - n)!\, n!\, (\epsilon_k \bar{\gamma}_{k,i} + 1)^{n+1}},$$
   and equation (6a) writes
@@ -43,7 +45,7 @@ standing system assumptions, together with amended theorems proved under standar
 
 ### 2. Theorem 2, eq. (7a) (`Manuscript.tex:196`) — Undefined Symbol $\beta_k$ in Exponential Prefactor
 
-- **Compiled statement (`arXiv:2201.01422v1`)**: Equation (7a)
+- **Compiled statement (`arXiv:2201.01422v2`)**: Equation (7a)
   writes
   $$\bar{\mathcal{R}}_{k',i} = -e^{1/(\beta_k \rho)} \mathrm{Ei}\!\left(-1/(\alpha_{k'} \rho)\right) \log_2 e,$$
   where $\beta_k$ is not defined in the communication model.
@@ -61,7 +63,7 @@ standing system assumptions, together with amended theorems proved under standar
 
 ### 3. Theorem 2, eqs. (7b)–(7c) and eqs. (8a), (8c) (`Manuscript.tex:197–200, 206–210`) — Convergence Condition $\alpha_{k'} < 2\alpha_k$ for Infinite Moschopoulos Series
 
-- **Compiled statement (`arXiv:2201.01422v1`)**: Theorem 2 expresses $\bar{\mathcal{R}}_{\mathrm{g},k,i}$
+- **Compiled statement (`arXiv:2201.01422v2`)**: Theorem 2 expresses $\bar{\mathcal{R}}_{\mathrm{g},k,i}$
   and $\bar{\mathcal{R}}_{k,i}$ at finite SNR (eqs. (7b)–(7c)) and high SNR (eqs. (8a), (8c)) via
   $T$-term partial sums of the Moschopoulos density expansion anchored at $\alpha_{k'}$, without
   stating a relative-gain bound on $\epsilon_k = \alpha_{k'} / \alpha_k$.
@@ -87,7 +89,7 @@ standing system assumptions, together with amended theorems proved under standar
 
 ### 4. Corollary 1 and Remark 5 (`Manuscript.tex:225–228, 236–238`) — Heterogeneous Sum-Rate Indexing and $\alpha_{k'} = 0$ Specialization
 
-- **Compiled statements (`arXiv:2201.01422v1`)**:
+- **Compiled statements (`arXiv:2201.01422v2`)**:
   1. Corollary 1 writes
      $\bar{\mathcal{R}}_i = \sum_{k=1}^K \bar{\mathcal{R}}_{\mathrm{g},k,i} \approx K\big(\log_2(\rho \alpha_{k'}) + \sum_{l=0}^T \frac{\Gamma(l + \bar{N}_K)\psi(l + \bar{N}_K + 1)}{(1 - \epsilon_k)^{-l} l! N_K! \epsilon_k^{-\bar{N}_K} \ln 2}\big)$
      as $p_{\mathrm{c}} \to \infty$, leaving the group index $k$ un-summed on the right-hand side.
@@ -116,7 +118,7 @@ standing system assumptions, together with amended theorems proved under standar
 
 ### 5. Corollary 2 (`Manuscript.tex:283–292`) — Right-Unitary Freedom in Sensing-Optimal Waveforms
 
-- **Compiled statement (`arXiv:2201.01422v1`)**: Corollary 2
+- **Compiled statement (`arXiv:2201.01422v2`)**: Corollary 2
   states that when an optimal radar waveform matrix is adopted, the per-slot radar interference to
   communication signals satisfies $\mathbb{E}\{|\mathbf{w}_k^{\mathsf{H}}\mathbf{G}^{\mathsf{H}}\mathbf{s}_i|^2\} = s_i^\star \lambda_i$
   for $1 \le i \le M$ and $0$ for $M < i \le L$.
@@ -141,7 +143,7 @@ standing system assumptions, together with amended theorems proved under standar
 - **Title**: *On the Performance of Uplink ISAC Systems*
 - **Author(s)**: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2201.01422 (`arXiv:2201.01422v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2201.01422 (`arXiv:2201.01422v2`); arXiv cs.IT (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -157,7 +159,7 @@ and zero unproved conjecture hypotheses.
   high-SNR slopes, orthogonal multiple access (OMA) specializations, frequency-division sensing and
   communications (FDSAC) baselines, water-filling radar waveform optimizations, communication–sensing
   rate regions, power-allocation tradeoffs, and the concrete multi-user MIMO parameter set from
-  Sections II–VII and Appendices A–D of `arXiv:2201.01422v1` (including the system architecture in
+  Sections II–VII and Appendices A–D of `arXiv:2201.01422v2` (including the system architecture in
   Figure 1).
 - **Empirical plot boundary**: Monte Carlo simulation curves in Figures 2–4 (Section VI) are not
   re-plotted numerically; instead, the exact analytical properties illustrated by those figures

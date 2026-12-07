@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shun Watanabe, "On Sub-optimality of Random
-   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v1),
+   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v2),
    https://arxiv.org/abs/2201.13005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.InformationTheory.Entropy.DistributedTesting.IProjection
 # Normalized Log-Likelihood Ratio and No-Quantization Conditions
 
 This module formalizes Section III ("On Evaluation of SHA Scheme") of Shun Watanabe, *"On
-Sub-optimality of Random Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v1`),
+Sub-optimality of Random Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v2`),
 under standard Lean axioms:
 
 1. **Normalized log-likelihood ratio (`normalizedLLR`)**: for joint distributions `P, Q` on
@@ -66,7 +66,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v1`), Section III,
+Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v2`), Section III,
 eqs. (3)–(6), Proposition 1, Footnote 2, Proposition 2, the $3 \times 3$ counterexample, and
 Remark 3.
 

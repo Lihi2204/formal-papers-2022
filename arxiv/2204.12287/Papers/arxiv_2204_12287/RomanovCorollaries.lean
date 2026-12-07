@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,45 +21,49 @@ import Mathlib.Topology.Order.IntermediateValue
 import Papers.arxiv_2204_12287.RomanovBounds
 
 /-!
-# Quantitative Romanov Corollaries (`\ref{cor1a}`, `\ref{cor2}`) and Section 6 Consequences
+# Quantitative Romanov Corollaries (1.3, 1.4) and Section 6 Consequences
 
-This module formalizes Corollary `\ref{cor1a}`, Corollary `\ref{cor2}` (both positive-index
-$m \ge 1$ and zero-included $m \ge 0$ forms), the asymptotic-density-zero vs. unboundedness Remark
-following Corollary `\ref{cor2}`, and the Section 6 conditional consequences of Conjecture
-`\ref{conj1}` (`Nat.QuantitativeDicksonConjecture`) from Yong-Gao Chen and Yuchen Ding,
-*Quantitative results of the Romanov type representation functions* (`arXiv:2204.12287`), inside
+This module formalizes Corollary 1.3, Corollary 1.4 (both positive-index $m \ge 1$ and
+zero-included $m \ge 0$ forms), the asymptotic-density-zero vs. unboundedness Remark 1.2 following
+Corollary 1.4, and the Section 6 conditional consequences of Conjecture 6.2
+(`Nat.QuantitativeDicksonConjecture`) from Yong-Gao Chen and Yuchen Ding, *Quantitative results
+of the Romanov type representation functions* (`arXiv:2204.12287v4`), inside
 `Papers.arxiv_2204_12287.Romanov`.
 
 ## Main declarations
 
-- `Papers.arxiv_2204_12287.Romanov.corollary_cor1a`: Corollary `\ref{cor1a}` giving constants
+- `Papers.arxiv_2204_12287.Romanov.corollary_cor1a`: Corollary 1.3 giving constants
   $c, c' > 0$ depending only on $\alpha > 0$ with at least $x \exp(-c (\log x)^\alpha)$ integers
   $1 \le n \le x$ having $f_{\mathscr{A}}(n) \ge c' \log\log x$.
 - `Papers.arxiv_2204_12287.Romanov.corollary_cor2`,
-  `Papers.arxiv_2204_12287.Romanov.corollary_cor2_withZero`: Corollary `\ref{cor2}` for
+  `Papers.arxiv_2204_12287.Romanov.corollary_cor2_withZero`: Corollary 1.4 for
   $f_\ell(n)$ counting representations $n = p + 2^{m^\ell}$.
-- `Papers.arxiv_2204_12287.Romanov.remark_cor2_density_zero_and_unbounded`: Remark following
-  Corollary `\ref{cor2}` pairing asymptotic density zero for $\ell \ge 2$ with
+- `Papers.arxiv_2204_12287.Romanov.remark_cor2_density_zero_and_unbounded`: Remark 1.2 following
+  Corollary 1.4 pairing asymptotic density zero for $\ell \ge 2$ with
   $\limsup_{n \to \infty} f_\ell(n) / \log\log n > 0$.
 - `Papers.arxiv_2204_12287.Romanov.section6_conditional_addRepFun_limsup`,
   `Papers.arxiv_2204_12287.Romanov.section6_conditional_erdosRepFun_limsup`: Section 6
-  conditional lower bounds under `Nat.QuantitativeDicksonConjecture` (`Conjecture \ref{conj1}`).
+  conditional lower bounds under `Nat.QuantitativeDicksonConjecture` (Conjecture 6.2).
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1, Corollary `\ref{cor1a}` (lines 252–259) and Section 4 proof (lines 968–988):
+  - Section 1, Corollary 1.3 (lines 252–259) and Section 4 proof (lines 968–988):
     `corollary_cor1a`.
-  - Section 1, Corollary `\ref{cor2}` (lines 261–269) and Section 4 proof (lines 993–998):
+  - Section 1, Corollary 1.4 (lines 261–269) and Section 4 proof (lines 993–998):
     `corollary_cor2`, `corollary_cor2_withZero`.
-  - Section 1, Remark after Corollary `\ref{cor2}` (lines 271–278):
+  - Section 1, Remark 1.2 after Corollary 1.4 (lines 271–278):
     `remark_cor2_density_zero_and_unbounded`.
-  - Section 6, conditional bounds under Conjecture `\ref{conj1}` (lines 1098–1100):
+  - Section 6, conditional bounds under Conjecture 6.2 (lines 1098–1100):
     `section6_conditional_addRepFun_limsup`, `section6_conditional_erdosRepFun_limsup`.
 
 ## Formalization Notes
 
-None.
+- In `section6_conditional_addRepFun_limsup` (`main.tex` lines 1098–1099), we include the
+  hypothesis `1 - δ < α` relating the growth exponent of $\mathscr{A}(m) > (\log m)^\alpha$ to
+  the target exponent $1 - \delta$; because $f_{\mathscr{A}}(n) \le \mathscr{A}(n)$, any sequence
+  with $\mathscr{A}(m) \asymp (\log m)^\alpha$ and $\alpha < 1 - \delta$ necessarily satisfies
+  $\lim_{n \to \infty} f_{\mathscr{A}}(n) / (\log n)^{1 - \delta} = 0$.
 -/
 
 public section
@@ -139,9 +143,9 @@ private lemma exists_gap_dominate_log_log_log {c₁ α₁ : ℝ} (hc₁ : 0 < c�
         mul_le_mul_of_nonneg_right hconst_le (Real.rpow_nonneg hlogX_pos.le δ)
     _ = c₁ * (1 - α₁ ^ α₁) * (Real.log X) ^ α₁ := by rw [mul_assoc, hsq]
 
-/-! ### 2. Corollaries `\ref{cor1a}` and `\ref{cor2}` and Remark -/
+/-! ### 2. Corollaries 1.3 and 1.4 and Remark -/
 
-/-- **Corollary `\ref{cor1a}`** (`main.tex` lines 252–259, proof lines 968–988): for every
+/-- **Corollary 1.3** (`main.tex` lines 252–259, proof lines 968–988): for every
 $\alpha > 0$, there exist constants $c, c' > 0$ depending only on $\alpha$ such that for any
 strictly increasing sequence $a_1 < a_2 < \dots$ of positive integers satisfying
 $\mathscr{A}(x) > (\log x)^\alpha$ for all sufficiently large $x$, and every sufficiently large
@@ -437,7 +441,7 @@ private lemma seqCount_powTwo_pow_eventually_gt {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
       omega
   exact hfl_gt.trans_le (Nat.cast_le.mpr hfl_le_seq)
 
-/-- **Corollary `\ref{cor2}`** (`main.tex` lines 261–269, proof lines 993–998): for every integer
+/-- **Corollary 1.4** (`main.tex` lines 261–269, proof lines 993–998): for every integer
 $\ell \ge 1$, there exist positive constants $c, c' > 0$ depending only on $\ell$ such that for all
 sufficiently large $x$, there are at least $x \exp(-c (\log x)^{1/\ell})$ integers $1 \le n \le x$
 with $f_\ell(n) \ge c' \log\log x$, where $f_\ell(n) = \mathrm{powerTwoRepFun}\,\ell\,n$ counts
@@ -472,7 +476,7 @@ theorem corollary_cor2_withZero {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
   rw [Finset.mem_filter] at hn ⊢
   exact ⟨hn.1, hn.2.trans (Nat.cast_le.mpr (powerTwoRepFun_le_powerTwoRepFunWithZero ℓ n))⟩
 
-/-- **Remark after Corollary `\ref{cor2}`** (`main.tex` lines 271–278): for every $\ell \ge 2$,
+/-- **Remark after Corollary 1.4** (`main.tex` lines 271–278): for every $\ell \ge 2$,
 the set $\{n \in \mathbb{N} : f_\ell(n) \ge 1\}$ has asymptotic density zero (with upper bound
 $O_\ell(x / (\log x)^{1 - 1/\ell})$), yet $\limsup_{n \to \infty} f_\ell(n) / \log\log n > 0$. -/
 theorem remark_cor2_density_zero_and_unbounded {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
@@ -524,10 +528,10 @@ theorem remark_cor2_density_zero_and_unbounded {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
   exact ⟨exists_card_powerTwoRepFun_pos_le hℓ,
     tendsto_card_powerTwoRepFun_pos_div_zero hℓ, hcor'.1, hcor'.2⟩
 
-/-! ### 3. Section 6 Conditional Consequences of Conjecture `\ref{conj1}` -/
+/-! ### 3. Section 6 Conditional Consequences of Conjecture 6.2 -/
 
 /-- **Section 6 conditional consequence for `addRepFun`** (`main.tex` lines 1098–1099):
-assuming Conjecture `\ref{conj1}` (`Nat.QuantitativeDicksonConjecture`), for any $0 < \delta < 1$
+assuming Conjecture 6.2 (`Nat.QuantitativeDicksonConjecture`), for any $0 < \delta < 1$
 and any strictly increasing sequence $a_1 < a_2 < \dots$ of positive integers satisfying
 $\mathscr{A}(m) > (\log m)^\alpha$ infinitely often for some $\alpha > 1 - \delta$, we have
 $\limsup_{n \to \infty} f_{\mathscr{A}}(n) / (\log n)^{1 - \delta} > 0$. -/
@@ -840,7 +844,7 @@ theorem section6_conditional_addRepFun_limsup
     (Filter.le_limsup_of_frequently_le hfreq_ereal (Filter.isBoundedUnder_of ⟨⊤, fun _ ↦ le_top⟩))
 
 /-- **Section 6 conditional consequence for Erdős's function $f(n)$** (`main.tex` line 1100):
-assuming Conjecture `\ref{conj1}` (`Nat.QuantitativeDicksonConjecture`), for any $0 < \delta < 1$,
+assuming Conjecture 6.2 (`Nat.QuantitativeDicksonConjecture`), for any $0 < \delta < 1$,
 $\limsup_{n \to \infty} f(n) / (\log n)^{1 - \delta} > 0$. -/
 theorem section6_conditional_erdosRepFun_limsup
     (hConj : Nat.QuantitativeDicksonConjecture) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :

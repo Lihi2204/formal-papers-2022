@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Rauh, Pradeep Kr. Banerjee,
    Eckehard Olbrich, Guido Montúfar, and Jürgen Jost, "Continuity and Additivity Properties
-   of Information Decompositions", arXiv:2204.10982 (v1), https://arxiv.org/abs/2204.10982.
+   of Information Decompositions", arXiv:2204.10982 (v2), https://arxiv.org/abs/2204.10982.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2204_10982.Framework
 Formalizes the Markov projections, exponential geodesic family $P^{(t)}$, uniqueness of the
 minimizer $P^* = \arg\min_{t \in \mathbb{R}} D(P \Vert P^{(t)})$, and the Generalized Pythagorean
 Theorem $D(P \Vert P_{S-Z-Y}) = D(P \Vert P^*) + D(P^* \Vert P_{S-Z-Y})$ from Section 2 of
-`arXiv:2204.10982v1`.
+`arXiv:2204.10982v2`.
 
 ## Main declarations
 

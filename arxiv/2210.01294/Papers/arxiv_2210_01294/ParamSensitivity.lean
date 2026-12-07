@@ -22,35 +22,36 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Mode-Specific IPA Sensitivities for Optimal and Practical Parameterizations
 
 Formalizes the mode-specific Infinitesimal Perturbation Analysis (IPA) state sensitivity equations
-and event-time derivatives from Section V (`\label{sec:ipa}`) of `arXiv:2210.01294v1` for both the
-optimal velocity-tracking parameterization and the practical saturated PI parameterization.
+and event-time derivatives from Section V (`sections/optimization.tex:38-62`) of
+`arXiv:2210.01294v1` for both the optimal velocity-tracking parameterization and the practical
+saturated PI parameterization.
 
 ## Main declarations
-- `Papers.«arxiv-2210.01294».ipa_optimal_switching_mode_deriv`: constant state sensitivity in the
+- `Papers.arxiv_2210_01294.ipa_optimal_switching_mode_deriv`: constant state sensitivity in the
   optimal switching mode.
-- `Papers.«arxiv-2210.01294».ipa_optimal_tracking_mode_deriv`: tracking-mode sensitivity ODE
+- `Papers.arxiv_2210_01294.ipa_optimal_tracking_mode_deriv`: tracking-mode sensitivity ODE
   `∂_t ds(t) = ∑_m dα_m dϑ_m(t)`.
-- `Papers.«arxiv-2210.01294».ipa_optimal_tracking_mode_deriv_single`: single-target coordinate
+- `Papers.arxiv_2210_01294.ipa_optimal_tracking_mode_deriv_single`: single-target coordinate
   specialization `∂_t (∂_{α_{ℓ,i}} s)(t) = dϑ_i(t)`.
-- `Papers.«arxiv-2210.01294».ipa_optimal_endogenous_event_deriv`: switching-point event sensitivity
+- `Papers.arxiv_2210_01294.ipa_optimal_endogenous_event_deriv`: switching-point event sensitivity
   `τ'_k = sign(ψ_ℓ - s₀_ℓ) (dψ_ℓ - ds_left)`.
-- `Papers.«arxiv-2210.01294».ipa_optimal_induced_event_deriv`: tracking-duration induced event
+- `Papers.arxiv_2210_01294.ipa_optimal_induced_event_deriv`: tracking-duration induced event
   sensitivity `∂_{φ_ℓ} τ_k = 1`.
-- `Papers.«arxiv-2210.01294».ipa_practical_saturated_mode_deriv`: constant sensitivity in saturated
+- `Papers.arxiv_2210_01294.ipa_practical_saturated_mode_deriv`: constant sensitivity in saturated
   `±1` modes.
-- `Papers.«arxiv-2210.01294».ipa_practical_proportional_rhs_hasDerivAt`,
-  `Papers.«arxiv-2210.01294».ipa_practical_proportional_mode_deriv`: proportional-mode IPA ODE.
-- `Papers.«arxiv-2210.01294».ipa_practical_pi_rhs_hasDerivAt`,
-  `Papers.«arxiv-2210.01294».ipa_practical_pi_mode_deriv`: Volterra integro-differential PI-mode
+- `Papers.arxiv_2210_01294.ipa_practical_proportional_rhs_hasDerivAt`,
+  `Papers.arxiv_2210_01294.ipa_practical_proportional_mode_deriv`: proportional-mode IPA ODE.
+- `Papers.arxiv_2210_01294.ipa_practical_pi_rhs_hasDerivAt`,
+  `Papers.arxiv_2210_01294.ipa_practical_pi_mode_deriv`: Volterra integro-differential PI-mode
   state sensitivity equation.
-- `Papers.«arxiv-2210.01294».pi_ipa_volterra_counterexample`: closed-loop counterexample showing
+- `Papers.arxiv_2210_01294.pi_ipa_volterra_counterexample`: closed-loop counterexample showing
   that the pointwise-`s` PI sensitivity formula omits the Volterra memory integral.
-- `Papers.«arxiv-2210.01294».ipa_practical_internal_switch_no_jump`,
-  `Papers.«arxiv-2210.01294».ipa_practical_induced_event_deriv`: practical mode-switch continuity
+- `Papers.arxiv_2210_01294.ipa_practical_internal_switch_no_jump`,
+  `Papers.arxiv_2210_01294.ipa_practical_induced_event_deriv`: practical mode-switch continuity
   and induced event-time derivatives.
 
 ## Source correspondence
-- `sec:ipa`, mode-specific IPA equations (`sections/optimization.tex:38-62`).
+- Section V, mode-specific IPA equations (`sections/optimization.tex:38-62`).
 -/
 
 public section
@@ -218,7 +219,7 @@ theorem ipa_optimal_switching_mode_deriv {s : ℝ → ℝ → ℝ} {ds : ℝ →
   exact heq σ (Ioo_subset_Icc_self hσ)
 
 /-- Optimal parameterization, tracking mode (`f_ℓ^t = ∑ i, α_{ℓ,i} dϑ_i(t)`): differentiating the
-Eq. (12) tracking integral equation `s(θ, σ) = s(θ, t₀) + ∫_{t₀}^σ ∑_m (α_m + (θ - θ₀) dα_m) dϑ_m`
+Eq. (11) tracking integral equation `s(θ, σ) = s(θ, t₀) + ∫_{t₀}^σ ∑_m (α_m + (θ - θ₀) dα_m) dϑ_m`
 with respect to `θ` and `t` yields `∂_t ds(t) = ∑_m dα_m dϑ_m(t)`. -/
 theorem ipa_optimal_tracking_mode_deriv {M : ℕ} {dϑ : Fin M → ℝ → ℝ}
     (hdϑ : ∀ m, Continuous (dϑ m)) (α dα : Fin M → ℝ) (s : ℝ → ℝ → ℝ) (ds : ℝ → ℝ)
@@ -731,7 +732,7 @@ closed-loop time derivative `d/dt (∂ s / ∂ θ)`: for `Kp = 2`, `Ki = 1`, con
 trajectory `s(θ, τ) = θ (1 - (1 - τ) e^{-τ})` satisfies
 `s(θ, τ) = ∫_0^τ (2 (θ - s(θ, σ)) + ∫_0^σ (θ - s(θ, u)) du) dσ`,
 has true sensitivity derivative `d/dt (∂_θ s)(1/4, 1) = e^{-1} ≠ 0`, whereas substituting
-`∂ f / ∂ s = -(Kp + Ki (t - t̃_ℓ)) = -3` into Eq. (21) yields `0`. -/
+`∂ f / ∂ s = -(Kp + Ki (t - t̃_ℓ)) = -3` into Eq. (19) yields `0`. -/
 theorem pi_ipa_volterra_counterexample :
     let s : ℝ → ℝ → ℝ := fun θ τ ↦ θ * (1 - (1 - τ) * Real.exp (-τ))
     (∀ θ τ : ℝ, s θ τ = ∫ σ in (0 : ℝ)..τ,

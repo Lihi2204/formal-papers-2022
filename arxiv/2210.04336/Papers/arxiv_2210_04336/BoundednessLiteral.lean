@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 /-!
 # Exact Literal Form of Theorem 2.5 (`j ∈ Q = {0, 1, 2, m, m + 1, m + 2}`)
 
-This module proves the exact literal statement of Theorem 2.5 (`\label{th10}`, `main.tex:211-223`),
+This module proves the exact literal statement of Theorem 2.5 (`main.tex:211-223`),
 in which condition `(ii)` quantifies over $j \in \mathfrak{Q} = \{0, 1, 2, m, m + 1, m + 2\}$ for
 both the test functions $f_{j,a}$ and the coefficients $I_j(z)$ (complementing `theorem_2_5_Icc`
 in `Boundedness.lean`, which uses $j \in \{1, \dots, 6\}$).
@@ -290,7 +290,7 @@ private lemma iteratedDeriv_sum_smul_testFun (S : Finset ℕ) (d : ℕ → ℂ) 
       exact iteratedDeriv_const_smul (((testFun j a).analyticOnNhd a ha).contDiffAt) (d j)
     rw [hadd, hsmul, ih]
 
-/-- **Theorem 2.5 (Exact Literal Form, `j ∈ Q`)** (`\label{th10}`, `main.tex:211-223`):
+/-- **Theorem 2.5 (Exact Literal Form, `j ∈ Q`)** (`main.tex:211-223`):
 Let $\alpha \in \mathbb{R}$ (in particular $\alpha > 0$), $u, v, \varphi \in H(\mathbb{D})$,
 $\varphi : \mathbb{D} \to \mathbb{D}$, and $m > 2$. The following conditions are equivalent:
 - `(i)` $T^m_{u,v,\varphi} : B_1 \to \mathcal{Z}_\alpha$ is bounded;
@@ -415,7 +415,8 @@ theorem theorem_2_5 {α : ℝ} {m : ℕ} (hm : 2 < m) {u v φ : ℂ → ℂ}
         if hj : j ∈ indexSetQ m then
           let ⟨B, hB⟩ := (hii j hj).1.2
           ⟨B, fun _ a ha z hz ↦
-            weighted_iteratedDeriv_two_le_of_zygmundNorm_le ((hii j hj).1.1 a ha) (hB a ha) hz⟩
+            (weighted_iteratedDeriv_two_le_of_zygmundNorm_le ((hii j hj).1.1 a ha) hz).trans
+              (hB a ha)⟩
         else ⟨0, fun h ↦ (hj h).elim⟩
       choose B hB using hB_all
       let Bsum : ℝ := ∑ j ∈ indexSetQ m, ‖d j‖ * max (B j) 0

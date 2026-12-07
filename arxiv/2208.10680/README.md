@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2208.10680v1`
+# Formalization of `arXiv:2208.10680v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of M. Marques Alves, *"Projective splitting with backward, half-forward and
-proximal-Newton steps"*, `arXiv:2208.10680v1` (`math.OC`, 2022), proved in
+proximal-Newton steps"*, `arXiv:2208.10680v2` (`math.OC`, 2022), proved in
 `namespace Papers.arxiv_2208_10680` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
@@ -9,7 +11,7 @@ proximal-Newton steps"*, `arXiv:2208.10680v1` (`math.OC`, 2022), proved in
 
 The notes below record mathematical statement discrepancies identified while formalizing
 M. Marques Alves, *"Projective splitting with backward, half-forward and proximal-Newton steps"*,
-`arXiv:2208.10680v1` (`main.tex`).
+`arXiv:2208.10680v2` (`main.tex`).
 
 ### 1. Lemma 2.4 (, `main.tex` lines 719–734)
 
@@ -56,7 +58,7 @@ M. Marques Alves, *"Projective splitting with backward, half-forward and proxima
 - **Title**: *Projective splitting with backward, half-forward and proximal-Newton steps*
 - **Author(s)**: M. Marques Alves
 - **Copyright**: Copyright © 2022 M. Marques Alves (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.10680 (`arXiv:2208.10680v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2208.10680 (`arXiv:2208.10680v2`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -64,7 +66,7 @@ M. Marques Alves, *"Projective splitting with backward, half-forward and proxima
 ## Mathematical Scope
 
 All definitions, algorithms, lemmas, propositions, corollaries, and theorems from Sections 1–5 of
-`arXiv:2208.10680v1` are formalized on real Hilbert spaces and canonical monotone-operator and
+`arXiv:2208.10680v2` are formalized on real Hilbert spaces and canonical monotone-operator and
 weak-topology carriers (`MonotoneOperator.IsMaximalMonotone`, `MonotoneOperator.resolvent`,
 `MonotoneOperator.linearization`, `Metric.IsFejerMonotone`, `WeakSpace ℝ E`, `WithLp 2`, and
 `PiLp 2`), verified solely under standard Lean axioms with zero custom axioms or external

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Congliang Chen, Li Shen, Wei Liu, Zhi-Quan
-   Luo, "Efficient-Adam: Communication-Efficient Distributed Adam", arXiv:2205.14473 (v1),
+   Luo, "Efficient-Adam: Communication-Efficient Distributed Adam", arXiv:2205.14473 (v2),
    https://arxiv.org/abs/2205.14473. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 
 /-!
-# Efficient-Adam: Conditional Step Sizes and One-Step Descent (`arXiv:2205.14473v1`)
+# Efficient-Adam: Conditional Step Sizes and One-Step Descent (`arXiv:2205.14473v2`)
 
 Filtration-adapted conditional second moments, effective step sizes, and one-step $L$-smoothness
 virtual-iterate descent for Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo,
-*"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v1`).
+*"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v2`).
 
 ## Main declarations
 

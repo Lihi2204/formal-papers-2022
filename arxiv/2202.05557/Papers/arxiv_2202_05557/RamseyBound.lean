@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Scott, Paul Seymour, "Polynomial
    bounds for chromatic number. V. Excluding a tree of radius two and a complete multipartite
-   graph", arXiv:2202.05557v1, https://arxiv.org/abs/2202.05557, DOI:
+   graph", arXiv:2202.05557v2, https://arxiv.org/abs/2202.05557, DOI:
    https://doi.org/10.1016/j.jctb.2023.10.004. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 This module establishes the power-type Ramsey bound, a sharpened binomial Ramsey bound for
 `((d + 1) * t)`-clique-free graphs on sets of size at least `(d * t) ^ s`, and the clique-trimming
-lemma yielding a large subset with linear-fraction non-neighborhoods (`arXiv:2202.05557v1`).
+lemma yielding a large subset with linear-fraction non-neighborhoods (`arXiv:2202.05557v2`).
 
 ## Main declarations
 

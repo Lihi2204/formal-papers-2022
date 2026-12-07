@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamid Reza Daneshpajouh, "A counterexample
-   to a conjecture on the chromatic number of r-stable Kneser hypergraphs", arXiv:2203.03019 (v1),
+   to a conjecture on the chromatic number of r-stable Kneser hypergraphs", arXiv:2203.03019 (v2),
    https://arxiv.org/abs/2203.03019. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2203_03019.AugmentedFamily
 
 This module completes the analysis of `daneshpajouhHypergraph r` on `Fin (r * (2 * r - 1))` from
 Hamid Reza Daneshpajouh, *A counterexample to a conjecture on the chromatic number of $r$-stable
-Kneser hypergraphs* (`arXiv:2203.03019v1`) under standard Lean axioms.
+Kneser hypergraphs* (`arXiv:2203.03019v2`) under standard Lean axioms.
 
 We establish:
 1. **Wrap-around clique block `C` and exact `r`-colorability defect**: `strideWrapBlock r` has
@@ -49,7 +49,7 @@ We establish:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2203.03019v1`):
+- `main.tex` (`arXiv:2203.03019v2`):
   - Nonempty-`r`-stable conjecture motivation and second proposition (lines 148–155):
     `colorabilityDefect_ge_and_chromaticNumber_daneshpajouhHypergraph`,
     `not_frickStableKneserBound_daneshpajouhHypergraph`,

@@ -1,5 +1,7 @@
 # Isomorphisms and Properties of TAR Reconfiguration Graphs (`arXiv:2205.09668v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Novi H. Bong, Joshua Carlson, Bryan Curtis, Ruth Haas, and Leslie Hogben**, *Isomorphisms and properties of TAR reconfiguration graphs for zero forcing and other $X$-set parameters* (`arXiv:2205.09668v1`).
 
 ## Formalization Notes

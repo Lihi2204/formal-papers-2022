@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,36 +24,33 @@ import Papers.arxiv_2210_00462.TruncatedSteinIBP
 /-!
 # Repaired $\beta > 0$ Asymptotic Descent and Complexity (Appendix C)
 
-Repaired discrete-time asymptotic descent bound (Proposition 2, `\label{thm:main}`,
-`\label{eq:main}`) and iteration complexity (Corollary 3, `\label{cor:descentlemmacor2}`) for
-population-limit $\beta$-SVGD in the $\beta > 0$ regime, from Appendix C of *Improved Stein
-Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter
-Richtárik), proved under standard Lean axioms.
+Repaired discrete-time asymptotic descent bound (Proposition 2, Eq. (53)) and iteration
+complexity (Corollary 3) for population-limit $\beta$-SVGD in the $\beta > 0$ regime, from
+Appendix C of *Improved Stein Variational Gradient Descent with Importance Weights*
+(`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
 
 * `exp_sub_one_le_add_sq`: elementary quadratic bound $e^u - 1 \le u + u^2$ for all $u \le 1$.
-* `betaSVGDPop_asymptotic_beta_pos_repaired`: repaired Proposition 2 (`\label{thm:main}`),
-  proving
+* `betaSVGDPop_asymptotic_beta_pos_repaired`: repaired Proposition 2, proving
   $e^{\beta D_{\beta+1}(\rho_{n+1} \mid \pi)} - e^{\beta D_{\beta+1}(\rho_n \mid \pi)} \le
   -\beta(\beta+1)\gamma (I_{\mathrm{Stein}}(\rho_n \mid \pi) - \delta -
   K_0 \gamma e^{\beta D_{\beta+1}(\rho_n \mid \pi)})$
   for $\beta > 0$ with explicit $K_0 = (K_2 + \beta (C_3 + 1)^2) / (\beta + 1)$.
-* `betaSVGDPop_iter_complexity_beta_pos`: repaired Corollary 3 (`\label{cor:descentlemmacor2}`),
-  yielding $\min_{0 \le i \le N} I_{\mathrm{Stein}}(\rho_i \mid \pi) \le 2\varepsilon$ when
+* `betaSVGDPop_iter_complexity_beta_pos`: repaired Corollary 3, yielding
+  $\min_{0 \le i \le N} I_{\mathrm{Stein}}(\rho_i \mid \pi) \le 2\varepsilon$ when
   $K_{0,\max}\gamma e^{\beta D_{\beta+1}(\rho_0 \mid \pi)} \le \varepsilon/2$ and
   $N + 1 \ge \frac{2 e^{\beta D_{\beta+1}(\rho_0 \mid \pi)}}{\beta(\beta+1)\varepsilon\gamma}$.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:854-941` (`\label{thm:main}`, `\label{eq:main}`): Proposition 2 and
-  proof.
-* `iclr2023_conference.tex:942-974` (`\label{cor:descentlemmacor2}`): Corollary 3 and proof.
-* See `README.md#formalization-notes`, `Papers/arxiv-2210.00462/DiscreteErrata.lean`, and
-  `Papers/arxiv-2210.00462/TermThreeErratum.lean` for compiling counterexamples refuting the
-  un-repaired statement `\label{eq:main}` (both `=` and missing $-\delta$), the source sign typo
+* `iclr2023_conference.tex:854-941` (Proposition 2, Eq. (53)): Proposition 2 and proof.
+* `iclr2023_conference.tex:942-974` (Corollary 3): Corollary 3 and proof.
+* See `README.md#formalization-notes`, `Papers/arxiv_2210_00462/DiscreteErrata.lean`, and
+  `Papers/arxiv_2210_00462/TermThreeErratum.lean` for compiling counterexamples refuting the
+  un-repaired statement Eq. (53) (both `=` and missing $-\delta$), the source sign typo
   `+\langle \nabla V, g_n \rangle` (`iclr2023_conference.tex:857, 930`), and line 943
-  (`\Cref{thm:main1}`).
+  (Proposition 1).
 -/
 
 public section
@@ -105,12 +102,12 @@ theorem exp_sub_one_le_add_sq {u : ℝ} (hu : u ≤ 1) : Real.exp u - 1 ≤ u + 
     rw [mul_one, ← mul_assoc, Real.exp_neg, mul_inv_cancel₀ hexp_pos.ne', one_mul] at hmul
     linarith
 
-/-! ### Proposition 2 (`\label{thm:main}`, Repaired) and Corollary 3 -/
+/-! ### Proposition 2 (Repaired) and Corollary 3 -/
 
 section AsymptoticBetaPos
 
-/-- **Proposition 2 (repaired)** (`\label{thm:main}`, `\label{eq:main}`,
-`iclr2023_conference.tex:855-941`): for $\beta > 0$ under Assumptions 1, 2, 4, and 5, uniform
+/-- **Proposition 2 (repaired)** (Eq. (53), `iclr2023_conference.tex:855-941`): for $\beta > 0$
+under Assumptions 1, 2, 4, and 5, uniform
 score-divergence bound $|-\langle \nabla V(x), g_n(x)\rangle + \mathrm{div}(g_n)(x)| \le C_3$,
 and step-size thresholds ensuring contraction and $|\beta(I + II)| \le 1$, the population-limit
 $\beta$-SVGD step satisfies
@@ -335,8 +332,8 @@ theorem betaSVGDPop_asymptotic_beta_pos_repaired {d : ℕ} {H₀ : Type*}
           linarith [hibp_scaled]
     _ = -β * (β + 1) * γ * (I_S - δ - K₀ * γ * ∫ x, w x) := hrhs_eq
 
-/-- **Corollary 3 (repaired)** (`\label{cor:descentlemmacor2}`,
-`iclr2023_conference.tex:942-974`): under Assumptions 1–5 with $\beta > 0$, uniform bounds
+/-- **Corollary 3 (repaired)** (`iclr2023_conference.tex:942-974`): under Assumptions 1–5 with
+$\beta > 0$, uniform bounds
 `M, C5, C, C3`, and uniform step size $\gamma > 0$ satisfying $K_{0,\max} \gamma D_0 \le
 \varepsilon / 2$, after `N + 1` iterations with
 $(N : \mathbb{R}) + 1 \ge \frac{2 D_0}{\beta(\beta + 1)\varepsilon\gamma}$, at least one

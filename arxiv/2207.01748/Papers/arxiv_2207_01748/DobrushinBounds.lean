@@ -20,26 +20,26 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Flow Profile Derivatives, Potential Variations, and Spatial Quadratic Kernel
 
-Analytic kernel and Lipschitz estimates from Appendix A.1 (`sec:org002d1c3`) and Section 3.3 of
-Della Noce and Cournède (`arXiv:2207.01748`):
+Analytic kernel and Lipschitz estimates from Appendix A.1 (`schneider_article.tex`,
+lines 1406–1656) and Section 3.3 of Della Noce and Cournède (`arXiv:2207.01748`):
 
 ## Main declarations
 
 * `Papers.arxiv_2207_01748.thetaDist`, `Papers.arxiv_2207_01748.phaseDist`, and
   `Papers.arxiv_2207_01748.wassersteinPhaseCost` — the weighted metrics `m_Θ` and `m_𝒵` on
-  `ℝ₊* × Θ` (Eq. (26)) and the `W₁` optimal transport cost over `TauCeti.IsCoupling`.
+  `ℝ₊* × Θ` (Eq. (45)) and the `W₁` optimal transport cost over `TauCeti.IsCoupling`.
 * `Papers.arxiv_2207_01748.flowProfile`, `Papers.arxiv_2207_01748.flowProfile_gamma_lip`,
   `Papers.arxiv_2207_01748.flowProfile_s_lip`, `Papers.arxiv_2207_01748.flowProfile_S_lip`,
   and `Papers.arxiv_2207_01748.flowProfile_C_lip` — partial Lipschitz bounds for
   `𝒮(t, s, γ, S, C) = sₘ (s / sₘ)^{e^{-γ t}} (S / sₘ)^C`.
 * `Papers.arxiv_2207_01748.competitionPotential_variation_bound` — partial variation estimates
-  (`eq:derivativeC`) for `C(s, s', d)` in `s`, `s'`, and `d²`.
+  (Eq. (84)) for `C(s, s', d)` in `s`, `s'`, and `d²`.
 * `Papers.arxiv_2207_01748.spatialQuadKernel` and
   `Papers.arxiv_2207_01748.integral_norm_add_sub_two_sq_le` — the quadratic spatial kernel
-  `k^x(x₁, μ₁, μ₂)` (`eq:kx`, repaired with `+ 4 ‖x₁‖²`).
+  `k^x(x₁, μ₁, μ₂)` (Eq. (87), repaired with `+ 4 ‖x₁‖²`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -48,9 +48,10 @@ namespace Papers.arxiv_2207_01748
 
 noncomputable section
 
-/-! ### Weighted metrics `m_Θ`, `m_𝒵` and coupling transport cost (Section 3.3, Eq. (26)) -/
+/-! ### Weighted metrics `m_Θ`, `m_𝒵` and coupling transport cost (Section 3.3, Eq. (45)) -/
 
-/-- Weighted trait metric `m_Θ((x₁, S₁, γ₁), (x₂, S₂, γ₂))` (`schneider_article.tex`, Eq. (26)). -/
+/-- Weighted trait metric `m_Θ((x₁, S₁, γ₁), (x₂, S₂, γ₂))` (`schneider_article.tex`, Eq. (45)). -/
+@[expose, nolint defsWithUnderscore]
 def thetaDist (sₘ ℓ τᵣ : ℝ) (θ₁ θ₂ : EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) : ℝ :=
   ‖θ₁.1 - θ₂.1‖ / ℓ + |θ₁.2.1 - θ₂.2.1| / sₘ + τᵣ * |θ₁.2.2 - θ₂.2.2|
 
@@ -59,7 +60,8 @@ lemma thetaDist_def (sₘ ℓ τᵣ : ℝ) (θ₁ θ₂ : EuclideanSpace ℝ (Fi
       ‖θ₁.1 - θ₂.1‖ / ℓ + |θ₁.2.1 - θ₂.2.1| / sₘ + τᵣ * |θ₁.2.2 - θ₂.2.2| :=
   rfl
 
-/-- Weighted phase-space metric `m_𝒵((s₁, θ₁), (s₂, θ₂))` (`schneider_article.tex`, Eq. (26)). -/
+/-- Weighted phase-space metric `m_𝒵((s₁, θ₁), (s₂, θ₂))` (`schneider_article.tex`, Eq. (45)). -/
+@[expose, nolint defsWithUnderscore]
 def phaseDist (sₘ ℓ τᵣ : ℝ) (z₁ z₂ : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) : ℝ :=
   |z₁.1 - z₂.1| / sₘ + thetaDist sₘ ℓ τᵣ z₁.2 z₂.2
 
@@ -82,6 +84,7 @@ lemma phaseDist_nonneg {sₘ ℓ τᵣ : ℝ} (hsₘ : 0 < sₘ) (hℓ : 0 < ℓ
 
 /-- Optimal transport `W₁` cost with respect to the weighted phase-space metric `m_𝒵` over all
 couplings `π` of `μ` and `ν` (`TauCeti.IsCoupling π μ ν`). -/
+@[nolint defsWithUnderscore]
 noncomputable def wassersteinPhaseCost (sₘ ℓ τᵣ : ℝ)
     (μ ν : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) : ℝ≥0∞ :=
   ⨅ (π : Measure ((ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) ×
@@ -100,6 +103,7 @@ theorem wassersteinPhaseCost_le_of_isCoupling {sₘ ℓ τᵣ : ℝ}
 
 /-- Smooth flow profile `𝒮(t, s, γ, S, C) = sₘ (s / sₘ)^{e^{-γ t}} (S / sₘ)^C`
 (`schneider_article.tex`, Appendix A.1, line 1433). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def flowProfile (sₘ t s γ S C : ℝ) : ℝ :=
   sₘ * (s / sₘ) ^ Real.exp (-γ * t) * (S / sₘ) ^ C
 
@@ -386,7 +390,7 @@ theorem flowProfile_C_lip {sₘ Rₘ s₀Max t s γ S C₁ C₂ : ℝ}
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_sub_comm, abs_sub_comm C₂] at hmvt
   exact hmvt
 
-/-! ### Variation bounds for `C(s, s', d)` (`eq:derivativeC`) and spatial kernel `k^x` (`eq:kx`) -/
+/-! ### Variation bounds for `C(s, s', d)` (Eq. (84)) and spatial kernel `k^x` (Eq. (87)) -/
 
 private lemma log_sub_log_abs_le {sMin s₁ s₂ : ℝ} (hsMin : 0 < sMin)
     (hs₁ : sMin ≤ s₁) (hs₂ : sMin ≤ s₂) :
@@ -414,7 +418,7 @@ private lemma log_sub_log_abs_le {sMin s₁ s₂ : ℝ} (hsMin : 0 < sMin)
     linarith
 
 /-- Variation bound of `C(s, s', d)` with respect to `s`, `s'`, and `d²`
-(`schneider_article.tex`, Appendix A.1, Eq. (`eq:derivativeC`), lines 1574–1596). -/
+(`schneider_article.tex`, Appendix A.1, Eq. (84), lines 1574–1596). -/
 theorem competitionPotential_variation_bound {sₘ Rₘ σᵣ σₓ sMinN s₁ s₂ s₁' s₂' d₁ d₂ : ℝ}
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hσₓ : 0 < σₓ)
     (hsMinN_pos : 0 < sMinN)
@@ -557,9 +561,10 @@ theorem competitionPotential_variation_bound {sₘ Rₘ σᵣ σₓ sMinN s₁ s
           ((2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ)) * |s₁' - s₂'| +
           (1 / σₓ ^ 2) * |d₁ ^ 2 - d₂ ^ 2| := by linarith
 
-/-- Quadratic spatial kernel `k^x(x₁, μ₁, μ₂)` (`schneider_article.tex`, Eq. (`eq:kx`),
+/-- Quadratic spatial kernel `k^x(x₁, μ₁, μ₂)` (`schneider_article.tex`, Eq. (87),
 lines 954–956 and 1626–1630, with the `+ 4 ‖x₁‖²` term required by expanding
 `‖x₁' + x₂' - 2 x₁‖²`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def spatialQuadKernel (x₁ : EuclideanSpace ℝ (Fin 2))
     (μ₁ μ₂ : Measure (EuclideanSpace ℝ (Fin 2))) : ℝ :=
   Real.sqrt (2 * ∫ x, ‖x‖ ^ 2 ∂μ₁ + 2 * ∫ x, ‖x‖ ^ 2 ∂μ₂ + 4 * ‖x₁‖ ^ 2 -
@@ -589,7 +594,7 @@ lemma norm_add_sub_two_sq_add_norm_sub_sq (x₁ x₁' x₂' : EuclideanSpace ℝ
     ring
   linarith
 
-/-- Integrated spatial quadratic bound (`schneider_article.tex`, Appendix A.1, Eq. (`eq:kx`)):
+/-- Integrated spatial quadratic bound (`schneider_article.tex`, Appendix A.1, Eq. (87)):
 for any coupling `πₓ` of probability measures `μ₁` and `μ₂` on `ℝ²` with finite second moments,
 `∫ ‖x₁' + x₂' - 2 x₁‖² dπₓ ≤ k^x(x₁, μ₁, μ₂)²`. -/
 theorem integral_norm_add_sub_two_sq_le

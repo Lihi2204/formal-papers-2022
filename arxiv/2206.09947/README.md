@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2206.09947v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Thomas Ransford and Nathan Walsh, *"Norms of polynomials of the Volterra operator"* (`arXiv:2206.09947v2`, revised manuscript dated 29 July 2022, `manuscript2.tex`).
 
 ## Source & Attribution

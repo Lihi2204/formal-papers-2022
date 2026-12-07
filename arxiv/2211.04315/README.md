@@ -1,5 +1,7 @@
 # Finding Twin Smooth Integers by Solving Pell Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Jan Buzek, Junaid Hasan, Jason Liu, Michael Naehrig, and Anthony Vigil, *"Finding twin smooth integers by solving Pell equations"* (`arXiv:2211.04315v1`, `pell-twins.tex`).
 
 ## Source & Attribution

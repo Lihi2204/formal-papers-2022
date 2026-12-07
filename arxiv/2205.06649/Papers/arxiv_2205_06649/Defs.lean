@@ -43,31 +43,28 @@ large-scale nonlinear regularized inverse ill-posed problems in 4D variational d
 
 ## Source correspondence
 
-* Section 2 (`\label{cond1}`, `\label{cond2}`, `\label{Eq_propAdj}`, `\label{adjProd}`,
-  `\label{min3}`, `\label{min3sec}`): `VarAssimilationProb`, `timeGrid`, `costFunctional`,
+* Section 2 (Eqs. (1)–(6)): `VarAssimilationProb`, `timeGrid`, `costFunctional`,
   `ContinuousForecastModel`, `ContinuousObsOperator`, `IsGlobalMinimizer`, `seqMatProd`,
   `seqMatProd_transpose`, `inner_seqMatProd_eq`.
-* Section 3 (`\label{domdecom}`, `\label{DDOmega}`, `\label{decom}`, `\label{DDOmegaT}`,
-  `\label{decomT}`, `\label{decomall}`, `\label{defrestrfun}`, `\label{rest}`, `\label{restricted}`,
-  lines 401–439, `\label{overl}`, `\label{ospatial}`, `\label{otime}`): `ContinuousDomainDecomp`,
-  `restrictForecastModel`, `DiscreteSpaceTimeDecomp`, `restrictCovMat`, `restrictObsMat`,
-  `restrictDiscreteRollout`, `restrictStepTLM`, `weightedLocalNormSq`, `weightedTimeSum`,
-  `overlapPenalty`.
-* Section 6 (`\label{scaleup}`, `\label{surfacetovolume}`, `\label{measurscale}`, `\label{alpha}`):
+* Section 3 (Defs. 3.1–3.2, Eqs. (7)–(12), (15), (20)–(22), `lines 401–439`):
+  `ContinuousDomainDecomp`, `restrictForecastModel`, `DiscreteSpaceTimeDecomp`,
+  `restrictCovMat`, `restrictObsMat`, `restrictDiscreteRollout`, `restrictStepTLM`,
+  `weightedLocalNormSq`, `weightedTimeSum`, `overlapPenalty`.
+* Section 6 (Eqs. (55)–(57), (59)):
   `UniformDecompGrid`, `scaleupFactor`, `measuredScaleup`, `weakScaleupAlpha`, `overheadAlpha`.
 
 ## Formalization Notes
 
-* `\label{defrestrfun}` (lines 298–305): shadows overlaps, swaps `(\bar{h}, \bar{k})`, and as
-  disjoint `{1, 1/2, 1/4}` branching (`contPrintedRO`) fails `\eqref{rest}` on `≥ 3`-way overlaps;
+* Definition 3.2 (`lines 298–305`): shadows overlaps, swaps `(\bar{h}, \bar{k})`, and as
+  disjoint `{1, 1/2, 1/4}` branching (`contPrintedRO`) fails Eq. (12) on `≥ 3`-way overlaps;
   `contRO` repairs this via exact `contWeight`.
-* Section 3 discrete restriction (lines 543–548): `printedDiscSpaceRO` assigns `1 / 2` on any
+* Section 3 discrete restriction (`lines 543–548`): `printedDiscSpaceRO` assigns `1 / 2` on any
   shared index; `discSpaceRO` uses exact `discSpaceWeight`.
-* Section 6 (`\eqref{scaleup}`, `\eqref{alpha}`): `weakScaleupAlpha` uses
+* Section 6 (Eqs. (55), (59)): `weakScaleupAlpha` uses
   `P(QP * N_loc) / (QP ^ deg(P) * P(N_loc))`; `overheadAlpha` uses `s_loc / (1 + s_loc * sv)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06649
 
@@ -111,9 +108,9 @@ variable (prob : VarAssimilationProb)
 
 /-- Discrete assimilation time grid `t_k = t₀ + k * Δt` for `k : Fin prob.M`. -/
 def timeGrid (k : Fin prob.M) : ℝ := prob.t0 + (k : ℝ) * prob.dt
-theorem timeGrid_def (k : Fin prob.M) : prob.timeGrid k = prob.t0 + (k : ℝ) * prob.dt := rfl
+theorem timeGrid_def (k : Fin prob.M) : prob.timeGrid k = prob.t0 + (k : ℝ) * prob.dt := by rfl
 @[simp, grind =]
-theorem timeGrid_apply (k : Fin prob.M) : prob.timeGrid k = prob.t0 + (k : ℝ) * prob.dt := rfl
+theorem timeGrid_apply (k : Fin prob.M) : prob.timeGrid k = prob.t0 + (k : ℝ) * prob.dt := by rfl
 
 /-- Discrete 4D-Var cost functional `J(u)` combining background and observation misfits. -/
 noncomputable def costFunctional (u : EuclideanSpace ℝ (Fin prob.K)) : ℝ :=
@@ -122,11 +119,11 @@ noncomputable def costFunctional (u : EuclideanSpace ℝ (Fin prob.K)) : ℝ :=
 theorem costFunctional_def (u : EuclideanSpace ℝ (Fin prob.K)) :
     prob.costFunctional u = Matrix.weightedNorm prob.B⁻¹ (u - prob.u0b) ^ 2 +
       prob.lam * ∑ k : Fin prob.M,
-        Matrix.weightedNorm (prob.R k)⁻¹ (prob.H k (prob.rollout u k) - prob.v k) ^ 2 := rfl
+        Matrix.weightedNorm (prob.R k)⁻¹ (prob.H k (prob.rollout u k) - prob.v k) ^ 2 := by rfl
 @[simp, grind =] theorem costFunctional_apply (u : EuclideanSpace ℝ (Fin prob.K)) :
     prob.costFunctional u = Matrix.weightedNorm prob.B⁻¹ (u - prob.u0b) ^ 2 +
       prob.lam * ∑ k : Fin prob.M,
-        Matrix.weightedNorm (prob.R k)⁻¹ (prob.H k (prob.rollout u k) - prob.v k) ^ 2 := rfl
+        Matrix.weightedNorm (prob.R k)⁻¹ (prob.H k (prob.rollout u k) - prob.v k) ^ 2 := by rfl
 
 /-- Nonnegativity of `VarAssimilationProb.costFunctional` when `0 ≤ prob.lam`. -/
 theorem costFunctional_nonneg (hlam : 0 ≤ prob.lam) (u : EuclideanSpace ℝ (Fin prob.K)) :
@@ -161,19 +158,19 @@ end VarAssimilationProb
 namespace ContinuousForecastModel
 
 /-- Semigroup flow-consistency property of a continuous forecast model on `Δ × Ω`. -/
-def IsFlowConsistent {F : Type*} (m : ContinuousForecastModel F) : Prop :=
+@[expose] def IsFlowConsistent {F : Type*} (m : ContinuousForecastModel F) : Prop :=
   ∀ t₀ ∈ m.domDelta, ∀ t₁ ∈ m.domDelta, ∀ t₂ ∈ m.domDelta, ∀ (u₀ : F → ℝ), ∀ x ∈ m.domOmega,
     m.eval t₁ t₂ (m.eval t₀ t₁ u₀) x = m.eval t₀ t₂ u₀ x
 
 theorem isFlowConsistent_def {F : Type*} (m : ContinuousForecastModel F) :
     m.IsFlowConsistent ↔
       ∀ t₀ ∈ m.domDelta, ∀ t₁ ∈ m.domDelta, ∀ t₂ ∈ m.domDelta, ∀ (u₀ : F → ℝ), ∀ x ∈ m.domOmega,
-        m.eval t₁ t₂ (m.eval t₀ t₁ u₀) x = m.eval t₀ t₂ u₀ x := Iff.rfl
+        m.eval t₁ t₂ (m.eval t₀ t₁ u₀) x = m.eval t₀ t₂ u₀ x := by rfl
 
 @[simp, grind =] theorem isFlowConsistent_iff {F : Type*} (m : ContinuousForecastModel F) :
     m.IsFlowConsistent ↔
       ∀ t₀ ∈ m.domDelta, ∀ t₁ ∈ m.domDelta, ∀ t₂ ∈ m.domDelta, ∀ (u₀ : F → ℝ), ∀ x ∈ m.domOmega,
-        m.eval t₁ t₂ (m.eval t₀ t₁ u₀) x = m.eval t₀ t₂ u₀ x := Iff.rfl
+        m.eval t₁ t₂ (m.eval t₀ t₁ u₀) x = m.eval t₀ t₂ u₀ x := by rfl
 
 end ContinuousForecastModel
 
@@ -192,11 +189,11 @@ end ContinuousForecastModel
   map : (ℝ × F → ℝ) → (ℝ × F' → ℝ)
 
 /-- Predicate asserting that `x` is a global minimizer of `f : α → ℝ`. -/
-def IsGlobalMinimizer {α : Type*} (f : α → ℝ) (x : α) : Prop := ∀ y, f x ≤ f y
+@[expose] def IsGlobalMinimizer {α : Type*} (f : α → ℝ) (x : α) : Prop := ∀ y, f x ≤ f y
 theorem isGlobalMinimizer_def {α : Type*} (f : α → ℝ) (x : α) :
-    IsGlobalMinimizer f x ↔ ∀ y, f x ≤ f y := Iff.rfl
+    IsGlobalMinimizer f x ↔ ∀ y, f x ≤ f y := by rfl
 @[simp, grind =] theorem isGlobalMinimizer_iff {α : Type*} (f : α → ℝ) (x : α) :
-    IsGlobalMinimizer f x ↔ ∀ y, f x ≤ f y := Iff.rfl
+    IsGlobalMinimizer f x ↔ ∀ y, f x ≤ f y := by rfl
 
 /-- Equivalence between `IsGlobalMinimizer f x` and `IsLeast (Set.range f) (f x)`. -/
 theorem isGlobalMinimizer_iff_isLeast {α : Type*} (f : α → ℝ) (x : α) :
@@ -207,9 +204,9 @@ theorem isGlobalMinimizer_iff_isLeast {α : Type*} (f : α → ℝ) (x : α) :
 def seqMatProd : ∀ {m K : ℕ}, (Fin m → Matrix (Fin K) (Fin K) ℝ) → Matrix (Fin K) (Fin K) ℝ
   | 0, _K, _ => 1 | _ + 1, _, A => A 0 * seqMatProd (fun i ↦ A i.succ)
 @[simp, grind =]
-theorem seqMatProd_zero {K : ℕ} (A : Fin 0 → Matrix (Fin K) (Fin K) ℝ) : seqMatProd A = 1 := rfl
+theorem seqMatProd_zero {K : ℕ} (A : Fin 0 → Matrix (Fin K) (Fin K) ℝ) : seqMatProd A = 1 := by rfl
 @[simp, grind =] theorem seqMatProd_succ {m K : ℕ} (A : Fin (m + 1) → Matrix (Fin K) (Fin K) ℝ) :
-    seqMatProd A = A 0 * seqMatProd (fun i ↦ A i.succ) := rfl
+    seqMatProd A = A 0 * seqMatProd (fun i ↦ A i.succ) := by rfl
 theorem seqMatProd_def : ∀ {m K : ℕ} (A : Fin m → Matrix (Fin K) (Fin K) ℝ),
     seqMatProd A = (List.ofFn A).prod
   | 0, _K, A => by simp
@@ -234,7 +231,7 @@ theorem seqMatProd_transpose : ∀ {m K : ℕ} (A : Fin m → Matrix (Fin K) (Fi
     rw [seqMatProd_succ, Matrix.transpose_mul, seqMatProd_transpose,
       seqMatProd_snoc (fun i : Fin (m + 1) ↦ (A i.rev)ᵀ)]; simp [Fin.rev_castSucc]
 
-/-- Adjointness of sequential TLM products (`\label{Eq_propAdj}`, `\label{adjProd}`):
+/-- Adjointness of sequential TLM products (Eqs. (3)–(4)):
 `⟪y, (seqMatProd A).toEuclideanLin x⟫ = ⟪(seqMatProd (fun i ↦ (A i.rev)ᵀ)).toEuclideanLin y, x⟫`. -/
 theorem inner_seqMatProd_eq {m K : ℕ} (A : Fin m → Matrix (Fin K) (Fin K) ℝ)
     (x y : EuclideanSpace ℝ (Fin K)) :
@@ -271,16 +268,17 @@ variable {F : Type*} (dd : ContinuousDomainDecomp F)
 /-- Space-time subdomain `Δ_j × Ω_i`. -/
 def subdomain (j : Fin dd.Q) (i : Fin dd.P) : Set (ℝ × F) := dd.timeSub j ×ˢ dd.spaceSub i
 theorem subdomain_def (j : Fin dd.Q) (i : Fin dd.P) :
-    dd.subdomain j i = dd.timeSub j ×ˢ dd.spaceSub i := rfl
+    dd.subdomain j i = dd.timeSub j ×ˢ dd.spaceSub i := by rfl
 @[simp, grind =] theorem mem_subdomain_iff (j : Fin dd.Q) (i : Fin dd.P) (z : ℝ × F) :
-    z ∈ dd.subdomain j i ↔ z.1 ∈ dd.timeSub j ∧ z.2 ∈ dd.spaceSub i := Iff.rfl
+    z ∈ dd.subdomain j i ↔ z.1 ∈ dd.timeSub j ∧ z.2 ∈ dd.spaceSub i := by rfl
 
 /-- Covering condition `(⋃ j, Δ_j) = Δ` and `(⋃ i, Ω_i) = Ω`. -/
-def IsCovering : Prop := (⋃ j, dd.timeSub j) = dd.domDelta ∧ (⋃ i, dd.spaceSub i) = dd.domOmega
+@[expose] def IsCovering : Prop :=
+  (⋃ j, dd.timeSub j) = dd.domDelta ∧ (⋃ i, dd.spaceSub i) = dd.domOmega
 theorem isCovering_def : dd.IsCovering ↔
-    (⋃ j, dd.timeSub j) = dd.domDelta ∧ (⋃ i, dd.spaceSub i) = dd.domOmega := Iff.rfl
+    (⋃ j, dd.timeSub j) = dd.domDelta ∧ (⋃ i, dd.spaceSub i) = dd.domOmega := by rfl
 @[simp, grind =] theorem isCovering_iff : dd.IsCovering ↔
-    (⋃ j, dd.timeSub j) = dd.domDelta ∧ (⋃ i, dd.spaceSub i) = dd.domOmega := Iff.rfl
+    (⋃ j, dd.timeSub j) = dd.domDelta ∧ (⋃ i, dd.spaceSub i) = dd.domOmega := by rfl
 /-- Under `IsCovering`, the union of all `Δ_j × Ω_i` equals `Δ × Ω`. -/
 theorem iUnion_subdomain_eq_prod_of_isCovering (hcov : dd.IsCovering) :
     (⋃ j, ⋃ i, dd.subdomain j i) = dd.domDelta ×ˢ dd.domOmega := by
@@ -294,31 +292,31 @@ variable (E : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
 def IsLipschitzDecomp : Prop := 0 < dd.Q ∧ 0 < dd.P ∧ dd.IsCovering ∧
     ∀ i, Bornology.IsBounded (dd.spaceSub i) ∧ (dd.spaceSub i).IsLipschitzDomain E
 theorem isLipschitzDecomp_def : dd.IsLipschitzDecomp E ↔ 0 < dd.Q ∧ 0 < dd.P ∧ dd.IsCovering ∧
-    ∀ i, Bornology.IsBounded (dd.spaceSub i) ∧ (dd.spaceSub i).IsLipschitzDomain E := Iff.rfl
+    ∀ i, Bornology.IsBounded (dd.spaceSub i) ∧ (dd.spaceSub i).IsLipschitzDomain E := by rfl
 @[simp, grind =]
 theorem isLipschitzDecomp_iff : dd.IsLipschitzDecomp E ↔ 0 < dd.Q ∧ 0 < dd.P ∧ dd.IsCovering ∧
-    ∀ i, Bornology.IsBounded (dd.spaceSub i) ∧ (dd.spaceSub i).IsLipschitzDomain E := Iff.rfl
+    ∀ i, Bornology.IsBounded (dd.spaceSub i) ∧ (dd.spaceSub i).IsLipschitzDomain E := by rfl
 end Lipschitz
 /-- Adjacent-subdomain overlap condition relative to adjacency predicates `adjT` and `adjS`. -/
-def HasAdjacentOverlap (adjT : Fin dd.Q → Fin dd.Q → Prop)
+@[expose] def HasAdjacentOverlap (adjT : Fin dd.Q → Fin dd.Q → Prop)
     (adjS : Fin dd.P → Fin dd.P → Prop) : Prop :=
   (∀ j h, adjT j h → (dd.timeSub j ∩ dd.timeSub h).Nonempty) ∧
     (∀ i k, adjS i k → (dd.spaceSub i ∩ dd.spaceSub k).Nonempty)
 theorem hasAdjacentOverlap_def (adjT : Fin dd.Q → Fin dd.Q → Prop)
     (adjS : Fin dd.P → Fin dd.P → Prop) : dd.HasAdjacentOverlap adjT adjS ↔
     (∀ j h, adjT j h → (dd.timeSub j ∩ dd.timeSub h).Nonempty) ∧
-      (∀ i k, adjS i k → (dd.spaceSub i ∩ dd.spaceSub k).Nonempty) := Iff.rfl
+      (∀ i k, adjS i k → (dd.spaceSub i ∩ dd.spaceSub k).Nonempty) := by rfl
 @[simp, grind =]
 theorem hasAdjacentOverlap_iff (adjT : Fin dd.Q → Fin dd.Q → Prop)
     (adjS : Fin dd.P → Fin dd.P → Prop) : dd.HasAdjacentOverlap adjT adjS ↔
     (∀ j h, adjT j h → (dd.timeSub j ∩ dd.timeSub h).Nonempty) ∧
-      (∀ i k, adjS i k → (dd.spaceSub i ∩ dd.spaceSub k).Nonempty) := Iff.rfl
+      (∀ i k, adjS i k → (dd.spaceSub i ∩ dd.spaceSub k).Nonempty) := by rfl
 
 /-- Exact number of subdomains `Δ_j × Ω_i` containing `z : ℝ × F`. -/
 noncomputable def contMultiplicity (z : ℝ × F) : ℕ :=
   Nat.card {p : Fin dd.Q × Fin dd.P // z ∈ dd.subdomain p.1 p.2}
 theorem contMultiplicity_def (z : ℝ × F) :
-    dd.contMultiplicity z = Nat.card {p : Fin dd.Q × Fin dd.P // z ∈ dd.subdomain p.1 p.2} := rfl
+    dd.contMultiplicity z = Nat.card {p : Fin dd.Q × Fin dd.P // z ∈ dd.subdomain p.1 p.2} := by rfl
 @[simp, grind =] theorem contMultiplicity_pos_iff (z : ℝ × F) :
     0 < dd.contMultiplicity z ↔ ∃ j i, z ∈ dd.subdomain j i := by
   rw [contMultiplicity_def, Nat.card_pos_iff]
@@ -334,9 +332,9 @@ theorem contMultiplicity_le (z : ℝ × F) : dd.contMultiplicity z ≤ dd.Q * dd
 noncomputable def contWeight (z : ℝ × F) : ℝ :=
   if 0 < dd.contMultiplicity z then ((dd.contMultiplicity z : ℝ))⁻¹ else 0
 theorem contWeight_def (z : ℝ × F) : dd.contWeight z =
-    if 0 < dd.contMultiplicity z then ((dd.contMultiplicity z : ℝ))⁻¹ else 0 := rfl
+    if 0 < dd.contMultiplicity z then ((dd.contMultiplicity z : ℝ))⁻¹ else 0 := by rfl
 @[simp, grind =] theorem contWeight_apply (z : ℝ × F) : dd.contWeight z =
-    if 0 < dd.contMultiplicity z then ((dd.contMultiplicity z : ℝ))⁻¹ else 0 := rfl
+    if 0 < dd.contMultiplicity z then ((dd.contMultiplicity z : ℝ))⁻¹ else 0 := by rfl
 /-- Nonnegativity of `ContinuousDomainDecomp.contWeight`. -/
 theorem contWeight_nonneg (z : ℝ × F) : 0 ≤ dd.contWeight z := by
   rw [contWeight_def]; split_ifs <;> positivity
@@ -349,7 +347,7 @@ theorem contMultiplicity_mul_contWeight_of_pos {z : ℝ × F} (hz : 0 < dd.contM
 noncomputable def contRO (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ) (z : ℝ × F) : ℝ :=
   (dd.subdomain j i).indicator (fun w ↦ dd.contWeight w * f w) z
 theorem contRO_def (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ) (z : ℝ × F) :
-    dd.contRO j i f z = (dd.subdomain j i).indicator (fun w ↦ dd.contWeight w * f w) z := rfl
+    dd.contRO j i f z = (dd.subdomain j i).indicator (fun w ↦ dd.contWeight w * f w) z := by rfl
 @[simp, grind =] theorem contRO_apply_mem (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ)
     {z : ℝ × F} (hz : z ∈ dd.subdomain j i) : dd.contRO j i f z = dd.contWeight z * f z := by
   rw [contRO_def, Set.indicator_of_mem hz]
@@ -361,7 +359,7 @@ theorem contRO_def (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ) (z : ℝ
 noncomputable def contEO (j : Fin dd.Q) (i : Fin dd.P) (g : ℝ × F → ℝ) (z : ℝ × F) : ℝ :=
   (dd.subdomain j i).indicator g z
 theorem contEO_def (j : Fin dd.Q) (i : Fin dd.P) (g : ℝ × F → ℝ) (z : ℝ × F) :
-    dd.contEO j i g z = (dd.subdomain j i).indicator g z := rfl
+    dd.contEO j i g z = (dd.subdomain j i).indicator g z := by rfl
 @[simp, grind =] theorem contEO_apply_mem (j : Fin dd.Q) (i : Fin dd.P) (g : ℝ × F → ℝ)
     {z : ℝ × F} (hz : z ∈ dd.subdomain j i) : dd.contEO j i g z = g z := by
   rw [contEO_def, Set.indicator_of_mem hz]
@@ -373,7 +371,7 @@ theorem contEO_def (j : Fin dd.Q) (i : Fin dd.P) (g : ℝ × F → ℝ) (z : ℝ
 noncomputable def contRawRO (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ) (z : ℝ × F) : ℝ :=
   (dd.subdomain j i).indicator f z
 theorem contRawRO_def (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ) (z : ℝ × F) :
-    dd.contRawRO j i f z = (dd.subdomain j i).indicator f z := rfl
+    dd.contRawRO j i f z = (dd.subdomain j i).indicator f z := by rfl
 @[simp, grind =] theorem contRawRO_apply_mem (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ)
     {z : ℝ × F} (hz : z ∈ dd.subdomain j i) : dd.contRawRO j i f z = f z := by
   rw [contRawRO_def, Set.indicator_of_mem hz]
@@ -381,7 +379,7 @@ theorem contRawRO_def (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ) (z : 
     {z : ℝ × F} (hz : z ∉ dd.subdomain j i) : dd.contRawRO j i f z = 0 := by
   rw [contRawRO_def, Set.indicator_of_notMem hz]
 
-/-- Disjoint pairwise-overlap `{1, 1/2, 1/4}` reading of `\label{defrestrfun}`. -/
+/-- Disjoint pairwise-overlap `{1, 1/2, 1/4}` reading of Definition 3.2. -/
 noncomputable def contPrintedRO (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ) (z : ℝ × F) : ℝ :=
   (dd.subdomain j i).indicator (fun w ↦
     (1 - ({t | ∃ j' ≠ j, t ∈ dd.timeSub j'}).indicator (fun _ ↦ (1 / 2 : ℝ)) w.1) *
@@ -390,7 +388,7 @@ theorem contPrintedRO_def (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ) (
     dd.contPrintedRO j i f z = (dd.subdomain j i).indicator (fun w ↦
       (1 - ({t | ∃ j' ≠ j, t ∈ dd.timeSub j'}).indicator (fun _ ↦ (1 / 2 : ℝ)) w.1) *
       (1 - ({x | ∃ i' ≠ i, x ∈ dd.spaceSub i'}).indicator (fun _ ↦ (1 / 2 : ℝ)) w.2) * f w) z :=
-  rfl
+  by rfl
 @[simp, grind =] theorem contPrintedRO_apply_notMem (j : Fin dd.Q) (i : Fin dd.P) (f : ℝ × F → ℝ)
     {z : ℝ × F} (hz : z ∉ dd.subdomain j i) : dd.contPrintedRO j i f z = 0 := by
   rw [contPrintedRO_def, Set.indicator_of_notMem hz]
@@ -455,7 +453,7 @@ noncomputable def restrictForecastModel (m : ContinuousForecastModel F) (j : Fin
 theorem restrictForecastModel_def (m : ContinuousForecastModel F) (j : Fin dd.Q) (i : Fin dd.P)
     (t_j : ℝ) (u_j : F → ℝ) (z : ℝ × F) :
     dd.restrictForecastModel m j i t_j u_j z =
-      (dd.subdomain j i).indicator (fun w ↦ m.eval t_j w.1 u_j w.2) z := rfl
+      (dd.subdomain j i).indicator (fun w ↦ m.eval t_j w.1 u_j w.2) z := by rfl
 @[simp, grind =] theorem restrictForecastModel_apply_mem (m : ContinuousForecastModel F)
     (j : Fin dd.Q) (i : Fin dd.P) (t_j : ℝ) (u_j : F → ℝ) {z : ℝ × F}
     (hz : z ∈ dd.subdomain j i) :
@@ -501,9 +499,9 @@ variable {K : ℕ} (s : Finset (Fin K))
 def vecRestrict (u : EuclideanSpace ℝ (Fin K)) : EuclideanSpace ℝ (Fin s.card) :=
   WithLp.toLp 2 fun idx ↦ u (s.orderEmbOfFin rfl idx)
 theorem vecRestrict_def (u : EuclideanSpace ℝ (Fin K)) :
-    vecRestrict s u = WithLp.toLp 2 fun idx ↦ u (s.orderEmbOfFin rfl idx) := rfl
+    vecRestrict s u = WithLp.toLp 2 fun idx ↦ u (s.orderEmbOfFin rfl idx) := by rfl
 @[simp, grind =] theorem vecRestrict_apply (u : EuclideanSpace ℝ (Fin K)) (idx : Fin s.card) :
-    vecRestrict s u idx = u (s.orderEmbOfFin rfl idx) := rfl
+    vecRestrict s u idx = u (s.orderEmbOfFin rfl idx) := by rfl
 @[simp, grind =] theorem vecRestrict_zero :
     vecRestrict s (0 : EuclideanSpace ℝ (Fin K)) = 0 := by ext idx; simp
 
@@ -511,7 +509,7 @@ theorem vecRestrict_def (u : EuclideanSpace ℝ (Fin K)) :
 def vecExtend (v : EuclideanSpace ℝ (Fin s.card)) : EuclideanSpace ℝ (Fin K) :=
   WithLp.toLp 2 fun k ↦ if hk : k ∈ s then v (((s.orderIsoOfFin rfl).symm ⟨k, hk⟩)) else 0
 theorem vecExtend_def (v : EuclideanSpace ℝ (Fin s.card)) : vecExtend s v = WithLp.toLp 2 fun k ↦
-    if hk : k ∈ s then v (((s.orderIsoOfFin rfl).symm ⟨k, hk⟩)) else 0 := rfl
+    if hk : k ∈ s then v (((s.orderIsoOfFin rfl).symm ⟨k, hk⟩)) else 0 := by rfl
 @[simp, grind =] theorem vecExtend_apply_mem (v : EuclideanSpace ℝ (Fin s.card)) {k : Fin K}
     (hk : k ∈ s) : vecExtend s v k = v (((s.orderIsoOfFin rfl).symm ⟨k, hk⟩)) := by
   rw [vecExtend_def]; exact dite_eq_left hk
@@ -528,11 +526,11 @@ theorem vecExtend_def (v : EuclideanSpace ℝ (Fin s.card)) : vecExtend s v = Wi
     vecRestrict s (vecExtend s v) = v := by
   ext idx; rw [vecRestrict_apply, vecExtend_apply_mem_emb]
 @[simp, grind =] theorem vecRestrict_add (u w : EuclideanSpace ℝ (Fin K)) :
-    vecRestrict s (u + w) = vecRestrict s u + vecRestrict s w := rfl
+    vecRestrict s (u + w) = vecRestrict s u + vecRestrict s w := by rfl
 @[simp, grind =] theorem vecRestrict_sub (u w : EuclideanSpace ℝ (Fin K)) :
-    vecRestrict s (u - w) = vecRestrict s u - vecRestrict s w := rfl
+    vecRestrict s (u - w) = vecRestrict s u - vecRestrict s w := by rfl
 @[simp, grind =] theorem vecRestrict_smul (c : ℝ) (u : EuclideanSpace ℝ (Fin K)) :
-    vecRestrict s (c • u) = c • vecRestrict s u := rfl
+    vecRestrict s (c • u) = c • vecRestrict s u := by rfl
 @[simp, grind =] theorem vecExtend_zero : vecExtend s (0 : EuclideanSpace ℝ (Fin s.card)) = 0 := by
   ext k; by_cases hk : k ∈ s <;> simp [hk]
 @[simp, grind =] theorem vecExtend_add (v₁ v₂ : EuclideanSpace ℝ (Fin s.card)) :
@@ -588,21 +586,21 @@ namespace DiscreteSpaceTimeDecomp
 variable (dd : DiscreteSpaceTimeDecomp)
 
 /-- Covering condition for a discrete space-time decomposition. -/
-def IsCovering : Prop :=
+@[expose] def IsCovering : Prop :=
   (∀ k : Fin dd.M, ∃ j : Fin dd.Q, k ∈ dd.timeIdx j) ∧
     (∀ s : Fin dd.K, ∃ i : Fin dd.P, s ∈ dd.spaceIdx i)
 theorem isCovering_def : dd.IsCovering ↔ (∀ k : Fin dd.M, ∃ j : Fin dd.Q, k ∈ dd.timeIdx j) ∧
-    (∀ s : Fin dd.K, ∃ i : Fin dd.P, s ∈ dd.spaceIdx i) := Iff.rfl
+    (∀ s : Fin dd.K, ∃ i : Fin dd.P, s ∈ dd.spaceIdx i) := by rfl
 @[simp, grind =] theorem isCovering_iff : dd.IsCovering ↔
     (∀ k : Fin dd.M, ∃ j : Fin dd.Q, k ∈ dd.timeIdx j) ∧
-      (∀ s : Fin dd.K, ∃ i : Fin dd.P, s ∈ dd.spaceIdx i) := Iff.rfl
+      (∀ s : Fin dd.K, ∃ i : Fin dd.P, s ∈ dd.spaceIdx i) := by rfl
 
 /-- Number of temporal subdomains containing time index `k`. -/
 def discTimeMult (k : Fin dd.M) : ℕ := (Finset.univ.filter fun j ↦ k ∈ dd.timeIdx j).card
 theorem discTimeMult_def (k : Fin dd.M) :
-    dd.discTimeMult k = (Finset.univ.filter fun j ↦ k ∈ dd.timeIdx j).card := rfl
+    dd.discTimeMult k = (Finset.univ.filter fun j ↦ k ∈ dd.timeIdx j).card := by rfl
 @[simp, grind =] theorem discTimeMult_apply (k : Fin dd.M) :
-    dd.discTimeMult k = (Finset.univ.filter fun j ↦ k ∈ dd.timeIdx j).card := rfl
+    dd.discTimeMult k = (Finset.univ.filter fun j ↦ k ∈ dd.timeIdx j).card := by rfl
 @[grind =] theorem discTimeMult_pos_iff (k : Fin dd.M) :
     0 < dd.discTimeMult k ↔ ∃ j : Fin dd.Q, k ∈ dd.timeIdx j := by
   rw [discTimeMult_def, Finset.card_pos]; simp [Finset.Nonempty]
@@ -610,9 +608,9 @@ theorem discTimeMult_def (k : Fin dd.M) :
 /-- Number of spatial subdomains containing spatial index `s`. -/
 def discSpaceMult (s : Fin dd.K) : ℕ := (Finset.univ.filter fun i ↦ s ∈ dd.spaceIdx i).card
 theorem discSpaceMult_def (s : Fin dd.K) :
-    dd.discSpaceMult s = (Finset.univ.filter fun i ↦ s ∈ dd.spaceIdx i).card := rfl
+    dd.discSpaceMult s = (Finset.univ.filter fun i ↦ s ∈ dd.spaceIdx i).card := by rfl
 @[simp, grind =] theorem discSpaceMult_apply (s : Fin dd.K) :
-    dd.discSpaceMult s = (Finset.univ.filter fun i ↦ s ∈ dd.spaceIdx i).card := rfl
+    dd.discSpaceMult s = (Finset.univ.filter fun i ↦ s ∈ dd.spaceIdx i).card := by rfl
 @[grind =] theorem discSpaceMult_pos_iff (s : Fin dd.K) :
     0 < dd.discSpaceMult s ↔ ∃ i : Fin dd.P, s ∈ dd.spaceIdx i := by
   rw [discSpaceMult_def, Finset.card_pos]; simp [Finset.Nonempty]
@@ -620,9 +618,9 @@ theorem discSpaceMult_def (s : Fin dd.K) :
 /-- Joint space-time multiplicity `discTimeMult k * discSpaceMult s`. -/
 def discMult (k : Fin dd.M) (s : Fin dd.K) : ℕ := dd.discTimeMult k * dd.discSpaceMult s
 theorem discMult_def (k : Fin dd.M) (s : Fin dd.K) :
-    dd.discMult k s = dd.discTimeMult k * dd.discSpaceMult s := rfl
+    dd.discMult k s = dd.discTimeMult k * dd.discSpaceMult s := by rfl
 @[simp, grind =] theorem discMult_apply (k : Fin dd.M) (s : Fin dd.K) :
-    dd.discMult k s = dd.discTimeMult k * dd.discSpaceMult s := rfl
+    dd.discMult k s = dd.discTimeMult k * dd.discSpaceMult s := by rfl
 @[grind =] theorem discMult_pos_iff (k : Fin dd.M) (s : Fin dd.K) :
     0 < dd.discMult k s ↔
       (∃ j : Fin dd.Q, k ∈ dd.timeIdx j) ∧ (∃ i : Fin dd.P, s ∈ dd.spaceIdx i) := by
@@ -633,9 +631,9 @@ theorem discMult_def (k : Fin dd.M) (s : Fin dd.K) :
 noncomputable def discTimeWeight (k : Fin dd.M) : ℝ :=
   if 0 < dd.discTimeMult k then ((dd.discTimeMult k : ℝ))⁻¹ else 0
 theorem discTimeWeight_def (k : Fin dd.M) : dd.discTimeWeight k =
-    if 0 < dd.discTimeMult k then ((dd.discTimeMult k : ℝ))⁻¹ else 0 := rfl
+    if 0 < dd.discTimeMult k then ((dd.discTimeMult k : ℝ))⁻¹ else 0 := by rfl
 @[simp, grind =] theorem discTimeWeight_apply (k : Fin dd.M) : dd.discTimeWeight k =
-    if 0 < dd.discTimeMult k then ((dd.discTimeMult k : ℝ))⁻¹ else 0 := rfl
+    if 0 < dd.discTimeMult k then ((dd.discTimeMult k : ℝ))⁻¹ else 0 := by rfl
 /-- Nonnegativity of `DiscreteSpaceTimeDecomp.discTimeWeight`. -/
 theorem discTimeWeight_nonneg (k : Fin dd.M) : 0 ≤ dd.discTimeWeight k := by
   rw [discTimeWeight_def]; split_ifs <;> positivity
@@ -648,9 +646,9 @@ theorem discTimeMult_mul_discTimeWeight_of_pos {k : Fin dd.M} (hk : 0 < dd.discT
 noncomputable def discSpaceWeight (s : Fin dd.K) : ℝ :=
   if 0 < dd.discSpaceMult s then ((dd.discSpaceMult s : ℝ))⁻¹ else 0
 theorem discSpaceWeight_def (s : Fin dd.K) : dd.discSpaceWeight s =
-    if 0 < dd.discSpaceMult s then ((dd.discSpaceMult s : ℝ))⁻¹ else 0 := rfl
+    if 0 < dd.discSpaceMult s then ((dd.discSpaceMult s : ℝ))⁻¹ else 0 := by rfl
 @[simp, grind =] theorem discSpaceWeight_apply (s : Fin dd.K) : dd.discSpaceWeight s =
-    if 0 < dd.discSpaceMult s then ((dd.discSpaceMult s : ℝ))⁻¹ else 0 := rfl
+    if 0 < dd.discSpaceMult s then ((dd.discSpaceMult s : ℝ))⁻¹ else 0 := by rfl
 /-- Nonnegativity of `DiscreteSpaceTimeDecomp.discSpaceWeight`. -/
 theorem discSpaceWeight_nonneg (s : Fin dd.K) : 0 ≤ dd.discSpaceWeight s := by
   rw [discSpaceWeight_def]; split_ifs <;> positivity
@@ -663,16 +661,16 @@ theorem discSpaceMult_mul_discSpaceWeight_of_pos {s : Fin dd.K} (hs : 0 < dd.dis
 def discSpaceRestrict (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K)) :
     EuclideanSpace ℝ (Fin (dd.spaceIdx i).card) := vecRestrict (dd.spaceIdx i) u
 theorem discSpaceRestrict_def (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K)) :
-    dd.discSpaceRestrict i u = vecRestrict (dd.spaceIdx i) u := rfl
+    dd.discSpaceRestrict i u = vecRestrict (dd.spaceIdx i) u := by rfl
 @[simp, grind =] theorem discSpaceRestrict_apply (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K))
     (idx : Fin (dd.spaceIdx i).card) :
-    dd.discSpaceRestrict i u idx = u ((dd.spaceIdx i).orderEmbOfFin rfl idx) := rfl
+    dd.discSpaceRestrict i u idx = u ((dd.spaceIdx i).orderEmbOfFin rfl idx) := by rfl
 
 /-- Zero-extends a local vector `v` from subdomain `i` to `EuclideanSpace ℝ (Fin dd.K)`. -/
 def discSpaceExtend (i : Fin dd.P) (v : EuclideanSpace ℝ (Fin (dd.spaceIdx i).card)) :
     EuclideanSpace ℝ (Fin dd.K) := vecExtend (dd.spaceIdx i) v
 theorem discSpaceExtend_def (i : Fin dd.P) (v : EuclideanSpace ℝ (Fin (dd.spaceIdx i).card)) :
-    dd.discSpaceExtend i v = vecExtend (dd.spaceIdx i) v := rfl
+    dd.discSpaceExtend i v = vecExtend (dd.spaceIdx i) v := by rfl
 @[simp, grind =] theorem discSpaceExtend_apply_mem (i : Fin dd.P)
     (v : EuclideanSpace ℝ (Fin (dd.spaceIdx i).card)) {k : Fin dd.K} (hk : k ∈ dd.spaceIdx i) :
     dd.discSpaceExtend i v k = v (((dd.spaceIdx i).orderIsoOfFin rfl).symm ⟨k, hk⟩) :=
@@ -691,13 +689,14 @@ noncomputable def discSpaceRO (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K))
     let k := (dd.spaceIdx i).orderEmbOfFin rfl idx; dd.discSpaceWeight k * u k
 theorem discSpaceRO_def (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K)) :
     dd.discSpaceRO i u = WithLp.toLp 2 fun idx ↦
-      let k := (dd.spaceIdx i).orderEmbOfFin rfl idx; dd.discSpaceWeight k * u k := rfl
+      let k := (dd.spaceIdx i).orderEmbOfFin rfl idx; dd.discSpaceWeight k * u k := by rfl
 @[simp, grind =] theorem discSpaceRO_apply (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K))
     (idx : Fin (dd.spaceIdx i).card) : dd.discSpaceRO i u idx =
     dd.discSpaceWeight ((dd.spaceIdx i).orderEmbOfFin rfl idx) *
-      u ((dd.spaceIdx i).orderEmbOfFin rfl idx) := rfl
+      u ((dd.spaceIdx i).orderEmbOfFin rfl idx) := by rfl
 
-/-- Printed discrete restriction formula from `\label{ROdisc}`, using `1/2` on any overlap. -/
+/-- Printed discrete restriction formula from Section 3.2 (`lines 379–439`), using `1/2` on
+any overlap. -/
 noncomputable def printedDiscSpaceRO (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K)) :
     EuclideanSpace ℝ (Fin (dd.spaceIdx i).card) :=
   WithLp.toLp 2 fun idx ↦ let k := (dd.spaceIdx i).orderEmbOfFin rfl idx
@@ -705,11 +704,11 @@ noncomputable def printedDiscSpaceRO (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin
 theorem printedDiscSpaceRO_def (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K)) :
     dd.printedDiscSpaceRO i u = WithLp.toLp 2 fun idx ↦
       let k := (dd.spaceIdx i).orderEmbOfFin rfl idx
-      (if ∃ i' ≠ i, k ∈ dd.spaceIdx i' then (1 / 2 : ℝ) else 1) * u k := rfl
+      (if ∃ i' ≠ i, k ∈ dd.spaceIdx i' then (1 / 2 : ℝ) else 1) * u k := by rfl
 @[simp, grind =] theorem printedDiscSpaceRO_apply (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin dd.K))
     (idx : Fin (dd.spaceIdx i).card) : dd.printedDiscSpaceRO i u idx =
     (if ∃ i' ≠ i, (dd.spaceIdx i).orderEmbOfFin rfl idx ∈ dd.spaceIdx i'
-      then (1 / 2 : ℝ) else 1) * u ((dd.spaceIdx i).orderEmbOfFin rfl idx) := rfl
+      then (1 / 2 : ℝ) else 1) * u ((dd.spaceIdx i).orderEmbOfFin rfl idx) := by rfl
 
 /-- Coordinatewise partition-of-unity reconstruction for `discSpaceExtend` and `discSpaceRO`. -/
 theorem sum_discSpaceExtend_discSpaceRO_apply_eq (u : EuclideanSpace ℝ (Fin dd.K))
@@ -750,10 +749,10 @@ def IsSubdomainSeparableCov (C : Matrix (Fin dd.K) (Fin dd.K) ℝ) : Prop :=
   ∀ r s : Fin dd.K, C r s ≠ 0 → ∃ i : Fin dd.P, r ∈ dd.spaceIdx i ∧ s ∈ dd.spaceIdx i
 theorem isSubdomainSeparableCov_def (C : Matrix (Fin dd.K) (Fin dd.K) ℝ) :
     dd.IsSubdomainSeparableCov C ↔ ∀ r s : Fin dd.K, C r s ≠ 0 →
-      ∃ i : Fin dd.P, r ∈ dd.spaceIdx i ∧ s ∈ dd.spaceIdx i := Iff.rfl
+      ∃ i : Fin dd.P, r ∈ dd.spaceIdx i ∧ s ∈ dd.spaceIdx i := by rfl
 @[simp, grind =] theorem isSubdomainSeparableCov_iff (C : Matrix (Fin dd.K) (Fin dd.K) ℝ) :
     dd.IsSubdomainSeparableCov C ↔ ∀ r s : Fin dd.K, C r s ≠ 0 →
-      ∃ i : Fin dd.P, r ∈ dd.spaceIdx i ∧ s ∈ dd.spaceIdx i := Iff.rfl
+      ∃ i : Fin dd.P, r ∈ dd.spaceIdx i ∧ s ∈ dd.spaceIdx i := by rfl
 
 /-- Every diagonal matrix is subdomain-separable under a covering decomposition. -/
 theorem isSubdomainSeparableCov_diagonal (hcov : dd.IsCovering) (d : Fin dd.K → ℝ) :
@@ -769,10 +768,10 @@ def restrictCovMat {K : ℕ} (s : Finset (Fin K)) (C : Matrix (Fin K) (Fin K) �
     Matrix (Fin s.card) (Fin s.card) ℝ :=
   C.submatrix (s.orderEmbOfFin rfl) (s.orderEmbOfFin rfl)
 theorem restrictCovMat_def {K : ℕ} (s : Finset (Fin K)) (C : Matrix (Fin K) (Fin K) ℝ) :
-    restrictCovMat s C = C.submatrix (s.orderEmbOfFin rfl) (s.orderEmbOfFin rfl) := rfl
+    restrictCovMat s C = C.submatrix (s.orderEmbOfFin rfl) (s.orderEmbOfFin rfl) := by rfl
 @[simp, grind =] theorem restrictCovMat_apply {K : ℕ} (s : Finset (Fin K))
     (C : Matrix (Fin K) (Fin K) ℝ) (idx₁ idx₂ : Fin s.card) :
-    restrictCovMat s C idx₁ idx₂ = C (s.orderEmbOfFin rfl idx₁) (s.orderEmbOfFin rfl idx₂) := rfl
+    restrictCovMat s C idx₁ idx₂ = C (s.orderEmbOfFin rfl idx₁) (s.orderEmbOfFin rfl idx₂) := by rfl
 /-- Principal submatrix restriction preserves positive definiteness. -/
 theorem posDef_restrictCovMat {K : ℕ} (s : Finset (Fin K)) {C : Matrix (Fin K) (Fin K) ℝ}
     (hC : C.PosDef) : (restrictCovMat s C).PosDef := hC.submatrix (s.orderEmbOfFin rfl).injective
@@ -825,10 +824,10 @@ def restrictObsMat {nobs K : ℕ} (o : Finset (Fin nobs)) (s : Finset (Fin K))
   Hk.submatrix (o.orderEmbOfFin rfl) (s.orderEmbOfFin rfl)
 theorem restrictObsMat_def {nobs K : ℕ} (o : Finset (Fin nobs)) (s : Finset (Fin K))
     (Hk : Matrix (Fin nobs) (Fin K) ℝ) :
-    restrictObsMat o s Hk = Hk.submatrix (o.orderEmbOfFin rfl) (s.orderEmbOfFin rfl) := rfl
+    restrictObsMat o s Hk = Hk.submatrix (o.orderEmbOfFin rfl) (s.orderEmbOfFin rfl) := by rfl
 @[simp, grind =] theorem restrictObsMat_apply {nobs K : ℕ} (o : Finset (Fin nobs))
     (s : Finset (Fin K)) (Hk : Matrix (Fin nobs) (Fin K) ℝ) (r : Fin o.card) (c : Fin s.card) :
-    restrictObsMat o s Hk r c = Hk (o.orderEmbOfFin rfl r) (s.orderEmbOfFin rfl c) := rfl
+    restrictObsMat o s Hk r c = Hk (o.orderEmbOfFin rfl r) (s.orderEmbOfFin rfl c) := by rfl
 
 /-- Action of `restrictObsMat o s Hk` matches zero-extending on `s`, applying `Hk`, and
 restricting to `o`. -/
@@ -865,13 +864,13 @@ theorem restrictDiscreteRollout_def {M K : ℕ} (tSub : Finset (Fin M)) (s : Fin
     (rollout : EuclideanSpace ℝ (Fin K) → Fin M → EuclideanSpace ℝ (Fin K))
     (u₀ : EuclideanSpace ℝ (Fin K)) (τ : Fin tSub.card) :
     restrictDiscreteRollout tSub s rollout u₀ τ =
-      vecRestrict s (rollout u₀ (tSub.orderEmbOfFin rfl τ)) := rfl
+      vecRestrict s (rollout u₀ (tSub.orderEmbOfFin rfl τ)) := by rfl
 @[simp, grind =] theorem restrictDiscreteRollout_apply {M K : ℕ} (tSub : Finset (Fin M))
     (s : Finset (Fin K))
     (rollout : EuclideanSpace ℝ (Fin K) → Fin M → EuclideanSpace ℝ (Fin K))
     (u₀ : EuclideanSpace ℝ (Fin K)) (τ : Fin tSub.card) (idx : Fin s.card) :
     restrictDiscreteRollout tSub s rollout u₀ τ idx =
-      rollout u₀ (tSub.orderEmbOfFin rfl τ) (s.orderEmbOfFin rfl idx) := rfl
+      rollout u₀ (tSub.orderEmbOfFin rfl τ) (s.orderEmbOfFin rfl idx) := by rfl
 
 /-- Spatial restriction of a discrete step tangent linear model matrix
 `Mk : Matrix (Fin K) (Fin K) ℝ` onto spatial subdomain indices `s : Finset (Fin K)`. -/
@@ -879,10 +878,11 @@ def restrictStepTLM {K : ℕ} (s : Finset (Fin K)) (Mk : Matrix (Fin K) (Fin K) 
     Matrix (Fin s.card) (Fin s.card) ℝ :=
   Mk.submatrix (s.orderEmbOfFin rfl) (s.orderEmbOfFin rfl)
 theorem restrictStepTLM_def {K : ℕ} (s : Finset (Fin K)) (Mk : Matrix (Fin K) (Fin K) ℝ) :
-    restrictStepTLM s Mk = Mk.submatrix (s.orderEmbOfFin rfl) (s.orderEmbOfFin rfl) := rfl
+    restrictStepTLM s Mk = Mk.submatrix (s.orderEmbOfFin rfl) (s.orderEmbOfFin rfl) := by rfl
 @[simp, grind =] theorem restrictStepTLM_apply {K : ℕ} (s : Finset (Fin K))
     (Mk : Matrix (Fin K) (Fin K) ℝ) (idx₁ idx₂ : Fin s.card) :
-    restrictStepTLM s Mk idx₁ idx₂ = Mk (s.orderEmbOfFin rfl idx₁) (s.orderEmbOfFin rfl idx₂) := rfl
+    restrictStepTLM s Mk idx₁ idx₂ = Mk (s.orderEmbOfFin rfl idx₁) (s.orderEmbOfFin rfl idx₂) := by
+  rfl
 
 /-- Action of `restrictStepTLM s Mk` equals zero-extending on `s`, applying `Mk`, and
 restricting back to `s`. -/
@@ -895,7 +895,7 @@ theorem restrictStepTLM_toEuclideanLin {K : ℕ} (s : Finset (Fin K))
 /-- Transposing a restricted step TLM commutes with spatial restriction. -/
 @[simp, grind =] theorem restrictStepTLM_transpose {K : ℕ} (s : Finset (Fin K))
     (Mk : Matrix (Fin K) (Fin K) ℝ) :
-    (restrictStepTLM s Mk)ᵀ = restrictStepTLM s Mkᵀ := rfl
+    (restrictStepTLM s Mk)ᵀ = restrictStepTLM s Mkᵀ := by rfl
 
 /-- Uniform bidirectional grid decomposition parameters `(M, K, q, p, dtSteps, dsNodes)`. -/
 @[ext] structure UniformDecompGrid where
@@ -918,43 +918,43 @@ variable (g : UniformDecompGrid)
 
 /-- Total space-time problem size `N = M * K`. -/
 def totalNodes : ℕ := g.M * g.K
-theorem totalNodes_def : g.totalNodes = g.M * g.K := rfl
-@[simp, grind =] theorem totalNodes_apply : g.totalNodes = g.M * g.K := rfl
+theorem totalNodes_def : g.totalNodes = g.M * g.K := by rfl
+@[simp, grind =] theorem totalNodes_apply : g.totalNodes = g.M * g.K := by rfl
 /-- Local subdomain problem size `N_loc = D_t * D_s`. -/
 def localNodes : ℕ := g.dtSteps * g.dsNodes
-theorem localNodes_def : g.localNodes = g.dtSteps * g.dsNodes := rfl
-@[simp, grind =] theorem localNodes_apply : g.localNodes = g.dtSteps * g.dsNodes := rfl
+theorem localNodes_def : g.localNodes = g.dtSteps * g.dsNodes := by rfl
+@[simp, grind =] theorem localNodes_apply : g.localNodes = g.dtSteps * g.dsNodes := by rfl
 /-- Total number of subdomains `QP = q * p`. -/
 def subdomainCount : ℕ := g.q * g.p
-theorem subdomainCount_def : g.subdomainCount = g.q * g.p := rfl
-@[simp, grind =] theorem subdomainCount_apply : g.subdomainCount = g.q * g.p := rfl
+theorem subdomainCount_def : g.subdomainCount = g.q * g.p := by rfl
+@[simp, grind =] theorem subdomainCount_apply : g.subdomainCount = g.q * g.p := by rfl
 /-- Exact divisibility and positivity conditions for a uniform bidirectional decomposition. -/
-def IsUniform : Prop := 0 < g.q ∧ 0 < g.p ∧ 0 < g.dtSteps ∧ 0 < g.dsNodes ∧
+@[expose] def IsUniform : Prop := 0 < g.q ∧ 0 < g.p ∧ 0 < g.dtSteps ∧ 0 < g.dsNodes ∧
   g.M = g.q * g.dtSteps ∧ g.K = g.p * g.dsNodes
 theorem isUniform_def : g.IsUniform ↔ 0 < g.q ∧ 0 < g.p ∧ 0 < g.dtSteps ∧ 0 < g.dsNodes ∧
-    g.M = g.q * g.dtSteps ∧ g.K = g.p * g.dsNodes := Iff.rfl
+    g.M = g.q * g.dtSteps ∧ g.K = g.p * g.dsNodes := by rfl
 @[simp, grind =] theorem isUniform_iff : g.IsUniform ↔ 0 < g.q ∧ 0 < g.p ∧ 0 < g.dtSteps ∧
-    0 < g.dsNodes ∧ g.M = g.q * g.dtSteps ∧ g.K = g.p * g.dsNodes := Iff.rfl
+    0 < g.dsNodes ∧ g.M = g.q * g.dtSteps ∧ g.K = g.p * g.dsNodes := by rfl
 /-- Total grid size equals `subdomainCount * localNodes` under `IsUniform`. -/
 theorem totalNodes_eq_subdomainCount_mul_localNodes_of_isUniform (hg : g.IsUniform) :
     g.totalNodes = g.subdomainCount * g.localNodes := by
   rw [totalNodes_def, subdomainCount_def, localNodes_def, hg.2.2.2.2.1, hg.2.2.2.2.2]; ring
 /-- Subdomain perimeter ("surface") `S = 2 * (D_t + D_s)`. -/
 noncomputable def ddSurface : ℝ := 2 * ((g.dtSteps : ℝ) + (g.dsNodes : ℝ))
-theorem ddSurface_def : g.ddSurface = 2 * ((g.dtSteps : ℝ) + (g.dsNodes : ℝ)) := rfl
+theorem ddSurface_def : g.ddSurface = 2 * ((g.dtSteps : ℝ) + (g.dsNodes : ℝ)) := by rfl
 @[simp, grind =]
-theorem ddSurface_apply : g.ddSurface = 2 * ((g.dtSteps : ℝ) + (g.dsNodes : ℝ)) := rfl
+theorem ddSurface_apply : g.ddSurface = 2 * ((g.dtSteps : ℝ) + (g.dsNodes : ℝ)) := by rfl
 /-- Subdomain area ("volume") `V = D_t * D_s`. -/
 noncomputable def ddVolume : ℝ := (g.dtSteps : ℝ) * (g.dsNodes : ℝ)
-theorem ddVolume_def : g.ddVolume = (g.dtSteps : ℝ) * (g.dsNodes : ℝ) := rfl
-@[simp, grind =] theorem ddVolume_apply : g.ddVolume = (g.dtSteps : ℝ) * (g.dsNodes : ℝ) := rfl
+theorem ddVolume_def : g.ddVolume = (g.dtSteps : ℝ) * (g.dsNodes : ℝ) := by rfl
+@[simp, grind =] theorem ddVolume_apply : g.ddVolume = (g.dtSteps : ℝ) * (g.dsNodes : ℝ) := by rfl
 /-- Guarded surface-to-volume ratio `S / V` (returning `0` if `dtSteps = 0` or `dsNodes = 0`). -/
 noncomputable def ddSurfaceToVolume : ℝ :=
   if g.dtSteps = 0 ∨ g.dsNodes = 0 then 0 else g.ddSurface / g.ddVolume
 theorem ddSurfaceToVolume_def : g.ddSurfaceToVolume =
-    if g.dtSteps = 0 ∨ g.dsNodes = 0 then 0 else g.ddSurface / g.ddVolume := rfl
+    if g.dtSteps = 0 ∨ g.dsNodes = 0 then 0 else g.ddSurface / g.ddVolume := by rfl
 @[simp, grind =] theorem ddSurfaceToVolume_apply : g.ddSurfaceToVolume =
-    if g.dtSteps = 0 ∨ g.dsNodes = 0 then 0 else g.ddSurface / g.ddVolume := rfl
+    if g.dtSteps = 0 ∨ g.dsNodes = 0 then 0 else g.ddSurface / g.ddVolume := by rfl
 
 /-- Surface-to-volume formula `2 * (1 / D_t + 1 / D_s)` when `0 < dtSteps` and `0 < dsNodes`. -/
 theorem ddSurfaceToVolume_eq_two_mul_inv_add_inv (ht : 0 < g.dtSteps) (hs : 0 < g.dsNodes) :
@@ -973,10 +973,10 @@ end UniformDecompGrid
 noncomputable def scaleupFactor (QP : ℕ) (T_G T_loc : ℝ) : ℝ :=
   if QP = 0 ∨ T_loc = 0 then 0 else T_G / ((QP : ℝ) * T_loc)
 theorem scaleupFactor_def (QP : ℕ) (T_G T_loc : ℝ) : scaleupFactor QP T_G T_loc =
-    if QP = 0 ∨ T_loc = 0 then 0 else T_G / ((QP : ℝ) * T_loc) := rfl
+    if QP = 0 ∨ T_loc = 0 then 0 else T_G / ((QP : ℝ) * T_loc) := by rfl
 @[simp, grind =] theorem scaleupFactor_apply (QP : ℕ) (T_G T_loc : ℝ) :
     scaleupFactor QP T_G T_loc =
-      if QP = 0 ∨ T_loc = 0 then 0 else T_G / ((QP : ℝ) * T_loc) := rfl
+      if QP = 0 ∨ T_loc = 0 then 0 else T_G / ((QP : ℝ) * T_loc) := by rfl
 /-- Exact quotient formula for `scaleupFactor` when `0 < QP` and `T_loc ≠ 0`. -/
 theorem scaleupFactor_eq_of_ne_zero {QP : ℕ} (hQP : 0 < QP) (T_G : ℝ) {T_loc : ℝ}
     (hT : T_loc ≠ 0) : scaleupFactor QP T_G T_loc = T_G / ((QP : ℝ) * T_loc) :=
@@ -986,10 +986,10 @@ theorem scaleupFactor_eq_of_ne_zero {QP : ℕ} (hQP : 0 < QP) (T_G : ℝ) {T_loc
 noncomputable def measuredScaleup (QP : ℕ) (T_flop T_oh : ℝ) : ℝ :=
   if QP = 0 ∨ T_flop + T_oh = 0 then 0 else T_flop / ((QP : ℝ) * (T_flop + T_oh))
 theorem measuredScaleup_def (QP : ℕ) (T_flop T_oh : ℝ) : measuredScaleup QP T_flop T_oh =
-    if QP = 0 ∨ T_flop + T_oh = 0 then 0 else T_flop / ((QP : ℝ) * (T_flop + T_oh)) := rfl
+    if QP = 0 ∨ T_flop + T_oh = 0 then 0 else T_flop / ((QP : ℝ) * (T_flop + T_oh)) := by rfl
 @[simp, grind =] theorem measuredScaleup_apply (QP : ℕ) (T_flop T_oh : ℝ) :
     measuredScaleup QP T_flop T_oh =
-      if QP = 0 ∨ T_flop + T_oh = 0 then 0 else T_flop / ((QP : ℝ) * (T_flop + T_oh)) := rfl
+      if QP = 0 ∨ T_flop + T_oh = 0 then 0 else T_flop / ((QP : ℝ) * (T_flop + T_oh)) := by rfl
 /-- Exact quotient formula for `measuredScaleup` when `0 < QP` and `T_flop + T_oh ≠ 0`. -/
 theorem measuredScaleup_eq_of_ne_zero {QP : ℕ} (hQP : 0 < QP) {T_flop T_oh : ℝ}
     (hden : T_flop + T_oh ≠ 0) :
@@ -1002,10 +1002,10 @@ noncomputable def weakScaleupAlpha (P : Polynomial ℝ) (N_loc : ℝ) (QP : ℕ)
   else P.eval ((QP : ℝ) * N_loc) / ((QP : ℝ) ^ P.natDegree * P.eval N_loc)
 theorem weakScaleupAlpha_def (P : Polynomial ℝ) (N_loc : ℝ) (QP : ℕ) :
     weakScaleupAlpha P N_loc QP = if QP = 0 ∨ P = 0 ∨ P.eval N_loc = 0 then 0
-      else P.eval ((QP : ℝ) * N_loc) / ((QP : ℝ) ^ P.natDegree * P.eval N_loc) := rfl
+      else P.eval ((QP : ℝ) * N_loc) / ((QP : ℝ) ^ P.natDegree * P.eval N_loc) := by rfl
 @[simp, grind =] theorem weakScaleupAlpha_apply (P : Polynomial ℝ) (N_loc : ℝ) (QP : ℕ) :
     weakScaleupAlpha P N_loc QP = if QP = 0 ∨ P = 0 ∨ P.eval N_loc = 0 then 0
-      else P.eval ((QP : ℝ) * N_loc) / ((QP : ℝ) ^ P.natDegree * P.eval N_loc) := rfl
+      else P.eval ((QP : ℝ) * N_loc) / ((QP : ℝ) ^ P.natDegree * P.eval N_loc) := by rfl
 
 /-- For a pure leading monomial `c * X ^ d` (`c ≠ 0`), `weakScaleupAlpha` equals `1`. -/
 theorem weakScaleupAlpha_monomial {d : ℕ} {c : ℝ} (hc : c ≠ 0) {N_loc : ℝ} (hN : N_loc ≠ 0)
@@ -1021,9 +1021,9 @@ theorem weakScaleupAlpha_monomial {d : ℕ} {c : ℝ} (hc : c ≠ 0) {N_loc : �
 noncomputable def overheadAlpha (s_loc sv : ℝ) : ℝ :=
   if 1 + s_loc * sv = 0 then 0 else s_loc / (1 + s_loc * sv)
 theorem overheadAlpha_def (s_loc sv : ℝ) : overheadAlpha s_loc sv =
-    if 1 + s_loc * sv = 0 then 0 else s_loc / (1 + s_loc * sv) := rfl
+    if 1 + s_loc * sv = 0 then 0 else s_loc / (1 + s_loc * sv) := by rfl
 @[simp, grind =] theorem overheadAlpha_apply (s_loc sv : ℝ) : overheadAlpha s_loc sv =
-    if 1 + s_loc * sv = 0 then 0 else s_loc / (1 + s_loc * sv) := rfl
+    if 1 + s_loc * sv = 0 then 0 else s_loc / (1 + s_loc * sv) := by rfl
 /-- When `s_loc = 1` and `0 < sv`, `overheadAlpha 1 sv < 1`. -/
 theorem overheadAlpha_lt_one_of_one {sv : ℝ} (hsv : 0 < sv) : overheadAlpha 1 sv < 1 := by
   have hpos : 0 < 1 + 1 * sv := by linarith
@@ -1056,10 +1056,10 @@ noncomputable def weightedLocalNormSq {K : ℕ} (s : Finset (Fin K)) (C : Matrix
   Matrix.weightedNorm (restrictCovMat s C⁻¹) (vecRestrict s (x - y)) ^ 2
 theorem weightedLocalNormSq_def {K : ℕ} (s : Finset (Fin K)) (C : Matrix (Fin K) (Fin K) ℝ)
     (x y : EuclideanSpace ℝ (Fin K)) : weightedLocalNormSq s C x y =
-    Matrix.weightedNorm (restrictCovMat s C⁻¹) (vecRestrict s (x - y)) ^ 2 := rfl
+    Matrix.weightedNorm (restrictCovMat s C⁻¹) (vecRestrict s (x - y)) ^ 2 := by rfl
 @[simp, grind =] theorem weightedLocalNormSq_apply {K : ℕ} (s : Finset (Fin K))
     (C : Matrix (Fin K) (Fin K) ℝ) (x y : EuclideanSpace ℝ (Fin K)) : weightedLocalNormSq s C x y =
-    Matrix.weightedNorm (restrictCovMat s C⁻¹) (vecRestrict s (x - y)) ^ 2 := rfl
+    Matrix.weightedNorm (restrictCovMat s C⁻¹) (vecRestrict s (x - y)) ^ 2 := by rfl
 /-- Nonnegativity of `weightedLocalNormSq`. -/
 theorem weightedLocalNormSq_nonneg {K : ℕ} (s : Finset (Fin K)) (C : Matrix (Fin K) (Fin K) ℝ)
     (x y : EuclideanSpace ℝ (Fin K)) : 0 ≤ weightedLocalNormSq s C x y := sq_nonneg _
@@ -1081,9 +1081,9 @@ variable (dd : DiscreteSpaceTimeDecomp)
 noncomputable def weightedTimeSum (j : Fin dd.Q) (f : Fin dd.M → ℝ) : ℝ :=
   ∑ k ∈ dd.timeIdx j, dd.discTimeWeight k * f k
 theorem weightedTimeSum_def (j : Fin dd.Q) (f : Fin dd.M → ℝ) :
-    dd.weightedTimeSum j f = ∑ k ∈ dd.timeIdx j, dd.discTimeWeight k * f k := rfl
+    dd.weightedTimeSum j f = ∑ k ∈ dd.timeIdx j, dd.discTimeWeight k * f k := by rfl
 @[simp, grind =] theorem weightedTimeSum_apply (j : Fin dd.Q) (f : Fin dd.M → ℝ) :
-    dd.weightedTimeSum j f = ∑ k ∈ dd.timeIdx j, dd.discTimeWeight k * f k := rfl
+    dd.weightedTimeSum j f = ∑ k ∈ dd.timeIdx j, dd.discTimeWeight k * f k := by rfl
 /-- Nonnegativity of `DiscreteSpaceTimeDecomp.weightedTimeSum` when `0 ≤ f k` on `dd.timeIdx j`. -/
 theorem weightedTimeSum_nonneg (j : Fin dd.Q) {f : Fin dd.M → ℝ}
     (hf : ∀ k ∈ dd.timeIdx j, 0 ≤ f k) : 0 ≤ dd.weightedTimeSum j f :=
@@ -1112,7 +1112,7 @@ end DiscreteSpaceTimeDecomp
 def spaceIdxCast (dd : DiscreteSpaceTimeDecomp) {K : ℕ} (hK : dd.K = K) (i : Fin dd.P) :
     Finset (Fin K) := (dd.spaceIdx i).map (Fin.castOrderIso hK).toEquiv.toEmbedding
 theorem spaceIdxCast_def (dd : DiscreteSpaceTimeDecomp) {K : ℕ} (hK : dd.K = K) (i : Fin dd.P) :
-    spaceIdxCast dd hK i = (dd.spaceIdx i).map (Fin.castOrderIso hK).toEquiv.toEmbedding := rfl
+    spaceIdxCast dd hK i = (dd.spaceIdx i).map (Fin.castOrderIso hK).toEquiv.toEmbedding := by rfl
 @[simp, grind =] theorem mem_spaceIdxCast_iff (dd : DiscreteSpaceTimeDecomp) {K : ℕ}
     (hK : dd.K = K) (i : Fin dd.P) (k : Fin K) :
     k ∈ spaceIdxCast dd hK i ↔ Fin.cast hK.symm k ∈ dd.spaceIdx i := by
@@ -1123,10 +1123,10 @@ theorem spaceIdxCast_def (dd : DiscreteSpaceTimeDecomp) {K : ℕ} (hK : dd.K = K
 def castSpaceVec {K₁ K₂ : ℕ} (hK : K₁ = K₂) (u : EuclideanSpace ℝ (Fin K₁)) :
     EuclideanSpace ℝ (Fin K₂) := WithLp.toLp 2 fun k ↦ u (Fin.cast hK.symm k)
 theorem castSpaceVec_def {K₁ K₂ : ℕ} (hK : K₁ = K₂) (u : EuclideanSpace ℝ (Fin K₁)) :
-    castSpaceVec hK u = WithLp.toLp 2 fun k ↦ u (Fin.cast hK.symm k) := rfl
+    castSpaceVec hK u = WithLp.toLp 2 fun k ↦ u (Fin.cast hK.symm k) := by rfl
 @[simp, grind =] theorem castSpaceVec_apply {K₁ K₂ : ℕ} (hK : K₁ = K₂)
     (u : EuclideanSpace ℝ (Fin K₁)) (k : Fin K₂) :
-    castSpaceVec hK u k = u (Fin.cast hK.symm k) := rfl
+    castSpaceVec hK u k = u (Fin.cast hK.symm k) := by rfl
 @[simp, grind =] theorem castSpaceVec_rfl {K : ℕ} (u : EuclideanSpace ℝ (Fin K)) :
     castSpaceVec rfl u = u := by ext k; simp
 
@@ -1148,7 +1148,7 @@ theorem overlapPenalty_def (j : Fin dd.Q) (i : Fin dd.P) (u : EuclideanSpace ℝ
       if (j', i') ≠ (j, i) ∧ (dd.timeIdx j ∩ dd.timeIdx j') ≠ ∅ ∧
           (dd.spaceIdx i ∩ dd.spaceIdx i') ≠ ∅ then
         weightedLocalNormSq (spaceIdxCast dd hK i ∩ spaceIdxCast dd hK i') prob.B u (uNbr j' i')
-      else 0 := rfl
+      else 0 := by rfl
 @[simp, grind =] theorem overlapPenalty_apply (j : Fin dd.Q) (i : Fin dd.P)
     (u : EuclideanSpace ℝ (Fin prob.K))
     (uNbr : Fin dd.Q → Fin dd.P → EuclideanSpace ℝ (Fin prob.K)) :
@@ -1156,7 +1156,7 @@ theorem overlapPenalty_def (j : Fin dd.Q) (i : Fin dd.P) (u : EuclideanSpace ℝ
       if (j', i') ≠ (j, i) ∧ (dd.timeIdx j ∩ dd.timeIdx j') ≠ ∅ ∧
           (dd.spaceIdx i ∩ dd.spaceIdx i') ≠ ∅ then
         weightedLocalNormSq (spaceIdxCast dd hK i ∩ spaceIdxCast dd hK i') prob.B u (uNbr j' i')
-      else 0 := rfl
+      else 0 := by rfl
 /-- Nonnegativity of `overlapPenalty`. -/
 theorem overlapPenalty_nonneg (j : Fin dd.Q) (i : Fin dd.P) (u : EuclideanSpace ℝ (Fin prob.K))
     (uNbr : Fin dd.Q → Fin dd.P → EuclideanSpace ℝ (Fin prob.K)) :

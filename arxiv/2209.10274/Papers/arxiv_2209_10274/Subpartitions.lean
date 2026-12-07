@@ -20,7 +20,7 @@ import PaperLib.NumberTheory.QSeries.Lebesgue
 
 Generating-series and bijective proofs for Section 2 (`main.tex`, L73–148) of Nyirenda and Rapudi,
 *Some consequences of Glaisher's map and a generalization of Sylvester's theorem*
-(`arXiv:2209.10274v1`): equality `f(n, p, t) = r(n, p)`, the explicit bijection
+(`arXiv:2209.10274v3`): equality `f(n, p, t) = r(n, p)`, the explicit bijection
 `FSet n p t ≃ RSet n p` and its inverse via `phiEquiv`, the arithmetic sum and congruence
 formulas (Equations (2.1)–(2.2)), and Corollary 2.1 (, Eq. )
 for `fOdd n t` and `fEven n t`. All declarations hold under standard Lean axioms.
@@ -48,7 +48,7 @@ for `fOdd n t` and `fEven n t`. All declarations hold under standard Lean axioms
 
 ## Formalization Notes
 
-* `main.tex`, L146 (inside the proof of Corollary 2.1, `arXiv:2209.10274v1`): the displayed
+* `main.tex`, L146 (inside the proof of Corollary 2.1, `arXiv:2209.10274v3`): the displayed
   intermediate formula omits the negation sign when solving for `f_o`, writing `(-1)^j` instead
   of `(-1)^(j+1)`. See `mainTex_L146_sign_counterexample` (`n = 2, t = 1`, where `fOdd 2 1 = 1`
   whereas the printed sum evaluates to `-1`); Corollary 2.1 itself (L116) correctly states
@@ -753,7 +753,7 @@ theorem fEven_eq_dCount_add_sum_dCount (n : ℕ) {t : ℕ} (ht : 1 ≤ t) :
   linarith
 
 /-- Compiling counterexample (`n = 2`, `t = 1`) to the intermediate proof display of Corollary 2.1
-in `arXiv:2209.10274v1` (`main.tex`, L146), which drops the minus sign when solving for `f_o` and
+in `arXiv:2209.10274v3` (`main.tex`, L146), which drops the minus sign when solving for `f_o` and
 writes `(-1)^j` instead of `(-1)^(j + 1)`. Under all standing assumptions (`t = 1 ≥ 1`,
 `n = 2 ≥ 0`), `fOdd 2 1 = 1` whereas the printed expression equals `-1`. -/
 theorem mainTex_L146_sign_counterexample :

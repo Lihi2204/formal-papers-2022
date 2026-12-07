@@ -26,25 +26,25 @@ Formalizes:
   finite-dimensional optimal parameterization `OptimalParam` via single-target simplex vertices
   (`sections/parametrization.tex`, Section IV).
 - Existence and uniqueness of the continuous multi-stage closed-loop trajectory across all `L`
-  stages of `PracticalParam` (`Eqs. (13)–(16)`).
+  stages of `PracticalParam` (Eqs. (12)–(14)).
 - Non-degenerate joint witness `optimalAndPracticalParam_witness` for `OptimalParam` and
   `PracticalParam` (`L = 2, M = 2`).
 
 ## Main declarations
-- `Papers.«arxiv-2210.01294».agentTraj_optimalParamControl_optSwitchStart`: exact agent position
+- `Papers.arxiv_2210_01294.agentTraj_optimalParamControl_optSwitchStart`: exact agent position
   `(optState s₀ dϑ p k).2` at stage boundary `optSwitchStart s₀ dϑ p k`.
-- `Papers.«arxiv-2210.01294».agentTraj_optimalParamControl_optTrackStart`: exact agent position
+- `Papers.arxiv_2210_01294.agentTraj_optimalParamControl_optTrackStart`: exact agent position
   `p.ψ ℓ` at target-tracking start time `optTrackStart s₀ dϑ p ℓ`.
-- `Papers.«arxiv-2210.01294».optimalParam_contains_optimal_control`: every instance satisfying
+- `Papers.arxiv_2210_01294.optimalParam_contains_optimal_control`: every instance satisfying
   `StandingAssumptions` admits an `OptimalParam` tuple using single-target simplex weights
   `Pi.single i 1` that achieves optimal cost `J`.
-- `Papers.«arxiv-2210.01294».existsUnique_practicalParam_closedLoop`: global existence and
+- `Papers.arxiv_2210_01294.existsUnique_practicalParam_closedLoop`: global existence and
   uniqueness of the continuous closed-loop trajectory across all stages of `PracticalParam`.
-- `Papers.«arxiv-2210.01294».optimalAndPracticalParam_witness`: concrete `L = 2, M = 2` witness
+- `Papers.arxiv_2210_01294.optimalAndPracticalParam_witness`: concrete `L = 2, M = 2` witness
   for both parameterizations.
 
 ## Source correspondence
-- `sec:parameterizations`, Eqs. (12)–(16) (`sections/parametrization.tex`).
+- Section IV, Eqs. (11)–(14) (`sections/parametrization.tex:10-40`).
 -/
 
 public section
@@ -992,7 +992,7 @@ theorem optimalParam_contains_optimal_control {N M : ℕ} {T Δmin : ℝ}
   rw [htraj_j, htraj_eq]
   exact (hagent j).choose_spec.2.2 i t ht
 
-/-! ### Multi-Stage Practical Closed-Loop Existence and Uniqueness (`Eqs. (13)–(16)`) -/
+/-! ### Multi-Stage Practical Closed-Loop Existence and Uniqueness (Eqs. (12)–(14)) -/
 
 private def practicalParamInit {L M : ℕ} (p : PracticalParam (L + 1) M) : PracticalParam L M where
   φ := fun m ↦ p.φ m.castSucc

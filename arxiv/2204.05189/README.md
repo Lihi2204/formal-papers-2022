@@ -1,20 +1,22 @@
-# MmWave 6D Radio Localization with a Snapshot Observation from a Single BS (`arXiv:2204.05189v1`)
+# MmWave 6D Radio Localization with a Snapshot Observation from a Single BS (`arXiv:2204.05189v2`)
 
-Lean 4 formalization of the mathematical model, maximum-likelihood and manifold optimization formulation, three-step geometric 6D estimator, analytical localization Jacobian, Fisher information / constrained Cramér–Rao bounds, and appendices of Mohammad A. Nazari, Gonzalo Seco-Granados, Pontus Johannisson, and Henk Wymeersch, *MmWave 6D Radio Localization with a Snapshot Observation from a Single BS* (`arXiv:2204.05189v1`), developed inside `namespace Papers.arxiv_2204_05189` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical model, maximum-likelihood and manifold optimization formulation, three-step geometric 6D estimator, analytical localization Jacobian, Fisher information / constrained Cramér–Rao bounds, and appendices of Mohammad A. Nazari, Gonzalo Seco-Granados, Pontus Johannisson, and Henk Wymeersch, *MmWave 6D Radio Localization with a Snapshot Observation from a Single BS* (`arXiv:2204.05189v2`), developed inside `namespace Papers.arxiv_2204_05189` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *MmWave 6D Radio Localization with a Snapshot Observation from a Single BS*
 - **Author(s)**: Mohammad A. Nazari, Gonzalo Seco-Granados, Pontus Johannisson, Henk Wymeersch
 - **Copyright**: Copyright © 2022 Mohammad A. Nazari, Gonzalo Seco-Granados, Pontus Johannisson, Henk Wymeersch (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.05189 (`arXiv:2204.05189v1`); arXiv eess.SP (2022)
+- **Source**: https://arxiv.org/abs/2204.05189 (`arXiv:2204.05189v2`); arXiv eess.SP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical coverage**: All definitions, derivations, estimators, Fisher information / Schur-complement EFIM / Stoica–Ng CCRB matrix inequalities, RMSE bounds, and appendices in Sections II–V and Appendices A–C of `main.tex` (`arXiv:2204.05189v1`), as well as the Section VI-A Euler-angle orientation and path-loss/antenna-pattern channel gain formulas, Table I default indoor geometry, and Section VI-B Eq. (45) Von Mises Fisher information identity (`κ I₁(κ) / I₀(κ)`).
+- **Mathematical coverage**: All definitions, derivations, estimators, Fisher information / Schur-complement EFIM / Stoica–Ng CCRB matrix inequalities, RMSE bounds, and appendices in Sections II–V and Appendices A–C of `main.tex` (`arXiv:2204.05189v2`), as well as the Section VI-A Euler-angle orientation and path-loss/antenna-pattern channel gain formulas, Table I default indoor geometry, and Section VI-B Eq. (45) Von Mises Fisher information identity (`κ I₁(κ) / I₀(κ)`).
 - **Out-of-scope empirical content**: Section VI's Monte Carlo MATLAB/Manopt simulations (CDF, RMSE vs. transmit power, parameter-sweep curves, and contour plots in Figures 6–11) are empirical simulation experiments rather than mathematical theorems; the underlying geometric/FIM models and Table I indoor configuration are verified directly in Lean (`WitnessesAndErrata.lean`).
 - **Source discrepancies**: Five compiled-source statement discrepancies (with counterexamples on genuine intended-domain carriers paired with sharp repaired theorems) and one Section II-B / V-A noise-figure and pilot-scaling convention note are documented in [Formalization Notes](#formalization-notes).
 
@@ -47,9 +49,9 @@ lake build
 
 ## Formalization Notes
 
-### Compiled-Source Discrepancies and Formalization Notes (`arXiv:2204.05189v1`)
+### Compiled-Source Discrepancies and Formalization Notes (`arXiv:2204.05189v2`)
 
-All entries below concern active compiled TeX in `main.tex` (`arXiv:2204.05189v1`). Counterexamples 1–5 are verified on genuine intended-domain carriers in [`WitnessesAndErrata.lean`](Papers/arxiv_2204_05189/WitnessesAndErrata.lean) and paired with the corresponding sharp theorems.
+All entries below concern active compiled TeX in `main.tex` (`arXiv:2204.05189v2`). Counterexamples 1–5 are verified on genuine intended-domain carriers in [`WitnessesAndErrata.lean`](Papers/arxiv_2204_05189/WitnessesAndErrata.lean) and paired with the corresponding sharp theorems.
 
 ### 1. Lemma 1: Missing Antiparallel Exclusion in `R̃` (`main.tex:448–462`, Eqs. (18)–(20))
 

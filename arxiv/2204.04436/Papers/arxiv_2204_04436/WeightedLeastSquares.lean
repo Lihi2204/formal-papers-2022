@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Integration
 
 This module formalizes Lemma 3.1 and Theorem 3.2 from
 Section 3 of Felix Bartel, *Error Guarantees for Least Squares Approximation with Noisy Samples
-in Domain Adaptation* (`arXiv:2204.04436v1`), under standard Lean axioms:
+in Domain Adaptation* (`arXiv:2204.04436v3`), under standard Lean axioms:
 
 - **Spectral conditioning of the weighted design matrix (Lemma 3.1, )**:
   `spectralLowerEvent`, `spectralUpperEvent`, `weightedDesign_spectral_lower_tail`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darshan Gadginmath, Vishaal Krishnan,
    Fabio Pasqualetti, "Data-Driven Feedback Linearization using the Koopman Generator",
-   arXiv:2210.05046 (v1), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
+   arXiv:2210.05046 (v2), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,48 +20,47 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 This module formalizes the geometric equivalence between involutivity of the iterated adjoint
 control distribution and local nilpotency of the closed-loop Koopman generator, together with
-genuine-carrier sharpness counterexamples, for `arXiv:2210.05046v1` under standard Lean axioms.
+genuine-carrier sharpness counterexamples, for `arXiv:2210.05046v2` under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.05046».ctrlDistFrame`, `Papers.«arxiv-2210.05046».contDiffOn_adVecField`,
-  `Papers.«arxiv-2210.05046».lieDeriv_adVecField_eq_zero`,
-  `Papers.«arxiv-2210.05046».lieDeriv_adVecField_antidiag`,
-  `Papers.«arxiv-2210.05046».hasRelativeDegreeOn_of_annihilates_ctrlDistFrame`: the `(r - 1)`-frame
+* `Papers.arxiv_2210_05046.ctrlDistFrame`, `Papers.arxiv_2210_05046.contDiffOn_adVecField`,
+  `Papers.arxiv_2210_05046.lieDeriv_adVecField_eq_zero`,
+  `Papers.arxiv_2210_05046.lieDeriv_adVecField_antidiag`,
+  `Papers.arxiv_2210_05046.hasRelativeDegreeOn_of_annihilates_ctrlDistFrame`: the `(r - 1)`-frame
   `{g, ad_f g, ..., ad_f^{r-2} g}`, smoothness of iterated Lie-bracket adjoints, anti-triangular
   Leibniz pairing, and characterization of relative degree via annihilating differentials.
-* `Papers.«arxiv-2210.05046».linearIndependent_fderiv_lieDeriv_iterate`,
-  `Papers.«arxiv-2210.05046».linearIndependent_adVecField_of_hasRelativeDegreeOn`,
-  `Papers.«arxiv-2210.05046».linearIndependent_domRestrict_lieDeriv_iterate`: linear independence
+* `Papers.arxiv_2210_05046.linearIndependent_fderiv_lieDeriv_iterate`,
+  `Papers.arxiv_2210_05046.linearIndependent_adVecField_of_hasRelativeDegreeOn`,
+  `Papers.arxiv_2210_05046.linearIndependent_domRestrict_lieDeriv_iterate`: linear independence
   of iterated Lie differentials, iterated adjoint vector fields, and restricted observables.
-* `Papers.«arxiv-2210.05046».koopmanGenOn_closedLoop_pow_lt`,
-  `Papers.«arxiv-2210.05046».koopmanGenOn_closedLoop_pow_eq_zero`,
-  `Papers.«arxiv-2210.05046».isLocallyNilpotentWithIndex_koopmanGenOn_of_hasRelativeDegreeOn`,
-  `Papers.«arxiv-2210.05046».cyclicSubspace_koopmanGenOn_invariant_and_finrank`,
-  `Papers.«arxiv-2210.05046».lieDeriv_closedLoop_stateTransform_eq_brunovsky`,
-  `Papers.«arxiv-2210.05046».isGateauxStableSubspace_closedLoop_bcf_iff`,
-  `Papers.«arxiv-2210.05046».hasRelativeDegreeOn_of_isLocallyNilpotentWithIndex`: closed-loop
+* `Papers.arxiv_2210_05046.koopmanGenOn_closedLoop_pow_lt`,
+  `Papers.arxiv_2210_05046.koopmanGenOn_closedLoop_pow_eq_zero`,
+  `Papers.arxiv_2210_05046.isLocallyNilpotentWithIndex_koopmanGenOn_of_hasRelativeDegreeOn`,
+  `Papers.arxiv_2210_05046.cyclicSubspace_koopmanGenOn_invariant_and_finrank`,
+  `Papers.arxiv_2210_05046.lieDeriv_closedLoop_stateTransform_eq_brunovsky`,
+  `Papers.arxiv_2210_05046.isGateauxStableSubspace_closedLoop_bcf_iff`,
+  `Papers.arxiv_2210_05046.hasRelativeDegreeOn_of_isLocallyNilpotentWithIndex`: closed-loop
   Koopman generator nilpotency, cyclic invariance, Brunovsky representation, Gâteaux stability,
   and operator-level converse.
-* `Papers.«arxiv-2210.05046».exists_family_nilpotent_koopman_of_involutive`,
-  `Papers.«arxiv-2210.05046».exists_nilpotent_koopman_of_involutive`,
-  `Papers.«arxiv-2210.05046».involutive_iff_exists_nilpotent_koopman_fullState`,
-  `Papers.«arxiv-2210.05046».forward_koopman_nilpotent_counterexample_zero_drift`,
-  `Papers.«arxiv-2210.05046».converse_koopman_nilpotent_counterexample_r3_n4`,
-  `Papers.«arxiv-2210.05046».converse_koopman_nilpotent_counterexample_single_open`: Frobenius
+* `Papers.arxiv_2210_05046.exists_family_nilpotent_koopman_of_involutive`,
+  `Papers.arxiv_2210_05046.exists_nilpotent_koopman_of_involutive`,
+  `Papers.arxiv_2210_05046.involutive_iff_exists_nilpotent_koopman_fullState`,
+  `Papers.arxiv_2210_05046.forward_koopman_nilpotent_counterexample_zero_drift`,
+  `Papers.arxiv_2210_05046.converse_koopman_nilpotent_counterexample_r3_n4`,
+  `Papers.arxiv_2210_05046.converse_koopman_nilpotent_counterexample_single_open`: Frobenius
   construction of nilpotent closed-loop Koopman observables, full-state local equivalence, and
   genuine-carrier counterexamples when `ad_f^{r-1} g ∈ Δ`, `r < dim E`, or nilpotency is tested on
   only a single disconnected open set.
 
 ## Source correspondence
 
-* `main_2.tex` (`arXiv:2210.05046v1`):
-  - Subsection III-A (`\label{thm:Koopman-nilpotent}`, lines 785–813) and Appendix A
-    (`\label{app:proof_koopman_nilpotent}`, lines 1336–1373).
+* `main_2.tex` (`arXiv:2210.05046v2`):
+  - Subsection III-A (Theorem 3.1, lines 785–813) and Appendix A (lines 1336–1373).
 
 ## Formalization notes
 
-In `arXiv:2210.05046v1` (`\label{thm:Koopman-nilpotent}`), the forward implication requires
+In `arXiv:2210.05046v2` (Theorem 3.1, `main_2.tex:788-799`), the forward implication requires
 transversality `ad_f^{r-1} g(x₀) ∉ Δ(x₀)` (ensured by linear independence of
 `{g, ad_f g, ..., ad_f^{r-1} g}` at `x₀`), and the local converse implication holds in full-state
 dimension `r = dim E` across nonempty open subsets `V ⊆ W` (preventing observables that vanish near

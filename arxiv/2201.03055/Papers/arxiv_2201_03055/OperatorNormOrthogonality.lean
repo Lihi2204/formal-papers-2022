@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2201_03055.Basic
 public import Papers.arxiv_2201_03055.SubdifferentialCalculus
 
+import Papers.arxiv_2201_03055.SpectralOrthonormal
 import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
@@ -37,13 +38,14 @@ Section 2 Hilbert-space subspace orthogonality result):
    `‖A + λ B‖ ≥ ‖A‖` for all `λ ∈ ℂ^d` if and only if there exist `1 ≤ h ≤ 2d + 1` unit
    vectors `x₁, …, x_h` attaining `‖A‖` and positive weights `t₁, …, t_h > 0` summing to `1`
    such that `∑ i, t_i ⟪A_k x_i, B_k x_i⟫ = 0` for every `1 ≤ k ≤ d`.
-3. **Hilbert-space subspace orthogonality with Carathéodory bound
+3. **Hilbert-space subspace orthogonality with Carathéodory and dimension bounds
    (`exists_orthog_witness_of_finiteDim_normAttaining`, unnumbered Section 2 prose result)**:
    for `A : ℋ →L[ℂ] 𝒦` whose unit-sphere norm-attaining set is the unit sphere of a
    finite-dimensional subspace `ℋ₁` with `‖A|_{ℋ₁ᗮ}‖ < ‖A‖`, Birkhoff–James orthogonality of
    `A` to a finite-dimensional subspace `𝒲 ⊆ ℋ →L[ℂ] 𝒦` is equivalent to the existence of
-   `1 ≤ h ≤ 2 dim(𝒲) + 1` norm-attaining unit vectors in `ℋ₁` and positive weights summing to `1`
-   satisfying `∑ i, t_i ⟪A x_i, B x_i⟫ = 0` for all `B ∈ 𝒲`.
+   `1 ≤ h ≤ min (2 dim(𝒲) + 1) (dim ℋ₁)` orthonormal norm-attaining vectors in `ℋ₁` and positive
+   weights summing to `1` satisfying `∑ i, t_i ⟪A x_i, B x_i⟫ = 0` for all `B ∈ 𝒲` (the arbitrary
+   subspace `𝒲` case is proved in `HilbertSpaceExtensions.lean`).
 4. **Unit-sphere clarification counterexample and nontrivial witness**:
    `normAttainingSet_ne_subspace_closedBall` shows `{x : ‖A x‖ = ‖A‖}` cannot equal the closed
    unit ball of `ℋ₁` when `A ≠ 0` (confirming the unit-sphere hypothesis in the unnumbered
@@ -61,9 +63,8 @@ Section 2 Hilbert-space subspace orthogonality result):
 
 ## Source correspondence
 
-- `Subdifferential_of_the_joint_numerical_radius.tex`, Section 2 (Theorem 2.1 `\label{newproof}`,
-  eq. (2.8) `\label{chap3:eqn1}`, and the unnumbered Section 2 Hilbert-space subspace orthogonality
-  prose paragraph corresponding to commented-out `\label{bound}`).
+- `Subdifferential_of_the_joint_numerical_radius.tex`, Section 2 (Theorem 2.1, eq. (2.8), and the
+  unnumbered Section 2 Hilbert-space subspace orthogonality prose result).
 -/
 
 public section
@@ -459,7 +460,7 @@ private lemma jointOpNorm_eq_supEnvelope_sphere {n d : ℕ} [NeZero n] [NeZero d
         rw [hy, one_mul, norm_opVecTuple]
       _ ≤ jointOpNorm C := sqrt_sum_norm_apply_sq_le_jointOpNorm C hx
 
-/-- **Theorem 2.1 (`\label{newproof}`, eq. (2.8) `\label{chap3:eqn1}`)** of Grover–Singla
+/-- **Theorem 2.1 (eq. (2.8))** of Grover–Singla
 (`arXiv:2201.03055v2`): for `A, B ∈ MatrixTuple n d` with `n ≥ 1`, `‖A + λ B‖ ≥ ‖A‖` for all
 `λ ∈ ℂ^d` if and only if there exist `1 ≤ h ≤ 2d + 1` unit vectors `x₁, …, x_h` attaining the
 joint operator norm of `A` and positive scalars `t₁, …, t_h > 0` with `∑ i, t_i = 1` such that
@@ -1140,15 +1141,15 @@ private lemma exists_orthog_witness_subdiff_eq
   rw [real_inner_self_eq_norm_sq] at hsub_nonpos
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hsub_nonpos (sq_nonneg _))))
 
-/-- **Unnumbered Section 2 Hilbert-space subspace orthogonality result** (corresponding to
-commented-out `\label{bound}` in `Subdifferential_of_the_joint_numerical_radius.tex`) of
+/-- **Unnumbered Section 2 Hilbert-space subspace orthogonality result** (Section 2, lines 261 &
+265 of `Subdifferential_of_the_joint_numerical_radius.tex`) of
 Grover–Singla (`arXiv:2201.03055v2`):
 let `ℋ, 𝒦` be complex Hilbert spaces, `A : ℋ →L[ℂ] 𝒦`, and `ℋ₁ ≤ ℋ` a finite-dimensional
 subspace such that `{x ∈ ℋ : ‖x‖ = 1 ∧ ‖A x‖ = ‖A‖} = {x ∈ ℋ : x ∈ ℋ₁ ∧ ‖x‖ = 1}` and
 `‖A|_{ℋ₁ᗮ}‖ < ‖A‖`. Then for any finite-dimensional subspace `𝒲 ≤ ℋ →L[ℂ] 𝒦`,
-`‖A + B‖ ≥ ‖A‖` for all `B ∈ 𝒲` if and only if there exist `1 ≤ h ≤ 2 dim(𝒲) + 1` unit
-vectors `x₁, …, x_h ∈ ℋ₁` with `‖A x_i‖ = ‖A‖` and positive scalars `t₁, …, t_h > 0` with
-`∑ i, t_i = 1` such that `∑ i, t_i ⟪A x_i, B x_i⟫ = 0` for all `B ∈ 𝒲`. -/
+`‖A + B‖ ≥ ‖A‖` for all `B ∈ 𝒲` if and only if there exist `1 ≤ h ≤ 2 dim(𝒲) + 1` (and
+`h ≤ dim(ℋ₁)`) orthonormal norm-attaining vectors `x₁, …, x_h ∈ ℋ₁` and positive scalars
+`t₁, …, t_h > 0` with `∑ i, t_i = 1` such that `∑ i, t_i ⟪A x_i, B x_i⟫ = 0` for all `B ∈ 𝒲`. -/
 theorem exists_orthog_witness_of_finiteDim_normAttaining
     {ℋ 𝒦 : Type*} [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ]
     [NormedAddCommGroup 𝒦] [InnerProductSpace ℂ 𝒦]
@@ -1158,7 +1159,8 @@ theorem exists_orthog_witness_of_finiteDim_normAttaining
     (𝒲 : Submodule ℂ (ℋ →L[ℂ] 𝒦)) [FiniteDimensional ℂ 𝒲] :
     (∀ B ∈ 𝒲, ‖A‖ ≤ ‖A + B‖) ↔
       ∃ (h : ℕ) (x : Fin h → ℋ) (t : Fin h → ℝ),
-        1 ≤ h ∧ h ≤ 2 * Module.finrank ℂ 𝒲 + 1 ∧
+        1 ≤ h ∧ h ≤ 2 * Module.finrank ℂ 𝒲 + 1 ∧ h ≤ Module.finrank ℂ ℋ₁ ∧
+        Orthonormal ℂ x ∧
         (∀ i : Fin h, x i ∈ ℋ₁ ∧ ‖x i‖ = 1 ∧ ‖A (x i)‖ = ‖A‖) ∧
         (∀ i : Fin h, 0 < t i) ∧
         (∑ i : Fin h, t i) = 1 ∧
@@ -1267,12 +1269,11 @@ theorem exists_orthog_witness_of_finiteDim_normAttaining
         Complex.finrank_real_complex, finrank_euclideanSpace_fin]
     rw [hfinrank] at hh_rank
     choose z hzS₁ hz_eq using hyG
-    refine ⟨h, fun i ↦ (z i : ℋ), t, hh1, hh_rank, ?_, ht_pos, ht_sum, ?_⟩
-    · intro i
-      have hzn : ‖(z i : ℋ)‖ = 1 := by simpa [S₁, mem_sphere_zero_iff_norm] using hzS₁ i
-      have hzAtt : (z i : ℋ) ∈ {x : ℋ | x ∈ ℋ₁ ∧ ‖x‖ = 1} := ⟨(z i).2, hzn⟩
-      rw [← hAtt] at hzAtt; exact ⟨(z i).2, hzn, hzAtt.2⟩
-    · have hbasis_orth (j : Fin r) :
+    have hzn (i : Fin h) : ‖(z i : ℋ)‖ = 1 := by
+      simpa [S₁, mem_sphere_zero_iff_norm] using hzS₁ i
+    have horth_raw : ∀ B ∈ 𝒲,
+        ∑ i : Fin h, (t i : ℂ) * ⟪A (z i : ℋ), B (z i : ℋ)⟫_ℂ = 0 := by
+      have hbasis_orth (j : Fin r) :
           ∑ i : Fin h, (t i : ℂ) * ⟪A (z i : ℋ), (b j : ℋ →L[ℂ] 𝒦) (z i : ℋ)⟫_ℂ = 0 := by
         have hcoord := congr_arg (fun w : EuclideanSpace ℂ (Fin r) ↦ w.ofLp j) ht_combo
         rw [WithLp.ofLp_sum, Finset.sum_apply, WithLp.ofLp_zero, Pi.zero_apply] at hcoord
@@ -1283,17 +1284,8 @@ theorem exists_orthog_witness_of_finiteDim_normAttaining
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [← hz_eq i]
         simp only [WithLp.ofLp_smul, Pi.smul_apply, Complex.real_smul, g_of, star_mul',
-          star_star]
-        rw [← Complex.ofReal_inv]
-        calc
-          (t i : ℂ) * ⟪A (z i : ℋ), (b j : ℋ →L[ℂ] 𝒦) (z i : ℋ)⟫_ℂ =
-              ((‖A‖ : ℂ) * ↑(‖A‖⁻¹)) *
-                ((t i : ℂ) * ⟪A (z i : ℋ), (b j : ℋ →L[ℂ] 𝒦) (z i : ℋ)⟫_ℂ) := by
-            rw [Complex.ofReal_inv, mul_inv_cancel₀ hAnz, one_mul]
-          _ = (‖A‖ : ℂ) * (star (t i : ℂ) *
-                (star (↑(‖A‖⁻¹) : ℂ) * ⟪A (z i : ℋ), (b j : ℋ →L[ℂ] 𝒦) (z i : ℋ)⟫_ℂ)) := by
-              simp only [Complex.star_def, Complex.conj_ofReal]
-              ring
+          Complex.star_def, Complex.conj_conj, map_inv₀, Complex.conj_ofReal]
+        field_simp [hAnz]
       intro B hB
       have hB_repr : B = ∑ j : Fin r, b.repr ⟨B, hB⟩ j • (b j : ℋ →L[ℂ] 𝒦) := by
         have h1 : ((∑ j : Fin r, b.repr ⟨B, hB⟩ j • b j : ↥𝒲) : ℋ →L[ℂ] 𝒦) = B :=
@@ -1310,7 +1302,15 @@ theorem exists_orthog_witness_of_finiteDim_normAttaining
             (t i : ℂ) * ⟪A (z i : ℋ), (b j : ℋ →L[ℂ] 𝒦) (z i : ℋ)⟫_ℂ := by
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ by ring
       rw [hfactor, hbasis_orth j, mul_zero]
-  · rintro ⟨h, x, t, _, _, hx_prop, ht_pos, ht_sum, horth⟩ B hB
+    obtain ⟨m, u, s, hm1, hm_le_h, hm_le_H1, hu_orth, hu_mem, hs_pos, hs_sum, hpair⟩ :=
+      exists_orthonormal_combo_of_unit_combo ℋ₁ h (fun i ↦ (z i : ℋ)) t hh1
+        (fun i ↦ (z i).2) hzn ht_pos ht_sum
+    refine ⟨m, u, s, hm1, hm_le_h.trans hh_rank, hm_le_H1, hu_orth, fun j ↦ ?_, hs_pos, hs_sum,
+      fun B hB ↦ (hpair A B).trans (horth_raw B hB)⟩
+    have huAtt : u j ∈ {x : ℋ | x ∈ ℋ₁ ∧ ‖x‖ = 1} := ⟨hu_mem j, hu_orth.1 j⟩
+    rw [← hAtt] at huAtt
+    exact ⟨hu_mem j, hu_orth.1 j, huAtt.2⟩
+  · rintro ⟨h, x, t, _, _, _, _, hx_prop, ht_pos, ht_sum, horth⟩ B hB
     have hsq : ‖A‖ ^ 2 ≤ ‖A‖ * ‖A + B‖ := by
       have horth_re : ∑ i : Fin h, t i * (⟪A (x i), B (x i)⟫_ℂ).re = 0 := by
         have hre := congr_arg Complex.re (horth B hB)
@@ -1344,7 +1344,7 @@ theorem exists_orthog_witness_of_finiteDim_normAttaining
 /-! ### Unit-Sphere Clarification Counterexample and Nontrivial Witness -/
 
 /-- **Unit-sphere clarification counterexample for the unnumbered Section 2 prose result**
-(commented-out `\label{bound}` in `Subdifferential_of_the_joint_numerical_radius.tex`): for any
+(`Subdifferential_of_the_joint_numerical_radius.tex`, Section 2): for any
 nonzero bounded operator `A : ℋ →L[ℂ] 𝒦` and any subspace `ℋ₁ : Submodule ℂ ℋ`, the unnormalized
 norm-attaining set `{x : ℋ | ‖A x‖ = ‖A‖}` cannot equal the closed unit ball
 `{x : ℋ | x ∈ ℋ₁ ∧ ‖x‖ ≤ 1}`, since `0` belongs to the closed unit ball while

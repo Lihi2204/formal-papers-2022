@@ -49,7 +49,7 @@ Yakov Itin, *Hilbert's energy-momentum tensor extended* (`arXiv:2211.03092v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.03092v1`):
-  - Section 4.2, `\label{3.1--3}` (lines 732–766): `vacuumEM_eulerLagrange_iff`,
+  - Section 4.2, Eq. (109) (lines 732–766): `vacuumEM_eulerLagrange_iff`,
     `vacuumEM_hilbertCurrent_eq`, `vacuumEM_hilbertCurrent_traceless`, `twoForm_mixedTensor_eq`,
     `skewCurrentForm_coframeHodgeDual_twoForm_eq_zero`, `not_em_mixedTensor_half_factor_minkowski`.
 
@@ -61,7 +61,7 @@ Yakov Itin, *Hilbert's energy-momentum tensor extended* (`arXiv:2211.03092v1`):
    `-(-1)^{p - 1} A ∧ J` in `sourcedMaxwellActionDiff`) gives `d(*F) = J`
    (`vacuumEM_eulerLagrange_iff`).
 2. In `main.tex` line 763 (marked `%{\color{red}@@@@@}` in `main.tex` line 761), substituting
-   `\label{3.1--3}` into `\label{3.1--10x}` yields `Θ_α^β = -L δ_α^β - ∑_μ F_{αμ} H^{μβ}`
+   Eq. (109) into Eq. (62) yields `Θ_α^β = -L δ_α^β - ∑_μ F_{αμ} H^{μβ}`
    (`twoForm_mixedTensor_eq`) with coefficient `1` on `∑_μ F_{αμ} H^{μβ}`; replacing `1` by `1 / 2`
    breaks `4`-dimensional tracelessness (`not_em_mixedTensor_half_factor_minkowski`).
 -/
@@ -148,7 +148,7 @@ theorem vacuumEM_hilbertCurrent_traceless (C : SmoothCoframe I M 4) (F : SmoothF
   norm_num
 
 /-- **Exact mixed energy-momentum tensor `Θ_α^β` for `2`-form Maxwell-type models (`main.tex`
-`\label{3.1--3}` and repaired line 763).**
+Eq. (109) and repaired line 763).**
 For any `2`-form `F` (`2 + k = n`) and skew-symmetric components `HComp ρ σ = -HComp σ ρ` defining
 `H = (1 / 2) ∑_{ρ,σ} HComp ρ σ • (e_ρ ⌋ (e_σ ⌋ vol))`,
 `Θ_α^β = -L δ_α^β - ∑_μ F_{αμ} H^{μβ}` (with coefficient `1`, not `1 / 2`). -/

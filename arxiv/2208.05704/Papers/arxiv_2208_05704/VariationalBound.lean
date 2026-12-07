@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia
    Tao, "Learning Based Joint Coding-Modulation for Digital Semantic Communication Systems",
-   arXiv:2208.05704 (v1), https://arxiv.org/abs/2208.05704. Original paper copyright (c) 2022
+   arXiv:2208.05704 (v2), https://arxiv.org/abs/2208.05704. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 /-!
 # Variational Inference Lower Bound (VILB) for Joint Coding-Modulation
 
-This module formalizes Section III-A of Bo, Duan, Shao, and Tao (`arXiv:2208.05704v1`):
+This module formalizes Section III-A of Bo, Duan, Shao, and Tao (`arXiv:2208.05704v2`):
 
 - The single-variable Barber-Agakov variational mutual information identity and lower bound
   (Eqs. (5)-(8)), decomposing `I(U; Z_hat)` into
@@ -310,7 +310,7 @@ theorem integrable_refCrossEntropy_condKernel
   simpa only [refCrossEntropy_def, Pi.neg_def, P_UZhat_swap] using h_res
 
 /-- **Single-Variable Barber-Agakov Variational Identity** (Eqs. (5)-(8) of
-Bo-Duan-Shao-Tao, `arXiv:2208.05704v1`): for a variational decoder Markov kernel `q : Kernel 𝒵hat 𝒰`
+Bo-Duan-Shao-Tao, `arXiv:2208.05704v2`): for a variational decoder Markov kernel `q : Kernel 𝒵hat 𝒰`
 and reference measure `μ_U`,
 `I(U; Z_hat) = E_{p(z_hat)}[KL(p(u | z_hat) || q(u | z_hat))]`
 `- E_{p(z_hat)}[CE_{μ_U}(p(u | z_hat) || q(u | z_hat))] + H_{μ_U}(U)`. -/
@@ -454,7 +454,7 @@ theorem barber_agakov_mutualInfo_eq
   linarith
 
 /-- **Single-Variable Barber-Agakov Variational Lower Bound** (Eqs. (5)-(8) of
-Bo-Duan-Shao-Tao, `arXiv:2208.05704v1`): dropping the non-negative expected conditional KL
+Bo-Duan-Shao-Tao, `arXiv:2208.05704v2`): dropping the non-negative expected conditional KL
 divergence gives
 `I(U; Z_hat) >= -E_{p(z_hat)}[CE_{μ_U}(p(u | z_hat) || q(u | z_hat))] + H_{μ_U}(U)`. -/
 theorem barber_agakov_mutualInfo_lower_bound
@@ -488,7 +488,7 @@ end BarberAgakovSingleVariable
 
 section LemmaOneAndTheoremOne
 
-/-- **Lemma 1** (Eq. (3) of Bo-Duan-Shao-Tao, `arXiv:2208.05704v1`):
+/-- **Lemma 1** (Eq. (3) of Bo-Duan-Shao-Tao, `arXiv:2208.05704v2`):
 for `lam >= 0` and variational decoder Markov kernels `q_S : Kernel 𝒵hat 𝒮` and
 `q_X : Kernel 𝒵hat 𝒳`,
 `MI-OBJ >= -E_{p(z_hat)}[CE_{μ_S}(p(s|z_hat) || q_S(s|z_hat))`
@@ -577,7 +577,7 @@ theorem variational_lower_bound_lemma
   linarith
 
 /-- **Theorem 1 (Variational Inference Lower Bound, VILB)** (Eq. (2)
-of Bo-Duan-Shao-Tao, `arXiv:2208.05704v1`): expanding the channel-output marginal expectation in
+of Bo-Duan-Shao-Tao, `arXiv:2208.05704v2`): expanding the channel-output marginal expectation in
 Lemma 1 via `integral_channelOutputMarginal_eq` yields the triple expectation over `P_SX`,
 `κ_en`, and `κ_ch`. -/
 theorem vilb_theorem

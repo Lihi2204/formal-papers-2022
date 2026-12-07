@@ -30,7 +30,7 @@ theorem CQ.consts_def (cq : CQ) :
     match a with
     | .top t | .bot t | .concept _ t => t.consts ∪ acc
     | .role _ t₁ t₂ => t₁.consts ∪ t₂.consts ∪ acc) ∅
-) := rfl
+  ) := rfl
 
 theorem HornALCHOIQTBox.nominals_def (T : HornALCHOIQTBox) :
     HornALCHOIQTBox.nominals T = (
@@ -38,7 +38,7 @@ theorem HornALCHOIQTBox.nominals_def (T : HornALCHOIQTBox) :
     match ax with
     | .nomR _ a | .nomL a _ => insert a acc
     | _ => acc) ∅
-) := rfl
+  ) := rfl
 
 theorem IsMaxChild_def (T : HornALCHOIQTBox) (s : State) (O' : Finset ℕ)
     (u : SatNode T.concepts.length) (R : Finset (Fin T.roles.length))
@@ -47,7 +47,7 @@ theorem IsMaxChild_def (T : HornALCHOIQTBox) (s : State) (O' : Finset ℕ)
   SatFact T s O' (.roles R u (.anon Y)) ∧
   ¬ SatFact T s O' (.named (.anon Y)) ∧
   ∀ R' Y', SatFact T s O' (.roles R' u (.anon Y')) → R ⊆ R' → Y ⊆ Y' → R' = R ∧ Y' = Y
-) := rfl
+  ) := rfl
 
 theorem NotBlockedByNamed_def (T : HornALCHOIQTBox) (s : State) (O' : Finset ℕ)
     (u : SatNode T.concepts.length) (R : Finset (Fin T.roles.length))
@@ -58,7 +58,7 @@ theorem NotBlockedByNamed_def (T : HornALCHOIQTBox) (s : State) (O' : Finset ℕ
     SatFact T s O' (.concept ic u) → jr ∈ R → SatFact T s O' (.concept id (.anon Y)) →
     SatFact T s O' (.role jr u v) → SatFact T s O' (.concept id v) →
     ¬ SatFact T s O' (.named v)
-) := rfl
+  ) := rfl
 
 theorem NotBlockedByParent_def (T : HornALCHOIQTBox) (s : State) (O' : Finset ℕ)
     (p : SatNode T.concepts.length) (R_par : Finset (Fin T.roles.length))
@@ -69,7 +69,7 @@ theorem NotBlockedByParent_def (T : HornALCHOIQTBox) (s : State) (O' : Finset �
     .func c r d ∈ T.axioms → T.cIdx c = some ic → T.rIdx r = some jr → T.cIdx d = some id →
     SatFact T s O' (.concept ic u) → T.invFin jr ∈ R_par → SatFact T s O' (.concept id p) →
     jr ∈ R → ¬ SatFact T s O' (.concept id (.anon Y))
-) := rfl
+  ) := rfl
 
 theorem UCQ.consts_def (uq : UCQ) :
     UCQ.consts uq = (

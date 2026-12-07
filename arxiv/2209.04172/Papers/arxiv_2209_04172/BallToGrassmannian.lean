@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Measure.Lebesgue.Matrix
 /-!
 # Measure-Preserving Ball Embeddings $\mathrm{ballToGrassmannian}$ and $\vartheta_3$
 
-This module formalizes Section 3.3 (Corollary 1 `cor:integrales2` and Lemma 4 `cor:integralesM1`)
+This module formalizes Section 3.4 (Corollary 1 `cor:integrales2` and Lemma 4 `cor:integralesM1`)
 of Cuevas, Álvarez-Vizoso, Beltrán, Santamaría, Tuček, and Peters, *"Constellations on the Sphere
 with Efficient Encoding-Decoding for Noncoherent Communications"* (`arXiv:2209.04172v1`), under
 standard Lean axioms:
@@ -40,7 +40,7 @@ standard Lean axioms:
 
 ## Main declarations
 
-* `measurePreserving_ballToGrassmannian`,
+* `grassmannianVolumeMeasure_eq_smul_haar`, `measurePreserving_ballToGrassmannian`,
   `integral_grassmannianVolumeMeasure_eq_ballToGrassmannian`,
   `integral_grassmannianHaarMeasure_eq_ballToGrassmannian`, `grassmannianVolumeMeasure_univ_eq`.
 * `ballToGrassmannian_one_eq_vartheta3`, `continuous_vartheta3`, `measurePreserving_vartheta3`,
@@ -48,10 +48,10 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* Section 3.3: `measurePreserving_ballToGrassmannian`,
+* Section 3.4: `grassmannianVolumeMeasure_eq_smul_haar`, `measurePreserving_ballToGrassmannian`,
   `integral_grassmannianVolumeMeasure_eq_ballToGrassmannian`,
   `integral_grassmannianHaarMeasure_eq_ballToGrassmannian`, `grassmannianVolumeMeasure_univ_eq`.
-* Section 3.3: `ballToGrassmannian_one_eq_vartheta3`,
+* Section 3.4: `ballToGrassmannian_one_eq_vartheta3`,
   `measurePreserving_vartheta3`, `hasLaw_vartheta3_unitBallMeasure`, `integral_vartheta3_eq`.
 
 ## Formalization Notes
@@ -68,6 +68,27 @@ open scoped Topology ENNReal NNReal ComplexOrder MatrixOrder Matrix.Norms.L2Oper
 
 namespace Papers.arxiv_2209_04172
 
+/-- The intrinsic affine-chart Riemannian volume measure `grassmannianVolumeMeasure M T hMT`
+equals the $U(T)$-invariant Haar probability measure scaled by the Lebesgue volume of
+`opUnitBall (T - M) M`. -/
+theorem grassmannianVolumeMeasure_eq_smul_haar (M T : ℕ) (hMT : M ≤ T) :
+    grassmannianVolumeMeasure M T hMT =
+      (matrixLebesgueMeasure (T - M) M (opUnitBall (T - M) M)) •
+        grassmannianHaarMeasure M T hMT := by
+  let c := matrixLebesgueMeasure (T - M) M (opUnitBall (T - M) M)
+  have hc_pos : 0 < c := matrixLebesgueMeasure_opUnitBall_pos (T - M) M
+  have hc_lt : c < ⊤ := matrixLebesgueMeasure_opUnitBall_lt_top (T - M) M
+  let ν : Measure (TauCeti.finiteGrassmannian ℂ M T) := c⁻¹ • grassmannianVolumeMeasure M T hMT
+  have hν_prob : IsProbabilityMeasure ν := ⟨by
+    rw [smul_apply, smul_eq_mul, ← map_ballToGrassmannian_matrixLebesgueMeasure M T hMT,
+      Measure.map_apply (measurable_ballToGrassmannian M T hMT) MeasurableSet.univ,
+      Set.preimage_univ, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter,
+      ENNReal.inv_mul_cancel hc_pos.ne' hc_lt.ne]⟩
+  have hν_eq := eq_grassmannianHaarMeasure_of_smulInvariant M T hMT ν fun U => by
+    rw [Measure.map_smul _ (continuous_const_smul U).measurable.aemeasurable,
+      map_smul_grassmannianVolumeMeasure M T hMT U]
+  rw [← hν_eq, smul_smul, ENNReal.mul_inv_cancel hc_pos.ne' hc_lt.ne, one_smul]
+
 /-- Normalized restricted Lebesgue measure on `opUnitBall (T - M) M` is measure-preserving
 into `(TauCeti.finiteGrassmannian ℂ M T, grassmannianHaarMeasure M T hMT)` (**Corollary 1**,
 `cor:integrales2`). -/
@@ -82,7 +103,7 @@ theorem measurePreserving_ballToGrassmannian (M T : ℕ) (hMT : M ≤ T) :
   have hc_lt : c < ⊤ := matrixLebesgueMeasure_opUnitBall_lt_top (T - M) M
   rw [Measure.map_smul _ (measurable_ballToGrassmannian M T hMT).aemeasurable.restrict,
     map_ballToGrassmannian_matrixLebesgueMeasure M T hMT,
-    grassmannianVolumeMeasure_def, smul_smul, ENNReal.inv_mul_cancel hc_pos.ne' hc_lt.ne,
+    grassmannianVolumeMeasure_eq_smul_haar, smul_smul, ENNReal.inv_mul_cancel hc_pos.ne' hc_lt.ne,
     one_smul]
 
 /-- Bochner integral change-of-variables formula for `grassmannianVolumeMeasure` (**Corollary 1**,
@@ -123,15 +144,16 @@ theorem integral_grassmannianHaarMeasure_eq_ballToGrassmannian
   have hc_lt : c < ⊤ := matrixLebesgueMeasure_opUnitBall_lt_top (T - M) M
   have hc_real : 0 < c.toReal := ENNReal.toReal_pos hc_pos.ne' hc_lt.ne
   rw [← integral_grassmannianVolumeMeasure_eq_ballToGrassmannian M T hMT f,
-    grassmannianVolumeMeasure_def, integral_smul_measure, inv_smul_smul₀ hc_real.ne']
+    grassmannianVolumeMeasure_eq_smul_haar, integral_smul_measure, inv_smul_smul₀ hc_real.ne']
 
 /-- The total mass of `grassmannianVolumeMeasure M T hMT` equals the Lebesgue volume of
 `opUnitBall (T - M) M`. -/
 theorem grassmannianVolumeMeasure_univ_eq (M T : ℕ) (hMT : M ≤ T) :
     grassmannianVolumeMeasure M T hMT Set.univ =
       matrixLebesgueMeasure (T - M) M (opUnitBall (T - M) M) := by
-  have := isProbabilityMeasure_grassmannianHaarMeasure M T hMT
-  rw [grassmannianVolumeMeasure_def, smul_apply, smul_eq_mul, measure_univ, mul_one]
+  rw [← map_ballToGrassmannian_matrixLebesgueMeasure M T hMT,
+    Measure.map_apply (measurable_ballToGrassmannian M T hMT) MeasurableSet.univ,
+    Set.preimage_univ, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
 
 /-! ### 6. Rank-$1$ Specialization $\vartheta_3$ (Lemma 4) -/
 

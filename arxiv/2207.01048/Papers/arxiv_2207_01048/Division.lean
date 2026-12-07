@@ -63,16 +63,31 @@ def RightDivisible (op : Component 𝔼 → Component 𝔼 → Component 𝔼)
     (A B : Component 𝔼) : Prop :=
   ∃ C : Component 𝔼, op B C = A
 
+theorem rightDivisible_iff {op : Component 𝔼 → Component 𝔼 → Component 𝔼}
+    {A B : Component 𝔼} :
+    RightDivisible op A B ↔ ∃ C : Component 𝔼, op B C = A :=
+  Iff.rfl
+
 /-- Left divisibility (`main.tex:353-356`, Definition 6): `A` is left divisible by `B` under
 `op` if there exists a component `C` with `op C B = A`. -/
 def LeftDivisible (op : Component 𝔼 → Component 𝔼 → Component 𝔼)
     (A B : Component 𝔼) : Prop :=
   ∃ C : Component 𝔼, op C B = A
 
+theorem leftDivisible_iff {op : Component 𝔼 → Component 𝔼 → Component 𝔼}
+    {A B : Component 𝔼} :
+    LeftDivisible op A B ↔ ∃ C : Component 𝔼, op C B = A :=
+  Iff.rfl
+
 /-- Two-sided divisibility (`main.tex:358`): `A` is both left and right divisible by `B`. -/
 def Divisible (op : Component 𝔼 → Component 𝔼 → Component 𝔼)
     (A B : Component 𝔼) : Prop :=
   LeftDivisible op A B ∧ RightDivisible op A B
+
+theorem divisible_iff {op : Component 𝔼 → Component 𝔼 → Component 𝔼}
+    {A B : Component 𝔼} :
+    Divisible op A B ↔ LeftDivisible op A B ∧ RightDivisible op A B :=
+  Iff.rfl
 
 /-- Set of right quotients `A /*_Σ B = { C | B ×_Σ C = A }`
 (`main.tex:362-364`, Definition 7). -/
@@ -114,6 +129,10 @@ nonempty set of components. -/
 def IsChoiceFun (χ : Set (Component 𝔼) → Component 𝔼) : Prop :=
   ∀ S : Set (Component 𝔼), S.Nonempty → χ S ∈ S
 
+theorem isChoiceFun_iff {χ : Set (Component 𝔼) → Component 𝔼} :
+    IsChoiceFun χ ↔ ∀ S : Set (Component 𝔼), S.Nonempty → χ S ∈ S :=
+  Iff.rfl
+
 theorem IsChoiceFun.apply {χ : Set (Component 𝔼) → Component 𝔼} (hχ : IsChoiceFun χ)
     {S : Set (Component 𝔼)} (hS : S.Nonempty) : χ S ∈ S :=
   hχ S hS
@@ -132,10 +151,18 @@ def rightDivision (sig : InteractionSignature 𝔼) (χ : Set (Component 𝔼) �
     (A B : Component 𝔼) : Component 𝔼 :=
   χ (rightQuotients sig A B)
 
+theorem rightDivision_eq (sig : InteractionSignature 𝔼)
+    (χ : Set (Component 𝔼) → Component 𝔼) (A B : Component 𝔼) :
+    rightDivision sig χ A B = χ (rightQuotients sig A B) := by rfl
+
 /-- Left division `A \^χ_Σ B = χ(A \^*_Σ B)` (`main.tex:369-372`, Definition 8). -/
 def leftDivision (sig : InteractionSignature 𝔼) (χ : Set (Component 𝔼) → Component 𝔼)
     (A B : Component 𝔼) : Component 𝔼 :=
   χ (leftQuotients sig A B)
+
+theorem leftDivision_eq (sig : InteractionSignature 𝔼)
+    (χ : Set (Component 𝔼) → Component 𝔼) (A B : Component 𝔼) :
+    leftDivision sig χ A B = χ (leftQuotients sig A B) := by rfl
 
 theorem prod_rightDivision_eq {sig : InteractionSignature 𝔼}
     {χ : Set (Component 𝔼) → Component 𝔼} (hχ : IsChoiceFun χ)
@@ -418,12 +445,43 @@ def ClosedUnderSingleInteriorSilentInsertion (A : Component 𝔼) : Prop :=
     (h₁ : σ.time i < t) (h₂ : t < σ.time (i + 1)),
     σ.insertSilentAfter i t h₁ h₂ ∈ A.behavior
 
+theorem closedUnderSingleInteriorSilentInsertion_iff {A : Component 𝔼} :
+    ClosedUnderSingleInteriorSilentInsertion A ↔
+      ∀ σ ∈ A.behavior, ∀ (i : ℕ) (t : PosReal)
+        (h₁ : σ.time i < t) (h₂ : t < σ.time (i + 1)),
+        σ.insertSilentAfter i t h₁ h₂ ∈ A.behavior :=
+  Iff.rfl
+
+theorem ClosedUnderSingleInteriorSilentInsertion.apply {A : Component 𝔼}
+    (h : ClosedUnderSingleInteriorSilentInsertion A) {σ : TES 𝔼} (hσ : σ ∈ A.behavior)
+    (i : ℕ) (t : PosReal) (h₁ : σ.time i < t) (h₂ : t < σ.time (i + 1)) :
+    σ.insertSilentAfter i t h₁ h₂ ∈ A.behavior :=
+  h σ hσ i t h₁ h₂
+
 /-- Stronger single-step silent-observation closure allowing insertion both between consecutive
 timestamps (`insertSilentAfter`) and before the first timestamp (`insertSilentHead`). -/
 def ClosedUnderSingleSilentInsertion (A : Component 𝔼) : Prop :=
   ClosedUnderSingleInteriorSilentInsertion A ∧
     ∀ σ ∈ A.behavior, ∀ (t : PosReal) (ht : t < σ.time 0),
       σ.insertSilentHead t ht ∈ A.behavior
+
+theorem closedUnderSingleSilentInsertion_iff {A : Component 𝔼} :
+    ClosedUnderSingleSilentInsertion A ↔
+      ClosedUnderSingleInteriorSilentInsertion A ∧
+        ∀ σ ∈ A.behavior, ∀ (t : PosReal) (ht : t < σ.time 0),
+          σ.insertSilentHead t ht ∈ A.behavior :=
+  Iff.rfl
+
+theorem ClosedUnderSingleSilentInsertion.interior {A : Component 𝔼}
+    (h : ClosedUnderSingleSilentInsertion A) :
+    ClosedUnderSingleInteriorSilentInsertion A :=
+  h.1
+
+theorem ClosedUnderSingleSilentInsertion.head {A : Component 𝔼}
+    (h : ClosedUnderSingleSilentInsertion A) {σ : TES 𝔼} (hσ : σ ∈ A.behavior)
+    (t : PosReal) (ht : t < σ.time 0) :
+    σ.insertSilentHead t ht ∈ A.behavior :=
+  h.2 σ hσ t ht
 
 /-- Counterexample to literal Lemma 4 (`lemma:unit`, `main.tex:451-461`): even a component
 closed under inserting **any** single silent observation (both between consecutive timestamps
@@ -507,11 +565,13 @@ theorem exists_singleSilent_unit_not_mem_rightQuotients (𝔼 : Type u) :
 
 /-- Non-degenerate counterexample to literal Lemma 4 (`lemma:unit`, `main.tex:451-461`):
 when `𝔼` is nonempty, there exists a component `A` with nonempty interface `{e}` and nonempty
-behavior containing a non-silent TES that is closed under inserting any single silent
-observation (both interior and head), yet `1 ∉ A /*_{Σ_sync} A`. -/
+behavior containing a non-silent TES (`∃ σ ∈ A.behavior, ∃ i : ℕ, (σ.obs i).Nonempty`) that is
+closed under inserting any single silent observation (both interior and head), yet
+`1 ∉ A /*_{Σ_sync} A`. -/
 theorem exists_singleSilent_unit_not_mem_rightQuotients_nonempty [Nonempty 𝔼] :
     ∃ A : Component 𝔼,
       A.interface.Nonempty ∧ A.behavior.Nonempty ∧
+      (∃ σ ∈ A.behavior, ∃ i : ℕ, (σ.obs i).Nonempty) ∧
       ClosedUnderSingleSilentInsertion A ∧
       Component.unit 𝔼 ∉ rightQuotients (syncSig 𝔼) A A := by
   obtain ⟨e⟩ := ‹Nonempty 𝔼›
@@ -522,7 +582,7 @@ theorem exists_singleSilent_unit_not_mem_rightQuotients_nonempty [Nonempty 𝔼]
   let A : Component 𝔼 := ⟨{e}, L, fun _ h => h.1⟩
   have hσ₀ : σ₀ ∈ A.behavior :=
     ⟨TES.constNat_mem_over Set.Subset.rfl, Set.Subset.rfl, fun _ => rfl, by simp⟩
-  refine ⟨A, ⟨e, rfl⟩, ⟨σ₀, hσ₀⟩, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨A, ⟨e, rfl⟩, ⟨σ₀, hσ₀⟩, ⟨σ₀, hσ₀, 0, e, by simp [σ₀]⟩, ⟨?_, ?_⟩, ?_⟩
   · intro σ hσ i t h₁ h₂
     refine ⟨TES.insertSilentAfter_mem_over hσ.1 i t h₁ h₂, ?_, ?_, ?_⟩
     · rw [TES.dom_insertSilentAfter]

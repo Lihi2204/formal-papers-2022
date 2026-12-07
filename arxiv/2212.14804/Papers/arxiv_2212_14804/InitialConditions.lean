@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Šindelka, Pavel Stránský, Pavel
    Cejnar, "Equations of motion governing the dynamics of the exceptional points of
-   parameterically dependent nonhermitian Hamiltonians", arXiv:2212.14804 (v1),
+   parameterically dependent nonhermitian Hamiltonians", arXiv:2212.14804 (v2),
    https://arxiv.org/abs/2212.14804, DOI: https://doi.org/10.1088/1751-8121/acc0ea. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Appendix A: Initial Conditions for the Exceptional Point Equations of Motion
 
 Formalization of Appendix A ("Initial conditions for the EOM") of Šindelka, Stránský, and Cejnar
-(2022), `arXiv:2212.14804v1`: the exact $2 \times 2$ complex symmetric diagonalization criterion,
+(2022), `arXiv:2212.14804v2`: the exact $2 \times 2$ complex symmetric diagonalization criterion,
 the initial `BinaryEPBasis` construction at a Hermitian binary crossing multiplet, sign-flip
 conjugation and velocity consistency, and the Case-1 indexing erratum and sharp repair.
 

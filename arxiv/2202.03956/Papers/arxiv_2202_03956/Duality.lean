@@ -34,7 +34,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Variational
 Formalization of the convex duality framework, abstract expectation bounds, sub-Gaussian
 Kullback–Leibler corollaries, and converse inequalities from Amedeo Roberto Esposito and Michael
 Gastpar, *From Generalisation Error to Transportation-cost Inequalities and Back*
-(`arXiv:2202.03956v1`).
+(`arXiv:2202.03956v3`).
 
 ## Main declarations
 
@@ -89,12 +89,12 @@ Gastpar, *From Generalisation Error to Transportation-cost Inequalities and Back
 
 ## Formalization Notes
 
-* Theorem 1 (, line 235 of `arXiv:2202.03956v1`) prints
+* Theorem 1 (, line 235 of `arXiv:2202.03956v3`) prints
   the generalized inverse formula with `φ(s) ≥ t` in place of `φ⋆(s) ≥ t` on `s ≥ 0`.
-* Corollary 1 (, lines 288–295 of `arXiv:2202.03956v1`) omits the
+* Corollary 1 (, lines 288–295 of `arXiv:2202.03956v3`) omits the
   hypothesis that `ν` is a probability measure (`IsProbabilityMeasure ν`); for unnormalized
   measures `ν ≪ μ` of large total mass, `∫ X dν` can exceed `√(2 * σ² * D(ν ‖ μ))`.
-* Theorem 2 (, lines 402–417 of `arXiv:2202.03956v1`)
+* Theorem 2 (, lines 402–417 of `arXiv:2202.03956v3`)
   requires `0 ≤ ψ ν` (and `0 ≤ φ lam` for `lam > 0`) so that `ψ ν` lies in the `[0, ∞)` domain
   of `(φ⋆)⁻¹`.
 -/

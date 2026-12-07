@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Dębski, Jarosław Grytczuk,
-   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507,
-   https://arxiv.org/abs/2209.08507, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507v1,
+   https://arxiv.org/abs/2209.08507v1, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes the core word operations, avoidance properties, introductory examples,
 small-alphabet obstructions, and bifurcate tree structures from Section 1 and Section 2.4 of
 Michał Dębski, Jarosław Grytczuk, and Bartłomiej Pawlik, *"Extensions and reductions of
-square-free words"* (`arXiv:2209.08507`), under standard Lean axioms.
+square-free words"* (`arXiv:2209.08507v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ square-free words"* (`arXiv:2209.08507`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507`):
+Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507v1`):
 * Lines 96–114: `prefixWord`, `suffixWord`, `prefixWord_append_suffixWord`, `extendAt`,
   `reduceAt`, `IsExtension`, `IsReduction`, `IsExtremalSquareFree`, `IsIrreducibleSquareFree`,
   `IsSteady`, `IsBifurcate`, `IsBifurcateOver`, introductory examples, and ternary length-`< 6`

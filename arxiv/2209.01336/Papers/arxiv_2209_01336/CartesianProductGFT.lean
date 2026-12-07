@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Cheng, Yang Chen, Jeon Yu Lee, Qiyu
-   Sun, "Graph Fourier transforms on directed product graphs", arXiv:2209.01336 (v1),
+   Sun, "Graph Fourier transforms on directed product graphs", arXiv:2209.01336 (v2),
    https://arxiv.org/abs/2209.01336. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 # Joint GFT $\mathcal{F}_\square$ on Directed Cartesian Product Graphs
 
 Formalizes Section 2 and Appendix A of
-Cheng, Chen, Lee, and Sun (`arXiv:2209.01336v1`), including the rank-one SVD expansion,
+Cheng, Chen, Lee, and Sun (`arXiv:2209.01336v2`), including the rank-one SVD expansion,
 inversion and Parseval identities for $\mathcal{F}_\square$, the low-frequency representation
 $\mathbf{x}_{M,\square}$, and Theorem .
 
@@ -42,7 +42,7 @@ $\mathbf{x}_{M,\square}$, and Theorem .
 
 Formalizes Section 2 (, eqs. , ,
 ), eq. , and Theorem
- (Appendix ) of `arXiv:2209.01336v1`.
+ (Appendix ) of `arXiv:2209.01336v2`.
 
 ## Formalization notes
 

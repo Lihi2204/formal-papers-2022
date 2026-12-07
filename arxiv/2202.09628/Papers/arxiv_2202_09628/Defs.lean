@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Bailleul, H. Eulry, T. Robert,
-   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v1,
+   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v2,
    https://arxiv.org/abs/2202.09628. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Total
 
 /-!
-# Core Definitions for Singular Stochastic Elliptic PDEs (`arXiv:2202.09628v1`)
+# Core Definitions for Singular Stochastic Elliptic PDEs (`arXiv:2202.09628v2`)
 
 Shared definitions and canonical carrier interfaces for the formalization of
 I. Bailleul, H. Eulry, and T. Robert, *Variational methods for some singular stochastic elliptic
-PDEs* (`arXiv:2202.09628v1`).
+PDEs* (`arXiv:2202.09628v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ PDEs* (`arXiv:2202.09628v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.09628v1`):
+- `main.tex` (`arXiv:2202.09628v2`):
   - Section 1 & Section 2.1:
     `IsRiemannianWhiteNoise`, `InvertibleCompactOperator`, `EllipticHeatKernelOperator`.
   - Section 2.2: `IsKatoClass`, `resolventKernel`,

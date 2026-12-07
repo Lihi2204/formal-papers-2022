@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -21,14 +21,14 @@ import Mathlib.Topology.Order.MonotoneConvergence
 
 Formalization of the infinitely-many-filter-iterations convergence analysis from Manuel Berkemeier
 and Sebastian Peitz, *Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using
-Inexact Gradients* (`arXiv:2208.12094v1`):
+Inexact Gradients* (`arXiv:2208.12094v2`):
 
 - `infinite_filter_iters_imply_feasibility`: constraint violation converges to `0`
   along `filterIndices`;
 - `prop_infinite_filter_iters_imply_feasibility`: full sequence `run.θ k → 0`;
 - `del_to_zero`: trust-region radius converges to `0` along
   `filterIndices`;
-- `del_bounded` (`\label{mythm:del_bounded}`, repaired with `(LB)` on rejected non-restoration
+- `del_bounded` (Lemma 16, `.tex:3115-3138`, repaired with `(LB)` on rejected non-restoration
   predecessors): lower-bounded criticality forces a contradictory positive lower bound on radii;
 - `infinite_filter_iterations_convergence`: unconditional non-restoration subsequence
   in `filterIndices ∪ {m | m + 1 ∈ restoreIndices ∧ m ∉ acceptIndices}` with `θ, χ, χ₂, Δ → 0`;
@@ -89,8 +89,10 @@ private lemma infFilter_setup {n K M P : ℕ} [NeZero K]
   obtain ⟨cUbj, hcUbj_pos, hcUbj⟩ := bounded_model_gradients run hcb hfl
   have hc_pos : 0 < c := lt_of_lt_of_le zero_lt_one hnorms.one_le
   have hH_pos : 0 < H := ((assHessNormBounded_iff ..).mp hhess).1
-  have hef_pos : 0 < ef := (hfl.2.2.2 0).1.1
-  have hedot_pos : 0 < max edotG edotH := lt_of_lt_of_le (hfl.2.2.2 0).2.1.2.1 (le_max_left _ _)
+  have hfl0 := (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 0)
+  have hef_pos : 0 < ef := ((isFullyLinearVecOn_def ..).mp hfl0.1).1
+  have hedot_pos : 0 < max edotG edotH :=
+    lt_of_lt_of_le ((isFullyLinearVecOn_def ..).mp hfl0.2.1).2.1 (le_max_left _ _)
   exact ⟨hc_pos, hH_pos, hef_pos, hedot_pos, cUbj, hcUbj_pos,
     cUbθConst_pos hc_pos hedot_pos hcUbj_pos.le,
     fun k ↦ ⟨fun l ↦ ((hcUbj k).1 l).2.1, fun i ↦ ((hcUbj k).2.2 i).1,
@@ -338,8 +340,8 @@ private lemma infFilter_tail_step
   have hmk : m + 1 = k := Nat.sub_add_cancel hk_pos
   exact ⟨k, m, by omega, hmk, hkZ, hmk ▸ hN₁ k (by omega), hmk ▸ hN₂ k (by omega) hkZ⟩
 
-/-- **Radius lower bound under criticality floor (`\label{mythm:del_bounded}`, repaired with
-`(LB)` on unsuccessful predecessors)**: if `run.filterIndices` is infinite and `ε < χ_{2,k}` on
+/-- **Radius lower bound under criticality floor (Lemma 16, `.tex:3115-3138`, repaired with `(LB)`
+on unsuccessful predecessors)**: if `run.filterIndices` is infinite and `ε < χ_{2,k}` on
 `filterIndices ∪ acceptIndicesᶜ`, then the trust-region radius on `filterIndices` is bounded away
 from zero (yielding a contradiction via `del_to_zero`). -/
 theorem del_bounded
@@ -375,7 +377,7 @@ theorem del_bounded
   linarith
 
 /-- **Subsequence convergence for infinitely many filter iterations
-(`\label{thm:infinite_filter_iterations_convergence}`, unconditional form)**: when
+(Corollary 4, `.tex:3171-3196`, unconditional form)**: when
 `run.filterIndices` is infinite under the standing assumptions, there exists a strictly increasing
 subsequence `{φ r}` of non-restoration iterations in
 `filterIndices ∪ {m | m + 1 ∈ restoreIndices ∧ m ∉ acceptIndices}` along which `θ → 0`,
@@ -436,7 +438,7 @@ theorem infinite_filter_iterations_convergence
       (fun k hkW ↦ run.chiTwo_nonneg hkW.1) hfreq
   have hφ_nonR : ∀ r, φ r ∉ run.restoreIndices := fun r ↦ (hφ_W r).1
   have hφ_χ : Tendsto (run.χ ∘ φ) atTop (𝓝 0) := by
-    refine squeeze_zero (fun r ↦ run.chi_nonneg (hφ_nonR r)) (fun r ↦ ?_)
+    refine squeeze_zero (fun r ↦ run.chi_nonneg (hnorms.prob _) (hφ_nonR r)) (fun r ↦ ?_)
       (by simpa only [mul_zero] using hφ_χTwo.const_mul c)
     have hle := (run.chiTwo_equiv_chi hnorms (hφ_nonR r)).1
     have hmul := mul_le_mul_of_nonneg_left hle hc_pos.le
@@ -546,7 +548,7 @@ theorem infinite_filter_iterations_convergence_of_lb_reject
   have hφ_Z : ∀ r, φ r ∈ run.filterIndices := fun r ↦ (hφ_mem r).1
   have hφ_nonR : ∀ r, φ r ∉ run.restoreIndices := fun r ↦ (hφ_mem r).2
   have hφ_χ : Tendsto (run.χ ∘ φ) atTop (𝓝 0) := by
-    refine squeeze_zero (fun r ↦ run.chi_nonneg (hφ_nonR r)) (fun r ↦ ?_)
+    refine squeeze_zero (fun r ↦ run.chi_nonneg (hnorms.prob _) (hφ_nonR r)) (fun r ↦ ?_)
       (by simpa only [mul_zero] using hφ_χTwo.const_mul c)
     have hle := (run.chiTwo_equiv_chi hnorms (hφ_nonR r)).1
     have hmul := mul_le_mul_of_nonneg_left hle hc_pos.le

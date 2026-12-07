@@ -1,11 +1,13 @@
 # On a Reformulation of the Commutator Subgroup (`arXiv:2211.00187`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On a reformulation of the commutator subgroup*
 - **Author(s)**: Paul A Cummings, Brian Ortega
 - **Copyright**: Copyright © 2022 Paul A Cummings, Brian Ortega (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.00187 (`arXiv:2211.00187v1`); arXiv math.GR (2022)
+- **Source**: https://arxiv.org/abs/2211.00187 (`arXiv:2211.00187v3`); arXiv math.GR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -49,7 +51,7 @@ lie in $S$:
 
 ## Section-to-Module Mapping
 
-| Paper section (`arXiv:2211.00187v1`) / Library module | Lean module | Key declarations |
+| Paper section (`arXiv:2211.00187v3`) / Library module | Lean module | Key declarations |
 | :--- | :--- | :--- |
 | Reusable library: one-variable simple and orientable equations, $\mathrm{Orientable}(S)$, and unitarity | `PaperLib/GroupTheory/Semigroup/OrientableEquations.lean` | `Semigroup.withOneProd`, `Semigroup.SimpleEquation`, `Semigroup.SimpleEquation.IsSatisfiedBy`, `Semigroup.SimpleEquation.IsOrientable`, `Semigroup.IsOrientableElement`, `Semigroup.orientable`, `Semigroup.orientableSubsemigroup` |
 | Reusable library: two-variable orientable equations, $\sigma_{\mathrm{orient}}$, quotient commutativity/cancellativity, identity, unitarity, and monoid characterization | `PaperLib/GroupTheory/Semigroup/OrientableCongruence.lean` | `Semigroup.TwoVarSimpleEquation`, `Semigroup.TwoVarSimpleEquation.IsSatisfiedBy`, `Semigroup.TwoVarSimpleEquation.IsOrientable`, `Semigroup.OrientablyEquivalent`, `Semigroup.orientableCon`, `Semigroup.instCommSemigroupOrientableConQuotient`, `Semigroup.instIsCancelMulOrientableConQuotient`, `Semigroup.existsUnique_identity_of_orientable_nonempty`, `Semigroup.orientableQuotientCommMonoid`, `Semigroup.mem_orientable_of_mul_left_mem`, `Semigroup.mem_orientable_of_mul_right_mem`, `Semigroup.mem_orientable_monoid_iff_orientablyEquivalent_one` |

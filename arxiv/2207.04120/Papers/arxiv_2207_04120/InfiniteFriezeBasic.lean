@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan Pablo Maldonado, "Frieze matrices and
-   infinite frieze patterns with coefficients", arXiv:2207.04120 (v1),
+   infinite frieze patterns with coefficients", arXiv:2207.04120 (v3),
    https://arxiv.org/abs/2207.04120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

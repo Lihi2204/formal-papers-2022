@@ -1,5 +1,7 @@
 # Inhomogeneous random graphs with infinite-mean fitness variables (`arXiv:2212.08462v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Inhomogeneous random graphs with infinite-mean fitness variables*
@@ -23,16 +25,10 @@ This formalization verifies the mathematical definitions and results from the co
 - **Repaired statement discrepancies** (counterexamples and sharp repairs proved under standard Lean axioms; detailed in [Formalization Notes](#formalization-notes)):
   - `Theorem 2(ii)` (asymptotic wedge distribution $\mathbb{W}_n(i)$ and its $x^{-1/2}$ tail).
   - `Proposition 4`, first claim (expected isolated vertices $\mathbf{E}[N_0] \sim n \mathbf{E}[e^{-(n-1)\Gamma(1-\alpha)\varepsilon_n^\alpha W_1^\alpha}]$ under the sharp rate condition $n \varepsilon_n \to 0$ and $n \varepsilon_n^{2\alpha} \to 0$).
-- **Irreparably refuted claim** (disproved under standard Lean axioms; detailed in [Formalization Notes](#formalization-notes) and listed under [Refuted Key Results](#refuted-key-results) below):
+- **Irreparably refuted claim** (disproved under standard Lean axioms; detailed in [Formalization Notes](#formalization-notes)):
   - `Theorem 2(iv)` second claim (single-vertex triangle convergence $\Delta_n(i) / \mathbf{E}[\Delta_n(i)] \overset{\mathbf{P}}{\longrightarrow} 1$).
 - **Open prose conjecture (not a claimed theorem)**: Equation (2.8) (`RevisedversionOct2024.tex:350–359`, asymptotic tail independence $\lvert \mathbb{P}(D_\infty(i) > x, D_\infty(j) > x) - \mathbb{P}(D_\infty(i) > x)\mathbb{P}(D_\infty(j) > x)\rvert = o(\mathbb{P}(D_\infty(i) > x)\mathbb{P}(D_\infty(j) > x))$) is explicitly stated in the paper as an unproved conjecture supported by the numerical scatter plot in Figure 1 (`tail_independence.png`).
 - **Cited literature remark**: `Remark 7` (`RevisedversionOct2024.tex:640–642`) is a prose remark noting that `Lemma 6` generalizes from exact Pareto weights to asymptotically Pareto-tailed weights (`[AndersHedegaardJessen2006, Lemma 4.1]`), and is not used in the paper's proofs.
-
-## Refuted Key Results
-
-The following compiled claim from `arXiv:2212.08462v3` is false under all standing and local hypotheses of the paper and is formally refuted under standard Lean axioms (see [Formalization Notes](#formalization-notes) for the mathematical explanation):
-
-- **Theorem 2(iv) — single-vertex triangles** (`RevisedversionOct2024.tex:391–393, 1160`, `arXiv:2212.08462v3`): claimed $\Delta_n(i) / \mathbf{E}[\Delta_n(i)] \overset{\mathbf{P}}{\longrightarrow} 1$ at $\varepsilon_n = n^{-1/\alpha}$, refuted under standard Lean axioms by `Papers.arxiv_2212_08462.theorem2_iv_vertexTriangles_false` (alongside `Papers.arxiv_2212_08462.theorem2_iv_vertexTriangles_div_expect_tendsto_zero`, `Papers.arxiv_2212_08462.theorem2_iv_vertexTriangles_tendsto_zero`, `Papers.arxiv_2212_08462.theorem2_iv_vertexTriangles_not_tendsto`, and standing non-vacuity `Papers.arxiv_2212_08462.triangles_wedges_standing_nonvacuous`); see [Formalization Notes](#formalization-notes). Downstream impact: None (no other results in the paper depend on this claim, and all remaining theorems are formalized).
 
 ## Module Architecture
 

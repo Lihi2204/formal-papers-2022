@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrew Corbett, Dmitry Kangin, "Imbedding
-   Deep Neural Networks", arXiv:2202.00113 (v1), https://arxiv.org/abs/2202.00113. Original
+   Deep Neural Networks", arXiv:2202.00113 (v2), https://arxiv.org/abs/2202.00113. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ This module formalizes (under standard Lean axioms) the forward invariant imbedd
 state trajectories and parameter controls, constructive existence and joint differentiability of
 nonautonomous Neural ODE flows via `ODE.nonautFlow`, specialization to control-independent
 dynamics, derivation from Bellman's Principle of Optimality, and the composition and integral
-imbedding rules for `arXiv:2202.00113v1` (*Imbedding Deep Neural Networks*, Andrew Corbett and
+imbedding rules for `arXiv:2202.00113v2` (*Imbedding Deep Neural Networks*, Andrew Corbett and
 Dmitry Kangin).
 
 ## Main declarations

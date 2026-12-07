@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.LogIntegral
 
 This module deduces the conditional Riemann Hypothesis oscillation bounds for
 $\pi_k(x) - \pi(\lfloor x^{k+1}\rfloor_+)$ in both regimes $k > 0$ (combining
-`littlewood_psiPow_sub` with `Lemma \ref{Lemma5}`) and $-1 < k < 0$ (combining
+`littlewood_psiPow_sub` with Lemma 6) and $-1 < k < 0$ (combining
 `littlewood_psiPow_sub` at $k = 0$ with Abel summation `piPow_sub_pi_rpow_eq_abel` and
 `schoenfeld_primeCounting_sub_logIntegral`), assembles the conditional RH and non-RH halves of
 Theorem 1 (`main.tex:39–51`), and proves the unconditional first part of Theorem 1
@@ -72,7 +72,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 /-! ### 1. Triple-Logarithm Positivity and Asymptotic Helpers -/
 

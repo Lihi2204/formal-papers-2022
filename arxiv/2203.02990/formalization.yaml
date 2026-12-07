@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2203.02990"
-  description: "Lean 4 formalization of \"Collocation-based harmonic balance framework for highly accurate periodic solution of nonlinear dynamical system\" (arXiv:2203.02990v1)."
+  description: "Lean 4 formalization of \"Collocation-based harmonic balance framework for highly accurate periodic solution of nonlinear dynamical system\" (arXiv:2203.02990v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -17,16 +17,17 @@ sources:
       - "Xuechuan Wang"
       - "Xiaokui Yue"
       - "Satya N. Atluri"
-    id: "https://arxiv.org/abs/2203.02990v1"
+    id: "https://arxiv.org/abs/2203.02990v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2203.02990v1"
+    url: "https://arxiv.org/abs/2203.02990v2"
     source_category: "arxiv"
-    arxiv: "2203.02990v1"
+    arxiv: "2203.02990"
+    arxiv_version: "v2"
     submitted_date: "2022-03-06"
 
 classification:

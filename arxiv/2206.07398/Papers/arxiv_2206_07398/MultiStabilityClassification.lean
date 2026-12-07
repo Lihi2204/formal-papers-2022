@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
    "Detecting minimum energy states and multi-stability in nonlocal advection-diffusion
-   models for interacting species", arXiv:2206.07398 (v1),
+   models for interacting species", arXiv:2206.07398 (v2),
    https://arxiv.org/abs/2206.07398. Copyright (c) 2022 Valeria Giunta, Thomas Hillen,
    Mark A. Lewis, and Jonathan R. Potts; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Real
 # Multi-Stability Classification for Nonzero Self-Interaction
 
 Formalization of Section 4.3 (Lemma 6) and Appendix A of Giunta, Hillen, Lewis, and Potts
-(`arXiv:2206.07398v1`) under standard Lean axioms, for unit parameters
+(`arXiv:2206.07398v2`) under standard Lean axioms, for unit parameters
 $p_1 = p_2 = D_1 = D_2 = L = 1$ and symmetric interactions $\gamma_{11} = \gamma_{22}$,
 $\gamma_{12} = \gamma_{21}$, importing `LocalEnergyStepAnsatz`.
 
@@ -56,13 +56,13 @@ $\gamma_{12} = \gamma_{21}$, importing `LocalEnergyStepAnsatz`.
 
 ## Source correspondence
 
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v2`):
   Section 4.3 (Lemma 6) and Appendix A (Cases A.1–A.2, B.1–B.2, C.1–C.3).
 
 ## Formalization Notes
 
 Documents and repairs three boundary/sign discrepancies in Lemma 6 and Appendix A
-of `arXiv:2206.07398v1` (see `README.md#formalization-notes`):
+of `arXiv:2206.07398v2` (see `README.md#formalization-notes`):
 1. Case A.2: $\mathcal{S}_H$ is unstable to smooth zero-mean cosine perturbations on
    $0 < \gamma_{11} < \gamma_{12} - 1$ (`caseA2_homogeneous_instability_counterexample`), while
    step-ansatz minimality holds iff $-2 < \gamma_{11}$.

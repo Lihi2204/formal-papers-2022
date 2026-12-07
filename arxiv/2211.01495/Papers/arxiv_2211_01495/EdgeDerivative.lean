@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Albright, Kimberly P. Hadaway, Ari
    Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix, "On the Edge Derivative
-   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v1,
+   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v2,
    https://arxiv.org/abs/2211.01495. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ derivative matrix `G.normLapDeriv E_C` at `t = 0`, the smooth simple-eigenvalue 
 Lancaster's implicit-function theorem to the edge derivative functional `G.normLapEdgeDeriv`, the
 eigenspace-averaged orthonormal-basis formula, and linearity in vertex pairs from Section 2 of
 *On the Edge Derivative of the Normalized Laplacian with Applications to Kemeny's Constant*
-(`arXiv:2211.01495v1`), under standard Lean axioms.
+(`arXiv:2211.01495v2`), under standard Lean axioms.
 
 ## Main declarations
 

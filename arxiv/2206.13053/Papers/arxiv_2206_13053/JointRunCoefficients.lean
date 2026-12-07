@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_13053.CoefficientDefs
 Proves the two-step recurrence relations, $q = 1$ composition-counting specializations, and
 boundary-case counterexamples for all 16 joint longest-run bilinear $q$-coefficients
 (`coeffMBar`..`coeffT`) in Sections 7.2–7.4 of Jungtaek Oh, *"Run and Frequency quotas for
-$q$-binary trials"* (`arXiv:2206.13053v1`).
+$q$-binary trials"* (`arXiv:2206.13053v6`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ $q$-binary trials"* (`arXiv:2206.13053v1`).
 ## Source correspondence
 
 Staged source: `q-sooner_and_laterf_combine_2022-12-03.tex`
-(`arXiv:2206.13053v1`): Section 7.2 (`\label{lemma:6.1}`–`\label{lemma:6.4}`, Remarks 35–38,
+(`arXiv:2206.13053v6`): Section 7.2 (`\label{lemma:6.1}`–`\label{lemma:6.4}`, Remarks 35–38,
 lines 7890–8440), Section 7.3 (`\label{lemma:6.5}`–`\label{lemma:6.8}`, Remarks 40–43,
 lines 8736–9308), and Section 7.4 (`\label{lemma:6.9}`–`\label{lemma:6.16}`, Remarks 45–52,
 lines 9604–10787).

@@ -20,7 +20,7 @@ import Mathlib.SetTheory.Cardinal.Finite
 This module formalizes the adjacent vertex fusion operation, the multi-step vertex fusion relation
 `Δ ≺ Γ`, the induced-subgraph reduction for connected finite graphs, and the concrete reductions to
 the four-cycle `cycleGraph 4` (`C₄`) and tripod `starGraph (0 : Fin 4)` (`T₃`) from Nina Lebedeva
-and Anton Petrunin, *Graph comparison meets Alexandrov* (`arXiv:2212.08016v1`,
+and Anton Petrunin, *Graph comparison meets Alexandrov* (`arXiv:2212.08016v2`,
 `graph-alexandrov-en.tex`, lines 208–242 and 303–312).
 
 ## Main declarations
@@ -925,7 +925,7 @@ theorem vertexFusesTo_starGraph_of_connected_touching {V : Type*} [Finite V] {G 
 
 /-! #### 4C. Five-Vertex Fan Graph (`pic-26`) -/
 
-/-- The 5-vertex fan graph (`pic-26` in `arXiv:2212.08016v1`, `graph-alexandrov-en.tex`,
+/-- The 5-vertex fan graph (`pic-26` in `arXiv:2212.08016v2`, `graph-alexandrov-en.tex`,
 lines 310–311): vertex `0` is the universal apex adjacent to `1, 2, 3, 4`, and `{1, 2, 3, 4}`
 has path edges `1 ~ 2`, `2 ~ 3`, and `3 ~ 4`. -/
 def fanGraph5 : SimpleGraph (Fin 5) :=

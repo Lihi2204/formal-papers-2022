@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natalia L. Oliveira, Jing Lei, Ryan J.
    Tibshirani, "Unbiased Test Error Estimation in the Poisson Means Problem via Coupled
-   Bootstrap Techniques", arXiv:2212.01943 (v1), https://arxiv.org/abs/2212.01943. Original
+   Bootstrap Techniques", arXiv:2212.01943 (v3), https://arxiv.org/abs/2212.01943. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 # Bias and MSE Decomposition of the Coupled Bootstrap Estimator
 
 Section 4.1–4.2
-and Appendix C.1 of `arXiv:2212.01943v1` under standard Lean axioms:
+and Appendix C.1 of `arXiv:2212.01943v3` under standard Lean axioms:
 MSE decomposition (`cb_mse_decomp`), exact bias integral (`cbBias_eq_integral`), and `5p / 3`
 upper bound (`abs_cbBias_le`, `abs_cbBias_le_of_antitone`). The reducible and irreducible variance
 bounds (`prop:cb_rvar`, `prop:cb_ivar`) are formalized in `ReducibleVariance.lean` and

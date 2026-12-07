@@ -1,5 +1,7 @@
 # Hyers-Ulam Stability for Differential Systems with $2\times 2$ Constant Coefficient Matrix
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Douglas R. Anderson and Masakazu Onitsuka, *Hyers-Ulam stability for differential systems with $2\times 2$ constant coefficient matrix* (`arXiv:2203.13065`, version `arXiv:2203.13065v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

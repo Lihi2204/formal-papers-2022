@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 This module completes Section 4.3 of Stefan Bilbao, Michele Ducceschi, and
 Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems*
-(`arXiv:2206.12391v1`, `bilbao_submission_arxiv.tex`), building on the continuous plate PDE and
+(`arXiv:2206.12391v2`, `bilbao_submission_arxiv.tex`), building on the continuous plate PDE and
 6-term discrete bracket `vkBracketVec` established in `VonKarmanPlate.lean`:
 
 1. **2D Dirichlet Laplacian and biharmonic matrices (eqs. (68)–(71))**:

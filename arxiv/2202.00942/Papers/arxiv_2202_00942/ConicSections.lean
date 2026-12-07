@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kwok-Kun Kwong and Hojoo Lee,
-"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v1),
+"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v2),
 https://arxiv.org/abs/2202.00942. Original paper copyright (c) 2022 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 This module formalizes the conic-section length density `√(ε² + 1 / y²)` and its four eccentricity
 regimes (`ε = 0`, `ε ∈ (0, 1)`, `ε = 1`, and `ε ∈ (1, ∞)`) from Kwong and Lee
-(`arXiv:2202.00942v1`, `\label{eccentricity}`, `\label{eccentricity c}`, `\label{eccentricity e}`,
+(`arXiv:2202.00942v2`, `\label{eccentricity}`, `\label{eccentricity c}`, `\label{eccentricity e}`,
 `\label{eccentricity p}`, and `\label{eccentricity h}`, lines 263–366 of `main.tex`):
 
 1. **Eccentricity loci (`\label{eccentricity}`)**: the focus-centered curve
@@ -62,20 +62,20 @@ regimes (`ε = 0`, `ε ∈ (0, 1)`, `ε = 1`, and `ε ∈ (1, ∞)`) from Kwong 
 
 ## Source correspondence
 
-* `arXiv:2202.00942v1`, `\label{eccentricity}` (lines 266–276 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{eccentricity}` (lines 266–276 of `main.tex`):
   `conicFocusSet`, `conicFocusSet_one_eq`, `conicCenteredSet`,
   `mem_conicCenteredSet_iff_of_lt_one`, `mem_conicCenteredSet_iff_of_gt_one`,
   `not_mem_conicCenteredSet_right_branch_of_gt_one`.
-* `arXiv:2202.00942v1`, `\label{eccentricity c}` (lines 279–298 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{eccentricity c}` (lines 279–298 of `main.tex`):
   `hyperbolicStrip`, `circleLevelFn`, `circleCalibFn`, `weightedLength_circleLevel_le`,
   `weightedLength_quarterCircleArc_le`.
-* `arXiv:2202.00942v1`, `\label{eccentricity e}` (lines 301–323 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{eccentricity e}` (lines 301–323 of `main.tex`):
   `ellipseStrip`, `ellipseLevelFn`, `ellipseCalibFn`, `weightedLength_ellipseLevel_le`,
   `weightedLength_ellipseArc_le`.
-* `arXiv:2202.00942v1`, `\label{eccentricity p}` (lines 327–349 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{eccentricity p}` (lines 327–349 of `main.tex`):
   `upperHalfPlane`, `parabolaLevelFn`, `parabolaCalibFn`, `weightedLength_parabolaLevel_le`,
   `weightedLength_parabolaArc_le`.
-* `arXiv:2202.00942v1`, `\label{eccentricity h}` (lines 352–366 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{eccentricity h}` (lines 352–366 of `main.tex`):
   `hyperbolaLevelFn`, `hyperbolaCalibFn`, `weightedLength_hyperbolaLevel_le`,
   `weightedLength_hyperbolaArc_le`.
 

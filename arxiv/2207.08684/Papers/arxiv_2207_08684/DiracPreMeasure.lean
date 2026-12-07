@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,11 +23,11 @@ import Mathlib.Topology.Separation.Hausdorff
 /-!
 # Dirac Pre-Measure Spaces
 
-This module formalizes Propositions `prp: Dirac1` and `prp: Dirac2` from Section 6 of Petrakis
-and Zeuner, *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure
-theory*: the total Dirac pre-measure on complemented detachable subsets, the partial Dirac
-pre-measure on strongly extensional Boolean partial function sets, and compiling counterexamples
-demonstrating the two missing hypotheses in the source formulation of `prp: Dirac2`.
+This module formalizes Propositions 6.5 and 6.7 from Section 6 of Petrakis and Zeuner,
+*Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*: the
+total Dirac pre-measure on complemented detachable subsets, the partial Dirac pre-measure on
+strongly extensional Boolean partial function sets, and compiling counterexamples demonstrating
+the two missing hypotheses in the source formulation of Proposition 6.7.
 
 ## Main declarations
 
@@ -45,15 +45,15 @@ demonstrating the two missing hypotheses in the source formulation of `prp: Dira
 
 ## Source correspondence
 
-`main.tex` (Section 6, lines 2624–2728):
-- `\label{prp: Dirac1}` (lines 2631–2685): `setoidHomBoolOr`, `setoidHomBoolAnd`,
-  `setoidHomBoolDiff`, `diracTotalPreMeasure`.
-- `\label{prp: Dirac2}` (lines 2713–2728): `deltaComplFamily`, `deltaComplFamily_isComplementedSet`,
+`PetrakisZeuner.tex` (Section 6, lines 2021–2122):
+- Proposition 6.5 (lines 2029–2080) and Remark 6.6 (lines 2083–2087): `setoidHomBoolOr`,
+  `setoidHomBoolAnd`, `setoidHomBoolDiff`, `diracTotalPreMeasure`.
+- Proposition 6.7 (lines 2108–2122): `deltaComplFamily`, `deltaComplFamily_isComplementedSet`,
   `diracPartialPreMeasure`, `dirac2_counterexample_not_isSet`, `dirac2_counterexample_not_pms3`.
 
 ## Formalization Notes
 
-In `prp: Dirac2`, two hypotheses are omitted in the source:
+In Proposition 6.7 (`PetrakisZeuner.tex:2108-2122`), two hypotheses are omitted in the source:
 1. `Λ` must be a *set* of partial functions (`PartialFunFamily.IsPartialFunSet`) so that
    `deltaComplFamily Λ` satisfies `ComplementedFamily.IsComplementedSet`
    (`dirac2_counterexample_not_isSet`);
@@ -61,7 +61,7 @@ In `prp: Dirac2`, two hypotheses are omitted in the source:
    (`dirac2_counterexample_not_pms3`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -75,7 +75,7 @@ section SetoidHomBoolOps
 variable {X : Type u} [Setoid X]
 
 /-- Pointwise Boolean disjunction on `SetoidHom X Bool`. -/
-def setoidHomBoolOr (f g : SetoidHom X Bool) : SetoidHom X Bool where
+@[expose] def setoidHomBoolOr (f g : SetoidHom X Bool) : SetoidHom X Bool where
   toFun x := f x || g x
   map_equiv {x y} h := by
     have hf : f x = f y := (equiv_bool_iff _ _).mp (f.map_equiv h)
@@ -87,7 +87,7 @@ def setoidHomBoolOr (f g : SetoidHom X Bool) : SetoidHom X Bool where
     setoidHomBoolOr f g x = (f x || g x) := rfl
 
 /-- Pointwise Boolean conjunction on `SetoidHom X Bool`. -/
-def setoidHomBoolAnd (f g : SetoidHom X Bool) : SetoidHom X Bool where
+@[expose] def setoidHomBoolAnd (f g : SetoidHom X Bool) : SetoidHom X Bool where
   toFun x := f x && g x
   map_equiv {x y} h := by
     have hf : f x = f y := (equiv_bool_iff _ _).mp (f.map_equiv h)
@@ -99,7 +99,7 @@ def setoidHomBoolAnd (f g : SetoidHom X Bool) : SetoidHom X Bool where
     setoidHomBoolAnd f g x = (f x && g x) := rfl
 
 /-- Pointwise Boolean difference on `SetoidHom X Bool`. -/
-def setoidHomBoolDiff (f g : SetoidHom X Bool) : SetoidHom X Bool where
+@[expose] def setoidHomBoolDiff (f g : SetoidHom X Bool) : SetoidHom X Bool where
   toFun x := f x && !(g x)
   map_equiv {x y} h := by
     have hf : f x = f y := (equiv_bool_iff _ _).mp (f.map_equiv h)
@@ -148,7 +148,7 @@ private lemma iterBinOp_setoidHomBoolAnd_apply {X : Type u} [Setoid X]
 
 /-- The Dirac pre-measure space `(X, SetoidHom X Bool, μ_{x₀})` on complemented detachable
 subsets of `(X, =_X, ≠_X)` concentrated at `x₀ : X`. -/
-def diracTotalPreMeasure (X : Type u) [Setoid X] (x₀ : X) :
+@[expose] def diracTotalPreMeasure (X : Type u) [Setoid X] (x₀ : X) :
     @PreMeasureSpace.{u, u, u} X (SetoidHom X Bool) _
       (detachableInequality X) (eqSetoid (SetoidHom X Bool)) ⟨x₀⟩ :=
   @PreMeasureSpace.mk X (SetoidHom X Bool) _
@@ -349,13 +349,13 @@ def diracTotalPreMeasure (X : Type u) [Setoid X] (x₀ : X) :
 
 end DiracTotal
 
-/-! ### 2. Dirac Pre-Measure on Partial Function Families and Errata -/
+/-! ### 2. Dirac Pre-Measure on Partial Function Families and Source Discrepancies -/
 
 section DiracPartial
 
 /-- The `ComplementedFamily` `i ↦ δ(f_i)` induced by a strongly extensional `Bool`-valued
 `PartialFunFamily`. -/
-def deltaComplFamily {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
+@[expose] def deltaComplFamily {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
     (Λ : PartialFunFamily.{uᵢ, u, v, 0} I X Bool) [Λ.IsStronglyExtensional] :
     ComplementedFamily.{uᵢ, u, v} I X where
   posFamily := {
@@ -464,11 +464,11 @@ private lemma partialFun_eval_inter {I : Type uᵢ} {X : Type u} [Setoid I] [Set
       have hlj : (Λ.partialFun j).toFun q.1.2 = Λ.apply j q.1.2 := rfl
       rw [hli, hlj, Λ.apply_map_equiv i ha1, Λ.apply_map_equiv j ha2]
 
-/-- Repaired `prp: Dirac2`: a strongly extensional set of `Bool`-valued partial functions
+/-- Repaired Proposition 6.7: a strongly extensional set of `Bool`-valued partial functions
 closed under `pOr`, `pAnd`, `pDiff`, the `B`-complemented difference condition, with a common
 domain point `x₀` where at least one function takes value `true`, induces a `PreMeasureSpace`
 via the Dirac measure concentrated at `x₀`. -/
-noncomputable def diracPartialPreMeasure {X : Type u} {I : Type uᵢ}
+@[expose] noncomputable def diracPartialPreMeasure {X : Type u} {I : Type uᵢ}
     [Setoid X] [Inequality X] [Setoid I]
     (Λ : PartialFunFamily.{uᵢ, u, v, 0} I X Bool)
     [Λ.IsStronglyExtensional] [Λ.IsPartialFunSet]
@@ -724,11 +724,11 @@ lemma diracPartialPreMeasure_mu_eq_of_equiv {X : Type u} {I : Type uᵢ}
 
 end DiracPartial
 
-section Dirac2Errata1
+section Dirac2Counterexample1
 
-private local instance : Setoid PUnit := eqSetoid PUnit
-private local instance : Inequality PUnit := neInequality PUnit
-private local instance : Setoid (Fin 3) := eqSetoid (Fin 3)
+private local instance instSetoidPUnitCE1 : Setoid PUnit := eqSetoid PUnit
+private local instance instInequalityPUnitCE1 : Inequality PUnit := neInequality PUnit
+private local instance instSetoidFin3CE1 : Setoid (Fin 3) := eqSetoid (Fin 3)
 
 private def ce1Val (i : Fin 3) : Bool := decide (i.1 ≠ 0)
 
@@ -741,7 +741,7 @@ private def ce1Family : PartialFunFamily.{0, 0, 0, 0} (Fin 3) PUnit Bool where
     subst hij
     rfl
 
-private instance : ce1Family.IsStronglyExtensional where
+private instance instIsStronglyExtensionalCE1 : ce1Family.IsStronglyExtensional where
   se' _ _ _ hab := False.elim ((neq_bool_iff _ _).mp hab rfl)
 
 private def ce1Or (i j : Fin 3) : Fin 3 := if ce1Val i || ce1Val j then 1 else 0
@@ -911,10 +911,10 @@ private lemma ce1_not_isSet :
   have heq : (1 : Fin 3) = 2 := hset.inj_equiv h12
   exact absurd heq (by decide)
 
-end Dirac2Errata1
+end Dirac2Counterexample1
 
-/-- Counterexample to `prp: Dirac2` without `IsPartialFunSet`: on `PUnit` with `I = Fin 3`
-(`0 ↦ false`, `1 ↦ true`, `2 ↦ true`), all hypotheses of `prp: Dirac2` hold (including
+/-- Counterexample to Proposition 6.7 without `IsPartialFunSet`: on `PUnit` with `I = Fin 3`
+(`0 ↦ false`, `1 ↦ true`, `2 ↦ true`), all hypotheses of Proposition 6.7 hold (including
 `(PMS_3)` and the `B`-difference hypothesis for every `B : ComplementedSubset PUnit`), yet
 `deltaComplFamily Λ` is not a set of complemented subsets. -/
 theorem dirac2_counterexample_not_isSet :
@@ -993,10 +993,10 @@ theorem dirac2_counterexample_not_isSet :
             (eqSetoid (Fin 3)) (eqSetoid PUnit) (neInequality PUnit) Λ hse) :=
   ce1_not_isSet
 
-section Dirac2Errata2
+section Dirac2Counterexample2
 
-private local instance : Setoid (Fin 2) := eqSetoid (Fin 2)
-private local instance : Inequality (Fin 2) := neInequality (Fin 2)
+private local instance instSetoidFin2CE2 : Setoid (Fin 2) := eqSetoid (Fin 2)
+private local instance instInequalityFin2CE2 : Inequality (Fin 2) := neInequality (Fin 2)
 
 private def ce2Val (i x : Fin 2) : Bool := decide (i = 1 ∧ x = 1)
 
@@ -1011,14 +1011,14 @@ private def ce2Family : PartialFunFamily.{0, 0, 0, 0} (Fin 2) (Fin 2) Bool where
     subst h'
     rfl
 
-private instance : ce2Family.IsStronglyExtensional where
+private instance instIsStronglyExtensionalCE2 : ce2Family.IsStronglyExtensional where
   se' i a b hab := by
     rw [neq_bool_iff] at hab
     rw [neInequality_neq_iff]
     intro h
     exact hab (congrArg (ce2Val i) h)
 
-private instance : ce2Family.IsPartialFunSet where
+private instance instIsPartialFunSetCE2 : ce2Family.IsPartialFunSet where
   inj_equiv {i j} h := by
     obtain ⟨φ⟩ := h.1
     let oneDom : (ce2Family.partialFun i).dom.Carrier := (1 : Fin 2)
@@ -1246,11 +1246,11 @@ private lemma ce2_not_pms3 :
   rw [h0] at hi
   norm_num at hi
 
-end Dirac2Errata2
+end Dirac2Counterexample2
 
-/-- Counterexample to `prp: Dirac2` without `(PMS_3)` positivity: on `X = Fin 2` with
+/-- Counterexample to Proposition 6.7 without `(PMS_3)` positivity: on `X = Fin 2` with
 `I = Fin 2`, `x₀ = 0`, `f_0 = (false, false)` and `f_1 = (false, true)`, all hypotheses of
-`prp: Dirac2` plus `PartialFunFamily.IsPartialFunSet` hold (including the `B`-difference
+Proposition 6.7 plus `PartialFunFamily.IsPartialFunSet` hold (including the `B`-difference
 hypothesis for every `B : ComplementedSubset (Fin 2)`), yet `¬ ∃ i, 0 < mu i`. -/
 theorem dirac2_counterexample_not_pms3 :
     ∃ (Λ : @PartialFunFamily.{0, 0, 0, 0} (Fin 2) (Fin 2) Bool
@@ -1341,14 +1341,16 @@ private def fin2PartialBoolFamily : PartialFunFamily.{0, 0, 0, 0} (Fin 2) (Fin 2
     subst hij
     rfl
 
-private instance : fin2PartialBoolFamily.IsStronglyExtensional where
+private instance instIsStronglyExtensionalFin2PartialBool :
+    fin2PartialBoolFamily.IsStronglyExtensional where
   se' _ a b hab := by
     obtain ⟨a, ha⟩ := a; obtain ⟨b, hb⟩ := b
     have h0 : (⟨a, ha⟩ : { x : Fin 2 // x = 0 }) = ⟨b, hb⟩ := Subtype.ext (ha.trans hb.symm)
     rw [h0] at hab
     exact False.elim ((neq_bool_iff _ _).mp hab rfl)
 
-private instance : fin2PartialBoolFamily.IsPartialFunSet where
+private instance instIsPartialFunSetFin2PartialBool :
+    fin2PartialBoolFamily.IsPartialFunSet where
   inj_equiv {i j} h := by
     obtain ⟨e⟩ := h.1
     let z : (fin2PartialBoolFamily.partialFun i).dom.Carrier := (⟨0, rfl⟩ : { x : Fin 2 // x = 0 })
@@ -1467,7 +1469,7 @@ private lemma diracPartialPreMeasure_witness :
 
 end DiracPartialWitness
 
-/-- Non-vacuity witness for `diracPartialPreMeasure` (repaired `prp: Dirac2`) on a genuinely
+/-- Non-vacuity witness for `diracPartialPreMeasure` (repaired Proposition 6.7) on a genuinely
 partial (non-total) strongly extensional Boolean partial function set: `fin2PartialBoolFamily`
 over `Fin 2` supported on `{0}` and concentrated at `0` yields a `PreMeasureSpace` with
 non-total complemented subset at index `1` and positive measure `M.mu 1 = 1`. -/

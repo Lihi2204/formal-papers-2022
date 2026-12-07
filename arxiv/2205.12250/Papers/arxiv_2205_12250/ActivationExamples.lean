@@ -53,15 +53,15 @@ tail decay rate, and roughness of `ReLU` in Lean with standard axioms.
 ## Source correspondence
 
 * `reluAct`, `reluHat`, `tanhAct`, `tanhHat`: Table 1 (`tab:activationexamples`) of
-  `arXiv:2205.12250v1`.
-* `heavisideAct`, `dreluAct`: Section 2 and Section 10 of `arXiv:2205.12250v1`.
+  `arXiv:2205.12250v2`.
+* `heavisideAct`, `dreluAct`: Section 2 and Section 10 of `arXiv:2205.12250v2`.
 * `abs_sineIntegral_le_abs`, `highPass_reluAct`, `lowPass_reluAct`,
-  `hasFourierInversionDeg_reluAct`: Appendix D of `arXiv:2205.12250v1`.
+  `hasFourierInversionDeg_reluAct`: Appendix D of `arXiv:2205.12250v2`.
 * `coe_le_tailDecay_of_hasUpperTailDecay`, `tailDecay_le_coe_of_hasLowerTildeTailDecay`,
   `tailDecay_eq_of_hasUpper_of_hasLowerTilde`, `tailDecay_eq_top_of_isSmooth`,
   `IsGeneralizedRoughActivation.tailDecay_eq`, `freqTail_reluHat`, `tailDecay_reluHat`,
   `isRoughActivation_reluHat`, `isStrictGeneralizedRoughActivation_reluHat`,
-  `isGeneralizedRoughActivation_reluHat`: Section 3 and Section 9 of `arXiv:2205.12250v1`.
+  `isGeneralizedRoughActivation_reluHat`: Section 3 and Section 9 of `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

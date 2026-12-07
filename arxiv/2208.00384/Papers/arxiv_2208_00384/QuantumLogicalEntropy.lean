@@ -81,7 +81,7 @@ Proposition 2, the Quantum Measuring Measurement Theorem, and the worked spin-1/
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Kronecker Matrix TensorProduct
@@ -101,8 +101,8 @@ def quditSet {U Y : Type*} [Fintype U] [DecidableEq U] [DecidableEq Y] (f : U �
 
 /-- Definitional unfolding of `quditSet`. -/
 theorem quditSet_def {U Y : Type*} [Fintype U] [DecidableEq U] [DecidableEq Y] (f : U → Y) :
-    quditSet f = ditSet (Finpartition.ker f) :=
-  rfl
+    quditSet f = ditSet (Finpartition.ker f) := by
+  unfold quditSet; rfl
 
 /-- An ordered pair `(u₁, u₂)` belongs to `quditSet f` iff `f u₁ ≠ f u₂`. -/
 @[simp, grind =]
@@ -121,8 +121,8 @@ noncomputable def quditSubspace {V U : Type*} [AddCommGroup V] [Module ℂ V]
 /-- Definitional unfolding of `quditSubspace`. -/
 theorem quditSubspace_def {V U : Type*} [AddCommGroup V] [Module ℂ V]
     [Fintype U] [DecidableEq U] (b : Module.Basis U ℂ V) (f : U → ℝ) :
-    quditSubspace b f = setSubspace (b.tensorProduct b) (quditSet f) :=
-  rfl
+    quditSubspace b f = setSubspace (b.tensorProduct b) (quditSet f) := by
+  unfold quditSubspace; rfl
 
 /-- The union of two qudit sets generates the sum of their qudit subspaces (Table 9). -/
 theorem quditSubspace_sup {V U : Type*} [AddCommGroup V] [Module ℂ V]
@@ -182,8 +182,8 @@ def quantumLogicalEntropy {U : Type*} [Fintype U] [DecidableEq U] (ρ : Matrix U
 
 /-- Definitional unfolding of `quantumLogicalEntropy`. -/
 theorem quantumLogicalEntropy_def {U : Type*} [Fintype U] [DecidableEq U] (ρ : Matrix U U ℂ) :
-    quantumLogicalEntropy ρ = 1 - (Matrix.trace (ρ ^ 2)).re :=
-  rfl
+    quantumLogicalEntropy ρ = 1 - (Matrix.trace (ρ ^ 2)).re := by
+  unfold quantumLogicalEntropy; rfl
 
 /-- Every pure-state density matrix (`\rho^2 = \rho` and `\mathrm{tr}(\rho) = 1`) has zero
 quantum logical entropy (Section 7.5 and Table 10 of the source paper). -/
@@ -199,14 +199,14 @@ def pureStateMatrix {U : Type*} (ψ : U → ℂ) : Matrix U U ℂ :=
 
 /-- Definitional unfolding of `pureStateMatrix`. -/
 theorem pureStateMatrix_def {U : Type*} (ψ : U → ℂ) :
-    pureStateMatrix ψ = Matrix.of fun i j ↦ ψ i * star (ψ j) :=
-  rfl
+    pureStateMatrix ψ = Matrix.of fun i j ↦ ψ i * star (ψ j) := by
+  unfold pureStateMatrix; rfl
 
 /-- Entry evaluation of `pureStateMatrix ψ`. -/
 @[simp]
 theorem pureStateMatrix_apply {U : Type*} (ψ : U → ℂ) (i j : U) :
-    pureStateMatrix ψ i j = ψ i * star (ψ j) :=
-  rfl
+    pureStateMatrix ψ i j = ψ i * star (ψ j) := by
+  unfold pureStateMatrix; rfl
 
 /-- `pureStateMatrix ψ` is Hermitian for every vector `ψ : U → ℂ`. -/
 theorem pureStateMatrix_isHermitian {U : Type*} (ψ : U → ℂ) :
@@ -263,8 +263,8 @@ def projMatrixC {α : Type*} [DecidableEq α] (S : Finset α) : Matrix α α ℂ
 
 /-- Definitional unfolding of `projMatrixC`. -/
 theorem projMatrixC_def {α : Type*} [DecidableEq α] (S : Finset α) :
-    projMatrixC S = Matrix.diagonal fun a ↦ if a ∈ S then 1 else 0 :=
-  rfl
+    projMatrixC S = Matrix.diagonal fun a ↦ if a ∈ S then 1 else 0 := by
+  unfold projMatrixC; rfl
 
 /-- Entry evaluation of `projMatrixC S`. -/
 @[simp]
@@ -303,8 +303,8 @@ noncomputable def obsQuantumLogicalEntropy {U : Type*} [Fintype U] [DecidableEq 
 /-- Definitional unfolding of `obsQuantumLogicalEntropy`. -/
 theorem obsQuantumLogicalEntropy_def {U : Type*} [Fintype U] [DecidableEq U]
     (f : U → ℝ) (ρ : Matrix U U ℂ) :
-    obsQuantumLogicalEntropy f ρ = (Matrix.trace (projMatrixC (quditSet f) * (ρ ⊗ₖ ρ))).re :=
-  rfl
+    obsQuantumLogicalEntropy f ρ = (Matrix.trace (projMatrixC (quditSet f) * (ρ ⊗ₖ ρ))).re := by
+  unfold obsQuantumLogicalEntropy; rfl
 
 /-- Joint quantum logical entropy `h(F, G : \psi)` of two commuting observables with simultaneous
 eigenvalue functions `f, g : U → ℝ` (Table 10 of the source paper). -/
@@ -410,8 +410,9 @@ theorem quantumLuders_def {U : Type*} [Fintype U] [DecidableEq U]
     (f : U → ℝ) (ρ : Matrix U U ℂ) :
     quantumLuders f ρ =
       ∑ φ ∈ univ.image f,
-        projMatrixC (univ.filter fun u ↦ f u = φ) * ρ * projMatrixC (univ.filter fun u ↦ f u = φ) :=
-  rfl
+        projMatrixC (univ.filter fun u ↦ f u = φ) * ρ *
+          projMatrixC (univ.filter fun u ↦ f u = φ) := by
+  unfold quantumLuders; rfl
 
 /-- Entrywise characterization of `quantumLuders f ρ`: entries with `f j = f k` are preserved
 and off-diagonal qudit entries (`f j ≠ f k`) are zeroed (decohered). -/

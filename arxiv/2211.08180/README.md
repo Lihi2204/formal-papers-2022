@@ -1,9 +1,11 @@
 # Divisible Linear Rank Metric Codes (`arXiv:2211.08180`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record discrepancies between the compiled LaTeX source
-`main.tex` (`arXiv:2211.08180v1`) and the formalized statements in
+`main.tex` (`arXiv:2211.08180v2`) and the formalized statements in
 `Papers/arxiv_2211_08180/`.
 
 1. **Theorem 2.2 (`main.tex:214-224`,
@@ -60,7 +62,7 @@ The notes below record discrepancies between the compiled LaTeX source
 - **Title**: *Divisible Linear Rank Metric Codes*
 - **Author(s)**: Olga Polverino, Paolo Santonastaso, John Sheekey, Ferdinando Zullo
 - **Copyright**: Copyright © 2022–2023 Olga Polverino, Paolo Santonastaso, John Sheekey, Ferdinando Zullo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.08180 (`arXiv:2211.08180v1`); DOI: https://doi.org/10.1109/tit.2023.3241780; IEEE Transactions on Information Theory
+- **Source**: https://arxiv.org/abs/2211.08180 (`arXiv:2211.08180v2`); DOI: https://doi.org/10.1109/tit.2023.3241780; IEEE Transactions on Information Theory
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

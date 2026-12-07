@@ -1,5 +1,7 @@
 # Reconfigurable Intelligent Surfaces Relying on Non-Diagonal Phase Shift Matrices (`arXiv:2203.08184v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Qingchao Li, Mohammed El-Hajjar, Ibrahim Hemadeh, Arman Shojaeifard, Alain A. M. Mourad, Bruno Clerckx, and Lajos Hanzo, *"Reconfigurable Intelligent Surfaces Relying on Non-Diagonal Phase Shift Matrices"* ([arXiv:2203.08184v1](https://arxiv.org/abs/2203.08184)), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

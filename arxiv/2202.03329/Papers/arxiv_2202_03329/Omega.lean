@@ -25,7 +25,7 @@ import Mathlib.Analysis.Convex.PathConnected
 
 Lean 4 formalization (under standard Lean axioms) of the $B_\omega$ and $A_\omega$ bivariate
 power-series expansions, Theorem 3.2 (`excess_parts_aOmega_bOmega`), the four proof derivatives,
-and Corollaries 3.4 and 3.5 (`arXiv:2202.03329v1`, Section 3).
+and Corollaries 3.4 and 3.5 (`arXiv:2202.03329v2`, Section 3).
 
 ## Formalization Notes
 

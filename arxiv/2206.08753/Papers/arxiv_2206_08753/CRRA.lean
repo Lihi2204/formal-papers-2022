@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei N. Soklakov, "Information Geometry
-   of Risks and Returns", arXiv:2206.08753 (v1), https://arxiv.org/abs/2206.08753. Original
+   of Risks and Returns", arXiv:2206.08753 (v3), https://arxiv.org/abs/2206.08753. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Formalization in Lean 4 under standard Lean axioms of the constant relative risk aversion (CRRA)
 specialization of the pure investment problem in Andrei N. Soklakov, *Information Geometry of
-Risks and Returns* (`arXiv:2206.08753v1`, 2022): the isoelastic utility family `crraUtility R`
+Risks and Returns* (`arXiv:2206.08753v3`, 2022): the isoelastic utility family `crraUtility R`
 with constant Arrow–Pratt relative risk aversion `R`, explicit optimality and `m`-a.e. uniqueness
 of the CRRA payoff `F_R = f^(1/R) / Price[f^(1/R)]` (including `crraProduct`), payoff elasticity
 `d ln F_R / d ln f = 1 / R`, logarithmic-utility optimality of likelihood products (`R = 1`), and

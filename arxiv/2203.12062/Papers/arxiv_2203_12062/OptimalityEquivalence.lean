@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anushri Dixit, Mohamadreza Ahmadi, and Joel W. Burdick, "Distributionally Robust Model Predictive
-Control with Total Variation Distance", arXiv:2203.12062 (v1), https://arxiv.org/abs/2203.12062.
+Control with Total Variation Distance", arXiv:2203.12062 (v3), https://arxiv.org/abs/2203.12062.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -11,12 +11,12 @@ See README.md. -/
 public import Papers.arxiv_2203_12062.MainTheorem
 
 /-!
-# Min-Min Optimality Equivalence for Distributionally Robust MPC (`arXiv:2203.12062v1`)
+# Min-Min Optimality Equivalence for Distributionally Robust MPC (`arXiv:2203.12062v3`)
 
 Formalization of the min-min optimality equivalence proof of Theorem 1 in
 Section 4 (`MPC reformulation`) of Anushri Dixit, Mohamadreza Ahmadi, and Joel W. Burdick,
 *Distributionally Robust Model Predictive Control with Total Variation Distance*
-(`arXiv:2203.12062v1`, `main.tex`), together with a non-vacuity
+(`arXiv:2203.12062v3`, `main.tex`), together with a non-vacuity
 witness on a coupled 2-state linear system.
 
 ## Main declarations

@@ -28,12 +28,12 @@ import Mathlib.Topology.MetricSpace.Contracting
 Formalization of the logarithmic-coordinate reformulation, weighted Banach space
 `𝒮ℒ_{t₀, δt}`, contraction mapping `Φ` (`meanFieldPhi`), local Picard–Lindelöf
 existence (`exists_local_logMeanFieldSol`), moment propagation and Grönwall growth bound
-(`logMeanFieldSol_moment_and_growth`, Eq. (24)), and uniqueness on `[0, T]`
+(`logMeanFieldSol_moment_and_growth`, Eq. (31)), and uniqueness on `[0, T]`
 (`logMeanFieldSol_unique_on_Icc`) from Section 3.2 of Della Noce and Cournède
 (`arXiv:2207.01748`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped NNReal Topology
@@ -43,12 +43,15 @@ namespace Papers.arxiv_2207_01748
 noncomputable section
 
 /-- Phase-space point `(s, x, S, γ)` or `(r, x, S, γ)` in `ℝ × ℝ² × ℝ × ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev WPoint := ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ
 
 /-- Borel measure on `WPoint`. -/
+@[nolint defsWithUnderscore]
 abbrev WMeas := Measure WPoint
 
 /-- Continuous clamping retraction onto `ThetaSet sₘ Rₘ γₘ`. -/
+@[nolint defsWithUnderscore]
 def retractTheta (sₘ Rₘ γₘ : ℝ) (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hγₘ : 0 < γₘ)
     (θ : EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) : ThetaSet sₘ Rₘ γₘ :=
   ⟨(θ.1, max sₘ (min (sₘ * Real.exp Rₘ) θ.2.1), max 0 (min γₘ θ.2.2)), by
@@ -71,7 +74,8 @@ lemma retractTheta_of_mem {sₘ Rₘ γₘ : ℝ} (hsₘ : 0 < sₘ) (hRₘ : 0 
     simp [retractTheta, min_eq_right hθ.2.2, max_eq_right hθ.2.1]
 
 /-- Initial logarithmic-size distribution `ν₀ = (log(s / sₘ), θ)# μ₀` (`schneider_article.tex`,
-Eq. (19)). -/
+line 563). -/
+@[expose, nolint defsWithUnderscore]
 def logInitialMeasure (sₘ : ℝ)
     (μ₀ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) :
     Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) :=
@@ -87,7 +91,7 @@ lemma measurable_logCoords (sₘ : ℝ) :
     Measurable (fun z : WPoint ↦ (Real.log (z.1 / sₘ), z.2)) :=
   (Real.measurable_log.comp (measurable_fst.div_const sₘ)).prodMk measurable_snd
 
-instance isProbabilityMeasure_logInitialMeasure (sₘ : ℝ)
+@[expose] instance isProbabilityMeasure_logInitialMeasure (sₘ : ℝ)
     (μ₀ : ProbabilityMeasure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) :
     IsProbabilityMeasure (logInitialMeasure sₘ μ₀) :=
   ⟨by rw [logInitialMeasure, Measure.map_apply (measurable_logCoords sₘ) MeasurableSet.univ]; simp⟩
@@ -99,11 +103,13 @@ lemma logInitialMeasure_sq_integrable (sₘ : ℝ) {μ₀ : ProbabilityMeasure W
     integrable_map_measure (by fun_prop) (measurable_logCoords sₘ).aemeasurable]
   exact hμ₀_int
 
-/-- First weighted moment `R₁(ν) = ∫ (1 + |r|) dν` (`schneider_article.tex`, Eq. (23)). -/
+/-- First weighted moment `R₁(ν) = ∫ (1 + |r|) dν` (`schneider_article.tex`, line 649). -/
+@[expose, nolint defsWithUnderscore]
 def weightedMoment1 (ν : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) : ℝ :=
   ∫ w, (1 + |w.1|) ∂ν
 
-/-- Second weighted moment `R₂(ν) = ∫ (1 + |r|)² dν` (`schneider_article.tex`, Eq. (23)). -/
+/-- Second weighted moment `R₂(ν) = ∫ (1 + |r|)² dν` (`schneider_article.tex`, line 649). -/
+@[expose, nolint defsWithUnderscore]
 def weightedMoment2 (ν : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) : ℝ :=
   ∫ w, (1 + |w.1|) ^ 2 ∂ν
 
@@ -184,15 +190,18 @@ private lemma logCompetitionPotential_lipschitz_global {Rₘ σᵣ : ℝ} (σₓ
 
 /-- Domain `[t₀ - δt, t₀ + δt] × ℝ × Θ` for the local contraction (`schneider_article.tex`,
 §3.2). -/
+@[nolint defsWithUnderscore]
 abbrev WeightedDomain (t₀ δt sₘ Rₘ γₘ : ℝ) : Type :=
   Icc (t₀ - δt) (t₀ + δt) × ℝ × ThetaSet sₘ Rₘ γₘ
 
 /-- Weighted Banach space `𝒮ℒ_{t₀,δt}` (`r^* = 1`) represented isometrically as
 `BoundedContinuousFunction (WeightedDomain t₀ δt sₘ Rₘ γₘ) ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev SLSpace (t₀ δt sₘ Rₘ γₘ : ℝ) : Type :=
   BoundedContinuousFunction (WeightedDomain t₀ δt sₘ Rₘ γₘ) ℝ
 
 /-- Evaluation `(1 + |r|) f(t, r, θ)` of `f ∈ SLSpace`. -/
+@[nolint defsWithUnderscore]
 def slEval {t₀ δt sₘ Rₘ γₘ : ℝ} (f : SLSpace t₀ δt sₘ Rₘ γₘ)
     (p : WeightedDomain t₀ δt sₘ Rₘ γₘ) : ℝ := (1 + |p.2.1|) * f p
 
@@ -202,6 +211,7 @@ private lemma abs_slEval_le {t₀ δt sₘ Rₘ γₘ : ℝ} (f : SLSpace t₀ �
   exact mul_le_mul_of_nonneg_right (f.norm_coe_le_norm p) (by positivity)
 
 /-- Constant extension of `slEval f` in time outside `[t₀ - δt, t₀ + δt]`. -/
+@[nolint defsWithUnderscore]
 def slExtend {t₀ δt sₘ Rₘ γₘ : ℝ} (hδt : 0 < δt) (f : SLSpace t₀ δt sₘ Rₘ γₘ)
     (t r : ℝ) (θ : ThetaSet sₘ Rₘ γₘ) : ℝ :=
   slEval f (⟨max (t₀ - δt) (min (t₀ + δt) t),
@@ -230,6 +240,7 @@ private lemma abs_slExtend_sub_le {t₀ δt sₘ Rₘ γₘ : ℝ} (hδt : 0 < �
   rw [h]; exact abs_slExtend_le hδt (f₁ - f₂) t r θ
 
 /-- Optional box clamping `[0, Rₘ]` (`clamp = false` is the unclamped Theorem 1 equation). -/
+@[expose, nolint defsWithUnderscore]
 def clampBoxVal (clamp : Bool) (Rₘ r : ℝ) : ℝ := if clamp then max 0 (min Rₘ r) else r
 
 lemma clampBoxVal_def (clamp : Bool) (Rₘ r : ℝ) :
@@ -258,7 +269,8 @@ lemma continuous_clampBoxVal (clamp : Bool) (Rₘ : ℝ) :
   · change Continuous (fun r : ℝ ↦ max 0 (min Rₘ r)); fun_prop
 
 /-- Logarithmic-size mean-field competition index `𝒞_r(ρ, t, r₀, θ)` (`schneider_article.tex`,
-Eq. (19)). -/
+Eq. (24)). -/
+@[expose, nolint defsWithUnderscore]
 def logMeanFieldCompetitionIndex (clamp : Bool) (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hγₘ : 0 < γₘ)
     (ν : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ))
@@ -277,7 +289,8 @@ lemma logMeanFieldCompetitionIndex_def (clamp : Bool) (sₘ Rₘ σᵣ σₓ γ�
         ‖θ.1.1 - w'.2.1‖ ∂ν :=
   rfl
 
-/-- Right-hand side of the logarithmic-size mean-field ODE (`schneider_article.tex`, Eq. (19)). -/
+/-- Right-hand side of the logarithmic-size mean-field ODE (`schneider_article.tex`, Eq. (24)). -/
+@[expose, nolint defsWithUnderscore]
 def logMeanFieldRhs (clamp : Bool) (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hγₘ : 0 < γₘ)
     (ν : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ))
@@ -296,15 +309,18 @@ lemma logMeanFieldRhs_def (clamp : Bool) (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
   rfl
 
 /-- Shorthand for `retractTheta`. -/
+@[nolint defsWithUnderscore]
 abbrev rTh (sₘ Rₘ γₘ : ℝ) (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hγₘ : 0 < γₘ) :=
   retractTheta sₘ Rₘ γₘ hsₘ hRₘ hγₘ
 
 /-- Shorthand for `logMeanFieldRhs`. -/
+@[nolint defsWithUnderscore]
 abbrev Rhs (clamp : Bool) (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hγₘ : 0 < γₘ) :=
   logMeanFieldRhs clamp sₘ Rₘ σᵣ σₓ γₘ hsₘ hRₘ hγₘ
 
 /-- Shorthand for `logMeanFieldCompetitionIndex`. -/
+@[nolint defsWithUnderscore]
 abbrev CIdx (clamp : Bool) (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hγₘ : 0 < γₘ) :=
   logMeanFieldCompetitionIndex clamp sₘ Rₘ σᵣ σₓ γₘ hsₘ hRₘ hγₘ
@@ -719,7 +735,8 @@ private lemma meanFieldPhi_norm_bound (clamp : Bool) (sₘ Rₘ σᵣ σₓ γ�
         linarith
     _ = _ := by ring
 
-/-- Contraction operator `Φ` on `𝒮ℒ_{t₀,δt}` (`schneider_article.tex`, Eqs. (21)–(23)). -/
+/-- Contraction operator `Φ` on `𝒮ℒ_{t₀,δt}` (`schneider_article.tex`, Eq. (26)). -/
+@[nolint defsWithUnderscore]
 def meanFieldPhi (clamp : Bool) (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hγₘ : 0 < γₘ)
     {ν : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)} [IsProbabilityMeasure ν]
@@ -843,7 +860,7 @@ theorem exists_local_logMeanFieldSol (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     rw [slExtend_of_mem hδt f_fix.1 ht, slEval]; dsimp only
     rw [mul_comm (1 + |r₀|), hmul]
 
-/-! ### Moment propagation, Grönwall growth bound (Eq. (24)), uniqueness, and global `r_∞` -/
+/-! ### Moment propagation, Grönwall growth bound (Eq. (31)), uniqueness, and global `r_∞` -/
 
 private lemma integral_gronwall_le {T u₀ a b : ℝ} (hT : 0 ≤ T) (hb : 0 < b) {u : ℝ → ℝ}
     (hu : ContinuousOn u (Icc 0 T))
@@ -893,6 +910,7 @@ private lemma integral_gronwall_le {T u₀ a b : ℝ} (hT : 0 ≤ T) (hb : 0 < b
   rw [hrew] at hmul; linarith [hineq t ht, hY_eq t ht]
 
 /-- Time-clamped flow `t ↦ r(max 0 (min T t), r₀, θ)` used for uniqueness on `[0, T]`. -/
+@[expose, nolint defsWithUnderscore]
 def timeClamp {sₘ Rₘ γₘ : ℝ} (T : ℝ) (r : ℝ → ℝ → ThetaSet sₘ Rₘ γₘ → ℝ)
     (t r₀ : ℝ) (θ : ThetaSet sₘ Rₘ γₘ) : ℝ := r (max 0 (min T t)) r₀ θ
 
@@ -940,7 +958,7 @@ lemma integrable_fst_sq_map (sₘ Rₘ _σᵣ _σₓ γₘ : ℝ)
     simpa only [sq] using mul_self_le_mul_self (abs_nonneg _) h1
   linarith [show (C * (1 + |w.1|)) ^ 2 = C ^ 2 * (1 + |w.1|) ^ 2 by ring]
 
-/-- Moment propagation and Grönwall growth bound (Eq. (24)) on `[0, T]`. -/
+/-- Moment propagation and Grönwall growth bound (Eq. (31)) on `[0, T]`. -/
 theorem logMeanFieldSol_moment_and_growth (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hγₘ : 0 < γₘ) (clamp : Bool)
     {ν₀ : WMeas} [IsProbabilityMeasure ν₀] (hsq : Integrable (fun w ↦ w.1 ^ 2) ν₀)
@@ -1162,7 +1180,7 @@ theorem logMeanFieldSol_moment_and_growth (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
             positivity [hRₘ, hint_w1_nn]
           nlinarith [abs_nonneg r₀]
 
-/-- Uniqueness of solutions to Eq. (20) on `[0, T]`. -/
+/-- Uniqueness of solutions to Eq. (25) on `[0, T]`. -/
 theorem logMeanFieldSol_unique_on_Icc (sₘ Rₘ σᵣ σₓ γₘ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ) (hγₘ : 0 < γₘ) (clamp : Bool)
     {ν₀ : WMeas} [IsProbabilityMeasure ν₀] (hsq : Integrable (fun w ↦ w.1 ^ 2) ν₀)

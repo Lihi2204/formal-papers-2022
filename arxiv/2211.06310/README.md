@@ -1,13 +1,15 @@
 # Reference Governor Design in the Presence of Uncertain Polynomial Constraints
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory and longitudinal aircraft control example from
 Rick Schieni, Chengwei Zhao, Michael Malisoff, and Laurent Burlion, *"Reference Governor Design in
-the Presence of Uncertain Polynomial Constraints"* (`arXiv:2211.06310v1`).
+the Presence of Uncertain Polynomial Constraints"* (`arXiv:2211.06310v2`).
 
 ## Formalization Notes
 
 The notes below record four minor typographical discrepancies identified in the compiled LaTeX
-source `Main.tex` (`arXiv:2211.06310v1`) during formalization,
+source `Main.tex` (`arXiv:2211.06310v2`) during formalization,
 together with the amended formulations used in the Lean 4 modules and compiling counterexamples.
 
 ### 1. Kronecker Power Dimension $n_x^p$ vs. $p n_x$ (Section 2.1, Eqs. (2) and (4))
@@ -76,7 +78,7 @@ together with the amended formulations used in the Lean 4 modules and compiling 
 - **Title**: *Reference Governor Design in the Presence of Uncertain Polynomial Constraints*
 - **Author(s)**: Rick Schieni, Chengwei Zhao, Michael Malisoff, Laurent Burlion
 - **Copyright**: Copyright © 2022 Rick Schieni, Chengwei Zhao, Michael Malisoff, Laurent Burlion (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.06310 (`arXiv:2211.06310v1`); arXiv eess.SY (2022)
+- **Source**: https://arxiv.org/abs/2211.06310 (`arXiv:2211.06310v2`); arXiv eess.SY (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -85,11 +87,11 @@ together with the amended formulations used in the Lean 4 modules and compiling 
 
 All definitions, algebraic identities, invariance and inner-approximation theorems, reference
 governor feasibility and exponential convergence results, and the analytical derivations of the
-Section 4 aircraft example from `Main.tex` (`arXiv:2211.06310v1`)
+Section 4 aircraft example from `Main.tex` (`arXiv:2211.06310v2`)
 are formalized and proved in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`).
 
-- **Mathematical scope**: Covers Sections 2.1–2.2, 3.1–3.3, and 4 of `arXiv:2211.06310v1`,
+- **Mathematical scope**: Covers Sections 2.1–2.2, 3.1–3.3, and 4 of `arXiv:2211.06310v2`,
   including four minor typographical corrections documented with compiling counterexamples in
   `## Formalization Notes`.
 - **Numerical simulation figures & solver iteration counts**: Section 4 also displays four

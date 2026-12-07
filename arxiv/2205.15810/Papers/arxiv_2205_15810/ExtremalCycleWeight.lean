@@ -29,9 +29,9 @@ import Mathlib.Tactic.Ring
 import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
-# Extremal Cycle Weight Bound $\beta(k) = 1/k^k$ (Theorem 2 of `arXiv:2205.15810v1`)
+# Extremal Cycle Weight Bound $\beta(k) = 1/k^k$ (Theorem 2 of `arXiv:2205.15810v2`)
 
-Formalizes Section 3 of Lv, Győri, He, Salia, Tompkins, and Zhu (`arXiv:2205.15810v1`):
+Formalizes Section 3 of Lv, Győri, He, Salia, Tompkins, and Zhu (`arXiv:2205.15810v2`):
 - Compactness existence of an optimal probability edge weighting on $K_n$;
 - Lemma 2 (`\ref{lemma_main}`) for $k \ge 3$ (`eq_edgePathWeight_of_isMaximizer`), together with an
   explicit counterexample on $K_3$ showing that Lemma 2 fails for $k = 2$
@@ -270,7 +270,7 @@ private lemma subgraphEdgeProd_perturb_cases {V : Type*} [Finite V]
     unfold perturbTwoEdges
     rw [ite_eq_right hne1, ite_eq_right hne2]
 
-/-- **Lemma 2 (`\ref{lemma_main}` in `arXiv:2205.15810v1`) for `3 ≤ k`**: if `w` maximizes
+/-- **Lemma 2 (`\ref{lemma_main}` in `arXiv:2205.15810v2`) for `3 ≤ k`**: if `w` maximizes
 $\sum_{C_k \subseteq K_n} p_w(C_k)$ over probability edge weights on $K_n$, then any two distinct
 edges $e_1, e_2$ with $w(e_1) > 0$ and $w(e_2) > 0$ satisfy $f(k, e_1) = f(k, e_2)$. -/
 theorem eq_edgePathWeight_of_isMaximizer {n k : ℕ} (hk : 3 ≤ k)
@@ -478,7 +478,7 @@ theorem eq_edgePathWeight_of_isMaximizer {n k : ℕ} (hk : 3 ≤ k)
     mul_left_cancel₀ hw₂.ne' hf₂
   rw [← h1_eq, ← h2_eq, hB_eq]
 
-/-- Counterexample to Lemma 2 (`\ref{lemma_main}` in `arXiv:2205.15810v1`) when `k = 2`: on `K_3`,
+/-- Counterexample to Lemma 2 (`\ref{lemma_main}` in `arXiv:2205.15810v2`) when `k = 2`: on `K_3`,
 every probability edge weight `w` achieves
 `weightedCopySum (⊤ : SimpleGraph (Fin 3)) w (cycleGraph 2) = 1`,
 so `w` with `w(01) = 2/3`, `w(12) = 1/3`, `w(02) = 0` is a global maximizer with two positive-weight
@@ -905,7 +905,7 @@ private lemma greedy_budget_le_one {V : Type*} [Fintype V] {k : ℕ} (hk : 3 ≤
           hw.1 e (mem_edgeFinset.mp he)
     _ = 1 := by rw [← totalEdgeWeight_eq_sum_edgeFinset]; exact hw.2
 
-/-- **Core Case 1 / Case 2 bound of Theorem 2 (`\ref{thm1}` in `arXiv:2205.15810v1`)**:
+/-- **Core Case 1 / Case 2 bound of Theorem 2 (`\ref{thm1}` in `arXiv:2205.15810v2`)**:
 for any `3 ≤ k ≤ n` and any probability edge-weight maximizer `w` on `K_n`,
 $\sum_{C_k \subseteq K_n} p_w(C_k) \le 1/k^k$. -/
 theorem weightedCopySum_cycleGraph_le_inv_pow_of_isMaximizer {n k : ℕ} (hk : 3 ≤ k) (hkn : k ≤ n)
@@ -1202,7 +1202,7 @@ theorem weightedCopySum_cycleGraph_le_inv_pow_of_isMaximizer {n k : ℕ} (hk : 3
           congr 2
           omega
 
-/-- **Theorem 2 (`\ref{thm1}` in `arXiv:2205.15810v1`) — upper bound for every finite vertex set**:
+/-- **Theorem 2 (`\ref{thm1}` in `arXiv:2205.15810v2`) — upper bound for every finite vertex set**:
 for every `k ≥ 3`, every finite vertex type `V`, and every probability edge weighting `w` on
 `K_V`, $\sum_{C_k \subseteq K_V} p_w(C_k) \le 1/k^k$. -/
 theorem weightedCopySum_cycleGraph_le_inv_pow {V : Type*} [Finite V] {k : ℕ} (hk : 3 ≤ k)
@@ -1374,7 +1374,7 @@ theorem weightedCopySum_cycleGraph_le_inv_pow {V : Type*} [Finite V] {k : ℕ} (
     rw [hzero]
     positivity
 
-/-- **Theorem 2 (`\ref{thm1}` in `arXiv:2205.15810v1`) — exact supremum**:
+/-- **Theorem 2 (`\ref{thm1}` in `arXiv:2205.15810v2`) — exact supremum**:
 for every `k ≥ 3`, $\beta(k) = 1/k^k$. -/
 theorem cycleWeightSup_eq_inv_pow {k : ℕ} (hk : 3 ≤ k) :
     cycleWeightSup k = 1 / (k : ℝ) ^ k :=

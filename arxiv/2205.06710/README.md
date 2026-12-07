@@ -1,5 +1,7 @@
 # Linesearch Newton-CG Methods for Convex Optimization with Noise (`arXiv:2205.06710`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stefania Bellavia, Eugenio Fabrizi, and Benedetta Morini, *"Linesearch Newton-CG methods for convex optimization with noise"*, [`arXiv:2205.06710`](https://arxiv.org/abs/2205.06710) (`arXiv:2205.06710v1`, submitted 2022-05-13).
 
 All definitions, lemmas, propositions, theorems, and corollaries are formalized in Lean 4 under `namespace Papers.arxiv_2205_06710` using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

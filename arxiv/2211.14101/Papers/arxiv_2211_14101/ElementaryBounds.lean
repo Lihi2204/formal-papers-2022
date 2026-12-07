@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Moon–Moser Theorem, Partiteness, and General $A$-Transversal Observations
 
 Formalization under standard Lean axioms of three foundational parts of Barát–Gerbner–Halfpap
-(`arXiv:2211.14101v1`):
+(`arXiv:2211.14101v2`):
 
 1. **Moon–Moser–Miller–Muller theorem**: `G.misCount ≤ moonMoserNat |V|`, the exponential bound
    `(G.misCount : ℝ) ≤ 3 ^ (|V| / 3)`, matching extremal graphs, `misMax n = moonMoserNat n`, and
@@ -55,7 +55,7 @@ Formalization under standard Lean axioms of three foundational parts of Barát�
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2211.14101v1`):
+- `main.tex` (`arXiv:2211.14101v2`):
   - Section 1 Moon–Moser bound and  (`misCount_le_three_rpow_div_three`,
     `misMax_eq_moonMoserNat`, `cast_misMax_eq_moonMoserBound`).
   - Section 1 `{1}`-transversal partiteness remark

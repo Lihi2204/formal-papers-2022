@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charles Millard, Mark Chiew, Jared Tanner,
    Aaron T. Hess, Boris Mailhe, "Tuning-free multi-coil compressed sensing MRI with Parallel
-   Variable Density Approximate Message Passing (P-VDAMP)", arXiv:2203.04180 (v1),
+   Variable Density Approximate Message Passing (P-VDAMP)", arXiv:2203.04180 (v3),
    https://arxiv.org/abs/2203.04180. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ Density Approximate Message Passing (P-VDAMP).
 
 Corresponds to Section II-A (`sec:err_prop`, equations (1)–(3)) and the preliminary Appendix
 derivations (equations (9)–(11)) of `manuscript.tex`
-(`arXiv:2203.04180v1`).
+(`arXiv:2203.04180v3`).
 
 ## Formalization Notes
 

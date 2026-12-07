@@ -11,10 +11,10 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 implied. See README.md. -/
 
 public import Papers.arxiv_2202_14008.AronssonDefs
-public import Papers.arxiv_2202_14008.MethodOfCharacteristics
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Taylor
+import Papers.arxiv_2202_14008.MethodOfCharacteristics
 
 /-!
 # Crandall Hamilton–Jacobi Test Functions and Competitor Neighborhoods
@@ -40,13 +40,13 @@ open connected competitor neighborhood `N_ε` (`competitorNbd`) with boundary ma
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2202.14008v2), Section 3, Step 2
-  (`\label{lemmacrandall}`, lines 722–765): `lemma_crandall`.
-- Step 3 (`\eqref{stimataylor}`, `\eqref{contradue}`, lines 767–794):
+- `main.tex` (arXiv:2202.14008v1), Section 3, Step 2
+  (Lemma 3.2, lines 722–765): `lemma_crandall`.
+- Step 3 (Eq. (3.7), Eq. (3.8), lines 767–794):
   `exists_taylor_lower_bound_crandall`, `competitorNbd` and its API.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped ContDiff Matrix RealInnerProductSpace
@@ -167,7 +167,7 @@ end Helpers
 
 /-! ### Lemma 3.2: Horizontal Crandall Hamilton–Jacobi Family -/
 
-/-- **Lemma 3.2 (`\label{lemmacrandall}`)**: Given `U` open containing `0`, `0 < R₁` with
+/-- **Lemma 3.2**: Given `U` open containing `0`, `0 < R₁` with
 `closedBall 0 R₁ ⊆ U`, `C²` vector fields `X` (`ConditionX2 X U`), a `C²` nonnegative Hamiltonian
 `f` (`ConditionF1 U f`), and `φ ∈ C²(U)` with strict Aronsson positivity `0 < aronssonEval X f φ 0`,
 there exist `0 < R₂ < R₁`, `ε₁ > 0`, `μ > 0`, and a family `Ψ : ℝ → ℝⁿ → ℝ` jointly continuous on
@@ -225,7 +225,7 @@ theorem lemma_crandall {m n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} (hU : 
 
 /-! ### Step 3: Uniform Second-Order Taylor Lower Bound -/
 
-/-- **Step 3 Taylor quadratic lower bound (`\eqref{stimataylor}`)**: Given `Ψ` from
+/-- **Step 3 Taylor quadratic lower bound (Eq. (3.7))**: Given `Ψ` from
 `lemma_crandall`, there exists `0 < R₃ < R₂` (`closedBall 0 R₃ ⊆ ball 0 R₂`) such that
 for all `ε ∈ [0, ε₁]` and `x ∈ closedBall 0 R₃ \ {0}`, `φ x - ε + μ * ‖x‖² < Ψ ε x`. -/
 theorem exists_taylor_lower_bound_crandall {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))}
@@ -489,7 +489,7 @@ section CompetitorNbd
 
 /-- The open connected competitor neighborhood `N_ε` in Step 3 of Theorem 3.1:
 the connected component of `{x ∈ ball 0 R₃ | Ψ ε x < u x}` containing `0`. -/
-noncomputable def competitorNbd {n : ℕ} (u : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def competitorNbd {n : ℕ} (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (Ψ : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) (R₃ ε : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   connectedComponentIn {x ∈ ball 0 R₃ | Ψ ε x < u x} 0
 
@@ -540,7 +540,7 @@ lemma isOpen_competitorNbd (hΨ_cont : ContinuousOn (Ψ ε) (ball 0 R₃))
     (convex_ball y r).isPreconnected.subset_connectedComponentIn (mem_ball_self hr) hball
   rwa [← connectedComponentIn_eq hy] at hsub
 
-/-- `\eqref{contradue}`: `N_ε ⊆ ball 0 (Real.sqrt (ε / μ))` when `u ≤ φ` on `closedBall 0 R₁`,
+/-- Eq. (3.8): `N_ε ⊆ ball 0 (Real.sqrt (ε / μ))` when `u ≤ φ` on `closedBall 0 R₁`,
 `closedBall 0 R₃ ⊆ closedBall 0 R₁`, and the Taylor bound holds. -/
 lemma competitorNbd_subset_ball_sqrt (hR₃ : 0 < R₃)
     (hR₁_sub : closedBall (0 : EuclideanSpace ℝ (Fin n)) R₃ ⊆ closedBall 0 R₁)

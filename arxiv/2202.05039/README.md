@@ -1,5 +1,7 @@
 # Formalization of arXiv:2202.05039 — *Existence and uniqueness of solutions to Bogomol'nyi equations on graphs*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All definitions, lemmas, propositions, theorems, and the Section 4 unit-measure specialization in `BKMStouairxiv.tex` (`arXiv:2202.05039v2`) are formalized unconditionally using standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no mathematical divergences from the source statements. Minor strict generalizations—such as allowing arbitrary `k : ℕ`, `z : Fin k → V`, and `n : Fin k → ℕ` in the Bogomol'nyi equation, arbitrary `N : ℝ` in the reduced-equation lemmas, and omitting connectedness where it is not mathematically required (Lemmas 2.1, 2.2, 3.3, 3.4, and 3.7)—strictly strengthen the corresponding source statements.

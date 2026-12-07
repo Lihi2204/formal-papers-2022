@@ -1,5 +1,7 @@
 # Clumsy Packing of Polyominoes in Finite Space (`arXiv:2203.06675`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All main theorem, lemma, and corollary statements in Section 3 of *Clumsy Packing of Polyominoes in Finite Space* (`PolyPaperMarch2022.tex`, `arXiv:2203.06675`, submitted 2022-03-13) are mathematically true and proved unconditionally in Lean with standard Lean axioms. Below are two proof-step discrepancies in Section 3.3, one boundary qualification in the proof of the general free $L$-polyomino upper bound, and a counterexample to the conjectured bound in Section 4.2.
@@ -37,7 +39,7 @@ All main theorem, lemma, and corollary statements in Section 3 of *Clumsy Packin
 - **Title**: *Clumsy Packing of Polyominoes in Finite Space*
 - **Author(s)**: Emma Miller, Mitchel O'Connor, Nathan Shank
 - **Copyright**: Copyright © 2022 Emma Miller, Mitchel O'Connor, Nathan Shank (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.06675 (`arXiv:2203.06675`, submitted 2022-03-13); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2203.06675 (`arXiv:2203.06675v1`, submitted 2022-03-13); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

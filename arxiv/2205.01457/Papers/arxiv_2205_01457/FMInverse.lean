@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Shtoff, "Efficient algorithms for
-   implementing incremental proximal-point methods", arXiv:2205.01457 (v1),
+   implementing incremental proximal-point methods", arXiv:2205.01457 (v2),
    https://arxiv.org/abs/2205.01457. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -62,7 +62,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source erratum
 
-In `arXiv:2205.01457v1` Section 5.5.2 (Lemma 12 / `lem:fm_efficient_inv`), the literal step-size
+In `arXiv:2205.01457v2` Section 5.5.2 (Lemma 12 / `lem:fm_efficient_inv`), the literal step-size
 condition `η < 1 / max(‖a‖_∞^2, ‖a‖_2^2 - ‖a‖_∞^2)` permits `a = (28, 17, 17)`, `y = 1`, `s = 1`,
 `η = 1 / 833 < 1 / 784`, where the Sherman–Morrison denominator
 `1 - ∑_i η y s a_i^2 / (1 + η y s a_i^2)` vanishes and `s Ã + η⁻¹ I` is singular

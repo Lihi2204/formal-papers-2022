@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaan Ul Haque, Vivek Borkar,
-   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v1),
+   "Concentration bounds for SSP Q-learning for average cost MDPs", arXiv:2206.03328 (v2),
    https://arxiv.org/abs/2206.03328. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Coupled Two-Timescale Markov Stochastic Approximation Model
 
 Formalizes the coupled two-timescale stochastic approximation system with Markovian noise and
-martingale difference perturbations from Section 3 of `arXiv:2206.03328v1`, together with the
+martingale difference perturbations from Section 3 of `arXiv:2206.03328v2`, together with the
 step-size clocks, polynomial kernel `β_k(n)`, all-ones norm constant `κ(d)`, and timescale ratio
 `ε̄(n)`.
 
@@ -47,7 +47,7 @@ step-size clocks, polynomial kernel `β_k(n)`, all-ones norm constant `κ(d)`, a
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.03328v1`):
+* `main.tex` (`arXiv:2206.03328v2`):
   * Section 3 (lines 155–222): `Papers.«arxiv-2206.03328».CoupledMarkovSA` and associated
     step-size/clock quantities.
 -/

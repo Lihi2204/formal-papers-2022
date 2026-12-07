@@ -1,14 +1,16 @@
-# Hierarchical Beam Training for Extremely Large-Scale MIMO: From Far-Field to Near-Field (`arXiv:2212.14705v1`)
+# Hierarchical Beam Training for Extremely Large-Scale MIMO: From Far-Field to Near-Field (`arXiv:2212.14705v2`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms of Yu Lu, Zijian Zhang, and Linglong Dai, *Hierarchical Beam Training for Extremely Large-Scale MIMO: From Far-Field to Near-Field* (`arXiv:2212.14705v1`, `NF-WB-TCOM-onecolumn.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms of Yu Lu, Zijian Zhang, and Linglong Dai, *Hierarchical Beam Training for Extremely Large-Scale MIMO: From Far-Field to Near-Field* (`arXiv:2212.14705v2`, `NF-WB-TCOM-onecolumn.tex`).
 
 ## Formalization Notes
 
-The following two statement discrepancies were identified in the compiled source `NF-WB-TCOM-onecolumn.tex` (`arXiv:2212.14705v1`) during formalization in `Papers/arxiv_2212_14705/GerchbergSaxtonConvergence.lean`.
+The following two statement discrepancies were identified in the compiled source `NF-WB-TCOM-onecolumn.tex` (`arXiv:2212.14705v2`) during formalization in `Papers/arxiv_2212_14705/GerchbergSaxtonConvergence.lean`.
 
 ### 1. Non-strict vs. strict inequality in Lemma 1 ( / )
 
-- **Source location**: Section III-C, **Lemma 1** (line 443), and Appendix A, Eq. (lines 827–831) of `NF-WB-TCOM-onecolumn.tex` (`arXiv:2212.14705v1`).
+- **Source location**: Section III-C, **Lemma 1** (line 443), and Appendix A, Eq. (lines 827–831) of `NF-WB-TCOM-onecolumn.tex` (`arXiv:2212.14705v2`).
 - **Note**: In the prose of Lemma 1 ("not less than") and in Eq., the paper writes the strict inequality
   $$\|\hat{\bf v}_{(s)}(u,w) - \hat{\bf v}'_{(s)}(u,w)\|_2^2 > \|\hat{\bf v}_{(s+1)}(u,w) - \hat{\bf v}'_{(s)}(u,w)\|_2^2.$$
   From Eq., the difference between the two squared norms equals $2 \|\hat{\bf v}'_{(s)}(u,w)\|_2 (1 - \cos \phi)$, where $\phi$ is the angle between $\hat{\bf v}_{(s)}$ and $\hat{\bf v}'_{(s)}$. Whenever the algorithm reaches a stationary point $\hat{\bf v}_{(s+1)} = \hat{\bf v}_{(s)}$ ($\cos \phi = 1$) or $\hat{\bf v}'_{(s)} = {\bf 0}$, this difference is $0$ rather than strictly positive, so equality holds (consistent with Eq., which subsequently uses the non-strict bound $\le$).
@@ -19,7 +21,7 @@ The following two statement discrepancies were identified in the compiled source
 
 ### 2. Pseudoinverse isometry identity in the overcomplete polar-domain regime
 
-- **Source location**: Section III-C, Eqs.– (lines 455–478) of `NF-WB-TCOM-onecolumn.tex` (`arXiv:2212.14705v1`).
+- **Source location**: Section III-C, Eqs.– (lines 455–478) of `NF-WB-TCOM-onecolumn.tex` (`arXiv:2212.14705v2`).
 - **Note**: For an overcomplete polar-domain codebook ${\bf A} = [{\bf A}_1, {\bf A}_2] \in \mathbb{C}^{N \times S}$ ($S > N$) with unitary far-field submatrix ${\bf A}_1 \in \mathbb{C}^{N \times N}$, the paper writes ${\bf A}^{\dagger} = [({\bf A}^H)^{-1}, {\bf 0}_{(S-N)\times N}]$ and equates the codeword-plane error $E_{(s)}^0 = \|\hat{\bf v}_{(s+1)} - \hat{\bf v}'_{(s)}\|_2^2$ to the beam-pattern error $\|{\bf g}_{(s+1)} - {\bf g}'_{(s)}\|_2^2$ in Eq.. Because ${\bf A}^{\dagger} = ({\bf A} {\bf A}^H)^{-1} {\bf A} \in \mathbb{C}^{N \times S}$ satisfies ${\bf A}^{\dagger} {\bf A}^H \hat{\bf v}_{(s+1)} = \hat{\bf v}_{(s+1)}$ and ${\bf A}^{\dagger} {\bf g}'_{(s)} = \hat{\bf v}'_{(s)}$, we have
   $$\hat{\bf v}_{(s+1)} - \hat{\bf v}'_{(s)} = {\bf A}^{\dagger}({\bf g}_{(s+1)} - {\bf g}'_{(s)}).$$
   Since ${\bf A}^{\dagger} ({\bf A}^{\dagger})^H = ({\bf A} {\bf A}^H)^{-1} = ({\bf I}_N + {\bf A}_2 {\bf A}_2^H)^{-1}$, ${\bf A}^{\dagger}$ has singular values $(1 + \sigma_i({\bf A}_2)^2)^{-1/2} \le 1$ (with at least one singular value strictly less than $1$ whenever ${\bf A}_2 \ne {\bf 0}$) and an $(S - N)$-dimensional kernel $\ker({\bf A})$ when $S > N$. Hence ${\bf A}^{\dagger}$ is non-expansive ($\|{\bf A}^{\dagger}\|_{\mathrm{op}} \le 1$) rather than an isometry (note that $\|{\bf A}^{\dagger}\|_{\mathrm{op}}$ still equals $1$ when $0 < \operatorname{rank}({\bf A}_2) < N$, since $\sigma_N({\bf A}_2) = 0$). Consequently, $E_{(s)}^0 = \|{\bf g}_{(s+1)} - {\bf g}'_{(s)}\|_2^2$ holds in the square unitary regime (${\bf A}_2$ absent, ${\bf A}^H {\bf A} = {\bf A} {\bf A}^H = {\bf I}_N$), whereas $E_{(s)}^0 < \|{\bf g}_{(s+1)} - {\bf g}'_{(s)}\|_2^2$ and failure of $E_{(s+1)} \le E_{(s)}^0$ can occur when ${\bf A}_2 \ne {\bf 0}$ or $S > N$.
@@ -32,7 +34,7 @@ The following two statement discrepancies were identified in the compiled source
 - **Title**: *Hierarchical Beam Training for Extremely Large-Scale MIMO: From Far-Field to Near-Field*
 - **Author(s)**: Yu Lu, Zijian Zhang, Linglong Dai
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2212.14705 (`arXiv:2212.14705v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2212.14705 (`arXiv:2212.14705v2`); arXiv cs.IT (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,7 +56,7 @@ The following two statement discrepancies were identified in the compiled source
 - `Papers/arxiv_2212_14705/GerchbergSaxtonConvergence.lean`: Gerchberg–Saxton theoretical codeword algorithm (`Algorithm 1`), Lemma 1 and Appendix A unit-sphere projection geometry, monotone error chain, and formalization notes counterexamples (Section III & Appendix A).
 - `Papers/arxiv_2212_14705/PracticalCodewordAO.lean`: Alternating optimization practical hybrid codeword design (`Algorithm 2`), digital least-squares optimality, row-separable quantized phase updates, monotone descent, and search complexity bounds (Section IV).
 - `Papers/arxiv_2212_14705/HierarchicalBeamTraining.lean`: Near-field 2D hierarchical beam training (`Algorithm 3`), target-tracking correctness, $\mathcal{O}(\log U + \log S)$ overhead bound, and Table I numerical comparison (Section V & Section VI Table I).
-- `## Formalization Notes`: Formalization notes documenting two mathematical discrepancies in `arXiv:2212.14705v1` alongside their Lean counterexamples and amended statements.
+- `## Formalization Notes`: Formalization notes documenting two mathematical discrepancies in `arXiv:2212.14705v2` alongside their Lean counterexamples and amended statements.
 
 ## Building & Checking
 

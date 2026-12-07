@@ -26,7 +26,7 @@ the inertial, body-fixed, and surface reference frames and rotation matrices (Se
 axisymmetric Rayleigh–Ritz discretization, polar Legendre trial functions, Soedel spherical-shell
 frequency parameters, and Section 8.4 vibration modes (Sections 2.1 and 8.4), and the
 free-vibration surface kinematics (Section 2.2) of Mohamed A. Shabara and Ossama Abdelkhalik,
-*Dynamic modeling of the motions of variable-shape wave energy converters*, `arXiv:2210.17297v1`.
+*Dynamic modeling of the motions of variable-shape wave energy converters*, `arXiv:2210.17297v3`.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ free-vibration surface kinematics (Section 2.2) of Mohamed A. Shabara and Ossama
 
 ## Source correspondence
 
-* `Main_File.tex` (`arXiv:2210.17297v1`):
+* `Main_File.tex` (`arXiv:2210.17297v3`):
   - `\label{eq:Cummins}` (Section 1, lines 224–226): `scalarExcitationConv`, `scalarRadiationConv`,
     `scalarRadiationConv_eq_setIntegral_Iic`, `SatisfiesScalarCummins`.
   - `\label{eqXr}` (Section 1, lines 229–231): `SatisfiesRadiationStateSpace`,
@@ -82,7 +82,7 @@ free-vibration surface kinematics (Section 2.2) of Mohamed A. Shabara and Ossama
 ## Formalization Notes
 
 Three typographical discrepancies appear in the printed spherical-shell frequency and mode-ratio
-formulas of Section 2.1 (`arXiv:2210.17297v1`, lines 333–347) relative to Soedel's spherical-shell
+formulas of Section 2.1 (`arXiv:2210.17297v3`, lines 333–347) relative to Soedel's spherical-shell
 theory cited there (`soedel2005vibrations`) and the physical mode descriptions in Section 8.4:
 
 1. **Radial mode-shape amplitude ratio (`\label{eq:6}`, line 334 vs Section 8.4, line 1171)**:

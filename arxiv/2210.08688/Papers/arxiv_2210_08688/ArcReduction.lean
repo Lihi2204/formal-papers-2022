@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -76,13 +76,13 @@ constructions, and the matrix-reduction theorem for rational stacks:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 3:
-  - Proposition -> `Papers.arxiv_2210_08688.prop_arcEquation_reduction`,
+- `main.tex` (`arXiv:2210.08688v2`), Section 3:
+  - Proposition 3.7 -> `Papers.arxiv_2210_08688.prop_arcEquation_reduction`,
     `Papers.arxiv_2210_08688.prop_arcEquation_reduction_exact`
 
 ## Formalization Notes
 
-- In Proposition, the hypothesis written `\{\nu_i \mid i < k_0\} \subset
+- In Proposition 3.7, the hypothesis written `\{\nu_i \mid i < k_0\} \subset
   \mathrm{supp}(\psi)` is a typographical slip for `\{\nu_i \mid i < k_0\} \subseteq
   \mathrm{supp}(\Gamma)` (since `\psi` is existentially quantified in the conclusion with
   `\mathrm{supp}(\psi) = \mathrm{supp}(\Gamma) \setminus \{\nu_i \mid i < k_0\}`). Moreover, in
@@ -96,7 +96,7 @@ constructions, and the matrix-reduction theorem for rational stacks:
   `k_0 > 0`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -382,7 +382,7 @@ private lemma ArcFun.eval_sum_zsmul_subset_arc {κ ι : Type*} (φ : ArcFun κ) 
 
 /-- An arc function assigning `((↑) : ℝ → UnitAddCircle) '' Set.Ioo (c α - γ / 2) (c α + γ / 2)`
 for `α ∈ F` and `Set.univ` outside `F`. -/
-noncomputable def centeredArcFun {κ : Type*} [DecidableEq κ] (F : Finset κ)
+@[expose] noncomputable def centeredArcFun {κ : Type*} [DecidableEq κ] (F : Finset κ)
     (c : κ → ℝ) (γ : ℝ) (hγ0 : 0 < γ) : ArcFun κ where
   toFun α :=
     if α ∈ F then ((↑) : ℝ → UnitAddCircle) '' Set.Ioo (c α - γ / 2) (c α + γ / 2)
@@ -487,7 +487,7 @@ lemma mem_stackLayerUnion_iff (S : RationalStack κ) (g : ℕ → (κ →₀ ℤ
 /-- Pointwise rounding of $(K_n \cdot f(n))(\xi) \in \mathbb{Q}$ to $\mathbb{Z}^{(\kappa)}$ via
 numerator extraction; agrees with the exact integer sequence whenever $K_n \cdot f(n) \in
 \mathbb{Z}^{(\kappa)}$. -/
-noncomputable def arcSolverIntScale (K : ℕ → ℕ) (f : ℕ → (κ →₀ ℚ)) (n : ℕ) : κ →₀ ℤ :=
+@[expose] noncomputable def arcSolverIntScale (K : ℕ → ℕ) (f : ℕ → (κ →₀ ℚ)) (n : ℕ) : κ →₀ ℤ :=
   Finsupp.onFinset (f n).support (fun ξ ↦ ((K n : ℚ) * f n ξ).num) fun ξ hξ ↦ by
     by_contra hnot
     rw [Finsupp.notMem_support_iff.mp hnot, mul_zero, Rat.num_zero] at hξ
@@ -521,7 +521,7 @@ lemma mem_arcSolverScaledFamily_iff {K : ℕ → ℕ} {F : Finset (ℕ → (κ �
 /-- The arc equation $(\phi, B, \mathcal{G}, S, W)$ associated to a finite family
 `G : Finset (ℕ → (κ →₀ ℤ))` of integer sequences and target open arcs `W : G → Set UnitAddCircle`.
 -/
-def arcEquationOnFamily (phi : ArcFun κ) (B : Set ℕ) (G : Finset (ℕ → (κ →₀ ℤ)))
+@[expose] def arcEquationOnFamily (phi : ArcFun κ) (B : Set ℕ) (G : Finset (ℕ → (κ →₀ ℤ)))
     (S : ℕ) (hS : 0 < S) (W : G → Set UnitAddCircle) (hW : ∀ g : G, IsOpenArc (W g)) :
     ArcEquation κ where
   phi := phi
@@ -532,7 +532,6 @@ def arcEquationOnFamily (phi : ArcFun κ) (B : Set ℕ) (G : Finset (ℕ → (κ
   U g := W ⟨g.1, g.2⟩
   hU g := hW ⟨g.1, g.2⟩
 
-@[simp]
 lemma isNSolution_arcEquationOnFamily_iff {phi : ArcFun κ} {B : Set ℕ}
     {G : Finset (ℕ → (κ →₀ ℤ))} {S : ℕ} {hS : 0 < S}
     {W : G → Set UnitAddCircle} {hW : ∀ g : G, IsOpenArc (W g)} {n : ℕ} {φ : ArcFun κ} :

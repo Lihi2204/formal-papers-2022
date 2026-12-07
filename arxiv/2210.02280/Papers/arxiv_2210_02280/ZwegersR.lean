@@ -20,7 +20,7 @@ import PaperLib.Analysis.SpecialFunctions.Mehler
 # Zwegers's Correction Functions $E$, $P$, $Q$, $R$, and $\Phi_{\rm add}$ (Section 5)
 
 This module formalizes Section 5 of Minoru Wakimoto, *Mock theta functions and indefinite modular
-forms II* (`arXiv:2210.02280v1`):
+forms II* (`arXiv:2210.02280v2`):
 
 - **Error function & Zwegers $R_{j,m}$**: definitions of `zwegersE`, `zwegersP`, `zwegersQ`, and
   `zwegersR`, Komatsu Gaussian tail estimate proving $j$- and $n$-summability on $\mathbb{H}$, and
@@ -33,7 +33,7 @@ forms II* (`arXiv:2210.02280v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 5,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 5,
 lines 1915--2323.
 
 ## Formalization Notes

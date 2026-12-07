@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Michael Ghil, "A multi-model
-   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v1),
+   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v2),
    https://arxiv.org/abs/2202.02272, DOI: https://doi.org/10.1029/2022MS003123. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 # Model Observation Operators, Desroziers Estimation, Smoothing, and Spectral Floors
 
 Innovation-based model error covariance estimation, exponential temporal smoothing, and
-eigenvalue-floored Frobenius projection for `arXiv:2202.02272v1` (Section 2.1.2 and Appendix B):
+eigenvalue-floored Frobenius projection for `arXiv:2202.02272v2` (Section 2.1.2 and Appendix B):
 
 1. **Repaired model observation operator and factor-order counterexample**: using `Matrix.pinv`
    (`PaperLib.LinearAlgebra.Matrix.GeneralizedInverse`), reference-model specialization
@@ -74,7 +74,7 @@ continue in `Papers.arxiv_2202_02272.RankDeficientModelError`.
 
 ## Source correspondence
 
-* `mmda_arxiv_final.tex` (`arXiv:2202.02272v1`):
+* `mmda_arxiv_final.tex` (`arXiv:2202.02272v2`):
   * Section 2.1.2,  (lines 312–319).
   * Appendix B, , , ,
     (lines 1031–1056) and Section B.1 (lines 1057–1066).

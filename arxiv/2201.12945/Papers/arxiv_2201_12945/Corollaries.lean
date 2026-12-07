@@ -197,11 +197,13 @@ theorem corollary_global_hg {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       funext fun t ↦ funext fun x ↦ hH_indep t x,
     show conjG (fun _ ↦ A_op) (fun _ ↦ P₀) (fun _ ↦ f) = fun _ ↦ G from
       funext fun t ↦ funext fun y ↦ hG_indep t y, isTopConjugate_iff] at htop
+  have hr_int : ∀ s : ℝ, Integrable (fun u : ℝ ↦ Real.exp (-α * |s - u|) * r) := fun s ↦
+    ODE.integrable_exp_neg_mul_abs_mul_of_bdd_unit_integral hD.alpha_pos
+      (locallyIntegrable_const r) (Eventually.of_forall fun _ ↦ hr₀)
+      (fun τ ↦ by rw [intervalIntegral.integral_const, smul_eq_mul]; ring_nf; exact le_rfl) s
   obtain ⟨q, β, hq, hβ0, hβ1, h_loc, _, h_glob⟩ := theorem_2_2_inverse_holder
     (isGlobalPerturbation_const hD hf_cont hr₀ hμ₀ hf_lip hf_bdd h2rK)
-    (lt_of_lt_of_le zero_lt_one (le_max_right ‖A_op‖ 1)) (fun _ ↦ le_max_left ‖A_op‖ 1) hμ₀
-    (fun _ ↦ by rw [intervalIntegral.integral_const, smul_eq_mul]; ring_nf; exact le_rfl) hr₀
-    (fun _ ↦ by rw [intervalIntegral.integral_const, smul_eq_mul]; ring_nf; exact le_rfl)
+    hr_int (fun _ ↦ le_rfl)
   refine ⟨hH_indep, hG_indep, ODE.isAutonomousTopologicalConjugacy_iff.mpr htop, q, β, hq, hβ0,
     hβ1, fun y y_bar hy ↦ by simpa only [← hG_indep 0] using h_loc 0 y y_bar hy,
     fun y y_bar ↦ by simpa only [← hG_indep 0] using h_glob 0 y y_bar⟩
@@ -265,22 +267,23 @@ theorem corollary_nonuniform_dichotomy {n : ℕ}
       isLocalTopConjugate δ (fun t x ↦ A t x + f t x) (fun t y ↦ A t y)
         (conjH A P (ODE.radialBallExtend δ f) (fun s ↦ 2 * (r s * Real.exp (-ε * |s|))))
         (conjG A P (ODE.radialBallExtend δ f))) ∧
-    (∀ {M C_μ C_r : ℝ}, 0 < M → (∀ t : ℝ, ‖A t‖ ≤ M) → 0 ≤ C_μ →
-      (∀ t : ℝ, (∫ s in t..(t + 1), μ s) ≤ C_μ) → 0 ≤ C_r →
-      (∀ t : ℝ, (∫ s in t..(t + 1), r s) ≤ C_r) → ∃ (q β : ℝ), 0 < q ∧ 0 < β ∧ β < 1 ∧
-        (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)), ‖y - y_bar‖ ≤ 1 →
-          ‖conjG A P f t y - conjG A P f t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) ∧
-        (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)),
-          ‖dispG A P f t t y - dispG A P f t t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) ∧
-        (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)),
-          ‖conjG A P f t y - conjG A P f t y_bar‖ ≤ ‖y - y_bar‖ + q * ‖y - y_bar‖ ^ β)) :=
+    (∀ {M : ℝ}, (∀ t : ℝ, ‖A t‖ ≤ M) → ∃ (q β : ℝ), 0 < q ∧ 0 < β ∧ β < 1 ∧
+      (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)), ‖y - y_bar‖ ≤ 1 →
+        ‖conjG A P f t y - conjG A P f t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) ∧
+      (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)),
+        ‖dispG A P f t t y - dispG A P f t t y_bar‖ ≤ q * ‖y - y_bar‖ ^ β) ∧
+      (∀ (t : ℝ) (y y_bar : EuclideanSpace ℝ (Fin n)),
+        ‖conjG A P f t y - conjG A P f t y_bar‖ ≤ ‖y - y_bar‖ + q * ‖y - y_bar‖ ^ β)) :=
   ⟨integral_exp_nonuniform_mul_damped_eq_expKernelOp μ,
     integral_exp_nonuniform_mul_damped_eq_expKernelOp r,
     theorem_2_1_nonuniform
       ((isNonuniformPerturbation_def A P f r μ K α ε θ M_μ).mpr
         ⟨hA, hD, hf_cont, hr_loc, hr₀, hμ₀, hf_lip, hf_bdd, hμ_int, hr_int, hμ_op, hr_op, hθ⟩),
     fun hδ hf₀ h2θ ↦ theorem_2_4_nonuniform hδ hA hD hf_cont.continuousOn hf₀ hr_loc hr₀
-      (fun t x y _ _ ↦ hf_lip t x y) hr_int hr_op h2θ,
+      (fun t x y _ _ ↦ (hf_lip t x y).trans (by
+        have hnn : 0 ≤ r t * Real.exp (-ε * |t|) * ‖x - y‖ :=
+          mul_nonneg (mul_nonneg (hr₀ t) (Real.exp_nonneg _)) (norm_nonneg _)
+        linarith)) hr_int hr_op h2θ,
     theorem_2_2_nonuniform_inverse_holder
       ((isNonuniformPerturbation_def A P f r μ K α ε θ M_μ).mpr
         ⟨hA, hD, hf_cont, hr_loc, hr₀, hμ₀, hf_lip, hf_bdd, hμ_int, hr_int, hμ_op, hr_op, hθ⟩)⟩

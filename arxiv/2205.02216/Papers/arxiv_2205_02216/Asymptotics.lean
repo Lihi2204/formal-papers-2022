@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua
    Geng, Syed A. Jafar, "The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$
-   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v1),
+   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v2),
    https://arxiv.org/abs/2205.02216. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -78,10 +78,10 @@ scaling $1 \le \liminf_{K \to \infty} (\mu_K / \sqrt{K}) \le \limsup_{K \to \inf
 
 ## Source correspondence
 
-* `arXiv:2205.02216v1`, Section `Introduction`: asymptotic $\Theta$ convention via `liminf`/`limsup`
+* `arXiv:2205.02216v2`, Section `Introduction`: asymptotic $\Theta$ convention via `liminf`/`limsup`
   of $|f(x) / g(x)|$.
-* `arXiv:2205.02216v1`, Section `sec:results`: Theorem `thm:OsqrtK` and Observation 4.
-* `arXiv:2205.02216v1`, Section `sec:proofSqrtK`: step inequalities `eq:muK-1`–`eq:muK-4`,
+* `arXiv:2205.02216v2`, Section `sec:results`: Theorem `thm:OsqrtK` and Observation 4.
+* `arXiv:2205.02216v2`, Section `sec:proofSqrtK`: step inequalities `eq:muK-1`–`eq:muK-4`,
   inductive descent to $K = 4$, and lower-bound chain $(m - 1) / \sqrt{K} \ge (m - 1) / m$.
 
 ## Formalization Notes

@@ -46,23 +46,23 @@ Formalization of Sections 2.3 and 3.1 of Della Noce and Cournède (`arXiv:2207.0
 
 ## Source correspondence
 
-* Section 2.3 (`sec:org812deaf`), Lemma 1 (`orgd765c7c`): `gronwall_linear_le`,
+* Section 2.3, Lemma 1 (Eq. (4)): `gronwall_linear_le`,
   `gronwall_linear_ge`.
-* Section 2.3 (`sec:org812deaf`), Proposition 1 (`orgcab5114`), Eq. (6):
+* Section 2.3, Proposition 1 (Eqs. (5)–(8)):
   `existsUnique_finitePlantSol`, `finitePlantSol`, `finitePlantSol_mem_Ioo`,
   `finiteCompetitionIndex_finitePlantSol_mem_Icc`, `finitePlantSol_integral_eq`.
-* Section 3.1 (`sec:org27dddd6`), Definition 1 and Proposition 2 (`org23105ac`), Eqs. (10)–(14):
+* Section 3.1, Definition 1 and Proposition 2 (Eqs. (13)–(19)):
   `populationEmpiricalMeasure`, `empiricalCompetitionIndex`, `existsUnique_empiricalFlow`,
   `empiricalFlow`, `empiricalFlow_bounds`, `empiricalFlow_eq_finitePlantSol`,
   `populationEmpiricalMeasure_eq_map_empiricalFlow`.
 
 ## Formalization Notes
 
-* None in Sections 2.3 or 3.1 (the upper bound in Eq. (5) is proved together with the sharp
+* None in Sections 2.3 or 3.1 (the upper bound in Eq. (7) is proved together with the sharp
   Gompertz bound `s_i(t) ≤ S_i (s_i⁰ / S_i)^{e^{-γ_i t}} < S_i`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set intervalIntegral
 open scoped NNReal Topology
@@ -73,7 +73,8 @@ noncomputable section
 
 /-! ### Section 2.3: Linear differential Grönwall comparison (Lemma 1) -/
 
-/-- **Lemma 1 (`orgd765c7c`), upper bound**: if `y` is continuously differentiable on `[0, T)` and
+/-- **Lemma 1 (`schneider_article.tex:233-243`), upper bound**: if `y` is continuously
+differentiable on `[0, T)` and
 satisfies `y'(t) ≤ a - b y(t)` for `b ≠ 0`, then `y(t) ≤ a / b + (y(0) - a / b) e^{-b t}` on
 `[0, T)`. -/
 theorem gronwall_linear_le {T a b : ℝ} (hb : b ≠ 0) {y y' : ℝ → ℝ}
@@ -118,7 +119,8 @@ theorem gronwall_linear_le {T a b : ℝ} (hb : b ≠ 0) {y y' : ℝ → ℝ}
   rw [hrew] at hmul
   linarith
 
-/-- **Lemma 1 (`orgd765c7c`), lower bound**: if `y` is continuously differentiable on `[0, T)` and
+/-- **Lemma 1 (`schneider_article.tex:233-243`), lower bound**: if `y` is continuously
+differentiable on `[0, T)` and
 satisfies `y'(t) ≥ a - b y(t)` for `b ≠ 0`, then `y(t) ≥ a / b + (y(0) - a / b) e^{-b t}` on
 `[0, T)`. -/
 theorem gronwall_linear_ge {T a b : ℝ} (hb : b ≠ 0) {y y' : ℝ → ℝ}
@@ -503,7 +505,8 @@ theorem exists_global_ode_of_lipschitz {E : Type*} [NormedAddCommGroup E] [Norme
     rwa [Iic_union_Ici, hasDerivWithinAt_univ] at hunion
   · exact (hderiv_seg n t ⟨hgt.le, hlt.le⟩).hasDerivAt (Icc_mem_nhds hgt hlt)
 
-/-- **Proposition 1 (`orgcab5114`), global existence, uniqueness, and invariant bounds**:
+/-- **Proposition 1 (`schneider_article.tex:247-264`), global existence, uniqueness, and invariant
+bounds**:
 for any `N ≥ 2` and initial configuration `(s_i^0, x_i, S_i, γ_i)_{1 ≤ i ≤ N}` satisfying
 `sₘ < s_i^0 < S_i`, `sₘ < S_i < sₘ e^{Rₘ}`, and `γ_i > 0`, the coupled `N`-plant differential
 system has a unique global solution on `[0, ∞)` (extended constantly to `(-∞, 0)`), and
@@ -685,6 +688,7 @@ theorem existsUnique_finitePlantSol {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σ
 
 /-- Unique global solution `s_{1:N}(t)` of the coupled `N`-plant differential system
 (`schneider_article.tex`, Eq. (5)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def finitePlantSol {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (s₀ S γ : Fin N → ℝ)
@@ -740,8 +744,8 @@ theorem finitePlantSol_mem_Ioo {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ :
       finitePlantSol hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ hs₀_low hs₀_high hS_high hγ t i < S i :=
   (finitePlantSol_spec hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ hs₀_low hs₀_high hS_high hγ).2.2.2 t ht i
 
-/-- **Proposition 1 (`orgcab5114`), competition index bounds**: `0 ≤ C_i^N(t) ≤ 1` for all `t ≥ 0`
-and all `i`. -/
+/-- **Proposition 1 (`schneider_article.tex:261-262`), competition index bounds**:
+`0 ≤ C_i^N(t) ≤ 1` for all `t ≥ 0` and all `i`. -/
 theorem finiteCompetitionIndex_finitePlantSol_mem_Icc {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ : ℝ)
     (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (s₀ S γ : Fin N → ℝ)

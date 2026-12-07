@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Domingos S. P. Salazar, "Lower bound for
-   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v1),
-   https://arxiv.org/abs/2204.00875v1, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
+   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v2),
+   https://arxiv.org/abs/2204.00875v2, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 This module formalizes Application IV (Eqs. (29)–(31)) of Domingos S. P. Salazar,
 *Lower bound for entropy production rate in stochastic systems far from equilibrium*
-(`arXiv:2204.00875v1`, `paper.tex`, lines 269–286):
+(`arXiv:2204.00875v2`, `paper.tex`, lines 269–286):
 
 * Demon-rotated distribution $Q(s) = p P(s) + (1 - p) P(m(s))$ (`timeRotatedPMF`, Eq. (29)).
 * Total-variation scaling $\Delta(Q, Q') = |2p - 1| \Delta(P, P')$ (`tvDistHalf_timeRotatedPMF`).
@@ -50,7 +50,7 @@ This module formalizes Application IV (Eqs. (29)–(31)) of Domingos S. P. Salaz
 
 ## Source correspondence
 
-`paper.tex` (`arXiv:2204.00875v1`, lines 269–286):
+`paper.tex` (`arXiv:2204.00875v2`, lines 269–286):
 * Eqs. (29)–(30): `timeRotatedPMF`, `tvDistHalf_timeRotatedPMF`, `klDiv_timeRotatedPMF_le`,
   `time_rotation_klDiv_chain`, `time_rotation_klDiv_chain_toReal`,
   `timeRotatedPMF_half_equilibrium`, `time_rotation_tvDistHalf_le_involutionKLBoundInv`.

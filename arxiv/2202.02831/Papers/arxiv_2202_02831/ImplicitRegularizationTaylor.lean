@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Orvieto, Hans Kersting, Frank
    Proske, Francis Bach, Aurelien Lucchi, "Anticorrelated Noise Injection for Improved
-   Generalization", arXiv:2202.02831 (v1), https://arxiv.org/abs/2202.02831. Original paper
+   Generalization", arXiv:2202.02831 (v3), https://arxiv.org/abs/2202.02831. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Taylor
 This module formalizes the derivative bounds, smoothness of the modified loss `L̃`,
 coordinate-wise second-order Taylor decomposition of `∇ L(z + ξ)`, and conditional moment
 identities for Anti-PGD and PGD from Section 2.1 (Eqs. `eq:z_n_dyn_by_dim`,
-`eq:implicit_bias`) and Appendix A (`app:cond_var`) of `arXiv:2202.02831v1`.
+`eq:implicit_bias`) and Appendix A (`app:cond_var`) of `arXiv:2202.02831v3`.
 
 All results are proved under standard Lean axioms.
 

@@ -15,28 +15,28 @@ superbreadth at most two.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».bracket_eq_zero_right_of_mem_centralizer`,
-  `Papers.«arxiv-2209.02507».isGradedIdeal_centralizerSubmodule`: additional graded-ideal lemmas
+- `Papers.arxiv_2209_02507.bracket_eq_zero_right_of_mem_centralizer`,
+  `Papers.arxiv_2209_02507.isGradedIdeal_centralizerSubmodule`: additional graded-ideal lemmas
   extending `LieSuperalgebra.IsGradedIdeal` (`PaperLib.Algebra.LieSuperalgebra.LocalMaps`).
-- `Papers.«arxiv-2209.02507».bracketSubmodule`, `Papers.«arxiv-2209.02507».lowerCentralSeries`,
-  `Papers.«arxiv-2209.02507».IsNilpotent`,
-  `Papers.«arxiv-2209.02507».exists_homogeneous_mem_sdiff_bracket_le`,
-  `Papers.«arxiv-2209.02507».IsMaximalAbelianIdeal`,
-  `Papers.«arxiv-2209.02507».exists_isMaximalAbelianIdeal`: submodule brackets, lower central
+- `Papers.arxiv_2209_02507.bracketSubmodule`, `Papers.arxiv_2209_02507.lowerCentralSeries`,
+  `Papers.arxiv_2209_02507.IsNilpotent`,
+  `Papers.arxiv_2209_02507.exists_homogeneous_mem_sdiff_bracket_le`,
+  `Papers.arxiv_2209_02507.IsMaximalAbelianIdeal`,
+  `Papers.arxiv_2209_02507.exists_isMaximalAbelianIdeal`: submodule brackets, lower central
   series, nilpotency, and maximal abelian graded ideals.
-- `Papers.«arxiv-2209.02507».superdim`, `Papers.«arxiv-2209.02507».quotSuperdim`,
-  `Papers.«arxiv-2209.02507».lowerCentralSeries_quotient_eq_map`,
-  `Papers.«arxiv-2209.02507».derivedSubmodule_quotient_eq_map`,
-  `Papers.«arxiv-2209.02507».isNilpotent_quotient`: superdimension and quotient Lie superalgebra
+- `Papers.arxiv_2209_02507.superdim`, `Papers.arxiv_2209_02507.quotSuperdim`,
+  `Papers.arxiv_2209_02507.lowerCentralSeries_quotient_eq_map`,
+  `Papers.arxiv_2209_02507.derivedSubmodule_quotient_eq_map`,
+  `Papers.arxiv_2209_02507.isNilpotent_quotient`: superdimension and quotient Lie superalgebra
   properties on `LieSuperalgebra.quotientGrading` and `LieSuperalgebra.quotientLieSuperalgebra`.
-- `Papers.«arxiv-2209.02507».ad`, `Papers.«arxiv-2209.02507».elemBreadth`,
-  `Papers.«arxiv-2209.02507».subBreadthElem`, `Papers.«arxiv-2209.02507».totalBreadth`,
-  `Papers.«arxiv-2209.02507».subTotalBreadth`, `Papers.«arxiv-2209.02507».HasSuperbreadth`,
-  `Papers.«arxiv-2209.02507».HasSubSuperbreadth`, `Papers.«arxiv-2209.02507».HasElemSuperbreadth`,
-  `Papers.«arxiv-2209.02507».centralizerKerSum`, `Papers.«arxiv-2209.02507».unitSubBreadthSet`:
+- `Papers.arxiv_2209_02507.ad`, `Papers.arxiv_2209_02507.elemBreadth`,
+  `Papers.arxiv_2209_02507.subBreadthElem`, `Papers.arxiv_2209_02507.totalBreadth`,
+  `Papers.arxiv_2209_02507.subTotalBreadth`, `Papers.arxiv_2209_02507.HasSuperbreadth`,
+  `Papers.arxiv_2209_02507.HasSubSuperbreadth`, `Papers.arxiv_2209_02507.HasElemSuperbreadth`,
+  `Papers.arxiv_2209_02507.centralizerKerSum`, `Papers.arxiv_2209_02507.unitSubBreadthSet`:
   adjoint map, breadth, superbreadth, `M_x`, and `T_A`.
-- `Papers.«arxiv-2209.02507».equiv_superdim_map`,
-  `Papers.«arxiv-2209.02507».equiv_hasSuperbreadth_iff`: invariance under
+- `Papers.arxiv_2209_02507.equiv_superdim_map`,
+  `Papers.arxiv_2209_02507.equiv_hasSuperbreadth_iff`: invariance under
   `LieSuperalgebra.Equiv` (`ℒ₁ ≃ₗₛ[K] ℒ₂`).
 
 ## Source correspondence
@@ -50,7 +50,7 @@ superbreadth at most two.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_02507
 
@@ -161,7 +161,7 @@ theorem isGradedIdeal_inf {I J : Submodule R L} (hI : IsGradedIdeal ℒ I)
      fun _ hx y ↦ ⟨hI.bracket_mem_left hx.1 y, hJ.bracket_mem_left hx.2 y⟩⟩
 
 /-- The `R`-submodule `[I, J]` spanned by superbrackets `bracket ℒ x y` (`x ∈ I`, `y ∈ J`). -/
-def bracketSubmodule (I J : Submodule R L) : Submodule R L :=
+@[expose] def bracketSubmodule (I J : Submodule R L) : Submodule R L :=
   Submodule.span R {z | ∃ x ∈ I, ∃ y ∈ J, bracket ℒ x y = z}
 theorem bracketSubmodule_def (I J : Submodule R L) :
     bracketSubmodule ℒ I J = Submodule.span R {z | ∃ x ∈ I, ∃ y ∈ J, bracket ℒ x y = z} := rfl
@@ -256,7 +256,7 @@ theorem isGradedIdeal_bracketSubmodule {I J : Submodule R L} (hI : IsGradedIdeal
   rw [← le_bot_iff, bracketSubmodule_le_iff]; simp only [Submodule.mem_bot]
 
 /-- The lower central series of a Lie superalgebra (`0 ↦ ⊤`, `n + 1 ↦ [⊤, γ_n]`). -/
-def lowerCentralSeries : ℕ → Submodule R L
+@[expose] def lowerCentralSeries : ℕ → Submodule R L
   | 0 => ⊤
   | n + 1 => bracketSubmodule ℒ ⊤ (lowerCentralSeries n)
 @[simp, grind =] theorem lowerCentralSeries_zero : lowerCentralSeries ℒ 0 = ⊤ := rfl
@@ -280,7 +280,7 @@ theorem lowerCentralSeries_antitone : Antitone (lowerCentralSeries ℒ) :=
       (isGradedIdeal_lowerCentralSeries ℒ n).bracket_mem_right x hy
 
 /-- A Lie superalgebra `(L, ℒ)` is nilpotent if its lower central series reaches `⊥`. -/
-def IsNilpotent : Prop := ∃ n : ℕ, lowerCentralSeries ℒ n = ⊥
+@[expose] def IsNilpotent : Prop := ∃ n : ℕ, lowerCentralSeries ℒ n = ⊥
 theorem isNilpotent_def : IsNilpotent ℒ = (∃ n : ℕ, lowerCentralSeries ℒ n = ⊥) := rfl
 @[simp, grind =] theorem isNilpotent_iff :
     IsNilpotent ℒ ↔ ∃ n : ℕ, lowerCentralSeries ℒ n = ⊥ := Iff.rfl
@@ -312,7 +312,7 @@ theorem exists_homogeneous_mem_sdiff_bracket_le (hN : IsNilpotent ℒ)
 
 /-- A submodule `A ≤ L` is a maximal abelian graded ideal of `(L, ℒ)` if it is an abelian graded
 ideal that is maximal among all abelian graded ideals. -/
-def IsMaximalAbelianIdeal (A : Submodule R L) : Prop :=
+@[expose] def IsMaximalAbelianIdeal (A : Submodule R L) : Prop :=
   IsGradedIdeal ℒ A ∧ IsAbelianSubalgebra ℒ A ∧
     ∀ B : Submodule R L, IsGradedIdeal ℒ B → IsAbelianSubalgebra ℒ B → A ≤ B → B = A
 theorem isMaximalAbelianIdeal_def (A : Submodule R L) :
@@ -352,12 +352,12 @@ theorem IsMaximalAbelianIdeal.eq_centerSubmodule_of_centralizer_eq_top {A : Subm
     (hA.centerSubmodule_le ℒ)
 
 /-- The adjoint linear endomorphism `ad x = bracket ℒ x : L →ₗ[R] L`. -/
-def ad (x : L) : L →ₗ[R] L := bracket ℒ x
+@[expose] def ad (x : L) : L →ₗ[R] L := bracket ℒ x
 theorem ad_def (x : L) : ad ℒ x = bracket ℒ x := rfl
 @[simp, grind =] theorem ad_apply (x y : L) : ad ℒ x y = bracket ℒ x y := rfl
 
 /-- The sum `M_x = C_L(A) + ker (ad x)` of the centralizer of `A` and the kernel of `ad x`. -/
-def centralizerKerSum (A : Submodule R L) (x : L) : Submodule R L :=
+@[expose] def centralizerKerSum (A : Submodule R L) (x : L) : Submodule R L :=
   centralizerSubmodule ℒ (A : Set L) ⊔ LinearMap.ker (ad ℒ x)
 theorem centralizerKerSum_def (A : Submodule R L) (x : L) :
     centralizerKerSum ℒ A x = centralizerSubmodule ℒ (A : Set L) ⊔ LinearMap.ker (ad ℒ x) := rfl
@@ -411,7 +411,7 @@ section SuperdimDef
 variable {K L : Type*} [Field K] [AddCommGroup L] [Module K L] (ℒ : ZMod 2 → Submodule K L)
 
 /-- The superdimension `(dim (S ∩ L₀), dim (S ∩ L₁))` of a subspace `S` of a superspace `(L, ℒ)`. -/
-noncomputable def superdim (S : Submodule K L) : ℕ × ℕ :=
+@[expose] noncomputable def superdim (S : Submodule K L) : ℕ × ℕ :=
   (Module.finrank K ↥(S ⊓ ℒ 0), Module.finrank K ↥(S ⊓ ℒ 1))
 theorem superdim_def (S : Submodule K L) :
     superdim ℒ S = (Module.finrank K ↥(S ⊓ ℒ 0), Module.finrank K ↥(S ⊓ ℒ 1)) := rfl
@@ -421,7 +421,7 @@ theorem superdim_def (S : Submodule K L) :
     (superdim ℒ S).2 = Module.finrank K ↥(S ⊓ ℒ 1) := rfl
 
 /-- The superdimension `(dim (L₀ + I)/I, dim (L₁ + I)/I)` of the quotient `L ⧸ I`. -/
-noncomputable def quotSuperdim (I : Submodule K L) : ℕ × ℕ :=
+@[expose] noncomputable def quotSuperdim (I : Submodule K L) : ℕ × ℕ :=
   (Module.finrank K ↥((ℒ 0).map I.mkQ), Module.finrank K ↥((ℒ 1).map I.mkQ))
 theorem quotSuperdim_def (I : Submodule K L) :
     quotSuperdim ℒ I =
@@ -538,35 +538,41 @@ variable {K L : Type*} [Field K] [AddCommGroup L] [Module K L]
 variable (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
 /-- The breadth `b(x) = dim (im (ad x))` of an element `x : L`. -/
-noncomputable def elemBreadth (x : L) : ℕ := Module.finrank K (LinearMap.range (ad ℒ x))
+@[expose] noncomputable def elemBreadth (x : L) : ℕ :=
+  Module.finrank K (LinearMap.range (ad ℒ x))
 theorem elemBreadth_def (x : L) : elemBreadth ℒ x = Module.finrank K (LinearMap.range (ad ℒ x)) :=
   rfl
 
 /-- The relative breadth `b_A(x) = dim (im (ad x|_A))` of `x : L` on a subspace `A ≤ L`. -/
-noncomputable def subBreadthElem (A : Submodule K L) (x : L) : ℕ :=
+@[expose] noncomputable def subBreadthElem (A : Submodule K L) (x : L) : ℕ :=
   Module.finrank K (LinearMap.range ((ad ℒ x).domRestrict A))
 theorem subBreadthElem_def (A : Submodule K L) (x : L) :
     subBreadthElem ℒ A x = Module.finrank K (LinearMap.range ((ad ℒ x).domRestrict A)) := rfl
 
 /-- The total breadth `b(L) = max_{x ∈ L} b(x)` of a Lie superalgebra `(L, ℒ)`. -/
-noncomputable def totalBreadth : ℕ := sSup (Set.range (elemBreadth ℒ))
+@[expose] noncomputable def totalBreadth : ℕ := sSup (Set.range (elemBreadth ℒ))
 theorem totalBreadth_def : totalBreadth ℒ = sSup (Set.range (elemBreadth ℒ)) := rfl
 
 /-- The relative breadth `b_A(L) = max_{x ∈ L} b_A(x)` of a subspace `A ≤ L`. -/
-noncomputable def subTotalBreadth (A : Submodule K L) : ℕ := sSup (Set.range (subBreadthElem ℒ A))
+@[expose] noncomputable def subTotalBreadth (A : Submodule K L) : ℕ :=
+  sSup (Set.range (subBreadthElem ℒ A))
 theorem subTotalBreadth_def (A : Submodule K L) :
     subTotalBreadth ℒ A = sSup (Set.range (subBreadthElem ℒ A)) := rfl
 
 /-- The set `T_A = {x ∈ L | b_A(x) = 1}` of elements of relative breadth `1` on `A`. -/
-def unitSubBreadthSet (A : Submodule K L) : Set L := {x : L | subBreadthElem ℒ A x = 1}
+@[expose] def unitSubBreadthSet (A : Submodule K L) : Set L :=
+  {x : L | subBreadthElem ℒ A x = 1}
 theorem unitSubBreadthSet_def (A : Submodule K L) :
     unitSubBreadthSet ℒ A = {x : L | subBreadthElem ℒ A x = 1} := rfl
 @[simp, grind =] theorem mem_unitSubBreadthSet_iff {A : Submodule K L} {x : L} :
     x ∈ unitSubBreadthSet ℒ A ↔ subBreadthElem ℒ A x = 1 := Iff.rfl
 
-/-- Parity-typed superbreadth `b(L) = (r, s)`: total breadth `r + s`, with `r = 0` (resp. `s = 0`)
-iff the even (resp. odd) derived subspace vanishes. -/
-def HasSuperbreadth (r s : ℕ) : Prop :=
+/-- Parity-typed superbreadth `b(L) = (r, s)` (`main.tex:92-106`): total breadth `r + s`, with
+`r = 0` (resp. `s = 0`) iff the even (resp. odd) derived subspace vanishes. This uniquely
+determines `(r, s)` for all pure-parity pairs `(n, 0)` and `(0, m)` and all `r + s ≤ 2`
+(covering every theorem in `main.tex`), while for `r, s ≥ 1` with `r + s ≥ 3` it records only
+`totalBreadth ℒ = r + s` and nonzero parity components of `[L, L]`. -/
+@[expose] def HasSuperbreadth (r s : ℕ) : Prop :=
   totalBreadth ℒ = r + s ∧
     (r = 0 ↔ derivedSubmodule ℒ ⊓ ℒ 0 = ⊥) ∧ (s = 0 ↔ derivedSubmodule ℒ ⊓ ℒ 1 = ⊥)
 theorem hasSuperbreadth_def (r s : ℕ) : HasSuperbreadth ℒ r s = (totalBreadth ℒ = r + s ∧
@@ -575,8 +581,9 @@ theorem hasSuperbreadth_def (r s : ℕ) : HasSuperbreadth ℒ r s = (totalBreadt
     HasSuperbreadth ℒ r s ↔ totalBreadth ℒ = r + s ∧
       (r = 0 ↔ derivedSubmodule ℒ ⊓ ℒ 0 = ⊥) ∧ (s = 0 ↔ derivedSubmodule ℒ ⊓ ℒ 1 = ⊥) := Iff.rfl
 
-/-- Parity-typed relative superbreadth `b_A(L) = (r, s)` on a subspace `A ≤ L`. -/
-def HasSubSuperbreadth (A : Submodule K L) (r s : ℕ) : Prop :=
+/-- Parity-typed relative superbreadth `b_A(L) = (r, s)` on a subspace `A ≤ L`: relative total
+breadth `r + s`, with `r = 0` (resp. `s = 0`) iff `[L, A] ⊓ L₀ = ⊥` (resp. `L₁ = ⊥`). -/
+@[expose] def HasSubSuperbreadth (A : Submodule K L) (r s : ℕ) : Prop :=
   subTotalBreadth ℒ A = r + s ∧
     (r = 0 ↔ bracketSubmodule ℒ ⊤ A ⊓ ℒ 0 = ⊥) ∧ (s = 0 ↔ bracketSubmodule ℒ ⊤ A ⊓ ℒ 1 = ⊥)
 theorem hasSubSuperbreadth_def (A : Submodule K L) (r s : ℕ) :
@@ -588,8 +595,10 @@ theorem hasSubSuperbreadth_def (A : Submodule K L) (r s : ℕ) :
       (r = 0 ↔ bracketSubmodule ℒ ⊤ A ⊓ ℒ 0 = ⊥) ∧ (s = 0 ↔ bracketSubmodule ℒ ⊤ A ⊓ ℒ 1 = ⊥) :=
   Iff.rfl
 
-/-- Parity-typed element superbreadth `b(x) = (r, s)` for an element `x : L`. -/
-def HasElemSuperbreadth (x : L) (r s : ℕ) : Prop :=
+/-- Parity-typed element superbreadth `b(x) = (r, s)` for an element `x : L`: element breadth
+`r + s`, with `r = 0` (resp. `s = 0`) iff the even (resp. odd) projection of `im (ad x)`
+vanishes. -/
+@[expose] def HasElemSuperbreadth (x : L) (r s : ℕ) : Prop :=
   elemBreadth ℒ x = r + s ∧ (r = 0 ↔ (LinearMap.range (ad ℒ x)).map (proj ℒ 0) = ⊥) ∧
     (s = 0 ↔ (LinearMap.range (ad ℒ x)).map (proj ℒ 1) = ⊥)
 theorem hasElemSuperbreadth_def (x : L) (r s : ℕ) :

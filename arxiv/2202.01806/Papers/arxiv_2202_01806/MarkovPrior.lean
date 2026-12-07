@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo Jiang, Mohamed Seif, Ravi Tandon, Ming
-   Li, "Answering Count Queries for Genomic Data with Perfect Privacy", arXiv:2202.01806 (v1),
+   Li, "Answering Count Queries for Genomic Data with Perfect Privacy", arXiv:2202.01806 (v2),
    https://arxiv.org/abs/2202.01806, DOI: https://doi.org/10.1109/TIFS.2023.3288812. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Symmetric First-Order Markov Genomic Prior
 
 Formalization of the symmetric first-order Markov genomic sequence prior and explicit four-base
-initial distribution constructor from `arXiv:2202.01806v1` (Section V):
+initial distribution constructor from `arXiv:2202.01806v2` (Section V):
 
 - `genomicMarkovTransition`, `genomicMarkovPrior`: symmetric first-order Markov transition kernel
   and prior distribution on length-$(N + 1)$ genomic sequences with persistence $\phi \in [0, 1]$,

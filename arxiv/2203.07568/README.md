@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.07568`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Huanyin Chen and Marjan Sheibani, *"The g-Drazin invertibility in a Banach algebra"* (`arXiv:2203.07568v1`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

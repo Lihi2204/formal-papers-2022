@@ -60,14 +60,11 @@ and Clarke KKT accumulation.
 
 ## Source correspondence
 Anchored to `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` (under standard Lean axioms):
-`\label{lem:sufficientdecrease-penal}`, `\label{lem:line-search-merit-2}`,
-`\label{lem:sufficientdecrease-merit-penal}`, `\label{lem:bounded-penalty}`,
-`\label{thm:simp-KKT-consistency-finite}`, `\label{thm:simp-KKT-consistency-bounded}`.
+Lemma 3.11, Lemma 3.12, Lemma 3.13, Lemma 3.14, Theorem 3.15, and Theorem 3.16.
 
 ## Formalization note
 In `arXiv:2204.09631v1` (`Sections_journal/Algorithm2.tex`), two repairs are incorporated in
-`\label{lem:bounded-penalty}`, `\label{thm:simp-KKT-consistency-finite}`, and
-`\label{thm:simp-KKT-consistency-bounded}`:
+Lemma 3.14, Theorem 3.15, and Theorem 3.16:
 1. Subproblem bound complementarity is active at the trial point `x_k + d_k` rather than `x_k`, so
    `HasLICQ` solely at accumulation points of `tr.x` does not prevent diverging multipliers when
    `‖d_k‖` fails to vanish (`Counterexamples.lean`). Imposing `BoxEqProblem.HasMixedTrialLICQ` at
@@ -276,7 +273,7 @@ theorem vecL1Norm_sub_vecL1Norm_ge_of_penaltyKKT (hHc : P.HasBoundedConstraintHe
     (hxk : xk ∈ zeroBox P.xUpper)
     (hkkt : IsPenaltySubproblemKKT P xk gk dk vk wk αk πk lam zetaL zetaU p q) {β : ℝ}
     (hβ : β ∈ Icc (0 : ℝ) 1) :
-    Matrix.vecL1Norm (P.c xk) - Matrix.vecL1Norm (P.c (xk + β • dk)) ≥
+    PaperLib.Matrix.vecL1Norm (P.c xk) - PaperLib.Matrix.vecL1Norm (P.c (xk + β • dk)) ≥
       β * (∑ j ∈ penaltyActiveSet P xk dk, |P.c xk j|) -
         β * (∑ j ∈ penaltyViolatedSet P xk dk,
           penaltySign P xk dk j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) -
@@ -312,7 +309,7 @@ theorem vecL1Norm_sub_vecL1Norm_ge_of_penaltyKKT (hHc : P.HasBoundedConstraintHe
   have hcardQ : ((penaltyActiveSet P xk dk).card : ℝ) * (β ^ 2 * Hc * ‖dk‖ ^ 2) +
       ((penaltyViolatedSet P xk dk).card : ℝ) * (β ^ 2 * Hc * ‖dk‖ ^ 2) =
       (m : ℝ) * β ^ 2 * Hc * ‖dk‖ ^ 2 := by rw [← add_mul, hcard]; ring
-  rw [Matrix.vecL1Norm_def, Matrix.vecL1Norm_def, ← Finset.sum_sub_distrib,
+  rw [PaperLib.Matrix.vecL1Norm_def, PaperLib.Matrix.vecL1Norm_def, ← Finset.sum_sub_distrib,
     ← sum_penaltyActiveSet_add_sum_penaltyViolatedSet P xk dk]
   simp only [Finset.sum_sub_distrib]; linarith [hact, hviol, hcardQ]
 
@@ -344,7 +341,7 @@ theorem vecL1Norm_sub_add_div_sum_ge_of_penaltyKKT (hHc : P.HasBoundedConstraint
     (hxk : xk ∈ zeroBox P.xUpper)
     (hkkt : IsPenaltySubproblemKKT P xk gk dk vk wk αk πk lam zetaL zetaU p q) (hπ : 0 < πk)
     {β : ℝ} (hβ : β ∈ Icc (0 : ℝ) 1) :
-    Matrix.vecL1Norm (P.c xk) - Matrix.vecL1Norm (P.c (xk + β • dk)) +
+    PaperLib.Matrix.vecL1Norm (P.c xk) - PaperLib.Matrix.vecL1Norm (P.c (xk + β • dk)) +
       (β / πk) * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) ≥
       -(m : ℝ) * β ^ 2 * Hc * ‖dk‖ ^ 2 := by
   have h1 := vecL1Norm_sub_vecL1Norm_ge_of_penaltyKKT hHc hxk hkkt hβ
@@ -374,9 +371,10 @@ theorem isPenaltyLineSearchStep_of_le_threshold (hHc : P.HasBoundedConstraintHes
   have hβ0 : 0 < β := hβ.1
   have hcomb := mul_le_mul_of_nonneg_left
     (vecL1Norm_sub_add_div_sum_ge_of_penaltyKKT hHc hxk hkkt hπ ⟨hβ0.le, hβ.2⟩) hπ.le
-  have hpi_cancel : πk * (Matrix.vecL1Norm (P.c xk) - Matrix.vecL1Norm (P.c (xk + β • dk)) +
+  have hpi_cancel : πk * (PaperLib.Matrix.vecL1Norm (P.c xk) -
+      PaperLib.Matrix.vecL1Norm (P.c (xk + β • dk)) +
       (β / πk) * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ)) =
-      πk * Matrix.vecL1Norm (P.c xk) - πk * Matrix.vecL1Norm (P.c (xk + β • dk)) +
+      πk * PaperLib.Matrix.vecL1Norm (P.c xk) - πk * PaperLib.Matrix.vecL1Norm (P.c (xk + β • dk)) +
         β * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) := by
     have hne := hπ.ne'; field_simp [hne]
   have hquad := mul_le_mul_of_nonneg_right hβ_le
@@ -481,8 +479,9 @@ theorem IsCombinedBundleRun.activeMerit_sub_ge_of_isSerious (hrun : IsCombinedBu
     have hβ0 : 0 ≤ tr.β k := hβ.1.le
     have hηgp_pos : 0 < cfg.base.ηgp := cfg.base.ηβ_pos.trans cfg.base.ηβ_lt_ηgp
     have hpred := hkkt.le_bundleStepPredChange (hrun.x_mem_zeroBox k) hα_pos.le hβ
-    have hls_all := isBundleLineSearchStep_of_alt hβ0 hηgp_pos cfg.base.ηgp_le_one
-      cfg.base.ηgm_ge_one halt
+    have hls_all := isBundleLineSearchStep_def P (tr.x k) (tr.d k) (tr.lam k) (tr.θ (k + 1))
+      (tr.α k) (tr.β k) cfg.base.ηgp cfg.base.ηgm cfg.base.ηβ ▸
+      isBundleLineSearchStep_of_alt hβ0 hηgp_pos cfg.base.ηgp_le_one cfg.base.ηgm_ge_one halt
     rw [bundleStepRatio_def] at hrhoβ; dsimp only at hrhoβ
     rw [hx_next, bundleL1Merit_apply, bundleL1Merit_apply]; split_ifs at hrhoβ
     · linarith [mul_le_mul_of_nonneg_left hpred hηgp_pos.le, hls_all.2.1]
@@ -826,13 +825,13 @@ theorem IsCombinedBundleRun.tendsto_norm_d_zero_of_bdd_π (hrun : IsCombinedBund
   obtain ⟨cϕ, hcϕ_pos, hcϕ⟩ := hrun.exists_activeMerit_decrease_rate_of_bdd_π hHc hπ
   obtain ⟨πBar, _, hπ_le⟩ := hπ; have hrun' := Eq.mp (isCombinedBundleRun_def P cfg tr) hrun
   have hx0 : tr.x 0 ∈ zeroBox P.xUpper := hrun'.2.2.2.2.1
-  have hcont_c : Continuous fun x ↦ Matrix.vecL1Norm (P.c x) := by
-    rw [funext Matrix.vecL1Norm_def]; have := hHc.continuous_gradient.2; fun_prop
+  have hcont_c : Continuous fun x ↦ PaperLib.Matrix.vecL1Norm (P.c x) := by
+    rw [funext PaperLib.Matrix.vecL1Norm_def]; have := hHc.continuous_gradient.2; fun_prop
   obtain ⟨xMax, _, hc_max⟩ := (isCompact_zeroBox P.xUpper).exists_isMaxOn ⟨tr.x 0, hx0⟩
     hcont_c.continuousOn
-  let Cc := Matrix.vecL1Norm (P.c xMax); let R := ∑ i : Fin n, |P.xUpper i|
+  let Cc := PaperLib.Matrix.vecL1Norm (P.c xMax); let R := ∑ i : Fin n, |P.xUpper i|
   let rLow := P.r (tr.x 0) - (L : ℝ) * (2 * R)
-  have hCc_ub : ∀ k, Matrix.vecL1Norm (P.c (tr.x k)) ≤ Cc := fun k ↦
+  have hCc_ub : ∀ k, PaperLib.Matrix.vecL1Norm (P.c (tr.x k)) ≤ Cc := fun k ↦
     hc_max (hrun.x_mem_zeroBox k)
   have hact_nn : ∀ k, 0 ≤ activePenalty tr k := fun k ↦ by
     rw [activePenalty_apply]; split_ifs
@@ -840,7 +839,8 @@ theorem IsCombinedBundleRun.tendsto_norm_d_zero_of_bdd_π (hrun : IsCombinedBund
   have hact_ub : ∀ k, activePenalty tr k ≤ πBar := fun k ↦ by
     rw [activePenalty_apply]; split_ifs
     exacts [hπ_le k, (hrun.θ_le_π (k + 1)).trans (hπ_le (k + 1))]
-  let Φ : ℕ → ℝ := fun k ↦ P.r (tr.x k) + activePenalty tr k * Matrix.vecL1Norm (P.c (tr.x k))
+  let Φ : ℕ → ℝ := fun k ↦
+    P.r (tr.x k) + activePenalty tr k * PaperLib.Matrix.vecL1Norm (P.c (tr.x k))
   have hΦ_lb : ∀ k, rLow ≤ Φ k := fun k ↦ by
     have hd := ((isUpperC2OnBox_iff P.xUpper C L P.r).1 huc2).2.1.dist_le_mul
       (tr.x k) (hrun.x_mem_zeroBox k) (tr.x 0) hx0; rw [Real.dist_eq, dist_eq_norm] at hd
@@ -849,7 +849,8 @@ theorem IsCombinedBundleRun.tendsto_norm_d_zero_of_bdd_π (hrun : IsCombinedBund
         norm_le_sum_xUpper_of_mem_zeroBox hx0] : ‖tr.x k‖ + ‖tr.x 0‖ ≤ 2 * R))
       (NNReal.coe_nonneg L)
     dsimp only [rLow, Φ]
-    linarith [(abs_le.1 hd).1, mul_nonneg (hact_nn k) (Matrix.vecL1Norm_nonneg (P.c (tr.x k)))]
+    linarith [(abs_le.1 hd).1,
+      mul_nonneg (hact_nn k) (PaperLib.Matrix.vecL1Norm_nonneg (P.c (tr.x k)))]
   have hstep_le : ∀ i, cϕ * ‖tr.d (k₀ + i)‖ ^ 2 ≤ (Φ (k₀ + i) - Φ (k₀ + (i + 1))) +
       (activePenalty tr (k₀ + (i + 1)) - activePenalty tr (k₀ + i)) * Cc := fun i ↦ by
     have hdec := (hcϕ (k₀ + i) (hk₀ (k₀ + i) (Nat.le_add_right k₀ i)).2).le
@@ -867,7 +868,7 @@ theorem IsCombinedBundleRun.tendsto_norm_d_zero_of_bdd_π (hrun : IsCombinedBund
     exact (Finset.sum_le_sum fun i _ ↦ hstep_le i).trans (htel.le.trans (by
       dsimp [B]; linarith [hΦ_lb (k₀ + N), mul_le_mul_of_nonneg_right
         (sub_le_sub_right (hact_ub (k₀ + N)) (activePenalty tr k₀))
-        ((Matrix.vecL1Norm_nonneg (P.c (tr.x 0))).trans (hCc_ub 0))]))
+        ((PaperLib.Matrix.vecL1Norm_nonneg (P.c (tr.x 0))).trans (hCc_ub 0))]))
   have hsq0 : Tendsto (fun k ↦ ‖tr.d k‖ ^ 2) atTop (𝓝 0) := (tendsto_add_atTop_iff_nat k₀).1
     (by simpa [Nat.add_comm] using
       (summable_of_sum_range_le (fun i ↦ sq_nonneg _) hsum_bdd).tendsto_atTop_zero)
@@ -994,8 +995,8 @@ theorem IsCombinedBundleRun.isClarkeKKTPoint_of_bdd_π_hasLICQ
     · exact ⟨ge_of_tendsto' (tendsto_coord hzL_φ i) fun s ↦ ((hdata (φ s)).2.2.2.2.2.2.1 i).1,
         ge_of_tendsto' (tendsto_coord hzU_φ i) fun s ↦ ((hdata (φ s)).2.2.2.2.2.2.1 i).2,
         sub_nonneg.2 (hxBar_mem i).2, (hxBar_mem i).1⟩
-  exact ⟨⟨lamBar, zetaLBar, zetaUBar, hkkt_bar⟩, φ, lamBar, zetaLBar, zetaUBar, hφ_strict, hx_φ,
-    hkkt_bar⟩
+  exact ⟨(P.isClarkeKKTPoint_iff xBar).2 ⟨lamBar, zetaLBar, zetaUBar, hkkt_bar⟩, φ, lamBar,
+    zetaLBar, zetaUBar, hφ_strict, hx_φ, hkkt_bar⟩
 
 /-- Unified global Clarke KKT convergence of a combined bundle-restoration run under
 `HasMixedTrialLICQ` at every accumulation pair of `(tr.x k, tr.x k + tr.d k)`. -/

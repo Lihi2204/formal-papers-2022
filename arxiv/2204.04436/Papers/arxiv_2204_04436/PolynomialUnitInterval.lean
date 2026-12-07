@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Chebyshev.HilbertBasis
 
 This module formalizes Subsection 4.2 (and the introduction's polynomial examples) from Felix
 Bartel, *Error Guarantees for Least Squares Approximation with Noisy Samples in Domain Adaptation*
-(`arXiv:2204.04436v1`), under standard Lean axioms.
+(`arXiv:2204.04436v3`), under standard Lean axioms.
 
 ## Main declarations
 

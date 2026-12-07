@@ -1,10 +1,12 @@
 # On the eternal non-Markovianity of non-unital quantum channels
 
-Lean 4 formalization of Shrikant Utagi, Subhashish Banerjee, and R. Srikanth, *On the eternal non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v1`, published in *International Journal of Quantum Information*, DOI: `10.1142/S0219749923500399`), written in English directly from the English preprint `arXiv_version.tex`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Shrikant Utagi, Subhashish Banerjee, and R. Srikanth, *On the eternal non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v2`, published in *International Journal of Quantum Information*, DOI: `10.1142/S0219749923500399`), written in English directly from the English preprint `arXiv_version.tex`.
 
 ## Formalization Notes
 
-The notes below record mathematical, typographical, and convention discrepancies identified in `arXiv_version.tex` (`arXiv:2203.10625v1`) during Lean 4 formalization, together with the verified standard-Lean-axioms counterexamples and adjusted formulations inside `namespace Papers.arxiv_2203_10625`.
+The notes below record mathematical, typographical, and convention discrepancies identified in `arXiv_version.tex` (`arXiv:2203.10625v2`) during Lean 4 formalization, together with the verified standard-Lean-axioms counterexamples and adjusted formulations inside `namespace Papers.arxiv_2203_10625`.
 
 ### 1. Pauli ENM Kraus Operators and Decay Parameter (`Sec. I`)
 
@@ -55,14 +57,14 @@ The notes below record mathematical, typographical, and convention discrepancies
 - **Title**: *On the eternal non-Markovianity of non-unital quantum channels*
 - **Author(s)**: Shrikant Utagi, Subhashish Banerjee, R. Srikanth
 - **Copyright**: Copyright © 2022 Shrikant Utagi, Subhashish Banerjee, R. Srikanth (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.10625 (`arXiv:2203.10625v1`); DOI: https://doi.org/10.1142/S0219749923500399; arXiv quant-ph (2022)
+- **Source**: https://arxiv.org/abs/2203.10625 (`arXiv:2203.10625v2`); DOI: https://doi.org/10.1142/S0219749923500399; arXiv quant-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every compiled definition, construction, lemma, theorem, example, and proof from Sections I–IV of `arXiv:2203.10625v1` is formalized inside `namespace Papers.arxiv_2203_10625` and verified with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or conjecture axioms.
+- Every compiled definition, construction, lemma, theorem, example, and proof from Sections I–IV of `arXiv:2203.10625v2` is formalized inside `namespace Papers.arxiv_2203_10625` and verified with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions or conjecture axioms.
 - Canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` are reused directly (`Matrix.IsQuantumChannel`, `Matrix.IsCPTP`, `Matrix.gklsGenerator`, `Matrix.IsQDSGenerator`, `Matrix.IsDensityMatrix`, `Matrix.traceNorm`, `Matrix.IsHermitian.maxEigenvalue`, `TauCeti.pauli`, and `TauCeti.pauliCoord`).
 - Both figures in the preprint (`QENMGAD_rates2.pdf` plotting $\gamma_1, \gamma_2$ at $m=3, n=2, \nu=1$ and `QENMGAD_hcla.pdf` plotting $\xi_{\mathrm{HCLA}}(m)$) are numerical illustrations; their exact analytical properties (sign trichotomy, positivity, threshold limit $t^\ast \to 0$, and improper integral evaluation) are formalized in `QuasiEternal.lean`.
 - Source typographical slips, parameter convention swaps, and scope discrepancies found during formalization are proved as explicit counterexamples under standard Lean axioms alongside adjusted formulations in `## Formalization Notes`.

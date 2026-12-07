@@ -42,7 +42,7 @@ their complex $q$-series counterparts on the open unit disk $\lVert q \rVert < 1
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.03329v1`), Section 5:
+Source file: `main.tex` (`arXiv:2202.03329v2`), Section 5:
 
 - Theorem 5.1 (, line 589) and Section 5.1.1 (,
   lines 646--650): `seriesNonneg_phiF1PS_sub_two_mul_phiF3PS_mul_squaresSumPS`,

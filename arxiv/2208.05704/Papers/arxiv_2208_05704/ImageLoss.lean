@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia
    Tao, "Learning Based Joint Coding-Modulation for Digital Semantic Communication Systems",
-   arXiv:2208.05704 (v1), https://arxiv.org/abs/2208.05704. Original paper copyright (c) 2022
+   arXiv:2208.05704 (v2), https://arxiv.org/abs/2208.05704. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
 # Loss Function Design for Image Semantic Communications
 
 This module formalizes Section III-B and the empirical batch objective Eq. (4) of Bo, Duan,
-Shuo Shao, and Tao (`arXiv:2208.05704v1`), building on the isotropic Gaussian and categorical
+Shuo Shao, and Tao (`arXiv:2208.05704v2`), building on the isotropic Gaussian and categorical
 cross-entropy identities in `Papers.arxiv_2208_05704.GaussianCrossEntropy`:
 
 - Single-variable variational inference lower bound `vilb_single_bound` (cf. Lemma 1, Eqs. (5)-(8)).

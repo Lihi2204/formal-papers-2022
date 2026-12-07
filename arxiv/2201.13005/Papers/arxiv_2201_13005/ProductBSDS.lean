@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shun Watanabe, "On Sub-optimality of Random
-   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v1),
+   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v2),
    https://arxiv.org/abs/2201.13005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Product of Binary Symmetric Double Sources (BSDS)
 
 This module formalizes Section V ("Product of BSDS") of Shun Watanabe, *"On Sub-optimality of Random
-Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v1`), under standard Lean axioms:
+Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v2`), under standard Lean axioms:
 
 1. **Product BSDS joint distribution (`prodBSDSPMF`)**: the product source
    $P_{XY} = P_{X_1 Y_1} \times P_{X_2 Y_2}$ on `(Fin 2 × Fin 2) × (Fin 2 × Fin 2)` formed from
@@ -74,7 +74,7 @@ Binning for Distributed Hypothesis Testing"* (`arXiv:2201.13005v1`), under stand
 
 ## Source correspondence
 
-Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v1`), Section V,
+Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v2`), Section V,
 eq. (9).
 
 ## Formalization Notes

@@ -23,7 +23,7 @@ import Mathlib.Algebra.MvPolynomial.Funext
 This module formalizes the ray-scaled upper-bound structural weight from Section 3.4.1 and the
 feasible upper-bound recovery, zero-constant stiffness specialization, global `ε`-optimality
 certificate, and asymptotic zero optimality gap under convexity of the global minimizer set from
-Section 3.4.2 of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v1`) under standard Lean axioms,
+Section 3.4.2 of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v2`) under standard Lean axioms,
 together with two-element convex non-singleton and non-convex cubic sharpness witnesses.
 
 ## Main declarations

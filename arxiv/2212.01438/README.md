@@ -1,5 +1,7 @@
 # On the Optimal Rank-1 Approximation of Matrices in the Chebyshev Norm (`arxiv-2212.01438`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization under standard Lean axioms of:
 
 > Stanislav Morozov, Matvey Smirnov, and Nikolai Zamarashkin, *On the optimal rank-1 approximation
@@ -10,7 +12,7 @@ Formalization under standard Lean axioms of:
 - **Title**: *On the optimal rank-1 approximation of matrices in the Chebyshev norm*
 - **Author(s)**: Stanislav Morozov, Matvey Smirnov, Nikolai Zamarashkin
 - **Copyright**: Copyright © 2023 Stanislav Morozov, Matvey Smirnov, Nikolai Zamarashkin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.01438 (`arXiv:2212.01438`); DOI: https://doi.org/10.1016/j.laa.2023.09.007; Linear Algebra and its Applications (Rank #116)
+- **Source**: https://arxiv.org/abs/2212.01438 (`arXiv:2212.01438v4`); DOI: https://doi.org/10.1016/j.laa.2023.09.007; Linear Algebra and its Applications (Rank #116)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

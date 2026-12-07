@@ -1,5 +1,7 @@
 # Restricted Size Ramsey Number for a Pair of Cycles (`arXiv:2208.08350v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the restricted size Ramsey number for a pair of cycles* (`arXiv:2208.08350v1`, *Discrete Mathematics* 2024, DOI `10.1016/j.disc.2024.113891`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or megatheorems.
 
 ## Source & Attribution

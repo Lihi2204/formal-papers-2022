@@ -16,7 +16,7 @@ import Mathlib.LinearAlgebra.Lagrange
 
 This module formalizes the remaining Ball–Vilar-based corollaries and examples of Hao Chen,
 "New MDS Entanglement-Assisted Quantum Codes from MDS Hermitian Self-Orthogonal Codes"
-(`arXiv:2206.13995v1`), under standard Lean axioms:
+(`arXiv:2206.13995v5`), under standard Lean axioms:
 
 1. **Ball–Vilar Example 3.5 (repaired)** (`ballVilar_example_3_5_of_poly`, `ballVilar_example_3_5`):
    explicit MDS Hermitian self-orthogonal GRS codes of length

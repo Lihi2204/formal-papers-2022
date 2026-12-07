@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Abdullah Naeem, Miroslav Pajic,
    "Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on
-   Continuous State Space", arXiv:2205.12448 (v1), https://arxiv.org/abs/2205.12448. Original
+   Continuous State Space", arXiv:2205.12448 (v2), https://arxiv.org/abs/2205.12448. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Kernel.Composition.Power
 
 This module formalizes Section 2.1, Section 2.2, and Section 2.3 of Muhammad Abdullah Naeem and
 Miroslav Pajic, *Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems
-on Continuous State Space* (`arXiv:2205.12448v1`), establishing the `T₁^d(C)` transportation–entropy
+on Continuous State Space* (`arXiv:2205.12448v2`), establishing the `T₁^d(C)` transportation–entropy
 inequality, Bobkov–Götze duality, single-sample and `ℓ¹`-trajectory Lipschitz deviation bounds,
 Djellout–Guillin–Wu trajectory tensorization for contracting Markov chains, empirical-average
 concentration around the stationary mean, and exponential correlation decay under standard Lean
@@ -63,7 +63,7 @@ axioms.
 
 ## Source correspondence
 
-Formalizes `l4dc2023-sample.tex` (`arXiv:2205.12448v1`, Section 2.1,
+Formalizes `l4dc2023-sample.tex` (`arXiv:2205.12448v2`, Section 2.1,
 Section 2.2, and Section 2.3):
 * Definition 1: `wassersteinEDist_le_sqrt_two_mul_klDiv`,
   `wassersteinDist_le_sqrt_two_mul_toReal_klDiv`,

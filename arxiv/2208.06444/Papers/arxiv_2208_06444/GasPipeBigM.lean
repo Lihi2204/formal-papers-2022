@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Grübel, Richard Krug, Martin Schmidt,
    Winnifried Wollner, "A Successive Linear Relaxation Method for MINLPs with Multivariate
-   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v1), https://arxiv.org/abs/2208.06444.
+   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v2), https://arxiv.org/abs/2208.06444.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Gas Pipe Big-$M$ Bounds, Subsonic Pipe Witnesses, and Asymmetric Flow Counterexample
 
 This module formalizes under standard Lean axioms the gas-pipe Big-$M$ master MILP constants from
-Section 5.3 of `arXiv:2208.06444v1`, proves validity of the paper's Big-$M$ constant under
+Section 5.3 of `arXiv:2208.06444v2`, proves validity of the paper's Big-$M$ constant under
 symmetric or one-sided mass-flow bounds and unconditional validity of the sharp variant across
 arbitrary bidirectional flow bounds, establishes concrete subsonic bidirectional pipe witnesses on
 `examplePhysicalPipe`, and provides a compiling counterexample in the asymmetric bidirectional
@@ -62,7 +62,7 @@ flow regime $0 < \overline{q} < |\underline{q}|$.
 ## Formalization Notes
 
 - In `case-study-gas.tex` (Section 5.3, lines 492–496,
-  `arXiv:2208.06444v1`), the fourth term $\overline{p}_v - \frac{\max\{\overline{q},
+  `arXiv:2208.06444v2`), the fourth term $\overline{p}_v - \frac{\max\{\overline{q},
   |\underline{q}|\}}{A} \sqrt{R_{\mathrm{s}} T}$ of the pipe Big-$M$ formula (`gasPipeBigM`) is
   valid whenever $|\underline{q}| \le \overline{q}$ or $\overline{q} \le 0$
   (`gasPipeBigM_valid_bounds`), but can underestimate $p_v - p_v(m_p, m_q / A)$ and cut off exact

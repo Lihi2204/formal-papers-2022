@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2206_13053.CompositionSums
 
 Cell-weighted $q$-sums over bounded weak compositions and exact `List Bool` longest-run bridges
 under standard Lean axioms for Section 6 of Jungtaek Oh, *"Run and Frequency quotas for $q$-binary
-trials"* (`arXiv:2206.13053v1`).
+trials"* (`arXiv:2206.13053v6`).
 
 ## Main declarations
 
@@ -29,12 +29,12 @@ trials"* (`arXiv:2206.13053v1`).
 ## Source correspondence
 
 * `q-sooner_and_laterf_combine_2022-12-03.tex`
-  (`arXiv:2206.13053v1`): Section 6.1 (`U_q`, lines 7037–7117) and
+  (`arXiv:2206.13053v6`): Section 6.1 (`U_q`, lines 7037–7117) and
   Section 6.2 (`V_q`, lines 7305–7367).
 
 ## Formalization Notes
 
-* `\label{lemma3.1-n}` (line 7087 of `arXiv:2206.13053v1`) imposes $r < s$ on the recursive branch
+* `\label{lemma3.1-n}` (line 7087 of `arXiv:2206.13053v6`) imposes $r < s$ on the recursive branch
   of $U_q^k(r, s, t)$, omitting valid weak compositions with zero cells (`0 ≤ s` suffices);
   witnessed by `U_q_counterexample_printed_lemma_6_1`.
 -/

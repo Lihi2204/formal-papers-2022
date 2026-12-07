@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812v1. Original paper
+   Parameter Convergence", arXiv:2210.12812v2, https://arxiv.org/abs/2210.12812v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ active states `{s : S | Nonempty (D₁ s) ∨ Nonempty (D₂ s)}` (`Appendix.tex
 the inductive Q-box invariant and contraction (`faHetMGONPG_Q_bound_and_err`), and the state-varying
 parameter error decomposition (`faHetMGONPG_param_decomp`) from Pattathil, Zhang, and Ozdaglar,
 *Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
-(`arXiv:2210.12812v1`).
+(`arXiv:2210.12812v2`).
 
 ## Main declarations
 

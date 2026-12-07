@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Ali Sedaghat, Ali Bereyhi, Saba
    Asaad, Ralf R. Mueller, "How to Coordinate Edge Devices for Over-the-Air Federated
-   Learning?", arXiv:2211.03449 (v1), https://arxiv.org/abs/2211.03449. Original paper copyright
+   Learning?", arXiv:2211.03449 (v2), https://arxiv.org/abs/2211.03449. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ together with concrete `N = 2, L = 2` joint non-vacuity witnesses for `th1_zf_cl
 
 ## Source correspondence
 
-Corresponds to `CoordinationOTAFL.tex` (`arXiv:2211.03449v1`),
+Corresponds to `CoordinationOTAFL.tex` (`arXiv:2211.03449v2`),
 Section IV (`exp1`, `fig_tree` / `Drawing1.pdf`), and Sections II–VI (`th1`, `mmse_1`,
 `lemm_ZF_2`, `eq:Aggr_Err1`), proved under standard Lean axioms.
 -/

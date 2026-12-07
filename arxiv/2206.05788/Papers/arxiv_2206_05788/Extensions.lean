@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Audrey Renson, Michael Hudgens, Alexander
    Keil, Paul Zivich, Allison Aiello, "Identifying and estimating effects of sustained
-   interventions under parallel trends assumptions", arXiv:2206.05788 (v1),
+   interventions under parallel trends assumptions", arXiv:2206.05788 (v2),
    https://arxiv.org/abs/2206.05788, DOI: https://doi.org/10.1111/biom.13862. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2206_05788.Defs
 /-!
 # Extensions: Violations of Parallel Trends and Dynamic Treatment Regimes
 
-Formalizes Section 7 of Renson et al. (`arXiv:2206.05788v1`):
+Formalizes Section 7 of Renson et al. (`arXiv:2206.05788v2`):
 1. **Dynamic treatment regimes** (Section 7.2): dynamic SUTVA (`SatisfiesSUTVADyn`, Assumption 4),
    dynamic sequential positivity (`HasSequentialPositivityDyn` from `Defs.lean`, Assumption 5),
    dynamic parallel trends (`SatisfiesParallelTrendsDyn`, Assumption 6), and identification of
@@ -46,7 +46,7 @@ Formalizes Section 7 of Renson et al. (`arXiv:2206.05788v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2206.05788v1`), Section 7:
+Corresponds to `main.tex` (`arXiv:2206.05788v2`), Section 7:
 - Section 7.1: sensitivity bias $\Delta(\overline{w}_k, t)$, sensitivity parameter $\psi_t'$,
   shifted $g$-formula $\phi_{j,k}'$, identification $\mu_t = \psi_t'$, and decomposition
   $\psi_t' = \phi_{0,0} + \sum_{k=1}^t (\phi_{k,k}' - \phi_{k-1,k})$.

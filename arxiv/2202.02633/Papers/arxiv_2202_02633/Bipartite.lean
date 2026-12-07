@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import PaperLib.LinearAlgebra.Matrix.SymmetricEigenPoly
 # Hollow Symmetric Matrices Described by Bipartite Graphs
 
 This module formalizes Section 3 (first part: Remark 3.1 through Corollary 3.10) of
-`arXiv:2202.02633v1` (`main.tex`, lines 442--553) on canonical
+`arXiv:2202.02633v2` (`main.tex`, lines 442--553) on canonical
 `SimpleGraph` and `Matrix` carriers under standard Lean axioms.
 
 ## Main results
@@ -51,7 +51,7 @@ This module formalizes Section 3 (first part: Remark 3.1 through Corollary 3.10)
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`), Section 3
+Corresponds to `main.tex` (`arXiv:2202.02633v2`), Section 3
 (`lines 442--553`).
 -/
 

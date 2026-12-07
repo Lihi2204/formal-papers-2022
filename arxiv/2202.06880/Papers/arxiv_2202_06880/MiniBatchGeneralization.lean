@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 Formalization of the unconditional stability and generalization theorems for mini-batch ZoSS
 (both without-replacement `Fin m ↪ Fin n` and with-replacement `Fin m → Fin n` mini-batch
 sampling) from Nikolakakis, Haddadpour, Kalogerias, and Karbasi,
-*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v1`):
+*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v2`):
 
 - **Unconditional mini-batch stability (`t₀ = 0`)**: `theorem5_minibatch_uncond_stability`,
   showing that for any batch size `m ≥ 1` and smoothing parameter

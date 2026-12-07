@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Lifting-based variational multiclass segmentation
    algorithm: design, convergence analysis, and implementation with applications in medical
-   imaging", arXiv:2202.04680 (v1), https://arxiv.org/abs/2202.04680. Original paper copyright
+   imaging", arXiv:2202.04680 (v3), https://arxiv.org/abs/2202.04680. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 Valkonen's nonlinear Primal-Dual Hybrid Gradient (PDHG) iteration, composite splitting of the
 discrete reduced segmentation energy, exact Fenchel conjugate and proximal operators, and
-`Algorithm 1` for Gruber, Schwab, Court, Gizewski, and Haltmeier (`arXiv:2202.04680v1`), under
+`Algorithm 1` for Gruber, Schwab, Court, Gizewski, and Haltmeier (`arXiv:2202.04680v3`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -44,11 +44,11 @@ standard Lean axioms.
 
 * `main.tex`, Sections 4.2–4.3 (lines 604–726,
   `\label{eq:pdhg1}`–`\label{eq:pdhg3}`).
-* **Display typos in dual projections and `λ` scaling** (`arXiv:2202.04680v1`, lines 660–665):
+* **Display typos in dual projections and `λ` scaling** (`arXiv:2202.04680v3`, lines 660–665):
   line 660 omits `^2` on `v₂` (`paperProj2Infty_notMem_unitBall`), line 661 omits `|·|` in `max`
   (`paperProjInftyInfty_notMem_unitBall`), and line 665 omits outer `λ` when `λ ≠ 1`
   (`paperUnscaledProxFStar_eq_of_lam_eq_one`, `paperUnscaledProxFStar_ne_proximalMap`).
-* **Index and adjoint typos** (`arXiv:2202.04680v1`, lines 623, 717, 721): line 623 writes `y^n`
+* **Index and adjoint typos** (`arXiv:2202.04680v3`, lines 623, 717, 721): line 623 writes `y^n`
   instead of `y^{n+1}` (line 721 / Valkonen 2014); line 717 writes `v^{n+1}` on the RHS instead of
   `v^n` and omits `λ` scaling; line 721 writes `(DM)(u^n) w^{n+1}` without `*`.
 -/

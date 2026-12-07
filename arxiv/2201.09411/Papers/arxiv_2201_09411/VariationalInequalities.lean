@@ -26,7 +26,7 @@ import TauCeti.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Intertwining
 /-!
 # Section 2.4 Variational Inequalities and Range Source Conditions
 
-Formalizes Remark  of Section 2.4 of Ye Zhang and Chuchu Chen, *Stochastic
+Formalizes Remark 2 (Eq. (56)) of Section 2.4 of Ye Zhang and Chuchu Chen, *Stochastic
 asymptotical regularization for linear inverse problems* (`arXiv:2201.09411v1`,
 `ChenZhang.tex`), under standard Lean axioms:
 
@@ -75,7 +75,7 @@ private lemma two_pow_rpow (k : ℕ) (a : ℝ) : ((2 : ℝ) ^ k) ^ a = ((2 : ℝ
   rw [← Real.rpow_natCast (2 : ℝ) k, ← Real.rpow_mul zero_le_two, mul_comm,
     Real.rpow_mul zero_le_two, Real.rpow_natCast]
 
-/-- **Remark `(ii) → (i)`**: the variational inequality
+/-- **Remark 2 `(ii) → (i)`**: the variational inequality
 `|⟪x₀ - x_dag, x⟫| ≤ C_b ‖cfc (indexZeroExt φ) A.gramOp x‖ ^ ν ‖x‖ ^ (1 - ν)` implies the
 spectral tail decay `spectralTail A u lam x₀ x_dag s ≤ C_b ^ 2 * (φ s) ^ (2 * ν)`. -/
 theorem spectralTail_le_of_variational_ineq {A : X →L[ℝ] Y}
@@ -223,7 +223,7 @@ private lemma sum_finset_dyadic_shells {S : Finset ℕ} {w g : ℕ → ℝ} (M :
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun k _ ↦ (Finset.sum_filter (p k) g).symm
 
-/-- **Remark `(i) → (ii)`**: spectral tail decay
+/-- **Remark 2 `(i) → (ii)`**: spectral tail decay
 `spectralTail A u lam x₀ x_dag s ≤ C_a * (φ s) ^ (2 * ν)` implies the variational inequality
 `|⟪x₀ - x_dag, x⟫| ≤ C_b * ‖cfc (indexZeroExt φ) A.gramOp x‖ ^ ν ‖x‖ ^ (1 - ν)`. -/
 theorem variational_ineq_of_spectralTail_le {A : X →L[ℝ] Y}
@@ -400,7 +400,7 @@ theorem variational_ineq_of_spectralTail_le {A : X →L[ℝ] Y}
     exact htri.trans ((hpart_bound N).trans (by gcongr))
   exact le_of_tendsto (hhas.tendsto_sum_nat.abs) (Eventually.of_forall hpart_abs)
 
-/-- **Remark `(i) ↔ (ii)`**: equivalence between spectral tail decay
+/-- **Remark 2 `(i) ↔ (ii)`**: equivalence between spectral tail decay
 `ω(s) ≤ C_a φ(s)^{2ν}` and the variational inequality
 `|⟪x₀ - x_dag, x⟫| ≤ C_b ‖cfc (indexZeroExt φ) A.gramOp x‖ ^ ν ‖x‖ ^ (1 - ν)`. -/
 theorem iff_spectralTail_le_variational_ineq {A : X →L[ℝ] Y}
@@ -418,7 +418,7 @@ theorem iff_spectralTail_le_variational_ineq {A : X →L[ℝ] Y}
           (sq_le_sq' (by nlinarith [le_max_left C_b 1, le_max_right C_b 1]) (le_max_left _ _))
           (Real.rpow_nonneg (hφ.nonneg hs) _))⟩⟩
 
-/-- **Remark range-source implication**: any range-type source condition
+/-- **Remark 2 range-source implication**: any range-type source condition
 `HasSourceCondition A x₀ x_dag (fun s ↦ (φ s) ^ ν) ρ` with `ν ∈ (0, 1)` implies both
 `x₀ - x_dag ∈ (ker A)ᗮ` and the variational inequality. -/
 theorem variational_ineq_of_hasSourceCondition {A : X →L[ℝ] Y}
@@ -491,7 +491,7 @@ theorem variational_ineq_of_hasSourceCondition {A : X →L[ℝ] Y}
       (Real.rpow_nonneg (hφ.nonneg hs) _)).trans_eq (mul_comm _ _)
   exact ⟨hx_mem, variational_ineq_of_spectralTail_le hA hx_mem hφ hν0 hν1 (sq_nonneg ρ) htail⟩
 
-/-- **Remark converse to range source condition**: if
+/-- **Remark 2 converse to range source condition**: if
 `x₀ - x_dag ∈ (ker A)ᗮ` satisfies the variational inequality for `φ` with `ν > 0`, and
 `ψ` is continuous on `[0, ∞)` and satisfies `ψ s ≥ c * (φ s) ^ μ` on `(0, ‖A‖ ^ 2]` for
 some `c > 0` and `0 ≤ μ < 1`, then `x₀ - x_dag ∈ R(ψ^ν(A* A))`. -/
@@ -629,7 +629,7 @@ theorem range_cfc_of_variational_ineq {A : X →L[ℝ] Y}
     rfl
   exact hhas_x.unique hhas_Tw
 
-/-- **Remark `HasSourceCondition` form**: under the hypotheses of
+/-- **Remark 2 `HasSourceCondition` form**: under the hypotheses of
 `range_cfc_of_variational_ineq` together with `ψ 0 = 0`, `x₀ - x_dag` satisfies
 `HasSourceCondition A x₀ x_dag (fun s ↦ (ψ s) ^ ν) ρ` for some `ρ ≥ 0`. -/
 theorem hasSourceCondition_of_variational_ineq {A : X →L[ℝ] Y}

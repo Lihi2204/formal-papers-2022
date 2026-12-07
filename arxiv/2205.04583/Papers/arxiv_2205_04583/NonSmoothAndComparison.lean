@@ -22,7 +22,7 @@ import Mathlib.Analysis.Convex.Jensen
 
 This module formalizes the non-smooth extension `DecSPS-NS` (Section 5.3 and Appendix E) and
 the theoretical comparison with the lower-truncated adaptive stochastic Polyak method of Asi and
-Duchi (Appendix A.1) in `arXiv:2205.04583v1`, under standard Lean axioms.
+Duchi (Appendix A.1) in `arXiv:2205.04583v5`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Duchi (Appendix A.1) in `arXiv:2205.04583v1`, under standard Lean axioms.
 
 * Section 5.3 (, `\tag{DecSPS-NS}`,
   ), Appendix E, and Appendix A.1 in
-  `neurips_2022.tex` (`arXiv:2205.04583v1`).
+  `neurips_2022.tex` (`arXiv:2205.04583v5`).
 
 ## Formalization Notes
 

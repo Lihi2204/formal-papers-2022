@@ -268,7 +268,7 @@ theorem mdpdeInfluenceFun_eq {k L : ℕ} (plan : StepStressPlan k L) (β : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin 2)) (δ : Fin (L + 1) → ℝ) : (mdpdeInfluenceFun plan β θ₀ δ).ofLp =
       ((infoJ plan β θ₀)⁻¹ * (jacobianW plan θ₀)ᵀ * diagProbPow plan (β - 1) θ₀).mulVec
         (fun j ↦ -cellProb plan θ₀ j + δ j) := by
-  ext s; rw [mdpdeInfluenceFun_def, Matrix.toLpLin_apply, WithLp.ofLp_toLp, Matrix.mul_assoc,
+  ext s; rw [mdpdeInfluenceFun_def plan, Matrix.toLpLin_apply, WithLp.ofLp_toLp, Matrix.mul_assoc,
     ← Matrix.mulVec_mulVec]; simp only [Matrix.mulVec, dotProduct, dpdEstimatingVec_apply,
     Matrix.mul_apply, Matrix.transpose_apply, jacobianW_apply, diagProbPow_def,
     Matrix.diagonal_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
@@ -279,7 +279,7 @@ theorem dpdEstimatingVec_eq_sum_secondFactor {k L : ℕ} (plan : StepStressPlan 
       ∑ j : Fin (L + 1), (cellProb plan θ₀ j ^ (β - 1) * (-cellProb plan θ₀ j + δ j)) •
         cellGrad plan θ₀ j := by
   ext
-  simp only [dpdEstimatingVec_apply, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
+  simp only [dpdEstimatingVec_apply plan, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 /-- Single-cell point-mass specialization at $\boldsymbol{\delta} = \boldsymbol{e}_{j_0}$. -/
@@ -474,17 +474,20 @@ theorem exists_norm_mdpdeInfluenceFun_le_simplex {k L : ℕ} (plan : StepStressP
 @[simp] lemma extendTerminalTimePlan_stressChange_castSucc {k L : ℕ} (plan : StepStressPlan k L)
     (hk : 0 < k) (T : ℝ) (i : Fin k) :
     (extendTerminalTimePlan plan hk T).stressChange i.castSucc = plan.stressChange i.castSucc :=
-  Fin.lastCases_castSucc i (motive := fun _ ↦ ℝ)
+  @Fin.lastCases_castSucc k (fun _ ↦ ℝ)
+    (max (plan.stressChange (Fin.last k)) T) (plan.stressChange ·.castSucc) i
 /-- Terminal inspection time of `extendTerminalTimePlan` equals
 `max (plan.inspect (Fin.last L)) T`. -/
 @[simp] lemma extendTerminalTimePlan_inspect_last {k L : ℕ} (plan : StepStressPlan k L)
     (hk : 0 < k) (T : ℝ) : (extendTerminalTimePlan plan hk T).inspect (Fin.last L) =
-      max (plan.inspect (Fin.last L)) T := Fin.lastCases_last (motive := fun _ ↦ ℝ)
+      max (plan.inspect (Fin.last L)) T :=
+  @Fin.lastCases_last L (fun _ ↦ ℝ) (max (plan.inspect (Fin.last L)) T) (plan.inspect ·.castSucc)
 /-- Non-terminal inspection times of `extendTerminalTimePlan` agree with `plan`. -/
 @[simp] lemma extendTerminalTimePlan_inspect_castSucc {k L : ℕ} (plan : StepStressPlan k L)
     (hk : 0 < k) (T : ℝ) (j : Fin L) :
     (extendTerminalTimePlan plan hk T).inspect j.castSucc = plan.inspect j.castSucc :=
-  Fin.lastCases_castSucc j (motive := fun _ ↦ ℝ)
+  @Fin.lastCases_castSucc L (fun _ ↦ ℝ) (max (plan.inspect (Fin.last L)) T)
+    (plan.inspect ·.castSucc) j
 @[simp] private lemma stageExposure_extendTerminalTimePlan {k L : ℕ} (plan : StepStressPlan k L)
     (hk : 0 < k) (T : ℝ) (i : Fin k) (t : ℝ) :
     stageExposure (extendTerminalTimePlan plan hk T) i t = stageExposure plan i t := by
@@ -495,11 +498,13 @@ theorem exists_norm_mdpdeInfluenceFun_le_simplex {k L : ℕ} (plan : StepStressP
 @[simp] private lemma cumExpCdf_extendTerminalTimePlan {k L : ℕ} (plan : StepStressPlan k L)
     (hk : 0 < k) (T : ℝ) (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     cumExpCdf (extendTerminalTimePlan plan hk T) θ t = cumExpCdf plan θ t := by
-  simp [cumExpCdf_def, cumHazard_def, stageRate_def]
+  rw [cumExpCdf_def (extendTerminalTimePlan plan hk T), cumExpCdf_def plan]
+  simp [cumHazard_def, stageRate_def]
 @[simp] private lemma zVec_extendTerminalTimePlan_castSucc {k L : ℕ} (plan : StepStressPlan k L)
     (hk : 0 < k) (T : ℝ) (θ : EuclideanSpace ℝ (Fin 2)) (j : Fin L) :
     zVec (extendTerminalTimePlan plan hk T) θ j.castSucc = zVec plan θ j.castSucc := by
-  ext; simp [zVec_apply_eq, cumHazard_def, stageRate_def]
+  ext; rw [zVec_apply_eq (extendTerminalTimePlan plan hk T), zVec_apply_eq plan]
+  simp [cumHazard_def, stageRate_def]
 private lemma continuous_extendTerminalTimePlan {k L : ℕ} (plan : StepStressPlan k L)
     (hk : 0 < k) (β : ℝ) {θ₀ : EuclideanSpace ℝ (Fin 2)} (hθ₀ : 0 < θ₀ 0) :
     (∀ m, Continuous (fun T ↦ cellProb (extendTerminalTimePlan plan hk T) θ₀ m ^ (β - 1) •
@@ -822,11 +827,11 @@ theorem counterexample_rate_tendsto_zero_theta1_zero :
 /-- Non-terminal stress levels of `replaceLastStressPlan` agree with `plan.stress`. -/
 lemma replaceLastStressPlan_stress_of_ne {k L : ℕ} (plan : StepStressPlan k L) (X : ℝ) {i : Fin k}
     (hi : i.val + 1 ≠ k) : (replaceLastStressPlan plan X).stress i = plan.stress i := by
-  simp [replaceLastStressPlan, hi]
+  change (if i.val + 1 = k then max (plan.stress i) X else plan.stress i) = _; simp [hi]
 /-- Terminal stress level of `replaceLastStressPlan` equals `max (plan.stress i) X`. -/
 lemma replaceLastStressPlan_stress_of_eq {k L : ℕ} (plan : StepStressPlan k L) (X : ℝ) {i : Fin k}
     (hi : i.val + 1 = k) : (replaceLastStressPlan plan X).stress i = max (plan.stress i) X := by
-  simp [replaceLastStressPlan, hi]
+  change (if i.val + 1 = k then max (plan.stress i) X else plan.stress i) = _; simp [hi]
 @[simp] private lemma stageExposure_replaceLastStressPlan {k L : ℕ} (plan : StepStressPlan k L)
     (X : ℝ) (i : Fin k) (t : ℝ) : stageExposure (replaceLastStressPlan plan X) i t =
       stageExposure plan i t := by simp only [stageExposure_def, replaceLastStressPlan_stressChange]

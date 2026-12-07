@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
    Cheng-Shang Chang, Duan-Shin Lee, "Degree-degree Correlated Low-density Parity-check Codes
-   Over a Binary Erasure Channel", arXiv:2211.07085 (v1), https://arxiv.org/abs/2211.07085.
+   Over a Binary Erasure Channel", arXiv:2211.07085 (v2), https://arxiv.org/abs/2211.07085.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,14 +21,14 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Marginal-Preserving Coupling Polytopes and Benchmark LDPC Ensembles (`arXiv:2211.07085v1`)
+# Marginal-Preserving Coupling Polytopes and Benchmark LDPC Ensembles (`arXiv:2211.07085v2`)
 
 Marginal-invariance of induced node distributions and normalized load across bivariate couplings,
 exact characterization of the `4 × 2` marginal-preserving edge-degree coupling polytope, and
 concrete correlated vs. independent benchmark ensembles (Shokrollahi–Storn, Richardson–Urbanke,
 and the Bazzi–Richardson–Urbanke parametric rate-one-half family) for Hsiao-Wen Yu, Cheng-En Lee,
 Ruhui Zhang, Cheng-Shang Chang, and Duan-Shin Lee, *Degree-degree Correlated Low-density
-Parity-check Codes Over a Binary Erasure Channel* (`arXiv:2211.07085v1`), formalized under
+Parity-check Codes Over a Binary Erasure Channel* (`arXiv:2211.07085v2`), formalized under
 standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv2023.tex` (`arXiv:2211.07085v1`):
+Anchored to `arXiv2023.tex` (`arXiv:2211.07085v2`):
 - Section IV-B and Appendix D.1
   (`\label{sec:appdetail}`, `\label{eq:ss0000app}`–`\label{eq:impr1111a}`):
   `fourByTwoJointProb`, `fourByTwoJointProb_nonneg_iff`, `fourByTwoEnsemble`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Tensor Tail Inequalities via Parametrization Double Tensor Integrals
 
 Formalizes the deterministic operator-norm inequalities and Markov tail probability bounds of
-Section 6 of `arXiv:2205.03523v2`, combining the divided-difference and divided-sum PDTI
+Section 6 of `arXiv:2205.03523v1`, combining the divided-difference and divided-sum PDTI
 perturbation formulas (`perturbation_sandwich_sub_of_eqOn_ne`,
 `perturbation_sandwich_add_of_eqOn_ne`) with the $H^1(\mathbb{R})$ Fourier log-ratio symbol-norm
 bounds (`cor1_fourier_psiNorm_le_real`) and Ando's fractional-power operator norm inequality
@@ -65,7 +65,7 @@ bounds (`cor1_fourier_psiNorm_le_real`) and Ando's fractional-power operator nor
 ## Formalization Notes
 
 * In `\label{thm:11lma}` (line 1063), `\label{cor:11lma}` (line 1124), `\label{thm:17lma}`
-  (line 1309), and `\label{cor:17lma}` (line 1367 of `arXiv:2205.03523v2`), $\mathcal{A}$ and
+  (line 1309), and `\label{cor:17lma}` (line 1367 of `arXiv:2205.03523v1`), $\mathcal{A}$ and
   $\mathcal{B}$ are stated to be random Hermitian tensors rather than random positive-definite
   tensors (contrasting with `\label{thm:15lma}` and `\label{thm:16thm}` on lines 1156 and 1215),
   even though the proofs substitute $t = \log(\lambda_{\mathcal{A}} / \lambda_{\mathcal{B}})$ or
@@ -74,7 +74,7 @@ bounds (`cor1_fourier_psiNorm_le_real`) and Ando's fractional-power operator nor
   $\mathcal{A} = I, \mathcal{B} = -I, \mathcal{X} = I$ (`erratum_thm3_hermitian_counterexample`,
   `erratum_cor4_hermitian_counterexample`, `erratum_thm6_hermitian_counterexample`,
   `erratum_cor5_hermitian_counterexample`), and hold on positive-definite tensors as proved below.
-* Across Section 6, `arXiv:2205.03523v2` states closed
+* Across Section 6, `arXiv:2205.03523v1` states closed
   parameter intervals ($0 \le \omega \le m$; $0 \le \nu \le 1$ with $r_0, r_1 \ge 0, r_0 + r_1 = 1$;
   $0 \le \omega \le 1$; $0 \le \alpha, \beta \le 1$). At the excluded boundary parameters (except
   $\nu = 1$ in Theorem 4 where $g \equiv 0 \in H^1(\mathbb{R})$ and both sides vanish, and
@@ -84,17 +84,17 @@ bounds (`cor1_fourier_psiNorm_le_real`) and Ando's fractional-power operator nor
   Direct sharp boundary identities and closed-interval Ando bounds are provided alongside the
   $H^1(\mathbb{R})$ multiplier bounds.
 * In `\label{thm:11lma}` (Eqs. (64), (66), (68), (69), lines 1066–1109) and `\label{cor:11lma}`
-  (Eq. (72), line 1127 of `arXiv:2205.03523v2`), the left-hand side prints exponents $(m, \omega)$
+  (Eq. (72), line 1127 of `arXiv:2205.03523v1`), the left-hand side prints exponents $(m, \omega)$
   and $(\omega, m)$ instead of $(m - \omega, \omega)$ and $(\omega, m - \omega)$ (whereas Eq. (67)
   on line 1090 and the $m = 1$ Heinz specialization on line 1116 use $m - \omega$). For $m = 2$,
   $\omega = 1$, $g(t) \equiv 0$ so the right-hand side is $0$ while $\|\mathcal{A}^2 \mathcal{X}
   \mathcal{B}^1 - \mathcal{A}^1 \mathcal{X} \mathcal{B}^2\| = 2 > 0$ at $\mathcal{A} = 2I$,
   $\mathcal{B} = \mathcal{X} = I$ (`erratum_thm3_heinz_lhs_exponent_counterexample`).
-* In `\label{cor:11lma}` (`\label{eq2:cor:11lma}`, line 1135 of `arXiv:2205.03523v2`), the
+* In `\label{cor:11lma}` (`\label{eq2:cor:11lma}`, line 1135 of `arXiv:2205.03523v1`), the
   multiplier $g(t)$ prints the tail threshold $\theta$ in place of the exponent parameter $\omega$.
   `cor4_heinz_sum_kernel` uses $\omega$, matching the divided-sum symbol; the literal $\theta$
   formula is refuted in `erratum_cor4_theta_exponent_counterexample`.
-* In `\label{thm:16thm}` (line 1233 of `arXiv:2205.03523v2`), the proof claims that up to a sign it
+* In `\label{thm:16thm}` (line 1233 of `arXiv:2205.03523v1`), the proof claims that up to a sign it
   suffices to assume $\mathcal{A}^n - \mathcal{B}^m$ is positive definite, which fails even for
   $2 \times 2$ diagonal positive-definite tensors (`erratum_thm5_diff_not_posDef_counterexample`).
   `thm5_bks_deterministic` proves the bound directly from `norm_rpow_sub_rpow_le` and

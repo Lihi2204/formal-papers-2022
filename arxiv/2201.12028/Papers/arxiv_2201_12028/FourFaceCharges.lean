@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,11 +14,11 @@ module
 public import Papers.arxiv_2201_12028.DischargingRules
 
 /-!
-# Final Charges of `4`-Faces in Discharging (Section 5)
+# Final Charges of `4`-Faces in Discharging (Section 4)
 
 Proves local face-incidence helpers around `4`-vertices and nonnegativity of the final charge
-`0 ≤ finalFaceCharge G ρ f` for every `4`-face `f` (Cases 1–3 of Section 5) in a minimal
-counterexample to `arXiv:2201.12028`, under standard Lean axioms.
+`0 ≤ finalFaceCharge G ρ f` for every `4`-face `f` (Cases 1–3 of Section 4) in a minimal
+counterexample to `arXiv:2201.12028v1`, under standard Lean axioms.
 
 ## Main declarations
 

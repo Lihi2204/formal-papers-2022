@@ -23,12 +23,12 @@ import Papers.arxiv_2209_12845.ExplicitFormulaAsymptotics
 import Papers.arxiv_2209_12845.PrimePowerDecomposition
 
 /-!
-# Conditional RH Error Estimates and Lemma 5 (`arXiv:2209.12845`)
+# Conditional RH Error Estimates and Lemma 6 (`arXiv:2209.12845`)
 
 This module derives the conditional Riemann Hypothesis prime-counting error bound
-$\pi(\lfloor y \rfloor_+) - \mathrm{Li}(y) = O(y^{1/2} \log y)$ (`\cite[Theorem 13.1]{MV}`) from
-the truncated explicit formula for $\psi(x)$ and deduces `Lemma \ref{Lemma5}`
-(`main.tex:216–253`):
+$\pi(\lfloor y \rfloor_+) - \mathrm{Li}(y) = O(y^{1/2} \log y)$
+(Montgomery–Vaughan, Theorem 13.1) from the truncated explicit formula for $\psi(x)$ and deduces
+Lemma 6 (`main.tex:216–253`):
 $$\pi_k(x) - \pi(\lfloor x^{k+1} \rfloor_+) = \frac{\psi_k(x) - x^{k+1}/(k+1)}{\log x}
   + O(x^{(k+1)/2} \log x) + O\!\left(\frac{x^{k + 1/2}}{\log x}\right)$$
 for $k > -1$ under the Riemann Hypothesis.
@@ -38,16 +38,17 @@ for $k > -1$ under the Riemann Hypothesis.
 - `Papers.arxiv_2209_12845.psi_sub_self_isBigO_of_rh`: conditional RH bound
   $\psi(x) - x = O(x^{1/2} \log^2 x)$.
 - `Papers.arxiv_2209_12845.schoenfeld_primeCounting_sub_logIntegral`: conditional RH bound
-  $\pi(\lfloor y \rfloor_+) - \mathrm{Li}(y) = O(y^{1/2} \log y)$ (`\cite[Theorem 13.1]{MV}`).
+  $\pi(\lfloor y \rfloor_+) - \mathrm{Li}(y) = O(y^{1/2} \log y)$
+  (Montgomery–Vaughan, Theorem 13.1).
 - `Papers.arxiv_2209_12845.integral_div_log_eq_ibp`: integration by parts for
   $\int_2^x f(u)/\log u\,du$ via Fubini's theorem.
-- `Papers.arxiv_2209_12845.lemma5_piPow_sub_pi_rpow`: `Lemma \ref{Lemma5}` (`main.tex:216–220`).
+- `Papers.arxiv_2209_12845.lemma5_piPow_sub_pi_rpow`: Lemma 6 (`main.tex:216–220`).
 
 ## Source correspondence
 
-- `main.tex` (lines 89, 243, citing `\cite[Theorem 13.1]{MV}`):
+- `main.tex` (lines 89, 243, citing Montgomery–Vaughan, Theorem 13.1):
   `schoenfeld_primeCounting_sub_logIntegral`.
-- `main.tex` (lines 216–253, `Lemma \ref{Lemma5}`):
+- `main.tex` (lines 216–253, Lemma 6):
   `lemma5_piPow_sub_pi_rpow`.
 -/
 
@@ -56,7 +57,7 @@ open scoped BigOperators ArithmeticFunction
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 private lemma sum_zetaZeroOrder_div_norm_le {T' : ℝ} (hT' : 13 ≤ T') (C_ball : ℝ)
     (hC_ball : ∀ t : ℝ,
@@ -446,7 +447,7 @@ theorem psi_sub_self_isBigO_of_rh (hRH : RiemannHypothesis) :
             (10 * C_tr + 16 * C_b) * (x ^ (1 / 2 : ℝ) * Real.log x ^ 2) := by ring
         linarith [h_eq, h1_le_rhs, hlog_le_rhs]
 
-/-- **Conditional RH bound for $\pi(y) - \mathrm{Li}(y)$ (`\cite[Theorem 13.1]{MV}`,
+/-- **Conditional RH bound for $\pi(y) - \mathrm{Li}(y)$ (Montgomery–Vaughan, Theorem 13.1;
 `main.tex:89, 243`)**: assuming the Riemann Hypothesis,
 $$\pi(\lfloor y \rfloor_+) - \mathrm{Li}(y) = O(y^{1/2} \log y)$$
 as $y \to \infty$. -/
@@ -756,7 +757,7 @@ private lemma hasDerivAt_logIntegral {u : ℝ} (hu1 : 1 < u) :
   exact intervalIntegral.integral_hasDerivAt_right hint
     (hcont_on.stronglyMeasurableAtFilter isOpen_Ioi u hu1) hcont
 
-/-- **`Lemma \ref{Lemma5}` (`main.tex:216–253`)**: assuming the Riemann Hypothesis and $k > -1$,
+/-- **Lemma 6 (`main.tex:216–253`)**: assuming the Riemann Hypothesis and $k > -1$,
 $$\pi_k(x) - \pi(\lfloor x^{k+1} \rfloor_+) = \frac{\psi_k(x) - x^{k+1}/(k+1)}{\log x}
   + O(x^{(k+1)/2} \log x) + O\!\left(\frac{x^{k + 1/2}}{\log x}\right)$$
 as $x \to \infty$. -/

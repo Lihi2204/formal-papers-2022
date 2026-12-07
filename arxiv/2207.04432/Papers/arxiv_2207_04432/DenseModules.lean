@@ -30,7 +30,7 @@ $V(\mu, \tau, b_\mu)$ from Section 3 (`Remark 3.2`) of Zhou, Tan, and Xia (`arXi
 - Weight-space characterization (`DenseModule.weightSpace_eq_span`,
   `DenseModule.isWeightModule_and_oneDim`), simplicity (`DenseModule.isSimpleModule`),
   infinite-dimensionality (`DenseModule.infinite_dimensional`), and uniqueness up to
-  $\mathrm{Y}(\mathfrak{sl}_{2})$-module isomorphism (`DenseModule.iso_of_dense_basis`).
+  $\mathrm{Y}(\mathfrak{sl}_{2})$-module isomorphism (`DenseModule.isoOfDenseBasis`).
 - Joint non-vacuity witness (`DenseModule.nonvacuity`) at $\mu = \frac{1}{2}$, $\tau = 0$,
   $b_\mu = 0$.
 -/
@@ -539,7 +539,7 @@ theorem infinite_dimensional : ¬ Module.Finite ℂ (DenseModule μ τ bμ hμ) 
 Theorem 1.1(4)): any $\mathrm{Y}(\mathfrak{sl}_{2})$-module $V$ with an
 $\mathfrak{sl}_{2}$-dense basis $\{v_{\mu+2k}\}$ ($\mu \neq 0$) on which $H_1$ acts
 diagonally is isomorphic to $V(\mu, \tau, b_\mu)$. -/
-noncomputable def iso_of_dense_basis {V : Type*} [AddCommGroup V] [Module ℂ V]
+noncomputable def isoOfDenseBasis {V : Type*} [AddCommGroup V] [Module ℂ V]
     [Module YangianSl2 V] [IsScalarTower ℂ YangianSl2 V]
     {μ τ : ℂ} (hμ : μ ≠ 0) {B : Module.Basis ℤ ℂ V} (hB : IsSl2DenseBasis μ τ B)
     (b : ℤ → ℂ) (hb : ∀ k : ℤ, sl2H 1 • B k = b k • B k) :

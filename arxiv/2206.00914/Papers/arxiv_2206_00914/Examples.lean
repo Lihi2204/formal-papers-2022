@@ -65,7 +65,7 @@ non-vacuity checks from Sections 4 and 5 (`sect:gen_FTL`, `sect:numerics`) of Ch
 
 ## Source correspondence
 
-- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v1`), Sections 4–5:
+- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v2`), Sections 4–5:
   `ass:Psi`, `eq:Q.cutoff`, `eq:Q.cutoff-weak`, `eq:V1`, `eq:V2`, `eq:feps-balance.laws-s`,
   `sect:numerics`.
 

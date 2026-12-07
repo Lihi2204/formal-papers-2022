@@ -30,7 +30,7 @@ Formalization of the Fitting subgroup and center $2$-closure properties, the $p$
 coprime direct products of nilpotent totally $2$-closed groups, nilpotency of finite solvable
 totally $2$-closed groups, and the classification of finite nilpotent totally $2$-closed groups
 from Gang Chen and Qing Ren, *Notes on finite totally $2$-closed permutation groups*
-(`arXiv:2202.09765v1`), proved under standard Lean axioms.
+(`arXiv:2202.09765v2`), proved under standard Lean axioms.
 
 Combining the unconditional cyclicity of normal abelian subgroups in finite totally $2$-closed
 groups with Huppert's normal-abelian-cyclic $p$-group dichotomy and Suzuki's classification of
@@ -107,7 +107,7 @@ with a cyclic group of odd order $m$.
 
 ## Formalization Notes
 
-- Section 3, Corollary 3.1 (, `arXiv:2202.09765v1`, lines 433–437): the compiled
+- Section 3, Corollary 3.1 (, `arXiv:2202.09765v2`, lines 433–437): the compiled
   proof (`main.tex`, line 435, following `[A21-1, Theorem B, Propositions 3.6–3.7]`) applies
   Theorem 3.2 / Theorem A to descend $2$-closedness in induced wreath actions
   (`twoClosure_centralizer_eq_range` and `twoClosure_fittingSubgroup_eq_range`) to arbitrary

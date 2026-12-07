@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_02280.IndefiniteModular
 
 This module formalizes the explicit component formulas of Proposition 9.4 (Section 9.3) and all
 of Section 10 of Minoru Wakimoto, *Mock theta functions and indefinite modular forms II*
-(`arXiv:2210.02280v1`):
+(`arXiv:2210.02280v2`):
 
 - **Proposition 9.4** (`\label{m1:prop:2022-924b}`, repaired `-p < r < p` trailing sum in
   `1(iii)` and `2(iii)`): `prop_9_4_part1_i`, `prop_9_4_part1_ii`, `prop_9_4_part1_iii`,

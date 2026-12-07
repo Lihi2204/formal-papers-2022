@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Formalizes $x$-extensions, grammar-preserving $x$-extensions, the unconstrained 
 counterexample, Theorem 11 (`thm:modal-nested-sound-complete`), Separation (`thm:separation`), and
 conservativity of $\mathsf{IK_m}(\Sigma, \mathcal{A})$ over $\mathsf{IK}(\mathcal{B})$ (including
 Ewald's $\mathsf{IKt}$ over $\mathsf{IK}$) from Section 6.1 of Tim S. Lyon, *"Nested Sequents for
-Intuitionistic Grammar Logics via Structural Refinement"* (`arXiv:2210.17139v1`), under standard
+Intuitionistic Grammar Logics via Structural Refinement"* (`arXiv:2210.17139v2`), under standard
 Lean axioms.
 
 ## Main declarations

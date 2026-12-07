@@ -1,5 +1,7 @@
 # Formalization of *Some old and basic facts about random walks on groups* (`arXiv:2209.00319v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Wolfgang Woess, *"Some old and basic facts about random walks on groups"* (`arXiv:2209.00319v2`, math.PR, 2022; v2 updated 2026-02-03), built on `PaperLib`, `Mathlib`, and `TauCeti`, and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

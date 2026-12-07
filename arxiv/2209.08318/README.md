@@ -1,10 +1,12 @@
 # Hausdorff Dimension of Sets with Restricted, Slowly Growing Partial Quotients in Semi-Regular Continued Fractions
 
-Lean 4 formalization of Yuto Nakajima and Hiroki Takahasi, *Hausdorff dimension of sets with restricted, slowly growing partial quotients in semi-regular continued fractions* (`arXiv:2209.08318v2`, submitted 2022-09-17, revised 2024-07-16; compiled source `nakajimatakahasi-revise.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yuto Nakajima and Hiroki Takahasi, *Hausdorff dimension of sets with restricted, slowly growing partial quotients in semi-regular continued fractions* (`arXiv:2209.08318v3`, submitted 2022-09-17, revised 2024-07-16; compiled source `nakajimatakahasi-revise.tex`).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `nakajimatakahasi-revise.tex` (`arXiv:2209.08318v2`, revised 2024-07-16).
+All references below are to the compiled LaTeX source `nakajimatakahasi-revise.tex` (`arXiv:2209.08318v3`, revised 2024-07-16).
 
 ### 1. Admissibility of the Minimal Partial Quotient When `1 ∈ B` and `σ_n = -1`
 
@@ -30,7 +32,7 @@ All references below are to the compiled LaTeX source `nakajimatakahasi-revise.t
 - **Title**: *Hausdorff dimension of sets with restricted, slowly growing partial quotients in semi-regular continued fractions*
 - **Author(s)**: Yuto Nakajima, Hiroki Takahasi
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2209.08318 (`arXiv:2209.08318v2`); arXiv math.DS (submitted 2022-09-17, revised 2024-07-16)
+- **Source**: https://arxiv.org/abs/2209.08318 (`arXiv:2209.08318v3`); arXiv math.DS (submitted 2022-09-17, revised 2024-07-16)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

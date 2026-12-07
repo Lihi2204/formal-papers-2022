@@ -1,5 +1,7 @@
 # Existence Results and Numerical Solution of Fourth-Order Nonlinear Functional Differential Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Dang Quang A, Nguyen Thanh Huong, and Dang Quang Long**, *"Existence results and numerical solution of fully fourth order nonlinear functional differential equations"*, `arXiv:2208.05685v1` (`Paper1_11-8_.tex`).
 
 ## Source & Attribution

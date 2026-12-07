@@ -1,11 +1,13 @@
 # Transmission Operators for the Non-Overlapping Schwarz Method in Rectangular Helmholtz Cavities
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory of:
 
 - **Authors**: Nicolas Marsic, Christophe Geuzaine, and Herbert De Gersem
 - **Title**: *Transmission operators for the non-overlapping Schwarz method for solving Helmholtz
   problems in rectangular cavities*
-- **Source**: `arXiv:2205.06518v2` (*Computers & Mathematics with Applications*,
+- **Source**: `arXiv:2205.06518v3` (*Computers & Mathematics with Applications*,
   DOI `10.1016/j.camwa.2023.02.019`)
 - **Umbrella module**: `Papers.arxiv_2205_06518` (`Papers/arxiv_2205_06518.lean`)
 - **Mathematical namespace**: `Papers.arxiv_2205_06518` (built on reusable Mittag-Leffler and Lambert–Padé
@@ -16,10 +18,10 @@ Lean 4 formalization of the analytical theory of:
 
 **Paper**: Nicolas Marsic, Christophe Geuzaine, and Herbert De Gersem, *Transmission operators for
 the non-overlapping Schwarz method for solving Helmholtz problems in rectangular cavities*,
-`arXiv:2205.06518v2` (DOI `10.1016/j.camwa.2023.02.019`, compiled source `ddm.tex`).
+`arXiv:2205.06518v3` (DOI `10.1016/j.camwa.2023.02.019`, compiled source `ddm.tex`).
 
 All items below concern minor typographical or coordinate-normalization discrepancies in displayed
-formulas of `arXiv:2205.06518v2`; none affect the main convergence, localization, or qualitative
+formulas of `arXiv:2205.06518v3`; none affect the main convergence, localization, or qualitative
 conclusions of the paper. Each item is accompanied by a machine-checked Lean counterexample on
 concrete parameters satisfying the paper's standing assumptions together with the amended theorem.
 
@@ -27,7 +29,7 @@ concrete parameters satisfying the paper's standing assumptions together with th
 
 ### 1. Interface Evaluation Point in `\eqref{eq:ddm:fourier:bnd:x0}` (Section 3.1 vs. Appendix A)
 
-- **Compiled source location (`arXiv:2205.06518v2`)**: Section 3.1, equation
+- **Compiled source location (`arXiv:2205.06518v3`)**: Section 3.1, equation
   `\eqref{eq:ddm:fourier:bnd:x0}` (`ddm.tex:383–386`), compared with Appendix A
   (`ddm.tex:2208–2220, 2285–2294`).
 - **Note**: Equation `\eqref{eq:ddm:fourier:bnd:x0}` defines the mode amplitude as
@@ -51,7 +53,7 @@ concrete parameters satisfying the paper's standing assumptions together with th
 
 ### 2. Propagation Constant in `\eqref{eq:fourier:rho:overlap:prop}` (Section 3.2 vs. Appendix B)
 
-- **Compiled source location (`arXiv:2205.06518v2`)**: Section 3.2, equation
+- **Compiled source location (`arXiv:2205.06518v3`)**: Section 3.2, equation
   `\eqref{eq:fourier:rho:overlap:prop}` and `\eqref{eq:alpha}` (`ddm.tex:460–470, 486–502`), compared
   with `\eqref{eq:close:lambda:dtn:overlap}` (`ddm.tex:508–519`) and Appendix B
   (`ddm.tex:2429–2454`).
@@ -80,7 +82,7 @@ concrete parameters satisfying the paper's standing assumptions together with th
 
 ### 3. Even Convergent Index $2N$ vs. $N$ in `\eqref{eq:pade:cot}` (Section 4.3)
 
-- **Compiled source location (`arXiv:2205.06518v2`)**: Section 4.3, equation `\eqref{eq:pade:cot}`
+- **Compiled source location (`arXiv:2205.06518v3`)**: Section 4.3, equation `\eqref{eq:pade:cot}`
   (`ddm.tex:708–712`), compared with `\eqref{eq:closed:pade:euler:cot}` (`ddm.tex:666–676`) and
   Table 1 (`\label{tab:closed:pade}`, `ddm.tex:724–749`).
 - **Note**: From the three-term recurrence `\eqref{eq:closed:pade:euler:cot}`, $A_m(z)$ and
@@ -106,7 +108,7 @@ concrete parameters satisfying the paper's standing assumptions together with th
 
 ### 4. Complex Conjugation in the Propagating Branch of $\rho^2(s)$ (Section 6.2)
 
-- **Compiled source location (`arXiv:2205.06518v2`)**: Section 6.2, unnumbered propagating-branch
+- **Compiled source location (`arXiv:2205.06518v3`)**: Section 6.2, unnumbered propagating-branch
   display (`ddm.tex:1197–1200`), compared with `\eqref{eq:fourier:rho}` (`ddm.tex:405–409`),
   `\eqref{eq:close:lambda:dtn}` (`ddm.tex:419–426`), and `\eqref{eq:open:lambda:dtn}`
   (`ddm.tex:1109–1115`).
@@ -131,7 +133,7 @@ concrete parameters satisfying the paper's standing assumptions together with th
 
 ### 5. Transverse Coordinate $y$ and Horizontal Shift $\ell/2 - x$ in `\eqref{eq:pAna:rect}` (Section 7.1)
 
-- **Compiled source location (`arXiv:2205.06518v2`)**: Section 7.1, equation `\eqref{eq:pAna:rect}`
+- **Compiled source location (`arXiv:2205.06518v3`)**: Section 7.1, equation `\eqref{eq:pAna:rect}`
   (`ddm.tex:1326–1330`), compared with `\eqref{eq:num:bc}` (`ddm.tex:1249–1256`) and Figure 1
   (`ddm.tex:207–215`).
 - **Note**: Equation `\eqref{eq:pAna:rect}` prints
@@ -160,7 +162,7 @@ concrete parameters satisfying the paper's standing assumptions together with th
 - **Title**: *Transmission operators for the non-overlapping Schwarz method for solving Helmholtz problems in rectangular cavities*
 - **Author(s)**: Nicolas Marsic, Christophe Geuzaine, Herbert De Gersem
 - **Copyright**: Copyright © 2022 Nicolas Marsic, Christophe Geuzaine, Herbert De Gersem (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.06518 (`arXiv:2205.06518v2`); DOI: https://doi.org/10.1016/j.camwa.2023.02.019; *Computers & Mathematics with Applications*
+- **Source**: https://arxiv.org/abs/2205.06518 (`arXiv:2205.06518v3`); DOI: https://doi.org/10.1016/j.camwa.2023.02.019; *Computers & Mathematics with Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -203,7 +205,7 @@ standard axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorr
   obstacle-filled domains (Section 8), three-dimensional beamline cryostat acoustic simulations
   (Section 9), and the raw iteration-count tables in Appendix C.
 
-Five minor formula and coordinate-normalization discrepancies in `arXiv:2205.06518v2`, together with
+Five minor formula and coordinate-normalization discrepancies in `arXiv:2205.06518v3`, together with
 compiling Lean counterexamples and amended statements, are documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping

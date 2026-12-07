@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v1,
+Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v2,
 https://arxiv.org/abs/2212.01929. Original paper copyright (c) 2022 Paige Helms, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and

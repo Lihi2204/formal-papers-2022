@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # Hierarchical Log-Linear Models, Simplicial Design Matrices, and Model Dimension
 
-This module formalizes Section 2 of `arXiv:2211.03765v1`: hierarchical log-linear models on finite
+This module formalizes Section 2 of `arXiv:2211.03765v2`: hierarchical log-linear models on finite
 product state spaces indexed by facets of a finite abstract simplicial complex, their `{0, 1}`
 sufficient-statistic design matrices, and the combinatorial rank, smooth embedded submanifold
 dimension, degrees-of-freedom, and main-effect / saturated model formulas, all under standard Lean
@@ -38,13 +38,13 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 2 (Definition of $\mathcal{M}_\Gamma$ and $\{0, 1\}$-matrix
+- `arXiv:2211.03765v2`, Section 2 (Definition of $\mathcal{M}_\Gamma$ and $\{0, 1\}$-matrix
   $A_\Gamma$): `HierarchicalParamIdx`, `hierarchicalPartitionFn`, `hierarchicalParamDist`,
   `hierarchicalModel`, `hierarchicalMatrix`, `hierarchicalMatrix_apply_eq_zero_or_one`,
   `one_mem_realRowSpan_hierarchicalMatrix`, `logLinearPartitionFn_hierarchicalMatrix`,
   `logLinearParamDist_hierarchicalMatrix`, `hierarchicalModel_eq_logLinearModel`,
   `hierarchicalModel_nonempty`.
-- `arXiv:2211.03765v1`, Section 2 (Proposition on $\mathrm{rank}(A_\Gamma)$, model dimension
+- `arXiv:2211.03765v2`, Section 2 (Proposition on $\mathrm{rank}(A_\Gamma)$, model dimension
   $\mathrm{rank}(A_\Gamma) - 1$, degrees of freedom $\#\mathcal{R} - \mathrm{rank}(A_\Gamma)$, and
   main-effect / saturated models): `finrank_realRowSpan_hierarchicalMatrix`,
   `rank_hierarchicalMatrix`, `rank_hierarchicalMatrix_fin`,

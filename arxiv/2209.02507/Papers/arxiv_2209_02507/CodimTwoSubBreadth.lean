@@ -16,27 +16,28 @@ abelian graded ideal `A` of relative breadth `1`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».prr3_10`:
+- `Papers.arxiv_2209_02507.prr3_10`:
   Proposition 3.11 (sharp repair: for `b(L) = 2`, `b_A(L) = 1`, and `dim (L / C_L(A)) ≥ 2`,
   either `dim [L, L] = 2`, or `dim (A / Z(L)) = 1` and `dim (L / Z(L)) = 3`; see
   `CodimTwoCounterexamples` for the 6-dimensional counterexample `not_prr3_10` with
   `dim [L, L] = 3`).
-- `Papers.«arxiv-2209.02507».pro3_10`:
+- `Papers.arxiv_2209_02507.pro3_10`:
   Proposition 3.12 (`b(L) = (2, 0)` and `b_A(L) = (1, 0)` dichotomy).
-- `Papers.«arxiv-2209.02507».pro_131`:
+- `Papers.arxiv_2209_02507.pro_131`:
   Proposition 3.13 (`b(L) = (0, 2)` and `b_A(L) = (0, 1)` implies `dim [L, L] = (0, 2)`).
-- `Papers.«arxiv-2209.02507».pr3_14`:
+- `Papers.arxiv_2209_02507.pr3_14`:
   Proposition 3.14 (`b(L) = (1, 1)` and `b_A(L) = (r, s)` with `r + s = 1` implies either
   `dim (A / Z(L)) = 1` with `dim (L / Z(L)) ≤ 3`, or `superdim ℒ [L, L] = (1, 1)`).
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.02507`, lines 565–685):
-  Propositions `\label{prr3.10}`, `\label{pro3.10}`, `\label{pro.131}`, and `\label{pr3.14}`.
+  Propositions 3.11 (`main.tex:565`), 3.12 (`main.tex:613`), 3.13 (`main.tex:645`), and 3.14
+  (`main.tex:673`).
 
 ## Formalization notes
 
-- Proposition 3.11 (`\label{prr3.10}`, `main.tex` lines 565–606): in Case 2 (`C_L(A) = A`),
+- Proposition 3.11 (`main.tex:565–606`): in Case 2 (`C_L(A) = A`),
   the dimension calculation in lines 594–595 miswrites the sign of `dim (C_L(A) ∩ ker ad_x)`
   and concludes `dim [L, L] = 2`. On the 6-dimensional free 2-step nilpotent Lie algebra on
   three generators (`not_prr3_10` in `CodimTwoCounterexamples`), `b(L) = 2`, `b_A(L) = 1`, and
@@ -330,7 +331,7 @@ section Proposition3_11
 variable {K L : Type*} [Field K] [AddCommGroup L] [Module K L] [Module.Finite K L]
 variable (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
-/-- Proposition 3.11 (`\label{prr3.10}`, sharp repair): for a finite-dimensional nilpotent
+/-- Proposition 3.11 (`main.tex:565`, sharp repair): for a finite-dimensional nilpotent
 Lie superalgebra `(L, ℒ)` with `b(L) = 2` and a maximal abelian graded ideal `A` with
 `b_A(L) = 1` and `dim (L / C_L(A)) ≥ 2`, either `dim [L, L] = 2`, or `dim (A / Z(L)) = 1`
 and `dim (L / Z(L)) = 3`. -/
@@ -1252,7 +1253,7 @@ section Propositions3_12_to_3_14
 variable {K L : Type*} [Field K] [AddCommGroup L] [Module K L] [Module.Finite K L]
 variable (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
-/-- Proposition 3.12 (`\label{pro3.10}`): for a finite-dimensional nilpotent Lie superalgebra
+/-- Proposition 3.12 (`main.tex:613`): for a finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` with `b(L) = (2, 0)` and a maximal abelian graded ideal `A` with `b_A(L) = (1, 0)`,
 either `dim (A / Z(L)) = 1` with `dim (L / Z(L)) ≤ 3`, or `superdim ℒ [L, L] = (2, 0)`. -/
 theorem pro3_10 [NeZero (2 : K)] (hN : IsNilpotent ℒ) {A : Submodule K L}
@@ -1288,7 +1289,7 @@ theorem pro3_10 [NeZero (2 : K)] (hN : IsNilpotent ℒ) {A : Submodule K L}
     · exact Or.inr (superdim_derivedSubmodule_of_finrank_eq_two ℒ hb (by norm_num) hder)
     · exact Or.inl ⟨hAZ, hLZ.le⟩
 
-/-- Proposition 3.13 (`\label{pro.131}`): for a finite-dimensional nilpotent Lie superalgebra
+/-- Proposition 3.13 (`main.tex:645`): for a finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` with `b(L) = (0, 2)` and a maximal abelian graded ideal `A` with `b_A(L) = (0, 1)`,
 `superdim ℒ [L, L] = (0, 2)`. -/
 theorem pro_131 [NeZero (2 : K)] (hN : IsNilpotent ℒ) {A : Submodule K L}
@@ -1430,7 +1431,7 @@ theorem pro_131 [NeZero (2 : K)] (hN : IsNilpotent ℒ) {A : Submodule K L}
         rw [Set.toFinset_range]; exact Finset.card_image_le.trans (by simp)
       exact (Submodule.finrank_mono (hspan_le.trans hgen_le)).trans (hfin_le.trans hcard_prod)
 
-/-- Proposition 3.14 (`\label{pr3.14}`): for a finite-dimensional nilpotent Lie superalgebra
+/-- Proposition 3.14 (`main.tex:673`): for a finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` with `b(L) = (1, 1)` and a maximal abelian graded ideal `A` with `b_A(L) = (r, s)`
 and `r + s = 1`, either `A / Z(L)` has total dimension `1` with `dim (L / Z(L)) ≤ 3`, or
 `superdim ℒ [L, L] = (1, 1)`. -/

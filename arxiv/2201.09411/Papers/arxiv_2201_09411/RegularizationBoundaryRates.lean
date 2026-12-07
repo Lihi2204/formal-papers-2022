@@ -18,12 +18,12 @@ public import Papers.arxiv_2201_09411.GreenOperator
 public import Papers.arxiv_2201_09411.HilbertSarFlow
 public import Papers.arxiv_2201_09411.IndexFunctions
 public import Papers.arxiv_2201_09411.ModalSarFlow
-public import Papers.arxiv_2201_09411.RegularizationRates
 public import Papers.arxiv_2201_09411.SingularShowalter
 public import Papers.arxiv_2201_09411.StochasticFlow
 
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.Real.Pi.Bounds
+import Papers.arxiv_2201_09411.RegularizationRates
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -34,7 +34,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Critical `p = 1 / 2` Boundary Analysis for Theorem 2
 
 Completes the Hölder convergence-rate trichotomy (`0 < p < 1 / 2`, `p = 1 / 2`, `1 / 2 < p`) in
-Theorem 2 (, lines 388–407) of Ye Zhang and Chuchu Chen,
+Theorem 2 (Eq. (29), lines 388–407) of Ye Zhang and Chuchu Chen,
 *Stochastic asymptotical regularization for linear inverse problems* (`arXiv:2201.09411v1`,
 `ChenZhang.tex`), under standard Lean axioms:
 

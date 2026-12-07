@@ -1,8 +1,10 @@
-# Blind Polynomial Regression (`arXiv:2210.11874v1`)
+# Blind Polynomial Regression (`arXiv:2210.11874v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All references below are to the compiled TeX source of Alberto Natali and Geert Leus, *"Blind Polynomial Regression"* (`arXiv:2210.11874v1`).
+All references below are to the compiled TeX source of Alberto Natali and Geert Leus, *"Blind Polynomial Regression"* (`arXiv:2210.11874v2`).
 
 1. **Quantifier coupling, quadratic sample-count threshold $N > (K - 1)^2$, and non-degeneracy $t_1 \ne 0$ in Theorem 1 and Identifiability (`03-proposed.tex:17, 26, 42-45, 64-66`)**
    - **Source text**: Eq. (7) and Theorem 1 (`03-proposed.tex:26, 42-45`) state that $\mathbf{v}(y)^\top = \mathbf{v}(x)^\top \mathbf{T}$ holds for generic $x, y$ if and only if $\mathbf{T} \in \mathbb{R}^{K \times K}$ is a generalized Pascal matrix $\mathbf{T}_{(t_0, t_1)}$, and Section 3 (`03-proposed.tex:64-66`) deduces identifiability of the matrix factorization $\mathbf{Y} = \mathbf{V}(\mathbf{x})\mathbf{W}$ (Eq. (5)) up to shift and scale via $\mathbf{Y} = \mathbf{V}\mathbf{T}\mathbf{T}^{-1}\mathbf{W}$ (Eq. (6)).
@@ -23,14 +25,14 @@ All references below are to the compiled TeX source of Alberto Natali and Geert 
 - **Title**: *Blind Polynomial Regression*
 - **Author(s)**: Alberto Natali, Geert Leus
 - **Copyright**: Copyright © 2022 Alberto Natali, Geert Leus (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.11874 (`arXiv:2210.11874v1`); arXiv eess.SP (2022)
+- **Source**: https://arxiv.org/abs/2210.11874 (`arXiv:2210.11874v2`); arXiv eess.SP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This formalization covers all mathematical definitions, algebraic identifiability theorems, variable-projection reductions, matrix-calculus gradient formulas, Sequential Convex Programming (SCP) convergence properties, and numerical evaluation metrics in `arXiv:2210.11874v1`. Empirical Monte Carlo plots in Section 4 (Fig. 2, 1000 randomized runs) are numerical simulations; all mathematical definitions, overlap thresholds, metrics, and signal-reconstruction identities of Section 4 are formally proved. Every declaration is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
+This formalization covers all mathematical definitions, algebraic identifiability theorems, variable-projection reductions, matrix-calculus gradient formulas, Sequential Convex Programming (SCP) convergence properties, and numerical evaluation metrics in `arXiv:2210.11874v2`. Empirical Monte Carlo plots in Section 4 (Fig. 2, 1000 randomized runs) are numerical simulations; all mathematical definitions, overlap thresholds, metrics, and signal-reconstruction identities of Section 4 are formally proved. Every declaration is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 Reusable background on rectangular Vandermonde matrices, rank conditions, polynomial differentiation matrices, and generalized upper Pascal matrices $T_{(t_0, t_1)}$ (`Matrix.genUpperPascal`) over general commutative semirings and fields is provided in `PaperLib.LinearAlgebra.Matrix.PascalVandermonde`.
 

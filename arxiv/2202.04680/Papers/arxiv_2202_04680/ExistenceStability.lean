@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Lifting-based variational multiclass segmentation
    algorithm: design, convergence analysis, and implementation with applications in medical
-   imaging", arXiv:2202.04680 (v1), https://arxiv.org/abs/2202.04680. Original paper copyright
+   imaging", arXiv:2202.04680 (v3), https://arxiv.org/abs/2202.04680. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Topology.Instances.ENNReal
 # Existence and Stability of Variational Multiclass Segmentation Minimizers
 
 Formalizes Section 2.3 (Theorem 2.4) and Section 2.4 (Theorem 2.5) of Gruber et al.
-(`arXiv:2202.04680v1`), under standard Lean axioms.
+(`arXiv:2202.04680v3`), under standard Lean axioms.
 
 ## Main declarations
 

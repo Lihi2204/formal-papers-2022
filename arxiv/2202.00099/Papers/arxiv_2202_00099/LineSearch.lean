@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicklas Sindlev Andersen, Marco Chiarandini,
    and Kristian Debrabant, "A Comparison of Different Approaches to Dynamic Origin-Destination
-   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v1), https://arxiv.org/abs/2202.00099.
+   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v2), https://arxiv.org/abs/2202.00099.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -27,7 +27,7 @@ import Mathlib.Tactic
 # Univariate Line Search, Quadratic Least-Squares Fit, and Maximum Step Rate
 
 This module formalizes Section 4.1.3 ("Determining Step Lengths") of Andersen, Chiarandini, and
-Debrabant (`arXiv:2202.00099v1`), covering:
+Debrabant (`arXiv:2202.00099v2`), covering:
 
 1. The univariate line-search objective $y(\alpha) = F(x + \alpha d)$ and its quadratic surrogate
    $\hat{y}(\alpha) = \beta_0 + \beta_1 \alpha + \beta_2 \alpha^2$, together with exact global
@@ -73,7 +73,7 @@ Debrabant (`arXiv:2202.00099v1`), covering:
 
 ## Formalization notes
 
-In `arXiv:2202.00099v1`, Section 4.1.3, Algorithm 1 (`DetermineMaxStepRate`) writes the generation
+In `arXiv:2202.00099v2`, Section 4.1.3, Algorithm 1 (`DetermineMaxStepRate`) writes the generation
 constraint violation test with a universal quantifier over all origins $i \in O$ instead of an
 existential quantifier. Under the literal condition, backtracking is skipped when some origin
 exceeds $o_i$ while another origin remains feasible, contrary to the generation constraints
@@ -634,7 +634,7 @@ lemma allBoundsBinding_iff {ι : Type*} (xL xU x : ι → ℝ) :
     AllBoundsBinding xL xU x ↔ ∀ i, x i = xL i ∨ x i = xU i := Iff.rfl
 
 /-- Literal generation-constraint violation condition printed in Algorithm 1 of
-`arXiv:2202.00099v1`: requires **every** origin $i \in O$ to exceed its production bound $o_i$. -/
+`arXiv:2202.00099v2`: requires **every** origin $i \in O$ to exceed its production bound $o_i$. -/
 def Alg1ViolatesLiteral {W S O : Type*} [Fintype W] [Fintype S] [DecidableEq O]
     (originOf : W → O) (o : O → ℝ) (x : W × S → ℝ) : Prop :=
   ∀ i : O, (∑ w ∈ Finset.univ.filter fun w : W ↦ originOf w = i, ∑ s : S, x (w, s)) > o i

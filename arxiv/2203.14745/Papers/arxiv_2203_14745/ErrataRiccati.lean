@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Blas, M. Cerna Maguiña, L. F. dos
    Santos, "Modified AKNS model, Riccati-type pseudo-potential approach and infinite towers of
-   quasi-conservation laws", arXiv:2203.14745 (v1), https://arxiv.org/abs/2203.14745, DOI:
+   quasi-conservation laws", arXiv:2203.14745 (v2), https://arxiv.org/abs/2203.14745, DOI:
    https://doi.org/10.1142/S0217979222500709. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,12 +24,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
 /-!
-# Section 1 Statement Discrepancy Counterexamples
+# Section 2 Statement Discrepancy Counterexamples
 
 Explicit, globally smooth (`ContDiff ℝ (⊤ : ℕ∞)`), nowhere-vanishing, parity-conjugate
 (`IsParityConjugatePair 0 0`), MNLS-reduced (`IsMnlsReduction 1`) solutions of the modified AKNS
-system (`IsMaknsSolution`) witnessing all six statement discrepancies in Section 1 (`sec:riccati`)
-of `arXiv:2203.14745v1`.
+system (`IsMaknsSolution`) witnessing all six statement discrepancies in Section 2 (`sec:riccati`)
+of `arXiv:2203.14745v2`.
 
 ## Main declarations
 
@@ -46,8 +46,8 @@ of `arXiv:2203.14745v1`.
 
 ## Source correspondence
 
-* Section 1 (`sec:riccati`): `potder`, `chixt`, `chi3x`, `charge4a` & `qa44`–`qa441`, `chi4x`,
-  and `anomaly11` in `arXiv:2203.14745v1`.
+* Section 2 (`sec:riccati`): `potder`, `chixt`, `chi3x`, `charge4a` & `qa44`–`qa441`, `chi4x`,
+  and `anomaly11` in `arXiv:2203.14745v2`.
 
 ## Formalization Notes
 
@@ -251,7 +251,8 @@ theorem erratum_potder_sign_counterexample :
       rw [hq_eq, hqb_eq, planeMode_shiftedParity]; norm_num,
     (isMnlsReduction_iff 1 q qb).mpr fun p ↦ by
       rw [hq_eq, hqb_eq, star_planeMode, one_mul]; norm_num,
-    hmakns, isMnlsSolution_aknsPotential_repaired hη hc hmakns, fun hbad ↦ ?_⟩
+    hmakns, isMnlsSolution_aknsPotential_repaired (by exact_mod_cast hη)
+      (Complex.ofReal_ne_zero.mpr hc) hmakns, fun hbad ↦ ?_⟩
   have h0 := (isMnlsSolution_iff _ potderWavePsi).mp hbad (0, 0)
   have hpt0 : partialT potderWavePsi (0, 0) = 1 := by
     rw [potderWavePsi_eq_mode, partialT_const_mul, partialT_planeMode, planeMode]; simp

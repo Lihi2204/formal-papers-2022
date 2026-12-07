@@ -15,13 +15,13 @@ public import Papers.arxiv_2202_04588.Defs
 public import Papers.arxiv_2202_04588.DifferenceFamilies
 
 /-!
-# Anomalous `2-(q^n, q, 1)` Designs and Dimension Lifting (`arXiv:2202.04588v1`, Section 6)
+# Anomalous `2-(q^n, q, 1)` Designs and Dimension Lifting (`arXiv:2202.04588v2`, Section 6)
 
 Formalizes the anomalous design definitions (`IsAnomalousDesign`, `ExistsAnomalousDesign`),
 Euclid's parallel-axiom non-isomorphism test (`not_affineLines_iso_of_failed_parallel`), and
 the dimension-lifting theorem (`prop_anomalous_lift_ge`, `cor_existsAnomalousDesign_ge`,
 Proposition 6.1) from Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"*
-(`arXiv:2202.04588v1`), under standard Lean axioms.
+(`arXiv:2202.04588v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Proposition 6.1) from Marco Buratti and Anamari Nakić, *"Super-regular Steiner 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 6 (`L801-L816`): anomalous definition and Proposition 6.1.
 
 ## Formalization Notes

@@ -103,7 +103,7 @@ Disk Conformal Parameterization* (`arXiv:2210.09125v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Optimization
 open scoped Topology
@@ -124,7 +124,7 @@ noncomputable def reducedSdmceGrad {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (�
 theorem reducedSdmceGrad_def {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (μ : ℝ)
     (Fb : Matrix (Fin n) (Fin 2) ℝ) :
     reducedSdmceGrad S μ Fb =
-      S * Fb - ((μ * diskAreaDeviation Fb) / 2) • (diffMat2 n * Fb * thetaMat) := rfl
+      S * Fb - ((μ * diskAreaDeviation Fb) / 2) • (diffMat2 n * Fb * thetaMat) := by rfl
 
 /-- First-order Karush–Kuhn–Tucker optimality condition for the Schur-reduced disk SDMCE problem
 at boundary coordinates `Fb` with Lagrange multiplier vector `lam : Fin n → ℝ`:
@@ -139,7 +139,7 @@ theorem isReducedKKTPoint_def {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (μ : �
     (Fb : Matrix (Fin n) (Fin 2) ℝ) (lam : Fin n → ℝ) :
     IsReducedKKTPoint S μ Fb lam =
       (S * Fb - ((μ * diskAreaDeviation Fb) / 2) • (diffMat2 n * Fb * thetaMat) =
-        Matrix.diagonal lam * Fb ∧ IsUnitBoundary Fb) := rfl
+        Matrix.diagonal lam * Fb ∧ IsUnitBoundary Fb) := by rfl
 
 /-- Equivalence unfolding `IsReducedKKTPoint` into its stationarity and boundary equations. -/
 @[simp, grind =]
@@ -172,7 +172,7 @@ theorem isFullKKTPoint_def {n : ℕ} {Γc : Type*} [Fintype Γc]
     (Fb : Matrix (Fin n) (Fin 2) ℝ) (Fi : Matrix Γc (Fin 2) ℝ) (lam : Fin n → ℝ) :
     IsFullKKTPoint Lbb Lbi Lib Lii μ Fb Fi lam =
       (Lbb * Fb + Lbi * Fi - ((μ * diskAreaDeviation Fb) / 2) • (diffMat2 n * Fb * thetaMat) =
-        Matrix.diagonal lam * Fb ∧ Lib * Fb + Lii * Fi = 0 ∧ IsUnitBoundary Fb) := rfl
+        Matrix.diagonal lam * Fb ∧ Lib * Fb + Lii * Fi = 0 ∧ IsUnitBoundary Fb) := by rfl
 
 /-- Equivalence unfolding `IsFullKKTPoint` into boundary stationarity, interior harmonicity, and
 unit-circle feasibility. -/
@@ -214,7 +214,7 @@ theorem multiplier_eq_of_isReducedKKTPoint {n : ℕ} {S : Matrix (Fin n) (Fin n)
   ext i
   have hdot : rdot (reducedSdmceGrad S μ Fb) Fb i = rdot (Matrix.diagonal lam * Fb) Fb i := by
     rw [h.1]
-  rw [hdot, rdot_diagonal_mul_left, h.2 i, mul_one]
+  rw [hdot, rdot_diagonal_mul_left, (isUnitBoundary_iff Fb).mp h.2 i, mul_one]
 
 /-- **Uniqueness of the Lagrange multiplier** at any reduced KKT point `Fb`. -/
 theorem unique_multiplier_of_isReducedKKTPoint {n : ℕ} {S : Matrix (Fin n) (Fin n) ℝ} {μ : ℝ}
@@ -242,7 +242,7 @@ theorem reducedSdmceObj_of_isReducedKKTPoint {n : ℕ} {S : Matrix (Fin n) (Fin 
   have hdiag : frobInner (Matrix.diagonal lam * Fb) Fb = ∑ i, lam i := by
     rw [← sum_rdot_eq_frobInner]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [rdot_diagonal_mul_left, h.2 i, mul_one]
+    rw [rdot_diagonal_mul_left, (isUnitBoundary_iff Fb).mp h.2 i, mul_one]
   have harea : frobInner (diffMat2 n * Fb * thetaMat) Fb = 4 * diskArea Fb := by
     rw [diskArea_def, frobInner_comm]
     ring
@@ -271,7 +271,8 @@ private lemma frobInner_pi_norm_le {m p : Type*} [Fintype m] [Fintype p]
     have hH : ‖H i j‖ ≤ ‖H‖ := (norm_le_pi_norm (H i) j).trans (norm_le_pi_norm H i)
     exact mul_le_mul hG hH (norm_nonneg _) (norm_nonneg _)
   calc
-    ‖frobInner (Matrix.of G) (Matrix.of H)‖ = ‖∑ i : m, ∑ j : p, G i j * H i j‖ := rfl
+    ‖frobInner (Matrix.of G) (Matrix.of H)‖ = ‖∑ i : m, ∑ j : p, G i j * H i j‖ := by
+      rw [frobInner_def]; rfl
     _ ≤ ∑ i : m, ‖∑ j : p, G i j * H i j‖ := norm_sum_le _ _
     _ ≤ ∑ _i : m, ∑ _j : p, ‖G‖ * ‖H‖ :=
       Finset.sum_le_sum fun i _ ↦ (norm_sum_le _ _).trans
@@ -299,7 +300,7 @@ noncomputable def frobInnerCLM {m p : Type*} [Fintype m] [Fintype p]
 @[simp, grind =]
 theorem frobInnerCLM_apply {m p : Type*} [Fintype m] [Fintype p]
     (G : Matrix m p ℝ) (H : m → p → ℝ) :
-    frobInnerCLM G H = frobInner G (Matrix.of H) := rfl
+    frobInnerCLM G H = frobInner G (Matrix.of H) := by rfl
 
 /-- Linearity of `frobInnerCLM` in its matrix argument: addition. -/
 @[simp, grind =]
@@ -389,12 +390,17 @@ private lemma hasStrictFDerivAt_symm_frobQuad {m p : Type*} [Fintype m] [Fintype
     simp only [smul_apply, sum_apply, add_apply, ContinuousLinearMap.comp_apply,
       smul_eq_mul, Finset.sum_add_distrib, frobInnerCLM_apply]
     have h1 : ∑ i : m, ∑ j : p, T X i j * evalCoordCLM i j H =
-        frobInner (Matrix.of (T X)) (Matrix.of H) := rfl
+        frobInner (Matrix.of (T X)) (Matrix.of H) := by rw [frobInner_def]; rfl
     have h2 : ∑ i : m, ∑ j : p, X i j * evalCoordCLM i j (T H) =
-        frobInner (Matrix.of X) (Matrix.of (T H)) := rfl
+        frobInner (Matrix.of X) (Matrix.of (T H)) := by rw [frobInner_def]; rfl
     rw [h1, h2, ← hTsymm X H]
     ring
-  rw [hderiv] at hsum
+  have hfun : (fun Z : m → p → ℝ ↦ (1 / 2 : ℝ) * ∑ i : m, ∑ j : p, T Z i j * Z i j) =
+      fun Z : m → p → ℝ ↦ (1 / 2 : ℝ) * frobInner (Matrix.of (T Z)) (Matrix.of Z) := by
+    ext Z
+    rw [frobInner_def]
+    rfl
+  rw [hfun, hderiv] at hsum
   exact hsum
 
 private noncomputable def mulLeftCLM {m p : Type*} [Fintype m] [Fintype p]
@@ -414,7 +420,7 @@ private noncomputable def mulLeftCLM {m p : Type*} [Fintype m] [Fintype p]
       rw [pi_norm_le_iff_of_nonneg (by positivity)]
       intro j
       calc
-        ‖(A * Matrix.of X) i j‖ = ‖∑ k : m, A i k * X k j‖ := rfl
+        ‖(A * Matrix.of X) i j‖ = ‖∑ k : m, A i k * X k j‖ := by rfl
         _ ≤ ∑ k : m, ‖A i k * X k j‖ := norm_sum_le _ _
         _ ≤ ∑ _k : m, ‖(Matrix.of.symm A : m → m → ℝ)‖ * ‖X‖ := Finset.sum_le_sum fun k _ ↦ by
           rw [norm_mul]
@@ -496,7 +502,15 @@ theorem hasStrictFDerivAt_dirichletEnergy {V : Type*} [Fintype V]
         frobInner (Matrix.of X) (Matrix.of (mulLeftCLM L Y)) := fun X Y ↦ by
     change frobInner (L * Matrix.of X) (Matrix.of Y) = frobInner (Matrix.of X) (L * Matrix.of Y)
     rw [frobInner_mul_left, hL]
-  exact hasStrictFDerivAt_symm_frobQuad (mulLeftCLM L) hsymm F
+  have hq := hasStrictFDerivAt_symm_frobQuad (mulLeftCLM L) hsymm F
+  have hfun : (fun Z : V → Fin 2 → ℝ ↦
+      (1 / 2 : ℝ) * frobInner (Matrix.of (mulLeftCLM L Z)) (Matrix.of Z)) =
+      fun Z ↦ dirichletEnergy L (Matrix.of Z) := by
+    ext Z
+    rw [dirichletEnergy_def]
+    rfl
+  rw [hfun] at hq
+  exact hq
 
 /-- **Strict Fréchet derivative of `diskArea`**: at any boundary coordinate matrix `Fb`, the strict
 Fréchet derivative of `diskArea` is
@@ -533,8 +547,11 @@ theorem hasStrictFDerivAt_reducedSdmceObj {n : ℕ} {S : Matrix (Fin n) (Fin n) 
   have hdir := hasStrictFDerivAt_dirichletEnergy hS Fb
   have hdev : HasStrictFDerivAt (fun Z : Fin n → Fin 2 → ℝ ↦ diskAreaDeviation (Matrix.of Z))
       ((0 : StrongDual ℝ (Fin n → Fin 2 → ℝ)) -
-        frobInnerCLM ((1 / 2 : ℝ) • (diffMat2 n * Matrix.of Fb * thetaMat))) Fb :=
-    (hasStrictFDerivAt_const Real.pi Fb).fun_sub (hasStrictFDerivAt_diskArea Fb)
+        frobInnerCLM ((1 / 2 : ℝ) • (diffMat2 n * Matrix.of Fb * thetaMat))) Fb := by
+    have hsub := (hasStrictFDerivAt_const Real.pi Fb).fun_sub (hasStrictFDerivAt_diskArea Fb)
+    rwa [show (fun Z : Fin n → Fin 2 → ℝ ↦ Real.pi - diskArea (Matrix.of Z)) =
+        fun Z ↦ diskAreaDeviation (Matrix.of Z) from
+      funext fun Z ↦ (diskAreaDeviation_def (Matrix.of Z)).symm] at hsub
   have hobj := (hdir.fun_sub (hasStrictFDerivAt_const Real.pi Fb)).fun_add
     ((hdev.pow 2).const_mul (μ / 2))
   have hderiv :
@@ -549,7 +566,10 @@ theorem hasStrictFDerivAt_reducedSdmceObj {n : ℕ} {S : Matrix (Fin n) (Fin n) 
       reducedSdmceGrad_def, frobInner_sub_left, frobInner_smul_left, smul_eq_mul, nsmul_eq_mul]
     norm_num
     ring
-  rw [hderiv] at hobj
+  rw [show (fun Z : Fin n → Fin 2 → ℝ ↦
+      dirichletEnergy S (Matrix.of Z) - Real.pi + μ / 2 * diskAreaDeviation (Matrix.of Z) ^ 2) =
+      fun Z ↦ reducedSdmceObj S μ (Matrix.of Z) from
+    funext fun Z ↦ (reducedSdmceObj_def S μ (Matrix.of Z)).symm, hderiv] at hobj
   exact hobj
 
 /-- Normalized unit-circle boundary equality constraint at vertex `i`:
@@ -559,7 +579,7 @@ noncomputable def unitCircleCon {n : ℕ} (i : Fin n) (Fb : Matrix (Fin n) (Fin 
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.unitCircleCon`. -/
 theorem unitCircleCon_def {n : ℕ} (i : Fin n) (Fb : Matrix (Fin n) (Fin 2) ℝ) :
-    unitCircleCon i Fb = (1 / 2 : ℝ) * (rdot Fb Fb i - 1) := rfl
+    unitCircleCon i Fb = (1 / 2 : ℝ) * (rdot Fb Fb i - 1) := by rfl
 
 /-- `unitCircleCon i Fb = 0` holds if and only if `rdot Fb Fb i = 1`. -/
 @[simp, grind =]
@@ -642,14 +662,18 @@ theorem hasStrictFDerivAt_fullDiskSdmceObj {n : ℕ} {Γc : Type*} [Fintype Γc]
       (submatrixInlCLM (n := n) (Γc := Γc)).hasStrictFDerivAt
     have hfun : (fun G : (Fin n ⊕ Γc) → Fin 2 → ℝ ↦
         diskArea (Matrix.of (submatrixInlCLM G))) =
-        fun G ↦ diskArea ((Matrix.of G).submatrix Sum.inl id) := rfl
+        fun G ↦ diskArea ((Matrix.of G).submatrix Sum.inl id) := by rfl
     rw [Equiv.apply_symm_apply] at hc
     exact hc
   have hdev : HasStrictFDerivAt (fun G : (Fin n ⊕ Γc) → Fin 2 → ℝ ↦
         diskAreaDeviation ((Matrix.of G).submatrix Sum.inl id))
       ((0 : StrongDual ℝ ((Fin n ⊕ Γc) → Fin 2 → ℝ)) -
-        ((frobInnerCLM ((1 / 2 : ℝ) • (diffMat2 n * Fb * thetaMat))).comp submatrixInlCLM)) F :=
-    (hasStrictFDerivAt_const Real.pi F).fun_sub harea
+        ((frobInnerCLM ((1 / 2 : ℝ) • (diffMat2 n * Fb * thetaMat))).comp submatrixInlCLM)) F := by
+    have hsub := (hasStrictFDerivAt_const Real.pi F).fun_sub harea
+    rwa [show (fun G : (Fin n ⊕ Γc) → Fin 2 → ℝ ↦
+          Real.pi - diskArea ((Matrix.of G).submatrix Sum.inl id)) =
+        fun G ↦ diskAreaDeviation ((Matrix.of G).submatrix Sum.inl id) from
+      funext fun G ↦ (diskAreaDeviation_def _).symm] at hsub
   have hobj := (hdir.fun_sub (hasStrictFDerivAt_const Real.pi F)).fun_add
     ((hdev.pow 2).const_mul (μ / 2))
   have hderiv :
@@ -699,11 +723,15 @@ theorem hasStrictFDerivAt_fullDiskSdmceObj {n : ℕ} {Γc : Type*} [Fintype Γc]
       ring
     simp only [add_apply, sub_apply, smul_apply, zero_apply,
       ContinuousLinearMap.comp_apply, frobInnerCLM_apply, smul_eq_mul, nsmul_eq_mul]
-    have hsub : Matrix.of (submatrixInlCLM H) = (Matrix.of H).submatrix Sum.inl id := rfl
+    have hsub : Matrix.of (submatrixInlCLM H) = (Matrix.of H).submatrix Sum.inl id := by rfl
     rw [hsub, htop_inner, frobInner_smul_left]
     norm_num
     ring
-  rw [hderiv] at hobj
+  rw [show (fun G : (Fin n ⊕ Γc) → Fin 2 → ℝ ↦
+      dirichletEnergy (Matrix.fromBlocks Lbb Lbi Lbiᵀ Lii) (Matrix.of G) - Real.pi +
+        μ / 2 * diskAreaDeviation ((Matrix.of G).submatrix Sum.inl id) ^ 2) =
+      fun G ↦ fullDiskSdmceObj (Matrix.fromBlocks Lbb Lbi Lbiᵀ Lii) μ (Matrix.of G) from
+    funext fun G ↦ (fullDiskSdmceObj_def _ μ (Matrix.of G)).symm, hderiv] at hobj
   exact hobj
 
 end MatrixCalculus
@@ -726,7 +754,7 @@ theorem reducedSdmceProgram_def {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (μ :
     reducedSdmceProgram S μ =
       { obj := fun Fb ↦ reducedSdmceObj S μ (Matrix.of Fb)
         eqCon := fun i Fb ↦ unitCircleCon i (Matrix.of Fb)
-        ineqCon := PEmpty.elim } := rfl
+        ineqCon := PEmpty.elim } := by rfl
 
 /-- Feasibility in `reducedSdmceProgram S μ` coincides with `IsUnitBoundary (Matrix.of Fb)`. -/
 @[grind =]
@@ -770,7 +798,7 @@ private lemma linearIndependent_unitCircleCon_derivs {n : ℕ} {Fb : Matrix (Fin
   intro c hc i
   rw [sum_smul_frobInnerCLM_rowSelect, frobInnerCLM_eq_zero_iff] at hc
   have hdot : rdot (Matrix.diagonal c * Fb) Fb i = 0 := by rw [hc, rdot_zero_left, Pi.zero_apply]
-  rw [rdot_diagonal_mul_left, hFb i, mul_one] at hdot
+  rw [rdot_diagonal_mul_left, (isUnitBoundary_iff Fb).mp hFb i, mul_one] at hdot
   exact hdot
 
 /-- **Unconditional LICQ for `reducedSdmceProgram`**: every unit-circle boundary matrix `Fb`
@@ -839,7 +867,7 @@ theorem fullDiskSdmceProgram_def {n : ℕ} {Γc : Type*} [Fintype Γc]
     fullDiskSdmceProgram L μ =
       { obj := fun F ↦ fullDiskSdmceObj L μ (Matrix.of F)
         eqCon := fun i F ↦ unitCircleCon i ((Matrix.of F).submatrix Sum.inl id)
-        ineqCon := PEmpty.elim } := rfl
+        ineqCon := PEmpty.elim } := by rfl
 
 /-- Feasibility in `fullDiskSdmceProgram L μ` coincides with
 `IsUnitBoundary ((Matrix.of F).submatrix Sum.inl id)`. -/
@@ -955,7 +983,7 @@ theorem hasLICQ_fullDiskSdmceProgram {n : ℕ} {Γc : Type*} [Fintype Γc]
   have hdot : rdot (Matrix.diagonal c * (Matrix.of F).submatrix Sum.inl id)
       ((Matrix.of F).submatrix Sum.inl id) i = 0 := by
     rw [htop, rdot_zero_left, Pi.zero_apply]
-  rw [rdot_diagonal_mul_left, hF i, mul_one] at hdot
+  rw [rdot_diagonal_mul_left, (isUnitBoundary_iff _).mp hF i, mul_one] at hdot
   exact hdot
 
 /-- **Exact bridge between Banach-space KKT and matrix KKT (full problem)**: for symmetric

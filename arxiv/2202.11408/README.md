@@ -1,5 +1,7 @@
 # Brezis–Kato Type Regularity Results for Higher Order Elliptic Operators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jakub Siemianowski, *"Brezis--Kato Type Regularity Results for Higher Order Elliptic Operators"*, `arXiv:2202.11408` (`arXiv:2202.11408v1`, 2022), anchored to `main.tex`.
 
 ## Mathematical Overview
@@ -33,9 +35,9 @@ Notes on `main.tex` (Jakub Siemianowski, *"Brezis--Kato Type Regularity Results 
 - **Compiled location**: Section 3, unnumbered display immediately preceding Theorem 3.3 (`main.tex`, line 855).
 - **Statement in `arXiv:2202.11408v1`**: For the $2m$-th order divergence-form operator
   $$Lu = (-1)^m \sum_{|\alpha|,\, |\beta| \le m} D^\beta\bigl(a_{\alpha\beta}(x) D^\alpha u\bigr)$$
-  defined in `(3.2)` (`main.tex:850`), ellipticity is written on line 855 as
+  defined in `(3.4)` (`main.tex:849–850`), ellipticity is written on line 855 as
   $$\operatorname{Re}\!\left(\sum_{|\alpha| = |\beta| = 2m} a_{\alpha\beta}(x) \xi^{\alpha + \beta}\right) \ge \lambda |\xi|^{2m}, \quad \text{for } \xi \in \mathbb{R}^N.$$
-- **Mathematical observation**: First, `(3.2)` only introduces coefficients $a_{\alpha\beta}$ for multi-indices $|\alpha|, |\beta| \le m$, and the proof of Theorem 3.3 (`main.tex:891`) explicitly uses the intended sum $\sum_{|\alpha| = |\beta| = m} a_{\alpha\beta}(x) \xi^{\alpha + \beta}$ of total degree $2m$. Second, a double sum over $|\alpha| = |\beta| = 2m$ is homogeneous of degree $4m$ in $\xi$, so for $N \ge 1$ and $m \ge 1$ no complex array $(z_{\alpha\beta})$ can satisfy $\operatorname{Re}(\sum_{|\alpha| = |\beta| = 2m} z_{\alpha\beta} \xi^{\alpha + \beta}) \ge \lambda |\xi|^{2m}$ for all $\xi \in \mathbb{R}^N$ with $\lambda > 0$ (rescaling $\xi = t e_0$ as $t \to 0^+$ yields $\lambda \le c\, t^{2m}$).
+- **Mathematical observation**: First, `(3.4)` only introduces coefficients $a_{\alpha\beta}$ for multi-indices $|\alpha|, |\beta| \le m$, and the proof of Theorem 3.3 (`main.tex:891`) explicitly uses the intended sum $\sum_{|\alpha| = |\beta| = m} a_{\alpha\beta}(x) \xi^{\alpha + \beta}$ of total degree $2m$. Second, a double sum over $|\alpha| = |\beta| = 2m$ is homogeneous of degree $4m$ in $\xi$, so for $N \ge 1$ and $m \ge 1$ no complex array $(z_{\alpha\beta})$ can satisfy $\operatorname{Re}(\sum_{|\alpha| = |\beta| = 2m} z_{\alpha\beta} \xi^{\alpha + \beta}) \ge \lambda |\xi|^{2m}$ for all $\xi \in \mathbb{R}^N$ with $\lambda > 0$ (rescaling $\xi = t e_0$ as $t \to 0^+$ yields $\lambda \le c\, t^{2m}$).
 - **Lean 4 counterexample and formalization**:
   - Disproof of the literal $|\alpha| = |\beta| = 2m$ inequality for every $N \ge 1$, $m \ge 1$, and coefficient array: `Papers.arxiv_2202_11408.not_exists_divForm_elliptic_two_mul_degree` (`Papers/arxiv_2202_11408/Defs.lean`).
   - Amended definition matching `main.tex:891`: `Papers.arxiv_2202_11408.IsDivFormElliptic` sums over `|\alpha| = m` and `|\beta| = m`, under which `Papers.arxiv_2202_11408.thm3_brezis_kato_divForm`, `Papers.arxiv_2202_11408.thm3_polynomial_growth_divForm`, `Papers.arxiv_2202_11408.cor_polyharmonic_brezis_kato`, and `Papers.arxiv_2202_11408.cor_polyharmonic_polynomial_growth` (`Papers/arxiv_2202_11408/WeakRegularity.lean`) are proved.
@@ -48,4 +50,4 @@ Notes on `main.tex` (Jakub Siemianowski, *"Brezis--Kato Type Regularity Results 
 - **Source**: https://arxiv.org/abs/2202.11408 (`arXiv:2202.11408`, `arXiv:2202.11408v1`); arXiv math.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

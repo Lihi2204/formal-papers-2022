@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Positivity
 
 This module formalizes the Fenner–Frieze–McKay–Suzuki bad colour events $\mathcal{A}_\ell$
 from Deepak Bal, Alan Frieze, and Paweł Prałat, *Rainbow spanning trees in randomly coloured
-$G_{k-out}$* (`arXiv:2210.01327v1`):
+$G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `badColorEvent`, `badColorEvent_def`, `mem_badColorEvent_iff`: bad colour
   event $\mathcal{A}_\ell$ where some $\ell$-subset of colours yields at least $q - \ell + 2$

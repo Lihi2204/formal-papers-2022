@@ -46,8 +46,8 @@ from `PaperLib.Probability.BrownianMotion.ExponentialFunctional.DufresneMoments`
   `Papers.arxiv_2202_11223.strain_dufresneKernel_of_ne_neg_one`,
   `Papers.arxiv_2202_11223.strain_dufresneKernel_neg_one`,
   `Papers.arxiv_2202_11223.strain_inv_moment_eq_coth_integral`,
-  `Papers.arxiv_2202_11223.integral_strainOriginScalar`: Lemmas 1–3 of Section 6.2 and exact mean
-  $\mathbb{E}[X_t] = (4 \pi t)^{-1/2}$.
+  `Papers.arxiv_2202_11223.integral_strainOriginScalar`: Lemmas 6.1–6.3 of Section 6.2 and exact
+  mean $\mathbb{E}[X_t] = (4 \pi t)^{-1/2}$.
 - `Papers.arxiv_2202_11223.strain_inv_moment_three_term_isBigO`,
   `Papers.arxiv_2202_11223.sq_strainOriginScalar_three_term_isBigO`,
   `Papers.arxiv_2202_11223.variance_strainOriginScalar_four_term_isBigO`: $\mathcal{O}(t^{-7/2})$
@@ -68,7 +68,7 @@ from `PaperLib.Probability.BrownianMotion.ExponentialFunctional.DufresneMoments`
 
 ## Source correspondence
 
-- Section 6.2, origin scalar and Lemmas 1–3 (`MomentClosure.tex` lines 645–678):
+- Section 6.2, origin scalar and Lemmas 6.1–6.3 (`MomentClosure.tex` lines 645–678):
   `strainOriginScalar`, `strain_neg_moment_recurrence`, `strain_dufresne_complex_moment`,
   `strain_inv_moment_eq_coth_integral`, `integral_strainOriginScalar`.
 - Section 6.2, second-moment and variance expansions (`MomentClosure.tex` lines 679–695):
@@ -85,7 +85,7 @@ from `PaperLib.Probability.BrownianMotion.ExponentialFunctional.DufresneMoments`
 ## Formalization Notes
 
 - Section 6.2 (`MomentClosure.tex` lines 698–702, `arXiv:2202.11223v1`): the long-time moment
-  expansion derived from Lemma 1 is printed with positive exponent $\mathbb{E}[A_t^n] =
+  expansion derived from Lemma 6.1 is printed with positive exponent $\mathbb{E}[A_t^n] =
   \frac{\Gamma(n)}{\sqrt{\pi} 2^{1/2 - n}} t^{-1/2} + \mathcal{O}(t^{-1})$ ($\frac{n}{2} \in
   \mathbb{Z}^+$), omitting the minus sign in the exponent of $\mathbb{E}[A_t^{-n}]$. At $n = 2$
   ($\frac{n}{2} = 1 \in \mathbb{Z}^+$), `printed_pos_moment_asymptotic_false_at_two` disproves the
@@ -209,9 +209,9 @@ theorem integral_strainPathwiseSol_origin {Ω : Type*} [MeasurableSpace Ω] {P :
   have hst : Real.sqrt (t : ℝ) ≠ 0 := (Real.sqrt_pos.mpr htR).ne'
   field_simp [hg.ne', hsκ, hspi, hst]
 
-/-! ### 2. Lemmas 1–3 and Exact Mean of $X_t$ -/
+/-! ### 2. Lemmas 6.1–6.3 and Exact Mean of $X_t$ -/
 
-/-- **Lemma 1 (, `MomentClosure.tex` lines 648–653)**: negative-moment
+/-- **Lemma 6.1 (`MomentClosure.tex` lines 648–653)**: negative-moment
 differential recurrence
 $\mathbb{E}[(A_t^{(\mu)})^{-(m+1)}] = 2(m - \mu)\mathbb{E}[(A_t^{(\mu)})^{-m}] -
 \frac{1}{m}\frac{\partial}{\partial t}\mathbb{E}[(A_t^{(\mu)})^{-m}]$
@@ -226,7 +226,7 @@ theorem strain_neg_moment_recurrence {Ω : Type*} [MeasurableSpace Ω] {P : Meas
           deriv (fun s : ℝ ↦ ∫ ω, (expBrownianFunctional μ B s.toNNReal ω) ^ (-m) ∂P) t :=
   hB.neg_moment_recurrence_expBrownianFunctional μ hm ht
 
-/-- **Lemma 2 (, `MomentClosure.tex` lines 655–667)**: Dufresne's
+/-- **Lemma 6.2 (`MomentClosure.tex` lines 655–667)**: Dufresne's
 integral representation of complex moments $\mathbb{E}[(2 A_t^{(\mu)})^r]$ for $t > 0$ and
 $\mathrm{Re}(r) > -3/2$ (`-3 / 2 < r.re`). -/
 theorem strain_dufresne_complex_moment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -257,7 +257,7 @@ theorem strain_dufresneKernel_neg_one (μ y : ℝ) :
     dufresneKernel μ (-1) y = Complex.cosh (((μ - 1 : ℝ) : ℂ) * y) / Complex.sinh y :=
   dufresneKernel_neg_one μ y
 
-/-- **Lemma 3 (, `MomentClosure.tex` lines 669–676)**: Donati-Martin et al.
+/-- **Lemma 6.3 (`MomentClosure.tex` lines 669–676)**: Donati-Martin et al.
 hyperbolic-cotangent integral formula $\mathbb{E}[A_t^{-1}] = \int_0^\infty k e^{-k^2 t / 2}
 \coth(\frac{\pi}{2} k)\,\mathrm{d}k$ for $t > 0$. -/
 theorem strain_inv_moment_eq_coth_integral {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

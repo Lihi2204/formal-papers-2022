@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fei Wei, Anna Zhao, "A Non-iterative
-   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v1,
+   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v2,
    https://arxiv.org/abs/2203.10477. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,12 @@ import PaperLib.Analysis.PDE.Wave1D.Cone
 import PaperLib.Analysis.PDE.Wave1D.Reflection
 
 /-!
-# Neumann Overlapping Domain Decomposition Theorem (`arXiv:2203.10477v1`)
+# Neumann Overlapping Domain Decomposition Theorem (`arXiv:2203.10477v2`)
 
 This module formalizes the consistency, overlap agreement, global gluing reconstruction, and
 uniqueness equivalence of overlapping Neumann domain decomposition for the one-dimensional wave
 initial-boundary value problem from Section 2.2 of Fei Wei and Anna Zhao, *A Non-iterative
-Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation*, `arXiv:2203.10477v1`.
+Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation*, `arXiv:2203.10477v2`.
 
 Both the two-subdomain system (`OverlapPartition2`) and the general $N$-subdomain chain system
 (`OverlapChain n`, $N = n + 1$) are proved on finite time horizons `[0, T]` (`0 ≤ T`) and on the

@@ -1,16 +1,18 @@
-# Upper Bounds for Covering Arrays of Higher Index (`arXiv:2211.01209v1`)
+# Upper Bounds for Covering Arrays of Higher Index (`arXiv:2211.01209v2`)
 
-Lean 4 formalization of Mason R. Calbert and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v1`), inside `namespace Papers.arxiv_2211_01209`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mason R. Calbert and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v2`), inside `namespace Papers.arxiv_2211_01209`.
 
 ## Formalization Notes
 
-The notes below record two mathematical statement discrepancies and the standing $v \ge 2$ alphabet domain condition encountered while formalizing Mason R. Calbert and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v1`, compiled from `ex_article.tex`), together with their Lean 4 witnesses, counterexamples, and amended statements in `namespace Papers.arxiv_2211_01209`.
+The notes below record two mathematical statement discrepancies and the standing $v \ge 2$ alphabet domain condition encountered while formalizing Mason R. Calbert and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v2`, compiled from `ex_article.tex`), together with their Lean 4 witnesses, counterexamples, and amended statements in `namespace Papers.arxiv_2211_01209`.
 
 ---
 
 ### 1. Boundary Case $k = t$ in the $\lambda = 2$ Two-Stage $W_{-1}$ Bound
 
-- **Source location**: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6, Theorem 6.1 and Equation (6.1) (lines 514–524) and its proof (line 536).
+- **Source location**: `ex_article.tex` (`arXiv:2211.01209v2`), Section 6, Theorem 6.1 and Equation (6.1) (lines 514–524) and its proof (line 536).
 - **Note**: Theorem 6.1 assumes $k \ge t \ge 2$ (and $v \ge 2$, as in Lemma 3.1 and Theorem 4.1) and defines the stationary row parameter $m$ via
   $$W_{-1}\!\left(\frac{-e (1 - p)^{v^t}}{2 \binom{k}{t}}\right), \qquad p = \frac{1}{v^t},$$
   noting in line 536 that the argument to $W_{-1}$ is always strictly between $-1/e$ and $0$. When $k = t$, $\binom{k}{t} = 1$, and because $v^t \ge 4$ for all $t, v \ge 2$, the sequence $n \mapsto (1 - 1/n)^n$ is increasing with
@@ -31,7 +33,7 @@ The notes below record two mathematical statement discrepancies and the standing
 
 ### 2. Expected Edge Count Formula $r$ in Second-Stage Graph Coloring
 
-- **Source location**: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6.2 (lines 746–762).
+- **Source location**: `ex_article.tex` (`arXiv:2211.01209v2`), Section 6.2 (lines 746–762).
 - **Note**: For an $N \times k$ random array $A$ over a $v$-ary alphabet, the second-stage incompatibility graph $G = (V, E)$ has vertex set $V = \{(I, r) : d(I) + 1 \le r \le \lambda\}$ over interactions $I$ covered $d(I) < \lambda$ times, with edges between distinct copies $(I, r_1), (I, r_2)$ of the same interaction and between copies $(I_1, r_1), (I_2, r_2)$ of incompatible interactions. Lines 754–761 state that the expected number of edges of $G$ equals
   $$r = \frac{1}{2}\binom{k}{t} v^t \sum_{i=1}^t \binom{t}{i}\binom{k-t}{t-i}(v^t - v^{t-i}) f(v^t) f(v^t - v^{t-i}), \qquad f(x) = \sum_{j=0}^{\lambda-1} \binom{N}{j}\frac{1}{x^j}\left(1 - \frac{1}{x}\right)^{N-j},$$
   and line 762 applies $\chi(G) \le \frac{1}{2} + \sqrt{2 r + \frac{1}{4}}$ to bound $\mathsf{CAN}_\lambda(t, k, v)$ by $N + \frac{1}{2} + \sqrt{2 r + \frac{1}{4}}$. This expression $r$ differs from $\mathbb{E}[|E(G)|]$: for $\lambda \ge 2$ it omits the $\binom{\lambda - d(I)}{2}$ clique edges among copies of each uncovered interaction $I$ as well as the copy-multiplicity weights $(\lambda - d(I_1))(\lambda - d(I_2))$ between incompatible interactions, and uses $f(v^t) f(v^t - v^{t-i})$ in place of the true joint failure probability $\Pr(d(I_1) < \lambda \text{ and } d(I_2) < \lambda)$ (which already differs for $\lambda = 1, 1 \le i < t$ when $k > t$, where $v^t - v^{t-i} < v^t - 1$).
@@ -53,7 +55,7 @@ The notes below record two mathematical statement discrepancies and the standing
 
 ### 3. Standing Alphabet Hypothesis $v \ge 2$ in Theorems 4.1–7.2
 
-- **Source location**: `ex_article.tex` (`arXiv:2211.01209v1`), Section 3 (Lemma 3.1, lines 162–166), Section 4 (Theorem 4.1, lines 241–248; Corollary 4.2, lines 313–319; Corollary 4.3, line 366), Section 5 (Theorem 5.2, lines 413–419; Corollary 5.3, lines 442–448), Section 6 (Theorem 6.1, lines 514–524; Corollary 6.2, lines 571–581; Theorem 6.3, lines 653–663), and Section 7 (Theorem 7.1, lines 829–840; Corollary 7.2, lines 863–870; Local Lemma bounds, lines 877–881).
+- **Source location**: `ex_article.tex` (`arXiv:2211.01209v2`), Section 3 (Lemma 3.1, lines 162–166), Section 4 (Theorem 4.1, lines 241–248; Corollary 4.2, lines 313–319; Corollary 4.3, line 366), Section 5 (Theorem 5.2, lines 413–419; Corollary 5.3, lines 442–448), Section 6 (Theorem 6.1, lines 514–524; Corollary 6.2, lines 571–581; Theorem 6.3, lines 653–663), and Section 7 (Theorem 7.1, lines 829–840; Corollary 7.2, lines 863–870; Local Lemma bounds, lines 877–881).
 - **Note**: Lemma 3.1 (line 163) explicitly assumes $v \ge 2$ and $p = 1/v^t \le 1/4$ (and Corollary 4.3, line 366, states $v, t \ge 2$), whereas Theorem 4.1 (line 242) omits repeating $v \ge 2$ and the subsequent theorems and corollaries in Sections 4–7 inherit their hypotheses "as in Theorem 4.1". At $v = 1$, $p = 1$, making $\log(1 - p) = \log 0$ and $\log(1/(1 - p))$ undefined in $\mathbb{R}$, and in Section 7 making $1 - 2p = -1 < 0$ so $\sqrt{1/(1 - 2p)} = \sqrt{-1}$ is undefined in $\mathbb{R}$. Under Lean's real totalizations ($\log 0 = 0$, $x/0 = 0$, $\sqrt{-1} = 0$), the SLJ bounds collapse to $1 < \lambda \le \mathsf{CAN}_\lambda(t, k, 1)$ for $\lambda \ge 2$ and $t \le k$, the LLL bounds collapse to $0 < \lambda \le \mathsf{CAN}_\lambda(t, k, 1)$ for $\lambda \ge 1$ and $t \le k$, and `fixedRowParam` / `fixedRowLLLParam` vanish identically.
 - **Verified $v = 1$ boundary witnesses (`SteinLovaszJohnson.lean`, `LovaszFixedRows.lean`)**:
   - `slj_bound_eq_one_at_alphabet_one` and `slj_bounds_lt_coveringArrayNumber_at_alphabet_one`: show `1 - interactionProb t 1 = 0`, `Real.log (1 - interactionProb t 1) = 0`, and `sljLambertBound t k 1 lam = sljLogBound t k 1 lam = 1 < coveringArrayNumber lam t k 1` for $t \le k$, $\lambda \ge 2$.
@@ -66,14 +68,14 @@ The notes below record two mathematical statement discrepancies and the standing
 - **Title**: *Upper Bounds for Covering Arrays of Higher Index*
 - **Author(s)**: Mason R. Calbert, Ryan E. Dougherty
 - **Copyright**: Copyright © 2022 Mason R. Calbert, Ryan E. Dougherty (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.01209 (`arXiv:2211.01209v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2211.01209 (`arXiv:2211.01209v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All compiled definitions, lemmas, theorems, and corollaries of `arXiv:2211.01209v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved conditional hypotheses. Empirical SciPy comparison plots and numerical CSV tables in Section 6 (Table 1 and Figures 2–7) are illustrative numerical evaluations of the proved analytical formulas rather than separate mathematical theorems; concrete intended-domain instantiations and benchmark witnesses are proved directly in Lean. The standing $v \ge 2$ domain hypothesis (stated in Lemma 3.1 and Corollary 4.3) and two statement discrepancies in Section 6 of `arXiv:2211.01209v1` are documented with compiling Lean witnesses and amended statements in `## Formalization Notes`.
+All compiled definitions, lemmas, theorems, and corollaries of `arXiv:2211.01209v2` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved conditional hypotheses. Empirical SciPy comparison plots and numerical CSV tables in Section 6 (Table 1 and Figures 2–7) are illustrative numerical evaluations of the proved analytical formulas rather than separate mathematical theorems; concrete intended-domain instantiations and benchmark witnesses are proved directly in Lean. The standing $v \ge 2$ domain hypothesis (stated in Lemma 3.1 and Corollary 4.3) and two statement discrepancies in Section 6 of `arXiv:2211.01209v2` are documented with compiling Lean witnesses and amended statements in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 

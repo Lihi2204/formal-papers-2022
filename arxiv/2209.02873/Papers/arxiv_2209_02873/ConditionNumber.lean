@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Goswami, Kuldip Singh Patel,
    Pradeep Kumar Sahu, "A novel difference equation approach for the stability and robustness of
-   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v1),
+   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v3),
    https://arxiv.org/abs/2209.02873. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 # Condition Number Bounds for `I + W` and Symmetrization Repair
 
 Formalization of Theorem 14 and Remark 15 (Section 4,
-lines 974–984) of `arXiv:2209.02873v1`:
+lines 974–984) of `arXiv:2209.02873v3`:
 
 1. **Symmetric-part congruence bound**: `W + Wᵀ = X⁻¹ * (Y * Xᵀ + X * Yᵀ) * (X⁻¹)ᵀ`. Whenever
    `IsUnit X` and `(Y * Xᵀ + X * Yᵀ).PosDef`, every complex eigenvalue `μ` of `W = X⁻¹ * Y` has
@@ -62,7 +62,7 @@ lines 974–984) of `arXiv:2209.02873v1`:
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`), Section 4:
+* `revision_1.tex` (`arXiv:2209.02873v3`), Section 4:
   - Theorem 14 (lines 974–979) -> `exists_stepBound_l2CondNumber_one_add_le`,
     `l2CondNumber_one_add_le_of_posDef_symmPart`,
     `theo_condition_num_variable_counterexample`, `theo_condition_num_constCoeff_counterexample`
@@ -835,7 +835,7 @@ private lemma l2CondNumber_one_add_le_of_posDef_conj {n : ℕ} (hn : 1 ≤ n)
     linarith
 
 /-- Unconditional asymptotic condition-number and spectral stability theorem for
-variable-coefficient compact schemes (Theorem 14 and Remark 15 of `arXiv:2209.02873v1`): for every
+variable-coefficient compact schemes (Theorem 14 and Remark 15 of `arXiv:2209.02873v3`): for every
 `P : CompactConvDiffPDE`, there exist `dz₀ > 0` and `C > 0` such that whenever `2 ≤ N` and
 `P.dz N ≤ dz₀`, for all `dv > 0`, `X` is invertible, every complex eigenvalue of `W` has
 strictly positive real part, `1 + W` and `1 + W̃` are invertible, and

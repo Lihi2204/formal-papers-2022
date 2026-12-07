@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ assignment, the method of successive averages (MSA) fixed-point iteration with t
 convergence, first-termination stopping time, and best-iterate selection, and randomized
 single-path recommendation deployment from Baichuan Mo, Haris N. Koutsopoulos, Max Zuo-Jun Shen,
 and Jinhua Zhao, *Robust Path Recommendations During Public Transit Disruptions Under Demand
-Uncertainty* (`arXiv:2201.01437`).
+Uncertainty* (`arXiv:2201.01437v2`).
 
 ## Main declarations
 
@@ -59,16 +59,16 @@ Uncertainty* (`arXiv:2201.01437`).
 
 ## Source correspondence
 
-- `main.tex`, Section 3.5 (Solution procedure, lines 595–651):
-  - Lines 597–600 ($R_k^{\mathrm{NoFlow}}$, $R_k \setminus R_k^{\mathrm{NoFlow}}$, and equal
+- `main.tex`, Section 3.5 (Solution procedure, lines 568–660):
+  - Lines 607–610 ($R_k^{\mathrm{NoFlow}}$, $R_k \setminus R_k^{\mathrm{NoFlow}}$, and equal
     marginal travel times across active paths): `noFlowPaths`, `activePaths`, `feasibleFlows`,
     `isMinOn_feasibleFlows_marginal_le`, `isMinOn_feasibleFlows_marginal_eq_on_active`,
     `isMinOn_feasibleFlows_of_convexOn_of_marginal_le`, `isMinOn_feasibleFlows_iff_marginal_le`,
     `linearizedSystemTime_beta_eq_on_active`.
-  - Lines 613–620 (, trailing-window convergence criterion):
+  - Lines 623–630 (Eq. (33), trailing-window convergence criterion):
     `windowTrailingAvg`, `msaWindowConverged`, `msaWindowConverged_iff_not_continue`,
     `eventually_msaWindowConverged_of_tendsto`, `exists_msaWindowConverged_of_tendsto`.
-  - Lines 623–641 (, Algorithm 1: MSA step, `Do ... doWhile` stopping time,
+  - Lines 633–651 (Algorithm 1: MSA step, `Do ... doWhile` stopping time,
     and best-iterate selection over $\{t - T^{\mathrm{Cvg}}, \dots, t\}$): `msaWeight`,
     `not_summable_msaWeight`, `summable_sq_msaWeight`, `msaStep`, `msaSeq`, `msaSeq_eq_avg_of_pos`,
     `ValidPathShares.msaStep`, `validPathShares_msaSeq`, `tendsto_msaSeq_of_tendsto`,
@@ -77,7 +77,7 @@ Uncertainty* (`arXiv:2201.01437`).
     `validPathShares_algOverallOutput`, `algOverallStoppingTime`,
     `msaWindowConverged_algOverallStoppingTime`,
     `not_msaWindowConverged_of_lt_algOverallStoppingTime`, `pos_algOverallStoppingTime`.
-  - Lines 644–651 (probabilistic single-path recommendation deployment with probability $p_{hkr}^*$
+  - Lines 654–660 (probabilistic single-path recommendation deployment with probability $p_{hkr}^*$
     and expected realized flow matching $d_{hk} p_{hkr}^*$): `realizedRouteCount`,
     `recommendationPMF`, `sum_recommendationPMF_indicator_eq`,
     `integral_recommendationPMF_indicator_eq`, `iidRecommendationPMF`,
@@ -585,20 +585,21 @@ variable {H_idx K_idx : Type*} {R : K_idx → Type*}
   (simFOA : (H_idx × K_idx → ℝ) → (PathIndex H_idx K_idx R → ℝ) →
     ℝ × (PathIndex H_idx K_idx R → ℝ))
   (solveRC : ℝ → (PathIndex H_idx K_idx R → ℝ) → (PathIndex H_idx K_idx R → ℝ))
-  (solveWD : (PathIndex H_idx K_idx R → ℝ) → (H_idx × K_idx → ℝ))
+  (solveWD : (PathIndex H_idx K_idx R → ℝ) → (PathIndex H_idx K_idx R → ℝ) → (H_idx × K_idx → ℝ))
 
-/-- One iteration of the overall robust optimal flow solution procedure. -/
+/-- One iteration of the overall robust optimal flow solution procedure, passing the updated
+marginal-cost vector `β = zb.2` and MSA iterate `pNext` to `[WD]` (`solveWD zb.2 pNext`). -/
 noncomputable def algOverallStep (t : ℕ)
     (pd : (PathIndex H_idx K_idx R → ℝ) × (H_idx × K_idx → ℝ)) :
     (PathIndex H_idx K_idx R → ℝ) × (H_idx × K_idx → ℝ) :=
   let zb := simFOA pd.2 pd.1
   let pNext := msaStep t pd.1 (solveRC zb.1 zb.2)
-  (pNext, solveWD pNext)
+  (pNext, solveWD zb.2 pNext)
 theorem algOverallStep_def (t : ℕ) (pd : (PathIndex H_idx K_idx R → ℝ) × (H_idx × K_idx → ℝ)) :
     algOverallStep simFOA solveRC solveWD t pd =
       let zb := simFOA pd.2 pd.1
       let pNext := msaStep t pd.1 (solveRC zb.1 zb.2)
-      (pNext, solveWD pNext) := by rfl
+      (pNext, solveWD zb.2 pNext) := by rfl
 
 /-- Full coupled `(p^{(t)}, d^{(t)})` trace of the iterative robust optimal flow algorithm. -/
 noncomputable def algOverallTrace (p0 : PathIndex H_idx K_idx R → ℝ) (d0 : H_idx × K_idx → ℝ) :

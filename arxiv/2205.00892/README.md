@@ -1,22 +1,24 @@
-# Formalization of `arXiv:2205.00892v1`
+# Formalization of `arXiv:2205.00892v2`
 
-Lean 4 formalization of Manuj Verma, Amit Priyadarshi, and Saurabh Verma, *"Vector-valued fractal functions: Fractal dimension and Fractional calculus"* (`arXiv:2205.00892v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Manuj Verma, Amit Priyadarshi, and Saurabh Verma, *"Vector-valued fractal functions: Fractal dimension and Fractional calculus"* (`arXiv:2205.00892v2`).
 
 ## Source & Attribution
 
 - **Title**: *Vector-valued fractal functions: Fractal dimension and Fractional calculus*
 - **Author(s)**: Manuj Verma, Amit Priyadarshi, Saurabh Verma
 - **Copyright**: Copyright © 2022 Manuj Verma, Amit Priyadarshi, Saurabh Verma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.00892 (`arXiv:2205.00892v1`); arXiv math.DS (2022)
+- **Source**: https://arxiv.org/abs/2205.00892 (`arXiv:2205.00892v2`); arXiv math.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every compiled definition, lemma, proposition, theorem, example, and mathematical remark in Sections 2, 3, and 4 of `main.tex` (`arXiv:2205.00892v1`, lines 1–1134 through `\end{document}`, 0 figures) is formalized and proved with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or conjecture hypotheses.
+- Every compiled definition, lemma, proposition, theorem, example, and mathematical remark in Sections 2, 3, and 4 of `main.tex` (`arXiv:2205.00892v2`, lines 1–1134 through `\end{document}`, 0 figures) is formalized and proved with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or conjecture hypotheses.
 - **Indexing convention**: Where the paper specifies $N$ data points $\{x_1 < \dots < x_N\}$ and $|T| = N - 1$ subintervals/branches, the formalization uses `FIFSetup N M` with `N` branches indexed by `Fin N` (`[NeZero N]`) and `N + 1` nodes `S.x : Fin (N + 1) → ℝ`. Consequently, $1 / (N_{\text{paper}} - 1)$ in the paper corresponds to `1 / N` in Lean, and the non-trivial contraction condition $N_{\text{paper}} \ge 3$ corresponds to `2 ≤ N`.
-- **Statement discrepancies**: Several statements in `arXiv:2205.00892v1` omit hypotheses (such as Euclidean bi-Lipschitz equivalence vs. the sheared metric $d_*$, positive probability weights for topological support equality, failure of the lower Hausdorff dimension bound for invariant measures, the $\delta^\sigma$ oscillation typo, the measure dichotomy for bounded-variation FIFs, positive weights in Example 4.5, and the initial condition $h(x_0) = \mathbf{0}$, strict $\beta + \sigma < 1$, and $\beta < 1$ conditions for Hölder regularity/differentiability of fractional integrals). Each discrepancy is documented in [Formalization Notes](#formalization-notes) alongside a compiling counterexample and the repaired statement.
+- **Statement discrepancies**: Several statements in `arXiv:2205.00892v2` omit hypotheses (such as Euclidean bi-Lipschitz equivalence vs. the sheared metric $d_*$, positive probability weights for topological support equality, failure of the lower Hausdorff dimension bound for invariant measures, the $\delta^\sigma$ oscillation typo, the measure dichotomy for bounded-variation FIFs, positive weights in Example 4.5, and the initial condition $h(x_0) = \mathbf{0}$, strict $\beta + \sigma < 1$, and $\beta < 1$ conditions for Hölder regularity/differentiability of fractional integrals). Each discrepancy is documented in [Formalization Notes](#formalization-notes) alongside a compiling counterexample and the repaired statement.
 
 ## Module Map
 
@@ -42,7 +44,7 @@ Supporting general results were placed in domain modules under `PaperLib/`:
 
 ## Formalization Notes
 
-All line citations below refer to `main.tex` (`arXiv:2205.00892v1`). Formal counterexamples and repaired theorems are inside `namespace Papers.arxiv_2205_00892` and proved under standard Lean axioms.
+All line citations below refer to `main.tex` (`arXiv:2205.00892v2`). Formal counterexamples and repaired theorems are inside `namespace Papers.arxiv_2205_00892` and proved under standard Lean axioms.
 
 1. **Metric $d_*$ vs. Euclidean bi-Lipschitz equivalence (Section 3, `main.tex` L434 and Theorem 3.7, L466–L477)**
    - **Statement discrepancy**: Line 434 states that $d_*((t_1,\mathbf{z}_1),(t_2,\mathbf{z}_2)) = |t_1-t_2| + \|(\mathbf{z}_1-h(t_1))-(\mathbf{z}_2-h(t_2))\|$ is equivalent to the Euclidean metric on $J \times \mathbb{R}^M$, and the proof of Theorem 3.7 applies Moran dimension bounds using contractions $c_k, C_k$.

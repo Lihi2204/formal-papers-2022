@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2202.04371"
     source_category: "arxiv"
     arxiv: "2202.04371"
+    arxiv_version: "v1"
     doi: "10.1016/j.jcta.2022.105697"
     venue: "Journal of Combinatorial Theory, Series A"
 

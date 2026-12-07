@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Group.Circle
 
 This module bridges the abstract OPUC realization of Theorem 3.4 (`Orthogonality`) with the
 explicit $k = 0$ weight formula (`ExplicitWeight`) in Section 3 of Ribeiro, Sri Ranga, and Lun
-(`arXiv:2212.02260v1`):
+(`arXiv:2212.02260v3`):
 
 1. **Parameter correspondence and arbitrary-measure uniqueness**: `crrMaxParamZero_eq_crrMaxParam`,
    `crrOrthoConstZero_eq_crrGamma`, `eq_crrOpucMeasure_of_verblunskyAlpha_eq`, and universal
@@ -57,7 +57,7 @@ explicit $k = 0$ weight formula (`ExplicitWeight`) in Section 3 of Ribeiro, Sri 
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 3, Theorem 3.4 (L590–612) and Eq. (3.7): arbitrary-measure
     uniqueness and rational orthogonality.
   - Section 3, unnumbered display following Theorem 3.4 (L619–623): `crrLineMeasure 0 lam eta =

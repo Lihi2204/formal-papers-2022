@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Shtoff, "Efficient algorithms for
-   implementing incremental proximal-point methods", arXiv:2205.01457 (v1),
+   implementing incremental proximal-point methods", arXiv:2205.01457 (v2),
    https://arxiv.org/abs/2205.01457. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

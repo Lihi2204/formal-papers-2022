@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Veliz-Cuba, Vanessa Newsome-Slade,
    Elena S. Dimitrova, "A unified approach to reverse engineering and data selection for unique
-   network identification", arXiv:2212.05348 (v1), https://arxiv.org/abs/2212.05348, DOI:
+   network identification", arXiv:2212.05348 (v2), https://arxiv.org/abs/2212.05348, DOI:
    https://doi.org/10.1137/22m1540570. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of the diagonal benchmarks, signed vs. unsigned uniqueness counterexamples, cylinder
 and cylindrical-connectedness figure point sets, and optimal single-experiment selection examples
-from Sections 4.1–4.3 of `arXiv:2212.05348v1` (`main.tex`).
+from Sections 4.1–4.3 of `arXiv:2212.05348v2` (`main.tex`).
 
 In the 3D grids of Figures 4(c)–(d), 5, 7, 8, and 9 (`setsH.pdf` axis inset), coordinate $s_1$
 (`0`) runs horizontally left-to-right, $s_2$ (`1`) runs vertically bottom-to-top, and $s_3$ (`2`)

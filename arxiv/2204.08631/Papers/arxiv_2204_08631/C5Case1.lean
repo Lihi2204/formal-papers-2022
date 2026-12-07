@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2204_08631.C5Partition
 
 /-!
-# Case 1 of Lemma `thm:ghasc5`: `G[D]` Contains a `C_5`
+# Case 1 of Lemma 3: `G[D]` Contains a `C_5`
 
-Formalization of Case 1 in the proof of Lemma `\label{thm:ghasc5}` from
+Formalization of Case 1 in the proof of Lemma 3 from
 Section 2.2 of `arXiv:2204.08631v1` (*Coloring ($P_5$, kite)-free graphs*, Huang–Ju–Karthick):
 if `G` is `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free with maximal `C_5`-blowup `P` such that
 `P.D ≠ ∅`, `[P.B_i, P.B_{i+2}]` is not anticomplete for any `i`, and `G[P.D]` contains an induced
@@ -27,7 +27,7 @@ if `G` is `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free with maximal `C_5`-blowup `P`
 
 ## Source correspondence
 
-- `main.tex`, Section 2.2 (`\label{C5-case1}`, lines 667–730):
+- `main.tex`, Section 2.2 (Case 1, lines 667–730):
   Claims `(i)`–`(iv)`, Case 1.1, and Case 1.2.
 
 ## Formalization Notes
@@ -761,7 +761,7 @@ private lemma colorable_seven_of_inter_BSet_empty {P₁ P₂ : C5Blowup G}
 
 end Case1Helpers
 
-/-- Case 1 of Lemma `\label{thm:ghasc5}`: if `G` is
+/-- Case 1 of Lemma 3: if `G` is
 `(2K_2, K_3 + K_1, C_5 + K_1, K_6)`-free with maximal `C_5`-blowup `P` such that
 `[P.B_i, P.B_{i+2}]` is not anticomplete for any `i`, and `G[P.D]` contains an induced `C_5`,
 then `G` is `7`-colorable. -/

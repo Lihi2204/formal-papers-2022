@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.VectorField.LieBracket
 /-!
 # Main Theorems: Classification of Quasi Yamabe Solitons on 3D Contact Metric Manifolds
 
-Formalizes the main theorems of Venkatesha and Aruna Kumara (`arXiv:2206.04898v1`):
+Formalizes the main theorems of Venkatesha and Aruna Kumara (`arXiv:2206.04898v2`):
 
 - `half_lieBracket_ξ_φ_eq_hOp`: explicit verification that `h = (1 / 2) 𝓛_ξ φ`.
 - `theorem_1_1_yamabeSoliton`, `theorem_1_1_quasiYamabeSoliton`: Theorem 1.1,
@@ -40,7 +40,7 @@ Formalizes the main theorems of Venkatesha and Aruna Kumara (`arXiv:2206.04898v1
   unconditional `m = ∞` counterpart.
 
 ## Source correspondence
-- `484.tex` (`arXiv:2206.04898v1`):
+- `484.tex` (`arXiv:2206.04898v2`):
   - Section 2 (`h = (1 / 2) 𝓛_ξ φ`, `484.tex:80`): `half_lieBracket_ξ_φ_eq_hOp`.
   - Section 1 / 3.1 (Theorem 1.1, `484.tex:61-63, 110-159`): `theorem_1_1_yamabeSoliton`,
     `theorem_1_1_quasiYamabeSoliton`, `eq_zero_of_isQuasiYamabeSoliton_collinear_ξ`.

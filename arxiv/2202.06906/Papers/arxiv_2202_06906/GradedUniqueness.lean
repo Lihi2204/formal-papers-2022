@@ -18,7 +18,7 @@ public import Mathlib.Algebra.DirectSum.Decomposition
 # Section 4: $\mathbb{Z}^k$-Grading and the Graded Uniqueness Theorem
 
 This module formalizes Section 4 of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`, `main.tex:378-425`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`, `main.tex:378-425`):
 
 * Lemma 4.1 (`ExelPardoAlgebra.homogProjLinear`, `ExelPardoAlgebra.decomposeHomog`,
   `ExelPardoAlgebra.directSumDecomposition`, `main.tex:386-396`):

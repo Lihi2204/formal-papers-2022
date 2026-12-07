@@ -1,7 +1,9 @@
-# Codes from Symmetric Polynomials (`arXiv:2201.01930v1`)
+# Codes from Symmetric Polynomials (`arXiv:2201.01930v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the preprint *Codes from symmetric polynomials*
-by Mrinmoy Datta and Trygve Johnsen (`arXiv:2201.01930v1`). Every definition, lemma, proposition,
+by Mrinmoy Datta and Trygve Johnsen (`arXiv:2201.01930v3`). Every definition, lemma, proposition,
 theorem, corollary, remark, table, and worked example in the compiled manuscript (Sections 2–6) is
 formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 with zero `sorry`s and zero external megatheorem axioms.
@@ -9,14 +11,14 @@ with zero `sorry`s and zero external megatheorem axioms.
 ## Formalization Notes
 
 The notes below record minor statement discrepancies and boundary conditions identified in
-`arXiv:2201.01930v1` (Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials*) during
+`arXiv:2201.01930v3` (Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials*) during
 Lean 4 formalization, together with their compiling counterexamples and amended theorem statements.
 
 ---
 
 ### 1. Theorem 2.1 and Corollary 2.2: Boundary Case $|S| = m \ge 2$ and Nonzero Constant Type I Polynomials
 
-- **Source location (`arXiv:2201.01930v1`)**:
+- **Source location (`arXiv:2201.01930v3`)**:
   - Section 2, lines 213–218 (Type I definition), Theorem 2.1 (, lines 234–246), and
     Corollary 2.2 (, lines 280–282) of `main.tex`.
 - **Note**:
@@ -73,7 +75,7 @@ Lean 4 formalization, together with their compiling counterexamples and amended 
 
 ### 2. Section 2 (, line 221): Rational Normal Curve Point at Infinity
 
-- **Source location (`arXiv:2201.01930v1`)**:
+- **Source location (`arXiv:2201.01930v3`)**:
   - Section 2, line 221 of `main.tex`.
 - **Note**:
   - Identifying nonzero elements $f = \sum_{i=0}^m a_i \sigma_m^i \in \Sigma_m \setminus \{0\}$ with
@@ -101,7 +103,7 @@ Lean 4 formalization, together with their compiling counterexamples and amended 
 
 ### 3. Proposition 5.3: Typographical Slip $w = q(q - 1) - 1$ for $w = q(q - 1) - q$
 
-- **Source location (`arXiv:2201.01930v1`)**:
+- **Source location (`arXiv:2201.01930v3`)**:
   - Section 5, Proposition 5.3 (, lines 615–628, specifically line 623) of
     `main.tex`.
 - **Note**:
@@ -137,7 +139,7 @@ Lean 4 formalization, together with their compiling counterexamples and amended 
 - **Copyright**: Copyright © 2022 Mrinmoy Datta, Trygve Johnsen (retained under the Creative
   Commons Attribution 4.0 International license)
 - **Source**: [https://arxiv.org/abs/2201.01930](https://arxiv.org/abs/2201.01930) (formalized
-  version: `arXiv:2201.01930v1`; published DOI:
+  version: `arXiv:2201.01930v3`; published DOI:
   [10.1007/s10623-022-01123-2](https://doi.org/10.1007/s10623-022-01123-2))
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   canonical deed: [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/),
@@ -149,7 +151,7 @@ Lean 4 formalization, together with their compiling counterexamples and amended 
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2201_01930/`, the
   umbrella file `Papers/arxiv_2201_01930.lean`, and the accompanying documentation files
   `README.md` constitute an AI-generated formalization adapted from the source
-  preprint `arXiv:2201.01930v1` by translating its mathematical definitions, statements, tables,
+  preprint `arXiv:2201.01930v3` by translating its mathematical definitions, statements, tables,
   and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright
   holders is implied.
 
@@ -165,7 +167,7 @@ $\mathcal{C}_m$ of length $\mathcal{P}(q, m)$, and evaluating on a set $R_D$ of 
 the $S_m$-orbits in $\mathbb{A}_D(\mathbb{F}_q)^m$ yields a reduced linear code $\mathcal{C}'_m$ of
 length $\binom{q}{m}$.
 
-All results of `arXiv:2201.01930v1` are formalized unconditionally under standard Lean axioms
+All results of `arXiv:2201.01930v3` are formalized unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Distinguished zeros and Type I / Type II classification (Section 2)**:
@@ -236,7 +238,7 @@ All results of `arXiv:2201.01930v1` are formalized unconditionally under standar
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2201.01930v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2201.01930v3`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2 (first half: $\Sigma_m$, $Z_{S, D}(f)$, Type I/II, Theorem 2.1, Corollary 2.2) | `Papers/arxiv_2201_01930/Defs.lean` | `arrangements`, `sigmaPoly`, `sigmaSubspace`, `esymmBasis`, `finrank_sigmaSubspace`, `DistinguishedPoint`, `distinguishedZeros`, `fieldDistinguishedZeros`, `factorial_dvd_card_distinguishedZeros`, `factoredTypeIPoly`, `IsTypeIPoly`, `IsTypeIIPoly`, `card_distinguishedZeros_le`, `card_distinguishedZeros_le_of_not_factoredTypeIPoly`, `card_distinguishedZeros_eq_iff`, `card_fieldDistinguishedZeros_le`, `card_fieldDistinguishedZeros_eq_iff`, `counterexample_cor1_when_card_eq_m` |
 | Section 2 (lines 213–221: Type II absolute irreducibility and rational normal curve) | `Papers/arxiv_2201_01930/TypeClassification.lean` | `irreducible_sigmaPoly_of_isTypeIIPoly`, `irreducible_map_sigmaPoly_of_isTypeIIPoly`, `irreducible_algebraicClosure_sigmaPoly_of_isTypeIIPoly`, `rncAffineVec`, `rncHomogVec`, `isTypeIPoly_sigmaPoly_iff_projectivization`, `eq_C_sigmaPoly_iff_projectivization`, `not_isTypeIIPoly_iff_projectivization_rnc` |

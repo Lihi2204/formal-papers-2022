@@ -13,6 +13,8 @@ module
 
 public import Papers.arxiv_2203_17150.Duality
 
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 import PaperLib.Optimization.LinearProgramming.StrongDuality
 
 /-!
@@ -49,7 +51,7 @@ Formalizes Sections 4.1–4.2 of `Arxiv_March_2022.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_17150
 

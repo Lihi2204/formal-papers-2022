@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.Polish
 # Finite Plato Space `Π_0(ℝ^d_0 × ℝ^d)`, Subspaces, and Function/Measure Spaces
 
 This module formalizes Definitions 3.1–3.3 of *Classical gases with singular densities*
-(`arXiv:2212.11902v1`):
+(`arXiv:2212.11902v3`):
 
 - `FinitePlatoSpace d` (`Π_0(ℝ^d_0 × ℝ^d)`): finite pinpointed configurations with the
   disjoint-union quotient topology from `Σ n, PinpointedTuple d n`, continuity of `toPlato`,
@@ -35,7 +35,7 @@ This module formalizes Definitions 3.1–3.3 of *Classical gases with singular d
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 3.1, lines 458–510).
+- `main.tex` (`arXiv:2212.11902v3`, Section 3.1, lines 458–510).
 
 ## Formalization Notes
 

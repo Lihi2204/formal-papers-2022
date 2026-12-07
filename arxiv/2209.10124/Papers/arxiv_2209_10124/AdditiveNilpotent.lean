@@ -12,11 +12,12 @@ module
    See README.md. -/
 
 public import Mathlib.RingTheory.Nilpotent.Basic
+public import Papers.arxiv_2209_10124.Basic
 public import Papers.arxiv_2209_10124.CornerCalculus
-public import Papers.arxiv_2209_10124.KeyLemmas
 public import Papers.arxiv_2209_10124.PeirceUpperTriangular
 
 import Mathlib.Tactic.NoncommRing
+import Papers.arxiv_2209_10124.KeyLemmas
 
 /-!
 # Commuting Unit, Complementary-Identity Corner, and Nilpotent Additive Invariance

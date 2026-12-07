@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ public import Papers.arxiv_2205_15235.PerturbedOMD
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Main Regret Bounds for Reparameterized Non-Convex OGD (`arXiv:2205.15235v1`)
+# Main Regret Bounds for Reparameterized Non-Convex OGD (`arXiv:2205.15235v2`)
 
 This module establishes the headline discrete-time regret bounds of Ghai–Lu–Hazan
-(`arXiv:2205.15235v1`):
+(`arXiv:2205.15235v2`):
 
 1. **Theorem 1 (, `algorithm.tex:55-57` & `analysis.tex:92-94`)**:
    - `reparam_ogd_primal_regret_any_step_le` & `reparam_ogd_regret_any_step_le`: for *any* step

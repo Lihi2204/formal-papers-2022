@@ -15,22 +15,22 @@ maximal abelian graded ideal `A` of relative breadth `1` or `2`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».pro3_9_i`, `Papers.«arxiv-2209.02507».pro3_9_ii`:
+- `Papers.arxiv_2209_02507.pro3_9_i`, `Papers.arxiv_2209_02507.pro3_9_ii`:
   Proposition 3.9 (`b(L) = (2, 0)`, `b_A(L) = (1, 0)`, `C_L(A)` non-abelian,
   `dim (L / C_L(A)) = 1`).
-- `Papers.«arxiv-2209.02507».pro3_99_i`, `Papers.«arxiv-2209.02507».pro3_99_ii`:
+- `Papers.arxiv_2209_02507.pro3_99_i`, `Papers.arxiv_2209_02507.pro3_99_ii`:
   Proposition 3.10 (`b(L) = (1, 1)`, `b_A(L) = (r, s)` with `r + s = 1`, `C_L(A)` non-abelian,
   `dim (L / C_L(A)) = 1`).
-- `Papers.«arxiv-2209.02507».lem3_15`:
+- `Papers.arxiv_2209_02507.lem3_15`:
   Lemma 3.15 (`b(L) = b_A(L) = (r, s)` with `r + s = 2` implies `dim [C_L(A), L] = (r, s)`).
-- `Papers.«arxiv-2209.02507».pr3_16`:
+- `Papers.arxiv_2209_02507.pr3_16`:
   Proposition 3.16 (`b(L) = b_A(L) = (r, s)` with `r + s = 2` implies `dim [L, L] = (r, s)`).
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.02507`, lines 489–560, 691–755):
-  Propositions `\label{pro3.9}`, `\label{pro3.99}`, Lemma `\label{lem3.15}`, and Proposition
-  `\label{pr3.16}`.
+  Propositions 3.9 (`main.tex:489`), 3.10 (`main.tex:548`), Lemma 3.15 (`main.tex:691`), and
+  Proposition 3.16 (`main.tex:701`).
 
 ## Formalization notes
 
@@ -754,7 +754,7 @@ section Proposition3_9
 variable {K L : Type*} [Field K] [AddCommGroup L] [Module K L] [Module.Finite K L]
 variable (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
-/-- Proposition 3.9(i) (`\label{pro3.9}`): for a finite-dimensional nilpotent Lie superalgebra
+/-- Proposition 3.9(i) (`main.tex:489`): for a finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` with `b(L) = (2, 0)`, `b_A(L) = (1, 0)`, `C_L(A)` non-abelian, and
 `dim (L / C_L(A)) = 1`, if `dim (C_L(A) / A) = 1` then `dim (L / A) = 2`. -/
 theorem pro3_9_i {A : Submodule K L}
@@ -770,7 +770,7 @@ theorem pro3_9_i {A : Submodule K L}
     (isAbelianSubalgebra_iff_le_centralizerSubmodule ℒ).mp hA.2.1
   rw [finrank_quotient_eq_add_of_le hAC, hcodimC, hdimCA]
 
-/-- Proposition 3.9(ii) (`\label{pro3.9}`): for a finite-dimensional nilpotent Lie superalgebra
+/-- Proposition 3.9(ii) (`main.tex:489`): for a finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` with `b(L) = (2, 0)`, `b_A(L) = (1, 0)`, `C_L(A)` non-abelian, and
 `dim (L / C_L(A)) = 1`, if `dim (C_L(A) / A) ≥ 2` then `superdim ℒ [L, L] = (2, 0)`. -/
 theorem pro3_9_ii [NeZero (2 : K)] {A : Submodule K L}
@@ -792,7 +792,7 @@ section Proposition3_10
 variable {K L : Type*} [Field K] [AddCommGroup L] [Module K L] [Module.Finite K L]
 variable (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
-/-- Proposition 3.10(i) (`\label{pro3.99}`): for a finite-dimensional nilpotent Lie superalgebra
+/-- Proposition 3.10(i) (`main.tex:548`): for a finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` with `b(L) = (1, 1)`, `b_A(L) = (r, s)` (`r + s = 1`), `C_L(A)` non-abelian, and
 `dim (L / C_L(A)) = 1`, if `dim (C_L(A) / A) = 1` then `dim (L / A) = 2`. -/
 theorem pro3_99_i {A : Submodule K L} {r s : ℕ}
@@ -808,7 +808,7 @@ theorem pro3_99_i {A : Submodule K L} {r s : ℕ}
     (isAbelianSubalgebra_iff_le_centralizerSubmodule ℒ).mp hA.2.1
   rw [finrank_quotient_eq_add_of_le hAC, hcodimC, hdimCA]
 
-/-- Proposition 3.10(ii) (`\label{pro3.99}`): for a finite-dimensional nilpotent Lie superalgebra
+/-- Proposition 3.10(ii) (`main.tex:548`): for a finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` with `b(L) = (1, 1)`, `b_A(L) = (r, s)` (`r + s = 1`), `C_L(A)` non-abelian, and
 `dim (L / C_L(A)) = 1`, if `dim (C_L(A) / A) ≥ 2` then `superdim ℒ [L, L] = (1, 1)`. -/
 theorem pro3_99_ii [NeZero (2 : K)] {A : Submodule K L} {r s : ℕ}
@@ -893,7 +893,7 @@ private lemma mem_span_left_of_mem_sup_of_mem_of_not_mem {I : Submodule K L} {v 
       simpa [add_sub_cancel_left] using I.sub_mem hzI (span_singleton_le hvI hyv)
     simpa [hs] using I.smul_mem s⁻¹ hsw
 
-/-- Lemma 3.15 (`\label{lem3.15}`): for a finite-dimensional nilpotent Lie superalgebra `(L, ℒ)`
+/-- Lemma 3.15 (`main.tex:691`): for a finite-dimensional nilpotent Lie superalgebra `(L, ℒ)`
 and a maximal abelian graded ideal `A` with `b(L) = b_A(L) = (r, s)` (`r + s = 2`), we have
 `superdim ℒ [C_L(A), L] = (r, s)`. -/
 theorem lem3_15 {A : Submodule K L} {r s : ℕ}
@@ -1272,7 +1272,7 @@ theorem finrank_derivedSubmodule_eq_two_of_subTotalBreadth_eq_two [NeZero (2 : K
   rw [← hI_eq_der]
   exact hI_dim
 
-/-- Proposition 3.16 (`\label{pr3.16}`): for a finite-dimensional nilpotent Lie superalgebra
+/-- Proposition 3.16 (`main.tex:701`): for a finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` and a maximal abelian graded ideal `A` with `b(L) = b_A(L) = (r, s)` (`r + s = 2`),
 we have `superdim ℒ [L, L] = (r, s)`. -/
 theorem pr3_16 [NeZero (2 : K)] {A : Submodule K L} {r s : ℕ}

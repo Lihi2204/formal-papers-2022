@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module complements `ContinuousLPDuality.lean` under standard Lean axioms with two concrete
 constructions on `[0, 1]`:
 
-1. A genuine-carrier counterexample showing that if `B(t)` in `Theorem 5.1` (`arXiv:2211.02522v1`,
+1. A genuine-carrier counterexample showing that if `B(t)` in `Theorem 5.1` (`arXiv:2211.02522v2`,
    `main.tex` lines 484–485) is merely almost-everywhere continuous on `[0, 1]` rather than
    continuous everywhere on `[0, 1]` (as assumed in both cited sources, Levinson 1966 Theorem 3 and
    Grinold 1970 Theorem 3.4), a strict infinite duality gap `primalVal = ⊤ > dualVal` occurs even
@@ -42,7 +42,7 @@ constructions on `[0, 1]`:
 
 ## Source correspondence
 
-- `Theorem 5.1` (`arXiv:2211.02522v1`, `main.tex` lines 476–485):
+- `Theorem 5.1` (`arXiv:2211.02522v2`, `main.tex` lines 476–485):
   `continuousLP_errata_ae_continuous_B_duality_gap`, `continuousLP_strong_duality_witness`.
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eike Cramer, Leonard Paeleke, Alexander
    Mitsos, and Manuel Dahmen, "Normalizing Flow-based Day-Ahead Wind Power Scenario Generation for
-   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v1),
+   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v2),
    https://arxiv.org/abs/2204.02242. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -25,13 +25,13 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Core Definitions for `arXiv:2204.02242v1`
+# Core Definitions for `arXiv:2204.02242v2`
 
 Core data structures, problem specifications, decision plans, objective functions, repaired
 feasibility and optimality predicates, unconditional complete recourse, and conditional RealNVP
 feedforward conditioner definitions for Eike Cramer, Leonard Paeleke, Alexander Mitsos, and
 Manuel Dahmen, *Normalizing Flow-based Day-Ahead Wind Power Scenario Generation for Profitable and
-Reliable Delivery Commitments by Wind Farm Operators* (`arXiv:2204.02242v1`).
+Reliable Delivery Commitments by Wind Farm Operators* (`arXiv:2204.02242v2`).
 
 All declarations live in `namespace Papers.arxiv_2204_02242` and use only standard Lean axioms.
 
@@ -80,7 +80,7 @@ From `ms.tex` and `supplement.tex`:
 
 ## Formalization notes
 
-- In Problem `(WP)` (`arXiv:2204.02242v1`, `ms.tex` lines 392–394), the imbalance constraint is
+- In Problem `(WP)` (`arXiv:2204.02242v2`, `ms.tex` lines 392–394), the imbalance constraint is
   printed with `≤` (`Δ^-_{s,t} ≤ ...`) and places `-(P^{out}_{s,t,q} - P^{in}_{s,t,q})` outside
   `\delta_q \sum_{q \in \mathcal{Q}}` (leaving `q` unbound and omitting `δ_q`; Table 3 also lists
   `Δ^-_{s,t}` in `[MW]` rather than `[MWh]`). `deliveredEnergy`, `shortfall`, and

@@ -1,12 +1,14 @@
-# Restriction Estimates for the Flat Disks over Finite Fields (`arXiv:2208.07784v1`)
+# Restriction Estimates for the Flat Disks over Finite Fields (`arXiv:2208.07784v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical inaccuracies identified in the compiled LaTeX source of Doowon Koh, *Restriction estimates for the flat disks over finite fields* (`arXiv:2208.07784v1`, DOI `10.1016/j.jmaa.2022.126714`) during formalization in Lean 4.
+The notes below record mathematical inaccuracies identified in the compiled LaTeX source of Doowon Koh, *Restriction estimates for the flat disks over finite fields* (`arXiv:2208.07784v2`, DOI `10.1016/j.jmaa.2022.126714`) during formalization in Lean 4.
 
 ### 1. Even-Dimension Sign/Branch Error on $\Omega_4$ in Proposition 3.1
 
-- **Compiled Location**: `arXiv:2208.07784v1`, Section 3 (`main.tex`, Proposition 3.1, lines 379–387, and its proof, lines 422–425).
+- **Compiled Location**: `arXiv:2208.07784v2`, Section 3 (`main.tex`, Proposition 3.1, lines 379–387, and its proof, lines 422–425).
 - **Statement in Paper**: For all integers $d \ge 2$ and all $m \in \Omega_4$, the proposition writes
   $$(d\sigma)^\vee(m) = q^{\frac{1 - d}{2}} \eta(m_d)^{d - 1} \eta(-1)^{(d - 1)/2} \chi\!\left(\frac{m_1^2 + \cdots + m_{d - 1}^2}{-4 m_d}\right),$$
   deducing this in line 424 from $\mathcal{G}^{d - 1} = (\mathcal{G}^2)^{(d - 1)/2} = (\eta(-1) q)^{(d - 1)/2}$.
@@ -35,7 +37,7 @@ The notes below record mathematical inaccuracies identified in the compiled LaTe
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Doowon Koh, *Restriction estimates for the flat disks over finite fields* (`arXiv:2208.07784v1`, *J. Math. Anal. Appl.* 2023), built on shared carriers in `Mathlib`, `TauCeti`, and `PaperLib/Analysis/FiniteFieldRestriction/`. Every paper-level declaration lives inside `namespace Papers.arxiv_2208_07784`.
+This directory contains a complete, `sorry`-free Lean 4 formalization of Doowon Koh, *Restriction estimates for the flat disks over finite fields* (`arXiv:2208.07784v2`, *J. Math. Anal. Appl.* 2023), built on shared carriers in `Mathlib`, `TauCeti`, and `PaperLib/Analysis/FiniteFieldRestriction/`. Every paper-level declaration lives inside `namespace Papers.arxiv_2208_07784`.
 
 Standing assumptions across the paper are a finite field $F$ of odd characteristic (`ringChar F ≠ 2`), ambient dimension $n = 2d$ with $d \ge 2$, and positive integers $\ell \ge 1$ in the congruence cases $d = 4\ell + 1$ and $d = 4\ell + 3$.
 

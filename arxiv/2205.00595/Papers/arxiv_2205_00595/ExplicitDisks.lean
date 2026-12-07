@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -16,7 +16,7 @@ public import Papers.arxiv_2205_00595.FlatTorusIsometry
 # Realized Pieces and Bounding Disks $D_{14}', D_{14}'', \Delta_{14}', \Delta_{14}''$
 
 Formalization of Section 6 (part 1, `CP2paper.tex` lines 616–638 and 660–664) of Richard Evan
-Schwartz, *Trisecting the 9-vertex complex projective plane* (`arXiv:2205.00595v1`): the realized
+Schwartz, *Trisecting the 9-vertex complex projective plane* (`arXiv:2205.00595v4`): the realized
 pieces $B_{14}'$ and $B_{14}''$, barycenters `[259]` and `[[23][89]]`, radial cone maps, and the
 four bounding disks $D_{14}', D_{14}'', \Delta_{14}', \Delta_{14}''$ together with their
 $T$- and $\mathcal{T}$-invariance.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,6 +11,7 @@ module
    README.md.
 -/
 
+public import Papers.arxiv_2207_14152.Basic
 public import Papers.arxiv_2207_14152.MongeVariance
 public import Papers.arxiv_2207_14152.SmallN
 
@@ -24,7 +25,7 @@ This module develops right-fixed endpoint partitions (the odd-$n$ counterpart wi
 $3/4$), proves strict interlacing and strict discrete convexity for right-fixed partitions,
 derives discrete two-segment allocation convexity and $(N, k)$-submodularity, and establishes the
 symmetric codebook $[0, 3/4]$ distortion bridge proving Lemma 4.4 and
-Lemma 4.5 of `arXiv:2207.14152`.
+Lemma 4.5 of `arXiv:2207.14152v2`.
 
 ## Main declarations
 
@@ -42,9 +43,9 @@ Lemma 4.5 of `arXiv:2207.14152`.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - `\label{lemma24}`: `strict_interlacing_optimalPartition`, `lemma24_interlacing`.
-  - `\label{lemma25}`: `strict_interlacing_optimalRightFixed`, `lemma25_interlacing`.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Lemma 4.4 (lines 848–850): `strict_interlacing_optimalPartition`, `lemma24_interlacing`.
+  - Lemma 4.5 (lines 864–866): `strict_interlacing_optimalRightFixed`, `lemma25_interlacing`.
 
 ## Formalization Notes
 

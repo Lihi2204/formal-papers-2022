@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization)
 from: Youssef Diouane, Selime Gürol, Alexandre Scotto Di Perrotolo, Xavier Vasseur,
 "A general error analysis for randomized low-rank approximation methods",
-arXiv:2206.08793 (2022-06-17 source), https://arxiv.org/abs/2206.08793v1.
+arXiv:2206.08793 (2022-06-17 source), https://arxiv.org/abs/2206.08793v2.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Probability.Moments.Variance
 # Average Error Bounds in Frobenius and Spectral Norms (Theorems 3 and 4)
 
 Formalizes Theorems 3 and 4 of Section `\label{sec:2:sub:2:sub:2}` of Diouane, Gürol,
-Scotto di Perrotolo, and Vasseur (`arXiv:2206.08793v1`), including the centered squared-Frobenius
+Scotto di Perrotolo, and Vasseur (`arXiv:2206.08793v2`), including the centered squared-Frobenius
 remark after Theorem 3.
 
 ## Main declarations

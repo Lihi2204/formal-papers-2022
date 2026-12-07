@@ -9,7 +9,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2203_00910.Defs
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Topology.MetricSpace.Basic
+
+import Papers.arxiv_2203_00910.Defs
 
 /-!
 # Cutoff Metric Spaces and Extended Empty-Option Metric Characterization
@@ -38,7 +41,7 @@ Corresponds to `MSS_Location_problems.tex` (`arXiv:2203.00910v1`):
 
 * Section 2, unlabelled Lemma (`\cite{muller2020metrics}`, lines 225–227): `WithCutoff`,
   `instMetricSpaceWithCutoff`.
-* Section 2,  (lines 260–294): `emptyDist`,
+* Section 2, Lemma 2 (`MSS_Location_problems.tex:L260-294`): `emptyDist`,
   `IsEmptyCutoffMetric`, `isEmptyCutoffMetric_of_one_half_le`, `isEmptyCutoffMetric_iff`,
   `isEmptyCutoffMetric_normed_iff`, `WithEmptyCutoff`, `instMetricSpaceWithEmptyCutoff`.
 * Section 2, post-proof observation on $d_{\infty,\alpha}$ (lines 296–299):
@@ -49,7 +52,7 @@ Corresponds to `MSS_Location_problems.tex` (`arXiv:2203.00910v1`):
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_00910
 

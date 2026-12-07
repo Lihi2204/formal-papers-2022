@@ -21,7 +21,7 @@ import TauCeti.Probability.MarkovChain.MarkovProperty
 
 Constructs concrete 4D `PhaseSpace (Fin 2)` counterexamples establishing sharpness of the
 source-paper repairs in Ruzayqat, Chada, and Jasra, *Unbiased Estimation Using Underdamped
-Langevin Dynamics* (`arXiv:2206.07202v1`,
+Langevin Dynamics* (`arXiv:2206.07202v2`,
 `ub_under_damped_06_10.tex`), under standard Lean axioms:
 
 1. Under `(A1)`–`(A4)` without `(A5)`, independent cross-level couplings satisfy `(A1)`–`(A4)` and

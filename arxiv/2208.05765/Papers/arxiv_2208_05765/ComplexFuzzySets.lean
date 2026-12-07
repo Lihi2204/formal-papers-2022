@@ -7,7 +7,7 @@ public import Mathlib.Topology.UnitInterval
 # Complex Intuitionistic Fuzzy Sets and Vector Subspaces
 
 Formalization of Section 2 of Ameer Jaber, *On Complex Intuitionistic Fuzzy Lie
-Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`).
+Sub-superalgebras* (`arXiv:2208.05765v2`, `main.tex`).
 
 ## Main declarations
 
@@ -22,11 +22,11 @@ Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`).
   intersection, and union (`main.tex:57–62`).
 - `IsCIFVectorSubspace`: CIF vector subspaces of a `K`-vector space (`main.tex:63–69`).
 - `CIFSet.add`, `IsCIFDirectSum`, `IsCIFVectorSubspace.add`: complex intuitionistic sum and
-  direct sum (`\label{def-1}`, `main.tex:70–142`).
+  direct sum (Definition 2.4 and Lemma 2.5, `main.tex:70–142`).
 - `CIFSet.smul`, `IsCIFVectorSubspace.smul`: scalar multiplication `α A` (`main.tex:143–150, 158`).
 - `CIFSet.comap`, `CIFSet.map`, `IsCIFVectorSubspace.comap`, `IsCIFVectorSubspace.map`: preimage
   and image under `K`-linear maps (`main.tex:151–156, 160–163`).
-- `IsCIFVectorSubspace.inf`: intersection of CIF vector subspaces (`\label{mylemma-2}`,
+- `IsCIFVectorSubspace.inf`: intersection of CIF vector subspaces (Lemma 2.11,
   `main.tex:164–174`).
 - `CIFSet.memCompl`, `CIFSet.nonMemCompl`: complex fuzzy sets `A^c` and `A^L` (`main.tex:277–281`).
 
@@ -46,7 +46,7 @@ Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`).
   `λ_A(0) = 1` and `ρ_A(0) = 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_05765
 
@@ -66,7 +66,7 @@ structure ComplexFuzzyGrade where
 namespace ComplexFuzzyGrade
 
 /-- The complex number `r * exp (2 * π * ω * I) ∈ ℂ` represented by `(r, ω)`. -/
-noncomputable def toComplex (z : ComplexFuzzyGrade) : ℂ :=
+@[expose] noncomputable def toComplex (z : ComplexFuzzyGrade) : ℂ :=
   (z.radius : ℝ) * Complex.exp (2 * Real.pi * (z.phase : ℝ) * Complex.I)
 
 /-- Definitional unfolding of `ComplexFuzzyGrade.toComplex`. -/
@@ -109,7 +109,7 @@ noncomputable instance instCompleteLattice : CompleteLattice ComplexFuzzyGrade w
   bot_le _ := ⟨bot_le, bot_le⟩
 
 /-- Characterization of `≤` on `ComplexFuzzyGrade`. -/
-@[simp, grind =] theorem le_iff {z w : ComplexFuzzyGrade} :
+@[grind =] theorem le_iff {z w : ComplexFuzzyGrade} :
     z ≤ w ↔ z.radius ≤ w.radius ∧ z.phase ≤ w.phase := Iff.rfl
 
 /-- Radius of `z ⊔ w`. -/
@@ -162,7 +162,7 @@ theorem phase_sInf (S : Set ComplexFuzzyGrade) : (sInf S).phase = sInf (phase ''
   norm_num
 
 /-- Polar complement `(1 - r, 1 - ω)` (`main.tex:277`). -/
-def polarCompl (z : ComplexFuzzyGrade) : ComplexFuzzyGrade where
+@[expose] def polarCompl (z : ComplexFuzzyGrade) : ComplexFuzzyGrade where
   radius := ⟨1 - (z.radius : ℝ), sub_nonneg.mpr z.radius.2.2, sub_le_self 1 z.radius.2.1⟩
   phase := ⟨1 - (z.phase : ℝ), sub_nonneg.mpr z.phase.2.2, sub_le_self 1 z.phase.2.1⟩
 
@@ -309,7 +309,7 @@ instance instPartialOrder : PartialOrder (CIFSet X) where
       (funext fun x ↦ le_antisymm (h2.2 x) (h1.2 x))
 
 /-- Characterization of `A ≤ B` on `CIFSet X`. -/
-@[simp, grind =] theorem le_iff {A B : CIFSet X} :
+@[grind =] theorem le_iff {A B : CIFSet X} :
     A ≤ B ↔ (∀ x : X, A.mem x ≤ B.mem x) ∧ (∀ x : X, B.nonMem x ≤ A.nonMem x) := Iff.rfl
 
 /-- Disk bound for `(A.mem a ⊓ B.mem b, A.nonMem a ⊔ B.nonMem b)`. -/
@@ -394,7 +394,7 @@ noncomputable instance instBoundedOrder : BoundedOrder (CIFSet X) where
 
 /-- The CIF set `A^c = (λ_A, λ_A^c)` formed from membership and its polar complement
 (`main.tex:279`). -/
-def memCompl (A : CIFSet X) : CIFSet X where
+@[expose] def memCompl (A : CIFSet X) : CIFSet X where
   mem := A.mem
   nonMem x := (A.mem x).polarCompl
   radius_add_le_one x := by simp
@@ -408,7 +408,7 @@ def memCompl (A : CIFSet X) : CIFSet X where
 
 /-- The CIF set `A^L = (ρ_A^c, ρ_A)` formed from the polar complement of non-membership and
 non-membership (`main.tex:280`). -/
-def nonMemCompl (A : CIFSet X) : CIFSet X where
+@[expose] def nonMemCompl (A : CIFSet X) : CIFSet X where
   mem x := (A.nonMem x).polarCompl
   nonMem := A.nonMem
   radius_add_le_one x := by simp
@@ -427,7 +427,7 @@ end Basic
 
 /-- A CIF set `A` on `X` is homogeneous if amplitude and phase induce identical preorders on `X`
 for both `mem` and `nonMem` (`main.tex:47–49`). -/
-def IsHomogeneousCIF {X : Type*} (A : CIFSet X) : Prop :=
+@[expose] def IsHomogeneousCIF {X : Type*} (A : CIFSet X) : Prop :=
   (∀ x y : X, (A.mem x).radius ≤ (A.mem y).radius ↔ (A.mem x).phase ≤ (A.mem y).phase) ∧
     (∀ x y : X, (A.nonMem x).radius ≤ (A.nonMem y).radius ↔ (A.nonMem x).phase ≤ (A.nonMem y).phase)
 
@@ -440,13 +440,13 @@ theorem isHomogeneousCIF_def {X : Type*} (A : CIFSet X) :
   rfl
 
 /-- `A` is homogeneous with `B` on `X` (`main.tex:50–52`). -/
-def IsHomogeneousWith {X : Type*} (A B : CIFSet X) : Prop :=
+@[expose] def IsHomogeneousWith {X : Type*} (A B : CIFSet X) : Prop :=
   (∀ x y : X, (A.mem x).radius ≤ (B.mem y).radius ↔ (A.mem x).phase ≤ (B.mem y).phase) ∧
     (∀ x y : X, (A.nonMem x).radius ≤ (B.nonMem y).radius ↔ (A.nonMem x).phase ≤ (B.nonMem y).phase)
 
 /-- Self-homogeneity `IsHomogeneousWith A A` coincides with `IsHomogeneousCIF A`. -/
 @[simp] theorem isHomogeneousWith_self_iff {X : Type*} (A : CIFSet X) :
-    IsHomogeneousWith A A ↔ IsHomogeneousCIF A := Iff.rfl
+    IsHomogeneousWith A A ↔ IsHomogeneousCIF A := by rfl
 
 /-! ### CIF vector subspaces, sum, scalar multiplication, image, and preimage -/
 
@@ -456,7 +456,7 @@ variable (K : Type*) {V : Type*} [Field K] [AddCommGroup V] [Module K V]
 /-- A CIF set `A` of a `K`-vector space `V` is a CIF vector subspace (`main.tex:63–69`) if
 `A.mem 0 = ⊤`, `A.nonMem 0 = ⊥`, `A` is closed under addition (`⊓` on `mem`, `⊔` on `nonMem`),
 and `A` is closed under scalar multiplication. -/
-def IsCIFVectorSubspace (A : CIFSet V) : Prop :=
+@[expose] def IsCIFVectorSubspace (A : CIFSet V) : Prop :=
   (A.mem 0 = ⊤ ∧ A.nonMem 0 = ⊥) ∧
     (∀ x y : V, A.mem x ⊓ A.mem y ≤ A.mem (x + y) ∧ A.nonMem (x + y) ≤ A.nonMem x ⊔ A.nonMem y) ∧
     (∀ (α : K) (x : V), A.mem x ≤ A.mem (α • x) ∧ A.nonMem (α • x) ≤ A.nonMem x)
@@ -521,8 +521,8 @@ theorem radius_add_le_one_add (A B : CIFSet V) (x : V) :
   linarith
 
 /-- Complex intuitionistic sum `A + B` of CIF sets on an additive monoid `V`
-(`\label{def-1}`, `main.tex:70–76`). -/
-noncomputable def add (A B : CIFSet V) : CIFSet V where
+(Definition 2.4, `main.tex:70–76`). -/
+@[expose] noncomputable def add (A B : CIFSet V) : CIFSet V where
   mem x := sSup {z : ComplexFuzzyGrade | ∃ a b : V, a + b = x ∧ z = A.mem a ⊓ B.mem b}
   nonMem x := sInf {z : ComplexFuzzyGrade | ∃ a b : V, a + b = x ∧ z = A.nonMem a ⊔ B.nonMem b}
   radius_add_le_one := radius_add_le_one_add A B
@@ -552,14 +552,15 @@ theorem add_nonMem_le (A B : CIFSet V) (a b : V) :
     (A + B).nonMem (a + b) ≤ A.nonMem a ⊔ B.nonMem b :=
   sInf_le ⟨a, b, rfl, rfl⟩
 
-/-- `A + B` is a CIF direct sum `A ⊕ B` when `(A ⊓ B)(x) = (0, 1)` for all `x ≠ 0`
-(`main.tex:77–81`). -/
-def IsCIFDirectSum (A B : CIFSet V) : Prop :=
-  ∀ x : V, x ≠ 0 → (A ⊓ B).mem x = ⊥ ∧ (A ⊓ B).nonMem x = ⊤
+/-- `A + B` is a CIF direct sum `A ⊕ B` when `(A ⊓ B)(0) = (1, 0)` and `(A ⊓ B)(x) = (0, 1)`
+for all `x ≠ 0` (`main.tex:77–81`). -/
+@[expose] def IsCIFDirectSum (A B : CIFSet V) : Prop :=
+  ((A ⊓ B).mem 0 = ⊤ ∧ (A ⊓ B).nonMem 0 = ⊥) ∧
+    ∀ x : V, x ≠ 0 → (A ⊓ B).mem x = ⊥ ∧ (A ⊓ B).nonMem x = ⊤
 
 end SumAndDirectSum
 
-/-- Lemma 2.5 (`\label{mylemma-1}`, `main.tex:82–142`): the sum `A + B` of two CIF vector
+/-- Lemma 2.5 (`main.tex:82–142`): the sum `A + B` of two CIF vector
 subspaces of `V` is a CIF vector subspace of `V` (even without assuming `IsHomogeneousWith A B`). -/
 theorem IsCIFVectorSubspace.add {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {A B : CIFSet V} (hA : IsCIFVectorSubspace K A) (hB : IsCIFVectorSubspace K B) :
@@ -605,7 +606,7 @@ theorem IsCIFVectorSubspace.add {K V : Type*} [Field K] [AddCommGroup V] [Module
 section SmulMapComap
 
 /-- Scalar multiple `α A` of a CIF set `A` on a `K`-vector space (`main.tex:143–150`). -/
-noncomputable def smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+@[expose] noncomputable def smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (α : K) (A : CIFSet V) : CIFSet V where
   mem x := by
     classical
@@ -654,7 +655,7 @@ noncomputable instance instSMul {K V : Type*} [Field K] [AddCommGroup V] [Module
   classical simp [CIFSet.smul]
 
 /-- Preimage `f⁻¹(B)` of a CIF set `B` along a map `f : X → Y` (`main.tex:151–152`). -/
-def comap {X Y : Type*} (f : X → Y) (B : CIFSet Y) : CIFSet X where
+@[expose] def comap {X Y : Type*} (f : X → Y) (B : CIFSet Y) : CIFSet X where
   mem x := B.mem (f x)
   nonMem x := B.nonMem (f x)
   radius_add_le_one x := B.radius_add_le_one (f x)
@@ -707,7 +708,7 @@ theorem radius_add_le_one_map {X Y : Type*} (f : X → Y) (A : CIFSet X) (y : Y)
     simp
 
 /-- Image `f(A)` of a CIF set `A` along a map `f : X → Y` (`main.tex:152–155`). -/
-noncomputable def map {X Y : Type*} (f : X → Y) (A : CIFSet X) : CIFSet Y where
+@[expose] noncomputable def map {X Y : Type*} (f : X → Y) (A : CIFSet X) : CIFSet Y where
   mem y := sSup {z : ComplexFuzzyGrade | ∃ x : X, f x = y ∧ z = A.mem x}
   nonMem y := sInf {z : ComplexFuzzyGrade | ∃ x : X, f x = y ∧ z = A.nonMem x}
   radius_add_le_one := radius_add_le_one_map f A
@@ -817,7 +818,7 @@ theorem IsCIFVectorSubspace.map {K V V' : Type*} [Field K] [AddCommGroup V] [Mod
       _ ≤ A.nonMem (α • x) := map_nonMem_le f A (α • x)
       _ ≤ A.nonMem x := (hA.2.2 α x).2
 
-/-- Lemma 2.11 (`\label{mylemma-2}`, `main.tex:164–174`): the intersection `A ⊓ B` of two CIF
+/-- Lemma 2.11 (`main.tex:164–174`): the intersection `A ⊓ B` of two CIF
 vector subspaces of `V` is a CIF vector subspace of `V` (even without homogeneity). -/
 theorem IsCIFVectorSubspace.inf {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {A B : CIFSet V} (hA : IsCIFVectorSubspace K A) (hB : IsCIFVectorSubspace K B) :

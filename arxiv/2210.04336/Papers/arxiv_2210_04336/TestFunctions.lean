@@ -23,16 +23,16 @@ Formalizes Lemmas 2.1, 2.2, 2.3, and 2.4 from Section 2 of Mostafa Hassanlou, Eb
 Mehdi Kanani Arpatapeh, and Sepideh Nasresfahani, *"Product-type operators between minimal Möbius
 invariant spaces and Zygmund type spaces"* (`arXiv:2210.04336v1`, `main.tex:156-190`):
 
-* **Lemma 2.1** (`\label{l10}`, `main.tex:162-165`): For every $n \in \mathbb{N}$, there exists a
+* **Lemma 2.1** (`main.tex:162-165`): For every $n \in \mathbb{N}$, there exists a
   positive constant $C > 0$ such that $(1 - |z|^2)^n |f^{(n)}(z)| \le C \|f\|_{B_1}$ for all
   $f \in B_1$ and $z \in \mathbb{D}$ (`lemma_2_1` and `lemma_2_1_explicit`).
-* **Lemma 2.2** (`\label{l11}`, `main.tex:167-173`): The test functions
+* **Lemma 2.2** (`main.tex:167-173`): The test functions
   $f_{j,a}(z) = \left(\frac{1 - |a|^2}{1 - \overline{a}z}\right)^j$ ($j \in \mathbb{N}$,
   $a \in \mathbb{D}$) belong to $B_1$ (`testFun j a`), satisfy
   $\sup_{a \in \mathbb{D}} \|f_{j,a}\|_{B_1} < \infty$ (`norm_testFun_le`, `bddAbove_norm_testFun`),
   and for $j \ge 1$ converge uniformly to $0$ on compact subsets of $\mathbb{D}$ as $|a| \to 1^-$
   (`lemma_2_2`).
-* **Lemma 2.3** (`\label{l12}`, `main.tex:175-184`):
+* **Lemma 2.3** (`main.tex:175-184`):
   - **Source Discrepancy & Counterexample** (`lemma_2_3_three_term_counterexample`): The two 3-term
     combinations $\sum_{j=1}^3 c_j^i f_{j,a}$ and $\sum_{j=m+1}^{m+3} c_j^i f_{j,a}$ displayed in
     `main.tex:181` satisfy the Kronecker-delta derivative condition within their own 3-element
@@ -44,7 +44,7 @@ invariant spaces and Zygmund type spaces"* (`arXiv:2210.04336v1`, `main.tex:156-
     `main.tex:389`) satisfies $g_{i,a}^{(k)}(a) = \frac{\delta_{ik}\overline{a}^k}{(1-|a|^2)^k}$
     for all $i, k \in \mathfrak{Q}$ with coefficients $c_j^i$ independent of $a$ and uniform
     $B_1$-norm bound $\sup_{a \in \mathbb{D}} \|g_{i,a}\|_{B_1} < \infty$.
-* **Lemma 2.4** (`\label{m123}`, `main.tex:185-189`): For $m \in \{1, 2\}$,
+* **Lemma 2.4** (`main.tex:185-189`): For $m \in \{1, 2\}$,
   $0 \ne a \in \mathbb{D}$, and $i, k \in \{0, 1, \dots, m+2\}$, there exists $g_{i,a} \in B_1$
   (constructed as a linear combination $\sum_{j=1}^{m+3} c_j^i f_{j,a}$ with coefficients
   independent of $a$) such that $g_{i,a}^{(k)}(a) = \frac{\delta_{ik}\overline{a}^k}{(1-|a|^2)^k}$
@@ -338,7 +338,7 @@ def MinimalMoebiusSpace.toDiskHInftySpace (f : MinimalMoebiusSpace) : DiskHInfty
 theorem MinimalMoebiusSpace.toDiskHInftySpace_apply_of_mem (f : MinimalMoebiusSpace)
     {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
     f.toDiskHInftySpace z = f z := by
-  exact DiskWeightedBanachSpace.mkOfDifferentiableOn_apply_of_mem _ _ _ _ hz
+  exact DiskWeightedBanachSpace.mkOfDifferentiableOn_apply_of_mem _ f _ _ hz
 
 theorem MinimalMoebiusSpace.norm_toDiskHInftySpace_le (f : MinimalMoebiusSpace) :
     ‖f.toDiskHInftySpace‖ ≤ 2 * ‖f‖ := by
@@ -348,7 +348,7 @@ theorem MinimalMoebiusSpace.norm_toDiskHInftySpace_le (f : MinimalMoebiusSpace) 
 
 /-- Explicit constant $C_n = 2 \cdot n! \cdot 4^n > 0$ for Lemma 2.1. -/
 def lemma21Const (n : ℕ) : ℝ :=
-  2 * ((n.factorial : ℝ) * (4 : ℝ) ^ n)
+  2 * (n.factorial : ℝ) * (4 : ℝ) ^ n
 
 theorem lemma21Const_pos (n : ℕ) : 0 < lemma21Const n := by
   dsimp only [lemma21Const]
@@ -358,7 +358,7 @@ theorem lemma21Const_pos (n : ℕ) : 0 < lemma21Const n := by
 theorem lemma21Const_zero : lemma21Const 0 = 2 := by
   simp [lemma21Const]
 
-/-- Quantitative form of **Lemma 2.1** (`\label{l10}`, `main.tex:162-165`):
+/-- Quantitative form of **Lemma 2.1** (`main.tex:162-165`):
 for every $n \in \mathbb{N}$, $f \in B_1$, and $z \in \mathbb{D}$,
 $(1 - |z|^2)^n |f^{(n)}(z)| \le (2 \cdot n! \cdot 4^n) \|f\|_{B_1}$. -/
 theorem lemma_2_1_explicit (n : ℕ) (f : MinimalMoebiusSpace) {z : ℂ}
@@ -387,7 +387,7 @@ theorem lemma_2_1_explicit (n : ℕ) (f : MinimalMoebiusSpace) {z : ℂ}
           dsimp only [lemma21Const]
           ring
 
-/-- Pointwise form of **Lemma 2.1** (`\label{l10}`, `main.tex:162-165`):
+/-- Pointwise form of **Lemma 2.1** (`main.tex:162-165`):
 $\|f^{(n)}(z)\| \le \frac{C_n}{(1 - |z|^2)^n} \|f\|_{B_1}$ for $z \in \mathbb{D}$. -/
 theorem norm_iteratedDeriv_le_div_one_sub_norm_sq_pow (n : ℕ) (f : MinimalMoebiusSpace)
     {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
@@ -397,7 +397,7 @@ theorem norm_iteratedDeriv_le_div_one_sub_norm_sq_pow (n : ℕ) (f : MinimalMoeb
   rw [le_div_iff₀ hpos, mul_comm]
   exact lemma_2_1_explicit n f hz
 
-/-- **Lemma 2.1** (`\label{l10}`, `main.tex:162-165`):
+/-- **Lemma 2.1** (`main.tex:162-165`):
 For every $n \in \mathbb{N}$, there exists a positive constant $C > 0$ such that for every
 $f \in B_1$ and $z \in \mathbb{D}$, $(1 - |z|^2)^n |f^{(n)}(z)| \le C \|f\|_{B_1}$. -/
 theorem lemma_2_1 (n : ℕ) :
@@ -675,7 +675,7 @@ private lemma memLp_iteratedDeriv_two_testFunRaw (j : ℕ) {a : ℂ} (ha : a ∈
   exact (norm_iteratedDeriv_two_testFunRaw_le j ha hz).trans
     (mul_le_mul_of_nonneg_left hrpow (by positivity))
 
-/-- The test function $f_{j,a} \in B_1$ (`\label{l11}`, `main.tex:169-171`) for $j \in \mathbb{N}$
+/-- The test function $f_{j,a} \in B_1$ (`main.tex:169-171`) for $j \in \mathbb{N}$
 and $a \in \mathbb{D}$ (normalized to `0` if $a \notin \mathbb{D}$). -/
 def testFun (j : ℕ) (a : ℂ) : MinimalMoebiusSpace := by
   classical
@@ -725,7 +725,7 @@ theorem testFunNormBound_pos (j : ℕ) : 0 < testFunNormBound j := by
   positivity
 
 /-- Uniform $B_1$-norm bound $\|f_{j,a}\|_{B_1} \le 1 + j + j(j+1) 2^j$ for all $j \in \mathbb{N}$
-and $a \in \mathbb{C}$ (`\label{l11}`, `main.tex:171`). -/
+and $a \in \mathbb{C}$ (`main.tex:171`). -/
 theorem norm_testFun_le (j : ℕ) (a : ℂ) :
     ‖testFun j a‖ ≤ testFunNormBound j := by
   by_cases ha : a ∈ ball (0 : ℂ) 1
@@ -840,7 +840,7 @@ theorem norm_iteratedDeriv_testFun_le_of_mem_closedBall (j k : ℕ) {r : ℝ}
             (by positivity)
     _ = ‖ascPochhammer j k‖ * (1 - ‖a‖ ^ 2) ^ j := by ring
 
-/-- **Lemma 2.2** (`\label{l11}`, `main.tex:167-173`):
+/-- **Lemma 2.2** (`main.tex:167-173`):
 1. For every $j \in \mathbb{N}$ and $a \in \mathbb{D}$, $f_{j,a} \in B_1$ and
    $\|f_{j,a}\|_{B_1} \le 1 + j + j(j+1) 2^j$;
 2. For $j \ge 1$ and any compact $K \subseteq \mathbb{D}$,
@@ -1152,7 +1152,7 @@ theorem tendsto_iteratedDeriv_interpTestFun_zero_of_lt_one {j₀ : ℕ} (hj₀ :
               (div_nonneg (norm_nonneg _) (pow_nonneg (sub_pos.mpr hr1).le _)))
     _ ≤ ε := h2δM
 
-/-- **Source Discrepancy Counterexample for Lemma 2.3** (`\label{l12}`, `main.tex:175-184`):
+/-- **Source Discrepancy Counterexample for Lemma 2.3** (`main.tex:175-184`):
 For every integer $m > 2$ and every $a \in \mathbb{D}$ with $a \ne 0$, no 3-term linear combination
 $g(z) = \sum_{j=1}^3 c_j f_{j,a}(z)$ can satisfy
 $g^{(k)}(a) = \delta_{0,k} \frac{\overline{a}^k}{(1 - |a|^2)^k}$ across all six indices
@@ -1296,7 +1296,7 @@ theorem lemma_2_3_block_second (m : ℕ) {i : ℕ}
   dsimp only [interpTestFun] at h
   rwa [hcard] at h
 
-/-- **Sharp 6-term Repair of Lemma 2.3** (`\label{l12}`, `main.tex:175-184, 389`):
+/-- **Sharp 6-term Repair of Lemma 2.3** (`main.tex:175-184, 389`):
 For every integer $m > 2$ and $i \in \mathfrak{Q} = \{0, 1, 2, m, m+1, m+2\}$, the 6-term linear
 combination $g_{i,a} = \sum_{j=1}^6 c_j^i f_{j,a} \in B_1$
 (`interpTestFun zero_lt_one (indexSetQ m) i a`, with coefficients independent of $a$) satisfies
@@ -1333,7 +1333,7 @@ theorem lemma_2_3 {m : ℕ} (hm : 2 < m) {i : ℕ} (hi : i ∈ indexSetQ m) :
     dsimp only [interpTestFun] at h
     rwa [hcard] at h
 
-/-- **Lemma 2.4** (`\label{m123}`, `main.tex:185-189`):
+/-- **Lemma 2.4** (`main.tex:185-189`):
 For $m \in \{1, 2\}$ (and in fact any $m \in \mathbb{N}$) and any
 $i \in \{0, 1, \dots, m + 2\} = \mathrm{Finset.range}(m + 3)$, the linear combination
 $g_{i,a} = \sum_{j=1}^{m+3} c_j^i f_{j,a} \in B_1$

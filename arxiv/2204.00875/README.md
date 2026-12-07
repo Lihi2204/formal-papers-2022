@@ -1,10 +1,12 @@
-# Lower bound for entropy production rate in stochastic systems far from equilibrium (`arXiv:2204.00875v1`)
+# Lower bound for entropy production rate in stochastic systems far from equilibrium (`arXiv:2204.00875v2`)
 
-Lean 4 formalization of Domingos S. P. Salazar, *Lower bound for entropy production rate in stochastic systems far from equilibrium*, `arXiv:2204.00875v1` (`10.1103/PhysRevE.106.L032101`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Domingos S. P. Salazar, *Lower bound for entropy production rate in stochastic systems far from equilibrium*, `arXiv:2204.00875v2` (`10.1103/PhysRevE.106.L032101`).
 
 ## Formalization Notes
 
-The notes below record mathematical and typographical discrepancies identified in the compiled source `paper.tex` (`arXiv:2204.00875v1`, Domingos S. P. Salazar, *Lower bound for entropy production rate in stochastic systems far from equilibrium*) during formalization.
+The notes below record mathematical and typographical discrepancies identified in the compiled source `paper.tex` (`arXiv:2204.00875v2`, Domingos S. P. Salazar, *Lower bound for entropy production rate in stochastic systems far from equilibrium*) during formalization.
 
 ### 1. Eq. (23) (`paper.tex`, line 231): Omitted $1/z$ normalization factor in the near-equilibrium expansion
 
@@ -30,14 +32,14 @@ The notes below record mathematical and typographical discrepancies identified i
 - **Title**: *Lower bound for entropy production rate in stochastic systems far from equilibrium*
 - **Author(s)**: Domingos S. P. Salazar
 - **Copyright**: Copyright © 2022 Domingos S. P. Salazar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.00875 (`arXiv:2204.00875v1`); DOI: https://doi.org/10.1103/PhysRevE.106.L032101; arXiv cond-mat.stat-mech (2022)
+- **Source**: https://arxiv.org/abs/2204.00875 (`arXiv:2204.00875v2`); DOI: https://doi.org/10.1103/PhysRevE.106.L032101; arXiv cond-mat.stat-mech (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, lemmas, propositions, theorems, and corollaries in `paper.tex` (`arXiv:2204.00875v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or unproven stubs. Figure 1 in `paper.tex` illustrates numerical ODE trajectories for 2-, 3-, and 4-level systems alongside a comparison plot of $B(w)$ against Pinsker's and Bretagnolle–Huber's bounds; the plotted curves themselves are numerical visualizations, while the exact analytical master-equation dynamics, saturation properties, and bound comparisons for those systems are formalized in `MasterEquation.lean` and `BoundFunction.lean`.
+All mathematical definitions, lemmas, propositions, theorems, and corollaries in `paper.tex` (`arXiv:2204.00875v2`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or unproven stubs. Figure 1 in `paper.tex` illustrates numerical ODE trajectories for 2-, 3-, and 4-level systems alongside a comparison plot of $B(w)$ against Pinsker's and Bretagnolle–Huber's bounds; the plotted curves themselves are numerical visualizations, while the exact analytical master-equation dynamics, saturation properties, and bound comparisons for those systems are formalized in `MasterEquation.lean` and `BoundFunction.lean`.
 
 ## Module Map
 
@@ -57,7 +59,7 @@ All mathematical definitions, lemmas, propositions, theorems, and corollaries in
 
 ## Paper-to-Lean Correspondence
 
-| Paper Claim / Equation (`arXiv:2204.00875v1`) | Lean 4 Declaration (`Papers.arxiv_2204_00875.*`) | Module |
+| Paper Claim / Equation (`arXiv:2204.00875v2`) | Lean 4 Declaration (`Papers.arxiv_2204_00875.*`) | Module |
 |:--- |:--- |:--- |
 | KL divergence $D(P \mid P')$ & bound $B(w) = 2 w \tanh^{-1}(w)$ (Eqs. (1)–(2)) | `involutionKLBound`, `eInvolutionKLBound`, `involutionKLBound_eq_mul_log_div` | `BoundFunction.lean` |
 | Normalized total variation $\Delta(P, P') = \frac{1}{2}\sum_s |P(s) - P'(s)|$ (Eq. (3)) | `tvDistHalf`, `tvDistHalf_pmf_eq_half_tsum` | `DiscreteTotalVariation.lean` |

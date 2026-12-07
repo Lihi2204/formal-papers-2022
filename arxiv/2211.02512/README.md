@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2211.02512v1`
+# Formalization of `arXiv:2211.02512v7`
+
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 **Title**: *On some collinear configurations in the planar three-body problem*
 **Author**: Alexei Tsygvintsev (UMPA, École Normale Supérieure de Lyon; revised 15 June 2023)
@@ -12,7 +14,7 @@
 - **Title**: *On some collinear configurations in the planar three-body problem*
 - **Author(s)**: Alexei Tsygvintsev
 - **Copyright**: Copyright © 2022 Alexei Tsygvintsev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.02512 (`arXiv:2211.02512v1`); DOI: https://doi.org/10.1088/1361-6544/ad073d; Nonlinearity 36 6827, 2023
+- **Source**: https://arxiv.org/abs/2211.02512 (`arXiv:2211.02512v7`); DOI: https://doi.org/10.1088/1361-6544/ad073d; Nonlinearity 36 6827, 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -74,7 +76,7 @@ All paper-local declarations below live in `namespace Papers.arxiv_2211_02512`.
 See [Formalization Notes](#formalization-notes) (none).
 
 All compiled definitions, lemmas, propositions, and theorems in
-`arxiv29sep.tex` (`arXiv:2211.02512v1`) formalize
+`arxiv29sep.tex` (`arXiv:2211.02512v7`) formalize
 faithfully inside `namespace Papers.arxiv_2211_02512` without any repair hypotheses.
 
 Notes on explicit framing and natural generalizations (non-errata):

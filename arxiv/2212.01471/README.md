@@ -1,12 +1,14 @@
 # Conditions for Estimation of Sensitivities of Voltage Magnitudes to Complex Power Injections
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory, observability guarantees, and sensitivity-matrix
-estimation formulations of `arXiv:2212.01471v1`.
+estimation formulations of `arXiv:2212.01471v2`.
 
 ## Formalization Notes
 
 The items below record mathematical discrepancies identified in the compiled LaTeX source
-`main_final.tex` of `arXiv:2212.01471v1` (*Conditions for Estimation
+`main_final.tex` of `arXiv:2212.01471v2` (*Conditions for Estimation
 of Sensitivities of Voltage Magnitudes to Complex Power Injections* by Samuel Talkington, Daniel
 Turizo, Santiago Grijalva, Jorge Fernandez, and Daniel K. Molzahn). Each discrepancy is accompanied
 by a compiling counterexample on a passive resistive-inductive AC power network satisfying the
@@ -17,7 +19,7 @@ standard Lean axioms.
 
 ### 1. Lemma 2 — Individual Nonzero Inner Products Do Not Imply Distinct Magnitude Sensitivities
 
-- **Source location (`arXiv:2212.01471v1`)**: `main_final.tex`, Section III.B, Lemma 2
+- **Source location (`arXiv:2212.01471v2`)**: `main_final.tex`, Section III.B, Lemma 2
   (lines 447–461, Eqs. (15)–(16)) and Appendix A.2 (lines 1691–1712, Eqs. (57)–(60)).
 - **Statement in source**: Writing the reactive and active phasor sensitivities at bus $i$ to an
   injection at bus $l$ as $\partial \bar{v}_i / \partial q_l = a + j b$ and
@@ -57,7 +59,7 @@ standard Lean axioms.
 
 ### 2. Theorem 1 — Nonsingularity of $\mathbf{M} = k_{\max} \frac{\partial \boldsymbol{p}}{\partial \boldsymbol{\theta}} - \frac{\partial \boldsymbol{q}}{\partial \boldsymbol{\theta}}$ Requires an Explicit Hypothesis
 
-- **Source location (`arXiv:2212.01471v1`)**: `main_final.tex`, Section IV.A, Assumption 1
+- **Source location (`arXiv:2212.01471v2`)**: `main_final.tex`, Section IV.A, Assumption 1
   (lines 632–635), Assumption 2 (lines 686–693, Eq. (27)), and Theorem 1 (lines 700–759,
   specifically line 739 Eq. (34), line 740 Eq. (35), and lines 743–757 Eqs. (36)–(38)).
 - **Statement in source**: Under Assumption 1 ($\mathbf{J}$ nonsingular and
@@ -104,7 +106,7 @@ standard Lean axioms.
 
 ### 3. Theorem 2 — Quadratic Positive Definiteness $\tilde{\mathbf{S}}_\dagger(\boldsymbol{\alpha}) \succ 0$ Is Sufficient but Not Necessary for Unique Recovery
 
-- **Source location (`arXiv:2212.01471v1`)**: `main_final.tex`, Section IV.C, Theorem 2
+- **Source location (`arXiv:2212.01471v2`)**: `main_final.tex`, Section IV.C, Theorem 2
   (lines 912–952, Eq. (43)).
 - **Statement in source**: For bus power factors $\boldsymbol{\alpha} \in (0, 1)^n$, Theorem 2
   states that there exist unique power-factor-consistent complex power perturbations
@@ -147,7 +149,7 @@ standard Lean axioms.
 
 ### 4. Remark 2 and Eq. (18) — Entrywise Distinct Sensitivities Do Not Guarantee Linearly Independent Columns of $\mathbf{S}_\perp$
 
-- **Source location (`arXiv:2212.01471v1`)**: `main_final.tex`, Section III.B, Remark 2 (lines
+- **Source location (`arXiv:2212.01471v2`)**: `main_final.tex`, Section III.B, Remark 2 (lines
   493–508) and Eqs. (17)–(18).
 - **Statement in source**: Forming the $n \times 2$ single-bus sensitivity matrix
   $\mathbf{S}_\perp = [\mathbf{S}^v_p(:, l)\ \mathbf{S}^v_q(:, l)]$ for a single varying PQ bus
@@ -194,14 +196,14 @@ standard Lean axioms.
 - **Title**: *Conditions for Estimation of Sensitivities of Voltage Magnitudes to Complex Power Injections*
 - **Author(s)**: Samuel Talkington, Daniel Turizo, Santiago Grijalva, Jorge Fernandez, Daniel K. Molzahn
 - **Copyright**: Copyright © 2022 Samuel Talkington, Daniel Turizo, Santiago Grijalva, Jorge Fernandez, Daniel K. Molzahn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.01471 (`arXiv:2212.01471v1`); DOI: https://doi.org/10.1109/TPWRS.2023.3237505; arXiv eess.SY (2022)
+- **Source**: https://arxiv.org/abs/2212.01471 (`arXiv:2212.01471v2`); DOI: https://doi.org/10.1109/TPWRS.2023.3237505; arXiv eess.SY (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2212.01471v1` (`main_final.tex`),
+- **Formalized version**: `arXiv:2212.01471v2` (`main_final.tex`),
   which is the latest arXiv version.
 - **Analytical vs. empirical scope**: All mathematical definitions, remarks, lemmas, theorems,
   convex/rank-constrained optimization programs, and appendix derivations in Sections I–V,
@@ -276,7 +278,7 @@ standard Lean axioms.
 
 ## Section-to-Module Mapping
 
-| Paper Section / Result (`arXiv:2212.01471v1`) | Lean Module | Primary Declarations |
+| Paper Section / Result (`arXiv:2212.01471v2`) | Lean Module | Primary Declarations |
 |:--- |:--- |:--- |
 | Sec. I, II.B, III.A — Complex/polar AC power flow, power factor, Jacobian | `PowerFlow.lean` | `polarPhasor`, `complexPower`, `apparentPower`, `powerFactor`, `busComplexPower`, `activePowerBalance`, `reactivePowerBalance`, `acPowerFlowJacobian`, `jacobian{PTheta,QTheta,PV,QV}_apply_{diag,offDiag}` |
 | Sec. II.B–II.C, III.C — Inverse Jacobian blocks, wide $\tilde{\mathbf{S}}$ nullspace, $\mathbf{K}(\boldsymbol{\alpha})$ | `SensitivityModel.lean` | `wideSensitivity`, `rank_add_nullity_wideSensitivity`, `nullity_wideSensitivity_pos`, `infinite_solutions_wideSensitivity`, `sensThetaP`..`sensVQ`, `powerFlowJacobian_mulVec_iff_inv`, `IsQuadPosDef`, `powerFactorMatrix`, `encodedSensitivityP`, `encodedSensitivityQ` |

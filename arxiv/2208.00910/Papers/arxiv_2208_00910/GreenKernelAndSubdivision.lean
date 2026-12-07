@@ -24,7 +24,7 @@ public import PaperLib.Probability.TreeHeatKernel.SemiHomogeneousBoundary
 Formalization of `0` in the `ℓ²`-spectrum (`cor:0_is_in_the_l^2_spectrum`) and `ℓ^p`-spectrum
 for `p > p_c`, the semi-homogeneous Green kernel `greenKernel` and its resolvent/nonvanishing
 properties (`cor:G_and_F_non-zero`), and the barycentric subdivision bijection
-(`rem:barycentric_subdivision`) from Casadio Tarabusi and Picardello (`arXiv:2208.00910v1`) under
+(`rem:barycentric_subdivision`) from Casadio Tarabusi and Picardello (`arXiv:2208.00910v2`) under
 standard Lean axioms.
 
 ## Source correspondence

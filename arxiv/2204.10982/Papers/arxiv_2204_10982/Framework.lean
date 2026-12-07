@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Rauh, Pradeep Kr. Banerjee,
    Eckehard Olbrich, Guido Montúfar, and Jürgen Jost, "Continuity and Additivity Properties
-   of Information Decompositions", arXiv:2204.10982 (v1), https://arxiv.org/abs/2204.10982.
+   of Information Decompositions", arXiv:2204.10982 (v2), https://arxiv.org/abs/2204.10982.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2204_10982.InformationFunctionals
 
 Marginals, mutual and conditional mutual informations, and the defining linear system
 `\eqref{eq:infodeco}` and consistency equation `\eqref{eq:consistency}` for bivariate partial
-information decompositions from Section 1 and Section 2 of `arXiv:2204.10982v1`.
+information decompositions from Section 1 and Section 2 of `arXiv:2204.10982v2`.
 
 ## Main declarations
 

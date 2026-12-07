@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ildebrando Magnani, "Monte Carlo with Soft
-   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v1),
+   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v4),
    https://arxiv.org/abs/2206.05644. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Definitions for the Surface Augmented Sampler
 
-Core definitions for Ildebrando Magnani's *Surface Augmented Sampler* (`arXiv:2206.05644v1`):
+Core definitions for Ildebrando Magnani's *Surface Augmented Sampler* (`arXiv:2206.05644v4`):
 constraint surfaces, soft-constraint potential and densities, two-regime augmented measures,
 label proposal probabilities, Metropolis-Hastings acceptance ratios, tangent and normal
 subspaces, SVD-based normal pseudoinverse transposes, and proposal densities for the Hard, Off,
@@ -48,7 +48,7 @@ On, and Soft moves.
 
 ## Source correspondence
 
-* `arXiv:2206.05644v1`, Section 1 (Equations (1.1)–(1.6)), Section 2 (Equations (2.1)–(2.16)),
+* `arXiv:2206.05644v4`, Section 1 (Equations (1.1)–(1.6)), Section 2 (Equations (2.1)–(2.16)),
   and Section 5 (Verifying the Invariant Measure, Equation (5.1)).
 -/
 

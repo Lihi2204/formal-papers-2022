@@ -22,7 +22,7 @@ import TauCeti.InformationTheory.Hamming
 # Minimal Derivative Descendants and Half-Space Projection
 
 Formalization of Section 5.1, Remark 4, and the half-space projection property in Section 5.3 of
-`arXiv:2209.09051v1` (*"Derivative Descendants of Cyclic Codes and Derivative Decoding"*,
+`arXiv:2209.09051v2` (*"Derivative Descendants of Cyclic Codes and Derivative Decoding"*,
 Bin Zhang and Qin Huang), strictly inside `namespace Papers.«arxiv-2209.09051»`.
 
 ## Main results

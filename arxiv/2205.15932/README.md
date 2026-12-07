@@ -1,4 +1,6 @@
-# Parking on the Infinite Binary Tree (`arXiv:2205.15932v1`)
+# Parking on the Infinite Binary Tree (`arXiv:2205.15932v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of David Aldous, Alice Contat, Nicolas Curien, and Olivier Hénard,
 *"Parking on the infinite binary tree"*, under standard Lean axioms (`propext`,
@@ -7,7 +9,7 @@ Formalization in Lean 4 of David Aldous, Alice Contat, Nicolas Curien, and Olivi
 ## Formalization Notes
 
 All references below are to the compiled text of `ParkingBinary.tex`
-(`arXiv:2205.15932v1`, before `\end{document}`).
+(`arXiv:2205.15932v2`, before `\end{document}`).
 
 ### 1. Missing `μ_0` Factors in the `[x^2]` Coefficients of `F(x, y)` (Section 3.1)
 
@@ -80,7 +82,7 @@ All references below are to the compiled text of `ParkingBinary.tex`
 
 - **Title**: *Parking on the infinite binary tree*
 - **Author(s)**: David Aldous, Alice Contat, Nicolas Curien, Olivier Hénard
-- **Preprint (Formalized Source)**: https://arxiv.org/abs/2205.15932 (`arXiv:2205.15932v1`, submitted May 31, 2022; compiled from `ParkingBinary.tex`)
+- **Preprint (Formalized Source)**: https://arxiv.org/abs/2205.15932 (`arXiv:2205.15932v2`, submitted May 31, 2022; compiled from `ParkingBinary.tex`)
 - **Published Version**: *Probability Theory and Related Fields* (2023), DOI: https://doi.org/10.1007/s00440-023-01189-6
 - **Copyright**: Copyright © 2022 (preprint) / 2023 (published version) David Aldous, Alice Contat, Nicolas Curien, Olivier Hénard (retained under CC BY 4.0).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)

@@ -25,10 +25,9 @@ import Papers.arxiv_2205_04576.IntegralBounds
 /-!
 # Stationary-Phase Estimates for Oscillatory Integrals (Lemma 3.4)
 
-This module formalizes Lemma 3.4 (`\label{lem:the-child}`) of Section 3
-(`\label{sec:integralbounds}`) of Banks (`arXiv:2205.04576`), together with the strengthened
-$O_{\xi, B}(X^{-1/8})$ stationary-phase error bound needed when summing over $O(X \log X)$
-nontrivial zeta zeros:
+This module formalizes Lemma 3.4 of Section 3 of Banks (`arXiv:2205.04576`), together with the
+strengthened $O_{\xi, B}(X^{-1/8})$ stationary-phase error bound needed when summing over
+$O(X \log X)$ nontrivial zeta zeros:
 - **Off-stationary decay** (`exists_norm_oscIntegral_le_of_notMem_Icc`): for
   $\gamma_\star \notin [a_\star, b_\star]$, fourfold integration by parts via Lemma 3.2 yields
   $\|\mathcal{I}(\gamma)\| \le C X^{1/2} \max\{X^{-2} |\gamma|^{-2}, |\gamma|^{-4}\}$.
@@ -57,7 +56,7 @@ nontrivial zeta zeros:
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Lemma 3.4 (`\label{lem:the-child}`, lines 421–631).
+  Lemma 3.4 (lines 421–631).
 
 ## Formalization notes
 

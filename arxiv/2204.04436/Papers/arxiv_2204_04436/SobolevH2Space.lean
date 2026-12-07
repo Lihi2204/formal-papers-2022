@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 This module formalizes the weak-derivative Sobolev Hilbert space `H²(0, 1)` with inner product
 `⟪u, v⟫_{L₂(0, 1)} + ⟪u'', v''⟫_{L₂(0, 1)}` from Felix Bartel, *Error Guarantees for Least
-Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`, Subsection
+Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v3`, Subsection
 `\ref{subs:hs}`), under standard Lean axioms:
 
 - `Papers.arxiv_2204_04436.sobolevH2Submodule`,

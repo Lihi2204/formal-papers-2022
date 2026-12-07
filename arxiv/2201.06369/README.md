@@ -1,5 +1,7 @@
 # Path-Connectedness of the Hyperspace of Compact Subsets of $\mathbb{R}^n$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Every theorem, lemma, proposition, and example statement in Bryant Rosado Silva and Rodney Josué Biezuner, *Path-Connectedness of the Hyperspace of Compact Subsets of $\mathbb{R}^n$* (`arXiv:2201.06369v1`, `main.tex`), holds as stated and is proved in Lean 4 under standard Lean axioms. Two intermediate arguments in the proofs of Lemmas 2.3.2 and 2.3.4 contain minor mathematical discrepancies that require adjusted arguments in formalization:

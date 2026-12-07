@@ -19,7 +19,7 @@ import PaperLib.LinearAlgebra.Matrix.Woodbury
 
 This module formalizes under standard Lean axioms Sections 3.3 and 3.5 (Remarks 3–5) of
 Stefan Bilbao, Michele Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods
-for Hamiltonian Systems* (`arXiv:2206.12391v1`), over finite-dimensional real Euclidean state
+for Hamiltonian Systems* (`arXiv:2206.12391v2`), over finite-dimensional real Euclidean state
 spaces `EuclideanSpace ℝ ι`:
 
 1. **Time-interleaved quadratised scheme (eqs. (23)–(24))**: three-equation

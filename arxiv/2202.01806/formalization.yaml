@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2202.01806"
     source_category: "arxiv"
     arxiv: "2202.01806"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-02-03"
     updated_date: "2023-07-03"
     doi: "10.1109/TIFS.2023.3288812"

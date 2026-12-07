@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Béla Jónás, "Distribution of rooks on a chess-board representing a Latin
-   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v1),
+   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v2),
    https://arxiv.org/abs/2208.04113 (Ann. Univ. Sci. Budapest. Sect. Math. 65 (2022), 43-68).
    Copyright (c) 2022 Béla Jónás, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -68,7 +68,7 @@ hinge partitions of `Fin 3 → Fin n`, and composite-order standard-density witn
 
 Formalizes Section 7 ("Remote Brick Couples (RBCs)", items 7.1–7.13, lines 718–855) of Béla Jónás,
 *Distribution of rooks on a chess-board representing a Latin square partitioned by a subsystem
-(Part 1.)*, `arXiv:2208.04113v1`:
+(Part 1.)*, `arXiv:2208.04113v2`:
 - Definition 7.1 (lines 727–729): `IsBalancedRBC`, `isBalancedRBC_remoteMate_iff`.
 - Definition 7.2 and Remark 7.6 (lines 731–736, 751–753, 772–793): `cruseCapacity`,
   `mul_cruseCapacity`, `cruseCapacity_eq_add_mul`, `cruseCapacity_zero`, `cruseCapacity_self`,

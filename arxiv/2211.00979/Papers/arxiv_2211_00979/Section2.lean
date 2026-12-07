@@ -16,6 +16,10 @@ public import Mathlib.Algebra.Lie.Weights.Killing
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.RootSystem.Base
+public import Mathlib.LinearAlgebra.SymplecticGroup
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Papers.arxiv_2211_00979.Section2Classical
+public import Papers.arxiv_2211_00979.Section2Orthogonal
 public import TauCeti.Algebra.Lie.Weights.Automorphism
 public import TauCeti.Algebra.Lie.Weights.Chevalley.Weyl
 public import TauCeti.Algebra.Lie.Weights.WeylInvariance
@@ -35,10 +39,10 @@ Algebras* (`arXiv:2211.00979`).
 
 ## Main declarations
 
-* `Papers.arxiv_2211_00979.def2_1_charPoly`,
+* `Papers.arxiv_2211_00979.charPoly`,
   `Papers.arxiv_2211_00979.def2_1_charPoly_eq_det`,
   `Papers.arxiv_2211_00979.def2_1_eval_charPoly_eq_det`,
-  `Papers.arxiv_2211_00979.def2_1_projectiveSpectrum`,
+  `Papers.arxiv_2211_00979.projectiveSpectrum`,
   `Papers.arxiv_2211_00979.mem_def2_1_projectiveSpectrum_iff`:
   multivariable characteristic polynomial and projective spectrum of a finite-dimensional
   complex Lie module.
@@ -46,7 +50,7 @@ Algebras* (`arXiv:2211.00979`).
   `Papers.arxiv_2211_00979.cartanWeylBasis_inl`,
   `Papers.arxiv_2211_00979.cartanWeylBasis_inr`,
   `Papers.arxiv_2211_00979.exists_cartanWeylBasis`,
-  `Papers.arxiv_2211_00979.def2_1_canonicalCharPoly`,
+  `Papers.arxiv_2211_00979.canonicalCharPoly`,
   `Papers.arxiv_2211_00979.def2_1_canonicalCharPoly_def`:
   canonical Cartan–Weyl basis `{h_{α_1}, ..., h_{α_n}, E_α (α ∈ Φ)}` of a finite-dimensional
   complex simple Lie algebra and canonical characteristic polynomial `f_ϕ(z) = f_{ϕ,𝒜}(z)`.
@@ -56,7 +60,7 @@ Algebras* (`arXiv:2211.00979`).
   basis-change transformation law for the characteristic polynomial.
 * `Papers.arxiv_2211_00979.cor2_3_projectiveSpectrum_eq`,
   `Papers.arxiv_2211_00979.cor2_3_mem_projectiveSpectrum_iff`,
-  `Papers.arxiv_2211_00979.cor2_3_projectiveSpectrumHomeomorph`:
+  `Papers.arxiv_2211_00979.projectiveSpectrumHomeomorph`:
   repaired projective-spectrum transformation law under `D⁻¹` and linear homeomorphism.
 * `Papers.arxiv_2211_00979.thm2_4_innerAut_eq`,
   `Papers.arxiv_2211_00979.thm2_4_intLieAlgebra_eq`,
@@ -65,16 +69,13 @@ Algebras* (`arXiv:2211.00979`).
   exact scope of automorphism invariance (coupled inner automorphisms, `Int g` on Killing Lie
   algebras, pullback-equivalent representations, and the adjoint representation under all
   automorphisms).
-* `Papers.arxiv_2211_00979.cor2_5_inner_conj`,
-  `Papers.arxiv_2211_00979.cor2_5_group_inner_conj`,
-  `Papers.arxiv_2211_00979.cor2_5_exp_conj`,
-  `Papers.arxiv_2211_00979.cor2_5_expOfAdNilpotent_conj`,
-  `Papers.arxiv_2211_00979.cor2_5_intLieAlgebra_conj`,
-  `Papers.arxiv_2211_00979.cor2_5_sl_conj_std`,
-  `Papers.arxiv_2211_00979.cor2_5_sl_conj`,
-  `Papers.arxiv_2211_00979.cor2_5_sl_conj_of_two_le_card`,
-  `Papers.arxiv_2211_00979.slConj_mem_intLieAlgebra`:
-  invariance under inner conjugation and classical `SL(n, ℂ)` conjugation.
+* `Papers.arxiv_2211_00979.cor2_5_inner_conj`, `cor2_5_group_inner_conj`,
+  `cor2_5_exp_conj`, `cor2_5_expOfAdNilpotent_conj`, `cor2_5_intLieAlgebra_conj`,
+  `cor2_5_sl_conj_std`, `cor2_5_sl_conj`, `cor2_5_sl_conj_of_two_le_card`,
+  `slConj_mem_intLieAlgebra`, `cor2_5_sp_conj`, `cor2_5_so_conj`,
+  `cor2_5_so_conj_of_three_le_card`, `cor2_5_typeD_conj`, `cor2_5_typeD_conj_of_two_le_card`:
+  invariance under inner conjugation and classical `SL(n, ℂ)`, `Sp(2n, ℂ)`, `SO(n, ℂ)`, and
+  `SO(J_D, ℂ)` actions.
 * `Papers.arxiv_2211_00979.weylReflectionInnerAut`,
   `Papers.arxiv_2211_00979.weylInnerSubgroup`,
   `Papers.arxiv_2211_00979.cor2_5_weylAut`,
@@ -83,26 +84,27 @@ Algebras* (`arXiv:2211.00979`).
   `Papers.arxiv_2211_00979.cor2_5_weylGroup_chevalley_exists_innerAut`,
   `Papers.arxiv_2211_00979.cor2_5_weylGroup_invariance`:
   realization of Weyl reflections and Weyl group elements via Chevalley's `TauCeti.weylAut`
-  inside `LieModule.InnerAutGroup`, and invariance of `def2_1_charPoly`.
+  inside `LieModule.InnerAutGroup`, and invariance of `charPoly`.
 
 ## Source correspondence
 
 In `main.tex` (Section 2, lines 433–539):
-* Definition 2.1 (lines 439–442, 491): `def2_1_charPoly`, `def2_1_charPoly_eq_det`,
-  `def2_1_eval_charPoly_eq_det`, `def2_1_projectiveSpectrum`, `mem_def2_1_projectiveSpectrum_iff`.
+* Definition 2.1 (lines 439–442, 491): `charPoly`, `def2_1_charPoly_eq_det`,
+  `def2_1_eval_charPoly_eq_det`, `projectiveSpectrum`, `mem_def2_1_projectiveSpectrum_iff`.
 * Canonical Cartan–Weyl basis and canonical characteristic polynomial (lines 496–498, 537–538):
   `cartanWeylBasis`, `cartanWeylBasis_inl`, `cartanWeylBasis_inr`, `exists_cartanWeylBasis`,
-  `def2_1_canonicalCharPoly`, `def2_1_canonicalCharPoly_def`.
+  `canonicalCharPoly`, `def2_1_canonicalCharPoly_def`.
 * Equation (1) & Theorem 2.2 (lines 451–490): `thm2_2_charPoly_basisChange`,
   `thm2_2_basis_change`, `thm2_2_basis_change_exists`.
 * Corollary 2.3 (lines 492–494): `cor2_3_projectiveSpectrum_eq`,
-  `cor2_3_mem_projectiveSpectrum_iff`, `cor2_3_projectiveSpectrumHomeomorph`.
+  `cor2_3_mem_projectiveSpectrum_iff`, `projectiveSpectrumHomeomorph`.
 * Theorem 2.4 (lines 501–522): `thm2_4_innerAut_eq`, `thm2_4_intLieAlgebra_eq`,
   `thm2_4_equiv_eq`, `thm2_4_adjoint_eq`.
 * Corollary 2.5(i) (lines 527–531): `cor2_5_inner_conj`, `cor2_5_group_inner_conj`,
   `cor2_5_exp_conj`, `cor2_5_expOfAdNilpotent_conj`, `cor2_5_intLieAlgebra_conj`,
   `cor2_5_sl_conj_std`, `cor2_5_sl_conj`, `cor2_5_sl_conj_of_two_le_card`,
-  `slConj_mem_intLieAlgebra`.
+  `slConj_mem_intLieAlgebra`, `cor2_5_sp_conj`, `cor2_5_so_conj`,
+  `cor2_5_so_conj_of_three_le_card`, `cor2_5_typeD_conj`, `cor2_5_typeD_conj_of_two_le_card`.
 * Corollary 2.5(ii) (lines 532–534): `cor2_5_weylAut`, `cor2_5_weylAut_chevalley`,
   `cor2_5_weylGroup_exists_innerAut`, `cor2_5_weylGroup_chevalley_exists_innerAut`,
   `cor2_5_weylGroup_invariance`.
@@ -114,7 +116,7 @@ In `main.tex` (Section 2, lines 433–539):
    Theorem 2.2 gives $f_{\phi,\mathcal{B}_2}(z) = f_{\phi,\mathcal{B}_1}(z D)$, a point $z$
    lies in $\sigma(f_{\phi,\mathcal{B}_2})$ if and only if $z D \in \sigma(f_{\phi,\mathcal{B}_1})$,
    i.e. $z \in \sigma(f_{\phi,\mathcal{B}_1}) D^{-1}$. Formalized with the corrected factor
-   `D⁻¹` in `cor2_3_projectiveSpectrum_eq` and `cor2_3_projectiveSpectrumHomeomorph`.
+   `D⁻¹` in `cor2_3_projectiveSpectrum_eq` and `projectiveSpectrumHomeomorph`.
 2. **Theorem 2.4 (outer automorphisms)**: `main.tex` lines 501–522 claim
    $f_{\phi,\mathcal{B}}(z) = f_{\phi,\tau \mathcal{B}}(z)$ for every
    $\tau \in \mathrm{Aut}(\mathfrak{g})$ and every finite-dimensional representation $\phi$. This
@@ -129,8 +131,13 @@ In `main.tex` (Section 2, lines 433–539):
    outer components of disconnected classical Lie groups such as $O(8,\mathbb{C})$ acting on a
    half-spin representation. Invariance holds for elements acting through inner automorphisms
    (`cor2_5_inner_conj`, `cor2_5_group_inner_conj`, `cor2_5_intLieAlgebra_conj`) and for
-   connected classical conjugation actions such as $\mathrm{SL}_n(\mathbb{C})$
-   (`cor2_5_sl_conj_std`, `slConj_mem_intLieAlgebra`).
+   connected classical conjugation actions: $\mathrm{SL}_n(\mathbb{C})$
+   (`cor2_5_sl_conj_std`, `cor2_5_sl_conj`, `cor2_5_sl_conj_of_two_le_card`,
+   `slConj_mem_intLieAlgebra`), $\mathrm{Sp}_{2n}(\mathbb{C})$
+   (`cor2_5_sp_conj`, `spConj_mem_intLieAlgebra`), $\mathrm{SO}_n(\mathbb{C})$
+   (`cor2_5_so_conj`, `cor2_5_so_conj_of_three_le_card`, `soConj_mem_intLieAlgebra`), and
+   $\mathrm{SO}(J_D, \mathbb{C})$ (`cor2_5_typeD_conj`, `cor2_5_typeD_conj_of_two_le_card`,
+   `typeDConj_mem_intLieAlgebra`).
 4. **Corollary 2.5(ii) (Chevalley signs and Weyl realization)**: `main.tex` lines 532–534 assert
    that for arbitrary root vectors $\{E_\alpha\}_{\alpha \in \Phi}$ and any $a \in W$, the map
    $E_\alpha \mapsto E_{a\alpha}$ extends to a Lie algebra automorphism $\tau_a$. In fact,
@@ -162,63 +169,63 @@ variable (g V : Type*) [LieRing g] [LieAlgebra ℂ g]
 /-- The multivariable characteristic polynomial of a finite-dimensional complex Lie module `V`
 over `g` relative to a finite `ℂ`-basis `B` of `g`:
 `det (z_none • id_V + ∑ i, z_(some i) • toEnd ℂ g V (B i))`. -/
-@[expose] noncomputable def def2_1_charPoly {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
+@[expose] noncomputable def charPoly {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
     MvPolynomial (Option ι) ℂ :=
   LieModule.charPoly ℂ g V B
 
-/-- Definitional characterization of `def2_1_charPoly`. -/
+/-- Definitional characterization of `charPoly`. -/
 theorem def2_1_charPoly_def {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    def2_1_charPoly g V B = LieModule.charPoly ℂ g V B := (rfl)
+    charPoly g V B = LieModule.charPoly ℂ g V B := (rfl)
 
-/-- Determinant formula for `def2_1_charPoly` in any finite `ℂ`-basis `c` of `V`. -/
+/-- Determinant formula for `charPoly` in any finite `ℂ`-basis `c` of `V`. -/
 theorem def2_1_charPoly_eq_det {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     (B : Module.Basis ι ℂ g) (c : Module.Basis κ ℂ V) :
-    def2_1_charPoly g V B = (LieModule.genericCharMatrix ℂ g V B c).det :=
+    charPoly g V B = (LieModule.genericCharMatrix ℂ g V B c).det :=
   LieModule.charPoly_eq_det_genericCharMatrix B c
 
-/-- Evaluating `def2_1_charPoly` at `z : Option ι → ℂ` gives the determinant of the linear
+/-- Evaluating `charPoly` at `z : Option ι → ℂ` gives the determinant of the linear
 combination `z none • LinearMap.id + ∑ i, z (some i) • toEnd ℂ g V (B i)`. -/
 theorem def2_1_eval_charPoly_eq_det {ι : Type*} [Fintype ι]
     (B : Module.Basis ι ℂ g) (z : Option ι → ℂ) :
-    MvPolynomial.eval z (def2_1_charPoly g V B) =
+    MvPolynomial.eval z (charPoly g V B) =
       LinearMap.det (z none • LinearMap.id +
         ∑ i : ι, z (some i) • LieModule.toEnd ℂ g V (B i)) :=
   LieModule.eval_charPoly z B
 
-/-- The characteristic polynomial `def2_1_charPoly` is nonzero over `ℂ`. -/
+/-- The characteristic polynomial `charPoly` is nonzero over `ℂ`. -/
 theorem def2_1_charPoly_ne_zero {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    def2_1_charPoly g V B ≠ 0 :=
+    charPoly g V B ≠ 0 :=
   LieModule.charPoly_ne_zero B
 
-/-- The characteristic polynomial `def2_1_charPoly` is homogeneous of degree `Module.finrank ℂ V`.
+/-- The characteristic polynomial `charPoly` is homogeneous of degree `Module.finrank ℂ V`.
 -/
 theorem def2_1_isHomogeneous_charPoly {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    MvPolynomial.IsHomogeneous (def2_1_charPoly g V B) (Module.finrank ℂ V) :=
+    MvPolynomial.IsHomogeneous (charPoly g V B) (Module.finrank ℂ V) :=
   LieModule.isHomogeneous_charPoly B
 
-/-- The projective spectrum (affine zero locus) of `def2_1_charPoly g V B` in `Option ι → ℂ`. -/
-@[expose] noncomputable def def2_1_projectiveSpectrum {ι : Type*} [Fintype ι]
+/-- The projective spectrum (affine zero locus) of `charPoly g V B` in `Option ι → ℂ`. -/
+@[expose] noncomputable def projectiveSpectrum {ι : Type*} [Fintype ι]
     (B : Module.Basis ι ℂ g) : Set (Option ι → ℂ) :=
-  MvPolynomial.projectiveSpectrum (def2_1_charPoly g V B)
+  MvPolynomial.projectiveSpectrum (charPoly g V B)
 
-/-- Definitional characterization of `def2_1_projectiveSpectrum`. -/
+/-- Definitional characterization of `projectiveSpectrum`. -/
 theorem def2_1_projectiveSpectrum_def {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    def2_1_projectiveSpectrum g V B =
-      MvPolynomial.projectiveSpectrum (def2_1_charPoly g V B) := (rfl)
+    projectiveSpectrum g V B =
+      MvPolynomial.projectiveSpectrum (charPoly g V B) := (rfl)
 
-/-- Membership in `def2_1_projectiveSpectrum` holds iff the characteristic polynomial vanishes at
+/-- Membership in `projectiveSpectrum` holds iff the characteristic polynomial vanishes at
 `z`. -/
 @[simp, grind =]
 theorem mem_def2_1_projectiveSpectrum_iff {ι : Type*} [Fintype ι]
     (B : Module.Basis ι ℂ g) {z : Option ι → ℂ} :
-    z ∈ def2_1_projectiveSpectrum g V B ↔
-      MvPolynomial.eval z (def2_1_charPoly g V B) = 0 :=
+    z ∈ projectiveSpectrum g V B ↔
+      MvPolynomial.eval z (charPoly g V B) = 0 :=
   MvPolynomial.mem_projectiveSpectrum_iff
 
-/-- Determinant criterion for membership in `def2_1_projectiveSpectrum`. -/
+/-- Determinant criterion for membership in `projectiveSpectrum`. -/
 theorem mem_def2_1_projectiveSpectrum_iff_det {ι : Type*} [Fintype ι]
     (B : Module.Basis ι ℂ g) {z : Option ι → ℂ} :
-    z ∈ def2_1_projectiveSpectrum g V B ↔
+    z ∈ projectiveSpectrum g V B ↔
       LinearMap.det (z none • LinearMap.id +
         ∑ i : ι, z (some i) • LieModule.toEnd ℂ g V (B i)) = 0 := by
   rw [mem_def2_1_projectiveSpectrum_iff, def2_1_eval_charPoly_eq_det]
@@ -330,7 +337,7 @@ theorem cartanWeylBasis_inr {g : Type*} [LieRing g] [LieAlgebra ℂ g]
 /-- The canonical characteristic polynomial `f_ϕ(z) = f_{ϕ,𝒜}(z)` of a finite-dimensional
 complex representation `V` of a simple Lie algebra `g`, computed with respect to the canonical
 Cartan–Weyl basis `cartanWeylBasis b E hE`. -/
-@[expose] noncomputable def def2_1_canonicalCharPoly (g V : Type*) [LieRing g] [LieAlgebra ℂ g]
+@[expose] noncomputable def canonicalCharPoly (g V : Type*) [LieRing g] [LieAlgebra ℂ g]
     [LieAlgebra.IsSimple ℂ g] [FiniteDimensional ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V]
@@ -339,9 +346,9 @@ Cartan–Weyl basis `cartanWeylBasis b E hE`. -/
     (E : H.root → g)
     (hE : ∀ α : H.root, E α ∈ rootSpace H (α.1 : H → ℂ) ∧ E α ≠ 0) :
     MvPolynomial (Option (b.support ⊕ H.root)) ℂ :=
-  def2_1_charPoly g V (cartanWeylBasis b E hE)
+  charPoly g V (cartanWeylBasis b E hE)
 
-/-- Definitional characterization of `def2_1_canonicalCharPoly`. -/
+/-- Definitional characterization of `canonicalCharPoly`. -/
 theorem def2_1_canonicalCharPoly_def (g V : Type*) [LieRing g] [LieAlgebra ℂ g]
     [LieAlgebra.IsSimple ℂ g] [FiniteDimensional ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
@@ -350,7 +357,7 @@ theorem def2_1_canonicalCharPoly_def (g V : Type*) [LieRing g] [LieAlgebra ℂ g
     (b : (LieAlgebra.IsKilling.rootSystem H).Base)
     (E : H.root → g)
     (hE : ∀ α : H.root, E α ∈ rootSpace H (α.1 : H → ℂ) ∧ E α ≠ 0) :
-    def2_1_canonicalCharPoly g V b E hE = def2_1_charPoly g V (cartanWeylBasis b E hE) :=
+    canonicalCharPoly g V b E hE = charPoly g V (cartanWeylBasis b E hE) :=
   rfl
 
 /-- Existence of a canonical Cartan–Weyl basis `{h_{α_1}, ..., h_{α_n}, E_α (α ∈ Φ)}` of a
@@ -395,28 +402,28 @@ private theorem isUnit_of_basis_eq_sum {g ι : Type*} [AddCommGroup g] [Module �
   exact ⟨⟨(B₁.toMatrix B₂)ᵀ, (B₂.toMatrix B₁)ᵀ, h1, h2⟩, rfl⟩
 
 /-- Change-of-basis transformation law for the characteristic polynomial: if two `ℂ`-bases `B₁, B₂`
-of `g` satisfy `B₂ i = ∑ j, P i j • B₁ j`, then `def2_1_charPoly g V B₂` equals
-`MvPolynomial.charPolyRename P (def2_1_charPoly g V B₁)`. -/
+of `g` satisfy `B₂ i = ∑ j, P i j • B₁ j`, then `charPoly g V B₂` equals
+`MvPolynomial.charPolyRename P (charPoly g V B₁)`. -/
 theorem thm2_2_charPoly_basisChange {g V ι₁ ι₂ : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι₁] [Fintype ι₂]
     (B₁ : Module.Basis ι₁ ℂ g) (B₂ : Module.Basis ι₂ ℂ g)
     {P : Matrix ι₂ ι₁ ℂ} (hP : ∀ i, B₂ i = ∑ j, P i j • B₁ j) :
-    def2_1_charPoly g V B₂ = MvPolynomial.charPolyRename P (def2_1_charPoly g V B₁) := by
+    charPoly g V B₂ = MvPolynomial.charPolyRename P (charPoly g V B₁) := by
   rw [def2_1_charPoly_def, def2_1_charPoly_def, LieModule.charPoly_basisChange B₁ B₂,
     transpose_toMatrix_eq_of_eq_sum B₁ B₂ hP]
 
 /-- Pointwise change-of-basis transformation law: if `B₂ i = ∑ j, P i j • B₁ j`, then evaluating
-`def2_1_charPoly g V B₂` at `z` equals evaluating `def2_1_charPoly g V B₁` at
+`charPoly g V B₂` at `z` equals evaluating `charPoly g V B₁` at
 `z ᵥ* Matrix.charPolyBlockMatrix P`. -/
 theorem thm2_2_basis_change {g V ι₁ ι₂ : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι₁] [Fintype ι₂]
     (B₁ : Module.Basis ι₁ ℂ g) (B₂ : Module.Basis ι₂ ℂ g)
     {P : Matrix ι₂ ι₁ ℂ} (hP : ∀ i, B₂ i = ∑ j, P i j • B₁ j) (z : Option ι₂ → ℂ) :
-    MvPolynomial.eval z (def2_1_charPoly g V B₂) =
+    MvPolynomial.eval z (charPoly g V B₂) =
       MvPolynomial.eval (Matrix.vecMul z (Matrix.charPolyBlockMatrix P))
-        (def2_1_charPoly g V B₁) := by
+        (charPoly g V B₁) := by
   rw [thm2_2_charPoly_basisChange B₁ B₂ hP, MvPolynomial.eval_charPolyRename]
 
 /-- Invertibility of any square change-of-basis matrix `P` satisfying `B₂ i = ∑ j, P i j • B₁ j`.
@@ -433,11 +440,11 @@ theorem thm2_2_basis_change_exists {g V ι : Type*} [LieRing g] [LieAlgebra ℂ 
     [FiniteDimensional ℂ V] [Fintype ι] [DecidableEq ι]
     (B₁ B₂ : Module.Basis ι ℂ g) :
     ∃ P : Matrix ι ι ℂ, IsUnit P ∧ (∀ i, B₂ i = ∑ j, P i j • B₁ j) ∧
-      def2_1_charPoly g V B₂ = MvPolynomial.charPolyRename P (def2_1_charPoly g V B₁) ∧
+      charPoly g V B₂ = MvPolynomial.charPolyRename P (charPoly g V B₁) ∧
       ∀ z : Option ι → ℂ,
-        MvPolynomial.eval z (def2_1_charPoly g V B₂) =
+        MvPolynomial.eval z (charPoly g V B₂) =
           MvPolynomial.eval (Matrix.vecMul z (Matrix.charPolyBlockMatrix P))
-            (def2_1_charPoly g V B₁) := by
+            (charPoly g V B₁) := by
   let P : Matrix ι ι ℂ := (B₁.toMatrix B₂)ᵀ
   have hP : ∀ i, B₂ i = ∑ j, P i j • B₁ j := fun i ↦ by
     simp [P, Matrix.transpose_apply]
@@ -451,8 +458,8 @@ theorem cor2_3_mem_projectiveSpectrum_iff {g V ι : Type*} [LieRing g] [LieAlgeb
     [FiniteDimensional ℂ V] [Fintype ι]
     (B₁ B₂ : Module.Basis ι ℂ g) {P : Matrix ι ι ℂ} (hP : ∀ i, B₂ i = ∑ j, P i j • B₁ j)
     (z : Option ι → ℂ) :
-    z ∈ def2_1_projectiveSpectrum g V B₂ ↔
-      Matrix.vecMul z (Matrix.charPolyBlockMatrix P) ∈ def2_1_projectiveSpectrum g V B₁ := by
+    z ∈ projectiveSpectrum g V B₂ ↔
+      Matrix.vecMul z (Matrix.charPolyBlockMatrix P) ∈ projectiveSpectrum g V B₁ := by
   rw [mem_def2_1_projectiveSpectrum_iff, mem_def2_1_projectiveSpectrum_iff,
     thm2_2_basis_change B₁ B₂ hP]
 
@@ -463,9 +470,9 @@ theorem cor2_3_projectiveSpectrum_eq {g V ι : Type*} [LieRing g] [LieAlgebra �
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] [DecidableEq ι]
     (B₁ B₂ : Module.Basis ι ℂ g) {P : Matrix ι ι ℂ} (hP : ∀ i, B₂ i = ∑ j, P i j • B₁ j) :
-    def2_1_projectiveSpectrum g V B₂ =
+    projectiveSpectrum g V B₂ =
       (fun w ↦ Matrix.vecMul w (Matrix.charPolyBlockMatrix P)⁻¹) ''
-        def2_1_projectiveSpectrum g V B₁ := by
+        projectiveSpectrum g V B₁ := by
   rw [def2_1_projectiveSpectrum_def, def2_1_projectiveSpectrum_def, def2_1_charPoly_def,
     def2_1_charPoly_def, LieModule.projectiveSpectrum_charPoly_basisChange B₁ B₂,
     transpose_toMatrix_eq_of_eq_sum B₁ B₂ hP]
@@ -475,19 +482,19 @@ theorem cor2_3_projectiveSpectrum_eq_toMatrix {g V ι : Type*} [LieRing g] [LieA
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] [DecidableEq ι]
     (B₁ B₂ : Module.Basis ι ℂ g) :
-    def2_1_projectiveSpectrum g V B₂ =
+    projectiveSpectrum g V B₂ =
       (fun w ↦ Matrix.vecMul w (Matrix.charPolyBlockMatrix ((B₁.toMatrix B₂)ᵀ))⁻¹) ''
-        def2_1_projectiveSpectrum g V B₁ :=
+        projectiveSpectrum g V B₁ :=
   cor2_3_projectiveSpectrum_eq B₁ B₂ fun i ↦ by simp [Matrix.transpose_apply]
 
-/-- Linear homeomorphism between the projective spectra of `def2_1_charPoly g V B₁` and
-`def2_1_charPoly g V B₂`. -/
-noncomputable def cor2_3_projectiveSpectrumHomeomorph (g V : Type*)
+/-- Linear homeomorphism between the projective spectra of `charPoly g V B₁` and
+`charPoly g V B₂`. -/
+noncomputable def projectiveSpectrumHomeomorph (g V : Type*)
     [LieRing g] [LieAlgebra ℂ g] [AddCommGroup V] [Module ℂ V]
     [LieRingModule g V] [LieModule ℂ g V] [FiniteDimensional ℂ V]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (B₁ B₂ : Module.Basis ι ℂ g) :
-    def2_1_projectiveSpectrum g V B₁ ≃ₜ def2_1_projectiveSpectrum g V B₂ where
+    projectiveSpectrum g V B₁ ≃ₜ projectiveSpectrum g V B₂ where
   toFun w := ⟨LieModule.charPolyBasisChangeLinearEquiv ℂ g B₁ B₂ w.1, by
     rw [def2_1_projectiveSpectrum_def, def2_1_charPoly_def,
       LieModule.mem_projectiveSpectrum_charPolyBasisChangeLinearEquiv_iff]
@@ -512,27 +519,27 @@ noncomputable def cor2_3_projectiveSpectrumHomeomorph (g V : Type*)
     refine continuous_finsetSum _ fun i _ ↦ ?_
     exact ((continuous_apply i).comp continuous_subtype_val).mul continuous_const
 
-/-- Explicit formula for the forward map of `cor2_3_projectiveSpectrumHomeomorph` in terms of
+/-- Explicit formula for the forward map of `projectiveSpectrumHomeomorph` in terms of
 `(Matrix.charPolyBlockMatrix P)⁻¹`. -/
 theorem cor2_3_projectiveSpectrumHomeomorph_apply {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] [DecidableEq ι]
     (B₁ B₂ : Module.Basis ι ℂ g) {P : Matrix ι ι ℂ} (hP : ∀ i, B₂ i = ∑ j, P i j • B₁ j)
-    (w : def2_1_projectiveSpectrum g V B₁) :
-    (cor2_3_projectiveSpectrumHomeomorph g V B₁ B₂ w : Option ι → ℂ) =
+    (w : projectiveSpectrum g V B₁) :
+    (projectiveSpectrumHomeomorph g V B₁ B₂ w : Option ι → ℂ) =
       Matrix.vecMul w.1 (Matrix.charPolyBlockMatrix P)⁻¹ := by
   change LieModule.charPolyBasisChangeLinearEquiv ℂ g B₁ B₂ w.1 = _
   rw [LieModule.charPolyBasisChangeLinearEquiv_apply,
     transpose_toMatrix_eq_of_eq_sum B₁ B₂ hP]
 
-/-- Explicit formula for the inverse map of `cor2_3_projectiveSpectrumHomeomorph` in terms of
+/-- Explicit formula for the inverse map of `projectiveSpectrumHomeomorph` in terms of
 `Matrix.charPolyBlockMatrix P`. -/
 theorem cor2_3_projectiveSpectrumHomeomorph_symm_apply {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] [DecidableEq ι]
     (B₁ B₂ : Module.Basis ι ℂ g) {P : Matrix ι ι ℂ} (hP : ∀ i, B₂ i = ∑ j, P i j • B₁ j)
-    (z : def2_1_projectiveSpectrum g V B₂) :
-    ((cor2_3_projectiveSpectrumHomeomorph g V B₁ B₂).symm z : Option ι → ℂ) =
+    (z : projectiveSpectrum g V B₂) :
+    ((projectiveSpectrumHomeomorph g V B₁ B₂).symm z : Option ι → ℂ) =
       Matrix.vecMul z.1 (Matrix.charPolyBlockMatrix P) := by
   change (LieModule.charPolyBasisChangeLinearEquiv ℂ g B₁ B₂).symm z.1 = _
   rw [LieModule.charPolyBasisChangeLinearEquiv_symm_apply,
@@ -576,12 +583,12 @@ private theorem exists_innerAutGroup_adAct_eq_intLieAlgebra {g V : Type*}
 
 /-- Coupled inner automorphism invariance of the characteristic polynomial: for any
 `u : LieModule.InnerAutGroup ℂ g V`, pushing the basis `B` forward by `u.adAct` leaves
-`def2_1_charPoly g V` unchanged. -/
+`charPoly g V` unchanged. -/
 theorem thm2_4_innerAut_eq {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] (B : Module.Basis ι ℂ g)
     (u : LieModule.InnerAutGroup ℂ g V) :
-    def2_1_charPoly g V (B.map u.adAct.toLinearEquiv) = def2_1_charPoly g V B :=
+    charPoly g V (B.map u.adAct.toLinearEquiv) = charPoly g V B :=
   LieModule.charPoly_map_adAct B u
 
 /-- Inner automorphism invariance for any element of `TauCeti.intLieAlgebra ℂ g` acting on any
@@ -591,8 +598,8 @@ theorem thm2_4_intLieAlgebra_eq {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g] 
     [LieAlgebra.IsKilling ℂ g] [AddCommGroup V] [Module ℂ V]
     [LieRingModule g V] [LieModule ℂ g V] [FiniteDimensional ℂ V] [Fintype ι]
     (B : Module.Basis ι ℂ g) (τ : TauCeti.intLieAlgebra ℂ g) :
-    def2_1_charPoly g V (B.map (TauCeti.intLieAlgebraLieEquiv τ).toLinearEquiv) =
-      def2_1_charPoly g V B := by
+    charPoly g V (B.map (TauCeti.intLieAlgebraLieEquiv τ).toLinearEquiv) =
+      charPoly g V B := by
   obtain ⟨u, hu⟩ := exists_innerAutGroup_adAct_eq_intLieAlgebra (V := V) τ
   rw [← hu]
   exact thm2_4_innerAut_eq B u
@@ -603,17 +610,17 @@ theorem thm2_4_equiv_eq {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] (B : Module.Basis ι ℂ g)
     (τ : g ≃ₗ⁅ℂ⁆ g) (h : ∃ e : V ≃ₗ[ℂ] V, ∀ (x : g) (v : V), e ⁅τ x, v⁆ = ⁅x, e v⁆) :
-    def2_1_charPoly g V (B.map τ.toLinearEquiv) = def2_1_charPoly g V B :=
+    charPoly g V (B.map τ.toLinearEquiv) = charPoly g V B :=
   LieModule.charPoly_map_lieEquiv_eq_of_equiv B τ h
 
 /-- Covariant intertwining variant of `thm2_4_equiv_eq`: if `e : V ≃ₗ[ℂ] V` satisfies
 `e ⁅x, v⁆ = ⁅τ x, e v⁆` for all `x : g` and `v : V`, then pushing `B` forward by `τ` preserves
-`def2_1_charPoly g V`. -/
+`charPoly g V`. -/
 theorem thm2_4_equiv_eq' {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] (B : Module.Basis ι ℂ g)
     (τ : g ≃ₗ⁅ℂ⁆ g) (h : ∃ e : V ≃ₗ[ℂ] V, ∀ (x : g) (v : V), e ⁅x, v⁆ = ⁅τ x, e v⁆) :
-    def2_1_charPoly g V (B.map τ.toLinearEquiv) = def2_1_charPoly g V B := by
+    charPoly g V (B.map τ.toLinearEquiv) = charPoly g V B := by
   obtain ⟨e, he⟩ := h
   refine thm2_4_equiv_eq B τ ⟨e.symm, fun x v ↦ ?_⟩
   apply e.injective
@@ -624,18 +631,18 @@ the characteristic polynomial of the `τ`-twisted module on `V`. -/
 theorem thm2_4_pullback_eq {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] (B : Module.Basis ι ℂ g) (τ : g ≃ₗ⁅ℂ⁆ g) :
-    def2_1_charPoly g V (B.map τ.toLinearEquiv) =
+    charPoly g V (B.map τ.toLinearEquiv) =
       (let instM := LieModule.compLieHom V τ.toLieHom
        let _ := LieRingModule.compLieHom V τ.toLieHom
        let _ := instM
-       def2_1_charPoly g V B) :=
+       charPoly g V B) :=
   LieModule.charPoly_map_lieEquiv B τ
 
 /-- Adjoint automorphism invariance: for the adjoint representation `V = g`, **every** Lie algebra
-automorphism `τ : g ≃ₗ⁅ℂ⁆ g` preserves `def2_1_charPoly g g`. -/
+automorphism `τ : g ≃ₗ⁅ℂ⁆ g` preserves `charPoly g g`. -/
 theorem thm2_4_adjoint_eq {g ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [FiniteDimensional ℂ g] [Fintype ι] (B : Module.Basis ι ℂ g) (τ : g ≃ₗ⁅ℂ⁆ g) :
-    def2_1_charPoly g g (B.map τ.toLinearEquiv) = def2_1_charPoly g g B :=
+    charPoly g g (B.map τ.toLinearEquiv) = charPoly g g B :=
   LieModule.charPoly_adjoint_map_lieEquiv B τ
 
 end Automorphisms
@@ -645,12 +652,12 @@ end Automorphisms
 section InnerAndClassical
 
 /-- Inner conjugation invariance: pushing `B` forward by `u.adAct` for any coupled inner
-automorphism `u : LieModule.InnerAutGroup ℂ g V` leaves `def2_1_charPoly g V` invariant. -/
+automorphism `u : LieModule.InnerAutGroup ℂ g V` leaves `charPoly g V` invariant. -/
 theorem cor2_5_inner_conj {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] (B : Module.Basis ι ℂ g)
     (u : LieModule.InnerAutGroup ℂ g V) :
-    def2_1_charPoly g V (B.map u.adAct.toLinearEquiv) = def2_1_charPoly g V B :=
+    charPoly g V (B.map u.adAct.toLinearEquiv) = charPoly g V B :=
   thm2_4_innerAut_eq B u
 
 /-- Projective spectrum invariance under coupled inner automorphisms. -/
@@ -658,41 +665,41 @@ theorem cor2_5_inner_conj_projectiveSpectrum {g V ι : Type*} [LieRing g] [LieAl
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] (B : Module.Basis ι ℂ g)
     (u : LieModule.InnerAutGroup ℂ g V) :
-    def2_1_projectiveSpectrum g V (B.map u.adAct.toLinearEquiv) =
-      def2_1_projectiveSpectrum g V B := by
+    projectiveSpectrum g V (B.map u.adAct.toLinearEquiv) =
+      projectiveSpectrum g V B := by
   rw [def2_1_projectiveSpectrum_def, def2_1_projectiveSpectrum_def, cor2_5_inner_conj]
 
 /-- Group action invariance: if a group `G` acts via `Ad : G →* LieModule.InnerAutGroup ℂ g V`,
-then every `x : G` preserves `def2_1_charPoly g V`. -/
+then every `x : G` preserves `charPoly g V`. -/
 theorem cor2_5_group_inner_conj {G g V ι : Type*} [Group G] [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] (Ad : G →* LieModule.InnerAutGroup ℂ g V)
     (x : G) (B : Module.Basis ι ℂ g) :
-    def2_1_charPoly g V (B.map (Ad x).adAct.toLinearEquiv) = def2_1_charPoly g V B :=
+    charPoly g V (B.map (Ad x).adAct.toLinearEquiv) = charPoly g V B :=
   cor2_5_inner_conj B (Ad x)
 
 /-- Exponential generator invariance: for any `x : g` acting nilpotently on both `g` and `V`,
-`exp (ad x)` preserves `def2_1_charPoly g V`. -/
+`exp (ad x)` preserves `charPoly g V`. -/
 theorem cor2_5_exp_conj {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [AddCommGroup V] [Module ℂ V] [LieRingModule g V] [LieModule ℂ g V]
     [FiniteDimensional ℂ V] [Fintype ι] (B : Module.Basis ι ℂ g) (x : g)
     (hxL : _root_.IsNilpotent (LieAlgebra.ad ℂ g x))
     (hxV : _root_.IsNilpotent (LieModule.toEnd ℂ g V x)) :
-    def2_1_charPoly g V
+    charPoly g V
         (B.map (LieModule.InnerAutGroup.exp x hxL hxV).adAct.toLinearEquiv) =
-      def2_1_charPoly g V B :=
+      charPoly g V B :=
   cor2_5_inner_conj B (LieModule.InnerAutGroup.exp x hxL hxV)
 
 /-- Exponential generator invariance in the Killing setting: for any `ad`-nilpotent element
-`x : g`, `exp (ad x)` preserves `def2_1_charPoly g V` on every finite-dimensional `g`-module `V`.
+`x : g`, `exp (ad x)` preserves `charPoly g V` on every finite-dimensional `g`-module `V`.
 -/
 theorem cor2_5_expOfAdNilpotent_conj {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
     [LieAlgebra.IsKilling ℂ g] [AddCommGroup V] [Module ℂ V]
     [LieRingModule g V] [LieModule ℂ g V] [FiniteDimensional ℂ V] [Fintype ι]
     (B : Module.Basis ι ℂ g) (x : g) (hx : _root_.IsNilpotent (LieAlgebra.ad ℂ g x)) :
-    def2_1_charPoly g V
+    charPoly g V
         (B.map (LieModule.InnerAutGroup.expOfAdNilpotent (V := V) x hx).adAct.toLinearEquiv) =
-      def2_1_charPoly g V B :=
+      charPoly g V B :=
   cor2_5_inner_conj B (LieModule.InnerAutGroup.expOfAdNilpotent (V := V) x hx)
 
 /-- Full inner automorphism group invariance on any finite-dimensional module `V` over a
@@ -701,8 +708,8 @@ theorem cor2_5_intLieAlgebra_conj {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g
     [LieAlgebra.IsKilling ℂ g] [AddCommGroup V] [Module ℂ V]
     [LieRingModule g V] [LieModule ℂ g V] [FiniteDimensional ℂ V] [Fintype ι]
     (B : Module.Basis ι ℂ g) (τ : TauCeti.intLieAlgebra ℂ g) :
-    def2_1_charPoly g V (B.map (TauCeti.intLieAlgebraLieEquiv τ).toLinearEquiv) =
-      def2_1_charPoly g V B :=
+    charPoly g V (B.map (TauCeti.intLieAlgebraLieEquiv τ).toLinearEquiv) =
+      charPoly g V B :=
   thm2_4_intLieAlgebra_eq B τ
 
 section SpecialLinearConj
@@ -735,27 +742,17 @@ noncomputable def slConj {n : Type*} [DecidableEq n] [Fintype n]
   map_add' A B := Subtype.ext (by simp [Matrix.mul_add, Matrix.add_mul])
   map_smul' c A := Subtype.ext (by simp)
   map_lie' {A B} := Subtype.ext <| by
-    have hx := slGroup_inv_mul_coe x
+    have hinv (M : Matrix n n ℂ) :
+        ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) *
+          ((x : Matrix n n ℂ) * M) = M := by
+      rw [← Matrix.mul_assoc, slGroup_inv_mul_coe, Matrix.one_mul]
     change (x : Matrix n n ℂ) * (A.1 * B.1 - B.1 * A.1) *
         ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) =
       ((x : Matrix n n ℂ) * A.1 * ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ)) *
         ((x : Matrix n n ℂ) * B.1 * ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ)) -
       ((x : Matrix n n ℂ) * B.1 * ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ)) *
         ((x : Matrix n n ℂ) * A.1 * ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ))
-    rw [Matrix.mul_sub, Matrix.sub_mul]
-    calc
-      (x : Matrix n n ℂ) * (A.1 * B.1) *
-          ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) -
-        (x : Matrix n n ℂ) * (B.1 * A.1) *
-          ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ)
-        = (x : Matrix n n ℂ) * (A.1 * 1 * B.1) *
-            ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) -
-          (x : Matrix n n ℂ) * (B.1 * 1 * A.1) *
-            ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) := by
-          simp only [Matrix.mul_one]
-      _ = _ := by
-          rw [← hx]
-          simp only [Matrix.mul_assoc]
+    simp only [Matrix.mul_assoc, Matrix.mul_sub, Matrix.sub_mul, hinv]
   invFun A := ⟨((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) * A.1 *
       (x : Matrix n n ℂ), by
       change Matrix.trace (((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) * A.1 *
@@ -763,19 +760,11 @@ noncomputable def slConj {n : Type*} [DecidableEq n] [Fintype n]
       rw [Matrix.trace_mul_cycle, slGroup_mul_inv_coe x, Matrix.one_mul]
       exact LinearMap.mem_ker.mp A.2⟩
   left_inv A := Subtype.ext <| by
-    have hx := slGroup_inv_mul_coe x
-    change ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) *
-        ((x : Matrix n n ℂ) * A.1 * ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ)) *
-        (x : Matrix n n ℂ) = A.1
-    simp only [Matrix.mul_assoc, hx, Matrix.mul_one]
-    rw [← Matrix.mul_assoc, hx, Matrix.one_mul]
+    dsimp only; simp only [Matrix.mul_assoc, slGroup_inv_mul_coe, Matrix.mul_one]
+    rw [← Matrix.mul_assoc, slGroup_inv_mul_coe, Matrix.one_mul]
   right_inv A := Subtype.ext <| by
-    have hx := slGroup_mul_inv_coe x
-    change (x : Matrix n n ℂ) *
-        (((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) * A.1 * (x : Matrix n n ℂ)) *
-        ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) = A.1
-    simp only [Matrix.mul_assoc, hx, Matrix.mul_one]
-    rw [← Matrix.mul_assoc, hx, Matrix.one_mul]
+    dsimp only; simp only [Matrix.mul_assoc, slGroup_mul_inv_coe, Matrix.mul_one]
+    rw [← Matrix.mul_assoc, slGroup_mul_inv_coe, Matrix.one_mul]
 
 /-- Definitional formula for `slConj`. -/
 theorem slConj_apply {n : Type*} [DecidableEq n] [Fintype n]
@@ -801,9 +790,9 @@ theorem slConj_mul {n : Type*} [DecidableEq n] [Fintype n]
 of `LieAlgebra.SpecialLinear.sl n ℂ` on its standard representation `n → ℂ`. -/
 theorem cor2_5_sl_conj_std {n ι : Type*} [DecidableEq n] [Fintype n] [Fintype ι]
     (x : Matrix.SpecialLinearGroup n ℂ) (B : Module.Basis ι ℂ (LieAlgebra.SpecialLinear.sl n ℂ)) :
-    def2_1_charPoly (LieAlgebra.SpecialLinear.sl n ℂ) (n → ℂ)
+    charPoly (LieAlgebra.SpecialLinear.sl n ℂ) (n → ℂ)
         (B.map (slConj x).toLinearEquiv) =
-      def2_1_charPoly (LieAlgebra.SpecialLinear.sl n ℂ) (n → ℂ) B := by
+      charPoly (LieAlgebra.SpecialLinear.sl n ℂ) (n → ℂ) B := by
   let e : (n → ℂ) ≃ₗ[ℂ] (n → ℂ) :=
     { toFun := fun v ↦ ((x⁻¹ : Matrix.SpecialLinearGroup n ℂ) : Matrix n n ℂ) *ᵥ v
       map_add' := fun _ _ ↦ Matrix.mulVec_add _ _ _
@@ -932,23 +921,19 @@ private theorem diag2n_decompose {n : Type*} [DecidableEq n] [Fintype n]
     mul_transvection_apply]
   simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   by_cases hri : r = i <;> by_cases hrj : r = j <;>
-    by_cases hsi : s = i <;> by_cases hsj : s = j
-  · exact absurd (hri.symm.trans hrj) hij
-  · exact absurd (hri.symm.trans hrj) hij
-  · exact absurd (hri.symm.trans hrj) hij
-  · exact absurd (hri.symm.trans hrj) hij
-  · exact absurd (hsi.symm.trans hsj) hij
-  · subst hri hsi; simp [hij, hij.symm]; field_simp; ring
-  · subst hri hsj; simp [hij, hij.symm, mul_inv_cancel₀ hc]
-  · subst hri; simp [hsi, hsj, Ne.symm hsi, Ne.symm hsj]
-  · exact absurd (hsi.symm.trans hsj) hij
-  · subst hrj hsi; simp [hij, hij.symm, inv_mul_cancel₀ hc]
-  · subst hrj hsj; simp [hij, hij.symm]; field_simp; ring
-  · subst hrj; simp [hsi, hsj, Ne.symm hsj]
-  · exact absurd (hsi.symm.trans hsj) hij
-  · subst hsi; simp [hri, hrj, Ne.symm hri]
-  · subst hsj; simp [hri, hrj, Ne.symm hri]
-  · simp [hri, hrj, hsi, hsj, Ne.symm hri]
+    by_cases hsi : s = i <;> by_cases hsj : s = j <;>
+    first
+    | exact absurd (hri.symm.trans hrj) hij
+    | exact absurd (hsi.symm.trans hsj) hij
+    | · subst hri hsi; simp [hij, hij.symm]; field_simp; ring
+    | · subst hri hsj; simp [hij, hij.symm, mul_inv_cancel₀ hc]
+    | · subst hri; simp [hsi, hsj, Ne.symm hsi, Ne.symm hsj]
+    | · subst hrj hsi; simp [hij, hij.symm, inv_mul_cancel₀ hc]
+    | · subst hrj hsj; simp [hij, hij.symm]; field_simp; ring
+    | · subst hrj; simp [hsi, hsj, Ne.symm hsj]
+    | · subst hsi; simp [hri, hrj, Ne.symm hri]
+    | · subst hsj; simp [hri, hrj, Ne.symm hri]
+    | · simp [hri, hrj, hsi, hsj, Ne.symm hri]
 
 /-- Every conjugation `slConj x` (`x : Matrix.SpecialLinearGroup n ℂ`) lies in the inner
 automorphism group `TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ)`. -/
@@ -958,69 +943,45 @@ theorem slConj_mem_intLieAlgebra {n : Type*} [DecidableEq n] [Fintype n]
     LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj x).toLinearEquiv ∈
       TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) := by
   let _ : LieAlgebra ℚ (LieAlgebra.SpecialLinear.sl n ℂ) := TauCeti.ratLieAlgebra ℂ _
+  have h1 : ∀ {u v : n} (huv : u ≠ v) (a : ℂ),
+      LinearMap.GeneralLinearGroup.ofLinearEquiv
+          (slConj (Matrix.SpecialLinearGroup.transvection huv a)).toLinearEquiv ∈
+        TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) := fun huv a ↦ by
+    obtain ⟨he, hEq⟩ := slConj_transvection_eq_expAd huv a
+    rw [hEq]; exact TauCeti.ofLinearEquiv_expAd_mem_intLieAlgebra _ he
+  have hmul : ∀ {A B : Matrix.SpecialLinearGroup n ℂ},
+      LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj A).toLinearEquiv ∈
+        TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) →
+      LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj B).toLinearEquiv ∈
+        TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) →
+      LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj (A * B)).toLinearEquiv ∈
+        TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) := fun {A B} hA hB ↦ by
+    have hcomp : LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj (A * B)).toLinearEquiv =
+        LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj A).toLinearEquiv *
+          LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj B).toLinearEquiv := by
+      ext v; simp [slConj_mul]
+    rw [hcomp]; exact mul_mem hA hB
   by_cases hn : Nontrivial n
   · refine Matrix.SpecialLinearGroup.diagonal_transvection_induction'
       (fun y ↦ LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj y).toLinearEquiv ∈
         TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ))
-      x ?_ ?_ ?_
-    · intro i j hij c hc
-      rw [diag2n_decompose hij c hc]
-      have h1 : ∀ {u v : n} (huv : u ≠ v) (a : ℂ),
-          LinearMap.GeneralLinearGroup.ofLinearEquiv
-              (slConj (Matrix.SpecialLinearGroup.transvection huv a)).toLinearEquiv ∈
-            TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) := by
-        intro u v huv a
-        obtain ⟨he, hEq⟩ := slConj_transvection_eq_expAd huv a
-        rw [hEq]
-        exact TauCeti.ofLinearEquiv_expAd_mem_intLieAlgebra _ he
-      have hmul : ∀ A B : Matrix.SpecialLinearGroup n ℂ,
-          LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj A).toLinearEquiv ∈
-            TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) →
-          LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj B).toLinearEquiv ∈
-            TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) →
-          LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj (A * B)).toLinearEquiv ∈
-            TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) := by
-        intro A B hA hB
-        have hcomp : LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj (A * B)).toLinearEquiv =
-            LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj A).toLinearEquiv *
-              LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj B).toLinearEquiv := by
-          ext v
-          simp [slConj_mul]
-        rw [hcomp]
-        exact mul_mem hA hB
-      exact hmul _ _ (hmul _ _ (hmul _ _ (hmul _ _ (hmul _ _ (h1 hij c) (h1 hij.symm (-c⁻¹)))
-        (h1 hij c)) (h1 hij (-1))) (h1 hij.symm 1)) (h1 hij (-1))
-    · intro i j hij a
-      obtain ⟨he, hEq⟩ := slConj_transvection_eq_expAd hij a
-      rw [hEq]
-      exact TauCeti.ofLinearEquiv_expAd_mem_intLieAlgebra _ he
-    · intro A B hA hB
-      have hcomp : LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj (A * B)).toLinearEquiv =
-          LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj A).toLinearEquiv *
-            LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj B).toLinearEquiv := by
-        ext v
-        simp [slConj_mul]
-      rw [hcomp]
-      exact mul_mem hA hB
+      x (fun {i j} hij c hc ↦ ?_) (fun {i j} hij a ↦ h1 hij a) (fun _ _ hA hB ↦ hmul hA hB)
+    rw [diag2n_decompose hij c hc]
+    exact hmul (hmul (hmul (hmul (hmul (h1 hij c) (h1 hij.symm (-c⁻¹))) (h1 hij c))
+      (h1 hij (-1))) (h1 hij.symm 1)) (h1 hij (-1))
   · have : Subsingleton n := not_nontrivial_iff_subsingleton.mp hn
     have hsub : Subsingleton (LieAlgebra.SpecialLinear.sl n ℂ) := by
       refine ⟨fun A B ↦ Subtype.ext (Matrix.ext fun i j ↦ ?_)⟩
       rw [Subsingleton.elim j i]
-      have hi : Matrix.trace A.1 = 0 := LinearMap.mem_ker.mp A.2
-      have hj : Matrix.trace B.1 = 0 := LinearMap.mem_ker.mp B.2
-      have hAi : A.1 i i = 0 := by
+      have hdiag (M : LieAlgebra.SpecialLinear.sl n ℂ) : M.1 i i = 0 := by
         simpa [Matrix.trace] using
           (Finset.sum_eq_single i (fun k _ hki ↦ absurd (Subsingleton.elim k i) hki)
-            (fun hni ↦ False.elim (hni (Finset.mem_univ i)))).symm.trans hi
-      have hBi : B.1 i i = 0 := by
-        simpa [Matrix.trace] using
-          (Finset.sum_eq_single i (fun k _ hki ↦ absurd (Subsingleton.elim k i) hki)
-            (fun hni ↦ False.elim (hni (Finset.mem_univ i)))).symm.trans hj
-      exact hAi.trans hBi.symm
+            (fun hni ↦ False.elim (hni (Finset.mem_univ i)))).symm.trans
+            (LinearMap.mem_ker.mp M.2)
+      exact (hdiag A).trans (hdiag B).symm
     have hid : LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj x).toLinearEquiv = 1 :=
       Units.ext (LinearMap.ext fun A ↦ @Subsingleton.elim _ hsub _ _)
-    rw [hid]
-    exact one_mem _
+    rw [hid]; exact one_mem _
 
 /-- Characteristic polynomial invariance under `Matrix.SpecialLinearGroup n ℂ` conjugation on
 every finite-dimensional representation of `LieAlgebra.SpecialLinear.sl n ℂ` when its Killing
@@ -1033,18 +994,16 @@ theorem cor2_5_sl_conj {n V ι : Type*} [DecidableEq n] [Fintype n]
     [FiniteDimensional ℂ V] [Fintype ι]
     (x : Matrix.SpecialLinearGroup n ℂ)
     (B : Module.Basis ι ℂ (LieAlgebra.SpecialLinear.sl n ℂ)) :
-    def2_1_charPoly (LieAlgebra.SpecialLinear.sl n ℂ) V
+    charPoly (LieAlgebra.SpecialLinear.sl n ℂ) V
         (B.map (slConj x).toLinearEquiv) =
-      def2_1_charPoly (LieAlgebra.SpecialLinear.sl n ℂ) V B := by
+      charPoly (LieAlgebra.SpecialLinear.sl n ℂ) V B := by
   let _ : LieAlgebra ℚ (LieAlgebra.SpecialLinear.sl n ℂ) := TauCeti.ratLieAlgebra ℂ _
   let τ : TauCeti.intLieAlgebra ℂ (LieAlgebra.SpecialLinear.sl n ℂ) :=
     ⟨LinearMap.GeneralLinearGroup.ofLinearEquiv (slConj x).toLinearEquiv,
       slConj_mem_intLieAlgebra x⟩
   have hτ : TauCeti.intLieAlgebraLieEquiv τ = slConj x := LieEquiv.ext fun A ↦ by
-    rw [TauCeti.intLieAlgebraLieEquiv_apply]
-    rfl
-  rw [← hτ]
-  exact cor2_5_intLieAlgebra_conj B τ
+    rw [TauCeti.intLieAlgebraLieEquiv_apply]; rfl
+  rw [← hτ]; exact cor2_5_intLieAlgebra_conj B τ
 
 /-- Characteristic polynomial invariance under `Matrix.SpecialLinearGroup n ℂ` conjugation on
 every finite-dimensional representation of `LieAlgebra.SpecialLinear.sl n ℂ` for
@@ -1056,14 +1015,97 @@ theorem cor2_5_sl_conj_of_two_le_card {n V ι : Type*} [DecidableEq n] [Fintype 
     [FiniteDimensional ℂ V] [Fintype ι]
     (x : Matrix.SpecialLinearGroup n ℂ)
     (B : Module.Basis ι ℂ (LieAlgebra.SpecialLinear.sl n ℂ)) :
-    def2_1_charPoly (LieAlgebra.SpecialLinear.sl n ℂ) V
+    charPoly (LieAlgebra.SpecialLinear.sl n ℂ) V
         (B.map (slConj x).toLinearEquiv) =
-      def2_1_charPoly (LieAlgebra.SpecialLinear.sl n ℂ) V B := by
+      charPoly (LieAlgebra.SpecialLinear.sl n ℂ) V B := by
   have _ : LieAlgebra.IsSimple ℂ (LieAlgebra.SpecialLinear.sl n ℂ) :=
     LieAlgebra.SpecialLinear.isSimple_sl hn
   exact cor2_5_sl_conj x B
 
 end SpecialLinearConj
+
+private theorem cor2_5_of_mem_intLieAlgebra {g V ι : Type*} [LieRing g] [LieAlgebra ℂ g]
+    [LieAlgebra.IsKilling ℂ g] [AddCommGroup V] [Module ℂ V] [LieRingModule g V]
+    [LieModule ℂ g V] [FiniteDimensional ℂ V] [Fintype ι] (B : Module.Basis ι ℂ g)
+    (e : g ≃ₗ⁅ℂ⁆ g)
+    (he : let _ : LieAlgebra ℚ g := TauCeti.ratLieAlgebra ℂ g
+      LinearMap.GeneralLinearGroup.ofLinearEquiv e.toLinearEquiv ∈ TauCeti.intLieAlgebra ℂ g) :
+    charPoly g V (B.map e.toLinearEquiv) = charPoly g V B := by
+  let _ : LieAlgebra ℚ g := TauCeti.ratLieAlgebra ℂ g
+  let τ : TauCeti.intLieAlgebra ℂ g :=
+    ⟨LinearMap.GeneralLinearGroup.ofLinearEquiv e.toLinearEquiv, he⟩
+  have hτ : TauCeti.intLieAlgebraLieEquiv τ = e :=
+    LieEquiv.ext fun A ↦ by rw [TauCeti.intLieAlgebraLieEquiv_apply]; rfl
+  rw [← hτ]; exact cor2_5_intLieAlgebra_conj B τ
+
+/-- Characteristic polynomial invariance under `Matrix.symplecticGroup l ℂ` conjugation on every
+finite-dimensional representation of `LieAlgebra.Symplectic.sp l ℂ`. -/
+theorem cor2_5_sp_conj {l V ι : Type*} [DecidableEq l] [Fintype l]
+    [AddCommGroup V] [Module ℂ V] [LieRingModule (LieAlgebra.Symplectic.sp l ℂ) V]
+    [LieModule ℂ (LieAlgebra.Symplectic.sp l ℂ) V] [FiniteDimensional ℂ V] [Fintype ι]
+    (x : Matrix.symplecticGroup l ℂ) (B : Module.Basis ι ℂ (LieAlgebra.Symplectic.sp l ℂ)) :
+    charPoly (LieAlgebra.Symplectic.sp l ℂ) V (B.map (spConj x).toLinearEquiv) =
+      charPoly (LieAlgebra.Symplectic.sp l ℂ) V B := by
+  have _ : LieAlgebra.IsKilling ℂ (LieAlgebra.Symplectic.sp l ℂ) := isKilling_sp l
+  exact cor2_5_of_mem_intLieAlgebra B (spConj x) (spConj_mem_intLieAlgebra x)
+
+/-- Characteristic polynomial invariance under `Matrix.specialOrthogonalGroup n ℂ` conjugation on
+every finite-dimensional representation of `LieAlgebra.Orthogonal.so n ℂ` when its Killing form
+is nondegenerate. -/
+theorem cor2_5_so_conj {n V ι : Type*} [DecidableEq n] [Fintype n]
+    [LieAlgebra.IsKilling ℂ (LieAlgebra.Orthogonal.so n ℂ)]
+    [AddCommGroup V] [Module ℂ V] [LieRingModule (LieAlgebra.Orthogonal.so n ℂ) V]
+    [LieModule ℂ (LieAlgebra.Orthogonal.so n ℂ) V] [FiniteDimensional ℂ V] [Fintype ι]
+    (x : Matrix.specialOrthogonalGroup n ℂ)
+    (B : Module.Basis ι ℂ (LieAlgebra.Orthogonal.so n ℂ)) :
+    charPoly (LieAlgebra.Orthogonal.so n ℂ) V (B.map (soConj x).toLinearEquiv) =
+      charPoly (LieAlgebra.Orthogonal.so n ℂ) V B :=
+  cor2_5_of_mem_intLieAlgebra B (soConj x) (soConj_mem_intLieAlgebra x)
+
+/-- Characteristic polynomial invariance under `Matrix.specialOrthogonalGroup n ℂ` conjugation on
+every finite-dimensional representation of `LieAlgebra.Orthogonal.so n ℂ` for
+`3 ≤ Fintype.card n` (where the Killing form is nondegenerate). -/
+theorem cor2_5_so_conj_of_three_le_card {n V ι : Type*} [DecidableEq n] [Fintype n]
+    (hn : 3 ≤ Fintype.card n) [AddCommGroup V] [Module ℂ V]
+    [LieRingModule (LieAlgebra.Orthogonal.so n ℂ) V]
+    [LieModule ℂ (LieAlgebra.Orthogonal.so n ℂ) V] [FiniteDimensional ℂ V] [Fintype ι]
+    (x : Matrix.specialOrthogonalGroup n ℂ)
+    (B : Module.Basis ι ℂ (LieAlgebra.Orthogonal.so n ℂ)) :
+    charPoly (LieAlgebra.Orthogonal.so n ℂ) V (B.map (soConj x).toLinearEquiv) =
+      charPoly (LieAlgebra.Orthogonal.so n ℂ) V B := by
+  have _ : LieAlgebra.IsKilling ℂ (LieAlgebra.Orthogonal.so n ℂ) := isKilling_so hn
+  exact cor2_5_so_conj x B
+
+/-- Characteristic polynomial invariance under `SO(J_D, ℂ)` conjugation (`xᵀ * JD l ℂ * x = JD l ℂ`
+and `x.det = 1`) on every finite-dimensional representation of `LieAlgebra.Orthogonal.typeD l ℂ`
+when its Killing form is nondegenerate. -/
+theorem cor2_5_typeD_conj {l V ι : Type*} [DecidableEq l] [Fintype l]
+    [LieAlgebra.IsKilling ℂ (LieAlgebra.Orthogonal.typeD l ℂ)]
+    [AddCommGroup V] [Module ℂ V] [LieRingModule (LieAlgebra.Orthogonal.typeD l ℂ) V]
+    [LieModule ℂ (LieAlgebra.Orthogonal.typeD l ℂ) V] [FiniteDimensional ℂ V] [Fintype ι]
+    (x : Matrix (l ⊕ l) (l ⊕ l) ℂ)
+    (hxO : xᵀ * LieAlgebra.Orthogonal.JD l ℂ * x = LieAlgebra.Orthogonal.JD l ℂ)
+    (hxdet : x.det = 1) (B : Module.Basis ι ℂ (LieAlgebra.Orthogonal.typeD l ℂ)) :
+    charPoly (LieAlgebra.Orthogonal.typeD l ℂ) V
+        (B.map (typeDConj x hxO).toLinearEquiv) =
+      charPoly (LieAlgebra.Orthogonal.typeD l ℂ) V B :=
+  cor2_5_of_mem_intLieAlgebra B (typeDConj x hxO) (typeDConj_mem_intLieAlgebra x hxO hxdet)
+
+/-- Characteristic polynomial invariance under `SO(J_D, ℂ)` conjugation (`xᵀ * JD l ℂ * x = JD l ℂ`
+and `x.det = 1`) on every finite-dimensional representation of `LieAlgebra.Orthogonal.typeD l ℂ`
+for `2 ≤ Fintype.card l` (where the Killing form is nondegenerate). -/
+theorem cor2_5_typeD_conj_of_two_le_card {l V ι : Type*} [DecidableEq l] [Fintype l]
+    (hl : 2 ≤ Fintype.card l) [AddCommGroup V] [Module ℂ V]
+    [LieRingModule (LieAlgebra.Orthogonal.typeD l ℂ) V]
+    [LieModule ℂ (LieAlgebra.Orthogonal.typeD l ℂ) V] [FiniteDimensional ℂ V] [Fintype ι]
+    (x : Matrix (l ⊕ l) (l ⊕ l) ℂ)
+    (hxO : xᵀ * LieAlgebra.Orthogonal.JD l ℂ * x = LieAlgebra.Orthogonal.JD l ℂ)
+    (hxdet : x.det = 1) (B : Module.Basis ι ℂ (LieAlgebra.Orthogonal.typeD l ℂ)) :
+    charPoly (LieAlgebra.Orthogonal.typeD l ℂ) V
+        (B.map (typeDConj x hxO).toLinearEquiv) =
+      charPoly (LieAlgebra.Orthogonal.typeD l ℂ) V B := by
+  have _ : LieAlgebra.IsKilling ℂ (LieAlgebra.Orthogonal.typeD l ℂ) := isKilling_typeD l hl
+  exact cor2_5_typeD_conj x hxO hxdet B
 
 end InnerAndClassical
 
@@ -1110,9 +1152,9 @@ theorem cor2_5_weylAut_of_isSl2Triple [LieAlgebra ℚ g] {h e f : g} (t : IsSl2T
     (he : _root_.IsNilpotent (LieAlgebra.ad ℂ g e))
     (hf : _root_.IsNilpotent (LieAlgebra.ad ℂ g f))
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    def2_1_charPoly g V (B.map (TauCeti.weylAut t he.exists_pow_apply_eq_zero
+    charPoly g V (B.map (TauCeti.weylAut t he.exists_pow_apply_eq_zero
         hf.exists_pow_apply_eq_zero).toLinearEquiv) =
-      def2_1_charPoly g V B := by
+      charPoly g V B := by
   rw [← adAct_sl2TripleWeylInnerAut (V := V) t he hf]
   exact thm2_4_innerAut_eq B (sl2TripleWeylInnerAut (V := V) t he hf)
 
@@ -1143,7 +1185,7 @@ theorem adAct_weylReflectionInnerAut [LieAlgebra ℚ g] {x : LieModule.Weight �
 
 /-- Weyl reflection invariance: for any normalized root-vector system `hx : TauCeti.IsSl2System x`
 and nonzero root `α`, the Weyl automorphism `TauCeti.weylAut` normalizes `H`, acts on weights by
-the reflection `s_α`, and preserves `def2_1_charPoly g V`. -/
+the reflection `s_α`, and preserves `charPoly g V`. -/
 theorem cor2_5_weylAut [LieAlgebra ℚ g] {x : LieModule.Weight ℂ H g → g}
     (hx : TauCeti.IsSl2System x) {α : LieModule.Weight ℂ H g} (hα : α.IsNonZero)
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
@@ -1154,17 +1196,17 @@ theorem cor2_5_weylAut [LieAlgebra ℚ g] {x : LieModule.Weight ℂ H g → g}
       (∀ (β : LieModule.Weight ℂ H g) (y : H),
         TauCeti.weightPerm _ (hx.map_weylAut_eq_self hα) β y =
           β y - α y * β (LieAlgebra.IsKilling.coroot α)) ∧
-      def2_1_charPoly g V (B.map (TauCeti.weylAut (hx.isSl2Triple α hα)
+      charPoly g V (B.map (TauCeti.weylAut (hx.isSl2Triple α hα)
         (hx.isNilpotent_ad_rootVector α).exists_pow_apply_eq_zero
         (hx.isNilpotent_ad_rootVector (-α)).exists_pow_apply_eq_zero).toLinearEquiv) =
-        def2_1_charPoly g V B :=
+        charPoly g V B :=
   ⟨hx.map_weylAut_eq_self hα, hx.weightPerm_weylAut_apply hα,
     cor2_5_weylAut_of_isSl2Triple (V := V) (hx.isSl2Triple α hα)
       (hx.isNilpotent_ad_rootVector α) (hx.isNilpotent_ad_rootVector (-α)) B⟩
 
 /-- Chevalley-system Weyl reflection invariance: for a Chevalley system `hx : IsChevalleySystem ω x`
 and roots `i, j : H.root`, `TauCeti.weylAut` sends `x j` to `± x (reflectionPerm i j)` and
-preserves `def2_1_charPoly g V`. -/
+preserves `charPoly g V`. -/
 theorem cor2_5_weylAut_chevalley [LieAlgebra ℚ g] {ω : g ≃ₗ⁅ℂ⁆ g}
     {x : LieModule.Weight ℂ H g → g} (hx : TauCeti.IsChevalleySystem ω x) (i : H.root)
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
@@ -1179,11 +1221,11 @@ theorem cor2_5_weylAut_chevalley [LieAlgebra ℚ g] {ω : g ≃ₗ⁅ℂ⁆ g}
           (hx.toIsSl2System.isNilpotent_ad_rootVector i).exists_pow_apply_eq_zero
           (hx.toIsSl2System.isNilpotent_ad_rootVector (-i)).exists_pow_apply_eq_zero (x j) =
         -x ((LieAlgebra.IsKilling.rootSystem H).reflectionPerm i j)) ∧
-      def2_1_charPoly g V (B.map (TauCeti.weylAut
+      charPoly g V (B.map (TauCeti.weylAut
         (hx.toIsSl2System.isSl2Triple i (LieSubalgebra.isNonZero_coe_root i))
         (hx.toIsSl2System.isNilpotent_ad_rootVector i).exists_pow_apply_eq_zero
         (hx.toIsSl2System.isNilpotent_ad_rootVector (-i)).exists_pow_apply_eq_zero).toLinearEquiv) =
-        def2_1_charPoly g V B :=
+        charPoly g V B :=
   ⟨hx.weylAut_apply_eq_or_eq_neg i,
     (cor2_5_weylAut (V := V) hx.toIsSl2System (LieSubalgebra.isNonZero_coe_root i) B).2.2⟩
 
@@ -1201,11 +1243,11 @@ theorem weylInnerSubgroup_def {x : LieModule.Weight ℂ H g → g}
     weylInnerSubgroup (V := V) hx = Subgroup.closure {u | ∃ i : H.root,
       u = weylReflectionInnerAut (V := V) hx (LieSubalgebra.isNonZero_coe_root i)} := (rfl)
 
-/-- Every inner automorphism in `weylInnerSubgroup` preserves `def2_1_charPoly g V`. -/
+/-- Every inner automorphism in `weylInnerSubgroup` preserves `charPoly g V`. -/
 theorem cor2_5_weylInnerSubgroup {x : LieModule.Weight ℂ H g → g}
     (hx : TauCeti.IsSl2System x) (u : weylInnerSubgroup (V := V) hx)
     {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g) :
-    def2_1_charPoly g V (B.map u.1.adAct.toLinearEquiv) = def2_1_charPoly g V B :=
+    charPoly g V (B.map u.1.adAct.toLinearEquiv) = charPoly g V B :=
   thm2_4_innerAut_eq B u.1
 
 private theorem adAct_mem_cartan_normalizer_of_mem_weylInnerSubgroup
@@ -1281,7 +1323,7 @@ private theorem weightPerm_mul_adAct {σ₁ σ₂ : g ≃ₗ⁅ℂ⁆ g}
 
 /-- Every element `a` of the Weyl group `(LieAlgebra.IsKilling.rootSystem H).weylGroup` lifts to
 an inner automorphism `u ∈ weylInnerSubgroup (V := V) hx` that normalizes `H`, acts on all
-weights (and roots) via `a`, and preserves `def2_1_charPoly g V`. -/
+weights (and roots) via `a`, and preserves `charPoly g V`. -/
 theorem cor2_5_weylGroup_exists_innerAut
     {x : LieModule.Weight ℂ H g → g} (hx : TauCeti.IsSl2System x)
     (a : (LieAlgebra.IsKilling.rootSystem H).weylGroup) :
@@ -1295,7 +1337,7 @@ theorem cor2_5_weylGroup_exists_innerAut
             ((LieAlgebra.IsKilling.rootSystem H).weylGroupToPerm a i :
               LieModule.Weight ℂ H g)) ∧
         ∀ {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g),
-          def2_1_charPoly g V (B.map u.adAct.toLinearEquiv) = def2_1_charPoly g V B := by
+          charPoly g V (B.map u.adAct.toLinearEquiv) = charPoly g V B := by
   let _ : LieAlgebra ℚ g := TauCeti.ratLieAlgebra ℂ g
   have hlift : ∀ {w : (LieAlgebra.IsKilling.rootSystem H).Aut}
       (hw : w ∈ (LieAlgebra.IsKilling.rootSystem H).weylGroup),
@@ -1364,7 +1406,7 @@ theorem cor2_5_weylGroup_exists_innerAut
 /-- Existence form of Weyl group invariance without supplying a normalized root-vector system:
 for every element `a` of the Weyl group of `H`, there is an inner automorphism
 `u : LieModule.InnerAutGroup ℂ g V` normalizing `H`, realizing `a` on roots and weights, and
-preserving `def2_1_charPoly g V`. -/
+preserving `charPoly g V`. -/
 theorem cor2_5_weylGroup_invariance
     (a : (LieAlgebra.IsKilling.rootSystem H).weylGroup) :
     ∃ u : LieModule.InnerAutGroup ℂ g V,
@@ -1377,7 +1419,7 @@ theorem cor2_5_weylGroup_invariance
             ((LieAlgebra.IsKilling.rootSystem H).weylGroupToPerm a i :
               LieModule.Weight ℂ H g)) ∧
         ∀ {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g),
-          def2_1_charPoly g V (B.map u.adAct.toLinearEquiv) = def2_1_charPoly g V B := by
+          charPoly g V (B.map u.adAct.toLinearEquiv) = charPoly g V B := by
   let _ : LieAlgebra ℚ g := TauCeti.ratLieAlgebra ℂ g
   obtain ⟨x, hx⟩ := TauCeti.exists_isSl2System ℂ H (L := g)
   obtain ⟨u, _, hu, hact, hroot, hcp⟩ := cor2_5_weylGroup_exists_innerAut (V := V) hx a
@@ -1385,7 +1427,7 @@ theorem cor2_5_weylGroup_invariance
 
 /-- Chevalley-system lift of an arbitrary Weyl group element `a`: there exists
 `u ∈ weylInnerSubgroup (V := V) hx` permuting the Chevalley root vectors up to sign along
-`weylGroupToPerm a` and preserving `def2_1_charPoly g V`. -/
+`weylGroupToPerm a` and preserving `charPoly g V`. -/
 theorem cor2_5_weylGroup_chevalley_exists_innerAut {ω : g ≃ₗ⁅ℂ⁆ g}
     {x : LieModule.Weight ℂ H g → g} (hx : TauCeti.IsChevalleySystem ω x)
     (a : (LieAlgebra.IsKilling.rootSystem H).weylGroup) :
@@ -1394,7 +1436,7 @@ theorem cor2_5_weylGroup_chevalley_exists_innerAut {ω : g ≃ₗ⁅ℂ⁆ g}
         u.adAct (x j) = x ((LieAlgebra.IsKilling.rootSystem H).weylGroupToPerm a j) ∨
         u.adAct (x j) = -x ((LieAlgebra.IsKilling.rootSystem H).weylGroupToPerm a j)) ∧
       ∀ {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ g),
-        def2_1_charPoly g V (B.map u.adAct.toLinearEquiv) = def2_1_charPoly g V B := by
+        charPoly g V (B.map u.adAct.toLinearEquiv) = charPoly g V B := by
   let _ : LieAlgebra ℚ g := TauCeti.ratLieAlgebra ℂ g
   have hlift : ∀ {w : (LieAlgebra.IsKilling.rootSystem H).Aut}
       (hw : w ∈ (LieAlgebra.IsKilling.rootSystem H).weylGroup),

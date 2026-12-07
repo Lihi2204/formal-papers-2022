@@ -1,5 +1,7 @@
 # A Further Look at the Bayes Blind Spot (`arXiv:2206.02068v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Mark Shattuck and Carl Wagner, *A Further Look at the
 Bayes Blind Spot* (`arXiv:2206.02068v1`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero custom axioms. All declarations in the formalization

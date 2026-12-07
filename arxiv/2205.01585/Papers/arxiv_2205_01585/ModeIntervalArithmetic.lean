@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Rigorous enclosures for the first two even dimensionless wavenumbers $u_2$ and $u_4$, together with
 computable scale-$10^4$ integer interval arithmetic certifying the signs of the dimensionless cubic
 brackets governing $\mathcal{A}(4, 2, 2)$ and $\mathcal{A}(4, 2, 4)$ in Panayotaros and
-Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v1`), §3.1, proved under
+Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v2`), §3.1, proved under
 standard Lean axioms.
 
 ## Main declarations

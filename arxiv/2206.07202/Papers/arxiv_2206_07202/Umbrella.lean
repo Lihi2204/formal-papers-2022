@@ -23,10 +23,10 @@ public import Papers.arxiv_2206_07202.PhaseSpaceWitness
 public import Papers.arxiv_2206_07202.ErratumCounterexamples
 
 /-!
-# Unbiased Estimation Using Underdamped Langevin Dynamics (`arXiv:2206.07202v1`)
+# Unbiased Estimation Using Underdamped Langevin Dynamics (`arXiv:2206.07202v2`)
 
 Umbrella module exporting the formalization of Hamza Ruzayqat, Neil K. Chada, and Ajay Jasra,
-*Unbiased Estimation Using Underdamped Langevin Dynamics* (`arXiv:2206.07202v1`,
+*Unbiased Estimation Using Underdamped Langevin Dynamics* (`arXiv:2206.07202v2`,
 DOI `https://doi.org/10.1137/22m1503385`, *SIAM Journal on Scientific Computing*, 2023;
 `ub_under_damped_06_10.tex`), proved under standard Lean axioms.
 

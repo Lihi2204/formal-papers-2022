@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Convex.Strong
 
 /-!
-# One-Step Equivalence Between Online Mirror Descent and Reparameterized OGD (`arXiv:2205.15235v1`)
+# One-Step Equivalence Between Online Mirror Descent and Reparameterized OGD (`arXiv:2205.15235v2`)
 
 This module proves Lemma 1 and Remark 2 of Ghai–Lu–
-Hazan (`arXiv:2205.15235v1`, Section 4): starting from matching iterates `x_t = q(u_t)`, a single
+Hazan (`arXiv:2205.15235v2`, Section 4): starting from matching iterates `x_t = q(u_t)`, a single
 step of Online Mirror Descent (`omdStep`) on `K` and a single step of reparameterized Online
 Gradient Descent (`ogdStep`) on `K'` stay `O(G^4 G_F^{3/2} η^{3/2})`-close in Euclidean norm, and
 `O(G^3 G_F^2 η^2)`-close when neither step requires projection onto the boundary.

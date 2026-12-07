@@ -1,7 +1,9 @@
 # Notes on Finite Totally $2$-Closed Permutation Groups
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gang Chen and Qing Ren, *Notes on finite totally $2$-closed permutation
-groups* (`arXiv:2202.09765v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+groups* (`arXiv:2202.09765v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) and zero external megatheorems, with two upfront Section 3 statement/proof-step
 scope notes: Theorem 3.2 / Theorem A is disproved as stated (`counterexample_theoremA_unguarded`)
 and proved under the inner-conjugation repair $G = N C_G(N)$, and the $C_G(N)$ and $F(G)$
@@ -12,7 +14,7 @@ nilpotent and solvable totally $2$-closed groups.
 ## Formalization Notes
 
 Source: Gang Chen, Qing Ren, *Notes on finite totally $2$-closed permutation groups*,
-`arXiv:2202.09765v1` (`main.tex`).
+`arXiv:2202.09765v2` (`main.tex`).
 (Note: in `main.tex` lines 22–25, `theorem`, `lemma`, and `corollary` use independent `[section]`
 counters within Section 3.)
 
@@ -20,7 +22,7 @@ counters within Section 3.)
 
 ### 1. Section 3, Theorem 3.2 / Theorem A (`main.tex` lines 404–431; also Section 1, line 246)
 
-#### Source statement and proof step (`arXiv:2202.09765v1`)
+#### Source statement and proof step (`arXiv:2202.09765v2`)
 
 Let $G$ be a finite nontrivial group, $N \trianglelefteq G$ a normal subgroup, $K = G/N$ with
 coset transversal $\{t_u \mid u \in K\}$, and $\Delta$ a finite faithful $N$-set, with induced
@@ -90,7 +92,7 @@ recovering $N^{(2),\Delta} = N$:
 
 ### 2. Section 3, Corollary 3.1 (`main.tex` lines 433–437) — Proof-Step Reliance on Theorem 3.2
 
-#### Source statement and proof step (`arXiv:2202.09765v1`)
+#### Source statement and proof step (`arXiv:2202.09765v2`)
 
 Corollary 3.1 states that if $G$ is a finite totally $2$-closed group and $N \trianglelefteq G$,
 then $C_G(N)$, $Z(G)$, and $F(G)$ are totally $2$-closed, with the 1-line compiled proof
@@ -119,7 +121,7 @@ Because every finite solvable totally $2$-closed group is nilpotent (`[A21-1, Th
 in `isNilpotent_of_isSolvable_of_isTotallyTwoClosed`), `CounterexampleGroup` itself is not totally
 $2$-closed across all faithful actions, and no solvable counterexample to the statement of
 Corollary 3.1 exists; meanwhile, for insolvable finite totally $2$-closed groups with $F(G) \neq 1$,
-once Theorem 3.2 (`[A21-1, Proposition 3.6]`) is refuted, neither `arXiv:2202.09765v1` nor `[A21-1]`
+once Theorem 3.2 (`[A21-1, Proposition 3.6]`) is refuted, neither `arXiv:2202.09765v2` nor `[A21-1]`
 supplies a valid proof of total $2$-closure of $C_G(N)$ or $F(G)$ without an inner-conjugation
 condition.
 
@@ -157,7 +159,7 @@ condition.
 - **Title**: *Notes on finite totally $2$-closed permutation groups*
 - **Author(s)**: Gang Chen, Qing Ren
 - **Copyright**: Copyright © 2022 Gang Chen, Qing Ren (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.09765 (`arXiv:2202.09765v1`); arXiv math.GR (2022)
+- **Source**: https://arxiv.org/abs/2202.09765 (`arXiv:2202.09765v2`); arXiv math.GR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,6 +1,8 @@
 # Formalization of arXiv:2208.04755 — *Characterisations for uniform amenability*
 
-- **Paper**: Jingming Zhu and Jiawen Zhang, *Characterisations for uniform amenability* ([arXiv:2208.04755v1](https://arxiv.org/abs/2208.04755))
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **Paper**: Jingming Zhu and Jiawen Zhang, *Characterisations for uniform amenability* ([arXiv:2208.04755v2](https://arxiv.org/abs/2208.04755))
 - **Source**: `characterisations_for_uniform_amenability_rev.tex`
 - **Root umbrella**: `Papers/arxiv_2208_04755.lean` (`Papers.arxiv_2208_04755`)
 - **Reused upstream foundations**:
@@ -16,7 +18,7 @@
 - **Title**: *Characterisations for uniform amenability*
 - **Author(s)**: Jingming Zhu, Jiawen Zhang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2208.04755 (`arXiv:2208.04755v1`); arXiv math.MG (2022)
+- **Source**: https://arxiv.org/abs/2208.04755 (`arXiv:2208.04755v2`); arXiv math.MG (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,7 +64,7 @@
 
 ## Formalization Notes
 
-- **Inclusion direction of the residual filtration in Example ** (`characterisations_for_uniform_amenability_rev.tex`, lines 574–576, `arXiv:2208.04755v1`): The preprint writes $\{1\} = N_0 \triangleleft N_1 \triangleleft N_2 \triangleleft \cdots$ for a sequence of finite-index normal subgroups of $\mathbb{F}_2$ with trivial intersection. An ascending chain starting at $N_0 = \{1\}$ cannot consist of finite-index subgroups of $\mathbb{F}_2$ (`Papers.arxiv_2208_04755.not_finiteIndex_bot_freeGroup_fin_two`), nor can a monotone sequence satisfy $\bigcap_{n \in \mathbb{N}} N_n = \{1\}$ with $N_0$ of finite index (`Papers.arxiv_2208_04755.not_finiteIndex_of_monotone_iInf_eq_bot`). The intended residual filtration is the descending chain $\mathbb{F}_2 \triangleright N_0 \triangleright N_1 \triangleright N_2 \triangleright \cdots$ (`Antitone N`) with $\bigcap_{n \in \mathbb{N}} N_n = \{1\}$ (`⨅ n, N n = ⊥`), whose existence and negative resolution of Question  are formalized in `Papers.arxiv_2208_04755.exists_residual_filtration_freeGroup_fin_two` and `Papers.arxiv_2208_04755.not_uniformL1HigsonRoeQuestion` (`Questions.lean`).
+- **Inclusion direction of the residual filtration in Example ** (`characterisations_for_uniform_amenability_rev.tex`, lines 574–576, `arXiv:2208.04755v2`): The preprint writes $\{1\} = N_0 \triangleleft N_1 \triangleleft N_2 \triangleleft \cdots$ for a sequence of finite-index normal subgroups of $\mathbb{F}_2$ with trivial intersection. An ascending chain starting at $N_0 = \{1\}$ cannot consist of finite-index subgroups of $\mathbb{F}_2$ (`Papers.arxiv_2208_04755.not_finiteIndex_bot_freeGroup_fin_two`), nor can a monotone sequence satisfy $\bigcap_{n \in \mathbb{N}} N_n = \{1\}$ with $N_0$ of finite index (`Papers.arxiv_2208_04755.not_finiteIndex_of_monotone_iInf_eq_bot`). The intended residual filtration is the descending chain $\mathbb{F}_2 \triangleright N_0 \triangleright N_1 \triangleright N_2 \triangleright \cdots$ (`Antitone N`) with $\bigcap_{n \in \mathbb{N}} N_n = \{1\}$ (`⨅ n, N n = ⊥`), whose existence and negative resolution of Question  are formalized in `Papers.arxiv_2208_04755.exists_residual_filtration_freeGroup_fin_two` and `Papers.arxiv_2208_04755.not_uniformL1HigsonRoeQuestion` (`Questions.lean`).
 
 ## Module Breakdown
 

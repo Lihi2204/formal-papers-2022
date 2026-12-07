@@ -47,7 +47,7 @@ of Lemma 3 (`main.tex`, line 146), all under standard Lean axioms.
 
 ## Formalization notes
 
-* In `arXiv:2212.04426v1`, Section 2, line 146 (proof of Lemma 3 `\label{l3}`), the paper assumes
+* In `arXiv:2212.04426v2`, Section 2, line 146 (proof of Lemma 3 `\label{l3}`), the paper assumes
   $u_n(z_0, w_0) < -\alpha_1$ for some $\alpha_1 > 0$ and all $n \ge N$, rewrites this as
   $\mathrm{Re}\,w_n - \mathrm{Re}\,z_n \ge (\alpha_1 - 1)(|w_n| + |z_n|)$, and deduces from
   $|z_n|, |w_n| \to \infty$ that $\mathrm{Re}\,w_n - \mathrm{Re}\,z_n > \alpha_2 > 1$ for large
@@ -83,7 +83,7 @@ theorem isAbsorbingDomain_invariantSet :
     ⟨isOpen_invariantSet, isConnected_invariantSet, invariantSet_subset_bakerDomain,
       mapsTo_skewMap_invariantSet, bakerDomain_eq_absorbingUnion.trans absorbingUnion_def⟩
 
-/-- Combined headline result of `arXiv:2212.04426v1`: there exists a transcendental skew-product
+/-- Combined headline result of `arXiv:2212.04426v2`: there exists a transcendental skew-product
 $F : \mathbb{C}^2 \to \mathbb{C}^2$ having a Baker domain $U$ together with an absorbing domain
 $L \subseteq U$. -/
 theorem exists_transcendentalSkewProduct_hasBakerDomain_with_absorbingDomain :

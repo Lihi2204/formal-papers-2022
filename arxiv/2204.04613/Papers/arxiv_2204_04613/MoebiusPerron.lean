@@ -34,15 +34,15 @@ uniformly in the modulus `q` and Dirichlet character `χ`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2204.04613».LSeriesSummable_moebius_mul_dirichletCharacter`,
-  `Papers.«arxiv-2204.04613».LSeries_moebius_mul_dirichletCharacter_eq_inv`: absolute convergence
+* `Papers.arxiv_2204_04613.LSeriesSummable_moebius_mul_dirichletCharacter`,
+  `Papers.arxiv_2204_04613.LSeries_moebius_mul_dirichletCharacter_eq_inv`: absolute convergence
   and `(χ.LFunction s)⁻¹` identity for `∑ μ(n) χ(n) n^{-s}` on `Re s > 1`.
-* `Papers.«arxiv-2204.04613».exists_norm_moebius_sum_sub_perron_le`,
-  `Papers.«arxiv-2204.04613».exists_norm_moebius_sum_sub_perron_half_int_le`: sharp half-integer
+* `Papers.arxiv_2204_04613.exists_norm_moebius_sum_sub_perron_le`,
+  `Papers.arxiv_2204_04613.exists_norm_moebius_sum_sub_perron_half_int_le`: sharp half-integer
   (`y = N + 1/2`) truncated Perron error bounds `O(y ^ c * (1 / (c - 1) + log (2 * y)) / T)` and
   `O(y * log (2 * y) / T)`.
-* `Papers.«arxiv-2204.04613».intervalIntegrable_moebius_sum_sub_perron`,
-  `Papers.«arxiv-2204.04613».exists_integral_norm_moebius_sum_sub_perron_le`: interval
+* `Papers.arxiv_2204_04613.intervalIntegrable_moebius_sum_sub_perron`,
+  `Papers.arxiv_2204_04613.exists_integral_norm_moebius_sum_sub_perron_le`: interval
   integrability and `L¹`-averaged error bound `O(y ^ 2 * (log (2 * y * T)) ^ 2 / T)` on `[1, y]`.
 
 ## Source correspondence

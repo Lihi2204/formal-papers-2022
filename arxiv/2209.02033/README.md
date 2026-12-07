@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2209.02033`
+# Formalization of `arXiv:2209.02033v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Manuel Wiedmer, *Right-angled Artin groups as finite-index subgroups of
-their outer automorphism groups* (`arXiv:2209.02033`, DOI `10.1112/blms.12975`, *Bulletin of the
-London Mathematical Society*, 2023).
+their outer automorphism groups* (`arXiv:2209.02033v2`, submitted 2022, v2 revised 2023;
+DOI `10.1112/blms.12975`, *Bulletin of the London Mathematical Society*).
 
 ## Overview & Scope
 
@@ -87,7 +89,7 @@ counterexample.
 
 ## Formalization Notes
 
-Source: Manuel Wiedmer, *Right-angled Artin groups as finite-index subgroups of their outer automorphism groups*, `arXiv:2209.02033`, DOI `10.1112/blms.12975` (`main.tex`).
+Source: Manuel Wiedmer, *Right-angled Artin groups as finite-index subgroups of their outer automorphism groups*, `arXiv:2209.02033v2`, DOI `10.1112/blms.12975` (`main.tex`).
 
 ### 1. Type II Vertex Index Bound in the Day--Wade Graph (`main.tex:155`)
 
@@ -121,10 +123,10 @@ Source: Manuel Wiedmer, *Right-angled Artin groups as finite-index subgroups of 
 
 ## Source & Attribution
 
-- **Title**: *Right‐angled Artin groups as finite‐index subgroups of their outer automorphism groups*
+- **Title**: *Right-angled Artin groups as finite-index subgroups of their outer automorphism groups*
 - **Author(s)**: Manuel Wiedmer
-- **Copyright**: Copyright © 2023 Manuel Wiedmer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.02033 (`arXiv:2209.02033`); DOI: https://doi.org/10.1112/blms.12975; Bulletin of the London Mathematical Society
+- **Copyright**: Copyright © 2022 Manuel Wiedmer (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2209.02033 (`arXiv:2209.02033v2`); DOI: https://doi.org/10.1112/blms.12975; Bulletin of the London Mathematical Society
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

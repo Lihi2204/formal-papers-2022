@@ -1,5 +1,7 @@
 # *$k$-Diophantine $m$-tuples in Finite Fields* (`arXiv:2201.06232v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Trajan Hammonds, Seoyoung Kim, Steven J. Miller, Arjun Nigam, Kyle Onghai,
 Dishant Saikia, and Lalit M. Sharma, *$k$-Diophantine $m$-tuples in Finite Fields*,
 `arXiv:2201.06232v1` (2022-01-17), proven under standard Lean axioms (`propext`,

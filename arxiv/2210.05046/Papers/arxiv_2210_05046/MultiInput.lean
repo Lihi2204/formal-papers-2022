@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darshan Gadginmath, Vishaal Krishnan,
    Fabio Pasqualetti, "Data-Driven Feedback Linearization using the Koopman Generator",
-   arXiv:2210.05046 (v1), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
+   arXiv:2210.05046 (v2), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,25 +18,39 @@ public import Papers.arxiv_2210_05046.Defs
 
 This module formalizes the multi-input feedback linearization extension (block-diagonal Brunovsky
 canonical form, Kalman controllability, decoupling matrix, and per-channel plus simultaneous
-closed-loop Koopman subspace invariance) for `arXiv:2210.05046v1` under standard Lean axioms.
+closed-loop Koopman subspace invariance) for `arXiv:2210.05046v2` under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.05046».MimoIdx`, `Papers.«arxiv-2210.05046».mimoBrunovskyA`,
-  `Papers.«arxiv-2210.05046».mimoBrunovskyB`: stacked channel-state sigma index and multi-input
+* `Papers.arxiv_2210_05046.MimoIdx`, `Papers.arxiv_2210_05046.mimoBrunovskyA`,
+  `Papers.arxiv_2210_05046.mimoBrunovskyB`: stacked channel-state sigma index and multi-input
   block-diagonal Brunovsky canonical matrices `A_c` and `B_c`.
-* `Papers.«arxiv-2210.05046».isControllable_mimoBrunovsky`: Kalman controllability of every
+* `Papers.arxiv_2210_05046.isControllable_mimoBrunovsky`: Kalman controllability of every
   multi-input Brunovsky canonical pair `(mimoBrunovskyA r, mimoBrunovskyB r)`.
-* `Papers.«arxiv-2210.05046».mimoClosedLoopField`,
-  `Papers.«arxiv-2210.05046».mimoDecouplingMatrix`,
-  `Papers.«arxiv-2210.05046».mimo_koopman_subspaces_invariant_and_brunovsky`: multi-input
+* `Papers.arxiv_2210_05046.mimoClosedLoopField`,
+  `Papers.arxiv_2210_05046.mimoDecouplingMatrix`,
+  `Papers.arxiv_2210_05046.mimo_koopman_subspaces_invariant_and_brunovsky`,
+  `Papers.arxiv_2210_05046.not_isUnit_mimoDecouplingMatrix_of_const_output`,
+  `Papers.arxiv_2210_05046.remark1_scalar_output_counterexample`,
+  `Papers.arxiv_2210_05046.mimo_koopman_witness_fin2`: multi-input
   closed-loop vector field, `m × m` Lie-derivative decoupling matrix, per-channel and simultaneous
-  Koopman subspace invariance, and block-diagonal Brunovsky closed-loop dynamics.
+  Koopman subspace invariance, block-diagonal Brunovsky closed-loop dynamics, single-output
+  counterexamples, and a concrete `m = 2` witness.
 
 ## Source correspondence
 
-* `main_2.tex` (`arXiv:2210.05046v1`):
+* `main_2.tex` (`arXiv:2210.05046v2`):
   - Subsection III-A, Remark 1 (*Multiple Inputs*, lines 835–858).
+
+## Formalization notes
+
+* Remark 1 (`main_2.tex:835-858`) writes a single scalar observable `h` with relative degree
+  `r_i` for each of the `m` inputs. Multi-input decoupling into `m` Brunovsky blocks `A_c, B_c`
+  requires an `m`-component vector output `h : Fin m → E → ℝ` with invertible decoupling matrix
+  `mimoDecouplingMatrix` (`mimo_koopman_subspaces_invariant_and_brunovsky`); see
+  `not_isUnit_mimoDecouplingMatrix_of_const_output` and `remark1_scalar_output_counterexample`
+  for formal disproofs of the single-scalar-output formulation, and `mimo_koopman_witness_fin2`
+  for a concrete `m = 2` witness.
 -/
 
 public section
@@ -358,6 +372,159 @@ theorem mimo_koopman_subspaces_invariant_and_brunovsky {E : Type*} [NormedAddCom
   · exfalso
     have := a.2
     omega
+
+/-- If a single scalar observable `h` is shared across two channels `i ≠ j` with equal relative
+degree `r i = r j`, then rows `i` and `j` of `mimoDecouplingMatrix` coincide, so the decoupling
+matrix has zero determinant and is not a unit. -/
+theorem not_isUnit_mimoDecouplingMatrix_of_const_output {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {m : ℕ} (f : E → E) (G_vf : Fin m → E → E) (r : Fin m → ℕ)
+    (h : E → ℝ) (x : E) {i j : Fin m} (hij : i ≠ j) (hr : r i = r j) :
+    (mimoDecouplingMatrix f G_vf r (fun _ ↦ h) x).det = 0 ∧
+      ¬ IsUnit (mimoDecouplingMatrix f G_vf r (fun _ ↦ h) x) := by
+  have hrow : mimoDecouplingMatrix f G_vf r (fun _ ↦ h) x i =
+      mimoDecouplingMatrix f G_vf r (fun _ ↦ h) x j := by
+    ext k
+    simp [mimoDecouplingMatrix_apply, hr]
+  have hdet : (mimoDecouplingMatrix f G_vf r (fun _ ↦ h) x).det = 0 :=
+    Matrix.det_zero_of_row_eq hij hrow
+  refine ⟨hdet, fun hu ↦ ?_⟩
+  have hunitDet : IsUnit (mimoDecouplingMatrix f G_vf r (fun _ ↦ h) x).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp hu
+  rw [hdet] at hunitDet
+  exact not_isUnit_zero hunitDet
+
+/-- Disproof of the literal single-scalar-output formulation in Remark 1 (`main_2.tex:835-858`)
+for `m = 2` and `r = ![1, 1]` on `ℝ²`: for any `(f, G_vf, h, x)`, the single-output decoupling
+matrix is singular, and no feedback `u = α + β v` can yield
+`mimoBrunovskyA r *ᵥ z + mimoBrunovskyB r *ᵥ v` simultaneously across both channels. -/
+theorem remark1_scalar_output_counterexample
+    (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (G_vf : Fin 2 → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (h : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+    let r : Fin 2 → ℕ := ![1, 1]
+    (mimoDecouplingMatrix f G_vf r (fun _ ↦ h) x).det = 0 ∧
+      ¬ IsUnit (mimoDecouplingMatrix f G_vf r (fun _ ↦ h) x) ∧
+      ∀ (α : Fin 2 → ℝ) (β : Matrix (Fin 2) (Fin 2) ℝ),
+        ¬ ∀ (v : Fin 2 → ℝ) (p : MimoIdx r),
+          lieDeriv (fun y ↦ f y + ∑ j : Fin 2, (α j + (β *ᵥ v) j) • G_vf j y) h x =
+            (mimoBrunovskyA r *ᵥ (fun _ : MimoIdx r ↦ h x) + mimoBrunovskyB r *ᵥ v) p := by
+  intro r
+  refine ⟨(not_isUnit_mimoDecouplingMatrix_of_const_output f G_vf r h x
+      (by decide : (0 : Fin 2) ≠ 1) (by rfl)).1,
+    (not_isUnit_mimoDecouplingMatrix_of_const_output f G_vf r h x
+      (by decide : (0 : Fin 2) ≠ 1) (by rfl)).2,
+    fun α β hdyn ↦ ?_⟩
+  let v : Fin 2 → ℝ := ![1, 0]
+  let p₀ : MimoIdx r := ⟨0, ⟨0, by simp [r]⟩⟩
+  let p₁ : MimoIdx r := ⟨1, ⟨0, by simp [r]⟩⟩
+  have h0 := hdyn v p₀
+  have h1 := hdyn v p₁
+  have hrhs0 : (mimoBrunovskyA r *ᵥ (fun _ : MimoIdx r ↦ h x) + mimoBrunovskyB r *ᵥ v) p₀ = 1 := by
+    rw [Pi.add_apply, mimoBrunovskyA_mulVec_apply, mimoBrunovskyB_mulVec_apply]
+    change (brunovskyA 1 *ᵥ fun _ : Fin 1 ↦ h x) 0 + brunovskyBVec 1 0 * v 0 = 1
+    rw [brunovskyA_mulVec_apply]
+    simp [brunovskyBVec_apply, v]
+  have hrhs1 : (mimoBrunovskyA r *ᵥ (fun _ : MimoIdx r ↦ h x) + mimoBrunovskyB r *ᵥ v) p₁ = 0 := by
+    rw [Pi.add_apply, mimoBrunovskyA_mulVec_apply, mimoBrunovskyB_mulVec_apply]
+    change (brunovskyA 1 *ᵥ fun _ : Fin 1 ↦ h x) 0 + brunovskyBVec 1 0 * v 1 = 0
+    rw [brunovskyA_mulVec_apply]
+    simp [brunovskyBVec_apply, v]
+  rw [hrhs0] at h0
+  rw [hrhs1] at h1
+  linarith [h0.symm.trans h1]
+
+/-- Non-degenerate `m = 2` witness on `ℝ³` with `r = ![1, 2]` (`r₀ + r₁ = 3`), coupled drift
+`f(x) = (x₁², x₂, 0)`, input fields `g₀(x) = (1, 0, x₀)` and `g₁(x) = (0, 0, 1)`, and vector
+output `h(x) = (x₀, x₁)`, satisfying every hypothesis of
+`mimo_koopman_subspaces_invariant_and_brunovsky` with non-diagonal invertible decoupling matrix
+`![![1, 0], ![x₀, 1]]`. -/
+theorem mimo_koopman_witness_fin2 :
+    let E := EuclideanSpace ℝ (Fin 3)
+    let f : E → E := fun x ↦ WithLp.toLp 2 ![(x 1) ^ 2, x 2, 0]
+    let G_vf : Fin 2 → E → E :=
+      ![fun x ↦ WithLp.toLp 2 ![1, 0, x 0], fun _ ↦ WithLp.toLp 2 ![0, 0, 1]]
+    let r : Fin 2 → ℕ := ![1, 2]
+    let h : Fin 2 → E → ℝ := ![fun x ↦ x 0, fun x ↦ x 1]
+    (∀ i, 1 ≤ r i) ∧
+      (∀ i, ContDiffOn ℝ (r i - 1 : ℕ) f Set.univ) ∧
+      (∀ i, ContDiffOn ℝ (r i : ℕ) (h i) Set.univ) ∧
+      (∀ i j k, k + 1 < r i → ∀ x ∈ (Set.univ : Set E),
+        lieDeriv (G_vf j) ((lieDeriv f)^[k] (h i)) x = 0) ∧
+      (∀ x ∈ (Set.univ : Set E),
+        mimoDecouplingMatrix f G_vf r h x = Matrix.of ![![1, 0], ![x 0, 1]]) ∧
+      (∀ x ∈ (Set.univ : Set E), IsUnit (mimoDecouplingMatrix f G_vf r h x)) := by
+  intro E f G_vf r h
+  have hr : ∀ i, 1 ≤ r i := fun i ↦ by fin_cases i <;> simp [r]
+  have hf_smooth : ContDiff ℝ (2 : ℕ) f := by
+    let p1 : E →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)
+    let p2 : E →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)
+    let e0 : E := EuclideanSpace.single 0 1
+    let e1 : E := EuclideanSpace.single 1 1
+    have hfun : f = fun x : E ↦ ((p1 x) ^ 2) • e0 + p2.smulRight e1 x := by
+      ext x i
+      change (WithLp.toLp 2 ![(x 1) ^ 2, x 2, 0] : E) i =
+        (((p1 x) ^ 2) • e0 + p2.smulRight e1 x) i
+      rw [PiLp.add_apply, PiLp.smul_apply, ContinuousLinearMap.smulRight_apply,
+        PiLp.smul_apply]
+      dsimp only [p1, p2, e0, e1, EuclideanSpace.proj, PiLp.proj, EuclideanSpace.single,
+        PiLp.single]
+      fin_cases i
+      · simp; rfl
+      · simp; rfl
+      · simp
+    rw [hfun]
+    exact ((p1.contDiff.pow 2).smul contDiff_const).add (p2.smulRight e1).contDiff
+  have hf : ∀ i, ContDiffOn ℝ (r i - 1 : ℕ) f Set.univ := fun i ↦
+    (hf_smooth.of_le (by norm_cast; fin_cases i <;> simp [r])).contDiffOn
+  have hh : ∀ i, ContDiffOn ℝ (r i : ℕ) (h i) Set.univ := fun i ↦ by
+    fin_cases i
+    · exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.contDiffOn
+    · exact (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff.contDiffOn
+  have hcoord : ∀ (v : E → E) (c : Fin 3) (x : E),
+      lieDeriv v (fun y ↦ y c) x = (v x) c := fun v c x ↦ by
+    rw [lieDeriv_apply]
+    change fderiv ℝ (EuclideanSpace.proj (𝕜 := ℝ) c : E → ℝ) x (v x) = (v x) c
+    rw [(EuclideanSpace.proj (𝕜 := ℝ) c : E →L[ℝ] ℝ).fderiv]
+    rfl
+  have hLf_x1 : (lieDeriv f)^[1] (h 1) = fun x : E ↦ x 2 := by
+    ext x
+    rw [Function.iterate_one]
+    change lieDeriv f (fun y : E ↦ y 1) x = x 2
+    rw [hcoord]
+    rfl
+  have hzero : ∀ i j k, k + 1 < r i → ∀ x ∈ (Set.univ : Set E),
+      lieDeriv (G_vf j) ((lieDeriv f)^[k] (h i)) x = 0 := by
+    intro i j k hk x _
+    fin_cases i
+    · simp [r] at hk
+    · have hk0 : k = 0 := by simp [r] at hk; omega
+      subst hk0
+      rw [lieDeriv_iterate_zero]
+      change lieDeriv (G_vf j) (fun y : E ↦ y 1) x = 0
+      rw [hcoord]
+      fin_cases j <;> simp [G_vf]
+  have hD : ∀ x ∈ (Set.univ : Set E),
+      mimoDecouplingMatrix f G_vf r h x = Matrix.of ![![1, 0], ![x 0, 1]] := by
+    intro x _
+    ext i j
+    fin_cases i <;> fin_cases j
+    · rw [mimoDecouplingMatrix_apply]
+      change lieDeriv (G_vf 0) (fun y : E ↦ y 0) x = 1
+      rw [hcoord]; simp [G_vf]
+    · rw [mimoDecouplingMatrix_apply]
+      change lieDeriv (G_vf 1) (fun y : E ↦ y 0) x = 0
+      rw [hcoord]; simp [G_vf]
+    · rw [mimoDecouplingMatrix_apply]
+      change lieDeriv (G_vf 0) ((lieDeriv f)^[1] (h 1)) x = x 0
+      rw [hLf_x1, hcoord]; simp [G_vf]
+    · rw [mimoDecouplingMatrix_apply]
+      change lieDeriv (G_vf 1) ((lieDeriv f)^[1] (h 1)) x = 1
+      rw [hLf_x1, hcoord]; simp [G_vf]
+  have hunit : ∀ x ∈ (Set.univ : Set E), IsUnit (mimoDecouplingMatrix f G_vf r h x) := by
+    intro x hx
+    rw [Matrix.isUnit_iff_isUnit_det, hD x hx, Matrix.det_fin_two]
+    norm_num
+  exact ⟨hr, hf, hh, hzero, hD, hunit⟩
 
 end MultipleInputs
 

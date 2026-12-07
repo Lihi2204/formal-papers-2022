@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masao Hirokawa, "Can quantum Rabi model
-   with A^2-term avoid no-go theorem for spontaneous SUSY breaking?", arXiv:2209.04546 (v1),
+   with A^2-term avoid no-go theorem for spontaneous SUSY breaking?", arXiv:2209.04546 (v3),
    https://arxiv.org/abs/2209.04546. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ effective-mass field identity `m[r]² = 4 ħ² C ω r² g₀²`.
 
 ## Source correspondence
 
-* `hirokawa_comment_rev2.tex` (`arXiv:2209.04546v1`):
+* `hirokawa_comment_rev2.tex` (`arXiv:2209.04546v3`):
   lines 148–197 (`eq:hb-trans`, `eq:ut`), lines 402–406 (`m[r]²`).
 
 ## Formalization notes

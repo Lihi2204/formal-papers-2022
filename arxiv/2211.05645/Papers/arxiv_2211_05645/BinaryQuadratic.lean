@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
 # SDP Exact Regions for Binary Quadratic Programs
 
 This module formalizes Section 4.1 of Julia Lindberg and Jose Israel Rodriguez,
-"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v1`), under standard
+"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v2`), under standard
 Lean axioms, including:
 
 1. **BQP constraint system, varieties, and generator invariance (`\label{QBP}`, line 658)**:
@@ -88,7 +88,7 @@ Lean axioms, including:
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - `\label{QBP}` and generator-invariance remark (Section 4.1, lines 651–658): `bqpSystem`,
   `mem_realVariety_bqpSystem_iff`, `complexVariety_bqpSystem`,
   `mem_span_bqpSystem_of_totalDegree_le_two_of_eval_eq_zero`,

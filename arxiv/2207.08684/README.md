@@ -1,8 +1,9 @@
 # Formalization of arXiv:2207.08684v4 — *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Iosif Petrakis and Max Zeuner, *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory* ([arXiv:2207.08684v4](https://arxiv.org/abs/2207.08684), *Logical Methods in Computer Science* 20:4, 2024)
 - **Source**: `PetrakisZeuner.tex` (`arXiv:2207.08684v4`, LMCS 20:4, 2024)
-- **Root umbrella**: `Papers/arxiv_2207_08684.lean` (`Papers.arxiv_2207_08684`)
 - **Namespace**: `Papers.arxiv_2207_08684.BishopMeasure`
 - **Verification**: `0` errors, `0` warnings, `0` `sorry`s, standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -29,11 +30,11 @@
    - Formalizes real-valued partial function operations (`pAbs`, `pSmul`, `pAdd`, `pMul`, `pMin`, `pMax`, `pConst`, `pMinConst`, `pSub`), `ℕ+`-subsequences (`subseq`), infinite series of partial functions and strong extensionality (`sigmaPartialFun`, `sigmaPartialFun_isStronglyExtensional`, Proposition 7.4), and `PreIntegrationSpace` (Definition 8.2, with repaired non-negative `(PIS_5)` alongside `UnrepairedPIS5`).
    - Formalizes locally compact metric spaces with a modulus of local compactness (`LocallyCompactModulusSpace`), compactly supported functions uniformly continuous on bounded sets (`SuppFun`), Theorem 8.3 (`lcmsPreIntegrationSpace`), and the counterexample `lcms_unrepaired_pis5_false` refuting `UnrepairedPIS5`.
 4. **Simple Functions over a Pre-Measure Space (`SimpleCore.lean`, `SimpleDisjoint.lean`, `SimpleApprox.lean`, `SimpleFunction.lean`)**:
-   - Formalizes `SimpleFun`, `simpleDom`, `simplePartialFun`, `simpleSet` (Section 9, simple functions), Lemma 9.2 under `(PMS_2^*)`, the disjoint representation `disjrep` (Lemma 9.4), disjoint simple-function induction (`simple_induction`), monotonicity and congruence of the simple integral (Lemma 9.6), the countable-choice-free approximation map `simpleApproxIdx` (Lemma 9.7), and the positive-measure lower-bound lemma (`exists_pos_subset_of_le_const`, Lemma 9.8).
-   - Proves Theorem 9.9 (`simplePreIntegrationSpaceStar` and `simplePreIntegrationSpace`) without countable choice, alongside the counterexample `simple_unrepaired_pis5_false`.
+   - Formalizes `SimpleFun`, `simpleDom`, `simplePartialFun`, `simpleSet` (Section 9, simple functions), Lemma 9.2 under `(PMS_2^*)`, the disjoint representation `disjrep` (Lemma 9.4), disjoint simple-function induction (`simple_induction`), monotonicity and congruence of the simple integral (Lemma 9.6), the approximation map `simpleApproxIdx` (Lemma 9.7), and the positive-measure lower-bound lemma (`exists_pos_subset_of_le_const`, Lemma 9.8).
+   - Proves Theorem 9.9 (`simplePreIntegrationSpaceStar` and `simplePreIntegrationSpace`), alongside the counterexample `simple_unrepaired_pis5_false`.
 5. **Canonically Integrable Functions & Banach $L^1$-Completion (`CanonicalCore.lean`, `CanonicalOps.lean`, `CanonicalAbsCut.lean`, `CanonicallyIntegrable.lean`, `PreIntNorm.lean`, `L1Completion.lean`)**:
-   - Formalizes Lemma 10.1, canonical representations `CanonRep L`, canonical domains `canonDom`, canonically integrable partial functions `canonPartialFun`, the canonical embedding `canonEmbed` (Definition 10.2), the 3-term block operations (`canonAdd`, `canonSmul`, `canonAbs`, `canonCutOne`), and Lemma 10.3 including the constructive compression `canonPsi`.
-   - Proves the predicative Lebesgue's series theorem (`lebesgue_series_exists`, `lebesgue_series_tendsto`, Theorem 10.4), finite-sum approximation (`canon_finSum_approx_tendsto`, Corollary 10.5), and Theorem 10.6 (`canonPreIntegrationSpace`), alongside `canon_unrepaired_pis5_false`.
+   - Formalizes Lemma 10.1, canonical representations `CanonRep L`, canonical domains `canonDom`, canonically integrable partial functions `canonPartialFun`, the canonical embedding `canonEmbed` (Definition 10.2), the 3-term block operations (`canonAdd`, `canonSmul`, `canonAbs`, `canonCutOne`), and Lemma 10.3 including the compression map `canonPsi`.
+   - Proves Lebesgue's series theorem (`lebesgue_series_exists`, `lebesgue_series_tendsto`, Theorem 10.4), finite-sum approximation (`canon_finSum_approx_tendsto`, Corollary 10.5), and Theorem 10.6 (`canonPreIntegrationSpace`), alongside `canon_unrepaired_pis5_false`.
    - Equips `L1Quotient L := Quotient (l1Setoid L)` with canonical Mathlib `NormedAddCommGroup` and `NormedSpace ℝ` instances and continuous linear integral `l1IntegralCLM` (Proposition 10.7), proves isometric embedding, density, and completeness (`canonEmbedL1LI`, `denseRange_canonEmbedL1LI`, `canon_complete_of_cauchy_modulus`, `instCompleteSpaceL1QuotientCanon`, Theorem 10.8), and instantiates nontrivial intended-domain Banach spaces on `ℝ` with Lebesgue measure (`realLebesguePreIntegrationSpace`) and on `ℕ` across the full `PreMeasureSpace → simplePreIntegrationSpace → canonPreIntegrationSpace → L1Quotient` pipeline (`diracNatPreIntegrationSpace`).
 
 ## Source-to-Lean Correspondence
@@ -53,25 +54,31 @@ All declarations live in `Papers.arxiv_2207_08684.BishopMeasure`:
 
 ## Formalization Notes
 
+### Classical Lean 4 / Mathlib Embedding
+
+Although Petrakis & Zeuner work in predicative Bishop Set Theory without countable choice (highlighting choice-free constructions in Lemma 9.7, Theorem 9.9, Lemma 10.3(iv), and Theorem 10.4), this formalization captures the predicative, set-indexed definitions and theorem statements of Sections 3–10 inside classical Lean 4 / Mathlib under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), rather than proving choice-free or constructive metatheorems. In particular, real-valued quantities use Mathlib's classical `ℝ`, `Prop`-valued subset-equivalence witnesses are extracted via `Classical.choice` (e.g., in `SubsetFamily.reindexedSet`, `PartialFunFamily.reindexedSet`, and `ComplementedFamily.reindexedSet`), and definitions/proofs in `DiracPreMeasure.lean` (`diracPartialPreMeasure`), `SimpleApprox.lean` (`simpleApproxIdx` via `Quotient.out` and classical decidability), `SimpleFunction.lean` (`simplePreIntegrationSpaceStar`, `simplePreIntegrationSpace` via iterated `Classical.choose`), `CanonicalAbsCut.lean` (`canonPsi` via `Classical.choose`), `CanonicallyIntegrable.lean` (`lebesgue_series_exists`), `PreIntNorm.lean`, and `L1Completion.lean` (`canon_complete_of_cauchy_modulus`) use `Classical.choice`.
+
+### Statement Repairs & Counterexamples
+
 During formalization of `PetrakisZeuner.tex` (`arXiv:2207.08684v4`), four minor repairs to compiled statements were identified, verified via compiling standard-Lean-axioms counterexamples under all remaining hypotheses, and resolved with sharp repaired theorems covering all downstream results:
 
-1. **Order characterization on partial complemented subsets (Section 6, Corollary 6.4(ii), `PetrakisZeuner.tex`, `arXiv:2207.08684v4`)**:
-   With index order $i \le j :\Leftrightarrow i \wedge j =_I i$ (Section 6, definition of a pre-measure space) and complemented-subset inclusion $\boldsymbol{A} \subseteq \boldsymbol{B} :\Leftrightarrow A^1 \subseteq B^1 \land B^0 \subseteq A^0$ (Definition 3.3), the Bishop-Cheng conjunction has domain $\mathrm{dom}(\boldsymbol{A}) \cap \mathrm{dom}(\boldsymbol{B})$, so $i \wedge j =_I i$ holds iff $\lambda_0^1(i) \subseteq \lambda_0^1(j)$ and $\lambda_0^0(i) \subseteq \mathrm{dom}(\boldsymbol{\lambda}_0(j))$, whereas $\boldsymbol{\lambda}_0(i) \subseteq \boldsymbol{\lambda}_0(j)$ reverses the inclusion on negative parts. Both implications fail on the 4-element partial complemented pre-measure space over `Fin 2` ($(\{0\}, \emptyset), (\{0\}, \{1\}), (\emptyset, \{0\}), (\emptyset, \{0,1\})$ with Dirac mass at `0`).
+1. **Order characterization on partial complemented subsets (Section 6, Corollary 6.4(ii), `PetrakisZeuner.tex:1997-1998`, `arXiv:2207.08684v4`)**:
+   With index order $i \le j :\Leftrightarrow i \wedge j =_I i$ (Definition 6.2, `PetrakisZeuner.tex:1945-1980`) and complemented-subset inclusion $\boldsymbol{A} \subseteq \boldsymbol{B} :\Leftrightarrow A^1 \subseteq B^1 \land B^0 \subseteq A^0$ (Definition 3.3, `PetrakisZeuner.tex:1180-1205`), the Bishop-Cheng conjunction has domain $\mathrm{dom}(\boldsymbol{A}) \cap \mathrm{dom}(\boldsymbol{B})$, so $i \wedge j =_I i$ holds iff $\lambda_0^1(i) \subseteq \lambda_0^1(j)$ and $\lambda_0^0(i) \subseteq \mathrm{dom}(\boldsymbol{\lambda}_0(j))$, whereas $\boldsymbol{\lambda}_0(i) \subseteq \boldsymbol{\lambda}_0(j)$ reverses the inclusion on negative parts. Both implications fail on the 4-element partial complemented pre-measure space over `Fin 2` ($(\{0\}, \emptyset), (\{0\}, \{1\}), (\emptyset, \{0\}), (\emptyset, \{0,1\})$ with Dirac mass at `0`).
    - **Disproofs & non-vacuity witness** (`PreMeasure.lean`): `Papers.arxiv_2207_08684.BishopMeasure.not_indexLE_imp_complSubsetLE`, `Papers.arxiv_2207_08684.BishopMeasure.not_complSubsetLE_imp_indexLE`, `Papers.arxiv_2207_08684.BishopMeasure.fin4_partialPreMeasure_exists`.
    - **Sharp repairs** (`PreMeasure.lean`): `Papers.arxiv_2207_08684.BishopMeasure.PreMeasureSpaceStar.indexLE_iff_pos_le_and_neg_le_dom`, `Papers.arxiv_2207_08684.BishopMeasure.PreMeasureSpaceStar.indexLE_iff_complSubset_le_of_dom_equiv`, `Papers.arxiv_2207_08684.BishopMeasure.PreMeasureSpaceStar.indexLE_iff_complSubset_le_of_isTotal` (the two relations coincide whenever $\mathrm{dom}(\boldsymbol{\lambda}_0(i)) = \mathrm{dom}(\boldsymbol{\lambda}_0(j))$, in particular for total subsets).
 
-2. **Two omitted hypotheses in the partial Dirac pre-measure construction (Section 6, Proposition 6.7, `PetrakisZeuner.tex`, `arXiv:2207.08684v4`)**:
-   The definition of a pre-measure space (Section 6) requires the complemented family to be a *set* ($\boldsymbol{\lambda}_0(i) = \boldsymbol{\lambda}_0(j) \Rightarrow i =_I j$) and to satisfy $(\mathrm{PMS}_3)$ ($\exists i \in I,\, \mu(i) > 0$). Proposition 6.7 omits both $\Lambda(X, \mathbf{2}) \in \mathrm{Set}^{\mathrm{se}}(I, X, \mathbf{2})$ (refuted on `PUnit` with `Fin 3` where two indices represent the constant-1 function) and the existence of $i \in I$ with $\mathsf{f}_i(x_0) = 1$ (refuted on `Fin 2` with $x_0 = 0$ and the two total functions $(0,0),(0,1)$).
+2. **Two omitted hypotheses in the partial Dirac pre-measure construction (Section 6, Proposition 6.7, `PetrakisZeuner.tex:2108-2122`, `arXiv:2207.08684v4`)**:
+   Definition 6.2 (`PetrakisZeuner.tex:1945-1980`) requires the complemented family to be a *set* ($\boldsymbol{\lambda}_0(i) = \boldsymbol{\lambda}_0(j) \Rightarrow i =_I j$) and to satisfy $(\mathrm{PMS}_3)$ ($\exists i \in I,\, \mu(i) > 0$). Proposition 6.7 omits both $\Lambda(X, \mathbf{2}) \in \mathrm{Set}^{\mathrm{se}}(I, X, \mathbf{2})$ (refuted on `PUnit` with `Fin 3` where two indices represent the constant-1 function) and the existence of $i \in I$ with $\mathsf{f}_i(x_0) = 1$ (refuted on `Fin 2` with $x_0 = 0$ and the two total functions $(0,0),(0,1)$).
    - **Disproofs** (`DiracPreMeasure.lean`): `Papers.arxiv_2207_08684.BishopMeasure.dirac2_counterexample_not_isSet`, `Papers.arxiv_2207_08684.BishopMeasure.dirac2_counterexample_not_pms3`.
    - **Sharp repairs & non-vacuity witness** (`DiracPreMeasure.lean`): `Papers.arxiv_2207_08684.BishopMeasure.deltaComplFamily_isComplementedSet_iff`, `Papers.arxiv_2207_08684.BishopMeasure.deltaComplFamily_isComplementedSet`, `Papers.arxiv_2207_08684.BishopMeasure.diracPartialPreMeasure`, `Papers.arxiv_2207_08684.BishopMeasure.diracPartialPreMeasure_nontrivial_partial`.
 
-3. **Non-negativity of $(\kappa(n))_{n \in \mathbb{N}^+}$ in $(\mathrm{PIS}_5)$ (Section 8, Definition 8.2 and Theorem 8.3; Section 9, Theorem 9.9; Section 10, Theorem 10.6, `PetrakisZeuner.tex`, `arXiv:2207.08684v4`)**:
-   In Definition 8.2, clause $(\mathrm{PIS}_5)$ quantifies over arbitrary sequences $\kappa \colon \mathbb{N}^+ \to I$ with $\sum_{n=1}^\infty \int \kappa(n) < \int i$, omitting the non-negativity hypothesis $\mathsf{f}_{\kappa(n)} \ge 0$ present in the Bishop-Cheng axiom $(\mathrm{BCIS}_2)$ (Section 8). Without non-negativity, all three main pre-integration space constructions fail (using a negative first term plus constant nonzero zero-integral tail terms whose pointwise series diverges on the support).
+3. **Non-negativity of $(\kappa(n))_{n \in \mathbb{N}^+}$ in $(\mathrm{PIS}_5)$ (Section 8, Definition 8.2 at `PetrakisZeuner.tex:2449-2456` and Theorem 8.3 at `PetrakisZeuner.tex:2516-2535`; Section 9, Theorem 9.9 at `PetrakisZeuner.tex:2831-2833`; Section 10, Theorem 10.6 at `PetrakisZeuner.tex:3107-3109`, `arXiv:2207.08684v4`)**:
+   In Definition 8.2 (`PetrakisZeuner.tex:2449-2456`), clause $(\mathrm{PIS}_5)$ quantifies over arbitrary sequences $\kappa \colon \mathbb{N}^+ \to I$ with $\sum_{n=1}^\infty \int \kappa(n) < \int i$, omitting the non-negativity hypothesis $\mathsf{f}_{\kappa(n)} \ge 0$ present in the Bishop-Cheng axiom $(\mathrm{BCIS}_2)$ (Definition 8.1, `PetrakisZeuner.tex:2366-2368`). Without non-negativity, all three main pre-integration space constructions fail (using a negative first term plus constant nonzero zero-integral tail terms whose pointwise series diverges on the support).
    - **Disproofs of `PreIntegrationSpace.UnrepairedPIS5`**: `Papers.arxiv_2207_08684.BishopMeasure.lcms_unrepaired_pis5_false` (`LocallyCompactMetric.lean`), `Papers.arxiv_2207_08684.BishopMeasure.simple_unrepaired_pis5_false` (`SimpleFunction.lean`), `Papers.arxiv_2207_08684.BishopMeasure.canon_not_unrepairedPIS5_of_not` and `Papers.arxiv_2207_08684.BishopMeasure.canon_unrepaired_pis5_false` (`CanonicallyIntegrable.lean`).
    - **Sharp repairs**: `Papers.arxiv_2207_08684.BishopMeasure.PreIntegrationSpace` (`PreIntegration.lean`, requiring `∀ n : ℕ+, (family.partialFun (κ n)).IsNonneg` in `pis5`), `Papers.arxiv_2207_08684.BishopMeasure.lcmsPreIntegrationSpace` (`LocallyCompactMetric.lean`), `Papers.arxiv_2207_08684.BishopMeasure.simplePreIntegrationSpaceStar` / `simplePreIntegrationSpace` (`SimpleFunction.lean`), and `Papers.arxiv_2207_08684.BishopMeasure.canonPreIntegrationSpace` (`CanonicallyIntegrable.lean`).
 
-4. **Notation slip $\lambda_1^0(j)$ for $\lambda_0^1(j)$ in Lemma 9.8(ii) (Section 9, `PetrakisZeuner.tex`, `arXiv:2207.08684v4`)**:
-   In Lemma 9.8, condition (ii) prints $\forall_{x \in \lambda_1^0(j)}(\mathsf{f}_v(x) > \varepsilon)$, where $\lambda_1^0$ is the negative-part transport modulus from Definition 5.3 rather than a subset of $X$; the intended subset is the positive part $\lambda_0^1(j)$ (matching the corresponding result in Bishop–Bridges, Chapter 6). Interpreting $\lambda_1^0(j)$ as the negative subset $\lambda_0^0(j)$ fails on the 2-element complemented pre-measure space `negCEPreMeasure` over `Fin 2` ($\{(\emptyset, \{0,1\}), (\{0\}, \{1\})\}$, Dirac mass at `0`) with $v = 1 \cdot \chi_{\{0\}}$, $c = 1$, $i = (\{0\}, \{1\})$, $\varepsilon = 1/4$, where $1 \in \lambda_0^0(j)$ and $\mathsf{f}_v(1) = 0 \le 1/4$ for every $j$.
+4. **Notation slip $\lambda_1^0(j)$ for $\lambda_0^1(j)$ in Lemma 9.8(ii) (Section 9, `PetrakisZeuner.tex:2821`, `arXiv:2207.08684v4`)**:
+   In Lemma 9.8, condition (ii) (`PetrakisZeuner.tex:2821`) prints $\forall_{x \in \lambda_1^0(j)}(\mathsf{f}_v(x) > \varepsilon)$, where $\lambda_1^0$ is the negative-part transport modulus from Definition 5.3 (`PetrakisZeuner.tex:1789-1791`) rather than a subset of $X$; the intended subset is the positive part $\lambda_0^1(j)$ (matching the corresponding result in Bishop–Bridges, Chapter 6). Interpreting $\lambda_1^0(j)$ as the negative subset $\lambda_0^0(j)$ fails on the 2-element complemented pre-measure space `negCEPreMeasure` over `Fin 2` ($\{(\emptyset, \{0,1\}), (\{0\}, \{1\})\}$, Dirac mass at `0`) with $v = 1 \cdot \chi_{\{0\}}$, $c = 1$, $i = (\{0\}, \{1\})$, $\varepsilon = 1/4$, where $1 \in \lambda_0^0(j)$ and $\mathsf{f}_v(1) = 0 \le 1/4$ for every $j$.
    - **Disproof** (`SimpleApprox.lean`): `Papers.arxiv_2207_08684.BishopMeasure.exists_neg_subset_of_le_const_false`.
    - **Sharp repair** (`SimpleApprox.lean`): `Papers.arxiv_2207_08684.BishopMeasure.exists_pos_subset_of_le_const` and `Papers.arxiv_2207_08684.BishopMeasure.PreMeasureSpace.exists_pos_subset_of_le_const`, stated on `(M.complSubset j).pos` ($\lambda_0^1(j)$).
 
@@ -79,23 +86,22 @@ During formalization of `PetrakisZeuner.tex` (`arXiv:2207.08684v4`), four minor 
 
 | Module | Lines |
 | :--- | ---: |
-| `Papers/arxiv_2207_08684/BishopSubset.lean` | 637 |
-| `Papers/arxiv_2207_08684/ComplementedSubset.lean` | 929 |
-| `Papers/arxiv_2207_08684/SubsetFamily.lean` | 764 |
-| `Papers/arxiv_2207_08684/ComplementedFamily.lean` | 782 |
-| `Papers/arxiv_2207_08684/PreMeasure.lean` | 1,016 |
-| `Papers/arxiv_2207_08684/DiracPreMeasure.lean` | 1,489 |
+| `Papers/arxiv_2207_08684/BishopSubset.lean` | 641 |
+| `Papers/arxiv_2207_08684/ComplementedSubset.lean` | 933 |
+| `Papers/arxiv_2207_08684/SubsetFamily.lean` | 767 |
+| `Papers/arxiv_2207_08684/ComplementedFamily.lean` | 783 |
+| `Papers/arxiv_2207_08684/PreMeasure.lean` | 1,018 |
+| `Papers/arxiv_2207_08684/DiracPreMeasure.lean` | 1,491 |
 | `Papers/arxiv_2207_08684/PreIntegration.lean` | 1,329 |
-| `Papers/arxiv_2207_08684/LocallyCompactMetric.lean` | 1,106 |
-| `Papers/arxiv_2207_08684/SimpleCore.lean` | 1,167 |
-| `Papers/arxiv_2207_08684/SimpleDisjoint.lean` | 1,084 |
-| `Papers/arxiv_2207_08684/SimpleApprox.lean` | 779 |
-| `Papers/arxiv_2207_08684/SimpleFunction.lean` | 1,228 |
-| `Papers/arxiv_2207_08684/CanonicalCore.lean` | 995 |
-| `Papers/arxiv_2207_08684/CanonicalOps.lean` | 722 |
-| `Papers/arxiv_2207_08684/CanonicalAbsCut.lean` | 858 |
-| `Papers/arxiv_2207_08684/CanonicallyIntegrable.lean` | 1,322 |
+| `Papers/arxiv_2207_08684/LocallyCompactMetric.lean` | 1,107 |
+| `Papers/arxiv_2207_08684/SimpleCore.lean` | 1,168 |
+| `Papers/arxiv_2207_08684/SimpleDisjoint.lean` | 1,083 |
+| `Papers/arxiv_2207_08684/SimpleApprox.lean` | 778 |
+| `Papers/arxiv_2207_08684/SimpleFunction.lean` | 1,229 |
+| `Papers/arxiv_2207_08684/CanonicalCore.lean` | 997 |
+| `Papers/arxiv_2207_08684/CanonicalOps.lean` | 725 |
+| `Papers/arxiv_2207_08684/CanonicalAbsCut.lean` | 859 |
+| `Papers/arxiv_2207_08684/CanonicallyIntegrable.lean` | 1,324 |
 | `Papers/arxiv_2207_08684/PreIntNorm.lean` | 682 |
 | `Papers/arxiv_2207_08684/L1Completion.lean` | 514 |
-| `Papers/arxiv_2207_08684.lean` | 213 |
-| **Total (`Papers/arxiv_2207_08684*`)** | **17,616** |
+| **Total (`Papers/arxiv_2207_08684/*.lean`)** | **17,428** |

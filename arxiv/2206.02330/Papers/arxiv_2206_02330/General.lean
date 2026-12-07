@@ -8,7 +8,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # General Multi-Block Linear MSRD Code Construction (Theorem 3.1)
 
 This module formalizes Theorem 3.1 in Section 3 of Hao Chen, *Linear MSRD Codes with Various Matrix
-Sizes and Unrestricted Lengths* (`arXiv:2206.02330v1`).
+Sizes and Unrestricted Lengths* (`arXiv:2206.02330v3`).
 
 Given $t$ positive integers $n_0 > n_1 > \cdots > n_{t-1}$ and minimum sum-rank distance
 $d_{sr} = \sum_{i < j} n_i + d_1$ with $1 \le d_1 \le n_j$ (corresponding to

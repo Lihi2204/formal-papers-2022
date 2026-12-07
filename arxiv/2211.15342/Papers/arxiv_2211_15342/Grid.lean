@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Title: Normal-sized hypercuboids in a given hypercube
 Authors: Takashi Hirotsu
-Source: arXiv:2211.15342 (v1), https://arxiv.org/abs/2211.15342
+Source: arXiv:2211.15342 (v4), https://arxiv.org/abs/2211.15342
 Copyright: Copyright (c) 2022 Takashi Hirotsu
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License URL: https://creativecommons.org/licenses/by/4.0/
@@ -77,7 +77,7 @@ uniform $m$-grid subdivisions in `EuclideanSpace ℝ (Fin n)`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.15342v1`):
+* `main.tex` (`arXiv:2211.15342v4`):
   - Definition  (lines 43--50): `IsHypercubeOfEdge`, `IsHypercube`, `IsHypercuboid`,
     `edgeLength`, `gridHypercuboids`, `gridHypercubes`, `hypercuboidMeanVolumeRatio`,
     `normalHypercuboidRatio`, `IsNormalSizedHypercuboid`, `IsNormalSizedHypercuboidIn`,

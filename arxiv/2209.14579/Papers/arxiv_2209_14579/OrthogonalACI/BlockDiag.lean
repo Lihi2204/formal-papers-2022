@@ -17,9 +17,8 @@ public import Papers.arxiv_2209_14579.OrthogonalACI.Basic
 
 Formalization of the $2 \times 2$ rotation blocks $G_j$, the block-diagonal orthogonal matrix
 $A = \mathrm{diag}([-1], G_1, \dots, G_m, [1])$, the block-coordinate vector projections, and the
-exact block-wise quadratic/norm recurrences from Section 4.3 (,
-`\eqref{eqn:Dj}`, `\eqref{eqn:partitioning}`, `\eqref{eqn:blocks}`, `\eqref{eqn:zetaj}`–
-`\eqref{eqn:zetam}` of `arXiv:2209.14579v1`).
+exact block-wise quadratic/norm recurrences from Section 4.3 ((34), (37), (38), (39)–(40) of
+`arXiv:2209.14579v1`).
 
 All proofs run under standard Lean axioms.
 
@@ -27,26 +26,25 @@ All proofs run under standard Lean axioms.
 
 - `Papers.arxiv_2209_14579.rotBlock2`,
   `Papers.arxiv_2209_14579.rotBlock2_mem_orthogonalGroup`: $2 \times 2$ real rotation block
-  $G(c, s)$ (`\eqref{eqn:Dj}`).
+  $G(c, s)$ ((34)).
 - `Papers.arxiv_2209_14579.orthBlockDiag`,
   `Papers.arxiv_2209_14579.orthBlockDiag_mem_orthogonalGroup`: block-diagonal orthogonal
   matrix $\mathrm{diag}([-1], G_1, \dots, G_m, [1])$.
 - `Papers.arxiv_2209_14579.orthBlockVec`, `Papers.arxiv_2209_14579.orthBlockNegOne`,
-  `Papers.arxiv_2209_14579.orthBlockOne`: block-coordinate projections
-  (`\eqref{eqn:partitioning}`).
+  `Papers.arxiv_2209_14579.orthBlockOne`: block-coordinate projections ((37)).
 - `Papers.arxiv_2209_14579.blockMult`,
   `Papers.arxiv_2209_14579.orthBlockVec_aciV_succ_norm_sq`,
   `Papers.arxiv_2209_14579.orthBlockOne_aciV_succ_norm_sq`,
   `Papers.arxiv_2209_14579.orthBlockNegOne_aciV_succ_norm_sq`: exact block-wise squared-norm
-  multipliers (`\eqref{eqn:blocks}`, `\eqref{eqn:zetaj}`–`\eqref{eqn:zetam}`).
+  multipliers ((38), (39)–(40)).
 
 ## Source correspondence
 
 - `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 4.3:
-  - `\eqref{eqn:Dj}`: `rotBlock2`, `rotBlock2_mem_orthogonalGroup`, `orthBlockDiag`,
+  - (34): `rotBlock2`, `rotBlock2_mem_orthogonalGroup`, `orthBlockDiag`,
     `orthBlockDiag_mem_orthogonalGroup`.
-  - `\eqref{eqn:partitioning}`: `orthBlockVec`, `orthBlockNegOne`, `orthBlockOne`.
-  - `\eqref{eqn:blocks}` and `\eqref{eqn:zetaj}`–`\eqref{eqn:zetam}`: `blockMult`,
+  - (37): `orthBlockVec`, `orthBlockNegOne`, `orthBlockOne`.
+  - (38) and (39)–(40): `blockMult`,
     `orthBlockVec_aciV_succ_norm_sq`, `orthBlockOne_aciV_succ_norm_sq`,
     `orthBlockNegOne_aciV_succ_norm_sq`.
 
@@ -83,7 +81,7 @@ abbrev OrthBlockIdx (m : ℕ) (hasNegOne hasOne : Bool) : Type :=
 section RotationBlocks
 
 /-- Real $2 \times 2$ rotation block $G(c, s) = \begin{bmatrix} c & s \\ -s & c \end{bmatrix}$
-(`\eqref{eqn:Dj}`). -/
+((34)). -/
 @[expose] def rotBlock2 (c s : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with | 0, 0 => c | 0, 1 => s | 1, 0 => -s | 1, 1 => c
@@ -151,7 +149,7 @@ theorem rotBlock2_step_norm_sq {c s : ℝ} (hcs : c ^ 2 + s ^ 2 = 1) (α β : �
 
 /-- Block-diagonal real orthogonal matrix
 $A = \mathrm{diag}([-1], G_1, \dots, G_m, [1])$ with optional $[-1]$ and $[1]$ blocks
-(`\eqref{eqn:Dj}`). -/
+((34)). -/
 @[expose] def orthBlockDiag {m : ℕ} (c s : Fin m → ℝ) (hasNegOne hasOne : Bool) :
     Matrix (OrthBlockIdx m hasNegOne hasOne) (OrthBlockIdx m hasNegOne hasOne) ℝ :=
   Matrix.of fun i j ↦
@@ -212,7 +210,7 @@ theorem orthBlockDiag_mem_orthogonalGroup {m : ℕ} (c s : Fin m → ℝ)
     | false => exact Empty.elim i
     | true => cases i; cases j; simp [orthBlockDiag, Matrix.mul_apply, Fintype.sum_sum_type]
 
-/-- Projection of a vector onto the $j$-th $2 \times 2$ block (`\eqref{eqn:partitioning}`). -/
+/-- Projection of a vector onto the $j$-th $2 \times 2$ block ((37)). -/
 @[expose] def orthBlockVec {m : ℕ} {hasNegOne hasOne : Bool}
     (v : EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne)) (j : Fin m) :
     EuclideanSpace ℝ (Fin 2) :=
@@ -235,7 +233,7 @@ theorem orthBlockNegOne_def {m : ℕ} {hasNegOne hasOne : Bool}
     orthBlockNegOne v h = v.ofLp (Sum.inl (cast (by simp [h]) ())) := rfl
 
 /-- Projection of a vector onto the $[1]$ scalar block when `hasOne = true`
-(`\eqref{eqn:partitioning}`). -/
+((37)). -/
 @[expose] def orthBlockOne {m : ℕ} {hasNegOne hasOne : Bool}
     (v : EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne)) (h : hasOne = true) : ℝ :=
   v.ofLp (Sum.inr (Sum.inr (cast (by simp [h]) ())))
@@ -451,7 +449,7 @@ theorem inner_orthBlockDiag_self (v : EuclideanSpace ℝ (OrthBlockIdx m hasNegO
 
 /-- The block-wise multiplier $\zeta(\alpha, \beta, c) =
 \left(\frac{1 + \beta^2 - 2\beta c}{1 - \beta^2}\right)
-\left(\frac{1 + \alpha^2 - 2\alpha c}{1 - \alpha^2}\right)$ (`\eqref{eqn:zetaj}`). -/
+\left(\frac{1 + \alpha^2 - 2\alpha c}{1 - \alpha^2}\right)$ ((39)). -/
 @[expose] noncomputable def blockMult (α β c : ℝ) : ℝ :=
   ((1 + β ^ 2 - 2 * β * c) / (1 - β ^ 2)) * ((1 + α ^ 2 - 2 * α * c) / (1 - α ^ 2))
 
@@ -461,7 +459,7 @@ theorem blockMult_def (α β c : ℝ) :
       ((1 + β ^ 2 - 2 * β * c) / (1 - β ^ 2)) * ((1 + α ^ 2 - 2 * α * c) / (1 - α ^ 2)) := rfl
 
 /-- Squared-norm recurrence $\|v_{k+1}^{(j)}\|^2 = \zeta_k^{(j)} \|v_k^{(j)}\|^2$
-(`\eqref{eqn:zetaj}`). -/
+((39)). -/
 theorem orthBlockVec_aciV_succ_norm_sq (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1)
     {v₀ : EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne)} (hv₀_norm : ‖v₀‖ = 1)
     (hv₀_grade : 2 ≤ Module.End.krylovGrade
@@ -490,7 +488,7 @@ theorem orthBlockVec_aciV_succ_norm_sq (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1)
     rotBlock2_step_norm_sq (hc_unit j), mul_inv]
   dsimp only [A, blockMult]; ring
 
-/-- Squared-norm recurrence for the `[1]` block (`\eqref{eqn:zetam}`). -/
+/-- Squared-norm recurrence for the `[1]` block ((40)). -/
 theorem orthBlockOne_aciV_succ_norm_sq (hc_unit : ∀ j, c j ^ 2 + s j ^ 2 = 1)
     {v₀ : EuclideanSpace ℝ (OrthBlockIdx m hasNegOne hasOne)} (hv₀_norm : ‖v₀‖ = 1)
     (hv₀_grade : 2 ≤ Module.End.krylovGrade

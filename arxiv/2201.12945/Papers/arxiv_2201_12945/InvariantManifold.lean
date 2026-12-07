@@ -35,6 +35,9 @@ theorem and a conjecture on its sharpness"* (`arXiv:2201.12945`).
 
 ## Main declarations
 
+* `Papers.arxiv_2201_12945.norm_prop_proj_op_le`,
+  `Papers.arxiv_2201_12945.proj_mul_prop_proj_eq`: propagator-projection operator bounds and
+  invariant projection identities used for half-line and manifold estimates.
 * `Papers.arxiv_2201_12945.lemma_3_9_forward`,
   `Papers.arxiv_2201_12945.lemma_3_9_backward`: forward and backward half-line
   variation-of-constants characterizations (Lemma 3.8).

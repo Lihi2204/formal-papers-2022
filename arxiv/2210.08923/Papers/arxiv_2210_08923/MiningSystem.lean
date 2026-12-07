@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sina Kamali, Shayan Shabihi, Mohammad Taha
    Fakharian, Alireza Arbabi, Pouriya Tajmehrabi, Mohammad Saadati, Behnam Bahrak, "RPoA:
-   Redefined Proof of Activity", arXiv:2210.08923 (v1), https://arxiv.org/abs/2210.08923.
+   Redefined Proof of Activity", arXiv:2210.08923 (v3), https://arxiv.org/abs/2210.08923.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Data.Finset.Card
 
 Formalization of the mining subsystem and expected activity upper bound of Redefined Proof of
 Activity (RPoA) from Section III.C and Appendix 1 of Kamali, Shabihi, Fakharian, Arbabi,
-Tajmehrabi, Saadati, and Bahrak, *RPoA: Redefined Proof of Activity*, `arXiv:2210.08923v1`.
+Tajmehrabi, Saadati, and Bahrak, *RPoA: Redefined Proof of Activity*, `arXiv:2210.08923v3`.
 
 ## Main declarations
 
@@ -57,11 +57,11 @@ Tajmehrabi, Saadati, and Bahrak, *RPoA: Redefined Proof of Activity*, `arXiv:221
 
 Formalizes Section III.C (hash function, mining puzzle inequality, difficulty factor, and expected
 activity bound) and Appendix 1 (expected bound computation under normal transaction counts) of
-`arXiv:2210.08923v1`.
+`arXiv:2210.08923v3`.
 
 ## Formalization Notes
 
-In `arXiv:2210.08923v1`, the unamended wording of the expected activity bound theorem in Section
+In `arXiv:2210.08923v3`, the unamended wording of the expected activity bound theorem in Section
 III.C exhibits three discrepancies relative to the definitions and Appendix 1 calculation:
 1. The expectation `(α * χ * c') * (n_b / n_u)` depends inversely on the user count `n_u` and is
    invariant with respect to the miner count `n_m` (counterexample:

@@ -38,23 +38,27 @@ standard Lean axioms.
   `pairwise_disjoint_thoraxPixelCell`, `thoraxDiskOpens_subset_iUnion_thoraxPixelCell`,
   `thoraxSensitivityMatrix`, `thoraxSensitivityMatrix_mulVec_apply`,
   `abs_thoraxSensitivityMatrix_mulVec_sub_le`, `thoraxPhantomVoltageDiff`,
-  `thorax_cem_forward_and_sensitivity`, `thorax_cem_mnwatv_end_to_end`.
+  `thorax_cem_forward_and_sensitivity`, `thorax_cem_mnwatv_end_to_end`,
+  `thorax_fem1024_cem_sensitivity_and_mnwatv`.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2203.00250v1` (`tbme_weighted_anisotropicTV_20220301.tex`):
-- Section II (`\eqref{eq:sensitivity}`, lines 209–215): piecewise-constant mesh discretization,
+- Section II (Eq. (4), lines 209–215): piecewise-constant mesh discretization,
   `E(E - 3) × N` sensitivity matrix, and stacked voltage perturbation vector.
-- Section III (`\eqref{proposed method}`), Section IV-B (Algorithm 1), and Sections V-A–V-B
-  (16-electrode 2D thorax-lung setup, lines 334–377): unified in `thorax_cem_mnwatv_end_to_end`.
+- Section III (Eq. (7)), Section IV-B (Algorithm 1), and Sections V-A–V-B
+  (16-electrode 2D thorax-lung setup, lines 334–377): unified in `thorax_cem_mnwatv_end_to_end`
+  (`256 × 256` pixel benchmark) and `thorax_fem1024_cem_sensitivity_and_mnwatv` (`N = 1024`
+  partition specialization).
 
 ## Formalization notes
 
-See `Papers.«arxiv-2203.00250».ElectrodeIndexing` for the Section II row-indexing errata
-(`m = [(p - 1)/(N - 3)] + 1`, `n = p - 12[(p - 1)/(N - 3)] + 2`, repaired by `nonAdjacentPair`)
-and `Papers.«arxiv-2203.00250».ForwardModel` for the omitted minus sign in `\eqref{reci_diff}`
-(so printed positive `unsignedSensitivityMatrix` corresponds to `V_n^m[σ₀] - V_n^m[σ]`, while
-`cemSensitivityMatrix := -unsignedSensitivityMatrix` matches `δV_n^m[σ] = V_n^m[σ] - V_n^m[σ₀]`).
+See `Papers.arxiv_2203_00250.ElectrodeIndexing` for the Section II row-indexing
+discrepancies (`m = [(p - 1)/(N - 3)] + 1`, `n = p - 12[(p - 1)/(N - 3)] + 2`, repaired by
+`nonAdjacentPair`) and `Papers.arxiv_2203_00250.ForwardModel` for the omitted minus sign in
+Eq. (3) (so printed positive `unsignedSensitivityMatrix` corresponds to
+`V_n^m[σ₀] - V_n^m[σ]`, while `cemSensitivityMatrix := -unsignedSensitivityMatrix` matches
+`δV_n^m[σ] = V_n^m[σ] - V_n^m[σ₀]`).
 -/
 
 public section
@@ -195,7 +199,7 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDim
   (hσ₀_meas : AEStronglyMeasurable σ₀ (volume.restrict (SetLike.coe Ω)))
   (hσ₀_bdd : ∃ M : ℝ, ∀ᵐ x ∂volume.restrict (SetLike.coe Ω), |σ₀ x| ≤ M)
 
-/-- Printed positive `E(E - 3) × N` CEM sensitivity matrix (`\eqref{eq:sensitivity}`) with `(p, q)`
+/-- Printed positive `E(E - 3) × N` CEM sensitivity matrix (Eq. (4)) with `(p, q)`
 entry `I⁻¹ ∫_{Ω ∩ T_q} ⟪∇u₀^m, ∇u₀^n⟫` where `(m, n) = nonAdjacentPair hE p`, corresponding to the
 voltage drop `V_n^m[σ₀] - V_n^m[σ]`. -/
 def unsignedSensitivityMatrix (I : ℝ) {ι : Type*} (T : ι → Set (WithLp 2 (ℝ × F))) :
@@ -936,6 +940,184 @@ theorem thorax_cem_mnwatv_end_to_end {z : Fin 16 → ℝ} (hz : ∀ m : Fin 16, 
   · have hδV0' : δV0 = 0 := hδV0
     rw [hδV0']
     exact nwatvReconstruct_zero_voltage hker σ₀ lam hrho delta tol maxIter
+
+/-- **1024-element mesh specialization (`208 × 1024`) on the 16-electrode 2D thorax disk
+(Section V-B, line 362)**: for any measurable, a.e.-disjoint `1024`-element partition
+`T : Fin 1024 → Set (WithLp 2 (ℝ × ℝ))` covering `thoraxDiskOpens` and any difference
+matrices `Dx, Dy` satisfying `Matrix.HasJointTrivialKernel S (stackedDiff Dx Dy)`, connects
+the `208 × 1024` sensitivity linearization identity, quadratic perturbation bound, ADMM
+optimality, fixed-weight convergence, and MNWATV/NWATV reconstruction guarantees. -/
+theorem thorax_fem1024_cem_sensitivity_and_mnwatv {z : Fin 16 → ℝ}
+    (hz : ∀ m : Fin 16, 0 < z m)
+    {T : Fin 1024 → Set (WithLp 2 (ℝ × ℝ))} (hT_meas : ∀ q : Fin 1024, MeasurableSet (T q))
+    (hT_disj : Pairwise fun q₁ q₂ : Fin 1024 ↦ AEDisjoint volume (T q₁) (T q₂))
+    (hT_cov : (SetLike.coe thoraxDiskOpens) ≤ᵐ[volume] ⋃ q : Fin 1024, T q)
+    (Dx Dy : Matrix (Fin 1024) (Fin 1024) ℝ)
+    (hker : Matrix.HasJointTrivialKernel
+      (cemSensitivityMatrix (by omega : 4 ≤ 16) isLipschitzDomainWith_thoraxDiskOpens
+        isBounded_thoraxDiskOpens thoraxElectrodeCap z (fun _ ↦ (1 : ℝ))
+        aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens) 1 T)
+      (stackedDiff Dx Dy))
+    (B Ωtilde : Set (Fin 1024)) (lamB : ℝ) (k : ℕ) :
+    let S := cemSensitivityMatrix (by omega : 4 ≤ 16) isLipschitzDomainWith_thoraxDiskOpens
+      isBounded_thoraxDiskOpens thoraxElectrodeCap z (fun _ ↦ (1 : ℝ))
+      aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens) 1 T
+    let D := stackedDiff Dx Dy
+    let δV := thoraxPhantomVoltageDiff z k
+    let δV0 := cemVoltageDiffVec (by omega : 4 ≤ 16) isLipschitzDomainWith_thoraxDiskOpens
+      isBounded_thoraxDiskOpens thoraxElectrodeCap z (fun _ ↦ (1 : ℝ)) (fun _ ↦ (1 : ℝ))
+      aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens)
+      aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens) 1
+    let lam : ℝ := 5 * (10 : ℝ)⁻¹ ^ 13
+    let rho : ℝ := (10 : ℝ)⁻¹ ^ 10
+    let delta : ℝ := 1 / 100
+    let tol : ℝ := (10 : ℝ)⁻¹ ^ 5
+    let maxIter : ℕ := 20
+    let σ₀ : ℝ := 1
+    (∀ (δσ : Fin 1024 → ℝ) (p : Fin 208),
+      (S *ᵥ δσ) p =
+        -∫ x in (SetLike.coe thoraxDiskOpens),
+          piecewisePerturbation T δσ x *
+            ⟪W1p.gradient (neighboringPotential isLipschitzDomainWith_thoraxDiskOpens
+                isBounded_thoraxDiskOpens thoraxElectrodeCap z (fun _ ↦ (1 : ℝ))
+                aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens) 1
+                (nonAdjacentPair (by omega : 4 ≤ 16) p).1) x,
+              W1p.gradient (neighboringPotential isLipschitzDomainWith_thoraxDiskOpens
+                isBounded_thoraxDiskOpens thoraxElectrodeCap z (fun _ ↦ (1 : ℝ))
+                aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens) 1
+                (nonAdjacentPair (by omega : 4 ≤ 16) p).2) x⟫_ℝ) ∧
+    (∀ (δσ : Fin 1024 → ℝ) {σmin ε : ℝ} (hσmin : 0 < σmin) (hσmin1 : σmin ≤ 1)
+      (hε : 0 ≤ ε)
+      (hσ_lb : ∀ᵐ x ∂volume.restrict (SetLike.coe thoraxDiskOpens),
+        σmin ≤ 1 + piecewisePerturbation T δσ x)
+      (hdiff : ∀ᵐ x ∂volume.restrict (SetLike.coe thoraxDiskOpens),
+        |piecewisePerturbation T δσ x| ≤ ε)
+      (hσ_meas : AEStronglyMeasurable (fun x ↦ (1 : ℝ) + piecewisePerturbation T δσ x)
+        (volume.restrict (SetLike.coe thoraxDiskOpens)))
+      (hσ_bdd : ∃ M : ℝ, ∀ᵐ x ∂volume.restrict (SetLike.coe thoraxDiskOpens),
+        |(1 : ℝ) + piecewisePerturbation T δσ x| ≤ M)
+      (p : Fin 208),
+      let pair := nonAdjacentPair (by omega : 4 ≤ 16) p
+      let u₀Cem := neighboringCemSolution isLipschitzDomainWith_thoraxDiskOpens
+        isBounded_thoraxDiskOpens thoraxElectrodeCap z (fun _ ↦ (1 : ℝ))
+        aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens) 1
+      |(S *ᵥ δσ) p -
+          cemVoltageDiffVec (by omega : 4 ≤ 16) isLipschitzDomainWith_thoraxDiskOpens
+            isBounded_thoraxDiskOpens thoraxElectrodeCap z
+            (fun x ↦ (1 : ℝ) + piecewisePerturbation T δσ x) (fun _ ↦ (1 : ℝ))
+            hσ_meas hσ_bdd aestronglyMeasurable_const
+            (bdd_unitConductivity thoraxDiskOpens) 1 p| ≤
+        (‖u₀Cem pair.1‖ * ‖u₀Cem pair.2‖ /
+          (σmin * cemCoercivityConst isConnected_thoraxDiskOpens
+            isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens
+            thoraxElectrodeCap_pos_measure hz)) * ε ^ 2) ∧
+    ((sigmaUpdateMatrix S D rho).PosDef ∧ IsUnit (sigmaUpdateMatrix S D rho)) ∧
+    ((∀ zVec p y δσStar,
+        (∀ δσ, nwatvAugLag S D δV lam rho δσStar zVec p y ≤
+            nwatvAugLag S D δV lam rho δσ zVec p y) ↔
+          δσStar = sigmaUpdate S D δV rho zVec y) ∧
+      (∀ δσNext (p : Fin 2 × Fin 1024 → ℝ), (∀ idx, 0 ≤ p idx) → ∀ y zStar,
+        (∀ zVec, nwatvAugLag S D δV lam rho δσNext zStar p y ≤
+            nwatvAugLag S D δV lam rho δσNext zVec p y) ↔
+          zStar = zUpdate D lam rho δσNext p y)) ∧
+    (∀ (p : Fin 2 × Fin 1024 → ℝ), (∀ idx, 0 < p idx) →
+      ∀ s₀ : (Fin 1024 → ℝ) × (Fin 2 × Fin 1024 → ℝ) × (Fin 2 × Fin 1024 → ℝ),
+        Tendsto (fun n : ℕ ↦
+            Matrix.vecL2NormSq (((fixedWeightAdmmStep S D δV lam rho p)^[n + 1] s₀).2.1 -
+              D *ᵥ ((fixedWeightAdmmStep S D δV lam rho p)^[n + 1] s₀).1))
+          atTop (𝓝 0) ∧
+        Tendsto (fun n : ℕ ↦
+            Matrix.vecL2NormSq (((fixedWeightAdmmStep S D δV lam rho p)^[n + 1] s₀).2.1 -
+              ((fixedWeightAdmmStep S D δV lam rho p)^[n] s₀).2.1))
+          atTop (𝓝 0)) ∧
+    (δV0 = 0 ∧
+      mnwatvReconstruct S Dx Dy B Ωtilde σ₀ δV0 lamB lam rho delta tol maxIter =
+        (fun _ ↦ 1) ∧
+      nwatvReconstruct S Dx Dy σ₀ δV0 lam rho delta tol maxIter = (fun _ ↦ 1)) := by
+  intro S D δV δV0 lam rho delta tol maxIter σ₀
+  have hlam : 0 < lam := by norm_num [lam]
+  have hrho : 0 < rho := by norm_num [rho]
+  have hδV0 : δV0 = 0 := cemVoltageDiffVec_self ..
+  refine ⟨fun δσ p ↦ ?_,
+    fun δσ σmin ε hσmin hσmin1 hε hσ_lb hdiff hσ_meas hσ_bdd p ↦ ?_,
+    ⟨sigmaUpdateMatrix_posDef hker hrho, isUnit_sigmaUpdateMatrix hker hrho⟩,
+    ⟨fun zVec p y δσStar ↦
+        isMin_nwatvAugLag_sigma_iff_eq_sigmaUpdate hker δV lam hrho zVec p y δσStar,
+      fun δσNext p hp y zStar ↦
+        isMin_nwatvAugLag_z_iff_eq_zUpdate S D δV hlam.le hrho δσNext hp y zStar⟩,
+    fun p hp s₀ ↦
+      ⟨tendsto_fixedWeightAdmmStep_primal_residual_zero hker δV hlam hrho hp s₀,
+        tendsto_fixedWeightAdmmStep_dual_step_zero hker δV hlam hrho hp s₀⟩,
+    ⟨hδV0, ?_, ?_⟩⟩
+  · simpa only [neg_mul, inv_one, one_mul] using cemSensitivityMatrix_mulVec_apply
+      (by omega : 4 ≤ 16) isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens
+      thoraxElectrodeCap z (fun _ ↦ (1 : ℝ)) aestronglyMeasurable_const
+      (bdd_unitConductivity thoraxDiskOpens) hT_meas hT_disj hT_cov 1 δσ p
+  · have hbound := abs_cemSensitivityMatrix_mulVec_sub_voltageDiffVec_le (by omega : 4 ≤ 16)
+      isLipschitzDomainWith_thoraxDiskOpens isBounded_thoraxDiskOpens thoraxElectrodeCap z
+      (fun _ ↦ (1 : ℝ)) aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens)
+      hT_meas hT_disj hT_cov isConnected_thoraxDiskOpens thoraxElectrodeCap_pos_measure hz
+      δσ hσmin (hσ_meas := hσ_meas) (hσ_bdd := hσ_bdd) hσ_lb
+      (Filter.Eventually.of_forall fun _ ↦ hσmin1) hε hdiff one_ne_zero p
+    simpa only [abs_one, inv_one, one_mul, min_eq_left hσmin1] using hbound
+  · rw [hδV0]
+    exact mnwatvReconstruct_zero_voltage hker B Ωtilde σ₀ lamB lam hrho delta tol maxIter
+  · rw [hδV0]
+    exact nwatvReconstruct_zero_voltage hker σ₀ lam hrho delta tol maxIter
+
+private example :
+    let T : Fin 1024 → Set (WithLp 2 (ℝ × ℝ)) := fun q ↦
+      { x | -(1 / 10 : ℝ) + 2 * (q : ℝ) / 10240 ≤ x.fst ∧
+        x.fst < -(1 / 10 : ℝ) + 2 * ((q : ℝ) + 1) / 10240 }
+    let z : Fin 16 → ℝ := fun _ ↦ 1
+    let S := cemSensitivityMatrix (by omega : 4 ≤ 16) isLipschitzDomainWith_thoraxDiskOpens
+      isBounded_thoraxDiskOpens thoraxElectrodeCap z (fun _ ↦ (1 : ℝ))
+      aestronglyMeasurable_const (bdd_unitConductivity thoraxDiskOpens) 1 T
+    let D := stackedDiff (1 : Matrix (Fin 1024) (Fin 1024) ℝ) 0
+    (sigmaUpdateMatrix S D ((10 : ℝ)⁻¹ ^ 10)).PosDef ∧
+      IsUnit (sigmaUpdateMatrix S D ((10 : ℝ)⁻¹ ^ 10)) := by
+  intro T z S D
+  have hT_meas : ∀ q : Fin 1024, MeasurableSet (T q) := fun q ↦ by
+    let fx : WithLp 2 (ℝ × ℝ) → ℝ := fun x ↦ x.fst
+    have hfx : Continuous fx :=
+      continuous_fst.comp (WithLp.prodContinuousLinearEquiv 2 ℝ ℝ ℝ).continuous
+    have heq : T q = fx ⁻¹' Ico (-(1 / 10 : ℝ) + 2 * (q : ℝ) / 10240)
+        (-(1 / 10 : ℝ) + 2 * ((q : ℝ) + 1) / 10240) := by
+      ext x; simp [T, fx, mem_Ico]
+    rw [heq]
+    exact measurableSet_Ico.preimage hfx.measurable
+  have hT_disj : Pairwise fun q₁ q₂ : Fin 1024 ↦ AEDisjoint volume (T q₁) (T q₂) :=
+    fun q₁ q₂ hq ↦ Disjoint.aedisjoint <| Set.disjoint_left.mpr fun x hx₁ hx₂ ↦ by
+      simp only [T, Set.mem_ofPred_eq] at hx₁ hx₂
+      rcases Nat.lt_or_gt_of_ne (Fin.val_ne_of_ne hq) with hlt | hlt
+      · have hle : ((q₁ : ℝ) + 1) ≤ (q₂ : ℝ) := by exact_mod_cast hlt
+        linarith [hx₁.2, hx₂.1]
+      · have hle : ((q₂ : ℝ) + 1) ≤ (q₁ : ℝ) := by exact_mod_cast hlt
+        linarith [hx₂.2, hx₁.1]
+  have hT_cov : (SetLike.coe thoraxDiskOpens) ≤ᵐ[volume] ⋃ q : Fin 1024, T q := by
+    refine MeasureTheory.ae_subset.mpr ?_
+    rw [Set.sdiff_eq_empty.mpr ?_, measure_empty]
+    intro x hx; rw [SetLike.mem_coe, mem_thoraxDiskOpens_iff] at hx
+    have hnorm : ‖x‖ ^ 2 = x.fst ^ 2 + x.snd ^ 2 := by
+      rw [WithLp.prod_norm_sq_eq_of_L2, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
+    have hsq : x.fst ^ 2 + x.snd ^ 2 < (1 / 10 : ℝ) ^ 2 :=
+      hnorm ▸ (sq_lt_sq₀ (norm_nonneg _) (by norm_num)).mpr hx
+    have hx_bd : -(1 / 10 : ℝ) < x.fst ∧ x.fst < 1 / 10 :=
+      abs_lt_of_sq_lt_sq' (by nlinarith [sq_nonneg x.snd]) (by norm_num)
+    let u : ℝ := 5120 * (x.fst + 1 / 10)
+    have hu0 : 0 ≤ u := by dsimp [u]; linarith [hx_bd.1]
+    have hu1024 : u < 1024 := by dsimp [u]; linarith [hx_bd.2]
+    let n : ℕ := Nat.floor u
+    have hn_le : (n : ℝ) ≤ u := Nat.floor_le hu0
+    have hn_lt : u < (n : ℝ) + 1 := Nat.lt_floor_add_one u
+    exact Set.mem_iUnion.mpr ⟨⟨n, Nat.cast_lt.mp (hn_le.trans_lt hu1024)⟩,
+      ⟨by dsimp [u] at hn_le; linarith, by dsimp [u] at hn_lt; linarith⟩⟩
+  have hker : Matrix.HasJointTrivialKernel S D :=
+    Matrix.HasJointTrivialKernel.of_right_injective S fun u v huv ↦ funext fun q ↦ by
+      have hq := congr_fun huv (0, q)
+      simpa [D] using hq
+  exact (thorax_fem1024_cem_sensitivity_and_mnwatv (fun _ ↦ zero_lt_one)
+    hT_meas hT_disj hT_cov 1 0 hker ∅ Set.univ 1 1).2.2.1
 
 end ThoraxEndToEndPipeline
 

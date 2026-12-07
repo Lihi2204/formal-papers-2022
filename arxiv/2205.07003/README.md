@@ -1,5 +1,7 @@
 # Lean 4 Formalization: *An Optimal Distributed Algorithm with Operator Extrapolation for Stochastic Aggregative Games*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Tongyu Wang, Peng Yi, Jie Chen, *An Optimal Distributed Algorithm with Operator Extrapolation for Stochastic Aggregative Games*, `arXiv:2205.07003v1`, compiled TeX file `Automatica_OE_AggregativeGame_0301.tex`.

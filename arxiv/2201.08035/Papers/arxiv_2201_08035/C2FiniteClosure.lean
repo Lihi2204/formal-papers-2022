@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tipaluck Krityakierne, Thotsaporn Aek
    Thanatipanonda, "Ansatz in a Nutshell: A comprehensive step-by-step guide to polynomial,
-   $C$-finite, holonomic, and $C^2$-finite sequences", arXiv:2201.08035 (v1),
+   $C$-finite, holonomic, and $C^2$-finite sequences", arXiv:2201.08035 (v2),
    https://arxiv.org/abs/2201.08035. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.RingTheory.Localization.FractionRing
 This module formalizes the strict four-class inclusion hierarchy (Figure 1) and the closure
 properties of $C^2$-finite sequences (Section 3.5) from Tipaluck Krityakierne and Thotsaporn Aek
 Thanatipanonda, *"Ansatz in a Nutshell: A comprehensive step-by-step guide to polynomial,
-$C$-finite, holonomic, and $C^2$-finite sequences"* (`arXiv:2201.08035v1`), in Lean with standard
+$C$-finite, holonomic, and $C^2$-finite sequences"* (`arXiv:2201.08035v2`), in Lean with standard
 axioms.
 
 Over any characteristic-zero field `K`:

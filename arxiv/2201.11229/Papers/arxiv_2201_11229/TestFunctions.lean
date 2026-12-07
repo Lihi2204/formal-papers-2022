@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munirah Alotaibi, Mohamed Jleli, Maria
    Alessandra Ragusa, Bessem Samet, "On the absence of global weak solutions for a nonlinear
-   time-fractional Schr\"odinger equation", arXiv:2201.11229, https://arxiv.org/abs/2201.11229.
+   time-fractional Schr\"odinger equation", arXiv:2201.11229v1, https://arxiv.org/abs/2201.11229.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -62,7 +62,7 @@ Alotaibi, Jleli, Ragusa, and Samet (`arXiv:2201.11229`):
   - Section 3:
     - Space-time cylinder $Q_T = [a, T] \times \mathbb{R}^N$ and test-function space $\Phi_T$:
       `IsTestFunction`.
-    - Definition 3.1 (, equations `\eqref{ws1}`, `\eqref{ws2}`):
+    - Definition 3.1 (equations `(3.2)` and `(3.3)`):
       `IsGlobalWeakSolution`.
   - Section 4:
     - Spatial Laplacian and power rule: `laplacian`, `abs_laplacian_le`, `laplacian_pow`.
@@ -76,7 +76,7 @@ Alotaibi, Jleli, Ragusa, and Samet (`arXiv:2201.11229`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ContDiff ENNReal InnerProductSpace Topology
@@ -90,7 +90,7 @@ section SpatialLaplacian
 /-- Spatial Laplacian $\Delta \psi(x) = \sum_{i = 1}^N \partial_{e_i}^2 \psi(x)$ on
 `EuclideanSpace ℝ (Fin N)`, defined as the trace of the Hessian `fderiv ℝ (gradient ψ) x` in the
 standard orthonormal basis `EuclideanSpace.single i 1`. -/
-noncomputable def laplacian {N : ℕ} (ψ : EuclideanSpace ℝ (Fin N) → ℝ)
+@[expose] noncomputable def laplacian {N : ℕ} (ψ : EuclideanSpace ℝ (Fin N) → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   ∑ i : Fin N, inner ℝ (fderiv ℝ (gradient ψ) x (EuclideanSpace.single i 1))
     (EuclideanSpace.single i 1)
@@ -308,7 +308,7 @@ theorem exists_radial_cutoff_family (N : ℕ) :
       _ ≤ C / R ^ 2 := div_le_div_of_nonneg_right (le_max_right _ _) (sq_nonneg R)
 
 /-- Temporal cutoff profile $\eta(t) = t^{-1}\,\mu(t)$ for $t \in [a, T]$. -/
-noncomputable def etaProfile (a T κ t : ℝ) : ℝ := t⁻¹ * muProfile a T κ t
+@[expose] noncomputable def etaProfile (a T κ t : ℝ) : ℝ := t⁻¹ * muProfile a T κ t
 
 /-- Definitional unfolding of `etaProfile`. -/
 lemma etaProfile_def (a T κ t : ℝ) : etaProfile a T κ t = t⁻¹ * muProfile a T κ t := rfl
@@ -325,7 +325,7 @@ theorem etaProfile_nonneg {a T κ t : ℝ} (ha : 0 < a) (haT : a < T) (ht : t �
 
 /-- Separable space-time test function $\varphi(t, x) = \eta(t)\,\xi(x)^\ell$ used in the
 test-function blow-up argument. -/
-noncomputable def phiTest {N : ℕ} (a T κ : ℝ) (ℓ : ℕ)
+@[expose] noncomputable def phiTest {N : ℕ} (a T κ : ℝ) (ℓ : ℕ)
     (ξ : EuclideanSpace ℝ (Fin N) → ℝ) (q : ℝ × EuclideanSpace ℝ (Fin N)) : ℝ :=
   etaProfile a T κ q.1 * (ξ q.2) ^ ℓ
 
@@ -441,8 +441,13 @@ section WeakSolution
 
 /-- Admissible test function $\varphi \in \Phi_T$ on $Q_T = [a, T] \times \mathbb{R}^N$:
 $\varphi \in C^{1,2}_{t,x}(Q_T, \mathbb{R})$ with compact spatial support
-$\mathrm{supp}_x \varphi \subset\subset \mathbb{R}^N$. -/
-def IsTestFunction {N : ℕ} (a T : ℝ)
+$\mathrm{supp}_x \varphi \subset\subset \mathbb{R}^N$.
+Explicitly, $\varphi$ and $\partial_t \varphi$ are jointly continuous on
+$[a, T] \times \mathbb{R}^N$, $x \mapsto \varphi(t, x)$ is $C^2$ for every $t \in [a, T]$, and the
+first and second spatial Fréchet derivatives $D_x \varphi$ and $D_x^2 \varphi$ (equivalently all
+individual spatial partials $\partial_{x_i} \varphi$ and $\partial_{x_i} \partial_{x_j} \varphi$)
+are jointly continuous on $[a, T] \times \mathbb{R}^N$. -/
+@[expose] def IsTestFunction {N : ℕ} (a T : ℝ)
     (φ : ℝ × EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   ContinuousOn φ (Icc a T ×ˢ univ) ∧
   (∀ x, DifferentiableOn ℝ (fun t ↦ φ (t, x)) (Icc a T)) ∧
@@ -450,10 +455,95 @@ def IsTestFunction {N : ℕ} (a T : ℝ)
     (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦ derivWithin (fun t ↦ φ (t, q.2)) (Icc a T) q.1)
     (Icc a T ×ˢ univ) ∧
   (∀ t ∈ Icc a T, ContDiff ℝ 2 (fun x ↦ φ (t, x))) ∧
-  ContinuousOn (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦ laplacian (fun x ↦ φ (q.1, x)) q.2)
+  ContinuousOn
+    (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦ fderiv ℝ (fun x ↦ φ (q.1, x)) q.2)
+    (Icc a T ×ˢ univ) ∧
+  ContinuousOn
+    (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
+      fderiv ℝ (fun y ↦ fderiv ℝ (fun x ↦ φ (q.1, x)) y) q.2)
     (Icc a T ×ˢ univ) ∧
   ∃ K : Set (EuclideanSpace ℝ (Fin N)),
     IsCompact K ∧ ∀ t ∈ Icc a T, ∀ x ∉ K, φ (t, x) = 0
+
+/-- Joint continuity of every first spatial partial derivative $\partial_{x_i} \varphi$ on
+$Q_T = [a, T] \times \mathbb{R}^N$ for any $\varphi \in \Phi_T$. -/
+theorem IsTestFunction.continuousOn_partial_x {N : ℕ} {a T : ℝ}
+    {φ : ℝ × EuclideanSpace ℝ (Fin N) → ℝ} (hφ : IsTestFunction a T φ) (i : Fin N) :
+    ContinuousOn
+      (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
+        fderiv ℝ (fun x ↦ φ (q.1, x)) q.2 (EuclideanSpace.single i 1))
+      (Icc a T ×ˢ univ) :=
+  (ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single i 1)).continuous.comp_continuousOn
+    hφ.2.2.2.2.1
+
+/-- Joint continuity of every second spatial partial derivative
+$\partial_{x_i} \partial_{x_j} \varphi$ on $Q_T = [a, T] \times \mathbb{R}^N$ for any
+$\varphi \in \Phi_T$. -/
+theorem IsTestFunction.continuousOn_partial2_x {N : ℕ} {a T : ℝ}
+    {φ : ℝ × EuclideanSpace ℝ (Fin N) → ℝ} (hφ : IsTestFunction a T φ) (i j : Fin N) :
+    ContinuousOn
+      (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
+        fderiv ℝ (fun y ↦ fderiv ℝ (fun x ↦ φ (q.1, x)) y) q.2
+          (EuclideanSpace.single i 1) (EuclideanSpace.single j 1))
+      (Icc a T ×ˢ univ) :=
+  ((ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single j 1)).continuous.comp
+    (ContinuousLinearMap.apply ℝ (EuclideanSpace ℝ (Fin N) →L[ℝ] ℝ)
+      (EuclideanSpace.single i 1)).continuous).comp_continuousOn hφ.2.2.2.2.2.1
+
+/-- Joint continuity of the spatial Laplacian $\Delta_x \varphi$ on
+$Q_T = [a, T] \times \mathbb{R}^N$ for any $\varphi \in \Phi_T$. -/
+theorem IsTestFunction.continuousOn_laplacian {N : ℕ} {a T : ℝ}
+    {φ : ℝ × EuclideanSpace ℝ (Fin N) → ℝ} (hφ : IsTestFunction a T φ) :
+    ContinuousOn (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦ laplacian (fun x ↦ φ (q.1, x)) q.2)
+      (Icc a T ×ˢ univ) := by
+  let L : StrongDual ℝ (EuclideanSpace ℝ (Fin N)) →L[ℝ] EuclideanSpace ℝ (Fin N) :=
+    (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin N))).symm.toContinuousLinearMap
+  have hcongr : EqOn
+      (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦ laplacian (fun x ↦ φ (q.1, x)) q.2)
+      (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
+        ∑ i : Fin N, inner ℝ
+          (L (fderiv ℝ (fun y ↦ fderiv ℝ (fun x ↦ φ (q.1, x)) y) q.2
+            (EuclideanSpace.single i 1)))
+          (EuclideanSpace.single i 1))
+      (Icc a T ×ˢ univ) := by
+    intro q hq
+    have hcd : ContDiff ℝ 2 (fun x ↦ φ (q.1, x)) := hφ.2.2.2.1 q.1 hq.1
+    have hd1 : Differentiable ℝ (fun y ↦ fderiv ℝ (fun x ↦ φ (q.1, x)) y) :=
+      (hcd.fderiv_right (m := 1) le_rfl).differentiable one_ne_zero
+    have hgrad_eq : gradient (fun x ↦ φ (q.1, x)) =
+        fun y ↦ L (fderiv ℝ (fun x ↦ φ (q.1, x)) y) := by
+      ext y
+      simp [gradient, L]
+    have hfderiv_grad :
+        fderiv ℝ (gradient (fun x ↦ φ (q.1, x))) q.2 =
+          L.comp (fderiv ℝ (fun y ↦ fderiv ℝ (fun x ↦ φ (q.1, x)) y) q.2) := by
+      rw [hgrad_eq]
+      exact (L.hasFDerivAt.comp q.2 (hd1 q.2).hasFDerivAt).fderiv
+    simp [laplacian_def, hfderiv_grad]
+  have hterm : ∀ i : Fin N, ContinuousOn
+      (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
+        inner ℝ
+          (L (fderiv ℝ (fun y ↦ fderiv ℝ (fun x ↦ φ (q.1, x)) y) q.2
+            (EuclideanSpace.single i 1)))
+          (EuclideanSpace.single i 1))
+      (Icc a T ×ˢ univ) := fun i ↦
+    ((L.continuous.comp (ContinuousLinearMap.apply ℝ (EuclideanSpace ℝ (Fin N) →L[ℝ] ℝ)
+      (EuclideanSpace.single i 1)).continuous).comp_continuousOn hφ.2.2.2.2.2.1).inner
+      continuousOn_const
+  have hsum : ∀ s : Finset (Fin N), ContinuousOn
+      (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
+        ∑ i ∈ s, inner ℝ
+          (L (fderiv ℝ (fun y ↦ fderiv ℝ (fun x ↦ φ (q.1, x)) y) q.2
+            (EuclideanSpace.single i 1)))
+          (EuclideanSpace.single i 1))
+      (Icc a T ×ˢ univ) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simpa using (continuousOn_const : ContinuousOn (fun _ ↦ (0 : ℝ)) _)
+    | @insert i s his ih =>
+      simp_rw [Finset.sum_insert his]
+      exact (hterm i).add ih
+  exact ContinuousOn.congr (hsum Finset.univ) hcongr
 
 private lemma continuousOn_muProfile {a T κ : ℝ} (ha : 0 < a) (haT : a < T) (hκ : 0 < κ) :
     ContinuousOn (muProfile a T κ) (Icc a T) := by
@@ -614,7 +704,16 @@ theorem isTestFunction_phiTest {N : ℕ} {a T κ R : ℝ} {ℓ : ℕ}
       (continuousAt_inv₀ (ha.trans_le ht.1).ne').continuousWithinAt
     exact hinv_cont.mul (continuousOn_muProfile ha haT hκ0)
   have hξ_cont : Continuous ξ := hξ_cd.continuous
-  refine ⟨?_, ?_, ?_, ?_, ?_, Metric.closedBall 0 (2 * R), isCompact_closedBall _ _, ?_⟩
+  let ψ : EuclideanSpace ℝ (Fin N) → ℝ := fun y ↦ (ξ y) ^ ℓ
+  have hψ_cd : ContDiff ℝ ∞ ψ := hξ_cd.pow ℓ
+  have hψ_diff : Differentiable ℝ ψ := hψ_cd.differentiable (by simp)
+  have hψ_d1_cd : ContDiff ℝ 1 (fderiv ℝ ψ) :=
+    hψ_cd.fderiv_right (m := 1) (WithTop.coe_le_coe.mpr le_top)
+  have hψ_d1_cont : Continuous (fderiv ℝ ψ) := hψ_d1_cd.continuous
+  have hψ_d1_diff : Differentiable ℝ (fderiv ℝ ψ) := hψ_d1_cd.differentiable one_ne_zero
+  have hψ_d2_cont : Continuous (fderiv ℝ (fderiv ℝ ψ)) :=
+    hψ_d1_cd.continuous_fderiv one_ne_zero
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, Metric.closedBall 0 (2 * R), isCompact_closedBall _ _, ?_⟩
   · exact (heta_cont.comp continuousOn_fst fun _ (hq : _ ∈ Icc a T ×ˢ univ) ↦ hq.1).mul
       ((hξ_cont.pow ℓ).continuousOn.comp continuousOn_snd fun _ _ ↦ mem_univ _)
   · intro x
@@ -634,21 +733,37 @@ theorem isTestFunction_phiTest {N : ℕ} {a T κ R : ℝ} {ℓ : ℕ}
     exact (contDiff_phiTest_space a T κ ℓ hξ_cd t).of_le (WithTop.coe_le_coe.mpr le_top)
   · have hcongr : EqOn
         (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
-          laplacian (fun x ↦ phiTest a T κ ℓ ξ (q.1, x)) q.2)
-        (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
-          etaProfile a T κ q.1 * laplacian (fun y ↦ (ξ y) ^ ℓ) q.2)
-        (Icc a T ×ˢ univ) := fun q _ ↦ laplacian_phiTest a T κ ℓ ξ q.1 q.2
+          fderiv ℝ (fun x ↦ phiTest a T κ ℓ ξ (q.1, x)) q.2)
+        (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦ etaProfile a T κ q.1 • fderiv ℝ ψ q.2)
+        (Icc a T ×ˢ univ) := by
+      intro q _
+      dsimp only
+      have hphi_eq : (fun x ↦ phiTest a T κ ℓ ξ (q.1, x)) =
+          fun x ↦ etaProfile a T κ q.1 * ψ x := rfl
+      rw [hphi_eq]
+      exact ((hψ_diff q.2).hasFDerivAt.const_mul (etaProfile a T κ q.1)).fderiv
     refine ContinuousOn.congr ?_ hcongr
-    have hlap_cont : Continuous (laplacian (fun y ↦ (ξ y) ^ ℓ)) := by
-      have hpow_cd : ContDiff ℝ ∞ (fun y ↦ (ξ y) ^ ℓ) := hξ_cd.pow ℓ
-      have hgrad_cd : ContDiff ℝ 1 (gradient (fun y ↦ (ξ y) ^ ℓ)) :=
-        hpow_cd.gradient_right (m := 1) (WithTop.coe_le_coe.mpr le_top)
-      have hhess_cont : Continuous (fderiv ℝ (gradient (fun y ↦ (ξ y) ^ ℓ))) :=
-        hgrad_cd.continuous_fderiv one_ne_zero
-      unfold laplacian
-      fun_prop
-    exact (heta_cont.comp continuousOn_fst fun _ (hq : _ ∈ Icc a T ×ˢ univ) ↦ hq.1).mul
-      (hlap_cont.continuousOn.comp continuousOn_snd fun _ _ ↦ mem_univ _)
+    exact (heta_cont.comp continuousOn_fst fun _ (hq : _ ∈ Icc a T ×ˢ univ) ↦ hq.1).smul
+      (hψ_d1_cont.continuousOn.comp continuousOn_snd fun _ _ ↦ mem_univ _)
+  · have hcongr : EqOn
+        (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
+          fderiv ℝ (fun y ↦ fderiv ℝ (fun x ↦ phiTest a T κ ℓ ξ (q.1, x)) y) q.2)
+        (fun q : ℝ × EuclideanSpace ℝ (Fin N) ↦
+          etaProfile a T κ q.1 • fderiv ℝ (fderiv ℝ ψ) q.2)
+        (Icc a T ×ˢ univ) := by
+      intro q _
+      dsimp only
+      have hf1_eq : (fun y ↦ fderiv ℝ (fun x ↦ phiTest a T κ ℓ ξ (q.1, x)) y) =
+          fun y ↦ etaProfile a T κ q.1 • fderiv ℝ ψ y := by
+        ext y v
+        have hphi_eq : (fun x ↦ phiTest a T κ ℓ ξ (q.1, x)) =
+            fun x ↦ etaProfile a T κ q.1 * ψ x := rfl
+        rw [hphi_eq, ((hψ_diff y).hasFDerivAt.const_mul (etaProfile a T κ q.1)).fderiv]
+      rw [hf1_eq]
+      exact ((hψ_d1_diff q.2).hasFDerivAt.const_smul (etaProfile a T κ q.1)).fderiv
+    refine ContinuousOn.congr ?_ hcongr
+    exact (heta_cont.comp continuousOn_fst fun _ (hq : _ ∈ Icc a T ×ˢ univ) ↦ hq.1).smul
+      (hψ_d2_cont.continuousOn.comp continuousOn_snd fun _ _ ↦ mem_univ _)
   · intro t _ x hx
     have hx_supp : x ∉ tsupport ξ := fun h ↦ hx (hξ_supp h)
     have h0 : ξ x = 0 := image_eq_zero_of_notMem_tsupport hx_supp
@@ -661,10 +776,10 @@ $x \in \mathbb{R}^N$), $u(a, x) = f(x)$, if:
 (i) $u \in L^1_{\mathrm{loc}}([a, \infty) \times \mathbb{R}^N, \mathbb{C})$ and
     $(\ln(t/a))^\gamma |u|^p \in L^1_{\mathrm{loc}}([a, \infty) \times \mathbb{R}^N, \mathbb{R})$;
 (ii) for all $T > 0$ and all $\varphi \in \Phi_T$, the coupled real-imaginary weak identities
-    (3.4) and (3.5) hold with $r_\alpha = \cos(\pi \alpha / 2)$, $s_\alpha = \sin(\pi \alpha / 2)$,
-    $(u_1, u_2) = (\Re u, \Im u)$, $(f_1, f_2) = (\Re f, \Im f)$, and
-    $(\lambda_1, \lambda_2) = (\Re \lambda, \Im \lambda)$. -/
-def IsGlobalWeakSolution (N : ℕ) (a α : ℝ) (lam : ℂ) (γ p : ℝ)
+    `(3.2)` and `(3.3)` hold with $r_\alpha = \cos(\pi \alpha / 2)$,
+    $s_\alpha = \sin(\pi \alpha / 2)$, $(u_1, u_2) = (\Re u, \Im u)$,
+    $(f_1, f_2) = (\Re f, \Im f)$, and $(\lambda_1, \lambda_2) = (\Re \lambda, \Im \lambda)$. -/
+@[expose] def IsGlobalWeakSolution (N : ℕ) (a α : ℝ) (lam : ℂ) (γ p : ℝ)
     (f : EuclideanSpace ℝ (Fin N) → ℂ)
     (u : ℝ × EuclideanSpace ℝ (Fin N) → ℂ) : Prop :=
   LocallyIntegrableOn u (Ici a ×ˢ univ) ∧

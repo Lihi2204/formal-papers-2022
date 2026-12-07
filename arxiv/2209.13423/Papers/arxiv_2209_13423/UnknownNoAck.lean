@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianluca De Marco, Dariusz R. Kowalski,
    Grzegorz Stachowiak, "Deterministic non-adaptive contention resolution on a shared channel",
-   arXiv:2209.13423 (v1), https://arxiv.org/abs/2209.13423v1. Original paper copyright (c) 2022
+   arXiv:2209.13423 (v2), https://arxiv.org/abs/2209.13423v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Data.Fintype.Prod
 # Unknown Contention without Acknowledgments (`SPoRD`)
 
 This module formalizes Subsection 4.1 and Theorem 1.3 of De Marco, Kowalski, and Stachowiak
-(`arXiv:2209.13423v1`) on deterministic
+(`arXiv:2209.13423v2`) on deterministic
 non-adaptive contention resolution without acknowledgments (`no-ack`) when the contention size `k`
 is unknown, under standard Lean axioms.
 

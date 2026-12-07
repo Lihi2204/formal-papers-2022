@@ -543,7 +543,7 @@ end JointIntegralSmoothness
 
 section LocalBVPFamily
 
-/-- Parameter tuple `(t, ξ, Δ, ρ, y_bc)` for the nonlocal multipoint BVP `(\ref{eq2})`. -/
+/-- Parameter tuple `(t, ξ, Δ, ρ, y_bc)` for the nonlocal multipoint BVP `(1.2)`. -/
 abbrev BVPParam (k : ℕ) (m : Fin k → ℕ) :=
   (Fin k → ℝ) × ℝ × ℝ × ℝ × BoundaryVec k m
 
@@ -961,8 +961,8 @@ theorem contDiffAt_bvpInitJet {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     ContDiffAt ℝ 1 (bvpInitJet hn hk m hm hI hII hIII hx₀ ht₀ hξ₀ hΔ₀ hV γ₀) θ₀ :=
   ContDiffAt.contDiffAt_implicitFunction _ _ _
 
-/-- For `θ` in a neighborhood of `θ₀`, `bvpSol ... θ` solves `(\ref{eq1})` on `(a, b)` and
-satisfies the perturbed boundary conditions `(\ref{eq2})` at `θ`. -/
+/-- For `θ` in a neighborhood of `θ₀`, `bvpSol ... θ` solves `(1.1)` on `(a, b)` and
+satisfies the perturbed boundary conditions `(1.2)` at `θ`. -/
 theorem eventually_bvpSol_spec {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
     {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}

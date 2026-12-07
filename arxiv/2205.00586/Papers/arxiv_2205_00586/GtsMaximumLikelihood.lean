@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. H. Nzokem, V. T. Montshiwa, "Fitting
    Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach",
-   arXiv:2205.00586 (v1), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
+   arXiv:2205.00586 (v2), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ second-order necessary optimality conditions, strict origin and neighborhood pos
 canonical symmetric GTS benchmark density, and Fractional Fourier Transform (FRFT) quadrature
 density convergence from Section 3.2 and Section 4 of A. H. Nzokem and V. T. Montshiwa,
 *Fitting Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach*
-(`arXiv:2205.00586v1`).
+(`arXiv:2205.00586v2`).
 
 ## Main declarations
 
@@ -59,17 +59,17 @@ density convergence from Section 3.2 and Section 4 of A. H. Nzokem and V. T. Mon
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.2): `gtsParamDensity`,
+- `arXiv:2205.00586v2`, Section 3.2, Eq. (3.2): `gtsParamDensity`,
   `gtsLikelihood`, `gtsLogLikelihood`, `exp_gtsLogLikelihood`, `gtsDensity_symmetricHalf_zero_pos`,
   `exists_nhds_zero_gtsDensity_symmetricHalf_pos`.
-- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.3)--Eq. (3.5): `gtsSmoothDomain`,
+- `arXiv:2205.00586v2`, Section 3.2, Eq. (3.3)--Eq. (3.5): `gtsSmoothDomain`,
   `contDiffAt_gtsParamDensity`, `contDiffOn_gtsParamDensity`,
   `gtsScoreVec`, `gtsHessianMat`, `partialParam_gtsLogLikelihood_eq_gtsScoreVec`,
   `partialParam_gtsScore_eq_gtsHessianMat`, `isSymm_gtsHessianMat`,
   `gtsSecondOrderNecessary_of_isLocalMax`.
-- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.6): `gtsNewtonRaphsonStep`,
+- `arXiv:2205.00586v2`, Section 3.2, Eq. (3.6): `gtsNewtonRaphsonStep`,
   `gtsNewtonRaphsonSeq`, `gtsNewtonRaphsonStep_eq_self_iff`.
-- `arXiv:2205.00586v1`, Section 3.2 & Section 4, Table 2:
+- `arXiv:2205.00586v2`, Section 3.2 & Section 4, Table 2:
   `tendsto_truncatedGtsCharExpIntegral_atTop`, `exists_frftDensityGrid_tendsto_gtsDensity`,
   `GTSParams.exists_frftDensityGrid_tendsto_density`,
   `GTSParams.exists_frftDensityGrid_charExpRaw_tendsto_density`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyu Jiang, Jason Xu, "The Stochastic
-   Proximal Distance Algorithm", arXiv:2210.12277 (v1), https://arxiv.org/abs/2210.12277.
+   Proximal Distance Algorithm", arXiv:2210.12277 (v4), https://arxiv.org/abs/2210.12277.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Sequence Recurrences and Polynomial Rate Bounds (`arXiv:2210.12277v1`)
+# Sequence Recurrences and Polynomial Rate Bounds (`arXiv:2210.12277v4`)
 
 Deterministic sequence bounds and polynomial-stepsize recurrence estimates for
-*The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v1`).
+*The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v4`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Deterministic sequence bounds and polynomial-stepsize recurrence estimates for
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.12277v1`):
+Read against `main.tex` (`arXiv:2210.12277v4`):
 
 * `\label{lemma_bound}`: `seq_bound_of_mul_add_rec`.
 * `\label{finite_para}` (`\phi_\gamma` and lines 289–290): `phiRate`,

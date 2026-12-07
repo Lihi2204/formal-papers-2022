@@ -30,10 +30,10 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Quantitative Point-Count Bounds for `k = 15` (`arXiv:2202.04588v1`, Section 9)
+# Quantitative Point-Count Bounds for `k = 15` (`arXiv:2202.04588v2`, Section 9)
 
 Formalizes Section 9 ("A huge number of points") of Marco Buratti and Anamari Nakić,
-*"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`), under standard Lean axioms, analyzing
+*"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`), under standard Lean axioms, analyzing
 three successive constructions of super-regular Steiner `2-(v, 15, 1)` designs:
 
 1. **Case 1 (Main construction at `k = 15`)**: Composing the replicated Paley-plus-full-field
@@ -67,7 +67,7 @@ three successive constructions of super-regular Steiner `2-(v, 15, 1)` designs:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 9 (`L1296-L1363`): Case 1 (`L1304-L1316`), Case 2 (`L1318-L1334`), Case 3
     (`L1335-L1362`).
 

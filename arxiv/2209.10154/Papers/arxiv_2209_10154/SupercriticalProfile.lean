@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ruy Coimbra Charão and Ryo Ikehata, "Asymptotic profile of L^2-norm of solutions for wave
-equations with critical log-damping", arXiv:2209.10154 (v1), https://arxiv.org/abs/2209.10154.
+equations with critical log-damping", arXiv:2209.10154 (v2), https://arxiv.org/abs/2209.10154.
 Original paper copyright (c) 2022 Ruy Coimbra Charão and Ryo Ikehata, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -52,7 +52,7 @@ log-damped wave equation `u_tt - Δu + μ log(I + (-Δ)^{1/2}) u_t = 0`:
 
 ## Source correspondence
 
-From `arXiv:2209.10154v1` (`main.tex`):
+From `arXiv:2209.10154v2` (`main.tex`):
 - Section 1 & Section 3: `nuDiffProfile`.
 - Section 3: `chillHarauxE1`--`E6`,
   `ode_diffusive_sub_eq_chillHaraux`.

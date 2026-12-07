@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Regularized Minimal-Norm Solution via Singular Systems and Truncated Eigendecomposition
 
 Formalization of Section 4 (, lines 851–1170) and Section 5's noise
-scaling (, `\eqref{noise}`, lines 1184–1197) of `arXiv:2201.12054v1`:
+scaling (, `\eqref{noise}`, lines 1184–1197) of `arXiv:2201.12054v2`:
 * Singular system & Theorem 4.1 (, `\eqref{etaort}`, `\eqref{etaort2}`):
   `blockOrthoRiesz`, `blockOrthoCoeff`, `blockOrthoRiesz_eq_doubleSum`,
   `blockOrthoRiesz_singularSystem_of_posPrefix`, `minNormSol_eq_sum_blockOrthoRiesz_of_posCutoff`,

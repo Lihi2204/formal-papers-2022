@@ -346,7 +346,8 @@ def ECQ.evalSet (O : Finset ℕ) (s : Set GroundAtom) (T : TBox) : (ℕ → ℕ)
   | θ, .ex v φ => ∃ o ∈ O, φ.evalSet O s T (Function.update θ v o)
 
 theorem satisfiesStateSet_list {Δ : Type*} (I : Interpretation Δ) (s : State) :
-    I.satisfiesStateSet { a | a ∈ s } ↔ I.satisfiesState s := Iff.rfl
+    I.satisfiesStateSet { a | a ∈ s } ↔ I.satisfiesState s :=
+  (Iff.rfl : I.satisfiesStateSet { a | a ∈ s } ↔ I.satisfiesState s)
 
 theorem consistentSet_list (s : State) (T : TBox) :
     ConsistentSet { a | a ∈ s } T ↔ Consistent s T := Iff.rfl
@@ -829,7 +830,7 @@ theorem CompilationScheme.compile_def {Class : Set EKABDomain} (f : CompilationS
     CompilationScheme.compile f task = (
   ⟨f.fδ task.domain, task.objs ++ f.fo task.domain,
     f.fi (task.objs, task.init), f.fg (task.objs, task.goal)⟩
-) := rfl
+  ) := rfl
 
 theorem ECQ.evalSet_eq1 (O : Finset ℕ) (s : Set GroundAtom) (T : TBox) (x : ℕ → ℕ) (a : Atom) :
     ECQ.evalSet O s T x (ECQ.atom a) = (Atom.ground x a ∈ s) := rfl
@@ -872,7 +873,7 @@ theorem EKABTask.EffectFires_def (task : EKABTask) (s : Set GroundAtom) (g : EKA
   (∀ v ∈ e.vars, σ v ∈ task.objs.toFinset) ∧
   (∀ v, v ∉ e.vars → σ v = assignParams g.action.params g.args (fun _ => 0) v) ∧
   e.cond.evalSet task.objs.toFinset s task.domain.tbox σ
-) := rfl
+  ) := rfl
 
 theorem EKABTask.Executes_eq1 (task : EKABTask) (x x_1 : Set GroundAtom) :
     task.Executes x [] x_1 = (x_1 = x) := rfl
@@ -897,13 +898,13 @@ theorem EKABTask.WellFormed_def (task : EKABTask) :
         at_.consts ⊆ task.objs.toFinset ∧ at_.vars ⊆ act.params.toFinset ∪ e.vars.toFinset) ∧
       (∀ at_ ∈ e.del, at_.pred ∈ task.domain.preds ∧ at_.args.length = at_.pred.arity ∧
         at_.consts ⊆ task.objs.toFinset ∧ at_.vars ⊆ act.params.toFinset ∪ e.vars.toFinset))
-) := rfl
+  ) := rfl
 
 theorem EKABTask.apply_def (task : EKABTask) (s : Set GroundAtom) (g : EKABGroundStep) :
     EKABTask.apply task s g = (
   { α | (∃ e σ, task.EffectFires s g e σ ∧ ∃ at_ ∈ e.add, α = at_.ground σ) ∨
         (α ∈ s ∧ ∀ e σ, task.EffectFires s g e σ → ∀ at_ ∈ e.del, α ≠ at_.ground σ) }
-) := rfl
+  ) := rfl
 
 theorem GroundAtom.toAtom_def (a : GroundAtom) :
     GroundAtom.toAtom a = ⟨a.pred, a.args.map Term.const⟩ := rfl
@@ -924,7 +925,7 @@ theorem PDDLDomain.stratum_def (Δ : PDDLDomain) (p : PredSym) :
   match Δ.strataTable.find? (fun entry => entry.1 == p) with
   | some (_, k) => k
   | none => 0
-) := rfl
+  ) := rfl
 
 theorem PDDLTask.Applicable_def (task : PDDLTask) (s : Set GroundAtom) (g : PDDLGroundStep) :
     PDDLTask.Applicable task s g = (
@@ -933,7 +934,7 @@ theorem PDDLTask.Applicable_def (task : PDDLTask) (s : Set GroundAtom) (g : PDDL
   (∀ o ∈ g.args, o ∈ task.objs.toFinset) ∧
   g.action.pre.evalCW task.objs.toFinset (task.derivedModel s)
     (assignParams g.action.params g.args (fun _ => 0))
-) := rfl
+  ) := rfl
 
 theorem PDDLTask.EffectFires_def (task : PDDLTask) (s : Set GroundAtom) (g : PDDLGroundStep)
     (e : PDDLEffect) (σ : ℕ → ℕ) :
@@ -942,7 +943,7 @@ theorem PDDLTask.EffectFires_def (task : PDDLTask) (s : Set GroundAtom) (g : PDD
   (∀ v ∈ e.vars, σ v ∈ task.objs.toFinset) ∧
   (∀ v, v ∉ e.vars → σ v = assignParams g.action.params g.args (fun _ => 0) v) ∧
   e.cond.evalCW task.objs.toFinset (task.derivedModel s) σ
-) := rfl
+  ) := rfl
 
 theorem PDDLTask.Executes_eq1 (task : PDDLTask) (x x_1 : Set GroundAtom) :
     task.Executes x [] x_1 = (x_1 = x) := rfl
@@ -957,7 +958,7 @@ theorem PDDLTask.IsPlan_def (task : PDDLTask) (π : List PDDLGroundStep) :
     PDDLTask.IsPlan task π = (
   ∃ s', task.Executes { a | a ∈ task.init } π s' ∧
     task.goal.evalCW task.objs.toFinset (task.derivedModel s') (fun _ => 0)
-) := rfl
+  ) := rfl
 
 theorem PDDLTask.WellFormed_def (task : PDDLTask) :
     PDDLTask.WellFormed task = (
@@ -966,18 +967,18 @@ theorem PDDLTask.WellFormed_def (task : PDDLTask) :
   task.init.adom ⊆ task.objs.toFinset ∧
   task.goal.consts ⊆ task.objs.toFinset ∧
   ∀ a ∈ task.init, a.pred ∈ task.domain.basePreds
-) := rfl
+  ) := rfl
 
 theorem PDDLTask.apply_def (task : PDDLTask) (s : Set GroundAtom) (g : PDDLGroundStep) :
     PDDLTask.apply task s g = (
   { α | (∃ e σ, task.EffectFires s g e σ ∧ ∃ at_ ∈ e.add, α = at_.ground σ) ∨
         (α ∈ s ∧ ∀ e σ, task.EffectFires s g e σ → ∀ at_ ∈ e.del, α ≠ at_.ground σ) }
-) := rfl
+  ) := rfl
 
 theorem PDDLTask.derivedModel_def (task : PDDLTask) (s : Set GroundAtom) :
     PDDLTask.derivedModel task s = (
   task.domain.rules.evalStrata task.domain.stratum task.objs.toFinset s task.domain.numStrata
-) := rfl
+  ) := rfl
 
 theorem assignParams_eq1 (x : List ℕ) (x_1 : ℕ → ℕ) :
     assignParams [] x x_1 = x_1 := rfl
@@ -1145,5 +1146,331 @@ theorem serializeFO_eq9 (v : ℕ) (φ : FOFormula) :
     serializeFO (FOFormula.all v φ) =
         true :: false :: false :: false :: (frame (encNat v) ++ serializeFO φ) :=
   rfl
+
+/-! ### Full FO-Rule PDDL with Derived Predicates (Definition 2, `preliminaries.tex:151-192`) -/
+
+/-- A PDDL derived-predicate rule `P(x⃗) ← φ(x⃗)` with arbitrary FO formula body `φ`
+(`preliminaries.tex:169-170`). -/
+structure PDDLFORule where
+  /-- Head derived predicate `P ∈ P_der`. -/
+  headPred : PredSym
+  /-- Distinct head parameter variables `x⃗` of length `headPred.arity`. -/
+  headVars : List ℕ
+  /-- Rule body FO formula `φ(x⃗)` over `P ∪ P_der` with free variables in `x⃗`. -/
+  body : FOFormula
+  deriving DecidableEq, Repr
+
+/-- Constants occurring in a `PDDLFORule`. -/
+@[expose]
+def PDDLFORule.consts (r : PDDLFORule) : Finset ℕ :=
+  r.body.consts
+
+/-- **Definition 2 (Full FO-Rule PDDL Domain)** (`preliminaries.tex:151-173`):
+A PDDL domain description `(P, P_der, A, R)` whose derived-predicate rules `R` have arbitrary
+stratified FO bodies (under NNF polarity). -/
+structure PDDLFODomain where
+  /-- Base (action-modifiable) predicates `P`. -/
+  basePreds : List PredSym
+  /-- Derived predicates `P_der` (disjoint from `P`). -/
+  derPreds : List PredSym
+  /-- Actions `A`. -/
+  actions : List PDDLAction
+  /-- Stratified FO-body derived-predicate rules `R`. -/
+  rules : List PDDLFORule
+  /-- Number of strata. -/
+  numStrata : ℕ
+  /-- Finite stratum lookup table for predicates. -/
+  strataTable : List (PredSym × ℕ)
+  deriving DecidableEq, Repr
+
+/-- Look up the stratum assigned to a predicate in a `PDDLFODomain` (defaulting to `0`). -/
+@[expose]
+def PDDLFODomain.stratum (Δ : PDDLFODomain) (p : PredSym) : ℕ :=
+  match Δ.strataTable.find? (fun entry => entry.1 == p) with
+  | some (_, k) => k
+  | none => 0
+
+/-- Well-formedness and NNF stratification of a `PDDLFODomain` (`preliminaries.tex:154-173`). -/
+@[expose]
+def PDDLFODomain.WellFormed (Δ : PDDLFODomain) : Prop :=
+  (∀ p ∈ Δ.basePreds, p ∉ Δ.derPreds) ∧
+  (∀ a ∈ Δ.actions, ∀ e ∈ a.effs,
+    (∀ at_ ∈ e.add, at_.pred ∈ Δ.basePreds) ∧ (∀ at_ ∈ e.del, at_.pred ∈ Δ.basePreds)) ∧
+  (∀ r ∈ Δ.rules,
+    r.headPred ∈ Δ.derPreds ∧
+    r.headVars.length = r.headPred.arity ∧
+    r.headVars.Nodup ∧
+    r.body.freeVars ⊆ r.headVars.toFinset ∧
+    r.body.preds ⊆ (Δ.basePreds ++ Δ.derPreds).toFinset ∧
+    Δ.stratum r.headPred < Δ.numStrata ∧
+    ∀ qb ∈ r.body.nnfPredOccs true,
+      if qb.2 then Δ.stratum qb.1 ≤ Δ.stratum r.headPred
+      else Δ.stratum qb.1 < Δ.stratum r.headPred)
+
+/-- **Definition 2 (Full FO-Rule PDDL Task)** (`preliminaries.tex:174-180`). -/
+structure PDDLFOTask where
+  /-- Domain description `Δ`. -/
+  domain : PDDLFODomain
+  /-- Finite object set `O`. -/
+  objs : List ℕ
+  /-- Initial state `I`. -/
+  init : State
+  /-- Closed FO goal formula `G`. -/
+  goal : FOFormula
+  deriving DecidableEq, Repr
+
+/-- Well-formedness of a `PDDLFOTask`. -/
+@[expose]
+def PDDLFOTask.WellFormed (task : PDDLFOTask) : Prop :=
+  task.domain.WellFormed ∧
+  (∀ r ∈ task.domain.rules, r.consts ⊆ task.objs.toFinset) ∧
+  task.init.adom ⊆ task.objs.toFinset ∧
+  task.goal.consts ⊆ task.objs.toFinset ∧
+  ∀ a ∈ task.init, a.pred ∈ task.domain.basePreds
+
+/-- Monotone immediate-consequence operator for stratum `k` of FO-body rules `R` over `O`. -/
+@[expose]
+def stratumFOStep (R : List PDDLFORule) (stratum : PredSym → ℕ) (k : ℕ) (O : Finset ℕ)
+    (Mprev : Set GroundAtom) : Set GroundAtom →o Set GroundAtom where
+  toFun M := Mprev ∪ { a | ∃ r ∈ R, stratum r.headPred = k ∧
+    (∀ qb ∈ r.body.nnfPredOccs true, if qb.2 then stratum qb.1 ≤ k else stratum qb.1 < k) ∧
+    ∃ θ : ℕ → ℕ, (∀ v ∈ r.headVars, θ v ∈ O) ∧
+      r.body.evalCW O { x | if stratum x.pred < k then x ∈ Mprev else x ∈ M } θ ∧
+      a = ⟨r.headPred, r.headVars.map θ⟩ }
+  monotone' M₁ M₂ hM a ha := by
+    rcases ha with hp | ⟨r, hr, hstr, hocc, θ, hθ, hbody, rfl⟩
+    · exact Or.inl hp
+    · refine Or.inr ⟨r, hr, hstr, hocc, θ, hθ, ?_, rfl⟩
+      have hm := FOFormula.evalCW_mono_clamp O Mprev M₁ M₂ stratum k hM r.body true θ hocc
+      simp only [↓reduceIte] at hm
+      exact hm hbody
+
+/-- Stratum-by-stratum least Herbrand model of FO-body rules `R`. -/
+@[expose]
+def evalFOStrata (R : List PDDLFORule) (stratum : PredSym → ℕ) (O : Finset ℕ)
+    (base : Set GroundAtom) : ℕ → Set GroundAtom
+  | 0 => base
+  | k + 1 => OrderHom.lfp (stratumFOStep R stratum k O (evalFOStrata R stratum O base k))
+
+/-- Least Herbrand model `R(s)` for a `PDDLFOTask`. -/
+@[expose]
+def PDDLFOTask.derivedModel (task : PDDLFOTask) (s : Set GroundAtom) : Set GroundAtom :=
+  evalFOStrata task.domain.rules task.domain.stratum task.objs.toFinset s task.domain.numStrata
+
+/-- Whether ground step `g` is applicable in semantic state `s` for a `PDDLFOTask`. -/
+@[expose]
+def PDDLFOTask.Applicable (task : PDDLFOTask) (s : Set GroundAtom) (g : PDDLGroundStep) : Prop :=
+  g.action ∈ task.domain.actions ∧
+  g.args.length = g.action.params.length ∧
+  (∀ o ∈ g.args, o ∈ task.objs.toFinset) ∧
+  g.action.pre.evalCW task.objs.toFinset (task.derivedModel s)
+    (assignParams g.action.params g.args (fun _ => 0))
+
+/-- Effect firing condition for a `PDDLFOTask`. -/
+@[expose]
+def PDDLFOTask.EffectFires (task : PDDLFOTask) (s : Set GroundAtom) (g : PDDLGroundStep)
+    (e : PDDLEffect) (σ : ℕ → ℕ) : Prop :=
+  e ∈ g.action.effs ∧
+  (∀ v ∈ e.vars, σ v ∈ task.objs.toFinset) ∧
+  (∀ v, v ∉ e.vars → σ v = assignParams g.action.params g.args (fun _ => 0) v) ∧
+  e.cond.evalCW task.objs.toFinset (task.derivedModel s) σ
+
+/-- Application `s⟦g⟧` of a ground step `g` in a `PDDLFOTask`. -/
+@[expose]
+def PDDLFOTask.apply (task : PDDLFOTask) (s : Set GroundAtom) (g : PDDLGroundStep) :
+    Set GroundAtom :=
+  { α | (∃ e σ, task.EffectFires s g e σ ∧ ∃ at_ ∈ e.add, α = at_.ground σ) ∨
+        (α ∈ s ∧ ∀ e σ, task.EffectFires s g e σ → ∀ at_ ∈ e.del, α ≠ at_.ground σ) }
+
+/-- Execution of a sequence of ground steps in a `PDDLFOTask`. -/
+@[expose]
+def PDDLFOTask.Executes (task : PDDLFOTask) :
+    Set GroundAtom → List PDDLGroundStep → Set GroundAtom → Prop
+  | s, [], s' => s' = s
+  | s, g :: π, s' => task.Applicable s g ∧ task.Executes (task.apply s g) π s'
+
+/-- Whether `π` is a valid plan for `task : PDDLFOTask`. -/
+@[expose]
+def PDDLFOTask.IsPlan (task : PDDLFOTask) (π : List PDDLGroundStep) : Prop :=
+  ∃ s', task.Executes { a | a ∈ task.init } π s' ∧
+    task.goal.evalCW task.objs.toFinset (task.derivedModel s') (fun _ => 0)
+
+/-- Existence of a plan for `task : PDDLFOTask`. -/
+@[expose]
+def PDDLFOTask.HasPlan (task : PDDLFOTask) : Prop :=
+  ∃ π, task.IsPlan π
+
+/-- Encoding of `PDDLFORule`. -/
+@[expose]
+def encPDDLFORule : PDDLFORule ↪ List Bool :=
+  mkEnc (fun r => encPair encPredSym (encPair (encList encNat) encFOFormula)
+      (r.headPred, (r.headVars, r.body))) fun a b h => by
+    have h' := (encPair encPredSym (encPair (encList encNat) encFOFormula)).injective h
+    cases a; cases b
+    simp only [Prod.mk.injEq] at h'
+    rw [h'.1, h'.2.1, h'.2.2]
+
+/-- Encoding of `PDDLFODomain`. -/
+@[expose]
+def encPDDLFODomain : PDDLFODomain ↪ List Bool :=
+  mkEnc (fun d =>
+    encPair (encList encPredSym)
+      (encPair (encList encPredSym)
+        (encPair (encList encPDDLAction)
+          (encPair (encList encPDDLFORule)
+            (encPair encNat (encList (encPair encPredSym encNat))))))
+      (d.basePreds, (d.derPreds, (d.actions, (d.rules, (d.numStrata, d.strataTable))))))
+    fun a b h => by
+      have h' := (encPair (encList encPredSym)
+        (encPair (encList encPredSym)
+          (encPair (encList encPDDLAction)
+            (encPair (encList encPDDLFORule)
+              (encPair encNat (encList (encPair encPredSym encNat))))))).injective h
+      cases a; cases b
+      simp only [Prod.mk.injEq] at h'
+      rw [h'.1, h'.2.1, h'.2.2.1, h'.2.2.2.1, h'.2.2.2.2.1, h'.2.2.2.2.2]
+
+/-- Encoding of `PDDLFOTask`. -/
+@[expose]
+def encPDDLFOTask : PDDLFOTask ↪ List Bool :=
+  mkEnc (fun t =>
+    encPair encPDDLFODomain (encPair (encList encNat) (encPair encState encFOFormula))
+      (t.domain, (t.objs, (t.init, t.goal)))) fun a b h => by
+    have h' := (encPair encPDDLFODomain
+      (encPair (encList encNat) (encPair encState encFOFormula))).injective h
+    cases a; cases b
+    simp only [Prod.mk.injEq] at h'
+    rw [h'.1, h'.2.1, h'.2.2.1, h'.2.2.2]
+
+/-- **Definition 4 (for Full FO-Rule PDDL)** (`preliminaries.tex:303`):
+Compilation scheme from eKABs to full FO-rule PDDL with derived predicates. -/
+structure CompilationSchemeFO (Class : Set EKABDomain) where
+  /-- Domain translation `f_δ`. -/
+  fδ : EKABDomain → PDDLFODomain
+  /-- Additional objects `f_o`. -/
+  fo : EKABDomain → List ℕ
+  /-- Initial-state translation `f_i`. -/
+  fi : List ℕ × State → State
+  /-- Goal translation `f_g`. -/
+  fg : List ℕ × GroundAtom → FOFormula
+  /-- Induced PDDL task is well-formed on well-formed tasks in `Class`. -/
+  wf_preserved : ∀ task : EKABTask, task.WellFormed → task.domain ∈ Class →
+    (PDDLFOTask.mk (fδ task.domain) (task.objs ++ fo task.domain) (fi (task.objs, task.init))
+      (fg (task.objs, task.goal))).WellFormed
+  /-- Condition (A): plan existence equivalence. -/
+  plan_iff : ∀ task : EKABTask, task.WellFormed → task.domain ∈ Class →
+    (task.HasPlan ↔
+      (PDDLFOTask.mk (fδ task.domain) (task.objs ++ fo task.domain) (fi (task.objs, task.init))
+        (fg (task.objs, task.goal))).HasPlan)
+  /-- Condition (B1): `f_i` is polynomial-time computable. -/
+  fi_poly : ComputableInPolyTime fi (encPair (encList encNat) encState) encState
+  /-- Condition (B2): `f_g` is polynomial-time computable. -/
+  fg_poly : ComputableInPolyTime fg (encPair (encList encNat) encGroundAtom) encFOFormula
+
+/-- Induced task transformation `F(task)` of a `CompilationSchemeFO`. -/
+@[expose]
+def CompilationSchemeFO.compile {Class : Set EKABDomain} (f : CompilationSchemeFO Class)
+    (task : EKABTask) : PDDLFOTask :=
+  ⟨f.fδ task.domain, task.objs ++ f.fo task.domain,
+    f.fi (task.objs, task.init), f.fg (task.objs, task.goal)⟩
+
+/-- Polynomial size bound for `CompilationSchemeFO`. -/
+@[expose]
+def CompilationSchemeFO.IsPolynomial {Class : Set EKABDomain} (f : CompilationSchemeFO Class) :
+    Prop :=
+  ∃ c d : ℕ, ∀ Δ ∈ Class,
+    (encPDDLFODomain (f.fδ Δ)).length + (encList encNat (f.fo Δ)).length ≤
+      c * ((encEKABDomain Δ).length + 1) ^ d
+
+/-- Polynomial plan-size preservation for `CompilationSchemeFO`. -/
+@[expose]
+def CompilationSchemeFO.PreservesPlanSizePoly {Class : Set EKABDomain}
+    (f : CompilationSchemeFO Class) : Prop :=
+  ∃ c n k : ℕ, 0 < c ∧ 0 < n ∧ ∀ task : EKABTask, task.WellFormed → task.domain ∈ Class →
+    ∀ π, task.IsPlan π → ∃ π', (f.compile task).IsPlan π' ∧ π'.length ≤ c * π.length ^ n + k
+
+/-- Exact plan-size preservation for `CompilationSchemeFO`. -/
+@[expose]
+def CompilationSchemeFO.PreservesPlanSizeExact {Class : Set EKABDomain}
+    (f : CompilationSchemeFO Class) : Prop :=
+  ∃ k : ℕ, ∀ task : EKABTask, task.WellFormed → task.domain ∈ Class →
+    ∀ π, task.IsPlan π → ∃ π', (f.compile task).IsPlan π' ∧ π'.length ≤ π.length + k
+
+theorem PDDLFORule.consts_def (r : PDDLFORule) :
+    r.consts = r.body.consts := rfl
+
+theorem PDDLFODomain.stratum_def (Δ : PDDLFODomain) (p : PredSym) :
+    Δ.stratum p = (match Δ.strataTable.find? (fun entry => entry.1 == p) with
+      | some (_, k) => k
+      | none => 0) := rfl
+
+theorem PDDLFODomain.WellFormed_def (Δ : PDDLFODomain) :
+    Δ.WellFormed = (
+      (∀ p ∈ Δ.basePreds, p ∉ Δ.derPreds) ∧
+      (∀ a ∈ Δ.actions, ∀ e ∈ a.effs,
+        (∀ at_ ∈ e.add, at_.pred ∈ Δ.basePreds) ∧ (∀ at_ ∈ e.del, at_.pred ∈ Δ.basePreds)) ∧
+      (∀ r ∈ Δ.rules,
+        r.headPred ∈ Δ.derPreds ∧
+        r.headVars.length = r.headPred.arity ∧
+        r.headVars.Nodup ∧
+        r.body.freeVars ⊆ r.headVars.toFinset ∧
+        r.body.preds ⊆ (Δ.basePreds ++ Δ.derPreds).toFinset ∧
+        Δ.stratum r.headPred < Δ.numStrata ∧
+        ∀ qb ∈ r.body.nnfPredOccs true,
+          if qb.2 then Δ.stratum qb.1 ≤ Δ.stratum r.headPred
+          else Δ.stratum qb.1 < Δ.stratum r.headPred)) := rfl
+
+theorem PDDLFOTask.WellFormed_def (task : PDDLFOTask) :
+    task.WellFormed = (
+      task.domain.WellFormed ∧
+      (∀ r ∈ task.domain.rules, r.consts ⊆ task.objs.toFinset) ∧
+      task.init.adom ⊆ task.objs.toFinset ∧
+      task.goal.consts ⊆ task.objs.toFinset ∧
+      ∀ a ∈ task.init, a.pred ∈ task.domain.basePreds) := rfl
+
+theorem stratumFOStep_def (R : List PDDLFORule) (stratum : PredSym → ℕ) (k : ℕ) (O : Finset ℕ)
+    (Mprev M : Set GroundAtom) :
+    stratumFOStep R stratum k O Mprev M =
+      (Mprev ∪ { a | ∃ r ∈ R, stratum r.headPred = k ∧
+        (∀ qb ∈ r.body.nnfPredOccs true, if qb.2 then stratum qb.1 ≤ k else stratum qb.1 < k) ∧
+        ∃ θ : ℕ → ℕ, (∀ v ∈ r.headVars, θ v ∈ O) ∧
+          r.body.evalCW O { x | if stratum x.pred < k then x ∈ Mprev else x ∈ M } θ ∧
+          a = ⟨r.headPred, r.headVars.map θ⟩ }) := rfl
+
+theorem PDDLFOTask.derivedModel_def (task : PDDLFOTask) (s : Set GroundAtom) :
+    task.derivedModel s = evalFOStrata task.domain.rules task.domain.stratum
+      task.objs.toFinset s task.domain.numStrata := rfl
+
+theorem PDDLFOTask.Applicable_def (task : PDDLFOTask) (s : Set GroundAtom)
+    (g : PDDLGroundStep) :
+    task.Applicable s g = (
+      g.action ∈ task.domain.actions ∧
+      g.args.length = g.action.params.length ∧
+      (∀ o ∈ g.args, o ∈ task.objs.toFinset) ∧
+      g.action.pre.evalCW task.objs.toFinset (task.derivedModel s)
+        (assignParams g.action.params g.args (fun _ => 0))) := rfl
+
+theorem PDDLFOTask.EffectFires_def (task : PDDLFOTask) (s : Set GroundAtom)
+    (g : PDDLGroundStep) (e : PDDLEffect) (σ : ℕ → ℕ) :
+    task.EffectFires s g e σ = (
+      e ∈ g.action.effs ∧
+      (∀ v ∈ e.vars, σ v ∈ task.objs.toFinset) ∧
+      (∀ v, v ∉ e.vars → σ v = assignParams g.action.params g.args (fun _ => 0) v) ∧
+      e.cond.evalCW task.objs.toFinset (task.derivedModel s) σ) := rfl
+
+theorem PDDLFOTask.apply_def (task : PDDLFOTask) (s : Set GroundAtom) (g : PDDLGroundStep) :
+    task.apply s g =
+      { α | (∃ e σ, task.EffectFires s g e σ ∧ ∃ at_ ∈ e.add, α = at_.ground σ) ∨
+            (α ∈ s ∧ ∀ e σ, task.EffectFires s g e σ → ∀ at_ ∈ e.del, α ≠ at_.ground σ) } :=
+  rfl
+
+theorem PDDLFOTask.IsPlan_def (task : PDDLFOTask) (π : List PDDLGroundStep) :
+    task.IsPlan π = (∃ s', task.Executes { a | a ∈ task.init } π s' ∧
+      task.goal.evalCW task.objs.toFinset (task.derivedModel s') (fun _ => 0)) := rfl
+
+theorem CompilationSchemeFO.compile_def {Class : Set EKABDomain} (f : CompilationSchemeFO Class)
+    (task : EKABTask) :
+    f.compile task = ⟨f.fδ task.domain, task.objs ++ f.fo task.domain,
+      f.fi (task.objs, task.init), f.fg (task.objs, task.goal)⟩ := rfl
 
 end Papers.arxiv_2203_09361

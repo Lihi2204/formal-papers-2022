@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ruy Coimbra Charão and Ryo Ikehata, "Asymptotic profile of L^2-norm of solutions for wave
-equations with critical log-damping", arXiv:2209.10154 (v1), https://arxiv.org/abs/2209.10154.
+equations with critical log-damping", arXiv:2209.10154 (v2), https://arxiv.org/abs/2209.10154.
 Original paper copyright (c) 2022 Ruy Coimbra Charão and Ryo Ikehata, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -75,7 +75,7 @@ in the asymptotic analysis of wave equations with critical logarithmic damping.
 
 ## Source correspondence
 
-From arXiv:2209.10154v1 (R. C. Charão and R. Ikehata):
+From arXiv:2209.10154v2 (R. C. Charão and R. Ikehata):
 * `Papers.arxiv_2209_10154.lemma1_lowFreq_integral` formalizes `\label{lemma1}` (Lemma 2.1).
 * `Papers.arxiv_2209_10154.lemma2_highFreq_integral_upper`,
   `Papers.arxiv_2209_10154.lemma2_highFreq_integral_sharp`, and
@@ -89,7 +89,7 @@ From arXiv:2209.10154v1 (R. C. Charão and R. Ikehata):
 
 ## Formalization Notes
 
-In `arXiv:2209.10154v1`, Lemma 2.2 states the two-sided equivalence
+In `arXiv:2209.10154v2`, Lemma 2.2 states the two-sided equivalence
 `∫_δ^∞ (1 + r) ^ (-μ * t) * r ^ p dr ~ exp (-α * t)` as `t → ∞` for some `α > 0`. In fact, the
 exact large-`t` order is `t⁻¹ * (1 + δ) ^ (-μ * t) = t⁻¹ * exp (-μ * log (1 + δ) * t)`
 (`Papers.arxiv_2209_10154.lemma2_highFreq_integral_sharp`), so no pure exponential `exp (-α * t)`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -21,53 +21,57 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 # Armijo Backtracking and Periodic Renewals in Federated Least Squares
 
 Formalization of Armijo backtracking step-size tuning and periodic Hessian-eigenvector renewals
-for federated least squares (`arXiv:2202.05800v1`, `section_4.tex`):
+for federated least squares (`arXiv:2202.05800v2`, `section_4.tex`):
 
-1. **Armijo backtracking in federated least squares** (,
-   , , ,
-   , , Remark 6): `fedLSApprox`,
-   `quadCost_sub_smul_precond_eq`, `lsArmijoStepCandidate`, `smul_fedAvgMatrix_le_fedLSApprox`,
+1. **Armijo backtracking in federated least squares** (`JMLR/section_4.tex:22–61`, Lemma 4,
+   Corollary 5, Remark 6): `fedLSApprox`, `quadCost_sub_smul_precond_eq`,
+   `lsArmijoStepCandidate`, `smul_fedAvgMatrix_le_fedLSApprox`,
    `armijoCond_lsArmijoStepCandidate`, `armijoLS_rho_gt_tailEig_counterexample`,
    `div_two_lt_armijoBacktrackingStep_fedLSGlobalApprox`, `armijoCond_cvxGlobalApprox_one`,
    `armijoBacktracking_lsRhoStar_lt_half_counterexample`, `remark6_quadCost_eigenmode`, and
    `armijoBacktrackingStep_cvxGlobalApprox_eq_one`.
-2. **SHED-LS with periodic renewals**:
+2. **SHED-LS with periodic renewals** (`JMLR/section_4.tex:63–102`, Algorithm 3, Lemma 7):
    `periodicRenewalSet`, `lastRenewal_periodicRenewalSet`, `shedLSPeriodicTrajectory`,
    `shedLSPeriodicTransition`, `matrixRightProductLyapunovExp_shedLSPeriodicTransition`,
    `shedLSPeriodicCycleBound`, `scalarProductLyapunovBound_shedLSPeriodic_const_one`,
+   `rootConvergenceFactor_shedLSPeriodic_const_one_le`,
    `convergesRLinearlyTo_shedLSPeriodicTrajectory`, `shedLSPeriodicCycleBound_dim_eq_zero`, and
    `witnessFedPair3D_cycleBounds`.
 
 ## Source correspondence
 
-* `section_4.tex:22–61` (, ,
-  , , ,
+* `JMLR/section_4.tex:22–61` (Lemma 4, Eqs. (18)–(21), Corollary 5,
   Remark 6 — `g = ρStar • v_q` giving `p = v_q` and decrease `lsMinEig / 2`):
   Section `ArmijoLeastSquares`.
-* `section_4.tex:63–102`: Section `PeriodicLeastSquares`.
+* `JMLR/section_4.tex:63–102` (Algorithm 3, Eqs. (22)–(25), Lemma 7):
+  Section `PeriodicLeastSquares`.
 
 ## Formalization Notes
 
-* **`section_4.tex:22–52` (,  in
-  `arXiv:2202.05800v1`)**: in `section_4.tex:50`, head diagonal entries ($k < q_t^{(i)}$) of
+* **`JMLR/section_4.tex:22–52` (Lemma 4 in `arXiv:2202.05800v2`)**: in `section_4.tex:50`, head
+  diagonal entries ($k < q_t^{(i)}$) of
   $\hat{\boldsymbol{\Lambda}}_t^{(i)} - \eta_t \boldsymbol{\Lambda}_t^{(i)}$ equal
   $(1 - \eta_t)\lambda_k^{(i)}$, nonnegative iff $\eta_t \le 1$. When
-  $\rho_t^{(i)} \le \lambda_{q_t^{(i)}+1}^{(i)}$, (\ref{eq:conditionSS}) gives $\eta_t \le 1$
+  $\rho_t^{(i)} \le \lambda_{q_t^{(i)}+1}^{(i)}$, Eq. (19) gives $\eta_t \le 1$
   (`armijoCond_lsArmijoStepCandidate`); for $\rho_t^{(i)} > \lambda_{q_t^{(i)}+1}^{(i)}$ with
-  $q_t^{(i)} \ge 1$, (\ref{eq:conditionSS}) gives $\eta_t > 1$ and can fail Armijo for all
+  $q_t^{(i)} \ge 1$, Eq. (19) gives $\eta_t > 1$ and can fail Armijo for all
   $\alpha \in (0, 1/2)$ (`armijoLS_rho_gt_tailEig_counterexample`). Adding $\eta_t \le 1$ when
   $q_t^{(i)} \ge 1$ restores the general Loewner bound (`smul_fedAvgMatrix_le_fedLSApprox`).
-* **`section_4.tex:53–58` (, Part 1 in `arXiv:2202.05800v1`)**:
+* **`JMLR/section_4.tex:53–58` (Corollary 5, Part 1 in `arXiv:2202.05800v2`)**:
   for $\rho_t^{(i)} = \rho_t^{(i)*}$, every $\eta \in (0, 1/2]$ satisfies Armijo
-  (`armijoCond_fedLSGlobalApprox_of_le_half`), and Algorithm  returns
+  (`armijoCond_fedLSGlobalApprox_of_le_half`), and Algorithm 3 / backtracking returns
   $\bar{\eta}_t \ge 1/2$ whenever $1/2 = \beta^m$
   (`half_le_armijoBacktrackingStep_fedLSGlobalApprox_of_pow`). For arbitrary $\beta \in (0, 1)$,
   the grid $\{\beta^k\}_{k \ge 0}$ can skip past $1/2$ (`9/25 < 1/2` at $\beta = 3/5$,
   `armijoBacktracking_lsRhoStar_lt_half_counterexample`), while $\bar{\eta}_t > \beta / 2$ holds
   universally (`div_two_lt_armijoBacktrackingStep_fedLSGlobalApprox`).
+* **`JMLR/section_4.tex:65–70, 94` (Algorithm 3 `periodicRenewalSet`)**: in 0-indexed `ℕ`,
+  `periodicRenewalSet T = {t : ℕ | t % T = 0}` places renewals at `0, T, 2T, ...` so that every
+  block has exact length `T` and `c_{k + T} = c_k` holds for all `k : ℕ` (matching
+  `section_4.tex:94`), whereas `section_4.tex:68` writes `1, T, 2T, ...` in 1-indexed notation.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -79,6 +83,7 @@ open scoped ENNReal MatrixOrder Matrix.Norms.L2Operator RealInnerProductSpace To
 section ArmijoLeastSquares
 
 /-- Global federated least-squares preconditioner for arbitrary tail parameters `ρ`. -/
+@[expose]
 noncomputable def fedLSApprox {M n : ℕ} (H : Fin M → Matrix (Fin n) (Fin n) ℝ)
     (hH : ∀ i, (H i).PosDef) (ρ : Fin M → ℝ) (q : Fin M → ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   fedAvgMatrix (fun i ↦ spectralTruncApprox (H i) (hH i) (ρ i) (q i))
@@ -195,6 +200,7 @@ theorem armijoCond_quadCost_of_smul_le {n : ℕ} {Hbar Hhat : Matrix (Fin n) (Fi
   linarith
 
 /-- Candidate federated least-squares step size $\min_i \rho_i / \lambda_{q_i+1}^{(i)}$. -/
+@[expose]
 noncomputable def lsArmijoStepCandidate {M n : ℕ} [NeZero M] [NeZero n]
     (H : Fin M → Matrix (Fin n) (Fin n) ℝ) (hH : ∀ i, (H i).PosDef)
     (ρ : Fin M → ℝ) (q : Fin M → ℕ) : ℝ :=
@@ -516,6 +522,7 @@ private lemma eigenvalues₀_fin3_of_quad_eq_zero {A : Matrix (Fin 3) (Fin 3) �
   all_goals first | exact ⟨h0, h1, h2⟩ | (exfalso; linarith)
 
 /-- Explicit non-diagonal SPD `3 × 3` matrix with eigenvalues `100, 100, 1`. -/
+@[expose]
 noncomputable def witnessMat3D : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![100, 0, 0], ![0, 101 / 2, 99 / 2], ![0, 99 / 2, 101 / 2]]
 
@@ -736,6 +743,7 @@ end ArmijoLeastSquares
 section PeriodicLeastSquares
 
 /-- Periodic Hessian-renewal index set `{t : ℕ | t % T = 0}`. -/
+@[expose]
 def periodicRenewalSet (T : ℕ) : Set ℕ := {t : ℕ | t % T = 0}
 
 /-- Definitional expansion of `periodicRenewalSet`. -/
@@ -814,6 +822,7 @@ theorem shedEEPCount_periodicRenewalSet_const_one {M T : ℕ} (hT : 0 < T) (t : 
         succ_mod_eq_of_ne_zero hT ht]
 
 /-- Parameter iterate trajectory generated by periodic-renewal SHED-LS starting from `θ₀`. -/
+@[expose]
 noncomputable def shedLSPeriodicTrajectory {M n : ℕ} [NeZero n]
     (H : Fin M → Matrix (Fin n) (Fin n) ℝ) (hH : ∀ i, (H i).PosDef)
     (θStar : EuclideanSpace ℝ (Fin n)) (fStar : ℝ) (T : ℕ) (d : ℕ → Fin M → ℕ)
@@ -841,6 +850,7 @@ theorem shedLSPeriodicTrajectory_succ {M n : ℕ} [NeZero n] (H : Fin M → Matr
         (shedLSPeriodicTrajectory H hH θStar fStar T d θ₀ t) := rfl
 
 /-- State-transition matrix at step `k` of periodic SHED-LS. -/
+@[expose]
 noncomputable def shedLSPeriodicTransition {M n : ℕ} [NeZero n]
     (H : Fin M → Matrix (Fin n) (Fin n) ℝ) (hH : ∀ i, (H i).PosDef)
     (T : ℕ) (d : ℕ → Fin M → ℕ) (k : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -929,6 +939,7 @@ theorem matrixProductLyapunovExp_shedLSPeriodicTransition_le {M n : ℕ} [NeZero
     (fun _ ↦ l2_opNorm_one_sub_fedLSGlobalApprox_inv_mul_le H hH _)
 
 /-- Closed-form cycle geometric-mean contraction bound for unit-increment periodic SHED-LS. -/
+@[expose]
 noncomputable def shedLSPeriodicCycleBound {M n : ℕ} [NeZero n]
     (H : Fin M → Matrix (Fin n) (Fin n) ℝ) (hH : ∀ i, (H i).PosDef) (T : ℕ) : ℝ :=
   (∏ k ∈ Finset.range T, fedLSContraction H hH (fun _ ↦ k + 1)) ^ (1 / (T : ℝ))
@@ -964,6 +975,17 @@ theorem matrixProductLyapunovExp_shedLSPeriodic_const_one_le {M n : ℕ} [NeZero
       ENNReal.ofReal (shedLSPeriodicCycleBound H hH T) :=
   (matrixProductLyapunovExp_shedLSPeriodicTransition_le H hH T (fun _ _ ↦ 1)).trans_eq
     (scalarProductLyapunovBound_shedLSPeriodic_const_one H hH hT)
+
+/-- Root-convergence-factor upper bound for unit-increment periodic SHED-LS (`0 < T`). -/
+theorem rootConvergenceFactor_shedLSPeriodic_const_one_le {M n : ℕ} [NeZero M] [NeZero n]
+    (H : Fin M → Matrix (Fin n) (Fin n) ℝ) (hH : ∀ i, (H i).PosDef)
+    (θStar : EuclideanSpace ℝ (Fin n)) (fStar : ℝ) {T : ℕ} (hT : 0 < T)
+    (θ₀ : EuclideanSpace ℝ (Fin n)) :
+    Optimization.rootConvergenceFactor
+        (shedLSPeriodicTrajectory H hH θStar fStar T (fun _ _ ↦ 1) θ₀) θStar ≤
+      ENNReal.ofReal (shedLSPeriodicCycleBound H hH T) :=
+  (rootConvergenceFactor_shedLSPeriodicTrajectory_le H hH θStar fStar T _ θ₀).trans
+    (matrixProductLyapunovExp_shedLSPeriodic_const_one_le H hH hT)
 
 /-- `shedLSPeriodicCycleBound H hH T` is nonnegative. -/
 theorem shedLSPeriodicCycleBound_nonneg {M n : ℕ} [NeZero M] [NeZero n]

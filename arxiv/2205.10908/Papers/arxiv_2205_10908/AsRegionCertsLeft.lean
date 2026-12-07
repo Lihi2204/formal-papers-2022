@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_10908.Counterexamples
 
 Pure-rational interval certificates (`GSegCert`) and chain verifiers covering the left, top,
 inner vertical, lower-right horizontal, and right boundary segments of the L-shaped separator
-in Remark `\label{remark:connect}` of `arXiv:2205.10908v1`.
+in Remark `\label{remark:connect}` of `arXiv:2205.10908v2`.
 -/
 
 @[expose] public section

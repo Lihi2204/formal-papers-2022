@@ -1,5 +1,7 @@
 # Conic Frameworks Infinitesimal Rigidity (`arXiv:2207.03310v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Conic Frameworks Infinitesimal Rigidity* by Colin Cros,
 Pierre-Olivier Amblard, Christophe Prieur, and Jean-François Da Rocha (`arXiv:2207.03310v1`,
 2022-07-07).

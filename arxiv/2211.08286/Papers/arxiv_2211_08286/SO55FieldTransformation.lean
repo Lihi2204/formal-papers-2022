@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Sun, "U-duality and Courant Algebroid
-   in Exceptional Field Theory", arXiv:2211.08286 (v1), https://arxiv.org/abs/2211.08286.
+   in Exceptional Field Theory", arXiv:2211.08286 (v2), https://arxiv.org/abs/2211.08286.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 # `SO(5,5)` Generalized Metric, Courant Anchor Mapping, and Non-Geometric U-Dual Frames
 
 Complete formalization of Section 5 of Rui Sun, *U-duality and Courant Algebroid in Exceptional
-Field Theory* (`arXiv:2211.08286v1`), under standard Lean axioms:
+Field Theory* (`arXiv:2211.08286v2`), under standard Lean axioms:
 1. 16D extended spinor carrier `SO55Index` (`5 + 10 + 1 = 16`), 5D Levi-Civita duals
    `so55DualBivector` and `so55DualOneForm`, vielbein metric `so55MetricFromVielbein`, and section
    reduction `sum_so55Index_of_winding_zero`.

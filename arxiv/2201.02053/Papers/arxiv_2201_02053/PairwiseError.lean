@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Qiang Li, Miaowen Wen, Ertugrul Basar,
    George C. Alexandropoulos, Kyeong Jin Kim, H. Vincent Poor, "Channel Estimation and Multipath
    Diversity Reception for RIS-Empowered Broadband Wireless Systems Based on Cyclic-Prefixed
-   Single-Carrier Transmission", arXiv:2201.02053 (v1), https://arxiv.org/abs/2201.02053.
+   Single-Carrier Transmission", arXiv:2201.02053 (v2), https://arxiv.org/abs/2201.02053.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Transforms
 /-!
 # Pairwise Error Probability and Active-Tap Spectral Decomposition
 
-Formalizes Section III-A of Li et al. (`arXiv:2201.02053v1`): the maximum-likelihood (ML)
+Formalizes Section III-A of Li et al. (`arXiv:2201.02053v2`): the maximum-likelihood (ML)
 pairwise error metric expansion under imperfect and perfect channel state information (CSI),
 exact Gaussian $Q$-function conditional pairwise error probabilities (PEPs) both in quadratic-form
 and direct ML-detector formulations, the active-tap column submatrix and Gram matrix, and unitary

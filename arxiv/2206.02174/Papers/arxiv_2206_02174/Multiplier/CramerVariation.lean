@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ the existence and uniqueness of real Euler–Lagrange multipliers `(W, γ)` for 
 `ω ∈ maximizerSet μ ν lam`, as well as the unconstrained-mass reduction `γ = 0` when
 `(∫_Π ω) < ν`, for Section 4 (`\label{sect3}`) of Shanfa Lai, Guolin Qin, and Weicheng Zhan,
 *Existence and Stability of the Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations*
-(`main.tex`, `arXiv:2206.02174v1`), proved under standard Lean
+(`main.tex`, `arXiv:2206.02174v2`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 4 / `\label{sect3}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 4 / `\label{sect3}`):
   - Proof of Lemma `4.1` (`\label{lm3.1}`, lines 772–814, 826–835):
     `exists_euler_lagrange_raw_and_unique`.
   - Proof of Lemma `4.2` (`\label{lm3.2}`, lines 866–874):

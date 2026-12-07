@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2208.09373`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Zeev Nutov's paper on minimum-power $k$ edge-disjoint
 $st$-paths (`arXiv:2208.09373`), proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ $st$-paths (`arXiv:2208.09373`), proved unconditionally under standard Lean axio
 - **Title**: *A $2\sqrt{2k}$-approximation algorithm for minimum power $k$ edge disjoint $st$-paths* (compiled `main.tex` title; arXiv metadata retains the earlier title *An $2\sqrt{k}$-approximation algorithm for minimum power $k$ edge disjoint $st$ -paths*)
 - **Author(s)**: Zeev Nutov
 - **Copyright**: Zeev Nutov
-- **Source**: https://arxiv.org/abs/2208.09373 (`arXiv:2208.09373`)
+- **Source**: https://arxiv.org/abs/2208.09373 (`arXiv:2208.09373v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

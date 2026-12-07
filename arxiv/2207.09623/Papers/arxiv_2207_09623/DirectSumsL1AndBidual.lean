@@ -23,7 +23,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 
 This module formalizes Proposition 2.13 and Theorems 2.14--2.16 of Syamantak Das and
 Tanmoy Paul, *On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II*
-(`arXiv:2207.09623v1`), under standard Lean axioms:
+(`arXiv:2207.09623v2`), under standard Lean axioms:
 
 * Proposition 2.13 (`\label{P3}`): additivity of Chebyshev radii, relative Chebyshev radii,
   relative Chebyshev centers, and distances from the origin to relative Chebyshev centers on

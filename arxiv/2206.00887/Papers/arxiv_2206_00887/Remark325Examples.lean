@@ -25,11 +25,11 @@ import TauCeti.MeasureTheory.Integral.Pi
 
 This module formalizes the two main counterexample semigroups in Remark 3.25
 (`rem:bi_dissip_not_reasonable`) of Karsten Kruse and Christian Seifert, *A note on the
-Lumer--Phillips theorem for bi-continuous semigroups* (`arXiv:2206.00887v1`,
+Lumer--Phillips theorem for bi-continuous semigroups* (`arXiv:2206.00887v2`,
 `lumer_phillips-rev01.tex`, lines 1074–1104), using only standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Source correspondence (`arXiv:2206.00887v1`)
+## Source correspondence (`arXiv:2206.00887v2`)
 
 * Left translation semigroup on `(C_b(ℝ), ‖·‖_∞, τ_co)` (lines 1090–1100):
   `leftTranslationOp`, `leftTranslationSemigroup`, `leftTranslationSemigroup_isContraction`,

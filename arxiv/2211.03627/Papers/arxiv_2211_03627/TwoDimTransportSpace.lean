@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Uriarte, David Pardo, Ignacio Muga,
    Judit Muñoz-Matute, "A Deep Double Ritz Method (D$^2$RM) for solving Partial Differential
-   Equations using Neural Networks", arXiv:2211.03627 (v1), https://arxiv.org/abs/2211.03627v1, DOI:
+   Equations using Neural Networks", arXiv:2211.03627 (v3), https://arxiv.org/abs/2211.03627v3, DOI:
    https://doi.org/10.1016/j.cma.2023.115892. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -57,7 +57,7 @@ nontriviality of the trial space.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.03627v1`, Section 5.5, equation `\label{equation:advection2D}`):
+* `main.tex` (`arXiv:2211.03627v3`, Section 5.5, equation `\label{equation:advection2D}`):
   * Domain `Ω = (0, 1) × (0, 1)`, test space `V = L²(Ω)`, and strong trial space `U` with
     graph norm and inflow condition `u(x, 0) = u(0, y) = 0`: `UnitSquare`,
     `UnitSquareL2`, `advDir`, `transportInflowZeroSubmodule`,

@@ -1,20 +1,22 @@
 # Channel Estimation and Multipath Diversity Reception for RIS-Empowered Broadband Wireless Systems Based on Cyclic-Prefixed Single-Carrier Transmission
 
-Lean 4 formalization of `arXiv:2201.02053v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2201.02053v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Channel Estimation and Multipath Diversity Reception for RIS-Empowered Broadband Wireless Systems Based on Cyclic-Prefixed Single-Carrier Transmission*
 - **Author(s)**: Qiang Li, Miaowen Wen, Ertugrul Basar, George C. Alexandropoulos, Kyeong Jin Kim, H. Vincent Poor
 - **Copyright**: Copyright © 2022 Qiang Li, Miaowen Wen, Ertugrul Basar, George C. Alexandropoulos, Kyeong Jin Kim, H. Vincent Poor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.02053 (`arXiv:2201.02053v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2201.02053 (`arXiv:2201.02053v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-All mathematical definitions, constructions, lemmas, propositions, and theorems from Sections II–IV and Appendix A of `arXiv:2201.02053v1` are formalized strictly inside `namespace Papers.arxiv_2201_02053` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The formalization builds directly on canonical circulant matrix (`Matrix.circulant`), cyclic Fourier transform (`ZMod.dft`, `ZMod.cyclicTranslate`, `ZMod.cyclicConv`), Zadoff–Chu sequence (`ZMod.zadoffChu`), Nakagami-$m$ fading (`TauCeti.Probability.nakagamiPDFReal`), Gaussian tail (`ProbabilityTheory.gaussianQ`), and proper complex Gaussian (`TauCeti.Probability.properComplexGaussianMeasure`) APIs.
+All mathematical definitions, constructions, lemmas, propositions, and theorems from Sections II–IV and Appendix A of `arXiv:2201.02053v2` are formalized strictly inside `namespace Papers.arxiv_2201_02053` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The formalization builds directly on canonical circulant matrix (`Matrix.circulant`), cyclic Fourier transform (`ZMod.dft`, `ZMod.cyclicTranslate`, `ZMod.cyclicConv`), Zadoff–Chu sequence (`ZMod.zadoffChu`), Nakagami-$m$ fading (`TauCeti.Probability.nakagamiPDFReal`), Gaussian tail (`ProbabilityTheory.gaussianQ`), and proper complex Gaussian (`TauCeti.Probability.properComplexGaussianMeasure`) APIs.
 
 Notes on scope:
 - Section V (`CE.pdf`, `Fig1.pdf`–`Fig5.pdf`) reports Monte Carlo numerical simulation plots rather than formal theorems, and Remark 2 qualitatively cites an external active-RIS preprint (`[ZhangActive]`), while its quantitative multi-ring PSK modulus and spectral-efficiency gain formulas are formalized in `IndexModulationDetection.lean`.

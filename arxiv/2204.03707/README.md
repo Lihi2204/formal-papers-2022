@@ -1,5 +1,7 @@
 # Hub Location with Protection under Link Failures (`arXiv:2204.03707v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, integer programming formulations, structural
 propositions, cut-tree separation characterizations, and backbone density bounds from *Hub Location
 with Protection under Link Failures* by Víctor Blanco, Elena Fernández, and Yolanda Hinojosa

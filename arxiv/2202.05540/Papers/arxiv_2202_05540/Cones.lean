@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan van Waaij, "Necessary and sufficient
-   conditions for identifiability in the admixture model", arXiv:2202.05540 (v1),
+   conditions for identifiability in the admixture model", arXiv:2202.05540 (v2),
    https://arxiv.org/abs/2202.05540. Original paper copyright (c) 2022 Jan van Waaij, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Geometry.Convex.Cone.Face.Simplicial
 
 This file formalizes the convex-cone theory developed in Appendix B of Jan van Waaij,
 *Necessary and sufficient conditions for identifiability in the admixture model*
-(`arXiv:2202.05540v1`), over an arbitrary real vector space `V` with no finite-dimensionality
+(`arXiv:2202.05540v2`), over an arbitrary real vector space `V` with no finite-dimensionality
 restriction.
 
 A *wedge* (`Papers.arxiv_2202_05540.IsWedge`) is a subset of `V` containing `0` and closed under
@@ -81,7 +81,7 @@ rigidity theorem for finite linearly independent generating families.
 ## Source correspondence
 
 All items correspond to `identifiability.tex`, Section B (`\section{Cones}\label{sec:cones}`,
-lines 690–879) of `arXiv:2202.05540v1`:
+lines 690–879) of `arXiv:2202.05540v2`:
 
 * `\label{def:coneandwedge}` (lines 704–706) — `Papers.arxiv_2202_05540.IsWedge`,
   `Papers.arxiv_2202_05540.IsSalientWedge`,

@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2205.15168"
     source_category: "arxiv"
     arxiv: "2205.15168"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1112/jlms.12963"
     venue: "Journal of the London Mathematical Society"
 

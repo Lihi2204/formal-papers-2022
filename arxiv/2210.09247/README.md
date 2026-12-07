@@ -1,5 +1,7 @@
 # Discrete-Time Flatness and Linearization Along Trajectories (`arXiv:2210.09247v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Bernd Kolar, Johannes Diwold, Conrad Gstöttner, and Markus Schöberl**,
 *"Discrete-time Flatness and Linearization along Trajectories"*, `arXiv:2210.09247v1`, published in
 *IFAC-PapersOnLine* 56(2), 2023, pp. 2877–2882 (`DOI: 10.1016/j.ifacol.2023.10.1405`).

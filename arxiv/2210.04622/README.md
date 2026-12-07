@@ -1,5 +1,7 @@
 # Sequences, Series and Uniform Distribution of Square-Prime Numbers (`arXiv:2210.04622`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Raghavendra N. Bhat, *Sequences, Series and Uniform distribution of Square-Prime numbers* (`arXiv:2210.04622`, dated 2022-10-04). All declarations live in `namespace Papers.arxiv_2210_04622`.
 
 ## Formalization Notes
@@ -38,7 +40,7 @@ Notes on Raghavendra N. Bhat, *Sequences, Series and Uniform distribution of Squ
 
 - **Title**: Sequences, Series and Uniform distribution of Square-Prime numbers (recorded as *Sequences, Series and Uniform distribution of SP Numbers* in `SOURCE_LICENSE.txt`)
 - **Author**: Raghavendra N. Bhat (University of Illinois, Urbana–Champaign)
-- **Source**: `arXiv:2210.04622` ([https://arxiv.org/abs/2210.04622](https://arxiv.org/abs/2210.04622)), `arXiv math.NT (2022)`, publication date `2022-10-04`
+- **Source**: `arXiv:2210.04622v4` ([https://arxiv.org/abs/2210.04622](https://arxiv.org/abs/2210.04622)), `arXiv math.NT (2022)`, publication date `2022-10-04`
 - **Copyright**: Copyright © 2022 Raghavendra N. Bhat (retained by the author under the license)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work and this adaptation are provided as-is and without warranties of any kind (see Section 5 of CC BY 4.0).

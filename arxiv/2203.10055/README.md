@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.10055v1`: Time evolution of superoscillations for the Schrödinger equation on `ℝ \ {0}`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies between literal displayed formulas in Peter Schlosser, *Time evolution of superoscillations for the Schrödinger equation on `ℝ \ {0}`* (`arXiv:2203.10055v1`, `main.tex`), and the intended conditions required for the theorems in Section 3 and Subsection 5.2. Each item below is accompanied by a compiling counterexample in Lean 4 under the paper's standing hypotheses.

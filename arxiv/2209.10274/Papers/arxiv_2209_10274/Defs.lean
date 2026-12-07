@@ -23,7 +23,7 @@ public import PaperLib.Combinatorics.Enumerative.PartitionStats
 
 Core partition sets, enumerative counts, 1-indexed part accessors, partition order, and
 $(\mu, \gamma)$-symmetric partitions for Nyirenda and Rapudi, *Some consequences of Glaisher's
-map and a generalization of Sylvester's theorem* (`arXiv:2209.10274v1`). All declarations hold
+map and a generalization of Sylvester's theorem* (`arXiv:2209.10274v3`). All declarations hold
 under standard Lean axioms.
 
 ## Main declarations

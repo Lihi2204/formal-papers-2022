@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Bianca Sosnovski,
-"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v1),
+"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v2),
 https://arxiv.org/abs/2211.09163. Original paper copyright (c) 2022 Bianca Sosnovski,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ This module formalizes the signed-power API (`IsPosPowerModTwoPow` and `IsNegPow
 closure under multiplication and modular inversion, the disjoint partition of odd integers modulo
 `2^k`, and the exact `2^{k-2}` half-cardinalities of positive and negative powers of a
 semi-primitive root `h` modulo `2^k` from Bianca Sosnovski, *Semi-Primitive Roots and the
-Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v1`), strictly scoped inside
+Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v2`), strictly scoped inside
 `namespace Papers.arxiv_2211_09163`.
 
 ## Main declarations

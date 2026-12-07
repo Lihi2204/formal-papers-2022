@@ -10,9 +10,11 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors or copyright holders is implied. See README.md. -/
 
-public import Papers.arxiv_2207_04379.OperatorEquations
+public import PaperLib.NumberTheory.Padics.DigitPeriodicity
+public import Papers.arxiv_2207_04379.PadicPrelims
 
 import Mathlib.NumberTheory.Padics.Hensel
+import Papers.arxiv_2207_04379.OperatorEquations
 import TauCeti.NumberTheory.Padics.PadicIntegers
 
 /-!
@@ -46,6 +48,7 @@ $3$-adic Hard-Core operator over $\mathbb{Q}_3$ under standard Lean axioms:
   `Papers.arxiv_2207_04379.triadicDelta11`–`Papers.arxiv_2207_04379.triadicDelta23`,
   `Papers.arxiv_2207_04379.triadicDelta1`, `Papers.arxiv_2207_04379.triadicDelta2`,
   `Papers.arxiv_2207_04379.triadicDelta`,
+  `Papers.arxiv_2207_04379.natCast_digit_three`,
   `Papers.arxiv_2207_04379.neg_one_mem_triadicDelta11_fst`.
 - `Papers.arxiv_2207_04379.triadicCubicIntegralSolvable`,
   `Papers.arxiv_2207_04379.triadicCubicIntegralCard`,
@@ -57,11 +60,11 @@ $3$-adic Hard-Core operator over $\mathbb{Q}_3$ under standard Lean axioms:
 - `main.tex` (`arXiv:2207.04379v1`):
   - §2.3 (lines 328–334): `triadicUnitCylinder`, `triadicDelta11`–`triadicDelta23`,
     `triadicDelta1`, `triadicDelta2`, `triadicDelta`.
-  - §3.1, Lemma 3 (`\label{exsolp3}`, line 379): `neg_one_mem_triadicDelta11_fst`.
+  - §3.1, Lemma 3 (line 379): `neg_one_mem_triadicDelta11_fst`.
 
 ## Source formalization notes
 
-- **Lemma 3 (`\label{exsolp3}`, line 379 of `arXiv:2207.04379v1`)**:
+- **Lemma 3 (line 379 of `arXiv:2207.04379v1`)**:
   In the proof of Lemma 3, the shell $|\theta + 2/27|_3 = 27$ is dismissed on the ground that
   $(a^*, b^*) \notin \Delta$ for $a^* = -1 = 2 + 2 \cdot 3 + 2 \cdot 3^2 + \cdots$. In fact,
   taking $b^* = 79 \in \mathbb{Z}_3^*[1, 2, 2, 2]$ gives $(-1, b^*) \in \Delta_{11} \subseteq
@@ -89,7 +92,7 @@ theorem triadicUnitCylinder_def (digits : List ℕ) :
     triadicUnitCylinder digits =
       {u : ℤ_[3] | IsUnit u ∧ ∀ k : Fin digits.length, u.digit k.1 = digits[k] % 3} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_triadicUnitCylinder_iff {digits : List ℕ} {u : ℤ_[3]} :
     u ∈ triadicUnitCylinder digits ↔
       IsUnit u ∧ ∀ k : Fin digits.length, u.digit k.1 = digits[k] % 3 := by rfl

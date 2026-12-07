@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tung Nguyen, Sang T. Truong, Jeffrey
    Uhlmann, "A Simple and Scalable Tensor Completion Algorithm via Latent Invariant Constraint
-   for Recommendation System", arXiv:2206.13355 (v1), https://arxiv.org/abs/2206.13355v1. Original
+   for Recommendation System", arXiv:2206.13355 (v2), https://arxiv.org/abs/2206.13355v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2206_13355.Uniqueness
 /-!
 # Consensus Ordering Guarantee and Counterexample Analysis
 
-Formalization of Definition 2 and Theorem 4 in Section 3.3.3 of `arXiv:2206.13355v1`, together
+Formalization of Definition 2 and Theorem 4 in Section 3.3.3 of `arXiv:2206.13355v2`, together
 with an explicit `3 × 3` counterexample demonstrating why slice-wide consensus support is required
 and concrete `2D` and `3D` joint-hypothesis non-vacuity witnesses.
 
@@ -49,7 +49,7 @@ and concrete `2D` and `3D` joint-hypothesis non-vacuity witnesses.
 
 ## Source notes
 
-One mathematical discrepancy in Section 3.3.3 of `arXiv:2206.13355v1` is resolved here and
+One mathematical discrepancy in Section 3.3.3 of `arXiv:2206.13355v2` is resolved here and
 documented under `## Formalization Notes` in `README.md`:
 - In Eq. (23) (`main.tex:341–344`), the subtensor normalization product ranges over all observed
   entries in slice `γ_{d_l}`, not only `I_γ^{obs}`; `consensusOrdering_counterexample` and

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -46,12 +46,12 @@ set-indexed families and sets of complemented subsets (`ComplementedFamily`,
 
 ## Source correspondence
 
-`main.tex` (Section 5, lines 2061–2328):
-- `\label{def: famofpartial}` (lines 2082–2187): `PartialFunFamily`, `PartialFunFamily.Hom`,
+`PetrakisZeuner.tex` (Section 5, lines 1698–1823):
+- Definition 5.1 (lines 1720–1756): `PartialFunFamily`, `PartialFunFamily.Hom`,
   `PartialFunFamily.Equiv`, `PartialFunFamily.IsStronglyExtensional`.
-- `\label{def: setofpartialfunctions}` (lines 2194–2213): `PartialFunFamily.IsPartialFunSet`,
+- Definition 5.2 (lines 1762–1781): `PartialFunFamily.IsPartialFunSet`,
   `partialFunIndexSetoid`, `PartialFunFamily.reindexedSet`.
-- `\label{def: famofcompl}` (lines 2216–2328): `ComplementedFamily`, `ComplementedFamily.Hom`,
+- Definition 5.3 (lines 1784–1823): `ComplementedFamily`, `ComplementedFamily.Hom`,
   `ComplementedFamily.Equiv`, `ComplementedFamily.IsComplementedSet`, `complIndexSetoid`,
   `ComplementedFamily.reindexedSet`, `detachableComplementedFamily`,
   `ComplementedFamily.or`, `ComplementedFamily.and`, `ComplementedFamily.neg`,
@@ -62,7 +62,7 @@ set-indexed families and sets of complemented subsets (`ComplementedFamily`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -93,7 +93,7 @@ section Basic
 variable {I : Type uᵢ} {X : Type u} {Y : Type w} [Setoid I] [Setoid X] [Setoid Y]
 
 /-- The partial function `f_i = (λ₀(i), E_i, f_i)` at index `i : I`. -/
-def partialFun (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) (i : I) :
+@[expose] def partialFun (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) (i : I) :
     PartialFun.{u, v, w} X Y where
   dom := F.domFamily.subset i
   toFun := F.apply i
@@ -132,7 +132,7 @@ variable {I : Type uᵢ} {X : Type u} {Y : Type w} [Setoid I] [Setoid X] [Setoid
   {H : PartialFunFamily.{uᵢ, u, v₃, w} I X Y}
 
 /-- Identity morphism on a `PartialFunFamily`. -/
-protected def id (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) : F.Hom F where
+@[expose] protected def id (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) : F.Hom F where
   app i := SubsetEmbedding.id (F.domFamily.subset i)
   comm_apply _ a := Setoid.refl (F.apply _ a)
 
@@ -141,7 +141,7 @@ protected def id (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) : F.Hom F where
     (Hom.id F).app i = SubsetEmbedding.id (F.domFamily.subset i) := rfl
 
 /-- Composition of morphisms of partial function families. -/
-protected def comp (Ξ : G.Hom H) (Ψ : F.Hom G) : F.Hom H where
+@[expose] protected def comp (Ξ : G.Hom H) (Ψ : F.Hom G) : F.Hom H where
   app i := (Ξ.app i).comp (Ψ.app i)
   comm_apply i a := Setoid.trans (Ξ.comm_apply i (Ψ.app i a)) (Ψ.comm_apply i a)
 
@@ -150,15 +150,15 @@ protected def comp (Ξ : G.Hom H) (Ψ : F.Hom G) : F.Hom H where
     (Ξ.comp Ψ).app i = (Ξ.app i).comp (Ψ.app i) := rfl
 
 /-- Forgetful morphism on the underlying domain subset families. -/
-def toSubsetFamilyHom (Ψ : F.Hom G) : F.domFamily.Hom G.domFamily := ⟨Ψ.app⟩
+@[expose] def toSubsetFamilyHom (Ψ : F.Hom G) : F.domFamily.Hom G.domFamily := ⟨Ψ.app⟩
 
 /-- Componentwise subfunction witness `F.partialFun i ≤ G.partialFun i`. -/
-def toPartialFunLE (Ψ : F.Hom G) (i : I) :
+@[expose] def toPartialFunLE (Ψ : F.Hom G) (i : I) :
     PartialFunLE (F.partialFun i) (G.partialFun i) :=
   ⟨Ψ.app i, Ψ.comm_apply i⟩
 
 /-- Pointwise equivalence of morphisms of partial function families. -/
-protected def Equiv (Ψ Φ : F.Hom G) : Prop :=
+@[expose] protected def Equiv (Ψ Φ : F.Hom G) : Prop :=
   ∀ (i : I) (a : (F.domFamily.subset i).Carrier), Ψ.app i a ≈ Φ.app i a
 
 /-- Unfolding lemma for `PartialFunFamily.Hom.Equiv`. -/
@@ -203,7 +203,7 @@ variable {I : Type uᵢ} {X : Type u} {Y : Type w} [Setoid I] [Setoid X] [Setoid
   {H : PartialFunFamily.{uᵢ, u, v₃, w} I X Y}
 
 /-- Equivalence `F =_{Fam(I, X, Y)} G` of `I`-families of partial functions. -/
-protected def Equiv (F : PartialFunFamily.{uᵢ, u, v₁, w} I X Y)
+@[expose] protected def Equiv (F : PartialFunFamily.{uᵢ, u, v₁, w} I X Y)
     (G : PartialFunFamily.{uᵢ, u, v₂, w} I X Y) : Prop :=
   ∃ (Ψ : F.Hom G) (Ξ : G.Hom F),
     Hom.Equiv (Ψ.comp Ξ) (Hom.id G) ∧ Hom.Equiv (Ξ.comp Ψ) (Hom.id F)
@@ -270,7 +270,7 @@ lemma isStronglyExtensional_iff {I : Type uᵢ} {X : Type u} {Y : Type w}
 
 /-- Extract the `i`-th component of a strongly extensional `PartialFunFamily` as a
 `StronglyExtPartialFun`. -/
-def toSEPartialFun {I : Type uᵢ} {X : Type u} {Y : Type w}
+@[expose] def toSEPartialFun {I : Type uᵢ} {X : Type u} {Y : Type w}
     [Setoid I] [Setoid X] [Setoid Y] [Inequality X] [Inequality Y]
     (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) [F.IsStronglyExtensional] (i : I) :
     StronglyExtPartialFun.{u, v, w} X Y :=
@@ -283,7 +283,7 @@ def toSEPartialFun {I : Type uᵢ} {X : Type u} {Y : Type w}
     (F.toSEPartialFun i).1 = F.partialFun i := rfl
 
 /-- The constant `I`-indexed family of partial functions with value `f`. -/
-def constPartialFunFamily (I : Type uᵢ) {X : Type u} {Y : Type w}
+@[expose] def constPartialFunFamily (I : Type uᵢ) {X : Type u} {Y : Type w}
     [Setoid I] [Setoid X] [Setoid Y] (f : PartialFun.{u, v, w} X Y) :
     PartialFunFamily.{uᵢ, u, v, w} I X Y where
   domFamily := SubsetFamily.constFamily I X f.dom
@@ -318,7 +318,7 @@ class IsPartialFunSet {I : Type uᵢ} {X : Type u} {Y : Type w}
   inj_equiv : ∀ {i j : I}, PartialFun.Equiv (F.partialFun i) (F.partialFun j) → i ≈ j
 
 /-- Unfolding characterization of `PartialFunFamily.IsPartialFunSet`. -/
-@[simp] lemma isPartialFunSet_iff {I : Type uᵢ} {X : Type u} {Y : Type w}
+lemma isPartialFunSet_iff {I : Type uᵢ} {X : Type u} {Y : Type w}
     [Setoid I] [Setoid X] [Setoid Y] (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) :
     F.IsPartialFunSet ↔
       ∀ {i j : I}, PartialFun.Equiv (F.partialFun i) (F.partialFun j) → i ≈ j :=
@@ -328,7 +328,7 @@ end PartialFunFamily
 
 /-- The reindexed setoid on `I` identifying indices whose partial functions in `F` are
 equivalent. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def partialFunIndexSetoid {I : Type uᵢ} {X : Type u} {Y : Type w}
     [Setoid I] [Setoid X] [Setoid Y]
     (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) : Setoid I where
@@ -354,7 +354,7 @@ namespace PartialFunFamily
 
 /-- Reindex a `PartialFunFamily` over `partialFunIndexSetoid F` using unique choice, turning
 any partial function family into a set of partial functions. -/
-noncomputable def reindexedSet {I : Type uᵢ} {X : Type u} {Y : Type w}
+@[expose] noncomputable def reindexedSet {I : Type uᵢ} {X : Type u} {Y : Type w}
     [Setoid I] [Setoid X] [Setoid Y] (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) :
     @PartialFunFamily I X Y (partialFunIndexSetoid F) _ _ :=
   @PartialFunFamily.mk I X Y (partialFunIndexSetoid F) _ _
@@ -409,7 +409,7 @@ section Basic
 variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
 
 /-- The complemented subset `λ₀(i) = (λ₀¹(i), λ₀⁰(i))` at index `i : I`. -/
-def complSubset (C : ComplementedFamily.{uᵢ, u, v} I X) (i : I) :
+@[expose] def complSubset (C : ComplementedFamily.{uᵢ, u, v} I X) (i : I) :
     ComplementedSubset.{u, v} X :=
   ⟨C.posFamily.subset i, C.negFamily.subset i, C.apart' i⟩
 
@@ -447,15 +447,15 @@ variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
   {E : ComplementedFamily.{uᵢ, u, v₃} I X}
 
 /-- Identity morphism on a `ComplementedFamily`. -/
-protected def id (C : ComplementedFamily.{uᵢ, u, v} I X) : C.Hom C :=
+@[expose] protected def id (C : ComplementedFamily.{uᵢ, u, v} I X) : C.Hom C :=
   ⟨SubsetFamily.Hom.id C.posFamily, SubsetFamily.Hom.id C.negFamily⟩
 
 /-- Composition of morphisms of complemented subset families. -/
-protected def comp (Ξ : D.Hom E) (Ψ : C.Hom D) : C.Hom E :=
+@[expose] protected def comp (Ξ : D.Hom E) (Ψ : C.Hom D) : C.Hom E :=
   ⟨Ξ.posHom.comp Ψ.posHom, Ξ.negHom.comp Ψ.negHom⟩
 
 /-- Pointwise equivalence of morphisms of complemented subset families. -/
-protected def Equiv (Ψ Φ : C.Hom D) : Prop :=
+@[expose] protected def Equiv (Ψ Φ : C.Hom D) : Prop :=
   SubsetFamily.Hom.Equiv Ψ.posHom Φ.posHom ∧ SubsetFamily.Hom.Equiv Ψ.negHom Φ.negHom
 
 /-- Unfolding lemma for `ComplementedFamily.Hom.Equiv`. -/
@@ -498,7 +498,7 @@ variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
   {E : ComplementedFamily.{uᵢ, u, v₃} I X}
 
 /-- Equivalence `C =_{Fam(I, B X)} D` of `I`-families of complemented subsets of `X`. -/
-protected def Equiv (C : ComplementedFamily.{uᵢ, u, v₁} I X)
+@[expose] protected def Equiv (C : ComplementedFamily.{uᵢ, u, v₁} I X)
     (D : ComplementedFamily.{uᵢ, u, v₂} I X) : Prop :=
   ∃ (Ψ : C.Hom D) (Ξ : D.Hom C),
     Hom.Equiv (Ψ.comp Ξ) (Hom.id D) ∧ Hom.Equiv (Ξ.comp Ψ) (Hom.id C)
@@ -560,7 +560,7 @@ class IsComplementedSet {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Ineq
   inj_equiv : ∀ {i j : I}, (C.complSubset i).Equiv (C.complSubset j) → i ≈ j
 
 /-- Unfolding characterization of `ComplementedFamily.IsComplementedSet`. -/
-@[simp] lemma isComplementedSet_iff {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
+lemma isComplementedSet_iff {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
     [Inequality X] (C : ComplementedFamily.{uᵢ, u, v} I X) :
     C.IsComplementedSet ↔
       ∀ {i j : I}, (C.complSubset i).Equiv (C.complSubset j) → i ≈ j :=
@@ -570,7 +570,7 @@ end ComplementedFamily
 
 /-- The reindexed setoid on `I` identifying indices whose complemented subsets in `C` are
 equivalent. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def complIndexSetoid {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
     (C : ComplementedFamily.{uᵢ, u, v} I X) : Setoid I where
   r i j := (C.complSubset i).Equiv (C.complSubset j)
@@ -586,6 +586,7 @@ namespace ComplementedFamily
 
 /-- Reindex a `ComplementedFamily` over `complIndexSetoid C` using unique choice, turning any
 complemented subset family into a set of complemented subsets. -/
+@[expose]
 noncomputable def reindexedSet {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
     (C : ComplementedFamily.{uᵢ, u, v} I X) :
     @ComplementedFamily I X (complIndexSetoid C) _ _ :=
@@ -622,7 +623,7 @@ end ComplementedFamily
 
 /-- The `SetoidHom X Bool`-indexed family `f ↦ (δ₀¹(f), δ₀⁰(f))` of complemented detachable
 subsets of `X`. -/
-def detachableComplementedFamily (X : Type u) [Setoid X] :
+@[expose] def detachableComplementedFamily (X : Type u) [Setoid X] :
     @ComplementedFamily (SetoidHom X Bool) X (eqSetoid (SetoidHom X Bool)) _
       (detachableInequality X) :=
   @ComplementedFamily.mk (SetoidHom X Bool) X (eqSetoid (SetoidHom X Bool)) _
@@ -657,7 +658,7 @@ section Operations
 variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X] [Inequality X]
 
 /-- Pointwise disjunction `C ∨ D` of two `I`-families of complemented subsets. -/
-def or (C : ComplementedFamily.{uᵢ, u, v₁} I X)
+@[expose] def or (C : ComplementedFamily.{uᵢ, u, v₁} I X)
     (D : ComplementedFamily.{uᵢ, u, v₂} I X) : ComplementedFamily.{uᵢ, u, max v₁ v₂} I X where
   posFamily := ((C.posFamily.inter D.posFamily).union (C.posFamily.inter D.negFamily)).union
     (C.negFamily.inter D.posFamily)
@@ -665,7 +666,7 @@ def or (C : ComplementedFamily.{uᵢ, u, v₁} I X)
   apart' i := (cOr (C.complSubset i) (D.complSubset i)).apart
 
 /-- Pointwise conjunction `C ∧ D` of two `I`-families of complemented subsets. -/
-def and (C : ComplementedFamily.{uᵢ, u, v₁} I X)
+@[expose] def and (C : ComplementedFamily.{uᵢ, u, v₁} I X)
     (D : ComplementedFamily.{uᵢ, u, v₂} I X) : ComplementedFamily.{uᵢ, u, max v₁ v₂} I X where
   posFamily := C.posFamily.inter D.posFamily
   negFamily := ((C.posFamily.inter D.negFamily).union (C.negFamily.inter D.posFamily)).union
@@ -673,13 +674,13 @@ def and (C : ComplementedFamily.{uᵢ, u, v₁} I X)
   apart' i := (cAnd (C.complSubset i) (D.complSubset i)).apart
 
 /-- Pointwise complement `-C` of an `I`-family of complemented subsets. -/
-def neg (C : ComplementedFamily.{uᵢ, u, v} I X) : ComplementedFamily.{uᵢ, u, v} I X where
+@[expose] def neg (C : ComplementedFamily.{uᵢ, u, v} I X) : ComplementedFamily.{uᵢ, u, v} I X where
   posFamily := C.negFamily
   negFamily := C.posFamily
   apart' i := apart_symm (C.apart' i)
 
 /-- Pointwise difference `C - D = C ∧ (-D)` of two `I`-families of complemented subsets. -/
-def diff (C : ComplementedFamily.{uᵢ, u, v₁} I X)
+@[expose] def diff (C : ComplementedFamily.{uᵢ, u, v₁} I X)
     (D : ComplementedFamily.{uᵢ, u, v₂} I X) : ComplementedFamily.{uᵢ, u, max v₁ v₂} I X :=
   C.and D.neg
 
@@ -743,7 +744,7 @@ lemma diff_congr {C₁ : ComplementedFamily.{uᵢ, u, v₁} I X}
 
 /-- The `I`-family of characteristic partial functions `i ↦ χ(C.complSubset i)` associated to
 a `ComplementedFamily`. -/
-def charFunFamily (C : ComplementedFamily.{uᵢ, u, v} I X) :
+@[expose] def charFunFamily (C : ComplementedFamily.{uᵢ, u, v} I X) :
     PartialFunFamily.{uᵢ, u, v, 0} I X Bool where
   domFamily := C.posFamily.union C.negFamily
   apply i z := (charFunPartial (C.complSubset i)).toFun z

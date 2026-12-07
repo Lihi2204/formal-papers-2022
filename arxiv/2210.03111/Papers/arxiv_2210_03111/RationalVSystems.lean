@@ -30,7 +30,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.Basic
 
 This module formalizes Subsection 4.2 (together with two-dimensional reducible-subsystem
 orthogonality and unit-multiplicity collinear-weight positivity) of Maali Alkadhem and Misha
-Feigin, *Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v2`),
+Feigin, *Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v1`),
 under standard Lean axioms:
 
 1. Unit multiplicities $c \equiv 1$ satisfy $C_\delta^{\alpha_0} \neq 0$ whenever $\mathcal{A}$

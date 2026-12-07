@@ -41,11 +41,11 @@ both low-degree statements fail when $A$ has $K[\partial]$-torsion:
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».Deg2CounterAlg`
-- `Papers.«arxiv-2210.00466».trivialZeroAlg`, `Papers.«arxiv-2210.00466».trivialZeroMod`,
-  `Papers.«arxiv-2210.00466».deg2CounterAlg`
-- `Papers.«arxiv-2210.00466».not_prop314_deg1_torsion`,
-  `Papers.«arxiv-2210.00466».not_prop314_deg2_torsion`
+- `Papers.arxiv_2210_00466.Deg2CounterAlg`
+- `Papers.arxiv_2210_00466.trivialZeroAlg`, `Papers.arxiv_2210_00466.trivialZeroMod`,
+  `Papers.arxiv_2210_00466.deg2CounterAlg`
+- `Papers.arxiv_2210_00466.not_prop314_deg1_torsion`,
+  `Papers.arxiv_2210_00466.not_prop314_deg2_torsion`
 -/
 
 public section

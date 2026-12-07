@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Concrete Hierarchical `DistributedBlockCode` and `LocalDistributedCode` Construction (Section V)
 
 Completes the constructive coding bridge for Section V of *Random Access in Distributed Source
-Coding* (`arXiv:2204.07518v1`) by instantiating Lemma 5 (`lemma_ach_localdecodability`), Lemma 6
+Coding* (`arXiv:2204.07518v2`) by instantiating Lemma 5 (`lemma_ach_localdecodability`), Lemma 6
 (`lemma_ach_pe`), and Theorem 4 (`thm_achievability`) on concrete `DistributedBlockCode` and
 `LocalDistributedCode` objects:
 - `refineBlockCode`: combines $b$ sub-block encodings of a level-$(\ell-1)$ `DistributedBlockCode`

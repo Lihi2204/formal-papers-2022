@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_02280.IndefiniteComponentsS10
 
 This module formalizes the explicit indefinite theta expressions and $S$-transformations for
 $g_k^{[1,p]\,\ast}(\tau)$ ($p \in \{0, 1, 2\}$, $k \in \{0, 1\}$) in Section 11 of Minoru
-Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`):
+Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`):
 
 - **Equations `(11.2a)` and `(11.2b)`**: `eq_11_2a`, `eq_11_2b`.
 - **Note 11.1**: `note_11_1_part1`, `note_11_1_part2`,
@@ -28,7 +28,7 @@ Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 11,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 11,
 lines 5532--5753.
 
 ## Formalization Notes

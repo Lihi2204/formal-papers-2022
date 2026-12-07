@@ -1,5 +1,7 @@
 # From Schwartz Space to Mellin Transform (`arXiv:2207.10706v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Mateusz Krukowski, *"From Schwartz space to Mellin transform"* (`arXiv:2207.10706v1`, submitted 2022-07-21). All definitions, lemmas, propositions, theorems, and corollaries of `main.tex` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: H. Hajaiej, L. Song, "Comment on the
+   Adapted (AI-generated Lean 4 formalization) from: Hichem Hajaiej, Linjie Song, "Comment on the
    Uniqueness of the Ground State Solutions of a Fractional NLS with a Harmonic Potential",
-   arXiv:2209.05389, https://arxiv.org/abs/2209.05389. Original paper copyright (c) 2022 the
+   arXiv:2209.05389v1, https://arxiv.org/abs/2209.05389v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ solutions in $W$, and establishes Lemma 2.1 (the Pohožaev identity).
 
 ## Source correspondence
 
-Corresponds to Section 2 (`arXiv:2209.05389`, lines 85–99 and 106–110):
+Corresponds to Section 2 (`arXiv:2209.05389v1`, lines 85–99 and 106–110):
 * Action functional $\Phi_\lambda$: `actionFunctional`.
 * Lemma 2.1 (Pohožaev identity): `PohozaevIdentity`, `pohozaev_identity`.
 * Weak solution Nehari identity (line 108): `IsWeakSolution`, `nehari_identity`.

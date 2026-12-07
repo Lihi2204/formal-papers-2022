@@ -20,20 +20,20 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Dobrushin Grönwall Stability Inequality (`W₁` Bound)
 
-Formalization of Section 3.3, Eq. (27) and Appendix A.1, Eq. (29) (`schneider_article.tex`,
-lines 920–970 and 1650–1670) of Della Noce and Cournède (`arXiv:2207.01748`):
+Formalization of Section 3.3, Eqs. (49)–(53) (`schneider_article.tex`,
+lines 920–998 and 1650–1656) of Della Noce and Cournède (`arXiv:2207.01748`):
 
 * `Papers.arxiv_2207_01748.dobrushinStabilityRhs` — deterministic right-hand side of the
-  Dobrushin `W₁` stability inequality (Eq. (27)).
+  Dobrushin `W₁` stability inequality (Eqs. (49)–(53)).
 * `Papers.arxiv_2207_01748.dobrushin_gap_gronwall` — Grönwall bound on the coupled flow gap
-  `D_N^{π₀}(t)` along any initial coupling `π₀ ∈ Π(μ̂_N(0), μ₀)` (Eq. (29)).
+  `D_N^{π₀}(t)` along any initial coupling `π₀ ∈ Π(μ̂_N(0), μ₀)` (Eq. (52)).
 * `Papers.arxiv_2207_01748.dobrushin_coupling_wasserstein_bound` — `W₁(μ̂_N(t), μ_∞(t))` bound
   via the pushed-forward coupling `π_t` for any initial coupling `π₀ ∈ Π(μ̂_N(0), μ₀)`.
 * `Papers.arxiv_2207_01748.dobrushin_wasserstein_bound` — intrinsic Dobrushin `W₁` stability
   bound in terms of the `2`-Wasserstein distance `W₂(μ̂_N(0), μ₀)` on `ℝ₊* × Θ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set intervalIntegral
 open scoped ENNReal NNReal Topology
@@ -43,7 +43,8 @@ namespace Papers.arxiv_2207_01748
 noncomputable section
 
 /-- Deterministic right-hand side of the Dobrushin `W₁` stability bound
-(`schneider_article.tex`, Section 3.3, Eq. (27)). -/
+(`schneider_article.tex`, Section 3.3, Eqs. (49)–(53)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dobrushinStabilityRhs (N : ℕ)
     (sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t A_val B_val W_s W_x2 W_S W_gamma : ℝ) : ℝ :=
   let βN := dobrushinBetaN N sₘ Rₘ σᵣ s₀Max γM
@@ -210,35 +211,28 @@ private lemma gronwall_integral_linear_bound {D : ℝ → ℝ} (hD_cont : Contin
 
 private lemma spatial_sq_diff_le' (x₁ x₂ x₁' x₂' : EuclideanSpace ℝ (Fin 2)) :
     |‖x₁ - x₁'‖ ^ 2 - ‖x₂ - x₂'‖ ^ 2| ≤
-      ‖x₁ - x₂‖ ^ 2 + 2 * ‖x₁ - x₂‖ * (‖x₂‖ + ‖x₂'‖) +
+      (‖x₁ + x₂‖ + 2 * ‖x₂'‖) * ‖x₁ - x₂‖ +
         ‖x₁' - x₂'‖ * ‖x₁' + x₂' - (2 : ℝ) • x₁‖ := by
-  let u := x₁ - x₂
-  let v := x₁' - x₂'
-  let w := x₂ - x₂'
-  have huw : x₁ - x₁' = u - v + w := by dsimp [u, v, w]; abel
-  have hvw : v - (2 : ℝ) • u - (2 : ℝ) • w = x₁' + x₂' - (2 : ℝ) • x₁ := by
-    dsimp [u, v, w]; module
   have hid : ‖x₁ - x₁'‖ ^ 2 - ‖x₂ - x₂'‖ ^ 2 =
-      ‖u‖ ^ 2 + 2 * inner ℝ u w + inner ℝ v (x₁' + x₂' - (2 : ℝ) • x₁) := by
-    simp only [huw, show (x₂ - x₂') = w from rfl, norm_add_sq_real (u - v) w,
-      norm_sub_sq_real u v, inner_sub_left, ← hvw,
-      inner_sub_right, inner_smul_right, real_inner_comm v u, ← real_inner_self_eq_norm_sq v]
+      inner ℝ (x₁ + x₂ - (2 : ℝ) • x₂') (x₁ - x₂) +
+        inner ℝ (x₁' + x₂' - (2 : ℝ) • x₁) (x₁' - x₂') := by
+    simp only [norm_sub_sq_real, inner_add_left, inner_sub_left, inner_sub_right,
+      real_inner_smul_left, real_inner_self_eq_norm_sq]
+    rw [real_inner_comm x₂ x₁, real_inner_comm x₂' x₁, real_inner_comm x₂' x₂,
+      real_inner_comm x₂' x₁']
     ring
   rw [hid]
-  have hi1 : |2 * inner ℝ u w| ≤ 2 * ‖u‖ * (‖x₂‖ + ‖x₂'‖) := by
-    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    calc 2 * |inner ℝ u w| ≤ 2 * (‖u‖ * ‖w‖) := by gcongr; exact abs_real_inner_le_norm u w
-      _ ≤ 2 * (‖u‖ * (‖x₂‖ + ‖x₂'‖)) := by gcongr; exact norm_sub_le x₂ x₂'
-      _ = 2 * ‖u‖ * (‖x₂‖ + ‖x₂'‖) := by ring
-  have hi2 : |inner ℝ v (x₁' + x₂' - (2 : ℝ) • x₁)| ≤ ‖v‖ * ‖x₁' + x₂' - (2 : ℝ) • x₁‖ :=
-    abs_real_inner_le_norm _ _
-  calc |‖u‖ ^ 2 + 2 * inner ℝ u w + inner ℝ v (x₁' + x₂' - (2 : ℝ) • x₁)|
-      ≤ |‖u‖ ^ 2 + 2 * inner ℝ u w| + |inner ℝ v (x₁' + x₂' - (2 : ℝ) • x₁)| := abs_add_le _ _
-    _ ≤ |‖u‖ ^ 2| + |2 * inner ℝ u w| + |inner ℝ v (x₁' + x₂' - (2 : ℝ) • x₁)| := by
-        gcongr; exact abs_add_le _ _
-    _ = ‖u‖ ^ 2 + |2 * inner ℝ u w| + |inner ℝ v (x₁' + x₂' - (2 : ℝ) • x₁)| := by
-        rw [abs_of_nonneg (sq_nonneg _)]
-    _ ≤ ‖u‖ ^ 2 + 2 * ‖u‖ * (‖x₂‖ + ‖x₂'‖) + ‖v‖ * ‖x₁' + x₂' - (2 : ℝ) • x₁‖ := by linarith
+  have hi1 : |inner ℝ (x₁ + x₂ - (2 : ℝ) • x₂') (x₁ - x₂)| ≤
+      (‖x₁ + x₂‖ + 2 * ‖x₂'‖) * ‖x₁ - x₂‖ := by
+    calc |inner ℝ (x₁ + x₂ - (2 : ℝ) • x₂') (x₁ - x₂)|
+        ≤ ‖x₁ + x₂ - (2 : ℝ) • x₂'‖ * ‖x₁ - x₂‖ := abs_real_inner_le_norm _ _
+      _ ≤ (‖x₁ + x₂‖ + ‖(2 : ℝ) • x₂'‖) * ‖x₁ - x₂‖ := by gcongr; exact norm_sub_le _ _
+      _ = (‖x₁ + x₂‖ + 2 * ‖x₂'‖) * ‖x₁ - x₂‖ := by rw [norm_smul, Real.norm_ofNat]
+  have hi2 : |inner ℝ (x₁' + x₂' - (2 : ℝ) • x₁) (x₁' - x₂')| ≤
+      ‖x₁' - x₂'‖ * ‖x₁' + x₂' - (2 : ℝ) • x₁‖ := by
+    rw [mul_comm]
+    exact abs_real_inner_le_norm _ _
+  exact (abs_add_le _ _).trans (add_le_add hi1 hi2)
 
 private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
     (hRₘ : 0 < Rₘ) (hσₓ : 0 < σₓ) (hs₀Max : 0 < s₀Max) (hγM : 0 < γM)
@@ -250,7 +244,7 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
       ∫ w : PhasePt × PhasePt,
         (∫ w' : PhasePt × PhasePt,
           |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) ∂π₀ ≤
-      3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+      dobrushinFunctionalB Rₘ σₓ s₀Max γM
         (μ₁.map (fun z : PhasePt ↦ z.2.1)) (μ₂.map (fun z : PhasePt ↦ z.2.1)) *
         Real.sqrt (∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ ^ 2 ∂π₀) := by
   have hπ₀_prob : IsProbabilityMeasure π₀ := by
@@ -315,6 +309,14 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
     have hsq : ‖w.1.2.1 - w.2.2.1‖ ^ 2 ≤ (‖w.1.2.1‖ + ‖w.2.2.1‖) ^ 2 := by gcongr
     simp only [Pi.add_apply]
     nlinarith [sq_nonneg (‖w.1.2.1‖ - ‖w.2.2.1‖)]
+  have hadd_sq_int : Integrable (fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 + w.2.2.1‖ ^ 2) π₀ := by
+    refine ((hw1_sq.const_mul 2).add (hw2_sq.const_mul 2)).mono' (by fun_prop)
+      (Eventually.of_forall fun w ↦ ?_)
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    have htri : ‖w.1.2.1 + w.2.2.1‖ ≤ ‖w.1.2.1‖ + ‖w.2.2.1‖ := norm_add_le _ _
+    have hsq : ‖w.1.2.1 + w.2.2.1‖ ^ 2 ≤ (‖w.1.2.1‖ + ‖w.2.2.1‖) ^ 2 := by gcongr
+    simp only [Pi.add_apply]
+    nlinarith [sq_nonneg (‖w.1.2.1‖ - ‖w.2.2.1‖)]
   set Wx2 : ℝ := ∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ ^ 2 ∂π₀
   have hWx2_nn : 0 ≤ Wx2 := integral_nonneg fun _ ↦ sq_nonneg _
   have hdiff_norm_int : Integrable (fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 - w.2.2.1‖) π₀ := by
@@ -323,18 +325,17 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
     simp only [Pi.add_apply]
     rw [Real.norm_of_nonneg (norm_nonneg _)]
     nlinarith [sq_nonneg (‖w.1.2.1 - w.2.2.1‖ - 1)]
-  have hdiff_mul_w2_int : Integrable
-      (fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖) π₀ := by
-    refine (hdiff_sq_int.add hw2_sq).mono' (by fun_prop) (Eventually.of_forall fun w ↦ ?_)
+  have hadd_mul_diff_int : Integrable
+      (fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 + w.2.2.1‖ * ‖w.1.2.1 - w.2.2.1‖) π₀ := by
+    refine (hadd_sq_int.add hdiff_sq_int).mono' (by fun_prop) (Eventually.of_forall fun w ↦ ?_)
     rw [Real.norm_of_nonneg (by positivity)]
     simp only [Pi.add_apply]
-    nlinarith [sq_nonneg (‖w.1.2.1 - w.2.2.1‖ - ‖w.2.2.1‖)]
+    nlinarith [sq_nonneg (‖w.1.2.1 + w.2.2.1‖ - ‖w.1.2.1 - w.2.2.1‖)]
   -- Step 1: Inner integral bound for fixed `w`
   have h_inner : ∀ w : PhasePt × PhasePt,
       ∫ w' : PhasePt × PhasePt,
         |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀ ≤
-      ‖w.1.2.1 - w.2.2.1‖ ^ 2 +
-        2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x) +
+      (‖w.1.2.1 + w.2.2.1‖ + 2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖ +
         Real.sqrt Wx2 * spatialQuadKernel w.1.2.1 μ₁x μ₂x := by
     intro w
     have h_int1 : Integrable (fun w' : PhasePt × PhasePt ↦
@@ -382,14 +383,13 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
       simp only [Pi.add_apply]
       nlinarith [sq_nonneg (‖w'.1.2.1 - w'.2.2.1‖ -
         ‖w'.1.2.1 + w'.2.2.1 - (2 : ℝ) • w.1.2.1‖)]
+    have hm2 : Integrable (fun w' : PhasePt × PhasePt ↦
+        (‖w.1.2.1 + w.2.2.1‖ + 2 * ‖w'.2.2.1‖) * ‖w.1.2.1 - w.2.2.1‖) π₀ :=
+      ((integrable_const ‖w.1.2.1 + w.2.2.1‖).add (hw2_norm.const_mul 2)).mul_const _
     have h_rhs_int : Integrable (fun w' : PhasePt × PhasePt ↦
-        ‖w.1.2.1 - w.2.2.1‖ ^ 2 +
-          2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ‖w'.2.2.1‖) +
-          ‖w'.1.2.1 - w'.2.2.1‖ * ‖w'.1.2.1 + w'.2.2.1 - (2 : ℝ) • w.1.2.1‖) π₀ := by
-      have hm2 : Integrable (fun w' : PhasePt × PhasePt ↦
-          2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ‖w'.2.2.1‖)) π₀ :=
-        ((integrable_const ‖w.2.2.1‖).add hw2_norm).const_mul (2 * ‖w.1.2.1 - w.2.2.1‖)
-      exact ((integrable_const _).add hm2).add h_int_prod
+        (‖w.1.2.1 + w.2.2.1‖ + 2 * ‖w'.2.2.1‖) * ‖w.1.2.1 - w.2.2.1‖ +
+          ‖w'.1.2.1 - w'.2.2.1‖ * ‖w'.1.2.1 + w'.2.2.1 - (2 : ℝ) • w.1.2.1‖) π₀ :=
+      hm2.add h_int_prod
     have h_mono := integral_mono h_int1 h_rhs_int fun w' ↦
       spatial_sq_diff_le' w.1.2.1 w.2.2.1 w'.1.2.1 w'.2.2.1
     have h_w2'_eval : ∫ w' : PhasePt × PhasePt, ‖w'.2.2.1‖ ∂π₀ = ∫ x, ‖x‖ ∂μ₂x := by
@@ -421,17 +421,12 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
         rw [mul_pow, Real.sq_sqrt hWx2_nn]
         exact hcs0.trans (mul_le_mul_of_nonneg_left hquad_eval hWx2_nn)
       exact le_of_sq_le_sq hprod_le (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-    have hm2 : Integrable (fun w' : PhasePt × PhasePt ↦
-        2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ‖w'.2.2.1‖)) π₀ :=
-      ((integrable_const ‖w.2.2.1‖).add hw2_norm).const_mul (2 * ‖w.1.2.1 - w.2.2.1‖)
-    rw [integral_add _ h_int_prod,
-      integral_add (integrable_const _) hm2,
+    rw [integral_add hm2 h_int_prod,
+      MeasureTheory.integral_mul_const,
+      integral_add (integrable_const _) (hw2_norm.const_mul 2),
       MeasureTheory.integral_const, probReal_univ, one_smul,
-      MeasureTheory.integral_const_mul,
-      integral_add (integrable_const _) hw2_norm,
-      MeasureTheory.integral_const, probReal_univ, one_smul, h_w2'_eval] at h_mono
-    · linarith
-    · exact (integrable_const _).add hm2
+      MeasureTheory.integral_const_mul, h_w2'_eval] at h_mono
+    linarith
   -- Step 2: Integrate over `w ~ π₀`
   have h_ker_int_mu1 : Integrable (fun x' : EuclideanSpace ℝ (Fin 2) ↦
       spatialQuadKernel x' μ₁x μ₂x) μ₁x := by
@@ -452,9 +447,9 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
         ‖(∫ y, y ∂μ₁x) + ∫ y, y ∂μ₂x‖ * ‖x'‖ := by
       rw [mul_comm]
       exact (neg_le_abs _).trans (abs_real_inner_le_norm _ _)
-    have h_nn : 0 ≤ 4 * ‖(∫ y, y ∂μ₁x) + ∫ y, y ∂μ₂x‖ := by positivity
+    have hmn : 0 ≤ ‖(∫ y, y ∂μ₁x) + ∫ y, y ∂μ₂x‖ := norm_nonneg _
     have hrad_le : rad ≤ Ck + (4 * ‖x'‖ ^ 2 + 4 * ‖(∫ y, y ∂μ₁x) + ∫ y, y ∂μ₂x‖ * ‖x'‖) - 4 := by
-      dsimp [rad, Ck]; linarith
+      dsimp [rad, Ck]; linarith [hcs, hmn]
     have hpos_rhs : 0 ≤ Ck + (4 * ‖x'‖ ^ 2 + 4 * ‖(∫ y, y ∂μ₁x) + ∫ y, y ∂μ₂x‖ * ‖x'‖) - 4 := by
       dsimp [Ck]
       have hsq1 : 0 ≤ ∫ y, ‖y‖ ^ 2 ∂μ₁x := integral_nonneg fun _ ↦ sq_nonneg _
@@ -474,20 +469,19 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
   have h_ker_int_pi : Integrable (fun w : PhasePt × PhasePt ↦
       spatialQuadKernel w.1.2.1 μ₁x μ₂x) π₀ :=
     hπ₀.integrable_comp_fst (h_ker_int_mu1.comp_measurable hm_x)
+  have h_outer_1_int : Integrable (fun w : PhasePt × PhasePt ↦
+      (‖w.1.2.1 + w.2.2.1‖ + 2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖) π₀ := by
+    have heq : (fun w : PhasePt × PhasePt ↦
+        (‖w.1.2.1 + w.2.2.1‖ + 2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖) =
+        fun w ↦ ‖w.1.2.1 + w.2.2.1‖ * ‖w.1.2.1 - w.2.2.1‖ +
+          (2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖ := by
+      ext w; ring
+    rw [heq]
+    exact hadd_mul_diff_int.add (hdiff_norm_int.const_mul _)
   have h_outer_rhs_int : Integrable (fun w : PhasePt × PhasePt ↦
-      ‖w.1.2.1 - w.2.2.1‖ ^ 2 +
-        2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x) +
-        Real.sqrt Wx2 * spatialQuadKernel w.1.2.1 μ₁x μ₂x) π₀ := by
-    have h2 : Integrable (fun w : PhasePt × PhasePt ↦
-        2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x)) π₀ := by
-      have heq : (fun w : PhasePt × PhasePt ↦
-          2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x)) =
-          fun w ↦ 2 * (‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖) +
-            (2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖ := by
-        ext w; ring
-      rw [heq]
-      exact (hdiff_mul_w2_int.const_mul 2).add (hdiff_norm_int.const_mul _)
-    exact (hdiff_sq_int.add h2).add (h_ker_int_pi.const_mul _)
+      (‖w.1.2.1 + w.2.2.1‖ + 2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖ +
+        Real.sqrt Wx2 * spatialQuadKernel w.1.2.1 μ₁x μ₂x) π₀ :=
+    h_outer_1_int.add (h_ker_int_pi.const_mul _)
   have h_outer_lhs_int : Integrable (fun w : PhasePt × PhasePt ↦
       ∫ w' : PhasePt × PhasePt,
         |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) π₀ := by
@@ -498,17 +492,17 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
     · rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ abs_nonneg _)]
       exact h_inner w
   have h_outer_mono := integral_mono h_outer_lhs_int h_outer_rhs_int h_inner
-  have h_eval2 : ∫ w : PhasePt × PhasePt,
-      2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x) ∂π₀ =
-      2 * ∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖ ∂π₀ +
+  have h_eval1 : ∫ w : PhasePt × PhasePt,
+      (‖w.1.2.1 + w.2.2.1‖ + 2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖ ∂π₀ =
+      ∫ w : PhasePt × PhasePt, ‖w.1.2.1 + w.2.2.1‖ * ‖w.1.2.1 - w.2.2.1‖ ∂π₀ +
         (2 * ∫ x, ‖x‖ ∂μ₂x) * ∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ ∂π₀ := by
     have heq : (fun w : PhasePt × PhasePt ↦
-        2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x)) =
-        fun w ↦ 2 * (‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖) +
+        (‖w.1.2.1 + w.2.2.1‖ + 2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖) =
+        fun w ↦ ‖w.1.2.1 + w.2.2.1‖ * ‖w.1.2.1 - w.2.2.1‖ +
           (2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖ := by
       ext w; ring
-    rw [heq, integral_add (hdiff_mul_w2_int.const_mul 2) (hdiff_norm_int.const_mul _),
-      MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul]
+    rw [heq, integral_add hadd_mul_diff_int (hdiff_norm_int.const_mul _),
+      MeasureTheory.integral_const_mul]
   have h_ker_eval : ∫ w : PhasePt × PhasePt, spatialQuadKernel w.1.2.1 μ₁x μ₂x ∂π₀ =
       ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x := by
     dsimp [μ₁x]
@@ -516,26 +510,8 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
       simp_rw [spatialQuadKernel_def]; exact (by fun_prop : Continuous _).aestronglyMeasurable)]
     exact hπ₀.integral_comp_fst (f := fun z : PhasePt ↦ spatialQuadKernel z.2.1 μ₁x μ₂x) (by
       simp_rw [spatialQuadKernel_def]; exact (by fun_prop : Continuous _).aestronglyMeasurable)
-  have h_outer_2 : Integrable (fun w : PhasePt × PhasePt ↦
-      2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x)) π₀ := by
-    have heq : (fun w : PhasePt × PhasePt ↦
-        2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x)) =
-        fun w ↦ 2 * (‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖) +
-          (2 * ∫ x, ‖x‖ ∂μ₂x) * ‖w.1.2.1 - w.2.2.1‖ := by
-      ext w; ring
-    rw [heq]
-    exact (hdiff_mul_w2_int.const_mul 2).add (hdiff_norm_int.const_mul _)
-  rw [integral_add
-      (f := fun w : PhasePt × PhasePt ↦
-        ‖w.1.2.1 - w.2.2.1‖ ^ 2 + 2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x))
-      (g := fun w : PhasePt × PhasePt ↦ Real.sqrt Wx2 * spatialQuadKernel w.1.2.1 μ₁x μ₂x)
-      (hdiff_sq_int.add h_outer_2) (h_ker_int_pi.const_mul _),
-    integral_add
-      (f := fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 - w.2.2.1‖ ^ 2)
-      (g := fun w : PhasePt × PhasePt ↦
-        2 * ‖w.1.2.1 - w.2.2.1‖ * (‖w.2.2.1‖ + ∫ x, ‖x‖ ∂μ₂x))
-      hdiff_sq_int h_outer_2,
-    h_eval2, MeasureTheory.integral_const_mul, h_ker_eval] at h_outer_mono
+  rw [integral_add h_outer_1_int (h_ker_int_pi.const_mul _),
+    h_eval1, MeasureTheory.integral_const_mul, h_ker_eval] at h_outer_mono
   -- Step 3: Bound the three outer terms in terms of `Real.sqrt Wx2` and `dobrushinFunctionalB`
   set M2 : ℝ := 2 * ∫ x, ‖x‖ ^ 2 ∂μ₂x + 2 * ∫ x, ‖x‖ ^ 2 ∂μ₁x
   have hM2_nn : 0 ≤ M2 := by
@@ -543,13 +519,13 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
     have := integral_nonneg (μ := μ₁x) fun x ↦ sq_nonneg ‖x‖
     have := integral_nonneg (μ := μ₂x) fun x ↦ sq_nonneg ‖x‖
     positivity
-  have hWx2_le_M2 : Wx2 ≤ M2 := by
-    dsimp [Wx2, M2]
-    have h_pt : ∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ ^ 2 ∂π₀ ≤
+  have hadd_sq_le_M2 : ∫ w : PhasePt × PhasePt, ‖w.1.2.1 + w.2.2.1‖ ^ 2 ∂π₀ ≤ M2 := by
+    dsimp [M2]
+    have h_pt : ∫ w : PhasePt × PhasePt, ‖w.1.2.1 + w.2.2.1‖ ^ 2 ∂π₀ ≤
         ∫ w : PhasePt × PhasePt, (2 * ‖w.1.2.1‖ ^ 2 + 2 * ‖w.2.2.1‖ ^ 2) ∂π₀ := by
-      refine integral_mono hdiff_sq_int ((hw1_sq.const_mul 2).add (hw2_sq.const_mul 2)) fun w ↦ ?_
-      have htri : ‖w.1.2.1 - w.2.2.1‖ ≤ ‖w.1.2.1‖ + ‖w.2.2.1‖ := norm_sub_le _ _
-      have hsq : ‖w.1.2.1 - w.2.2.1‖ ^ 2 ≤ (‖w.1.2.1‖ + ‖w.2.2.1‖) ^ 2 := by gcongr
+      refine integral_mono hadd_sq_int ((hw1_sq.const_mul 2).add (hw2_sq.const_mul 2)) fun w ↦ ?_
+      have htri : ‖w.1.2.1 + w.2.2.1‖ ≤ ‖w.1.2.1‖ + ‖w.2.2.1‖ := norm_add_le _ _
+      have hsq : ‖w.1.2.1 + w.2.2.1‖ ^ 2 ≤ (‖w.1.2.1‖ + ‖w.2.2.1‖) ^ 2 := by gcongr
       nlinarith [sq_nonneg (‖w.1.2.1‖ - ‖w.2.2.1‖)]
     rw [integral_add (hw1_sq.const_mul 2) (hw2_sq.const_mul 2),
       MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul] at h_pt
@@ -563,79 +539,56 @@ private lemma integral_spatial_sq_diff_le {Rₘ σₓ s₀Max γM : ℝ}
       exact hπ₀.integral_comp_snd (f := fun z : PhasePt ↦ ‖z.2.1‖ ^ 2) (by fun_prop)
     rw [he1, he2] at h_pt
     linarith
-  have hterm1 : Wx2 ≤ Real.sqrt M2 * Real.sqrt Wx2 := by
-    calc Wx2 = Real.sqrt Wx2 * Real.sqrt Wx2 := (Real.mul_self_sqrt hWx2_nn).symm
-      _ ≤ Real.sqrt M2 * Real.sqrt Wx2 := by gcongr
-  have hterm2a : ∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖ ∂π₀ ≤
+  have hterm1 : ∫ w : PhasePt × PhasePt, ‖w.1.2.1 + w.2.2.1‖ * ‖w.1.2.1 - w.2.2.1‖ ∂π₀ ≤
       Real.sqrt M2 * Real.sqrt Wx2 := by
     have hcs0 := integral_abs_mul_sq_le
-      (f := fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 - w.2.2.1‖)
-      (g := fun w : PhasePt × PhasePt ↦ ‖w.2.2.1‖)
-      (by fun_prop) (by fun_prop) hdiff_sq_int hw2_sq
+      (f := fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 + w.2.2.1‖)
+      (g := fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 - w.2.2.1‖)
+      (by fun_prop) (by fun_prop) hadd_sq_int hdiff_sq_int
     simp only [abs_mul, abs_of_nonneg (norm_nonneg _)] at hcs0
-    have he2 : ∫ w : PhasePt × PhasePt, ‖w.2.2.1‖ ^ 2 ∂π₀ = ∫ x, ‖x‖ ^ 2 ∂μ₂x := by
-      dsimp [μ₂x]
-      rw [integral_map hm_x.aemeasurable (by fun_prop)]
-      exact hπ₀.integral_comp_snd (f := fun z : PhasePt ↦ ‖z.2.1‖ ^ 2) (by fun_prop)
-    have he2_le_M2 : ∫ w : PhasePt × PhasePt, ‖w.2.2.1‖ ^ 2 ∂π₀ ≤ M2 := by
-      rw [he2]; dsimp [M2]
-      have h1 : 0 ≤ ∫ x, ‖x‖ ^ 2 ∂μ₁x := integral_nonneg fun _ ↦ sq_nonneg _
-      have h2 : 0 ≤ ∫ x, ‖x‖ ^ 2 ∂μ₂x := integral_nonneg fun _ ↦ sq_nonneg _
-      linarith
-    have hsq_le : (∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖ ∂π₀) ^ 2 ≤
+    have hsq_le : (∫ w : PhasePt × PhasePt, ‖w.1.2.1 + w.2.2.1‖ * ‖w.1.2.1 - w.2.2.1‖ ∂π₀) ^ 2 ≤
         (Real.sqrt M2 * Real.sqrt Wx2) ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt hM2_nn, Real.sq_sqrt hWx2_nn, mul_comm M2 Wx2]
-      exact hcs0.trans (mul_le_mul_of_nonneg_left he2_le_M2 hWx2_nn)
+      rw [mul_pow, Real.sq_sqrt hM2_nn, Real.sq_sqrt hWx2_nn]
+      exact hcs0.trans (mul_le_mul_of_nonneg_right hadd_sq_le_M2 hWx2_nn)
     exact le_of_sq_le_sq hsq_le (by positivity)
   have hterm2b : ∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ ∂π₀ ≤ Real.sqrt Wx2 := by
     simpa only [Real.norm_eq_abs, abs_norm] using
       integral_abs_le_sqrt_integral_sq (f := fun w : PhasePt × PhasePt ↦ ‖w.1.2.1 - w.2.2.1‖)
         (by fun_prop) hdiff_sq_int
   have hnorm2_nn : 0 ≤ ∫ x, ‖x‖ ∂μ₂x := integral_nonneg fun _ ↦ norm_nonneg _
-  have hker_nn : 0 ≤ ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x :=
-    integral_nonneg fun _ ↦ Real.sqrt_nonneg _
   have h_sum_le :
       ∫ w : PhasePt × PhasePt,
         (∫ w' : PhasePt × PhasePt,
           |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) ∂π₀ ≤
-      3 * (4 * ∫ x, ‖x‖ ∂μ₂x + Real.sqrt M2 + ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x) *
+      (2 * ∫ x, ‖x‖ ∂μ₂x + Real.sqrt M2 + ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x) *
         Real.sqrt Wx2 := by
-    have h1 : 2 * ∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖ ∂π₀ ≤
-        2 * (Real.sqrt M2 * Real.sqrt Wx2) := by gcongr
     have h2 : (2 * ∫ x, ‖x‖ ∂μ₂x) * ∫ w : PhasePt × PhasePt, ‖w.1.2.1 - w.2.2.1‖ ∂π₀ ≤
         (2 * ∫ x, ‖x‖ ∂μ₂x) * Real.sqrt Wx2 := by gcongr
-    have hsqrt_nn : 0 ≤ Real.sqrt Wx2 := Real.sqrt_nonneg _
-    have hM2_sqrt_nn : 0 ≤ Real.sqrt M2 := Real.sqrt_nonneg _
     change ∫ w, (∫ w', |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) ∂π₀ ≤ _
-    calc _ ≤ Wx2 +
-            (2 * ∫ w, ‖w.1.2.1 - w.2.2.1‖ * ‖w.2.2.1‖ ∂π₀ +
-              (2 * ∫ x, ‖x‖ ∂μ₂x) * ∫ w, ‖w.1.2.1 - w.2.2.1‖ ∂π₀) +
+    calc _ ≤ ∫ w, ‖w.1.2.1 + w.2.2.1‖ * ‖w.1.2.1 - w.2.2.1‖ ∂π₀ +
+            (2 * ∫ x, ‖x‖ ∂μ₂x) * ∫ w, ‖w.1.2.1 - w.2.2.1‖ ∂π₀ +
             Real.sqrt Wx2 * ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x := h_outer_mono
-      _ ≤ Real.sqrt M2 * Real.sqrt Wx2 +
-            (2 * (Real.sqrt M2 * Real.sqrt Wx2) + (2 * ∫ x, ‖x‖ ∂μ₂x) * Real.sqrt Wx2) +
+      _ ≤ Real.sqrt M2 * Real.sqrt Wx2 + (2 * ∫ x, ‖x‖ ∂μ₂x) * Real.sqrt Wx2 +
             Real.sqrt Wx2 * ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x := by linarith
-      _ ≤ 3 * (4 * ∫ x, ‖x‖ ∂μ₂x + Real.sqrt M2 +
-              ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x) *
-            Real.sqrt Wx2 := by
-          nlinarith
+      _ = (2 * ∫ x, ‖x‖ ∂μ₂x + Real.sqrt M2 + ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x) *
+            Real.sqrt Wx2 := by ring
   have h_pref_nn : 0 ≤ s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2 := by positivity
-  have hM2_comm : M2 = 2 * ∫ x, ‖x‖ ^ 2 ∂μ₁x + 2 * ∫ x, ‖x‖ ^ 2 ∂μ₂x := add_comm _ _
   calc (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
         ∫ w : PhasePt × PhasePt,
           (∫ w' : PhasePt × PhasePt,
             |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) ∂π₀
       ≤ (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
-          (3 * (4 * ∫ x, ‖x‖ ∂μ₂x + Real.sqrt M2 +
+          ((2 * ∫ x, ‖x‖ ∂μ₂x + Real.sqrt M2 +
               ∫ x', spatialQuadKernel x' μ₁x μ₂x ∂μ₁x) *
             Real.sqrt Wx2) := mul_le_mul_of_nonneg_left h_sum_le h_pref_nn
-    _ = 3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM μ₁x μ₂x * Real.sqrt Wx2 := by
-        rw [dobrushinFunctionalB_def, hM2_comm]; ring
+    _ = dobrushinFunctionalB Rₘ σₓ s₀Max γM μ₁x μ₂x * Real.sqrt Wx2 := by
+        rw [dobrushinFunctionalB_def]; ring
 
 /-! ### Grönwall bound on `coupledFlowGap` and Dobrushin `W₁` stability inequality -/
 
 -- Integrating `dobrushin_pointwise_flow_gap` over `π₀` and solving the linear integral Grönwall
 -- ODE.
-/-- **Appendix A.1 (`schneider_article.tex`, Eq. (29))**: Grönwall upper bound on the integrated
+/-- **Appendix A.1 (`schneider_article.tex`, Eq. (52))**: Grönwall upper bound on the integrated
 coupling flow gap `D_N^{π₀}(t)` along any coupling `π₀` of `μ̂_N(0)` and `μ₀`. -/
 theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
     {sₘ Rₘ σᵣ σₓ s₀Max γM : ℝ}
@@ -668,10 +621,10 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
     let C₀ := (2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ) / ((N : ℝ) - 1) +
       Real.exp (2 * Rₘ) * ∫ w, |w.1.1 - w.2.1| ∂π₀ +
       dobrushinAlphaS sₘ s₀Max * ∫ w, |w.1.2.2.1 - w.2.2.2.1| ∂π₀
-    let C₁ := dobrushinFunctionalA sₘ Rₘ s₀Max γM
+    let C₁ := dobrushinFunctionalA sₘ Rₘ s₀Max
         (populationEmpiricalMeasure hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
           hs₀_low hs₀_high hS_high hγ 0 : Measure PhasePt) / ((N : ℝ) - 1) +
-      3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+      dobrushinFunctionalB Rₘ σₓ s₀Max γM
         ((populationEmpiricalMeasure hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
           hs₀_low hs₀_high hS_high hγ 0 : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1))
         ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)) *
@@ -889,7 +842,6 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
                 Real.log (w.1.2.2.1 / sₘ) +
               s₀Max * Real.exp (2 * Rₘ) * Rₘ * w.1.2.2.2 * Real.log (w.1.2.2.1 / sₘ))) /
               ((N : ℝ) - 1) +
-            u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
             Real.exp (2 * Rₘ) * |w.1.1 - w.2.1| +
             (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
               (∫ _τ in (0 : ℝ)..u,
@@ -1213,7 +1165,6 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
               Real.log (w.1.2.2.1 / sₘ) +
             s₀Max * Real.exp (2 * Rₘ) * Rₘ * w.1.2.2.2 * Real.log (w.1.2.2.1 / sₘ))) /
             ((N : ℝ) - 1) +
-          u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
           Real.exp (2 * Rₘ) * |w.1.1 - w.2.1| +
           (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
             (∫ _τ in (0 : ℝ)..u,
@@ -1227,7 +1178,7 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
           ((s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) * ((2 * σᵣ + Rₘ) / (2 * Rₘ * sₘ * σᵣ))) *
             ∫ τ in (0 : ℝ)..u, coupledFlowGap hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
               hs₀_low hs₀_high hS_high hγ s_inf π₀ τ) π₀ := by
-      exact ((((((((integrable_const _).add hint_A_term).add (integrable_const _)).add
+      exact (((((((integrable_const _).add hint_A_term).add
         (hint_s_diff.const_mul _)).add (hsp_u.const_mul _)).add
         (hint_S_diff.const_mul _)).add (hint_gamma_diff.const_mul _)).add
         (hint_int_gap.const_mul _)).add (integrable_const _)
@@ -1247,8 +1198,8 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
               Real.log (w.1.2.2.1 / sₘ) +
             s₀Max * Real.exp (2 * Rₘ) * Rₘ * w.1.2.2.2 * Real.log (w.1.2.2.1 / sₘ))) /
             ((N : ℝ) - 1) +
-          u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1)) π₀ :=
-      hi1.add (integrable_const _)
+          Real.exp (2 * Rₘ) * |w.1.1 - w.2.1|) π₀ :=
+      hi1.add (hint_s_diff.const_mul _)
     have hi3 : Integrable (fun w : PhasePt × PhasePt ↦
         (2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ) / ((N : ℝ) - 1) +
           u * ((1 / (2 * Rₘ)) *
@@ -1256,9 +1207,11 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
               Real.log (w.1.2.2.1 / sₘ) +
             s₀Max * Real.exp (2 * Rₘ) * Rₘ * w.1.2.2.2 * Real.log (w.1.2.2.1 / sₘ))) /
             ((N : ℝ) - 1) +
-          u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
-          Real.exp (2 * Rₘ) * |w.1.1 - w.2.1|) π₀ :=
-      hi2.add (hint_s_diff.const_mul _)
+          Real.exp (2 * Rₘ) * |w.1.1 - w.2.1| +
+          (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
+            (∫ _τ in (0 : ℝ)..u,
+              ∫ w', |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀)) π₀ :=
+      hi2.add (hsp_u.const_mul _)
     have hi4 : Integrable (fun w : PhasePt × PhasePt ↦
         (2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ) / ((N : ℝ) - 1) +
           u * ((1 / (2 * Rₘ)) *
@@ -1266,12 +1219,12 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
               Real.log (w.1.2.2.1 / sₘ) +
             s₀Max * Real.exp (2 * Rₘ) * Rₘ * w.1.2.2.2 * Real.log (w.1.2.2.1 / sₘ))) /
             ((N : ℝ) - 1) +
-          u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
           Real.exp (2 * Rₘ) * |w.1.1 - w.2.1| +
           (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
             (∫ _τ in (0 : ℝ)..u,
-              ∫ w', |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀)) π₀ :=
-      hi3.add (hsp_u.const_mul _)
+              ∫ w', |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) +
+          dobrushinAlphaS sₘ s₀Max * |w.1.2.2.1 - w.2.2.2.1|) π₀ :=
+      hi3.add (hint_S_diff.const_mul _)
     have hi5 : Integrable (fun w : PhasePt × PhasePt ↦
         (2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ) / ((N : ℝ) - 1) +
           u * ((1 / (2 * Rₘ)) *
@@ -1279,13 +1232,13 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
               Real.log (w.1.2.2.1 / sₘ) +
             s₀Max * Real.exp (2 * Rₘ) * Rₘ * w.1.2.2.2 * Real.log (w.1.2.2.1 / sₘ))) /
             ((N : ℝ) - 1) +
-          u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
           Real.exp (2 * Rₘ) * |w.1.1 - w.2.1| +
           (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
             (∫ _τ in (0 : ℝ)..u,
               ∫ w', |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) +
-          dobrushinAlphaS sₘ s₀Max * |w.1.2.2.1 - w.2.2.2.1|) π₀ :=
-      hi4.add (hint_S_diff.const_mul _)
+          dobrushinAlphaS sₘ s₀Max * |w.1.2.2.1 - w.2.2.2.1| +
+          dobrushinAlphaGamma sₘ Rₘ s₀Max * u * |w.1.2.2.2 - w.2.2.2.2|) π₀ :=
+      hi4.add (hint_gamma_diff.const_mul _)
     have hi6 : Integrable (fun w : PhasePt × PhasePt ↦
         (2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ) / ((N : ℝ) - 1) +
           u * ((1 / (2 * Rₘ)) *
@@ -1293,22 +1246,6 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
               Real.log (w.1.2.2.1 / sₘ) +
             s₀Max * Real.exp (2 * Rₘ) * Rₘ * w.1.2.2.2 * Real.log (w.1.2.2.1 / sₘ))) /
             ((N : ℝ) - 1) +
-          u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
-          Real.exp (2 * Rₘ) * |w.1.1 - w.2.1| +
-          (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
-            (∫ _τ in (0 : ℝ)..u,
-              ∫ w', |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) +
-          dobrushinAlphaS sₘ s₀Max * |w.1.2.2.1 - w.2.2.2.1| +
-          dobrushinAlphaGamma sₘ Rₘ s₀Max * u * |w.1.2.2.2 - w.2.2.2.2|) π₀ :=
-      hi5.add (hint_gamma_diff.const_mul _)
-    have hi7 : Integrable (fun w : PhasePt × PhasePt ↦
-        (2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ) / ((N : ℝ) - 1) +
-          u * ((1 / (2 * Rₘ)) *
-            (w.1.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (w.1.1 / sₘ) *
-              Real.log (w.1.2.2.1 / sₘ) +
-            s₀Max * Real.exp (2 * Rₘ) * Rₘ * w.1.2.2.2 * Real.log (w.1.2.2.1 / sₘ))) /
-            ((N : ℝ) - 1) +
-          u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) +
           Real.exp (2 * Rₘ) * |w.1.1 - w.2.1| +
           (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) *
             (∫ _τ in (0 : ℝ)..u,
@@ -1319,16 +1256,14 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
             (∫ τ in (0 : ℝ)..u,
               |empiricalFlow hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
                 hs₀_low hs₀_high hS_high hγ w.1.1 w.1.2 τ - s_inf τ w.2.1 w.2.2|)) π₀ :=
-      hi6.add (hint_int_gap.const_mul _)
-    rw [integral_add hi7 (integrable_const _),
-      integral_add hi6 (hint_int_gap.const_mul _),
-      integral_add hi5 (hint_gamma_diff.const_mul _),
-      integral_add hi4 (hint_S_diff.const_mul _),
-      integral_add hi3 (hsp_u.const_mul _),
-      integral_add hi2 (hint_s_diff.const_mul _),
-      integral_add hi1 (integrable_const _),
+      hi5.add (hint_int_gap.const_mul _)
+    rw [integral_add hi6 (integrable_const _),
+      integral_add hi5 (hint_int_gap.const_mul _),
+      integral_add hi4 (hint_gamma_diff.const_mul _),
+      integral_add hi3 (hint_S_diff.const_mul _),
+      integral_add hi2 (hsp_u.const_mul _),
+      integral_add hi1 (hint_s_diff.const_mul _),
       integral_add (integrable_const _) hint_A_term,
-      MeasureTheory.integral_const, probReal_univ, one_smul,
       MeasureTheory.integral_const, probReal_univ, one_smul,
       MeasureTheory.integral_const, probReal_univ, one_smul,
       MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
@@ -1377,7 +1312,7 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
         ∫ w : PhasePt × PhasePt,
           (∫ _τ in (0 : ℝ)..u,
             ∫ w', |‖w.1.2.1 - w'.1.2.1‖ ^ 2 - ‖w.2.2.1 - w'.2.2.1‖ ^ 2| ∂π₀) ∂π₀ ≤
-        3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+        dobrushinFunctionalB Rₘ σₓ s₀Max γM
           (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
           ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)) *
           Real.sqrt (∫ w, ‖w.1.2.1 - w.2.2.1‖ ^ 2 ∂π₀) * u := by
@@ -1386,12 +1321,12 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
         (h_emp0_int _) hμ₀x_sq hπ₀
       calc (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) * (u * _)
           = u * ((s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM / σₓ ^ 2) * _) := by ring
-        _ ≤ u * (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+        _ ≤ u * (dobrushinFunctionalB Rₘ σₓ s₀Max γM
               (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
               ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)) *
               Real.sqrt (∫ w, ‖w.1.2.1 - w.2.2.1‖ ^ 2 ∂π₀)) :=
             mul_le_mul_of_nonneg_left hsp hu
-        _ = 3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+        _ = dobrushinFunctionalB Rₘ σₓ s₀Max γM
               (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
               ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)) *
               Real.sqrt (∫ w, ‖w.1.2.1 - w.2.2.1‖ ^ 2 ∂π₀) * u := by ring
@@ -1428,9 +1363,8 @@ theorem dobrushin_gap_gronwall {N : ℕ} (hN : 2 ≤ N)
           (z.2.2.2 * (s₀Max * Real.exp (2 * Rₘ)) * Real.log (z.1 / sₘ) *
             Real.log (z.2.2.1 / sₘ) +
           s₀Max * Real.exp (2 * Rₘ) * Rₘ * z.2.2.2 * Real.log (z.2.2.1 / sₘ)) ∂μ_emp0) /
-          ((N : ℝ) - 1) +
-        u * (s₀Max * Real.exp (2 * Rₘ) * Rₘ * γM) / ((N : ℝ) - 1) =
-        (dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0 / ((N : ℝ) - 1)) * u := by
+          ((N : ℝ) - 1) =
+        (dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0 / ((N : ℝ) - 1)) * u := by
       rw [dobrushinFunctionalA_def]
       ring
     have h_beta_term :

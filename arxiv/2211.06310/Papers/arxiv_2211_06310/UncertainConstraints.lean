@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rick Schieni, Chengwei Zhao, Michael
    Malisoff, Laurent Burlion, "Reference Governor Design in the Presence of Uncertain Polynomial
-   Constraints", arXiv:2211.06310 (v1), https://arxiv.org/abs/2211.06310. Original paper
+   Constraints", arXiv:2211.06310 (v2), https://arxiv.org/abs/2211.06310. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 This module formalizes the uncertain polynomial constraint representation and its exact affine
 lifting and hyperrectangle vertex reduction from Sections 2.2 and 3.2 of Schieni, Zhao, Malisoff,
-and Burlion (`arXiv:2211.06310v1`).
+and Burlion (`arXiv:2211.06310v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ and Burlion (`arXiv:2211.06310v1`).
 ## Source correspondence
 
 Formalizes Sections 2.2 and 3.2 of `Main.tex`
-(`arXiv:2211.06310v1`) under standard Lean axioms:
+(`arXiv:2211.06310v2`) under standard Lean axioms:
 - Eqs. (8)–(9): `UncertainPolyConstraint`,
   `UncertainPolyConstraint.polyEval`.
 - Eq. (22): `PolyExtIdx`, `polyExtVec`, `liftC0`, `liftC1`,

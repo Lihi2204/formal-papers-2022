@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 This module formalizes under standard Lean axioms Sections 4.1 and 4.2 of Stefan Bilbao,
 Michele Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian
-Systems* (`arXiv:2206.12391v1`):
+Systems* (`arXiv:2206.12391v2`):
 
 1. **Fermi–Pasta–Ulam (FPU) chain (Section 4.1, eqs. (46)–(48))**:
    * Zero-boundary extended displacement coordinates `q_0 = q_{2M+1} = 0` (`fpuExtCoord`), total

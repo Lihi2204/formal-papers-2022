@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zheng Shi, Haichuan Ding, Shaodan Ma,
    Kam-Weng Tam, Su Pan, "Inverse Moment Matching Based Analysis of Cooperative HARQ-IR over
-   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v1),
+   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v2),
    https://arxiv.org/abs/2209.10946. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Density
 
 Formalizes the wireless baseband signal and SNR model, the multivariate correlated Nakagami-$m$
 and Gamma fading channel laws, and the cooperative HARQ-IR protocol outage probability decomposition
-(`arXiv:2209.10946v1`).
+(`arXiv:2209.10946v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ and Gamma fading channel laws, and the cooperative HARQ-IR protocol outage proba
 
 ## Source correspondence
 
-* `TVT_round2.tex` (`arXiv:2209.10946v1`):
+* `TVT_round2.tex` (`arXiv:2209.10946v2`):
   - Section II (`\label{sec_sys_mod}`), `\label{eqn_received_SD}`–`\label{eqn:joint_gamma_l}`:
     `receivedSignal`, `instSNR`, `meanSNR`, `channelAmplitudePDF_eq`, `channelPower_corr_eq`,
     `channelAmplitude_marginal_eq`, `bealieuGammaMeasure_map_mul`, `channelSNR_map_eq`,

@@ -27,9 +27,10 @@ axioms:
 
 - `witness_weak_mhd_solution`: nonzero time-dependent `IsWeakMHDSolution` (`Section 2`).
 - `witness_full_cn_trajectory`: infinite Crank–Nicolson GPAV trajectory (`IsAlgoCNDStep`)
-  simultaneously satisfying `Theorem 3.1` and `Theorem 4.1` with nonzero fluctuations.
+  simultaneously satisfying `Theorem 5` (Sec. 3.1) and `Theorem 8` (Sec. 4.1) with nonzero
+  fluctuations.
 - `witness_full_bdf2_trajectory`: infinite BDF2 GPAV trajectory (`IsAlgoBDFDStep`) simultaneously
-  satisfying `Theorem 3.2` and `Theorem 4.2` with nonzero fluctuations.
+  satisfying `Theorem 6` (Sec. 3.2) and `Theorem 10` (Sec. 4.2) with nonzero fluctuations.
 - `witness_primitive_step`: nontrivial regularized primitive comparison step (`IsPrimitiveStep`,
   `Section 5.3`).
 -/
@@ -680,7 +681,7 @@ private lemma buildCNStep_isStep
     (by norm_num) zero_le_one zero_lt_one zero_le_one zero_le_one hr
 
 /-- Infinite Crank–Nicolson GPAV trajectory witness simultaneously satisfying `IsAlgoCNDStep`,
-`Theorem 3.1` (`theorem_3_1_stability_CN_init`), and `Theorem 4.1` (`theorem_4_1_posInCN_init`)
+`Theorem 5` (`theorem_3_1_stability_CN_init`), and `Theorem 8` (`theorem_4_1_posInCN_init`)
 with nonzero initial velocity/magnetic fields and nonzero ensemble fluctuations. -/
 theorem witness_full_cn_trajectory :
     ∃ (Xh : Submodule ℝ (SobolevH10Vec unitBall2))
@@ -812,7 +813,7 @@ private lemma buildBDF2Step_isStep
     (by norm_num) zero_le_one zero_lt_one zero_le_one zero_le_one hr
 
 /-- Infinite BDF2 GPAV trajectory witness simultaneously satisfying `IsAlgoBDFDStep`,
-`Theorem 3.2` (`theorem_3_2_stability_BDF2`), and `Theorem 4.2` (`theorem_4_2_posInBDF2_init`)
+`Theorem 6` (`theorem_3_2_stability_BDF2`), and `Theorem 10` (`theorem_4_2_posInBDF2_init`)
 with nonzero initial states and nonzero ensemble fluctuations. -/
 theorem witness_full_bdf2_trajectory :
     ∃ (Xh : Submodule ℝ (SobolevH10Vec unitBall2))
@@ -1004,7 +1005,7 @@ private lemma witness_primitive_step_core
   exact ⟨hprim_eq, huNextDiv, hprim_eq2, huNextDiv⟩
 
 /-- Non-degenerate witness for the traditional semi-implicit comparison scheme `IsPrimitiveStep`
-(`Section 5.3`, `\eqref{primitive}`) solved via `existsUnique_galerkinSaddleSingle` with
+(`Section 5.3`, `primitive`) solved via `existsUnique_galerkinSaddleSingle` with
 all parameters positive and both current and next velocity/magnetic fields nonzero. -/
 theorem witness_primitive_step :
     ∃ (Xh : Submodule ℝ (SobolevH10Vec unitBall2))

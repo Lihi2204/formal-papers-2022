@@ -1,8 +1,10 @@
-# Certified machine learning: A posteriori error estimation for physics-informed neural networks (`arXiv:2203.17055v1`)
+# Certified machine learning: A posteriori error estimation for physics-informed neural networks (`arXiv:2203.17055v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The following minor typographical and precision discrepancies were identified in the compiled LaTeX source `HilU22.tex` (`arXiv:2203.17055v1`) during formalization. None of these affect the main error bounds (Theorems 3.1 and 3.3 and Lemma 3.5), which hold as formalized.
+The following minor typographical and precision discrepancies were identified in the compiled LaTeX source `HilU22.tex` (`arXiv:2203.17055v3`) during formalization. None of these affect the main error bounds (Theorems 3.1 and 3.3 and Lemma 3.5), which hold as formalized.
 
 1. **Sign of the residual forcing term in the linear error dynamics (`HilU22.tex:254`, `eq::ode_errorDynamics`, and `HilU22.tex:260`, proof of Theorem 3.3)**:
    - *Source statement*: Defining the prediction error $e(t) := x(t) - \hat{x}(t)$ (`eq::ml_error`, `HilU22.tex:165`) and the residual $\mathcal{R}_{\hat{\varphi}}(t) := \dot{\hat{x}}(t) - f(t, \hat{x}(t))$ (`eq::residual`, `HilU22.tex:179`), the proof of Theorem 3.3 writes $\dot{e}(t) = A e(t) + \mathcal{R}_{\hat{\varphi}}(t)$ (`eq::ode_errorDynamics`) and $e(t) = \mathrm{e}^{At}(x_0 - \hat{x}_0) + \int_0^t \exp(A(t-s))\mathcal{R}_{\hat{\varphi}}(s)\,\mathrm{d}s$.
@@ -24,14 +26,14 @@ The following minor typographical and precision discrepancies were identified in
 - **Title**: *Certified machine learning: A posteriori error estimation for physics-informed neural networks*
 - **Author(s)**: Birgit Hillebrecht, Benjamin Unger
 - **Copyright**: Copyright © 2022 Birgit Hillebrecht, Benjamin Unger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.17055 (`arXiv:2203.17055v1`); DOI: https://doi.org/10.1109/IJCNN55064.2022.9892569; Proceedings of 2022 IEEE International Joint Conference on Neural Networks (IJCNN) (2022), 1-8
+- **Source**: https://arxiv.org/abs/2203.17055 (`arXiv:2203.17055v3`); DOI: https://doi.org/10.1109/IJCNN55064.2022.9892569; Proceedings of 2022 IEEE International Joint Conference on Neural Networks (IJCNN) (2022), 1-8
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers the mathematical definitions, a posteriori error estimates, quadrature bounds, physics-informed neural network (PINN) loss and subinterval selection identities, and analytical benchmark ODE systems of `arXiv:2203.17055v1` (`HilU22.tex`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Empirical TensorFlow/Adam/L-BFGS training runs and numerical plots reported in Section V are outside formal proof scope, while the underlying ODE dynamics, Lipschitz constants, spectral abscissa bounds, smooth candidate instantiations, and quadrature estimates are fully formalized.
+This formalization covers the mathematical definitions, a posteriori error estimates, quadrature bounds, physics-informed neural network (PINN) loss and subinterval selection identities, and analytical benchmark ODE systems of `arXiv:2203.17055v3` (`HilU22.tex`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Empirical TensorFlow/Adam/L-BFGS training runs and numerical plots reported in Section V are outside formal proof scope, while the underlying ODE dynamics, Lipschitz constants, spectral abscissa bounds, smooth candidate instantiations, and quadrature estimates are fully formalized.
 
 ## Module Map
 
@@ -40,4 +42,4 @@ This formalization covers the mathematical definitions, a posteriori error estim
 - [`Papers/arxiv_2203_17055/APosterioriError.lean`](Papers/arxiv_2203_17055/APosterioriError.lean): Uniqueness of IVP solutions (`ode_solution_unique`), time-dependent Lipschitz error bound (`norm_predictionError_le_timeDepLipschitz`), **Theorem 3.1** (`thm_core_result`), inhomogeneous linear error dynamics (`linear_error_dynamics`) and variation of constants (`linear_error_variation_of_constants`), **Theorem 3.3** (`thm_linear_rhs_of_exp_bound`, `thm_linear_rhs`), and diagonalizable / unitary spectral abscissa bounds (`norm_exp_le_cond_mul_exp_spectralAbscissa`, `thm_linear_rhs_spectralAbscissa_unitary`).
 - [`Papers/arxiv_2203_17055/QuadratureAndPinn.lean`](Papers/arxiv_2203_17055/QuadratureAndPinn.lean): **Lemma 3.5** composite trapezoidal rule error estimate (`lemma_trpz_rule`), smooth residual $C^3$ regularity (`contDiffOn_smoothResidualBound`), PINN data/physics/total loss properties (`pinnPhysicsLoss_one_eq`, `pinnTotalLoss_eq_zero_iff`), quadrature subinterval count guarantee $N_{\mathrm{SI}}$ (`trapezoidalIntegrationError_le_of_requiredSubintervals`), and error decomposition $E_{\mathrm{init}} + E_{\mathrm{PI}}$ (`norm_predictionError_le_init_add_pi`).
 - [`Papers/arxiv_2203_17055/Examples.lean`](Papers/arxiv_2203_17055/Examples.lean): Analytical formalization of Section V-A (1D linear ODE $\dot{x} = -2x$, exact solution $2\mathrm{e}^{-2t}$, spectral abscissa $\alpha = -2$, strict improvement over $L = 2$, and smooth $\tanh$ candidate certification), Section V-B (4D nonlinear inverted pendulum on a cart, $C^\infty$ regularity, global Lipschitz constant, and Theorem 3.1 / Lemma 3.5 instantiation), and compiling counterexamples for minor discrepancies recorded in `## Formalization Notes`.
-- `## Formalization Notes`: Formalization notes and minor statement discrepancies in `arXiv:2203.17055v1` accompanied by Lean-verified counterexamples.
+- `## Formalization Notes`: Formalization notes and minor statement discrepancies in `arXiv:2203.17055v3` accompanied by Lean-verified counterexamples.

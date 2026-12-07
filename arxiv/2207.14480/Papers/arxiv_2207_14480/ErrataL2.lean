@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -42,8 +42,8 @@ and exhibiting explicit counterexamples.
 
 ## Source correspondence
 
-* `\label{thm:normality}` (lines 619–622): `thmNormality_weakCluster_counterexample`.
-* `\label{prop:convergence}` (lines 662–674):
+* Theorem 3.6 (`main.tex:619-622`): `thmNormality_weakCluster_counterexample`.
+* Proposition 3.8 (`main.tex:662-674`):
   `propConvergence_weakSeqCont_normalCone_counterexample`.
 
 ## Formalization Notes
@@ -210,7 +210,7 @@ private lemma criticalPointRegCond_simFn (m : ℕ) (a b c : ℝ) {R φ : L2 → 
 
 end L2Helpers
 
-/-! ### 2. Normality property under weak vs. norm cluster points (`thm:normality`) -/
+/-! ### 2. Normality property under weak vs. norm cluster points (Theorem 3.6) -/
 
 section NormalityErratum
 
@@ -220,12 +220,13 @@ private lemma normality_hcond :
     simpa [Real.rpow_two] using
       TauCeti.isWeakSeqLowerSemicontinuous_rpow_norm (E := L2) (by norm_num : (1 : ℝ) ≤ 2)
   exact criticalPointRegCond_simFn 1 10 1 9 (fun _ ↦ sq_nonneg _) (fun _ ↦ by norm_num) hR_wlsc
-    (fun x ↦ ⟨2 • InnerProductSpace.toDual ℝ L2 x, mem_relSubdiff_iff.mpr fun u ↦ by
-      have hnorm : ‖u‖ ^ 2 = ‖x‖ ^ 2 + 2 * ⟪x, u - x⟫_ℝ + ‖u - x‖ ^ 2 := by
-        have heq : u = x + (u - x) := by abel
-        conv_lhs => rw [heq, norm_add_sq_real]
-      simp only [smul_apply, nsmul_eq_mul, Nat.cast_ofNat, InnerProductSpace.toDual_apply_apply]
-      linarith [sq_nonneg ‖u - x‖]⟩)
+    (isRelSubdiff_iff.mpr fun x ↦ ⟨2 • InnerProductSpace.toDual ℝ L2 x,
+      mem_relSubdiff_iff.mpr fun u ↦ by
+        have hnorm : ‖u‖ ^ 2 = ‖x‖ ^ 2 + 2 * ⟪x, u - x⟫_ℝ + ‖u - x‖ ^ 2 := by
+          have heq : u = x + (u - x) := by abel
+          conv_lhs => rw [heq, norm_add_sq_real]
+        simp only [smul_apply, nsmul_eq_mul, Nat.cast_ofNat, InnerProductSpace.toDual_apply_apply]
+        linarith [sq_nonneg ‖u - x‖]⟩)
     (fun a ha yδ ↦ TauCeti.isNormCoercive_of_rpow_norm_le (α := a) (β := 0) (p := 2) ha
       (by norm_num) fun x ↦ by
         rw [EReal.coe_le_coe_iff, Real.rpow_two, sub_zero]
@@ -360,7 +361,7 @@ theorem thmNormality_weakCluster_counterexample :
 
 end NormalityErratum
 
-/-! ### 3. Differentiable convergence (3)(b) erratum (`prop:convergence`) -/
+/-! ### 3. Differentiable convergence (3)(b) discrepancy (Proposition 3.8) -/
 
 section PropConvergenceWeakSeqContErratum
 
@@ -900,7 +901,7 @@ private lemma errSimDeriv_weakSeqCont :
     (1 / ((k : ℝ) + 4) ^ 4)).smul tendsto_const_nhds
 private lemma err_hcond : CriticalPointRegCond L2 ℝ (simFn 4 8 2 7) errReg (fun _ ↦ 200) 2 :=
   criticalPointRegCond_simFn 4 8 2 7 errReg_nonneg (fun _ ↦ by norm_num) errReg_weakSeqLsc
-    (fun x ↦ ⟨errRegDeriv x, errReg_relSubdiff x⟩) fun a ha yδ ↦
+    (isRelSubdiff_iff.mpr fun x ↦ ⟨errRegDeriv x, errReg_relSubdiff x⟩) fun a ha yδ ↦
     TauCeti.isNormCoercive_of_rpow_norm_le (α := a / 2) (β := 2 * a) (p := 2) (half_pos ha)
       (by norm_num) fun x ↦ by
       rw [EReal.coe_le_coe_iff, Real.rpow_two]
@@ -965,9 +966,11 @@ under only weak sequential continuity of `S'` and `R'` (even when `∀ x, R' x �
 on `X = lp (fun _ : ℕ ↦ ℝ) 2`, `Y = ℝ`, the constructed `C^1` locally finite bump regularizer `R`
 and similarity `S` satisfy `CriticalPointRegCond X Y S R φ 2`, everywhere Fréchet
 differentiability, weak sequential continuity of `S'` and `R'`, `∀ x, R' x ∈ relSubdiff R φ x`,
-`y = 0`, `y_k = 0`, `δ_k = 0`, `α_k = 1 / (k + 4) ^ 4`, `x_k = lp.single 2 (k + 4) 1 ⇀ 0`, and
-`S'(x_k, 0) + α_k • R'(x_k) = 0`, yet `-lp.single 2 0 1 ∈ solSet S 0` and
-`(-R' 0) (-lp.single 2 0 1 - 0) = 2 > 0`, refuting `(-R' 0) ∈ convexNormalCone (solSet S 0) 0`. -/
+`y = 0`, `y_k = 0`, `δ_k = 1 / (k + 4) ^ 3` (with continuous parameter-choice rule
+`α(δ) = δ ^ (4 / 3)`, so `α_k = α(δ_k) = 1 / (k + 4) ^ 4`, `dist 0 0 ≤ δ_k`, `δ_k → 0`, and
+`δ_k ^ 2 / α_k → 0`), `x_k = lp.single 2 (k + 4) 1 ⇀ 0`, and `S'(x_k, 0) + α_k • R'(x_k) = 0`, yet
+`-lp.single 2 0 1 ∈ solSet S 0` and `(-R' 0) (-lp.single 2 0 1 - 0) = 2 > 0`, refuting
+`(-R' 0) ∈ convexNormalCone (solSet S 0) 0`. -/
 theorem propConvergence_weakSeqCont_normalCone_counterexample :
     ∃ (S : lp (fun _ : ℕ ↦ ℝ) 2 → ℝ → ℝ) (R φ : lp (fun _ : ℕ ↦ ℝ) 2 → ℝ)
       (S' : lp (fun _ : ℕ ↦ ℝ) 2 → ℝ → StrongDual ℝ (lp (fun _ : ℕ ↦ ℝ) 2))

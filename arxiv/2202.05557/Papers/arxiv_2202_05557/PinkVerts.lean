@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Scott, Paul Seymour, "Polynomial
    bounds for chromatic number. V. Excluding a tree of radius two and a complete multipartite
-   graph", arXiv:2202.05557v1, https://arxiv.org/abs/2202.05557v1, DOI:
+   graph", arXiv:2202.05557v2, https://arxiv.org/abs/2202.05557v2, DOI:
    https://doi.org/10.1016/j.jctb.2023.10.004. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,11 +18,11 @@ module
 public import PaperLib.Combinatorics.HereditaryGraph.ChiBounded
 
 /-!
-# Pink Vertices Lemma (`arXiv:2202.05557v1`)
+# Pink Vertices Lemma (`arXiv:2202.05557v2`)
 
 Formalization of the pink-vertices lemma from Alex Scott and Paul Seymour,
 *Polynomial bounds for chromatic number. V. Excluding a tree of radius two and a complete
-multipartite graph* (`arXiv:2202.05557v1`).
+multipartite graph* (`arXiv:2202.05557v2`).
 
 Given finite vertex sets `A, B` in a simple graph `G` and integers `k, t ≥ 1` and `l : ℕ`, if
 every `t`-subset of `A` has an `l`-colorable common neighborhood in `B`, every vertex in `B` has at

@@ -1,7 +1,9 @@
-# Flexible Correct-by-Construction Programming (`arXiv:2211.15261v2`)
+# Flexible Correct-by-Construction Programming (`arXiv:2211.15261v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Tobias Runge, Tabea Bordis, Alex Potanin, Thomas Thüm, and Ina Schaefer,
-*Flexible Correct-by-Construction Programming* (`arXiv:2211.15261v2`;
+*Flexible Correct-by-Construction Programming* (`arXiv:2211.15261v4`;
 Logical Methods in Computer Science, Vol. 19(2:16), 2023).
 
 ## Source & Attribution
@@ -9,14 +11,14 @@ Logical Methods in Computer Science, Vol. 19(2:16), 2023).
 - **Title**: *Flexible Correct-by-Construction Programming*
 - **Author(s)**: Tobias Runge, Tabea Bordis, Alex Potanin, Thomas Thüm, Ina Schaefer
 - **Copyright**: Copyright © 2022 Tobias Runge, Tabea Bordis, Alex Potanin, Thomas Thüm, Ina Schaefer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.15261 (`arXiv:2211.15261v2`); DOI: https://doi.org/10.46298/lmcs-19(2:16)2023; Logical Methods in Computer Science, Volume 19, Issue 2 (June 7, 2023) lmcs:10384
+- **Source**: https://arxiv.org/abs/2211.15261 (`arXiv:2211.15261v4`); DOI: https://doi.org/10.46298/lmcs-19(2:16)2023; Logical Methods in Computer Science, Volume 19, Issue 2 (June 7, 2023) lmcs:10384
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-- **Section 3.1, `Listing 2` (`LMCS.tex:423`, `arXiv:2211.15261v2`)**: The prose introducing `Listing 2` (`LMCS.tex:409`) states that `Listing 2` refines block `B1` and *"repeat[s] the specification of that block"* from `Listing 1` (`LMCS.tex:383`), whose precondition is `list.size() > 0 && i == list.get(0) && j == 1` (`Papers.arxiv_2211_15261.maxElementB1Pre`). However, `Listing 2` (`LMCS.tex:423`) prints only `requires list.size() > 0;` (`Papers.arxiv_2211_15261.maxElementPre`), leaving `i` and `j` unconstrained on entry to the `while (j < list.size())` loop (`LMCS.tex:428-444`).
+- **Section 3.1, `Listing 2` (`LMCS.tex:423`, `arXiv:2211.15261v4`)**: The prose introducing `Listing 2` (`LMCS.tex:409`) states that `Listing 2` refines block `B1` and *"repeat[s] the specification of that block"* from `Listing 1` (`LMCS.tex:383`), whose precondition is `list.size() > 0 && i == list.get(0) && j == 1` (`Papers.arxiv_2211_15261.maxElementB1Pre`). However, `Listing 2` (`LMCS.tex:423`) prints only `requires list.size() > 0;` (`Papers.arxiv_2211_15261.maxElementPre`), leaving `i` and `j` unconstrained on entry to the `while (j < list.size())` loop (`LMCS.tex:428-444`).
   - **Counterexample under shortened precondition**: `Papers.arxiv_2211_15261.maxElement_b1_fails_without_init` (`Papers/arxiv_2211_15261/MaxElementCaseStudy.lean`) constructs a concrete `MaxElementState` with `list = [5]`, `i = 0`, and `j = 2` (satisfying `maxElementPre`), showing under standard Lean axioms that both `HoareValid` and `Diamond` fail for `blockB1Body.substBlock "B2" blockB2Body` against `maxElementPost`, alongside the standing-hypothesis non-vacuity witness `Papers.arxiv_2211_15261.maxElement_pre_nonvacuous`.
   - **Repaired derivation**: `Papers.arxiv_2211_15261.maxElement_b1_framed_valid` and `Papers.arxiv_2211_15261.maxElement_b1_valid` formalize the refinement of `B1` under `Listing 1`'s full contract precondition `maxElementB1Pre`, completing the end-to-end derivation (`Papers.arxiv_2211_15261.maxElement_step1_framed_valid`, `Papers.arxiv_2211_15261.maxElement_final_valid`, `Papers.arxiv_2211_15261.maxElement_final_diamond`, and `Papers.arxiv_2211_15261.maxElement_concrete_witness`).
 
@@ -24,7 +26,7 @@ Logical Methods in Computer Science, Vol. 19(2:16), 2023).
 
 All formal definitions, operational semantics, type systems, Hoare-style refinement calculi,
 flattening rules, soundness theorems, incremental Correctness-by-Construction (CbC) process
-theorems, and running case studies from `arXiv:2211.15261v2` are formalized and proved in Lean
+theorems, and running case studies from `arXiv:2211.15261v4` are formalized and proved in Lean
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 Non-mathematical prose, tool-implementation, user-study, empirical evaluation, and qualitative
 comparison sections (Sections 1, 3.3–3.5, 4.3 evaluation summary, 5–7, and Appendix A) contain no

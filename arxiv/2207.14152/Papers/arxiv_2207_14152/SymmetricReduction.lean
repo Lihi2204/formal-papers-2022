@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_14152.SixMeans
 /-!
 # Symmetric Centroidal Codebooks, `V1`/`V2` Distortion Sets, and `F(k, m)`
 
-This module formalizes Definition 4.6 of `arXiv:2207.14152` — `V1`, `V2`, and
+This module formalizes Definition 4.6 of `arXiv:2207.14152v2` — `V1`, `V2`, and
 $F(k, m) = \min\{V1(k, m), V2(k, m)\}$ for even and odd $n$ — together with conditional expectation
 identities and the general Voronoi-centroidal criterion for symmetric cut-induced codebooks.
 
@@ -36,9 +36,9 @@ identities and the general Voronoi-centroidal criterion for symmetric cut-induce
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4: `V1EvenSet`, `V2EvenSet`, `V1OddSet`, `V2OddSet`, `FEven`,
-    `FOdd`.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 4 (Definition 4.6, lines 868–872): `V1EvenSet`, `V2EvenSet`, `V1OddSet`, `V2OddSet`,
+    `FEven`, `FOdd`.
 
 ## Formalization Notes
 

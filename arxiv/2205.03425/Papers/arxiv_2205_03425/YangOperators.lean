@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhao Zhang, Giuseppe Mussardo, "Hidden
-   Bethe states in a partially integrable model", arXiv:2205.03425 (v1),
-   https://arxiv.org/abs/2205.03425v1, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
+   Bethe states in a partially integrable model", arXiv:2205.03425 (v3),
+   https://arxiv.org/abs/2205.03425v3, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the two-particle Schrödinger difference equations, boundary su
 regular representation, Yang scattering operators $Y_{12}^{ab}(\Delta)$ and
 $S_{12}^{ab}(\Delta)$, reflection and transmission coefficients $R_{12}^{ab}(\Delta)$ and
 $T_{12}^{ab}(\Delta)$, sector-antisymmetry of trial wave functions, and the sector-wave contact
-matching theorems from Section IV and Appendix C of Zhang and Mussardo (`arXiv:2205.03425v1`)
+matching theorems from Section IV and Appendix C of Zhang and Mussardo (`arXiv:2205.03425v3`)
 under standard Lean axioms.
 
 ## Main declarations
@@ -43,13 +43,13 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v1`).
+- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v3`).
 - Section IV (`\label{sec:multi}`, `\eqref{eq:multiwf}`, `\eqref{eq:Ydef}`, lines 392–415) and
   Appendix C (`\label{sec:Smat}`, lines 618–680).
 
 ## Formalization notes
 
-In Appendix C (`AFMXXZPRB2nd.tex:625-667`, `arXiv:2205.03425v1`), the boundary derivation writes
+In Appendix C (`AFMXXZPRB2nd.tex:625-667`, `arXiv:2205.03425v3`), the boundary derivation writes
 shifted slots $a, a + 1$ and left-multiplied sector $\tau_{a(a+1)} Q$, agreeing with
 `leftRegRep n (Equiv.swap a b)` when $Q$ fixes $a$ and $b$ (in particular in the fundamental
 sector $Q = 1$; see `betheSectorWave_boundary_of_matching`,

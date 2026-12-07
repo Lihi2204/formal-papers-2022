@@ -20,7 +20,7 @@ Formalizes Section 5.3 (Methods of Averaged Projections, Alternating Relaxed Pro
 Alternating Projections for union-convex feasibility problems) and Example
 (with Figure ) of Jan Harold Alcantara and Ching-pei Lee, *Global convergence
 and acceleration of projection methods for feasibility problems involving union convex sets*
-(`arXiv:2202.10052v1`, `pm-lcp.tex`, lines 2950–3204 and
+(`arXiv:2202.10052v4`, `pm-lcp.tex`, lines 2950–3204 and
 3619–3658), under standard Lean axioms.
 
 ## Main declarations

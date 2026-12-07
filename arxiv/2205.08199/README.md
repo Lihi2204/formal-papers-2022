@@ -1,12 +1,14 @@
-# Sharp Asymptotics on the Compression of Two-Layer Neural Networks (`arXiv:2205.08199v1`)
+# Sharp Asymptotics on the Compression of Two-Layer Neural Networks (`arXiv:2205.08199v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record verified statement discrepancies encountered while formalizing `arxiv_version1.tex` (`arXiv:2205.08199v1`).
+The notes below record verified statement discrepancies encountered while formalizing `arxiv_version1.tex` (`arXiv:2205.08199v4`).
 
 ### 1. Missing $\sigma_W^2$ Factor in Lemma 4 (`lem:sum squared`, `eq:sum squared`)
 
-- **Compiled location (`arXiv:2205.08199v1`):** `arxiv_version1.tex`, lines 632–648 (, `\eqref{eq:sum squared}`) and proof lines 667–686.
+- **Compiled location (`arXiv:2205.08199v4`):** `arxiv_version1.tex`, lines 632–648 (, `\eqref{eq:sum squared}`) and proof lines 667–686.
 - **Discrepancy:** Lemma 4 states that under assumptions `(A-w)` and `(A-a)`, with probability at least $1 - 2\exp(-d)$,
   $$\sup_{\mathbf{v} \in \mathbb{S}^{d-1}} \frac{1}{N} \sum_{n=1}^N |a_n| \langle \mathbf{v}, \mathbf{w}_n \rangle^2 \le C A \left(\frac{\sigma_W^2}{d} + \frac{1}{N} + \frac{1}{\sqrt{N d}}\right),$$
   where $C$ is described as a numerical constant. When $C$ is required to be a universal constant independent of $\sigma_W$, this statement does not hold: in Vershynin's covariance concentration bound cited in the proof (lines 667–671), the finite-sample deviation terms $1/N$ and $1/\sqrt{Nd}$ scale quadratically with the sub-Gaussian norm parameter $\sigma_W$ of $\sqrt{d}\,\mathbf{w}_n$. Under the paper's standing remark (line 430) treating $\sigma_W$ as a fixed constant independent of $(d, N, M)$, the inequality does hold with a $\sigma_W$-dependent constant $C(\sigma_W) = 288\,\sigma_W^2$. (In addition, line 686 writes $t = d/\sqrt{c_1}$ where $t = \sqrt{d/c_1}$ is intended so that $\exp(-c_1 t^2) = \exp(-d)$.)
@@ -23,10 +25,10 @@ The notes below record verified statement discrepancies encountered while formal
 - **Title:** Sharp asymptotics on the compression of two-layer neural networks
 - **Authors:** Mohammad Hossein Amani, Simone Bombari, Marco Mondelli, Rattana Pukdee, Stefano Rini
 - **Copyright:** Copyright © 2022 the authors, retained under the source license below.
-- **Source:** [arXiv:2205.08199](https://arxiv.org/abs/2205.08199) (formalized version: `arXiv:2205.08199v1`; compiled source `arxiv_version1.tex`).
+- **Source:** [arXiv:2205.08199](https://arxiv.org/abs/2205.08199) (formalized version: `arXiv:2205.08199v4`; compiled source `arxiv_version1.tex`).
 - **Source Paper License:** Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties:** As provided under Section 5 of CC BY 4.0, the original work and this adapted formalization are provided "as-is" without warranties or representations of any kind, express or implied.
-- **Modifications / Adaptation Notice:** The Lean 4 modules in `Papers/arxiv_2205_08199/` (`Papers/arxiv_2205_08199.lean`, `Papers/arxiv_2205_08199/*.lean`) and accompanying documentation (`README.md`) are an AI-generated Lean 4 formalization adapted from `arXiv:2205.08199v1`, translating the mathematical definitions, lemmas, theorems, proofs, and open conjecture statements into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice:** The Lean 4 modules in `Papers/arxiv_2205_08199/` (`Papers/arxiv_2205_08199.lean`, `Papers/arxiv_2205_08199/*.lean`) and accompanying documentation (`README.md`) are an AI-generated Lean 4 formalization adapted from `arXiv:2205.08199v4`, translating the mathematical definitions, lemmas, theorems, proofs, and open conjecture statements into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Conditional Hypotheses
 
@@ -34,7 +36,7 @@ The notes below record verified statement discrepancies encountered while formal
 
 ## Scope
 
-- All definitions, lemmas, propositions, and theorems from `arxiv_version1.tex` (`arXiv:2205.08199v1`) are formalized in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) — **0** project `sorry`s and **0** non-standard axioms or megatheorems.
+- All definitions, lemmas, propositions, and theorems from `arxiv_version1.tex` (`arXiv:2205.08199v4`) are formalized in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) — **0** project `sorry`s and **0** non-standard axioms or megatheorems.
 - Reusable prerequisite theory formalized under standard Lean axioms in `PaperLib/`:
   - [`PaperLib/Probability/Moments/OrliczSubgaussianMGF.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/Moments/OrliczSubgaussianMGF.lean): $\psi_2$-Orlicz/Luxemburg bridges, sharp $(\log 2)\|\cdot\|_{\psi_2}^2$ second-moment bound, Vershynin Prop. 2.5.2 MGF bound for centered $\psi_2$ variables and vectors, and Jin et al. Lemma 1 norm tail bound.
   - [`PaperLib/Statistics/HighDimensional/SubgaussianSecondMoment.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Statistics/HighDimensional/SubgaussianSecondMoment.lean): non-asymptotic sample second-moment spectral concentration (Vershynin Remark 5.40) and uniform directional quadratic-form bounds.

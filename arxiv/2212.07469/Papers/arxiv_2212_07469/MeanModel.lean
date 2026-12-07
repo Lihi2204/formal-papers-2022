@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Sébastien Bubeck, Sinho
    Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang, "Learning threshold neurons via the "edge of
-   stability"", arXiv:2212.07469 (v1), https://arxiv.org/abs/2212.07469v1. Original paper
+   stability"", arXiv:2212.07469 (v2), https://arxiv.org/abs/2212.07469v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ intended-domain non-vacuity witnesses, in Lean with standard axioms.
 
 ## Source correspondence
 
-`main_neurips.tex` (`arXiv:2212.07469v1`):
+`main_neurips.tex` (`arXiv:2212.07469v2`):
 - Section 1.1: `reluNet`, `reluNet_def`, `reluNet_apply`.
 - Section 4.1–4.3 & Appendix B:
   `symLogisticLoss`, `smoothedRelu_formula`, `deriv_smoothedRelu_eq_cdf`, `meanModelWeightIter`,

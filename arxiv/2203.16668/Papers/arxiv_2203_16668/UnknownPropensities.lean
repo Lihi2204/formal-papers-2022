@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aldo Gael Carranza, Sanath Kumar
    Krishnamurthy, Susan Athey, "Flexible and Efficient Contextual Bandits with Heterogeneous
-   Treatment Effect Oracles", arXiv:2203.16668 (v1), https://arxiv.org/abs/2203.16668. Original
+   Treatment Effect Oracles", arXiv:2203.16668 (v2), https://arxiv.org/abs/2203.16668. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Kernel.Disintegration.Integral
 # Unknown Propensities: Approximate $R$-Loss Perturbation, Overlap, and Self-Bounding Rates
 
 Formalizes Appendix C (`UNKNOWN PROPENSITIES`) of Carranza, Krishnamurthy, and Athey
-(`arXiv:2203.16668v1`): approximate $R$-loss risk/excess risk under estimated propensities
+(`arXiv:2203.16668v2`): approximate $R$-loss risk/excess risk under estimated propensities
 $\hat{p}$, exact risk decomposition, Cauchy-Schwarz perturbation bounds, minimum-overlap error
 control via propensity-aligned true models, nuisance moment domination, self-bounding excess risk
 inequalities (Cases 1 & 2), cube-root overlap scaling $\eta = \Theta(\theta_n^{1/3})$, and source
@@ -59,7 +59,7 @@ errata counterexamples under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2203.16668v1`), Appendix C
+Corresponds to `main.tex` (`arXiv:2203.16668v2`), Appendix C
 (, lines 904–1015, Eqs. (16)–(17)).
 
 ## Formalization Notes
@@ -1220,7 +1220,7 @@ private lemma condMeanReward_dirac_zero (a : Bool) :
     integral_dirac, integral_dirac] at hck
   simpa [condMeanReward_def, D] using hck
 
-/-- Erratum witness for `Appendix C`, line 970 (`arXiv:2203.16668v1`): the reversed-sign shift
+/-- Erratum witness for `Appendix C`, line 970 (`arXiv:2203.16668v2`): the reversed-sign shift
 $f^* + \mathbb{E}_p[f^* - g]$ fails $\mathbb{E}_p[g^*] = \mathbb{E}_p[g]$, whereas
 `alignedTrueModel` with $g - f^*$ succeeds. -/
 theorem erratum_appendix_c_aligned_sign :
@@ -1243,7 +1243,7 @@ theorem erratum_appendix_c_aligned_sign :
   have hp_f : (p ()).real {false} = 0 := by simp [p, Measure.real]
   simp only [Fintype.sum_bool, hf, g, hp_t, hp_f]; norm_num
 
-/-- Erratum witness for `Appendix C`, line 941 (`arXiv:2203.16668v1`): omitting the $^{1/2}$
+/-- Erratum witness for `Appendix C`, line 941 (`arXiv:2203.16668v2`): omitting the $^{1/2}$
 exponent on $\mathbb{E}[\|p(x) - \hat{p}(x)\|_2^4]$ violates the perturbation bound on a genuine
 bandit instance. -/
 theorem erratum_appendix_c_missing_sqrt_exponent :
@@ -1317,7 +1317,7 @@ theorem erratum_appendix_c_missing_sqrt_exponent :
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   linarith
 
-/-- Erratum witness for `Appendix C`, line 986 (`arXiv:2203.16668v1`): for $K \ge 2$ and
+/-- Erratum witness for `Appendix C`, line 986 (`arXiv:2203.16668v2`): for $K \ge 2$ and
 $\theta, \eta, E > 0$, substituting $4\sqrt{K}$ and $2\sqrt{K\theta}$ gives
 $\sqrt{64 K^2 \theta E / \eta} > \sqrt{64 K \theta E / \eta}$. -/
 theorem erratum_appendix_c_K_sq_factor {K : ℕ} (hK : 2 ≤ K) {θ η E : ℝ}

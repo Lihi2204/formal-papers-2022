@@ -19,7 +19,7 @@ public import Papers.arxiv_2208_00910.RadialWalk
 # Combinatorial Hitting Probabilities on Semi-Homogeneous Trees
 
 Formalization of Sections 5.1–5.2 of Casadio Tarabusi and Picardello
-(`arXiv:2208.00910v1`) under standard Lean axioms:
+(`arXiv:2208.00910v2`) under standard Lean axioms:
 - **Nearest-neighbor kernels & walks**: `NearestNeighborKernel`, `isotropicLaplacianKernel`,
   `walkWeight`, `IsFirstVisitWalk`, `firstVisitWeight`, `walkProb`, and `firstVisitProb`.
 - **Hitting probabilities**: `hittingProb`, path multiplicativity, step-1 recurrence, coupled

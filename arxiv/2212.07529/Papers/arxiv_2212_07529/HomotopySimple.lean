@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph E. Avron, Ari M. Turner, "Homotopy
-   of periodic two by two matrices", arXiv:2212.07529 (v1), https://arxiv.org/abs/2212.07529.
+   of periodic two by two matrices", arXiv:2212.07529 (v3), https://arxiv.org/abs/2212.07529.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.LinearCombination
 # Homotopy Classification for Non-Winding Symmetry Classes
 
 Homotopy classifications for seven symmetry classes without winding invariants from Avron and
-Turner (`arXiv:2212.07529v1`): `None` (Sec. 4.1) & `Θ_+` (Sec. 4.2): `{σ_z}`; `Θ_-` (Sec. 3.1.2):
+Turner (`arXiv:2212.07529v3`): `None` (Sec. 4.1) & `Θ_+` (Sec. 4.2): `{σ_z}`; `Θ_-` (Sec. 3.1.2):
 empty; `C_+` (Sec. 4.3.1) & `B` (Sec. 4.4): `{±σ_x, ±R_1}`; `C_-` (Sec. 4.3.2): `{σ_z}` (see
 `HomotopySiteRefl` for `S` and `S ∧ Θ_+`).
 

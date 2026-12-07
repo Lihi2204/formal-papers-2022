@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v1),
+"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v2),
 https://arxiv.org/abs/2201.02518. Original paper copyright (c) 2022 Helmut Prodinger,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import TauCeti.RingTheory.PowerSeries.Geometric
 # General Catastrophe Level Sets and Section 4 Specializations
 
 This module formalizes Section 4 ("Conclusion") of Helmut Prodinger, *Skew Dyck paths with
-catastrophes* (`arXiv:2201.02518v1`), showing that replacing `{i | 2 ≤ i}` by an arbitrary
+catastrophes* (`arXiv:2201.02518v2`), showing that replacing `{i | 2 ≤ i}` by an arbitrary
 catastrophe level set `C : Set ℕ` leaves the level formulas `f_j`, `g_j`, `h_j` in terms of `f_0`
 and `r_1, r_2` unchanged, modifying only the linear equation determining `f_0`.
 
@@ -47,7 +47,7 @@ The explicit positive even-level specialization `{i : ℕ | 2 ≤ i ∧ Even i}`
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2201.02518v1`):
+Source file: `main.tex` (`arXiv:2201.02518v2`):
 
 - Section 4 (lines 644–647): general catastrophe level-set reduction (`skewGenFSeries_eq`,
   `skewGenGSeries_eq_closed`, `skewGenHSeries_eq_closed`, `skewGenFSeries_zero_linear_eq`) and

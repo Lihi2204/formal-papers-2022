@@ -10,18 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.HermitianInverse
-public import PaperLib.Analysis.Matrix.PosSemidefProjection
-public import PaperLib.Analysis.Matrix.SchattenDuhamel
+import PaperLib.Analysis.Matrix.HermitianInverse
+import PaperLib.Analysis.Matrix.PosSemidefProjection
+import PaperLib.Analysis.Matrix.SchattenDuhamel
 public import PaperLib.Analysis.Matrix.SchattenNorm
-public import PaperLib.Analysis.Matrix.SkewHermitianSpectral
+import PaperLib.Analysis.Matrix.SkewHermitianSpectral
 public import PaperLib.InformationTheory.QuantumChannel.Channel
-public import PaperLib.InformationTheory.QuantumChannel.Tensor
+import PaperLib.InformationTheory.QuantumChannel.Tensor
 public import PaperLib.InformationTheory.QuantumEntropy.Gibbs
 public import PaperLib.InformationTheory.QuantumEntropy.Multipartite
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-
+public import PaperLib.InformationTheory.QuantumEntropy.QuantumChannels
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import PaperLib.Analysis.Matrix.OrthogonalProcrustes
+import PaperLib.InformationTheory.QuantumEntropy.HolevoHelstrom
 import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 
@@ -35,9 +36,11 @@ proved under standard Lean axioms.
 
 ## Main declarations
 
-- `IsEffect`, `pureDecisionRule`, `tensorState`, `detectionRate`, `falseAlarmRate`.
-- `isTracePreservingKraus`, `krausAction`, `krausChannelLM`, `replacementKraus`, `toQuantumChannel`,
-  `channelTensorId`, `diamondNorm`, `schattenNorm_one_sub_le_diamondNorm`.
+- `IsEffect` (alias for `Matrix.IsEffect`), `pureDecisionRule`, `tensorState`, `detectionRate`,
+  `falseAlarmRate`.
+- `isTracePreservingKraus`, `krausAction`, `krausChannelLM` (alias via `Matrix.krausChannel`),
+  `replacementKraus`, `toQuantumChannel`, `diamondNorm` (via `Matrix.idTensorMap`),
+  `schattenNorm_one_sub_le_diamondNorm`.
 - Trace-norm duality and monotonicity estimates: `schattenNorm_one_of_posSemidef`,
   `norm_trace_mul_le_l2OpNorm_mul_schattenNorm_one`,
   `abs_re_trace_mul_le_schattenNorm_one_of_effect`,
@@ -46,18 +49,18 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 - Section 1.1 (`MAIN_IFAC_draft.tex`, lines 186–191): finite-dimensional Hilbert space,
-  POVM effects `IsEffect`, $n$-fold tensor products `tensorState`.
-- Section 2, `\label{detector_decision_rule}`
-  (`MAIN_IFAC_draft.tex`, lines 194–215, 238–241): pure-state Born decision rule
-  `pureDecisionRule`, detection rate `detectionRate`, and false-alarm rate `falseAlarmRate`.
-- Section 2, `\label{action_space_attacker_Alice}` (`MAIN_IFAC_draft.tex`, lines 242–249):
-  attacker noisy Kraus operations `isTracePreservingKraus`, `krausAction`, `krausChannelLM`,
-  and bridge `toQuantumChannel` to `QuantumInformation.QuantumChannel`.
-- Section 3, `\label{local_robust}` (`MAIN_IFAC_draft.tex`, lines 435–445): ancilla-extended
-  channel action `channelTensorId` and diamond norm `diamondNorm`.
+  POVM effects `IsEffect` (`Matrix.IsEffect`), $n$-fold tensor products `tensorState`.
+- Section 2, Eqs. (3), (4), (8) (`MAIN_IFAC_draft.tex`, lines 194–215, 238–241): pure-state Born
+  decision rule `pureDecisionRule`, detection rate `detectionRate`, and false-alarm rate
+  `falseAlarmRate`.
+- Section 2, Eq. (9) (`MAIN_IFAC_draft.tex`, lines 242–249): attacker noisy Kraus operations
+  `isTracePreservingKraus`, `krausAction`, `krausChannelLM`, and bridge `toQuantumChannel` to
+  `QuantumInformation.QuantumChannel`.
+- Section 3, Assumption 1 and Eq. (19) (`MAIN_IFAC_draft.tex`, lines 435–445): diamond norm
+  `diamondNorm` defined via `Matrix.idTensorMap`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,50 +73,46 @@ namespace Papers.arxiv_2212_02314
 
 section QuantumDetection
 
-variable {𝕜 m : Type*} [RCLike 𝕜]
+/-- A binary POVM effect `P : Matrix m m 𝕜` satisfies `P.PosSemidef ∧ (1 - P).PosSemidef`
+(reusing `Matrix.IsEffect`). -/
+abbrev IsEffect := @Matrix.IsEffect
 
-/-- A binary POVM effect `P : Matrix m m 𝕜` satisfies `0 ≤ P ≤ 1` in the Loewner order. -/
-def IsEffect [DecidableEq m] (P : Matrix m m 𝕜) : Prop :=
-  0 ≤ P ∧ P ≤ 1
+variable {𝕜 m : Type*} [RCLike 𝕜]
 
 /-- Definitional unfolding of `IsEffect`. -/
 theorem isEffect_def [DecidableEq m] (P : Matrix m m 𝕜) :
-    IsEffect P = (0 ≤ P ∧ P ≤ 1) := rfl
+    IsEffect P = (P.PosSemidef ∧ (1 - P).PosSemidef) :=
+  Matrix.isEffect_def P
 
 /-- Characterization of `IsEffect` via positive semidefiniteness of `P` and `1 - P`. -/
-theorem isEffect_iff_posSemidef [Finite m] [DecidableEq m] {P : Matrix m m 𝕜} :
-    IsEffect P ↔ P.PosSemidef ∧ (1 - P).PosSemidef := by
-  have : Fintype m := Fintype.ofFinite m
-  rw [IsEffect, Matrix.nonneg_iff_posSemidef, Matrix.le_iff]
+theorem isEffect_iff_posSemidef [DecidableEq m] {P : Matrix m m 𝕜} :
+    IsEffect P ↔ P.PosSemidef ∧ (1 - P).PosSemidef :=
+  Matrix.isEffect_iff
 
 /-- Every POVM effect `P` is Hermitian. -/
-theorem IsEffect.isHermitian [Finite m] [DecidableEq m] {P : Matrix m m 𝕜} (hP : IsEffect P) :
+theorem IsEffect.isHermitian [DecidableEq m] {P : Matrix m m 𝕜} (hP : IsEffect P) :
     P.IsHermitian :=
-  (isEffect_iff_posSemidef.mp hP).1.isHermitian
+  Matrix.IsEffect.isHermitian hP
 
 /-- If `P` is a POVM effect (`0 ≤ P ≤ 1`), then its complement `1 - P` is also a POVM effect. -/
-theorem IsEffect.compl [Finite m] [DecidableEq m] {P : Matrix m m 𝕜} (hP : IsEffect P) :
-    IsEffect (1 - P) := by
-  rw [isEffect_iff_posSemidef] at hP ⊢
-  refine ⟨hP.2, ?_⟩
-  simpa only [sub_sub_cancel] using hP.1
+theorem IsEffect.compl [DecidableEq m] {P : Matrix m m 𝕜} (hP : IsEffect P) :
+    IsEffect (1 - P) :=
+  Matrix.IsEffect.one_sub hP
 
 /-- The zero matrix is a POVM effect. -/
-theorem isEffect_zero [Finite m] [DecidableEq m] : IsEffect (0 : Matrix m m 𝕜) := by
-  have : Fintype m := Fintype.ofFinite m
-  exact ⟨le_rfl, zero_le_one⟩
+theorem isEffect_zero [DecidableEq m] : IsEffect (0 : Matrix m m 𝕜) :=
+  Matrix.isEffect_zero
 
 /-- The identity matrix is a POVM effect. -/
-theorem isEffect_one [Finite m] [DecidableEq m] : IsEffect (1 : Matrix m m 𝕜) := by
-  have : Fintype m := Fintype.ofFinite m
-  exact ⟨zero_le_one, le_rfl⟩
+theorem isEffect_one [DecidableEq m] : IsEffect (1 : Matrix m m 𝕜) :=
+  Matrix.isEffect_one
 
 /-- Any spectral orthogonal projection `cfc (S.indicator 1) A` of a matrix `A` is a POVM effect. -/
 theorem isEffect_cfc_indicator [Fintype m] [DecidableEq m] (A : Matrix m m 𝕜) (S : Set ℝ) :
     IsEffect (cfc (S.indicator (1 : ℝ → ℝ)) A) := by
   have hind01 (t : ℝ) : S.indicator (1 : ℝ → ℝ) t ∈ Set.Icc (0 : ℝ) 1 := by
     by_cases ht : t ∈ S <;> simp [ht]
-  refine isEffect_iff_posSemidef.mpr ⟨Matrix.posSemidef_cfc_of_nonneg fun t _ ↦ (hind01 t).1, ?_⟩
+  refine Matrix.isEffect_iff.mpr ⟨Matrix.posSemidef_cfc_of_nonneg fun t _ ↦ (hind01 t).1, ?_⟩
   by_cases hA : A.IsHermitian
   · have hsub : 1 - cfc (S.indicator (1 : ℝ → ℝ)) A =
         cfc (fun t : ℝ ↦ 1 - S.indicator (1 : ℝ → ℝ) t) A := by
@@ -136,20 +135,20 @@ def pureDecisionRule [Fintype m] [DecidableEq m]
 /-- Definitional unfolding of `pureDecisionRule`. -/
 theorem pureDecisionRule_def [Fintype m] [DecidableEq m]
     (P : Matrix m m 𝕜) (φ : EuclideanSpace 𝕜 m) :
-    pureDecisionRule P φ = RCLike.re (inner 𝕜 φ (P.toEuclideanLin φ)) := rfl
+    pureDecisionRule P φ = RCLike.re (inner 𝕜 φ (P.toEuclideanLin φ)) := by rfl
 
 /-- For any POVM effect `P` and unit vector `φ` (`‖φ‖ = 1`), `pureDecisionRule P φ ∈ [0, 1]`. -/
 theorem pureDecisionRule_mem_Icc [Fintype m] [DecidableEq m] {P : Matrix m m 𝕜}
     (hP : IsEffect P) {φ : EuclideanSpace 𝕜 m} (hφ : ‖φ‖ = 1) :
     pureDecisionRule P φ ∈ Set.Icc (0 : ℝ) 1 := by
   rw [pureDecisionRule_def]
-  rw [isEffect_iff_posSemidef] at hP
+  obtain ⟨hP1, hP2⟩ := Matrix.isEffect_iff.mp hP
   have hpsd {Q : Matrix m m 𝕜} (hQ : Q.PosSemidef) :
       0 ≤ RCLike.re (inner 𝕜 φ (Q.toEuclideanLin φ)) := by
     simpa [Matrix.toEuclideanLin, Matrix.toLpLin_apply, EuclideanSpace.inner_eq_star_dotProduct,
       dotProduct_comm] using (RCLike.le_iff_re_im.mp (hQ.dotProduct_mulVec_nonneg φ.ofLp)).1
-  have h0 := hpsd hP.1
-  have h1 := hpsd hP.2
+  have h0 := hpsd hP1
+  have h1 := hpsd hP2
   have hsub : RCLike.re (inner 𝕜 φ ((1 - P).toEuclideanLin φ)) =
       1 - RCLike.re (inner 𝕜 φ (P.toEuclideanLin φ)) := by
     rw [map_sub, LinearMap.sub_apply, inner_sub_right, map_sub]
@@ -168,7 +167,7 @@ def tensorState (n : ℕ) (ρ : Matrix m m 𝕜) :
 
 /-- Definitional unfolding of `tensorState`. -/
 theorem tensorState_def (n : ℕ) (ρ : Matrix m m 𝕜) :
-    tensorState n ρ = Matrix.piKronecker (fun _ : Fin n ↦ ρ) := rfl
+    tensorState n ρ = Matrix.piKronecker (fun _ : Fin n ↦ ρ) := by rfl
 
 /-- If `ρ` is a density matrix, then `tensorState n ρ` is a density matrix. -/
 theorem IsDensityMatrix.tensorState (n : ℕ) [Fintype m] {ρ : Matrix m m 𝕜}
@@ -180,8 +179,9 @@ theorem IsDensityMatrix.tensorState (n : ℕ) [Fintype m] {ρ : Matrix m m 𝕜}
 
 /-- If `ρ` is positive definite, then `tensorState n ρ` is positive definite. -/
 theorem PosDef.tensorState (n : ℕ) [Finite m] {ρ : Matrix m m 𝕜} (hρ : ρ.PosDef) :
-    (tensorState n ρ).PosDef :=
-  Matrix.PosDef.piKronecker fun _ ↦ hρ
+    (tensorState n ρ).PosDef := by
+  rw [tensorState_def]
+  exact Matrix.PosDef.piKronecker fun _ ↦ hρ
 
 /-- Detection rate `Re Tr(P * σ₁)` for measurement effect `P` and alternative state `σ₁`. -/
 def detectionRate [Fintype m] (P σ₁ : Matrix m m 𝕜) : ℝ :=
@@ -193,11 +193,11 @@ def falseAlarmRate [Fintype m] (P σ₀ : Matrix m m 𝕜) : ℝ :=
 
 /-- Definitional unfolding of `detectionRate`. -/
 theorem detectionRate_def [Fintype m] (P σ₁ : Matrix m m 𝕜) :
-    detectionRate P σ₁ = RCLike.re (P * σ₁).trace := rfl
+    detectionRate P σ₁ = RCLike.re (P * σ₁).trace := by rfl
 
 /-- Definitional unfolding of `falseAlarmRate`. -/
 theorem falseAlarmRate_def [Fintype m] (P σ₀ : Matrix m m 𝕜) :
-    falseAlarmRate P σ₀ = RCLike.re (P * σ₀).trace := rfl
+    falseAlarmRate P σ₀ = RCLike.re (P * σ₀).trace := by rfl
 
 /-- Miss rate `1 - detectionRate P σ₁` equals `Re Tr((1 - P) * σ₁)` for a density matrix `σ₁`. -/
 theorem one_sub_detectionRate_eq [Fintype m] [DecidableEq m] {P σ₁ : Matrix m m 𝕜}
@@ -208,24 +208,22 @@ theorem one_sub_detectionRate_eq [Fintype m] [DecidableEq m] {P σ₁ : Matrix m
 /-- If `P` is a POVM effect and `σ` is a density matrix, then `0 ≤ Re Tr(P * σ) ≤ 1`. -/
 theorem re_trace_effect_mul_mem_Icc [Fintype m] [DecidableEq m] {P σ : Matrix m m 𝕜}
     (hP : IsEffect P) (hσ : σ.IsDensityMatrix) :
-    RCLike.re (P * σ).trace ∈ Set.Icc (0 : ℝ) 1 := by
-  rw [isEffect_iff_posSemidef] at hP
-  refine ⟨hP.1.re_trace_mul_nonneg hσ.posSemidef, ?_⟩
-  have h1 : 0 ≤ RCLike.re ((1 - P) * σ).trace := hP.2.re_trace_mul_nonneg hσ.posSemidef
-  rw [sub_mul, one_mul, Matrix.trace_sub, map_sub, hσ.re_trace] at h1
-  linarith
+    RCLike.re (P * σ).trace ∈ Set.Icc (0 : ℝ) 1 :=
+  Matrix.IsEffect.re_trace_mul_mem_Icc hP hσ
 
 /-- For any POVM effect `P` and density matrix `σ₁`, `detectionRate P σ₁ ∈ [0, 1]`. -/
 theorem detectionRate_mem_Icc [Fintype m] [DecidableEq m] {P σ₁ : Matrix m m 𝕜}
     (hP : IsEffect P) (hσ₁ : σ₁.IsDensityMatrix) :
-    detectionRate P σ₁ ∈ Set.Icc (0 : ℝ) 1 :=
-  re_trace_effect_mul_mem_Icc hP hσ₁
+    detectionRate P σ₁ ∈ Set.Icc (0 : ℝ) 1 := by
+  rw [detectionRate_def]
+  exact Matrix.IsEffect.re_trace_mul_mem_Icc hP hσ₁
 
 /-- For any POVM effect `P` and density matrix `σ₀`, `falseAlarmRate P σ₀ ∈ [0, 1]`. -/
 theorem falseAlarmRate_mem_Icc [Fintype m] [DecidableEq m] {P σ₀ : Matrix m m 𝕜}
     (hP : IsEffect P) (hσ₀ : σ₀.IsDensityMatrix) :
-    falseAlarmRate P σ₀ ∈ Set.Icc (0 : ℝ) 1 :=
-  re_trace_effect_mul_mem_Icc hP hσ₀
+    falseAlarmRate P σ₀ ∈ Set.Icc (0 : ℝ) 1 := by
+  rw [falseAlarmRate_def]
+  exact Matrix.IsEffect.re_trace_mul_mem_Icc hP hσ₀
 
 end QuantumDetection
 
@@ -252,10 +250,11 @@ theorem abs_re_trace_mul_le_schattenNorm_one_of_effect {P X : Matrix m m 𝕜}
     (hP : IsEffect P) :
     |RCLike.re (P * X).trace| ≤ Matrix.schattenNorm 1 X := by
   let _ : NormedAlgebra ℝ (Matrix m m 𝕜) := Matrix.l2OpNormedAlgebraReal (n := m) (𝕜 := 𝕜)
-  have hP' := isEffect_iff_posSemidef.mp hP
-  have hPn : (0 : Matrix m m 𝕜) ≤ P := hP.1
+  have hP' := Matrix.isEffect_iff.mp hP
+  have hPn : (0 : Matrix m m 𝕜) ≤ P := Matrix.nonneg_iff_posSemidef.mpr hP'.1
   have hP1 : P ≤ algebraMap ℝ (Matrix m m 𝕜) 1 := by
-    simpa [Algebra.algebraMap_eq_smul_one] using hP.2
+    rw [Algebra.algebraMap_eq_smul_one, one_smul, Matrix.le_iff]
+    exact hP'.2
   have hspec : ∀ t ∈ spectrum ℝ P, |t| ≤ 1 := fun t ht ↦ by
     have ht0 : 0 ≤ t :=
       (StarOrderedRing.nonneg_iff_spectrum_nonneg _ hP'.1.isHermitian.isSelfAdjoint).mp hPn t ht
@@ -341,7 +340,7 @@ def isTracePreservingKraus [Fintype m] [DecidableEq m] {ι : Type*} [Fintype ι]
 /-- Definitional unfolding of `isTracePreservingKraus`. -/
 theorem isTracePreservingKraus_def [Fintype m] [DecidableEq m] {ι : Type*} [Fintype ι]
     (K : ι → Matrix m m 𝕜) :
-    isTracePreservingKraus K = (∑ k : ι, K k * (K k)ᴴ = 1) := rfl
+    isTracePreservingKraus K = (∑ k : ι, K k * (K k)ᴴ = 1) := by rfl
 
 /-- The Schrödinger-picture Kraus action `X ↦ ∑ k, (K k)ᴴ * X * K k`, dual to the condition
 `∑ k, K k * (K k)ᴴ = 1` so that trace and positive semidefiniteness are preserved. -/
@@ -352,19 +351,19 @@ def krausAction [Fintype m] {ι : Type*} [Fintype ι]
 /-- Definitional unfolding of `krausAction`. -/
 theorem krausAction_def [Fintype m] {ι : Type*} [Fintype ι]
     (K : ι → Matrix m m 𝕜) (X : Matrix m m 𝕜) :
-    krausAction K X = ∑ k : ι, (K k)ᴴ * X * K k := rfl
+    krausAction K X = ∑ k : ι, (K k)ᴴ * X * K k := by rfl
 
-/-- The Kraus action bundled as a `𝕜`-linear map `Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜`. -/
-def krausChannelLM [Fintype m] {ι : Type*} [Fintype ι] (K : ι → Matrix m m 𝕜) :
-    Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜 where
-  toFun := krausAction K
-  map_add' X Y := by simp [krausAction, mul_add, add_mul, Finset.sum_add_distrib]
-  map_smul' c X := by simp [krausAction, Finset.smul_sum]
+/-- The Kraus action bundled as a `𝕜`-linear map `Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜`,
+reusing `Matrix.krausChannel` on the adjoint Kraus operators `(K k)ᴴ`. -/
+abbrev krausChannelLM [Fintype m] {ι : Type*} [Fintype ι] (K : ι → Matrix m m 𝕜) :
+    Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜 :=
+  Matrix.krausChannel fun k ↦ (K k)ᴴ
 
-@[simp]
+/-- Evaluation of `krausChannelLM` agrees with `krausAction`. -/
 theorem krausChannelLM_apply [Fintype m] {ι : Type*} [Fintype ι] (K : ι → Matrix m m 𝕜)
     (X : Matrix m m 𝕜) :
-    krausChannelLM K X = krausAction K X := rfl
+    krausChannelLM K X = krausAction K X := by
+  simp [krausChannelLM, Matrix.krausChannel_apply, krausAction_def]
 
 /-- A trace-preserving Kraus channel maps every density matrix to a density matrix. -/
 theorem IsDensityMatrix.krausAction [Fintype m] [DecidableEq m] {ι : Type*} [Fintype ι]
@@ -389,7 +388,8 @@ def replacementKraus [Fintype m] [DecidableEq m] (σ : Matrix m m 𝕜) :
 
 /-- Definitional unfolding of `replacementKraus`. -/
 theorem replacementKraus_def [Fintype m] [DecidableEq m] (σ : Matrix m m 𝕜) :
-    replacementKraus σ = fun p : m × m ↦ Matrix.single p.1 p.2 (1 : 𝕜) * cfc Real.sqrt σ := rfl
+    replacementKraus σ =
+      fun p : m × m ↦ Matrix.single p.1 p.2 (1 : 𝕜) * cfc Real.sqrt σ := by rfl
 
 private lemma cfc_sqrt_mul_self_of_posSemidef [Fintype m] [DecidableEq m] {σ : Matrix m m 𝕜}
     (hσ : σ.PosSemidef) :
@@ -508,6 +508,13 @@ def channelTensorId (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜)
   Matrix.of fun (i₁, i₂) (j₁, j₂) ↦
     Φ (Matrix.of fun a b ↦ X (a, i₂) (b, j₂)) i₁ j₁
 
+/-- Definitional unfolding of `channelTensorId`. -/
+theorem channelTensorId_def (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜)
+    (X : Matrix (m × m) (m × m) 𝕜) :
+    channelTensorId Φ X =
+      Matrix.of fun (i₁, i₂) (j₁, j₂) ↦
+        Φ (Matrix.of fun a b ↦ X (a, i₂) (b, j₂)) i₁ j₁ := by rfl
+
 /-- `channelTensorId` acts linearly under subtraction in `Φ`. -/
 theorem channelTensorId_sub (Φ Ψ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜)
     (X : Matrix (m × m) (m × m) 𝕜) :
@@ -525,6 +532,16 @@ theorem channelTensorId_kronecker (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 
     simp [mul_comm]
   change Φ (Matrix.of fun a b ↦ (σ ⊗ₖ τ) (a, i₂) (b, j₂)) i₁ j₁ = (Φ σ) i₁ j₁ * τ i₂ j₂
   rw [hslice, map_smul, Matrix.smul_apply, smul_eq_mul, mul_comm]
+
+private lemma idTensorMap_kronecker (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜)
+    (τ σ : Matrix m m 𝕜) :
+    Matrix.idTensorMap m Φ (τ ⊗ₖ σ) = τ ⊗ₖ Φ σ := by
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+  have hslice : (τ ⊗ₖ σ).submatrix (i₁, ·) (j₁, ·) = τ i₁ j₁ • σ := by
+    ext a b
+    simp [Matrix.kroneckerMap_apply]
+  rw [Matrix.idTensorMap_apply, hslice, map_smul, Matrix.kroneckerMap_apply,
+    Matrix.smul_apply, smul_eq_mul]
 
 /-- Trace norm `schattenNorm 1` of a Kronecker product with a rank-one projector
 `Matrix.single i₀ i₀ 1`. -/
@@ -563,16 +580,52 @@ theorem schattenNorm_one_kronecker_single [Fintype m] [DecidableEq m]
     CFC.rpow_one _ (Matrix.posSemidef_abs A).nonneg]
   simp [Matrix.trace_kronecker, P]
 
-/-- The finite-dimensional diamond norm `sup {‖(Φ ⊗ id)(X)‖₁ : ‖X‖₁ ≤ 1}` for linear maps
-`Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜`. -/
+private lemma schattenNorm_one_single_kronecker [Fintype m] [DecidableEq m]
+    (i₀ : m) (A : Matrix m m 𝕜) :
+    Matrix.schattenNorm 1 (Matrix.single i₀ i₀ (1 : 𝕜) ⊗ₖ A) = Matrix.schattenNorm 1 A := by
+  let P : Matrix m m 𝕜 := Matrix.single i₀ i₀ (1 : 𝕜)
+  have hP_herm : P.IsHermitian := by
+    ext a b
+    simp only [Matrix.conjTranspose_apply, P, Matrix.single_apply]
+    by_cases ha : i₀ = a <;> by_cases hb : i₀ = b <;> simp [ha, hb]
+  have hP_sq : P * P = P := by
+    ext a b
+    simp only [P, Matrix.mul_apply, Matrix.single_apply]
+    by_cases ha : a = i₀ <;> by_cases hb : b = i₀
+    · subst ha hb; simp
+    · subst ha; simp [Ne.symm hb]
+    · subst hb; simp [Ne.symm ha]
+    · simp [Ne.symm ha]
+  have hP_psd : P.PosSemidef := by
+    have hmul : P = Pᴴ * P := by rw [hP_herm.eq, hP_sq]
+    rw [hmul]
+    exact Matrix.posSemidef_conjTranspose_mul_self P
+  have habs : CFC.abs (P ⊗ₖ A) = P ⊗ₖ CFC.abs A := by
+    have hnonneg : 0 ≤ P ⊗ₖ CFC.abs A :=
+      Matrix.nonneg_iff_posSemidef.mpr (hP_psd.kronecker (Matrix.posSemidef_abs A))
+    have hsq : (P ⊗ₖ CFC.abs A) * (P ⊗ₖ CFC.abs A) =
+        star (P ⊗ₖ A) * (P ⊗ₖ A) := by
+      rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
+        hP_herm.eq, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, hP_sq,
+        ← Matrix.star_eq_conjTranspose, CFC.abs_mul_abs]
+    rw [CFC.abs]
+    exact (CFC.sqrt_eq_iff _ _ (star_mul_self_nonneg (P ⊗ₖ A)) hnonneg).mpr hsq
+  rw [Matrix.schattenNorm_eq_re_trace_rpow 1 (P ⊗ₖ A), Matrix.schattenNorm_eq_re_trace_rpow 1 A,
+    habs, CFC.rpow_one _ (hP_psd.kronecker (Matrix.posSemidef_abs A)).nonneg,
+    CFC.rpow_one _ (Matrix.posSemidef_abs A).nonneg]
+  simp [Matrix.trace_kronecker, P]
+
+/-- The finite-dimensional diamond norm `sup {‖(id ⊗ Φ)(X)‖₁ : ‖X‖₁ ≤ 1}` for linear maps
+`Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜`, built on `Matrix.idTensorMap`. -/
 def diamondNorm [Fintype m] [DecidableEq m] (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) : ℝ :=
   sSup {r : ℝ | ∃ X : Matrix (m × m) (m × m) 𝕜,
-    Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (channelTensorId Φ X)}
+    Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (Matrix.idTensorMap m Φ X)}
 
 /-- Definitional unfolding of `diamondNorm`. -/
 theorem diamondNorm_def [Fintype m] [DecidableEq m] (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
     diamondNorm Φ = sSup {r : ℝ | ∃ X : Matrix (m × m) (m × m) 𝕜,
-      Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (channelTensorId Φ X)} := rfl
+      Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (Matrix.idTensorMap m Φ X)} := by
+  rfl
 
 private lemma entry_norm_le_schattenNorm_one {n : Type*} [Fintype n] [DecidableEq n]
     (X : Matrix n n 𝕜) (i j : n) : ‖X i j‖ ≤ Matrix.schattenNorm 1 X := by
@@ -605,85 +658,86 @@ private lemma schattenNorm_one_sum {ι : Type*} (s : Finset ι)
 theorem bddAbove_diamondNorm [Fintype m] [DecidableEq m]
     (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
     BddAbove {r : ℝ | ∃ X : Matrix (m × m) (m × m) 𝕜,
-      Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (channelTensorId Φ X)} := by
-  let B : ℝ := ∑ i₂ : m, ∑ j₂ : m, ∑ a : m, ∑ b : m,
-    Matrix.schattenNorm 1 (Φ (Matrix.single a b (1 : 𝕜)) ⊗ₖ Matrix.single i₂ j₂ (1 : 𝕜))
+      Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (Matrix.idTensorMap m Φ X)} := by
+  let B : ℝ := ∑ i₁ : m, ∑ j₁ : m, ∑ a : m, ∑ b : m,
+    Matrix.schattenNorm 1 (Matrix.single i₁ j₁ (1 : 𝕜) ⊗ₖ Φ (Matrix.single a b (1 : 𝕜)))
   refine ⟨B, ?_⟩
   rintro r ⟨X, hX, rfl⟩
-  have hexpand : channelTensorId Φ X =
-      ∑ i₂ : m, ∑ j₂ : m, ∑ a : m, ∑ b : m,
-        X (a, i₂) (b, j₂) • (Φ (Matrix.single a b (1 : 𝕜)) ⊗ₖ Matrix.single i₂ j₂ (1 : 𝕜)) := by
+  have hexpand : Matrix.idTensorMap m Φ X =
+      ∑ i₁ : m, ∑ j₁ : m, ∑ a : m, ∑ b : m,
+        X (i₁, a) (j₁, b) • (Matrix.single i₁ j₁ (1 : 𝕜) ⊗ₖ Φ (Matrix.single a b (1 : 𝕜))) := by
     ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    have hslice : (Matrix.of fun a b ↦ X (a, i₂) (b, j₂)) =
-        ∑ a : m, ∑ b : m, X (a, i₂) (b, j₂) • Matrix.single a b (1 : 𝕜) := by
+    have hslice : X.submatrix (i₁, ·) (j₁, ·) =
+        ∑ a : m, ∑ b : m, X (i₁, a) (j₁, b) • Matrix.single a b (1 : 𝕜) := by
       ext a' b'
-      simp only [Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
         Matrix.single_apply]
       rw [Finset.sum_eq_single a' (fun a'' _ ha'' ↦ by simp [ha''])
         (fun h ↦ absurd (Finset.mem_univ a') h)]
       rw [Finset.sum_eq_single b' (fun b'' _ hb'' ↦ by simp [hb''])
         (fun h ↦ absurd (Finset.mem_univ b') h)]
       simp
-    change Φ (Matrix.of fun a b ↦ X (a, i₂) (b, j₂)) i₁ j₁ = _
-    rw [hslice, map_sum]
+    rw [Matrix.idTensorMap_apply, hslice, map_sum]
     simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
       Matrix.kronecker_apply, Matrix.single_apply]
-    have houter : ∀ i₂' : m, i₂' ≠ i₂ →
-        (∑ j₂' : m, ∑ a : m, ∑ b : m,
-          X (a, i₂') (b, j₂') * (Φ (Matrix.single a b 1) i₁ j₁ *
-            if i₂' = i₂ ∧ j₂' = j₂ then 1 else 0)) = 0 := by
-      intro i₂' hi₂'
-      simp [hi₂']
-    rw [Finset.sum_eq_single i₂ (fun i₂' _ hi ↦ houter i₂' hi)
-      (fun h ↦ absurd (Finset.mem_univ i₂) h)]
-    have hinner : ∀ j₂' : m, j₂' ≠ j₂ →
+    have houter : ∀ i₁' : m, i₁' ≠ i₁ →
+        (∑ j₁' : m, ∑ a : m, ∑ b : m,
+          X (i₁', a) (j₁', b) * ((if i₁' = i₁ ∧ j₁' = j₁ then 1 else 0) *
+            Φ (Matrix.single a b 1) i₂ j₂)) = 0 := by
+      intro i₁' hi₁'
+      simp [hi₁']
+    rw [Finset.sum_eq_single i₁ (fun i₁' _ hi ↦ houter i₁' hi)
+      (fun h ↦ absurd (Finset.mem_univ i₁) h)]
+    have hinner : ∀ j₁' : m, j₁' ≠ j₁ →
         (∑ a : m, ∑ b : m,
-          X (a, i₂) (b, j₂') * (Φ (Matrix.single a b 1) i₁ j₁ *
-            if i₂ = i₂ ∧ j₂' = j₂ then 1 else 0)) = 0 := by
-      intro j₂' hj₂'
-      simp [hj₂']
-    rw [Finset.sum_eq_single j₂ (fun j₂' _ hj ↦ hinner j₂' hj)
-      (fun h ↦ absurd (Finset.mem_univ j₂) h)]
+          X (i₁, a) (j₁', b) * ((if i₁ = i₁ ∧ j₁' = j₁ then 1 else 0) *
+            Φ (Matrix.single a b 1) i₂ j₂)) = 0 := by
+      intro j₁' hj₁'
+      simp [hj₁']
+    rw [Finset.sum_eq_single j₁ (fun j₁' _ hj ↦ hinner j₁' hj)
+      (fun h ↦ absurd (Finset.mem_univ j₁) h)]
     simp
   rw [hexpand]
   calc Matrix.schattenNorm 1
-        (∑ i₂ : m, ∑ j₂ : m, ∑ a : m, ∑ b : m,
-          X (a, i₂) (b, j₂) • (Φ (Matrix.single a b (1 : 𝕜)) ⊗ₖ Matrix.single i₂ j₂ (1 : 𝕜)))
-      ≤ ∑ i₂ : m, Matrix.schattenNorm 1
-          (∑ j₂ : m, ∑ a : m, ∑ b : m,
-            X (a, i₂) (b, j₂) • (Φ (Matrix.single a b (1 : 𝕜)) ⊗ₖ Matrix.single i₂ j₂ (1 : 𝕜))) :=
+        (∑ i₁ : m, ∑ j₁ : m, ∑ a : m, ∑ b : m,
+          X (i₁, a) (j₁, b) • (Matrix.single i₁ j₁ (1 : 𝕜) ⊗ₖ Φ (Matrix.single a b (1 : 𝕜))))
+      ≤ ∑ i₁ : m, Matrix.schattenNorm 1
+          (∑ j₁ : m, ∑ a : m, ∑ b : m,
+            X (i₁, a) (j₁, b) •
+              (Matrix.single i₁ j₁ (1 : 𝕜) ⊗ₖ Φ (Matrix.single a b (1 : 𝕜)))) :=
         schattenNorm_one_sum Finset.univ _
-    _ ≤ ∑ i₂ : m, ∑ j₂ : m, Matrix.schattenNorm 1
+    _ ≤ ∑ i₁ : m, ∑ j₁ : m, Matrix.schattenNorm 1
           (∑ a : m, ∑ b : m,
-            X (a, i₂) (b, j₂) • (Φ (Matrix.single a b (1 : 𝕜)) ⊗ₖ Matrix.single i₂ j₂ (1 : 𝕜))) :=
+            X (i₁, a) (j₁, b) •
+              (Matrix.single i₁ j₁ (1 : 𝕜) ⊗ₖ Φ (Matrix.single a b (1 : 𝕜)))) :=
         Finset.sum_le_sum fun _ _ ↦ schattenNorm_one_sum Finset.univ _
-    _ ≤ ∑ i₂ : m, ∑ j₂ : m, ∑ a : m, Matrix.schattenNorm 1
+    _ ≤ ∑ i₁ : m, ∑ j₁ : m, ∑ a : m, Matrix.schattenNorm 1
           (∑ b : m,
-            X (a, i₂) (b, j₂) • (Φ (Matrix.single a b (1 : 𝕜)) ⊗ₖ Matrix.single i₂ j₂ (1 : 𝕜))) :=
+            X (i₁, a) (j₁, b) •
+              (Matrix.single i₁ j₁ (1 : 𝕜) ⊗ₖ Φ (Matrix.single a b (1 : 𝕜)))) :=
         Finset.sum_le_sum fun _ _ ↦ Finset.sum_le_sum fun _ _ ↦ schattenNorm_one_sum Finset.univ _
-    _ ≤ ∑ i₂ : m, ∑ j₂ : m, ∑ a : m, ∑ b : m,
+    _ ≤ ∑ i₁ : m, ∑ j₁ : m, ∑ a : m, ∑ b : m,
           Matrix.schattenNorm 1
-            (X (a, i₂) (b, j₂) • (Φ (Matrix.single a b (1 : 𝕜)) ⊗ₖ Matrix.single i₂ j₂ (1 : 𝕜))) :=
+            (X (i₁, a) (j₁, b) •
+              (Matrix.single i₁ j₁ (1 : 𝕜) ⊗ₖ Φ (Matrix.single a b (1 : 𝕜)))) :=
         Finset.sum_le_sum fun _ _ ↦ Finset.sum_le_sum fun _ _ ↦
           Finset.sum_le_sum fun _ _ ↦ schattenNorm_one_sum Finset.univ _
     _ ≤ B := by
-        refine Finset.sum_le_sum fun i₂ _ ↦ Finset.sum_le_sum fun j₂ _ ↦
+        refine Finset.sum_le_sum fun i₁ _ ↦ Finset.sum_le_sum fun j₁ _ ↦
           Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ ?_
         rw [Matrix.schattenNorm_smul zero_lt_one]
-        have hle : ‖X (a, i₂) (b, j₂)‖ ≤ 1 :=
-          (entry_norm_le_schattenNorm_one X (a, i₂) (b, j₂)).trans hX
+        have hle : ‖X (i₁, a) (j₁, b)‖ ≤ 1 :=
+          (entry_norm_le_schattenNorm_one X (i₁, a) (j₁, b)).trans hX
         exact mul_le_of_le_one_left (Matrix.schattenNorm_nonneg 1 _) hle
 
 /-- Nonnegativity of `diamondNorm Φ`. -/
 theorem diamondNorm_nonneg [Fintype m] [DecidableEq m]
     (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
     0 ≤ diamondNorm Φ := by
-  have hz : (Matrix.of fun _ _ : m ↦ (0 : 𝕜)) = 0 := rfl
   have hmem : (0 : ℝ) ∈ {r : ℝ | ∃ X : Matrix (m × m) (m × m) 𝕜,
-      Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (channelTensorId Φ X)} := by
+      Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (Matrix.idTensorMap m Φ X)} := by
     refine ⟨0, by simp [Matrix.schattenNorm_zero zero_lt_one], ?_⟩
-    have h0 : channelTensorId Φ 0 = 0 := by ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [channelTensorId, hz]
-    rw [h0, Matrix.schattenNorm_zero zero_lt_one]
+    rw [map_zero, Matrix.schattenNorm_zero zero_lt_one]
   exact le_csSup (bddAbove_diamondNorm Φ) hmem
 
 /-- `diamondNorm 0 = 0`. -/
@@ -692,12 +746,10 @@ theorem diamondNorm_zero [Fintype m] [DecidableEq m] :
     diamondNorm (0 : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) = 0 := by
   refine le_antisymm ?_ (diamondNorm_nonneg 0)
   refine csSup_le ⟨0, 0, by simp [Matrix.schattenNorm_zero zero_lt_one], ?_⟩ ?_
-  · have h0 : channelTensorId (0 : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) 0 = 0 := by
-      ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [channelTensorId]
-    rw [h0, Matrix.schattenNorm_zero zero_lt_one]
+  · rw [map_zero, Matrix.schattenNorm_zero zero_lt_one]
   · rintro r ⟨X, _, rfl⟩
-    have h0 : channelTensorId (0 : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) X = 0 := by
-      ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [channelTensorId]
+    have h0 : Matrix.idTensorMap m (0 : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) X = 0 := by
+      ext p q; simp
     rw [h0, Matrix.schattenNorm_zero zero_lt_one]
 
 /-- For any matrix `σ : Matrix m m 𝕜` with `schattenNorm 1 σ ≤ 1`,
@@ -708,13 +760,13 @@ theorem schattenNorm_one_apply_le_diamondNorm [Fintype m] [DecidableEq m] [Nonem
     Matrix.schattenNorm 1 (Φ σ) ≤ diamondNorm Φ := by
   obtain ⟨i₀⟩ := ‹Nonempty m›
   let P : Matrix m m 𝕜 := Matrix.single i₀ i₀ (1 : 𝕜)
-  have hX_norm : Matrix.schattenNorm 1 (σ ⊗ₖ P) ≤ 1 := by
-    rwa [schattenNorm_one_kronecker_single i₀ σ]
+  have hX_norm : Matrix.schattenNorm 1 (P ⊗ₖ σ) ≤ 1 := by
+    rwa [schattenNorm_one_single_kronecker i₀ σ]
   have hmem : Matrix.schattenNorm 1 (Φ σ) ∈
       {r : ℝ | ∃ X : Matrix (m × m) (m × m) 𝕜,
-        Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (channelTensorId Φ X)} := by
-    refine ⟨σ ⊗ₖ P, hX_norm, ?_⟩
-    rw [channelTensorId_kronecker, schattenNorm_one_kronecker_single i₀ (Φ σ)]
+        Matrix.schattenNorm 1 X ≤ 1 ∧ r = Matrix.schattenNorm 1 (Matrix.idTensorMap m Φ X)} := by
+    refine ⟨P ⊗ₖ σ, hX_norm, ?_⟩
+    rw [idTensorMap_kronecker, schattenNorm_one_single_kronecker i₀ (Φ σ)]
   exact le_csSup (bddAbove_diamondNorm Φ) hmem
 
 /-- For any density matrix `σ` and linear maps `Φ, Ψ`,

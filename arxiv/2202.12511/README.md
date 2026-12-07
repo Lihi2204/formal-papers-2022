@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2202.12511v1`: Optimal Tie-Breaker Designs
+# Formalization of `arXiv:2202.12511v2`: Optimal Tie-Breaker Designs
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Harrison H. Li and Art B. Owen, *"A general characterization of optimal
-tie-breaker designs"* (`arXiv:2202.12511v1`, `stat.ME`, October 2022; compiled TeX source:
+tie-breaker designs"* (`arXiv:2202.12511v2`, `stat.ME`, October 2022; compiled TeX source:
 `rev2.tex`).
 
 ## Scope
@@ -24,7 +26,7 @@ compiled definitions, lemmas, propositions, theorems, corollaries, and Section 5
 - **Title**: *A general characterization of optimal tie-breaker designs*
 - **Author(s)**: Harrison H. Li, Art B. Owen
 - **Copyright**: Copyright © 2022 Harrison H. Li, Art B. Owen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.12511 (`arXiv:2202.12511v1`); arXiv stat.ME (2022)
+- **Source**: https://arxiv.org/abs/2202.12511 (`arXiv:2202.12511v2`); arXiv stat.ME (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -83,10 +85,10 @@ upstream in [`PaperLib/Statistics/HypothesisTesting/GeneralizedNeymanPearson.lea
 
 ## Formalization Notes
 
-### Formalization Errata and Statement Discrepancies (`arXiv:2202.12511v1`)
+### Formalization Errata and Statement Discrepancies (`arXiv:2202.12511v2`)
 
 The items below record statement discrepancies identified when formalizing the compiled source
-`rev2.tex` (`arXiv:2202.12511v1`, October 2022) in Lean 4. Every
+`rev2.tex` (`arXiv:2202.12511v2`, October 2022) in Lean 4. Every
 discrepancy listed is verified by both an explicit counterexample theorem and a sharp repaired
 theorem in `Papers.arxiv_2202_12511` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).

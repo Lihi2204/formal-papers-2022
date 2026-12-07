@@ -1,24 +1,26 @@
-# Formalization of `arXiv:2210.08494v1`: *Brand New K-FACs: Speeding up K-FAC with Online Decomposition Updates*
+# Formalization of `arXiv:2210.08494v2`: *Brand New K-FACs: Speeding up K-FAC with Online Decomposition Updates*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, algorithms, propositions, and error analysis in:
 
 - **Title**: *Brand New K-FACs: Speeding up K-FAC with Online Decomposition Updates*
 - **Author**: Constantin Octavian Puiu
-- **Source**: [arXiv:2210.08494v1](https://arxiv.org/abs/2210.08494) (`B_KFAC_arxiv_V2.tex`)
+- **Source**: [arXiv:2210.08494v2](https://arxiv.org/abs/2210.08494) (`B_KFAC_arxiv_V2.tex`)
 
 ## Source & Attribution
 
 - **Title**: *Brand New K-FACs: Speeding up K-FAC with Online Decomposition Updates*
 - **Author(s)**: Constantin Octavian Puiu
 - **Copyright**: Copyright © 2022 Constantin Octavian Puiu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.08494 (`arXiv:2210.08494v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2210.08494 (`arXiv:2210.08494v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical scope**: Covers all compiled definitions, matrix factorizations, algorithmic correctness claims, propositions (`Proposition 3.1`, `Proposition 3.2`, `Proposition 4.1`, `Proposition 4.2`), and supporting estimates in Sections 2, 3, 4.1, and 5 of `B_KFAC_arxiv_V2.tex` (`arXiv:2210.08494v1`), together with a formal repair and counterexample for `Algorithm 6` line 474 (see [Formalization Notes](#formalization-notes)). Empirical benchmark runs, GPU timings, CIFAR-10 / `VGG16_bn` measurements, and experimental figures/tables (`Sections 4.2–4.3`, `Section 6`, `Section 7`, `Figures 1–2`, `Tables 1–2`) contain no mathematical theorem statements and are out of scope; the uncompiled `Z_3rd_p_appendix.tex` draft file is excluded.
+- **Mathematical scope**: Covers all compiled definitions, matrix factorizations, algorithmic correctness claims, propositions (`Proposition 3.1`, `Proposition 3.2`, `Proposition 4.1`, `Proposition 4.2`), and supporting estimates in Sections 2, 3, 4.1, and 5 of `B_KFAC_arxiv_V2.tex` (`arXiv:2210.08494v2`), together with a formal repair and counterexample for `Algorithm 6` line 474 (see [Formalization Notes](#formalization-notes)). Empirical benchmark runs, GPU timings, CIFAR-10 / `VGG16_bn` measurements, and experimental figures/tables (`Sections 4.2–4.3`, `Section 6`, `Section 7`, `Figures 1–2`, `Tables 1–2`) contain no mathematical theorem statements and are out of scope; the uncompiled `Z_3rd_p_appendix.tex` draft file is excluded.
 
 ## Module Architecture
 
@@ -68,15 +70,15 @@ Lean 4 formalization of the mathematical definitions, algorithms, propositions, 
 
 ## Formalization Notes
 
-### Formalization Errata for `arXiv:2210.08494v1`
+### Formalization Errata for `arXiv:2210.08494v2`
 
 This document records statement discrepancies identified between the compiled source TeX
-`B_KFAC_arxiv_V2.tex` (`arXiv:2210.08494v1`) and the formalized
+`B_KFAC_arxiv_V2.tex` (`arXiv:2210.08494v2`) and the formalized
 theorems under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Algorithm 6, Line 474 (`B_KFAC_arxiv_V2.tex:474`): Missing Subspace Multiplication `Q * U` and Eigenvalue Indexing
 
-- **Source location**: `B_KFAC_arxiv_V2.tex:474` (`Algorithm 6`, line 7; `arXiv:2210.08494v1`).
+- **Source location**: `B_KFAC_arxiv_V2.tex:474` (`Algorithm 6`, line 7; `arXiv:2210.08494v2`).
 - **Compiled statement**: With $Q := \tilde{U}^{(l)}_{\cdot,k}[:, \mathrm{col\_idx}] \in \mathbb{R}^{d \times n_{\mathrm{crc}}}$, $\mathcal{M}_{S,k} = Q^{\mathsf{T}} \mathcal{M}_k Q \in \mathbb{R}^{n_{\mathrm{crc}} \times n_{\mathrm{crc}}}$, and symmetric eigendecomposition $U D U^{\mathsf{T}} = \mathrm{symmetric\_EVD}(\mathcal{M}_{S,k})$ ($U, D \in \mathbb{R}^{n_{\mathrm{crc}} \times n_{\mathrm{crc}}}$), line 474 writes:
   $$\tilde{U}^{(l)}_{\cdot,k}[:, \mathrm{col\_idx}] = U; \qquad \tilde{D}^{(l)}_{\cdot,k}[:, \mathrm{col\_idx}] = D.$$
 - **Discrepancy**:

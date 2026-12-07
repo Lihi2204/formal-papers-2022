@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Bisewski and Grigori Jasnovidov,
-   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v1,
+   "On the speed of convergence of Piterbarg constants", arXiv:2209.13972v2,
    https://arxiv.org/abs/2209.13972. Original paper copyright (c) 2022 Krzysztof Bisewski and
    Grigori Jasnovidov, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode for the
@@ -10,17 +10,18 @@ module
    See Papers/arxiv_2209_13972/README.md for full attribution details. -/
 
 public import PaperLib.Probability.Gaussian.Extreme.PiterbargVariancePeak
-public import Papers.arxiv_2209_13972.TailAndStandardized
+public import Papers.arxiv_2209_13972.Defs
 
+import Papers.arxiv_2209_13972.FbmModulus
+import Papers.arxiv_2209_13972.TailAndStandardized
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 /-!
-# General Tail Asymptotic of the Infinite-Horizon Piterbarg Supremum (`arXiv:2209.13972v1`)
+# General Tail Asymptotic of the Infinite-Horizon Piterbarg Supremum (`arXiv:2209.13972v2`)
 
-This module completes the formalization of Lemma 3.1 (,
-lines 294–319) of Krzysztof Bisewski and Grigori Jasnovidov, *On the speed of convergence of
-Piterbarg constants* (`arXiv:2209.13972v1`, Section 3) for all Hurst-type indices `0 < α < 2` and
-drift margins `0 < d`:
+This module completes the formalization of Lemma 3.1 (lines 294–319) of Krzysztof Bisewski and
+Grigori Jasnovidov, *On the speed of convergence of Piterbarg constants* (`arXiv:2209.13972v2`,
+Section 3) for all Hurst-type indices `0 < α < 2` and drift margins `0 < d`:
 
 $$\mathbb{P}\!\left(\sup_{t \in [0, \infty)} e^{Z_\alpha(t)} > x\right) \sim
   C_1 (\ln x)^{C_2} x^{-1 - d} \quad (x \to \infty)$$
@@ -39,16 +40,16 @@ the origin (`exists_fbm_unit_sup_bounds`), infinite-horizon crossing negligibili
 * `Papers.arxiv_2209_13972.piterbargSup_Ici_tail_isEquivalent`: explicit-constant asymptotic
   equivalence of Lemma 3.1 with $C_1 = \frac{\mathcal{H}_\alpha}{\alpha} (d + 1)^{1/\alpha - 1}$ and
   $C_2 = \frac{1}{\alpha} - 1$.
-* `Papers.arxiv_2209_13972.lemma_tail_behaviour_pick_const`: Lemma 3.1
-  (, lines 294–319) for all `0 < α < 2` and `0 < d`.
+* `Papers.arxiv_2209_13972.lemma_tail_behaviour_pick_const`: Lemma 3.1 (lines 294–319) for all
+  `0 < α < 2` and `0 < d`.
 * `Papers.arxiv_2209_13972.exists_lemma_tail_behaviour_pick_const_witness`: concrete unconditional
   non-vacuity witness on `(ℝ → ℝ, gaussianProcessLaw ...)`.
 
 ## Source correspondence
 
 * `speed_of_convergence_piterbarg_01_11_2022.tex`
-  (`arXiv:2209.13972v1`):
-  * Lemma 3.1 (, lines 294–319):
+  (`arXiv:2209.13972v2`):
+  * Lemma 3.1 (lines 294–319):
     `piterbargSup_Ici_tail_isEquivalent`, `lemma_tail_behaviour_pick_const`,
     `exists_lemma_tail_behaviour_pick_const_witness`.
 -/
@@ -890,7 +891,7 @@ private lemma peakScaledProcess_Ici_tail_isEquivalent {Ω : Type*} [MeasurableSp
   exact .of_forall fun u ↦ by dsimp only [Pi.add_apply]; ring
 
 /-- **Explicit-constant infinite-horizon Piterbarg supremum tail asymptotic (Lemma 3.1,
-, lines 294–319)**: for every `0 < α < 2`, `0 < d`, and
+lines 294–319)**: for every `0 < α < 2`, `0 < d`, and
 two-sided fractional Brownian motion `IsTwoSidedFBM (α / 2) B P`, as `x → ∞`,
 `P.real {ω | x < piterbargSup B α d (Set.Ici 0) ω}` is asymptotically equivalent to
 `(pickandsConst α / α * (d + 1) ^ (1 / α - 1)) * (Real.log x) ^ (1 / α - 1) * x ^ (-1 - d)`. -/
@@ -1008,7 +1009,7 @@ theorem piterbargSup_Ici_tail_isEquivalent {Ω : Type*} [MeasurableSpace Ω] {P 
             _ = (pickandsConst α / α * (d + 1) ^ (1 / α - 1)) *
                   (Real.log x) ^ (1 / α - 1) * x ^ (-1 - d) := by rw [htwo, mul_one]
 
-/-- **Lemma 3.1 (, lines 294–319)**: for all `d > 0` and
+/-- **Lemma 3.1 (lines 294–319)**: for all `d > 0` and
 `α ∈ (0, 2)`, there exist `C₁ > 0` and `C₂ : ℝ` such that for any two-sided fractional Brownian
 motion `IsTwoSidedFBM (α / 2) B P`,
 `P.real {ω | x < piterbargSup B α d (Set.Ici 0) ω} ~ C₁ * (ln x)^{C₂} * x^{-1 - d}` as `x → ∞`. -/

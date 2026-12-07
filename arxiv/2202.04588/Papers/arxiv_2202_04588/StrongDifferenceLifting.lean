@@ -19,10 +19,10 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.BigOperators
 
 /-!
-# Strong Difference Families and Lifting Constructions (`arXiv:2202.04588v1`, Section 5)
+# Strong Difference Families and Lifting Constructions (`arXiv:2202.04588v2`, Section 5)
 
 Formalizes Section 5 of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"*
-(`arXiv:2202.04588v1`) under standard Lean axioms, including the necessary counting identity for
+(`arXiv:2202.04588v2`) under standard Lean axioms, including the necessary counting identity for
 strong difference families, the concrete `(ZMod 5, 5, 4)`-SDF, the Paley
 `(q, q, q - 1)` difference multisets, and the lifting construction producing
 relative and additive relative difference families over `G × F`.
@@ -39,7 +39,7 @@ relative and additive relative difference families over `G × F`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 5 (`L708-L799`): , , .
 
 ## Formalization Notes

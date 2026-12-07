@@ -1,8 +1,10 @@
-# On solutions of the distributional Bellman equation (`arXiv:2202.00081v1`)
+# On solutions of the distributional Bellman equation (`arXiv:2202.00081v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified in the compiled LaTeX source `on_solutions_to_distributional_bellmann_equations_arxiv.tex` (`arXiv:2202.00081v1`), together with their Lean 4 repairs and compiling counterexamples.
+The notes below record mathematical statement discrepancies identified in the compiled LaTeX source `on_solutions_to_distributional_bellmann_equations_arxiv.tex` (`arXiv:2202.00081v3`), together with their Lean 4 repairs and compiling counterexamples.
 
 ### 1. Reducible Markov Chain Reduction in the Proof of Proposition 1 (Section 3.1)
 
@@ -43,14 +45,14 @@ The notes below record mathematical statement discrepancies identified in the co
 - **Title**: *On solutions of the distributional Bellman equation*
 - **Author(s)**: Julian Gerstenberg, Ralph Neininger, Denis Spiegel
 - **Copyright**: Copyright © 2022 Julian Gerstenberg, Ralph Neininger, Denis Spiegel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.00081 (`arXiv:2202.00081v1`); arXiv stat.ML (2022)
+- **Source**: https://arxiv.org/abs/2202.00081 (`arXiv:2202.00081v3`); arXiv stat.ML (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, constructions, propositions, theorems, corollaries, and examples in the compiled manuscript `on_solutions_to_distributional_bellmann_equations_arxiv.tex` (`arXiv:2202.00081v1`). All results are proved in Lean 4 inside `namespace Papers.arxiv_2202_00081` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
+This formalization covers all definitions, constructions, propositions, theorems, corollaries, and examples in the compiled manuscript `on_solutions_to_distributional_bellmann_equations_arxiv.tex` (`arXiv:2202.00081v3`). All results are proved in Lean 4 inside `namespace Papers.arxiv_2202_00081` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 Where the source manuscript contains minor mathematical inaccuracies in intermediate or boundary conditions (see `## Formalization Notes`), both the sharpened/amended theorems and explicit compiling counterexamples on genuine carriers are included.
 

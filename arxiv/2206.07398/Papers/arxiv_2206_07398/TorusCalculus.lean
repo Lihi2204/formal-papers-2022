@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
    "Detecting minimum energy states and multi-stability in nonlocal advection-diffusion
-   models for interacting species", arXiv:2206.07398 (v1),
+   models for interacting species", arXiv:2206.07398 (v2),
    https://arxiv.org/abs/2206.07398. Copyright (c) 2022 Valeria Giunta, Thomas Hillen,
    Mark A. Lewis, and Jonathan R. Potts; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Measure.Haar.Unique
 # Periodic Torus Calculus, Vector Norms, and Spatial Convolution
 
 Torus domain, vector $L^p$ norms, periodic differential calculus, integration by parts,
-and symmetric-kernel spatial convolution infrastructure for `arXiv:2206.07398v1`.
+and symmetric-kernel spatial convolution infrastructure for `arXiv:2206.07398v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ and symmetric-kernel spatial convolution infrastructure for `arXiv:2206.07398v1`
 
 ## Source correspondence
 
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`),
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v2`),
   Section 1.1 (lines 200–231: set measure on line 204, periodic boundary conditions on line 222,
   vector $L^p$ norms), Section 3 (periodic integration by parts on line 393 and periodic FTC on
   line 407), and Section 4 (1D periodized top-hat kernel on line 489).

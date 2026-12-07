@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2210.09630v4`
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Source**: Yuki Nishimura, *Completeness of Tableau Calculi for Two-Dimensional Hybrid Logics*,
 `main.tex` (`arXiv:2210.09630v4`).
 
@@ -26,13 +28,6 @@ repaired in $\mathbf{TAB}+Dec+[\mathrm{Bridge}_1]$) are documented in the sectio
 ## Conditional Hypotheses
 
 - **Open conjectures:** None assumed.
-
-## Refuted Key Results
-
-- **`Lemma 6.17` (`main.tex:1051-1061`, `arXiv:2210.09630v4`)**: irreparably false on the paper's definitions; refuted by compiling `0`-`sorry` standard-Lean-axioms disproof `Papers.arxiv_2210_09630.HplFormula.exists_open_saturated_tabDec_not_isDecreasing` in `Papers/arxiv_2210_09630/TabDecIncompleteness.lean`.
-  Downstream results not formalized (depend on the refuted `Lemma 6.17` canonical decreasingness claim above): `IsDecreasing (canonR1 S) (canonDepR2 S)` for `.tabDec` (repaired in $\mathbf{TAB}+Dec+[\mathrm{Bridge}_1]$ by `Papers.arxiv_2210_09630.HplFormula.isDecreasing_canonDepR2_tabDecBridge`).
-- **`Theorem 6.18` (`main.tex:1065-1070`, `arXiv:2210.09630v4`)**: irreparably false on the paper's definitions; refuted by compiling `0`-`sorry` standard-Lean-axioms disproofs `Papers.arxiv_2210_09630.HplFormula.decValid_psiDec`, `Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec_of_ne`, `Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec`, and `Papers.arxiv_2210_09630.HplFormula.not_forall_decValid_imp_provable_tabDec` in `Papers/arxiv_2210_09630/TabDecIncompleteness.lean`.
-  Downstream results not formalized (depend on the refuted `Lemma 6.17` and unbridged decreasing completeness claims above): `DecValid φ → Provable .tabDec φ` and its sequent counterpart (repaired in $\mathbf{TAB}+Dec+[\mathrm{Bridge}_1]$ by `Papers.arxiv_2210_09630.HplFormula.provable_tabDecBridge_complete`, `Papers.arxiv_2210_09630.HplFormula.sequentProvable_tabDecBridge_complete`, `Papers.arxiv_2210_09630.HplFormula.provable_tabDecBridge_iff_decValid`, and `Papers.arxiv_2210_09630.HplFormula.sequentProvable_tabDecBridge_iff_decValid`).
 
 ## Architecture & Module Layout
 
@@ -116,7 +111,7 @@ $\mathbf{TAB}+Dec+[\mathrm{Bridge}_1]$):
    `Definition 5.6` (`main.tex:599-606`) introduces $\sim_\Theta^1$ and
    $\sim_\Theta^2$ on *right nominals* occurring in $\Theta$, whereas `Lemma 5.7` states them as
    equivalence relations on all of $\mathbf{Nom}_1$ and $\mathbf{Nom}_2$. On the open, saturated,
-   maximal HPL branch rooted at $@_0 @_0 1$ (with $0, 1 \in \mathbf{Nom}_1$, and symmetrically in
+   maximal HPL branch rooted at $@_0 @_0 1$ (with $0, 1 \in \mathbfNom}_1$, and symmetrically in
    $\mathbf{Nom}_2$), the branch contains $@_0 1$ and $@_1 1$ but neither $@_0 0$ nor $@_1 0$, so
    $0 \sim_\Theta^k 1$ holds while reflexivity ($0 \not\sim_\Theta^k 0$) and symmetry
    ($1 \not\sim_\Theta^k 0$) fail because the root nominal $0$ is not a right nominal.
@@ -140,7 +135,7 @@ $\mathbf{TAB}+Dec+[\mathrm{Bridge}_1]$):
    - Sharp repair: `Papers.arxiv_2210_09630.HplFormula.isDecreasing_iff_dFrameValid_axDec` (`FrameConditions.lean`), adding `hab : a ≠ b`.
 
 6. **Note 6 — Irreparable incompleteness of unbridged $\mathbf{TAB}+Dec$ in `Lemma 6.17` (`main.tex:1051-1061`, `arXiv:2210.09630v4`) and `Theorem 6.18` (`main.tex:1065-1070`, `arXiv:2210.09630v4`)**:
-   Unbridged $\mathbf{TAB}+Dec$ lacks a rule combining accessibility $@_{i_0} \diamondsuit_1 i_1$ with $@_{i_1} j$ (since $[Id_1]$ cannot take accessibility premises and only alters the left nominal) to derive $@_{i_0} \diamondsuit_1 j$. By an inductive branch-entry invariant (`PsiDecAllowed` in `TabDecIncompleteness.lean`), no `.tabDec` derivation from $@_{i_0} @_a \neg \Psi_{Dec}(j, a, b)$ (`a ≠ b`) ever produces $@_{i_0} \diamondsuit_1 j$ or a closed node. Thus $\Psi_{Dec}(j, a, b) := (\diamondsuit_1 j \land @_j @_a \diamondsuit_2 b) \to @_a \diamondsuit_2 b$ (`a ≠ b`) is valid on all decreasing d-product frames (`Papers.arxiv_2210_09630.HplFormula.decValid_psiDec`), yet unprovable in `.tabDec` (`Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec_of_ne`, `Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec`, `Papers.arxiv_2210_09630.HplFormula.not_forall_decValid_imp_provable_tabDec`), and an open saturated `.tabDec` branch yields a non-decreasing canonical frame (`Papers.arxiv_2210_09630.HplFormula.exists_open_saturated_tabDec_not_isDecreasing`). Adding $[\mathrm{Bridge}_1]$ (`Step.bridge1`: from accessibility $@_i \diamondsuit_1 j$ and $@_j k$, derive accessibility $@_i \diamondsuit_1 k$) in `.tabDecBridge` restores soundness (`provable_tabDecBridge_sound`, `sequentProvable_tabDecBridge_sound`), canonical decreasingness (`isDecreasing_canonDepR2_tabDecBridge`), completeness (`provable_tabDecBridge_complete`, `sequentProvable_tabDecBridge_complete`, `provable_tabDecBridge_iff_decValid`, `sequentProvable_tabDecBridge_iff_decValid`), and provability of $\Psi_{Dec}$ (`provable_tabDecBridge_psiDec`).
+   Unbridged $\mathbf{TAB}+Dec$ lacks a rule combining accessibility $@_{i_0} \diamondsuit_1 i_1$ with $@_{i_1} j$ (since $[Id_1]$ cannot take accessibility premises and only alters the left nominal) to derive $@_{i_0} \diamondsuit_1 j$. By an inductive branch-entry invariant (`PsiDecAllowed` in `TabDecIncompleteness.lean`), no `.tabDec` derivation from $@_{i_0} @_a \neg \Psi_{Dec}(j, a, b)$ (`a ≠ b`) ever produces $@_{i_0} \diamondsuit_1 j$ or a closed node. Thus $\Psi_{Dec}(j, a, b) := (\diamondsuit_1 j \land @_j @_a \diamondsuit_2 b) \to @_a \diamondsuit_2 b$ (`a ≠ b`) is valid on all decreasing d-product frames (`Papers.arxiv_2210_09630.HplFormula.decValid_psiDec`), yet unprovable in `.tabDec` (`Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec_of_ne`, `Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec`, `Papers.arxiv_2210_09630.HplFormula.not_forall_decValid_imp_provable_tabDec` in `Papers/arxiv_2210_09630/TabDecIncompleteness.lean`), and an open saturated `.tabDec` branch yields a non-decreasing canonical frame (`Papers.arxiv_2210_09630.HplFormula.exists_open_saturated_tabDec_not_isDecreasing` in `Papers/arxiv_2210_09630/TabDecIncompleteness.lean`). Adding $[\mathrm{Bridge}_1]$ (`Step.bridge1`: from accessibility $@_i \diamondsuit_1 j$ and $@_j k$, derive accessibility $@_i \diamondsuit_1 k$) in `.tabDecBridge` restores soundness (`provable_tabDecBridge_sound`, `sequentProvable_tabDecBridge_sound`), canonical decreasingness (`Papers.arxiv_2210_09630.HplFormula.isDecreasing_canonDepR2_tabDecBridge`), completeness (`Papers.arxiv_2210_09630.HplFormula.provable_tabDecBridge_complete`, `Papers.arxiv_2210_09630.HplFormula.sequentProvable_tabDecBridge_complete`, `Papers.arxiv_2210_09630.HplFormula.provable_tabDecBridge_iff_decValid`, `Papers.arxiv_2210_09630.HplFormula.sequentProvable_tabDecBridge_iff_decValid`), and provability of $\Psi_{Dec}$ (`provable_tabDecBridge_psiDec`). Downstream `.tabDec` claims depending on `Lemma 6.17` and `Theorem 6.18` (`IsDecreasing (canonR1 S) (canonDepR2 S)` for `.tabDec`, and `DecValid φ → Provable .tabDec φ` with its sequent counterpart) are not formalized in `.tabDec` and are instead established in `.tabDecBridge`.
 
 7. **Minor typographical and formulation clarifications (`main.tex`, `arXiv:2210.09630v4`)**:
    - **Definition 3.1 (`main.tex`, line 258)**: prose calls a tableau a "well-founded tree", while Subsection 7.1 (`Proposition 7.1` / `Figure 5`, lines 1080–1110) constructs an infinite open HPL branch (`exists_infinite_hpl_tableau_infRoot`). Tableaux are modeled as prefix trees `List Bool → Option (TableauNode P N₁ N₂)`, with `closedTableau_branches_finite` proving all branches of a closed tableau finite.

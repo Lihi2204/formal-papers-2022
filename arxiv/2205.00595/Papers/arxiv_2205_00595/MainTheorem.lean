@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -19,7 +19,7 @@ Formalization of the assembly of **Theorem 5.1** (`\label{main}`, `CP2paper.tex`
 582–597, 674–681), the Section 6 vertex image table (`CP2paper.tex` lines 684–692), the induced
 $T$-fixed restriction $|\mathbb{R}\mathbb{P}^2_6| \simeq_t \mathbb{R}\mathbb{P}^2$, and two
 source-discrepancy counterexamples for Richard Evan Schwartz, *Trisecting the $9$-vertex
-complex projective plane* (`arXiv:2205.00595v1`), proved under standard Lean axioms.
+complex projective plane* (`arXiv:2205.00595v4`), proved under standard Lean axioms.
 
 ## Main declarations
 

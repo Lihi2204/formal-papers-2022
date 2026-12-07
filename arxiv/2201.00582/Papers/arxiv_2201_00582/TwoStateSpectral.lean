@@ -46,7 +46,7 @@ scaled cumulant generating function limit `λ(s) = log Λ_+`.
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`), Sections 4 & 4.1: `eq:Observable2states`,
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`), Sections 4 & 4.1: `eq:Observable2states`,
   `eq:2stateMomentSpectral`, `eq:2stateSCGF`, and spectral decomposition lines 425–488.
 
 ## Formalization Notes

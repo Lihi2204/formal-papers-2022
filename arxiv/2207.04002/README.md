@@ -1,5 +1,7 @@
 # About quadratic residues in a class of rings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Fernanda D. de Melo Hernández, César A. Hernández Melo, and Horacio
 Tapia-Recillas, *About quadratic residues in a class of rings* (`arXiv:2207.04002v1`).
 

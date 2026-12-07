@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Sébastien Bubeck, Sinho
    Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang, "Learning threshold neurons via the "edge of
-   stability"", arXiv:2212.07469 (v1), https://arxiv.org/abs/2212.07469v1. Original paper
+   stability"", arXiv:2212.07469 (v2), https://arxiv.org/abs/2212.07469v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ $t_0 \le C_1 / \eta$, and the gradient flow regime sharpness bounds.
 
 ## Source correspondence
 
-`main_neurips.tex` (`arXiv:2212.07469v1`, Sections 3.2–3.3 and
+`main_neurips.tex` (`arXiv:2212.07469v2`, Sections 3.2–3.3 and
 Appendices C.1–C.2):
 - `Lemma 6`: `singleNeuron_app_conserved_quantity`.
 - `Theorem 1`: `singleNeuron_gf_regime`.

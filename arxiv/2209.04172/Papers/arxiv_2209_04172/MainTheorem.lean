@@ -43,7 +43,7 @@ import TauCeti.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # Main Results: Measure-Preserving Grass-Lattice Mapping $\vartheta$
 
-This module formalizes Section 3.1 (Properties (1)–(3) of $\vartheta$), Section 3.4 (Theorem 1,
+This module formalizes Section 3.1 (Properties (1)–(3) of $\vartheta$), Section 3.5 (Theorem 1,
 `th:genproj`), and Appendix C (`app_th1`) of Cuevas, Álvarez-Vizoso, Beltrán, Santamaría, Tuček,
 and Peters, *"Constellations on the Sphere with Efficient Encoding-Decoding for Noncoherent
 Communications"* (`arXiv:2209.04172v1`), under standard Lean axioms:
@@ -90,7 +90,7 @@ Communications"* (`arXiv:2209.04172v1`), under standard Lean axioms:
   `grassmannianHaarMeasure_compl_image_vartheta`, `varthetaInv_vartheta`, `vartheta_varthetaInv`,
   `contMDiffOn_vartheta`, `contMDiffOn_varthetaInv`, `absDet_fderiv_vartheta2_comp_vartheta1`,
   `fubiniStudyJacobian_vartheta_eq_const`.
-* Section 3.4 & Appendix C:
+* Section 3.5 & Appendix C:
   `measurePreserving_vartheta`, `theorem_genproj_iid`, `theorem_genproj`,
   `grassmannianVolumeMeasure_one_univ_eq`, `theorem_genproj_volume_form`.
 
@@ -1078,7 +1078,7 @@ theorem fubiniStudyJacobian_vartheta_eq_const {T : ℕ} (hT : 2 ≤ T) {p : Hype
   have hpos : (0 : ℝ) < 1 + euclidNormSq (T - 1) u := by linarith [euclidNormSq_nonneg u]
   rw [← mul_assoc, ← Real.rpow_add hpos, neg_add_cancel, Real.rpow_zero, one_mul]
 
-/-! ### 4. Section 3.4 Theorem 1 (`th:genproj`), Appendix C, Volume, and Non-Vacuity -/
+/-! ### 4. Section 3.5 Theorem 1 (`th:genproj`), Appendix C, Volume, and Non-Vacuity -/
 
 /-- Pushing `hypercubeMeasure T` forward along $\vartheta : \mathcal{I} \to
 \mathbb{G}(1, \mathbb{C}^T)$ (`2 ≤ T`) yields the uniform probability measure
@@ -1255,7 +1255,7 @@ theorem theorem_genproj_volume_form {E : Type*} [NormedAddCommGroup E] [NormedSp
   have hc_pos : 0 < c.toReal :=
     ENNReal.toReal_pos (matrixLebesgueMeasure_opUnitBall_pos (T - 1) 1).ne'
       (matrixLebesgueMeasure_opUnitBall_lt_top (T - 1) 1).ne
-  rw [grassmannianVolumeMeasure_univ_eq 1 T (by omega), grassmannianVolumeMeasure_def,
+  rw [grassmannianVolumeMeasure_univ_eq 1 T (by omega), grassmannianVolumeMeasure_eq_smul_haar,
     integral_smul_measure, inv_smul_smul₀ hc_pos.ne']
   exact theorem_genproj hT hG
 

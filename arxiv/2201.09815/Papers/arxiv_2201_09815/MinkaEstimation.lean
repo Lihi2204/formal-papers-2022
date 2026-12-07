@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Real
 
 This module formalizes Section 5 (, "Parameter Estimation in Dirichlet
 Distribution") of Jae Oh Woo, *Analytic Mutual Information in Bayesian Neural Networks*
-(`arXiv:2201.09815v1`).
+(`arXiv:2201.09815v3`).
 
 Given Monte-Carlo probability vectors `p_1, ..., p_M` on the standard simplex `StdSimplex ℝ≥0 ι`,
 Minka's fixed-point algorithm maximizes the Dirichlet log-likelihood by iteratively inverting the
@@ -65,7 +65,7 @@ and second empirical marginal moments.
 
 * Section 5, Subsection 5.1 ("Minka's Fixed Point Iteration"), and
   Equation (15) of `main.tex`
-  (`arXiv:2201.09815v1`).
+  (`arXiv:2201.09815v3`).
 
 ## Formalization Notes
 

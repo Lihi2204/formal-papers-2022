@@ -1,14 +1,16 @@
-# Geodesic Words in the Central Extension of the Klein Bottle Group (`arXiv:2204.07383v1`)
+# Geodesic Words in the Central Extension of the Klein Bottle Group (`arXiv:2204.07383v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Oleg Chistov and Ruslan Magdiev, *Geodesic words in central extension of
-the Klein bottle group* (`arXiv:2204.07383v1`), proved unconditionally under standard Lean axioms
+the Klein bottle group* (`arXiv:2204.07383v2`), proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record literal statement discrepancies encountered while formalizing Oleg Chistov and
 Ruslan Magdiev, *Geodesic words in central extension of the Klein bottle group*
-(`arXiv:2204.07383v1`, compiled from `main.tex`). Every discrepancy
+(`arXiv:2204.07383v2`, compiled from `main.tex`). Every discrepancy
 below is backed by a compiling counterexample theorem proved under standard Lean axioms and is
 accompanied by the sharp amended statement formalized in `Papers/arxiv-2204.07383/`.
 
@@ -190,7 +192,7 @@ accompanied by the sharp amended statement formalized in `Papers/arxiv-2204.0738
 - **Title**: *Geodesic words in central extension of the Klein bottle group*
 - **Author(s)**: Oleg Chistov, Ruslan Magdiev
 - **Copyright**: Copyright © 2022 Oleg Chistov, Ruslan Magdiev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.07383 (`arXiv:2204.07383v1`); arXiv math.GR (2022)
+- **Source**: https://arxiv.org/abs/2204.07383 (`arXiv:2204.07383v2`); arXiv math.GR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

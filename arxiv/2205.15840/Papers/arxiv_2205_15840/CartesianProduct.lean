@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Aida Abiad and Hidde Koerts, "On the k-independence number of graph products",
-   arXiv:2205.15840 (2022-05-31), https://arxiv.org/abs/2205.15840v1.
+   arXiv:2205.15840 (2022-05-31), https://arxiv.org/abs/2205.15840v2.
    Copyright (c) 2022 Aida Abiad and Hidde Koerts, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties

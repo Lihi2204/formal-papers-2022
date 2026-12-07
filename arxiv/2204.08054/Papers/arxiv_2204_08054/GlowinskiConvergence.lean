@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adriana Aragon, Julian Fernandez Bonder,
    Diana Rubio, "Effective numerical computation of $p(x)-$Laplace equations in 2D",
-   arXiv:2204.08054v1, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
+   arXiv:2204.08054v2, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Sobolev.W1p.IntegrationByParts
 # Convergence of the Decomposition–Coordination Algorithm
 
 Formalizes Section 4.2 (lines 305–381) of Adriana Aragón, Julián Fernández Bonder, and Diana Rubio,
-*Effective numerical computation of $p(x)$-Laplace equations in 2D* (`arXiv:2204.08054v1`, dated
+*Effective numerical computation of $p(x)$-Laplace equations in 2D* (`arXiv:2204.08054v2`, dated
 `2022-04-17`), under standard Lean axioms:
 
 - **Variational sequence**: `IsVariationalDecompSeq` (`step_a`, `step_b`, `step_c`, `step_a_eq`).
@@ -51,7 +51,7 @@ Formalizes Section 4.2 (lines 305–381) of Adriana Aragón, Julián Fernández 
 
 ## Formalization Notes
 
-* Section 4.2 (lines 332–340 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v1`): the convergence
+* Section 4.2 (lines 332–340 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v2`): the convergence
   theorem omits $r > 0$ (having introduced $\mathcal{L}_r$ for $r \ge 0$) and $(L^2(\Omega))^N$
   initial multiplier regularity (permitting $\eta_1 \in (L^{p'(x)}(\Omega))^N$ at line 307).
   At $r = 0$ with $p \equiv 2$, $f = 0$, and $(0, 0, 0)$ on `witnessBall`, $u_n = n u_0$

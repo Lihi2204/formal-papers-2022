@@ -25,26 +25,30 @@ in Shape Matching*, `arXiv:2204.13453v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2204_13453.witness_symmetry_ambiguity_correspondence_torus`,
+* `Papers.arxiv_2204_13453.isometryEigenMatrix_torusFiveEigenbasis_torusSwap_ne_one`,
+  `Papers.arxiv_2204_13453.witness_symmetry_ambiguity_correspondence_torus`,
   `Papers.arxiv_2204_13453.witness_symmetry_ambiguity_features_torus`,
   `Papers.arxiv_2204_13453.witness_generic_network_two_global_optima_torus`,
   `Papers.arxiv_2204_13453.witness_identity_network_two_global_optima_torus`: concrete
   non-vacuity witnesses on two copies of `UnitAddTorus (Fin 2)` at the point correspondence, smooth
-  feature assignment, and generic neural network parameter levels.
+  feature assignment, and generic neural network parameter levels, explicitly witnessing strictly
+  distinct induced functional maps (`C_{01} = 1` vs
+  `C_{01} = isometryEigenMatrix torusFiveEigenbasis torusSwap ≠ 1`).
 * `Papers.arxiv_2204_13453.wksDescriptor_torusGroundEigenbasis_eq_zero`,
   `Papers.arxiv_2204_13453.wksDescriptor_torusFiveEigenbasis_zero_pos`,
+  `Papers.arxiv_2204_13453.wksDescriptor_torusFiveEigenbasis_integral_eq_one`,
   `Papers.arxiv_2204_13453.witness_wksDescriptor_invariance_torus`: strict positivity
-  `0 < wksDescriptor torusFiveEigenbasis σ t 0` for `0 < σ` together with exact invariance under
-  `torusSwap`.
+  `0 < wksDescriptor torusFiveEigenbasis σ t 0` and unit total integral for `0 < σ` together with
+  exact invariance under `torusSwap`.
 
 ## Source correspondence
 
-* `2backg.tex` (Section 3.1, Theorem `\ref{thm:main}`) and
+* `2backg.tex` (Section 3.1, Theorem 1) and
   `7sup_theorems.tex` (Appendix A): concrete Riemannian manifold
-  realization of all hypotheses of Theorem `\ref{thm:main}` on `UnitAddTorus (Fin 2)`.
+  realization of all hypotheses of Theorem 1 on `UnitAddTorus (Fin 2)`.
 * `8sup_ablation.tex` (Appendix B.1, WKS descriptors): concrete
-  realization of `wksDescriptor` strict positivity and reflection invariance on
-  `UnitAddTorus (Fin 2)`.
+  realization of normalized `wksDescriptor` strict positivity, unit integral, and reflection
+  invariance on `UnitAddTorus (Fin 2)`.
 
 ## Formalization Notes
 
@@ -91,11 +95,27 @@ theorem witness_symmetry_ambiguity_correspondence_torus :
       exact TauCeti.Manifold.Orientation.isOrientationPreservingAt_id
         (TauCeti.torusOrientation (fun _ : Fin 2 ↦ (1 : ℝ))) x)
 
+/-- On `torusFiveEigenbasis`, the spectral representation matrix of the orientation-reversing
+reflection `torusSwap` is distinct from the identity matrix `1`. -/
+theorem isometryEigenMatrix_torusFiveEigenbasis_torusSwap_ne_one :
+    isometryEigenMatrix torusFiveEigenbasis torusSwap ≠ 1 :=
+  isometryEigenMatrix_ne_one_of_exists_eigfun_comp_ne torusFiveEigenbasis torusSwap
+    ⟨1, torusFiveEigenbasis_eigfun_one_ne_comp_swap⟩
+
 /-- Concrete intended-domain witness of feature-level symmetry ambiguity on two copies of the flat
-2-torus `UnitAddTorus (Fin 2)` using `torusFiveEigenbasis` (`k = 5, d = 5`). -/
+2-torus `UnitAddTorus (Fin 2)` using `torusFiveEigenbasis` (`k = 5, d = 5`), explicitly witnessing
+strictly distinct induced functional maps `C_{01} = 1` vs
+`C_{01} = isometryEigenMatrix torusFiveEigenbasis torusSwap ≠ 1`. -/
 theorem witness_symmetry_ambiguity_features_torus :
     ∃ F₁ F₂ : ∀ _ : Fin 2, Fin 5 → C^∞⟮torusModel, torusSpace; ℝ⟯,
       F₁ ≠ F₂ ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (F₁ 0) (F₁ 1) = 1 ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (F₂ 0) (F₂ 1) =
+        isometryEigenMatrix torusFiveEigenbasis torusSwap ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (F₂ 0) (F₂ 1) ≠
+        fmapBetween torusFiveEigenbasis torusFiveEigenbasis (F₁ 0) (F₁ 1) ∧
+      softGeodesicDistortionLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) F₂ =
+        softGeodesicDistortionLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) F₁ ∧
       surfmnetLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) F₁ = 0 ∧
       surfmnetLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) F₂ = 0 ∧
       cyclicFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) F₁ = 0 ∧
@@ -103,22 +123,38 @@ theorem witness_symmetry_ambiguity_features_torus :
       weaklySupervisedFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) F₁ = 0 ∧
       weaklySupervisedFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) F₂ = 0 ∧
       heatKernelFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) ![1] F₁ = 0 ∧
-      heatKernelFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) ![1] F₂ = 0 :=
-  theorem_symmetry_ambiguity_features
-    (I := fun _ : Fin 2 ↦ torusModel) (M := fun _ : Fin 2 ↦ torusSpace)
-    (fun _ ↦ TauCeti.torusOrientation (fun _ : Fin 2 ↦ (1 : ℝ)))
-    (fun _ ↦ torusSwap) (fun _ ↦ isOrientationReversingSymmetry_torusSwap)
-    (fun _ _ ↦ TauCeti.RiemannianIsometry.refl torusModel torusSpace) rfl
-    (fun _ ↦ torusFiveEigenbasis) (fun _ _ ↦ ⟨rfl, fun _ ↦ by simp⟩) ![1]
-    le_rfl (by omega)
+      heatKernelFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) ![1] F₂ = 0 := by
+  obtain ⟨F₁, F₂, hne, hC1, hC2, hsoft, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩ :=
+    theorem_symmetry_ambiguity_features
+      (I := fun _ : Fin 2 ↦ torusModel) (M := fun _ : Fin 2 ↦ torusSpace)
+      (fun _ ↦ TauCeti.torusOrientation (fun _ : Fin 2 ↦ (1 : ℝ)))
+      (fun _ ↦ torusSwap) (fun _ ↦ isOrientationReversingSymmetry_torusSwap)
+      (fun _ _ ↦ TauCeti.RiemannianIsometry.refl torusModel torusSpace) rfl
+      (fun _ ↦ torusFiveEigenbasis) (fun _ _ ↦ ⟨rfl, fun _ ↦ by simp⟩) ![1]
+      le_rfl (by omega)
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  have hC1_01 : fmapBetween torusFiveEigenbasis torusFiveEigenbasis (F₁ 0) (F₁ 1) = 1 := hC1 0 1
+  have hC2_01 : fmapBetween torusFiveEigenbasis torusFiveEigenbasis (F₂ 0) (F₂ 1) =
+      isometryEigenMatrix torusFiveEigenbasis torusSwap := (hC2 1 h10).1
+  refine ⟨F₁, F₂, hne, hC1_01, hC2_01, ?_, hsoft, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩
+  rw [hC1_01, hC2_01]
+  exact isometryEigenMatrix_torusFiveEigenbasis_torusSwap_ne_one
 
 /-- Concrete intended-domain witness of generic-neural-network global-optimum symmetry ambiguity
-on two copies of `UnitAddTorus (Fin 2)` with `torusFiveEigenbasis` (`k = 5, d = 5`). -/
+on two copies of `UnitAddTorus (Fin 2)` with `torusFiveEigenbasis` (`k = 5, d = 5`), explicitly
+witnessing strictly distinct induced functional maps `C_{01}(net θ₂) ≠ C_{01}(net θ₁)`. -/
 theorem witness_generic_network_two_global_optima_torus {Θ : Type*}
     (net : Θ → ∀ _ : Fin 2, Fin 5 → C^∞⟮torusModel, torusSpace; ℝ⟯)
     (hnet : Function.Surjective net) :
     ∃ θ₁ θ₂ : Θ,
       θ₁ ≠ θ₂ ∧ net θ₁ ≠ net θ₂ ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (net θ₁ 0) (net θ₁ 1) = 1 ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (net θ₂ 0) (net θ₂ 1) =
+        isometryEigenMatrix torusFiveEigenbasis torusSwap ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (net θ₂ 0) (net θ₂ 1) ≠
+        fmapBetween torusFiveEigenbasis torusFiveEigenbasis (net θ₁ 0) (net θ₁ 1) ∧
+      softGeodesicDistortionLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) (net θ₂) =
+        softGeodesicDistortionLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) (net θ₁) ∧
       IsMinOn (fun θ ↦ surfmnetLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) (net θ)) Set.univ θ₁ ∧
       IsMinOn (fun θ ↦ surfmnetLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) (net θ)) Set.univ θ₂ ∧
       IsMinOn (fun θ ↦ cyclicFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) (net θ)) Set.univ θ₁ ∧
@@ -134,20 +170,35 @@ theorem witness_generic_network_two_global_optima_torus {Θ : Type*}
         Set.univ θ₁ ∧
       IsMinOn
         (fun θ ↦ heatKernelFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) ![1] (net θ))
-        Set.univ θ₂ :=
-  theorem_generic_network_two_global_optima
-    (I := fun _ : Fin 2 ↦ torusModel) (M := fun _ : Fin 2 ↦ torusSpace)
-    (fun _ ↦ TauCeti.torusOrientation (fun _ : Fin 2 ↦ (1 : ℝ)))
-    (fun _ ↦ torusSwap) (fun _ ↦ isOrientationReversingSymmetry_torusSwap)
-    (fun _ _ ↦ TauCeti.RiemannianIsometry.refl torusModel torusSpace) rfl
-    (fun _ ↦ torusFiveEigenbasis) (fun _ _ ↦ ⟨rfl, fun _ ↦ by simp⟩) ![1]
-    le_rfl (by omega) net hnet
+        Set.univ θ₂ := by
+  obtain ⟨θ₁, θ₂, hθne, hnetne, hC1, hC2, hsoft, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩ :=
+    theorem_generic_network_two_global_optima
+      (I := fun _ : Fin 2 ↦ torusModel) (M := fun _ : Fin 2 ↦ torusSpace)
+      (fun _ ↦ TauCeti.torusOrientation (fun _ : Fin 2 ↦ (1 : ℝ)))
+      (fun _ ↦ torusSwap) (fun _ ↦ isOrientationReversingSymmetry_torusSwap)
+      (fun _ _ ↦ TauCeti.RiemannianIsometry.refl torusModel torusSpace) rfl
+      (fun _ ↦ torusFiveEigenbasis) (fun _ _ ↦ ⟨rfl, fun _ ↦ by simp⟩) ![1]
+      le_rfl (by omega) net hnet
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  have hC1_01 : fmapBetween torusFiveEigenbasis torusFiveEigenbasis (net θ₁ 0) (net θ₁ 1) = 1 :=
+    hC1 0 1
+  have hC2_01 : fmapBetween torusFiveEigenbasis torusFiveEigenbasis (net θ₂ 0) (net θ₂ 1) =
+      isometryEigenMatrix torusFiveEigenbasis torusSwap := (hC2 1 h10).1
+  refine ⟨θ₁, θ₂, hθne, hnetne, hC1_01, hC2_01, ?_, hsoft,
+    hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩
+  rw [hC1_01, hC2_01]
+  exact isometryEigenMatrix_torusFiveEigenbasis_torusSwap_ne_one
 
 /-- Unconditional closed witness instantiating `witness_generic_network_two_global_optima_torus`
 with the identity universal parameterization `net = id`. -/
 theorem witness_identity_network_two_global_optima_torus :
     ∃ θ₁ θ₂ : ∀ _ : Fin 2, Fin 5 → C^∞⟮torusModel, torusSpace; ℝ⟯,
       θ₁ ≠ θ₂ ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (θ₁ 0) (θ₁ 1) = 1 ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (θ₂ 0) (θ₂ 1) =
+        isometryEigenMatrix torusFiveEigenbasis torusSwap ∧
+      fmapBetween torusFiveEigenbasis torusFiveEigenbasis (θ₂ 0) (θ₂ 1) ≠
+        fmapBetween torusFiveEigenbasis torusFiveEigenbasis (θ₁ 0) (θ₁ 1) ∧
       IsMinOn (surfmnetLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis)) Set.univ θ₁ ∧
       IsMinOn (surfmnetLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis)) Set.univ θ₂ ∧
       IsMinOn (cyclicFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis)) Set.univ θ₁ ∧
@@ -156,15 +207,15 @@ theorem witness_identity_network_two_global_optima_torus :
       IsMinOn (weaklySupervisedFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis)) Set.univ θ₂ ∧
       IsMinOn (heatKernelFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) ![1]) Set.univ θ₁ ∧
       IsMinOn (heatKernelFMLoss (fun _ : Fin 2 ↦ torusFiveEigenbasis) ![1]) Set.univ θ₂ := by
-  obtain ⟨θ₁, θ₂, hne, -, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩ :=
+  obtain ⟨θ₁, θ₂, hne, -, hC1, hC2, hCne, -, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩ :=
     witness_generic_network_two_global_optima_torus id Function.surjective_id
-  exact ⟨θ₁, θ₂, hne, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩
+  exact ⟨θ₁, θ₂, hne, hC1, hC2, hCne, hs₁, hs₂, hc₁, hc₂, hw₁, hw₂, hh₁, hh₂⟩
 
 /-- On the pure `λ₀ = 0` ground-state basis `torusGroundEigenbasis`, `wksDescriptor` vanishes
 identically because only strictly positive Laplace–Beltrami eigenvalues contribute. -/
 theorem wksDescriptor_torusGroundEigenbasis_eq_zero (σ t : ℝ) (x : torusSpace) :
     wksDescriptor torusGroundEigenbasis σ t x = 0 := by
-  rw [wksDescriptor_def]
+  rw [wksDescriptor_def, wksNorm_def]
   split_ifs <;> simp
 
 /-- Strict positivity of `wksDescriptor torusFiveEigenbasis σ t 0` for every positive band width
@@ -178,6 +229,15 @@ theorem wksDescriptor_torusFiveEigenbasis_zero_pos {σ : ℝ} (hσ : 0 < σ) (t 
     positivity
   · rw [torusFiveEigenbasis_eigfun_one_zero]
     positivity
+
+/-- Unit total integral of normalized `wksDescriptor torusFiveEigenbasis σ t` on
+`UnitAddTorus (Fin 2)` for every positive band width `0 < σ` and energy scale `t : ℝ`. -/
+theorem wksDescriptor_torusFiveEigenbasis_integral_eq_one {σ : ℝ} (hσ : 0 < σ) (t : ℝ) :
+    ∫ x, wksDescriptor torusFiveEigenbasis σ t x
+      ∂TauCeti.riemannianVolume torusModel torusSpace = 1 := by
+  refine wksDescriptor_integral_eq_one torusFiveEigenbasis hσ t ⟨1, ?_⟩
+  simp only [Fin.isValue, torusFiveEigenbasis_eigval, Matrix.cons_val_one, Matrix.cons_val_zero]
+  positivity
 
 /-- Concrete intended-domain witness of Wave Kernel Signature strict positivity and reflection
 invariance under `torusSwap` on `UnitAddTorus (Fin 2)` for `0 < σ`. -/

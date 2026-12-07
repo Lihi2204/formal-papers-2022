@@ -24,7 +24,7 @@ Formalizes Section 5.4 (Theorem , criticality definition and
 Theorem , Remark 5.12, Proposition
 , and Example ) of Jan
 Harold Alcantara and Ching-pei Lee, *Global convergence and acceleration of projection methods for
-feasibility problems involving union convex sets* (`arXiv:2202.10052v1`,
+feasibility problems involving union convex sets* (`arXiv:2202.10052v4`,
 `pm-lcp.tex`, lines 3205–3616), under standard Lean axioms.
 
 ## Main declarations

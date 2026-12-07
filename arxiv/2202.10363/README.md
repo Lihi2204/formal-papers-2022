@@ -1,5 +1,7 @@
 # Performance of Dense Wireless Networks in 5G and Beyond Using Stochastic Geometry
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Reza Aghazadeh Ayoubi and Umberto Spagnolini, *Performance of dense
 wireless networks in 5G and beyond using stochastic geometry*, `arXiv:2202.10363v1` (`cs.IT`,
 `eess.SP`, `math.IT`), strictly inside `namespace Papers.arxiv_2202_10363` under **standard Lean

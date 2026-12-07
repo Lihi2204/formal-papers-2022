@@ -22,7 +22,7 @@ import Mathlib.Tactic
 Formalization of the foundational bid-curve representations, clearing mechanics, nodal position
 classifications, financial revenue functional, convex volume and price constraint sets, and
 daily-to-hourly multi-node reduction from Mones and Lovett,
-"A General Stochastic Optimization Framework for Convergence Bidding" (`arXiv:2210.06543v1`).
+"A General Stochastic Optimization Framework for Convergence Bidding" (`arXiv:2210.06543v4`).
 
 ## Main declarations
 
@@ -46,7 +46,8 @@ daily-to-hourly multi-node reduction from Mones and Lovett,
 - **Convex ordered price constraint set**: `PriceBounds`, `orderedPriceSet`,
   `convex_orderedPriceSet`, `abs_sub_ge_of_orderedPriceSet`,
   `abs_sub_demand_ge_of_orderedPriceSet`, `strictMono_supplyPrice_of_orderedPriceSet`,
-  `strictAnti_demandPrice_of_orderedPriceSet`.
+  `strictAnti_demandPrice_of_orderedPriceSet`, `unorderedPriceSet`,
+  `orderedPriceSet_subset_unorderedPriceSet`, `not_convex_unorderedPriceSet_fin2`.
 - **Daily-to-hourly equivalence**: `flattenHourlyVec`, `flattenHourlyBid`,
   `isValidBid_flattenHourlyBid_iff`, `dailyClearedRevenue_eq_flattened`.
 - **Non-degenerate 2-segment, 2-node benchmark**: `sampleBid2x2`, `sampleBid2x2_supplyVol`,
@@ -59,18 +60,19 @@ daily-to-hourly multi-node reduction from Mones and Lovett,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.06543v1`), Section II:
+Corresponds to `main.tex` (`arXiv:2210.06543v4`), Section II:
 
-- Section II-A (`\subsection{Setup}`): `ConvergenceBid`, `IsValidBid`, `BidPositionKind`,
+- Section II-A (`Setup`, `main.tex:161-180`): `ConvergenceBid`, `IsValidBid`, `BidPositionKind`,
   `HasNodePositionKind`, `classifyNodeBid`, `blockClearedSupply`, `blockClearedDemand`,
   `blockToTieredVol`, `tieredClearedSupply`, `tieredClearedDemand`, and the block-to-tiered
   clearing equivalences `tieredClearedSupply_blockToTieredVol_eq` and
   `tieredClearedDemand_blockToTieredVol_eq`.
-- Section II-B: `clearedRevenue` (Eq. (3)), `VolumeBounds`,
+- Section II-B (`main.tex:182-284`): `clearedRevenue` (Eq. (3)), `VolumeBounds`,
   `entryL1Diff`, `entryL1Norm`, `feasibleVolumeSet`, `netZeroVolumeSet`,
   `convex_feasibleVolumeSet`, `PriceBounds`, `orderedPriceSet`, `convex_orderedPriceSet`,
-  `abs_sub_ge_of_orderedPriceSet`, `not_convex_unorderedPriceGapSet`, and the daily-to-hourly
-  reduction `flattenHourlyBid` and `dailyClearedRevenue_eq_flattened`.
+  `abs_sub_ge_of_orderedPriceSet`, `unorderedPriceSet`,
+  `orderedPriceSet_subset_unorderedPriceSet`, `not_convex_unorderedPriceGapSet`, and the
+  daily-to-hourly reduction `flattenHourlyBid` and `dailyClearedRevenue_eq_flattened`.
 
 ## Formalization Notes
 
@@ -81,7 +83,7 @@ for `s ≠ s'`). For `S ≥ 2` and `\bar{d}^n > 0`, the unordered pairwise gap s
 bid-curve formulation matching Section II-A (`convex_orderedPriceSet`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_06543
 
@@ -108,12 +110,12 @@ def IsValidBid {S N : ℕ} (b : ConvergenceBid S N) : Prop :=
 
 theorem isValidBid_def {S N : ℕ} (b : ConvergenceBid S N) :
     IsValidBid b ↔ (∀ s n, 0 ≤ b.supplyVol s n) ∧ (∀ s n, b.demandVol s n ≤ 0) :=
-  Iff.rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isValidBid_iff {S N : ℕ} (b : ConvergenceBid S N) :
     IsValidBid b ↔ (∀ s n, 0 ≤ b.supplyVol s n) ∧ (∀ s n, b.demandVol s n ≤ 0) :=
-  Iff.rfl
+  by rfl
 
 /-- Every supply volume component of a valid convergence bid is non-negative. -/
 theorem IsValidBid.supplyVol_nonneg {S N : ℕ} {b : ConvergenceBid S N} (hb : IsValidBid b)
@@ -145,29 +147,29 @@ def HasNodePositionKind {S N : ℕ} (b : ConvergenceBid S N) (n : Fin N) :
   | .bothPositions =>
       (∃ s : Fin S, 0 < b.supplyVol s n) ∧ (∃ s : Fin S, b.demandVol s n < 0)
 
-@[simp, grind =]
+@[grind =]
 theorem hasNodePositionKind_noPosition {S N : ℕ} (b : ConvergenceBid S N) (n : Fin N) :
     HasNodePositionKind b n .noPosition ↔
       (∀ s : Fin S, b.supplyVol s n = 0) ∧ (∀ s : Fin S, b.demandVol s n = 0) :=
-  Iff.rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasNodePositionKind_supplyOnly {S N : ℕ} (b : ConvergenceBid S N) (n : Fin N) :
     HasNodePositionKind b n .supplyOnly ↔
       (∃ s : Fin S, 0 < b.supplyVol s n) ∧ (∀ s : Fin S, b.demandVol s n = 0) :=
-  Iff.rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasNodePositionKind_demandOnly {S N : ℕ} (b : ConvergenceBid S N) (n : Fin N) :
     HasNodePositionKind b n .demandOnly ↔
       (∀ s : Fin S, b.supplyVol s n = 0) ∧ (∃ s : Fin S, b.demandVol s n < 0) :=
-  Iff.rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasNodePositionKind_bothPositions {S N : ℕ} (b : ConvergenceBid S N) (n : Fin N) :
     HasNodePositionKind b n .bothPositions ↔
       (∃ s : Fin S, 0 < b.supplyVol s n) ∧ (∃ s : Fin S, b.demandVol s n < 0) :=
-  Iff.rfl
+  by rfl
 
 /-- Canonical classifier assigning one of the four `BidPositionKind` values to node `n` of
 convergence bid `b`. -/
@@ -191,10 +193,10 @@ theorem hasNodePositionKind_classifyNodeBid {S N : ℕ} {b : ConvergenceBid S N}
     exact le_antisymm (hb.demandVol_nonpos s n) (not_lt.mp fun hNeg ↦ hNot ⟨s, hNeg⟩)
   by_cases hSup : ∃ s : Fin S, 0 < b.supplyVol s n <;>
     by_cases hDem : ∃ s : Fin S, b.demandVol s n < 0
-  · simp [classifyNodeBid, hSup, hDem]
-  · simp [classifyNodeBid, hSup, hDemZero hDem]
-  · simp [classifyNodeBid, hDem, hSupZero hSup]
-  · simp [classifyNodeBid, hSupZero hSup, hDemZero hDem]
+  · simp [classifyNodeBid, hasNodePositionKind_bothPositions, hSup, hDem]
+  · simp [classifyNodeBid, hasNodePositionKind_supplyOnly, hSup, hDemZero hDem]
+  · simp [classifyNodeBid, hasNodePositionKind_demandOnly, hDem, hSupZero hSup]
+  · simp [classifyNodeBid, hasNodePositionKind_noPosition, hSupZero hSup, hDemZero hDem]
 
 /-- Every node of a valid convergence bid admits at least one `BidPositionKind`. -/
 theorem exists_hasNodePositionKind {S N : ℕ} {b : ConvergenceBid S N}
@@ -258,12 +260,12 @@ noncomputable def blockClearedSupply {S : ℕ} (w p : Fin S → ℝ) (lam : ℝ)
   ∑ s : Fin S, if p s ≤ lam then w s else 0
 
 theorem blockClearedSupply_def {S : ℕ} (w p : Fin S → ℝ) (lam : ℝ) :
-    blockClearedSupply w p lam = ∑ s : Fin S, if p s ≤ lam then w s else 0 :=
+    blockClearedSupply w p lam = ∑ s : Fin S, if p s ≤ lam then w s else 0 := by
   rfl
 
 @[simp, grind =]
 theorem blockClearedSupply_apply {S : ℕ} (w p : Fin S → ℝ) (lam : ℝ) :
-    blockClearedSupply w p lam = ∑ s : Fin S, if p s ≤ lam then w s else 0 :=
+    blockClearedSupply w p lam = ∑ s : Fin S, if p s ≤ lam then w s else 0 := by
   rfl
 
 /-- Cleared demand volume under the block interpretation: sum of segment volumes `w s` whose
@@ -272,12 +274,12 @@ noncomputable def blockClearedDemand {S : ℕ} (w p : Fin S → ℝ) (lam : ℝ)
   ∑ s : Fin S, if lam ≤ p s then w s else 0
 
 theorem blockClearedDemand_def {S : ℕ} (w p : Fin S → ℝ) (lam : ℝ) :
-    blockClearedDemand w p lam = ∑ s : Fin S, if lam ≤ p s then w s else 0 :=
+    blockClearedDemand w p lam = ∑ s : Fin S, if lam ≤ p s then w s else 0 := by
   rfl
 
 @[simp, grind =]
 theorem blockClearedDemand_apply {S : ℕ} (w p : Fin S → ℝ) (lam : ℝ) :
-    blockClearedDemand w p lam = ∑ s : Fin S, if lam ≤ p s then w s else 0 :=
+    blockClearedDemand w p lam = ∑ s : Fin S, if lam ≤ p s then w s else 0 := by
   rfl
 
 /-- Conversion from block segment volumes `w` to cumulative tiered volumes, summing `w j` over
@@ -286,12 +288,12 @@ def blockToTieredVol {S : ℕ} (w : Fin S → ℝ) (s : Fin S) : ℝ :=
   ∑ j : Fin S, if j.1 ≤ s.1 then w j else 0
 
 theorem blockToTieredVol_def {S : ℕ} (w : Fin S → ℝ) (s : Fin S) :
-    blockToTieredVol w s = ∑ j : Fin S, if j.1 ≤ s.1 then w j else 0 :=
+    blockToTieredVol w s = ∑ j : Fin S, if j.1 ≤ s.1 then w j else 0 := by
   rfl
 
 @[simp, grind =]
 theorem blockToTieredVol_apply {S : ℕ} (w : Fin S → ℝ) (s : Fin S) :
-    blockToTieredVol w s = ∑ j : Fin S, if j.1 ≤ s.1 then w j else 0 :=
+    blockToTieredVol w s = ∑ j : Fin S, if j.1 ≤ s.1 then w j else 0 := by
   rfl
 
 /-- Cumulative tiered volumes derived from non-negative block supply volumes are monotone in the
@@ -342,7 +344,7 @@ theorem tieredClearedSupply_def {S : ℕ} (cumW p : Fin S → ℝ) (lam : ℝ) :
       if h : ∃ s : Fin S, p s ≤ lam then
         cumW (Finset.sup' (Finset.univ.filter (fun s ↦ p s ≤ lam))
           (by obtain ⟨s, hs⟩ := h; exact ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ s, hs⟩⟩) id)
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Cleared demand volume under the tiered interpretation: cumulative volume `cumW s` of the
@@ -359,7 +361,7 @@ theorem tieredClearedDemand_def {S : ℕ} (cumW p : Fin S → ℝ) (lam : ℝ) :
       if h : ∃ s : Fin S, lam ≤ p s then
         cumW (Finset.sup' (Finset.univ.filter (fun s ↦ lam ≤ p s))
           (by obtain ⟨s, hs⟩ := h; exact ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ s, hs⟩⟩) id)
-      else 0 :=
+      else 0 := by
   rfl
 
 private lemma finset_sup'_id_mem {α : Type*} [LinearOrder α] (F : Finset α)
@@ -445,7 +447,7 @@ theorem clearedRevenue_def {S N : ℕ} (b : ConvergenceBid S N) (delta lam : Fin
         (blockClearedSupply (fun s ↦ b.supplyVol s n) (fun s ↦ b.supplyPrice s n) (lam n) +
           blockClearedDemand (fun s ↦ b.demandVol s n) (fun s ↦ b.demandPrice s n) (lam n)) *
           delta n :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem clearedRevenue_apply {S N : ℕ} (b : ConvergenceBid S N) (delta lam : Fin N → ℝ) :
@@ -454,7 +456,7 @@ theorem clearedRevenue_apply {S N : ℕ} (b : ConvergenceBid S N) (delta lam : F
         (blockClearedSupply (fun s ↦ b.supplyVol s n) (fun s ↦ b.supplyPrice s n) (lam n) +
           blockClearedDemand (fun s ↦ b.demandVol s n) (fun s ↦ b.demandPrice s n) (lam n)) *
           delta n :=
-  rfl
+  by rfl
 
 /-- Expansion of `clearedRevenue` as a double sum over nodes and bid segments. -/
 theorem clearedRevenue_eq_sum_nodes_segments {S N : ℕ} (b : ConvergenceBid S N)
@@ -463,7 +465,7 @@ theorem clearedRevenue_eq_sum_nodes_segments {S N : ℕ} (b : ConvergenceBid S N
       ∑ n : Fin N, ∑ s : Fin S,
         ((if b.supplyPrice s n ≤ lam n then b.supplyVol s n else 0) +
           (if lam n ≤ b.demandPrice s n then b.demandVol s n else 0)) * delta n := by
-  rw [clearedRevenue_def]
+  rw [clearedRevenue_def b]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   rw [blockClearedSupply_def, blockClearedDemand_def, ← Finset.sum_add_distrib, Finset.sum_mul]
 
@@ -475,7 +477,7 @@ theorem clearedRevenue_eq_sum_segments_nodes {S N : ℕ} (b : ConvergenceBid S N
       ∑ s : Fin S, ∑ n : Fin N,
         ((if b.supplyPrice s n ≤ lam n then b.supplyVol s n else 0) +
           (if lam n ≤ b.demandPrice s n then b.demandVol s n else 0)) * delta n := by
-  rw [clearedRevenue_eq_sum_nodes_segments, Finset.sum_comm]
+  rw [clearedRevenue_eq_sum_nodes_segments b, Finset.sum_comm]
 
 /-- A bid with zero supply and demand volumes yields zero cleared revenue. -/
 theorem clearedRevenue_zero_vol {S N : ℕ} {b : ConvergenceBid S N}
@@ -513,12 +515,12 @@ def entryL1Diff {S N : ℕ} (wSup wDem : Fin S → Fin N → ℝ) : ℝ :=
   ∑ s : Fin S, ∑ n : Fin N, |wSup s n - wDem s n|
 
 theorem entryL1Diff_def {S N : ℕ} (wSup wDem : Fin S → Fin N → ℝ) :
-    entryL1Diff wSup wDem = ∑ s : Fin S, ∑ n : Fin N, |wSup s n - wDem s n| :=
+    entryL1Diff wSup wDem = ∑ s : Fin S, ∑ n : Fin N, |wSup s n - wDem s n| := by
   rfl
 
 @[simp, grind =]
 theorem entryL1Diff_apply {S N : ℕ} (wSup wDem : Fin S → Fin N → ℝ) :
-    entryL1Diff wSup wDem = ∑ s : Fin S, ∑ n : Fin N, |wSup s n - wDem s n| :=
+    entryL1Diff wSup wDem = ∑ s : Fin S, ∑ n : Fin N, |wSup s n - wDem s n| := by
   rfl
 
 /-- The entrywise `L¹` difference is non-negative. -/
@@ -531,12 +533,12 @@ def entryL1Norm {S N : ℕ} (w : Fin S → Fin N → ℝ) : ℝ :=
   ∑ s : Fin S, ∑ n : Fin N, |w s n|
 
 theorem entryL1Norm_def {S N : ℕ} (w : Fin S → Fin N → ℝ) :
-    entryL1Norm w = ∑ s : Fin S, ∑ n : Fin N, |w s n| :=
+    entryL1Norm w = ∑ s : Fin S, ∑ n : Fin N, |w s n| := by
   rfl
 
 @[simp, grind =]
 theorem entryL1Norm_apply {S N : ℕ} (w : Fin S → Fin N → ℝ) :
-    entryL1Norm w = ∑ s : Fin S, ∑ n : Fin N, |w s n| :=
+    entryL1Norm w = ∑ s : Fin S, ∑ n : Fin N, |w s n| := by
   rfl
 
 /-- The entrywise `L¹` norm is non-negative. -/
@@ -568,9 +570,9 @@ theorem feasibleVolumeSet_def {S N : ℕ} (V : VolumeBounds S N) :
         entryL1Diff w.1 w.2 ≤ V.totalVolCap ∧
         V.netVolMin ≤ entryL1Norm w.1 - entryL1Norm w.2 ∧
         entryL1Norm w.1 - entryL1Norm w.2 ≤ V.netVolMax} :=
-  rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_feasibleVolumeSet_iff {S N : ℕ} (V : VolumeBounds S N)
     (w : (Fin S → Fin N → ℝ) × (Fin S → Fin N → ℝ)) :
     w ∈ feasibleVolumeSet V ↔
@@ -581,7 +583,7 @@ theorem mem_feasibleVolumeSet_iff {S N : ℕ} (V : VolumeBounds S N)
       entryL1Diff w.1 w.2 ≤ V.totalVolCap ∧
       V.netVolMin ≤ entryL1Norm w.1 - entryL1Norm w.2 ∧
       entryL1Norm w.1 - entryL1Norm w.2 ≤ V.netVolMax :=
-  Iff.rfl
+  by rfl
 
 /-- Any convergence bid whose volume pair belongs to `feasibleVolumeSet V` is sign-valid. -/
 theorem isValidBid_of_mem_feasibleVolumeSet {S N : ℕ} {V : VolumeBounds S N}
@@ -716,7 +718,7 @@ def netZeroVolumeSet {S N : ℕ} (V : VolumeBounds S N) :
 
 theorem netZeroVolumeSet_def {S N : ℕ} (V : VolumeBounds S N) :
     netZeroVolumeSet V = {w ∈ feasibleVolumeSet V | entryL1Norm w.1 - entryL1Norm w.2 = 0} :=
-  rfl
+  by rfl
 
 /-- Characterization of `netZeroVolumeSet V`: a pair `(wSup, wDem)` belongs to `netZeroVolumeSet V`
 if and only if it belongs to `feasibleVolumeSet V` and total supply volume equals total negated
@@ -813,9 +815,9 @@ theorem orderedPriceSet_def {S N : ℕ} (P : PriceBounds S N) :
           P.supplyMinGap n ≤ p.1 ⟨s.1 + 1, h⟩ n - p.1 s n) ∧
         (∀ (s : Fin S) (h : s.1 + 1 < S) (n : Fin N),
           P.demandMinGap n ≤ p.2 s n - p.2 ⟨s.1 + 1, h⟩ n)} :=
-  rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_orderedPriceSet_iff {S N : ℕ} (P : PriceBounds S N)
     (p : (Fin S → Fin N → ℝ) × (Fin S → Fin N → ℝ)) :
     p ∈ orderedPriceSet P ↔
@@ -825,7 +827,7 @@ theorem mem_orderedPriceSet_iff {S N : ℕ} (P : PriceBounds S N)
         P.supplyMinGap n ≤ p.1 ⟨s.1 + 1, h⟩ n - p.1 s n) ∧
       (∀ (s : Fin S) (h : s.1 + 1 < S) (n : Fin N),
         P.demandMinGap n ≤ p.2 s n - p.2 ⟨s.1 + 1, h⟩ n) :=
-  Iff.rfl
+  by rfl
 
 /-- The ordered price constraint set `orderedPriceSet P` is convex over `ℝ`. -/
 theorem convex_orderedPriceSet {S N : ℕ} (P : PriceBounds S N) :
@@ -954,6 +956,64 @@ theorem strictAnti_demandPrice_of_orderedPriceSet {S N : ℕ} {P : PriceBounds S
       hAdj (s'.1 - s.1 - 1) s s' (by omega)
   linarith
 
+/-- Literal unordered pairwise price-gap constraint set (`main.tex:278-279`): componentwise box
+bounds together with unordered pairwise separation `|p_s - p_{s'}| ≥ d` for `s ≠ s'`. -/
+def unorderedPriceSet {S N : ℕ} (P : PriceBounds S N) :
+    Set ((Fin S → Fin N → ℝ) × (Fin S → Fin N → ℝ)) :=
+  {p |
+    (∀ s n, P.supplyMin s n ≤ p.1 s n ∧ p.1 s n ≤ P.supplyMax s n) ∧
+    (∀ s n, P.demandMin s n ≤ p.2 s n ∧ p.2 s n ≤ P.demandMax s n) ∧
+    (∀ (s s' : Fin S), s ≠ s' → ∀ (n : Fin N),
+      P.supplyMinGap n ≤ |p.1 s n - p.1 s' n|) ∧
+    (∀ (s s' : Fin S), s ≠ s' → ∀ (n : Fin N),
+      P.demandMinGap n ≤ |p.2 s n - p.2 s' n|)}
+
+@[grind =]
+theorem mem_unorderedPriceSet_iff {S N : ℕ} (P : PriceBounds S N)
+    (p : (Fin S → Fin N → ℝ) × (Fin S → Fin N → ℝ)) :
+    p ∈ unorderedPriceSet P ↔
+      (∀ s n, P.supplyMin s n ≤ p.1 s n ∧ p.1 s n ≤ P.supplyMax s n) ∧
+      (∀ s n, P.demandMin s n ≤ p.2 s n ∧ p.2 s n ≤ P.demandMax s n) ∧
+      (∀ (s s' : Fin S), s ≠ s' → ∀ (n : Fin N),
+        P.supplyMinGap n ≤ |p.1 s n - p.1 s' n|) ∧
+      (∀ (s s' : Fin S), s ≠ s' → ∀ (n : Fin N),
+        P.demandMinGap n ≤ |p.2 s n - p.2 s' n|) :=
+  by rfl
+
+/-- Every ordered price vector in `orderedPriceSet P` belongs to the literal unordered
+pairwise-separation set `unorderedPriceSet P` whenever the minimum gaps are nonnegative. -/
+theorem orderedPriceSet_subset_unorderedPriceSet {S N : ℕ} {P : PriceBounds S N}
+    (hSupGap : ∀ n, 0 ≤ P.supplyMinGap n) (hDemGap : ∀ n, 0 ≤ P.demandMinGap n) :
+    orderedPriceSet P ⊆ unorderedPriceSet P := by
+  rintro ⟨pSup, pDem⟩ hp
+  exact ⟨hp.1, hp.2.1,
+    fun _ _ hne n ↦ abs_sub_ge_of_orderedPriceSet hp (hSupGap n) hne,
+    fun _ _ hne n ↦ abs_sub_demand_ge_of_orderedPriceSet hp (hDemGap n) hne⟩
+
+/-- Counterexample showing `unorderedPriceSet P` itself fails convexity (`S = 2`, `N = 1`,
+`supplyMinGap = 2`, box `[0, 4]` on supply and `{0}` on demand). -/
+theorem not_convex_unorderedPriceSet_fin2 :
+    let P : PriceBounds 2 1 :=
+      { supplyMin := fun _ _ ↦ 0, supplyMax := fun _ _ ↦ 4
+        demandMin := fun _ _ ↦ 0, demandMax := fun _ _ ↦ 0
+        supplyMinGap := fun _ ↦ 2, demandMinGap := fun _ ↦ 0 }
+    ¬ Convex ℝ (unorderedPriceSet P) := by
+  intro P hConv
+  have h1 : (fun s _ ↦ (![0, 2] : Fin 2 → ℝ) s, fun _ _ ↦ (0 : ℝ)) ∈ unorderedPriceSet P := by
+    refine ⟨fun s _ ↦ by fin_cases s <;> norm_num [P], fun _ _ ↦ ⟨le_rfl, le_rfl⟩,
+      fun s s' hne _ ↦ ?_, fun _ _ _ _ ↦ by simp [P]⟩
+    fin_cases s <;> fin_cases s' <;> simp [P] at hne ⊢
+  have h2 : (fun s _ ↦ (![2, 0] : Fin 2 → ℝ) s, fun _ _ ↦ (0 : ℝ)) ∈ unorderedPriceSet P := by
+    refine ⟨fun s _ ↦ by fin_cases s <;> norm_num [P], fun _ _ ↦ ⟨le_rfl, le_rfl⟩,
+      fun s s' hne _ ↦ ?_, fun _ _ _ _ ↦ by simp [P]⟩
+    fin_cases s <;> fin_cases s' <;> simp [P] at hne ⊢
+  have hMid := hConv h1 h2 (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num)
+  have hGap := hMid.2.2.1 0 1 (by decide) 0
+  simp only [Prod.smul_fst, Prod.fst_add, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, P] at hGap
+  norm_num at hGap
+
 /-! ### Daily-to-Hourly Multi-Node Equivalence -/
 
 /-- Flatten an `H`-hour by `N`-node price or parameter vector into a single `(H * N)`-node vector
@@ -962,12 +1022,13 @@ def flattenHourlyVec {H N : ℕ} (x : Fin H → Fin N → ℝ) : Fin (H * N) →
   fun hn ↦ x (finProdFinEquiv.symm hn).1 (finProdFinEquiv.symm hn).2
 
 theorem flattenHourlyVec_def {H N : ℕ} (x : Fin H → Fin N → ℝ) :
-    flattenHourlyVec x = fun hn ↦ x (finProdFinEquiv.symm hn).1 (finProdFinEquiv.symm hn).2 :=
+    flattenHourlyVec x =
+      fun hn ↦ x (finProdFinEquiv.symm hn).1 (finProdFinEquiv.symm hn).2 := by
   rfl
 
 @[simp, grind =]
 theorem flattenHourlyVec_apply {H N : ℕ} (x : Fin H → Fin N → ℝ) (hn : Fin (H * N)) :
-    flattenHourlyVec x hn = x (finProdFinEquiv.symm hn).1 (finProdFinEquiv.symm hn).2 :=
+    flattenHourlyVec x hn = x (finProdFinEquiv.symm hn).1 (finProdFinEquiv.symm hn).2 := by
   rfl
 
 theorem flattenHourlyVec_finProdFinEquiv {H N : ℕ} (x : Fin H → Fin N → ℝ)
@@ -988,28 +1049,28 @@ def flattenHourlyBid {H S N : ℕ} (b : Fin H → ConvergenceBid S N) :
 theorem flattenHourlyBid_supplyVol {H S N : ℕ} (b : Fin H → ConvergenceBid S N)
     (s : Fin S) (hn : Fin (H * N)) :
     (flattenHourlyBid b).supplyVol s hn =
-      (b (finProdFinEquiv.symm hn).1).supplyVol s (finProdFinEquiv.symm hn).2 :=
+      (b (finProdFinEquiv.symm hn).1).supplyVol s (finProdFinEquiv.symm hn).2 := by
   rfl
 
 @[simp, grind =]
 theorem flattenHourlyBid_supplyPrice {H S N : ℕ} (b : Fin H → ConvergenceBid S N)
     (s : Fin S) (hn : Fin (H * N)) :
     (flattenHourlyBid b).supplyPrice s hn =
-      (b (finProdFinEquiv.symm hn).1).supplyPrice s (finProdFinEquiv.symm hn).2 :=
+      (b (finProdFinEquiv.symm hn).1).supplyPrice s (finProdFinEquiv.symm hn).2 := by
   rfl
 
 @[simp, grind =]
 theorem flattenHourlyBid_demandVol {H S N : ℕ} (b : Fin H → ConvergenceBid S N)
     (s : Fin S) (hn : Fin (H * N)) :
     (flattenHourlyBid b).demandVol s hn =
-      (b (finProdFinEquiv.symm hn).1).demandVol s (finProdFinEquiv.symm hn).2 :=
+      (b (finProdFinEquiv.symm hn).1).demandVol s (finProdFinEquiv.symm hn).2 := by
   rfl
 
 @[simp, grind =]
 theorem flattenHourlyBid_demandPrice {H S N : ℕ} (b : Fin H → ConvergenceBid S N)
     (s : Fin S) (hn : Fin (H * N)) :
     (flattenHourlyBid b).demandPrice s hn =
-      (b (finProdFinEquiv.symm hn).1).demandPrice s (finProdFinEquiv.symm hn).2 :=
+      (b (finProdFinEquiv.symm hn).1).demandPrice s (finProdFinEquiv.symm hn).2 := by
   rfl
 
 /-- Flattening `H` hourly convergence bids preserves sign validity if and only if every hourly
@@ -1071,22 +1132,22 @@ def sampleBid2x2 : ConvergenceBid 2 2 where
 /-- Supply volume evaluation lemma for `sampleBid2x2`. -/
 theorem sampleBid2x2_supplyVol (s n : Fin 2) :
     sampleBid2x2.supplyVol s n =
-      if s.1 = 0 then (if n.1 = 0 then 10 else 5) else (if n.1 = 0 then 15 else 0) := rfl
+      if s.1 = 0 then (if n.1 = 0 then 10 else 5) else (if n.1 = 0 then 15 else 0) := by rfl
 
 /-- Supply price evaluation lemma for `sampleBid2x2`. -/
 theorem sampleBid2x2_supplyPrice (s n : Fin 2) :
     sampleBid2x2.supplyPrice s n =
-      if s.1 = 0 then (if n.1 = 0 then 25 else 28) else (if n.1 = 0 then 35 else 40) := rfl
+      if s.1 = 0 then (if n.1 = 0 then 25 else 28) else (if n.1 = 0 then 35 else 40) := by rfl
 
 /-- Demand volume evaluation lemma for `sampleBid2x2`. -/
 theorem sampleBid2x2_demandVol (s n : Fin 2) :
     sampleBid2x2.demandVol s n =
-      if s.1 = 0 then (if n.1 = 0 then 0 else -12) else (if n.1 = 0 then 0 else -18) := rfl
+      if s.1 = 0 then (if n.1 = 0 then 0 else -12) else (if n.1 = 0 then 0 else -18) := by rfl
 
 /-- Demand price evaluation lemma for `sampleBid2x2`. -/
 theorem sampleBid2x2_demandPrice (s n : Fin 2) :
     sampleBid2x2.demandPrice s n =
-      if s.1 = 0 then (if n.1 = 0 then 30 else 32) else (if n.1 = 0 then 20 else 22) := rfl
+      if s.1 = 0 then (if n.1 = 0 then 30 else 32) else (if n.1 = 0 then 20 else 22) := by rfl
 
 /-- Non-degenerate volume bounds on `2` segments and `2` nodes. -/
 def sampleVolumeBounds2x2 : VolumeBounds 2 2 where

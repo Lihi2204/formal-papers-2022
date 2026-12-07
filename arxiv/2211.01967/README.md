@@ -1,5 +1,7 @@
 # Formalization of *On a Calderón preconditioner for the symmetric formulation of the electroencephalography forward problem without barycentric refinements*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, preconditioned boundary element formulation, well-conditioning analysis, and block compact operator proofs from Viviana Giunzioni, John E. Ortiz G., Adrien Merlini, Simon B. Adrian, and Francesco P. Andriulli (`arXiv:2211.01967v1`, DOI: `10.1016/j.jcp.2023.112374`).
 
 ## Source & Attribution

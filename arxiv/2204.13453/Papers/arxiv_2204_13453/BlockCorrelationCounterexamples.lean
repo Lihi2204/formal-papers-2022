@@ -286,7 +286,7 @@ on the compact connected flat 2-torus `UnitAddTorus (Fin 2)`, with `φ = torusSw
 4. `{∇ F_{M,r}(p)}` spans the full tangent space `T_p T²` over `ℂ` at **every** point `p`,
 yet:
 5. `φ = torusSwap` is everywhere orientation-reversing (not orientation-preserving),
-6. `(C, Q)` fails Eq.~\eqref{eq:defdT} (`¬ PushforwardInnerEq`), and
+6. `(C, Q)` fails Eq. (2) (`¬ PushforwardInnerEq`), and
 7. `Q` is not the pushforward of any smooth diffeomorphism (`¬ IsPushforwardMap`). -/
 theorem counterexample_theorem3_complexSpan_torusSwap :
     let F_M := torusDiagFeat

@@ -1,10 +1,12 @@
 # Improving Exploration Strategies in Large Dimensions and Rate of Convergence of Global Random Search Algorithms
 
-Lean 4 formalization of **Jack Noonan and Anatoly Zhigljavsky**, *"Improving exploration strategies in large dimensions and rate of convergence of global random search algorithms"*, `arXiv:2208.11542v1` (`2022-08-24`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Jack Noonan and Anatoly Zhigljavsky**, *"Improving exploration strategies in large dimensions and rate of convergence of global random search algorithms"*, `arXiv:2208.11542v2` (`2022-08-24`).
 
 ## Formalization Notes
 
-The notes below record six statement discrepancies identified in the compiled LaTeX source `global_random_search.tex` of Jack Noonan and Anatoly Zhigljavsky, *"Improving exploration strategies in large dimensions and rate of convergence of global random search algorithms"*, `arXiv:2208.11542v1` (`2022-08-24`). Each item below gives the compiled source location, a concise mathematical explanation, a compiling counterexample on the intended canonical carriers inside `namespace Papers.arxiv_2208_11542`, and the corresponding amended statement proved under standard Lean axioms.
+The notes below record six statement discrepancies identified in the compiled LaTeX source `global_random_search.tex` of Jack Noonan and Anatoly Zhigljavsky, *"Improving exploration strategies in large dimensions and rate of convergence of global random search algorithms"*, `arXiv:2208.11542v2` (`2022-08-24`). Each item below gives the compiled source location, a concise mathematical explanation, a compiling counterexample on the intended canonical carriers inside `namespace Papers.arxiv_2208_11542`, and the corresponding amended statement proved under standard Lean axioms.
 
 ---
 
@@ -78,17 +80,17 @@ The notes below record six statement discrepancies identified in the compiled La
 - **Title**: *Improving exploration strategies in large dimensions and rate of convergence of global random search algorithms*
 - **Authors**: Jack Noonan and Anatoly Zhigljavsky
 - **Copyright**: Copyright © 2022 Jack Noonan and Anatoly Zhigljavsky (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2208.11542 (`arXiv:2208.11542v1`, posted `2022-08-24`; LaTeX source preserved in `global_random_search.tex`)
+- **Source**: https://arxiv.org/abs/2208.11542 (`arXiv:2208.11542v2`, posted `2022-08-24`; LaTeX source preserved in `global_random_search.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed "as-is" and "as-available" without representations or warranties of any kind, as set out in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv-2208.11542.lean` and `Papers/arxiv-2208.11542/*.lean`) and accompanying documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2208.11542v1` by translating and formalizing its mathematical definitions, constructions, statements, and proofs in Lean 4 (including the statement clarifications and repairs documented in `## Formalization Notes`). No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv-2208.11542.lean` and `Papers/arxiv-2208.11542/*.lean`) and accompanying documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2208.11542v2` by translating and formalizing its mathematical definitions, constructions, statements, and proofs in Lean 4 (including the statement clarifications and repairs documented in `## Formalization Notes`). No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, constructions, lemmas, theorems, asymptotic limits, and quantitative error bounds from the compiled LaTeX source `global_random_search.tex` (`arXiv:2208.11542v1`, lines 1–1445) are formalized inside `namespace Papers.arxiv_2208_11542` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external `megatheorem` axioms and zero unproved conjecture or preprint hypotheses.
+All mathematical definitions, constructions, lemmas, theorems, asymptotic limits, and quantitative error bounds from the compiled LaTeX source `global_random_search.tex` (`arXiv:2208.11542v2`, lines 1–1445) are formalized inside `namespace Papers.arxiv_2208_11542` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external `megatheorem` axioms and zero unproved conjecture or preprint hypotheses.
 
-- **Empirical figures and numerical tables**: The 30 figure panels across 15 figure environments and 3 numerical tables (`Tables 1–3`) in compiled `arXiv:2208.11542v1` numerically illustrate the analytical bounds, ball–cube approximations, and high-dimensional concentration phenomena proved across Sections 1–6; the underlying mathematical formulas, inequalities, and limit theorems they illustrate are formalized directly in the modules below.
-- **Statement clarifications and repairs**: Six statement discrepancies in `arXiv:2208.11542v1` are recorded in `## Formalization Notes`, each accompanied by a compiling genuine-carrier counterexample to the literal text and a proof of the sharp amended theorem under standard Lean axioms.
+- **Empirical figures and numerical tables**: The 30 figure panels across 15 figure environments and 3 numerical tables (`Tables 1–3`) in compiled `arXiv:2208.11542v2` numerically illustrate the analytical bounds, ball–cube approximations, and high-dimensional concentration phenomena proved across Sections 1–6; the underlying mathematical formulas, inequalities, and limit theorems they illustrate are formalized directly in the modules below.
+- **Statement clarifications and repairs**: Six statement discrepancies in `arXiv:2208.11542v2` are recorded in `## Formalization Notes`, each accompanied by a compiling genuine-carrier counterexample to the literal text and a proof of the sharp amended theorem under standard Lean axioms.
 
 ## Module Map
 

@@ -29,11 +29,11 @@ connected-Ramsey formulation of the Gyárfás–Sumner conjecture and
 
 ## Main declarations
 
-* **Finite graph packaging and forbidden families (`\label{sec1}`)**:
+* **Finite graph packaging and forbidden families (Section 1)**:
   `FinGraph`, `FinGraph.ofSimpleGraph`, `FinGraph.isoOfSimpleGraph`, `FinGraph.Connected`,
   `FinGraph.order`, `FinGraph.complete`, `FinGraph.star`, `FinGraph.path`, `IsFamilyFree`,
   `GraphFamilyLE`, `IsRamseyBoundedFor`, `IsENatRamseyBoundedFor`.
-* **Conjecture 1 (`\label{GSconj}`)**:
+* **Conjecture 1**:
   `ChibaFuruyaGSConjecture`, `chibaFuruyaGSConjecture_iff_gyarfasSumnerConjecture`.
 * **Induced stars, paths, SP-sets, isometric paths, covers, partitions, and invariants**:
   `IsInducedStarSet`, `IsInducedPathSet`, `IsInducedSPSet`, `IsIsometricPathSet`,
@@ -45,15 +45,15 @@ connected-Ramsey formulation of the Gyárfás–Sumner conjecture and
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2205.14466v2`):
-* `\label{sec1}`, `\label{sec1.1}`: `FinGraph`, `IsFamilyFree`, `GraphFamilyLE`,
+* Sections 1 and 1.1: `FinGraph`, `IsFamilyFree`, `GraphFamilyLE`,
   `IsRamseyBoundedFor`, `IsENatRamseyBoundedFor`, induced covers/partitions, and the invariants
   `inspc`, `inspp`, `insc`, `insp`, `inpc`, `inpp`.
-* `\label{GSconj}`: `ChibaFuruyaGSConjecture`,
+* Conjecture 1: `ChibaFuruyaGSConjecture`,
   `chibaFuruyaGSConjecture_iff_gyarfasSumnerConjecture`.
-* `\label{remark-mainthm-2}`, `\label{sec-proof}`: `IsIsometricPathSet`, `ispc`, `ispp`.
+* Remark 1, Section 5: `IsIsometricPathSet`, `ispc`, `ispp`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 
@@ -67,20 +67,24 @@ section ForbiddenFamilies
 abbrev FinGraph : Type := Σ m : ℕ, SimpleGraph (Fin m)
 
 /-- Package any finite simple graph `H` into `FinGraph` via `Finite.equivFin`. -/
+@[expose]
 noncomputable def FinGraph.ofSimpleGraph {W : Type*} [Finite W] (H : SimpleGraph W) : FinGraph :=
   ⟨Nat.card W, H.comap (Finite.equivFin W).symm⟩
 
 /-- Canonical graph isomorphism between `FinGraph.ofSimpleGraph H` and `H`. -/
+@[expose]
 noncomputable def FinGraph.isoOfSimpleGraph {W : Type*} [Finite W] (H : SimpleGraph W) :
     (FinGraph.ofSimpleGraph H).2 ≃g H :=
   Iso.comap (Finite.equivFin W).symm H
 
 /-- Connectedness predicate on `FinGraph`. -/
+@[expose]
 def FinGraph.Connected (H : FinGraph) : Prop := H.2.Connected
 
 @[simp] lemma FinGraph.connected_iff (H : FinGraph) : H.Connected ↔ H.2.Connected := Iff.rfl
 
 /-- Number of vertices of a `FinGraph`. -/
+@[expose]
 def FinGraph.order (H : FinGraph) : ℕ := H.1
 
 @[simp] lemma FinGraph.order_eq (H : FinGraph) : H.order = H.1 := rfl
@@ -90,6 +94,7 @@ lemma FinGraph.connected_ofSimpleGraph {W : Type*} [Finite W] {H : SimpleGraph W
   (FinGraph.isoOfSimpleGraph H).connected_iff
 
 /-- Complete graph $K_n$ packaged as a `FinGraph`. -/
+@[expose]
 def FinGraph.complete (n : ℕ) : FinGraph := ⟨n, ⊤⟩
 
 @[simp] lemma FinGraph.complete_fst (n : ℕ) : (FinGraph.complete n).1 = n := rfl
@@ -103,6 +108,7 @@ lemma FinGraph.connected_complete {n : ℕ} (hn : 1 ≤ n) : (FinGraph.complete 
   exact connected_top
 
 /-- Explicit equivalence `Fin (n + 1) ≃ Option (Fin n)`. -/
+@[expose]
 def finSuccOptionEquiv (n : ℕ) : Fin (n + 1) ≃ Option (Fin n) where
   toFun
     | ⟨0, _⟩ => none
@@ -116,6 +122,7 @@ def finSuccOptionEquiv (n : ℕ) : Fin (n + 1) ≃ Option (Fin n) where
     rcases x with _ | ⟨k, hk⟩ <;> rfl
 
 /-- Star graph $K_{1,n}$ on `Fin (n + 1)` centered at `0`, packaged as a `FinGraph`. -/
+@[expose]
 def FinGraph.star (n : ℕ) : FinGraph := ⟨n + 1, starGraph (0 : Fin (n + 1))⟩
 
 @[simp] lemma FinGraph.star_fst (n : ℕ) : (FinGraph.star n).1 = n + 1 := rfl
@@ -123,6 +130,7 @@ def FinGraph.star (n : ℕ) : FinGraph := ⟨n + 1, starGraph (0 : Fin (n + 1))�
     (FinGraph.star n).2 = starGraph (0 : Fin (n + 1)) := rfl
 
 /-- Canonical graph isomorphism between `FinGraph.star n` and `optionStarGraph n`. -/
+@[expose]
 def FinGraph.starIsoOptionStarGraph (n : ℕ) :
     starGraph (0 : Fin (n + 1)) ≃g optionStarGraph n where
   toEquiv := finSuccOptionEquiv n
@@ -138,6 +146,7 @@ lemma FinGraph.connected_star (n : ℕ) : (FinGraph.star n).Connected :=
   connected_starGraph (0 : Fin (n + 1))
 
 /-- Path graph $P_n$ on `Fin n`, packaged as a `FinGraph`. -/
+@[expose]
 def FinGraph.path (n : ℕ) : FinGraph := ⟨n, pathGraph n⟩
 
 @[simp] lemma FinGraph.path_fst (n : ℕ) : (FinGraph.path n).1 = n := rfl
@@ -151,6 +160,7 @@ variable {V W : Type*}
 
 /-- A graph `G` is **$\mathcal{H}$-free** if it contains no member of `ℋ` as an induced
 subgraph. -/
+@[expose]
 def IsFamilyFree (G : SimpleGraph V) (ℋ : Set FinGraph) : Prop :=
   ∀ H ∈ ℋ, G.IsInducedSubgraphFree H.2
 
@@ -189,6 +199,7 @@ lemma Iso.isFamilyFree_iff {G₁ : SimpleGraph V} {G₂ : SimpleGraph W} (e : G�
 
 /-- Preorder on forbidden graph families: `ℋ₁ ≤ ℋ₂` iff every `H₂ ∈ ℋ₂` contains some `H₁ ∈ ℋ₁`
 as an induced subgraph. -/
+@[expose]
 def GraphFamilyLE (ℋ₁ ℋ₂ : Set FinGraph) : Prop :=
   ∀ H₂ ∈ ℋ₂, ∃ H₁ ∈ ℋ₁, H₁.2 ⊴ H₂.2
 
@@ -228,6 +239,7 @@ lemma IsFamilyFree.of_graphFamilyLE {G : SimpleGraph V} {ℋ₁ ℋ₂ : Set Fin
 
 /-- Property `(P-μ)` for an `ℕ`-valued graph invariant `μ` and a forbidden family `ℋ`:
 there exists a uniform constant `c` bounding `μ G` over all finite connected `ℋ`-free graphs `G`. -/
+@[expose]
 def IsRamseyBoundedFor (μ : ∀ {V : Type}, [Finite V] → SimpleGraph V → ℕ)
     (ℋ : Set FinGraph) : Prop :=
   ∃ c : ℕ, ∀ (V : Type) [Finite V] (G : SimpleGraph V),
@@ -240,6 +252,7 @@ lemma isRamseyBoundedFor_def (μ : ∀ {V : Type}, [Finite V] → SimpleGraph V 
         G.Connected → IsFamilyFree G ℋ → μ G ≤ c := Iff.rfl
 
 /-- Property `(P-μ)` for an `ℕ∞`-valued graph invariant `μ` and a forbidden family `ℋ`. -/
+@[expose]
 def IsENatRamseyBoundedFor (μ : ∀ {V : Type}, [Finite V] → SimpleGraph V → ℕ∞)
     (ℋ : Set FinGraph) : Prop :=
   ∃ c : ℕ, ∀ (V : Type) [Finite V] (G : SimpleGraph V),
@@ -298,9 +311,10 @@ end ForbiddenFamilies
 
 section GyarfasSumnerEquiv
 
-/-- Connected-Ramsey formulation of the Gyárfás–Sumner conjecture (`\label{GSconj}`):
+/-- Conjecture 1 (connected-Ramsey formulation of the Gyárfás–Sumner conjecture):
 a finite family `ℋ` of connected graphs satisfies `(P-χ)` if and only if `ℋ ≤ {K_n, T}` for some
 integer `n ≥ 1` and tree `T`. -/
+@[expose]
 def ChibaFuruyaGSConjecture : Prop :=
   ∀ ℋ : Set FinGraph, ℋ.Finite → (∀ H ∈ ℋ, H.Connected) →
     (IsENatRamseyBoundedFor (fun G ↦ G.chromaticNumber) ℋ ↔
@@ -468,6 +482,7 @@ variable {V W : Type*}
 
 /-- A vertex subset `S : Set V` is an **induced star set** of `G` if `G.induce S` is isomorphic to
 `optionStarGraph k` for some `k : ℕ` (including `k = 0`, i.e., `K_1`). -/
+@[expose]
 def IsInducedStarSet (G : SimpleGraph V) (S : Set V) : Prop :=
   ∃ k : ℕ, Nonempty (G.induce S ≃g optionStarGraph k)
 
@@ -479,6 +494,7 @@ lemma isInducedStarSet_def (G : SimpleGraph V) (S : Set V) :
 
 /-- A vertex subset `S : Set V` is an **induced path set** of `G` if `G.induce S` is isomorphic to
 `pathGraph k` for some `k ≥ 1`. -/
+@[expose]
 def IsInducedPathSet (G : SimpleGraph V) (S : Set V) : Prop :=
   ∃ k : ℕ, 1 ≤ k ∧ Nonempty (G.induce S ≃g pathGraph k)
 
@@ -490,6 +506,7 @@ lemma isInducedPathSet_def (G : SimpleGraph V) (S : Set V) :
 
 /-- A vertex subset `S : Set V` is an **induced SP-set** of `G` if `G.induce S` is an induced star
 or an induced path. -/
+@[expose]
 def IsInducedSPSet (G : SimpleGraph V) (S : Set V) : Prop :=
   IsInducedStarSet G S ∨ IsInducedPathSet G S
 
@@ -539,6 +556,7 @@ theorem isInducedSPSet_iff_one_le (G : SimpleGraph V) (S : Set V) :
 
 /-- A vertex subset `S : Set V` is an **isometric path set** of `G` if `S` is the vertex support
 of some geodesic walk `w : G.Walk x y` in `G`. -/
+@[expose]
 def IsIsometricPathSet (G : SimpleGraph V) (S : Set V) : Prop :=
   ∃ (x y : V) (w : G.Walk x y), w.IsGeodesic ∧ {v : V | v ∈ w.support} = S
 
@@ -806,15 +824,19 @@ lemma Iso.isIsometricPathSet_iff {G : SimpleGraph V} {H : SimpleGraph W}
       simp [Set.mem_ofPred_eq]
 
 /-- Family $\mathcal{A}_{\mathrm{s}}$ of finite stars $\{K_1\} \cup \{K_{1,n} : n \ge 1\}$. -/
+@[expose]
 def familyStar : Set FinGraph := {H : FinGraph | ∃ k : ℕ, H = FinGraph.star k}
 
 /-- Family $\mathcal{A}_{\mathrm{p}}$ of finite paths $\{P_n : n \ge 1\}$. -/
+@[expose]
 def familyPath : Set FinGraph := {H : FinGraph | ∃ k : ℕ, 1 ≤ k ∧ H = FinGraph.path k}
 
 /-- Family $\mathcal{A}_{\mathrm{sp}}$ of finite stars and paths. -/
+@[expose]
 def familySP : Set FinGraph := familyStar ∪ familyPath
 
 /-- A vertex subset `S` induces a member of a graph family `𝒜` in `G`. -/
+@[expose]
 def IsInducedFamilySet (G : SimpleGraph V) (𝒜 : Set FinGraph) (S : Set V) : Prop :=
   ∃ H ∈ 𝒜, Nonempty (G.induce S ≃g H.2)
 
@@ -853,6 +875,7 @@ lemma isInducedFamilySet_familySP_iff (G : SimpleGraph V) (S : Set V) :
 
 /-- A finite family `fam : Finset (Set V)` is a **vertex cover** of `V` by sets satisfying `P`
 if every `S ∈ fam` satisfies `P` and every vertex `v : V` belongs to some `S ∈ fam`. -/
+@[expose]
 def IsVertexCoverBy (P : Set V → Prop) (fam : Finset (Set V)) : Prop :=
   (∀ S ∈ fam, P S) ∧ ∀ v : V, ∃ S ∈ fam, v ∈ S
 
@@ -864,6 +887,7 @@ lemma isVertexCoverBy_def (P : Set V → Prop) (fam : Finset (Set V)) :
 
 /-- A finite family `fam : Finset (Set V)` is a **vertex partition** of `V` by sets satisfying `P`
 if it is a vertex cover by `P` and its members are pairwise disjoint. -/
+@[expose]
 def IsVertexPartitionBy (P : Set V → Prop) (fam : Finset (Set V)) : Prop :=
   IsVertexCoverBy P fam ∧ (fam : Set (Set V)).PairwiseDisjoint id
 
@@ -877,6 +901,7 @@ lemma isVertexPartitionBy_def (P : Set V → Prop) (fam : Finset (Set V)) :
 
 /-- An **induced `𝒜`-cover** of `G` is a finite family `fam` of subsets of `V`, each inducing a
 graph isomorphic to an element of `𝒜`, whose union is `V`. -/
+@[expose]
 def IsInducedCover (G : SimpleGraph V) (𝒜 : Set FinGraph) (fam : Finset (Set V)) : Prop :=
   (∀ S ∈ fam, IsInducedFamilySet G 𝒜 S) ∧ (⋃ S ∈ fam, S) = Set.univ
 
@@ -890,6 +915,7 @@ lemma isInducedCover_def (G : SimpleGraph V) (𝒜 : Set FinGraph) (fam : Finset
       (∀ S ∈ fam, IsInducedFamilySet G 𝒜 S) ∧ (⋃ S ∈ fam, S) = Set.univ := Iff.rfl
 
 /-- An **induced `𝒜`-partition** of `G` is a pairwise disjoint induced `𝒜`-cover of `G`. -/
+@[expose]
 def IsInducedPartition (G : SimpleGraph V) (𝒜 : Set FinGraph) (fam : Finset (Set V)) : Prop :=
   IsInducedCover G 𝒜 fam ∧ (fam : Set (Set V)).PairwiseDisjoint id
 
@@ -940,10 +966,12 @@ lemma isInducedPartition_familySP_iff (G : SimpleGraph V) (fam : Finset (Set V))
     isInducedFamilySet_familySP_iff]
 
 /-- Minimum cardinality of a finite vertex cover of `V` by sets satisfying `P`. -/
+@[expose]
 noncomputable def minVertexCoverCard (P : Set V → Prop) : ℕ :=
   sInf {k : ℕ | ∃ fam : Finset (Set V), fam.card = k ∧ IsVertexCoverBy P fam}
 
 /-- Minimum cardinality of a finite vertex partition of `V` by sets satisfying `P`. -/
+@[expose]
 noncomputable def minVertexPartitionCard (P : Set V → Prop) : ℕ :=
   sInf {k : ℕ | ∃ fam : Finset (Set V), fam.card = k ∧ IsVertexPartitionBy P fam}
 
@@ -1085,34 +1113,42 @@ section EightInvariants
 
 /-- Induced SP-cover number $\mathrm{inspc}(G)$: minimum cardinality of an induced SP-cover of
 `G`. -/
+@[expose]
 noncomputable def inspc (G : SimpleGraph V) : ℕ := minVertexCoverCard (IsInducedSPSet G)
 
 /-- Induced SP-partition number $\mathrm{inspp}(G)$: minimum cardinality of an induced SP-partition
 of `G`. -/
+@[expose]
 noncomputable def inspp (G : SimpleGraph V) : ℕ := minVertexPartitionCard (IsInducedSPSet G)
 
 /-- Induced star cover number $\mathrm{insc}(G)$: minimum cardinality of an induced star cover of
 `G`. -/
+@[expose]
 noncomputable def insc (G : SimpleGraph V) : ℕ := minVertexCoverCard (IsInducedStarSet G)
 
 /-- Induced star partition number $\mathrm{insp}(G)$: minimum cardinality of an induced star
 partition of `G`. -/
+@[expose]
 noncomputable def insp (G : SimpleGraph V) : ℕ := minVertexPartitionCard (IsInducedStarSet G)
 
 /-- Induced path cover number $\mathrm{inpc}(G)$: minimum cardinality of an induced path cover of
 `G`. -/
+@[expose]
 noncomputable def inpc (G : SimpleGraph V) : ℕ := minVertexCoverCard (IsInducedPathSet G)
 
 /-- Induced path partition number $\mathrm{inpp}(G)$: minimum cardinality of an induced path
 partition of `G`. -/
+@[expose]
 noncomputable def inpp (G : SimpleGraph V) : ℕ := minVertexPartitionCard (IsInducedPathSet G)
 
 /-- Isometric path cover number $\mathrm{ispc}(G)$: minimum cardinality of an isometric path cover
 of `G`. -/
+@[expose]
 noncomputable def ispc (G : SimpleGraph V) : ℕ := minVertexCoverCard (IsIsometricPathSet G)
 
 /-- Isometric path partition number $\mathrm{ispp}(G)$: minimum cardinality of an isometric path
 partition of `G`. -/
+@[expose]
 noncomputable def ispp (G : SimpleGraph V) : ℕ := minVertexPartitionCard (IsIsometricPathSet G)
 
 lemma exists_isInducedSPCover_card_eq_inspc [Finite V] (G : SimpleGraph V) :

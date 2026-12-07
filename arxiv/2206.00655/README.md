@@ -1,5 +1,7 @@
 # Learning-Augmented Algorithms for Online TSP on the Line (`arXiv:2206.00655v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Themis Gouleakis, Konstantinos Lakis, and Golnoosh
 Shahkarami, *"Learning-Augmented Algorithms for Online TSP on the Line"* (`arXiv:2206.00655v1`),
 inside `namespace Papers.arxiv_2206_00655` under standard Lean axioms (`propext`,
@@ -12,7 +14,7 @@ in Appendix A) in `main.tex` is formally proved in full. Two auxiliary claims in
 statements, and Lemma 5 (Appendix A, `main.tex:730-757`, claiming a `1.64` lower bound for
 closed online TSP with known `n`) is **formally refuted** via a causal closed-feasible online
 algorithm achieving competitive ratio `131 / 80 = 1.6375 < 1.64` on every instance. See
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes) below.
+[Formalization Notes](#formalization-notes) below.
 
 ## Source & Attribution
 
@@ -24,43 +26,31 @@ algorithm achieving competitive ratio `131 / 80 = 1.6375 < 1.64` on every instan
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Lemma 5 (Appendix A, `main.tex:730-757`, `arXiv:2206.00655v1`):**
-  The lemma states that for any $\varepsilon > 0$, no online algorithm can be
-  $(1.64 - \varepsilon)$-competitive for closed online TSP on the line without predictions when
-  the number of requests $n$ is known in advance. Under all standing problem definitions
-  (`OnlineAlg`, `OnlineAlg.FeasibleClosed`, `closedMakespan`, `closedOpt`), we formally construct
-  a causal closed-feasible online algorithm `Papers.arxiv_2206_00655.knownNClosedAlg`
-  (`Papers.arxiv_2206_00655.knownNClosedAlg_feasibleClosed`) and prove it achieves competitive
-  ratio `131 / 80 = 1.6375 = 1.64 - 1/400` on every instance
-  (`Papers.arxiv_2206_00655.theorem_knownN_closed_upper`). This yields the direct negation
-  `Papers.arxiv_2206_00655.refutation_knownN_closed` and existential disproof
-  `Papers.arxiv_2206_00655.refutation_knownN_closed_exists`, paired with the non-degenerate
-  witness `Papers.arxiv_2206_00655.witness_knownN_closed`, all strictly under standard Lean
-  axioms.
-
-Downstream results not formalized (depend on refuted Lemma 5 (Appendix A)): None — Theorems 1–6,
-Lemma 1, Lemma 2, Lemma 3, and Lemma 4 (Appendix A) do not depend on Lemma 5 (Appendix A).
-
 ## Formalization Notes
 
 1. **Lemma 5 (Appendix A, `main.tex:730-757`, `arXiv:2206.00655v1`) — Known-`n` closed online TSP
    lower bound of `1.64`:**
-   In the proof sketch of Lemma 5 (Appendix A, `main.tex:736-757`), the authors pad Ausiello et
-   al.'s unknown-`n` 3-request attack to always emit exactly `n_max = 3` requests at the final
-   release time, arguing that adding requests cannot reduce an algorithm's makespan. However,
-   when `n` is known in advance, the algorithm learns the moment all `n` requests have been
-   released and can immediately commit to an optimal closed tour of all remaining requests
-   (`finalClosedTail`) rather than staying cautious against hypothetical later adversary
-   releases. Exploiting this final-release transition, the causal closed-feasible algorithm
-   `Papers.arxiv_2206_00655.knownNClosedAlg` (`KnownNClosedAlg.lean`) maintains an inductive
-   competitive invariant (`GoldInv`, `KnownNClosedInv.lean` and `KnownNClosedMotion.lean`) at
-   ratio `cRatio = 131 / 80 = 1.6375`, proved across all instances in
-   `Papers.arxiv_2206_00655.theorem_knownN_closed_upper` (`KnownNClosed.lean`). This directly
-   refutes the literal `1.64` lower bound (`Papers.arxiv_2206_00655.refutation_knownN_closed`
-   and `Papers.arxiv_2206_00655.refutation_knownN_closed_exists`), verified on a non-degenerate
-   instance in `Papers.arxiv_2206_00655.witness_knownN_closed`.
+   The lemma states that for any $\varepsilon > 0$, no online algorithm can be
+   $(1.64 - \varepsilon)$-competitive for closed online TSP on the line without predictions when
+   the number of requests $n$ is known in advance. In the proof sketch (`main.tex:736-757`), the
+   authors pad Ausiello et al.'s unknown-`n` 3-request attack to always emit exactly `n_max = 3`
+   requests at the final release time, arguing that adding requests cannot reduce an algorithm's
+   makespan. However, when `n` is known in advance, the algorithm learns the moment all `n`
+   requests have been released and can immediately commit to an optimal closed tour of all
+   remaining requests (`finalClosedTail`) rather than staying cautious against hypothetical later
+   adversary releases. Under all standing problem definitions (`OnlineAlg`,
+   `OnlineAlg.FeasibleClosed`, `closedMakespan`, `closedOpt`), we formally construct the causal
+   closed-feasible online algorithm `Papers.arxiv_2206_00655.knownNClosedAlg`
+   (`Papers.arxiv_2206_00655.knownNClosedAlg_feasibleClosed`, `KnownNClosedAlg.lean`), which
+   maintains an inductive competitive invariant (`GoldInv`, `KnownNClosedInv.lean` and
+   `KnownNClosedMotion.lean`) at competitive ratio `cRatio = 131 / 80 = 1.6375 = 1.64 - 1/400`
+   across all instances (`Papers.arxiv_2206_00655.theorem_knownN_closed_upper`,
+   `KnownNClosed.lean`). This yields the direct negation
+   `Papers.arxiv_2206_00655.refutation_knownN_closed` and existential disproof
+   `Papers.arxiv_2206_00655.refutation_knownN_closed_exists`, paired with the non-degenerate
+   witness `Papers.arxiv_2206_00655.witness_knownN_closed`, all strictly under standard Lean
+   axioms. No downstream results are affected: Theorems 1–6, Lemma 1, Lemma 2, Lemma 3, and
+   Lemma 4 (Appendix A) do not depend on Lemma 5 (Appendix A).
 
 2. **Claim B.1 (Appendix B, `main.tex:815-822`, `arXiv:2206.00655v1`) — Boundary
    release at `t_drop`:**

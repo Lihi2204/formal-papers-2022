@@ -9,16 +9,17 @@ module
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
    no endorsement by the original authors is implied. See README.md. -/
 
+public import PaperLib.Topology.MetricSpace.RoundMetric.Defs
 public import Papers.arxiv_2209_03101.Defs
-public import Papers.arxiv_2209_03101.LinearSubspaces
 
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Papers.arxiv_2209_03101.LinearSubspaces
 
 /-!
 # Fréchet Sequence Space $(\mathbb{R}^\omega, D)$ and $\mathbb{R}^\infty$ (`arXiv:2209.03101v1`)
 
-This module formalizes Example 4.3 from Section 4 (`\label{sec3}`, lines 417--432) of Jitender
+This module formalizes Example 4.3 from Section 4 (lines 417--432) of Jitender
 Singh and T. D. Narang, *"Round and sleek subspaces of linear metric spaces and metric spaces"*
 (`arXiv:2209.03101v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -41,41 +42,41 @@ Singh and T. D. Narang, *"Round and sleek subspaces of linear metric spaces and 
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.03101».frechetRealSeqHomeomorph`,
-  `Papers.«arxiv-2209.03101».frechetRealSeqHomeomorph_apply`,
-  `Papers.«arxiv-2209.03101».frechetRealSeqHomeomorph_symm_apply`,
-  `Papers.«arxiv-2209.03101».instCompleteSpaceFrechetRealSeq`,
-  `Papers.«arxiv-2209.03101».instContinuousSMulFrechetRealSeq`.
-- `Papers.«arxiv-2209.03101».strictMonoOn_and_continuousOn_radial_term`,
-  `Papers.«arxiv-2209.03101».dist_zero_smul_frechetRealSeq_of_nonneg`,
-  `Papers.«arxiv-2209.03101».strictMonoOn_dist_zero_smul_frechetRealSeq`,
-  `Papers.«arxiv-2209.03101».strictMonoOn_dist_zero_smul_Icc_frechetRealSeq`,
-  `Papers.«arxiv-2209.03101».instIsRoundMetricSpaceFrechetRealSeq`,
-  `Papers.«arxiv-2209.03101».instIsSleekMetricSpaceFrechetRealSeq`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_pi_real`,
-  `Papers.«arxiv-2209.03101».isSleekSpace_pi_real`,
-  `Papers.«arxiv-2209.03101».metrizableSpace_pi_real`.
-- `Papers.«arxiv-2209.03101».eventuallyZeroSeqSubmodule`,
-  `Papers.«arxiv-2209.03101».eventuallyZeroSeqSubmodule_carrier`,
-  `Papers.«arxiv-2209.03101».mem_eventuallyZeroSeqSubmodule_iff`,
-  `Papers.«arxiv-2209.03101».affine_combo_mem_eventuallyZeroSeqSubmodule`,
-  `Papers.«arxiv-2209.03101».nontrivial_eventuallyZeroSeqSubmodule`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_eventuallyZeroSeqSubmodule`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_eventuallyZeroSeqSubmodule`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_eventuallyZeroSeqSubmodule`,
-  `Papers.«arxiv-2209.03101».isSleekSpace_eventuallyZeroSeqSubmodule`,
-  `Papers.«arxiv-2209.03101».not_isOpen_singleton_eventuallyZeroSeqSubmodule`,
-  `Papers.«arxiv-2209.03101».not_isBallConvexLinearMetric_frechetRealSeq`,
-  `Papers.«arxiv-2209.03101».not_isStrictlyConvexLinearMetric_frechetRealSeq`.
+- `Papers.arxiv_2209_03101.frechetRealSeqHomeomorph`,
+  `Papers.arxiv_2209_03101.frechetRealSeqHomeomorph_apply`,
+  `Papers.arxiv_2209_03101.frechetRealSeqHomeomorph_symm_apply`,
+  `Papers.arxiv_2209_03101.instCompleteSpaceFrechetRealSeq`,
+  `Papers.arxiv_2209_03101.instContinuousSMulFrechetRealSeq`.
+- `Papers.arxiv_2209_03101.strictMonoOn_and_continuousOn_radial_term`,
+  `Papers.arxiv_2209_03101.dist_zero_smul_frechetRealSeq_of_nonneg`,
+  `Papers.arxiv_2209_03101.strictMonoOn_dist_zero_smul_frechetRealSeq`,
+  `Papers.arxiv_2209_03101.strictMonoOn_dist_zero_smul_Icc_frechetRealSeq`,
+  `Papers.arxiv_2209_03101.instIsRoundMetricSpaceFrechetRealSeq`,
+  `Papers.arxiv_2209_03101.instIsSleekMetricSpaceFrechetRealSeq`,
+  `Papers.arxiv_2209_03101.isRoundSpace_pi_real`,
+  `Papers.arxiv_2209_03101.isSleekSpace_pi_real`,
+  `Papers.arxiv_2209_03101.metrizableSpace_pi_real`.
+- `Papers.arxiv_2209_03101.eventuallyZeroSeqSubmodule`,
+  `Papers.arxiv_2209_03101.eventuallyZeroSeqSubmodule_carrier`,
+  `Papers.arxiv_2209_03101.mem_eventuallyZeroSeqSubmodule_iff`,
+  `Papers.arxiv_2209_03101.affine_combo_mem_eventuallyZeroSeqSubmodule`,
+  `Papers.arxiv_2209_03101.nontrivial_eventuallyZeroSeqSubmodule`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_eventuallyZeroSeqSubmodule`,
+  `Papers.arxiv_2209_03101.isRoundSpace_eventuallyZeroSeqSubmodule`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_eventuallyZeroSeqSubmodule`,
+  `Papers.arxiv_2209_03101.isSleekSpace_eventuallyZeroSeqSubmodule`,
+  `Papers.arxiv_2209_03101.not_isOpen_singleton_eventuallyZeroSeqSubmodule`,
+  `Papers.arxiv_2209_03101.not_isBallConvexLinearMetric_frechetRealSeq`,
+  `Papers.arxiv_2209_03101.not_isStrictlyConvexLinearMetric_frechetRealSeq`.
 
 ## Source correspondence
 
-- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4
-  (`\label{sec3}`): Example 4.3 (lines 417--432). See `README.md#formalization-notes` for notes on
+- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4:
+  Example 4.3 (lines 417--432). See `README.md#formalization-notes` for notes on
   the proof cross-reference on line 431.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -112,6 +113,7 @@ private lemma frac_strictMono {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) : u / (1 
 
 /-- Homeomorphism between `FrechetRealSeq` and `ℕ → ℝ`, recovering the product topology from the
 Fréchet metric $D$. -/
+@[expose]
 def frechetRealSeqHomeomorph : FrechetRealSeq ≃ₜ (ℕ → ℝ) where
   toFun := FrechetRealSeq.toSeq
   invFun := FrechetRealSeq.ofSeq
@@ -203,9 +205,9 @@ theorem strictMonoOn_and_continuousOn_radial_term {c : ℝ} (hc : c ≠ 0) :
 /-- Radial Fréchet distance $D(0, t x) = \sum_{n=0}^\infty 2^{-(n+1)} \frac{t |x_n|}{1 + t |x_n|}$
 for $t \ge 0$. -/
 theorem dist_zero_smul_frechetRealSeq_of_nonneg {t : ℝ} (ht : 0 ≤ t) (x : FrechetRealSeq) :
-    dist (0 : FrechetRealSeq) (t • x) =
+    dist 0 (t • x) =
       ∑' n : ℕ, (1 / 2 : ℝ) ^ (n + 1) * (t * |x n| / (1 + t * |x n|)) := by
-  rw [FrechetRealSeq.dist_eq]
+  rw [FrechetRealSeq.dist_eq 0 (t • x)]
   refine tsum_congr fun n ↦ ?_
   rw [FrechetRealSeq.zero_apply, zero_sub, abs_neg, FrechetRealSeq.smul_apply, abs_mul,
     abs_of_nonneg ht]
@@ -244,7 +246,7 @@ theorem strictMonoOn_dist_zero_smul_frechetRealSeq :
 /-- Restriction of `strictMonoOn_dist_zero_smul_frechetRealSeq` to $[0, 1]$. -/
 theorem strictMonoOn_dist_zero_smul_Icc_frechetRealSeq :
     ∀ x : FrechetRealSeq, x ≠ 0 →
-      StrictMonoOn (fun t : ℝ ↦ dist (0 : FrechetRealSeq) (t • x)) (Icc 0 1) :=
+      StrictMonoOn (fun t : ℝ ↦ dist 0 (t • x)) (Icc 0 1) :=
   fun x hx ↦ (strictMonoOn_dist_zero_smul_frechetRealSeq x hx).mono Icc_subset_Ici_self
 
 /-- The Fréchet sequence space $(\mathbb{R}^\omega, D)$ is a round metric space. -/
@@ -273,6 +275,7 @@ theorem metrizableSpace_pi_real : TopologicalSpace.MetrizableSpace (ℕ → ℝ)
 
 /-- The `ℝ`-linear subspace $\mathbb{R}^\infty \subseteq \mathbb{R}^\omega$ of eventually-zero real
 sequences (`∀ᶠ n in atTop, x n = 0`). -/
+@[expose]
 def eventuallyZeroSeqSubmodule : Submodule ℝ FrechetRealSeq where
   carrier := {x : FrechetRealSeq | ∀ᶠ n in atTop, x n = 0}
   zero_mem' := Eventually.of_forall fun _ ↦ rfl

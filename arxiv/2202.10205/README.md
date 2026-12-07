@@ -1,8 +1,10 @@
-# Partial Dyck Paths with Air Pockets (`arXiv:2202.10205v1`)
+# Partial Dyck Paths with Air Pockets (`arXiv:2202.10205v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source `main.tex` of Helmut Prodinger, *Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v1`). Sections 1–3 (including both numbered theorems) hold exactly as stated. Three statement discrepancies occur in Section 4 (*Skew Dyck paths with air pockets*).
+All notes below refer to the compiled LaTeX source `main.tex` of Helmut Prodinger, *Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v2`). Sections 1–3 (including both numbered theorems) hold exactly as stated. Three statement discrepancies occur in Section 4 (*Skew Dyck paths with air pockets*).
 
 ### 1. Bivariate equation for the bottom layer $C(u)$ (Section 4, `main.tex` line 578)
 
@@ -55,14 +57,14 @@ All notes below refer to the compiled LaTeX source `main.tex` of Helmut Prodinge
 - **Title**: *Partial Dyck paths with Air Pockets*
 - **Author(s)**: Helmut Prodinger
 - **Copyright**: Copyright © 2022 Helmut Prodinger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.10205 (`arXiv:2202.10205v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2202.10205 (`arXiv:2202.10205v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a formalization in Lean 4 of Helmut Prodinger's *Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms or conditional hypotheses. All paper declarations live inside `namespace Papers.arxiv_2202_10205` and are built on Mathlib's `PowerSeries` / `LaurentSeries` and the shared `Combinatorics.DyckPath` and `PowerSeries.posSqrt` carriers.
+This directory contains a formalization in Lean 4 of Helmut Prodinger's *Partial Dyck paths with Air Pockets* (`arXiv:2202.10205v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms or conditional hypotheses. All paper declarations live inside `namespace Papers.arxiv_2202_10205` and are built on Mathlib's `PowerSeries` / `LaurentSeries` and the shared `Combinatorics.DyckPath` and `PowerSeries.posSqrt` carriers.
 
 All definitions, combinatorial bijections, bivariate kernel-method derivations, and both numbered theorems (Sections 1–3) are formalized as stated in `arXiv:2202.10205v1`. In Section 4 (*Skew Dyck paths with air pockets*), the combinatorial model (Figures 3–4) and state-transition recursions for $a_k, b_k, c_k$ are formalized faithfully, while the subsequent bivariate equation $C(u) = z u B(u) + z u C(u)$ and resulting closed-form series expansion in `arXiv:2202.10205v1` contain mathematical discrepancies documented with compiling counterexamples and repaired cubic-kernel closed forms in `## Formalization Notes`. For completeness, `SkewUpwardModel.lean` also verifies that the printed Section 4 algebraic derivation holds verbatim for the upward-shifted three-layer system.
 

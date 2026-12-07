@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Common definitions, Sawin's entropy inequality, finite-support discrete formulation, and
 certified rational dyadic-reduced `atanh` enclosures for `Real.log`, `Real.binEntropy`, and
 base-2 binary entropy `binEntropy₂`, shared across the formalization of Cambie (2022),
-`arXiv:2212.12500v1`.
+`arXiv:2212.12500v2`.
 
 ## Main declarations
 
@@ -44,10 +44,10 @@ base-2 binary entropy `binEntropy₂`, shared across the formalization of Cambie
 
 ## Source correspondence
 
-* `UCconj.tex:91-97`: `sawinIndepArg`, `sawinDepArg`,
+* `main.tex:113-119`: `sawinIndepArg`, `sawinDepArg`,
   `sawinGap`, `SawinInequality`, `SawinInequalityLe`, `DiscreteSawinInequality`.
-* `UCconj.tex:164, 213` (`h(p)`): `binEntropy₂`.
-* `UCconj.tex:423`: `alpha₀`, `c₀`.
+* `main.tex:187, 234` (`h(p)`): `binEntropy₂`.
+* `main.tex:270, 632`: `alpha₀`, `c₀`.
 
 ## Formalization Notes
 
@@ -60,10 +60,11 @@ namespace Papers.arxiv_2212_12500
 
 section Constants
 
-/-- Optimal mixture parameter `α₀ = 0.0356069` from Section 4 of `arXiv:2212.12500v1`. -/
+/-- Optimal mixture parameter `α₀ = 0.0356069` from Sections 3–4 of `arXiv:2212.12500v2`. -/
 @[expose] def alpha₀ : ℚ := 356069 / 10000000
 
-/-- Claimed optimal expectation bound `c₀ = 0.3823455` from Section 4 of `arXiv:2212.12500v1`. -/
+/-- Claimed optimal expectation bound `c₀ = 0.3823455` from Sections 1 and 4 of
+`arXiv:2212.12500v2`. -/
 @[expose] def c₀ : ℚ := 3823455 / 10000000
 
 lemma alpha₀_pos : (0 : ℝ) < (alpha₀ : ℝ) := by norm_num [alpha₀]
@@ -368,6 +369,66 @@ theorem discreteSawinInequality_iff.{u} (α c : ℝ) :
         (∑ i, w i * p i ≤ c) →
         0 ≤ discreteSawinGap α w p r := by
   unfold DiscreteSawinInequality; rfl
+
+/-- Boundary case `c = 0`: `DiscreteSawinInequality α 0` holds for every `α : ℝ`. -/
+theorem discreteSawinInequality_zero.{u} (α : ℝ) : DiscreteSawinInequality.{u} α 0 := by
+  intro ι _ w p r hw0 hw1 hp hr hmarg hexp
+  have hwp0 : ∀ i, w i * p i = 0 := by
+    have hsum0 : ∑ i : ι, w i * p i = 0 :=
+      le_antisymm hexp (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hw0 i) (hp i).1)
+    exact fun i ↦ (Finset.sum_eq_zero_iff_of_nonneg
+      (fun j _ ↦ mul_nonneg (hw0 j) (hp j).1)).1 hsum0 i (Finset.mem_univ i)
+  have hwp_or : ∀ i, w i = 0 ∨ p i = 0 := fun i ↦ mul_eq_zero.1 (hwp0 i)
+  have hp_zero_sum : (Finset.univ.filter fun i ↦ p i = 0).sum w = 1 := by
+    rw [← hw1, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    split_ifs with hpi
+    · rfl
+    · exact ((hwp_or i).resolve_right hpi).symm
+  have hr_zero_sum : (Finset.univ.filter fun i ↦ r i = 0).sum w = 1 := by
+    rw [← hmarg 0, hp_zero_sum]
+  have hwr_or : ∀ i, w i = 0 ∨ r i = 0 := by
+    have hcomp : ∑ i : ι, (if r i = 0 then (0 : ℝ) else w i) = 0 := by
+      have hsplit : ∑ i : ι, w i =
+          (Finset.univ.filter fun i ↦ r i = 0).sum w +
+            ∑ i : ι, (if r i = 0 then (0 : ℝ) else w i) := by
+        rw [Finset.sum_filter, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        split_ifs <;> ring
+      linarith [hw1, hr_zero_sum, hsplit]
+    intro i
+    by_cases hri : r i = 0
+    · exact Or.inr hri
+    · left
+      have hterm := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ ↦ by
+        split_ifs
+        · exact le_rfl
+        · exact hw0 j)).1 hcomp i (Finset.mem_univ i)
+      simpa [hri] using hterm
+  have hind0 : ∑ i : ι, ∑ j : ι, w i * w j * binEntropy₂ (sawinIndepArg (p i) (p j)) = 0 := by
+    refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
+    rcases hwp_or i with hwi | hpi
+    · simp [hwi]
+    · rcases hwp_or j with hwj | hpj
+      · simp [hwj]
+      · simp [hpi, hpj]
+  have hdep0 : ∑ i : ι, w i * binEntropy₂ (sawinDepArg (p i) (r i)) = 0 := by
+    refine Finset.sum_eq_zero fun i _ ↦ ?_
+    rcases hwp_or i with hwi | hpi
+    · simp [hwi]
+    · rcases hwr_or i with hwi | hri
+      · simp [hwi]
+      · have hs : sawinDepArg (p i) (r i) = 0 := by
+          rw [hpi, hri, sawinDepArg_def]
+          norm_num
+        simp [hs]
+  have hent0 : ∑ i : ι, w i * binEntropy₂ (p i) = 0 := by
+    refine Finset.sum_eq_zero fun i _ ↦ ?_
+    rcases hwp_or i with hwi | hpi
+    · simp [hwi]
+    · simp [hpi]
+  rw [discreteSawinGap_def, hind0, hdep0, hent0]
+  norm_num
 
 /-- Sawin's entropy gap evaluated on a 3-point distribution supported on `{a₁, a₂, 1}` with
 probabilities `(p₁, p₂, p₃)` under the optimal quantile coupling (`subsec:ver_support3`). -/

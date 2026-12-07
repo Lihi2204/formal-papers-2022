@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jixiang Qing, Henry B. Moss, Tom Dhaene,
    Ivo Couckuyt, "$\{\text{PF}\}^2$ES: Parallel Feasible Pareto Frontier Entropy Search for
-   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v1),
+   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v2),
    https://arxiv.org/abs/2204.05411. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2204_05411.VariationalBound
 
 Formalizes Section 4 (overestimation of finite Pareto approximations), 2D Pareto frontier
 ordering and `maxSpacingShift` properties, and Appendix D Lemmas 1–2 (including strict
-non-dominated, bounding-box, and constrained MOO containment) for `arXiv:2204.05411v1`, under
+non-dominated, bounding-box, and constrained MOO containment) for `arXiv:2204.05411v2`, under
 standard Lean axioms.
 
 ## Main declarations
@@ -35,7 +35,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Formalized from `sample_paper.tex` (`arXiv:2204.05411v1`):
+Formalized from `sample_paper.tex` (`arXiv:2204.05411v2`):
 - Section 4 (L387–392), Appendix D Lemma 1 (L924–926), Lemma 2 (, L934–937),
   and the CMOO extension remark (L955).
 

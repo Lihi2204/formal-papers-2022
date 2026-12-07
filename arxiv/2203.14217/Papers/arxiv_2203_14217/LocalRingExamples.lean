@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, Samir Ahmad Wagay,
    "Realization of zero-divisor graphs of finite commutative rings as threshold graphs",
-   arXiv:2203.14217v1, https://arxiv.org/abs/2203.14217. Original paper copyright (c) 2022 the
+   arXiv:2203.14217v2, https://arxiv.org/abs/2203.14217. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Concrete Local Rings and Their Beck Zero-Divisor Graphs (Section 3, Figs. 3–4)
 
-Section 3 local-ring examples of Raja and Wagay (`arXiv:2203.14217v1`) as `Polynomial` /
+Section 3 local-ring examples of Raja and Wagay (`arXiv:2203.14217v2`) as `Polynomial` /
 `MvPolynomial` quotient rings under standard Lean axioms: threshold class of order 16
 (`R_z8_x2_2x`, `R_z4_x3_repaired`, `R_z2_xy`) with Erratum 3 disproof (`R_z2_x3` has order 8),
 and non-threshold class (`R_z4_x2`, `R_z2_x2_y2`, `R_z4_xy_2`) with a `twoK2Graph` embedding.

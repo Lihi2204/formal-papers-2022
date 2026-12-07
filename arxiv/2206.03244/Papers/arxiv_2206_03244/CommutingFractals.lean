@@ -15,7 +15,7 @@ public import Papers.arxiv_2206_03244.RetractAttractors
 # Composition Families, Commuting ALR-Maps (Theorem 5.1), and Retracted Hole Maps (Remark 5.4)
 
 This module formalizes the general Section 5 framework of Magdalena Nowak, *Pointwise attractors
-which are not strict* (`arXiv:2206.03244v1`), under standard Lean axioms:
+which are not strict* (`arXiv:2206.03244v3`), under standard Lean axioms:
 
 1. **Composition families $W^n$ and $W^{<\omega}$** (Section 5, p. 8):
    - `ifsComposeFam`, `ifsComposePow`, `ifsWordFamily`, and iterate bridge lemmas
@@ -42,7 +42,7 @@ which are not strict* (`arXiv:2206.03244v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 5:
+- `arXiv:2206.03244v3`, Section 5:
   - Composition families $W \circ V$, $W^n$, $W^{<\omega}$: `ifsComposeFam`, `ifsComposePow`,
     `ifsWordFamily`, `ifsSetOp_ifsComposePow`, `comp_mem_ifsComposePow`.
   - Theorem 5.1: `subset_pointwiseBasin_insert_of_commuting_alr`,

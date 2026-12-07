@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianira N. Alfarano, Alberto Ravagnani,
    Emina Soljanin, "Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery",
-   arXiv:2201.07503 (v1), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
+   arXiv:2201.07503 (v2), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import TauCeti.InformationTheory.Coding.MinimumDistance.Basic
 # Total Capacity Bound and First Dual Distance Bound
 
 This module formalizes Section IV and Subsection IV-A of Alfarano, Ravagnani, and Soljanin
-(`arXiv:2201.07503v1`): the Total Capacity Bound on feasible rate allocations, the dual-codeword
+(`arXiv:2201.07503v2`): the Total Capacity Bound on feasible rate allocations, the dual-codeword
 characterization of recovery sets for systematic generator matrices, the First Dual Distance Bound
 on the service rate region, and its specialization to systematic MDS codes.
 
@@ -44,7 +44,7 @@ on the service rate region, and its specialization to systematic MDS codes.
 
 ## Source correspondence
 
-- `forarxiv.tex` (`arXiv:2201.07503v1`):
+- `forarxiv.tex` (`arXiv:2201.07503v2`):
   - Section IV, Lemma (, Total Capacity Bound):
     `total_capacity_bound`.
   - Section IV, Remark (lines 466–471): `sum_demand_le_card_div_of_card_ge`.
@@ -59,7 +59,7 @@ on the service rate region, and its specialization to systematic MDS codes.
 
 ## Formalization Notes
 
-In `arXiv:2201.07503v1` (`forarxiv.tex:503-528`), Proposition `prop:dualcodewords` and Corollary
+In `arXiv:2201.07503v2` (`forarxiv.tex:503-528`), Proposition `prop:dualcodewords` and Corollary
 `cor:size_recovery` state `R = {i}` rather than `i ∈ R` for non-minimal recovery sets
 `R ∈ R_i^{all}`. When `i ∈ R` and `R ≠ {i}`, `R` is trivially a recovery set for systematic `G`
 even if `|R| < d^⊥ - 1`. Both statements hold verbatim for minimal recovery sets (`R ∈ R_i^{min}`)

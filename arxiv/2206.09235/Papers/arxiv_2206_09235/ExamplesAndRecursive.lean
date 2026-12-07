@@ -63,11 +63,11 @@ Sections 3.3 and 4, under standard Lean axioms).
 ## Formalization Notes
 
 In Section 4.1 (line 1482) of `arXiv:2206.09235v1`, the text remarks that the entropic dynamic
-risk filter from `\label{e:trials-tom}` is recursive by analogy with `\label{eq:hope}`. That holds
+risk filter from Example 3.17 is recursive by analogy with Lemma 4.2. That holds
 whenever running costs $c_1, \dots, c_{T-1}$ do not depend on the unknown parameter $\theta$
 (`isRecursiveDynamicFilter_entropicDynamicRiskFilter_of_thetaIndepRunning`), where $e^{\kappa c_t}$
 factors out of the Bayes posterior integral. When running costs depend on $\theta$ — such as the
-dose-mismatch cost $|u - \theta|$ of `\label{e:trials-tom}` — the exponential weight tilts the
+dose-mismatch cost $|u - \theta|$ of Example 3.17 — the exponential weight tilts the
 posterior parameter distribution, so recursiveness with respect to the un-tilted Bayes posterior
 `posteriorBelief` fails (`not_isRecursive_entropicDynamicRiskFilter_clinicalTrials` and
 `not_isRecursiveDynamicFilter_entropicDynamicRiskFilter_clinicalTrials`).

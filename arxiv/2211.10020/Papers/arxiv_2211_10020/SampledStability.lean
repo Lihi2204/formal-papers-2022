@@ -12,14 +12,13 @@ module
 -/
 
 public import Papers.arxiv_2211_10020.Controller
-public import PaperLib.Analysis.OperatorSpace.Defs
 public import Mathlib.Analysis.Normed.Lp.ProdLp
 
 /-!
 # Sampled-Data Closed-Loop Stability and Appendix Part 1 Inequalities
 
-This module formalizes Section 4 (Part 1, lines 513–577) and Appendix A Parts 1.a–1.d
-(lines 689–803) of Cothren, Bianchin, Dean, and Dall'Anese,
+This module formalizes Section 4 (Part 1, `main-corrected-2.tex:562–626`) and Appendix A
+Parts 1.a–1.d (`main-corrected-2.tex:750–851`) of Cothren, Bianchin, Dean, and Dall'Anese,
 *Perception-Based Sampled-Data Optimization of Dynamical Systems*
 (`arXiv:2211.10020v3`, `main-corrected-2.tex`).
 
@@ -28,8 +27,7 @@ This module formalizes Section 4 (Part 1, lines 513–577) and Appendix A Parts 
 - `Papers.arxiv_2211_10020.IsIntervalPlantFlow`,
   `Papers.arxiv_2211_10020.IsSampledClosedLoopSequence`,
   `Papers.arxiv_2211_10020.IsPerceptionClosedLoopTrajectory.to_isSampledClosedLoopSequence`:
-  the sampled-time counterpart Eq. (6) (`\eqref{eq:closedloop_sampled}`) of the perception-based
-  closed-loop system.
+  the sampled-time counterpart Eq. (6) of the perception-based closed-loop system.
 - `Papers.arxiv_2211_10020.sampledTrackingError`,
   `Papers.arxiv_2211_10020.lyapunovDecayFactor`,
   `Papers.arxiv_2211_10020.projGradContractionFactor`,
@@ -40,17 +38,16 @@ This module formalizes Section 4 (Part 1, lines 513–577) and Appendix A Parts 
   `Papers.arxiv_2211_10020.repairedStabilityMatrixM1`,
   `Papers.arxiv_2211_10020.repairedStabilityMatrixM2`,
   `Papers.arxiv_2211_10020.repairedStabilityVectorM3`: tracking error `z_k`, contraction factors
-  `c_w` and `c_P`, matrices `M_1, M_2, M_3` (Eqs. (7)–(9), lines 531–548), and the repaired
-  post-update system matrices `\widetilde M_1, \widetilde M_2, \widetilde M_3` (see
+  `c_w` and `c_P`, matrices `M_1, M_2, M_3` (Eq. (7), `main-corrected-2.tex:580–596`), and the
+  repaired post-update system matrices `\widetilde M_1, \widetilde M_2, \widetilde M_3` (see
   `README.md#formalization-notes`).
 - `Papers.arxiv_2211_10020.SatisfiesThm1Conditions`,
   `Papers.arxiv_2211_10020.lyapunovDecayFactor_lt_one_iff`,
   `Papers.arxiv_2211_10020.projGradContractionFactor_mem_Ico`,
   `Papers.arxiv_2211_10020.trace_lt_one_add_det_stabilityMatrixM1_iff`,
   `Papers.arxiv_2211_10020.trace_lt_one_add_det_repairedStabilityMatrixM1_iff`: step-size,
-  sampling-period, and exact Jury Schur stability conditions (Eq. (10),
-  `\eqref{eq:conditions_thm1}`,
-  lines 557–561, 827–831).
+  sampling-period, and exact Jury Schur stability conditions (Eq. (13),
+  `main-corrected-2.tex:606–611, 880–883`).
 - `Papers.arxiv_2211_10020.part1a_preUpdate_lyapunov_decay_le`,
   `Papers.arxiv_2211_10020.part1a_postUpdate_lyapunov_decay_le`,
   `Papers.arxiv_2211_10020.part1b_state_deviation_le`,
@@ -59,15 +56,13 @@ This module formalizes Section 4 (Part 1, lines 513–577) and Appendix A Parts 
   `Papers.arxiv_2211_10020.part1b_control_increment_bound`,
   `Papers.arxiv_2211_10020.part1c_control_tracking_bound`,
   `Papers.arxiv_2211_10020.part1d_postUpdate_summary_bounds`: Appendix A Parts 1.a–1.d
-  (Eq. (14) `\eqref{eq:lyap-Florian-As2-bound}`, Eq. (18) `\eqref{eq:summary}`, lines 697–803).
+  (Eq. (18) and the summary bounds at `main-corrected-2.tex:759–851`).
 
 ## Source correspondence
 
-- `main-corrected-2.tex`, lines 513–577 and 689–803:
-  `\label{sec:stability}`, Eq. (6) (`\label{eq:closedloop_sampled}`),
-  Eq. (7) (`\label{eq:matrixM}`), Eq. (10) (`\label{eq:conditions_thm1}`),
-  Eq. (14) (`\label{eq:lyap-Florian-As2-bound}`), Eq. (18) (`\label{eq:summary}`).
-  See `README.md#formalization-notes` for the eight minor repairable formula discrepancies
+- `main-corrected-2.tex`, lines 562–626 and 750–851:
+  Section 4, Eq. (6), Eq. (7), Eq. (13), Eq. (18), and Appendix A Part 1.d summary bounds.
+  See `README.md#formalization-notes` for the minor repairable formula discrepancies
   documented and proved in `ErrataWitnesses.lean`.
 -/
 
@@ -78,7 +73,7 @@ open scoped Pointwise NNReal InnerProductSpace Matrix
 
 namespace Papers.arxiv_2211_10020
 
-/-! ### Sampled-Time Closed-Loop System (`\eqref{eq:closedloop_sampled}`) -/
+/-! ### Sampled-Time Closed-Loop System (Eq. (6)) -/
 
 section SampledSystem
 
@@ -88,7 +83,7 @@ variable {E_x E_u E_w E_z : Type*}
 
 /-- Sampled flow relation `x₁ = F(x₀, v, w)` over a sampling interval `[t₀, t₀ + \tau]` for the
 continuous-time plant `\dot X(t) = f(X(t), v, w(t))` with constant control `v`
-(`main-corrected-2.tex`, lines 517–527). -/
+(`main-corrected-2.tex`, lines 575–576). -/
 def IsIntervalPlantFlow (f : E_x → E_u → E_w → E_x) (X : Set E_x) (W : Set E_w)
     (τ t₀ : ℝ) (x₀ : E_x) (v : E_u) (w : ℝ → E_w) (x₁ : E_x) : Prop :=
   ∃ sol : ℝ → E_x,
@@ -111,7 +106,7 @@ theorem isIntervalPlantFlow_def (f : E_x → E_u → E_w → E_x) (X : Set E_x) 
 
 omit [CompleteSpace E_x]
   [NormedAddCommGroup E_u] [InnerProductSpace ℝ E_u] [CompleteSpace E_u] in
-@[simp] theorem isIntervalPlantFlow_iff {f : E_x → E_u → E_w → E_x} {X : Set E_x} {W : Set E_w}
+theorem isIntervalPlantFlow_iff {f : E_x → E_u → E_w → E_x} {X : Set E_x} {W : Set E_w}
     {τ t₀ : ℝ} {x₀ : E_x} {v : E_u} {w : ℝ → E_w} {x₁ : E_x} :
     IsIntervalPlantFlow f X W τ t₀ x₀ v w x₁ ↔
       ∃ sol : ℝ → E_x,
@@ -121,7 +116,7 @@ omit [CompleteSpace E_x]
           ∀ t ∈ Ioo t₀ (t₀ + τ), HasDerivAt sol (f (sol t) v (w t)) t :=
   Iff.rfl
 
-/-- Discrete-time sampled closed-loop system `\eqref{eq:closedloop_sampled}` (lines 501–509) at
+/-- Discrete-time sampled closed-loop system Eq. (6) (`main-corrected-2.tex:566–574`) at
 sampling instants `t_k = k \tau`. -/
 def IsSampledClosedLoopSequence (f : E_x → E_u → E_w → E_x)
     (X : Set E_x) (U_c : Set E_u) (W : Set E_w)
@@ -152,7 +147,7 @@ theorem isSampledClosedLoopSequence_def (f : E_x → E_u → E_w → E_x)
             (p_hat (ζ_seq (k + 1)))) := by
   rfl
 
-@[simp] theorem isSampledClosedLoopSequence_iff {f : E_x → E_u → E_w → E_x}
+theorem isSampledClosedLoopSequence_iff {f : E_x → E_u → E_w → E_x}
     {X : Set E_x} {U_c : Set E_u} {W : Set E_w}
     {q : E_x → E_z} {p_hat : E_z → E_x}
     {grad_ϕ : ℝ → E_u → E_u} {grad_ψ : ℝ → E_x → E_x}
@@ -169,8 +164,8 @@ theorem isSampledClosedLoopSequence_def (f : E_x → E_u → E_w → E_x)
   Iff.rfl
 
 /-- Sampling any continuous-time closed-loop perception trajectory
-`\eqref{eq:closedloop_perception}` at times `t_k = k \tau` yields a discrete-time sampled
-closed-loop sequence `\eqref{eq:closedloop_sampled}` (`main-corrected-2.tex`, lines 513–527). -/
+Eq. (5) at times `t_k = k \tau` yields a discrete-time sampled
+closed-loop sequence Eq. (6) (`main-corrected-2.tex:566–574`). -/
 theorem IsPerceptionClosedLoopTrajectory.to_isSampledClosedLoopSequence
     {f : E_x → E_u → E_w → E_x} {X : Set E_x} {U_c : Set E_u} {W : Set E_w}
     {q : E_x → E_z} {p_hat : E_z → E_x}
@@ -209,7 +204,7 @@ theorem IsPerceptionClosedLoopTrajectory.to_isSampledClosedLoopSequence
 /-- Sampled tracking error vector
 `z_k := (x_k - x_k^*, u_k - u_k^*) \in \mathrm{WithLp}\ 2\ (E_x \times E_u)` equipped with the
 Euclidean product norm `\|z_k\| = \sqrt{\|x_k - x_k^*\|^2 + \|u_k - u_k^*\|^2}`
-(`main-corrected-2.tex`, line 530). -/
+(`main-corrected-2.tex`, line 579). -/
 def sampledTrackingError (x_seq x_star : ℕ → E_x) (u_seq u_star : ℕ → E_u) (k : ℕ) :
     WithLp 2 (E_x × E_u) :=
   WithLp.toLp 2 (x_seq k - x_star k, u_seq k - u_star k)
@@ -238,12 +233,13 @@ theorem norm_sampledTrackingError (x_seq x_star : ℕ → E_x) (u_seq u_star : �
 
 end SampledSystem
 
-/-! ### Contraction Constants and System Matrices `M_1, M_2, M_3` (lines 512–543) -/
+/-! ### Contraction Constants and System Matrices `M_1, M_2, M_3`
+(`main-corrected-2.tex:579–597`) -/
 
 section StabilityMatrices
 
 /-- Plant Lyapunov inter-sample decay factor `c_w := e^{-d_3 \tau / 2} \sqrt{d_2 / d_1}`
-(`main-corrected-2.tex`, lines 536, 712). -/
+(`main-corrected-2.tex`, lines 587, 774). -/
 noncomputable def lyapunovDecayFactor (d₁ d₂ d₃ τ : ℝ) : ℝ :=
   Real.exp (-d₃ * τ / 2) * Real.sqrt (d₂ / d₁)
 
@@ -264,7 +260,7 @@ theorem lyapunovDecayFactor_pos {d₁ d₂ : ℝ} (hd₁ : 0 < d₁) (hd₂ : 0 
   mul_pos (Real.exp_pos _) (Real.sqrt_pos.mpr (div_pos hd₂ hd₁))
 
 /-- Equivalence between the sampling-period condition `\tau > \frac{1}{d_3} \log(d_2 / d_1)` in
-`\eqref{eq:conditions_thm1}` (lines 541, 808) and the strict contraction property `c_w < 1`. -/
+Eq. (13) (`main-corrected-2.tex:606–611, 880–883`) and the strict contraction property `c_w < 1`. -/
 theorem lyapunovDecayFactor_lt_one_iff {d₁ d₂ d₃ τ : ℝ}
     (hd₁ : 0 < d₁) (hd₂ : 0 < d₂) (hd₃ : 0 < d₃) :
     lyapunovDecayFactor d₁ d₂ d₃ τ < 1 ↔ (1 / d₃) * Real.log (d₂ / d₁) < τ := by
@@ -284,7 +280,7 @@ theorem lyapunovDecayFactor_lt_one_iff {d₁ d₂ d₃ τ : ℝ}
     linarith
 
 /-- Projected-gradient contraction factor `c_P := \sqrt{1 - \eta (2 \mu - \eta \ell^2)}`
-(`main-corrected-2.tex`, line 536). -/
+(`main-corrected-2.tex:606`). -/
 noncomputable def projGradContractionFactor (η μ ℓ : ℝ) : ℝ :=
   Real.sqrt (1 - η * (2 * μ - η * ℓ ^ 2))
 
@@ -300,9 +296,9 @@ theorem projGradContractionFactor_nonneg (η μ ℓ : ℝ) :
     0 ≤ projGradContractionFactor η μ ℓ :=
   Real.sqrt_nonneg _
 
-/-- Under the step-size condition `\eta \in (0, 2 \mu / \ell^2)` in `\eqref{eq:conditions_thm1}`
-(line 542) with `0 < \mu \le \ell`, the discriminant `1 - \eta (2 \mu - \eta \ell^2)` is
-non-negative and strictly less than `1`, so `c_P \in [0, 1)` (`main-IFAC-LC-v5.tex`, line 810). -/
+/-- Under the step-size condition `\eta \in (0, 2 \mu / \ell^2)` in Eq. (13)
+(`main-corrected-2.tex:609`) with `0 < \mu \le \ell`, the discriminant
+`1 - \eta (2 \mu - \eta \ell^2)` is non-negative and strictly less than `1`, so `c_P \in [0, 1)`. -/
 theorem projGradContractionFactor_mem_Ico {η μ ℓ : ℝ}
     (hμ : 0 < μ) (hμℓ : μ ≤ ℓ) (hη : η ∈ Ioo 0 (2 * μ / ℓ ^ 2)) :
     projGradContractionFactor η μ ℓ ∈ Ico 0 1 := by
@@ -326,8 +322,8 @@ theorem projGradContractionFactor_mem_Ico {η μ ℓ : ℝ}
       < Real.sqrt 1 := Real.sqrt_lt_sqrt h_rad_nonneg h_rad_lt
     _ = 1 := Real.sqrt_one
 
-/-- Step-size and sampling-period conditions `\eqref{eq:conditions_thm1}` of Theorem 1
-(`main-corrected-2.tex`, lines 557–561):
+/-- Step-size and sampling-period conditions Eq. (13) of Theorem 1
+(`main-corrected-2.tex:606–611`):
 `\tau > \frac{1}{d_3} \log(d_2 / d_1)` and `\eta \in (0, 2 \mu / \ell^2)`. -/
 def SatisfiesThm1Conditions (d₁ d₂ d₃ μ ℓ τ η : ℝ) : Prop :=
   (1 / d₃) * Real.log (d₂ / d₁) < τ ∧ η ∈ Ioo 0 (2 * μ / ℓ ^ 2)
@@ -337,13 +333,13 @@ theorem satisfiesThm1Conditions_def (d₁ d₂ d₃ μ ℓ τ η : ℝ) :
       ((1 / d₃) * Real.log (d₂ / d₁) < τ ∧ η ∈ Ioo 0 (2 * μ / ℓ ^ 2)) := by
   rfl
 
-@[simp] theorem satisfiesThm1Conditions_iff {d₁ d₂ d₃ μ ℓ τ η : ℝ} :
+theorem satisfiesThm1Conditions_iff {d₁ d₂ d₃ μ ℓ τ η : ℝ} :
     SatisfiesThm1Conditions d₁ d₂ d₃ μ ℓ τ η ↔
       (1 / d₃) * Real.log (d₂ / d₁) < τ ∧ η ∈ Ioo 0 (2 * μ / ℓ ^ 2) :=
   Iff.rfl
 
-/-- System transition matrix `M_1 \in \mathbb{R}^{2 \times 2}` (`\eqref{eq:matrixM}`,
-lines 514–517):
+/-- System transition matrix `M_1 \in \mathbb{R}^{2 \times 2}` (Eq. (7),
+`main-corrected-2.tex:580–585`):
 `M_1 = \begin{bmatrix} c_P & \eta \ell_x \ell_{h_u} c_w / \sqrt{d_1} \\
 c_w \ell_{h_u} \sqrt{d_1} (1 + c_P) & c_w (1 + c_w \eta \ell_x \ell_{h_u}^2) \end{bmatrix}`. -/
 noncomputable def stabilityMatrixM1 (c_P c_w η ℓ_x ℓ_hu d₁ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -380,8 +376,7 @@ theorem stabilityMatrixM1_def (c_P c_w η ℓ_x ℓ_hu d₁ : ℝ) :
     stabilityMatrixM1 c_P c_w η ℓ_x ℓ_hu d₁ 1 1 = c_w * (1 + c_w * η * ℓ_x * ℓ_hu ^ 2) := by
   rfl
 
-/-- Input sensitivity matrix `M_2 \in \mathbb{R}^{2 \times 2}` (`main-corrected-2.tex`,
-lines 538–543):
+/-- Input sensitivity matrix `M_2 \in \mathbb{R}^{2 \times 2}` (`main-corrected-2.tex:588–592`):
 `M_2 = \begin{bmatrix} 1 & \eta \ell_x \ell_{h_u} \\
 c_w \ell_{h_u} \sqrt{d_1} (c_P + 1) & c_w \sqrt{d_1} \ell_{h_u} \eta \ell_x \ell_{h_u}
 \end{bmatrix}`. -/
@@ -421,7 +416,7 @@ theorem stabilityMatrixM2_def (c_P c_w η ℓ_x ℓ_hu d₁ : ℝ) :
   rfl
 
 /-- Disturbance sensitivity vector `M_3 \in \mathbb{R}^2` as printed in Section 4
-(`main-corrected-2.tex`, lines 544–547). -/
+(`main-corrected-2.tex:593–596`). -/
 noncomputable def stabilityVectorM3Paper (c_w η ℓ_x ℓ_hu d₁ τ : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i ↦
@@ -437,8 +432,8 @@ theorem stabilityVectorM3Paper_def (c_w η ℓ_x ℓ_hu d₁ τ : ℝ) :
         | 1 => (η * ℓ_x * ℓ_hu / Real.sqrt d₁) * Real.sqrt τ := by
   rfl
 
-/-- Disturbance sensitivity vector `M_3 \in \mathbb{R}^2` matching the Appendix system summary
-`\eqref{eq:summary}` (lines 766, 772) for `\omega_k = [\|u_k - u_k^*\|, W_k]^\top`:
+/-- Disturbance sensitivity vector `M_3 \in \mathbb{R}^2` matching the Appendix A Part 1.d summary
+(`main-corrected-2.tex:837–851`) for `\omega_k = [\|u_k - u_k^*\|, W_k]^\top`:
 `M_3 = \begin{bmatrix} \frac{\eta \ell_x \ell_{h_u}}{\sqrt{d_1}} \sqrt{\tau} \\
 \sqrt{\tau} (1 + c_w \eta \ell_x \ell_{h_u}^2) \end{bmatrix}`. -/
 noncomputable def stabilityVectorM3 (c_w η ℓ_x ℓ_hu d₁ τ : ℝ) :
@@ -485,7 +480,8 @@ theorem trace_stabilityMatrixM1 (c_P c_w η ℓ_x ℓ_hu d₁ : ℝ) :
   simp [Matrix.trace, Fin.sum_univ_two]
 
 /-- Jury / Perron–Frobenius positive-determinant Schur condition `\mathrm{tr}(M_1) < 1 + \det(M_1)`
-(i.e. `\det(I - M_1) > 0`) for the non-negative `2 \times 2` matrix `M_1` (lines 806–810):
+(i.e. `\det(I - M_1) > 0`) for the non-negative `2 \times 2` matrix `M_1`
+(`main-corrected-2.tex:880–883`):
 for `d_1 > 0`, `\mathrm{tr}(M_1) < 1 + \det(M_1)` holds if and only if
 `2 c_w^2 \eta \ell_x \ell_{h_u}^2 < (1 - c_P)(1 - c_w)`. -/
 theorem trace_lt_one_add_det_stabilityMatrixM1_iff {c_P c_w η ℓ_x ℓ_hu d₁ : ℝ} (hd₁ : 0 < d₁) :
@@ -671,7 +667,7 @@ private lemma sqrt_add_le_sqrt_add_sqrt' {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ 
 omit [NormedAddCommGroup E_x] [InnerProductSpace ℝ E_x] [CompleteSpace E_x]
   [NormedAddCommGroup E_u] [InnerProductSpace ℝ E_u] [CompleteSpace E_u]
   [NormedSpace ℝ E_w] in
-/-- **Appendix Part 1.a** (`\eqref{eq:lyap-Florian-As2-bound}`, lines 684–700): if `v : ℝ → ℝ`
+/-- **Appendix Part 1.a** (Eq. (18), `main-corrected-2.tex:759–774`): if `v : ℝ → ℝ`
 is non-negative and satisfies the Lyapunov differential inequality
 `\dot v(s) \le -d_3 v(s) + \sigma_w(\|\dot w(s)\|)` on `[t_0, t_0 + \tau]` with `0 < d_1 \le d_2`
 and `\|\dot w(s)\| \le \bar w`, then `W(t) := \sqrt{v(t)}` satisfies
@@ -720,10 +716,10 @@ theorem part1a_lyapunov_decay_le {v v' : ℝ → ℝ} {w' : ℝ → E_w} {d₁ d
   linarith
 
 omit [CompleteSpace E_x] [CompleteSpace E_u] in
-/-- **Appendix Part 1.a pre-update Lyapunov decay** (lines 684–696): along a constant-input plant
-interval flow `IsIntervalPlantFlow f X W τ t₀ x_k u_k w x_next` satisfying Assumption 3 with
-`\|\dot w(s)\| \le \bar w` on `(t₀, t₀ + \tau)`, the pre-update Lyapunov value satisfies
-`\sqrt{V(x_{k+1} - h(u_k, w_{k+1}), u_k, w_{k+1})} \le e^{-d_3 \tau / 2} W_k`
+/-- **Appendix Part 1.a pre-update Lyapunov decay** (`main-corrected-2.tex:758–774`): along a
+constant-input plant interval flow `IsIntervalPlantFlow f X W τ t₀ x_k u_k w x_next` satisfying
+Assumption 3 with `\|\dot w(s)\| \le \bar w` on `(t₀, t₀ + \tau)`, the pre-update Lyapunov value
+satisfies `\sqrt{V(x_{k+1} - h(u_k, w_{k+1}), u_k, w_{k+1})} \le e^{-d_3 \tau / 2} W_k`
 `+ \sqrt{\tau} \sqrt{\sigma_w(\bar w)}`. -/
 theorem part1a_preUpdate_lyapunov_decay_le
     {f : E_x → E_u → E_w → E_x} {X : Set E_x} {U : Set E_u} {W : Set E_w}
@@ -773,7 +769,7 @@ theorem part1a_preUpdate_lyapunov_decay_le
         · exact Real.sqrt_mul hτ _
 
 omit [CompleteSpace E_x] [CompleteSpace E_u] in
-/-- **Appendix Part 1.a post-update Lyapunov bound** (repaired from line 698; see
+/-- **Appendix Part 1.a post-update Lyapunov bound** (repaired from `main-corrected-2.tex:770–774`;
 `README.md#formalization-notes`):
 under Assumptions 1 and 3, switching the control input from `u_k` to `u_{k+1}` at `t₀ + \tau`
 yields
@@ -876,7 +872,8 @@ theorem part1b_state_deviation_le {f : E_x → E_u → E_w → E_x}
   exact h_norm_le.trans (mul_le_mul_of_nonneg_left hW_step (by positivity))
 
 omit [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] in
-/-- **Appendix Part 1.b projected-gradient sensitivity to state estimate** (lines 715–718):
+/-- **Appendix Part 1.b projected-gradient sensitivity to state estimate**
+(`main-corrected-2.tex:789–798`):
 `\|T_{k+1}(u, x_1) - T_{k+1}(u, x_2)\| \le \eta \ell_x \ell_{h_u} \|x_1 - x_2\|`. -/
 theorem projectedGradStep_state_sensitivity
     {U U_c : Set E_u} {X : Set E_x} {W : Set E_w}
@@ -911,7 +908,8 @@ theorem projectedGradStep_state_sensitivity
     _ = η * ℓ_x * ℓ_hu * ‖x₁ - x₂‖ := by ring
 
 omit [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] in
-/-- **Appendix Part 1.b projected-gradient contraction at steady state** (lines 732–735):
+/-- **Appendix Part 1.b projected-gradient contraction at steady state**
+(`main-corrected-2.tex:805–814`):
 when the exact steady-state composite gradient is `\mu`-strongly monotone and `\ell`-Lipschitz on
 `U` and `\eta \ge 0` satisfies `0 \le 1 - \eta (2 \mu - \eta \ell^2)`,
 `\|T_k(u, h(u, w)) - T_k(y, h(y, w))\| \le c_P \|u - y\|`. -/
@@ -967,7 +965,7 @@ theorem projectedGradStep_contraction
   nlinarith
 
 omit [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] in
-/-- **Appendix Part 1.c** (lines 751–760): bound on the control tracking error
+/-- **Appendix Part 1.c** (`main-corrected-2.tex:825–834`): bound on the control tracking error
 `\|u_{k+1} - u_{k+1}^*\|` at step `k + 1`:
 `\|u_{k+1} - u_{k+1}^*\| \le \frac{\eta \ell_x \ell_{h_u}}{\sqrt{d_1}}`
 `\cdot (c_{\mathrm{dec}} W_k + \sqrt{\tau} \sigma_w'(\bar w))`
@@ -1048,7 +1046,7 @@ theorem part1c_control_tracking_bound
             (‖u_star_next - u_star_k‖ + ‖u_k - u_star_k‖) := by linarith
 
 omit [NormedAddCommGroup E_w] [NormedSpace ℝ E_w] in
-/-- **Appendix Part 1.b** (`\eqref{eq:u_diff_bound}`, lines 743–749): bound on the control
+/-- **Appendix Part 1.b** (`main-corrected-2.tex:817–823`): bound on the control
 increment `\|u_{k+1} - u_k\|`:
 `\|u_{k+1} - u_k\| \le \frac{\eta \ell_x \ell_{h_u}}{\sqrt{d_1}}`
 `\cdot (c_{\mathrm{dec}} W_k + \sqrt{\tau} \sigma_w'(\bar w))`
@@ -1092,7 +1090,7 @@ theorem part1b_control_increment_bound
           add_le_add_left (norm_add_le _ _) _
   linarith
 
-/-- **Appendix Part 1.d** (`\eqref{eq:summary}`, lines 762–777, repaired for post-update `W_{k+1}`):
+/-- **Appendix Part 1.d** (`main-corrected-2.tex:837–851`, repaired for post-update `W_{k+1}`):
 combining Parts 1.a, 1.b, and 1.c along a single sampling interval `[k \tau, (k + 1) \tau]` yields
 the coupled one-step inequalities for `\|u_{k+1} - u_{k+1}^*\|` and `W_{k+1}`. -/
 theorem part1d_postUpdate_summary_bounds

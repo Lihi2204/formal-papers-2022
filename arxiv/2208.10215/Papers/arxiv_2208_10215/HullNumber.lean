@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neethu P. K., Ullas Chandran S. V.,
    Julliano R. Nascimento, "On the monophonic convexity in complementary prisms",
-   arXiv:2208.10215 (v1), https://arxiv.org/abs/2208.10215. Original paper copyright (c) 2022 the
+   arXiv:2208.10215 (v2), https://arxiv.org/abs/2208.10215. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.IntervalCases
 # Monophonic Hull Number of Complementary Prisms
 
 This module formalizes Section 5 of *On the monophonic convexity in complementary
-prisms* (`arXiv:2208.10215v1`) by Neethu P. K., Ullas Chandran S. V., and Julliano R. Nascimento
+prisms* (`arXiv:2208.10215v2`) by Neethu P. K., Ullas Chandran S. V., and Julliano R. Nascimento
 under standard Lean axioms, determining the monophonic hull number `h_m(G\overline{G})` of the
 complementary prism `G.complementaryPrism` for both disconnected and connected finite graphs.
 
@@ -51,7 +51,7 @@ complementary prism `G.complementaryPrism` for both disconnected and connected f
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.10215v1`, Section `\label{hull}`):
+- `main.tex` (`arXiv:2208.10215v2`, Section `\label{hull}`):
   - `\label{thm:hull-disconnected}`:
     `Papers.arxiv_2208_10215.monophonicHullNum_complementaryPrism_of_disconnected`,
     `Papers.arxiv_2208_10215.monophonicHullNum_complementaryPrism_of_disconnected_of_zero`,
@@ -63,7 +63,7 @@ complementary prism `G.complementaryPrism` for both disconnected and connected f
 
 ## Formalization Notes
 
-- In `\label{thm:hull-disconnected}` (`arXiv:2208.10215v1`, lines 376–392), for a disconnected
+- In `\label{thm:hull-disconnected}` (`arXiv:2208.10215v2`, lines 376–392), for a disconnected
   graph `G` with `t ≥ 1` trivial components, the source states `h_m(G\overline{G}) = t + 1`
   unconditionally because its proof assumes at least one nontrivial component exists so that
   `[\{v_1, \dots, v_t\}]_{G\overline{G}} = \{v_i, \overline{v}_i : 1 \le i \le t\}` is a proper

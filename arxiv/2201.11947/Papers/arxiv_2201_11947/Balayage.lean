@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2201_11947.Defs
 # Probabilistic Dirichlet Problem and Balayage Formula on Integer Lattices
 
 Probabilistic potential theory on $\mathbb{Z}^d$ (`Fin d → ℤ`) for simple symmetric random walk
-(`arXiv:2201.11947v3`), proved under standard Lean axioms:
+(`arXiv:2201.11947v2`), proved under standard Lean axioms:
 1. **Probabilistic Dirichlet representation (`dirichletSol`)**: expectation
    $\mathbb{E}^x[\varphi(X_{\tau_D})]$ via `ProbabilityTheory.stoppedValue` at `boxExitTime D`
    under `srwLaw d x`, measurability and integrability on finite domains without growth
@@ -53,7 +53,7 @@ Probabilistic potential theory on $\mathbb{Z}^d$ (`Fin d → ℤ`) for simple sy
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`):
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`):
   - `\label{p:blyge}`, `\label{eq:blyge}` (lines 371–376) and `\label{sec:blyge}`,
     `\label{eq:hha}`, `\label{eq:hha1}` (lines 867–898):
     `Papers.«arxiv-2201.11947».exists_balayage_finset_of_subset`,

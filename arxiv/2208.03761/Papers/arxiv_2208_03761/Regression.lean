@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronaldas Paulius Lencevičius, "An Empirical
-   Analysis of the Laplace and Neural Tangent Kernels", arXiv:2208.03761 (v1),
+   Analysis of the Laplace and Neural Tangent Kernels", arXiv:2208.03761 (v2),
    https://arxiv.org/abs/2208.03761. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 # Regression, Gaussian Processes, and Neural Networks
 
 This module formalizes Chapter 2 ("Regression") of Ronaldas Paulius Lencevičius,
-*An Empirical Analysis of the Laplace and Neural Tangent Kernels* (`arXiv:2208.03761v1`), under
+*An Empirical Analysis of the Laplace and Neural Tangent Kernels* (`arXiv:2208.03761v2`), under
 standard Lean axioms:
 
 1. **Data Fitting Problem**:

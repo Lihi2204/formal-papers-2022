@@ -16,6 +16,7 @@ public import Papers.arxiv_2205_04576.Defs
 public import Papers.arxiv_2205_04576.ZetaZeroPhase
 
 import Papers.arxiv_2205_04576.ExplicitFormula
+import Papers.arxiv_2205_04576.ExplicitFormulaAux
 import Papers.arxiv_2205_04576.IntegralBounds
 import Papers.arxiv_2205_04576.StationaryPhase
 
@@ -48,13 +49,13 @@ strengthened $O_{\xi, B}(X^{-1/8})$ stationary-phase bounds
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Section 4 (`\label{sec:vonMangoldt-twist}`, `\label{thm:vonMangoldt-twist}`, lines 636–739):
+  Section 4 (Theorem 4.1, lines 636–739):
   `exists_norm_vonMangoldt_twist_add_zetaZero_sum_le`.
 
 ## Formalization notes
 
-- In the proof of `\label{thm:vonMangoldt-twist}` (lines 701–704), summing the $O(X^{-1/10})$ error
-  from `\label{lem:the-child}` over the $\asymp_{\xi, B} X \log X$ zeros with
+- In the proof of Theorem 4.1 (lines 701–704), summing the $O(X^{-1/10})$ error
+  from Lemma 3.4 over the $\asymp_{\xi, B} X \log X$ zeros with
   $\gamma_\star \in [a_\star, b_\star]$ yields $O(X^{9/10} \log X)$ rather than $O(X^{9/10})$.
   Using the strengthened $O_{\xi, B}(X^{-1/8})$ stationary-phase bound
   `exists_norm_oscIntegral_sub_main_le_rpow_neg_one_eighth` gives $O_{\xi, B}(X^{7/8} \log X)

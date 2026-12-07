@@ -1,7 +1,9 @@
 # A Theory of Composites Perspective on Matrix Valued Stieltjes Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Graeme W. Milton and Mihai Putinar
-* **Source**: `arXiv:2206.02926` (`RationalFunction11.tex`, CC BY 4.0)
+* **Source**: `arXiv:2206.02926v2` (`RationalFunction11.tex`, CC BY 4.0)
 * **Journal**: *Expositiones Mathematicae* (2023), DOI `10.1016/j.exmath.2022.12.005`
 * **Namespace**: `Papers.arxiv_2206_02926`
 * **Root Module**: `Papers.arxiv_2206_02926` (`Papers/arxiv-2206.02926.lean`)

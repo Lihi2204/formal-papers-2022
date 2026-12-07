@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Ferber, Taoan Huang, Daochen Zha,
    Martin Schubert, Benoit Steiner, Bistra Dilkina, Yuandong Tian, "SurCo: Learning Linear
-   Surrogates For Combinatorial Nonlinear Optimization Problems", arXiv:2210.12547 (v1),
+   Surrogates For Combinatorial Nonlinear Optimization Problems", arXiv:2210.12547 (v2),
    https://arxiv.org/abs/2210.12547. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Papers.arxiv_2210_12547.Formulation
 
 This module formalizes the three combinatorial nonlinear optimization domains studied in Section 5
 and Appendix D of Ferber et al., *SurCo: Learning Linear Surrogates For Combinatorial Nonlinear
-Optimization Problems* (`arXiv:2210.12547v1`):
+Optimization Problems* (`arXiv:2210.12547v2`):
 
 1. **Embedding Table Sharding** (Section 5.1, Appendix D): binary assignment of `T` tables with
    memory demands `m` onto `D` devices of capacity `M`, assignment-map equivalence, compactness,

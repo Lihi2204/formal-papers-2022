@@ -35,7 +35,7 @@ candidate-set reduction (`arXiv:2203.00910v1`, Sections 3.1 and 5):
   d(c, a) = C^{1/q}\}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Metric Set Topology
 
@@ -780,7 +780,7 @@ theorem exists_two_sphere_center_activePts_sdiff_subset
 
 /-- General $r$-sphere position of a finite demand set $\mathcal{A}$: at most two points of
 $\mathcal{A}$ lie on any sphere of radius $r$. -/
-def InGeneralSpherePosition {E : Type*} [MetricSpace E] (r : ℝ) (A : Finset E) : Prop :=
+@[expose] def InGeneralSpherePosition {E : Type*} [MetricSpace E] (r : ℝ) (A : Finset E) : Prop :=
   ∀ z : E, ((A : Set E) ∩ Metric.sphere z r).ncard ≤ 2
 
 /-- Four candidate subsets $S, S \setminus \{p_1\}, S \setminus \{p_2\},
@@ -801,6 +801,14 @@ lemma mem_fourCandSubsets_symm {E : Type*} {B S : Finset E} {p₁ p₂ : E}
   simp only [fourCandSubsets, List.mem_cons, List.not_mem_nil, or_false] at h ⊢
   rw [Finset.erase_right_comm]
   tauto
+
+/-- Membership characterization for `fourCandSubsets S p₁ p₂`. -/
+lemma mem_fourCandSubsets_iff {E : Type*} [DecidableEq E] {B S : Finset E} {p₁ p₂ : E} :
+    B ∈ fourCandSubsets S p₁ p₂ ↔
+      B = S ∨ B = S.erase p₁ ∨ B = S.erase p₂ ∨ B = (S.erase p₁).erase p₂ := by
+  classical
+  simp only [fourCandSubsets, List.mem_cons, List.not_mem_nil, or_false]
+  convert Iff.rfl
 
 /-- Under `InGeneralSpherePosition (C ^ (1 / q)) A`, the active set of any point $\xi$ with
 $|\mathrm{active}_C(\xi)| \ge 2$ belongs to `fourCandSubsets (activePts q C A c) p₁ p₂` as in

@@ -26,7 +26,7 @@ public import Mathlib.Order.Lattice
 # Section 1.1: Higher-Rank Graphs ($k$-Graphs), $\Omega_k$, and Infinite Paths $\Lambda^\infty$
 
 This module formalizes Section 1.1 (Notation and terminology) of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * Degree monoid $\mathbb{N}^k$ (`Fin k → ℕ`) and degree group $\mathbb{Z}^k$ (`Fin k → ℤ`) with
   standard basis generators $e_1, \dots, e_k$ and coordinate-wise order, maximum ($\vee$), and

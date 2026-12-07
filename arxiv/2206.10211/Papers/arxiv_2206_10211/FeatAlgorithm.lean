@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Majed Haddad, Piotr Wiecek, Oussama
    Habachi, Samir M. Perlaza, Shahid M. Shah, "FEAT: Fair Coordinated Iterative Water-Filling
-   Algorithm", arXiv:2206.10211 (v1), https://arxiv.org/abs/2206.10211. Original paper copyright
+   Algorithm", arXiv:2206.10211 (v2), https://arxiv.org/abs/2206.10211. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 # FEAT Main Loop, Termination, and KKT Carrier Invariants
 
 Formalization of the main loop of Algorithm 1 (`FEAT`: Fair Coordinated Iterative Water-Filling
-Algorithm) from `arXiv:2206.10211v1`, together with its outer-iteration termination bound,
+Algorithm) from `arXiv:2206.10211v2`, together with its outer-iteration termination bound,
 spectrum partition invariants, active and inactive water-filling KKT conditions, and
 first-iteration normalized-gain guarantee.
 
@@ -45,7 +45,7 @@ first-iteration normalized-gain guarantee.
 
 ## Source correspondence
 
-Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
+Anchored to `arxiv.tex` (`arXiv:2206.10211v2`):
 - Algorithm 1 (`arxiv.tex:308–338`): `FeatOutcome`, `featRun`, `featCarriers`,
   `featAlphaLow`, `featAlphaLast`, `featOuterSteps`.
 - Corollary 1 (`arxiv.tex:375–378`): `feat_carriers_pairwiseDisjoint`,
@@ -64,7 +64,7 @@ section MainLoop
 
 variable {N K : ℕ}
 
-/-- Output of the FEAT spectrum-partitioning algorithm (`Algorithm 1` of `arXiv:2206.10211v1`):
+/-- Output of the FEAT spectrum-partitioning algorithm (`Algorithm 1` of `arXiv:2206.10211v2`):
 disjoint carrier sets `carriers n`, final remaining unassigned carriers `unassigned`, first-round
 guaranteed normalized-gain lower bound `alphaLow`, first-round final bisection midpoint
 `alphaLast`, and outer-loop iteration count `outerSteps`. -/
@@ -601,7 +601,7 @@ theorem feat_unassigned_carriers_inactive {g : Fin N → Fin K → ℝ} {Pbar : 
     · exact hun
   exact (featRun_waterfilling hg Pbar sigmaSq delta beta).2 k₀ hk₀_unass n
 
-/-- First-iteration carrier quality guarantee (`Proposition 2` setup in `arXiv:2206.10211v1`):
+/-- First-iteration carrier quality guarantee (`Proposition 2` setup in `arXiv:2206.10211v2`):
 when $1 \le N \le K$, $\delta > 0$, $\overline{P}_n > 0$, $\sigma^2 > 0$, and $g_n^k > 0$, every
 user $i$ receives a carrier $k \in \mathcal{L}_i$ with normalized gain at least
 `featAlphaLow`, and `0 < featAlphaLow` whenever $\delta < \min_{n,k} \rho_n^k$. -/
@@ -614,7 +614,7 @@ private lemma featRun_eq_featLoop_of_pos (g : Fin N → Fin K → ℝ) (Pbar : F
   unfold featRun
   exact dite_eq_left hK
 
-/-- First-iteration carrier quality guarantee (`Proposition 2` setup in `arXiv:2206.10211v1`):
+/-- First-iteration carrier quality guarantee (`Proposition 2` setup in `arXiv:2206.10211v2`):
 when $1 \le N \le K$, $\delta > 0$, $\overline{P}_n > 0$, $\sigma^2 > 0$, and $g_n^k > 0$, every
 user $i$ receives a carrier $k \in \mathcal{L}_i$ with normalized gain at least
 `featAlphaLow`, and `0 < featAlphaLow` whenever $\delta < \min_{n,k} \rho_n^k$. -/

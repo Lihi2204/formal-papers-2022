@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,8 +25,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Discrete Integral Representation, Stencils, and Free-Streaming Trajectories
 
-This module formalizes Section III.C up to `\eqref{final}` of
-*Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213
+This module formalizes Section III.C up to Eq. (27) of
+*Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213
 (2022)) under standard Lean axioms. Global Volterra Neumann series solvability, canonical
 `PaperLib.Analysis.IntegralEquation.Volterra` resolvent representation, scattering densities,
 and Section IV accelerated trajectories are formalized in `VolterraScattering.lean`.
@@ -34,8 +34,10 @@ and Section IV accelerated trajectories are formalized in `VolterraScattering.le
 ## Main declarations
 
 * Finite-difference stencils and Section III.C.1 steps (i)–(iv):
-  `Papers.arxiv_2208_09208.modeUnitX`, `Papers.arxiv_2208_09208.modeUnitY`,
-  `Papers.arxiv_2208_09208.vecUnitX`, `Papers.arxiv_2208_09208.vecUnitY`,
+  `Papers.arxiv_2208_09208.modeUnitX`, `Papers.arxiv_2208_09208.modeUnitX_def`,
+  `Papers.arxiv_2208_09208.modeUnitY`, `Papers.arxiv_2208_09208.modeUnitY_def`,
+  `Papers.arxiv_2208_09208.vecUnitX`, `Papers.arxiv_2208_09208.vecUnitX_def`,
+  `Papers.arxiv_2208_09208.vecUnitY`, `Papers.arxiv_2208_09208.vecUnitY_def`,
   `Papers.arxiv_2208_09208.shiftVec2`, `Papers.arxiv_2208_09208.fdMomentumX`,
   `Papers.arxiv_2208_09208.fdMomentumY`, `Papers.arxiv_2208_09208.fdMomentumYY`,
   `Papers.arxiv_2208_09208.fdThirdPyyX`, `Papers.arxiv_2208_09208.fdThirdPxPyY`,
@@ -53,8 +55,8 @@ and Section IV accelerated trajectories are formalized in `VolterraScattering.le
   `Papers.arxiv_2208_09208.semiLocalStencilWeight`,
   `Papers.arxiv_2208_09208.scaledShift`,
   `Papers.arxiv_2208_09208.discreteSemiLocalOp_eq_kronecker_sum`.
-* Free-streaming trajectories `\eqref{Newton}`, integrating factor, and integral equivalence
-  `\eqref{final}`:
+* Free-streaming trajectories Eq. (26), integrating factor, and integral equivalence
+  Eq. (27):
   `Papers.arxiv_2208_09208.freeTrajectoryPos`, `Papers.arxiv_2208_09208.dampingFactor`,
   `Papers.arxiv_2208_09208.freeTrajectoryPos_comp`,
   `Papers.arxiv_2208_09208.freeTrajectoryPos_eq_sub_integral`,
@@ -69,10 +71,10 @@ and Section IV accelerated trajectories are formalized in `VolterraScattering.le
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
+In `main.tex` (`arXiv:2208.09208v3`):
 * Section III.C.1: finite-difference stencils, consistency limits, step (iv)
   Kronecker-delta convolution, and Erratum 4 counterexample and repair.
-* Section III.C.2, `\eqref{Newton}`, `\eqref{final}`: free-streaming trajectory,
+* Section III.C.2, Eq. (26), Eq. (27): free-streaming trajectory,
   integrating-factor identity, and differential-to-integral Volterra equivalence on `[0, T]`.
 
 ## Formalization Notes
@@ -100,14 +102,26 @@ section FiniteDifferences
 /-- Unit momentum mode step in the $P_x$ direction, `e_0 = (1, 0)`. -/
 def modeUnitX : Mode2 := ![1, 0]
 
+/-- Definitional equation for `modeUnitX`. -/
+theorem modeUnitX_def : modeUnitX = ![1, 0] := by rw [modeUnitX]
+
 /-- Unit momentum mode step in the $P_y$ direction, `e_1 = (0, 1)`. -/
 def modeUnitY : Mode2 := ![0, 1]
+
+/-- Definitional equation for `modeUnitY`. -/
+theorem modeUnitY_def : modeUnitY = ![0, 1] := by rw [modeUnitY]
 
 /-- Unit spatial vector in the $x$ direction, `e_0 = (1, 0)`. -/
 def vecUnitX : Vec2 := ![1, 0]
 
+/-- Definitional equation for `vecUnitX`. -/
+theorem vecUnitX_def : vecUnitX = ![1, 0] := by rw [vecUnitX]
+
 /-- Unit spatial vector in the $y$ direction, `e_1 = (0, 1)`. -/
 def vecUnitY : Vec2 := ![0, 1]
+
+/-- Definitional equation for `vecUnitY`. -/
+theorem vecUnitY_def : vecUnitY = ![0, 1] := by rw [vecUnitY]
 
 /-- Spatial shift `x + δ • v` in `Vec2`. -/
 def shiftVec2 (x v : Vec2) (δ : ℝ) : Vec2 :=
@@ -146,7 +160,7 @@ theorem fdMomentumYY_def (ΔP : Vec2) (f : Mode2 → Vec2 → ℝ) (M : Mode2) (
       (f (M + modeUnitY) x - 2 * f M x + f (M - modeUnitY) x) / (ΔP 1) ^ 2 := by
   rw [fdMomentumYY]
 
-/-- Mixed third-order central finite difference `Δ³ f / (ΔP_y² Δx)` appearing in `\eqref{final}`. -/
+/-- Mixed third-order central finite difference `Δ³ f / (ΔP_y² Δx)` appearing in Eq. (27). -/
 def fdThirdPyyX (ΔP Δx : Vec2) (f : Mode2 → Vec2 → ℝ) (M : Mode2) (x : Vec2) : ℝ :=
   (fdMomentumYY ΔP f M (shiftVec2 x vecUnitX (Δx 0)) -
     fdMomentumYY ΔP f M (shiftVec2 x vecUnitX (-(Δx 0)))) / (2 * Δx 0)
@@ -158,7 +172,7 @@ theorem fdThirdPyyX_def (ΔP Δx : Vec2) (f : Mode2 → Vec2 → ℝ) (M : Mode2
   rw [fdThirdPyyX]
 
 /-- Mixed third-order central finite difference `Δ³ f / (ΔP_x ΔP_y Δy)` appearing in
-`\eqref{final}`. -/
+Eq. (27). -/
 def fdThirdPxPyY (ΔP Δx : Vec2) (f : Mode2 → Vec2 → ℝ) (M : Mode2) (x : Vec2) : ℝ :=
   ((fdMomentumY ΔP f (M + modeUnitX) (shiftVec2 x vecUnitY (Δx 1)) -
       fdMomentumY ΔP f (M - modeUnitX) (shiftVec2 x vecUnitY (Δx 1))) -
@@ -175,7 +189,7 @@ theorem fdThirdPxPyY_def (ΔP Δx : Vec2) (f : Mode2 → Vec2 → ℝ) (M : Mode
         (4 * ΔP 0 * Δx 1) := by
   rw [fdThirdPxPyY]
 
-/-- Full semi-local finite-difference bracket operator in `\eqref{final}`:
+/-- Full semi-local finite-difference bracket operator in Eq. (27):
 `(B₁ ℏ² e / (12 m)) * (Δ³ f / (ΔP_y² Δx) - Δ³ f / (ΔP_x ΔP_y Δy)) - F · (Δf / ΔP) + γ₀ f`. -/
 def discreteSemiLocalOp (B₁ ℏ e m : ℝ) (ΔP Δx : Vec2) (F : Mode2 → Vec2 → Vec2) (γ₀ : ℝ)
     (f : Mode2 → Vec2 → ℝ) (M : Mode2) (x : Vec2) : ℝ :=
@@ -693,11 +707,11 @@ theorem discreteSemiLocalOp_eq_kronecker_sum (B₁ ℏ e m : ℝ) (ΔP Δx : Vec
 
 end FiniteDifferences
 
-/-! ### 2. Section III.C.2: Free-Streaming Trajectories, Integrating Factor, and `\eqref{final}` -/
+/-! ### 2. Section III.C.2: Free-Streaming Trajectories, Integrating Factor, and Eq. (27) -/
 
 section FreeTrajectoryAndEquivalence
 
-/-- Free-streaming Newtonian trajectory `\eqref{Newton}` (`x(t') = x - (t - t') P / m`) initialized
+/-- Free-streaming Newtonian trajectory Eq. (26) (`x(t') = x - (t - t') P / m`) initialized
 at terminal condition `(P, x, t)`. -/
 def freeTrajectoryPos (m : ℝ) (P x : Vec2) (t t' : ℝ) : Vec2 :=
   fun i ↦ x i - (t - t') * (P i / m)
@@ -716,7 +730,7 @@ theorem freeTrajectoryPos_comp (m : ℝ) (P x : Vec2) (t t' t'' : ℝ) :
       freeTrajectoryPos m P x t t'' := by
   ext i; simp only [freeTrajectoryPos_apply]; ring
 
-/-- Exact integral representation `\eqref{Newton}`: `x(t') = x - ∫_{t'}^t (P / m) dτ`. -/
+/-- Exact integral representation Eq. (26): `x(t') = x - ∫_{t'}^t (P / m) dτ`. -/
 theorem freeTrajectoryPos_eq_sub_integral (m : ℝ) (P x : Vec2) (t t' : ℝ) (i : Fin 2) :
     freeTrajectoryPos m P x t t' i = x i - ∫ _τ in t'..t, P i / m := by
   rw [freeTrajectoryPos_apply, intervalIntegral.integral_const, smul_eq_mul]
@@ -735,7 +749,7 @@ theorem hasDerivAt_freeTrajectoryPos (m : ℝ) (P x : Vec2) (t t' : ℝ) :
     HasDerivAt (fun s ↦ freeTrajectoryPos m P x t s) (fun i ↦ P i / m) t' :=
   hasDerivAt_pi.mpr fun i ↦ hasDerivAt_freeTrajectoryPos_coord m P x t t' i
 
-/-- Integrating factor `exp (- ∫_{t'}^t γ(τ) dτ)` appearing in Section III.C.2 (`\eqref{final}`). -/
+/-- Integrating factor `exp (- ∫_{t'}^t γ(τ) dτ)` appearing in Section III.C.2 (Eq. (27)). -/
 def dampingFactor (γ : ℝ → ℝ) (t' t : ℝ) : ℝ :=
   Real.exp (-∫ τ in t'..t, γ τ)
 
@@ -795,7 +809,7 @@ theorem hasDerivAt_dampingFactor_mul_along_freeTrajectory
   convert hprod using 1
   ring
 
-/-- The Volterra integral equation `\eqref{final}` for `f : ℝ → Mode2 → Vec2 → ℝ` on `[0, T]` with
+/-- The Volterra integral equation Eq. (27) for `f : ℝ → Mode2 → Vec2 → ℝ` on `[0, T]` with
 initial state `f₀ : Mode2 → Vec2 → ℝ`. -/
 def IsFreeVolterraSolutionOn (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2) (F : Mode2 → Vec2 → Vec2)
     (γ : ℝ → ℝ) (f₀ : Mode2 → Vec2 → ℝ) (T : ℝ) (f : ℝ → Mode2 → Vec2 → ℝ) : Prop :=
@@ -932,9 +946,9 @@ private lemma continuous_damping_mul_op_traj (B₁ ℏ e m : ℝ) (ΔP Δx : Vec
     exact hcomp
   exact Continuous.mul hE_cont hOp_cont
 
-/-- **Differential-to-integral equivalence (`\eqref{final}`, `main.tex:981-1030`)**: for a `C¹`
+/-- **Differential-to-integral equivalence (Eq. (27), `main.tex:981-1030`)**: for a `C¹`
 phase-space trajectory `f`, satisfying the semi-discrete Liouville PDE with initial condition
-`f(0, M, x) = f₀(M, x)` is equivalent to satisfying the Volterra integral equation `\eqref{final}`
+`f(0, M, x) = f₀(M, x)` is equivalent to satisfying the Volterra integral equation Eq. (27)
 on `[0, T]` (`T > 0`). -/
 theorem isFreeVolterraSolutionOn_iff_pde (B₁ ℏ e m : ℝ) (L ΔP Δx : Vec2)
     (F : Mode2 → Vec2 → Vec2) {γ : ℝ → ℝ} (hγ : Continuous γ)

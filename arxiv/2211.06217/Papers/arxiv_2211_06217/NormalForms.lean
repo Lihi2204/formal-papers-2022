@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: G. A. Kavvos and Daniel Gratzer,
-"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v1),
+"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v2),
 https://arxiv.org/abs/2211.06217 (DOI: 10.1017/bsl.2023.14). Original paper copyright (c) 2022
 G. A. Kavvos and Daniel Gratzer, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
@@ -19,7 +19,7 @@ Formalization of canonical normal-form contexts `NormCtx`, collapsing adjacent l
 tagged variable assumptions into a single trailing morphism, and proof of soundness and
 completeness of context normalization (`NormCtx.normalize`) with respect to the context equality
 judgement `EqCx` from Subsection 3.3 of G. A. Kavvos and Daniel Gratzer, *Under Lock and Key: A
-Proof System for a Multimodal Logic* (arXiv:2211.06217v1,
+Proof System for a Multimodal Logic* (arXiv:2211.06217v2,
 `smtt.tex`).
 
 ## Main declarations

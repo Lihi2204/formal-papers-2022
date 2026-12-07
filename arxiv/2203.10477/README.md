@@ -1,17 +1,19 @@
-# A Non-iterative Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation (`arXiv:2203.10477v1`)
+# A Non-iterative Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation (`arXiv:2203.10477v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record typographical notes and statement discrepancies encountered when formalizing
 Fei Wei and Anna Zhao, *A Non-iterative Overlapping Schwarz Waveform Relaxation Algorithm for Wave
-Equation*, `arXiv:2203.10477v1` (`main.tex`), together with the amended formulations and explicit
+Equation*, `arXiv:2203.10477v2` (`main.tex`), together with the amended formulations and explicit
 closed-form counterexamples proved in Lean under standard Lean axioms.
 
 ---
 
 ### 1. Prediction Validation Theorem (Theorem 2.10) and Waveform Time Span Theorem (Theorem 2.11) (`main.tex:430-459`)
 
-#### Source statement (`arXiv:2203.10477v1`, `main.tex:430-459`)
+#### Source statement (`arXiv:2203.10477v2`, `main.tex:430-459`)
 
 - **Definition 2.9** (`main.tex:430-440`) defines the pointwise agreement span
   $\Delta T_{\max}^k(x) = \max\{\Delta T^k(x) \mid \forall t \in [T_{\mathrm{start}}^k, T_{\mathrm{start}}^k + \Delta T^k(x)],\, \hat p_1(x, t) = \hat p_2(x, t)\}$
@@ -71,7 +73,7 @@ closed-form counterexamples proved in Lean under standard Lean axioms.
 
 ### 2. Subscript Typo in Sub-Equation (2.14) (`main.tex:519`)
 
-#### Source statement (`arXiv:2203.10477v1`, `main.tex:511-523`)
+#### Source statement (`arXiv:2203.10477v2`, `main.tex:511-523`)
 
 In Section 2.5 (`Update`), line 4 of Equation (2.14) (`main.tex:519`) writes the updated Neumann
 condition at $x = X_{2A}$ for subdomain $\Omega_2$ as
@@ -111,7 +113,7 @@ and Definition 2.2 (`main.tex:258`).)*
 
 ### 3. Interior Endpoint Separation in the $N > 2$ Extension (Theorem 3.2, `main.tex:582-625`)
 
-#### Source statement (`arXiv:2203.10477v1`, `main.tex:582-625`)
+#### Source statement (`arXiv:2203.10477v2`, `main.tex:582-625`)
 
 In Section 3 (`Algorithm Extended for N > 2`), Definition 3.1 (`main.tex:582-600`) defines
 $\Delta T_{\max,\mathrm{global}}^k = \min_{i \ne j} \Delta T_{\max}^k(i, j)$ over pairwise overlaps
@@ -165,7 +167,7 @@ output waveform in each subdomain $\Omega_i$ equals that of the true solution.
 - **Title**: *A Non-iterative Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation*
 - **Author(s)**: Fei Wei, Anna Zhao
 - **Copyright**: Copyright © 2022 Fei Wei, Anna Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.10477 (`arXiv:2203.10477v1`, submitted 2022-03-20); arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2203.10477 (`arXiv:2203.10477v2`, submitted 2022-03-20); arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -174,7 +176,7 @@ output waveform in each subdomain $\Omega_i$ equals that of the true solution.
 
 This directory formalizes the continuous-time mathematical definitions, domain-decomposition
 theorems, characteristic-cone repairs, counterexamples, multi-step time-marching induction, and
-$N$-subdomain extension of Fei Wei and Anna Zhao (`arXiv:2203.10477v1`), proved **under standard
+$N$-subdomain extension of Fei Wei and Anna Zhao (`arXiv:2203.10477v2`), proved **under standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or external
 megatheorems.
 
@@ -187,7 +189,7 @@ megatheorems.
   the subdomain update and piecewise combination step (Section 2.5, Equations (2.11)–(2.15)), the
   multi-step time-marching loop (Section 2.6, Equations (2.16)–(2.17)), and the $N > 2$ extension
   (Section 3, Theorem 3.2, Equations (3.1)–(3.3)). Note that Appendix A (`main.tex:687-689`) states
-  `"To be complemented"` in `arXiv:2203.10477v1`; complete characteristic-cone energy proofs are
+  `"To be complemented"` in `arXiv:2203.10477v2`; complete characteristic-cone energy proofs are
   supplied in Lean.
 - **Empirical section note**: Section 4 (`main.tex:629-670`) reports illustrative numerical plots
   (`N = 2` and `N = 10` pulse-source experiments) with no mathematical definitions, propositions, or

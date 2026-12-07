@@ -21,14 +21,14 @@ import Mathlib.Analysis.Matrix.Spectrum
 Formalization of Section 2 of Vance Faber, Jörg Liesen, and Petr Tichý,
 *On the Forsythe conjecture* (`arXiv:2209.14579v1`):
 
-- Quadratic objective $f(x) = \frac{1}{2} x^T A x - x^T b$ (`\eqref{eqn:f}`), gradient
+- Quadratic objective $f(x) = \frac{1}{2} x^T A x - x^T b$ ((1)), gradient
   $\nabla f(x) = A x - b$, residual $r = b - A x = -\nabla f(x)$, and the $A$-energy norm identity
   $\|x_* - z\|_A^2 = 2 f(z) + x_*^T A x_*$ for symmetric positive definite $A$ and $x_* = A^{-1} b$.
-- Optimum $1$-gradient (`\eqref{eqn:CG1}`–`\eqref{eqn:CG2}`) and optimum $s$-gradient
-  characterization (`\eqref{eqn:forsythe}`), identifying the $s$-step steepest descent iterate with
+- Optimum $1$-gradient ((2)–(3)) and optimum $s$-gradient
+  characterization ((4)), identifying the $s$-step steepest descent iterate with
   `Matrix.cgIterate A b x₀ s`.
-- The restarted conjugate gradient / optimum $s$-gradient iteration (`\eqref{eqn:yk}`–
-  `\eqref{eqn:forsythe1}`), preservation of the non-degeneracy condition $d(A, r_k) \ge s + 1$ and
+- The restarted conjugate gradient / optimum $s$-gradient iteration ((5)–(6)),
+  preservation of the non-degeneracy condition $d(A, r_k) \ge s + 1$ and
   unit residual normalization $\|y_k\| = 1$ for all $k \ge 0$, and the statement of
   `ForsytheConjecture`.
 - The Section 2 initial-grade discrepancy (`erratum_grade_x0_insufficient`) and its resolution in
@@ -59,26 +59,26 @@ Formalization of Section 2 of Vance Faber, Jörg Liesen, and Petr Tichý,
 ## Source correspondence
 
 - `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 2
-  (, lines 76–153):
-  - Equation `\eqref{eqn:f}`: `quadraticObj`, `quadraticGrad`, `residualVec`,
+  (lines 76–153):
+  - Equation (1): `quadraticObj`, `quadraticGrad`, `residualVec`,
     `residualVec_eq_neg_quadraticGrad`, `sq_energyNorm_sub_eq_two_mul_quadraticObj_add`,
     `quadraticObj_ge_min`, `quadraticObj_eq_min_iff`.
-  - Equations `\eqref{eqn:CG1}`, `\eqref{eqn:CG2}`, and `\eqref{eqn:forsythe}`:
+  - Equations (2), (3), and (4):
     `cgIterate_sub_mem_span_singleton_one`, `quadraticGrad_add_smul_residualVec`,
     `cgIterate_energy_orthog`, `existsUnique_cgIterate_energy_orthog`,
     `cgIterate_le_quadraticObj`, `isLeast_quadraticObj_cgIterate`,
     `existsUnique_cgIterate_min_quadraticObj`.
-  - Equations `\eqref{eqn:yk}`–`\eqref{eqn:forsythe1}`: `restartedCGIter`, `restartedCGRes`,
+  - Equations (5)–(6): `restartedCGIter`, `restartedCGRes`,
     `restartedCGUnitRes`, `restartedCGIter_succ_sub_mem_krylovSubspace`,
     `restartedCGRes_succ_orthog`, `restartedCGRes_succ_eq_aeval_residualPolySet`,
     `le_krylovGrade_restartedCGRes`, `restartedCGRes_ne_zero`, `norm_restartedCGUnitRes_eq_one`.
-  - Forsythe conjecture (, p. 66, line 151): `ForsytheConjecture`,
+  - Forsythe conjecture (p. 66, line 151): `ForsytheConjecture`,
     `forsytheConjecture_def`, `exists_unit_limits_of_forsytheConjecture`.
 
 ## Formalization Notes
 
 - In `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 2
-  (line 136), the non-degeneracy assumption for `\eqref{eqn:yk}`–`\eqref{eqn:forsythe1}` is
+  (line 136), the non-degeneracy assumption for (5)–(6) is
   stated as $d(A, x_0) \ge s + 1$ rather than $d(A, r_0) \ge s + 1$ with $r_0 = b - A x_0$.
   For $b \ne 0$, taking $x_0$ with $d(A, x_0) \ge s + 1$ and $b = A x_0$ gives $r_0 = 0$ so
   $y_0 = r_0 / \|r_0\|$ degenerates (`erratum_grade_x0_insufficient`). In Forsythe's homogeneous
@@ -113,7 +113,7 @@ private lemma inner_toEuclideanLin_symm {A : Matrix I I ℝ} (hA : A.IsHermitian
     (u v : EuclideanSpace ℝ I) : ⟪A.toEuclideanLin u, v⟫_ℝ = ⟪u, A.toEuclideanLin v⟫_ℝ := by
   rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint, hA.eq]
 
-/-- The quadratic objective function $f(x) = \frac{1}{2} x^T A x - x^T b$ (`\eqref{eqn:f}`). -/
+/-- The quadratic objective function $f(x) = \frac{1}{2} x^T A x - x^T b$ ((1)). -/
 noncomputable def quadraticObj (A : Matrix I I ℝ) (b x : EuclideanSpace ℝ I) : ℝ :=
   (1 / 2 : ℝ) * ⟪x, A.toEuclideanLin x⟫_ℝ - ⟪x, b⟫_ℝ
 
@@ -200,7 +200,7 @@ section OptimumSGradient
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- Optimum 1-gradient subspace containment (`\eqref{eqn:CG1}`):
+/-- Optimum 1-gradient subspace containment ((2)):
 $x_1 - x_0 \in \mathrm{span}\{r_0\}$. -/
 theorem cgIterate_sub_mem_span_singleton_one {A : Matrix I I ℝ} (hA : A.PosDef)
     (b x₀ : EuclideanSpace ℝ I) : A.cgIterate b x₀ 1 - x₀ ∈ ℝ ∙ residualVec A b x₀ := by
@@ -214,7 +214,7 @@ theorem quadraticGrad_add_smul_residualVec (A : Matrix I I ℝ) (b x₀ : Euclid
       -residualVec A b x₀ + α • A.toEuclideanLin (residualVec A b x₀) := by
   simp only [quadraticGrad_def, residualVec_def, map_add, map_smul]; abel
 
-/-- $A$-orthogonality condition (`\eqref{eqn:CG2}` for $s = 1$, `\eqref{eqn:forsythe}` for general
+/-- $A$-orthogonality condition ((3) for $s = 1$, (4) for general
 $s$): $x_* - x_1 \perp_A \mathcal{K}_s(A, r_0)$. -/
 theorem cgIterate_energy_orthog {A : Matrix I I ℝ} (hA : A.PosDef) (b x₀ : EuclideanSpace ℝ I)
     (s : ℕ) {w : EuclideanSpace ℝ I}
@@ -225,7 +225,7 @@ theorem cgIterate_energy_orthog {A : Matrix I I ℝ} (hA : A.PosDef) (b x₀ : E
 
 /-- Existence and uniqueness of the optimum $s$-gradient iterate characterized by
 $x_1 - x_0 \in \mathcal{K}_s(A, r_0)$ and $x_* - x_1 \perp_A \mathcal{K}_s(A, r_0)$
-(`\eqref{eqn:forsythe}`). -/
+((4)). -/
 theorem existsUnique_cgIterate_energy_orthog {A : Matrix I I ℝ} (hA : A.PosDef)
     (b x₀ : EuclideanSpace ℝ I) (s : ℕ) :
     let r₀ := residualVec A b x₀
@@ -327,7 +327,7 @@ section RestartedCG
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- Iterates $x_k$ of the restarted CG / optimum $s$-gradient method (`\eqref{eqn:forsythe1}`). -/
+/-- Iterates $x_k$ of the restarted CG / optimum $s$-gradient method ((6)). -/
 noncomputable def restartedCGIter (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) (s : ℕ) :
     ℕ → EuclideanSpace ℝ I
   | 0 => x₀
@@ -354,7 +354,7 @@ theorem restartedCGRes_def (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) 
 @[simp] theorem restartedCGRes_zero (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) (s : ℕ) :
     restartedCGRes A b x₀ s 0 = b - A.toEuclideanLin x₀ := by rfl
 
-/-- Normalized residual vectors $y_k = r_k / \|r_k\|$ (`\eqref{eqn:yk}`). -/
+/-- Normalized residual vectors $y_k = r_k / \|r_k\|$ ((5)). -/
 noncomputable def restartedCGUnitRes (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) (s k : ℕ) :
     EuclideanSpace ℝ I :=
   ‖restartedCGRes A b x₀ s k‖⁻¹ • restartedCGRes A b x₀ s k
@@ -364,14 +364,14 @@ theorem restartedCGUnitRes_def (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ
     restartedCGUnitRes A b x₀ s k =
       ‖restartedCGRes A b x₀ s k‖⁻¹ • restartedCGRes A b x₀ s k := by rfl
 
-/-- Subspace increment $x_{k+1} - x_k \in \mathcal{K}_s(A, r_k)$ (`\eqref{eqn:forsythe1}`). -/
+/-- Subspace increment $x_{k+1} - x_k \in \mathcal{K}_s(A, r_k)$ ((6)). -/
 theorem restartedCGIter_succ_sub_mem_krylovSubspace {A : Matrix I I ℝ} (hA : A.PosDef)
     (b x₀ : EuclideanSpace ℝ I) (s k : ℕ) :
     restartedCGIter A b x₀ s (k + 1) - restartedCGIter A b x₀ s k ∈
       Module.End.krylovSubspace A.toEuclideanLin (restartedCGRes A b x₀ s k) s :=
   cgIterate_sub_mem_krylovSubspace hA b (restartedCGIter A b x₀ s k) s
 
-/-- Orthogonal residual relation $r_{k+1} \perp \mathcal{K}_s(A, r_k)$ (`\eqref{eqn:forsythe1}`). -/
+/-- Orthogonal residual relation $r_{k+1} \perp \mathcal{K}_s(A, r_k)$ ((6)). -/
 theorem restartedCGRes_succ_orthog {A : Matrix I I ℝ} (hA : A.PosDef)
     (b x₀ : EuclideanSpace ℝ I) (s k : ℕ) {w : EuclideanSpace ℝ I}
     (hw : w ∈ Module.End.krylovSubspace A.toEuclideanLin (restartedCGRes A b x₀ s k) s) :
@@ -622,7 +622,7 @@ theorem restartedCGRes_ne_zero {A : Matrix I I ℝ} (hA : A.PosDef)
   (Module.End.krylovGrade_pos_iff _ _).mp
     (Nat.lt_of_lt_of_le (Nat.succ_pos s) (le_krylovGrade_restartedCGRes hA b x₀ hs hr₀ k))
 
-/-- Unit Euclidean norm $\|y_k\| = 1$ of every normalized residual (`\eqref{eqn:yk}`) under
+/-- Unit Euclidean norm $\|y_k\| = 1$ of every normalized residual ((5)) under
 $A > 0$, $1 \le s$, and $d(A, r_0) \ge s + 1$. -/
 theorem norm_restartedCGUnitRes_eq_one {A : Matrix I I ℝ} (hA : A.PosDef)
     (b x₀ : EuclideanSpace ℝ I) {s : ℕ} (hs : 1 ≤ s)
@@ -639,7 +639,7 @@ section ForsytheConjecture
 
 universe u
 
-/-- **The Forsythe conjecture** (, p. 66, line 151): for every symmetric
+/-- **The Forsythe conjecture** (p. 66, line 151): for every symmetric
 positive definite matrix $A$, restart length $2 \le s < d(A)$, and initial vector $x_0$ with
 $d(A, r_0) \ge s + 1$, both the even subsequence $\{y_{2k}\}$ and the odd subsequence $\{y_{2k+1}\}$
 of normalized restarted CG residuals converge to single limit vectors. -/

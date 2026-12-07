@@ -50,9 +50,8 @@ that $S_\beta$ yields a fractional resolvent family and $P_1$ yields an integral
 
 ## Source correspondence
 
-* `main.tex`: Section 2.4 (Definitions `\ref{def:2.6}`–
-  `\ref{def:2.7}`) and Section 3 (`\eqref{Resolvent}`, `\eqref{IntegralResolvent}`, and
-  Proposition `\eqref{cotaresolventeB}`–`\eqref{cotaintegralresolvente}`).
+* `main.tex`: Section 2.4 (Definitions 2.6–2.7, lines 344–367) and Section 3 (Eqs. (3.3)–(3.4),
+  lines 408–414, and Proposition 3.2 / Eqs. (3.8)–(3.9), lines 429–437).
 -/
 
 public section

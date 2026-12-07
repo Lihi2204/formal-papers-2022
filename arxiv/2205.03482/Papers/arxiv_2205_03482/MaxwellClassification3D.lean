@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael I. Tribelsky, Boris Y. Rubinstein,
    "Nature of the Poynting Vector Field Singularities in Resonant Light Scattering by
-   Nanoparticles", arXiv:2205.03482 (v1), https://arxiv.org/abs/2205.03482, DOI:
+   Nanoparticles", arXiv:2205.03482 (v2), https://arxiv.org/abs/2205.03482, DOI:
    https://doi.org/10.3390/nano12111878. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Papers.arxiv_2205_03482.UniversalFluxLimit
 
 This module formalizes the three-dimensional electromagnetic classification criteria, closed-form
 lossless Maxwell counterexamples, and joint intended-domain non-vacuity witnesses for
-`arXiv:2205.03482v1` (M. I. Tribelsky and B. Y. Rubinstein, *Nature of the Poynting Vector Field
+`arXiv:2205.03482v2` (M. I. Tribelsky and B. Y. Rubinstein, *Nature of the Poynting Vector Field
 Singularities in Resonant Light Scattering by Nanoparticles*, *Nanomaterials* 2022, 12(11), 1878)
 under standard Lean axioms:
 
@@ -80,7 +80,7 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-- Section 4, Conclusions Bullet 2 (line 348 of `arXiv:2205.03482v1`) states without qualification
+- Section 4, Conclusions Bullet 2 (line 348 of `arXiv:2205.03482v2`) states without qualification
   that in 3D problems optical vortices are field-induced singularities while saddles are
   polarization-induced, and Section 3.2 (line 329) states generally in 2D that centers are
   field-induced while saddles are polarization-induced. Without control of transversal normal

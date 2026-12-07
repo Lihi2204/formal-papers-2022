@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Quanyan Zhu, "Quantum
    Man-in-the-middle Attacks: a Game-theoretic Approach with Applications to Radars",
-   arXiv:2211.02228 (v1), https://arxiv.org/abs/2211.02228. Original paper copyright (c) 2022
+   arXiv:2211.02228 (v2), https://arxiv.org/abs/2211.02228. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ genuine detection rate under optimal relative-entropy-regularized man-in-the-mid
 together with the perturbation-regime specification, non-commuting witnesses, exponential sharpness,
 end-to-end Kraus Stackelberg equilibrium synthesis, and the three-mode photonic quantum radar
 spoofing case study from Yinan Hu and Quanyan Zhu, *Quantum Man-in-the-middle Attacks: a
-Game-theoretic Approach with Applications to Radars* (`arXiv:2211.02228v1`), proved unconditionally
+Game-theoretic Approach with Applications to Radars* (`arXiv:2211.02228v2`), proved unconditionally
 under standard Lean axioms:
 
 1. **Unconditional fundamental bounds on genuine detection rate**:
@@ -59,60 +59,60 @@ under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2211.02228».optimalPartitionFunction_mem_Ioc`,
-  `Papers.«arxiv-2211.02228».re_trace_mul_exp_sub_smul_ge`,
-  `Papers.«arxiv-2211.02228».detectionRate_mul_exp_le_genuineDetectionRate_of_isEffect`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_le_detectionRate_of_isEffect`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_mem_Icc`,
-  `Papers.«arxiv-2211.02228».fundamental_limit_detection_rate_of_isEffect`,
-  `Papers.«arxiv-2211.02228».fundamental_limit_detection_rate`,
-  `Papers.«arxiv-2211.02228».QuantumMITMStackelbergGame.fundamental_limit_detection_rate`,
-  `Papers.«arxiv-2211.02228».QuantumMITMStackelbergGame.exists_kraus_stackelberg_equilibrium`
-- `Papers.«arxiv-2211.02228».cfc_spectralDensity`,
-  `Papers.«arxiv-2211.02228».posDef_spectralDensity`,
-  `Papers.«arxiv-2211.02228».IsPerturbationRegime`,
-  `Papers.«arxiv-2211.02228».fundamental_limit_detection_rate_of_isPerturbationRegime`,
-  `Papers.«arxiv-2211.02228».exists_noncommuting_isPerturbationRegime`,
-  `Papers.«arxiv-2211.02228».exists_genuineDetectionRate_lt_mul_exp_add`
-- `Papers.«arxiv-2211.02228».radarDensityH0`, `Papers.«arxiv-2211.02228».radarDensityH1`,
-  `Papers.«arxiv-2211.02228».isDensityMatrix_radarDensityH0`,
-  `Papers.«arxiv-2211.02228».isDensityMatrix_radarDensityH1`,
-  `Papers.«arxiv-2211.02228».commute_radarDensityH1_radarDensityH0`,
-  `Papers.«arxiv-2211.02228».radarDensityH0_eq_diagonal`,
-  `Papers.«arxiv-2211.02228».radarDensityH1_eq_diagonal`,
-  `Papers.«arxiv-2211.02228».posDef_radarDensityH1_fin3`,
-  `Papers.«arxiv-2211.02228».helstromProjection_radar_fin3`,
-  `Papers.«arxiv-2211.02228».detectionRate_radar_fin3`,
-  `Papers.«arxiv-2211.02228».falseAlarmRate_radar_fin3`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_radar_fin3`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_radar_strictMono_lam`,
-  `Papers.«arxiv-2211.02228».quantumRadarBenchmarkGame`,
-  `Papers.«arxiv-2211.02228».optimalMeasurement_quantumRadarBenchmarkGame`,
-  `Papers.«arxiv-2211.02228».detectionRate_quantumRadarBenchmarkGame`,
-  `Papers.«arxiv-2211.02228».falseAlarmRate_quantumRadarBenchmarkGame`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_quantumRadarBenchmarkGame`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate_bounds_quantumRadarBenchmarkGame`
+- `Papers.arxiv_2211_02228.optimalPartitionFunction_mem_Ioc`,
+  `Papers.arxiv_2211_02228.re_trace_mul_exp_sub_smul_ge`,
+  `Papers.arxiv_2211_02228.detectionRate_mul_exp_le_genuineDetectionRate_of_isEffect`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_le_detectionRate_of_isEffect`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_mem_Icc`,
+  `Papers.arxiv_2211_02228.fundamental_limit_detection_rate_of_isEffect`,
+  `Papers.arxiv_2211_02228.fundamental_limit_detection_rate`,
+  `Papers.arxiv_2211_02228.QuantumMITMStackelbergGame.fundamental_limit_detection_rate`,
+  `Papers.arxiv_2211_02228.QuantumMITMStackelbergGame.exists_kraus_stackelberg_equilibrium`
+- `Papers.arxiv_2211_02228.cfc_spectralDensity`,
+  `Papers.arxiv_2211_02228.posDef_spectralDensity`,
+  `Papers.arxiv_2211_02228.IsPerturbationRegime`,
+  `Papers.arxiv_2211_02228.strictAnti_pos_suffix_impossible`,
+  `Papers.arxiv_2211_02228.fundamental_limit_detection_rate_of_isPerturbationRegime`,
+  `Papers.arxiv_2211_02228.exists_noncommuting_isPerturbationRegime`,
+  `Papers.arxiv_2211_02228.exists_genuineDetectionRate_lt_mul_exp_add`
+- `Papers.arxiv_2211_02228.radarDensityH0`, `Papers.arxiv_2211_02228.radarDensityH1`,
+  `Papers.arxiv_2211_02228.isDensityMatrix_radarDensityH0`,
+  `Papers.arxiv_2211_02228.isDensityMatrix_radarDensityH1`,
+  `Papers.arxiv_2211_02228.commute_radarDensityH1_radarDensityH0`,
+  `Papers.arxiv_2211_02228.radarDensityH0_eq_diagonal`,
+  `Papers.arxiv_2211_02228.radarDensityH1_eq_diagonal`,
+  `Papers.arxiv_2211_02228.posDef_radarDensityH1_fin3`,
+  `Papers.arxiv_2211_02228.helstromProjection_radar_fin3`,
+  `Papers.arxiv_2211_02228.detectionRate_radar_fin3`,
+  `Papers.arxiv_2211_02228.falseAlarmRate_radar_fin3`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_radar_fin3`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_radar_strictMono_lam`,
+  `Papers.arxiv_2211_02228.quantumRadarBenchmarkGame`,
+  `Papers.arxiv_2211_02228.optimalMeasurement_quantumRadarBenchmarkGame`,
+  `Papers.arxiv_2211_02228.detectionRate_quantumRadarBenchmarkGame`,
+  `Papers.arxiv_2211_02228.falseAlarmRate_quantumRadarBenchmarkGame`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_quantumRadarBenchmarkGame`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate_bounds_quantumRadarBenchmarkGame`
 
 ## Source correspondence
 
-- `MAIN_ICASSP_PAPER.tex`, `\label{sec:format}` and Appendix 5.3:
-  - Equation `\label{bar_PD}` and `\label{prop:fundamental_limit_detection_rate}` (lines 337–350):
+- `MAIN_ICASSP_PAPER.tex`, Section 2 and Appendix 5.3:
+  - Eq. (11) and Proposition 2 (lines 337–350):
     `optimalPartitionFunction_mem_Ioc`, `re_trace_mul_exp_sub_smul_ge`,
     `genuineDetectionRate_le_detectionRate`, `genuineDetectionRate_mem_Icc`,
     `fundamental_limit_detection_rate_of_isEffect`, `fundamental_limit_detection_rate`,
     `QuantumMITMStackelbergGame.fundamental_limit_detection_rate`.
-  - Appendix 5.3 perturbation hypotheses and `\label{eq:PD_bar_proof}`–`\label{eq:PD_proof}`
-    (lines 539–636): `IsPerturbationRegime`,
+  - Appendix 5.3 Assumption 1 and Eqs. (30)–(31) (lines 539–636): `IsPerturbationRegime`,
+    `strictAnti_pos_suffix_impossible`,
     `fundamental_limit_detection_rate_of_isPerturbationRegime`,
     `exists_noncommuting_isPerturbationRegime`, `exists_genuineDetectionRate_lt_mul_exp_add`.
-- `MAIN_ICASSP_PAPER.tex`, `\label{sec:quantum_radar}`:
-  - Equation `\label{H_0_H1_target_no_target}` (lines 360–368): `radarDensityH0`,
+- `MAIN_ICASSP_PAPER.tex`, Section 3:
+  - Eq. (13) (lines 360–368): `radarDensityH0`,
     `radarDensityH1`, `isDensityMatrix_radarDensityH0`, `isDensityMatrix_radarDensityH1`,
     `commute_radarDensityH1_radarDensityH0`.
-  - Benchmark analysis and `\label{fig:PD_mean_photon}`, `\label{fig:roc_stackelberg}`
-    (lines 377–390): `radarDensityH0_eq_diagonal`, `radarDensityH1_eq_diagonal`,
-    `posDef_radarDensityH1_fin3`, `helstromProjection_radar_fin3`, `detectionRate_radar_fin3`,
-    `falseAlarmRate_radar_fin3`, `genuineDetectionRate_radar_fin3`,
+  - Benchmark analysis and Figures 2–3 (lines 377–390): `radarDensityH0_eq_diagonal`,
+    `radarDensityH1_eq_diagonal`, `posDef_radarDensityH1_fin3`, `helstromProjection_radar_fin3`,
+    `detectionRate_radar_fin3`, `falseAlarmRate_radar_fin3`, `genuineDetectionRate_radar_fin3`,
     `genuineDetectionRate_radar_strictMono_lam`, `quantumRadarBenchmarkGame`.
 -/
 
@@ -332,7 +332,7 @@ theorem QuantumMITMStackelbergGame.fundamental_limit_detection_rate [DecidableEq
 positive-definite `G.ρ₁`, there exists a trace-preserving attacker Kraus pair `(E₀, E₁)` indexed by
 `n × n` generating `(G.optimalLeaderDensity0, G.optimalLeaderDensity1)` from `(G.ρ₀, G.ρ₁)` such
 that `G.optimalMeasurement` minimizes the follower's Bayesian risk over all POVM effects, `(E₀, E₁)`
-uniquely minimizes the leader's relative-entropy-regularized cost over all attacker Kraus pairs, and
+minimizes the leader's relative-entropy-regularized cost over all attacker Kraus pairs, and
 the resulting genuine detection rate satisfies the exponential sandwich bounds. -/
 theorem QuantumMITMStackelbergGame.exists_kraus_stackelberg_equilibrium [DecidableEq n]
     (G : QuantumMITMStackelbergGame 𝕜 n) (hρ₁_pos : G.ρ₁.PosDef) :
@@ -378,9 +378,9 @@ private lemma isHermitian_spectralDensity (r : n → ℝ)
   simp [Matrix.conjTranspose_apply, spectralDensity_apply, RCLike.real_smul_eq_coe_mul, mul_comm]
 
 private lemma toEuclideanLin_ketBra_apply [DecidableEq n] (v w : EuclideanSpace 𝕜 n) :
-    Matrix.toEuclideanLin (ketBra v) w = ⟪v, w⟫_𝕜 • v := by
+    Matrix.toEuclideanLin (Matrix.ketBra v) w = ⟪v, w⟫_𝕜 • v := by
   ext a
-  simp only [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, ketBra_apply, PiLp.smul_apply,
+  simp only [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Matrix.ketBra_apply, PiLp.smul_apply,
     smul_eq_mul, EuclideanSpace.inner_eq_star_dotProduct, Pi.star_apply, Finset.sum_mul]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   ring
@@ -388,7 +388,7 @@ private lemma toEuclideanLin_ketBra_apply [DecidableEq n] (v w : EuclideanSpace 
 private lemma toEuclideanLin_spectralDensity_apply [DecidableEq n] (r : n → ℝ)
     (ψ : OrthonormalBasis n 𝕜 (EuclideanSpace 𝕜 n)) (j : n) :
     Matrix.toEuclideanLin (spectralDensity r ψ) (ψ j) = (r j : 𝕜) • ψ j := by
-  have hsmul : spectralDensity r ψ = ∑ i, (r i : 𝕜) • ketBra (ψ i) := by
+  have hsmul : spectralDensity r ψ = ∑ i, (r i : 𝕜) • Matrix.ketBra (ψ i) := by
     ext a b
     simp [spectralDensity_apply, Matrix.sum_apply, RCLike.real_smul_eq_coe_mul]
   rw [hsmul, map_sum, LinearMap.sum_apply, Finset.sum_eq_single j]
@@ -492,7 +492,6 @@ theorem isPerturbationRegime_def {d : ℕ} (ρ₁ ρ₀ : Matrix (Fin d) (Fin d)
             ‖⟪φ i, Matrix.toEuclideanLin (helstromProjection ρ₁ ρ₀ τ) (φ j)⟫_𝕜‖ /
               |r₁ i - r₁ j| < 1) := by rfl
 
-@[simp]
 theorem isPerturbationRegime_iff {d : ℕ} {ρ₁ ρ₀ : Matrix (Fin d) (Fin d) 𝕜} {τ : ℝ}
     {r₁ η : Fin d → ℝ} {φ ψ_η : OrthonormalBasis (Fin d) 𝕜 (EuclideanSpace 𝕜 (Fin d))}
     {k₀ : ℕ} :
@@ -505,13 +504,27 @@ theorem isPerturbationRegime_iff {d : ℕ} {ρ₁ ρ₀ : Matrix (Fin d) (Fin d)
             ‖⟪φ i, Matrix.toEuclideanLin (helstromProjection ρ₁ ρ₀ τ) (φ j)⟫_𝕜‖ /
               |r₁ i - r₁ j| < 1 := by rfl
 
-/-- Under `IsPerturbationRegime`, the Helstrom projection expands as the sum of `ketBra (ψ_η j)`
-over indices `j.val < k₀`. -/
+/-- Refutation of the literal suffix-positivity clause in Appendix 5.3 Assumption 1(3)
+(`MAIN_ICASSP_PAPER.tex:546`): for any strictly descending eigenvalue family `η : Fin d → ℝ`
+and index threshold `0 < k₀ < d`, `η` cannot have `0 < η j ↔ k₀ ≤ j.val`. -/
+theorem strictAnti_pos_suffix_impossible {d k₀ : ℕ} (hk₀_pos : 0 < k₀) (hk₀_lt : k₀ < d)
+    {η : Fin d → ℝ} (hanti : StrictAnti η) :
+    ¬ ∀ j : Fin d, 0 < η j ↔ k₀ ≤ j.val := by
+  intro hsuff
+  let j₀ : Fin d := ⟨0, Nat.lt_of_lt_of_le hk₀_pos hk₀_lt.le⟩
+  let jk : Fin d := ⟨k₀, hk₀_lt⟩
+  have hlt : j₀ < jk := hk₀_pos
+  have hη_jk : 0 < η jk := (hsuff jk).mpr (le_refl k₀)
+  have hη_j₀ : ¬ 0 < η j₀ := mt (hsuff j₀).mp (Nat.not_le_of_lt hk₀_pos)
+  linarith [hanti hlt]
+
+/-- Under `IsPerturbationRegime`, the Helstrom projection expands as the sum of
+`Matrix.ketBra (ψ_η j)` over indices `j.val < k₀`. -/
 theorem helstromProjection_eq_of_isPerturbationRegime {d : ℕ}
     {ρ₁ ρ₀ : Matrix (Fin d) (Fin d) 𝕜} {τ : ℝ} {r₁ η : Fin d → ℝ}
     {φ ψ_η : OrthonormalBasis (Fin d) 𝕜 (EuclideanSpace 𝕜 (Fin d))} {k₀ : ℕ}
     (hreg : IsPerturbationRegime ρ₁ ρ₀ τ r₁ η φ ψ_η k₀) :
-    helstromProjection ρ₁ ρ₀ τ = ∑ j : Fin d with j.val < k₀, ketBra (ψ_η j) := by
+    helstromProjection ρ₁ ρ₀ τ = ∑ j : Fin d with j.val < k₀, Matrix.ketBra (ψ_η j) := by
   rcases hreg with ⟨-, -, -, -, hΔ_eq, hη_pos, -⟩
   rw [helstromProjection_def, hΔ_eq, cfc_spectralDensity, spectralDensity_def, Finset.sum_filter]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -584,8 +597,8 @@ theorem exists_noncommuting_isPerturbationRegime :
       (by simp [r₁, Fin.sum_univ_two]; norm_num)
   have hρ₁_pos : ρ₁.PosDef := posDef_spectralDensity φ hr₁_pos
   have hρ₀_decomp : ρ₀ = (8 / 125 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
-      ((61 / 125 : ℝ) • ketBra (WithLp.toLp 2 ![1, 0]) +
-        (24 / 125 : ℝ) • ketBra (WithLp.toLp 2 ![1, -1])) := by
+      ((61 / 125 : ℝ) • Matrix.ketBra (WithLp.toLp 2 ![1, 0]) +
+        (24 / 125 : ℝ) • Matrix.ketBra (WithLp.toLp 2 ![1, -1])) := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [ρ₀, ρ₁, φ, r₁, η, spectralDensity_apply, hψ_coe, v, Fin.sum_univ_two,
@@ -594,7 +607,8 @@ theorem exists_noncommuting_isPerturbationRegime :
   have hρ₀_pos : ρ₀.PosDef := by
     rw [hρ₀_decomp]
     exact (Matrix.PosDef.one.smul (by norm_num)).add_posSemidef
-      (((posSemidef_ketBra _).smul (by norm_num)).add ((posSemidef_ketBra _).smul (by norm_num)))
+      (((Matrix.posSemidef_ketBra _).smul (by norm_num)).add
+        ((Matrix.posSemidef_ketBra _).smul (by norm_num)))
   have hρ₀_dens : ρ₀.IsDensityMatrix := by
     rw [Matrix.isDensityMatrix_iff]
     refine ⟨hρ₀_pos.posSemidef, ?_⟩
@@ -603,7 +617,7 @@ theorem exists_noncommuting_isPerturbationRegime :
     norm_num
   have hΔ : ρ₁ - (1 : ℝ) • ρ₀ = spectralDensity η ψ_η := by
     simp [ρ₀]
-  have hproj : helstromProjection ρ₁ ρ₀ 1 = ketBra (v 0) := by
+  have hproj : helstromProjection ρ₁ ρ₀ 1 = Matrix.ketBra (v 0) := by
     rw [helstromProjection_def, hΔ, cfc_spectralDensity, spectralDensity_def, Fin.sum_univ_two]
     have h0 : 0 < η 0 := by norm_num [η]
     have h1 : ¬0 < η 1 := by norm_num [η]
@@ -752,9 +766,9 @@ section FintypeModes
 variable [Fintype n]
 
 private lemma single_eq_ketBra_basisFun (i : n) :
-    Matrix.single i i (1 : 𝕜) = ketBra (EuclideanSpace.basisFun n 𝕜 i) := by
+    Matrix.single i i (1 : 𝕜) = Matrix.ketBra (EuclideanSpace.basisFun n 𝕜 i) := by
   ext a b
-  simp only [Matrix.single_apply, ketBra_apply, EuclideanSpace.basisFun_apply]
+  simp only [Matrix.single_apply, Matrix.ketBra_apply, EuclideanSpace.basisFun_apply]
   rcases eq_or_ne a i with rfl | hai
   · rcases eq_or_ne b a with rfl | hba
     · simp
@@ -766,7 +780,7 @@ private lemma single_eq_ketBra_basisFun (i : n) :
 private lemma isDensityMatrix_single_one (i : n) :
     (Matrix.single i i (1 : 𝕜)).IsDensityMatrix := by
   rw [single_eq_ketBra_basisFun]
-  exact isDensityMatrix_ketBra ((EuclideanSpace.basisFun n 𝕜).orthonormal.1 i)
+  exact Matrix.isDensityMatrix_ketBra ((EuclideanSpace.basisFun n 𝕜).orthonormal.1 i)
 
 private lemma commute_single_diag (i j : n) :
     Commute (Matrix.single i i (1 : 𝕜)) (Matrix.single j j (1 : 𝕜)) := by

@@ -76,20 +76,19 @@ formulations:
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Discrepancy 1: – vs.
-   and .
-- Discrepancy 2:  and Section 3.3 vs. net-profit
-  cap-and-trade revenue in  and Table 5.
-- Discrepancy 3: Section 3.2 variable definitions (`\alpha_t`, `\beta_t`, `\tau_t`, `\phi_t`)
-  and Section 4 prose vs. , ,
-  , and .
+- Discrepancy 1: Eqs. (27)–(33) (`main.tex:446-452`) vs. Section 3.2/4 (`main.tex:469`, Table 2
+  `M_k = {3000, 6000, 14000}`), and Table 3 (`main.tex:650-656`).
+- Discrepancy 2: Eq. (43) and Section 3.3 (`main.tex:473-478`) vs. net-profit cap-and-trade
+  revenue in Eq. (15) (`main.tex:392`) and Table 5 (`main.tex:814, 816-817`).
+- Discrepancy 3: Section 3.2 variable definitions (`\alpha_t`, `\beta_t`, `\tau_t`, `\phi_t` at
+  `main.tex:369-375`) and Section 4 prose vs. Eq. (15), Eq. (23), Eq. (24), and Eq. (25).
 
 ## Formalization Notes
 
 Recorded separately in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02926
 
@@ -117,22 +116,17 @@ theorem literalTruckOne_last_eq_zero {m : ℕ} {W q : Fin (m + 2) → ℝ}
     refine le_antisymm ?_ (hWbounds k).1
     induction k using Fin.cases with
     | zero =>
-      have hne0 : (0 : Fin (m + 2)) ≠ Fin.last (m + 1) := by
-        intro heq; have hval := congrArg Fin.val heq; simp at hval
-      linarith [hW0, hother0 0 hne0]
+      linarith [hW0, hother0 0 (by intro heq; simpa using congrArg Fin.val heq)]
     | succ j =>
       by_cases hj : j = Fin.last m
       · subst hj; rw [Fin.succ_last]
-        have hne_cast : Fin.castSucc (Fin.last m) ≠ Fin.last (m + 1) := by
-          intro heq; have hval := congrArg Fin.val heq; simp at hval
-        linarith [hWlast, hother0 (Fin.castSucc (Fin.last m)) hne_cast]
-      · have hjlt : (j : ℕ) < m := lt_of_le_of_ne (Nat.lt_succ_iff.mp j.isLt)
-          (fun hval ↦ hj (Fin.ext hval))
-        have hne_succ : j.succ ≠ Fin.last (m + 1) := by
-          intro heq; have hval := congrArg Fin.val heq; simp at hval; omega
-        have hne_cast : j.castSucc ≠ Fin.last (m + 1) := by
-          intro heq; have hval := congrArg Fin.val heq; simp at hval; omega
-        linarith [hWmid j, hother0 j.succ hne_succ, hother0 j.castSucc hne_cast]
+        linarith [hWlast, hother0 (Fin.castSucc (Fin.last m))
+          (by intro heq; simpa using congrArg Fin.val heq)]
+      · have hjlt : (j : ℕ) < m :=
+          lt_of_le_of_ne (Nat.lt_succ_iff.mp j.isLt) (fun hval ↦ hj (Fin.ext hval))
+        linarith [hWmid j,
+          hother0 j.succ (by intro heq; have := congrArg Fin.val heq; simp at this; omega),
+          hother0 j.castSucc (by intro heq; have := congrArg Fin.val heq; simp at this; omega)]
   have hsum0 : ∑ k : Fin (m + 2), W k = 0 := Finset.sum_eq_zero fun k _ ↦ hWzero k
   linarith
 
@@ -343,9 +337,24 @@ and auxiliary fields except `alpha := 0` (forfeiting carbon sales revenue). -/
 noncomputable def netProfitHighState : AnchoredDecisionState 4 5 4 3 3 :=
   { netProfitLowState with base := { netProfitLowState.base with alpha := 0 } }
 
+private lemma netProfitLowState_base_eq :
+    netProfitLowState.base = withYuLiTheta netProfitBenchmarkParams netProfitLowPrimal := rfl
+private lemma netProfitLowState_base_theta1 :
+    netProfitLowState.base.theta1 =
+      yuLiOptTheta netProfitBenchmarkParams.Pr
+        (costScenario netProfitBenchmarkParams netProfitLowState.base) := by
+  rw [netProfitLowState_base_eq, withYuLiTheta_theta1,
+    funext (costScenario_withYuLiTheta netProfitBenchmarkParams netProfitLowPrimal)]
+private lemma netProfitLowState_base_theta2 :
+    netProfitLowState.base.theta2 =
+      yuLiOptTheta netProfitBenchmarkParams.Pr
+        (emissionScenario netProfitBenchmarkParams netProfitLowState.base) := by
+  rw [netProfitLowState_base_eq, withYuLiTheta_theta2,
+    funext (emissionScenario_withYuLiTheta netProfitBenchmarkParams netProfitLowPrimal)]
+
 private lemma netProfit_maxBuyerPrice_eq (t : Fin 4) :
     maxBuyerPrice netProfitBenchmarkParams t = 3995 := by
-  have hBP : netProfitBenchmarkParams.BP t = ![(3985 : ℝ), 3990, 3995] := rfl
+  have hBP : netProfitBenchmarkParams.BP t = ![(3985 : ℝ), 3990, 3995] := by rfl
   rw [maxBuyerPrice_def, hBP]
   refine le_antisymm ((Finset.sup'_le_iff _ _).mpr fun m _ ↦ ?_)
     (Finset.le_sup' (f := ![(3985 : ℝ), 3990, 3995]) (Finset.mem_univ (2 : Fin 3)))
@@ -394,7 +403,7 @@ theorem isAnchoredSupplyChainFeasible_netProfitLowState :
       change _ * ∑ n : Fin 2, (if n = 0 then Optimization.sos2SegmentWeight 2 (13 / 20) d
         else 0) = _
       simp only [Fin.sum_univ_two, ↓reduceIte, h10, add_zero, smul_eq_mul]; exact mul_comm _ _
-    have hM : netProfitBenchmarkParams.Mload = ![(3000 : ℝ), 6000, 14000] := rfl
+    have hM : netProfitBenchmarkParams.Mload = ![(3000 : ℝ), 6000, 14000] := by rfl
     have ha : anchoredBreakpoints netProfitBenchmarkParams.Mload (2 : Fin 3).castSucc = 6000 := by
       change anchoredBreakpoints netProfitBenchmarkParams.Mload (1 : Fin 3).succ = 6000
       rw [anchoredBreakpoints_succ, hM]; rfl
@@ -405,46 +414,58 @@ theorem isAnchoredSupplyChainFeasible_netProfitLowState :
   have htruck : IsAnchoredTruckFeasible netProfitBenchmarkParams netProfitLowState := by
     rw [isAnchoredTruckFeasible_iff]
     refine ⟨fun j t ↦ ?_, fun j t ↦ ?_⟩
-    · change ∑ i : Fin 4, (if j = 0 then (2800 : ℝ) else 0) =
+    · simp only [netProfitLowState_base_eq, withYuLiTheta_x]
+      change ∑ i : Fin 4, (if j = 0 then (2800 : ℝ) else 0) =
         ∑ d, anchoredBreakpoints netProfitBenchmarkParams.Mload d *
           ∑ n, (if j = 0 then netProfitSlot11200.1 else 0) d n
       by_cases hj : j = 0
       · subst hj; simp only [↓reduceIte, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
         rw [← hslot.2]; norm_num
       · simp [hj]
-    · change IsAnchoredTruckSlot (if j = 0 then netProfitSlot11200.1 else 0)
+    · simp only [netProfitLowState_base_eq, withYuLiTheta_q]
+      change IsAnchoredTruckSlot (if j = 0 then netProfitSlot11200.1 else 0)
         (if j = 0 then netProfitSlot11200.2 else 0)
       by_cases hj : j = 0
       · subst hj; simp only [↓reduceIte]; exact hslot.1
       · simp only [hj, ↓reduceIte]; exact isAnchoredTruckSlot_zero
+  have htruckUnfold :=
+    (isAnchoredTruckFeasible_iff netProfitBenchmarkParams netProfitLowState).mp htruck
   have hnonneg : IsDecisionNonneg netProfitLowState.base := by
     rw [isDecisionNonneg_iff]
+    simp only [netProfitLowState_base_eq, withYuLiTheta_x, withYuLiTheta_r, withYuLiTheta_b,
+      withYuLiTheta_alpha, withYuLiTheta_beta, withYuLiTheta_deltaPos, withYuLiTheta_deltaNeg]
     refine ⟨fun _ j _ ↦ ?_, fun _ _ ↦ le_rfl, fun _ _ ↦ le_rfl,
       fun _ ↦ by change (0 : ℝ) ≤ 110; norm_num, fun _ ↦ le_rfl, fun _ _ _ _ ↦ le_rfl,
-      fun _ _ _ _ ↦ le_rfl, fun j t k n ↦ (htruck.2 j t).2.1 k n⟩
+      fun _ _ _ _ ↦ le_rfl,
+      fun j t k n ↦ ((isAnchoredTruckSlot_iff _ _).mp (htruckUnfold.2 j t)).2.1 k n⟩
     change 0 ≤ if j = 0 then (2800 : ℝ) else 0; split_ifs <;> norm_num
   have hcap : IsCapFeasible netProfitBenchmarkParams netProfitLowState.base := by
     rw [isCapFeasible_iff]; intro t s
     have hpe : periodEmission netProfitBenchmarkParams netProfitLowState.base t s =
-        periodEmission netProfitBenchmarkParams netProfitLowPrimal t s := rfl
+        periodEmission netProfitBenchmarkParams netProfitLowPrimal t s := by
+      simp [periodEmission_def, netProfitLowState_base_eq]
     rw [hpe, netProfitLow_periodEmission_eq]
-    have hCAP : netProfitBenchmarkParams.CAP t = 198 := rfl
-    have ha : netProfitLowState.base.alpha t = 110 := rfl
-    have hb : netProfitLowState.base.beta t = 0 := rfl
+    have hCAP : netProfitBenchmarkParams.CAP t = 198 := by rfl
+    have ha : netProfitLowState.base.alpha t = 110 := by
+      simp [netProfitLowState_base_eq, netProfitLowPrimal]
+    have hb : netProfitLowState.base.beta t = 0 := by
+      simp [netProfitLowState_base_eq, netProfitLowPrimal]
     rw [hCAP, ha, hb]; fin_cases s <;> norm_num
   have hbal : IsInventoryBalanced netProfitBenchmarkParams netProfitLowState.base := by
     rw [isInventoryBalanced_iff]; intro i t s
-    have hx : ∑ j : Fin 5, netProfitLowState.base.x i j t = 2800 := by
+    simp only [netProfitLowState_base_eq, withYuLiTheta_x, withYuLiTheta_r, withYuLiTheta_b,
+      withYuLiTheta_deltaPos, withYuLiTheta_deltaNeg]
+    have hx : ∑ j : Fin 5, netProfitLowPrimal.x i j t = 2800 := by
       change ∑ j : Fin 5, (if j = 0 then (2800 : ℝ) else 0) = 2800; simp [Finset.sum_ite_eq']
-    have hr : netProfitLowState.base.r i t = 0 := rfl
-    have hb : netProfitLowState.base.b i t = 0 := rfl
-    have hpr : prevPeriodVal netProfitLowState.base.r i t = 0 := by
+    have hr : netProfitLowPrimal.r i t = 0 := rfl
+    have hb : netProfitLowPrimal.b i t = 0 := rfl
+    have hpr : prevPeriodVal netProfitLowPrimal.r i t = 0 := by
       rw [prevPeriodVal_def]; split_ifs <;> rfl
-    have hpb : prevPeriodVal netProfitLowState.base.b i t = 0 := by
+    have hpb : prevPeriodVal netProfitLowPrimal.b i t = 0 := by
       rw [prevPeriodVal_def]; split_ifs <;> rfl
-    have hdp : ∑ j : Fin 5, netProfitLowState.base.deltaPos s i j t = 0 := by
+    have hdp : ∑ j : Fin 5, netProfitLowPrimal.deltaPos s i j t = 0 := by
       change ∑ _ : Fin 5, (0 : ℝ) = 0; simp
-    have hdn : ∑ j : Fin 5, netProfitLowState.base.deltaNeg s i j t = 0 := by
+    have hdn : ∑ j : Fin 5, netProfitLowPrimal.deltaNeg s i j t = 0 := by
       change ∑ _ : Fin 5, (0 : ℝ) = 0; simp
     have hde : (netProfitBenchmarkParams.u s i t * netProfitBenchmarkParams.e s i t +
         netProfitBenchmarkParams.p s i t * netProfitBenchmarkParams.v s i t + 1) * 2800 =
@@ -452,8 +473,13 @@ theorem isAnchoredSupplyChainFeasible_netProfitLowState :
       fin_cases s <;> dsimp only [netProfitBenchmarkParams] <;> norm_num
     rw [hx, hr, hb, hpr, hpb, hdp, hdn]
     linarith [hde, mul_comm (netProfitBenchmarkParams.p s i t) (netProfitBenchmarkParams.v s i t)]
-  exact ⟨⟨hnonneg, isYuLiAux_yuLiOptTheta _ _, isYuLiAux_yuLiOptTheta _ _, hcap,
-    ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩, hbal⟩, htruck⟩
+  have hprice : IsPriceDetected netProfitBenchmarkParams netProfitLowState.base := by
+    rw [isPriceDetected_iff]
+    simp [netProfitLowState_base_eq, netProfitLowPrimal]
+  exact ⟨⟨hnonneg,
+      by rw [netProfitLowState_base_theta1]; exact isYuLiAux_yuLiOptTheta _ _,
+      by rw [netProfitLowState_base_theta2]; exact isYuLiAux_yuLiOptTheta _ _,
+      hcap, hprice, hbal⟩, htruck⟩
 
 /-- `netProfitHighState` satisfies full anchored supply-chain feasibility on
 `netProfitBenchmarkParams`. -/
@@ -467,13 +493,16 @@ theorem isAnchoredSupplyChainFeasible_netProfitHighState :
     intro s
     rw [costScenario_eq_operationalCost_add_trading, costScenario_eq_operationalCost_add_trading]
     have hop : operationalCost netProfitBenchmarkParams netProfitHighState.base s =
-        operationalCost netProfitBenchmarkParams netProfitLowState.base s := rfl
+        operationalCost netProfitBenchmarkParams netProfitLowState.base s := by
+      simp [netProfitHighState, operationalCost_def, operationalPeriodCost_def]
     have hbH : netProfitHighState.base.beta = netProfitLowState.base.beta := rfl
     have hpH : netProfitHighState.base.phi = netProfitLowState.base.phi := rfl
     have hsumL : ∑ t : Fin 4, netProfitLowState.base.alpha t * netProfitLowState.base.tau t =
         1757800 := by
-      have haL : ∀ t, netProfitLowState.base.alpha t = 110 := fun _ ↦ rfl
-      have htL : ∀ t, netProfitLowState.base.tau t = 3995 := netProfit_maxBuyerPrice_eq
+      have haL : ∀ t, netProfitLowState.base.alpha t = 110 := fun _ ↦ by
+        simp [netProfitLowState_base_eq, netProfitLowPrimal]
+      have htL : ∀ t, netProfitLowState.base.tau t = 3995 := fun t ↦ by
+        simp [netProfitLowState_base_eq, netProfitLowPrimal, netProfit_maxBuyerPrice_eq]
       simp_rw [haL, htL, Fin.sum_univ_four]; norm_num
     have hsumH : ∑ t : Fin 4, netProfitHighState.base.alpha t * netProfitHighState.base.tau t = 0 :=
       Finset.sum_eq_zero fun t _ ↦ by
@@ -492,31 +521,57 @@ theorem isAnchoredSupplyChainFeasible_netProfitHighState :
       rw [netProfitBenchmarkParams_standing_assumptions.1.sum_eq_one, one_mul]
     have hth : netProfitHighState.base.theta1 s = netProfitLowState.base.theta1 s := rfl
     rw [hShift s, hmean, hth]; linarith [hyu1.1 s]
+  have hyu2H : IsYuLiAux netProfitBenchmarkParams.Pr
+      (emissionScenario netProfitBenchmarkParams netProfitHighState.base)
+      netProfitHighState.base.theta2 := by
+    have hem : emissionScenario netProfitBenchmarkParams netProfitHighState.base =
+        emissionScenario netProfitBenchmarkParams netProfitLowState.base := by
+      funext s; simp [netProfitHighState, emissionScenario_def]
+    rw [hem]; exact hyu2
   have hcapH : IsCapFeasible netProfitBenchmarkParams netProfitHighState.base := by
     rw [isCapFeasible_iff] at hcap ⊢; intro t s
     have hpe : periodEmission netProfitBenchmarkParams netProfitHighState.base t s =
-        periodEmission netProfitBenchmarkParams netProfitLowState.base t s := rfl
+        periodEmission netProfitBenchmarkParams netProfitLowState.base t s := by
+      simp [netProfitHighState, periodEmission_def]
     have haH : netProfitHighState.base.alpha t = 0 := rfl
-    have haL : netProfitLowState.base.alpha t = 110 := rfl
+    have haL : netProfitLowState.base.alpha t = 110 := by
+      simp [netProfitLowState_base_eq, netProfitLowPrimal]
     have hbH : netProfitHighState.base.beta t = netProfitLowState.base.beta t := rfl
     linarith [hcap t s]
-  exact ⟨⟨⟨hnn.x_nonneg, hnn.r_nonneg, hnn.b_nonneg, fun _ ↦ le_rfl, hnn.beta_nonneg,
-    hnn.deltaPos_nonneg, hnn.deltaNeg_nonneg, hnn.q_isBinary⟩, hyu1H, hyu2, hcapH, hprice, hbal⟩,
-    htruck⟩
+  have hnnH : IsDecisionNonneg netProfitHighState.base := by
+    rw [isDecisionNonneg_iff]
+    exact ⟨hnn.x_nonneg, hnn.r_nonneg, hnn.b_nonneg, fun _ ↦ le_rfl, hnn.beta_nonneg,
+      hnn.deltaPos_nonneg, hnn.deltaNeg_nonneg, hnn.q_isBinary⟩
+  have hpriceH : IsPriceDetected netProfitBenchmarkParams netProfitHighState.base := by
+    rw [isPriceDetected_iff] at hprice ⊢; exact hprice
+  have hbalH : IsInventoryBalanced netProfitBenchmarkParams netProfitHighState.base := by
+    rw [isInventoryBalanced_iff] at hbal ⊢; exact hbal
+  have htruckH : IsAnchoredTruckFeasible netProfitBenchmarkParams netProfitHighState := by
+    rw [isAnchoredTruckFeasible_iff] at htruck ⊢; exact htruck
+  exact ⟨⟨hnnH, hyu1H, hyu2H, hcapH, hpriceH, hbalH⟩, htruckH⟩
 
 private lemma netProfitHigh_opPeriodCost_eq (t : Fin 4) (s : Fin 3) :
     operationalPeriodCost netProfitBenchmarkParams netProfitHighState.base t s =
       ![(835913 : ℝ) / 5, 873209 / 5, 911093 / 5] s * (26 / 25 : ℝ) ^ (t : ℕ) := by
   rw [operationalPeriodCost_def]
+  have hxH : netProfitHighState.base.x = netProfitLowPrimal.x := by
+    simp [netProfitHighState, netProfitLowState_base_eq]
+  have hrH : netProfitHighState.base.r = netProfitLowPrimal.r := by
+    simp [netProfitHighState, netProfitLowState_base_eq]
+  have hbH : netProfitHighState.base.b = netProfitLowPrimal.b := by
+    simp [netProfitHighState, netProfitLowState_base_eq]
+  have hqH : netProfitHighState.base.q = netProfitLowPrimal.q := by
+    simp [netProfitHighState, netProfitLowState_base_eq]
   have hx : ∀ i, ∑ j : Fin 5, netProfitHighState.base.x i j t = 2800 := fun i ↦ by
-    change ∑ j : Fin 5, (if j = 0 then (2800 : ℝ) else 0) = 2800; simp [Finset.sum_ite_eq']
+    rw [hxH]; change ∑ j : Fin 5, (if j = 0 then (2800 : ℝ) else 0) = 2800
+    simp [Finset.sum_ite_eq']
   have h1 : ∑ j : Fin 5, netProfitBenchmarkParams.L s j t *
       ∑ i : Fin 4, netProfitBenchmarkParams.G i j t * netProfitHighState.base.x i j t =
       4 * netProfitBenchmarkParams.L s 0 t * (7 * (26 / 25 : ℝ) ^ (t : ℕ)) * 2800 := by
     have hrow : ∀ j : Fin 5,
         (∑ i : Fin 4, netProfitBenchmarkParams.G i j t * netProfitHighState.base.x i j t) =
           if j = 0 then 4 * (7 * (26 / 25 : ℝ) ^ (t : ℕ)) * 2800 else 0 := fun j ↦ by
-      change (∑ _ : Fin 4,
+      rw [hxH]; change (∑ _ : Fin 4,
         (7 * (26 / 25 : ℝ) ^ (t : ℕ)) * (if j = 0 then (2800 : ℝ) else 0)) = _
       split_ifs <;> simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
     simp_rw [hrow, mul_ite, mul_zero, Finset.sum_ite_eq']; simp; ring
@@ -526,6 +581,7 @@ private lemma netProfitHigh_opPeriodCost_eq (t : Fin 4) (s : Fin 3) :
     have hrow : ∀ i : Fin 4,
         (∑ j : Fin 5, netProfitBenchmarkParams.O i j t * netProfitHighState.base.x i j t) =
           (6 * (26 / 25 : ℝ) ^ (t : ℕ)) * 2800 := fun i ↦ by
+      rw [hxH]
       change ∑ j : Fin 5, (6 * (26 / 25 : ℝ) ^ (t : ℕ)) * (if j = 0 then (2800 : ℝ) else 0) = _
       simp [mul_ite, Finset.sum_ite_eq']
     simp_rw [hrow, Fin.sum_univ_four]
@@ -538,36 +594,34 @@ private lemma netProfitHigh_opPeriodCost_eq (t : Fin 4) (s : Fin 3) :
     have hrow : ∀ i : Fin 4, ∑ j : Fin 5,
         netProfitHighState.base.x i j t * netProfitBenchmarkParams.C s i j t =
         2800 * netProfitBenchmarkParams.C s 0 0 t := fun i ↦ by
-      change ∑ j : Fin 5, (if j = 0 then (2800 : ℝ) else 0) * netProfitBenchmarkParams.C s 0 0 t = _
+      rw [hxH]
+      change ∑ j : Fin 5,
+        (if j = 0 then (2800 : ℝ) else 0) * netProfitBenchmarkParams.C s 0 0 t = _
       simp [ite_mul, Finset.sum_ite_eq']
     simp_rw [hrow, Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring
   have h4 : ∑ i : Fin 4, netProfitHighState.base.r i t * netProfitBenchmarkParams.h i t = 0 :=
     Finset.sum_eq_zero fun i _ ↦ by
-      rw [show netProfitHighState.base.r i t = 0 from rfl, zero_mul]
+      rw [hrH, show netProfitLowPrimal.r i t = 0 from rfl, zero_mul]
   have h5 : ∑ i : Fin 4, netProfitHighState.base.b i t * netProfitBenchmarkParams.f i t = 0 :=
     Finset.sum_eq_zero fun i _ ↦ by
-      rw [show netProfitHighState.base.b i t = 0 from rfl, zero_mul]
+      rw [hbH, show netProfitLowPrimal.b i t = 0 from rfl, zero_mul]
+  have hdc : ∀ i : Fin 4, ∑ j : Fin 5,
+      netProfitHighState.base.x i j t * netProfitBenchmarkParams.DC i t =
+      2800 * (5 * (26 / 25 : ℝ) ^ (t : ℕ)) := fun i ↦ by
+    rw [hxH]
+    change ∑ j : Fin 5, (if j = 0 then (2800 : ℝ) else 0) * (5 * (26 / 25 : ℝ) ^ (t : ℕ)) = _
+    simp [ite_mul, Finset.sum_ite_eq']
   have h6 : ∑ i : Fin 4, netProfitBenchmarkParams.e s i t *
       ∑ j : Fin 5, netProfitHighState.base.x i j t * netProfitBenchmarkParams.DC i t =
       4 * netProfitBenchmarkParams.e s 0 t * 2800 * (5 * (26 / 25 : ℝ) ^ (t : ℕ)) := by
-    have hrow : ∀ i : Fin 4, ∑ j : Fin 5,
-        netProfitHighState.base.x i j t * netProfitBenchmarkParams.DC i t =
-        2800 * (5 * (26 / 25 : ℝ) ^ (t : ℕ)) := fun i ↦ by
-      change ∑ j : Fin 5, (if j = 0 then (2800 : ℝ) else 0) * (5 * (26 / 25 : ℝ) ^ (t : ℕ)) = _
-      simp [ite_mul, Finset.sum_ite_eq']
-    simp_rw [hrow, Fin.sum_univ_four]
+    simp_rw [hdc, Fin.sum_univ_four]
     have he : ∀ i : Fin 4, netProfitBenchmarkParams.e s i t = netProfitBenchmarkParams.e s 0 t :=
       fun _ ↦ rfl
     simp_rw [he]; ring
   have h7 : ∑ i : Fin 4, netProfitBenchmarkParams.p s i t *
       ∑ j : Fin 5, netProfitHighState.base.x i j t * netProfitBenchmarkParams.DC i t =
       4 * netProfitBenchmarkParams.p s 0 t * 2800 * (5 * (26 / 25 : ℝ) ^ (t : ℕ)) := by
-    have hrow : ∀ i : Fin 4, ∑ j : Fin 5,
-        netProfitHighState.base.x i j t * netProfitBenchmarkParams.DC i t =
-        2800 * (5 * (26 / 25 : ℝ) ^ (t : ℕ)) := fun i ↦ by
-      change ∑ j : Fin 5, (if j = 0 then (2800 : ℝ) else 0) * (5 * (26 / 25 : ℝ) ^ (t : ℕ)) = _
-      simp [ite_mul, Finset.sum_ite_eq']
-    simp_rw [hrow, Fin.sum_univ_four]
+    simp_rw [hdc, Fin.sum_univ_four]
     have hp : ∀ i : Fin 4, netProfitBenchmarkParams.p s i t = netProfitBenchmarkParams.p s 0 t :=
       fun _ ↦ rfl
     simp_rw [hp]; ring
@@ -576,7 +630,7 @@ private lemma netProfitHigh_opPeriodCost_eq (t : Fin 4) (s : Fin 3) :
       45 * (26 / 25 : ℝ) ^ (t : ℕ) := by
     have hq : ∀ j : Fin 5, ∀ k n, netProfitHighState.base.q j t k n =
         if j = 0 then netProfitSlot11200.2 k n else 0 := fun j k n ↦ by
-      change (if j = 0 then netProfitSlot11200.2 else 0) k n = _
+      rw [hqH]; change (if j = 0 then netProfitSlot11200.2 else 0) k n = _
       by_cases hj : j = 0 <;> simp [hj]
     have hrow : ∀ j : Fin 5, (∑ k : Fin 3, ∑ n : Fin 2,
         netProfitBenchmarkParams.TC j t k n * netProfitHighState.base.q j t k n) =
@@ -598,7 +652,9 @@ private lemma netProfitHigh_costScenario_eq (s : Fin 3) :
   have ha : ∑ t : Fin 4, netProfitHighState.base.alpha t * netProfitHighState.base.tau t = 0 :=
     Finset.sum_eq_zero fun t _ ↦ by rw [show netProfitHighState.base.alpha t = 0 from rfl, zero_mul]
   have hb : ∑ t : Fin 4, netProfitHighState.base.beta t * netProfitHighState.base.phi t = 0 :=
-    Finset.sum_eq_zero fun t _ ↦ by rw [show netProfitHighState.base.beta t = 0 from rfl, zero_mul]
+    Finset.sum_eq_zero fun t _ ↦ by
+      change netProfitLowState.base.beta t * _ = 0
+      simp [netProfitLowState_base_eq, netProfitLowPrimal]
   rw [ha, hb, sub_zero, add_zero]
   simp_rw [netProfitHigh_opPeriodCost_eq, Fin.sum_univ_four]
   fin_cases s <;> norm_num
@@ -610,24 +666,34 @@ private lemma netProfitLow_costScenario_eq (s : Fin 3) :
   have hop : operationalCost netProfitBenchmarkParams netProfitLowState.base s =
       costScenario netProfitBenchmarkParams netProfitHighState.base s := by
     have h1 : operationalCost netProfitBenchmarkParams netProfitLowState.base s =
-        operationalCost netProfitBenchmarkParams netProfitHighState.base s := rfl
+        operationalCost netProfitBenchmarkParams netProfitHighState.base s := by
+      simp [netProfitHighState, operationalCost_def, operationalPeriodCost_def]
     rw [h1, costScenario_eq_operationalCost_add_trading]
     have ha : ∑ t : Fin 4, netProfitHighState.base.alpha t * netProfitHighState.base.tau t = 0 :=
       Finset.sum_eq_zero fun t _ ↦ by
         rw [show netProfitHighState.base.alpha t = 0 from rfl, zero_mul]
     have hb : ∑ t : Fin 4, netProfitHighState.base.beta t * netProfitHighState.base.phi t = 0 :=
       Finset.sum_eq_zero fun t _ ↦ by
-        rw [show netProfitHighState.base.beta t = 0 from rfl, zero_mul]
+        change netProfitLowState.base.beta t * _ = 0
+        simp [netProfitLowState_base_eq, netProfitLowPrimal]
     rw [ha, hb, sub_zero, add_zero]
   have haL : ∑ t : Fin 4, netProfitLowState.base.alpha t * netProfitLowState.base.tau t =
       1757800 := by
-    have ha0 : ∀ t, netProfitLowState.base.alpha t = 110 := fun _ ↦ rfl
-    have ht0 : ∀ t, netProfitLowState.base.tau t = 3995 := netProfit_maxBuyerPrice_eq
+    have ha0 : ∀ t, netProfitLowState.base.alpha t = 110 := fun _ ↦ by
+      simp [netProfitLowState_base_eq, netProfitLowPrimal]
+    have ht0 : ∀ t, netProfitLowState.base.tau t = 3995 := fun t ↦ by
+      simp [netProfitLowState_base_eq, netProfitLowPrimal, netProfit_maxBuyerPrice_eq]
     simp_rw [ha0, ht0, Fin.sum_univ_four]
     norm_num
   have hbL : ∑ t : Fin 4, netProfitLowState.base.beta t * netProfitLowState.base.phi t = 0 :=
-    Finset.sum_eq_zero fun t _ ↦ by rw [show netProfitLowState.base.beta t = 0 from rfl, zero_mul]
+    Finset.sum_eq_zero fun t _ ↦ by simp [netProfitLowState_base_eq, netProfitLowPrimal]
   rw [hop, netProfitHigh_costScenario_eq, haL, hbL, add_zero]
+
+private lemma netProfitLowPrimal_expectedInfeasibility :
+    expectedInfeasibility netProfitBenchmarkParams netProfitLowPrimal = 0 := by
+  rw [expectedInfeasibility_def]
+  exact Finset.sum_eq_zero fun s _ ↦ by
+    simp [totalInfeasibility_def, netProfitLowPrimal]
 
 private lemma netProfit_z1_high_eq :
     robustCostObj netProfitBenchmarkParams 15 50 netProfitHighState.base = 2919244947 / 3125 := by
@@ -635,23 +701,22 @@ private lemma netProfit_z1_high_eq :
   have hexi : expectedInfeasibility netProfitBenchmarkParams netProfitHighState.base = 0 := by
     rw [expectedInfeasibility_def]
     exact Finset.sum_eq_zero fun s _ ↦ by
-      rw [totalInfeasibility_def]
-      have h0 : ∀ i j t, netProfitHighState.base.deltaNeg s i j t +
-          netProfitHighState.base.deltaPos s i j t = 0 := fun _ _ _ ↦ by
-        change (0 : ℝ) + 0 = 0; norm_num
-      simp [h0]
+      simp [totalInfeasibility_def, netProfitHighState, netProfitLowState_base_eq,
+        netProfitLowPrimal]
   have hth : netProfitHighState.base.theta1 =
       yuLiOptTheta netProfitBenchmarkParams.Pr
         (costScenario netProfitBenchmarkParams netProfitHighState.base) := by
     ext s
-    change yuLiOptTheta netProfitBenchmarkParams.Pr
-        (costScenario netProfitBenchmarkParams netProfitLowPrimal) s =
-      yuLiOptTheta netProfitBenchmarkParams.Pr
-        (costScenario netProfitBenchmarkParams netProfitHighState.base) s
-    rw [yuLiOptTheta_def, yuLiOptTheta_def]
+    have hth1 : netProfitHighState.base.theta1 s =
+        yuLiOptTheta netProfitBenchmarkParams.Pr
+          (costScenario netProfitBenchmarkParams netProfitLowPrimal) s := by
+      change netProfitLowState.base.theta1 s = _
+      rw [netProfitLowState_base_eq, withYuLiTheta_theta1]
+    rw [hth1, yuLiOptTheta_def, yuLiOptTheta_def]
     have hdiff : ∀ s', costScenario netProfitBenchmarkParams netProfitLowPrimal s' =
         costScenario netProfitBenchmarkParams netProfitHighState.base s' - 1757800 := fun s' ↦
-      (netProfitLow_costScenario_eq s').trans (by rw [netProfitHigh_costScenario_eq])
+      (costScenario_withYuLiTheta netProfitBenchmarkParams netProfitLowPrimal s').symm.trans
+        ((netProfitLow_costScenario_eq s').trans (by rw [netProfitHigh_costScenario_eq]))
     simp_rw [hdiff, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hPr.sum_eq_one, one_mul]
     congr 1; ring
   rw [robustCostObj_eq_linSolRobust, hexi, mul_zero, add_zero, hth, linSolRobust_yuLiOptTheta,
@@ -661,40 +726,23 @@ private lemma netProfit_z1_high_eq :
 
 private lemma netProfit_z1_low_eq :
     robustCostObj netProfitBenchmarkParams 15 50 netProfitLowState.base = -2573880053 / 3125 := by
-  have hexi : expectedInfeasibility netProfitBenchmarkParams netProfitLowPrimal = 0 := by
-    rw [expectedInfeasibility_def]
-    exact Finset.sum_eq_zero fun s _ ↦ by
-      rw [totalInfeasibility_def]
-      have h0 : ∀ i j t, netProfitLowPrimal.deltaNeg s i j t +
-          netProfitLowPrimal.deltaPos s i j t = 0 := fun _ _ _ ↦ by
-        change (0 : ℝ) + 0 = 0; norm_num
-      simp [h0]
-  change robustCostObj netProfitBenchmarkParams 15 50
-      (withYuLiTheta netProfitBenchmarkParams netProfitLowPrimal) = _
-  rw [robustCostObj_withYuLiTheta, hexi, mul_zero, add_zero, absSolRobust_def]
+  rw [netProfitLowState_base_eq, robustCostObj_withYuLiTheta,
+    netProfitLowPrimal_expectedInfeasibility, mul_zero, add_zero, absSolRobust_def]
   have hcs : costScenario netProfitBenchmarkParams netProfitLowPrimal =
-      costScenario netProfitBenchmarkParams netProfitLowState.base := rfl
+      costScenario netProfitBenchmarkParams netProfitLowState.base :=
+    funext fun s ↦ (costScenario_withYuLiTheta netProfitBenchmarkParams netProfitLowPrimal s).symm
   simp_rw [Fin.sum_univ_three, hcs, netProfitLow_costScenario_eq]
   dsimp only [netProfitBenchmarkParams]; norm_num
 
 private lemma netProfit_z2_low_eq :
     robustEmissionObj netProfitBenchmarkParams 15 50 netProfitLowState.base = 49098 / 125 := by
-  have hexi : expectedInfeasibility netProfitBenchmarkParams netProfitLowPrimal = 0 := by
-    rw [expectedInfeasibility_def]
-    exact Finset.sum_eq_zero fun s _ ↦ by
-      rw [totalInfeasibility_def]
-      have h0 : ∀ i j t, netProfitLowPrimal.deltaNeg s i j t +
-          netProfitLowPrimal.deltaPos s i j t = 0 := fun _ _ _ ↦ by
-        change (0 : ℝ) + 0 = 0; norm_num
-      simp [h0]
   have hem : ∀ s, emissionScenario netProfitBenchmarkParams netProfitLowPrimal s =
       ![(205604 : ℝ) / 625, 211092 / 625, 216874 / 625] s := fun s ↦ by
     rw [← sum_periodEmission_eq_emissionScenario]
     simp_rw [netProfitLow_periodEmission_eq, Fin.sum_univ_four]
     fin_cases s <;> norm_num
-  change robustEmissionObj netProfitBenchmarkParams 15 50
-      (withYuLiTheta netProfitBenchmarkParams netProfitLowPrimal) = _
-  rw [robustEmissionObj_withYuLiTheta, hexi, mul_zero, add_zero, absSolRobust_def]
+  rw [netProfitLowState_base_eq, robustEmissionObj_withYuLiTheta,
+    netProfitLowPrimal_expectedInfeasibility, mul_zero, add_zero, absSolRobust_def]
   simp_rw [Fin.sum_univ_three, hem]
   dsimp only [netProfitBenchmarkParams]; norm_num
 
@@ -705,6 +753,7 @@ private lemma netProfitLow_qualitativeGreen_eq :
       (netProfitBenchmarkParams.EM i j t + netProfitBenchmarkParams.GP i j t +
         netProfitBenchmarkParams.RE i j t + netProfitBenchmarkParams.PT i j t) *
         netProfitLowState.base.x i j t = if j = 0 then 24 * 2800 else 0 := fun i j t ↦ by
+    simp only [netProfitLowState_base_eq, withYuLiTheta_x]
     change ((3 + (j : ℝ)) + (4 + (j : ℝ)) + (8 - (j : ℝ)) + (9 - (j : ℝ))) *
         (if j = 0 then (2800 : ℝ) else 0) = _
     split_ifs <;> ring
@@ -724,9 +773,12 @@ theorem netProfit_objectives_low_high :
         qualitativeGreenObj netProfitBenchmarkParams netProfitHighState.base ∧
       0 < qualitativeGreenObj netProfitBenchmarkParams netProfitLowState.base := by
   have hemEq : robustEmissionObj netProfitBenchmarkParams 15 50 netProfitLowState.base =
-      robustEmissionObj netProfitBenchmarkParams 15 50 netProfitHighState.base := rfl
+      robustEmissionObj netProfitBenchmarkParams 15 50 netProfitHighState.base := by
+    simp [netProfitHighState, robustEmissionObj_def, emissionScenario_def,
+      expectedInfeasibility_def, totalInfeasibility_def]
   have hgrEq : qualitativeGreenObj netProfitBenchmarkParams netProfitLowState.base =
-      qualitativeGreenObj netProfitBenchmarkParams netProfitHighState.base := rfl
+      qualitativeGreenObj netProfitBenchmarkParams netProfitHighState.base := by
+    simp [netProfitHighState, qualitativeGreenObj_def]
   rw [netProfit_z1_low_eq, netProfit_z1_high_eq, hemEq, hgrEq]
   have hemH : robustEmissionObj netProfitBenchmarkParams 15 50 netProfitHighState.base =
       49098 / 125 := by rw [← hemEq, netProfit_z2_low_eq]
@@ -743,9 +795,9 @@ theorem netProfitLowState_pareto_lt_high :
   rw [Pi.lt_def]
   refine ⟨fun k ↦ ?_, 0, ?_⟩
   · fin_cases k
-    · exact le_of_lt (hz1L.trans hz1H)
-    · exact le_of_eq hem
-    · exact le_of_eq (congrArg Neg.neg hgr)
+    · simp only [triObjVec_def]; exact le_of_lt (hz1L.trans hz1H)
+    · simp only [triObjVec_def]; exact le_of_eq hem
+    · simp only [triObjVec_def]; exact le_of_eq (congrArg Neg.neg hgr)
   · rw [triObjVec_zero, triObjVec_zero]; exact hz1L.trans hz1H
 
 /-- On the two-point feasible family `F = {netProfitLowState, netProfitHighState}`, the values at
@@ -930,8 +982,11 @@ theorem excessCapBenchmarkParams_standing_assumptions :
     fun _ _ _ ↦ by change (11 : ℝ) / 1000 ∈ Set.Ioo (0.006 : ℝ) 0.012; norm_num
   have hcap : ∀ t, excessCapBenchmarkParams.CAP t ∈ Set.Ioo (170 : ℝ) 200 :=
     fun _ ↦ by change (175 : ℝ) ∈ Set.Ioo (170 : ℝ) 200; norm_num
-  exact ⟨isProbWeights_table2Params_Pr, hinf, table2Params_maxBuyerPrice_lt_minSellerPrice,
-    hcep, hcap⟩
+  have hgap : ∀ t, maxBuyerPrice excessCapBenchmarkParams t <
+      minSellerPrice excessCapBenchmarkParams t := fun t ↦ by
+    simpa [excessCapBenchmarkParams, maxBuyerPrice_def, minSellerPrice_def] using
+      table2Params_maxBuyerPrice_lt_minSellerPrice t
+  exact ⟨isProbWeights_table2Params_Pr, hinf, hgap, hcep, hcap⟩
 
 private lemma table3Orders_t1_val (i : Fin 4) (j : Fin 5) :
     table3Orders i j 1 =
@@ -979,7 +1034,7 @@ theorem excessCapBenchmarkParams_periodEmission_gt_cap {u : DecisionState 4 5 4 
       rw [show excessCapBenchmarkParams.CER i 1 = table2Params.CER i 1 from rfl, table2Params_CER]
     simp_rw [hcep, he, hu, hp, hv, hcer, Fin.sum_univ_four, Fin.sum_univ_five, table3Orders_t1_val]
     norm_num
-  have hCAP : excessCapBenchmarkParams.CAP 1 = 175 := rfl
+  have hCAP : excessCapBenchmarkParams.CAP 1 = 175 := by rfl
   linarith
 
 /-- Consequently, no nonnegative state with `u.x = table3Orders` and `u.beta 1 = 0` satisfies
@@ -1003,10 +1058,10 @@ def IsSwappedPriceDetected {I J T K S M : ℕ} [NeZero M]
 lemma isSwappedPriceDetected_def {I J T K S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
     IsSwappedPriceDetected P u =
-      ((∀ t, u.tau t = minSellerPrice P t) ∧ (∀ t, u.phi t = maxBuyerPrice P t)) := rfl
+      ((∀ t, u.tau t = minSellerPrice P t) ∧ (∀ t, u.phi t = maxBuyerPrice P t)) := by rfl
 
 /-- Logical characterization of `IsSwappedPriceDetected`. -/
-@[simp, grind =] lemma isSwappedPriceDetected_iff {I J T K S M : ℕ} [NeZero M]
+@[grind =] lemma isSwappedPriceDetected_iff {I J T K S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
     IsSwappedPriceDetected P u ↔
       (∀ t, u.tau t = minSellerPrice P t) ∧ (∀ t, u.phi t = maxBuyerPrice P t) := Iff.rfl
@@ -1025,10 +1080,10 @@ lemma isSwappedCoreFeasible_def {I J T K S M : ℕ} [NeZero M]
     IsSwappedCoreFeasible P u =
       (IsDecisionNonneg u ∧ IsYuLiAux P.Pr (swappedCostScenario P u) u.theta1 ∧
         IsYuLiAux P.Pr (emissionScenario P u) u.theta2 ∧ IsSwappedCapFeasible P u ∧
-        IsSwappedPriceDetected P u ∧ IsInventoryBalanced P u) := rfl
+        IsSwappedPriceDetected P u ∧ IsInventoryBalanced P u) := by rfl
 
 /-- Logical characterization of `IsSwappedCoreFeasible`. -/
-@[simp, grind =] lemma isSwappedCoreFeasible_iff {I J T K S M : ℕ} [NeZero M]
+@[grind =] lemma isSwappedCoreFeasible_iff {I J T K S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
     IsSwappedCoreFeasible P u ↔
       IsDecisionNonneg u ∧ IsYuLiAux P.Pr (swappedCostScenario P u) u.theta1 ∧
@@ -1046,10 +1101,10 @@ lemma isSwappedAnchoredFeasible_def {I J T m S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T (m + 1) S M)
     (st : AnchoredDecisionState I J T (m + 1) S) :
     IsSwappedAnchoredFeasible P st =
-      (IsSwappedCoreFeasible P st.base ∧ IsAnchoredTruckFeasible P st) := rfl
+      (IsSwappedCoreFeasible P st.base ∧ IsAnchoredTruckFeasible P st) := by rfl
 
 /-- Logical characterization of `IsSwappedAnchoredFeasible`. -/
-@[simp, grind =] lemma isSwappedAnchoredFeasible_iff {I J T m S M : ℕ} [NeZero M]
+@[grind =] lemma isSwappedAnchoredFeasible_iff {I J T m S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T (m + 1) S M)
     (st : AnchoredDecisionState I J T (m + 1) S) :
     IsSwappedAnchoredFeasible P st ↔
@@ -1067,7 +1122,7 @@ lemma swappedRobustCostObj_def {I J T K S M : ℕ} (P : SupplyChainParams I J T 
     (lam1 omega : ℝ) (u : DecisionState I J T K S) :
     swappedRobustCostObj P lam1 omega u =
       linSolRobust P.Pr lam1 (swappedCostScenario P u) u.theta1 +
-        omega * expectedInfeasibility P u := rfl
+        omega * expectedInfeasibility P u := by rfl
 
 /-- Tri-criterion minimization objective vector under standard buy/sell carbon nomenclature. -/
 def swappedTriObjVec {I J T K S M : ℕ} (P : SupplyChainParams I J T K S M)
@@ -1080,22 +1135,22 @@ lemma swappedTriObjVec_def {I J T K S M : ℕ} (P : SupplyChainParams I J T K S 
     (lam1 lam2 omega : ℝ) (u : DecisionState I J T K S) :
     swappedTriObjVec P lam1 lam2 omega u =
       ![swappedRobustCostObj P lam1 omega u, robustEmissionObj P lam2 omega u,
-        -qualitativeGreenObj P u] := rfl
+        -qualitativeGreenObj P u] := by rfl
 
 /-- Coordinate `0` of `swappedTriObjVec` is `swappedRobustCostObj`. -/
 @[simp, grind =] lemma swappedTriObjVec_zero {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (lam1 lam2 omega : ℝ) (u : DecisionState I J T K S) :
-    swappedTriObjVec P lam1 lam2 omega u 0 = swappedRobustCostObj P lam1 omega u := rfl
+    swappedTriObjVec P lam1 lam2 omega u 0 = swappedRobustCostObj P lam1 omega u := by rfl
 
 /-- Coordinate `1` of `swappedTriObjVec` is `robustEmissionObj`. -/
 @[simp, grind =] lemma swappedTriObjVec_one {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (lam1 lam2 omega : ℝ) (u : DecisionState I J T K S) :
-    swappedTriObjVec P lam1 lam2 omega u 1 = robustEmissionObj P lam2 omega u := rfl
+    swappedTriObjVec P lam1 lam2 omega u 1 = robustEmissionObj P lam2 omega u := by rfl
 
 /-- Coordinate `2` of `swappedTriObjVec` is `-qualitativeGreenObj`. -/
 @[simp, grind =] lemma swappedTriObjVec_two {I J T K S M : ℕ}
     (P : SupplyChainParams I J T K S M) (lam1 lam2 omega : ℝ) (u : DecisionState I J T K S) :
-    swappedTriObjVec P lam1 lam2 omega u 2 = -qualitativeGreenObj P u := rfl
+    swappedTriObjVec P lam1 lam2 omega u 2 = -qualitativeGreenObj P u := by rfl
 
 /-- Involutive equivalence on `AnchoredDecisionState` lifting `swapCarbonRoles` on `base` while
 preserving `Wanchor`. -/
@@ -1109,12 +1164,12 @@ def swapAnchoredCarbonRoles {I J T K S : ℕ} :
 /-- `swapAnchoredCarbonRoles` applies `swapCarbonRoles` to `base`. -/
 @[simp, grind =] lemma swapAnchoredCarbonRoles_base {I J T K S : ℕ}
     (st : AnchoredDecisionState I J T K S) :
-    (swapAnchoredCarbonRoles st).base = swapCarbonRoles st.base := rfl
+    (swapAnchoredCarbonRoles st).base = swapCarbonRoles st.base := by rfl
 
 /-- `swapAnchoredCarbonRoles` preserves `Wanchor`. -/
 @[simp, grind =] lemma swapAnchoredCarbonRoles_Wanchor {I J T K S : ℕ}
     (st : AnchoredDecisionState I J T K S) :
-    (swapAnchoredCarbonRoles st).Wanchor = st.Wanchor := rfl
+    (swapAnchoredCarbonRoles st).Wanchor = st.Wanchor := by rfl
 
 /-- `swapAnchoredCarbonRoles` is an involution. -/
 @[simp, grind =] lemma swapAnchoredCarbonRoles_swapAnchoredCarbonRoles {I J T K S : ℕ}
@@ -1126,7 +1181,8 @@ def swapAnchoredCarbonRoles {I J T K S : ℕ} :
 theorem isSwappedPriceDetected_iff_isPriceDetected_swap {I J T K S M : ℕ} [NeZero M]
     (P : SupplyChainParams I J T K S M) (u : DecisionState I J T K S) :
     IsSwappedPriceDetected P u ↔ IsPriceDetected P (swapCarbonRoles u) := by
-  rw [isSwappedPriceDetected_iff, isPriceDetected_iff, and_comm]; rfl
+  rw [isSwappedPriceDetected_iff, isPriceDetected_iff, and_comm]
+  simp [swapCarbonRoles_tau, swapCarbonRoles_phi]
 
 /-- Equivalence between `IsSwappedCoreFeasible P u` and
 `IsCoreConstraintFeasible P (swapCarbonRoles u)`. -/
@@ -1140,16 +1196,13 @@ theorem isSwappedCoreFeasible_iff_isCoreConstraintFeasible_swap {I J T K S M : �
       swapCarbonRoles_deltaNeg, swapCarbonRoles_q]; tauto
   have hcs : swappedCostScenario P u = costScenario P (swapCarbonRoles u) :=
     funext fun s ↦ (costScenario_swapCarbonRoles P u s).symm
-  have hem : emissionScenario P u = emissionScenario P (swapCarbonRoles u) := rfl
-  have hth1 : (swapCarbonRoles u).theta1 = u.theta1 := rfl
-  have hth2 : (swapCarbonRoles u).theta2 = u.theta2 := rfl
-  have hcap : IsSwappedCapFeasible P u ↔ IsCapFeasible P (swapCarbonRoles u) :=
-    (isCapFeasible_swapCarbonRoles_iff P u).symm
-  have hprice : IsSwappedPriceDetected P u ↔ IsPriceDetected P (swapCarbonRoles u) :=
-    isSwappedPriceDetected_iff_isPriceDetected_swap P u
+  have hem : emissionScenario P u = emissionScenario P (swapCarbonRoles u) :=
+    funext fun s ↦ by simp [emissionScenario_def]
   have hbal : IsInventoryBalanced P u ↔ IsInventoryBalanced P (swapCarbonRoles u) := by
-    rw [isInventoryBalanced_iff, isInventoryBalanced_iff]; rfl
-  simp only [hnn, hcs, hem, hth1, hth2, hcap, hprice, hbal]
+    simp [isInventoryBalanced_iff]
+  simp only [hnn, hcs, hem, swapCarbonRoles_theta1, swapCarbonRoles_theta2,
+    (isCapFeasible_swapCarbonRoles_iff P u).symm,
+    isSwappedPriceDetected_iff_isPriceDetected_swap P u, hbal]
 
 /-- Equivalence between `IsSwappedAnchoredFeasible P st` and
 `IsAnchoredSupplyChainFeasible P (swapAnchoredCarbonRoles st)`. -/
@@ -1162,7 +1215,7 @@ theorem isSwappedAnchoredFeasible_iff_isAnchoredSupplyChainFeasible_swap {I J T 
     swapAnchoredCarbonRoles_base, isSwappedCoreFeasible_iff_isCoreConstraintFeasible_swap]
   have htruck : IsAnchoredTruckFeasible P st ↔
       IsAnchoredTruckFeasible P (swapAnchoredCarbonRoles st) := by
-    rw [isAnchoredTruckFeasible_iff, isAnchoredTruckFeasible_iff]; rfl
+    simp [isAnchoredTruckFeasible_iff]
   exact and_congr_right fun _ ↦ htruck
 
 /-- Exact equality `swappedRobustCostObj P lam1 omega u = robustCostObj P lam1 omega
@@ -1173,8 +1226,9 @@ theorem swappedRobustCostObj_eq_robustCostObj_swap {I J T K S M : ℕ}
   rw [swappedRobustCostObj_def, robustCostObj_eq_linSolRobust]
   have hcs : swappedCostScenario P u = costScenario P (swapCarbonRoles u) :=
     funext fun s ↦ (costScenario_swapCarbonRoles P u s).symm
-  have hth1 : (swapCarbonRoles u).theta1 = u.theta1 := rfl
-  have hexi : expectedInfeasibility P u = expectedInfeasibility P (swapCarbonRoles u) := rfl
+  have hth1 : (swapCarbonRoles u).theta1 = u.theta1 := swapCarbonRoles_theta1 u
+  have hexi : expectedInfeasibility P u = expectedInfeasibility P (swapCarbonRoles u) := by
+    simp [expectedInfeasibility_def, totalInfeasibility_def]
   rw [hcs, hth1, hexi]
 
 /-- Exact equality of objective vectors under `swapCarbonRoles`. -/
@@ -1183,9 +1237,11 @@ theorem swappedTriObjVec_eq_triObjVec_swap {I J T K S M : ℕ}
     swappedTriObjVec P lam1 lam2 omega u =
       triObjVec P lam1 lam2 omega (swapCarbonRoles u) := by
   ext i; fin_cases i
-  · exact swappedRobustCostObj_eq_robustCostObj_swap P lam1 omega u
-  · simp [swappedTriObjVec_one, triObjVec_one, robustEmissionObj_def, emissionScenario_def]; rfl
-  · simp [swappedTriObjVec_two, triObjVec_two, qualitativeGreenObj_def]
+  · simp only [swappedTriObjVec_def, triObjVec_def]
+    exact swappedRobustCostObj_eq_robustCostObj_swap P lam1 omega u
+  · simp [robustEmissionObj_def, emissionScenario_def,
+      expectedInfeasibility_def, totalInfeasibility_def]
+  · simp [qualitativeGreenObj_def]
 
 /-- `swapAnchoredCarbonRoles` maps the swapped-nomenclature feasible set bijectively onto the
 literal anchored feasible set. -/
@@ -1252,39 +1308,6 @@ noncomputable def excessCapLiteralState : AnchoredDecisionState 4 5 4 3 3 :=
 noncomputable def excessCapSwappedState : AnchoredDecisionState 4 5 4 3 3 :=
   swapAnchoredCarbonRoles excessCapLiteralState
 
-private lemma excessCapLiteralState_base_x :
-    excessCapLiteralState.base.x = table3Orders := by
-  simp only [excessCapLiteralState, withYuLiTheta_x, table3AnchoredState_base_x]
-private lemma excessCapLiteralState_base_r : excessCapLiteralState.base.r = 0 := by
-  simp only [excessCapLiteralState, withYuLiTheta_r, table3AnchoredState_base_r]
-private lemma excessCapLiteralState_base_b : excessCapLiteralState.base.b = 0 := by
-  simp only [excessCapLiteralState, withYuLiTheta_b, table3AnchoredState_base_b]
-private lemma excessCapLiteralState_base_alpha : excessCapLiteralState.base.alpha = 0 := by
-  simp only [excessCapLiteralState, withYuLiTheta_alpha]
-private lemma excessCapLiteralState_base_beta (t : Fin 4) :
-    excessCapLiteralState.base.beta t = Finset.univ.sup' Finset.univ_nonempty
-      (fun s ↦ max 0 (periodEmission excessCapBenchmarkParams table3AnchoredState.base t s -
-        excessCapBenchmarkParams.CAP t)) := by
-  simp only [excessCapLiteralState, withYuLiTheta_beta]
-private lemma excessCapLiteralState_base_tau :
-    excessCapLiteralState.base.tau = maxBuyerPrice excessCapBenchmarkParams := by
-  simp only [excessCapLiteralState, withYuLiTheta_tau]
-private lemma excessCapLiteralState_base_phi :
-    excessCapLiteralState.base.phi = minSellerPrice excessCapBenchmarkParams := by
-  simp only [excessCapLiteralState, withYuLiTheta_phi]
-private lemma excessCapLiteralState_base_q (j : Fin 5) (t : Fin 4) :
-    excessCapLiteralState.base.q j t = (table3Slot (∑ i, table3Orders i j t)).2 := by
-  simp only [excessCapLiteralState, withYuLiTheta_q, table3AnchoredState_base_q]
-private lemma excessCapLiteralState_base_deltaPos (s : Fin 3) (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    excessCapLiteralState.base.deltaPos s i j t =
-      if j = 0 then max (inventoryDiscrepancy excessCapBenchmarkParams
-        table3AnchoredState.base s i t) 0 else 0 := by
-  simp only [excessCapLiteralState, withYuLiTheta_deltaPos]
-private lemma excessCapLiteralState_base_deltaNeg (s : Fin 3) (i : Fin 4) (j : Fin 5) (t : Fin 4) :
-    excessCapLiteralState.base.deltaNeg s i j t =
-      if j = 0 then max (-inventoryDiscrepancy excessCapBenchmarkParams
-        table3AnchoredState.base s i t) 0 else 0 := by
-  simp only [excessCapLiteralState, withYuLiTheta_deltaNeg]
 private lemma excessCapLiteralState_base_theta1 :
     excessCapLiteralState.base.theta1 =
       yuLiOptTheta excessCapBenchmarkParams.Pr
@@ -1299,9 +1322,6 @@ private lemma excessCapLiteralState_base_theta2 :
   simp only [excessCapLiteralState, withYuLiTheta_theta2]
   exact congrArg (yuLiOptTheta excessCapBenchmarkParams.Pr)
     (funext fun s ↦ (emissionScenario_withYuLiTheta _ _ s).symm)
-private lemma excessCapLiteralState_Wanchor (j : Fin 5) (t : Fin 4) :
-    excessCapLiteralState.Wanchor j t = (table3Slot (∑ i, table3Orders i j t)).1 := by
-  simp only [excessCapLiteralState, table3AnchoredState_Wanchor]
 
 private lemma isAnchoredSupplyChainFeasible_excessCapLiteralState :
     IsAnchoredSupplyChainFeasible excessCapBenchmarkParams excessCapLiteralState := by
@@ -1309,40 +1329,46 @@ private lemma isAnchoredSupplyChainFeasible_excessCapLiteralState :
   have htruck : IsAnchoredTruckFeasible excessCapBenchmarkParams excessCapLiteralState := by
     rw [isAnchoredTruckFeasible_iff]
     refine ⟨fun j t ↦ ?_, fun j t ↦ ?_⟩
-    · rw [excessCapLiteralState_base_x, excessCapLiteralState_Wanchor, hM]
+    · simp only [excessCapLiteralState, withYuLiTheta_x, table3AnchoredState_base_x,
+        table3AnchoredState_Wanchor, hM]
       exact (table3Slot_spec (table3Orders_load_mem_Icc j t).1
         (table3Orders_load_mem_Icc j t).2).2
-    · rw [excessCapLiteralState_Wanchor, excessCapLiteralState_base_q]
+    · simp only [excessCapLiteralState, table3AnchoredState_Wanchor, withYuLiTheta_q,
+        table3AnchoredState_base_q]
       exact (table3Slot_spec (table3Orders_load_mem_Icc j t).1
         (table3Orders_load_mem_Icc j t).2).1
+  have htruckUnfold :=
+    (isAnchoredTruckFeasible_iff excessCapBenchmarkParams excessCapLiteralState).mp htruck
   have hnonneg : IsDecisionNonneg excessCapLiteralState.base := by
     rw [isDecisionNonneg_iff]
-    refine ⟨fun i j t ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_,
-      fun _ ↦ ?_, fun t ↦ ?_, fun s i j t ↦ ?_, fun s i j t ↦ ?_,
-      fun j t k n ↦ (htruck.2 j t).2.1 k n⟩
-    · rw [excessCapLiteralState_base_x]; exact table3Orders_nonneg i j t
-    · rw [excessCapLiteralState_base_r]; exact le_rfl
-    · rw [excessCapLiteralState_base_b]; exact le_rfl
-    · rw [excessCapLiteralState_base_alpha]; exact le_rfl
-    · rw [excessCapLiteralState_base_beta]
-      exact le_trans (le_max_left 0 _) (Finset.le_sup' (fun s ↦ max 0
-        (periodEmission excessCapBenchmarkParams table3AnchoredState.base t s -
-          excessCapBenchmarkParams.CAP t)) (Finset.mem_univ (0 : Fin 3)))
-    · rw [excessCapLiteralState_base_deltaPos]
-      split_ifs <;> [exact le_max_right _ _; exact le_rfl]
-    · rw [excessCapLiteralState_base_deltaNeg]
-      split_ifs <;> [exact le_max_right _ _; exact le_rfl]
+    refine ⟨fun i j t ↦ by simp [excessCapLiteralState, table3Orders_nonneg i j t],
+      fun _ _ ↦ by simp [excessCapLiteralState],
+      fun _ _ ↦ by simp [excessCapLiteralState],
+      fun _ ↦ by simp [excessCapLiteralState],
+      fun t ↦ by
+        simp only [excessCapLiteralState, withYuLiTheta_beta]
+        exact le_trans (le_max_left 0 _) (Finset.le_sup' (fun s ↦ max 0
+          (periodEmission excessCapBenchmarkParams table3AnchoredState.base t s -
+            excessCapBenchmarkParams.CAP t)) (Finset.mem_univ (0 : Fin 3))),
+      fun s i j t ↦ by
+        simp only [excessCapLiteralState, withYuLiTheta_deltaPos]
+        split_ifs <;> [exact le_max_right _ _; exact le_rfl],
+      fun s i j t ↦ by
+        simp only [excessCapLiteralState, withYuLiTheta_deltaNeg]
+        split_ifs <;> [exact le_max_right _ _; exact le_rfl],
+      fun j t k n ↦ by
+        simpa [excessCapLiteralState] using
+          ((isAnchoredTruckSlot_iff _ _).mp (htruckUnfold.2 j t)).2.1 k n⟩
   have hcap : IsCapFeasible excessCapBenchmarkParams excessCapLiteralState.base := by
     rw [isCapFeasible_iff]; intro t s
     have hpe : periodEmission excessCapBenchmarkParams excessCapLiteralState.base t s =
         periodEmission excessCapBenchmarkParams table3AnchoredState.base t s := by
-      simp only [periodEmission_def, excessCapLiteralState_base_q, excessCapLiteralState_base_x,
-        table3AnchoredState_base_q, table3AnchoredState_base_x]
-    have ha : excessCapLiteralState.base.alpha t = 0 := by
-      simp [excessCapLiteralState_base_alpha]
+      simp only [periodEmission_def, excessCapLiteralState, withYuLiTheta_q,
+        table3AnchoredState_base_q, withYuLiTheta_x, table3AnchoredState_base_x]
+    have ha : excessCapLiteralState.base.alpha t = 0 := by simp [excessCapLiteralState]
     have hle : periodEmission excessCapBenchmarkParams table3AnchoredState.base t s -
         excessCapBenchmarkParams.CAP t ≤ excessCapLiteralState.base.beta t := by
-      rw [excessCapLiteralState_base_beta]
+      simp only [excessCapLiteralState, withYuLiTheta_beta]
       exact le_trans (le_max_right 0 _) (Finset.le_sup' (fun s' ↦ max 0
         (periodEmission excessCapBenchmarkParams table3AnchoredState.base t s' -
           excessCapBenchmarkParams.CAP t)) (Finset.mem_univ s))
@@ -1351,23 +1377,24 @@ private lemma isAnchoredSupplyChainFeasible_excessCapLiteralState :
     rw [isInventoryBalanced_iff_discrepancy]; intro i t s
     have hdisc : inventoryDiscrepancy excessCapBenchmarkParams excessCapLiteralState.base s i t =
         inventoryDiscrepancy excessCapBenchmarkParams table3AnchoredState.base s i t := by
-      simp only [inventoryDiscrepancy_def, excessCapLiteralState_base_x,
-        excessCapLiteralState_base_r, excessCapLiteralState_base_b,
-        table3AnchoredState_base_x, table3AnchoredState_base_r, table3AnchoredState_base_b]
+      simp only [inventoryDiscrepancy_def, excessCapLiteralState, withYuLiTheta_x,
+        table3AnchoredState_base_x, withYuLiTheta_r, table3AnchoredState_base_r, withYuLiTheta_b,
+        table3AnchoredState_base_b]
     have hsumPos : ∑ j : Fin 5, excessCapLiteralState.base.deltaPos s i j t =
         max (inventoryDiscrepancy excessCapBenchmarkParams table3AnchoredState.base s i t) 0 := by
-      simp [excessCapLiteralState_base_deltaPos, Finset.sum_ite_eq']
+      simp [excessCapLiteralState, Finset.sum_ite_eq']
     have hsumNeg : ∑ j : Fin 5, excessCapLiteralState.base.deltaNeg s i j t =
         max (-inventoryDiscrepancy excessCapBenchmarkParams table3AnchoredState.base s i t) 0 := by
-      simp [excessCapLiteralState_base_deltaNeg, Finset.sum_ite_eq']
+      simp [excessCapLiteralState, Finset.sum_ite_eq']
     rw [hdisc, hsumPos, hsumNeg]
     rcases le_total 0
         (inventoryDiscrepancy excessCapBenchmarkParams table3AnchoredState.base s i t) with
       hge | hle
     · rw [max_eq_left hge, max_eq_right (neg_nonpos.mpr hge), sub_zero]
     · rw [max_eq_right hle, max_eq_left (neg_nonneg.mpr hle), zero_sub, neg_neg]
-  refine ⟨⟨hnonneg, ?_, ?_, hcap, ⟨fun _ ↦ by rw [excessCapLiteralState_base_tau],
-    fun _ ↦ by rw [excessCapLiteralState_base_phi]⟩, hbal⟩, htruck⟩
+  rw [isAnchoredSupplyChainFeasible_iff, isCoreConstraintFeasible_iff, isPriceDetected_iff]
+  refine ⟨⟨hnonneg, ?_, ?_, hcap, ⟨fun _ ↦ by simp [excessCapLiteralState],
+    fun _ ↦ by simp [excessCapLiteralState]⟩, hbal⟩, htruck⟩
   · rw [excessCapLiteralState_base_theta1]; exact isYuLiAux_yuLiOptTheta _ _
   · rw [excessCapLiteralState_base_theta2]; exact isYuLiAux_yuLiOptTheta _ _
 
@@ -1398,24 +1425,19 @@ theorem repaired_excessCap_swapped_and_literal_equivalence :
     (isSwappedAnchoredFeasible_iff_isAnchoredSupplyChainFeasible_swap
       excessCapBenchmarkParams excessCapSwappedState).mpr (hswap_id ▸ hlit)
   have hx : excessCapSwappedState.base.x = table3Orders := by
-    rw [show excessCapSwappedState = swapAnchoredCarbonRoles excessCapLiteralState from rfl,
-      swapAnchoredCarbonRoles_base, swapCarbonRoles_x, excessCapLiteralState_base_x]
+    simp [excessCapSwappedState, excessCapLiteralState]
   have hbeta0 : ∀ t, excessCapSwappedState.base.beta t = 0 := fun t ↦ by
-    rw [show excessCapSwappedState = swapAnchoredCarbonRoles excessCapLiteralState from rfl,
-      swapAnchoredCarbonRoles_base, swapCarbonRoles_beta, excessCapLiteralState_base_alpha]; rfl
+    simp [excessCapSwappedState, excessCapLiteralState]
   have hex : excessCapBenchmarkParams.CAP 1 <
       periodEmission excessCapBenchmarkParams table3AnchoredState.base 1 2 :=
     excessCapBenchmarkParams_periodEmission_gt_cap table3AnchoredState_base_x fun j k ↦ by
-      rw [← show excessCapLiteralState.base.q j 1 = table3AnchoredState.base.q j 1 by
-        rw [excessCapLiteralState_base_q, table3AnchoredState_base_q]]
-      exact (hlit.core.isDecisionNonneg.q_isBinary j 1 k 1).nonneg
+      simp [table3AnchoredState_base_q]
+  have ha_eq : excessCapSwappedState.base.alpha 1 = excessCapLiteralState.base.beta 1 := by
+    simp [excessCapSwappedState]
   have halpha_pos : 0 < excessCapSwappedState.base.alpha 1 := by
-    have ha : excessCapSwappedState.base.alpha 1 = excessCapLiteralState.base.beta 1 := by
-      rw [show excessCapSwappedState = swapAnchoredCarbonRoles excessCapLiteralState from rfl,
-        swapAnchoredCarbonRoles_base, swapCarbonRoles_alpha]
     have hle : periodEmission excessCapBenchmarkParams table3AnchoredState.base 1 2 -
         excessCapBenchmarkParams.CAP 1 ≤ excessCapSwappedState.base.alpha 1 := by
-      rw [ha, excessCapLiteralState_base_beta]
+      rw [ha_eq]; simp only [excessCapLiteralState, withYuLiTheta_beta]
       exact le_trans (le_max_right 0 _) (Finset.le_sup' (fun s ↦ max 0
         (periodEmission excessCapBenchmarkParams table3AnchoredState.base 1 s -
           excessCapBenchmarkParams.CAP 1)) (Finset.mem_univ (2 : Fin 3)))
@@ -1423,11 +1445,11 @@ theorem repaired_excessCap_swapped_and_literal_equivalence :
   have hnot_cap : ¬ IsCapFeasible excessCapBenchmarkParams excessCapSwappedState.base :=
     (not_isCapFeasible_excessCap_of_beta_zero hx hswapped_feas.1.1 (hbeta0 1)).1
   have hbeta_lit_pos : 0 < (swapAnchoredCarbonRoles excessCapSwappedState).base.beta 1 := by
-    rw [hswap_id]; exact halpha_pos
+    rw [hswap_id, ← ha_eq]; exact halpha_pos
   have hphi_pos : ∀ t : Fin 4, 0 < excessCapLiteralState.base.phi t := fun t ↦ by
     have hsp : excessCapBenchmarkParams.SP t = ![(4005 : ℝ), 4010, 4015] := by
       rw [show excessCapBenchmarkParams.SP t = table2Params.SP t from rfl, table2Params_SP]
-    rw [excessCapLiteralState_base_phi, minSellerPrice_def, hsp]
+    simp only [excessCapLiteralState, withYuLiTheta_phi, minSellerPrice_def, hsp]
     refine lt_of_lt_of_le (by norm_num : (0 : ℝ) < 4005)
       ((Finset.le_inf'_iff _ _).mpr fun m _ ↦ ?_)
     fin_cases m <;> norm_num
@@ -1438,16 +1460,13 @@ theorem repaired_excessCap_swapped_and_literal_equivalence :
     intro s; rw [hswap_id, costScenario_eq_operationalCost_add_trading]
     have ha0 : ∑ t : Fin 4, excessCapLiteralState.base.alpha t *
         excessCapLiteralState.base.tau t = 0 :=
-      Finset.sum_eq_zero fun t _ ↦ by rw [excessCapLiteralState_base_alpha]; simp
-    have hnn_term : ∀ t : Fin 4,
-        0 ≤ excessCapLiteralState.base.beta t * excessCapLiteralState.base.phi t := fun t ↦
-      mul_nonneg (hlit.core.isDecisionNonneg.beta_nonneg t) (hphi_pos t).le
-    have h1_pos : 0 < excessCapLiteralState.base.beta 1 * excessCapLiteralState.base.phi 1 :=
-      mul_pos halpha_pos (hphi_pos 1)
-    have hsum_pos : 0 < ∑ t : Fin 4, excessCapLiteralState.base.beta t *
-        excessCapLiteralState.base.phi t :=
-      lt_of_lt_of_le h1_pos (Finset.single_le_sum (fun t _ ↦ hnn_term t)
-        (Finset.mem_univ (1 : Fin 4)))
+      Finset.sum_eq_zero fun t _ ↦ by simp [excessCapLiteralState]
+    have hsum_pos : 0 < ∑ t : Fin 4,
+        excessCapLiteralState.base.beta t * excessCapLiteralState.base.phi t :=
+      lt_of_lt_of_le (mul_pos (ha_eq ▸ halpha_pos) (hphi_pos 1))
+        (Finset.single_le_sum (fun t _ ↦
+          mul_nonneg (hlit.core.isDecisionNonneg.beta_nonneg t) (hphi_pos t).le)
+          (Finset.mem_univ (1 : Fin 4)))
     linarith
   refine ⟨hx, ⟨halpha_pos, hbeta0⟩, hswapped_feas, hnot_cap, hswap_id ▸ hlit,
     hbeta_lit_pos, hcost_lt, ?_⟩

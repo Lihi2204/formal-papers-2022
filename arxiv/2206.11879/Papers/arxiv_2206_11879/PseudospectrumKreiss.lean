@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikashkali Midya, "Topological directed
-   amplification", arXiv:2206.11879 (v1), https://arxiv.org/abs/2206.11879, DOI:
+   amplification", arXiv:2206.11879 (v2), https://arxiv.org/abs/2206.11879, DOI:
    https://doi.org/10.1103/PhysRevA.106.053513. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -36,7 +36,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 
 Formalization of Sections III (pseudospectrum and Kreiss matrix bounds, lines 174–199) and IV
 (SVD optimal initial condition and left-edge non-amplification, lines 203–207, Figs. 1(c)–(d),
-2, and 3) of Bikashkali Midya, *Topological directed amplification* (`arXiv:2206.11879v1`,
+2, and 3) of Bikashkali Midya, *Topological directed amplification* (`arXiv:2206.11879v2`,
 Physical Review A 106, 053513, 2022), proved under standard Lean axioms:
 
 1. **Open vs. closed pseudospectrum, convergence, and boundary erratum**: perturbation
@@ -63,7 +63,7 @@ Physical Review A 106, 053513, 2022), proved under standard Lean axioms:
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2206.11879v1`):
+- `manuscript.tex` (`arXiv:2206.11879v2`):
   - Section III, lines 174–181 & Fig. 1(c)–(d): `mem_pseudospectrum_hatanoNelson_iff_pert`,
     `spectrum_subset_pseudospectrum_hatanoNelson`, `iInter_pseudospectrum_hatanoNelson`,
     `exists_pos_forall_mem_pseudospectrum_exists_norm_sub_lt`,

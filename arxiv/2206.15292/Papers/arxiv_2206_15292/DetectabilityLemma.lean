@@ -19,7 +19,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 /-!
 # Stronger Detectability Lemma
 
-This module formalizes Section 3 of Zhu, Li, and Chen (`arXiv:2206.15292v1`)
+This module formalizes Section 3 of Zhu, Li, and Chen (`arXiv:2206.15292v3`)
 under standard Lean axioms: the detectability parameters `\mathcal{A}_k`, `g_k`, `g`, `s`,
 `\zeta_j`, `\zeta`, and `\tilde{g}`; the improved detectability lemma and its unconditional energy
 form; the orthogonal-complement detectability chain; the reduced complement projectors `\bar{Q}_k`
@@ -51,27 +51,25 @@ commuting ground-state boundary counterexample.
 
 ## Source correspondence
 
-- `\label{lem:DL}`, `\label{eq:scrAkgk}`
-  (`EVGS.tex`): `nonCommuteBefore`, `nonCommuteBeforeCount`,
+- Lemma 1 (`EVGS.tex:624-635`): `nonCommuteBefore`, `nonCommuteBeforeCount`,
   `nonCommuteDegree`, `maxNonUnitSingular`, `detectabilityZetaAt`, `detectabilityZeta`,
   `detectabilityTildeG`, `detectability_lemma_zeta`, `detectability_lemma`.
-- `\label{eq:DLO}` (`EVGS.tex`): `detectability_orth_groundSpace`.
-- `\label{lem:DLnorm}`, `\label{eq:DLnorm}` (`EVGS.tex`):
+- Section 3.1 (`EVGS.tex:640-650`): `detectability_orth_groundSpace`.
+- Lemma 2 (`EVGS.tex:654-665`):
   `reducedComplementProj`, `isOrthProj_reducedComplementProj`, `reducedComplementProj_eq_sub`,
   `norm_sq_prod_reducedComplementProj_le`, `norm_sq_prod_coarseComplementProj_le`.
-- `\label{sec:lem:DLproof}`, `\label{eq:DLproof}`
-  (`EVGS.tex`): `detectabilitySuffix`,
+- Section 3.2 (`EVGS.tex:671-723`): `detectabilitySuffix`,
   `norm_proj_detectability_le`, `norm_sq_proj_detectability_le`, `detectability_energy_le`.
 
 ## Formalization Notes
 
-In Lemma 1 (`\label{lem:DL}`, Eq. `\label{eq:DL}` of `arXiv:2206.15292v1`), dividing the proved
+In Lemma 1 (`EVGS.tex:624-635` of `arXiv:2206.15292v3`), dividing the proved
 unconditional inequality `(ε_φ + ζ) ‖φ‖² ≤ ζ` by `ε_φ + ζ` requires `0 < ε_φ + ζ` (and `0 < ε_φ`
 for the full four-step chain when `ζ = g̃ = g = 0`): if `ψ` is a normalized zero-energy ground
 state of commuting projectors (for example `q = 1`, `P_0 = |0⟩⟨0|`, `ψ = |1⟩` on `ℂ²`), then
-`φ = ψ ≠ 0` has `‖φ‖² = 1` while `ε_φ = 0` and `ζ = g̃ = g = 0`, so every denominator in Eq. (9)
+`φ = ψ ≠ 0` has `‖φ‖² = 1` while `ε_φ = 0` and `ζ = g̃ = g = 0`, so every denominator in Lemma 1
 vanishes (`exists_commuting_groundState_detectability_boundary`). Requiring `0 < ε_φ` (automatic
-whenever `φ` has positive energy, as in Eq. `\label{eq:DLO}` and Lemma 2 where `ε_φ ≥ γ > 0`)
+whenever `φ` has positive energy, as in `EVGS.tex:640-650` and Lemma 2 where `ε_φ ≥ γ > 0`)
 makes all four denominators strictly positive (`detectability_lemma`).
 -/
 
@@ -136,7 +134,7 @@ theorem nonCommuteDegree_eq_nonCommuteIndex [CompleteSpace H] {q : ℕ}
     (ham : FrustrationFreeHam (Fin q) H) :
     nonCommuteDegree ham.proj = ham.nonCommuteIndex := by
   classical
-  rw [nonCommuteDegree, nonCommuteIndex_eq_sup]
+  rw [nonCommuteDegree, ham.nonCommuteIndex_def]
   congr 1 with j
   apply congrArg Finset.card
   ext k
@@ -950,7 +948,7 @@ private lemma spectralGap_def {ι : Type*} [Fintype ι] (ham : FrustrationFreeHa
 theorem FrustrationFreeHam.reindex_spectralGap {α ι : Type*} [Fintype α] [Fintype ι]
     (ham : FrustrationFreeHam ι H) (e : α ≃ ι) :
     (ham.reindex e).spectralGap = ham.spectralGap := by
-  rw [spectralGap_def, spectralGap_def, FrustrationFreeHam.reindex_op]
+  rw [spectralGap_def, spectralGap_def, ham.reindex_op e]
 
 /-- Reindexing preserves the non-commutation index `ham.nonCommuteIndex`. -/
 @[simp]
@@ -1183,15 +1181,13 @@ noncomputable def reducedComplementProj {ι : Type*} [Fintype ι]
 /-- Definitional unfolding of `reducedComplementProj`. -/
 lemma reducedComplementProj_def {ι : Type*} [Fintype ι] (ham : FrustrationFreeHam ι H) :
     reducedComplementProj ham = fun k ↦
-      (1 - ham.groundProjector) * (1 - ham.proj k) * (1 - ham.groundProjector) := by
-  rfl
+      (1 - ham.groundProjector) * (1 - ham.proj k) * (1 - ham.groundProjector) := by rfl
 
 /-- Evaluation of `reducedComplementProj ham k`. -/
 @[simp]
 theorem reducedComplementProj_apply {ι : Type*} [Fintype ι] (ham : FrustrationFreeHam ι H)
     (k : ι) : reducedComplementProj ham k =
-      (1 - ham.groundProjector) * (1 - ham.proj k) * (1 - ham.groundProjector) := by
-  rfl
+      (1 - ham.groundProjector) * (1 - ham.proj k) * (1 - ham.groundProjector) := by rfl
 
 private lemma groundProjector_mul_proj {ι : Type*} [Fintype ι]
     (ham : FrustrationFreeHam ι H) (k : ι) :

@@ -66,11 +66,12 @@ bases example, and Complete Sets of Commuting Observables) of `arXiv:2208.00384v
 - `Papers.arxiv_2208_00384.simulEigenSubspace`,
   `Papers.arxiv_2208_00384.simulEigenSubspace_le_ker_commutator`,
   `Papers.arxiv_2208_00384.simulEigenSubspace_eq_ker_commutator`,
+  `Papers.arxiv_2208_00384.simulEigenSubspace_eq_ker_commutator_iff`,
   `Papers.arxiv_2208_00384.simulEigenSubspace_ne_ker_commutator_counterexample`,
   `Papers.arxiv_2208_00384.simulEigenSubspace_eq_top_iff_commute`:
   simultaneous eigenspace `\mathcal{SE}`, relation to `LinearMap.ker (F * G - G * F)`,
-  counterexample without invariance, and characterization of commutativity for self-adjoint
-  operators.
+  necessary-and-sufficient invariance characterization, counterexample without invariance, and
+  characterization of commutativity for self-adjoint operators.
 - `Papers.arxiv_2208_00384.AreConjugateObservables`,
   `Papers.arxiv_2208_00384.not_mem_eigenspace_of_conjugate`,
   `Papers.arxiv_2208_00384.stdBasisZMod2`, `Papers.arxiv_2208_00384.conjBasisZMod2`,
@@ -79,9 +80,12 @@ bases example, and Complete Sets of Commuting Observables) of `arXiv:2208.00384v
   conjugate bases example on `Fin 4 → ZMod 2`.
 - `Papers.arxiv_2208_00384.IsCSCO`,
   `Papers.arxiv_2208_00384.isCSCO_iff_forall_jointEigenspace_finrank_eq_one`,
+  `Papers.arxiv_2208_00384.iSup_jointEigenspace_eq_top_of_isSymmetric`,
+  `Papers.arxiv_2208_00384.isCSCO_iff_of_isSymmetric`,
   `Papers.arxiv_2208_00384.exists_smul_eq_of_isCSCO`:
-  Complete Sets of Commuting Observables (CSCOs) and uniqueness of simultaneous eigenvectors up to
-  nonzero scalar multiples.
+  Complete Sets of Commuting Observables (CSCOs), simultaneous diagonalizability of commuting
+  self-adjoint observables, and uniqueness of simultaneous eigenvectors up to nonzero scalar
+  multiples.
 
 ## Source correspondence
 
@@ -93,7 +97,8 @@ bases example, and Complete Sets of Commuting Observables) of `arXiv:2208.00384v
     `finrank_tensorProduct_of_basis`, and `blockPowersetSubspace`.
   - Section 7.1 (`\subsection{Commuting and non-commuting observables}`), Proposition 1, Table 8:
     `simulEigenSubspace`, `simulEigenSubspace_le_ker_commutator`,
-    `simulEigenSubspace_eq_ker_commutator`, `simulEigenSubspace_ne_ker_commutator_counterexample`,
+    `simulEigenSubspace_eq_ker_commutator`, `simulEigenSubspace_eq_ker_commutator_iff`,
+    `simulEigenSubspace_ne_ker_commutator_counterexample`,
     `simulEigenSubspace_eq_top_iff_commute`, `AreConjugateObservables`,
     `not_mem_eigenspace_of_conjugate`, `stdBasisZMod2`, `conjBasisZMod2`,
     `disjoint_stdBasis_conjBasis_ray`, and `IsCSCO`.
@@ -103,20 +108,26 @@ bases example, and Complete Sets of Commuting Observables) of `arXiv:2208.00384v
 - Section 7.1, Proposition 1 (`\mathcal{SE} = \ker([F, G])`): the proof in `arXiv:2208.00384v1`
   restricts `F` and `G` to `\ker([F, G])`, which requires `\ker([F, G])` to be invariant under
   both `F` and `G`. In general, `\ker([F, G])` need not be `F`- or `G`-invariant when `F` and `G`
-  do not commute (for example, on `ℝ³` with `F = [[0, 1, 0], [1, 0, 1], [0, 1, 0]]` and
+  do not commute (for example, on `ℝ³` or `ℂ³` with `F = [[0, 1, 0], [1, 0, 1], [0, 1, 0]]` and
   `G = diag(1, 0, -1)`, `\ker([F, G]) = span{(1, 0, 1)}` is not `G`-invariant and `\mathcal{SE} = 0`
   is strictly smaller than `\ker([F, G])`; formalized in
-  `simulEigenSubspace_ne_ker_commutator_counterexample`). The equality `\mathcal{SE} = \ker([F, G])`
-  holds under the invariance hypotheses
-  `∀ x ∈ LinearMap.ker (F * G - G * F), F x ∈ LinearMap.ker (F * G - G * F)` and
-  `∀ x ∈ LinearMap.ker (F * G - G * F), G x ∈ LinearMap.ker (F * G - G * F)` (formalized in
-  `simulEigenSubspace_eq_ker_commutator`), while the inclusion `\mathcal{SE} ≤ \ker([F, G])` holds
+  `simulEigenSubspace_ne_ker_commutator_counterexample` and
+  `simulEigenSubspace_ne_ker_commutator_counterexample_complex`). The equality
+  `\mathcal{SE} = \ker([F, G])` holds if and only if `\ker([F, G])` is invariant under both `F`
+  and `G` (formalized in `simulEigenSubspace_eq_ker_commutator` and
+  `simulEigenSubspace_eq_ker_commutator_iff`), while `\mathcal{SE} ≤ \ker([F, G])` holds
   unconditionally (`simulEigenSubspace_le_ker_commutator`) and the commutativity equivalence
   `\mathcal{SE} = ⊤ ↔ Commute F G` holds without extra hypotheses
   (`simulEigenSubspace_eq_top_iff_commute`).
+- Section 7.1, Complete Sets of Commuting Observables (`IsCSCO`, lines 1342–1346): `IsCSCO`
+  requires pairwise commutativity, joint-eigenspace spanning (`⨆ lam, jointEigenspace F lam = ⊤`,
+  matching the paper's setting where each observable admits a direct-sum decomposition of `V` into
+  eigenspaces), and 1-dimensionality of every nonzero joint eigenspace. For commuting self-adjoint
+  observables on a finite-dimensional inner product space, the spanning condition holds
+  automatically (`iSup_jointEigenspace_eq_top_of_isSymmetric`).
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped TensorProduct
@@ -136,8 +147,8 @@ noncomputable def setSubspace (b : Module.Basis U 𝕜 V) (S : Finset U) : Submo
 
 /-- Definitional unfolding of `setSubspace`. -/
 theorem setSubspace_def (b : Module.Basis U 𝕜 V) (S : Finset U) :
-    setSubspace b S = Submodule.span 𝕜 (b '' (S : Set U)) :=
-  rfl
+    setSubspace b S = Submodule.span 𝕜 (b '' (S : Set U)) := by
+  unfold setSubspace; rfl
 
 private theorem finsupp_sum_apply {ι α M : Type*} [AddCommMonoid M]
     (s : Finset ι) (f : ι → α →₀ M) (a : α) :
@@ -222,8 +233,8 @@ noncomputable def attrOperator (b : Module.Basis U 𝕜 V) (f : U → 𝕜) : Mo
 
 /-- Definitional unfolding of `attrOperator`. -/
 theorem attrOperator_def (b : Module.Basis U 𝕜 V) (f : U → 𝕜) :
-    attrOperator b f = b.constr 𝕜 fun u ↦ f u • b u :=
-  rfl
+    attrOperator b f = b.constr 𝕜 fun u ↦ f u • b u := by
+  unfold attrOperator; rfl
 
 /-- `attrOperator b f` acts on each basis vector `b u` by scaling by `f u`. -/
 @[simp]
@@ -296,8 +307,8 @@ noncomputable def setProj [DecidableEq U] (b : Module.Basis U 𝕜 V) (S : Finse
 
 /-- Definitional unfolding of `setProj`. -/
 theorem setProj_def [DecidableEq U] (b : Module.Basis U 𝕜 V) (S : Finset U) :
-    setProj b S = attrOperator b (fun u ↦ if u ∈ S then 1 else 0) :=
-  rfl
+    setProj b S = attrOperator b (fun u ↦ if u ∈ S then 1 else 0) := by
+  unfold setProj; rfl
 
 /-- `setProj b S` fixes `b u` for `u ∈ S` and annihilates `b u` for `u ∉ S`. -/
 @[simp]
@@ -513,8 +524,8 @@ def simulEigenSubspace {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module �
 theorem simulEigenSubspace_def {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
     (F G : Module.End 𝕜 V) :
     simulEigenSubspace F G =
-      ⨆ (lam : 𝕜) (mu : 𝕜), Module.End.eigenspace F lam ⊓ Module.End.eigenspace G mu :=
-  rfl
+      ⨆ (lam : 𝕜) (mu : 𝕜), Module.End.eigenspace F lam ⊓ Module.End.eigenspace G mu := by
+  unfold simulEigenSubspace; rfl
 
 /-- `simulEigenSubspace` is symmetric in `F` and `G`. -/
 theorem simulEigenSubspace_comm {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
@@ -609,6 +620,46 @@ theorem simulEigenSubspace_eq_ker_commutator {𝕜 V : Type*} [RCLike 𝕜] [Nor
     le_iSup₂_of_le lam mu le_rfl
   exact hle (Submodule.mem_inf.2 ⟨hF_eig, hG_eig⟩)
 
+/-- `simulEigenSubspace F G` is invariant under `F`. -/
+theorem simulEigenSubspace_invt_left {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
+    (F G : Module.End 𝕜 V) {v : V} (hv : v ∈ simulEigenSubspace F G) :
+    F v ∈ simulEigenSubspace F G := by
+  have hmap : (simulEigenSubspace F G).map F ≤ simulEigenSubspace F G := by
+    rw [simulEigenSubspace_def, Submodule.map_le_iff_le_comap]
+    refine iSup₂_le fun lam mu w hw ↦ ?_
+    rw [Submodule.mem_comap]
+    have hle : Module.End.eigenspace F lam ⊓ Module.End.eigenspace G mu ≤
+        simulEigenSubspace F G :=
+      le_iSup₂_of_le lam mu le_rfl
+    rw [Submodule.mem_inf, Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff] at hw
+    refine hle (Submodule.mem_inf.2
+      ⟨Module.End.mem_eigenspace_iff.2 ?_, Module.End.mem_eigenspace_iff.2 ?_⟩)
+    · rw [hw.1, map_smul, hw.1]
+    · rw [hw.1, map_smul, hw.2, smul_comm]
+  exact hmap ⟨v, hv, rfl⟩
+
+/-- `simulEigenSubspace F G` is invariant under `G`. -/
+theorem simulEigenSubspace_invt_right {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
+    (F G : Module.End 𝕜 V) {v : V} (hv : v ∈ simulEigenSubspace F G) :
+    G v ∈ simulEigenSubspace F G := by
+  rw [simulEigenSubspace_comm] at hv ⊢
+  exact simulEigenSubspace_invt_left G F hv
+
+/-- Necessary and sufficient condition for Proposition 1 of Section 7.1: for self-adjoint
+operators `F, G` on a finite-dimensional inner product space `V`,
+`simulEigenSubspace F G = LinearMap.ker (F * G - G * F)` holds iff
+`LinearMap.ker (F * G - G * F)` is invariant under both `F` and `G`. -/
+theorem simulEigenSubspace_eq_ker_commutator_iff {𝕜 V : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+    {F G : Module.End 𝕜 V} (hF : F.IsSymmetric) (hG : G.IsSymmetric) :
+    simulEigenSubspace F G = LinearMap.ker (F * G - G * F) ↔
+      (∀ x ∈ LinearMap.ker (F * G - G * F), F x ∈ LinearMap.ker (F * G - G * F)) ∧
+        (∀ x ∈ LinearMap.ker (F * G - G * F), G x ∈ LinearMap.ker (F * G - G * F)) :=
+  ⟨fun heq ↦
+    ⟨fun _ hx ↦ by rw [← heq] at hx ⊢; exact simulEigenSubspace_invt_left F G hx,
+     fun _ hx ↦ by rw [← heq] at hx ⊢; exact simulEigenSubspace_invt_right F G hx⟩,
+   fun h ↦ simulEigenSubspace_eq_ker_commutator hF hG h.1 h.2⟩
+
 /-- Counterexample to the unguarded equality `\mathcal{SE} = \ker([F, G])` in Section 7.1,
 Proposition 1: on `EuclideanSpace ℝ (Fin 3)`, the self-adjoint operators
 `F(x₀, x₁, x₂) = (x₁, x₀ + x₂, x₁)` and `G(x₀, x₁, x₂) = (x₀, 0, -x₂)` satisfy
@@ -690,6 +741,87 @@ theorem simulEigenSubspace_ne_ker_commutator_counterexample :
   have hw0 := congrArg (fun z : EuclideanSpace ℝ (Fin 3) ↦ z.ofLp 0) hw_ker
   simp [w] at hw0
 
+/-- Complex Hilbert-space variant of the counterexample to the unguarded equality
+`\mathcal{SE} = \ker([F, G])` in Section 7.1, Proposition 1, on `EuclideanSpace ℂ (Fin 3)`. -/
+theorem simulEigenSubspace_ne_ker_commutator_counterexample_complex :
+    ∃ (F G : Module.End ℂ (EuclideanSpace ℂ (Fin 3))),
+      F.IsSymmetric ∧ G.IsSymmetric ∧
+        simulEigenSubspace F G ≠ LinearMap.ker (F * G - G * F) := by
+  let F : Module.End ℂ (EuclideanSpace ℂ (Fin 3)) :=
+    { toFun := fun x ↦ WithLp.toLp 2 ![x.ofLp 1, x.ofLp 0 + x.ofLp 2, x.ofLp 1]
+      map_add' := fun x y ↦ by
+        ext i
+        fin_cases i <;> simp
+        ring
+      map_smul' := fun c x ↦ by
+        ext i
+        fin_cases i <;> simp
+        ring }
+  let G : Module.End ℂ (EuclideanSpace ℂ (Fin 3)) :=
+    { toFun := fun x ↦ WithLp.toLp 2 ![x.ofLp 0, 0, -x.ofLp 2]
+      map_add' := fun x y ↦ by
+        ext i
+        fin_cases i <;> simp
+        ring
+      map_smul' := fun c x ↦ by
+        ext i
+        fin_cases i <;> simp }
+  have hF : F.IsSymmetric := by
+    intro x y
+    simp [F, PiLp.inner_apply, Fin.sum_univ_three]
+    ring
+  have hG : G.IsSymmetric := by
+    intro x y
+    simp [G, PiLp.inner_apply, Fin.sum_univ_three]
+  have hSE : simulEigenSubspace F G = ⊥ := by
+    rw [eq_bot_iff]
+    refine iSup₂_le fun lam mu v hv ↦ ?_
+    rw [Submodule.mem_inf, Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff] at hv
+    rw [Submodule.mem_bot]
+    have hF0 : v.ofLp 1 = lam * v.ofLp 0 := by
+      simpa [F] using congrArg (fun z : EuclideanSpace ℂ (Fin 3) ↦ z.ofLp 0) hv.1
+    have hF1 : v.ofLp 0 + v.ofLp 2 = lam * v.ofLp 1 := by
+      simpa [F] using congrArg (fun z : EuclideanSpace ℂ (Fin 3) ↦ z.ofLp 1) hv.1
+    have hG0 : v.ofLp 0 = mu * v.ofLp 0 := by
+      simpa [G] using congrArg (fun z : EuclideanSpace ℂ (Fin 3) ↦ z.ofLp 0) hv.2
+    have hG1 : (0 : ℂ) = mu * v.ofLp 1 := by
+      simpa [G] using congrArg (fun z : EuclideanSpace ℂ (Fin 3) ↦ z.ofLp 1) hv.2
+    have hG2 : -v.ofLp 2 = mu * v.ofLp 2 := by
+      simpa [G] using congrArg (fun z : EuclideanSpace ℂ (Fin 3) ↦ z.ofLp 2) hv.2
+    have hv1 : v.ofLp 1 = 0 := by
+      by_contra h1
+      have hmu : mu = 0 := (mul_eq_zero.1 hG1.symm).resolve_right h1
+      have hv0 : v.ofLp 0 = 0 := by rw [hG0, hmu, zero_mul]
+      exact h1 (by rw [hF0, hv0, mul_zero])
+    have hv02 : v.ofLp 2 = -v.ofLp 0 := by
+      have hsum : v.ofLp 0 + v.ofLp 2 = 0 := by rw [hF1, hv1, mul_zero]
+      exact eq_neg_of_add_eq_zero_right hsum
+    have hv0 : v.ofLp 0 = 0 := by
+      have hneg : v.ofLp 0 = -(mu * v.ofLp 0) := by
+        calc
+          v.ofLp 0 = -v.ofLp 2 := by rw [hv02, neg_neg]
+          _ = mu * v.ofLp 2 := hG2
+          _ = mu * (-v.ofLp 0) := by rw [hv02]
+          _ = -(mu * v.ofLp 0) := by ring
+      have h2 : (2 : ℂ) * v.ofLp 0 = 0 := by
+        calc
+          (2 : ℂ) * v.ofLp 0 = v.ofLp 0 + v.ofLp 0 := by ring
+          _ = mu * v.ofLp 0 + -(mu * v.ofLp 0) := congrArg₂ (· + ·) hG0 hneg
+          _ = 0 := add_neg_cancel _
+      exact (mul_eq_zero.1 h2).resolve_left (by norm_num)
+    have hv2 : v.ofLp 2 = 0 := by rw [hv02, hv0, neg_zero]
+    ext i
+    fin_cases i <;> simp [hv0, hv1, hv2]
+  refine ⟨F, G, hF, hG, fun heq ↦ ?_⟩
+  let w : EuclideanSpace ℂ (Fin 3) := WithLp.toLp 2 ![1, 0, 1]
+  have hw_ker : w ∈ LinearMap.ker (F * G - G * F) := by
+    rw [LinearMap.mem_ker]
+    ext i
+    fin_cases i <;> simp [F, G, w, mul_apply_eq_comp]
+  rw [← heq, hSE, Submodule.mem_bot] at hw_ker
+  have hw0 := congrArg (fun z : EuclideanSpace ℂ (Fin 3) ↦ z.ofLp 0) hw_ker
+  simp [w] at hw0
+
 /-- Two self-adjoint operators `F, G` on a finite-dimensional inner product space `V` commute iff
 `simulEigenSubspace F G = ⊤` (Section 7.1 and Table 8 of the source paper). -/
 theorem simulEigenSubspace_eq_top_iff_commute {𝕜 V : Type*} [RCLike 𝕜] [NormedAddCommGroup V]
@@ -716,8 +848,8 @@ def AreConjugateObservables {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Modu
 /-- Definitional unfolding of `AreConjugateObservables`. -/
 theorem areConjugateObservables_def {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
     (F G : Module.End 𝕜 V) :
-    AreConjugateObservables F G = (simulEigenSubspace F G = ⊥) :=
-  rfl
+    AreConjugateObservables F G = (simulEigenSubspace F G = ⊥) := by
+  unfold AreConjugateObservables; rfl
 
 /-- Heisenberg indefiniteness / indeterminacy principle (Section 7.1): if `F` and `G` are
 conjugate observables and `v ≠ 0` is an eigenvector of `F`, then `v` cannot be an eigenvector of
@@ -860,36 +992,131 @@ def jointEigenspace {ι 𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module �
 /-- Definitional unfolding of `jointEigenspace`. -/
 theorem jointEigenspace_def {ι 𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
     (F : ι → Module.End 𝕜 V) (lam : ι → 𝕜) :
-    jointEigenspace F lam = ⨅ a, Module.End.eigenspace (F a) (lam a) :=
-  rfl
+    jointEigenspace F lam = ⨅ a, Module.End.eigenspace (F a) (lam a) := by
+  unfold jointEigenspace; rfl
 
 /-- A family `F : ι → Module.End 𝕜 V` of operators is a *Complete Set of Commuting Observables*
-(CSCO) if the operators pairwise commute and every nonzero simultaneous eigenspace
-`⨅ a, Module.End.eigenspace (F a) (lam a)` has dimension `1` (Section 7.1 and Table 8). -/
+(CSCO) if the operators pairwise commute, their joint eigenspaces span `V`
+(`⨆ lam, jointEigenspace F lam = ⊤`), and every nonzero simultaneous eigenspace
+`jointEigenspace F lam` has dimension `1` (Section 7.1 and Table 8). -/
 def IsCSCO {ι 𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
     (F : ι → Module.End 𝕜 V) : Prop :=
   (∀ a b, Commute (F a) (F b)) ∧
-    ∀ lam : ι → 𝕜, jointEigenspace F lam ≠ ⊥ →
-      Module.finrank 𝕜 (jointEigenspace F lam) = 1
+    (⨆ lam : ι → 𝕜, jointEigenspace F lam = ⊤) ∧
+      ∀ lam : ι → 𝕜, jointEigenspace F lam ≠ ⊥ →
+        Module.finrank 𝕜 (jointEigenspace F lam) = 1
 
 /-- Definitional unfolding of `IsCSCO`. -/
 theorem isCSCO_def {ι 𝕜 V : Type*} [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
     (F : ι → Module.End 𝕜 V) :
     IsCSCO F =
       ((∀ a b, Commute (F a) (F b)) ∧
-        ∀ lam : ι → 𝕜, jointEigenspace F lam ≠ ⊥ →
-          Module.finrank 𝕜 (jointEigenspace F lam) = 1) :=
-  rfl
+        (⨆ lam : ι → 𝕜, jointEigenspace F lam = ⊤) ∧
+          ∀ lam : ι → 𝕜, jointEigenspace F lam ≠ ⊥ →
+            Module.finrank 𝕜 (jointEigenspace F lam) = 1) := by
+  unfold IsCSCO; rfl
 
-/-- Characterization of `IsCSCO` for a pairwise commuting family `F : ι → Module.End 𝕜 V`
-(Section 7.1 of the source paper). -/
+/-- Characterization of `IsCSCO` for a pairwise commuting, simultaneously diagonalizable family
+`F : ι → Module.End 𝕜 V` (Section 7.1 of the source paper). -/
 theorem isCSCO_iff_forall_jointEigenspace_finrank_eq_one {ι 𝕜 V : Type*} [Field 𝕜]
     [AddCommGroup V] [Module 𝕜 V] {F : ι → Module.End 𝕜 V}
+    (hcomm : ∀ a b, Commute (F a) (F b))
+    (hspan : ⨆ lam : ι → 𝕜, jointEigenspace F lam = ⊤) :
+    IsCSCO F ↔
+      ∀ lam : ι → 𝕜, jointEigenspace F lam ≠ ⊥ →
+        Module.finrank 𝕜 (jointEigenspace F lam) = 1 :=
+  ⟨fun h ↦ h.2.2, fun h ↦ ⟨hcomm, hspan, h⟩⟩
+
+/-- Any family of pairwise commuting self-adjoint operators on a finite-dimensional inner product
+space is simultaneously diagonalizable, i.e., its joint eigenspaces span `V`. -/
+theorem iSup_jointEigenspace_eq_top_of_isSymmetric {ι 𝕜 V : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+    {F : ι → Module.End 𝕜 V} (hF : ∀ a, (F a).IsSymmetric)
+    (hcomm : ∀ a b, Commute (F a) (F b)) :
+    ⨆ lam : ι → 𝕜, jointEigenspace F lam = ⊤ := by
+  classical
+  let S : Submodule 𝕜 V := ⨆ lam : ι → 𝕜, jointEigenspace F lam
+  by_contra hS
+  have hSorth_ne : Sᗮ ≠ ⊥ := by
+    intro hbot
+    exact hS (Submodule.orthogonal_eq_bot_iff.mp hbot)
+  have hS_inv : ∀ a : ι, ∀ v ∈ S, F a v ∈ S := by
+    intro a v hv
+    have hmap : S.map (F a) ≤ S := by
+      rw [Submodule.map_le_iff_le_comap]
+      refine iSup_le fun lam w hw ↦ ?_
+      rw [Submodule.mem_comap]
+      have hwa : F a w = lam a • w :=
+        Module.End.mem_eigenspace_iff.1 ((Submodule.mem_iInf _).1 hw a)
+      rw [hwa]
+      exact (le_iSup (fun μ ↦ jointEigenspace F μ) lam) (Submodule.smul_mem _ _ hw)
+    exact hmap ⟨v, hv, rfl⟩
+  have hSorth_inv : ∀ a : ι, ∀ w ∈ Sᗮ, F a w ∈ Sᗮ := by
+    intro a w hw v hv
+    rw [← hF a v w]
+    exact hw (F a v) (hS_inv a v hv)
+  let P : ℕ → Prop := fun d ↦
+    ∃ W : Submodule 𝕜 V, W ≠ ⊥ ∧ W ≤ Sᗮ ∧ (∀ a, ∀ w ∈ W, F a w ∈ W) ∧ Module.finrank 𝕜 W = d
+  have hP_ex : ∃ d, P d := ⟨Module.finrank 𝕜 Sᗮ, Sᗮ, hSorth_ne, le_rfl, hSorth_inv, rfl⟩
+  obtain ⟨W, hW_ne, hW_le, hW_inv, hW_dim⟩ := Nat.find_spec hP_ex
+  have h_eig : ∀ a : ι, ∃ μ : 𝕜, W ≤ Module.End.eigenspace (F a) μ := by
+    intro a
+    let FaW : Module.End 𝕜 W := (F a).restrict (hW_inv a)
+    have hFaW_symm : FaW.IsSymmetric := fun u v ↦ hF a u.1 v.1
+    have hpos : 0 < Module.finrank 𝕜 W := by
+      have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hW_ne
+      exact Module.finrank_pos
+    let i₀ : Fin (Module.finrank 𝕜 W) := ⟨0, hpos⟩
+    let ob := hFaW_symm.eigenvectorBasis (rfl : Module.finrank 𝕜 W = Module.finrank 𝕜 W)
+    let μ : 𝕜 := (hFaW_symm.eigenvalues rfl i₀ : 𝕜)
+    let E : Submodule 𝕜 V := W ⊓ Module.End.eigenspace (F a) μ
+    have hob_mem : (ob i₀ : W).1 ∈ E := by
+      refine Submodule.mem_inf.2 ⟨(ob i₀).2, Module.End.mem_eigenspace_iff.2 ?_⟩
+      exact congrArg Subtype.val (hFaW_symm.apply_eigenvectorBasis rfl i₀)
+    have hob_ne : (ob i₀ : W).1 ≠ 0 := by
+      intro h0
+      exact ob.toBasis.ne_zero i₀ (Subtype.ext h0)
+    have hE_ne : E ≠ ⊥ := fun hbot ↦ hob_ne (by simpa [hbot] using hob_mem)
+    have hE_inv : ∀ b : ι, ∀ w ∈ E, F b w ∈ E := by
+      intro b w hw
+      rw [Submodule.mem_inf, Module.End.mem_eigenspace_iff] at hw ⊢
+      refine ⟨hW_inv b w hw.1, ?_⟩
+      calc
+        F a (F b w) = (F a * F b) w := rfl
+        _ = (F b * F a) w := LinearMap.congr_fun (hcomm a b) w
+        _ = F b (F a w) := rfl
+        _ = F b (μ • w) := by rw [hw.2]
+        _ = μ • F b w := map_smul (F b) μ w
+    have hE_le : Module.finrank 𝕜 E ≤ Module.finrank 𝕜 W := Submodule.finrank_mono inf_le_left
+    have hE_ge : Module.finrank 𝕜 W ≤ Module.finrank 𝕜 E := by
+      rw [hW_dim]
+      exact Nat.find_min' hP_ex ⟨E, hE_ne, inf_le_left.trans hW_le, hE_inv, rfl⟩
+    have hEW : E = W := Submodule.eq_of_le_of_finrank_eq inf_le_left (le_antisymm hE_le hE_ge)
+    refine ⟨μ, ?_⟩
+    calc
+      W = E := hEW.symm
+      _ ≤ Module.End.eigenspace (F a) μ := inf_le_right
+  let lam : ι → 𝕜 := fun a ↦ Classical.choose (h_eig a)
+  have hW_joint : W ≤ jointEigenspace F lam :=
+    le_iInf fun a ↦ Classical.choose_spec (h_eig a)
+  obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW_ne
+  have hwS : w ∈ S := (le_iSup (fun μ ↦ jointEigenspace F μ) lam) (hW_joint hwW)
+  have hwSorth : w ∈ Sᗮ := hW_le hwW
+  have hwbot : w ∈ (⊥ : Submodule 𝕜 V) := (Submodule.inf_orthogonal_eq_bot S).le ⟨hwS, hwSorth⟩
+  rw [Submodule.mem_bot] at hwbot
+  exact hw0 hwbot
+
+/-- For pairwise commuting self-adjoint observables on a finite-dimensional inner product space,
+`IsCSCO F` holds iff every nonzero joint eigenspace has dimension `1` (Section 7.1). -/
+theorem isCSCO_iff_of_isSymmetric {ι 𝕜 V : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+    {F : ι → Module.End 𝕜 V} (hF : ∀ a, (F a).IsSymmetric)
     (hcomm : ∀ a b, Commute (F a) (F b)) :
     IsCSCO F ↔
       ∀ lam : ι → 𝕜, jointEigenspace F lam ≠ ⊥ →
         Module.finrank 𝕜 (jointEigenspace F lam) = 1 :=
-  ⟨fun h ↦ h.2, fun h ↦ ⟨hcomm, h⟩⟩
+  isCSCO_iff_forall_jointEigenspace_finrank_eq_one hcomm
+    (iSup_jointEigenspace_eq_top_of_isSymmetric hF hcomm)
 
 /-- In a CSCO, every nonzero simultaneous eigenvector is uniquely determined up to a scalar
 multiple by its tuple of eigenvalues `lam : ι → 𝕜` (Section 7.1 of the source paper). -/
@@ -902,7 +1129,7 @@ theorem exists_smul_eq_of_isCSCO {ι 𝕜 V : Type*} [Field 𝕜] [AddCommGroup 
   have hwE : w ∈ jointEigenspace F lam :=
     (Submodule.mem_iInf _).2 fun a ↦ Module.End.mem_eigenspace_iff.2 (hFw a)
   have hE_ne : jointEigenspace F lam ≠ ⊥ := fun hbot ↦ hv (by simpa [hbot] using hvE)
-  have hfin : Module.finrank 𝕜 (jointEigenspace F lam) = 1 := hCSCO.2 lam hE_ne
+  have hfin : Module.finrank 𝕜 (jointEigenspace F lam) = 1 := hCSCO.2.2 lam hE_ne
   let v' : jointEigenspace F lam := ⟨v, hvE⟩
   let w' : jointEigenspace F lam := ⟨w, hwE⟩
   have hv' : v' ≠ 0 := fun h0 ↦ hv (congrArg Subtype.val h0)
@@ -917,22 +1144,87 @@ theorem isCSCO_singleton_attrOperator_of_injective {𝕜 V U : Type*} [Field �
     IsCSCO (fun _ : Unit ↦ attrOperator b f) := by
   classical
   cases nonempty_fintype U
-  refine ⟨fun _ _ ↦ Commute.refl _, fun lam hne ↦ ?_⟩
-  have heq : jointEigenspace (fun _ : Unit ↦ attrOperator b f) lam =
-      setSubspace b (univ.filter fun u ↦ f u = lam ()) := by
-    rw [jointEigenspace_def, iInf_unique, eigenspace_attrOperator]
-  rw [heq] at hne ⊢
-  rw [finrank_setSubspace]
-  have hfilt_ne : (univ.filter fun u ↦ f u = lam ()).Nonempty := by
-    by_contra hemp
-    rw [Finset.not_nonempty_iff_eq_empty] at hemp
-    exact hne (by simp [hemp])
-  obtain ⟨u₀, hu₀⟩ := hfilt_ne
-  have hfilt_eq : (univ.filter fun u ↦ f u = lam ()) = {u₀} := by
-    ext u
-    simp only [mem_filter, mem_univ, true_and, mem_singleton]
-    exact ⟨fun h ↦ hf (h.trans (mem_filter.1 hu₀).2.symm), fun h ↦ h ▸ (mem_filter.1 hu₀).2⟩
-  rw [hfilt_eq, card_singleton]
+  refine ⟨fun _ _ ↦ Commute.refl _, ?_, fun lam hne ↦ ?_⟩
+  · rw [eq_top_iff]
+    intro v _
+    rw [← b.sum_repr v]
+    refine Submodule.sum_mem _ fun u _ ↦ Submodule.smul_mem _ _ ?_
+    refine (le_iSup (fun lam : Unit → 𝕜 ↦ jointEigenspace (fun _ ↦ attrOperator b f) lam)
+      (fun _ ↦ f u)) ?_
+    rw [jointEigenspace_def, iInf_unique, Module.End.mem_eigenspace_iff, attrOperator_apply_basis]
+  · have heq : jointEigenspace (fun _ : Unit ↦ attrOperator b f) lam =
+        setSubspace b (univ.filter fun u ↦ f u = lam ()) := by
+      rw [jointEigenspace_def, iInf_unique, eigenspace_attrOperator]
+    rw [heq] at hne ⊢
+    rw [finrank_setSubspace]
+    have hfilt_ne : (univ.filter fun u ↦ f u = lam ()).Nonempty := by
+      by_contra hemp
+      rw [Finset.not_nonempty_iff_eq_empty] at hemp
+      exact hne (by simp [hemp])
+    obtain ⟨u₀, hu₀⟩ := hfilt_ne
+    have hfilt_eq : (univ.filter fun u ↦ f u = lam ()) = {u₀} := by
+      ext u
+      simp only [mem_filter, mem_univ, true_and, mem_singleton]
+      exact ⟨fun h ↦ hf (h.trans (mem_filter.1 hu₀).2.symm), fun h ↦ h ▸ (mem_filter.1 hu₀).2⟩
+    rw [hfilt_eq, card_singleton]
+
+/-- Non-diagonalizable commuting operators fail `IsCSCO` even if every nonzero joint eigenspace
+has dimension `1`: for the nilpotent Jordan block `F(x₀, x₁) = (x₁, 0)` on `Fin 2 → ℂ`,
+`∀ lam, jointEigenspace _ lam ≠ ⊥ → finrank = 1`, yet `¬ IsCSCO (fun _ : Unit ↦ F)`. -/
+theorem not_isCSCO_nilpotent_jordan :
+    ∃ F : Module.End ℂ (Fin 2 → ℂ),
+      (∀ lam : Unit → ℂ, jointEigenspace (fun _ : Unit ↦ F) lam ≠ ⊥ →
+        Module.finrank ℂ (jointEigenspace (fun _ : Unit ↦ F) lam) = 1) ∧
+      ¬ IsCSCO (fun _ : Unit ↦ F) := by
+  let F : Module.End ℂ (Fin 2 → ℂ) :=
+    { toFun := fun v ↦ ![v 1, 0]
+      map_add' := fun u v ↦ by ext i; fin_cases i <;> simp
+      map_smul' := fun c v ↦ by ext i; fin_cases i <;> simp }
+  have hF_eig :
+      ∀ μ : ℂ, Module.End.eigenspace F μ ≤ Submodule.span ℂ ({![(1 : ℂ), 0]} : Set _) := by
+    intro μ v hv
+    rw [Module.End.mem_eigenspace_iff] at hv
+    have h0 : v 1 = μ * v 0 := by simpa [F] using congrFun hv 0
+    have h1 : (0 : ℂ) = μ * v 1 := by simpa [F] using congrFun hv 1
+    have hv1 : v 1 = 0 := by
+      by_cases hμ : μ = 0
+      · rw [hμ, zero_mul] at h0
+        exact h0
+      · exact (mul_eq_zero.1 h1.symm).resolve_left hμ
+    rw [Submodule.mem_span_singleton]
+    refine ⟨v 0, ?_⟩
+    ext i
+    fin_cases i <;> simp [hv1]
+  refine ⟨F, fun lam hne ↦ ?_, fun hCSCO ↦ ?_⟩
+  · have hjoint : jointEigenspace (fun _ : Unit ↦ F) lam ≤
+        Submodule.span ℂ ({![(1 : ℂ), 0]} : Set _) := by
+      rw [jointEigenspace_def, iInf_unique]
+      exact hF_eig (lam ())
+    have hle : Module.finrank ℂ (jointEigenspace (fun _ : Unit ↦ F) lam) ≤ 1 := by
+      calc
+        Module.finrank ℂ (jointEigenspace (fun _ : Unit ↦ F) lam) ≤
+            Module.finrank ℂ (Submodule.span ℂ ({![(1 : ℂ), 0]} : Set _)) :=
+          Submodule.finrank_mono hjoint
+        _ = 1 := finrank_span_singleton (by simp)
+    have hpos : 0 < Module.finrank ℂ (jointEigenspace (fun _ : Unit ↦ F) lam) := by
+      have : Nontrivial (jointEigenspace (fun _ : Unit ↦ F) lam) :=
+        Submodule.nontrivial_iff_ne_bot.mpr hne
+      exact Module.finrank_pos
+    exact le_antisymm hle hpos
+  · have hspan : (⨆ lam : Unit → ℂ, jointEigenspace (fun _ : Unit ↦ F) lam) ≤
+        Submodule.span ℂ ({![(1 : ℂ), 0]} : Set _) := by
+      refine iSup_le fun lam ↦ ?_
+      rw [jointEigenspace_def, iInf_unique]
+      exact hF_eig (lam ())
+    have he2 : (![(0 : ℂ), 1] : Fin 2 → ℂ) ∈ Submodule.span ℂ ({![(1 : ℂ), 0]} : Set _) := by
+      apply hspan
+      rw [hCSCO.2.1]
+      trivial
+    rw [Submodule.mem_span_singleton] at he2
+    obtain ⟨c, hc⟩ := he2
+    have h0 := congrFun hc 0
+    have h1 := congrFun hc 1
+    simp at h0 h1
 
 end CSCO
 

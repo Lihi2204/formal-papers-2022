@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Salehi, "A Reunion of Gödel,
-   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v1), https://arxiv.org/abs/2210.04502.
+   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v2), https://arxiv.org/abs/2210.04502.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ Constructs $\nu^* : \mathbb{N} \to \mathbb{N}$, the compatible $\mathcal{L}^*$-s
 $\mathfrak{M}^*$ on $\mathbb{N}$, its complete decidable theory $T^*$, the witness formulas
 $\Psi^*, \Upsilon^*, \Lambda^*, \Theta^*$, and the parity-modified Ackermann coding
 $\llcorner \cdot \lrcorner$ (`newCoding`) from Saeed Salehi, *A Reunion of Gödel, Tarski, Carnap,
-and Rosser* (`arXiv:2210.04502v1`), proving $T^* \supseteq Q^-$ and refuting all four syntactic
+and Rosser* (`arXiv:2210.04502v2`), proving $T^* \supseteq Q^-$ and refuting all four syntactic
 principles on $T^*$ under standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ principles on $T^*$ under standard Lean axioms.
 
 ## Formalization Notes
 
-- The remark after  in `arXiv:2210.04502v1` states $\nu^*(\llcorner \eta \lrcorner)
+- The remark after  in `arXiv:2210.04502v2` states $\nu^*(\llcorner \eta \lrcorner)
   + 1 = \llcorner \neg \eta \lrcorner$ for every non-sentence $\eta$. Inequality holds for all
   non-sentences (`nuStar_newCode_ne_of_not_sentence`) and $+1$ holds for $\eta \ne []$
   (`nuStar_newCode_add_one_of_ne_nil_of_not_sentence`), whereas at $\eta = []$ we have

@@ -18,7 +18,7 @@ import PaperLib.LinearAlgebra.Matrix.VanishingPrincipalMinor
 
 This module formalizes the off-diagonal counterpart of the principal-minor power theorem from
 Section 5 of Darij Grinberg's *On the principal minors of the powers of a matrix*
-(`arXiv:2204.07885v1`) under standard Lean axioms:
+(`arXiv:2204.07885v2`) under standard Lean axioms:
 
 1. **Row-modified resolvent adjugate expansion**:
    For an `n × n` matrix `A : Matrix (Fin n) (Fin n) R` over a commutative ring `R` and distinct

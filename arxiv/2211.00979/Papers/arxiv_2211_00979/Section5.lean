@@ -23,9 +23,6 @@ public import TauCeti.LinearAlgebra.RootSystem.DynkinType
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classification
 public import TauCeti.LinearAlgebra.RootSystem.RootLength
 public import TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.Assembly
-public import TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.C.Datum
-public import TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.C.Model
-public import TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.Rational
 
 import PaperLib.Algebra.LieCharPoly.BorelSpectral
 import Mathlib.Algebra.Lie.CartanCriterion
@@ -37,6 +34,7 @@ import TauCeti.Algebra.Lie.Sl2.Embedding
 import TauCeti.Algebra.Lie.Weights.Dimension
 import TauCeti.LinearAlgebra.Dimension.DirectSum
 import TauCeti.LinearAlgebra.RootSystem.BaseChange.Pi
+import TauCeti.LinearAlgebra.RootSystem.Duality
 import TauCeti.LinearAlgebra.RootSystem.HomInvariance
 import TauCeti.LinearAlgebra.RootSystem.Isomorphism
 import TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.LieAlgebra.BaseChange
@@ -61,9 +59,11 @@ Formalization of Section 5 (`main.tex`, lines 723–833) of Amin Geng, Shoumin L
   `rem5_2_same_longness_charPoly_eq`, `rem5_2_exists_simple_long_short_charPoly_eq`,
   `IsLongRoot`, `finrank_cartan_eq_classifiedDynkinType_rank`,
   `finrank_eigenspace_coroot_simple_eq_pairingMult`, `finrank_eigenspace_coroot_eq_pairingMult`.
-* **Remark 5.3, Theorem 5.4 & Table 1**: `rem5_3_typeC_rootSystem_realization`,
-  `thm5_4_typeC_long`, `thm5_4_typeC_short`, `table1_typeA`, `table1_typeB_long`,
-  `table1_typeB_short`, `table1_typeD`, `table1_typeG2_long` .. `table1_typeE8`.
+* **Theorem 5.4 & Table 1** (Remark 5.3 lives in `Section5RootSystem.lean`):
+  `thm5_4_typeC_long`, `thm5_4_typeC_short`, `thm5_4_typeC_two_long`, `thm5_4_typeC_two_short`,
+  `thm5_4_typeC_long_of_hasCartanType`, `thm5_4_typeC_short_of_hasCartanType`,
+  `table1_typeA`, `table1_typeB_long`, `table1_typeB_short`, `table1_typeD`,
+  `table1_typeG2_long` .. `table1_typeE8`.
 
 ## Formalization Notes
 
@@ -141,8 +141,8 @@ private lemma finrank_eigenspace_coroot_int (α : H.root) (z : ℤ) :
       ⨆ χ : S, (rootSpace H (χ.1 : H → ℂ)).toSubmodule := by
     rw [eigenspace_coroot_eq_biSup_rootSpace α (z : ℂ)]
     exact le_antisymm (iSup_le fun χ ↦ iSup_le fun hχ ↦ le_iSup
-      (fun η : S ↦ (rootSpace H (η.1 : H → ℂ)).toSubmodule)
-      ⟨χ, Finset.mem_filter.mpr ⟨Finset.mem_univ χ, hχ⟩⟩)
+        (fun η : S ↦ (rootSpace H (η.1 : H → ℂ)).toSubmodule)
+        ⟨χ, Finset.mem_filter.mpr ⟨Finset.mem_univ χ, hχ⟩⟩)
       (iSup_le fun χ ↦ le_iSup_of_le χ.1 (le_iSup (fun _ ↦ _) (Finset.mem_filter.mp χ.2).2))
   have hind : iSupIndep fun χ : S ↦ (rootSpace H (χ.1 : H → ℂ)).toSubmodule :=
     (TauCeti.isInternal_rootSpace H).submodule_iSupIndep.comp Subtype.coe_injective
@@ -165,7 +165,7 @@ private lemma finrank_eigenspace_coroot_int (α : H.root) (z : ℤ) :
       rw [Finset.eq_empty_of_forall_notMem (s := Finset.univ \ R) fun χ hχ ↦
         Weight.genWeightSpace_ne_bot L χ ((hmem χ).mp hχ ▸ h0), Finset.sum_empty, hH]
     · rw [(show Finset.univ \ R = {⟨0, h0⟩} by
-        ext χ; rw [hmem χ, Finset.mem_singleton, ← Weight.ext_iff']; simp), Finset.sum_singleton]
+          ext χ; rw [hmem χ, Finset.mem_singleton, ← Weight.ext_iff']; simp), Finset.sum_singleton]
       exact TauCeti.finrank_rootSpace_zero_eq_finrank_cartan H
   have hcompl : ∑ χ ∈ (Finset.univ \ R).filter P, Module.finrank ℂ (rootSpace H (χ : H → ℂ)) =
       if z = 0 then Module.finrank ℂ H else 0 := by
@@ -177,20 +177,19 @@ private lemma finrank_eigenspace_coroot_int (α : H.root) (z : ℤ) :
     · rw [ite_eq_right hz, Finset.filter_eq_empty_iff.mpr fun χ hχ hp ↦ hz
         (Int.cast_eq_zero.mp (hp.symm.trans (hzero_of χ hχ))), Finset.sum_empty]
   have hroot : ∑ χ ∈ R.filter P, Module.finrank ℂ (rootSpace H (χ : H → ℂ)) =
-      (Finset.univ.filter fun β : H.root ↦
-        (IsKilling.rootSystem H).pairingIn ℤ β α = z).card := by
+      (Finset.univ.filter fun β : H.root ↦ (IsKilling.rootSystem H).pairingIn ℤ β α = z).card := by
     rw [Finset.sum_congr rfl fun χ hχ ↦ IsKilling.finrank_rootSpace_eq_one χ
       (by simpa [R, LieSubalgebra.root] using (Finset.mem_filter.mp hχ).1),
       Finset.sum_const, smul_eq_mul, mul_one]
-    refine Finset.card_bij (fun χ hχ ↦ ⟨χ, (Finset.mem_filter.mp hχ).1⟩) ?_
-      (fun _ _ _ _ h12 ↦ congrArg Subtype.val h12) fun β hβ ↦
-      ⟨β.1, Finset.mem_filter.mpr ⟨β.2, by
+    refine Finset.card_bij (fun χ hχ ↦ ⟨χ, (Finset.mem_filter.mp hχ).1⟩)
+      (fun χ hχ ↦ by
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        have hw := weight_apply_coroot_of_mem_root ⟨χ, (Finset.mem_filter.mp hχ).1⟩ α
+        rw [show χ h = (z : ℂ) from (Finset.mem_filter.mp hχ).2] at hw
+        exact Int.cast_injective hw.symm)
+      (fun _ _ _ _ h12 ↦ congrArg Subtype.val h12) fun β hβ ↦ ⟨β.1, Finset.mem_filter.mpr ⟨β.2, by
         change β.1 h = _; rw [weight_apply_coroot_of_mem_root β α,
           (Finset.mem_filter.mp hβ).2]⟩, Subtype.eta β β.2⟩
-    intro χ hχ; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    have hw := weight_apply_coroot_of_mem_root ⟨χ, (Finset.mem_filter.mp hχ).1⟩ α
-    rw [show χ h = (z : ℂ) from (Finset.mem_filter.mp hχ).2] at hw
-    exact Int.cast_injective hw.symm
   rw [hf1, hf2, hcompl, hroot]
 
 /-- **Vanishing of higher coroot eigenspaces**: on a finite-dimensional complex simple Lie algebra,
@@ -211,8 +210,7 @@ private lemma isHomogeneous_sl2_prod (k : ℕ → ℕ) :
     (MvPolynomial.X none ^ k 0 *
         ∏ i ∈ Finset.Icc (1 : ℕ) 3, MvPolynomial.sl2QuadPoly ((i : ℂ) ^ 2) ^ k i).IsHomogeneous
       (k 0 + 2 * (k 1 + k 2 + k 3)) := by
-  have hP : (∏ i ∈ Finset.Icc (1 : ℕ) 3,
-      MvPolynomial.sl2QuadPoly ((i : ℂ) ^ 2) ^ k i).IsHomogeneous
+  have hP : (∏ i ∈ Finset.Icc (1 : ℕ) 3, MvPolynomial.sl2QuadPoly ((i : ℂ) ^ 2) ^ k i).IsHomogeneous
       (∑ i ∈ Finset.Icc (1 : ℕ) 3, 2 * k i) := MvPolynomial.IsHomogeneous.prod _ _ _ fun i _ ↦ by
     simpa only [smul_eq_mul] using (MvPolynomial.isHomogeneous_sl2QuadPoly ((i : ℂ) ^ 2)).pow _
   have hdeg : k 0 + ∑ i ∈ Finset.Icc (1 : ℕ) 3, 2 * k i = k 0 + 2 * (k 1 + k 2 + k 3) := by
@@ -240,19 +238,18 @@ theorem thm5_1_charPoly_ad_of_isSl2Triple (α : H.root) {e f : L}
     let k : ℕ → ℕ := fun i ↦ Module.finrank ℂ
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ k 0 *
          ∏ i ∈ Finset.Icc (1 : ℕ) 3, MvPolynomial.sl2QuadPoly ((i : ℂ) ^ 2) ^ k i) ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
-       MvPolynomial.X none ^ k 0 *
-         ∏ i ∈ Finset.Icc (1 : ℕ) 3,
-           (MvPolynomial.X none ^ 2 - MvPolynomial.C ((i : ℂ) ^ 2) *
-             (MvPolynomial.X (some 0) ^ 2 +
-               MvPolynomial.X (some 1) * MvPolynomial.X (some 2))) ^ k i) ∧
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+       MvPolynomial.X none ^ k 0 * ∏ i ∈ Finset.Icc (1 : ℕ) 3,
+         (MvPolynomial.X none ^ 2 - MvPolynomial.C ((i : ℂ) ^ 2) *
+           (MvPolynomial.X (some 0) ^ 2 +
+             MvPolynomial.X (some 1) * MvPolynomial.X (some 2))) ^ k i) ∧
     Module.finrank ℂ L = k 0 + 2 * (k 1 + k 2 + k 3) := by
   intro φ k; let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-  have hcp : def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+  have hcp : charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
       MvPolynomial.X none ^ k 0 *
         ∏ i ∈ Finset.Icc (1 : ℕ) 3, MvPolynomial.sl2QuadPoly ((i : ℂ) ^ 2) ^ k i := by
     rw [def2_1_charPoly_def, show k 0 = Module.finrank ℂ
@@ -260,9 +257,8 @@ theorem thm5_1_charPoly_ad_of_isSl2Triple (α : H.root) {e f : L}
       dsimp only [k]; rw [Nat.cast_zero]]
     exact LieModule.charPoly_compLieHom_isSl2Triple_eq_of_bound (K := ℂ) (L := L) (V := L)
       ht 3 fun _ hm ↦ ad_coroot_eigenspace_eq_bot_of_gt_three α hm
-  have hdeg_lhs := MvPolynomial.IsHomogeneous.totalDegree
-    (def2_1_isHomogeneous_charPoly (SpecialLinear.sl (Fin 2) ℂ) L
-      (SpecialLinear.sl2StandardBasis ℂ))
+  have hdeg_lhs := MvPolynomial.IsHomogeneous.totalDegree (def2_1_isHomogeneous_charPoly
+      (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ))
     (def2_1_charPoly_ne_zero (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ))
   have hdeg_rhs := MvPolynomial.IsHomogeneous.totalDegree (isHomogeneous_sl2_prod k)
     (by rw [← hcp]; exact def2_1_charPoly_ne_zero _ _ _)
@@ -278,32 +274,29 @@ theorem thm5_1_charPoly_ad_sl2Triple {x : Weight ℂ H L → L} (hx : TauCeti.Is
     let k : ℕ → ℕ := fun i ↦ Module.finrank ℂ
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ k 0 *
          ∏ i ∈ Finset.Icc (1 : ℕ) 3, MvPolynomial.sl2QuadPoly ((i : ℂ) ^ 2) ^ k i) ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
-       MvPolynomial.X none ^ k 0 *
-         ∏ i ∈ Finset.Icc (1 : ℕ) 3,
-           (MvPolynomial.X none ^ 2 - MvPolynomial.C ((i : ℂ) ^ 2) *
-             (MvPolynomial.X (some 0) ^ 2 +
-               MvPolynomial.X (some 1) * MvPolynomial.X (some 2))) ^ k i) ∧
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+       MvPolynomial.X none ^ k 0 * ∏ i ∈ Finset.Icc (1 : ℕ) 3,
+         (MvPolynomial.X none ^ 2 - MvPolynomial.C ((i : ℂ) ^ 2) *
+           (MvPolynomial.X (some 0) ^ 2 +
+             MvPolynomial.X (some 1) * MvPolynomial.X (some 2))) ^ k i) ∧
     Module.finrank ℂ L = k 0 + 2 * (k 1 + k 2 + k 3) :=
   thm5_1_charPoly_ad_of_isSl2Triple α (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α))
 
 /-- Multiplicity `k_i` of the eigenvalue `i` of `ad h_α` on `L`. -/
 noncomputable def adCorootMult (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra] (α : H.root)
     (i : ℕ) : ℕ :=
-  Module.finrank ℂ
-    ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
+  Module.finrank ℂ ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
 
 theorem adCorootMult_def (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra] :
     adCorootMult (L := L) H = fun (α : H.root) (i : ℕ) ↦ Module.finrank ℂ
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ)) := by rfl
 
 @[simp]
-theorem adCorootMult_apply (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra] (α : H.root)
-    (i : ℕ) :
+theorem adCorootMult_apply (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra] (α : H.root) (i : ℕ) :
     adCorootMult H α i = Module.finrank ℂ
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ)) := by rfl
 
@@ -313,21 +306,20 @@ noncomputable def adSl2CharPoly (x : Weight ℂ H L → L) (hx : TauCeti.IsSl2Sy
     (α : H.root) : MvPolynomial (Option (Fin 3)) ℂ :=
   let φ := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
   let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-  def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ)
+  charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ)
 
 theorem adSl2CharPoly_def :
-    adSl2CharPoly (L := L) (H := H) = fun (x : Weight ℂ H L → L)
-      (hx : TauCeti.IsSl2System x) (α : H.root) ↦
-      let φ := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
+    adSl2CharPoly (L := L) (H := H) = fun (x : Weight ℂ H L → L) (hx : TauCeti.IsSl2System x)
+      (α : H.root) ↦ let φ := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
       let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-      def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) := by rfl
+      charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) := by rfl
 
 @[simp]
 theorem adSl2CharPoly_apply (x : Weight ℂ H L → L) (hx : TauCeti.IsSl2System x) (α : H.root) :
     adSl2CharPoly x hx α =
       let φ := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
       let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-      def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) := by rfl
+      charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) := by rfl
 
 end Theorem5_1
 
@@ -344,9 +336,9 @@ private lemma card_pairingIn_aut_smul (w : (IsKilling.rootSystem H).Aut) (α : H
       (Finset.univ.filter fun γ : H.root ↦
         (IsKilling.rootSystem H).pairingIn ℤ γ α = m).card := by
   refine Finset.card_bij (fun γ _ ↦ w.indexEquiv.symm γ) (fun γ hγ ↦ by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hγ ⊢
-    have h := w.toHom.pairingIn_indexEquiv ℤ (w.indexEquiv.symm γ) α
-    rw [Equiv.apply_symm_apply] at h; exact h.symm.trans hγ)
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hγ ⊢
+      have h := w.toHom.pairingIn_indexEquiv ℤ (w.indexEquiv.symm γ) α
+      rw [Equiv.apply_symm_apply] at h; exact h.symm.trans hγ)
     (fun _ _ _ _ h ↦ w.indexEquiv.symm.injective h) fun γ hγ ↦ ⟨w.indexEquiv γ, by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hγ ⊢
       exact (w.toHom.pairingIn_indexEquiv ℤ γ α).trans hγ, w.indexEquiv.symm_apply_apply γ⟩
@@ -364,7 +356,7 @@ private lemma finrank_eigenspace_coroot_weylGroupToPerm
 
 /-- **Remark 5.2 (Weyl-orbit invariance)**: Weyl-conjugate roots `α` and `w • α` have identical
 coroot eigenspace multiplicities `k_m` and identical `sl₂`-restricted adjoint characteristic
-polynomials; moreover `w` lifts to an inner automorphism preserving `def2_1_charPoly L L B`. -/
+polynomials; moreover `w` lifts to an inner automorphism preserving `charPoly L L B`. -/
 theorem rem5_2_weylOrbit_charPoly_eq {x₁ x₂ : Weight ℂ H L → L}
     (hx₁ : TauCeti.IsSl2System x₁) (hx₂ : TauCeti.IsSl2System x₂)
     (a : (IsKilling.rootSystem H).weylGroup) (α : H.root) :
@@ -372,19 +364,17 @@ theorem rem5_2_weylOrbit_charPoly_eq {x₁ x₂ : Weight ℂ H L → L}
     let φ₁ := (hx₁.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
     let φ₂ := (hx₂.isSl2Triple β (LieSubalgebra.isNonZero_coe_root β)).toLieHom ℂ
     (∀ m : ℕ,
-      Module.finrank ℂ
-          ((toEnd ℂ L L (IsKilling.coroot (β : Weight ℂ H L)).1).eigenspace (m : ℂ)) =
+      Module.finrank ℂ ((toEnd ℂ L L (IsKilling.coroot (β : Weight ℂ H L)).1).eigenspace (m : ℂ)) =
         Module.finrank ℂ
           ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (m : ℂ))) ∧
     ((let _ := LieRingModule.compLieHom L φ₂; let _ := LieModule.compLieHom L φ₂
-      def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ)) =
+      charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ)) =
      (let _ := LieRingModule.compLieHom L φ₁; let _ := LieModule.compLieHom L φ₁
-      def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ))) ∧
-    (∃ u : LieModule.InnerAutGroup ℂ L L,
-      ∃ hu : H.map (u.adAct : L →ₗ⁅ℂ⁆ L) = H,
+      charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ))) ∧
+    (∃ u : LieModule.InnerAutGroup ℂ L L, ∃ hu : H.map (u.adAct : L →ₗ⁅ℂ⁆ L) = H,
         TauCeti.weightPerm u.adAct hu (α : Weight ℂ H L) = (β : Weight ℂ H L) ∧
         ∀ {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ L),
-          def2_1_charPoly L L (B.map u.adAct.toLinearEquiv) = def2_1_charPoly L L B) := by
+          charPoly L L (B.map u.adAct.toLinearEquiv) = charPoly L L B) := by
   intro β φ₁ φ₂
   have hfin (m : ℕ) := finrank_eigenspace_coroot_weylGroupToPerm (L := L) (H := H) a α m
   have h1 := (thm5_1_charPoly_ad_sl2Triple hx₁ α).1
@@ -408,9 +398,9 @@ theorem rem5_2_exists_simple_charPoly_eq (b : (IsKilling.rootSystem H).Base)
       (let φi := (hx.isSl2Triple i.1 (LieSubalgebra.isNonZero_coe_root i.1)).toLieHom ℂ
        let φα := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
        (let _ := LieRingModule.compLieHom L φα; let _ := LieModule.compLieHom L φα
-        def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ)) =
+        charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ)) =
        (let _ := LieRingModule.compLieHom L φi; let _ := LieModule.compLieHom L φi
-        def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ))) := by
+        charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ))) := by
   obtain ⟨i₀, hi₀, w, hw⟩ := TauCeti.exists_mem_support_weylGroupToPerm_eq b α
   obtain ⟨hfin, hcp, _⟩ := rem5_2_weylOrbit_charPoly_eq.{_, 0} hx hx w i₀
   subst hw; exact ⟨⟨i₀, hi₀⟩, w, rfl, hfin, hcp⟩
@@ -521,11 +511,12 @@ private lemma card_pairingIn_eq_pairingMult_of_equiv (b : (IsKilling.rootSystem 
     rw [TauCeti.equivOfCartanMatrixEq_indexEquiv_apply]; dsimp only [eBase, Equiv.trans_apply]
     rw [t.coe_supportBaseChangeEquiv_symm, t.coe_simpleSupportEquiv]
   rw [t.pairingMult_def]
-  refine Finset.card_bij (fun β _ ↦ eqv.indexEquiv β) (fun β hβ ↦ by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hβ ⊢
-    rw [← hi_idx, ← TauCeti.pairingIn_rootPairingBaseChange ℂ (t.rationalRootSystem ht)
-      (t.toLinearMap_rationalRootSystem ht) (eqv.indexEquiv β) (eqv.indexEquiv i.1)]
-    exact (eqv.toHom.pairingIn_indexEquiv ℤ β i.1).trans hβ)
+  refine Finset.card_bij (fun β _ ↦ eqv.indexEquiv β)
+    (fun β hβ ↦ by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hβ ⊢
+      rw [← hi_idx, ← TauCeti.pairingIn_rootPairingBaseChange ℂ (t.rationalRootSystem ht)
+        (t.toLinearMap_rationalRootSystem ht) (eqv.indexEquiv β) (eqv.indexEquiv i.1)]
+      exact (eqv.toHom.pairingIn_indexEquiv ℤ β i.1).trans hβ)
     (fun _ _ _ _ h ↦ eqv.indexEquiv.injective h) fun γ hγ ↦ ⟨eqv.indexEquiv.symm γ, by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hγ ⊢
       have hp := eqv.toHom.pairingIn_indexEquiv ℤ (eqv.indexEquiv.symm γ) i.1
@@ -543,8 +534,7 @@ theorem finrank_eigenspace_coroot_simple_eq_pairingMult (b : (IsKilling.rootSyst
     (he : ∀ i j : b.support, b.cartanMatrix i j = t.cartanMatrix (e i) (e j))
     (i : b.support) :
     (IsLongRoot (H := H) i.1 ↔ t.IsLongSimpleRoot (e i)) ∧
-    Module.finrank ℂ
-        ((toEnd ℂ L L (IsKilling.coroot (i.1 : Weight ℂ H L)).1).eigenspace 0) =
+    Module.finrank ℂ ((toEnd ℂ L L (IsKilling.coroot (i.1 : Weight ℂ H L)).1).eigenspace 0) =
       t.rank + t.pairingMult ht (t.simpleIndex ht (e i)) 0 ∧
     (∀ m : ℕ, 0 < m →
       Module.finrank ℂ
@@ -567,8 +557,7 @@ theorem finrank_eigenspace_coroot_eq_pairingMult (b : (IsKilling.rootSystem H).B
     ∃ j : Fin t.rank,
       let htv : t.Valid := ht ▸ TauCeti.valid_classifiedDynkinType b
       (IsLongRoot (H := H) α ↔ t.IsLongSimpleRoot j) ∧
-      Module.finrank ℂ
-          ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace 0) =
+      Module.finrank ℂ ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace 0) =
         t.rank + t.pairingMult htv (t.simpleIndex htv j) 0 ∧
       (∀ m : ℕ, 0 < m →
         Module.finrank ℂ
@@ -618,8 +607,7 @@ private lemma weylGroup_conj_of_dynkin_edge (b : (IsKilling.rootSystem H).Base)
 private lemma weylGroup_conj_inv {α β : H.root}
     (h : ∃ w : (IsKilling.rootSystem H).weylGroup,
       (IsKilling.rootSystem H).weylGroupToPerm w α = β) :
-    ∃ w : (IsKilling.rootSystem H).weylGroup,
-      (IsKilling.rootSystem H).weylGroupToPerm w β = α :=
+    ∃ w : (IsKilling.rootSystem H).weylGroup, (IsKilling.rootSystem H).weylGroupToPerm w β = α :=
   let ⟨w, hw⟩ := h
   ⟨w⁻¹, by rw [← hw, ← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl⟩
 
@@ -628,8 +616,7 @@ private lemma weylGroup_conj_of_common {α₀ α β : H.root}
       (IsKilling.rootSystem H).weylGroupToPerm w α₀ = α)
     (h2 : ∃ w : (IsKilling.rootSystem H).weylGroup,
       (IsKilling.rootSystem H).weylGroupToPerm w α₀ = β) :
-    ∃ w : (IsKilling.rootSystem H).weylGroup,
-      (IsKilling.rootSystem H).weylGroupToPerm w α = β :=
+    ∃ w : (IsKilling.rootSystem H).weylGroup, (IsKilling.rootSystem H).weylGroupToPerm w α = β :=
   by obtain ⟨w₁, hw₁⟩ := h1; obtain ⟨w₂, hw₂⟩ := h2
      have h11 : (IsKilling.rootSystem H).weylGroupToPerm w₁⁻¹ α = α₀ := by
        rw [← hw₁, ← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
@@ -688,8 +675,8 @@ private lemma exists_weylGroup_E (b : (IsKilling.rootSystem H).Base)
       exact weylGroup_conj_inv (weylGroup_conj_of_dynkin_edge b e he h02.1 h02.2)
     · by_cases h1 : (j : ℕ) = 1
       · rw [show j = ⟨1, by omega⟩ from Fin.ext h1]
-        obtain ⟨w₁, hw₁⟩ := h2 ⟨2, by omega⟩ ⟨3, by omega⟩ le_rfl (by omega) (Nat.le_succ 2)
-          (by omega)
+        obtain ⟨w₁, hw₁⟩ := h2 ⟨2, by omega⟩ ⟨3, by omega⟩
+          le_rfl (by omega) (Nat.le_succ 2) (by omega)
         obtain ⟨w₂, hw₂⟩ := weylGroup_conj_of_dynkin_edge b e he h31.1 h31.2
         exact ⟨w₂ * w₁, by rw [map_mul, Equiv.Perm.mul_apply, hw₁, hw₂]⟩
       · exact h2 ⟨2, by omega⟩ j le_rfl (by omega) (by omega) j.isLt
@@ -725,9 +712,9 @@ private lemma exists_weylGroup_of_dynkin_rootLength_eq
     · rw [Fin.ext (by omega : (j₁ : ℕ) = j₂)]; exact ⟨1, by simp⟩
     · exact exists_weylGroup_chain_pair b e he 0 (n - 1) (by omega) (by omega) (fun k _ hk ↦ by
         rw [TauCeti.DynkinType.cartanMatrix_B]
-        change CartanMatrix.B n (finCongr hr ⟨k, by omega⟩) (finCongr hr ⟨k + 1, by omega⟩) =
-          -1 ∧ CartanMatrix.B n (finCongr hr ⟨k + 1, by omega⟩) (finCongr hr ⟨k, by omega⟩) = -1
-        simp only [CartanMatrix.B, Matrix.of_apply, Fin.ext_iff, hfc]; split_ifs <;> omega)
+        change CartanMatrix.B n (finCongr hr ⟨k, by omega⟩) (finCongr hr ⟨k + 1, by omega⟩) = -1 ∧
+          CartanMatrix.B n (finCongr hr ⟨k + 1, by omega⟩) (finCongr hr ⟨k, by omega⟩) = -1
+        simp only [CartanMatrix.B, Matrix.of_apply, Fin.ext_iff, hfc]; dsimp; split_ifs <;> omega)
         j₁ j₂ (Nat.zero_le _) (by omega) (Nat.zero_le _) (by omega)
   | C n =>
     have hn : 3 ≤ n := TauCeti.DynkinType.valid_C.mp ht
@@ -738,9 +725,9 @@ private lemma exists_weylGroup_of_dynkin_rootLength_eq
     · rw [Fin.ext (by omega : (j₁ : ℕ) = j₂)]; exact ⟨1, by simp⟩
     · exact exists_weylGroup_chain_pair b e he 0 (n - 1) (by omega) (by omega) (fun k _ hk ↦ by
         rw [TauCeti.DynkinType.cartanMatrix_C]
-        change CartanMatrix.C n (finCongr hr ⟨k, by omega⟩) (finCongr hr ⟨k + 1, by omega⟩) =
-          -1 ∧ CartanMatrix.C n (finCongr hr ⟨k + 1, by omega⟩) (finCongr hr ⟨k, by omega⟩) = -1
-        simp only [CartanMatrix.C, Matrix.of_apply, Fin.ext_iff, hfc]; split_ifs <;> omega)
+        change CartanMatrix.C n (finCongr hr ⟨k, by omega⟩) (finCongr hr ⟨k + 1, by omega⟩) = -1 ∧
+          CartanMatrix.C n (finCongr hr ⟨k + 1, by omega⟩) (finCongr hr ⟨k, by omega⟩) = -1
+        simp only [CartanMatrix.C, Matrix.of_apply, Fin.ext_iff, hfc]; dsimp; split_ifs <;> omega)
         j₁ j₂ (Nat.zero_le _) (by omega) (Nat.zero_le _) (by omega)
   | D n =>
     have hn : 4 ≤ n := TauCeti.DynkinType.valid_D.mp ht
@@ -776,7 +763,6 @@ private lemma exists_weylGroup_of_dynkin_rootLength_eq
       rw [TauCeti.DynkinType.cartanMatrix_E8]; rfl) e he j₁ j₂
   | F4 =>
     let fc := finCongr TauCeti.DynkinType.rank_F4
-    have hfc (x : Fin 4) : ((fc.symm x : Fin TauCeti.DynkinType.F4.rank) : ℕ) = x := rfl
     have h01 := weylGroup_conj_of_dynkin_edge b e he (u := fc.symm 0) (v := fc.symm 1)
       (by rw [TauCeti.DynkinType.cartanMatrix_F4]; decide)
       (by rw [TauCeti.DynkinType.cartanMatrix_F4]; decide)
@@ -784,15 +770,14 @@ private lemma exists_weylGroup_of_dynkin_rootLength_eq
       (by rw [TauCeti.DynkinType.cartanMatrix_F4]; decide)
       (by rw [TauCeti.DynkinType.cartanMatrix_F4]; decide)
     obtain ⟨a, rfl⟩ := fc.symm.surjective j₁; obtain ⟨c, rfl⟩ := fc.symm.surjective j₂
-    simp only [TauCeti.DynkinType.rootLength_F4, hfc] at hlen
+    simp only [TauCeti.DynkinType.rootLength_F4] at hlen; dsimp at hlen
     fin_cases a <;> fin_cases c <;> dsimp only at * <;> first
       | exact ⟨1, by rw [map_one]; rfl⟩ | exact h01 | exact weylGroup_conj_inv h01
       | exact h23 | exact weylGroup_conj_inv h23 | (exfalso; revert hlen; decide)
   | G2 =>
     let fc := finCongr TauCeti.DynkinType.rank_G2
-    have hfc (x : Fin 2) : ((fc.symm x : Fin TauCeti.DynkinType.G2.rank) : ℕ) = x := rfl
     obtain ⟨a, rfl⟩ := fc.symm.surjective j₁; obtain ⟨c, rfl⟩ := fc.symm.surjective j₂
-    simp only [TauCeti.DynkinType.rootLength_G2, hfc] at hlen
+    simp only [TauCeti.DynkinType.rootLength_G2] at hlen; dsimp at hlen
     fin_cases a <;> fin_cases c <;> dsimp only at * <;> first
       | exact ⟨1, by rw [map_one]; rfl⟩ | (exfalso; revert hlen; decide)
 
@@ -820,8 +805,7 @@ private lemma exists_simple_rootLength_eq (b : (IsKilling.rootSystem H).Base) (�
       ((IsKilling.rootSystem H).posRootForm ℤ).rootLength α =
         ((IsKilling.rootSystem H).posRootForm ℤ).rootLength i.1 :=
   let ⟨i, hi, w, hw⟩ := TauCeti.exists_mem_support_weylGroupToPerm_eq b α
-  ⟨⟨i, hi⟩, w, hw,
-    hw ▸ ((IsKilling.rootSystem H).posRootForm ℤ).rootLength_weylGroupToPerm w i⟩
+  ⟨⟨i, hi⟩, w, hw, hw ▸ ((IsKilling.rootSystem H).posRootForm ℤ).rootLength_weylGroupToPerm w i⟩
 
 private lemma isLongRoot_iff_rootLength_eq (α β : H.root) :
     (IsLongRoot (H := H) α ↔ IsLongRoot (H := H) β) ↔
@@ -830,8 +814,8 @@ private lemma isLongRoot_iff_rootLength_eq (α β : H.root) :
   let P := IsKilling.rootSystem H; constructor
   · intro hlong; obtain ⟨b⟩ := P.nonempty_base; let t := TauCeti.classifiedDynkinType b
     have htv : t.Valid := TauCeti.valid_classifiedDynkinType b
-    obtain ⟨e, he⟩ := (TauCeti.hasCartanType_iff b t).mp
-      (TauCeti.hasCartanType_classifiedDynkinType b)
+    obtain ⟨e, he⟩ :=
+      (TauCeti.hasCartanType_iff b t).mp (TauCeti.hasCartanType_classifiedDynkinType b)
     obtain ⟨k₁, _, _, hlen1⟩ := exists_simple_rootLength_eq b α
     obtain ⟨k₂, _, _, hlen2⟩ := exists_simple_rootLength_eq b β
     have hl (γ : H.root) (k : b.support)
@@ -857,8 +841,8 @@ theorem rem5_2_exists_weylGroup_of_same_rootLength (α β : H.root) :
   let P := IsKilling.rootSystem H; constructor
   · intro hlen; obtain ⟨b⟩ := P.nonempty_base; let t := TauCeti.classifiedDynkinType b
     have htv : t.Valid := TauCeti.valid_classifiedDynkinType b
-    obtain ⟨e, he⟩ := (TauCeti.hasCartanType_iff b t).mp
-      (TauCeti.hasCartanType_classifiedDynkinType b)
+    obtain ⟨e, he⟩ :=
+      (TauCeti.hasCartanType_iff b t).mp (TauCeti.hasCartanType_classifiedDynkinType b)
     obtain ⟨k₁, w₁, hw₁, hlen1⟩ := exists_simple_rootLength_eq b α
     obtain ⟨k₂, w₂, hw₂, hlen2⟩ := exists_simple_rootLength_eq b β
     have hleni := hlen1.symm.trans (hlen.trans hlen2)
@@ -881,19 +865,17 @@ theorem rem5_2_exists_weylGroup_of_isLongRoot_iff (α β : H.root) :
 
 /-- **Remark 5.2 (same-length characteristic polynomial invariance, root-length form)**: any two
 roots `α, β` of equal squared length are conjugate by a Weyl element `w` extending to an inner
-automorphism `u` preserving `def2_1_charPoly L L B`, and share the same coroot multiplicities and
+automorphism `u` preserving `charPoly L L B`, and share the same coroot multiplicities and
 `sl₂`-restricted adjoint characteristic polynomial. -/
 theorem rem5_2_same_rootLength_charPoly_eq {x₁ x₂ : Weight ℂ H L → L}
     (hx₁ : TauCeti.IsSl2System x₁) (hx₂ : TauCeti.IsSl2System x₂) {α β : H.root}
     (hlen : ((IsKilling.rootSystem H).posRootForm ℤ).rootLength α =
       ((IsKilling.rootSystem H).posRootForm ℤ).rootLength β) :
-    (∃ w : (IsKilling.rootSystem H).weylGroup,
-      (IsKilling.rootSystem H).weylGroupToPerm w α = β ∧
-      ∃ u : LieModule.InnerAutGroup ℂ L L,
-        ∃ hu : H.map (u.adAct : L →ₗ⁅ℂ⁆ L) = H,
-          TauCeti.weightPerm u.adAct hu (α : Weight ℂ H L) = (β : Weight ℂ H L) ∧
-          ∀ {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ L),
-            def2_1_charPoly L L (B.map u.adAct.toLinearEquiv) = def2_1_charPoly L L B) ∧
+    (∃ w : (IsKilling.rootSystem H).weylGroup, (IsKilling.rootSystem H).weylGroupToPerm w α = β ∧
+      ∃ u : LieModule.InnerAutGroup ℂ L L, ∃ hu : H.map (u.adAct : L →ₗ⁅ℂ⁆ L) = H,
+        TauCeti.weightPerm u.adAct hu (α : Weight ℂ H L) = (β : Weight ℂ H L) ∧
+        ∀ {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ L),
+          charPoly L L (B.map u.adAct.toLinearEquiv) = charPoly L L B) ∧
     (∀ m : ℕ, adCorootMult H β m = adCorootMult H α m) ∧
     adSl2CharPoly x₂ hx₂ β = adSl2CharPoly x₁ hx₁ α := by
   obtain ⟨w, hw⟩ := (rem5_2_exists_weylGroup_of_same_rootLength α β).mp hlen
@@ -904,18 +886,16 @@ theorem rem5_2_same_rootLength_charPoly_eq {x₁ x₂ : Weight ℂ H L → L}
 
 /-- **Remark 5.2 (same-length characteristic polynomial invariance, long/short form)**: any two
 roots `α, β` of the same long/short status are Weyl-conjugate, admit an extending inner
-automorphism preserving `def2_1_charPoly L L B`, and have identical coroot multiplicities and
+automorphism preserving `charPoly L L B`, and have identical coroot multiplicities and
 `sl₂`-restricted adjoint characteristic polynomials. -/
 theorem rem5_2_same_longness_charPoly_eq {x₁ x₂ : Weight ℂ H L → L}
     (hx₁ : TauCeti.IsSl2System x₁) (hx₂ : TauCeti.IsSl2System x₂) {α β : H.root}
     (hlong : IsLongRoot (H := H) α ↔ IsLongRoot (H := H) β) :
-    (∃ w : (IsKilling.rootSystem H).weylGroup,
-      (IsKilling.rootSystem H).weylGroupToPerm w α = β ∧
-      ∃ u : LieModule.InnerAutGroup ℂ L L,
-        ∃ hu : H.map (u.adAct : L →ₗ⁅ℂ⁆ L) = H,
-          TauCeti.weightPerm u.adAct hu (α : Weight ℂ H L) = (β : Weight ℂ H L) ∧
-          ∀ {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ L),
-            def2_1_charPoly L L (B.map u.adAct.toLinearEquiv) = def2_1_charPoly L L B) ∧
+    (∃ w : (IsKilling.rootSystem H).weylGroup, (IsKilling.rootSystem H).weylGroupToPerm w α = β ∧
+      ∃ u : LieModule.InnerAutGroup ℂ L L, ∃ hu : H.map (u.adAct : L →ₗ⁅ℂ⁆ L) = H,
+        TauCeti.weightPerm u.adAct hu (α : Weight ℂ H L) = (β : Weight ℂ H L) ∧
+        ∀ {ι : Type*} [Fintype ι] (B : Module.Basis ι ℂ L),
+          charPoly L L (B.map u.adAct.toLinearEquiv) = charPoly L L B) ∧
     (∀ m : ℕ, adCorootMult H β m = adCorootMult H α m) ∧
     adSl2CharPoly x₂ hx₂ β = adSl2CharPoly x₁ hx₁ α :=
   rem5_2_same_rootLength_charPoly_eq hx₁ hx₂ ((isLongRoot_iff_rootLength_eq α β).mp hlong)
@@ -926,25 +906,22 @@ simply laced, and otherwise there is a short simple root `iS : b.support` repres
 root (up to Weyl conjugacy, coroot multiplicities, and `adSl2CharPoly`). -/
 theorem rem5_2_exists_simple_long_short_charPoly_eq (b : (IsKilling.rootSystem H).Base)
     {x : Weight ℂ H L → L} (hx : TauCeti.IsSl2System x) :
-    (∃ iL : b.support, IsLongRoot (H := H) iL.1 ∧
-      ∀ α : H.root, IsLongRoot (H := H) α →
+    (∃ iL : b.support, IsLongRoot (H := H) iL.1 ∧ ∀ α : H.root, IsLongRoot (H := H) α →
         (∃ w : (IsKilling.rootSystem H).weylGroup,
           (IsKilling.rootSystem H).weylGroupToPerm w iL.1 = α) ∧
         (∀ m : ℕ, adCorootMult H α m = adCorootMult H iL.1 m) ∧
         adSl2CharPoly x hx α = adSl2CharPoly x hx iL.1) ∧
-    ((TauCeti.classifiedDynkinType b).IsSimplyLaced →
-      ∀ α : H.root, IsLongRoot (H := H) α) ∧
+    ((TauCeti.classifiedDynkinType b).IsSimplyLaced → ∀ α : H.root, IsLongRoot (H := H) α) ∧
     (¬ (TauCeti.classifiedDynkinType b).IsSimplyLaced →
-      ∃ iS : b.support, ¬ IsLongRoot (H := H) iS.1 ∧
-        ∀ α : H.root, ¬ IsLongRoot (H := H) α →
+      ∃ iS : b.support, ¬ IsLongRoot (H := H) iS.1 ∧ ∀ α : H.root, ¬ IsLongRoot (H := H) α →
           (∃ w : (IsKilling.rootSystem H).weylGroup,
             (IsKilling.rootSystem H).weylGroupToPerm w iS.1 = α) ∧
           (∀ m : ℕ, adCorootMult H α m = adCorootMult H iS.1 m) ∧
           adSl2CharPoly x hx α = adSl2CharPoly x hx iS.1) := by
   let t := TauCeti.classifiedDynkinType b
   have htv : t.Valid := TauCeti.valid_classifiedDynkinType b
-  obtain ⟨e, he⟩ := (TauCeti.hasCartanType_iff b t).mp
-    (TauCeti.hasCartanType_classifiedDynkinType b)
+  obtain ⟨e, he⟩ :=
+    (TauCeti.hasCartanType_iff b t).mp (TauCeti.hasCartanType_classifiedDynkinType b)
   refine ⟨?_, ?_, ?_⟩
   · obtain ⟨jL, hjL⟩ := TauCeti.DynkinType.exists_isLongSimpleRoot htv
     have hiL : IsLongRoot (H := H) (e.symm jL).1 :=
@@ -969,214 +946,7 @@ theorem rem5_2_exists_simple_long_short_charPoly_eq (b : (IsKilling.rootSystem H
 
 end DynkinBridge
 
-/-! ### 4. Remark 5.3: Realization of the type `Cₙ` root system in `ℝⁿ` -/
-
-section Remark5_3
-
-private noncomputable def typeCWeightToRn (n : ℕ) (x : Fin n → ℤ) : Fin n → ℝ :=
-  fun j ↦ ((x ⬝ᵥ TauCeti.DynkinType.TypeC.coweight n (j : ℕ) : ℤ) : ℝ)
-
-private lemma typeCWeightToRn_add (n : ℕ) (x y : Fin n → ℤ) :
-    typeCWeightToRn n (x + y) = typeCWeightToRn n x + typeCWeightToRn n y := by
-  ext j; simp [typeCWeightToRn, add_dotProduct]
-
-private lemma typeCWeightToRn_sub (n : ℕ) (x y : Fin n → ℤ) :
-    typeCWeightToRn n (x - y) = typeCWeightToRn n x - typeCWeightToRn n y := by
-  ext j; simp [typeCWeightToRn, sub_dotProduct]
-
-private lemma typeCWeightToRn_neg (n : ℕ) (x : Fin n → ℤ) :
-    typeCWeightToRn n (-x) = -typeCWeightToRn n x := by
-  ext j; simp [typeCWeightToRn, neg_dotProduct]
-
-private lemma typeCWeightToRn_weight (n : ℕ) (a : Fin n) :
-    typeCWeightToRn n (TauCeti.DynkinType.TypeC.weight n (a : ℕ)) = Pi.single a (1 : ℝ) := by
-  ext j; rw [typeCWeightToRn, TauCeti.DynkinType.TypeC.weight_dotProduct_coweight a.isLt,
-    Pi.single_apply]
-  by_cases haj : (a : ℕ) = (j : ℕ)
-  · have ha : a = j := Fin.ext haj; subst ha; simp
-  · have ha : j ≠ a := fun h ↦ haj (congrArg Fin.val h.symm); simp [haj, ha]
-
-private lemma typeCWeightToRn_signedWeight (n : ℕ) (a : Fin n) (s : Bool) :
-    typeCWeightToRn n (TauCeti.DynkinType.TypeC.signedWeight ((a, s) :
-      TauCeti.DynkinType.TypeC.Signed n)) = (if s then (-1 : ℝ) else 1) • Pi.single a (1 : ℝ) := by
-  cases s <;> simp [TauCeti.DynkinType.TypeC.signedWeight_false,
-    TauCeti.DynkinType.TypeC.signedWeight_true, typeCWeightToRn_neg, typeCWeightToRn_weight]
-
-private lemma typeCWeightToRn_injective (n : ℕ) : Function.Injective (typeCWeightToRn n) := by
-  intro x y hxy
-  have hdot (k : Fin n) : x ⬝ᵥ TauCeti.DynkinType.TypeC.coweight n (k : ℕ) =
-      y ⬝ᵥ TauCeti.DynkinType.TypeC.coweight n (k : ℕ) := by
-    simpa [typeCWeightToRn, Int.cast_inj] using congrFun hxy k
-  ext j; by_cases hj : (j : ℕ) + 1 < n
-  · have hstep (v : Fin n → ℤ) : v ⬝ᵥ TauCeti.DynkinType.TypeC.coweight n (j : ℕ) -
-        v ⬝ᵥ TauCeti.DynkinType.TypeC.coweight n ((j : ℕ) + 1) = v j := by
-      simp only [dotProduct, TauCeti.DynkinType.TypeC.coweight_apply, mul_ite, mul_one, mul_zero,
-        ← Finset.sum_sub_distrib]
-      rw [Finset.sum_eq_single j (fun k _ hkj ↦ by
-        have : (k : ℕ) ≠ (j : ℕ) := fun h ↦ hkj (Fin.ext h); split_ifs <;> omega)
-        (fun hj ↦ absurd (Finset.mem_univ j) hj)]; simp
-    rw [← hstep x, ← hstep y, hdot j, hdot ⟨(j : ℕ) + 1, hj⟩]
-  · have hlast (v : Fin n → ℤ) : v ⬝ᵥ TauCeti.DynkinType.TypeC.coweight n (j : ℕ) = v j := by
-      have hiff : ∀ k : Fin n, (j : ℕ) ≤ (k : ℕ) ↔ k = j :=
-        fun k ↦ ⟨fun h ↦ Fin.ext (by have := k.isLt; omega), fun h ↦ by subst h; rfl⟩
-      simp [dotProduct, TauCeti.DynkinType.TypeC.coweight_apply, hiff]
-    rw [← hlast x, ← hlast y, hdot j]
-
-private lemma typeCWeightToRn_root_pairing (n : ℕ) (α β : Fin (2 * n ^ 2)) :
-    let v := typeCWeightToRn n ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root α)
-    let w := typeCWeightToRn n ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root β)
-    ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).pairing α β : ℝ) * (w ⬝ᵥ w) =
-      2 * (v ⬝ᵥ w) := by
-  intro v w; let R := TauCeti.DynkinType.typeCSimplyConnectedRootDatum n
-  rw [show (R.pairing α β : ℝ) = ((R.root α ⬝ᵥ R.coroot β : ℤ) : ℝ) by
-    rw [← R.root_coroot_eq_pairing, TauCeti.DynkinType.toLinearMap_typeCSimplyConnectedRootDatum]]
-  obtain ⟨⟨a, b, s⟩, hβ_eq⟩ : ∃ p, β = TauCeti.DynkinType.typeCIndexEquiv n p :=
-    ⟨_, ((TauCeti.DynkinType.typeCIndexEquiv n).apply_symm_apply β).symm⟩
-  have hsingle (c : Fin n) (t : Bool) :
-      (if t then (-1 : ℝ) else 1) * (v ⬝ᵥ Pi.single c (1 : ℝ)) =
-        ((R.root α ⬝ᵥ TauCeti.DynkinType.TypeC.signedCoweight (c, t) : ℤ) : ℝ) := by
-    rw [(dotProduct_single _ _ _).trans (mul_one _)]; dsimp only [v, R, typeCWeightToRn]
-    cases t <;> simp [TauCeti.DynkinType.TypeC.signedCoweight_false,
-      TauCeti.DynkinType.TypeC.signedCoweight_true, dotProduct_neg]
-  have hsingle_dot (c d : Fin n) :
-      (Pi.single c (1 : ℝ) ⬝ᵥ Pi.single d (1 : ℝ)) = if c = d then (1 : ℝ) else 0 := by
-    rw [dotProduct_single, mul_one, Pi.single_apply]; split_ifs <;> simp_all [eq_comm]
-  rcases lt_trichotomy a b with hab | rfl | hba
-  · have hwb : w = (if s then (-1 : ℝ) else 1) • Pi.single a (1 : ℝ) -
-        (if s then (-1 : ℝ) else 1) • Pi.single b (1 : ℝ) := by
-      dsimp only [w, R]; rw [hβ_eq, TauCeti.DynkinType.root_typeCIndexEquiv_of_lt hab,
-        typeCWeightToRn_sub, typeCWeightToRn_signedWeight, typeCWeightToRn_signedWeight]
-    have hww : w ⬝ᵥ w = 2 := by
-      simp only [hwb, dotProduct_sub, sub_dotProduct, dotProduct_smul, smul_dotProduct,
-        hsingle_dot, smul_eq_mul]; cases s <;> simp [hab.ne, hab.ne.symm] <;> norm_num
-    rw [hww, hβ_eq, TauCeti.DynkinType.coroot_typeCIndexEquiv_of_lt hab, hwb, dotProduct_sub,
-      dotProduct_sub, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul, Int.cast_sub,
-      hsingle, hsingle]; ring
-  · have hwb : w = (if s then (-2 : ℝ) else 2) • Pi.single a (1 : ℝ) := by
-      dsimp only [w, R]; rw [hβ_eq, TauCeti.DynkinType.root_typeCIndexEquiv_of_not_lt (lt_irrefl a),
-        typeCWeightToRn_add, typeCWeightToRn_signedWeight, ← two_smul ℝ]; cases s <;> simp
-    have hww : w ⬝ᵥ w = 4 := by
-      simp only [hwb, dotProduct_smul, smul_dotProduct, hsingle_dot, smul_eq_mul]
-      cases s <;> simp <;> norm_num
-    rw [hww, hβ_eq, TauCeti.DynkinType.coroot_typeCIndexEquiv_diag, hwb, dotProduct_smul,
-      smul_eq_mul, show (if s then (-2 : ℝ) else 2) = 2 * (if s then (-1 : ℝ) else 1) by
-        cases s <;> norm_num, mul_assoc, hsingle]; ring
-  · have hwb : w = (if s then (-1 : ℝ) else 1) • Pi.single a (1 : ℝ) +
-        (if s then (-1 : ℝ) else 1) • Pi.single b (1 : ℝ) := by
-      dsimp only [w, R]; rw [hβ_eq, TauCeti.DynkinType.root_typeCIndexEquiv_of_not_lt
-        (not_lt.mpr hba.le), typeCWeightToRn_add, typeCWeightToRn_signedWeight,
-        typeCWeightToRn_signedWeight]
-    have hww : w ⬝ᵥ w = 2 := by
-      simp only [hwb, dotProduct_add, add_dotProduct, dotProduct_smul, smul_dotProduct,
-        hsingle_dot, smul_eq_mul]; cases s <;> simp [hba.ne', hba.ne'.symm] <;> norm_num
-    rw [hww, hβ_eq, TauCeti.DynkinType.coroot_typeCIndexEquiv_of_gt hba, hwb, dotProduct_add,
-      dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul, Int.cast_add,
-      hsingle, hsingle]; ring
-
-/-- **Remark 5.3 (type `Cₙ` root system realization in `ℝⁿ`)**:
-The simply connected type-`Cₙ` root datum has Cartan type `C n`, `2 * n ^ 2` roots (`2 * n` long
-roots `± 2 ε_a` and `2 * n ^ 2 - 2 * n` short roots `± (ε_a ± ε_b)`), and an injective embedding
-`ι` into `ℝⁿ` preserving `2 (ι α, ι β) / (ι β, ι β)` and Bourbaki simple roots. -/
-theorem rem5_3_typeC_rootSystem_realization (n : ℕ) :
-    TauCeti.HasCartanType (TauCeti.DynkinType.typeCSimplyConnectedRootDatum n)
-      (TauCeti.DynkinType.typeCSimplyConnectedBase n) (.C n) ∧
-    (∀ i : Fin n,
-      (TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root
-        (TauCeti.DynkinType.typeCSimpleIndex n i) = fun k ↦ CartanMatrix.C n i k) ∧
-    (Finset.univ.filter fun p : TauCeti.DynkinType.TypeCIndex n ↦ p.1 = p.2.1).card = 2 * n ∧
-    (Finset.univ.filter fun p : TauCeti.DynkinType.TypeCIndex n ↦ p.1 ≠ p.2.1).card =
-      2 * n ^ 2 - 2 * n ∧
-    ∃ ι : (Fin n → ℤ) →+ (Fin n → ℝ), Function.Injective ι ∧
-      (∀ (a : Fin n) (s : Bool),
-        ι ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root
-            (TauCeti.DynkinType.typeCIndexEquiv n (a, a, s))) =
-          (if s then (-2 : ℝ) else 2) • Pi.single a (1 : ℝ)) ∧
-      (∀ {a b : Fin n} (_ : a < b) (s : Bool),
-        ι ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root
-            (TauCeti.DynkinType.typeCIndexEquiv n (a, b, s))) =
-          (if s then (-1 : ℝ) else 1) • (Pi.single a (1 : ℝ) - Pi.single b (1 : ℝ))) ∧
-      (∀ {a b : Fin n} (_ : b < a) (s : Bool),
-        ι ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root
-            (TauCeti.DynkinType.typeCIndexEquiv n (a, b, s))) =
-          (if s then (-1 : ℝ) else 1) • (Pi.single a (1 : ℝ) + Pi.single b (1 : ℝ))) ∧
-      (∀ i : Fin n,
-        ι ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root
-            (TauCeti.DynkinType.typeCSimpleIndex n i)) =
-          if hi : (i : ℕ) + 1 < n then
-            Pi.single i (1 : ℝ) - Pi.single ⟨(i : ℕ) + 1, hi⟩ (1 : ℝ)
-          else (2 : ℝ) • Pi.single i (1 : ℝ)) ∧
-      (∀ α β : Fin (2 * n ^ 2),
-        ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).pairing α β : ℝ) =
-          2 * (ι ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root α) ⬝ᵥ
-              ι ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root β)) /
-            (ι ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root β) ⬝ᵥ
-              ι ((TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root β))) := by
-  let R := TauCeti.DynkinType.typeCSimplyConnectedRootDatum n
-  let ι : (Fin n → ℤ) →+ (Fin n → ℝ) :=
-    { toFun := typeCWeightToRn n, map_zero' := by ext j; simp [typeCWeightToRn]
-      map_add' := typeCWeightToRn_add n }
-  have hdiag : (Finset.univ.filter fun p : TauCeti.DynkinType.TypeCIndex n ↦ p.1 = p.2.1).card =
-      2 * n := by
-    let f : Fin n × Bool → TauCeti.DynkinType.TypeCIndex n := fun q ↦ (q.1, q.1, q.2)
-    rw [(show (Finset.univ.filter fun p : TauCeti.DynkinType.TypeCIndex n ↦ p.1 = p.2.1) =
-        Finset.univ.image f by
-      ext ⟨a, b, s⟩; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
-        Prod.exists, f]
-      exact ⟨fun hab ↦ ⟨a, s, by simp [hab]⟩,
-        fun ⟨_, _, h⟩ ↦ (congrArg Prod.fst h).symm.trans (congrArg (fun q ↦ q.2.1) h)⟩),
-      Finset.card_image_of_injective _ (fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by
-        simp only [f, Prod.mk.injEq] at h; exact Prod.ext h.1 h.2.2),
-      Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]; ring
-  have hcompl : (Finset.univ.filter fun p : TauCeti.DynkinType.TypeCIndex n ↦ p.1 ≠ p.2.1).card =
-      2 * n ^ 2 - 2 * n := by
-    have hadd := Finset.card_filter_add_card_filter_not
-      (fun p : TauCeti.DynkinType.TypeCIndex n ↦ p.1 = p.2.1) (s := Finset.univ)
-    rw [hdiag, Finset.card_univ, Fintype.card_prod, Fintype.card_prod, Fintype.card_fin,
-      Fintype.card_bool, show n * (n * 2) =
-        2 * n ^ 2 by ring] at hadd; simp only [ne_eq] at *; omega
-  refine ⟨TauCeti.DynkinType.hasCartanType_typeCSimplyConnectedRootDatum n,
-    TauCeti.DynkinType.root_typeCSimpleIndex, hdiag, hcompl, ι, typeCWeightToRn_injective n,
-    fun a s ↦ ?_, fun hab s ↦ ?_, fun hba s ↦ ?_, fun i ↦ ?_, fun α β ↦ ?_⟩
-  · change typeCWeightToRn n (R.root (TauCeti.DynkinType.typeCIndexEquiv n (a, a, s))) = _
-    rw [TauCeti.DynkinType.root_typeCIndexEquiv_of_not_lt (lt_irrefl a), typeCWeightToRn_add,
-      typeCWeightToRn_signedWeight, ← two_smul ℝ]; cases s <;> simp
-  · change typeCWeightToRn n (R.root (TauCeti.DynkinType.typeCIndexEquiv n (_, _, s))) = _
-    rw [TauCeti.DynkinType.root_typeCIndexEquiv_of_lt hab, typeCWeightToRn_sub,
-      typeCWeightToRn_signedWeight, typeCWeightToRn_signedWeight, smul_sub]
-  · change typeCWeightToRn n (R.root (TauCeti.DynkinType.typeCIndexEquiv n (_, _, s))) = _
-    rw [TauCeti.DynkinType.root_typeCIndexEquiv_of_not_lt (not_lt.mpr hba.le),
-      typeCWeightToRn_add, typeCWeightToRn_signedWeight, typeCWeightToRn_signedWeight, smul_add]
-  · change typeCWeightToRn n (R.root (TauCeti.DynkinType.typeCSimpleIndex n i)) = _
-    rw [TauCeti.DynkinType.root_typeCSimpleIndex i]
-    by_cases hi : (i : ℕ) + 1 < n
-    · rw [dite_eq_left hi, show (fun k ↦ CartanMatrix.C n i k) =
-        TauCeti.DynkinType.TypeC.weight n (i : ℕ) -
-          TauCeti.DynkinType.TypeC.weight n ((i : ℕ) + 1) by
-        ext k; simp only [CartanMatrix.C, Matrix.of_apply, Pi.sub_apply,
-          TauCeti.DynkinType.TypeC.weight_apply, Fin.ext_iff]; have := k.isLt; split_ifs <;> omega,
-        typeCWeightToRn_sub, typeCWeightToRn_weight, typeCWeightToRn_weight n ⟨(i : ℕ) + 1, hi⟩]
-    · rw [dite_eq_right hi, show (fun k ↦ CartanMatrix.C n i k) =
-        (2 : ℤ) • TauCeti.DynkinType.TypeC.weight n (i : ℕ) by
-        ext k; simp only [CartanMatrix.C, Matrix.of_apply, Pi.smul_apply, smul_eq_mul,
-          TauCeti.DynkinType.TypeC.weight_apply, Fin.ext_iff]
-        have := i.isLt; have := k.isLt; split_ifs <;> omega,
-        two_smul, typeCWeightToRn_add, typeCWeightToRn_weight, ← two_smul ℝ]
-  · refine eq_div_of_mul_eq (fun h0 ↦ ?_) (typeCWeightToRn_root_pairing n α β)
-    have hsum0 : ∑ m : Fin n, (typeCWeightToRn n (R.root β) m) ^ 2 = 0 := by
-      change typeCWeightToRn n (R.root β) ⬝ᵥ typeCWeightToRn n (R.root β) = 0 at h0
-      simpa only [dotProduct, sq] using h0
-    have hnz : typeCWeightToRn n (R.root β) = 0 := funext fun j ↦ sq_eq_zero_iff.mp (le_antisymm
-      (hsum0 ▸ Finset.single_le_sum (fun m _ ↦ sq_nonneg _) (Finset.mem_univ j)) (sq_nonneg _))
-    have hr0 : R.root β = 0 := typeCWeightToRn_injective n (by
-      simpa only [show typeCWeightToRn n 0 = 0 by ext j; simp [typeCWeightToRn]] using hnz)
-    have h2 : R.root β ⬝ᵥ R.coroot β = 2 := by
-      rw [← TauCeti.DynkinType.toLinearMap_typeCSimplyConnectedRootDatum]
-      exact (TauCeti.DynkinType.typeCSimplyConnectedRootDatum n).root_coroot_two β
-    rw [hr0, zero_dotProduct] at h2; norm_num at h2
-
-end Remark5_3
-
-/-! ### 5. Repaired Theorem 5.4, Table 1 (all 13 rows), and concrete `lieAlgebraBaseChange` -/
+/-! ### 4. Repaired Theorem 5.4, Table 1 (all 13 rows), and concrete `lieAlgebraBaseChange` -/
 
 section Table1General
 
@@ -1198,7 +968,7 @@ private lemma sl2_table1_common {b : (IsKilling.rootSystem H).Base} {t : TauCeti
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (k 0 = k₀ ∧ k 1 = k₁ ∧ k 2 = k₂ ∧ k 3 = k₃) ∧ Module.finrank ℂ L = d ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ k₀ * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ k₁ *
          MvPolynomial.sl2QuadPoly (4 : ℂ) ^ k₂ * MvPolynomial.sl2QuadPoly (9 : ℂ) ^ k₃) := by
   intro φ k
@@ -1228,7 +998,7 @@ theorem table1_typeA (b : (IsKilling.rootSystem H).Base) {n : ℕ}
     (k 0 = n ^ 2 + 2 - 2 * n ∧ k 1 = 2 * n - 2 ∧ k 2 = 1 ∧ k 3 = 0) ∧
     Module.finrank ℂ L = n ^ 2 + 2 * n ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ (n ^ 2 + 2 - 2 * n) *
          MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (2 * n - 2) * MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   have hn : 1 ≤ n := TauCeti.DynkinType.valid_A.mp (ht ▸ TauCeti.valid_classifiedDynkinType b)
@@ -1252,7 +1022,7 @@ theorem table1_typeB_long (b : (IsKilling.rootSystem H).Base) {n : ℕ}
     (k 0 = 2 * n ^ 2 + 10 - 7 * n ∧ k 1 = 4 * n - 6 ∧ k 2 = 1 ∧ k 3 = 0) ∧
     Module.finrank ℂ L = 2 * n ^ 2 + n ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ (2 * n ^ 2 + 10 - 7 * n) *
          MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (4 * n - 6) * MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   have hn : 2 ≤ n := TauCeti.DynkinType.valid_B.mp (ht ▸ TauCeti.valid_classifiedDynkinType b)
@@ -1275,7 +1045,7 @@ theorem table1_typeB_short (b : (IsKilling.rootSystem H).Base) {n : ℕ}
     (k 0 = 2 * n ^ 2 + 2 - 3 * n ∧ k 1 = 0 ∧ k 2 = 2 * n - 1 ∧ k 3 = 0) ∧
     Module.finrank ℂ L = 2 * n ^ 2 + n ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ (2 * n ^ 2 + 2 - 3 * n) *
          MvPolynomial.sl2QuadPoly (4 : ℂ) ^ (2 * n - 1)) := by
   have hn : 2 ≤ n := TauCeti.DynkinType.valid_B.mp (ht ▸ TauCeti.valid_classifiedDynkinType b)
@@ -1300,7 +1070,7 @@ theorem thm5_4_typeC_long (b : (IsKilling.rootSystem H).Base) {n : ℕ}
     (k 0 = 2 * n ^ 2 + 2 - 3 * n ∧ k 1 = 2 * n - 2 ∧ k 2 = 1 ∧ k 3 = 0) ∧
     Module.finrank ℂ L = 2 * n ^ 2 + n ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ (2 * n ^ 2 + 2 - 3 * n) *
          MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (2 * n - 2) * MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   have hn : 3 ≤ n := TauCeti.DynkinType.valid_C.mp (ht ▸ TauCeti.valid_classifiedDynkinType b)
@@ -1324,10 +1094,10 @@ theorem thm5_4_typeC_short (b : (IsKilling.rootSystem H).Base) {n : ℕ}
     (k 0 = 2 * n ^ 2 + 10 - 7 * n ∧ k 1 = 4 * n - 8 ∧ k 2 = 3 ∧ k 3 = 0) ∧
     Module.finrank ℂ L = 2 * n ^ 2 + n ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
-       MvPolynomial.X none ^ (2 * n ^ 2 + 10 - 7 * n) *
-         MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (4 * n - 8) *
-           MvPolynomial.sl2QuadPoly (4 : ℂ) ^ 3) := by
+      charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+        MvPolynomial.X none ^ (2 * n ^ 2 + 10 - 7 * n) *
+          MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (4 * n - 8) *
+            MvPolynomial.sl2QuadPoly (4 : ℂ) ^ 3) := by
   have hn : 3 ≤ n := TauCeti.DynkinType.valid_C.mp (ht ▸ TauCeti.valid_classifiedDynkinType b)
   have h1 : 7 * n ≤ 2 * n ^ 2 + 10 := (by nlinarith)
   have h2 : 8 * n ≤ 2 * n ^ 2 + 10 := (by nlinarith); have h3 : 8 ≤ 4 * n := by omega
@@ -1339,6 +1109,100 @@ theorem thm5_4_typeC_short (b : (IsKilling.rootSystem H).Base) {n : ℕ}
         exact ⟨by rw [TauCeti.DynkinType.rank_C, m0]; zify [h1, h2]; linarith, m1, m2, m3⟩)
       (by zify [h1, h3]; linarith)
 
+/-- **Theorem 5.4 & Table 1, rank-2 `C₂` long root (`C₂ ≅ B₂`)**:
+multiplicities `(4, 2, 1, 0)`, dimension `10`. -/
+theorem thm5_4_typeC_two_long (b : (IsKilling.rootSystem H).Base)
+    (hc : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C 2)) {x : Weight ℂ H L → L}
+    (hx : TauCeti.IsSl2System x) {α : H.root} (hlong : IsLongRoot (H := H) α) :
+    let φ := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
+    let k : ℕ → ℕ := fun i ↦ Module.finrank ℂ
+      ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
+    (k 0 = 4 ∧ k 1 = 2 ∧ k 2 = 1 ∧ k 3 = 0) ∧ Module.finrank ℂ L = 10 ∧
+    (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+       MvPolynomial.X none ^ 4 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 2 *
+         MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
+  have hty : TauCeti.classifiedDynkinType b = .B 2 := (TauCeti.hasCartanType_C_two_iff_B_two.mp hc
+    ).classifiedDynkinType_eq (TauCeti.DynkinType.valid_B.mpr le_rfl)
+  simpa using table1_typeB_long b hty hx hlong
+
+/-- **Theorem 5.4 & Table 1, rank-2 `C₂` short root (`C₂ ≅ B₂`)**:
+multiplicities `(4, 0, 3, 0)`, dimension `10`. -/
+theorem thm5_4_typeC_two_short (b : (IsKilling.rootSystem H).Base)
+    (hc : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C 2)) {x : Weight ℂ H L → L}
+    (hx : TauCeti.IsSl2System x) {α : H.root} (hshort : ¬ IsLongRoot (H := H) α) :
+    let φ := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
+    let k : ℕ → ℕ := fun i ↦ Module.finrank ℂ
+      ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
+    (k 0 = 4 ∧ k 1 = 0 ∧ k 2 = 3 ∧ k 3 = 0) ∧ Module.finrank ℂ L = 10 ∧
+    (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+       MvPolynomial.X none ^ 4 * MvPolynomial.sl2QuadPoly (4 : ℂ) ^ 3) := by
+  have hty : TauCeti.classifiedDynkinType b = .B 2 := (TauCeti.hasCartanType_C_two_iff_B_two.mp hc
+    ).classifiedDynkinType_eq (TauCeti.DynkinType.valid_B.mpr le_rfl)
+  simpa using table1_typeB_short b hty hx hshort
+
+private lemma hasCartanType_C_one_eq_A_one (b : (IsKilling.rootSystem H).Base)
+    (hc : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C 1)) :
+    TauCeti.classifiedDynkinType b = .A 1 := by
+  obtain ⟨e, he⟩ := (TauCeti.hasCartanType_iff b (.C 1)).mp hc
+  have hcm : (TauCeti.DynkinType.C 1).cartanMatrix = (TauCeti.DynkinType.A 1).cartanMatrix := by
+    ext i j; fin_cases i; fin_cases j
+    simp [TauCeti.DynkinType.cartanMatrix_C, TauCeti.DynkinType.cartanMatrix_A,
+      CartanMatrix.C, CartanMatrix.A]
+  exact TauCeti.HasCartanType.classifiedDynkinType_eq ((TauCeti.hasCartanType_iff b (.A 1)).mpr
+    ⟨e, fun i j ↦ (he i j).trans (by rw [hcm]; rfl)⟩) (TauCeti.DynkinType.valid_A.mpr le_rfl)
+
+/-- **Theorem 5.4 & Table 1, row `Cₙ` long root for all `n` (`HasCartanType _ _ (.C n)`)**:
+uniformly covers `C₁ ≅ A₁`, `C₂ ≅ B₂`, and `Cₙ` (`3 ≤ n`). -/
+theorem thm5_4_typeC_long_of_hasCartanType (b : (IsKilling.rootSystem H).Base) {n : ℕ}
+    (hc : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C n)) {x : Weight ℂ H L → L}
+    (hx : TauCeti.IsSl2System x) {α : H.root} (hlong : IsLongRoot (H := H) α) :
+    let φ := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
+    let k : ℕ → ℕ := fun i ↦ Module.finrank ℂ
+      ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
+    (k 0 = 2 * n ^ 2 + 2 - 3 * n ∧ k 1 = 2 * n - 2 ∧ k 2 = 1 ∧ k 3 = 0) ∧
+    Module.finrank ℂ L = 2 * n ^ 2 + n ∧
+    (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+       MvPolynomial.X none ^ (2 * n ^ 2 + 2 - 3 * n) *
+         MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (2 * n - 2) * MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
+  rcases lt_trichotomy n 2 with hn2 | rfl | hn2
+  · interval_cases n
+    · have h1 := hc.card_support; have h2 := TauCeti.rank_classifiedDynkinType b
+      have h3 := TauCeti.DynkinType.rank_pos (TauCeti.valid_classifiedDynkinType b)
+      rw [TauCeti.DynkinType.rank_C] at h1; omega
+    · simpa using table1_typeA b (hasCartanType_C_one_eq_A_one b hc) hx α
+  · simpa using thm5_4_typeC_two_long b hc hx hlong
+  · exact thm5_4_typeC_long b (hc.classifiedDynkinType_eq (TauCeti.DynkinType.valid_C.mpr hn2))
+      hx hlong
+
+/-- **Theorem 5.4 & Table 1, row `Cₙ` short root for all `n` (`HasCartanType _ _ (.C n)`)**:
+uniformly covers `C₂ ≅ B₂` and `Cₙ` (`3 ≤ n`) (and holds vacuously for `C₁ ≅ A₁`). -/
+theorem thm5_4_typeC_short_of_hasCartanType (b : (IsKilling.rootSystem H).Base) {n : ℕ}
+    (hc : TauCeti.HasCartanType (IsKilling.rootSystem H) b (.C n)) {x : Weight ℂ H L → L}
+    (hx : TauCeti.IsSl2System x) {α : H.root} (hshort : ¬ IsLongRoot (H := H) α) :
+    let φ := (hx.isSl2Triple α (LieSubalgebra.isNonZero_coe_root α)).toLieHom ℂ
+    let k : ℕ → ℕ := fun i ↦ Module.finrank ℂ
+      ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
+    (k 0 = 2 * n ^ 2 + 10 - 7 * n ∧ k 1 = 4 * n - 8 ∧ k 2 = 3 ∧ k 3 = 0) ∧
+    Module.finrank ℂ L = 2 * n ^ 2 + n ∧
+    (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+       MvPolynomial.X none ^ (2 * n ^ 2 + 10 - 7 * n) *
+         MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (4 * n - 8) *
+           MvPolynomial.sl2QuadPoly (4 : ℂ) ^ 3) := by
+  rcases lt_trichotomy n 2 with hn2 | rfl | hn2
+  · interval_cases n
+    · have h1 := hc.card_support; have h2 := TauCeti.rank_classifiedDynkinType b
+      have h3 := TauCeti.DynkinType.rank_pos (TauCeti.valid_classifiedDynkinType b)
+      rw [TauCeti.DynkinType.rank_C] at h1; omega
+    · exact absurd ((rem5_2_exists_simple_long_short_charPoly_eq b hx).2.1
+        (by rw [hasCartanType_C_one_eq_A_one b hc]; trivial) α) hshort
+  · simpa using thm5_4_typeC_two_short b hc hx hshort
+  · exact thm5_4_typeC_short b (hc.classifiedDynkinType_eq (TauCeti.DynkinType.valid_C.mpr hn2))
+      hx hshort
+
 /-- **Table 1, row `Dₙ` (`4 ≤ n`)**: `(2n² + 14 - 9n, 4n - 8, 1, 0)`. -/
 theorem table1_typeD (b : (IsKilling.rootSystem H).Base) {n : ℕ}
     (ht : TauCeti.classifiedDynkinType b = .D n) {x : Weight ℂ H L → L}
@@ -1349,7 +1213,7 @@ theorem table1_typeD (b : (IsKilling.rootSystem H).Base) {n : ℕ}
     (k 0 = 2 * n ^ 2 + 14 - 9 * n ∧ k 1 = 4 * n - 8 ∧ k 2 = 1 ∧ k 3 = 0) ∧
     Module.finrank ℂ L = 2 * n ^ 2 - n ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ (2 * n ^ 2 + 14 - 9 * n) *
          MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (4 * n - 8) * MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   have hn : 4 ≤ n := TauCeti.DynkinType.valid_D.mp (ht ▸ TauCeti.valid_classifiedDynkinType b)
@@ -1372,7 +1236,7 @@ theorem table1_typeG2_long (b : (IsKilling.rootSystem H).Base)
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (k 0 = 4 ∧ k 1 = 4 ∧ k 2 = 1 ∧ k 3 = 0) ∧ Module.finrank ℂ L = 14 ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ 4 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 4 *
          MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   simpa only [pow_one, pow_zero, mul_one] using sl2_table1_common ht hx α 4 4 1 0 14
@@ -1389,14 +1253,13 @@ theorem table1_typeG2_short (b : (IsKilling.rootSystem H).Base)
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (k 0 = 4 ∧ k 1 = 2 ∧ k 2 = 1 ∧ k 3 = 2) ∧ Module.finrank ℂ L = 14 ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ 4 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 2 *
          MvPolynomial.sl2QuadPoly (4 : ℂ) * MvPolynomial.sl2QuadPoly (9 : ℂ) ^ 2) := by
-  simpa only [pow_one] using sl2_table1_common ht hx α 4 2 1 2 14
-    (fun htv' j hiff ↦ by
-      obtain ⟨m0, m1, m2, m3⟩ :=
-        TauCeti.DynkinType.pairingMult_G2_short htv' (fun hj ↦ hshort (hiff.mpr hj))
-      rw [TauCeti.DynkinType.rank_G2, m0]; exact ⟨rfl, m1, m2, m3⟩) (by norm_num)
+  simpa only [pow_one] using sl2_table1_common ht hx α 4 2 1 2 14 (fun htv' j hiff ↦ by
+    obtain ⟨m0, m1, m2, m3⟩ := TauCeti.DynkinType.pairingMult_G2_short htv' fun hj ↦
+      hshort (hiff.mpr hj)
+    rw [TauCeti.DynkinType.rank_G2, m0]; exact ⟨rfl, m1, m2, m3⟩) (by norm_num)
 
 /-- **Table 1, row `F₄` long root**: repaired multiplicities `(22, 14, 1, 0)`, dimension `52`. -/
 theorem table1_typeF4_long (b : (IsKilling.rootSystem H).Base)
@@ -1407,7 +1270,7 @@ theorem table1_typeF4_long (b : (IsKilling.rootSystem H).Base)
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (k 0 = 22 ∧ k 1 = 14 ∧ k 2 = 1 ∧ k 3 = 0) ∧ Module.finrank ℂ L = 52 ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ 22 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 14 *
          MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   simpa only [pow_one, pow_zero, mul_one] using sl2_table1_common ht hx α 22 14 1 0 52
@@ -1424,14 +1287,13 @@ theorem table1_typeF4_short (b : (IsKilling.rootSystem H).Base)
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (k 0 = 22 ∧ k 1 = 8 ∧ k 2 = 7 ∧ k 3 = 0) ∧ Module.finrank ℂ L = 52 ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ 22 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 8 *
          MvPolynomial.sl2QuadPoly (4 : ℂ) ^ 7) := by
-  simpa only [pow_zero, mul_one] using sl2_table1_common ht hx α 22 8 7 0 52
-    (fun htv' j hiff ↦ by
-      obtain ⟨m0, m1, m2, m3⟩ :=
-        TauCeti.DynkinType.pairingMult_F4_short htv' (fun hj ↦ hshort (hiff.mpr hj))
-      rw [TauCeti.DynkinType.rank_F4, m0]; exact ⟨rfl, m1, m2, m3⟩) (by norm_num)
+  simpa only [pow_zero, mul_one] using sl2_table1_common ht hx α 22 8 7 0 52 (fun htv' j hiff ↦ by
+    obtain ⟨m0, m1, m2, m3⟩ := TauCeti.DynkinType.pairingMult_F4_short htv' fun hj ↦
+      hshort (hiff.mpr hj)
+    rw [TauCeti.DynkinType.rank_F4, m0]; exact ⟨rfl, m1, m2, m3⟩) (by norm_num)
 
 /-- **Table 1, row `E₆`**: repaired multiplicities `(36, 20, 1, 0)`, dimension `78`. -/
 theorem table1_typeE6 (b : (IsKilling.rootSystem H).Base)
@@ -1442,7 +1304,7 @@ theorem table1_typeE6 (b : (IsKilling.rootSystem H).Base)
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (k 0 = 36 ∧ k 1 = 20 ∧ k 2 = 1 ∧ k 3 = 0) ∧ Module.finrank ℂ L = 78 ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ 36 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 20 *
          MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   simpa only [pow_one, pow_zero, mul_one] using sl2_table1_common ht hx α 36 20 1 0 78
@@ -1459,7 +1321,7 @@ theorem table1_typeE7 (b : (IsKilling.rootSystem H).Base)
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (k 0 = 67 ∧ k 1 = 32 ∧ k 2 = 1 ∧ k 3 = 0) ∧ Module.finrank ℂ L = 133 ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ 67 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 32 *
          MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   simpa only [pow_one, pow_zero, mul_one] using sl2_table1_common ht hx α 67 32 1 0 133
@@ -1476,7 +1338,7 @@ theorem table1_typeE8 (b : (IsKilling.rootSystem H).Base)
       ((toEnd ℂ L L (IsKilling.coroot (α : Weight ℂ H L)).1).eigenspace (i : ℂ))
     (k 0 = 134 ∧ k 1 = 56 ∧ k 2 = 1 ∧ k 3 = 0) ∧ Module.finrank ℂ L = 248 ∧
     (let _ := LieRingModule.compLieHom L φ; let _ := LieModule.compLieHom L φ
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (SpecialLinear.sl2StandardBasis ℂ) =
        MvPolynomial.X none ^ 134 * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ 56 *
          MvPolynomial.sl2QuadPoly (4 : ℂ)) := by
   simpa only [pow_one, pow_zero, mul_one] using sl2_table1_common ht hx α 134 56 1 0 248

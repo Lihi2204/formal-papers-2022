@@ -1,5 +1,7 @@
 # Formalization of *Generalized Hukuhara Hadamard Derivative of Interval-valued Functions and Its Applications to Interval Optimization* (`arXiv:2210.02852v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ram Surat Chauhan, Debdas Ghosh, and Qamrul Hasan Ansari, *Generalized Hukuhara Hadamard Derivative of Interval-valued Functions and Its Applications to Interval Optimization* (`arXiv:2210.02852v1`), covering interval arithmetic and dominance relations, convexity and linearity of interval-valued functions, generalized Hukuhara Hadamard calculus, characterizations of efficient solutions, Fritz John and Karush-Kuhn-Tucker optimality conditions, and interval-valued support vector machines.
 
 ## Formalization Notes

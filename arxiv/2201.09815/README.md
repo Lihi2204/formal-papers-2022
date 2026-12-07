@@ -1,5 +1,7 @@
 # Analytic Mutual Information in Bayesian Neural Networks
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jae Oh Woo, *Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v3`).
 
 ## Formalization Notes

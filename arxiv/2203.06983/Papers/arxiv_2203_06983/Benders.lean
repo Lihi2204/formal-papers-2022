@@ -48,23 +48,24 @@ problem* (`arXiv:2203.06983`), under standard Lean axioms, building on
 ## Source correspondence
 
 - `paper.tex`, Section 4:
-  - Master problem nominal equivalence (–):
+  - Master problem nominal equivalence (Eqs. (21)–(27), `paper.tex:170-181`):
     `bendersMasterOpt_nil_eq_nominalOpt`, `bendersMasterOpt_le_robustMRCPSPOpt`,
     `exists_optimal_bendersMaster`.
-  - Benders' decomposition loop: `BendersState`, `bendersInit`,
-    `IsBendersStep`, `IsBendersTrace`, `bendersTrace_invariant`, `bendersTrace_terminates`,
-    `exists_bendersTrace`, `bendersSolve`, `bendersSolve_eq_robustMRCPSPOpt`.
+  - Benders' decomposition loop (Algorithm 1, `paper.tex:252-269`): `BendersState`,
+    `bendersInit`, `IsBendersStep`, `IsBendersTrace`, `bendersTrace_invariant`,
+    `bendersTrace_terminates`, `exists_bendersTrace`, `bendersSolve`,
+    `bendersSolve_eq_robustMRCPSPOpt`.
 
 ## Formalization Notes
 
-- Inherits both Section 3 errata referenced in the Section 4.1 master problem (`paper.tex` line
-  176): `=` in the three-index transitivity cut (, repaired as `≥` in
-  `IsBendersMasterBase.y_trans`) and the omitted outer summation `\sum_{i \in V}` in the
-  non-renewable resource constraint (, repaired in
-  `IsBendersMasterBase.nonrenewable`). See `README.md#formalization-notes`.
+- Incorporates both Section 3 adjustments referenced in the Section 4.1 master problem
+  (`paper.tex:176`): `=` in Eq. (11) (`paper.tex:142`, repaired as `≥` in
+  `IsBendersMasterBase.y_trans`) and the omitted outer summation `\sum_{i \in V}` in Eq. (16)
+  (`paper.tex:147`, repaired in `IsBendersMasterBase.nonrenewable`).
+  See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -232,7 +233,9 @@ theorem exists_masterSol_of_isSufficientSelection (inst : MRCPSPInstance)
   refine ⟨sol, ⟨hbase, fun c hc ↦ ?_⟩, heta_eq⟩; rw [heta_eq]
   refine bendersCut_valid (hcuts c hc) hm hX (fun p _ ↦ hbase.y_binary p.1 p.2)
     hbase.x_binary hx_iff (fun p hp hpy ↦ ?_)
-  obtain ⟨-, -, X_star, hX_star, P, -, -, -, hpi, -⟩ := hcuts c hc
+  have hc_cut := hcuts c hc
+  rw [isCriticalPathCut_def] at hc_cut
+  obtain ⟨-, -, X_star, hX_star, P, -, -, -, hpi, -⟩ := hc_cut
   have hne : p.1 ≠ p.2 := ((isAcyclic_transClosureDigraph_iff _).mpr hX_star).isLoopless.ne_of_adj
     (adj_of_mem_pathArcFinset P (hpi ▸ hp))
   exact ((hy_iff p.1 p.2).mp hpy).resolve_right fun ⟨h1, h2⟩ ↦ hne (h1.trans h2.symm)
@@ -370,8 +373,11 @@ private lemma masterMinLift_feasible {inst : MRCPSPInstance}
         by_contra hne; linarith [x_eq_zero_of_ne_modeOfMaster hbase hne],
         fun h ↦ h ▸ x_modeOfMaster_eq_one hbase i⟩)
       (le_foldl_max_list cuts (fun c ↦ bendersCutRHS inst c sol) _)
-  exact ⟨hbase_min, fun c hc ↦
-    mem_le_foldl_max_list cuts (fun c ↦ bendersCutRHS inst c sol) _ c hc⟩
+  refine ⟨hbase_min, fun c hc ↦ ?_⟩
+  have h_eq : bendersCutRHS inst c (masterMinLift hsol) = bendersCutRHS inst c sol := by
+    simp only [bendersCutRHS_def, masterMinLift]
+  rw [h_eq]
+  exact mem_le_foldl_max_list cuts (fun c ↦ bendersCutRHS inst c sol) _ c hc
 
 private lemma masterMinLift_eta_le {inst : MRCPSPInstance}
     {cuts : List (BendersCut inst)} {sol : BendersMasterSolution inst}
@@ -494,7 +500,7 @@ structure BendersState (inst : MRCPSPInstance) where
 loop. -/
 noncomputable def bendersInit (inst : MRCPSPInstance) : BendersState inst := ⟨⊥, ⊤, 1, []⟩
 
-lemma bendersInit_def (inst : MRCPSPInstance) : bendersInit inst = ⟨⊥, ⊤, 1, []⟩ := rfl
+lemma bendersInit_def (inst : MRCPSPInstance) : bendersInit inst = ⟨⊥, ⊤, 1, []⟩ := by rfl
 
 /-- One iteration of the Benders' decomposition loop when `st.lb < st.ub`: solve master and
 subproblem, update `lb` and `ub`, prepend the new optimality cut, and increment `iter`. -/
@@ -523,7 +529,7 @@ def IsBendersTrace (inst : MRCPSPInstance) (st : ℕ → BendersState inst) : Pr
 lemma isBendersTrace_def (inst : MRCPSPInstance) (st : ℕ → BendersState inst) :
     IsBendersTrace inst st = (st 0 = bendersInit inst ∧
       ∀ t : ℕ, ((st t).ub ≤ (st t).lb ∧ st (t + 1) = st t) ∨
-        IsBendersStep inst (st t) (st (t + 1))) := rfl
+        IsBendersStep inst (st t) (st (t + 1))) := by rfl
 
 private lemma isBendersStep_preserves {inst : MRCPSPInstance}
     {st st' : BendersState inst} (hstep : IsBendersStep inst st st')
@@ -560,10 +566,11 @@ private lemma isBendersStep_preserves {inst : MRCPSPInstance}
     change bendersSubproblemObj inst m_star
       (transClosureDigraph (digraphOfMaster inst masterSol)) subSol = _
     rw [← hT_eq]
+    obtain ⟨hsub_feas, hsub_opt⟩ := (isBendersSubproblemOptimal_def _ _ _ _).mp hsub
     exact le_antisymm
       (le_csSup (isGreatest_bendersSubproblemObj inst m_star hX_star.isAcyclic).bddAbove
-        ⟨subSol, hsub.1, rfl⟩)
-      (csSup_le ⟨_, subSol, hsub.1, rfl⟩ fun _ ⟨s', hs', h⟩ ↦ h ▸ hsub.2 s' hs')
+        ⟨subSol, hsub_feas, rfl⟩)
+      (csSup_le ⟨_, subSol, hsub_feas, rfl⟩ fun _ ⟨s', hs', h⟩ ↦ h ▸ hsub_opt s' hs')
   have hrob_le_V : robustMRCPSPOpt inst ≤ V_star := by
     rw [hV_eq_wc, robustMRCPSPOpt_def]
     refine csInf_le ⟨0, ?_⟩ ⟨m_star, X_star, hm_star, hX_star, rfl⟩
@@ -697,9 +704,9 @@ theorem bendersTrace_terminates {inst : MRCPSPInstance} {st : ℕ → BendersSta
         rcases htrace.2 k with ⟨-, heq⟩ | ⟨-, ms, hm, sb, hs, Q, -, hst⟩
         · rwa [heq]
         · rw [hst]; exact List.mem_cons_of_mem _ hc'
-    have hagree : ∀ p ∈ cut₁.pi_arcs,
-        ms₂.y p.1 p.2 = 1 ∧ ms₂.x p.1 (cut₁.m_star p.1) = 1 ∧
-          ms₂.x p.2 (cut₁.m_star p.2) = 1 := fun p hp ↦ by
+    have hagree : ∀ p ∈ cut₁.piArcs,
+        ms₂.y p.1 p.2 = 1 ∧ ms₂.x p.1 (cut₁.mStar p.1) = 1 ∧
+          ms₂.x p.2 (cut₁.mStar p.2) = 1 := fun p hp ↦ by
       have hy₁ : ms₁.y p.1 p.2 = 1 :=
         transGen_digraphOfMaster_imp_y_eq_one hm₁.1.1 (adj_of_mem_pathArcFinset P₁ hp)
       have hy₂ : ms₂.y p.1 p.2 = 1 := by
@@ -708,10 +715,10 @@ theorem bendersTrace_terminates {inst : MRCPSPInstance} {st : ℕ → BendersSta
         rcases hb2 with h0 | h1
         · rw [hy₁, h0] at hdec; simp at hdec
         · exact h1
-      have hx₁ : ms₂.x p.1 (cut₁.m_star p.1) = 1 := by
+      have hx₁ : ms₂.x p.1 (cut₁.mStar p.1) = 1 := by
         change ms₂.x p.1 (modeOfMaster hm₁.1.1 p.1) = 1
         rw [hpat_eq.1]; exact x_modeOfMaster_eq_one hm₂.1.1 p.1
-      have hx₂ : ms₂.x p.2 (cut₁.m_star p.2) = 1 := by
+      have hx₂ : ms₂.x p.2 (cut₁.mStar p.2) = 1 := by
         change ms₂.x p.2 (modeOfMaster hm₁.1.1 p.2) = 1
         rw [hpat_eq.1]; exact x_modeOfMaster_eq_one hm₂.1.1 p.2
       exact ⟨hy₂, hx₁, hx₂⟩
@@ -739,8 +746,9 @@ private lemma exists_bendersStep {inst : MRCPSPInstance}
     (le_digraphOfMaster hms.1.1).trans (le_transClosureDigraph _)
   have hT_acyc : (transClosureDigraph (digraphOfMaster inst ms)).IsAcyclic :=
     (isAcyclic_transClosureDigraph_iff _).mpr (isAcyclic_digraphOfMaster hms.1.1)
+  have hsub_feas := ((isBendersSubproblemOptimal_def _ _ _ _).mp hsub).1
   obtain ⟨P, -, hsub_eq, -⟩ := exists_directedPath_of_isBendersSubproblemFeasible inst
-    (modeOfMaster hms.1.1) hEG hT_acyc (hT_eq ▸ hsub.1)
+    (modeOfMaster hms.1.1) hEG hT_acyc (hT_eq ▸ hsub_feas)
   exact ⟨_, hlt, ms, hms, sub, hsub, P, hsub_eq, rfl⟩
 
 /-- **Existence of an execution trace of Benders' decomposition** for every feasible instance

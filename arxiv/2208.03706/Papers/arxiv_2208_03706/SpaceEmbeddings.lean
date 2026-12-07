@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Integral.Circle.Haar
 Space inclusions, triviality regimes, Bloch and $\mathrm{BMOA}$ identifications, $H^\infty$
 embeddings, and Cauchy–Tonelli second-derivative bounds from $F(q, q-2, s)$ into $N_{q, s}$ under
 standard Lean axioms for Guanlong Bao and Fangqin Ye, *"A Carleson type measure and a family of
-Möbius invariant function spaces"* (`arXiv:2208.03706v1`).
+Möbius invariant function spaces"* (`arXiv:2208.03706v2`).
 
 ## Main declarations
 - **$F(p, p-2, s)$ embeddings and identifications**:
@@ -49,7 +49,7 @@ Möbius invariant function spaces"* (`arXiv:2208.03706v1`).
 718–735).
 
 ## Formalization notes
-In `main.tex` (`arXiv:2208.03706v1`, Section 4, p. 16, line 675),
+In `main.tex` (`arXiv:2208.03706v2`, Section 4, p. 16, line 675),
 the text remarks that for $0 < p < \infty$ and $0 < s < \infty$ with $2p + s \le 1$, the space
 $N_{p, s}$ contains only constant functions. Because the defining integral of $N_{p, s}$ weights
 $|A(z)|^p$ directly (rather than $|A'(z)|^p$), nonzero constant functions diverge; $N_{p, s}$

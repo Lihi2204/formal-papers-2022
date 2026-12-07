@@ -70,7 +70,7 @@ from Definition 1 live in `Papers.arxiv_2203_10801.Majorana`):
   - Proposition 1 (lines 124–126): `symEmbedBound_perm`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_10801
 

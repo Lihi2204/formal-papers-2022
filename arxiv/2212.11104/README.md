@@ -1,5 +1,7 @@
 # Generalized Laurent Monomials in Nonrational Toric Geometry (`arXiv:2212.11104`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Fiammetta Battaglia and Elisa Prato, *Generalized Laurent monomials in nonrational toric geometry*.
 
 ## Formalization Notes
@@ -32,7 +34,7 @@ The following three minor repairable discrepancies were identified in the compil
 - **Title**: *Generalized Laurent monomials in nonrational toric geometry*
 - **Author(s)**: Fiammetta Battaglia, Elisa Prato
 - **Copyright**: Copyright © 2022 Fiammetta Battaglia, Elisa Prato (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.11104 (`arXiv:2212.11104`); DOI: https://doi.org/10.1090/conm/794/15927; Contemp. Math., 794 (2024), 179–193
+- **Source**: https://arxiv.org/abs/2212.11104 (`arXiv:2212.11104v1`); DOI: https://doi.org/10.1090/conm/794/15927; Contemp. Math., 794 (2024), 179–193
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

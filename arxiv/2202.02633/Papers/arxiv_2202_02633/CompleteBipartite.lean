@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Data.Matrix.Block
 # Complete Bipartite Graphs and the `(2, 2)` Obstruction for `K₄`
 
 This module formalizes Section 4.1 (`Complete bipartite graphs` and Proposition 4.6 on `K₄`) of
-`arXiv:2202.02633v1` (`main.tex`, lines 647--681) on canonical
+`arXiv:2202.02633v2` (`main.tex`, lines 647--681) on canonical
 `SimpleGraph` and `Matrix` carriers under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
@@ -51,7 +51,7 @@ This module formalizes Section 4.1 (`Complete bipartite graphs` and Proposition 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`), Section 4.1
+Corresponds to `main.tex` (`arXiv:2202.02633v2`), Section 4.1
 (lines 647--681): Theorem `\label{t:IEPG0-Kmn}`, Corollary `\label{q0Kmn}`, the bipartite spectral
 arbitrariness remark at line 662, and Proposition `\label{no22forK4}`.
 -/

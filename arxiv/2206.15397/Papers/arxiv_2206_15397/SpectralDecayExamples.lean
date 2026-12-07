@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Constantin Octavian Puiu, "Randomized
-   K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra", arXiv:2206.15397 (v1),
+   K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra", arXiv:2206.15397 (v3),
    https://arxiv.org/abs/2206.15397. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Concrete instantiations of Proposition 3.1 from Sections 3 and 4.3 of Constantin Octavian Puiu,
 *Randomized K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra*
-(`arXiv:2206.15397v1`):
+(`arXiv:2206.15397v3`):
 
 - `Papers.arxiv_2206_15397.kfac_cutoff_example`: in the standard K-FAC regime (`ε = 0.03`,
   `α = 0.1`, `ρ = 0.95`, `n_M = 256`), `r_ε = 114` and `n_M * r_ε = 29184` (Section 3, line 291).

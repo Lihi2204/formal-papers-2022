@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Kravitz, M. Brio, J. -G. Caputo,
-   "Localized eigenvectors on metric graphs", arXiv:2203.09635 (v1),
+   "Localized eigenvectors on metric graphs", arXiv:2203.09635 (v3),
    https://arxiv.org/abs/2203.09635. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ Kirchhoff flux vertex conditions:
 
 ## Source correspondence
 
-Corresponds to Section 2 of `arXiv:2203.09635v1`:
+Corresponds to Section 2 of `arXiv:2203.09635v3`:
 - Eqs. (1)–(4): `helmholtz_edge`, `wave_equation_edge`.
 - Eq. (3): `halfEdgeOutgoingFlux`, `outgoingFluxAt`, `SatisfiesKirchhoffAt`,
   `SatisfiesKirchhoff`.

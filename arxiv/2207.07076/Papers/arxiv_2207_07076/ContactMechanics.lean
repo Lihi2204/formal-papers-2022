@@ -30,7 +30,7 @@ In Lean with standard axioms, this module formalizes the boundary partition, con
 friction hypotheses, separable bipotential coupling, and variational/bipotential formulations in
 Section 3 ("Applications to Contact Mechanics") of Yunru Bai, Nicușor Costea, and Shengda Zeng,
 *Existence results for variational-quasi-hemivariational inequality systems with nonlinear
-couplings* (`arXiv:2207.07076v2`, `ERVHIS.tex`, lines 1031–1180):
+couplings* (`arXiv:2207.07076v3`, `ERVHIS.tex`, lines 1031–1180):
 
 1. **Boundary partition and hypotheses `(\mathcal{H}_1)`–`(\mathcal{H}_3)`**: defines
    `IsContactBoundaryPartition`, `CondH1`, `CondH2`, and `CondH3`.
@@ -75,7 +75,7 @@ couplings* (`arXiv:2207.07076v2`, `ERVHIS.tex`, lines 1031–1180):
   `Papers.arxiv_2207_07076.isVarFor1Solution_of_isWeakContactSolution_of_le_inner`.
 
 ## Source correspondence
-`ERVHIS.tex` (`arXiv:2207.07076v2`, Section 3, lines 1031–1180):
+`ERVHIS.tex` (`arXiv:2207.07076v3`, Section 3, lines 1031–1180):
 * Classical contact problem `(P)`, `\label{P1Eqn1}`–`\label{P1Eqn6}` (1031–1041):
   `IsContactBoundaryPartition`, `IsClassicalContactSolution`.
 * Hypotheses `(\mathcal{H}_1)`–`(\mathcal{H}_3)` (1049–1072): `CondH1`, `CondH2`, `CondH3`.
@@ -94,7 +94,7 @@ couplings* (`arXiv:2207.07076v2`, `ERVHIS.tex`, lines 1031–1180):
 
 ## Formalization Notes
 1. **Converse implication from `(BipVarForm)` to `(VarFor1)` (`ERVHIS.tex` line 1171,
-   `arXiv:2207.07076v2`)**:
+   `arXiv:2207.07076v3`)**:
    Line 1171 states that any weak solution `(u, σ)` of `\label{BipVarForm}` automatically satisfies
    `\label{VarFor1}` and `\label{BipVarForm5}` via `B(v, σ) - B(u, σ) ≥ (σ, ε(v - u))_H`. While
    `B(v, σ) - B(u, σ) ≥ (σ, ε(v - u))_H` (`sub_contactCouplingB_ge_inner_of_eq_inner`) and

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 
 Defines the canonical Lax operators, monodromy matrix, differential recurrence, stationary
 Novikov equations, evolutionary integrable hierarchy, vector Kundu–Eckhaus PDE, Manakov system,
-and one-phase reduction ODEs for `arXiv:2211.12895v1`.
+and one-phase reduction ODEs for `arXiv:2211.12895v2`.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ and one-phase reduction ODEs for `arXiv:2211.12895v1`.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Introduction (`\label{eq.Kundu}`, `\label{eq.Man}`): `IsScalarNLSSolution`,
     `IsScalarKunduEckhausSolution`, `IsManakovSolution`, `IsDiagonalReduction`.
   * Section 1 (`\label{lax.1}`–`\label{eq.rec}`): `matrixJ`, `matrixQ`, `matrixU0`, `matrixU`,

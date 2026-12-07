@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2212_13931.MinEsBku
 # Minimal Eavesdropping Selection in the BKA Case (`MIN-ES-BKA`)
 
 This module formalizes Section III-B (`\label{sub_sec_min_es_bka}`, Lemma 2 and Eqs. (15)–(20))
-of `arXiv:2212.13931v1`: the CDF of $\hat{\Gamma}_{\mathrm{SE}}^{(n^*)}$, the CDF of the
+of `arXiv:2212.13931v3`: the CDF of $\hat{\Gamma}_{\mathrm{SE}}^{(n^*)}$, the CDF of the
 end-to-end SNR ratio $\Gamma_{\mathrm{R}}^{(n^*)}$, the secrecy outage probability (SOP), and
 the non-zero secrecy rate (NZSR) for `MIN-ES-BKA`.
 -/

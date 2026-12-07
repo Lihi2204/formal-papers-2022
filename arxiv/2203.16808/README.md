@@ -1,5 +1,7 @@
 # Singularly Perturbed Averaging with Application to Bio-Inspired 3D Source Seeking
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mahmoud Abdelgalil, Asmaa Eldesoukey, and Haithem Taha, *Singularly Perturbed Averaging with Application to Bio-Inspired 3D Source Seeking* (`arXiv:2203.16808v1`, `2022-03-31`).
 
 ## Formalization Notes

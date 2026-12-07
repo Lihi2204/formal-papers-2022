@@ -17,7 +17,7 @@ public import Mathlib.ModelTheory.Arithmetic.Presburger.Semilinear.Defs
 /-!
 # Semilinear Structure of the Solution Set (`arXiv:2210.00086`, §6)
 
-This module formalizes Section 6 (`\label{se:semenov-solution-set}`, `main.tex:1185–1239`) of
+This module formalizes Section 6 (`main.tex:1185–1239`) of
 Mandel–Ushakov (`arXiv:2210.00086v2`), characterizing the full integer solution set
 `solutionSet E = {x : Fin k → ℤ | E.IsSolution x}` of any system of algebraic equations with
 exponents:
@@ -35,7 +35,7 @@ exponents:
   `Papers.arxiv_2210_00086.finite_boundedClusterPairs`: the finite index set `𝒯(E)` of bounded
   solution-cluster pairs (`main.tex:1206–1214`).
 - `Papers.arxiv_2210_00086.solutionSet_eq_biUnion_clusterCoset`: completeness decomposition
-  `S(E) = ⋃_{(x, 𝒥) ∈ 𝒯(E)} S_{x, 𝒥}` (`\label{pr:completeness}`).
+  `S(E) = ⋃_{(x, 𝒥) ∈ 𝒯(E)} S_{x, 𝒥}` (Proposition 6.1).
 - `Papers.arxiv_2210_00086.IsSubgroupCosetSemilinear`: finite union of additive subgroup cosets
   (`main.tex:1188–1194`).
 - `Papers.arxiv_2210_00086.isSemilinearSet_solutionSet_of_isSplitROU`,
@@ -49,8 +49,8 @@ exponents:
 
 - `main.tex:1188–1214`: `IsSubgroupCosetSemilinear`, `clusterCoset`, `boundedClusterPairs`,
   `finite_boundedClusterPairs`.
-- `\label{pr:completeness}` (`main.tex:1217–1230`): `solutionSet_eq_biUnion_clusterCoset`.
-- Unlabelled corollary (`main.tex:1232–1234`) & non-homogeneous extension (`main.tex:1238`):
+- Proposition 6.1 (`main.tex:1217–1230`): `solutionSet_eq_biUnion_clusterCoset`.
+- Corollary 6.2 (`main.tex:1232–1234`) & non-homogeneous extension (`main.tex:1238`):
   `isSemilinearSet_solutionSet_of_isSplitROU`, `dehomogHom_image_clusterCoset`,
   `isSemilinearSet_solutionSet`, `isSubgroupCosetSemilinear_solutionSet`.
 
@@ -227,7 +227,7 @@ theorem finite_boundedClusterPairs {s k : ℕ} (E : ExpSystem s k) (t : ℕ) :
     hbox.prod Set.finite_univ
   exact hall.subset fun p hp ↦ ⟨fun j ↦ hp.2.2 j, trivial⟩
 
-/-- Completeness of the bounded cluster-coset decomposition (`\label{pr:completeness}`,
+/-- Completeness of the bounded cluster-coset decomposition (Proposition 6.1,
 `main.tex:1217–1230`): for every homogeneous system `E` satisfying `E.IsSplitROU t`, the full
 solution set `solutionSet E` equals `⋃ p ∈ boundedClusterPairs E t, clusterCoset E t p.1 p.2`. -/
 theorem solutionSet_eq_biUnion_clusterCoset {s k t : ℕ} {E : ExpSystem s k}

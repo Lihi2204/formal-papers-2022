@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Literal Source Stability Statements and Boundary Counterexamples
 
 This module formalizes the verbatim source formulations of the stability characterizations in
-Section 6 of Ramazi and Roohi (`arXiv:2202.00223v1`, `arXiv:2202.00223`, `Proposition`
+Section 6 of Ramazi and Roohi (`arXiv:2202.00223v2`, `arXiv:2202.00223`, `Proposition`
 `\ref{th_stability}` and `Theorem` `\ref{cor_stability}`) under standard Lean axioms, and proves
 three independent boundary counterexamples on genuine `Population` instances satisfying all
 standing assumptions (`2 ≤ b`, `2 ≤ b'`, non-vacuous `TauFloorStrictAnti`, `IsQuadruple`,

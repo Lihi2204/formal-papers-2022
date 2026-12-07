@@ -1,7 +1,9 @@
-# Lean 4 Formalization of `arXiv:2212.00610v1`
+# Lean 4 Formalization of `arXiv:2212.00610v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 (`v4.36.0`) of Daniel W. Cranston and Hudson LaFayette, *"The
-$t$-Tone Chromatic Number of Classes of Sparse Graphs"* (`arXiv:2212.00610v1`; *Australasian Journal
+$t$-Tone Chromatic Number of Classes of Sparse Graphs"* (`arXiv:2212.00610v2`; *Australasian Journal
 of Combinatorics* 86(3) (2023), 458–476).
 
 ## Scope
@@ -24,7 +26,7 @@ documented in [Formalization Notes](#formalization-notes).
 - **Title**: *The $t$-Tone Chromatic Number of Classes of Sparse Graphs*
 - **Author(s)**: Daniel W. Cranston, Hudson LaFayette
 - **Copyright**: Copyright © 2022 Daniel W. Cranston, Hudson LaFayette (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.00610 (`arXiv:2212.00610v1`); Australasian Journal of Combinatorics Volume 86(3) (2023), Pages 458-476
+- **Source**: https://arxiv.org/abs/2212.00610 (`arXiv:2212.00610v2`); Australasian Journal of Combinatorics Volume 86(3) (2023), Pages 458-476
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -92,7 +94,7 @@ documented in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
 
-All items below concern `main.tex` (`arXiv:2212.00610v1`, published
+All items below concern `main.tex` (`arXiv:2212.00610v2`, published
 in *Australasian Journal of Combinatorics* 86(3) (2023), 458–476). Every boundary discrepancy
 is witnessed on the connected planar and outerplanar single-vertex graph $K_1$
 (`⊥ : SimpleGraph (Fin 1)`, where $\Delta(K_1) = 0$ and $\tau_2(K_1) = 2$) under standard Lean

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 
 Matrix-algebraic hypocontractivity characterizations, two-sided complex and real polar
 decompositions, polar Kalman/Gramian/PBH criteria, and unscaled/scaled transient power-norm
-bounds from Section 3 of `arXiv:2204.13033v2` (`AAM-2022-HCIndex_rev.tex`), proved under standard
+bounds from Section 3 of `arXiv:2204.13033v3` (`AAM-2022-HCIndex_rev.tex`), proved under standard
 Lean axioms:
 
 1. **Hypocontractivity, Kalman/PBH equivalences, and transient power decay**: upper singular-value
@@ -65,7 +65,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `arXiv:2204.13033v2`, `\label{DS:A:semi-contractive:power-bounds}`:
+- `arXiv:2204.13033v3`, `\label{DS:A:semi-contractive:power-bounds}`:
   `norm_le_maxSingularValue_of_mem_spectrum`, `prop_semi_hypocontractive`, `lem_mdhc_equivalence`,
   `ds_a_semi_contractive_power_bounds`.
 - `\label{ssec:DS:PD}`, `\eqref{PD:A}`, `\label{lem:mDHC:Equivalence:HU}`:

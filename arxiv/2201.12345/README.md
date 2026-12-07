@@ -1,13 +1,15 @@
 # Semi-Discrete Ball Integro-Differential Scheme (`arxiv-2201.12345`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the numerical analysis and operator theory in Jemal Rogava, Mikheil
 Tsiklauri, and Zurab Vashakidze, *On stability and convergence of a three-layer semi-discrete scheme
-for an abstract analogue of the Ball integro-differential equation* (`arXiv:2201.12345v1`).
+for an abstract analogue of the Ball integro-differential equation* (`arXiv:2201.12345v3`).
 
 All declarations across every module in `Papers/arxiv_2201_12345/` and the two supporting reusable
 library leaves in `PaperLib/` are proved with zero `sorry`s under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`). Statement discrepancies found during formalization
-(Errata 1–5) are formally counterexemplified on genuine infinite-dimensional or scalar witnesses
+(Notes 1–5) are formally counterexemplified on genuine infinite-dimensional or scalar witnesses
 under standard Lean axioms and repaired in sharp form across Sections 2–7; see
 [Formalization Notes](#formalization-notes).
 
@@ -16,7 +18,7 @@ under standard Lean axioms and repaired in sharp form across Sections 2–7; see
 - **Title**: *On stability and convergence of a three-layer semi-discrete scheme for an abstract analogue of the Ball integro-differential equation*
 - **Author(s)**: Jemal Rogava, Mikheil Tsiklauri, Zurab Vashakidze
 - **Copyright**: Copyright © 2023 Jemal Rogava, Mikheil Tsiklauri, Zurab Vashakidze (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.12345 (`arXiv:2201.12345v1`); DOI: https://doi.org/10.1016/j.jmaa.2022.126664; Journal of Mathematical Analysis and Applications
+- **Source**: https://arxiv.org/abs/2201.12345 (`arXiv:2201.12345v3`); DOI: https://doi.org/10.1016/j.jmaa.2022.126664; Journal of Mathematical Analysis and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -44,7 +46,7 @@ The formalization covers every section of the paper:
    * `PaperLib/Analysis/OrthogonalPolynomials/BivariateChebyshev.lean`: Noncommutative-ring
      bivariate Chebyshev polynomials `Polynomial.Chebyshev.bivariateU`, exact Green's operator
      formulas for three-term recurrences, classical Chebyshev scaling, sharp parabolic and diamond
-     estimates (Section 3, `(CH1)`–`(CH17)`), and the Erratum 1 counterexample refuting `(CH3.1)`
+     estimates (Section 3, `(CH1)`–`(CH17)`), and the Note 1 counterexample refuting `(CH3.1)`
      for $y < 0$.
 2. **Problem Formulation & Difference Calculus (`Defs.lean`, `IntegralMean.lean`)**:
    * `integralMean`, Taylor remainder bounds on $[0, \bar{t}]$, finite-difference operators
@@ -56,27 +58,27 @@ The formalization covers every section of the paper:
    * Discrete Lyapunov energy `discreteLyapunov`, discrete energy identity (`E2.1`), quadratic
      Bihari/Grönwall bound `ball_discrete_gronwall_bound`, repaired Theorem 2.1
      `ball_discrete_uniform_bound` under $0 < 1 - \tau \lVert N\rVert$, Remarks 2.1–2.3
-     (`remark2.2`–`remark2.4`), and Erratum 3a counterexample
+     (`remark2.2`–`remark2.4`), and Note 3a counterexample
      `exists_unbounded_ballDiscreteSolution_of_step_damping_violated`.
 4. **High-Order Linear Scheme Estimates (`LinearScheme.lean`)**:
    * Linear scheme `IsLinearThreeLayerSolution` (`uklin`), functional-calculus Chebyshev
      representation (`rek`, `uk+1`, `uk.1`), sharp repaired Lemma 4.1 estimates
      `linear_scheme_apriori_posRpow` and `linear_scheme_apriori_forwardDiff`, nonnegative-damping
-     specializations (`_of_nonneg`), Remark 4.3 (`remark4.4`, `u2.1`), Erratum 2 counterexamples
+     specializations (`_of_nonneg`), Remark 4.3 (`remark4.4`, `u2.1`), Note 2 counterexamples
      (`linear_scheme_literal_posRpow_counterexample`, `linear_scheme_literal_forwardDiff_counterexample`),
      and asymptotic sharpness on `natSqShiftDiag` (`linear_scheme_*_constant_sharp_on_natSqShiftDiag`).
 5. **Perturbation Stability (`Stability.lean`)**:
    * Lemma 5.1 (`lemma5.2`) central-difference bound `exists_abs_centralDiff_comp_posRpow_half_le`,
-     exact linearized perturbation equation `isLinearThreeLayerSolution_sub` (incorporating Erratum 5
+     exact linearized perturbation equation `isLinearThreeLayerSolution_sub` (incorporating Note 5
      corrections), repaired Theorem 5.1 `ball_discrete_perturbation_bound` for $\tau \le \tau_0$,
-     and Erratum 3b counterexample `not_perturbation_bound_without_small_step`.
+     and Note 3b counterexample `not_perturbation_bound_without_small_step`.
 6. **Truncation Error, Lacunary Counterexample, and $O(\tau^2)$ Convergence (`TruncationError.lean`,
    `TruncationCounterexample.lean`, `Convergence.lean`)**:
-   * Seven-term consistency identity `isBallDiscreteSolution_grid_of_cauchy` (Erratum 5 corrections),
+   * Seven-term consistency identity `isBallDiscreteSolution_grid_of_cauchy` (Note 5 corrections),
      $O(\tau^2)$ truncation residual `exists_norm_truncationResidual_le` and convergence
      `ball_discrete_convergence_order_two` under locally Lipschitz $\psi_2''$ (with $C^3$
      specializations and joint $\ell^2(\mathbb{N}, \mathbb{R})$ instantiation
-     `natSqShiftDiag_ball_convergence_order_two`), plus Erratum 4 disproofs
+     `natSqShiftDiag_ball_convergence_order_two`), plus Note 4 disproofs
      (`not_truncation_residual_order_two_of_contDiffOn_two`,
      `not_convergence_order_two_of_contDiffOn_two`) on `lacunaryPsi2` and `lacunaryBeamTrajectory`.
 7. **Midpoint Picard Iteration, Convergence, and Solvability (`MidpointOperators.lean`,
@@ -87,7 +89,7 @@ The formalization covers every section of the paper:
      Theorem 7.1 (`theorem7.4`) geometric convergence (`picard_iter_step_two_contraction`,
      `picard_iter_geometric_convergence`), single-step Banach fixed-point solvability/uniqueness in
      $D(B)$ (`exists_unique_step_solution_of_small_step`), global multi-step existence
-     (`exists_isBallDiscreteSolution_of_small_step`), and Erratum 3c divergence counterexample
+     (`exists_isBallDiscreteSolution_of_small_step`), and Note 3c divergence counterexample
      `exists_divergent_picardIter_of_large_step`.
 
 ## Module Map
@@ -95,35 +97,34 @@ The formalization covers every section of the paper:
 | Module | Contents |
 | :--- | :--- |
 | `PaperLib/Analysis/UnboundedOperator/PosRpow.lean` | Coercive `posInv`, real-exponent `posRpow`, Kato core, domination, `natSqShiftDiag` |
-| `PaperLib/Analysis/OrthogonalPolynomials/BivariateChebyshev.lean` | Bivariate Chebyshev `bivariateU`, recurrence formulas, Section 3 bounds, Erratum 1 disproof |
-| `Papers/arxiv_2201_12345.lean` | Umbrella export re-exporting all 12 paper leaf modules |
+| `PaperLib/Analysis/OrthogonalPolynomials/BivariateChebyshev.lean` | Bivariate Chebyshev `bivariateU`, recurrence formulas, Section 3 bounds, Note 1 disproof |
 | `Papers/arxiv_2201_12345/IntegralMean.lean` | Parametric integral means, Taylor remainder lemmas, `lacunaryPsi2` |
 | `Papers/arxiv_2201_12345/Defs.lean` | Difference operators, Cauchy/discrete predicates, Bochner regularity, `natLinShiftDiag` |
-| `Papers/arxiv_2201_12345/UniformBounds.lean` | Discrete Lyapunov energy, Theorem 2.1 repair, Remarks 2.1–2.3, Erratum 3a disproof |
-| `Papers/arxiv_2201_12345/LinearScheme.lean` | Section 4 Chebyshev operator bounds, Erratum 2 disproofs, Remark 4.2 sharpness |
-| `Papers/arxiv_2201_12345/Stability.lean` | Lemma 5.1, perturbation equation, Theorem 5.1 repair, Erratum 3b disproof |
+| `Papers/arxiv_2201_12345/UniformBounds.lean` | Discrete Lyapunov energy, Theorem 2.1 repair, Remarks 2.1–2.3, Note 3a disproof |
+| `Papers/arxiv_2201_12345/LinearScheme.lean` | Section 4 Chebyshev operator bounds, Note 2 disproofs, Remark 4.2 sharpness |
+| `Papers/arxiv_2201_12345/Stability.lean` | Lemma 5.1, perturbation equation, Theorem 5.1 repair, Note 3b disproof |
 | `Papers/arxiv_2201_12345/TruncationError.lean` | Consistency equation `(eq14)` with `r_{0,\tau}..r_{6,\tau}`, $O(\tau^2)$ residual bound |
-| `Papers/arxiv_2201_12345/TruncationCounterexample.lean` | Erratum 4 disproofs of `eq_R` and `Th` under mere $\psi_2 \in C^2([0, \infty))$ |
+| `Papers/arxiv_2201_12345/TruncationCounterexample.lean` | Note 4 disproofs of `eq_R` and `Th` under mere $\psi_2 \in C^2([0, \infty))$ |
 | `Papers/arxiv_2201_12345/Convergence.lean` | Theorem 6.1 sharp $O(\tau^2)$ convergence and $\ell^2(\mathbb{N}, \mathbb{R})$ instantiation |
 | `Papers/arxiv_2201_12345/MidpointOperators.lean` | Midpoint resolvers (`picardStepOp`, `picardStepInv`, `picardP`, `abInvHalf`, `baInvHalf`) |
 | `Papers/arxiv_2201_12345/PicardIteration.lean` | Midpoint equivalence, `picardIterSeq`, Step 1 uniform bounds |
 | `Papers/arxiv_2201_12345/IterativeMethod.lean` | Step 2 contraction and Theorem 7.1 geometric convergence |
-| `Papers/arxiv_2201_12345/DiscreteSolvability.lean` | Single-step uniqueness, global multi-step existence, Erratum 3c disproof |
-| [Formalization Notes](#formalization-notes) | Formal documentation of Errata 1–5, counterexamples, and sharp repairs |
+| `Papers/arxiv_2201_12345/DiscreteSolvability.lean` | Single-step uniqueness, global multi-step existence, Note 3c disproof |
+| [Formalization Notes](#formalization-notes) | Formal documentation of Notes 1–5, counterexamples, and sharp repairs |
 
 ## Verification
 
-Every leaf module and the umbrella module build cleanly with `--Werror` (`lake build`), pass `lake exe runLinter --no-build`, pass scoped `lake exe module-system`, and depend only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every leaf module builds cleanly with `--Werror` (`lake build`), passes `lake exe runLinter --no-build`, passes scoped `lake exe module-system`, and depends only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Formalization target: Jemal Rogava, Mikheil Tsiklauri, and Zurab Vashakidze,
 *On stability and convergence of a three-layer semi-discrete scheme for an abstract analogue of the
-Ball integro-differential equation*, `arXiv:2201.12345v1`
+Ball integro-differential equation*, `arXiv:2201.12345v3`
 (`Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`),
 DOI: `10.1016/j.jmaa.2022.126664` (`CC BY 4.0`).
 
-All five discrepancies below occur in the compiled LaTeX source of `arXiv:2201.12345v1`. Every
+All five discrepancies below occur in the compiled LaTeX source of `arXiv:2201.12345v3`. Every
 affected claim has been both counterexemplified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) on genuine infinite-dimensional or scalar witnesses satisfying all
 stated hypotheses, and formally proved in sharp repaired form across `Papers/arxiv_2201_12345/` and
@@ -131,7 +132,7 @@ its supporting `PaperLib/` modules.
 
 ---
 
-### Erratum 1: Bivariate Chebyshev bound `(CH3.1)` on the diamond `Δ`
+### Note 1: Bivariate Chebyshev bound `(CH3.1)` on the diamond `Δ`
 
 * **Source location:** Section 3 (`sec:section3`), inequality `(CH3.1)` at
   `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex:335`, applied in Section 4 (`u17`,
@@ -159,7 +160,7 @@ its supporting `PaperLib/` modules.
 
 ---
 
-### Erratum 2: Constants in Lemma 4.1 (`u1`, `u2`) and Remark 4.2 (`remark4.3`) for unbounded coercive `B`
+### Note 2: Constants in Lemma 4.1 (`u1`, `u2`) and Remark 4.2 (`remark4.3`) for unbounded coercive `B`
 
 * **Source location:** Section 4 (`sec:section4`), Lemma 4.1 (`lemma4.1`, inequalities `(u1)` and
   `(u2)` at lines 412–418) and Remark 4.2 (`remark4.3`, lines 423–426).
@@ -170,10 +171,10 @@ its supporting `PaperLib/` modules.
   across $\sigma(S) \subset [-1, 1]$ (`u15.1`–`u17`, lines 486–496). However, for any unbounded
   coercive self-adjoint operator $B$, the damping operator
   $S = (I + \frac{\tau}{2} a_1 B + \frac{\tau^2}{2} a_2 B)^{-1}(I - \frac{\tau}{2} a_1 B +
-  \frac{\tau^2}{2} a_2 B)$ has spectrum accumulating at $-1$ as the spectral parameter $\lambda \to
-  +\infty$, so $\lVert I - S\rVert = 2 / (1 + \tau a) > 1$ whenever $1 - \tau a > 0$. Consequently,
-  both literal leading constants fail already at $k = 1$ even in the high-damping regime
-  $1 - \tau a > 0$.
+  \frac{\tau^2}{2} a_2 B)$ has spectrum accumulating at $-\frac{1 - \tau a}{1 + \tau a} < 0$
+  as the spectral parameter $\lambda \to +\infty$, so $\lVert I - S\rVert = 2 / (1 + \tau a) > 1$
+  whenever $1 - \tau a > 0$. Consequently, both literal leading constants fail already at $k = 1$
+  even in the high-damping regime $1 - \tau a > 0$.
 * **Formal counterexamples:** On $H = \ell^2(\mathbb{N}, \mathbb{R})$ (`lp (fun _ : ℕ ↦ ℝ) 2`) with
   unbounded coercive self-adjoint $B = \mathrm{diag}((m + 1)^2)$ (`natSqShiftDiag`),
   $a_1 = 2$, $a_2 = 1$, $\tau = 1$ ($1 - \tau a = 1/2 > 0$), $n = 2$, $k = 1$
@@ -203,7 +204,7 @@ its supporting `PaperLib/` modules.
 
 ---
 
-### Erratum 3: Omitted step-size smallness hypotheses in Theorems 2.1, 5.1, and 7.1
+### Note 3: Omitted step-size smallness hypotheses in Theorems 2.1, 5.1, and 7.1
 
 The three main discrete well-posedness, stability, and solver theorems omit from their displayed
 theorem statements the step-size smallness hypotheses that are explicitly assumed inside their
@@ -265,7 +266,7 @@ proofs:
 
 ---
 
-### Erratum 4: Regularity of `ψ₂` for second-order truncation error and convergence in Theorem 6.1
+### Note 4: Regularity of `ψ₂` for second-order truncation error and convergence in Theorem 6.1
 
 * **Source location:** Section 1 (`sec:section1`, line 150) and Section 6 (`sec:section6`,
   Theorem 6.1 `theorem6.1`, lines 782–798, `(Th)` line 795, `(eq_R)` line 831).
@@ -300,7 +301,7 @@ proofs:
     `Papers.arxiv_2201_12345.ball_discrete_convergence_order_two` (`Convergence.lean`) prove the
     exact $O(\tau^2)$ truncation-residual and convergence estimates when $\psi_2''$ is locally
     Lipschitz on compact intervals $[0, R] \subset [0, \infty)$ (alongside the step-size threshold
-    $\tau \le \tau_0$ from Erratum 3b).
+    $\tau \le \tau_0$ from Note 3b).
   * `Papers.arxiv_2201_12345.exists_norm_truncationResidual_le_of_contDiffOn_three` and
     `Papers.arxiv_2201_12345.ball_discrete_convergence_order_two_of_contDiffOn_three` specialize
     this sharp repair to $\psi_2 \in C^3([0, \infty))$, instantiated on $\ell^2(\mathbb{N},
@@ -308,7 +309,7 @@ proofs:
 
 ---
 
-### Erratum 5: Display equation discrepancies in Section 5 (`zk1`, `g_{3,k}`) and Section 6 (`rtau_B1`, `r_{5,τ}`)
+### Note 5: Display equation discrepancies in Section 5 (`zk1`, `g_{3,k}`) and Section 6 (`rtau_B1`, `r_{5,τ}`)
 
 * **Source locations:**
   1. Section 5, equation `(zk1)` (line 641) and definition of $g_{3,k}$ (line 648).
@@ -335,9 +336,8 @@ proofs:
   $\frac{1}{2}(\beta_{k+1} - \beta_{k-1})$; `discreteLyapunov` (`UniformBounds.lean`) carries the
   exact $(a_2 / 2)(\beta_k + \beta_{k-1})$ weight.
 * Section 4 proof (line 513 prints an extraneous `1` in $U_k(x, y) 1 - y U_{k-1}(x, y)$; line 532
-  writes $U_{k-1}$ on the left-hand side and $U_k$ on the right-hand side); Section 5 proof
-  (`(g1_k)`–`(dk1.7)` lines 593–691 use signs matching $+g_k$ rather than $-\frac{1}{2}g_k$ in
-  `(zk1)`); Section 6 `(Azk)` (line 827 writes $r_\tau(t_k)$ inside $\sum_{i=1}^k$); and
-  Section 7 proof (line 968 indexes $Z_{k+1}^{(m)}$ with $v_{k+1}^{(m+1)}$ rather than
-  $v_{k+1}^{(m)}$, and line 1002 writes $P_{k,m}$ where `(i45.3)`–`(i45.9.7)` use $P_k$). None of
-  these proof-internal misprints affect the formal proofs, which establish the exact identities.
+  writes $U_{k-1}$ on the left-hand side and $U_k$ on the right-hand side); Section 6 `(Azk)` (line
+  827 writes $r_\tau(t_k)$ inside $\sum_{i=1}^k$); and Section 7 proof (line 968 indexes
+  $Z_{k+1}^{(m)}$ with $v_{k+1}^{(m+1)}$ rather than $v_{k+1}^{(m)}$, and line 1002 writes
+  $P_{k,m}$ where `(i45.3)`–`(i45.9.7)` use $P_k$). None of these proof-internal misprints affect
+  the formal proofs, which establish the exact identities.

@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 Discrete forward and backward Gronwall inequalities, harmonic-logarithmic sum estimates, the
 polynomial `C^{1,1}` perturbation class, global `C^1`-diffeomorphism step maps, two-parameter
 nonlinear cocycles, variation-of-constants formulas, Fréchet derivative growth and Lipschitz
-bounds, quadratic remainder estimates, and dyadic block perturbations for Section 3 of Backes,
+bounds, quadratic remainder estimates, and dyadic block perturbations for Section 4 of Backes,
 Dragičević, and Zhang, *Smooth linearization of nonautonomous dynamics under polynomial behaviour*
 (`arXiv:2210.04804v1`).
 
@@ -36,21 +36,21 @@ Dragičević, and Zhang, *Smooth linearization of nonautonomous dynamics under p
   `Papers.arxiv_2210_04804.sum_inv_succ_le_log_div`: discrete Gronwall inequalities and
   harmonic-logarithmic sum bounds (`main.tex:790`).
 * `Papers.arxiv_2210_04804.IsPolyC11Perturbation`: polynomial `C^{1,1}` perturbation class
-  (`\eqref{zero}`–`\eqref{non2}`).
+  (Eqs. (4.1)–(4.3)).
 * `Papers.arxiv_2210_04804.polyStepDiffeo`,
   `Papers.arxiv_2210_04804.polyNonlinearCocycle`,
   `Papers.arxiv_2210_04804.dyadicNonlinearPerturbation`: global `C^1` step diffeomorphisms,
-  two-parameter nonlinear cocycle `𝒢(m, n)`, Duhamel formulas (`\eqref{G}`, `\eqref{DG}`), norm
-  and Lipschitz-derivative estimates (`\eqref{204}`, `\eqref{175}`), and dyadic block
+  two-parameter nonlinear cocycle `𝒢(m, n)`, Duhamel formulas (Eqs. (4.6)–(4.7)), norm
+  and Lipschitz-derivative estimates (Eqs. (4.9), (4.13)), and dyadic block
   perturbations (`main.tex:860-891`).
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2210.04804v1`):
-  * Equations `\eqref{zero}`–`\eqref{non2}` (`main.tex:713-724`): `IsPolyC11Perturbation`.
-  * Lemma `\label{lm-G}` (`main.tex:775-785`) and `main.tex:790`: `discrete_gronwall_nat`,
+  * Eqs. (4.1)–(4.3) (`main.tex:713-724`): `IsPolyC11Perturbation`.
+  * Lemma 1 (`main.tex:775-785`) and `main.tex:790`: `discrete_gronwall_nat`,
     `discrete_gronwall_pnat`, `discrete_gronwall_nat_backward`, `sum_inv_succ_le_log_div`.
-  * Equations `\eqref{G}`–`\eqref{175}` and `main.tex:860-891, 1036-1068`: `polyStepDiffeo`,
+  * Eqs. (4.6)–(4.13) and `main.tex:860-891, 1036-1068`: `polyStepDiffeo`,
     `polyNonlinearCocycle`, `dyadicNonlinearPerturbation`, and associated norm bounds.
 
 ## Formalization Notes
@@ -69,7 +69,7 @@ open scoped NNReal Topology
 
 section DiscreteGronwall
 
-/-- Discrete Gronwall inequality on `ℕ` (`\label{lm-G}`, `main.tex:775-785`): if nonnegative
+/-- Discrete Gronwall inequality on `ℕ` (Lemma 1, `main.tex:775-785`): if nonnegative
 sequences `u, z : ℕ → ℝ` satisfy `u m ≤ K * (u₀ + ∑ j ∈ Finset.Ico n m, z j * u j)` for all
 `m ≥ n` with `K ≥ 0` and `u₀ ≥ 0`, then `u m ≤ K * u₀ * Real.exp (∑ j ∈ Finset.Ico n m, K * z j)`
 for all `m ≥ n`. -/
@@ -128,7 +128,7 @@ private lemma pnat_sum_Ico_eq_nat {M : Type*} [AddCommMonoid M] {n m : ℕ+} (hn
   rw [pnat_sum_Ico_succ_top hr, ih, PNat.add_coe, PNat.val_ofNat]
   exact (Finset.sum_Ico_succ_top hr f).symm
 
-/-- `ℕ+`-indexed discrete Gronwall inequality (`\label{lm-G}`, `main.tex:775-785`). -/
+/-- `ℕ+`-indexed discrete Gronwall inequality (Lemma 1, `main.tex:775-785`). -/
 theorem discrete_gronwall_pnat {n : ℕ+} {K u₀ : ℝ} {u z : ℕ+ → ℝ} (hK : 0 ≤ K) (hu₀ : 0 ≤ u₀)
     (hu : ∀ m : ℕ+, n ≤ m → 0 ≤ u m) (hz : ∀ m : ℕ+, n ≤ m → 0 ≤ z m)
     (hle : ∀ m : ℕ+, n ≤ m → u m ≤ K * (u₀ + ∑ j ∈ Finset.Ico n m, z j * u j)) :
@@ -252,7 +252,7 @@ section PolyC11Perturbation
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- Polynomial `C^{1,1}` perturbation sequence `(g_n)_{n ∈ ℕ+}` on `X` with parameters `ε`, `c > 0`,
-and `L > 0` (`\eqref{zero}`–`\eqref{non2}`, `main.tex:710-725`). -/
+and `L > 0` (Eqs. (4.1)–(4.3), `main.tex:710-725`). -/
 def IsPolyC11Perturbation (ε c L : ℝ) (g : ℕ+ → X → X) : Prop :=
   0 < c ∧ 0 < L ∧ (∀ n : ℕ+, ContDiff ℝ 1 (g n)) ∧
     (∀ n : ℕ+, g n 0 = 0 ∧ fderiv ℝ (g n) 0 = 0) ∧
@@ -278,7 +278,7 @@ lemma isPolyC11Perturbation_def (ε c L : ℝ) (g : ℕ+ → X → X) :
           ‖fderiv ℝ (g n) x - fderiv ℝ (g n) y‖ ≤
             (L / ((n : ℝ) + 1) ^ (1 + 2 * ε)) * ‖x - y‖) := by rfl
 
-/-- Mean-value Lipschitz estimate for `g n` from `\eqref{non1}`. -/
+/-- Mean-value Lipschitz estimate for `g n` from Eq. (4.2). -/
 theorem IsPolyC11Perturbation.norm_sub_le {ε c L : ℝ} {g : ℕ+ → X → X}
     (hg : IsPolyC11Perturbation ε c L g) (n : ℕ+) (x y : X) :
     ‖g n x - g n y‖ ≤ (c / ((n : ℝ) + 1) ^ (1 + 2 * ε)) * ‖x - y‖ := by
@@ -295,7 +295,7 @@ theorem IsPolyC11Perturbation.lipschitzWith {ε c L : ℝ} {g : ℕ+ → X → X
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     rw [dist_eq_norm, dist_eq_norm]; exact hg.norm_sub_le n x y
 
-/-- Quadratic bound at `0` from `g_n(0) = 0`, `Dg_n(0) = 0`, and `\eqref{non2}`
+/-- Quadratic bound at `0` from `g_n(0) = 0`, `Dg_n(0) = 0`, and Eq. (4.3)
 (`main.tex:1050-1051`). -/
 theorem IsPolyC11Perturbation.norm_apply_le_sq {ε c L : ℝ} {g : ℕ+ → X → X}
     (hg : IsPolyC11Perturbation ε c L g) (n : ℕ+) (x : X) :
@@ -687,7 +687,7 @@ theorem polyNonlinearCocycle_comp (m k n : ℕ+) :
     rw [polyNonlinearCocycle_comp_apply, polyNonlinearCocycle_self, ContDiffDiffeomorph.refl_apply,
       hfwd hmn]
 
-/-- Forward variation-of-constants (Duhamel) formula (`\eqref{G}`, `main.tex:751`): for `n ≤ m`,
+/-- Forward variation-of-constants (Duhamel) formula (Eq. (4.6), `main.tex:751`): for `n ≤ m`,
 `𝒢(m, n)(x) = \cA(m, n) x + ∑ j ∈ Finset.Ico n m, \cA(m, j + 1) g_j(𝒢(j, n)(x))`. -/
 theorem polyNonlinearCocycle_duhamel_forward {m n : ℕ+} (hnm : n ≤ m) (x : X) :
     polyNonlinearCocycle hC hS hbg hg hc_small m n x =
@@ -747,7 +747,7 @@ private lemma hasFDerivAt_duhamel_sum (s : Finset ℕ+) (m p : ℕ+) (x : X) :
     ((((isPolyC11Perturbation_iff.mp hg).2.2.1 j).differentiable one_ne_zero _).hasFDerivAt.comp x
       (((polyNonlinearCocycle hC hS hbg hg hc_small j p).differentiable le_rfl x).hasFDerivAt))
 
-/-- Fréchet derivative of the forward Duhamel formula (`\eqref{DG}`, `main.tex:755`): for `n ≤ m`,
+/-- Fréchet derivative of the forward Duhamel formula (Eq. (4.7), `main.tex:755`): for `n ≤ m`,
 `D𝒢(m, n)(x) v = \cA(m, n) v + ∑ j ∈ Finset.Ico n m, \cA(m, j+1) Dg_j(𝒢(j, n)(x)) D𝒢(j, n)(x) v`.
 -/
 theorem fderiv_polyNonlinearCocycle_forward {m n : ℕ+} (hnm : n ≤ m) (x v : X) :
@@ -798,7 +798,7 @@ theorem fderiv_polyNonlinearCocycle_backward {m k : ℕ+} (hmk : m ≤ k) (x v :
   · rw [fderiv_polyNonlinearCocycle_backward hC hS hbg hg hc_small hmn 0 v,
       Finset.sum_eq_zero fun j _ ↦ hzero_term n j v, sub_zero]; rfl
 
-/-- Forward Fréchet derivative growth bound (`\eqref{204}`, `main.tex:792-795`): for `n ≤ m`,
+/-- Forward Fréchet derivative growth bound (Eq. (4.9), `main.tex:792-795`): for `n ≤ m`,
 `S m (D𝒢(m, n)(x) v) ≤ K' * (m / n) ^ (a + c * C * K') * S n v`. -/
 theorem fderiv_polyNonlinearCocycle_apply_le {m n : ℕ+} (hnm : n ≤ m) (x v : X) :
     S m (fderiv ℝ (polyNonlinearCocycle hC hS hbg hg hc_small m n) x v) ≤
@@ -1000,7 +1000,7 @@ theorem polyNonlinearCocycle_backward_apply_le {m k : ℕ+} (hmk : m ≤ k) (x :
       K' * ((k : ℝ) / (m : ℝ)) ^ (a + 2 * c * C * K' * (2 : ℝ) ^ a) * S k x := by
   simpa using polyNonlinearCocycle_backward_sub_le hC hS hbg hg hc_small hmk x 0
 
-/-- Forward Lipschitz-derivative bound (`\eqref{175}`, `main.tex:850-853`): for `n ≤ m`,
+/-- Forward Lipschitz-derivative bound (Eq. (4.13), `main.tex:850-853`): for `n ≤ m`,
 `S m ((D𝒢(m, n)(x) - D𝒢(m, n)(y)) v)` is bounded by
 `(K'^3 * L * C) * (m / n) ^ (2a + 3cCK' + 1) * S n (x - y) * S n v`. -/
 theorem fderiv_polyNonlinearCocycle_sub_apply_le {m n : ℕ+} (hnm : n ≤ m) (x y v : X) :
@@ -1319,7 +1319,7 @@ theorem dyadicNonlinearPerturbation_zero_and_fderiv_zero (n : ℕ) :
   rw [(hasFDerivAt_dyadicNonlinearPerturbation hC hS hbg hg hc_small n 0).fderiv,
     fderiv_polyNonlinearCocycle_zero, dyadicBlockOp_def, sub_self]
 
-/-- First inequality of `\eqref{fm}` for `dyadicNonlinearPerturbation` (`main.tex:874-882`): when
+/-- First inequality of Eq. (3.4) for `dyadicNonlinearPerturbation` (`main.tex:874-882`): when
 `c ≤ 1`, `‖Df_n(x) v‖_{2^{n+1}} ≤ (K'^2 * C * 2 ^ (2a + CK' + 1) * c) * ‖v‖_{2^n}`. -/
 theorem fderiv_dyadicNonlinearPerturbation_apply_le (hc_one : c ≤ 1) (n : ℕ) (x v : X) :
     dyadicNormSeq S (n + 1)
@@ -1398,7 +1398,7 @@ theorem fderiv_dyadicNonlinearPerturbation_apply_le (hc_one : c ≤ 1) (n : ℕ)
               rw [Real.rpow_one]; ring,
           ← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
 
-/-- Second inequality of `\eqref{fm}` for `dyadicNonlinearPerturbation` (`main.tex:884-891`): when
+/-- Second inequality of Eq. (3.4) for `dyadicNonlinearPerturbation` (`main.tex:884-891`): when
 `c ≤ 1`, `‖(Df_n(x) - Df_n(y)) v‖_{2^{n+1}}` is bounded by
 `(K'^3 * L * C * 2 ^ (2a + 3CK' + 1)) * ‖x - y‖_{2^n} * ‖v‖_{2^n}`, independent of `c`. -/
 theorem fderiv_dyadicNonlinearPerturbation_sub_apply_le (hc_one : c ≤ 1) (n : ℕ) (x y v : X) :

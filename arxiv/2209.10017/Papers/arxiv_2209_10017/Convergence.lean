@@ -16,8 +16,8 @@ public import Papers.arxiv_2209_10017.ShiftInduction
 # Convergence of Iterative Layer Shifting and Proof of Theorem 1
 
 This module formalizes Claims 5.1, 5.3, and 5.6 (repaired with an empty separator layer
-$L_{l(n), n} = \emptyset$), Lemma 5 (`\label{grandefinale}`), and **Theorem 1**
-(`\label{theoremone}`) of the paper, proving under standard Lean axioms that every compression-rate
+$L_{l(n), n} = \emptyset$), Lemma 5, and **Theorem 1**
+of the paper, proving under standard Lean axioms that every compression-rate
 vector in the composite rate region $\hat{\mathcal{R}}_d$ lies in the layering rate region
 $\hat{\mathcal{R}}(\mathbf{L}_d)$ for some layering $\mathbf{L}_d$.
 
@@ -34,25 +34,23 @@ $\hat{\mathcal{R}}(\mathbf{L}_d)$ for some layering $\mathbf{L}_d$.
 - `Papers.arxiv_2209_10017.exists_separator_layer`: Claim 5.6 (repaired), existence of a
   threshold $K$ and empty separator layer index $l(n)$ strictly separating `relayNodes d \ U*`
   (layers $\le l(n) - 1$) from $U^*$ (layers $\ge l(n) + 1$) for all $n \ge K$.
-- `Papers.arxiv_2209_10017.exists_shiftLayeringSeq_mem_layerRateRegion`: Lemma 5
-  (`\label{grandefinale}`).
-- `Papers.arxiv_2209_10017.exists_layering_mem_layerRateRegion`: **Theorem 1**
-  (`\label{theoremone}`).
+- `Papers.arxiv_2209_10017.exists_shiftLayeringSeq_mem_layerRateRegion`: Lemma 5.
+- `Papers.arxiv_2209_10017.exists_layering_mem_layerRateRegion`: **Theorem 1**.
 
 ## Source correspondence
 
 In `arXiv:2209.10017`:
 - `lemma7.tex:11-24`: `liminfFinset_violatingSeq_nonempty` (Claim 5.1) and
   `liminfFinset_violatingSeq_sdiff_eq_empty` (Claim 5.3).
-- `lemma7.tex:25-98` (`\label{FDU}`, `\label{FDU2}`): `exists_separator_layer` (Claim 5.6).
-- `lemma7.tex:1-4`, `99-178` (`\label{grandefinale}`):
+- `lemma7.tex:25-98` (Eqs. (84)–(85)): `exists_separator_layer` (Claim 5.6).
+- `lemma7.tex:1-4`, `99-178` (Lemma 5):
   `exists_shiftLayeringSeq_mem_layerRateRegion` (Lemma 5).
-- `mainresult.tex:11-14` (`\label{theoremone}`): `exists_layering_mem_layerRateRegion`
+- `mainresult.tex:11-14` (Theorem 1): `exists_layering_mem_layerRateRegion`
   (Theorem 1).
 
 ## Formalization notes
 
-- In `lemma7.tex:28-30` (`\label{FDU}`–`\label{FDU2}`), both inclusions share the boundary index
+- In `lemma7.tex:28-30` (Eqs. (84)–(85)), both inclusions share the boundary index
   `l(n)`, which could mix relays of `relayNodes d \ U*` and `U*` at layer `l(n)`. Since the
   layer separation between `U*` and `relayNodes d \ U*` diverges, there is an empty separator layer
   `L_{l(n), n} = ∅` separating `relayNodes d \ U*` (layers `≤ l(n) - 1`) from `U*` (layers
@@ -372,7 +370,7 @@ theorem exists_separator_layer
     · have := hj_le x (Finset.mem_sdiff.mpr ⟨hx.1, hxU⟩); omega
   exact ⟨hK₁ n hn1, hK₂ n hn2, hl_ge1, hl_lt, hsep_empty, hj_le, hi_ge⟩
 
-/-- **Lemma 5** (`lemma7.tex:1-4`, `99-178`, `\label{grandefinale}`): starting from any initial
+/-- **Lemma 5** (`lemma7.tex:1-4`, `99-178`): starting from any initial
 layering `L₀`, if $\hat{\mathbf{R}} \in \hat{\mathcal{R}}_d$, then $\hat{\mathbf{R}} \in
 \hat{\mathcal{R}}(\mathbf{L}_{d,n^*})$ for some `n* : ℕ`. -/
 theorem exists_shiftLayeringSeq_mem_layerRateRegion
@@ -576,7 +574,7 @@ theorem exists_shiftLayeringSeq_mem_layerRateRegion
   have hcomp_lt := (mem_compositeRateRegion_iff.mp hRhat) Ustar hUstar_rel hUstar_ne
   linarith [hUn_viol.2.2, hdiff_le]
 
-/-- **Theorem 1** (`mainresult.tex:11-14`, `\label{theoremone}`):
+/-- **Theorem 1** (`mainresult.tex:11-14`):
 if $\hat{\mathbf{R}} \in \hat{\mathcal{R}}_d$, then $\hat{\mathbf{R}} \in
 \hat{\mathcal{R}}(\mathbf{L}_d)$ for some layering $\mathbf{L}_d$ of `relayNodes d`. -/
 theorem exists_layering_mem_layerRateRegion {hd : 3 ≤ d}

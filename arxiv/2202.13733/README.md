@@ -1,17 +1,19 @@
 # On the Benefits of Large Learning Rates for Kernel Methods
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gaspard Beugnot, Julien Mairal, and Alessandro Rudi,
-*"On the Benefits of Large Learning Rates for Kernel Methods"*, `arXiv:2202.13733v1` (2022),
+*"On the Benefits of Large Learning Rates for Kernel Methods"*, `arXiv:2202.13733v2` (2022),
 proved under standard Lean axioms.
 
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source of Gaspard Beugnot, Julien Mairal, and
 Alessandro Rudi, *"On the Benefits of Large Learning Rates for Kernel Methods"*,
-`arXiv:2202.13733v1`. Each item records a minor algebraic or boundary adjustment together with its
+`arXiv:2202.13733v2`. Each item records a minor algebraic or boundary adjustment together with its
 compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_13733`.
 
-1. **Ridge regression operator scaling (`main.tex` Example 1, line 71, `arXiv:2202.13733v1`)**
+1. **Ridge regression operator scaling (`main.tex` Example 1, line 71, `arXiv:2202.13733v2`)**
    - **Source display**: Rewrites `F(θ) = (1 / (2 n)) ‖X θ - y‖² + (λ / 2) ‖θ‖²` (line 61) using
      `T = (1 / n) (Xᵀ X + λ I_d)`, which multiplies the regularization term `λ I_d` by `1 / n`.
    - **Counterexample**: `counterexample_ridge_operator_factor`
@@ -21,7 +23,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
    - **Formalized statement**: `ridgeOperator` (`(1 / n) Xᵀ X + λ I_d`) and
      `ridgeEmpiricalRisk_eq_empiricalLoss` ([`Defs.lean`](Papers/arxiv_2202_13733/Defs.lean)).
 
-2. **Logarithmic denominator in complexity display (`main.tex` Lemma 6, line 360, `arXiv:2202.13733v1`)**
+2. **Logarithmic denominator in complexity display (`main.tex` Lemma 6, line 360, `arXiv:2202.13733v2`)**
    - **Source display**: Writes `t_s ≥ O(log((1 - η_s σ_n) / (1 - η_s σ_{n-1})))` and
      `t_b ≥ O(log(|η_b σ_1 - 1| / max{η_b σ_2 - 1, 1 - η_b σ_n}))` with `log(...)` in the
      numerator rather than in the denominator `1 / log(...)` established in Appendix A
@@ -40,7 +42,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
      `barAb_pos_of_three_le`, `barAs_pos_of_three_le`, `small_step_complexity_inv_gap`, and
      `big_step_complexity_inv_gap` ([`StepSizeBounds.lean`](Papers/arxiv_2202_13733/StepSizeBounds.lean)).
 
-3. **Single-mode level-set displays in the proof sketch (`main.tex` §3.4, lines 409 and 413, `arXiv:2202.13733v1`)**
+3. **Single-mode level-set displays in the proof sketch (`main.tex` §3.4, lines 409 and 413, `arXiv:2202.13733v2`)**
    - **Source displays**: From `F(θ_b) = (1 / 2) σ_1 x² ≤ α`, line 409 writes
      `R(θ_b) ≤ (α / 2) (ς_1 / σ_1)` instead of `α (ς_1 / σ_1)`; from
      `α / 2 ≤ F(θ_s) = (1 / 2) σ_n y²`, line 413 writes `R(θ_s) ≥ α (σ_n / ς_n)` instead of
@@ -52,7 +54,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
    - **Amended statements**: `sketch_big_lr_bound`, `sketch_small_lr_bound`, and
      `sketch_main_bound` ([`MainTheorem.lean`](Papers/arxiv_2202_13733/MainTheorem.lean)).
 
-4. **Regularized RKHS quadratic operator (`main.tex` §4.2, line 479, `arXiv:2202.13733v1`)**
+4. **Regularized RKHS quadratic operator (`main.tex` §4.2, line 479, `arXiv:2202.13733v2`)**
    - **Source display**: Writes `F(θ) = (1 / 2) ‖θ - θ⋆‖_T² + cst` with unregularized empirical
      covariance `T = (1 / n) ∑_i φ(x_i) ⊗ φ(x_i)` while `cst` depends on `λ` via
      `(K / n + λ I_n)⁻¹`. When `λ > 0`, the quadratic form of `rkhsEmpiricalRisk` has operator
@@ -64,7 +66,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
      `rkhsEmpiricalRisk_zero_eq_empiricalLoss` (`λ = 0`)
      ([`SamplingOperators.lean`](Papers/arxiv_2202_13733/SamplingOperators.lean)).
 
-5. **Small-step second-largest attenuation `Ā_s` (`sections/new_proof.tex` Definition 9 line 42 and lines 72 & 196, `arXiv:2202.13733v1`)**
+5. **Small-step second-largest attenuation `Ā_s` (`sections/new_proof.tex` Definition 9 line 42 and lines 72 & 196, `arXiv:2202.13733v2`)**
    - **Source definition**: Defines `Ā_s = 1 - η_s σ_{n-1}` (`paperBarAs`), omitting absolute
      values and the leading-mode factor `|1 - η_s σ_1|`. When `η_s` lies in
      `(1 / σ_1, 2 / (σ_1 + σ_n))` (allowed by Assumption 2), `1 - η_s σ_1 < 0` and
@@ -77,7 +79,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
      `barAs_eq_of_mul_first_le_one` ([`StepSizeBounds.lean`](Papers/arxiv_2202_13733/StepSizeBounds.lean), showing
      `barAs = 1 - η_s σ_{n-1}` whenever `η_s σ_1 ≤ 1`).
 
-6. **Target accuracy threshold `α_1` (`sections/new_proof.tex` Definition 10 lines 63–81, Lemmas 11–12 lines 88–104 & 177–193; `main.tex` Theorem 5 line 323 and Corollary 7 line 486, `arXiv:2202.13733v1`)**
+6. **Target accuracy threshold `α_1` (`sections/new_proof.tex` Definition 10 lines 63–81, Lemmas 11–12 lines 88–104 & 177–193; `main.tex` Theorem 5 line 323 and Corollary 7 line 486, `arXiv:2202.13733v2`)**
    - **Source formula**: `paperAlpha1` uses the trailing prefactor `(1 / 2) σ_n ι_n²` for both
      regimes and adds `1 / (1 - η_s σ_n) + 1 / (η_b σ_1 - 1)` inside `log(...)` rather than
      multiplying the log ratio by `log(1 / A_*) / log(A_* / Ā_*)` as required to ensure `t_2 ≥ t_1`
@@ -93,7 +95,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
      `benefits_of_large_learning_rates`, and `benefit_big_step_hilbert_norm`
      ([`MainTheorem.lean`](Papers/arxiv_2202_13733/MainTheorem.lean)).
 
-7. **Appendix A theorem display and `c_α` bound (`sections/new_proof.tex` Theorem 13 lines 261, 263, and 353–357, `arXiv:2202.13733v1`)**
+7. **Appendix A theorem display and `c_α` bound (`sections/new_proof.tex` Theorem 13 lines 261, 263, and 353–357, `arXiv:2202.13733v2`)**
    - **Source displays**: Line 261 writes `R(θ_b) ≤ c_α R(θ_s)`, omitting the factor
      `17 (κ_U / κ_T)` derived on line 350; lines 263 and 357 deduce `c_α ≤ 2` from numerator
      `≤ 3 / 2` and denominator `≥ 1 / 2`, whose quotient is `(3 / 2) / (1 / 2) = 3` (also scaling
@@ -107,7 +109,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
      `appendix_main_bound_cAlpha`, `populationLoss_big_lr_le_sharp`, and
      `benefits_of_large_learning_rates` ([`MainTheorem.lean`](Papers/arxiv_2202_13733/MainTheorem.lean)).
 
-8. **Boundary case in low-noise RKHS classification (`sections/appendix.tex` Lemma 8, line 74, `arXiv:2202.13733v1`)**
+8. **Boundary case in low-noise RKHS classification (`sections/appendix.tex` Lemma 8, line 74, `arXiv:2202.13733v2`)**
    - **Source statement**: Assumes weak proximity `‖θ - ν⋆‖_H ≤ δ / (2 C_K)`. At boundary equality
      `‖θ - ν⋆‖_H = δ / (2 C_K)` when `ν⋆(x) = δ / 2` and `‖φ(x)‖_H = C_K`, the predictor can vanish
      (`θ(x) = 0`, `Sign(0) = 0 ∉ {-1, 1}`), giving positive excess classification error.
@@ -126,7 +128,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
 - **Title**: *On the Benefits of Large Learning Rates for Kernel Methods*
 - **Author(s)**: Gaspard Beugnot, Julien Mairal, Alessandro Rudi
 - **Copyright**: Copyright © 2022 Gaspard Beugnot, Julien Mairal, Alessandro Rudi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.13733 (`arXiv:2202.13733v1`); arXiv stat.ML (2022)
+- **Source**: https://arxiv.org/abs/2202.13733 (`arXiv:2202.13733v2`); arXiv stat.ML (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -134,7 +136,7 @@ compiling counterexample and amended theorem in `namespace Papers.arxiv_2202_137
 ## Mathematical Scope
 
 All mathematical definitions, intermediate lemmas, propositions, theorems, corollaries, and
-worked examples from the compiled text of `arXiv:2202.13733v1` (Sections 1, 3, and 4 and
+worked examples from the compiled text of `arXiv:2202.13733v2` (Sections 1, 3, and 4 and
 Appendices A–D; Section 2 is a literature review and Section 5 with Appendix E reports empirical
 experiments on CKN-MNIST) are formalized inside `namespace Papers.arxiv_2202_13733` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external
@@ -164,12 +166,12 @@ megatheorems and zero conditional conjecture assumptions:
    excess square-loss risk decomposition, Hilbert-norm classification and RKHS regression excess
    risk corollaries, and Bayes-risk statistical optimality under low-noise margin conditions.
 
-Minor statement adjustments relative to the compiled displays of `arXiv:2202.13733v1` are
+Minor statement adjustments relative to the compiled displays of `arXiv:2202.13733v2` are
 documented in `## Formalization Notes` alongside compiling counterexamples on canonical carriers.
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2202.13733v1`) | Lean module | Principal declarations |
+| Source section (`arXiv:2202.13733v2`) | Lean module | Principal declarations |
 |:--- |:--- |:--- |
 | §1 Introduction (`eq:intro_model`, Example 1) & §3.1 (`eq:gradient_descent_update`, `asmpt:notation_operator`, `eq:gradient_descent_update_eigen`, `asmpt:lr`) & App. A.1 (`def:alpha_1`) | [`Defs.lean`](Papers/arxiv_2202_13733/Defs.lean) | `opNormSq`, `empiricalLoss`, `empiricalQuadLoss`, `populationLoss`, `hasGradientAt_empiricalLoss`, `isMinOn_empiricalLoss_iff`, `ridgeEmpiricalRisk_eq_empiricalLoss`, `gdStep`, `gdIter`, `gdIter_sub_eq`, `subspaceEigenvalues`, `ambientEigenvec`, `inner_gdIter_sub_ambientEigenvec`, `condNum`, `attenuation`, `StepSizeRange`, `barAb`, `barAs`, `alpha1` |
 | §4.1–§4.2 (`eq:def_empirical_risk`, `eq:def_empirical_covariance`, `eq:def_empirical_risk_quadratic`), App. C (spectral filters), & App. D (`sec:appendix_operators`, `eq:relation_alpha_theta`, `eq:in_practice_gradient_updates_train_loss`, `eq:in_practice_gradient_updates_hilbert`) | [`SamplingOperators.lean`](Papers/arxiv_2202_13733/SamplingOperators.lean) | `rkhsFeature`, `kernelMatrix`, `rkhsEmpiricalRisk`, `empiricalCovOp`, `sampleSpan`, `samplingOp`, `samplingOp_adjoint_comp_samplingOp`, `samplingOp_comp_samplingOp_adjoint`, `empiricalCovOp_samplingOp_adjoint_inv`, `eigenvector_kernelMatrix_of_empiricalCovOp`, `eq_sqrt_smul_samplingOp_adjoint_iff`, `rkhsEmpiricalRisk_eq_empiricalLoss`, `rkhsEmpiricalRisk_zero_eq_empiricalLoss`, `dualTrainGdStep_iterate_sub_eq`, `dualHilbertGdStep_iterate_sub_eq`, `inner_spectralFilterOp_sub_ambientEigenvec` |

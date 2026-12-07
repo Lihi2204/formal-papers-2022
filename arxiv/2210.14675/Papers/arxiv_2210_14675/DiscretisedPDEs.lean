@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hugo Melchers, Daan Crommelin, Barry Koren,
    Vlado Menkovski, Benjamin Sanderse, "Comparison of neural closure models for discretised
-   PDEs", arXiv:2210.14675 (v1), https://arxiv.org/abs/2210.14675, DOI:
+   PDEs", arXiv:2210.14675 (v2), https://arxiv.org/abs/2210.14675, DOI:
    https://doi.org/10.1016/j.camwa.2023.04.030. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ This module formalizes the finite-volume spatial discretisations, random smooth 
 amplitude normalization, spatial chunk-averaging downsampling, and Lyapunov spectrum approximations
 for Burgers' equation and the Kuramoto-Sivashinsky (K-S) equation from Section 4 and Appendix A of
 Melchers, Crommelin, Koren, Menkovski, and Sanderse, *Comparison of neural closure models for
-discretised PDEs* (`arXiv:2210.14675v1`), under standard Lean axioms.
+discretised PDEs* (`arXiv:2210.14675v2`), under standard Lean axioms.
 
 ## Main declarations
 

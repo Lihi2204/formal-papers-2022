@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Formalization under standard Lean axioms of the coupled learning enabled optimization (CLEO)
 trust-region economic dispatch subproblem, two-sample ratio acceptance test, and three-case
 comparative dispatch analysis from Section III (part 2) and Section IV of Bayat, Li, and Park
-(`arXiv:2212.09160v1`).
+(`arXiv:2212.09160v2`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ comparative dispatch analysis from Section III (part 2) and Section IV of Bayat,
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2212.09160v1`):
+From `conference_101719.tex` (`arXiv:2212.09160v2`):
 
 * Section III, Equation (17) (lines 263–267): `cleoSubproblemObj`, `cleoDeterministicObj`,
   `cleoSubproblemObj_llrEmpiricalMeasure_eq`, `cleoStepGradient`,
@@ -93,7 +93,7 @@ From `conference_101719.tex` (`arXiv:2212.09160v1`):
 
 ## Formalization Notes
 
-* Section III, Equation (17) (`conference_101719.tex`, lines 263–267; `arXiv:2212.09160v1`)
+* Section III, Equation (17) (`conference_101719.tex`, lines 263–267; `arXiv:2212.09160v2`)
   substitutes the LLR surrogate $m_{j,k}$ into Equation (4)'s expected supply cost; accordingly,
   `cleoSubproblemObj` evaluates quadratic base generation cost at `pBase` rather than random
   $P_{k,i}^G$, avoiding the double-counted RES variance penalty documented for Equation (4).

@@ -45,16 +45,14 @@ between the original decentralized problem and the Kronecker-lifted consensus pr
 
 ## Source correspondence
 
-* `main.tex` (,
-  `\eqref{eq:problem_initial}`, , `\eqref{eq:laplacian}`,
-  `\eqref{eq:problem_constraints}`).
+* `main.tex` (Section 3, Eq. (1), Assumption 3.2, Eq. (2), Eq. (5), lines 113–155).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix SimpleGraph Set
 open scoped InnerProductSpace Kronecker
@@ -74,12 +72,13 @@ section StackedCarrier
 abbrev StackedVec (m d : ℕ) : Type := EuclideanSpace ℝ (Fin m × Fin d)
 
 /-- Stack `m` local vectors `x_i ∈ \mathbb{R}^d` into `\mathrm{col}(x_1, \dots, x_m)`. -/
-def stackVec {m d : ℕ} (x : Fin m → EuclideanSpace ℝ (Fin d)) : StackedVec m d :=
+@[expose] def stackVec {m d : ℕ} (x : Fin m → EuclideanSpace ℝ (Fin d)) : StackedVec m d :=
   WithLp.toLp 2 fun p : Fin m × Fin d ↦ (x p.1).ofLp p.2
 
 /-- Extract the `i`-th local block `x_i ∈ \mathbb{R}^d` from a stacked vector
 `x ∈ \mathbb{R}^{md}`. -/
-def unstackVec {m d : ℕ} (x : StackedVec m d) (i : Fin m) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def unstackVec {m d : ℕ} (x : StackedVec m d) (i : Fin m) :
+    EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun j : Fin d ↦ x.ofLp (i, j)
 
 @[simp] theorem unstackVec_stackVec {m d : ℕ} (x : Fin m → EuclideanSpace ℝ (Fin d)) (i : Fin m) :
@@ -125,13 +124,13 @@ theorem norm_stackVec_const_sq {m d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) :
 
 end StackedCarrier
 
-/-! ### 2. Local Objective Assumptions and Network Mixing Matrices (Assumptions 1 & 2) -/
+/-! ### 2. Local Objective Assumptions and Network Mixing Matrices (Assumptions 3.1 & 3.2) -/
 
 section Assumptions
 
-/-- **Assumption 1 (`main.tex:122`)**: each local objective `f_i : ℝ^d → ℝ` is differentiable,
+/-- **Assumption 3.1 (`main.tex:122`)**: each local objective `f_i : ℝ^d → ℝ` is differentiable,
 `μ`-strongly convex, and `L`-smooth with gradient `g_i` (`0 < μ ≤ L`). -/
-def IsSmoothStronglyConvexObj {m d : ℕ} (μ L : ℝ)
+@[expose] def IsSmoothStronglyConvexObj {m d : ℕ} (μ L : ℝ)
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : Prop :=
   0 < μ ∧ μ ≤ L ∧ ∀ i : Fin m,
@@ -141,11 +140,12 @@ theorem isSmoothStronglyConvexObj_def {m d : ℕ} (μ L : ℝ)
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     IsSmoothStronglyConvexObj μ L f g = (0 < μ ∧ μ ≤ L ∧ ∀ i : Fin m,
-      StrongConvexOn Set.univ μ (f i) ∧ TauCeti.HasLipschitzGrad L (f i) (g i)) := rfl
+      StrongConvexOn Set.univ μ (f i) ∧ TauCeti.HasLipschitzGrad L (f i) (g i)) := by rfl
 
-/-- **Assumption 2 (, `main.tex:131`)**: `W ∈ ℝ^{m × m}` is symmetric
+/-- **Assumption 3.2 (`main.tex:131`)**: `W ∈ ℝ^{m × m}` is symmetric
 PSD, respects the edges of `G`, and satisfies `\ker W = \mathrm{span}\{\mathbf{1}\}`. -/
-def IsMixingMatrix {m : ℕ} (G : SimpleGraph (Fin m)) (W : Matrix (Fin m) (Fin m) ℝ) : Prop :=
+@[expose] def IsMixingMatrix {m : ℕ} (G : SimpleGraph (Fin m))
+    (W : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   W.PosSemidef ∧
     (∀ i j : Fin m, i ≠ j → ¬ G.Adj i j → W i j = 0) ∧
     (∀ v : Fin m → ℝ, W *ᵥ v = 0 ↔ ∀ i j : Fin m, v i = v j)
@@ -153,10 +153,10 @@ def IsMixingMatrix {m : ℕ} (G : SimpleGraph (Fin m)) (W : Matrix (Fin m) (Fin 
 theorem isMixingMatrix_def {m : ℕ} (G : SimpleGraph (Fin m)) (W : Matrix (Fin m) (Fin m) ℝ) :
     IsMixingMatrix G W = (W.PosSemidef ∧
       (∀ i j : Fin m, i ≠ j → ¬ G.Adj i j → W i j = 0) ∧
-      (∀ v : Fin m → ℝ, W *ᵥ v = 0 ↔ ∀ i j : Fin m, v i = v j)) := rfl
+      (∀ v : Fin m → ℝ, W *ᵥ v = 0 ↔ ∀ i j : Fin m, v i = v j)) := by rfl
 
-/-- **Graph Laplacian (`\eqref{eq:laplacian}`, `main.tex:139`)**: for any connected simple graph `G`
-on `Fin m`, `G.lapMatrix ℝ` satisfies Assumption 2 (`IsMixingMatrix G (G.lapMatrix ℝ)`). -/
+/-- **Graph Laplacian (Eq. (2), `main.tex:139`)**: for any connected simple graph `G`
+on `Fin m`, `G.lapMatrix ℝ` satisfies Assumption 3.2 (`IsMixingMatrix G (G.lapMatrix ℝ)`). -/
 theorem lapMatrix_isMixingMatrix {m : ℕ} {G : SimpleGraph (Fin m)} (hG : G.Connected) :
     let _ := Classical.decRel G.Adj
     IsMixingMatrix G (G.lapMatrix ℝ) := by
@@ -191,16 +191,17 @@ theorem isMixingMatrix_ne_zero_and_ker {m : ℕ} (hm : 2 ≤ m) {G : SimpleGraph
 
 end Assumptions
 
-/-! ### 3. Lifted Consensus Problem (`\eqref{eq:problem_constraints}`) and Equivalence -/
+/-! ### 3. Lifted Consensus Problem (Eq. (5)) and Equivalence -/
 
 section LiftedProblem
 
 /-- Lifted global objective `F(\mathbf{x}) = \sum_{i=1}^m f_i(x_i)` on `StackedVec m d`. -/
-def liftedObj {m d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (x : StackedVec m d) : ℝ :=
+@[expose] def liftedObj {m d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
+    (x : StackedVec m d) : ℝ :=
   ∑ i : Fin m, f i (unstackVec x i)
 
 theorem liftedObj_def {m d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (x : StackedVec m d) :
-    liftedObj f x = ∑ i : Fin m, f i (unstackVec x i) := rfl
+    liftedObj f x = ∑ i : Fin m, f i (unstackVec x i) := by rfl
 
 @[simp] theorem liftedObj_stackVec {m d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : Fin m → EuclideanSpace ℝ (Fin d)) :
@@ -209,13 +210,13 @@ theorem liftedObj_def {m d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → 
 
 /-- Lifted gradient `\nabla F(\mathbf{x}) = \mathrm{col}(\nabla f_1(x_1), \dots, \nabla f_m(x_m))`.
 -/
-def liftedGrad {m d : ℕ} (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+@[expose] def liftedGrad {m d : ℕ} (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : StackedVec m d) : StackedVec m d :=
   stackVec fun i ↦ g i (unstackVec x i)
 
 theorem liftedGrad_def {m d : ℕ} (g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : StackedVec m d) :
-    liftedGrad g x = stackVec fun i ↦ g i (unstackVec x i) := rfl
+    liftedGrad g x = stackVec fun i ↦ g i (unstackVec x i) := by rfl
 
 /-- Kronecker consensus matrix `\mathbf{W} = W \otimes I_d`. -/
 def commMatrix {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ) (d : ℕ) :
@@ -223,7 +224,7 @@ def commMatrix {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ) (d : ℕ) :
   W ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℝ)
 
 theorem commMatrix_def {m : ℕ} (W : Matrix (Fin m) (Fin m) ℝ) (d : ℕ) :
-    commMatrix W d = W ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℝ) := rfl
+    commMatrix W d = W ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℝ) := by rfl
 
 /-- Kronecker block-constraint matrix `\mathbf{B} = I_m \otimes B`. -/
 def constraintMatrix (m : ℕ) {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ) :
@@ -231,7 +232,7 @@ def constraintMatrix (m : ℕ) {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ) :
   (1 : Matrix (Fin m) (Fin m) ℝ) ⊗ₖ B
 
 theorem constraintMatrix_def (m : ℕ) {p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ) :
-    constraintMatrix m B = (1 : Matrix (Fin m) (Fin m) ℝ) ⊗ₖ B := rfl
+    constraintMatrix m B = (1 : Matrix (Fin m) (Fin m) ℝ) ⊗ₖ B := by rfl
 
 /-- Block action of `\mathbf{W} = W \otimes I_d` on `StackedVec m d`. -/
 theorem unstackVec_commMatrix_toEuclideanLin {m d : ℕ} (W : Matrix (Fin m) (Fin m) ℝ)
@@ -260,7 +261,7 @@ theorem unstackVec_constraintMatrix_toEuclideanLin {m p d : ℕ} (B : Matrix (Fi
   · intro i' _ hi'; simp [Ne.symm hi']
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
-/-- Consensus equivalence (`main.tex:149`): under Assumption 2 (`IsMixingMatrix G W`),
+/-- Consensus equivalence (`main.tex:149`): under Assumption 3.2 (`IsMixingMatrix G W`),
 `\mathbf{W}\mathbf{x} = 0` iff `x_1 = \dots = x_m`. -/
 theorem commMatrix_toEuclideanLin_eq_zero_iff {m d : ℕ} {G : SimpleGraph (Fin m)}
     {W : Matrix (Fin m) (Fin m) ℝ} (hW : IsMixingMatrix G W) (x : StackedVec m d) :
@@ -373,10 +374,9 @@ theorem liftedObj_hasLipschitzGrad {m d : ℕ} {L : ℝ} (hL : 0 ≤ L)
       exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hL (norm_nonneg _))).2 hlip
     exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hL (norm_nonneg _))).1 hsq
 
-/-- **Exact equivalence between `\eqref{eq:problem_initial}` and `\eqref{eq:problem_constraints}`**:
-under Assumption 2 (`IsMixingMatrix G W`) and `0 < m`, `x : StackedVec m d` is an optimal feasible
-point of `\eqref{eq:problem_constraints}` iff `x = stackVec (fun _ ↦ x₀)` for an optimal feasible
-point `x₀` of `\eqref{eq:problem_initial}`. -/
+/-- **Exact equivalence between Eq. (1) and Eq. (5)**:
+under Assumption 3.2 (`IsMixingMatrix G W`) and `0 < m`, `x : StackedVec m d` is an optimal feasible
+point of Eq. (5) iff `x = stackVec (fun _ ↦ x₀)` for an optimal feasible point `x₀` of Eq. (1). -/
 theorem lifted_problem_equiv_initial {m p d : ℕ} (hm : 0 < m) {G : SimpleGraph (Fin m)}
     {W : Matrix (Fin m) (Fin m) ℝ} (hW : IsMixingMatrix G W) (B : Matrix (Fin p) (Fin d) ℝ)
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (x : StackedVec m d) :

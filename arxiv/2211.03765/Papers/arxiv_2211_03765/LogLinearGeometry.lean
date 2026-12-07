@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Wayne A. Johnson, "Exponential Hilbert series
-and hierarchical log-linear models", arXiv:2211.03765 (v1), https://arxiv.org/abs/2211.03765v1.
+and hierarchical log-linear models", arXiv:2211.03765 (v2), https://arxiv.org/abs/2211.03765v2.
 Original paper copyright (c) 2022 Wayne A. Johnson, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -52,12 +52,12 @@ hypersurface along the all-ones direction inside `A.realRowSpan`:
 
 ## Source correspondence
 
-- `arXiv:2211.03765v1`, Section 2 (model dimension $\mathrm{rank}(A) - 1$ and codimension /
+- `arXiv:2211.03765v2`, Section 2 (model dimension $\mathrm{rank}(A) - 1$ and codimension /
   degrees of freedom $\#\Omega - \mathrm{rank}(A)$ in $\Delta_{\#\Omega - 1}$):
   `isEmbeddedSubmanifold_logLinearModel`, `finrank_tangent_logLinearModel`,
   `isEmbeddedSubmanifold_probSimplexInterior`, `finrank_tangent_probSimplexInterior`,
   `tangent_logLinearModel_le_tangent_probSimplexInterior`, `codim_tangent_logLinearModel`.
-- `arXiv:2211.03765v1`, Section 1.1 (degree-two interaction example geometry):
+- `arXiv:2211.03765v2`, Section 1.1 (degree-two interaction example geometry):
   `isEmbeddedSubmanifold_logLinearModel_quadraticInteractionMatrix`,
   `finrank_tangent_logLinearModel_quadraticInteractionMatrix`,
   `codim_tangent_logLinearModel_quadraticInteractionMatrix`.

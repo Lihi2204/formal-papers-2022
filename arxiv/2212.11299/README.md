@@ -1,5 +1,7 @@
 # The Inflation Hierarchy and the Polarization Hierarchy Are Complete for the Quantum Bilocal Scenario (`arXiv:2212.11299v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Laurens T. Ligthart and David Gross,
 *The inflation hierarchy and the polarization hierarchy are complete for the quantum bilocal
 scenario* (`bilocal_arxiv_v2.tex`, `arXiv:2212.11299v2`,

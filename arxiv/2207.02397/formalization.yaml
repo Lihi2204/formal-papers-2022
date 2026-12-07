@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2207.02397"
     source_category: "arxiv"
     arxiv: "2207.02397"
+    arxiv_version: "v3"
     submitted_date: "2023-06-01"
     doi: "10.1016/j.laa.2023.02.018"
     venue: "Linear Algebra and its Applications (Rank #116)"

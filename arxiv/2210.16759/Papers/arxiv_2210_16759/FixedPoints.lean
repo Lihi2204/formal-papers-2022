@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rachna Aggarwal, Krishnendu Gongopadhyay,
    Mukund Madhav Mishra, "Fixed points and normal automorphisms of the unit ball of bounded
-   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v1), https://arxiv.org/abs/2210.16759, DOI:
+   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v4), https://arxiv.org/abs/2210.16759, DOI:
    https://doi.org/10.1007/s43037-023-00255-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_16759.GenericFixedPoints
 # Characterization of Non-Unitary Normal Isometries via Generic Fixed Points
 
 Proves Lemma `\label{l1}` (`main.tex` lines 815–888) and the main characterization theorem
-`\label{y}` (`main.tex` lines 153–158, 890–895) for `arXiv:2210.16759v1`:
+`\label{y}` (`main.tex` lines 153–158, 890–895) for `arXiv:2210.16759v4`:
 1. Every separated generic fixed-point family `(z, y)` of $T \in \mathcal{G}$ has $q =
    \dim(\mathrm{ran}\,C)$, localizes each $z_m \in K_i$ and $y_m \in M_i$ to a common active
    eigenblock, yields $V z_m = \mu_m z_m$, $U y_m = \mu_m y_m$, and $C z_m = c_m y_m$ with

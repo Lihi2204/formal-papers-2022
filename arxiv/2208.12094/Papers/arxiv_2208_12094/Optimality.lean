@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.TangentCone.Basic
 
 Formalization of first-order optimality conditions for constrained multi-objective nonlinear
 programs from Manuel Berkemeier and Sebastian Peitz (*Multi-Objective Trust-Region Filter Method
-for Nonlinear Constraints using Inexact Gradients*, `arXiv:2208.12094v1`):
+for Nonlinear Constraints using Inexact Gradients*, `arXiv:2208.12094v2`):
 
 1. **Multi-objective program carrier `(MOP)`**: `MultiobjectiveProblem n K M P` over
    `EuclideanSpace ℝ (Fin n)`, feasibility (`IsFeasible`, `feasibleSet`, `activeSet`), maximum
@@ -57,39 +57,38 @@ for Nonlinear Constraints using Inexact Gradients*, `arXiv:2208.12094v1`):
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex`:
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- `\label{eqn:mop_nonlin}`: `MultiobjectiveProblem`, `IsFeasible`, `feasibleSet`, `activeSet`,
+- Eq. `(MOP)` (`.tex:450-469`): `MultiobjectiveProblem`, `IsFeasible`, `feasibleSet`, `activeSet`,
   `IsGlobalParetoOptimal`, `IsLocallyParetoOptimal`.
-- `\label{ass:lipschitz_gradients_exact}`: `AssSmoothOn`.
-- `\label{thm:fermats_theorem}`: `IsLocallyParetoOptimal.isParetoCritical_of_differentiableAt`,
+- Assumption 1 (`.tex:597-604`): `AssSmoothOn`.
+- Theorem 1 (`.tex:607-617`): `IsLocallyParetoOptimal.isParetoCritical_of_differentiableAt`,
   `fermats_theorem`, `IsParetoCritical`.
-- `\label{eqn:DemandIdenticalOval}`: `tangentSubproblemValue`,
+- Eq. `(1.1)` (`.tex:623`): `tangentSubproblemValue`,
   `isParetoCritical_iff_tangentSubproblemValue_eq_zero`.
-- `\label{eqn:linear_opt_problem}`: `linearizedTangentSet`, `linearizedFeasibleSet`, `HasMFCQ`,
+- Eq. `(1.2)` (`.tex:679`): `linearizedTangentSet`, `linearizedFeasibleSet`, `HasMFCQ`,
   `normInfSeminorm`, `exactLinSubproblemValue`.
-- `\label{thm:subproblems_implies_kkt}`,
-  `\label{eqn:buntingGeologically}`: `isMultiobjectiveKKT_of_forall_linearized_nonneg`,
+- Theorem 2 and Eq. `(D)` (`.tex:669-786`): `isMultiobjectiveKKT_of_forall_linearized_nonneg`,
   `isMultiobjectiveKKT_of_exactLinSubproblemValue_eq_zero`, `subproblems_implies_kkt`.
 
 ## Formalization Notes
 
 - **Unclamped constraint violation**: The paper writes
-  $\theta(x) = \max \{ \max_{\ell=1}^M |h_\ell(x)|, \max_{\ell=1}^P g_\ell(x) \}$ without
-  clamping at $0$. When $M = 0$, $P > 0$, and every inequality constraint is strictly satisfied
-  ($g_j(x) < 0$), the unclamped expression `rawInfeasibility` is strictly negative (see
-  `Examples.lean` for `\label{eqn:bennets_problem}`), contradicting $\theta(x) \ge 0$ and
-  normal-step bounds $\|n\| \le c_{\mathrm{ubn}}\theta(x)$. We define `infeasibility` clamped at `0`
-  via `finMaxZero`.
-- **Redundant MFCQ hypothesis in `\label{thm:subproblems_implies_kkt}`**: Because $x$ is feasible,
-  $(d, \beta^-) = (0, 0)$ is already primal feasible for the linear subproblem
-  `\label{eqn:legitimizersSannop}`. LP strong duality therefore yields KKT multipliers without
-  assuming `HasMFCQ`. We omit the unused `HasMFCQ` hypothesis in `subproblems_implies_kkt` and
-  isolate the MFCQ-dependent equivalence between `IsParetoCritical` and `IsMultiobjectiveKKT` in
+  `θ(x) = max { max_l |h_l(x)|, max_l g_l(x) }` without clamping at `0` (Section 2.2). When
+  `M = 0`, `P > 0`, and every inequality constraint is strictly satisfied (`g_j(x) < 0`), the
+  unclamped expression `rawInfeasibility` is strictly negative (see `Examples.lean` for Section 6.1
+  constrained two-parabolas problem, `.tex:4271-4404`), contradicting `θ(x) ≥ 0` and normal-step
+  bounds `‖n‖ ≤ c_ubn θ(x)`. We define `infeasibility` clamped at `0` via `finMaxZero`.
+- **Redundant MFCQ hypothesis in Theorem 2 (`.tex:669-698`)**: Because `x` is feasible,
+  `(d, β^-) = (0, 0)` is already primal feasible for the linear subproblem `(P)` (`.tex:704`).
+  LP strong duality therefore yields KKT multipliers without assuming `HasMFCQ`. We omit the unused
+  `HasMFCQ` hypothesis in `subproblems_implies_kkt` and isolate the MFCQ-dependent equivalence
+  between `IsParetoCritical` and `IsMultiobjectiveKKT` in
   `isParetoCritical_iff_isMultiobjectiveKKT_of_hasMFCQ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open Optimization (NonlinearProgram)
@@ -120,7 +119,7 @@ def finMaxZero {m : ℕ} (v : Fin m → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (Option.elim · 0 v)
 
 theorem finMaxZero_def {m : ℕ} (v : Fin m → ℝ) :
-    finMaxZero v = Finset.univ.sup' Finset.univ_nonempty (Option.elim · 0 v) := rfl
+    finMaxZero v = Finset.univ.sup' Finset.univ_nonempty (Option.elim · 0 v) := by rfl
 
 @[simp]
 theorem zero_le_finMaxZero {m : ℕ} (v : Fin m → ℝ) : 0 ≤ finMaxZero v :=
@@ -130,7 +129,7 @@ theorem zero_le_finMaxZero {m : ℕ} (v : Fin m → ℝ) : 0 ≤ finMaxZero v :=
 theorem le_finMaxZero {m : ℕ} (v : Fin m → ℝ) (i : Fin m) : v i ≤ finMaxZero v :=
   Finset.le_sup' (Option.elim · 0 v) (Finset.mem_univ (some i))
 
-@[simp, grind =] theorem finMaxZero_le_iff {m : ℕ} {v : Fin m → ℝ} {c : ℝ} :
+@[grind =] theorem finMaxZero_le_iff {m : ℕ} {v : Fin m → ℝ} {c : ℝ} :
     finMaxZero v ≤ c ↔ 0 ≤ c ∧ ∀ i, v i ≤ c := by
   simp only [finMaxZero_def, Finset.sup'_le_iff, Finset.mem_univ, forall_true_left,
     Option.forall, Option.elim_none, Option.elim_some]
@@ -143,7 +142,7 @@ def maxScalar [NeZero K] (f : Fin K → EuclideanSpace ℝ (Fin n) → ℝ)
 
 lemma maxScalar_def [NeZero K] (f : Fin K → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
-    maxScalar f x = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ f l x) := rfl
+    maxScalar f x = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ f l x) := by rfl
 
 lemma le_maxScalar [NeZero K] (f : Fin K → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (l : Fin K) : f l x ≤ maxScalar f x :=
@@ -170,9 +169,9 @@ def IsFeasible (prob : MultiobjectiveProblem n K M P) (x : EuclideanSpace ℝ (F
   (∀ i, prob.eqCon i x = 0) ∧ (∀ j, prob.ineqCon j x ≤ 0)
 
 theorem isFeasible_def (prob : MultiobjectiveProblem n K M P) (x : EuclideanSpace ℝ (Fin n)) :
-    prob.IsFeasible x = ((∀ i, prob.eqCon i x = 0) ∧ (∀ j, prob.ineqCon j x ≤ 0)) := rfl
+    prob.IsFeasible x = ((∀ i, prob.eqCon i x = 0) ∧ (∀ j, prob.ineqCon j x ≤ 0)) := by rfl
 
-@[simp, grind =] theorem isFeasible_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem isFeasible_iff (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) :
     prob.IsFeasible x ↔ (∀ i, prob.eqCon i x = 0) ∧ (∀ j, prob.ineqCon j x ≤ 0) := Iff.rfl
 
@@ -191,7 +190,7 @@ def feasibleSet (prob : MultiobjectiveProblem n K M P) : Set (EuclideanSpace ℝ
   {x | prob.IsFeasible x}
 
 theorem feasibleSet_def (prob : MultiobjectiveProblem n K M P) :
-    prob.feasibleSet = {x | prob.IsFeasible x} := rfl
+    prob.feasibleSet = {x | prob.IsFeasible x} := by rfl
 
 @[simp, grind =] theorem mem_feasibleSet_iff (prob : MultiobjectiveProblem n K M P)
     {x : EuclideanSpace ℝ (Fin n)} : x ∈ prob.feasibleSet ↔ prob.IsFeasible x := Iff.rfl
@@ -201,7 +200,7 @@ def activeSet (prob : MultiobjectiveProblem n K M P) (x : EuclideanSpace ℝ (Fi
   {j | prob.ineqCon j x = 0}
 
 theorem activeSet_def (prob : MultiobjectiveProblem n K M P) (x : EuclideanSpace ℝ (Fin n)) :
-    prob.activeSet x = {j | prob.ineqCon j x = 0} := rfl
+    prob.activeSet x = {j | prob.ineqCon j x = 0} := by rfl
 
 @[simp, grind =] theorem mem_activeSet_iff (prob : MultiobjectiveProblem n K M P)
     {x : EuclideanSpace ℝ (Fin n)} {j : Fin P} :
@@ -214,11 +213,11 @@ theorem IsFeasible.ineqCon_neg_of_not_mem_activeSet {prob : MultiobjectiveProble
 
 theorem maxScalar_def (prob : MultiobjectiveProblem n K M P) [NeZero K]
     (x : EuclideanSpace ℝ (Fin n)) :
-    prob.maxScalar x = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ prob.obj l x) := rfl
+    prob.maxScalar x = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ prob.obj l x) := by rfl
 
 @[simp, grind =] theorem maxScalar_apply (prob : MultiobjectiveProblem n K M P) [NeZero K]
     (x : EuclideanSpace ℝ (Fin n)) :
-    prob.maxScalar x = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ prob.obj l x) := rfl
+    prob.maxScalar x = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ prob.obj l x) := by rfl
 
 /-- Each objective component is bounded above by `prob.maxScalar x`. -/
 theorem le_maxScalar (prob : MultiobjectiveProblem n K M P) [NeZero K]
@@ -239,12 +238,13 @@ def infeasibility (prob : MultiobjectiveProblem n K M P) (x : EuclideanSpace ℝ
 
 theorem infeasibility_def (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.infeasibility x =
-      max (finMaxZero fun i ↦ |prob.eqCon i x|) (finMaxZero fun j ↦ prob.ineqCon j x) := rfl
+      max (finMaxZero fun i ↦ |prob.eqCon i x|) (finMaxZero fun j ↦ prob.ineqCon j x) := by rfl
 
 /-- Constraint violation `prob.infeasibility x` is always nonnegative. -/
 theorem infeasibility_nonneg (prob : MultiobjectiveProblem n K M P)
-    (x : EuclideanSpace ℝ (Fin n)) : 0 ≤ prob.infeasibility x :=
-  le_max_of_le_left (zero_le_finMaxZero _)
+    (x : EuclideanSpace ℝ (Fin n)) : 0 ≤ prob.infeasibility x := by
+  rw [prob.infeasibility_def x]
+  exact le_max_of_le_left (zero_le_finMaxZero _)
 
 /-- Every equality residual `|prob.eqCon i x|` is bounded above by `prob.infeasibility x`. -/
 theorem abs_eqCon_le_infeasibility (prob : MultiobjectiveProblem n K M P)
@@ -256,7 +256,7 @@ theorem ineqCon_le_infeasibility (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) (j : Fin P) : prob.ineqCon j x ≤ prob.infeasibility x :=
   le_max_of_le_right (le_finMaxZero (fun k ↦ prob.ineqCon k x) j)
 
-@[simp, grind =] theorem infeasibility_le_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem infeasibility_le_iff (prob : MultiobjectiveProblem n K M P)
     {x : EuclideanSpace ℝ (Fin n)} {c : ℝ} : prob.infeasibility x ≤ c ↔
       0 ≤ c ∧ (∀ i, |prob.eqCon i x| ≤ c) ∧ (∀ j, prob.ineqCon j x ≤ c) := by
   simp only [infeasibility_def, max_le_iff, finMaxZero_le_iff]; tauto
@@ -286,7 +286,7 @@ theorem rawInfeasibility_def (prob : MultiobjectiveProblem n K M P) [NeZero (M +
         · exact ⟨Sum.inr ⟨0, Nat.pos_of_ne_zero (by simpa [hM] using NeZero.ne (M + P))⟩,
             Finset.mem_univ _⟩
         · exact ⟨Sum.inl ⟨0, Nat.pos_of_ne_zero hM⟩, Finset.mem_univ _⟩)
-        (Sum.elim (fun i ↦ |prob.eqCon i x|) (fun j ↦ prob.ineqCon j x)) := rfl
+        (Sum.elim (fun i ↦ |prob.eqCon i x|) (fun j ↦ prob.ineqCon j x)) := by rfl
 
 /-- When `M = 0`, `rawInfeasibility` equals the maximum of `prob.ineqCon j x`. -/
 theorem rawInfeasibility_eq_sup'_ineq {n K P : ℕ} [NeZero P]
@@ -323,7 +323,7 @@ def toNonlinearProgram (prob : MultiobjectiveProblem n K M P) (l : Fin K) :
   ineqCon := fun j y ↦ -prob.ineqCon j y
 
 theorem toNonlinearProgram_def (prob : MultiobjectiveProblem n K M P) (l : Fin K) :
-    prob.toNonlinearProgram l = ⟨prob.obj l, prob.eqCon, fun j y ↦ -prob.ineqCon j y⟩ := rfl
+    prob.toNonlinearProgram l = ⟨prob.obj l, prob.eqCon, fun j y ↦ -prob.ineqCon j y⟩ := by rfl
 
 private def constraintNLP (prob : MultiobjectiveProblem n K M P) :
     NonlinearProgram (EuclideanSpace ℝ (Fin n)) (Fin M) (Fin P) where
@@ -362,9 +362,9 @@ def IsGlobalParetoOptimal (prob : MultiobjectiveProblem n K M P)
 
 theorem isGlobalParetoOptimal_def (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.IsGlobalParetoOptimal x =
-      Multiobjective.IsEfficient prob.feasibleSet (fun y l ↦ prob.obj l y) x := rfl
+      Multiobjective.IsEfficient prob.feasibleSet (fun y l ↦ prob.obj l y) x := by rfl
 
-@[simp, grind =] theorem isGlobalParetoOptimal_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem isGlobalParetoOptimal_iff (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) :
     prob.IsGlobalParetoOptimal x ↔ prob.IsFeasible x ∧
       ∀ y, prob.IsFeasible y → ¬ (fun l ↦ prob.obj l y) < (fun l ↦ prob.obj l x) := by
@@ -381,9 +381,9 @@ def IsLocallyParetoOptimal (prob : MultiobjectiveProblem n K M P)
 
 theorem isLocallyParetoOptimal_def (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.IsLocallyParetoOptimal x =
-      Multiobjective.IsLocallyEfficient prob.feasibleSet (fun y l ↦ prob.obj l y) x := rfl
+      Multiobjective.IsLocallyEfficient prob.feasibleSet (fun y l ↦ prob.obj l y) x := by rfl
 
-@[simp, grind =] theorem isLocallyParetoOptimal_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem isLocallyParetoOptimal_iff (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) :
     prob.IsLocallyParetoOptimal x ↔ prob.IsFeasible x ∧ ∃ N ∈ 𝓝 x,
       Multiobjective.IsEfficient (prob.feasibleSet ∩ N) (fun y l ↦ prob.obj l y) x := by
@@ -398,25 +398,35 @@ theorem IsGlobalParetoOptimal.isLocallyParetoOptimal {prob : MultiobjectiveProbl
     {x : EuclideanSpace ℝ (Fin n)} (h : prob.IsGlobalParetoOptimal x) :
     prob.IsLocallyParetoOptimal x := Multiobjective.IsEfficient.isLocallyEfficient h
 
-/-- Constrained Pareto criticality at `x`: `x` is feasible and no tangent vector
-`d ∈ tangentConeAt ℝ≥0 prob.feasibleSet x` strictly decreases all objectives linearly. -/
-def IsParetoCritical (prob : MultiobjectiveProblem n K M P) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
-  prob.IsFeasible x ∧ ∀ d ∈ tangentConeAt ℝ≥0 prob.feasibleSet x,
-    ¬ ∀ l : Fin K, ⟪gradient (prob.obj l) x, d⟫_ℝ < 0
+/-- Constrained Pareto criticality at `x`: `x` is feasible, all objective functions are Fréchet
+differentiable at `x`, and no tangent vector `d ∈ tangentConeAt ℝ≥0 prob.feasibleSet x` strictly
+decreases all objectives linearly. -/
+def IsParetoCritical (prob : MultiobjectiveProblem n K M P)
+    (x : EuclideanSpace ℝ (Fin n)) : Prop :=
+  prob.IsFeasible x ∧ (∀ l, DifferentiableAt ℝ (prob.obj l) x) ∧
+    ∀ d ∈ tangentConeAt ℝ≥0 prob.feasibleSet x,
+      ¬ ∀ l : Fin K, ⟪gradient (prob.obj l) x, d⟫_ℝ < 0
 
 theorem isParetoCritical_def (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.IsParetoCritical x = (prob.IsFeasible x ∧
+      (∀ l, DifferentiableAt ℝ (prob.obj l) x) ∧
       ∀ d ∈ tangentConeAt ℝ≥0 prob.feasibleSet x,
-        ¬ ∀ l : Fin K, ⟪gradient (prob.obj l) x, d⟫_ℝ < 0) := rfl
+        ¬ ∀ l : Fin K, ⟪gradient (prob.obj l) x, d⟫_ℝ < 0) := by rfl
 
-@[simp, grind =] theorem isParetoCritical_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem isParetoCritical_iff (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.IsParetoCritical x ↔ prob.IsFeasible x ∧
+      (∀ l, DifferentiableAt ℝ (prob.obj l) x) ∧
       ∀ d ∈ tangentConeAt ℝ≥0 prob.feasibleSet x,
         ¬ ∀ l : Fin K, ⟪gradient (prob.obj l) x, d⟫_ℝ < 0 := Iff.rfl
 
 /-- Feasibility projection for `IsParetoCritical`. -/
 theorem IsParetoCritical.isFeasible {prob : MultiobjectiveProblem n K M P}
     {x : EuclideanSpace ℝ (Fin n)} (h : prob.IsParetoCritical x) : prob.IsFeasible x := h.1
+
+/-- Objective differentiability projection for `IsParetoCritical`. -/
+theorem IsParetoCritical.differentiableAt_obj {prob : MultiobjectiveProblem n K M P}
+    {x : EuclideanSpace ℝ (Fin n)} (h : prob.IsParetoCritical x) (l : Fin K) :
+    DifferentiableAt ℝ (prob.obj l) x := h.2.1 l
 
 /-- The linearized tangent direction set `L(x)` of `prob` at `x`: directions `d` satisfying
 `⟪∇ h_i(x), d⟫ = 0` and `⟪∇ g_j(x), d⟫ ≤ 0` for all active `j ∈ prob.activeSet x`. -/
@@ -428,9 +438,9 @@ def linearizedTangentSet (prob : MultiobjectiveProblem n K M P)
 theorem linearizedTangentSet_def (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.linearizedTangentSet x =
       {d | (∀ i, ⟪gradient (prob.eqCon i) x, d⟫_ℝ = 0) ∧
-        (∀ j ∈ prob.activeSet x, ⟪gradient (prob.ineqCon j) x, d⟫_ℝ ≤ 0)} := rfl
+        (∀ j ∈ prob.activeSet x, ⟪gradient (prob.ineqCon j) x, d⟫_ℝ ≤ 0)} := by rfl
 
-@[simp, grind =] theorem mem_linearizedTangentSet_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem mem_linearizedTangentSet_iff (prob : MultiobjectiveProblem n K M P)
     {x d : EuclideanSpace ℝ (Fin n)} : d ∈ prob.linearizedTangentSet x ↔
       (∀ i, ⟪gradient (prob.eqCon i) x, d⟫_ℝ = 0) ∧
         (∀ j ∈ prob.activeSet x, ⟪gradient (prob.ineqCon j) x, d⟫_ℝ ≤ 0) := Iff.rfl
@@ -482,9 +492,9 @@ def linearizedFeasibleSet (prob : MultiobjectiveProblem n K M P)
 theorem linearizedFeasibleSet_def (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.linearizedFeasibleSet x =
       {y | (∀ i, prob.eqCon i x + ⟪gradient (prob.eqCon i) x, y - x⟫_ℝ = 0) ∧
-        (∀ j, prob.ineqCon j x + ⟪gradient (prob.ineqCon j) x, y - x⟫_ℝ ≤ 0)} := rfl
+        (∀ j, prob.ineqCon j x + ⟪gradient (prob.ineqCon j) x, y - x⟫_ℝ ≤ 0)} := by rfl
 
-@[simp, grind =] theorem mem_linearizedFeasibleSet_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem mem_linearizedFeasibleSet_iff (prob : MultiobjectiveProblem n K M P)
     {x y : EuclideanSpace ℝ (Fin n)} : y ∈ prob.linearizedFeasibleSet x ↔
       (∀ i, prob.eqCon i x + ⟪gradient (prob.eqCon i) x, y - x⟫_ℝ = 0) ∧
         (∀ j, prob.ineqCon j x + ⟪gradient (prob.ineqCon j) x, y - x⟫_ℝ ≤ 0) := Iff.rfl
@@ -544,9 +554,9 @@ def HasMFCQ (prob : MultiobjectiveProblem n K M P) (x : EuclideanSpace ℝ (Fin 
 theorem hasMFCQ_def (prob : MultiobjectiveProblem n K M P) (x : EuclideanSpace ℝ (Fin n)) :
     prob.HasMFCQ x = (LinearIndependent ℝ (fun i ↦ gradient (prob.eqCon i) x) ∧
       ∃ d : EuclideanSpace ℝ (Fin n), (∀ i, ⟪gradient (prob.eqCon i) x, d⟫_ℝ = 0) ∧
-        (∀ j ∈ prob.activeSet x, ⟪gradient (prob.ineqCon j) x, d⟫_ℝ < 0)) := rfl
+        (∀ j ∈ prob.activeSet x, ⟪gradient (prob.ineqCon j) x, d⟫_ℝ < 0)) := by rfl
 
-@[simp, grind =] theorem hasMFCQ_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem hasMFCQ_iff (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) :
     prob.HasMFCQ x ↔ LinearIndependent ℝ (fun i ↦ gradient (prob.eqCon i) x) ∧
       ∃ d : EuclideanSpace ℝ (Fin n), (∀ i, ⟪gradient (prob.eqCon i) x, d⟫_ℝ = 0) ∧
@@ -576,25 +586,37 @@ private lemma hasMFCQ_iff_constraintNLP (prob : MultiobjectiveProblem n K M P)
     0 < ⟪gradient (fun y ↦ -prob.ineqCon j y) x, d⟫_ℝ
   rw [gradient_neg_eq, inner_neg_left, neg_pos]
 
-/-- Multi-objective Karush–Kuhn–Tucker stationarity at `x`: `x` is feasible and there exist
-convex objective weights `w ≥ 0` (`∑ w_l = 1`), equality multipliers `μ`, and complementary
-nonnegative inequality multipliers `lam ≥ 0` such that the weighted gradient sum vanishes. -/
+/-- Multi-objective Karush–Kuhn–Tucker stationarity at `x`: `x` is feasible, all objective and
+constraint functions are Fréchet differentiable at `x`, and there exist convex objective weights
+`w ≥ 0` (`∑ w_l = 1`), equality multipliers `μ`, and complementary nonnegative inequality
+multipliers `lam ≥ 0` such that the weighted gradient sum vanishes. -/
 def IsMultiobjectiveKKT (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : Prop :=
-  prob.IsFeasible x ∧ ∃ (w : Fin K → ℝ) (μ : Fin M → ℝ) (lam : Fin P → ℝ),
-    (∀ l, 0 ≤ w l) ∧ (∑ l, w l = 1) ∧ (∀ j, 0 ≤ lam j) ∧ (∀ j, lam j * prob.ineqCon j x = 0) ∧
-    (∑ l, w l • gradient (prob.obj l) x + ∑ i, μ i • gradient (prob.eqCon i) x +
-      ∑ j, lam j • gradient (prob.ineqCon j) x = 0)
+  prob.IsFeasible x ∧
+    (∀ l, DifferentiableAt ℝ (prob.obj l) x) ∧
+    (∀ i, DifferentiableAt ℝ (prob.eqCon i) x) ∧
+    (∀ j, DifferentiableAt ℝ (prob.ineqCon j) x) ∧
+    ∃ (w : Fin K → ℝ) (μ : Fin M → ℝ) (lam : Fin P → ℝ),
+      (∀ l, 0 ≤ w l) ∧ (∑ l, w l = 1) ∧ (∀ j, 0 ≤ lam j) ∧
+      (∀ j, lam j * prob.ineqCon j x = 0) ∧
+      (∑ l, w l • gradient (prob.obj l) x + ∑ i, μ i • gradient (prob.eqCon i) x +
+        ∑ j, lam j • gradient (prob.ineqCon j) x = 0)
 
 theorem isMultiobjectiveKKT_def (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.IsMultiobjectiveKKT x = (prob.IsFeasible x ∧
+      (∀ l, DifferentiableAt ℝ (prob.obj l) x) ∧
+      (∀ i, DifferentiableAt ℝ (prob.eqCon i) x) ∧
+      (∀ j, DifferentiableAt ℝ (prob.ineqCon j) x) ∧
       ∃ (w : Fin K → ℝ) (μ : Fin M → ℝ) (lam : Fin P → ℝ), (∀ l, 0 ≤ w l) ∧
         (∑ l, w l = 1) ∧ (∀ j, 0 ≤ lam j) ∧ (∀ j, lam j * prob.ineqCon j x = 0) ∧
         (∑ l, w l • gradient (prob.obj l) x + ∑ i, μ i • gradient (prob.eqCon i) x +
-          ∑ j, lam j • gradient (prob.ineqCon j) x = 0)) := rfl
+          ∑ j, lam j • gradient (prob.ineqCon j) x = 0)) := by rfl
 
-@[simp, grind =] theorem isMultiobjectiveKKT_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem isMultiobjectiveKKT_iff (prob : MultiobjectiveProblem n K M P)
     (x : EuclideanSpace ℝ (Fin n)) : prob.IsMultiobjectiveKKT x ↔ prob.IsFeasible x ∧
+      (∀ l, DifferentiableAt ℝ (prob.obj l) x) ∧
+      (∀ i, DifferentiableAt ℝ (prob.eqCon i) x) ∧
+      (∀ j, DifferentiableAt ℝ (prob.ineqCon j) x) ∧
       ∃ (w : Fin K → ℝ) (μ : Fin M → ℝ) (lam : Fin P → ℝ), (∀ l, 0 ≤ w l) ∧
         (∑ l, w l = 1) ∧ (∀ j, 0 ≤ lam j) ∧ (∀ j, lam j * prob.ineqCon j x = 0) ∧
         (∑ l, w l • gradient (prob.obj l) x + ∑ i, μ i • gradient (prob.eqCon i) x +
@@ -603,6 +625,21 @@ theorem isMultiobjectiveKKT_def (prob : MultiobjectiveProblem n K M P)
 /-- Feasibility projection for `IsMultiobjectiveKKT`. -/
 theorem IsMultiobjectiveKKT.isFeasible {prob : MultiobjectiveProblem n K M P}
     {x : EuclideanSpace ℝ (Fin n)} (h : prob.IsMultiobjectiveKKT x) : prob.IsFeasible x := h.1
+
+/-- Objective differentiability projection for `IsMultiobjectiveKKT`. -/
+theorem IsMultiobjectiveKKT.differentiableAt_obj {prob : MultiobjectiveProblem n K M P}
+    {x : EuclideanSpace ℝ (Fin n)} (h : prob.IsMultiobjectiveKKT x) (l : Fin K) :
+    DifferentiableAt ℝ (prob.obj l) x := h.2.1 l
+
+/-- Equality constraint differentiability projection for `IsMultiobjectiveKKT`. -/
+theorem IsMultiobjectiveKKT.differentiableAt_eqCon {prob : MultiobjectiveProblem n K M P}
+    {x : EuclideanSpace ℝ (Fin n)} (h : prob.IsMultiobjectiveKKT x) (i : Fin M) :
+    DifferentiableAt ℝ (prob.eqCon i) x := h.2.2.1 i
+
+/-- Inequality constraint differentiability projection for `IsMultiobjectiveKKT`. -/
+theorem IsMultiobjectiveKKT.differentiableAt_ineqCon {prob : MultiobjectiveProblem n K M P}
+    {x : EuclideanSpace ℝ (Fin n)} (h : prob.IsMultiobjectiveKKT x) (j : Fin P) :
+    DifferentiableAt ℝ (prob.ineqCon j) x := h.2.2.2.1 j
 
 /-- Smoothness and Lipschitz-gradient regularity assumption on a set `S`: there exists an open
 neighborhood `U ⊇ S` on which all objective and constraint functions are `C^2`, and each gradient
@@ -623,9 +660,9 @@ theorem assSmoothOn_def (prob : MultiobjectiveProblem n K M P)
         (∀ j, ContDiffOn ℝ 2 (prob.ineqCon j) U) ∧
         (∀ l, ∃ L, LipschitzOnWith L (gradient (prob.obj l)) S) ∧
         (∀ i, ∃ L, LipschitzOnWith L (gradient (prob.eqCon i)) S) ∧
-        (∀ j, ∃ L, LipschitzOnWith L (gradient (prob.ineqCon j)) S)) := rfl
+        (∀ j, ∃ L, LipschitzOnWith L (gradient (prob.ineqCon j)) S)) := by rfl
 
-@[simp, grind =] theorem assSmoothOn_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] theorem assSmoothOn_iff (prob : MultiobjectiveProblem n K M P)
     (S : Set (EuclideanSpace ℝ (Fin n))) : prob.AssSmoothOn S ↔
       ∃ U : Set (EuclideanSpace ℝ (Fin n)), IsOpen U ∧ S ⊆ U ∧
         (∀ l, ContDiffOn ℝ 2 (prob.obj l) U) ∧ (∀ i, ContDiffOn ℝ 2 (prob.eqCon i) U) ∧
@@ -692,19 +729,17 @@ private lemma kkt_weighted_inner_nonneg {prob : MultiobjectiveProblem n K M P}
     · rw [(mul_eq_zero.1 (hcomp j)).resolve_right hj, zero_mul]
   linarith
 
-/-- Any multi-objective KKT point at which all constraints are Fréchet differentiable is Pareto
-critical. -/
+/-- Any multi-objective KKT point is Pareto critical. -/
 theorem IsMultiobjectiveKKT.isParetoCritical [NeZero K]
     {prob : MultiobjectiveProblem n K M P} {x : EuclideanSpace ℝ (Fin n)}
-    (hkkt : prob.IsMultiobjectiveKKT x) (hEq : ∀ i, DifferentiableAt ℝ (prob.eqCon i) x)
-    (hIneq : ∀ j, DifferentiableAt ℝ (prob.ineqCon j) x) : prob.IsParetoCritical x := by
-  obtain ⟨hx, w, μ, lam, hw_nn, hw_sum, hlam_nn, hcomp, hstat⟩ := hkkt
-  refine ⟨hx, fun d hd hlt ↦ ?_⟩
+    (hkkt : prob.IsMultiobjectiveKKT x) : prob.IsParetoCritical x := by
+  obtain ⟨hx, hObj, hEq, hIneq, w, μ, lam, hw_nn, hw_sum, hlam_nn, hcomp, hstat⟩ := hkkt
+  refine ⟨hx, hObj, fun d hd hlt ↦ ?_⟩
   have hd_tan : d ∈ prob.linearizedTangentSet x := by
     rw [prob.constraintNLP_linearizedFeasibleCone x]
     apply NonlinearProgram.tangentConeAt_feasibleSet_subset_linearizedFeasibleCone
       prob.constraintNLP
-    · rw [NonlinearProgram.isFeasible_iff]; simpa [constraintNLP] using hx
+    · rw [NonlinearProgram.isFeasible_iff]; simpa [constraintNLP, isFeasible_iff] using hx
     · exact hEq
     · exact fun j ↦ (hIneq j).neg
     · rwa [prob.constraintNLP_feasibleSet]
@@ -733,7 +768,7 @@ theorem tangentConeAt_feasibleSet_eq_linearizedTangentSet_of_hasMFCQ
   refine NonlinearProgram.tangentConeAt_feasibleSet_eq_linearizedFeasibleCone_of_hasMFCQ
     prob.constraintNLP ?_ hEq (fun j ↦ (hIneq j).neg) ((prob.hasMFCQ_iff_constraintNLP x).mp hmfcq)
   rw [NonlinearProgram.isFeasible_iff]
-  simpa [constraintNLP] using hx
+  simpa [constraintNLP, isFeasible_iff] using hx
 
 end BridgeAndCones
 
@@ -804,7 +839,7 @@ theorem MultiobjectiveProblem.IsLocallyParetoOptimal.isParetoCritical_of_differe
     (hdiff : ∀ l, DifferentiableAt ℝ (prob.obj l) xStar) :
     prob.IsParetoCritical xStar := by
   obtain ⟨hx, N, hN, hEff⟩ := (prob.isLocallyParetoOptimal_iff xStar).mp hloc
-  refine ⟨hx, fun d hd_tan hd_lt ↦ ?_⟩
+  refine ⟨hx, hdiff, fun d hd_tan hd_lt ↦ ?_⟩
   have hd_ne : d ≠ 0 := by
     intro h0
     have hlt0 := hd_lt 0
@@ -836,8 +871,8 @@ theorem MultiobjectiveProblem.IsLocallyParetoOptimal.isParetoCritical_of_differe
     Pi.lt_def.mpr ⟨fun lIdx ↦ (hlt_k lIdx).le, 0, hlt_k 0⟩
   exact hEff.not_lt ⟨hfeas_k, hN_k⟩ hlt_pi
 
-/-- **Fermat's Theorem (`thm:fermats_theorem`)**: under the smoothness assumption `AssSmoothOn`
-on `prob.feasibleSet`, every locally Pareto-optimal point is Pareto-critical. -/
+/-- **Fermat's Theorem (Theorem 1, `.tex:607-617`)**: under the smoothness assumption
+`AssSmoothOn` on `prob.feasibleSet`, every locally Pareto-optimal point is Pareto-critical. -/
 theorem fermats_theorem [NeZero K] {prob : MultiobjectiveProblem n K M P}
     (hSmooth : prob.AssSmoothOn prob.feasibleSet) {xStar : EuclideanSpace ℝ (Fin n)}
     (hloc : prob.IsLocallyParetoOptimal xStar) :
@@ -863,8 +898,8 @@ theorem MultiobjectiveProblem.tangentSubproblemValue_def
     (prob : MultiobjectiveProblem n K M P) [NeZero K] (x : EuclideanSpace ℝ (Fin n)) :
     prob.tangentSubproblemValue x =
       - sInf {val : ℝ | ∃ d ∈ tangentConeAt ℝ≥0 prob.feasibleSet x ∩ Metric.closedBall 0 1,
-        val = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)} :=
-  rfl
+        val = Finset.univ.sup' Finset.univ_nonempty
+          (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)} := by rfl
 
 /-- At a feasible point `x`, `prob.tangentSubproblemValue x` is nonnegative. -/
 theorem MultiobjectiveProblem.tangentSubproblemValue_nonneg
@@ -883,22 +918,24 @@ theorem MultiobjectiveProblem.tangentSubproblemValue_nonneg
     val = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)}
   exact neg_nonneg.mpr (csInf_le hbdd h0S)
 
-/-- A point `x` is Pareto-critical iff it is feasible and `tangentSubproblemValue x = 0`. -/
+/-- When all objectives are Fréchet differentiable at `x`, `x` is Pareto-critical iff it is
+feasible and `tangentSubproblemValue x = 0`. -/
 theorem MultiobjectiveProblem.isParetoCritical_iff_tangentSubproblemValue_eq_zero
-    (prob : MultiobjectiveProblem n K M P) [NeZero K] (x : EuclideanSpace ℝ (Fin n)) :
+    (prob : MultiobjectiveProblem n K M P) [NeZero K] (x : EuclideanSpace ℝ (Fin n))
+    (hObj : ∀ l, DifferentiableAt ℝ (prob.obj l) x) :
     prob.IsParetoCritical x ↔ prob.IsFeasible x ∧ prob.tangentSubproblemValue x = 0 := by
-  refine and_congr_right fun hx ↦ ?_
-  let D : Set (EuclideanSpace ℝ (Fin n)) :=
-    tangentConeAt ℝ≥0 prob.feasibleSet x ∩ Metric.closedBall 0 1
-  let S : Set ℝ := {val : ℝ | ∃ d ∈ D,
-    val = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)}
-  have h0S : (0 : ℝ) ∈ S :=
-    ⟨0, ⟨zero_mem_tangentConeAt (subset_closure hx), Metric.mem_closedBall_self zero_le_one⟩,
-      by simp⟩
-  have hbdd : BddBelow S := bddBelow_maxInner_of_bounded (D := D) (fun l ↦ gradient (prob.obj l) x)
-    (C := 1) fun d hd ↦ by simpa [Metric.mem_closedBall, dist_zero_right] using hd.2
-  constructor
-  · intro hcrit
+  rw [prob.isParetoCritical_iff x]
+  refine ⟨fun ⟨hx, _, hcrit⟩ ↦ ⟨hx, ?_⟩, fun ⟨hx, hval⟩ ↦ ⟨hx, hObj, ?_⟩⟩
+  · let D : Set (EuclideanSpace ℝ (Fin n)) :=
+      tangentConeAt ℝ≥0 prob.feasibleSet x ∩ Metric.closedBall 0 1
+    let S : Set ℝ := {val : ℝ | ∃ d ∈ D,
+      val = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)}
+    have h0S : (0 : ℝ) ∈ S :=
+      ⟨0, ⟨zero_mem_tangentConeAt (subset_closure hx), Metric.mem_closedBall_self zero_le_one⟩,
+        by simp⟩
+    have hbdd : BddBelow S :=
+      bddBelow_maxInner_of_bounded (D := D) (fun l ↦ gradient (prob.obj l) x)
+        (C := 1) fun d hd ↦ by simpa [Metric.mem_closedBall, dist_zero_right] using hd.2
     have hsInf : 0 ≤ sInf S := by
       refine le_csInf ⟨0, h0S⟩ ?_
       rintro _ ⟨d, hd, rfl⟩
@@ -909,7 +946,14 @@ theorem MultiobjectiveProblem.isParetoCritical_iff_tangentSubproblemValue_eq_zer
     have hle0 : sInf S ≤ 0 := csInf_le hbdd h0S
     change -sInf S = 0
     linarith
-  · intro hval d hd hlt
+  · intro d hd hlt
+    let D : Set (EuclideanSpace ℝ (Fin n)) :=
+      tangentConeAt ℝ≥0 prob.feasibleSet x ∩ Metric.closedBall 0 1
+    let S : Set ℝ := {val : ℝ | ∃ d ∈ D,
+      val = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)}
+    have hbdd : BddBelow S :=
+      bddBelow_maxInner_of_bounded (D := D) (fun l ↦ gradient (prob.obj l) x)
+        (C := 1) fun d hd ↦ by simpa [Metric.mem_closedBall, dist_zero_right] using hd.2
     change -sInf S = 0 at hval
     have hsInf0 : sInf S = 0 := by linarith
     by_cases hd0 : d = 0
@@ -937,7 +981,7 @@ theorem MultiobjectiveProblem.isParetoCritical_iff_tangentSubproblemValue_eq_zer
 
 end FermatsTheorem
 
-/-! ### 4. Linearized Subproblem Optimality Implies KKT (`thm:subproblems_implies_kkt`) -/
+/-! ### 4. Linearized Subproblem Optimality Implies KKT (Theorem 2, `.tex:669-786`) -/
 
 section LinearSubproblemKKT
 
@@ -950,11 +994,11 @@ noncomputable def normInfSeminorm (n : ℕ) : Seminorm ℝ (EuclideanSpace ℝ (
     (fun a x ↦ by rw [WithLp.ofLp_smul, norm_smul, Real.norm_eq_abs])
 
 lemma normInfSeminorm_def (n : ℕ) :
-    ⇑(normInfSeminorm n) = fun x : EuclideanSpace ℝ (Fin n) ↦ ‖WithLp.ofLp x‖ := rfl
+    ⇑(normInfSeminorm n) = fun x : EuclideanSpace ℝ (Fin n) ↦ ‖WithLp.ofLp x‖ := by rfl
 
 @[simp, grind =]
 theorem normInfSeminorm_apply (n : ℕ) (d : EuclideanSpace ℝ (Fin n)) :
-    normInfSeminorm n d = ‖WithLp.ofLp d‖ := rfl
+    normInfSeminorm n d = ‖WithLp.ofLp d‖ := by rfl
 
 /-- Coordinatewise bound `|d i| ≤ normInfSeminorm n d`. -/
 theorem abs_le_normInfSeminorm (d : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
@@ -991,24 +1035,27 @@ theorem MultiobjectiveProblem.exactLinSubproblemValue_def
     (x : EuclideanSpace ℝ (Fin n)) (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))) :
     prob.exactLinSubproblemValue x ν =
       - sInf {val : ℝ | ∃ d ∈ {d | x + d ∈ prob.linearizedFeasibleSet x} ∩ {d | ν d ≤ 1},
-        val = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)} :=
-  rfl
+        val = Finset.univ.sup' Finset.univ_nonempty
+          (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)} := by rfl
 
-/-- At a feasible point `x`, `prob.exactLinSubproblemValue x ν` is nonnegative for every
-seminorm `ν`. -/
+/-- At a feasible point `x`, `prob.exactLinSubproblemValue x ν` is nonnegative whenever the
+`ν`-unit ball `{d | ν d ≤ 1}` is norm-bounded. -/
 theorem MultiobjectiveProblem.exactLinSubproblemValue_nonneg
     (prob : MultiobjectiveProblem n K M P) [NeZero K]
     {x : EuclideanSpace ℝ (Fin n)} (hx : prob.IsFeasible x)
-    (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))) :
+    {ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))} (hν : ∃ C : ℝ, ∀ d, ν d ≤ 1 → ‖d‖ ≤ C) :
     0 ≤ prob.exactLinSubproblemValue x ν := by
-  let S : Set ℝ := {val : ℝ | ∃ d ∈ {d | x + d ∈ prob.linearizedFeasibleSet x} ∩ {d | ν d ≤ 1},
+  obtain ⟨C, hC⟩ := hν
+  let D : Set (EuclideanSpace ℝ (Fin n)) :=
+    {d | x + d ∈ prob.linearizedFeasibleSet x} ∩ {d | ν d ≤ 1}
+  let S : Set ℝ := {val : ℝ | ∃ d ∈ D,
     val = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)}
   have h0S : (0 : ℝ) ∈ S :=
     ⟨0, ⟨by simpa using prob.mem_linearizedFeasibleSet_self hx, by simp⟩, by simp⟩
+  have hbdd : BddBelow S :=
+    bddBelow_maxInner_of_bounded (D := D) (fun l ↦ gradient (prob.obj l) x) (fun d hd ↦ hC d hd.2)
   change 0 ≤ -sInf S
-  by_cases hbdd : BddBelow S
-  · exact neg_nonneg.mpr (csInf_le hbdd h0S)
-  · rw [Real.sInf_of_not_bddBelow hbdd, neg_zero]
+  exact neg_nonneg.mpr (csInf_le hbdd h0S)
 
 private abbrev LinRow (n K M P : ℕ) :=
   Fin n ⊕ Fin n ⊕ Fin K ⊕ Fin M ⊕ Fin M ⊕ Fin P ⊕ Unit
@@ -1019,11 +1066,15 @@ private lemma euclidean_sum_mul_eq_inner (u v : EuclideanSpace ℝ (Fin n)) :
   exact Finset.sum_congr rfl fun k _ ↦ by simp [mul_comm]
 
 /-- **LP duality core for linearized multi-objective subproblems**: if `K > 0`, `x` is feasible,
-and every direction `d` with `x + d ∈ prob.linearizedFeasibleSet x` and `normInfSeminorm n d ≤ 1`
-satisfies `0 ≤ max_l ⟪∇ f_l(x), d⟫`, then `prob.IsMultiobjectiveKKT x` holds. -/
+all objective and constraint functions are Fréchet differentiable at `x`, and every direction `d`
+with `x + d ∈ prob.linearizedFeasibleSet x` and `normInfSeminorm n d ≤ 1` satisfies
+`0 ≤ max_l ⟪∇ f_l(x), d⟫`, then `prob.IsMultiobjectiveKKT x` holds. -/
 theorem isMultiobjectiveKKT_of_forall_linearized_nonneg [NeZero K]
     {prob : MultiobjectiveProblem n K M P} {x : EuclideanSpace ℝ (Fin n)}
     (hx : prob.IsFeasible x)
+    (hObj : ∀ l, DifferentiableAt ℝ (prob.obj l) x)
+    (hEq : ∀ i, DifferentiableAt ℝ (prob.eqCon i) x)
+    (hIneq : ∀ j, DifferentiableAt ℝ (prob.ineqCon j) x)
     (hsub : ∀ d, x + d ∈ prob.linearizedFeasibleSet x → normInfSeminorm n d ≤ 1 →
       0 ≤ Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)) :
     prob.IsMultiobjectiveKKT x := by
@@ -1138,7 +1189,7 @@ theorem isMultiobjectiveKKT_of_forall_linearized_nonneg [NeZero K]
     have hj := (Finset.sum_eq_zero_iff_of_nonneg hmem).mp hy5_sum0 j (Finset.mem_univ j)
     linarith
   let S : ℝ := ∑ l, y3 l
-  refine ⟨hx, fun l ↦ y3 l / S, fun i ↦ y4 i / S, fun j ↦ y5 j / S,
+  refine ⟨hx, hObj, hEq, hIneq, fun l ↦ y3 l / S, fun i ↦ y4 i / S, fun j ↦ y5 j / S,
     fun l ↦ div_nonneg (hu0 _) hS_pos.le, by rw [← Finset.sum_div, div_self hS_pos.ne'],
     fun j ↦ div_nonneg (hu0 _) hS_pos.le,
     fun j ↦ by rw [div_mul_eq_mul_div, hy5_comp j, zero_div], ?_⟩
@@ -1183,11 +1234,16 @@ theorem isMultiobjectiveKKT_of_forall_linearized_nonneg [NeZero K]
 
 /-- **General linearized subproblem optimality implies KKT**: for any seminorm `ν` whose unit
 ball `{d | ν d ≤ 1}` is norm-bounded (`∃ C, ∀ d, ν d ≤ 1 → ‖d‖ ≤ C`), if `K > 0`, `x` is
-feasible, and `prob.exactLinSubproblemValue x ν = 0`, then `prob.IsMultiobjectiveKKT x`. -/
+feasible, all objective and constraint functions are Fréchet differentiable at `x`, and
+`prob.exactLinSubproblemValue x ν = 0`, then `prob.IsMultiobjectiveKKT x`. -/
 theorem isMultiobjectiveKKT_of_exactLinSubproblemValue_eq_zero [NeZero K]
     {prob : MultiobjectiveProblem n K M P} {x : EuclideanSpace ℝ (Fin n)}
     {ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))} (hν : ∃ C : ℝ, ∀ d, ν d ≤ 1 → ‖d‖ ≤ C)
-    (hx : prob.IsFeasible x) (hval : prob.exactLinSubproblemValue x ν = 0) :
+    (hx : prob.IsFeasible x)
+    (hObj : ∀ l, DifferentiableAt ℝ (prob.obj l) x)
+    (hEq : ∀ i, DifferentiableAt ℝ (prob.eqCon i) x)
+    (hIneq : ∀ j, DifferentiableAt ℝ (prob.ineqCon j) x)
+    (hval : prob.exactLinSubproblemValue x ν = 0) :
     prob.IsMultiobjectiveKKT x := by
   obtain ⟨C, hC⟩ := hν
   let D : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -1197,7 +1253,7 @@ theorem isMultiobjectiveKKT_of_exactLinSubproblemValue_eq_zero [NeZero K]
   have hbdd : BddBelow S :=
     bddBelow_maxInner_of_bounded (D := D) (fun l ↦ gradient (prob.obj l) x) (fun d hd ↦ hC d hd.2)
   have hsInf0 : sInf S = 0 := by change -sInf S = 0 at hval; linarith
-  refine isMultiobjectiveKKT_of_forall_linearized_nonneg hx fun d hd _ ↦ ?_
+  refine isMultiobjectiveKKT_of_forall_linearized_nonneg hx hObj hEq hIneq fun d hd _ ↦ ?_
   let t : ℝ := (max 1 (ν d))⁻¹
   have ht_pos : 0 < t := inv_pos.mpr (lt_of_lt_of_le zero_lt_one (le_max_left 1 (ν d)))
   have ht_le1 : t ≤ 1 := inv_le_one_of_one_le₀ (le_max_left 1 (ν d))
@@ -1219,18 +1275,23 @@ theorem isMultiobjectiveKKT_of_exactLinSubproblemValue_eq_zero [NeZero K]
   exact (nonneg_of_mul_nonneg_right hl ht_pos).trans
     (Finset.le_sup' (fun k ↦ ⟪gradient (prob.obj k) x, d⟫_ℝ) (Finset.mem_univ l))
 
-/-- **Theorem (`thm:subproblems_implies_kkt`)**: if `K > 0`, `x` is feasible, and the exact
-linearized `ℓ∞` subproblem value vanishes at `x`, then `x` is a multi-objective KKT point. This
-generalizes the source statement by omitting the redundant MFCQ hypothesis. -/
+/-- **Theorem 2 (`.tex:669-786`)**: if `K > 0`, `x` is feasible, all objective and constraint
+functions are Fréchet differentiable at `x`, and the exact linearized `ℓ∞` subproblem value
+vanishes at `x`, then `x` is a multi-objective KKT point. This generalizes the source statement by
+omitting the redundant MFCQ hypothesis. -/
 theorem subproblems_implies_kkt [NeZero K]
     {prob : MultiobjectiveProblem n K M P} {x : EuclideanSpace ℝ (Fin n)}
-    (hx : prob.IsFeasible x) (hval : prob.exactLinSubproblemValue x (normInfSeminorm n) = 0) :
+    (hx : prob.IsFeasible x)
+    (hObj : ∀ l, DifferentiableAt ℝ (prob.obj l) x)
+    (hEq : ∀ i, DifferentiableAt ℝ (prob.eqCon i) x)
+    (hIneq : ∀ j, DifferentiableAt ℝ (prob.ineqCon j) x)
+    (hval : prob.exactLinSubproblemValue x (normInfSeminorm n) = 0) :
     prob.IsMultiobjectiveKKT x :=
   isMultiobjectiveKKT_of_exactLinSubproblemValue_eq_zero
     ⟨Real.sqrt n, fun d hd ↦ by
       simpa using (norm_le_sqrt_mul_normInfSeminorm d).trans
         (mul_le_mul_of_nonneg_left hd (Real.sqrt_nonneg n))⟩
-    hx hval
+    hx hObj hEq hIneq hval
 
 /-- Converse of `isMultiobjectiveKKT_of_exactLinSubproblemValue_eq_zero`: at any multi-objective
 KKT point `x`, `prob.exactLinSubproblemValue x ν = 0` for every seminorm `ν`. -/
@@ -1238,7 +1299,7 @@ theorem exactLinSubproblemValue_eq_zero_of_isMultiobjectiveKKT [NeZero K]
     {prob : MultiobjectiveProblem n K M P} {x : EuclideanSpace ℝ (Fin n)}
     (hkkt : prob.IsMultiobjectiveKKT x) (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))) :
     prob.exactLinSubproblemValue x ν = 0 := by
-  obtain ⟨hx, w, μ, lam, hw_nn, hw_sum, hlam_nn, hcomp, hstat⟩ := hkkt
+  obtain ⟨hx, -, -, -, w, μ, lam, hw_nn, hw_sum, hlam_nn, hcomp, hstat⟩ := hkkt
   let S : Set ℝ := {val : ℝ | ∃ d ∈ {d | x + d ∈ prob.linearizedFeasibleSet x} ∩ {d | ν d ≤ 1},
     val = Finset.univ.sup' Finset.univ_nonempty (fun l ↦ ⟪gradient (prob.obj l) x, d⟫_ℝ)}
   have h0S : (0 : ℝ) ∈ S :=
@@ -1265,27 +1326,33 @@ theorem exactLinSubproblemValue_eq_zero_of_isMultiobjectiveKKT [NeZero K]
   change -sInf S = 0; rw [hsInf0, neg_zero]
 
 /-- Characterization of multi-objective KKT points by vanishing of the `ℓ∞` linearized
-subproblem value. -/
+subproblem value when all objective and constraint functions are differentiable at `x`. -/
 theorem exactLinSubproblemValue_eq_zero_iff_isMultiobjectiveKKT [NeZero K]
-    {prob : MultiobjectiveProblem n K M P} {x : EuclideanSpace ℝ (Fin n)} (hx : prob.IsFeasible x) :
+    {prob : MultiobjectiveProblem n K M P} {x : EuclideanSpace ℝ (Fin n)} (hx : prob.IsFeasible x)
+    (hObj : ∀ l, DifferentiableAt ℝ (prob.obj l) x)
+    (hEq : ∀ i, DifferentiableAt ℝ (prob.eqCon i) x)
+    (hIneq : ∀ j, DifferentiableAt ℝ (prob.ineqCon j) x) :
     prob.exactLinSubproblemValue x (normInfSeminorm n) = 0 ↔ prob.IsMultiobjectiveKKT x :=
-  ⟨subproblems_implies_kkt hx, fun h ↦ exactLinSubproblemValue_eq_zero_of_isMultiobjectiveKKT h _⟩
+  ⟨subproblems_implies_kkt hx hObj hEq hIneq,
+    fun h ↦ exactLinSubproblemValue_eq_zero_of_isMultiobjectiveKKT h _⟩
 
-/-- Under `HasMFCQ` and strict differentiability of equalities (plus differentiability of
-inequalities), Pareto criticality is equivalent to `IsMultiobjectiveKKT`. -/
+/-- Under `HasMFCQ`, differentiability of objectives and inequalities, and strict differentiability
+of equalities, Pareto criticality is equivalent to `IsMultiobjectiveKKT`. -/
 theorem isParetoCritical_iff_isMultiobjectiveKKT_of_hasMFCQ [NeZero K]
     {prob : MultiobjectiveProblem n K M P} {x : EuclideanSpace ℝ (Fin n)}
+    (hObj : ∀ l, DifferentiableAt ℝ (prob.obj l) x)
     (hEq : ∀ i, HasStrictFDerivAt (prob.eqCon i) (fderiv ℝ (prob.eqCon i) x) x)
     (hIneq : ∀ j, DifferentiableAt ℝ (prob.ineqCon j) x) (hmfcq : prob.HasMFCQ x) :
     prob.IsParetoCritical x ↔ prob.IsMultiobjectiveKKT x := by
-  refine ⟨fun hcrit ↦ ?_, fun hkkt ↦ hkkt.isParetoCritical (fun i ↦ (hEq i).differentiableAt) hIneq⟩
-  refine isMultiobjectiveKKT_of_forall_linearized_nonneg hcrit.isFeasible fun d hd _ ↦ ?_
+  refine ⟨fun hcrit ↦ ?_, fun hkkt ↦ hkkt.isParetoCritical⟩
+  refine isMultiobjectiveKKT_of_forall_linearized_nonneg hcrit.isFeasible hObj
+    (fun i ↦ (hEq i).differentiableAt) hIneq fun d hd _ ↦ ?_
   have hd_tan : d ∈ tangentConeAt ℝ≥0 prob.feasibleSet x := by
     rw [prob.tangentConeAt_feasibleSet_eq_linearizedTangentSet_of_hasMFCQ
       hcrit.isFeasible hEq hIneq hmfcq]
     exact prob.sub_mem_linearizedTangentSet_of_add_mem_linearizedFeasibleSet hcrit.isFeasible hd
   by_contra hlt; push Not at hlt; rw [Finset.sup'_lt_iff] at hlt
-  exact hcrit.2 d hd_tan fun l ↦ hlt l (Finset.mem_univ l)
+  exact hcrit.2.2 d hd_tan fun l ↦ hlt l (Finset.mem_univ l)
 
 end LinearSubproblemKKT
 

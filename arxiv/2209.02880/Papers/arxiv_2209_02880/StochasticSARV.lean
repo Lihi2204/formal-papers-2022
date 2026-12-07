@@ -22,35 +22,34 @@ import Mathlib.Tactic.Ring
 /-!
 # Final Size and Maximum Size Distributions in the Stochastic SARV Model (`arXiv:2209.02880`)
 
-Formalization of Section 4.1 (`\label{final}`) of Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen, and
-Jann-Long Chern, *"Data Forecasts of the Epidemic COVID-19 by Deterministic and Stochastic
-Time-Dependent Models"* (`arXiv:2209.02880v1`, CC BY 4.0), proved under standard Lean axioms. The
-time-varying extensions in Section 4.2 (`\label{secmartime}`) are formalized in
-`Papers.«arxiv-2209.02880».TimeDependentSARV`.
+Formalization of Section 4.1 of Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen, and Jann-Long Chern,
+*"Data Forecasts of the Epidemic COVID-19 by Deterministic and Stochastic Time-Dependent Models"*
+(`arXiv:2209.02880v1`, CC BY 4.0), proved under standard Lean axioms. The time-varying extensions
+in Section 4.2 are formalized in `Papers.arxiv_2209_02880.TimeDependentSARV`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02880».SARVState` — finite state space
+- `Papers.arxiv_2209_02880.SARVState` — finite state space
   `X = \{ (a, s) \in \mathbb{N}^2 : a + s \le N \}` of the discrete-time Markov SARV chain.
-- `Papers.«arxiv-2209.02880».sarvInfProb` & `Papers.«arxiv-2209.02880».sarvRecProb` — one-step
+- `Papers.arxiv_2209_02880.sarvInfProb` & `Papers.arxiv_2209_02880.sarvRecProb` — one-step
   infection and recovery transition probabilities (`sarvInfProb_def`, `sarvRecProb_def`,
   `sarvProb_props`).
-- `Papers.«arxiv-2209.02880».erratum_sarv_timeIndep_j_factor_counterexample` — refutation of the
+- `Papers.arxiv_2209_02880.erratum_sarv_timeIndep_j_factor_counterexample` — refutation of the
   extraneous `j` factor in `(1 - j\theta)` in the Section 4.1 display equations.
-- `Papers.«arxiv-2209.02880».sarvTransitionKernel` — canonical `ProbabilityTheory.Kernel` on
+- `Papers.arxiv_2209_02880.sarvTransitionKernel` — canonical `ProbabilityTheory.Kernel` on
   `SARVState N`, defining the trajectory measure via `TauCeti.Probability.markovChainLaw`.
-- `Papers.«arxiv-2209.02880».finalSizeProb` — final outbreak size distribution `P_m(a, s)`
+- `Papers.arxiv_2209_02880.finalSizeProb` — final outbreak size distribution `P_m(a, s)`
   (`finalSizeProb_zero_of_lt`, `finalSizeProb_zero_eq_one`, `finalSizeProb_succ_succ`,
   `finalSizeProb_mem_Icc`, `sum_finalSizeProb_eq_one`,
   `finalSizeProb_eq_markovChainLaw_absorption`).
-- `Papers.«arxiv-2209.02880».maxSizeProb` — maximum simultaneous infection distribution `Q_m(a, s)`
+- `Papers.arxiv_2209_02880.maxSizeProb` — maximum simultaneous infection distribution `Q_m(a, s)`
   (`sum_maxSizeProb_eq_one`, `maxSizeProb_diag_eq_one_sub_sum`, `maxSizeProb_mem_Icc`,
   `maxSizeProb_eq_markovChainLaw_sup`, and `erratum_maxSizeProb_literal_deficiency`).
 
 ## Source correspondence
 
-- Section 4.1 (`\label{final}`): transition probabilities, boundary conditions (`\label{eq7}`),
-  final size recurrence (`\label{eq8}`), and maximum size recurrence (`\label{eq9}`).
+- Section 4.1: transition probabilities, boundary conditions (Eq. (8)), final size recurrence
+  (Eq. (9)), and maximum size recurrence (Eq. (10)).
 -/
 
 public section
@@ -209,8 +208,10 @@ theorem isMarkovKernel_sarvTransitionKernel {N : ℕ} {lam alpha theta : ℝ}
       simp only [add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]
       rw [← ENNReal.ofReal_add hinf hrec, hsum, ENNReal.ofReal_one]
 
-/-- Final size probability `P_m(a, s)` solving the boundary-value recurrence (`\label{eq7}`,
-`\label{eq8}`), defined by well-founded recursion on `a + 2 s`. -/
+/-- Final size probability `P_m(a, s)` solving the boundary-value recurrence (Eqs. (8)–(9)),
+defined by well-founded recursion on `a + 2 s`. This completes the boundary conditions omitted
+from Eq. (8) (`P_m(0, s) = 0` for `s > N - m`) and Eqs. (8)–(9) (`P_m(a + 1, 0) = P_m(a, 0)`,
+forcing `P_N(a, 0) = 1` for all `a`). -/
 noncomputable def finalSizeProb (N : ℕ) (lam alpha theta : ℝ) (m a s : ℕ) : ℝ :=
   match a, s with
   | 0, s => if s = N - m ∧ m ≤ N then 1 else 0
@@ -230,7 +231,7 @@ theorem finalSizeProb_succ_zero (N : ℕ) (lam alpha theta : ℝ) (m a : ℕ) :
     finalSizeProb N lam alpha theta m (a + 1) 0 = finalSizeProb N lam alpha theta m a 0 := by
   rw [finalSizeProb]
 
-/-- Boundary condition (`\label{eq7}`, first line): `P_m(a, s) = 0` whenever `s < N - m`. -/
+/-- Boundary condition (Eq. (8), first line): `P_m(a, s) = 0` whenever `s < N - m`. -/
 theorem finalSizeProb_zero_of_lt (N : ℕ) (lam alpha theta : ℝ) {m a s : ℕ}
     (hs : s < N - m) :
     finalSizeProb N lam alpha theta m a s = 0 := by
@@ -247,12 +248,12 @@ theorem finalSizeProb_zero_of_lt (N : ℕ) (lam alpha theta : ℝ) {m a s : ℕ}
       have h2 := ih (a + 2 * (s + 1)) (by omega) rfl hs
       simp [h1, h2]
 
-/-- Boundary condition (`\label{eq7}`, second line): `P_m(0, N - m) = 1` for `m \le N`. -/
+/-- Boundary condition (Eq. (8), second line): `P_m(0, N - m) = 1` for `m \le N`. -/
 theorem finalSizeProb_zero_eq_one (N : ℕ) (lam alpha theta : ℝ) {m : ℕ} (hm : m ≤ N) :
     finalSizeProb N lam alpha theta m 0 (N - m) = 1 := by
   rw [finalSizeProb]; simp [hm]
 
-/-- Recurrence relation (`\label{eq8}`) for `P_m(a, s)` at `a \ge 1, s \ge 1`. -/
+/-- Recurrence relation (Eq. (9)) for `P_m(a, s)` at `a \ge 1, s \ge 1`. -/
 theorem finalSizeProb_succ_succ (N : ℕ) (lam alpha theta : ℝ) (m a s : ℕ) :
     finalSizeProb N lam alpha theta m (a + 1) (s + 1) =
       sarvInfProb N lam alpha theta (s + 1) * finalSizeProb N lam alpha theta m (a + 2) s +
@@ -467,9 +468,8 @@ private lemma sum_range_shift_eq_sum_Icc (a s : ℕ) (f : ℕ → ℝ) :
     exact ⟨k - (a + 2), Finset.mem_range.mpr (by omega), by omega⟩
   · intro _ _; rfl
 
-/-- Maximum simultaneous infection distribution `Q_m(a, s)` solving (`\label{eq9}`) together with
-the diagonal normalization `Q_a(a, s) = 1 - \sum_{m=a+1}^{a+s} Q_m(a, s)` from Algorithm 4
-(`\label{algfinal}`). -/
+/-- Maximum simultaneous infection distribution `Q_m(a, s)` solving Eq. (10) together with
+the diagonal normalization `Q_a(a, s) = 1 - \sum_{m=a+1}^{a+s} Q_m(a, s)` from Algorithm 4. -/
 noncomputable def maxSizeProb (N : ℕ) (lam alpha theta : ℝ) (m a s : ℕ) : ℝ :=
   match a, s with
   | 0, _ => if m = 0 then 1 else 0
@@ -511,7 +511,7 @@ theorem maxSizeProb_succ_succ (N : ℕ) (lam alpha theta : ℝ) (m a s : ℕ) :
           sarvRecProb N lam alpha theta (s + 1) * maxSizeProb N lam alpha theta m a (s + 1) := by
   rw [maxSizeProb]
 
-/-- Literal recurrence (`\label{eq9}`) without the `m > a` restriction on the recurrence clause,
+/-- Literal recurrence (Eq. (10)) without the `m > a` restriction on the recurrence clause,
 which yields `Q_1^{\mathrm{lit}}(1, s) = 0` because `Q_1(0, s) = 0`. -/
 noncomputable def literalMaxSizeProb (N : ℕ) (lam alpha theta : ℝ) (m a s : ℕ) : ℝ :=
   match a, s with
@@ -524,7 +524,7 @@ noncomputable def literalMaxSizeProb (N : ℕ) (lam alpha theta : ℝ) (m a s : 
         sarvRecProb N lam alpha theta (s + 1) * literalMaxSizeProb N lam alpha theta m a (s + 1)
 termination_by a + 2 * s
 
-/-- Erratum counterexample for (`\label{eq9}`): applying the recurrence clause at `m = a = 1, s = 1`
+/-- Erratum counterexample for Eq. (10): applying the recurrence clause at `m = a = 1, s = 1`
 gives `Q_1^{\mathrm{lit}}(1, 1) = 0` and total mass `p_{\mathrm{inf}}(1) < 1` whenever
 `\alpha > 0`. -/
 theorem erratum_maxSizeProb_literal_deficiency {N : ℕ} {lam alpha theta : ℝ}
@@ -545,7 +545,7 @@ theorem erratum_maxSizeProb_literal_deficiency {N : ℕ} {lam alpha theta : ℝ}
     exact div_pos hnum (by linarith)
   exact ⟨h1, by linarith⟩
 
-/-- Support bound (`\label{eq9}`, fifth clause): `Q_m(a, s) = 0` whenever `m < a` or `a + s < m`. -/
+/-- Support bound (Eq. (10), fifth clause): `Q_m(a, s) = 0` whenever `m < a` or `a + s < m`. -/
 theorem maxSizeProb_zero_of_outside (N : ℕ) (lam alpha theta : ℝ) {m a s : ℕ}
     (hout : m < a ∨ a + s < m) :
     maxSizeProb N lam alpha theta m a s = 0 := by
@@ -579,7 +579,7 @@ theorem sum_maxSizeProb_eq_one (N : ℕ) (lam alpha theta : ℝ) (a s : ℕ) :
         sum_range_shift_eq_sum_Icc a s (fun k ↦ maxSizeProb N lam alpha theta k (a + 1) (s + 1))]
     rw [hsplit, Finset.sum_insert (by simp), hdiag, sub_add_cancel]
 
-/-- Complement identity used in Algorithm 4 (`\label{algfinal}`):
+/-- Complement identity used in Algorithm 4:
 `Q_a(a, s) = 1 - \sum_{m = a + 1}^{a + s} Q_m(a, s)`. -/
 theorem maxSizeProb_diag_eq_one_sub_sum (N : ℕ) (lam alpha theta : ℝ) (a s : ℕ) :
     maxSizeProb N lam alpha theta a a s =
@@ -1173,7 +1173,7 @@ theorem sarvTransitionKernel_ae_eq_of_ge_absorption {N : ℕ} {lam alpha theta :
         (Finset.mem_Icc.mpr ⟨Nat.zero_le _, le_trans (Finset.mem_Icc.mp hj).2 hn⟩)
 
 /-- Exact coupling between the fixed time horizon `a + 2 * s` and the hitting time
-`\tau = \inf \{j \ge 0 : A(j) = 0\}` (`\label{final}`): almost surely `\tau \le a + 2 * s`,
+`\tau = \inf \{j \ge 0 : A(j) = 0\}` (Section 4.1): almost surely `\tau \le a + 2 * s`,
 `A(\tau) = 0`, the chain at `a + 2 * s` agrees with the chain at `\tau`, and the running
 maximum up to `\tau` equals the running maximum up to `a + 2 * s`. -/
 theorem sarvTransitionKernel_ae_hittingTime {N : ℕ} {lam alpha theta : ℝ}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Hart, Bart van Bloemen Waanders,
    "Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution
-   updating", arXiv:2210.09044 (v1), https://arxiv.org/abs/2210.09044v1, DOI:
+   updating", arXiv:2210.09044 (v3), https://arxiv.org/abs/2210.09044v3, DOI:
    https://doi.org/10.1016/j.cma.2023.116082. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.FinCases
 # Counterexample to Unqualified `N = 1` Claim and Intended-Domain Witness
 
 This module provides two concrete finite-dimensional PDE-constrained control examples on genuine
-Hilbert carriers `EuclideanSpace ℝ (Fin d)` for `arXiv:2210.09044v1`:
+Hilbert carriers `EuclideanSpace ℝ (Fin d)` for `arXiv:2210.09044v3`:
 
 1. **Disproof of the unqualified `N = 1` invariance claim** (`main.tex` Section 6.2, line 581):
    when `N = 1` (`ιN = Fin 1`) and the single high-fidelity sample controller `z₁` differs from
@@ -59,7 +59,7 @@ Hilbert carriers `EuclideanSpace ℝ (Fin d)` for `arXiv:2210.09044v1`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2210.09044v1`): Section 4 (`N << n`, line
+* `main.tex` (`arXiv:2210.09044v3`): Section 4 (`N << n`, line
   193), Section 6.1 (`K = 11`, `α = 0.01`, `ζ = 2`, `N = 2`, lines 516–529), and Section 6.2
   (boundary-rescaled elliptic prior and `N = 1` claim, lines 580–586).
 
@@ -393,7 +393,7 @@ private theorem mixedSensitivityMatrix_counterexample_mulVec (θ : ParamIdx (Fin
     Matrix.one_mul, Matrix.one_mul, Matrix.add_mulVec, discrepancyEval_def]
 
 /-- **Counterexample to the unqualified `N = 1` claim** (`main.tex`
-line 581, `arXiv:2210.09044v1`): on a non-degenerate `m = 2, n = 2, N = 1` discretized control
+line 581, `arXiv:2210.09044v3`): on a non-degenerate `m = 2, n = 2, N = 1` discretized control
 problem with non-scalar bi-elliptic state precision `L = diag(4, 9)` and single sample
 `z₁ = (2, 0) ≠ z̃ = (1, 0)`, all standing assumptions hold simultaneously, the posterior mean
 discrepancy varies with `z`, and both `B θ̄` and the updated optimal solution `z̃ - H⁻¹ B θ̄`

@@ -10,11 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2204_13946.HyperbolicPE
-public import PaperLib.GroupTheory.Equations.RingReduction
+public import PaperLib.Geometry.Group.HyperbolicCentralizers
 public import PaperLib.GroupTheory.AsymptoticRigidity.LowerCentralRank
+public import PaperLib.GroupTheory.Equations.RingReduction
+public import Papers.arxiv_2204_13946.Preliminaries
 
 import PaperLib.GroupTheory.Index.FiniteIndexRigidity
+import Papers.arxiv_2204_13946.HyperbolicPE
 
 /-!
 # Hyperbolic Groups with First Betti Number at Least Two (Section 7.2)
@@ -27,21 +29,21 @@ all intermediate structural lemmas and faithfulness / errata witnesses.
 
 ## Main declarations
 
-- **Primitivity vs. abelian-primitivity** (`\label{rmk:ap&p}`):
+- **Primitivity vs. abelian-primitivity** (Remark 7.6):
   `IsAbelianPrimitive.not_isOfFinOrder`, `IsAbelianPrimitive.isPrimitive_zpow`,
   `IsAbelianPrimitive.isPrimitive_pow`, `counterexample_primitive_not_isAbelianPrimitive`.
 - **Osin's centralizer theorem & uniform finite subgroup bound**
-  (`\label{l: centralizers_in_hyp_groups}`, `\label{eq:finite}`):
+  (Lemma 7.7, Equation (7)):
   `centralizer_isVirtuallyCyclic_of_isWordHyperbolic`,
   `centralizer_eq_zpowers_sup_finite_of_isAbelianPrimitive`,
   `erratum_primitive_centralizer_not_zpowers_sup_finite`,
   `exists_finite_subgroup_card_le_of_isWordHyperbolic`.
-- **Infinite-order generating sets** (`\label{lem:basis_hyp}`):
+- **Infinite-order generating sets** (Lemma 7.8):
   `exists_generators_not_isOfFinOrder_of_isNonElementaryWordHyperbolic`,
   `erratum_wordHyperbolic_no_infiniteOrder_gens_zmod_two`,
   `erratum_wordHyperbolic_no_infiniteOrder_gens_dihedral_zero`.
-- **Uniform PE-definability & Theorem B** (`\label{l: condition_2_for_hyperbolic}`,
-  `\label{thm:hyp}`):
+- **Uniform PE-definability & Theorem B** (Lemma 7.9,
+  Theorem 7.10):
   `exists_peFormula_condition_two_of_isWordHyperbolic`,
   `isPEDefinableIn_condition_two_of_isWordHyperbolic`,
   `exists_dual_hom_int_of_rank_ge_two`,
@@ -52,30 +54,30 @@ all intermediate structural lemmas and faithfulness / errata witnesses.
 ## Source correspondence
 
 - `main__1_.tex`:
-  - `\label{rmk:ap&p}`: `IsAbelianPrimitive.not_isOfFinOrder`,
+  - Remark 7.6: `IsAbelianPrimitive.not_isOfFinOrder`,
     `IsAbelianPrimitive.isPrimitive_zpow`, `IsAbelianPrimitive.isPrimitive_pow`,
     `counterexample_primitive_not_isAbelianPrimitive`.
-  - `\label{l: centralizers_in_hyp_groups}`: `centralizer_isVirtuallyCyclic_of_isWordHyperbolic`,
+  - Lemma 7.7: `centralizer_isVirtuallyCyclic_of_isWordHyperbolic`,
     `centralizer_eq_zpowers_sup_finite_of_isAbelianPrimitive`,
     `erratum_primitive_centralizer_not_zpowers_sup_finite`.
-  - `\label{lem:basis_hyp}`: `exists_generators_not_isOfFinOrder_of_isNonElementaryWordHyperbolic`,
+  - Lemma 7.8: `exists_generators_not_isOfFinOrder_of_isNonElementaryWordHyperbolic`,
     `erratum_wordHyperbolic_no_infiniteOrder_gens_zmod_two`,
     `erratum_wordHyperbolic_no_infiniteOrder_gens_dihedral_zero`.
-  - `\label{eq:finite}`: `exists_finite_subgroup_card_le_of_isWordHyperbolic`.
-  - `\label{l: condition_2_for_hyperbolic}`: `exists_peFormula_condition_two_of_isWordHyperbolic`,
+  - Equation (7): `exists_finite_subgroup_card_le_of_isWordHyperbolic`.
+  - Lemma 7.9: `exists_peFormula_condition_two_of_isWordHyperbolic`,
     `isPEDefinableIn_condition_two_of_isWordHyperbolic`.
-  - `\label{thm:hyp}`: `isPEInterpretableRing_int_of_isWordHyperbolic`,
+  - Theorem 7.10: `isPEInterpretableRing_int_of_isWordHyperbolic`,
     `not_isDecidableDPAb_of_isWordHyperbolicGroup`, `not_isDecidableDPAb_freeGroup_fin_two`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946
 
-/-! ### Primitivity vs. Abelian-Primitivity (`\label{rmk:ap&p}`) -/
+/-! ### Primitivity vs. Abelian-Primitivity (Remark 7.6) -/
 
 /-- Every abelian-primitive element `s : G` is primitive: if `h ^ k = s` for `h : G` and `k : ℤ`,
-then `k = 1 ∨ k = -1` (`\label{rmk:ap&p}`). -/
+then `k = 1 ∨ k = -1` (Remark 7.6). -/
 theorem IsAbelianPrimitive.isPrimitive_zpow {G : Type*} [Group G] {s : G}
     (hs : IsAbelianPrimitive s) (h : G) (k : ℤ) (hk : h ^ k = s) : k = 1 ∨ k = -1 := by
   obtain ⟨φ, hφ⟩ := (isAbelianPrimitive_iff_exists_hom_int s).mp hs
@@ -85,7 +87,7 @@ theorem IsAbelianPrimitive.isPrimitive_zpow {G : Type*} [Group G] {s : G}
     simpa [toAdd_zpow, zsmul_eq_mul] using congrArg Multiplicative.toAdd hpow
   exact Int.eq_one_or_neg_one_of_mul_eq_one h1
 
-/-- Natural-power specialization of primitivity for abelian-primitive elements (`\label{rmk:ap&p}`):
+/-- Natural-power specialization of primitivity for abelian-primitive elements (Remark 7.6):
 if `h ^ k = s` (`k : ℕ`), then `k = 1`. -/
 theorem IsAbelianPrimitive.isPrimitive_pow {G : Type*} [Group G] {s : G}
     (hs : IsAbelianPrimitive s) (h : G) (k : ℕ) (hk : h ^ k = s) : k = 1 := by
@@ -98,7 +100,7 @@ open Papers.arxiv_2204_13946.HyperbolicPE
 
 section RemarkApAndP
 
-/-- **Sharpness Counterexample (`\label{rmk:ap&p}`)**: in the word-hyperbolic group
+/-- **Sharpness Counterexample (Remark 7.6)**: in the word-hyperbolic group
 `Multiplicative ℤ × Multiplicative (ZMod 2)`, `Group.primitiveNonSplitElement = (2, 1)` has
 infinite order and is primitive (`h ^ k = g → k = 1 ∨ k = -1`), yet is not abelian-primitive. -/
 theorem counterexample_primitive_not_isAbelianPrimitive :
@@ -116,11 +118,11 @@ theorem counterexample_primitive_not_isAbelianPrimitive :
 end RemarkApAndP
 
 /-! ### Centralizers, Infinite-Order Generating Sets, and Finite Subgroup Bounds
-(`\label{l: centralizers_in_hyp_groups}`, `\label{lem:basis_hyp}`, `\label{eq:finite}`) -/
+(Lemma 7.7, Lemma 7.8, Equation (7)) -/
 
 section HyperbolicPreliminaries
 
-/-- **Osin's Centralizer Theorem, Part 1 (`\label{l: centralizers_in_hyp_groups}`)**: in any
+/-- **Osin's Centralizer Theorem, Part 1 (Lemma 7.7)**: in any
 word-hyperbolic group `G`, the centralizer `C_G(g)` of an infinite-order element `g : G` is
 virtually cyclic. -/
 theorem centralizer_isVirtuallyCyclic_of_isWordHyperbolic {G : Type*} [Group G]
@@ -128,7 +130,7 @@ theorem centralizer_isVirtuallyCyclic_of_isWordHyperbolic {G : Type*} [Group G]
     Group.IsVirtuallyCyclic (Subgroup.centralizer ({g} : Set G)) :=
   hG.isVirtuallyCyclic_centralizer hg
 
-/-- **Repaired Osin's Centralizer Theorem, Part 2 (`\label{l: centralizers_in_hyp_groups}`)**: if
+/-- **Repaired Osin's Centralizer Theorem, Part 2 (Lemma 7.7)**: if
 `G` is word-hyperbolic and `g : G` is abelian-primitive, then `C_G(g) = ⟨g⟩ ⊔ T ≅ ℤ × T` for a
 finite subgroup `T ≤ G` commuting elementwise with `g` and intersecting `⟨g⟩` trivially. -/
 theorem centralizer_eq_zpowers_sup_finite_of_isAbelianPrimitive {G : Type*} [Group G]
@@ -142,7 +144,7 @@ theorem centralizer_eq_zpowers_sup_finite_of_isAbelianPrimitive {G : Type*} [Gro
   hG.centralizer_eq_zpowers_sup_finite_of_exists_hom_int g
     ((isAbelianPrimitive_iff_exists_hom_int g).mp hg)
 
-/-- **Erratum Witness for `\label{l: centralizers_in_hyp_groups}` Part 2**: primitivity alone in
+/-- **Erratum Witness for Lemma 7.7 Part 2**: primitivity alone in
 a word-hyperbolic group does not imply `C_G(g) = ⟨g⟩ ⊔ T` for a finite subgroup `T`, as
 witnessed by `Group.primitiveNonSplitElement` in `Multiplicative ℤ × Multiplicative (ZMod 2)`. -/
 theorem erratum_primitive_centralizer_not_zpowers_sup_finite :
@@ -157,7 +159,7 @@ theorem erratum_primitive_centralizer_not_zpowers_sup_finite :
   let h := Group.counterexample_primitive_centralizer_not_zpowers_sup_finite
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩
 
-/-- **Repaired Infinite-Order Generating Set Lemma (`\label{lem:basis_hyp}`)**: every
+/-- **Repaired Infinite-Order Generating Set Lemma (Lemma 7.8)**: every
 non-elementary word-hyperbolic group `G` admits a finite generating family
 `P : Group.Generators G (Fin d)` consisting entirely of infinite-order elements. -/
 theorem exists_generators_not_isOfFinOrder_of_isNonElementaryWordHyperbolic {G : Type*} [Group G]
@@ -165,7 +167,7 @@ theorem exists_generators_not_isOfFinOrder_of_isNonElementaryWordHyperbolic {G :
     ∃ (d : ℕ) (P : Group.Generators G (Fin d)), ∀ i : Fin d, ¬ IsOfFinOrder (P.val i) :=
   hG.exists_generators_not_isOfFinOrder
 
-/-- **Erratum Witness 1 for `\label{lem:basis_hyp}`**: the finite word-hyperbolic group
+/-- **Erratum Witness 1 for Lemma 7.8**: the finite word-hyperbolic group
 `Multiplicative (ZMod 2)` admits no generating set of infinite-order elements. -/
 theorem erratum_wordHyperbolic_no_infiniteOrder_gens_zmod_two :
     let G := Multiplicative (ZMod 2)
@@ -175,7 +177,7 @@ theorem erratum_wordHyperbolic_no_infiniteOrder_gens_zmod_two :
       ¬ ∃ (d : ℕ) (P : Group.Generators G (Fin d)), ∀ i : Fin d, ¬ IsOfFinOrder (P.val i) :=
   Group.counterexample_wordHyperbolic_no_infiniteOrder_gens_zmod_two
 
-/-- **Erratum Witness 2 for `\label{lem:basis_hyp}`**: the infinite two-ended word-hyperbolic
+/-- **Erratum Witness 2 for Lemma 7.8**: the infinite two-ended word-hyperbolic
 group `DihedralGroup 0` admits no generating set of infinite-order elements. -/
 theorem erratum_wordHyperbolic_no_infiniteOrder_gens_dihedral_zero :
     let G := DihedralGroup 0
@@ -186,7 +188,7 @@ theorem erratum_wordHyperbolic_no_infiniteOrder_gens_dihedral_zero :
       ¬ ∃ (d : ℕ) (P : Group.Generators G (Fin d)), ∀ i : Fin d, ¬ IsOfFinOrder (P.val i) :=
   Group.counterexample_wordHyperbolic_no_infiniteOrder_gens_dihedral_zero
 
-/-- **Uniform Finite Subgroup Cardinality Bound (`\label{eq:finite}`, Bridson–Haefliger
+/-- **Uniform Finite Subgroup Cardinality Bound (Equation (7), Bridson–Haefliger
 III.$\Gamma$.3.2)**: every word-hyperbolic group `G` admits a uniform bound `M ≥ 1` on `Nat.card F`
 over all finite subgroups `F ≤ G`. -/
 theorem exists_finite_subgroup_card_le_of_isWordHyperbolic {G : Type*} [Group G]
@@ -197,7 +199,7 @@ theorem exists_finite_subgroup_card_le_of_isWordHyperbolic {G : Type*} [Group G]
 end HyperbolicPreliminaries
 
 /-! ### Uniform PE-Definability of Parameterized Coset Families
-(`\label{l: condition_2_for_hyperbolic}`) -/
+(Lemma 7.9) -/
 
 section ConditionTwo
 
@@ -270,7 +272,7 @@ private lemma zpow_conj_coset_eq_of_normal {G : Type*} [Group G] (K : Subgroup G
   exact QuotientGroup.eq.mp hmk_pow
 
 /-- **Uniform PE-Definability of Parameterized Coset Families
-(`\label{l: condition_2_for_hyperbolic}`)**: in any word-hyperbolic group `G`, given
+(Lemma 7.9)**: in any word-hyperbolic group `G`, given
 independent abelian-primitive retractions `(s₁, φ₁)` and `(s₂, φ₂)` with `φ₁ s₁ = 1`, `φ₁ s₂ = 0`,
 `φ₂ s₁ = 0`, `φ₂ s₂ = 1` (additive notation), there is a single positive-existential formula `Φ`
 with free variables `0` (for `g ∈ φ₁.ker`) and `1` (for `x : G`) that uniformly PE-defines
@@ -449,7 +451,7 @@ theorem exists_peFormula_condition_two_of_isWordHyperbolic {G ι : Type*} [Group
     simp [k]
 
 /-- Binary PE-definability wrapper for `exists_peFormula_condition_two_of_isWordHyperbolic`
-(`\label{l: condition_2_for_hyperbolic}`). -/
+(Lemma 7.9). -/
 theorem isPEDefinableIn_condition_two_of_isWordHyperbolic {G ι : Type*} [Group G]
     [Finite ι] [Primcodable ι] (hG : TauCeti.IsWordHyperbolicGroup G) (P : Group.Generators G ι)
     (s₁ s₂ : G) (φ₁ φ₂ : G →* Multiplicative ℤ)
@@ -486,7 +488,7 @@ theorem isPEDefinableIn_condition_two_of_isWordHyperbolic {G ι : Type*} [Group 
 end ConditionTwo
 
 /-! ### Undecidability of $\mathcal{DP}(G, \mathrm{ab})$ for Hyperbolic Groups with $b_1(G) \ge 2$
-(`\label{thm:hyp}`) -/
+(Theorem 7.10) -/
 
 section TheoremB
 
@@ -650,7 +652,7 @@ theorem isPEInterpretableRing_int_of_isWordHyperbolic {G ι : Type*} [Group G] [
   · intro r hr
     cases hr
 
-/-- **Theorem B (`\label{thm:hyp}`)**: for every word-hyperbolic group `G` whose abelianisation
+/-- **Theorem B (Theorem 7.10)**: for every word-hyperbolic group `G` whose abelianisation
 has torsion-free rank `≥ 2`, the Diophantine problem with abelianisation constraints
 `DP(G, ab)` is undecidable. -/
 theorem not_isDecidableDPAb_of_isWordHyperbolicGroup {G ι : Type*} [Group G] [Finite ι]
@@ -668,6 +670,7 @@ end TheoremB
 section Witness
 
 /-- Canonical generating family for `FreeGroup (Fin 2)`. -/
+@[expose]
 def freeGroupFinTwoGenerators : Group.Generators (FreeGroup (Fin 2)) (Fin 2) where
   val := FreeGroup.of
   closure_eq_top := by
@@ -682,7 +685,7 @@ def freeGroupFinTwoGenerators : Group.Generators (FreeGroup (Fin 2)) (Fin 2) whe
     | mul _ _ ha hb => exact Subgroup.mul_mem _ ha hb
 
 /-- `FreeGroup (Fin 2)` is word-hyperbolic. -/
-theorem isWordHyperbolicGroup_freeGroup_fin_two :
+private theorem isWordHyperbolicGroup_freeGroup_fin_two :
     TauCeti.IsWordHyperbolicGroup (FreeGroup (Fin 2)) :=
   Group.isNonElementaryWordHyperbolic_freeGroup_fin_two.isWordHyperbolicGroup
 

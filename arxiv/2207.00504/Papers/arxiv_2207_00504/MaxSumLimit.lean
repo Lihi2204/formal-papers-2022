@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfredo Braunstein, Louise Budzynski,
    Stefano Crotti, Federico Ricci-Tersenghi, "The closest vector problem and the
-   zero-temperature p-spin landscape for lossy compression", arXiv:2207.00504 (v1),
+   zero-temperature p-spin landscape for lossy compression", arXiv:2207.00504 (v2),
    https://arxiv.org/abs/2207.00504, DOI: https://doi.org/10.1103/PhysRevE.106.054101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import TauCeti.Analysis.SpecialFunctions.Log.SumExp
 # Zero-Temperature Max-Sum Limit, Integrality, and Soft-`J` Cutoff Bounds
 
 This module formalizes the `β → ∞` zero-temperature limit from finite-temperature Belief
-Propagation to hard-constraint and soft-`J` Max-Sum (`arXiv:2207.00504v1`, Section II.D,
+Propagation to hard-constraint and soft-`J` Max-Sum (`arXiv:2207.00504v2`, Section II.D,
 ) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 together with message integrality on acyclic Tanner graphs and sharp soft-`J` message bounds.
 

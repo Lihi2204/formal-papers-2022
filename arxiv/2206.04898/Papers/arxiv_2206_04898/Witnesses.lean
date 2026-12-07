@@ -53,7 +53,7 @@ counterexamples documented in `README.md#formalization-notes`:
   `IsQuasiYamabeSoliton` via `mgradient (𝓡 3) upperHemispherePotential ≠ 0`.
 
 ## Source correspondence
-- `484.tex` (`arXiv:2206.04898v1`):
+- `484.tex` (`arXiv:2206.04898v2`):
   - Section 1 / 3.1 (`484.tex:61-63`): `witness_theorem_1_1_stdSphere`.
   - Section 1 / 3.2 (`484.tex:65-67`): `witness_theorem_1_2_stdSphere`,
     `counterexample_theorem_1_2_nonGradient_yamabeSoliton_stdSphere`.

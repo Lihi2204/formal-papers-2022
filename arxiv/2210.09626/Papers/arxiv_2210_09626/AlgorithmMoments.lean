@@ -11,23 +11,24 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Compression.Unbiased
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.Process.Filtration
 public import Papers.arxiv_2210_09626.Preliminaries
-public import Papers.arxiv_2210_09626.MatrixOperators
 public import Papers.arxiv_2210_09626.Algorithm
-public import TauCeti.Probability.ProductMeasure
-public import TauCeti.Probability.Independence.CondExp
-public import TauCeti.Probability.Independence.DisjointBlocks
 
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
+import PaperLib.Optimization.Compression.Unbiased
+import PaperLib.Optimization.FirstOrder.ConvexGradient
+import Papers.arxiv_2210_09626.MatrixOperators
+import TauCeti.Probability.ProductMeasure
+import TauCeti.Probability.Independence.CondExp
+import TauCeti.Probability.Independence.DisjointBlocks
 
 /-!
 # FLECS-CGD Total-Expectation Moment Bounds and Inhabitation Witness
@@ -38,7 +39,7 @@ non-degenerate multi-step product-measure inhabitation witness for `IsFlecsCgdPr
 
 ## Main declarations
 
-* **Total-expectation bounds** (Appendix C.2, `\eqref{eq:cg_lm1_1}`–`\eqref{eq:cg_lm1_7}`;
+* **Total-expectation bounds** (Appendix C.2, Eqs. (13)–(15) / Lemma 10, lines 545–595;
   Appendix C.3):
   `IsFlecsCgdProcess.integral_gtildeAvg_eq`,
   `IsFlecsCgdProcess.integral_inner_grad_precond_gtildeAvg_eq`,
@@ -60,7 +61,7 @@ non-degenerate multi-step product-measure inhabitation witness for `IsFlecsCgdPr
   states the general identity around the worker average $\frac{1}{n}\sum_{i=1}^n h_*^i$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

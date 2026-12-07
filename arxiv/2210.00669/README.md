@@ -1,5 +1,7 @@
 # Sum and Difference Sets in Generalized Dihedral Groups (`arXiv:2210.00669v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ruben Ascoli, Justin Cheigh, Guilherme Zeus Dantas e Moura, Ryan Jeong,
 Andrew Keisling, Astrid Lilly, Steven J. Miller, Prakod Ngamlamai, and Matthew Phang,
 *Sum and Difference Sets in Generalized Dihedral Groups*, `arXiv:2210.00669v1` (`2022-10-02`).

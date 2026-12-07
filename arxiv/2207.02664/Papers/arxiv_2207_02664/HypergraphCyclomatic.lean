@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # Hypergraph Cyclomatic Numbers, Tree-Like Vertices, Supertrees, and Edge-Difference Forms
 
 This module formalizes the combinatorial prerequisites of Section 5 of Zhang–Hou
-(`arXiv:2207.02664v1`): the hypergraph cyclomatic number `cyclomaticNum` and strong-edge
+(`arXiv:2207.02664v2`): the hypergraph cyclomatic number `cyclomaticNum` and strong-edge
 cyclomatic number `strongCyclomaticNum` (Definition 5.1), tree-like vertices `IsTreeLikeVertex`
 (Definition 5.2), preservation of tree-like vertices under vertex-and-incident-edge deletion
 (Proposition 5.3(i)), a `Fin 3` path counterexample to Proposition 5.3(ii)'s claimed `+ d_y`
@@ -49,7 +49,7 @@ formula, the Fiedler zero set `fiedlerZeroSet` and its complement `fiedlerZeroCo
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Definition 5.1: `SignedHypergraph.cyclomaticNum`,
     `SignedHypergraph.strongSubhypergraph`, `SignedHypergraph.strongCyclomaticNum`.
   - Definition 5.2: `SignedHypergraph.IsTreeLikeVertex`.

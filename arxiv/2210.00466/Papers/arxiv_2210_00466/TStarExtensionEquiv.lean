@@ -18,7 +18,7 @@ public import Papers.arxiv_2210_00466.TStarExtension
 This module completes Section 6 of Zhao and Hou (*The cohomology of left-symmetric conformal
 algebra and its applications*, `arXiv:2210.00466`), under standard Lean axioms:
 
-- **Equivalence and isometric equivalence of $T^*$-extensions** (Theorem 6.6, `\label{thm4.6}`):
+- **Equivalence and isometric equivalence of $T^*$-extensions** (Theorem 6.6 (`main.tex:745-753`)):
   `AreEquivalentTStarExtensions`, `AreIsometricallyEquivalentTStarExtensions`,
   `symmPairingOfMap`, `inducedConformalBilin`, `IsLeftSymmModuleOneCocycle`, `IsModuleOneCocycle`,
   `coadjointLeftMap_coboundary_eq_zero_iff_oneCocycle`,
@@ -28,11 +28,11 @@ algebra and its applications*, `arXiv:2210.00466`), under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».AreEquivalentTStarExtensions`,
-  `Papers.«arxiv-2210.00466».AreIsometricallyEquivalentTStarExtensions`
-- `Papers.«arxiv-2210.00466».inducedConformalBilin`,
-  `Papers.«arxiv-2210.00466».tStarExtension_equiv_iff`,
-  `Papers.«arxiv-2210.00466».tStarExtension_isometricallyEquiv_iff`
+- `Papers.arxiv_2210_00466.AreEquivalentTStarExtensions`,
+  `Papers.arxiv_2210_00466.AreIsometricallyEquivalentTStarExtensions`
+- `Papers.arxiv_2210_00466.inducedConformalBilin`,
+  `Papers.arxiv_2210_00466.tStarExtension_equiv_iff`,
+  `Papers.arxiv_2210_00466.tStarExtension_isometricallyEquiv_iff`
 -/
 
 public section
@@ -52,28 +52,29 @@ variable (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
 a left-symmetric conformal algebra isomorphism $\Phi : T^*_{\omega^1} A \to T^*_{\omega^2} A$
 restricting to the identity on the ideal $A^{*c}$ and inducing the identity on the quotient
 $(T^*_{\omega^1} A)/A^{*c} \cong A \cong (T^*_{\omega^2} A)/A^{*c}$ (`main.tex:742`). -/
-def AreEquivalentTStarExtensions [Module.Finite K[X] A]
+@[expose] def AreEquivalentTStarExtensions [Module.Finite K[X] A]
     (ω₁ ω₂ : LeftSymmTwoCochain K A (ConformalDual K A))
     (hω₁ : IsModuleTwoCocycle (coadjointLeftMod K A) ω₁)
     (hω₂ : IsModuleTwoCocycle (coadjointLeftMod K A) ω₂) : Prop :=
   ∃ Φ : LeftSymmetricConformalEquiv K
       (TStarExtension K A ω₁ hω₁) (TStarExtension K A ω₂ hω₂),
-    (∀ f : ConformalDual K A, Φ (0, f) = (0, f)) ∧
-    (∀ a : A, (Φ (a, 0)).1 = a)
+    (∀ f : ConformalDual K A, Φ ⟨(0, f)⟩ = ⟨(0, f)⟩) ∧
+    (∀ a : A, (Φ ⟨(a, 0)⟩).val.1 = a)
 
 /-- Two $T^*$-extensions $T^*_{\omega^1} A$ and $T^*_{\omega^2} A$ are isometrically equivalent
 if they are equivalent via a left-symmetric conformal algebra isomorphism $\Phi$ that also
-preserves the canonical bilinear form `tStarCanonicalForm K A` (`main.tex:743`). -/
-def AreIsometricallyEquivalentTStarExtensions [Module.Finite K[X] A]
+preserves `tStarExtensionCanonicalForm` (`main.tex:743`). -/
+@[expose] def AreIsometricallyEquivalentTStarExtensions [Module.Finite K[X] A]
     (ω₁ ω₂ : LeftSymmTwoCochain K A (ConformalDual K A))
     (hω₁ : IsModuleTwoCocycle (coadjointLeftMod K A) ω₁)
     (hω₂ : IsModuleTwoCocycle (coadjointLeftMod K A) ω₂) : Prop :=
   ∃ Φ : LeftSymmetricConformalEquiv K
       (TStarExtension K A ω₁ hω₁) (TStarExtension K A ω₂ hω₂),
-    (∀ f : ConformalDual K A, Φ (0, f) = (0, f)) ∧
-    (∀ a : A, (Φ (a, 0)).1 = a) ∧
-    (∀ x y : A × ConformalDual K A,
-      tStarCanonicalForm K A (Φ x) (Φ y) = tStarCanonicalForm K A x y)
+    (∀ f : ConformalDual K A, Φ ⟨(0, f)⟩ = ⟨(0, f)⟩) ∧
+    (∀ a : A, (Φ ⟨(a, 0)⟩).val.1 = a) ∧
+    (∀ x y : TStarExtension K A ω₁ hω₁,
+      tStarExtensionCanonicalForm K A ω₂ hω₂ (Φ x) (Φ y) =
+        tStarExtensionCanonicalForm K A ω₁ hω₁ x y)
 
 /-- Symmetrized conformal pairing $\tilde{\beta}_\lambda(a, b) = \theta(a)_\lambda b +
 \theta(b)_{-\lambda} a$ associated to $\theta \in C^1(A, A^{*c})$. -/
@@ -363,35 +364,47 @@ private def tStarExtensionEquivOfMap [Module.Finite K[X] A]
           PolynomialModule.map K (θ.restrictScalars K)
             (LeftSymmetricConformalAlgebra.lprod a b)) :
     LeftSymmetricConformalEquiv K
-      (TStarExtension K A ω₁ hω₁) (TStarExtension K A ω₂ hω₂) where
-  toLinearEquiv :=
+      (TStarExtension K A ω₁ hω₁) (TStarExtension K A ω₂ hω₂) :=
+  let Φlin : (A × ConformalDual K A) →ₗ[K[X]] (A × ConformalDual K A) :=
     { toFun := fun x ↦ (x.1, θ x.1 + x.2)
-      invFun := fun x ↦ (x.1, x.2 - θ x.1)
-      left_inv := fun ⟨_, _⟩ ↦ by simp
-      right_inv := fun ⟨_, _⟩ ↦ by simp
       map_add' := fun ⟨_, _⟩ ⟨_, _⟩ ↦ by
         simp only [Prod.mk_add_mk, map_add, Prod.mk.injEq, true_and]; abel
       map_smul' := fun _ ⟨_, _⟩ ↦ by simp [smul_add] }
-  map_lprod' x y := by
-    let inlK := (LinearMap.inl K[X] A (ConformalDual K A)).restrictScalars K
-    let inrK := (LinearMap.inr K[X] A (ConformalDual K A)).restrictScalars K
-    let Φlin : (A × ConformalDual K A) →ₗ[K[X]] (A × ConformalDual K A) :=
-      { toFun := fun z ↦ (z.1, θ z.1 + z.2)
-        map_add' := fun ⟨_, _⟩ ⟨_, _⟩ ↦ by
-          simp only [Prod.mk_add_mk, map_add, Prod.mk.injEq, true_and]; abel
-        map_smul' := fun _ ⟨_, _⟩ ↦ by simp [smul_add] }
-    have hcomp_inl : (Φlin.restrictScalars K).comp inlK =
-        inlK + inrK.comp (θ.restrictScalars K) := LinearMap.ext fun _ ↦ by simp [Φlin, inlK, inrK]
-    have hcomp_inr : (Φlin.restrictScalars K).comp inrK = inrK :=
-      LinearMap.ext fun _ ↦ by simp [Φlin, inrK]
-    rw [instLeftSymmAlgTStarExtension_lprod K A ω₁ hω₁,
-      instLeftSymmAlgTStarExtension_lprod K A ω₂ hω₂]
-    change PolynomialModule.map K (Φlin.restrictScalars K) (tStarExtensionLprod K A ω₁ x y) =
-      tStarExtensionLprod K A ω₂ (x.1, θ x.1 + x.2) (y.1, θ y.1 + y.2)
-    rw [tStarExtensionLprod_apply, tStarExtensionLprod_apply, map_add, ← polyMod_map_comp,
-      ← polyMod_map_comp, hcomp_inl, hcomp_inr, polyMod_map_add_lin, polyMod_map_comp, map_add,
-      ConformalLinearMap.map_add, sub_eq_iff_eq_add.mp (hθ x.1 y.1)]
-    simp only [map_add, map_sub, inlK, inrK]; abel
+  let e1 := TStarExtension.equiv ω₁ hω₁
+  let e2 := TStarExtension.equiv ω₂ hω₂
+  { toLinearEquiv :=
+      e1.trans
+        ({ toLinearMap := Φlin
+           invFun := fun x ↦ (x.1, x.2 - θ x.1)
+           left_inv := fun ⟨_, _⟩ ↦ by simp [Φlin]
+           right_inv := fun ⟨_, _⟩ ↦ by simp [Φlin] } :
+          (A × ConformalDual K A) ≃ₗ[K[X]] (A × ConformalDual K A)) |>.trans e2.symm
+    map_lprod' := fun x y ↦ by
+      let inlK := (LinearMap.inl K[X] A (ConformalDual K A)).restrictScalars K
+      let inrK := (LinearMap.inr K[X] A (ConformalDual K A)).restrictScalars K
+      let ΦK := (e2.symm.toLinearMap.comp (Φlin.comp e1.toLinearMap)).restrictScalars K
+      let e1SymmK := e1.symm.toLinearMap.restrictScalars K
+      let e2SymmK := e2.symm.toLinearMap.restrictScalars K
+      have hcomp_inl : (Φlin.restrictScalars K).comp inlK =
+          inlK + inrK.comp (θ.restrictScalars K) := LinearMap.ext fun _ ↦ by
+        simp [Φlin, inlK, inrK]
+      have hcomp_inr : (Φlin.restrictScalars K).comp inrK = inrK :=
+        LinearMap.ext fun _ ↦ by simp [Φlin, inrK]
+      have hΦcomp : ΦK.comp e1SymmK = e2SymmK.comp (Φlin.restrictScalars K) :=
+        LinearMap.ext fun z ↦ rfl
+      rw [instLeftSymmAlgTStarExtension_lprod K A ω₁ hω₁,
+        instLeftSymmAlgTStarExtension_lprod K A ω₂ hω₂]
+      change PolynomialModule.map K ΦK
+          (PolynomialModule.map K e1SymmK (tStarExtensionLprod K A ω₁ x.val y.val)) =
+        PolynomialModule.map K e2SymmK
+          (tStarExtensionLprod K A ω₂ (x.val.1, θ x.val.1 + x.val.2)
+            (y.val.1, θ y.val.1 + y.val.2))
+      rw [← polyMod_map_comp, hΦcomp, polyMod_map_comp]
+      congr 1
+      rw [tStarExtensionLprod_apply, tStarExtensionLprod_apply, map_add, ← polyMod_map_comp,
+        ← polyMod_map_comp, hcomp_inl, hcomp_inr, polyMod_map_add_lin, polyMod_map_comp, map_add,
+        ConformalLinearMap.map_add, sub_eq_iff_eq_add.mp (hθ x.val.1 y.val.1)]
+      simp only [map_add, map_sub, inlK, inrK]; abel }
 
 private lemma tStarExtensionEquiv_exists_map [Module.Finite K[X] A]
     (ω₁ ω₂ : LeftSymmTwoCochain K A (ConformalDual K A))
@@ -399,50 +412,70 @@ private lemma tStarExtensionEquiv_exists_map [Module.Finite K[X] A]
     (hω₂ : IsModuleTwoCocycle (coadjointLeftMod K A) ω₂)
     (Φ : LeftSymmetricConformalEquiv K
       (TStarExtension K A ω₁ hω₁) (TStarExtension K A ω₂ hω₂))
-    (hideal : ∀ f : ConformalDual K A, Φ (0, f) = (0, f))
-    (hquot : ∀ a : A, (Φ (a, 0)).1 = a) :
+    (hideal : ∀ f : ConformalDual K A, Φ ⟨(0, f)⟩ = ⟨(0, f)⟩)
+    (hquot : ∀ a : A, (Φ ⟨(a, 0)⟩).val.1 = a) :
     ∃ θ : A →ₗ[K[X]] ConformalDual K A,
-      (∀ x : A × ConformalDual K A, Φ x = (x.1, θ x.1 + x.2)) ∧
+      (∀ x : TStarExtension K A ω₁ hω₁, Φ x = ⟨(x.val.1, θ x.val.1 + x.val.2)⟩) ∧
       (∀ a b : A,
         ω₁ a b - ω₂ a b =
           coadjointLeftMap K A a (θ b) -
             PolynomialModule.map K (θ.restrictScalars K)
               (LeftSymmetricConformalAlgebra.lprod a b)) := by
+  let e1 := TStarExtension.equiv ω₁ hω₁
+  let e2 := TStarExtension.equiv ω₂ hω₂
   let sndK := (LinearMap.snd K[X] A (ConformalDual K A)).restrictScalars K
+  let sndK2 := sndK.comp (e2.toLinearMap.restrictScalars K)
+  let ΦK := Φ.toLinearEquiv.toLinearMap.restrictScalars K
+  let e1SymmK := e1.symm.toLinearMap.restrictScalars K
+  let e2SymmK := e2.symm.toLinearMap.restrictScalars K
   let θ : A →ₗ[K[X]] ConformalDual K A :=
     (LinearMap.snd K[X] A (ConformalDual K A)).comp
-      (Φ.toLinearEquiv.toLinearMap.comp (LinearMap.inl K[X] A (ConformalDual K A)))
-  have hΦ : ∀ x : A × ConformalDual K A, Φ x = (x.1, θ x.1 + x.2) := fun ⟨a, f⟩ ↦ by
-    have h1 : Φ (a, 0) = (a, θ a) := Prod.ext (hquot a) rfl
-    have hadd : Φ ((a, 0) + (0, f)) = Φ (a, 0) + Φ (0, f) := Φ.toLinearEquiv.map_add (a, 0) (0, f)
-    conv_lhs => rw [show (a, f) = (a, 0) + (0, f) by simp]
-    rw [hadd, h1, hideal f, Prod.mk_add_mk, add_zero]
+      (e2.toLinearMap.comp
+        (Φ.toLinearEquiv.toLinearMap.comp
+          (e1.symm.toLinearMap.comp (LinearMap.inl K[X] A (ConformalDual K A)))))
+  have hΦ : ∀ x : TStarExtension K A ω₁ hω₁, Φ x = ⟨(x.val.1, θ x.val.1 + x.val.2)⟩ := by
+    rintro ⟨⟨a, f⟩⟩
+    have h1 : Φ ⟨(a, 0)⟩ = ⟨(a, θ a)⟩ := by ext <;> [exact hquot a; rfl]
+    have hadd : Φ (⟨(a, 0)⟩ + ⟨(0, f)⟩) = Φ ⟨(a, 0)⟩ + Φ ⟨(0, f)⟩ :=
+      Φ.toLinearEquiv.map_add ⟨(a, 0)⟩ ⟨(0, f)⟩
+    have hsplit : (⟨(a, f)⟩ : TStarExtension K A ω₁ hω₁) = ⟨(a, 0)⟩ + ⟨(0, f)⟩ := by
+      ext <;> simp
+    rw [hsplit, hadd, h1, hideal f]
+    ext <;> simp
   refine ⟨θ, hΦ, fun a b ↦ ?_⟩
-  have hm := congrArg (PolynomialModule.map K sndK) (Φ.map_lprod' (a, 0) (b, 0))
+  have hm := congrArg (PolynomialModule.map K sndK2) (Φ.map_lprod' ⟨(a, 0)⟩ ⟨(b, 0)⟩)
   rw [instLeftSymmAlgTStarExtension_lprod K A ω₁ hω₁,
     instLeftSymmAlgTStarExtension_lprod K A ω₂ hω₂] at hm
   have hcomp_inl :
-      sndK.comp ((Φ.toLinearEquiv.toLinearMap.restrictScalars K).comp
-        ((LinearMap.inl K[X] A (ConformalDual K A)).restrictScalars K)) =
+      sndK2.comp (ΦK.comp (e1SymmK.comp
+        ((LinearMap.inl K[X] A (ConformalDual K A)).restrictScalars K))) =
       θ.restrictScalars K :=
-    LinearMap.ext fun u ↦ by change (Φ (u, 0)).2 = θ u; rw [hΦ (u, 0)]; simp
+    LinearMap.ext fun u ↦ by
+      change (Φ ⟨(u, 0)⟩).val.2 = θ u; rw [hΦ ⟨(u, 0)⟩]; simp
   have hcomp_inr :
-      sndK.comp ((Φ.toLinearEquiv.toLinearMap.restrictScalars K).comp
-        ((LinearMap.inr K[X] A (ConformalDual K A)).restrictScalars K)) =
+      sndK2.comp (ΦK.comp (e1SymmK.comp
+        ((LinearMap.inr K[X] A (ConformalDual K A)).restrictScalars K))) =
       LinearMap.id :=
-    LinearMap.ext fun g ↦ by change (Φ (0, g)).2 = g; rw [hΦ (0, g)]; simp
-  change PolynomialModule.map K sndK
-      (PolynomialModule.map K (Φ.toLinearEquiv.toLinearMap.restrictScalars K)
-        (tStarExtensionLprod K A ω₁ (a, 0) (b, 0))) =
-    PolynomialModule.map K sndK (tStarExtensionLprod K A ω₂ (Φ (a, 0)) (Φ (b, 0))) at hm
-  rw [tStarExtensionLprod_apply, tStarExtensionLprod_apply, hΦ (a, 0), hΦ (b, 0)] at hm
-  simp only [ConformalLinearMap.map_zero, add_zero, map_add, ← polyMod_map_comp,
-    hcomp_inl, hcomp_inr] at hm
+    LinearMap.ext fun g ↦ by
+      change (Φ ⟨(0, g)⟩).val.2 = g; rw [hΦ ⟨(0, g)⟩]; simp
+  have hsnd2 : sndK2.comp e2SymmK = sndK := LinearMap.ext fun _ ↦ rfl
+  change PolynomialModule.map K sndK2
+      (PolynomialModule.map K ΦK
+        (PolynomialModule.map K e1SymmK (tStarExtensionLprod K A ω₁ (a, 0) (b, 0)))) =
+    PolynomialModule.map K sndK2
+      (PolynomialModule.map K e2SymmK
+        (tStarExtensionLprod K A ω₂ (Φ ⟨(a, 0)⟩).val (Φ ⟨(b, 0)⟩).val)) at hm
+  rw [hΦ ⟨(a, 0)⟩, hΦ ⟨(b, 0)⟩, ← polyMod_map_comp, ← polyMod_map_comp, ← polyMod_map_comp,
+    hsnd2] at hm
+  rw [tStarExtensionLprod_apply, tStarExtensionLprod_apply] at hm
+  simp only [ConformalLinearMap.map_zero, add_zero, map_add,
+    ← polyMod_map_comp, LinearMap.comp_assoc] at hm
+  rw [hcomp_inl, hcomp_inr] at hm
   dsimp only [sndK] at hm
   simp only [prod_snd_inl, prod_snd_inr, polyMod_map_zero_lin, polyMod_map_id, zero_add] at hm
   rw [sub_eq_sub_iff_add_eq_add, add_comm ((ω₁ a) b), hm, add_comm]
 
-/-- Theorem 6.6(i) (`\label{thm4.6}`): two $T^*$-extensions $T^*_{\omega^1} A$ and
+/-- Theorem 6.6(i) (`main.tex:745-753`): two $T^*$-extensions $T^*_{\omega^1} A$ and
 $T^*_{\omega^2} A$ are equivalent if and only if there exists $\theta \in C^1(A, A^{*c})$ such
 that $\omega^1_\lambda(a, b) - \omega^2_\lambda(a, b) = L^*_A(a)_\lambda \theta(b) -
 \theta(a_\lambda b)$ for all $a, b \in A$. -/
@@ -462,12 +495,14 @@ theorem tStarExtension_equiv_iff [Module.Finite K[X] A]
     exact ⟨θ, hθ⟩
   · rintro ⟨θ, hθ⟩
     refine ⟨tStarExtensionEquivOfMap ω₁ ω₂ hω₁ hω₂ θ hθ, fun f ↦ ?_, fun _ ↦ rfl⟩
-    change (0, θ 0 + f) = (0, f); simp
+    refine TStarExtension.ext (Prod.ext rfl ?_)
+    change θ 0 + f = f
+    simp
 
 section
 variable (K A)
 
-/-- Theorem 6.6(ii) (`\label{thm4.6}`): two $T^*$-extensions $T^*_{\omega^1} A$ and
+/-- Theorem 6.6(ii) (`main.tex:745-753`): two $T^*$-extensions $T^*_{\omega^1} A$ and
 $T^*_{\omega^2} A$ are isometrically equivalent if and only if there exists
 $\theta \in C^1(A, A^{*c})$ such that $\omega^1_\lambda(a, b) - \omega^2_\lambda(a, b) =
 L^*_A(a)_\lambda \theta(b) - \theta(a_\lambda b)$ and the induced bilinear form $\beta$ vanishes
@@ -494,16 +529,21 @@ theorem tStarExtension_isometricallyEquiv_iff [Module.Finite K[X] A] [Invertible
   · rintro ⟨Φ, hideal, hquot, hisom⟩
     rcases tStarExtensionEquiv_exists_map ω₁ ω₂ hω₁ hω₂ Φ hideal hquot with ⟨θ, hΦ, hθ⟩
     refine ⟨θ, hθ, ConformalBilinearForm.ext fun a b ↦ ?_⟩
-    have h0 := hisom (a, 0) (b, 0)
-    rw [hΦ (a, 0), hΦ (b, 0), hisom_rel θ (a, 0) (b, 0), add_eq_left] at h0
+    have h0 := hisom ⟨(a, 0)⟩ ⟨(b, 0)⟩
+    simp only [tStarExtensionCanonicalForm_apply] at h0
+    rw [hΦ ⟨(a, 0)⟩, hΦ ⟨(b, 0)⟩, hisom_rel θ (a, 0) (b, 0), add_eq_left] at h0
     simpa only [invOf_smul_smul, smul_zero, ConformalBilinearForm.zero_apply] using
       congrArg (fun p : K[X] ↦ (⅟(2 : K)) • p) h0
   · rintro ⟨θ, hθ, hβ0⟩
     refine ⟨tStarExtensionEquivOfMap ω₁ ω₂ hω₁ hω₂ θ hθ, fun f ↦ ?_, fun _ ↦ rfl, fun x y ↦ ?_⟩
-    · change (0, θ 0 + f) = (0, f); simp
-    · change tStarCanonicalForm K A (x.1, θ x.1 + x.2) (y.1, θ y.1 + y.2) =
-        tStarCanonicalForm K A x y
-      rw [hisom_rel θ x y, hβ0, ConformalBilinearForm.zero_apply, smul_zero, add_zero]
+    · refine TStarExtension.ext (Prod.ext rfl ?_)
+      change θ 0 + f = f
+      simp
+    · simp only [tStarExtensionCanonicalForm_apply]
+      change tStarCanonicalForm K A (x.val.1, θ x.val.1 + x.val.2)
+          (y.val.1, θ y.val.1 + y.val.2) =
+        tStarCanonicalForm K A x.val y.val
+      rw [hisom_rel θ x.val y.val, hβ0, ConformalBilinearForm.zero_apply, smul_zero, add_zero]
 
 end
 

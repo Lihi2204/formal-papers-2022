@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 Faithful formalization of Examples 1–3 (`GF(16)`), Section 4.3 (`(64, 24)` and `(64, 45)` eBCH
 codes and Euclidean Geometry descendants/supercodes), and Section 4.5 (`(256, 175)` EG and
-`DA(256, 191)` ascendant) from `arXiv:2209.09051v1` (*"Derivative Descendants of Cyclic Codes
+`DA(256, 191)` ascendant) from `arXiv:2209.09051v2` (*"Derivative Descendants of Cyclic Codes
 and Derivative Decoding"*, Bin Zhang and Qin Huang), strictly inside
 `namespace Papers.«arxiv-2209.09051»`.
 -/

@@ -29,15 +29,15 @@ axioms.
 
 ## Source correspondence (`theory.tex`)
 
-- `\label{eq:strat_def}`, `\label{eq:Ya_def}` (lines 529–552):
+- Eq. (14), Eq. (15) (lines 529–552):
   `genericSkeleton`, `genericStrata`, `IsCodimensionProper`,
   `isEmbeddedSubmanifold_diffSkeleton_genericSkeleton`,
   `isEmbeddedSubmanifold_of_mem_genericStrata`, `isPathConnected_of_mem_genericStrata`.
-- `\label{lem:constantorder_strata}` (lines 554–560):
+- Lemma 4.11 (lines 554–560):
   `coincidenceLocus_inter_stratum_eq_empty_or_self`, `simplexOrder_eq_on_genericStratum`.
-- `\label{eq:Zdef}`, `\label{lem:Z_decomp}` (lines 591–596, 1182–1188):
+- Eq. (17), Lemma A.6 (lines 591–596, 1182–1188):
   `orderLocus`, `mem_orderLocus_iff_lt_and_eq`, `existsUnique_strataSubset_orderLocus`.
-- `\label{lem:uniqueY}`, `\label{lem:locallyfinite}` (lines 598–611, 1190–1234):
+- Lemma A.7, Lemma 4.13 (lines 598–611, 1190–1234):
   `IsOrderStrataRegular`, `ae_isOrderStrataRegular`, `exists_ballChart_coincidenceLocus`,
   `exists_ballChart_orderLocus_eq_cone`, `exists_open_nhds_subsingleton_orderLocus_strata`,
   `locallyFinite_genericStrata`.

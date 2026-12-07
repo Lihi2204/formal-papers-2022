@@ -102,13 +102,13 @@ values, intended-domain non-vacuity witnesses, and concrete realizable planar be
 
 ## Formalization Notes
 
-- Realizable planar witness for the Section `\label{sec:statistic}` (`arXiv:2206.04260v1`, line 605)
+- Realizable planar witness for the Section `\label{sec:statistic}` (`arXiv:2206.04260v2`, line 605)
   rightmost-vs-leftmost remark: on the 6-point 4-cap, 4-cup free configuration `figExampleConfig`,
   the rightmost point `planarToLex figPtF` has $\alpha = 3 \ne 1$ and $\beta = 3 \ne 1$, whereas the
   leftmost point `planarToLex figPtA` has $\alpha = 1$ and $\beta = 1$
   (`figExample_alphaCoord_max_ne_one`).
 - Realizable planar witness for the missing $n \ge 4$ hypothesis in `\label{lem:david}`
-  (`arXiv:2206.04260v1`, lines 1000–1014): at $n = 3$, the 2-point planar configuration
+  (`arXiv:2206.04260v2`, lines 1000–1014): at $n = 3$, the 2-point planar configuration
   `lemDavidCounterexampleConfig` has size $\binom{3 - 1}{2} + 1 = 2$, is 4-cap and 3-cup free, and
   admits 1-cups ending at $p_S$ and starting at $q_S$, yet contains no pair of interweaved cups
   (`realizable_counterexample_lem_david_three`).

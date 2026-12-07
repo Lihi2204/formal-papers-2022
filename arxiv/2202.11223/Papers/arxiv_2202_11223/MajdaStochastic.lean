@@ -54,7 +54,7 @@ that their $N$-point correlation functions solve Equation (8) and Majda's $N$-po
 
 ## Source correspondence
 
-- Section 3 (, Equations (4)–(9)):
+- Section 3 (Equations (4)–(9)):
   `linearShearBackwardSDE`, `integral_sq_linearShearBackwardSDE_fst`,
   `majda_pde_integral_sq_linearShearBackwardSDE`, `linearShearFeynmanKacLinearX`,
   `condExp_linearShearBackwardSDE_fst_eq_feynmanKacLinearX`, `linearShearCorrelatorLinearX`,
@@ -66,7 +66,7 @@ None in this module (see `PreliminariesFeynmanKac.lean` for the Equation (7) It�
 $1/2$ erratum).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,7 +85,7 @@ g \sqrt{2\kappa} \int_0^s B_{2, r}\,\mathrm{d}\tilde{B}_r + \sqrt{2\kappa} B_{1,
 y + \sqrt{2\kappa} B_{2, s}\bigr)$ solving Equations (6)–(7) on canonical 3-channel Wiener space
 `MultiWienerSpace (Fin 3)` (`0` = white-noise channel $\tilde{B}$, `1, 2` = molecular Brownian
 channels $B_1, B_2$). -/
-def linearShearBackwardSDE (κ g : ℝ) (z : EuclideanSpace ℝ (Fin 2))
+@[expose] def linearShearBackwardSDE (κ g : ℝ) (z : EuclideanSpace ℝ (Fin 2))
     (s : ℝ≥0) (ω_ : MultiWienerSpace (Fin 3)) : EuclideanSpace ℝ (Fin 2) :=
   vec2
     (z 0 - g * z 1 * multiWienerCoord 0 s ω_ -
@@ -447,7 +447,7 @@ Equation (4) $T(\mathbf{x}, t) = \mathbb{E}_{\mathbf{B}}[T_I(\mathbf{X}(t))]$ fo
 datum $T_I(x, y) = x$ in the 2D linear shear flow $\mathbf{v}(x, y) = (y, 0)$ (holding the white-
 noise Brownian motion $\tilde{B}$ fixed and averaging out the independent molecular Brownian motions
 $B_1, B_2$). -/
-def linearShearFeynmanKacLinearX {Ω : Type*} (Btilde : ℝ≥0 → Ω → ℝ) (g : ℝ)
+@[expose] def linearShearFeynmanKacLinearX {Ω : Type*} (Btilde : ℝ≥0 → Ω → ℝ) (g : ℝ)
     (ω_ : Ω) (z : EuclideanSpace ℝ (Fin 2)) (t : ℝ≥0) : ℝ :=
   z 0 - g * z 1 * Btilde t ω_
 
@@ -712,14 +712,14 @@ theorem condExp_linearShearBackwardSDE_fst_eq_feynmanKacLinearX (κ g : ℝ)
 $\Psi_N(\mathbf{z}_1, \dots, \mathbf{z}_N, t) = \int_\Omega \prod_{j=1}^N (x_j - g y_j \tilde{B}_t
 (\omega))\,\mathrm{d}P(\omega)$ on any probability space carrying a real Brownian motion
 `IsPreBrownianReal Btilde P`. -/
-def linearShearCorrelatorLinearX {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] def linearShearCorrelatorLinearX {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (Btilde : ℝ≥0 → Ω → ℝ) (N : ℕ) (g : ℝ)
     (zs : Fin N → EuclideanSpace ℝ (Fin 2)) (t : ℝ≥0) : ℝ :=
   ∫ ω_, ∏ j : Fin N, linearShearFeynmanKacLinearX Btilde g ω_ (zs j) t ∂P
 
 /-- Elementary multilinear shear monomial $\bigl(\prod_{j \notin S} x_j\bigr)
 \bigl(\prod_{j \in S} (-g y_j)\bigr)$ in the expansion of $\prod_{j=1}^N (x_j - g y_j w)$. -/
-def shearPolyTerm {N : ℕ} (g : ℝ) (zs : Fin N → EuclideanSpace ℝ (Fin 2))
+@[expose] def shearPolyTerm {N : ℕ} (g : ℝ) (zs : Fin N → EuclideanSpace ℝ (Fin 2))
     (S : Finset (Fin N)) : ℝ :=
   (∏ j ∈ Sᶜ, zs j 0) * (∏ j ∈ S, (-g * zs j 1))
 
@@ -964,7 +964,7 @@ private lemma nPointLaplacian_shearPolyTerm {N : ℕ} (g : ℝ)
 
 /-- Smooth real-time extension of `linearShearCorrelatorLinearX` matching the Brownian ensemble
 average at every $t \in \mathbb{R}_{\ge 0}$. -/
-def linearShearCorrelatorReal (N : ℕ) (g : ℝ)
+@[expose] def linearShearCorrelatorReal (N : ℕ) (g : ℝ)
     (zs : Fin N → EuclideanSpace ℝ (Fin 2)) (t : ℝ) : ℝ :=
   ∑ S : Finset (Fin N),
     if Even S.card then

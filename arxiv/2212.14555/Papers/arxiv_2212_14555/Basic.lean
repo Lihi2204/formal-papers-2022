@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Max Sklar, "Relative Probability on Finite Outcome Spaces: A Systematic Examination of its
-Axiomatization, Properties, and Applications", arXiv:2212.14555 (v1),
+Axiomatization, Properties, and Applications", arXiv:2212.14555 (v3),
 https://arxiv.org/abs/2212.14555. Original paper copyright (c) 2022 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,11 +19,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Categorical Distributions, Relative Probability Functions, and Examples (`arXiv:2212.14555v1`)
+# Categorical Distributions, Relative Probability Functions, and Examples (`arXiv:2212.14555v3`)
 
 Formalization of Section 3, Section 4, and Section 5.1 of Max Sklar, *Relative Probability on
 Finite Outcome Spaces: A Systematic Examination of its Axiomatization, Properties, and
-Applications* (`main.tex`, `arXiv:2212.14555v1`).
+Applications* (`main.tex`, `arXiv:2212.14555v3`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Applications* (`main.tex`, `arXiv:2212.14555v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.14555v1`):
+- `main.tex` (`arXiv:2212.14555v3`):
   - Section 3 (`main.tex:249–344`): `stdSimplexEquivIsProbDist`,
     `stdSimplexEquivPMF`, `stdSimplex_fin_three_eq_convexHull`, `pmfEventProb`, `pmfEventRatio`,
     `loseInfoPMF`, `ofPMF_loseInfoPMF_one_two`, `ofPMF_loseInfoPMF_at_zero_one_two`.

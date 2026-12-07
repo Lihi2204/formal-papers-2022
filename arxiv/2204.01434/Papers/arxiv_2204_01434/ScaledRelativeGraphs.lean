@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Chaffey, Alberto Padoan, "Circuit
-   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v1),
+   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v2),
    https://arxiv.org/abs/2204.01434. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Optimization.ScaledRelativeGraph.Classes
 
 Formalization of Section IV-A and the geometric preliminaries of
 Section IV-B of Thomas Chaffey and Alberto Padoan, *"Circuit Model Reduction with Scaled Relative
-Graphs"* (`arXiv:2204.01434v1`), built on top of
+Graphs"* (`arXiv:2204.01434v2`), built on top of
 `PaperLib.Optimization.ScaledRelativeGraph.Basic` and
 `PaperLib.Optimization.ScaledRelativeGraph.Classes`:
 

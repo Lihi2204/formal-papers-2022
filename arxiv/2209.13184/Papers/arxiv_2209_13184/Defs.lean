@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Jie, Michael C Fu, "Using Importance
-   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v1),
+   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v3),
    https://arxiv.org/abs/2209.13184. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 # Shared Definitions for Importance Sampling Weak Derivative (ISWD) Estimators
 
 Core definitions and `@[simp]` evaluation lemmas for Cheng Jie and Michael C. Fu,
-*Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v1`).
+*Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v3`).
 -/
 
 @[expose] public section

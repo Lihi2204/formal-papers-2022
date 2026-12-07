@@ -22,7 +22,7 @@ import Mathlib.Data.Fin.VecNotation
 This module proves the structural graph-theoretic characterization of connected finite graphs
 avoiding the four-cycle `cycleGraph 4` (`C₄`) and tripod `starGraph (0 : Fin 4)` (`T₃`) under
 multi-step adjacent vertex fusion from Nina Lebedeva and Anton Petrunin, *Graph comparison meets
-Alexandrov* (`arXiv:2212.08016v1`, `graph-alexandrov-en.tex`,
+Alexandrov* (`arXiv:2212.08016v2`, `graph-alexandrov-en.tex`,
 lines 257–391).
 
 ## Main declarations

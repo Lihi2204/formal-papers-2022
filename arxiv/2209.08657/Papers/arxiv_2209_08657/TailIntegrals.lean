@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Tail Integrals and Layer-Cake Bounds for Online Regenerative Learning
 
 Tail-integration identities, source-statement counterexamples, and parametric upper bounds for
-Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v1`).
+Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v2`).
 
 ## Main declarations
 - `Papers.«arxiv-2209.08657».integral_sq_le_integral_tail`,
@@ -47,14 +47,14 @@ Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v1`).
 
 ## Source correspondence
 
-- First Appendix (`\label{A 10}`, `\label{A 11}`, lines 1806–1819), Second Appendix
-  (`\label{B 1}`–`\label{B 4}`, lines 1839–1895), and Dual Convergence (lines 1465–1486).
+- First Appendix (Lemmas A.12–A.13, lines 1806–1819), Second Appendix
+  (Props. A.15–A.18, lines 1839–1895), and Dual Convergence (lines 1465–1486).
 
 ## Formalization notes
 
-- Under `Real.log`, `\label{A 10}` equals `1 + 1 / Real.log m`, exceeding `2` at `m = 2`; it is
+- Under `Real.log`, Lemma A.12 equals `1 + 1 / Real.log m`, exceeding `2` at `m = 2`; it is
   `≤ 3` for `m ≥ 2`, `≤ 2` for `m ≥ 3`, and `≤ 2` for all `m ≥ 2` under `Real.logb 2`.
-- In `\label{A 11}`, for `x ≥ n` the inner argument `√m * log(n / x) ≤ 0` places
+- In Lemma A.13, for `x ≥ n` the inner argument `√m * log(n / x) ≤ 0` places
   `log(√m * log(n / x))` outside `(0, ∞)`, and even restricted to `(0, n)` where the inner
   logarithm is everywhere positive-argumented, the natural-log integral strictly exceeds `2` at
   `m = 2, n = 10` (`not_lemma_A11_natural_log_at_two_ten`); truncating to `Set.Ioo 0 n` gives

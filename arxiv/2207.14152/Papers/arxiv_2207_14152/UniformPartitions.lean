@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 This module evaluates exact closed-form minimum partition costs on the constant-density regions
 $[0, 1/2]$ and $[1/2, 3/4]$ of `overlapUniformMeasure (1 / 2)` and establishes the universal
 $(p, D)$ straddling-cell quadratic equation, half-domain distortion formula, split lower bound,
-and symbolic linear remainder identity supporting Section 4 of `arXiv:2207.14152`.
+and symbolic linear remainder identity supporting Section 4 of `arXiv:2207.14152v2`.
 
 ## Main declarations
 
@@ -41,9 +41,10 @@ and symbolic linear remainder identity supporting Section 4 of `arXiv:2207.14152
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Constant-density uniform reduction (Propositions 2.3–2.4) applied to $[0, 1/2]$ and
-    $[1/2, 3/4]$ and variational identities for Section 4 (`\label{prop71}`–`\label{rem90}`).
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Constant-density uniform reduction (Propositions 2.3 and 2.5, lines 361–430) applied to
+    $[0, 1/2]$ and $[1/2, 3/4]$ and variational identities for Section 4 (Propositions 4.1–4.3 and
+    Remark 4.8, lines 720–892).
 
 ## Formalization Notes
 

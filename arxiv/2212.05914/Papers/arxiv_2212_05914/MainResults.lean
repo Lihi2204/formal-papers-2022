@@ -41,9 +41,9 @@ every fixed server subset $\mathcal{E}$ of cardinality $E$.
   `Papers.«arxiv-2212.05914».theorem1_asymptotic_capacity_of_lt`,
   `Papers.«arxiv-2212.05914».theorem1_asymptotic_capacity_of_ge`,
   `Papers.«arxiv-2212.05914».theorem1_asymptotic_capacity`:
-  operational **Theorem 1** (Eq. (16)) proving
-  $\lim_{K \to \infty} C_F(K, N, E) = \frac{N - E - 1}{N}$ when $E < N - 1$ (with $E \ge 1$ and
-  $|F| \ge 2 N - E - 1$) and $\lim_{K \to \infty} C_F(K, N, E) = 0$ when $E \ge N - 1$.
+  operational **Theorem 1** (Eq. (16)) proving unconditionally over any finite field $F$ that
+  $\lim_{K \to \infty} C_F(K, N, E) = \frac{N - E - 1}{N}$ when $E < N - 1$ and
+  $\lim_{K \to \infty} C_F(K, N, E) = 0$ when $E \ge N - 1$.
 * `Papers.«arxiv-2212.05914».EpidemiologicalScheme.theorem1_converse_upper_bound_zero_error`,
   `Papers.«arxiv-2212.05914».theorem1_achievable_csaScheme`,
   `Papers.«arxiv-2212.05914».theorem1_csaScheme_commRate_sandwich`,
@@ -94,28 +94,27 @@ open MeasureTheory ProbabilityTheory InformationTheory Finset Filter Topology
 section Theorem1
 
 /-- **Theorem 1 Finite-$K$ Operational Capacity Sandwich when $E < N - 1$** (Eq. (16),
-Sections IV–V): for $K \ge 1$, $E \ge 1$, $E + 1 < N$, and $|F| \ge N + (N - E - 1)$,
+Sections IV–V): for any finite field $F$, $K \ge 1$, and $E + 1 < N$,
 $$\frac{N - E - 1}{N} \le C_F(K, N, E) \le \overline{R}(N, E, K).$$ -/
 theorem theorem1_capacity_sandwich_of_lt.{u} {F : Type u} [Field F] [Fintype F]
     [MeasurableSpace F] [MeasurableSingletonClass F] {K N E : ℕ}
-    (hK : 1 ≤ K) (hE : 1 ≤ E) (hEN : E + 1 < N) (hq : N + (N - E - 1) ≤ Fintype.card F) :
+    (hK : 1 ≤ K) (hEN : E + 1 < N) :
     ((N - E - 1 : ℕ) : ℝ) / (N : ℝ) ≤ capacity.{u} F K N E ∧
       capacity.{u} F K N E ≤ converseFiniteBound N E K :=
-  ⟨le_capacity_of_lt hK hE hEN hq, capacity_le_converseFiniteBound hK (by omega)⟩
+  ⟨le_capacity_of_lt hK hEN, capacity_le_converseFiniteBound hK (by omega)⟩
 
 /-- **Theorem 1 Operational Asymptotic Capacity when $E < N - 1$** (Eq. (16)):
-whenever $1 \le E$, $E + 1 < N$, and $|F| \ge N + (N - E - 1)$,
+for any finite field $F$ and $E + 1 < N$,
 $$\lim_{K \to \infty} C_F(K, N, E) = \frac{N - E - 1}{N}.$$ -/
 theorem theorem1_asymptotic_capacity_of_lt.{u} {F : Type u} [Field F] [Fintype F]
-    [MeasurableSpace F] [MeasurableSingletonClass F] {N E : ℕ}
-    (hE : 1 ≤ E) (hEN : E + 1 < N) (hq : N + (N - E - 1) ≤ Fintype.card F) :
+    [MeasurableSpace F] [MeasurableSingletonClass F] {N E : ℕ} (hEN : E + 1 < N) :
     Tendsto (fun K ↦ capacity.{u} F K N E) atTop (nhds (((N - E - 1 : ℕ) : ℝ) / (N : ℝ))) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (EpidemiologicalScheme.tendsto_converse_upper_bound hEN) ?_ ?_
   · filter_upwards [eventually_ge_atTop 1] with K hK
-    exact le_capacity_of_lt hK hE hEN hq
+    exact le_capacity_of_lt hK hEN
   · filter_upwards [eventually_ge_atTop 1] with K hK
-    exact capacity_le_converseFiniteBound hK (by omega)
+    exact capacity_le_converseFiniteBound (F := F) hK (by omega)
 
 /-- **Theorem 1 Operational Asymptotic Capacity when $E \ge N - 1$** (Eq. (16), Section VI):
 whenever $N \le E + 1$,
@@ -143,23 +142,19 @@ theorem theorem1_asymptotic_capacity_of_ge.{u} {F : Type u} [Field F] [Fintype F
       exact capacity_le_converseFiniteBound hK (by omega)
 
 /-- **Theorem 1** (Section III, lines 237–244, Eq. (16)): complete operational
-characterization of the asymptotic $\epsilon$-error capacity as $K \to \infty$,
+characterization of the asymptotic $\epsilon$-error capacity as $K \to \infty$ over an arbitrary
+finite field $F$,
 $$\lim_{K \to \infty} C_F(K, N, E) = \begin{cases}
   \frac{N - E - 1}{N}, & \text{if } E < N - 1, \\
-  0, & \text{otherwise,}
-\end{cases}$$
-valid over any finite field $F$ satisfying the CSA field-size condition $|F| \ge 2 N - E - 1$ (and
-$E \ge 1$) in the feasible regime $E < N - 1$, and unconditionally in the infeasible regime
-$E \ge N - 1$. -/
+  0, & \text{otherwise.}
+\end{cases}$$ -/
 theorem theorem1_asymptotic_capacity.{u} (F : Type u) [Field F] [Fintype F]
-    [MeasurableSpace F] [MeasurableSingletonClass F] (N E : ℕ)
-    (hfeas : E + 1 < N → 1 ≤ E ∧ N + (N - E - 1) ≤ Fintype.card F) :
+    [MeasurableSpace F] [MeasurableSingletonClass F] (N E : ℕ) :
     Tendsto (fun K ↦ capacity.{u} F K N E) atTop
       (nhds (if E + 1 < N then ((N - E - 1 : ℕ) : ℝ) / (N : ℝ) else 0)) := by
   by_cases hlt : E + 1 < N
   · simp only [hlt, ↓reduceIte]
-    obtain ⟨hE, hq⟩ := hfeas hlt
-    exact theorem1_asymptotic_capacity_of_lt hE hlt hq
+    exact theorem1_asymptotic_capacity_of_lt hlt
   · simp only [hlt, ↓reduceIte]
     exact theorem1_asymptotic_capacity_of_ge (not_lt.mp hlt)
 
@@ -466,10 +461,8 @@ theorem csaSchemeZMod_nonvacuity_witness (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
   have hslack : (csaSchemeZMod p hp).fanoSlack = 0 :=
     csaScheme_fanoSlack_eq_zero le_rfl (zmod_three_nodes_add_ne_zero p hp)
       (zmod_three_nodes_injective p hp) (zmod_one_pole_injective p)
-  have hq : 3 + (3 - 1 - 1) ≤ Fintype.card (ZMod p) := by
-    rw [ZMod.card p]; omega
   have hcap_sand := theorem1_capacity_sandwich_of_lt (F := ZMod p) (K := 2) (N := 3) (E := 1)
-    (by decide) le_rfl (by decide) hq
+    (by decide) (by decide)
   have hcap_low : ((3 - 1 - 1 : ℕ) : ℝ) / ((3 : ℕ) : ℝ) = (1 : ℝ) / 3 := by norm_num
   have hcap_high : converseFiniteBound 3 1 2 = (4 : ℝ) / 9 := hconv
   rw [hcap_low, hcap_high] at hcap_sand
@@ -606,7 +599,7 @@ def EpidemiologicalScheme.padIdleServer
       (fun ω ↦ (fun n : Fin (N + 1) ↦ padFn q₀ (fun i ↦ S.Q f i ω) n, S.Z' ω)) P
     linarith
   user_privacy_collector := by
-    intro f hf
+    intro f
     let lift : (Fin N → Answer) × (Fin N → Query) × CollRand →
         (Fin (N + 1) → Answer) × (Fin (N + 1) → Query) × CollRand :=
       fun p ↦ (padFn a₀ p.1, padFn q₀ p.2.1, p.2.2)
@@ -619,7 +612,7 @@ def EpidemiologicalScheme.padIdleServer
     have hle := qaryCondEntropy_le_comp_right F S.W
       (fun ω ↦ (Old ω, WF ω)) (Prod.map lift id) P
     rw [← hcomp] at hle
-    have hmi0 := S.user_privacy_collector f hf
+    have hmi0 := S.user_privacy_collector f
     have hmi1 := qaryCondMutualInfo_eq_cond_sub F S.W Old WF P
     have hmi2 := qaryCondMutualInfo_eq_cond_sub F S.W New WF P
     have hnn := qaryCondMutualInfo_nonneg F S.W New WF P

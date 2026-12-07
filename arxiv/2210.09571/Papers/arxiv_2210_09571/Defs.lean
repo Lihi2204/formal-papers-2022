@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomohiro Nishiyama, "On Relations Between
-   Tight Bounds for Symmetric $f$-Divergences and Binary Divergences", arXiv:2210.09571 (v1),
+   Tight Bounds for Symmetric $f$-Divergences and Binary Divergences", arXiv:2210.09571 (v2),
    https://arxiv.org/abs/2210.09571. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
 
 Formalizes the foundational definitions from Section 2 (`Preliminaries`) and Section 3 (`Main
 results`) of Tomohiro Nishiyama, *On Relations Between Tight Bounds for Symmetric $f$-Divergences
-and Binary Divergences* (`arXiv:2210.09571v1`):
+and Binary Divergences* (`arXiv:2210.09571v2`):
 
 * `symmFDiv`: the symmetric Csiszár $f$-divergence `(D_f(P ‖ Q) + D_f(Q ‖ P)) / 2` in `ℝ≥0∞`,
   built on `InformationTheory.perspectiveFDiv`.

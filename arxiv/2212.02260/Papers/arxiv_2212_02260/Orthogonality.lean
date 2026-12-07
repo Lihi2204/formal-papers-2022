@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.Polynomial
 # Complementary Romanovski–Routh Polynomials: Theorem 3.4 Orthogonality
 
 This module formalizes Theorem 3.4 and Eq. (3.7) of Ribeiro, Sri Ranga,
-and Lun (`arXiv:2212.02260v1`, Section 3):
+and Lun (`arXiv:2212.02260v3`, Section 3):
 
 1. **CRR OPUC and Cayley pullback measures**: unimodular phase sequence `crrTau`, repaired
    Verblunsky coefficients `crrVerblunskyBeta` / `crrVerblunskyAlpha`, normalization constants
@@ -53,7 +53,7 @@ and Lun (`arXiv:2212.02260v1`, Section 3):
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 3, Theorem 3.4 (L590–612): `crrTau`, `crrVerblunskyBeta`, `crrGamma`,
     `crrOpucMeasure`, `crrLineMeasure`, `crr_rational_orthogonality`.
   - Section 3, Eq. (3.7) (`\label{associated}`, L608–610): `crrAssocDivDiff`,
@@ -61,10 +61,10 @@ and Lun (`arXiv:2212.02260v1`, Section 3):
 
 ## Formalization Notes
 
-* In `arXiv:2212.02260v1` (Section 3, Theorem 3.4, L594), the printed formula for
+* In `arXiv:2212.02260v3` (Section 3, Theorem 3.4, L594), the printed formula for
   $\beta_{n-1}^{(b; k)}$ omits the factor of `2` multiplying $M_n^{(\lambda; k)}$; see
   `erratum1_verblunskyBeta_counterexample` and repaired `crrVerblunskyBeta`.
-* In `arXiv:2212.02260v1` (Section 3, Eq. (3.7), L608–610), the printed
+* In `arXiv:2212.02260v3` (Section 3, Eq. (3.7), L608–610), the printed
   left-hand side writes $\mathcal{P}_n^{(k+1)}(b; x)$ rather than $\mathcal{P}_{n-1}^{(k+1)}(b; x)$
   for $n \ge 1$ (and $0$ at $n = 0$); see `erratum2_associated_eq_counterexample_zero`,
   `erratum2_associated_eq_counterexample_one`, and repaired
@@ -1034,7 +1034,7 @@ theorem crrAssocIntegral_eq_assocCrrPoly_pred {k : ℕ} {lam : ℝ}
 /-! ### 3. Source Discrepancy Counterexamples -/
 
 /-- Erroneous Verblunsky coefficient formula printed in Theorem 3.4 of
-`arXiv:2212.02260v1`, which omits the factor of `2` multiplying $M_n^{(\lambda; k)}$. -/
+`arXiv:2212.02260v3`, which omits the factor of `2` multiplying $M_n^{(\lambda; k)}$. -/
 noncomputable def printedCrrVerblunskyBeta (k : ℕ) (lam eta : ℝ) (m : ℕ) : ℂ :=
   (1 / crrTau k lam eta m) * ((1 - (crrMaxParam k lam (m + 1) : ℂ) -
     Complex.I * (crrCoeffC lam eta (k + m + 1) : ℂ)) /

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Classification of Simple Weight $\mathrm{Y}(\mathfrak{sl}_{2})$-Modules (Theorem 1.1)
 
-This module completes the proof of Main **Theorem 1.1** (`\label{thm1}`,
+This module completes the proof of Main **Theorem 1.1** (`main.tex:115–123`,
 `theorem1_1_classification`) of Zhou, Tan, and Xia (`arXiv:2207.04432`):
 
 1. Stability of $W = \mathrm{span}\{\ldots, w_{-2}, w_{-1}, w_0, w_1, w_2, \ldots\}$ under the
@@ -32,7 +32,9 @@ This module completes the proof of Main **Theorem 1.1** (`\label{thm1}`,
 3. Application of **Lemma 2.10** (Mazorchuk Theorem 3.4.1) and **Proposition 3.1** (`DenseModules`)
    to show $V \cong V(\mu, \tau, b_\mu)$ when $V$ is neither finite-dimensional, highest weight,
    nor lowest weight (`theorem1_1_classification`), together with concrete non-vacuity checks
-   (`theorem1_1_nonvacuity`).
+   (`theorem1_1_nonvacuity`) and a module-level counterexample showing why the complex condition
+   $\mu \neq 0$ cannot be narrowed to a real interval $\mu_0 \in (0, 2]$
+   (`theorem1_1_real_interval_counterexample`).
 -/
 
 public section
@@ -505,7 +507,7 @@ theorem isSimpleSl2WeightModule_of_oneDim (hwt : IsSl2WeightModule V)
     · intro hnm
       exact absurd hν hnm
 
-/-- **Theorem 1.1** (`\label{thm1}`, Zhou–Tan–Xia):
+/-- **Theorem 1.1** (`main.tex:115–123`, Zhou–Tan–Xia):
 Let $V$ be a simple weight module for $\mathrm{Y}(\mathfrak{sl}_{2})$ over $\mathbb{C}$
 admitting a one-dimensional weight space. Then $V$ is one of:
 1. a finite-dimensional simple module;
@@ -569,7 +571,7 @@ theorem theorem1_1_classification
   choose b hb using hb_ex
   by_cases hd_μ : μd ≠ 0
   · exact ⟨μd, τd, b 0, hd_μ, hB_a, DenseModule.isSimpleModule hB_a,
-      ⟨DenseModule.iso_of_dense_basis hd_μ hB b hb⟩⟩
+      ⟨DenseModule.isoOfDenseBasis hd_μ hB b hb⟩⟩
   · push Not at hd_μ
     let B' : Module.Basis ℤ ℂ V := B.reindex (Equiv.addRight (1 : ℤ)).symm
     have hB' : IsSl2DenseBasis 2 τd B' := by
@@ -601,7 +603,7 @@ theorem theorem1_1_classification
     have ha' : ∀ k : ℤ, aCoeff τd (2 + 2 * (k : ℂ)) ≠ 0 :=
       ((isSl2DenseBasis_iff 2 τd B').mp hB').2.2.2
     exact ⟨2, τd, b 1, two_ne_zero, ha', DenseModule.isSimpleModule ha',
-      ⟨DenseModule.iso_of_dense_basis two_ne_zero hB' (fun k ↦ b (k + 1)) hb'⟩⟩
+      ⟨DenseModule.isoOfDenseBasis two_ne_zero hB' (fun k ↦ b (k + 1)) hb'⟩⟩
 
 /-- Joint non-vacuity witness for **Theorem 1.1**: exhibits both a non-highest-weight,
 non-lowest-weight infinite-dimensional simple weight module (`DenseModule (1 / 2) 0 0`) and a
@@ -731,6 +733,137 @@ theorem theorem1_1_nonvacuity :
           Sl2EvalModule.sl2H_one_basis_one, pow_zero, one_smul]
     rw [hspan]
     exact finrank_span_singleton (Sl2EvalModule.basis_ne_zero 1)
+
+/-- **Theorem 1.1 / Remark 3.2 counterexample to literal real-interval restriction**
+(`main.tex:115–123, 366`): over $\mathbb{C}$, the simple dense module $V(1 + i, 0, 0)$ is a
+simple weight $\mathrm{Y}(\mathfrak{sl}_{2})$-module admitting a 1-dimensional weight space that is
+neither finite-dimensional, highest weight, nor lowest weight, yet is not isomorphic to any dense
+module $V(\mu_0, \tau', b')$ with real parameter $\mu_0 \in \mathbb{R} \setminus \{0\}$ (in
+particular $\mu_0 \in (0, 2]$). -/
+theorem theorem1_1_real_interval_counterexample :
+    ∃ (μ τ bμ : ℂ) (hμ : μ ≠ 0),
+      IsSl2WeightModule (DenseModule μ τ bμ hμ) ∧
+      IsSimpleModule YangianSl2 (DenseModule μ τ bμ hμ) ∧
+      (∃ μ₀ : ℂ, Module.finrank ℂ (sl2WeightSpace (DenseModule μ τ bμ hμ) μ₀) = 1) ∧
+      ¬ Module.Finite ℂ (DenseModule μ τ bμ hμ) ∧
+      ¬ IsHighestWeightModule (DenseModule μ τ bμ hμ) ∧
+      ¬ IsLowestWeightModule (DenseModule μ τ bμ hμ) ∧
+      ∀ (μ₀ : ℝ) (hμ₀ : (μ₀ : ℂ) ≠ 0) (τ' b' : ℂ),
+        ¬ Nonempty (DenseModule μ τ bμ hμ ≃ₗ[YangianSl2] DenseModule (μ₀ : ℂ) τ' b' hμ₀) := by
+  let μ : ℂ := 1 + Complex.I
+  have hμ : μ ≠ 0 := by
+    intro h0
+    have him := congr_arg Complex.im h0
+    simp [μ] at him
+  have ha : ∀ k : ℤ, aCoeff 0 (μ + 2 * (k : ℂ)) ≠ 0 := by
+    intro k hk
+    rw [aCoeff_def] at hk
+    have hsq : (μ + 2 * (k : ℂ) + 1) ^ 2 = 0 := by linear_combination -4 * hk
+    have hlin : μ + 2 * (k : ℂ) + 1 = 0 := sq_eq_zero_iff.mp hsq
+    have him := congr_arg Complex.im hlin
+    simp [μ] at him
+  have hwt := (DenseModule.isWeightModule_and_oneDim (μ := μ) (τ := 0) (bμ := 0) (hμ := hμ)).1
+  have hdim := (DenseModule.isWeightModule_and_oneDim (μ := μ) (τ := 0) (bμ := 0) (hμ := hμ)).2
+  have hsimp : IsSimpleModule YangianSl2 (DenseModule μ 0 0 hμ) := DenseModule.isSimpleModule ha
+  have hinf : ¬ Module.Finite ℂ (DenseModule μ 0 0 hμ) := DenseModule.infinite_dimensional
+  have hnot_hw : ¬ IsHighestWeightModule (DenseModule μ 0 0 hμ) := by
+    intro hhw
+    obtain ⟨v, _, hv_ne, _, hxp, _⟩ := (isHighestWeightModule_iff_sl2 _).mp hhw
+    have hv0 : sl2E 0 • v = 0 := hxp 0
+    let B := DenseModule.basis μ 0 0 hμ
+    have hr_ne : B.repr v ≠ 0 := fun h0 ↦ hv_ne (B.repr.injective (by simpa using h0))
+    have hsupp : (B.repr v).support.Nonempty := Finsupp.support_nonempty_iff.mpr hr_ne
+    let kmax := (B.repr v).support.max' hsupp
+    have hkmax_mem : kmax ∈ (B.repr v).support := Finset.max'_mem _ _
+    have hc_ne : B.repr v kmax ≠ 0 := Finsupp.mem_support_iff.mp hkmax_mem
+    have hv_sum : (∑ k ∈ (B.repr v).support, B.repr v k • B k) = v := by
+      have h := B.linearCombination_repr v
+      rwa [Finsupp.linearCombination_apply] at h
+    have hcoord := congr_arg (B.coord (kmax + 1)) hv0
+    conv_lhs at hcoord => rw [← hv_sum, Finset.smul_sum]
+    rw [map_zero, map_sum] at hcoord
+    rw [Finset.sum_eq_single kmax] at hcoord
+    · simp only [Module.Basis.coord_apply] at hcoord
+      rw [y_smul_c_smul, DenseModule.xPlus_zero_basis, smul_smul, LinearEquiv.map_smul,
+        B.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at hcoord
+      exact mul_ne_zero hc_ne (ha kmax) hcoord
+    · intro k _ hkk
+      simp only [Module.Basis.coord_apply]
+      rw [y_smul_c_smul, DenseModule.xPlus_zero_basis, smul_smul, LinearEquiv.map_smul,
+        B.repr_self, Finsupp.smul_apply,
+        Finsupp.single_eq_of_ne (fun h ↦ hkk (by omega)), smul_zero]
+    · intro hnot; exact absurd hkmax_mem hnot
+  have hnot_lw : ¬ IsLowestWeightModule (DenseModule μ 0 0 hμ) := by
+    intro hlw
+    obtain ⟨ν, hlw'⟩ := (isLowestWeightModule_iff _).mp hlw
+    obtain ⟨v, hv_ne, _, hxm, _⟩ := (isSl2LowestWeightModule_iff _ ν).mp hlw'
+    have hv0 : sl2F 0 • v = 0 := hxm 0
+    let B := DenseModule.basis μ 0 0 hμ
+    have hr_ne : B.repr v ≠ 0 := fun h0 ↦ hv_ne (B.repr.injective (by simpa using h0))
+    have hsupp : (B.repr v).support.Nonempty := Finsupp.support_nonempty_iff.mpr hr_ne
+    let kmin := (B.repr v).support.min' hsupp
+    have hkmin_mem : kmin ∈ (B.repr v).support := Finset.min'_mem _ _
+    have hc_ne : B.repr v kmin ≠ 0 := Finsupp.mem_support_iff.mp hkmin_mem
+    have hv_sum : (∑ k ∈ (B.repr v).support, B.repr v k • B k) = v := by
+      have h := B.linearCombination_repr v
+      rwa [Finsupp.linearCombination_apply] at h
+    have hcoord := congr_arg (B.coord (kmin - 1)) hv0
+    conv_lhs at hcoord => rw [← hv_sum, Finset.smul_sum]
+    rw [map_zero, map_sum] at hcoord
+    rw [Finset.sum_eq_single kmin] at hcoord
+    · simp only [Module.Basis.coord_apply] at hcoord
+      rw [y_smul_c_smul, DenseModule.xMinus_zero_basis, LinearEquiv.map_smul,
+        B.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at hcoord
+      exact hc_ne hcoord
+    · intro k _ hkk
+      simp only [Module.Basis.coord_apply]
+      rw [y_smul_c_smul, DenseModule.xMinus_zero_basis, LinearEquiv.map_smul,
+        B.repr_self, Finsupp.smul_apply,
+        Finsupp.single_eq_of_ne (fun h ↦ hkk (by omega)), smul_zero]
+    · intro hnot; exact absurd hkmin_mem hnot
+  refine ⟨μ, 0, 0, hμ, hwt, hsimp, ⟨μ, ?_⟩, hinf, hnot_hw, hnot_lw, ?_⟩
+  · have h0 : μ + 2 * ((0 : ℤ) : ℂ) = μ := by simp
+    have hdim0 := hdim 0
+    rwa [h0] at hdim0
+  · intro μ₀ hμ₀ τ' b' ⟨e⟩
+    let B' := DenseModule.basis (μ₀ : ℂ) τ' b' hμ₀
+    let x : DenseModule μ 0 0 hμ := DenseModule.basis μ 0 0 hμ 0
+    let y : DenseModule (μ₀ : ℂ) τ' b' hμ₀ := e x
+    have hy_ne : y ≠ 0 := by
+      intro hy0
+      exact (DenseModule.basis μ 0 0 hμ).ne_zero 0 (e.injective (by simpa [y] using hy0))
+    have hy_h0 : sl2H 0 • y = μ • y := by
+      dsimp only [y]
+      have hx_h0 : sl2H 0 • x = μ • x := by
+        simpa [x] using DenseModule.h_zero_basis (μ := μ) (τ := 0) (bμ := 0) (hμ := hμ) 0
+      rw [← e.map_smul, hx_h0, ← algebraMap_smul YangianSl2 μ x, e.map_smul,
+        algebraMap_smul YangianSl2 μ (e x)]
+    have hr_ne : B'.repr y ≠ 0 := fun h0 ↦ hy_ne (B'.repr.injective (by simpa using h0))
+    have hsupp : (B'.repr y).support.Nonempty := Finsupp.support_nonempty_iff.mpr hr_ne
+    obtain ⟨k, hk_mem⟩ := hsupp
+    have hc_ne : B'.repr y k ≠ 0 := Finsupp.mem_support_iff.mp hk_mem
+    have hy_sum : (∑ j ∈ (B'.repr y).support, B'.repr y j • B' j) = y := by
+      have h := B'.linearCombination_repr y
+      rwa [Finsupp.linearCombination_apply] at h
+    have hcoord := congr_arg (B'.coord k) hy_h0
+    conv_lhs at hcoord => rw [← hy_sum, Finset.smul_sum]
+    rw [map_sum, map_smul] at hcoord
+    rw [Finset.sum_eq_single k] at hcoord
+    · simp only [Module.Basis.coord_apply] at hcoord
+      rw [y_smul_c_smul, DenseModule.h_zero_basis, smul_smul, LinearEquiv.map_smul,
+        B'.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
+        smul_eq_mul] at hcoord
+      have hmul : ((μ₀ : ℂ) + 2 * (k : ℂ) - μ) * B'.repr y k = 0 := by
+        linear_combination hcoord
+      have heq : (μ₀ : ℂ) + 2 * (k : ℂ) = μ :=
+        sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_right hc_ne)
+      have him := congr_arg Complex.im heq
+      simp [μ] at him
+    · intro j _ hjk
+      simp only [Module.Basis.coord_apply]
+      rw [y_smul_c_smul, DenseModule.h_zero_basis, smul_smul, LinearEquiv.map_smul,
+        B'.repr_self, Finsupp.smul_apply, Finsupp.single_eq_of_ne hjk.symm, smul_zero]
+    · intro hnot; exact absurd hk_mem hnot
 
 end MainClassification
 

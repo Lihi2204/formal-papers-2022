@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2203.13930v1`: Elementary Proof of the Rationality of $\zeta(2n)/\pi^{2n}$
+# Formalization of `arXiv:2203.13930v2`: Elementary Proof of the Rationality of $\zeta(2n)/\pi^{2n}$
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 None.
 
-All formalizable definitions, formulas, and theorem statements in Tom Moshaiov, *"An elementary proof of the rationality of $\zeta(2n)/\pi^{2n}$"* (`arXiv:2203.13930v1`, `main.tex`), hold as stated and have been formalized without modification in `Papers.arxiv_2203_13930`.
+All formalizable definitions, formulas, and theorem statements in Tom Moshaiov, *"An elementary proof of the rationality of $\zeta(2n)/\pi^{2n}$"* (`arXiv:2203.13930v2`, `main.tex`), hold as stated and have been formalized without modification in `Papers.arxiv_2203_13930`.
 
 ## Source & Attribution
 
 - **Paper**: Tom Moshaiov, *"An elementary proof of the rationality of $\zeta(2n)/\pi^{2n}$"*
-- **arXiv E-print**: `arXiv:2203.13930v1` (<https://arxiv.org/abs/2203.13930>, `math.GM`, submitted 2022-03-25)
+- **arXiv E-print**: `arXiv:2203.13930v2` (<https://arxiv.org/abs/2203.13930>, `math.GM`, submitted 2022-03-25)
 - **Copyright**: Copyright © 2022 Tom Moshaiov (the original author)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>; full legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>). The source material is provided without warranties; see the CC BY 4.0 legal code for terms and disclaimers.
-- **Modifications & Non-Endorsement**: This Lean 4 formalization is an AI-generated adapted work translating the mathematical definitions, lemmas, and proofs of `arXiv:2203.13930v1` into Lean 4. No endorsement by the original author is implied.
+- **Modifications & Non-Endorsement**: This Lean 4 formalization is an AI-generated adapted work translating the mathematical definitions, lemmas, and proofs of `arXiv:2203.13930v2` into Lean 4. No endorsement by the original author is implied.
 
 ## Scope
 

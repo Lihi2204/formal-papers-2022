@@ -58,11 +58,11 @@ continuous embeddings into `TauCeti.W1p`, `TauCeti.PDE.SobolevH1Vec`, and `Measu
 Cites `arXiv:2206.07474v1` (`Error_MRM_SINUMv0.tex`):
 * Activations (lines 232, 832--837, 848--851): `repu`, `requ`, `recu`,
   `isAdmissibleActivation_requ`.
-* Two-layer ReQU classes (`\label{eq::two_layer_nn}`, lines 234--245, 547--558, 699, 724, 753):
+* Two-layer ReQU classes (Section 2.3, lines 234--245, 547--558, 699, 724, 753):
   `scalarReQUClass`, `vecReQUClass`, `vecReQUScalarBoundClass`, `vecReQUClassOp`,
   `vecReQUClassOp_subset_vecReQUClass`, `vecReQUClass_gradient_subset_vecReQUScalarBoundClass`.
 * $C^{1,1}$ activation hypotheses (lines 644--647): `IsAdmissibleActivation`.
-* ReLU finite-difference remainder (`\label{eq::e_delta}`, lines 1100--1116): `requReluErr`,
+* ReLU finite-difference remainder (Appendix A, lines 1100--1116): `requReluErr`,
   `requReluErr_eq_piecewise`, `abs_requReluErr_le`, `abs_deriv_requReluErr_le`,
   `not_differentiableAt_requReluErr_zero`.
 
@@ -401,7 +401,7 @@ theorem isAdmissibleActivation_def (d : ℕ) (σ : ℝ → ℝ) (l₀ l₁ l₂ 
         (∀ z, |z| ≤ Real.sqrt d + 1 → |deriv σ z| ≤ l₁) ∧
         (∀ z₁ z₂, |deriv σ z₁ - deriv σ z₂| ≤ l₂ * |z₁ - z₂|)) := by rfl
 
-@[simp] theorem isAdmissibleActivation_iff {d : ℕ} {σ : ℝ → ℝ} {l₀ l₁ l₂ : ℝ} :
+theorem isAdmissibleActivation_iff {d : ℕ} {σ : ℝ → ℝ} {l₀ l₁ l₂ : ℝ} :
     IsAdmissibleActivation d σ l₀ l₁ l₂ ↔
       ContDiff ℝ (1 : ℕ∞) σ ∧ σ 0 = 0 ∧ deriv σ 0 = 0 ∧ 0 ≤ l₀ ∧ 0 ≤ l₁ ∧ 0 ≤ l₂ ∧
         (∀ z, |z| ≤ Real.sqrt d + 1 → |σ z| ≤ l₀) ∧
@@ -472,7 +472,7 @@ theorem scalarWeightBox_def (d m : ℕ) (B : ℝ) :
     scalarWeightBox d m B =
       {θ | |θ.1| ≤ 2 * B ∧ (∀ i : Fin m, |θ.2.1 i| ≤ 8 * B) ∧
         (∀ i : Fin m, ‖θ.2.2.1 i‖ ≤ 1) ∧ (∀ i : Fin m, |θ.2.2.2 i| ≤ 1)} := by rfl
-@[simp] theorem mem_scalarWeightBox_iff {d m : ℕ} {B : ℝ} {θ : ScalarTwoLayerWeights d m} :
+theorem mem_scalarWeightBox_iff {d m : ℕ} {B : ℝ} {θ : ScalarTwoLayerWeights d m} :
     θ ∈ scalarWeightBox d m B ↔
       |θ.1| ≤ 2 * B ∧ (∀ i : Fin m, |θ.2.1 i| ≤ 8 * B) ∧
         (∀ i : Fin m, ‖θ.2.2.1 i‖ ≤ 1) ∧ (∀ i : Fin m, |θ.2.2.2 i| ≤ 1) := by rfl
@@ -909,7 +909,7 @@ theorem vecOpWeightBox_def (d m : ℕ) (B : Fin d → ℝ) :
     vecOpWeightBox d m B =
       {Θ | (∀ j : Fin d, |Θ.1 j| ≤ 2 * B j) ∧ (∀ (i : Fin m) (j : Fin d), |Θ.2.1 i j| ≤ 8 * B j) ∧
         (∀ i : Fin m, ‖Θ.2.2.1 i‖ ≤ 1) ∧ (∀ (i : Fin m) (j : Fin d), |Θ.2.2.2 i j| ≤ 1)} := by rfl
-@[simp] theorem mem_vecOpWeightBox_iff {d m : ℕ} {B : Fin d → ℝ} {Θ : VecOpTwoLayerWeights d m} :
+theorem mem_vecOpWeightBox_iff {d m : ℕ} {B : Fin d → ℝ} {Θ : VecOpTwoLayerWeights d m} :
     Θ ∈ vecOpWeightBox d m B ↔
       (∀ j : Fin d, |Θ.1 j| ≤ 2 * B j) ∧ (∀ (i : Fin m) (j : Fin d), |Θ.2.1 i j| ≤ 8 * B j) ∧
         (∀ i : Fin m, ‖Θ.2.2.1 i‖ ≤ 1) ∧ (∀ (i : Fin m) (j : Fin d), |Θ.2.2.2 i j| ≤ 1) := by rfl
@@ -918,11 +918,17 @@ theorem vecOpWeightBox_def (d m : ℕ) (B : Fin d → ℝ) :
 def vecNetClassOp (d m : ℕ) (σ : ℝ → ℝ) (B : Fin d → ℝ) :
     Set (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :=
   evalVecOpTwoLayer σ '' vecOpWeightBox d m B
+theorem vecNetClassOp_def (d m : ℕ) (σ : ℝ → ℝ) (B : Fin d → ℝ) :
+    vecNetClassOp d m σ B = evalVecOpTwoLayer σ '' vecOpWeightBox d m B := by rfl
 /-- Operator-norm constrained ReQU vector network class ($\|W_i\|_{\mathrm{op}} \le 1$). -/
 def vecReQUClassOp {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (m : ℕ)
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     Set (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :=
   vecNetClassOp d m requ (fun j ↦ barronNorm3 Ω (fun x ↦ u x j))
+theorem vecReQUClassOp_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (m : ℕ)
+    (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
+    vecReQUClassOp Ω m u = vecNetClassOp d m requ (fun j ↦ barronNorm3 Ω (fun x ↦ u x j)) := by
+  rfl
 
 /-- Every operator-norm bounded vector two-layer network ($\|W_i\|_{\mathrm{op}} \le 1$) belongs to
 `vecNetClass` since every row functional $x \mapsto (W_i x)_j$ has Euclidean norm $\le 1$. -/

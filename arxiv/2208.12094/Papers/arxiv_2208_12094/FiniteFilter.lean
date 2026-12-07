@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 
 Formalization of the finitely-many-filter-iterations convergence analysis from Manuel Berkemeier and
 Sebastian Peitz, *Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using
-Inexact Gradients* (`arXiv:2208.12094v1`):
+Inexact Gradients* (`arXiv:2208.12094v2`):
 
 - `finite_filter_iter_implies_feasibility`: feasibility and asymptotic normal-step
   violation bounds;
@@ -273,8 +273,10 @@ theorem finite_filter_iterations_bounded_radius
   obtain ⟨cUbj, hcUbj_pos, hcUbj⟩ := bounded_model_gradients run hcb hfl
   have hc_pos : 0 < c := lt_of_lt_of_le zero_lt_one hnorms.one_le
   have hH_pos : 0 < H := ((assHessNormBounded_iff ..).mp hhess).1
-  have hef_pos : 0 < ef := (hfl.2.2.2 0).1.1
-  have hedot_pos : 0 < max edotG edotH := lt_of_lt_of_le (hfl.2.2.2 0).2.1.2.1 (le_max_left _ _)
+  have hfl0 := (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 0)
+  have hef_pos : 0 < ef := ((isFullyLinearVecOn_def ..).mp hfl0.1).1
+  have hedot_pos : 0 < max edotG edotH :=
+    lt_of_lt_of_le ((isFullyLinearVecOn_def ..).mp hfl0.2.1).2.1 (le_max_left _ _)
   set cUbθ := cUbθConst C c Lg Lh edotG edotH cUbj
   have hcUbθ_pos : 0 < cUbθ := cUbθConst_pos hc_pos hedot_pos hcUbj_pos.le
   obtain ⟨k₀, hk₀⟩ := run.exists_filterIndices_tail hZ
@@ -380,7 +382,9 @@ theorem finite_filter_iterations_bounded_radius
       rw [isAcceptablePair_insert_iff]
       refine ⟨Or.inr (by
         rw [← run.sSeq_def, ← run.xTrial_def, ← run.Φ_def, ← run.θ_def]
-        linarith [hm_filt]), fun p hp ↦ ?_⟩
+        linarith [hm_filt]), ?_⟩
+      rw [isAcceptablePair_def]
+      intro p hp
       rw [(hk₁_tail m hm_ge).2.2] at hp
       exact Or.inl (by
         rw [← run.sSeq_def, ← run.xTrial_def]
@@ -545,7 +549,7 @@ theorem finite_filter_iterations_crit_min_convergence
   have hχTwo_nn : ∀ᶠ k in atTop, 0 ≤ run.χTwo k :=
     (eventually_ge_atTop k₀).mono fun k hk ↦ run.chiTwo_nonneg (hk₀ k hk).2.1
   have hχTwo_ub : ∃ B, ∀ᶠ k in atTop, run.χTwo k ≤ B :=
-    ⟨1, Eventually.of_forall fun k ↦ by rw [run.χTwo_def]; exact min_le_left 1 _⟩
+    ⟨1, Eventually.of_forall fun k ↦ by rw [run.χTwo_def, modCrit_apply]; exact min_le_left 1 _⟩
   have hχTwo_liminf : Filter.liminf run.χTwo atTop = 0 := by
     refine (liminf_eq_zero_iff_frequently_lt hχTwo_nn hχTwo_ub).mpr ?_
     by_contra hnot; push Not at hnot
@@ -560,9 +564,9 @@ theorem finite_filter_iterations_crit_min_convergence
       exact le_liminf_of_le hbdd.isCoboundedUnder_ge (Eventually.of_forall hΔMin)
     linarith
   have hχ_nn : ∀ᶠ k in atTop, 0 ≤ run.χ k :=
-    (eventually_ge_atTop k₀).mono fun k hk ↦ run.chi_nonneg (hk₀ k hk).2.1
+    (eventually_ge_atTop k₀).mono fun k hk ↦ run.chi_nonneg (hnorms.prob k) (hk₀ k hk).2.1
   have hχ_ub : ∃ B, ∀ᶠ k in atTop, run.χ k ≤ B :=
-    ⟨1, Eventually.of_forall fun k ↦ by rw [run.χ_def]; exact min_le_left 1 _⟩
+    ⟨1, Eventually.of_forall fun k ↦ by rw [run.χ_def, modCrit_apply]; exact min_le_left 1 _⟩
   have hχ_liminf : Filter.liminf run.χ atTop = 0 := by
     refine (liminf_eq_zero_iff_frequently_lt hχ_nn hχ_ub).mpr ?_
     intro δ hδ N

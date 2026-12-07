@@ -545,17 +545,17 @@ def taskFreshBase (task : EKABTask) (T : HornSROIQTBox) : ℕ :=
       uq.flatMap fun cq => cq.atoms.flatMap cqAtomConceptIds)).sum
 
 theorem taskOList_nodup (task : EKABTask) (T : HornSROIQTBox) : (taskOList task T).Nodup :=
-  nodup_dedupList _
+  (nodup_dedupList _ : (taskOList task T).Nodup)
 
 theorem zero_mem_taskOList (task : EKABTask) (T : HornSROIQTBox) :
-    0 ∈ (taskOList task T).toFinset := by
-  simp [taskOList, mem_dedupList]
+    0 ∈ (taskOList task T).toFinset :=
+  (by simp [taskOList, mem_dedupList] : 0 ∈ (taskOList task T).toFinset)
 
 theorem objs_sub_taskOList (task : EKABTask) (T : HornSROIQTBox) :
     task.objs.toFinset ⊆ (taskOList task T).toFinset := by
   intro c hc
   rw [List.mem_toFinset] at hc ⊢
-  simp [taskOList, mem_dedupList, hc]
+  exact (by simp [taskOList, mem_dedupList, hc] : c ∈ taskOList task T)
 
 theorem init_adom_sub_taskOList (task : EKABTask) (T : HornSROIQTBox) :
     task.init.adom ⊆ (taskOList task T).toFinset := by
@@ -586,7 +586,7 @@ theorem nominals_sub_taskOList (task : EKABTask) {T : HornSROIQTBox} (hbf : T.ba
       | conj _ _ | exR _ _ _ | exL _ _ _ | func _ _ _ | roleSub _ _ => exact htl
   have haI := List.mem_toFinset.mp (hsub ha)
   rw [List.mem_toFinset]
-  simp [taskOList, mem_dedupList, haI]
+  exact (by simp [taskOList, mem_dedupList, haI] : a ∈ taskOList task T)
 
 theorem ucq_consts_sub_taskOList (task : EKABTask) (T : HornSROIQTBox) {uq : UCQ}
     (huq : uq ∈ taskUCQs task) {cq : CQ} (hcq : cq ∈ uq) {a : CQAtom} (ha : a ∈ cq.atoms) :
@@ -602,7 +602,7 @@ private lemma lt_one_add_sum_of_mem {x : ℕ} {l : List ℕ} (hx : x ∈ l) : x 
 
 theorem concepts_lt_taskFreshBase (task : EKABTask) (T : HornSROIQTBox)
     {c : ℕ} (hc : c ∈ T.base.concepts) : c < taskFreshBase task T :=
-  lt_one_add_sum_of_mem (by simp [hc])
+  (lt_one_add_sum_of_mem (by simp [hc]) : c < taskFreshBase task T)
 
 theorem init_lt_taskFreshBase (task : EKABTask) (T : HornSROIQTBox)
     {a : GroundAtom} (ha : a ∈ task.init) (har : a.pred.arity = 1) :
@@ -1207,6 +1207,6 @@ theorem taskUCQs_def (task : EKABTask) :
     taskUCQs task = (
   task.domain.actions.flatMap fun act =>
     ecqExtractUCQsB act.pre ++ act.effs.flatMap fun e => ecqExtractUCQsB e.cond
-) := rfl
+  ) := rfl
 
 end Papers.arxiv_2203_09361

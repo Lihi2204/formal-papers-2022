@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
    "Detecting minimum energy states and multi-stability in nonlocal advection-diffusion
-   models for interacting species", arXiv:2206.07398 (v1),
+   models for interacting species", arXiv:2206.07398 (v2),
    https://arxiv.org/abs/2206.07398. Copyright (c) 2022 Valeria Giunta, Thomas Hillen,
    Mark A. Lewis, and Jonathan R. Potts; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 Formalization of Section 1 (`ems_giuntaetal.tex` line 180), Section 1.1,
 and Section 2 of Giunta, Hillen, Lewis, and Potts
-(`arXiv:2206.07398v1`), re-exporting `TorusCalculus`.
+(`arXiv:2206.07398v2`), re-exporting `TorusCalculus`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ and Section 2 of Giunta, Hillen, Lewis, and Potts
 
 ## Source correspondence
 
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v2`):
   - Section 1 (PDE system on line 180), Section 1.1 (lines 200–231).
   - Section 2 (lines 233–310: mass conservation on line 242, homogeneous steady state on
     line 246, Fourier perturbation ansatz on line 250, dispersion matrix on line 262, two-species

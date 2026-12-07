@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Title: Normal-sized hypercuboids in a given hypercube
 Authors: Takashi Hirotsu
-Source: arXiv:2211.15342 (v1), https://arxiv.org/abs/2211.15342
+Source: arXiv:2211.15342 (v4), https://arxiv.org/abs/2211.15342
 Copyright: Copyright (c) 2022 Takashi Hirotsu
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License URL: https://creativecommons.org/licenses/by/4.0/
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 This module formalizes the finite power-sum identities, power-sum leading-term limits, Euler Beta
 integral evaluations, alternating harmonic-binomial sum identity, and central binomial $n$-th root
 asymptotics from Takashi Hirotsu, *Normal-sized hypercuboids in a given hypercube*
-(`arXiv:2211.15342v1`).
+(`arXiv:2211.15342v4`).
 
 ## Main declarations
 

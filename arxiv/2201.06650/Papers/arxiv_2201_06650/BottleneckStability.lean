@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,8 +18,8 @@ import Mathlib.Data.Finset.Sort
 /-!
 # Bottleneck Stability Theorem (Theorem 7.1)
 
-This module formalizes Section 7 (, `main.tex:1235–1315`) of
-Gülen and McCleary, *Galois Connections in Persistent Homology* (`arXiv:2201.06650`), under
+This module formalizes Section 7 (`main.tex:1235–1315`) of
+Gülen and McCleary, *Galois Connections in Persistent Homology* (`arXiv:2201.06650v4`), under
 standard Lean axioms:
 
 - **Segment matchings**: `segmentMatching` and `bottleneckDist_segment_le` constructing a
@@ -340,12 +340,12 @@ theorem bottleneckDist_le_of_finite_interleaving {K : Type u} [Field K]
       (diagramFunctor.obj (⟨ℝ≥0∞, F₀, hF₀⟩ : PersistenceModule.{u, 0} K)).diagClass := by
     dsimp only [D]
     rw [hcNat_zero, diagramFunctor_obj_diagClass, diagramFunctor_obj_diagClass]
-    exact diagramClass_eq_of_natIso (interpFunctor_zero_iso Γ)
+    exact diagramClass_eq_of_natIso (interpFunctorZeroIso Γ)
   have hDm : D m =
       (diagramFunctor.obj (⟨ℝ≥0∞, F₁, hF₁⟩ : PersistenceModule.{u, 0} K)).diagClass := by
     dsimp only [D]
     rw [hcNat_m, diagramFunctor_obj_diagClass, diagramFunctor_obj_diagClass]
-    exact diagramClass_eq_of_natIso (interpFunctor_one_iso Γ)
+    exact diagramClass_eq_of_natIso (interpFunctorOneIso Γ)
   rw [← hD0, ← hDm]
   exact hchain.trans hsum_le
 
@@ -363,10 +363,9 @@ theorem bottleneckDist_le_of_interleaving {K : Type u} [Field K]
   obtain ⟨Γ', _, hcost⟩ := exists_finite_interleaving (X := ℝ≥0∞) _root_.id _root_.id Γ
   exact (bottleneckDist_le_of_finite_interleaving Γ').trans hcost
 
-/-- **Theorem 7.1 (Bottleneck Stability, ,
-`main.tex:1241–1243`)**: for any constructible persistence modules
-$M_0, M_1 : [0, \infty] \to \mathsf{Vec}_K$, $$d_B([\partial m_0], [\partial m_1]) \le
-d_I(M_0, M_1).$$ -/
+/-- **Theorem 7.1 (Bottleneck Stability, `main.tex:1241–1243`)**: for any constructible
+persistence modules $M_0, M_1 : [0, \infty] \to \mathsf{Vec}_K$,
+$$d_B([\partial m_0], [\partial m_1]) \le d_I(M_0, M_1).$$ -/
 theorem bottleneck_stability {K : Type u} [Field K]
     (F₀ F₁ : ℝ≥0∞ ⥤ FGModuleCat.{u} K)
     (hF₀ : IsConstructibleFunctor F₀) (hF₁ : IsConstructibleFunctor F₁) :
@@ -381,7 +380,7 @@ theorem bottleneck_stability {K : Type u} [Field K]
   rw [interleavingDist_def]
   exact le_iInf fun Γ ↦ bottleneckDist_le_of_interleaving Γ
 
-/-- **Theorem 7.1 (, free-presentation form)**: for any
+/-- **Theorem 7.1 (free-presentation form)**: for any
 constructible persistence modules $M_0, M_1 : [0, \infty] \to \mathsf{Vec}_K$ with free
 presentations $\varphi_0, \varphi_1$,
 $d_B([\partial m_{\varphi_0}], [\partial m_{\varphi_1}]) \le d_I(M_0, M_1)$. -/
@@ -410,7 +409,7 @@ theorem bottleneck_stability_freePresentation {K : Type u} [Field K]
   rw [h0, h1]
   exact bottleneck_stability F₀ F₁ hF₀ hF₁
 
-/-- **Theorem 7.1 (, classical interleaving distance form)**:
+/-- **Theorem 7.1 (classical interleaving distance form)**:
 $d_B([\partial m_{\varphi_0}], [\partial m_{\varphi_1}]) \le d_I^{\mathrm{cl}}(M_0, M_1)$. -/
 theorem bottleneck_stability_classical {K : Type u} [Field K]
     {F₀ F₁ : ℝ≥0∞ ⥤ FGModuleCat.{u} K}

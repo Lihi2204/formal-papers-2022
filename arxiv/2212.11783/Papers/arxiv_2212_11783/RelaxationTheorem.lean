@@ -15,8 +15,9 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2212_11783.ConvexAnalysisAppendix
 public import Papers.arxiv_2212_11783.RelaxationCandidate
+
+import Papers.arxiv_2212_11783.ConvexAnalysisAppendix
 
 /-!
 # Characterization of the Relaxed Energy for the One-Dimensional Model (`arXiv:2212.11783`)
@@ -25,58 +26,63 @@ Formalization of the main analytical theorem and corollary of Section 5 of Behr,
 Hackl, and Jezdan, *Analytical and numerical relaxation results for models in soil mechanics*
 (`arXiv:2212.11783v1`, lines 558--682):
 
-1. **Global convexity of the candidate energy `relaxedEnergy1D`** (`\label{thm:RelaxationSmallb}`,
+1. **Global convexity of the candidate energy `relaxedEnergy1D`** (Section 5, Theorem 1,
    Step 1): local convexity on the open interiors of `Y₁`, `Y₂`, `Y₃`, and `Y₄`, iterative gluing
    across interfaces via `isLocallyConvexOn_interior_union_closure_hasGradientAt`, passage from
    local to global convexity on the open strip `(y_min, y_max) × ℝ` via
    `convexOn_of_convex_isLocallyConvexOn`, and global convexity on `ℝ²` via
    `convexOn_univ_of_convexOn_minorant` with minorant `convexLowerBoundG b`.
 2. **Upper bound `f_c ≤ f_a` via explicit two- and three-point laminates**
-   (`\label{thm:RelaxationSmallb}`, Step 2): explicit convex combinations along
+   (Section 5, Theorem 1, Step 2): explicit convex combinations along
    `(α_min^±(s), β_min^±(s))`, `(α_max^±(s), β_max^±(s))`, `(y_*^±, y_{* min}^±, y_{* max}^±)`,
    and `(α_∞^±(s), β_∞^±(s))` establishing
-   `Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) ≤ relaxedEnergy1D y_min y_max b`.
+   `Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) ≤ relaxedEnergy1D y_min y_max b` for
+   every `r ∈ ℛ` (without requiring `ConditionSmallb`).
 3. **Lower bound `f_a ≤ f^{(r₀)} ≤ f^{(r)}` and main relaxation characterization**
-   (`\label{thm:RelaxationSmallb}`, Step 3, and Remark):
+   (Section 5, Theorem 1, Step 3, Corollary 1, and Remark):
    pointwise inequality `relaxedEnergy1D y_min y_max b ≤ condensedEnergy b (rZero y_min y_max b) 0`,
    exact identification `Convex.convexEnvelopeOf Set.univ (condensedEnergy b r z_n) y =
    relaxedEnergy1D y_min y_max b (pair (y 0) (y 1 - z_n))` for every `r ∈ ℛ` under
    `ConditionSmallb y_min y_max b r`, independence of `r` (`f_c^{(r)} = f_c^{(r₀)}`), and
-   `min (r y₁) (rZero y_min y_max b y₁) = rZero y_min y_max b y₁`.
+   the general Remark invariance `f_c^{(r)} = f_c^{(min r r₀)}` for all `r ∈ ℛ` without
+   `ConditionSmallb`.
 
 ## Main declarations
 
 * `VariationalPlasticity.convexOn_univ_relaxedEnergy1D`: global convexity of `relaxedEnergy1D`.
 * `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_le_relaxedEnergy1D`: upper bound
-  `f_c^{(r)} ≤ f_a` via two- and three-point laminates.
+  `f_c^{(r)} ≤ f_a` via two- and three-point laminates (for any `r ∈ ℛ`).
 * `VariationalPlasticity.relaxedEnergy1D_le_condensedEnergy_rZero`: lower bound `f_a ≤ f^{(r₀)}`.
-* `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_eq_relaxedEnergy1D`: Theorem 5.1 for
+* `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_eq_relaxedEnergy1D`: Theorem 1 for
   `z_n = 0`.
-* `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_shift_eq_relaxedEnergy1D`: Theorem 5.1
+* `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_shift_eq_relaxedEnergy1D`: Theorem 1
   for arbitrary history state `z_n ∈ ℝ`.
-* `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_eq_rZero`: Corollary 5.1.
+* `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_eq_rZero`: Corollary 1.
 * `VariationalPlasticity.min_eq_rZero_of_conditionSmallb` and
-  `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_eq_min_rZero`: Remark on `min(r, r₀)`.
+  `VariationalPlasticity.convexEnvelopeOf_condensedEnergy_eq_min_rZero`: Remark on `min(r, r₀)`
+  (holding for all `r ∈ ℛ` without `ConditionSmallb`).
 
 ## Source correspondence
 
 Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`, Section 5):
-* `\label{thm:RelaxationSmallb}` (lines 558--650): `convexOn_univ_relaxedEnergy1D`,
+* Theorem 1 (lines 558--650): `convexOn_univ_relaxedEnergy1D`,
   `convexEnvelopeOf_condensedEnergy_le_relaxedEnergy1D`,
   `relaxedEnergy1D_le_condensedEnergy_rZero`,
   `convexEnvelopeOf_condensedEnergy_eq_relaxedEnergy1D`,
   `convexEnvelopeOf_condensedEnergy_shift_eq_relaxedEnergy1D`.
-* `\label{cor:RelaxationSmallb}` (lines 664--677):
+* Corollary 1 (lines 664--677):
   `convexEnvelopeOf_condensedEnergy_eq_rZero`.
 * Remark (lines 679--681): `min_eq_rZero_of_conditionSmallb`,
   `convexEnvelopeOf_condensedEnergy_eq_min_rZero`.
 
 ## Formalization Notes
 
-None.
+* In the Section 5 Remark (lines 679--681), `convexEnvelopeOf_condensedEnergy_eq_min_rZero`
+  establishes invariance of the convex envelope under replacing `r` by `min r r₀` for every
+  admissible dissipation function `r ∈ ℛ` without assuming `ConditionSmallb`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_11783.VariationalPlasticity
 
@@ -136,19 +142,22 @@ private lemma isOpen_relaxY1 {y_min y_max b : ℝ} :
   have h0 : Continuous (fun y : EuclideanSpace ℝ (Fin 2) ↦ y 0) := continuous_apply_fin2 0
   have h1 : Continuous (fun y : EuclideanSpace ℝ (Fin 2) ↦ |y 1|) :=
     continuous_abs.comp (continuous_apply_fin2 1)
+  rw [relaxY1_def]
   exact isOpen_lt h1 ((continuous_rZero y_min y_max b).comp h0)
 
 private lemma convex_relaxY1 (y_min y_max b : ℝ) :
     Convex ℝ (relaxY1 y_min y_max b) := by
   intro x hx y hy u v hu hv huv
-  rw [mem_relaxY1_iff] at hx hy ⊢
+  have hx0 := mem_relaxY1_iff.mp hx
+  have hy0 := mem_relaxY1_iff.mp hy
+  rw [mem_relaxY1_iff]
   rcases le_or_gt y_max y_min with hymm | hymm
   · have h0x : rZero y_min y_max b (x 0) ≤ 0 := by
       by_cases hmem : x 0 ∈ Icc y_min y_max
       · have hxeq : x 0 = y_min := le_antisymm (hmem.2.trans hymm) hmem.1
         rw [hxeq, rZero_left (hmem.1.trans hmem.2)]
       · rw [rZero_of_notMem_Icc hmem]
-    linarith [abs_nonneg (x 1)]
+    linarith [abs_nonneg (x 1), hx0]
   · have hx_mem : x 0 ∈ Icc y_min y_max :=
       Ioo_subset_Icc_self (mem_relaxY1_imp_mem_Ioo hymm.le hx)
     have hy_mem : y 0 ∈ Icc y_min y_max :=
@@ -159,11 +168,11 @@ private lemma convex_relaxY1 (y_min y_max b : ℝ) :
       (abs_add_le _ _).trans_eq (by rw [abs_mul, abs_mul, abs_of_nonneg hu, abs_of_nonneg hv])
     rcases eq_or_lt_of_le hu with rfl | hu_pos
     · have hv1 : v = 1 := by linarith
-      subst hv1; simp only [zero_mul, one_mul, zero_add]; exact hy
+      subst hv1; simp only [zero_mul, one_mul, zero_add]; exact hy0
     · rcases eq_or_lt_of_le hv with rfl | hv_pos
       · have hu1 : u = 1 := by linarith
-        subst hu1; simp only [zero_mul, one_mul, add_zero]; exact hx
-      · linarith [mul_lt_mul_of_pos_left hx hu_pos, mul_lt_mul_of_pos_left hy hv_pos]
+        subst hu1; simp only [zero_mul, one_mul, add_zero]; exact hx0
+      · linarith [mul_lt_mul_of_pos_left hx0 hu_pos, mul_lt_mul_of_pos_left hy0 hv_pos]
 
 private lemma isLocallyConvexOn_relaxY1 {y_min y_max b : ℝ} (hymm : y_min ≤ y_max) :
     Convex.IsLocallyConvexOn (relaxY1 y_min y_max b) (relaxedEnergy1D y_min y_max b) := by
@@ -193,7 +202,7 @@ private lemma isLocallyConvexOn_openRelaxY2 {y_min y_max b : ℝ} (hymm : y_min 
     (hb : 0 < b) :
     Convex.IsLocallyConvexOn (openRelaxY2 y_min y_max b) (relaxedEnergy1D y_min y_max b) := by
   intro y hy
-  have hy2 : y ∈ relaxY2 y_min y_max b := ⟨hy.1, hy.2.1.le, hy.2.2⟩
+  have hy2 : y ∈ relaxY2 y_min y_max b := mem_relaxY2_iff.mpr ⟨hy.1, hy.2.1.le, hy.2.2⟩
   have hne_mid := ne_yMid_of_mem_relaxY2 hymm.le hb hy2
   have hne_snd := ne_zero_snd_of_mem_relaxY2 hymm hb hy2
   have h0 : Continuous (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 0) := continuous_apply_fin2 0
@@ -208,7 +217,7 @@ private lemma isLocallyConvexOn_openRelaxY2 {y_min y_max b : ℝ} (hymm : y_min 
       (-(1 / 2 : ℝ) * y_min ^ 2)
     obtain ⟨r, hr, hball, hconv⟩ := isLocallyConvexOn_of_eqOn_convex
       (f := relaxedEnergy1D y_min y_max b) hU hg (fun z hz ↦ by
-        have hz2 : z ∈ relaxY2 y_min y_max b := ⟨hz.1.1.1, hz.1.1.2.1.le, hz.1.1.2.2⟩
+        have hz2 := mem_relaxY2_iff.mpr ⟨hz.1.1.1, hz.1.1.2.1.le, hz.1.1.2.2⟩
         rw [relaxedEnergy1D_eq_quad_of_mem_relaxY2_left_neg hb hz2 hz.1.2.le hz.2.le]
         dsimp only [Pi.add_apply]; ring) y ⟨⟨hy, hm⟩, hs⟩
     exact ⟨r, hr, hball.trans (inter_subset_left.trans inter_subset_left), hconv⟩
@@ -221,7 +230,7 @@ private lemma isLocallyConvexOn_openRelaxY2 {y_min y_max b : ℝ} (hymm : y_min 
       (-(1 / 2 : ℝ) * y_min ^ 2)
     obtain ⟨r, hr, hball, hconv⟩ := isLocallyConvexOn_of_eqOn_convex
       (f := relaxedEnergy1D y_min y_max b) hU hg (fun z hz ↦ by
-        have hz2 : z ∈ relaxY2 y_min y_max b := ⟨hz.1.1.1, hz.1.1.2.1.le, hz.1.1.2.2⟩
+        have hz2 := mem_relaxY2_iff.mpr ⟨hz.1.1.1, hz.1.1.2.1.le, hz.1.1.2.2⟩
         rw [relaxedEnergy1D_eq_quad_of_mem_relaxY2_left_pos hb hz2 hz.1.2.le hz.2.le]
         dsimp only [Pi.add_apply]; ring) y ⟨⟨hy, hm⟩, hs⟩
     exact ⟨r, hr, hball.trans (inter_subset_left.trans inter_subset_left), hconv⟩
@@ -234,7 +243,7 @@ private lemma isLocallyConvexOn_openRelaxY2 {y_min y_max b : ℝ} (hymm : y_min 
       (-(1 / 2 : ℝ) * y_max ^ 2)
     obtain ⟨r, hr, hball, hconv⟩ := isLocallyConvexOn_of_eqOn_convex
       (f := relaxedEnergy1D y_min y_max b) hU hg (fun z hz ↦ by
-        have hz2 : z ∈ relaxY2 y_min y_max b := ⟨hz.1.1.1, hz.1.1.2.1.le, hz.1.1.2.2⟩
+        have hz2 := mem_relaxY2_iff.mpr ⟨hz.1.1.1, hz.1.1.2.1.le, hz.1.1.2.2⟩
         rw [relaxedEnergy1D_eq_quad_of_mem_relaxY2_right_neg hb hz2 hz.1.2.le hz.2.le]
         dsimp only [Pi.add_apply]; ring) y ⟨⟨hy, hm⟩, hs⟩
     exact ⟨r, hr, hball.trans (inter_subset_left.trans inter_subset_left), hconv⟩
@@ -247,7 +256,7 @@ private lemma isLocallyConvexOn_openRelaxY2 {y_min y_max b : ℝ} (hymm : y_min 
       (-(1 / 2 : ℝ) * y_max ^ 2)
     obtain ⟨r, hr, hball, hconv⟩ := isLocallyConvexOn_of_eqOn_convex
       (f := relaxedEnergy1D y_min y_max b) hU hg (fun z hz ↦ by
-        have hz2 : z ∈ relaxY2 y_min y_max b := ⟨hz.1.1.1, hz.1.1.2.1.le, hz.1.1.2.2⟩
+        have hz2 := mem_relaxY2_iff.mpr ⟨hz.1.1.1, hz.1.1.2.1.le, hz.1.1.2.2⟩
         rw [relaxedEnergy1D_eq_quad_of_mem_relaxY2_right_pos hb hz2 hz.1.2.le hz.2.le]
         dsimp only [Pi.add_apply]; ring) y ⟨⟨hy, hm⟩, hs⟩
     exact ⟨r, hr, hball.trans (inter_subset_left.trans inter_subset_left), hconv⟩
@@ -410,7 +419,7 @@ private lemma isLocallyConvexOn_openRelaxY3Pos {y_min y_max b : ℝ} (hymm : y_m
       (sqrt_mul_halfWidth_le_upper' hymm.le hb (z 0)).trans_lt hz.2.1 |>.trans_le'
         (mul_nonneg (Real.sqrt_nonneg b) (halfWidth_pos hymm).le)
     have hz3 : z ∈ relaxY3 y_min y_max b :=
-      ⟨hz.1, by rw [abs_of_pos hy1_pos]; exact hz.2.1.le,
+      mem_relaxY3_iff.mpr ⟨hz.1, by rw [abs_of_pos hy1_pos]; exact hz.2.1.le,
         by rw [abs_of_pos hy1_pos]; exact hz.2.2.le⟩
     rw [relaxedEnergy1D_eq_affine_of_mem_relaxY3 hymm hb hz3, abs_of_pos hy1_pos]
 
@@ -432,7 +441,7 @@ private lemma isLocallyConvexOn_openRelaxY3Neg {y_min y_max b : ℝ} (hymm : y_m
       (sqrt_mul_halfWidth_le_upper' hymm.le hb (z 0)).trans_lt hz.2.1 |>.trans_le'
         (mul_nonneg (Real.sqrt_nonneg b) (halfWidth_pos hymm).le)
     have hz3 : z ∈ relaxY3 y_min y_max b :=
-      ⟨hz.1, by rw [abs_of_neg (neg_pos.mp hy1_neg)]; exact hz.2.1.le,
+      mem_relaxY3_iff.mpr ⟨hz.1, by rw [abs_of_neg (neg_pos.mp hy1_neg)]; exact hz.2.1.le,
         by rw [abs_of_neg (neg_pos.mp hy1_neg)]; exact hz.2.2.le⟩
     rw [relaxedEnergy1D_eq_affine_of_mem_relaxY3 hymm hb hz3, abs_of_neg (neg_pos.mp hy1_neg)]
     dsimp only [g]; ring
@@ -498,7 +507,7 @@ private lemma isLocallyConvexOn_openRelaxY4Pos {y_min y_max b : ℝ} (hymm : y_m
     have hpos : 0 < (b + 1) / √b * halfWidth y_min y_max := by
       have := Real.sqrt_pos.mpr hb; have := halfWidth_pos hymm; positivity
     have hz4 : z ∈ relaxY4 y_min y_max b :=
-      ⟨hz.1, by rw [abs_of_pos (hpos.trans hz.2)]; exact hz.2⟩
+      mem_relaxY4_iff.mpr ⟨hz.1, by rw [abs_of_pos (hpos.trans hz.2)]; exact hz.2⟩
     exact relaxedEnergy1D_eq_quad_of_mem_relaxY4 hymm hb hz4
 
 private lemma isLocallyConvexOn_openRelaxY4Neg {y_min y_max b : ℝ} (hymm : y_min < y_max)
@@ -514,7 +523,7 @@ private lemma isLocallyConvexOn_openRelaxY4Neg {y_min y_max b : ℝ} (hymm : y_m
     have hpos : 0 < (b + 1) / √b * halfWidth y_min y_max := by
       have := Real.sqrt_pos.mpr hb; have := halfWidth_pos hymm; positivity
     have hz4 : z ∈ relaxY4 y_min y_max b :=
-      ⟨hz.1, by rw [abs_of_neg (neg_pos.mp (hpos.trans hz.2))]; exact hz.2⟩
+      mem_relaxY4_iff.mpr ⟨hz.1, by rw [abs_of_neg (neg_pos.mp (hpos.trans hz.2))]; exact hz.2⟩
     exact relaxedEnergy1D_eq_quad_of_mem_relaxY4 hymm hb hz4
 
 private lemma tendsto_pair_snd_mul (y : EuclideanSpace ℝ (Fin 2)) (c : ℝ) :
@@ -555,7 +564,7 @@ private lemma convexLowerBoundG_le_relaxedEnergy1D {y_min y_max b : ℝ} (hymm :
       relaxY3 y_min y_max b ∪ relaxY4 y_min y_max b := by
     rw [regions5_union_eq_univ]; exact Set.mem_univ y
   rcases h_all with (((hy | hy) | hy) | hy) | hy
-  · exact (relaxedEnergy1D_eq_of_mem_tildeY hy).ge
+  · rw [convexLowerBoundG_def]; exact (relaxedEnergy1D_eq_of_mem_tildeY hy).ge
   · rw [relaxedEnergy1D_eq_of_mem_relaxY1 hymm.le hy, convexLowerBoundG_def]
     have hle : b / (b + 1) ≤ 1 := (div_le_one (by linarith)).mpr (by linarith)
     nlinarith [sq_nonneg (y 1)]
@@ -708,7 +717,7 @@ theorem convexOn_univ_relaxedEnergy1D {y_min y_max b : ℝ} (hymm : y_min < y_ma
   have hU12_sub : U12 ⊆ interior (openRelaxY2 y_min y_max b ∪ closure (relaxY1 y_min y_max b)) :=
     hU12_open.subset_interior_iff.mpr fun y hy ↦ by
       rcases lt_or_ge |y 1| (rZero y_min y_max b (y 0)) with hlt | hge
-      · exact Or.inr (subset_closure hlt)
+      · exact Or.inr (subset_closure (mem_relaxY1_iff.mpr hlt))
       · rcases eq_or_lt_of_le hge with heq | hgt
         · refine Or.inr (mem_closure_iff_seq_limit.mpr ⟨fun n : ℕ ↦
               pair (y 0) ((1 - 1 / ((n : ℝ) + 2)) * y 1), fun n ↦ ?_, tendsto_pair_snd_mul y 1⟩)
@@ -760,7 +769,7 @@ theorem convexOn_univ_relaxedEnergy1D {y_min y_max b : ℝ} (hymm : y_min < y_ma
           have hstep_lt : (rZero y_min y_max b (y 0) / b) / ((n : ℝ) + 2) <
               rZero y_min y_max b (y 0) / b :=
             div_lt_self (by positivity) (by linarith)
-          refine ⟨hy.1, ?_, ?_⟩
+          refine ⟨by simpa using hy.1, ?_, ?_⟩
           · simp only [pair_apply_zero, pair_apply_one]; linarith
           · dsimp [B_y] at heq; simp only [pair_apply_one]; linarith
         · exact Or.inr (subset_closure ⟨hy.1, hgt, hy.2.2⟩)
@@ -803,7 +812,7 @@ theorem convexOn_univ_relaxedEnergy1D {y_min y_max b : ℝ} (hymm : y_min < y_ma
             div_lt_self (by positivity) (by linarith)
           have hneg : -(y 1 + (-(rZero y_min y_max b (y 0) / b)) / ((n : ℝ) + 2)) =
               -y 1 + (rZero y_min y_max b (y 0) / b) / ((n : ℝ) + 2) := by ring
-          refine ⟨hy.1, ?_, ?_⟩
+          refine ⟨by simpa using hy.1, ?_, ?_⟩
           · dsimp [B_y, M] at heq; simp only [pair_apply_zero, pair_apply_one]; rw [hneg]; linarith
           · dsimp [B_y, M] at heq; simp only [pair_apply_one]; rw [hneg]; linarith
         · exact Or.inr (subset_closure ⟨hy.1, by linarith, by linarith [(abs_lt.mp hy.2).1]⟩)
@@ -832,7 +841,7 @@ theorem convexOn_univ_relaxedEnergy1D {y_min y_max b : ℝ} (hymm : y_min < y_ma
         · refine Or.inr (mem_closure_iff_seq_limit.mpr ⟨fun n : ℕ ↦
               pair (y 0) (y 1 + 1 / ((n : ℝ) + 2)), fun n ↦ ?_, tendsto_pair_snd_add y 1⟩)
           have hpos : 0 < (1 : ℝ) / ((n : ℝ) + 2) := by positivity
-          refine ⟨hy.1, ?_⟩
+          refine ⟨by simpa using hy.1, ?_⟩
           simp only [pair_apply_one]; dsimp [M] at heq ⊢; linarith
         · exact Or.inr (subset_closure ⟨hy.1, hgt⟩)
   have hloc_U1234Pos : Convex.IsLocallyConvexOn U1234Pos (relaxedEnergy1D y_min y_max b) := by
@@ -855,7 +864,7 @@ theorem convexOn_univ_relaxedEnergy1D {y_min y_max b : ℝ} (hymm : y_min < y_ma
         · refine Or.inr (mem_closure_iff_seq_limit.mpr ⟨fun n : ℕ ↦
               pair (y 0) (y 1 + (-1 : ℝ) / ((n : ℝ) + 2)), fun n ↦ ?_, tendsto_pair_snd_add y (-1)⟩)
           have hpos : 0 < (1 : ℝ) / ((n : ℝ) + 2) := by positivity
-          refine ⟨hy, ?_⟩
+          refine ⟨by simpa [strip] using hy, ?_⟩
           simp only [pair_apply_one]
           have hneg : -(y 1 + (-1 : ℝ) / ((n : ℝ) + 2)) = -y 1 + 1 / ((n : ℝ) + 2) := by ring
           rw [hneg]; dsimp [M] at heq ⊢; linarith
@@ -879,9 +888,11 @@ theorem convexOn_univ_relaxedEnergy1D {y_min y_max b : ℝ} (hymm : y_min < y_ma
   exact convexOn_univ_of_convexOn_minorant hstrip_conv (continuous_relaxedEnergy1D hymm hb)
     hconv_strip (convexOn_convexLowerBoundG hb.le)
     (convexLowerBoundG_le_relaxedEnergy1D hymm hb)
-    fun y hy ↦ (relaxedEnergy1D_eq_of_mem_tildeY (by
-      simp only [strip, Set.mem_ofPred_eq, mem_Ioo, not_and_or, not_lt] at hy
-      exact mem_tildeY_iff.mpr hy)).symm
+    fun y hy ↦ by
+      rw [convexLowerBoundG_def]
+      exact (relaxedEnergy1D_eq_of_mem_tildeY (by
+        simp only [strip, Set.mem_ofPred_eq, mem_Ioo, not_and_or, not_lt] at hy
+        exact mem_tildeY_iff.mpr hy)).symm
 
 end GlobalConvexity
 
@@ -933,40 +944,45 @@ private lemma convexEnvelopeOf_univ_le_three_point {f : EuclideanSpace ℝ (Fin 
   have h3 := henv.2 p₃ (Set.mem_univ p₃)
   nlinarith
 
+private lemma bddBelow_condensedEnergy {b : ℝ} {r : ℝ → ℝ} (hb : 0 < b)
+    (hr_cont : Continuous r) (hr_nn : ∀ y₁, 0 ≤ r y₁) :
+    BddBelow (Set.range (condensedEnergy b r 0)) :=
+  Convex.bddBelow_range_of_lowerSemicontinuous_superlinear
+    (continuous_condensedEnergy hr_cont 0).lowerSemicontinuous
+    (tendsto_condensedEnergy_div_norm_atTop hb hr_nn)
+
 private lemma upperBound_relaxY2_left_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
     (hymm : y_min < y_max) (hb : 0 < b) (hr : IsAdmissibleDissipation y_min y_max r)
-    (hsmall : ConditionSmallb y_min y_max b r) {y : EuclideanSpace ℝ (Fin 2)}
+    {y : EuclideanSpace ℝ (Fin 2)}
     (hy : y ∈ relaxY2 y_min y_max b) (hy0 : y 0 ≤ yMid y_min y_max) (hy1 : 0 ≤ y 1) :
     Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) y ≤
       relaxedEnergy1D y_min y_max b y := by
   have hb_sqrt : 0 < √b := Real.sqrt_pos.mpr hb
   have hb1 : b + 1 ≠ 0 := by linarith
-  have hbdd := Convex.bddBelow_range_of_lowerSemicontinuous_superlinear
-    (continuous_condensedEnergy hr.continuous 0).lowerSemicontinuous
-    (tendsto_condensedEnergy_div_norm_atTop hb hr.nonneg)
+  have hbdd := bddBelow_condensedEnergy hb hr.continuous hr.nonneg
+  have hy2_mem := mem_relaxY2_iff.mp hy
   have hr0_eq : rZero y_min y_max b (y 0) = √b * (y 0 - y_min) :=
-    rZero_eq_left ⟨hy.1.1.le, hy0⟩
+    rZero_eq_left ⟨hy2_mem.1.1.le, hy0⟩
   have hy1_pos : 0 < y 1 := lt_of_le_of_ne hy1 (ne_zero_snd_of_mem_relaxY2 hymm hb hy).symm
   let s : ℝ := ((y 0 - y_min) + √b * y 1) / (b + 1)
   have hs_pos : 0 < s := by
-    dsimp [s]; have : 0 < y 0 - y_min := sub_pos.mpr hy.1.1; positivity
+    dsimp [s]; have : 0 < y 0 - y_min := sub_pos.mpr hy2_mem.1.1; positivity
   have hs_lt : s < halfWidth y_min y_max := by
     dsimp [s]; rw [div_lt_iff₀ (by linarith)]
-    have hy2 := hy.2.2; rw [abs_of_pos hy1_pos, hr0_eq] at hy2
+    have hy2 := hy2_mem.2.2; rw [abs_of_pos hy1_pos, hr0_eq] at hy2
     have hmul := mul_lt_mul_of_pos_left hy2 hb_sqrt
     have heq1 : √b * ((b + 1) / √b * halfWidth y_min y_max - √b * (y 0 - y_min) / b) =
         (b + 1) * halfWidth y_min y_max - (y 0 - y_min) := by
       field_simp [hb.ne', hb_sqrt.ne']; rw [Real.sq_sqrt hb.le]; ring
     linarith
   let t : ℝ := (y 0 - y_min) / s
-  have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hy.1.1.le) hs_pos.le
+  have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hy2_mem.1.1.le) hs_pos.le
   have ht1 : t ≤ 1 := by
     dsimp [t]; rw [div_le_one hs_pos]; dsimp [s]; rw [le_div_iff₀ (by linarith)]
-    have hy2 := hy.2.1; rw [abs_of_pos hy1_pos, hr0_eq] at hy2
+    have hy2 := hy2_mem.2.1; rw [abs_of_pos hy1_pos, hr0_eq] at hy2
     have hmul := mul_le_mul_of_nonneg_left hy2 hb_sqrt.le
     have hsq : √b * (√b * (y 0 - y_min)) = b * (y 0 - y_min) := by
-      calc √b * (√b * (y 0 - y_min)) = (√b) ^ 2 * (y 0 - y_min) := by ring
-        _ = b * (y 0 - y_min) := by rw [Real.sq_sqrt hb.le]
+      rw [← mul_assoc, Real.mul_self_sqrt hb.le]
     linarith
   have hcomb : t • alphaMin y_min b 1 s + (1 - t) • betaMin y_min b 1 s = y := by
     ext i; fin_cases i
@@ -980,79 +996,62 @@ private lemma upperBound_relaxY2_left_pos {y_min y_max b : ℝ} {r : ℝ → ℝ
         dsimp [s]; rw [mul_comm, div_mul_cancel₀ (y 0 - y_min + √b * y 1) hb1]
       dsimp only [t]
       field_simp [hs_pos.ne', hb_sqrt.ne']
-      calc (y 0 - y_min) * √b ^ 2 + (s - (y 0 - y_min)) * (b + 1)
-          = (y 0 - y_min) * b + ((b + 1) * s - (y 0 - y_min) * (b + 1)) := by
-              rw [Real.sq_sqrt hb.le]; ring
-        _ = (y 0 - y_min) * b + (((y 0 - y_min) + √b * y 1) - (y 0 - y_min) * (b + 1)) := by
-              rw [hs_eq]
-        _ = √b * y 1 := by ring
-  have hr_alpha : √b * s ≤ r (y_min + s) := by
-    have hr0_a : rZero y_min y_max b (y_min + s) = √b * s := by
-      have hs_lt' : s < (y_max - y_min) / 2 := by rwa [halfWidth_def] at hs_lt
-      rw [rZero_eq_left ⟨by linarith, by rw [yMid_def]; linarith⟩]; ring
-    exact hr0_a ▸ rZero_le_of_conditionSmallb hymm hb hr hsmall (y_min + s)
-  have hfa : condensedEnergy b r 0 (alphaMin y_min b 1 s) =
+      rw [Real.sq_sqrt hb.le, show √b * y 1 = (b + 1) * s - (y 0 - y_min) by linarith]
+      ring
+  have hfa : condensedEnergy b r 0 (alphaMin y_min b 1 s) ≤
       (1 / 2 : ℝ) * ((y_min + s) ^ 2 + b * s ^ 2) := by
-    rw [alphaMin_def, condensedEnergy_pair, sub_zero]
-    have hmax : max 0 (|1 * √b * s| - r (y_min + s)) = 0 := by
-      rw [one_mul, abs_mul, abs_of_pos hb_sqrt, abs_of_nonneg hs_pos.le]
-      exact max_eq_left (sub_nonpos.mpr hr_alpha)
-    rw [hmax, zero_pow two_ne_zero, zero_div, sub_zero, one_mul, mul_pow, Real.sq_sqrt hb.le]
+    rw [alphaMin_def, condensedEnergy_pair, sub_zero, one_mul, mul_pow, Real.sq_sqrt hb.le]
+    exact sub_le_self _ (by positivity)
   have hfb : condensedEnergy b r 0 (betaMin y_min b 1 s) =
       (1 / 2 : ℝ) * y_min ^ 2 + ((b + 1) / 2) * s ^ 2 := by
     rw [betaMin_def, condensedEnergy_pair, sub_zero, hr.eq_zero_left, sub_zero,
       max_eq_right (abs_nonneg _), sq_abs, one_mul]
     field_simp [hb1, hb_sqrt.ne']; rw [Real.sq_sqrt hb.le]; ring
-  refine (convexEnvelopeOf_univ_le_two_point hbdd ht0 ht1 hcomb).trans_eq ?_
-  rw [hfa, hfb, relaxedEnergy1D_eq_quad_of_mem_relaxY2_left_pos hb hy hy0 hy1]
+  have hle : t * condensedEnergy b r 0 (alphaMin y_min b 1 s) +
+      (1 - t) * condensedEnergy b r 0 (betaMin y_min b 1 s) ≤
+      t * ((1 / 2 : ℝ) * ((y_min + s) ^ 2 + b * s ^ 2)) +
+      (1 - t) * ((1 / 2 : ℝ) * y_min ^ 2 + ((b + 1) / 2) * s ^ 2) := by
+    rw [hfb]; linarith [mul_le_mul_of_nonneg_left hfa ht0]
+  refine ((convexEnvelopeOf_univ_le_two_point hbdd ht0 ht1 hcomb).trans hle).trans_eq ?_
+  rw [relaxedEnergy1D_eq_quad_of_mem_relaxY2_left_pos hb hy hy0 hy1]
   have hs_eq : (b + 1) * s = (y 0 - y_min) + √b * y 1 := by
     dsimp [s]; rw [mul_comm, div_mul_cancel₀ (y 0 - y_min + √b * y 1) hb1]
   dsimp only [t]
   field_simp [hs_pos.ne', hb1]
-  calc (b + 1) * ((y 0 - y_min) * ((y_min + s) ^ 2 + s ^ 2 * b) +
-        (s - (y 0 - y_min)) * (y_min ^ 2 + s ^ 2 * (b + 1)))
-      = s * ((b + 1) * y_min ^ 2 + ((b + 1) * s) * ((b + 1) * s) +
-          2 * (b + 1) * y_min * (y 0 - y_min)) := by ring
-    _ = s * ((b + 1) * y_min ^ 2 +
-          (y 0 - y_min + √b * y 1) * (y 0 - y_min + √b * y 1) +
-          2 * (b + 1) * y_min * (y 0 - y_min)) := by rw [hs_eq]
-    _ = s * ((y 0 + √b * y 1 - y_min) ^ 2 + y 0 * y_min * 2 * (b + 1) -
-          y_min ^ 2 * (b + 1)) := by ring
+  rw [show √b * y 1 = (b + 1) * s - (y 0 - y_min) by linarith [hs_eq]]; ring
 
 private lemma upperBound_relaxY2_right_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
     (hymm : y_min < y_max) (hb : 0 < b) (hr : IsAdmissibleDissipation y_min y_max r)
-    (hsmall : ConditionSmallb y_min y_max b r) {y : EuclideanSpace ℝ (Fin 2)}
+    {y : EuclideanSpace ℝ (Fin 2)}
     (hy : y ∈ relaxY2 y_min y_max b) (hy0 : yMid y_min y_max ≤ y 0) (hy1 : 0 ≤ y 1) :
     Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) y ≤
       relaxedEnergy1D y_min y_max b y := by
   have hb_sqrt : 0 < √b := Real.sqrt_pos.mpr hb
   have hb1 : b + 1 ≠ 0 := by linarith
-  have hbdd := Convex.bddBelow_range_of_lowerSemicontinuous_superlinear
-    (continuous_condensedEnergy hr.continuous 0).lowerSemicontinuous
-    (tendsto_condensedEnergy_div_norm_atTop hb hr.nonneg)
+  have hbdd := bddBelow_condensedEnergy hb hr.continuous hr.nonneg
+  have hy2_mem := mem_relaxY2_iff.mp hy
   have hr0_eq : rZero y_min y_max b (y 0) = √b * (y_max - y 0) :=
-    rZero_eq_right ⟨hy0, hy.1.2.le⟩
+    rZero_eq_right ⟨hy0, hy2_mem.1.2.le⟩
   have hy1_pos : 0 < y 1 := lt_of_le_of_ne hy1 (ne_zero_snd_of_mem_relaxY2 hymm hb hy).symm
   let s : ℝ := ((y_max - y 0) + √b * y 1) / (b + 1)
   have hs_pos : 0 < s := by
-    dsimp [s]; have : 0 < y_max - y 0 := sub_pos.mpr hy.1.2; positivity
+    dsimp [s]; have : 0 < y_max - y 0 := sub_pos.mpr hy2_mem.1.2; positivity
   have hs_lt : s < halfWidth y_min y_max := by
     dsimp [s]; rw [div_lt_iff₀ (by linarith)]
-    have hy2 := hy.2.2; rw [abs_of_pos hy1_pos, hr0_eq] at hy2
+    have hy2 := hy2_mem.2.2; rw [abs_of_pos hy1_pos, hr0_eq] at hy2
     have hmul := mul_lt_mul_of_pos_left hy2 hb_sqrt
     have heq1 : √b * ((b + 1) / √b * halfWidth y_min y_max - √b * (y_max - y 0) / b) =
         (b + 1) * halfWidth y_min y_max - (y_max - y 0) := by
       field_simp [hb.ne', hb_sqrt.ne']; rw [Real.sq_sqrt hb.le]; ring
     linarith
   let t : ℝ := (y_max - y 0) / s
-  have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hy.1.2.le) hs_pos.le
+  have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hy2_mem.1.2.le) hs_pos.le
   have ht1 : t ≤ 1 := by
     dsimp [t]; rw [div_le_one hs_pos]; dsimp [s]; rw [le_div_iff₀ (by linarith)]
-    have hy2 := hy.2.1; rw [abs_of_pos hy1_pos, hr0_eq] at hy2
+    have hy2 := hy2_mem.2.1; rw [abs_of_pos hy1_pos, hr0_eq] at hy2
     have hmul := mul_le_mul_of_nonneg_left hy2 hb_sqrt.le
     have hsq : √b * (√b * (y_max - y 0)) = b * (y_max - y 0) := by
-      calc √b * (√b * (y_max - y 0)) = (√b) ^ 2 * (y_max - y 0) := by ring
-        _ = b * (y_max - y 0) := by rw [Real.sq_sqrt hb.le]
+      rw [← mul_assoc, Real.mul_self_sqrt hb.le]
     linarith
   have hcomb : t • alphaMax y_max b 1 s + (1 - t) • betaMax y_max b 1 s = y := by
     ext i; fin_cases i
@@ -1066,57 +1065,40 @@ private lemma upperBound_relaxY2_right_pos {y_min y_max b : ℝ} {r : ℝ → �
         dsimp [s]; rw [mul_comm, div_mul_cancel₀ ((y_max - y 0) + √b * y 1) hb1]
       dsimp only [t]
       field_simp [hs_pos.ne', hb_sqrt.ne']
-      calc (y_max - y 0) * √b ^ 2 + (s - (y_max - y 0)) * (b + 1)
-          = (y_max - y 0) * b + ((b + 1) * s - (y_max - y 0) * (b + 1)) := by
-              rw [Real.sq_sqrt hb.le]; ring
-        _ = (y_max - y 0) * b + (((y_max - y 0) + √b * y 1) - (y_max - y 0) * (b + 1)) := by
-              rw [hs_eq]
-        _ = √b * y 1 := by ring
-  have hr_alpha : √b * s ≤ r (y_max - s) := by
-    have hr0_a : rZero y_min y_max b (y_max - s) = √b * s := by
-      have hs_lt' : s < (y_max - y_min) / 2 := by rwa [halfWidth_def] at hs_lt
-      rw [rZero_eq_right ⟨by rw [yMid_def]; linarith, by linarith⟩]; ring
-    exact hr0_a ▸ rZero_le_of_conditionSmallb hymm hb hr hsmall (y_max - s)
-  have hfa : condensedEnergy b r 0 (alphaMax y_max b 1 s) =
+      rw [Real.sq_sqrt hb.le, show √b * y 1 = (b + 1) * s - (y_max - y 0) by linarith]
+      ring
+  have hfa : condensedEnergy b r 0 (alphaMax y_max b 1 s) ≤
       (1 / 2 : ℝ) * ((y_max - s) ^ 2 + b * s ^ 2) := by
-    rw [alphaMax_def, condensedEnergy_pair, sub_zero]
-    have hmax : max 0 (|1 * √b * s| - r (y_max - s)) = 0 := by
-      rw [one_mul, abs_mul, abs_of_pos hb_sqrt, abs_of_nonneg hs_pos.le]
-      exact max_eq_left (sub_nonpos.mpr hr_alpha)
-    rw [hmax, zero_pow two_ne_zero, zero_div, sub_zero, one_mul, mul_pow, Real.sq_sqrt hb.le]
+    rw [alphaMax_def, condensedEnergy_pair, sub_zero, one_mul, mul_pow, Real.sq_sqrt hb.le]
+    exact sub_le_self _ (by positivity)
   have hfb : condensedEnergy b r 0 (betaMax y_max b 1 s) =
       (1 / 2 : ℝ) * y_max ^ 2 + ((b + 1) / 2) * s ^ 2 := by
     rw [betaMax_def, condensedEnergy_pair, sub_zero, hr.eq_zero_right, sub_zero,
       max_eq_right (abs_nonneg _), sq_abs, one_mul]
     field_simp [hb1, hb_sqrt.ne']; rw [Real.sq_sqrt hb.le]; ring
-  refine (convexEnvelopeOf_univ_le_two_point hbdd ht0 ht1 hcomb).trans_eq ?_
-  rw [hfa, hfb, relaxedEnergy1D_eq_quad_of_mem_relaxY2_right_pos hb hy hy0 hy1]
+  have hle : t * condensedEnergy b r 0 (alphaMax y_max b 1 s) +
+      (1 - t) * condensedEnergy b r 0 (betaMax y_max b 1 s) ≤
+      t * ((1 / 2 : ℝ) * ((y_max - s) ^ 2 + b * s ^ 2)) +
+      (1 - t) * ((1 / 2 : ℝ) * y_max ^ 2 + ((b + 1) / 2) * s ^ 2) := by
+    rw [hfb]; linarith [mul_le_mul_of_nonneg_left hfa ht0]
+  refine ((convexEnvelopeOf_univ_le_two_point hbdd ht0 ht1 hcomb).trans hle).trans_eq ?_
+  rw [relaxedEnergy1D_eq_quad_of_mem_relaxY2_right_pos hb hy hy0 hy1]
   have hs_eq : (b + 1) * s = (y_max - y 0) + √b * y 1 := by
     dsimp [s]; rw [mul_comm, div_mul_cancel₀ ((y_max - y 0) + √b * y 1) hb1]
   dsimp only [t]
   field_simp [hs_pos.ne', hb1]
-  calc (b + 1) * ((y_max - y 0) * ((y_max - s) ^ 2 + s ^ 2 * b) +
-        (s - (y_max - y 0)) * (y_max ^ 2 + s ^ 2 * (b + 1)))
-      = s * ((b + 1) * y_max ^ 2 + ((b + 1) * s) * ((b + 1) * s) -
-          2 * (b + 1) * y_max * (y_max - y 0)) := by ring
-    _ = s * ((b + 1) * y_max ^ 2 +
-          (y_max - y 0 + √b * y 1) * (y_max - y 0 + √b * y 1) -
-          2 * (b + 1) * y_max * (y_max - y 0)) := by rw [hs_eq]
-    _ = s * ((y 0 - √b * y 1 - y_max) ^ 2 + y_max * y 0 * 2 * (b + 1) -
-          y_max ^ 2 * (b + 1)) := by ring
+  rw [show √b * y 1 = (b + 1) * s - (y_max - y 0) by linarith [hs_eq]]; ring
 
 private lemma upperBound_relaxY3_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
     (hymm : y_min < y_max) (hb : 0 < b) (hr : IsAdmissibleDissipation y_min y_max r)
-    (hsmall : ConditionSmallb y_min y_max b r) {y : EuclideanSpace ℝ (Fin 2)}
+    {y : EuclideanSpace ℝ (Fin 2)}
     (hy : y ∈ relaxY3 y_min y_max b) (hy1 : 0 ≤ y 1) :
     Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) y ≤
       relaxedEnergy1D y_min y_max b y := by
   have hb_sqrt : 0 < √b := Real.sqrt_pos.mpr hb
   have hb1 : b + 1 ≠ 0 := by linarith
   have hw_pos : 0 < halfWidth y_min y_max := halfWidth_pos hymm
-  have hbdd := Convex.bddBelow_range_of_lowerSemicontinuous_superlinear
-    (continuous_condensedEnergy hr.continuous 0).lowerSemicontinuous
-    (tendsto_condensedEnergy_div_norm_atTop hb hr.nonneg)
+  have hbdd := bddBelow_condensedEnergy hb hr.continuous hr.nonneg
   have hy3 := mem_relaxY3_iff.mp hy
   rw [abs_of_nonneg hy1] at hy3
   let H := halfWidth y_min y_max
@@ -1140,10 +1122,9 @@ private lemma upperBound_relaxY3_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
         have h_ge : √b * halfWidth y_min y_max ≤ y 1 :=
           (sqrt_mul_halfWidth_le_upper' hymm.le hb (y 0)).trans hy3.2.1
         have h_rhs : b ≤ √b * y 1 / halfWidth y_min y_max := by
-          rw [le_div_iff₀ hw_pos]
-          calc b * halfWidth y_min y_max = √b * (√b * halfWidth y_min y_max) := by
-                rw [← mul_assoc, Real.mul_self_sqrt hb.le]
-            _ ≤ √b * y 1 := mul_le_mul_of_nonneg_left h_ge hb_sqrt.le
+          rw [le_div_iff₀ hw_pos, show b * halfWidth y_min y_max =
+            √b * (√b * halfWidth y_min y_max) by rw [← mul_assoc, Real.mul_self_sqrt hb.le]]
+          exact mul_le_mul_of_nonneg_left h_ge hb_sqrt.le
         linarith
       · have hr0_r : rZero y_min y_max b (y 0) = √b * (y_max - y 0) :=
           rZero_eq_right ⟨hm, hy3.1.2.le⟩
@@ -1173,10 +1154,9 @@ private lemma upperBound_relaxY3_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
         have h_ge : √b * halfWidth y_min y_max ≤ y 1 :=
           (sqrt_mul_halfWidth_le_upper' hymm.le hb (y 0)).trans hy3.2.1
         have h_rhs : b ≤ √b * y 1 / halfWidth y_min y_max := by
-          rw [le_div_iff₀ hw_pos]
-          calc b * halfWidth y_min y_max = √b * (√b * halfWidth y_min y_max) := by
-                rw [← mul_assoc, Real.mul_self_sqrt hb.le]
-            _ ≤ √b * y 1 := mul_le_mul_of_nonneg_left h_ge hb_sqrt.le
+          rw [le_div_iff₀ hw_pos, show b * halfWidth y_min y_max =
+            √b * (√b * halfWidth y_min y_max) by rw [← mul_assoc, Real.mul_self_sqrt hb.le]]
+          exact mul_le_mul_of_nonneg_left h_ge hb_sqrt.le
         linarith
       · have hr0_l : rZero y_min y_max b (y 0) = √b * (y 0 - y_min) :=
           rZero_eq_left ⟨hy3.1.1.le, hm⟩
@@ -1204,20 +1184,16 @@ private lemma upperBound_relaxY3_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
     ext i; fin_cases i
     · simp only [Fin.zero_eta, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
         yStar_apply_zero, yStarMin_apply_zero, yStarMax_apply_zero]
-      dsimp only [w₂, w₃, yMid_def, halfWidth_def, H]
+      dsimp only [w₂, w₃, H]; rw [yMid_def, halfWidth_def]
       field_simp [hw_pos.ne']; ring
     · simp only [Fin.mk_one, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
         yStar_apply_one, yStarMin_apply_one, yStarMax_apply_one]
       dsimp only [w₁, w₂, w₃, H]
       field_simp [hw_pos.ne', hb_sqrt.ne']; rw [Real.sq_sqrt hb.le]; ring
-  have hf_star : condensedEnergy b r 0 (yStar y_min y_max b 1) =
+  have hf_star : condensedEnergy b r 0 (yStar y_min y_max b 1) ≤
       (1 / 2 : ℝ) * (yMid y_min y_max ^ 2 + b * H ^ 2) := by
-    rw [yStar_def, condensedEnergy_pair, sub_zero]
-    have hmax : max 0 (|1 * √b * H| - r (yMid y_min y_max)) = 0 := by
-      rw [one_mul, abs_mul, abs_of_pos hb_sqrt, abs_of_nonneg hw_pos.le]
-      exact max_eq_left (sub_nonpos.mpr (by
-        simpa only [conditionSmallb_iff, halfWidth_def, yMid_def] using hsmall))
-    rw [hmax, zero_pow two_ne_zero, zero_div, sub_zero, one_mul, mul_pow, Real.sq_sqrt hb.le]
+    rw [yStar_def, condensedEnergy_pair, sub_zero, one_mul, mul_pow, Real.sq_sqrt hb.le]
+    exact sub_le_self _ (by positivity)
   have hf_min : condensedEnergy b r 0 (yStarMin y_min y_max b 1) =
       (1 / 2 : ℝ) * y_min ^ 2 + ((b + 1) / 2) * H ^ 2 := by
     rw [yStarMin_def, condensedEnergy_pair, sub_zero, hr.eq_zero_left, sub_zero,
@@ -1228,9 +1204,16 @@ private lemma upperBound_relaxY3_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
     rw [yStarMax_def, condensedEnergy_pair, sub_zero, hr.eq_zero_right, sub_zero,
       max_eq_right (abs_nonneg _), sq_abs, one_mul]
     field_simp [hb1, hb_sqrt.ne']; rw [Real.sq_sqrt hb.le]; ring
-  refine (convexEnvelopeOf_univ_le_three_point hbdd hw1_nn hw2_nn hw3_nn hsum hcomb).trans_eq ?_
-  rw [hf_star, hf_min, hf_max, relaxedEnergy1D_eq_affine_of_mem_relaxY3 hymm hb hy,
-    abs_of_nonneg hy1]
+  have hle : w₁ * condensedEnergy b r 0 (yStar y_min y_max b 1) +
+      w₂ * condensedEnergy b r 0 (yStarMin y_min y_max b 1) +
+      w₃ * condensedEnergy b r 0 (yStarMax y_min y_max b 1) ≤
+      w₁ * ((1 / 2 : ℝ) * (yMid y_min y_max ^ 2 + b * H ^ 2)) +
+      w₂ * ((1 / 2 : ℝ) * y_min ^ 2 + ((b + 1) / 2) * H ^ 2) +
+      w₃ * ((1 / 2 : ℝ) * y_max ^ 2 + ((b + 1) / 2) * H ^ 2) := by
+    rw [hf_min, hf_max]; linarith [mul_le_mul_of_nonneg_left hf_star hw1_nn]
+  refine ((convexEnvelopeOf_univ_le_three_point hbdd hw1_nn hw2_nn hw3_nn hsum hcomb).trans
+    hle).trans_eq ?_
+  rw [relaxedEnergy1D_eq_affine_of_mem_relaxY3 hymm hb hy, abs_of_nonneg hy1]
   dsimp only [w₁, w₂, w₃, H]; rw [yMid_def, halfWidth_def]
   field_simp [hb_sqrt.ne', (show y_max - y_min ≠ 0 by linarith)]; ring
 
@@ -1240,9 +1223,7 @@ private lemma upperBound_relaxY4_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
     Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) y ≤
       relaxedEnergy1D y_min y_max b y := by
   have hb1 : b + 1 ≠ 0 := by linarith
-  have hbdd := Convex.bddBelow_range_of_lowerSemicontinuous_superlinear
-    (continuous_condensedEnergy hr.continuous 0).lowerSemicontinuous
-    (tendsto_condensedEnergy_div_norm_atTop hb hr.nonneg)
+  have hbdd := bddBelow_condensedEnergy hb hr.continuous hr.nonneg
   have hy4 := mem_relaxY4_iff.mp hy
   let t : ℝ := (y 0 - y_min) / (y_max - y_min)
   have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hy4.1.1.le) (by linarith)
@@ -1257,11 +1238,11 @@ private lemma upperBound_relaxY4_pos {y_min y_max b : ℝ} {r : ℝ → ℝ}
   have hfa : condensedEnergy b r 0 (alphaInfty y_min 1 (y 1)) =
       (1 / 2 : ℝ) * y_min ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * y 1 ^ 2 := by
     rw [alphaInfty_def, one_mul, ← convexLowerBoundG_pair]
-    exact condensedEnergy_eqOn_tildeY hb1 hr (mem_tildeY_iff.mpr (Or.inl le_rfl))
+    exact condensedEnergy_eqOn_tildeY hb1 hr (mem_tildeY_iff.mpr (Or.inl (by simp)))
   have hfb : condensedEnergy b r 0 (betaInfty y_max 1 (y 1)) =
       (1 / 2 : ℝ) * y_max ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * y 1 ^ 2 := by
     rw [betaInfty_def, one_mul, ← convexLowerBoundG_pair]
-    exact condensedEnergy_eqOn_tildeY hb1 hr (mem_tildeY_iff.mpr (Or.inr le_rfl))
+    exact condensedEnergy_eqOn_tildeY hb1 hr (mem_tildeY_iff.mpr (Or.inr (by simp)))
   refine (convexEnvelopeOf_univ_le_two_point hbdd (sub_nonneg.mpr ht1) (sub_le_self _ ht0)
     (by simpa [sub_sub_cancel] using hcomb)).trans_eq ?_
   rw [hfa, hfb, relaxedEnergy1D_eq_quad_of_mem_relaxY4 hymm hb hy, yMid_def]
@@ -1288,18 +1269,16 @@ private lemma even_snd_convexEnvelopeOf_condensedEnergy (b : ℝ) (r : ℝ → �
   rw [hcomp, hrefl_apply, pair_apply_zero, pair_apply_one] at heq
   exact heq.symm
 
-/-- **Step 2 of Theorem 5.1**: under `IsAdmissibleDissipation` and
-`ConditionSmallb`, `Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0)` lies pointwise below
-`relaxedEnergy1D y_min y_max b`. -/
+/-- **Step 2 of Theorem 5.1**: under `IsAdmissibleDissipation`,
+`Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0)` lies pointwise below
+`relaxedEnergy1D y_min y_max b` (without requiring `ConditionSmallb`). -/
 theorem convexEnvelopeOf_condensedEnergy_le_relaxedEnergy1D {y_min y_max b : ℝ} {r : ℝ → ℝ}
     (hymm : y_min < y_max) (hb : 0 < b) (hr : IsAdmissibleDissipation y_min y_max r)
-    (hsmall : ConditionSmallb y_min y_max b r) (y : EuclideanSpace ℝ (Fin 2)) :
+    (y : EuclideanSpace ℝ (Fin 2)) :
     Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) y ≤
       relaxedEnergy1D y_min y_max b y := by
   have hb1 : b + 1 ≠ 0 := by linarith
-  have hbdd := Convex.bddBelow_range_of_lowerSemicontinuous_superlinear
-    (continuous_condensedEnergy hr.continuous 0).lowerSemicontinuous
-    (tendsto_condensedEnergy_div_norm_atTop hb hr.nonneg)
+  have hbdd := bddBelow_condensedEnergy hb hr.continuous hr.nonneg
   have henv := (Convex.isConvexEnvelopeOn_univ_convexEnvelopeOf hbdd).1
   have h_all : y ∈ tildeY y_min y_max ∪ relaxY1 y_min y_max b ∪ relaxY2 y_min y_max b ∪
       relaxY3 y_min y_max b ∪ relaxY4 y_min y_max b := by
@@ -1308,25 +1287,27 @@ theorem convexEnvelopeOf_condensedEnergy_le_relaxedEnergy1D {y_min y_max b : ℝ
   · refine (henv.2 y (Set.mem_univ y)).trans_eq ?_
     rw [condensedEnergy_eqOn_tildeY hb1 hr hy, relaxedEnergy1D_eq_of_mem_tildeY hy,
       convexLowerBoundG_def]
-  · refine (henv.2 y (Set.mem_univ y)).trans_eq ?_
-    rw [condensedEnergy_eq_of_mem_regionY0 b (relaxY1_subset_regionY0 hymm hb hr hsmall hy),
-      relaxedEnergy1D_eq_of_mem_relaxY1 hymm.le hy]
+  · refine (henv.2 y (Set.mem_univ y)).trans ?_
+    rw [condensedEnergy_def, sub_zero, relaxedEnergy1D_eq_of_mem_relaxY1 hymm.le hy]
+    exact sub_le_self _ (by positivity)
   · rcases le_total 0 (y 1) with hy1 | hy1
     · rcases le_total (y 0) (yMid y_min y_max) with hy0 | hy0
-      · exact upperBound_relaxY2_left_pos hymm hb hr hsmall hy hy0 hy1
-      · exact upperBound_relaxY2_right_pos hymm hb hr hsmall hy hy0 hy1
+      · exact upperBound_relaxY2_left_pos hymm hb hr hy hy0 hy1
+      · exact upperBound_relaxY2_right_pos hymm hb hr hy hy0 hy1
     · rw [← pair_coords_eq y, ← even_snd_convexEnvelopeOf_condensedEnergy,
         ← relaxedEnergy1D_pair_neg_right]
       have hy' : pair (y 0) (-y 1) ∈ relaxY2 y_min y_max b := by simpa [mem_relaxY2_iff] using hy
       rcases le_total (y 0) (yMid y_min y_max) with hy0 | hy0
-      · exact upperBound_relaxY2_left_pos hymm hb hr hsmall hy' hy0 (neg_nonneg.mpr hy1)
-      · exact upperBound_relaxY2_right_pos hymm hb hr hsmall hy' hy0 (neg_nonneg.mpr hy1)
+      · exact upperBound_relaxY2_left_pos hymm hb hr hy' (by simpa using hy0)
+          (by simpa using neg_nonneg.mpr hy1)
+      · exact upperBound_relaxY2_right_pos hymm hb hr hy' (by simpa using hy0)
+          (by simpa using neg_nonneg.mpr hy1)
   · rcases le_total 0 (y 1) with hy1 | hy1
-    · exact upperBound_relaxY3_pos hymm hb hr hsmall hy hy1
+    · exact upperBound_relaxY3_pos hymm hb hr hy hy1
     · rw [← pair_coords_eq y, ← even_snd_convexEnvelopeOf_condensedEnergy,
         ← relaxedEnergy1D_pair_neg_right]
       have hy' : pair (y 0) (-y 1) ∈ relaxY3 y_min y_max b := by simpa [mem_relaxY3_iff] using hy
-      exact upperBound_relaxY3_pos hymm hb hr hsmall hy' (neg_nonneg.mpr hy1)
+      exact upperBound_relaxY3_pos hymm hb hr hy' (by simpa using neg_nonneg.mpr hy1)
   · exact upperBound_relaxY4_pos hymm hb hr hy
 
 end LaminateUpperBound
@@ -1351,7 +1332,8 @@ theorem relaxedEnergy1D_le_condensedEnergy_rZero {y_min y_max b : ℝ} (hymm : y
       condensedEnergy_eqOn_tildeY hb1 (isAdmissibleDissipation_rZero hymm hb) hy,
       convexLowerBoundG_def]
   · rw [relaxedEnergy1D_eq_of_mem_relaxY1 hymm.le hy,
-      condensedEnergy_eq_of_mem_regionY0 b ⟨mem_relaxY1_imp_mem_Ioo hymm.le hy, hy⟩]
+      condensedEnergy_eq_of_mem_regionY0 b
+        (mem_regionY0_iff.mpr ⟨mem_relaxY1_imp_mem_Ioo hymm.le hy, mem_relaxY1_iff.mp hy⟩)]
   · rw [relaxedEnergy1D_eq_of_mem_relaxY2 hy, condensedEnergy_def, sub_zero,
       max_eq_right (sub_nonneg.mpr (mem_relaxY2_iff.mp hy).2.1)]
   · rw [relaxedEnergy1D_eq_of_mem_relaxY3 hymm hb hy, condensedEnergy_def, sub_zero]
@@ -1411,7 +1393,7 @@ theorem relaxedEnergy1D_le_condensedEnergy_rZero {y_min y_max b : ℝ} (hymm : y
       rw [yMid_def]; ring
     linarith
 
-/-- **Theorem 5.1 (`\label{thm:RelaxationSmallb}`, `z_n = 0`)**: for `y_min < y_max`, `0 < b`, and
+/-- **Theorem 1 (Section 5, `z_n = 0`)**: for `y_min < y_max`, `0 < b`, and
 any admissible dissipation function `r` satisfying `ConditionSmallb y_min y_max b r`, the global
 convex envelope of `condensedEnergy b r 0` equals `relaxedEnergy1D y_min y_max b`. -/
 theorem convexEnvelopeOf_condensedEnergy_eq_relaxedEnergy1D {y_min y_max b : ℝ} {r : ℝ → ℝ}
@@ -1419,7 +1401,7 @@ theorem convexEnvelopeOf_condensedEnergy_eq_relaxedEnergy1D {y_min y_max b : ℝ
     (hsmall : ConditionSmallb y_min y_max b r) :
     Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) = relaxedEnergy1D y_min y_max b := by
   ext y
-  refine le_antisymm (convexEnvelopeOf_condensedEnergy_le_relaxedEnergy1D hymm hb hr hsmall y) ?_
+  refine le_antisymm (convexEnvelopeOf_condensedEnergy_le_relaxedEnergy1D hymm hb hr y) ?_
   have hle : ∀ z ∈ Set.univ, relaxedEnergy1D y_min y_max b z ≤ condensedEnergy b r 0 z :=
     fun z _ ↦ (relaxedEnergy1D_le_condensedEnergy_rZero hymm hb z).trans
       (condensedEnergy_mono (by linarith) 0 (rZero_le_of_conditionSmallb hymm hb hr hsmall) z)
@@ -1429,7 +1411,7 @@ theorem convexEnvelopeOf_condensedEnergy_eq_relaxedEnergy1D {y_min y_max b : ℝ
       ⟨convexOn_univ_relaxedEnergy1D hymm hb, hle⟩
   exact Convex.le_convexEnvelopeOf_of_mem hmin (subset_convexHull ℝ Set.univ (Set.mem_univ y))
 
-/-- **Theorem 5.1 (`\label{thm:RelaxationSmallb}`, general history `z_n`)**: for arbitrary
+/-- **Theorem 1 (Section 5, general history `z_n`)**: for arbitrary
 `z_n ∈ ℝ`, the global convex envelope of `condensedEnergy b r z_n` equals
 `y ↦ relaxedEnergy1D y_min y_max b (pair (y 0) (y 1 - z_n))`. -/
 theorem convexEnvelopeOf_condensedEnergy_shift_eq_relaxedEnergy1D {y_min y_max b : ℝ} {r : ℝ → ℝ}
@@ -1468,18 +1450,47 @@ theorem min_eq_rZero_of_conditionSmallb {y_min y_max b : ℝ} {r : ℝ → ℝ}
     min (r y₁) (rZero y_min y_max b y₁) = rZero y_min y_max b y₁ :=
   min_eq_right (rZero_le_of_conditionSmallb hymm hb hr hsmall y₁)
 
-/-- Under `ConditionSmallb y_min y_max b r`, replacing `r` by `min r r₀` leaves the relaxed
-energy unchanged. -/
+/-- **Remark (Section 5, lines 679--681)**: for every admissible dissipation function `r ∈ ℛ`
+(without requiring `ConditionSmallb`), replacing `r` by `min r r₀` leaves the convex envelope
+unchanged for every `z_n ∈ ℝ`. -/
 theorem convexEnvelopeOf_condensedEnergy_eq_min_rZero {y_min y_max b : ℝ} {r : ℝ → ℝ}
     (hymm : y_min < y_max) (hb : 0 < b) (hr : IsAdmissibleDissipation y_min y_max r)
-    (hsmall : ConditionSmallb y_min y_max b r) (z_n : ℝ) :
+    (z_n : ℝ) :
     Convex.convexEnvelopeOf Set.univ (condensedEnergy b r z_n) =
       Convex.convexEnvelopeOf Set.univ
         (condensedEnergy b (fun y₁ ↦ min (r y₁) (rZero y_min y_max b y₁)) z_n) := by
-  have hmin : (fun y₁ ↦ min (r y₁) (rZero y_min y_max b y₁)) = rZero y_min y_max b :=
-    funext (min_eq_rZero_of_conditionSmallb hymm hb hr hsmall)
-  rw [hmin]
-  exact convexEnvelopeOf_condensedEnergy_eq_rZero hymm hb hr hsmall z_n
+  let r' : ℝ → ℝ := fun y₁ ↦ min (r y₁) (rZero y_min y_max b y₁)
+  have hr'_cont : Continuous r' := hr.continuous.min (continuous_rZero y_min y_max b)
+  have hr'_nn : ∀ y₁, 0 ≤ r' y₁ := fun y₁ ↦ le_min (hr.nonneg y₁) (rZero_nonneg y_min y_max b y₁)
+  have henv := (Convex.isConvexEnvelopeOn_univ_convexEnvelopeOf
+    (bddBelow_condensedEnergy hb hr.continuous hr.nonneg)).1
+  have henv' := (Convex.isConvexEnvelopeOn_univ_convexEnvelopeOf
+    (bddBelow_condensedEnergy hb hr'_cont hr'_nn)).1
+  have h0 : ∀ y, Convex.convexEnvelopeOf Set.univ (condensedEnergy b r 0) y =
+      Convex.convexEnvelopeOf Set.univ (condensedEnergy b r' 0) y := fun y ↦ le_antisymm
+    (Convex.le_convexEnvelopeOf_of_mem ((Convex.isConvexMinorantOf_of_convex convex_univ).mpr
+      ⟨henv.1, fun z _ ↦ by
+        rcases le_total (r (z 0)) (rZero y_min y_max b (z 0)) with hrz | hrz
+        · rw [show condensedEnergy b r' 0 z = condensedEnergy b r 0 z by
+            simp only [condensedEnergy_def, r', min_eq_left hrz]]
+          exact henv.2 z (Set.mem_univ z)
+        · rw [show condensedEnergy b r' 0 z = condensedEnergy b (rZero y_min y_max b) 0 z by
+            simp only [condensedEnergy_def, r', min_eq_right hrz]]
+          exact (convexEnvelopeOf_condensedEnergy_le_relaxedEnergy1D hymm hb hr z).trans
+            (relaxedEnergy1D_le_condensedEnergy_rZero hymm hb z)⟩)
+      (subset_convexHull ℝ Set.univ (Set.mem_univ y)))
+    (Convex.le_convexEnvelopeOf_of_mem ((Convex.isConvexMinorantOf_of_convex convex_univ).mpr
+      ⟨henv'.1, fun z _ ↦ (henv'.2 z (Set.mem_univ z)).trans
+        (condensedEnergy_mono (by linarith) 0 (fun y₁ ↦ min_le_left _ _) z)⟩)
+      (subset_convexHull ℝ Set.univ (Set.mem_univ y)))
+  ext y
+  have hfn : condensedEnergy b r z_n = fun z ↦ condensedEnergy b r 0 (z - pair 0 z_n) :=
+    funext (condensedEnergy_shift b r z_n)
+  have hfn' : condensedEnergy b r' z_n = fun z ↦ condensedEnergy b r' 0 (z - pair 0 z_n) :=
+    funext (condensedEnergy_shift b r' z_n)
+  change Convex.convexEnvelopeOf Set.univ (condensedEnergy b r z_n) y =
+    Convex.convexEnvelopeOf Set.univ (condensedEnergy b r' z_n) y
+  rw [hfn, hfn', Convex.convexEnvelopeOf_univ_comp_sub, Convex.convexEnvelopeOf_univ_comp_sub, h0]
 
 end MainTheoremAndCorollary
 

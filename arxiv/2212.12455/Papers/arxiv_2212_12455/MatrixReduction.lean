@@ -692,7 +692,7 @@ theorem fitnessScore_eq_limit_recurrenceMatrix.{u, v, w}
   apply seqLimitVec_congr
   intro n
   have ⟨hrepr, hpsi⟩ := (isCompatible_iff Ψ agg h (dfaTupleFitness fs)).mp hcompat
-  rw [(isConditionalRepr_iff Ψ agg h).mp hrepr _ (hpsi Q M n)]
+  rw [((isConditionalRepr_iff Ψ agg h).mp hrepr).2 _ (hpsi Q M n)]
   congr 1
   funext i
   exact (recurrenceMatrix_pow_succ_mulVec_zero_eq_coordSum M fs i n).symm

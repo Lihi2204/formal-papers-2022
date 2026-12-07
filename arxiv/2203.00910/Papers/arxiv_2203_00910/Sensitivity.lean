@@ -37,7 +37,7 @@ $g^{(\alpha)}(C) = \mathcal{Z}_{C,\alpha}^*(\mathcal{A})$ on $C \in [0, \infty)$
   $0 < \alpha < \frac{n - 1}{n}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Metric Set Topology
 
@@ -197,7 +197,9 @@ theorem example7_cutoffOptSol_regimes :
           repeat' (first | rw [min_eq_left hC0] | rw [min_eq_right (by linarith)])
           ring
     have hsub : (example7Set : Set ℝ) ⊆ cutoffOptSol 1 C example7Set := by
-      intro a ha y
+      intro a ha
+      rw [mem_cutoffOptSol_iff]
+      intro y
       rw [hval_mem a ha]
       exact hlb y
     have h0_opt : (0 : ℝ) ∈ cutoffOptSol 1 C example7Set := hsub (by simp [example7Set])
@@ -243,7 +245,9 @@ theorem example7_cutoffOptSol_regimes :
       rw [hd0, hd1, hd5, hd6, hd7]
       ring
     have hsub : Icc (0 : ℝ) (1 / 2) ⊆ cutoffOptSol 1 C example7Set := by
-      intro x hx y
+      intro x hx
+      rw [mem_cutoffOptSol_iff]
+      intro y
       rw [hval_icc x hx]
       exact hlb y
     have h0_opt : (0 : ℝ) ∈ cutoffOptSol 1 C example7Set := hsub ⟨le_rfl, by norm_num⟩
@@ -341,6 +345,7 @@ theorem example7_cutoffOptSol_regimes :
               rcases min_cases x C with ⟨_, _⟩ | ⟨_, _⟩ <;>
                 rcases min_cases (7 - x) C with ⟨_, _⟩ | ⟨_, _⟩ <;> linarith
     have h6_opt : (6 : ℝ) ∈ cutoffOptSol 1 C example7Set := by
+      rw [mem_cutoffOptSol_iff]
       intro y
       rw [hval6]
       exact hlb y
@@ -481,8 +486,9 @@ theorem example7_cutoffOptSol_regimes :
     have hlb : ∀ x : ℝ, 25 / 2 ≤ cutoffObj 1 C example7Set x := by
       intro x
       -- Monotonicity of cutoffObj in C from C_0 = 21/4 ≤ C
-      have hmono : cutoffObj 1 (21 / 4) example7Set x ≤ cutoffObj 1 C example7Set x :=
-        Finset.sum_le_sum fun _ _ ↦ min_le_min_left _ hClo
+      have hmono : cutoffObj 1 (21 / 4) example7Set x ≤ cutoffObj 1 C example7Set x := by
+        rw [cutoffObj_def, cutoffObj_def]
+        exact Finset.sum_le_sum fun _ _ ↦ min_le_min_left _ hClo
       suffices 25 / 2 ≤ cutoffObj 1 (21 / 4) example7Set x by linarith
       rw [cutoffObj_example7Set]
       rcases le_or_gt x 0 with hx0 | hx0
@@ -531,6 +537,7 @@ theorem example7_cutoffOptSol_regimes :
               rw [min_eq_left (by norm_num : (1 : ℝ) ≤ 21 / 4)] at hcl
               linarith
     have h5_cut_opt : (5 : ℝ) ∈ cutoffOptSol 1 C example7Set := by
+      rw [mem_cutoffOptSol_iff]
       intro y
       rw [h5_cut_val]
       exact hlb y
@@ -658,6 +665,7 @@ theorem continuous_gx (q : ℝ) (A : Finset X) (x : X) :
 theorem monotone_gx (q : ℝ) (A : Finset X) (x : X) :
     Monotone (gx q A x) := by
   intro C₁ C₂ hC
+  rw [gx_apply, gx_apply, cutoffObj_def, cutoffObj_def]
   exact Finset.sum_le_sum fun _ _ ↦ min_le_min_left _ hC
 
 /-- Lemma 29(iv): $g_x$ is concave on $\mathbb{R}$ (and in
@@ -692,14 +700,14 @@ lemma abs_gOpt_sub_le [Nonempty X] (q : ℝ) (A : Finset X) {C₁ C₂ : ℝ}
     intro U V hU hUV
     have hV : 0 ≤ V := hU.trans hUV
     have hmono : gOpt q A U ≤ gOpt q A V := by
-      rw [gOpt_apply, gOpt_apply]
+      conv_rhs => rw [gOpt_apply, cutoffOptVal_def]
       exact le_ciInf fun x ↦ (cutoffOptVal_le_cutoffObj hU q A x).trans (monotone_gx q A x hUV)
     have hdiff : gOpt q A V ≤ gOpt q A U + (A.card : ℝ) * (V - U) := by
       have hub : ∀ x : X, gOpt q A V ≤ cutoffObj q U A x + (A.card : ℝ) * (V - U) := by
         intro x
         calc
           gOpt q A V ≤ cutoffObj q V A x := cutoffOptVal_le_cutoffObj hV q A x
-          _ = ∑ a ∈ A, min (dist x a ^ q) V := rfl
+          _ = ∑ a ∈ A, min (dist x a ^ q) V := cutoffObj_def q V A x
           _ ≤ ∑ a ∈ A, (min (dist x a ^ q) U + (V - U)) := by
             refine Finset.sum_le_sum fun a _ ↦ ?_
             rcases min_cases (dist x a ^ q) U with ⟨h1, _⟩ | ⟨h1, _⟩
@@ -710,11 +718,12 @@ lemma abs_gOpt_sub_le [Nonempty X] (q : ℝ) (A : Finset X) {C₁ C₂ : ℝ}
               have := min_le_right (dist x a ^ q) V
               linarith
           _ = cutoffObj q U A x + (A.card : ℝ) * (V - U) := by
-            rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
-            rfl
+            rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← cutoffObj_def]
       have hshift : ∀ x : X, gOpt q A V - (A.card : ℝ) * (V - U) ≤ cutoffObj q U A x :=
         fun x ↦ by linarith [hub x]
-      have hinf : gOpt q A V - (A.card : ℝ) * (V - U) ≤ gOpt q A U := le_ciInf hshift
+      have hinf : gOpt q A V - (A.card : ℝ) * (V - U) ≤ gOpt q A U := by
+        conv_rhs => rw [gOpt_apply, cutoffOptVal_def]
+        exact le_ciInf hshift
       linarith
     exact ⟨hmono, by linarith⟩
   rcases le_total C₁ C₂ with hle | hge
@@ -748,10 +757,12 @@ theorem gOpt_continuousOn_monotoneOn_concaveOn [Nonempty X] (q : ℝ) (A : Finse
         mul_lt_mul_of_pos_left hdist (by positivity)
       _ = ε := mul_div_cancel₀ ε (by positivity)
   · intro C₁ hC₁ C₂ _ hle
+    conv_rhs => rw [gOpt_apply, cutoffOptVal_def]
     exact le_ciInf fun x ↦
       (cutoffOptVal_le_cutoffObj (mem_Ici.mp hC₁) q A x).trans (monotone_gx q A x hle)
   · refine ⟨convex_Ici 0, fun C₁ hC₁ C₂ hC₂ u v hu hv huv ↦ ?_⟩
     simp only [smul_eq_mul]
+    conv_rhs => rw [gOpt_apply, cutoffOptVal_def]
     refine le_ciInf fun x ↦ ?_
     have h1 : u * gOpt q A C₁ ≤ u * gx q A x C₁ :=
       mul_le_mul_of_nonneg_left (cutoffOptVal_le_cutoffObj (mem_Ici.mp hC₁) q A x) hu
@@ -781,7 +792,9 @@ theorem gOpt_eq_inf_powerset [ProperSpace X] [Nonempty X] {q : ℝ} (hq : 0 < q)
         calc gOpt q A 0 ≤ cutoffObj q 0 A x₀ := cutoffOptVal_le_cutoffObj le_rfl q A x₀
           _ ≤ (A.card : ℝ) * 0 := cutoffObj_le_card_mul q 0 A x₀
           _ = 0 := by ring
-      have h0_ge : 0 ≤ gOpt q A 0 := le_ciInf fun x ↦ cutoffObj_nonneg le_rfl q A x
+      have h0_ge : 0 ≤ gOpt q A 0 := by
+        rw [gOpt_apply, cutoffOptVal_def]
+        exact le_ciInf fun x ↦ cutoffObj_nonneg le_rfl q A x
       have h0_eq : gOpt q A 0 = 0 := le_antisymm h0_le h0_ge
       rw [h0_eq]
       rcases A.eq_empty_or_nonempty with rfl | ⟨a₀, ha₀⟩
@@ -816,12 +829,14 @@ variable {X : Type*} [MetricSpace X]
 the end of Section 6 (`MSS_Location_problems.tex:L1293`). -/
 theorem gAlpha_eq_min [Nonempty X] {q α C : ℝ} (hC : 0 ≤ C) (hα : 0 ≤ α) (A : Finset X) :
     gAlpha q α A C = min (gOpt q A C) (α * A.card * C) := by
-  refine le_antisymm (le_min ?_ ?_) (le_ciInf fun z ↦ ?_)
+  refine le_antisymm (le_min ?_ ?_) ?_
   · exact emptyOptVal_le_cutoffOptVal hC hα q A
   · calc
       emptyOptVal q C α A ≤ emptyObj q C α A none := emptyOptVal_le_emptyObj hC hα q A none
       _ = α * A.card * C := by rw [emptyObj_none]; ring
-  · cases z with
+  · rw [gAlpha_apply, emptyOptVal_def]
+    refine le_ciInf fun z ↦ ?_
+    cases z with
     | none => exact (min_le_right _ _).trans_eq (by rw [emptyObj_none]; ring)
     | some x =>
       exact (min_le_left _ _).trans
@@ -848,7 +863,9 @@ theorem gOpt_eq_pred_card_mul_of_lt_pair_div {q C : ℝ} (hq : 0 < q) (hC : 0 �
     (hsmall : ∀ a₁ ∈ A, ∀ a₂ ∈ A, a₁ ≠ a₂ → C < dist a₁ a₂ ^ q / 2 ^ q) :
     gOpt q A C = ((A.card : ℝ) - 1) * C := by
   have _ : Nonempty X := ⟨hA.choose⟩
-  refine le_antisymm (cutoffOptVal_le_pred_card_mul hq hC hA) (le_ciInf fun x ↦ ?_)
+  refine le_antisymm (cutoffOptVal_le_pred_card_mul hq hC hA) ?_
+  rw [gOpt_apply, cutoffOptVal_def]
+  refine le_ciInf fun x ↦ ?_
   rcases eq_or_lt_of_le hC with rfl | hC_pos
   · simpa using cutoffObj_nonneg le_rfl q A x
   · have hcard_act : (activePts q C A x).card ≤ 1 := by
@@ -956,7 +973,7 @@ theorem existsUnique_pos_gOpt_eq_linear {q α : ℝ} (hq : 0 < q) (hα_pos : 0 <
     le_antisymm
       ((cutoffOptVal_le_cutoffObj le_rfl q A b₁).trans
         (by simpa using cutoffObj_le_card_mul q 0 A b₁))
-      (le_ciInf fun x ↦ cutoffObj_nonneg le_rfl q A x)
+      (by rw [gOpt_apply, cutoffOptVal_def]; exact le_ciInf fun x ↦ cutoffObj_nonneg le_rfl q A x)
   have hh_pos_lt : ∀ C : ℝ, 0 < C → C < C₀ → 0 < h C := by
     intro C hC_pos hC_lt
     by_cases hle_δ : C ≤ δ

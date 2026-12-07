@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Binary Control Topological Derivative, `(0, 1)^2` Witness & Error-Estimate Counterexample
 
-Formalizes the binary-control topological derivative from `arXiv:2211.12246v5`, concrete joint
+Formalizes the binary-control topological derivative from `arXiv:2211.12246v7`, concrete joint
 intended-domain and algorithm execution witnesses on $\Omega_0 = (0, 1)^2$, and a 1D counterexample
 showing that the literal optimality-defect bound fails when `(A4)` and `(A4')` are omitted.
 
@@ -42,30 +42,30 @@ showing that the literal optimality-defect bound fails when `(A4)` and `(A4')` a
   counterparts, and `thm_top_der_binary` / `binaryTopDeriv_ae_eq`.
 - `Papers.arxiv_2211_12246.unitInterval1D`, `Papers.arxiv_2211_12246.absCost`,
   `Papers.arxiv_2211_12246.lem_error_est_counterexample`: 1D counterexample with $g_1(u) = |u|$
-  where $\Omega_1$ solves `(1.4)` with $DJ(\Omega_1) \equiv 0$, $DJ(\emptyset)$ fails to exist
+  where $\Omega_1$ solves `(1.6)` with $DJ(\Omega_1) \equiv 0$, $DJ(\emptyset)$ fails to exist
   anywhere on $\Omega_1$, $\bar{H}(p_\emptyset) = \bot$ a.e., and
   $J(\emptyset) - J(\Omega_1) = 1 / 2 > 0$.
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`):
-- `\label{sec_num2}` (`top.tex:1656–1711`): `binaryObj`, `lem_diff_J_binary`,
+Corresponds to `top.tex` (`arXiv:2211.12246v7`):
+- Section 7.2, Theorem 7.1 (`top.tex:1656–1711`): `binaryObj`, `lem_diff_J_binary`,
   `binary_adjoint_stability`, `thm_top_der_binary`, `thm_top_der_binary_of_hasSmoothingOperator`
-- `\label{sec_num11}` (`top.tex:1483–1510`), `\label{alg_top}`, `\label{thm_convergence}`:
-  `unitSquare`, `boxQuadCost`, `joint_intended_domain_witness`,
+- Section 7.1.1 (`top.tex:1483–1510`), Algorithm 1 (`top.tex:1336–1365`), Theorem 6.7
+  (`top.tex:1398–1407`): `unitSquare`, `boxQuadCost`, `joint_intended_domain_witness`,
   `joint_intended_domain_algorithm_witness`
-- `\label{lem_error_est}` (`top.tex:937–954`): `lem_error_est_counterexample`
+- Corollary 4.5 (`top.tex:937–954`): `lem_error_est_counterexample`
 
 ## Formalization notes
 
-- In `\cref{lem_error_est}` (`top.tex:937–954`), omitting `(A4)`/`(A4')` and writing $DJ(B)$ in
+- In Corollary 4.5 (`top.tex:937–954`), omitting `(A4)`/`(A4')` and writing $DJ(B)$ in
   place of $DJ(A)$ permits $DJ(B) \equiv 0$ on the global minimizer $B = \Omega_1$, nonexistence of
   $DJ(A)$ everywhere on $\Omega_1$, and $\bar{H}(p_A) = -\infty$ a.e. while
   $J(A) - J(B) = 1 / 2 > 0$ (`lem_error_est_counterexample`; see `## Formalization Notes` in
-  `Papers/arxiv_2211_12246/README.md`).
+  `README.md`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +86,7 @@ def unitCtrl {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (hΩ : IsFiniteLe
     Lp ℝ 2 (volume.restrict Ω) := (memLp_one_restrict hΩ).toLp (fun _ ↦ (1 : ℝ))
 
 theorem unitCtrl_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (hΩ : IsFiniteLebesgueSet Ω) :
-    unitCtrl Ω hΩ = (memLp_one_restrict hΩ).toLp (fun _ ↦ (1 : ℝ)) := rfl
+    unitCtrl Ω hΩ = (memLp_one_restrict hΩ).toLp (fun _ ↦ (1 : ℝ)) := by rfl
 
 /-- Almost-everywhere evaluation `unitCtrl Ω hΩ x = 1` on `Ω`. -/
 theorem unitCtrl_coeFn {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (hΩ : IsFiniteLebesgueSet Ω) :
@@ -122,7 +122,8 @@ def binaryState (A : Set (EuclideanSpace ℝ (Fin d)))
 
 theorem binaryState_def (A : Set (EuclideanSpace ℝ (Fin d)))
     (hA : NullMeasurableSet A (volume.restrict Ω)) :
-    binaryState Ω hΩ S A hA = S (chiMulCLM (volume.restrict Ω) hA (unitCtrl Ω hΩ)) := rfl
+    binaryState Ω hΩ S A hA = S (chiMulCLM (volume.restrict Ω) hA (unitCtrl Ω hΩ)) := by
+  unfold binaryState; exact stateOf_def Ω S A hA (unitCtrl Ω hΩ)
 
 /-- Binary-control adjoint state $p_A := S^*(y_A - y_d)$ (`top.tex:1698`, `1708`). -/
 def binaryAdjoint [CompleteSpace Y] (A : Set (EuclideanSpace ℝ (Fin d)))
@@ -131,7 +132,8 @@ def binaryAdjoint [CompleteSpace Y] (A : Set (EuclideanSpace ℝ (Fin d)))
 
 theorem binaryAdjoint_def [CompleteSpace Y] (A : Set (EuclideanSpace ℝ (Fin d)))
     (hA : NullMeasurableSet A (volume.restrict Ω)) :
-    binaryAdjoint Ω hΩ S yd A hA = S.adjoint (binaryState Ω hΩ S A hA - yd) := rfl
+    binaryAdjoint Ω hΩ S yd A hA = S.adjoint (binaryState Ω hΩ S A hA - yd) := by
+  unfold binaryAdjoint; rw [adjointOf_def, binaryState_def, stateOf_def]
 
 /-- Binary-control objective $J_{\mathrm{bin}}(A) := \frac{1}{2}\|y_A - y_d\|_Y^2 + \int_A \beta$
 (`top.tex:1676`, `1689`). -/
@@ -142,7 +144,8 @@ def binaryObj (A : Set (EuclideanSpace ℝ (Fin d)))
 theorem binaryObj_def (A : Set (EuclideanSpace ℝ (Fin d)))
     (hA : NullMeasurableSet A (volume.restrict Ω)) :
     binaryObj Ω hΩ S yd β A hA =
-      (1 / 2 : ℝ) * ‖binaryState Ω hΩ S A hA - yd‖ ^ 2 + ∫ x in A, β x ∂(volume.restrict Ω) := rfl
+      (1 / 2 : ℝ) * ‖binaryState Ω hΩ S A hA - yd‖ ^ 2 +
+        ∫ x in A, β x ∂(volume.restrict Ω) := by rfl
 
 /-- Bridge to `controlObj` (`top.tex:1676`, `1707`): $g \equiv 0$ and $u \equiv 1$ yield
 `binaryObj`. -/
@@ -165,7 +168,7 @@ theorem binaryTopDerivQuotient_def (B : Set (EuclideanSpace ℝ (Fin d)))
     (hB : NullMeasurableSet B (volume.restrict Ω)) (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     binaryTopDerivQuotient Ω hΩ S yd β B hB x r =
       (binaryObj Ω hΩ S yd β (topPerturb B x r) (nullMeasurableSet_topPerturb hB x r) -
-        binaryObj Ω hΩ S yd β B hB) / volume.real (Metric.ball x r) := rfl
+        binaryObj Ω hΩ S yd β B hB) / volume.real (Metric.ball x r) := by rfl
 
 /-- Predicate stating that `binaryObj` has topological derivative `v` at `(B, x)`. -/
 def HasBinaryTopDerivAt (B : Set (EuclideanSpace ℝ (Fin d)))
@@ -180,7 +183,7 @@ def binaryTopDeriv (B : Set (EuclideanSpace ℝ (Fin d)))
 theorem binaryTopDeriv_def (B : Set (EuclideanSpace ℝ (Fin d)))
     (hB : NullMeasurableSet B (volume.restrict Ω)) (x : EuclideanSpace ℝ (Fin d)) :
     binaryTopDeriv Ω hΩ S yd β B hB x =
-      limUnder (𝓝[>] (0 : ℝ)) (binaryTopDerivQuotient Ω hΩ S yd β B hB x) := rfl
+      limUnder (𝓝[>] (0 : ℝ)) (binaryTopDerivQuotient Ω hΩ S yd β B hB x) := by rfl
 
 end BinaryDefs
 
@@ -411,9 +414,10 @@ theorem thm_top_der_binary [NeZero d] (hΩ : IsFiniteLebesgueSet Ω)
       _ = ((1 / 2 : ℝ) * ‖T‖) * (μ.real (A ∆ B)) ^ (1 + ν) := by rw [← hrpow]; ring
   filter_upwards [hasTopDerivAt_of_valueFunc_expansion hΩ hB hf_int (by positivity) hν_pos hexp]
     with x hx
-  exact hx.congr fun r ↦ by
-    rw [topDerivQuotient_def, binaryTopDerivQuotient_def,
-      binaryObj_eq_valueFunc_unitIndicator hΩ, binaryObj_eq_valueFunc_unitIndicator hΩ]
+  rw [hasBinaryTopDerivAt_iff]
+  refine (hasTopDerivAt_iff.mp hx).congr fun r ↦ ?_
+  rw [topDerivQuotient_def, binaryTopDerivQuotient_def,
+    binaryObj_eq_valueFunc_unitIndicator hΩ, binaryObj_eq_valueFunc_unitIndicator hΩ]
 
 /-- Almost-everywhere evaluation of `binaryTopDeriv` for $2 < q \le \infty$ ($d \ge 1$). -/
 theorem binaryTopDeriv_ae_eq [NeZero d] (hΩ : IsFiniteLebesgueSet Ω)
@@ -554,7 +558,7 @@ def boxQuadCost (α ua ub : ℝ) (u : ℝ) : EReal :=
 
 theorem boxQuadCost_def (α ua ub u : ℝ) :
     boxQuadCost α ua ub u =
-      if ua ≤ u ∧ u ≤ ub then (((α / 2 : ℝ) * u ^ 2 : ℝ) : EReal) else ⊤ := rfl
+      if ua ≤ u ∧ u ≤ ub then (((α / 2 : ℝ) * u ^ 2 : ℝ) : EReal) else ⊤ := by rfl
 
 /-- `(A3)` holds for `boxQuadCost α ua ub` whenever $\alpha > 0$ and $u_a \le 0 \le u_b$. -/
 theorem isAdmissibleCost_boxQuad {α ua ub : ℝ} (hα : 0 < α) (hua : ua ≤ 0) (hub : 0 ≤ ub) :
@@ -630,7 +634,7 @@ def unitSquareTarget : Lp ℝ 2 (volume.restrict unitSquare) :=
 /-- Constant $L^0$-weight $\beta_0 \equiv 0.01$ (`top.tex:1509`). -/
 def unitSquareBeta : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ (1 / 100 : ℝ)
 
-theorem unitSquareBeta_def : unitSquareBeta = fun _ ↦ (1 / 100 : ℝ) := rfl
+theorem unitSquareBeta_def : unitSquareBeta = fun _ ↦ (1 / 100 : ℝ) := by rfl
 
 /-- `(A5')` holds with $q = \infty$ for `unitSquareOp`. -/
 theorem hasAdjointSmoothing_rankOne : HasAdjointSmoothing unitSquareOp ⊤ :=
@@ -728,7 +732,7 @@ private lemma unitSquare_lower_and_optimal :
       unitSquare hΩ₀ = 301 / 10100 := by
     have h1 := (controlObj_eq_coe_valueFunc_of_isMin hA3 integrable_beta_const hmin_Ω).2
     rw [huStar_obj, EReal.toReal_coe] at h1; exact h1.symm
-  refine ⟨hmin_Ω, hval_Ω, fun A hA ↦ ?_⟩
+  refine ⟨hmin_Ω, hval_Ω, isShapeOptimal_iff.mpr fun A hA ↦ ?_⟩
   rw [hval_Ω, ← EReal.coe_le_coe_iff,
     coe_valueFunc_eq_iInf unitSquareOp unitSquareTarget hA3 integrable_beta_const hA]
   exact le_iInf (hlower A hA)
@@ -803,8 +807,8 @@ theorem joint_intended_domain_witness :
     ⟨hopt, (thm_opt_con hA1 hA3 hA4 hasSmoothingOperator_rankOne hA6 hΩ₀ hopt).1⟩,
     ⟨hgap_pos, herr.2.1⟩⟩
 
-/-- **Concrete Algorithm 1 execution & convergence witness** (`\label{alg_top}`,
-`\label{thm_convergence}`) on $\Omega_0 = (0, 1)^2$ with $\tau = 1/2$, $\sigma = 1/10$, and
+/-- **Concrete Algorithm 1 execution & convergence witness** (Algorithm 1, `top.tex:1336–1365`;
+Theorem 6.7, `top.tex:1398–1407`) on $\Omega_0 = (0, 1)^2$ with $\tau = 1/2$, $\sigma = 1/10$, and
 $A_0 = \emptyset$:
 1. for $\delta_{\mathrm{tol}} = 0$, Algorithm 1 admits a valid execution trace that takes at least
    one strict descent step ($A_1$ satisfies $J(A_1) < J(\emptyset) = 2$ and $\mathrm{stop} \ne
@@ -899,11 +903,12 @@ theorem joint_intended_domain_algorithm_witness :
     have hupd0 := htrace.hupdate 0 hact0
     have hval_A1 : valueFunc unitSquare unitSquareOp unitSquareTarget g₀ unitSquareBeta
         (A 1) (hA 1) < 2 := by
+      have hdesc_nm := (isDescentDirection_iff.mp hdesc0).2.1
       have hval_eq : valueFunc unitSquare unitSquareOp unitSquareTarget g₀ unitSquareBeta
           (A 1) (hA 1) = valueFunc unitSquare unitSquareOp unitSquareTarget g₀ unitSquareBeta
-            (A 0 ∆ D 0) ((hA 0).symmDiff hdesc0.2.1) :=
+            (A 0 ∆ D 0) ((hA 0).symmDiff hdesc_nm) :=
         valueFunc_congr_ae unitSquareOp unitSquareTarget g₀ unitSquareBeta
-          (hA 1) ((hA 0).symmDiff hdesc0.2.1) (hupd0 ▸ ae_of_all _ fun _ ↦ Iff.rfl)
+          (hA 1) ((hA 0).symmDiff hdesc_nm) (hupd0 ▸ ae_of_all _ fun _ ↦ Iff.rfl)
       have hchi := (lem_diffchi_rho
         (Eventually.of_forall (topResidual_nonpos unitSquare unitSquareOp unitSquareTarget g₀
           unitSquareBeta (A 0) (hA 0))) (A 0) hdesc0).2
@@ -1030,7 +1035,7 @@ theorem isFiniteLebesgueSet_unitInterval1D : IsFiniteLebesgueSet unitInterval1D 
 `(A4')`). -/
 def absCost (u : ℝ) : EReal := ((|u| : ℝ) : EReal)
 
-theorem absCost_def (u : ℝ) : absCost u = ((|u| : ℝ) : EReal) := rfl
+theorem absCost_def (u : ℝ) : absCost u = ((|u| : ℝ) : EReal) := by rfl
 
 /-- `(A3)` holds for `absCost`. -/
 theorem isAdmissibleCost_absCost : IsAdmissibleCost absCost where
@@ -1087,7 +1092,7 @@ private lemma unitInterval1D_scaled_controlObj {B : Set (EuclideanSpace ℝ (Fin
 /-- **Counterexample to literal `lem_error_est` (`top.tex:937–954`) without `(A4)` or `(A4')`**:
 on $\Omega_1 = (0, 1) \subset \mathbb{R}^1$ with $S_1 u = \langle e_1, u \rangle e_1$,
 $y_{d,1} = 2 e_1$, $g_1(u) = |u|$, and $\beta_1 \equiv 0$, `(A1)`–`(A3)`, `(A5')`, `(A5)`, and
-`(A6)` all hold, $B = \Omega_1$ globally solves `(1.4)` with $DJ(\Omega_1)(x) = 0$ at every
+`(A6)` all hold, $B = \Omega_1$ globally solves `(1.6)` with $DJ(\Omega_1)(x) = 0$ at every
 $x \in \Omega_1$, while at $A = \emptyset$, $DJ(\emptyset)(x)$ fails to exist at every
 $x \in \Omega_1$, $\bar{H}(p_\emptyset) = \bot$ a.e., and
 $J(\emptyset) - J(\Omega_1) = 1 / 2 > 0$. -/
@@ -1165,10 +1170,10 @@ theorem lem_error_est_counterexample :
   have hval_Ω₁ : valueFunc unitInterval1D S₁ yd₁ absCost β₁ unitInterval1D hΩ₁ = 3 / 2 := by
     have h1 := (controlObj_eq_coe_valueFunc_of_isMin hA3 hA6 hmin_Ω₁).2
     rw [he1_obj, EReal.toReal_coe] at h1; exact h1.symm
-  have hopt_Ω₁ : IsShapeOptimal unitInterval1D S₁ yd₁ absCost β₁ unitInterval1D hΩ₁ := by
-    intro C hC
-    rw [hval_Ω₁, ← EReal.coe_le_coe_iff, coe_valueFunc_eq_iInf S₁ yd₁ hA3 hA6 hC]
-    exact le_iInf (hlower_all C hC)
+  have hopt_Ω₁ : IsShapeOptimal unitInterval1D S₁ yd₁ absCost β₁ unitInterval1D hΩ₁ :=
+    isShapeOptimal_iff.mpr fun C hC ↦ by
+      rw [hval_Ω₁, ← EReal.coe_le_coe_iff, coe_valueFunc_eq_iInf S₁ yd₁ hA3 hA6 hC]
+      exact le_iInf (hlower_all C hC)
   have htd_Ω₁ : ∀ x ∈ unitInterval1D,
       HasTopDerivAt unitInterval1D S₁ yd₁ absCost β₁ unitInterval1D hΩ₁ x 0 := by
     intro x hx
@@ -1195,7 +1200,7 @@ theorem lem_error_est_counterexample :
       rw [← EReal.coe_le_coe_iff, coe_valueFunc_eq_iInf S₁ yd₁ hA3 hA6 hCr, ← hur_obj]
       exact iInf_le _ _
     have hge : 3 / 2 ≤ valueFunc unitInterval1D S₁ yd₁ absCost β₁
-        (topPerturb unitInterval1D x r) hCr := hval_Ω₁ ▸ hopt_Ω₁ _ hCr
+        (topPerturb unitInterval1D x r) hCr := hval_Ω₁ ▸ isShapeOptimal_iff.mp hopt_Ω₁ _ hCr
     have heq : valueFunc unitInterval1D S₁ yd₁ absCost β₁ (topPerturb unitInterval1D x r) hCr =
         3 / 2 := le_antisymm hle hge
     rw [topDerivQuotient_def, heq, hval_Ω₁, sub_self, zero_div]
@@ -1203,16 +1208,19 @@ theorem lem_error_est_counterexample :
     have hst0 : stateOf unitInterval1D S₁ ∅ nullMeasurableSet_empty 0 - yd₁ = -yd₁ := by
       rw [stateOf_def, map_zero, map_zero, zero_sub]
     calc adjointOf unitInterval1D S₁ yd₁ ∅ nullMeasurableSet_empty 0
-        = S₁.adjoint (-yd₁) := congrArg (⇑S₁.adjoint) hst0
+        = S₁.adjoint (stateOf unitInterval1D S₁ ∅ nullMeasurableSet_empty 0 - yd₁) :=
+          adjointOf_def unitInterval1D S₁ yd₁ ∅ nullMeasurableSet_empty 0
+      _ = S₁.adjoint (-yd₁) := congrArg (⇑S₁.adjoint) hst0
       _ = S₁ (-yd₁) := rankOneUnitOp_selfAdjoint hA1 (-yd₁)
       _ = (-2 : ℝ) • S₁ e₁ := by dsimp only [yd₁]; rw [← neg_smul, map_smul]
       _ = (-2 : ℝ) • e₁ := by
           congr 1; change ⟪e₁, e₁⟫_ℝ • e₁ = e₁; rw [real_inner_self_eq_norm_sq, he_sq, one_smul]
   have hH_neg2 : minHamiltonian absCost (-2) = ⊥ := by
-    have hall : ∀ r : ℝ, minHamiltonian absCost (-2) ≤ (r : EReal) := fun r ↦
-      (iInf_le _ (max 0 (-r))).trans <| by
-        rw [hamiltonian_def, absCost_def, abs_of_nonneg (le_max_left 0 (-r)), ← EReal.coe_add,
-          EReal.coe_le_coe_iff]; linarith [le_max_right 0 (-r)]
+    have hall : ∀ r : ℝ, minHamiltonian absCost (-2) ≤ (r : EReal) := fun r ↦ by
+      rw [minHamiltonian_def]
+      refine (iInf_le _ (max 0 (-r))).trans <| ?_
+      rw [hamiltonian_def, absCost_def, abs_of_nonneg (le_max_left 0 (-r)), ← EReal.coe_add,
+        EReal.coe_le_coe_iff]; linarith [le_max_right 0 (-r)]
     induction h : minHamiltonian absCost (-2) with
     | bot => rfl
     | top => exfalso; exact (EReal.coe_lt_top 0).not_ge (h ▸ hall 0)

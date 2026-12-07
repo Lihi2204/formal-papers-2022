@@ -13,14 +13,15 @@ public import Papers.arxiv_2202_10220.Defs
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
-# Maximum Principle for Strong Solutions (`arXiv:2202.10220v1`, Section 2)
+# Maximum Principle for Strong Solutions (`arXiv:2202.10220v2`, Section 2)
 
 This module formalizes Section 2 of Natalia Kopteva, *Maximum principle for time-fractional
-parabolic equations with a reaction coefficient of arbitrary sign* (`arXiv:2202.10220v1`):
+parabolic equations with a reaction coefficient of arbitrary sign* (`arXiv:2202.10220v2`):
 
 1. **Luchko--Kopteva kernel properties**: positivity and upper bounds for $\omega(t)$, the near-
    and far-from-$t_0$ integral bounds for $\partial_s \omega(t_0 - s)$, Equation (2.6)
@@ -39,9 +40,9 @@ parabolic equations with a reaction coefficient of arbitrary sign* (`arXiv:2202.
 5. **Theorem 2.3 (`strong_maximum_principle`, `strong_comparison_principle`)**: the maximum and
    comparison principles for strong solutions of $(D_t^\alpha + \mathcal{L}(t) + c(x, t)) u \le 0$.
 6. **Remark 2.4 (`luchkoTildeLambdaInfty_eq_integral`,
-   `luchkoTildeLambdaInfty_le_luchkoLambdaInfty`,
-   `exp_neg_mul_gamma_caputoTimeDeriv_eq_luchkoTildeLambdaInfty`)**: integral representation and
-   bound for $\widetilde\Lambda_\infty(t)$ and the reformulated rescaled Caputo identity.
+   `luchkoTildeLambdaInfty_le_luchkoLambdaInfty`, `tendsto_luchkoTildeLambdaInfty_nhdsGT_zero`,
+   `exp_neg_mul_gamma_caputoTimeDeriv_eq_luchkoTildeLambdaInfty`)**: integral representation,
+   bound, $t \to 0^+$ limit, and integration-by-parts Equation (2.8).
 
 ## Main declarations
 
@@ -528,6 +529,88 @@ private lemma integral_Ioo_caputoKernel_eq_add_of_subinterval {α T : ℝ} {v : 
   dsimp [f, g] at hibp
   linarith
 
+private def caputoEps (t : ℝ) (n : ℕ) : ℝ := t / ((n : ℝ) + 3)
+
+private def caputoRight (t : ℝ) (n : ℕ) : ℝ := t - caputoEps t n
+
+private lemma caputoEps_pos {t : ℝ} (ht0 : 0 < t) (n : ℕ) : 0 < caputoEps t n :=
+  div_pos ht0 (by positivity)
+
+private lemma caputoEps_lt_half {t : ℝ} (ht0 : 0 < t) (n : ℕ) : caputoEps t n < t / 2 :=
+  div_lt_div_of_pos_left ht0 two_pos (by linarith [Nat.cast_nonneg (α := ℝ) n])
+
+private lemma half_lt_caputoRight {t : ℝ} (ht0 : 0 < t) (n : ℕ) : t / 2 < caputoRight t n := by
+  dsimp [caputoRight]; linarith [caputoEps_lt_half ht0 n]
+
+private lemma caputoEps_lt_caputoRight {t : ℝ} (ht0 : 0 < t) (n : ℕ) :
+    caputoEps t n < caputoRight t n :=
+  (caputoEps_lt_half ht0 n).trans (half_lt_caputoRight ht0 n)
+
+private lemma caputoRight_lt {t : ℝ} (ht0 : 0 < t) (n : ℕ) : caputoRight t n < t :=
+  sub_lt_self t (caputoEps_pos ht0 n)
+
+private lemma caputoRight_sub {t : ℝ} (n : ℕ) : t - caputoRight t n = caputoEps t n := by
+  dsimp [caputoRight]; ring
+
+private lemma Ioo_caputoEps_subset {t : ℝ} (ht0 : 0 < t) (n : ℕ) :
+    Ioo (caputoEps t n) (caputoRight t n) ⊆ Ioo 0 t := fun _ hs ↦
+  ⟨(caputoEps_pos ht0 n).trans hs.1, hs.2.trans (caputoRight_lt ht0 n)⟩
+
+private lemma tendsto_caputoEps (t : ℝ) : Tendsto (caputoEps t) atTop (𝓝 0) :=
+  tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+
+private lemma tendsto_caputoRight (t : ℝ) : Tendsto (caputoRight t) atTop (𝓝 t) := by
+  have h : caputoRight t = fun n ↦ t - caputoEps t n := rfl
+  rw [h]
+  simpa using tendsto_const_nhds.sub (tendsto_caputoEps t)
+
+private lemma iUnion_Ioo_caputoEps_caputoRight {t : ℝ} (ht0 : 0 < t) :
+    Ioo 0 t = ⋃ n : ℕ, Ioo (caputoEps t n) (caputoRight t n) := by
+  ext s
+  simp only [mem_Ioo, mem_iUnion]
+  constructor
+  · rintro ⟨hs0, hst⟩
+    obtain ⟨n₁, hn₁⟩ :=
+      ((tendsto_caputoEps t).eventually (eventually_lt_nhds hs0)).exists_forall_of_atTop
+    obtain ⟨n₂, hn₂⟩ :=
+      ((tendsto_caputoRight t).eventually (eventually_gt_nhds hst)).exists_forall_of_atTop
+    exact ⟨max n₁ n₂, hn₁ _ (le_max_left _ _), hn₂ _ (le_max_right _ _)⟩
+  · rintro ⟨n, hs1, hs2⟩
+    exact ⟨(caputoEps_pos ht0 n).trans hs1, hs2.trans (caputoRight_lt ht0 n)⟩
+
+private lemma aecover_caputoEps_caputoRight {t : ℝ} (_ht0 : 0 < t) :
+    AECover (volume.restrict (Ioo 0 t)) atTop
+      (fun n ↦ Ioo (caputoEps t n) (caputoRight t n)) :=
+  aecover_Ioo_of_Ioo (tendsto_caputoEps t) (tendsto_caputoRight t)
+
+private lemma tendsto_eval_caputoEps {α T : ℝ} {v : ℝ → ℝ}
+    (hv : IsCaputoAdmissible α T v) {t : ℝ} (ht : t ∈ Ioc 0 T) :
+    Tendsto (v ∘ caputoEps t) atTop (𝓝 (v 0)) := by
+  have hmem : ∀ᶠ n in atTop, caputoEps t n ∈ Icc 0 T :=
+    Eventually.of_forall fun n ↦
+      ⟨(caputoEps_pos ht.1 n).le, ((caputoEps_lt_caputoRight ht.1 n).trans
+        (caputoRight_lt ht.1 n)).le.trans ht.2⟩
+  exact (hv.continuousOn_Icc 0 ⟨le_rfl, ht.1.le.trans ht.2⟩).tendsto.comp
+    (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (tendsto_caputoEps t) hmem)
+
+private lemma tendsto_rpow_neg_mul_lip_caputoEps {α C : ℝ} {t : ℝ}
+    (hα1 : α < 1) (ht0 : 0 < t) (_hC : 0 ≤ C) {f : ℕ → ℝ}
+    (hf : ∀ n, |f n| ≤ (caputoEps t n) ^ (-α) * (C * caputoEps t n)) :
+    Tendsto f atTop (𝓝 0) := by
+  refine squeeze_zero_norm (a := fun n ↦ C * (caputoEps t n) ^ (1 - α)) (fun n ↦ ?_) ?_
+  · rw [Real.norm_eq_abs]
+    have hpow : (caputoEps t n) ^ (-α) * caputoEps t n = (caputoEps t n) ^ (1 - α) := by
+      rw [show (caputoEps t n) ^ (-α) * caputoEps t n =
+        (caputoEps t n) ^ (-α) * (caputoEps t n) ^ (1 : ℝ) by rw [Real.rpow_one],
+        ← Real.rpow_add (caputoEps_pos ht0 n)]
+      congr 1; ring
+    calc |f n| ≤ (caputoEps t n) ^ (-α) * (C * caputoEps t n) := hf n
+      _ = C * ((caputoEps t n) ^ (-α) * caputoEps t n) := by ring
+      _ = C * (caputoEps t n) ^ (1 - α) := by rw [hpow]
+  · have hpow : Tendsto (fun n ↦ (caputoEps t n) ^ (1 - α)) atTop (𝓝 ((0 : ℝ) ^ (1 - α))) :=
+      (tendsto_caputoEps t).rpow_const (Or.inr (by linarith))
+    simpa [Real.zero_rpow (by linarith : 1 - α ≠ 0)] using hpow.const_mul C
+
 /-- Equation (2.2) (`main.tex:393-396`):
 for $0 < \alpha < 1$, any $v$ in the admissible regularity class on $[0, T]$, and $t \in (0, T]$,
 $\Gamma(1 - \alpha) D_t^\alpha v(t) = t^{-\alpha}(v(t) - v(0)) +
@@ -540,77 +623,34 @@ theorem gamma_mul_caputoTimeDeriv_eq_add_integral {α T : ℝ} {v : ℝ → ℝ}
         ∫ s in Ioo 0 t, α * (t - s) ^ (-α - 1) * (v t - v s) := by
   rw [gamma_mul_caputoTimeDeriv hα1]
   have ht0 : 0 < t := ht.1
-  let ε : ℕ → ℝ := fun n ↦ t / ((n : ℝ) + 3)
-  let b : ℕ → ℝ := fun n ↦ t - ε n
-  have hε_pos : ∀ n, 0 < ε n := fun n ↦ div_pos ht0 (by positivity)
-  have hε_lt_half : ∀ n, ε n < t / 2 := fun n ↦ by
-    dsimp [ε]
-    exact div_lt_div_of_pos_left ht0 two_pos (by linarith [Nat.cast_nonneg (α := ℝ) n])
-  have hhalf_lt_b : ∀ n, t / 2 < b n := fun n ↦ by
-    dsimp [b]
-    linarith [hε_lt_half n]
-  have hεb : ∀ n, ε n < b n := fun n ↦ (hε_lt_half n).trans (hhalf_lt_b n)
-  have hbt : ∀ n, b n < t := fun n ↦ sub_lt_self t (hε_pos n)
-  have hsub : ∀ n, Ioo (ε n) (b n) ⊆ Ioo 0 t := fun n s hs ↦
-    ⟨(hε_pos n).trans hs.1, hs.2.trans (hbt n)⟩
-  have hε_lim : Tendsto ε atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop
-      (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-  have hb_lim : Tendsto b atTop (𝓝 t) := by
-    simpa [b] using tendsto_const_nhds.sub hε_lim
-  have hcover : AECover (volume.restrict (Ioo 0 t)) atTop (fun n ↦ Ioo (ε n) (b n)) :=
-    aecover_Ioo_of_Ioo hε_lim hb_lim
+  let ε := caputoEps t
+  let b := caputoRight t
+  have hcover := aecover_caputoEps_caputoRight ht0
   have hLHS_lim : Tendsto (fun n ↦ ∫ s in Ioo (ε n) (b n), (t - s) ^ (-α) * deriv v s) atTop
-      (𝓝 (∫ s in Ioo 0 t, (t - s) ^ (-α) * deriv v s)) := by
-    have h1 := hcover.integral_tendsto_of_countably_generated
-      (hv.integrableOn_caputoKernel hα1 ht)
-    refine h1.congr fun n ↦ ?_
-    rw [Measure.restrict_restrict_of_subset (hsub n)]
+      (𝓝 (∫ s in Ioo 0 t, (t - s) ^ (-α) * deriv v s)) :=
+    (hcover.integral_tendsto_of_countably_generated (hv.integrableOn_caputoKernel hα1 ht)).congr
+      fun n ↦ by rw [Measure.restrict_restrict_of_subset (Ioo_caputoEps_subset ht0 n)]
   have hInt_lim : Tendsto
       (fun n ↦ ∫ s in Ioo (ε n) (b n), α * (t - s) ^ (-α - 1) * (v t - v s)) atTop
-      (𝓝 (∫ s in Ioo 0 t, α * (t - s) ^ (-α - 1) * (v t - v s))) := by
-    have h1 := hcover.integral_tendsto_of_countably_generated
-      (hv.integrableOn_rpow_mul_sub hα0 hα1 ht)
-    refine h1.congr fun n ↦ ?_
-    rw [Measure.restrict_restrict_of_subset (hsub n)]
+      (𝓝 (∫ s in Ioo 0 t, α * (t - s) ^ (-α - 1) * (v t - v s))) :=
+    (hcover.integral_tendsto_of_countably_generated
+      (hv.integrableOn_rpow_mul_sub hα0 hα1 ht)).congr
+      fun n ↦ by rw [Measure.restrict_restrict_of_subset (Ioo_caputoEps_subset ht0 n)]
   have hbdry_zero : Tendsto (fun n ↦ (t - ε n) ^ (-α) * (v t - v (ε n))) atTop
       (𝓝 (t ^ (-α) * (v t - v 0))) := by
-    have h1 : Tendsto (fun n ↦ (t - ε n) ^ (-α)) atTop (𝓝 (t ^ (-α))) := by
-      have hsub_lim : Tendsto (fun n ↦ t - ε n) atTop (𝓝 t) := by
-        simpa using tendsto_const_nhds.sub hε_lim
-      exact hsub_lim.rpow_const (Or.inl ht0.ne')
-    have h2 : Tendsto (fun n ↦ v t - v (ε n)) atTop (𝓝 (v t - v 0)) := by
-      have hε_mem : ∀ᶠ n in atTop, ε n ∈ Icc 0 T :=
-        Eventually.of_forall fun n ↦
-          ⟨(hε_pos n).le, ((hεb n).trans (hbt n)).le.trans ht.2⟩
-      have hv0 : Tendsto (v ∘ ε) atTop (𝓝 (v 0)) :=
-        (hv.continuousOn_Icc 0 ⟨le_rfl, ht0.le.trans ht.2⟩).tendsto.comp
-          (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hε_lim hε_mem)
-      exact tendsto_const_nhds.sub hv0
-    exact h1.mul h2
+    have h1 : Tendsto (fun n ↦ (t - ε n) ^ (-α)) atTop (𝓝 (t ^ (-α))) :=
+      (tendsto_caputoRight t).rpow_const (Or.inl ht0.ne')
+    exact h1.mul (tendsto_const_nhds.sub (tendsto_eval_caputoEps hv ht))
   obtain ⟨K, hK⟩ := hv.lipschitzOnWith_Icc (half_pos ht0) (half_lt_self ht0) ht.2
   have hbdry_t : Tendsto (fun n ↦ (t - b n) ^ (-α) * (v (b n) - v t)) atTop (𝓝 0) := by
-    refine squeeze_zero_norm (a := fun n ↦ (K : ℝ) * (ε n) ^ (1 - α)) (fun n ↦ ?_) ?_
-    · have htb : t - b n = ε n := by dsimp [b]; ring
-      have hlip : |v (b n) - v t| ≤ (K : ℝ) * ε n := by
-        have hd := hK.dist_le_mul t ⟨(half_lt_self ht0).le, le_rfl⟩ (b n)
-          ⟨(hhalf_lt_b n).le, (hbt n).le⟩
-        rw [Real.dist_eq, Real.dist_eq, abs_sub_comm, htb, abs_of_pos (hε_pos n)] at hd
-        exact hd
-      rw [htb, Real.norm_eq_abs, abs_mul, abs_of_pos (Real.rpow_pos_of_pos (hε_pos n) _)]
-      have hrpow : (ε n) ^ (-α) * ε n = (ε n) ^ (1 - α) := by
-        rw [show (ε n) ^ (-α) * ε n = (ε n) ^ (-α) * (ε n) ^ (1 : ℝ) by rw [Real.rpow_one],
-          ← Real.rpow_add (hε_pos n)]
-        congr 1
-        ring
-      calc (ε n) ^ (-α) * |v (b n) - v t|
-          ≤ (ε n) ^ (-α) * ((K : ℝ) * ε n) :=
-            mul_le_mul_of_nonneg_left hlip (Real.rpow_nonneg (hε_pos n).le _)
-        _ = (K : ℝ) * ((ε n) ^ (-α) * ε n) := by ring
-        _ = (K : ℝ) * (ε n) ^ (1 - α) := by rw [hrpow]
-    · have hpow : Tendsto (fun n ↦ (ε n) ^ (1 - α)) atTop (𝓝 ((0 : ℝ) ^ (1 - α))) :=
-        hε_lim.rpow_const (Or.inr (by linarith))
-      simpa [Real.zero_rpow (by linarith : 1 - α ≠ 0)] using hpow.const_mul (K : ℝ)
+    refine tendsto_rpow_neg_mul_lip_caputoEps hα1 ht0 K.2 fun n ↦ ?_
+    have hlip : |v (b n) - v t| ≤ (K : ℝ) * ε n := by
+      have hd := hK.dist_le_mul t ⟨(half_lt_self ht0).le, le_rfl⟩ (b n)
+        ⟨(half_lt_caputoRight ht0 n).le, (caputoRight_lt ht0 n).le⟩
+      rwa [Real.dist_eq, Real.dist_eq, abs_sub_comm, caputoRight_sub,
+        abs_of_pos (caputoEps_pos ht0 n)] at hd
+    rw [caputoRight_sub, abs_mul, abs_of_pos (Real.rpow_pos_of_pos (caputoEps_pos ht0 n) _)]
+    exact mul_le_mul_of_nonneg_left hlip (Real.rpow_nonneg (caputoEps_pos ht0 n).le _)
   have hRHS_lim : Tendsto
       (fun n ↦ (t - b n) ^ (-α) * (v (b n) - v t) + (t - ε n) ^ (-α) * (v t - v (ε n)) +
         ∫ s in Ioo (ε n) (b n), α * (t - s) ^ (-α - 1) * (v t - v s)) atTop
@@ -621,7 +661,8 @@ theorem gamma_mul_caputoTimeDeriv_eq_add_integral {α T : ℝ} {v : ℝ → ℝ}
       (fun n ↦ (t - b n) ^ (-α) * (v (b n) - v t) + (t - ε n) ^ (-α) * (v t - v (ε n)) +
         ∫ s in Ioo (ε n) (b n), α * (t - s) ^ (-α - 1) * (v t - v s)) := by
     ext n
-    exact integral_Ioo_caputoKernel_eq_add_of_subinterval hv ht.2 (hε_pos n) (hεb n) (hbt n)
+    exact integral_Ioo_caputoKernel_eq_add_of_subinterval hv ht.2
+      (caputoEps_pos ht0 n) (caputoEps_lt_caputoRight ht0 n) (caputoRight_lt ht0 n)
   rw [heq] at hLHS_lim
   exact tendsto_nhds_unique hLHS_lim hRHS_lim
 
@@ -1016,6 +1057,25 @@ theorem luchkoTildeLambdaInfty_eq_integral {α μ t : ℝ}
   rw [hexp]
   ring
 
+private lemma integrableOn_luchkoLambda_add_Ioi {α μ t : ℝ}
+    (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 ≤ μ) (ht : 0 < t) :
+    IntegrableOn (fun s ↦ α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s))) (Ioi 0) := by
+  refine (integrableOn_luchkoLambda_Ioi hα0 hα1 hμ).mono' ?_ ?_
+  · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
+    exact (((continuousOn_const (s := Ioi 0)).mul
+      (ContinuousOn.rpow_const (continuousOn_id.add continuousOn_const) fun s hs ↦
+        Or.inl (add_pos hs ht).ne')).mul
+      (continuousOn_const.sub
+        (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn))
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+    obtain ⟨h0, _⟩ := one_sub_exp_neg_mul_bounds hμ hs.le
+    have hpos : 0 ≤ α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s)) :=
+      mul_nonneg (mul_nonneg hα0.le (Real.rpow_nonneg (add_pos hs ht).le _)) h0
+    rw [Real.norm_eq_abs, abs_of_nonneg hpos]
+    have hrpow : (s + t) ^ (-α - 1) ≤ s ^ (-α - 1) :=
+      Real.rpow_le_rpow_of_nonpos hs (by linarith) (by linarith)
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hrpow hα0.le) h0
+
 /-- Upper bound $\widetilde\Lambda_\infty(t) \le \Lambda_\infty$ from Remark 2.4
 (`main.tex:509`). -/
 theorem luchkoTildeLambdaInfty_le_luchkoLambdaInfty {α μ t : ℝ}
@@ -1024,23 +1084,7 @@ theorem luchkoTildeLambdaInfty_le_luchkoLambdaInfty {α μ t : ℝ}
   rw [luchkoTildeLambdaInfty_eq_integral hα0 hμ ht,
     ← integral_Ioi_rpow_mul_one_sub_exp hα0 hα1 hμ]
   have hdom := integrableOn_luchkoLambda_Ioi hα0 hα1 hμ
-  have hint : IntegrableOn (fun s ↦ α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s))) (Ioi 0) := by
-    refine hdom.mono' ?_ ?_
-    · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
-      exact (((continuousOn_const (s := Ioi 0)).mul
-        (ContinuousOn.rpow_const (continuousOn_id.add continuousOn_const) fun s hs ↦
-          Or.inl (add_pos hs ht).ne')).mul
-        (continuousOn_const.sub
-          (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn))
-    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
-      obtain ⟨h0, _⟩ := one_sub_exp_neg_mul_bounds hμ hs.le
-      have hst : 0 < s + t := add_pos hs ht
-      have hpos : 0 ≤ α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s)) :=
-        mul_nonneg (mul_nonneg hα0.le (Real.rpow_nonneg hst.le _)) h0
-      rw [Real.norm_eq_abs, abs_of_nonneg hpos]
-      have hrpow : (s + t) ^ (-α - 1) ≤ s ^ (-α - 1) :=
-        Real.rpow_le_rpow_of_nonpos hs (by linarith) (by linarith)
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hrpow hα0.le) h0
+  have hint := integrableOn_luchkoLambda_add_Ioi hα0 hα1 hμ ht
   have hint_le :
       (∫ s in Ioi 0, α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s))) ≤
         ∫ s in Ioi 0, α * s ^ (-α - 1) * (1 - Real.exp (-μ * s)) := by
@@ -1056,15 +1100,287 @@ theorem luchkoTildeLambdaInfty_le_luchkoLambdaInfty {α μ t : ℝ}
   have hexp : Real.exp (-μ * t) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
   exact (mul_le_of_le_one_left hint_nonneg hexp).trans hint_le
 
-/-- Reformulation of Equation (2.5) (yielding Equation (2.8)) in terms of $\Lambda_\infty$ and
-$\widetilde\Lambda_\infty(t)$
-from Remark 2.4 (`main.tex:499-510`):
-$e^{-\mu t}\Gamma(1 - \alpha) D_t^\alpha v(t) =
-(\Lambda_\infty \hat v(t) - \widetilde\Lambda_\infty(t) \hat v(0)) +
-\omega(t)(\hat v(t) - \hat v(0)) +
-\int_0^t \partial_s \omega(t - s)(\hat v(t) - \hat v(s))\,ds$. -/
-theorem exp_neg_mul_gamma_caputoTimeDeriv_eq_luchkoTildeLambdaInfty {α μ T : ℝ} {v : ℝ → ℝ}
+/-- Limit $\lim_{t \to 0^+} \widetilde\Lambda_\infty(t) = \Lambda_\infty$ from Remark 2.4
+(`main.tex:510`, written $\widetilde\Lambda_\infty(0) = \Lambda_\infty$). -/
+theorem tendsto_luchkoTildeLambdaInfty_nhdsGT_zero {α μ : ℝ}
+    (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 ≤ μ) :
+    Tendsto (luchkoTildeLambdaInfty α μ) (𝓝[>] 0) (𝓝 (luchkoLambdaInfty α μ)) := by
+  have hdom := integrableOn_luchkoLambda_Ioi hα0 hα1 hμ
+  have heq : EqOn (luchkoTildeLambdaInfty α μ)
+      (fun t ↦ Real.exp (-μ * t) *
+        ∫ s in Ioi 0, α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s))) (Ioi 0) :=
+    fun t ht ↦ luchkoTildeLambdaInfty_eq_integral hα0 hμ ht
+  have hexp : Tendsto (fun t : ℝ ↦ Real.exp (-μ * t)) (𝓝[>] 0) (𝓝 1) := by
+    have h0 : ContinuousAt (fun t : ℝ ↦ Real.exp (-μ * t)) 0 :=
+      (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousAt
+    simpa using h0.continuousWithinAt.tendsto
+  have hint_lim : Tendsto
+      (fun t : ℝ ↦ ∫ s in Ioi (0 : ℝ), α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s)))
+      (𝓝[>] 0) (𝓝 (luchkoLambdaInfty α μ)) := by
+    rw [← integral_Ioi_rpow_mul_one_sub_exp hα0 hα1 hμ]
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun s ↦ α * s ^ (-α - 1) * (1 - Real.exp (-μ * s))) ?_ ?_ hdom ?_
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      exact (integrableOn_luchkoLambda_add_Ioi hα0 hα1 hμ ht).aestronglyMeasurable
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      have ht0 : 0 < t := ht
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+      have hs0 : 0 < s := hs
+      obtain ⟨h0, _⟩ := one_sub_exp_neg_mul_bounds hμ hs.le
+      have hpos : 0 ≤ α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s)) :=
+        mul_nonneg (mul_nonneg hα0.le (Real.rpow_nonneg (add_pos hs0 ht0).le _)) h0
+      rw [Real.norm_eq_abs, abs_of_nonneg hpos]
+      have hrpow : (s + t) ^ (-α - 1) ≤ s ^ (-α - 1) :=
+        Real.rpow_le_rpow_of_nonpos hs0 (by linarith) (by linarith)
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hrpow hα0.le) h0
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+      have hs0 : 0 < s := hs
+      have hcont : ContinuousAt
+          (fun t : ℝ ↦ α * (s + t) ^ (-α - 1) * (1 - Real.exp (-μ * s))) 0 := by
+        refine (continuousAt_const.mul ?_).mul continuousAt_const
+        exact ((continuousAt_const.add continuousAt_id).rpow_const
+          (Or.inl (by simp [hs0.ne']))).congr (Eventually.of_forall fun _ ↦ rfl)
+      simpa using hcont.continuousWithinAt.tendsto
+  have hprod := hexp.mul hint_lim
+  rw [one_mul] at hprod
+  exact hprod.congr' (EventuallyEq.symm (eventually_mem_nhdsWithin.mono heq))
+
+private lemma hasDerivAt_luchkoOmega {α μ u : ℝ} (hα0 : 0 < α) (hμ : 0 ≤ μ) (hu : 0 < u) :
+    HasDerivAt (luchkoOmega α μ) (-(α * u ^ (-α - 1) * Real.exp (-μ * u))) u := by
+  let a : ℝ := u / 2
+  have ha0 : 0 < a := half_pos hu
+  have hau : a < u := half_lt_self hu
+  let f : ℝ → ℝ := fun s ↦ α * s ^ (-α - 1) * Real.exp (-μ * s)
+  have hint_a : IntegrableOn f (Ioi a) := integrableOn_luchkoOmega hα0 hμ ha0
+  have heq : ∀ x ∈ Ioo a (2 * u),
+      luchkoOmega α μ x = (∫ s in Ioi a, f s) - ∫ s in a..x, f s := fun x hx ↦ by
+    have hx_a : a ≤ x := hx.1.le
+    have hx0 : 0 < x := ha0.trans hx.1
+    have hsplit : (∫ s in Ioi a, f s) = (∫ s in Ioc a x, f s) + (∫ s in Ioi x, f s) := by
+      have hunion : Ioc a x ∪ Ioi x = Ioi a := Ioc_union_Ioi_eq_Ioi hx_a
+      have hdisj : Disjoint (Ioc a x) (Ioi x) := Ioc_disjoint_Ioi le_rfl
+      rw [← hunion, setIntegral_union hdisj measurableSet_Ioi
+        (hint_a.mono_set Ioc_subset_Ioi_self) (integrableOn_luchkoOmega hα0 hμ hx0)]
+    rw [intervalIntegral.integral_of_le hx_a, luchkoOmega_def]
+    change ∫ s in Ioi x, f s = (∫ s in Ioi a, f s) - ∫ s in Ioc a x, f s
+    linarith
+  have hf_cont : ContinuousAt f u := by
+    refine (continuousAt_const.mul (continuousAt_id.rpow_const (Or.inl hu.ne'))).mul ?_
+    exact (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousAt
+  have hint_int : IntervalIntegrable f volume a (2 * u) := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)]
+    exact hint_a.mono_set Ioc_subset_Ioi_self
+  have hmeas : StronglyMeasurableAtFilter f (𝓝 u) volume :=
+    ⟨Ioi a, Ioi_mem_nhds hau, hint_a.aestronglyMeasurable⟩
+  have hu_mem : u ∈ uIcc a (2 * u) := Set.mem_uIcc.mpr (Or.inl ⟨hau.le, by linarith⟩)
+  have hftc := intervalIntegral.integral_hasDerivAt_right
+    (hint_int.mono_set (uIcc_subset_uIcc_left hu_mem)) hmeas hf_cont
+  have hsub := (hasDerivAt_const u (∫ s in Ioi a, f s)).sub hftc
+  rw [zero_sub] at hsub
+  refine hsub.congr_of_eventuallyEq ?_
+  filter_upwards [Ioo_mem_nhds hau (by linarith : u < 2 * u)] with x hx
+  exact heq x hx
+
+private lemma continuousOn_luchkoOmega {α μ : ℝ} (hα0 : 0 < α) (hμ : 0 ≤ μ) :
+    ContinuousOn (luchkoOmega α μ) (Ioi 0) :=
+  fun _ hu ↦ (hasDerivAt_luchkoOmega hα0 hμ hu).continuousAt.continuousWithinAt
+
+private lemma hasDerivAt_luchkoOmega_sub {α μ t s : ℝ}
+    (hα0 : 0 < α) (hμ : 0 ≤ μ) (hst : s < t) :
+    HasDerivAt (fun r ↦ luchkoOmega α μ (t - r)) (luchkoOmegaKernel α μ t s) s := by
+  have hts : 0 < t - s := sub_pos.mpr hst
+  have h1 := hasDerivAt_luchkoOmega hα0 hμ hts
+  have h2 : HasDerivAt (fun r ↦ t - r) (-1) s := (hasDerivAt_id' s).const_sub t
+  have hcomp : HasDerivAt (fun r ↦ luchkoOmega α μ (t - r))
+      (-(α * (t - s) ^ (-α - 1) * Real.exp (-μ * (t - s))) * -1) s := h1.comp s h2
+  refine hcomp.congr_deriv ?_
+  rw [luchkoOmegaKernel_def]
+  ring
+
+private lemma exists_abs_bound_on_Icc {v : ℝ → ℝ} {a b : ℝ} (_hab : a ≤ b)
+    (hv : ContinuousOn v (Icc a b)) :
+    ∃ Bv : ℝ, 0 ≤ Bv ∧ ∀ s ∈ Icc a b, |v s| ≤ Bv := by
+  obtain ⟨Bv, hBv⟩ := (isCompact_Icc.image_of_continuousOn hv).isBounded.subset_closedBall 0
+  refine ⟨max Bv 0, le_max_right _ _, fun s hs ↦ ?_⟩
+  have hmem := hBv (mem_image_of_mem v hs)
+  rw [mem_closedBall_zero_iff, Real.norm_eq_abs] at hmem
+  exact hmem.trans (le_max_left _ _)
+
+private lemma ae_differentiableAt_of_isCaputoAdmissible {α T : ℝ} {v : ℝ → ℝ}
+    (hv : IsCaputoAdmissible α T v) {t : ℝ} (ht : t ∈ Ioc 0 T) :
+    ∀ᵐ s ∂volume.restrict (Ioo 0 t), DifferentiableAt ℝ v s := by
+  rw [iUnion_Ioo_caputoEps_caputoRight ht.1, ae_restrict_iUnion_iff]
+  intro n
+  have hεb := caputoEps_lt_caputoRight ht.1 n
+  obtain ⟨K, hK⟩ := hv.lipschitzOnWith_Icc (caputoEps_pos ht.1 n)
+    hεb ((caputoRight_lt ht.1 n).le.trans ht.2)
+  rw [← uIcc_of_le hεb.le] at hK
+  have hae := hK.absolutelyContinuousOnInterval.ae_differentiableAt
+  filter_upwards [ae_restrict_mem measurableSet_Ioo, ae_restrict_of_ae hae] with s hs hdiff
+  exact hdiff (by rw [uIcc_of_le hεb.le]; exact Ioo_subset_Icc_self hs)
+
+private lemma integrableOn_luchkoOmega_mul_deriv_expRescale {α μ T : ℝ} {v : ℝ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 ≤ μ) (hv : IsCaputoAdmissible α T v)
+    {t : ℝ} (ht : t ∈ Ioc 0 T) :
+    IntegrableOn (fun s ↦ luchkoOmega α μ (t - s) * deriv (expRescale μ v) s) (Ioo 0 t) := by
+  have ht0 : 0 < t := ht.1
+  obtain ⟨B, _hB0, hB⟩ := exists_abs_bound_on_Icc ht0.le
+    (hv.continuousOn_Icc.mono (Icc_subset_Icc_right ht.2))
+  let F : ℝ → ℝ := fun s ↦ (t - s) ^ (-α) * |deriv v s| + μ * B * (t - s) ^ (-α)
+  have hdom : IntegrableOn F (Ioo 0 t) := by
+    have h1 : IntegrableOn (fun s ↦ (t - s) ^ (-α) * |deriv v s|) (Ioo 0 t) := by
+      refine (hv.integrableOn_caputoKernel hα1 ht).norm.congr ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+      have hts : 0 < t - s := sub_pos.mpr hs.2
+      rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.rpow_pos_of_pos hts _)]
+    have h2 : IntegrableOn (fun s ↦ μ * B * (t - s) ^ (-α)) (Ioo 0 t) :=
+      (integrableOn_sub_rpow_Ioo (by linarith) ht0.le).const_mul (μ * B)
+    exact h1.add h2
+  have hae_diff := ae_differentiableAt_of_isCaputoAdmissible hv ht
+  refine hdom.mono' ?_ ?_
+  · have hm1 : AEStronglyMeasurable (fun s ↦ luchkoOmega α μ (t - s))
+        (volume.restrict (Ioo 0 t)) := by
+      refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioo
+      exact (continuousOn_luchkoOmega hα0 hμ).comp
+        (continuousOn_const.sub continuousOn_id) fun s hs ↦ sub_pos.mpr hs.2
+    have hm2 : AEStronglyMeasurable (deriv (expRescale μ v)) (volume.restrict (Ioo 0 t)) :=
+      (measurable_deriv (expRescale μ v)).aestronglyMeasurable
+    exact hm1.mul hm2
+  · filter_upwards [ae_restrict_mem measurableSet_Ioo, hae_diff] with s hs hdiff
+    have hts : 0 < t - s := sub_pos.mpr hs.2
+    have hω0 : 0 ≤ luchkoOmega α μ (t - s) := (luchkoOmega_pos hα0 hμ hts).le
+    have hω_le : luchkoOmega α μ (t - s) ≤ (t - s) ^ (-α) := luchkoOmega_le_rpow_neg hα0 hμ hts
+    have hexp_le : Real.exp (-μ * s) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [hs.1])
+    have hexp_pos : 0 ≤ Real.exp (-μ * s) := (Real.exp_pos _).le
+    have hderiv_eq : deriv (expRescale μ v) s =
+        Real.exp (-μ * s) * deriv v s - μ * Real.exp (-μ * s) * v s := by
+      have hexp_deriv : HasDerivAt (fun r : ℝ ↦ Real.exp (-μ * r))
+          (-μ * Real.exp (-μ * s)) s := by
+        have h1 := ((hasDerivAt_id' s).const_mul (-μ)).exp
+        convert h1 using 1; ring
+      have hprod := hexp_deriv.mul hdiff.hasDerivAt
+      rw [show expRescale μ v = (fun r ↦ Real.exp (-μ * r)) * v from funext (expRescale_apply μ v)]
+      rw [hprod.deriv]; ring
+    have habs_deriv : |deriv (expRescale μ v) s| ≤ |deriv v s| + μ * B := by
+      rw [hderiv_eq]
+      calc |Real.exp (-μ * s) * deriv v s - μ * Real.exp (-μ * s) * v s|
+          ≤ |Real.exp (-μ * s) * deriv v s| + |μ * Real.exp (-μ * s) * v s| := abs_sub _ _
+        _ = Real.exp (-μ * s) * |deriv v s| + μ * Real.exp (-μ * s) * |v s| := by
+            rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg hexp_pos, abs_of_nonneg hμ]
+        _ ≤ 1 * |deriv v s| + μ * 1 * B := by gcongr; exact hB s (Ioo_subset_Icc_self hs)
+        _ = |deriv v s| + μ * B := by ring
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hω0]
+    calc luchkoOmega α μ (t - s) * |deriv (expRescale μ v) s|
+        ≤ (t - s) ^ (-α) * (|deriv v s| + μ * B) := mul_le_mul hω_le habs_deriv (abs_nonneg _)
+          (Real.rpow_nonneg hts.le _)
+      _ = F s := by dsimp [F]; ring
+
+private lemma abs_exp_neg_mul_sub_le {μ x y : ℝ} (hμ : 0 ≤ μ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    |Real.exp (-μ * x) - Real.exp (-μ * y)| ≤ μ * |x - y| := by
+  wlog hxy : x ≤ y generalizing x y
+  · rw [abs_sub_comm, abs_sub_comm x y]
+    exact this hy hx (le_of_not_ge hxy)
+  have hfactor : Real.exp (-μ * y) - Real.exp (-μ * x) =
+      -(Real.exp (-μ * x) * (1 - Real.exp (-μ * (y - x)))) := by
+    have h1 : Real.exp (-μ * x) * Real.exp (-μ * (y - x)) = Real.exp (-μ * y) := by
+      rw [← Real.exp_add]; congr 1; ring
+    linarith
+  have h1 : Real.exp (-μ * (y - x)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
+  have h2 : -μ * (y - x) + 1 ≤ Real.exp (-μ * (y - x)) := Real.add_one_le_exp (-μ * (y - x))
+  have hexp_x : Real.exp (-μ * x) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
+  rw [abs_sub_comm, hfactor, abs_neg, abs_mul, abs_of_pos (Real.exp_pos _),
+    abs_of_nonneg (sub_nonneg.mpr h1), abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hxy)]
+  calc Real.exp (-μ * x) * (1 - Real.exp (-μ * (y - x)))
+      ≤ 1 * (μ * (y - x)) := mul_le_mul hexp_x (by linarith) (sub_nonneg.mpr h1) zero_le_one
+    _ = μ * (y - x) := one_mul _
+
+private lemma abs_expRescale_sub_le_of_lipschitz {μ Bv : ℝ} {K : ℝ≥0} {v : ℝ → ℝ}
+    {a b x y : ℝ} (hμ : 0 ≤ μ) (ha : 0 ≤ a)
+    (hK : LipschitzOnWith K v (Icc a b)) (hBv : ∀ s ∈ Icc a b, |v s| ≤ Bv)
+    (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) :
+    |expRescale μ v x - expRescale μ v y| ≤ ((K : ℝ) + μ * Bv) * |x - y| := by
+  rw [show expRescale μ v x - expRescale μ v y =
+    Real.exp (-μ * x) * (v x - v y) + (Real.exp (-μ * x) - Real.exp (-μ * y)) * v y by
+    rw [expRescale_apply, expRescale_apply]; ring]
+  have hexp_x : Real.exp (-μ * x) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [ha.trans hx.1])
+  have hlip_v : |v x - v y| ≤ (K : ℝ) * |x - y| := by
+    simpa [Real.dist_eq] using hK.dist_le_mul x hx y hy
+  have hlip_exp := abs_exp_neg_mul_sub_le hμ (ha.trans hx.1) (ha.trans hy.1)
+  calc |Real.exp (-μ * x) * (v x - v y) + (Real.exp (-μ * x) - Real.exp (-μ * y)) * v y|
+      ≤ |Real.exp (-μ * x) * (v x - v y)| + |(Real.exp (-μ * x) - Real.exp (-μ * y)) * v y| :=
+        abs_add_le _ _
+    _ = Real.exp (-μ * x) * |v x - v y| + |Real.exp (-μ * x) - Real.exp (-μ * y)| * |v y| := by
+        rw [abs_mul, abs_mul, abs_of_pos (Real.exp_pos _)]
+    _ ≤ 1 * ((K : ℝ) * |x - y|) + (μ * |x - y|) * Bv := by gcongr; exact hBv y hy
+    _ = ((K : ℝ) + μ * Bv) * |x - y| := by ring
+
+private lemma integral_luchkoOmega_mul_deriv_expRescale_of_subinterval {α μ T : ℝ} {v : ℝ → ℝ}
+    (hα0 : 0 < α) (hμ : 0 ≤ μ) (hv : IsCaputoAdmissible α T v) {t ε b : ℝ}
+    (ht : t ≤ T) (hε0 : 0 < ε) (hεb : ε < b) (hbt : b < t) :
+    ∫ s in Ioo ε b, luchkoOmega α μ (t - s) * deriv (expRescale μ v) s =
+      luchkoOmega α μ (t - b) * (expRescale μ v b - expRescale μ v t) +
+      luchkoOmega α μ (t - ε) * (expRescale μ v t - expRescale μ v ε) +
+      ∫ s in Ioo ε b, luchkoOmegaKernel α μ t s * (expRescale μ v t - expRescale μ v s) := by
+  let f : ℝ → ℝ := fun s ↦ luchkoOmega α μ (t - s)
+  let g : ℝ → ℝ := fun s ↦ expRescale μ v s - expRescale μ v t
+  have huIcc : uIcc ε b = Icc ε b := uIcc_of_le hεb.le
+  have hf_ac : AbsolutelyContinuousOnInterval f ε b := by
+    let Mf : ℝ := α * (t - b) ^ (-α - 1)
+    have hMf0 : 0 ≤ Mf := mul_nonneg hα0.le (Real.rpow_nonneg (sub_pos.mpr hbt).le _)
+    let Cf : ℝ≥0 := ⟨Mf, hMf0⟩
+    refine LipschitzOnWith.absolutelyContinuousOnInterval (K := Cf) ?_
+    rw [huIcc]
+    refine Convex.lipschitzOnWith_of_nnNorm_hasDerivWithin_le (convex_Icc ε b)
+      (fun s hs ↦ (hasDerivAt_luchkoOmega_sub hα0 hμ (hs.2.trans_lt hbt)).hasDerivWithinAt)
+      fun s hs ↦ ?_
+    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs,
+      abs_of_pos (luchkoOmegaKernel_pos hα0 (hs.2.trans_lt hbt)), luchkoOmegaKernel_def]
+    have htb : 0 < t - b := sub_pos.mpr hbt
+    have hrpow : (t - s) ^ (-α - 1) ≤ (t - b) ^ (-α - 1) :=
+      Real.rpow_le_rpow_of_nonpos htb (by linarith [hs.2]) (by linarith)
+    have hexp : Real.exp (-μ * (t - s)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by nlinarith [hs.2, hbt])
+    have hpow0 : 0 ≤ (t - s) ^ (-α - 1) :=
+      Real.rpow_nonneg (sub_pos.mpr (hs.2.trans_lt hbt)).le _
+    calc α * (t - s) ^ (-α - 1) * Real.exp (-μ * (t - s))
+        ≤ α * (t - s) ^ (-α - 1) * 1 :=
+          mul_le_mul_of_nonneg_left hexp (mul_nonneg hα0.le hpow0)
+      _ = α * (t - s) ^ (-α - 1) := mul_one _
+      _ ≤ Mf := mul_le_mul_of_nonneg_left hrpow hα0.le
+  obtain ⟨K, hK⟩ := hv.lipschitzOnWith_Icc hε0 (hεb.trans hbt) ht
+  obtain ⟨Bv, hBv0, hBv⟩ := exists_abs_bound_on_Icc hεb.le
+    (hv.continuousOn_Icc.mono (Icc_subset_Icc hε0.le (hbt.le.trans ht)))
+  have hg_ac : AbsolutelyContinuousOnInterval g ε b := by
+    let Cg : ℝ≥0 := ⟨(K : ℝ) + μ * Bv, add_nonneg K.coe_nonneg (mul_nonneg hμ hBv0)⟩
+    refine LipschitzOnWith.absolutelyContinuousOnInterval (K := Cg) ?_
+    rw [huIcc]
+    intro x hx y hy
+    rw [edist_dist, edist_dist, Real.dist_eq, Real.dist_eq, ← ENNReal.ofReal_coe_nnreal,
+      ← ENNReal.ofReal_mul (NNReal.coe_nonneg Cg)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    dsimp [g, Cg]
+    rw [sub_sub_sub_cancel_right]
+    exact abs_expRescale_sub_le_of_lipschitz hμ hε0.le
+      (hK.mono (Icc_subset_Icc_right hbt.le)) hBv hx hy
+  have hibp := hf_ac.integral_mul_deriv_eq_deriv_mul hg_ac
+  have hleft : ∫ s in ε..b, f s * deriv g s =
+      ∫ s in Ioo ε b, luchkoOmega α μ (t - s) * deriv (expRescale μ v) s := by
+    rw [intervalIntegral.integral_of_le hεb.le, integral_Ioc_eq_integral_Ioo]
+    exact setIntegral_congr_fun measurableSet_Ioo fun s _ ↦ by dsimp [f, g]; rw [deriv_sub_const]
+  have hright : ∫ s in ε..b, deriv f s * g s =
+      -∫ s in Ioo ε b, luchkoOmegaKernel α μ t s * (expRescale μ v t - expRescale μ v s) := by
+    rw [intervalIntegral.integral_of_le hεb.le, integral_Ioc_eq_integral_Ioo, ← integral_neg]
+    refine setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+    have hdf := (hasDerivAt_luchkoOmega_sub hα0 hμ (hs.2.trans hbt)).deriv
+    dsimp [f, g]; rw [hdf]; ring
+  rw [hleft, hright] at hibp
+  dsimp [f, g] at hibp
+  linarith
+
+/-- Pre-integration-by-parts algebraic reformulation of Equation (2.5) in terms of
+$\Lambda_\infty$ and $\widetilde\Lambda_\infty(t)$ from Remark 2.4 (`main.tex:499-510`). -/
+theorem exp_neg_mul_gamma_caputoTimeDeriv_eq_luchkoTildeLambdaInfty_preIBP {α μ T : ℝ}
+    {v : ℝ → ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 ≤ μ) (hv : IsCaputoAdmissible α T v)
     {t : ℝ} (ht : t ∈ Ioc 0 T) :
     Real.exp (-μ * t) * (Real.Gamma (1 - α) * caputoTimeDeriv α v t) =
       (luchkoLambdaInfty α μ * expRescale μ v t -
@@ -1073,6 +1389,90 @@ theorem exp_neg_mul_gamma_caputoTimeDeriv_eq_luchkoTildeLambdaInfty {α μ T : �
       ∫ s in Ioo 0 t, luchkoOmegaKernel α μ t s * (expRescale μ v t - expRescale μ v s) := by
   have heq := exp_neg_mul_gamma_caputoTimeDeriv_eq_luchkoOmega hα0 hα1 hμ hv ht
   rw [luchkoTildeLambdaInfty_def, expRescale_at_zero]
+  linarith
+
+/-- **Equation (2.8)** from Remark 2.4 (`main.tex:499-510`): integration by parts in Equation (2.5)
+yields
+$e^{-\mu t}\Gamma(1 - \alpha) D_t^\alpha v(t) =
+(\Lambda_\infty \hat v(t) - \widetilde\Lambda_\infty(t) \hat v(0)) +
+\int_0^t \omega(t - s)\,\partial_s \hat v(s)\,ds$. -/
+theorem exp_neg_mul_gamma_caputoTimeDeriv_eq_luchkoTildeLambdaInfty {α μ T : ℝ} {v : ℝ → ℝ}
+    (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 ≤ μ) (hv : IsCaputoAdmissible α T v)
+    {t : ℝ} (ht : t ∈ Ioc 0 T) :
+    Real.exp (-μ * t) * (Real.Gamma (1 - α) * caputoTimeDeriv α v t) =
+      (luchkoLambdaInfty α μ * expRescale μ v t -
+        luchkoTildeLambdaInfty α μ t * expRescale μ v 0) +
+      ∫ s in Ioo 0 t, luchkoOmega α μ (t - s) * deriv (expRescale μ v) s := by
+  have ht0 : 0 < t := ht.1
+  let ε := caputoEps t
+  let b := caputoRight t
+  have hcover := aecover_caputoEps_caputoRight ht0
+  have hLHS_lim : Tendsto
+      (fun n ↦ ∫ s in Ioo (ε n) (b n), luchkoOmega α μ (t - s) * deriv (expRescale μ v) s)
+      atTop (𝓝 (∫ s in Ioo 0 t, luchkoOmega α μ (t - s) * deriv (expRescale μ v) s)) :=
+    (hcover.integral_tendsto_of_countably_generated
+      (integrableOn_luchkoOmega_mul_deriv_expRescale hα0 hα1 hμ hv ht)).congr
+      fun n ↦ by rw [Measure.restrict_restrict_of_subset (Ioo_caputoEps_subset ht0 n)]
+  have hInt_lim : Tendsto
+      (fun n ↦ ∫ s in Ioo (ε n) (b n),
+        luchkoOmegaKernel α μ t s * (expRescale μ v t - expRescale μ v s))
+      atTop
+      (𝓝 (∫ s in Ioo 0 t, luchkoOmegaKernel α μ t s * (expRescale μ v t - expRescale μ v s))) :=
+    (hcover.integral_tendsto_of_countably_generated
+      (hv.integrableOn_luchkoOmegaKernel_mul_sub hα0 hα1 hμ ht)).congr
+      fun n ↦ by rw [Measure.restrict_restrict_of_subset (Ioo_caputoEps_subset ht0 n)]
+  have hbdry_zero : Tendsto
+      (fun n ↦ luchkoOmega α μ (t - ε n) * (expRescale μ v t - expRescale μ v (ε n)))
+      atTop (𝓝 (luchkoOmega α μ t * (expRescale μ v t - expRescale μ v 0))) := by
+    have h1 : Tendsto (fun n ↦ luchkoOmega α μ (t - ε n)) atTop (𝓝 (luchkoOmega α μ t)) :=
+      ((continuousOn_luchkoOmega hα0 hμ t ht0).continuousAt
+        (Ioi_mem_nhds ht0)).tendsto.comp (tendsto_caputoRight t)
+    have hexp0 : Tendsto (fun n ↦ Real.exp (-μ * ε n)) atTop (𝓝 1) := by
+      have h0 : Tendsto (fun r : ℝ ↦ Real.exp (-μ * r)) (𝓝 0) (𝓝 (Real.exp (-μ * 0))) :=
+        (Real.continuous_exp.continuousAt.comp
+          ((continuousAt_const (y := -μ)).mul continuousAt_id)).tendsto
+      rw [mul_zero, Real.exp_zero] at h0
+      exact h0.comp (tendsto_caputoEps t)
+    have hhat0 : Tendsto (fun n ↦ expRescale μ v (ε n)) atTop (𝓝 (expRescale μ v 0)) := by
+      simpa [expRescale_apply] using hexp0.mul (tendsto_eval_caputoEps hv ht)
+    exact h1.mul (tendsto_const_nhds.sub hhat0)
+  obtain ⟨K, hK⟩ := hv.lipschitzOnWith_Icc (half_pos ht0) (half_lt_self ht0) ht.2
+  obtain ⟨Bv, hBv0, hBv⟩ := exists_abs_bound_on_Icc (half_lt_self ht0).le
+    (hv.continuousOn_Icc.mono (Icc_subset_Icc (half_pos ht0).le ht.2))
+  have hbdry_t : Tendsto
+      (fun n ↦ luchkoOmega α μ (t - b n) * (expRescale μ v (b n) - expRescale μ v t))
+      atTop (𝓝 0) := by
+    refine tendsto_rpow_neg_mul_lip_caputoEps hα1 ht0 (add_nonneg K.2 (mul_nonneg hμ hBv0))
+      fun n ↦ ?_
+    have h1 := abs_expRescale_sub_le_of_lipschitz hμ (half_pos ht0).le hK hBv
+      ⟨(half_lt_caputoRight ht0 n).le, (caputoRight_lt ht0 n).le⟩
+      ⟨(half_lt_self ht0).le, le_rfl⟩
+    rw [abs_sub_comm (caputoRight t n) t, caputoRight_sub,
+      abs_of_pos (caputoEps_pos ht0 n)] at h1
+    rw [caputoRight_sub, abs_mul, abs_of_pos (luchkoOmega_pos hα0 hμ (caputoEps_pos ht0 n))]
+    exact mul_le_mul (luchkoOmega_le_rpow_neg hα0 hμ (caputoEps_pos ht0 n)) h1 (abs_nonneg _)
+      (Real.rpow_nonneg (caputoEps_pos ht0 n).le _)
+  have hRHS_lim : Tendsto
+      (fun n ↦ luchkoOmega α μ (t - b n) * (expRescale μ v (b n) - expRescale μ v t) +
+        luchkoOmega α μ (t - ε n) * (expRescale μ v t - expRescale μ v (ε n)) +
+        ∫ s in Ioo (ε n) (b n),
+          luchkoOmegaKernel α μ t s * (expRescale μ v t - expRescale μ v s))
+      atTop
+      (𝓝 (luchkoOmega α μ t * (expRescale μ v t - expRescale μ v 0) +
+        ∫ s in Ioo 0 t, luchkoOmegaKernel α μ t s * (expRescale μ v t - expRescale μ v s))) := by
+    simpa using (hbdry_t.add hbdry_zero).add hInt_lim
+  have heq_sub :
+      (fun n ↦ ∫ s in Ioo (ε n) (b n), luchkoOmega α μ (t - s) * deriv (expRescale μ v) s) =
+      (fun n ↦ luchkoOmega α μ (t - b n) * (expRescale μ v (b n) - expRescale μ v t) +
+        luchkoOmega α μ (t - ε n) * (expRescale μ v t - expRescale μ v (ε n)) +
+        ∫ s in Ioo (ε n) (b n),
+          luchkoOmegaKernel α μ t s * (expRescale μ v t - expRescale μ v s)) := by
+    ext n
+    exact integral_luchkoOmega_mul_deriv_expRescale_of_subinterval
+      hα0 hμ hv ht.2 (caputoEps_pos ht0 n) (caputoEps_lt_caputoRight ht0 n) (caputoRight_lt ht0 n)
+  rw [heq_sub] at hLHS_lim
+  have hIBP := tendsto_nhds_unique hLHS_lim hRHS_lim
+  have hpre := exp_neg_mul_gamma_caputoTimeDeriv_eq_luchkoTildeLambdaInfty_preIBP hα0 hα1 hμ hv ht
   linarith
 
 end Papers.arxiv_2202_10220

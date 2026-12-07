@@ -9,22 +9,23 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import PaperLib.Geometry.Euclidean.PlanarCurve
-public import PaperLib.Topology.Circle.MapDegree
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Papers.arxiv_2209_04279.CylinderProjection
-public import Papers.arxiv_2209_04279.FiniteCriticalPoints
 public import Papers.arxiv_2209_04279.PlanarIndexAndMorse
 public import Papers.arxiv_2209_04279.Preliminaries
 public import Papers.arxiv_2209_04279.ProjectedVectorFields
 
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import PaperLib.Geometry.Euclidean.PlanarCurve
+import PaperLib.Topology.Circle.MapDegree
+import Papers.arxiv_2209_04279.CylinderProjection
+import Papers.arxiv_2209_04279.FiniteCriticalPoints
+
 /-!
 # Section 3.3b: Poincaré Indices at Infinity (`Theorem 2`: `i_N = 1 + r^α`, `i_S = 1 - r^α`)
 
-Formalization of Theorem 2 (`\eqref{iN}`) of *The normal map as a vector field*
+Formalization of Theorem 2 (Equation (2)) of *The normal map as a vector field*
 (`arXiv:2209.04279`, Section 3, lines 105–112):
 
 * **Theorem 2 (`theorem_two_pole_indices`)**: for a closed regular `C¹` plane curve `α` of period
@@ -39,14 +40,14 @@ Formalization of Theorem 2 (`\eqref{iN}`) of *The normal map as a vector field*
 ## Source correspondence
 
 * `normal_map_vector_field.tex` (`arXiv:2209.04279`, Section 3,
-  Theorem 2, Equation `\eqref{iN}`, lines 105–112).
+  Theorem 2, Equation (2), lines 105–112).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,7 +56,7 @@ open scoped ContDiff EuclideanSpace RealInnerProductSpace
 
 namespace Papers.arxiv_2209_04279
 
-@[expose] section TheoremTwoPoleIndices
+section TheoremTwoPoleIndices
 
 private lemma clm_fin2_apply_pole
     (A : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2))

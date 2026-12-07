@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -55,25 +55,25 @@ equitable bilayer quotient carriers under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Sec. 2.1 (`\label{sec:model_definition}`, lines 231–353):
+* `arXiv:2209.06753v2`, Sec. 2.1 (`\label{sec:model_definition}`, lines 231–353):
   `\label{eqn:IO_system}`, `\mathcal{W}`, `\label{eqn:w_block_form}`, Example 2.2,
   `\label{eqn:aux_input_output}`.
-* `arXiv:2209.06753v1`, Sec. 2.2 (`\label{sec:large_Scale_instability}`, lines 355–413):
+* `arXiv:2209.06753v2`, Sec. 2.2 (`\label{sec:large_Scale_instability}`, lines 355–413):
   Lemma 2.1 (`\label{lemma:aux_ss}`, `\label{eqn:lemma_aux_eqn}`), Lemma 2.2
   (`\label{lemma:exist_and_uni_HSS}`), Remark 2.1.
-* `arXiv:2209.06753v1`, Secs. 3.1, 3.2, 3.4, App. C: (A1), `\pi_2`
+* `arXiv:2209.06753v2`, Secs. 3.1, 3.2, 3.4, App. C: (A1), `\pi_2`
   (`\label{eqn:quotient_constants}`), `\label{eqn:reduced_interweave}`,
   `\label{eqn:reduce_adj_mat}`, `\label{eqn:a_b_def}`, `\bm{L}`.
 
 ## Formalization notes
 
-* Lemma 2.1 (`arXiv:2209.06753v1`, line 372): injectivity of `S : ℝ^r → ℝ^n` does not prevent roots
+* Lemma 2.1 (`arXiv:2209.06753v2`, line 372): injectivity of `S : ℝ^r → ℝ^n` does not prevent roots
   `f(x₀, u₀) = 0` outside the image of `S` when `r < n`; the converse holds under intracellular
   root uniqueness `∀ u x, f(x, u) = 0 → x = S(u)`.
-* Lemma 2.2 (`arXiv:2209.06753v1`, lines 385–405): row-wise scalar MVT evaluates rows of `∂f/∂x` at
+* Lemma 2.2 (`arXiv:2209.06753v2`, lines 385–405): row-wise scalar MVT evaluates rows of `∂f/∂x` at
   distinct points; fixed-`u₀` uniqueness holds in 1D (`Unique State`) under injective `Df` and in
   finite dimensions when `v ⬝ᵥ (Jf(z) *ᵥ v) ≠ 0` for all `z ∈ X` and `v ≠ 0`.
-* Remark 2.1 (`arXiv:2209.06753v1`, line 408): Banach contraction requires `k ∈ [0, 1)` rather than
+* Remark 2.1 (`arXiv:2209.06753v2`, line 408): Banach contraction requires `k ∈ [0, 1)` rather than
   `k ∈ (0, 1]`.
 -/
 

@@ -14,7 +14,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niklas Hörnedal, Nicoletta Carabba,
    Apollonas S. Matsoukas-Roubeas, Adolfo del Campo, "Ultimate Speed Limits to the Growth of
-   Operator Complexity", arXiv:2202.05006 (v1), https://arxiv.org/abs/2202.05006, DOI:
+   Operator Complexity", arXiv:2202.05006 (v2), https://arxiv.org/abs/2202.05006, DOI:
    https://doi.org/10.1038/s42005-022-00985-1. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Dispersion Bound on Krylov Complexity
 
 Formalization of the main theorem and Methods §1 of *Ultimate Speed Limits to the Growth of
-Operator Complexity* (`arXiv:2202.05006v1`, `KCbound.tex:321–330, 431–478`): finite-dimensional
+Operator Complexity* (`arXiv:2202.05006v2`, `KCbound.tex:321–330, 431–478`): finite-dimensional
 uncertainty relations (reusing `LinearPMap.robertson_schrodinger_uncertainty` and
 `LinearPMap.heisenberg_uncertainty` in the unbounded case), $\langle \mathcal{L} \rangle_t = 0$
 and $\Delta_t \mathcal{L} = b_1$, identities `commKL`, `anticommKL`, `DiracKL`, `resKL`,

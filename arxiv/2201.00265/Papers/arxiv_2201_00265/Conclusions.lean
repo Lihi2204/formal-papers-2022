@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Section 4: Cubic Peakon Equations (FORQ / Modified Camassa–Holm and Novikov Equations)
 
 Formalizes Section 4 (Conclusions) of Lucy E. Barnes and Andrew N. W. Hone,
-*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v1`).
+*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v5`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Formalizes Section 4 (Conclusions) of Lucy E. Barnes and Andrew N. W. Hone,
   `isFORQSolOn_cubicSimilarityField`, `isNovikovSolOn_cubicSimilarityField`: scaling similarity
   reduction $u(x, t) = t^{-1/2} U(x + a \log t)$ to third-order ODEs and $C^3$ solution lift.
 
-## Source correspondence (`main.tex`, `arXiv:2201.00265v1`)
+## Source correspondence (`main.tex`, `arXiv:2201.00265v5`)
 
 *  (eq. 4.1, lines 1134–1137): FORQ residual, solutions, scaling, and ODE lift.
 *  (eq. 4.2, lines 1139–1143): Novikov residual, conservation law, scaling, ODE lift.

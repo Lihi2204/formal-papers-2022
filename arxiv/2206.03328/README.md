@@ -1,12 +1,14 @@
-# Formalization of *Concentration bounds for SSP Q-learning for average cost MDPs* (`arXiv:2206.03328v1`)
+# Formalization of *Concentration bounds for SSP Q-learning for average cost MDPs* (`arXiv:2206.03328v2`)
 
-Lean 4 formalization of the mathematical definitions, operators, lemmas, and theorems in Shaan Ul Haque and Vivek S. Borkar, *"Concentration bounds for SSP Q-learning for average cost MDPs"* (`arXiv:2206.03328v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, operators, lemmas, and theorems in Shaan Ul Haque and Vivek S. Borkar, *"Concentration bounds for SSP Q-learning for average cost MDPs"* (`arXiv:2206.03328v2`).
 
 ## Formalization Notes
 
 - **Paper**: *Concentration bounds for SSP Q-learning for average cost MDPs*
 - **Authors**: Shaan Ul Haque and Vivek S. Borkar
-- **Source Version**: `arXiv:2206.03328v1` (`main.tex`, compiled lines 1–473)
+- **Source Version**: `arXiv:2206.03328v2` (`main.tex`, compiled lines 1–473)
 
 All five items below concern mathematical statements or displayed formulas in the compiled source (`main.tex` lines 1–473). Each item is accompanied by a compiling counterexample on canonical carriers (`ProbabilityTheory.WeightedSupFun`, `Matrix.IsUnichain`, `MeasureTheory.IsMartingaleDifference`, `ProbabilityTheory.IsUnichainMDP`, and `Papers.arxiv_2206_03328.CoupledMarkovSA`) in `Papers/arxiv-2206.03328/Counterexamples.lean` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -72,7 +74,7 @@ All five items below concern mathematical statements or displayed formulas in th
 - **Title**: *Concentration bounds for SSP Q-learning for average cost MDPs*
 - **Author(s)**: Shaan Ul Haque, Vivek Borkar
 - **Copyright**: Copyright © 2022 Shaan Ul Haque, Vivek Borkar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.03328 (`arXiv:2206.03328v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2206.03328 (`arXiv:2206.03328v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -83,13 +85,13 @@ All five items below concern mathematical statements or displayed formulas in th
   - **Section II-A & II-B (`SSPBellman.lean`, `SSPQlearning.lean`)**: proper unichain average-cost MDPs (`IsProperUnichainMDP`), average-cost Bellman and Q-factor optimality equations (`IsAvgBellmanSol`, `IsAvgQFactorSol`), Tsitsiklis–Bertsekas hitting-time Lyapunov weights (`sspStateWeight`, `sspQWeight`), weighted supremum-norm contraction of the parameterized SSP value and Q-Bellman operators (`sspValueOp`, `sspQOp`), piecewise-linear concave decreasing dependence of `V_\lambda^*` (`sspVStar_eq_inf'`, `concaveOn_sspVStar_apply`, `antitone_sspVStar_apply`), two-sided negative slope bounds (`sspVStar_i₀_sub_bounds`), equivalence with average-cost optimality at `\lambda = \beta` (`sspVStar_i₀_eq_zero_iff`, `isAvgBellmanSol_sspVStar_optimalAverageCost`), coupled SSP value iteration (`sspCoupledVI`), and asynchronous SSP Q-learning contraction and martingale-difference decomposition (`sspAsyncDrift`, `norm_sum_smul_sspAsyncDrift_sub_le`, `sum_smul_sspAsyncDrift_eq_self_iff`, `sspAsyncMDS`).
   - **Section III & IV (`Model.lean`, `IterateBounds.lean`, `PoissonDecomposition.lean`, `PoissonTelescoping.lean`, `PoissonRemainder.lean`, `AzumaConcentration.lean`, `MarkovConcentration.lean`, `MainTheorem.lean`)**: coupled two-timescale Markovian stochastic approximation model (`CoupledMarkovSA`), filtration adaptedness, Cramer-rule local Lipschitz regularity of the stationary distribution (`exists_stationary_lipschitzOn_closedBall`), **Lemma 1** (`ae_norm_fastIter_le`, `ae_iSup_norm_fastIter_le`), Poisson equation decomposition and `O(a(n_0))` telescoping remainder (`poissonPotential_sub_sum_smul`, `sum_markov_noise_eq`, `ae_norm_poissonRem_le`), **Theorem 2** (`chandak_th`), **Lemma 2** (`norm_xStar_sub_le`, `norm_xStar_slowIter_succ_sub_le`, `norm_xStar_sub_le_of_unit_shift`), deterministic tracking (`norm_detIter_sub_xStar_le`), and **Theorem 1** (`shaan_th`, `shaan_th_part_a`, `shaan_th_part_b`, `shaan_th_of_memLp_init`, `shaan_th_of_const_init`).
   - **Section V-A (`SSPQlearning.lean`)**: synchronous and asynchronous relative value iteration (RVI) Q-learning (`rviQOp`, `rviAsyncUpdate`) and fixed-point characterization `Q(i_0, u_0) = \beta` (`rviQOp_fixedPoint_iff_isAvgQFactorSol`, `eq_optimalAverageCost_of_rviQOp_fixedPoint`, `exists_rviQOp_fixedPoint`).
-  - **Statement Repairs & Non-Theorem Empirical Plots**: Five mathematical statement discrepancies in `arXiv:2206.03328v1` (such as requiring `MemLp (fastIter threshold) ∞ μ` for deterministic scalar concentration constants, global Lipschitz continuity of `f`, and oriented two-sided negative slope bounds around `\beta`) are documented with compiling counterexamples in `## Formalization Notes` and `Counterexamples.lean`. Section V-B (`main.tex` lines 464–469 and empirical plots `images/ex2.png`, `images/ex2_1.png`) reports numerical simulation observations and contains no mathematical claims.
+  - **Statement Repairs & Non-Theorem Empirical Plots**: Five mathematical statement discrepancies in `arXiv:2206.03328v2` (such as requiring `MemLp (fastIter threshold) ∞ μ` for deterministic scalar concentration constants, global Lipschitz continuity of `f`, and oriented two-sided negative slope bounds around `\beta`) are documented with compiling counterexamples in `## Formalization Notes` and `Counterexamples.lean`. Section V-B (`main.tex` lines 464–469 and empirical plots `images/ex2.png`, `images/ex2_1.png`) reports numerical simulation observations and contains no mathematical claims.
 
 ## Module Map
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv-2206.03328.lean` | Top-level public umbrella re-exporting all modules for `arXiv:2206.03328v1`. |
+| `Papers/arxiv-2206.03328.lean` | Top-level public umbrella re-exporting all modules for `arXiv:2206.03328v2`. |
 | `Papers/arxiv-2206.03328/Model.lean` | `CoupledMarkovSA` system, threshold `N`, iterates `(fastIter, slowIter, detIter)`, clocks `(fastClockSum, slowClockSum)`, `polyScale`, `kappa`, `supStepRatio`, and `normXThreshold`. |
 | `Papers/arxiv-2206.03328/IterateBounds.lean` | Carathéodory measurability, adaptedness, dense universal a.s. bounds, **Lemma 1** (`ae_norm_fastIter_le`, `ae_iSup_norm_fastIter_le`), `memLp_top_fastIter`, and `condExp_M_comp_ae_eq_zero`. |
 | `Papers/arxiv-2206.03328/PoissonDecomposition.lean` | Shifted-fundamental-matrix Poisson potential `poissonPotential`, Poisson equation identity, closed-ball Lipschitz estimates, stationary Lipschitzness, `markovMDS`, and `poissonRem`. |

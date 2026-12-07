@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Chen, Sebastian Ohlig, "Associated
-   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v2,
+   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v6,
    https://arxiv.org/abs/2210.11117, DOI: https://doi.org/10.46298/dmtcs.11169. Original paper
    copyright (c) 2022-2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -46,7 +46,7 @@ system (`rowPos` and `colPos`), and concrete examples inside `Papers.arxiv_2210_
 
 - Semi-perimeter identity and boundary-path coordinate characterization of cells and corners for
   the inverse of Theorem 4.15: Daniel Chen and Sebastian Ohlig, *Associated Permutations of
-  Complete Non-Ambiguous Trees*, `arXiv:2210.11117v2`, Section 4.1.2.
+  Complete Non-Ambiguous Trees*, `arXiv:2210.11117v6`, Section 4.1.2.
 
 ## Formalization Notes
 

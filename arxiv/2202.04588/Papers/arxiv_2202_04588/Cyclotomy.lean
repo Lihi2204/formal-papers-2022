@@ -25,10 +25,10 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Cyclotomic Lifting of Strong Difference Families (`arXiv:2202.04588v1`, Section 7)
+# Cyclotomic Lifting of Strong Difference Families (`arXiv:2202.04588v2`, Section 7)
 
 Formalizes Section 7 of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"*
-(`arXiv:2202.04588v1`), constructing relative and additive relative difference families from
+(`arXiv:2202.04588v2`), constructing relative and additive relative difference families from
 strong difference families via the Buratti–Pasotti cyclotomic coset-intersection theorem and
 deriving the asymptotic criterion for infinitely many super-regular Steiner `2`-designs.
 
@@ -51,7 +51,7 @@ deriving the asymptotic criterion for infinitely many super-regular Steiner `2`-
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 7 (`L918-L1168`): , , ,
     .
 

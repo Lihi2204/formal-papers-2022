@@ -1,5 +1,7 @@
 # Exponential Concentration for Geometric-Median-of-Means in Non-Positive Curvature Spaces (`arXiv:2211.17155`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ho Yun and Byeong U. Park, *Exponential concentration for geometric-median-of-means in non-positive curvature spaces* (`arXiv:2211.17155`, DOI `https://doi.org/10.3150/22-bej1569`, *Bernoulli* 2023), verified against `Med-Mean-arXiv.tex` strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -18,12 +20,6 @@ This formalization covers all standing definitions and assumptions (Sections 1�
 
 **Refutations and repairs**: Corollaries 3 and 4 (`cor_fin_power_mom`, `cor_inf_power_mom`) for $\alpha \in (1, 2)$ and $\rho \in (0, 1)$ do not hold in general and are formally disproved and omitted for $\alpha \in (1, 2), \rho \in (0, 1)$ (while their $\alpha = 2, \rho = 1$ specialization reduces to Corollaries 1–2). Several additional statement discrepancies (`prop_hilb_cover`, `mom_breakdown`, `prop_power_mean_polygon`, Koltchinskii peeling, unclipped $\log n$ at $n = 1$, ceiling/$\Delta$ constants, uncentered Lemma S.3, and $1 \le p < 2$ Lemma S.1) are formally refuted and given sharp repairs under `## Formalization Notes` below.
 
-## Refuted Key Results
-
-- **Corollary 3 (`cor_fin_power_mom`, `Med-Mean-arXiv.tex:1124-1129`, `arXiv:2211.17155`)** for $\alpha \in (1, 2)$ and $\rho \in (0, 1)$: formally disproved under standard Lean axioms by `Papers.arxiv_2211_17155.not_cor_fin_power_mom` and `Papers.arxiv_2211_17155.cor_fin_power_mom_counterexample` (joint standing-hypothesis witness `Papers.arxiv_2211_17155.powerCounterexample_standing_witness`); see `## Formalization Notes` below. (The $\alpha = 2, \rho = 1$ case reduces to `Papers.arxiv_2211_17155.cor_fin_mom`.)
-- **Corollary 4 (`cor_inf_power_mom`, `Med-Mean-arXiv.tex:1166-1171`, `arXiv:2211.17155`)** for $\alpha \in (1, 2)$ and $\rho \in (0, 1)$: formally disproved under standard Lean axioms by `Papers.arxiv_2211_17155.not_cor_inf_power_mom` and `Papers.arxiv_2211_17155.cor_inf_power_mom_counterexample`; see `## Formalization Notes` below. (The $\alpha = 2, \rho = 1$ case reduces to `Papers.arxiv_2211_17155.cor_inf_mom`.)
-Downstream results not formalized (depend on refuted `cor_fin_power_mom` and `cor_inf_power_mom`): Corollaries 3 and 4 themselves for $\alpha \in (1, 2), \rho \in (0, 1)$ are omitted (no further numbered results in the paper depend on them).
-
 ## Formalization Notes
 
 Every counterexample and refutation below is verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -38,7 +34,7 @@ Every counterexample and refutation below is verified in Lean 4 strictly under s
   - Joint standing-hypothesis witness `Papers.arxiv_2211_17155.powerCounterexample_standing_witness` on $M = \mathbb{R}$ with $P = \frac{1}{2}\delta_0 + \frac{1}{4}\delta_{-1} + \frac{1}{4}\delta_1$, $\alpha = 3/2$, $\rho = 1/64$, $B_\alpha = 1/2$, $q = 1/4$, $\Delta = e^{-1/8}$, $k = 1 = \lceil 1/(2q^2)\log(1/\Delta) \rceil = 1/(2q^2)\log(1/\Delta)$, $n = 2^{60}$, $x^* = 0$, verifying all standing hypotheses of Theorems 6–7 jointly.
   - Valid estimator `Papers.arxiv_2211_17155.powerCounterexampleMM` (`isRhoGeometricMoM_powerCounterexampleMM`), which equals $1/4$ whenever $r_{\rho, 1/4} = 0$ (an event of probability $\ge 99/100 > 1 - e^{-1/8}$), while both $R_{q,\alpha,\rho}$ and $R_{q,\alpha,\rho,1}$ (with either $\log n$ or $\max(1, \log n)$ and with or without $\sqrt{2}$) are strictly smaller than $1/4$.
   - Universal refutations: `Papers.arxiv_2211_17155.not_cor_fin_power_mom`, `Papers.arxiv_2211_17155.cor_fin_power_mom_counterexample`, `Papers.arxiv_2211_17155.not_cor_inf_power_mom`, and `Papers.arxiv_2211_17155.cor_inf_power_mom_counterexample`.
-- **Disposition**: For $\alpha = 2, \rho = 1$, Corollaries 3 and 4 reduce to Corollaries 1 and 2 (`cor_fin_mom`, `cor_inf_mom`), which are proved in `GeometricMoM.lean` and `GeometricMoMInf.lean`. For $\alpha \in (1, 2)$ and $\rho \in (0, 1)$, Corollaries 3 and 4 are omitted (no downstream results depend on them).
+- **Disposition**: For $\alpha = 2, \rho = 1$, Corollaries 3 and 4 reduce to Corollaries 1 and 2 (`Papers.arxiv_2211_17155.cor_fin_mom`, `Papers.arxiv_2211_17155.cor_inf_mom`), which are proved in `GeometricMoM.lean` and `GeometricMoMInf.lean`. For $\alpha \in (1, 2)$ and $\rho \in (0, 1)$, Corollaries 3 and 4 are omitted (no further numbered results in the paper depend on them).
 
 ### 2. Repairable Statement Discrepancies
 

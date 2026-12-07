@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdulrahman Alajmi, Sayok Chakravarty,
-   Zachary Kaplan, Jenya Soprunova, "Lattice Size in Higher Dimension", arXiv:2209.00712 (v1),
+   Zachary Kaplan, Jenya Soprunova, "Lattice Size in Higher Dimension", arXiv:2209.00712 (v2),
    https://arxiv.org/abs/2209.00712, DOI: https://doi.org/10.2140/involve.2024.17.153. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,7 +40,7 @@ source discrepancy disproofs, and intended-domain witnesses live in
 
 ## Source correspondence
 
-- `arXiv:2209.00712v1` (`main.tex`):
+- `arXiv:2209.00712v2` (`main.tex`):
   - Theorem `T:Main1` (lines 411–470): `Papers.arxiv_2209_00712.latticeSizeSimplex_simplexT_eq`
     (with the repaired explicit hypothesis $d \ge 2$).
   - Theorem `T:Main2` (lines 474–486): `Papers.arxiv_2209_00712.latticeSizeCube_simplexT_eq`

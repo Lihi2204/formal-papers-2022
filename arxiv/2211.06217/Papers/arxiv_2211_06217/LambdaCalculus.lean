@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: G. A. Kavvos and Daniel Gratzer,
-"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v1),
+"Under Lock and Key: A Proof System for a Multimodal Logic", arXiv:2211.06217 (v2),
 https://arxiv.org/abs/2211.06217 (DOI: 10.1017/bsl.2023.14). Original paper copyright (c) 2022
 G. A. Kavvos and Daniel Gratzer, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
@@ -19,7 +19,7 @@ Formalization of canonical context-variable lookup (`TermPreContext.VarIn`), pro
 (`PreTerm`), bound-variable tracking (`PreTerm.BoundVar`), the typing judgement (`HasType`,
 `Γ ⊢ M : A @ m`), the structural metatheorems (`HasType.varWk` and `HasType.exch`), and concrete
 modal proof-term derivations from Section 5 and Subsection 5.1 of G. A. Kavvos and Daniel Gratzer,
-*Under Lock and Key: A Proof System for a Multimodal Logic* (arXiv:2211.06217v1,
+*Under Lock and Key: A Proof System for a Multimodal Logic* (arXiv:2211.06217v2,
 `smtt.tex` and `terms.tex`).
 
 ## Main declarations

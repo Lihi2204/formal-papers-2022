@@ -1,5 +1,7 @@
 # Error Bound for the Linear Complementarity Problem using Plus Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Bharat Kumar, Deepmala, A. Dutta, and A. K. Das, *"Error Bound for the Linear Complementarity Problem using Plus Function"*, `arXiv:2209.00377`.
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ The notes below record minor statement, notation, and arithmetic discrepancies i
 - **Title**: Error Bound for the Linear Complementarity Problem using Plus Function
 - **Authors**: Bharat Kumar, Deepmala, A. Dutta, A. K. Das
 - **Copyright**: Copyright © 2022 Bharat Kumar, Deepmala, A. Dutta, A. K. Das (retained by the original authors under CC BY 4.0)
-- **Source**: `arXiv:2209.00377` (`https://arxiv.org/abs/2209.00377`, `math.OC`, 2022-09-01)
+- **Source**: `arXiv:2209.00377v1` (`https://arxiv.org/abs/2209.00377`, `math.OC`, 2022-09-01)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, `https://creativecommons.org/licenses/by/4.0/`; full legal text at `https://creativecommons.org/licenses/by/4.0/legalcode`)
 - **Disclaimer of Warranties**: The original paper and this adaptation are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at `https://creativecommons.org/licenses/by/4.0/legalcode`).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2209_00377.lean`, `Papers/arxiv_2209_00377/*.lean`, and `Papers/arxiv_2209_00377/README.md`) is an AI-generated adaptation translating the mathematical definitions, theorems, proofs, and numerical example of `arXiv:2209.00377` into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

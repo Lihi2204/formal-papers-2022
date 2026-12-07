@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Matrix.PosDef.Kronecker
 
 This module formalizes under standard Lean axioms Section 4.3 of Stefan Bilbao, Michele
 Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems*
-(`arXiv:2206.12391v1`):
+(`arXiv:2206.12391v2`):
 
 1. **Continuous Föppl–von Kármán system (eqs. (64)–(67), eq. (77))**:
    * Flexural rigidity `Q = E ξ³ / (12 (1 - ν²))` (`flexuralRigidity`) and strict positivity for

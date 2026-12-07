@@ -701,6 +701,7 @@ theorem witness_bMinPlus_strictly_tighter_than_wMinPlus :
     ∃ (G : Digraph (Fin 3)) (w : TDWeight G) (wMin : StaticWeight G) (rank : Fin 3 → ℕ),
       IsFIFO G w ∧
       (∀ ⦃u v : Fin 3⦄ (e : G.Adj u v) (τ : ℤ), wMin e ≤ w e τ) ∧
+      (∀ ⦃u v : Fin 3⦄ (e : G.Adj u v), ∃ τ : ℤ, w e τ = wMin e) ∧
       staticDistLower G wMin rank 0 2 < ⨅ τ : ℤ, tdDistLower G w rank 0 2 τ := by
   let G : Digraph (Fin 3) := { Adj := fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) }
   let w : TDWeight G := fun u v _ τ ↦
@@ -718,6 +719,11 @@ theorem witness_bMinPlus_strictly_tighter_than_wMinPlus :
     intro u v e τ
     dsimp only [wMin, w]
     split_ifs <;> omega
+  have htight : ∀ ⦃u v : Fin 3⦄ (e : G.Adj u v), ∃ τ : ℤ, w e τ = wMin e := by
+    intro u v e
+    rcases e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact ⟨0, rfl⟩
+    · exact ⟨10, rfl⟩
   let rank : Fin 3 → ℕ := fun v ↦ if v = 1 then 0 else if v = 0 then 1 else 2
   have hstat : staticDistLower G wMin rank 0 2 ≤ 5 := by
     let p : ArrowWalk G.AdjHom 0 2 :=
@@ -756,7 +762,7 @@ theorem witness_bMinPlus_strictly_tighter_than_wMinPlus :
               (travelTime w (ArrowWalk.cons (ArrowWalk.cons p'' e') e) τ : ℕ∞)
             exact ENat.natCast_le_natCast.2 htw
           · exact absurd h2 (by decide)
-  exact ⟨G, w, wMin, rank, hw, hle,
+  exact ⟨G, w, wMin, rank, hw, hle, htight,
     lt_of_le_of_lt hstat (lt_of_lt_of_le (by decide : (5 : ℕ∞) < 6) htd)⟩
 
 end

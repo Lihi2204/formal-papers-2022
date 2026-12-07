@@ -1,5 +1,7 @@
 # Augmentation-Based Preconditioners for Saddle-Point Systems with Singular Leading Blocks (`arXiv:2206.13624v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Augmentation-Based Preconditioners for Saddle-Point Systems with Singular Leading Blocks* by Susanne Bradley and Chen Greif (`arXiv:2206.13624v1`, `math.NA`, 2022).
 
 ## Source & Attribution

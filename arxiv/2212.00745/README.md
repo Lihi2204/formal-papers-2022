@@ -1,5 +1,7 @@
 # Multithreshold Multipartite Graphs with Small Parts (`arXiv:2212.00745`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Teeradej Kittipassorn** and **Thanaporn Sumalroj**, *Multithreshold multipartite graphs with small parts*, `arXiv:2212.00745` (*Discrete Mathematics*, DOI: `10.1016/j.disc.2024.113979`).
 
 ## Scope
@@ -35,7 +37,7 @@ Every definition, construction, lemma, proposition, theorem, and corollary in `m
 - **Title**: *Multithreshold multipartite graphs with small parts*
 - **Author(s)**: Teeradej Kittipassorn, Thanaporn Sumalroj
 - **Copyright**: Copyright © 2024 Teeradej Kittipassorn, Thanaporn Sumalroj (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.00745 (`arXiv:2212.00745`); DOI: https://doi.org/10.1016/j.disc.2024.113979; Discrete Mathematics
+- **Source**: https://arxiv.org/abs/2212.00745 (`arXiv:2212.00745v1`); DOI: https://doi.org/10.1016/j.disc.2024.113979; Discrete Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

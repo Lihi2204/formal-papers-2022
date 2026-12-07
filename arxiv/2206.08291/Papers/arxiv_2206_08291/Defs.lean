@@ -539,7 +539,7 @@ end HolderCalculus
 
 section C1GammaDomains
 
-/-- **Definition 1.1 (`\label{intro_domain}`)**: for `2 ≤ n`, `U ⊆ ℝⁿ` is a
+/-- **Definition 1.1**: for `2 ≤ n`, `U ⊆ ℝⁿ` is a
 `(C^{1,γ}, R, θ)`-domain (`0 < γ ≤ 1`, `0 < R`, `0 ≤ θ`) if for every `y ∈ ℝⁿ` with
 `B_R(y) ∩ ∂U ≠ ∅` there exist an oriented orthonormal frame `V ∈ SO(n)` and a
 `C^{1,γ}(B'_R)` function `ψ : ℝⁿ⁻¹ → ℝ` with `‖ψ‖_{C^{1,γ}(B'_R)} ≤ θ` and
@@ -1092,7 +1092,7 @@ theorem compositeExtendedFamily_last {n K : ℕ} (U : Set (EuclideanSpace ℝ (F
     compositeExtendedFamily U U_sub (Fin.last (K + 1)) = ∅ :=
   Fin.snoc_last _ _
 
-/-- **Definition 1.2 (`\label{intro_composite domain}`, `\label{HHH6500}`)**: `U ⊆ ℝⁿ` is a
+/-- **Definition 1.2 (Eq. (1.1))**: `U ⊆ ℝⁿ` is a
 composite `(C^{1,γ}, R, θ)`-domain with subdomains `U₁, ..., U_K ⊆ U` if each `U_j` (`0 ≤ j ≤ K`,
 `U₀ := U`) is a `(C^{1,γ}, R, θ)`-domain and for every `i ≠ j` in `{0, ..., K}`, either
 `U_i ⊂ U_j`, `U_j ⊂ U_i`, or `U_i ∩ U_j = ∅`. -/
@@ -1117,7 +1117,7 @@ theorem isCompositeC1GammaDomain_def (n : ℕ) (γ R θ : ℝ)
             compositeFamily U U_sub i ∩ compositeFamily U U_sub j = ∅) :=
   Iff.rfl
 
-/-- Individual material component `W_j = U_j \ ⋃_{U_i ⊂ U_j} U_i` (`\label{intro_W_{j}}`). -/
+/-- Individual material component `W_j = U_j \ ⋃_{U_i ⊂ U_j} U_i` (Eq. (1.2)). -/
 def compositeComponent {n K : ℕ} (U : Set (EuclideanSpace ℝ (Fin n)))
     (U_sub : Fin K → Set (EuclideanSpace ℝ (Fin n))) (j : Fin (K + 1)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -1170,7 +1170,7 @@ theorem IsCompositeC1GammaDomain.subset_or_subset_of_inter_nonempty {n K : ℕ} 
         · exact Or.inr h2.subset
         · exact False.elim (hne.ne_empty hdisj)
 
-/-- **Lemma 3.9, Part 1 (`\label{JJJ1000}`)**: the components `W₀, ..., W_K` of a composite
+/-- **Lemma 3.9, Part 1**: the components `W₀, ..., W_K` of a composite
 `(C^{1,γ}, R, θ)`-domain are pairwise disjoint. -/
 theorem pairwise_disjoint_compositeComponent {n K : ℕ} {γ R θ : ℝ}
     {U : Set (EuclideanSpace ℝ (Fin n))} {U_sub : Fin K → Set (EuclideanSpace ℝ (Fin n))}
@@ -1186,7 +1186,7 @@ theorem pairwise_disjoint_compositeComponent {n K : ℕ} {γ R θ : ℝ}
     rw [hdisj] at this
     exact this
 
-/-- **Lemma 3.9, Part 2 (`\label{JJJ1200}`)**: the components `W₀, ..., W_K` partition `U`:
+/-- **Lemma 3.9, Part 2**: the components `W₀, ..., W_K` partition `U`:
 `U = ⋃ j, W_j`. -/
 theorem iUnion_compositeComponent_eq {n K : ℕ} {γ R θ : ℝ}
     {U : Set (EuclideanSpace ℝ (Fin n))} {U_sub : Fin K → Set (EuclideanSpace ℝ (Fin n))}
@@ -1236,7 +1236,7 @@ theorem etaR1_def (n : ℕ) (θ τ : ℝ) :
         (min (max τ 0) 1 / (36 * ((n : ℝ) + 1) * (max θ 0 + 1)))) := by
   rfl
 
-/-- Scale threshold `R₁(n, γ, θ, τ) ∈ (0, 1]` from Lemma 3.5 (`\label{CTS8000}`). -/
+/-- Scale threshold `R₁(n, γ, θ, τ) ∈ (0, 1]` from Lemma 3.5. -/
 def radiusR1 (n : ℕ) (γ θ τ : ℝ) : ℝ :=
   (1 / 16) * etaR1 n θ τ ^ (1 / γ)
 
@@ -1253,7 +1253,7 @@ theorem etaR2_def (n : ℕ) (θ δ : ℝ) :
       min (etaR1 n θ 2) (max δ 0 / (72 * ((n : ℝ) + 1) * (max θ 0 + 1))) := by
   rfl
 
-/-- Scale threshold `R₂(n, γ, θ, δ) ∈ (0, R₁(n, γ, θ, 2)]` from Lemma 3.6 (`\label{GGG1000}`). -/
+/-- Scale threshold `R₂(n, γ, θ, δ) ∈ (0, R₁(n, γ, θ, 2)]` from Lemma 3.6. -/
 def radiusR2 (n : ℕ) (γ θ δ : ℝ) : ℝ :=
   (1 / 16) * etaR2 n θ δ ^ (1 / γ)
 
@@ -1261,7 +1261,7 @@ theorem radiusR2_def (n : ℕ) (γ θ δ : ℝ) :
     radiusR2 n γ θ δ = (1 / 16) * etaR2 n θ δ ^ (1 / γ) := by
   rfl
 
-/-- Scale threshold `R₃(n, γ, θ) = R₂(n, γ, θ, δ₁(n)) / 10` from Lemma 3.6 (`\label{GGG1000}`). -/
+/-- Scale threshold `R₃(n, γ, θ) = R₂(n, γ, θ, δ₁(n)) / 10` from Lemma 3.6. -/
 def radiusR3 (n : ℕ) (γ θ : ℝ) : ℝ :=
   radiusR2 n γ θ (reifDeltaOne n) / 10
 
@@ -1269,7 +1269,7 @@ theorem radiusR3_def (n : ℕ) (γ θ : ℝ) :
     radiusR3 n γ θ = radiusR2 n γ θ (reifDeltaOne n) / 10 := by
   rfl
 
-/-- Scale threshold `R₄(n, γ, θ, τ) ∈ (0, min(R₁, R₃)]` from Lemma 3.7 (`\label{HHH1000}`). -/
+/-- Scale threshold `R₄(n, γ, θ, τ) ∈ (0, min(R₁, R₃)]` from Lemma 3.7. -/
 def radiusR4 (n : ℕ) (γ θ τ : ℝ) : ℝ :=
   min (min (radiusR1 n γ θ τ) (radiusR3 n γ θ))
     (min (radiusR2 n γ θ (min (reifDeltaOne n) ((max τ 0 / (16 * ((n : ℝ) + 1))) ^ 4)) / 10)

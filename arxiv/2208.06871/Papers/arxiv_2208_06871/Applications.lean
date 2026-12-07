@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ public import Papers.arxiv_2208_06871.ViscositySplitting
 Concrete strong-convergence instantiations connecting the self-adaptive anchored, constant-stepsize,
 inertial anchored, and viscosity-type forward-reflected-backward splitting methods directly to the
 variational and infinite-dimensional operator models under standard Lean axioms in Izuchukwu, Reich,
-Shehu, and Taiwo (`arXiv:2208.06871v4`, `IRST.tex`):
+Shehu, and Taiwo (`arXiv:2208.06871v1`, `IRST.tex`):
 
 1. **$\ell_1$-regularized least-squares image restoration**:
    strong convergence of anchored, inertial anchored, and inertial viscosity FRB iterates on
@@ -75,7 +75,7 @@ Shehu, and Taiwo (`arXiv:2208.06871v4`, `IRST.tex`):
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`):
 - Remark 5.7 (`IRST.tex:750-752`, strong convergence without strong monotonicity of $S$ or $T$):
   `not_isStronglyMonotoneOperator_l2SkewRot`,
   `exists_zero_inner_convexNormalCone_l2ConstraintSet`,

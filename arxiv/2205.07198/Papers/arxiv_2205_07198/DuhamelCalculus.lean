@@ -51,7 +51,7 @@ spatial differentiation for Picard iterates.
 ## Source correspondence
 
 - Remark `rem:regularity` (lines 350–361) and Section 2 integral formulas (lines 320–388) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 
@@ -303,7 +303,7 @@ private lemma rpow_add_le_add_rpow {α x y : ℝ} (hα0 : 0 < α) (hα1 : α ≤
   rw [div_self (ne_of_gt hs_pos), one_le_div (Real.rpow_pos_of_pos hs_pos α)] at hsum
   exact hsum
 
-/-- **Remark `rem:regularity`** (line 355 in `arXiv:2205.07198v3`): Hölder continuity of
+/-- **Remark `rem:regularity`** (line 355 in `arXiv:2205.07198v4`): Hölder continuity of
 `a ↦ |a|^{p - 2} a` for `1 < p < 2`:
 `||a|^{p - 2} a - |b|^{p - 2} b| ≤ 2 |a - b|^{p - 1}`. -/
 theorem rem_regularity_lt_two {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2) (a b : ℝ) :
@@ -368,7 +368,7 @@ theorem rem_regularity_lt_two {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2) (a b : ℝ) 
       _ ≤ 2 * |a - b| ^ (p - 1) := by linarith [Real.rpow_nonneg (abs_nonneg (a - b)) (p - 1)]
 
 /-- Mean-value Lipschitz estimate for `a ↦ |a|^{p - 2} a` when `p ≥ 2` (unnumbered Section 3
-estimate at `MST_arXiv3.tex:904–916`, `arXiv:2205.07198v3`):
+estimate at `MST_arXiv3.tex:904–916`, `arXiv:2205.07198v4`):
 `||a|^{p - 2} a - |b|^{p - 2} b| ≤ (p - 1) * 2^{p - 2} * (|a|^{p - 2} + |b|^{p - 2}) * |a - b|`. -/
 theorem rem_regularity_ge_two {p : ℝ} (hp : 2 ≤ p) (a b : ℝ) :
     |signedPow p a - signedPow p b| ≤

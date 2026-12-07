@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Bailleul, H. Eulry, T. Robert,
-   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v1,
+   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v2,
    https://arxiv.org/abs/2202.09628. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Total
 
 /-!
-# Existence and Multiplicity for Semilinear Stochastic Elliptic PDEs (`arXiv:2202.09628v1`)
+# Existence and Multiplicity for Semilinear Stochastic Elliptic PDEs (`arXiv:2202.09628v2`)
 
 Formalization of Section 3.4 of I. Bailleul, H. Eulry,
 and T. Robert, *Variational methods for some singular stochastic elliptic PDEs*
-(`arXiv:2202.09628v1`):
+(`arXiv:2202.09628v2`):
 finite-dimensional $L^\gamma$ lower bounds on the energy space $\mathscr{E}$, existence of a
 nontrivial weak solution via Rabinowitz's linking theorem (Theorem 12 and the relaxed lower-bound
 remark), unbounded-energy multiplicity via Bartsch's fountain theorem (Theorem 13), and the odd
@@ -47,7 +47,7 @@ power nonlinearity corollary $u |u|^\ell$ (Corollary 14).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.09628v1`), Subsection 3.4:
+- `main.tex` (`arXiv:2202.09628v2`), Subsection 3.4:
   - Theorem 12 (, lines 1048–1087): `thm_link_PDE_shifted`, `thm_link_PDE`.
   - Weaker lower-bound remark (line 1091): `thm_link_PDE_relaxed_lower_bound`.
   - Theorem 13 (, lines 1095–1131):

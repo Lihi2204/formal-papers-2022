@@ -581,10 +581,10 @@ theorem hermite_isDOrthogonal {μ : ℝ} (hμ : μ < 0) :
   rw [show (2 : ℝ) * r * (1 / 2) = r by ring] at hgam
   exact isDOrthogonal_of_eq_dualSeq (hermite_eq_dualSeq hμ).1 (hermite_eq_dualSeq hμ).2 hgam
 /-- Erroneous shifted-parameter Laguerre companion weight with `-` before `γ`. -/
-def laguerreVI2W1_bad (ν α x : ℝ) : ℝ := ν * laguerreW0 α x - (ν ^ 2 * exp (ν * x) /
+def laguerreVI2W1Bad (ν α x : ℝ) : ℝ := ν * laguerreW0 α x - (ν ^ 2 * exp (ν * x) /
     ((ν + 1) ^ (α + 1) * Gamma (α + 1))) * lowerIncompleteGamma (α + 1) ((ν + 1) * x)
-/-- Pointwise evaluation of `laguerreVI2W1_bad`. -/
-theorem laguerreVI2W1_bad_apply (ν α x : ℝ) : laguerreVI2W1_bad ν α x =
+/-- Pointwise evaluation of `laguerreVI2W1Bad`. -/
+theorem laguerreVI2W1_bad_apply (ν α x : ℝ) : laguerreVI2W1Bad ν α x =
     ν * laguerreW0 α x - (ν ^ 2 * exp (ν * x) / ((ν + 1) ^ (α + 1) * Gamma (α + 1))) *
       lowerIncompleteGamma (α + 1) ((ν + 1) * x) := by rfl
 /-- Repaired shifted-parameter Laguerre companion weight with `+` before `γ`. -/
@@ -638,23 +638,23 @@ theorem integrableOn_Ioi_pow_mul_laguerreVI2W1 {ν α : ℝ} (hν₁ : -1 < ν) 
   IntegrableOn.congr_fun (((integrableOn_Ioi_pow_mul_laguerreW0 hα n).const_mul ν).add
     (laguerreVI2Tail_prop hν₁ hν₀ hα n).1) (fun _ _ ↦ by
       dsimp only [Pi.add_apply, laguerreVI2W1, laguerreVI2Tail]; ring) measurableSet_Ioi
-/-- Moment integrability of `laguerreVI2W1_bad ν α` on `(0, ∞)`. -/
+/-- Moment integrability of `laguerreVI2W1Bad ν α` on `(0, ∞)`. -/
 theorem integrableOn_Ioi_pow_mul_laguerreVI2W1_bad {ν α : ℝ} (hν₁ : -1 < ν) (hν₀ : ν < 0)
-    (hα : 0 ≤ α) (n : ℕ) : IntegrableOn (fun x : ℝ ↦ x ^ n * laguerreVI2W1_bad ν α x) (Ioi 0) :=
+    (hα : 0 ≤ α) (n : ℕ) : IntegrableOn (fun x : ℝ ↦ x ^ n * laguerreVI2W1Bad ν α x) (Ioi 0) :=
   IntegrableOn.congr_fun (((integrableOn_Ioi_pow_mul_laguerreW0 hα n).const_mul ν).sub
     (laguerreVI2Tail_prop hν₁ hν₀ hα n).1) (fun _ _ ↦ by
-      dsimp only [Pi.sub_apply, laguerreVI2W1_bad, laguerreVI2Tail]; ring) measurableSet_Ioi
-/-- **Source erratum**: `laguerreVI2W1_bad ν α` fails the companion ODE by `-2 * ν ^ 2 * w₀`. -/
+      dsimp only [Pi.sub_apply, laguerreVI2W1Bad, laguerreVI2Tail]; ring) measurableSet_Ioi
+/-- **Source erratum**: `laguerreVI2W1Bad ν α` fails the companion ODE by `-2 * ν ^ 2 * w₀`. -/
 theorem laguerreVI2W1_bad_ode_erratum {ν α x : ℝ} (hν₁ : -1 < ν) (hν₀ : ν < 0) (hα : 0 ≤ α)
-    (hx : 0 < x) : deriv (laguerreVI2W1_bad ν α) x - ν * laguerreVI2W1_bad ν α x -
+    (hx : 0 < x) : deriv (laguerreVI2W1Bad ν α) x - ν * laguerreVI2W1Bad ν α x -
       ν * deriv (laguerreW0 α) x = -2 * ν ^ 2 * laguerreW0 α x ∧
-    deriv (laguerreVI2W1_bad ν α) x - ν * laguerreVI2W1_bad ν α x ≠ ν * deriv (laguerreW0 α) x := by
-  have hbad : HasDerivAt (laguerreVI2W1_bad ν α)
-      (ν * laguerreW0Deriv α x + ν * laguerreVI2W1_bad ν α x - 2 * ν ^ 2 * laguerreW0 α x) x :=
+    deriv (laguerreVI2W1Bad ν α) x - ν * laguerreVI2W1Bad ν α x ≠ ν * deriv (laguerreW0 α) x := by
+  have hbad : HasDerivAt (laguerreVI2W1Bad ν α)
+      (ν * laguerreW0Deriv α x + ν * laguerreVI2W1Bad ν α x - 2 * ν ^ 2 * laguerreW0 α x) x :=
     (((hasDerivAt_laguerreW0_pos α hx).const_mul ν).fun_sub
       (hasDerivAt_laguerreVI2Tail hν₁ hα hx)).congr_deriv
-      (by dsimp only [laguerreVI2W1_bad, laguerreVI2Tail]; ring)
-  have hdiff : deriv (laguerreVI2W1_bad ν α) x - ν * laguerreVI2W1_bad ν α x -
+      (by dsimp only [laguerreVI2W1Bad, laguerreVI2Tail]; ring)
+  have hdiff : deriv (laguerreVI2W1Bad ν α) x - ν * laguerreVI2W1Bad ν α x -
       ν * deriv (laguerreW0 α) x = -2 * ν ^ 2 * laguerreW0 α x := by
     rw [hbad.deriv, (hasDerivAt_laguerreW0_pos α hx).deriv]; ring
   refine ⟨hdiff, fun h ↦ ?_⟩; rw [sub_eq_zero.mpr h] at hdiff
@@ -662,19 +662,19 @@ theorem laguerreVI2W1_bad_ode_erratum {ν α x : ℝ} (hν₁ : -1 < ν) (hν₀
     simp only [laguerreW0_apply, hx.le, ↓reduceIte]
     positivity [Gamma_pos_of_pos (by linarith : 0 < α + 1)]
   nlinarith [sq_pos_of_ne_zero hν₀.ne]
-/-- **Source erratum**: `∫ x in Ioi 0, laguerreVI2W1_bad ν α x = 2 * ν ≠ 0`. -/
+/-- **Source erratum**: `∫ x in Ioi 0, laguerreVI2W1Bad ν α x = 2 * ν ≠ 0`. -/
 theorem laguerreVI2W1_bad_integral_erratum {ν α : ℝ} (hν₁ : -1 < ν) (hν₀ : ν < 0) (hα : 0 ≤ α) :
-    ∫ x in Ioi (0 : ℝ), laguerreVI2W1_bad ν α x = 2 * ν ∧
-      ∫ x in Ioi (0 : ℝ), laguerreVI2W1_bad ν α x ≠ 0 := by
-  have hint1 : IntegrableOn (laguerreVI2W1_bad ν α) (Ioi 0) := by
+    ∫ x in Ioi (0 : ℝ), laguerreVI2W1Bad ν α x = 2 * ν ∧
+      ∫ x in Ioi (0 : ℝ), laguerreVI2W1Bad ν α x ≠ 0 := by
+  have hint1 : IntegrableOn (laguerreVI2W1Bad ν α) (Ioi 0) := by
     simpa only [pow_zero, one_mul] using integrableOn_Ioi_pow_mul_laguerreVI2W1_bad hν₁ hν₀ hα 0
   have hint2 : IntegrableOn (fun x : ℝ ↦ 2 * ν * laguerreW0 α x) (Ioi 0) :=
     IntegrableOn.congr_fun ((integrableOn_Ioi_pow_mul_laguerreW0 hα 0).const_mul (2 * ν))
       (fun _ _ ↦ by simp) measurableSet_Ioi
   have hI := integral_Ioi_of_hasDerivAt_nhdsGT_zero (g := fun t ↦ -(ν⁻¹ * laguerreVI2Tail ν α t))
-    (g' := fun x ↦ laguerreVI2W1_bad ν α x - 2 * ν * laguerreW0 α x) (fun x hx ↦
+    (g' := fun x ↦ laguerreVI2W1Bad ν α x - 2 * ν * laguerreW0 α x) (fun x hx ↦
       ((((hasDerivAt_laguerreVI2Tail hν₁ hα hx).const_mul ν⁻¹).fun_neg).congr_deriv
-        (by dsimp only [laguerreVI2Tail, laguerreVI2W1_bad]; field_simp [hν₀.ne]; ring)))
+        (by dsimp only [laguerreVI2Tail, laguerreVI2W1Bad]; field_simp [hν₀.ne]; ring)))
     (hint1.fun_sub hint2) (by simpa using ((tendsto_laguerreVI2Tail_nhdsGT_zero ν α).const_mul
       ν⁻¹).neg) (by simpa using ((by simpa only [pow_zero, one_mul] using
         (laguerreVI2Tail_prop hν₁ hν₀ hα 0).2 : Tendsto (laguerreVI2Tail ν α) atTop

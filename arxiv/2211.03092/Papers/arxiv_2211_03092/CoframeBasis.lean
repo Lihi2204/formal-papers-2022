@@ -29,7 +29,7 @@ arbitrary `n`-dimensional smooth (`C^∞`) manifolds `M` modeled on `(E, H, I)`:
    with `C^∞⟮I, M; ℝ⟯`, and `castUntwisted` for `ℝ`- and `C^∞(M, ℝ)`-linear degree transport.
 2. **Smooth coframe and dual frame fields** (`SmoothCoframe`): smooth `1`-forms `ϑ^α` and smooth
    vector fields `e_α` (`α : Fin n`) satisfying Kronecker duality `e_α ⌋ ϑ^β = δ_α^β`
-   (`main.tex` `\label{2.1--6}`), inducing pointwise tangent bases on both `M` and
+   (`main.tex` Eq. (13)), inducing pointwise tangent bases on both `M` and
    `OrientationCover I M`.
 3. **All-degree `1`-form wedge-contraction**: `wedgeInteriorUntwisted` and `wedgeInteriorTwisted`
    encoding `θ ∧ (X ⌋ A)` uniformly across all degrees `k : ℕ` (vanishing in degree `0` and
@@ -37,9 +37,9 @@ arbitrary `n`-dimensional smooth (`C^∞`) manifolds `M` modeled on `(E, H, I)`:
 4. **Coframe basis expansions and top-form scalar extraction**: basis `k`-forms
    `ϑ^{α₁} ∧ ⋯ ∧ ϑ^{α_k}`, untwisted coframe expansion
    `A = (1 / k!) A_{α₁⋯α_k} ϑ^{α₁} ∧ ⋯ ∧ ϑ^{α_k}` and twisted pseudo-scalar coframe expansion
-   (`main.tex` `\label{base-express}`), plus top-form scalar extraction `topFormRatio` relative to
+   (`main.tex` Eq. (14)), plus top-form scalar extraction `topFormRatio` relative to
    any prescribed nowhere-vanishing twisted volume element `vol`.
-5. **Proposition 1 and top-form corollary** (`main.tex` `\label{2.1--7}`): proved for both
+5. **Proposition 1 and top-form corollary** (`main.tex` Eq. (16)): proved for both
 untwisted and twisted `k`-forms of every degree `k : ℕ`.
 
 ## Main declarations
@@ -64,24 +64,24 @@ untwisted and twisted `k`-forms of every degree `k : ℕ`.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.03092v1`):
-  - `\label{2.1--6}` (lines 157–159): `SmoothCoframe`, `SmoothCoframe.interior_coframe`.
-  - `\label{base-express}` (lines 162–165): `SmoothCoframe.untwistedExpansion`,
+  - Eq. (13) (lines 157–159): `SmoothCoframe`, `SmoothCoframe.interior_coframe`.
+  - Eq. (14) (lines 162–165): `SmoothCoframe.untwistedExpansion`,
     `SmoothCoframe.twistedExpansion`.
-  - Proposition 1, `\label{2.1--7}` (lines 173–177):
+  - Proposition 1, Eq. (16) (lines 173–177):
     `SmoothCoframe.interior_wedge_coframe_untwisted`,
     `SmoothCoframe.interior_wedge_coframe_twisted`.
-  - Proposition 1, `\label{2.1--8}` (lines 179–182):
+  - Proposition 1, Eq. (17) (lines 179–182):
     `SmoothCoframe.sum_coframe_wedge_interior_untwisted`,
     `SmoothCoframe.sum_coframe_wedge_interior_twisted`,
     `SmoothCoframe.sum_interior_coframe_wedge_untwisted`,
     `SmoothCoframe.sum_interior_coframe_wedge_twisted`.
-  - Top-form identity `\label{2.1--9}` (lines 193–196):
+  - Top-form identity Eq. (19) (lines 193–196):
     `SmoothCoframe.coframe_wedge_interior_top_untwisted`,
     `SmoothCoframe.coframe_wedge_interior_top_twisted`.
 
 ## Formalization Notes
 
-In introductory background equation `\label{2.1--2}` (`main.tex` line 142), the graded
+In introductory background Eq. (9) (`main.tex` line 142), the graded
 commutativity sign of exterior multiplication is printed with exponent `k + ℓ` rather than the
 standard `k * ℓ`; all proofs in the paper use `(-1)^(k * ℓ)`.
 -/
@@ -594,7 +594,7 @@ theorem isVolumeElement_iff {E H M : Type*} [NormedAddCommGroup E] [NormedSpace 
 
 /-- A smooth coframe `ϑ^α` (`α : Fin n`) and dual smooth frame `e_α` on an `n`-dimensional smooth
 manifold `M` (`Module.finrank ℝ E = n`), satisfying Kronecker duality `e_α ⌋ ϑ^β = δ_α^β`
-(`main.tex` `\label{2.1--6}`). -/
+(`main.tex` Eq. (13)). -/
 structure SmoothCoframe {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
     (M : Type*) [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] (n : ℕ) where
@@ -843,7 +843,10 @@ def coverFrameBasisAt (C : SmoothCoframe I M n) (p : OrientationCover I M) :
 theorem coverFrameBasisAt_apply (C : SmoothCoframe I M n) (p : OrientationCover I M)
     (α : Fin n) :
     C.coverFrameBasisAt p α = TwistedForm.liftVectorField (C.frame α) p := by
-  simp [coverFrameBasisAt]
+  change (basisOfLinearIndependentOfCardEqFinrank'
+    (fun β : Fin n ↦ TwistedForm.liftVectorField (C.frame β) p)
+    (C.linearIndependent_coverFrameAt p) (by simpa using C.dim_eq.symm)) α = _
+  simp
 
 /-- Extensionality of untwisted `k`-forms by evaluation on `k`-tuples of frame vectors `e_α`. -/
 theorem ext_untwisted_of_frame (C : SmoothCoframe I M n) {k : ℕ} {A B : SmoothForm I M ℝ k}
@@ -887,7 +890,7 @@ theorem eq_zero_twisted_of_gt (C : SmoothCoframe I M n) {k : ℕ} (hk : n < k)
   obtain ⟨i, j, hij, hidx⟩ := Fintype.exists_ne_map_eq_of_card_lt idx (by simpa using hk)
   exact η.toCoverForm.1 p |>.map_eq_zero_of_eq _ (by simp [hidx]) hij
 
-/-- **Proposition 1, Eq. `\label{2.1--7}` (untwisted).** For every untwisted `k`-form `A`,
+/-- **Proposition 1, Eq. (16) (untwisted).** For every untwisted `k`-form `A`,
 `e_α ⌋ (ϑ^β ∧ A) = δ_α^β A - ϑ^β ∧ (e_α ⌋ A)`. -/
 theorem interior_wedge_coframe_untwisted (C : SmoothCoframe I M n) {k : ℕ} (α β : Fin n)
     (A : SmoothForm I M ℝ k) :
@@ -896,7 +899,7 @@ theorem interior_wedge_coframe_untwisted (C : SmoothCoframe I M n) {k : ℕ} (α
         wedgeInteriorUntwisted (C.coframe β) (C.frame α) A := by
   rw [interior_wedge_oneForm_untwisted, C.eval_duality]
 
-/-- **Proposition 1, Eq. `\label{2.1--7}` (twisted).** For every twisted `k`-form `η`,
+/-- **Proposition 1, Eq. (16) (twisted).** For every twisted `k`-form `η`,
 `e_α ⌋ (ϑ^β ∧ η) = δ_α^β η - ϑ^β ∧ (e_α ⌋ η)`. -/
 theorem interior_wedge_coframe_twisted (C : SmoothCoframe I M n) {k : ℕ} (α β : Fin n)
     (η : TwistedForm I M ℝ k) :
@@ -915,15 +918,13 @@ def basisForm (C : SmoothCoframe I M n) : ∀ {k : ℕ}, (Fin k → Fin n) → S
 
 @[simp]
 theorem basisForm_zero (C : SmoothCoframe I M n) (idx : Fin 0 → Fin n) :
-    C.basisForm idx = SmoothForm.ofFunction 1 := by
-  rfl
+    C.basisForm idx = SmoothForm.ofFunction 1 := by rfl
 
 @[simp]
 theorem basisForm_succ (C : SmoothCoframe I M n) {m : ℕ} (idx : Fin (m + 1) → Fin n) :
     C.basisForm idx =
       castUntwisted (Nat.add_comm 1 m)
-        (SmoothForm.wedge (C.coframe (idx 0)) (C.basisForm (idx ∘ Fin.succ))) := by
-  rfl
+        (SmoothForm.wedge (C.coframe (idx 0)) (C.basisForm (idx ∘ Fin.succ))) := by rfl
 
 /-- Alternating contraction expansion of a basis `(m + 1)`-form along `e_α`:
 `e_α ⌋ (ϑ^{idx 0} ∧ ⋯ ∧ ϑ^{idx m}) = ∑ i, (-1)^i δ_α^{idx i} ϑ^{idx ∘ i.succAbove}`. -/
@@ -1011,7 +1012,7 @@ theorem untwistedComponent_apply (C : SmoothCoframe I M n) {k : ℕ} (A : Smooth
     rw [untwistedComponent, zeroFormEquiv_apply]
     congr 1; ext j; exact Fin.elim0 j
   | succ m ih =>
-    rw [untwistedComponent, ih]
+    rw [untwistedComponent, ih (A.interior (C.frame (idx 0))) (idx ∘ Fin.succ)]
     simp only [SmoothForm.interior_apply]
     congr 1; ext j
     refine Fin.cases rfl (fun _ ↦ rfl) j
@@ -1031,12 +1032,12 @@ theorem twistedComponent_apply (C : SmoothCoframe I M n) {k : ℕ} (η : Twisted
   | zero =>
     congr 1; ext j; exact Fin.elim0 j
   | succ m ih =>
-    rw [twistedComponent, ih]
+    rw [twistedComponent, ih (η.interior (C.frame (idx 0))) (idx ∘ Fin.succ)]
     simp only [TwistedForm.toCoverForm_interior, SmoothForm.interior_apply]
     congr 1; ext j
     refine Fin.cases rfl (fun _ ↦ rfl) j
 
-/-- **Coframe basis expansion for untwisted `k`-forms (`main.tex` `\label{base-express}`).**
+/-- **Coframe basis expansion for untwisted `k`-forms (`main.tex` Eq. (14)).**
 Every untwisted `k`-form `A` expands as
 `A = (1 / k!) ∑_{idx} A_{idx 0, …, idx (k - 1)} ϑ^{idx 0} ∧ ⋯ ∧ ϑ^{idx (k - 1)}`. -/
 theorem untwistedExpansion (C : SmoothCoframe I M n) {k : ℕ} (A : SmoothForm I M ℝ k) :
@@ -1089,7 +1090,7 @@ theorem liftUntwisted_apply_frame (C : SmoothCoframe I M n) :
     congr 1; ext j
     refine Fin.cases rfl (fun _ ↦ rfl) j
 
-/-- **Coframe basis expansion for twisted `k`-forms (`main.tex` `\label{base-express}`).**
+/-- **Coframe basis expansion for twisted `k`-forms (`main.tex` Eq. (14)).**
 Every twisted `k`-form `η` expands in the coframe basis with pseudo-scalar (twisted `0`-form)
 components `η_{idx}` as
 `η = (1 / k!) ∑_{idx} η_{idx} ∧ (ϑ^{idx 0} ∧ ⋯ ∧ ϑ^{idx (k - 1)})`. -/
@@ -1185,7 +1186,7 @@ def toCoverCoframe (C : SmoothCoframe I M n) :
     rw [SmoothForm.evalVectorField_apply, SmoothForm.degreeOneEquiv_apply_apply_vec,
       C.liftCoframe_apply_liftFrame, kroneckerFun_apply]
 
-/-- **Proposition 1, first identity of `\label{2.1--8}` (untwisted).** For every untwisted
+/-- **Proposition 1, first identity of Eq. (17) (untwisted).** For every untwisted
 `k`-form `A`, `∑ α, ϑ^α ∧ (e_α ⌋ A) = k • A`. -/
 theorem sum_coframe_wedge_interior_untwisted (C : SmoothCoframe I M n) {k : ℕ}
     (A : SmoothForm I M ℝ k) :
@@ -1226,7 +1227,7 @@ theorem sum_coframe_wedge_interior_untwisted (C : SmoothCoframe I M n) {k : ℕ}
       · intro hmem; exact absurd (Finset.mem_univ _) hmem
     simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-/-- **Proposition 1, first identity of `\label{2.1--8}` (twisted).** For every twisted `k`-form
+/-- **Proposition 1, first identity of Eq. (17) (twisted).** For every twisted `k`-form
 `η`, `∑ α, ϑ^α ∧ (e_α ⌋ η) = k • η`. -/
 theorem sum_coframe_wedge_interior_twisted (C : SmoothCoframe I M n) {k : ℕ}
     (η : TwistedForm I M ℝ k) :
@@ -1246,7 +1247,7 @@ theorem sum_coframe_wedge_interior_twisted (C : SmoothCoframe I M n) {k : ℕ}
     simp_rw [hterm]
     exact C.toCoverCoframe.sum_coframe_wedge_interior_untwisted η.toCoverForm
 
-/-- **Proposition 1, second identity of `\label{2.1--8}` (untwisted).** For every untwisted
+/-- **Proposition 1, second identity of Eq. (17) (untwisted).** For every untwisted
 `k`-form `A`, `∑ α, e_α ⌋ (ϑ^α ∧ A) = (n - k) • A`. -/
 theorem sum_interior_coframe_wedge_untwisted (C : SmoothCoframe I M n) {k : ℕ}
     (A : SmoothForm I M ℝ k) :
@@ -1258,7 +1259,7 @@ theorem sum_interior_coframe_wedge_untwisted (C : SmoothCoframe I M n) {k : ℕ}
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ,
     C.sum_coframe_wedge_interior_untwisted, sub_smul]
 
-/-- **Proposition 1, second identity of `\label{2.1--8}` (twisted).** For every twisted `k`-form
+/-- **Proposition 1, second identity of Eq. (17) (twisted).** For every twisted `k`-form
 `η`, `∑ α, e_α ⌋ (ϑ^α ∧ η) = (n - k) • η`. -/
 theorem sum_interior_coframe_wedge_twisted (C : SmoothCoframe I M n) {k : ℕ}
     (η : TwistedForm I M ℝ k) :
@@ -1270,7 +1271,7 @@ theorem sum_interior_coframe_wedge_twisted (C : SmoothCoframe I M n) {k : ℕ}
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ,
     C.sum_coframe_wedge_interior_twisted, sub_smul]
 
-/-- **Top-form identity `\label{2.1--9}` (untwisted).** For a top `n`-form `A`,
+/-- **Top-form identity Eq. (19) (untwisted).** For a top `n`-form `A`,
 `ϑ^β ∧ (e_α ⌋ A) = δ_α^β A`. -/
 theorem coframe_wedge_interior_top_untwisted (C : SmoothCoframe I M n) (α β : Fin n)
     (A : SmoothForm I M ℝ n) :
@@ -1282,7 +1283,7 @@ theorem coframe_wedge_interior_top_untwisted (C : SmoothCoframe I M n) (α β : 
   rw [htop, map_zero, SmoothForm.interior_zero] at hid
   exact (sub_eq_zero.mp hid.symm).symm
 
-/-- **Top-form identity `\label{2.1--9}` (twisted).** For a twisted top `n`-form `η`,
+/-- **Top-form identity Eq. (19) (twisted).** For a twisted top `n`-form `η`,
 `ϑ^β ∧ (e_α ⌋ η) = δ_α^β η`. -/
 theorem coframe_wedge_interior_top_twisted (C : SmoothCoframe I M n) (α β : Fin n)
     (η : TwistedForm I M ℝ n) :

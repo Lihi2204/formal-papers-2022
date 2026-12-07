@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupam Das, Z. E. Musielak, "New Role of
    Null Lagrangians in Derivation of Equations of Motion for Dynamical Systems",
-   arXiv:2210.09105 (v1), https://arxiv.org/abs/2210.09105, DOI:
+   arXiv:2210.09105 (v2), https://arxiv.org/abs/2210.09105, DOI:
    https://doi.org/10.1088/1402-4896/acbdcf. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Non-Standard Lagrangians from Null Lagrangians and Oscillator Reduction
 
 Formalization of the generalized non-standard Lagrangian construction from null Lagrangians
-(`arXiv:2210.09105v1`), its Euler–Lagrange expansion and constraint factorization, the integral
+(`arXiv:2210.09105v2`), its Euler–Lagrange expansion and constraint factorization, the integral
 relation between `F` and `G`, the constant-multiplier specialization with a force potential, the
 general gauge-function Euler–Lagrange reduction, and the oscillator ODE reduction including the
 repaired `G`-equation and counterexamples to the source's additive-constant and positivity-domain
@@ -72,12 +72,12 @@ slips.
 
 ## Source correspondence
 
-Read against `HO_rd_zm_v12.tex` (`arXiv:2210.09105v1`,
+Read against `HO_rd_zm_v12.tex` (`arXiv:2210.09105v2`,
 lines 409–565): `\label{non-standard-lagrangian}`, and `\label{G-equation}`.
 
 ## Formalization Notes
 
-* **Erratum 3 (`HO_rd_zm_v12.tex`, line 561, `arXiv:2210.09105v1`)**: Solutions of
+* **Erratum 3 (`HO_rd_zm_v12.tex`, line 561, `arXiv:2210.09105v2`)**: Solutions of
   `\label{G-equation}` (`dG/du = u / (u^2 ± 1) * G`) are stated with an additive constant
   `√(1 + u^2) + c₀` and `√(u^2 - 1) + c₀`, and the `-1` branch is claimed valid only for `u > 1`.
   For any `c₀ ≠ 0`, the additive forms fail the ODE for every `u ≠ 0` (resp. `1 < |u|`); the

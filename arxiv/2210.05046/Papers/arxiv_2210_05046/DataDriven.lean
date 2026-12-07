@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darshan Gadginmath, Vishaal Krishnan,
    Fabio Pasqualetti, "Data-Driven Feedback Linearization using the Koopman Generator",
-   arXiv:2210.05046 (v1), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
+   arXiv:2210.05046 (v2), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,50 +18,55 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 
 This module formalizes the inverse control parameterization, orthogonal Brunovsky decomposition,
 closed-form Moore–Penrose least-squares estimators, and exact recovery under complete dictionaries
-for `arXiv:2210.05046v1` under standard Lean axioms.
+for `arXiv:2210.05046v2` under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.05046».invCtrl_roundTrip_control`,
-  `Papers.«arxiv-2210.05046».recCtrl_roundTrip_control_iff`,
-  `Papers.«arxiv-2210.05046».ioflCost_eq_orthProj_add_leastSquares`: inverse control round-trip
+* `Papers.arxiv_2210_05046.invCtrl_roundTrip_control`,
+  `Papers.arxiv_2210_05046.recCtrl_roundTrip_control_iff`,
+  `Papers.arxiv_2210_05046.ioflCost_eq_orthProj_add_leastSquares`: inverse control round-trip
   identities and orthogonal Brunovsky decomposition of the input-output least-squares cost.
-* `Papers.«arxiv-2210.05046».singleStepIOFLG`, `Papers.«arxiv-2210.05046».singleStepIOFLJ`,
-  `Papers.«arxiv-2210.05046».singleStepFullStateG`,
-  `Papers.«arxiv-2210.05046».singleStepFullStateJ`,
-  `Papers.«arxiv-2210.05046».ioflCost_singleStepIOFL_le`,
-  `Papers.«arxiv-2210.05046».existsUnique_ioflCost_minimizer_minNorm`,
-  `Papers.«arxiv-2210.05046».fullStateDerivCost_singleStepFullState_le`,
-  `Papers.«arxiv-2210.05046».existsUnique_fullStateDerivCost_minimizer_minNorm`: global and
+* `Papers.arxiv_2210_05046.singleStepIOFLG`, `Papers.arxiv_2210_05046.singleStepIOFLJ`,
+  `Papers.arxiv_2210_05046.singleStepFullStateG`,
+  `Papers.arxiv_2210_05046.singleStepFullStateJ`,
+  `Papers.arxiv_2210_05046.ioflCost_singleStepIOFL_le`,
+  `Papers.arxiv_2210_05046.existsUnique_ioflCost_minimizer_minNorm`,
+  `Papers.arxiv_2210_05046.fullStateDerivCost_singleStepFullState_le`,
+  `Papers.arxiv_2210_05046.existsUnique_fullStateDerivCost_minimizer_minNorm`,
+  `Papers.arxiv_2210_05046.fullStateFiniteDiffCost_zero_at_zero`: global and
   unique minimum-norm Euclidean least-squares optimality of the single-step Moore–Penrose
-  estimators for input-output and fixed-`K` full-state feedback linearization.
-* `Papers.«arxiv-2210.05046».obsDerivDict`,
-  `Papers.«arxiv-2210.05046».obsDerivDict_mulVec_eq_stateTransform`,
-  `Papers.«arxiv-2210.05046».exact_recovery_singleStepIOFL`,
-  `Papers.«arxiv-2210.05046».exact_recovery_singleStepFullState`: dictionary of iterated Lie
+  estimators for input-output and fixed-`K` full-state feedback linearization, and trivial zero
+  minimum under unconstrained joint `(K, G, J)` minimization.
+* `Papers.arxiv_2210_05046.obsDerivDict`,
+  `Papers.arxiv_2210_05046.obsDerivDict_mulVec_eq_stateTransform`,
+  `Papers.arxiv_2210_05046.exact_recovery_singleStepIOFL`,
+  `Papers.arxiv_2210_05046.exact_recovery_singleStepFullState`,
+  `Papers.arxiv_2210_05046.exact_recovery_singleStepFullState_witness`: dictionary of iterated Lie
   derivatives and exact recovery of true feedback parameters under complete dictionaries and
   persistent excitation.
 
 ## Source correspondence
 
-* `main_2.tex` (`arXiv:2210.05046v1`):
-  - Subsection III-B (`\label{subsect:fl}`, `\label{prob:optim-main}`, `\label{prob:optim-iofl}`,
-    lines 861–952): `invCtrl_roundTrip_control`, `recCtrl_roundTrip_control_iff`,
-    `ioflCost_eq_orthProj_add_leastSquares`, `obsDerivDict`,
+* `main_2.tex` (`arXiv:2210.05046v2`):
+  - Subsection III-B (Eqs. (4)–(5), lines 861–952): `invCtrl_roundTrip_control`,
+    `recCtrl_roundTrip_control_iff`, `ioflCost_eq_orthProj_add_leastSquares`, `obsDerivDict`,
     `obsDerivDict_mulVec_eq_stateTransform`.
-  - Subsection III-B.2 & Appendix B (`\label{thm:state_io-fl}`, `\label{app:proof_lemma_io-full}`,
-    lines 992–1058, 1375–1383): `singleStepIOFLG`, `singleStepIOFLJ`, `singleStepFullStateG`,
-    `singleStepFullStateJ`, `ioflCost_singleStepIOFL_le`,
-    `existsUnique_ioflCost_minimizer_minNorm`, `fullStateDerivCost_singleStepFullState_le`,
+  - Subsection III-B.2 & Appendix B (Theorem 3.2, Eqs. (6)–(7), lines 992–1058, 1375–1383):
+    `singleStepIOFLG`, `singleStepIOFLJ`, `singleStepFullStateG`, `singleStepFullStateJ`,
+    `ioflCost_singleStepIOFL_le`, `existsUnique_ioflCost_minimizer_minNorm`,
+    `fullStateDerivCost_singleStepFullState_le`,
     `existsUnique_fullStateDerivCost_minimizer_minNorm`, `exact_recovery_singleStepIOFL`,
     `exact_recovery_singleStepFullState`.
 
 ## Formalization notes
 
-* Subsection III-B prose after `\label{prob:optim-main}` (line 925): setting `K = 0` and `G = 0`
-  with an arbitrary nonzero `J` does not minimize the objective when `(J ⬝ᵥ γ(x_t)) u_t ≠ 0`; see
-  `fullStateFiniteDiffCost_zero_KG_eq`, `fullStateFiniteDiffCost_pos_of_exists_mul_ne_zero`,
-  `fullStateFiniteDiffCost_pos_of_zero_KG_nonzero_J`, and `README.md#formalization-notes`.
+* Subsection III-B prose after Eq. (4) (line 925): setting `K = 0` and `G = 0` with an
+  arbitrary nonzero `J` does not minimize the objective when `(J ⬝ᵥ γ(x_t)) u_t ≠ 0`, while the
+  unconstrained joint minimum over `(K, G, J)` is `0` at `(0, 0, 0)`; see
+  `fullStateFiniteDiffCost_zero_at_zero`, `fullStateFiniteDiffCost_zero_KG_eq`,
+  `fullStateFiniteDiffCost_pos_of_exists_mul_ne_zero`,
+  `fullStateFiniteDiffCost_pos_of_zero_KG_nonzero_J`, `exact_recovery_singleStepFullState_witness`,
+  and `README.md#formalization-notes`.
 -/
 
 public section
@@ -566,6 +571,22 @@ theorem fullStateFiniteDiffCost_pos_of_zero_KG_nonzero_J :
     fullStateFiniteDiffCost_pos_of_exists_mul_ne_zero (by omega) D τ θ γ u J hex
   exact ⟨hD, hθ, hτ, hJ, h0, h0 ▸ hpos⟩
 
+/-- In the unconstrained joint minimization over `(K, G, J)` of `fullStateFiniteDiffCost` (Eq. (4),
+`main_2.tex:907-915`), `(0, 0, 0)` always achieves cost `0` and is therefore a global minimizer,
+explaining why Theorem 3.2(a) treats `K` as fixed (or constrained nonzero). -/
+theorem fullStateFiniteDiffCost_zero_at_zero {r M k N : ℕ}
+    (D : Fin (N + 1) → Matrix (Fin r) (Fin M) ℝ) (τ : ℝ) (θ γ : Fin N → Fin k → ℝ)
+    (u : Fin N → ℝ) :
+    fullStateFiniteDiffCost D τ θ γ u 0 0 0 = 0 ∧
+      ∀ (K : Fin M → ℝ) (G J : Fin k → ℝ),
+        fullStateFiniteDiffCost D τ θ γ u 0 0 0 ≤ fullStateFiniteDiffCost D τ θ γ u K G J := by
+  have hzero : fullStateFiniteDiffCost D τ θ γ u 0 0 0 = 0 := by
+    rw [fullStateFiniteDiffCost_apply]
+    simp [mulVec_zero, zero_dotProduct]
+  refine ⟨hzero, fun K G J ↦ ?_⟩
+  rw [hzero, fullStateFiniteDiffCost_apply]
+  exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 end SingleStepOptimality
 
 /-! ### 3. Exact model-based recovery under complete dictionaries -/
@@ -704,6 +725,66 @@ theorem exact_recovery_singleStepFullState {r M k N : ℕ} (hr : 1 ≤ r)
   rw [fullStateDerivCost_eq_ioflCost, singleStepFullStateG_def, singleStepFullStateJ_def,
     singleStepFullState_def]
   exact exact_recovery_singleStepIOFL hr hmat hPE
+
+/-- Non-degenerate `r = 2, M = 2, k = 2, N = 4` witness satisfying every hypothesis of
+`exact_recovery_singleStepFullState` with nonzero `K`, `G_star`, `J_star`, `D`, `Θ`, `Γ`, and
+`u`. -/
+theorem exact_recovery_singleStepFullState_witness :
+    let D : Fin 4 → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
+    let Θ : Matrix (Fin 2) (Fin 4) ℝ := Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0]]
+    let Γ : Matrix (Fin 2) (Fin 4) ℝ := Matrix.of ![![0, 0, 1, 0], ![0, 0, 0, 1]]
+    let u : Fin 4 → ℝ := ![1, 2, -1, 2]
+    let K : Fin 2 → ℝ := ![1, -1]
+    let G_star : Fin 2 → ℝ := ![2, 3]
+    let J_star : Fin 2 → ℝ := ![-1, 4]
+    let dD : Fin 4 → Matrix (Fin 2) (Fin 2) ℝ := fun t ↦
+      Matrix.of ![![-1, 0], ![G_star ⬝ᵥ (fun i ↦ Θ i t) + (J_star ⬝ᵥ fun j ↦ Γ j t) * u t, 0]]
+    K ≠ 0 ∧ G_star ≠ 0 ∧ J_star ≠ 0 ∧
+      (∀ t : Fin 4, dD t *ᵥ K - brunovskyA 2 *ᵥ (D t *ᵥ K) =
+        (G_star ⬝ᵥ (fun i ↦ Θ i t) + (J_star ⬝ᵥ fun j ↦ Γ j t) * u t) • brunovskyBVec 2) ∧
+      Function.Injective (ioflRegressor Θ Γ u).vecMul ∧
+      fullStateDerivCost D dD Θ Γ u K G_star J_star = 0 ∧
+      singleStepFullStateG D dD K Θ Γ u = G_star ∧
+      singleStepFullStateJ D dD K Θ Γ u = J_star := by
+  intro D Θ Γ u K G_star J_star dD
+  have hK : K ≠ 0 := fun h ↦ by
+    have h0 := congrFun h 0
+    norm_num [K] at h0
+  have hG : G_star ≠ 0 := fun h ↦ by
+    have h0 := congrFun h 0
+    norm_num [G_star] at h0
+  have hJ : J_star ≠ 0 := fun h ↦ by
+    have h0 := congrFun h 0
+    norm_num [J_star] at h0
+  have hdata : ∀ t : Fin 4, dD t *ᵥ K - brunovskyA 2 *ᵥ (D t *ᵥ K) =
+      (G_star ⬝ᵥ (fun i ↦ Θ i t) + (J_star ⬝ᵥ fun j ↦ Γ j t) * u t) • brunovskyBVec 2 := by
+    intro t
+    ext i
+    fin_cases i
+    · simp [dD, D, K, mulVec, dotProduct, brunovskyA_apply, brunovskyBVec_apply]
+    · simp [dD, D, K, mulVec, dotProduct, brunovskyA_apply, brunovskyBVec_apply]
+  have hPE : Function.Injective (ioflRegressor Θ Γ u).vecMul := by
+    intro v₁ v₂ hv
+    have heval (t : Fin 4) : (v₁ ᵥ* ioflRegressor Θ Γ u) t = (v₂ ᵥ* ioflRegressor Θ Γ u) t :=
+      congrFun hv t
+    have h0 : v₁ (Sum.inl 0) = v₂ (Sum.inl 0) := by
+      simpa [vecMul, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two, Θ, Γ, u] using heval 0
+    have h1 : v₁ (Sum.inl 1) = v₂ (Sum.inl 1) := by
+      simpa [vecMul, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two, Θ, Γ, u] using heval 1
+    have h2 : v₁ (Sum.inr 0) = v₂ (Sum.inr 0) := by
+      simpa [vecMul, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two, Θ, Γ, u] using heval 2
+    have h3 : v₁ (Sum.inr 1) = v₂ (Sum.inr 1) := by
+      simpa [vecMul, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two, Θ, Γ, u] using heval 3
+    ext x
+    rcases x with i | j
+    · fin_cases i
+      · exact h0
+      · exact h1
+    · fin_cases j
+      · exact h2
+      · exact h3
+  obtain ⟨hc, hg, hj⟩ := exact_recovery_singleStepFullState (by decide : 1 ≤ 2) hdata hPE
+  exact ⟨hK, hG, hJ, hdata, hPE, hc, hg, hj⟩
 
 end CompleteDictionaryRecovery
 

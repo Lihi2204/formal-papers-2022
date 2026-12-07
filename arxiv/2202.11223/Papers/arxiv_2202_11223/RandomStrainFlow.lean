@@ -69,12 +69,12 @@ Gaussian process"* (`arXiv:2202.11223v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 6.2, Equations  and
+- Section 6.2, Equations (49) and (50)
   (`MomentClosure.tex` lines 600–614): `strainAdvectionOp`, `whiteNoiseMomentOp_strainFlow2D`,
   `strainMomentOp1D`, `whiteNoiseMomentOp_strainFlow2D_fst`.
 - Section 6.2, Black–Scholes reduction (`MomentClosure.tex` lines 615–621):
   `blackScholesPDEOp`, `blackScholesPDEOp_exp_strain_iff`, `blackScholes_callValue_strain_witness`.
-- Section 6.2, `arsinh` transformation and Equation
+- Section 6.2, `arsinh` transformation (Equation (52)) and Equation (53)
   (`MomentClosure.tex` lines 623–634): `strainArsinhCoord`, `strainArsinhCoord_eq_integral`,
   `strainMomentOp1D_comp_strainArsinhCoord`, `strainMeanLineSol`,
   `deriv_strainMeanLineSol_eq_strainMomentOp1D`, `tendsto_integral_strainMeanLineSol_mul`.
@@ -535,7 +535,7 @@ theorem strainMomentOp1D_comp_strainArsinhCoord {κ g : ℝ} (hκ : 0 < κ) (hg 
 
 /-- Exact mean line-source solution
 $\Psi_1(x, t) = \frac{1}{2 \sqrt{\pi \kappa t}} \exp\!\left(-\frac{z(x)^2}{4 t}\right)$
-(`MomentClosure.tex` line 632, ). -/
+(`MomentClosure.tex` line 632, Equation (53)). -/
 def strainMeanLineSol (κ g x t : ℝ) : ℝ :=
   (1 / (2 * Real.sqrt (Real.pi * κ * t))) * Real.exp (-(strainArsinhCoord κ g x) ^ 2 / (4 * t))
 

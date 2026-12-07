@@ -44,7 +44,7 @@ whenever $2 r_0 \le C^{1/q}$ (Theorem 13).
   Theorem 13.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Metric Set Topology
 open scoped RealInnerProductSpace
@@ -119,7 +119,7 @@ theorem not_mem_activePts_of_cutoffObj_lt_mul_card_farPts {q C : ℝ} (hq : 0 < 
     a ∉ activePts q C A ξ := by
   intro ha
   have hle := mul_card_farPts_le_cutoffObj hq hC (A := A) (mem_activePts_iff.mp ha).2
-  have hopt := hξ x
+  have hopt := (mem_cutoffOptSol_iff ..).mp hξ x
   linarith
 
 /-- Lemma 8, candidate-ball pruning: if $f_C(x, \mathcal{A}) < C \cdot |A'|$
@@ -150,7 +150,7 @@ theorem no_candidateBall_optSol_of_cutoffObj_lt_mul_card_farPts {q C : ℝ} (hq 
     exact_mod_cast Finset.card_le_card (hfar_c.trans hconst_sub)
   have hlb : C * (farPts q C A a).card ≤ cutoffObj q C A ξ :=
     (mul_le_mul_of_nonneg_left hcard hC).trans (mul_card_constPts_le_cutoffObj q C A ξ)
-  have hopt := hξ x
+  have hopt := (mem_cutoffOptSol_iff ..).mp hξ x
   linarith
 
 end FarPoints
@@ -249,9 +249,10 @@ theorem convexHullLocalization_innerProduct {E : Type*} [NormedAddCommGroup E]
   rw [mem_optSol_iff]
   intro y
   have hp_le_ξ : barycenterObj q B p ≤ barycenterObj q B ξ := by
+    rw [barycenterObj_def, barycenterObj_def]
     refine Finset.sum_le_sum fun b hb ↦ ?_
     exact Real.rpow_le_rpow dist_nonneg (hp_dist b (subset_convexHull ℝ _ hb)) hq.le
-  exact hp_le_ξ.trans (hξ y)
+  exact hp_le_ξ.trans ((mem_optSol_iff ..).mp hξ y)
 
 /-- Concrete instantiation of `(conv)` on $\mathbb{R}$ for all $q > 0$. -/
 theorem convexHullLocalization_real {q : ℝ} (hq : 0 < q) (A : Finset ℝ) :
@@ -387,7 +388,7 @@ theorem exists_ballLocalization_smallestBallRadius [ProperSpace X] [Nonempty X] 
     have h0 : BallLocalization q (∅ : Finset X) x₀ 0 := by
       refine ⟨le_rfl, fun B hB ↦ ?_⟩
       rw [Finset.subset_empty.mp hB]
-      exact ⟨x₀, fun _ ↦ by simp, mem_closedBall_self le_rfl⟩
+      exact ⟨x₀, (mem_optSol_iff ..).mpr fun _ ↦ by simp, mem_closedBall_self le_rfl⟩
     have hr₀ : smallestBallRadius q (∅ : Finset X) = 0 :=
       le_antisymm (smallestBallRadius_le_of_ballLocalization h0)
         (smallestBallRadius_nonneg hq ∅)
@@ -459,7 +460,8 @@ theorem exists_ballLocalization_smallestBallRadius [ProperSpace X] [Nonempty X] 
           Tendsto (fun k ↦ barycenterObj q B (ξn (φ k) Bp)) atTop
             (𝓝 (barycenterObj q B (ξ₀ Bp))) :=
         (hcont.tendsto _).comp (hξn_lim Bp)
-      exact le_of_tendsto hlim_lhs (Eventually.of_forall fun k ↦ (hξn_spec (φ k) Bp).1 y)
+      exact le_of_tendsto hlim_lhs
+        (Eventually.of_forall fun k ↦ (mem_optSol_iff ..).mp (hξn_spec (φ k) Bp).1 y)
     · rw [mem_closedBall]
       have hdist_lim :
           Tendsto (fun k ↦ dist (ξn (φ k) Bp) (xn (φ k))) atTop (𝓝 (dist (ξ₀ Bp) x₀)) :=

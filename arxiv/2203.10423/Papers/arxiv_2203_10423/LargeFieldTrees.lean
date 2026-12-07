@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thang Pham, Steven Senger, Dung The Tran,
-   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v1),
+   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v3),
    https://arxiv.org/abs/2203.10423. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module proves the large-set pinned nonzero distance bound and the inductive pinned-tree
 edge-length vector theorems over finite fields of odd characteristic and prime fields from
-Pham–Senger–Tran (`arXiv:2203.10423v1`), completely under standard Lean axioms via the
+Pham–Senger–Tran (`arXiv:2203.10423v3`), completely under standard Lean axioms via the
 Hanson–Lund–Roche-Newton planar bisector energy estimate and weighted Vinh point–line incidence
 inequality.
 
@@ -49,7 +49,7 @@ inequality.
 
 ## Source correspondence
 
-- `arXiv:2203.10423v1` (`main.tex`):
+- `arXiv:2203.10423v3` (`main.tex`):
   - Lemma 2.3 (`\label{bigsize}`, lines 178–222): `lemma_2_3_large_size_finite_field`,
     `lemma_2_3_large_size`.
   - Theorem 3.2 (`\label{techPP}`, lines 302–304):

@@ -17,7 +17,7 @@ public import Papers.arxiv_2209_04664.SubdifferentialProj
 # General-Domain Subdifferential of the $S$-Fitzpatrick Function (Theorem 14)
 
 This module establishes the general (possibly lower-dimensional domain) case of Theorem 14
-(`\label{th:14}`, `\eqref{eq:30}`) of Kramkov and Sîrbu (`arXiv:2209.04664v1`, Appendix B):
+(`\label{th:14}`, `\eqref{eq:30}`) of Kramkov and Sîrbu (`arXiv:2209.04664v3`, Appendix B):
 
 - `closure_convexHull_image_sProj_add_normalCone_subset_subdiff`: establishes the inclusion
   $$\overline{\mathrm{conv}}\{S P_G(y)\} +

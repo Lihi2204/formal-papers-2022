@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2204.11299v1`: *Extensions of the Schur majorisation inequalities*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Source paper**: Rajendra Bhatia and Rajesh Sharma, *Extensions of the Schur majorisation inequalities*, Linear Algebra and its Applications (2022), `arXiv:2204.11299v1` (`main.tex`).
 - **Lean version**: `v4.36.0` (`module` system).
 - **Umbrella target**: `Papers.arxiv_2204_11299` ([`Papers/arxiv_2204_11299.lean`](Papers/arxiv_2204_11299/)).

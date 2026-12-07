@@ -39,9 +39,9 @@ whether two convex octahedra are affinely equivalent using their natural develop
 
 ## Source correspondence
 
-* `alex_hs80.tex` (, lines 66–96): definitions of octahedron, diagonal, convex
+* `alex_hs80.tex` (Section 2, lines 66–96): definitions of octahedron, diagonal, convex
   octahedron, and natural development.
-* `alex_hs80.tex` (, , lines 164–180, 193–195): special vertex
+* `alex_hs80.tex` (Section 3, Fig. 1, lines 164–180, 193–195): special vertex
   enumeration and affine equivalence of octahedra.
 
 ## Formalization Notes

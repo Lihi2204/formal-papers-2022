@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darshan Gadginmath, Vishaal Krishnan,
    Fabio Pasqualetti, "Data-Driven Feedback Linearization using the Koopman Generator",
-   arXiv:2210.05046 (v1), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
+   arXiv:2210.05046 (v2), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,31 +17,31 @@ public import Papers.arxiv_2210_05046.Defs
 
 This module formalizes the Gauss–Seidel alternating gradient-descent algorithm (Algorithm 1, KGFL),
 explicit partial Fréchet derivatives, fixed-point stationarity, and convex partial optimality over
-`(G, J)` for `arXiv:2210.05046v1` under standard Lean axioms.
+`(G, J)` for `arXiv:2210.05046v2` under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.05046».kgflResidual`, `Papers.«arxiv-2210.05046».kgflGradK`,
-  `Papers.«arxiv-2210.05046».kgflGradG`, `Papers.«arxiv-2210.05046».kgflGradJ`: samplewise
+* `Papers.arxiv_2210_05046.kgflResidual`, `Papers.arxiv_2210_05046.kgflGradK`,
+  `Papers.arxiv_2210_05046.kgflGradG`, `Papers.arxiv_2210_05046.kgflGradJ`: samplewise
   Brunovsky residual and partial gradients of `fullStateDerivCost` with respect to `K`, `G`, and
   `J`.
-* `Papers.«arxiv-2210.05046».hasFDerivAt_fullStateDerivCost_K`,
-  `Papers.«arxiv-2210.05046».fderiv_fullStateDerivCost_K_apply`,
-  `Papers.«arxiv-2210.05046».hasFDerivAt_fullStateDerivCost_G`,
-  `Papers.«arxiv-2210.05046».fderiv_fullStateDerivCost_G_apply`,
-  `Papers.«arxiv-2210.05046».hasFDerivAt_fullStateDerivCost_J`,
-  `Papers.«arxiv-2210.05046».fderiv_fullStateDerivCost_J_apply`: partial Fréchet derivatives of
+* `Papers.arxiv_2210_05046.hasFDerivAt_fullStateDerivCost_K`,
+  `Papers.arxiv_2210_05046.fderiv_fullStateDerivCost_K_apply`,
+  `Papers.arxiv_2210_05046.hasFDerivAt_fullStateDerivCost_G`,
+  `Papers.arxiv_2210_05046.fderiv_fullStateDerivCost_G_apply`,
+  `Papers.arxiv_2210_05046.hasFDerivAt_fullStateDerivCost_J`,
+  `Papers.arxiv_2210_05046.fderiv_fullStateDerivCost_J_apply`: partial Fréchet derivatives of
   `fullStateDerivCost` and their directional evaluations.
-* `Papers.«arxiv-2210.05046».kgflStep`, `Papers.«arxiv-2210.05046».kgflIter`,
-  `Papers.«arxiv-2210.05046».kgfl_fixedPoint_iff_grad_eq_zero`,
-  `Papers.«arxiv-2210.05046».kgflGradGJ_eq_zero_iff_minimizes`: Gauss–Seidel alternating gradient
+* `Papers.arxiv_2210_05046.kgflStep`, `Papers.arxiv_2210_05046.kgflIter`,
+  `Papers.arxiv_2210_05046.kgfl_fixedPoint_iff_grad_eq_zero`,
+  `Papers.arxiv_2210_05046.kgflGradGJ_eq_zero_iff_minimizes`: Gauss–Seidel alternating gradient
   step, multi-step iterates, fixed-point stationarity equivalence, and exact global partial
   minimization over `(G, J)`.
 
 ## Source correspondence
 
-* `main_2.tex` (`arXiv:2210.05046v1`):
-  - Subsection III-B.1 (`\label{algo:datadriven}`, lines 961–985): `kgflResidual`, `kgflGradK`,
+* `main_2.tex` (`arXiv:2210.05046v2`):
+  - Subsection III-B.1 (Algorithm 1, KGFL, lines 961–985): `kgflResidual`, `kgflGradK`,
     `kgflGradG`, `kgflGradJ`, `hasFDerivAt_fullStateDerivCost_K`,
     `fderiv_fullStateDerivCost_K_apply`, `hasFDerivAt_fullStateDerivCost_G`,
     `fderiv_fullStateDerivCost_G_apply`, `hasFDerivAt_fullStateDerivCost_J`,

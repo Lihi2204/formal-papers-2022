@@ -1,5 +1,7 @@
 # Berezansky–Braverman (`arXiv:2206.05792`) in Lean 4
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Leonid Berezansky and Elena Braverman, *"Exponential stability for a system of second and first order delay differential equations"*, *Applied Mathematics Letters* 132 (2022), paper #108127, under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external `megatheorem` axioms, and zero open-conjecture axioms.
 
 All formalization declarations reside in `namespace Papers.arxiv_2206_05792` (`Papers/arxiv_2206_05792.lean` and `Papers/arxiv_2206_05792/*.lean`), built on canonical carriers and general reusable theory from `Mathlib`, `TauCeti`, and `PaperLib`.
@@ -67,7 +69,7 @@ counterexamples or adjusted formulations committed in `Papers/arxiv_2206_05792/`
 - **Title**: *Exponential stability for a system of second and first order delay differential equations*
 - **Author(s)**: Leonid Berezansky, Elena Braverman
 - **Copyright**: Copyright © 2022 Leonid Berezansky, Elena Braverman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.05792 (`arXiv:2206.05792`); DOI: https://doi.org/10.1016/j.aml.2022.108127; *Applied Mathematics Letters*, Volume 132 (October 2022), paper #108127
+- **Source**: https://arxiv.org/abs/2206.05792 (`arXiv:2206.05792v1`); DOI: https://doi.org/10.1016/j.aml.2022.108127; *Applied Mathematics Letters*, Volume 132 (October 2022), paper #108127
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

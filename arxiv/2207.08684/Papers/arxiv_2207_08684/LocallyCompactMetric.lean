@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_08684.PreIntegration
 /-!
 # Pre-Integration Space of a Locally Compact Metric Space
 
-This module formalizes Theorem `thm: intlcms` from Section 8 of Petrakis and Zeuner,
+This module formalizes Theorem 8.3 from Section 8 of Petrakis and Zeuner,
 *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*:
 the canonical metric inequality `(x ≢ y ↔ 0 < dist x y)`, locally compact metric spaces
 with a modulus of local compactness, the space `SuppFun` of functions with compact support
@@ -50,22 +50,22 @@ that `lcmsPreIntegrationSpace` does not satisfy `PreIntegrationSpace.UnrepairedP
 
 ## Source correspondence
 
-`main.tex` (Section 8, lines 3314–3367):
-- Modulus of local compactness and `C^{supp}(X)` (lines 3319–3339):
+`PetrakisZeuner.tex` (Section 8, lines 2487–2535):
+- Modulus of local compactness and `C^{supp}(X)` (lines 2487–2513):
   `metricSetoid`, `metricInequality`, `LocallyCompactModulusSpace`, `SuppFun`,
   `suppFun_vanish_of_notMem`, `exists_sep_iff_infDist_pos`,
   `SuppFun.uniformContinuousOn_of_isBounded`, `cutoffBall`, `suppPartialFun`,
   `suppPartialFunFamily`.
-- `\label{thm: intlcms}` (lines 3344–3366): `lcmsPreIntegrationSpace`.
+- Theorem 8.3 (lines 2516–2535): `lcmsPreIntegrationSpace`.
 
 ## Formalization Notes
 
-Because `def: preintspace` in the source omits the non-negativity hypothesis on the sequence
-`κ : ℕ+ → I` in `(PIS_5)`, `thm: intlcms` fails `PreIntegrationSpace.UnrepairedPIS5` even for a
-two-point Dirac-sum measure `μ f = f 0 + f 1` on `ℝ` (`lcms_unrepaired_pis5_false`).
+Because Definition 8.2 (`PetrakisZeuner.tex:2449-2456`) omits the non-negativity hypothesis on the
+sequence `κ : ℕ+ → I` in `(PIS_5)`, Theorem 8.3 fails `PreIntegrationSpace.UnrepairedPIS5` even for
+a two-point Dirac-sum measure `μ f = f 0 + f 1` on `ℝ` (`lcms_unrepaired_pis5_false`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -76,12 +76,12 @@ universe u
 /-! ### 1. Canonical Metric Inequality -/
 
 /-- The equality setoid on a metric space `X`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def metricSetoid (X : Type u) : Setoid X :=
   eqSetoid X
 
 /-- The canonical metric inequality `0 < dist x y` on `(X, metricSetoid X)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def metricInequality (X : Type u) [MetricSpace X] : @Inequality X (metricSetoid X) :=
   @Inequality.mk X (metricSetoid X)
     { p : X × X | 0 < dist p.1 p.2 }
@@ -409,7 +409,7 @@ instance instAddCommMonoid : AddCommMonoid (SuppFun L) where
   | @insert a s ha ih => simp [Finset.sum_insert ha, ih]
 
 /-- Pointwise absolute value `|f|` on `SuppFun L`. -/
-def abs (f : SuppFun L) : SuppFun L where
+@[expose] def abs (f : SuppFun L) : SuppFun L where
   toFun x := |f x|
   uniformContinuousOn_ball n := by
     exact uniformContinuousOn_comp_lipschitz1 abs_abs_sub_abs_le_abs_sub
@@ -427,7 +427,7 @@ def abs (f : SuppFun L) : SuppFun L where
 @[simp] lemma coe_abs (f : SuppFun L) : (f.abs : X → ℝ) = fun x ↦ |f x| := rfl
 
 /-- Pointwise truncation `min (f x) 1` on `SuppFun L`. -/
-def cutOne (f : SuppFun L) : SuppFun L where
+@[expose] def cutOne (f : SuppFun L) : SuppFun L where
   toFun x := min (f x) 1
   uniformContinuousOn_ball n := by
     exact uniformContinuousOn_comp_lipschitz1
@@ -450,9 +450,9 @@ end Basic
 
 end SuppFun
 
-/-- Constructive continuous cutoff function on `L`, equal to `1` on `{x | dist x L.base ≤ R}`,
+/-- Explicit continuous cutoff function on `L`, equal to `1` on `{x | dist x L.base ≤ R}`,
 bounded in `[0, 1]`, and supported in `L.cpt (L.modulus (R + 2))`. -/
-def cutoffBall {X : Type u} [MetricSpace X] (L : LocallyCompactModulusSpace X) (R : ℕ) :
+@[expose] def cutoffBall {X : Type u} [MetricSpace X] (L : LocallyCompactModulusSpace X) (R : ℕ) :
     SuppFun L where
   toFun x := max 0 (min 1 ((R + 1 : ℝ) - dist x L.base))
   uniformContinuousOn_ball _ := by
@@ -496,13 +496,13 @@ def cutoffBall {X : Type u} [MetricSpace X] (L : LocallyCompactModulusSpace X) (
 lemma cutoffBall_nonneg {X : Type u} [MetricSpace X]
     (L : LocallyCompactModulusSpace X) (R : ℕ) (x : X) :
     0 ≤ cutoffBall L R x :=
-  le_max_left _ _
+  le_max_left (0 : ℝ) (min 1 ((R + 1 : ℝ) - dist x L.base))
 
 /-- `cutoffBall L R` is everywhere bounded above by `1`. -/
 lemma cutoffBall_le_one {X : Type u} [MetricSpace X]
     (L : LocallyCompactModulusSpace X) (R : ℕ) (x : X) :
     cutoffBall L R x ≤ 1 :=
-  max_le zero_le_one (min_le_left _ _)
+  max_le zero_le_one (min_le_left 1 ((R + 1 : ℝ) - dist x L.base))
 
 /-- `cutoffBall L R` equals `1` on `{x | dist x L.base ≤ R}`. -/
 lemma cutoffBall_eq_one {X : Type u} [MetricSpace X]
@@ -532,12 +532,12 @@ lemma cutoffBall_eq_zero_of_notMem {X : Type u} [MetricSpace X]
   exact hx (L.ball_subset (R + 2)
     (show dist x L.base ≤ ((R + 2 : ℕ) : ℝ) by push_cast; linarith))
 
-/-! ### 3. Partial Function Family and Pre-Integration Space (`thm: intlcms`) -/
+/-! ### 3. Partial Function Family and Pre-Integration Space (Theorem 8.3) -/
 
 section PreIntegrationConstruction
 
 /-- View `f : SuppFun L` as a total real-valued `PartialFun` over `(X, metricSetoid X)`. -/
-def suppPartialFun {X : Type u} [MetricSpace X] (L : LocallyCompactModulusSpace X)
+@[expose] def suppPartialFun {X : Type u} [MetricSpace X] (L : LocallyCompactModulusSpace X)
     (f : SuppFun L) : @PartialFun.{u, u, 0} X ℝ (metricSetoid X) _ :=
   @PartialFun.mk X ℝ (metricSetoid X) _
     (@BishopSubset.univ X (metricSetoid X))
@@ -563,18 +563,19 @@ theorem suppPartialFun_isSE {X : Type u} [MetricSpace X]
     (L : LocallyCompactModulusSpace X) (f : SuppFun L) :
     @PartialFun.IsStronglyExtensional X ℝ (metricSetoid X) _
       (metricInequality X) _ (suppPartialFun L f) := by
+  let _ := L.base
   rw [@PartialFun.isStronglyExtensional_iff X ℝ (metricSetoid X) _ (metricInequality X) _]
   intro a b hab
+  change f a ≢ f b at hab
+  rw [real_neq_iff] at hab
   let xa : X := a
   let xb : X := b
-  change f xa ≢ f xb at hab
-  rw [real_neq_iff] at hab
   change @Neq X (metricSetoid X) (metricInequality X) xa xb
   rw [metric_neq_iff]
   exact fun h ↦ hab (congrArg f h)
 
 /-- The `SuppFun L`-indexed family `Supp(X, ℝ)` of total strongly extensional partial functions. -/
-def suppPartialFunFamily {X : Type u} [MetricSpace X] (L : LocallyCompactModulusSpace X) :
+@[expose] def suppPartialFunFamily {X : Type u} [MetricSpace X] (L : LocallyCompactModulusSpace X) :
     @PartialFunFamily.{u, u, u, 0} (SuppFun L) X ℝ
       (eqSetoid (SuppFun L)) (metricSetoid X) _ :=
   @PartialFunFamily.mk (SuppFun L) X ℝ (eqSetoid (SuppFun L)) (metricSetoid X) _
@@ -675,9 +676,9 @@ private def natEquivPNat : ℕ ≃ ℕ+ where
   left_inv n := by simp [PNat.natPred]
   right_inv n := Subtype.ext (Nat.sub_add_cancel n.pos)
 
-/-- Theorem `thm: intlcms`: a positive, non-zero linear functional `μ` on `SuppFun L` induces a
+/-- Theorem 8.3: a positive, non-zero linear functional `μ` on `SuppFun L` induces a
 `PreIntegrationSpace` over `(X, metricSetoid X, metricInequality X)`. -/
-noncomputable def lcmsPreIntegrationSpace {X : Type u} [MetricSpace X]
+@[expose] noncomputable def lcmsPreIntegrationSpace {X : Type u} [MetricSpace X]
     (L : LocallyCompactModulusSpace X) (μ : SuppFun L → ℝ)
     (hlin_add : ∀ f g : SuppFun L, μ (f + g) = μ f + μ g)
     (hlin_smul : ∀ (a : ℝ) (f : SuppFun L), μ (a • f) = a * μ f)
@@ -957,7 +958,7 @@ end PreIntegrationConstruction
 
 /-- The canonical locally compact metric space with modulus on `ℝ`, using basepoint `0` and
 compact intervals `[-n, n]`. -/
-def realLCMS : LocallyCompactModulusSpace ℝ where
+@[expose] def realLCMS : LocallyCompactModulusSpace ℝ where
   base := 0
   cpt n := Set.Icc (-(n : ℝ)) (n : ℝ)
   isCompact_cpt _ := isCompact_Icc

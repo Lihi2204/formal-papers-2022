@@ -1,10 +1,12 @@
 # OptiRica: Towards an Efficient Optimizing Horn Solver (`arXiv:2211.12229`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All mathematical definitions, monotonicity/downward-closedness properties, and worked optimization
 examples in Hossein Hojjat and Philipp Rümmer, *OptiRica: Towards an Efficient Optimizing Horn
-Solver* (`arXiv:2211.12229`, EPTCS 373, 2022, pp. 35–43) are formalized with the following
+Solver* (`arXiv:2211.12229v1`, EPTCS 373, 2022, pp. 35–43) are formalized with the following
 clarifications and modeling choices:
 
 - **Section 3.1, Definition 3 & downward-closedness (`main.tex`, lines 242–244 & 266–267)**:

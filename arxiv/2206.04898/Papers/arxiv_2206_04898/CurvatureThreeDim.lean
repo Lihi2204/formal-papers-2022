@@ -51,7 +51,7 @@ Blair–Koufogiorgos–Sharma constancy and flatness results (Lemma 3.2, `484.te
   `Papers.arxiv_2206_04898.curvatureTensor_eq_zero_of_trace_lOp_eq_zero_at`: Lemma 3.2.
 
 ## Source correspondence
-- `484.tex` (`arXiv:2206.04898v1`):
+- `484.tex` (`arXiv:2206.04898v2`):
   - Section 2 (`484.tex:100-108`):
     `curvatureTensor_eq_of_ricciCommutesPhi`, `ricciOperator_eq_of_ricciCommutesPhi`,
     `ricciTensor_eq_of_ricciCommutesPhi`.

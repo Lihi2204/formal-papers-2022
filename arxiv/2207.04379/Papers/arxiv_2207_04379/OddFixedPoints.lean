@@ -11,13 +11,14 @@ module
    authors or copyright holders is implied. See README.md. -/
 
 public import Papers.arxiv_2207_04379.OddDepressedCubic
+public import Papers.arxiv_2207_04379.OperatorEquations
 
 import TauCeti.NumberTheory.Padics.PadicIntegers
 
 /-!
 # Classification of Fixed Points of the $p$-adic Hard-Core Operator ($p \ge 5$)
 
-This module formalizes §3.1 (Case $p > 3$, Lemma 2 `\label{existsol}` and Theorem 3 `\label{N1}`)
+This module formalizes §3.1 (Case $p > 3$, Lemma 2 and Theorem 3)
 of `arXiv:2207.04379v1` for the $p$-adic Hard-Core operator
 $F_\lambda : C_0(\mathbb{N}, \mathbb{Q}_p) \to C_0(\mathbb{N}, \mathbb{Q}_p)$:
 
@@ -43,8 +44,8 @@ $F_\lambda : C_0(\mathbb{N}, \mathbb{Q}_p) \to C_0(\mathbb{N}, \mathbb{Q}_p)$:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2207.04379v1`):
-  - §3.1, Lemma 2 (`\label{existsol}`, lines 292–298): `exists_hcDepressedCubic_odd_iff`.
-  - §3.1, Theorem 3 (`\label{N1}`, lines 305–322): `natCard_fixedPointSet_of_five_le`.
+  - §3.1, Lemma 2 (lines 292–298): `exists_hcDepressedCubic_odd_iff`.
+  - §3.1, Theorem 3 (lines 305–322): `natCard_fixedPointSet_of_five_le`.
 
 ## Source formalization notes
 
@@ -52,7 +53,7 @@ $F_\lambda : C_0(\mathbb{N}, \mathbb{Q}_p) \to C_0(\mathbb{N}, \mathbb{Q}_p)$:
   of $\bar{D}_0 = -4 a_0^3 - 27 b_0^2 \pmod p$ (`cubicUnitDiscMod`), witnessed over
   $\mathbb{Q}_5$ at $\lambda = (79/27) e_0$ by
   `depressedCubic_five_seventyNine_div_twentySeven_counterexample`.
-- In Theorem 3 (`\label{N1}`, line 310), the degenerate discriminant branch
+- In Theorem 3 (line 310), the degenerate discriminant branch
   $|\theta + 2/27|_p = 1, D = 0$ is listed with fixed-point count $3$, whereas when
   $\theta \neq 0$ (`b = \theta + 2/27 \neq 0`) the equation $t^3 - t/3 = \theta + 2/27$ has one
   double root and one simple root (`2` fixed points, witnessed at $\lambda = (-4/27) e_0$ by

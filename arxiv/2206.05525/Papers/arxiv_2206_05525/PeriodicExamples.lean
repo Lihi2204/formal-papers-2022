@@ -23,7 +23,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 
 Formalizes Section 1 (`G_∞(H)`, `lines 81–83`), Section 3 ( minimality
 disproof, `line 192`), and Section 5.2 (`p = 2, 3, 4` recurrence examples, `lines 485–531`) of
-`main.tex` (`arXiv:2206.05525v1`) under standard Lean axioms. All
+`main.tex` (`arXiv:2206.05525v2`) under standard Lean axioms. All
 declarations live in `namespace Papers.arxiv_2206_05525`:
 
 1. **Subgroups `G_∞(H)`**: `Papers.arxiv_2206_05525.subgroupOfLinear` modeling
@@ -73,7 +73,7 @@ declarations live in `namespace Papers.arxiv_2206_05525`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.05525v1`): Section 1 (`lines 81–83`),
+* `main.tex` (`arXiv:2206.05525v2`): Section 1 (`lines 81–83`),
   Section 3 (`(ii)`, ), Section 5.1, and Section 5.2 (, `lines 485–531`).
 
 ## Formalization notes

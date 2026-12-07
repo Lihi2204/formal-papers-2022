@@ -18,7 +18,7 @@ public import Mathlib.Data.Finset.Card
 
 This module formalizes Subsections 5.2–5.6 of Sophia Knight, Pavel Naumov, Qi Shi, and
 Vigasan Suntharraj, *"Truth Set Algebra: A New Way to Prove Undefinability"*
-(`arXiv:2208.04422v1`), establishing the remaining connective undefinability theorems for
+(`arXiv:2208.04422v2`), establishing the remaining connective undefinability theorems for
 three-valued logic via fuzzy truth set algebra:
 
 1. **Expressive power of Kleene's implication (`diagramA`–`diagramR`, `familyS`)**: the 18
@@ -73,7 +73,7 @@ three-valued logic via fuzzy truth set algebra:
 
 ## Source correspondence
 
-All anchors refer to `main.tex` (`arXiv:2208.04422v1`):
+All anchors refer to `main.tex` (`arXiv:2208.04422v2`):
 - Subsection 5.2 (lines 652–722), Figure 10, Table 1,  (Lemma 17),  (Lemma 18),
    (Theorem 9): `diagramA`–`diagramR`, `familyS`,
   `table1Index`, `fuzzyKimp_mem_familyS`, `PropFormula₃.UsesOnlyKimp`, and

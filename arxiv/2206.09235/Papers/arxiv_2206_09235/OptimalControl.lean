@@ -23,12 +23,14 @@ standard Lean axioms).
 
 * `Papers.arxiv_2206_09235.QMPSelector`, `Papers.arxiv_2206_09235.IsQuasiMarkovPolicy`,
   `Papers.arxiv_2206_09235.IsReachableQuasiMarkovPolicy`, `Papers.arxiv_2206_09235.qmpBelief`,
-  `Papers.arxiv_2206_09235.qmpPolicy`: quasi-Markov decision selectors and canonically generated
-  belief-feedback policies (`recBelief_qmpPolicy`, `isReachableQuasiMarkovPolicy_qmpPolicy`).
+  `Papers.arxiv_2206_09235.qmpPolicy`, `Papers.arxiv_2206_09235.globalQMPPolicy`: quasi-Markov
+  decision selectors and canonically generated belief-feedback policies
+  (`isReachableQuasiMarkovPolicy_qmpPolicy`, `isQuasiMarkovPolicy_globalQMPPolicy`).
 * `Papers.arxiv_2206_09235.bellmanVal`, `Papers.arxiv_2206_09235.bellmanActionObj`,
   `Papers.arxiv_2206_09235.optQMPSelector`, `Papers.arxiv_2206_09235.optPolicy`,
-  `Papers.arxiv_2206_09235.mdpPolicyValue_ge_bellmanVal`,
+  `Papers.arxiv_2206_09235.optGlobalPolicy`, `Papers.arxiv_2206_09235.mdpPolicyValue_ge_bellmanVal`,
   `Papers.arxiv_2206_09235.mdpPolicyValue_optPolicy_eq_bellmanVal`,
+  `Papers.arxiv_2206_09235.mdpPolicyValue_optGlobalPolicy_eq_bellmanVal`,
   `Papers.arxiv_2206_09235.isLeast_mdpPolicyValue_of_isRecursiveWithOperators`,
   `Papers.arxiv_2206_09235.exists_bellman_solution_of_isRecursiveDynamicFilter`: general
   recursive risk-averse Bellman equations and optimality verification.
@@ -42,11 +44,12 @@ standard Lean axioms).
 ## Formalization Notes
 
 * Without the positivity assumption $P^\pi(\widehat H_t = h_t) > 0$ from Section 2,
-  `posteriorBelief` agrees with `recBelief` on reachable histories (`historyProb ≠ 0`); we provide
-  both reachable (`IsReachableQuasiMarkovPolicy`) and global (`IsQuasiMarkovPolicy`) formulations
-  while proving dynamic programming verification unconditionally via support locality
-  (`HasSupportPropertyMap`).
-* In `\label{thm:RA}`, the display index range writes $t = T - 1, \dots, 1$ after setting
+  `posteriorBelief` agrees with `recBelief` on reachable histories (`historyProb ≠ 0`).
+  `globalQMPPolicy` (and `optGlobalPolicy`) uses `posteriorBelief` recursively across all
+  histories, satisfying `IsQuasiMarkovPolicy` globally while agreeing with `qmpPolicy`
+  (`optPolicy`) on all reachable histories; under global positivity, `qmpPolicy` itself satisfies
+  `IsQuasiMarkovPolicy` (`isQuasiMarkovPolicy_qmpPolicy_of_pos`).
+* In Theorem 5.6, the display index range writes $t = T - 1, \dots, 1$ after setting
   $v^*_{T+1}(x) = V^*(x)$; extending the transition risk family by $\sigma_T = 0$ with $V^* = 0$
   unifies all stages $t = 1, \dots, T$ (`bellmanActionObj_eq_extTransitionMap`).
 -/
@@ -210,6 +213,107 @@ theorem isReachableQuasiMarkovPolicy_qmpPolicy {T : ℕ} (K : TransitionLaw X U 
   ⟨φ, fun t h hpos ↦ by
     rw [qmpPolicy_apply, posteriorBelief_eq_recBelief (Set.mem_Icc.mp t.2).1 hpos,
       recBelief_qmpPolicy]⟩
+
+/-- Under the global positivity assumption `historyProb ≠ 0`, `qmpPolicy K φ ξ₁` satisfies
+`IsQuasiMarkovPolicy`. -/
+theorem isQuasiMarkovPolicy_qmpPolicy_of_pos {T : ℕ} (K : TransitionLaw X U Θ)
+    (φ : QMPSelector X U Θ T) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ)
+    (hpos : ∀ (t : Set.Icc 1 T) (h : StateHistory X t.val),
+      historyProb K (qmpPolicy K φ ξ₁) hT x₁ ξ₁ (Set.mem_Icc.mp t.2).2 h ≠ 0) :
+    IsQuasiMarkovPolicy K hT x₁ ξ₁ (qmpPolicy K φ ξ₁) :=
+  let ⟨φ', hφ'⟩ := isReachableQuasiMarkovPolicy_qmpPolicy K φ hT x₁ ξ₁
+  ⟨φ', fun t h ↦ hφ' t h (hpos t h)⟩
+
+private def globalQMPPrefix {T : ℕ} (K : TransitionLaw X U Θ) (φ : QMPSelector X U Θ T)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) : ℕ → Policy X U T
+  | 0 => fun t h ↦ φ t (currentState (Set.mem_Icc.mp t.2).1 h) ξ₁
+  | n + 1 => fun t h ↦
+      if t.val = n + 1 then
+        φ t (currentState (Set.mem_Icc.mp t.2).1 h)
+          (posteriorBelief K (globalQMPPrefix K φ hT x₁ ξ₁ n) hT x₁ ξ₁
+            (Set.mem_Icc.mp t.2).2 h)
+      else globalQMPPrefix K φ hT x₁ ξ₁ n t h
+
+private theorem globalQMPPrefix_eq_of_le {T : ℕ} (K : TransitionLaw X U Θ)
+    (φ : QMPSelector X U Θ T) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ)
+    {n m : ℕ} (hnm : n ≤ m) {t : Set.Icc 1 T} (htn : t.val ≤ n) (h : StateHistory X t.val) :
+    globalQMPPrefix K φ hT x₁ ξ₁ m t h = globalQMPPrefix K φ hT x₁ ξ₁ n t h := by
+  induction m, hnm using Nat.le_induction with
+  | base => rfl
+  | succ k hk ih =>
+    have hne : t.val ≠ k + 1 := by omega
+    dsimp only [globalQMPPrefix]
+    rw [ite_eq_right hne, ih]
+
+/-- Globally quasi-Markov policy `π^*` generated recursively from `φ : QMPSelector X U Θ T` and
+prior `ξ₁` using `posteriorBelief` at every state history `h_t`, agreeing with `qmpPolicy K φ ξ₁`
+on all reachable histories (`historyProb ≠ 0`). -/
+def globalQMPPolicy {T : ℕ} (K : TransitionLaw X U Θ) (φ : QMPSelector X U Θ T)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) : Policy X U T :=
+  globalQMPPrefix K φ hT x₁ ξ₁ T
+
+@[simp, grind =] theorem globalQMPPolicy_apply {T : ℕ} (K : TransitionLaw X U Θ)
+    (φ : QMPSelector X U Θ T) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ)
+    (t : Set.Icc 1 T) (h : StateHistory X t.val) :
+    globalQMPPolicy K φ hT x₁ ξ₁ t h =
+      φ t (currentState (Set.mem_Icc.mp t.2).1 h)
+        (posteriorBelief K (globalQMPPolicy K φ hT x₁ ξ₁) hT x₁ ξ₁
+          (Set.mem_Icc.mp t.2).2 h) := by
+  obtain ⟨ht₁, htT⟩ := Set.mem_Icc.mp t.2
+  rw [globalQMPPolicy, globalQMPPrefix_eq_of_le K φ hT x₁ ξ₁ htT le_rfl h]
+  have ht_pos : t.val = (t.val - 1) + 1 := by omega
+  conv_lhs => rw [ht_pos]; dsimp only [globalQMPPrefix]; rw [ite_eq_left ht_pos]
+  congr 1
+  refine (posteriorBelief_congr ht₁ htT h fun s hs₁ hst ↦ ?_).symm
+  exact globalQMPPrefix_eq_of_le K φ hT x₁ ξ₁ ((Nat.sub_le t.val 1).trans htT)
+    (Nat.le_pred_of_lt hst) _
+
+/-- For any decision selector `φ`, `globalQMPPolicy K φ hT x₁ ξ₁` satisfies global
+`IsQuasiMarkovPolicy` with witness `φ`. -/
+theorem isQuasiMarkovPolicy_globalQMPPolicy {T : ℕ} (K : TransitionLaw X U Θ)
+    (φ : QMPSelector X U Θ T) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    IsQuasiMarkovPolicy K hT x₁ ξ₁ (globalQMPPolicy K φ hT x₁ ξ₁) :=
+  ⟨φ, fun t h ↦ globalQMPPolicy_apply K φ hT x₁ ξ₁ t h⟩
+
+/-- If `φ` takes values in `U_adm t x`, then `globalQMPPolicy K φ hT x₁ ξ₁` is admissible. -/
+theorem isAdmissiblePolicy_globalQMPPolicy {T : ℕ} {U_adm : Set.Icc 1 T → X → Set U}
+    (K : TransitionLaw X U Θ) {φ : QMPSelector X U Θ T} (hT : 1 ≤ T) (x₁ : X)
+    (ξ₁ : ProbabilityMeasure Θ)
+    (hφ : ∀ (t : Set.Icc 1 T) (x : X) (ξ : ProbabilityMeasure Θ), φ t x ξ ∈ U_adm t x) :
+    IsAdmissiblePolicy U_adm (globalQMPPolicy K φ hT x₁ ξ₁) :=
+  (isAdmissiblePolicy_iff U_adm _).mpr fun t h ↦ by
+    rw [globalQMPPolicy_apply]; exact hφ t _ _
+
+private theorem recBelief_globalQMPPolicy_eq_qmpBelief {t T : ℕ} (K : TransitionLaw X U Θ)
+    (φ : QMPSelector X U Θ T) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ)
+    (ht₁ : 1 ≤ t) (htT : t ≤ T) (h : StateHistory X t)
+    (hpos : historyProb K (globalQMPPolicy K φ hT x₁ ξ₁) hT x₁ ξ₁ htT h ≠ 0) :
+    recBelief K (globalQMPPolicy K φ hT x₁ ξ₁) ξ₁ ht₁ htT h =
+      qmpBelief K φ ξ₁ ht₁ htT h := by
+  induction t, ht₁ using Nat.le_induction with
+  | base => rw [recBelief_one, qmpBelief_one]
+  | succ s hs₁ ih =>
+    have hh : h = snocHistory (prefixHistory (Nat.le_succ s) h)
+        (currentState (Nat.le_add_left 1 s) h) := (snocHistory_prefixHistory_currentState h).symm
+    have hpos_snoc : historyProb K (globalQMPPolicy K φ hT x₁ ξ₁) hT x₁ ξ₁ htT
+        (snocHistory (prefixHistory (Nat.le_succ s) h)
+          (currentState (Nat.le_add_left 1 s) h)) ≠ 0 := hh ▸ hpos
+    have hpos_p := (history_and_denom_ne_zero_of_snocHistory_ne_zero hs₁ htT hpos_snoc).1
+    have ihp := ih (Nat.le_of_succ_le htT) (prefixHistory (Nat.le_succ s) h) hpos_p
+    conv_lhs => rw [hh, recBelief_snocHistory hs₁ htT]
+    conv_rhs => rw [hh, qmpBelief_snocHistory K φ ξ₁ hs₁ htT]
+    rw [ihp, globalQMPPolicy_apply, posteriorBelief_eq_recBelief hs₁ hpos_p, ihp, qmpPolicy_apply]
+
+/-- On every reachable history (`historyProb ≠ 0`), `globalQMPPolicy` agrees with `qmpPolicy`. -/
+theorem globalQMPPolicy_eq_qmpPolicy_of_ne_zero {T : ℕ} (K : TransitionLaw X U Θ)
+    (φ : QMPSelector X U Θ T) (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ)
+    (t : Set.Icc 1 T) (h : StateHistory X t.val)
+    (hpos : historyProb K (globalQMPPolicy K φ hT x₁ ξ₁) hT x₁ ξ₁
+      (Set.mem_Icc.mp t.2).2 h ≠ 0) :
+    globalQMPPolicy K φ hT x₁ ξ₁ t h = qmpPolicy K φ ξ₁ t h := by
+  rw [globalQMPPolicy_apply, qmpPolicy_apply,
+    posteriorBelief_eq_recBelief (Set.mem_Icc.mp t.2).1 hpos,
+    recBelief_globalQMPPolicy_eq_qmpBelief K φ hT x₁ ξ₁ _ _ h hpos]
 
 end QuasiMarkovPolicies
 
@@ -514,6 +618,40 @@ theorem isReachableQuasiMarkovPolicy_optPolicy {T : ℕ} (K : TransitionLaw X U 
     IsReachableQuasiMarkovPolicy K hT x₁ ξ₁ (optPolicy K U_adm hU c ρHat σ ξ₁) :=
   isReachableQuasiMarkovPolicy_qmpPolicy K (optQMPSelector K U_adm hU c ρHat σ) hT x₁ ξ₁
 
+/-- Globally quasi-Markov optimal policy `π^*` generated from `optQMPSelector` using
+`posteriorBelief` at every state history. -/
+def optGlobalPolicy {T : ℕ} (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ t x, (U_adm t x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ)
+    (ρHat : Set.Icc 1 T → MarginalRiskMap Θ) (σ : Set.Ico 1 T → Θ → TransitionRiskMap X)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) : Policy X U T :=
+  globalQMPPolicy K (optQMPSelector K U_adm hU c ρHat σ) hT x₁ ξ₁
+
+theorem optGlobalPolicy_def {T : ℕ} (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ t x, (U_adm t x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ)
+    (ρHat : Set.Icc 1 T → MarginalRiskMap Θ) (σ : Set.Ico 1 T → Θ → TransitionRiskMap X)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁ =
+      globalQMPPolicy K (optQMPSelector K U_adm hU c ρHat σ) hT x₁ ξ₁ :=
+  (rfl)
+
+/-- The globally quasi-Markov Bellman greedy policy `optGlobalPolicy` is admissible. -/
+theorem isAdmissiblePolicy_optGlobalPolicy {T : ℕ} (K : TransitionLaw X U Θ)
+    (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
+    (c : Set.Icc 1 T → X → U → Θ → ℝ) (ρHat : Set.Icc 1 T → MarginalRiskMap Θ)
+    (σ : Set.Ico 1 T → Θ → TransitionRiskMap X) (hT : 1 ≤ T) (x₁ : X)
+    (ξ₁ : ProbabilityMeasure Θ) :
+    IsAdmissiblePolicy U_adm (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁) :=
+  isAdmissiblePolicy_globalQMPPolicy K hT x₁ ξ₁ (optQMPSelector_mem K U_adm hU c ρHat σ)
+
+/-- `optGlobalPolicy` satisfies global `IsQuasiMarkovPolicy`. -/
+theorem isQuasiMarkovPolicy_optGlobalPolicy {T : ℕ} (K : TransitionLaw X U Θ)
+    (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
+    (c : Set.Icc 1 T → X → U → Θ → ℝ) (ρHat : Set.Icc 1 T → MarginalRiskMap Θ)
+    (σ : Set.Ico 1 T → Θ → TransitionRiskMap X) (hT : 1 ≤ T) (x₁ : X)
+    (ξ₁ : ProbabilityMeasure Θ) :
+    IsQuasiMarkovPolicy K hT x₁ ξ₁ (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁) :=
+  isQuasiMarkovPolicy_globalQMPPolicy K (optQMPSelector K U_adm hU c ρHat σ) hT x₁ ξ₁
+
 private theorem bellmanVal_le_mdpPolicyValue_aux {T : ℕ} {ρ : DynamicRiskFilter X Θ T}
     {ρHat : Set.Icc 1 T → MarginalRiskMap Θ} {σ : Set.Ico 1 T → Θ → TransitionRiskMap X}
     {K : TransitionLaw X U Θ} {U_adm : Set.Icc 1 T → X → Set U}
@@ -600,14 +738,17 @@ private theorem mdpPolicyValue_optPolicy_eq_aux {T : ℕ} {ρ : DynamicRiskFilte
                 ⟨s + 1, Set.mem_Icc.mpr ⟨Nat.le_add_left 1 s, hs⟩⟩ (snocHistory h x'))
               (nextStepLawTheta K π hs θ h))
           (posteriorBelief K π hT x₁ ξ₁ hs.le h))
+    (πStar : Policy X U T)
+    (hact_all : ∀ (t : Set.Icc 1 T) (h : StateHistory X t.val),
+      historyProb K πStar hT x₁ ξ₁ (Set.mem_Icc.mp t.2).2 h ≠ 0 →
+      πStar t h = optQMPSelector K U_adm hU c ρHat σ t
+        (currentState (Set.mem_Icc.mp t.2).1 h)
+        (posteriorBelief K πStar hT x₁ ξ₁ (Set.mem_Icc.mp t.2).2 h))
     (t : Set.Icc 1 T) (h : StateHistory X t.val)
-    (hpos : historyProb K (optPolicy K U_adm hU c ρHat σ ξ₁) hT x₁ ξ₁
-      (Set.mem_Icc.mp t.2).2 h ≠ 0) :
-    mdpPolicyValue ρ K c (optPolicy K U_adm hU c ρHat σ ξ₁) hT x₁ ξ₁ t h =
+    (hpos : historyProb K πStar hT x₁ ξ₁ (Set.mem_Icc.mp t.2).2 h ≠ 0) :
+    mdpPolicyValue ρ K c πStar hT x₁ ξ₁ t h =
       bellmanVal K U_adm hU c ρHat σ t (currentState (Set.mem_Icc.mp t.2).1 h)
-        (posteriorBelief K (optPolicy K U_adm hU c ρHat σ ξ₁) hT x₁ ξ₁
-          (Set.mem_Icc.mp t.2).2 h) := by
-  let πStar := optPolicy K U_adm hU c ρHat σ ξ₁
+        (posteriorBelief K πStar hT x₁ ξ₁ (Set.mem_Icc.mp t.2).2 h) := by
   rcases t with ⟨s, hs_mem⟩
   obtain ⟨hs₁, hsT⟩ := Set.mem_Icc.mp hs_mem
   induction hk : T - s generalizing s with
@@ -616,23 +757,14 @@ private theorem mdpPolicyValue_optPolicy_eq_aux {T : ℕ} {ρ : DynamicRiskFilte
     subst hs_eq
     have hmem_eq : hs_mem = Set.mem_Icc.mpr ⟨hT, le_rfl⟩ := Subsingleton.elim _ _
     subst hmem_eq
-    have hact : πStar ⟨s, Set.mem_Icc.mpr ⟨hT, le_rfl⟩⟩ h =
-        optQMPSelector K U_adm hU c ρHat σ ⟨s, Set.mem_Icc.mpr ⟨hT, le_rfl⟩⟩
-          (currentState hT h) (posteriorBelief K πStar hT x₁ ξ₁ le_rfl h) :=
-      congrArg (optQMPSelector K U_adm hU c ρHat σ _ _)
-        ((recBelief_qmpPolicy K _ ξ₁ _ _ h).symm.trans (posteriorBelief_eq_recBelief hT hpos).symm)
+    have hact := hact_all ⟨s, Set.mem_Icc.mpr ⟨hT, le_rfl⟩⟩ h hpos
     rw [hT_eq πStar h hpos, hact, ← bellmanActionObj_terminal K U_adm hU c ρHat σ hT,
       bellmanActionObj_optQMPSelector]
   | succ k ih =>
     have hs : s < T := by omega
     have hmem_eq : hs_mem = Set.mem_Icc.mpr ⟨hs₁, hs.le⟩ := Subsingleton.elim _ _
     subst hmem_eq
-    have hact : πStar ⟨s, Set.mem_Icc.mpr ⟨hs₁, hs.le⟩⟩ h =
-        optQMPSelector K U_adm hU c ρHat σ ⟨s, Set.mem_Icc.mpr ⟨hs₁, hs.le⟩⟩
-          (currentState hs₁ h) (posteriorBelief K πStar hT x₁ ξ₁ hs.le h) :=
-      congrArg (optQMPSelector K U_adm hU c ρHat σ _ _)
-        ((recBelief_qmpPolicy K _ ξ₁ _ _ h).symm.trans
-          (posteriorBelief_eq_recBelief hs₁ hpos).symm)
+    have hact := hact_all ⟨s, Set.mem_Icc.mpr ⟨hs₁, hs.le⟩⟩ h hpos
     rw [hlt_eq πStar hs₁ hs h hpos,
       ← bellmanActionObj_optQMPSelector K U_adm hU c ρHat σ ⟨s, Set.mem_Icc.mpr ⟨hs₁, hs.le⟩⟩
         (currentState hs₁ h) (posteriorBelief K πStar hT x₁ ξ₁ hs.le h),
@@ -681,7 +813,34 @@ theorem mdpPolicyValue_optPolicy_eq_bellmanVal {T : ℕ} {ρ : DynamicRiskFilter
           (Set.mem_Icc.mp t.2).2 h) :=
   let ⟨hρHat, hσ, _, hT_eq, hlt_eq⟩ := isRecursiveWithOperators_iff.mp hrec
   mdpPolicyValue_optPolicy_eq_aux hU (fun i ↦ (hρHat i).2.2.2) (fun j θ ↦ (hσ j θ).2.2)
-    hT_eq hlt_eq t h hpos
+    hT_eq hlt_eq (optPolicy K U_adm hU c ρHat σ ξ₁)
+    (fun s hs hp ↦ by
+      rw [optPolicy_def] at hp ⊢
+      rw [qmpPolicy_apply, posteriorBelief_eq_recBelief (Set.mem_Icc.mp s.2).1 hp,
+        recBelief_qmpPolicy])
+    t h hpos
+
+/-- Backward dynamic programming attainment for `optGlobalPolicy`: under
+`IsRecursiveWithOperators`, `optGlobalPolicy` attains `bellmanVal` at every reachable history
+`h`. -/
+theorem mdpPolicyValue_optGlobalPolicy_eq_bellmanVal {T : ℕ} {ρ : DynamicRiskFilter X Θ T}
+    {ρHat : Set.Icc 1 T → MarginalRiskMap Θ} {σ : Set.Ico 1 T → Θ → TransitionRiskMap X}
+    {K : TransitionLaw X U Θ} {U_adm : Set.Icc 1 T → X → Set U}
+    (hU : ∀ t x, (U_adm t x).Nonempty) {c : Set.Icc 1 T → X → U → Θ → ℝ}
+    {hT : 1 ≤ T} {x₁ : X} {ξ₁ : ProbabilityMeasure Θ}
+    (hrec : IsRecursiveWithOperators ρ ρHat σ K c hT x₁ ξ₁) (t : Set.Icc 1 T)
+    (h : StateHistory X t.val)
+    (hpos : historyProb K (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁) hT x₁ ξ₁
+      (Set.mem_Icc.mp t.2).2 h ≠ 0) :
+    mdpPolicyValue ρ K c (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁) hT x₁ ξ₁ t h =
+      bellmanVal K U_adm hU c ρHat σ t (currentState (Set.mem_Icc.mp t.2).1 h)
+        (posteriorBelief K (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁) hT x₁ ξ₁
+          (Set.mem_Icc.mp t.2).2 h) :=
+  let ⟨hρHat, hσ, _, hT_eq, hlt_eq⟩ := isRecursiveWithOperators_iff.mp hrec
+  mdpPolicyValue_optPolicy_eq_aux hU (fun i ↦ (hρHat i).2.2.2) (fun j θ ↦ (hσ j θ).2.2)
+    hT_eq hlt_eq (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁)
+    (fun s hs _ ↦ globalQMPPolicy_apply K _ hT x₁ ξ₁ s hs)
+    t h hpos
 
 /-- Operator-explicit optimality verification at stage `1`: `optPolicy` is admissible,
 quasi-Markov on reachable histories, and minimizes `v_1^π(h_1)` over all admissible policies with
@@ -721,9 +880,50 @@ theorem isLeast_mdpPolicyValue_of_isRecursiveWithOperators {T : ℕ}
       mdpPolicyValue_optPolicy_eq_bellmanVal hU hrec t₁ (singletonHistory x₁) h1
   exact ⟨hadm, hlb, heq, ⟨⟨_, hadm, heq⟩, by rintro _ ⟨π, hπ, rfl⟩; exact hlb π hπ⟩⟩
 
+/-- Operator-explicit optimality verification at stage `1` for `optGlobalPolicy`: admissible,
+globally quasi-Markov, and minimizes `v_1^π(h_1)` over all admissible policies with optimal value
+`bellmanVal ... 1 x₁ ξ₁`. -/
+theorem isLeast_mdpPolicyValue_of_isRecursiveWithOperators_global {T : ℕ}
+    {ρ : DynamicRiskFilter X Θ T} {ρHat : Set.Icc 1 T → MarginalRiskMap Θ}
+    {σ : Set.Ico 1 T → Θ → TransitionRiskMap X} {K : TransitionLaw X U Θ}
+    {U_adm : Set.Icc 1 T → X → Set U} (hU : ∀ t x, (U_adm t x).Nonempty)
+    {c : Set.Icc 1 T → X → U → Θ → ℝ} {hT : 1 ≤ T} {x₁ : X} {ξ₁ : ProbabilityMeasure Θ}
+    (hrec : IsRecursiveWithOperators ρ ρHat σ K c hT x₁ ξ₁) :
+    let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
+    let π_star := optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁
+    IsAdmissiblePolicy U_adm π_star ∧
+      IsQuasiMarkovPolicy K hT x₁ ξ₁ π_star ∧
+      (∀ π, IsAdmissiblePolicy U_adm π →
+        bellmanVal K U_adm hU c ρHat σ t₁ x₁ ξ₁ ≤
+          mdpPolicyValue ρ K c π hT x₁ ξ₁ t₁ (singletonHistory x₁)) ∧
+      mdpPolicyValue ρ K c π_star hT x₁ ξ₁ t₁
+        (singletonHistory x₁) = bellmanVal K U_adm hU c ρHat σ t₁ x₁ ξ₁ ∧
+      IsLeast ((fun π ↦ mdpPolicyValue ρ K c π hT x₁ ξ₁ t₁
+          (singletonHistory x₁)) '' {π | IsAdmissiblePolicy U_adm π})
+        (bellmanVal K U_adm hU c ρHat σ t₁ x₁ ξ₁) := by
+  dsimp only
+  let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
+  let π_star := optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁
+  have hadm := isAdmissiblePolicy_optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁
+  have hqmp := isQuasiMarkovPolicy_optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁
+  have hlb : ∀ π, IsAdmissiblePolicy U_adm π →
+      bellmanVal K U_adm hU c ρHat σ t₁ x₁ ξ₁ ≤
+        mdpPolicyValue ρ K c π hT x₁ ξ₁ t₁ (singletonHistory x₁) := fun π hπ ↦ by
+    have h1 : historyProb K π hT x₁ ξ₁ hT (singletonHistory x₁) ≠ 0 := by
+      rw [bayesianPathLaw_singletonHistory]; exact one_ne_zero
+    simpa only [currentState_singletonHistory, posteriorBelief_singletonHistory] using
+      mdpPolicyValue_ge_bellmanVal hU hrec hπ t₁ (singletonHistory x₁) h1
+  have heq : mdpPolicyValue ρ K c π_star hT x₁ ξ₁ t₁ (singletonHistory x₁) =
+      bellmanVal K U_adm hU c ρHat σ t₁ x₁ ξ₁ := by
+    have h1 : historyProb K π_star hT x₁ ξ₁ hT (singletonHistory x₁) ≠ 0 := by
+      rw [bayesianPathLaw_singletonHistory]; exact one_ne_zero
+    simpa only [currentState_singletonHistory, posteriorBelief_singletonHistory] using
+      mdpPolicyValue_optGlobalPolicy_eq_bellmanVal hU hrec t₁ (singletonHistory x₁) h1
+  exact ⟨hadm, hqmp, hlb, heq, ⟨⟨_, hadm, heq⟩, by rintro _ ⟨π, hπ, rfl⟩; exact hlb π hπ⟩⟩
+
 /-- General recursive risk-averse control solution: for any recursive dynamic risk filter `ρ`,
 there exist marginal and transition risk operators `(ρHat, σ)` whose Bellman value `bellmanVal`
-and greedy quasi-Markov policy `optPolicy` solve `min_{π ∈ Π} v_1^π(h_1)`. -/
+and greedy globally quasi-Markov policy `optGlobalPolicy` solve `min_{π ∈ Π} v_1^π(h_1)`. -/
 theorem exists_bellman_solution_of_isRecursiveDynamicFilter {T : ℕ}
     {ρ : DynamicRiskFilter X Θ T} {K : TransitionLaw X U Θ}
     {U_adm : Set.Icc 1 T → X → Set U} (hU : ∀ t x, (U_adm t x).Nonempty)
@@ -732,17 +932,17 @@ theorem exists_bellman_solution_of_isRecursiveDynamicFilter {T : ℕ}
     let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
     ∃ (ρHat : Set.Icc 1 T → MarginalRiskMap Θ) (σ : Set.Ico 1 T → Θ → TransitionRiskMap X),
       IsRecursiveWithOperators ρ ρHat σ K c hT x₁ ξ₁ ∧
-      IsAdmissiblePolicy U_adm (optPolicy K U_adm hU c ρHat σ ξ₁) ∧
-      IsReachableQuasiMarkovPolicy K hT x₁ ξ₁ (optPolicy K U_adm hU c ρHat σ ξ₁) ∧
-      mdpPolicyValue ρ K c (optPolicy K U_adm hU c ρHat σ ξ₁) hT x₁ ξ₁ t₁
+      IsAdmissiblePolicy U_adm (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁) ∧
+      IsQuasiMarkovPolicy K hT x₁ ξ₁ (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁) ∧
+      mdpPolicyValue ρ K c (optGlobalPolicy K U_adm hU c ρHat σ hT x₁ ξ₁) hT x₁ ξ₁ t₁
         (singletonHistory x₁) = bellmanVal K U_adm hU c ρHat σ t₁ x₁ ξ₁ ∧
       IsLeast ((fun π ↦ mdpPolicyValue ρ K c π hT x₁ ξ₁ t₁
           (singletonHistory x₁)) '' {π | IsAdmissiblePolicy U_adm π})
         (bellmanVal K U_adm hU c ρHat σ t₁ x₁ ξ₁) := by
   obtain ⟨ρHat, σ, hrec⟩ := isRecursiveDynamicFilter_iff.mp hρ
-  obtain ⟨hadm, _, heq, hleast⟩ := isLeast_mdpPolicyValue_of_isRecursiveWithOperators hU hrec
-  exact ⟨ρHat, σ, hrec, hadm,
-    isReachableQuasiMarkovPolicy_optPolicy K U_adm hU c ρHat σ hT x₁ ξ₁, heq, hleast⟩
+  obtain ⟨hadm, hqmp, _, heq, hleast⟩ :=
+    isLeast_mdpPolicyValue_of_isRecursiveWithOperators_global hU hrec
+  exact ⟨ρHat, σ, hrec, hadm, hqmp, heq, hleast⟩
 
 /-- Unconstrained specialization (`U_adm = fun _ _ ↦ Set.univ`, `[Nonempty U]`) of the general
 recursive dynamic programming verification theorem over all policies `π : Policy X U T`. -/
@@ -753,10 +953,12 @@ theorem exists_unconstrained_bellman_solution_of_isRecursiveDynamicFilter [Nonem
     let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
     ∃ (ρHat : Set.Icc 1 T → MarginalRiskMap Θ) (σ : Set.Ico 1 T → Θ → TransitionRiskMap X),
       IsRecursiveWithOperators ρ ρHat σ K c hT x₁ ξ₁ ∧
-      IsReachableQuasiMarkovPolicy K hT x₁ ξ₁
-        (optPolicy K (fun _ _ ↦ Set.univ) (fun _ _ ↦ Set.univ_nonempty) c ρHat σ ξ₁) ∧
+      IsQuasiMarkovPolicy K hT x₁ ξ₁
+        (optGlobalPolicy K (fun _ _ ↦ Set.univ) (fun _ _ ↦ Set.univ_nonempty)
+          c ρHat σ hT x₁ ξ₁) ∧
       mdpPolicyValue ρ K c
-        (optPolicy K (fun _ _ ↦ Set.univ) (fun _ _ ↦ Set.univ_nonempty) c ρHat σ ξ₁)
+        (optGlobalPolicy K (fun _ _ ↦ Set.univ) (fun _ _ ↦ Set.univ_nonempty)
+          c ρHat σ hT x₁ ξ₁)
         hT x₁ ξ₁ t₁ (singletonHistory x₁) =
         bellmanVal K (fun _ _ ↦ Set.univ) (fun _ _ ↦ Set.univ_nonempty) c ρHat σ t₁ x₁ ξ₁ ∧
       IsLeast (Set.range fun π : Policy X U T ↦

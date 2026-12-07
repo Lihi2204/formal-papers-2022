@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,22 +24,22 @@ import Mathlib.Data.Set.Finite.Basic
 # Downset Colimit Extension, Interpolation Lemma, and Critical Points (Subsection 6.3)
 
 Formalizes Subsection 6.3 of Gülen and McCleary, *Galois Connections in Persistent Homology*
-(`arXiv:2201.06650`), under standard Lean axioms:
+(`arXiv:2201.06650v4`), under standard Lean axioms:
 
 - **Downset colimit extension (`main.tex:1175–1182`)**: `downsetColimFunctor` extending a functor
   $\Gamma : R \to \mathsf{Vec}_K$ on a finite poset to $\tilde\Gamma : \mathsf{Down}(R) \to
   \mathsf{Vec}_K$ via colimits, together with $\tilde\Gamma \circ (\downarrow -) \cong \Gamma$
   (`downsetColimPrincipalIso`).
-- **Lemma 6.10 (, `main.tex:1149–1207`)**: the affine interpolation path
+- **Lemma 6.11 (`main.tex:1149–1207`)**: the affine interpolation path
   `interpFun`, `interpLeft`, `interpRight` ($f_t \dashv g_t$), finite linear-order slices
   `InterpSlice` / `interpSliceModule` ($K_t$), extended modules `interpModule` ($M_t$), the
   Lipschitz interleaving bound `interpModule_interleavingDist_le`, and `interpolation_lemma`.
-- **Definition 6.11 (`main.tex:1212–1219`) & erratum**: literal critical points
+- **Definition 6.12 (`main.tex:1212–1219`)**: literal critical points
   `IsLiteralCriticalPoint` can be infinite when $f_0, f_1$ fail injectivity
   (`erratum_def6_11_critical_infinite_counterexample`); the sharp critical set
   `IsSharpCriticalPoint` (requiring distinct $(f_0(r), f_1(r))$ pairs and including $\{0, 1\}$) is
   always finite (`finite_sharpCriticalPoints`).
-- **Example 6.12 (, `interpolation.pdf`)**: exact computation of the
+- **Example 6.13 (`main.tex:1220–1229`, `interpolation.pdf`)**: exact computation of the
   sharp critical set $\{0, 1/2, 1\}$ (`ex62_sharpCriticalPoints`) on `ex62Interleaving`.
 
 ## Formalization Notes
@@ -172,7 +172,7 @@ finite whenever `R` is finite). -/
 
 end DownsetColimit
 
-/-! ### 2. Affine Interpolation Paths, Adjoints, and Lemma 6.10 -/
+/-! ### 2. Affine Interpolation Paths, Adjoints, and Lemma 6.11 -/
 
 section InterpolationPaths
 
@@ -415,7 +415,7 @@ theorem interpSliceProj_galoisConnection {R : Type*} [PartialOrder R] [Finite R]
 
 /-- Galois coinsertion $(\iota_t, \pi_t) : S_t \leftrightarrows [0, \infty]$ since
 $\iota_t$ is an order embedding (`main.tex:1169–1183`). -/
-noncomputable def interpSliceProj_galoisCoinsertion {R : Type*} [PartialOrder R] [Finite R]
+noncomputable def interpSliceProjGaloisCoinsertion {R : Type*} [PartialOrder R] [Finite R]
     (f₀ f₁ : R → ℝ≥0∞) (t : ℝ) :
     GaloisCoinsertion (interpSliceVal f₀ f₁ t) (interpSliceProj f₀ f₁ t) :=
   (interpSliceProj_galoisConnection f₀ f₁ t).toGaloisCoinsertion fun s ↦
@@ -578,7 +578,7 @@ theorem finite_interleaving_top_iff {K : Type u} [Field K]
   exact hlt.ne ((ENNReal.edist_eq_top_iff _ _).mpr ⟨hne, hor⟩)
 
 /-- At $t = 0$, the interpolated functor $M_0'$ is naturally isomorphic to $F_0$. -/
-noncomputable def interpFunctor_zero_iso {K : Type u} [Field K]
+noncomputable def interpFunctorZeroIso {K : Type u} [Field K]
     {F₀ F₁ : ℝ≥0∞ ⥤ FGModuleCat.{u} K}
     {hF₀ : IsConstructibleFunctor F₀} {hF₁ : IsConstructibleFunctor F₁}
     (Γ : Interleaving (⟨ℝ≥0∞, F₀, hF₀⟩ : PersistenceModule.{u, 0} K) ⟨ℝ≥0∞, F₁, hF₁⟩)
@@ -599,7 +599,7 @@ noncomputable def interpFunctor_zero_iso {K : Type u} [Field K]
   exact h0 ≪≫ Γ.leftHom.iso_exists.some
 
 /-- At $t = 1$, the interpolated functor $M_1'$ is naturally isomorphic to $F_1$. -/
-noncomputable def interpFunctor_one_iso {K : Type u} [Field K]
+noncomputable def interpFunctorOneIso {K : Type u} [Field K]
     {F₀ F₁ : ℝ≥0∞ ⥤ FGModuleCat.{u} K}
     {hF₀ : IsConstructibleFunctor F₀} {hF₁ : IsConstructibleFunctor F₁}
     (Γ : Interleaving (⟨ℝ≥0∞, F₀, hF₀⟩ : PersistenceModule.{u, 0} K) ⟨ℝ≥0∞, F₁, hF₁⟩)
@@ -646,7 +646,7 @@ theorem interpModule_interleavingDist_le {K : Type u} [Field K]
       (_root_.id (Γ.rightHom.leftAdj x))) r)
     (finite_interleaving_top_iff Γ hfin) ht0 ht1 hs0 hs1 A
 
-/-- **Interpolation Lemma (Lemma 6.10, , `main.tex:1149–1153`)**:
+/-- **Interpolation Lemma (Lemma 6.11, `main.tex:1149–1153`)**:
 given constructible persistence modules $M_0, M_1 : [0, \infty] \to \mathsf{Vec}_K$ with an
 interleaving $\Gamma$ of finite cost $\varepsilon = \|\Gamma\| < \infty$, there exists a family
 $\{M_t : [0, \infty] \to \mathsf{Vec}_K\}_{t \in [0, 1]}$ extending $M_0, M_1$ such that
@@ -695,12 +695,12 @@ theorem interpolation_lemma {K : Type u} [Field K]
     · have hM0 : M t = F₀ := by simp [M, h0]
       have hF0 : interpFunctor Γ' hf₀ hf₁ t.1 = interpFunctor Γ' hf₀ hf₁ 0 :=
         congrArg (interpFunctor Γ' hf₀ hf₁) h0
-      exact eqToIso hF0 ≪≫ interpFunctor_zero_iso Γ' ≪≫ eqToIso hM0.symm
+      exact eqToIso hF0 ≪≫ interpFunctorZeroIso Γ' ≪≫ eqToIso hM0.symm
     · by_cases h1 : t.1 = 1
       · have hM1 : M t = F₁ := by simp [M, h1]
         have hF1 : interpFunctor Γ' hf₀ hf₁ t.1 = interpFunctor Γ' hf₀ hf₁ 1 :=
           congrArg (interpFunctor Γ' hf₀ hf₁) h1
-        exact eqToIso hF1 ≪≫ interpFunctor_one_iso Γ' ≪≫ eqToIso hM1.symm
+        exact eqToIso hF1 ≪≫ interpFunctorOneIso Γ' ≪≫ eqToIso hM1.symm
       · have hMt : M t = interpFunctor Γ' hf₀ hf₁ t.1 := by simp [M, h0, h1]
         exact eqToIso hMt.symm
   refine ⟨M, hM, by simp [M], by simp [M], fun t s ↦ ?_⟩
@@ -724,19 +724,19 @@ theorem interpolation_lemma {K : Type u} [Field K]
 
 end InterpolationPaths
 
-/-! ### 3. Critical Points (Definition 6.11) and Example 6.12 -/
+/-! ### 3. Critical Points (Definition 6.12) and Example 6.13 -/
 
 section CriticalPoints
 
-/-- Literal critical-point condition of Definition 6.11 (`main.tex:1214–1215`): $t \in [0, 1]$ is
+/-- Literal critical-point condition of Definition 6.12 (`main.tex:1214–1215`): $t \in [0, 1]$ is
 critical if there exist distinct $r \neq r' \in R$ with $(1-t) f_0(r) + t f_1(r) =
 (1-t) f_0(r') + t f_1(r')$. -/
 def IsLiteralCriticalPoint {R : Type*} (f₀ f₁ : R → ℝ≥0∞) (t : ℝ) : Prop :=
   0 ≤ t ∧ t ≤ 1 ∧ ∃ r r' : R, r ≠ r' ∧ interpFun f₀ f₁ t r = interpFun f₀ f₁ t r'
 
-/-- **Erratum witness for `main.tex:1218` (Definition 6.11)**: Remark 2.11 applies only to Galois
-insertions, not arbitrary Galois connections. Even for a cost-0 finite interleaving of constant
-modules on $[0, \infty]$, $f_0$ and $f_1$ can coincide on distinct elements
+/-- **Discrepancy witness for `main.tex:1218` (Definition 6.12)**: Remark 2.11 applies only to
+Galois insertions, not arbitrary Galois connections. Even for a cost-0 finite interleaving of
+constant modules on $[0, \infty]$, $f_0$ and $f_1$ can coincide on distinct elements
 $0 \neq 1 \in \mathrm{Fin}\, 3$, making every $t \in [0, 1]$ literally critical (`Set.Infinite`).
 -/
 theorem erratum_def6_11_critical_infinite_counterexample (K : Type u) [Field K] :
@@ -792,7 +792,7 @@ if there exist $r, r' \in R$ with $(f_0(r), f_1(r)) \neq (f_0(r'), f_1(r'))$ and
   0 ≤ t ∧ t ≤ 1 ∧
     ∃ r r' : R, (f₀ r, f₁ r) ≠ (f₀ r', f₁ r') ∧ interpFun f₀ f₁ t r = interpFun f₀ f₁ t r'
 
-/-- Sharp critical-point predicate repairing Definition 6.11 (`main.tex:1214–1218`): $t \in [0, 1]$
+/-- Sharp critical-point predicate repairing Definition 6.12 (`main.tex:1214–1218`): $t \in [0, 1]$
 is sharp-critical if $t \in \{0, 1\}$ or there exist $r, r' \in R$ with distinct endpoint pairs
 $(f_0(r), f_1(r)) \neq (f_0(r'), f_1(r'))$ whose affine paths collide at $t$. -/
 @[expose] def IsSharpCriticalPoint {R : Type*} (f₀ f₁ : R → ℝ≥0∞) (t : ℝ) : Prop :=
@@ -926,7 +926,7 @@ theorem finite_collisionCriticalPoints {R : Type*} [Finite R] {f₀ f₁ : R →
 
 /-- Canonical characterization of the sharp critical set $\{0, 1/2, 1\}$ for any finite
 interleaving whose $(f_0(r), f_1(r))$ endpoint pairs are the eight pairs of Example 6.2 /
-Example 6.12 (`interpolation.pdf`). -/
+Example 6.13 (`interpolation.pdf`). -/
 theorem sharpCriticalPoints_of_ex62_pairs {R : Type*} (f₀ f₁ : R → ℝ≥0∞)
     (hsub : Set.range (fun r ↦ (f₀ r, f₁ r)) =
       {(0, 1), (1, 0), (1, 2), (2, 1), (2, 3), (3, 2), (3, 3), (⊤, ⊤)}) :
@@ -1062,7 +1062,7 @@ theorem sharpCriticalPoints_of_ex62_pairs {R : Type*} (f₀ f₁ : R → ℝ≥0
         norm_num [one_div]
     · exact isSharpCriticalPoint_one f₀ f₁
 
-/-- **Example 6.12 (, `interpolation.pdf`)**: for the explicit
+/-- **Example 6.13 (`interpolation.pdf`)**: for the explicit
 interleaving `ex62Interleaving K` of Example 6.2, the sharp critical set is `{0, 1 / 2, 1}`. -/
 theorem ex62_sharpCriticalPoints (K : Type u) [Field K] :
     {t : ℝ | IsSharpCriticalPoint (ex62Interleaving K).leftHom.leftAdj

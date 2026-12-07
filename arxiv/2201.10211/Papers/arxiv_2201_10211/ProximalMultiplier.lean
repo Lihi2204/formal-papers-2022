@@ -1,12 +1,11 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Spyridon Pougkakiotis and Jacek Gondzio,
-   "A semismooth Newton-proximal method of multipliers for $\ell_1$-regularized convex quadratic
-   programming", arXiv:2201.10211v1 (later arXiv revision with Dionysios S. Kalogerias titled
-   "An active-set method for sparse approximations. Part I: Separable $\ell_1$ terms"),
-   https://arxiv.org/abs/2201.10211. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Spyridon Pougkakiotis, Jacek Gondzio, and
+   Dionysios S. Kalogerias, "An active-set method for sparse approximations. Part I: Separable
+   $\ell_1$ terms", arXiv:2201.10211v2, https://arxiv.org/abs/2201.10211. Original paper copyright
+   (c) 2022-2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -48,15 +47,15 @@ linear convergence.
 
 ## Source correspondence
 
-Anchored to `SSN_PMM_report.tex` (`arXiv:2201.10211v1`):
-Section 2 (`(2.1)`–`(2.8)`, Algorithm `PD-PMM`, lines 130–216), Section 2.1 (`(2.12)`–`(2.19)`,
-Proposition 1, Theorems 2.2–2.3, and Remark 1, lines 243–350), and Appendix A.2 (lines 765–775).
+Anchored to `SSN_PMM_report.tex` (`arXiv:2201.10211v2`):
+Section 2.1 (`(2.1)`–`(2.8)`, Algorithm `PD-PMM`, lines 125–208), Section 2.2 (`(2.12)`–`(2.20)`,
+Proposition 1, Theorems 2.2–2.3, and Remark 2, lines 210–322), and Appendix A.2 (lines 789–801).
 
 ## Formalization notes
 
-Equation `(2.13)` (Section 2.1, lines 248–249 of `arXiv:2201.10211v1`) omits $P_k$ on the first
-argument of the left-hand side (`erratum_literal_nonexpansive_display_false`); repaired in
-`metricNorm_pmmProxOp_sub_le`.
+Equation `(2.14)` (Section 2.2, line 239 of `SSN_PMM_report.tex`, `arXiv:2201.10211v2`) omits $P_k$
+on the first argument of the left-hand side (`erratum_literal_nonexpansive_display_false`); repaired
+in `metricNorm_pmmProxOp_sub_le`.
 -/
 
 @[expose] public section

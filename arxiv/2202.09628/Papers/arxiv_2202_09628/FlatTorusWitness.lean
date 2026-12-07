@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Bailleul, H. Eulry, T. Robert,
-   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v1,
+   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v2,
    https://arxiv.org/abs/2202.09628. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Algebra.Module.ZLattice.Summable
 import TauCeti.Analysis.PDE.HeatKernel.Bounds
 
 /-!
-# Flat 2-Torus Witnesses for Singular Stochastic Elliptic PDEs (`arXiv:2202.09628v1`)
+# Flat 2-Torus Witnesses for Singular Stochastic Elliptic PDEs (`arXiv:2202.09628v2`)
 
 Concrete unconditional witnesses for the elliptic heat-kernel operator, compact-resolvent
 operator, and spatial white noise interfaces of `Papers.arxiv_2202_09628.Defs` on

@@ -518,25 +518,28 @@ theorem rateMaxP_of_nonzero_off_I0 {m : ℕ} {V : Type*} [Fintype V] [DecidableE
       (convergesRLinearly_max_of_perronRoot_lt_one hm hA hDQp hSl hxMax hxMax_pos hx₀ hAx₀_pos
         hAx₀_ge hρD)
 
-/-- Combined maximal-solution R-linear convergence when `xMax > 0` and `b ≥ 0`, under any of
-conditions (a), (b), (c), or (d). -/
+/-- Combined maximal-solution R-linear convergence when `xMax > 0` (`main.tex` Theorem 14,
+lines 640–653): conditions (a) and (c) hold unconditionally for arbitrary `b : V → ℝ`, while
+conditions (b) and (d) carry the sharp repaired hypothesis `b ∈ nonnegOrthant V`. -/
 theorem rateMaxP {m : ℕ} {V : Type*} [Fintype V] [DecidableEq V] [LinearOrder V] (hm : 2 ≤ m)
     {A : Hypermatrix m V ℝ} (hA : A.IsNonsingularMTensor) {P Q : Matrix V V ℝ}
-    (hPQ : IsLevelTwoSplitting A P Q) {b x₀ xMax : V → ℝ} (hb : b ∈ nonnegOrthant V)
+    (hPQ : IsLevelTwoSplitting A P Q) {b x₀ xMax : V → ℝ}
     (hSl : (Sl A b).Nonempty) (hxMax : IsMaxNonnegSol A b xMax) (hxMax_pos : xMax ∈ posOrthant V)
     (hx₀ : x₀ ∈ posOrthant V) (hAx₀_pos : ∀ i, 0 < contract A x₀ i)
     (hAx₀_ge : ∀ i, b i ≤ contract A x₀ i)
     (hcond :
       (∀ i, 0 < (P⁻¹ *ᵥ b) i) ∨
-      (P⁻¹ * contractMatrix (semiSymmetrize (splitTensor m A Q)) 1).IsIrreducible ∨
+      (b ∈ nonnegOrthant V ∧
+        (P⁻¹ * contractMatrix (semiSymmetrize (splitTensor m A Q)) 1).IsIrreducible) ∨
       ((∀ i, P i i = A fun _ ↦ i) ∧
         let B := diagonalTensor m (fun i ↦ A fun _ ↦ i) - A
         let L := contractMatrix (semiSymmetrize B) 1
         (L.IsLowerTriangular ∧ ∀ i, L i i = 0) ∨ (L.IsUpperTriangular ∧ ∀ i, L i i = 0)) ∨
-      (∀ i : V, b i = 0 → ∃ idx : Fin m → V, idx ⟨0, by omega⟩ = i ∧
-        (∃ l : Fin m, l ≠ ⟨0, by omega⟩ ∧ b (idx l) ≠ 0) ∧ A idx ≠ 0)) :
+      (b ∈ nonnegOrthant V ∧
+        ∀ i : V, b i = 0 → ∃ idx : Fin m → V, idx ⟨0, by omega⟩ = i ∧
+          (∃ l : Fin m, l ≠ ⟨0, by omega⟩ ∧ b (idx l) ≠ 0) ∧ A idx ≠ 0)) :
     ConvergesRLinearly (splitIter m A P Q b x₀) xMax := by
-  rcases hcond with hPinv | hIrr | ⟨hP_diag, hTri⟩ | hD
+  rcases hcond with hPinv | ⟨hb, hIrr⟩ | ⟨hP_diag, hTri⟩ | ⟨hb, hD⟩
   · exact rateMaxP_of_pos_inv_mulVec hm hA hPQ hSl hxMax hxMax_pos hx₀ hAx₀_pos hAx₀_ge hPinv
   · exact rateMaxP_of_isIrreducible hm hA hPQ hb hSl hxMax hxMax_pos hx₀ hAx₀_pos hAx₀_ge hIrr
   · exact rateMaxP_of_isStrictlyTriangular hm hA hPQ hP_diag hSl hxMax hxMax_pos hx₀ hAx₀_pos
@@ -751,8 +754,16 @@ theorem rateMax {m : ℕ} {V : Type*} [Fintype V] [DecidableEq V] [LinearOrder V
         (L.IsLowerTriangular ∧ ∀ i, L i i = 0) ∨ (L.IsUpperTriangular ∧ ∀ i, L i i = 0)) ∨
       (∀ i : V, b i = 0 → ∃ idx : Fin m → V, idx ⟨0, by omega⟩ = i ∧
         (∃ l : Fin m, l ≠ ⟨0, by omega⟩ ∧ b (idx l) ≠ 0) ∧ A idx ≠ 0)) :
-    ConvergesRLinearly (splitIter m A P Q b x₀) xMax :=
-  rateMaxP hm hA hPQ hb (sl_nonempty_of_nonneg hm hb) hxMax hxMax_pos hx₀ hAx₀_pos hAx₀_ge hcond
+    ConvergesRLinearly (splitIter m A P Q b x₀) xMax := by
+  rcases hcond with hPinv | hIrr | hTri | hD
+  · exact rateMaxP hm hA hPQ (sl_nonempty_of_nonneg hm hb) hxMax hxMax_pos hx₀ hAx₀_pos hAx₀_ge
+      (Or.inl hPinv)
+  · exact rateMaxP hm hA hPQ (sl_nonempty_of_nonneg hm hb) hxMax hxMax_pos hx₀ hAx₀_pos hAx₀_ge
+      (Or.inr (Or.inl ⟨hb, hIrr⟩))
+  · exact rateMaxP hm hA hPQ (sl_nonempty_of_nonneg hm hb) hxMax hxMax_pos hx₀ hAx₀_pos hAx₀_ge
+      (Or.inr (Or.inr (Or.inl hTri)))
+  · exact rateMaxP hm hA hPQ (sl_nonempty_of_nonneg hm hb) hxMax hxMax_pos hx₀ hAx₀_pos hAx₀_ge
+      (Or.inr (Or.inr (Or.inr ⟨hb, hD⟩)))
 
 /-- Li–Guan–Xu reduction and maximal-reducibility characterization: for a nonsingular
 `M`-tensor `A` and nonzero `b ≥ 0`, the zero set `I = zeroSet xMin` of the minimal nonnegative

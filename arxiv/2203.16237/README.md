@@ -1,5 +1,7 @@
 # On the Regret of $\mathcal{H}_{\infty}$ Control (`arXiv:2203.16237`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Aren Karapetyan, Andrea Iannelli, and John Lygeros, *On the Regret of
 $\mathcal{H}_{\infty}$ Control* (`arXiv:2203.16237`, compiled source
 `main.tex`, submitted 2022-03-30; `H_inf_regret_cdc/main.tex` is an
@@ -69,7 +71,7 @@ the paper's own Section V scalar system ($A = B = Q = R = Q_T = 1$, $x_0 = 4$, $
 - **Title**: *On the Regret of $\mathcal{H}_{\infty}$ Control*
 - **Author(s)**: Aren Karapetyan, Andrea Iannelli, John Lygeros
 - **Copyright**: Copyright © 2022 Aren Karapetyan, Andrea Iannelli, John Lygeros (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.16237 (`arXiv:2203.16237`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2203.16237 (`arXiv:2203.16237v2`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

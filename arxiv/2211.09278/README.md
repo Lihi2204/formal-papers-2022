@@ -1,13 +1,15 @@
 # On Bi-Variate Poly-Bernoulli Polynomials (`arXiv:2211.09278`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Claudio Pita-Ruiz, *On bi-variate poly-Bernoulli polynomials*,
 *Communications in Mathematics* **31** (2023), Issue 1, 179–196 (`arXiv:2211.09278`,
-`arXiv:2211.09278v1`; DOI: `10.46298/cm.10327`).
+`arXiv:2211.09278v2`; DOI: `10.46298/cm.10327`).
 
 ## Formalization Notes
 
 Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278`,
-`arXiv:2211.09278v1`; Claudio Pita-Ruiz, *On bi-variate poly-Bernoulli polynomials*,
+`arXiv:2211.09278v2`; Claudio Pita-Ruiz, *On bi-variate poly-Bernoulli polynomials*,
 *Communications in Mathematics* **31** (2023), Issue 1, 179–196).
 
 All sections of `CiM_760_Pita_Ruiz.tex` are mathematically sound; we record two minor index/sum
@@ -71,7 +73,7 @@ counterexamples to the literally printed expressions and the corresponding repai
 
 All definitions, intermediate formulas, numbered equations, propositions, theorems, corollaries, and
 $3$-variable / $n$-variable extensions in Sections 1–4 of `CiM_760_Pita_Ruiz.tex`
-(`arXiv:2211.09278v1`) are formalized in `namespace Papers.arxiv_2211_09278` over arbitrary
+(`arXiv:2211.09278v2`) are formalized in `namespace Papers.arxiv_2211_09278` over arbitrary
 commutative $\mathbb{Q}$-algebras $R$ (`[CommRing R] [Algebra ℚ R]`), proved strictly under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems
 and zero conditional conjecture hypotheses.

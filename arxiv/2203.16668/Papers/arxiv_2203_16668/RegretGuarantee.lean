@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aldo Gael Carranza, Sanath Kumar
    Krishnamurthy, Susan Athey, "Flexible and Efficient Contextual Bandits with Heterogeneous
-   Treatment Effect Oracles", arXiv:2203.16668 (v1), https://arxiv.org/abs/2203.16668. Original
+   Treatment Effect Oracles", arXiv:2203.16668 (v2), https://arxiv.org/abs/2203.16668. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,11 +53,11 @@ and probabilistically on the canonical sequential Ionescu–Tulcea trajectory sp
 - `Papers.arxiv_2203_16668.union_bound_inv_sq_le`,
   `Papers.arxiv_2203_16668.erratum_appendix_b9_batch_index`,
   `Papers.arxiv_2203_16668.erratum_lemma1_confidence_index`: finite-horizon union bound and
-  verified index-mismatch analyses for Appendix B.4 and Appendix B.9 of `arXiv:2203.16668v1`.
+  verified index-mismatch analyses for Appendix B.4 and Appendix B.9 of `arXiv:2203.16668v2`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2203.16668v1`):
+Corresponds to `main.tex` (`arXiv:2203.16668v2`):
 - Section 5:
   `hteigw_general_regret_bound`, `hteigw_realized_regret_bound`, `hteigw_traj_regret_bound`,
   `hteigw_dyadic_regret_bound`, `hteigw_dyadic_traj_regret_bound`.
@@ -1236,7 +1236,7 @@ theorem union_bound_inv_sq_le {δ : ℝ} (hδ : 0 ≤ δ) {M : ℕ} (hM : 1 ≤ 
     _ = δ := mul_one δ
 
 /-- Verification of the batch-index typo in Appendix B.9 of
-`arXiv:2203.16668v1`: under `dyadicTau` ($\tau_m = 2^m - 1$) at round $t = 4$ (epoch $m(4) = 3$),
+`arXiv:2203.16668v2`: under `dyadicTau` ($\tau_m = 2^m - 1$) at round $t = 4$ (epoch $m(4) = 3$),
 the display equations evaluate $\tau_{m(t)-1} - \tau_{m(t)-1} = 0$, whereas the true preceding
 batch length in Algorithm 1 and `Theorem 1` is $\tau_{m(4)-1} - \tau_{m(4)-2} = 2$. -/
 theorem erratum_appendix_b9_batch_index :
@@ -1248,7 +1248,7 @@ theorem erratum_appendix_b9_batch_index :
   decide
 
 /-- Verification of the confidence-index mismatch in Appendix B.4 (`Lemma 1`,
-) of `arXiv:2203.16668v1`: for $\delta > 0$ with
+) of `arXiv:2203.16668v2`: for $\delta > 0$ with
 $\delta' = \delta / 2$, the unshifted Basel series $\sum_{m=1}^{\infty} \frac{\delta'}{m^2} =
 \frac{\pi^2}{12}\delta$ strictly exceeds $\delta / 2$ (needed for the $(1-\delta/2) + (1-\delta/2)$
 union bound in Appendix B.9), whereas Algorithm 1's shifted index $\frac{\delta'}{(m+1)^2}$ sums to

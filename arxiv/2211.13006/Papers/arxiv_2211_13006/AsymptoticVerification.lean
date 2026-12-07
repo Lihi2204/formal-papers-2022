@@ -15,13 +15,14 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.HasLaw
-public import Mathlib.Probability.Independence.Integration
-public import Mathlib.Probability.Moments.Covariance
+public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 public import TauCeti.Probability.Distributions.ChiSquared.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
+import Mathlib.Probability.Independence.Integration
+import Mathlib.Probability.Moments.Covariance
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -70,12 +71,13 @@ This module formalizes Appendices A and B of Meng and Kabashima (2022):
   `N σ_A²`, variance `2 N σ_A⁴`, and compressed-sensing scaling of `C_{ii}` (Appendix B, eq. (25)).
 * `Papers.arxiv_2211_13006.offDiag_gram_integral`, `offDiag_gram_variance`,
   `offDiag_gram_variance_scaled`, `offDiag_gram_variance_tendsto_zero`,
-  `offDiag_gram_meas_ge_le`, `offDiag_gram_chebyshev_tendsto_zero`, and
-  `offDiag_gram_tendsto_inProbability`: zero mean, variance `N σ_A⁴`, `O(1/N)` scaling,
-  Chebyshev tail bound, and convergence in probability of off-diagonal entries `C_{ij}`
-  (`i ≠ j`, Appendix B, eq. (26)).
-* `Papers.arxiv_2211_13006.example_appendixB_gaussian_gram_nonvacuity`: concrete product-Gaussian
-  non-vacuity witness for the Appendix B hypotheses.
+  `offDiag_gram_meas_ge_le`, `offDiag_gram_chebyshev_tendsto_zero`,
+  `offDiag_gram_tendsto_inProbability`, and `offDiag_gram_tendsto_inProbability_seq`: zero mean,
+  variance `N σ_A⁴`, `O(1/N)` scaling, Chebyshev tail bound, and convergence in probability of
+  off-diagonal entries `C_{ij}` (`i ≠ j`, Appendix B, eq. (26)).
+* `Papers.arxiv_2211_13006.example_appendixB_gaussian_gram_nonvacuity` and
+  `example_appendixB_inProbability_nonvacuity`: concrete product-Gaussian non-vacuity witnesses for
+  the Appendix B hypotheses (including the compressed-sensing regime `α = 1 / 2`).
 
 ## Source correspondence
 
@@ -83,7 +85,7 @@ This module formalizes Appendices A and B of Meng and Kabashima (2022):
   Appendix A (eqs. (19)–(24)) and Appendix B (eqs. (25)–(26)).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Matrix Set Filter
 open scoped ENNReal NNReal Topology
@@ -97,24 +99,49 @@ section AppendixA
 noncomputable def exactPosteriorMean (σ₀ β xTilde : ℝ) : ℝ :=
   σ₀ ^ 2 / (σ₀ ^ 2 + β ^ 2) * xTilde
 
+/-- Unfolding lemma for `exactPosteriorMean`. -/
+theorem exactPosteriorMean_def (σ₀ β xTilde : ℝ) :
+    exactPosteriorMean σ₀ β xTilde = σ₀ ^ 2 / (σ₀ ^ 2 + β ^ 2) * xTilde := by
+  rfl
+
 /-- Exact posterior variance `v_exact = (σ₀² β²) / (σ₀² + β²)` for the scalar Gaussian prior
 `N(0, σ₀²)` under perturbation `x̃ ∣ x ~ N(x, β²)`. -/
 noncomputable def exactPosteriorVar (σ₀ β : ℝ) : ℝ :=
   σ₀ ^ 2 * β ^ 2 / (σ₀ ^ 2 + β ^ 2)
+
+/-- Unfolding lemma for `exactPosteriorVar`. -/
+theorem exactPosteriorVar_def (σ₀ β : ℝ) :
+    exactPosteriorVar σ₀ β = σ₀ ^ 2 * β ^ 2 / (σ₀ ^ 2 + β ^ 2) := by
+  rfl
 
 /-- Pseudo posterior mean `m_pseudo = x̃` under the uninformative-prior approximation
 `p(x ∣ x̃) ∝ p(x̃ ∣ x)`. -/
 def pseudoPosteriorMean (xTilde : ℝ) : ℝ :=
   xTilde
 
+/-- Unfolding lemma for `pseudoPosteriorMean`. -/
+theorem pseudoPosteriorMean_def (xTilde : ℝ) :
+    pseudoPosteriorMean xTilde = xTilde := by
+  rfl
+
 /-- Pseudo posterior variance `v_pseudo = β²` under the uninformative-prior approximation
 `p(x ∣ x̃) ∝ p(x̃ ∣ x)`. -/
 def pseudoPosteriorVar (β : ℝ) : ℝ :=
   β ^ 2
 
+/-- Unfolding lemma for `pseudoPosteriorVar`. -/
+theorem pseudoPosteriorVar_def (β : ℝ) :
+    pseudoPosteriorVar β = β ^ 2 := by
+  rfl
+
 /-- Nonnegative-real wrapper for `exactPosteriorVar`. -/
 noncomputable def exactPosteriorVarNNReal (σ₀ β : ℝ) : ℝ≥0 :=
   ⟨exactPosteriorVar σ₀ β, by rw [exactPosteriorVar]; positivity⟩
+
+@[simp]
+theorem coe_exactPosteriorVarNNReal (σ₀ β : ℝ) :
+    (exactPosteriorVarNNReal σ₀ β : ℝ) = exactPosteriorVar σ₀ β := by
+  rfl
 
 /-- **Gaussian conjugate product factorization**:
 `N(x̃; x, β²) N(x; 0, σ₀²) = N(x̃; 0, σ₀² + β²) N(x; m_exact, v_exact)`. -/
@@ -283,6 +310,11 @@ section AppendixB
 def gramMatrix {M N : Type*} [Fintype N] (A : Matrix M N ℝ) : Matrix M M ℝ :=
   A * Aᵀ
 
+/-- Unfolding lemma for `gramMatrix`. -/
+theorem gramMatrix_def {M N : Type*} [Fintype N] (A : Matrix M N ℝ) :
+    gramMatrix A = A * Aᵀ := by
+  rfl
+
 @[simp]
 theorem gramMatrix_apply {M N : Type*} [Fintype N] (A : Matrix M N ℝ) (i j : M) :
     gramMatrix A i j = ∑ n : N, A i n * A j n := by
@@ -296,7 +328,7 @@ theorem hasLaw_sq_chiSquaredMeasure_one {Ω : Type*} [MeasurableSpace Ω] {P : M
   have hmeas_sq : Measurable (fun t : ℝ ↦ t ^ 2) := by fun_prop
   have hmeas_abs : Measurable (fun t : ℝ ↦ |t|) := by fun_prop
   refine ⟨hmeas_sq.aemeasurable.comp_aemeasurable hZ.aemeasurable, ?_⟩
-  have hcomp : (fun ω ↦ Z ω ^ 2) = (fun t : ℝ ↦ t ^ 2) ∘ Z := rfl
+  have hcomp : (fun ω ↦ Z ω ^ 2) = (fun t : ℝ ↦ t ^ 2) ∘ Z := by rfl
   rw [hcomp, ← AEMeasurable.map_map_of_aemeasurable hmeas_sq.aemeasurable hZ.aemeasurable,
     hZ.map_eq]
   have habs_sq : (fun t : ℝ ↦ t ^ 2) = (fun t : ℝ ↦ t ^ 2) ∘ (fun t : ℝ ↦ |t|) :=
@@ -647,30 +679,76 @@ theorem offDiag_gram_chebyshev_tendsto_zero {α : ℝ} (hα : α ≠ 0) (ε : �
   simpa using ENNReal.tendsto_ofReal hreal
 
 /-- **Convergence in probability of off-diagonal Gram entries as `N → ∞`**:
-Under the compressed-sensing scaling `σ_A² = 1 / M` with `M = α N` (`α > 0`), for any sequence of
-off-diagonal index pairs `i N ≠ j N` and tolerance `ε > 0`,
+Under the compressed-sensing scaling `σ_A² = 1 / M` with asymptotic measurement ratio
+`M N / N → α` (`α > 0`, covering both `0 < α < 1` and `α ≥ 1`), for any sequence of
+eventually off-diagonal index pairs `i N ≠ j N` and tolerance `ε > 0`,
 `P(|C_{i N, j N}| ≥ ε) → 0` as `N → ∞`. -/
 theorem offDiag_gram_tendsto_inProbability {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} [∀ N, IsProbabilityMeasure (P N)]
     (M : ℕ → ℕ) (A : ∀ N, Ω N → Matrix (Fin (M N)) (Fin N) ℝ) (σA : ℕ → ℝ)
     {α : ℝ} (hα : 0 < α)
-    (hM : ∀ N : ℕ, N ≠ 0 → (M N : ℝ) = α * (N : ℝ))
-    (hσA : ∀ N : ℕ, N ≠ 0 → σA N ^ 2 = 1 / (M N : ℝ))
-    (i j : ∀ N, Fin (M N)) (hij : ∀ N : ℕ, N ≠ 0 → i N ≠ j N)
-    (hindep : ∀ N : ℕ, iIndepFun (fun p : Fin (M N) × Fin N ↦ fun ω ↦ A N ω p.1 p.2) (P N))
-    (hlaw : ∀ N : ℕ, ∀ m n,
+    (hM : Tendsto (fun N : ℕ ↦ (M N : ℝ) / (N : ℝ)) atTop (𝓝 α))
+    (hσA : ∀ᶠ N in atTop, σA N ^ 2 = 1 / (M N : ℝ))
+    (i j : ∀ N, Fin (M N)) (hij : ∀ᶠ N in atTop, i N ≠ j N)
+    (hindep : ∀ᶠ N in atTop,
+      iIndepFun (fun p : Fin (M N) × Fin N ↦ fun ω ↦ A N ω p.1 p.2) (P N))
+    (hlaw : ∀ᶠ N in atTop, ∀ m n,
       HasLaw (fun ω ↦ A N ω m n) (gaussianReal 0 ⟨σA N ^ 2, sq_nonneg (σA N)⟩) (P N))
     {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun N : ℕ ↦ P N {ω | ε ≤ |gramMatrix (A N ω) (i N) (j N)|}) atTop (𝓝 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (offDiag_gram_chebyshev_tendsto_zero hα.ne' ε)
+    (offDiag_gram_chebyshev_tendsto_zero (half_pos hα).ne' ε)
     (Filter.Eventually.of_forall fun _ ↦ zero_le) ?_
-  rw [eventually_atTop]
-  refine ⟨1, fun N hN ↦ ?_⟩
-  have hN0 : N ≠ 0 := Nat.one_le_iff_ne_zero.mp hN
-  have hcheb := offDiag_gram_meas_ge_le (hij N hN0) (hindep N) (hlaw N) hε
+  have hM_half : ∀ᶠ N in atTop, α / 2 < (M N : ℝ) / (N : ℝ) :=
+    hM.eventually (Ioi_mem_nhds (half_lt_self hα))
+  filter_upwards [eventually_ge_atTop 1, hM_half, hσA, hij, hindep, hlaw] with N hN hMN hσ h_ij
+    h_ind h_law
+  have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  have hMN_pos : 0 < (M N : ℝ) / (N : ℝ) := lt_trans (half_pos hα) hMN
+  have hMpos : (0 : ℝ) < (M N : ℝ) := (div_pos_iff_of_pos_right hNpos).mp hMN_pos
+  have hcheb := offDiag_gram_meas_ge_le h_ij h_ind h_law hε
   simp only [Fintype.card_fin] at hcheb
-  rw [offDiag_gram_variance_scaled hN0 hα.ne' (hM N hN0) (hσA N hN0), div_div] at hcheb
+  refine hcheb.trans (ENNReal.ofReal_le_ofReal ?_)
+  have hvar : (N : ℝ) * σA N ^ 4 = 1 / (((M N : ℝ) / (N : ℝ)) ^ 2 * (N : ℝ)) := by
+    have h4 : σA N ^ 4 = (σA N ^ 2) ^ 2 := by ring
+    rw [h4, hσ]
+    field_simp [hNpos.ne', hMpos.ne']
+  rw [hvar, div_div]
+  refine div_le_div_of_nonneg_left zero_le_one (by positivity) ?_
+  have hsq : (α / 2) ^ 2 ≤ ((M N : ℝ) / (N : ℝ)) ^ 2 :=
+    pow_le_pow_left₀ (half_pos hα).le hMN.le 2
+  nlinarith [mul_le_mul_of_nonneg_right hsq hNpos.le]
+
+/-- **Convergence in probability of off-diagonal Gram entries along an exact-ratio sequence**:
+For any sequence of dimensions `(M k, N k)` with `N k → ∞`, exact measurement ratio
+`(M k : ℝ) = α * (N k : ℝ)` (`α > 0`, e.g., `M k = k + 2`, `N k = 2 * (k + 2)` for `α = 0.5`),
+`σ_A(k)² = 1 / M k`, and eventually off-diagonal indices `i k ≠ j k`,
+`P_k(|C_{i k, j k}| ≥ ε) → 0` as `k → ∞`. -/
+theorem offDiag_gram_tendsto_inProbability_seq {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
+    {P : ∀ k, Measure (Ω k)} [∀ k, IsProbabilityMeasure (P k)]
+    (M N : ℕ → ℕ) (A : ∀ k, Ω k → Matrix (Fin (M k)) (Fin (N k)) ℝ) (σA : ℕ → ℝ)
+    {α : ℝ} (hα : 0 < α)
+    (hN : Tendsto N atTop atTop)
+    (hM : ∀ᶠ k in atTop, (M k : ℝ) = α * (N k : ℝ))
+    (hσA : ∀ᶠ k in atTop, σA k ^ 2 = 1 / (M k : ℝ))
+    (i j : ∀ k, Fin (M k)) (hij : ∀ᶠ k in atTop, i k ≠ j k)
+    (hindep : ∀ᶠ k in atTop,
+      iIndepFun (fun p : Fin (M k) × Fin (N k) ↦ fun ω ↦ A k ω p.1 p.2) (P k))
+    (hlaw : ∀ᶠ k in atTop, ∀ m n,
+      HasLaw (fun ω ↦ A k ω m n) (gaussianReal 0 ⟨σA k ^ 2, sq_nonneg (σA k)⟩) (P k))
+    {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun k : ℕ ↦ P k {ω | ε ≤ |gramMatrix (A k ω) (i k) (j k)|}) atTop (𝓝 0) := by
+  have hupper : Tendsto (fun k : ℕ ↦ ENNReal.ofReal (1 / (α ^ 2 * (N k : ℝ) * ε ^ 2)))
+      atTop (𝓝 0) :=
+    (offDiag_gram_chebyshev_tendsto_zero hα.ne' ε).comp hN
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper
+    (Filter.Eventually.of_forall fun _ ↦ zero_le) ?_
+  filter_upwards [hN.eventually (eventually_ge_atTop 1), hM, hσA, hij, hindep, hlaw]
+    with k hk hMk hσ h_ij h_ind h_law
+  have hk0 : N k ≠ 0 := Nat.one_le_iff_ne_zero.mp hk
+  have hcheb := offDiag_gram_meas_ge_le h_ij h_ind h_law hε
+  simp only [Fintype.card_fin] at hcheb
+  rw [offDiag_gram_variance_scaled hk0 hα.ne' hMk hσ, div_div] at hcheb
   exact hcheb
 
 /-- **Non-vacuity witness for the Gaussian Gram-matrix hypotheses**:
@@ -706,6 +784,140 @@ theorem example_appendixB_gaussian_gram_nonvacuity :
       hprob (m, n)
     refine ⟨hmp.measurable.aemeasurable, ?_⟩
     simpa [hvar] using hmp.map_eq
+
+/-- **Non-vacuity witness in the compressed-sensing regime `α = 1 / 2`**:
+Constructs explicit product-Gaussian families for both `M N = max 1 (N / 2)` (with
+`M N / N → 1 / 2`) and the exact-ratio sequence `M_seq k = k + 2`, `N_seq k = 2 * (k + 2)`
+(with `M_seq k = (1 / 2) * N_seq k`), witnessing that all hypotheses of
+`offDiag_gram_tendsto_inProbability` and `offDiag_gram_tendsto_inProbability_seq` hold
+simultaneously at `α = 1 / 2` and `ε = 1 / 10`. -/
+theorem example_appendixB_inProbability_nonvacuity :
+    let M : ℕ → ℕ := fun N ↦ max 1 (N / 2)
+    let P : ∀ N, Measure ((Fin (M N) × Fin N) → ℝ) := fun N ↦
+      Measure.pi (fun _ : Fin (M N) × Fin N ↦
+        gaussianReal 0 ⟨1 / (M N : ℝ), by positivity⟩)
+    let A : ∀ N, ((Fin (M N) × Fin N) → ℝ) → Matrix (Fin (M N)) (Fin N) ℝ :=
+      fun _ ω i n ↦ ω (i, n)
+    let i : ∀ N, Fin (M N) := fun N ↦ ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)⟩
+    let j : ∀ N, Fin (M N) := fun N ↦
+      if h : 2 ≤ M N then ⟨1, lt_of_lt_of_le Nat.one_lt_two h⟩
+      else ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)⟩
+    let Mseq : ℕ → ℕ := fun k ↦ k + 2
+    let Nseq : ℕ → ℕ := fun k ↦ 2 * (k + 2)
+    let Pseq : ∀ k, Measure ((Fin (Mseq k) × Fin (Nseq k)) → ℝ) := fun k ↦
+      Measure.pi (fun _ : Fin (Mseq k) × Fin (Nseq k) ↦
+        gaussianReal 0 ⟨1 / (Mseq k : ℝ), by positivity⟩)
+    let Aseq : ∀ k, ((Fin (Mseq k) × Fin (Nseq k)) → ℝ) →
+        Matrix (Fin (Mseq k)) (Fin (Nseq k)) ℝ :=
+      fun _ ω r c ↦ ω (r, c)
+    let iseq : ∀ k, Fin (Mseq k) := fun k ↦ ⟨0, by dsimp [Mseq]; omega⟩
+    let jseq : ∀ k, Fin (Mseq k) := fun k ↦ ⟨1, by dsimp [Mseq]; omega⟩
+    Tendsto (fun N : ℕ ↦ P N {ω | (1 / 10 : ℝ) ≤ |gramMatrix (A N ω) (i N) (j N)|})
+        atTop (𝓝 0) ∧
+      Tendsto (fun k : ℕ ↦
+          Pseq k {ω | (1 / 10 : ℝ) ≤ |gramMatrix (Aseq k ω) (iseq k) (jseq k)|})
+        atTop (𝓝 0) := by
+  intro M P A i j Mseq Nseq Pseq Aseq iseq jseq
+  let σA : ℕ → ℝ := fun N ↦ 1 / √(M N : ℝ)
+  let σAseq : ℕ → ℝ := fun k ↦ 1 / √(Mseq k : ℝ)
+  have hprob : ∀ N, ∀ _ : Fin (M N) × Fin N,
+      IsProbabilityMeasure (gaussianReal 0 ⟨1 / (M N : ℝ), by positivity⟩) :=
+    fun _ _ ↦ ProbabilityTheory.instIsProbabilityMeasureGaussianReal _ _
+  have instP : ∀ N, IsProbabilityMeasure (P N) := fun N ↦
+    @MeasureTheory.Measure.pi.instIsProbabilityMeasure _ _ _ _ _ (hprob N)
+  have hprob_seq : ∀ k, ∀ _ : Fin (Mseq k) × Fin (Nseq k),
+      IsProbabilityMeasure (gaussianReal 0 ⟨1 / (Mseq k : ℝ), by positivity⟩) :=
+    fun _ _ ↦ ProbabilityTheory.instIsProbabilityMeasureGaussianReal _ _
+  have instPseq : ∀ k, IsProbabilityMeasure (Pseq k) := fun k ↦
+    @MeasureTheory.Measure.pi.instIsProbabilityMeasure _ _ _ _ _ (hprob_seq k)
+  refine ⟨?_, ?_⟩
+  · refine @offDiag_gram_tendsto_inProbability _ (fun _ ↦ inferInstance) P instP
+      M A σA (1 / 2) (by norm_num) ?_ ?_ i j ?_ ?_ ?_ _ (by norm_num)
+    · have hlow : Tendsto (fun N : ℕ ↦ (1 / 2 : ℝ) - 1 / (N : ℝ)) atTop (𝓝 (1 / 2 : ℝ)) := by
+        simpa using (tendsto_const_nhds (x := (1 / 2 : ℝ))).sub
+          (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop)
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
+      · filter_upwards [eventually_ge_atTop 2] with N hN
+        have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+        have hM_eq : M N = N / 2 := Nat.max_eq_right (Nat.div_pos hN (by norm_num))
+        have hdiv_ge : (N : ℝ) - 1 ≤ 2 * ((N / 2 : ℕ) : ℝ) := by
+          have hmod : N = 2 * (N / 2) + N % 2 := (Nat.div_add_mod N 2).symm
+          have hmod_le : N % 2 ≤ 1 := Nat.lt_succ_iff.mp (Nat.mod_lt N (by norm_num))
+          have hcast : (N : ℝ) = 2 * ((N / 2 : ℕ) : ℝ) + ((N % 2 : ℕ) : ℝ) := by
+            exact_mod_cast hmod
+          have hmod_r : ((N % 2 : ℕ) : ℝ) ≤ 1 := by exact_mod_cast hmod_le
+          linarith
+        have hmul : (1 / 2 - 1 / (N : ℝ)) * (N : ℝ) = (N : ℝ) / 2 - 1 := by
+          field_simp [hNpos.ne']
+        rw [hM_eq, le_div_iff₀ hNpos, hmul]
+        linarith
+      · filter_upwards [eventually_ge_atTop 2] with N hN
+        have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+        have hM_eq : M N = N / 2 := Nat.max_eq_right (Nat.div_pos hN (by norm_num))
+        have hdiv_le : 2 * ((N / 2 : ℕ) : ℝ) ≤ (N : ℝ) := by
+          exact_mod_cast Nat.mul_div_le N 2
+        rw [hM_eq, div_le_iff₀ hNpos]
+        linarith
+    · filter_upwards with N
+      have hMpos : (0 : ℝ) < (M N : ℝ) :=
+        Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _))
+      simp [σA, Real.sq_sqrt hMpos.le]
+    · filter_upwards [eventually_ge_atTop 4] with N hN
+      have h2 : 2 ≤ M N := le_trans (by omega) (le_max_right 1 (N / 2))
+      simp [i, j, h2]
+    · filter_upwards with N
+      exact @ProbabilityTheory.iIndepFun_pi _ _ _ _
+        (fun _ : Fin (M N) × Fin N ↦
+          gaussianReal 0 ⟨1 / (M N : ℝ), by positivity⟩)
+        (hprob N) _ _ (fun _ (x : ℝ) ↦ x) (fun _ ↦ measurable_id.aemeasurable)
+    · filter_upwards with N
+      intro m n
+      have hmp := @MeasureTheory.measurePreserving_eval _ _ _ _
+        (fun _ : Fin (M N) × Fin N ↦
+          gaussianReal 0 ⟨1 / (M N : ℝ), by positivity⟩)
+        (hprob N) (m, n)
+      have hvar : (⟨1 / (M N : ℝ), by positivity⟩ : ℝ≥0) =
+          ⟨σA N ^ 2, sq_nonneg (σA N)⟩ := by
+        ext
+        have hMpos : (0 : ℝ) < (M N : ℝ) :=
+          Nat.cast_pos.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _))
+        simp [σA, Real.sq_sqrt hMpos.le]
+      refine ⟨hmp.measurable.aemeasurable, ?_⟩
+      change Measure.map (Function.eval (m, n)) (P N) = _
+      rw [← hvar]
+      exact hmp.map_eq
+  · refine @offDiag_gram_tendsto_inProbability_seq _ (fun _ ↦ inferInstance) Pseq instPseq
+      Mseq Nseq Aseq σAseq (1 / 2) (by norm_num) ?_ ?_ ?_ iseq jseq ?_ ?_ ?_ _ (by norm_num)
+    · refine Filter.tendsto_atTop_atTop.mpr fun b ↦ ⟨b, fun k hk ↦ by dsimp [Nseq]; omega⟩
+    · filter_upwards with k
+      dsimp [Mseq, Nseq]
+      push_cast
+      ring
+    · filter_upwards with k
+      have hMpos : (0 : ℝ) < (Mseq k : ℝ) := by dsimp [Mseq]; positivity
+      simp [σAseq, Real.sq_sqrt hMpos.le]
+    · filter_upwards with k
+      simp [iseq, jseq]
+    · filter_upwards with k
+      exact @ProbabilityTheory.iIndepFun_pi _ _ _ _
+        (fun _ : Fin (Mseq k) × Fin (Nseq k) ↦
+          gaussianReal 0 ⟨1 / (Mseq k : ℝ), by positivity⟩)
+        (hprob_seq k) _ _ (fun _ (x : ℝ) ↦ x) (fun _ ↦ measurable_id.aemeasurable)
+    · filter_upwards with k
+      intro m n
+      have hmp := @MeasureTheory.measurePreserving_eval _ _ _ _
+        (fun _ : Fin (Mseq k) × Fin (Nseq k) ↦
+          gaussianReal 0 ⟨1 / (Mseq k : ℝ), by positivity⟩)
+        (hprob_seq k) (m, n)
+      have hvar : (⟨1 / (Mseq k : ℝ), by positivity⟩ : ℝ≥0) =
+          ⟨σAseq k ^ 2, sq_nonneg (σAseq k)⟩ := by
+        ext
+        have hMpos : (0 : ℝ) < (Mseq k : ℝ) := by dsimp [Mseq]; positivity
+        simp [σAseq, Real.sq_sqrt hMpos.le]
+      refine ⟨hmp.measurable.aemeasurable, ?_⟩
+      change Measure.map (Function.eval (m, n)) (Pseq k) = _
+      rw [← hvar]
+      exact hmp.map_eq
 
 end AppendixB
 

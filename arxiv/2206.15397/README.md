@@ -1,9 +1,11 @@
 # Randomized K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the matrix-algebraic identities, exponential moving average (EMA)
 Kronecker-factor spectral decay bound, and Woodbury low-rank inversion formulas from Constantin
 Octavian Puiu, *Randomized K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra*
-(`arXiv:2206.15397v1`). All formalized theorems are proved under standard Lean axioms (`propext`,
+(`arXiv:2206.15397v3`). All formalized theorems are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ Octavian Puiu, *Randomized K-FACs: Speeding up K-FAC with Randomized Numerical L
 ### 1. Strict versus non-strict eigenvalue threshold in Proposition 3.1
 
 - **Source location**: `Randomized_KFACS_arxiv_v3.tex`
-  (`arXiv:2206.15397v1`), Section 3, Proposition 3.1 (statement vs. final sentence of proof).
+  (`arXiv:2206.15397v3`), Section 3, Proposition 3.1 (statement vs. final sentence of proof).
 - **Note**: The statement of Proposition 3.1 asserts that at most $\min(r_\epsilon n_M, d_M)$
   eigenvalues of $\bar{\mathcal{M}}_k$ are strictly *above* $\epsilon \lambda_M$
   ($\lambda_i > \epsilon \lambda_M$), whereas the motivating sentence in Section 3 and the final
@@ -42,7 +44,7 @@ Octavian Puiu, *Randomized K-FACs: Speeding up K-FAC with Randomized Numerical L
 - **Title**: *Randomized K-FACs: Speeding up K-FAC with Randomized Numerical Linear Algebra*
 - **Author(s)**: Constantin Octavian Puiu
 - **Copyright**: Copyright © 2022 Constantin Octavian Puiu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.15397 (`arXiv:2206.15397v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2206.15397 (`arXiv:2206.15397v3`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,7 +53,7 @@ Octavian Puiu, *Randomized K-FACs: Speeding up K-FAC with Randomized Numerical L
 
 This formalization covers all rigorous mathematical definitions, matrix identities, and spectral
 theorems in the compiled source (`Randomized_KFACS_arxiv_v3.tex`,
-`arXiv:2206.15397v1`):
+`arXiv:2206.15397v3`):
 
 - **Section 2.1 & Algorithm 1 (K-FAC Matrix Algebra & Damped Inversion)**: Single-layer Kronecker
   blocks `(A * Aᵀ) ⊗ₖ (G * Gᵀ)` and multi-layer block-diagonal K-FAC Fisher matrix

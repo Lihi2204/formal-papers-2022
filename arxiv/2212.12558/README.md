@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2212.12558`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Jean-Daniel Bancal and Pavel Sekatski (2022), *Simple Buehler-optimal
 confidence intervals on the average success probability of independent Bernoulli trials*
 (`arXiv:2212.12558`). All formalized definitions, sound theorems, repairs, and disproofs are
@@ -9,7 +11,7 @@ is refuted by `Papers.arxiv_2212_12558.sequential_dependent_counterexample` (and
 `Papers.arxiv_2212_12558.exists_sequential_dependent_counterexample`), and the `d = n` endpoint of
 Proposition 1 (Section 2, `main.tex:343-348`) is disproved and repaired on `0 ≤ d ≤ n - 1`
 (`Papers.arxiv_2212_12558.prop_Inverse_d_eq_n_false`, `Papers.arxiv_2212_12558.bijOn_fBound`); see
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+[Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -35,14 +37,8 @@ is formalized in `Papers.arxiv_2212_12558`, subject to two source findings logge
    `main.tex:343-348`): the `d = n` endpoint is false (`prop_Inverse_d_eq_n_false`), and the
    repaired Proposition 1 is proved in full for `0 ≤ d ≤ n - 1` (`bijOn_fBound`, `fTilde_fBound_eq`,
    `fBound_fTilde_eq`).
-2. **Refuted non-independent extension** in Section 6.1 (`main.tex:912-924`): see
-   [Refuted Key Results](#refuted-key-results) below.
-
-## Refuted Key Results
-
-- Section 6.1 non-independent sequential sampling claim (`main.tex:912-924`, `arXiv:2212.12558`): the prose claim asserting that `\hat q^f_\alpha` and `\hat q^g_\alpha` yield valid `1 - \alpha` confidence bounds for the pathwise conditional average `\bar q = \frac{1}{n}\sum_i q_i` (`q_i = P(T_i = 1 \mid T_1 = t_1, \dots, T_{i-1} = t_{i-1})`) without trial independence is disproved under standard Lean axioms at `n = 3`, `\alpha = 1/4` by `Papers.arxiv_2212_12558.sequential_dependent_counterexample` and `Papers.arxiv_2212_12558.exists_sequential_dependent_counterexample` (coverage `147/200 < 3/4`; see [Formalization Notes](#formalization-notes)).
-
-Downstream results not formalized (depend on refuted Section 6.1 non-independent sequential claim): None (the independent sequential sampling claim at `main.tex:910` holds unconditionally and is proved in `Papers.arxiv_2212_12558.iIndepFun.qHatF_le_seqCondMean_prob` and `Papers.arxiv_2212_12558.iIndepFun.qHatG_le_seqCondMean_prob`, and all theorems, lemmas, and corollaries downstream of repaired Proposition 1 hold on `0 ≤ d ≤ n - 1`).
+2. **Non-independent sequential sampling extension** in Section 6.1 (`main.tex:912-924`): see
+   [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -154,3 +150,8 @@ $147/200 < 3/4 = 1 - \alpha$.
   average `(∑ i, p i) / n`, and both $\hat q^f_\alpha$ and $\hat q^g_\alpha$ satisfy the
   $1 - \alpha$ confidence bound (`Papers.arxiv_2212_12558.iIndepFun.qHatF_le_seqCondMean_prob`
   and `Papers.arxiv_2212_12558.iIndepFun.qHatG_le_seqCondMean_prob`).
+- **Downstream results not formalized**: None (the independent sequential sampling claim at
+  `main.tex:910` holds unconditionally and is proved in
+  `Papers.arxiv_2212_12558.iIndepFun.qHatF_le_seqCondMean_prob` and
+  `Papers.arxiv_2212_12558.iIndepFun.qHatG_le_seqCondMean_prob`, and all theorems, lemmas, and
+  corollaries downstream of repaired Proposition 1 hold on `0 ≤ d ≤ n - 1`).

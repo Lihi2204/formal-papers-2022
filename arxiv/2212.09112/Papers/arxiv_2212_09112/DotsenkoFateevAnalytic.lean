@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yury A. Neretin, "On the Dotsenko-Fateev
-   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v1),
+   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v2),
    https://arxiv.org/abs/2212.09112, DOI: https://doi.org/10.1007/s11139-023-00804-3. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Order
 Develops the full Forrester–Warnaar convergence, complex-analytic continuation apparatus,
 $\Gamma^{\mathbb{C}}$ nonvanishing, $\theta = 0$ product evaluation, and classical Selberg
 sine-reflection factorization for the Dotsenko–Fateev–Aomoto integral from Neretin
-(`arXiv:2212.09112v1`):
+(`arXiv:2212.09112v2`):
 
 1. **Forrester–Warnaar integrability and narrow-domain bridge**:
    `integrable_dotsenkoFateevIntegrand`, `integrable_dotsenkoFateevClassicalIntegrand`,
@@ -75,12 +75,12 @@ sine-reflection factorization for the Dotsenko–Fateev–Aomoto integral from N
 ## Source correspondence
 
 - Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its
-  extensions*, `arXiv:2212.09112v1`: `\label{eq:selberg}`,
+  extensions*, `arXiv:2212.09112v2`: `\label{eq:selberg}`,
   `\label{eq:ds-convergence-1}`–`\label{eq:ds-convergence-3}`, and Remark a).
 
 ## Formalization Notes
 
-- In `arXiv:2212.09112v1`, Eq. writes `\sin\pi(\sigma + (j - 1)\gamma)` in the
+- In `arXiv:2212.09112v2`, Eq. writes `\sin\pi(\sigma + (j - 1)\gamma)` in the
   numerator, a typographic slip for `\sin\pi(\sigma + (j - 1)\theta)`.
 -/
 

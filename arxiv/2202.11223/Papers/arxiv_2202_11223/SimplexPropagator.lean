@@ -61,17 +61,16 @@ the $n$-simplex and Wick cluster contractions:
 
 ## Source correspondence
 
-- `MomentClosure.tex`, Section 5 (,
-  lines 300–461), Equations (17)–(26), including `integral_exp_of_hasLaw_gaussianReal`,
-  `integral_exp_drift_add_wienerSymbolIntegral`, `hasSum_dysonSeriesLeft_orderedTimeSimplex`, and
-  `tendsto_setIntegral_orderedTimeSimplex_ite`.
+- `MomentClosure.tex`, Section 5 (lines 300–461), Equations (19)–(27), including
+  `integral_exp_of_hasLaw_gaussianReal`, `integral_exp_drift_add_wienerSymbolIntegral`,
+  `hasSum_dysonSeriesLeft_orderedTimeSimplex`, and `tendsto_setIntegral_orderedTimeSimplex_ite`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,7 +84,8 @@ namespace Papers.arxiv_2202_11223
 section MultiplicativeNoiseOperators
 
 /-- Time-dependent linear evolution generator `A(t) = C(t) + ξ(t) • V(t)`. -/
-def multiplicativeNoiseOp {B : Type*} [Add B] [SMul ℝ B] (C V : ℝ → B) (ξ : ℝ → ℝ) (t : ℝ) : B :=
+@[expose] def multiplicativeNoiseOp {B : Type*} [Add B] [SMul ℝ B]
+    (C V : ℝ → B) (ξ : ℝ → ℝ) (t : ℝ) : B :=
   C t + ξ t • V t
 
 theorem multiplicativeNoiseOp_def {B : Type*} [Add B] [SMul ℝ B] (C V : ℝ → B) (ξ : ℝ → ℝ) :
@@ -105,7 +105,8 @@ theorem continuous_multiplicativeNoiseOp {B : Type*} [AddCommGroup B] [Topologic
 
 /-- White-noise ensemble-averaged effective evolution generator
 `C(t) + (g^2 / 2) • (V(t) * V(t))` in an algebra `B` over `ℝ`. -/
-def averagedEvolutionOp {B : Type*} [Ring B] [Module ℝ B] (C V : ℝ → B) (g : ℝ) (t : ℝ) : B :=
+@[expose] def averagedEvolutionOp {B : Type*} [Ring B] [Module ℝ B]
+    (C V : ℝ → B) (g : ℝ) (t : ℝ) : B :=
   C t + (g ^ 2 / 2) • (V t * V t)
 
 theorem averagedEvolutionOp_def {B : Type*} [Ring B] [Module ℝ B] (C V : ℝ → B) (g : ℝ) :
@@ -123,7 +124,7 @@ theorem continuous_averagedEvolutionOp {B : Type*} [NormedRing B] [NormedAlgebra
     Continuous (averagedEvolutionOp C V g) := hC.add (continuous_const.smul (hV.mul hV))
 
 /-- Deterministic diffusion operator `κ * Δ f (x)` on `EuclideanSpace ℝ (Fin d)`. -/
-def advectionDiffusionDetOp {d : ℕ} (κ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] def advectionDiffusionDetOp {d : ℕ} (κ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := κ * Laplacian.laplacian f x
 
 theorem advectionDiffusionDetOp_def {d : ℕ} (κ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -134,7 +135,8 @@ theorem advectionDiffusionDetOp_def {d : ℕ} (κ : ℝ) (f : EuclideanSpace ℝ
     advectionDiffusionDetOp κ f x = κ * Laplacian.laplacian f x := rfl
 
 /-- Spatial directional advection operator `(v · ∇) f (x) = ⟪v x, spatialGrad f x⟫_ℝ`. -/
-def advectionDiffusionAdvOp {d : ℕ} (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+@[expose] def advectionDiffusionAdvOp {d : ℕ}
+    (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ⟪v x, PaperLib.Analysis.PDE.spatialGrad f x⟫_ℝ
 
@@ -150,7 +152,7 @@ theorem advectionDiffusionAdvOp_def {d : ℕ}
 
 /-- White-noise averaged advection–diffusion moment-closure operator
 `κ Δ f + (g^2 / 2) (v · ∇)^2 f`. -/
-def advectionDiffusionAveragedOp {d : ℕ} (κ g : ℝ)
+@[expose] def advectionDiffusionAveragedOp {d : ℕ} (κ g : ℝ)
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   advectionDiffusionDetOp κ f x +
@@ -187,7 +189,7 @@ theorem advectionDiffusionAveragedOp_neg {d : ℕ} (κ g : ℝ)
 
 /-- Deterministic spatial operator `-f''(x) - ε f''''(x)` of the 1D linearized
 Kuramoto–Sivashinsky equation. -/
-def kuramotoSivashinskyDetOp (ε : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def kuramotoSivashinskyDetOp (ε : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   -deriv (deriv f) x - ε * iteratedDeriv 4 f x
 
 theorem kuramotoSivashinskyDetOp_def (ε : ℝ) (f : ℝ → ℝ) :
@@ -204,7 +206,7 @@ theorem kuramotoSivashinskyDetOp_eq_iteratedDeriv (ε : ℝ) (f : ℝ → ℝ) (
 
 /-- Spatial advection operator `(U ∂_x f)(x) = U(x) f'(x)` of the 1D linearized
 Kuramoto–Sivashinsky equation. -/
-def kuramotoSivashinskyAdvOp (U : ℝ → ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ := U x * deriv f x
+@[expose] def kuramotoSivashinskyAdvOp (U : ℝ → ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ := U x * deriv f x
 
 theorem kuramotoSivashinskyAdvOp_def (U : ℝ → ℝ) (f : ℝ → ℝ) :
     kuramotoSivashinskyAdvOp U f = fun x ↦ U x * deriv f x := rfl
@@ -215,7 +217,7 @@ theorem kuramotoSivashinskyAdvOp_def (U : ℝ → ℝ) (f : ℝ → ℝ) :
 /-- White-noise ensemble-averaged moment-closure spatial operator
 `-f''(x) - ε f''''(x) + (g^2 / 2) (U ∂_x)^2 f(x)` for the 1D linearized Kuramoto–Sivashinsky
 equation. -/
-def kuramotoSivashinskyAveragedOp (ε g : ℝ) (U : ℝ → ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def kuramotoSivashinskyAveragedOp (ε g : ℝ) (U : ℝ → ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   kuramotoSivashinskyDetOp ε f x +
     (g ^ 2 / 2) * kuramotoSivashinskyAdvOp U (kuramotoSivashinskyAdvOp U f) x
 
@@ -354,7 +356,7 @@ theorem integrable_exp_mul_of_hasLaw_gaussianReal {X : Ω → ℝ} {μ : ℝ} {v
   exact (integrable_map_measure hf.aestronglyMeasurable hX.aemeasurable).mp hint
 
 /-- Canonical `L²(timeMeasure t.toNNReal)` representative of a continuous symbol `v : ℝ → ℝ`. -/
-def symbolTimeLp (v : ℝ → ℝ) (hv : Continuous v) (t : ℝ) :
+@[expose] def symbolTimeLp (v : ℝ → ℝ) (hv : Continuous v) (t : ℝ) :
     Lp ℝ 2 (TauCeti.Probability.timeMeasure t.toNNReal) :=
   (IsPreBrownianReal.memLp_continuous_timeMeasure t.toNNReal
     (g := fun s : ℝ≥0 ↦ v (s : ℝ)) (hv.comp NNReal.continuous_coe)).toLp
@@ -362,7 +364,7 @@ def symbolTimeLp (v : ℝ → ℝ) (hv : Continuous v) (t : ℝ) :
 
 /-- Paley–Wiener–Zygmund stochastic integral `∫_0^t v(s) dB_s` in `Lp ℝ 2 P` of a continuous
 deterministic symbol `v : ℝ → ℝ` against a pre-Brownian motion `B`. -/
-def wienerSymbolIntegral {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P)
+@[expose] def wienerSymbolIntegral {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P)
     (v : ℝ → ℝ) (hv : Continuous v) (t : ℝ) : Lp ℝ 2 P :=
   hB.wienerIntegralL2 t.toNNReal (symbolTimeLp v hv t)
 
@@ -445,7 +447,7 @@ end GaussianExponentialPropagator
 section OrderedTimeSimplex
 
 /-- The time-ordered $n$-simplex `Ω_n(t) = {s : Fin n → ℝ | 0 ≤ s_0 ≤ ⋯ ≤ s_{n-1} ≤ t}`. -/
-def orderedTimeSimplex (n : ℕ) (t : ℝ) : Set (Fin n → ℝ) :=
+@[expose] def orderedTimeSimplex (n : ℕ) (t : ℝ) : Set (Fin n → ℝ) :=
   {s | (∀ i : Fin n, 0 ≤ s i ∧ s i ≤ t) ∧ Monotone s}
 
 theorem orderedTimeSimplex_def (n : ℕ) (t : ℝ) :
@@ -525,7 +527,7 @@ section IteratedIntegralAPI
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Iterated simplex integral of `f : (Fin n → ℝ) → E` over `0 ≤ s_0 ≤ ⋯ ≤ s_{n-1} ≤ t`. -/
-def simplexIteratedIntegral : ∀ (n : ℕ), ℝ → ((Fin n → ℝ) → E) → E
+@[expose] def simplexIteratedIntegral : ∀ (n : ℕ), ℝ → ((Fin n → ℝ) → E) → E
   | 0, _, f => f Fin.elim0
   | n + 1, t, f =>
     ∫ u in (0 : ℝ)..t, simplexIteratedIntegral n u (fun s ↦ f (Fin.snoc (α := fun _ ↦ ℝ) s u))
@@ -704,7 +706,8 @@ theorem volume_orderedTimeSimplex (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     ← measureReal_def, measureReal_orderedTimeSimplex n ht]
 
 /-- Time-ordered Banach-algebra product `A(s_{n-1}) * ⋯ * A(s_0)` along `s : Fin n → ℝ`. -/
-def timeOrderedProduct {B : Type*} [One B] [Mul B] (A : ℝ → B) : ∀ (n : ℕ), (Fin n → ℝ) → B
+@[expose] def timeOrderedProduct {B : Type*} [One B] [Mul B] (A : ℝ → B) :
+    ∀ (n : ℕ), (Fin n → ℝ) → B
   | 0, _ => 1
   | n + 1, s => A (s (Fin.last n)) * timeOrderedProduct A n (Fin.init s)
 
@@ -734,7 +737,7 @@ section DysonPropagatorBridge
 variable {B : Type*} [NormedRing B] [NormedAlgebra ℝ B]
 
 /-- The `n`-th term of the left Dyson series `TauCeti.dysonSeriesLeft A`. -/
-def dysonTermLeft (A : ℝ → B) (n : ℕ) (t : ℝ) : B :=
+@[expose] def dysonTermLeft (A : ℝ → B) (n : ℕ) (t : ℝ) : B :=
   MulOpposite.unop (TauCeti.dysonTerm (fun s ↦ MulOpposite.op (A s)) n t)
 
 @[simp, grind =] theorem dysonTermLeft_zero (A : ℝ → B) (t : ℝ) : dysonTermLeft A 0 t = 1 := by
@@ -799,7 +802,7 @@ structure IsSymmetricCorrelationKernel (ρ : ℝ → ℝ) : Prop where
   integral_eq_one : ∫ u : ℝ, ρ u = 1
 
 /-- Rescaled correlation kernel `ρ_ε(u) = ε⁻¹ * ρ(u / ε)`. -/
-def rescaledKernel (ρ : ℝ → ℝ) (ε u : ℝ) : ℝ := ε⁻¹ * ρ (u / ε)
+@[expose] def rescaledKernel (ρ : ℝ → ℝ) (ε u : ℝ) : ℝ := ε⁻¹ * ρ (u / ε)
 
 theorem rescaledKernel_def (ρ : ℝ → ℝ) (ε : ℝ) :
     rescaledKernel ρ ε = fun u ↦ ε⁻¹ * ρ (u / ε) := rfl
@@ -808,7 +811,7 @@ theorem rescaledKernel_def (ρ : ℝ → ℝ) (ε : ℝ) :
     rescaledKernel ρ ε u = ε⁻¹ * ρ (u / ε) := rfl
 
 /-- Unit-scale stationary Ornstein–Uhlenbeck correlation density `ρ_OU(u) = (1 / 2) * exp(-|u|)`. -/
-def ouBaseKernel (u : ℝ) : ℝ := (1 / 2 : ℝ) * Real.exp (-|u|)
+@[expose] def ouBaseKernel (u : ℝ) : ℝ := (1 / 2 : ℝ) * Real.exp (-|u|)
 
 theorem ouBaseKernel_def : ouBaseKernel = fun u ↦ (1 / 2 : ℝ) * Real.exp (-|u|) := rfl
 
@@ -816,7 +819,7 @@ theorem ouBaseKernel_def : ouBaseKernel = fun u ↦ (1 / 2 : ℝ) * Real.exp (-|
     ouBaseKernel u = (1 / 2 : ℝ) * Real.exp (-|u|) := rfl
 
 /-- Stationary Ornstein–Uhlenbeck correlation function `R_γ(u) = (g^2 * γ / 2) * exp(-γ * |u|)`. -/
-def ouCorrelationFunction (g γ u : ℝ) : ℝ := (g ^ 2 * γ / 2) * Real.exp (-γ * |u|)
+@[expose] def ouCorrelationFunction (g γ u : ℝ) : ℝ := (g ^ 2 * γ / 2) * Real.exp (-γ * |u|)
 
 theorem ouCorrelationFunction_def (g γ : ℝ) :
     ouCorrelationFunction g γ = fun u ↦ (g ^ 2 * γ / 2) * Real.exp (-γ * |u|) := rfl
@@ -928,7 +931,7 @@ theorem IsSymmetricCorrelationKernel.tendsto_integral_rescaled_Ioi_zero {ρ : �
 
 /-- Simplicial diagonal-duplication map `simplexDuplicate j u = u ∘ j.predAbove`, inserting `u j`
 twice at the adjacent coordinates `j.castSucc` and `j.succ` of `Fin (n + 2)`. -/
-def simplexDuplicate {n : ℕ} (j : Fin (n + 1)) (u : Fin (n + 1) → ℝ) : Fin (n + 2) → ℝ :=
+@[expose] def simplexDuplicate {n : ℕ} (j : Fin (n + 1)) (u : Fin (n + 1) → ℝ) : Fin (n + 2) → ℝ :=
   u ∘ j.predAbove
 
 theorem simplexDuplicate_def {n : ℕ} (j : Fin (n + 1)) (u : Fin (n + 1) → ℝ) :
@@ -980,7 +983,7 @@ private lemma measurePreserving_shear_sub {k : ℕ} (j' : Fin k) :
   simp_rw [hslice, lintegral_indicator hB, lintegral_const, Measure.restrict_apply_univ]
 
 /-- Strict interior of the ordered $m$-simplex. -/
-def strictTimeSimplex (m : ℕ) (t : ℝ) : Set (Fin m → ℝ) :=
+@[expose] def strictTimeSimplex (m : ℕ) (t : ℝ) : Set (Fin m → ℝ) :=
   {u | (∀ k : Fin m, 0 < u k ∧ u k < t) ∧ StrictMono u}
 
 private lemma volume_coord_eq_const_zero {m : ℕ} (k : Fin m) (c : ℝ) :

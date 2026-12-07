@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shun Watanabe, "On Sub-optimality of Random
-   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v1),
+   Binning for Distributed Hypothesis Testing", arXiv:2201.13005 (v2),
    https://arxiv.org/abs/2201.13005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module combines the Slepian–Wolf binning achievability theorem
 (`InformationTheory.maxExponent_le_klDiv`), the single-source and product BSDS binning exponent
 evaluations (`BSDS.lean`, `ProductBSDS.lean`), and the sequential product testing scheme
 (`SequentialScheme.lean`) to prove the main headline results of Shun Watanabe's paper
-(`arXiv:2201.13005v1`, Sections IV–VI) under standard Lean axioms:
+(`arXiv:2201.13005v2`, Sections IV–VI) under standard Lean axioms:
 
 1. **Sequential scheme exponent and critical-rate bound under same-side alignment (Section VI)**:
    - `seqProductBsdsExponent` and `seqProduct_bsds_exponent_le_maxExponent`: for $p_1 = q_2$,
@@ -68,7 +68,7 @@ evaluations (`BSDS.lean`, `ProductBSDS.lean`), and the sequential product testin
 
 ## Source correspondence
 
-Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v1`), Section VI,
+Formalizes `isit2022hypo.tex` (`arXiv:2201.13005v2`), Section VI,
 eqs. (10)–(11).
 
 ## Formalization Notes

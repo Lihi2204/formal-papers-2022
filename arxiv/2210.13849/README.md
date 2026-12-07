@@ -1,12 +1,14 @@
 # Euler Numbers and Diametral Paths in Fibonacci Cubes, Lucas Cubes and Alternate Lucas Cubes (`arXiv:2210.13849`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Euler numbers and diametral paths in Fibonacci cubes, Lucas cubes and Alternate Lucas cubes"* by Ömer Eğecioğlu, Elif Saygı, and Zülfükar Saygı (`arXiv:2210.13849`, staged preprint dated `2022-10-25`).
 
 ## Source & Attribution
 
 - **Title**: *Euler numbers and diametral paths in Fibonacci cubes, Lucas cubes and Alternate Lucas cubes*
 - **Author(s)**: Ömer Eğecioğlu, Elif Saygı, Zülfükar Saygı
-- **Source**: https://arxiv.org/abs/2210.13849 (`arXiv:2210.13849`, staged preprint `main.tex`, publication date `2022-10-25`; no separate version metadata file is staged)
+- **Source**: https://arxiv.org/abs/2210.13849 (`arXiv:2210.13849v1`, staged preprint `main.tex`, publication date `2022-10-25`; no separate version metadata file is staged)
 - **Copyright**: Copyright © 2022 Ömer Eğecioğlu, Elif Saygı, Zülfükar Saygı
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/, https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: Provided without warranties (CC BY 4.0 Section 5).

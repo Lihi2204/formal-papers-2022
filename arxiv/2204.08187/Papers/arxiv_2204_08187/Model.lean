@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Bai, Saurabh Amin, Xudong Wang, Li
    Jin, "Securing Signal-free Intersections against Strategic Jamming Attacks: A Macroscopic
-   Approach", arXiv:2204.08187, https://arxiv.org/abs/2204.08187v1. Original paper copyright (c)
+   Approach", arXiv:2204.08187, https://arxiv.org/abs/2204.08187v2. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -69,7 +69,7 @@ signal-free intersection subject to strategic vehicle-to-infrastructure jamming 
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.08187v1`):
+Anchored to `main.tex` (`arXiv:2204.08187v2`):
 
 - Section II-A (lines 111–161): `nextPosition` through `discountRatio_lt_one`.
 - Section II-B (lines 162–200): `modeRateMatrix` through `strictConvexOn_meanQueueFormula_recovery`.
@@ -78,7 +78,7 @@ Anchored to `main.tex` (`arXiv:2204.08187v1`):
 
 ## Formalization Notes
 
-- In `arXiv:2204.08187v1` Section II-B (lines 193–199), the displayed formula for
+- In `arXiv:2204.08187v2` Section II-B (lines 193–199), the displayed formula for
   $\bar{X}(\lambda, \mu, f)$ carries prefactor $\frac{\lambda}{\mu}$ (`meanQueueFormula`), whereas
   the unconditional stationary mean of the cited Kulkarni (1997) two-state fluid queue carries
   prefactor $\frac{\lambda}{\lambda + \mu}$ (`stationaryFluidMean` and

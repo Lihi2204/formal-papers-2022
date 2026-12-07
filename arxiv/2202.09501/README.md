@@ -1,5 +1,7 @@
 # Formalization of arXiv:2202.09501 — *The Adaptive Spectral Koopman Method for Dynamical Systems*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Bian Li, Yi-An Ma, J. Nathan Kutz, and Xiu Yang, *The Adaptive Spectral Koopman Method for Dynamical Systems* ([arXiv:2202.09501](https://arxiv.org/abs/2202.09501))
 - **Source**: `main.tex` (`intro.tex`, `background.tex`, `method.tex`, `numeric_1.tex`, `append.tex`)
 - **Root umbrella**: `Papers/arxiv_2202_09501.lean` (`Papers.arxiv_2202_09501`)
@@ -88,7 +90,7 @@ generalized declarations.
 - **Title**: *The Adaptive Spectral Koopman Method for Dynamical Systems*
 - **Author(s)**: Bian Li, Yi-An Ma, J. Nathan Kutz, Xiu Yang
 - **Copyright**: Copyright © 2022 Bian Li, Yi-An Ma, J. Nathan Kutz, Xiu Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.09501 (`arXiv:2202.09501`)
+- **Source**: https://arxiv.org/abs/2202.09501 (`arXiv:2202.09501v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

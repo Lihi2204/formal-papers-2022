@@ -50,7 +50,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2211.14101v1`):
+- `main.tex` (`arXiv:2211.14101v2`):
   -  (`msisCount_le_msisBound`, `maxMaximalATransversals_zero_one_three_le_msisBound`,
     `exists_threeUniform_msisCount_eq_msisBound`,
     `maxMaximalATransversals_zero_one_three_eq_msisBound`,
@@ -61,7 +61,7 @@ standard Lean axioms.
 ## Formalization Notes
 
 In the Section 2 proof of  (`main.tex`, lines 351–355,
-`arXiv:2211.14101v1`), the text asserts that if $X$ is a maximal strongly independent set of
+`arXiv:2211.14101v2`), the text asserts that if $X$ is a maximal strongly independent set of
 $\mathcal{H}$ and $v \in N[x] \cap X$, then $X \setminus \{v\}$ is a maximal strongly independent
 set in the induced $3$-uniform subhypergraph on $V(\mathcal{H}) \setminus N[v]$, concluding
 $\mathrm{MSIS}(\mathcal{H}) \leq \sum_{v \in N[x]} \mathrm{MSIS}(\mathcal{H} - N[v])$. Both the

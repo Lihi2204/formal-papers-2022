@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Jie, Michael C Fu, "Using Importance
-   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v1),
+   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v3),
    https://arxiv.org/abs/2209.13184. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 # Weak Derivative and Importance Sampling Weak Derivative (ISWD) Theorems
 
 Formalizes Sections 2.1 and 3.2 of Cheng Jie and Michael C. Fu, *Using Importance Sampling in
-Estimating Weak Derivative* (`arXiv:2209.13184v1`):
+Estimating Weak Derivative* (`arXiv:2209.13184v3`):
 1. **Weak derivative decompositions and CDF sensitivity** (`hasWeakDensityDeriv_gaussian`,
    `hasWeakDensityDeriv_gamma`, `hasWeakDensityDeriv_exponential`,
    `integral_deriv_Iic_eq_cdfOfDensity_deriv`, `hasDerivAt_cdfOfDensity`):

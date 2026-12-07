@@ -10,12 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.KyFan
 public import Papers.arxiv_2202_03071.Defs
 
-import PaperLib.Analysis.Matrix.MetricProjection
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
+import PaperLib.Analysis.Matrix.KyFan
+import PaperLib.Analysis.Matrix.MetricProjection
+import PaperLib.Analysis.Matrix.OrthogonalProcrustes
+import PaperLib.MeasureTheory.OptimalTransport.GaussianBures
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.Frobenius
 import TauCeti.Probability.Distributions.Gaussian.Multivariate
@@ -25,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 This module formalizes the single-subgroup Wasserstein supremum (`prop:Wass-refor`), the binary
 distributionally robust fair PCA reformulation (`thm:Wass-refor`), and the non-binary generalized
-fair PCA reformulation (`thm:refor-gen`) from Section 3.1 and Appendices A.1 and A.4 of Hieu Vu,
+fair PCA reformulation (`thm:refor-gen`) from Section 3.2, Appendix A.2, and Appendix B of Hieu Vu,
 Toan Tran, Man-Chung Yue, and Viet Anh Nguyen, "Distributionally Robust Fair Principal Components
 via Geodesic Descents" (`arXiv:2202.03071v1`).
 
@@ -39,6 +41,7 @@ via Geodesic Descents" (`arXiv:2202.03071v1`).
 * `Papers.arxiv_2202_03071.reparamKappa`, `Papers.arxiv_2202_03071.reparamTheta`,
   `Papers.arxiv_2202_03071.reparamVartheta`, `Papers.arxiv_2202_03071.reparamCostMatrix`,
   `Papers.arxiv_2202_03071.reparamSubObj`, `Papers.arxiv_2202_03071.reparamObj`,
+  `Papers.arxiv_2202_03071.secondMomentMatrix_isHermitian`,
   `Papers.arxiv_2202_03071.wassReformulation_eq`: binary DRO reformulation (`thm:Wass-refor`,
   Theorem 3.2).
 * `Papers.arxiv_2202_03071.genReparamCoeff`, `Papers.arxiv_2202_03071.genReparamObj`,
@@ -65,7 +68,7 @@ via Geodesic Descents" (`arXiv:2202.03071v1`).
   (`genPaperEq14Obj`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,7 +83,7 @@ section SingleSubgroup
 
 /-- Single-subgroup Bures–Wasserstein worst-case scaled reconstruction error
 `sup {υ * E_{Q_a}[ℓ(V, X)] | W(Q_a, Phat_a) ≤ ε_a}`. -/
-def wassSingleSup {d k : ℕ} (Phat_a : Measure (EuclideanSpace ℝ (Fin d)))
+@[expose] def wassSingleSup {d k : ℕ} (Phat_a : Measure (EuclideanSpace ℝ (Fin d)))
     (upsilon eps_a : ℝ) (V : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
   sSup ((fun Q_a : Measure (EuclideanSpace ℝ (Fin d)) ↦
     upsilon * ∫ x, reconstructionError V x ∂Q_a) ''
@@ -461,7 +464,7 @@ end SingleSubgroup
 section BinaryReformulation
 
 /-- Scalar parameter `κ_a = (p_a + λ) ε_a + (p_{1-a} - λ) ε_{1-a}` in `eq:fair3`. -/
-def reparamKappa (p eps : Fin 2 → ℝ) (lam : ℝ) (a : Fin 2) : ℝ :=
+@[expose] def reparamKappa (p eps : Fin 2 → ℝ) (lam : ℝ) (a : Fin 2) : ℝ :=
   (p a + lam) * eps a + (p (1 - a) - lam) * eps (1 - a)
 
 /-- Definitional expansion of `reparamKappa`. -/
@@ -474,7 +477,7 @@ theorem reparamKappa_apply (p eps : Fin 2 → ℝ) (lam : ℝ) (a : Fin 2) :
     reparamKappa p eps lam a = (p a + lam) * eps a + (p (1 - a) - lam) * eps (1 - a) := rfl
 
 /-- Scalar parameter `θ_a = 2 |p_a + λ| √ε_a` in `eq:fair3`. -/
-def reparamTheta (p eps : Fin 2 → ℝ) (lam : ℝ) (a : Fin 2) : ℝ :=
+@[expose] def reparamTheta (p eps : Fin 2 → ℝ) (lam : ℝ) (a : Fin 2) : ℝ :=
   2 * |p a + lam| * Real.sqrt (eps a)
 
 /-- Definitional expansion of `reparamTheta`. -/
@@ -487,7 +490,7 @@ theorem reparamTheta_apply (p eps : Fin 2 → ℝ) (lam : ℝ) (a : Fin 2) :
     reparamTheta p eps lam a = 2 * |p a + lam| * Real.sqrt (eps a) := rfl
 
 /-- Scalar parameter `ϑ_b = 2 |p_b - λ| √ε_b` in `eq:fair3`. -/
-def reparamVartheta (p eps : Fin 2 → ℝ) (lam : ℝ) (b : Fin 2) : ℝ :=
+@[expose] def reparamVartheta (p eps : Fin 2 → ℝ) (lam : ℝ) (b : Fin 2) : ℝ :=
   2 * |p b - lam| * Real.sqrt (eps b)
 
 /-- Definitional expansion of `reparamVartheta`. -/
@@ -500,7 +503,7 @@ theorem reparamVartheta_apply (p eps : Fin 2 → ℝ) (lam : ℝ) (b : Fin 2) :
     reparamVartheta p eps lam b = 2 * |p b - lam| * Real.sqrt (eps b) := rfl
 
 /-- Cost matrix `C_a = (p_a + λ) M_a + (p_{1-a} - λ) M_{1-a}` in `eq:fair3`. -/
-def reparamCostMatrix {d : ℕ} (p : Fin 2 → ℝ) (M : Fin 2 → Matrix (Fin d) (Fin d) ℝ)
+@[expose] def reparamCostMatrix {d : ℕ} (p : Fin 2 → ℝ) (M : Fin 2 → Matrix (Fin d) (Fin d) ℝ)
     (lam : ℝ) (a : Fin 2) : Matrix (Fin d) (Fin d) ℝ :=
   (p a + lam) • M a + (p (1 - a) - lam) • M (1 - a)
 
@@ -516,7 +519,7 @@ theorem reparamCostMatrix_apply {d : ℕ} (p : Fin 2 → ℝ) (M : Fin 2 → Mat
     reparamCostMatrix p M lam a = (p a + lam) • M a + (p (1 - a) - lam) • M (1 - a) := rfl
 
 /-- Branch objective `J_a(V)` in `eq:fair2`. -/
-def reparamSubObj {d k : ℕ} (p : Fin 2 → ℝ) (M : Fin 2 → Matrix (Fin d) (Fin d) ℝ)
+@[expose] def reparamSubObj {d k : ℕ} (p : Fin 2 → ℝ) (M : Fin 2 → Matrix (Fin d) (Fin d) ℝ)
     (eps : Fin 2 → ℝ) (lam : ℝ) (a : Fin 2) (V : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
   reparamKappa p eps lam a +
     reparamTheta p eps lam a * Real.sqrt ⟪complProj V, M a⟫ +
@@ -543,7 +546,7 @@ theorem reparamSubObj_apply {d k : ℕ} (p : Fin 2 → ℝ) (M : Fin 2 → Matri
         ⟪complProj V, reparamCostMatrix p M lam a⟫ := rfl
 
 /-- Reformulated binary DRO objective `max (J_0 V) (J_1 V)` in `eq:fair1`. -/
-def reparamObj {d k : ℕ} (p : Fin 2 → ℝ) (M : Fin 2 → Matrix (Fin d) (Fin d) ℝ)
+@[expose] def reparamObj {d k : ℕ} (p : Fin 2 → ℝ) (M : Fin 2 → Matrix (Fin d) (Fin d) ℝ)
     (eps : Fin 2 → ℝ) (lam : ℝ) (V : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
   max (reparamSubObj p M eps lam 0 V) (reparamSubObj p M eps lam 1 V)
 
@@ -859,7 +862,7 @@ end BinaryReformulation
 section GeneralizedReformulation
 
 /-- Coefficient `c_{a, a', b}` in Theorem `thm:refor-gen` (`iclr2022_conference.tex:687-693`). -/
-def genReparamCoeff {α : Type*} [DecidableEq α] (p : α → ℝ) (lam : ℝ) (a a' b : α) : ℝ :=
+@[expose] def genReparamCoeff {α : Type*} [DecidableEq α] (p : α → ℝ) (lam : ℝ) (a a' b : α) : ℝ :=
   if b = a then p a + lam else if b = a' then |p a' - lam| else p b
 
 /-- Definitional expansion of `genReparamCoeff`. -/
@@ -875,7 +878,7 @@ theorem genReparamCoeff_apply {α : Type*} [DecidableEq α] (p : α → ℝ) (la
 
 /-- Repaired non-binary generalized DRO reformulated objective (`thm:refor-gen`, restoring the
 $V$-dependent baseline sum `∑ b, p b * (⟪complProj V, M b⟫ + eps b)` from line 704). -/
-def genReparamObj {d k : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+@[expose] def genReparamObj {d k : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
     (p : α → ℝ) (M : α → Matrix (Fin d) (Fin d) ℝ) (eps : α → ℝ) (lam : ℝ)
     (V : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
   sSup ((fun q : α × α ↦
@@ -913,7 +916,7 @@ theorem genReparamObj_apply {d k : ℕ} {α : Type*} [Fintype α] [DecidableEq �
 /-- Literal objective written in the unnumbered display of Theorem 7.2
 (`iclr2022_conference.tex:683`, omitting the $V$-dependent baseline sum
 `∑ b, p b * (⟪complProj V, M b⟫ + eps b)`). -/
-def genPaperEq14Obj {d k : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+@[expose] def genPaperEq14Obj {d k : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
     (p : α → ℝ) (M : α → Matrix (Fin d) (Fin d) ℝ) (eps : α → ℝ) (lam : ℝ)
     (V : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
   sSup ((fun q : α × α ↦

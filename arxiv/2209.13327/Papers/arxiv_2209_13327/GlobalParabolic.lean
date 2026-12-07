@@ -46,7 +46,7 @@ the `[0, T]` monotone-iteration solutions of `Theorem \ref{sx}` and `Theorem \re
 ## Formalization notes
 
 In `existsUnique_parabolic_boundary_global` (extending `Theorem \ref{sx}`,
-`sy1019.tex`, lines 584–590, `arXiv:2209.13327v1`), the `t = 0`
+`sy1019.tex`, lines 584–590, `arXiv:2209.13327v4`), the `t = 0`
 boundary compatibility condition `IsBoundaryCompatible D bk (fun k x ↦ g k x 0) φ` is explicitly
 required.
 -/

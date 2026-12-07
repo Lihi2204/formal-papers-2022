@@ -48,28 +48,28 @@ axioms.
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`, Sections 2.1–2.2):
-- Lemma `\label{average of roots of unity}` (and $p = 2$ remark): `norm_expect_charOf_le_exp`,
+- Lemma 2.1 (average of roots of unity, and $p = 2$ remark): `norm_expect_charOf_le_exp`,
   `norm_expect_charOf_le_sqrt`, `norm_expect_charOf_le_one_sub_half`,
   `norm_expect_charOf_le_of_two`.
-- Proposition `\label{Equidistribution of high support linear forms}` (and $p = 2$ remark):
+- Proposition 2.2 (equidistribution of high-support linear forms, and $p = 2$ remark):
   `linearFormRank`, `linearFormToMvPolynomial`, `linearFormRank_eq_polyRankDeg_one`,
   `norm_biasPMF_linearForm_le_exp`, `norm_biasPMF_linearForm_le`,
   `norm_biasPMF_linearForm_le_of_two`.
-- Proposition `\label{Equidistribution of high rank bilinear forms}`: `bilinMatrix`, `bilinRank`,
+- Proposition 2.3 (equidistribution of high-rank bilinear forms): `bilinMatrix`, `bilinRank`,
   `biasBilinPMF`, `norm_biasBilin_le`, `norm_biasMultilinearPMF_two_le`.
-- Corollary `\label{flipped bilinear case}`: `bilinRankBound`, `bilinRank_le_of_bias_ge`,
+- Corollary 2.4 (flipped bilinear case): `bilinRankBound`, `bilinRank_le_of_bias_ge`,
   `multilinearRankTwo_le_of_bias_ge`.
 
 ## Formalization notes
 
-In Lemma `\label{average of roots of unity}`, the final step bounds $|\beta + (1-\beta)\omega_p|^2$
+In Lemma 2.1 (average of roots of unity), the final step bounds $|\beta + (1-\beta)\omega_p|^2$
 by $1 - c\pi^2/p^2$ without taking the square root; for $p \ge 3$, $c = 1/2$, and
 $D = \mathrm{Unif}(\{0, 1\})$, $|\mathbb{E}_{x \sim D}\omega_p^x| = \cos(\pi/p) > 1 - \pi^2/(2p^2)$.
 We prove both repaired bounds $\exp(-c\pi^2/p^2)$ (for all $c > 0$) and
 $\sqrt{1 - c\pi^2/p^2} \le 1 - c\pi^2/(2p^2)$ (for $0 < c \le 1/2$), which propagate to
-Proposition `\label{Equidistribution of high support linear forms}` while preserving the exact
-constants in Proposition `\label{Equidistribution of high rank bilinear forms}` and Corollary
-`\label{flipped bilinear case}` (with the standing non-trivial character condition $t \ne 0$).
+Proposition 2.2 (equidistribution of high-support linear forms) while preserving the exact
+constants in Proposition 2.3 (equidistribution of high-rank bilinear forms) and Corollary 2.4
+(flipped bilinear case, with the standing non-trivial character condition $t \ne 0$).
 -/
 
 public section

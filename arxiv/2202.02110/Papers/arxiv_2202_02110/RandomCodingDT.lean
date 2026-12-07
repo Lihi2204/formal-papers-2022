@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Mross, Pin-Hsun Lin, Eduard A.
    Jorswieck, "New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-   Blocklength Constraints", arXiv:2202.02110 (v1), https://arxiv.org/abs/2202.02110. Original
+   Blocklength Constraints", arXiv:2202.02110 (v2), https://arxiv.org/abs/2202.02110. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module establishes the random-coding infrastructure needed for the simultan
 dependence-testing analysis of early decoding in Appendix C.1 (,
 `main.tex:535–666`) of Marcel Mross, Pin-Hsun Lin, and Eduard A. Jorswieck, *New Inner and Outer
 Bounds for Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints*
-(`arXiv:2202.02110v1`).
+(`arXiv:2202.02110v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Bounds for Gaussian Broadcast Channels with Heterogeneous Blocklength Constraint
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.02110v1`):
+`main.tex` (`arXiv:2202.02110v2`):
 - Appendix C.1 (lines 535–640): `dtDecoder`, `dt_single_expectation`,
   `integral_user1_interference_prob`, `integral_sic1_interference_prob`.
 

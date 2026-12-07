@@ -21,7 +21,7 @@ public import PaperLib.NumericalAnalysis.Approximation.HolladayMinimumCurvature
 
 Formalization of Sections 1 and 2 (`sec:introduction`, `sec:preliminaries`) of
 *Regularized minimal-norm solution of an overdetermined system of first kind integral equations*
-(P. Díaz de Alba, L. Fermo, F. Pes, G. Rodriguez, `arXiv:2201.12054v1`).
+(P. Díaz de Alba, L. Fermo, F. Pes, G. Rodriguez, `arXiv:2201.12054v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Formalization of Sections 1 and 2 (`sec:introduction`, `sec:preliminaries`) of
 
 ## Source correspondence
 
-From `paperarxiv2.tex` (`arXiv:2201.12054v1`):
+From `paperarxiv2.tex` (`arXiv:2201.12054v2`):
 *  (`\eqref{equationFirstkind}`–`\eqref{equationDiscrete}`,
   Gram--Schmidt non-uniqueness lines 162–177, `\eqref{model}`–`\eqref{model2}`):
   `integralSliceOpL2`, `collocationOpL2`,

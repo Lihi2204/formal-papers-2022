@@ -43,9 +43,11 @@ source discrepancies.
   counterexample to the stated radius, and repaired radius
   $\delta = \frac{-2\gamma + \sqrt{4\gamma^2 + (32/3)\kappa_0}}{(8/3)\kappa_0}$.
 * `Papers.arxiv_2203_00240.errata_literal_eq_2_3_forces_const_fderiv`,
+  `Papers.arxiv_2203_00240.errata_literal_eq_2_1_forces_const_fderiv`,
   `Papers.arxiv_2203_00240.errata_literal_eq_2_3_quadratic_impossible`,
-  `Papers.arxiv_2203_00240.errata_corollary_4_1_counterexample`: disproofs of the unguarded
-  $\tau = 1$ cross-point inequality and the stated one-step radius $1 / (2\kappa_0 + \kappa)$.
+  `Papers.arxiv_2203_00240.errata_corollary_4_1_counterexample`: disproofs of the literal
+  cross-point inequalities Eqs. (2.1)/(2.3) and the stated one-step radius
+  $1 / (2\kappa_0 + \kappa)$.
 * `Papers.arxiv_2203_00240.corollary_4_1_repaired`,
   `Papers.arxiv_2203_00240.corollary_4_3_repaired`: repaired fifth-order convergence balls for
   constant ($\delta = 1 / (2\kappa_0 + 3\kappa)$) and affine generalized Lipschitz functions.
@@ -57,16 +59,19 @@ source discrepancies.
 * Constant three-step convergence
   $\leftrightarrow$ `errata_corollary_4_1_counterexample`, `corollary_4_1_repaired`.
 * Constant uniqueness $\leftrightarrow$ `corollary_4_2`.
-* Affine three-step convergence (, –)
+* Affine three-step convergence (Corollary 4.3, Eqs. (4.9)–(4.12))
   $\leftrightarrow$ `corollary_4_3_repaired`.
-* Affine uniqueness (, –) $\leftrightarrow$
+* Affine uniqueness (Corollary 4.4, Eqs. (4.13)–(4.14)) $\leftrightarrow$
   `errata_corollary_4_4_counterexample`, `corollary_4_4_repaired`.
 
 ## Formalization Notes
 
-* **Cross-point degeneracy at $\tau = 1$ in `(2.3)` / `(2.5)`**: In `arXiv:2203.00240v1`,
+* **Derivative-difference degeneracy in `(2.1)` / `(2.3)` / `(2.5)`**: In `arXiv:2203.00240v1`,
   `IsLiteralAverageRadiusLipschitz` vanishes at $\tau = 1$ for all $x, y \in B(x^*, \delta)$,
-  forcing $G'$ to be constant (`errata_literal_eq_2_3_forces_const_fderiv`).
+  forcing $G'$ to be constant (`errata_literal_eq_2_3_forces_const_fderiv`). Moreover, even with
+  the $\tau = 1 \implies x = y$ guard in Definition 1 Eq. (2.1) (`IsOpLiteralRadiusLipschitz`),
+  letting $\tau \to 1^-$ forces $G'$ to be constant on $B(x^*, \delta)$ whenever $G'$ is
+  continuous on $B(x^*, \delta)$ (`errata_literal_eq_2_1_forces_const_fderiv`).
 * **One-step vs three-step radius in Corollaries 4.1 and 4.3**:
   The cross-point substeps require $\delta = 1 / (2\kappa_0 + 3\kappa)$ rather than
   $1 / (2\kappa_0 + \kappa)$; for $G(x) = x^2 + x$ at $x^* = 0$ ($\kappa = \kappa_0 = 1$), iterates
@@ -74,11 +79,11 @@ source discrepancies.
 * **Quadratic sign error in Corollary 4.4**: Solving
   $\frac{4}{3}\kappa_0 \delta^2 + 2\gamma\delta - 2 = 0$ gives
   $\delta = \frac{-2\gamma + \sqrt{4\gamma^2 + (32/3)\kappa_0}}{(8/3)\kappa_0}$; the formula in
-   fails on $G(x) = x - x^2 - \frac{1}{2}x^3$ at $\gamma = 1$, $\kappa_0 = 3/4$
+  Eq. (4.14) fails on $G(x) = x - x^2 - \frac{1}{2}x^3$ at $\gamma = 1$, $\kappa_0 = 3/4$
   (`errata_corollary_4_4_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 
@@ -458,6 +463,46 @@ theorem errata_literal_eq_2_3_forces_const_fderiv {X Y : Type*}
         ContinuousLinearMap.comp_assoc _ _ _
     _ = 0 := by rw [hzero_comp, ContinuousLinearMap.comp_zero]
 
+/-- Even with the $\tau = 1 \implies x = y$ guard in Definition 1 Eq. (2.1)
+(`IsOpLiteralRadiusLipschitz`), taking $\tau \to 1^-$ forces $G'$ to be constant on $B(x^*, \delta)$
+for every operator with `ContinuousOn (fderiv ℝ G) (Metric.ball xStar δ)`. -/
+theorem errata_literal_eq_2_1_forces_const_fderiv {X Y : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {G : X → Y} {xStar : X} {δ κ : ℝ}
+    (hCont : ContinuousOn (fderiv ℝ G) (Metric.ball xStar δ))
+    (hLip : IsOpLiteralRadiusLipschitz G xStar δ κ) :
+    ∀ x ∈ Metric.ball xStar δ, ∀ y ∈ Metric.ball xStar δ, fderiv ℝ G x = fderiv ℝ G y := by
+  intro x hx y hy
+  let τ : ℕ → ℝ := fun n ↦ 1 - 1 / ((n : ℝ) + 2)
+  have hτ_mem : ∀ n : ℕ, τ n ∈ Icc (0 : ℝ) 1 ∧ τ n ≠ 1 := fun n ↦ by
+    have hn : (2 : ℝ) ≤ (n : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+    have hinv_pos : 0 < 1 / ((n : ℝ) + 2) := by positivity
+    have hinv_le : 1 / ((n : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hn
+    exact ⟨⟨by dsimp [τ]; linarith, by dsimp [τ]; linarith⟩, by dsimp [τ]; linarith⟩
+  have hτ_tend : Tendsto τ atTop (nhds 1) := by
+    have h0 : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 2)) atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+    simpa [τ] using (tendsto_const_nhds (x := (1 : ℝ))).sub h0
+  have hray_tend : Tendsto (fun n : ℕ ↦ rayPoint xStar y (τ n)) atTop (nhds y) := by
+    have heq : (fun n : ℕ ↦ rayPoint xStar y (τ n)) = fun n ↦ xStar + τ n • (y - xStar) := rfl
+    rw [heq]
+    conv_rhs => rw [show y = xStar + (1 : ℝ) • (y - xStar) by simp]
+    exact tendsto_const_nhds.add (hτ_tend.smul_const (y - xStar))
+  have hf_tend : Tendsto (fun n : ℕ ↦ ‖fderiv ℝ G x - fderiv ℝ G (rayPoint xStar y (τ n))‖)
+      atTop (nhds ‖fderiv ℝ G x - fderiv ℝ G y‖) :=
+    (tendsto_const_nhds.sub ((hCont.continuousWithinAt hy).tendsto.comp
+      (tendsto_nhdsWithin_iff.mpr ⟨hray_tend, Filter.Eventually.of_forall fun n ↦
+        rayPoint_mem_ball hy (hτ_mem n).1.1 (hτ_mem n).1.2⟩))).norm
+  have hbound_tend :
+      Tendsto (fun n : ℕ ↦ κ * (1 - τ n) * (radialDist xStar x + radialDist xStar y))
+        atTop (nhds 0) := by
+    have h1 := ((tendsto_const_nhds (x := κ)).mul
+      ((tendsto_const_nhds (x := (1 : ℝ))).sub hτ_tend)).mul_const
+      (radialDist xStar x + radialDist xStar y)
+    simpa using h1
+  exact sub_eq_zero.mp (norm_le_zero_iff.mp (le_of_tendsto_of_tendsto' hf_tend hbound_tend fun n ↦
+    hLip x hx y hy (τ n) (hτ_mem n).1 fun h1 ↦ False.elim ((hτ_mem n).2 h1)))
+
 /-- For the quadratic polynomial $G(x) = x - x^2$ on $\mathbb{R}$ at $x^* = 0$, no function
 $\kappa : \mathbb{R} \to \mathbb{R}$ can satisfy `IsLiteralAverageRadiusLipschitz` on
 $B(0, \delta)$ for any $\delta > 0$. -/
@@ -505,34 +550,30 @@ private lemma quad_newtonTraubStep_near_neg_one {x : ℝ} (hx : |x + 1| ≤ 1 / 
     |newtonTraubStep (fun t : ℝ ↦ t ^ 2 + t) x + 1| ≤ (1 / 2) * |x + 1| := by
   let G : ℝ → ℝ := fun t ↦ t ^ 2 + t
   let u : ℝ := x + 1
-  have hu_le : |u| ≤ 1 / 6 := hx
-  have hu_bounds : -(1 / 6 : ℝ) ≤ u ∧ u ≤ 1 / 6 := abs_le.mp hu_le
+  have hu_bounds : -(1 / 6 : ℝ) ≤ u ∧ u ≤ 1 / 6 := abs_le.mp hx
   have h2x1_ne : 2 * x + 1 ≠ 0 := by
     have : 2 * x + 1 = 2 * u - 1 := by dsimp [u]; ring
     linarith [hu_bounds.2]
   have h2x1_abs : 2 / 3 ≤ |2 * x + 1| := by
     have heq : 2 * x + 1 = -(1 - 2 * u) := by dsimp [u]; ring
-    rw [heq, abs_neg, abs_of_pos (by linarith [hu_bounds.2])]
-    linarith [hu_bounds.2]
+    rw [heq, abs_neg, abs_of_pos (by linarith [hu_bounds.2])]; linarith [hu_bounds.2]
   let y : ℝ := newtonTraubY G x
   have hy_eq : y + 1 = u ^ 2 / (2 * u - 1) := by
     dsimp only [y, G]
     rw [newtonTraubY_eq_sub, quad_fderiv_inverse_apply h2x1_ne]
     have h2u : 2 * u - 1 = 2 * x + 1 := by dsimp [u]; ring
     rw [h2u, eq_div_iff h2x1_ne]
-    calc
-      (x - (x ^ 2 + x) / (2 * x + 1) + 1) * (2 * x + 1)
+    calc (x - (x ^ 2 + x) / (2 * x + 1) + 1) * (2 * x + 1)
         = (x + 1) * (2 * x + 1) - (x ^ 2 + x) / (2 * x + 1) * (2 * x + 1) := by ring
       _ = (x + 1) * (2 * x + 1) - (x ^ 2 + x) := by rw [div_mul_cancel₀ _ h2x1_ne]
       _ = u ^ 2 := by dsimp [u]; ring
   let v : ℝ := y + 1
   have hv_abs : |v| ≤ (1 / 4) * |u| := by
     change |y + 1| ≤ (1 / 4) * |u|
-    rw [hy_eq, abs_div, abs_pow]
-    have h2 : 2 * u - 1 = 2 * x + 1 := by dsimp [u]; ring
-    rw [h2, div_le_iff₀ (by linarith)]
-    nlinarith [abs_nonneg u, hu_le, h2x1_abs]
-  have hv_le : |v| ≤ 1 / 24 := by linarith [hv_abs, hu_le]
+    rw [hy_eq, abs_div, abs_pow, show 2 * u - 1 = 2 * x + 1 by dsimp [u]; ring,
+      div_le_iff₀ (by linarith)]
+    nlinarith [abs_nonneg u, hx, h2x1_abs]
+  have hv_le : |v| ≤ 1 / 24 := by linarith [hv_abs, hx]
   have hv_bounds : -(1 / 24 : ℝ) ≤ v ∧ v ≤ 1 / 24 := abs_le.mp hv_le
   have h2y1_ne : 2 * y + 1 ≠ 0 := by
     have : 2 * y + 1 = 2 * v - 1 := by dsimp [v]; ring
@@ -549,13 +590,13 @@ private lemma quad_newtonTraubStep_near_neg_one {x : ℝ} (hx : |x + 1| ≤ 1 / 
   let w : ℝ := z + 1
   have hw_abs : |w| ≤ |v| := by
     change |z + 1| ≤ |v|
-    rw [hz_eq, abs_div, abs_mul]
-    have hden : |2 * u - 1| = 1 - 2 * u := by
-      rw [← abs_neg, neg_sub, abs_of_pos (by linarith [hu_bounds.2])]
-    have htri : |2 * u - v| ≤ |2 * u| + |v| := abs_sub _ _
-    rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at htri
-    rw [hden, div_le_iff₀ (by linarith [hu_bounds.2])]
-    nlinarith [abs_nonneg v, htri, hu_le, hv_le, hu_bounds.2]
+    rw [hz_eq, abs_div, abs_mul,
+      show |2 * u - 1| = 1 - 2 * u by
+        rw [← abs_neg, neg_sub, abs_of_pos (by linarith [hu_bounds.2])],
+      div_le_iff₀ (by linarith [hu_bounds.2])]
+    have htri : |2 * u - v| ≤ 2 * |u| + |v| := by
+      simpa [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] using abs_sub (2 * u) v
+    nlinarith [abs_nonneg v, htri, hx, hv_le, hu_bounds.2]
   have hw_le : |w| ≤ 1 / 24 := hw_abs.trans hv_le
   have hstep_eq : newtonTraubStep G x + 1 = w * (2 * v - w) / (2 * v - 1) := by
     rw [newtonTraubStep_def]
@@ -566,19 +607,21 @@ private lemma quad_newtonTraubStep_near_neg_one {x : ℝ} (hx : |x + 1| ≤ 1 / 
     have hne : 2 * v - 1 ≠ 0 := by linarith [hv_bounds.2]
     rw [h2, hGz]; field_simp [hne]; dsimp [w]; ring
   change |newtonTraubStep G x + 1| ≤ (1 / 2) * |u|
-  rw [hstep_eq, abs_div, abs_mul]
-  have hden : |2 * v - 1| = 1 - 2 * v := by
-    rw [← abs_neg, neg_sub, abs_of_pos (by linarith [hv_bounds.2])]
-  have htri : |2 * v - w| ≤ |2 * v| + |w| := abs_sub _ _
-  rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at htri
-  rw [hden, div_le_iff₀ (by linarith [hv_bounds.2])]
+  rw [hstep_eq, abs_div, abs_mul,
+    show |2 * v - 1| = 1 - 2 * v by
+      rw [← abs_neg, neg_sub, abs_of_pos (by linarith [hv_bounds.2])],
+    div_le_iff₀ (by linarith [hv_bounds.2])]
+  have htri : |2 * v - w| ≤ 2 * |v| + |w| := by
+    simpa [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] using abs_sub (2 * v) w
   nlinarith [abs_nonneg w, hw_abs, hv_abs, htri, hv_le, hw_le, hv_bounds.2, abs_nonneg u]
 
 /-- Compiling counterexample to the stated one-step convergence radius
 $\delta = \frac{1}{2\kappa_0 + \kappa}$ for the three-step Newton–Traub scheme:
-for $G(x) = x^2 + x$ on $\mathbb{R}$ at $x^* = 0$, $G$ satisfies all hypotheses with
-$\kappa = \kappa_0 = 1$ and $\delta = \frac{1}{2\kappa_0 + \kappa} = \frac{1}{3}$, yet for the
-initial guess $x_0 = -\frac{33}{100} \in B(0, 1/3)$:
+for $G(x) = x^2 + x$ on $\mathbb{R}$ at $x^* = 0$, $G$ satisfies the intended Lipschitz
+hypotheses (`IsPairwiseLipschitz`, `IsRayAverageLipschitz`, `IsCrossRayAverageLipschitz`, and
+`IsCenterLipschitz`, though not literal Eq. (2.1) by `errata_literal_eq_2_1_forces_const_fderiv`)
+with $\kappa = \kappa_0 = 1$ and $\delta = \frac{1}{2\kappa_0 + \kappa} = \frac{1}{3}$, yet for
+the initial guess $x_0 = -\frac{33}{100} \in B(0, 1/3)$:
 1. the stated constants $C_1$ and $C_2$ are strictly less than $1$,
 2. the stated second-substep bound $\rho(z_0) \le \frac{C_1 C_2}{\rho(x_0)\rho(y_0)} \rho(x_0)^3$
    fails strictly,
@@ -1024,13 +1067,13 @@ private lemma newtonTraub_affine_substeps {X Y : Type*}
     let C₃ := crossRayIntegral (fun u ↦ c + m * u) ry₀ rz₀ /
                 (1 - (2 * c₀ * ry₀ + 2 * m₀ * ry₀ ^ 2))
     0 ≤ C₁ ∧ C₁ < 1 ∧ C₂ < 1 ∧ C₃ < 1 ∧
-      (∀ t : ℕ, x₀ ≠ xStar →
+      (x₀ ≠ xStar → ∀ t : ℕ,
         radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤
           (C₁ / rx₀) * radialDist xStar (newtonTraubIter G x₀ t) ^ 2) ∧
-      (∀ t : ℕ, newtonTraubY G x₀ ≠ xStar →
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → ∀ t : ℕ,
         radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) ≤
           (C₁ * C₂ / (rx₀ * ry₀)) * radialDist xStar (newtonTraubIter G x₀ t) ^ 3) ∧
-      (∀ t : ℕ, newtonTraubZ G x₀ ≠ xStar →
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
         radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
           (C₁ ^ 2 * C₂ * C₃ / (rx₀ ^ 2 * ry₀ * rz₀)) *
             radialDist xStar (newtonTraubIter G x₀ t) ^ 5) := by
@@ -1083,10 +1126,10 @@ private lemma newtonTraub_affine_substeps {X Y : Type*}
       have hrmul : ry₀ * rz₀ ≤ ry₀ * ry₀ := mul_le_mul_of_nonneg_left hrz₀_le_ry₀ hry₀_nn
       nlinarith
     linarith
-  have hSubY : ∀ t : ℕ, x₀ ≠ xStar →
+  have hSubY : x₀ ≠ xStar → ∀ t : ℕ,
       radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤
         (C₁ / rx₀) * radialDist xStar (newtonTraubIter G x₀ t) ^ 2 := by
-    intro t hx₀_ne
+    intro hx₀_ne t
     have hrx₀_pos : 0 < rx₀ := radialDist_pos_iff.mpr hx₀_ne
     obtain ⟨hmem_t, hrxt_le, _, _⟩ := newtonTraub_affine_traj hc hm hcm hc₀ hm₀
       hRoot hDiff hCont hInv hRay hCross hCenter hRadius hx₀ t
@@ -1107,11 +1150,10 @@ private lemma newtonTraub_affine_substeps {X Y : Type*}
       _ ≤ ((c + (4 / 3) * m * rx₀) / (1 - (2 * c₀ * rx₀ + 2 * m₀ * rx₀ ^ 2))) * rxt ^ 2 :=
           mul_le_mul_of_nonneg_right hfrac (sq_nonneg _)
       _ = (C₁ / rx₀) * rxt ^ 2 := by dsimp only [C₁]; field_simp [hrx₀_pos.ne']
-  have hSubZ : ∀ t : ℕ, y₀ ≠ xStar →
+  have hSubZ : x₀ ≠ xStar → y₀ ≠ xStar → ∀ t : ℕ,
       radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) ≤
         (C₁ * C₂ / (rx₀ * ry₀)) * radialDist xStar (newtonTraubIter G x₀ t) ^ 3 := by
-    intro t hy₀_ne
-    have hx₀_ne : x₀ ≠ xStar := fun h ↦ hy₀_ne (by dsimp [y₀]; rw [h, newtonTraubY_of_root hRoot])
+    intro hx₀_ne hy₀_ne t
     have hry₀_pos : 0 < ry₀ := radialDist_pos_iff.mpr hy₀_ne
     obtain ⟨hmem_t, hrxt_le, hryt_le, _⟩ := newtonTraub_affine_traj hc hm hcm hc₀ hm₀
       hRoot hDiff hCont hInv hRay hCross hCenter hRadius hx₀ t
@@ -1127,16 +1169,14 @@ private lemma newtonTraub_affine_substeps {X Y : Type*}
         ≤ ((C₂ / ry₀) * rxt) * ryt :=
           hrz_t.trans (mul_le_mul_of_nonneg_right hrat (radialDist_nonneg _ _))
       _ ≤ ((C₂ / ry₀) * rxt) * ((C₁ / rx₀) * rxt ^ 2) :=
-          mul_le_mul_of_nonneg_left (hSubY t hx₀_ne)
+          mul_le_mul_of_nonneg_left (hSubY hx₀_ne t)
             (mul_nonneg (div_nonneg hC₂_nn hry₀_pos.le) (radialDist_nonneg _ _))
       _ = (C₁ * C₂ / (rx₀ * ry₀)) * rxt ^ 3 := by ring
-  have hSubStep : ∀ t : ℕ, z₀ ≠ xStar →
+  have hSubStep : x₀ ≠ xStar → y₀ ≠ xStar → z₀ ≠ xStar → ∀ t : ℕ,
       radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
         (C₁ ^ 2 * C₂ * C₃ / (rx₀ ^ 2 * ry₀ * rz₀)) *
           radialDist xStar (newtonTraubIter G x₀ t) ^ 5 := by
-    intro t hz₀_ne
-    have hy₀_ne : y₀ ≠ xStar := fun h ↦ hz₀_ne (newtonTraubZ_eq_of_newtonTraubY_eq_root hRoot h)
-    have hx₀_ne : x₀ ≠ xStar := fun h ↦ hy₀_ne (by dsimp [y₀]; rw [h, newtonTraubY_of_root hRoot])
+    intro hx₀_ne hy₀_ne hz₀_ne t
     have hrz₀_pos : 0 < rz₀ := radialDist_pos_iff.mpr hz₀_ne
     obtain ⟨hmem_t, _, hryt_le, hrzt_le⟩ := newtonTraub_affine_traj hc hm hcm hc₀ hm₀
       hRoot hDiff hCont hInv hRay hCross hCenter hRadius hx₀ t
@@ -1156,7 +1196,7 @@ private lemma newtonTraub_affine_substeps {X Y : Type*}
           linarith
       _ ≤ (C₃ / rz₀) * (((C₁ / rx₀) * rxt ^ 2) * ((C₁ * C₂ / (rx₀ * ry₀)) * rxt ^ 3)) :=
           mul_le_mul_of_nonneg_left
-            (mul_le_mul (hSubY t hx₀_ne) (hSubZ t hy₀_ne) (radialDist_nonneg _ _)
+            (mul_le_mul (hSubY hx₀_ne t) (hSubZ hx₀_ne hy₀_ne t) (radialDist_nonneg _ _)
               (mul_nonneg (div_nonneg hC₁_nn hrx₀_nn) (sq_nonneg _)))
             (div_nonneg hC₃_nn hrz₀_pos.le)
       _ = (C₁ ^ 2 * C₂ * C₃ / (rx₀ ^ 2 * ry₀ * rz₀)) * rxt ^ 5 := by ring
@@ -1230,7 +1270,7 @@ private lemma newtonTraub_affine_fifth_order {X Y : Type*}
           (radialDist_nonneg _ _) hrzt_le hrz_le_ry_t hrx₀_pos le_rfl hden_x₀
         have hz_cub : rzt ≤ (C₁ * D₂ / rx₀ ^ 2) * rxt ^ 3 :=
           ((hrz_t.trans (mul_le_mul_of_nonneg_right hrat_z (radialDist_nonneg _ _))).trans
-            (mul_le_mul_of_nonneg_left (hSubY t hx₀_eq)
+            (mul_le_mul_of_nonneg_left (hSubY hx₀_eq t)
               (mul_nonneg (div_nonneg hD₂_nn hrx₀_pos.le) (radialDist_nonneg _ _)))).trans_eq
             (by ring)
         have hstep5 : radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
@@ -1242,23 +1282,17 @@ private lemma newtonTraub_affine_fifth_order {X Y : Type*}
                 have := hrx'_t.trans (mul_le_mul_of_nonneg_right hrat_x (radialDist_nonneg _ _))
                 linarith
             _ ≤ (D₂ / rx₀) * (((C₁ / rx₀) * rxt ^ 2) * ((C₁ * D₂ / rx₀ ^ 2) * rxt ^ 3)) :=
-                mul_le_mul_of_nonneg_left
-                  (mul_le_mul (hSubY t hx₀_eq) hz_cub (radialDist_nonneg _ _)
-                    (mul_nonneg (div_nonneg hC₁_nn hrx₀_nn) (sq_nonneg _)))
+                mul_le_mul_of_nonneg_left (mul_le_mul (hSubY hx₀_eq t) hz_cub
+                  (radialDist_nonneg _ _) (mul_nonneg (div_nonneg hC₁_nn hrx₀_nn) (sq_nonneg _)))
                   (div_nonneg hD₂_nn hrx₀_pos.le)
             _ = (C₁ ^ 2 * D₂ ^ 2 / rx₀ ^ 4) * rxt ^ 5 := by ring
         have h5_pos : 1 ≤ 5 ^ t := Nat.one_le_pow t 5 (by norm_num)
         have hexp : 4 + 5 * (5 ^ t - 1) = 5 ^ (t + 1) - 1 := by
           have : 5 ^ (t + 1) = 5 * 5 ^ t := by ring
           omega
-        calc
-          radialDist xStar (newtonTraubIter G x₀ (t + 1))
-            ≤ (E ^ 4 / rx₀ ^ 4) * (E ^ (5 ^ t - 1) * rx₀) ^ 5 :=
-              hstep5.trans (mul_le_mul_of_nonneg_left
-                (pow_le_pow_left₀ (radialDist_nonneg _ _) ih 5) (by positivity))
-          _ = E ^ (4 + 5 * (5 ^ t - 1)) * rx₀ := by
-              rw [mul_pow, ← pow_mul]; field_simp [hrx₀_pos.ne']; ring
-          _ = E ^ (5 ^ (t + 1) - 1) * rx₀ := by rw [hexp]
+        refine (hstep5.trans (mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (radialDist_nonneg _ _) ih 5) (by positivity))).trans_eq ?_
+        rw [mul_pow, ← pow_mul, ← hexp]; field_simp [hrx₀_pos.ne']; ring
   refine ⟨⟨E, hE_nn, hE_lt, hFifth⟩, (tendsto_add_atTop_iff_nat 1).mp ?_⟩
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have hUpper : Tendsto (fun k : ℕ ↦ E ^ k * rx₀) atTop (nhds 0) := by
@@ -1277,12 +1311,26 @@ private lemma newtonTraub_affine_fifth_order {X Y : Type*}
   exact (hFifth (k + 1)).trans
     (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hE_nn hE_lt.le hk_le) hrx₀_nn)
 
+private lemma newtonTraub_finite_step_of_substep_root {X Y : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {G : X → Y} {xStar x₀ : X} (hRoot : G xStar = 0)
+    (hDeg : newtonTraubY G x₀ = xStar ∨ newtonTraubZ G x₀ = xStar) :
+    ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar := by
+  intro t ht_pos
+  have hx1_eq : newtonTraubIter G x₀ 1 = xStar := by
+    rw [newtonTraubIter_succ, newtonTraubIter_zero]
+    exact newtonTraubStep_eq_of_newtonTraubZ_eq_root hRoot
+      (hDeg.elim (newtonTraubZ_eq_of_newtonTraubY_eq_root hRoot) id)
+  exact newtonTraubIter_eq_root_of_ge hRoot hx1_eq ht_pos
+
 /-- Repaired constant-Lipschitz local convergence theorem for the three-step fifth-order
 Newton–Traub scheme under `IsPairwiseLipschitz` and `IsCenterLipschitz`: within the sharp
 three-step convergence ball of radius $\delta = \frac{1}{2\kappa_0 + 3\kappa}$, the constants
-$C_1$, $C_{2,\mathrm{rep}}$, and $C_{3,\mathrm{rep}}$ are strictly less than $1$, the quadratic,
-cubic, and quintic substep bounds hold, and `newtonTraubIter G x₀` converges to $x^*$ at fifth
-order for every $x_0 \in B(x^*, \delta)$. -/
+$C_1$, $C_{2,\mathrm{rep}}$, and $C_{3,\mathrm{rep}}$ are strictly less than $1$, hitting $x^*$
+at $y_0$ or $z_0$ yields exact convergence in one step, the guarded quadratic/cubic/quintic
+substep bounds hold whenever the corresponding denominators are nonzero, a genuine contracting
+fifth-order bound $\rho(x_t) \le E^{5^t - 1} \rho(x_0)$ holds with $0 \le E < 1$, and
+`newtonTraubIter G x₀` converges to $x^*$ for every $x_0 \in B(x^*, \delta)$. -/
 theorem corollary_4_1_repaired {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
@@ -1306,13 +1354,15 @@ theorem corollary_4_1_repaired {X Y : Type*}
         let C₃_rep := κ * (2 * ry₀ + rz₀) / (1 - 2 * κ₀ * ry₀)
         C₁ < 1 ∧ C₂_rep < 1 ∧ C₃_rep < 1 ∧
           (∀ t : ℕ, newtonTraubIter G x₀ t ∈ Metric.ball xStar δ) ∧
-          (∀ t : ℕ, x₀ ≠ xStar →
+          (y₀ = xStar ∨ z₀ = xStar →
+            ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar) ∧
+          (x₀ ≠ xStar → ∀ t : ℕ,
             radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤
               (C₁ / rx₀) * radialDist xStar (newtonTraubIter G x₀ t) ^ 2) ∧
-          (∀ t : ℕ, y₀ ≠ xStar →
+          (x₀ ≠ xStar → y₀ ≠ xStar → ∀ t : ℕ,
             radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) ≤
               (C₁ * C₂_rep / (rx₀ * ry₀)) * radialDist xStar (newtonTraubIter G x₀ t) ^ 3) ∧
-          (∀ t : ℕ, z₀ ≠ xStar →
+          (x₀ ≠ xStar → y₀ ≠ xStar → z₀ ≠ xStar → ∀ t : ℕ,
             radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
               (C₁ ^ 2 * C₂_rep * C₃_rep / (rx₀ ^ 2 * ry₀ * rz₀)) *
                 radialDist xStar (newtonTraubIter G x₀ t) ^ 5) ∧
@@ -1341,32 +1391,21 @@ theorem corollary_4_1_repaired {X Y : Type*}
   have hMem : ∀ t : ℕ, newtonTraubIter G x₀ t ∈ Metric.ball xStar δ := fun t ↦
     (newtonTraub_affine_traj hκ.le le_rfl (by linarith) hκ₀ le_rfl
       hRoot hDiff hCont hInv hRay' hCross' hCenter' hRad' hx₀ t).1
-  have hC₁_eq : radialDist xStar x₀ * (κ + (4 / 3) * 0 * radialDist xStar x₀) /
-      (1 - (2 * κ₀ * radialDist xStar x₀ + 2 * 0 * radialDist xStar x₀ ^ 2)) =
-      κ * radialDist xStar x₀ / (1 - 2 * κ₀ * radialDist xStar x₀) := by ring
-  have hC₂_eq : crossRayIntegral (fun u ↦ κ + 0 * u) (radialDist xStar x₀)
-        (radialDist xStar (newtonTraubY G x₀)) /
-      (1 - (2 * κ₀ * radialDist xStar x₀ + 2 * 0 * radialDist xStar x₀ ^ 2)) =
-      κ * (2 * radialDist xStar x₀ + radialDist xStar (newtonTraubY G x₀)) /
-        (1 - 2 * κ₀ * radialDist xStar x₀) := by rw [crossRayIntegral_affine]; ring
-  have hC₃_eq : crossRayIntegral (fun u ↦ κ + 0 * u) (radialDist xStar (newtonTraubY G x₀))
-        (radialDist xStar (newtonTraubZ G x₀)) /
-      (1 - (2 * κ₀ * radialDist xStar (newtonTraubY G x₀) +
-        2 * 0 * radialDist xStar (newtonTraubY G x₀) ^ 2)) =
-      κ * (2 * radialDist xStar (newtonTraubY G x₀) + radialDist xStar (newtonTraubZ G x₀)) /
-        (1 - 2 * κ₀ * radialDist xStar (newtonTraubY G x₀)) := by
-    rw [crossRayIntegral_affine]; ring
   dsimp only at hSub ⊢
-  rw [hC₁_eq, hC₂_eq, hC₃_eq] at hSub
+  simp only [crossRayIntegral_affine] at hSub
+  simp only [mul_zero, zero_mul, add_zero] at hSub
+  have hmul : radialDist xStar x₀ * κ = κ * radialDist xStar x₀ := mul_comm _ _
+  rw [hmul] at hSub
   rcases hSub with ⟨_, h1, h2, h3, hY, hZ, hS⟩
-  exact ⟨h1, h2, h3, hMem, hY, hZ, hS, hE, hT⟩
+  exact ⟨h1, h2, h3, hMem, newtonTraub_finite_step_of_substep_root hRoot, hY, hZ, hS, hE, hT⟩
 
 /-- Repaired affine-Lipschitz local convergence theorem for the three-step fifth-order
 Newton–Traub scheme under $\kappa(u) = \gamma + \kappa u$ and $\kappa_0(u) = \gamma + \kappa_0 u$
 ($\gamma \ge 0$, $\kappa > 0$, $\kappa_0 \ge 0$): setting
 $\delta = \frac{-5\gamma + \sqrt{25\gamma^2 + (56/3)\kappa + 8\kappa_0}}{(28/3)\kappa + 4\kappa_0}$
 solves $5\gamma\delta + \left(\frac{14}{3}\kappa + 2\kappa_0\right)\delta^2 = 1$ uniquely on
-$(0, \infty)$ and guarantees fifth-order convergence to $x^*$ for every $x_0 \in B(x^*, \delta)$. -/
+$(0, \infty)$, gives exact one-step convergence when $y_0 = x^*$ or $z_0 = x^*$, guarded substep
+bounds, and contracting fifth-order convergence to $x^*$ for every $x_0 \in B(x^*, \delta)$. -/
 theorem corollary_4_3_repaired {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
@@ -1399,13 +1438,15 @@ theorem corollary_4_3_repaired {X Y : Type*}
             (1 - 2 * γ * ry₀ - 2 * κ₀ * ry₀ ^ 2)
         C₁ < 1 ∧ C₂_rep < 1 ∧ C₃_rep < 1 ∧
           (∀ t : ℕ, newtonTraubIter G x₀ t ∈ Metric.ball xStar δ) ∧
-          (∀ t : ℕ, x₀ ≠ xStar →
+          (y₀ = xStar ∨ z₀ = xStar →
+            ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar) ∧
+          (x₀ ≠ xStar → ∀ t : ℕ,
             radialDist xStar (newtonTraubY G (newtonTraubIter G x₀ t)) ≤
               (C₁ / rx₀) * radialDist xStar (newtonTraubIter G x₀ t) ^ 2) ∧
-          (∀ t : ℕ, y₀ ≠ xStar →
+          (x₀ ≠ xStar → y₀ ≠ xStar → ∀ t : ℕ,
             radialDist xStar (newtonTraubZ G (newtonTraubIter G x₀ t)) ≤
               (C₁ * C₂_rep / (rx₀ * ry₀)) * radialDist xStar (newtonTraubIter G x₀ t) ^ 3) ∧
-          (∀ t : ℕ, z₀ ≠ xStar →
+          (x₀ ≠ xStar → y₀ ≠ xStar → z₀ ≠ xStar → ∀ t : ℕ,
             radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
               (C₁ ^ 2 * C₂_rep * C₃_rep / (rx₀ ^ 2 * ry₀ * rz₀)) *
                 radialDist xStar (newtonTraubIter G x₀ t) ^ 5) ∧
@@ -1433,34 +1474,10 @@ theorem corollary_4_3_repaired {X Y : Type*}
   have hMem : ∀ t : ℕ, newtonTraubIter G x₀ t ∈ Metric.ball xStar δ := fun t ↦
     (newtonTraub_affine_traj hγ hκ.le (by linarith) hγ hκ₀
       hRoot hDiff hCont hInv hRay hCross hCenter hEval.le hx₀ t).1
-  have hC₁_eq : radialDist xStar x₀ * (γ + (4 / 3) * κ * radialDist xStar x₀) /
-      (1 - (2 * γ * radialDist xStar x₀ + 2 * κ₀ * radialDist xStar x₀ ^ 2)) =
-      radialDist xStar x₀ * (γ + (4 / 3) * κ * radialDist xStar x₀) /
-        (1 - 2 * γ * radialDist xStar x₀ - 2 * κ₀ * radialDist xStar x₀ ^ 2) := by ring
-  have hC₂_eq : crossRayIntegral (fun u ↦ γ + κ * u) (radialDist xStar x₀)
-        (radialDist xStar (newtonTraubY G x₀)) /
-      (1 - (2 * γ * radialDist xStar x₀ + 2 * κ₀ * radialDist xStar x₀ ^ 2)) =
-      (γ * (2 * radialDist xStar x₀ + radialDist xStar (newtonTraubY G x₀)) +
-          κ * (2 * radialDist xStar x₀ ^ 2 +
-            2 * radialDist xStar x₀ * radialDist xStar (newtonTraubY G x₀) +
-            (2 / 3) * radialDist xStar (newtonTraubY G x₀) ^ 2)) /
-        (1 - 2 * γ * radialDist xStar x₀ - 2 * κ₀ * radialDist xStar x₀ ^ 2) := by
-    rw [crossRayIntegral_affine]; ring
-  have hC₃_eq : crossRayIntegral (fun u ↦ γ + κ * u) (radialDist xStar (newtonTraubY G x₀))
-        (radialDist xStar (newtonTraubZ G x₀)) /
-      (1 - (2 * γ * radialDist xStar (newtonTraubY G x₀) +
-        2 * κ₀ * radialDist xStar (newtonTraubY G x₀) ^ 2)) =
-      (γ * (2 * radialDist xStar (newtonTraubY G x₀) + radialDist xStar (newtonTraubZ G x₀)) +
-          κ * (2 * radialDist xStar (newtonTraubY G x₀) ^ 2 +
-            2 * radialDist xStar (newtonTraubY G x₀) * radialDist xStar (newtonTraubZ G x₀) +
-            (2 / 3) * radialDist xStar (newtonTraubZ G x₀) ^ 2)) /
-        (1 - 2 * γ * radialDist xStar (newtonTraubY G x₀) -
-          2 * κ₀ * radialDist xStar (newtonTraubY G x₀) ^ 2) := by
-    rw [crossRayIntegral_affine]; ring
   dsimp only at hSub ⊢
-  rw [hC₁_eq, hC₂_eq, hC₃_eq] at hSub
+  simp only [crossRayIntegral_affine, sub_add_eq_sub_sub] at hSub
   rcases hSub with ⟨_, h1, h2, h3, hY, hZ, hS⟩
-  exact ⟨h1, h2, h3, hMem, hY, hZ, hS, hE, hT⟩
+  exact ⟨h1, h2, h3, hMem, newtonTraub_finite_step_of_substep_root hRoot, hY, hZ, hS, hE, hT⟩
 
 end RepairedConvergenceCorollaries
 

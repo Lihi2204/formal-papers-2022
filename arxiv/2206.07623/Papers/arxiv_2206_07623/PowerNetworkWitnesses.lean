@@ -29,7 +29,7 @@ counterexamples for Appendix B formulas (`arxiv_final.tex` lines 795, 815, 817).
   `sampleTwoBusNetwork_pmuOutput_eval`, `sampleTwoBusNetwork_equilibrium_phys`.
 - `appendixB_Bd_swapped_inconsistent`, `appendixB_Fd_xq'_inconsistent`,
   `appendixB_Bp_positive_PR_inconsistent`: compiling inconsistency witnesses documented in
-  `Papers/arxiv-2206.07623/README.md` (`## Formalization Notes`).
+  `README.md` (`## Formalization Notes`).
 -/
 
 public section

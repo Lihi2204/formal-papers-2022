@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Craig Miller, "The $\mathcal{R}$-height of
-   semigroups and their bi-ideals", arXiv:2204.03377, https://arxiv.org/abs/2204.03377v1. Original
+   semigroups and their bi-ideals", arXiv:2204.03377, https://arxiv.org/abs/2204.03377v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Card
 
 This module formalizes the remaining results of Section 4 (`sec:attainbounds`) and all of
 Section 5 (`sec:conclusion`) of Craig Miller, *"The $\mathcal{R}$-height of semigroups and their
-bi-ideals"* (`arXiv:2204.03377v1`, `main.tex:418, 658-755`), establishing:
+bi-ideals"* (`arXiv:2204.03377v2`, `main.tex:418, 658-755`), establishing:
 - Question (5) and Theorem `\label{thm:leftideal,CS}` (`leftCSZeroIdeal`, `leftCSIdeal_eq_sdiff`,
   `greenRLE_leftCSElem_iff`, `fig_leftCS_rClasses`, `fig_leftCS_poset_order`,
   `rHeight_leftCSSemigroup`, `thm_leftIdeal_cs`,

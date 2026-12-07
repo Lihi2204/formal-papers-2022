@@ -28,10 +28,10 @@ import Mathlib.Tactic.Ring
 import Papers.arxiv_2202_04588.AnomalousWitnesses
 
 /-!
-# Verified Source Discrepancies and Sharpness Counterexamples (`arXiv:2202.04588v1`)
+# Verified Source Discrepancies and Sharpness Counterexamples (`arXiv:2202.04588v2`)
 
 Formalizes all 10 verified mathematical discrepancies and sharpness counterexamples in Marco
-Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`), under
+Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`), under
 standard Lean axioms only:
 
 1. **Section 1 (`main.tex` L150–151)**: `AG(n, 2)` is a Steiner `2-(2^n, 2, 1)` design yet NOT
@@ -68,7 +68,7 @@ standard Lean axioms only:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`): L150–151, L590, L598–599,
+- `main.tex` (`arXiv:2202.04588v2`): L150–151, L590, L598–599,
   L606–624, L666–670, L680, L812–815, L938, L1053, L1204, L1285, L1347, L1354, L1388–1413.
 -/
 

@@ -1,15 +1,17 @@
-# Inexact Reduced Gradient Methods in Nonconvex Optimization (`arXiv:2204.01806v1`)
+# Inexact Reduced Gradient Methods in Nonconvex Optimization (`arXiv:2204.01806v2`)
 
-Lean 4 formalization of the mathematical theory in Pham Duy Khanh, Boris S. Mordukhovich, and Dat Ba Tran, *Inexact reduced gradient methods in nonconvex optimization* (`arXiv:2204.01806v1`, 2022).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in Pham Duy Khanh, Boris S. Mordukhovich, and Dat Ba Tran, *Inexact reduced gradient methods in nonconvex optimization* (`arXiv:2204.01806v2`, 2022).
 
 ## Formalization Notes
 
-The notes below record two typographical slips verified in the compiled LaTeX source (`main.tex`, `arXiv:2204.01806v1`) of Pham Duy Khanh, Boris S. Mordukhovich, and Dat Ba Tran, *Inexact reduced gradient methods in nonconvex optimization*. Both are straightforward local typos that do not affect the validity of the paper's main theorems.
+The notes below record two typographical slips verified in the compiled LaTeX source (`main.tex`, `arXiv:2204.01806v2`) of Pham Duy Khanh, Boris S. Mordukhovich, and Dat Ba Tran, *Inexact reduced gradient methods in nonconvex optimization*. Both are straightforward local typos that do not affect the validity of the paper's main theorems.
 
 ### 1. Index/sign typo in Lemma 3.8 and proof of Theorem 3.9
 
 - **Location**: `main.tex`, Lemma 3.8 (, line 578) and the proof of Theorem 3.9 (, line 648).
-- **Statement in `arXiv:2204.01806v1`**: Both displays write the recurrence hypothesis for a nonnegative sequence $\{s_k\}$ converging to $0$ (with $\alpha, \beta > 0$) as
+- **Statement in `arXiv:2204.01806v2`**: Both displays write the recurrence hypothesis for a nonnegative sequence $\{s_k\}$ converging to $0$ (with $\alpha, \beta > 0$) as
   $$s_k^\alpha \le \beta (s_k - s_{k-1})$$
   for all sufficiently large $k \in \mathbb{N}$.
 - **Issue**: For the tail sums $s_i = \sum_{k=i}^\infty \|x^{k+1} - x^k\|$ used in the proof of Theorem 3.9 (`main.tex:618`), the increment $\|x^{i+1} - x^i\|$ equals $s_i - s_{i+1}$, not $s_i - s_{i-1}$. Moreover, as stated, $s_k^\alpha \le \beta(s_k - s_{k-1})$ forces $s_{k-1} \le s_k$ for all large $k$, which combined with $s_k \ge 0$ and $s_k \to 0$ forces $s_k = 0$ eventually; in particular, the positive geometric sequence $s_k = (1/2)^k$ fails the printed inequality for every $\alpha, \beta > 0$ and $k \ge 1$.
@@ -20,7 +22,7 @@ The notes below record two typographical slips verified in the compiled LaTeX so
 ### 2. Typographical slips in the displayed derivative of the Section 2 piecewise example
 
 - **Location**: `main.tex`, Section 2, displayed piecewise formula for $\nabla f(x)$ (lines 233–239; specifically lines 236 and 238).
-- **Statement in `arXiv:2204.01806v1`**: For the univariate function
+- **Statement in `arXiv:2204.01806v2`**: For the univariate function
   $$f(x) = \begin{cases} \frac{3}{4} x^2 & |x| < \frac{2}{3}, \\ -\frac{3}{2} x^2 + 3x - 1 & \frac{2}{3} \le x \le 1, \\ -\frac{3}{2} x^2 - 3x - 1 & -1 \le x \le -\frac{2}{3}, \\ |x| - \frac{x^2}{2} & |x| > 1, \end{cases}$$
   the displayed derivative prints $\nabla f(x) = 3x - 3$ on $[-1, -2/3]$ (line 236) and $\nabla f(x) = -1 - x$ on $x < 1$ (line 238).
 - **Issue**: Differentiating $-\frac{3}{2} x^2 - 3x - 1$ gives $-3x - 3$ (not $3x - 3$), and the bottom branch domain is $x < -1$ (not $x < 1$, which overlaps all upper branches). For example, at $x = -5/6 \in [-1, -2/3]$, the true derivative is $f'(-5/6) = -1/2$, whereas $3(-5/6) - 3 = -11/2$.
@@ -33,7 +35,7 @@ The notes below record two typographical slips verified in the compiled LaTeX so
 - **Title**: *Inexact reduced gradient methods in nonconvex optimization*
 - **Author(s)**: Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2204.01806 (`arXiv:2204.01806v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2204.01806 (`arXiv:2204.01806v2`); arXiv math.OC (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -41,8 +43,8 @@ The notes below record two typographical slips verified in the compiled LaTeX so
 ## Scope
 
 - **Ambient space**: Results are stated over general real Hilbert spaces (`[NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]`), adding `[ProperSpace E]` only where Ostrowski compactness is used, and specializing to `EuclideanSpace ℝ (Fin n)` or `ℝ` for the concrete examples in Sections 2 and 6.
-- **Coverage**: All compiled definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks from Sections 2–6 of `main.tex` (`arXiv:2204.01806v1`) are formalized inside `namespace Papers.arxiv_2204_01806`. The MATLAB benchmark runs, runtime tables (Tables 1–2), and empirical plots (Figures 1–6) in Section 6 are experimental illustrations outside theorem-proving scope; all mathematical derivations in Section 6 (LAD Moreau-envelope reduction, proximal suboptimality bound, IPPM tolerance summability, and global minimizers of the Dixon & Price and Rosenbrock 1 objectives) are formalized in `Applications.lean`.
-- **Formalization notes**: Two minor typographical slips in `arXiv:2204.01806v1` (the difference sign/index in Lemma 3.8 / Theorem 3.9 proof and two branch typos in the displayed derivative of the Section 2 piecewise example) are documented with formal counterexamples and repairs in `## Formalization Notes`.
+- **Coverage**: All compiled definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks from Sections 2–6 of `main.tex` (`arXiv:2204.01806v2`) are formalized inside `namespace Papers.arxiv_2204_01806`. The MATLAB benchmark runs, runtime tables (Tables 1–2), and empirical plots (Figures 1–6) in Section 6 are experimental illustrations outside theorem-proving scope; all mathematical derivations in Section 6 (LAD Moreau-envelope reduction, proximal suboptimality bound, IPPM tolerance summability, and global minimizers of the Dixon & Price and Rosenbrock 1 objectives) are formalized in `Applications.lean`.
+- **Formalization notes**: Two minor typographical slips in `arXiv:2204.01806v2` (the difference sign/index in Lemma 3.8 / Theorem 3.9 proof and two branch typos in the displayed derivative of the Section 2 piecewise example) are documented with formal counterexamples and repairs in `## Formalization Notes`.
 
 ## Module Map
 

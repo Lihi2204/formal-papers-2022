@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ Develops the potential-decay, energy-splitting, and strict-subadditivity estimat
 (exclusion of dichotomy) in the proof of Theorem `5.1` (`\label{lm4.1}`) in Section 5
 (`\label{sect4}`) of Shanfa Lai, Guolin Qin, and Weicheng Zhan, *Existence and Stability of the
 Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations*
-(`main.tex`, `arXiv:2206.02174v1`), proved under standard Lean
+(`main.tex`, `arXiv:2206.02174v2`), proved under standard Lean
 axioms:
 
 1. **Separated cross-potential and impulse-remainder potential decay**
@@ -53,7 +53,7 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 5 / `\label{sect4}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 5 / `\label{sect4}`):
   - Proof of Theorem `5.1` (`\label{lm4.1}`), Step 2 (lines 1179–1207 and 1232–1252):
     `tendsto_cross_potential_zero_of_dist_atTop`,
     `tendsto_remainder_potential_zero_of_impulse_zero`,

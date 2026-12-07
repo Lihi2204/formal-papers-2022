@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,15 +11,17 @@ module
    README.md.
 -/
 
+public import Mathlib.Probability.ConditionalProbability
 public import Papers.arxiv_2207_14152.OverlapMeasure
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Papers.arxiv_2207_14152.Basic
 
 /-!
 # Uniform Interval Quantization and Endpoint-Constrained Optimality
 
-This module formalizes Propositions 2.3 and 2.4 from
-Section 2 of `arXiv:2207.14152`: optimal $n$-means quantization on a closed interval $[a, b]$
+This module formalizes Propositions 2.3 and 2.5 from
+Section 2 of `arXiv:2207.14152v2`: optimal $n$-means quantization on a closed interval $[a, b]$
 under constant Lebesgue density $t > 0$ (and normalized conditional probability), together with
 the endpoint-constrained $(n + 1)$-means quantization problem containing $b$.
 
@@ -27,25 +29,30 @@ the endpoint-constrained $(n + 1)$-means quantization problem containing $b$.
 
 - `uniformIntervalCodebook`: the $n$-point midpoint codebook
   $\{a + (2j - 1)(b - a)/(2n) : 1 \le j \le n\}$.
-- `prop55_unnormalized`, `prop55_normalized`, `prop55_normalized_counterexample`: optimal
-  $n$-means distortion and uniqueness on $[a, b]$ for both unnormalized constant density $t$ and
-  normalized `TauCeti.Probability.uniformMeasure a b`, plus the explicit discrepancy example.
+- `prop55_unnormalized`, `prop55_normalized`, `prop55_cond`, `prop55_normalized_counterexample`:
+  optimal $n$-means distortion and uniqueness on $[a, b]$ for unnormalized constant density $t$,
+  normalized `TauCeti.Probability.uniformMeasure a b`, and conditional probability
+  $P(\cdot|_{[a, b]})$, plus the explicit discrepancy example.
 - `rightEndpointUniformCodebook`: the $(n + 1)$-point codebook with right endpoint $b$.
-- `prop56_unnormalized`, `prop56_normalized`: optimal endpoint-constrained $(n + 1)$-means
-  containing $b$, its parametric formula in terms of $a_1$, and its exact quantization error.
+- `prop56_unnormalized`, `prop56_normalized`, `prop56_cond`: optimal endpoint-constrained
+  $(n + 1)$-means containing $b$, its parametric formula in terms of $a_1$, and its exact
+  quantization error.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - `\label{prop55}`: `uniformIntervalCodebook`, `prop55_unnormalized`, `prop55_normalized`.
-  - `\label{prop56}`: `rightEndpointUniformCodebook`, `prop56_unnormalized`, `prop56_normalized`.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Proposition 2.3 (lines 361–375): `uniformIntervalCodebook`, `prop55_unnormalized`,
+    `prop55_normalized`, `prop55_cond`.
+  - Proposition 2.5 (lines 381–430): `rightEndpointUniformCodebook`, `prop56_unnormalized`,
+    `prop56_normalized`, `prop56_cond`.
 
 ## Formalization Notes
 
-- Both Propositions 2.3 and 2.4 write `P(\cdot|_{[a, b]})` while giving the unnormalized formula
+- Both Propositions 2.3 and 2.5 write `P(\cdot|_{[a, b]})` while giving the unnormalized formula
   `t * (b - a)^3 / (12 n^2)` (`P(\cdot|_{[a, b]})` normalizes by `P([a, b]) = t(b - a)` unless
-  `t = (b - a)^{-1}`); Proposition 2.4 also describes an optimal `(n + 1)`-means containing the
-  endpoint `b`, which holds under the constraint `b ∈ α` (recorded in `prop56_unnormalized`).
+  `t = (b - a)^{-1}`); Proposition 2.5 also describes an optimal `(n + 1)`-means containing the
+  endpoint `b`, which holds under the constraint `b ∈ α` (recorded in `prop56_unnormalized`,
+  `prop56_normalized`, and `prop56_cond`).
 -/
 
 public section
@@ -254,8 +261,8 @@ private lemma distortionError_smul_volume_restrict_Icc {t a b : ℝ} (ht : 0 ≤
     (α : Finset ℝ) :
     distortionError (ENNReal.ofReal t • volume.restrict (Icc a b)) α =
       t * ∫ x in a..b, minSqDist α x := by
-  rw [distortionError_def, integral_smul_measure, ENNReal.toReal_ofReal ht, smul_eq_mul,
-    setIntegral_congr_set Ioc_ae_eq_Icc.symm, intervalIntegral.integral_of_le hab]
+  rw [distortionError_eq_integral_minSqDist, integral_smul_measure, ENNReal.toReal_ofReal ht,
+    smul_eq_mul, setIntegral_congr_set Ioc_ae_eq_Icc.symm, intervalIntegral.integral_of_le hab]
 
 private lemma uniformMeasure_eq_smul_Icc {a b : ℝ} (hab : a < b) :
     TauCeti.Probability.uniformMeasure a b =
@@ -698,10 +705,10 @@ private lemma intervalIntegral_minSqDist_ge_and_eq_iff {a b : ℝ} (hab : a < b)
   · rintro rfl
     exact intervalIntegral_minSqDist_uniformIntervalCodebook hab hn
 
-/-- **Proposition 2.3 (`\label{prop55}`, unnormalized density form)**: On $[a, b]$ with $a < b$
-and constant Lebesgue density $t > 0$, the codebook `uniformIntervalCodebook a b n` uniquely
-minimizes `distortionError` among all codebooks of size $1 \le \mathrm{card}(\alpha) \le n$, with
-exact optimal distortion $(b - a)^3 t / (12 n^2)$. -/
+/-- **Proposition 2.3 (`08.02.2025.Overlap_mixed_distribution.tex:361-364`, unnormalized density
+form)**: On $[a, b]$ with $a < b$ and constant Lebesgue density $t > 0$, the codebook
+`uniformIntervalCodebook a b n` uniquely minimizes `distortionError` among all codebooks of size
+$1 \le \mathrm{card}(\alpha) \le n$, with exact optimal distortion $(b - a)^3 t / (12 n^2)$. -/
 theorem prop55_unnormalized {a b t : ℝ} (hab : a < b) (ht : 0 < t) {n : ℕ} (hn : 1 ≤ n) :
     let μ : Measure ℝ := ENNReal.ofReal t • volume.restrict (Icc a b)
     distortionError μ (uniformIntervalCodebook a b n) = (b - a) ^ 3 * t / (12 * (n : ℝ) ^ 2) ∧
@@ -736,16 +743,17 @@ theorem prop55_unnormalized {a b t : ℝ} (hab : a < b) (ht : 0 < t) {n : ℕ} (
       rw [h]
       ring
 
-/-- **Proposition 2.3 (`\label{prop55}`, normalized conditional probability form)**: For
-`TauCeti.Probability.uniformMeasure a b` ($a < b$), `uniformIntervalCodebook a b n` is the
-unique optimal set of $n$-means, with exact $n$-th quantization error $(b - a)^2 / (12 n^2)$
-(which equals $(b - a)^3 t / (12 n^2)$ iff $t = (b - a)^{-1}$). -/
+/-- **Proposition 2.3 (`08.02.2025.Overlap_mixed_distribution.tex:361-364`, normalized conditional
+probability form)**: For `TauCeti.Probability.uniformMeasure a b` ($a < b$),
+`uniformIntervalCodebook a b n` is the unique optimal set of $n$-means, with exact $n$-th
+quantization error $(b - a)^2 / (12 n^2)$ (which equals $(b - a)^3 t / (12 n^2)$ iff
+$t = (b - a)^{-1}$). -/
 theorem prop55_normalized {a b : ℝ} (hab : a < b) {n : ℕ} (hn : 1 ≤ n) :
-    IsOptimalQuantizer (TauCeti.Probability.uniformMeasure a b) n
+    IsOptimalNMeans n (TauCeti.Probability.uniformMeasure a b)
         (uniformIntervalCodebook a b n) ∧
-      quantizationError (TauCeti.Probability.uniformMeasure a b) n =
+      quantizationError n (TauCeti.Probability.uniformMeasure a b) =
         (b - a) ^ 2 / (12 * (n : ℝ) ^ 2) ∧
-      (∀ α : Finset ℝ, IsOptimalQuantizer (TauCeti.Probability.uniformMeasure a b) n α →
+      (∀ α : Finset ℝ, IsOptimalNMeans n (TauCeti.Probability.uniformMeasure a b) α →
         α = uniformIntervalCodebook a b n) := by
   have hba : 0 < b - a := sub_pos.mpr hab
   have h_un := prop55_unnormalized hab (inv_pos.mpr hba) hn
@@ -754,33 +762,29 @@ theorem prop55_normalized {a b : ℝ} (hab : a < b) {n : ℕ} (hn : 1 ≤ n) :
         (b - a) ^ 2 / (12 * (n : ℝ) ^ 2) := by
     rw [uniformMeasure_eq_smul_Icc hab, h_un.1]
     field_simp [hba.ne']
-  have hq : quantizationError (TauCeti.Probability.uniformMeasure a b) n =
+  have hq : quantizationError n (TauCeti.Probability.uniformMeasure a b) =
       (b - a) ^ 2 / (12 * (n : ℝ) ^ 2) := by
     refine le_antisymm ?_ ?_
     · rw [← hval]
-      exact quantizationError_le_distortionError _
-        (by rw [uniformIntervalCodebook_card hab hn]; exact hn)
+      exact quantizationError_le_distortionError
+        (Finset.card_pos.mp (by rw [uniformIntervalCodebook_card hab hn]; exact hn))
         (uniformIntervalCodebook_card hab hn).le
-    · have hne : {v : ℝ | ∃ α : Finset ℝ, 1 ≤ α.card ∧ α.card ≤ n ∧
-          distortionError (TauCeti.Probability.uniformMeasure a b) α = v}.Nonempty :=
-        ⟨_, uniformIntervalCodebook a b n,
-          by rw [uniformIntervalCodebook_card hab hn]; exact hn,
-          (uniformIntervalCodebook_card hab hn).le, rfl⟩
-      refine le_csInf hne ?_
-      rintro v ⟨α, h1, hle, rfl⟩
-      have h2 := h_un.2.1 α h1 hle
+    · refine ProbabilityTheory.le_quantizationError hn fun α hα hle ↦ ?_
+      have h2 := h_un.2.1 α (Finset.one_le_card.mpr hα) hle
       have hnorm : (b - a) ^ 3 * (b - a)⁻¹ / (12 * (n : ℝ) ^ 2) =
           (b - a) ^ 2 / (12 * (n : ℝ) ^ 2) := by
         field_simp [hba.ne']
       rwa [uniformMeasure_eq_smul_Icc hab, ← hnorm]
-  refine ⟨⟨by rw [uniformIntervalCodebook_card hab hn]; exact hn,
-    (uniformIntervalCodebook_card hab hn).le, hval.trans hq.symm⟩, hq, ?_⟩
+  refine ⟨isOptimalNMeans_iff_distortionError_eq_quantizationError.mpr
+    ⟨Finset.card_pos.mp (by rw [uniformIntervalCodebook_card hab hn]; exact hn),
+      (uniformIntervalCodebook_card hab hn).le, hval.trans hq.symm⟩, hq, ?_⟩
   intro α hopt
   have heq : distortionError (TauCeti.Probability.uniformMeasure a b) α =
       (b - a) ^ 3 * (b - a)⁻¹ / (12 * (n : ℝ) ^ 2) := by
-    rw [hopt.2.2, hq]
+    rw [hopt.distortionError_eq_quantizationError, hq]
     field_simp [hba.ne']
-  exact (h_un.2.2 α hopt.1 hopt.2.1).mp (by simpa [uniformMeasure_eq_smul_Icc hab] using heq)
+  exact (h_un.2.2 α (Finset.one_le_card.mpr hopt.nonempty) hopt.card_le).mp
+    (by simpa [uniformMeasure_eq_smul_Icc hab] using heq)
 
 /-- Discrepancy witness for Proposition 2.3: for
 `P = overlapUniformMeasure (1/2)` restricted conditionally to `[0, 1/2]`, where the unnormalized
@@ -789,9 +793,9 @@ density on `[0, 1/2]` is `t = 1/2`, the normalized conditional `1`-st quantizati
 theorem prop55_normalized_counterexample :
     ((overlapUniformMeasure (1 / 2))[|Icc (0 : ℝ) (1 / 2)] =
         TauCeti.Probability.uniformMeasure 0 (1 / 2)) ∧
-      quantizationError ((overlapUniformMeasure (1 / 2))[|Icc (0 : ℝ) (1 / 2)]) 1 = 1 / 48 ∧
+      quantizationError 1 ((overlapUniformMeasure (1 / 2))[|Icc (0 : ℝ) (1 / 2)]) = 1 / 48 ∧
       (1 / 2 - (0 : ℝ)) ^ 3 * (1 / 2) / (12 * (1 : ℝ) ^ 2) = 1 / 192 ∧
-      quantizationError ((overlapUniformMeasure (1 / 2))[|Icc (0 : ℝ) (1 / 2)]) 1 ≠
+      quantizationError 1 ((overlapUniformMeasure (1 / 2))[|Icc (0 : ℝ) (1 / 2)]) ≠
         (1 / 2 - (0 : ℝ)) ^ 3 * (1 / 2) / (12 * (1 : ℝ) ^ 2) := by
   have hcond_eq : (overlapUniformMeasure (1 / 2))[|Icc (0 : ℝ) (1 / 2)] =
       TauCeti.Probability.uniformMeasure 0 (1 / 2) := by
@@ -823,7 +827,7 @@ theorem prop55_normalized_counterexample :
     norm_num
   have hnorm := (prop55_normalized (a := (0 : ℝ)) (b := 1 / 2) (by norm_num) le_rfl).2.1
   rw [← hcond_eq] at hnorm
-  have h148 : quantizationError ((overlapUniformMeasure (1 / 2))[|Icc (0 : ℝ) (1 / 2)]) 1 =
+  have h148 : quantizationError 1 ((overlapUniformMeasure (1 / 2))[|Icc (0 : ℝ) (1 / 2)]) =
       1 / 48 := by
     rw [hnorm]
     norm_num
@@ -831,7 +835,7 @@ theorem prop55_normalized_counterexample :
   rw [h148]
   norm_num
 
-/-! ### Proposition 2.4: Endpoint-Constrained $(n+1)$-Means -/
+/-! ### Proposition 2.5: Endpoint-Constrained $(n+1)$-Means -/
 
 /-- The endpoint-constrained $(n + 1)$-means codebook on $[a, b]$ containing the right endpoint $b$:
 $a + \frac{(2j - 1)(b - a)}{2n + 1}$ for $1 \le j \le n$ together with $b$. -/
@@ -852,7 +856,7 @@ theorem mem_rightEndpointUniformCodebook_self (a b : ℝ) (n : ℕ) :
     b ∈ rightEndpointUniformCodebook a b n :=
   Finset.mem_insert_self _ _
 
-/-- Parametric formula matching Proposition 2.4: setting
+/-- Parametric formula matching Proposition 2.5: setting
 $a_1 = a + (b - a)/(2n + 1)$, the $n$ interior sites equal
 $a + (2j - 1)(b - a_1)/(2n)$ for $1 \le j \le n$. -/
 theorem rightEndpointUniformCodebook_eq_parametric {a b : ℝ} (n : ℕ) (hn : 1 ≤ n) :
@@ -1247,9 +1251,9 @@ private lemma intervalIntegral_minSqDist_endpoint_ge_and_eq_iff {a b : ℝ} (hab
   · rintro rfl
     exact intervalIntegral_minSqDist_rightEndpoint hab n
 
-/-- **Proposition 2.4 (`\label{prop56}`, unnormalized density form)**: On $[a, b]$ with $a < b$
-and constant Lebesgue density $t > 0$, among all codebooks $\alpha$ of size
-$1 \le \mathrm{card}(\alpha) \le n + 1$ containing the right endpoint $b$,
+/-- **Proposition 2.5 (`08.02.2025.Overlap_mixed_distribution.tex:381-391`, unnormalized density
+form)**: On $[a, b]$ with $a < b$ and constant Lebesgue density $t > 0$, among all codebooks
+$\alpha$ of size $1 \le \mathrm{card}(\alpha) \le n + 1$ containing the right endpoint $b$,
 `rightEndpointUniformCodebook a b n` uniquely minimizes `distortionError`, with exact optimal
 distortion $(b - a)^3 t / (3 (2n + 1)^2) = \frac{t}{12 n^2}(b - a_1)^3 + \frac{t}{3}(a_1 - a)^3$
 where $a_1 = a + (b - a)/(2n + 1)$. -/
@@ -1297,11 +1301,11 @@ theorem prop56_unnormalized {a b t : ℝ} (hab : a < b) (ht : 0 < t) (n : ℕ) :
       rw [h]
       ring
 
-/-- **Proposition 2.4 (`\label{prop56}`, normalized conditional probability form)**: For
-`TauCeti.Probability.uniformMeasure a b` ($a < b$), among all codebooks $\alpha$ of size
-$1 \le \mathrm{card}(\alpha) \le n + 1$ containing $b$, `rightEndpointUniformCodebook a b n`
-uniquely minimizes `distortionError`, with exact optimal distortion
-$(b - a)^2 / (3 (2n + 1)^2)$. -/
+/-- **Proposition 2.5 (`08.02.2025.Overlap_mixed_distribution.tex:381-391`, normalized conditional
+probability form)**: For `TauCeti.Probability.uniformMeasure a b` ($a < b$), among all codebooks
+$\alpha$ of size $1 \le \mathrm{card}(\alpha) \le n + 1$ containing $b$,
+`rightEndpointUniformCodebook a b n` uniquely minimizes `distortionError`, with exact optimal
+distortion $(b - a)^2 / (3 (2n + 1)^2)$. -/
 theorem prop56_normalized {a b : ℝ} (hab : a < b) (n : ℕ) :
     distortionError (TauCeti.Probability.uniformMeasure a b) (rightEndpointUniformCodebook a b n) =
         (b - a) ^ 2 / (3 * (2 * (n : ℝ) + 1) ^ 2) ∧
@@ -1325,6 +1329,61 @@ theorem prop56_normalized {a b : ℝ} (hab : a < b) (n : ℕ) :
   · intro α hb hle
     rw [uniformMeasure_eq_smul_Icc hab, ← hnorm]
     exact h_un.2.2.2 α hb hle
+
+/-- Conditioning any measure $P$ whose restriction to $[a, b]$ has constant Lebesgue density
+$t > 0$ yields `TauCeti.Probability.uniformMeasure a b`. -/
+theorem cond_eq_uniformMeasure_of_restrict_eq {P : Measure ℝ} {a b t : ℝ}
+    (hab : a < b) (ht : 0 < t)
+    (hP : P.restrict (Icc a b) = ENNReal.ofReal t • volume.restrict (Icc a b)) :
+    P[|Icc a b] = TauCeti.Probability.uniformMeasure a b := by
+  have hba : 0 < b - a := sub_pos.mpr hab
+  have hP_Icc : P (Icc a b) = ENNReal.ofReal (t * (b - a)) := by
+    have h1 : P (Icc a b) = (P.restrict (Icc a b)) Set.univ := by
+      rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
+    rw [h1, hP, smul_apply, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, smul_eq_mul,
+      Real.volume_Icc, ← ENNReal.ofReal_mul ht.le]
+  ext s hs
+  rw [ProbabilityTheory.cond_apply measurableSet_Icc, hP_Icc,
+    uniformMeasure_eq_smul_Icc hab, smul_apply, Measure.restrict_apply hs, smul_eq_mul]
+  have hP_inter : P (Icc a b ∩ s) = ENNReal.ofReal t * volume (s ∩ Icc a b) := by
+    have h1 : P (Icc a b ∩ s) = (P.restrict (Icc a b)) s := by
+      rw [Measure.restrict_apply hs, Set.inter_comm]
+    rw [h1, hP, smul_apply, Measure.restrict_apply hs, smul_eq_mul]
+  rw [hP_inter, ← mul_assoc, ← ENNReal.ofReal_inv_of_pos (mul_pos ht hba),
+    ← ENNReal.ofReal_mul (inv_nonneg.mpr (mul_pos ht hba).le)]
+  congr 2
+  field_simp [ht.ne', hba.ne']
+
+/-- **Proposition 2.3 (`08.02.2025.Overlap_mixed_distribution.tex:361-364`, conditional probability
+form)**: For any measure $P$ having constant density $t > 0$ on $[a, b]$ ($a < b$),
+`uniformIntervalCodebook a b n` is the unique optimal set of $n$-means for $P(\cdot|_{[a, b]})$,
+with exact $n$-th quantization error $(b - a)^2 / (12 n^2)$. -/
+theorem prop55_cond {P : Measure ℝ} {a b t : ℝ} (hab : a < b) (ht : 0 < t)
+    (hP : P.restrict (Icc a b) = ENNReal.ofReal t • volume.restrict (Icc a b))
+    {n : ℕ} (hn : 1 ≤ n) :
+    IsOptimalNMeans n (P[|Icc a b]) (uniformIntervalCodebook a b n) ∧
+      quantizationError n (P[|Icc a b]) = (b - a) ^ 2 / (12 * (n : ℝ) ^ 2) ∧
+      (∀ α : Finset ℝ, IsOptimalNMeans n (P[|Icc a b]) α →
+        α = uniformIntervalCodebook a b n) := by
+  rw [cond_eq_uniformMeasure_of_restrict_eq hab ht hP]
+  exact prop55_normalized hab hn
+
+/-- **Proposition 2.5 (`08.02.2025.Overlap_mixed_distribution.tex:381-391`, conditional probability
+form)**: For any measure $P$ having constant density $t > 0$ on $[a, b]$ ($a < b$), among all
+codebooks $\alpha$ of size $\le n + 1$ containing $b$, `rightEndpointUniformCodebook a b n`
+uniquely minimizes `distortionError (P[|Icc a b])`, with exact optimal distortion
+$(b - a)^2 / (3 (2n + 1)^2)$. -/
+theorem prop56_cond {P : Measure ℝ} {a b t : ℝ} (hab : a < b) (ht : 0 < t)
+    (hP : P.restrict (Icc a b) = ENNReal.ofReal t • volume.restrict (Icc a b)) (n : ℕ) :
+    distortionError (P[|Icc a b]) (rightEndpointUniformCodebook a b n) =
+        (b - a) ^ 2 / (3 * (2 * (n : ℝ) + 1) ^ 2) ∧
+      (∀ α : Finset ℝ, b ∈ α → α.card ≤ n + 1 →
+        (b - a) ^ 2 / (3 * (2 * (n : ℝ) + 1) ^ 2) ≤ distortionError (P[|Icc a b]) α) ∧
+      (∀ α : Finset ℝ, b ∈ α → α.card ≤ n + 1 →
+        (distortionError (P[|Icc a b]) α = (b - a) ^ 2 / (3 * (2 * (n : ℝ) + 1) ^ 2) ↔
+          α = rightEndpointUniformCodebook a b n)) := by
+  rw [cond_eq_uniformMeasure_of_restrict_eq hab ht hP]
+  exact prop56_normalized hab n
 
 end Papers.arxiv_2207_14152
 

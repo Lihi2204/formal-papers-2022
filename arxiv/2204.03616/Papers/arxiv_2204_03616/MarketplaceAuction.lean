@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaotong Guo, Ao Qu, Hongmou Zhang, Peyman
    Noursalehi, Jinhua Zhao, "Dissolving the Segmentation of a Shared Mobility Market: A
-   Framework and Four Market Structure Designs", arXiv:2204.03616 (arXiv:2204.03616v3),
-   https://arxiv.org/abs/2204.03616v3, DOI: https://doi.org/10.1016/j.trc.2023.104397. Original
+   Framework and Four Market Structure Designs", arXiv:2204.03616 (arXiv:2204.03616v2),
+   https://arxiv.org/abs/2204.03616v2, DOI: https://doi.org/10.1016/j.trc.2023.104397. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,13 +53,13 @@ axioms.
 ## Source correspondence
 
 `main.tex` (Guo, Qu, Zhang, Noursalehi, and Zhao,
-`arXiv:2204.03616v3`): Section 3.8 (`\label{fig:shared_mobility_marketplace}`, lines 408--438),
+`arXiv:2204.03616v2`): Section 3.8 (`\label{fig:shared_mobility_marketplace}`, lines 408--438),
 Section 4.2.1 (`\label{prop:single_item}`, lines 548--559), and Section 5.1.3
 (`\label{tab:parameter_definition}`, lines 599--635).
 
 ## Formalization Notes
 
-In `arXiv:2204.03616v3`, Section 4.2.1 (`\label{prop:single_item}`, `main.tex` lines 551--556)
+In `arXiv:2204.03616v2`, Section 4.2.1 (`\label{prop:single_item}`, `main.tex` lines 551--556)
 introduces a sequential single-item marketplace auction in which the winning platform with the
 highest bid pays an information fee equal to $\gamma$ times the second-highest bid (with
 $\gamma = 0.1$ in `\label{tab:parameter_definition}`, line 616), and states on line 556 that under

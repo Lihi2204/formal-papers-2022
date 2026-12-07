@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Gauss's proof of
-   Descartes's rule of signs", arXiv:2205.04249 (v1), https://arxiv.org/abs/2205.04249. Original
+   Descartes's rule of signs", arXiv:2205.04249 (v2), https://arxiv.org/abs/2205.04249. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Corollary of Descartes's Rule, Budan–Fourier Theorem, and Sharpness Counterexample
 
 This module formalizes the remaining results of Section 2 (*Counting zeros*) of Melvyn B.
-Nathanson, *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v1`,
+Nathanson, *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v2`,
 `main.tex`, lines 465–516):
 
 * The Corollary on `V_f^{(n)}(0) = 1` yielding a unique simple positive root
@@ -36,7 +36,7 @@ Nathanson, *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v1`,
   half-open `(a, b]` form (`theorem_budan_fourier_Ioc`, valid for all `f : ℝ[X]` and `a < b`) and
   its open `(a, b)` form under `f(b) ≠ 0` (`theorem_budan_fourier_Ioo`), together with the
   compiling counterexample `theorem_budan_fourier_open_interval_counterexample` showing that the
-  open-interval statement in `arXiv:2205.04249v1` fails at `f(x) = x - 1` on `(0, 1)` when
+  open-interval statement in `arXiv:2205.04249v2` fails at `f(x) = x - 1` on `(0, 1)` when
   `f(b) = 0`.
 * The implication from the Budan–Fourier theorem to Descartes's rule of signs
   (`descartes_of_budan_fourier`).
@@ -56,7 +56,7 @@ Nathanson, *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v1`,
 * `Papers.arxiv_2205_04249.theorem_budan_fourier_open_interval_counterexample`,
   `Papers.arxiv_2205_04249.not_budan_fourier_open_interval_unguarded`: counterexample and
   quantified disproof for the unguarded open-interval statement of Theorem 2 in
-  `arXiv:2205.04249v1`.
+  `arXiv:2205.04249v2`.
 * `Papers.arxiv_2205_04249.descartes_of_budan_fourier`: derivation of Descartes's rule of signs
   from the Budan–Fourier theorem.
 * `Papers.arxiv_2205_04249.descartes_quartic_witness`,
@@ -65,7 +65,7 @@ Nathanson, *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v1`,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.04249v1`, Section 2, lines 465–516):
+* `main.tex` (`arXiv:2205.04249v2`, Section 2, lines 465–516):
   - Corollary (lines 465–476): `corollary_zeroCountPos_eq_one`,
     `corollary_unique_simple_positive_root`.
   - Lines 478–496: `descartes_difference_identity`.
@@ -77,7 +77,7 @@ Nathanson, *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v1`,
 
 ## Formalization Notes
 
-Theorem 2 (, lines 502–508 of `arXiv:2205.04249v1`)
+Theorem 2 (, lines 502–508 of `arXiv:2205.04249v2`)
 states `Z_f(a, b) = V_f^{(n)}(a) - V_f^{(n)}(b) - ν` for a nonnegative even integer `ν` without
 assuming `f(b) ≠ 0` (using the open interval `(a, b)` rather than `(a, b]`). See
 `theorem_budan_fourier_open_interval_counterexample` and `README.md#formalization-notes`.
@@ -207,7 +207,7 @@ theorem theorem_budan_fourier_open_interval_counterexample :
   omega
 
 /-- **Disproof of the unguarded open-interval Budan–Fourier statement**: the literal open-interval
-form of Theorem 2 in `arXiv:2205.04249v1` fails even
+form of Theorem 2 in `arXiv:2205.04249v2` fails even
 under all standing hypotheses (`f ≠ 0`, `f(0) ≠ 0`, `deg f = n`, `a < b`). -/
 theorem not_budan_fourier_open_interval_unguarded :
     ¬ ∀ (f : ℝ[X]) (n : ℕ), f ≠ 0 → f.eval 0 ≠ 0 → f.natDegree = n →

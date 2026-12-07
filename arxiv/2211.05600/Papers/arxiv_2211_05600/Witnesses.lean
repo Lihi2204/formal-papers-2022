@@ -22,28 +22,32 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Canonical Carrier Bridges, Source-Divergence Witnesses, `Q^k` Corollary, and Non-Vacuity
+# Canonical Carrier Bridges, Source-Discrepancy Witnesses, `Q^k` Corollary, and Non-Vacuity
 
-Complementary theorems and concrete witnesses for Zhu, Huang, and Yang (`arXiv:2211.05600`):
-* **Canonical carrier bridges and ideal-gas thermodynamic relation** (`paper.tex:75-82, 129,
-  489-496`): `patankarMatrix_eq_mpeStepMatrix`, `mp1Step_eq_mpeStep`,
+Complementary theorems and concrete witnesses for Zhu, Huang, and Yang (`arXiv:2211.05600v1`):
+* **Canonical carrier bridges and ideal-gas thermodynamic relations** (`paper.tex:75-82, 129,
+  489-496, 694`): `patankarMatrix_eq_mpeStepMatrix`, `mp1Step_eq_mpeStep`,
   `densityLimiterCoeff_eq_zhangShuTheta`, `idealGasPressure`, `idealGasPressure_eq_caloric`,
-  and `idealGasTemperature_erratum`.
-* **Source-divergence counterexamples** (`paper.tex:290, 353, 383, 491`):
+  `mixtureGamma`, `mixtureGamma_gt_one`, `mixtureGamma_const_of_proportional`,
+  `idealGasPressure_eq_mixtureCaloric`, `mixturePressure_nonconcave_counterexample`, and
+  `idealGasTemperature_erratum`.
+* **Source-discrepancy counterexamples** (`paper.tex:290, 353, 383, 491, 529`):
   `printedLaxFriedrichsFlux`, `printedConvectionCellAverageUpdate`,
   `printedLaxFriedrichsFlux_violates_positivity`, `mpms2_history_nonneg_counterexample`,
-  `mpms3_history_nonneg_counterexample`, and `paperLimiter_step2_zero_density_counterexample`.
+  `mpms3_history_nonneg_counterexample`, `paperLimiter_step2_zero_density_counterexample`, and
+  `step4_interface_only_counterexample`.
 * **`Q^k` tensor-product polynomial CFL corollary (`Theorem 3.2`, `paper.tex:434-440`)**:
   `tensorPolyState`, `tensorPolyCellAvg`, and
   `convectionCellAverageUpdate_inAdmissibleSet_of_tensorPoly`.
-* **Energy-margin variant of Theorem 3.3**:
-  `coupledDGMPMS2_bound_preserving_of_energy_margin`.
+* **Energy-margin variants of Theorem 3.3**:
+  `coupledDGMPMS2_bound_preserving_of_energy_margin` and
+  `coupledDGMPMS3_bound_preserving_of_energy_margin`.
 * **Unconditional non-degenerate joint-hypothesis witnesses**:
   `coupledMPMS2_and_MPMS3_pos_preserving_nonvacuous`, `convectionCellAverageUpdate_nonvacuous`,
   and `coupledDGMPMS2_and_MPMS3_nonvacuous`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_05600
 
@@ -68,7 +72,7 @@ theorem patankarMatrix_eq_mpeStepMatrix {ι : Type*} [Fintype ι] [DecidableEq �
     simp only [hij, ↓reduceIte, Matrix.of_apply, zero_sub, div_eq_mul_inv]
     ring
 
-/-- Exact agreement between the first-order Modified Patankar step `mp1Step` (`\eqref{equation6}`)
+/-- Exact agreement between the first-order Modified Patankar step `mp1Step` (`Eq. (1.5)`)
 and the canonical PaperLib step `NumericalAnalysis.mpeStep`. -/
 theorem mp1Step_eq_mpeStep {ι : Type*} [Fintype ι] [DecidableEq ι]
     (sys : ProdDestrSystem ι) (dt : ℝ) (c : ι → ℝ) :
@@ -97,7 +101,7 @@ theorem densityLimiterCoeff_eq_zhangShuTheta {M : ℕ} {U_bar : ReactiveEulerSta
 
 end
 
-/-- Ideal-gas mixture pressure `p = R T ∑_i c_i / M_i` (`\eqref{equation2}`, `paper.tex:77`). -/
+/-- Ideal-gas mixture pressure `p = R T ∑_i c_i / M_i` (`Eq. (1.2)` prose, `paper.tex:77`). -/
 noncomputable def idealGasPressure {M : ℕ} (R T : ℝ) (M_mol c : Fin M → ℝ) : ℝ :=
   R * T * ∑ i, c i / M_mol i
 
@@ -126,8 +130,101 @@ theorem idealGasPressure_eq_caloric {M : ℕ} {γ R T : ℝ} (hγ : γ ≠ 1)
   rw [hCvi]
   field_simp [hγ1, hMi]
 
-/-- **Erratum witness (`paper.tex:78`)**: disproof of the printed relation `T = ρ / p` on a
-1-species ideal gas with `R = 1`, `M_mol = ![1]`, `ρ = 1`, and `T = 2`, where `p = 2` yet
+/-- Composition-dependent effective adiabatic index
+`γ(c) = 1 + (R ∑_i c_i / M_i) / (∑_i c_i C_{v,i})` for a multi-species ideal gas with
+species-dependent specific heats `C_{v,i}` (`paper.tex:75-82, 694`). -/
+noncomputable def mixtureGamma {M : ℕ} (R : ℝ) (M_mol C_v c : Fin M → ℝ) : ℝ :=
+  1 + (R * ∑ i, c i / M_mol i) / (∑ i, c i * C_v i)
+
+/-- Unfolding lemma for `mixtureGamma`. -/
+theorem mixtureGamma_def {M : ℕ} (R : ℝ) (M_mol C_v c : Fin M → ℝ) :
+    mixtureGamma R M_mol C_v c = 1 + (R * ∑ i, c i / M_mol i) / (∑ i, c i * C_v i) := by
+  unfold mixtureGamma; rfl
+
+/-- Strict inequality `1 < γ(c)` whenever `0 < M`, `0 < R`, `M_i > 0`, `C_{v,i} > 0`, and
+`c_i > 0`. -/
+theorem mixtureGamma_gt_one {M : ℕ} (hM_pos : 0 < M) {R : ℝ} (hR : 0 < R)
+    {M_mol C_v c : Fin M → ℝ} (hM : ∀ i, 0 < M_mol i) (hCv : ∀ i, 0 < C_v i)
+    (hc : ∀ i, 0 < c i) :
+    1 < mixtureGamma R M_mol C_v c := by
+  rw [mixtureGamma, lt_add_iff_pos_right]
+  have hne : (Finset.univ : Finset (Fin M)).Nonempty := ⟨⟨0, hM_pos⟩, Finset.mem_univ _⟩
+  have hnum : 0 < R * ∑ i, c i / M_mol i :=
+    mul_pos hR (Finset.sum_pos (fun i _ ↦ div_pos (hc i) (hM i)) hne)
+  have hden : 0 < ∑ i, c i * C_v i :=
+    Finset.sum_pos (fun i _ ↦ mul_pos (hc i) (hCv i)) hne
+  exact div_pos hnum hden
+
+/-- Under the constant-heat-capacity-ratio relation `C_{v,i} M_i = R / (γ - 1)`, the
+composition-dependent index `mixtureGamma R M_mol C_v c` reduces to the constant `γ`. -/
+theorem mixtureGamma_const_of_proportional {M : ℕ} {γ R : ℝ} (hγ : γ ≠ 1)
+    {M_mol C_v c : Fin M → ℝ} (hM : ∀ i, M_mol i ≠ 0)
+    (hCv : ∀ i, C_v i * M_mol i = R / (γ - 1))
+    (hden : ∑ i, c i * C_v i ≠ 0) :
+    mixtureGamma R M_mol C_v c = γ := by
+  have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
+  have hsum : R * ∑ i, c i / M_mol i = (γ - 1) * ∑ i, c i * C_v i := by
+    rw [Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hMi : M_mol i ≠ 0 := hM i
+    have h1 := hCv i
+    have hCvi : C_v i = R / ((γ - 1) * M_mol i) := by field_simp [hγ1, hMi] at h1 ⊢; linarith
+    rw [hCvi]; field_simp [hγ1, hMi]
+  rw [mixtureGamma, hsum, mul_div_cancel_right₀ _ hden]
+  ring
+
+/-- General composition-dependent caloric equivalence (`paper.tex:75-82`): for arbitrary
+species-dependent `C_{v,i}` with `∑_i c_i C_{v,i} ≠ 0`,
+`p = R T ∑_i c_i / M_i = (γ(c) - 1) (E - K - ∑_i c_i q_i)`. -/
+theorem idealGasPressure_eq_mixtureCaloric {M : ℕ} (R T : ℝ)
+    {M_mol C_v q : Fin M → ℝ} (U : ReactiveEulerState M)
+    (hden : ∑ i, U.species i * C_v i ≠ 0)
+    (hE : U.energy = ∑ i, U.species i * (C_v i * T) +
+      ∑ i, U.species i * q i + U.kineticEnergy) :
+    idealGasPressure R T M_mol U.species =
+      (mixtureGamma R M_mol C_v U.species - 1) * U.internalEnergy q := by
+  rw [idealGasPressure, mixtureGamma, ReactiveEulerState.internalEnergy_def, hE]
+  have heint : ∑ i, U.species i * (C_v i * T) + ∑ i, U.species i * q i + U.kineticEnergy -
+      U.kineticEnergy - ∑ i, U.species i * q i = (∑ i, U.species i * C_v i) * T := by
+    have hrew : ∑ i, U.species i * (C_v i * T) = (∑ i, U.species i * C_v i) * T := by
+      rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun i _ ↦ by ring
+    linarith
+  rw [heint, add_sub_cancel_left]
+  field_simp [hden]
+
+/-- **Non-concavity of composition-dependent ideal-gas pressure (`paper.tex:80-82, 505-508`)**:
+for a monoatomic/diatomic mixture (`C_v = ![3/2, 5/2]`, `M_mol = ![1, 1]`, `R = 1`, `q = 0`), the
+composition-dependent pressure `U ↦ (γ(c) - 1) ρ e_{in}(U)` fails concavity on strictly
+positive states (`p_mix((1/2) U₁ + (1/2) U₂) = 1/2 < 72/143 = (1/2) p_mix(U₁) + (1/2) p_mix(U₂)`),
+explaining why Section 3's pressure concavity and Step 4 pressure limiter use constant `γ`. -/
+theorem mixturePressure_nonconcave_counterexample :
+    let R : ℝ := 1
+    let M_mol : Fin 2 → ℝ := ![1, 1]
+    let C_v : Fin 2 → ℝ := ![3 / 2, 5 / 2]
+    let q : Fin 2 → ℝ := ![0, 0]
+    let pMix : ReactiveEulerState 2 → ℝ := fun U ↦
+      (mixtureGamma R M_mol C_v U.species - 1) * U.internalEnergy q
+    ∃ U₁ U₂ : ReactiveEulerState 2,
+      0 < U₁.rho ∧ (∀ i, 0 < U₁.species i) ∧ 0 < U₁.internalEnergy q ∧
+      0 < U₂.rho ∧ (∀ i, 0 < U₂.species i) ∧ 0 < U₂.internalEnergy q ∧
+      pMix ((1 / 2 : ℝ) • U₁ + (1 / 2 : ℝ) • U₂) <
+        (1 / 2 : ℝ) * pMix U₁ + (1 / 2 : ℝ) * pMix U₂ := by
+  let U₁ : ReactiveEulerState 2 :=
+    { rho := 3, momX := 0, momY := 0, energy := 1, species := ![2, 1],
+      sum_species := by simp [Fin.sum_univ_two]; norm_num }
+  let U₂ : ReactiveEulerState 2 :=
+    { rho := 3, momX := 0, momY := 0, energy := 1, species := ![1, 2],
+      sum_species := by simp [Fin.sum_univ_two]; norm_num }
+  refine ⟨U₁, U₂, by norm_num [U₁], fun i ↦ by fin_cases i <;> norm_num [U₁], ?_,
+    by norm_num [U₂], fun i ↦ by fin_cases i <;> norm_num [U₂], ?_, ?_⟩
+  · simp [ReactiveEulerState.internalEnergy_def, ReactiveEulerState.kineticEnergy_def, U₁]
+  · simp [ReactiveEulerState.internalEnergy_def, ReactiveEulerState.kineticEnergy_def, U₂]
+  · simp only [mixtureGamma, ReactiveEulerState.internalEnergy_def,
+      ReactiveEulerState.kineticEnergy_def, Fin.sum_univ_two, U₁, U₂]
+    norm_num
+
+/-- **Source-discrepancy witness (`paper.tex:78`)**: disproof of the printed relation `T = ρ / p`
+on a 1-species ideal gas with `R = 1`, `M_mol = ![1]`, `ρ = 1`, and `T = 2`, where `p = 2` yet
 `T = 2 ≠ 1 / 2 = ρ / p`. -/
 theorem idealGasTemperature_erratum :
     let R : ℝ := 1
@@ -143,9 +240,9 @@ theorem idealGasTemperature_erratum :
   · simp [idealGasPressure]
   · simp [idealGasPressure]; norm_num
 
-/-! ### 2. Erratum Counterexamples -/
+/-! ### 2. Source-Discrepancy Counterexamples -/
 
-/-- Lax–Friedrichs numerical flux as printed in `\eqref{flux}` (`paper.tex:383`) with
+/-- Lax–Friedrichs numerical flux as printed in `Eq. (3.2)` (`paper.tex:383`) with
 `- α • (U₁ - U₂)` in place of `- α • (U₂ - U₁)`. -/
 noncomputable def printedLaxFriedrichsFlux {M : ℕ} (γ : ℝ) (q : Fin M → ℝ) (α : ℝ)
     (U₁ U₂ : ReactiveEulerState M) (νx νy : ℝ) : ReactiveEulerState M :=
@@ -173,8 +270,8 @@ noncomputable def printedConvectionCellAverageUpdate {M : ℕ} (γ : ℝ) (q : F
         (printedLaxFriedrichsFlux γ q α (U_K (px β, yT)) (U_extT β) 0 1 +
          printedLaxFriedrichsFlux γ q α (U_K (px β, yB)) (U_extB β) 0 (-1))
 
-/-- **Erratum witness (`\eqref{flux}`, `paper.tex:383`)**: with `- α • (U₁ - U₂)`, both the
-Zhang–Shu half-step and `printedConvectionCellAverageUpdate` yield `ρ = -1 < 0` on admissible
+/-- **Source-discrepancy witness (`Eq. (3.2)`, `paper.tex:383`)**: with `- α • (U₁ - U₂)`, both
+the Zhang–Shu half-step and `printedConvectionCellAverageUpdate` yield `ρ = -1 < 0` on admissible
 zero-velocity states `U₁, U₂ ∈ G` satisfying the wave-speed and CFL conditions. -/
 theorem printedLaxFriedrichsFlux_violates_positivity :
     let γ : ℝ := 2
@@ -234,9 +331,11 @@ theorem printedLaxFriedrichsFlux_violates_positivity :
   have hFy1 : (fluxY 2 q U₁).rho = 0 := by simp [U₁]
   have hFy2 : (fluxY 2 q U₂).rho = 0 := by simp [U₂]
   refine ⟨U₁, U₂, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · refine ⟨by norm_num [U₁], by rw [hp1]; norm_num, fun i ↦ ?_⟩
+  · rw [inAdmissibleSet_iff]
+    refine ⟨by norm_num [U₁], by rw [hp1]; norm_num, fun i ↦ ?_⟩
     fin_cases i <;> norm_num [U₁]
-  · refine ⟨by norm_num [U₂], by rw [hp2]; norm_num, fun i ↦ ?_⟩
+  · rw [inAdmissibleSet_iff]
+    refine ⟨by norm_num [U₂], by rw [hp2]; norm_num, fun i ↦ ?_⟩
     fin_cases i <;> norm_num [U₂]
   · simp [ReactiveEulerState.velX_def, U₁]
   · simp [ReactiveEulerState.velY_def, U₁]
@@ -282,6 +381,7 @@ theorem mpms2_history_nonneg_counterexample :
       (∀ i, 0 < cCurr i) ∧
       (∀ i, 0 < cPrev1 i) ∧
       cPrev2 0 < 0 ∧
+      (∀ i, 0 < mpms2Sigma s r cPrev2 cPrev1 cCurr i) ∧
       mpms2Step sys dt s r cPrev2 cPrev1 cCurr 0 < 0 := by
   let sys : ProdDestrSystem (Fin 2) :=
     { p := fun _ i j ↦ if i ≠ j then 1 else 0
@@ -300,18 +400,17 @@ theorem mpms2_history_nonneg_counterexample :
       (fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [sys])
       (fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [sys])
       (fun j ↦ by rw [hσ_eq j]; exact zero_lt_one) fun i ↦ ?_
-    fin_cases i
-    · simp only [Fin.sum_univ_two, hσ_eq, sys, cPrev2, cCurr, cSol]; norm_num
-    · simp only [Fin.sum_univ_two, hσ_eq, sys, cPrev2, cCurr, cSol]; norm_num
+    fin_cases i <;> simp only [Fin.sum_univ_two, hσ_eq, sys, cPrev2, cCurr, cSol] <;> norm_num
   refine ⟨sys, 1 / 15, 2, -1, cPrev2, cPrev1, cCurr,
-    fun _ _ i j ↦ by fin_cases i <;> fin_cases j <;> simp [sys],
+    (by rw [ProdDestrSystem.isBalanced_def]
+        intro _ _ i j; fin_cases i <;> fin_cases j <;> simp [sys]),
     fun _ i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all [sys],
     by norm_num, by norm_num,
     ⟨by simp [cPrev2, cCurr, Fin.sum_univ_two]; norm_num, by simp [cPrev1, cCurr]⟩,
     fun i ↦ by fin_cases i <;> norm_num [cCurr],
     fun i ↦ by fin_cases i <;> norm_num [cCurr],
     fun i ↦ by fin_cases i <;> norm_num [cPrev1],
-    by norm_num [cPrev2], ?_⟩
+    by norm_num [cPrev2], fun j ↦ by rw [hσ_eq j]; exact zero_lt_one, ?_⟩
   rw [mpms2Step_def, hsol]; norm_num [cSol]
 
 /-- **Source-divergence witness (`Theorem 2.4`, `paper.tex:339-354`)**: on a non-trivial
@@ -335,6 +434,7 @@ theorem mpms3_history_nonneg_counterexample :
       (∀ i, 0 < cPrev1 i) ∧
       (∀ i, 0 < cPrev2 i) ∧
       cPrev3 0 < 0 ∧
+      (∀ i, 0 < mpms3Sigma s r pExp cPrev3 cPrev2 cPrev1 cCurr i) ∧
       mpms3Step sys dt s r pExp cPrev3 cPrev2 cPrev1 cCurr 0 < 0 := by
   let sys : ProdDestrSystem (Fin 2) :=
     { p := fun _ i j ↦ if i ≠ j then 1 else 0
@@ -356,11 +456,10 @@ theorem mpms3_history_nonneg_counterexample :
       (fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [sys])
       (fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [sys] <;> norm_num)
       (fun j ↦ by rw [hσ_eq j]; exact zero_lt_one) fun i ↦ ?_
-    fin_cases i
-    · simp only [Fin.sum_univ_two, hσ_eq, sys, cPrev3, cCurr, cSol]; norm_num
-    · simp only [Fin.sum_univ_two, hσ_eq, sys, cPrev3, cCurr, cSol]; norm_num
+    fin_cases i <;> simp only [Fin.sum_univ_two, hσ_eq, sys, cPrev3, cCurr, cSol] <;> norm_num
   refine ⟨sys, 9 / 200, 3, -3, 1, cPrev3, cPrev2, cPrev1, cCurr,
-    fun _ _ i j ↦ by fin_cases i <;> fin_cases j <;> simp [sys],
+    (by rw [ProdDestrSystem.isBalanced_def]
+        intro _ _ i j; fin_cases i <;> fin_cases j <;> simp [sys]),
     fun _ i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all [sys],
     by norm_num, by norm_num, by norm_num,
     ⟨by simp [cPrev3, cCurr, Fin.sum_univ_two]; norm_num,
@@ -369,7 +468,7 @@ theorem mpms3_history_nonneg_counterexample :
     fun i ↦ by fin_cases i <;> norm_num [cCurr],
     fun i ↦ by fin_cases i <;> norm_num [cPrev1],
     fun i ↦ by fin_cases i <;> norm_num [cPrev2],
-    by norm_num [cPrev3], ?_⟩
+    by norm_num [cPrev3], fun j ↦ by rw [hσ_eq j]; exact zero_lt_one, ?_⟩
   rw [mpms3Step_def, hsol]; norm_num [cSol]
 
 /-- **Source-divergence witness (`paper.tex:491, 495`)**: guarding Step 2 by `ρ_min < 0` instead
@@ -406,7 +505,8 @@ theorem paperLimiter_step2_zero_density_counterexample :
       ReactiveEulerState.kineticEnergy_def]
     simp [U_bar, U0, U1]; norm_num
   refine ⟨U_bar, U, rfl, ?_, ?_, by rw [hmin_eq], hmin_eq, ?_⟩
-  · refine ⟨by norm_num [U_bar, U0, U1], by rw [hp_bar]; norm_num, fun i ↦ ?_⟩
+  · rw [inAdmissibleSet_iff]
+    refine ⟨by norm_num [U_bar, U0, U1], by rw [hp_bar]; norm_num, fun i ↦ ?_⟩
     fin_cases i; norm_num [U_bar, U0, U1]
   · norm_num [U_bar, U0, U1]
   · dsimp only
@@ -423,6 +523,12 @@ noncomputable def tensorPolyState {M N : ℕ}
     (Px Py : Fin N → ℝ[X]) (V : Fin N → ReactiveEulerState M)
     (p : ℝ × ℝ) : ReactiveEulerState M :=
   ∑ m : Fin N, ((Px m).eval p.1 * (Py m).eval p.2) • V m
+
+/-- Unfolding lemma for `tensorPolyState`. -/
+theorem tensorPolyState_def {M N : ℕ}
+    (Px Py : Fin N → ℝ[X]) (V : Fin N → ReactiveEulerState M) (p : ℝ × ℝ) :
+    tensorPolyState Px Py V p = ∑ m : Fin N, ((Px m).eval p.1 * (Py m).eval p.2) • V m := by
+  unfold tensorPolyState; rfl
 
 /-- Exact cell average `(1 / |K|) ∬_K U_h(x, y) dx dy` of a separable `Q^k` tensor-product
 polynomial on `[xL, xR] × [yB, yT]`. -/
@@ -539,7 +645,7 @@ theorem convectionCellAverageUpdate_inAdmissibleSet_of_tensorPoly
     (tensorPolyCellAvg_eq_gauss_lobatto hM_lob hdeg_gauss hdeg_lob xL xR yB yT Px Py V hdeg)
     hU_S hU_extL hU_extR hU_extB hU_extT hwave_K hwave_extL hwave_extR hwave_extB hwave_extT hcfl
 
-/-! ### 4. Energy-Margin Variant of Theorem 3.3 -/
+/-! ### 4. Energy-Margin Variants of Theorem 3.3 -/
 
 private lemma boundPreservingLimiter_gauss_avg' {M : ℕ} (γ : ℝ) (q : Fin M → ℝ)
     (U_bar : ReactiveEulerState M) (ε : ℝ) (xL xR yB yT : ℝ) (M_gauss : ℕ)
@@ -676,6 +782,7 @@ theorem coupledDGMPMS2_bound_preserving_of_energy_margin
       (∀ p ∈ S_K, (∑ i : Fin M, (U_final p).massFraction i = 1) ∧
         ∀ i : Fin M, 0 < (U_final p).massFraction i ∧ (U_final p).massFraction i ≤ 1) := by
   intro S₁ S_K U_bar₁ U_gauss_new U_bar_new U_final
+  rw [ProdDestrSystem.isBalanced_def] at hbal
   have hS₁ : S₁.Nonempty := cellGaussPointSet_nonempty xL xR yB yT M_gauss
   have hS_K : S_K.Nonempty := cellQuadratureNodeSet_nonempty xL xR yB yT M_gauss M_lob
   have hbar₁_adm : InAdmissibleSet γ q U_bar₁ :=
@@ -688,7 +795,8 @@ theorem coupledDGMPMS2_bound_preserving_of_energy_margin
     have hU₂_adm := boundPreservingLimiter_inAdmissibleSet hγ hbar₁_adm hε S₁ hS₁
       U_poly₁ (gaussPoint_mem_cellGaussPointSet xL xR yB yT M_gauss l.1 l.2)
     have hgauss_mem : gaussPt ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob :=
-      Or.inr (Or.inr ⟨l.1, l.2, rfl⟩)
+      (mem_cellQuadratureNodes_iff xL xR yB yT M_gauss M_lob gaussPt).mpr
+        (Or.inr (Or.inr ⟨l.1, l.2, rfl⟩))
     have hc0 : ∀ i, 0 ≤ (U_K_curr gaussPt).species i :=
       fun i ↦ ((hU_S0 gaussPt hgauss_mem).species_pos i).le
     exact eulerSpeciesPatankarUpdate_inAdmissibleSet_of_energy_margin hγ hU₂_adm (by positivity)
@@ -720,13 +828,239 @@ theorem coupledDGMPMS2_bound_preserving_of_energy_margin
       intro l
       let gaussPt := (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2)
       have hgauss_mem : gaussPt ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob :=
-        Or.inr (Or.inr ⟨l.1, l.2, rfl⟩)
+        (mem_cellQuadratureNodes_iff xL xR yB yT M_gauss M_lob gaussPt).mpr
+          (Or.inr (Or.inr ⟨l.1, l.2, rfl⟩))
       have hc0 : ∀ i, 0 ≤ (U_K_curr gaussPt).species i :=
         fun i ↦ ((hU_S0 gaussPt hgauss_mem).species_pos i).le
       exact eulerSpeciesPatankarUpdate_rho (by positivity)
         (fun i j ↦ (hbal _ hc0 i j).2) (fun i j ↦ (hbal _ hc0 i j).1)
         (mpms2Sigma_pos s r (hU_S2 gaussPt hgauss_mem).species_pos
           (hU_S1 gaussPt hgauss_mem).species_pos (hU_S0 gaussPt hgauss_mem).species_pos) _
+    simp only [U_bar_new, sum_rho, smul_rho]
+    rw [Finset.sum_congr rfl fun l _ ↦ congrArg _ (hpt_rho l), hlim₁_rho]
+  have hlim₂_adm : ∀ p ∈ S_K, InAdmissibleSet γ q (U_final p) :=
+    fun p hp ↦ boundPreservingLimiter_inAdmissibleSet hγ hbar_new_adm hε S_K hS_K U_poly₂ hp
+  have hpoly₂_avg : ∑ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+      ((Quadrature.gaussLegendreUnitRule M_gauss).weights l.1 *
+        (Quadrature.gaussLegendreUnitRule M_gauss).weights l.2) •
+      U_poly₂ (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2) =
+      U_bar_new :=
+    Finset.sum_congr rfl fun l _ ↦ congrArg _ (hinterp₂ l)
+  have hfinal_avg : ∑ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+      ((Quadrature.gaussLegendreUnitRule M_gauss).weights l.1 *
+        (Quadrature.gaussLegendreUnitRule M_gauss).weights l.2) •
+      U_final (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2) =
+      U_bar_new :=
+    boundPreservingLimiter_gauss_avg' γ q U_bar_new ε xL xR yB yT M_gauss S_K hS_K U_poly₂
+      hpoly₂_avg
+  exact ⟨hbar_new_adm, hrho_cons, hlim₂_adm, hfinal_avg, fun p hp ↦
+    ⟨(hlim₂_adm p hp).sum_massFraction_eq_one,
+      fun i ↦ ⟨(hlim₂_adm p hp).massFraction_pos i, (hlim₂_adm p hp).massFraction_le_one i⟩⟩⟩
+
+/-- **Energy-margin variant of Theorem 3.3 (MPMS3 case)**: for an arbitrary (possibly endothermic)
+balanced reaction system, all five bound-preservation and conservation conclusions hold under
+`Δt ≤ (1 / 3) Δt_CFL` whenever every post-Step-2 Gauss-point state satisfies the pure-species
+enthalpy margin `∀ i, U₂.rho * q i < U₂.energy - U₂.kineticEnergy`. -/
+theorem coupledDGMPMS3_bound_preserving_of_energy_margin
+    {M : ℕ} {γ α Δt xL xR yB yT ε : ℝ}
+    (hγ : 1 < γ) {M_gauss M_lob : ℕ} (hM_lob : 1 ≤ M_lob)
+    (hΔt : 0 < Δt) (hΔx : 0 < xR - xL) (hΔy : 0 < yT - yB) (hε : 0 < ε)
+    {q : Fin M → ℝ}
+    {U_K_prev3 U_K_prev2 U_K_prev1 U_K_curr : ℝ × ℝ → ReactiveEulerState M}
+    {U_bar_prev3 U_bar_curr : ReactiveEulerState M}
+    {U_extL3 U_extR3 U_extB3 U_extT3 : Fin (M_gauss + 1) → ReactiveEulerState M}
+    {U_extL0 U_extR0 U_extB0 U_extT0 : Fin (M_gauss + 1) → ReactiveEulerState M}
+    (hbar_prev3 : InAdmissibleSet γ q U_bar_prev3)
+    (hbar_x3 : U_bar_prev3 = ∑ r : Fin (M_lob + 1), ∑ β : Fin (M_gauss + 1),
+      ((Quadrature.gaussLobattoUnitRule M_lob).weights r *
+        (Quadrature.gaussLegendreUnitRule M_gauss).weights β) •
+      U_K_prev3 (cellLobattoNodes xL xR M_lob r, cellGaussNodes yB yT M_gauss β))
+    (hbar_y3 : U_bar_prev3 = ∑ β : Fin (M_gauss + 1), ∑ s : Fin (M_lob + 1),
+      ((Quadrature.gaussLegendreUnitRule M_gauss).weights β *
+        (Quadrature.gaussLobattoUnitRule M_lob).weights s) •
+      U_K_prev3 (cellGaussNodes xL xR M_gauss β, cellLobattoNodes yB yT M_lob s))
+    (hbar_x0 : U_bar_curr = ∑ r : Fin (M_lob + 1), ∑ β : Fin (M_gauss + 1),
+      ((Quadrature.gaussLobattoUnitRule M_lob).weights r *
+        (Quadrature.gaussLegendreUnitRule M_gauss).weights β) •
+      U_K_curr (cellLobattoNodes xL xR M_lob r, cellGaussNodes yB yT M_gauss β))
+    (hbar_y0 : U_bar_curr = ∑ β : Fin (M_gauss + 1), ∑ s : Fin (M_lob + 1),
+      ((Quadrature.gaussLegendreUnitRule M_gauss).weights β *
+        (Quadrature.gaussLobattoUnitRule M_lob).weights s) •
+      U_K_curr (cellGaussNodes xL xR M_gauss β, cellLobattoNodes yB yT M_lob s))
+    (hU_S3 : ∀ p ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob,
+      InAdmissibleSet γ q (U_K_prev3 p))
+    (hU_S2 : ∀ p ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob,
+      InAdmissibleSet γ q (U_K_prev2 p))
+    (hU_S1 : ∀ p ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob,
+      InAdmissibleSet γ q (U_K_prev1 p))
+    (hU_S0 : ∀ p ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob,
+      InAdmissibleSet γ q (U_K_curr p))
+    (hU_extL3 : ∀ β, InAdmissibleSet γ q (U_extL3 β))
+    (hU_extR3 : ∀ β, InAdmissibleSet γ q (U_extR3 β))
+    (hU_extB3 : ∀ β, InAdmissibleSet γ q (U_extB3 β))
+    (hU_extT3 : ∀ β, InAdmissibleSet γ q (U_extT3 β))
+    (hU_extL0 : ∀ β, InAdmissibleSet γ q (U_extL0 β))
+    (hU_extR0 : ∀ β, InAdmissibleSet γ q (U_extR0 β))
+    (hU_extB0 : ∀ β, InAdmissibleSet γ q (U_extB0 β))
+    (hU_extT0 : ∀ β, InAdmissibleSet γ q (U_extT0 β))
+    (hwave_K3 : ∀ p ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob,
+      |ReactiveEulerState.velX (U_K_prev3 p)| +
+        ReactiveEulerState.soundSpeed γ q (U_K_prev3 p) ≤ α ∧
+      |ReactiveEulerState.velY (U_K_prev3 p)| +
+        ReactiveEulerState.soundSpeed γ q (U_K_prev3 p) ≤ α)
+    (hwave_K0 : ∀ p ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob,
+      |ReactiveEulerState.velX (U_K_curr p)| + ReactiveEulerState.soundSpeed γ q (U_K_curr p) ≤ α ∧
+      |ReactiveEulerState.velY (U_K_curr p)| + ReactiveEulerState.soundSpeed γ q (U_K_curr p) ≤ α)
+    (hwave_extL3 : ∀ β, |ReactiveEulerState.velX (U_extL3 β)| +
+      ReactiveEulerState.soundSpeed γ q (U_extL3 β) ≤ α)
+    (hwave_extR3 : ∀ β, |ReactiveEulerState.velX (U_extR3 β)| +
+      ReactiveEulerState.soundSpeed γ q (U_extR3 β) ≤ α)
+    (hwave_extB3 : ∀ β, |ReactiveEulerState.velY (U_extB3 β)| +
+      ReactiveEulerState.soundSpeed γ q (U_extB3 β) ≤ α)
+    (hwave_extT3 : ∀ β, |ReactiveEulerState.velY (U_extT3 β)| +
+      ReactiveEulerState.soundSpeed γ q (U_extT3 β) ≤ α)
+    (hwave_extL0 : ∀ β, |ReactiveEulerState.velX (U_extL0 β)| +
+      ReactiveEulerState.soundSpeed γ q (U_extL0 β) ≤ α)
+    (hwave_extR0 : ∀ β, |ReactiveEulerState.velX (U_extR0 β)| +
+      ReactiveEulerState.soundSpeed γ q (U_extR0 β) ≤ α)
+    (hwave_extB0 : ∀ β, |ReactiveEulerState.velY (U_extB0 β)| +
+      ReactiveEulerState.soundSpeed γ q (U_extB0 β) ≤ α)
+    (hwave_extT0 : ∀ β, |ReactiveEulerState.velY (U_extT0 β)| +
+      ReactiveEulerState.soundSpeed γ q (U_extT0 β) ≤ α)
+    (hcfl : α * ((3 * Δt) / (xR - xL) + (3 * Δt) / (yT - yB)) ≤
+      (Quadrature.gaussLobattoUnitRule M_lob).weights 0)
+    (s r pExp : ℝ) (sys : ProdDestrSystem (Fin M)) (hbal : sys.IsBalanced)
+    (U_poly₁ U_poly₂ : ℝ × ℝ → ReactiveEulerState M)
+    (havg₁ : ∑ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+      ((Quadrature.gaussLegendreUnitRule M_gauss).weights l.1 *
+        (Quadrature.gaussLegendreUnitRule M_gauss).weights l.2) •
+      U_poly₁ (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2) =
+      coupledDGMPMS3Stage1 γ q α Δt xL xR yB yT M_gauss
+        U_K_prev3 U_K_curr U_bar_prev3 U_bar_curr
+        U_extL3 U_extR3 U_extB3 U_extT3 U_extL0 U_extR0 U_extB0 U_extT0)
+    (hmargin : ∀ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+      let U_bar₁ := coupledDGMPMS3Stage1 γ q α Δt xL xR yB yT M_gauss
+        U_K_prev3 U_K_curr U_bar_prev3 U_bar_curr
+        U_extL3 U_extR3 U_extB3 U_extT3 U_extL0 U_extR0 U_extB0 U_extT0
+      let gaussPt := (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2)
+      let U₂ := boundPreservingLimiter γ q U_bar₁ ε
+        (cellGaussPointSet xL xR yB yT M_gauss)
+        (cellGaussPointSet_nonempty xL xR yB yT M_gauss) U_poly₁ gaussPt
+      ∀ i : Fin M, U₂.rho * q i < U₂.energy - U₂.kineticEnergy)
+    (hinterp₂ : ∀ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+      let U_bar₁ := coupledDGMPMS3Stage1 γ q α Δt xL xR yB yT M_gauss
+        U_K_prev3 U_K_curr U_bar_prev3 U_bar_curr
+        U_extL3 U_extR3 U_extB3 U_extT3 U_extL0 U_extR0 U_extB0 U_extT0
+      let gaussPt := (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2)
+      let U₂ := boundPreservingLimiter γ q U_bar₁ ε
+        (cellGaussPointSet xL xR yB yT M_gauss)
+        (cellGaussPointSet_nonempty xL xR yB yT M_gauss) U_poly₁ gaussPt
+      let σ := mpms3Sigma s r pExp (U_K_prev3 gaussPt).species (U_K_prev2 gaussPt).species
+        (U_K_prev1 gaussPt).species (U_K_curr gaussPt).species
+      U_poly₂ gaussPt = eulerSpeciesPatankarUpdate Δt
+        (fun a b ↦ (4 / 9 : ℝ) * sys.p (U_K_prev3 gaussPt).species a b +
+          (16 / 9 : ℝ) * sys.p (U_K_curr gaussPt).species a b)
+        (fun a b ↦ (4 / 9 : ℝ) * sys.d (U_K_prev3 gaussPt).species a b +
+          (16 / 9 : ℝ) * sys.d (U_K_curr gaussPt).species a b)
+        σ U₂) :
+    let S₁ := cellGaussPointSet xL xR yB yT M_gauss
+    let S_K := cellQuadratureNodeSet xL xR yB yT M_gauss M_lob
+    let U_bar₁ := coupledDGMPMS3Stage1 γ q α Δt xL xR yB yT M_gauss
+      U_K_prev3 U_K_curr U_bar_prev3 U_bar_curr
+      U_extL3 U_extR3 U_extB3 U_extT3 U_extL0 U_extR0 U_extB0 U_extT0
+    let U_gauss_new : Fin (M_gauss + 1) × Fin (M_gauss + 1) → ReactiveEulerState M := fun l ↦
+      let gaussPt := (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2)
+      let U₂ := boundPreservingLimiter γ q U_bar₁ ε S₁
+        (cellGaussPointSet_nonempty xL xR yB yT M_gauss) U_poly₁ gaussPt
+      let σ := mpms3Sigma s r pExp (U_K_prev3 gaussPt).species (U_K_prev2 gaussPt).species
+        (U_K_prev1 gaussPt).species (U_K_curr gaussPt).species
+      eulerSpeciesPatankarUpdate Δt
+        (fun a b ↦ (4 / 9 : ℝ) * sys.p (U_K_prev3 gaussPt).species a b +
+          (16 / 9 : ℝ) * sys.p (U_K_curr gaussPt).species a b)
+        (fun a b ↦ (4 / 9 : ℝ) * sys.d (U_K_prev3 gaussPt).species a b +
+          (16 / 9 : ℝ) * sys.d (U_K_curr gaussPt).species a b)
+        σ U₂
+    let U_bar_new := ∑ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+      ((Quadrature.gaussLegendreUnitRule M_gauss).weights l.1 *
+        (Quadrature.gaussLegendreUnitRule M_gauss).weights l.2) • U_gauss_new l
+    let U_final := boundPreservingLimiter γ q U_bar_new ε S_K
+      (cellQuadratureNodeSet_nonempty xL xR yB yT M_gauss M_lob) U_poly₂
+    InAdmissibleSet γ q U_bar_new ∧
+      U_bar_new.rho = U_bar₁.rho ∧
+      (∀ p ∈ S_K, InAdmissibleSet γ q (U_final p)) ∧
+      (∑ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+        ((Quadrature.gaussLegendreUnitRule M_gauss).weights l.1 *
+          (Quadrature.gaussLegendreUnitRule M_gauss).weights l.2) •
+        U_final (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2) =
+        U_bar_new) ∧
+      (∀ p ∈ S_K, (∑ i : Fin M, (U_final p).massFraction i = 1) ∧
+        ∀ i : Fin M, 0 < (U_final p).massFraction i ∧ (U_final p).massFraction i ≤ 1) := by
+  intro S₁ S_K U_bar₁ U_gauss_new U_bar_new U_final
+  rw [ProdDestrSystem.isBalanced_def] at hbal
+  have hS₁ : S₁.Nonempty := cellGaussPointSet_nonempty xL xR yB yT M_gauss
+  have hS_K : S_K.Nonempty := cellQuadratureNodeSet_nonempty xL xR yB yT M_gauss M_lob
+  have hbar₁_adm : InAdmissibleSet γ q U_bar₁ :=
+    coupledDGMPMS3Stage1_inAdmissibleSet hγ hM_lob hΔt hΔx hΔy hbar_prev3
+      hbar_x3 hbar_y3 hbar_x0 hbar_y0 hU_S3 hU_S0 hU_extL3 hU_extR3 hU_extB3 hU_extT3
+      hU_extL0 hU_extR0 hU_extB0 hU_extT0 hwave_K3 hwave_K0 hwave_extL3 hwave_extR3
+      hwave_extB3 hwave_extT3 hwave_extL0 hwave_extR0 hwave_extB0 hwave_extT0 hcfl
+  have hgauss_adm : ∀ l, InAdmissibleSet γ q (U_gauss_new l) := by
+    intro l
+    let gaussPt := (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2)
+    have hU₂_adm := boundPreservingLimiter_inAdmissibleSet hγ hbar₁_adm hε S₁ hS₁
+      U_poly₁ (gaussPoint_mem_cellGaussPointSet xL xR yB yT M_gauss l.1 l.2)
+    have hgauss_mem : gaussPt ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob :=
+      (mem_cellQuadratureNodes_iff xL xR yB yT M_gauss M_lob gaussPt).mpr
+        (Or.inr (Or.inr ⟨l.1, l.2, rfl⟩))
+    have hc30 : ∀ i, 0 ≤ (U_K_prev3 gaussPt).species i :=
+      fun i ↦ ((hU_S3 gaussPt hgauss_mem).species_pos i).le
+    have hc00 : ∀ i, 0 ≤ (U_K_curr gaussPt).species i :=
+      fun i ↦ ((hU_S0 gaussPt hgauss_mem).species_pos i).le
+    exact eulerSpeciesPatankarUpdate_inAdmissibleSet_of_energy_margin hγ hU₂_adm hΔt.le
+      (fun a b ↦ add_nonneg (mul_nonneg (by norm_num) (hbal _ hc30 a b).1)
+        (mul_nonneg (by norm_num) (hbal _ hc00 a b).1))
+      (fun a b ↦ by rw [(hbal _ hc30 a b).2, (hbal _ hc00 a b).2])
+      (mpms3Sigma_pos s r pExp (hU_S3 gaussPt hgauss_mem).species_pos
+        (hU_S2 gaussPt hgauss_mem).species_pos (hU_S1 gaussPt hgauss_mem).species_pos
+        (hU_S0 gaussPt hgauss_mem).species_pos)
+      (hmargin l)
+  have hw_pos : ∀ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+      0 < (Quadrature.gaussLegendreUnitRule M_gauss).weights l.1 *
+        (Quadrature.gaussLegendreUnitRule M_gauss).weights l.2 := fun l ↦
+    mul_pos (Quadrature.isPositive_gaussLegendreUnitRule M_gauss l.1)
+      (Quadrature.isPositive_gaussLegendreUnitRule M_gauss l.2)
+  have hbar_new_adm : InAdmissibleSet γ q U_bar_new :=
+    InAdmissibleSet.sum_smul Finset.univ hγ (fun l _ ↦ (hw_pos l).le)
+      ⟨(0, 0), Finset.mem_univ _, hw_pos (0, 0)⟩ (fun l _ _ ↦ hgauss_adm l)
+  have hrho_cons : U_bar_new.rho = U_bar₁.rho := by
+    have hlim₁_avg := boundPreservingLimiter_gauss_avg' γ q U_bar₁ ε xL xR yB yT M_gauss
+      S₁ hS₁ U_poly₁ havg₁
+    have hlim₁_rho : ∑ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+        ((Quadrature.gaussLegendreUnitRule M_gauss).weights l.1 *
+          (Quadrature.gaussLegendreUnitRule M_gauss).weights l.2) *
+        (boundPreservingLimiter γ q U_bar₁ ε S₁ hS₁ U_poly₁
+          (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2)).rho =
+        U_bar₁.rho := by
+      simpa [sum_rho, smul_rho] using congrArg ReactiveEulerState.rho hlim₁_avg
+    have hpt_rho : ∀ l : Fin (M_gauss + 1) × Fin (M_gauss + 1),
+        (U_gauss_new l).rho = (boundPreservingLimiter γ q U_bar₁ ε S₁ hS₁ U_poly₁
+          (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2)).rho := by
+      intro l
+      let gaussPt := (cellGaussNodes xL xR M_gauss l.1, cellGaussNodes yB yT M_gauss l.2)
+      have hgauss_mem : gaussPt ∈ cellQuadratureNodes xL xR yB yT M_gauss M_lob :=
+        (mem_cellQuadratureNodes_iff xL xR yB yT M_gauss M_lob gaussPt).mpr
+          (Or.inr (Or.inr ⟨l.1, l.2, rfl⟩))
+      have hc30 : ∀ i, 0 ≤ (U_K_prev3 gaussPt).species i :=
+        fun i ↦ ((hU_S3 gaussPt hgauss_mem).species_pos i).le
+      have hc00 : ∀ i, 0 ≤ (U_K_curr gaussPt).species i :=
+        fun i ↦ ((hU_S0 gaussPt hgauss_mem).species_pos i).le
+      exact eulerSpeciesPatankarUpdate_rho hΔt.le
+        (fun a b ↦ by rw [(hbal _ hc30 a b).2, (hbal _ hc00 a b).2])
+        (fun a b ↦ add_nonneg (mul_nonneg (by norm_num) (hbal _ hc30 a b).1)
+          (mul_nonneg (by norm_num) (hbal _ hc00 a b).1))
+        (mpms3Sigma_pos s r pExp (hU_S3 gaussPt hgauss_mem).species_pos
+          (hU_S2 gaussPt hgauss_mem).species_pos (hU_S1 gaussPt hgauss_mem).species_pos
+          (hU_S0 gaussPt hgauss_mem).species_pos) _
     simp only [U_bar_new, sum_rho, smul_rho]
     rw [Finset.sum_congr rfl fun l _ ↦ congrArg _ (hpt_rho l), hlim₁_rho]
   have hlim₂_adm : ∀ p ∈ S_K, InAdmissibleSet γ q (U_final p) :=
@@ -793,6 +1127,7 @@ private lemma witnessPolyState_inAdmissibleSet {p : ℝ × ℝ} (hx0 : 0 ≤ p.1
     rw [ReactiveEulerState.pressure_def, ReactiveEulerState.internalEnergy_def,
       ReactiveEulerState.kineticEnergy_def]
     simp [witnessV0, witnessV1, Fin.sum_univ_two]; ring
+  rw [inAdmissibleSet_iff]
   refine ⟨?_, ?_, fun i ↦ ?_⟩
   · simp [witnessV0, witnessV1]; linarith
   · rw [hp]; linarith
@@ -827,6 +1162,7 @@ private lemma witnessPolyState_wave {p : ℝ × ℝ} (hx0 : 0 ≤ p.1) :
 
 private lemma cellQuadratureNodes_unit_x_nonneg {p : ℝ × ℝ}
     (hp : p ∈ cellQuadratureNodes 0 1 0 1 1 1) : 0 ≤ p.1 := by
+  rw [mem_cellQuadratureNodes_iff] at hp
   rcases hp with ⟨β, _, rfl⟩ | ⟨r, _, rfl⟩ | ⟨β, _, rfl⟩
   · have h := (Quadrature.gaussLegendreUnitNodes_mem_Icc 1 β).1
     simp [cellGaussNodes_apply, affineNode_def]; linarith
@@ -984,10 +1320,15 @@ theorem coupledDGMPMS2_and_MPMS3_nonvacuous :
     refine InAdmissibleSet.sum_smul Finset.univ (by norm_num) (fun l _ ↦ (hw_pos l).le)
       ⟨(0, 0), Finset.mem_univ _, hw_pos (0, 0)⟩ fun l _ _ ↦ ?_
     exact witnessPolyState_inAdmissibleSet
-      (cellQuadratureNodes_unit_x_nonneg (Or.inr (Or.inr ⟨l.1, l.2, rfl⟩)))
-  have hbal : witnessExothermicSystem.IsBalanced := fun c hc i j ↦ by
+      (cellQuadratureNodes_unit_x_nonneg
+        ((mem_cellQuadratureNodes_iff 0 1 0 1 1 1 _).mpr (Or.inr (Or.inr ⟨l.1, l.2, rfl⟩))))
+  have hbal : witnessExothermicSystem.IsBalanced := by
+    rw [ProdDestrSystem.isBalanced_def]
+    intro c hc i j
     fin_cases i <;> fin_cases j <;> simp [witnessExothermicSystem, hc 0]
-  have hnonendo : witnessExothermicSystem.IsNonEndothermic ![1, 0] := fun c hc i j ↦ by
+  have hnonendo : witnessExothermicSystem.IsNonEndothermic ![1, 0] := by
+    rw [ProdDestrSystem.isNonEndothermic_def]
+    intro c hc i j
     fin_cases i <;> fin_cases j <;> simp [witnessExothermicSystem, hc 0]
   have h0_eq : witnessPolyState (0, 0) = witnessV0 := by rw [witnessPolyState_eval]; simp
   have hbar_x : witnessCellAvg = ∑ r : Fin 2, ∑ β : Fin 2,
@@ -1004,6 +1345,15 @@ theorem coupledDGMPMS2_and_MPMS3_nonvacuous :
     tensorPolyCellAvg_eq_gauss_lobatto
       (M_gauss := 1) (M_lob := 1) le_rfl (by omega) (by omega) 0 1 0 1
       ![1, Polynomial.X] ![1, 1] ![witnessV0, witnessV1] witness_deg
+  let hadm_bdry : ∀ _ : Fin 2, InAdmissibleSet (7 / 5 : ℝ) ![1, 0] witnessV0 :=
+    fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl
+  let hwx_bdry : ∀ _ : Fin 2, |witnessV0.velX| + witnessV0.soundSpeed (7 / 5 : ℝ) ![1, 0] ≤ 2 :=
+    fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).1
+  let hwy_bdry : ∀ _ : Fin 2, |witnessV0.velY| + witnessV0.soundSpeed (7 / 5 : ℝ) ![1, 0] ≤ 2 :=
+    fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).2
+  let hadm_quad : ∀ p ∈ cellQuadratureNodes 0 1 0 1 1 1,
+      InAdmissibleSet (7 / 5 : ℝ) ![1, 0] (witnessPolyState p) :=
+    fun _ hp ↦ witnessPolyState_inAdmissibleSet (cellQuadratureNodes_unit_x_nonneg hp)
   refine ⟨?_, hbal, hnonendo, ?_, ?_, ?_⟩
   · intro hEq
     have hrho := congrArg ReactiveEulerState.rho hEq
@@ -1031,19 +1381,10 @@ theorem coupledDGMPMS2_and_MPMS3_nonvacuous :
     refine ⟨U_poly₁, U_poly₂, coupledDGMPMS2_bound_preserving
       (Δt := 1 / 32) (by norm_num) le_rfl
       (by norm_num) (by norm_num : (0 : ℝ) < 1 - 0) (by norm_num : (0 : ℝ) < 1 - 0) (by norm_num)
-      hbar_adm hbar_x hbar_y
-      (fun _ hp ↦ witnessPolyState_inAdmissibleSet (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ hp ↦ witnessPolyState_inAdmissibleSet (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ hp ↦ witnessPolyState_inAdmissibleSet (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
+      hbar_adm hbar_x hbar_y hadm_quad hadm_quad hadm_quad
+      hadm_bdry hadm_bdry hadm_bdry hadm_bdry
       (fun _ hp ↦ witnessPolyState_wave (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).1)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).1)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).2)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).2)
+      hwx_bdry hwx_bdry hwy_bdry hwy_bdry
       (by rw [gaussLobattoUnitRule_one_weight0]; norm_num)
       1 1 witnessExothermicSystem hbal hnonendo U_poly₁ U_poly₂
       (by simp only [U_poly₁, ← Finset.sum_smul, sum_gaussLegendre_weights_eq_one 1, one_smul]; rfl)
@@ -1066,14 +1407,12 @@ theorem coupledDGMPMS2_and_MPMS3_nonvacuous :
         (witnessPolyState gaussPt).species (witnessPolyState gaussPt).species
         (witnessPolyState gaussPt).species
       eulerSpeciesPatankarUpdate (1 / 32)
-        (fun a b ↦ (4 / 9 : ℝ) *
-            witnessExothermicSystem.p (witnessPolyState gaussPt).species a b +
-          (16 / 9 : ℝ) *
-            witnessExothermicSystem.p (witnessPolyState gaussPt).species a b)
-        (fun a b ↦ (4 / 9 : ℝ) *
-            witnessExothermicSystem.d (witnessPolyState gaussPt).species a b +
-          (16 / 9 : ℝ) *
-            witnessExothermicSystem.d (witnessPolyState gaussPt).species a b)
+        (fun a b ↦
+          (4 / 9 : ℝ) * witnessExothermicSystem.p (witnessPolyState gaussPt).species a b +
+          (16 / 9 : ℝ) * witnessExothermicSystem.p (witnessPolyState gaussPt).species a b)
+        (fun a b ↦
+          (4 / 9 : ℝ) * witnessExothermicSystem.d (witnessPolyState gaussPt).species a b +
+          (16 / 9 : ℝ) * witnessExothermicSystem.d (witnessPolyState gaussPt).species a b)
         σ U₂
     let U_poly₂ : ℝ × ℝ → ReactiveEulerState 2 := fun p ↦
       if h : ∃ l : Fin 2 × Fin 2,
@@ -1083,29 +1422,11 @@ theorem coupledDGMPMS2_and_MPMS3_nonvacuous :
     refine ⟨U_poly₁, U_poly₂, coupledDGMPMS3_bound_preserving
       (Δt := 1 / 32) (by norm_num) le_rfl
       (by norm_num) (by norm_num : (0 : ℝ) < 1 - 0) (by norm_num : (0 : ℝ) < 1 - 0) (by norm_num)
-      hbar_adm hbar_x hbar_y hbar_x hbar_y
-      (fun _ hp ↦ witnessPolyState_inAdmissibleSet (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ hp ↦ witnessPolyState_inAdmissibleSet (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ hp ↦ witnessPolyState_inAdmissibleSet (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ hp ↦ witnessPolyState_inAdmissibleSet (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
-      (fun _ ↦ h0_eq ▸ witnessPolyState_inAdmissibleSet le_rfl)
+      hbar_adm hbar_x hbar_y hbar_x hbar_y hadm_quad hadm_quad hadm_quad hadm_quad
+      hadm_bdry hadm_bdry hadm_bdry hadm_bdry hadm_bdry hadm_bdry hadm_bdry hadm_bdry
       (fun _ hp ↦ witnessPolyState_wave (cellQuadratureNodes_unit_x_nonneg hp))
       (fun _ hp ↦ witnessPolyState_wave (cellQuadratureNodes_unit_x_nonneg hp))
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).1)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).1)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).2)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).2)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).1)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).1)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).2)
-      (fun _ ↦ (h0_eq ▸ witnessPolyState_wave (p := (0, 0)) le_rfl).2)
+      hwx_bdry hwx_bdry hwy_bdry hwy_bdry hwx_bdry hwx_bdry hwy_bdry hwy_bdry
       (by rw [gaussLobattoUnitRule_one_weight0]; norm_num)
       1 1 0 witnessExothermicSystem hbal hnonendo U_poly₁ U_poly₂
       (by simp only [U_poly₁, ← Finset.sum_smul, sum_gaussLegendre_weights_eq_one 1, one_smul]; rfl)
@@ -1117,7 +1438,7 @@ theorem coupledDGMPMS2_and_MPMS3_nonvacuous :
         exact congrArg U_gauss_new (witness_gauss_inj hex.choose_spec))⟩
 
 /-- **Unconditional non-degenerate joint-hypothesis witness for `Assumption 2.1` and Section 3.3
-(`\eqref{MPMS2}`, `\eqref{MPMS3}`, `paper.tex:455-475`)**: constructs a nonzero conservative
+(`Eq. (3.8)`, `Eq. (3.9)`, `paper.tex:455-475`)**: constructs a nonzero conservative
 2-cell periodic upwind convection operator `F` satisfying `ConvectionEulerPositivity F 1` together
 with a nonzero balanced 2-species production–destruction system `sys`, and jointly instantiates
 `coupledMPMS2_pos_preserving`, `sum_coupledMPMS2Step`, `coupledMPMS3_pos_preserving`, and
@@ -1141,13 +1462,14 @@ theorem coupledMPMS2_and_MPMS3_pos_preserving_nonvacuous :
         ∑ k : Fin 2, ∑ i : Fin 2, cCurr k i) := by
   intro F sys cCurr
   have hconv : ConvectionEulerPositivity F 1 := by
+    rw [convectionEulerPositivity_def]
     refine ⟨zero_lt_one, fun c hc dt hdt0 hdt1 k i ↦ ?_⟩
-    have hrew : c k i + dt * (c (k + 1) i - c k i) = (1 - dt) * c k i + dt * c (k + 1) i := by
-      ring
+    have hrew : c k i + dt * (c (k + 1) i - c k i) = (1 - dt) * c k i + dt * c (k + 1) i := by ring
     rw [hrew]
     exact add_nonneg (mul_nonneg (sub_nonneg.mpr hdt1) (hc k i)) (mul_nonneg hdt0 (hc (k + 1) i))
-  have hbal : ∀ k : Fin 2, (sys k).IsBalanced := fun _ x hx i j ↦ by
-    dsimp [sys]
+  have hbal : ∀ k : Fin 2, (sys k).IsBalanced := by
+    intro _; rw [ProdDestrSystem.isBalanced_def]
+    intro x hx i j; dsimp [sys]
     by_cases hij : i = j
     · subst hij; simp
     · simp [hij, Ne.symm hij, hx j]
@@ -1163,11 +1485,9 @@ theorem coupledMPMS2_and_MPMS3_pos_preserving_nonvacuous :
   · exact coupledMPMS3_pos_preserving hbal hconv (by norm_num) (by norm_num) 2 0 (-2)
       hc_pos hc_pos hc_pos hc_pos
   · simp_rw [sum_coupledMPMS2Step (dt := 1 / 3) hbal F (by norm_num) 1 1 hc_pos hc_pos hc_pos]
-    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hF_cons, mul_zero, add_zero]
-    ring
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hF_cons, mul_zero, add_zero]; ring
   · simp_rw [sum_coupledMPMS3Step (dt := 1 / 3) hbal F (by norm_num) 2 0 (-2)
       hc_pos hc_pos hc_pos hc_pos]
-    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hF_cons, mul_zero, add_zero]
-    ring
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hF_cons, mul_zero, add_zero]; ring
 
 end Papers.arxiv_2211_05600

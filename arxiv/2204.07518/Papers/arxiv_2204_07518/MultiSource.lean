@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-! # Extension to $k > 2$ Sources: Converse, Non-Confusable Achievability, and Counterexample
 Section VI (, lines 780–793) and Section VII (line 804) of
-`arXiv:2204.07518v1`: $k$-source Slepian–Wolf region, Theorem 5,
+`arXiv:2204.07518v2`: $k$-source Slepian–Wolf region, Theorem 5,
 Theorem 6, the 3-source parity counterexample `parityThreeSourcePMF`, and
 `multi_strong_locality_of_gt_marginals`. -/
 @[expose] public section

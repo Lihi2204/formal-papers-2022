@@ -78,7 +78,7 @@ Corresponds to `chaleu22_NonFormat.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_12647
 
@@ -93,7 +93,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Canonical nonautonomous flow map `\Phi_{t_0}^t(x_0)` on `[a, b]` solving the ray-tracing ODE
 `\dot{x}(t) = u(t, x(t))` with `x(t_0) = x_0`. -/
-noncomputable def flowMap (u : ℝ → E → E) (a b t₀ : ℝ) (x₀ : E) (t : ℝ) : E :=
+@[expose] noncomputable def flowMap (u : ℝ → E → E) (a b t₀ : ℝ) (x₀ : E) (t : ℝ) : E :=
   ODE.nonautFlow u a b t₀ x₀ t
 
 /-- Unfolded definition of `flowMap`. -/
@@ -219,7 +219,7 @@ theorem norm_fderiv_flowMap_le [CompleteSpace E] {u : ℝ → E → E} {a b K t�
   ODE.norm_fderiv_nonautFlow_le ht₀ ht hu_cont hu_lip x
 
 /-- Global-in-time nonautonomous flow map `\Phi_{t_0}^t(x_0)` on `ℝ`. -/
-noncomputable def flowMapGlobal (u : ℝ → E → E) (t₀ : ℝ) (x₀ : E) (t : ℝ) : E :=
+@[expose] noncomputable def flowMapGlobal (u : ℝ → E → E) (t₀ : ℝ) (x₀ : E) (t : ℝ) : E :=
   ODE.nonautFlowGlobal u t₀ x₀ t
 
 /-- Unfolded definition of `flowMapGlobal`. -/
@@ -329,7 +329,7 @@ section DeformationAndCauchyGreen
 
 /-- Matrix representation `\nabla \Phi_{t_0}^t(x)` of the spatial Jacobian of `flowMap` on
 `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def flowDeformationMatrix {d : ℕ}
+@[expose] noncomputable def flowDeformationMatrix {d : ℕ}
     (u : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (a b t₀ t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.deformationMatrix (fun y ↦ flowMap u a b t₀ y t) x
@@ -361,7 +361,7 @@ theorem flowDeformationMatrix_init {d : ℕ}
 
 /-- Right Cauchy–Green deformation tensor `\Delta^t_{t_0}(x) =
 [\nabla \Phi_{t_0}^t(x)]^\top \nabla \Phi_{t_0}^t(x)`. -/
-noncomputable def cauchyGreenTensor {d : ℕ}
+@[expose] noncomputable def cauchyGreenTensor {d : ℕ}
     (u : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (a b t₀ t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.rightCauchyGreen (flowDeformationMatrix u a b t₀ t x)
@@ -670,7 +670,7 @@ section FTLE
 
 /-- Finite-Time Lyapunov Exponent (FTLE)
 `\sigma_{t_0}^t(x) = |t - t_0|^{-1} \ln \sqrt{\lambda_{\max}(\Delta^t_{t_0}(x))}`. -/
-noncomputable def ftleFlow {d : ℕ} [NeZero d]
+@[expose] noncomputable def ftleFlow {d : ℕ} [NeZero d]
     (u : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (a b t₀ t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Matrix.ftle

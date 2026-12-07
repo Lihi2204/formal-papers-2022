@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2204.08273v1`: Multi-Block Linearized Generalized ADMM
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical claims and displayed equations in `LGADMM-template.tex` (`arXiv:2204.08273v1`, *"Iterative Complexity and Its Applications of Linearized Generalized Alternating Direction Method of Multipliers with Multi-block Case"*, by He Jian, Zhang Bangzhong, and Li Jinlin) that fail as stated under the paper's standing hypotheses, together with their amended Lean statements and compiling counterexamples.

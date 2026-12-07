@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Complex.Conformal.Area
 
 Proves Hardy-type comparability at $p^* = 0$ (`innerDefectIntegral_le_mul_innerDerivIntegral_zero`,
 `innerDefectIntegral_comparable_zero`) under standard Lean axioms for Guanlong Bao and Fangqin Ye,
-*"A Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v1`).
+*"A Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v2`).
 The $p^* > 0$ counterexample `not_innerDefectIntegral_comparable_of_pStar_pos` lives in
 `LemmaDCounterexample.lean`.
 
@@ -34,11 +34,11 @@ The $p^* > 0$ counterexample `not_innerDefectIntegral_comparable_of_pStar_pos` l
 - `Papers.«arxiv-2208.03706».innerDefectIntegral_comparable_zero`
 
 ## Source correspondence
-`main.tex` (`arXiv:2208.03706v1`), Section 3, Lemma D
+`main.tex` (`arXiv:2208.03706v2`), Section 3, Lemma D
 (`\label{2F-Inner}`, lines 409–415).
 
 ## Formalization notes
-In `arXiv:2208.03706v1`, Lemma D (`main.tex` lines 409–415) states two-sided
+In `arXiv:2208.03706v2`, Lemma D (`main.tex` lines 409–415) states two-sided
 comparability between `innerDefectIntegral` and `innerDerivIntegral` for all $p^* \ge 0$ and all
 $f \in H(\mathbb{D})$. While `innerDerivIntegral ≤ innerDefectIntegral` holds for all $p^* \in
 \mathbb{R}$ and two-sided comparability holds at $p^* = 0$ (the sole case invoked in Equation (3.8)

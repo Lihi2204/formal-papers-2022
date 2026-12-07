@@ -11,11 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -30,32 +30,28 @@ Formalization of Section 3 of Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen, and Jan
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02880».discreteSAIVRDStep` — daily discrete-time SAIVRD compartment update
-  (`\label{eq5}`).
-- `Papers.«arxiv-2209.02880».recoverRates` — exact algebraic recovery of
-  `(\rho(t), \gamma(t), w(t), v(t), \beta(t))` from consecutive compartment states (`\label{eq6}`),
+- `Papers.arxiv_2209_02880.discreteSAIVRDStep` — daily discrete-time SAIVRD compartment update
+  (Eq. (4)).
+- `Papers.arxiv_2209_02880.recoverRates` — exact algebraic recovery of
+  `(\rho(t), \gamma(t), w(t), v(t), \beta(t))` from consecutive compartment states (Eq. (5)),
   with left and right inverse theorems `recoverRates_left_inv` and `discreteSAIVRDStep_right_inv`.
-- `Papers.«arxiv-2209.02880».firEval` & `Papers.«arxiv-2209.02880».ridgeObjective` — Finite Impulse
-  Response (FIR) predictor (`\label{fir}`) and `\ell^2`-regularized least-squares objective
-  (`\label{min}`).
-- `Papers.«arxiv-2209.02880».firGramMatrix` & `Papers.«arxiv-2209.02880».firTargetVec` — normal
+- `Papers.arxiv_2209_02880.firEval` & `Papers.arxiv_2209_02880.ridgeObjective` — Finite Impulse
+  Response (FIR) predictor (Eq. (6)) and `\ell^2`-regularized least-squares objective (Eq. (7)).
+- `Papers.arxiv_2209_02880.firGramMatrix` & `Papers.arxiv_2209_02880.firTargetVec` — normal
   equation Gram matrix `A` and right-hand vector `\mathbf{b}`.
-- `Papers.«arxiv-2209.02880».ridgeMatrix_posDef_of_pos` &
-  `Papers.«arxiv-2209.02880».normalGradient_unique_minimizer` — positive definiteness of
+- `Papers.arxiv_2209_02880.ridgeMatrix_posDef_of_pos` &
+  `Papers.arxiv_2209_02880.normalGradient_unique_minimizer` — positive definiteness of
   `\alpha I + A` for `\alpha > 0` and unique global optimality of
-  `(\alpha I + A)^{-1}\mathbf{b}` (`\label{sectime}`).
-- `Papers.«arxiv-2209.02880».preprocessCompartments` — cumulative-to-active compartment
-  preprocessing (`\label{sectime}`).
-- `Papers.«arxiv-2209.02880».bestOrderSearcher`, `Papers.«arxiv-2209.02880».shortTermPredict`,
-  and `Papers.«arxiv-2209.02880».multiDayPredict` — formalizations of Algorithms 1, 2, and 3
-  (`\label{algorder}`, `\label{algnext}`, `\label{algsev}`).
+  `(\alpha I + A)^{-1}\mathbf{b}` (Section 3).
+- `Papers.arxiv_2209_02880.preprocessCompartments` — cumulative-to-active compartment
+  preprocessing (Section 3).
+- `Papers.arxiv_2209_02880.bestOrderSearcher`, `Papers.arxiv_2209_02880.shortTermPredict`,
+  and `Papers.arxiv_2209_02880.multiDayPredict` — formalizations of Algorithms 1, 2, and 3.
 
 ## Source correspondence
 
-- Section 3 (`\label{sectime}`): difference system (`\label{eq5}`), rate recovery (`\label{eq6}`),
-  FIR filter (`\label{fir}`), ridge minimization (`\label{min}`), normal gradient equation,
-  Algorithm 1 (`\label{algorder}`), Algorithm 2 (`\label{algnext}`), and Algorithm 3
-  (`\label{algsev}`).
+- Section 3: difference system (Eq. (4)), rate recovery (Eq. (5)), FIR filter (Eq. (6)), ridge
+  minimization (Eq. (7)), normal gradient equation, Algorithm 1, Algorithm 2, and Algorithm 3.
 -/
 
 public section
@@ -65,7 +61,7 @@ namespace Papers.arxiv_2209_02880
 open Matrix BigOperators
 
 /-- One-day discrete-time SAIVRD update advancing `(S, A, I, V, R, D)` with rates
-`(\rho, \gamma, w, v, \beta)` (`\label{eq5}`). -/
+`(\rho, \gamma, w, v, \beta)` (Eq. (4)). -/
 noncomputable def discreteSAIVRDStep (B μ N₀ ρ γ w v β : ℝ)
     (x : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ :=
   let (S, A, I, V, R, D) := x
@@ -90,7 +86,7 @@ theorem discreteSAIVRDStep_def (B μ N₀ ρ γ w v β : ℝ) (x : ℝ × ℝ ×
 
 /-- Total population balance identity across one discrete step:
 `N(t+1) = (1 - \mu) N(t) + B + \mu D(t)` (reflecting that cumulative deaths `D` have no `-\mu D`
-decay term in `\label{eq5}`). -/
+decay term in Eq. (4)). -/
 theorem discreteSAIVRDStep_total_population (B μ N₀ ρ γ w v β : ℝ)
     (x : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) :
     let (S', A', I', V', R', D') := discreteSAIVRDStep B μ N₀ ρ γ w v β x
@@ -101,7 +97,7 @@ theorem discreteSAIVRDStep_total_population (B μ N₀ ρ γ w v β : ℝ)
   ring
 
 /-- Algebraic recovery of `(\rho(t), \gamma(t), w(t), v(t), \beta(t))` from consecutive
-compartment states `x(t)` and `x(t+1)` (`\label{eq6}`). -/
+compartment states `x(t)` and `x(t+1)` (Eq. (5)). -/
 noncomputable def recoverRates (μ N₀ : ℝ)
     (x x' : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ × ℝ :=
   let (S, A, I, V, R, D) := x
@@ -177,7 +173,7 @@ theorem discreteSAIVRDStep_right_inv {B μ N₀ : ℝ} {x x' : ℝ × ℝ × ℝ
   · field_simp [hI]
     ring
 
-/-- FIR linear predictor `\hat{f}(t) = x_0 + \sum_{j=1}^J x_j f(t - j)` (`\label{fir}`). -/
+/-- FIR linear predictor `\hat{f}(t) = x_0 + \sum_{j=1}^J x_j f(t - j)` (Eq. (6)). -/
 def firEval {J : ℕ} (x : Fin (J + 1) → ℝ) (f : ℕ → ℝ) (t : ℕ) : ℝ :=
   x 0 + ∑ j : Fin J, x j.succ * f (t - (j.1 + 1))
 
@@ -188,7 +184,7 @@ theorem firEval_def {J : ℕ} (x : Fin (J + 1) → ℝ) (f : ℕ → ℝ) (t : �
 
 /-- Ridge-regression regularized sum of squared residuals
 `F(\mathbf{x}; \alpha) = \sum_{t=J}^{T-2} (f(t) - \hat{f}(t))^2 + \alpha \sum_{j=0}^J x_j^2`
-(`\label{min}`). -/
+(Eq. (7)). -/
 def ridgeObjective (f : ℕ → ℝ) (T J : ℕ) (α : ℝ) (x : Fin (J + 1) → ℝ) : ℝ :=
   (∑ t ∈ Finset.Icc J (T - 2), (f t - firEval x f t) ^ 2) + α * ∑ j : Fin (J + 1), (x j) ^ 2
 
@@ -247,7 +243,7 @@ theorem firGramMatrix_entries (f : ℕ → ℝ) (T J : ℕ) :
       (fun t ↦ f (t - (i.1 + 1)) * f (t - (j.1 + 1)))
 
 /-- Top-left entry of the Gram matrix `A`: when `2 \le T` and `J \le T - 1`,
-`A_{0,0} = T - J - 1` (`\label{sectime}`). -/
+`A_{0,0} = T - J - 1` (Section 3). -/
 theorem firGramMatrix_zero_zero_eq_sub (f : ℕ → ℝ) {T J : ℕ} (hT : 2 ≤ T) (hJ : J ≤ T - 1) :
     firGramMatrix f T J 0 0 = ((T - J - 1 : ℕ) : ℝ) := by
   rw [(firGramMatrix_entries f T J).1, Nat.card_Icc]
@@ -452,7 +448,7 @@ theorem normalGradient_unique_minimizer (f : ℕ → ℝ) (T J : ℕ) {α : ℝ}
     · rintro rfl
       rfl
 
-/-- Normal Gradient Equation under `\det(\alpha I + A) \neq 0` (`\label{sectime}`). -/
+/-- Normal Gradient Equation under `\det(\alpha I + A) \neq 0` (Section 3). -/
 theorem normalGradient_unique_minimizer_of_det_ne_zero (f : ℕ → ℝ) (T J : ℕ) {α : ℝ} (hα : 0 ≤ α)
     (hdet : (α • (1 : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) + firGramMatrix f T J).det ≠ 0) :
     let M := α • (1 : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) + firGramMatrix f T J
@@ -465,7 +461,7 @@ theorem normalGradient_unique_minimizer_of_det_ne_zero (f : ℕ → ℝ) (T J : 
   normalGradient_unique_minimizer f T J hα
     ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet))
 
-/-- Normal Gradient Equation for `\alpha > 0` (`\label{sectime}`). -/
+/-- Normal Gradient Equation for `\alpha > 0` (Section 3). -/
 theorem normalGradient_unique_minimizer_of_pos (f : ℕ → ℝ) (T J : ℕ) {α : ℝ} (hα : 0 < α) :
     let M := α • (1 : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) + firGramMatrix f T J
     let x_star := M⁻¹ *ᵥ firTargetVec f T J
@@ -475,6 +471,45 @@ theorem normalGradient_unique_minimizer_of_pos (f : ℕ → ℝ) (T J : ℕ) {α
     (∀ x : Fin (J + 1) → ℝ,
       ridgeObjective f T J α x = ridgeObjective f T J α x_star ↔ x = x_star) :=
   normalGradient_unique_minimizer f T J (le_of_lt hα) (ridgeMatrix_posDef_of_pos f T J hα).isUnit
+
+/-- Counterexample showing `0 \le \alpha` is necessary in
+`normalGradient_unique_minimizer_of_det_ne_zero` (`main.tex:290`): for `f = 0`, `T = 2`, `J = 0`,
+and `\alpha = -2 < 0`, `\det(\alpha I + A) = -1 \neq 0`, yet `(\alpha I + A)^{-1} \mathbf{b}`
+strictly maximizes `F(\cdot; \alpha)` instead of minimizing it. -/
+theorem erratum_normalGradient_neg_alpha_counterexample :
+    let f : ℕ → ℝ := fun _ ↦ 0
+    let M := (-2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) + firGramMatrix f 2 0
+    let x_star := M⁻¹ *ᵥ firTargetVec f 2 0
+    M.det ≠ 0 ∧ ridgeObjective f 2 0 (-2) (fun _ ↦ 1) < ridgeObjective f 2 0 (-2) x_star := by
+  intro f M x_star
+  have hM : M = Matrix.of ![![(-1 : ℝ)]] := by
+    have hgram := (firGramMatrix_entries f 2 0).1
+    simp only [Nat.sub_self, Finset.Icc_self, Finset.card_singleton, Nat.cast_one] at hgram
+    ext i j
+    fin_cases i; fin_cases j
+    simp only [M, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
+      Matrix.of_apply]
+    change -2 + firGramMatrix f 2 0 0 0 = (-1 : ℝ)
+    rw [hgram]
+    norm_num
+  have hdet : M.det = -1 := by
+    rw [hM, Matrix.det_fin_one]
+    rfl
+  have hb : firTargetVec f 2 0 = 0 := by
+    have htar := (firTargetVec_entries f 2 0).1
+    simp only [f, Finset.sum_const_zero] at htar
+    ext i
+    fin_cases i
+    exact htar
+  have hx : x_star = 0 := by
+    simp [x_star, hb]
+  have hobj_star : ridgeObjective f 2 0 (-2) x_star = 0 := by
+    simp [ridgeObjective, firEval, f, hx]
+  have hobj_one : ridgeObjective f 2 0 (-2) (fun _ ↦ 1) = -1 := by
+    simp [ridgeObjective, firEval, f]
+    norm_num
+  refine ⟨by rw [hdet]; norm_num, ?_⟩
+  linarith
 
 /-- Data preprocessing transforming cumulative confirmed cases `\tilde{I}` and cumulative
 vaccinations `\tilde{V}` into active simultaneous compartments `(S, A, I, V, R, D)` at day `t`. -/
@@ -496,7 +531,7 @@ theorem preprocessCompartments_def (N₀ B μ σ p : ℝ) (I_cum V_cum R D : ℕ
 
 /-- Recursive multi-step FIR forecast `\hat{f}_J(t)` for `t \ge \ell_T`, using observed data
 `f(s)` for `s < \ell_T` and previously predicted values `\hat{f}_J(s)` for `s \ge \ell_T`
-(Algorithm 1, `\label{algorder}`). -/
+(Algorithm 1). -/
 noncomputable def firAutoregressiveForecast {J : ℕ} (x : Fin (J + 1) → ℝ) (f : ℕ → ℝ) (lT : ℕ) :
     ℕ → ℝ
   | 0 => f 0
@@ -507,7 +542,7 @@ termination_by t => t
 decreasing_by omega
 
 /-- Validation residual `\mathrm{err}(J) = \sum_{t=\ell_T}^{T-2} |\hat{f}_J(t) - f(t)|` for
-order `J` (Algorithm 1, `\label{algorder}`). -/
+order `J` (Algorithm 1). -/
 noncomputable def firValidationError (f : ℕ → ℝ) (T lT : ℕ) (α : ℝ) (J : ℕ) : ℝ :=
   let M := α • (1 : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) + firGramMatrix f (lT + 1) J
   let x := M⁻¹ *ᵥ firTargetVec f (lT + 1) J
@@ -550,8 +585,8 @@ private lemma argminList_spec (score : ℕ → ℝ) (best : ℕ) (ys : List ℕ)
           · exact le_trans (hle best (List.mem_cons_self ..)) (not_lt.mp hlt)
           · exact hle z (List.mem_cons_of_mem _ htail)
 
-/-- Algorithm 1 (`\label{algorder}`): Best Order Searcher selecting
-`J_{\mathrm{fit}} \in [L_J, U_J]` minimizing validation residual `\mathrm{err}(J)`. -/
+/-- Algorithm 1: Best Order Searcher selecting `J_{\mathrm{fit}} \in [L_J, U_J]` minimizing
+validation residual `\mathrm{err}(J)`. -/
 noncomputable def bestOrderSearcher (f : ℕ → ℝ) (T lT L_J U_J : ℕ) (α : ℝ) : ℕ :=
   argminList (firValidationError f T lT α) L_J ((Finset.Icc L_J U_J).toList)
 
@@ -574,15 +609,15 @@ theorem bestOrderSearcher_minimizes_err {f : ℕ → ℝ} {T lT L_J U_J : ℕ} (
   · intro J hJ
     exact hle J (List.mem_cons_of_mem _ (Finset.mem_toList.mpr hJ))
 
-/-- One-step FIR rate prediction helper used in Algorithm 2 (`\label{algnext}`). -/
+/-- One-step FIR rate prediction helper used in Algorithm 2. -/
 noncomputable def predictNextRate (series : ℕ → ℝ) (T lT L_J U_J : ℕ) (α : ℝ) : ℝ :=
   let J := bestOrderSearcher series T lT L_J U_J α
   let M := α • (1 : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) + firGramMatrix series T J
   let x := M⁻¹ *ᵥ firTargetVec series T J
   firEval x series (T - 1)
 
-/-- Algorithm 2 (`\label{algnext}`): Short-Term Prediction for day `T - 1` rates and day `T`
-compartments, clamping negative `\beta(t)` and `\hat{\beta}(T - 1)` to `0`. -/
+/-- Algorithm 2: Short-Term Prediction for day `T - 1` rates and day `T` compartments, clamping
+negative `\beta(t)` and `\hat{\beta}(T - 1)` to `0`. -/
 noncomputable def shortTermPredict (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
     (α₁ α₂ α₃ α₄ α₅ : ℝ) (hist : ℕ → ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) :
     (ℝ × ℝ × ℝ × ℝ × ℝ) × (ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) :=
@@ -620,8 +655,8 @@ theorem shortTermPredict_beta_nonneg (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
     0 ≤ (shortTermPredict N₀ B μ T lT L_J U_J α₁ α₂ α₃ α₄ α₅ hist).1.2.2.2.2 :=
   le_max_right _ 0
 
-/-- Algorithm 3 (`\label{algsev}`): Multi-day iterative forecast extending `hist` by `d + 1`
-days (`T, T + 1, \dots, T + d`). -/
+/-- Algorithm 3: Multi-day iterative forecast extending `hist` by `d + 1` days
+(`T, T + 1, \dots, T + d`). -/
 noncomputable def multiDayPredict (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
     (α₁ α₂ α₃ α₄ α₅ : ℝ) (hist : ℕ → ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) :
     ℕ → (ℝ × ℝ × ℝ × ℝ × ℝ) × (ℕ → ℝ × ℝ × ℝ × ℝ × ℝ × ℝ)
@@ -634,7 +669,7 @@ noncomputable def multiDayPredict (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
     let step := shortTermPredict N₀ B μ T' lT L_J U_J α₁ α₂ α₃ α₄ α₅ prev.2
     (step.1, fun t ↦ if t = T' then step.2 else prev.2 t)
 
-/-- Algorithm 3 (`\label{algsev}`) yields non-negative `\hat{\beta}` on every forecast day `d`. -/
+/-- Algorithm 3 yields non-negative `\hat{\beta}` on every forecast day `d`. -/
 theorem multiDayPredict_beta_nonneg (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
     (α₁ α₂ α₃ α₄ α₅ : ℝ) (hist : ℕ → ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) (d : ℕ) :
     0 ≤ (multiDayPredict N₀ B μ T lT L_J U_J α₁ α₂ α₃ α₄ α₅ hist d).1.2.2.2.2 := by
@@ -642,7 +677,7 @@ theorem multiDayPredict_beta_nonneg (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
   | zero => exact shortTermPredict_beta_nonneg N₀ B μ T lT L_J U_J α₁ α₂ α₃ α₄ α₅ hist
   | succ d => exact shortTermPredict_beta_nonneg N₀ B μ (T + d + 1) lT L_J U_J α₁ α₂ α₃ α₄ α₅ _
 
-/-- Algorithm 3 (`\label{algsev}`) preserves `hist t` for every historical day `t < T`. -/
+/-- Algorithm 3 preserves `hist t` for every historical day `t < T`. -/
 theorem multiDayPredict_hist_eq_of_lt (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
     (α₁ α₂ α₃ α₄ α₅ : ℝ) (hist : ℕ → ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) (d : ℕ) {t : ℕ} (ht : t < T) :
     (multiDayPredict N₀ B μ T lT L_J U_J α₁ α₂ α₃ α₄ α₅ hist d).2 t = hist t := by
@@ -652,8 +687,8 @@ theorem multiDayPredict_hist_eq_of_lt (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
     dsimp only [multiDayPredict]
     rw [ite_eq_right (by omega), ih]
 
-/-- Algorithm 3 (`\label{algsev}`) preserves each day's predicted compartment state across
-subsequent iterative rollout days (`d₁ \le d₂` and `t \le T + d₁`). -/
+/-- Algorithm 3 preserves each day's predicted compartment state across subsequent iterative rollout
+days (`d₁ \le d₂` and `t \le T + d₁`). -/
 theorem multiDayPredict_eq_of_le (N₀ B μ : ℝ) (T lT L_J U_J : ℕ)
     (α₁ α₂ α₃ α₄ α₅ : ℝ) (hist : ℕ → ℝ × ℝ × ℝ × ℝ × ℝ × ℝ)
     {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂) {t : ℕ} (ht : t ≤ T + d₁) :
@@ -703,7 +738,7 @@ private lemma witnessHist_pos_and_bounded (t : ℕ) :
     have hβSA_le : (β / 1000) * A * S ≤ (1 / 1000) * A := by nlinarith
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
 
-/-- Unconditional non-vacuity witness for Section 3 (`\label{sectime}`): on concrete strictly
+/-- Unconditional non-vacuity witness for Section 3: on concrete strictly
 positive inputs `(N₀, B, μ, T, lT, L_J, U_J, α) = (1000, 10, 1/100, 5, 3, 1, 2, 1/10)` and a
 strictly positive compartment history `hist`, `recoverRates_left_inv` holds on consecutive days,
 `ridgeMatrix_posDef_of_pos` and `normalGradient_unique_minimizer_of_pos` hold for candidate FIR

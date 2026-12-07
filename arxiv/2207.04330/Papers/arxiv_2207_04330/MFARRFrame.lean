@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Sharayu Moharir, Gauri
-   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v1),
+   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v6),
    https://arxiv.org/abs/2207.04330. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 Coordinate-splitting independence over `RRFrameOutcome`, within-frame sub-round expected
 displacement (`eqn48`/`eqn107`), expected client drift bound (Lemma 3, `eqn85`–`eqn111`), and
 expected mini-batch stochastic noise bounds (Lemma 4, `eqn112`–`eqn117`, including the max-variance
-form matching `thm2`) for Bhuyan, Moharir, and Joshi (`arXiv:2207.04330v1`, Section 4 and
+form matching `thm2`) for Bhuyan, Moharir, and Joshi (`arXiv:2207.04330v6`, Section 4 and
 Appendix A.3), formalized under standard Lean axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ Appendix A.3), formalized under standard Lean axioms.
 
 ## Source correspondence
 
-* `samplepaper.tex` (`arXiv:2207.04330v1`), Section 4 (`thm2`) and Appendix A.3 (`lemma3`,
+* `samplepaper.tex` (`arXiv:2207.04330v6`), Section 4 (`thm2`) and Appendix A.3 (`lemma3`,
   `lemma4`, `eqn48`, `eqn85`–`eqn117`).
 
 ## Formalization Notes

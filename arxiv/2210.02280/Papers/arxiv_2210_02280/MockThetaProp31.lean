@@ -18,7 +18,7 @@ public import Papers.arxiv_2210_02280.MockThetaW2022d
 # Proposition 3.1: Explicit Formula for $\Phi^{[m,0]\,\ast}(\tau, z_1, z_2, 0)$
 
 This module proves **Proposition 3.1** (`\label{m1:prop:2022-917a}`, Eq. `\label{m1:eqn:2022-917d}`)
-of Minoru Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`):
+of Minoru Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`):
 for $m = M/2 \in \frac12\mathbb{N}_+$, $\mathrm{Im}\,\tau > 0$, and
 $z_1, z_2 \notin \mathbb{Z}\tau + \mathbb{Z}$,
 $$\theta_{\frac12, m+\frac12}^{(-)}\Big(\tau, \frac{m(z_1-z_2)}{m+\frac12}\Big)
@@ -27,7 +27,7 @@ is expressed in terms of finite $\theta$-corrections and $\eta(\tau)^3 / \varthe
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 3,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 3,
 lines 444--878.
 
 ## Formalization Notes

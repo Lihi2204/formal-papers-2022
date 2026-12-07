@@ -1,14 +1,16 @@
-# Zipper Codes (`arXiv:2203.10120v1`)
+# Zipper Codes (`arXiv:2203.10120v2`)
 
-Lean 4 formalization of the mathematical framework, code constructions, graph representations, edge-peeling dynamics, stall pattern bounds, and error-floor enumeration results of Sukmadji, Martínez-Peñas, and Kschischang, *"Zipper Codes"* (`arXiv:2203.10120v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework, code constructions, graph representations, edge-peeling dynamics, stall pattern bounds, and error-floor enumeration results of Sukmadji, Martínez-Peñas, and Kschischang, *"Zipper Codes"* (`arXiv:2203.10120v2`).
 
 ## Formalization Notes
 
-1. **Same-row parity targets under causal interleavers (`main.tex`, lines 271–284, Subsection 2.3, `arXiv:2203.10120v1`)**:
+1. **Same-row parity targets under causal interleavers (`main.tex`, lines 271–284, Subsection 2.3, `arXiv:2203.10120v2`)**:
    - **Note**: Definition 2 (lines 249–253) defines an interleaver map $\phi = (\phi_1, \phi_2) : A \to B^*$ to be *causal* if $\phi_1(i, j) \le i$ for all $(i, j) \in A$. In Subsection 2.3 (lines 271–284), Step 2 of the sequential encoding procedure states that when encoding row $i$ after filling its real message coordinates $B_i \cap I_i$, every virtual symbol $(i, j) \in A_i$ can be copied from $\phi(i, j)$ because $\phi(i, j)$ is either initialized to zero ($\phi_1(i, j) < 0$), located in a previously encoded row ($\phi_1(i, j) < i$), or "a symbol from the current row which was input in the first step" ($\phi_1(i, j) = i$ with $\phi_2(i, j) \in B_i \cap I_i$). Because $\phi$ maps into $B^*$, a causal interleaver may instead map $(i, j) \in A_i$ to a current-row parity coordinate in $B_i \setminus I_i$, which is determined only in Step 3.
    - **Counterexample & Amended Statement**: Consider the $[3, 2, 2]_2$ single-parity-check constituent code $\mathcal{C} = \{x \in \mathbb{F}_2^3 : x_0 + x_1 + x_2 = 0\}$ with information set $I_i = \{0, 1\}$, virtual set $A_i = \{0\}$, real message set $B_i \cap I_i = \{1\}$, parity coordinate $B_i \setminus I_i = \{2\}$, and causal interleaver $\phi(i, 0) = (i, 2) \in B_i \setminus I_i$. Any valid zipper codeword must satisfy $c_{i, 0} = c_{i, 2}$ and $c_{i, 0} + c_{i, 1} + c_{i, 2} = 0$ over $\mathbb{F}_2$, forcing $c_{i, 1} = 0$, so any message stream with $u_0(1) = 1$ admits no valid zipper codeword (while $u \equiv 0$ admits $2^{\mathbb{N}}$ distinct valid codewords since $c_{i, 0} = c_{i, 2} \in \mathbb{F}_2$ is unconstrained). This counterexample is formalized in `Papers.arxiv_2203_10120.causal_not_encodable_counterexample` (`Papers/arxiv_2203_10120/Basic.lean`), and recursive systematic encoding is proved under the sharp condition `ZipperCode.IsCausalEncodable` ($\phi_1(i, j) \le i$, and $\phi_1(i, j) = i \implies \phi_2(i, j) \in I_i$) in `ZipperCode.encodeOfCausal`, `ZipperCode.existsUnique_isZipperCodeword_of_causalEncodable`, and `ZipperCode.encodeCausalLinearEquiv` (which holds automatically for every strictly causal zipper code via `ZipperCode.IsStrictlyCausal.isCausalEncodable`).
 
-2. **Multiplicity weight in size-grouped error-floor bound (`main.tex`, lines 1068–1074, Equation (4), `arXiv:2203.10120v1`)**:
+2. **Multiplicity weight in size-grouped error-floor bound (`main.tex`, lines 1068–1074, Equation (4), `arXiv:2203.10120v2`)**:
    - **Note**: Equation (3) (line 1062) expresses the union-bound bit error rate floor over the set $\mathcal{S}$ of stall patterns in an $M \times m$ decoding window as
      $$\mathrm{BER}_{\mathrm{floor}} \le \frac{1}{Mm} \sum_{S \in \mathcal{S}} |S| p^{|S|}.$$
      Grouping terms by stall-pattern size $\ell = |S| \in \mathcal{L}$ yields
@@ -21,14 +23,14 @@ Lean 4 formalization of the mathematical framework, code constructions, graph re
 - **Title**: *Zipper Codes*
 - **Author(s)**: Alvin Y. Sukmadji, Umberto Martínez-Peñas, Frank R. Kschischang
 - **Copyright**: Copyright © 2022 Alvin Y. Sukmadji, Umberto Martínez-Peñas, Frank R. Kschischang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.10120 (`arXiv:2203.10120v1`); DOI: https://doi.org/10.1109/JLT.2022.3193635; in Journal of Lightwave Technology, vol. 40, no. 19, pp. 6397–6407, Oct. 2022
+- **Source**: https://arxiv.org/abs/2203.10120 (`arXiv:2203.10120v2`); DOI: https://doi.org/10.1109/JLT.2022.3193635; in Journal of Lightwave Technology, vol. 40, no. 19, pp. 6397–6407, Oct. 2022
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-Every mathematical definition, construction, proposition, lemma, theorem, and structural example in `arXiv:2203.10120v1` (`main.tex`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems or unproved hypotheses. Section 4 (*Design Examples*) presents empirical Monte Carlo channel-simulation curves and parameter tables illustrating the code families formalized in Section 3 and analyzed in Section 5.
+Every mathematical definition, construction, proposition, lemma, theorem, and structural example in `arXiv:2203.10120v2` (`main.tex`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems or unproved hypotheses. Section 4 (*Design Examples*) presents empirical Monte Carlo channel-simulation curves and parameter tables illustrating the code families formalized in Section 3 and analyzed in Section 5.
 
 ## Module Overview
 

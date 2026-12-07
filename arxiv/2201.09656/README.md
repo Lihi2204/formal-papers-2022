@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2201.09656v1`
+# Formalization of `arXiv:2201.09656v2`
 
-This directory contains a Lean 4 formalization of Alessandro Benfenati and Alessio Marta, *A singular Riemannian geometry approach to Deep Neural Networks I. Theoretical foundations* (`arXiv:2201.09656v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of Alessandro Benfenati and Alessio Marta, *A singular Riemannian geometry approach to Deep Neural Networks I. Theoretical foundations* (`arXiv:2201.09656v2`).
 
 ## Formalization Notes
 
-All references below are to the compiled source `Manuscript.tex` (`arXiv:2201.09656v1`) by Alessandro Benfenati and Alessio Marta. Every counterexample, repair, and downstream theorem below is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All references below are to the compiled source `Manuscript.tex` (`arXiv:2201.09656v2`) by Alessandro Benfenati and Alessio Marta. Every counterexample, repair, and downstream theorem below is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Section 2: Preliminaries & Singular Riemannian Geometry
 
@@ -61,14 +63,14 @@ All references below are to the compiled source `Manuscript.tex` (`arXiv:2201.09
 - **Title**: *A singular Riemannian geometry approach to Deep Neural Networks I. Theoretical foundations*
 - **Author(s)**: Alessandro Benfenati, Alessio Marta
 - **Copyright**: Copyright © 2021 Alessandro Benfenati, Alessio Marta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.09656 (`arXiv:2201.09656v1`); arXiv cs.LG (2021)
+- **Source**: https://arxiv.org/abs/2201.09656 (`arXiv:2201.09656v2`); arXiv cs.LG (2021)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage & Repairs**: The formalization covers all compiled definitions, constructions, lemmas, propositions, corollaries, Appendix A, and worked Section 2–5 examples of `Manuscript.tex` (`arXiv:2201.09656v1`). Several source statement discrepancies and missing geometric hypotheses (such as fiber preconnectedness in Propositions 4, 6, 7 and Corollary 2, closed-graph Hausdorffness in Proposition 5, local triviality limits in Lemma 1, spherical coordinate ordering in Eq. (6), and the asymmetric Eq. (19) entry) are paired with genuine counterexamples and sharp amended theorems; see `## Formalization Notes`.
+- **Coverage & Repairs**: The formalization covers all compiled definitions, constructions, lemmas, propositions, corollaries, Appendix A, and worked Section 2–5 examples of `Manuscript.tex` (`arXiv:2201.09656v2`). Several source statement discrepancies and missing geometric hypotheses (such as fiber preconnectedness in Propositions 4, 6, 7 and Corollary 2, closed-graph Hausdorffness in Proposition 5, local triviality limits in Lemma 1, spherical coordinate ordering in Eq. (6), and the asymmetric Eq. (19) entry) are paired with genuine counterexamples and sharp amended theorems; see `## Formalization Notes`.
 
 ## Module Map
 

@@ -1,12 +1,14 @@
 # Fundamental CRB-Rate Tradeoff in Multi-Antenna Multicast Channel with ISAC
 
-Lean 4 formalization of **Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, and Jie Xu**, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC* (`arXiv:2205.15615v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, and Jie Xu**, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC* (`arXiv:2205.15615v2`).
 
 ## Formalization Notes
 
-**Paper**: Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, and Jie Xu, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC*, `arXiv:2205.15615v1` (`MulticastISACConfFullVersion2.tex`).
+**Paper**: Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, and Jie Xu, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC*, `arXiv:2205.15615v2` (`MulticastISACConfFullVersion2.tex`).
 
-The notes below record the four mathematical statements in `arXiv:2205.15615v1` that do not hold as printed under the paper's standing assumptions, together with their compiled locations, formal Lean 4 counterexamples, and amended theorems proved under standard Lean axioms.
+The notes below record the four mathematical statements in `arXiv:2205.15615v2` that do not hold as printed under the paper's standing assumptions, together with their compiled locations, formal Lean 4 counterexamples, and amended theorems proved under standard Lean axioms.
 
 ---
 
@@ -55,7 +57,7 @@ The notes below record the four mathematical statements in `arXiv:2205.15615v1` 
 - **Title**: *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC*
 - **Author(s)**: Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, Jie Xu
 - **Copyright**: Copyright © 2022 Zixiang Ren, Xianxin Song, Yuan Fang, Ling Qiu, Jie Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.15615 (`arXiv:2205.15615v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2205.15615 (`arXiv:2205.15615v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,7 +65,7 @@ The notes below record the four mathematical statements in `arXiv:2205.15615v1` 
 ## Scope
 
 - **Namespace**: All paper-specific types, definitions, and theorems reside inside `namespace Papers.arxiv_2205_15615` and are re-exported by `Papers/arxiv_2205_15615.lean`.
-- **Scope**: Formalizes all mathematical definitions, optimization problems `(P1)`, `(P1.1)`, `(D1.1)`, `(P2)`, `(P2.1)`, `(P2.2.i)`, and `(P2.3.i)`, Lemmas 1–2, Appendix A's trace-inverse diagonal lemma, Proposition 1, Remark 1, bisection search and successive convex approximation (SCA) convergence, and analytical Section V benchmark channels (`K = 3` with infinite `CRB_com` and `K = 35` with finite `CRB_com`). Numerical solver plots (CVX/MOSEK Monte Carlo curves in Section V Figures 2–4) are represented through exact analytical channel benchmarks rather than floating-point plotting scripts. Four mathematical discrepancies in `arXiv:2205.15615v1` are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
+- **Scope**: Formalizes all mathematical definitions, optimization problems `(P1)`, `(P1.1)`, `(D1.1)`, `(P2)`, `(P2.1)`, `(P2.2.i)`, and `(P2.3.i)`, Lemmas 1–2, Appendix A's trace-inverse diagonal lemma, Proposition 1, Remark 1, bisection search and successive convex approximation (SCA) convergence, and analytical Section V benchmark channels (`K = 3` with infinite `CRB_com` and `K = 35` with finite `CRB_com`). Numerical solver plots (CVX/MOSEK Monte Carlo curves in Section V Figures 2–4) are represented through exact analytical channel benchmarks rather than floating-point plotting scripts. Four mathematical discrepancies in `arXiv:2205.15615v2` are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 

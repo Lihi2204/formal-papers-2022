@@ -1,5 +1,7 @@
 # Quantification of Market Power Mitigation via Efficient Aggregation of Distributed Energy Resources (`arXiv:2209.07020`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and minor typographical slips observed in the compiled LaTeX source of `arXiv:2209.07020v1` (*Quantification of Market Power Mitigation via Efficient Aggregation of Distributed Energy Resources*, Zuguang Gao, Khaled Alshehri, and John R. Birge), together with their formal Lean 4 counterexamples and amended statements inside `namespace Papers.arxiv_2209_07020`.

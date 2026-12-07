@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.15246`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all analytical definitions, constructions, equations, and mathematical claims in Sections 2 and 3 (`main.tex:83-261`, Eqs. 1–26 and Figs. 1–4) of *A quantum-inspired tensor network method for constrained combinatorial optimization problems* (`arXiv:2203.15246`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Section 4 (`main.tex:292-339`, Fig. 5) reports empirical Python/Koala numerical simulations on random Gaussian-weighted open-pit mines and contains no formal theorem statements.
 
 ## Source & Attribution

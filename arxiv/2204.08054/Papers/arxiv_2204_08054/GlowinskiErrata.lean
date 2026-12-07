@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adriana Aragon, Julian Fernandez Bonder,
    Diana Rubio, "Effective numerical computation of $p(x)-$Laplace equations in 2D",
-   arXiv:2204.08054v1, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
+   arXiv:2204.08054v2, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,11 +38,11 @@ Companion module to `Papers.arxiv_2204_08054.GlowinskiConvergence` providing:
 ## Source correspondence
 
 * Section 4.2, Theorem 4.3 (, lines 332–340 of `aragon-bonder-rubio.tex`,
-  `arXiv:2204.08054v1`).
+  `arXiv:2204.08054v2`).
 
 ## Formalization Notes
 
-* Section 4.2 (lines 332–340 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v1`): in addition to
+* Section 4.2 (lines 332–340 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v2`): in addition to
   positive `r > 0`, bounded `Ω`, and `p_+ < ∞`, convergence and `L²`-boundedness of `(η_k)` in
   Theorem 4.3 require `η₁, η* ∈ (L²(Ω))^N`, not merely `(L^{p'(x)}(Ω))^N` from lines 287 and 307
   (`erratum_glowinski_eta_not_l2_counterexample`).

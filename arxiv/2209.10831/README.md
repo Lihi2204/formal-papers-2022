@@ -1,7 +1,9 @@
-# Boosting as Frank-Wolfe (`arXiv:2209.10831v1`)
+# Boosting as Frank-Wolfe (`arXiv:2209.10831v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Ryotaro Mitsuboshi, Kohei Hatano, and Eiji Takimoto**,
-*"Boosting as Frank-Wolfe"* ([arXiv:2209.10831v1](https://arxiv.org/abs/2209.10831)).
+*"Boosting as Frank-Wolfe"* ([arXiv:2209.10831v2](https://arxiv.org/abs/2209.10831)).
 
 ## Module Map
 
@@ -54,7 +56,7 @@ Lean 4 formalization of **Ryotaro Mitsuboshi, Kohei Hatano, and Eiji Takimoto**,
 ## Scope
 
 - Every compiled definition, lemma, theorem, corollary, algorithm specification, and proof in
-  Sections 2–4 and Appendix A.1–A.2 of `arXiv:2209.10831v1` is formalized and proved with zero
+  Sections 2–4 and Appendix A.1–A.2 of `arXiv:2209.10831v2` is formalized and proved with zero
   `sorry`s.
 - Empirical benchmark sections (`experiment.tex` and `appendix/additional_experiment.tex`) contain
   no mathematical theorems and are not part of the formal mathematical development.
@@ -67,13 +69,13 @@ None.
 
 - **Title**: *Boosting as Frank-Wolfe*
 - **Authors**: Ryotaro Mitsuboshi, Kohei Hatano, Eiji Takimoto
-- **Source**: [https://arxiv.org/abs/2209.10831](https://arxiv.org/abs/2209.10831) (`arXiv:2209.10831v1`)
+- **Source**: [https://arxiv.org/abs/2209.10831](https://arxiv.org/abs/2209.10831) (`arXiv:2209.10831v2`)
 - **Copyright**: Copyright © 2022 the author(s)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Warranty Disclaimer**: Provided as-is without warranties of any kind (see CC BY 4.0, Section 5).
 - **Adaptation Notice**: This Lean 4 formalization and accompanying documentation are an
-  AI-generated adapted work derived from the source preprint `arXiv:2209.10831v1`.
+  AI-generated adapted work derived from the source preprint `arXiv:2209.10831v2`.
 - **Non-Endorsement**: No endorsement of this formalization by the original authors or licensors
   is implied.

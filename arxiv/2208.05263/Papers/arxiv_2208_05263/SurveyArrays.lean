@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 Formalizes the remaining six prior-art low-redundancy linear array (LRA) families listed in Table I
 (`\label{table:redundancy thickapprox2}`, lines 316–368) of Shidong Zhang, Zhengchun Zhou, Guolong
 Cui, Xiaohu Tang, and Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of
-Arrival Estimation" (`arXiv:2208.05263v1`), completing 100% coverage of all 14 rows of Table I:
+Arrival Estimation" (`arXiv:2208.05263v3`), completing 100% coverage of all 14 rows of Table I:
 Wichmann (1962), Bracewell (1966), Dong `(4r+3)`-Type-10 (2010), Nested Array (NA, 2010),
 Improved Nested Array (INA, 2016), and Augmented Nested Array II (ANAI-2, 2017), together with the
 `N = 9` weight boundary case of MISC (Table I, row 14).

@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.Exponential
 This module establishes the symmetries, period-lattice quasi-periodicity, and $z_1 = 0$ pole
 cancellation needed for the modular $S$-transformation of $\widetilde{\Phi}^{[m,0]\,\ast}$
 (`\cite{W2022c}`, Lemma 2.1, cited in Section 8.1 of Minoru Wakimoto, *Mock theta functions and
-indefinite modular forms II*, `arXiv:2210.02280v1`):
+indefinite modular forms II*, `arXiv:2210.02280v2`):
 
 - `phiTildeAst_antisymm`, `completionDiff_antisymm`: antisymmetry under $z_1 \leftrightarrow z_2$.
 - `completionDiff_add_one_fst`, `completionDiff_add_tau_fst`, `completionDiff_add_lattice`:
@@ -33,7 +33,7 @@ indefinite modular forms II*, `arXiv:2210.02280v1`):
 ## Source correspondence
 
 Corresponds to the pole-cancellation and periodicity steps of `\cite{W2022c}`, Lemma 2.1, cited
-in `main.tex` (`arXiv:2210.02280v1`), Section 8.1, lines
+in `main.tex` (`arXiv:2210.02280v2`), Section 8.1, lines
 4036--4091.
 
 ## Formalization Notes

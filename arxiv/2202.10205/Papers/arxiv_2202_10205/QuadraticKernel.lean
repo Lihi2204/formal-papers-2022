@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v1),
+   "Partial Dyck paths with Air Pockets", arXiv:2202.10205 (v2),
    https://arxiv.org/abs/2202.10205. Original paper copyright (c) 2022
    Helmut Prodinger, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Quadratic and Cubic Kernel Roots for Partial Dyck Paths with Air Pockets
 
 Formal power series and Laurent series kernel roots for Helmut Prodinger, *Partial Dyck paths with
-Air Pockets* (`arXiv:2202.10205v1`):
+Air Pockets* (`arXiv:2202.10205v2`):
 
 1. **Sections 2 & 3 quadratic kernel**: `airPocketDisc`, `airPocketRootSub` ($s_2 \in R[\![X]\!]$),
    quadratic equation $X s_2^2 - (1 + X - X^2) s_2 + 1 = 0$, factored telescoping identity

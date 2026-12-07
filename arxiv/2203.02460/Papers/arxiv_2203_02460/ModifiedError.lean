@@ -25,7 +25,7 @@ import TauCeti.Probability.Process.TimeMeasure
 Defines the truncated discrepancy kernel $\psi_{n,1}(s, t) \mathbf{1}_{\{s < t\}}$, the
 decomposition terms $A^n_t$, $C^n_t$, $Z^n_t$, $Y^{n,1}_t$, $\widetilde{A}^n_t$,
 $\widetilde{C}^n_t$, $\widetilde{Z}^n_t$ from Section 4.1 (`main.tex:130–135, 270–313`) of
-Nualart–Saikia (`arXiv:2203.02460v1`), and the secant derivative average `psiDerivMean`. Proves
+Nualart–Saikia (`arXiv:2203.02460v2`), and the secant derivative average `psiDerivMean`. Proves
 the almost-sure decompositions `\eqref{decom}` (`errorRemY1_eq_termC_add_termZ_ae`,
 `normalizedError_eq_termA_add_errorRemY1_ae`) and Proposition `clean` equation `\eqref{A1}`
 (`tendsto_sup_integral_sq_termA_sub_tildeA`). Equations `\eqref{C11}`, `\eqref{Z1}`, uniform
@@ -52,7 +52,7 @@ $L^{2k}(P)$ bounds, and strongly predictable modifications are formalized in
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Section 1 & Section 4 (`\eqref{decom}`, `\eqref{A}`, `\eqref{C}`, `\eqref{Z}`, `L130–135`,
     `L270–284`): `termA`, `termC`, `termZ`, `errorRemY1`,
     `errorRemY1_eq_termC_add_termZ_ae`, `normalizedError_eq_termA_add_errorRemY1_ae`.

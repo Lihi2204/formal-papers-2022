@@ -1,5 +1,7 @@
 # Fractal Interpolation Function On Products of the Sierpiński Gaskets (`arXiv:2206.01920v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: S. A. Prasad and S. Verma
 - **Title**: *Fractal Interpolation Function On Products of the Sierpiński Gaskets*
 - **Source**: `arXiv:2206.01920v1` (`2022-06-04`; published in *Chaos, Solitons & Fractals*, DOI `10.1016/j.chaos.2022.112988`)

@@ -1,16 +1,18 @@
-# Dynamic Origin-Destination Matrix Estimation in Urban Traffic (`arXiv:2202.00099v1`)
+# Dynamic Origin-Destination Matrix Estimation in Urban Traffic (`arXiv:2202.00099v2`)
 
-Lean 4 (`v4.36.0`) formalization of the mathematical models, gradient and stochastic-approximation calculus, quadratic line search, constraint-feasibility bisection, neural-network and $k$-nearest-neighbor surrogate estimators, basinhopping global search invariants, synthetic $4 \times 4$ urban grid combinatorics, and linear-algebraic demand underdetermination analysis from `arXiv:2202.00099v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of the mathematical models, gradient and stochastic-approximation calculus, quadratic line search, constraint-feasibility bisection, neural-network and $k$-nearest-neighbor surrogate estimators, basinhopping global search invariants, synthetic $4 \times 4$ urban grid combinatorics, and linear-algebraic demand underdetermination analysis from `arXiv:2202.00099v2`.
 
 ## Formalization Notes
 
-The notes below record four mathematical statement discrepancies encountered while formalizing the compiled LaTeX source `main.tex` (`arXiv:2202.00099v1`), together with their Lean 4 counterexamples and amended formulations. Separate harmless typographical slips that do not affect formal theorem statements are listed briefly at the end for traceability.
+The notes below record four mathematical statement discrepancies encountered while formalizing the compiled LaTeX source `main.tex` (`arXiv:2202.00099v2`), together with their Lean 4 counterexamples and amended formulations. Separate harmless typographical slips that do not affect formal theorem statements are listed briefly at the end for traceability.
 
 ---
 
 ### 1. Row-Major Prose vs. Column-Major Vectorization Formula (Section 3, Lines 461–467)
 
-* **Source location**: `main.tex` (`arXiv:2202.00099v1`), Section 3 (Notation and Problem Statement, Eq. (1)), lines 461–467.
+* **Source location**: `main.tex` (`arXiv:2202.00099v2`), Section 3 (Notation and Problem Statement, Eq. (1)), lines 461–467.
 * **Note**: In lines 462–464, the text states *"given a matrix $\mathbf{A} \in \mathbb{R}_{+}^{p_1 \times p_2}$, we concatenate consecutive rows of the matrix in a column vector"*, whereas the immediately following displayed definition on line 466 writes
   $$\mathrm{vec}(\mathbf{A}) = \mathbf{a} = \left[a_{11},\dots, a_{p_1 1},\dots, a_{12}, \dots, a_{p_1 2}, \dots, a_{p_1 p_2}\right]^\top \in \mathbb{R}^{p_1 \cdot p_2},$$
   which stacks consecutive **columns** of $\mathbf{A}$ (column-major order) rather than consecutive rows (row-major order). For any $p_1, p_2 \ge 2$, the two maps disagree whenever an off-diagonal entry is asymmetric.
@@ -21,7 +23,7 @@ The notes below record four mathematical statement discrepancies encountered whi
 
 ### 2. Missing Square Exponent in the Denominator of $g^{(2)}_{ws}$ (Section 4.1.1, Line 765)
 
-* **Source location**: `main.tex` (`arXiv:2202.00099v1`), Section 4.1.1 (An Assignment Matrix-based Approach), Eq. (12), lines 754–767.
+* **Source location**: `main.tex` (`arXiv:2202.00099v2`), Section 4.1.1 (An Assignment Matrix-based Approach), Eq. (12), lines 754–767.
 * **Note**: Under the causal assignment-matrix relation $c_{qr} = \sum_{w \in W,\, s \le r} p_{qrws} x_{ws}$ (Eq. (9)) and the normalized count-discrepancy definition
   $$f^{(2)}(\mathbf{c}(\mathbf{x}), \hat{\mathbf{c}}) = \frac{\sqrt{\sum_{q \in Q,\, s \in S} (c_{qs} - \hat{c}_{qs})^2}}{\sqrt{\sum_{q \in Q,\, s \in S} \hat{c}_{qs}^2}}$$
   (Eq. (6)), Eq. (12) states the partial derivative as
@@ -34,7 +36,7 @@ The notes below record four mathematical statement discrepancies encountered whi
 
 ### 3. Universal Instead of Existential Quantifier in Algorithm 1 Generation Check (Section 4.1.3, Line 891)
 
-* **Source location**: `main.tex` (`arXiv:2202.00099v1`), Section 4.1.3 (Determining Step Lengths), Algorithm 1 (`DetermineMaxStepRate`), line 891 (and return specification on line 907).
+* **Source location**: `main.tex` (`arXiv:2202.00099v2`), Section 4.1.3 (Determining Step Lengths), Algorithm 1 (`DetermineMaxStepRate`), line 891 (and return specification on line 907).
 * **Note**: The generation constraints (Eq. (7), line 677) require that **every** origin $i \in O$ satisfy $\sum_{j \in D,\, w = (i, j) \in W,\, s \in S} x_{ws} \le o_i$, and line 907 specifies that `DetermineMaxStepRate` returns *"the largest positive step rate that does not violate any constraints"*. However, the backtracking `if` condition on line 891 writes
   $$\sum_{j \in D,\, w = (i, j) \in W,\, s \in S} \breve{x}_{ws} > o_i \;\;\forall i \in O,$$
   which triggers backtracking only when **every** origin $i \in O$ simultaneously exceeds its trip-generation cap $o_i$, rather than when **at least one** origin $i \in O$ exceeds $o_i$. Whenever $|O| \ge 2$ and one origin exceeds its cap while another remains strictly within its cap (and not all variables sit at box bounds), the literal condition fails to backtrack and accepts a constraint-violating step rate.
@@ -45,7 +47,7 @@ The notes below record four mathematical statement discrepancies encountered whi
 
 ### 4. Congestion Delay Percentage Conversion Slip (Section 5, Lines 1245–1246)
 
-* **Source location**: `main.tex` (`arXiv:2202.00099v1`), Section 5 (Experimental Setup), lines 1245–1246.
+* **Source location**: `main.tex` (`arXiv:2202.00099v2`), Section 5 (Experimental Setup), lines 1245–1246.
 * **Note**: Reporting the ratio of average congestion delay ($52\,\mathrm{s}$) to average total travel time ($338\,\mathrm{s}$), the text writes `52 seconds / 338 seconds = 0.15%`, omitting the factor of $100$ when converting the decimal fraction $52 / 338 = 2 / 13 \approx 0.1538$ to a percentage ($15.38\%$, not $0.15\% = 0.0015$).
 * **Lean verification**: `TrafficDODE.delay_ratio_eq_two_div_thirteen`, `TrafficDODE.delay_ratio_gt_fifteen_percent`, `TrafficDODE.delay_ratio_lt_sixteen_percent`, and `TrafficDODE.delay_ratio_ne_zero_point_fifteen_percent` in [`ExperimentalSetup.lean`](Papers/arxiv_2202_00099/ExperimentalSetup.lean), proving $(52 : \mathbb{R}) / 338 = 2 / 13 \in (0.15, 0.16)$ and $(52 : \mathbb{R}) / 338 \neq 0.15 / 100$.
 
@@ -63,11 +65,11 @@ The following typographical slips in `main.tex` do not affect mathematical meani
 
 * **Title**: *A Comparison of Different Approaches to Dynamic Origin-Destination Matrix Estimation in Urban Traffic*
 * **Authors**: Nicklas Sindlev Andersen, Marco Chiarandini, and Kristian Debrabant (University of Southern Denmark)
-* **Source**: [https://arxiv.org/abs/2202.00099](https://arxiv.org/abs/2202.00099) — formalized from `arXiv:2202.00099v1` (`2022-01-31`, `main.tex`)
+* **Source**: [https://arxiv.org/abs/2202.00099](https://arxiv.org/abs/2202.00099) — formalized from `arXiv:2202.00099v2` (`2022-01-31`, `main.tex`)
 * **Copyright**: Copyright © 2022 Nicklas Sindlev Andersen, Marco Chiarandini, and Kristian Debrabant, retained under the source paper license below
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 * **Disclaimer of Warranties**: The original paper is provided on an "as-is" basis without warranties or conditions of any kind, as set forth in Section 5 of `CC BY 4.0` ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-* **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2202_00099.lean` and `Papers/arxiv_2202_00099/*.lean`) together with this `README.md` constitute an AI-generated formal mathematical translation and adaptation of the preprint `arXiv:2202.00099v1` into Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+* **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2202_00099.lean` and `Papers/arxiv_2202_00099/*.lean`) together with this `README.md` constitute an AI-generated formal mathematical translation and adaptation of the preprint `arXiv:2202.00099v2` into Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope
 

@@ -2,6 +2,7 @@ module
 
 public import Papers.arxiv_2209_02507.PureBreadthClassification
 public import Papers.arxiv_2209_02507.MixedBreadthClassification
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
@@ -17,6 +18,9 @@ Theorem 4.3(ii):
 - `not_thm4_3_literal`: a 6-dimensional nilpotent Lie superalgebra `(L, ℒ)` over any field `K` of
   characteristic `≠ 2` with `b(L) = (1, 1)`, `superdim [L, L] = (1, 2)`,
   `quotSuperdim (Z(L)) = (2, 1)`, and `[w, w] = 0` for all `w ∈ L`.
+- `not_thm2_3_char_two`: a 3-dimensional nilpotent Lie superalgebra over `ZMod 2` (which admits
+  square roots) with `b(L) = (1, 0)` not isomorphic to any `H_e` or `H_o`, showing
+  `[NeZero (2 : K)]` is essential in Theorem 2.4.
 - `exists_thm4_1_branch_i`, `exists_thm4_1_branch_ii`, `exists_thm4_1_branch_iii`: non-vacuity
   witnesses for all three branches of Theorem 4.1 (`b(L) = (2, 0)`).
 - `exists_thm4_2`: non-vacuity witness for Theorem 4.2 (`b(L) = (0, 2)`).
@@ -25,19 +29,22 @@ Theorem 4.3(ii):
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».not_thm4_3_literal`: 6-dimensional counterexample over any field of
+- `Papers.arxiv_2209_02507.not_thm4_3_literal`: 6-dimensional counterexample over any field of
   characteristic `≠ 2` refuting the literal `(1, 2)`-only disjunction of Theorem 4.3.
-- `Papers.«arxiv-2209.02507».exists_thm4_1_branch_i`,
-  `Papers.«arxiv-2209.02507».exists_thm4_1_branch_ii`,
-  `Papers.«arxiv-2209.02507».exists_thm4_1_branch_iii`,
-  `Papers.«arxiv-2209.02507».exists_thm4_2`,
-  `Papers.«arxiv-2209.02507».exists_thm4_3_branch_i`,
-  `Papers.«arxiv-2209.02507».exists_thm4_3_branch_ii`: non-vacuity realizations.
+- `Papers.arxiv_2209_02507.not_thm2_3_char_two`: 3-dimensional counterexample over `ZMod 2`
+  showing `[NeZero (2 : K)]` is essential in Theorem 2.4.
+- `Papers.arxiv_2209_02507.exists_thm4_1_branch_i`,
+  `Papers.arxiv_2209_02507.exists_thm4_1_branch_ii`,
+  `Papers.arxiv_2209_02507.exists_thm4_1_branch_iii`,
+  `Papers.arxiv_2209_02507.exists_thm4_2`,
+  `Papers.arxiv_2209_02507.exists_thm4_3_branch_i`,
+  `Papers.arxiv_2209_02507.exists_thm4_3_branch_ii`: non-vacuity realizations.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.02507`, Section 4, lines 762–880):
-  non-vacuity realizations for Theorems 4.1–4.3 and counterexample to literal Theorem 4.3(ii).
+- `main.tex` (`arXiv:2209.02507`, Section 2 lines 135–147, Section 4 lines 762–880):
+  Theorem 2.4 characteristic counterexample, non-vacuity realizations for Theorems 4.1–4.3, and
+  counterexample to literal Theorem 4.3(ii).
 
 ## Formalization notes
 
@@ -359,7 +366,7 @@ private lemma mem_derivedSubmodule_of_add_br {K L : Type*} [CommRing K] [AddComm
 section
 universe u
 
-/-- **Counterexample to literal Theorem 4.3 (`\label{M3}`)**: Over every field `K` of
+/-- **Counterexample to literal Theorem 4.3 (`main.tex:834`)**: Over every field `K` of
 characteristic `≠ 2`, the 6-dimensional nilpotent Lie superalgebra `(Fin 3 → K) × (Fin 3 → K)` with
 even basis `v₁, v₂, w`, odd basis `v₃, e₁, e₂`, and nonzero brackets `[v₁, v₂] = -[v₂, v₁] = w`,
 `[v₁, v₃] = -[v₃, v₁] = e₁`, `[v₂, v₃] = -[v₃, v₂] = e₂` satisfies `b(L) = (1, 1)`,
@@ -741,6 +748,114 @@ theorem exists_thm4_3_branch_ii (K : Type u) [Field K] [NeZero (2 : K)] :
   exact ⟨L, h1, h2, h3, ℒ, h4, h5, hN, hsb, hD, hZ, hself⟩
 
 end
+
+/-- Over `ZMod 2` (where every element has a square root, yet `char = 2`), there exists a field
+`K` satisfying `∀ a : K, ∃ b : K, b ^ 2 = a` and a 3-dimensional nilpotent Lie superalgebra
+over `K` with superbreadth `(1, 0)` that is not isomorphic to any canonical Heisenberg Lie
+superalgebra `H_e(m, n, k₀, k₁)` or `H_o(m, k₀, k₁)`, showing that `[NeZero (2 : K)]` in
+Theorem 2.4 (`exists_add_eq_one_hasSuperbreadth_iff_iso_heisenberg`) is essential. -/
+theorem not_thm2_3_char_two :
+    ∃ (K : Type) (_ : Field K),
+      (∀ a : K, ∃ b : K, b ^ 2 = a) ∧
+        ∃ (L : Type) (_ : AddCommGroup L) (_ : Module K L) (_ : Module.Finite K L)
+          (ℒ : ZMod 2 → Submodule K L) (_ : DirectSum.Decomposition ℒ)
+          (_ : LieSuperalgebra K ℒ),
+          IsNilpotent ℒ ∧ HasSuperbreadth ℒ 1 0 ∧
+            ¬ ((∃ (m n k₀ k₁ : ℕ), 1 ≤ m + n ∧
+                  Nonempty (ℒ ≃ₗₛ[K] heisenbergEvenGrading K m n k₀ k₁)) ∨
+                (∃ (m k₀ k₁ : ℕ), 1 ≤ m ∧
+                  Nonempty (ℒ ≃ₗₛ[K] heisenbergOddGrading K m k₀ k₁))) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  refine ⟨ZMod 2, inferInstance, fun a ↦ ⟨a, by fin_cases a <;> rfl⟩, ?_⟩
+  let b00 : (Fin 1 → ZMod 2) →ₗ[ZMod 2]
+      (Fin 1 → ZMod 2) →ₗ[ZMod 2] (Fin 1 → ZMod 2) := 0
+  let b01 : (Fin 1 → ZMod 2) →ₗ[ZMod 2]
+      (Fin 2 → ZMod 2) →ₗ[ZMod 2] (Fin 2 → ZMod 2) := 0
+  let b11 := mkSimpleBilin (K := ZMod 2) (p := 1) (m := 2) (n := 2) [(0, 0, 1, 1), (0, 1, 0, 1)]
+  have skew00 : ∀ x y, b00 x y = -b00 y x := fun _ _ ↦ by simp [b00]
+  have symm11 : ∀ x y, b11 x y = b11 y x :=
+    fun _ _ ↦ by ext i; fin_cases i; simp [b11, mkSimpleBilin]; ring
+  have h00z : ∀ u v w : (Fin 1 → ZMod 2) × (Fin 2 → ZMod 2),
+      b00 u.1 (b00 v.1 w.1 + b11 v.2 w.2) = 0 := fun _ _ _ ↦ rfl
+  have h11z : ∀ u v w : (Fin 1 → ZMod 2) × (Fin 2 → ZMod 2),
+      b11 u.2 (b01 v.1 w.2 - b01 w.1 v.2) = 0 := fun _ _ _ ↦ by simp [b01, map_zero]
+  have h01z : ∀ u v w : (Fin 1 → ZMod 2) × (Fin 2 → ZMod 2),
+      b01 u.1 (b01 v.1 w.2 - b01 w.1 v.2) = 0 := fun _ _ _ ↦ rfl
+  have h10z : ∀ u v w : (Fin 1 → ZMod 2) × (Fin 2 → ZMod 2),
+      b01 (b00 v.1 w.1 + b11 v.2 w.2) u.2 = 0 := fun _ _ _ ↦ rfl
+  let ℒ := prodGrading (ZMod 2) (Fin 1 → ZMod 2) (Fin 2 → ZMod 2)
+  let inst := twoStepLieSuperalgebra b00 b01 b11 skew00 symm11 h00z h11z h01z h10z
+  let _ := inst
+  have hnil := isNilpotent_twoStepLieSuperalgebra b00 b01 b11 skew00 symm11 h00z h11z h01z h10z
+  have hbr (a b : (Fin 1 → ZMod 2) × (Fin 2 → ZMod 2)) :
+      bracket ℒ a b = (b11 a.2 b.2, 0) := by
+    change twoStepBracket b00 b01 b11 a b = _; simp [b00, b01]
+  have hD := (superdim_and_quotSuperdim_of_coord_span (![0] : Fin 1 → Fin 1) (by decide)
+    Fin.elim0 (fun a ↦ Fin.elim0 a) (derivedSubmodule ℒ) (fun u ↦ by
+      refine ⟨fun hu ↦ ⟨fun k hk ↦ ?_, fun k _ ↦ ?_⟩, fun ⟨_, h2⟩ ↦ ?_⟩
+      · fin_cases k; exact False.elim (hk 0 rfl)
+      · exact derivedSubmodule_snd_eq_zero_of_br inst k (fun a b ↦ by rw [hbr]; rfl) u hu
+      · exact @mem_derivedSubmodule_of_add_br (ZMod 2) _ _ _ _ ℒ _ inst u
+          (0, Pi.single 0 1) (0, Pi.single 1 (u.1 0)) (0, 0) (0, 0) (by
+            rw [hbr, hbr]
+            ext i <;> fin_cases i <;> simp [b11, mkSimpleBilin,
+              h2 0 (fun j ↦ Fin.elim0 j), h2 1 (fun j ↦ Fin.elim0 j)]))).1
+  have hsb : HasSuperbreadth ℒ 1 0 := (hasSuperbreadth_one_zero_iff ℒ).mpr hD
+  refine ⟨(Fin 1 → ZMod 2) × (Fin 2 → ZMod 2), inferInstance, inferInstance, inferInstance,
+    ℒ, inferInstance, inst, hnil, hsb, ?_⟩
+  rintro (⟨m, n, k₀, k₁, hmn, ⟨e⟩⟩ | ⟨m, k₀, k₁, hm, ⟨e⟩⟩)
+  · have hdim0 : Module.finrank (ZMod 2) ↥(ℒ 0) =
+        Module.finrank (ZMod 2) ↥(heisenbergEvenGrading (ZMod 2) m n k₀ k₁ 0) := by
+      have hmap := (e.toLinearEquiv.submoduleMap (ℒ 0)).finrank_eq
+      rwa [equiv_map_grading e 0] at hmap
+    have hlhs0 : Module.finrank (ZMod 2) ↥(ℒ 0) = 1 := by
+      rw [show ℒ 0 = prodGrading (ZMod 2) (Fin 1 → ZMod 2) (Fin 2 → ZMod 2) 0 from rfl,
+        prodGrading_zero, (LinearEquiv.ofInjective _ LinearMap.inl_injective).finrank_eq.symm,
+        Module.finrank_pi, Fintype.card_fin]
+    have hrhs0 : Module.finrank (ZMod 2) ↥(heisenbergEvenGrading (ZMod 2) m n k₀ k₁ 0) =
+        2 * m + 1 + k₀ := by
+      rw [heisenbergEvenGrading_zero, prodGrading_zero,
+        (LinearEquiv.ofInjective _ LinearMap.inl_injective).finrank_eq.symm,
+        Module.finrank_pi, Fintype.card_fin]
+    have hm0 : m = 0 := by omega
+    have hk₀0 : k₀ = 0 := by omega
+    subst hm0 hk₀0
+    have hn : 1 ≤ n := by omega
+    let w : HeisenbergEvenCarrier (ZMod 2) 0 n 0 k₁ := (0, Pi.single ⟨0, by omega⟩ 1)
+    have hw1 : w ∈ heisenbergEvenGrading (ZMod 2) 0 n 0 k₁ 1 := by
+      rw [heisenbergEvenGrading_def, mem_prodGrading_one_iff]
+    let u := e.symm w
+    have hu1 : u ∈ ℒ 1 := e.symm.map_mem hw1
+    have hbr_u : bracket ℒ u u = 0 := by
+      rw [hbr]
+      ext i
+      · fin_cases i
+        have hz : ∀ a : ZMod 2, a + a = 0 := fun a ↦ by fin_cases a <;> rfl
+        have hsum : u.2 0 * u.2 1 + u.2 1 * u.2 0 = 0 := by
+          rw [mul_comm (u.2 0) (u.2 1)]
+          exact hz _
+        simpa [b11, mkSimpleBilin] using hsum
+      · fin_cases i <;> rfl
+    have hbr_w : bracket (heisenbergEvenGrading (ZMod 2) 0 n 0 k₁) w w ≠ 0 := by
+      intro h0
+      have hfst := congrFun (congrArg Prod.fst h0) ⟨0, by omega⟩
+      simp only [heisenbergEvenLieSuperalgebra_bracket_apply, heisenbergEvenPairing_def,
+        Finset.univ_eq_empty, Finset.sum_empty, zero_add, w, Pi.smul_apply, Pi.single_apply,
+        smul_eq_mul, Pi.zero_apply] at hfst
+      rw [Finset.sum_eq_single ⟨0, by omega⟩] at hfst
+      · simp at hfst
+      · intro j _ hj
+        have hj0 : j.1 ≠ 0 := fun h ↦ hj (Fin.ext h)
+        simp [hj0]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    apply hbr_w
+    have heu : e u = w := e.apply_symm_apply w
+    rw [← heu, ← e.map_bracket u u, hbr_u, map_zero]
+  · have hsb_odd : HasSuperbreadth ℒ 0 1 :=
+      (equiv_hasSuperbreadth_iff e 0 1).mpr (hasSuperbreadth_heisenbergOdd (ZMod 2) m k₀ k₁ hm)
+    have h1 := (hasSuperbreadth_one_zero_iff ℒ).mp hsb
+    have h2 := (hasSuperbreadth_zero_one_iff ℒ).mp hsb_odd
+    rw [h1] at h2; exact absurd (congr_arg Prod.fst h2) one_ne_zero
 
 end NonVacuity
 

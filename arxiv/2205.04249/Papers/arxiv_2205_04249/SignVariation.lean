@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Gauss's proof of
-   Descartes's rule of signs", arXiv:2205.04249 (v1), https://arxiv.org/abs/2205.04249. Original
+   Descartes's rule of signs", arXiv:2205.04249 (v2), https://arxiv.org/abs/2205.04249. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Data.List.SignVariations
 # Variation of Sign, Addition Formula, Parity Lemma, and Derivative Sequences
 
 This module formalizes Section 1 (*Variation of sign*) of Melvyn B. Nathanson, *Gauss's proof of
-Descartes's rule of signs* (`arXiv:2205.04249v1`, `main.tex`,
+Descartes's rule of signs* (`arXiv:2205.04249v2`, `main.tex`,
 lines 204–383).
 
 All sign and sign-variation notions are stated directly on Mathlib's canonical `SignType`,
@@ -57,7 +57,7 @@ All sign and sign-variation notions are stated directly on Mathlib's canonical `
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.04249v1`, Section 1, lines 204–383):
+* `main.tex` (`arXiv:2205.04249v2`, Section 1, lines 204–383):
   - Lines 206–233: `signSeq`, `signVariations_signSeq`.
   - Lines 234–242: `example_nonadditivity`.
   - Lemma 1 (, lines 244–282):

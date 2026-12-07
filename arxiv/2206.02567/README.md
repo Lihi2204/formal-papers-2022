@@ -1,13 +1,15 @@
 # A Monotonous Intuitionistic Fuzzy TOPSIS Method under General Linear Orders via Admissible Distance Measures
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below cite the compiled source `TFS-2022-0555R2.tex`
-of `arXiv:2206.02567v1`.
+of `arXiv:2206.02567v3`.
 
 ### 1. Monotonicity Step for Shen et al.'s Similarity Function (Section 4, lines 833–840)
 
-- **Source statement**: In Section 4 (`TFS-2022-0555R2.tex:833–840`, `arXiv:2206.02567v1`), for an
+- **Source statement**: In Section 4 (`TFS-2022-0555R2.tex:833–840`, `arXiv:2206.02567v3`), for an
   arbitrary fixed $\beta \in \tilde{\mathbb{I}}$, the prose asserts that
   $\mathcal{G}(\alpha) = 1 - d_{\mathrm{Sh}}(\alpha, \beta)$ satisfies condition (2) of
   Theorem 4.3 ($\alpha_1 \subset \alpha_2 \implies \mathcal{G}(\alpha_1) \le
@@ -34,7 +36,7 @@ of `arXiv:2206.02567v1`.
 ### 2. Parameter $\lambda$ in Eq. (16) (Section 6, lines 1384–1409)
 
 - **Source statement**: Eq. (16) (`TFS-2022-0555R2.tex:1384–1394`,
-  `arXiv:2206.02567v1`) writes $\varrho_{A,B}^{(\lambda)}(\alpha, \beta)$ with the $\lambda = 1$
+  `arXiv:2206.02567v3`) writes $\varrho_{A,B}^{(\lambda)}(\alpha, \beta)$ with the $\lambda = 1$
   coefficients $\frac{1}{2}(1 + \lvert \overline{A}(\alpha) - \overline{A}(\beta) \rvert)$ and
   $\frac{1}{2}\lvert \overline{B}(\alpha) - \overline{B}(\beta) \rvert$, and lines 1396–1409
   then state that specializing $A = K_{\gamma_1}$ and $B = K_{\gamma_2}$ yields Eq. (17), whose
@@ -56,7 +58,7 @@ of `arXiv:2206.02567v1`.
 ### 3. Unit-Distance Characterization in Theorem 6.2(2) for $\varrho_{A,B}^{(\lambda)}$ (Section 6, lines 1431–1439)
 
 - **Source statement**: Theorem 6.2(2) (`TFS-2022-0555R2.tex:1431–1439`,
-  `arXiv:2206.02567v1`) states that for $\lambda \ge 1$ and
+  `arXiv:2206.02567v3`) states that for $\lambda \ge 1$ and
   $\rho \in \{\varrho^{(\lambda)}, \tilde{\varrho}^{(\lambda)}, \varrho_{A,B}^{(\lambda)}\}$,
   $\rho(\alpha, \beta) = 1$ if and only if
   $(\alpha, \beta) \in \{(\langle 0, 1 \rangle, \langle 1, 0 \rangle),
@@ -91,7 +93,7 @@ of `arXiv:2206.02567v1`.
 - **Title**: *A Monotonous Intuitionistic Fuzzy TOPSIS Method under General Linear Orders via Admissible Distance Measures*
 - **Author(s)**: Xinxing Wu, Zhiyi Zhu, Chuan Chen, Guanrong Chen, Peide Liu
 - **Copyright**: Copyright © 2022 Xinxing Wu, Zhiyi Zhu, Chuan Chen, Guanrong Chen, Peide Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.02567 (`arXiv:2206.02567v1`); DOI: https://doi.org/10.1109/TFUZZ.2022.3205435; arXiv math.GM (2022)
+- **Source**: https://arxiv.org/abs/2206.02567 (`arXiv:2206.02567v3`); DOI: https://doi.org/10.1109/TFUZZ.2022.3205435; arXiv math.GM (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -99,7 +101,7 @@ of `arXiv:2206.02567v1`.
 ## Scope
 
 This formalization covers all mathematical definitions, propositions, theorems, counterexamples,
-and proposed-method numerical evaluations in Sections 2–7 of `arXiv:2206.02567v1`
+and proposed-method numerical evaluations in Sections 2–7 of `arXiv:2206.02567v3`
 (`TFS-2022-0555R2.tex`), built on shared intuitionistic fuzzy set
 and binary aggregation carriers (`IntuitionisticFuzzy.AIFS`, `IntuitionisticFuzzy.IFV`,
 `IntuitionisticFuzzy.IsAIFSSimilarity`, and `BinaryAggregation`). All declarations in
@@ -112,7 +114,7 @@ and the numerical sensitivity plots (Figures 1–2) are outside the scope of thi
 all five proposed TOPSIS metric configurations reported in Tables 8 and 10 are verified with exact
 rational relative closeness degrees and strict rankings.
 
-Three localized statement or proof discrepancies identified in `arXiv:2206.02567v1` are
+Three localized statement or proof discrepancies identified in `arXiv:2206.02567v3` are
 documented in `## Formalization Notes` together with compiling counterexamples and repaired
 theorems.
 

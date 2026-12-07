@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ibrahim Halil Gümüş, Hamid Reza Moradi, and
-   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v1),
+   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v2),
    https://arxiv.org/abs/2204.07618. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ public import Papers.arxiv_2204_07618.ReverseOperatorInequalities
 import PaperLib.Analysis.InnerProductSpace.BlockPositivity
 
 /-!
-# Source Discrepancy Counterexamples and Vacuity Checks for arXiv:2204.07618v1
+# Source Discrepancy Counterexamples and Vacuity Checks for arXiv:2204.07618v2
 
 This module provides explicit, machine-checked counterexamples on the two-dimensional complex
 Hilbert space `WithLp 2 (ℂ × ℂ)` demonstrating why four printed inequalities in Gümüş, Moradi,
-and Sababheh (*Operator inequalities via accretive transforms*, `arXiv:2204.07618v1`) require the
+and Sababheh (*Operator inequalities via accretive transforms*, `arXiv:2204.07618v2`) require the
 repairs documented under `## Formalization Notes` in `Papers/arxiv_2204_07618/README.md`, together
 with a vacuity check for Theorem 2.2:
 

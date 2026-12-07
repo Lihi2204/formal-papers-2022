@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R B Paris, "An asymptotic approximation for
-   the Riemann zeta function revisited", arXiv:2203.07863 (v1), https://arxiv.org/abs/2203.07863.
+   the Riemann zeta function revisited", arXiv:2203.07863 (v2), https://arxiv.org/abs/2203.07863.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 # Smoothed Incomplete-Gamma and Uniform `modifiedErfc` Expansions for Hardy's $Z$-Function
 
 This module formalizes Sections 1, 2, and 5 of R. B. Paris, "An asymptotic approximation for the
-Riemann zeta function revisited" (`arXiv:2203.07863v1`) under standard Lean axioms, combining
+Riemann zeta function revisited" (`arXiv:2203.07863v2`) under standard Lean axioms, combining
 the boundary Paris--Cang representation of Hardy's $Z$-function
 (`PaperLib.NumberTheory.LFunctions.ParisCang`) with the Temme parameter and coefficient
 machinery (`Papers.arxiv_2203_07863.TemmeAsymptotics`):

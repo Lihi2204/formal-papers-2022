@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 
 Explicit `4 × 4` and `3 × 3` Cayley examples, equivalence between continuous-time and
 discrete-time Lyapunov equations, and transient power-norm bounds for the scaled Cayley
-transformation from Section 4 of `arXiv:2204.13033v2` (`AAM-2022-HCIndex_rev.tex`), proved under
+transformation from Section 4 of `arXiv:2204.13033v3` (`AAM-2022-HCIndex_rev.tex`), proved under
 standard Lean axioms:
 
 1. **Concrete Cayley examples separating scaled and shifted indices**: `4 × 4` semi-dissipative
@@ -58,7 +58,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `arXiv:2204.13033v2`, `\label{ex:notshift}`:
+- `arXiv:2204.13033v3`, `\label{ex:notshift}`:
   `exampleCayleyHC2Matrix`, `example_ode_hc2`, `exampleJordanNilpotent3`,
   `exampleScaledShiftMatrix`, `example_not_shift`.
 - `\label{lem:lyapdc}`, `\eqref{sc-cayley}`, `\label{cor-sc-cayley}`:

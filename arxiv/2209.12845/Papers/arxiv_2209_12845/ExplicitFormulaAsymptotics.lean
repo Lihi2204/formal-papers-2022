@@ -25,20 +25,20 @@ import TauCeti.Analysis.Contour.Residue.LogDeriv
 /-!
 # Conditional RH Asymptotic for $\int_2^x \psi_k(t)\,dt$ (`arXiv:2209.12845`)
 
-This module formalizes the second equality of Lemma 4 in Lawrence C. Washington,
+This module formalizes the second equality of Lemma 5 in Lawrence C. Washington,
 *"Sums of Powers of Primes II"* (`arXiv:2209.12845`), bounding the residue and zero-sum
-remainder terms in Lemma 3 under the Riemann Hypothesis to obtain
+remainder terms in Lemma 4 under the Riemann Hypothesis to obtain
 $\int_2^x \psi_k(t)\,dt = \frac{x^{k+2}}{(k+1)(k+2)} + O(x^{k + 3/2}) + O(x)$ for $k > -1$.
 
 ## Main declarations
 
 - `Papers.arxiv_2209_12845.lemma4_asymptotic`: RH asymptotic
   $\int_2^x \psi_k(t)\,dt = \frac{x^{k + 2}}{(k + 1)(k + 2)} + O(x^{k + 3/2}) + O(x)$
-  (`Lemma \ref{Lemma4}`).
+  (Lemma 5).
 
 ## Source correspondence
 
-- `main.tex` (lines 200–213, `Lemma \ref{Lemma4}`):
+- `main.tex` (lines 200–213, Lemma 5):
   `lemma4_asymptotic`.
 -/
 
@@ -47,7 +47,7 @@ open scoped BigOperators ArithmeticFunction
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 private noncomputable def psiPowIntegrand (k x : ℝ) (s : ℂ) : ℂ :=
   -logDeriv riemannZeta (s - (k : ℂ)) * (x : ℂ) ^ (s + 1) / (s * (s + 1))
@@ -477,7 +477,7 @@ private lemma norm_zetaZero_term_le' (hRH : RiemannHypothesis) (k c₀ : ℝ)
           (by norm_num)
     _ = 2 * ((1 + |k| / c₀) * (1 + |k + 1| / c₀)) * x ^ (k + 3 / 2 : ℝ) * ‖ρ‖⁻¹ ^ 2 := by ring
 
-/-- **RH asymptotic for $\int_2^x \psi_k(t)\,dt$ (`Lemma \ref{Lemma4}` second equality,
+/-- **RH asymptotic for $\int_2^x \psi_k(t)\,dt$ (Lemma 5 second equality,
 `main.tex:200–213`)**: assuming the Riemann Hypothesis and $k > -1$,
 $$\int_2^x \psi_k(t)\,dt = \frac{x^{k+2}}{(k+1)(k+2)} + O(x^{k + 3/2}) + O(x)$$
 as $x \to \infty$. -/

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhao Zhang, Giuseppe Mussardo, "Hidden
-   Bethe states in a partially integrable model", arXiv:2205.03425 (v1),
-   https://arxiv.org/abs/2205.03425v1, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
+   Bethe states in a partially integrable model", arXiv:2205.03425 (v3),
+   https://arxiv.org/abs/2205.03425v3, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalization of the rapidity representation, scattering unitarity, pure distinc
 same-color Yang–Baxter equations, and the explicit breakdown of the mixed-color three-particle
 Yang–Baxter equation `\eqref{eq:YBE}` for $\Delta \ne 0$ together with its regular and unreduced
 exceptional momentum loci from Section IV and Figure 3 of Zhang and Mussardo
-(`arXiv:2205.03425v1`) under standard Lean axioms.
+(`arXiv:2205.03425v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ exceptional momentum loci from Section IV and Figure 3 of Zhang and Mussardo
 
 ## Source correspondence
 
-- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v1`) and
+- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v3`) and
   `YBE.jpg`.
 - Section IV (`\label{sec:multi}`, `\eqref{eq:reflcoeff}`, `\eqref{eq:transcoeff}`,
   `\eqref{eq:YBE}`, lines 425–466) and Figure 3. Note: in Figure 3

@@ -1,5 +1,7 @@
 # Quantum Approximate Optimization Algorithm with Sparsified Phase Operator (`arXiv:2205.00118`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, quantum circuit constructions, resource counts,
 graph-sparsification guarantees, energy-level alignment analysis, and two-parameter Cut/Random Cut
 QAOA dominance theorems from Xiaoyuan Liu, Ruslan Shaydulin, and Ilya Safro, *Quantum Approximate
@@ -15,7 +17,7 @@ Figs. 2–8 of the source paper (conducted with `QAOAKit`, SciPy `L-BFGS-B`, `Ne
 - **Title**: *Quantum Approximate Optimization Algorithm with Sparsified Phase Operator*
 - **Author(s)**: Xiaoyuan Liu, Ruslan Shaydulin, Ilya Safro
 - **Copyright**: Copyright © 2022 Xiaoyuan Liu, Ruslan Shaydulin, Ilya Safro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.00118 (`arXiv:2205.00118`); DOI: https://doi.org/10.1109/QCE53715.2022.00032
+- **Source**: https://arxiv.org/abs/2205.00118 (`arXiv:2205.00118v1`); DOI: https://doi.org/10.1109/QCE53715.2022.00032
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

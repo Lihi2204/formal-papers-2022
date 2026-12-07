@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ Pointwise and global `n`-homotopically Hausdorff spaces (Definition 5.2), the im
 `π_n`-shape injectivity to the `n`-homotopically Hausdorff property (Section 5, line 485), the
 Spanier-group core of the partial converse for spaces failing semilocal `π_n`-triviality at most at
 a single point (Corollary 5.4), and the Spanier and shape group topologies on `π_n(X, x₀)`
-(Remark 5.5) from Section 5 of Aceti–Brazas (`arXiv:2208.06645v1`).
+(Remark 5.5) from Section 5 of Aceti–Brazas (`arXiv:2208.06645v2`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ All declarations reside in `namespace Papers.arxiv_2208_06645`:
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 5, lines 481–485 and 495–518).
 
 ## Formalization Notes

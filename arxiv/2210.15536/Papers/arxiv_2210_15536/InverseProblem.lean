@@ -42,6 +42,14 @@ Weyl's matrix* (`arXiv:2210.15536v1`), proved entirely under standard Lean axiom
   `Papers.arxiv_2210_15536.inverse_problem_six_step_from_weylMatrix`: end-to-end six-step
   inverse problem pipeline from non-real spectral samples $\mathbf{M}(\rho_k^2)$ to edge potentials
   $q_i(x)$.
+* `Papers.arxiv_2210_15536.tendstoUniformlyOn_nonrealStrip_type1_normalized_residual_zero`,
+  `Papers.arxiv_2210_15536.tendstoUniformlyOn_nonrealStrip_type2_normalized_residual_zero`,
+  `Papers.arxiv_2210_15536.continuousOn_weylMatrix_of_compact_nonreal`,
+  `Papers.arxiv_2210_15536.exists_bound_weylMatrix_of_compact_nonreal`,
+  `Papers.arxiv_2210_15536.tendstoUniformlyOn_compact_nonreal_type1_residual_zero`,
+  `Papers.arxiv_2210_15536.tendstoUniformlyOn_compact_nonreal_type2_residual_zero`:
+  unconditional non-real strip and compact non-real uniform residual convergence for
+  `weylMatrix`.
 
 ## Source correspondence
 
@@ -507,6 +515,231 @@ theorem inverse_problem_six_step_from_weylMatrix {M m K_D K_N : ℕ} (G : StarGr
   refine ⟨N₀, fun i N hN ↦ ?_⟩
   rcases (hclose i).2.2.2.2 N hN with ⟨⟨p1, p2, _, _⟩, ⟨s1, s2, _, _⟩⟩
   exact ⟨⟨p1, p2⟩, ⟨s1, s2⟩⟩
+
+/-! ### Unconditional non-real strip and compact instantiations for `weylMatrix` -/
+
+/-- Unconditional uniform convergence on the non-real horizontal strip
+$\{\rho \in \mathbb{C} : \mathrm{Im}(\rho^2) \ne 0 \land |\mathrm{Im}\,\rho| \le B\}$ of the
+normalized type-1 residual for the canonical Weyl matrix `weylMatrix G`. -/
+theorem tendstoUniformlyOn_nonrealStrip_type1_normalized_residual_zero {M : ℕ}
+    (G : StarGraphData M) (hM : 2 ≤ M) (i : Fin M) (B : ℝ) :
+    TendstoUniformlyOn (fun N ρ ↦
+        (((1 + ‖ρ‖ + ‖weylMatrix G ρ i i‖ + ‖weylMatrix G ρ i (cycSucc i)‖ : ℝ) : ℂ)⁻¹) *
+          (type1SystemEval G (weylMatrix G ρ) ρ N i
+            (fun n ↦ (edgePhiCoeff G i n (G.L i) : ℂ))
+            (fun n ↦ (edgeSinCoeff G i n (G.L i) : ℂ))
+            (fun n ↦ (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ)) -
+          type1SystemRhs G (weylMatrix G ρ) ρ i))
+      (fun _ ↦ 0) atTop {z : ℂ | (z ^ 2).im ≠ 0 ∧ |z.im| ≤ B} :=
+  tendstoUniformlyOn_strip_type1_normalized_residual_zero G (weylMatrix G) hM i B
+    (fun _ hz ↦ hz.2) (fun _ hz ↦ isWeylMatrixAt_weylMatrix hz.1)
+
+/-- Unconditional uniform convergence on the non-real horizontal strip
+$\{\rho \in \mathbb{C} : \mathrm{Im}(\rho^2) \ne 0 \land |\mathrm{Im}\,\rho| \le B\}$ of the
+normalized type-2 residual for the canonical Weyl matrix `weylMatrix G`. -/
+theorem tendstoUniformlyOn_nonrealStrip_type2_normalized_residual_zero {M : ℕ}
+    (G : StarGraphData M) (i j : Fin M) (hj : j ∈ type2IndexSet i) (B : ℝ) :
+    TendstoUniformlyOn (fun N ρ ↦
+        (((1 + ‖weylMatrix G ρ i j‖ + ‖weylMatrix G ρ i (cycSucc j)‖ : ℝ) : ℂ)⁻¹) *
+          (type2SystemEval G (weylMatrix G ρ) ρ N i j
+            (fun k n ↦ (edgeSinCoeff G k n (G.L k) : ℂ)) -
+          type2SystemRhs G (weylMatrix G ρ) ρ i j))
+      (fun _ ↦ 0) atTop {z : ℂ | (z ^ 2).im ≠ 0 ∧ |z.im| ≤ B} :=
+  tendstoUniformlyOn_strip_type2_normalized_residual_zero G (weylMatrix G) i j hj B
+    (fun _ hz ↦ hz.2) (fun _ hz ↦ isWeylMatrixAt_weylMatrix hz.1)
+
+private lemma end_mem_Icc_ip {M : ℕ} (G : StarGraphData M) (i : Fin M) : G.L i ∈ Icc 0 (G.L i) :=
+  ⟨(G.hL i).le, le_rfl⟩
+
+private lemma continuousOn_edgePhi_end {M : ℕ} (G : StarGraphData M) (i : Fin M) {K : Set ℂ}
+    (hK : IsCompact K) :
+    ContinuousOn (fun ρ ↦ edgePhi G i ρ (G.L i)) K :=
+  (tendstoUniformlyOn_isCompact_edgePhiPartial G i (end_mem_Icc_ip G i) hK).continuousOn
+    (Filter.Frequently.of_forall fun N ↦
+      (differentiable_edgePhiPartial G i N (G.L i)).continuous.continuousOn)
+
+private lemma continuousOn_edgeSin_end {M : ℕ} (G : StarGraphData M) (i : Fin M) {K : Set ℂ}
+    (hK : IsCompact K) :
+    ContinuousOn (fun ρ ↦ edgeSin G i ρ (G.L i)) K :=
+  (tendstoUniformlyOn_isCompact_edgeSinPartial G i (end_mem_Icc_ip G i) hK).continuousOn
+    (Filter.Frequently.of_forall fun N ↦
+      (differentiable_edgeSinPartial G i N (G.L i)).continuous.continuousOn)
+
+private lemma continuousOn_edgePhiDeriv_end {M : ℕ} (G : StarGraphData M) (i : Fin M) {K : Set ℂ}
+    (hK : IsCompact K) :
+    ContinuousOn (fun ρ ↦ edgePhiDeriv G i ρ (G.L i)) K :=
+  (tendstoUniformlyOn_isCompact_edgePhiDerivPartial G i (end_mem_Icc_ip G i) hK).continuousOn
+    (Filter.Frequently.of_forall fun N ↦
+      (differentiable_edgePhiDerivPartial G i N (G.L i)).continuous.continuousOn)
+
+private lemma continuousOn_edgeSinDeriv_end {M : ℕ} (G : StarGraphData M) (i : Fin M) {K : Set ℂ}
+    (hK : IsCompact K) :
+    ContinuousOn (fun ρ ↦ edgeSinDeriv G i ρ (G.L i)) K :=
+  (tendstoUniformlyOn_isCompact_edgeSinDerivPartial G i (end_mem_Icc_ip G i) hK).continuousOn
+    (Filter.Frequently.of_forall fun N ↦
+      (differentiable_edgeSinDerivPartial G i N (G.L i)).continuous.continuousOn)
+
+private lemma continuousOn_directSystemMatrix_entry {M : ℕ} (G : StarGraphData M) {K : Set ℂ}
+    (hK : IsCompact K) (r c : Fin M) :
+    ContinuousOn (fun ρ ↦ directSystemMatrix G ρ r c) K := by
+  simp only [directSystemMatrix_apply]
+  split_ifs
+  · exact continuousOn_edgeSin_end G r hK
+  · exact (continuousOn_edgeSin_end G c hK).neg
+  · exact continuousOn_const
+  · exact continuousOn_edgeSinDeriv_end G c hK
+
+private lemma continuousOn_directSystemMatrix {M : ℕ} (G : StarGraphData M) {K : Set ℂ}
+    (hK : IsCompact K) :
+    ContinuousOn (fun ρ ↦ directSystemMatrix G ρ) K := by
+  rw [continuousOn_iff_continuous_domRestrict]
+  exact continuous_matrix fun r c ↦
+    continuousOn_iff_continuous_domRestrict.mp (continuousOn_directSystemMatrix_entry G hK r c)
+
+private lemma continuousOn_directRhs {M : ℕ} (G : StarGraphData M) (i : Fin M) {K : Set ℂ}
+    (hK : IsCompact K) :
+    ContinuousOn (fun ρ ↦ directRhs G ρ i) K := by
+  rw [continuousOn_pi]
+  intro r
+  simp only [directRhs_apply]
+  split_ifs
+  · exact (continuousOn_edgePhi_end G i hK).sub (continuousOn_edgePhi_end G i hK)
+  · exact (continuousOn_edgePhi_end G i hK).sub continuousOn_const
+  · exact continuousOn_const.sub (continuousOn_edgePhi_end G i hK)
+  · exact continuousOn_const
+  · exact (continuousOn_edgePhiDeriv_end G i hK).neg
+
+/-- Entrywise continuity of the canonical Weyl matrix `weylMatrix G` on any compact subset
+$K \subseteq \{z \in \mathbb{C} : \mathrm{Im}(z^2) \ne 0\}$. -/
+theorem continuousOn_weylMatrix_of_compact_nonreal {M : ℕ} (G : StarGraphData M) {K : Set ℂ}
+    (hK : IsCompact K) (hK_nr : K ⊆ {z : ℂ | (z ^ 2).im ≠ 0}) (r c : Fin M) :
+    ContinuousOn (fun ρ ↦ weylMatrix G ρ r c) K := by
+  have hA := continuousOn_directSystemMatrix G hK
+  have hb := continuousOn_directRhs G r hK
+  have hdet : ContinuousOn (fun ρ ↦ (directSystemMatrix G ρ).det) K :=
+    Continuous.comp_continuousOn continuous_id.matrix_det hA
+  have hadj_entry : ∀ a b : Fin M,
+      ContinuousOn (fun ρ ↦ (directSystemMatrix G ρ).adjugate a b) K := by
+    intro a b
+    have hsub_entry : ∀ row col : Fin M,
+        ContinuousOn (fun ρ ↦ (directSystemMatrix G ρ).updateRow b (Pi.single a 1) row col) K := by
+      intro row col
+      by_cases hrow : row = b
+      · subst hrow
+        simp only [Matrix.updateRow_self]
+        exact continuousOn_const
+      · simp only [Matrix.updateRow_ne hrow]
+        exact continuousOn_directSystemMatrix_entry G hK row col
+    have hsub : ContinuousOn (fun ρ ↦ (directSystemMatrix G ρ).updateRow b (Pi.single a 1)) K := by
+      rw [continuousOn_iff_continuous_domRestrict]
+      exact continuous_matrix fun row col ↦
+        continuousOn_iff_continuous_domRestrict.mp (hsub_entry row col)
+    have hdet_sub :
+        ContinuousOn (fun ρ ↦ ((directSystemMatrix G ρ).updateRow b (Pi.single a 1)).det) K :=
+      Continuous.comp_continuousOn continuous_id.matrix_det hsub
+    simpa only [Matrix.adjugate_apply] using hdet_sub
+  have hdet_inv : ContinuousOn (fun ρ ↦ ((directSystemMatrix G ρ).det)⁻¹) K :=
+    hdet.inv₀ fun ρ hρ ↦ det_directSystemMatrix_ne_zero (hK_nr hρ)
+  have hinv_entry : ∀ a b : Fin M,
+      ContinuousOn (fun ρ ↦ (directSystemMatrix G ρ)⁻¹ a b) K := by
+    intro a b
+    refine ContinuousOn.congr (hdet_inv.mul (hadj_entry a b)) fun ρ _ ↦ ?_
+    simp only [Matrix.inv_def, Ring.inverse_eq_inv, Matrix.smul_apply, smul_eq_mul, Pi.mul_apply]
+  have hmul : ContinuousOn (fun ρ ↦ ((directSystemMatrix G ρ)⁻¹.mulVec (directRhs G ρ r)) c) K := by
+    simp only [Matrix.mulVec, dotProduct]
+    have hsum : ∀ s : Finset (Fin M),
+        ContinuousOn (fun ρ ↦ ∑ j ∈ s, (directSystemMatrix G ρ)⁻¹ c j * directRhs G ρ r j) K := by
+      intro s
+      induction s using Finset.induction_on with
+      | empty => simpa using continuousOn_const
+      | @insert j s hjs ih =>
+        simp only [Finset.sum_insert hjs]
+        exact ((hinv_entry c j).mul ((continuousOn_pi.mp hb) j)).add ih
+    exact hsum Finset.univ
+  simpa only [weylMatrix_apply] using hmul
+
+/-- Uniform boundedness of `weylMatrix G` on any compact non-real set
+$K \subseteq \{z \in \mathbb{C} : \mathrm{Im}(z^2) \ne 0\}$. -/
+theorem exists_bound_weylMatrix_of_compact_nonreal {M : ℕ} (G : StarGraphData M) {K : Set ℂ}
+    (hK : IsCompact K) (hK_nr : K ⊆ {z : ℂ | (z ^ 2).im ≠ 0}) :
+    ∃ CW : ℝ, ∀ ρ ∈ K, ∀ r c : Fin M, ‖weylMatrix G ρ r c‖ ≤ CW := by
+  let C : Fin M → Fin M → ℝ := fun r c ↦
+    Classical.choose (hK.exists_bound_of_continuousOn
+      (continuousOn_weylMatrix_of_compact_nonreal G hK hK_nr r c))
+  refine ⟨∑ r : Fin M, ∑ c : Fin M, max (C r c) 0, fun ρ hρ r c ↦ ?_⟩
+  have hrc : ‖weylMatrix G ρ r c‖ ≤ max (C r c) 0 :=
+    (Classical.choose_spec (hK.exists_bound_of_continuousOn
+      (continuousOn_weylMatrix_of_compact_nonreal G hK hK_nr r c)) ρ hρ).trans (le_max_left _ _)
+  have hsum_c : max (C r c) 0 ≤ ∑ c' : Fin M, max (C r c') 0 :=
+    Finset.single_le_sum (fun c' _ ↦ le_max_right _ _) (Finset.mem_univ c)
+  have hsum_r : (∑ c' : Fin M, max (C r c') 0) ≤
+      ∑ r' : Fin M, ∑ c' : Fin M, max (C r' c') 0 :=
+    Finset.single_le_sum (fun r' _ ↦ Finset.sum_nonneg fun _ _ ↦ le_max_right _ _)
+      (Finset.mem_univ r)
+  exact hrc.trans (hsum_c.trans hsum_r)
+
+/-- Unconditional uniform convergence on any compact non-real set
+$K \subseteq \{z \in \mathbb{C} : \mathrm{Im}(z^2) \ne 0\}$ of the unnormalized type-1 residual
+for `weylMatrix G`. -/
+theorem tendstoUniformlyOn_compact_nonreal_type1_residual_zero {M : ℕ} (G : StarGraphData M)
+    (hM : 2 ≤ M) (i : Fin M) {K : Set ℂ} (hK : IsCompact K)
+    (hK_nr : K ⊆ {z : ℂ | (z ^ 2).im ≠ 0}) :
+    TendstoUniformlyOn (fun N ρ ↦
+        type1SystemEval G (weylMatrix G ρ) ρ N i
+          (fun n ↦ (edgePhiCoeff G i n (G.L i) : ℂ))
+          (fun n ↦ (edgeSinCoeff G i n (G.L i) : ℂ))
+          (fun n ↦ (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ)) -
+          type1SystemRhs G (weylMatrix G ρ) ρ i)
+      (fun _ ↦ 0) atTop K := by
+  obtain ⟨R, hR⟩ := hK.exists_bound_of_continuousOn continuousOn_id
+  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn
+    (Complex.continuous_im.continuousOn : ContinuousOn (fun z : ℂ ↦ z.im) K)
+  obtain ⟨CW, hCW⟩ := exists_bound_weylMatrix_of_compact_nonreal G hK hK_nr
+  exact tendstoUniformlyOn_bounded_strip_type1_residual_zero G (weylMatrix G) hM i B R CW
+    (fun ρ hρ ↦ ⟨by simpa [Real.norm_eq_abs] using hB ρ hρ, hR ρ hρ⟩)
+    (fun _ hρ ↦ isWeylMatrixAt_weylMatrix (hK_nr hρ)) hCW
+
+/-- Unconditional uniform convergence on any compact non-real set
+$K \subseteq \{z \in \mathbb{C} : \mathrm{Im}(z^2) \ne 0\}$ of the type-2 residual for
+`weylMatrix G`. -/
+theorem tendstoUniformlyOn_compact_nonreal_type2_residual_zero {M : ℕ} (G : StarGraphData M)
+    (i j : Fin M) (hj : j ∈ type2IndexSet i) {K : Set ℂ} (hK : IsCompact K)
+    (hK_nr : K ⊆ {z : ℂ | (z ^ 2).im ≠ 0}) :
+    TendstoUniformlyOn (fun N ρ ↦
+        type2SystemEval G (weylMatrix G ρ) ρ N i j
+          (fun k n ↦ (edgeSinCoeff G k n (G.L k) : ℂ)) -
+          type2SystemRhs G (weylMatrix G ρ) ρ i j)
+      (fun _ ↦ 0) atTop K := by
+  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn
+    (Complex.continuous_im.continuousOn : ContinuousOn (fun z : ℂ ↦ z.im) K)
+  obtain ⟨CW, hCW⟩ := exists_bound_weylMatrix_of_compact_nonreal G hK hK_nr
+  exact tendstoUniformlyOn_strip_type2_residual_zero G (weylMatrix G) i j hj B CW
+    (fun ρ hρ ↦ by simpa [Real.norm_eq_abs] using hB ρ hρ)
+    (fun _ hρ ↦ isWeylMatrixAt_weylMatrix (hK_nr hρ)) hCW
+
+private example {M : ℕ} (G : StarGraphData M) :
+    let S : Set ℂ := {z : ℂ | 1 ≤ z.re ∧ z.re ≤ 100 ∧ z.im = 1 / 10}
+    (1 + (1 / 10 : ℝ) * Complex.I ∈ S) ∧
+    (S ⊆ {z : ℂ | |z.im| ≤ 1 ∧ ‖z‖ ≤ 101}) ∧
+    (∀ ρ ∈ S, IsWeylMatrixAt G ρ (weylMatrix G ρ)) := by
+  intro S
+  refine ⟨⟨by norm_num, by norm_num, by norm_num⟩, fun ρ hρ ↦ ⟨?_, ?_⟩, fun ρ hρ ↦ ?_⟩
+  · simp [hρ.2.2]; norm_num
+  · have hre : ‖(ρ.re : ℂ)‖ ≤ 100 := by
+      rw [Complex.norm_real, Real.norm_of_nonneg (by linarith [hρ.1])]
+      exact hρ.2.1
+    have him : ‖((ρ.im : ℂ) * Complex.I)‖ ≤ 1 := by
+      rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, hρ.2.2]
+      norm_num
+    calc ‖ρ‖ = ‖(ρ.re : ℂ) + (ρ.im : ℂ) * Complex.I‖ := by rw [Complex.re_add_im]
+      _ ≤ ‖(ρ.re : ℂ)‖ + ‖(ρ.im : ℂ) * Complex.I‖ := norm_add_le _ _
+      _ ≤ 100 + 1 := add_le_add hre him
+      _ = 101 := by norm_num
+  · refine isWeylMatrixAt_weylMatrix ?_
+    have hsq : (ρ ^ 2).im = 2 * ρ.re * ρ.im := by
+      simp [sq]; ring
+    rw [hsq, hρ.2.2]
+    linarith [hρ.1]
 
 end Papers.arxiv_2210_15536
 

@@ -1,5 +1,7 @@
 # Dyson's Crank and Unimodal Compositions (`arXiv:2203.02061v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of **Cristina Ballantine and Mircea Merca**, *Dyson's crank and unimodal compositions* (`arXiv:2203.02061v1`), proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms or unproved hypotheses.
 
 ## Formalization Notes

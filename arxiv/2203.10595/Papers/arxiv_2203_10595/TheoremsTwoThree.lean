@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "On the Fragility of the
-   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v1),
+   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v4),
    https://arxiv.org/abs/2203.10595, DOI: https://doi.org/10.1016/j.jmateco.2024.102940.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -48,11 +48,11 @@ Hamilton--Jacobi--Bellman equation (Theorem 3).
   global positive feedback trajectory and value identity for any concave classical HJB solution
   with strictly positive derivative.
 * `Papers.arxiv_2203_10595.theorem2`, `Papers.arxiv_2203_10595.theorem3`:
-  Theorem 2 and Theorem 3 of Hosoya (`arXiv:2203.10595v1`).
+  Theorem 2 and Theorem 3 of Hosoya (`arXiv:2203.10595v4`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.10595v1`):
+* `main.tex` (`arXiv:2203.10595v4`):
   Section 4 (`Theorem 2`, `Theorem 3`, ) and Appendix Subsections C.3--C.4.
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # On Confidence Sequences for Bounded Random Processes via Universal Gambling Strategies
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, lemmas, propositions, theorems, corollaries, and proofs in J. Jon Ryu and Alankrita Bhatt, *"On Confidence Sequences for Bounded Random Processes via Universal Gambling Strategies"* (`arXiv:2207.12382v3`, *IEEE Transactions on Information Theory*, 2024), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2207_12382`.
 
 ## Formalization Notes

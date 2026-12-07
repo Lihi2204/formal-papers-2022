@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Production–Destruction Systems and Modified Patankar Time Integrators
 
-Formalization of Sections 1 and 2.1 of Zhu, Huang, and Yang (`arXiv:2211.05600`):
+Formalization of Sections 1 and 2.1 of Zhu, Huang, and Yang (`arXiv:2211.05600v1`):
 mass-action chemical reaction networks, conservative production–destruction ODE systems,
 the implicit linear Modified Patankar solver, the first-order Modified Patankar scheme, and the
 second- and third-order Modified Patankar Runge–Kutta (MPRK2 and MPRK3) schemes with their
@@ -53,16 +53,15 @@ unconditional conservation and positivity properties.
 
 ## Source correspondence
 
-* `paper.tex` (`\eqref{equation3}`, `\eqref{equation4}`,
-  `\eqref{equation6}`, `\eqref{equation2.1}`, and the unlabelled MPRK2/MPRK3 systems on
-  lines 154–191): lines 90–194.
+* `paper.tex` (`Eq. (1.3)`, `Eq. (1.4)`, `Eq. (1.5)`, `Eq. (2.1)`, and the unlabelled
+  MPRK2/MPRK3 systems on lines 154–191): lines 90–194.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_05600
 
@@ -86,8 +85,8 @@ def ProdDestrSystem.IsBalanced {ι : Type*} (sys : ProdDestrSystem ι) : Prop :=
 /-- Unfolding lemma for `ProdDestrSystem.IsBalanced`. -/
 lemma ProdDestrSystem.isBalanced_def {ι : Type*} (sys : ProdDestrSystem ι) :
     sys.IsBalanced =
-      ∀ c : ι → ℝ, (∀ i, 0 ≤ c i) → ∀ i j, 0 ≤ sys.p c i j ∧ sys.p c i j = sys.d c j i :=
-  rfl
+      ∀ c : ι → ℝ, (∀ i, 0 ≤ c i) → ∀ i j, 0 ≤ sys.p c i j ∧ sys.p c i j = sys.d c j i := by
+  unfold ProdDestrSystem.IsBalanced; rfl
 
 /-- Total production rate `P_i(c) = ∑_j p_{ij}(c)` for species `i`. -/
 def ProdDestrSystem.prodSum {ι : Type*} [Fintype ι]
@@ -107,20 +106,20 @@ def ProdDestrSystem.rhs {ι : Type*} [Fintype ι]
 @[simp]
 lemma ProdDestrSystem.prodSum_apply {ι : Type*} [Fintype ι]
     (sys : ProdDestrSystem ι) (c : ι → ℝ) (i : ι) :
-    sys.prodSum c i = ∑ j, sys.p c i j :=
-  rfl
+    sys.prodSum c i = ∑ j, sys.p c i j := by
+  unfold ProdDestrSystem.prodSum; rfl
 
 @[simp]
 lemma ProdDestrSystem.destrSum_apply {ι : Type*} [Fintype ι]
     (sys : ProdDestrSystem ι) (c : ι → ℝ) (i : ι) :
-    sys.destrSum c i = ∑ j, sys.d c i j :=
-  rfl
+    sys.destrSum c i = ∑ j, sys.d c i j := by
+  unfold ProdDestrSystem.destrSum; rfl
 
 @[simp]
 lemma ProdDestrSystem.rhs_apply {ι : Type*} [Fintype ι]
     (sys : ProdDestrSystem ι) (c : ι → ℝ) (i : ι) :
-    sys.rhs c i = sys.prodSum c i - sys.destrSum c i :=
-  rfl
+    sys.rhs c i = sys.prodSum c i - sys.destrSum c i := by
+  unfold ProdDestrSystem.rhs; rfl
 
 /-- Nonnegativity of `sys.d c i j` on nonnegative states for a balanced system. -/
 lemma ProdDestrSystem.IsBalanced.destr_nonneg {ι : Type*} {sys : ProdDestrSystem ι}
@@ -167,8 +166,7 @@ lemma MassActionNetwork.sourceRate_def {M R : ℕ} (net : MassActionNetwork M R)
     net.sourceRate c i =
       net.molarMass i * ∑ r : Fin R, ((net.nuProd i r : ℝ) - (net.nuReact i r : ℝ)) *
         (net.kf r * ∏ s : Fin M, (c s / net.molarMass s) ^ net.nuReact s r -
-          net.kb r * ∏ s : Fin M, (c s / net.molarMass s) ^ net.nuProd s r) :=
-  rfl
+          net.kb r * ∏ s : Fin M, (c s / net.molarMass s) ^ net.nuProd s r) := by rfl
 
 /-- Stoichiometric total-mass conservation: if `∑_i M_i (ν''_{i,r} - ν'_{i,r}) = 0` for every
 reaction `r`, then `∑_i s_i(c) = 0`. -/
@@ -204,7 +202,8 @@ noncomputable def patankarMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
 lemma patankarMatrix_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (dt : ℝ) (p d : ι → ι → ℝ) (σ : ι → ℝ) (i j : ι) :
     patankarMatrix dt p d σ i j =
-      (if i = j then 1 + dt * (∑ k, d i k) / σ i else 0) - dt * p i j / σ j :=
+      (if i = j then 1 + dt * (∑ k, d i k) / σ i else 0) - dt * p i j / σ j := by
+  unfold patankarMatrix
   rfl
 
 /-- Every column of `patankarMatrix` sums to `1` whenever `p_{ij} = d_{ji}`. -/
@@ -315,7 +314,8 @@ noncomputable def patankarSolve {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Unfolding lemma for `patankarSolve`. -/
 lemma patankarSolve_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (dt : ℝ) (p d : ι → ι → ℝ) (σ b : ι → ℝ) :
-    patankarSolve dt p d σ b = (patankarMatrix dt p d σ)⁻¹ *ᵥ b :=
+    patankarSolve dt p d σ b = (patankarMatrix dt p d σ)⁻¹ *ᵥ b := by
+  unfold patankarSolve
   rfl
 
 /-- Matrix-vector equation `(patankarMatrix dt p d σ) *ᵥ patankarSolve dt p d σ b = b`. -/
@@ -585,7 +585,8 @@ noncomputable def mp1Step {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Unfolding lemma for `mp1Step`. -/
 lemma mp1Step_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (sys : ProdDestrSystem ι) (dt : ℝ) (c : ι → ℝ) :
-    mp1Step sys dt c = patankarSolve dt (sys.p c) (sys.d c) c c :=
+    mp1Step sys dt c = patankarSolve dt (sys.p c) (sys.d c) c c := by
+  unfold mp1Step
   rfl
 
 /-- Total mass conservation of the first-order Modified Patankar scheme. -/

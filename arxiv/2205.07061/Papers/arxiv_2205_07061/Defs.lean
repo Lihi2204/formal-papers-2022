@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,14 +24,14 @@ public import TauCeti.MeasureTheory.Measure.Measurability
 # Mutual Information Decoding Principle: Core Definitions and Criteria
 
 Core definitions and decoding criteria from Section 2 of
-*MIND: Maximum Mutual Information Based Neural Decoder* (`arXiv:2205.07061v1`), formalized in Lean
+*MIND: Maximum Mutual Information Based Neural Decoder* (`arXiv:2205.07061v2`), formalized in Lean
 under standard Lean axioms: binary-to-symbol block encoders, codebooks, code rates, channel transfer
 functions, causal discrete-time LTI additive convolution channels, pointwise mutual information,
 self-information, a-posteriori information, and the equivalence of log-MAP decoding, minimum
 a-posteriori information decoding, maximum pointwise mutual information decoding, and maximum
 likelihood decoding under uniform priors.
 
-## Main declarations & source correspondence (`MIND.tex`, `arXiv:2205.07061v1`)
+## Main declarations & source correspondence (`MIND.tex`, `arXiv:2205.07061v2`)
 
 * Section 2, block codes & rate:
   `Papers.arxiv_2205_07061.BlockEncoder`, `Papers.arxiv_2205_07061.BlockEncoder.codebook`,

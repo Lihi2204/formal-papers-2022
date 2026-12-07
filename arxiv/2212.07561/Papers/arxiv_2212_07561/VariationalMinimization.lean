@@ -19,6 +19,8 @@ public import Papers.arxiv_2212_07561.PlanarBase
 public import PaperLib.Analysis.Sobolev.PeriodicReal.Embedding
 public import PaperLib.Analysis.ODE.Hill.FloquetMonodromy
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LagrangeMultipliers
 import Mathlib.Analysis.Calculus.MeanValue
@@ -31,30 +33,30 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Periodic
 /-!
 # Constrained Variational Minimization for Positive Periodic Waves
 
-Formalization of the constrained variational minimization problem `\label{minP1}`, energy
-functional `\label{funcB1}`, and Lemma `\label{lemamin}` (forward existence/regularity, second
+Formalization of the constrained variational minimization problem Eq. (3.9), energy
+functional Eq. (3.10), and Lemma 3.6 (`lemamin`: forward existence/smoothness, second
 variation, and non-constancy for `L > 2π / √(k - 1)`) in Section 3 of Giovana Alves and Fábio
 Natali, *Monotonicity of the period map for the equation $-\varphi''+\varphi-\varphi^{k}=0$*
 (`arXiv:2212.07561`), built under standard Lean axioms.
 
 ## Main declarations
 
-* **Functional, constraint, and infimum** (`\label{funcB1}`, `\label{minP1}`):
+* **Functional, constraint, and infimum** (Eqs. (3.9)–(3.10)):
   `energyFunctionalD`, `powerConstraintInt`, `minEnergyValue` and their `_def` / `_apply` APIs.
-* **Forward variational theorem** (`\label{lemamin}`): `minEnergyValue_pos`, `minEnergyValue_le`,
+* **Forward variational theorem** (Lemma 3.6): `minEnergyValue_pos`, `minEnergyValue_le`,
   `minEnergyValue_mul_powerConstraintInt_le`, `exists_minEnergyValue_minimizer`,
-  `minimizer_abs_smooth_sol`, `lemamin_forward`.
+  `contDiff_infty_of_isPowerWaveSol_of_pos`, `minimizer_abs_smooth_sol`, `lemamin_forward`.
 
 ## Source correspondence
 
-* `monot-per-map3-ip.tex`, Section 3 (lines 432–464):
-  `\label{lemamin}`, `\label{minP1}`, `\label{funcB1}`.
+* `monot-per-map3-ip.tex`, Section 3 (lines 431–465):
+  Lemma 3.6 (`lemamin`), Eq. (3.9), and Eq. (3.10).
 -/
 
 public section
 namespace Papers.arxiv_2212_07561
 open _root_.ODE AddCircle HillOperator Filter MeasureTheory Set Topology
-open scoped InnerProductSpace Real Topology
+open scoped ContDiff InnerProductSpace Real Topology
 
 /-! ### 1. Variational Functional, Constraint, and Infimum -/
 
@@ -265,6 +267,20 @@ private lemma mulContL2_liftContinuous_val {Q : ℝ → ℝ} (hQ : Continuous Q)
 omit hL in
 private lemma periodic_const_one : Function.Periodic (fun _ : ℝ ↦ (1 : ℝ)) L := fun _ ↦ rfl
 
+private lemma inner_mulContL2_one (u v : PeriodicH L 1) :
+    ⟪mulContL2 L (liftContinuous L continuous_const (periodic_const_one L)) u.val,
+      v.val⟫_ℝ = ⟪u.val, v.val⟫_ℝ := by
+  calc _ = ∫ x in (0 : ℝ)..L,
+          ((1 : ℝ) * u.toContinuousMap L le_rfl (x : AddCircle L)) *
+            v.toContinuousMap L le_rfl (x : AddCircle L) := by
+        rw [mulContL2_liftContinuous_val L continuous_const (periodic_const_one L) u]
+        exact inner_liftRealL2_val L _ _ v
+    _ = ∫ x in (0 : ℝ)..L,
+          u.toContinuousMap L le_rfl (x : AddCircle L) *
+            v.toContinuousMap L le_rfl (x : AddCircle L) :=
+        intervalIntegral.integral_congr fun _ _ ↦ by ring
+    _ = ⟪u.val, v.val⟫_ℝ := (inner_val_val L u v).symm
+
 private noncomputable def constPeriodicH1 (c : ℝ) : PeriodicH L 1 :=
   c • PeriodicH.toLower L (by decide : 1 ≤ 2)
     (PeriodicH.ofContDiffTwo L (contDiff_const (c := (1 : ℝ))) (periodic_const_one L))
@@ -292,7 +308,7 @@ private lemma constPeriodicH1_constraint (k c : ℝ) :
     smul_eq_mul]
 
 end VariationalSetup
-/-! ### 2. Forward Variational Theorem (`\label{lemamin}`) -/
+/-! ### 2. Forward Variational Theorem (Lemma 3.6) -/
 
 section ForwardVariational
 variable (L : ℝ) [hL : Fact (0 < L)]
@@ -947,20 +963,14 @@ private lemma hasStrictFDerivAt_powerConstraintInt {k : ℝ} (hk : 1 < k) (u₀ 
     obtain ⟨ξ, hξ_eq, hξ_mem⟩ := hξ_exists
     have hξg : |ξ - g| < min 1 η := by
       have h1 : |ξ - g| ≤ max |a - g| |b - g| := by
+        have hma := abs_le.1 (le_max_left |a - g| |b - g|)
+        have hmb := abs_le.1 (le_max_right |a - g| |b - g|)
         rw [abs_le]
-        have hmin : min a b ≤ ξ := hξ_mem.1
-        have hmax : ξ ≤ max a b := hξ_mem.2
-        have ha1 := (abs_le.1 (le_max_left |a - g| |b - g|)).1
-        have ha2 := (abs_le.1 (le_max_left |a - g| |b - g|)).2
-        have hb1 := (abs_le.1 (le_max_right |a - g| |b - g|)).1
-        have hb2 := (abs_le.1 (le_max_right |a - g| |b - g|)).2
-        refine ⟨?_, ?_⟩
-        · rcases le_total a b with hab | hba
-          · rw [min_eq_left hab] at hmin; linarith
-          · rw [min_eq_right hba] at hmin; linarith
-        · rcases le_total a b with hab | hba
-          · rw [max_eq_right hab] at hmax; linarith
-          · rw [max_eq_left hba] at hmax; linarith
+        rcases le_total a b with hab | hba
+        · rw [min_eq_left hab, max_eq_right hab] at hξ_mem
+          exact ⟨by linarith [hξ_mem.1], by linarith [hξ_mem.2]⟩
+        · rw [min_eq_right hba, max_eq_left hba] at hξ_mem
+          exact ⟨by linarith [hξ_mem.1], by linarith [hξ_mem.2]⟩
       exact h1.trans_lt (max_lt hga hgb)
     have hξ_Icc : ξ ∈ Set.Icc (-R) R := by
       have hg_norm : |g| ≤ ‖u₀.toContinuousMap L le_rfl‖ :=
@@ -1043,11 +1053,38 @@ private lemma hasStrictFDerivAt_powerConstraintInt {k : ℝ} (hk : 1 < k) (u₀ 
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hM1 hε.le) (norm_nonneg _)
     _ = ε * ‖p.1 - p.2‖ := by ring
 
+/-- Bootstrap regularity: any strictly positive `C²` solution `φ` of `-φ'' + φ - φ ^ k = 0`
+is smooth (`ContDiff ℝ ∞ φ`). -/
+theorem contDiff_infty_of_isPowerWaveSol_of_pos {k : ℝ} {φ : ℝ → ℝ}
+    (hsol : IsPowerWaveSol k φ) (hpos : ∀ x : ℝ, 0 < φ x) : ContDiff ℝ ∞ φ := by
+  have hdd_eq : _root_.deriv (_root_.deriv φ) = fun x ↦ φ x - φ x ^ k := funext fun x ↦ by
+    have h2 := hsol.ode x
+    rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one] at h2; linarith
+  have hd_diff : Differentiable ℝ (_root_.deriv φ) :=
+    ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1) (f := φ)).mp hsol.contDiff).2.2.differentiable
+      one_ne_zero
+  have hφ_diff : Differentiable ℝ φ := hsol.contDiff.differentiable (by norm_num)
+  refine contDiff_infty.mpr fun n ↦ ?_
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    rcases n with _ | _ | m
+    · exact hsol.contDiff.of_le (by norm_num)
+    · exact hsol.contDiff.of_le (by norm_num)
+    · have hm := ih m (by omega)
+      have hpow : ContDiff ℝ m (fun x ↦ φ x ^ k) :=
+        contDiff_iff_contDiffAt.2 fun x ↦ hm.contDiffAt.rpow_const_of_ne (hpos x).ne'
+      have hd_m1 : ContDiff ℝ ((m + 1 : ℕ) : ℕ∞ω) (_root_.deriv φ) := by
+        rw [Nat.cast_add, Nat.cast_one, contDiff_succ_iff_deriv]
+        exact ⟨hd_diff, by simp, hdd_eq ▸ hm.sub hpow⟩
+      rw [show ((m + 2 : ℕ) : ℕ∞ω) = (m + 1 : ℕ) + 1 by push_cast; ring, contDiff_succ_iff_deriv]
+      exact ⟨hφ_diff, by simp, hd_m1⟩
+
 /-- Any constrained minimizer `u₀` of `minEnergyValue L k` (`1 < k`) has modulus `u₀.abs L`
 attaining the same minimum energy; letting `u_fn x := (u₀.abs L).toContinuousMap L le_rfl x`
-and `ν := minEnergyValue L k`, `u_fn` is strictly positive, `ψ x := (2 * ν) ^ (1 / (k - 1)) *
-u_fn x` is a strictly positive `L`-periodic solution of `-ψ'' + ψ - ψ ^ k = 0`, and the second
-variation at `ψ` is nonnegative on `H¹_per([0, L])` perturbations orthogonal to `ψ ^ k`. -/
+and `ν := minEnergyValue L k`, `u_fn` is strictly positive and `C^∞`,
+`ψ x := (2 * ν) ^ (1 / (k - 1)) * u_fn x` is a strictly positive `C^∞` `L`-periodic solution of
+`-ψ'' + ψ - ψ ^ k = 0`, and the second variation at `ψ` is nonnegative on `H¹_per([0, L])`
+perturbations orthogonal to `ψ ^ k`. -/
 theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
     (hu₀_int : powerConstraintInt L k u₀ = 1)
     (hu₀_en : energyFunctionalD L u₀ = minEnergyValue L k) :
@@ -1058,7 +1095,9 @@ theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
     powerConstraintInt L k u_abs = 1 ∧
     energyFunctionalD L u_abs = ν ∧
     (∀ x : ℝ, 0 < u_fn x) ∧
+    ContDiff ℝ ∞ u_fn ∧
     IsPowerWaveSol k ψ ∧
+    ContDiff ℝ ∞ ψ ∧
     Function.Periodic ψ L ∧
     (∀ x : ℝ, 0 < ψ x) ∧
     (∀ v : PeriodicH L 1,
@@ -1136,56 +1175,32 @@ theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
   have hweak : ∀ w : PeriodicH L 1,
       ⟪u_abs.deriv 1, w.deriv 1⟫_ℝ +
         ⟪mulContL2 L (liftContinuous L continuous_const (periodic_const_one L)) u_abs.val,
-          w.val⟫_ℝ =
-        ⟪liftRealL2 L hf_cont hf_per, w.val⟫_ℝ := by
+          w.val⟫_ℝ = ⟪liftRealL2 L hf_cont hf_per, w.val⟫_ℝ := by
     intro w
+    let int_uw := ∫ x in (0 : ℝ)..L, u_fn x ^ k * w.toContinuousMap L le_rfl (x : AddCircle L)
     have hw := hmult_w w
     rw [innerSL_periodicH_eq, hfderiv_eq] at hw
-    have hL2_f : ⟪liftRealL2 L hf_cont hf_per, w.val⟫_ℝ =
-        ∫ x in (0 : ℝ)..L, f x * w.toContinuousMap L le_rfl (x : AddCircle L) :=
-      inner_liftRealL2_val L hf_cont hf_per w
-    have hL2_1 :
-        ⟪mulContL2 L (liftContinuous L continuous_const (periodic_const_one L)) u_abs.val,
-          w.val⟫_ℝ =
-          ∫ x in (0 : ℝ)..L, (1 * u_fn x) * w.toContinuousMap L le_rfl (x : AddCircle L) := by
-      rw [mulContL2_liftContinuous_val L continuous_const (periodic_const_one L) u_abs]
-      exact inner_liftRealL2_val L _ _ w
-    have ha_eq : a * (k + 1) = -b * (2 * ν) := by linarith
     have hint_mul :
         ∫ x in (0 : ℝ)..L, (k + 1) * u_fn x ^ k * w.toContinuousMap L le_rfl (x : AddCircle L) =
-          (k + 1) * ∫ x in (0 : ℝ)..L,
-            u_fn x ^ k * w.toContinuousMap L le_rfl (x : AddCircle L) := by
+          (k + 1) * int_uw := by
       rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun x _ ↦ by ring
+      exact intervalIntegral.integral_congr fun _ _ ↦ by ring
     have hf_mul :
         ∫ x in (0 : ℝ)..L, f x * w.toContinuousMap L le_rfl (x : AddCircle L) =
-          (2 * ν) * ∫ x in (0 : ℝ)..L,
-            u_fn x ^ k * w.toContinuousMap L le_rfl (x : AddCircle L) := by
+          (2 * ν) * int_uw := by
       rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun x _ ↦ by dsimp [f]; ring
-    have h1_mul :
-        ∫ x in (0 : ℝ)..L, (1 * u_fn x) * w.toContinuousMap L le_rfl (x : AddCircle L) =
-          ⟪u_abs.val, w.val⟫_ℝ := by
-      rw [inner_val_val]
-      refine intervalIntegral.integral_congr fun x _ ↦ by ring
+      exact intervalIntegral.integral_congr fun _ _ ↦ by dsimp [f]; ring
     rw [hint_mul] at hw
     have hscale :
-        b * (⟪u_abs.deriv 1, w.deriv 1⟫_ℝ + ⟪u_abs.val, w.val⟫_ℝ -
-          (2 * ν) * ∫ x in (0 : ℝ)..L,
-            u_fn x ^ k * w.toContinuousMap L le_rfl (x : AddCircle L)) = 0 := by
-      let int_uw : ℝ := ∫ x in (0 : ℝ)..L,
-        u_fn x ^ k * w.toContinuousMap L le_rfl (x : AddCircle L)
-      have hw' : a * ((k + 1) * int_uw) +
-          b * (⟪u_abs.val, w.val⟫_ℝ + ⟪u_abs.deriv 1, w.deriv 1⟫_ℝ) = 0 := hw
-      change b * (⟪u_abs.deriv 1, w.deriv 1⟫_ℝ + ⟪u_abs.val, w.val⟫_ℝ -
-        (2 * ν) * int_uw) = 0
+        b * (⟪u_abs.deriv 1, w.deriv 1⟫_ℝ + ⟪u_abs.val, w.val⟫_ℝ - (2 * ν) * int_uw) = 0 := by
+      have ha_eq : a * (k + 1) = -b * (2 * ν) := by linarith
       calc b * (⟪u_abs.deriv 1, w.deriv 1⟫_ℝ + ⟪u_abs.val, w.val⟫_ℝ - (2 * ν) * int_uw)
-          = (a * (k + 1)) * int_uw +
+          = a * ((k + 1) * int_uw) +
               b * (⟪u_abs.val, w.val⟫_ℝ + ⟪u_abs.deriv 1, w.deriv 1⟫_ℝ) := by
-            rw [ha_eq]; ring
-        _ = 0 := by linarith
+            rw [← mul_assoc, ha_eq]; ring
+        _ = 0 := hw
     have hzero := (mul_eq_zero.1 hscale).resolve_left hb_ne
-    linarith
+    rw [inner_mulContL2_one L u_abs w, inner_liftRealL2_val L hf_cont hf_per w, hf_mul]; linarith
   obtain ⟨hu_c2, _, hu_ode⟩ :=
     hill_weak_deriv_eq_imp_contDiff_two L u_abs continuous_const (periodic_const_one L)
       hf_cont hf_per hweak
@@ -1243,7 +1258,14 @@ theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
     linarith
   have hψ_per : Function.Periodic ψ L := fun x ↦ by dsimp [ψ]; rw [hu_per x]
   have hψ_pos : ∀ x : ℝ, 0 < ψ x := fun x ↦ mul_pos hα_pos (hu_pos x)
-  refine ⟨hu_int, hu_en, hu_pos, hψ_sol, hψ_per, hψ_pos, fun v hv_orth ↦ ?_⟩
+  have hψ_smooth : ContDiff ℝ ∞ ψ := contDiff_infty_of_isPowerWaveSol_of_pos hψ_sol hψ_pos
+  have hu_smooth : ContDiff ℝ ∞ u_fn := by
+    have heq : u_fn = fun x ↦ α⁻¹ * ψ x := funext fun x ↦ by
+      dsimp [ψ]; rw [inv_mul_cancel_left₀ hα_pos.ne']
+    rw [heq]
+    exact contDiff_const.mul hψ_smooth
+  refine ⟨hu_int, hu_en, hu_pos, hu_smooth, hψ_sol, hψ_smooth, hψ_per, hψ_pos,
+    fun v hv_orth ↦ ?_⟩
   let v_fn : ℝ → ℝ := fun x ↦ v.toContinuousMap L le_rfl (x : AddCircle L)
   have hv_cont : Continuous v_fn :=
     (v.toContinuousMap L le_rfl).continuous.comp (AddCircle.continuous_mk' L)
@@ -1355,27 +1377,14 @@ theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
   have hinner_uv : innerSL ℝ u_abs v = 0 := by
     rw [innerSL_periodicH_eq]
     have hw := hweak v
-    have hw_f : ⟪liftRealL2 L hf_cont hf_per, v.val⟫_ℝ =
-        ∫ x in (0 : ℝ)..L, f x * v.toContinuousMap L le_rfl (x : AddCircle L) :=
-      inner_liftRealL2_val L hf_cont hf_per v
-    have hw_1 :
-        ⟪mulContL2 L (liftContinuous L continuous_const (periodic_const_one L)) u_abs.val,
-          v.val⟫_ℝ =
-          ∫ x in (0 : ℝ)..L, (1 * u_fn x) * v.toContinuousMap L le_rfl (x : AddCircle L) := by
-      rw [mulContL2_liftContinuous_val L continuous_const (periodic_const_one L) u_abs]
-      exact inner_liftRealL2_val L _ _ v
-    have h1 : ∫ x in (0 : ℝ)..L, (1 * u_fn x) * v_fn x = ⟪u_abs.val, v.val⟫_ℝ := by
-      rw [inner_val_val]; refine intervalIntegral.integral_congr fun x _ ↦ by ring
-    have h2 : ∫ x in (0 : ℝ)..L, f x * v_fn x = 0 := by
-      dsimp only [f]
-      have hmul : ∫ x in (0 : ℝ)..L, (2 * ν * u_fn x ^ k) * v_fn x =
+    have h2 : ⟪liftRealL2 L hf_cont hf_per, v.val⟫_ℝ = 0 := by
+      rw [inner_liftRealL2_val L hf_cont hf_per v]
+      have hmul : ∫ x in (0 : ℝ)..L, f x * v_fn x =
           (2 * ν) * ∫ x in (0 : ℝ)..L, u_fn x ^ k * v_fn x := by
         rw [← intervalIntegral.integral_const_mul]
-        refine intervalIntegral.integral_congr fun x _ ↦ by ring
-      rw [hmul, horth_u, mul_zero]
-    change _ = ∫ x in (0 : ℝ)..L, f x * v_fn x at hw_f
-    change _ = ∫ x in (0 : ℝ)..L, (1 * u_fn x) * v_fn x at hw_1
-    linarith
+        exact intervalIntegral.integral_congr fun _ _ ↦ by dsimp [f]; ring
+      change ∫ x in (0 : ℝ)..L, f x * v_fn x = 0; rw [hmul, horth_u, mul_zero]
+    rw [inner_mulContL2_one L u_abs v, h2] at hw; linarith
   have hD_quad : ∀ t : ℝ,
       energyFunctionalD L (u_abs + t • v) = ν + t ^ 2 * energyFunctionalD L v := fun t ↦ by
     rw [energyFunctionalD_eq_norm_sq, energyFunctionalD_eq_norm_sq, norm_add_sq_real,
@@ -1384,8 +1393,7 @@ theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
       simpa [innerSL_apply_apply] using hinner_uv
     have hnu : (1 / 2 : ℝ) * ‖u_abs‖ ^ 2 = ν := by
       linarith [energyFunctionalD_eq_norm_sq L u_abs, hu_en]
-    rw [h1, mul_pow, sq_abs]
-    linarith
+    rw [h1, mul_pow, sq_abs]; linarith
   let g : ℝ → ℝ := fun t ↦ energyFunctionalD L (u_abs + t • v) - ν * I t ^ (2 / (k + 1))
   let g' : ℝ → ℝ := fun t ↦
     2 * t * energyFunctionalD L v - ν * ((2 / (k + 1)) * I t ^ (2 / (k + 1) - 1) * I' t)
@@ -1399,9 +1407,7 @@ theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
       rw [← hI_eq t ht, h0, powerConstraintInt_apply] at h0'
       simp [Real.zero_rpow (by linarith : k + 1 ≠ 0)] at h0'
     have hle := minEnergyValue_mul_powerConstraintInt_le L hk hne
-    rw [hI_eq t ht] at hle
-    dsimp [g, ν]
-    linarith
+    rw [hI_eq t ht] at hle; dsimp [g, ν]; linarith
   have hg_deriv : ∀ t ∈ Set.Ioo (-δ) δ, HasDerivAt g (g' t) t := fun t ht ↦ by
     have h1 : HasDerivAt (fun s : ℝ ↦ energyFunctionalD L (u_abs + s • v))
         (2 * t * energyFunctionalD L v) t := by
@@ -1415,8 +1421,7 @@ theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
       exact hq.congr_of_eventuallyEq (Filter.Eventually.of_forall hD_quad)
     have h2 : HasDerivAt (fun s : ℝ ↦ ν * I s ^ (2 / (k + 1)))
         (ν * ((2 / (k + 1)) * I t ^ (2 / (k + 1) - 1) * I' t)) t := by
-      convert ((hI_deriv t ht).rpow_const (Or.inl (hI_pos t ht).ne')).const_mul ν using 1
-      ring
+      convert ((hI_deriv t ht).rpow_const (Or.inl (hI_pos t ht).ne')).const_mul ν using 1; ring
     exact h1.sub h2
   have hg'_deriv : HasDerivAt g' d2g 0 := by
     have h1 : HasDerivAt (fun s : ℝ ↦ 2 * s * energyFunctionalD L v)
@@ -1458,8 +1463,9 @@ theorem minimizer_abs_smooth_sol {k : ℝ} (hk : 1 < k) {u₀ : PeriodicH L 1}
 
 /-- **Forward variational theorem**: for `L > 0` and `k > 1`, the constrained infimum
 `minEnergyValue L k` is strictly positive and attained at some `u₀ : PeriodicH L 1`, whose modulus
-`u₀.abs L` rescales to a strictly positive `L`-periodic solution `ψ` of `-ψ'' + ψ - ψ ^ k = 0`
-with nonnegative second variation on perturbations orthogonal to `ψ ^ k`. -/
+`u₀.abs L` rescales to a strictly positive `C^∞` `L`-periodic solution `ψ` of `-ψ'' + ψ - ψ ^ k = 0`
+(with `C^∞` normalized minimizer `u_fn`) and nonnegative second variation on perturbations
+orthogonal to `ψ ^ k`. -/
 theorem lemamin_forward {k : ℝ} (hk : 1 < k) :
     0 < minEnergyValue L k ∧
     ∃ u₀ : PeriodicH L 1,
@@ -1470,7 +1476,9 @@ theorem lemamin_forward {k : ℝ} (hk : 1 < k) :
       let ν : ℝ := minEnergyValue L k
       let ψ : ℝ → ℝ := fun x ↦ (2 * ν) ^ (1 / (k - 1)) * u_fn x
       (∀ x : ℝ, 0 < u_fn x) ∧
+      ContDiff ℝ ∞ u_fn ∧
       IsPowerWaveSol k ψ ∧
+      ContDiff ℝ ∞ ψ ∧
       Function.Periodic ψ L ∧
       (∀ x : ℝ, 0 < ψ x) ∧
       (∀ v : PeriodicH L 1,
@@ -1479,9 +1487,10 @@ theorem lemamin_forward {k : ℝ} (hk : 1 < k) :
           k * ∫ x in (0 : ℝ)..L,
             ψ x ^ (k - 1) * (v.toContinuousMap L le_rfl (x : AddCircle L)) ^ 2) := by
   obtain ⟨u₀, hu₀_int, hu₀_en⟩ := exists_minEnergyValue_minimizer L hk
-  obtain ⟨_, _, hu_pos, hψ_sol, hψ_per, hψ_pos, h2nd⟩ :=
+  obtain ⟨_, _, hu_pos, hu_smooth, hψ_sol, hψ_smooth, hψ_per, hψ_pos, h2nd⟩ :=
     minimizer_abs_smooth_sol L hk hu₀_int hu₀_en
-  exact ⟨minEnergyValue_pos L hk, u₀, hu₀_int, hu₀_en, hu_pos, hψ_sol, hψ_per, hψ_pos, h2nd⟩
+  exact ⟨minEnergyValue_pos L hk, u₀, hu₀_int, hu₀_en, hu_pos, hu_smooth, hψ_sol, hψ_smooth,
+    hψ_per, hψ_pos, h2nd⟩
 
 end ForwardVariational
 end Papers.arxiv_2212_07561

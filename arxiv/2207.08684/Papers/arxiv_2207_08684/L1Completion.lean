@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,9 +22,9 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-# The $L^1$-Completion Theorem (`thm: pre-2.16`) and Intended-Domain Witnesses
+# The $L^1$-Completion Theorem (Theorem 10.8) and Intended-Domain Witnesses
 
-This module formalizes Theorem `thm: pre-2.16` from Section 10 of Petrakis and Zeuner,
+This module formalizes Theorem 10.8 from Section 10 of Petrakis and Zeuner,
 *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*,
 together with concrete intended-domain Banach-space witnesses verifying joint consistency and
 non-degeneracy:
@@ -36,7 +36,7 @@ non-degeneracy:
    (`exists_canonEmbed_l1Norm_lt`, `denseRange_canonEmbedL1LI`,
    `topologicalClosure_range_canonEmbedL1LI`).
 3. **(iii) Completeness**: `I₁` is complete with respect to `‖·‖₁`, both in the explicit
-   constructive Cauchy-modulus form (`canon_complete_of_cauchy_modulus`) and as a canonical
+   Cauchy-modulus form (`canon_complete_of_cauchy_modulus`) and as a canonical
    Mathlib `CompleteSpace (L1Quotient (canonPreIntegrationSpace L))` instance.
 4. **Intended-domain witnesses**: the continuous Lebesgue pre-integration space
    `realLebesguePreIntegrationSpace` on `SuppFun realLCMS` and the end-to-end pre-measure to
@@ -69,8 +69,8 @@ non-degeneracy:
 
 ## Source correspondence
 
-`main.tex` (Section 10, lines 4284–4296):
-- `\label{thm: pre-2.16}`:
+`PetrakisZeuner.tex` (Section 10, lines 3157–3165):
+- Theorem 10.8:
   - `(i)`: `l1NormRaw_canonEmbed`, `l1Rel_canonEmbed_iff`, `canonEmbedL1LI`,
     `canonEmbedL1LI_norm`, `canonEmbedL1LI_isometry`, `canonEmbedL1LI_injective`,
     `l1IntegralCLM_canonEmbedL1LI`
@@ -78,12 +78,12 @@ non-degeneracy:
     `topologicalClosure_range_canonEmbedL1LI`
   - `(iii)`: `canon_complete_of_cauchy_modulus`, `instCompleteSpaceL1QuotientCanon`
 
-## Formalization notes
+## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -94,7 +94,7 @@ universe uᵢ u v
 section L1Completion
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
-/-! ### 1. Norm Preservation of `canonEmbed` (`thm: pre-2.16 (i)`) -/
+/-! ### 1. Norm Preservation of `canonEmbed` (Theorem 10.8(i)) -/
 
 private lemma canonSub_canonEmbed_equiv (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I) :
     canonSub L (canonEmbed L i) (canonEmbed L j) ≈ canonEmbed L (L.subOp i j) := by
@@ -113,14 +113,14 @@ private lemma l1NormRaw_canonSub_eq_dist (L : PreIntegrationSpace.{uᵢ, u, v} X
       dist (l1Mk (canonPreIntegrationSpace L) α) (l1Mk (canonPreIntegrationSpace L) β) := by
   rw [l1Quotient_dist_mk, canonPreIntegrationSpace_subOp, l1NormRaw_def]
 
-/-- Norm preservation of `canonEmbed L` at the index level (`thm: pre-2.16 (i)`). -/
+/-- Norm preservation of `canonEmbed L` at the index level (Theorem 10.8(i)). -/
 theorem l1NormRaw_canonEmbed (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) :
     l1NormRaw (canonPreIntegrationSpace L) (canonEmbed L i) = l1NormRaw L i := by
   rw [l1NormRaw_def, l1NormRaw_def, canonPreIntegrationSpace_integral,
     canonPreIntegrationSpace_absOp,
     canonIntegral_congr L (Setoid.symm (canonEmbed_absOp_equiv L i)), canonIntegral_canonEmbed]
 
-/-- `canonEmbed L` preserves and reflects `l1Rel` (`thm: pre-2.16 (i)`). -/
+/-- `canonEmbed L` preserves and reflects `l1Rel` (Theorem 10.8(i)). -/
 theorem l1Rel_canonEmbed_iff (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I) :
     l1Rel (canonPreIntegrationSpace L) (canonEmbed L i) (canonEmbed L j) ↔ l1Rel L i j := by
   rw [← l1NormRaw_sub_eq_zero_iff, ← l1NormRaw_sub_eq_zero_iff, canonPreIntegrationSpace_subOp]
@@ -131,8 +131,8 @@ theorem l1Rel_canonEmbed_iff (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I
 
 /-- The canonical isometric linear embedding
 `L1Quotient L →ₗᵢ[ℝ] L1Quotient (canonPreIntegrationSpace L)` induced by `canonEmbed L`
-(`thm: pre-2.16 (i)`). -/
-noncomputable def canonEmbedL1LI (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
+(Theorem 10.8(i)). -/
+@[expose] noncomputable def canonEmbedL1LI (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     L1Quotient L →ₗᵢ[ℝ] L1Quotient (canonPreIntegrationSpace L) where
   toFun := Quotient.lift (fun i ↦ l1Mk (canonPreIntegrationSpace L) (canonEmbed L i))
     fun _ _ h ↦ l1Mk_sound ((l1Rel_canonEmbed_iff L _ _).mpr h)
@@ -156,17 +156,17 @@ noncomputable def canonEmbedL1LI (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
 @[simp] lemma canonEmbedL1LI_apply_mk (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) :
     canonEmbedL1LI L (l1Mk L i) = l1Mk (canonPreIntegrationSpace L) (canonEmbed L i) := rfl
 
-/-- Norm preservation of `canonEmbedL1LI` (`thm: pre-2.16 (i)`). -/
+/-- Norm preservation of `canonEmbedL1LI` (Theorem 10.8(i)). -/
 theorem canonEmbedL1LI_norm (L : PreIntegrationSpace.{uᵢ, u, v} X I) (x : L1Quotient L) :
     ‖canonEmbedL1LI L x‖ = ‖x‖ :=
   (canonEmbedL1LI L).norm_map x
 
-/-- `canonEmbedL1LI` is an isometry (`thm: pre-2.16 (i)`). -/
+/-- `canonEmbedL1LI` is an isometry (Theorem 10.8(i)). -/
 theorem canonEmbedL1LI_isometry (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     Isometry (canonEmbedL1LI L) :=
   (canonEmbedL1LI L).isometry
 
-/-- `canonEmbedL1LI` is injective (`thm: pre-2.16 (i)`). -/
+/-- `canonEmbedL1LI` is injective (Theorem 10.8(i)). -/
 theorem canonEmbedL1LI_injective (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     Function.Injective (canonEmbedL1LI L) :=
   (canonEmbedL1LI L).injective
@@ -179,10 +179,10 @@ theorem l1IntegralCLM_canonEmbedL1LI (L : PreIntegrationSpace.{uᵢ, u, v} X I)
     rw [canonEmbedL1LI_apply_mk, l1IntegralCLM_apply_mk, l1IntegralCLM_apply_mk,
       canonPreIntegrationSpace_integral, canonIntegral_canonEmbed]) x
 
-/-! ### 2. Density of `I` in `I₁` (`thm: pre-2.16 (ii)`) -/
+/-! ### 2. Density of `I` in `I₁` (Theorem 10.8(ii)) -/
 
 /-- Index-level density: every `α : CanonRep L` is arbitrarily `‖·‖₁`-close to `canonEmbed L i`
-for some `i : I` (`thm: pre-2.16 (ii)`). -/
+for some `i : I` (Theorem 10.8(ii)). -/
 theorem exists_canonEmbed_l1Norm_lt (L : PreIntegrationSpace.{uᵢ, u, v} X I)
     (α : CanonRep L) {ε : ℝ} (hε : 0 < ε) :
     ∃ i : I, l1NormRaw (canonPreIntegrationSpace L) (canonSub L α (canonEmbed L i)) < ε := by
@@ -194,7 +194,7 @@ theorem exists_canonEmbed_l1Norm_lt (L : PreIntegrationSpace.{uᵢ, u, v} X I)
   rw [l1NormRaw_def, canonPreIntegrationSpace_integral, canonPreIntegrationSpace_absOp]
   exact lt_of_le_of_lt (le_abs_self _) hb
 
-/-- The canonical embedding `canonEmbedL1LI L` has dense range (`thm: pre-2.16 (ii)`). -/
+/-- The canonical embedding `canonEmbedL1LI L` has dense range (Theorem 10.8(ii)). -/
 theorem denseRange_canonEmbedL1LI (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     DenseRange (canonEmbedL1LI L) := by
   rw [Metric.denseRange_iff]
@@ -205,12 +205,12 @@ theorem denseRange_canonEmbedL1LI (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
   rw [canonEmbedL1LI_apply_mk, ← l1NormRaw_canonSub_eq_dist]
   exact hi
 
-/-- The range of `canonEmbedL1LI L` has topological closure equal to `⊤` (`thm: pre-2.16 (ii)`). -/
+/-- The range of `canonEmbedL1LI L` has topological closure equal to `⊤` (Theorem 10.8(ii)). -/
 theorem topologicalClosure_range_canonEmbedL1LI (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     (LinearMap.range (canonEmbedL1LI L).toLinearMap).topologicalClosure = ⊤ :=
   Submodule.dense_iff_topologicalClosure_eq_top.mp (denseRange_canonEmbedL1LI L)
 
-/-! ### 3. Completeness of `I₁` (`thm: pre-2.16 (iii)`) -/
+/-! ### 3. Completeness of `I₁` (Theorem 10.8(iii)) -/
 
 private lemma canonFinSum_telescope_l1Mk (L : PreIntegrationSpace.{uᵢ, u, v} X I)
     (Γ : ℕ → CanonRep L) (M : ℕ+ → ℕ) (K : ℕ+) :
@@ -253,7 +253,7 @@ private lemma summable_two_neg_pnat' : Summable fun n : ℕ+ ↦ (2 : ℝ) ^ (-(
   change Summable fun x : ℕ ↦ (2 : ℝ) ^ (-((natEquivPNat x : ℕ+) : ℤ))
   rw [hfun]; exact summable_geometric_two.mul_left (1 / 2)
 
-/-- Constructive completeness of `CanonRep L` with respect to `‖·‖₁` (`thm: pre-2.16 (iii)`):
+/-- Cauchy-modulus completeness of `CanonRep L` with respect to `‖·‖₁` (Theorem 10.8(iii)):
 every sequence `Γ : ℕ → CanonRep L` with strictly increasing Cauchy modulus `M : ℕ+ → ℕ`
 converges in `l1NormRaw (canonPreIntegrationSpace L)` to some `α : CanonRep L`. -/
 theorem canon_complete_of_cauchy_modulus (L : PreIntegrationSpace.{uᵢ, u, v} X I)
@@ -322,7 +322,7 @@ theorem canon_complete_of_cauchy_modulus (L : PreIntegrationSpace.{uᵢ, u, v} X
   linarith
 
 /-- Canonical Mathlib `CompleteSpace` (Banach space) instance on
-`L1Quotient (canonPreIntegrationSpace L)` (`thm: pre-2.16 (iii)`). -/
+`L1Quotient (canonPreIntegrationSpace L)` (Theorem 10.8(iii)). -/
 noncomputable instance instCompleteSpaceL1QuotientCanon
     (L : PreIntegrationSpace.{uᵢ, u, v} X I) :
     CompleteSpace (L1Quotient (canonPreIntegrationSpace L)) := by
@@ -406,8 +406,8 @@ private lemma cutoffBall_lebesgue_ge_two :
     (Filter.Eventually.of_forall (cutoffBall_nonneg realLCMS 1)) (s := s)
   linarith
 
-/-- Continuous Lebesgue pre-integration space on `ℝ` over `SuppFun realLCMS` (`thm: intlcms`). -/
-noncomputable def realLebesguePreIntegrationSpace :
+/-- Continuous Lebesgue pre-integration space on `ℝ` over `SuppFun realLCMS` (Theorem 8.3). -/
+@[expose] noncomputable def realLebesguePreIntegrationSpace :
     @PreIntegrationSpace.{0, 0, 0} ℝ (SuppFun realLCMS)
       (metricSetoid ℝ) (metricInequality ℝ) (eqSetoid (SuppFun realLCMS)) ⟨realLCMS.base⟩ :=
   lcmsPreIntegrationSpace realLCMS (fun f ↦ ∫ x : ℝ, f x)
@@ -479,7 +479,7 @@ noncomputable local instance instSetoidNatCanonRep :
 
 /-- Simple-function pre-integration space over `diracTotalPreMeasure ℕ 0` (end-to-end
 pre-measure to simple-function pipeline on the infinite set `ℕ`). -/
-noncomputable def diracNatPreIntegrationSpace :
+@[expose] noncomputable def diracNatPreIntegrationSpace :
     @PreIntegrationSpace.{0, 0, 0} ℕ (SimpleFun (SetoidHom ℕ Bool))
       instSetoidNat (detachableInequality ℕ)
       (simpleIndexSetoid (diracTotalPreMeasure ℕ 0).family) ⟨0⟩ :=

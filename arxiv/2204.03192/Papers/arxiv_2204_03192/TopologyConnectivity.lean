@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nan Li, Chuan-Shi Dong, Dong-Hui Du, Fu-Wen
    Shu, "Improved proof-by-contraction method and relative homologous entropy inequalities",
-   arXiv:2204.03192 (v1), https://arxiv.org/abs/2204.03192, DOI:
+   arXiv:2204.03192 (v2), https://arxiv.org/abs/2204.03192, DOI:
    https://doi.org/10.1007/JHEP06(2022)153. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # Cut Topology, Connectivity Graph, Narrowing Algorithm, and Perturbed Overlap Cuts
 
-Formalizes `RHE_revised.tex` (`arXiv:2204.03192v1`) §§4.2–4.4: cut topology
+Formalizes `RHE_revised.tex` (`arXiv:2204.03192v2`) §§4.2–4.4: cut topology
 (`RHE_revised.tex:770-784`), connectivity (`RHE_revised.tex:786-792`), cut fragments
 (`RHE_revised.tex:822-832`), Lemma 2 (`RHE_revised.tex:855-858`), Theorem 2
 (`RHE_revised.tex:898-901`), Theorem 3 (`RHE_revised.tex:916-919`), Theorem 4

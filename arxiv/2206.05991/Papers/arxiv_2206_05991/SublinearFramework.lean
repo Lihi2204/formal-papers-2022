@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiguan Chen, Yulin Song, Zengwu Wang,
-   Zengting Yuan, "The G-Martingale Approach for G-Utility Maximization", arXiv:2206.05991,
-   https://arxiv.org/abs/2206.05991. Original paper copyright (c) 2022 the author(s), licensed
+   Zengting Yuan, "The G-Martingale Approach for G-Utility Maximization", arXiv:2206.05991v1,
+   https://arxiv.org/abs/2206.05991v1. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,6 +16,7 @@ public import Mathlib.Data.Matrix.Basic
 
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Basic
+import PaperLib.Probability.StochasticCalculus.Novikov
 import PaperLib.Probability.StochasticCalculus.QuadraticVariation.Bracket
 
 /-!
@@ -43,13 +44,16 @@ Sections 2–3 of Chen–Song–Wang–Yuan (`arXiv:2206.05991`).
   -\mathbb{E}^{\tilde{G}}[-X]` with its four calculus properties.
 * `Papers.«arxiv-2206.05991».IsSymmetricGMartingale`,
   `Papers.«arxiv-2206.05991».IsSymmetricGMartingaleFrom`,
-  `Papers.«arxiv-2206.05991».IsSymmetricGMartingaleFrom.stochasticExp_of_bdd`: symmetric
-  `G`-martingales and Doléans–Dade exponential realization.
+  `Papers.«arxiv-2206.05991».IsSymmetricGMartingaleFrom.stochasticExp_of_bdd`,
+  `Papers.«arxiv-2206.05991».IsSymmetricGSupermartingale`,
+  `Papers.«arxiv-2206.05991».IsSymmetricGSupermartingaleFrom`,
+  `Papers.«arxiv-2206.05991».IsSymmetricGSupermartingaleFrom.stochasticExp`: symmetric
+  `G`-martingales, symmetric `G`-supermartingales, and Doléans–Dade exponential realization.
 
 ## Source correspondence
 
-* `main.tex`: Section 2 (`\label{ne}`, `\label{rt}`,
-  `\label{228}`) and Section 3 (properties (1)–(4) of `\mathcal{E}`).
+* `main.tex`: Section 2 (Definition 2.1, Theorem 2.2, Remark 2.9) and Section 3 (properties (1)–(4)
+  of `\mathcal{E}`).
 -/
 
 public section
@@ -223,6 +227,11 @@ noncomputable def conjGBrownian (hW : IsFilteredPreBrownianReal ℱ W P)
     (γ : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
   hW.localItoIntegral (fun t ω ↦ (γ t ω)⁻¹)
 
+/-- Pointwise evaluation of the conjugate `G`-Brownian motion component. -/
+theorem conjGBrownian_apply (hW : IsFilteredPreBrownianReal ℱ W P)
+    (γ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    conjGBrownian hW γ t ω = hW.localItoIntegral (fun s ω' ↦ (γ s ω')⁻¹) t ω := by rfl
+
 /-- Quadratic variation `\langle B^γ \rangle_t = ∫_0^t γ_s² ds`. -/
 noncomputable def gBrownianQuadVar (γ : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
   itoQuadVar γ
@@ -235,6 +244,10 @@ theorem gBrownianQuadVar_apply (γ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω :
 /-- Cross-variation `\langle B^γ, \tilde{B}^γ \rangle_t = ∫_0^t γ_s · γ_s⁻¹ ds`. -/
 noncomputable def gBrownianCovar (γ : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
   itoCovariation γ (fun t ω ↦ (γ t ω)⁻¹)
+
+/-- Pointwise evaluation of the cross-variation `\langle B^γ, \tilde{B}^γ \rangle_t`. -/
+theorem gBrownianCovar_apply (γ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    gBrownianCovar γ t ω = itoCovariation γ (fun s ω' ↦ (γ s ω')⁻¹) t ω := by rfl
 
 /-- Quadratic variation `\langle B^γ \rangle_t` lies in `[σMin² t, σMax² t]`. -/
 theorem gBrownianQuadVar_mem_Icc {σMin σMax : ℝ} (hσ0 : 0 < σMin)
@@ -285,7 +298,7 @@ theorem gBrownianCovar_eq_time {σMin σMax : ℝ} (hσ0 : 0 < σMin)
   rw [hfun, setIntegral_const, smul_eq_mul, Measure.real_def, nnvolume_Ioc, tsub_zero,
     ENNReal.coe_toReal, mul_one]
 
-/-- Differential relation `d\tilde{B}_t = ρ_t dB_t` (Remark 2.8 of `arXiv:2206.05991`):
+/-- Differential relation `d\tilde{B}_t = ρ_t dB_t` (Remark 2.9 of `arXiv:2206.05991v1`):
 integrating `ρ_s γ_s` against `W` coincides with `\tilde{B}_t^γ`. -/
 theorem conjGBrownian_eq_localItoIntegral_conjVariance (hW : IsFilteredPreBrownianReal ℱ W P)
     {σMin σMax : ℝ} (hσ0 : 0 < σMin) {γ : ℝ≥0 → Ω → ℝ}
@@ -308,12 +321,18 @@ theorem integral_conjVariance_quadVar_eq_time {σMin σMax : ℝ} (hσ0 : 0 < σ
   rw [hfun, setIntegral_const, smul_eq_mul, Measure.real_def, nnvolume_Ioc, tsub_zero,
     ENNReal.coe_toReal, mul_one]
 
-/-- **Extended `\tilde{G}` generator** on `2 × 2` matrices:
+/-- **Extended `\tilde{G}` generator** on `2 × 2` matrices (`0 < σMin ≤ σMax`):
 `\tilde{G}(A) = \frac{1}{2} \sup_{v ∈ [σMin², σMax²]} \mathrm{Tr}[A \begin{pmatrix} v & 1 \\
 1 & v⁻¹ \end{pmatrix}]`. -/
 noncomputable def extendedGGenerator (σMin σMax : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   (1 / 2) * sSup ((fun v : ℝ ↦ A 0 0 * v + (A 0 1 + A 1 0) + A 1 1 * v⁻¹) ''
     Set.Icc (σMin ^ 2) (σMax ^ 2))
+
+/-- Unfolding formula for `extendedGGenerator`. -/
+theorem extendedGGenerator_apply (σMin σMax : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
+    extendedGGenerator σMin σMax A =
+      (1 / 2) * sSup ((fun v : ℝ ↦ A 0 0 * v + (A 0 1 + A 1 0) + A 1 1 * v⁻¹) ''
+        Set.Icc (σMin ^ 2) (σMax ^ 2)) := by rfl
 
 /-- Evaluation of `extendedGGenerator` on zero matrix vanishes. -/
 @[simp]
@@ -736,6 +755,93 @@ theorem IsSymmetricGMartingaleFrom.stochasticExp_of_bdd {ℱ : Filtration ℝ≥
   · obtain ⟨K, hK0, hKb⟩ := hH_bdd γ hγ
     exact hW.stochasticExp_zero_time_ae_eq hc
       (locallyBrownianIntegrable_of_bdd (hH_pred γ hγ) hKb)
+
+/-- Every scenario-wise expectation of a symmetric `G`-martingale starting at `m₀` equals `m₀`. -/
+theorem IsSymmetricGMartingaleFrom.integral_eq {ℱ : Filtration ℝ≥0 mΩ}
+    {P : Measure Ω} [IsProbabilityMeasure P] {Γ : Set (ℝ≥0 → Ω → ℝ)}
+    {m₀ : ℝ} {M : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+    (hM : IsSymmetricGMartingaleFrom ℱ P Γ m₀ M) {γ : ℝ≥0 → Ω → ℝ} (hγ : γ ∈ Γ) (T : ℝ≥0) :
+    Integrable (M γ T) P ∧ ∫ ω, M γ T ω ∂P = m₀ := by
+  refine ⟨(hM.1 γ hγ).integrable T, ?_⟩
+  rw [← setIntegral_univ,
+    ((hM.1 γ hγ).setIntegral_eq (zero_le : (0 : ℝ≥0) ≤ T) MeasurableSet.univ).symm,
+    setIntegral_univ]
+  change ∫ ω, M γ 0 ω ∂P = m₀
+  rw [integral_congr_ae (hM.2 γ hγ), integral_const, probReal_univ, one_smul]
+
+/-- **Symmetric G-supermartingale**: a scenario-indexed process `M` that is an `(ℱ, P)`-
+supermartingale under every volatility scenario `γ ∈ Γ`. -/
+def IsSymmetricGSupermartingale (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
+    (Γ : Set (ℝ≥0 → Ω → ℝ)) (M : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ) : Prop :=
+  ∀ γ ∈ Γ, Supermartingale (M γ) ℱ P
+
+/-- Characterization of `IsSymmetricGSupermartingale`. -/
+@[grind =]
+theorem isSymmetricGSupermartingale_iff {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
+    {Γ : Set (ℝ≥0 → Ω → ℝ)} {M : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ} :
+    IsSymmetricGSupermartingale ℱ P Γ M ↔ ∀ γ ∈ Γ, Supermartingale (M γ) ℱ P := by rfl
+
+/-- **Symmetric G-supermartingale with deterministic initial value `m₀`**: `M` is a symmetric
+`G`-supermartingale and `M γ 0 =ᵐ[P] fun _ ↦ m₀` for every `γ ∈ Γ`. -/
+def IsSymmetricGSupermartingaleFrom (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
+    (Γ : Set (ℝ≥0 → Ω → ℝ)) (m₀ : ℝ) (M : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ) : Prop :=
+  IsSymmetricGSupermartingale ℱ P Γ M ∧ ∀ γ ∈ Γ, M γ 0 =ᵐ[P] fun _ ↦ m₀
+
+/-- Characterization of `IsSymmetricGSupermartingaleFrom`. -/
+@[grind =]
+theorem isSymmetricGSupermartingaleFrom_iff {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
+    {Γ : Set (ℝ≥0 → Ω → ℝ)} {m₀ : ℝ} {M : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ} :
+    IsSymmetricGSupermartingaleFrom ℱ P Γ m₀ M ↔
+      IsSymmetricGSupermartingale ℱ P Γ M ∧ ∀ γ ∈ Γ, M γ 0 =ᵐ[P] fun _ ↦ m₀ := by rfl
+
+/-- Every symmetric `G`-martingale starting at `m₀` is a symmetric `G`-supermartingale starting at
+`m₀`. -/
+theorem IsSymmetricGMartingaleFrom.isSymmetricGSupermartingaleFrom {ℱ : Filtration ℝ≥0 mΩ}
+    {P : Measure Ω} {Γ : Set (ℝ≥0 → Ω → ℝ)} {m₀ : ℝ} {M : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+    (hM : IsSymmetricGMartingaleFrom ℱ P Γ m₀ M) :
+    IsSymmetricGSupermartingaleFrom ℱ P Γ m₀ M :=
+  ⟨fun γ hγ ↦ (hM.1 γ hγ).supermartingale, hM.2⟩
+
+/-- Invariance of `IsSymmetricGSupermartingaleFrom` under scenario-wise `P`-indistinguishability
+when the target process is `ℱ`-strongly adapted. -/
+theorem IsSymmetricGSupermartingaleFrom.congr_of_indist {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
+    {Γ : Set (ℝ≥0 → Ω → ℝ)} {m₀ : ℝ} {M₁ M₂ : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+    (hM₁ : IsSymmetricGSupermartingaleFrom ℱ P Γ m₀ M₁)
+    (hM₂_adapt : ∀ γ ∈ Γ, StronglyAdapted ℱ (M₂ γ))
+    (hind : ∀ γ ∈ Γ, M₁ γ ≡ᵐ[P] M₂ γ) :
+    IsSymmetricGSupermartingaleFrom ℱ P Γ m₀ M₂ := by
+  refine ⟨fun γ hγ ↦ (hM₁.1 γ hγ).congr (hM₂_adapt γ hγ)
+      fun t ↦ (hind γ hγ).ae_eq_eval t,
+    fun γ hγ ↦ ?_⟩
+  filter_upwards [(hind γ hγ).ae_eq_eval 0, hM₁.2 γ hγ] with ω h1 h2
+  exact h1.symm.trans h2
+
+/-- Every scenario-wise expectation of a symmetric `G`-supermartingale starting at `m₀` is at most
+`m₀`. -/
+theorem IsSymmetricGSupermartingaleFrom.integral_le {ℱ : Filtration ℝ≥0 mΩ}
+    {P : Measure Ω} [IsProbabilityMeasure P] {Γ : Set (ℝ≥0 → Ω → ℝ)}
+    {m₀ : ℝ} {M : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+    (hM : IsSymmetricGSupermartingaleFrom ℱ P Γ m₀ M) {γ : ℝ≥0 → Ω → ℝ} (hγ : γ ∈ Γ)
+    (T : ℝ≥0) :
+    Integrable (M γ T) P ∧ ∫ ω, M γ T ω ∂P ≤ m₀ := by
+  refine ⟨(hM.1 γ hγ).integrable T, ?_⟩
+  have hle := (hM.1 γ hγ).setIntegral_le (zero_le : (0 : ℝ≥0) ≤ T) MeasurableSet.univ
+  rw [setIntegral_univ, setIntegral_univ] at hle
+  have h0 : ∫ ω, M γ 0 ω ∂P = m₀ := by
+    rw [integral_congr_ae (hM.2 γ hγ), integral_const, probReal_univ, one_smul]
+  exact hle.trans_eq h0
+
+/-- Any family of Brownian Doléans–Dade stochastic exponentials with locally Brownian-integrable
+integrands is a symmetric `G`-supermartingale starting at `1`. -/
+theorem IsSymmetricGSupermartingaleFrom.stochasticExp {ℱ : Filtration ℝ≥0 mΩ}
+    {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω} (hW : IsFilteredPreBrownianReal ℱ W P)
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) (Γ : Set (ℝ≥0 → Ω → ℝ))
+    (H : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ)
+    (hH_loc : ∀ γ ∈ Γ, LocallyBrownianIntegrable ℱ P (H γ)) :
+    IsSymmetricGSupermartingaleFrom ℱ P Γ 1 (fun γ ↦ hW.stochasticExp (H γ)) := by
+  have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
+  refine ⟨fun γ hγ ↦ hW.supermartingale_stochasticExp hc (hH_loc γ hγ),
+    fun γ hγ ↦ hW.stochasticExp_zero_time_ae_eq hc (hH_loc γ hγ)⟩
 
 end ExtendedExpectationAndMartingales
 

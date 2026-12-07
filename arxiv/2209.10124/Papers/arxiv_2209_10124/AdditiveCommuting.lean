@@ -14,6 +14,8 @@ module
 public import Papers.arxiv_2209_10124.AdditiveNilpotent
 
 import Mathlib.Tactic.NoncommRing
+import Papers.arxiv_2209_10124.Basic
+import Papers.arxiv_2209_10124.KeyLemmas
 
 /-!
 # Commuting Additive Pseudo-Core Invertibility and `*-DMP` Elements

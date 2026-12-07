@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto Natali, Geert Leus, "Blind
-   Polynomial Regression", arXiv:2210.11874 (v1), https://arxiv.org/abs/2210.11874. Original
+   Polynomial Regression", arXiv:2210.11874 (v2), https://arxiv.org/abs/2210.11874. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 This module formalizes the subspace fitting formulation, economy singular value decomposition (SVD)
 reduction, exact zero-locus and affine-ambiguity characterization, degree-dependent convexity vs.
 non-convexity, and structural comparison with Direction-of-Arrival (DoA) / MUSIC models from
-`arXiv:2210.11874v1` (Alberto Natali and Geert Leus, "Blind Polynomial Regression"), verified under
+`arXiv:2210.11874v2` (Alberto Natali and Geert Leus, "Blind Polynomial Regression"), verified under
 standard Lean axioms.
 
 ## Main declarations

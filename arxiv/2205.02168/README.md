@@ -1,5 +1,7 @@
 # Separations in Proof Complexity and TFNP (`arXiv:2205.02168v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of **Separations in Proof Complexity and TFNP** by Mika Göös, Alexandros Hollender, Siddhartha Jain, Gilbert Maystre, William Pires, Robert Robere, and Ran Tao (`arXiv:2205.02168v2`; Journal of the ACM, 71(4): Article 26, 2024; DOI: `10.1145/3663758`).
 
 All 55 compiled definitions, claims, facts, lemmas, theorems, and corollaries in `main.tex` (Sections 1–8 and Appendix A) are proved with zero `sorry`s, zero custom axioms, and zero megatheorem axioms—relying solely on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

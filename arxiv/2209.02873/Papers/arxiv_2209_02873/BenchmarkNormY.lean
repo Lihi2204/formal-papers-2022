@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Goswami, Kuldip Singh Patel,
    Pradeep Kumar Sahu, "A novel difference equation approach for the stability and robustness of
-   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v1),
+   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v3),
    https://arxiv.org/abs/2209.02873. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2209_02873.GramMatrix
 Exact rational closed forms for the Section 5 benchmark PDE `paperBenchmarkPDE`
 (`a(z) = z + 1`, `b(z) = (z + 1)^2` on `[0, 1]`), exact maximum row and column `ℓ¹`-norms of
 `Y` for `N ≥ 5`, Schur's-test `ℓ₂`-operator-norm bound, verified Table 3
-bounds, and the `N = 25` `‖Y‖_∞` counterexample (`arXiv:2209.02873v1`).
+bounds, and the `N = 25` `‖Y‖_∞` counterexample (`arXiv:2209.02873v3`).
 
 ## Main declarations (in `Papers.arxiv_2209_02873`)
 
@@ -40,7 +40,7 @@ bounds, and the `N = 25` `‖Y‖_∞` counterexample (`arXiv:2209.02873v1`).
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`), Section 5:
+* `revision_1.tex` (`arXiv:2209.02873v3`), Section 5:
   - Table 3 ->
     `paperBenchmarkPDE_rowL1_bound_and_attained`, `paperBenchmarkPDE_colL1_bound`,
     `paperBenchmarkPDE_colL1_attained`, `l2_opNorm_paperBenchmarkPDE_compactMatY_le`,

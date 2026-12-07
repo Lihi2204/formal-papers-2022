@@ -1,20 +1,22 @@
 # A proof of the $\frac{n!}{2}$ conjecture for hook shapes
 
-Standalone Lean 4 formalization of `arXiv:2203.15146v1`:
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Standalone Lean 4 formalization of `arXiv:2203.15146v2`:
 
 * **Author**: Sam Armon
 * **Title**: *A proof of the $\frac{n!}{2}$ conjecture for hook shapes*
-* **arXiv**: [arXiv:2203.15146](https://arxiv.org/abs/2203.15146) (`arXiv:2203.15146v1`, March 28, 2022)
+* **arXiv**: [arXiv:2203.15146](https://arxiv.org/abs/2203.15146) (`arXiv:2203.15146v2`, March 28, 2022)
 
 ## Source & Attribution
 
 * **Title**: *A proof of the $\frac{n!}{2}$ conjecture for hook shapes*
 * **Author(s)**: Sam Armon
 * **Copyright**: Copyright © 2022 Sam Armon, retained under the Creative Commons Attribution 4.0 International License (`CC BY 4.0`).
-* **Source**: [https://arxiv.org/abs/2203.15146](https://arxiv.org/abs/2203.15146) (`arXiv:2203.15146v1`, March 28, 2022; arXiv `math.CO`)
+* **Source**: [https://arxiv.org/abs/2203.15146](https://arxiv.org/abs/2203.15146) (`arXiv:2203.15146v2`, March 28, 2022; arXiv `math.CO`)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 * **Disclaimer of Warranties**: Provided without warranties of any kind, as set forth in Section 5 of the CC BY 4.0 Legal Code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-* **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2203_15146/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted and translated from the source preprint `arXiv:2203.15146v1`. No endorsement by or affiliation with the original author or copyright holder is implied.
+* **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2203_15146/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted and translated from the source preprint `arXiv:2203.15146v2`. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Overview and Scope
 
@@ -54,7 +56,7 @@ Remark 4.1) and proves $\dim_{\mathbb{Q}}(\mathcal{H}_\mu \cap \mathcal{H}_\rho)
 
 ### Conditional Hypotheses
 
-The general open $\frac{n!}{k}$ harmonic-intersection conjecture discussed as motivating background in `Background.lean` is stated as the explicit `Prop` definition `YoungDiagram.BergeronGarsiaConjecture` (not assumed by any of the paper's hook-shape theorems).
+The general open $\frac{n!}{k}$ harmonic-intersection conjecture discussed as motivating background in `Background.lean` is stated as the explicit `Prop` definition `YoungDiagram.BergeronGarsiaConjecture` (not assumed by any of the paper's hook-shape theorems). All hook-shape results (`HookBasis.lean`, `OrbitHarmonics.lean`, `FoataMaps.lean`, `HalfNFactorialTransport.lean`, `HalfNFactorialTheta.lean`, and `HalfNFactorial.lean`) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); only the motivating general-partition background results in `Background.lean` (Theorems 1.1, 3.1, and 3.2) invoke the `PaperLib` megatheorem `PaperLib.YoungDiagram.garsiaHaimanFrobeniusSeries_eq_transformedMacdonaldH` (also recorded in `formalization.yaml`).
 
 ## Formalization Notes
 
@@ -63,12 +65,12 @@ The general open $\frac{n!}{k}$ harmonic-intersection conjecture discussed as mo
 
 ## Module Structure and Fidelity Mapping
 
-| Paper Section (`arXiv:2203.15146v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2203.15146v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Sections 1–2 & Remark 4.1: Partition bridges, Garsia–Haiman / Macdonald background, Bergeron–Garsia conjecture, dual harmonic counterexamples | `Papers/arxiv_2203_15146/Background.lean` | `hookPartition`, `ofPartition_hookPartition`, `partition_garsiaHaimanFrobeniusSeries_eq_transformedMacdonaldH`, `partition_transformedMacdonaldEval_eq_sum_schurPoly`, `bergeronGarsiaConjecture_iff_partition`, `disjoint_image_phiHarmonic_two_one_one_two`, `phiHarmonic_remark41CounterexampleFilling_notMem_hookHarmonic`, `phiHarmonic_remark41DualCounterexampleFilling_notMem_hookHarmonic` |
 | Section 3: Hook Young diagrams, fillings, row/column inversions, $\varphi_S(X, Y)$, orbit points, interpolation polynomials $\psi_S(X, Y)$ | `Papers/arxiv_2203_15146/HookBasis.lean` | `hookDiagram`, `corners_hookDiagram`, `erase_hookDiagram_colEnd`, `erase_hookDiagram_rowEnd`, `HookFilling`, `rowInv`, `colInv`, `phiPoly`, `phiPoly_exampleFilling`, `orbitPoint`, `psiPoly` |
 | Section 3: Orbit harmonics, apolarity pairing, and Adin–Remmel–Roichman Artin basis of $\mathcal{H}_{(a, 1^\ell)}$ | `Papers/arxiv_2203_15146/OrbitHarmonics.lean` | `HookGHModule`, `hookGHModuleEquiv`, `orbitIdeal`, `psiOrbitBasis`, `artinBasisHook`, `artinBasisGarsiaHaimanModule`, `finrank_garsiaHaimanModule_hookDiagram`, `phiPoly_injective`, `artinSubspace`, `artinSubspaceEquivHookGHModule` |
-| Section 4.1: Word domains $\mathcal{A}_u, \mathcal{L}_v$, Foata maps $\mathsf{arm}_u, \mathsf{leg}_v$, Examples 4.1–4.2, inversion multiplicity preservation | `Papers/arxiv_2203_15146/FoataMaps.lean` | `IsArmWord`, `IsLegWord`, `armMap`, `legMap`, `armMap_eq_armBarBlocks_shuffle`, `legMap_eq_legBarBlocks_shuffle`, `armMap_example`, `legMap_example`, `wordRowInvCount_armMap_eq_cons`, `wordColInvCount_cons_legMap_eq` |
-| Section 4.1–4.2: Ambient polynomial transport, $\mathsf{bump}$, half-sets $\mathrm{SF}_<, \mathrm{SF}_>$, computable word reconstruction | `Papers/arxiv_2203_15146/HalfNFactorialTransport.lean` | `artinSubspaceOfCard`, `muArtinSubspace`, `rhoArtinSubspace`, `bumpFilling`, `sfLtMu`, `sfGtMu`, `sfLtRho`, `sfGtRho`, `card_sfLtMu`, `card_sfLtRho`, `hookFillingOfWords` |
-| Section 4.2: Bijection $\theta$, Example 4.3, Theorem 4.2, Corollaries 4.1–4.2 | `Papers/arxiv_2203_15146/HalfNFactorialTheta.lean` | `armOnHookFilling`, `legOnHookFilling`, `thetaMap`, `thetaEquiv`, `example43Filling`, `muPhiPoly_eq_rhoPhiPoly_thetaMap`, `rowInv_rightSupport_thetaMap_eq`, `colInv_leftSupport_thetaMap_eq`, `thetaMap_bijective`, `half_factorial_le_finrank_artinSubspace_inf` |
-| Section 4.1 & 4.3: Conjecture 4.1 for hooks, Theorem 4.1, Lemma 4.1, Theorem 4.3 | `Papers/arxiv_2203_15146/HalfNFactorial.lean` | `badMonomialMu`, `badMonomialRho`, `badMonomialMu_dvd_muPhiPoly`, `not_badMonomialMu_dvd_rhoPhiPoly`, `eq_zero_of_sum_sfGtMu_mem_inf`, `artinSubspace_inf_eq_span_sfLtMu`, `artinSubspaceInfBasisMu`, `artinSubspaceInfBasisRho`, `finrank_artinSubspace_inf_eq_half_factorial`, `finrank_iInf_cornerArtinSubspace` |
+| Section 4: Word domains $\mathcal{A}_u, \mathcal{L}_v$, Foata maps $\mathsf{arm}_u, \mathsf{leg}_v$, Examples 4.1–4.2, inversion multiplicity preservation | `Papers/arxiv_2203_15146/FoataMaps.lean` | `IsArmWord`, `IsLegWord`, `armMap`, `legMap`, `armMap_eq_armBarBlocks_shuffle`, `legMap_eq_legBarBlocks_shuffle`, `armMap_example`, `legMap_example`, `wordRowInvCount_armMap_eq_cons`, `wordColInvCount_cons_legMap_eq` |
+| Section 4: Ambient polynomial transport, $\mathsf{bump}$, half-sets $\mathrm{SF}_<, \mathrm{SF}_>$, computable word reconstruction | `Papers/arxiv_2203_15146/HalfNFactorialTransport.lean` | `artinSubspaceOfCard`, `muArtinSubspace`, `rhoArtinSubspace`, `bumpFilling`, `sfLtMu`, `sfGtMu`, `sfLtRho`, `sfGtRho`, `card_sfLtMu`, `card_sfLtRho`, `hookFillingOfWords` |
+| Section 4: Bijection $\theta$, Example 4.3, Theorem 4.2, Corollaries 4.1–4.2 | `Papers/arxiv_2203_15146/HalfNFactorialTheta.lean` | `armOnHookFilling`, `legOnHookFilling`, `thetaMap`, `thetaEquiv`, `example43Filling`, `muPhiPoly_eq_rhoPhiPoly_thetaMap`, `rowInv_rightSupport_thetaMap_eq`, `colInv_leftSupport_thetaMap_eq`, `thetaMap_bijective`, `half_factorial_le_finrank_artinSubspace_inf` |
+| Section 4: Conjecture 4.1 for hooks, Theorem 4.1, Lemma 4.1, Theorem 4.3 | `Papers/arxiv_2203_15146/HalfNFactorial.lean` | `badMonomialMu`, `badMonomialRho`, `badMonomialMu_dvd_muPhiPoly`, `not_badMonomialMu_dvd_rhoPhiPoly`, `eq_zero_of_sum_sfGtMu_mem_inf`, `artinSubspace_inf_eq_span_sfLtMu`, `artinSubspaceInfBasisMu`, `artinSubspaceInfBasisRho`, `finrank_artinSubspace_inf_eq_half_factorial`, `finrank_iInf_cornerArtinSubspace` |

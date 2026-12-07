@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ General operator-theoretic Sobolev embedding, weighted observation and adjoint b
 operators, scalar boundary input-to-state map `lpInputMap`, and Tonelli heat-kernel $\ell^1$ /
 $L^2(0, T)$ estimates on `HeatState1D = lp (fun _ : ℕ ↦ ℂ) 2` for diagonal contraction semigroups
 `lpDiagSemigroup m` whose multipliers grow quadratically ($m_k \ge c_0 k^2$ for $k \ge 1$,
-$c_0 > 0$), used in Section 5 of Paunonen and Humaloja (2022) (`arXiv:2203.09871v1`) for both the
+$c_0 > 0$), used in Section 5 of Paunonen and Humaloja (2022) (`arXiv:2203.09871v2`) for both the
 open-loop 1D Neumann heat equation (`HeatEquation1D`) and the output-injection stabilized heat
 semigroup (`HeatStabilization1D`).
 
@@ -35,7 +35,7 @@ semigroup (`HeatStabilization1D`).
 
 ## Source correspondence
 
-Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
+Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v2`):
 - Section 5 (`lines 763–771, 799–800`): admissibility and $L^2$-regularity of 1D Neumann boundary
   control/disturbance and Dirichlet boundary observation channels.
 
@@ -44,7 +44,7 @@ Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -110,7 +110,7 @@ theorem summable_bounded_real_mul {w : ℕ → ℝ} {W : ℝ} (hw : ∀ k : ℕ,
 /-- Weighted $\ell^1(\mathbb{N}; \mathbb{C})$ observation $\Lambda$-extension
 $x \mapsto (\sum_{k=0}^\infty \gamma_k x_k) \cdot 1$ on
 $\{x \in \ell^2 \mid \mathrm{Summable}\ x\}$. -/
-def lpWeightObsLambda (γ : ℕ → ℝ) {Γ : ℝ} (hγ : ∀ k : ℕ, |γ k| ≤ Γ) :
+@[expose] def lpWeightObsLambda (γ : ℕ → ℝ) {Γ : ℝ} (hγ : ∀ k : ℕ, |γ k| ≤ Γ) :
     HeatState1D →ₗ.[ℂ] EuclideanSpace ℂ (Fin 1) where
   domain :=
     { carrier := {x : HeatState1D | Summable fun k ↦ x k}
@@ -132,8 +132,9 @@ def lpWeightObsLambda (γ : ℕ → ℝ) {Γ : ℝ} (hγ : ∀ k : ℕ, |γ k| �
 @[simp]
 theorem lpWeightObsLambda_apply_zero (γ : ℕ → ℝ) {Γ : ℝ} (hγ : ∀ k : ℕ, |γ k| ≤ Γ)
     (x : (lpWeightObsLambda γ hγ).domain) :
-    lpWeightObsLambda γ hγ x 0 = ∑' k : ℕ, (γ k : ℂ) * (x : HeatState1D) k :=
-  mul_one _
+    lpWeightObsLambda γ hγ x 0 = ∑' k : ℕ, (γ k : ℂ) * (x : HeatState1D) k := by
+  change ((∑' k : ℕ, (γ k : ℂ) * (x : HeatState1D) k) • scalarOne) 0 = _
+  simp [scalarOne_apply]
 
 theorem norm_lpWeightObsLambda_le {γ : ℕ → ℝ} {Γ : ℝ} (hγ : ∀ k : ℕ, |γ k| ≤ Γ)
     (x : (lpWeightObsLambda γ hγ).domain) :
@@ -187,8 +188,8 @@ theorem lpWeightControlAdj_apply_zero (m : ℕ → ℝ≥0) {c0 : ℝ} (hc0 : 0 
     (β : ℕ → ℝ) {B_w : ℝ} (hβ : ∀ k : ℕ, |β k| ≤ B_w)
     (phi : ((lpDiagSemigroup m).complexGenerator
       (lpDiagSemigroup_isComplexLinear m)).adjoint.domain) :
-    lpWeightControlAdj m hc0 hm β hβ phi 0 = ∑' k : ℕ, (β k : ℂ) * (phi : HeatState1D) k :=
-  mul_one _
+    lpWeightControlAdj m hc0 hm β hβ phi 0 = ∑' k : ℕ, (β k : ℂ) * (phi : HeatState1D) k := by
+  unfold lpWeightControlAdj; simp [scalarOne_apply]
 
 /-! ### 2. Integral Cauchy–Schwarz and Diagonal Exponential Integral Bounds -/
 
@@ -337,7 +338,7 @@ theorem pSeries_two_summable : Summable fun k : ℕ ↦ ((k : ℝ) ^ 2)⁻¹ := 
 /-! ### 3. Local $L^2(0, t)$ Predicate and Scalar Diagonal Input Map -/
 
 /-- Local square-integrability on `Ioc 0 t`, invariant under a.e. equality on `Ioc 0 t`. -/
-def MemL2Ioc {E : Type*} [NormedAddCommGroup E] (t : ℝ) (u : ℝ → E) : Prop :=
+@[expose] def MemL2Ioc {E : Type*} [NormedAddCommGroup E] (t : ℝ) (u : ℝ → E) : Prop :=
   AEStronglyMeasurable u (volume.restrict (Ioc 0 t)) ∧
     IntegrableOn (fun s ↦ ‖u s‖ ^ 2) (Ioc 0 t) volume
 
@@ -364,7 +365,7 @@ theorem MemL2Ioc.integrableOn {E : Type*} [NormedAddCommGroup E] {t : ℝ} {u : 
   nlinarith [sq_nonneg (‖u s‖ - 1)]
 
 /-- $k$-th coordinate of the scalar boundary input-to-state map at time $t$. -/
-def lpInputMapCoord (m : ℕ → ℝ≥0) (β : ℕ → ℝ) (t : ℝ)
+@[expose] def lpInputMapCoord (m : ℕ → ℝ≥0) (β : ℕ → ℝ) (t : ℝ)
     (u : ℝ → EuclideanSpace ℂ (Fin 1)) (k : ℕ) : ℂ := by
   classical
   exact if 0 < t ∧ MemL2Ioc t u then
@@ -502,7 +503,7 @@ theorem memℓp_lpInputMapCoord {m : ℕ → ℝ≥0} {c0 : ℝ} (hc0 : 0 < c0)
     rw [hzero]; exact zero_memℓp
 
 /-- Scalar boundary input-to-state map $\Phi_t u \in \ell^2(\mathbb{N}; \mathbb{C})$. -/
-def lpInputMap (m : ℕ → ℝ≥0) {c0 : ℝ} (hc0 : 0 < c0)
+@[expose] def lpInputMap (m : ℕ → ℝ≥0) {c0 : ℝ} (hc0 : 0 < c0)
     (hm : ∀ k : ℕ, k ≠ 0 → c0 * ((k : ℝ) ^ 2) ≤ (m k : ℝ))
     (β : ℕ → ℝ) {B_w : ℝ} (hB : 0 ≤ B_w) (hβ : ∀ k : ℕ, |β k| ≤ B_w)
     (t : ℝ) (u : ℝ → EuclideanSpace ℂ (Fin 1)) : HeatState1D :=

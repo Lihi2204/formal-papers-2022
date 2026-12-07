@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Domingos S. P. Salazar, "Lower bound for
-   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v1),
-   https://arxiv.org/abs/2204.00875v1, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
+   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v2),
+   https://arxiv.org/abs/2204.00875v2, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 
 This module defines and analyzes the lower-bound function $B(w) = 2 w \tanh^{-1}(w)$ appearing in
 Domingos S. P. Salazar, *Lower bound for entropy production rate in stochastic systems far from
-equilibrium* (`arXiv:2204.00875v1`), together with its extended-nonnegative variant, logistic
+equilibrium* (`arXiv:2204.00875v2`), together with its extended-nonnegative variant, logistic
 parameterization, first and second derivatives, strict convexity, inverse function $B^{-1}$, and
 tightness comparisons against Pinsker's inequality, the Bretagnolle–Huber inequality, and the
 fourth-order Taylor minorant $2 w^2 + \frac{2}{3} w^4$.
@@ -50,7 +50,7 @@ fourth-order Taylor minorant $2 w^2 + \frac{2}{3} w^4$.
 
 ## Source correspondence
 
-`paper.tex` (`arXiv:2204.00875v1`):
+`paper.tex` (`arXiv:2204.00875v2`):
 * Eqs. (4), (5), (11), (12): `involutionKLBound`, `logisticHalf`,
   `sub_mul_log_div_eq_involutionKLBound`, `strictConvexOn_involutionKLBound_Ioo`,
   `convexOn_involutionKLBound_Ico`.

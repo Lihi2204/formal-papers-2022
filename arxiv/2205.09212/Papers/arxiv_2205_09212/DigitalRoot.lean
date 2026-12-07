@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Marrero and Eduardo J. Acuña T.,
-   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v1),
+   "Primal Conjecture in Matrix E_\phi^9", arXiv:2205.09212 (v2),
    https://arxiv.org/abs/2205.09212 (DOI: 10.5281/zenodo.6595095). Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 
 This module formalizes the foundational arithmetic of Paul Marrero and Eduardo J. Acuña T.,
 *Primal Conjecture in Matrix $E_\phi^9$* (`main.tex`,
-`arXiv:2205.09212v1`), covering the signed base-10 digit sum, the set of primal numbers
+`arXiv:2205.09212v2`), covering the signed base-10 digit sum, the set of primal numbers
 $D = [-9, 9] \cap \mathbb{Z}$, the positive and negative novem digital roots, the total signed
 digital root, the Marrero fixed-point criterion (Theorem M), worked numerical examples, and
 primal congruence classes modulo $9$.
@@ -70,7 +70,7 @@ primal congruence classes modulo $9$.
 
 ## Formalization notes
 
-- In Section 2.2 (line 106 of `arXiv:2205.09212v1`), the existence proof of Theorem M asserts that
+- In Section 2.2 (line 106 of `arXiv:2205.09212v2`), the existence proof of Theorem M asserts that
   $1$ lies in $\{b \mid \phi^k(v) - b = 0\}$ for $k = 1$ and arbitrary $v \in \mathbb{Z}$. For
   $v = 2$, $\phi^1(2) - 1 = 1 \neq 0$, as recorded in `marrero_proof_step_counterexample`. The
   statement of Theorem M itself holds unconditionally and is proved in `marrero_criterion` by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Pachl, "An embedding theorem for
-   uniform measures on topological groups", arXiv:2207.01956 (v2),
+   uniform measures on topological groups", arXiv:2207.01956 (v4),
    https://arxiv.org/abs/2207.01956. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.Metrizable.Uniformity
 
 Foundational properties of uniform measures from Chapter 6 of Jan Pachl, *Uniform Spaces and
 Measures* (2013), used in Section 2.3 and Section 3 of Jan Pachl, *"An embedding theorem for
-uniform measures on topological groups"* (`arXiv:2207.01956v2`, lines 482–495, 621–625, 782–818).
+uniform measures on topological groups"* (`arXiv:2207.01956v4`, lines 482–495, 621–625, 782–818).
 
 ## Main declarations
 - `pointwiseUbTopology`: topology of pointwise convergence on $U_b(X)$.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.16686v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Demyan Yarmoshik, Alexander Rogozin, Oleg. O. Khamisov, Pavel Dvurechensky, and Alexander Gasnikov, *Decentralized convex optimization under affine constraints for power systems control* (`arXiv:2203.16686v1`, submitted 2022-03-30).
 
 ## Source & Attribution

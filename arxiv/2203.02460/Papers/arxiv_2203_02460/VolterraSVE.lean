@@ -33,7 +33,7 @@ driven by a Brownian motion on $[0, T]$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Generic Lipschitz Volterra integral equations used for `\eqref{volterra}` (`L107–111`),
     `\eqref{reformed_error}` (`L422–424`), and `\eqref{prop45}` (`L1621`).
 -/

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Order.Zorn
 This module proves strong soundness and completeness of the Hilbert axiomatizations
 $\mathcal{H}\mathsf{IK_m}(\Sigma, \mathcal{A})$ with respect to bi-relational
 $(\Sigma, \mathcal{A})$-models from Section 2.1 of Tim S. Lyon, *"Nested Sequents for
-Intuitionistic Grammar Logics via Structural Refinement"* (`arXiv:2210.17139v1`), under standard
+Intuitionistic Grammar Logics via Structural Refinement"* (`arXiv:2210.17139v2`), under standard
 Lean axioms.
 
 ## Main declarations

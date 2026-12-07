@@ -22,10 +22,10 @@ import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 /-!
 # Analogue of Peano's Theorem for Nonlocal Multipoint BVPs (`arXiv:2209.08164`, Theorem 3.1)
 
-Complete formalization of Section 3 (, `main.tex:193-433`) of
-`arXiv:2209.08164`, establishing existence on `(a, b)`, membership in the solution space of the
-variational equation `(\ref{var})`, and exact multipoint-integral variational boundary conditions
-for the parameter derivatives of `u(s; x_1, ..., x_k, y_{01}, ..., y_{m_k-1,k}, p, c, d)`:
+Complete formalization of Section 3 (`main.tex:193-433`) of `arXiv:2209.08164v1`,
+establishing existence on `(a, b)`, membership in the solution space of the variational equation
+`(2.1)`, and exact multipoint-integral variational boundary conditions for the
+parameter derivatives of `u(s; x_1, ..., x_k, y_{01}, ..., y_{m_k-1,k}, p, c, d)`:
 - `mainresult_part_a_left` and `mainresult_part_a_last`: Theorem 3.1`(a)` (`main.tex:201-215`)
   for `Y_{rl}(x) = ∂u/∂y_{rl}(x)` (`1 ≤ l ≤ k - 1`) and `Y_{rk}(x) = ∂u/∂y_{rk}(x)`.
 - `mainresult_part_b_left` and `mainresult_part_b_last`: Theorem 3.1`(b)` (`main.tex:217-229`)
@@ -38,7 +38,8 @@ for the parameter derivatives of `u(s; x_1, ..., x_k, y_{01}, ..., y_{m_k-1,k}, 
   `README.md#formalization-notes` and `ErrataWitnesses.lean`).
 - `mainresult_part_e`: Theorem 3.1`(e)` (`main.tex:243-247`) for `P(x) = ∂u/∂p(x)`.
 - `mainresult_joint_witness`: non-degenerate joint instantiation of all hypotheses `(i)–(v)` on
-  `u'' = 0` over `(0, 3)` with `u(1) = 0` and `u(2) + ∫_1^2 u(s) ds = 3`.
+  `u'' = 0` over `(0, 5)` with `0 < x_1 = 1 < x_2 = 2 < c = 3 < d = 4 < 5`, `p = 1`, `u(1) = 0`,
+  and `u(2) + ∫_3^4 u(s) ds = 7`.
 
 ## Main declarations
 
@@ -53,8 +54,8 @@ for the parameter derivatives of `u(s; x_1, ..., x_k, y_{01}, ..., y_{m_k-1,k}, 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.08164`):
-  - Theorem 3.1 (, `main.tex:197-249`):
+- `main.tex` (`arXiv:2209.08164v1`):
+  - Theorem 3.1 (`main.tex:197-249`):
     - Part `(a)` (`main.tex:201-215`): `mainresult_part_a_left`, `mainresult_part_a_last`.
     - Part `(b)` (`main.tex:217-229`): `mainresult_part_b_left`, `mainresult_part_b_last`.
     - Part `(c)` (`main.tex:231-235`): `mainresult_part_c`.
@@ -429,42 +430,127 @@ private lemma bvpSol_curve_variational {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     convert huniq using 1
     ring
 
+private lemma bvp_curve_variational {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
+    (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
+    {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
+    (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b)
+    (hIII : SatisfiesCondIII n f a b)
+    {θ₀ : BVPParam k m} (ht₀ : ∀ j : Fin k, θ₀.1 j ∈ Ioo a b)
+    (hξ₀ : θ₀.2.1 ∈ Ioo a b) (hΔ₀ : θ₀.2.2.1 ∈ Ioo a b)
+    (hIV_nhds : ∀ᶠ q in 𝓝 (θ₀.1, θ₀.2.1, θ₀.2.2.1, θ₀.2.2.2.1),
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2)
+    (hV : SatisfiesCondV n f a b k hk m θ₀.1 θ₀.2.1 θ₀.2.2.1 θ₀.2.2.2.1)
+    {u : BVPParam k m → ℝ → ℝ}
+    (hu_spec : ∀ᶠ θ in 𝓝 θ₀,
+      IsNthOrderODESol n f a b (u θ) ∧
+      SatisfiesBoundaryConds k hk m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ))
+    {θ : ℝ → BVPParam k m} {dθ : BVPParam k m}
+    (hθ0 : θ 0 = θ₀) (hθ_deriv : HasDerivAt θ dθ 0) :
+    let y := u θ₀
+    let w : ℝ → ℝ := fun s ↦ deriv (fun h : ℝ ↦ u (θ h) s) 0
+    (∀ s ∈ Ioo a b, HasDerivAt (fun h : ℝ ↦ u (θ h) s) (w s) 0) ∧
+    IsVariationalSol n f a b y w ∧
+    (∀ j : Fin k, (j : ℕ) < k - 1 → ∀ i : Fin (m j),
+      iteratedDeriv ((i : ℕ) + 1) y (θ₀.1 j) * dθ.1 j +
+        iteratedDeriv (i : ℕ) w (θ₀.1 j) = dθ.2.2.2.2 j i) ∧
+    ∀ i : Fin (m ⟨k - 1, by omega⟩),
+      iteratedDeriv ((i : ℕ) + 1) y (θ₀.1 ⟨k - 1, by omega⟩) * dθ.1 ⟨k - 1, by omega⟩ +
+        iteratedDeriv (i : ℕ) w (θ₀.1 ⟨k - 1, by omega⟩) +
+        θ₀.2.2.2.1 * y θ₀.2.2.1 * dθ.2.2.1 -
+        θ₀.2.2.2.1 * y θ₀.2.1 * dθ.2.1 +
+        (∫ s in θ₀.2.1..θ₀.2.2.1, y s) * dθ.2.2.2.1 +
+        ∫ s in θ₀.2.1..θ₀.2.2.1, θ₀.2.2.2.1 * w s =
+      dθ.2.2.2.2 ⟨k - 1, by omega⟩ i := by
+  intro y w
+  let x₀ : ℝ := θ₀.1 ⟨0, by omega⟩
+  have hx₀ : x₀ ∈ Ioo a b := ht₀ ⟨0, by omega⟩
+  obtain ⟨hy, hy_bc⟩ := hu_spec.self_of_nhds
+  let u_ift := bvpSol hn hk m hm hI hII hIII hx₀ ht₀ hξ₀ hΔ₀ hV (jetVec n y x₀)
+  let w_ift : ℝ → ℝ := fun s ↦ deriv (fun h : ℝ ↦ u_ift (θ h) s) 0
+  obtain ⟨hd_ift, hvar_ift, hint_ift, hlast_ift⟩ :=
+    bvpSol_curve_variational hn hk m hm hI hII hIII hx₀ ht₀ hξ₀ hΔ₀ hV hy hy_bc hθ0 hθ_deriv
+  obtain ⟨_, hu_ift_spec⟩ :=
+    eventually_bvpSol_spec hn hk m hm hI hII hIII hx₀ ht₀ hξ₀ hΔ₀ hV hy hy_bc
+  have hproj_cont : Continuous (fun q : BVPParam k m ↦ (q.1, q.2.1, q.2.2.1, q.2.2.2.1)) :=
+    continuous_fst.prodMk
+      (continuous_snd.fst.prodMk
+        (continuous_snd.snd.fst.prodMk continuous_snd.snd.snd.fst))
+  have hIV_param : ∀ᶠ q in 𝓝 θ₀,
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2.1 :=
+    hproj_cont.continuousAt.eventually hIV_nhds
+  have hu_eq_nhds : ∀ᶠ q in 𝓝 θ₀, EqOn (u q) (u_ift q) (Ioo a b) := by
+    filter_upwards [hu_spec, hu_ift_spec, hIV_param] with q hqu hqift hIVq
+    rw [satisfiesBoundaryConds_iff] at hqu hqift
+    exact hIVq (u q) (u_ift q) hqu.1 hqift.1
+      (fun j hlt i ↦ by rw [hqu.2.1 j hlt i, hqift.2.1 j hlt i])
+      (fun i ↦ by rw [hqu.2.2 i, hqift.2.2 i])
+  have hθ_cont : ContinuousAt θ 0 := hθ_deriv.continuousAt
+  have hu_eq_h : ∀ᶠ h in 𝓝 (0 : ℝ), EqOn (u (θ h)) (u_ift (θ h)) (Ioo a b) := by
+    rw [ContinuousAt, hθ0] at hθ_cont
+    exact hθ_cont.eventually hu_eq_nhds
+  have hev_s : ∀ {s : ℝ}, s ∈ Ioo a b →
+      (fun h : ℝ ↦ u (θ h) s) =ᶠ[𝓝 0] (fun h : ℝ ↦ u_ift (θ h) s) :=
+    fun hs ↦ hu_eq_h.mono fun h hh ↦ hh hs
+  have hw_eq : EqOn w w_ift (Ioo a b) := fun s hs ↦ (hev_s hs).deriv_eq
+  have hw_itd : ∀ (j : Fin k) (i : ℕ),
+      iteratedDeriv i w (θ₀.1 j) = iteratedDeriv i w_ift (θ₀.1 j) := by
+    intro j i
+    have hj := ht₀ j
+    exact ((Filter.eventuallyEq_of_mem (Ioo_mem_nhds hj.1 hj.2) hw_eq).iteratedDeriv i).eq_of_nhds
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro s hs
+    exact ((hd_ift s hs).congr_of_eventuallyEq (hev_s hs)).congr_deriv (hw_eq hs).symm
+  · exact isVariationalSol_congr_var hw_eq.symm hvar_ift
+  · intro j hlt i
+    rw [hw_itd j i]
+    exact hint_ift j hlt i
+  · intro i
+    let j_last : Fin k := ⟨k - 1, by omega⟩
+    have hint_eq : ∫ s in θ₀.2.1..θ₀.2.2.1, θ₀.2.2.2.1 * w s =
+        ∫ s in θ₀.2.1..θ₀.2.2.1, θ₀.2.2.2.1 * w_ift s :=
+      intervalIntegral.integral_congr fun s hs ↦
+        congrArg (θ₀.2.2.2.1 * ·) (hw_eq (ordConnected_Ioo.uIcc_subset hξ₀ hΔ₀ hs))
+    rw [hw_itd j_last i, hint_eq]
+    exact hlast_ift i
+
 end CurveVariational
 
-/-! ### 2. Main Result: Theorem 3.1 (, `main.tex:197-249`) -/
+/-! ### 2. Main Result: Theorem 3.1 (`main.tex:197-249`) -/
 
 section MainTheorem
 
-/-- **Theorem 3.1 Part `(a)` (`1 ≤ l ≤ k - 1`)** (`main.tex:201-208`): for each `l` with
-`(l : ℕ) < k - 1` and `r : Fin (m l)`, `Y_{rl}(s) := ∂u/∂y_{rl}(s)` exists on `(a, b)`, solves
-the variational equation `(\ref{var})` along `y`, and satisfies
-`Y_{rl}^{(i)}(x_j) = 0` (`j < k - 1, j ≠ l`), `Y_{rl}^{(i)}(x_l) = 0` (`i ≠ r`),
+/-- **Theorem 3.1 Part `(a)` (`1 ≤ l ≤ k - 1`)** (`main.tex:201-208`): under Conditions `(i)–(v)`,
+for any local BVP solution family `u` around `(x, c, d, p, y_bc)`, `Y_{rl}(s) := ∂u/∂y_{rl}(s)`
+exists on `(a, b)`, solves the variational equation `(2.1)` along `u (x, c, d, p, y_bc)`, and
+satisfies `Y_{rl}^{(i)}(x_j) = 0` (`j < k - 1, j ≠ l`), `Y_{rl}^{(i)}(x_l) = 0` (`i ≠ r`),
 `Y_{rl}^{(r)}(x_l) = 1`, and `Y_{rl}^{(i)}(x_k) + ∫_c^d p Y_{rl}(s) ds = 0`. -/
 theorem mainresult_part_a_left {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
-    {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}
+    {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
     (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b)
-    (hIII : SatisfiesCondIII n f a b) (hx₀ : x₀ ∈ Ioo a b)
+    (hIII : SatisfiesCondIII n f a b)
     {x : Fin k → ℝ} (hx : ∀ j : Fin k, x j ∈ Ioo a b)
     {c d p : ℝ} (hc : c ∈ Ioo a b) (hd : d ∈ Ioo a b)
+    (hIV_nhds : ∀ᶠ q in 𝓝 (x, c, d, p),
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hV : SatisfiesCondV n f a b k hk m x c d p)
-    {y_bc : BoundaryVec k m} {y : ℝ → ℝ} (hy : IsNthOrderODESol n f a b y)
-    (hy_bc : SatisfiesBoundaryConds k hk m x c d p y_bc y)
+    {y_bc : BoundaryVec k m} {u : BVPParam k m → ℝ → ℝ}
+    (hu_spec : ∀ᶠ θ in 𝓝 (x, c, d, p, y_bc),
+      IsNthOrderODESol n f a b (u θ) ∧
+      SatisfiesBoundaryConds k hk m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ))
     (l : Fin k) (hl : (l : ℕ) < k - 1) (r : Fin (m l)) :
-    let u := bvpSol hn hk m hm hI hII hIII hx₀ (θ₀ := (x, c, d, p, y_bc)) hx hc hd hV
-      (jetVec n y x₀)
     let dy_bc : BoundaryVec k m := fun j i ↦
       if hj : j = l then (if (hj ▸ i) = r then 1 else 0) else 0
     let Y_rl : ℝ → ℝ := fun s ↦ deriv (fun h : ℝ ↦ u (x, c, d, p, y_bc + h • dy_bc) s) 0
     (∀ s ∈ Ioo a b, HasDerivAt (fun h : ℝ ↦ u (x, c, d, p, y_bc + h • dy_bc) s) (Y_rl s) 0) ∧
-    IsVariationalSol n f a b y Y_rl ∧
+    IsVariationalSol n f a b (u (x, c, d, p, y_bc)) Y_rl ∧
     (∀ j : Fin k, (j : ℕ) < k - 1 → j ≠ l → ∀ i : Fin (m j),
       iteratedDeriv (i : ℕ) Y_rl (x j) = 0) ∧
     (∀ i : Fin (m l), i ≠ r → iteratedDeriv (i : ℕ) Y_rl (x l) = 0) ∧
     iteratedDeriv (r : ℕ) Y_rl (x l) = 1 ∧
     ∀ i : Fin (m ⟨k - 1, by omega⟩),
       iteratedDeriv (i : ℕ) Y_rl (x ⟨k - 1, by omega⟩) + ∫ s in c..d, p * Y_rl s = 0 := by
-  intro u dy_bc Y_rl
+  intro dy_bc Y_rl
   let θ : ℝ → BVPParam k m := fun h ↦ (x, c, d, p, y_bc + h • dy_bc)
   let dθ : BVPParam k m := (0, 0, 0, 0, dy_bc)
   let θ₀ : BVPParam k m := (x, c, d, p, y_bc)
@@ -476,9 +562,9 @@ theorem mainresult_part_a_left {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       ((hasDerivAt_const (0 : ℝ) c).prodMk
         ((hasDerivAt_const (0 : ℝ) d).prodMk
           ((hasDerivAt_const (0 : ℝ) p).prodMk h4)))
-  obtain ⟨hd, hvar, hint, hlast⟩ :=
-    bvpSol_curve_variational hn hk m hm hI hII hIII hx₀ hx hc hd hV hy hy_bc hθ0 hθ_deriv
-  refine ⟨hd, hvar, fun j hlt hne i ↦ ?_, fun i hne ↦ ?_, ?_, fun i ↦ ?_⟩
+  obtain ⟨hderiv, hvar, hint, hlast⟩ :=
+    bvp_curve_variational hn hk m hm hI hII hIII hx hc hd hIV_nhds hV hu_spec hθ0 hθ_deriv
+  refine ⟨hderiv, hvar, fun j hlt hne i ↦ ?_, fun i hne ↦ ?_, ?_, fun i ↦ ?_⟩
   · have h1 := hint j hlt i
     simpa [θ₀, dθ, dy_bc, hne] using h1
   · have h1 := hint l hl i
@@ -490,36 +576,39 @@ theorem mainresult_part_a_left {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       have : k - 1 = (l : ℕ) := congrArg Fin.val h; omega
     simpa [θ₀, dθ, dy_bc, hne] using h1
 
-/-- **Theorem 3.1 Part `(a)` (`l = k`)** (`main.tex:210-215`): for each `r : Fin (m ⟨k - 1, _⟩)`,
-`Y_{rk}(s) := ∂u/∂y_{rk}(s)` exists on `(a, b)`, solves the variational equation `(\ref{var})`
-along `y`, and satisfies `Y_{rk}^{(i)}(x_j) = 0` (`j < k - 1`),
+/-- **Theorem 3.1 Part `(a)` (`l = k`)** (`main.tex:210-215`): under Conditions `(i)–(v)`,
+for any local BVP solution family `u` around `(x, c, d, p, y_bc)`, `Y_{rk}(s) := ∂u/∂y_{rk}(s)`
+exists on `(a, b)`, solves the variational equation `(2.1)` along `u (x, c, d, p, y_bc)`, and
+satisfies `Y_{rk}^{(i)}(x_j) = 0` (`j < k - 1`),
 `Y_{rk}^{(i)}(x_k) + ∫_c^d p Y_{rk}(s) ds = 0` (`i ≠ r`), and
 `Y_{rk}^{(r)}(x_k) + ∫_c^d p Y_{rk}(s) ds = 1`. -/
 theorem mainresult_part_a_last {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
-    {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}
+    {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
     (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b)
-    (hIII : SatisfiesCondIII n f a b) (hx₀ : x₀ ∈ Ioo a b)
+    (hIII : SatisfiesCondIII n f a b)
     {x : Fin k → ℝ} (hx : ∀ j : Fin k, x j ∈ Ioo a b)
     {c d p : ℝ} (hc : c ∈ Ioo a b) (hd : d ∈ Ioo a b)
+    (hIV_nhds : ∀ᶠ q in 𝓝 (x, c, d, p),
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hV : SatisfiesCondV n f a b k hk m x c d p)
-    {y_bc : BoundaryVec k m} {y : ℝ → ℝ} (hy : IsNthOrderODESol n f a b y)
-    (hy_bc : SatisfiesBoundaryConds k hk m x c d p y_bc y)
+    {y_bc : BoundaryVec k m} {u : BVPParam k m → ℝ → ℝ}
+    (hu_spec : ∀ᶠ θ in 𝓝 (x, c, d, p, y_bc),
+      IsNthOrderODESol n f a b (u θ) ∧
+      SatisfiesBoundaryConds k hk m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ))
     (r : Fin (m ⟨k - 1, by omega⟩)) :
     let j_last : Fin k := ⟨k - 1, by omega⟩
-    let u := bvpSol hn hk m hm hI hII hIII hx₀ (θ₀ := (x, c, d, p, y_bc)) hx hc hd hV
-      (jetVec n y x₀)
     let dy_bc : BoundaryVec k m := fun j i ↦
       if hj : j = j_last then (if (hj ▸ i) = r then 1 else 0) else 0
     let Y_rk : ℝ → ℝ := fun s ↦ deriv (fun h : ℝ ↦ u (x, c, d, p, y_bc + h • dy_bc) s) 0
     (∀ s ∈ Ioo a b, HasDerivAt (fun h : ℝ ↦ u (x, c, d, p, y_bc + h • dy_bc) s) (Y_rk s) 0) ∧
-    IsVariationalSol n f a b y Y_rk ∧
+    IsVariationalSol n f a b (u (x, c, d, p, y_bc)) Y_rk ∧
     (∀ j : Fin k, (j : ℕ) < k - 1 → ∀ i : Fin (m j),
       iteratedDeriv (i : ℕ) Y_rk (x j) = 0) ∧
     (∀ i : Fin (m j_last), i ≠ r →
       iteratedDeriv (i : ℕ) Y_rk (x j_last) + ∫ s in c..d, p * Y_rk s = 0) ∧
     iteratedDeriv (r : ℕ) Y_rk (x j_last) + ∫ s in c..d, p * Y_rk s = 1 := by
-  intro j_last u dy_bc Y_rk
+  intro j_last dy_bc Y_rk
   let θ : ℝ → BVPParam k m := fun h ↦ (x, c, d, p, y_bc + h • dy_bc)
   let dθ : BVPParam k m := (0, 0, 0, 0, dy_bc)
   let θ₀ : BVPParam k m := (x, c, d, p, y_bc)
@@ -531,9 +620,9 @@ theorem mainresult_part_a_last {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       ((hasDerivAt_const (0 : ℝ) c).prodMk
         ((hasDerivAt_const (0 : ℝ) d).prodMk
           ((hasDerivAt_const (0 : ℝ) p).prodMk h4)))
-  obtain ⟨hd, hvar, hint, hlast⟩ :=
-    bvpSol_curve_variational hn hk m hm hI hII hIII hx₀ hx hc hd hV hy hy_bc hθ0 hθ_deriv
-  refine ⟨hd, hvar, fun j hlt i ↦ ?_, fun i hne ↦ ?_, ?_⟩
+  obtain ⟨hderiv, hvar, hint, hlast⟩ :=
+    bvp_curve_variational hn hk m hm hI hII hIII hx hc hd hIV_nhds hV hu_spec hθ0 hθ_deriv
+  refine ⟨hderiv, hvar, fun j hlt i ↦ ?_, fun i hne ↦ ?_, ?_⟩
   · have h1 := hint j hlt i
     have hne : j ≠ j_last := fun h ↦ by
       have : (j : ℕ) = k - 1 := congrArg Fin.val h; omega
@@ -543,23 +632,27 @@ theorem mainresult_part_a_last {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
   · have h1 := hlast r
     simpa [θ₀, dθ, dy_bc, j_last] using h1
 
-/-- **Theorem 3.1 Part `(b)` (`1 ≤ l ≤ k - 1`)** (`main.tex:217-223`): for each `l` with
-`(l : ℕ) < k - 1`, `X_l(s) := ∂u/∂x_l(s)` exists on `(a, b)`, solves the variational equation
-`(\ref{var})` along `y`, and satisfies `X_l^{(i)}(x_j) = 0` (`j < k - 1, j ≠ l`),
-`X_l^{(i)}(x_l) = -y^{(i+1)}(x_l)`, and `X_l^{(i)}(x_k) + ∫_c^d p X_l(s) ds = 0`. -/
+/-- **Theorem 3.1 Part `(b)` (`1 ≤ l ≤ k - 1`)** (`main.tex:217-223`): under Conditions `(i)–(v)`,
+for any local BVP solution family `u` around `(x, c, d, p, y_bc)`, `X_l(s) := ∂u/∂x_l(s)` exists
+on `(a, b)`, solves the variational equation `(2.1)` along `y := u (x, c, d, p, y_bc)`, and
+satisfies `X_l^{(i)}(x_j) = 0` (`j < k - 1, j ≠ l`), `X_l^{(i)}(x_l) = -y^{(i+1)}(x_l)`, and
+`X_l^{(i)}(x_k) + ∫_c^d p X_l(s) ds = 0`. -/
 theorem mainresult_part_b_left {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
-    {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}
+    {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
     (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b)
-    (hIII : SatisfiesCondIII n f a b) (hx₀ : x₀ ∈ Ioo a b)
+    (hIII : SatisfiesCondIII n f a b)
     {x : Fin k → ℝ} (hx : ∀ j : Fin k, x j ∈ Ioo a b)
     {c d p : ℝ} (hc : c ∈ Ioo a b) (hd : d ∈ Ioo a b)
+    (hIV_nhds : ∀ᶠ q in 𝓝 (x, c, d, p),
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hV : SatisfiesCondV n f a b k hk m x c d p)
-    {y_bc : BoundaryVec k m} {y : ℝ → ℝ} (hy : IsNthOrderODESol n f a b y)
-    (hy_bc : SatisfiesBoundaryConds k hk m x c d p y_bc y)
+    {y_bc : BoundaryVec k m} {u : BVPParam k m → ℝ → ℝ}
+    (hu_spec : ∀ᶠ θ in 𝓝 (x, c, d, p, y_bc),
+      IsNthOrderODESol n f a b (u θ) ∧
+      SatisfiesBoundaryConds k hk m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ))
     (l : Fin k) (hl : (l : ℕ) < k - 1) :
-    let u := bvpSol hn hk m hm hI hII hIII hx₀ (θ₀ := (x, c, d, p, y_bc)) hx hc hd hV
-      (jetVec n y x₀)
+    let y := u (x, c, d, p, y_bc)
     let X_l : ℝ → ℝ := fun s ↦ deriv (fun h : ℝ ↦ u (x + h • Pi.single l 1, c, d, p, y_bc) s) 0
     (∀ s ∈ Ioo a b, HasDerivAt (fun h : ℝ ↦ u (x + h • Pi.single l 1, c, d, p, y_bc) s) (X_l s) 0) ∧
     IsVariationalSol n f a b y X_l ∧
@@ -569,7 +662,7 @@ theorem mainresult_part_b_left {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       iteratedDeriv (i : ℕ) X_l (x l) = -iteratedDeriv ((i : ℕ) + 1) y (x l)) ∧
     ∀ i : Fin (m ⟨k - 1, by omega⟩),
       iteratedDeriv (i : ℕ) X_l (x ⟨k - 1, by omega⟩) + ∫ s in c..d, p * X_l s = 0 := by
-  intro u X_l
+  intro y X_l
   let θ : ℝ → BVPParam k m := fun h ↦ (x + h • Pi.single l 1, c, d, p, y_bc)
   let dθ : BVPParam k m := (Pi.single l 1, 0, 0, 0, 0)
   let θ₀ : BVPParam k m := (x, c, d, p, y_bc)
@@ -581,36 +674,40 @@ theorem mainresult_part_b_left {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       ((hasDerivAt_const (0 : ℝ) c).prodMk
         ((hasDerivAt_const (0 : ℝ) d).prodMk
           ((hasDerivAt_const (0 : ℝ) p).prodMk (hasDerivAt_const (0 : ℝ) y_bc))))
-  obtain ⟨hd, hvar, hint, hlast⟩ :=
-    bvpSol_curve_variational hn hk m hm hI hII hIII hx₀ hx hc hd hV hy hy_bc hθ0 hθ_deriv
-  refine ⟨hd, hvar, fun j hlt hne i ↦ ?_, fun i ↦ ?_, fun i ↦ ?_⟩
+  obtain ⟨hderiv, hvar, hint, hlast⟩ :=
+    bvp_curve_variational hn hk m hm hI hII hIII hx hc hd hIV_nhds hV hu_spec hθ0 hθ_deriv
+  refine ⟨hderiv, hvar, fun j hlt hne i ↦ ?_, fun i ↦ ?_, fun i ↦ ?_⟩
   · have h1 := hint j hlt i
     simpa [θ₀, dθ, Pi.single_apply, hne] using h1
   · have h1 := hint l hl i
-    simp only [θ₀, dθ, Pi.single_apply, ↓reduceIte, mul_one, Pi.zero_apply] at h1
+    simp only [dθ, Pi.single_apply, ↓reduceIte, mul_one, Pi.zero_apply] at h1
     linarith
   · have h1 := hlast i
     have hne : (⟨k - 1, by omega⟩ : Fin k) ≠ l := fun h ↦ by
       have : k - 1 = (l : ℕ) := congrArg Fin.val h; omega
     simpa [θ₀, dθ, Pi.single_apply, hne] using h1
 
-/-- **Theorem 3.1 Part `(b)` (`l = k`)** (`main.tex:225-229`): `X_k(s) := ∂u/∂x_k(s)` exists on
-`(a, b)`, solves the variational equation `(\ref{var})` along `y`, and satisfies
-`X_k^{(i)}(x_j) = 0` (`j < k - 1`) and
+/-- **Theorem 3.1 Part `(b)` (`l = k`)** (`main.tex:225-229`): under Conditions `(i)–(v)`,
+for any local BVP solution family `u` around `(x, c, d, p, y_bc)`, `X_k(s) := ∂u/∂x_k(s)` exists
+on `(a, b)`, solves the variational equation `(2.1)` along `y := u (x, c, d, p, y_bc)`, and
+satisfies `X_k^{(i)}(x_j) = 0` (`j < k - 1`) and
 `X_k^{(i)}(x_k) + ∫_c^d p X_k(s) ds = -y^{(i+1)}(x_k)`. -/
 theorem mainresult_part_b_last {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
-    {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}
+    {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
     (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b)
-    (hIII : SatisfiesCondIII n f a b) (hx₀ : x₀ ∈ Ioo a b)
+    (hIII : SatisfiesCondIII n f a b)
     {x : Fin k → ℝ} (hx : ∀ j : Fin k, x j ∈ Ioo a b)
     {c d p : ℝ} (hc : c ∈ Ioo a b) (hd : d ∈ Ioo a b)
+    (hIV_nhds : ∀ᶠ q in 𝓝 (x, c, d, p),
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hV : SatisfiesCondV n f a b k hk m x c d p)
-    {y_bc : BoundaryVec k m} {y : ℝ → ℝ} (hy : IsNthOrderODESol n f a b y)
-    (hy_bc : SatisfiesBoundaryConds k hk m x c d p y_bc y) :
+    {y_bc : BoundaryVec k m} {u : BVPParam k m → ℝ → ℝ}
+    (hu_spec : ∀ᶠ θ in 𝓝 (x, c, d, p, y_bc),
+      IsNthOrderODESol n f a b (u θ) ∧
+      SatisfiesBoundaryConds k hk m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ)) :
     let j_last : Fin k := ⟨k - 1, by omega⟩
-    let u := bvpSol hn hk m hm hI hII hIII hx₀ (θ₀ := (x, c, d, p, y_bc)) hx hc hd hV
-      (jetVec n y x₀)
+    let y := u (x, c, d, p, y_bc)
     let X_k : ℝ → ℝ := fun s ↦
       deriv (fun h : ℝ ↦ u (x + h • Pi.single j_last 1, c, d, p, y_bc) s) 0
     (∀ s ∈ Ioo a b,
@@ -621,7 +718,7 @@ theorem mainresult_part_b_last {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     ∀ i : Fin (m j_last),
       iteratedDeriv (i : ℕ) X_k (x j_last) + ∫ s in c..d, p * X_k s =
         -iteratedDeriv ((i : ℕ) + 1) y (x j_last) := by
-  intro j_last u X_k
+  intro j_last y X_k
   let θ : ℝ → BVPParam k m := fun h ↦ (x + h • Pi.single j_last 1, c, d, p, y_bc)
   let dθ : BVPParam k m := (Pi.single j_last 1, 0, 0, 0, 0)
   let θ₀ : BVPParam k m := (x, c, d, p, y_bc)
@@ -634,34 +731,38 @@ theorem mainresult_part_b_last {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       ((hasDerivAt_const (0 : ℝ) c).prodMk
         ((hasDerivAt_const (0 : ℝ) d).prodMk
           ((hasDerivAt_const (0 : ℝ) p).prodMk (hasDerivAt_const (0 : ℝ) y_bc))))
-  obtain ⟨hd, hvar, hint, hlast⟩ :=
-    bvpSol_curve_variational hn hk m hm hI hII hIII hx₀ hx hc hd hV hy hy_bc hθ0 hθ_deriv
-  refine ⟨hd, hvar, fun j hlt i ↦ ?_, fun i ↦ ?_⟩
+  obtain ⟨hderiv, hvar, hint, hlast⟩ :=
+    bvp_curve_variational hn hk m hm hI hII hIII hx hc hd hIV_nhds hV hu_spec hθ0 hθ_deriv
+  refine ⟨hderiv, hvar, fun j hlt i ↦ ?_, fun i ↦ ?_⟩
   · have h1 := hint j hlt i
     have hne : j ≠ j_last := fun h ↦ by
       have : (j : ℕ) = k - 1 := congrArg Fin.val h; omega
     simpa [θ₀, dθ, Pi.single_apply, hne] using h1
   · have h1 := hlast i
-    simp only [θ₀, dθ, j_last, Pi.single_apply, ↓reduceIte, mul_one, mul_zero, sub_zero,
+    simp only [dθ, j_last, Pi.single_apply, ↓reduceIte, mul_one, mul_zero, sub_zero,
       add_zero, Pi.zero_apply] at h1
     linarith
 
-/-- **Theorem 3.1 Part `(c)`** (`main.tex:231-235`): `C(s) := ∂u/∂c(s)` exists on `(a, b)`,
-solves the variational equation `(\ref{var})` along `y`, and satisfies `C^{(i)}(x_j) = 0`
-(`j < k - 1`) and `C^{(i)}(x_k) + ∫_c^d p C(s) ds = p y(c)` (correcting the `-p u(c)` sign
-slip in `main.tex:234`; see `ErrataWitnesses.erratum4_integral_limit_sign_counterexample`). -/
+/-- **Theorem 3.1 Part `(c)`** (`main.tex:231-235`): under Conditions `(i)–(v)`, for any local BVP
+solution family `u` around `(x, c, d, p, y_bc)`, `C(s) := ∂u/∂c(s)` exists on `(a, b)`, solves the
+variational equation `(2.1)` along `y := u (x, c, d, p, y_bc)`, and satisfies `C^{(i)}(x_j) = 0`
+(`j < k - 1`) and `C^{(i)}(x_k) + ∫_c^d p C(s) ds = p y(c)` (correcting the `-p u(c)` sign slip
+in `main.tex:234`; see `ErrataWitnesses.erratum4_integral_limit_sign_counterexample`). -/
 theorem mainresult_part_c {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
-    {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}
+    {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
     (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b)
-    (hIII : SatisfiesCondIII n f a b) (hx₀ : x₀ ∈ Ioo a b)
+    (hIII : SatisfiesCondIII n f a b)
     {x : Fin k → ℝ} (hx : ∀ j : Fin k, x j ∈ Ioo a b)
     {c d p : ℝ} (hc : c ∈ Ioo a b) (hd : d ∈ Ioo a b)
+    (hIV_nhds : ∀ᶠ q in 𝓝 (x, c, d, p),
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hV : SatisfiesCondV n f a b k hk m x c d p)
-    {y_bc : BoundaryVec k m} {y : ℝ → ℝ} (hy : IsNthOrderODESol n f a b y)
-    (hy_bc : SatisfiesBoundaryConds k hk m x c d p y_bc y) :
-    let u := bvpSol hn hk m hm hI hII hIII hx₀ (θ₀ := (x, c, d, p, y_bc)) hx hc hd hV
-      (jetVec n y x₀)
+    {y_bc : BoundaryVec k m} {u : BVPParam k m → ℝ → ℝ}
+    (hu_spec : ∀ᶠ θ in 𝓝 (x, c, d, p, y_bc),
+      IsNthOrderODESol n f a b (u θ) ∧
+      SatisfiesBoundaryConds k hk m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ)) :
+    let y := u (x, c, d, p, y_bc)
     let C : ℝ → ℝ := fun s ↦ deriv (fun h : ℝ ↦ u (x, c + h, d, p, y_bc) s) 0
     (∀ s ∈ Ioo a b, HasDerivAt (fun h : ℝ ↦ u (x, c + h, d, p, y_bc) s) (C s) 0) ∧
     IsVariationalSol n f a b y C ∧
@@ -669,7 +770,7 @@ theorem mainresult_part_c {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       iteratedDeriv (i : ℕ) C (x j) = 0) ∧
     ∀ i : Fin (m ⟨k - 1, by omega⟩),
       iteratedDeriv (i : ℕ) C (x ⟨k - 1, by omega⟩) + ∫ s in c..d, p * C s = p * y c := by
-  intro u C
+  intro y C
   let θ : ℝ → BVPParam k m := fun h ↦ (x, c + h, d, p, y_bc)
   let dθ : BVPParam k m := (0, 1, 0, 0, 0)
   let θ₀ : BVPParam k m := (x, c, d, p, y_bc)
@@ -680,31 +781,35 @@ theorem mainresult_part_c {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     exact (hasDerivAt_const (0 : ℝ) x).prodMk
       (h1.prodMk ((hasDerivAt_const (0 : ℝ) d).prodMk
         ((hasDerivAt_const (0 : ℝ) p).prodMk (hasDerivAt_const (0 : ℝ) y_bc))))
-  obtain ⟨hd, hvar, hint, hlast⟩ :=
-    bvpSol_curve_variational hn hk m hm hI hII hIII hx₀ hx hc hd hV hy hy_bc hθ0 hθ_deriv
-  refine ⟨hd, hvar, fun j hlt i ↦ ?_, fun i ↦ ?_⟩
+  obtain ⟨hderiv, hvar, hint, hlast⟩ :=
+    bvp_curve_variational hn hk m hm hI hII hIII hx hc hd hIV_nhds hV hu_spec hθ0 hθ_deriv
+  refine ⟨hderiv, hvar, fun j hlt i ↦ ?_, fun i ↦ ?_⟩
   · have h1 := hint j hlt i
     simpa [θ₀, dθ] using h1
   · have h1 := hlast i
-    simp only [θ₀, dθ, Pi.zero_apply, mul_zero, zero_add, mul_one, add_zero] at h1
+    simp only [dθ, Pi.zero_apply, mul_zero, zero_add, mul_one, add_zero] at h1
     linarith
 
-/-- **Theorem 3.1 Part `(d)`** (`main.tex:237-241`): `D(s) := ∂u/∂d(s)` exists on `(a, b)`,
-solves the variational equation `(\ref{var})` along `y`, and satisfies `D^{(i)}(x_j) = 0`
+/-- **Theorem 3.1 Part `(d)`** (`main.tex:237-241`): under Conditions `(i)–(v)`, for any local BVP
+solution family `u` around `(x, c, d, p, y_bc)`, `D(s) := ∂u/∂d(s)` exists on `(a, b)`, solves the
+variational equation `(2.1)` along `y := u (x, c, d, p, y_bc)`, and satisfies `D^{(i)}(x_j) = 0`
 (`j < k - 1`) and `D^{(i)}(x_k) + ∫_c^d p D(s) ds = -p y(d)` (correcting the `+p u(d)` sign
 slip in `main.tex:240`; see `ErrataWitnesses.erratum4_integral_limit_sign_counterexample`). -/
 theorem mainresult_part_d {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
-    {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}
+    {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
     (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b)
-    (hIII : SatisfiesCondIII n f a b) (hx₀ : x₀ ∈ Ioo a b)
+    (hIII : SatisfiesCondIII n f a b)
     {x : Fin k → ℝ} (hx : ∀ j : Fin k, x j ∈ Ioo a b)
     {c d p : ℝ} (hc : c ∈ Ioo a b) (hd : d ∈ Ioo a b)
+    (hIV_nhds : ∀ᶠ q in 𝓝 (x, c, d, p),
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hV : SatisfiesCondV n f a b k hk m x c d p)
-    {y_bc : BoundaryVec k m} {y : ℝ → ℝ} (hy : IsNthOrderODESol n f a b y)
-    (hy_bc : SatisfiesBoundaryConds k hk m x c d p y_bc y) :
-    let u := bvpSol hn hk m hm hI hII hIII hx₀ (θ₀ := (x, c, d, p, y_bc)) hx hc hd hV
-      (jetVec n y x₀)
+    {y_bc : BoundaryVec k m} {u : BVPParam k m → ℝ → ℝ}
+    (hu_spec : ∀ᶠ θ in 𝓝 (x, c, d, p, y_bc),
+      IsNthOrderODESol n f a b (u θ) ∧
+      SatisfiesBoundaryConds k hk m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ)) :
+    let y := u (x, c, d, p, y_bc)
     let D : ℝ → ℝ := fun s ↦ deriv (fun h : ℝ ↦ u (x, c, d + h, p, y_bc) s) 0
     (∀ s ∈ Ioo a b, HasDerivAt (fun h : ℝ ↦ u (x, c, d + h, p, y_bc) s) (D s) 0) ∧
     IsVariationalSol n f a b y D ∧
@@ -712,7 +817,7 @@ theorem mainresult_part_d {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       iteratedDeriv (i : ℕ) D (x j) = 0) ∧
     ∀ i : Fin (m ⟨k - 1, by omega⟩),
       iteratedDeriv (i : ℕ) D (x ⟨k - 1, by omega⟩) + ∫ s in c..d, p * D s = -(p * y d) := by
-  intro u D
+  intro y D
   let θ : ℝ → BVPParam k m := fun h ↦ (x, c, d + h, p, y_bc)
   let dθ : BVPParam k m := (0, 0, 1, 0, 0)
   let θ₀ : BVPParam k m := (x, c, d, p, y_bc)
@@ -723,30 +828,34 @@ theorem mainresult_part_d {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     exact (hasDerivAt_const (0 : ℝ) x).prodMk
       ((hasDerivAt_const (0 : ℝ) c).prodMk
         (h2.prodMk ((hasDerivAt_const (0 : ℝ) p).prodMk (hasDerivAt_const (0 : ℝ) y_bc))))
-  obtain ⟨hd, hvar, hint, hlast⟩ :=
-    bvpSol_curve_variational hn hk m hm hI hII hIII hx₀ hx hc hd hV hy hy_bc hθ0 hθ_deriv
-  refine ⟨hd, hvar, fun j hlt i ↦ ?_, fun i ↦ ?_⟩
+  obtain ⟨hderiv, hvar, hint, hlast⟩ :=
+    bvp_curve_variational hn hk m hm hI hII hIII hx hc hd hIV_nhds hV hu_spec hθ0 hθ_deriv
+  refine ⟨hderiv, hvar, fun j hlt i ↦ ?_, fun i ↦ ?_⟩
   · have h1 := hint j hlt i
     simpa [θ₀, dθ] using h1
   · have h1 := hlast i
-    simp only [θ₀, dθ, Pi.zero_apply, mul_zero, zero_add, mul_one, sub_zero, add_zero] at h1
+    simp only [dθ, Pi.zero_apply, mul_zero, zero_add, mul_one, sub_zero, add_zero] at h1
     linarith
 
-/-- **Theorem 3.1 Part `(e)`** (`main.tex:243-247`): `P(s) := ∂u/∂p(s)` exists on `(a, b)`,
-solves the variational equation `(\ref{var})` along `y`, and satisfies `P^{(i)}(x_j) = 0`
+/-- **Theorem 3.1 Part `(e)`** (`main.tex:243-247`): under Conditions `(i)–(v)`, for any local BVP
+solution family `u` around `(x, c, d, p, y_bc)`, `P(s) := ∂u/∂p(s)` exists on `(a, b)`, solves the
+variational equation `(2.1)` along `y := u (x, c, d, p, y_bc)`, and satisfies `P^{(i)}(x_j) = 0`
 (`j < k - 1`) and `P^{(i)}(x_k) + ∫_c^d p P(s) ds = -∫_c^d y(s) ds`. -/
 theorem mainresult_part_e {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     (m : Fin k → ℕ) (hm : ∑ j : Fin k, m j = n)
-    {f : ℝ → (Fin n → ℝ) → ℝ} {a b x₀ : ℝ}
+    {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
     (hI : SatisfiesCondI n f a b) (hII : SatisfiesCondII n f a b)
-    (hIII : SatisfiesCondIII n f a b) (hx₀ : x₀ ∈ Ioo a b)
+    (hIII : SatisfiesCondIII n f a b)
     {x : Fin k → ℝ} (hx : ∀ j : Fin k, x j ∈ Ioo a b)
     {c d p : ℝ} (hc : c ∈ Ioo a b) (hd : d ∈ Ioo a b)
+    (hIV_nhds : ∀ᶠ q in 𝓝 (x, c, d, p),
+      SatisfiesCondIV n f a b k hk m q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hV : SatisfiesCondV n f a b k hk m x c d p)
-    {y_bc : BoundaryVec k m} {y : ℝ → ℝ} (hy : IsNthOrderODESol n f a b y)
-    (hy_bc : SatisfiesBoundaryConds k hk m x c d p y_bc y) :
-    let u := bvpSol hn hk m hm hI hII hIII hx₀ (θ₀ := (x, c, d, p, y_bc)) hx hc hd hV
-      (jetVec n y x₀)
+    {y_bc : BoundaryVec k m} {u : BVPParam k m → ℝ → ℝ}
+    (hu_spec : ∀ᶠ θ in 𝓝 (x, c, d, p, y_bc),
+      IsNthOrderODESol n f a b (u θ) ∧
+      SatisfiesBoundaryConds k hk m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ)) :
+    let y := u (x, c, d, p, y_bc)
     let P : ℝ → ℝ := fun s ↦ deriv (fun h : ℝ ↦ u (x, c, d, p + h, y_bc) s) 0
     (∀ s ∈ Ioo a b, HasDerivAt (fun h : ℝ ↦ u (x, c, d, p + h, y_bc) s) (P s) 0) ∧
     IsVariationalSol n f a b y P ∧
@@ -755,7 +864,7 @@ theorem mainresult_part_e {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     ∀ i : Fin (m ⟨k - 1, by omega⟩),
       iteratedDeriv (i : ℕ) P (x ⟨k - 1, by omega⟩) + ∫ s in c..d, p * P s =
         -∫ s in c..d, y s := by
-  intro u P
+  intro y P
   let θ : ℝ → BVPParam k m := fun h ↦ (x, c, d, p + h, y_bc)
   let dθ : BVPParam k m := (0, 0, 0, 1, 0)
   let θ₀ : BVPParam k m := (x, c, d, p, y_bc)
@@ -767,13 +876,13 @@ theorem mainresult_part_e {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
       ((hasDerivAt_const (0 : ℝ) c).prodMk
         ((hasDerivAt_const (0 : ℝ) d).prodMk
           (h3.prodMk (hasDerivAt_const (0 : ℝ) y_bc))))
-  obtain ⟨hd, hvar, hint, hlast⟩ :=
-    bvpSol_curve_variational hn hk m hm hI hII hIII hx₀ hx hc hd hV hy hy_bc hθ0 hθ_deriv
-  refine ⟨hd, hvar, fun j hlt i ↦ ?_, fun i ↦ ?_⟩
+  obtain ⟨hderiv, hvar, hint, hlast⟩ :=
+    bvp_curve_variational hn hk m hm hI hII hIII hx hc hd hIV_nhds hV hu_spec hθ0 hθ_deriv
+  refine ⟨hderiv, hvar, fun j hlt i ↦ ?_, fun i ↦ ?_⟩
   · have h1 := hint j hlt i
     simpa [θ₀, dθ] using h1
   · have h1 := hlast i
-    simp only [θ₀, dθ, Pi.zero_apply, mul_zero, zero_add, sub_zero, mul_one] at h1
+    simp only [dθ, Pi.zero_apply, mul_zero, zero_add, sub_zero, mul_one] at h1
     linarith
 
 end MainTheorem
@@ -782,29 +891,39 @@ end MainTheorem
 
 section NonVacuity
 
-/-- **Joint non-vacuity witness** for Theorem 3.1: on `(a, b) = (0, 3)` with `n = 2`, `k = 2`,
-`m = (1, 1)`, `u'' = 0`, `x = (1, 2)`, `c = 1`, `d = 2`, `p = 1`, and boundary values
-`(y_{01}, y_{02}) = (0, 3)`, all hypotheses `(i)–(v)` hold simultaneously on the nontrivial BVP
-solution `y(s) = 2(s - 1)`, and `mainresult_part_a_last` produces the variational sensitivity
-`Y_{0,2}(s) = ∂u/∂y_{0,2}(s)` satisfying `Y_{0,2}'' = 0`, `Y_{0,2}(1) = 0`, and
-`Y_{0,2}(2) + ∫_1^2 Y_{0,2}(s) ds = 1`. -/
+/-- **Joint non-vacuity witness** for Theorem 3.1: on `(a, b) = (0, 5)` with `n = 2`, `k = 2`,
+`m = (1, 1)`, `u'' = 0`, `x = (1, 2)`, `c = 3`, `d = 4`, `p = 1` (strictly satisfying
+`a < x_1 < x_2 < c < d < b`), and boundary values `(y_{01}, y_{02}) = (0, 7)`, all hypotheses
+`(i)–(v)` hold simultaneously on the nontrivial BVP solution `y(s) = 2(s - 1)` together with a
+local BVP solution family `u` around `(x, 3, 4, 1, y_bc)`. -/
 theorem mainresult_joint_witness :
     let m : Fin 2 → ℕ := fun _ ↦ 1
     let f : ℝ → (Fin 2 → ℝ) → ℝ := fun _ _ ↦ 0
     let x : Fin 2 → ℝ := ![1, 2]
-    let y_bc : BoundaryVec 2 m := fun j _ ↦ if (j : ℕ) = 0 then 0 else 3
+    let y_bc : BoundaryVec 2 m := fun j _ ↦ if (j : ℕ) = 0 then 0 else 7
     let y : ℝ → ℝ := fun s ↦ 2 * (s - 1)
-    SatisfiesCondI 2 f 0 3 ∧
-    SatisfiesCondII 2 f 0 3 ∧
-    SatisfiesCondIII 2 f 0 3 ∧
-    SatisfiesCondV 2 f 0 3 2 le_rfl m x 1 2 1 ∧
-    IsNthOrderODESol 2 f 0 3 y ∧
-    SatisfiesBoundaryConds 2 le_rfl m x 1 2 1 y_bc y := by
+    ((0 : ℝ) < x 0 ∧ x 0 < x 1 ∧ x 1 < 3 ∧ (3 : ℝ) < 4 ∧ (4 : ℝ) < 5) ∧
+    SatisfiesCondI 2 f 0 5 ∧
+    SatisfiesCondII 2 f 0 5 ∧
+    SatisfiesCondIII 2 f 0 5 ∧
+    (∀ᶠ q : (Fin 2 → ℝ) × ℝ × ℝ × ℝ in 𝓝 (x, 3, 4, 1),
+      SatisfiesCondIV 2 f 0 5 2 le_rfl m q.1 q.2.1 q.2.2.1 q.2.2.2) ∧
+    SatisfiesCondV 2 f 0 5 2 le_rfl m x 3 4 1 ∧
+    IsNthOrderODESol 2 f 0 5 y ∧
+    SatisfiesBoundaryConds 2 le_rfl m x 3 4 1 y_bc y ∧
+    ∃ u : BVPParam 2 m → ℝ → ℝ,
+      (∀ᶠ θ in 𝓝 (x, 3, 4, 1, y_bc),
+        IsNthOrderODESol 2 f 0 5 (u θ) ∧
+        SatisfiesBoundaryConds 2 le_rfl m θ.1 θ.2.1 θ.2.2.1 θ.2.2.2.1 θ.2.2.2.2 (u θ)) ∧
+      EqOn (u (x, 3, 4, 1, y_bc)) y (Ioo 0 5) := by
   intro m f x y_bc y
-  have hI : SatisfiesCondI 2 f 0 3 := continuousOn_const
-  have hII : SatisfiesCondII 2 f 0 3 :=
+  have hord : (0 : ℝ) < x 0 ∧ x 0 < x 1 ∧ x 1 < 3 ∧ (3 : ℝ) < 4 ∧ (4 : ℝ) < 5 := by
+    simp only [x, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    norm_num
+  have hI : SatisfiesCondI 2 f 0 5 := continuousOn_const
+  have hII : SatisfiesCondII 2 f 0 5 :=
     ⟨fun _ _ _ ↦ 0, fun _ ↦ continuousOn_const, fun _ _ _ v ↦ hasDerivAt_const (v _) 0⟩
-  have hIII : SatisfiesCondIII 2 f 0 3 := by
+  have hIII : SatisfiesCondIII 2 f 0 5 := by
     intro t₀ _ γ
     let sol : ℝ → ℝ := fun s ↦ γ 0 + γ 1 * (s - t₀)
     have hd1 : deriv sol = fun _ ↦ γ 1 := by
@@ -820,80 +939,128 @@ theorem mainresult_joint_witness :
       fin_cases i
       · simp [jetVec_apply, sol]
       · simp [jetVec_apply, iteratedDeriv_one, hd1]
-  have hV : SatisfiesCondV 2 f 0 3 2 le_rfl m x 1 2 1 := by
-    intro _ w _ hw_var hw_bc
-    rw [isVariationalSol_iff] at hw_var
-    rw [satisfiesBoundaryConds_iff] at hw_bc
-    have hpdf0 : ∀ (i : Fin 2) (s : ℝ) (v : Fin 2 → ℝ), partialDerivF 2 f i s v = 0 := by
-      intro i s v
-      simp [partialDerivF_def, f]
-    have hw_ode : IsNthOrderODESol 2 f 0 3 w := by
-      rw [isNthOrderODESol_iff]
-      refine ⟨hw_var.1, fun s hs ↦ ?_⟩
-      rw [hw_var.2 s hs]
-      simp [f, hpdf0]
-    let w_lin : ℝ → ℝ := fun s ↦ w 1 + deriv w 1 * (s - 1)
-    have hd_lin : deriv w_lin = fun _ ↦ deriv w 1 := by
+  have hlin_sol : ∀ {w : ℝ → ℝ}, IsNthOrderODESol 2 f 0 5 w → ∀ t₀ ∈ Ioo (0 : ℝ) 5,
+      EqOn w (fun s ↦ w t₀ + deriv w t₀ * (s - t₀)) (Ioo 0 5) := by
+    intro w hw t₀ ht₀
+    let w_lin : ℝ → ℝ := fun s ↦ w t₀ + deriv w t₀ * (s - t₀)
+    have hd_lin : deriv w_lin = fun _ ↦ deriv w t₀ := by
       ext s
       simp [w_lin]
-    have hw_lin_ode : IsNthOrderODESol 2 f 0 3 w_lin := by
+    have hw_lin_ode : IsNthOrderODESol 2 f 0 5 w_lin := by
       rw [isNthOrderODESol_iff]
       refine ⟨contDiffOn_const.add (contDiffOn_const.mul (contDiffOn_id.sub contDiffOn_const)),
         fun s _ ↦ ?_⟩
       rw [iteratedDeriv_succ, iteratedDeriv_one, hd_lin, deriv_const]
-    have hjet_eq : jetVec 2 w_lin 1 = jetVec 2 w 1 := by
+    have hjet_eq : jetVec 2 w_lin t₀ = jetVec 2 w t₀ := by
       ext i
       fin_cases i
       · simp [jetVec_apply, w_lin]
       · simp [jetVec_apply, iteratedDeriv_one, hd_lin]
-    have hx1 : (1 : ℝ) ∈ Ioo (0 : ℝ) 3 := by norm_num
-    have hw_eq_lin : EqOn w w_lin (Ioo 0 3) := by
+    intro s hs
+    change w s = w_lin s
+    rw [eqOn_ivpSol_of_isNthOrderODESol hI hII hIII ht₀ hw hs,
+      eqOn_ivpSol_of_isNthOrderODESol hI hII hIII ht₀ hw_lin_ode hs, hjet_eq]
+  let detFn : (Fin 2 → ℝ) × ℝ × ℝ × ℝ → ℝ := fun q ↦
+    (q.1 1 - q.1 0) + q.2.2.2 * (((q.2.2.1 - q.1 0) ^ 2 - (q.2.1 - q.1 0) ^ 2) / 2)
+  have hdet_cont : Continuous detFn := by
+    dsimp only [detFn]
+    fun_prop
+  have hdet_at : detFn (x, 3, 4, 1) = 7 / 2 := by
+    simp only [detFn, x, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    norm_num
+  have hdet_pos : ∀ᶠ q in 𝓝 (x, 3, 4, 1), 0 < detFn q :=
+    hdet_cont.continuousAt.eventually (by rw [hdet_at]; exact Ioi_mem_nhds (by norm_num))
+  have ht0_mem : ∀ᶠ q : (Fin 2 → ℝ) × ℝ × ℝ × ℝ in 𝓝 (x, 3, 4, 1), q.1 0 ∈ Ioo (0 : ℝ) 5 :=
+    ((continuous_apply 0).comp continuous_fst).continuousAt.eventually
+      (Ioo_mem_nhds (by simp [x]) (by simp [x]))
+  have ht1_mem : ∀ᶠ q : (Fin 2 → ℝ) × ℝ × ℝ × ℝ in 𝓝 (x, 3, 4, 1), q.1 1 ∈ Ioo (0 : ℝ) 5 :=
+    ((continuous_apply 1).comp continuous_fst).continuousAt.eventually
+      (Ioo_mem_nhds (by simp [x]) (by simp [x]; norm_num))
+  have hξ_mem : ∀ᶠ q : (Fin 2 → ℝ) × ℝ × ℝ × ℝ in 𝓝 (x, 3, 4, 1), q.2.1 ∈ Ioo (0 : ℝ) 5 :=
+    continuous_snd.fst.continuousAt.eventually (Ioo_mem_nhds (by norm_num) (by norm_num))
+  have hΔ_mem : ∀ᶠ q : (Fin 2 → ℝ) × ℝ × ℝ × ℝ in 𝓝 (x, 3, 4, 1), q.2.2.1 ∈ Ioo (0 : ℝ) 5 :=
+    continuous_snd.snd.fst.continuousAt.eventually (Ioo_mem_nhds (by norm_num) (by norm_num))
+  have hIV_nhds : ∀ᶠ q : (Fin 2 → ℝ) × ℝ × ℝ × ℝ in 𝓝 (x, 3, 4, 1),
+      SatisfiesCondIV 2 f 0 5 2 le_rfl m q.1 q.2.1 q.2.2.1 q.2.2.2 := by
+    filter_upwards [hdet_pos, ht0_mem, ht1_mem, hξ_mem, hΔ_mem] with q hdet hq0 hq1 hξ hΔ
+    intro y₁ y₂ hy₁ hy₂ h0 h1
+    have hy₁_lin := hlin_sol hy₁ (q.1 0) hq0
+    have hy₂_lin := hlin_sol hy₂ (q.1 0) hq0
+    have hy12_0 : y₁ (q.1 0) = y₂ (q.1 0) := by simpa using h0 0 (by decide) 0
+    have hy12_1 : y₁ (q.1 1) + ∫ s in q.2.1..q.2.2.1, q.2.2.2 * y₁ s =
+        y₂ (q.1 1) + ∫ s in q.2.1..q.2.2.1, q.2.2.2 * y₂ s := by
+      simpa using h1 0
+    let slope : ℝ := deriv y₁ (q.1 0) - deriv y₂ (q.1 0)
+    have h_diff_ode : ∀ s ∈ Ioo (0 : ℝ) 5, y₁ s - y₂ s = slope * (s - q.1 0) := by
       intro s hs
-      rw [eqOn_ivpSol_of_isNthOrderODESol hI hII hIII hx1 hw_ode hs,
-        eqOn_ivpSol_of_isNthOrderODESol hI hII hIII hx1 hw_lin_ode hs, hjet_eq]
-    have hw1 : w 1 = 0 := by
-      have h0 := hw_bc.1 0 (by decide) 0
-      simpa [x] using h0
-    have hw2_int : w 2 + ∫ s in (1 : ℝ)..2, 1 * w s = 0 := by
-      have h1 := hw_bc.2 0
-      simpa [x] using h1
-    have hw2 : w 2 = deriv w 1 := by
-      have hmem2 : (2 : ℝ) ∈ Ioo (0 : ℝ) 3 := by norm_num
-      rw [hw_eq_lin hmem2]
-      simp only [w_lin, hw1]
-      ring
-    have hint_w : ∫ s in (1 : ℝ)..2, 1 * w s = deriv w 1 / 2 := by
-      have hcongr : ∫ s in (1 : ℝ)..2, 1 * w s = ∫ s in (1 : ℝ)..2, deriv w 1 * (s - 1) := by
+      rw [hy₁_lin hs, hy₂_lin hs, hy12_0]
+      dsimp only [slope]; ring
+    have h_diff_1 : y₁ (q.1 1) - y₂ (q.1 1) = slope * (q.1 1 - q.1 0) := h_diff_ode _ hq1
+    have hi1 : IntervalIntegrable (fun s ↦ q.2.2.2 * y₁ s) volume q.2.1 q.2.2.1 :=
+      (continuousOn_const.mul (hy₁.1.continuousOn.mono
+        (ordConnected_Ioo.uIcc_subset hξ hΔ))).intervalIntegrable
+    have hi2 : IntervalIntegrable (fun s ↦ q.2.2.2 * y₂ s) volume q.2.1 q.2.2.1 :=
+      (continuousOn_const.mul (hy₂.1.continuousOn.mono
+        (ordConnected_Ioo.uIcc_subset hξ hΔ))).intervalIntegrable
+    have h_diff_int : (∫ s in q.2.1..q.2.2.1, q.2.2.2 * y₁ s) -
+        (∫ s in q.2.1..q.2.2.1, q.2.2.2 * y₂ s) =
+        slope * (q.2.2.2 * (((q.2.2.1 - q.1 0) ^ 2 - (q.2.1 - q.1 0) ^ 2) / 2)) := by
+      rw [← intervalIntegral.integral_sub hi1 hi2]
+      have hcongr : ∫ s in q.2.1..q.2.2.1, (q.2.2.2 * y₁ s - q.2.2.2 * y₂ s) =
+          ∫ s in q.2.1..q.2.2.1, slope * q.2.2.2 * (s - q.1 0) := by
         refine intervalIntegral.integral_congr fun s hs ↦ ?_
-        rw [uIcc_of_le (by norm_num : (1 : ℝ) ≤ 2)] at hs
-        have hmem : s ∈ Ioo (0 : ℝ) 3 := ⟨by linarith [hs.1], by linarith [hs.2]⟩
-        rw [one_mul, hw_eq_lin hmem]
-        simp [w_lin, hw1]
+        have hsub : y₁ s - y₂ s = slope * (s - q.1 0) :=
+          h_diff_ode s (ordConnected_Ioo.uIcc_subset hξ hΔ hs)
+        calc q.2.2.2 * y₁ s - q.2.2.2 * y₂ s = q.2.2.2 * (y₁ s - y₂ s) := by ring
+          _ = q.2.2.2 * (slope * (s - q.1 0)) := by rw [hsub]
+          _ = slope * q.2.2.2 * (s - q.1 0) := by ring
       rw [hcongr]
       have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-        (f := fun s ↦ deriv w 1 * (s - 1) ^ 2 / 2)
-        (f' := fun s ↦ deriv w 1 * (s - 1))
-        (a := 1) (b := 2)
+        (f := fun s ↦ slope * q.2.2.2 * (s - q.1 0) ^ 2 / 2)
+        (f' := fun s ↦ slope * q.2.2.2 * (s - q.1 0))
+        (a := q.2.1) (b := q.2.2.1)
         (fun s _ ↦ by
-          have hd_sq := ((hasDerivAt_id' s).sub_const (1 : ℝ)).pow 2
-          convert (hd_sq.const_mul (deriv w 1)).div_const 2 using 1
+          have hd_sq := ((hasDerivAt_id' s).sub_const (q.1 0)).pow 2
+          convert (hd_sq.const_mul (slope * q.2.2.2)).div_const 2 using 1
           simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
           ring)
-        ((continuous_const.mul (continuous_id.sub continuous_const)).intervalIntegrable 1 2)
+        ((continuous_const.mul (continuous_id.sub continuous_const)).intervalIntegrable
+          q.2.1 q.2.2.1)
       rw [hftc]
       ring
-    have hdw1 : deriv w 1 = 0 := by linarith
+    have hmul0 : slope * detFn q = 0 := by
+      dsimp only [detFn]
+      linarith
+    have hslope0 : slope = 0 := (mul_eq_zero.mp hmul0).resolve_right hdet.ne'
     intro s hs
-    rw [hw_eq_lin hs]
-    simp [w_lin, hw1, hdw1]
-  have hy_ode : IsNthOrderODESol 2 f 0 3 y := by
+    have hsub : y₁ s - y₂ s = 0 := by rw [h_diff_ode s hs, hslope0, zero_mul]
+    linarith
+  have hV : SatisfiesCondV 2 f 0 5 2 le_rfl m x 3 4 1 := by
+    intro _ w _ hw_var hw_bc
+    rw [isVariationalSol_iff] at hw_var
+    rw [satisfiesBoundaryConds_iff] at hw_bc
+    have hw_ode : IsNthOrderODESol 2 f 0 5 w := by
+      rw [isNthOrderODESol_iff]
+      refine ⟨hw_var.1, fun s hs ↦ ?_⟩
+      rw [hw_var.2 s hs]
+      simp [partialDerivF_def, f]
+    have hzero_ode : IsNthOrderODESol 2 f 0 5 0 := by
+      rw [isNthOrderODESol_iff]
+      refine ⟨contDiffOn_const, fun s _ ↦ ?_⟩
+      simp [f]
+    refine hIV_nhds.self_of_nhds w 0 hw_ode hzero_ode ?_ ?_
+    · intro j hlt i
+      simpa using hw_bc.1 j hlt i
+    · intro i
+      simpa using hw_bc.2 i
+  have hy_ode : IsNthOrderODESol 2 f 0 5 y := by
     rw [isNthOrderODESol_iff]
     have hdy : deriv y = fun _ ↦ 2 := by
       ext s
       simp [y]
     refine ⟨contDiffOn_const.mul (contDiffOn_id.sub contDiffOn_const), fun s _ ↦ ?_⟩
     rw [iteratedDeriv_succ, iteratedDeriv_one, hdy, deriv_const]
-  have hy_bc : SatisfiesBoundaryConds 2 le_rfl m x 1 2 1 y_bc y := by
+  have hy_bc : SatisfiesBoundaryConds 2 le_rfl m x 3 4 1 y_bc y := by
     rw [satisfiesBoundaryConds_iff]
     refine ⟨fun j hlt i ↦ ?_, fun i ↦ ?_⟩
     · fin_cases j
@@ -904,17 +1071,28 @@ theorem mainresult_joint_witness :
       have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
         (f := fun s ↦ (s - 1) ^ 2)
         (f' := fun s ↦ 1 * y s)
-        (a := 1) (b := 2)
+        (a := 3) (b := 4)
         (fun s _ ↦ by
           have hd_sq := ((hasDerivAt_id' s).sub_const (1 : ℝ)).pow 2
           convert hd_sq using 1
           simp [y])
         ((continuous_const.mul (continuous_const.mul
-          (continuous_id.sub continuous_const))).intervalIntegrable 1 2)
+          (continuous_id.sub continuous_const))).intervalIntegrable 3 4)
       rw [hftc]
       simp only [x, y, y_bc, iteratedDeriv_zero]
       norm_num
-  exact ⟨hI, hII, hIII, hV, hy_ode, hy_bc⟩
+  have hx_mem : ∀ j : Fin 2, x j ∈ Ioo (0 : ℝ) 5 := fun j ↦ by
+    fin_cases j <;> norm_num [x]
+  obtain ⟨hu_self, hu_spec⟩ := eventually_bvpSol_spec (hn := by norm_num) (hk := le_rfl)
+    m (by simp [m]) hI hII hIII (by simp [x] : x 0 ∈ Ioo (0 : ℝ) 5)
+    (θ₀ := (x, 3, 4, 1, y_bc)) hx_mem (by norm_num : (3 : ℝ) ∈ Ioo (0 : ℝ) 5)
+    (by norm_num : (4 : ℝ) ∈ Ioo (0 : ℝ) 5) hV hy_ode hy_bc
+  exact ⟨hord, hI, hII, hIII, hIV_nhds, hV, hy_ode, hy_bc,
+    bvpSol (by norm_num) le_rfl m (by simp [m]) hI hII hIII
+      (by simp [x] : x 0 ∈ Ioo (0 : ℝ) 5) (θ₀ := (x, 3, 4, 1, y_bc)) hx_mem
+      (by norm_num : (3 : ℝ) ∈ Ioo (0 : ℝ) 5) (by norm_num : (4 : ℝ) ∈ Ioo (0 : ℝ) 5)
+      hV (jetVec 2 y (x 0)),
+    hu_spec, hu_self⟩
 
 end NonVacuity
 

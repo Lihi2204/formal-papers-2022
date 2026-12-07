@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Audrey Renson, Michael Hudgens, Alexander
    Keil, Paul Zivich, Allison Aiello, "Identifying and estimating effects of sustained
-   interventions under parallel trends assumptions", arXiv:2206.05788 (v1),
+   interventions under parallel trends assumptions", arXiv:2206.05788 (v2),
    https://arxiv.org/abs/2206.05788, DOI: https://doi.org/10.1111/biom.13862. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Estimators for the Parallel Trends $g$-Formula
 
-Formalization of Sections 4.1–4.3 of Renson et al. (`arXiv:2206.05788v1`),
+Formalization of Sections 4.1–4.3 of Renson et al. (`arXiv:2206.05788v2`),
 constructing consistent and asymptotically normal (CAN) estimators of $\psi_t$:
 1. Telescoping decomposition $\psi_t = \phi_{0,0} + \sum_{k=1}^t (\phi_{k,k} - \phi_{k-1,k})$ and
    stacked estimating equation  (`ptGFormulaParam_eq_sum_gFormulaParam`,
@@ -39,7 +39,7 @@ in `Papers.arxiv_2206_05788.DoubleRobustness`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2206.05788v1`), Sections 4.1–4.3.
+Corresponds to `main.tex` (`arXiv:2206.05788v2`), Sections 4.1–4.3.
 
 ## Formalization Notes
 

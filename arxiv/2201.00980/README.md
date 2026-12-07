@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2201.00980v1`: Discrete and Continuous Welch Bounds for Banach Spaces with Applications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of K. Mahesh Krishna, *Discrete and Continuous Welch Bounds for Banach Spaces
 with Applications*, Journal of Classical Analysis, Vol. 22, No. 2 (2023), 81–111
 (`arXiv:2201.00980v1`). Every sound theorem, corollary, proposition, definition,
@@ -8,23 +10,7 @@ Bukh–Cox coherence lower bound of Theorem 2.15(i) — is formalized in `Papers
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems
 (`0 sorry`, `0` custom axioms). Theorem 3.8 (existence of discrete Grassmannian frames in every
 dimension for every Banach space) is refuted at `(d, n) = (2, 3)` over $\mathbb{R}$ via an explicit
-smooth strictly convex 2-dimensional real Banach space `CEPlane` (see `## Refuted Key Results` and
-`## Formalization Notes` #4).
-
-## Refuted Key Results
-
-- **Theorem 3.8 (`WELCH.tex:755`, `arXiv:2201.00980v1`)**: Asserts that discrete Grassmannian frames
-  exist in every dimension for every Banach space. Refuted under standard Lean axioms by
-  `Papers.arxiv_2201_00980.not_exists_discreteGrassmannianFrame_banach_dim_two_three` and
-  `Papers.arxiv_2201_00980.not_forall_exists_discreteGrassmannianFrame_banach`
-  (`GrassmannianCounterexample.lean`) on the smooth strictly convex 2-dimensional real Banach space
-  `Papers.arxiv_2201_00980.CEPlane` (`Module.finrank ℝ CEPlane = 2`, `CompleteSpace CEPlane`),
-  whose length-3 admissible locus `IsUnitDiagNonnegASF` is nonempty by the standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2201_00980.exists_unitDiagNonnegASF_cePlane_three`.
-  No downstream results depend on refuted Theorem 3.8 (all subsequent results in Sections 3–5 are
-  independent of Theorem 3.8 and are formalized; valid special cases of Theorem 3.8 for $n = d$
-  in general Banach spaces and $n \ge d$ in Hilbert spaces remain proved in
-  `DiscreteApplications.lean`).
+smooth strictly convex 2-dimensional real Banach space `CEPlane` (see `## Formalization Notes` #4).
 
 ## Formalization Notes
 
@@ -121,25 +107,29 @@ refutation and surviving special cases (entry 4).
   2. Even for $n \ge d \ge 2$, both invertibility and diagonalizability are non-closed conditions
      (limits can be singular or defective Jordan blocks), so $W$ is not compact.
   3. Most decisively, **Theorem 3.8 itself is false for general overcomplete ($n > d$) Banach
-     spaces**: on a smooth strictly convex 2-dimensional real Banach space `CEPlane` defined by a
-     five-harmonic $\pi$-periodic polar gauge `ceG`, the admissible locus $W$ at $n = 3$ is
-     nonempty, yet the infimum of frame correlation $M(f, \tau)$ is approached on the defective
-     Jordan-block boundary $\det S = 9/4$ ($S \neq \frac{3}{2} I$, non-diagonalizable) and is
-     never attained in $W$.
+     spaces**: on the smooth strictly convex 2-dimensional real Banach space
+     `Papers.arxiv_2201_00980.CEPlane` defined by a five-harmonic $\pi$-periodic polar gauge `ceG`,
+     the admissible locus $W$ at $n = 3$ is nonempty, yet the infimum of frame correlation
+     $M(f, \tau)$ is approached on the defective Jordan-block boundary $\det S = 9/4$
+     ($S \neq \frac{3}{2} I$, non-diagonalizable) and is never attained in $W$.
 - **Lean refutation and non-vacuity witness** (standard Lean axioms only):
   - `Papers.arxiv_2201_00980.exists_unitDiagNonnegASF_cePlane_three`
     (`GrassmannianCounterexample.lean`): proves `Module.finrank ℝ CEPlane = 2` (with
     `CompleteSpace CEPlane`) and constructs an explicit length-3 admissible `IsUnitDiagNonnegASF`
-    pair on `CEPlane` with correlation strictly below `ceMCap = 53534 / 100000`.
+    pair on `Papers.arxiv_2201_00980.CEPlane` with correlation strictly below
+    `ceMCap = 53534 / 100000`, serving as the standing-hypothesis non-vacuity witness for the
+    length-3 admissible locus.
   - `Papers.arxiv_2201_00980.not_exists_discreteGrassmannianFrame_banach_dim_two_three` and
     `Papers.arxiv_2201_00980.not_forall_exists_discreteGrassmannianFrame_banach`
-    (`GrassmannianCounterexample.lean`): prove that `CEPlane` admits no discrete Grassmannian
-    frame of length $n = 3$, refuting Theorem 3.8 for general finite-dimensional Banach spaces
-    with $n \ge d$.
+    (`GrassmannianCounterexample.lean`): prove that `Papers.arxiv_2201_00980.CEPlane` admits no
+    discrete Grassmannian frame of length $n = 3$, refuting Theorem 3.8 for general
+    finite-dimensional Banach spaces with $n \ge d$.
   - `Papers.arxiv_2201_00980.not_exists_isDiscreteASF_of_lt_finrank` and
     `Papers.arxiv_2201_00980.not_isCompact_unitDiagNonnegASF_fin_two`
     (`DiscreteApplications.lean`): document the $n < d$ obstruction and non-compactness of $W$.
-- **Surviving positive special cases**:
+- **Downstream independence and surviving positive special cases**:
+  - No downstream results depend on Theorem 3.8 (all subsequent results in Sections 3–5 are
+    independent of Theorem 3.8 and are formalized).
   - `Papers.arxiv_2201_00980.exists_discreteGrassmannianFrame_banach`
     (`DiscreteApplications.lean`): existence of discrete Grassmannian frames for every
     finite-dimensional Banach space when $n = d$ via Auerbach bases (attaining $M(f, \tau) = 0$).

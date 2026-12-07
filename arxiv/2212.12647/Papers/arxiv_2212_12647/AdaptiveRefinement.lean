@@ -104,7 +104,7 @@ within-cluster sum of squares (WCSS) jump and descent properties from Chau–Leu
   zero to WCSS.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_12647
 
@@ -138,7 +138,7 @@ theorem subsampleLen_zero (n : ℕ) : subsampleLen n 0 = n + 1 := by
 
 /-- Column embedding `i ↦ i * 2 ^ r` from level-`r` subsampled indices `Fin (subsampleLen n r)`
 into full trajectory column indices `Fin (n + 1)`. -/
-def subsampleColIdx {n r : ℕ} (i : Fin (subsampleLen n r)) : Fin (n + 1) :=
+@[expose] def subsampleColIdx {n r : ℕ} (i : Fin (subsampleLen n r)) : Fin (n + 1) :=
   ⟨i.1 * 2 ^ r,
     Nat.lt_succ_of_le
       ((Nat.mul_le_mul_right (2 ^ r) (Nat.lt_succ_iff.mp i.isLt)).trans
@@ -213,7 +213,7 @@ theorem erratum_paper_dim_div_fails_at_sixteen :
 /-- Level-`r` dyadically subsampled trajectory matrix
 $\mathbf{X}^r = (\mathbf{x}(t_0)\ \mathbf{x}(t_{2^r})\ \dots) \in
 \mathbb{R}^{d \times (n / 2^r + 1)}$. -/
-def subsampleMatrix {d n : ℕ} (r : ℕ) (X : Matrix (Fin d) (Fin (n + 1)) ℝ) :
+@[expose] def subsampleMatrix {d n : ℕ} (r : ℕ) (X : Matrix (Fin d) (Fin (n + 1)) ℝ) :
     Matrix (Fin d) (Fin (subsampleLen n r)) ℝ :=
   Matrix.of fun row i ↦ X row (subsampleColIdx i)
 
@@ -283,7 +283,7 @@ private lemma two_pow_pred_mul_two {r : ℕ} (hr : 1 ≤ r) :
 
 /-- Even-index embedding `i ↦ 2 * i` from coarse level `r` into the refined level `r - 1`
 when `1 ≤ r`. -/
-def liftEvenIdx {n r : ℕ} (hr : 1 ≤ r) (i : Fin (subsampleLen n r)) :
+@[expose] def liftEvenIdx {n r : ℕ} (hr : 1 ≤ r) (i : Fin (subsampleLen n r)) :
     Fin (subsampleLen n (r - 1)) :=
   ⟨2 * i.1, by
     have hi : i.1 ≤ (n / 2 ^ (r - 1)) / 2 := by
@@ -334,7 +334,7 @@ theorem subsampleMatrix_step_eq {d n r : ℕ} (hr : 1 ≤ r)
 
 /-- Halving projection `col ↦ col / 2` from level `r - 1` indices `Fin (subsampleLen n (r - 1))`
 to coarse level `r` indices `Fin (subsampleLen n r)` when `1 ≤ r`. -/
-def halfColIdx {n r : ℕ} (hr : 1 ≤ r) (col : Fin (subsampleLen n (r - 1))) :
+@[expose] def halfColIdx {n r : ℕ} (hr : 1 ≤ r) (col : Fin (subsampleLen n (r - 1))) :
     Fin (subsampleLen n r) :=
   ⟨col.1 / 2, Nat.lt_succ_of_le (by
     rw [← two_pow_pred_mul_two hr, ← Nat.div_div_eq_div_mul]
@@ -404,7 +404,7 @@ end DyadicSubsampling
 section UpsampleInitialization
 
 /-- Family of level-`r` dyadically subsampled trajectory matrices `j ↦ subsampleMatrix r (X j)`. -/
-def subsampleFamily {M d n : ℕ} (r : ℕ) (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) :
+@[expose] def subsampleFamily {M d n : ℕ} (r : ℕ) (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) :
     Fin M → Matrix (Fin d) (Fin (subsampleLen n r)) ℝ :=
   fun j ↦ subsampleMatrix r (X j)
 
@@ -420,7 +420,7 @@ lemma subsampleFamily_apply {M d n : ℕ} (r : ℕ) (X : Fin M → Matrix (Fin d
 
 /-- Step 3 upsampled initial cluster means at level `r - 1` induced by a coarse label assignment
 `assign : Fin M → Fin k` from level `r`. -/
-noncomputable def upsampleInitMeans {M k d n : ℕ} (r : ℕ) (assign : Fin M → Fin k)
+@[expose] noncomputable def upsampleInitMeans {M k d n : ℕ} (r : ℕ) (assign : Fin M → Fin k)
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) :
     Fin k → Matrix (Fin d) (Fin (subsampleLen n (r - 1))) ℝ :=
   lloydUpdateMeans (subsampleFamily (r - 1) X) assign
@@ -467,7 +467,7 @@ theorem upsampleInitMeans_even_eq {M k d n r : ℕ} (hr : 1 ≤ r) (assign : Fin
 /-- Coordinate-split fast centroid initialization at level `r - 1`: copies even columns `2 * i`
 directly from a cached level-`r` centroid family `m_prev` and averages `X` over
 `clusterSet assign l` only at odd columns. -/
-noncomputable def upsampleInitMeansFast {M k d n r : ℕ} (hr : 1 ≤ r)
+@[expose] noncomputable def upsampleInitMeansFast {M k d n r : ℕ} (hr : 1 ≤ r)
     (assign : Fin M → Fin k) (m_prev : Fin k → Matrix (Fin d) (Fin (subsampleLen n r)) ℝ)
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) :
     Fin k → Matrix (Fin d) (Fin (subsampleLen n (r - 1))) ℝ :=
@@ -569,7 +569,7 @@ private lemma apply_family_cast_eq {M d m₁ m₂ : ℕ} {α : Type*}
 
 /-- Within-cluster sum of squares at dyadic subsampling level `r` for label assignment `assign`,
 evaluated at its level-`r` empirical cluster means. -/
-noncomputable def adaptiveWCSS {M k d n : ℕ} (r : ℕ) (assign : Fin M → Fin k)
+@[expose] noncomputable def adaptiveWCSS {M k d n : ℕ} (r : ℕ) (assign : Fin M → Fin k)
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) : ℝ :=
   trajPartitionWCSS (subsampleFamily r X) assign (lloydUpdateMeans (subsampleFamily r X) assign)
 
@@ -664,7 +664,7 @@ theorem adaptiveWCSS_le_pred {M k d n r : ℕ} (hr : 1 ≤ r)
 
 /-- Coarse-to-fine adaptive refinement step at level `r - 1`: runs one conservative Lloyd step on
 `subsampleFamily (r - 1) X` initialized from the coarse assignment `assign`. -/
-noncomputable def adaptiveRefineStep {M k d n : ℕ} [NeZero k] (r : ℕ)
+@[expose] noncomputable def adaptiveRefineStep {M k d n : ℕ} [NeZero k] (r : ℕ)
     (assign : Fin M → Fin k) (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) :
     Fin M → Fin k :=
   lloydStep (subsampleFamily (r - 1) X) assign

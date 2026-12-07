@@ -1,5 +1,7 @@
 # Global Weight Optimization of Frame Structures with Polynomial Programming
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Marek Tyburec, Michal Kočvara, and Martin Kružík, *Global weight optimization of frame structures with polynomial programming* (`arXiv:2211.14066v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

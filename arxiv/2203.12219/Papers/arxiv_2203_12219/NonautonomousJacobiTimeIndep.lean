@@ -573,7 +573,7 @@ theorem pgXXNonlocalConstant_const
   rw [← heq t₁ ht₁, ← heq t₂ ht₂]
   exact hconst t₁ ht₁ t₂ ht₂
 
-/-- Exact relation between the literal Painlevé–Gambier XX expression in `arXiv:2203.12219v1`
+/-- Exact relation between the literal Painlevé–Gambier XX expression in `arXiv:2203.12219v2`
 (with `- 2 * ∫ τ in t₀..t, x τ`) and the corrected invariant `pgXXNonlocalConstant x t₀ t`. -/
 theorem pgXXNonlocalConstant_source_formula_eq_sub (x : ℝ → ℝ) (t₀ t : ℝ) :
     (1 / 2) * (deriv x t) ^ 2 * (x t)⁻¹ - 2 * x t * (x t + t) - 2 * ∫ τ in t₀..t, x τ =
@@ -581,7 +581,7 @@ theorem pgXXNonlocalConstant_source_formula_eq_sub (x : ℝ → ℝ) (t₀ t : �
   rw [pgXXNonlocalConstant_def]
   ring
 
-/-- Counterexample lemma for the sign typo in Subsection 3.1.1 of `arXiv:2203.12219v1`: along any
+/-- Counterexample lemma for the sign typo in Subsection 3.1.1 of `arXiv:2203.12219v2`: along any
 positive `C²` solution `x` of Painlevé–Gambier XX on an open preconnected interval `s` containing
 `t₀`, the literal formula with `- 2 * ∫ τ in t₀..t, x τ` takes different values at `t₀` and any
 `t ∈ s` with `t ≠ t₀`. -/

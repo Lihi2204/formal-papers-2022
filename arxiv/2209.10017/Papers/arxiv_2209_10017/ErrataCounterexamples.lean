@@ -19,21 +19,20 @@ This module provides compiling, zero-`sorry`, standard-Lean-axiom counterexample
 `cfJointPMF` and `Layering` carriers refuting the Corollary 1 and Lemma 5 discrepancies in
 compiled `arXiv:2209.10017v1` (documented in `README.md#formalization-notes`):
 
-3. **Corollary 1 proof (`mainresult.tex:37, 44, 46-51`, `\label{achievability}`,
-   `\label{typpiecomp}`, `\label{cor1}`)**:
+3. **Corollary 1 proof (`mainresult.tex:37, 44, 46-51`, Eqs. (14)–(16))**:
    `counterexample_typpiecomp_boundary_not_cor1` gives a $3$-node network and positive rate vector
-   satisfying both (`\label{typpiecomp}`) (`∑ I > Rhat`) and (`\label{boundary}`) while failing
-   (`\label{cor1}`); `not_achievability_printed_at_relayNodes` proves that the printed condition
-   (`\label{achievability}`) at $S = \mathcal{S}(d)$ fails for every $d \ge 3$ and every factored
+   satisfying both Eq. (15) (`∑ I > Rhat`) and Eq. (12) while failing
+   Eq. (16); `not_achievability_printed_at_relayNodes` proves that the printed condition
+   Eq. (14) at $S = \mathcal{S}(d)$ fails for every $d \ge 3$ and every factored
    distribution, while `witness_fourNode_achievability_discrepancy` exhibits a network satisfying
-   the derived condition (`\label{cor9}`) at achievable rate `R = 1 / 2` where
-   (`\label{achievability}`) fails.
+   the derived condition Eq. (24) at achievable rate `R = 1 / 2` where
+   Eq. (14) fails.
 4. **Lemma 5 proof (`lemma7.tex:28-30, 114, 125, 136-167`)**:
-   `counterexample_FDU_overlap` exhibits a $5$-node layering satisfying (`\label{FDU}`) and
-   (`\label{FDU2}`) whose boundary layer $L_{l,n}$ intersects $U^*$, refuting
-   `\label{newgrandefinale4}`; `counterexample_lemma7_truncated_sum` shows on `fourJointPMF` that
+   `counterexample_FDU_overlap` exhibits a $5$-node layering satisfying Eqs. (84) and
+   (85) whose boundary layer $L_{l,n}$ intersects $U^*$, refuting
+   Eq. (105); `counterexample_lemma7_truncated_sum` shows on `fourJointPMF` that
    truncating the layerwise entropy sum at `|L| - 1` drops `1` bit (`0 ≠ 1`), breaking
-   `\label{newgrandfinale11}` and `\label{newgrandfinale13}`.
+   Eqs. (114) and (108).
 
 ## Main declarations
 
@@ -108,11 +107,11 @@ private def instUniqueThreeErrXDest (hd : 3 ≤ 3) : Unique (threeErrX (destNode
 private lemma relayNodes_three_eq' : relayNodes 3 = {(1 : Fin 3)} := by
   ext i; fin_cases i <;> simp
 
-/-- **Counterexample to Corollary 1 proof step (`\label{typpiecomp}` + `\label{boundary}`
-$\not\Rightarrow$ `\label{cor1}`, `mainresult.tex:44-51`)**: constructs a $3$-node network and
+/-- **Counterexample to Corollary 1 proof step (Eq. (15) + Eq. (12)
+$\not\Rightarrow$ Eq. (16), `mainresult.tex:44-51`)**: constructs a $3$-node network and
 positive rate vector `Rhat = (1 / 2)` satisfying both `rateSum Rhat S < ∑_{i ∈ S} I(Yhat_i; Y_i |
-X_i)` (`\label{typpiecomp}`) and `Rhat ∈ compositeRateRegion` (`\label{boundary}`) for all
-nonempty `S ⊆ relayNodes 3`, while `\label{cor1}` fails (`2 < 1` is false). -/
+X_i)` (Eq. (15)) and `Rhat ∈ compositeRateRegion` (Eq. (12)) for all
+nonempty `S ⊆ relayNodes 3`, while Eq. (16) fails (`2 < 1` is false). -/
 theorem counterexample_typpiecomp_boundary_not_cor1 (hd : 3 ≤ 3 := by omega) :
     ∃ (X Y Yhat : Fin 3 → Type)
       (_ : ∀ i, Fintype (X i)) (_ : ∀ i, Fintype (Y i)) (_ : ∀ i, Fintype (Yhat i))
@@ -306,8 +305,8 @@ theorem counterexample_typpiecomp_boundary_not_cor1 (hd : 3 ≤ 3 := by omega) :
     norm_num at hlt
 
 /-- **Universal impossibility of the printed Corollary 1 condition (`mainresult.tex:37`,
-`\label{achievability}`) at $S = \mathcal{S}(d)$**: for every $d \ge 3$ and every factored
-single-letter distribution, the right-hand side of (`\label{achievability}`) at $S = \mathcal{S}(d)$
+Eq. (14)) at $S = \mathcal{S}(d)$**: for every $d \ge 3$ and every factored
+single-letter distribution, the right-hand side of Eq. (14) at $S = \mathcal{S}(d)$
 vanishes because $\mathcal{S}(d) \setminus \mathcal{S}(d) = \emptyset$, whereas the left-hand side
 is nonnegative. -/
 theorem not_achievability_printed_at_relayNodes
@@ -335,10 +334,10 @@ theorem not_achievability_printed_at_relayNodes
   rw [hz]
   exact not_lt_of_ge (condMutualInfoRVBits_nonneg _ _ _ _)
 
-/-- **Discrepancy between printed `\label{achievability}` and derived `\label{cor9}`**: on the
-$4$-node relay network, the derived cut-set condition (`\label{cor9}`) holds strictly for every
+/-- **Discrepancy between printed Eq. (14) and derived Eq. (24)**: on the
+$4$-node relay network, the derived cut-set condition (Eq. (24)) holds strictly for every
 nonempty $S \subseteq \mathcal{S}(4)$ and rate `R = 1 / 2` is achievable, whereas printed
-`\label{achievability}` fails at $S = \mathcal{S}(4)$. -/
+Eq. (14) fails at $S = \mathcal{S}(4)$. -/
 theorem witness_fourNode_achievability_discrepancy :
     ∃ (X Y Yhat : Fin 4 → Type)
       (_ : ∀ i, Fintype (X i)) (_ : ∀ i, Fintype (Y i)) (_ : ∀ i, Fintype (Yhat i))
@@ -388,11 +387,11 @@ def fiveOverlapLayering : Layering 5 where
     rw [relayNodes_five_eq]; decide
   last_nonempty := by simp
 
-/-- **Counterexample to Lemma 5 `\label{FDU}`/`\label{FDU2}` separator step (`lemma7.tex:28-30,
+/-- **Counterexample to Lemma 5 Eqs. (84)–(85) separator step (`lemma7.tex:28-30,
 114`)**: on the $5$-node layering `({2}, {1}, {3})` with `U* = {1, 3}` and `l = 1`, both
-`\label{FDU}` (`U* ⊆ ⋃_{q=l}^{|L|-1} L_q`) and `\label{FDU2}` (`S(5) \ U* ⊆ ⋃_{q=0}^l L_q`) hold,
+Eq. (84) (`U* ⊆ ⋃_{q=l}^{|L|-1} L_q`) and Eq. (85) (`S(5) \ U* ⊆ ⋃_{q=0}^l L_q`) hold,
 yet the shared boundary layer `L_1 = {1}` intersects `U*`, refuting both
-`⋃_{k=0}^l L_k = S(5) \ U*` and `\label{newgrandefinale4}` at `q = 2`. -/
+`⋃_{k=0}^l L_k = S(5) \ U*` and Eq. (105) at `q = 2`. -/
 theorem counterexample_FDU_overlap :
     let L := fiveOverlapLayering
     let Ustar : Finset (Fin 5) := {1, 3}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Papers.arxiv_2212_13931.SystemModel
 
 This module constructs an explicit product probability space `CanonicalBackhaulOmega N K`
 equipped with `canonicalBackhaulMeasure N K s lamD lamE` and verifies that all distributional and
-mutual-independence hypotheses of Section II of `arXiv:2212.13931v1` hold simultaneously.
+mutual-independence hypotheses of Section II of `arXiv:2212.13931v3` hold simultaneously.
 -/
 
 @[expose] public section

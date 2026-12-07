@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Rauh, Pradeep Kr. Banerjee,
    Eckehard Olbrich, Guido Montúfar, and Jürgen Jost, "Continuity and Additivity Properties
-   of Information Decompositions", arXiv:2204.10982 (v1), https://arxiv.org/abs/2204.10982.
+   of Information Decompositions", arXiv:2204.10982 (v2), https://arxiv.org/abs/2204.10982.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import PaperLib.InformationTheory.KullbackLeibler.JointConvexity
 # Redundant Information Decomposition $I_{\red}$
 
 Formalizes the Harder–Salge–Polani redundant information decomposition $I_{\red}$
-(, `\eqref{eq:defIsearrow}`) from Section 2 of `arXiv:2204.10982v1`, including
+(, `\eqref{eq:defIsearrow}`) from Section 2 of `arXiv:2204.10982v2`, including
 existence of the convex-hull KL projection, equivalence with the UI construction, and
 nonnegativity of all four PID components.
 

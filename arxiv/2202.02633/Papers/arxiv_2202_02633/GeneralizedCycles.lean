@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,11 +28,11 @@ Formalizes generalized cycles, Harary's formula (`\label{eq:gencyc}`), Theorem 1
 (`\label{maxrank}`, `MR₀(G) = maxGeneralizedCycleOrder G`), Example 1.2 (`\label{ex:no-hstrong}`,
 `G ∘ K₁` vs `K_{1, n-1}`), Lemma 2.17 (`\label{l:simpcycl}`), Proposition 2.18
 (`\label{p:allsimp}`), and Corollary 2.19 (`\label{c:maxdistevals}`) from
-`main.tex` (`arXiv:2202.02633v1`, lines 234--258 and 413--438).
+`main.tex` (`arXiv:2202.02633v2`, lines 234--258 and 413--438).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`), Section 1
+Corresponds to `main.tex` (`arXiv:2202.02633v2`), Section 1
 (`lines 234--258`) and Subsection 2.3 (`lines 413--438`).
 -/
 

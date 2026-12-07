@@ -9,28 +9,37 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
 authors is implied. See README.md. -/
 
+public import Papers.arxiv_2204_09631.Examples
 public import Papers.arxiv_2204_09631.Problem
+public import Papers.arxiv_2204_09631.Subdifferential
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
-# Counterexample Analysis for Multiplier Boundedness and KKT Accumulation (`arXiv:2204.09631v1`)
+# Counterexamples for Multiplier Boundedness, KKT Accumulation, and $C^1$ Examples
 
-This module constructs an explicit two-variable, single-equality box-constrained problem
-`ceProblem : BoxEqProblem 2 1` on `EuclideanSpace ℝ (Fin 2)` together with an infinite-step
-execution `ceTraj : BundleTrajectory 2 1` of the simplified bundle method (`IsBundleRun`) that
-satisfies all standing and local assumptions of `arXiv:2204.09631v1` while exhibiting:
+This module constructs:
 
-1. **Unbounded subproblem multipliers and non-stabilizing exact penalty parameters**:
-   `‖ceTraj.lam k‖ → ∞`, `‖ceTraj.zetaL k‖ → ∞`, and `ceTraj.θ k → ∞` as `k → ∞`, even though the
-   linear independence constraint qualification (`HasLICQ`) holds at the unique accumulation point
-   `ceLimit` of `ceTraj.x` (as well as at every feasible point of `ceProblem`).
-2. **Infeasible, non-KKT serious-step accumulation**:
-   `ceTraj.x k → ceLimit = (ceULimit, 0)` with `ceProblem.c ceLimit 0 = ceULimit > 3 / 4`, so the
-   unique accumulation point violates equality feasibility and is not a Clarke KKT point.
+1. An explicit two-variable, single-equality box-constrained problem
+   `ceProblem : BoxEqProblem 2 1` on `EuclideanSpace ℝ (Fin 2)` together with an infinite-step
+   execution `ceTraj : BundleTrajectory 2 1` of the simplified bundle method (`IsBundleRun`) that
+   satisfies all standing and local assumptions of `arXiv:2204.09631v1` while exhibiting:
+   - **Unbounded subproblem multipliers and non-stabilizing exact penalty parameters**:
+     `‖ceTraj.lam k‖ → ∞`, `‖ceTraj.zetaL k‖ → ∞`, and `ceTraj.θ k → ∞` as `k → ∞`, even though
+     the linear independence constraint qualification (`HasLICQ`) holds at the unique accumulation
+     point `ceLimit` of `ceTraj.x` (as well as at every feasible point of `ceProblem`).
+   - **Infeasible, non-KKT serious-step accumulation**:
+     `ceTraj.x k → ceLimit = (ceULimit, 0)` with `ceProblem.c ceLimit 0 = ceULimit > 3 / 4`, so
+     the unique accumulation point violates equality feasibility and is not a Clarke KKT point.
+2. Direct counterexamples showing that instantiating the synthetic two-stage problems of
+   `Examples.tex` (`example1BoxProblem`, `example2BoxProblem`) with the globally $C^1$ function
+   `c1NotUpperC2Fn` (`t ↦ max 0 t * Real.sqrt t`) fails `IsUpperC2OnBox` for every curvature and
+   Lipschitz constant (`not_isUpperC2OnBox_example1BoxProblem_c1NotUpperC2Fn`,
+   `not_isUpperC2OnBox_example2BoxProblem_c1NotUpperC2Fn`).
 
 Mathematically, in the quadratic subproblem KKT conditions (`IsBundleSubproblemKKT`), bound
 complementarity `zetaL_i * (x_k + d_k)_i = 0` is active at the **trial point** `x_k + d_k` rather
@@ -77,29 +86,39 @@ invoked.
   `Papers.«arxiv-2204.09631».not_isClarkeKKTPoint_ceLimit`,
   `Papers.«arxiv-2204.09631».counterexample_lemma_bounded_lp`,
   `Papers.«arxiv-2204.09631».counterexample_theorem_simp_KKT`.
+- **$C^1$ non-upper-$C^2$ refutations for Examples 1 and 2**:
+  `Papers.«arxiv-2204.09631».not_isUpperC2OnBox_example1BoxProblem_c1NotUpperC2Fn`,
+  `Papers.«arxiv-2204.09631».not_isUpperC2OnBox_example2BoxProblem_c1NotUpperC2Fn`.
 
 ## Source correspondence
 
-Anchored to `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex`:
-- `\label{lem:bounded-lp}` (lines 678–713): examined by `counterexample_lemma_bounded_lp`.
-- `\label{thm:simp-KKT}` (lines 716–779) and `\label{thm:simp-KKT-consistency-finite}`
-  (lines 1588–1593, with zero consistency-restoration invocations): examined by
-  `counterexample_theorem_simp_KKT`.
+Anchored to `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` and
+`Sections_journal/Examples.tex`:
+- Lemma 3.7 (lines 678–713): examined by `counterexample_lemma_bounded_lp`.
+- Theorem 3.8 (lines 716–779) and Theorem 3.15 (lines 1588–1593, with zero
+  consistency-restoration invocations): examined by `counterexample_theorem_simp_KKT`.
+- `Examples.tex` (lines 17–22 and 66–72): examined by
+  `not_isUpperC2OnBox_example1BoxProblem_c1NotUpperC2Fn` and
+  `not_isUpperC2OnBox_example2BoxProblem_c1NotUpperC2Fn`.
 
 ## Formalization notes
 
-In `arXiv:2204.09631v1` (`Sections_journal/Algorithm2.tex`), `\label{lem:bounded-lp}` assumes LICQ
+In `arXiv:2204.09631v1` (`Sections_journal/Algorithm2.tex`), Lemma 3.7 assumes LICQ
 at accumulation points `\bar{x}` of `{x_k}` and treats the subproblem bound multipliers as
-supported on bounds active at `\bar{x}`, whereas `\eqref{eqn:simp-bundle-KKT-bound}` enforces bound
+supported on bounds active at `\bar{x}`, whereas Eq. (3.10) enforces bound
 complementarity at the trial point `x_k + d_k`. When `‖d_k‖` does not vanish, bounds active at
 `x_k + d_k` need not be active at `\bar{x}`, allowing `‖λ^{k+1}‖_∞`, `‖ζ_l^{k+1}‖`, and `θ_k` to
 diverge (`counterexample_lemma_bounded_lp`) and allowing `x_k` to converge via summable line-search
 steps `β_k` to an infeasible point satisfying LICQ (`counterexample_theorem_simp_KKT`). Adding a
 trial-point active-set qualification (or `d_k → 0` / boundedness of `θ_k`) restores both results;
-see `Papers/arxiv-2204.09631/BundleConvergence.lean` and `README.md#formalization-notes`.
+see `Papers/arxiv_2204_09631/BundleConvergence.lean` and `README.md#formalization-notes`.
+
+Likewise, `Sections_journal/Examples.tex` (lines 17–22 and 66–72) assumes only $C^1$ regularity
+for the first-stage term `f`; instantiating `example1BoxProblem` and `example2BoxProblem` with
+`c1NotUpperC2Fn` refutes `IsUpperC2OnBox` for every `(C, L)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology BigOperators Gradient InnerProductSpace ContDiff NNReal
@@ -116,7 +135,7 @@ section StepSequence
 noncomputable def ceBeta (k : ℕ) : ℝ := (1 / 2 : ℝ) ^ (2 * (k + 2))
 
 /-- Definitional unfolding of `ceBeta`. -/
-theorem ceBeta_def (k : ℕ) : ceBeta k = (1 / 2 : ℝ) ^ (2 * (k + 2)) := rfl
+theorem ceBeta_def (k : ℕ) : ceBeta k = (1 / 2 : ℝ) ^ (2 * (k + 2)) := by rfl
 
 /-- Base-`1/4` representation `ceBeta k = (1 / 4) ^ (k + 2)`. -/
 theorem ceBeta_eq_quarter_pow (k : ℕ) : ceBeta k = (1 / 4 : ℝ) ^ (k + 2) := by
@@ -143,8 +162,9 @@ noncomputable def ceUSeq : ℕ → ℝ
   | 0 => 1
   | k + 1 => (1 - ceBeta k) * ceUSeq k
 
-@[simp, grind =] theorem ceUSeq_zero : ceUSeq 0 = 1 := rfl
-@[simp, grind =] theorem ceUSeq_succ (k : ℕ) : ceUSeq (k + 1) = (1 - ceBeta k) * ceUSeq k := rfl
+@[simp, grind =] theorem ceUSeq_zero : ceUSeq 0 = 1 := by rfl
+@[simp, grind =] theorem ceUSeq_succ (k : ℕ) : ceUSeq (k + 1) = (1 - ceBeta k) * ceUSeq k := by
+  rfl
 
 /-- Strict positivity `0 < ceUSeq k` for all `k : ℕ`. -/
 theorem ceUSeq_pos (k : ℕ) : 0 < ceUSeq k := by
@@ -213,7 +233,7 @@ private lemma bddBelow_range_ceUSeq : BddBelow (Set.range ceUSeq) :=
 noncomputable def ceULimit : ℝ := ⨅ k : ℕ, ceUSeq k
 
 /-- Definitional unfolding of `ceULimit`. -/
-theorem ceULimit_def : ceULimit = ⨅ k : ℕ, ceUSeq k := rfl
+theorem ceULimit_def : ceULimit = ⨅ k : ℕ, ceUSeq k := by rfl
 
 /-- Convergence `ceUSeq k → ceULimit` as `k → ∞`. -/
 theorem tendsto_ceUSeq : Filter.Tendsto ceUSeq Filter.atTop (𝓝 ceULimit) :=
@@ -362,7 +382,7 @@ private lemma contDiff_max_zero_pow_three : ContDiff ℝ 2 (fun s : ℝ ↦ (max
 noncomputable def ceCubicKink (u : ℝ) : ℝ := u + (max 0 (ceULimit - u)) ^ 3
 
 /-- Definitional unfolding of `ceCubicKink`. -/
-theorem ceCubicKink_def (u : ℝ) : ceCubicKink u = u + (max 0 (ceULimit - u)) ^ 3 := rfl
+theorem ceCubicKink_def (u : ℝ) : ceCubicKink u = u + (max 0 (ceULimit - u)) ^ 3 := by rfl
 
 /-- Global $C^2$ smoothness of `ceCubicKink` on `ℝ`. -/
 theorem contDiff_ceCubicKink : ContDiff ℝ 2 ceCubicKink :=
@@ -433,12 +453,12 @@ theorem ceProblem_def :
     ceProblem =
       { r := fun _ ↦ 0
         c := fun x _ ↦ ceCubicKink (x 0) - (x 1) ^ 2
-        xUpper := WithLp.toLp 2 ![2, 2] } := rfl
+        xUpper := WithLp.toLp 2 ![2, 2] } := by rfl
 
-@[simp, grind =] theorem ceProblem_r (x : EuclideanSpace ℝ (Fin 2)) : ceProblem.r x = 0 := rfl
-@[simp, grind =] theorem ceProblem_xUpper : ceProblem.xUpper = WithLp.toLp 2 ![2, 2] := rfl
+@[simp, grind =] theorem ceProblem_r (x : EuclideanSpace ℝ (Fin 2)) : ceProblem.r x = 0 := by rfl
+@[simp, grind =] theorem ceProblem_xUpper : ceProblem.xUpper = WithLp.toLp 2 ![2, 2] := by rfl
 @[simp, grind =] theorem ceProblem_c (x : EuclideanSpace ℝ (Fin 2)) (j : Fin 1) :
-    ceProblem.c x j = ceCubicKink (x 0) - (x 1) ^ 2 := rfl
+    ceProblem.c x j = ceCubicKink (x 0) - (x 1) ^ 2 := by rfl
 
 private lemma gradient_ceProblem_c (x : EuclideanSpace ℝ (Fin 2)) (j : Fin 1) :
     ∇ (fun z : EuclideanSpace ℝ (Fin 2) ↦ ceProblem.c z j) x =
@@ -513,7 +533,8 @@ theorem isCompact_feasibleSet_ceProblem : IsCompact ceProblem.feasibleSet := by
     exact (isClosed_eq (contDiff_ceProblem_c 0).continuous continuous_const).inter
       (isClosed_zeroBox ceProblem.xUpper)
   exact (isCompact_zeroBox ceProblem.xUpper).of_isClosed_subset hclosed fun x hx ↦
-    ((BoxEqProblem.mem_feasibleSet_iff ceProblem).1 hx).2
+    ((BoxEqProblem.isFeasible_iff ceProblem x).1
+      ((BoxEqProblem.mem_feasibleSet_iff ceProblem).1 hx)).2
 
 /-- Every feasible point of `ceProblem` satisfies both LICQ (`HasLICQ`) and Clarke calmness
 (`IsCalmAt`). -/
@@ -521,10 +542,11 @@ theorem hasLICQ_and_isCalmAt_of_mem_feasibleSet_ceProblem {x : EuclideanSpace �
     (hx : x ∈ ceProblem.feasibleSet) :
     ceProblem.toNonlinearProgram.HasLICQ x ∧ ceProblem.IsCalmAt x := by
   have hfeas : ceProblem.IsFeasible x := (BoxEqProblem.mem_feasibleSet_iff ceProblem).1 hx
-  have hbox : ∀ i : Fin 2, 0 ≤ x i ∧ x i ≤ ceProblem.xUpper i := mem_zeroBox_iff.1 hfeas.2
+  have hfeas' := (BoxEqProblem.isFeasible_iff ceProblem x).1 hfeas
+  have hbox : ∀ i : Fin 2, 0 ≤ x i ∧ x i ≤ ceProblem.xUpper i := mem_zeroBox_iff.1 hfeas'.2
   have hx0_mem : x 0 ∈ Set.Icc 0 2 := ⟨(hbox 0).1, by simpa [ceProblem_xUpper] using (hbox 0).2⟩
   have hc0 : ceCubicKink (x 0) - (x 1) ^ 2 = 0 := by
-    simpa [ceProblem_c] using congr_fun hfeas.1 0
+    simpa [ceProblem_c] using congr_fun hfeas'.1 0
   have hx1_sq : (x 1) ^ 2 = ceCubicKink (x 0) := by linarith
   have hx1_sq_pos : 0 < (x 1) ^ 2 := hx1_sq ▸ ceCubicKink_pos_of_mem_Icc hx0_mem
   have hx1_sq_le : (x 1) ^ 2 ≤ 2 := hx1_sq ▸ ceCubicKink_le_two_of_mem_Icc hx0_mem
@@ -602,19 +624,19 @@ noncomputable def ceThresholds : BundleThresholds where
   ηα_gt_one := by norm_num
   γ_pos := by norm_num
 
-@[simp, grind =] theorem ceThresholds_ηlp : ceThresholds.ηlp = 1 := rfl
-@[simp, grind =] theorem ceThresholds_ηlm : ceThresholds.ηlm = 1 := rfl
-@[simp, grind =] theorem ceThresholds_ηgp : ceThresholds.ηgp = 1 := rfl
-@[simp, grind =] theorem ceThresholds_ηgm : ceThresholds.ηgm = 1 := rfl
-@[simp, grind =] theorem ceThresholds_ηβ : ceThresholds.ηβ = 1 / 2 := rfl
-@[simp, grind =] theorem ceThresholds_ηα : ceThresholds.ηα = 2 := rfl
-@[simp, grind =] theorem ceThresholds_γ : ceThresholds.γ = 1 := rfl
+@[simp, grind =] theorem ceThresholds_ηlp : ceThresholds.ηlp = 1 := by rfl
+@[simp, grind =] theorem ceThresholds_ηlm : ceThresholds.ηlm = 1 := by rfl
+@[simp, grind =] theorem ceThresholds_ηgp : ceThresholds.ηgp = 1 := by rfl
+@[simp, grind =] theorem ceThresholds_ηgm : ceThresholds.ηgm = 1 := by rfl
+@[simp, grind =] theorem ceThresholds_ηβ : ceThresholds.ηβ = 1 / 2 := by rfl
+@[simp, grind =] theorem ceThresholds_ηα : ceThresholds.ηα = 2 := by rfl
+@[simp, grind =] theorem ceThresholds_γ : ceThresholds.γ = 1 := by rfl
 
 /-- Geometrically growing lower-bound multiplier magnitude `ceM k = 2 * 64 ^ (k + 3)`. -/
 noncomputable def ceM (k : ℕ) : ℝ := 2 * (64 : ℝ) ^ (k + 3)
 
 /-- Definitional unfolding of `ceM`. -/
-theorem ceM_def (k : ℕ) : ceM k = 2 * (64 : ℝ) ^ (k + 3) := rfl
+theorem ceM_def (k : ℕ) : ceM k = 2 * (64 : ℝ) ^ (k + 3) := by rfl
 
 /-- Nonnegativity `0 ≤ ceM k` for every `k : ℕ`. -/
 theorem ceM_nonneg (k : ℕ) : 0 ≤ ceM k := by rw [ceM_def]; positivity
@@ -661,17 +683,20 @@ noncomputable def ceTraj : BundleTrajectory 2 1 where
   β k := ceBeta k
   isSerious _ := true
 
-@[simp, grind =] theorem ceTraj_x (k : ℕ) : ceTraj.x k = WithLp.toLp 2 ![ceUSeq k, 0] := rfl
-@[simp, grind =] theorem ceTraj_g (k : ℕ) : ceTraj.g k = 0 := rfl
-@[simp, grind =] theorem ceTraj_α (k : ℕ) : ceTraj.α k = 1 := rfl
-@[simp, grind =] theorem ceTraj_θ_zero : ceTraj.θ 0 = 0 := rfl
-@[simp, grind =] theorem ceTraj_θ_succ (k : ℕ) : ceTraj.θ (k + 1) = ceUSeq k + ceM k + 1 := rfl
-@[simp, grind =] theorem ceTraj_d (k : ℕ) : ceTraj.d k = WithLp.toLp 2 ![-ceUSeq k, 0] := rfl
-@[simp, grind =] theorem ceTraj_lam (k : ℕ) (j : Fin 1) : ceTraj.lam k j = -ceUSeq k - ceM k := rfl
-@[simp, grind =] theorem ceTraj_zetaL (k : ℕ) : ceTraj.zetaL k = WithLp.toLp 2 ![ceM k, 0] := rfl
-@[simp, grind =] theorem ceTraj_zetaU (k : ℕ) : ceTraj.zetaU k = 0 := rfl
-@[simp, grind =] theorem ceTraj_β (k : ℕ) : ceTraj.β k = ceBeta k := rfl
-@[simp, grind =] theorem ceTraj_isSerious (k : ℕ) : ceTraj.isSerious k = true := rfl
+@[simp, grind =] theorem ceTraj_x (k : ℕ) : ceTraj.x k = WithLp.toLp 2 ![ceUSeq k, 0] := by rfl
+@[simp, grind =] theorem ceTraj_g (k : ℕ) : ceTraj.g k = 0 := by rfl
+@[simp, grind =] theorem ceTraj_α (k : ℕ) : ceTraj.α k = 1 := by rfl
+@[simp, grind =] theorem ceTraj_θ_zero : ceTraj.θ 0 = 0 := by rfl
+@[simp, grind =] theorem ceTraj_θ_succ (k : ℕ) : ceTraj.θ (k + 1) = ceUSeq k + ceM k + 1 := by
+  rfl
+@[simp, grind =] theorem ceTraj_d (k : ℕ) : ceTraj.d k = WithLp.toLp 2 ![-ceUSeq k, 0] := by rfl
+@[simp, grind =] theorem ceTraj_lam (k : ℕ) (j : Fin 1) :
+    ceTraj.lam k j = -ceUSeq k - ceM k := by rfl
+@[simp, grind =] theorem ceTraj_zetaL (k : ℕ) : ceTraj.zetaL k = WithLp.toLp 2 ![ceM k, 0] := by
+  rfl
+@[simp, grind =] theorem ceTraj_zetaU (k : ℕ) : ceTraj.zetaU k = 0 := by rfl
+@[simp, grind =] theorem ceTraj_β (k : ℕ) : ceTraj.β k = ceBeta k := by rfl
+@[simp, grind =] theorem ceTraj_isSerious (k : ℕ) : ceTraj.isSerious k = true := by rfl
 
 private lemma norm_sq_toLp_first (a : ℝ) :
     ‖(WithLp.toLp 2 ![a, 0] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 = a ^ 2 := by
@@ -734,8 +759,8 @@ private lemma altLineSearch_ceTraj_iff (k : ℕ) {b : ℝ} (hb0 : 0 ≤ b) (hb1 
       linarith [mul_le_mul (by linarith : 1 - b ≤ 1) hu_le1 hu_pos.le zero_le_one]⟩
   have hx0 : (ceTraj.x k) 0 = ceUSeq k := rfl
   have hx1 : (ceTraj.x k) 1 = 0 := rfl
-  have hc_xk : Matrix.vecL1Norm (ceProblem.c (ceTraj.x k)) = ceUSeq k := by
-    rw [Matrix.vecL1Norm_def, Fin.sum_univ_one, ceProblem_c, hx0, hx1,
+  have hc_xk : PaperLib.Matrix.vecL1Norm (ceProblem.c (ceTraj.x k)) = ceUSeq k := by
+    rw [PaperLib.Matrix.vecL1Norm_def, Fin.sum_univ_one, ceProblem_c, hx0, hx1,
       ceCubicKink_eq_self_of_le hu_ge]
     simp [abs_of_pos hu_pos]
   have hdot : |ceTraj.lam k ⬝ᵥ ceProblem.c (ceTraj.x k)| = (ceUSeq k + ceM k) * ceUSeq k := by
@@ -743,9 +768,9 @@ private lemma altLineSearch_ceTraj_iff (k : ℕ) {b : ℝ} (hb0 : 0 ≤ b) (hb1 
     rw [hx0, hx1, ceCubicKink_eq_self_of_le hu_ge, sq, mul_zero, sub_zero,
       show (-ceUSeq k - ceM k) * ceUSeq k = -((ceUSeq k + ceM k) * ceUSeq k) by ring, abs_neg]
     exact abs_of_nonneg (mul_nonneg (by positivity) hu_pos.le)
-  have hc_step : Matrix.vecL1Norm (ceProblem.c (ceTraj.x k + b • ceTraj.d k)) =
+  have hc_step : PaperLib.Matrix.vecL1Norm (ceProblem.c (ceTraj.x k + b • ceTraj.d k)) =
       (1 - b) * ceUSeq k + (max 0 (ceULimit - (1 - b) * ceUSeq k)) ^ 3 := by
-    rw [Matrix.vecL1Norm_def, Fin.sum_univ_one, ceProblem_c]
+    rw [PaperLib.Matrix.vecL1Norm_def, Fin.sum_univ_one, ceProblem_c]
     have hs0 : (ceTraj.x k + b • ceTraj.d k) 0 = (1 - b) * ceUSeq k := by
       simp only [ceTraj_x, ceTraj_d, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
       change ceUSeq k + b * (-ceUSeq k) = (1 - b) * ceUSeq k; ring
@@ -838,7 +863,7 @@ section CounterexampleTheorems
 noncomputable def ceLimit : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![ceULimit, 0]
 
 /-- Definitional unfolding of `ceLimit`. -/
-theorem ceLimit_def : ceLimit = WithLp.toLp 2 ![ceULimit, 0] := rfl
+theorem ceLimit_def : ceLimit = WithLp.toLp 2 ![ceULimit, 0] := by rfl
 
 /-- Convergence `ceTraj.x k → ceLimit` in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem tendsto_ceTraj_x : Filter.Tendsto ceTraj.x Filter.atTop (𝓝 ceLimit) := by
@@ -944,7 +969,8 @@ theorem ceProblem_c_ceLimit_ne_zero : ceProblem.c ceLimit 0 ≠ 0 := by
 
 /-- The accumulation point `ceLimit` is infeasible for `ceProblem`. -/
 theorem not_isFeasible_ceLimit : ¬ ceProblem.IsFeasible ceLimit :=
-  fun hfeas ↦ ceProblem_c_ceLimit_ne_zero (congr_fun hfeas.1 0)
+  fun hfeas ↦ ceProblem_c_ceLimit_ne_zero
+    (congr_fun ((BoxEqProblem.isFeasible_iff _ _).1 hfeas).1 0)
 
 /-- The accumulation point `ceLimit` is not a Clarke KKT point of `ceProblem`. -/
 theorem not_isClarkeKKTPoint_ceLimit : ¬ ceProblem.IsClarkeKKTPoint ceLimit :=
@@ -1005,5 +1031,182 @@ theorem counterexample_theorem_simp_KKT :
     not_isClarkeKKTPoint_ceLimit⟩
 
 end CounterexampleTheorems
+
+/-! ### 8. Direct $C^1$ Refutations for Examples 1 and 2 (`Examples.tex:17-21, 66-71`) -/
+
+section C1ExampleRefutations
+
+private lemma not_isUpperC2OnBox_shifted_c1NotUpperC2Fn
+    {xUpper shift y₀ : EuclideanSpace ℝ (Fin 3)} {S : Set (EuclideanSpace ℝ (Fin 3))}
+    (hy₀0 : (shift + y₀) 0 = 0)
+    (hbox : ∀ h : ℝ, 0 ≤ h → h ≤ 1 / 4 → y₀ + WithLp.toLp 2 ![h, 0, 0] ∈ zeroBox xUpper)
+    (hball_S : Metric.ball (shift + y₀) (1 / 2) ⊆ S) :
+    ∀ C : ℝ, ∀ L : NNReal, ¬ IsUpperC2OnBox xUpper C L
+      (fun y ↦ c1NotUpperC2Fn ((shift + y) 0) + (10 ^ 5 : ℝ) * (((shift + y) 1 - 1 / 2) ^ 2 +
+        ((shift + y) 2) ^ 2) + sqDistToSet S (shift + y)) := by
+  intro C L huc
+  let r : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦ c1NotUpperC2Fn ((shift + y) 0) +
+    (10 ^ 5 : ℝ) * (((shift + y) 1 - 1 / 2) ^ 2 + ((shift + y) 2) ^ 2) + sqDistToSet S (shift + y)
+  let gSmooth : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦
+    c1NotUpperC2Fn ((shift + y) 0) + (10 ^ 5 : ℝ) * (((shift + y) 1 - 1 / 2) ^ 2 +
+      ((shift + y) 2) ^ 2)
+  have hg_cd : ContDiff ℝ 1 gSmooth := by
+    have ha : ContDiff ℝ 1 (fun y : EuclideanSpace ℝ (Fin 3) ↦ shift + y) :=
+      contDiff_const.add contDiff_id
+    have hc0 := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.comp ha
+    have hc1 := (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff.comp ha
+    have hc2 := (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp ha
+    exact (contDiff_one_c1NotUpperC2Fn.comp hc0).add
+      (contDiff_const.mul (((hc1.sub contDiff_const).pow 2).add (hc2.pow 2)))
+  have hsq0 : ∀ y ∈ Metric.ball y₀ (1 / 2), sqDistToSet S (shift + y) = 0 := fun y hy ↦
+    sqDistToSet_of_mem <| hball_S <| by
+      simpa [Metric.mem_ball, dist_eq_norm, add_sub_add_left_eq_sub] using hy
+  have hev : r =ᶠ[𝓝 y₀] gSmooth := by
+    filter_upwards [Metric.ball_mem_nhds y₀ (by norm_num : (0 : ℝ) < 1 / 2)] with y hy
+    dsimp only [r, gSmooth]; rw [hsq0 y hy, add_zero]
+  let g₀ : EuclideanSpace ℝ (Fin 3) := (InnerProductSpace.toDual ℝ _).symm (fderiv ℝ gSmooth y₀)
+  have hr_strict : HasStrictFDerivAt r (innerSL ℝ g₀) y₀ := by
+    have hs := (hg_cd.contDiffAt.hasStrictFDerivAt_fderiv one_ne_zero).congr_of_eventuallyEq
+      hev.symm
+    rwa [show fderiv ℝ gSmooth y₀ = innerSL ℝ g₀ by ext v; simp [g₀, innerSL_apply_apply]] at hs
+  have hg₀ : g₀ ∈ VariationalAnalysis.clarkeGradSubdiff r y₀ := by
+    rw [hr_strict.clarkeGradSubdiff_eq_singleton]; rfl
+  let e₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0]
+  have he₀_norm : ‖e₀‖ = 1 := by
+    rw [← Real.sqrt_sq (norm_nonneg e₀), EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+    simp [e₀]
+  have hge0 : ⟪g₀, e₀⟫_ℝ = 0 := by
+    have hline : HasDerivAt (fun t : ℝ ↦ y₀ + t • e₀) e₀ 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const e₀).const_add y₀
+    have hr0 : HasFDerivAt r (innerSL ℝ g₀) (y₀ + (0 : ℝ) • e₀) := by
+      simpa only [zero_smul, add_zero] using hr_strict.hasFDerivAt
+    have hd0 : HasDerivAt (fun t : ℝ ↦ r (y₀ + t • e₀)) ⟪g₀, e₀⟫_ℝ 0 := by
+      simpa only [Function.comp_def, innerSL_apply_apply] using hr0.comp_hasDerivAt 0 hline
+    have hev_neg : (fun t : ℝ ↦ r (y₀ + t • e₀)) =ᶠ[𝓝[<] (0 : ℝ)] fun _ ↦ r y₀ := by
+      filter_upwards [Ioo_mem_nhdsLT (by norm_num : (-1 / 2 : ℝ) < 0)] with t ht
+      have ht_ball : y₀ + t • e₀ ∈ Metric.ball y₀ (1 / 2) := by
+        rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+          he₀_norm, mul_one, abs_of_neg ht.2]; linarith [ht.1]
+      have hy₀_ball : y₀ ∈ Metric.ball y₀ (1 / 2) := Metric.mem_ball_self (by norm_num)
+      have hc0 : (shift + (y₀ + t • e₀)) 0 = t := by
+        change shift 0 + (y₀ 0 + t * 1) = t; change shift 0 + y₀ 0 = 0 at hy₀0; linarith
+      have hc1 : (shift + (y₀ + t • e₀)) 1 = (shift + y₀) 1 := by
+        change shift 1 + (y₀ 1 + t * 0) = shift 1 + y₀ 1; ring
+      have hc2 : (shift + (y₀ + t • e₀)) 2 = (shift + y₀) 2 := by
+        change shift 2 + (y₀ 2 + t * 0) = shift 2 + y₀ 2; ring
+      have hneg_fn : c1NotUpperC2Fn t = 0 := by
+        rw [c1NotUpperC2Fn_apply, max_eq_left ht.2.le, zero_mul]
+      have hzero_fn : c1NotUpperC2Fn 0 = 0 := by rw [c1NotUpperC2Fn_apply]; simp
+      dsimp only [r]
+      rw [hsq0 _ ht_ball, hsq0 _ hy₀_ball, hc0, hy₀0, hc1, hc2, hneg_fn, hzero_fn]
+    have hd_neg : HasDerivWithinAt (fun t : ℝ ↦ r (y₀ + t • e₀)) 0 (Set.Iio 0) 0 :=
+      (hasDerivWithinAt_const (0 : ℝ) (Set.Iio (0 : ℝ)) (r y₀)).congr_of_eventuallyEq
+        hev_neg (by simp)
+    exact (hd0.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Iio 0)).symm.trans
+      (hd_neg.derivWithin (uniqueDiffWithinAt_Iio 0))
+  let u : ℝ := 1 / (2 * (max C 0 + 2))
+  have hu_pos : 0 < u := by positivity
+  have hu_lt : u < 1 / 2 := by
+    dsimp [u]; rw [div_lt_div_iff₀ (by positivity) two_pos]; linarith [le_max_right C 0]
+  have hu2_le : u ^ 2 ≤ 1 / 4 := by nlinarith
+  let y₁ : EuclideanSpace ℝ (Fin 3) := y₀ + (u ^ 2) • e₀
+  have hy₁_ball : y₁ ∈ Metric.ball y₀ (1 / 2) := by
+    rw [Metric.mem_ball, dist_eq_norm, show y₁ - y₀ = (u ^ 2) • e₀ by dsimp [y₁]; abel,
+      norm_smul, Real.norm_of_nonneg (sq_nonneg u), he₀_norm, mul_one]; linarith
+  have hy₀_box : y₀ ∈ zeroBox xUpper := by
+    convert hbox 0 le_rfl (by norm_num); ext i; fin_cases i <;> simp
+  have hy₁_box : y₁ ∈ zeroBox xUpper := by
+    convert hbox (u ^ 2) (sq_nonneg u) hu2_le using 1; ext i; fin_cases i <;> simp [y₁, e₀]
+  have hq_ineq := ((isUpperC2OnBox_iff _ _ _ _).1 huc).2.2.2 y₀ hy₀_box y₁ hy₁_box g₀ hg₀
+  have hinner0 : ⟪g₀, y₁ - y₀⟫_ℝ = 0 := by
+    rw [show y₁ - y₀ = (u ^ 2) • e₀ by dsimp [y₁]; abel, inner_smul_right, hge0, mul_zero]
+  have hdiff_val : r y₁ - r y₀ = u ^ 3 := by
+    have hc0 : (shift + y₁) 0 = u ^ 2 := by
+      change shift 0 + (y₀ 0 + u ^ 2 * 1) = u ^ 2; change shift 0 + y₀ 0 = 0 at hy₀0; linarith
+    have hc1 : (shift + y₁) 1 = (shift + y₀) 1 := by
+      change shift 1 + (y₀ 1 + u ^ 2 * 0) = shift 1 + y₀ 1; ring
+    have hc2 : (shift + y₁) 2 = (shift + y₀) 2 := by
+      change shift 2 + (y₀ 2 + u ^ 2 * 0) = shift 2 + y₀ 2; ring
+    dsimp only [r]
+    rw [hc0, hc1, hc2, hsq0 y₁ hy₁_ball, hy₀0, hsq0 y₀ (Metric.mem_ball_self (by norm_num))]
+    rw [c1NotUpperC2Fn_apply, c1NotUpperC2Fn_apply]
+    simp [max_eq_right (sq_nonneg u), Real.sqrt_sq hu_pos.le]; ring
+  have hnorm_val : ‖y₁ - y₀‖ ^ 2 = u ^ 4 := by
+    rw [show y₁ - y₀ = (u ^ 2) • e₀ by dsimp [y₁]; abel, norm_smul,
+      Real.norm_of_nonneg (sq_nonneg u), he₀_norm, mul_one]; ring
+  rw [hdiff_val, hinner0, sub_zero, hnorm_val] at hq_ineq
+  have hCu : C * u ≤ 1 / 2 := by
+    have h2 : max C 0 * u ≤ 1 / 2 := by
+      dsimp [u]; rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) two_pos]
+      linarith [le_max_right C 0]
+    nlinarith [le_max_left C 0]
+  have hpow : C * u ^ 4 ≤ (1 / 2 : ℝ) * u ^ 3 :=
+    calc C * u ^ 4 = (C * u) * u ^ 3 := by ring
+      _ ≤ (1 / 2 : ℝ) * u ^ 3 := mul_le_mul_of_nonneg_right hCu (by positivity)
+  linarith [show (0 : ℝ) < u ^ 3 by positivity]
+
+/-- The globally $C^1$ witness `c1NotUpperC2Fn` fails `IsUpperC2OnBox` for `example1BoxProblem`
+for every `C : ℝ` and `L : NNReal`. -/
+theorem not_isUpperC2OnBox_example1BoxProblem_c1NotUpperC2Fn (C : ℝ) (L : NNReal) :
+    ¬ IsUpperC2OnBox example1BoxUpper C L (example1BoxProblem c1NotUpperC2Fn).r := by
+  rw [example1BoxProblem_r]
+  simp only [example1Obj_apply, example1Recourse_apply]
+  let y₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![5, 1, 3]
+  refine not_isUpperC2OnBox_shifted_c1NotUpperC2Fn (shift := example1Shift) (y₀ := y₀)
+    (by rw [PiLp.add_apply, example1Shift_def]; change (-5 : ℝ) + 5 = 0; norm_num)
+    (fun h hh0 hh4 i ↦ ?_) (fun z hz ↦ ?_) C L
+  · rw [example1BoxUpper_def]
+    fin_cases i
+    · change 0 ≤ (5 + h : ℝ) ∧ (5 + h : ℝ) ≤ 10; constructor <;> linarith
+    · change 0 ≤ (1 + 0 : ℝ) ∧ (1 + 0 : ℝ) ≤ 50; norm_num
+    · change 0 ≤ (3 + 0 : ℝ) ∧ (3 + 0 : ℝ) ≤ 11; norm_num
+  · rw [Metric.mem_ball, dist_eq_norm] at hz
+    have hc : ∀ i : Fin 3, |z i - (example1Shift + y₀) i| < 1 / 2 := fun i ↦ by
+      have hle : |z i - (example1Shift + y₀) i| ≤ ‖z - (example1Shift + y₀)‖ := by
+        simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (z - (example1Shift + y₀)) i
+      exact hle.trans_lt hz
+    have h0 := abs_lt.1 (hc 0); have h1 := abs_lt.1 (hc 1); have h2 := abs_lt.1 (hc 2)
+    have hs0 : (example1Shift + y₀) 0 = 0 := by
+      rw [PiLp.add_apply, example1Shift_def]; change (-5 : ℝ) + 5 = 0; norm_num
+    have hs1 : (example1Shift + y₀) 1 = 1 := by
+      rw [PiLp.add_apply, example1Shift_def]; change (0 : ℝ) + 1 = 1; norm_num
+    have hs2 : (example1Shift + y₀) 2 = 2 := by
+      rw [PiLp.add_apply, example1Shift_def]; change (-1 : ℝ) + 3 = 2; norm_num
+    rw [hs0] at h0; rw [hs1] at h1; rw [hs2] at h2
+    exact mem_example1SecondStageSet_iff.2
+      ⟨by nlinarith, by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
+
+/-- The globally $C^1$ witness `c1NotUpperC2Fn` fails `IsUpperC2OnBox` for `example2BoxProblem`
+for every `C : ℝ` and `L : NNReal`. -/
+theorem not_isUpperC2OnBox_example2BoxProblem_c1NotUpperC2Fn (C : ℝ) (L : NNReal) :
+    ¬ IsUpperC2OnBox example2BoxUpper C L (example2BoxProblem c1NotUpperC2Fn).r := by
+  rw [example2BoxProblem_r]
+  simp only [example2Obj_apply, example2Recourse_apply]
+  let y₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![5, 1, 7]
+  refine not_isUpperC2OnBox_shifted_c1NotUpperC2Fn (shift := example2Shift) (y₀ := y₀)
+    (by rw [PiLp.add_apply, example2Shift_def]; change (-5 : ℝ) + 5 = 0; norm_num)
+    (fun h hh0 hh4 i ↦ ?_) (fun z hz ↦ ?_) C L
+  · rw [example2BoxUpper_def]
+    fin_cases i
+    · change 0 ≤ (5 + h : ℝ) ∧ (5 + h : ℝ) ≤ 10; constructor <;> linarith
+    · change 0 ≤ (1 + 0 : ℝ) ∧ (1 + 0 : ℝ) ≤ 50; norm_num
+    · change 0 ≤ (7 + 0 : ℝ) ∧ (7 + 0 : ℝ) ≤ 10; norm_num
+  · rw [Metric.mem_ball, dist_eq_norm] at hz
+    have hc : ∀ i : Fin 3, |z i - (example2Shift + y₀) i| < 1 / 2 := fun i ↦ by
+      have hle : |z i - (example2Shift + y₀) i| ≤ ‖z - (example2Shift + y₀)‖ := by
+        simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (z - (example2Shift + y₀)) i
+      exact hle.trans_lt hz
+    have h0 := abs_lt.1 (hc 0); have h1 := abs_lt.1 (hc 1); have h2 := abs_lt.1 (hc 2)
+    have hs0 : (example2Shift + y₀) 0 = 0 := by
+      rw [PiLp.add_apply, example2Shift_def]; change (-5 : ℝ) + 5 = 0; norm_num
+    have hs1 : (example2Shift + y₀) 1 = 1 := by
+      rw [PiLp.add_apply, example2Shift_def]; change (0 : ℝ) + 1 = 1; norm_num
+    have hs2 : (example2Shift + y₀) 2 = 2 := by
+      rw [PiLp.add_apply, example2Shift_def]; change (-5 : ℝ) + 7 = 2; norm_num
+    rw [hs0] at h0; rw [hs1] at h1; rw [hs2] at h2
+    exact mem_example2SecondStageSet_iff.2
+      ⟨by nlinarith, by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
+
+end C1ExampleRefutations
 
 end Papers.arxiv_2204_09631

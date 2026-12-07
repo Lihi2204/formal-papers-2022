@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Jacobo Ayensa-Jiménez, Mohamed H. Doweidar,
    Manuel Doblaré, Eamonn A. Gaffney, "Cell dynamics in microfluidic devices under heterogeneous
    chemotaxis and growth conditions: a mathematical study", arXiv:2210.14217,
-   https://arxiv.org/abs/2210.14217v1. Original paper copyright (c) 2022 the author(s), licensed
+   https://arxiv.org/abs/2210.14217v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

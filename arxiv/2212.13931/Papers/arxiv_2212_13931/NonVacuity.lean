@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Relations
 # Minimum-SNR Densities and Unconditional Non-Vacuity Witnesses
 
 This module proves the absolute-continuity / density characterizations corresponding to Lemma 1
-(`\label{lemma1}`) and Lemma 2 (`\label{lemma2}`) of `arXiv:2212.13931v1`, together with an
+(`\label{lemma1}`) and Lemma 2 (`\label{lemma2}`) of `arXiv:2212.13931v3`, together with an
 unconditional non-degenerate witness inhabiting all Section II system-model hypotheses and
 instantiating the closed-form secrecy outage probability formulas.
 -/

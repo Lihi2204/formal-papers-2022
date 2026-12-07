@@ -11,10 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.EllipticCalculus
-public import Papers.arxiv_2209_06976.AppendixNLSBreathers
 public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
-public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
+public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.ImaginaryTransformExt
+
+import Papers.arxiv_2209_06976.EllipticCalculus
+import Papers.arxiv_2209_06976.AppendixNLSBreathers
+import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -34,23 +36,26 @@ import Mathlib.Tactic.Ring
 # Appendix A: Complex PT-Invariant and Superposed Periodic Solutions V–XIV
 
 Formalizes Solutions V–XIV (`(3.8)`–`(3.29)`) of Appendix A of Khare–Saxena
-(`arXiv:2209.06976v1`, `main.tex`, `m = k ^ 2`) under standard
-Lean axioms: uncoupled solutions, proportional lifts `v = α u`, `k → 1⁻` hyperbolic limits
-(V, VI → VII and VIII, IX → X), `QuarterPeriod` real-shift superpositions, complex-shift
-prefactor square verification for `(3.19)` and `(3.23)`, and real non-vacuity witnesses.
+(`arXiv:2209.06976v1`, `main.tex`, `m = k ^ 2`) under standard Lean axioms:
+uncoupled solutions, proportional lifts `v = α u`, `k → 1⁻` hyperbolic limits
+(V, VI → VII and VIII, IX → X), `QuarterPeriod` real-shift superpositions, pointwise
+complex-shift superposition identities at `Δ = K(k) + i K'(k) / 2` for `(3.19)` and
+`(3.23)`, and real non-vacuity witnesses.
 
 ## Formalization Notes
 
-* Eqs. `(3.9)`, `(3.11)`, `(3.13)` (V–X): print `A = \beta/(2g)` instead of `2 g A^2 = \beta^2`.
-* Eqs. `(3.18)`, `(3.22)` (XI–XII): omit factor `2` in `|g| A^2` (`4` vs `8`).
-* Eqs. `(3.19)`, `(3.23)`: print `m/(2|g|)` and `m/|g|` instead of `2m/|g|` under the square root
-  (verified in `solutionXI_XII_complexShift_prefactor_sq`) and use complex shift `\Delta`
-  (`sn^2 = 1/k`, `cn^2 = -(1-k)/k`), while `appendixASolution{XI,XII}_superposition` prove the
-  general real-shift `Real.jacobiShiftParam` identity.
+* Eqs. `(3.9)`, `(3.11)`, `(3.13)` (V–X): print `A = β / (2 g)` instead of `2 g A² = β²`.
+* Eqs. `(3.18)`, `(3.22)` (XI–XII): omit factor `2` in `|g| A²` (`4` vs `8`).
+* Eqs. `(3.19)`, `(3.23)`: print `m / (2 |g|)` and `m / |g|` instead of `2 m / |g|` under the
+  square root; `appendixASolutionXI_complexShift_superposition` and
+  `appendixASolutionXII_complexShift_superposition` prove the exact pointwise identities on
+  `JacobiElliptic.complexSn` at `Δ = K(k) + i K'(k) / 2` and `B = k / (1 - k)`, while
+  `appendixASolution{XI,XII}_superposition` prove the general real-shift `Real.jacobiShiftParam`
+  identities.
 * Eq. `(3.25)` (XIII): omits `|g|` on the LHS and prints `2` vs `8`
-  (`|g| A^2 = 8(1-\sqrt{1-m})^2 \beta^2/\sqrt{1-m}`); `(3.28)` (XIV) omits `g` on the LHS and
-  factor `2` (`g A^2 = 8\beta^2/\sqrt{1-m}`); `(3.26)` prints `\sqrt{1/(2|g|)}` vs `\sqrt{2/|g|}`,
-  and `(3.29)` omits factor `2` under `\sqrt{...}`.
+  (`|g| A² = 8 (1 - √(1 - m))² β² / √(1 - m)`); `(3.28)` (XIV) omits `g` on the LHS and
+  factor `2` (`g A² = 8 β² / √(1 - m)`); `(3.26)` prints `√(1 / (2 |g|))` vs `√(2 / |g|)`,
+  and `(3.29)` omits factor `2` under `√(...)`.
 -/
 
 public section
@@ -111,48 +116,60 @@ private lemma isUncoupledNonlocalNLS_of_pt_standing {g ω : ℝ} {f h : ℝ → 
     (hode_h : ∀ x : ℝ, deriv (deriv h) x = ω * h x - g * (3 * f x ^ 2 * h x - h x ^ 3)) :
     IsUncoupledNonlocalNLS g
       (fun x t ↦ Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
-        ((f x : ℂ) + Complex.I * (h x : ℂ))) := by
-  rw [isUncoupledNonlocalNLS_apply]; intro x t
-  set e : ℂ := Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ))
-  set w : ℂ := (f x : ℂ) + Complex.I * (h x : ℂ)
-  obtain ⟨hw_diff, hdw⟩ := ofReal_add_I_mul_deriv hf hh
-  obtain ⟨hdw2, hdw2_deriv⟩ := ofReal_add_I_mul_deriv hf1 hh1
-  have ht : deriv (fun τ : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) * (τ : ℂ)) * w) t =
-      Complex.I * (ω : ℂ) * e * w := ((hasDerivAt_cexp_i_mul ω t).mul_const w).deriv
-  have hxx : deriv (deriv (fun ξ ↦ e * ((f ξ : ℂ) + Complex.I * (h ξ : ℂ)))) x =
-      e * (((deriv (deriv f) x : ℝ) : ℂ) + Complex.I * ((deriv (deriv h) x : ℝ) : ℂ)) := by
-    rw [show deriv (fun ξ ↦ e * ((f ξ : ℂ) + Complex.I * (h ξ : ℂ))) =
-        fun ξ ↦ e * (((deriv f ξ : ℝ) : ℂ) + Complex.I * ((deriv h ξ : ℝ) : ℂ)) from
-      funext fun ξ ↦ by rw [deriv_const_mul e (hw_diff ξ), hdw]]
-    rw [deriv_const_mul e (hdw2 x), congrFun hdw2_deriv x]
-  have he : e * starRingEnd ℂ e = 1 := cexp_i_mul_star ω t
-  have hpt : star ((f (-x) : ℂ) + Complex.I * (h (-x) : ℂ)) = w := by
-    rw [hf_even x, hh_odd x]; simp only [w, Complex.star_def, map_add, map_mul, map_neg,
-      Complex.conj_ofReal, Complex.conj_I, Complex.ofReal_neg]; ring
-  rw [ht, hxx, congrArg (fun r : ℝ ↦ (r : ℂ)) (hode_f x),
-    congrArg (fun r : ℝ ↦ (r : ℂ)) (hode_h x)]
-  simp only [star_mul, hpt, w, Complex.star_def, Complex.ofReal_sub, Complex.ofReal_mul,
-    Complex.ofReal_pow, Complex.ofReal_ofNat]
-  have hI : Complex.I * (Complex.I * (ω : ℂ) * e * w) = -(ω : ℂ) * e * w := by
-    rw [← mul_assoc, ← mul_assoc, ← mul_assoc, Complex.I_mul_I]; ring
-  have hI3 : Complex.I ^ 3 = -Complex.I := by linear_combination Complex.I * Complex.I_sq
-  rw [hI]; linear_combination ((g : ℂ) * e * w ^ 3) * he +
-    ((g : ℂ) * e * (3 * (f x : ℂ) * (h x : ℂ) ^ 2)) * Complex.I_sq +
-    ((g : ℂ) * e * (h x : ℂ) ^ 3) * hI3
+        ((f x : ℂ) + Complex.I * (h x : ℂ))) where
+  u_diff_t := (pt_standing_differentiable hf hf1 hh hh1 ω).1
+  u_diff_x := (pt_standing_differentiable hf hf1 hh hh1 ω).2.1
+  u_diff_xx := (pt_standing_differentiable hf hf1 hh hh1 ω).2.2
+  pde := by
+    intro x t
+    set e : ℂ := Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ))
+    set w : ℂ := (f x : ℂ) + Complex.I * (h x : ℂ)
+    obtain ⟨hw_diff, hdw⟩ := ofReal_add_I_mul_deriv hf hh
+    obtain ⟨hdw2, hdw2_deriv⟩ := ofReal_add_I_mul_deriv hf1 hh1
+    have ht : deriv (fun τ : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) * (τ : ℂ)) * w) t =
+        Complex.I * (ω : ℂ) * e * w := ((hasDerivAt_cexp_i_mul ω t).mul_const w).deriv
+    have hxx : deriv (deriv (fun ξ ↦ e * ((f ξ : ℂ) + Complex.I * (h ξ : ℂ)))) x =
+        e * (((deriv (deriv f) x : ℝ) : ℂ) + Complex.I * ((deriv (deriv h) x : ℝ) : ℂ)) := by
+      rw [show deriv (fun ξ ↦ e * ((f ξ : ℂ) + Complex.I * (h ξ : ℂ))) =
+          fun ξ ↦ e * (((deriv f ξ : ℝ) : ℂ) + Complex.I * ((deriv h ξ : ℝ) : ℂ)) from
+        funext fun ξ ↦ by rw [deriv_const_mul e (hw_diff ξ), hdw]]
+      rw [deriv_const_mul e (hdw2 x), congrFun hdw2_deriv x]
+    have he : e * starRingEnd ℂ e = 1 := cexp_i_mul_star ω t
+    have hpt : star ((f (-x) : ℂ) + Complex.I * (h (-x) : ℂ)) = w := by
+      rw [hf_even x, hh_odd x]; simp only [w, Complex.star_def, map_add, map_mul, map_neg,
+        Complex.conj_ofReal, Complex.conj_I, Complex.ofReal_neg]; ring
+    rw [ht, hxx, congrArg (fun r : ℝ ↦ (r : ℂ)) (hode_f x),
+      congrArg (fun r : ℝ ↦ (r : ℂ)) (hode_h x)]
+    simp only [star_mul, hpt, w, Complex.star_def, Complex.ofReal_sub, Complex.ofReal_mul,
+      Complex.ofReal_pow, Complex.ofReal_ofNat]
+    have hI : Complex.I * (Complex.I * (ω : ℂ) * e * w) = -(ω : ℂ) * e * w := by
+      rw [← mul_assoc, ← mul_assoc, ← mul_assoc, Complex.I_mul_I]; ring
+    have hI3 : Complex.I ^ 3 = -Complex.I := by linear_combination Complex.I * Complex.I_sq
+    rw [hI]; linear_combination ((g : ℂ) * e * w ^ 3) * he +
+      ((g : ℂ) * e * (3 * (f x : ℂ) * (h x : ℂ) ^ 2)) * Complex.I_sq +
+      ((g : ℂ) * e * (h x : ℂ) ^ 3) * hI3
 
 private lemma isUncoupledNonlocalNLS_const_mul_unit {g : ℝ} {c : ℂ} (hc : c * star c = 1)
     {w : ℝ → ℝ → ℂ} (hw_t : ∀ x : ℝ, Differentiable ℝ (w x))
     (hw_x : ∀ t : ℝ, Differentiable ℝ (fun ξ ↦ w ξ t))
     (hw_xx : ∀ t : ℝ, Differentiable ℝ (deriv (fun ξ ↦ w ξ t)))
-    (hw : IsUncoupledNonlocalNLS g w) : IsUncoupledNonlocalNLS g (fun x t ↦ c * w x t) := by
-  rw [isUncoupledNonlocalNLS_apply] at hw ⊢; intro x t
-  have ht : deriv (fun τ ↦ c * w x τ) t = c * deriv (fun τ ↦ w x τ) t :=
-    deriv_const_mul c (hw_t x t)
-  have hxx : deriv (deriv (fun ξ ↦ c * w ξ t)) x = c * deriv (deriv (fun ξ ↦ w ξ t)) x := by
+    (hw : IsUncoupledNonlocalNLS g w) : IsUncoupledNonlocalNLS g (fun x t ↦ c * w x t) where
+  u_diff_t := fun x ↦ (hw_t x).const_mul c
+  u_diff_x := fun t ↦ (hw_x t).const_mul c
+  u_diff_xx := fun t ↦ by
     rw [show deriv (fun ξ ↦ c * w ξ t) = fun ξ ↦ c * deriv (fun y ↦ w y t) ξ from
-      funext fun ξ ↦ deriv_const_mul c (hw_x t ξ), deriv_const_mul c (hw_xx t x)]
-  rw [ht, hxx]; simp only [star_mul]
-  linear_combination c * hw x t + ((g : ℂ) * c * w x t ^ 2 * star (w (-x) t)) * hc
+      funext fun ξ ↦ deriv_const_mul c (hw_x t ξ)]
+    exact (hw_xx t).const_mul c
+  pde := by
+    intro x t
+    have hwp := hw.pde x t
+    have ht : deriv (fun τ ↦ c * w x τ) t = c * deriv (fun τ ↦ w x τ) t :=
+      deriv_const_mul c (hw_t x t)
+    have hxx : deriv (deriv (fun ξ ↦ c * w ξ t)) x = c * deriv (deriv (fun ξ ↦ w ξ t)) x := by
+      rw [show deriv (fun ξ ↦ c * w ξ t) = fun ξ ↦ c * deriv (fun y ↦ w y t) ξ from
+        funext fun ξ ↦ deriv_const_mul c (hw_x t ξ), deriv_const_mul c (hw_xx t x)]
+    rw [ht, hxx]; simp only [star_mul]
+    linear_combination c * hwp + ((g : ℂ) * c * w x t ^ 2 * star (w (-x) t)) * hc
 
 private lemma rot_params {g A B s β : ℝ} (hs : s ^ 2 = 1) (hgA : 2 * g * A ^ 2 = β ^ 2)
     (hB : B = s * A) : (2 * g * B ^ 2 = β ^ 2) ∧ (-A = (-s) * B) ∧ ((-s) ^ 2 = 1) :=
@@ -652,9 +669,35 @@ theorem appendixASolutionXI_isCoupledNonlocalNLS {g₁₁ g₁₂ g₂₁ g₂�
     (differentiable_deriv_jacobiCn_mul_jacobiDn_div_one_add_mul_jacobiCn_sq hk_sq hBpos)
     (by ext x; ring) (solutionXI_isUncoupledNonlocalNLS hk0 hk1 hg hB hω hgA)
 
+private lemma eq_sqrt_div_mul_of_sq_eq {g A β r : ℝ} (hg : g < 0) (hr : 0 ≤ r)
+    (hsq : |g| * A ^ 2 = r * β ^ 2) (hsign : 0 ≤ A * β) :
+    A = √(r / |g|) * β := by
+  have hg_pos : 0 < |g| := abs_pos.mpr hg.ne
+  by_cases hβ : β = 0
+  · subst hβ; simp only [mul_zero, zero_pow (by norm_num : 2 ≠ 0)] at hsq
+    have hA0 : A = 0 := by
+      rcases mul_eq_zero.mp hsq with h | h
+      · exact absurd h hg_pos.ne'
+      · exact sq_eq_zero_iff.mp h
+    simp [hA0]
+  · have hA2 : A ^ 2 = (√(r / |g|) * β) ^ 2 := by
+      rw [mul_pow, sq_sqrt (div_nonneg hr hg_pos.le)]
+      field_simp [hg_pos.ne']
+      linarith
+    have hprod : (A - √(r / |g|) * β) * (A + √(r / |g|) * β) = 0 := by
+      linear_combination hA2
+    rcases mul_eq_zero.mp hprod with h | h
+    · linarith
+    · have hneg : A = -(√(r / |g|) * β) := by linarith
+      by_cases hsq0 : √(r / |g|) = 0
+      · simp [hneg, hsq0]
+      · have hsq_pos : 0 < √(r / |g|) := lt_of_le_of_ne (sqrt_nonneg _) (Ne.symm hsq0)
+        have hbad : A * β < 0 := by rw [hneg]; nlinarith [sq_pos_iff.mpr hβ]
+        linarith
+
 /-- Real-shift `Real.jacobiShiftParam` kink–antikink superposition rewrite for **Solution XI**
-(cf. Eq. `(3.19)`, which takes a complex shift `Δ` with `sn² = 1/k`; see
-`solutionXI_XII_complexShift_prefactor_sq`). -/
+(for the complex-shift identity at `B = k / (1 - k)`, see
+`appendixASolutionXI_complexShift_superposition`). -/
 theorem appendixASolutionXI_superposition {k B β A ω Δ : ℝ}
     (hk : k ^ 2 < 1) (hB : B = Real.jacobiShiftParam k Δ) (hsn : jacobiSn k Δ ≠ 0) (x t : ℝ) :
     Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
@@ -667,6 +710,49 @@ theorem appendixASolutionXI_superposition {k B β A ω Δ : ℝ}
   have hden := (Real.one_add_jacobiShiftParam_mul_jacobiCn_sq_pos hk (β * x) Δ).ne'
   congr 1; refine congrArg ((↑) : ℝ → ℂ) ?_
   rw [hB, Real.jacobiSn_sub_jacobiSn_sub hk (β * x) Δ]; field_simp [hdn, hsn, hden]
+
+/-- Pointwise complex-shift kink–antikink superposition identity for **Solution XI** (repaired
+Eq. `(3.19)` at `B = k / (1 - k)` and `|g| A² = 8 k β² / (1 - k)²`): for
+`Δ = K(k) + i K'(k) / 2` (satisfying `sn(Δ, k) = 1 / √k`, `complexSn_quarterHalfShift`),
+`u(x, t) = exp(i ω t) √(2 m / |g|) β [sn(β x + Δ, m) - sn(β x - Δ, m)]` for all `x, t : ℝ`. -/
+theorem appendixASolutionXI_complexShift_superposition {k B β g A ω : ℝ}
+    (hk0 : 0 < k) (hk1 : k < 1) (hg : g < 0) (hB : B = k / (1 - k))
+    (hgA : |g| * A ^ 2 = 8 * k * β ^ 2 / (1 - k) ^ 2) (hsign : 0 ≤ A * β) (x t : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK √(1 - k ^ 2) / 2 : ℂ) * Complex.I
+    Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
+        ((A * jacobiDn k (β * x) * jacobiCn k (β * x) /
+          (1 + B * jacobiCn k (β * x) ^ 2) : ℝ) : ℂ) =
+      Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
+        ((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+        (JacobiElliptic.complexSn k ((β * x : ℂ) + Δ) -
+          JacobiElliptic.complexSn k ((β * x : ℂ) - Δ)) := by
+  intro Δ
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have hg_pos : 0 < |g| := abs_pos.mpr hg.ne
+  have hA : A = √(8 * k / (1 - k) ^ 2 / |g|) * β := by
+    refine eq_sqrt_div_mul_of_sq_eq hg (by positivity) ?_ hsign
+    rw [hgA]; ring
+  have hcoeff : √(8 * k / (1 - k) ^ 2 / |g|) = √(2 * k ^ 2 / |g|) * (2 / (√k * (1 - k))) := by
+    refine (sq_eq_sq₀ (by positivity) (by positivity)).mp ?_
+    rw [mul_pow, div_pow, mul_pow, sq_sqrt (by positivity), sq_sqrt (by positivity),
+      sq_sqrt hk0.le]
+    field_simp [hk0.ne', h1k.ne', hg_pos.ne']
+    ring
+  have hdiff := complexSn_add_sub_sub_quarterHalfShift hk0 hk1 (β * x)
+  rw [Complex.ofReal_mul] at hdiff
+  have hreal :
+      ((A * jacobiDn k (β * x) * jacobiCn k (β * x) /
+        (1 + B * jacobiCn k (β * x) ^ 2) : ℝ) : ℂ) =
+        ((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          ((2 / (√k * (1 - k)) * (jacobiDn k (β * x) * jacobiCn k (β * x) /
+            (1 + k / (1 - k) * jacobiCn k (β * x) ^ 2)) : ℝ) : ℂ) := by
+    exact_mod_cast (by rw [hB, hA, hcoeff]; ring :
+      A * jacobiDn k (β * x) * jacobiCn k (β * x) / (1 + B * jacobiCn k (β * x) ^ 2) =
+        (√(2 * k ^ 2 / |g|) * β) *
+          (2 / (√k * (1 - k)) * (jacobiDn k (β * x) * jacobiCn k (β * x) /
+            (1 + k / (1 - k) * jacobiCn k (β * x) ^ 2))))
+  rw [hdiff, hreal]
+  ring
 
 /-- Non-vacuity witness for **Solution XI** at `k = 1 / 2`, `β = 1`, `g = -1`, `B = 1`, `A = 4`,
 `ω = -17 / 4`. -/
@@ -733,8 +819,8 @@ theorem appendixASolutionXII_isCoupledNonlocalNLS {g₁₁ g₁₂ g₂₁ g₂�
     (by ext x; ring) (solutionXII_isUncoupledNonlocalNLS hk0 hk1 hg hB hω hgA)
 
 /-- Real-shift `Real.jacobiShiftParam` two-kink superposition rewrite for **Solution XII**
-(cf. Eq. `(3.23)`, which takes a complex shift `Δ` with `cn² = -(1 - k)/k < 0`, explaining the
-printed `i` factor; see `solutionXI_XII_complexShift_prefactor_sq`). -/
+(for the complex-shift identity at `B = k / (1 - k)`, see
+`appendixASolutionXII_complexShift_superposition`). -/
 theorem appendixASolutionXII_superposition {k B β A ω Δ : ℝ}
     (hk : k ^ 2 < 1) (hB : B = Real.jacobiShiftParam k Δ) (hcn : jacobiCn k Δ ≠ 0) (x t : ℝ) :
     Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
@@ -746,6 +832,58 @@ theorem appendixASolutionXII_superposition {k B β A ω Δ : ℝ}
   have hden := (Real.one_add_jacobiShiftParam_mul_jacobiCn_sq_pos hk (β * x) Δ).ne'
   congr 1; refine congrArg ((↑) : ℝ → ℂ) ?_
   rw [hB, Real.jacobiSn_add_jacobiSn_sub hk (β * x) Δ]; field_simp [hdn, hcn, hden]
+
+/-- Pointwise complex-shift two-kink superposition identity for **Solution XII** (repaired
+Eq. `(3.23)` at `B = k / (1 - k)` and `|g| A² = 8 k β²`): for `Δ = K(k) + i K'(k) / 2`
+(satisfying `sn(Δ, k) = 1 / √k`, `complexSn_quarterHalfShift`),
+`u(x, t) = i exp(i ω t) √(2 m / |g|) β [sn(β x + Δ, m) + sn(β x - Δ, m)]` for all `x, t : ℝ`.
+-/
+theorem appendixASolutionXII_complexShift_superposition {k B β g A ω : ℝ}
+    (hk0 : 0 < k) (hk1 : k < 1) (hg : g < 0) (hB : B = k / (1 - k))
+    (hgA : |g| * A ^ 2 = 8 * k * β ^ 2) (hsign : 0 ≤ A * β) (x t : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK √(1 - k ^ 2) / 2 : ℂ) * Complex.I
+    Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
+        ((A * jacobiSn k (β * x) / (1 + B * jacobiCn k (β * x) ^ 2) : ℝ) : ℂ) =
+      Complex.I * Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
+        ((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+        (JacobiElliptic.complexSn k ((β * x : ℂ) + Δ) +
+          JacobiElliptic.complexSn k ((β * x : ℂ) - Δ)) := by
+  intro Δ
+  have hg_pos : 0 < |g| := abs_pos.mpr hg.ne
+  have hA : A = √(8 * k / |g|) * β :=
+    eq_sqrt_div_mul_of_sq_eq hg (by positivity) hgA hsign
+  have hcoeff : √(8 * k / |g|) = √(2 * k ^ 2 / |g|) * (2 / √k) := by
+    refine (sq_eq_sq₀ (by positivity) (by positivity)).mp ?_
+    rw [mul_pow, div_pow, sq_sqrt (by positivity), sq_sqrt (by positivity), sq_sqrt hk0.le]
+    field_simp [hk0.ne', hg_pos.ne']
+    ring
+  have hsum := complexSn_add_add_sub_quarterHalfShift hk0 hk1 (β * x)
+  rw [Complex.ofReal_mul] at hsum
+  rw [hsum]
+  have hreal :
+      ((A * jacobiSn k (β * x) / (1 + B * jacobiCn k (β * x) ^ 2) : ℝ) : ℂ) =
+        ((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          ((2 / √k * (jacobiSn k (β * x) /
+            (1 + k / (1 - k) * jacobiCn k (β * x) ^ 2)) : ℝ) : ℂ) := by
+    exact_mod_cast (by rw [hB, hA, hcoeff]; ring :
+      A * jacobiSn k (β * x) / (1 + B * jacobiCn k (β * x) ^ 2) =
+        (√(2 * k ^ 2 / |g|) * β) *
+          (2 / √k * (jacobiSn k (β * x) / (1 + k / (1 - k) * jacobiCn k (β * x) ^ 2))))
+  rw [hreal]
+  calc
+    Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
+        (((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          ((2 / √k * (jacobiSn k (β * x) /
+            (1 + k / (1 - k) * jacobiCn k (β * x) ^ 2)) : ℝ) : ℂ))
+      = -(Complex.I * Complex.I) * (Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
+          ((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          ((2 / √k * (jacobiSn k (β * x) /
+            (1 + k / (1 - k) * jacobiCn k (β * x) ^ 2)) : ℝ) : ℂ)) := by
+          rw [Complex.I_mul_I]; ring
+    _ = Complex.I * Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) *
+          ((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          (-Complex.I * ((2 / √k * (jacobiSn k (β * x) /
+            (1 + k / (1 - k) * jacobiCn k (β * x) ^ 2)) : ℝ) : ℂ)) := by ring
 
 /-- Non-vacuity witness for **Solution XII** at `k = 1 / 2`, `β = 1`, `g = -1`, `B = 1`, `A = 2`,
 `ω = 7 / 4`. -/

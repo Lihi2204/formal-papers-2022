@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sona Pavlikova, Daniel Sevcovic, "On the
    Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph
-   theory", arXiv:2207.11563 (v1), https://arxiv.org/abs/2207.11563. Original paper copyright
+   theory", arXiv:2207.11563 (v2), https://arxiv.org/abs/2207.11563. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2207_11563.BorderedMatrices
 
 This module formalizes the pendant-path graph constructions, the corona self-invertibility
 corollary, and the odd/even pendant-path invertibility theorem from Section 3 of
-`arXiv:2207.11563v1` (`paper-bw.tex`, `ll. 915–1066`). All
+`arXiv:2207.11563v2` (`paper-bw.tex`, `ll. 915–1066`). All
 declarations are exported in `namespace Papers.«arxiv-2207.11563».Graph`.
 
 ## Main declarations
@@ -57,7 +57,7 @@ declarations are exported in `namespace Papers.«arxiv-2207.11563».Graph`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2207.11563v1` (`paper-bw.tex`), with all
+Corresponds to `arXiv:2207.11563v2` (`paper-bw.tex`), with all
 declarations in `Papers.«arxiv-2207.11563».Graph`:
 * Corona self-invertibility corollary (`ll. 915–919`).
 * Proposition `\label{graphpendantpathes}` (`ll. 955–1066`).

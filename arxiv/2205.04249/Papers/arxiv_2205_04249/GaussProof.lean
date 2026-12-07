@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Gauss's proof of
-   Descartes's rule of signs", arXiv:2205.04249 (v1), https://arxiv.org/abs/2205.04249. Original
+   Descartes's rule of signs", arXiv:2205.04249 (v2), https://arxiv.org/abs/2205.04249. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module completes Section 3 (*Gauss's proof of Descartes's theorem*) and Theorem 1
 (*Descartes's rule of signs*) of Melvyn B. Nathanson, *Gauss's proof of Descartes's rule of signs*
-(`arXiv:2205.04249v1`, `main.tex`, lines 456–462 and 679–762).
+(`arXiv:2205.04249v2`, `main.tex`, lines 456–462 and 679–762).
 
 Following Gauss's and Nathanson's proof faithfully:
 1. Factoring a monic real polynomial with `f(0) ≠ 0` over `ℂ` into positive real linear factors,
@@ -52,7 +52,7 @@ Following Gauss's and Nathanson's proof faithfully:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.04249v1`):
+* `main.tex` (`arXiv:2205.04249v2`):
   - Theorem 1 (, statement lines 456–462, proof lines
     679–762): `monic_real_complex_factorization`, `theorem_descartes`, `theorem_descartes_nat`,
     `theorem_descartes_all`.

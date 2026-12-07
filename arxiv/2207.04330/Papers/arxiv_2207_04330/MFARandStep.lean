@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Sharayu Moharir, Gauri
-   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v1),
+   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v6),
    https://arxiv.org/abs/2207.04330. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 Decaying stepsize schedule `mfaRandStepsize`, Theorem 1 constants (`mfaRandB`, `mfaRandC`,
 `mfaRandNu`), pointwise mini-batch gradient variance (`lemma1`), deterministic one-step local
 descent, and round-level batch-averaged contraction for Bhuyan, Moharir, and Joshi,
-"Multi-Model Federated Learning with Provable Guarantees" (`arXiv:2207.04330v1`, Section 4 and
+"Multi-Model Federated Learning with Provable Guarantees" (`arXiv:2207.04330v6`, Section 4 and
 Appendix A.2), formalized under standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ Appendix A.2), formalized under standard Lean axioms.
 
 ## Source correspondence
 
-* `samplepaper.tex` (`arXiv:2207.04330v1`), Section 4 (`thm1`), Appendix A.2 (`eqn11`–`eqn16`),
+* `samplepaper.tex` (`arXiv:2207.04330v6`), Section 4 (`thm1`), Appendix A.2 (`eqn11`–`eqn16`),
   and Appendix A.3 (`lemma1`).
 
 ## Formalization Notes

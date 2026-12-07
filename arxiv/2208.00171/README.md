@@ -1,6 +1,8 @@
 # `arxiv-2208.00171`: Klein–Gordon Particles in Gödel-Type Som–Raychaudhuri Cosmic String Spacetime
 
-This Lean 4 formalization faithfully translates the sound definitions, Lorentzian geometry, radial Klein–Gordon reductions, PSLET perturbation theory, and illustrative exact models of Omar Mustafa (`arXiv:2208.00171v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), while **refuting** the literal Section 3 quantization claims `Eqs. (Heun6-1)` and `(Heun6)` (`Papers.arxiv_2208_00171.heun6_1_false`, `Papers.arxiv_2208_00171.heun6_false`) and omitting conditional wrappers for downstream claims strictly depending on them (see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This Lean 4 formalization faithfully translates the sound definitions, Lorentzian geometry, radial Klein–Gordon reductions, PSLET perturbation theory, and illustrative exact models of Omar Mustafa (`arXiv:2208.00171v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), while **refuting** the literal Section 3 quantization claims `Eqs. (Heun6-1)` and `(Heun6)` (`Papers.arxiv_2208_00171.heun6_1_false`, `Papers.arxiv_2208_00171.heun6_false`) and omitting conditional wrappers for downstream claims strictly depending on them (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -13,15 +15,6 @@ This Lean 4 formalization faithfully translates the sound definitions, Lorentzia
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ---
-
-## Refuted Key Results
-
-Two literal Section 3 identities of `arXiv:2208.00171v1` are false under all standing and local hypotheses of Section 3 and are formally disproved in [`SomRaychaudhuriHeun.lean`](Papers/arxiv_2208_00171/SomRaychaudhuriHeun.lean) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
-
-- Proposition 37 (main.tex:549): refuted by `Papers.arxiv_2208_00171.heun6_1_false` (literal Section 3 Equation `(37)`, , `arXiv:2208.00171v1`; see [Formalization Notes](#formalization-notes)).
-- Proposition 38 (main.tex:555): refuted by `Papers.arxiv_2208_00171.heun6_false` (literal Section 3 Equation `(38)`, , `arXiv:2208.00171v1`; see [Formalization Notes](#formalization-notes)).
-
-Downstream results not formalized (depend on refuted `Eqs. (Heun6-1)`, `(Heun6)`): any general nonzero-$(a, b)$ massive Cornell energy quantization formula claiming to follow from `(Heun6-1)` and `(Heun6)`, as well as treating Eq. `(40)` as a valid eigenvalue formula for the $a = 0, \Omega = 0, b \neq 0$ KG-Coulomb problem (see [Formalization Notes](#formalization-notes)). All sound Section 5 models (`a = b = 0` quasi-free oscillator in §5.2, $\Omega = 0$ KG-Coulomb in §5.3, and $m = 0$ Cornell in §5.4) are independent of `(Heun6)` and are proved in full.
 
 ## Standing-Hypothesis Non-Vacuity & Sharp Repair
 
@@ -57,21 +50,23 @@ This document records the discrepancies observed between the compiled text of Om
 
 ---
 
-### 1. Refuted Key Results: Section 3 (`Eqs. (Heun6-1)` and `(Heun6)`)
+### 1. Section 3 (`Eqs. (Heun6-1)` and `(Heun6)`)
 
-- **Compiled source location**: `main.tex:549-558` (`Eq. (Heun6-1)` and `Eq. (Heun6)` in `arXiv:2208.00171v1`), plus the downstream collapse `Eq. (Heun7)` (`main.tex:577-582`).
+Two literal Section 3 identities of `arXiv:2208.00171v1` admit counterexamples under all standing and local hypotheses of Section 3 and are formally disproved in [`SomRaychaudhuriHeun.lean`](Papers/arxiv_2208_00171/SomRaychaudhuriHeun.lean) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+- **Compiled source location**: `main.tex:549-558` (`Eq. (Heun6-1)` / Proposition 37, `main.tex:549`, literal Section 3 Equation `(37)`, and `Eq. (Heun6)` / Proposition 38, `main.tex:555`, literal Section 3 Equation `(38)` in `arXiv:2208.00171v1`), plus the downstream collapse `Eq. (Heun7)` (`main.tex:577-582`).
 - **Source statement**: After writing the biconfluent Heun radial ansatz (`Eq. (Heun3)`) for the massive Cornell Lorentz scalar potential $S(r) = a r + b/r$ in Eq. `(Heun1)`, the text imposes the harmonic-oscillator truncation condition `(Heun4-1)` on Eq. `(Heun3)` to assert that a degree-$2n_r$ biconfluent Heun polynomial solution implies
   $$\Lambda = 2 |\Omega E| \sqrt{1 + \frac{a^2}{\Omega^2 E^2}}\,\bigl(2 n_r + |\mathcal{L}| + 1\bigr)$$
   (`Eq. (Heun6-1)`) and the corresponding energy equation `Eq. (Heun6)`.
 - **Mathematical discrepancy**: In the transformed biconfluent Heun differential equation for `Eq. (Heun1)`, the constant term involves $\grave{\gamma} = (a^2 m^2 + \Lambda \tilde{\Omega}^2) / \tilde{\Omega}^3 = \Lambda/\tilde{\Omega} + a^2 m^2/\tilde{\Omega}^3$, rather than $\Lambda / |\Omega E|$ alone. Consequently, for $a \neq 0$ and $m \neq 0$, a nonzero polynomial solution of degree $2n_r$ shifts $\Lambda$ by $-a^2 m^2 / \tilde{\Omega}^2$ and requires an additional parameter relation for exact truncation.
 - **Formal refutation & non-vacuity witness** (`Papers/arxiv_2208_00171/SomRaychaudhuriHeun.lean`):
   - `Papers.arxiv_2208_00171.section3_standing_hypotheses_nonvacuous`: exhibits an explicit non-degenerate parameter tuple ($\alpha = 1/2 \in (0, 1)$, $\Omega = 2/3 \neq 0$, $m = 25/6 > 0$, $a = 4 \neq 0$, $b = -2 \neq 0$, $\ell = 0$, $k_z = 0$, $E = 9/2 \neq 0$, $n_r = 0$, constant polynomial $P = 1$) satisfying every standing and local hypothesis `IsHeun3PolynomialSolution` (including $C^2$ smoothness, $L^2((0,\infty))$ integrability, and solving `Eq. (Heun1)` pointwise on $(0, \infty)$).
-  - `Papers.arxiv_2208_00171.heun6_1_false` and `Papers.arxiv_2208_00171.heun6_false`: refute `Eq. (Heun6-1)` and `Eq. (Heun6)` under standard Lean axioms using the same genuine radial solution (where $\Lambda = 170/9$ while the claimed formula evaluates to $30$).
+  - `Papers.arxiv_2208_00171.heun6_1_false` (Proposition 37, `main.tex:549`, literal Section 3 Equation `(37)`) and `Papers.arxiv_2208_00171.heun6_false` (Proposition 38, `main.tex:555`, literal Section 3 Equation `(38)`): negate `Eq. (Heun6-1)` and `Eq. (Heun6)` under standard Lean axioms using the same genuine radial solution (where $\Lambda = 170/9$ while the claimed formula evaluates to $30$).
   - **Sharp repair**: `Papers.arxiv_2208_00171.heun3_polynomial_necessary_condition` proves for any nonzero polynomial solution $P$ that
     $$\Lambda = 2 \tilde{\Omega}\,(\deg P + |\mathcal{L}| + 1) - \frac{a^2 m^2}{\tilde{\Omega}^2},$$
     together with the $n_r = 0$ parameter constraint $(2|\mathcal{L}| + 1) a m + 2 b m \tilde{\Omega} = 0$ when $P = 1$.
   - **Related `(Heun7)` collapse**: `Papers.arxiv_2208_00171.heun6_collapse_at_zero_a_zero_Omega` verifies both the desingularized collapse of `Eq. (Heun6)` at $a = 0, \Omega = 0$ (via `heunOmegaTilde 0 E 0`, for $\alpha \neq 0$) and the punctured $(\Omega, a) \to (0, 0)$ and $\Omega \to 0$ ($\Omega \neq 0$, $E \neq 0$) limits to `Eq. (Heun7)` ($E^2 - (k_z^2 + m^2) = 0$), while `Papers.arxiv_2208_00171.heun7_coulomb_counterexample` and `Papers.arxiv_2208_00171.kgCoulomb_heun7_mismatch` confirm its failure for the 2D Klein–Gordon Coulomb problem ($a = 0, \Omega = 0, b \neq 0$), a limitation also noted qualitatively at `main.tex:583-585, 996-1000`.
-- **Downstream results not formalized (depend on refuted `Heun6-1`, `Heun6`)**: any general nonzero-$(a, b)$ massive Cornell energy quantization formula claiming to follow from `Eqs. (Heun6-1)` and `(Heun6)` (as well as treating `Eq. (Heun7)` as a valid eigenvalue formula for $a = 0 = \Omega, b \neq 0$). By contrast, the sound special cases in Section 5 (`a = b = 0` in §5.2, $\Omega = 0$ Coulomb in §5.3, and $m = 0$ Cornell in §5.4) are independent of `(Heun6)` and are formalized in full.
+- **Downstream results not formalized (depend on `Heun6-1`, `Heun6`)**: any general nonzero-$(a, b)$ massive Cornell energy quantization formula claiming to follow from `Eqs. (Heun6-1)` and `(Heun6)`, as well as treating `Eq. (Heun7)` / Eq. `(40)` as a valid eigenvalue formula for the $a = 0, \Omega = 0, b \neq 0$ KG-Coulomb problem. By contrast, all sound Section 5 models (`a = b = 0` quasi-free oscillator in §5.2, $\Omega = 0$ KG-Coulomb in §5.3, and $m = 0$ Cornell in §5.4) are independent of `(Heun6)` and are proved in full.
 
 ---
 

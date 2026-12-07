@@ -37,26 +37,26 @@ single-variable polynomial bias decay, formalizing Section 4 (lines 678–750) o
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`, Section 4):
-- Lemma `\label{Writing a distribution as a convolution with 0,1}` (line 678):
+- Lemma 4.1 (writing a distribution as a convolution with $\{0,1\}^k$, line 678):
   `exists_pmfAdd_zeroOne_pi_eq`.
-- Lemma `\label{Mixing of distributions}` (line 695): `pmfPiFourierCoeff`,
+- Lemma 4.2 (mixing of distributions on $\mathbb{F}_p^k$, line 695): `pmfPiFourierCoeff`,
   `pmfPiFourierCoeff_pmfAdd`, `pmfPiFourierCoeff_pmfNsmul`, `pmfPi_toReal_eq_fourier_inv`,
   `norm_pmfNsmul_sub_inv_pi_le`.
-- Proposition `\label{Dense sumsets for distributions on $F_p^k$}` (line 713):
+- Proposition 4.3 (dense sumsets for distributions on $\mathbb{F}_p^k$, line 713):
   `dense_sumset_of_pmfPow_pi`, `affine_avoidance_of_pi_nonspan`.
-- Proposition `\label{Equidistribution of multi-alphabet linear forms}` (line 732):
+- Proposition 4.4 (equidistribution of multi-alphabet linear forms, line 732):
   `norm_biasUniform_multiAlphabet_linearForm_le_at`,
   `norm_biasUniform_multiAlphabet_linearForm_le`,
   `norm_biasUniform_multiAlphabet_linearForm_le_allPrimes_at`,
   `norm_biasUniform_multiAlphabet_linearForm_le_allPrimes`.
-- Remark `\label{Low bias for polynomials without products of two variables}` (line 748):
-  `norm_biasSet_singleVar_sum_le`, `norm_biasSet_singleVar_polyRank_le`.
+- Remark after Proposition 4.4 (low bias for polynomials without products of two variables,
+  line 748): `norm_biasSet_singleVar_sum_le`, `norm_biasSet_singleVar_polyRank_le`.
 
 ## Formalization notes
 
-In Proposition `\label{Equidistribution of multi-alphabet linear forms}` (`main.tex`, line 733),
+In Proposition 4.4 (equidistribution of multi-alphabet linear forms, `main.tex`, line 733),
 the paper states $(1 - \pi^2 / (C_0 p^2))^{\mathrm{rk}_1(l_1)}$, inheriting the missing square
-root from Lemma `\label{average of roots of unity}` (disproved in
+root from Lemma 2.1 (average of roots of unity, disproved in
 `Errata.errata_multiAlphabet_linearForm_counterexample`). We formalize the repaired bound
 $\exp(-\pi^2 \mathrm{rk}_1(l_1) / (C_0 p^2))$ for $p \ge 3$ and the
 $\exp(-\pi^2 \mathrm{rk}_1(l_1) / (2 C_0 p^2))$ corollary for all primes $p \ge 2$.

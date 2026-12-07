@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Lifespan Synthesis, Exponent Relations, LYZ Comparison, and Non-Vacuity Witnesses
 
-Synthesizes the sharp upper and lower lifespan bounds of `arXiv:2205.07198v3` under standard Lean
+Synthesizes the sharp upper and lower lifespan bounds of `arXiv:2205.07198v4` under standard Lean
 axioms:
 
 1. **Remark `rem:relation` and combined-effect equivalences** (`MST_arXiv3.tex:121–178, 494–512`):
@@ -65,7 +65,7 @@ axioms:
 
 - Equations `(1.2)`–`(1.3)` & display L175–178 (L121–178), Remark `rem:relation` (L494–512), and
   Section 2 LYZ comparison (L518–665) in `MST_arXiv3.tex`
-  (`arXiv:2205.07198v3`).
+  (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

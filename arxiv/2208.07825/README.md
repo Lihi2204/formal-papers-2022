@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2208.07825`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the two-phase adaptive image encryption scheme, fuzzy
 control logic, decryption correctness, algebraic XOR-chaining dynamics, and security evaluation
 metrics of Mahdi Shariatzadeh, Mohammad Javad Rostami, and Mahdi Eftekhari, *"An Adaptive Image
@@ -11,7 +13,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.a
 - **Title**: *An Adaptive Image Encryption Scheme Guided by Fuzzy Models*
 - **Author(s)**: Mahdi Shariatzadeh, Mohammad Javad Rostami, Mahdi Eftekhari
 - **Copyright**: Copyright © 2022 Mahdi Shariatzadeh, Mohammad Javad Rostami, Mahdi Eftekhari (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.07825 (`arXiv:2208.07825`); DOI: https://doi.org/10.22111/IJFS.2023.7876
+- **Source**: https://arxiv.org/abs/2208.07825 (`arXiv:2208.07825v1`); DOI: https://doi.org/10.22111/IJFS.2023.7876
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

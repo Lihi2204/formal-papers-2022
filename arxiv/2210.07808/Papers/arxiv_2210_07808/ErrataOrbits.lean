@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Conor Snedeker, "Optimal AdaBoost
-   Converges", arXiv:2210.07808 (v1), https://arxiv.org/abs/2210.07808. Original paper copyright
+   Converges", arXiv:2210.07808 (v4), https://arxiv.org/abs/2210.07808. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Unique Support-Vector and Duplicate-Feature Counterexamples (`arXiv:2210.07808v1`)
+# Unique Support-Vector and Duplicate-Feature Counterexamples (`arXiv:2210.07808v4`)
 
 Explicit `OptimalAdaBoostOrbit` witnesses addressing literal support-vector statements in
-`main.tex` (`arXiv:2210.07808v1`):
+`main.tex` (`arXiv:2210.07808v4`):
 
 1. `uniqueSupportVectorOrbit`: $9$-example orbit with $A_t \to \infty$ where index $0$ is the
    strictly unique support vector ($I(V) = \{0\}$, $|V| = 1$), directly refuting literal
@@ -39,7 +39,7 @@ Explicit `OptimalAdaBoostOrbit` witnesses addressing literal support-vector stat
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2210.07808v1`):
+In `main.tex` (`arXiv:2210.07808v4`):
 - Proposition 2 (`\label{prop:up_low_bd}`, `main.tex:240–253`):
   `uniqueSupportVectorOrbit_prop2_counterexample`.
 - Theorem 1 (`\label{thm:sup_vecs}`, `main.tex:391–410`):

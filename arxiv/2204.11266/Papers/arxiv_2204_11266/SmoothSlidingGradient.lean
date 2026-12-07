@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Fominyh, "On differential
-   inclusions arising from some discontinuous systems", arXiv:2204.11266v1,
+   inclusions arising from some discontinuous systems", arXiv:2204.11266v2,
    https://arxiv.org/abs/2204.11266. Copyright © 2022 Alexander Fominyh, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -43,7 +43,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Intermediate module for Section 6 of Alexander Fominyh, *"On differential inclusions arising from
 some discontinuous systems"* (compiled manuscript title: *"A method for solving discontinuous
-systems with sliding modes"*, `arXiv:2204.11266v1`) under standard Lean axioms. Defines the Gâteaux
+systems with sliding modes"*, `arXiv:2204.11266v2`) under standard Lean axioms. Defines the Gâteaux
 gradient components `smoothGradZ`, `smoothGradC`, `smoothGradB`, the continuous linear operator
 `smoothGradCLM`, and the directional derivative formulas along piecewise continuous variations.
 
@@ -61,7 +61,7 @@ gradient components `smoothGradZ`, `smoothGradC`, `smoothGradB`, the continuous 
 
 ## Source correspondence
 
-* Section 6 (`arXiv:2204.11266v1`): Gâteaux gradient formula for $I(z, C, b)$ (`smoothGradZ`,
+* Section 6 (`arXiv:2204.11266v2`): Gâteaux gradient formula for $I(z, C, b)$ (`smoothGradZ`,
   `smoothGradC`, `smoothGradB`, `smoothGradCLM`) and coordinatewise directional derivatives.
 
 ## Formalization notes

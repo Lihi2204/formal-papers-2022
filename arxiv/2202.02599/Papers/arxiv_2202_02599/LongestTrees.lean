@@ -51,7 +51,7 @@ $P$, and consequently every longest path of a finite tree is a central path.
 None in the material formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_02599
 
@@ -85,7 +85,7 @@ theorem IsLongestPath.reverse {G : SimpleGraph V} {u v : V} {P : G.Walk u v}
 
 /-- A walk `P` is a **minimum-length central path** of `G` if `P` is a central path of `G` and its
 length is minimum among all central paths of `G`. -/
-def IsMinCentralPath (G : SimpleGraph V) {u v : V} (P : G.Walk u v) : Prop :=
+@[expose] def IsMinCentralPath (G : SimpleGraph V) {u v : V} (P : G.Walk u v) : Prop :=
   IsCentralPath G P ∧ ∀ (u' v' : V) (Q : G.Walk u' v'), IsCentralPath G Q → P.length ≤ Q.length
 
 /-- Definitional expansion of `IsMinCentralPath`. -/

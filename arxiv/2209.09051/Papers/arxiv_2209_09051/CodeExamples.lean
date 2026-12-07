@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 Concrete finite-field splitting constructions (`GF(16)`, `GF(64)`, `GF(128)`, `GF(256)`) and
 kernel-verified sparse binary polynomial, cyclotomic-coset, BCH zero-set, and linear-independence
-certificate helpers for `arXiv:2209.09051v1` (*"Derivative Descendants of Cyclic Codes and
+certificate helpers for `arXiv:2209.09051v2` (*"Derivative Descendants of Cyclic Codes and
 Derivative Decoding"*, Bin Zhang and Qin Huang), strictly inside
 `namespace Papers.«arxiv-2209.09051»`.
 -/

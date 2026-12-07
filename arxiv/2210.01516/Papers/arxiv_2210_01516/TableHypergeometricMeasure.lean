@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Małgorzata Łazęcka, Bartosz Kołodziejek,
    Jan Mielniczuk, "Analysis of Conditional Randomisation and Permutation schemes with
-   application to conditional independence testing", arXiv:2210.01516 (v1),
+   application to conditional independence testing", arXiv:2210.01516 (v2),
    https://arxiv.org/abs/2210.01516. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.MultivariateHypergeometric.Marginal
 Defines, under standard Lean axioms, the contingency-table hypergeometric measure
 `tableHypergeomMeasure a b` on `𝒳 × 𝒴 → ℕ` with marginals `a` and `b`, and proves its
 row-peeling, normalization, equivariance, marginal, and conditional tail laws (`arXiv.tex`,
-`arXiv:2210.01516v1`, Section 3 `\label{conv_ghyper}` `\eqref{eq:law_factorial}`, lines 280–287,
+`arXiv:2210.01516v2`, Section 3 `\label{conv_ghyper}` `\eqref{eq:law_factorial}`, lines 280–287,
 and Appendix Lemma 4, lines 677–696).
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anand Rangarajan, Pan He, Jaemoon Lee,
    Tania Banerjee, Sanjay Ranka, "Expressing linear equality constraints in feedforward neural
-   networks", arXiv:2211.04395 (v1), https://arxiv.org/abs/2211.04395. Original paper copyright
+   networks", arXiv:2211.04395 (v2), https://arxiv.org/abs/2211.04395. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Difference of Squared $\ell_2$ Norms Saddle-Point Lagrangian
 
-This module formalizes Section 3.2 of `arXiv:2211.04395v1`:
+This module formalizes Section 3.2 of `arXiv:2211.04395v2`:
 
 - Single- and multi-instance quadratic saddle-point Lagrangians (`l2Lagrangian`,
   `l2TotalLagrangian`), specialization from `gensigLagrangian` for $\sigma = \mathrm{id}$,
@@ -36,7 +36,7 @@ This module formalizes Section 3.2 of `arXiv:2211.04395v1`:
 
 ## Source correspondence
 
-- `arXiv:2211.04395v1`, Section 3.2:
+- `arXiv:2211.04395v2`, Section 3.2:
   - Eq. : `l2Lagrangian`, `l2TotalLagrangian`,
     `l2Lagrangian_eq_gensigLagrangian`, `l2Lagrangian_isMaxOn_iff`.
   - Eq. , , :

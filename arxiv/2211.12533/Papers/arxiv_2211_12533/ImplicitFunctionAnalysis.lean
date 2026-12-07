@@ -30,7 +30,7 @@ import TauCeti.Analysis.Calculus.JointImplicitFunction
 /-!
 # Section 7: Application of the Real-Analytic Implicit Function Theorem
 
-This module formalizes Section 7 (`\label{applicationIFT}`) of Riccardo Molinarolo,
+This module formalizes Section 7 of Riccardo Molinarolo,
 *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
 (`arXiv:2211.12533v1`), proving real analyticity of the nonlinear boundary integral operator
 `M = (M₁, M₂, M₃)`, invertibility of its partial Fréchet differential at `(0, q₀)`, and existence
@@ -120,7 +120,7 @@ theorem analyticAt_pow_fun {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X
     AnalyticAt ℝ (fun y ↦ f y ^ m) x :=
   (hf.pow m).congr (Eventually.of_forall fun y ↦ Pi.pow_apply f m y)
 
-/-- **Remark 7.3 (`C^{1,α}` case)** (`\label{differenzialeN_H}`, `\eqref{d_vN_Hformula}`):
+/-- **Remark 7.3 (`C^{1,α}` case)** (equation (29)):
 For `𝒩_H` real analytic on `(-ε₀, ε₀) × C^{1,α}(∂Ωi)`, its partial Fréchet differential in `v`
 satisfies `(d_v 𝒩_H(ε, v) · w)(t) = (∂_ζ H)(ε, t, v(t)) * w(t)`. -/
 theorem fderiv_snd_nemytskiiC1HolderOp_apply {n : ℕ} {α : ℝ≥0} {ε₀ : ℝ}
@@ -200,7 +200,7 @@ def HasHolderOnHolderNemytskii {n : ℕ} (α : ℝ≥0) (ε₀ : ℝ)
     ∀ ε ∈ Set.Ioo (-ε₀) ε₀, ∀ v : TauCeti.HolderSpace α (frontier Ωi) ℝ, ∀ t : frontier Ωi,
       NH (ε, v) t = H ε t.1 (v t)
 
-/-- **Remark 7.3 (`C^{0,α}` case)** (`\label{differenzialeN_H}`, `main.tex:699–700`):
+/-- **Remark 7.3 (`C^{0,α}` case)** (`main.tex:699–700`):
 For `NH` real analytic from `(-ε₀, ε₀) × C^{0,α}(∂Ωi)` to `C^{0,α}(∂Ωi)`,
 `(d_v NH(ε, v) · w)(t) = (∂_ζ H)(ε, t, v(t)) * w(t)`. -/
 theorem fderiv_snd_nemytskiiHolderOnHolder_apply {n : ℕ} {α : ℝ≥0} {ε₀ : ℝ}
@@ -258,7 +258,7 @@ theorem fderiv_snd_nemytskiiHolderOnHolder_apply {n : ℕ} {α : ℝ≥0} {ε₀
   exact (hdiff_line w).unique hw_scalar
 
 /-- Spatial `C^{1,α}(∂Ωi)` representative of `t ↦ (∂_ε F)(0, t, ζ^i)` supplied automatically by
-`\eqref{realanalhp}` (`HasRealAnalyticNemytskii`). -/
+(30) (`HasRealAnalyticNemytskii`). -/
 def partialEpsZeroBoundaryOp {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} {hdom : IsTransmissionDomainPair α Ωo Ωi}
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
@@ -373,7 +373,7 @@ private lemma iteratedDeriv_two_line_F {n : ℕ} {ε₀ : ℝ} {Ωi : Set (Eucli
   ring
 
 /-- Operator `(\epsilon, \psi^i) \mapsto \tilde{F}(\epsilon, \cdot, \zeta^i,
-(1/2 I + W_{\partial\Omega^i})[\psi^i](\cdot))` of Lemma 7.4 (`\label{Fana}`). -/
+(1/2 I + W_{\partial\Omega^i})[\psi^i](\cdot))` of Lemma 7.4. -/
 def taylorRemFOp {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
@@ -386,8 +386,8 @@ def taylorRemFOp {n : ℕ} {α : ℝ≥0}
   let I_pair := ∫ τ in Set.Ioo (0 : ℝ) 1, (1 - τ) • A_pair (τ • (p.1, p.1 • b))
   I_pair (1, b) (1, b)
 
-/-- **Lemma 7.4** (`\label{Fana}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and `\eqref{realanalhp}`, `taylorRemFOp` is real analytic
+/-- **Lemma 7.4** (`arXiv:2211.12533v1`):
+Under (11), (16), and (30), `taylorRemFOp` is real analytic
 from `(-ε₀, ε₀) × C^{1,α}(∂Ωi)` to `C^{1,α}(∂Ωi)` and evaluates pointwise to
 `\tilde{F}(ε, t, ζ^i, (1/2 I + W_{∂Ωi})[ψ^i](t))`. -/
 theorem analyticOnNhd_taylorRemFOp {n : ℕ} {α : ℝ≥0}
@@ -636,10 +636,10 @@ def integralSystemMap {n : ℕ} {α : ℝ≥0}
       nemytskiiOpG hra (ε, ε • bψ + BoundaryC1Holder.constCLM ζi)
   (M₁, M₂, M₃)
 
-/-- **Proposition 7.1** (`\label{Me=0}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and `\eqref{realanalhp}`, for every
+/-- **Proposition 7.1** (`arXiv:2211.12533v1`):
+Under (11), (16), and (30), for every
 `ε ∈ (-ε₀, ε₀)` (in particular `ε ∈ (0, ε₀)`), `(φ^o, φ^i, ζ, ψ^i)` solves
-`\eqref{equivsol3}`–`\eqref{equivsol2}` if and only if `M[ε, φ^o, φ^i, ζ, ψ^i] = 0`. -/
+(21)–(23) if and only if `M[ε, φ^o, φ^i, ζ, ψ^i] = 0`. -/
 theorem integralSystemMap_eq_zero_iff {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
@@ -710,8 +710,8 @@ theorem integralSystemMap_eq_zero_iff {n : ℕ} {α : ℝ≥0}
       BoundaryC1Holder.constCLM_apply, doubleLayerHalfAddCLE_apply, smul_eq_mul]
     exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
-/-- **Proposition 7.5** (`\label{Mana}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and `\eqref{realanalhp}`, `integralSystemMap` (`M`) is
+/-- **Proposition 7.5** (`arXiv:2211.12533v1`):
+Under (11), (16), and (30), `integralSystemMap` (`M`) is
 real analytic on `(-ε₀, ε₀) × C^{1,α}(∂Ωo) × C^{1,α}_0(∂Ωi) × ℝ × C^{1,α}(∂Ωi)`. -/
 theorem analyticOnNhd_integralSystemMap {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -850,9 +850,9 @@ end OperatorM
 
 section Proposition7_6_to_Theorem7_8
 
-/-- **Proposition 7.6** (`\label{M0=0}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and `\eqref{realanalhp}`, `M[0, q] = 0` is equivalent to
-the limiting system `\eqref{limsys}` and possesses a unique solution `q₀`. -/
+/-- **Proposition 7.6** (`arXiv:2211.12533v1`):
+Under (11), (16), and (30), `M[0, q] = 0` is equivalent to
+the limiting system (24) and possesses a unique solution `q₀`. -/
 theorem integralSystemMap_zero_iff_and_existsUnique {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
@@ -905,7 +905,7 @@ theorem isLimitingSystemSol_limitingDensityQuadruple {n : ℕ} {α : ℝ≥0}
   ((integralSystemMap_zero_iff_and_existsUnique hdom hζ hF hra).1 _).mp
     (integralSystemMap_zero_limitingDensityQuadruple hdom hζ hF hra)
 
-/-- Explicit continuous linear operator equal to `∂_q M[0, q₀]` in Lemma 7.7 (`\label{dMiso}`). -/
+/-- Explicit continuous linear operator equal to `∂_q M[0, q₀]` in Lemma 7.7. -/
 def partialZeroLinearOp {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
@@ -1225,8 +1225,8 @@ private lemma partialZeroLinearOp_bijective {n : ℕ} {α : ℝ≥0}
     dsimp only
     rwa [← hvM_eq, ← hvP_eq]
 
-/-- **Lemma 7.7** (`\label{dMiso}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and `\eqref{realanalhp}`, the partial Fréchet
+/-- **Lemma 7.7** (`arXiv:2211.12533v1`):
+Under (11), (16), and (30), the partial Fréchet
 differential `∂_{(φ^o, φ^i, ζ, ψ^i)} M[0, q₀]` is a topological linear isomorphism. -/
 def partialFDerivIntegralSystemMapZeroCLE {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -1245,8 +1245,8 @@ def partialFDerivIntegralSystemMapZeroCLE {n : ℕ} {α : ℝ≥0}
   ContinuousLinearEquiv.ofBijective T
     (LinearMap.ker_eq_bot.mpr hbij_T.1) (LinearMap.range_eq_top.mpr hbij_T.2)
 
-/-- **Theorem 7.8** (`\label{ThmM}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and `\eqref{realanalhp}`, there exist `ε' ∈ (0, ε₀)`, an
+/-- **Theorem 7.8** (`arXiv:2211.12533v1`):
+Under (11), (16), and (30), there exist `ε' ∈ (0, ε₀)`, an
 open neighborhood `U₀` of `q₀ = limitingDensityQuadruple`, and a real-analytic map
 `Ψ : ℝ → DensityQuadruple α Ωo Ωi` on `(-ε', ε')` into `U₀` such that the zero-set of `M` in
 `(-ε', ε') × U₀` coincides with the graph of `Ψ` on `(-ε', ε')`, and `Ψ 0 = q₀`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the rearrangement / Karamata quantile-coupling lower bound on `[0, 1/2]`
 (`quantile_coupling_lower_bound`), reducing any finite distribution supported on `[0, 1/2] ∪ {1}`
-to a pair of measures `(m₀, r₀)` of masses `1 - 2a` and `a` (`UCconj.tex:333-360`, `Claim`),
+to a pair of measures `(m₀, r₀)` of masses `1 - 2a` and `a` (`main.tex:382-408`, Lemma 6),
 under standard Lean axioms.
 
 ## Main declarations
@@ -37,7 +37,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `UCconj.tex:333-360` (`Claim`): `quantile_coupling_lower_bound`.
+* `main.tex:382-408` (Lemma 6): `quantile_coupling_lower_bound`.
 -/
 
 public section

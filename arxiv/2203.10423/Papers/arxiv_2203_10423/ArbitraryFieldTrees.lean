@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thang Pham, Steven Senger, Dung The Tran,
-   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v1),
+   "The Erdos-Falconer distance problem in the tree setting", arXiv:2203.10423 (v3),
    https://arxiv.org/abs/2203.10423. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the continuous Euclidean pinned-tree Hausdorff-dimension threshold of Ou and
 Taylor (`theorem_1_1_ou_taylor`) together with the arbitrary-field isotropic-line threshold
 (`isotropicThreshold`) and inductive pinned-tree realization theorems (`theorem_4_1_arbitrary_field`
-and `theorem_1_3_pinned_trees_arbitrary`) from Pham–Senger–Tran (`arXiv:2203.10423v1`). All
+and `theorem_1_3_pinned_trees_arbitrary`) from Pham–Senger–Tran (`arXiv:2203.10423v3`). All
 inductive tree decompositions, disjoint set splittings, and threshold reductions are proved under
 standard Lean axioms atop the registered Ou–Taylor Euclidean pillar
 (`EuclideanGeometry.ou_taylor_pinned_tree_positive_measure`) and the arbitrary-field non-isotropic
@@ -52,7 +52,7 @@ isosceles triple pillar (`PlanarDistance.murphy_isoscelesTriples_arbitrary_field
 
 ## Source correspondence
 
-- `arXiv:2203.10423v1` (`main.tex`):
+- `arXiv:2203.10423v3` (`main.tex`):
   - Theorem 1.1 (`\label{O-T}`, lines 109–111): `theorem_1_1_ou_taylor`.
   - Theorem 1.3 (`\label{tree1}`, lines 126–128): `isotropicThreshold`,
     `theorem_1_3_pinned_trees_arbitrary`.

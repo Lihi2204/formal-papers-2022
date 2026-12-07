@@ -25,7 +25,7 @@ box price constraints, the exact `sample-VP` linear program (Eq. (8)), canonical
 grid reductions, exact MILP-to-LP equivalence theorems (`T + 1 ≤ S` and the day-ahead `T ≤ S`
 boundary case), and finite-sample counterexamples for omitted box endpoints and `S < T + 1` from
 Mones and Lovett, "A General Stochastic Optimization Framework for Convergence Bidding"
-(`arXiv:2210.06543v1`).
+(`arXiv:2210.06543v4`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Mones and Lovett, "A General Stochastic Optimization Framework for Convergence B
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.06543v1`), Section II-D
+Corresponds to `main.tex` (`arXiv:2210.06543v4`), Section II-D
 (Eqs. (6)–(8)).
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ is not attained in `M.dayAhead`, restricting to `M.dayAhead` excludes non-cleari
 `S = 1 < T + 1` can yield a strictly lower MILP optimum (`vpSampleMILP_oneSeg_lt_sampleVPLP`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_06543
 
@@ -78,11 +78,11 @@ noncomputable def vpSampleMILPObj {S : ℕ} (b : ConvergenceBid S N) : ℝ :=
   (∑ t, clearedRevenue b (spread M t) (M.dayAhead t)) / T
 
 theorem vpSampleMILPObj_def {S : ℕ} (b : ConvergenceBid S N) :
-    vpSampleMILPObj M b = (∑ t, clearedRevenue b (spread M t) (M.dayAhead t)) / T := rfl
+    vpSampleMILPObj M b = (∑ t, clearedRevenue b (spread M t) (M.dayAhead t)) / T := by rfl
 
 @[simp, grind =]
 theorem vpSampleMILPObj_apply {S : ℕ} (b : ConvergenceBid S N) :
-    vpSampleMILPObj M b = (∑ t, clearedRevenue b (spread M t) (M.dayAhead t)) / T := rfl
+    vpSampleMILPObj M b = (∑ t, clearedRevenue b (spread M t) (M.dayAhead t)) / T := by rfl
 
 section
 variable {S : ℕ} (Wset Pset : Set ((Fin S → Fin N → ℝ) × (Fin S → Fin N → ℝ))) (K rho : ℝ)
@@ -96,18 +96,22 @@ theorem isFeasibleVPSampleMILP_def (b : ConvergenceBid S N) :
     IsFeasibleVPSampleMILP M Wset Pset K rho b ↔
       (b.supplyVol, b.demandVol) ∈ Wset ∧ (b.supplyPrice, b.demandPrice) ∈ Pset ∧
         IsSampleCVaRFeasible T K rho (fun t ↦ clearedRevenue b (spread M t) (M.dayAhead t)) :=
-  Iff.rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleVPSampleMILP_iff (b : ConvergenceBid S N) :
     IsFeasibleVPSampleMILP M Wset Pset K rho b ↔
       (b.supplyVol, b.demandVol) ∈ Wset ∧ (b.supplyPrice, b.demandPrice) ∈ Pset ∧
         IsSampleCVaRFeasible T K rho (fun t ↦ clearedRevenue b (spread M t) (M.dayAhead t)) :=
-  Iff.rfl
+  by rfl
 
 /-- Optimal objective value of the `sample-VP` MILP (Eq. (6)). -/
 noncomputable def vpSampleMILPVal : ℝ :=
   sSup (vpSampleMILPObj M '' {b | IsFeasibleVPSampleMILP M Wset Pset K rho b})
+
+theorem vpSampleMILPVal_def :
+    vpSampleMILPVal M Wset Pset K rho =
+      sSup (vpSampleMILPObj M '' {b | IsFeasibleVPSampleMILP M Wset Pset K rho b}) := by rfl
 
 end
 
@@ -118,22 +122,22 @@ noncomputable def clearedSupplyDelta : ℝ :=
   if pGrid q n ≤ M.dayAhead t n then spread M t n else 0
 
 theorem clearedSupplyDelta_def : clearedSupplyDelta M pGrid t q n =
-    if pGrid q n ≤ M.dayAhead t n then spread M t n else 0 := rfl
+    if pGrid q n ≤ M.dayAhead t n then spread M t n else 0 := by rfl
 
 @[simp, grind =]
 theorem clearedSupplyDelta_apply : clearedSupplyDelta M pGrid t q n =
-    if pGrid q n ≤ M.dayAhead t n then spread M t n else 0 := rfl
+    if pGrid q n ≤ M.dayAhead t n then spread M t n else 0 := by rfl
 
 /-- Precomputed cleared-rejected demand spread matrix entry (Eq. (7)). -/
 noncomputable def clearedDemandDelta : ℝ :=
   if M.dayAhead t n ≤ pGrid q n then spread M t n else 0
 
 theorem clearedDemandDelta_def : clearedDemandDelta M pGrid t q n =
-    if M.dayAhead t n ≤ pGrid q n then spread M t n else 0 := rfl
+    if M.dayAhead t n ≤ pGrid q n then spread M t n else 0 := by rfl
 
 @[simp, grind =]
 theorem clearedDemandDelta_apply : clearedDemandDelta M pGrid t q n =
-    if M.dayAhead t n ≤ pGrid q n then spread M t n else 0 := rfl
+    if M.dayAhead t n ≤ pGrid q n then spread M t n else 0 := by rfl
 
 end SampleMILPDefs
 
@@ -189,7 +193,7 @@ theorem isFeasibleGridVolumes_def :
       B.netVolMin ≤ (∑ n, ((∑ q, wSup q n) + (∑ q, wDem q n))) ∧
       (∑ n, ((∑ q, wSup q n) + (∑ q, wDem q n))) ≤ B.netVolMax := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleGridVolumes_iff :
     IsFeasibleGridVolumes B wSup wDem ↔ (∀ q n, 0 ≤ wSup q n) ∧ (∀ q n, wDem q n ≤ 0) ∧
       (∀ n, B.nodeSupplyMin n ≤ ∑ q, wSup q n ∧ ∑ q, wSup q n ≤ B.nodeSupplyMax n) ∧
@@ -204,6 +208,10 @@ end SampleGridVolDefs
 def nodalVolumeSet {N : ℕ} (B : NodalVolumeBounds N) (S : ℕ) :
     Set ((Fin S → Fin N → ℝ) × (Fin S → Fin N → ℝ)) :=
   {w | IsFeasibleGridVolumes B w.1 w.2}
+
+theorem mem_nodalVolumeSet_iff {N : ℕ} (B : NodalVolumeBounds N) (S : ℕ)
+    (w : (Fin S → Fin N → ℝ) × (Fin S → Fin N → ℝ)) :
+    w ∈ nodalVolumeSet B S ↔ IsFeasibleGridVolumes B w.1 w.2 := by rfl
 
 /-- For `S = 1`, `feasibleVolumeSet (B.toSegmentBounds 1)` coincides with `nodalVolumeSet B 1`. -/
 theorem mem_feasibleVolumeSet_toSegmentBounds_one_iff {N : ℕ} (B : NodalVolumeBounds N)
@@ -246,6 +254,7 @@ nodal-aggregate set `nodalVolumeSet V.toNodalBounds S`. -/
 theorem mem_nodalVolumeSet_of_mem_feasibleVolumeSet {S N : ℕ} (V : VolumeBounds S N)
     {wSup wDem : Fin S → Fin N → ℝ} (hw : (wSup, wDem) ∈ feasibleVolumeSet V) :
     (wSup, wDem) ∈ nodalVolumeSet V.toNodalBounds S := by
+  rw [mem_feasibleVolumeSet_iff] at hw
   rcases hw with ⟨hSup, hDem, hBoxSup, hBoxDem, hCap, hNetMin, hNetMax⟩
   dsimp only at hSup hDem hBoxSup hBoxDem hCap hNetMin hNetMax
   change IsFeasibleGridVolumes V.toNodalBounds wSup wDem
@@ -387,27 +396,27 @@ def BoxPriceBounds.toPriceBounds {N : ℕ} (P : BoxPriceBounds N) (S : ℕ) : Pr
 
 @[simp]
 theorem BoxPriceBounds.toPriceBounds_supplyMin {N : ℕ} (P : BoxPriceBounds N) (S : ℕ)
-    (s : Fin S) (n : Fin N) : (P.toPriceBounds S).supplyMin s n = P.pSupMin n := rfl
+    (s : Fin S) (n : Fin N) : (P.toPriceBounds S).supplyMin s n = P.pSupMin n := by rfl
 
 @[simp]
 theorem BoxPriceBounds.toPriceBounds_supplyMax {N : ℕ} (P : BoxPriceBounds N) (S : ℕ)
-    (s : Fin S) (n : Fin N) : (P.toPriceBounds S).supplyMax s n = P.pSupMax n := rfl
+    (s : Fin S) (n : Fin N) : (P.toPriceBounds S).supplyMax s n = P.pSupMax n := by rfl
 
 @[simp]
 theorem BoxPriceBounds.toPriceBounds_demandMin {N : ℕ} (P : BoxPriceBounds N) (S : ℕ)
-    (s : Fin S) (n : Fin N) : (P.toPriceBounds S).demandMin s n = P.pDemMin n := rfl
+    (s : Fin S) (n : Fin N) : (P.toPriceBounds S).demandMin s n = P.pDemMin n := by rfl
 
 @[simp]
 theorem BoxPriceBounds.toPriceBounds_demandMax {N : ℕ} (P : BoxPriceBounds N) (S : ℕ)
-    (s : Fin S) (n : Fin N) : (P.toPriceBounds S).demandMax s n = P.pDemMax n := rfl
+    (s : Fin S) (n : Fin N) : (P.toPriceBounds S).demandMax s n = P.pDemMax n := by rfl
 
 @[simp]
 theorem BoxPriceBounds.toPriceBounds_supplyMinGap {N : ℕ} (P : BoxPriceBounds N) (S : ℕ)
-    (n : Fin N) : (P.toPriceBounds S).supplyMinGap n = 0 := rfl
+    (n : Fin N) : (P.toPriceBounds S).supplyMinGap n = 0 := by rfl
 
 @[simp]
 theorem BoxPriceBounds.toPriceBounds_demandMinGap {N : ℕ} (P : BoxPriceBounds N) (S : ℕ)
-    (n : Fin N) : (P.toPriceBounds S).demandMinGap n = 0 := rfl
+    (n : Fin N) : (P.toPriceBounds S).demandMinGap n = 0 := by rfl
 
 /-! ### `sample-VP` Linear Program (Eq. 8) -/
 
@@ -425,14 +434,14 @@ theorem sampleVPLPRevenue_def (wSup : Fin Psup → Fin N → ℝ) (wDem : Fin Pd
     (t : Fin T) :
     sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem t = ∑ n,
       ((∑ q, clearedSupplyDelta M pSupGrid t q n * wSup q n) +
-        (∑ q, clearedDemandDelta M pDemGrid t q n * wDem q n)) := rfl
+        (∑ q, clearedDemandDelta M pDemGrid t q n * wDem q n)) := by rfl
 
 @[simp, grind =]
 theorem sampleVPLPRevenue_apply (wSup : Fin Psup → Fin N → ℝ) (wDem : Fin Pdem → Fin N → ℝ)
     (t : Fin T) :
     sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem t = ∑ n,
       ((∑ q, clearedSupplyDelta M pSupGrid t q n * wSup q n) +
-        (∑ q, clearedDemandDelta M pDemGrid t q n * wDem q n)) := rfl
+        (∑ q, clearedDemandDelta M pDemGrid t q n * wDem q n)) := by rfl
 
 /-- Feasibility predicate for the `sample-VP` linear program (Eq. (8)). -/
 def IsFeasibleSampleVPLP (Wgrid : Set ((Fin Psup → Fin N → ℝ) × (Fin Pdem → Fin N → ℝ)))
@@ -445,7 +454,7 @@ theorem isFeasibleSampleVPLP_def (Wgrid : Set ((Fin Psup → Fin N → ℝ) × (
     IsFeasibleSampleVPLP M pSupGrid pDemGrid Wgrid K rho wSup wDem ↔ (wSup, wDem) ∈ Wgrid ∧
       IsSampleCVaRFeasible T K rho (sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem) := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleSampleVPLP_iff
     (Wgrid : Set ((Fin Psup → Fin N → ℝ) × (Fin Pdem → Fin N → ℝ))) (K rho : ℝ)
     (wSup : Fin Psup → Fin N → ℝ) (wDem : Fin Pdem → Fin N → ℝ) :
@@ -459,12 +468,12 @@ noncomputable def sampleVPLPObj (wSup : Fin Psup → Fin N → ℝ) (wDem : Fin 
 
 theorem sampleVPLPObj_def (wSup : Fin Psup → Fin N → ℝ) (wDem : Fin Pdem → Fin N → ℝ) :
     sampleVPLPObj M pSupGrid pDemGrid wSup wDem =
-      (∑ t, sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem t) / T := rfl
+      (∑ t, sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem t) / T := by rfl
 
 @[simp, grind =]
 theorem sampleVPLPObj_apply (wSup : Fin Psup → Fin N → ℝ) (wDem : Fin Pdem → Fin N → ℝ) :
     sampleVPLPObj M pSupGrid pDemGrid wSup wDem =
-      (∑ t, sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem t) / T := rfl
+      (∑ t, sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem t) / T := by rfl
 
 end SampleVPLPDefs
 
@@ -475,6 +484,14 @@ noncomputable def sampleVPLPVal {T Psup Pdem N : ℕ} (M : MarketSample T N)
   sSup ((fun w : (Fin Psup → Fin N → ℝ) × (Fin Pdem → Fin N → ℝ) ↦
     sampleVPLPObj M pSupGrid pDemGrid w.1 w.2) ''
       {w | IsFeasibleSampleVPLP M pSupGrid pDemGrid Wgrid K rho w.1 w.2})
+
+theorem sampleVPLPVal_def {T Psup Pdem N : ℕ} (M : MarketSample T N)
+    (pSupGrid : Fin Psup → Fin N → ℝ) (pDemGrid : Fin Pdem → Fin N → ℝ)
+    (Wgrid : Set ((Fin Psup → Fin N → ℝ) × (Fin Pdem → Fin N → ℝ))) (K rho : ℝ) :
+    sampleVPLPVal M pSupGrid pDemGrid Wgrid K rho =
+      sSup ((fun w : (Fin Psup → Fin N → ℝ) × (Fin Pdem → Fin N → ℝ) ↦
+        sampleVPLPObj M pSupGrid pDemGrid w.1 w.2) ''
+          {w | IsFeasibleSampleVPLP M pSupGrid pDemGrid Wgrid K rho w.1 w.2}) := by rfl
 
 private lemma sum_nonneg_mul_le {P : ℕ} (d w : Fin P → ℝ) {B M : ℝ}
     (hw : ∀ q, 0 ≤ w q) (hd : ∀ q, d q ≤ B) (hsum : ∑ q, w q ≤ M) (hB : 0 ≤ B) :
@@ -621,7 +638,7 @@ def canonicalSupplyGrid : Fin (T + 1) → Fin N → ℝ :=
 
 theorem canonicalSupplyGrid_def :
     canonicalSupplyGrid M pMin pMax =
-      Fin.snoc (fun t n ↦ max (pMin n) (min (pMax n) (M.dayAhead t n))) pMax :=
+      Fin.snoc (fun t n ↦ max (pMin n) (min (pMax n) (M.dayAhead t n))) pMax := by
   rfl
 
 @[simp]
@@ -641,7 +658,7 @@ def canonicalDemandGrid : Fin (T + 1) → Fin N → ℝ :=
 
 theorem canonicalDemandGrid_def :
     canonicalDemandGrid M pMin pMax =
-      Fin.snoc (fun t n ↦ max (pMin n) (min (pMax n) (M.dayAhead t n))) pMin :=
+      Fin.snoc (fun t n ↦ max (pMin n) (min (pMax n) (M.dayAhead t n))) pMin := by
   rfl
 
 @[simp]
@@ -1187,6 +1204,7 @@ theorem vpSampleMILP_feasible_but_dayAheadGrid_infeasible :
     simp only [Fin.sum_univ_one, B] at hBoxSup hBoxDem
     have hwSup1 : 1 ≤ wSup 0 0 := (hBoxSup 0).1
     have hwDem0 : wDem 0 0 = 0 := le_antisymm (hDem 0 0) (hBoxDem 0).1
+    rw [isSampleCVaRFeasible_iff] at hwCVaR
     rcases hwCVaR with ⟨_, z, tau, hObj, _, hzr⟩
     simp only [Fin.sum_univ_one, div_one] at hObj
     have hzr0 := hzr 0
@@ -1199,6 +1217,7 @@ theorem vpSampleMILP_feasible_but_dayAheadGrid_infeasible :
 
 private lemma nonneg_of_isSampleCVaRFeasible_one_zero {T : ℕ} {r : Fin T → ℝ}
     (h : IsSampleCVaRFeasible T 1 0 r) (t : Fin T) : 0 ≤ r t := by
+  rw [isSampleCVaRFeasible_iff] at h
   rcases h with ⟨_, z, tau, hObj, hz0, hzr⟩
   rw [div_one] at hObj
   have hle : z t ≤ ∑ s : Fin T, z s :=

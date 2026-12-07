@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Complex.Conformal.SchwarzPick.Derivative
 Quantitative Blaschke-product estimates, growth-space local vanishing bounds, finite-union
 partitions of $s$-Carleson sequences, and pseudo-hyperbolic perturbation stability in Lean with
 standard axioms for Guanlong Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius
-invariant function spaces"* (`arXiv:2208.03706v1`).
+invariant function spaces"* (`arXiv:2208.03706v2`).
 
 ## Main declarations
 - **Interpolating sequence characterizations**:

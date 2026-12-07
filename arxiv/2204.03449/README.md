@@ -1,5 +1,7 @@
 # Column Competent Tensors and Tensor Complementarity Problem (`arXiv:2204.03449`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four mathematical discrepancies observed when formalizing A. Dutta, R. Deb, and A. K. Das, *"Column competent tensors and tensor complementarity problem"* (`arXiv:2204.03449v1`, compiled LaTeX source `Competent-1.tex`). Every counterexample and amended theorem below is formally verified in [`Papers/arxiv_2204_03449/ExamplesAndErrata.lean`](Papers/arxiv_2204_03449/ExamplesAndErrata.lean) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

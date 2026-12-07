@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Lebesgue–Poisson Minlos / Campbell–Mecke Identities on `𝕂_0(ℝ^d)`
 
 Formalization of Lemma 4.11 for `ℒ_σ` on `𝕂_0(ℝ^d)` in *Classical gases with
-singular densities* (`arXiv:2212.11902v1`), transferred from `Π_0(ℝ^d_0 × ℝ^d)` via
+singular densities* (`arXiv:2212.11902v3`), transferred from `Π_0(ℝ^d_0 × ℝ^d)` via
 `reflectFiniteEquiv` under standard Lean axioms (`main.tex` lines 999–1018).
 
 ## Main declarations

@@ -17,10 +17,8 @@ module
    implied. See README.md.
 -/
 
-public import Papers.lipics_icalp_2022_10.Defs
 public import Papers.lipics_icalp_2022_10.PolyDecomp
 public import Papers.lipics_icalp_2022_10.ReductionLocal
-public import Papers.lipics_icalp_2022_10.LowWeightCWBound
 public import Papers.lipics_icalp_2022_10.LowWeightCW
 public import Papers.lipics_icalp_2022_10.ReedMullerBias
 public import Papers.lipics_icalp_2022_10.ReedMullerConcentrate
@@ -31,6 +29,8 @@ import CslibFrontier.Probability.MinEntropy
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.lipics_icalp_2022_10.Defs
+import Papers.lipics_icalp_2022_10.LowWeightCWBound
 
 /-!
 # Dispersers for Local Sources (Remark 1.3)
@@ -252,16 +252,17 @@ dispersers for all `d`-local sources with min-entropy
 `k ≥ 64 d^2 r (n * (∑_{i≤r} C(d,i) + d log₂ n + 1))^(1/r)`. -/
 theorem remark_1_3_general {n d r : ℕ} (hn : 2 ≤ n) (hd : 1 ≤ d) (hr : 1 ≤ r)
     [Fintype (lowDegree (ZMod 2) (Fin n) r)] :
-    let k₀ : ℝ := 64 * (d : ℝ) ^ 2 * (r : ℝ) *
-      ((n : ℝ) * ((sumChoose d r : ℝ) + (d : ℝ) * Real.logb 2 n + 1)) ^ ((1 : ℝ) / r)
     (#(@Finset.filter (lowDegree (ZMod 2) (Fin n) r)
-        (fun P => ∀ k : ℝ, k₀ ≤ k →
+        (fun P => ∀ k : ℝ,
+          64 * (d : ℝ) ^ 2 * (r : ℝ) *
+            ((n : ℝ) * ((sumChoose d r : ℝ) + (d : ℝ) * Real.logb 2 n + 1)) ^ ((1 : ℝ) / r) ≤ k →
           IsDisperser (fun x => decide (P.1 x = 1))
             {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X})
         (Classical.decPred _) Finset.univ) : ℝ) /
       (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) ≥ 99 / 100 := by
   classical
-  intro k₀
+  let k₀ : ℝ := 64 * (d : ℝ) ^ 2 * (r : ℝ) *
+    ((n : ℝ) * ((sumChoose d r : ℝ) + (d : ℝ) * Real.logb 2 n + 1)) ^ ((1 : ℝ) / r)
   have hlog1 : 1 ≤ Real.logb 2 n := by
     rw [← Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
     exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) (by exact_mod_cast hn)
@@ -320,39 +321,22 @@ theorem remark_1_3_general {n d r : ℕ} (hn : 2 ≤ n) (hd : 1 ≤ d) (hr : 1 �
       simpa [Good] using hP
     simp only [isDisperser_iff, Set.mem_ofPred_eq, not_forall, not_not] at hnot
     rcases hnot with ⟨k, hk_ge, X, ⟨hX_loc, hkX⟩, c_const, hc_val⟩
-    have hX_le_n : minEntropy X ≤ n := by
-      calc
-        minEntropy X ≤ Real.logb 2 (Fintype.card (BitString n)) := minEntropy_le_logb_card X
-        _ = n := by
-            simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, Nat.cast_pow,
-              Nat.cast_ofNat, Real.logb_two_pow]
-    have hk_le_n : k ≤ n := hkX.trans hX_le_n
-    let k' : ℕ := Nat.floor (k / (2 * (d : ℝ) ^ 2))
-    have hk'_le_n : k' ≤ n := by
-      have hk'_le : (k' : ℝ) ≤ k / (2 * (d : ℝ) ^ 2) :=
-        Nat.floor_le (div_nonneg (hk_ge.trans' (by positivity)) (by positivity))
-      have hd2_ge1 : (1 : ℝ) ≤ 2 * (d : ℝ) ^ 2 := by
-        have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-        nlinarith
-      have hdiv_le : k / (2 * (d : ℝ) ^ 2) ≤ k :=
-        div_le_self (hk_ge.trans' (by positivity)) hd2_ge1
-      have : (k' : ℝ) ≤ n := hk'_le.trans (hdiv_le.trans hk_le_n)
-      exact_mod_cast this
-    have hk'_ge_t₀ : t₀ ≤ k' := by
-      have hd2_pos : (0 : ℝ) < 2 * (d : ℝ) ^ 2 := by positivity
-      have hfl := Nat.sub_one_lt_floor (k / (2 * (d : ℝ) ^ 2))
-      change _ < (k' : ℝ) at hfl
-      have hdiv_ge : 2 * t₀ ≤ k / (2 * (d : ℝ) ^ 2) := by
-        rw [le_div_iff₀ hd2_pos]
-        dsimp only [t₀, k₀, M] at hk_ge ⊢
-        linarith
-      linarith
-    have hk'K : k' ∈ Kset := Finset.mem_Icc.mpr ⟨Nat.ceil_le.mpr hk'_ge_t₀, hk'_le_n⟩
-    have hconv := lemma_4_5 hd hX_loc hkX
+    obtain ⟨k', hk'_ge_div, hconv⟩ := lemma_4_5 hd hX_loc hkX
     rcases hconv with ⟨ι, _, μ, F, hF, rfl⟩
     obtain ⟨idx, hidx⟩ := μ.support_nonempty
     have hZ := hF idx hidx
     rcases hZ with ⟨S, p, g, hSk, hp, hgood, hbad, hZ_eq⟩
+    have hk'_le_n : k' ≤ n := by
+      rw [← hSk]
+      exact (Finset.card_le_univ S).trans_eq (Fintype.card_fin n)
+    have hk'_ge_t₀ : t₀ ≤ (k' : ℝ) := by
+      have hd2_pos : (0 : ℝ) < 2 * (d : ℝ) ^ 2 := by positivity
+      have hdiv_ge : t₀ ≤ k / (2 * (d : ℝ) ^ 2) := by
+        rw [le_div_iff₀ hd2_pos]
+        dsimp only [t₀, k₀, M] at hk_ge ⊢
+        linarith [show (0 : ℝ) ≤ t₀ * (2 * (d : ℝ) ^ 2) by positivity]
+      exact hdiv_ge.trans hk'_ge_div
+    have hk'K : k' ∈ Kset := Finset.mem_Icc.mpr ⟨Nat.ceil_le.mpr hk'_ge_t₀, hk'_le_n⟩
     have hSS : S ∈ Sset k' := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hSk⟩
     have hdelta : 1 - (2 : ℝ)⁻¹ ^ d < 1 := by
       have : (0 : ℝ) < (2 : ℝ)⁻¹ ^ d := by positivity
@@ -949,22 +933,24 @@ theorem remark_1_3_general {n d r : ℕ} (hn : 2 ≤ n) (hd : 1 ≤ d) (hr : 1 �
   change (Good.card : ℝ) / _ ≥ 99 / 100
   linarith
 
-/-- **Remark 1.3 (Paper regime `∑_{i≤r} C(d,i) ≤ 2^r d log₂ n`)**:
-Whenever `(sumChoose d r : ℝ) ≤ (2 : ℝ) ^ r * d * log₂ n` (which forces `2 ≤ n` for `d ≥ 1`), at
-least `99/100` of degree-`≤ r` polynomials are dispersers for `d`-local sources with min-entropy
+/-- **Remark 1.3 (Narrowed to regime `∑_{i≤r} C(d,i) ≤ 2^r d log₂ n`)**:
+Whenever `(sumChoose d r : ℝ) ≤ (2 : ℝ) ^ r * d * log₂ n` (which forces `2 ≤ n` for `d ≥ 1`, and
+holds unconditionally for `r = 1` or fixed `d, r` with large `n`, though it narrows the paper's
+superconstant-`d` claim when `C(d, ≤ r) > 2^r d log₂ n`), at least `99/100` of degree-`≤ r`
+polynomials are dispersers for `d`-local sources with min-entropy
 `k ≥ 256 d^2 r (d n log₂ n)^(1/r)`. -/
 theorem remark_1_3 {n d r : ℕ} (hd : 1 ≤ d) (hr : 1 ≤ r)
     (hregime : (sumChoose d r : ℝ) ≤ (2 : ℝ) ^ r * (d : ℝ) * Real.logb 2 n)
     [Fintype (lowDegree (ZMod 2) (Fin n) r)] :
-    let k₀ : ℝ := 256 * (d : ℝ) ^ 2 * (r : ℝ) *
-      ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
     (#(@Finset.filter (lowDegree (ZMod 2) (Fin n) r)
-        (fun P => ∀ k : ℝ, k₀ ≤ k → IsDisperser (fun x => decide (P.1 x = 1))
-          {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X})
+        (fun P => ∀ k : ℝ,
+          256 * (d : ℝ) ^ 2 * (r : ℝ) * ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k →
+          IsDisperser (fun x => decide (P.1 x = 1))
+            {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X})
         (Classical.decPred _) Finset.univ) : ℝ) /
       (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) ≥ 99 / 100 := by
   classical
-  intro k₀
+  let k₀ : ℝ := 256 * (d : ℝ) ^ 2 * (r : ℝ) * ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
   have hn : 2 ≤ n := by
     by_contra hlt
     have hn1 : n ≤ 1 := by omega
@@ -978,7 +964,6 @@ theorem remark_1_3 {n d r : ℕ} (hd : 1 ≤ d) (hr : 1 ≤ r)
     rw [← Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
     exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) (by exact_mod_cast hn)
   have hgen := remark_1_3_general (n := n) (d := d) (r := r) hn hd hr
-  dsimp only at hgen
   have hV_pos : (0 : ℝ) < (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) :=
     Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr ⟨0⟩)
   refine le_trans hgen (div_le_div_of_nonneg_right ?_ hV_pos.le)
@@ -1023,10 +1008,10 @@ theorem remark_1_3 {n d r : ℕ} (hd : 1 ≤ d) (hr : 1 ≤ r)
 probability `≥ 99/100`. -/
 theorem remark_1_3_r_eq_one {n d : ℕ} (hn : 2 ≤ n) (hd : 1 ≤ d)
     [Fintype (lowDegree (ZMod 2) (Fin n) 1)] :
-    let k₀ : ℝ := 256 * (d : ℝ) ^ 2 * (1 : ℕ) *
-      ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / (1 : ℕ))
     (#(@Finset.filter (lowDegree (ZMod 2) (Fin n) 1)
-        (fun P => ∀ k : ℝ, k₀ ≤ k →
+        (fun P => ∀ k : ℝ,
+          256 * (d : ℝ) ^ 2 * (1 : ℕ) *
+            ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / (1 : ℕ)) ≤ k →
           IsDisperser (fun x => decide (P.1 x = 1))
             {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X})
         (Classical.decPred _) Finset.univ) : ℝ) /
@@ -1047,10 +1032,9 @@ theorem remark_1_3_r_eq_one {n d : ℕ} (hn : 2 ≤ n) (hd : 1 ≤ d)
 `d`-local sources with min-entropy `k ≥ 256 d^2 r (d n log₂ n)^(1/r)`. -/
 theorem remark_1_3_asymp {d r : ℕ} (hd : 1 ≤ d) (hr : 1 ≤ r) :
     ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → ∀ [Fintype (lowDegree (ZMod 2) (Fin n) r)],
-      let k₀ : ℝ := 256 * (d : ℝ) ^ 2 * (r : ℝ) *
-        ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
       (#(@Finset.filter (lowDegree (ZMod 2) (Fin n) r)
-          (fun P => ∀ k : ℝ, k₀ ≤ k →
+          (fun P => ∀ k : ℝ,
+            256 * (d : ℝ) ^ 2 * (r : ℝ) * ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k →
             IsDisperser (fun x => decide (P.1 x = 1))
               {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X})
           (Classical.decPred _) Finset.univ) : ℝ) /

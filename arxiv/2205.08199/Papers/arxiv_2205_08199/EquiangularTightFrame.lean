@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Hossein Amani, Simone Bombari,
    Marco Mondelli, Rattana Pukdee, Stefano Rini, "Sharp asymptotics on the compression of
-   two-layer neural networks", arXiv:2205.08199 (v1), https://arxiv.org/abs/2205.08199. Original
+   two-layer neural networks", arXiv:2205.08199 (v4), https://arxiv.org/abs/2205.08199. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 Establishes the exact ETF limit objective, uniform optimal scaling amplitude bound, full
 `M = 2` optimality characterization, ETF optimality conjecture statement, Frobenius kernel distance,
-and concrete non-degenerate joint witnesses for `arXiv:2205.08199v1`.
+and concrete non-degenerate joint witnesses for `arXiv:2205.08199v4`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ and concrete non-degenerate joint witnesses for `arXiv:2205.08199v1`.
 
 ## Source correspondence
 
-From `arxiv_version1.tex` (`arXiv:2205.08199v1`, Section V):
+From `arxiv_version1.tex` (`arXiv:2205.08199v4`, Section V):
 
 * `lem:etf objective` and `eq:etf objective`: `limitObjective_eq_of_isUnitETF`.
 * Satisfaction of Assumption `(A-b)` at ETF: `optimalLimitScaling_apply_of_isUnitETF` and

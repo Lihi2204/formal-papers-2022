@@ -1,5 +1,7 @@
 # Parameter Identifiability in Network-Based Epidemic Models (`arXiv:2208.07543`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of István Zoltán Kiss and Péter L. Simon, *On parameter identifiability in
 network-based epidemic models* (`arXiv:2208.07543`, 2022-08-16), proving every mathematical model,
 linearization, final-size derivation, curve reduction, Proposition 1, and strong/weak
@@ -87,7 +89,7 @@ LaTeX source `param_unindent_cikk_arxiv.tex`.
 - **Title**: *On parameter identifiability in network-based epidemic models*
 - **Author(s)**: István Zoltán Kiss, Péter L. Simon
 - **Copyright**: Copyright © 2022 István Zoltán Kiss, Péter L. Simon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.07543 (`arXiv:2208.07543`); arXiv math.DS (2022),
+- **Source**: https://arxiv.org/abs/2208.07543 (`arXiv:2208.07543v1`); arXiv math.DS (2022),
   submitted 2022-08-16
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

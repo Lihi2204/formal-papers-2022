@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -32,10 +32,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4 (`\label{difi21}`, Subsection 4.1 Algorithm `(i)–(iv)`): small-`n` verification of
-    starting admissibility, descent direction, and strict uniqueness of `kStar n` for
-    `5 ≤ n < 400`, plus `H_{200}` bounds preparing the `400 ≤ n` analytic proof.
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 4 (Definition 4.7 and Subsection 4.9 Algorithm `(i)–(iv)`, lines 874–908): small-`n`
+    verification of starting admissibility, descent direction, and strict uniqueness of
+    `kStar n` for `5 ≤ n < 400`, plus `H_{200}` bounds preparing the `400 ≤ n` analytic proof.
 
 ## Formalization Notes
 

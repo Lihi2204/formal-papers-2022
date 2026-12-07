@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. R. Rajagopal, Casey Rodriguez, "On an
-   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v1),
+   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v2),
    https://arxiv.org/abs/2205.10875. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 This module formalizes the opening of Section 4 ("Some explicit equilibrium states") and
 Section 4.1 ("Euler angles and reduced equations") of K. R. Rajagopal and Casey Rodriguez,
-*"On an elastic strain-limiting special Cosserat rod model"* (`arXiv:2205.10875v1`), under
+*"On an elastic strain-limiting special Cosserat rod model"* (`arXiv:2205.10875v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -67,7 +67,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-Line 925 of `arXiv:2205.10875v1` prints `\theta' = -u M_2` instead of
+Line 925 of `arXiv:2205.10875v2` prints `\theta' = -u M_2` instead of
 `\theta' = u M_2`. Indeed, combining `u₁ = \theta' \sin\psi - \varphi' \sin\theta \cos\psi`, `u₂
 = \theta' \cos\psi + \varphi' \sin\theta \sin\psi`, `u_\mu = u m_\mu`, and `M_2 = m_1 \sin\psi +
 m_2 \cos\psi` gives `\theta' = u_1 \sin\psi + u_2 \cos\psi = u M_2` (which is also needed

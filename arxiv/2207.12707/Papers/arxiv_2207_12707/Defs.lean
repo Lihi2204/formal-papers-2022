@@ -40,9 +40,11 @@ spaces under standard Lean axioms.
   `neg_smul_add_eq_metricProj_add_singleton_zero_iff`: linear minimization over convex sets and the
   two inverse convex-projection characterizations of Appendix A.
 * `Papers.arxiv_2207_12707.unitSimplex`, `gradHull`, `objSublevelSet`, `componentSublevelSet`,
-  `mopMerit`, `HasLipschitzGradOn`, `HasBoundedSetLipschitzGrad`: unconstrained multiobjective
-  problem setup, smooth convex optimality equivalence, Tanabe–Fukuda–Yamashita merit function
-  specialization, and local descent inequality on convex sets.
+  `isLocallyEfficient_iff_isEfficient_of_convex`,
+  `isLocallyWeaklyEfficient_iff_isWeaklyEfficient_of_convex`, `mopMerit`, `HasLipschitzGradOn`,
+  `HasBoundedSetLipschitzGrad`: unconstrained multiobjective problem setup, smooth convex optimality
+  equivalence, Tanabe–Fukuda–Yamashita merit function specialization, and local descent inequality
+  on convex sets.
 * `Papers.arxiv_2207_12707.imogSecondComp`, `imogSetValuedMap`, `IsDISolutionOn`, `IsDISolution`,
   `IsCPSolution`, `IsClassicalCPSolution`, `imogEnergy`: continuous-time first-order differential
   inclusion and Cauchy problem formulations for the inertial multiobjective system.

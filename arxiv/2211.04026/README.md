@@ -1,5 +1,7 @@
 # Domain-Decomposed Bayesian Inversion Based on Local Karhunen–Loève Expansions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Zhihang Xu, Qifeng Liao, and Jinglai Li,
 *Domain-decomposed Bayesian inversion based on local Karhunen–Loève expansions* (`arXiv:2211.04026v1`,
 submitted 2022-11-08).

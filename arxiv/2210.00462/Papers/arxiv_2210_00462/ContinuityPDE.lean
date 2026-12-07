@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.DivergenceTheorem.CompactSupport
 Spatial divergence theorem on $\mathbb{R}^d$, time-derivative regularity lemmas for jointly $C^1$
 space-time functions, and the bidirectional equivalence between `TauCeti.IsContinuityEquation` and
 the pointwise continuity PDE $\partial_t \rho_t + \mathrm{div}(\rho_t v_t) = 0$ for
-*Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`,
+*Improved Stein Variational Gradient Descent with Importance Weights* (`arXiv:2210.00462v3`,
 Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
@@ -42,8 +42,7 @@ Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:222-226, 470-473` (`\label{eq:conservationofmass}`): continuity
-  equation PDE bridge.
+* `iclr2023_conference.tex:222-226, 470-473` (Eq. (12)): continuity equation PDE bridge.
 -/
 
 public section

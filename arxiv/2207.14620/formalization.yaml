@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2207.14620"
     source_category: "arxiv"
     arxiv: "2207.14620"
+    arxiv_version: "v1"
     submitted_date: "2022-07-29"
     updated_date: "2022-07-29"
     venue: "Mathematica Militaris, 25 (2022), no. 1, 1-10"

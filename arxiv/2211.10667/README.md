@@ -1,5 +1,7 @@
 # Quantum Algorithms for Identifying Hidden Strings with Applications to Matroid Problems (`arXiv:2211.10667`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Xiaowei Huang, Shihao Zhang, and
 Lvzhou Li, *Quantum Algorithms for Identifying Hidden Strings with Applications to Matroid
 Problems* (`arXiv:2211.10667`, DOI: `10.1016/j.tcs.2023.114255`). Every definition, algorithm,
@@ -11,7 +13,7 @@ lemma, theorem, classical lower bound, and 2-bases matroid application in the co
 - **Title**: *Quantum Algorithms for Identifying Hidden Strings with Applications to Matroid Problems*
 - **Author(s)**: Xiaowei Huang, Shihao Zhang, Lvzhou Li
 - **Copyright**: Copyright © 2022 Xiaowei Huang, Shihao Zhang, Lvzhou Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.10667 (`arXiv:2211.10667`); DOI: https://doi.org/10.1016/j.tcs.2023.114255
+- **Source**: https://arxiv.org/abs/2211.10667 (`arXiv:2211.10667v1`); DOI: https://doi.org/10.1016/j.tcs.2023.114255
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: AI-generated Lean 4 formalization adapted from the source preprint; no endorsement by or affiliation with the original authors or copyright holders is implied.

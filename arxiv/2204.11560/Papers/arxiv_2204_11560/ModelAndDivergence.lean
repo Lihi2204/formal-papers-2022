@@ -55,8 +55,9 @@ discrete density power divergence (DPD) objective:
 - `Papers.arxiv_2204_11560.cumExpPdf_eq_exponentialPDFReal`, `hasDerivAt_cumExpCdf`,
   `not_continuousAt_cumExpPdf_stressChange`: Stagewise exponential density, interior derivative,
   and jump discontinuity at interior stress-change times.
-- `Papers.arxiv_2204_11560.cellProb_injective`: Global identifiability of $\boldsymbol{\theta}$
-  from cell probabilities when $k \ge 2$.
+- `Papers.arxiv_2204_11560.cellProb_injective`, `not_cellProb_injective_one`: Global
+  identifiability of $\boldsymbol{\theta}$ from cell probabilities when $k \ge 2$, and
+  non-identifiability counterexample when $k = 1$.
 - `Papers.arxiv_2204_11560.remainingCount`, `condFailureProb`,
   `condBinomialLikelihood_eq_multinomialLikelihood`: Sequential conditional-binomial factorization
   of the multinomial likelihood.
@@ -397,6 +398,29 @@ theorem cellProb_injective {k L : ℕ} (plan : StepStressPlan k L) (hk : 2 ≤ k
     rw [stageRate_def, stageRate_def, hθ1_eq] at hrate0
     exact mul_right_cancel₀ (Real.exp_pos _).ne' hrate0
   ext r; fin_cases r <;> assumption
+
+/-- **Failure of identifiability for $k = 1$**: for every single-stage plan (`k = 1`), the cell
+probability map $\boldsymbol{\theta} \mapsto \boldsymbol{\pi}(\boldsymbol{\theta})$ fails to
+be injective on $\{\boldsymbol{\theta} \mid \theta_0 > 0\}$. -/
+theorem not_cellProb_injective_one {L : ℕ} (plan : StepStressPlan 1 L) :
+    ¬ Set.InjOn (cellProb plan) {θ : EuclideanSpace ℝ (Fin 2) | 0 < θ 0} := by
+  intro hinj
+  let x₀ : ℝ := plan.stress 0
+  let θ₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+  let θ₂ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![Real.exp (-x₀), 1]
+  have hθ₁ : 0 < θ₁ 0 := by norm_num [θ₁]
+  have hθ₂ : 0 < θ₂ 0 := by simpa [θ₂] using Real.exp_pos (-x₀)
+  have hrate : ∀ i : Fin 1, stageRate plan θ₁ i = stageRate plan θ₂ i := fun i ↦ by
+    fin_cases i
+    simp [stageRate_def, θ₁, θ₂, x₀, ← Real.exp_add]
+  have hH : ∀ t, cumHazard plan θ₁ t = cumHazard plan θ₂ t := fun t ↦ by
+    simp only [cumHazard_def, hrate]
+  have hcell : cellProb plan θ₁ = cellProb plan θ₂ := by
+    ext j
+    refine Fin.lastCases ?_ (fun r ↦ ?_) j <;> simp [cumExpCdf_def, hH]
+  have heq := hinj hθ₁ hθ₂ hcell
+  have h1 := congrFun (congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v.ofLp) heq) 1
+  simp [θ₁, θ₂] at h1
 
 /-- Number of surviving devices entering the $j$-th inspection interval $(t_j, t_{j+1}]$, given
 total sample size `N` and observed failure counts `n`. -/

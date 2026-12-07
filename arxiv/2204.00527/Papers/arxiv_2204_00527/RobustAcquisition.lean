@@ -26,7 +26,7 @@ criterion, independence factorization, multi-output Kriging Believer block condi
 Bernoulli feasibility indicator variance, unified sampling proxies, and the Appendix D improvement
 variance and Law of Total Variance derivations in Pelamatti, Le Riche, Helbert, and
 Blanchet-Scalliet, *Coupling and selecting constraints in Bayesian optimization under uncertainties*
-(`arXiv:2204.00527v1`).
+(`arXiv:2204.00527v2`).
 
 ## Main declarations
 
@@ -82,7 +82,7 @@ Blanchet-Scalliet, *Coupling and selecting constraints in Bayesian optimization 
 ## Formalization Notes
 
 - **Section 4.2 Eqs. `\eqref{eq:EFI2}` and `\eqref{eq:EFI3}` (lines 422 and 427 of
-  `arXiv:2204.00527v1`, and lines 811, 1369, 1399, 1434, 1467)**: While the prose states that
+  `arXiv:2204.00527v2`, and lines 811, 1369, 1399, 1434, 1467)**: While the prose states that
   $\mathbf{x}_{\mathrm{targ}}$ maximizes Expected Feasible Improvement (line 420), the displayed
   equations write $\arg\min_{\mathbf{x}}$. Because $\mathrm{EFI}^{(t)}(\mathbf{x}) \ge 0$ everywhere
   and vanishes at zero-feasibility points, $\arg\min$ selects zero-EFI infeasible candidates rather
@@ -90,14 +90,14 @@ Blanchet-Scalliet, *Coupling and selecting constraints in Bayesian optimization 
   1)$ in `efi_argmin_selects_infeasible_not_maximizer`. Target selection is formalized via `IsMaxOn`
   in `exists_isMaxOn_expectedFeasibleImprovement`.
 - **Appendix D (, line 1304 vs. Eq. `\eqref{eq:EI}`, line 431 of
-  `arXiv:2204.00527v1`)**: Line 1304 writes $\mathrm{EI}^{(s)}(\mathbf{x})$ with the standard normal
+  `arXiv:2204.00527v2`)**: Line 1304 writes $\mathrm{EI}^{(s)}(\mathbf{x})$ with the standard normal
   density $\phi$ and cumulative distribution function $\Phi$ interchanged relative to Eq.
   `\eqref{eq:EI}`. As witnessed in `appendixD_swapped_ei_ne_expectedImprovement` and
   `appendixD_swapped_ei_neg_witness`, the interchanged formula disagrees with `expectedImprovement`
   at $(z_{\min}, m, \sigma) = (0, 0, 1)$ ($1 / 2 \ne (2\pi)^{-1/2}$) and takes a strictly negative
   value at $(z_{\min}, m, \sigma) = (-2, 0, 1)$, whereas Eq. `\eqref{eq:EI}` matches
   `expectedImprovementObj_of_pos`.
-- **Appendix D (, lines 1328–1331 of `arXiv:2204.00527v1`)**: Applying the
+- **Appendix D (, lines 1328–1331 of `arXiv:2204.00527v2`)**: Applying the
   Law of Total Variance across the unobserved evaluation $F(\tilde{\mathbf{x}}, \tilde{\mathbf{u}})$
   decomposes the marginal variance into
   $\mathbb{E}[\psi_{VI}(m_Z^{(t+1)}, \sigma_Z^{(t+1)})] + \mathrm{Var}[\psi_{EI}(m_Z^{(t+1)},

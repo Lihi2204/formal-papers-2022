@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Ju, Xiao Li, Zhonghua Qiao,
    "Stabilized Exponential-SAV Schemes Preserving Energy Dissipation Law and Maximum Bound
-   Principle for The Allen–Cahn Type Equations", arXiv:2203.06829 (arXiv:2203.06829v2),
+   Principle for The Allen–Cahn Type Equations", arXiv:2203.06829 (arXiv:2203.06829v1),
    https://arxiv.org/abs/2203.06829, DOI: https://doi.org/10.1007/s10915-022-01921-9. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Continuous Allen–Cahn Equation, Energy Dissipation Law, and Maximum Bound Principle
 
 Continuous mathematical foundation for the two-dimensional periodic Allen–Cahn reaction-diffusion
-equation studied in Ju–Li–Qiao (`arXiv:2203.06829v2`): 2D periodic functions and differential
+equation studied in Ju–Li–Qiao (`arXiv:2203.06829v1`): 2D periodic functions and differential
 operators on $\Omega = (0, L)^2$ with periodic Green's first identity; classical solutions, exact
 energy dissipation, and the parabolic maximum bound principle (both globally and on convex open
 domains covering singular potentials); compact-interval $C^1$ norms, potential lower bound $C_*$,

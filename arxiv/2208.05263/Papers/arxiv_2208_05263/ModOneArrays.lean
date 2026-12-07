@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Tactic
 
 /-!
 # New `(4r+1)`-Type Restricted Arrays, uDOFs, Redundancy Ratio, and Weights
-Formalizes Section III-B and Table II (rows 3–7) of Shidong Zhang et al. (`arXiv:2208.05263v1`).
+Formalizes Section III-B and Table II (rows 3–7) of Shidong Zhang et al. (`arXiv:2208.05263v3`).
 ## Main declarations
 - `new4r1Type1Spacings`–`new4r1Type5Spacings`, `new4r1Type1Pattern`–`new4r1Type5Pattern`,
   `new4r1Type1Positions`–`new4r1Type5Positions`, `common4r1Positions`.
@@ -36,10 +36,10 @@ Formalizes Section III-B and Table II (rows 3–7) of Shidong Zhang et al. (`arX
 - Theorem 4 (`\label{mutual1}`, Eqs. (36)–(40), `\label{new-mutual11}`–`\label{new-mutual15}`):
   `weights_new4r1Type1`–`weights_new4r1Type5`, `weights_new4r1_small`.
 ## Formalization Notes
-1. `arXiv:2208.05263v1`, Lemma 2 & Theorem 3 (`\label{thm-DOF1}`, Eq. (35)):
+1. `arXiv:2208.05263v3`, Lemma 2 & Theorem 3 (`\label{thm-DOF1}`, Eq. (35)):
    Types 1–3, 5 hold for `r ≥ 2`; Type 4 requires `r ≥ 3` (`N ≥ 18`, Table II `\label{new repre}`
    row 6) and omits lag `43` at `r = 2, k = 0` (`not_isHoleFree_new4r1Type4_two_zero`).
-2. `arXiv:2208.05263v1`, Theorem 4 (`\label{mutual1}`, Eqs. (36)–(40),
+2. `arXiv:2208.05263v3`, Theorem 4 (`\label{mutual1}`, Eqs. (36)–(40),
    `\label{new-mutual11}`–`\label{new-mutual15}`): Types 1, 2 hold for `r ≥ 5` (Type 1 has weights
    `(2r - 2, 2r - 3, 2r - 5)`); Types 3, 5 hold for `r ≥ 4`; Type 4 holds for `r ≥ 3`
    (`weights_new4r1_small`, `counterexamples_weight_new4r1`). -/

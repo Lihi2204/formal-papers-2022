@@ -25,25 +25,25 @@ well as a non-degenerate complex witness on `[0, 1]`.
 
 - `Dynamics.alphaFractal_component_hasBoxDim_and_complex_lowerBoxDim`: exact `2 - σ` box-counting
   dimension of the real and imaginary component graphs and `2 - σ` lower bound on the complex
-  graph box dimensions (Theorem 3.11 / ).
+  graph box dimensions (Theorem 3.11).
 - `Dynamics.exists_alphaFractal_holder_boxDim_witness`: concrete non-degenerate witness on `[0, 1]`
   with `σ = 1 / 2` where the real and imaginary component graphs have box dimension `3 / 2`.
 
 ## Source correspondence
 
 Formalizes `arXiv:2204.03622v1` (`main.tex`, Section 3, lines 453–519):
-- Section 3, Theorem 3.11 (, lines 453–519):
+- Section 3, Theorem 3.11 (lines 453–519):
   `Dynamics.alphaFractal_component_hasBoxDim_and_complex_lowerBoxDim`,
   `Dynamics.exists_alphaFractal_holder_boxDim_witness`.
 
 ## Formalization Notes
 
-- In Theorem 3.11 (, `arXiv:2204.03622v1`, `main.tex` line 463), the oscillation
+- In Theorem 3.11 (`arXiv:2204.03622v1`, `main.tex` line 463), the oscillation
   hypothesis is stated with `|t₁ - t₂| ^ σ` instead of Falconer's uniform scale bound `δ ^ σ` used
   on lines 501–516; `Dynamics.alphaFractal_component_hasBoxDim_and_complex_lowerBoxDim` uses the
   repaired `δ ^ σ` bound (see `Counterexamples.lean` for the counterexample to the un-repaired
   wording).
-- In Theorem 3.11 (, `arXiv:2204.03622v1`, `main.tex` line 464), the final
+- In Theorem 3.11 (`arXiv:2204.03622v1`, `main.tex` line 464), the final
   inequality writes `1 ≤ dim_H(G(f^α)) ≤ dim_B(G(f^α)) ≥ 2 - σ`, presupposing equality of lower
   and upper box dimensions; `Dynamics.alphaFractal_component_hasBoxDim_and_complex_lowerBoxDim`
   states `1 ≤ dimH (Set.graphOn (alphaFractal h) J)`,
@@ -52,7 +52,7 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, Section 3, lines 453–519):
   `ENNReal.ofReal (2 - σ) ≤ Metric.upperBoxDim (Set.graphOn (alphaFractal h) J)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped ENNReal NNReal Topology
@@ -334,7 +334,7 @@ private lemma abs_re_or_im_alphaFractal_subinterval_osc_of_small_alpha {M : ℕ}
 
 /-- Componentwise exact box-counting dimensions `2 - σ`, Hausdorff-to-box dimension bounds, and
 complex graph box-dimension lower bounds `2 - σ` for complex-valued `α`-fractal functions
-(Theorem 3.11 / , repaired with Falconer's uniform oscillation bound `δ ^ σ`). -/
+(Theorem 3.11, repaired with Falconer's uniform oscillation bound `δ ^ σ`). -/
 theorem alphaFractal_component_hasBoxDim_and_complex_lowerBoxDim {M : ℕ} [NeZero M]
     {x : Fin (M + 1) → ℝ} {f b : ℝ → ℂ} {α : Fin M → ℝ → ℂ} (h : IsAlphaFractalData x f b α)
     {σ l_f l_b l_α k_fba l_f₁ l_f₂ δ₀ : ℝ} (hσ : σ ∈ Ioc (0 : ℝ) 1)

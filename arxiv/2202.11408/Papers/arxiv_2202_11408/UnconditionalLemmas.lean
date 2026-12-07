@@ -28,14 +28,14 @@ This module formalizes the unconditionally provable analytical results of Jakub 
 * **Local measurability of `L^p_loc`, Carathéodory compositions, and strong solutions**
   (`MemComplexLpLoc.aestronglyMeasurable_restrict`, `IsCaratheodoryOn.aestronglyMeasurable_comp`,
   `IsStrongSolution.aestronglyMeasurable_comp`).
-* **Proposition 2.3 (`\label{prop2}`)** (`prop2_memComplexLpLoc_comp`): local `L^{Ns/(N+2ms)}`
+* **Proposition 2.3** (`prop2_memComplexLpLoc_comp`): local `L^{Ns/(N+2ms)}`
   integrability of the Carathéodory composition `g(·, u)` when `u ∈ L^s_loc(Ω)` (`s ≥ N/(N-2m)`)
   and `‖g(x, u(x))‖ ≤ pot(x)(1 + ‖u(x)‖)` with `0 ≤ pot ∈ L^{N/(2m)}_loc(Ω)`.
-* **Lemma 2.4 (`\label{lem:1}`)** (`lem1_exists_lp_linfty_decomp`): Van der Vorst's `L^p + L^∞`
+* **Lemma 2.4** (`lem1_exists_lp_linfty_decomp`): Van der Vorst's `L^p + L^∞`
   splitting `a v = q_ε v + f_ε` with `‖q_ε‖_{L^p(U)} < ε` and `f_ε ∈ L^∞(U)`.
-* **Polynomial-to-Brezis–Kato potential reductions and composition integrability** (`\label{eq:20}`
-  in Theorems 2.1, 3.2, and 3.3), together with real-exponent local Sobolev and Morrey wrappers
-  on `MemComplexWkpRealLoc`.
+* **Polynomial-to-Brezis–Kato potential reductions and composition integrability** (equation
+  `(2.14)` in the proof of Theorem 2.1, and the corresponding reductions in Theorems 3.2 and 3.3),
+  together with real-exponent local Sobolev and Morrey wrappers on `MemComplexWkpRealLoc`.
 
 ## Main declarations
 
@@ -54,9 +54,9 @@ This module formalizes the unconditionally provable analytical results of Jakub 
 ## Source correspondence
 
 Corresponds to `main.tex` Section 1 (line 287 Carathéodory
-superposition), Proposition 2.3 (`\label{prop2}`), Lemma 2.4 (`\label{lem:1}`), equation `(2.15)`
-(Kato Ch. IV Thm. 1.16), equation `(2.18)` (`\label{eq:20}`), and the polynomial-growth reductions
-in Theorems 3.2 (`\label{thm:2}`) and 3.3 (`\label{thm:3}`).
+superposition), Proposition 2.3, Lemma 2.4, the unnumbered relative-boundedness display in the
+proof of Proposition 2.6 (`main.tex:588–592`, Kato Ch. IV Thm. 1.16), equation `(2.14)`
+(`main.tex:762`), and the polynomial-growth reductions in Theorems 3.2 and 3.3.
 
 ## Formalization notes
 

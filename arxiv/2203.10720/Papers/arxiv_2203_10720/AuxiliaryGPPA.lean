@@ -24,7 +24,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 This module formalizes the generalized proximal point algorithm (GPPA) iteration scheme and the
 auxiliary local-linear, asymptotic-regularity, and weak-convergence results of Section 5.1 of Hui
 Ouyang, *Linear Convergence of Generalized Proximal Point Algorithms for Monotone Inclusion
-Problems* (`arXiv:2203.10720v1`), under standard Lean axioms:
+Problems* (`arXiv:2203.10720v2`), under standard Lean axioms:
 
 - **Generalized proximal point iteration and companion step quantities** (`gppaIter`,
   `gppaExactStep`, `gppaPerturbError`), specializing the inexact non-stationary
@@ -80,7 +80,7 @@ Problems* (`arXiv:2203.10720v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2203.10720v1`, ,
+Anchored to `main.tex` (`arXiv:2203.10720v2`, ,
 , lines 1388–1583):
 -  (`main.tex:1389–1396`, and companion quantities `main.tex:1837–1839`):
   `gppaIter`, `gppaIter_def`, `gppaIter_eq_nonstationaryInexactKM`, `gppaIter_zero`,

@@ -24,7 +24,7 @@ import TauCeti.Probability.Process.Predictable.Basic
   Predictable Modifications
 
 Proves Proposition `clean` equations `\eqref{C11}` and `\eqref{Z1}` from Section 4.1
-(`main.tex:296–301, 382–418`) of Nualart–Saikia (`arXiv:2203.02460v1`), uniform-in-`n` and
+(`main.tex:296–301, 382–418`) of Nualart–Saikia (`arXiv:2203.02460v2`), uniform-in-`n` and
 uniform-in-`t` $L^{2k}(P)$ estimates (`k ≥ 1`) for the normalized discrepancy integral
 $n^{\alpha + 1/2} \int_0^t \psi_{n,1}(s, t)\,dW_s$, $\widetilde{A}^n_t$, and $\widetilde{C}^n_t$,
 and upgrades those processes to strongly predictable modifications with almost surely continuous
@@ -51,7 +51,7 @@ paths on $[0, T]$ retaining uniform $L^{2k}(P)$ bounds.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Section 4.1 `Proposition clean` (`\eqref{C11}`, `\eqref{Z1}`, `L296–301`, `L382–418`):
     `integral_sq_termC_sub_tildeC_le`, `tendsto_sup_integral_sq_termC_sub_tildeC`,
     `integral_sq_termZ_sub_tildeZ_le`, `tendsto_sup_integral_sq_termZ_sub_tildeZ`.

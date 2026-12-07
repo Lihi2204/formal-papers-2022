@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harlan Campbell, Paul Gustafson, "Defining
    a credible interval is not always possible with "point-null'' priors: A lesser-known
-   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v1),
+   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v2),
    https://arxiv.org/abs/2210.00029. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Probability.GaussianTail.TaylorBounds
 
 Formalizes the concrete numerical examples and sample-size phase transition reported in
 Sections 2 and 3 (`main.tex`, lines 275, 337, 375, and 417) of Campbell and Gustafson
-(`arXiv:2210.00029v1`).
+(`arXiv:2210.00029v2`).
 
 ## Main declarations
 

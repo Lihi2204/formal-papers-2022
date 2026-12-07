@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Lu, Linglong Dai, "Near-Field Channel
    Estimation in Mixed LoS/NLoS Environments for Extremely Large-Scale MIMO Systems",
-   arXiv:2205.03615 (v1), https://arxiv.org/abs/2205.03615, DOI:
+   arXiv:2205.03615 (v2), https://arxiv.org/abs/2205.03615, DOI:
    https://doi.org/10.1109/TCOMM.2023.3260242. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -16,7 +16,7 @@ public import Papers.arxiv_2205_03615.Defs
 /-!
 # Channel Models and MIMO Rayleigh Distances (MIMO-RD & MIMO-ARD)
 
-This module formalizes Sections II, III, and IV of Yu Lu and Linglong Dai (`arXiv:2205.03615v1`):
+This module formalizes Sections II, III, and IV of Yu Lu and Linglong Dai (`arXiv:2205.03615v2`):
 - Matrix pilot signal model aggregation $\mathbf{Y} = \mathbf{W}\mathbf{H}\mathbf{P} + \mathbf{N}$
   (Section II-A, Eqs. (1)-(2)).
 - Unit-norm property and second-order spherical distance expansion of near-field array response

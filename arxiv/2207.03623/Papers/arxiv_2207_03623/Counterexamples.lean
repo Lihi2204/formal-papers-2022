@@ -69,7 +69,7 @@ transition graphs `G_u`:
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2207.03623v1`):
+Source: `main.tex` (`arXiv:2207.03623v2`):
 
 * Section 1 (`main.tex:52, 56–63`): `hnwIsolatedGraph`,
   `hnwIsolatedGraph_l2Graph_isHamiltonian`, `hnwIsolatedGraph_lnGraph_three_isHamiltonian`,

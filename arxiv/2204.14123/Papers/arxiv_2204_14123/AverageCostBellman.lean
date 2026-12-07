@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongdong Liu, Bin Li, Zizhan Zheng, Y.
    Thomas Hou, Bo Ji, "Towards Optimal Tradeoff Between Data Freshness and Update Cost in
-   Information-update Systems", arXiv:2204.14123 (v1), https://arxiv.org/abs/2204.14123, DOI:
+   Information-update Systems", arXiv:2204.14123 (v2), https://arxiv.org/abs/2204.14123, DOI:
    https://doi.org/10.1109/JIOT.2023.3234872. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic
 
 This module formalizes the vanishing-discount average-cost Bellman equation and threshold structure
 of greedy policies for the request-epoch MDP under $\mathrm{Bernoulli}(\lambda)$ arrivals
-($\lambda \in (0, 1]$) from Section V and Appendices C and E of `arXiv:2204.14123v1`. All results
+($\lambda \in (0, 1]$) from Section V and Appendices C and E of `arXiv:2204.14123v2`. All results
 are proved under standard Lean axioms.
 
 ## Main declarations
@@ -73,7 +73,7 @@ open scoped BigOperators
 /-! ### Appendix C: Uniform Bounds on Relative Discounted Value Functions -/
 
 /-- Relative discounted value function $h_\alpha(s) = C_\alpha(s) - C_\alpha(1)$
-(Appendix C of `arXiv:2204.14123v1`). -/
+(Appendix C of `arXiv:2204.14123v2`). -/
 noncomputable def relDiscountedValue (f : ℕ → ℝ) (p lam alpha : ℝ)
     (h0 : 0 < lam) (h1 : lam ≤ 1) (hf_nn : ∀ d, 0 ≤ f d) (hp : 0 ≤ p)
     (halpha0 : 0 ≤ alpha) (halpha1 : alpha < 1) (s : ℕ) : ℝ :=
@@ -204,7 +204,7 @@ theorem one_sub_alpha_mul_discountedValueFn_mem_Icc (f : ℕ → ℝ) (p lam alp
 
 /-! ### Appendix C: Average-Cost Bellman Equation (Lemma 4) -/
 
-/-- Average-cost Bellman optimality equation (Eq. (20) / Eq. (29) of `arXiv:2204.14123v1`) for
+/-- Average-cost Bellman optimality equation (Eq. (20) / Eq. (29) of `arXiv:2204.14123v2`) for
 optimal gain `g : ℝ` and relative value function `h : ℕ → ℝ`. -/
 def AvgBellmanEq (f : ℕ → ℝ) (p lam g : ℝ) (h : ℕ → ℝ) : Prop :=
   ∀ s : ℕ,

@@ -111,14 +111,14 @@ lemma isCrossingPhaseYR_def (S : TrafficSignal) (tY t : ℝ) (x : StateVec) (a :
           (tR S tY ≤ exitT ∧ dCoord (odeTraj t x a (tR S tY)) = S.dEll ∧
             0 < vCoord (odeTraj t x a (tR S tY))))) ∨
       (tR S tY < t ∧ dCoord x < S.dEll)) := by
-  rw [IsCrossingPhaseYR]
+  have _ := S; rw [IsCrossingPhaseYR]
 
 lemma isWaitingPhaseYR_def (S : TrafficSignal) (tY t : ℝ) (x : StateVec) (a : ℝ → ℝ)
     (exitT : ℝ) :
     IsWaitingPhaseYR S tY t x a exitT =
       (∀ r ∈ Set.Ico (max t (tR S tY)) exitT,
         dAlpha S (vCoord (odeTraj t x a r)) ≤ dCoord (odeTraj t x a r)) := by
-  rw [IsWaitingPhaseYR]
+  have _ := S; rw [IsWaitingPhaseYR]
 
 lemma isAdmissiblePhaseYR_def (S : TrafficSignal) (tY t : ℝ) (x : StateVec) (a : ℝ → ℝ)
     (exitT : ℝ) :
@@ -129,19 +129,19 @@ lemma isAdmissiblePhaseYR_def (S : TrafficSignal) (tY t : ℝ) (x : StateVec) (a
         (∀ r ∈ Set.Ico t exitT, S.dStar < dCoord (odeTraj t x a r)) ∧
         (∀ r ∈ Set.Icc t exitT, odeTraj t x a r ∈ spatialDomain S) ∧
         (IsCrossingPhaseYR S tY t x a exitT ∨ IsWaitingPhaseYR S tY t x a exitT)) := by
-  rw [IsAdmissiblePhaseYR]
+  have _ := S; rw [IsAdmissiblePhaseYR]
 
 lemma phaseYRCost_def (S : TrafficSignal) (tY : ℝ) (x : StateVec) (t exitT : ℝ) (a : ℝ → ℝ) :
     phaseYRCost S tY x t exitT a =
       (∫ r in t..exitT, runningCost S (odeTraj t x a r) (a r)) +
         phaseGValue S (odeTraj t x a exitT) := by
-  rw [phaseYRCost]
+  have _ := S; rw [phaseYRCost]
 
 lemma phaseYRValue_def (S : TrafficSignal) (tY : ℝ) (x : StateVec) (t : ℝ) :
     phaseYRValue S tY x t =
       sInf {c : ℝ | ∃ a exitT, IsAdmissiblePhaseYR S tY t x a exitT ∧
         c = phaseYRCost S tY x t exitT a} := by
-  rw [phaseYRValue]
+  have _ := S; rw [phaseYRValue]
 
 @[simp, grind =] lemma isCrossingPhaseYR_iff {S : TrafficSignal} {tY t : ℝ} {x : StateVec}
     {a : ℝ → ℝ} {exitT : ℝ} :
@@ -502,7 +502,7 @@ lemma phaseYRUniformBound_def (S : TrafficSignal) :
     phaseYRUniformBound S =
       (S.c1 * S.beta + S.c2 * (max S.alpha S.beta) ^ 2 + S.c3) * (S.DY + S.DR) +
         phaseGUniformBound S := by
-  rw [phaseYRUniformBound]
+  have _ := S; rw [phaseYRUniformBound]
 
 private lemma runningCost_le_phaseYRRate (S : TrafficSignal) (x : StateVec) {a : ℝ}
     (ha : a ∈ controlSet S) :

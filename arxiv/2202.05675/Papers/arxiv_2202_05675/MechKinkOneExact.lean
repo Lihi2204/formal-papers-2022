@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of the exact analytical time-dependent dynamics of the `N = 1` topological mech-kink from
 Section III.A and Section II.D of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
+*"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v2`):
 
 1. **Rest Derrick vibrational mode (`x̄ = 0`, `P_K = 0`, `E_K ≥ m_K`)**: angular frequency
    `mechKinkDerrickFreq` (`ω_M = √12 / R_K`), identity `ω_M^2 = m_K / q_M = 12 / R_K^2`
@@ -58,12 +58,12 @@ Section III.A and Section II.D of Filip Blaschke and Ondřej Nicolas Karpíšek,
 
 ## Source correspondence
 
-- `master2.tex` (`arXiv:2202.05675v1`), Section III.A
+- `master2.tex` (`arXiv:2202.05675v2`), Section III.A
   (lines 517–533, Eqs. (54)–(56)) and Section II.D (Eq. (30), lines 376–378).
 
 ## Formalization Notes
 
-1. **Line 525 / Eq. (55) linearized width ODE (`arXiv:2202.05675v1`)**: The prose on line 525
+1. **Line 525 / Eq. (55) linearized width ODE (`arXiv:2202.05675v2`)**: The prose on line 525
    writes `"Furthermore, Eq.~\refer{eq:eomk2} can be linearized as"` (referring to the width EOM
    `\refer{eq:eomk1}`, Eq. (43)), and Eq. (55) (lines 526–528) prints
    `Δẍ_0 = 12 E_K / (Δφ_0)^2 - (12 / (Δφ_0)^2) Δx_0 (κ + P_K^2 / (Δφ_0)^2)` with `κ` instead of
@@ -72,7 +72,7 @@ Section III.A and Section II.D of Filip Blaschke and Ondřej Nicolas Karpíšek,
    (P_K^2 + m_K^2) / (Δφ_0)^2` (matching the authors' own general solution in Eq. (56), lines
    530–533). At the static equilibrium `Δx_0 = R_K`, `E_K = m_K`, `P_K = 0`, the printed right-hand
    side evaluates to `6 / R_K ≠ 0 = Δẍ_0` (`mechKinkWidth_printed_ode_ne_on_static`).
-2. **Line 523 numerical approximation (`arXiv:2202.05675v1`)**: For the `φ⁴` potential,
+2. **Line 523 numerical approximation (`arXiv:2202.05675v2`)**: For the `φ⁴` potential,
    `ω_M^2 = m_K / q_M = 8 / 5 = 1.6` (`mechKinkDerrickFreq_sq_phi4`), rather than `4.4`.
 -/
 

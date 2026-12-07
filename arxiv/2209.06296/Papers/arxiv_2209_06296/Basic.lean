@@ -20,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 This module formalizes the core two-dimensional configuration-space and phase-space invariants,
 the all-orders $\sqrt{T\overline{T}}$-deformed Lagrangian and Hamiltonian functions, the exact
 flow equations in $\gamma$, and the conserved frequency/coefficient functions $(A, B)$ and
-$(C_1, C_2)$ of `arXiv:2209.06296v1` under standard Lean axioms.
+$(C_1, C_2)$ of `arXiv:2209.06296v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,13 +44,13 @@ $(C_1, C_2)$ of `arXiv:2209.06296v1` under standard Lean axioms.
 
 ## Source correspondence
 
-* Abstract & Section 1 (`2209.06296v1.tex:26, 59`): phase-space duality symmetry
+* Abstract & Section 1 (`2209.06296v2.tex:26, 59`): phase-space duality symmetry
   $(q \mapsto p, p \mapsto -q)$ and $SO(2)$ duality rotations.
-* Section 2.1 (`2209.06296v1.tex:98-208`): all-orders Lagrangian $\sqrt{T\overline{T}}$
+* Section 2.1 (`2209.06296v2.tex:98-208`): all-orders Lagrangian $\sqrt{T\overline{T}}$
   deformation and flow equation.
-* Section 2.2 (`2209.06296v1.tex:210-333`): all-orders Hamiltonian
+* Section 2.2 (`2209.06296v2.tex:210-333`): all-orders Hamiltonian
   $\sqrt{T\overline{T}}$ deformation, deformed charges, and flow equation.
-* Section 3 & Section 4 (`2209.06296v1.tex:357-360, 454-492`): definitions
+* Section 3 & Section 4 (`2209.06296v2.tex:357-360, 454-492`): definitions
   and algebraic decompositions in terms of $(A, B)$ and $(C_1, C_2)$.
 
 ## Formalization notes
@@ -780,14 +780,14 @@ theorem rotCharge_dualityRotate (θ : ℝ) (q p : EuclideanSpace ℝ (Fin 2)) :
   linear_combination ⟪p, rot90 q⟫ * Real.cos_sq_add_sin_sq θ
 
 /-- Continuous $SO(2)$ phase-space duality invariance of `deformedHamiltonian`
-(`2209.06296v1.tex:26, 59`). -/
+(`2209.06296v2.tex:26, 59`). -/
 theorem deformedHamiltonian_dualityRotate (γ θ : ℝ) (q p : EuclideanSpace ℝ (Fin 2)) :
     deformedHamiltonian γ (Real.cos θ • q + Real.sin θ • p)
       (-(Real.sin θ • q) + Real.cos θ • p) = deformedHamiltonian γ q p := by
   simp only [deformedHamiltonian_apply, dualityCharge_dualityRotate, rotCharge_dualityRotate]
 
 /-- Discrete phase-space duality invariance $H(\gamma, p, -q) = H(\gamma, q, p)$ under
-$(q, p) \mapsto (p, -q)$ (`2209.06296v1.tex:26, 59`). -/
+$(q, p) \mapsto (p, -q)$ (`2209.06296v2.tex:26, 59`). -/
 theorem deformedHamiltonian_duality_swap (γ : ℝ) (q p : EuclideanSpace ℝ (Fin 2)) :
     deformedHamiltonian γ p (-q) = deformedHamiltonian γ q p := by
   simpa using deformedHamiltonian_dualityRotate γ (Real.pi / 2) q p

@@ -27,7 +27,7 @@ import Mathlib.RingTheory.Int.Basic
 This module formalizes the quasi-compactness criteria, the Noetherian characterization of the
 coarse lower topology on all ideals, and the compactness and sobriety results and counterexamples
 for finitely generated, nilpotent, and regular ideal spaces from
-`ideal_spectral_spaces.tex` (`arXiv:2209.12960v1`):
+`ideal_spectral_spaces.tex` (`arXiv:2209.12960v2`):
 
 - Characterization of quasi-compact ideal subspaces `X ⊆ WithLower (Ideal R)` via existence of
   maximal elements above every point together with quasi-compactness of the maximal locus
@@ -96,7 +96,7 @@ for finitely generated, nilpotent, and regular ideal spaces from
 
 ## Source correspondence
 
-- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v1`, Section 3 and
+- `ideal_spectral_spaces.tex` (`arXiv:2209.12960v2`, Section 3 and
   Sections 4.2–4.4):
   - Section 3 unlabelled Proposition (maximal-element criterion for quasi-compactness):
     `Papers.arxiv_2209_12960.isCompact_iff_maximals`,

@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the foundational definitions and Proposition 1 of
 Sebastián Barbieri, *Aperiodic subshifts of finite type on groups which are not finitely
-generated* (`arXiv:2204.02447v2`, *Proc. Amer. Math. Soc.* 151 (2023), 3539–3543):
+generated* (`arXiv:2204.02447v3`, *Proc. Amer. Math. Soc.* 151 (2023), 3539–3543):
 
 - The left shift action `(leftShift g x) h = x (g⁻¹ * h)` (`Papers.arxiv_2204_02447.leftShift`)
   of a group `G` on the configuration space `G → A`, matching the paper's formula
@@ -83,7 +83,7 @@ generated* (`arXiv:2204.02447v2`, *Proc. Amer. Math. Soc.* 151 (2023), 3539–35
 ## Source correspondence
 
 All references are to `CountableAperiodic.tex`
-(`arXiv:2204.02447v2`):
+(`arXiv:2204.02447v3`):
 - Lines 188–196 (left shift action, SFTs via allowed local patterns $L \subseteq A^F$, strong
   aperiodicity): `leftShift`, `sftOfRules`, `IsSFT`, `IsStronglyAperiodic`,
   `AdmitsNonemptyStronglyAperiodicSFT`.
@@ -99,7 +99,7 @@ All references are to `CountableAperiodic.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 
@@ -112,7 +112,7 @@ section WindowRestriction
 variable {G A : Type*}
 
 /-- Restriction of a configuration `x : G → A` to a finite window `F : Finset G`. -/
-def restrictWindow (F : Finset G) (x : G → A) : F → A :=
+@[expose] def restrictWindow (F : Finset G) (x : G → A) : F → A :=
   fun f ↦ x f.1
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.restrictWindow`. -/
@@ -131,7 +131,7 @@ variable {G A : Type*} [Group G]
 
 /-- The **left shift action** of a group `G` on configurations `G → A`, defined by
 `(leftShift g x) h = x (g⁻¹ * h)`. -/
-def leftShift (g : G) (x : G → A) : G → A :=
+@[expose] def leftShift (g : G) (x : G → A) : G → A :=
   fun h ↦ x (g⁻¹ * h)
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.leftShift`. -/
@@ -198,7 +198,7 @@ theorem leftShift_zpow_eq_of_eq {g : G} {x : G → A} (h : leftShift g x = x) (m
 set of allowed local patterns `L : Set (F → A)`:
 `x ∈ sftOfRules F L` iff for every `g : G`, the restriction of `leftShift g x` to `F` lies in
 `L`. -/
-def sftOfRules (F : Finset G) (L : Set (F → A)) : Set (G → A) :=
+@[expose] def sftOfRules (F : Finset G) (L : Set (F → A)) : Set (G → A) :=
   {x : G → A | ∀ g : G, restrictWindow F (leftShift g x) ∈ L}
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.sftOfRules`. -/
@@ -235,7 +235,7 @@ theorem leftShift_mem_sftOfRules {F : Finset G} {L : Set (F → A)} {x : G → A
 /-- A subset `X : Set (G → A)` is a **subshift of finite type** (`IsSFT X`) if there exist a
 finite window `F : Finset G` and a local rule set `L : Set (F → A)` such that
 `X = sftOfRules F L`. -/
-def IsSFT (X : Set (G → A)) : Prop :=
+@[expose] def IsSFT (X : Set (G → A)) : Prop :=
   ∃ (F : Finset G) (L : Set (F → A)), X = sftOfRules F L
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.IsSFT`. -/
@@ -254,7 +254,7 @@ theorem IsSFT.leftShift_mem {X : Set (G → A)} (hX : IsSFT X) {x : G → A} (hx
 
 /-- A subset `X : Set (G → A)` is **strongly aperiodic** (`IsStronglyAperiodic X`) if the left
 shift action on `X` is free: for every `x ∈ X` and `g : G`, `leftShift g x = x` implies `g = 1`. -/
-def IsStronglyAperiodic (X : Set (G → A)) : Prop :=
+@[expose] def IsStronglyAperiodic (X : Set (G → A)) : Prop :=
   ∀ x ∈ X, ∀ g : G, leftShift g x = x → g = 1
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.IsStronglyAperiodic`. -/
@@ -276,7 +276,7 @@ section GroupProperty
 /-- A group `G` **admits a nonempty strongly aperiodic SFT** if there exist a finite alphabet `A`
 and a nonempty subset `X : Set (G → A)` that is both an SFT (`IsSFT X`) and strongly aperiodic
 (`IsStronglyAperiodic X`). -/
-def AdmitsNonemptyStronglyAperiodicSFT (G : Type*) [Group G] : Prop :=
+@[expose] def AdmitsNonemptyStronglyAperiodicSFT (G : Type*) [Group G] : Prop :=
   ∃ (A : Type) (_ : Finite A) (X : Set (G → A)),
     X.Nonempty ∧ IsSFT X ∧ IsStronglyAperiodic X
 
@@ -301,7 +301,7 @@ section CosetDecomposition
 variable {G A : Type*} [Group G]
 
 /-- Embed a finite window `F : Finset H` of a subgroup `H : Subgroup G` into `G` as a `Finset G`. -/
-def embedWindow (H : Subgroup G) (F : Finset H) : Finset G :=
+@[expose] def embedWindow (H : Subgroup G) (F : Finset H) : Finset G :=
   F.map ⟨Subtype.val, Subtype.val_injective⟩
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.embedWindow`. -/
@@ -327,7 +327,7 @@ theorem mk_mem_of_mem_embedWindow {H : Subgroup G} {F : Finset H}
   rwa [hsub]
 
 /-- Canonical equivalence between patterns on `F : Finset H` and patterns on `embedWindow H F`. -/
-def embedLocalRulesEquiv (H : Subgroup G) (F : Finset H) :
+@[expose] def embedLocalRulesEquiv (H : Subgroup G) (F : Finset H) :
     (F → A) ≃ (embedWindow H F → A) where
   toFun w f := w ⟨⟨f.1, mem_subgroup_of_mem_embedWindow f⟩, mk_mem_of_mem_embedWindow f⟩
   invFun w f := w ⟨f.1.1, mem_embedWindow_iff.mpr ⟨f.1, f.2, rfl⟩⟩
@@ -356,7 +356,7 @@ theorem embedLocalRulesEquiv_symm_apply (H : Subgroup G) (F : Finset H)
       w ⟨f.1.1, mem_embedWindow_iff.mpr ⟨f.1, f.2, rfl⟩⟩ := rfl
 
 /-- Transport a set of local rules `L : Set (F → A)` on `H` to `embedWindow H F : Finset G`. -/
-def embedLocalRules (H : Subgroup G) (F : Finset H) (L : Set (F → A)) :
+@[expose] def embedLocalRules (H : Subgroup G) (F : Finset H) (L : Set (F → A)) :
     Set (embedWindow H F → A) :=
   embedLocalRulesEquiv H F '' L
 
@@ -392,7 +392,7 @@ theorem mem_sftOfRules_embedLocalRules_iff {H : Subgroup G} {F : Finset H} {L : 
   simp only [mem_sftOfRules_iff, restrictWindow_mem_embedLocalRules_iff]
 
 /-- Embedding `f : F ↪ H` induced by `(F : Set G) ⊆ H`. -/
-def subgroupWindowEmbedding (H : Subgroup G) (F : Finset G) (hFH : (F : Set G) ⊆ H) :
+@[expose] def subgroupWindowEmbedding (H : Subgroup G) (F : Finset G) (hFH : (F : Set G) ⊆ H) :
     F ↪ H where
   toFun f := ⟨f.1, hFH f.2⟩
   inj' _ _ h := Subtype.ext (congrArg (Subtype.val : H → G) h)
@@ -409,7 +409,7 @@ theorem subgroupWindowEmbedding_apply (H : Subgroup G) (F : Finset G) (hFH : (F 
 
 /-- When a finite window `F : Finset G` satisfies `(F : Set G) ⊆ H`, restrict `F` to a
 `Finset H`. -/
-def restrictWindowToSubgroup (H : Subgroup G) (F : Finset G) (hFH : (F : Set G) ⊆ H) :
+@[expose] def restrictWindowToSubgroup (H : Subgroup G) (F : Finset G) (hFH : (F : Set G) ⊆ H) :
     Finset H :=
   F.attach.map (subgroupWindowEmbedding H F hFH)
 
@@ -440,7 +440,7 @@ theorem embedWindow_restrictWindowToSubgroup (H : Subgroup G) (F : Finset G)
 
 /-- Transport local rules `L : Set (F → A)` with `(F : Set G) ⊆ H` down to
 `restrictWindowToSubgroup H F hFH : Finset H`. -/
-def restrictLocalRulesToSubgroup (H : Subgroup G) (F : Finset G) (hFH : (F : Set G) ⊆ H)
+@[expose] def restrictLocalRulesToSubgroup (H : Subgroup G) (F : Finset G) (hFH : (F : Set G) ⊆ H)
     (L : Set (F → A)) : Set (restrictWindowToSubgroup H F hFH → A) :=
   {w | (fun f : F ↦ w ⟨subgroupWindowEmbedding H F hFH f,
     Finset.mem_map_of_mem (subgroupWindowEmbedding H F hFH) (Finset.mem_attach F f)⟩) ∈ L}
@@ -473,7 +473,7 @@ theorem sftOfRules_embed_restrictLocalRulesToSubgroup (H : Subgroup G) (F : Fins
 
 /-- A family `g : I → G` is a **complete set of left coset representatives** of `H ≤ G` if every
 element of `G` lies in `g i * H` for at least one `i : I`. -/
-def IsLeftCosetTransversal (H : Subgroup G) {I : Type*} (g : I → G) : Prop :=
+@[expose] def IsLeftCosetTransversal (H : Subgroup G) {I : Type*} (g : I → G) : Prop :=
   ∀ u : G, ∃ i : I, ∃ v : H, u = g i * v.1
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.IsLeftCosetTransversal`. -/
@@ -486,7 +486,7 @@ theorem isLeftCosetTransversal_iff {H : Subgroup G} {I : Type*} {g : I → G} :
 
 /-- Exact (bijective) left coset transversal: every `u : G` lies in `g i * H` for a **unique**
 `i : I`. -/
-def IsExactLeftCosetTransversal (H : Subgroup G) {I : Type*} (g : I → G) : Prop :=
+@[expose] def IsExactLeftCosetTransversal (H : Subgroup G) {I : Type*} (g : I → G) : Prop :=
   (∀ u : G, ∃ i : I, ∃ v : H, u = g i * v.1) ∧
     ∀ i₁ i₂ : I, ∀ v₁ v₂ : H, g i₁ * v₁.1 = g i₂ * v₂.1 → i₁ = i₂
 
@@ -560,7 +560,7 @@ theorem mem_sftOfRules_iff_forall_coset (H : Subgroup G) (F : Finset H) (L : Set
 
 /-- Gluing independent configurations `y : I → (H → A)` across an exact left coset transversal
 `(g_i)_{i ∈ I}` produces a configuration `x : G → A` satisfying `x (g i * h) = y i h`. -/
-noncomputable def glueCosetConfigs {H : Subgroup G} {I : Type*} {g : I → G}
+@[expose] noncomputable def glueCosetConfigs {H : Subgroup G} {I : Type*} {g : I → G}
     (hg : IsExactLeftCosetTransversal H g) (y : I → (H → A)) (u : G) : A :=
   let p : I × H := Classical.choose (show ∃ p : I × H, u = g p.1 * p.2.1 from by
     rcases hg.1 u with ⟨i, v, hu⟩

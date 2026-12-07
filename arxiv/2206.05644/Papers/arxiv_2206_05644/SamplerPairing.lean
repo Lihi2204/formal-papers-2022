@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ildebrando Magnani, "Monte Carlo with Soft
-   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v1),
+   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v4),
    https://arxiv.org/abs/2206.05644. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.Kernel.WithDensity
 
 Formalization of the bilinear pairing expansion and bounded self-adjointness of the Surface
 Augmented Sampler Markov operator $R$ in Section 5 (Verifying the Invariant Measure) of Ildebrando
-Magnani's *Monte Carlo with Soft Constraints: the Surface Augmented Sampler* (`arXiv:2206.05644v1`):
+Magnani's *Monte Carlo with Soft Constraints: the Surface Augmented Sampler* (`arXiv:2206.05644v4`):
 decomposition of the component bilinear pairings $\langle \varphi, R_{ij}^\lambda \psi \rangle_\rho$
 into diagonal rejection terms and off-diagonal accepted jump integrals, symmetry of diagonal and
 summed off-diagonal pairings via pointwise detailed balance, and self-adjointness of $R$ on
@@ -48,7 +48,7 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 
 ## Source correspondence
 
-* `arXiv:2206.05644v1`, Section 5 (Verifying the Invariant Measure, Equations (5.4)–(5.11)).
+* `arXiv:2206.05644v4`, Section 5 (Verifying the Invariant Measure, Equations (5.4)–(5.11)).
 -/
 
 public section

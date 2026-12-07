@@ -15,7 +15,7 @@ public import Papers.arxiv_2206_03244.RealLineExamples
 # Example 4.7: Radial-Pull ALR-Maps for Arbitrary Nonempty Compacts in `ℂ`
 
 This module constructs the planar ALR-map used in Example 4.7 of
-Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v1`):
+Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v3`):
 
 1. **Left-apex ALR-map on the closed unit disc (`discLeftApexALR`)**:
    Conjugates a half-plane drift-repulsion map
@@ -42,7 +42,7 @@ Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 4, Example 4.7:
+- `arXiv:2206.03244v3`, Section 4, Example 4.7:
   `apexOfCompacts`, `complexRadialPullALR`, `fixedPoints_complexRadialPullALR`,
   `isALRMap_complexRadialPullALR`.
 -/

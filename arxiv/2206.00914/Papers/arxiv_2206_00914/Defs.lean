@@ -52,7 +52,7 @@ headway distribution moments for Chiarello and Tosin's non-local kinetic traffic
 
 ## Source correspondence
 
-- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v1`), Sections 2–4:
+- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v2`), Sections 2–4:
   `ass:B`, `ass:V`, `ass:Psi`, `eq:OV_particle.1`, `eq:OV_particle.2`, `eq:Theta.1`, `eq:int.OV`,
   `eq:1st_order.non-local`, `eq:FTL_particle.1`, `eq:FTL_particle.2`, `eq:int.FTL`, `eq:B0.B1`,
   `eq:sFTL_particle.1`, `eq:sFTL_particle.2`, `eq:Theta.3`, `eq:int.sFTL`.

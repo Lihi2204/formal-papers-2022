@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -44,7 +44,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 # Periodic Lattice Sobolev Spaces, Null-Lagrangian Identity, and Korn--Poincaré Inequality
 
 Periodic Sobolev framework on $\Gamma_0 = \mathbb{R}^2 / A_0 \mathbb{Z}^2$ from Section 4.1
-of Cazeaux, Clark, Engelke, Kim, and Luskin (`arXiv:2211.12274v1`), under standard Lean axioms.
+of Cazeaux, Clark, Engelke, Kim, and Luskin (`arXiv:2211.12274v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. L. Polyakov, "A note on the Canonical
-   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v1),
+   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v2),
    https://arxiv.org/abs/2203.10293. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Finset.Max
 
 This module formalizes the foundational metric geometry, stabilizer sets, arrow relations, and
 partial order-preserving maps from Section 1 of N. L. Polyakov, *"A note on the Canonical Ramsey
-Theorem and Ramsey ultrafilters"* (`arXiv:2203.10293v1`), under standard Lean axioms:
+Theorem and Ramsey ultrafilters"* (`arXiv:2203.10293v2`), under standard Lean axioms:
 
 1. **Index stabilizers & metric geometry**: `I_pq`, `IQ`, `minElem`, `minusMin`, `plusMin`,
    `setPlusMin`, `maxLtPlusMin`, `setDist` ($\rho$), `sparsity` and `setSparsity` ($d$, in
@@ -43,7 +43,7 @@ Theorem and Ramsey ultrafilters"* (`arXiv:2203.10293v1`), under standard Lean ax
 
 ## Source correspondence
 
-Corresponds to Section 1 of `main.tex` (`arXiv:2203.10293v1`,
+Corresponds to Section 1 of `main.tex` (`arXiv:2203.10293v2`,
 lines 153–285):
 - Stabilizers $I_{\mathbf{p}\mathbf{q}}, I(Q)$, metric $\rho$, sparsity $d$, and gap radius $r$
   (lines 153–162 and 230–242): `I_pq`, `IQ`, `minElem`, `minusMin`, `plusMin`, `setPlusMin`,

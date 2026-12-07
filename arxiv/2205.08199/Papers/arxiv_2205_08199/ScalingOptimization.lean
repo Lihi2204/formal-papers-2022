@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Hossein Amani, Simone Bombari,
    Marco Mondelli, Rattana Pukdee, Stefano Rini, "Sharp asymptotics on the compression of
-   two-layer neural networks", arXiv:2205.08199 (v1), https://arxiv.org/abs/2205.08199. Original
+   two-layer neural networks", arXiv:2205.08199 (v4), https://arxiv.org/abs/2205.08199. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 Formalizes the vectorized quadratic representation of the Gaussian population $L^2$ loss, range
 membership of the cross-correlation vector in the kernel Gram matrix, closed-form minimization
 over the compressed output scaling coefficients, and the exact arc-cosine closed form and
-Hermite/Taylor series expansion of the ReLU Gaussian kernel for `arXiv:2205.08199v1`.
+Hermite/Taylor series expansion of the ReLU Gaussian kernel for `arXiv:2205.08199v4`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Hermite/Taylor series expansion of the ReLU Gaussian kernel for `arXiv:2205.0819
 
 ## Source correspondence
 
-From `arxiv_version1.tex` (`arXiv:2205.08199v1`):
+From `arxiv_version1.tex` (`arXiv:2205.08199v4`):
 
 * `eq:vec loss` (Section II): `populationLoss_eq_quadForm`.
 * Lemma `lem:optimal be`, `eq:optimal b when g fixed`, `eq:vec loss simple` (Section III):

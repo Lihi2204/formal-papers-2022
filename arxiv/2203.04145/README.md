@@ -1,5 +1,7 @@
 # The Structure of the Linearizer of a Connected Complex Lie Group (`arXiv:2203.04145v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Oleg Aristov's paper *"The structure of the linearizer of a connected complex Lie group"* (`arXiv:2203.04145v4`, `main.tex`; *Siberian Math. J.* **64**:2 (2023), 287–290).
 
 ## Formalization Notes

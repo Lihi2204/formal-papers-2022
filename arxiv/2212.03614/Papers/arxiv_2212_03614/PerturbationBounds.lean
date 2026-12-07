@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yannis Voet, Espen Sande, Annalisa Buffa,
    "A mathematical theory for mass lumping and its generalization with applications to
-   isogeometric analysis", arXiv:2212.03614 (v1), https://arxiv.org/abs/2212.03614, DOI:
+   isogeometric analysis", arXiv:2212.03614 (v4), https://arxiv.org/abs/2212.03614, DOI:
    https://doi.org/10.1016/j.cma.2023.116033. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -49,7 +49,7 @@ estimate, and a concrete `2 \times 2` witness.
 
 ## Source correspondence
 
-Corresponds to `Article.tex` (`arXiv:2212.03614v1`), Section 3.2:
+Corresponds to `Article.tex` (`arXiv:2212.03614v4`), Section 3.2:
 - Eigenangles (unlabelled display in Section 3.2): `eigenAngle`, `eigenAngle_mem_Ioo`,
   `cot_eigenAngle`, `eigenAngle_eq_arctan_inv`, `eigenAngle_strictAnti`.
 - `\label{th:Bauer_Fike}`, `\label{eq: Bauer_Fike_1}`, `\label{eq: Bauer_Fike_2}`:

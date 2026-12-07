@@ -1,9 +1,11 @@
-# Self-dual Hadamard bent sequences (`arXiv:2203.16439v1`)
+# Self-dual Hadamard bent sequences (`arXiv:2203.16439v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All items below concern compiled text in `main.tex`
-(`arXiv:2203.16439v1`).
+(`arXiv:2203.16439v2`).
 
 ### 1. Section 2.4, Lemma 1 (lines 183–185): Column vs. Row Code and Covering Radius
 
@@ -93,7 +95,7 @@ All items below concern compiled text in `main.tex`
 - **Author(s)**: Minjia Shi, Yaya Li, Wei Cheng, Dean Crnković, Denis Krotov, Patrick Solé
 - **Copyright**: Copyright © 2022 Minjia Shi, Yaya Li, Wei Cheng, Dean Crnković, Denis Krotov,
   Patrick Solé (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.16439 (`arXiv:2203.16439v1`); DOI:
+- **Source**: https://arxiv.org/abs/2203.16439 (`arXiv:2203.16439v2`); DOI:
   https://doi.org/10.1007/s11424-023-2276-8; J. Syst. Sci. Complex. 36(2) 2023, 894–908
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -108,7 +110,7 @@ All items below concern compiled text in `main.tex`
 ## Scope & Verification
 
 All definitions, lemmas, propositions, theorems, corollaries, constructions, and remarks with
-mathematical proofs in `arXiv:2203.16439v1` are formalized inside `namespace Papers.arxiv_2203_16439`
+mathematical proofs in `arXiv:2203.16439v2` are formalized inside `namespace Papers.arxiv_2203_16439`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with reusable
 Hadamard-matrix, bent-sequence, Crnković regular Hadamard, and binary orthogonal-group theory in
 `PaperLib`. Conjecture 1 (`Matrix.SelfDualBentConjecture`) and Kharaghani's conjecture
@@ -121,7 +123,7 @@ lines 580–650), Section 6 PUF discussion (lines 652–665), and external datab
 in Appendix A (lines 679–706), except the group-order formula `(v! 2^v)^2 = 147456` at `v = 4`
 (Section 7, line 677), which is formalized as `card_hadamardGroup` and `card_hadamardGroup_fin_four`.
 
-Four statement discrepancies in `arXiv:2203.16439v1` are documented with compiling counterexamples
+Four statement discrepancies in `arXiv:2203.16439v2` are documented with compiling counterexamples
 and proved repairs in `## Formalization Notes`.
 
 ## Conditional Hypotheses

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -52,7 +52,7 @@ namespace Papers.arxiv_2201_12028
 
 open SimpleGraph
 
-/-! ### `P₄` Counterexamples to Overstated Strong Extendability in Lemma 3.1 -/
+/-! ### `P₄` Counterexamples to Unqualified Strong Extendability in Lemma 3.1 -/
 
 section Counterexamples
 
@@ -245,14 +245,15 @@ private lemma not_stronglyExtendable_pathGraph_four_of_le (h : Fin 4 → ℕ)
   exact hψ.2.2 hadj12 x₁ hx₁ x₂ hx₂
     ⟨hne, Or.inr ⟨by simpa [h1, h2] using hadj12, hx₁c.trans hx₂c.symm⟩⟩
 
-/-- Erratum 3, part 1: the strong extendability statement of Lemma 3.1
+/-- Lemma 3.1 counterexample, part 1: the strong extendability statement of Lemma 3.1
 fails on `P₄ = pathGraph 4` with `f = ![3, 5, 5, 3]` and `m = 1`. -/
 theorem not_lem31_pathGraph_four :
     ¬ StronglyExtendable (pathGraph 4) ({0, 3} : Set (Fin 4))
       ![3, 5, 5, 3] ![2, 2, 2, 2] ![1, 0, 0, 1] :=
   not_stronglyExtendable_pathGraph_four_of_le ![1, 0, 0, 1] (by decide) (by decide)
 
-/-- Erratum 3, part 2: the proof step on `P₄` (`h = ![1, 0, 0, 0]`) in Lemma 3.1 also fails. -/
+/-- Lemma 3.1 counterexample, part 2: the proof step on `P₄` (`h = ![1, 0, 0, 0]`) in Lemma 3.1
+also fails. -/
 theorem not_lem31_pathGraph_four_hzero :
     ¬ StronglyExtendable (pathGraph 4) ({0, 3} : Set (Fin 4))
       ![3, 5, 5, 3] ![2, 2, 2, 2] ![1, 0, 0, 0] :=

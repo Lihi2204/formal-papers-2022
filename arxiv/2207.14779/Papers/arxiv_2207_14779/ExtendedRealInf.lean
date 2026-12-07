@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ proved under standard Lean axioms.
 
 * Extended-real Bellman recursion conventions underlying `\label{mod:scenarioTree}`, and
   `\label{mod:aggregated}` (`sec-modeling.tex`, Sections 2.1,
-  2.3, and 2.5 of `arXiv:2207.14779v1`).
+  2.3, and 2.5 of `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 

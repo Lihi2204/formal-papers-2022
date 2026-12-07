@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mason R. Calbert, Ryan E. Dougherty, "Upper
-   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v1),
-   https://arxiv.org/abs/2211.01209v1. Original paper copyright (c) 2022 the author(s), licensed
+   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v2),
+   https://arxiv.org/abs/2211.01209v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ This module formalizes under standard Lean axioms the general two-stage alterati
 $\mathsf{CAN}_\lambda(t, k, v)$ for arbitrary index $\lambda \ge 1$ and the harmonic-number
 derivative identity for the continuous generalized-binomial two-stage row objective from Section
 6.1 of Mason R. Calbert and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index*
-(`arXiv:2211.01209v1`).
+(`arXiv:2211.01209v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ derivative identity for the continuous generalized-binomial two-stage row object
 
 ## Source correspondence
 
-Source: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6.1:
+Source: `ex_article.tex` (`arXiv:2211.01209v2`), Section 6.1:
 - Equations (6.3)–(6.5) (lines 635–686): `hasDerivAt_ringChoose_nat`,
   `hasDerivAt_ringChoose_mul_rpow_nat`, `hasDerivAt_twoStageGeneralObjective_nat`.
 - Theorem 6.3 (lines 653–692): `twoStageGeneralMinRows`,

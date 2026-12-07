@@ -8,7 +8,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Explicit Block-Size-Two Linear MSRD Codes
 
 This module formalizes Section 2 of Hao Chen, *Linear MSRD Codes with Various Matrix Sizes and
-Unrestricted Lengths* (`arXiv:2206.02330v1`), explicitly constructing $\mathbb{F}_q$-linear MSRD
+Unrestricted Lengths* (`arXiv:2206.02330v3`), explicitly constructing $\mathbb{F}_q$-linear MSRD
 codes with block size $t = 2$ and matrix sizes $n_1 \times n_1, n_2 \times n_2$ satisfying
 $n_1 \ge n_2^2$ over an arbitrary finite field $\mathbb{F}_q$ for every given minimum sum-rank
 distance $1 \le d_{sr} \le n_1 + n_2$.

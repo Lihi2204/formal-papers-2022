@@ -31,7 +31,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes under standard Lean axioms the differential-equation applications from
 Section 3 of Flank D. M. Bezerra and Lucas A. Santos, *"An extended version of the
-Cayley-Hamilton-Ziebur Theorem"* (`arXiv:2210.01976v1`):
+Cayley-Hamilton-Ziebur Theorem"* (`arXiv:2210.01976v2`):
 
 1. **Forced spring-mass harmonic oscillator and fractional approximation**:
    proves the first-order reduction `springMass_system_iff`, defines `springMassEnergy` and proves
@@ -91,23 +91,23 @@ Cayley-Hamilton-Ziebur Theorem"* (`arXiv:2210.01976v1`):
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2210.01976v1`, Section 3 `\label{Sec03}`):
+`main.tex` (`arXiv:2210.01976v2`, Section 3):
 
-* `\label{EqASD000}`, `\label{EqFracPoASDjhjh}` (lines 406–420) — `springMass_system_iff`.
-* Lines 431–440 — `springMassEnergy`,
+* Eqs. (3.3)–(3.4) (lines 409–423) — `springMass_system_iff`.
+* Lines 434–443 — `springMassEnergy`,
   `hasDerivAt_springMassEnergy_zero`, `springMassEnergy_const`, `springMassEnergy_conserved`,
   `two_mul_rpow_cos_pos`, `harmonicFrac_scalar_ode_and_unique`.
-* `\label{EqASD}`, `\label{EqFracPoASD}` (lines 446–461) — `thirdOrder_system_iff`.
-* Lines 498–505 — `two_mul_cos_two_pi_div_three_add_one_pos`,
+* Eqs. (3.7)–(3.8) (lines 449–464) — `thirdOrder_system_iff`.
+* Lines 499–507 — `two_mul_cos_two_pi_div_three_add_one_pos`,
   `thirdOrderFrac_scalar_ode_and_unique`.
-* Lines 508–549 — `brineCascadeMatrix`, `trace_brineCascadeMatrix`,
-  `trace_sq_brineCascadeMatrix`, `det_brineCascadeMatrix`, `brineCascade_system_iff`,
-  `brineCascade_third_order_component`, `brineCascade_third_order_vector`,
-  `tendsto_brineCascade_atTop_zero`.
+* Lines 510–551 (commented out in `arXiv:2210.01976v2`) — `brineCascadeMatrix`,
+  `trace_brineCascadeMatrix`, `trace_sq_brineCascadeMatrix`, `det_brineCascadeMatrix`,
+  `brineCascade_system_iff`, `brineCascade_third_order_component`,
+  `brineCascade_third_order_vector`, `tendsto_brineCascade_atTop_zero`.
 
 ## Formalization Notes
 
-1. **Printed fractional harmonic oscillator equation `\label{EqASDfrac}` (line 437)**: prints
+1. **Printed fractional harmonic oscillator equation Eq. (3.6) (line 440)**: prints
    `+ 2 \omega ^ \alpha \cos(\alpha \pi / 2) x_\alpha'(t)` instead of
    `- 2 \omega ^ \alpha \cos(\alpha \pi / 2) x_\alpha'(t)` (since
    `- \mathrm{tr}(\Lambda_{(\omega)}^\alpha) = - 2 \omega ^ \alpha \cos(\alpha \pi / 2)`), and
@@ -116,7 +116,7 @@ Cayley-Hamilton-Ziebur Theorem"* (`arXiv:2210.01976v1`):
    `harmonicFrac_printed_ode_counterexample` (`\omega = 4, \alpha = 1/2`, printed LHS equals `12`)
    and `harmonicFrac_printed_ode_unit_freq_counterexample` (`\omega = 1, \alpha = 1/2`, printed LHS
    equals `2`); repaired in `harmonicFrac_scalar_ode_and_unique`.
-2. **Printed fractional third-order scalar equation (line 503)**: prints `-` signs before both
+2. **Printed fractional third-order scalar equation (line 505)**: prints `-` signs before both
    `[2 \cos(2\pi\alpha/3) + 1] \beta^{\alpha/3} x_\alpha''(t)` and
    `[2 \cos(2\pi\alpha/3) + 1] \beta^{2\alpha/3} x_\alpha'(t)` instead of `+` signs, omits the
    forcing derivative term `k_{\alpha, 1} \beta^{(\alpha - 2)/3} (f(t, x_\alpha(t)))'`, and omits
@@ -124,14 +124,14 @@ Cayley-Hamilton-Ziebur Theorem"* (`arXiv:2210.01976v1`):
    by `thirdOrderFrac_printed_ode_unforced_counterexample` (printed LHS equals `4`) and
    `thirdOrderFrac_printed_ode_forced_counterexample` (`2 / 3 = 1`); repaired in
    `thirdOrderFrac_scalar_ode_and_unique`.
-3. **Printed brine cascade third-order equation (lines 544–545)**: prints `-` signs before
-   `r_0 (1/v_1 + 1/v_2 + 1/v_3) X''(t)` and `(r_0^3 / (v_1 v_2 v_3)) X(t)` instead of `+` signs
-   (since `\mathrm{tr}(C) < 0` and `\det(C) < 0`). Refuted by
+3. **Printed brine cascade third-order equation (lines 546–547, commented out in v2)**: prints `-`
+   signs before `r_0 (1/v_1 + 1/v_2 + 1/v_3) X''(t)` and `(r_0^3 / (v_1 v_2 v_3)) X(t)` instead of
+   `+` signs (since `\mathrm{tr}(C) < 0` and `\det(C) < 0`). Refuted by
    `brineCascade_printed_ode_counterexample` and repaired in `brineCascade_third_order_vector` and
    `brineCascade_third_order_component`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped Matrix Topology

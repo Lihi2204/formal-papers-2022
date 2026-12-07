@@ -1,5 +1,7 @@
 # Defining a credible interval is not always possible with "point-null" priors
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Swapped posterior model label in Figure 3 caption (`main.tex`, Section 2, line 293)**:
@@ -14,14 +16,14 @@
 - **Title**: *Defining a credible interval is not always possible with "point-null'' priors: A lesser-known correlate of the Jeffreys-Lindley paradox*
 - **Author(s)**: Harlan Campbell, Paul Gustafson
 - **Copyright**: Copyright © 2022 Harlan Campbell, Paul Gustafson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.00029 (`arXiv:2210.00029v1`); arXiv math.ST (2022)
+- **Source**: https://arxiv.org/abs/2210.00029 (`arXiv:2210.00029v2`); arXiv math.ST (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the mathematical definitions, identities, asymptotic theorems, non-existence results, randomized credible intervals, and quantitative benchmarks of Campbell and Gustafson (`arXiv:2210.00029v1`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes the mathematical definitions, identities, asymptotic theorems, non-existence results, randomized credible intervals, and quantitative benchmarks of Campbell and Gustafson (`arXiv:2210.00029v2`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All declarations live inside `namespace Papers.arxiv_2210_00029` and represent probability distributions directly as measures on `ℝ` (`MeasureTheory.Measure ℝ`), using `MeasureTheory.Measure.dirac 0` for the point-null prior, `ProbabilityTheory.gaussianReal` and `ProbabilityTheory.gaussianPDFReal` for Normal priors and conjugate posteriors, `ProbabilityTheory.cdf` for cumulative distribution functions, and `MeasureTheory.Measure.quantile` for quantile-based credible and frequentist interval endpoints.
 
@@ -36,4 +38,4 @@ All declarations live inside `namespace Papers.arxiv_2210_00029` and represent p
 
 ## Scope
 
-All statements and proofs in this formalization are proved completely without `sorry` and depend only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every mathematical definition, equation, asymptotic theorem, non-existence dichotomy, stochastic interval formula, and numerical example in Sections 2, 3, and the Appendix of `arXiv:2210.00029v1` is formalized; Section 1 and Section 4 consist of literature review and philosophical discussion.
+All statements and proofs in this formalization are proved completely without `sorry` and depend only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every mathematical definition, equation, asymptotic theorem, non-existence dichotomy, stochastic interval formula, and numerical example in Sections 2, 3, and the Appendix of `arXiv:2210.00029v2` is formalized; Section 1 and Section 4 consist of literature review and philosophical discussion.

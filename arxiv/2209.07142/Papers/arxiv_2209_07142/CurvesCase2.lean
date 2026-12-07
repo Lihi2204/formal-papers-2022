@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2209_07142.CurvesBasic
 This module defines the Case 2 (`u_a > 0`, `u_b > 0`) triple-intersection coordinates `(x*, t*)`,
 switching time `t_{a,1}`, characteristic and shock curves, piecewise limit velocity profile, and
 source-verbatim errata curves (`case2PaperGammaA`, `case2PaperGammaC`, `case2PaperGammaDSub3`)
-of Abhishek Das's paper `arXiv:2209.07142v1`, together with their ordering and measurability
+of Abhishek Das's paper `arXiv:2209.07142v2`, together with their ordering and measurability
 properties.
 
 ## Main declarations
@@ -45,11 +45,11 @@ properties.
 ## Source correspondence
 
 * `Interaction_between_two_delta_waves.tex`
-  (`arXiv:2209.07142v1`): Case 2 (`u_a > 0`, `u_b > 0`, lines 354–445).
+  (`arXiv:2209.07142v2`): Case 2 (`u_a > 0`, `u_b > 0`, lines 354–445).
 
 ## Formalization Notes
 
-In Case 2 (`arXiv:2209.07142v1`, lines 358–391 and 431–435), the formulas for `γ_a`, `γ_c`, and
+In Case 2 (`arXiv:2209.07142v2`, lines 358–391 and 431–435), the formulas for `γ_a`, `γ_c`, and
 Subcase 3 `γ_d` carry `(d - a)^2` and `(d - b)^2` switching-time numerators instead of `(b - a)^2`
 and `(d - a)^2` respectively; the repaired curves are `case2GammaA`, `case2GammaC`, and
 `case2GammaDSub3`, while the source-verbatim formulas are `case2PaperGammaA`, `case2PaperGammaC`,

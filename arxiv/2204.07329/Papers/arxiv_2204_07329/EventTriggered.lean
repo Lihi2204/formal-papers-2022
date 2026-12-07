@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masako Kishida, "Risk-Aware Stability,
-   Ultimate Boundedness, and Positive Invariance", arXiv:2204.07329 (v1),
+   Ultimate Boundedness, and Positive Invariance", arXiv:2204.07329 (v2),
    https://arxiv.org/abs/2204.07329, DOI: https://doi.org/10.1109/TAC.2023.3301817. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Formalization of Section V (`eq. (28)–(37)`, `Corollary 5.1` `cor:et`, `Corollary 5.2` `cor:et2`,
 `Corollary 5.3` `cor:et3`, and `Corollary 5.4` `cor:et4`) of Masako Kishida, *"Risk-Aware
-Stability, Ultimate Boundedness, and Positive Invariance"* (`arXiv:2204.07329v1`).
+Stability, Ultimate Boundedness, and Positive Invariance"* (`arXiv:2204.07329v2`).
 
 ## Main declarations
 

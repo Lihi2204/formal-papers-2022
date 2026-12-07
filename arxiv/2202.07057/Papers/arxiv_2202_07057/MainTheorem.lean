@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. G. Casazza, "Bases equivalent to the
-   unit vector basis of $c_0$ or $\ell_p$", arXiv:2202.07057, https://arxiv.org/abs/2202.07057.
+   unit vector basis of $c_0$ or $\ell_p$", arXiv:2202.07057v1, https://arxiv.org/abs/2202.07057.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,11 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2202_07057.Defs
-public import Papers.arxiv_2202_07057.SubsymmetricBlocks
-public import Papers.arxiv_2202_07057.ClassicalDirection
-public import Papers.arxiv_2202_07057.EquivalenceToClassical
-public import Papers.arxiv_2202_07057.SummingBasis
 
+import Papers.arxiv_2202_07057.ClassicalDirection
+import Papers.arxiv_2202_07057.EquivalenceToClassical
+import Papers.arxiv_2202_07057.NormalizedCounterexample
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
@@ -29,25 +28,28 @@ import TauCeti.Analysis.Normed.Module.Bases.Basic
 /-!
 # Main Theorem: Uniform Block Complementation, Equivalence, and Classical Unit Bases
 
-This module completes the formalization of Theorem 2.3 and the accompanying non-seminormalized
-counterexample from P. G. Casazza, *Bases equivalent to the unit vector basis of $c_0$ or $\ell_p$*
-(`arXiv:2202.07057`, `main.tex:195-277`), proved under standard Lean axioms:
+This module completes the formalization of Theorem 2.3 and the accompanying counterexamples from
+P. G. Casazza, *Bases equivalent to the unit vector basis of $c_0$ or $\ell_p$*
+(`arXiv:2202.07057v1`, `main.tex:195-277`), proved under standard Lean axioms:
 1. **Complementation to equivalence (`main.tex:211-228`)**: `thm_2_3_three_imp_two` and
    `thm_2_3_three_imp_one` proving that uniform `K`-complementation of finitely supported
    unit-vector block bases for both `b` and `b.dualBasis` implies uniform block equivalence and
    hence equivalence to the canonical unit vector basis of `C₀(ℕ, 𝕜)` or `ℓ^p(ℕ, 𝕜)`.
 2. **Full TFAE equivalence (`main.tex:195-205`)**: `main_theorem` and `main_theorem_iff`
    establishing `(1) ↔ (2) ↔ (3)` for every subsymmetric unconditional Schauder basis `b` on `ℕ`.
-3. **Sharpness without seminormalization**: `non_seminormalized_counterexample_three_imp_one`,
-   showing that `(2⁻¹ ^ n) • e_n` on `ℓ^2(ℕ, 𝕜)` satisfies `HasDualUniformFinBlockComplemented`
-   while failing `IsEquivalentToClassicalUnitBasis`.
+3. **Sharpness of subsymmetry**: `non_seminormalized_counterexample_three_imp_one`
+   (non-seminormalized weighted Hilbert basis) and
+   `normalized_counterexample_three_imp_two_and_one` (normalized 1-unconditional basis on
+   `(∑_{k=0}^∞ ℓ_2^{k+1})_{ℓ¹}`), showing that `(3) ==> (2)` and `(3) ==> (1)` fail for
+   arbitrary (even normalized) unconditional bases.
 
 ## Main declarations
 
 - `Papers.arxiv_2202_07057.thm_2_3_three_imp_two`,
   `Papers.arxiv_2202_07057.thm_2_3_three_imp_one`
 - `Papers.arxiv_2202_07057.main_theorem`, `Papers.arxiv_2202_07057.main_theorem_iff`
-- `Papers.arxiv_2202_07057.non_seminormalized_counterexample_three_imp_one`
+- `Papers.arxiv_2202_07057.non_seminormalized_counterexample_three_imp_one`,
+  `Papers.arxiv_2202_07057.normalized_counterexample_three_imp_two_and_one`
 
 ## Source correspondence
 
@@ -934,6 +936,25 @@ theorem non_seminormalized_counterexample_three_imp_one.{u} (𝕜 : Type u) [RCL
       exact hcontra (lp.unconditionalBasis (ι := ℕ) (𝕜 := 𝕜)
         (p := ENNReal.ofReal p) ENNReal.ofReal_ne_top)
         (lp.isNormalized_unconditionalBasis ENNReal.ofReal_ne_top) hfact
+
+/-- **Sharpness of subsymmetry even for normalized bases (`main.tex:195-205`)**: on the `ℓ¹`-sum
+of finite-dimensional Euclidean spaces `(∑_{k=0}^∞ ℓ_2^{k+1})_{ℓ¹}`, the canonical normalized
+`1`-unconditional basis `ell2SumBasis 𝕜` satisfies `HasDualUniformFinBlockComplemented` (with
+constant `3`), yet fails both `HasDualUniformFinBlockEquiv` and `IsEquivalentToClassicalUnitBasis`.
+Thus Theorem 2.3 `(3) ==> (2)` and `(3) ==> (1)` fail without subsymmetry even for normalized
+unconditional bases. -/
+theorem normalized_counterexample_three_imp_two_and_one.{u} (𝕜 : Type u) [RCLike 𝕜] :
+    ∃ (X : Type u) (_ : NormedAddCommGroup X) (_ : NormedSpace 𝕜 X) (_ : CompleteSpace X)
+      (b : UnconditionalSchauderBasis ℕ 𝕜 X),
+      b.IsNormalized ∧
+      HasDualUniformFinBlockComplemented b ∧
+      ¬ HasDualUniformFinBlockEquiv b ∧
+      ¬ IsEquivalentToClassicalUnitBasis b :=
+  ⟨ell2SumSpace 𝕜, inferInstance, inferInstance, inferInstance, ell2SumBasis 𝕜,
+    ell2SumBasis_isNormalized 𝕜,
+    ell2SumBasis_hasDualUniformFinBlockComplemented 𝕜,
+    ell2SumBasis_not_hasDualUniformFinBlockEquiv 𝕜,
+    ell2SumBasis_not_isEquivalentToClassicalUnitBasis 𝕜⟩
 
 end SharpnessCounterexample
 

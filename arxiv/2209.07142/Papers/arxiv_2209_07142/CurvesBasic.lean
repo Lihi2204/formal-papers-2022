@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.Topology.Piecewise
 This module defines the Hopf–Lax interval exponents, two-jump density potentials, reusable
 piecewise measurability, continuity, and square-root helpers, all Case 1 (`u_a < 0`, `u_b > 0`)
 characteristic/shock curves and velocity profile, and the shared triple-intersection coordinates
-`(x*, t*)` for Cases 3–5 (`u_a > 0`, `u_b < 0`) of Abhishek Das's paper `arXiv:2209.07142v1`.
+`(x*, t*)` for Cases 3–5 (`u_a > 0`, `u_b < 0`) of Abhishek Das's paper `arXiv:2209.07142v2`.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ characteristic/shock curves and velocity profile, and the shared triple-intersec
 
 ## Source correspondence
 
-* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`):
+* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`):
   Theorem statement, Case 1 curves and limit velocity, and Cases 3–5 triple-intersection
   coordinates `(x*, t*)` (lines 296–801).
 

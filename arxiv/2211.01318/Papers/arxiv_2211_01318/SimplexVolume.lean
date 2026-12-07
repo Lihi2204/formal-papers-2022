@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 Formalization of Section 3.2 (`TaylorLatex.tex:272-308`, Eqs. (31) and (34))
 of Christopher Thron, *Proving Taylor's Theorem from the Fundamental Theorem of Calculus by
-Fixed-point Iteration* (`arXiv:2211.01318v1`).
+Fixed-point Iteration* (`arXiv:2211.01318v2`).
 
 ## Main declarations
 
@@ -369,7 +369,7 @@ private lemma iteratedDeriv_two_cube (t : ℝ) :
   exact (hasDerivAt_three_sq t).deriv
 
 /-- Counterexample to the printed factor $(t-a)^N/N!$ in Eq. (34)
-(`TaylorLatex.tex:304`, `arXiv:2211.01318v1`): for $f(t) = t^3$, $N = 1$, $a = 0$, $x = 1$,
+(`TaylorLatex.tex:304`, `arXiv:2211.01318v2`): for $f(t) = t^3$, $N = 1$, $a = 0$, $x = 1$,
 the true remainder is $R_1(1) = 1$ whereas
 $\int_0^1 f''(t)\frac{(t-0)^1}{1!}\,dt = \int_0^1 6t^2\,dt = 2$. -/
 theorem lastInt_printed_counterexample :

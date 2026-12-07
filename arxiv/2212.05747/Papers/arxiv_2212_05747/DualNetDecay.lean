@@ -31,7 +31,7 @@ for all $m_2 \le m_1$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».dualPairLevel_weight_lower`: Step III order-5 vanishing bounds
+- `Papers.arxiv_2212_05747.dualPairLevel_weight_lower`: Step III order-5 vanishing bounds
   $5 m_1 + 3 m_2 + 4 \le 4 (z + t)$ and $3 m_1 + 5 m_2 + 4 \le 4 (z + t)$ for coupled pairs.
 - `card_dualPairLevel_le`: combined cardinality bound on `(dualPairLevel C α m₁ m₂ z).card`.
 - `exists_dualPairSum_const`: summability, level-set identity, and geometric decay bound in
@@ -39,10 +39,9 @@ for all $m_2 \le m_1$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05747v1`, Section 3, proof of
-  `\label{thm2}`, lines 489--498, and the cited coupled dual-net decay bounds of
-  Dick--Pillichshammer (2014)): `dualPairLevel_weight_lower`, `card_dualPairLevel_le`,
-  `exists_dualPairSum_const`.
+- `main.tex` (`arXiv:2212.05747v1`, Section 3, proof of Theorem 9 / paper Theorem 2 at
+  lines 489--498, and the cited coupled dual-net decay bounds of Dick--Pillichshammer (2014)):
+  `dualPairLevel_weight_lower`, `card_dualPairLevel_le`, `exists_dualPairSum_const`.
 
 -/
 

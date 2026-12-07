@@ -1,5 +1,7 @@
 # Similarity Reductions of Peakon Equations: Integrable Cubic Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of L. E. Barnes, A. N. W. Hone, M. Senthilvelan, and S. Stalin,
 *Similarity reductions of peakon equations: integrable cubic equations*, `arXiv:2205.14767v1`
 (2022), published in *Journal of Physics A: Mathematical and Theoretical* 55 (2022), DOI:

@@ -13,13 +13,13 @@ module
 
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Papers.arxiv_2201_09411.MorozovDiscrepancy
-public import Papers.arxiv_2201_09411.MorozovLogarithmicRates
-public import Papers.arxiv_2201_09411.RegularizationRates
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Papers.arxiv_2201_09411.MorozovLogarithmicRates
+import Papers.arxiv_2201_09411.RegularizationRates
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -506,15 +506,23 @@ theorem not_literal_thmPosteriori_chi1_holder {p : ℝ} (hp : 0 < p) :
     ∃ ρ > 0, HasSourceCondition greenOp x₀ 0 (holderIndex p) ρ ∧
       IsBoundedAuxFun f ∧ Tendsto f atTop (𝓝 0) ∧
       (∀ s > 0, |f s| ≤ holderIndex p s⁻¹) ∧
+      greenOp x₀ ≠ 0 ∧
+      (∃ δ₁ > 0, ∀ δ ∈ Set.Ioo 0 δ₁, 2 * δ < ‖greenOp x₀ - 0‖) ∧
       ¬ ∃ C > 0, ∃ δ₀ > 0, ∀ δ ∈ Set.Ioo 0 δ₀,
-        2 * δ < ‖greenOp x₀ - 0‖ ∧
+        2 * δ < ‖greenOp x₀ - 0‖ →
         let tStar : ℝ≥0 := (stoppingTimeMean greenOp x₀ 0 2 δ).toNNReal
         ∫ ω, ‖(sarMildSolutionL2 greenOp x₀ 0 hβ greenKerPerpBasis greenSingularVal
           greenCovEigenval f tStar) ω - 0‖ ^ 2 ∂P ≤ C * δ ^ (4 * p / (2 * p + 1)) := by
   intro P hβ x₀ f
   obtain ⟨hρ_pos, hsrc⟩ := hasSourceCondition_greenSineLp_zero (isIndexFunction_holderIndex hp)
   obtain ⟨hf_bd, hf_tend, hf_nn, hf_anti, hf_idx⟩ := holderNegPow_props hp
-  refine ⟨_, hρ_pos, hsrc, hf_bd, hf_tend, hf_idx, ?_⟩
+  have hx₀_ne : greenOp x₀ ≠ 0 := by
+    have hnorm : ‖greenOp x₀‖ = 1 / Real.pi ^ 2 := by
+      simpa only [x₀, sub_zero, one_smul, abs_one] using greenOp_mode0_norm 1
+    exact norm_pos_iff.mp (hnorm ▸ by positivity [Real.pi_pos])
+  refine ⟨_, hρ_pos, hsrc, hf_bd, hf_tend, hf_idx, hx₀_ne,
+    ⟨1 / (4 * Real.pi ^ 2), by positivity [Real.pi_pos], fun δ hδ ↦
+      greenOp_mode0_init_gt (yδ := 0) hδ.2 (by simp [hδ.1.le])⟩, ?_⟩
   rintro ⟨C, hC_pos, δ₀, hδ₀_pos, hrate⟩
   let r : ℝ := 1 / (2 * p + 1)
   have hr_pos : 0 < r := by positivity
@@ -525,8 +533,8 @@ theorem not_literal_thmPosteriori_chi1_holder {p : ℝ} (hp : 0 < p) :
   let δ : ℝ := min (δ₀ / 2) (min (1 / (4 * Real.pi ^ 2)) ((c₀ / (2 * C)) ^ ((2 * p + 1) / (2 * p))))
   have hδ_pos : 0 < δ := by positivity
   have hδ_le_pi : δ ≤ 1 / (4 * Real.pi ^ 2) := (min_le_right _ _).trans (min_le_left _ _)
-  obtain ⟨_, hmse_lb_f⟩ := greenOp_mode0_chi1_mse_lb hf_bd hf_nn hf_anti hδ_pos hδ_le_pi
-  have hmse := (hrate δ ⟨hδ_pos, (min_le_left _ _).trans_lt (half_lt_self hδ₀_pos)⟩).2
+  obtain ⟨hinit, hmse_lb_f⟩ := greenOp_mode0_chi1_mse_lb hf_bd hf_nn hf_anti hδ_pos hδ_le_pi
+  have hmse := hrate δ ⟨hδ_pos, (min_le_left _ _).trans_lt (half_lt_self hδ₀_pos)⟩ hinit
   have hlog_ge1 : 1 ≤ Real.log δ⁻¹ :=
     log_inv_ge_one_of_le_exp hδ_pos (hδ_le_pi.trans (by
       rw [one_div, Real.exp_neg]; exact inv_anti₀ (Real.exp_pos 1)
@@ -586,15 +594,23 @@ theorem not_literal_thmPosteriori_chi1_concaveLog {μ : ℝ} (hμ : 0 < μ) :
     ∃ ρ > 0, HasSourceCondition greenOp x₀ 0 (concaveLogIndex μ) ρ ∧
       IsBoundedAuxFun f ∧ Tendsto f atTop (𝓝 0) ∧
       (∀ s > 0, |f s| ≤ concaveLogIndex μ s⁻¹) ∧
+      greenOp x₀ ≠ 0 ∧
+      (∃ δ₁ > 0, ∀ δ ∈ Set.Ioo 0 δ₁, 2 * δ < ‖greenOp x₀ - 0‖) ∧
       ¬ ∃ C > 0, ∃ δ₀ > 0, ∀ δ ∈ Set.Ioo 0 δ₀,
-        2 * δ < ‖greenOp x₀ - 0‖ ∧
+        2 * δ < ‖greenOp x₀ - 0‖ →
         let tStar : ℝ≥0 := (stoppingTimeMean greenOp x₀ 0 2 δ).toNNReal
         ∫ ω, ‖(sarMildSolutionL2 greenOp x₀ 0 hβ greenKerPerpBasis greenSingularVal
           greenCovEigenval f tStar) ω - 0‖ ^ 2 ∂P ≤ C * (Real.log δ⁻¹) ^ (-2 * μ) := by
   intro P hβ x₀ f
   obtain ⟨hρ_pos, hsrc⟩ := hasSourceCondition_greenSineLp_zero (isIndexFunction_concaveLogIndex hμ)
   obtain ⟨hf_bd, hf_tend, hf_nn, hf_anti, hf_idx⟩ := concaveLogDec_props hμ
-  refine ⟨_, hρ_pos, hsrc, hf_bd, hf_tend, hf_idx, ?_⟩
+  have hx₀_ne : greenOp x₀ ≠ 0 := by
+    have hnorm : ‖greenOp x₀‖ = 1 / Real.pi ^ 2 := by
+      simpa only [x₀, sub_zero, one_smul, abs_one] using greenOp_mode0_norm 1
+    exact norm_pos_iff.mp (hnorm ▸ by positivity [Real.pi_pos])
+  refine ⟨_, hρ_pos, hsrc, hf_bd, hf_tend, hf_idx, hx₀_ne,
+    ⟨1 / (4 * Real.pi ^ 2), by positivity [Real.pi_pos], fun δ hδ ↦
+      greenOp_mode0_init_gt (yδ := 0) hδ.2 (by simp [hδ.1.le])⟩, ?_⟩
   rintro ⟨C, hC_pos, δ₀, hδ₀_pos, hrate⟩
   let c₀ : ℝ := (greenCovEigenval 0 / (4 * (greenSingularVal 0) ^ 2)) * (2 : ℝ) ^ (-2 * μ)
   have hc₀_pos : 0 < c₀ := by positivity [greenCovEigenval_pos 0, greenSingularVal_pos 0]
@@ -623,8 +639,8 @@ theorem not_literal_thmPosteriori_chi1_concaveLog {μ : ℝ} (hμ : 0 < μ) :
     ((le_max_right _ _).trans (le_max_left _ _))).trans_eq (inv_inv δ₀)
   have hδ_lt_pi4 : δ ≤ 1 / (4 * Real.pi ^ 2) := (hδ_lt_of (by positivity [Real.pi_pos])
     ((le_max_left _ _).trans (le_max_left _ _))).le.trans_eq (one_div _).symm
-  obtain ⟨_, hmse_lb_f⟩ := greenOp_mode0_chi1_mse_lb hf_bd hf_nn hf_anti hδ_pos hδ_lt_pi4
-  have hmse := (hrate δ ⟨hδ_pos, hδ_lt_δ₀⟩).2
+  obtain ⟨hinit, hmse_lb_f⟩ := greenOp_mode0_chi1_mse_lb hf_bd hf_nn hf_anti hδ_pos hδ_lt_pi4
+  have hmse := hrate δ ⟨hδ_pos, hδ_lt_δ₀⟩ hinit
   have hT_ge : Real.exp (μ + 1) ≤ Real.pi ^ 4 * Real.exp u :=
     (Real.exp_le_exp.mpr ((le_max_left _ _).trans ((le_max_left _ _).trans hu_ge_inner))).trans
       (le_mul_of_one_le_left (Real.exp_pos _).le (one_le_pow₀ (by linarith [Real.pi_gt_three])))
@@ -678,8 +694,10 @@ that `stoppingTimeMean greenOp x₀ 0 2 δ` fails
 theorem not_literal_thmPosteriori_chi1_stoppingTime_log {μ p : ℝ} (hμ : 0 < μ) (hp : 0 < p) :
     ∃ (x₀ : MeasureTheory.Lp ℝ 2 unitIccMeasure) (ρ : ℝ),
       0 < ρ ∧ HasSourceCondition greenOp x₀ 0 (concaveLogIndex μ) ρ ∧
+      greenOp x₀ ≠ 0 ∧
+      (∃ δ₁ > 0, ∀ δ ∈ Set.Ioo 0 δ₁, 2 * δ < ‖greenOp x₀ - 0‖) ∧
       ¬ ∃ C > 0, ∃ δ₀ > 0, ∀ δ ∈ Set.Ioo 0 δ₀,
-        2 * δ < ‖greenOp x₀ - 0‖ ∧
+        2 * δ < ‖greenOp x₀ - 0‖ →
         stoppingTimeMean greenOp x₀ 0 2 δ ≤
           C * δ ^ (-2 / (2 * p + 1)) * (Real.log δ⁻¹) ^ (-2 / (2 * p + 1)) := by
   let c : ℕ → ℝ := fun j ↦ if 2 ^ Nat.log 2 j = j then ((Nat.log 2 j : ℝ) + 1)⁻¹ else 0
@@ -713,8 +731,35 @@ theorem not_literal_thmPosteriori_chi1_stoppingTime_log {μ p : ℝ} (hμ : 0 < 
     change (greenSineBasis.repr (greenSineBasis.repr.symm ⟨c, hc_lp⟩)) 1 = 0 at h0'
     rw [LinearIsometryEquiv.apply_symm_apply] at h0'
     dsimp only [c] at h0'; norm_num [Nat.log_one_right] at h0'
+  have hx₀_ne : greenOp x₀ ≠ 0 := fun h0 ↦ by
+    have h0' := congrArg (fun z ↦ ⟪z, greenSineLp 1⟫_ℝ) h0
+    rw [inner_zero_left] at h0'
+    have hs1 : 0 < (greenSingularVal 1) ^ 2 := sq_pos_of_pos (greenSingularVal_pos 1)
+    have hw1 : ⟪w, greenSineLp 1⟫_ℝ = 1 := by
+      dsimp only [w]
+      rw [real_inner_comm, ← greenSineBasis_apply, ← greenSineBasis.repr_apply_apply]
+      change (greenSineBasis.repr (greenSineBasis.repr.symm ⟨c, hc_lp⟩)) 1 = 1
+      rw [greenSineBasis.repr.apply_symm_apply]
+      dsimp only [c]; norm_num [Nat.log_one_right]
+    have hc_u1 := cfc_gramOp_apply_u isSingularBasis_greenOp
+      (continuous_indexZeroExt (isIndexFunction_concaveLogIndex hμ)) 1
+    rw [coe_greenKerPerpBasis_apply 1, indexZeroExt_of_pos _ hs1] at hc_u1
+    have hAx1 : ⟪greenOp x₀, greenSineLp 1⟫_ℝ =
+        greenSingularVal 1 * concaveLogIndex μ ((greenSingularVal 1) ^ 2) := by
+      rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
+        isSelfAdjoint_greenOp.star_eq, greenOp_greenSineLp 1, real_inner_smul_right]
+      dsimp only [x₀]
+      rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
+        (cfc_predicate (indexZeroExt (concaveLogIndex μ)) greenOp.gramOp).star_eq, hc_u1,
+        real_inner_smul_right, hw1, mul_one]
+    have hpos : 0 < greenSingularVal 1 * concaveLogIndex μ ((greenSingularVal 1) ^ 2) :=
+      mul_pos (greenSingularVal_pos 1) ((isIndexFunction_concaveLogIndex hμ).pos hs1)
+    linarith
+  have hnorm_pos : 0 < ‖greenOp x₀ - 0‖ := by
+    rw [sub_zero]; exact norm_pos_iff.mpr hx₀_ne
   refine ⟨x₀, ‖w‖, norm_pos_iff.mpr hw_ne,
-    (hasSourceCondition_def _ _ _ _ _).mpr ⟨w, le_rfl, by rw [sub_zero]⟩, ?_⟩
+    (hasSourceCondition_def _ _ _ _ _).mpr ⟨w, le_rfl, by rw [sub_zero]⟩, hx₀_ne,
+    ⟨‖greenOp x₀ - 0‖ / 2, half_pos hnorm_pos, fun δ hδ ↦ by linarith [hδ.2]⟩, ?_⟩
   rintro ⟨C, hC_pos, δ₀, hδ₀_pos, hrate⟩
   let α : ℝ := 2 / (2 * p + 1)
   have hα_pos : 0 < α := by positivity
@@ -823,7 +868,7 @@ theorem not_literal_thmPosteriori_chi1_stoppingTime_log {μ p : ℝ} (hμ : 0 < 
       (neg_nonpos.mpr hα_pos.le)
   have htn_le_δ : t n ≤ C * (δ n) ^ (-α) := by
     have h_eq : (-2 : ℝ) / (2 * p + 1) = -α := by dsimp only [α]; ring
-    have h1 := ht_lt_star.le.trans ((hrate (δ n) ⟨hδ_pos n, hδn_lt.trans_le (min_le_left _ _)⟩).2)
+    have h1 := ht_lt_star.le.trans (hrate (δ n) ⟨hδ_pos n, hδn_lt.trans_le (min_le_left _ _)⟩ hinit)
     rw [h_eq] at h1
     exact h1.trans (mul_le_of_le_one_right (mul_nonneg hC_pos.le (Real.rpow_nonneg (hδ_pos n).le _))
       hlog_rpow_le1)
@@ -962,8 +1007,10 @@ theorem not_literal_thmPosteriori_chi2_holder {p : ℝ} (hp : 0 < p) :
     ∃ ρ > 0, HasSourceCondition greenOp x₀ 0 (holderIndex p) ρ ∧
       IsBoundedAuxFun f ∧ Tendsto f atTop (𝓝 0) ∧
       (∀ s > 0, |f s| ≤ holderIndex p s⁻¹) ∧
+      greenOp x₀ ≠ 0 ∧
+      (∃ δ₁ > 0, ∀ δ ∈ Set.Ioo 0 δ₁, 2 * δ < ‖greenOp x₀ - 0‖) ∧
       (¬ ∃ C > 0, ∃ δ₀ > 0, ∀ δ ∈ Set.Ioo 0 δ₀,
-        2 * δ < ‖greenOp x₀ - 0‖ ∧
+        2 * δ < ‖greenOp x₀ - 0‖ →
         (stoppingTimeMSE greenOp x₀ 0 hβ greenKerPerpBasis greenSingularVal
           greenCovEigenval f 2 δ : ℝ) ≤ C * δ ^ (-2 / (2 * p + 1))) ∧
       (∃ yδ : ℝ → MeasureTheory.Lp ℝ 2 unitIccMeasure,
@@ -978,6 +1025,10 @@ theorem not_literal_thmPosteriori_chi2_holder {p : ℝ} (hp : 0 < p) :
   intro P hβ x₀ f
   obtain ⟨hρ_pos, hsrc⟩ := hasSourceCondition_greenSineLp_zero (isIndexFunction_holderIndex hp)
   obtain ⟨hf_bd, hf_tend, _, _, hf_idx⟩ := holderNegPow_props hp
+  have hx₀_ne : greenOp x₀ ≠ 0 := by
+    have hnorm : ‖greenOp x₀‖ = 1 / Real.pi ^ 2 := by
+      simpa only [x₀, sub_zero, one_smul, abs_one] using greenOp_mode0_norm 1
+    exact norm_pos_iff.mp (hnorm ▸ by positivity [Real.pi_pos])
   let c₁ : ℝ := (1 / 2) * (2 * Real.sqrt 2 * Real.pi ^ 2) ^ (-1 / p)
   let δ_cut : ℝ := min (1 / (6 * Real.pi ^ 2)) ((1 / 2) ^ p / (2 * Real.sqrt 2 * Real.pi ^ 2))
   have hc₁_pos : 0 < c₁ := by positivity [Real.pi_pos]
@@ -995,19 +1046,27 @@ theorem not_literal_thmPosteriori_chi2_holder {p : ℝ} (hp : 0 < p) :
             show p * (1 / p) = 1 by field_simp [hp.ne'], Real.rpow_one] at hpow
           linarith [sq_pos_of_pos (greenSingularVal_pos 1)]⟩
       (greenOp_chi2_holder_tStar_lb hp)
-  refine ⟨_, hρ_pos, hsrc, hf_bd, hf_tend, hf_idx, ?_, _, hyδ_le, hinit_any, ?_⟩
+  refine ⟨_, hρ_pos, hsrc, hf_bd, hf_tend, hf_idx, hx₀_ne,
+    ⟨1 / (4 * Real.pi ^ 2), by positivity [Real.pi_pos], fun δ hδ ↦
+      greenOp_mode0_init_gt (yδ := 0) hδ.2 (by simp [hδ.1.le])⟩, ?_, _, hyδ_le, hinit_any, ?_⟩
   · rintro ⟨C, hC_pos, δ₀, hδ₀_pos, hrate⟩
     let δ : ℝ := min (δ₀ / 2) (min (δ_cut / 2) ((c₁ / (2 * C)) ^ (p * (2 * p + 1))))
     have hδ_pos : 0 < δ := by positivity
     have hδ_lt_δ₀ : δ < δ₀ := (min_le_left _ _).trans_lt (half_lt_self hδ₀_pos)
-    have ht_lb := greenOp_chi2_holder_tStar_lb hp 0 δ hδ_pos
-      (((min_le_right _ _).trans (min_le_left _ _)).trans_lt (half_lt_self hcut_pos))
-      (by simp [hδ_pos.le]) (hrate δ ⟨hδ_pos, hδ_lt_δ₀⟩).1
+    have hδ_lt_cut : δ < δ_cut :=
+      ((min_le_right _ _).trans (min_le_left _ _)).trans_lt (half_lt_self hcut_pos)
+    have hδ_lt_pi : δ < 1 / (4 * Real.pi ^ 2) :=
+      hδ_lt_cut.trans_le ((min_le_left _ _).trans
+        (one_div_le_one_div_of_le (by positivity) (by nlinarith [Real.pi_gt_three])))
+    have hinit : 2 * δ < ‖greenOp x₀ - 0‖ :=
+      greenOp_mode0_init_gt (yδ := 0) hδ_lt_pi (by simp [hδ_pos.le])
+    have ht_lb := greenOp_chi2_holder_tStar_lb hp 0 δ hδ_pos hδ_lt_cut
+      (by simp [hδ_pos.le]) hinit
     have hδ_gap : δ ≤ (c₁ / (2 * C)) ^ (1 / (1 / (p * (2 * p + 1)))) := by
       rw [one_div_one_div]
       exact (min_le_right _ _).trans (min_le_right _ _)
     have hcontra : c₁ * δ ^ (-1 / p) ≤ C * δ ^ (-1 / p + 1 / (p * (2 * p + 1))) := by
-      have h1 := ht_lb.trans (hrate δ ⟨hδ_pos, hδ_lt_δ₀⟩).2
+      have h1 := ht_lb.trans (hrate δ ⟨hδ_pos, hδ_lt_δ₀⟩ hinit)
       rw [div_eq_mul_inv, ← Real.rpow_neg hδ_pos.le, show -(1 / p) = -1 / p by ring] at h1
       exact h1.trans_eq (by congr 2; field_simp [hp.ne']; ring)
     exact rpow_contra_of_le_gap hc₁_pos hC_pos hδ_pos hgap_pos hδ_gap hcontra
@@ -1091,7 +1150,7 @@ private lemma greenOp_chi2_concaveLog_contra_tStar_ub {μ K e : ℝ} (hμ : 0 < 
     let hβ := isIndepBrownianFamily_infinitePi_gluedWienerProcess
     let f : ℝ → ℝ := fun s ↦ min 1 (concaveLogIndex μ (max s 1)⁻¹)
     ¬ ∃ C > 0, ∃ δ₀ > 0, ∀ δ ∈ Set.Ioo 0 δ₀,
-      2 * δ < ‖greenOp (greenSineLp 0) - 0‖ ∧
+      2 * δ < ‖greenOp (greenSineLp 0) - 0‖ →
       (stoppingTimeMSE greenOp (greenSineLp 0) 0 hβ greenKerPerpBasis greenSingularVal
         greenCovEigenval f 2 δ : ℝ) ≤ C * δ ^ (-K) * (Real.log δ⁻¹) ^ e := by
   intro hβ f ⟨C, hC_pos, δ₀, hδ₀_pos, hrate⟩
@@ -1103,14 +1162,20 @@ private lemma greenOp_chi2_concaveLog_contra_tStar_ub {μ K e : ℝ} (hμ : 0 < 
   have hcut_pos : 0 < δ_cut := by positivity [Real.pi_pos]
   obtain ⟨δ, ⟨hδ_pos, hδ_lt⟩, hδ_exp, hstrict⟩ :=
     exists_exp_neg_rpow_gt_mul_rpow (lt_min hcut_pos hδ₀_pos) hc₁_pos hμ hC_pos
-  have hrate' := hrate δ ⟨hδ_pos, hδ_lt.trans_le (min_le_right _ _)⟩
+  have hδ_lt_cut : δ < δ_cut := hδ_lt.trans_le (min_le_left _ _)
+  have hδ_lt_pi : δ < 1 / (4 * Real.pi ^ 2) :=
+    hδ_lt_cut.trans_le ((min_le_left _ _).trans
+      (one_div_le_one_div_of_le (by positivity) (by nlinarith [Real.pi_gt_three])))
+  have hinit : 2 * δ < ‖greenOp (greenSineLp 0) - 0‖ :=
+    greenOp_mode0_init_gt (yδ := 0) hδ_lt_pi (by simp [hδ_pos.le])
+  have hrate' := hrate δ ⟨hδ_pos, hδ_lt.trans_le (min_le_right _ _)⟩ hinit
   have ht_lb := greenOp_chi2_concaveLog_tStar_lb hμ 0 δ hδ_pos
-    (hδ_lt.trans_le (min_le_left _ _)) (by simp [hδ_pos.le]) hrate'.1
+    hδ_lt_cut (by simp [hδ_pos.le]) hinit
   have hlog_le1 : (Real.log δ⁻¹) ^ e ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos (log_inv_ge_one_of_le_exp hδ_pos hδ_exp) he
   have ht_ub' : (stoppingTimeMSE greenOp (greenSineLp 0) 0 hβ greenKerPerpBasis greenSingularVal
       greenCovEigenval f 2 δ : ℝ) ≤ C * δ ^ (-K) :=
-    hrate'.2.trans (mul_le_of_le_one_right
+    hrate'.trans (mul_le_of_le_one_right
       (mul_nonneg hC_pos.le (Real.rpow_nonneg hδ_pos.le _)) hlog_le1)
   have hT_inv : 1 / Real.exp (-c₁ * δ ^ (-1 / μ)) = Real.exp (c₁ * δ ^ (-1 / μ)) := by
     rw [one_div, ← Real.exp_neg]; congr 1; ring
@@ -1130,13 +1195,15 @@ theorem not_literal_thmPosteriori_chi2_concaveLog {μ : ℝ} (hμ : 0 < μ) :
     ∃ ρ > 0, HasSourceCondition greenOp x₀ 0 (concaveLogIndex μ) ρ ∧
       IsBoundedAuxFun f ∧ Tendsto f atTop (𝓝 0) ∧
       (∀ s > 0, |f s| ≤ concaveLogIndex μ s⁻¹) ∧
+      greenOp x₀ ≠ 0 ∧
+      (∃ δ₁ > 0, ∀ δ ∈ Set.Ioo 0 δ₁, 2 * δ < ‖greenOp x₀ - 0‖) ∧
       (∀ p : ℝ, 0 < p → ¬ ∃ C > 0, ∃ δ₀ > 0, ∀ δ ∈ Set.Ioo 0 δ₀,
-        2 * δ < ‖greenOp x₀ - 0‖ ∧
+        2 * δ < ‖greenOp x₀ - 0‖ →
         (stoppingTimeMSE greenOp x₀ 0 hβ greenKerPerpBasis greenSingularVal
           greenCovEigenval f 2 δ : ℝ) ≤
           C * δ ^ (-2 / (2 * p + 1)) * (Real.log δ⁻¹) ^ (-2 / (2 * p + 1))) ∧
       (¬ ∃ C > 0, ∃ δ₀ > 0, ∀ δ ∈ Set.Ioo 0 δ₀,
-        2 * δ < ‖greenOp x₀ - 0‖ ∧
+        2 * δ < ‖greenOp x₀ - 0‖ →
         (stoppingTimeMSE greenOp x₀ 0 hβ greenKerPerpBasis greenSingularVal
           greenCovEigenval f 2 δ : ℝ) ≤ C * δ ^ (-2 : ℝ) * (Real.log δ⁻¹) ^ (-2 * μ)) ∧
       (∃ yδ : ℝ → MeasureTheory.Lp ℝ 2 unitIccMeasure,
@@ -1151,6 +1218,10 @@ theorem not_literal_thmPosteriori_chi2_concaveLog {μ : ℝ} (hμ : 0 < μ) :
   intro P hβ x₀ f
   obtain ⟨hρ_pos, hsrc⟩ := hasSourceCondition_greenSineLp_zero (isIndexFunction_concaveLogIndex hμ)
   obtain ⟨hf_bd, hf_tend, _, _, hf_idx⟩ := concaveLogDec_props hμ
+  have hx₀_ne : greenOp x₀ ≠ 0 := by
+    have hnorm : ‖greenOp x₀‖ = 1 / Real.pi ^ 2 := by
+      simpa only [x₀, sub_zero, one_smul, abs_one] using greenOp_mode0_norm 1
+    exact norm_pos_iff.mp (hnorm ▸ by positivity [Real.pi_pos])
   let M_f : ℝ := 2 * Real.sqrt 2 * Real.pi ^ 2
   let c₁ : ℝ := M_f ^ (-1 / μ)
   let δ_cut : ℝ := min (1 / (6 * Real.pi ^ 2))
@@ -1185,13 +1256,15 @@ theorem not_literal_thmPosteriori_chi2_concaveLog {μ : ℝ} (hμ : 0 < μ) :
       (greenOp_chi2_concaveLog_tStar_lb hμ)
   have hT_inv : ∀ δ : ℝ, 1 / T_f δ = Real.exp (c₁ * δ ^ (-1 / μ)) := fun δ ↦ by
     dsimp only [T_f]; rw [one_div, ← Real.exp_neg]; congr 1; ring
-  refine ⟨_, hρ_pos, hsrc, hf_bd, hf_tend, hf_idx, ?_, ?_, _, hyδ_le, hinit_any, ?_⟩
+  refine ⟨_, hρ_pos, hsrc, hf_bd, hf_tend, hf_idx, hx₀_ne,
+    ⟨1 / (4 * Real.pi ^ 2), by positivity [Real.pi_pos], fun δ hδ ↦
+      greenOp_mode0_init_gt (yδ := 0) hδ.2 (by simp [hδ.1.le])⟩, ?_, ?_, _, hyδ_le, hinit_any, ?_⟩
   · intro p hp_pos ⟨C, hC_pos, δ₀, hδ₀_pos, hrate⟩
     refine greenOp_chi2_concaveLog_contra_tStar_ub hμ (K := 2 / (2 * p + 1))
       (e := -2 / (2 * p + 1)) (div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity))
-      ⟨C, hC_pos, δ₀, hδ₀_pos, fun δ hδ ↦ ?_⟩
-    exact ⟨(hrate δ hδ).1, (hrate δ hδ).2.trans_eq
-      (by rw [show (-2 : ℝ) / (2 * p + 1) = -(2 / (2 * p + 1)) by ring])⟩
+      ⟨C, hC_pos, δ₀, hδ₀_pos, fun δ hδ hinit ↦ ?_⟩
+    exact (hrate δ hδ hinit).trans_eq
+      (by rw [show (-2 : ℝ) / (2 * p + 1) = -(2 / (2 * p + 1)) by ring])
   · exact greenOp_chi2_concaveLog_contra_tStar_ub hμ (K := 2) (e := -2 * μ) (by linarith)
   · rintro ⟨C, hC_pos, δ₀, hδ₀_pos, hrate⟩
     let c₂ : ℝ := (1 - Real.exp (-1 / 16 : ℝ)) ^ 2

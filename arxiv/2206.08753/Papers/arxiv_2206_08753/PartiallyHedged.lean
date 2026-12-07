@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei N. Soklakov, "Information Geometry
-   of Risks and Returns", arXiv:2206.08753 (v1), https://arxiv.org/abs/2206.08753. Original
+   of Risks and Returns", arXiv:2206.08753 (v3), https://arxiv.org/abs/2206.08753. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Partially Hedged (Risk-Constrained) Investment Products
 
 Formalization in Lean 4 under standard Lean axioms of Section 5.4 and Appendix A.8.5 of
-Andrei N. Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v1`, 2022):
+Andrei N. Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v3`, 2022):
 risk-constrained expected-utility maximization for partially hedged investment products,
 automatic positivity of the unit-price Lagrange multiplier `ν` and of `1 + α_r ln S`, the
 log-utility Euler–Lagrange identity, modified relative risk aversion `R*`, and the

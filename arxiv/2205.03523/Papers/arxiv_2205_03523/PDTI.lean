@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ Formalizes the parametrization double tensor integral (PDTI) operator $T_\psi(\m
 representation independence and spectral sum formula, the trace-pairing kernel criterion and
 nonzero symbol-kernel counterexample, operator norm bounds in terms of $\|\psi\|_\Psi$, the unital
 algebra homomorphism $\psi \mapsto T_\psi$, and separable/power symbol specializations for
-`arXiv:2205.03523v2`.
+`arXiv:2205.03523v1`.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ algebra homomorphism $\psi \mapsto T_\psi$, and separable/power symbol specializ
 
 ## Formalization Notes
 
-- In `\label{lma:kernel zero}` (Section 3, lines 244–303 of `arXiv:2205.03523v2`), the proof shows
+- In `\label{lma:kernel zero}` (Section 3, lines 244–303 of `arXiv:2205.03523v1`), the proof shows
   that $\psi = 0$ implies $T_\psi = 0$ (`lemma1_pdtiRep_eq_zero_of_psi_eq_zero`), whereas the prose
   statement asserts that $\ker(\psi \mapsto T_\psi)$ on $\Psi$ is zero. Because $T_\psi$ depends
   only on $\psi|_{\mathrm{Sp}(\mathcal{A}) \times \mathrm{Sp}(\mathcal{B})}$

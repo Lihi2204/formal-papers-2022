@@ -1,5 +1,7 @@
 # Gromov–Hausdorff Distance Between Vertex Sets of Regular Polygons Inscribed in a Given Circle
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Talant Talipov, *Gromov–Hausdorff distance between vertex sets of regular polygons inscribed in a given circle*, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All Section 2 metric-geometry preliminaries and all Section 3 definitions, lemmas, propositions, and theorems from `main.tex` are formalized.
 
 ## Formalization Notes

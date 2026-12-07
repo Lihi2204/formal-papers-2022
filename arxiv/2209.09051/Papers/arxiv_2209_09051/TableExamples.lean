@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Table 1 Extended BCH Codes and Their Derivative Descendants
 
 Faithful formalization of all three rows of Table 1 (`tb: eBCH codes`, Section 5.3) of
-`arXiv:2209.09051v1` (*"Derivative Descendants and Ascendants of Binary Cyclic Codes, and
+`arXiv:2209.09051v2` (*"Derivative Descendants and Ascendants of Binary Cyclic Codes, and
 Derivative Decoding"*, Bin Zhang and Qin Huang), strictly inside
 `namespace Papers.«arxiv-2209.09051»`:
 

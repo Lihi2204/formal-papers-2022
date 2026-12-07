@@ -1,5 +1,7 @@
 # Tube-based Distributionally Robust Model Predictive Control for Nonlinear Process Systems via Linearization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, linearization reductions, exact Wasserstein distributionally robust conic/LP reformulations, tightened constraint analysis, online sample-accumulation algorithm, nonlinear case-study models, and offset-free tracking extension from `arXiv:2211.14595v1`.
 
 ## Formalization Notes

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Integral.Bind
 # Correlation Measures and `L¹` Extension of the `K`-Transform on Plato Space
 
 This module formalizes Section 3.2 of *Classical gases with singular densities*
-(`arXiv:2212.11902v1`), establishing the pre-kernel and transition kernel from `Π(ℝ^d_0 × ℝ^d)` to
+(`arXiv:2212.11902v3`), establishing the pre-kernel and transition kernel from `Π(ℝ^d_0 × ℝ^d)` to
 `Π_0(ℝ^d_0 × ℝ^d)`, correlation measures, the finite-local-moment characterization of local
 finiteness, the dual operator `K^*`, the `L¹` extension of the `K`-transform, and the `μ`-almost
 sure `⋆`-convolution identity, proved under standard Lean axioms.
@@ -57,7 +57,7 @@ sure `⋆`-convolution identity, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 3.2, lines 569–706):
+- `main.tex` (`arXiv:2212.11902v3`, Section 3.2, lines 569–706):
   - Definition 3.9 (`\label{prekernel_pi}`, lines 571–589): `platoPreKernel`,
     `platoPreKernel_empty`, `platoPreKernel_iUnion`.
   - Lemma 3.10 (`\label{prekernel_ext_pi}`, lines 590–599): `platoKernel`,

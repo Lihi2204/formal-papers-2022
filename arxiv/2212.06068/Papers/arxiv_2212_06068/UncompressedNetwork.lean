@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Borong Zhang, Leonardo Zepeda-Núñez, Qin
    Li, "Solving the Wide-band Inverse Scattering Problem via Equivariant Neural Networks",
-   arXiv:2212.06068 (v2), https://arxiv.org/abs/2212.06068, DOI:
+   arXiv:2212.06068 (v3), https://arxiv.org/abs/2212.06068, DOI:
    https://doi.org/10.1016/j.cam.2024.116050. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ Periodic 2D convolutional layers and networks, polar-to-Cartesian interpolation,
 (Algorithm 1) and wide-band multi-frequency (Algorithm 2, Figure 4) uncompressed equivariant
 networks, asymptotic complexity bounds (Section 3.1, Table 1), and `Fin 4` / `Fin 80` witnesses
 from Borong Zhang, Leonardo Zepeda-Núñez, and Qin Li, *Solving the wide-band inverse scattering
-problem via equivariant neural networks* (`arXiv:2212.06068v2`,
+problem via equivariant neural networks* (`arXiv:2212.06068v3`,
 `revision_clean.tex`).
 
 ## Main declarations (`namespace Papers.arxiv_2212_06068`)

@@ -1,11 +1,13 @@
-# Formalization of *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v1`)
+# Formalization of *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Gauss's proof of Descartes's rule of signs*
 - **Author(s)**: Melvyn B. Nathanson
 - **Copyright**: Copyright © 2022 Melvyn B. Nathanson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.04249 (`arXiv:2205.04249v1`); arXiv math.HO (2022)
+- **Source**: https://arxiv.org/abs/2205.04249 (`arXiv:2205.04249v2`); arXiv math.HO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Scope
 
 This formalization covers every compiled definition, identity, worked example, lemma, theorem, and
-corollary of `arXiv:2205.04249v1` (`main.tex`, Sections 1–3).
+corollary of `arXiv:2205.04249v2` (`main.tex`, Sections 1–3).
 
 One statement discrepancy was identified in Theorem 2 (Budan–Fourier,
 ): the preprint states the identity on the open interval
@@ -62,7 +64,7 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`ℝ[X]`, `SignType`,
   counterexample and quantified disproof of the unguarded open-interval form, derivation of
   Descartes's rule from Budan–Fourier, and non-degenerate quartic and quadratic witnesses.
 
-## Source-to-Lean Correspondence (`arXiv:2205.04249v1`)
+## Source-to-Lean Correspondence (`arXiv:2205.04249v2`)
 
 | Source item (`main.tex`) | Lean declaration (`Papers.arxiv_2205_04249.*`) |
 | :--- | :--- |
@@ -83,14 +85,14 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`ℝ[X]`, `SignType`,
 ## Formalization Notes
 
 This document records statement discrepancies encountered when formalizing Melvyn B. Nathanson,
-*Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v1`,
+*Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v2`,
 `main.tex`).
 
 ### 1. Theorem 2 (Budan–Fourier): right-endpoint convention
 
-- **Source location**: `main.tex` (`arXiv:2205.04249v1`), Section 2,
+- **Source location**: `main.tex` (`arXiv:2205.04249v2`), Section 2,
   Theorem 2 (, lines 502–508).
-- **Statement in `arXiv:2205.04249v1`**:
+- **Statement in `arXiv:2205.04249v2`**:
   > Let $f(x)$ be a polynomial of degree $n$ and let $a, b \in \mathbf{R}$ with $a < b$. There
   > exists a nonnegative even integer $\nu$ such that
   > $$Z_f(a, b) = V_f^{(n)}(a) - V_f^{(n)}(b) - \nu.$$

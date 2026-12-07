@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 
 This module formalizes the transportation-cost framework of Amedeo Roberto Esposito and Michael
 Gastpar, *From Generalisation Error to Transportation-cost Inequalities and Back*
-(`arXiv:2202.03956v1`, Section II):
+(`arXiv:2202.03956v3`, Section II):
 
 * **Section II, Definition 1 ($p$-Wasserstein distance)**:
   `Papers.arxiv_2202_03956.wassersteinDist` defines the real-valued `p`-Wasserstein distance
@@ -89,13 +89,13 @@ Gastpar, *From Generalisation Error to Transportation-cost Inequalities and Back
 
 ## Source correspondence
 
-* `conference_041818.tex` (`arXiv:2202.03956v1`):
+* `conference_041818.tex` (`arXiv:2202.03956v3`):
   Section II Definition 1 (lines 150–153), Definition 2 (, Eq. `(3)`),
   Theorem$^\diamond$ (Eqs. `(4)`–`(5)`), and Example 1 (lines 185–187).
 
 ## Formalization Notes
 
-* Theorem$^\diamond$ (Eq. `(4)`, lines 176–178 of `arXiv:2202.03956v1`) omits the centering
+* Theorem$^\diamond$ (Eq. `(4)`, lines 176–178 of `arXiv:2202.03956v3`) omits the centering
   condition `∫ x, f x ∂μ = 0` on `1`-Lipschitz functions `f`.
 -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Onnis, "On the general Smarandache's
-   sigma product of digits", arXiv:2203.07227 (v1), https://arxiv.org/abs/2203.07227. Original
+   sigma product of digits", arXiv:2203.07227 (v2), https://arxiv.org/abs/2203.07227. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ and the real analytic upper bound functions (`evenUpperBound`, `oddUpperBound`,
 
 Formalizes Section 1 (, Definitions 1–3) and the upper-bound definitions
 from Sections 2.3, 3.3, and 4.3 of Luca Onnis, *On the general Smarandache's sigma product of
-digits*, `arXiv:2203.07227v1`, `main.tex`.
+digits*, `arXiv:2203.07227v2`, `main.tex`.
 
 ## Formalization Notes
 

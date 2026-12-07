@@ -29,7 +29,8 @@ Coulomb interaction* (`arXiv:2206.07374`).
 ## Main declarations
 
 * `stage1ShiftedScattering_equiv_exact`,
-  `stage1ShiftedScattering_zero_charge_eq_shortRangePlaneWave`.
+  `stage1ShiftedScattering_zero_charge_eq_shortRangePlaneWave`,
+  `stage1ExactScattering_zero_charge_eq_shortRangePlaneWave`.
 
 ## Source correspondence
 
@@ -37,7 +38,8 @@ Coulomb interaction* (`arXiv:2206.07374`).
   - Equivalence between `stage1ShiftedScattering` and `stage1ExactScattering` (`Eq. E0`):
     `stage1ShiftedScattering_equiv_exact`.
   - Zero-charge short-range plane-wave limit (`Eq. Psi-as-Q0`):
-    `stage1ShiftedScattering_zero_charge_eq_shortRangePlaneWave`.
+    `stage1ShiftedScattering_zero_charge_eq_shortRangePlaneWave`,
+    `stage1ExactScattering_zero_charge_eq_shortRangePlaneWave`.
 -/
 
 public section
@@ -276,5 +278,53 @@ theorem stage1ShiftedScattering_zero_charge_eq_shortRangePlaneWave {n : ℕ}
   · have hKN : K ≠ N := fun h ↦ heq (congrArg Fin.val h)
     rw [ite_eq_right_iff.mpr fun h ↦ absurd h hKN, ite_eq_right_iff.mpr fun h ↦ absurd h heq]
     ring
+
+/-- Zero-charge reduction of `stage1ExactScattering`: when $\mathbb{C} = 0$ and $\mathbb{V} = I$,
+`stage1ExactScattering` reduces identically to the short-range plane-wave asymptotic matrix
+`shortRangePlaneWaveAsymp` (`Eq. Psi-as-Q0`) for all $P, R > 0$. -/
+theorem stage1ExactScattering_zero_charge_eq_shortRangePlaneWave {n : ℕ}
+    (deg : Fin n → ℕ) (S_hat : Matrix (Fin n) (Fin n) ℂ) {P R : ℝ}
+    (hP : 0 < P) (hR : 0 < R) (K N : Fin n) :
+    stage1ExactScattering deg 1 0 S_hat P R K N =
+      shortRangePlaneWaveAsymp (fun k ↦ if h : k < n then deg ⟨k, h⟩ else 0)
+        (fun a b ↦ if ha : a < n then if hb : b < n then S_hat ⟨a, ha⟩ ⟨b, hb⟩ else 0 else 0)
+        P R K.1 N.1 := by
+  rw [stage1ExactScattering_def, stage1ExactWaveMinus_def, stage1ExactWavePlus_def,
+    shortRangePlaneWaveAsymp_def]
+  simp only [Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one, Pi.zero_apply,
+    sommerfeldParam_zero_left, Matrix.sub_apply, Matrix.mul_apply, Matrix.diagonal_apply, mul_ite,
+    mul_zero, ite_mul, zero_mul]
+  have hK : K.1 < n := K.2
+  have hN : N.1 < n := N.2
+  simp only [dite_eq_left_iff.mpr fun h ↦ absurd hK h,
+    dite_eq_left_iff.mpr fun h ↦ absurd hN h, Fin.eta]
+  have hPR : 0 < P * R := mul_pos hP hR
+  have hM := Complex.coulombWaveMinus_zero hPR
+  have hP0 := Complex.coulombWavePlus_zero hPR
+  have hsum : ∑ j : Fin n, (if K = j then partialWavePrefactor (deg K) *
+        Complex.exp (-Complex.I * (hyperEll (deg K) : ℂ) * Real.pi / 2) *
+        Complex.coulombWavePlus 0 0 (P * R) * S_hat j N else 0) =
+      partialWavePrefactor (deg K) *
+        Complex.exp (-Complex.I * (hyperEll (deg K) : ℂ) * Real.pi / 2) *
+        Complex.coulombWavePlus 0 0 (P * R) * S_hat K N := by
+    rw [Finset.sum_ite_eq Finset.univ K]; simp
+  rw [hsum, hM, hP0, partialWavePrefactor_def]
+  have hexpM : Complex.exp (Complex.I * (hyperEll (deg K) : ℂ) * Real.pi / 2) *
+        Complex.exp (-Complex.I * ((P * R : ℝ) : ℂ)) =
+      Complex.exp (-Complex.I * ((R * P : ℂ) - (hyperEll (deg K) : ℂ) * Real.pi / 2)) := by
+    rw [← Complex.exp_add]
+    congr 1; push_cast; ring
+  have hexpP : Complex.exp (-Complex.I * (hyperEll (deg K) : ℂ) * Real.pi / 2) *
+        Complex.exp (Complex.I * ((P * R : ℝ) : ℂ)) =
+      Complex.exp (Complex.I * ((R * P : ℂ) - (hyperEll (deg K) : ℂ) * Real.pi / 2)) := by
+    rw [← Complex.exp_add]
+    congr 1; push_cast; ring
+  by_cases heq : K.1 = N.1
+  · have hKN : K = N := Fin.ext heq
+    rw [ite_eq_left_iff.mpr fun h ↦ absurd hKN h, ite_eq_left_iff.mpr fun h ↦ absurd heq h]
+    rw [← hexpM, ← hexpP]; ring
+  · have hKN : K ≠ N := fun h ↦ heq (congrArg Fin.val h)
+    rw [ite_eq_right_iff.mpr fun h ↦ absurd h hKN, ite_eq_right_iff.mpr fun h ↦ absurd h heq]
+    rw [← hexpP]; ring
 
 end Papers.arxiv_2206_07374

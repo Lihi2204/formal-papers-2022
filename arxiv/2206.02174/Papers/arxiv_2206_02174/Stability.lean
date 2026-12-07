@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ variational maximizer set `maximizerSet μ ν lam`) and Section 1.3, Theorem `1.
 nonlinear orbital stability of the translating QGSW Lamb dipole family `lambVorticity lam W`),
 together with an intended-domain joint non-vacuity verification on `translatingLambDipole lam W`,
 from Shanfa Lai, Guolin Qin, and Weicheng Zhan (`main.tex`,
-`arXiv:2206.02174v1`), under standard Lean axioms.
+`arXiv:2206.02174v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ from Shanfa Lai, Guolin Qin, and Weicheng Zhan (`main.tex`,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`):
+* `main.tex` (`arXiv:2206.02174v2`):
   - Section 1.3, Theorem `1.2` (`\label{thm1.4}`, lines 488–498):
     `theorem_1_2_lambDipole_orbital_stability`, `lambDipole_satisfies_theorem_1_2_hypotheses`.
   - Section 6 (`\label{sect5}`), Theorem `6.1` (`\label{lm5.1}`, equations `(6.1)`–`(6.2)` /

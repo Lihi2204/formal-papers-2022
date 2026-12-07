@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Balázs Tóth, Zsombor Molnár, Róbert Kovács,
    "Two-field mixed hp-finite elements for time-dependent problems in the refined theories of
-   thermodynamics", arXiv:2209.08525 (v1), https://arxiv.org/abs/2209.08525. Original paper
+   thermodynamics", arXiv:2209.08525 (v2), https://arxiv.org/abs/2209.08525. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,9 +21,9 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 # Semidiscrete Block Matrix Systems, Variational Equivalence, and Energy Dissipation
 
 Formalizes under standard Lean axioms the block-matrix semidiscrete ODE systems from Section 2.2
-( and ) of Balázs Tóth, Zsombor Molnár,
+(Eq. (11) and Eq. (12)) of Balázs Tóth, Zsombor Molnár,
 and Róbert Kovács, *Two-field mixed hp-finite elements for time-dependent problems in the refined
-theories of thermodynamics* (`arXiv:2209.08525v1`), together with their sign-flipped positive
+theories of thermodynamics* (`arXiv:2209.08525v2`), together with their sign-flipped positive
 energy forms and row-wise equivalence theorems.
 
 ## Main declarations
@@ -52,9 +52,9 @@ energy forms and row-wise equivalence theorems.
 
 ## Source correspondence
 
-* : `mcvLoadVec`, `gkFluxGradLoadVec`,
+* Eq. (11): `mcvLoadVec`, `gkFluxGradLoadVec`,
   `mcv_matrix_eq_iff_variational`, `gk_matrix_eq_iff_variational`.
-* : `mcvBlockMatrixA` .. `gkDissBlockMatrixB`,
+* Eq. (12): `mcvBlockMatrixA` .. `gkDissBlockMatrixB`,
   `mcv_block_matrix_eq_iff_variational`, `gk_block_matrix_eq_iff_variational`,
   `mcv_pos_block_matrix_eq_iff_block`, `gk_pos_block_matrix_eq_iff_block`,
   `isSymm_mcvBlockMatrixA` .. `posDef_gkPosBlockMatrixA`, `mcv_semidiscrete_energy_balance`,
@@ -65,7 +65,7 @@ energy forms and row-wise equivalence theorems.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,6 +112,7 @@ theorem gkVarEq2_eq_omegaL2Inner (τ lam κ : ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) 
   rw [hcm τ q_dot _, hcm lam (TauCeti.W1p.gradient T) _, hcm (κ ^ 2) (TauCeti.W1p.gradient q) _]
 
 /-- Consistent boundary Neumann load vector `d_i = \lambda \tilde{q}_\ell \phi_i(\ell)`. -/
+@[expose]
 def mcvLoadVec (lam : ℝ) (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ)
     (p : ℕ) (q_ell : ℝ) : HpHomogLeftDOF n (fun _ ↦ p + 1) → ℝ :=
   fun i ↦ lam * q_ell * rightTraceL (hmesh.lt_of_pos hn) (phiBasis hn hmesh p i)
@@ -131,7 +132,7 @@ theorem dotProduct_mcvLoadVec (lam : ℝ) (hn : 0 < n)
   exact Finset.sum_congr rfl fun i _ ↦ by simp only [mcvLoadVec_apply, map_smul, smul_eq_mul]; ring
 
 /-- Consistent GK boundary flux-gradient load `\kappa^2(q'(\ell)\psi_k(\ell)-q'(0)\psi_k(0))`. -/
-def gkFluxGradLoadVec (κ : ℝ) (hn : 0 < n)
+@[expose] def gkFluxGradLoadVec (κ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) (q'_zero q'_ell : ℝ) :
     HpConformingDOF n (fun _ ↦ p + 1) → ℝ :=
   fun k ↦ κ ^ 2 * (q'_ell * rightTraceL (hmesh.lt_of_pos hn) (psiGKBasis hn hmesh p k) -
@@ -146,8 +147,8 @@ def gkFluxGradLoadVec (κ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     gkFluxGradLoadVec κ hn hmesh p 0 0 = 0 := by ext k; simp
 
-/-- MCV block matrix `\mathcal{A}_{\mathrm{MCV}}` from `\eqref{system}`. -/
-def mcvBlockMatrixA (ρ cV τ lam : ℝ) (hn : 0 < n)
+/-- MCV block matrix `\mathcal{A}_{\mathrm{MCV}}` from Eq. (12). -/
+@[expose] def mcvBlockMatrixA (ρ cV τ lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p)) ℝ :=
@@ -159,8 +160,8 @@ theorem mcvBlockMatrixA_def (ρ cV τ lam : ℝ) (hn : 0 < n)
     mcvBlockMatrixA ρ cV τ lam hn hmesh p = Matrix.fromBlocks
       (negSpecificHeatMatrix ρ cV lam hn hmesh p) 0 0 (mcvRelaxationMatrix τ hmesh p) := rfl
 
-/-- MCV block matrix `\mathcal{B}_{\mathrm{MCV}}` from `\eqref{system}`. -/
-def mcvBlockMatrixB (lam : ℝ) (hn : 0 < n)
+/-- MCV block matrix `\mathcal{B}_{\mathrm{MCV}}` from Eq. (12). -/
+@[expose] def mcvBlockMatrixB (lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p)) ℝ :=
@@ -173,8 +174,8 @@ theorem mcvBlockMatrixB_def (lam : ℝ) (hn : 0 < n)
     mcvBlockMatrixB lam hn hmesh p = Matrix.fromBlocks 0 (mcvCouplingMatrix lam hn hmesh p)ᵀ
       (mcvCouplingMatrix lam hn hmesh p) (mcvConductivityMatrix hmesh p) := rfl
 
-/-- GK block matrix `\mathcal{A}_{\mathrm{GK}}` from `\eqref{system}`. -/
-def gkBlockMatrixA (ρ cV τ lam : ℝ) (hn : 0 < n)
+/-- GK block matrix `\mathcal{A}_{\mathrm{GK}}` from Eq. (12). -/
+@[expose] def gkBlockMatrixA (ρ cV τ lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1)) ℝ :=
@@ -187,8 +188,8 @@ theorem gkBlockMatrixA_def (ρ cV τ lam : ℝ) (hn : 0 < n)
     gkBlockMatrixA ρ cV τ lam hn hmesh p = Matrix.fromBlocks
       (negSpecificHeatMatrix ρ cV lam hn hmesh p) 0 0 (gkRelaxationMatrix τ hn hmesh p) := rfl
 
-/-- GK block matrix `\mathcal{B}_{\mathrm{GK}}` from `\eqref{system}`. -/
-def gkBlockMatrixB (lam κ : ℝ) (hn : 0 < n)
+/-- GK block matrix `\mathcal{B}_{\mathrm{GK}}` from Eq. (12). -/
+@[expose] def gkBlockMatrixB (lam κ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1)) ℝ :=
@@ -202,7 +203,7 @@ theorem gkBlockMatrixB_def (lam κ : ℝ) (hn : 0 < n)
       (gkCouplingMatrix lam hn hmesh p) (gkConductivityMatrix κ hn hmesh p) := rfl
 
 /-- Sign-flipped positive-definite MCV energy matrix `\mathcal{A}_{\mathrm{MCV}}^+`. -/
-def mcvPosBlockMatrixA (ρ cV τ lam : ℝ) (hn : 0 < n)
+@[expose] def mcvPosBlockMatrixA (ρ cV τ lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p)) ℝ :=
@@ -215,7 +216,7 @@ theorem mcvPosBlockMatrixA_def (ρ cV τ lam : ℝ) (hn : 0 < n)
       (lam • specificHeatMatrix ρ cV hn hmesh p) 0 0 (mcvRelaxationMatrix τ hmesh p) := rfl
 
 /-- Sign-flipped dissipative MCV block matrix `\mathcal{B}_{\mathrm{MCV}}^{\mathrm{diss}}`. -/
-def mcvDissBlockMatrixB (lam : ℝ) (hn : 0 < n)
+@[expose] def mcvDissBlockMatrixB (lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p)) ℝ :=
@@ -229,7 +230,7 @@ theorem mcvDissBlockMatrixB_def (lam : ℝ) (hn : 0 < n)
       (mcvCouplingMatrix lam hn hmesh p) (mcvConductivityMatrix hmesh p) := rfl
 
 /-- Sign-flipped positive-definite GK energy matrix `\mathcal{A}_{\mathrm{GK}}^+`. -/
-def gkPosBlockMatrixA (ρ cV τ lam : ℝ) (hn : 0 < n)
+@[expose] def gkPosBlockMatrixA (ρ cV τ lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1)) ℝ :=
@@ -243,7 +244,7 @@ theorem gkPosBlockMatrixA_def (ρ cV τ lam : ℝ) (hn : 0 < n)
       (lam • specificHeatMatrix ρ cV hn hmesh p) 0 0 (gkRelaxationMatrix τ hn hmesh p) := rfl
 
 /-- Sign-flipped dissipative GK block matrix `\mathcal{B}_{\mathrm{GK}}^{\mathrm{diss}}`. -/
-def gkDissBlockMatrixB (lam κ : ℝ) (hn : 0 < n)
+@[expose] def gkDissBlockMatrixB (lam κ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1)) ℝ :=
@@ -361,7 +362,7 @@ theorem mcv_block_matrix_eq_iff_general (ρ cV τ lam : ℝ) (hn : 0 < n)
   simp only [mcvBlockMatrixA_def, mcvBlockMatrixB_def, Matrix.fromBlocks_mulVec, Matrix.zero_mulVec,
     zero_add, add_zero, Sum.elim_comp_inl, Sum.elim_comp_inr, sumElim_add_eq_iff, add_assoc]
 
-/-- Row-wise decomposition of the MCV block matrix system `\eqref{system}`. -/
+/-- Row-wise decomposition of the MCV block matrix system Eq. (12). -/
 theorem mcv_block_matrix_eq_iff (ρ cV τ lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (t_dot t_vec : HpHomogLeftDOF n (fun _ ↦ p + 1) → ℝ)
@@ -374,7 +375,7 @@ theorem mcv_block_matrix_eq_iff (ρ cV τ lam : ℝ) (hn : 0 < n)
           mcvConductivityMatrix hmesh p *ᵥ q_vec = 0) :=
   mcv_block_matrix_eq_iff_general ρ cV τ lam hn hmesh p t_dot t_vec q_dot q_vec d 0
 
-/-- Equivalence between the MCV block system `\eqref{system}` and the MCV variational equations. -/
+/-- Equivalence between the MCV block system Eq. (12) and the MCV variational equations. -/
 theorem mcv_block_matrix_eq_iff_variational {ρ cV τ lam : ℝ} (hlam : lam ≠ 0) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (t_dot t_vec : HpHomogLeftDOF n (fun _ ↦ p + 1) → ℝ)
@@ -461,7 +462,7 @@ theorem gk_matrix_eq_homog_iff_variational {ρ cV τ lam : ℝ} (κ : ℝ) (hlam
   simpa only [gkFluxGradLoadVec_zero] using
     gk_matrix_eq_iff_variational κ hlam hn hmesh p t_dot t_vec q_dot q_vec q_ell 0 0
 
-/-- Row-wise decomposition of the GK block matrix system `\eqref{system}`. -/
+/-- Row-wise decomposition of the GK block matrix system Eq. (12). -/
 theorem gk_block_matrix_eq_iff (ρ cV τ lam κ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (t_dot t_vec : HpHomogLeftDOF n (fun _ ↦ p + 1) → ℝ)
@@ -476,7 +477,7 @@ theorem gk_block_matrix_eq_iff (ρ cV τ lam κ : ℝ) (hn : 0 < n)
   simp only [gkBlockMatrixA_def, gkBlockMatrixB_def, Matrix.fromBlocks_mulVec, Matrix.zero_mulVec,
     zero_add, add_zero, Sum.elim_comp_inl, Sum.elim_comp_inr, sumElim_add_eq_iff, add_assoc]
 
-/-- Equivalence between the homogeneous GK block system `\eqref{system}` and `gkVarEq1`/`2`. -/
+/-- Equivalence between the homogeneous GK block system Eq. (12) and `gkVarEq1`/`2`. -/
 theorem gk_block_matrix_eq_iff_variational {ρ cV τ lam : ℝ} (κ : ℝ) (hlam : lam ≠ 0) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (t_dot t_vec : HpHomogLeftDOF n (fun _ ↦ p + 1) → ℝ)

@@ -1,5 +1,7 @@
 # The sharp refined Bohr-Rogosinski inequalities for certain classes of harmonic mappings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following statement discrepancies and convention notes appear in `main.tex` (`arXiv:2212.05710v1`). Each mathematical discrepancy is documented below with compiling Lean 4 witnesses on genuine members of the corresponding harmonic mapping class in `Papers/arxiv_2212_05710/ErrataCounterexamples.lean`, alongside the amended or generalized statements proved in the formalization.

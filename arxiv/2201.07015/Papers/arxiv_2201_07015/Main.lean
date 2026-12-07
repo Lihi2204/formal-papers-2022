@@ -11,10 +11,10 @@ public import Papers.arxiv_2201_07015.Triaxial
 /-!
 # Main Eigenvalue Comparison Theorem for Perturbed Ellipsoids
 
-Formalization of  of Anandateertha Mangasuli and Aditya Tiwari,
+Formalization of Theorem 3.5 of Anandateertha Mangasuli and Aditya Tiwari,
 *On the eigenvalues of the Laplacian on ellipsoids obtained as perturbation of unit sphere*:
 
-1. **Main theorem (, `main.tex:482-488`)**:
+1. **Main theorem (Theorem 3.5, `main.tex:481-487`)**:
    `main_theorem_ellipsoid_perturbation` and `main_theorem_ellipsoid_perturbation_exists`.
    Given `L : ℕ` and any ellipsoid perturbation family `E_{1 + α ε, 1 + β ε, 1 + γ ε}`
    (without assuming an ordering on `α, β, γ`) whose Gaussian curvature is bounded below by `1` on
@@ -29,30 +29,32 @@ Formalization of  of Anandateertha Mangasuli and Aditya Tiwari,
 
 ## Main declarations
 
-* `Arxiv220107015.main_theorem_ellipsoid_perturbation`,
-  `Arxiv220107015.main_theorem_ellipsoid_perturbation_exists`.
-* `Arxiv220107015.main_witness_triaxial_unordered`, `Arxiv220107015.main_witness_biaxial_abb_zero`,
-  `Arxiv220107015.main_witness_biaxial_aab`, `Arxiv220107015.main_witness_sphere_shrunk`,
-  `Arxiv220107015.main_witness_sphere_const`.
+* `Papers.arxiv_2201_07015.main_theorem_ellipsoid_perturbation`,
+  `Papers.arxiv_2201_07015.main_theorem_ellipsoid_perturbation_exists`.
+* `Papers.arxiv_2201_07015.main_witness_triaxial_unordered`,
+  `Papers.arxiv_2201_07015.main_witness_biaxial_abb_zero`,
+  `Papers.arxiv_2201_07015.main_witness_biaxial_aab`,
+  `Papers.arxiv_2201_07015.main_witness_sphere_shrunk`,
+  `Papers.arxiv_2201_07015.main_witness_sphere_const`.
 
 ## Source correspondence
 
-Corresponds to Theorem  in Section 3.2 of `main.tex`
-(`main.tex:482-488`).
+Corresponds to Theorem 3.5 in Section 3.2 of `main.tex`
+(`main.tex:481-487`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open Manifold Metric Set TauCeti TauCeti.Manifold
 open scoped Manifold
 
-namespace Arxiv220107015
+namespace Papers.arxiv_2201_07015
 
 /-! ### 1. Coordinate-Permutation Reduction and Main Comparison Theorem -/
 
@@ -456,4 +458,4 @@ theorem main_witness_sphere_const (L : ℕ) :
 
 end JointSatisfiabilityWitnesses
 
-end Arxiv220107015
+end Papers.arxiv_2201_07015

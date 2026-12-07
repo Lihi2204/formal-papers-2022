@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, and Alexandru I. Tomescu, "Minimum Flow
-Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v1),
+Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v4),
 https://arxiv.org/abs/2209.00042. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2209_00042.TrailEliminationSubgraphs
 # Tarjan Auxiliary Digraph, Trail Flow Conservation, and Violating Cut Generation
 
 Second part of the formalization of Section 3.2 and Appendix B
-of Dias, Williams, Mumey, and Tomescu (`arXiv:2209.00042v1`):
+of Dias, Williams, Mumey, and Tomescu (`arXiv:2209.00042v4`):
 
 1. **Remark 4 (`tarjanAuxDigraph`, `activeTerminalSet`, `tarjanAux_isStronglyConnected_iff`)**:
    characterizes strong connectivity of `tarjanAuxDigraph D s t W` induced on

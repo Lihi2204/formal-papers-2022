@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Continuous
 
 This module formalizes the multi-copy marginal majorization characterization (both quantum and
 classical) from Henrik Wilming, *"Correlations in typicality and an affirmative solution to the
-exact catalytic entropy conjecture"*, `arXiv:2205.08915v1`:
+exact catalytic entropy conjecture"*, `arXiv:2205.08915v2`:
 
 1. **Traceless Hermitian offset space and entropy-superlevel interiority**:
    `tracelessHermitianSubmodule`, convexity `entropySuperlevelOffset_convex`, interiority of `0`
@@ -54,7 +54,7 @@ exact catalytic entropy conjecture"*, `arXiv:2205.08915v1`:
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Lemma 1 (`\label{lemma:main}`, lines 179–186, together with lines 201–202 and 239–240):
   `exists_marginal_quantumMajorizes_of_entropy_lt_and_rank_le`,
@@ -74,7 +74,7 @@ Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
 
 ## Formalization Notes
 
-* In lines 308–309 of `arXiv:2205.08915v1`, setting $H(\rho') - H(\rho) = 2\delta > 0$ and
+* In lines 308–309 of `arXiv:2205.08915v2`, setting $H(\rho') - H(\rho) = 2\delta > 0$ and
   $C = \{\tau \in \mathcal{D} \mid H(\tau) \ge H(\rho) + \delta\}$ does not satisfy the strict
   hypothesis $H(\tau) > H(\rho) + 2\delta$ of Lemma 5 with the same symbol
   $\delta$; invoking Lemma 5 (`exists_n_typicality_marginalAverageSet_lt`) with a smaller gap

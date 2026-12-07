@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Uriarte, David Pardo, Ignacio Muga,
    Judit Muñoz-Matute, "A Deep Double Ritz Method (D$^2$RM) for solving Partial Differential
-   Equations using Neural Networks", arXiv:2211.03627 (v1), https://arxiv.org/abs/2211.03627v1, DOI:
+   Equations using Neural Networks", arXiv:2211.03627 (v3), https://arxiv.org/abs/2211.03627v3, DOI:
    https://doi.org/10.1016/j.cma.2023.115892. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import PaperLib.NumericalAnalysis.FiniteElement.SaddlePoint.Basic
 
 This module formalizes the continuous mathematical framework of Sections 2.1–2.3 of Carlos
 Uriarte, David Pardo, Ignacio Muga, and Judit Muñoz-Matute, *A Deep Double Ritz Method (D²RM) for
-solving Partial Differential Equations using Neural Networks* (`arXiv:2211.03627v1`,
+solving Partial Differential Equations using Neural Networks* (`arXiv:2211.03627v3`,
 `main.tex`, lines 154–253):
 
 1. **Residual minimization (Section 2.1)**: Petrov–Galerkin variational formulation `b u* v = l v`

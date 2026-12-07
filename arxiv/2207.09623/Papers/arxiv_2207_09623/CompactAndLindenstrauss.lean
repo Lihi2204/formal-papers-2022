@@ -23,7 +23,7 @@ import Mathlib.Topology.Compactness.Compact
 # Compact Families, Lindenstrauss Spaces, and Subspace Unit Balls
 
 Formalization of Section 2 of Syamantak Das and Tanmoy Paul, *On property-$(R_1)$ and relative
-Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v1`), under standard Lean axioms using
+Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v2`), under standard Lean axioms using
 Lindenstrauss's $L_1$-predual characterization
 (`PaperLib.Analysis.Normed.L1Predual.lindenstrauss_isL1Predual_tfae`):
 

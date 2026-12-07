@@ -20,7 +20,7 @@ import TauCeti.Algebra.Lie.Weights.Central
 # Structure and Derivations of Semisimple Right Leibniz Algebras
 
 This module formalizes Section 1 of Ivan Kaygorodov, Karimbergen Kudaybergenov, and Inomjon
-Yuldashev, *Local derivations of semisimple Leibniz algebras* (`arXiv:2202.00305v1`), on canonical
+Yuldashev, *Local derivations of semisimple Leibniz algebras* (`arXiv:2202.00305v2`), on canonical
 `RightLeibnizAlgebra`, `SemiDirect`, and Lie-module carriers:
 
 - Equivalence transfer for right Leibniz derivations and local derivations, and the `R`-submodule

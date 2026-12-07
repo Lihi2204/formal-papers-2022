@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Singular B-Spline Quadrature Rules and Moment Recurrence
 
-This module formalizes Section 4.4 of `arXiv:2204.03940v1` under
+This module formalizes Section 4.4 of `arXiv:2204.03940v2` under
 standard Lean axioms:
 
 1. **Singular B-spline quadrature and Cox–de Boor moment recurrence**:
@@ -57,7 +57,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`):
+`Main_rev_all.tex` (`arXiv:2204.03940v2`):
 * Section 4.4 (, lines 586–635): ,
   , $I^{q_1, q_2}_{r_1, r_2}(k_1, k_2)$ recurrence and $r_1 = r_2 = 0$ shift
   (lines 598–605), , , , and asymptotic error bounds

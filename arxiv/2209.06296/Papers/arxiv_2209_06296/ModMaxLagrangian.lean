@@ -31,7 +31,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Four-Dimensional Covariant Lagrangian Deduction of ModMax Electrodynamics
 
-This module formalizes Appendix D of `arXiv:2209.06296v1` under standard Lean axioms: the
+This module formalizes Appendix D of `arXiv:2209.06296v2` under standard Lean axioms: the
 Minkowski metric, Hodge dual, constitutive excitation tensor, mixed energy-momentum tensor and
 Bessel-Hagen conformal trace criterion, Bianchi identity for $C^2$ 1-form potentials, the
 repaired Gaillard-Zumino duality PDE and conformal factorization, coordinate Jacobian, hyperbolic
@@ -53,13 +53,13 @@ invariance of the 4D ModMax Lagrangian.
 
 ## Source correspondence
 
-* Appendix D (`2209.06296v1.tex:1051-1125`): Lagrangian deduction
+* Appendix D (`2209.06296v2.tex:1051-1125`): Lagrangian deduction
   of ModMax via Bessel-Hagen and Gaillard-Zumino criteria.
 
 ## Formalization notes
 
-* In `\label{ecuacion-partial diferential-lagrangiana}` (`2209.06296v1.tex:1094`) and
-  `\label{ecuacion diferencial partial lagrangian 2}` (`2209.06296v1.tex:1099`), the left-hand
+* In `\label{ecuacion-partial diferential-lagrangiana}` (`2209.06296v2.tex:1094`) and
+  `\label{ecuacion diferencial partial lagrangian 2}` (`2209.06296v2.tex:1099`), the left-hand
   sides carry an extraneous factor of $4$; the exact repaired PDEs without the factor of $4$ are
   proved here (see `Papers/arxiv_2209_06296/README.md` and `Papers/arxiv_2209_06296/Errata.lean`).
 -/
@@ -253,7 +253,7 @@ private theorem fderiv_uncurry_two_4d {ℒ : ℝ → ℝ → ℝ} {S P : ℝ}
   rfl
 
 /-- Directional field-strength variation justifying `excitationTensor`
-(`2209.06296v1.tex:1076`):
+(`2209.06296v2.tex:1076`):
 $\left.\frac{d}{dt}\right|_{t=0} \mathcal{L}(S(F + t H), P(F + t H)) =
 \frac{1}{2} E_{\mu\nu} H^{\mu\nu}$. -/
 theorem hasDerivAt_lagrangian4D_excitationTensor {ℒ : ℝ → ℝ → ℝ}
@@ -654,7 +654,7 @@ theorem modMaxLagrangian4D_conformal_and_duality
   exact ⟨hconf, (bessel_hagen_trace_eq_zero_iff L L_S L_P hF).2.mpr hconf,
     (gaillard_zumino_duality_iff L_S L_P hF).mpr hgz⟩
 
-/-- Footnote 1 (`2209.06296v1.tex:168`): contravariant 4D ModMax energy-momentum tensor
+/-- Footnote 1 (`2209.06296v2.tex:168`): contravariant 4D ModMax energy-momentum tensor
 $T^{\mu\nu} = (F^{\mu\sigma} F^\nu{}_\sigma + S \eta^{\mu\nu})
 \left(\cosh\gamma + \sinh\gamma \frac{S}{\sqrt{S^2 + P^2}}\right)$. -/
 theorem modMaxLagrangian4D_stressTensor

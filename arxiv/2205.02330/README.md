@@ -1,10 +1,12 @@
-# Reinforcement Learning Algorithm for Mixed Mean Field Control Games (`arXiv:2205.02330v1`)
+# Reinforcement Learning Algorithm for Mixed Mean Field Control Games (`arXiv:2205.02330v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, dynamic programming and Bellman equations,
 stochastic approximation operators and step-size schedules, continuous-time Linear-Quadratic (LQ)
 forward-backward stochastic differential equation (FBSDE) / Riccati analytic solutions, and
 $\varepsilon$-Nash approximation results from *Reinforcement Learning Algorithm for Mixed Mean
-Field Control Games* (`arXiv:2205.02330v1`), proved under standard Lean axioms (`propext`,
+Field Control Games* (`arXiv:2205.02330v4`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -12,7 +14,7 @@ Field Control Games* (`arXiv:2205.02330v1`), proved under standard Lean axioms (
 - **Title**: *Reinforcement Learning Algorithm for Mixed Mean Field Control Games*
 - **Author(s)**: Andrea Angiuli, Nils Detering, Jean-Pierre Fouque, Mathieu Lauriere, Jimin Lin
 - **Copyright**: Copyright © 2022 Andrea Angiuli, Nils Detering, Jean-Pierre Fouque, Mathieu Lauriere, Jimin Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.02330 (`arXiv:2205.02330v1`); arXiv math.OC (2022; subsequent revision updated 2023-02-15)
+- **Source**: https://arxiv.org/abs/2205.02330 (`arXiv:2205.02330v4`); arXiv math.OC (2022; subsequent revision updated 2023-02-15)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -25,7 +27,7 @@ also reports empirical Monte Carlo simulations and numerical plots (Figures 1–
 convergence and propagation-of-chaos proofs are deferred by the authors to a companion manuscript
 in preparation; all mathematical formulations, dynamic programming equations, analytic Riccati and
 Brownian FBSDE solutions, global Pontryagin optimality verifications, and $\varepsilon$-Nash
-reduction arguments presented in `arXiv:2205.02330v1` are formalized below.
+reduction arguments presented in `arXiv:2205.02330v4` are formalized below.
 
 ### Formalized Content
 
@@ -112,7 +114,7 @@ reduction arguments presented in `arXiv:2205.02330v1` are formalized below.
 
 ## Formalization Notes
 
-Four minor algebraic and typographical discrepancies in the compiled source (`arXiv:2205.02330v1`)
+Four minor algebraic and typographical discrepancies in the compiled source (`arXiv:2205.02330v4`)
 were identified, verified with explicit Lean witnesses under standard Lean axioms, and repaired in
 the formalization:
 
@@ -131,7 +133,7 @@ the formalization:
    `asymMeanTraj_zero`, `tendsto_asymMeanTraj`). Because $\Gamma_2 > 0$, the asymptotic limit
    $-\Gamma_1/(2\Gamma_2)$ and resulting equilibrium mean $\hat{m}$ are unaffected.
 
-2. **Swapped right-hand sides and cross-term in the finite-player Riccati ODE system (`main.tex:700-712`, Appendix A.1,  and `\eqref{ODE1}`, `arXiv:2205.02330v1`)**:
+2. **Swapped right-hand sides and cross-term in the finite-player Riccati ODE system (`main.tex:700-712`, Appendix A.1,  and `\eqref{ODE1}`, `arXiv:2205.02330v4`)**:
    Substituting $Y_t^{m,n} = \eta_t X_t^{m,n} + \phi_t \bar{\mu}_t + \xi_t \bar{\mu}_t^m$ into
    the diagonal adjoint BSDE `\eqref{eqY}` (`main.tex:659`) and equating coefficients of
    $\bar{\mu}_t$ and $\bar{\mu}_t^m$ gives
@@ -150,7 +152,7 @@ the formalization:
    `hasDerivAt_finiteEta`–`hasDerivAt_finitePhi`, exact BSDE drift matching
    `finiteAnsatz_drift_eq_eqY`, and limit `tendsto_finiteZeta_atTop`.
 
-3. **Off-diagonal Kronecker deltas in the finite-player adjoint BSDE (`main.tex:647-650`, Appendix A.1, , `arXiv:2205.02330v1`)**:
+3. **Off-diagonal Kronecker deltas in the finite-player adjoint BSDE (`main.tex:647-650`, Appendix A.1, , `arXiv:2205.02330v4`)**:
    When differentiating the group Hamiltonian $H^{m,n}$ with respect to $x^{m',n'}$ for the
    general adjoint BSDE drift $-\partial_{x^{m',n'}} H^{m,n}$, `main.tex:648-649` prints
    $\delta_{\{m'=m, k=n'=n\}}$ and $\delta_{\{m'=m, n'=n\}}$ instead of $\delta_{\{m'=m, k=n'\}}$
@@ -162,5 +164,5 @@ the formalization:
    and the off-diagonal discrepancy at $M = 2, N = 2, m = 0, n = 0, m' = 0, n' = 1$ is proved in
    `Papers.arxiv_2205_02330.paper_nondiag_adjoint_discrepancy`.
 
-4. **Diffusion factor $\sigma$ and limiting mean $\bar{\mu}_t^\infty$ in the empirical-mean SDEs (`main.tex:784-790`, Appendix A.3, , `arXiv:2205.02330v1`)**:
+4. **Diffusion factor $\sigma$ and limiting mean $\bar{\mu}_t^\infty$ in the empirical-mean SDEs (`main.tex:784-790`, Appendix A.3, , `arXiv:2205.02330v4`)**:
    When averaging $dX_t^{m,n} = [\eta_t^\infty(\bar{\mu}_t^\infty - X_t^{m,n}) - \phi_t^\infty \bar{\mu}_t^\infty]\,dt + \sigma\,dW_t^{m,n}$ (`main.tex:775-780`) over group $m$ and over the whole population, `main.tex:785, 789` omit the factor $\sigma$ on the Brownian sums and print $\bar{\mu}_t$ in place of $\bar{\mu}_t^\infty$ (which also drops the $\eta_t^\infty(\bar{\mu}_t^\infty - \bar{\mu}_t)$ drift term in the global-average SDE at `main.tex:789`). The exact drift and diffusion identities are formalized in `groupAvg_limitFeedbackControl`, `globalAvg_limitFeedbackControl`, `isMultiItoProcess_groupEmpMean`, and `isMultiItoProcess_globalEmpMean`, and the discrepancy against `main.tex:785, 789` is proved at concrete positive parameters $M = 2, N = 2, c_1 = 4, c_2 = 1, \sigma = 1/2, T = 1, x_0 = 1, t = 0$ in `Papers.arxiv_2205_02330.paper_empMean_sde_discrepancy`.

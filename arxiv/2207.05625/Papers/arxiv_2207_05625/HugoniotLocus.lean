@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ Formalization of the traveling shock integral conservation balance from Section 
 Rankine–Hugoniot jump system, three-component row vectors, `3 × 3` determinant minor
 characterization, and 3D cross-product reduction of the projected `(s, y)` Hugoniot locus from
 Section 5 of A. C. Alvarez, J. Bruining, and D. Marchesin, *Nonlinear wave
-interactions in geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
+interactions in geochemical modeling* (`arXiv:2207.05625v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -68,21 +68,21 @@ interactions in geochemical modeling* (`arXiv:2207.05625v1`), proved under stand
 
 ## Source correspondence
 
-- Equations `\eqref{eqrt2}` and `\eqref{eqrt2a}` and Rankine–Hugoniot weak conservation balance
+- Equations Eqs. (3), (6) and Rankine–Hugoniot weak conservation balance
   (`Surfacecomplexx1.tex`, lines 176–205): `travelingShock`, `travelingShock_zero_of_lt`,
   `travelingShock_zero_of_gt`, `integral_accumulation_travelingShock_eq`,
   `hasDerivAt_integral_accumulation_travelingShock`, `integral_conservation_travelingShock_iff`,
   `integral_conservation_travelingShock_boundary_iff`, `rankineHugoniotEq_iff_left_sub_right`.
-- Equations `\eqref{rh1aa}` and `\eqref{rank1}` (`Surfacecomplexx1.tex`, lines 682–696):
+- Equations Eqs. (58)–(59) (`Surfacecomplexx1.tex`, lines 682–696):
   `RankineHugoniotEq`, `rankineHugoniotEq_iff_fluxBaseMap`, `rankineHugoniotEq_iff_accJump`,
   `accJump`, `rhVector`, `rhVector_zero_eq_expanded`, `rhVector_zero_of_porosity_one`,
   `rhVector_dotProduct_speedVec`, `rhVector_dotProduct_eq_zero_iff`.
-- Equation `\eqref{hl1a}` (`Surfacecomplexx1.tex`, lines 698–704): `hugoniotLocus`,
+- Equation Eq. (60) (`Surfacecomplexx1.tex`, lines 698–704): `hugoniotLocus`,
   `rowTripleMat`, `det_transpose_rowTripleMat`,
   `exists_ne_zero_dotProduct_eq_zero_iff_det_eq_zero`,
   `exists_ne_zero_dotProduct_eq_zero_iff_det_pairwise_eq_zero`,
   `mem_hugoniotLocus_iff_det_eq_zero`, `mem_hugoniotLocus_iff_det_pairwise_eq_zero`.
-- Equation `\eqref{hl2a1}` (`Surfacecomplexx1.tex`, lines 706–713):
+- Equation Eq. (61) (`Surfacecomplexx1.tex`, lines 706–713):
   `dotProduct_eq_zero_iff_mem_span_crossProduct`,
   `exists_ne_zero_dotProduct_eq_zero_iff_of_linearIndependent`,
   `mem_hugoniotLocus_iff_of_linearIndependent`, `card_hugoniot_reduced_indices`.
@@ -94,13 +94,13 @@ interactions in geochemical modeling* (`arXiv:2207.05625v1`), proved under stand
   (ρ_{ri}^+ - ρ_{ri}^+)` omits the porosity factor `φ` on the fluid jump and `1 - φ` on the rock
   adsorption jump, and writes `ρ_{ri}^+ - ρ_{ri}^+` (`= 0`) in place of `ρ_{ri}^+ - ρ_{ri}^-`.
   Defining component `0` of `rhVector` as `G_i(s^+, y^+) - G_i(s^-, y^-)` preserves exact
-  equivalence between `\eqref{rh1aa}` and `\eqref{rank1}` (`rhVector_dotProduct_eq_zero_iff`) and
+  equivalence between Eqs. (58) and (59) (`rhVector_dotProduct_eq_zero_iff`) and
   expands to `φ * (sR * [ρ_i^+] + ρ_{oi}^+ - (sL * [ρ_i^-] + ρ_{oi}^-)) +
   (1 - φ) * (ρ_{ri}^+ - ρ_{ri}^-)` (`rhVector_zero_eq_expanded`), while
   `rhVector_zero_of_porosity_one` recovers the unscaled fluid jump at `φ = 1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace Papers.arxiv_2207_05625
 
@@ -127,13 +127,13 @@ lemma rankineHugoniotEq_def :
     RankineHugoniotEq φ rw ro rr f sL yL uL sR yR uR σ =
       ∀ i : Fin (m + 2), fluxMap rw ro f (sR, yR, uR) i - fluxMap rw ro f (sL, yL, uL) i =
         σ * (accumulationMap φ rw ro rr (sR, yR, uR) i -
-          accumulationMap φ rw ro rr (sL, yL, uL) i) := rfl
+          accumulationMap φ rw ro rr (sL, yL, uL) i) := by rfl
 
 @[simp, grind =] lemma rankineHugoniotEq_iff :
     RankineHugoniotEq φ rw ro rr f sL yL uL sR yR uR σ ↔
       ∀ i : Fin (m + 2), fluxMap rw ro f (sR, yR, uR) i - fluxMap rw ro f (sL, yL, uL) i =
         σ * (accumulationMap φ rw ro rr (sR, yR, uR) i -
-          accumulationMap φ rw ro rr (sL, yL, uL) i) := Iff.rfl
+          accumulationMap φ rw ro rr (sL, yL, uL) i) := by rfl
 
 /-- Equivalent left-minus-right formulation `F(U^-) - F(U^+) = σ (G(U^-) - G(U^+))` of
 `RankineHugoniotEq`. -/
@@ -153,7 +153,7 @@ def accJump (i : Fin (m + 2)) : ℝ :=
 /-- Definitional unfolding of `accJump`. -/
 lemma accJump_def (i : Fin (m + 2)) :
     accJump φ rw ro rr sL yL sR yR i =
-      accumulationMap φ rw ro rr (sR, yR, 0) i - accumulationMap φ rw ro rr (sL, yL, 0) i := rfl
+      accumulationMap φ rw ro rr (sR, yR, 0) i - accumulationMap φ rw ro rr (sL, yL, 0) i := by rfl
 
 @[simp, grind =] lemma accJump_self (s : ℝ) (y : EuclideanSpace ℝ (Fin m)) (i : Fin (m + 2)) :
     accJump φ rw ro rr s y s y i = 0 := by rw [accJump_def, sub_self]
@@ -200,21 +200,21 @@ def rhVector (i : Fin (m + 2)) : Fin 3 → ℝ :=
 lemma rhVector_def (i : Fin (m + 2)) :
     rhVector φ rw ro rr f sL yL sR yR i =
       ![accumulationMap φ rw ro rr (sR, yR, 0) i - accumulationMap φ rw ro rr (sL, yL, 0) i,
-        -fluxBaseMap rw ro f sR yR i, fluxBaseMap rw ro f sL yL i] := rfl
+        -fluxBaseMap rw ro f sR yR i, fluxBaseMap rw ro f sL yL i] := by rfl
 
 @[simp, grind =] lemma rhVector_zero (i : Fin (m + 2)) :
     rhVector φ rw ro rr f sL yL sR yR i 0 =
-      accumulationMap φ rw ro rr (sR, yR, 0) i - accumulationMap φ rw ro rr (sL, yL, 0) i := rfl
+      accumulationMap φ rw ro rr (sR, yR, 0) i - accumulationMap φ rw ro rr (sL, yL, 0) i := by rfl
 
 @[simp, grind =] lemma rhVector_one (i : Fin (m + 2)) :
-    rhVector φ rw ro rr f sL yL sR yR i 1 = -fluxBaseMap rw ro f sR yR i := rfl
+    rhVector φ rw ro rr f sL yL sR yR i 1 = -fluxBaseMap rw ro f sR yR i := by rfl
 
 @[simp, grind =] lemma rhVector_two (i : Fin (m + 2)) :
-    rhVector φ rw ro rr f sL yL sR yR i 2 = fluxBaseMap rw ro f sL yL i := rfl
+    rhVector φ rw ro rr f sL yL sR yR i 2 = fluxBaseMap rw ro f sL yL i := by rfl
 
 /-- Equality between component `0` of `rhVector` and `accJump`. -/
 lemma rhVector_zero_eq_accJump (i : Fin (m + 2)) :
-    rhVector φ rw ro rr f sL yL sR yR i 0 = accJump φ rw ro rr sL yL sR yR i := rfl
+    rhVector φ rw ro rr f sL yL sR yR i 0 = accJump φ rw ro rr sL yL sR yR i := by rfl
 
 /-- Porosity-weighted fluid and rock adsorption expansion of `rhVector ... 0` in terms of phase
 concentration jumps `rhoJump`, oleic densities `ro`, rock surface complexation `rr`, and porosity
@@ -286,7 +286,7 @@ def travelingShock (UMinus UPlus : StateSpace m) (σ x t : ℝ) : StateSpace m :
 
 /-- Definitional unfolding of `travelingShock`. -/
 lemma travelingShock_def (UMinus UPlus : StateSpace m) (σ x t : ℝ) :
-    travelingShock UMinus UPlus σ x t = if x < σ * t then UMinus else UPlus := rfl
+    travelingShock UMinus UPlus σ x t = if x < σ * t then UMinus else UPlus := by rfl
 
 @[simp, grind =] lemma travelingShock_of_lt (UMinus UPlus : StateSpace m) {σ x t : ℝ}
     (h : x < σ * t) :
@@ -416,16 +416,16 @@ def rowTripleMat {R : Type*} (u v w : Fin 3 → R) : Matrix (Fin 3) (Fin 3) R :=
 
 /-- Definitional unfolding of `rowTripleMat`. -/
 lemma rowTripleMat_def {R : Type*} (u v w : Fin 3 → R) :
-    rowTripleMat u v w = Matrix.of ![u, v, w] := rfl
+    rowTripleMat u v w = Matrix.of ![u, v, w] := by rfl
 
 @[simp, grind =] lemma rowTripleMat_zero {R : Type*} (u v w : Fin 3 → R) :
-    rowTripleMat u v w 0 = u := rfl
+    rowTripleMat u v w 0 = u := by rfl
 
 @[simp, grind =] lemma rowTripleMat_one {R : Type*} (u v w : Fin 3 → R) :
-    rowTripleMat u v w 1 = v := rfl
+    rowTripleMat u v w 1 = v := by rfl
 
 @[simp, grind =] lemma rowTripleMat_two {R : Type*} (u v w : Fin 3 → R) :
-    rowTripleMat u v w 2 = w := rfl
+    rowTripleMat u v w 2 = w := by rfl
 
 /-- Determinant of the transposed column matrix `(rowTripleMat u v w)ᵀ` equals
 `(rowTripleMat u v w).det`. -/
@@ -586,12 +586,12 @@ def hugoniotLocus : Set (ℝ × EuclideanSpace ℝ (Fin m)) :=
 lemma hugoniotLocus_def :
     hugoniotLocus φ rw ro rr f sL yL =
       {p | ∃ w : Fin 3 → ℝ, w ≠ 0 ∧
-        ∀ i : Fin (m + 2), rhVector φ rw ro rr f sL yL p.1 p.2 i ⬝ᵥ w = 0} := rfl
+        ∀ i : Fin (m + 2), rhVector φ rw ro rr f sL yL p.1 p.2 i ⬝ᵥ w = 0} := by rfl
 
 @[simp, grind =] lemma mem_hugoniotLocus_iff {p : ℝ × EuclideanSpace ℝ (Fin m)} :
     p ∈ hugoniotLocus φ rw ro rr f sL yL ↔
       ∃ w : Fin 3 → ℝ, w ≠ 0 ∧
-        ∀ i : Fin (m + 2), rhVector φ rw ro rr f sL yL p.1 p.2 i ⬝ᵥ w = 0 := Iff.rfl
+        ∀ i : Fin (m + 2), rhVector φ rw ro rr f sL yL p.1 p.2 i ⬝ᵥ w = 0 := by rfl
 
 /-- Characterization of `(sR, yR) ∈ hugoniotLocus` by existence of a nontrivial speed-velocity
 triple `(σ, uR, uL) ≠ (0, 0, 0)` satisfying `RankineHugoniotEq`. -/

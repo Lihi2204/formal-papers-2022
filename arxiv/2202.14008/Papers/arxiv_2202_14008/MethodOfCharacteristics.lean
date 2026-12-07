@@ -42,7 +42,7 @@ jointly continuous spatial first and second derivatives.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2202.14008v2), Step 2, `\label{lemmacrandall}`
+- `main.tex` (`arXiv:2202.14008v1`), Step 2, Lemma 3.2
   (citing Crandall 2003, *Arch. Rational Mech. Anal.* 167, Theorem 1): Euclidean core
   `exists_crandall_hj_family`.
 

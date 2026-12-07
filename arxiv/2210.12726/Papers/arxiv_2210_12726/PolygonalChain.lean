@@ -63,7 +63,7 @@ sign/arithmetic slips when combining `SO_a(PC_2)`, `A_1`, and `A_2`; `slopeCoeff
 and `constCoeffC` state the exact formulas proved directly on `polygonalChainGraph`.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 open scoped Finset
@@ -391,24 +391,25 @@ noncomputable def constCoeffC (a : ℝ) : ℝ :=
 def typeCount {k m : ℕ} (ω : Fin m → Fin k) (i : Fin k) : ℕ :=
   (Finset.univ.filter fun t : Fin m ↦ ω t = i).card
 
-theorem somborWeight22_def (a : ℝ) : somborWeight22 a = Real.sqrt 2 * |2 - a| := rfl
+theorem somborWeight22_def (a : ℝ) : somborWeight22 a = Real.sqrt 2 * |2 - a| := by rfl
 
-theorem somborWeight23_def (a : ℝ) : somborWeight23 a = Real.sqrt (2 * a ^ 2 - 10 * a + 13) := rfl
+theorem somborWeight23_def (a : ℝ) : somborWeight23 a = Real.sqrt (2 * a ^ 2 - 10 * a + 13) := by
+  rfl
 
-theorem somborWeight33_def (a : ℝ) : somborWeight33 a = Real.sqrt 2 * |3 - a| := rfl
+theorem somborWeight33_def (a : ℝ) : somborWeight33 a = Real.sqrt 2 * |3 - a| := by rfl
 
 theorem slopeCoeffA_def (a : ℝ) :
-    slopeCoeffA a = somborWeight22 a + somborWeight33 a - 2 * somborWeight23 a := rfl
+    slopeCoeffA a = somborWeight22 a + somborWeight33 a - 2 * somborWeight23 a := by rfl
 
 theorem linearCoeffB_def (l : ℕ) (a : ℝ) :
     linearCoeffB l a = ((l - 4 : ℕ) : ℝ) * somborWeight22 a + 4 * somborWeight23 a +
-      somborWeight33 a := rfl
+      somborWeight33 a := by rfl
 
 theorem constCoeffC_def (a : ℝ) :
-    constCoeffC a = 4 * somborWeight22 a - 4 * somborWeight23 a - somborWeight33 a := rfl
+    constCoeffC a = 4 * somborWeight22 a - 4 * somborWeight23 a - somborWeight33 a := by rfl
 
 theorem typeCount_apply {k m : ℕ} (ω : Fin m → Fin k) (i : Fin k) :
-    typeCount ω i = (Finset.univ.filter fun t : Fin m ↦ ω t = i).card := rfl
+    typeCount ω i = (Finset.univ.filter fun t : Fin m ↦ ω t = i).card := by rfl
 
 /-! ### 4. Per-Polygon Ordered-Arc Decomposition -/
 

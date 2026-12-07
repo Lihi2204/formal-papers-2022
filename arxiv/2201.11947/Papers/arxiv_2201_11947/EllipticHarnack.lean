@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2201_11947.UniformGreenTwo
 
 This module formalizes Theorem 1.1 (`\label{t:ehi}`, `\label{eq:ehi}`), Section 2
 (`\label{sec:ehiproof}`), and the oscillation contraction and Strong Liouville corollaries of
-`arXiv:2201.11947v3` on $\mathbb{Z}^d$ (`Fin d → ℤ`) under standard Lean axioms:
+`arXiv:2201.11947v2` on $\mathbb{Z}^d$ (`Fin d → ℤ`) under standard Lean axioms:
 1. **One-dimensional harmonic characterization and EHI**: harmonic functions on $\mathbb{Z}$ are
    affine $h(k) = \alpha k + \beta$, yielding $h(y) \le 3 \, h(z)$ on $B(x_0, R / 2)$.
 2. **Small-radius Harnack inequality ($R \le 32$, `\label{eq:mehi}`)**: geodesic chaining of the
@@ -49,7 +49,7 @@ This module formalizes Theorem 1.1 (`\label{t:ehi}`, `\label{eq:ehi}`), Section 
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`): Section 1
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`): Section 1
   (lines 215–220, 274–277), Theorem 1.1 (`\label{t:ehi}`, `\label{eq:ehi}`), and Section 2
   (`\label{sec:ehiproof}`, lines 302–421, `\label{eq:mehi}`, `\label{eq:hsm}`, `\label{eq:mehi1}`).
 

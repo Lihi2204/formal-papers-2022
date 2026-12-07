@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -57,7 +57,7 @@ critical point regularization with non-convex regularizers* (`arXiv:2207.14480`)
   formalization notes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14480
 
@@ -78,12 +78,14 @@ def relSubdiff (F φ : X → ℝ) (x : X) : Set (StrongDual ℝ X) :=
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.relSubdiff`. -/
 theorem relSubdiff_def (F φ : X → ℝ) (x : X) :
-    relSubdiff F φ x = {r : StrongDual ℝ X | ∀ u : X, F x + r (u - x) ≤ F u + φ u} := rfl
+    relSubdiff F φ x = {r : StrongDual ℝ X | ∀ u : X, F x + r (u - x) ≤ F u + φ u} := by
+  rw [relSubdiff]
 
 /-- Membership characterization for `Papers.arxiv_2207_14480.relSubdiff`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_relSubdiff_iff {F φ : X → ℝ} {x : X} {r : StrongDual ℝ X} :
-    r ∈ relSubdiff F φ x ↔ ∀ u : X, F x + r (u - x) ≤ F u + φ u := Iff.rfl
+    r ∈ relSubdiff F φ x ↔ ∀ u : X, F x + r (u - x) ≤ F u + φ u := by
+  rw [relSubdiff_def]; rfl
 
 /-- Bregman-distance characterization of `Papers.arxiv_2207_14480.relSubdiff`. -/
 theorem relSubdiff_bregman_iff {F φ : X → ℝ} {x : X} {r : StrongDual ℝ X} :
@@ -101,7 +103,7 @@ theorem isRelSubdiff_def (F φ : X → ℝ) :
     IsRelSubdiff F φ ↔ ∀ x : X, (relSubdiff F φ x).Nonempty := Iff.rfl
 
 /-- Logical characterization of `Papers.arxiv_2207_14480.IsRelSubdiff`. -/
-@[simp, grind =]
+@[grind =]
 theorem isRelSubdiff_iff {F φ : X → ℝ} :
     IsRelSubdiff F φ ↔ ∀ x : X, (relSubdiff F φ x).Nonempty := Iff.rfl
 
@@ -118,10 +120,10 @@ theorem isRelCritPoint_iff_zero_mem {F φ : X → ℝ} {x : X} :
     IsRelCritPoint F φ x ↔ (0 : StrongDual ℝ X) ∈ relSubdiff F φ x := Iff.rfl
 
 /-- Pointwise inequality characterization of `Papers.arxiv_2207_14480.IsRelCritPoint`. -/
-@[simp, grind =]
+@[grind =]
 theorem isRelCritPoint_iff {F φ : X → ℝ} {x : X} :
     IsRelCritPoint F φ x ↔ ∀ u : X, F x ≤ F u + φ u := by
-  simp [isRelCritPoint_def]
+  simp [isRelCritPoint_def, mem_relSubdiff_iff]
 
 /-- The set `crit_φ F` of all `φ`-critical points of `F : X → ℝ`. -/
 def relCritPoints (F φ : X → ℝ) : Set X :=
@@ -129,12 +131,14 @@ def relCritPoints (F φ : X → ℝ) : Set X :=
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.relCritPoints`. -/
 theorem relCritPoints_def (F φ : X → ℝ) :
-    relCritPoints F φ = {x : X | IsRelCritPoint F φ x} := rfl
+    relCritPoints F φ = {x : X | IsRelCritPoint F φ x} := by
+  rw [relCritPoints]
 
 /-- Membership characterization for `Papers.arxiv_2207_14480.relCritPoints`. -/
 @[simp, grind =]
 theorem mem_relCritPoints_iff {F φ : X → ℝ} {x : X} :
-    x ∈ relCritPoints F φ ↔ IsRelCritPoint F φ x := Iff.rfl
+    x ∈ relCritPoints F φ ↔ IsRelCritPoint F φ x := by
+  rw [relCritPoints_def]; rfl
 
 end RelSubdiff
 
@@ -150,13 +154,15 @@ def relSubgradientIterate (x₀ : X) (g : ℕ → X) (η : ℕ → ℝ) : ℕ �
 /-- Initial iterate of `relSubgradientIterate`. -/
 @[simp, grind =]
 theorem relSubgradientIterate_zero (x₀ : X) (g : ℕ → X) (η : ℕ → ℝ) :
-    relSubgradientIterate x₀ g η 0 = x₀ := rfl
+    relSubgradientIterate x₀ g η 0 = x₀ := by
+  rw [relSubgradientIterate]
 
 /-- Recursive step of `relSubgradientIterate`. -/
 @[simp, grind =]
 theorem relSubgradientIterate_succ (x₀ : X) (g : ℕ → X) (η : ℕ → ℝ) (n : ℕ) :
     relSubgradientIterate x₀ g η (n + 1) =
-      relSubgradientIterate x₀ g η n - η n • g n := rfl
+      relSubgradientIterate x₀ g η n - η n • g n := by
+  rw [relSubgradientIterate]
 
 /-- Predicate expressing that `x` follows update rule `x (n + 1) = x n - η n • g n`. -/
 def IsRelSubgradientDescent (x g : ℕ → X) (η : ℕ → ℝ) : Prop :=
@@ -167,7 +173,7 @@ theorem isRelSubgradientDescent_def (x g : ℕ → X) (η : ℕ → ℝ) :
     IsRelSubgradientDescent x g η ↔ ∀ n : ℕ, x (n + 1) = x n - η n • g n := Iff.rfl
 
 /-- Logical characterization of `Papers.arxiv_2207_14480.IsRelSubgradientDescent`. -/
-@[simp, grind =]
+@[grind =]
 theorem isRelSubgradientDescent_iff {x g : ℕ → X} {η : ℕ → ℝ} :
     IsRelSubgradientDescent x g η ↔ ∀ n : ℕ, x (n + 1) = x n - η n • g n := Iff.rfl
 
@@ -181,9 +187,9 @@ end Descent
 
 section ConditionA
 
-/-- Condition 3.1 (`cond:a`) for critical point regularization of `S x y + α * R x` over a reflexive
-real normed space `X` and metric space `Y`, with nonnegative regularizer `R`, nonnegative bound
-`φ`, nonnegative similarity `S`, and data-fidelity growth exponent `p ≥ 1`. -/
+/-- Condition 3.1 (`main.tex:509-519`) for critical point regularization of `S x y + α * R x` over a
+reflexive real normed space `X` and metric space `Y`, with nonnegative regularizer `R`, nonnegative
+bound `φ`, nonnegative similarity `S`, and data-fidelity growth exponent `p ≥ 1`. -/
 def CriticalPointRegCond (X Y : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] [MetricSpace Y]
     (S : X → Y → ℝ) (R φ : X → ℝ) (p : ℝ) : Prop :=
   Function.Surjective (NormedSpace.inclusionInDoubleDual ℝ X) ∧
@@ -320,12 +326,14 @@ def tikhonovObj {X Y : Type*} (S : X → Y → ℝ) (R : X → ℝ) (α : ℝ) (
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.tikhonovObj`. -/
 theorem tikhonovObj_def {X Y : Type*} (S : X → Y → ℝ) (R : X → ℝ) (α : ℝ) (y : Y) (x : X) :
-    tikhonovObj S R α y x = S x y + α * R x := rfl
+    tikhonovObj S R α y x = S x y + α * R x := by
+  rw [tikhonovObj]
 
 /-- Pointwise evaluation of `Papers.arxiv_2207_14480.tikhonovObj`. -/
 @[simp, grind =]
 theorem tikhonovObj_apply {X Y : Type*} (S : X → Y → ℝ) (R : X → ℝ) (α : ℝ) (y : Y) (x : X) :
-    tikhonovObj S R α y x = S x y + α * R x := rfl
+    tikhonovObj S R α y x = S x y + α * R x := by
+  rw [tikhonovObj_def]
 
 /-- The set `L(y) = {z | S z y = 0}` of `S`-solutions for `y : Y`. -/
 def solSet {X Y : Type*} (S : X → Y → ℝ) (y : Y) : Set X :=
@@ -333,12 +341,14 @@ def solSet {X Y : Type*} (S : X → Y → ℝ) (y : Y) : Set X :=
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.solSet`. -/
 theorem solSet_def {X Y : Type*} (S : X → Y → ℝ) (y : Y) :
-    solSet S y = {z : X | S z y = 0} := rfl
+    solSet S y = {z : X | S z y = 0} := by
+  rw [solSet]
 
 /-- Membership characterization for `Papers.arxiv_2207_14480.solSet`. -/
 @[simp, grind =]
 theorem mem_solSet_iff {X Y : Type*} {S : X → Y → ℝ} {y : Y} {z : X} :
-    z ∈ solSet S y ↔ S z y = 0 := Iff.rfl
+    z ∈ solSet S y ↔ S z y = 0 := by
+  rw [solSet_def]; rfl
 
 /-- Global convex normal cone `N_C(x) = {r | x ∈ C ∧ ∀ z ∈ C, r (z - x) ≤ 0}` at `x` to `C`. -/
 def convexNormalCone {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
@@ -348,13 +358,14 @@ def convexNormalCone {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.convexNormalCone`. -/
 theorem convexNormalCone_def {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
     (C : Set X) (x : X) :
-    convexNormalCone C x = {r : StrongDual ℝ X | x ∈ C ∧ ∀ z ∈ C, r (z - x) ≤ 0} := rfl
+    convexNormalCone C x = {r : StrongDual ℝ X | x ∈ C ∧ ∀ z ∈ C, r (z - x) ≤ 0} := by
+  rw [convexNormalCone]
 
 /-- Membership characterization for `Papers.arxiv_2207_14480.convexNormalCone`. -/
-@[simp, grind =]
 theorem mem_convexNormalCone_iff {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
     {C : Set X} {x : X} {r : StrongDual ℝ X} :
-    r ∈ convexNormalCone C x ↔ x ∈ C ∧ ∀ z ∈ C, r (z - x) ≤ 0 := Iff.rfl
+    r ∈ convexNormalCone C x ↔ x ∈ C ∧ ∀ z ∈ C, r (z - x) ≤ 0 := by
+  rw [convexNormalCone_def]; rfl
 
 /-- For a convex set `C`, the Fréchet normal cone `frechetNormalCone C x` coincides with
 `convexNormalCone C x` at every point `x` (both equal `∅` outside `C`). -/
@@ -365,7 +376,7 @@ theorem frechetNormalCone_eq_convexNormalCone_of_convex {X : Type*} [NormedAddCo
   by_cases hx : x ∈ C
   · rw [mem_frechetNormalCone_iff_of_convex hC hx, mem_convexNormalCone_iff]
     exact ⟨fun h ↦ ⟨hx, h⟩, fun h ↦ h.2⟩
-  · simp [frechetNormalCone_of_notMem hx, hx]
+  · simp [frechetNormalCone_of_notMem hx, mem_convexNormalCone_iff, hx]
 
 end ConditionA
 
@@ -386,7 +397,7 @@ theorem hasQuasiDeriv_def {X V : Type*} [SeminormedAddCommGroup X] [NormedSpace 
       (∃ C : ℝ, ∀ x : X, ‖Lf x‖ ≤ C) ∧ (∃ D : ℝ, ∀ x : X, ‖f x - Lf x x‖ ≤ D) := Iff.rfl
 
 /-- Logical characterization of `Papers.arxiv_2207_14480.HasQuasiDeriv`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasQuasiDeriv_iff {X V : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
     [SeminormedAddCommGroup V] [NormedSpace ℝ V] {f : X → V} {Lf : X → X →L[ℝ] V} :
     HasQuasiDeriv f Lf ↔
@@ -413,7 +424,7 @@ theorem isQuasiHomogeneous_def {X V : Type*} [SeminormedAddCommGroup X] [NormedS
     IsQuasiHomogeneous f ↔ ∃ Lf : X → X →L[ℝ] V, HasQuasiDeriv f Lf := Iff.rfl
 
 /-- Logical characterization of `Papers.arxiv_2207_14480.IsQuasiHomogeneous`. -/
-@[simp, grind =]
+@[grind =]
 theorem isQuasiHomogeneous_iff {X V : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
     [SeminormedAddCommGroup V] [NormedSpace ℝ V] {f : X → V} :
     IsQuasiHomogeneous f ↔ ∃ Lf : X → X →L[ℝ] V, HasQuasiDeriv f Lf := Iff.rfl
@@ -450,7 +461,8 @@ theorem QuasiNet.eval_base {X U' V : Type u}
     [SeminormedAddCommGroup X] [NormedSpace ℝ X]
     [SeminormedAddCommGroup U'] [NormedSpace ℝ U']
     (W : X →L[ℝ] U') (b : U') (σ : U' → V) (x : X) :
-    (QuasiNet.base W b σ).eval x = σ (W x + b) := rfl
+    (QuasiNet.base W b σ).eval x = σ (W x + b) := by
+  rw [QuasiNet.eval]
 
 /-- Evaluates a stepped `QuasiNet`. -/
 @[simp, grind =]
@@ -459,7 +471,8 @@ theorem QuasiNet.eval_step {X U U' V : Type u}
     [SeminormedAddCommGroup U] [NormedSpace ℝ U]
     [SeminormedAddCommGroup U'] [NormedSpace ℝ U']
     (rest : QuasiNet X U) (W : U →L[ℝ] U') (b : U') (σ : U' → V) (x : X) :
-    (QuasiNet.step rest W b σ).eval x = σ (W (rest.eval x) + b) := rfl
+    (QuasiNet.step rest W b σ).eval x = σ (W (rest.eval x) + b) := by
+  rw [QuasiNet.eval]
 
 /-- Predicate requiring every activation map `σ_ℓ` of a `QuasiNet` to be quasi-homogeneous. -/
 def QuasiNet.AllQuasiHomogeneous {X : Type u} [SeminormedAddCommGroup X] [NormedSpace ℝ X] :
@@ -478,7 +491,7 @@ theorem QuasiNet.allQuasiHomogeneous_base {X U' V : Type u}
     (QuasiNet.base W b σ).AllQuasiHomogeneous ↔ IsQuasiHomogeneous σ := Iff.rfl
 
 /-- Inductive-step simplification for `QuasiNet.AllQuasiHomogeneous`. -/
-@[simp, grind =]
+@[grind =]
 theorem QuasiNet.allQuasiHomogeneous_step {X U U' V : Type u}
     [SeminormedAddCommGroup X] [NormedSpace ℝ X]
     [SeminormedAddCommGroup U] [NormedSpace ℝ U]
@@ -577,7 +590,8 @@ theorem diagMulLpCLM_apply {α : Type*} {E : α → Type*}
     [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace ℝ (E i)]
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (k : α → ℝ) (hk : ∃ C : ℝ, ∀ i, |k i| ≤ C)
     (x : lp E p) (i : α) :
-    diagMulLpCLM p k hk x i = k i • x i := rfl
+    diagMulLpCLM p k hk x i = k i • x i := by
+  unfold diagMulLpCLM; rfl
 
 /-- Operator norm bound for `Papers.arxiv_2207_14480.diagMulLpCLM`. -/
 theorem norm_diagMulLpCLM_le {α : Type*} {E : α → Type*}
@@ -617,7 +631,8 @@ noncomputable def doubleWellAtom (q w t : ℝ) : ℝ :=
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.doubleWellAtom`. -/
 theorem doubleWellAtom_def (q w t : ℝ) :
     doubleWellAtom q w t =
-      if t ≤ q * w then t ^ 2 / 2 else (t - w) ^ 2 / 2 + (q - 1 / 2) * w ^ 2 := rfl
+      if t ≤ q * w then t ^ 2 / 2 else (t - w) ^ 2 / 2 + (q - 1 / 2) * w ^ 2 := by
+  rw [doubleWellAtom]
 
 /-- Left branch of `Papers.arxiv_2207_14480.doubleWellAtom`. -/
 @[simp, grind =]
@@ -649,7 +664,8 @@ noncomputable def doubleWellDeriv (q w t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.doubleWellDeriv`. -/
 theorem doubleWellDeriv_def (q w t : ℝ) :
-    doubleWellDeriv q w t = if t ≤ q * w then t else t - w := rfl
+    doubleWellDeriv q w t = if t ≤ q * w then t else t - w := by
+  rw [doubleWellDeriv]
 
 /-- Left branch of `Papers.arxiv_2207_14480.doubleWellDeriv`. -/
 @[simp, grind =]
@@ -677,7 +693,8 @@ theorem doubleWellConvexEnvelope_def (q w t : ℝ) :
     doubleWellConvexEnvelope q w t =
       if t ≤ (q - 1 / 2) * w then t ^ 2 / 2
       else if (q + 1 / 2) * w ≤ t then (t - w) ^ 2 / 2 + (q - 1 / 2) * w ^ 2
-      else t * (q - 1 / 2) * w - (q - 1 / 2) ^ 2 * w ^ 2 / 2 := rfl
+      else t * (q - 1 / 2) * w - (q - 1 / 2) ^ 2 * w ^ 2 / 2 := by
+  rw [doubleWellConvexEnvelope]
 
 /-- Left quadratic branch of `Papers.arxiv_2207_14480.doubleWellConvexEnvelope`. -/
 theorem doubleWellConvexEnvelope_of_le {q w t : ℝ} (h : t ≤ (q - 1 / 2) * w) :
@@ -710,7 +727,8 @@ theorem doubleWellConvexEnvelopeSource_def (q w t : ℝ) :
     doubleWellConvexEnvelopeSource q w t =
       if t ≤ (q - 1 / 2) * w then t ^ 2 / 2
       else if (q + 1 / 2) * w ≤ t then (t - w) ^ 2 / 2 + (q - 1 / 2) * w ^ 2
-      else t * (q - 1 / 2) - (q - 1 / 2) ^ 2 * w ^ 2 / 2 := rfl
+      else t * (q - 1 / 2) - (q - 1 / 2) ^ 2 * w ^ 2 / 2 := by
+  rw [doubleWellConvexEnvelopeSource]
 
 /-- Middle affine branch of `Papers.arxiv_2207_14480.doubleWellConvexEnvelopeSource`. -/
 theorem doubleWellConvexEnvelopeSource_mid {q w t : ℝ}
@@ -726,7 +744,8 @@ noncomputable def quarticDoubleWell (ρ β t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2207_14480.quarticDoubleWell`. -/
 theorem quarticDoubleWell_def (ρ β t : ℝ) :
-    quarticDoubleWell ρ β t = (t - ρ) ^ 2 * (t + ρ / 2) ^ 2 + (β / 2) * t ^ 2 := rfl
+    quarticDoubleWell ρ β t = (t - ρ) ^ 2 * (t + ρ / 2) ^ 2 + (β / 2) * t ^ 2 := by
+  rw [quarticDoubleWell]
 
 /-- Nonnegativity of `quarticDoubleWell ρ β t` when `0 ≤ β`. -/
 theorem quarticDoubleWell_nonneg {ρ β : ℝ} (hβ : 0 ≤ β) (t : ℝ) :
@@ -775,7 +794,8 @@ noncomputable def cumsumOp (N : ℕ) :
 /-- Coordinate formula for `Papers.arxiv_2207_14480.cumsumOp`. -/
 @[simp, grind =]
 theorem cumsumOp_apply (N : ℕ) (x : EuclideanSpace ℝ (Fin N)) (i : Fin N) :
-    cumsumOp N x i = ∑ j : Fin N, if j ≤ i then x j else 0 := rfl
+    cumsumOp N x i = ∑ j : Fin N, if j ≤ i then x j else 0 := by
+  unfold cumsumOp; rfl
 
 /-- Inpainting coordinatewise masking operator on `EuclideanSpace ℝ (Fin N)`, mapping `x` to
 `i ↦ if mask i then x i else 0`. -/
@@ -802,7 +822,8 @@ noncomputable def inpaintingOp {N : ℕ} (mask : Fin N → Bool) :
 @[simp, grind =]
 theorem inpaintingOp_apply {N : ℕ} (mask : Fin N → Bool) (x : EuclideanSpace ℝ (Fin N))
     (i : Fin N) :
-    inpaintingOp mask x i = if mask i then x i else 0 := rfl
+    inpaintingOp mask x i = if mask i then x i else 0 := by
+  unfold inpaintingOp; rfl
 
 end ConcreteOperators
 

@@ -1,15 +1,17 @@
 # Instantaneous Convexity Breaking for the Quasi-Static Droplet Model
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Albert Chau, Ben Weinkove
 - **Title**: *Instantaneous convexity breaking for the quasi-static droplet model*
-- **Identifier**: `arXiv:2210.12281v1` (published version: *Interfaces Free Bound.* 25 (2023), no. 3, 517–523; `main.tex`)
+- **Identifier**: `arXiv:2210.12281v2` (published version: *Interfaces Free Bound.* 25 (2023), no. 3, 517–523; `main.tex`)
 
 ## Source & Attribution
 
 - **Title**: *Instantaneous convexity breaking for the quasi-static droplet model*
 - **Author(s)**: Albert Chau, Ben Weinkove
 - **Copyright**: Copyright © 2022 Albert Chau, Ben Weinkove (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.12281 (`arXiv:2210.12281v1`); Interfaces Free Bound. 25 (2023), no. 3, 517--523
+- **Source**: https://arxiv.org/abs/2210.12281 (`arXiv:2210.12281v2`); Interfaces Free Bound. 25 (2023), no. 3, 517--523
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -37,4 +39,4 @@ This formalization covers all definitions, theorems, lemmas, and examples in Sec
 
 ## Formalization Notes
 
-- **Equilateral triangle defining inequality (`main.tex:215`, `arXiv:2210.12281v1`)**: In the proof of Lemma 3.1 (Section 3, line 215), the open equilateral triangle $D$ of side length $2a$ with vertices $(-a, 0)$, $(a, 0)$, $(0, a\sqrt{3})$ is printed as $y > 0,\ \sqrt{3}|x| > y - a\sqrt{3}$. Because $y - a\sqrt{3} < \sqrt{3}|x|$ holds for every $(x, y)$ with $y \in (0, a\sqrt{3})$ regardless of $|x|$, the literal set (`Papers.arxiv_2210_12281.literalTriangleSet`) is unbounded, nonconvex, and contains points where $v(x, y) = c y((y - a\sqrt{3})^2 - 3x^2) < 0$. These properties are formalized under standard Lean axioms in [`TriangleBase.lean`](Papers/arxiv_2210_12281/TriangleBase.lean) via `Papers.arxiv_2210_12281.not_bdd_literalTriangleSet`, `Papers.arxiv_2210_12281.not_convex_literalTriangleSet`, and `Papers.arxiv_2210_12281.exists_triangleTorsionPoly_neg_literalTriangleSet`. The intended equilateral triangle has the reversed slanted-edge inequality $\sqrt{3}|x| < a\sqrt{3} - y$ alongside $y > 0$, formalized as `Papers.arxiv_2210_12281.equilateralTriangle`, on which all remaining properties of $v$ and all downstream results (`lemma_initialData`, `instantaneous_convexity_breaking`, and its power-law instantiations) hold and are proved.
+- **Equilateral triangle defining inequality (`main.tex:215`, `arXiv:2210.12281v2`)**: In the proof of Lemma 3.1 (Section 3, line 215), the open equilateral triangle $D$ of side length $2a$ with vertices $(-a, 0)$, $(a, 0)$, $(0, a\sqrt{3})$ is printed as $y > 0,\ \sqrt{3}|x| > y - a\sqrt{3}$. Because $y - a\sqrt{3} < \sqrt{3}|x|$ holds for every $(x, y)$ with $y \in (0, a\sqrt{3})$ regardless of $|x|$, the literal set (`Papers.arxiv_2210_12281.literalTriangleSet`) is unbounded, nonconvex, and contains points where $v(x, y) = c y((y - a\sqrt{3})^2 - 3x^2) < 0$. These properties are formalized under standard Lean axioms in [`TriangleBase.lean`](Papers/arxiv_2210_12281/TriangleBase.lean) via `Papers.arxiv_2210_12281.not_bdd_literalTriangleSet`, `Papers.arxiv_2210_12281.not_convex_literalTriangleSet`, and `Papers.arxiv_2210_12281.exists_triangleTorsionPoly_neg_literalTriangleSet`. The intended equilateral triangle has the reversed slanted-edge inequality $\sqrt{3}|x| < a\sqrt{3} - y$ alongside $y > 0$, formalized as `Papers.arxiv_2210_12281.equilateralTriangle`, on which all remaining properties of $v$ and all downstream results (`lemma_initialData`, `instantaneous_convexity_breaking`, and its power-law instantiations) hold and are proved.

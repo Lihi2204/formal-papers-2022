@@ -1,20 +1,22 @@
 # Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks
 
-Lean 4 formalization of Mengyuan Lee, Guanding Yu, and Huaiyu Dai, *Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mengyuan Lee, Guanding Yu, and Huaiyu Dai, *Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks* (`arXiv:2208.06963v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Privacy-Preserving Decentralized Inference with Graph Neural Networks in Wireless Networks*
 - **Author(s)**: Mengyuan Lee, Guanding Yu, Huaiyu Dai
 - **Copyright**: Copyright © 2022 Mengyuan Lee, Guanding Yu, Huaiyu Dai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06963 (`arXiv:2208.06963v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2208.06963 (`arXiv:2208.06963v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Boundaries
 
-All formal mathematical definitions, propositions, theorems, algorithms, and derivations in `main.tex` (`arXiv:2208.06963v1`) are proved under standard Lean axioms without `sorry` or extra axioms:
+All formal mathematical definitions, propositions, theorems, algorithms, and derivations in `main.tex` (`arXiv:2208.06963v2`) are proved under standard Lean axioms without `sorry` or extra axioms:
 
 - **Formalized mathematical content (`Sections 2–6`, `Section 7.1`, `Appendices A–C`)**:
   - `Papers/arxiv_2208_06963/Defs.lean`: general directed/undirected graph model (`Digraph V`, `inNeighborFinset`, `simpleGraphToDigraph`), $K$-layer sum-aggregation GNNs, client-level node-feature adjacency, slow-fading wireless multiple-access model, AirComp signaling waveforms, SNR, achieved privacy budget, and feasibility constraints.
@@ -36,7 +38,7 @@ All formal mathematical definitions, propositions, theorems, algorithms, and der
 
 ### Strict AirComp Advantage Inequality at Degree 1 (`Section 6.2`, `main.tex:648`)
 
-- **Source location**: `main.tex`, Section VI-B, line 648 (`arXiv:2208.06963v1`).
+- **Source location**: `main.tex`, Section VI-B, line 648 (`arXiv:2208.06963v2`).
 - **Source statement**: Comparing the AirComp SNR-privacy trade-off function `(21)` with the orthogonal non-AirComp trade-off function `(29)`, the paper states: *"we find that $\rho_v^{\max}>\hat{\rho}_v^{\max}$ always holds."*
 - **Mathematical observation**: When node $v$ has a single incoming neighbor ($|N(v)| = 1$), say $N(v) = \{u_0\}$, the orthogonal post-processed sum has only one summand, so $\hat{\rho}_v^{\max} = \hat{\rho}_{u_0 v}^{\max} = \min\bigl(|g_{u_0 v}|^2 P_{u_0} / \sigma_v^2,\; (\varepsilon_v^*)^2 / (8 \ln(1.25 / \delta))\bigr) = \rho_v^{\max}$. Thus exact equality $\rho_v^{\max} = \hat{\rho}_v^{\max}$ (and $\hat{\rho}_v^{\max}(\epsilon) = \rho_v^{\max}(\epsilon)$ for all $\epsilon > 0$) holds when $|N(v)| = 1$, while strict inequality $\rho_v^{\max} > \hat{\rho}_v^{\max}$ holds whenever $|N(v)| \ge 2$.
 - **Lean counterexamples**: `Papers.arxiv_2208_06963.exists_card_eq_one_orthoOptimalAggSNR_eq_optimalAircompSNR` and `Papers.arxiv_2208_06963.exists_card_eq_one_orthoTradeoffFn_eq_aircompTradeoffFn` in `Papers/arxiv_2208_06963/OrthogonalComparison.lean` construct a concrete 2-node connected network on `Digraph (Fin 2)` (via `simpleGraphToDigraph (⊤ : SimpleGraph (Fin 2))`, with unit channel gains, transmit powers, noise variances, target budget $\varepsilon_v^* = 1$, and $\delta = 1/4$) satisfying all standing hypotheses of `WirelessNetwork` and `(inNeighborFinset G 0).card = 1`, proving `orthoOptimalAggSNR net 0 = optimalAircompSNR net 0 hv` and `∀ {ε : ℝ}, 0 < ε → orthoTradeoffFn net 0 ε = aircompTradeoffFn net 0 hv ε`.

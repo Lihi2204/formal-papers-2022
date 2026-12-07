@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rick Schieni, Chengwei Zhao, Michael
    Malisoff, Laurent Burlion, "Reference Governor Design in the Presence of Uncertain Polynomial
-   Constraints", arXiv:2211.06310 (v1), https://arxiv.org/abs/2211.06310. Original paper
+   Constraints", arXiv:2211.06310 (v2), https://arxiv.org/abs/2211.06310. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.Sum
 
 This module formalizes the augmented plant-reference dynamics, inductive monomial propagation
 matrices, extended state representation, Schur stability, and nonzero reference equilibrium shift
-from Sections 2.2 and 3.1 of Schieni, Zhao, Malisoff, and Burlion (arXiv:2211.06310v1).
+from Sections 2.2 and 3.1 of Schieni, Zhao, Malisoff, and Burlion (arXiv:2211.06310v2).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ from Sections 2.2 and 3.1 of Schieni, Zhao, Malisoff, and Burlion (arXiv:2211.06
 
 ## Source correspondence
 
-Formalizes Sections 2.2 and 3.1 of `Main.tex` (`arXiv:2211.06310v1`):
+Formalizes Sections 2.2 and 3.1 of `Main.tex` (`arXiv:2211.06310v2`):
 - Eq. (7): `plantTraj`.
 - Eqs. (10)–(12): `virtualRef`, `augVec`, `phi11`, `phi10`,
   `augVec_plantTraj_virtualRef_succ`, `isSchurStable_phi11`.

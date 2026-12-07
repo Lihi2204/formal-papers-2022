@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangfang Liu, Wanjie Tong, Yang Yang,
    Zhengfen Sun, Caili Guo, "Task-Oriented Image Semantic Communication Based on Rate-Distortion
-   Theory", arXiv:2201.10929 (v1), https://arxiv.org/abs/2201.10929. Original paper copyright
+   Theory", arXiv:2201.10929 (v3), https://arxiv.org/abs/2201.10929. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Mixture.Basic
 # TOSC-SR System Model, Distortions, and Extended Rate–Distortion Objectives
 
 Core mathematical definitions and API lemmas for *Task-Oriented Image Semantic Communication Based
-on Rate-Distortion Theory* (`arXiv:2201.10929v1`):
+on Rate-Distortion Theory* (`arXiv:2201.10929v3`):
 1. The deterministic encoder–quantizer–decoder–classifier pipeline (`SemanticCodec`), stochastic
    Rayleigh fading channel transfer (`rayleighChannelOutput`), and quantized Gaussian mixture bin
    probability and base-2 rate loss (`gmmBinProb`, `gmmRateLossBase2`) built on canonical
@@ -37,7 +37,7 @@ on Rate-Distortion Theory* (`arXiv:2201.10929v1`):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2201.10929v1`):
+In `main.tex` (`arXiv:2201.10929v3`):
 - Section III-A (Eqs. (1)–(9), `main.tex:244–289`): `SemanticCodec`, `rayleighChannelOutput`.
 - Section III-B (Eqs. (10)–(17), `main.tex:294–363`): `pixelDistortion`,
   `expectedPixelDistortionRV`, `expectedDistortionKernel`, `pointwiseTaskDistortion`,
@@ -50,7 +50,7 @@ In `main.tex` (`arXiv:2201.10929v1`):
 ## Formalization notes
 
 See `Papers/arxiv_2201_10929/Errata.lean` and `README.md#formalization-notes` for compiled
-discrepancies in `arXiv:2201.10929v1`.
+discrepancies in `arXiv:2201.10929v3`.
 -/
 
 public section

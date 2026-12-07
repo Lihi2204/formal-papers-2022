@@ -45,7 +45,7 @@ edge degrees.
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2207.03623v1`):
+Source: `main.tex` (`arXiv:2207.03623v2`):
 
 * Section 1 (line 91): `DynamicHWalk.ofHTrail`, `DynamicHWalk.blocks_length_one_of_noParallel`,
   `DynamicHWalk.blocks_length_one_of_simple`, `DynamicHWalk.toHTrail_of_simple`,
@@ -64,7 +64,7 @@ Source: `main.tex` (`arXiv:2207.03623v1`):
 ## Formalization Notes
 
 In Section 1 ( lines 69--71,  lines 83--85) and
-Section 3 (`main.tex` lines 911--946, `arXiv:2207.03623v1`), both statements omit `E(G).Nonempty`
+Section 3 (`main.tex` lines 911--946, `arXiv:2207.03623v2`), both statements omit `E(G).Nonempty`
 (and  writes `k_u ∈ ℕ`, permitting `k_u = 0` when `0 ∈ ℕ`). On `K₁`
 (`k1Graph` in `Counterexamples.lean`, `k1Graph_completeZeroPartite_without_closedEulerHTrail` and
 `k1Graph_colorDegree_le_without_closedProperlyColoredEulerTrail`), `K₁` is Eulerian via the nil

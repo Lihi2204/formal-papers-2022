@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ public import Mathlib.RingTheory.Finiteness.Prod
 Foundational definitions, algebraic typeclasses, morphisms, and projection/unfolding APIs under
 standard Lean axioms for Malcev representations, weighted $\mathcal{O}$-operators, pre-Malcev
 algebras, and post-Malcev algebras in Harrathi, Mabrouk, Ncib, and Silvestrov
-(`arXiv:2206.03629`):
+(`arXiv:2206.03629v1`):
 
 1. **Malcev representations, module-algebras, and weighted semidirect products**: `IsMalcevRep`,
    `adRep`, `dualRep`, `AbelianMalcev`, `ScaledMalcev`, `IsMalcevModuleAlgebra`, and
@@ -39,46 +39,43 @@ algebras, and post-Malcev algebras in Harrathi, Mabrouk, Ncib, and Silvestrov
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03629».IsMalcevRep`, `Papers.«arxiv-2206.03629».adRep`,
-  `Papers.«arxiv-2206.03629».dualRep`, `Papers.«arxiv-2206.03629».AbelianMalcev`,
-  `Papers.«arxiv-2206.03629».ScaledMalcev`, `Papers.«arxiv-2206.03629».IsMalcevModuleAlgebra`,
-  `Papers.«arxiv-2206.03629».MalcevSemidirect`,
-  `Papers.«arxiv-2206.03629».MalcevSemidirectUnweighted`
-- `Papers.«arxiv-2206.03629».PreMalcevRing`, `Papers.«arxiv-2206.03629».PreMalcevAlgebra`,
-  `Papers.«arxiv-2206.03629».IsInvariantBilinForm`,
-  `Papers.«arxiv-2206.03629».IsMalcevRotaBaxterOp`,
-  `Papers.«arxiv-2206.03629».IsMalcevOOp`, `Papers.«arxiv-2206.03629».IsWeightedMalcevOOp`,
-  `Papers.«arxiv-2206.03629».WeightedMalcevOOpHom`,
-  `Papers.«arxiv-2206.03629».WeightedMalcevOOpEquiv`,
-  `Papers.«arxiv-2206.03629».IsMalcevNijenhuisOp`,
-  `Papers.«arxiv-2206.03629».semidirectNijenhuisMap`
-- `Papers.«arxiv-2206.03629».PostMalcevRing`, `Papers.«arxiv-2206.03629».PostMalcevAlgebra`,
-  `Papers.«arxiv-2206.03629».SatisfiesLiteralPostMalcevFour`,
-  `Papers.«arxiv-2206.03629».PostMalcevHom`, `Papers.«arxiv-2206.03629».PostMalcevEquiv`,
-  `Papers.«arxiv-2206.03629».SubAdjacentMalcev`, `Papers.«arxiv-2206.03629».CompatiblePostMalcev`
+- `Papers.arxiv_2206_03629.IsMalcevRep`, `Papers.arxiv_2206_03629.adRep`,
+  `Papers.arxiv_2206_03629.dualRep`, `Papers.arxiv_2206_03629.AbelianMalcev`,
+  `Papers.arxiv_2206_03629.ScaledMalcev`, `Papers.arxiv_2206_03629.IsMalcevModuleAlgebra`,
+  `Papers.arxiv_2206_03629.MalcevSemidirect`,
+  `Papers.arxiv_2206_03629.MalcevSemidirectUnweighted`
+- `Papers.arxiv_2206_03629.PreMalcevRing`, `Papers.arxiv_2206_03629.PreMalcevAlgebra`,
+  `Papers.arxiv_2206_03629.IsInvariantBilinForm`,
+  `Papers.arxiv_2206_03629.IsMalcevRotaBaxterOp`,
+  `Papers.arxiv_2206_03629.IsMalcevOOp`, `Papers.arxiv_2206_03629.IsWeightedMalcevOOp`,
+  `Papers.arxiv_2206_03629.WeightedMalcevOOpHom`,
+  `Papers.arxiv_2206_03629.WeightedMalcevOOpEquiv`,
+  `Papers.arxiv_2206_03629.IsMalcevNijenhuisOp`,
+  `Papers.arxiv_2206_03629.semidirectNijenhuisMap`
+- `Papers.arxiv_2206_03629.PostMalcevRing`, `Papers.arxiv_2206_03629.PostMalcevAlgebra`,
+  `Papers.arxiv_2206_03629.SatisfiesLiteralPostMalcevFour`,
+  `Papers.arxiv_2206_03629.PostMalcevHom`, `Papers.arxiv_2206_03629.PostMalcevEquiv`,
+  `Papers.arxiv_2206_03629.SubAdjacentMalcev`, `Papers.arxiv_2206_03629.CompatiblePostMalcev`
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1, Definition 1.2 (`\eqref{PM}`) — `PreMalcevRing`, `PreMalcevAlgebra`
-  - Section 1, notation item (e) (`\eqref{eq:dual}`) and Section 2, Definition 2.1
-    (`\label{df:repmalcevalgebra}`, `\eqref{representation}`) — `IsMalcevRep`, `adRep`, `dualRep`
+  - Section 1, Definition 1.2 (Eq. (1.3)) — `PreMalcevRing`, `PreMalcevAlgebra`
+  - Section 1, notation item (e) (Eq. (1.24)) and Section 2, Definition 2.1 (Eq. (2.1)) —
+    `IsMalcevRep`, `adRep`, `dualRep`
   - Section 2, Definitions 2.3–2.5 — `IsInvariantBilinForm`, `IsMalcevRotaBaxterOp`, `IsMalcevOOp`
-  - Section 4.1, Definitions 4.1–4.2 (`\eqref{repKalgebras1}`–`\eqref{repKalgebras3}`,
-    `\eqref{O-operatormalcev}`), Proposition 4.1 (`\eqref{semidirectproductMalcev}`), lines
-    1153–1158 (`\eqref{condition-1}`–`\eqref{condition-2}`), and Proposition 4.5 — `AbelianMalcev`,
+  - Section 4.1, Definitions 4.1–4.2 (Eqs. (4.1)–(4.3), Eq. (4.5)), Proposition 4.1 (Eq. (4.4)),
+    lines 1153–1158 (Eqs. (4.6)–(4.7)), and Proposition 4.5 — `AbelianMalcev`,
     `ScaledMalcev`, `IsMalcevModuleAlgebra`, `MalcevSemidirect`, `IsWeightedMalcevOOp`,
     `WeightedMalcevOOpHom`, `WeightedMalcevOOpEquiv`, `IsMalcevNijenhuisOp`,
     `semidirectNijenhuisMap`
-  - Section 4.2, Definition 4.3 (`\label{def:postmalcev}`,
-    `\eqref{postmalcevalgebras1}`–`\eqref{postmalcevalgebras4}`), Proposition 4.6
-    (`\label{postmalcev==>malcev}`), Proposition 4.10, and Corollary 4.2
-    (`\label{PostMalcevByRotaBaxter}`) — `PostMalcevRing`, `PostMalcevAlgebra`,
+  - Section 4.2, Definition 4.3 (Eqs. (4.8)–(4.11)), Proposition 4.6, Proposition 4.10, and
+    Corollary 4.3 — `PostMalcevRing`, `PostMalcevAlgebra`,
     `SatisfiesLiteralPostMalcevFour`, `PostMalcevHom`, `PostMalcevEquiv`, `SubAdjacentMalcev`,
     `CompatiblePostMalcev`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03629
 
@@ -117,8 +114,8 @@ section MalcevRep
 /-- A *representation* (or *module*) of a Malcev `R`-algebra `A` on an `R`-module `V` is an
 `R`-linear map `ρ : A →ₗ[R] Module.End R V` satisfying Kuzmin's operator identity
 `ρ ⁅⁅x, y⁆, z⁆ = ρ x ∘ₗ ρ y ∘ₗ ρ z - ρ z ∘ₗ ρ x ∘ₗ ρ y + ρ y ∘ₗ ρ ⁅z, x⁆ - ρ ⁅y, z⁆ ∘ₗ ρ x`. -/
-def IsMalcevRep (R : Type*) {A V : Type*} [CommRing R] [MalcevRing A] [MalcevAlgebra R A]
-    [AddCommGroup V] [Module R V] (ρ : A →ₗ[R] Module.End R V) : Prop :=
+@[expose] def IsMalcevRep (R : Type*) {A V : Type*} [CommRing R] [MalcevRing A]
+    [MalcevAlgebra R A] [AddCommGroup V] [Module R V] (ρ : A →ₗ[R] Module.End R V) : Prop :=
   ∀ x y z : A,
     ρ ⁅⁅x, y⁆, z⁆ = ρ x ∘ₗ ρ y ∘ₗ ρ z - ρ z ∘ₗ ρ x ∘ₗ ρ y + ρ y ∘ₗ ρ ⁅z, x⁆ - ρ ⁅y, z⁆ ∘ₗ ρ x
 
@@ -151,7 +148,7 @@ theorem isMalcevRep_iff_apply {R A V : Type*} [CommRing R] [MalcevRing A] [Malce
     simpa only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply] using h x y z v⟩
 
 /-- The adjoint map `adRep R A : A →ₗ[R] Module.End R A` sending `x` to `y ↦ ⁅x, y⁆`. -/
-def adRep (R A : Type*) [CommRing R] [MalcevRing A] [MalcevAlgebra R A] :
+@[expose] def adRep (R A : Type*) [CommRing R] [MalcevRing A] [MalcevAlgebra R A] :
     A →ₗ[R] Module.End R A where
   toFun x := ⟨⟨fun y ↦ ⁅x, y⁆, MalcevRing.lie_add x⟩, fun r y ↦ MalcevAlgebra.lie_smul r x y⟩
   map_add' x y := LinearMap.ext fun z ↦ MalcevRing.add_lie x y z
@@ -164,7 +161,7 @@ theorem adRep_def (R A : Type*) [CommRing R] [MalcevRing A] [MalcevAlgebra R A] 
 
 /-- The dual map `dualRep ρ : A →ₗ[R] Module.End R (Module.Dual R V)` defined by
 `(dualRep ρ x α) b = - α (ρ x b)`. -/
-def dualRep {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGroup V]
+@[expose] def dualRep {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGroup V]
     [Module R V] (ρ : A →ₗ[R] Module.End R V) : A →ₗ[R] Module.End R (Module.Dual R V) where
   toFun x := -(ρ x).dualMap
   map_add' x y := LinearMap.ext fun α ↦ LinearMap.ext fun b ↦ by
@@ -181,36 +178,42 @@ end MalcevRep
 
 /-- Type wrapper equipping an additive commutative group (or `R`-module) `V` with the trivial zero
 Malcev bracket `⁅x, y⁆ = 0`. -/
-def AbelianMalcev (V : Type v) : Type v := V
+@[expose] def AbelianMalcev (V : Type v) : Type v := V
 
 namespace AbelianMalcev
 
 /-- Wraps an element of `V` into `AbelianMalcev V`. -/
-def of {V : Type v} (x : V) : AbelianMalcev V := x
+@[expose] def of {V : Type v} (x : V) : AbelianMalcev V := x
 /-- Extracts the underlying element of `V` from `AbelianMalcev V`. -/
-def toMod {V : Type v} (x : AbelianMalcev V) : V := x
+@[expose] def toMod {V : Type v} (x : AbelianMalcev V) : V := x
 
 @[simp] theorem toMod_of {V : Type v} (x : V) : toMod (of x) = x := rfl
 @[simp] theorem of_toMod {V : Type v} (x : AbelianMalcev V) : of (toMod x) = x := rfl
 
 /-- `Nonempty` instance on `AbelianMalcev V`. -/
-instance instNonempty {V : Type v} [Nonempty V] : Nonempty (AbelianMalcev V) := ‹Nonempty V›
+instance instNonempty {V : Type v} [Nonempty V] : Nonempty (AbelianMalcev V) :=
+  ‹Nonempty V›
 /-- `Nontrivial` instance on `AbelianMalcev V`. -/
-instance instNontrivial {V : Type v} [Nontrivial V] : Nontrivial (AbelianMalcev V) := ‹Nontrivial V›
+instance instNontrivial {V : Type v} [Nontrivial V] : Nontrivial (AbelianMalcev V) :=
+  ‹Nontrivial V›
 /-- `Inhabited` instance on `AbelianMalcev V`. -/
-instance instInhabited {V : Type v} [Inhabited V] : Inhabited (AbelianMalcev V) := ‹Inhabited V›
+instance instInhabited {V : Type v} [Inhabited V] : Inhabited (AbelianMalcev V) :=
+  ‹Inhabited V›
 /-- Underlying `AddCommGroup` structure on `AbelianMalcev V`. -/
-instance instAddCommGroup {V : Type v} [AddCommGroup V] : AddCommGroup (AbelianMalcev V) :=
+instance instAddCommGroup {V : Type v} [AddCommGroup V] :
+    AddCommGroup (AbelianMalcev V) :=
   inferInstanceAs (AddCommGroup V)
 /-- Underlying `Module R` structure on `AbelianMalcev V`. -/
 instance instModule {R : Type u} {V : Type v} [Semiring R] [AddCommGroup V] [Module R V] :
     Module R (AbelianMalcev V) := inferInstanceAs (Module R V)
 /-- `Module.Finite` transfers to `AbelianMalcev V`. -/
-instance instModuleFinite {R : Type u} {V : Type v} [Semiring R] [AddCommGroup V] [Module R V]
-    [Module.Finite R V] : Module.Finite R (AbelianMalcev V) := inferInstanceAs (Module.Finite R V)
+instance instModuleFinite {R : Type u} {V : Type v} [Semiring R] [AddCommGroup V]
+    [Module R V] [Module.Finite R V] : Module.Finite R (AbelianMalcev V) :=
+  inferInstanceAs (Module.Finite R V)
 /-- `Module.Free` transfers to `AbelianMalcev V`. -/
-instance instModuleFree {R : Type u} {V : Type v} [Semiring R] [AddCommGroup V] [Module R V]
-    [Module.Free R V] : Module.Free R (AbelianMalcev V) := inferInstanceAs (Module.Free R V)
+instance instModuleFree {R : Type u} {V : Type v} [Semiring R] [AddCommGroup V]
+    [Module R V] [Module.Free R V] : Module.Free R (AbelianMalcev V) :=
+  inferInstanceAs (Module.Free R V)
 /-- `IsAddTorsionFree` transfers to `AbelianMalcev V`. -/
 instance instIsAddTorsionFree {V : Type v} [AddCommGroup V] [IsAddTorsionFree V] :
     IsAddTorsionFree (AbelianMalcev V) := inferInstanceAs (IsAddTorsionFree V)
@@ -233,7 +236,7 @@ end GroupSimp
     (r : R) (x : AbelianMalcev V) : toMod (r • x) = r • toMod x := rfl
 
 /-- The `R`-linear equivalence between `V` and `AbelianMalcev V`. -/
-def linearEquiv (R V : Type*) [Semiring R] [AddCommGroup V] [Module R V] :
+@[expose] def linearEquiv (R V : Type*) [Semiring R] [AddCommGroup V] [Module R V] :
     V ≃ₗ[R] AbelianMalcev V :=
   ⟨⟨⟨of, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, toMod, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
@@ -243,7 +246,8 @@ def linearEquiv (R V : Type*) [Semiring R] [AddCommGroup V] [Module R V] :
     (x : AbelianMalcev V) : (linearEquiv R V).symm x = toMod x := rfl
 
 /-- Trivial zero bracket `⁅x, y⁆ = 0` on `AbelianMalcev V`. -/
-instance instBracket {V : Type v} [AddCommGroup V] : Bracket (AbelianMalcev V) (AbelianMalcev V) :=
+instance instBracket {V : Type v} [AddCommGroup V] :
+    Bracket (AbelianMalcev V) (AbelianMalcev V) :=
   ⟨fun _ _ ↦ 0⟩
 
 @[simp, grind =] theorem lie_eq_zero {V : Type v} [AddCommGroup V] (x y : AbelianMalcev V) :
@@ -257,8 +261,8 @@ instance instMalcevRing {V : Type v} [AddCommGroup V] : MalcevRing (AbelianMalce
   malcev_jacobi _ _ _ := by simp [malcevJacobian_apply]
 
 /-- Abelian `MalcevAlgebra` instance on `AbelianMalcev V`. -/
-instance instMalcevAlgebra {R : Type u} {V : Type v} [CommRing R] [AddCommGroup V] [Module R V] :
-    MalcevAlgebra R (AbelianMalcev V) where
+instance instMalcevAlgebra {R : Type u} {V : Type v} [CommRing R] [AddCommGroup V]
+    [Module R V] : MalcevAlgebra R (AbelianMalcev V) where
   smul_lie _ _ _ := by simp
   lie_smul _ _ _ := by simp
 
@@ -269,7 +273,7 @@ theorem satisfiesSagle (V : Type v) [AddCommGroup V] : SatisfiesSagle (AbelianMa
 end AbelianMalcev
 
 /-- Linear equivalence identifying endomorphisms of `V` with endomorphisms of `AbelianMalcev V`. -/
-def abelianizeEnd {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V] :
+@[expose] def abelianizeEnd {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V] :
     Module.End R V ≃ₗ[R] Module.End R (AbelianMalcev V) where
   toFun f := ⟨⟨fun v ↦ AbelianMalcev.of (f v.toMod), fun _ _ ↦ by simp⟩, fun _ _ ↦ by simp⟩
   invFun g := ⟨⟨fun v ↦ (g (AbelianMalcev.of v)).toMod, fun _ _ ↦ by simp⟩, fun _ _ ↦ by simp⟩
@@ -286,8 +290,9 @@ def abelianizeEnd {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V] :
     abelianizeEnd.symm g v = AbelianMalcev.toMod (g (AbelianMalcev.of v)) := rfl
 
 /-- Transports a linear map `ρ : A →ₗ[R] Module.End R V` to an action on `AbelianMalcev V`. -/
-def abelianizeRep {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGroup V]
-    [Module R V] (ρ : A →ₗ[R] Module.End R V) : A →ₗ[R] Module.End R (AbelianMalcev V) :=
+@[expose] def abelianizeRep {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A]
+    [AddCommGroup V] [Module R V] (ρ : A →ₗ[R] Module.End R V) :
+    A →ₗ[R] Module.End R (AbelianMalcev V) :=
   abelianizeEnd.toLinearMap.comp ρ
 
 theorem abelianizeRep_def {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A]
@@ -350,14 +355,14 @@ theorem IsMalcevRep.isMalcevModuleAlgebra_abelian {R A V : Type*} [CommRing R] [
 
 /-- Type wrapper equipping a Malcev `R`-algebra `V` with the `wt`-rescaled bracket
 `⁅x, y⁆ = wt • ⁅x, y⁆_V`. -/
-def ScaledMalcev {R : Type u} (_wt : R) (V : Type v) : Type v := V
+@[expose] def ScaledMalcev {R : Type u} (_wt : R) (V : Type v) : Type v := V
 
 namespace ScaledMalcev
 
 /-- Wraps an element of `V` into `ScaledMalcev wt V`. -/
-def of {R : Type u} (wt : R) {V : Type v} (x : V) : ScaledMalcev wt V := x
+@[expose] def of {R : Type u} (wt : R) {V : Type v} (x : V) : ScaledMalcev wt V := x
 /-- Extracts the underlying element of `V` from `ScaledMalcev wt V`. -/
-def toMalcev {R : Type u} {wt : R} {V : Type v} (x : ScaledMalcev wt V) : V := x
+@[expose] def toMalcev {R : Type u} {wt : R} {V : Type v} (x : ScaledMalcev wt V) : V := x
 
 @[simp] theorem toMalcev_of {R : Type u} (wt : R) {V : Type v} (x : V) :
     toMalcev (of wt x) = x := rfl
@@ -368,8 +373,8 @@ def toMalcev {R : Type u} {wt : R} {V : Type v} (x : ScaledMalcev wt V) : V := x
 instance instAddCommGroup {R : Type u} {wt : R} {V : Type v} [AddCommGroup V] :
     AddCommGroup (ScaledMalcev wt V) := inferInstanceAs (AddCommGroup V)
 /-- Underlying `Module R` structure on `ScaledMalcev wt V`. -/
-instance instModule {R : Type u} {wt : R} {V : Type v} [Semiring R] [AddCommGroup V] [Module R V] :
-    Module R (ScaledMalcev wt V) := inferInstanceAs (Module R V)
+instance instModule {R : Type u} {wt : R} {V : Type v} [Semiring R] [AddCommGroup V]
+    [Module R V] : Module R (ScaledMalcev wt V) := inferInstanceAs (Module R V)
 
 section Simp
 variable {R : Type u} (wt : R) {V : Type v} [AddCommGroup V]
@@ -462,7 +467,7 @@ theorem satisfiesSagle {R : Type u} (wt : R) {V : Type v} [CommRing R] [MalcevRi
 end ScaledMalcev
 
 /-- Transports an action `ρ : A →ₗ[R] Module.End R V` unchanged onto `ScaledMalcev wt V`. -/
-def scaledRep {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGroup V]
+@[expose] def scaledRep {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGroup V]
     [Module R V] (wt : R) (ρ : A →ₗ[R] Module.End R V) :
     A →ₗ[R] Module.End R (ScaledMalcev wt V) where
   toFun x := ⟨⟨fun v ↦ .of wt (ρ x v.toMalcev), fun _ _ ↦ by simp⟩, fun _ _ ↦ by simp⟩
@@ -523,11 +528,13 @@ variable {ρ : A →ₗ[R] Module.End R V} {wt : R}
 /-- Zero element `⟨0, 0⟩` of `MalcevSemidirect ρ wt`. -/
 instance instZero : Zero (MalcevSemidirect ρ wt) := ⟨⟨0, 0⟩⟩
 /-- Componentwise addition on `MalcevSemidirect ρ wt`. -/
-instance instAdd : Add (MalcevSemidirect ρ wt) := ⟨fun p q ↦ ⟨p.fst + q.fst, p.snd + q.snd⟩⟩
+instance instAdd : Add (MalcevSemidirect ρ wt) :=
+  ⟨fun p q ↦ ⟨p.fst + q.fst, p.snd + q.snd⟩⟩
 /-- Componentwise negation on `MalcevSemidirect ρ wt`. -/
 instance instNeg : Neg (MalcevSemidirect ρ wt) := ⟨fun p ↦ ⟨-p.fst, -p.snd⟩⟩
 /-- Componentwise subtraction on `MalcevSemidirect ρ wt`. -/
-instance instSub : Sub (MalcevSemidirect ρ wt) := ⟨fun p q ↦ ⟨p.fst - q.fst, p.snd - q.snd⟩⟩
+instance instSub : Sub (MalcevSemidirect ρ wt) :=
+  ⟨fun p q ↦ ⟨p.fst - q.fst, p.snd - q.snd⟩⟩
 /-- Componentwise scalar multiplication on `MalcevSemidirect ρ wt`. -/
 instance instSMul {S : Type*} [SMul S A] [SMul S V] : SMul S (MalcevSemidirect ρ wt) :=
   ⟨fun s p ↦ ⟨s • p.fst, s • p.snd⟩⟩
@@ -576,21 +583,23 @@ instance instModule : Module R (MalcevSemidirect ρ wt) where
 variable (ρ wt)
 
 /-- Canonical `R`-linear inclusion `A →ₗ[R] MalcevSemidirect ρ wt` (`x ↦ ⟨x, 0⟩`). -/
-def inl : A →ₗ[R] MalcevSemidirect ρ wt :=
+@[expose] def inl : A →ₗ[R] MalcevSemidirect ρ wt :=
   ⟨⟨fun x ↦ ⟨x, 0⟩, fun _ _ ↦ by ext <;> simp⟩, fun _ _ ↦ by ext <;> simp⟩
 
 /-- Canonical `R`-linear inclusion `V →ₗ[R] MalcevSemidirect ρ wt` (`v ↦ ⟨0, v⟩`). -/
-def inr : V →ₗ[R] MalcevSemidirect ρ wt :=
+@[expose] def inr : V →ₗ[R] MalcevSemidirect ρ wt :=
   ⟨⟨fun v ↦ ⟨0, v⟩, fun _ _ ↦ by ext <;> simp⟩, fun _ _ ↦ by ext <;> simp⟩
 
 /-- Canonical `R`-linear first projection `MalcevSemidirect ρ wt →ₗ[R] A`. -/
-def fstLinearMap : MalcevSemidirect ρ wt →ₗ[R] A := ⟨⟨fst, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+@[expose] def fstLinearMap : MalcevSemidirect ρ wt →ₗ[R] A :=
+  ⟨⟨fst, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
 
 /-- Canonical `R`-linear second projection `MalcevSemidirect ρ wt →ₗ[R] V`. -/
-def sndLinearMap : MalcevSemidirect ρ wt →ₗ[R] V := ⟨⟨snd, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+@[expose] def sndLinearMap : MalcevSemidirect ρ wt →ₗ[R] V :=
+  ⟨⟨snd, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
 
 /-- `R`-linear equivalence between `MalcevSemidirect ρ wt` and `A × V`. -/
-def prodEquiv : MalcevSemidirect ρ wt ≃ₗ[R] A × V :=
+@[expose] def prodEquiv : MalcevSemidirect ρ wt ≃ₗ[R] A × V :=
   ⟨⟨⟨fun p ↦ (p.fst, p.snd), fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
     fun q ↦ ⟨q.1, q.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
@@ -613,7 +622,9 @@ variable {ρ wt}
 
 /-- Decomposition of any element of `MalcevSemidirect ρ wt` as `inl p.fst + inr p.snd`. -/
 theorem inl_fst_add_inr_snd (p : MalcevSemidirect ρ wt) :
-    inl ρ wt p.fst + inr ρ wt p.snd = p := by ext <;> simp
+    inl ρ wt p.fst + inr ρ wt p.snd = p := by
+  rcases p with ⟨x, v⟩
+  ext <;> simp
 
 /-- `Module.Finite` instance on `MalcevSemidirect ρ wt` transferred from `A × V`. -/
 instance instModuleFinite [Module.Finite R A] [Module.Finite R V] :
@@ -631,8 +642,8 @@ variable {R A V : Type*} [CommRing R]
 
 /-- Semidirect bracket `⁅p, q⁆ = ⟨⁅p.fst, q.fst⁆, ρ p.fst q.snd - ρ q.fst p.snd +
 wt • ⁅p.snd, q.snd⁆⟩` on `MalcevSemidirect ρ wt`. -/
-instance instBracket [AddCommGroup A] [Module R A] [Bracket A A] [AddCommGroup V] [Module R V]
-    [Bracket V V] {ρ : A →ₗ[R] Module.End R V} {wt : R} :
+instance instBracket [AddCommGroup A] [Module R A] [Bracket A A] [AddCommGroup V]
+    [Module R V] [Bracket V V] {ρ : A →ₗ[R] Module.End R V} {wt : R} :
     Bracket (MalcevSemidirect ρ wt) (MalcevSemidirect ρ wt) :=
   ⟨fun p q ↦ ⟨⁅p.fst, q.fst⁆, ρ p.fst q.snd - ρ q.fst p.snd + wt • ⁅p.snd, q.snd⁆⟩⟩
 
@@ -721,7 +732,7 @@ variable {A : Type v} [PreMalcevRing A]
   op_sub_of_biadd tri PreMalcevRing.tri_add x y z
 
 /-- Commutator `preComm x y = tri x y - tri y x` of a pre-Malcev ring. -/
-def preComm (x y : A) : A := tri x y - tri y x
+@[expose] def preComm (x y : A) : A := tri x y - tri y x
 
 theorem preComm_def (x y : A) : preComm x y = tri x y - tri y x := rfl
 @[simp, grind =] theorem preComm_self (x : A) : preComm x x = 0 := sub_self _
@@ -760,7 +771,7 @@ variable {R A V : Type*} [CommRing R] [MalcevRing A] [MalcevAlgebra R A]
 
 /-- Predicate asserting that an `R`-bilinear form `B` on `A` is *invariant*:
 `B ⁅x, y⁆ z = B x ⁅y, z⁆` for all `x, y, z : A`. -/
-def IsInvariantBilinForm (B : LinearMap.BilinForm R A) : Prop :=
+@[expose] def IsInvariantBilinForm (B : LinearMap.BilinForm R A) : Prop :=
   ∀ x y z : A, B ⁅x, y⁆ z = B x ⁅y, z⁆
 
 theorem isInvariantBilinForm_def (B : LinearMap.BilinForm R A) :
@@ -770,7 +781,7 @@ theorem isInvariantBilinForm_def (B : LinearMap.BilinForm R A) :
 
 /-- Predicate asserting that `P : A →ₗ[R] A` is a *Rota–Baxter operator of weight `wt`*:
 `⁅P x, P y⁆ = P (⁅P x, y⁆ + ⁅x, P y⁆ + wt • ⁅x, y⁆)` for all `x, y : A`. -/
-def IsMalcevRotaBaxterOp (wt : R) (P : A →ₗ[R] A) : Prop :=
+@[expose] def IsMalcevRotaBaxterOp (wt : R) (P : A →ₗ[R] A) : Prop :=
   ∀ x y : A, ⁅P x, P y⁆ = P (⁅P x, y⁆ + ⁅x, P y⁆ + wt • ⁅x, y⁆)
 
 theorem isMalcevRotaBaxterOp_def (wt : R) (P : A →ₗ[R] A) :
@@ -787,7 +798,8 @@ theorem isMalcevRotaBaxterOp_zero_iff {P : A →ₗ[R] A} :
 
 /-- Predicate asserting that `T : V →ₗ[R] A` is an (unweighted) *$\mathcal{O}$-operator* on `A`
 associated to `ρ : A →ₗ[R] Module.End R V`: `⁅T a, T b⁆ = T (ρ (T a) b - ρ (T b) a)`. -/
-def IsMalcevOOp [AddCommGroup V] [Module R V] (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) : Prop :=
+@[expose] def IsMalcevOOp [AddCommGroup V] [Module R V] (ρ : A →ₗ[R] Module.End R V)
+    (T : V →ₗ[R] A) : Prop :=
   ∀ a b : V, ⁅T a, T b⁆ = T (ρ (T a) b - ρ (T b) a)
 
 theorem isMalcevOOp_def [AddCommGroup V] [Module R V] (ρ : A →ₗ[R] Module.End R V)
@@ -798,8 +810,8 @@ theorem isMalcevOOp_def [AddCommGroup V] [Module R V] (ρ : A →ₗ[R] Module.E
 
 /-- Predicate asserting that `T : V →ₗ[R] A` is a *`wt`-weighted $\mathcal{O}$-operator* on `A`
 associated to `(V, ρ)`: `⁅T a, T b⁆ = T (ρ (T a) b - ρ (T b) a + wt • ⁅a, b⁆)`. -/
-def IsWeightedMalcevOOp [MalcevRing V] [MalcevAlgebra R V] (ρ : A →ₗ[R] Module.End R V) (wt : R)
-    (T : V →ₗ[R] A) : Prop :=
+@[expose] def IsWeightedMalcevOOp [MalcevRing V] [MalcevAlgebra R V] (ρ : A →ₗ[R] Module.End R V)
+    (wt : R) (T : V →ₗ[R] A) : Prop :=
   ∀ a b : V, ⁅T a, T b⁆ = T (ρ (T a) b - ρ (T b) a + wt • ⁅a, b⁆)
 
 theorem isWeightedMalcevOOp_def [MalcevRing V] [MalcevAlgebra R V] (ρ : A →ₗ[R] Module.End R V)
@@ -825,7 +837,7 @@ theorem isMalcevRotaBaxterOp_iff_isWeightedMalcevOOp_adRep (wt : R) (P : A →�
 
 /-- Predicate asserting that `N : A →ₗ[R] A` is a *Nijenhuis operator* on `A`:
 `⁅N x, N y⁆ = N (⁅N x, y⁆ - ⁅N y, x⁆ - N ⁅x, y⁆)` for all `x, y : A`. -/
-def IsMalcevNijenhuisOp (N : A →ₗ[R] A) : Prop :=
+@[expose] def IsMalcevNijenhuisOp (N : A →ₗ[R] A) : Prop :=
   ∀ x y : A, ⁅N x, N y⁆ = N (⁅N x, y⁆ - ⁅N y, x⁆ - N ⁅x, y⁆)
 
 theorem isMalcevNijenhuisOp_def (N : A →ₗ[R] A) :
@@ -859,11 +871,11 @@ consists of `algHom : MalcevHom R A A'` and `modHom : MalcevHom R V V'` intertwi
 namespace WeightedMalcevOOpHom
 
 /-- Identity homomorphism of a weighted Malcev $\mathcal{O}$-operator. -/
-def id (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) :
+@[expose] def id (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) :
     WeightedMalcevOOpHom ρ T ρ T := ⟨MalcevHom.id, MalcevHom.id, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 /-- Composition of homomorphisms of weighted Malcev $\mathcal{O}$-operators. -/
-def comp {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
+@[expose] def comp {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
     {ρ' : A' →ₗ[R] Module.End R V'} {T' : V' →ₗ[R] A'}
     {ρ'' : A'' →ₗ[R] Module.End R V''} {T'' : V'' →ₗ[R] A''}
     (g : WeightedMalcevOOpHom ρ' T' ρ'' T'') (f : WeightedMalcevOOpHom ρ T ρ' T') :
@@ -894,18 +906,18 @@ consists of `algEquiv : MalcevEquiv R A A'` and `modEquiv : MalcevEquiv R V V'` 
 namespace WeightedMalcevOOpEquiv
 
 /-- Reinterprets an isomorphism of weighted Malcev $\mathcal{O}$-operators as a homomorphism. -/
-def toHom {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
+@[expose] def toHom {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
     {ρ' : A' →ₗ[R] Module.End R V'} {T' : V' →ₗ[R] A'}
     (e : WeightedMalcevOOpEquiv ρ T ρ' T') : WeightedMalcevOOpHom ρ T ρ' T' :=
   ⟨e.algEquiv.toMalcevHom, e.modEquiv.toMalcevHom, e.comm, e.equivar⟩
 
 /-- Identity isomorphism of a weighted Malcev $\mathcal{O}$-operator. -/
-def id (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) :
+@[expose] def id (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) :
     WeightedMalcevOOpEquiv ρ T ρ T :=
   ⟨MalcevEquiv.refl, MalcevEquiv.refl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 /-- Inverse of an isomorphism of weighted Malcev $\mathcal{O}$-operators. -/
-def symm {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
+@[expose] def symm {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
     {ρ' : A' →ₗ[R] Module.End R V'} {T' : V' →ₗ[R] A'}
     (e : WeightedMalcevOOpEquiv ρ T ρ' T') : WeightedMalcevOOpEquiv ρ' T' ρ T where
   algEquiv := e.algEquiv.symm
@@ -920,7 +932,7 @@ def symm {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
       MalcevEquiv.apply_symm_apply]
 
 /-- Composition of isomorphisms of weighted Malcev $\mathcal{O}$-operators. -/
-def comp {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
+@[expose] def comp {ρ : A →ₗ[R] Module.End R V} {T : V →ₗ[R] A}
     {ρ' : A' →ₗ[R] Module.End R V'} {T' : V' →ₗ[R] A'}
     {ρ'' : A'' →ₗ[R] Module.End R V''} {T'' : V'' →ₗ[R] A''}
     (g : WeightedMalcevOOpEquiv ρ' T' ρ'' T'') (f : WeightedMalcevOOpEquiv ρ T ρ' T') :
@@ -940,7 +952,7 @@ variable {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGrou
 
 /-- Block operator `N_T = [[id, T], [0, 0]]` on `MalcevSemidirect ρ wt` sending `p` to
 `⟨p.fst + T p.snd, 0⟩`. -/
-def semidirectNijenhuisMap (ρ : A →ₗ[R] Module.End R V) (wt : R) (T : V →ₗ[R] A) :
+@[expose] def semidirectNijenhuisMap (ρ : A →ₗ[R] Module.End R V) (wt : R) (T : V →ₗ[R] A) :
     MalcevSemidirect ρ wt →ₗ[R] MalcevSemidirect ρ wt where
   toFun p := ⟨p.fst + T p.snd, 0⟩
   map_add' p q := by
@@ -961,7 +973,9 @@ theorem semidirectNijenhuisMap_def (ρ : A →ₗ[R] Module.End R V) (wt : R) (T
 @[simp] theorem semidirectNijenhuisMap_idem (ρ : A →ₗ[R] Module.End R V) (wt : R)
     (T : V →ₗ[R] A) (p : MalcevSemidirect ρ wt) :
     semidirectNijenhuisMap ρ wt T (semidirectNijenhuisMap ρ wt T p) =
-      semidirectNijenhuisMap ρ wt T p := by ext <;> simp
+      semidirectNijenhuisMap ρ wt T p := by
+  rcases p with ⟨x, v⟩
+  ext <;> simp
 
 end SemidirectNijenhuis
 
@@ -1030,7 +1044,7 @@ variable {A : Type v} [PostMalcevRing A]
   op_sub_of_biadd tri PostMalcevRing.tri_add x y z
 
 /-- Sub-adjacent bracket `subAdj x y = tri x y - tri y x + ⁅x, y⁆` of a post-Malcev ring. -/
-def subAdj (x y : A) : A := tri x y - tri y x + ⁅x, y⁆
+@[expose] def subAdj (x y : A) : A := tri x y - tri y x + ⁅x, y⁆
 
 theorem subAdj_def (x y : A) : subAdj x y = tri x y - tri y x + ⁅x, y⁆ := rfl
 @[simp, grind =] theorem subAdj_self (x : A) : subAdj x x = 0 := by simp [subAdj]
@@ -1086,7 +1100,7 @@ end PostMalcevRing
 
 /-- Left `tri`-multiplication operator `leftTriRep R A : A →ₗ[R] Module.End R A` sending `x` to
 `y ↦ PostMalcevRing.tri x y`. -/
-def leftTriRep (R A : Type*) [CommRing R] [PostMalcevRing A] [PostMalcevAlgebra R A] :
+@[expose] def leftTriRep (R A : Type*) [CommRing R] [PostMalcevRing A] [PostMalcevAlgebra R A] :
     A →ₗ[R] Module.End R A where
   toFun x := ⟨⟨fun y ↦ PostMalcevRing.tri x y, PostMalcevRing.tri_add x⟩,
     fun r y ↦ PostMalcevAlgebra.tri_smul r x y⟩
@@ -1100,7 +1114,7 @@ theorem leftTriRep_def (R A : Type*) [CommRing R] [PostMalcevRing A] [PostMalcev
 
 /-- Predicate recording the literal unamended fourth post-Malcev equation from the compiled source
 (with `+` signs on the first two right-hand terms instead of `-` signs). -/
-def SatisfiesLiteralPostMalcevFour {A : Type*} [AddCommGroup A] [Bracket A A]
+@[expose] def SatisfiesLiteralPostMalcevFour {A : Type*} [AddCommGroup A] [Bracket A A]
     (tri : A → A → A) : Prop :=
   ∀ x y z t : A,
     let s := fun u v ↦ tri u v - tri v u + ⁅u, v⁆
@@ -1165,11 +1179,11 @@ instance instLinearMapClass : LinearMapClass (PostMalcevHom R A B) R A B where
 @[ext] theorem ext {f g : PostMalcevHom R A B} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
 
 /-- Identity post-Malcev algebra homomorphism. -/
-def id : PostMalcevHom R A A := ⟨MalcevHom.id, fun _ _ ↦ rfl⟩
+@[expose] def id : PostMalcevHom R A A := ⟨MalcevHom.id, fun _ _ ↦ rfl⟩
 @[simp] theorem id_apply (x : A) : (id : PostMalcevHom R A A) x = x := rfl
 
 /-- Composition of post-Malcev algebra homomorphisms. -/
-def comp (g : PostMalcevHom R B C) (f : PostMalcevHom R A B) : PostMalcevHom R A C :=
+@[expose] def comp (g : PostMalcevHom R B C) (f : PostMalcevHom R A B) : PostMalcevHom R A C :=
   ⟨g.toMalcevHom.comp f.toMalcevHom, fun x y ↦ by
     change g (f (PostMalcevRing.tri x y)) = PostMalcevRing.tri (g (f x)) (g (f y)); simp⟩
 
@@ -1193,7 +1207,7 @@ variable [PostMalcevRing B] [PostMalcevAlgebra R B]
 variable [PostMalcevRing C] [PostMalcevAlgebra R C]
 
 /-- Reinterprets a `PostMalcevEquiv` as a `PostMalcevHom`. -/
-def toPostMalcevHom (e : PostMalcevEquiv R A B) : PostMalcevHom R A B :=
+@[expose] def toPostMalcevHom (e : PostMalcevEquiv R A B) : PostMalcevHom R A B :=
   ⟨e.toMalcevEquiv.toMalcevHom, e.map_tri'⟩
 
 /-- `EquivLike` instance on `PostMalcevEquiv`. -/
@@ -1221,11 +1235,11 @@ instance instLinearEquivClass : LinearEquivClass (PostMalcevEquiv R A B) R A B w
   DFunLike.ext e₁ e₂ h
 
 /-- Identity post-Malcev algebra equivalence. -/
-def refl : PostMalcevEquiv R A A := ⟨MalcevEquiv.refl, fun _ _ ↦ rfl⟩
+@[expose] def refl : PostMalcevEquiv R A A := ⟨MalcevEquiv.refl, fun _ _ ↦ rfl⟩
 @[simp] theorem refl_apply (x : A) : (refl : PostMalcevEquiv R A A) x = x := rfl
 
 /-- Inverse of a post-Malcev algebra equivalence. -/
-@[symm] def symm (e : PostMalcevEquiv R A B) : PostMalcevEquiv R B A where
+@[expose, symm] def symm (e : PostMalcevEquiv R A B) : PostMalcevEquiv R B A where
   toMalcevEquiv := e.toMalcevEquiv.symm
   map_tri' x y := e.toMalcevEquiv.injective <| by
     have hx : e (e.toMalcevEquiv.symm x) = x := e.toMalcevEquiv.apply_symm_apply x
@@ -1242,7 +1256,7 @@ def refl : PostMalcevEquiv R A A := ⟨MalcevEquiv.refl, fun _ _ ↦ rfl⟩
   e.toMalcevEquiv.apply_symm_apply x
 
 /-- Composition of post-Malcev algebra equivalences. -/
-@[trans] def trans (e₁ : PostMalcevEquiv R A B) (e₂ : PostMalcevEquiv R B C) :
+@[expose, trans] def trans (e₁ : PostMalcevEquiv R A B) (e₂ : PostMalcevEquiv R B C) :
     PostMalcevEquiv R A C :=
   ⟨e₁.toMalcevEquiv.trans e₂.toMalcevEquiv, fun x y ↦ by
     change e₂ (e₁ (PostMalcevRing.tri x y)) = PostMalcevRing.tri (e₂ (e₁ x)) (e₂ (e₁ y)); simp⟩
@@ -1254,20 +1268,21 @@ end PostMalcevEquiv
 
 /-- Type wrapper equipping a post-Malcev ring `A` with its sub-adjacent bracket
 `⁅x, y⁆ = of (PostMalcevRing.subAdj x.toPost y.toPost)`. -/
-def SubAdjacentMalcev (A : Type v) : Type v := A
+@[expose] def SubAdjacentMalcev (A : Type v) : Type v := A
 
 namespace SubAdjacentMalcev
 
 /-- Wraps an element of `A` into `SubAdjacentMalcev A`. -/
-def of {A : Type v} (x : A) : SubAdjacentMalcev A := x
+@[expose] def of {A : Type v} (x : A) : SubAdjacentMalcev A := x
 /-- Extracts the underlying element of `A` from `SubAdjacentMalcev A`. -/
-def toPost {A : Type v} (x : SubAdjacentMalcev A) : A := x
+@[expose] def toPost {A : Type v} (x : SubAdjacentMalcev A) : A := x
 
 @[simp] theorem toPost_of {A : Type v} (x : A) : toPost (of x) = x := rfl
 @[simp] theorem of_toPost {A : Type v} (x : SubAdjacentMalcev A) : of (toPost x) = x := rfl
 
 /-- `Nonempty` instance on `SubAdjacentMalcev A`. -/
-instance instNonempty {A : Type v} [Nonempty A] : Nonempty (SubAdjacentMalcev A) := ‹Nonempty A›
+instance instNonempty {A : Type v} [Nonempty A] : Nonempty (SubAdjacentMalcev A) :=
+  ‹Nonempty A›
 /-- `Nontrivial` instance on `SubAdjacentMalcev A`. -/
 instance instNontrivial {A : Type v} [Nontrivial A] : Nontrivial (SubAdjacentMalcev A) :=
   ‹Nontrivial A›
@@ -1275,7 +1290,8 @@ instance instNontrivial {A : Type v} [Nontrivial A] : Nontrivial (SubAdjacentMal
 instance instInhabited {A : Type v} [Inhabited A] : Inhabited (SubAdjacentMalcev A) :=
   ‹Inhabited A›
 /-- Underlying `AddCommGroup` structure on `SubAdjacentMalcev A`. -/
-instance instAddCommGroup {A : Type v} [AddCommGroup A] : AddCommGroup (SubAdjacentMalcev A) :=
+instance instAddCommGroup {A : Type v} [AddCommGroup A] :
+    AddCommGroup (SubAdjacentMalcev A) :=
   inferInstanceAs (AddCommGroup A)
 /-- Underlying `Module R` structure on `SubAdjacentMalcev A`. -/
 instance instModule {R : Type u} {A : Type v} [Semiring R] [AddCommGroup A] [Module R A] :
@@ -1359,11 +1375,11 @@ section Carrier
 variable {R : Type u} {A : Type v} [CommRing R] [MalcevRing A] [MalcevAlgebra R A]
 
 /-- Carrier wrapper equipping `A` with the `PostMalcevAlgebra R` structure of `C`. -/
-def Carrier (_C : CompatiblePostMalcev R A) : Type v := A
+@[expose] def Carrier (_C : CompatiblePostMalcev R A) : Type v := A
 /-- Wraps an element of `A` into `C.Carrier`. -/
-def toCarrier (C : CompatiblePostMalcev R A) (x : A) : C.Carrier := x
+@[expose] def toCarrier (C : CompatiblePostMalcev R A) (x : A) : C.Carrier := x
 /-- Extracts the underlying element of `A` from `C.Carrier`. -/
-def ofCarrier {C : CompatiblePostMalcev R A} (x : C.Carrier) : A := x
+@[expose] def ofCarrier {C : CompatiblePostMalcev R A} (x : C.Carrier) : A := x
 
 @[simp] theorem ofCarrier_toCarrier (C : CompatiblePostMalcev R A) (x : A) :
     ofCarrier (C.toCarrier x) = x := rfl
@@ -1371,20 +1387,23 @@ def ofCarrier {C : CompatiblePostMalcev R A} (x : C.Carrier) : A := x
     C.toCarrier (ofCarrier x) = x := rfl
 
 /-- Underlying `AddCommGroup` structure on `C.Carrier`. -/
-instance instAddCommGroupCarrier (C : CompatiblePostMalcev R A) : AddCommGroup C.Carrier :=
+instance instAddCommGroupCarrier (C : CompatiblePostMalcev R A) :
+    AddCommGroup C.Carrier :=
   inferInstanceAs (AddCommGroup A)
 /-- Underlying `Module R` structure on `C.Carrier`. -/
 instance instModuleCarrier (C : CompatiblePostMalcev R A) : Module R C.Carrier :=
   inferInstanceAs (Module R A)
 /-- Bracket `{x, y} = C.br x y` on `C.Carrier`. -/
-instance instBracketCarrier (C : CompatiblePostMalcev R A) : Bracket C.Carrier C.Carrier :=
+instance instBracketCarrier (C : CompatiblePostMalcev R A) :
+    Bracket C.Carrier C.Carrier :=
   ⟨fun x y ↦ C.toCarrier (C.br (ofCarrier x) (ofCarrier y))⟩
 
 @[simp] theorem carrier_lie_def (C : CompatiblePostMalcev R A) (x y : C.Carrier) :
     ⁅x, y⁆ = C.toCarrier (C.br (ofCarrier x) (ofCarrier y)) := rfl
 
 /-- `PostMalcevRing` instance on `C.Carrier`. -/
-instance instPostMalcevRingCarrier (C : CompatiblePostMalcev R A) : PostMalcevRing C.Carrier where
+instance instPostMalcevRingCarrier (C : CompatiblePostMalcev R A) :
+    PostMalcevRing C.Carrier where
   add_lie x y z :=
     congrArg C.toCarrier (by simp only [ofCarrier]; exact congrArg (· z) (C.br.map_add x y))
   lie_add x y z := congrArg C.toCarrier (by simp only [ofCarrier]; exact (C.br x).map_add y z)
@@ -1435,7 +1454,7 @@ instance instPostMalcevAlgebraCarrier (C : CompatiblePostMalcev R A) :
 
 /-- Constructs a `CompatiblePostMalcev R A` from any post-Malcev `R`-algebra `P` and an `R`-linear
 equivalence `e : P ≃ₗ[R] A` transporting `PostMalcevRing.subAdj` to `⁅·, ·⁆` on `A`. -/
-def ofPostMalcevEquiv {P : Type w} [PostMalcevRing P] [PostMalcevAlgebra R P]
+@[expose] def ofPostMalcevEquiv {P : Type w} [PostMalcevRing P] [PostMalcevAlgebra R P]
     (e : P ≃ₗ[R] A) (hsub : ∀ p q : P, e (PostMalcevRing.subAdj p q) = ⁅e p, e q⁆) :
     CompatiblePostMalcev R A where
   br :=

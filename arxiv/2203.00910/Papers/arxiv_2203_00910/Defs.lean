@@ -62,7 +62,7 @@ Corresponds to `MSS_Location_problems.tex` (`arXiv:2203.00910v1`):
   `mem_optSol_activePts_of_mem_cutoffOptSol`, `optSol_activePts_subset_cutoffOptSol`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Metric Set Topology
 

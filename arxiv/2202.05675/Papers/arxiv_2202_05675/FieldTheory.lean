@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import Mathlib.NumberTheory.ZetaValues
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 continuum 1+1-dimensional scalar field theory foundations and benchmark collective coordinate
 models from Section I of Filip Blaschke and Ondřej Nicolas Karpíšek, *"Mechanization of scalar
-field theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
+field theory in 1+1 dimensions"* (`arXiv:2202.05675v2`):
 
 1. **Continuum 1+1D scalar field densities (`scalarLagrangianDensity`, `scalarEnergyDensity`,
    `scalarMomentumDensity`)**: canonical Lagrangian, energy, and momentum densities, algebraic
@@ -73,7 +73,7 @@ field theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
 
 ## Source correspondence
 
-- `master2.tex` (`arXiv:2202.05675v1`), Section I:
+- `master2.tex` (`arXiv:2202.05675v2`), Section I:
   - Double-well potential $V(\phi) = \tfrac{1}{2}(1 - \phi^2)^2$ and static kink
     $\phi_K(x) = \tanh(x)$ (`phi4Potential`, `bpsKink`);
   - Continuum Lagrangian, momentum, and energy densities (,

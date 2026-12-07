@@ -279,7 +279,6 @@ lemma isMaximal_def {m n : ℕ} (a b : ℕ) (A : Matrix (Fin m) (Fin n) Bool) :
   unfold IsMaximal
   rfl
 
-@[simp]
 lemma isMaximal_iff {m n : ℕ} (a b : ℕ) (A : Matrix (Fin m) (Fin n) Bool) :
     IsMaximal a b A ↔ IsAdmissible a b A ∧ onesCount A = zarankiewiczMatrix a b m n := by
   rw [isMaximal_def]
@@ -593,7 +592,6 @@ lemma isPacking_def (a b m : ℕ) (C : Multiset (Finset (Fin m))) :
   unfold IsPacking
   rfl
 
-@[simp]
 lemma isPacking_iff (a b m : ℕ) (C : Multiset (Finset (Fin m))) :
     IsPacking a b m C ↔
       (∀ E ∈ C, E.card = a + 1) ∧

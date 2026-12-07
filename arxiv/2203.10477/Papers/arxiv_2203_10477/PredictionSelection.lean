@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fei Wei, Anna Zhao, "A Non-iterative
-   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v1,
+   Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation", arXiv:2203.10477v2,
    https://arxiv.org/abs/2203.10477. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,11 +15,11 @@ import PaperLib.Analysis.PDE.Wave1D.Cone
 import PaperLib.Analysis.PDE.Wave1D.Reflection
 
 /-!
-# Prediction and Selection Analysis for Two-Subdomain RSWR (`arXiv:2203.10477v1`)
+# Prediction and Selection Analysis for Two-Subdomain RSWR (`arXiv:2203.10477v2`)
 
 This module formalizes Section 2.3 (Prediction) and Section 2.4 (Selection) of Fei Wei and
 Anna Zhao, *A Non-iterative Overlapping Schwarz Waveform Relaxation Algorithm for Wave Equation*,
-`arXiv:2203.10477v1`, together with characteristic-cone exactness theorems and explicit
+`arXiv:2203.10477v2`, together with characteristic-cone exactness theorems and explicit
 closed-form counterexamples clarifying the transit-time cap required in Selection.
 
 All declarations live in `namespace Papers.arxiv_2203_10477` and are proved under standard Lean
@@ -84,7 +84,7 @@ axioms using `Wave1D.IsWave1DSolOn`, characteristic-cone uniqueness from
 
 ## Formalization Notes
 
-* In `arXiv:2203.10477v1`, Definition 2.8 (`main.tex:430-440`) defines $\Delta T_{\max}^k =
+* In `arXiv:2203.10477v2`, Definition 2.8 (`main.tex:430-440`) defines $\Delta T_{\max}^k =
   \max_{x \in \Omega_1 \cap \Omega_2} \Delta T_{\max}^k(x)$ solely from pointwise agreement
   $\hat p_1 = \hat p_2$, Theorem 2.9 (`main.tex:442-445`, proof deferred to `"To be complemented"`
   in Appendix A `main.tex:687-689`) asserts exactness of output waveforms on

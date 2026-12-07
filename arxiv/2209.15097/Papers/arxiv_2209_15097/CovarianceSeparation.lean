@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yubo Zhuang, Xiaohui Chen, Yun Yang,
    "Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data",
-   arXiv:2209.15097 (v1), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
+   arXiv:2209.15097 (v2), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 Heterogeneous Gaussian mixture model (GMM) generative setup, exact within-block likelihood
 difference expansion, and repaired high-probability covariance separation bound (`lem:sepa2`) for
 *Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data* (Yubo Zhuang,
-Xiaohui Chen, Yun Yang, `arXiv:2209.15097v1`), formalized under standard Lean axioms
+Xiaohui Chen, Yun Yang, `arXiv:2209.15097v2`), formalized under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Heterogeneous GMM sample setup**: `gmmSample` and `measurable_gmmSample` on canonical
@@ -47,7 +47,7 @@ Xiaohui Chen, Yun Yang, `arXiv:2209.15097v1`), formalized under standard Lean ax
 
 ## Formalization notes
 
-- In `arXiv:2209.15097v1` (`MAIN.tex` lines 1203–1214 and 1312–1331, `\label{lem:sepa2}`), the
+- In `arXiv:2209.15097v2` (`MAIN.tex` lines 1203–1214 and 1312–1331, `\label{lem:sepa2}`), the
   statement omits the cluster-size balance assumption (such as `n / (2 * K) ≤ |G_l|`), positivity
   bounds `0 < p`, `0 < K`, `2 ≤ n`, and the upper bound `C < 1` on the separation constant
   (required because `min (D_{(k,l)}, D_{(l,k)}) ≤ 1` for `K ≥ 2`), and the proof sketch (lines

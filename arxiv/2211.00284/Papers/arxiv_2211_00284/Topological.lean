@@ -38,7 +38,7 @@ Saubhagyalaxmi Singh, *"New Generalized Geometric Difference Sequence Spaces"*
 
 ## Source correspondence
 
-* Section 1 (`\label{eqem}`, lines 90–151): `MemGeomBoundedDiff`,
+* Section 1 (Eq. (1.1), lines 90–151): `MemGeomBoundedDiff`,
   `GeometricComplex.seqDiffIter_eq_sum_choose_geom`, `MemGeomCesaro`, `MemGeomStrongCesaro`,
   `MemGeomVp`, `MemGeomStrongVp`.
 * Section 2.1, linearity (lines 166–185): `geomCesaroSubmodule`, `geomStrongCesaroSubmodule`,
@@ -54,7 +54,7 @@ Saubhagyalaxmi Singh, *"New Generalized Geometric Difference Sequence Spaces"*
   singleton and the two spaces coincide (`memGeomStrongVp_iff_memGeomVp_const_one`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +68,7 @@ namespace Papers.arxiv_2211_00284
 /-- The `n`-th geometric vector de la Vallée-Poussin mean in `ℂ(G)`:
 $(e \oslash e^{\lambda_n}) \odot \bigoplus_{i \in I_n} y_i =
 e_G\bigl(\lambda_n^{-1} \sum_{i \in I_n} \log_G(y_i)\bigr)$. -/
-def geomVpMean (lam : ℕ → ℝ) (y : ℕ → GeometricComplex) (n : ℕ) : GeometricComplex :=
+@[expose] def geomVpMean (lam : ℕ → ℝ) (y : ℕ → GeometricComplex) (n : ℕ) : GeometricComplex :=
   ofComplex (vpMean lam (fun i ↦ (y i).toComplex) n)
 
 /-- Definitional formula for `geomVpMean`. -/
@@ -92,7 +92,7 @@ theorem geomVpMean_eq_div_mul_sum {lam : ℕ → ℝ} (y : ℕ → GeometricComp
 /-- The `n`-th geometric absolute de la Vallée-Poussin mean in `ℝ(G)`:
 $(e \oslash e^{\lambda_n}) \odot \bigoplus_{i \in I_n} |y_i|^G =
 \exp\bigl(\lambda_n^{-1} \sum_{i \in I_n} \|\log_G(y_i)\|\bigr)$. -/
-def geomVpAbsMean (lam : ℕ → ℝ) (y : ℕ → GeometricComplex) (n : ℕ) : GeometricReal :=
+@[expose] def geomVpAbsMean (lam : ℕ → ℝ) (y : ℕ → GeometricComplex) (n : ℕ) : GeometricReal :=
   GeometricReal.ofReal (vpAbsMean lam (fun i ↦ (y i).toComplex) n)
 
 /-- Definitional formula for `geomVpAbsMean`. -/
@@ -112,7 +112,7 @@ theorem val_geomVpAbsMean (lam : ℕ → ℝ) (y : ℕ → GeometricComplex) (n 
 
 /-- Bounded `m`-th order geometric difference sequence space $\ell_\infty^G(\Delta_G^m)$:
 $\sup_{k \in \mathbb{N}} |\Delta_G^m x_k|^G < \infty$. -/
-def MemGeomBoundedDiff (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomBoundedDiff (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   BddAbove (Set.range fun k ↦ (gnorm (seqDiffIter m x k)).val)
 
 /-- Characterization of `MemGeomBoundedDiff` in terms of boundedness of complex norms of
@@ -139,11 +139,12 @@ theorem memGeomBoundedDiff_iff_bddAbove_norm {m : ℕ} {x : ℕ → GeometricCom
     exact hC ⟨k, rfl⟩
 
 /-- Geometric `(V, λ)`-summability of `m`-th differences to `L ∈ ℂ(G)`. -/
-def GeomVpTendsto (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) (L : GeometricComplex) : Prop :=
+@[expose] def GeomVpTendsto (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex)
+    (L : GeometricComplex) : Prop :=
   Tendsto (fun n ↦ (gnorm (geomVpMean lam (fun i ↦ seqDiffIter m x i - L) n)).val) atTop (𝓝 1)
 
 /-- Geometric strong `[V, λ]`-summability of `m`-th differences to `L ∈ ℂ(G)`. -/
-def GeomStrongVpTendsto (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex)
+@[expose] def GeomStrongVpTendsto (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex)
     (L : GeometricComplex) : Prop :=
   Tendsto (fun n ↦ (geomVpAbsMean lam (fun i ↦ seqDiffIter m x i - L) n).val) atTop (𝓝 1)
 
@@ -180,19 +181,19 @@ theorem geomStrongVpTendsto_iff {lam : ℕ → ℝ} {m : ℕ} {x : ℕ → Geome
       toComplex_seqDiffIter] using hexp
 
 /-- Weak `(V, λ)_G(Δ_G^m)` difference sequence space. -/
-def MemGeomVp (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomVp (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   ∃ L : GeometricComplex, GeomVpTendsto lam m x L
 
 /-- Strong `[V, λ]_G(Δ_G^m)` difference sequence space. -/
-def MemGeomStrongVp (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomStrongVp (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   ∃ L : GeometricComplex, GeomStrongVpTendsto lam m x L
 
 /-- Weak Cesàro `(C, 1)_G(Δ_G^m)` difference sequence space (`lam = cesaroWeight`). -/
-def MemGeomCesaro (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomCesaro (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   MemGeomVp cesaroWeight m x
 
 /-- Strong Cesàro `[C, 1]_G(Δ_G^m)` difference sequence space (`lam = cesaroWeight`). -/
-def MemGeomStrongCesaro (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomStrongCesaro (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   MemGeomStrongVp cesaroWeight m x
 
 theorem memGeomVp_def (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) :
@@ -284,7 +285,7 @@ theorem MemGeomVp.smul (c : GeometricComplex) {x : ℕ → GeometricComplex}
   simpa using tendsto_const_nhds.mul hL
 
 /-- Bundled `ℂ(G)`-submodule `(V, λ)_G(Δ_G^m)`. -/
-def geomVpSubmodule : Submodule GeometricComplex (ℕ → GeometricComplex) where
+@[expose] def geomVpSubmodule : Submodule GeometricComplex (ℕ → GeometricComplex) where
   carrier := {x | MemGeomVp lam m x}
   zero_mem' := MemGeomVp.zero lam m
   add_mem' hx hy := hx.add lam m hy
@@ -352,7 +353,7 @@ theorem MemGeomStrongVp.smul (c : GeometricComplex) {x : ℕ → GeometricComple
 
 /-- Bundled `ℂ(G)`-submodule `[V, λ]_G(Δ_G^m)` for a generalized de la Vallée-Poussin weight
 `lam`. -/
-def geomStrongVpSubmodule (hlam : IsValleePoussinWeight lam) :
+@[expose] def geomStrongVpSubmodule (hlam : IsValleePoussinWeight lam) :
     Submodule GeometricComplex (ℕ → GeometricComplex) where
   carrier := {x | MemGeomStrongVp lam m x}
   zero_mem' := MemGeomStrongVp.zero lam m
@@ -365,7 +366,7 @@ theorem mem_geomStrongVpSubmodule_iff (hlam : IsValleePoussinWeight lam)
     x ∈ geomStrongVpSubmodule lam m hlam ↔ MemGeomStrongVp lam m x := Iff.rfl
 
 /-- Bundled `ℂ(G)`-submodule `(C, 1)_G(Δ_G^m)`. -/
-def geomCesaroSubmodule : Submodule GeometricComplex (ℕ → GeometricComplex) :=
+@[expose] def geomCesaroSubmodule : Submodule GeometricComplex (ℕ → GeometricComplex) :=
   geomVpSubmodule cesaroWeight m
 
 @[simp, grind =]
@@ -373,7 +374,7 @@ theorem mem_geomCesaroSubmodule_iff {x : ℕ → GeometricComplex} :
     x ∈ geomCesaroSubmodule m ↔ MemGeomCesaro m x := Iff.rfl
 
 /-- Bundled `ℂ(G)`-submodule `[C, 1]_G(Δ_G^m)`. -/
-def geomStrongCesaroSubmodule : Submodule GeometricComplex (ℕ → GeometricComplex) :=
+@[expose] def geomStrongCesaroSubmodule : Submodule GeometricComplex (ℕ → GeometricComplex) :=
   geomStrongVpSubmodule cesaroWeight m isValleePoussinWeight_cesaroWeight
 
 @[simp, grind =]
@@ -401,7 +402,7 @@ theorem memGeomCesaro_of_memGeomStrongCesaro {m : ℕ} {x : ℕ → GeometricCom
 
 /-- Right inverse `antiDiff m` of `seqDiffIter m`: given `y : ℕ → ℂ`, produces `z : ℕ → ℂ` with
 `z 0 = ... = z (m - 1) = 0` and `seqDiffIter m z = y`. -/
-def antiDiff : ℕ → (ℕ → ℂ) → (ℕ → ℂ)
+@[expose] def antiDiff : ℕ → (ℕ → ℂ) → (ℕ → ℂ)
   | 0, y => y
   | m + 1, y =>
     let w := antiDiff m y
@@ -437,7 +438,7 @@ theorem antiDiff_apply_zero_of_lt {m i : ℕ} (hi : i < m) (y : ℕ → ℂ) :
 
 /-- Auxiliary alternating sequence `k ↦ (-1)^k` lifted via `antiDiff m` to `ℂ(G)`, separating
 `(V, λ)_G(Δ_G^m)` from `[V, λ]_G(Δ_G^m)`. -/
-def altDiffWitness (m : ℕ) : ℕ → GeometricComplex :=
+@[expose] def altDiffWitness (m : ℕ) : ℕ → GeometricComplex :=
   fun k ↦ ofComplex (antiDiff m (fun j ↦ (-1 : ℂ) ^ j) k)
 
 /-- For any generalized de la Vallée-Poussin weight `lam`, `altDiffWitness m` belongs to

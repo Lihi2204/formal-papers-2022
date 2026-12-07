@@ -75,7 +75,7 @@ lemma adaptiveRedStep_def (S : TrafficSignal) (dtSlice : ℝ) (x : StateVec) :
     adaptiveRedStep S dtSlice x = min dtSlice
       ((phiAlpha S x - S.dEll) /
         ((S.vBar + (dtSlice / 2) * S.beta) * (1 + S.beta / S.alpha))) := by
-  rw [adaptiveRedStep]
+  have _ := S; rw [adaptiveRedStep]
 
 @[simp, grind =] lemma adaptiveRedStep_apply (S : TrafficSignal) (dtSlice : ℝ) (x : StateVec) :
     adaptiveRedStep S dtSlice x = min dtSlice
@@ -173,7 +173,7 @@ def ofGridFun {S : TrafficSignal} (G : SLGrid S) (U : ℕ → ℕ → ℝ) : Sli
 lemma toGridFun_ofGridFun {S : TrafficSignal} (G : SLGrid S) (U : ℕ → ℕ → ℝ) {i j : ℕ}
     (hi : i ≤ G.Nd) (hj : j ≤ G.Nv) :
     toGridFun G (ofGridFun G U) i j = U i j := by
-  simp [hi, hj]
+  have _ := G; simp [hi, hj]
 
 lemma ofGridFun_toGridFun {S : TrafficSignal} (G : SLGrid S) (U : SliceGrid G) :
     ofGridFun G (toGridFun G U) = U := by
@@ -182,15 +182,16 @@ lemma ofGridFun_toGridFun {S : TrafficSignal} (G : SLGrid S) (U : SliceGrid G) :
 
 lemma dCoord_gridState {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) :
     dCoord (G.gridState i j) = G.gridPos i := by
-  rw [SLGrid.gridState_apply, dCoord_stateVec]
+  rw [SLGrid.gridState_apply G, dCoord_stateVec]
 
 lemma vCoord_gridState {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) :
     vCoord (G.gridState i j) = G.gridVel j := by
-  rw [SLGrid.gridState_apply, vCoord_stateVec]
+  rw [SLGrid.gridState_apply G, vCoord_stateVec]
 
 lemma dist_sliceGrid_le_iff {S : TrafficSignal} (G : SLGrid S) {U V : SliceGrid G} {C : ℝ}
     (hC : 0 ≤ C) :
     dist U V ≤ C ↔ ∀ p, |U p - V p| ≤ C := by
+  have _ := (U : SliceGrid G)
   simpa [Real.dist_eq] using (dist_pi_le_iff (f := U) (g := V) hC)
 
 lemma dist_sliceGrid_le_iff_toGridFun {S : TrafficSignal} (G : SLGrid S) {U V : SliceGrid G}
@@ -653,7 +654,7 @@ theorem stage2RedSweep_zero {S : TrafficSignal} (G : SLGrid S) {tY dtSlice : ℝ
     (hdt : 0 < dtSlice) (hdt_le : dtSlice ≤ G.dt) (tEnd : ℝ) (htEnd : tEnd ≤ tG S tY)
     (Q_grid : ℕ → ℕ → ℝ) {Q_int : StateVec → ℝ} (hm : ∃ m, ∀ x, m ≤ Q_int x) :
     stage2RedSweep G hdt hdt_le tEnd htEnd Q_grid hm 0 = ofGridFun G Q_grid := by
-  rw [stage2RedSweep]
+  have _ := G; rw [stage2RedSweep]
 
 theorem stage2RedSweep_succ {S : TrafficSignal} (G : SLGrid S) {tY dtSlice : ℝ}
     (hdt : 0 < dtSlice) (hdt_le : dtSlice ≤ G.dt) (tEnd : ℝ) (htEnd : tEnd ≤ tG S tY)

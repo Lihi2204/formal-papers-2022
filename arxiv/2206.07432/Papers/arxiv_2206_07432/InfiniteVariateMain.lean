@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2206_07432.InfiniteVariateEmbedding
 
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Papers.arxiv_2206_07432.CompactOperator
 
 /-!
 # Unconditional Infinite-Variate Compactness Characterization (Theorem `InfDimThm`)
@@ -30,7 +31,9 @@ assumption `∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ, 
 * `subsetInclInfiniteVariateCLM`, `norm_subsetInclInfiniteVariateCLM_le`,
   `subsetInclInfiniteVariateCLM_apply`
 * `bddAbove_of_forall_memLp_infiniteVariateSpace`,
+  `infiniteVariateToDirectSum`,
   `forall_memLp_infiniteVariateSpace_iff_bddAbove`,
+  `rkhsToL2CLM_infiniteVariateSpace_eq_directSum`,
   `rkhsToL2CLM_infiniteVariateSpace_eq`
 * `isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_tendsto_cofinite`,
   `isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_tendsto_atTop_enum`,
@@ -40,7 +43,7 @@ assumption `∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ, 
 ## Source correspondence
 
 * `CompactEmbedding3.tex` (`arXiv:2206.07432v1`):
-  - Section 2, `\label{InfDim}` and `\label{InfDimThm}` (lines 553–636): automatic boundedness
+  - Section 2, Theorem 2.1 (lines 553–636): automatic boundedness
     of `(γ_u ‖S‖^{2|u|})_{u ∈ U_γ}` from continuity of
     $S_\gamma : H_\gamma \to L^2(\mathcal{X}, \mu^{\mathbb{N}})$, and full characterization of
     compactness of `rkhsToL2CLM hL2_γ`.
@@ -53,7 +56,7 @@ noncomputable section
 namespace Papers.arxiv_2206_07432
 
 open Bornology ContinuousLinearMap Filter MeasureTheory RKHS Set TopologicalSpace UniformSpace
-open scoped ENNReal InnerProductSpace Topology
+open scoped ENNReal InnerProductSpace Topology lp
 
 section InfiniteVariateMain
 
@@ -314,26 +317,15 @@ theorem subsetInclInfiniteVariateCLM_apply (γ : Finset ℕ → ℝ) (u : active
 /-! ### 2. Automatic Boundedness and Equivalence with $L^2(\mathcal{X},
   \mu^{\mathbb{N}})$ Embedding -/
 
-omit [Nonempty Ω] [IsProbabilityMeasure μ] in
-private lemma measurePreserving_infiniteDomain_val (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
-    (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ) :
-    MeasurePreserving (Subtype.val : infiniteDomain (scalarKernel H) γ → (ℕ → Ω))
-      (infiniteDomainMeasure (scalarKernel H) γ μ) (infiniteProductMeasure μ) := by
-  refine ⟨measurable_subtype_coe, ?_⟩
-  rw [infiniteDomainMeasure_def, (MeasurableEmbedding.subtype_coe hX_meas).map_comap,
-    Subtype.range_coe, Measure.restrict_eq_self_of_ae_mem hX_ae]
-
 private lemma norm_rkhsToL2CLM_subsetInclInfiniteVariateCLM
     (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
     (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
     (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
       MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ))
     (u : activeSubsets γ) (f : SubsetSpace (posSemidef_scalarKernel (H := H)) u.1) :
     ‖rkhsToL2CLM hL2_γ (subsetInclInfiniteVariateCLM (H := H) γ u f)‖ =
       ‖Real.sqrt (γ u.1) • subsetToInfiniteL2CLM hL2 u.1 f‖ := by
-  let hmp := measurePreserving_infiniteDomain_val (H := H) γ hX_meas hX_ae
+  let hmp := measurePreserving_infiniteDomain_coe (H := H) γ hX_ae
   let z : Lp ℝ 2 (infiniteProductMeasure μ) :=
     Real.sqrt (γ u.1) • subsetToInfiniteL2CLM hL2 u.1 f
   have heq :
@@ -359,7 +351,6 @@ from the standing $L^2(\mathcal{X}, \mu^{\mathbb{N}})$ embedding assumption on
 `InfiniteVariateSpace`. -/
 theorem bddAbove_of_forall_memLp_infiniteVariateSpace
     (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
     (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
     (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
       MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ)) :
@@ -373,7 +364,7 @@ theorem bddAbove_of_forall_memLp_infiniteVariateSpace
     have hnorm_eq :
         ‖rkhsToL2CLM hL2_γ (subsetInclInfiniteVariateCLM (H := H) γ u f)‖ ^ 2 =
           γ u.1 * ‖subsetToInfiniteL2CLM hL2 u.1 f‖ ^ 2 := by
-      rw [norm_rkhsToL2CLM_subsetInclInfiniteVariateCLM hL2 γ hX_meas hX_ae hL2_γ u f,
+      rw [norm_rkhsToL2CLM_subsetInclInfiniteVariateCLM hL2 γ hX_ae hL2_γ u f,
         norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt hu.le]
     have hnorm_le :
         ‖rkhsToL2CLM hL2_γ (subsetInclInfiniteVariateCLM (H := H) γ u f)‖ ^ 2 ≤
@@ -416,45 +407,244 @@ theorem bddAbove_of_forall_memLp_infiniteVariateSpace
     rw [hnorm0, zero_pow hexp0, mul_zero]
     positivity
 
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+private noncomputable def directSumFeatureLocal (γ : Finset ℕ → ℝ)
+    (x : infiniteDomain (scalarKernel H) γ) : HDirectSum γ H :=
+  ⟨fun u : activeSubsets γ ↦
+      Real.sqrt (γ u.1) • RKHS.kerFun (SubsetSpace (posSemidef_scalarKernel (H := H)) u.1) x.1 1,
+    memℓp_gen (by
+      have hsumm : Summable fun u : activeSubsets γ ↦
+          γ u.1 * subsetKernel (scalarKernel H) u.1 x.1 x.1 :=
+        mem_infiniteDomain_iff.mp x.2
+      refine hsumm.congr fun u ↦ ?_
+      have hu : 0 < γ u.1 := mem_activeSubsets_iff.mp u.2
+      rw [ENNReal.toReal_ofNat, Real.rpow_two, norm_smul, Real.norm_of_nonneg
+        (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt hu.le, norm_kerFun_one_sq,
+        scalarKernel_subsetSpace])⟩
+
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+private lemma inner_directSumFeatureLocal (γ : Finset ℕ → ℝ) (ξ : HDirectSum γ H)
+    (x : infiniteDomain (scalarKernel H) γ) :
+    ⟪ξ, directSumFeatureLocal γ x⟫_ℝ = ∑' u : activeSubsets γ, Real.sqrt (γ u.1) * (ξ u) x.1 := by
+  rw [lp.inner_eq_tsum]
+  refine tsum_congr fun u ↦ ?_
+  have h : (directSumFeatureLocal (H := H) γ x) u =
+      Real.sqrt (γ u.1) •
+        RKHS.kerFun (SubsetSpace (posSemidef_scalarKernel (H := H)) u.1) x.1 1 := rfl
+  rw [h, real_inner_smul_right, inner_kerFun_one]
+
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+private lemma inner_directSumFeatureLocal_self (γ : Finset ℕ → ℝ)
+    (x y : infiniteDomain (scalarKernel H) γ) :
+    ⟪directSumFeatureLocal (H := H) γ x, directSumFeatureLocal (H := H) γ y⟫_ℝ =
+      infiniteKernel (scalarKernel H) γ x y := by
+  rw [inner_directSumFeatureLocal, infiniteKernel_def]
+  refine tsum_congr fun u ↦ ?_
+  have h : (directSumFeatureLocal (H := H) γ x) u =
+      Real.sqrt (γ u.1) •
+        RKHS.kerFun (SubsetSpace (posSemidef_scalarKernel (H := H)) u.1) x.1 1 := rfl
+  have hu : 0 < γ u.1 := mem_activeSubsets_iff.mp u.2
+  rw [h, RKHS.coe_smul, Pi.smul_apply, smul_eq_mul, kerFun_one_apply, scalarKernel_subsetSpace,
+    subsetKernel_symm (posSemidef_scalarKernel (H := H)) u.1 y.1 x.1, ← mul_assoc,
+    Real.mul_self_sqrt hu.le]
+
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+private lemma norm_linearCombination_directSumFeatureLocal_eq (γ : Finset ℕ → ℝ)
+    (l : infiniteDomain (scalarKernel H) γ →₀ ℝ) :
+    ‖Finsupp.linearCombination ℝ (directSumFeatureLocal (H := H) γ) l‖ =
+      ‖Finsupp.linearCombination ℝ
+        (fun x : infiniteDomain (scalarKernel H) γ ↦
+          RKHS.kerFun (InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ) x 1) l‖ := by
+  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+  rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
+    Finsupp.linearCombination_apply, Finsupp.linearCombination_apply]
+  simp_rw [Finsupp.sum.eq_1, sum_inner, inner_sum]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  rw [real_inner_smul_left, real_inner_smul_right, real_inner_smul_left, real_inner_smul_right,
+    inner_directSumFeatureLocal_self, inner_kerFun_one, kerFun_one_apply,
+    scalarKernel_infiniteVariateSpace]
+  have hsymm : infiniteKernel (scalarKernel H) γ y x = infiniteKernel (scalarKernel H) γ x y := by
+    simpa only [star_trivial] using
+      (posSemidef_infiniteKernel (posSemidef_scalarKernel (H := H)) γ).isHermitian.apply x y
+  rw [hsymm]
+
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+/-- Canonical isometric linear embedding of `InfiniteVariateSpace` into the orthogonal direct sum
+`HDirectSum γ H` (without requiring injectivity of the univariate embedding `rkhsToL2CLM hL2`). -/
+noncomputable def infiniteVariateToDirectSum (γ : Finset ℕ → ℝ) :
+    InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ →ₗᵢ[ℝ] HDirectSum γ H :=
+  let e : (infiniteDomain (scalarKernel H) γ →₀ ℝ) →ₗ[ℝ]
+      InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ :=
+    Finsupp.linearCombination ℝ fun x : infiniteDomain (scalarKernel H) γ ↦
+      RKHS.kerFun (InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ) x 1
+  let f : (infiniteDomain (scalarKernel H) γ →₀ ℝ) →ₗ[ℝ] HDirectSum γ H :=
+    Finsupp.linearCombination ℝ (directSumFeatureLocal (H := H) γ)
+  have hdense : DenseRange e := denseRange_linearCombination_kerFun_infiniteVariateSpace γ
+  have hbound : ∃ C, ∀ l, ‖f l‖ ≤ C * ‖e l‖ :=
+    ⟨1, fun l ↦ by rw [one_mul, norm_linearCombination_directSumFeatureLocal_eq]⟩
+  LinearIsometry.mk (f.extendOfNorm e).toLinearMap fun v ↦ by
+    refine hdense.induction_on v
+      (isClosed_eq (f.extendOfNorm e).continuous.norm continuous_norm) fun l ↦ ?_
+    calc
+      ‖f.extendOfNorm e (e l)‖ = ‖f l‖ := congrArg norm (LinearMap.extendOfNorm_eq hdense hbound l)
+      _ = ‖e l‖ := norm_linearCombination_directSumFeatureLocal_eq γ l
+
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+private lemma infiniteVariateToDirectSum_kerFun (γ : Finset ℕ → ℝ)
+    (x : infiniteDomain (scalarKernel H) γ) :
+    infiniteVariateToDirectSum (H := H) γ
+        (RKHS.kerFun (InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ) x 1) =
+      directSumFeatureLocal (H := H) γ x := by
+  have hbound : ∃ C, ∀ l,
+      ‖Finsupp.linearCombination ℝ (directSumFeatureLocal (H := H) γ) l‖ ≤
+        C * ‖Finsupp.linearCombination ℝ
+          (fun y : infiniteDomain (scalarKernel H) γ ↦
+            RKHS.kerFun (InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ) y 1) l‖ :=
+    ⟨1, fun l ↦ by rw [one_mul, norm_linearCombination_directSumFeatureLocal_eq]⟩
+  have happ := LinearMap.extendOfNorm_eq
+    (denseRange_linearCombination_kerFun_infiniteVariateSpace (H := H) γ) hbound
+    (Finsupp.single x 1)
+  simpa only [infiniteVariateToDirectSum, LinearIsometry.coe_mk, LinearMap.coe_mk,
+    AddHom.coe_mk, ContinuousLinearMap.coe_coe, Finsupp.linearCombination_single, one_smul]
+    using happ
+
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+/-- Action of `infiniteVariateToDirectSum` on kernel sections `RKHS.kerFun`. -/
+theorem infiniteVariateToDirectSum_apply_kerFun (γ : Finset ℕ → ℝ)
+    (x : infiniteDomain (scalarKernel H) γ) (u : activeSubsets γ) :
+    infiniteVariateToDirectSum (H := H) γ
+        (RKHS.kerFun (InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ) x 1) u =
+      Real.sqrt (γ u.1) •
+        RKHS.kerFun (SubsetSpace (posSemidef_scalarKernel (H := H)) u.1) x.1 1 := by
+  rw [infiniteVariateToDirectSum_kerFun]
+  rfl
+
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+private lemma infiniteVariateSpace_apply_eq_tsum_directSum (γ : Finset ℕ → ℝ)
+    (f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ)
+    (x : infiniteDomain (scalarKernel H) γ) :
+    f x = ∑' u : activeSubsets γ,
+      Real.sqrt (γ u.1) * (infiniteVariateToDirectSum (H := H) γ f u) x.1 := by
+  rw [← inner_kerFun_one f x, ← (infiniteVariateToDirectSum (H := H) γ).inner_map_map,
+    infiniteVariateToDirectSum_kerFun, inner_directSumFeatureLocal]
+
+omit [Nonempty Ω] [MeasurableSpace Ω] [IsProbabilityMeasure μ] in
+private lemma infiniteVariateToSubsetAdjCLM_eq_coord (γ : Finset ℕ → ℝ) (u : activeSubsets γ)
+    (f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ) :
+    infiniteVariateToSubsetAdjCLM (H := H) γ u f =
+      (infiniteVariateToDirectSum (H := H) γ f) u := by
+  let proj : HDirectSum γ H →L[ℝ] SubsetSpace (posSemidef_scalarKernel (H := H)) u.1 :=
+    LinearMap.mkContinuous
+      { toFun := fun ξ ↦ ξ u
+        map_add' := fun ξ₁ ξ₂ ↦ by rw [lp.coeFn_add, Pi.add_apply]
+        map_smul' := fun c ξ ↦ by simp [lp.coeFn_smul] }
+      1 fun ξ ↦ by
+        rw [one_mul]
+        exact lp.norm_apply_le_norm (by norm_num) ξ u
+  let R : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ →L[ℝ]
+      SubsetSpace (posSemidef_scalarKernel (H := H)) u.1 :=
+    proj ∘L (infiniteVariateToDirectSum (H := H) γ).toContinuousLinearMap
+  change infiniteVariateToSubsetAdjCLM (H := H) γ u f = R f
+  have hdense := denseRange_linearCombination_kerFun_infiniteVariateSpace (H := H) γ
+  refine hdense.induction_on f
+    (isClosed_eq (infiniteVariateToSubsetAdjCLM (H := H) γ u).continuous R.continuous) fun l ↦ ?_
+  rw [Finsupp.linearCombination_apply, Finsupp.sum.eq_1, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [map_smul, map_smul, infiniteVariateToSubsetAdjCLM_kerFun]
+  dsimp only [R, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, proj,
+    LinearMap.mkContinuous_apply, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [infiniteVariateToDirectSum_kerFun]
+  rfl
+
+private lemma coeFn_directSum_infiniteVariateToDirectSum
+    (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ) (γ : Finset ℕ → ℝ)
+    (hbdd : BddAbove (range fun u : activeSubsets γ ↦ γ u.1 * ‖rkhsToL2CLM hL2‖ ^ (2 * u.1.card)))
+    (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
+    (f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ) :
+    ((lpInfiniteProdEquivDomain γ hX_ae
+        (directSumToInfiniteL2CLM hL2 hA γ hbdd (infiniteVariateToDirectSum (H := H) γ f)) :
+        Lp ℝ 2 (infiniteDomainMeasure (scalarKernel H) γ μ)) :
+      infiniteDomain (scalarKernel H) γ → ℝ) =ᵐ[infiniteDomainMeasure (scalarKernel H) γ μ] ⇑f := by
+  let hmp := measurePreserving_infiniteDomain_coe (H := H) γ hX_ae
+  let y := directSumToInfiniteL2CLM hL2 hA γ hbdd (infiniteVariateToDirectSum (H := H) γ f)
+  have h1 := Lp.coeFn_compMeasurePreserving y hmp
+  have h2 := hmp.quasiMeasurePreserving.ae (coeFn_directSumToInfiniteL2CLM hL2 hA γ hbdd
+    (infiniteVariateToDirectSum (H := H) γ f))
+  filter_upwards [h1, h2] with x hx1 hx2
+  change ((lpInfiniteProdEquivDomain γ hX_ae y :
+      Lp ℝ 2 (infiniteDomainMeasure (scalarKernel H) γ μ)) :
+    infiniteDomain (scalarKernel H) γ → ℝ) x = f x
+  have heq :
+      lpInfiniteProdEquivDomain γ hX_ae y =
+        Lp.compMeasurePreserving Subtype.val hmp y :=
+    lpInfiniteProdEquivDomain_apply γ hX_ae y
+  rw [heq, hx1, Function.comp_apply, hx2 x.2,
+    infiniteVariateSpace_apply_eq_tsum_directSum γ f x]
+
 /-- Exact equivalence between pointwise $L^2(\mathcal{X}, \mu^{\mathbb{N}})$ membership of all
 functions in `InfiniteVariateSpace` and boundedness of
 `(γ u * ‖rkhsToL2CLM hL2‖ ^ (2 * u.card))_{u ∈ activeSubsets γ}`. -/
 theorem forall_memLp_infiniteVariateSpace_iff_bddAbove
-    (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ)
-    (hS_inj : Function.Injective (rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
+    (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ) (γ : Finset ℕ → ℝ)
     (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ) :
     (∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
         MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ)) ↔
       BddAbove (range fun u : activeSubsets γ ↦
         γ u.1 * ‖rkhsToL2CLM hL2‖ ^ (2 * u.1.card)) := by
   refine ⟨fun hL2_γ ↦
-    bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_meas hX_ae hL2_γ,
+    bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_ae hL2_γ,
     fun hbdd f ↦ ?_⟩
-  exact (Lp.memLp (infiniteVariateToDomainL2CLM hL2 hA hS_inj γ hbdd hX_meas hX_ae f)).ae_eq
-    (coeFn_infiniteVariateToDomainL2CLM hL2 hA hS_inj γ hbdd hX_meas hX_ae f)
+  exact (Lp.memLp (lpInfiniteProdEquivDomain γ hX_ae
+    (directSumToInfiniteL2CLM hL2 hA γ hbdd (infiniteVariateToDirectSum (H := H) γ f)))).ae_eq
+    (coeFn_directSum_infiniteVariateToDirectSum hL2 hA γ hbdd hX_ae f)
+
+/-- Canonical factorization of the closed-graph embedding `rkhsToL2CLM hL2_γ` through
+`directSumToInfiniteL2CLM`, without requiring injectivity of `rkhsToL2CLM hL2`. -/
+theorem rkhsToL2CLM_infiniteVariateSpace_eq_directSum
+    (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ) (γ : Finset ℕ → ℝ)
+    (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
+    (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
+      MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ)) :
+    rkhsToL2CLM hL2_γ =
+      (lpInfiniteProdEquivDomain γ hX_ae).toLinearIsometry.toContinuousLinearMap ∘L
+        directSumToInfiniteL2CLM hL2 hA γ
+          (bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_ae hL2_γ) ∘L
+        (infiniteVariateToDirectSum (H := H) γ).toContinuousLinearMap := by
+  ext f : 1
+  refine Lp.ext ?_
+  let hbdd := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_ae hL2_γ
+  filter_upwards [coeFn_rkhsToL2CLM hL2_γ f,
+    coeFn_directSum_infiniteVariateToDirectSum hL2 hA γ hbdd hX_ae f] with x hx1 hx2
+  exact hx1.trans hx2.symm
 
 /-- Canonical identification between the closed-graph embedding `rkhsToL2CLM hL2_γ` and
 `infiniteVariateToDomainL2CLM`. -/
 theorem rkhsToL2CLM_infiniteVariateSpace_eq
     (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ)
     (hS_inj : Function.Injective (rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
     (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
     (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
       MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ)) :
     rkhsToL2CLM hL2_γ =
       infiniteVariateToDomainL2CLM hL2 hA hS_inj γ
-        (bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_meas hX_ae hL2_γ)
-        hX_meas hX_ae := by
+        (bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_ae hL2_γ)
+        hX_ae := by
   ext f : 1
   refine Lp.ext ?_
-  let hbdd := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_meas hX_ae hL2_γ
+  let hbdd := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_ae hL2_γ
   filter_upwards [coeFn_rkhsToL2CLM hL2_γ f,
-    coeFn_infiniteVariateToDomainL2CLM hL2 hA hS_inj γ hbdd hX_meas hX_ae f] with x hx1 hx2
+    coeFn_infiniteVariateToDomainL2CLM hL2 hA hS_inj γ hbdd hX_ae f] with x hx1 hx2
   exact hx1.trans hx2.symm
 
 /-! ### 3. Unconditional Main Theorem `InfDimThm` on `rkhsToL2CLM hL2_γ` -/
+
+private lemma tendsto_atTop_cofinite_of_injective {α : Type*} (u : ℕ → α)
+    (hu : Function.Injective u) : Tendsto u atTop Filter.cofinite := by
+  rw [tendsto_def]
+  intro s hs
+  rw [← Nat.cofinite_eq_atTop, mem_cofinite, ← preimage_compl]
+  exact (mem_cofinite.mp hs).preimage hu.injOn
 
 /-- **Cofinite compactness criterion for `rkhsToL2CLM hL2_γ` (Theorem `InfDimThm` of
 `arXiv:2206.07432v1`)**: without any auxiliary boundedness assumption, `rkhsToL2CLM hL2_γ` is
@@ -462,28 +652,111 @@ compact if and only if `u ↦ γ u * ‖rkhsToL2CLM hL2‖ ^ (2 * u.card)` tends
 `Filter.cofinite`. -/
 theorem isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_tendsto_cofinite
     (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ)
-    (hS : IsCompactOperator ⇑(rkhsToL2CLM hL2))
-    (hS_inj : Function.Injective (rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
+    (hS : IsCompactOperator ⇑(rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
     (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
     (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
       MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ)) :
     IsCompactOperator ⇑(rkhsToL2CLM hL2_γ) ↔
       Tendsto (fun u : activeSubsets γ ↦ γ u.1 * ‖rkhsToL2CLM hL2‖ ^ (2 * u.1.card))
         Filter.cofinite (𝓝 0) := by
-  let hbdd := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_meas hX_ae hL2_γ
-  rw [rkhsToL2CLM_infiniteVariateSpace_eq hL2 hA hS_inj γ hX_meas hX_ae hL2_γ]
-  exact isCompactOperator_infiniteVariateToDomainL2CLM_iff_tendsto_cofinite
-    hL2 hA hS hS_inj γ hbdd hX_meas hX_ae
+  let hbdd := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_ae hL2_γ
+  constructor
+  · intro hcpt
+    by_contra hnot
+    have hnot' :
+        ¬ ∀ ε > 0,
+          {u : activeSubsets γ |
+            ¬ dist (γ u.1 * ‖rkhsToL2CLM hL2‖ ^ (2 * u.1.card)) 0 < ε}.Finite := by
+      simpa only [Metric.tendsto_nhds, Filter.Eventually, mem_cofinite, Set.compl_ofPred] using hnot
+    push Not at hnot'
+    obtain ⟨ε, hε, hinf⟩ := hnot'
+    let U₀ : Set (activeSubsets γ) :=
+      {u : activeSubsets γ | ε ≤ γ u.1 * ‖rkhsToL2CLM hL2‖ ^ (2 * u.1.card)}
+    have hU₀ : U₀.Infinite := hinf.mono fun u hu ↦ by
+      have hu_pos : 0 < γ u.1 := mem_activeSubsets_iff.mp u.2
+      have hnonneg : 0 ≤ γ u.1 * ‖rkhsToL2CLM hL2‖ ^ (2 * u.1.card) :=
+        mul_nonneg hu_pos.le (pow_nonneg (norm_nonneg _) _)
+      rwa [Set.mem_ofPred_eq, Real.dist_eq, sub_zero, abs_of_nonneg hnonneg] at hu
+    let ψ : ℕ ↪ U₀ := Set.Infinite.natEmbedding U₀ hU₀
+    let u : ℕ → activeSubsets γ := fun n ↦ (ψ n).1
+    have hu_inj : Function.Injective u := Subtype.val_injective.comp ψ.injective
+    have hex_vec : ∀ n : ℕ,
+        ∃ f : SubsetSpace (posSemidef_scalarKernel (H := H)) (u n).1,
+          ‖f‖ = 1 ∧ (1 / 2 : ℝ) * ‖rkhsToL2CLM hL2‖ ^ (2 * (u n).1.card) <
+            ‖subsetToInfiniteL2CLM hL2 (u n).1 f‖ ^ 2 := by
+      intro n
+      refine exists_norm_sq_subsetToInfiniteL2CLM_gt hL2 (u n).1 ?_
+      by_cases hcard : (u n).1 = ∅
+      · exact Or.inr hcard
+      · refine Or.inl ?_
+        have hge : ε ≤ γ (u n).1 * ‖rkhsToL2CLM hL2‖ ^ (2 * (u n).1.card) := (ψ n).2
+        by_contra hnorm0
+        have h0 : ‖rkhsToL2CLM hL2‖ = 0 := le_antisymm (not_lt.mp hnorm0) (norm_nonneg _)
+        have hexp0 : 2 * (u n).1.card ≠ 0 :=
+          fun h0' ↦ hcard (Finset.card_eq_zero.mp (by omega))
+        rw [h0, zero_pow hexp0, mul_zero] at hge
+        linarith
+    choose f hf_norm hf_gt using hex_vec
+    let e : ℕ → InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ :=
+      fun n ↦ subsetInclInfiniteVariateCLM (H := H) γ (u n) (f n)
+    have he_weak : TendstoWeakZero e := by
+      rw [tendstoWeakZero_iff_forall_inner]
+      intro g
+      have hsumm : Summable fun w : activeSubsets γ ↦
+          ‖(infiniteVariateToDirectSum (H := H) γ g) w‖ ^ 2 := by
+        have hlp := (lp.memℓp (infiniteVariateToDirectSum (H := H) γ g)).summable
+          (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+        simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using hlp
+      have hcomp :
+          Tendsto (fun n ↦ ‖(infiniteVariateToDirectSum (H := H) γ g) (u n)‖ ^ 2) atTop (𝓝 0) :=
+        hsumm.tendsto_cofinite_zero.comp (tendsto_atTop_cofinite_of_injective u hu_inj)
+      have hnorm_sq : Tendsto (fun n ↦ ‖⟪e n, g⟫_ℝ‖ ^ 2) atTop (𝓝 0) := by
+        refine squeeze_zero (fun _ ↦ sq_nonneg _) (fun n ↦ ?_) hcomp
+        have hle : |⟪e n, g⟫_ℝ| ≤ ‖(infiniteVariateToDirectSum (H := H) γ g) (u n)‖ := by
+          dsimp only [e]
+          rw [subsetInclInfiniteVariateCLM, ContinuousLinearMap.adjoint_inner_left,
+            infiniteVariateToSubsetAdjCLM_eq_coord]
+          calc
+            |⟪f n, (infiniteVariateToDirectSum (H := H) γ g) (u n)⟫_ℝ|
+              ≤ ‖f n‖ * ‖(infiniteVariateToDirectSum (H := H) γ g) (u n)‖ :=
+                abs_real_inner_le_norm _ _
+            _ = ‖(infiniteVariateToDirectSum (H := H) γ g) (u n)‖ := by rw [hf_norm n, one_mul]
+        simpa only [Real.norm_eq_abs, sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hle 2
+      have hlim_norm : Tendsto (fun n ↦ ‖⟪e n, g⟫_ℝ‖) atTop (𝓝 0) := by
+        have hsq := Real.continuous_sqrt.tendsto 0 |>.comp hnorm_sq
+        simpa only [Function.comp_def, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using hsq
+      exact tendsto_zero_iff_norm_tendsto_zero.mpr hlim_norm
+    have hlim : Tendsto (fun n ↦ rkhsToL2CLM hL2_γ (e n)) atTop (𝓝 0) :=
+      (isCompactOperator_iff_forall_tendstoWeakZero.mp hcpt) e he_weak
+    have hsq_lim : Tendsto (fun n ↦ ‖rkhsToL2CLM hL2_γ (e n)‖ ^ 2) atTop (𝓝 0) := by
+      simpa using (tendsto_zero_iff_norm_tendsto_zero.mp hlim).pow 2
+    obtain ⟨n, hn⟩ := (hsq_lim.eventually (gt_mem_nhds (half_pos hε))).exists
+    have hge : (1 / 2 : ℝ) * ε < ‖rkhsToL2CLM hL2_γ (e n)‖ ^ 2 := by
+      dsimp only [e]
+      have hun_pos : 0 < γ (u n).1 := mem_activeSubsets_iff.mp (u n).2
+      rw [norm_rkhsToL2CLM_subsetInclInfiniteVariateCLM hL2 γ hX_ae hL2_γ (u n) (f n),
+        norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt hun_pos.le]
+      calc
+        (1 / 2 : ℝ) * ε ≤ (1 / 2 : ℝ) * (γ (u n).1 * ‖rkhsToL2CLM hL2‖ ^ (2 * (u n).1.card)) :=
+          mul_le_mul_of_nonneg_left (ψ n).2 (by norm_num)
+        _ = γ (u n).1 * ((1 / 2 : ℝ) * ‖rkhsToL2CLM hL2‖ ^ (2 * (u n).1.card)) := by ring
+        _ < γ (u n).1 * ‖subsetToInfiniteL2CLM hL2 (u n).1 (f n)‖ ^ 2 :=
+          mul_lt_mul_of_pos_left (hf_gt n) hun_pos
+    linarith
+  · intro htend
+    have hcpt_ds : IsCompactOperator ⇑(directSumToInfiniteL2CLM hL2 hA γ hbdd) :=
+      (isCompactOperator_directSumToInfiniteL2CLM_iff_tendsto_cofinite hL2 hA hS γ hbdd).mpr htend
+    rw [rkhsToL2CLM_infiniteVariateSpace_eq_directSum hL2 hA γ hX_ae hL2_γ]
+    exact (hcpt_ds.comp_clm
+      (infiniteVariateToDirectSum (H := H) γ).toContinuousLinearMap).clm_comp
+      (lpInfiniteProdEquivDomain γ hX_ae).toLinearIsometry.toContinuousLinearMap
 
 /-- **Sequential compactness criterion for `rkhsToL2CLM hL2_γ` along an enumeration of
 $\mathcal{U}_\gamma$**: for any bijection `e : ℕ ≃ activeSubsets γ`, `rkhsToL2CLM hL2_γ` is
 compact if and only if `γ (e j) * ‖rkhsToL2CLM hL2‖ ^ (2 * (e j).card) → 0` as `j → ∞`. -/
 theorem isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_tendsto_atTop_enum
     (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ)
-    (hS : IsCompactOperator ⇑(rkhsToL2CLM hL2))
-    (hS_inj : Function.Injective (rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
+    (hS : IsCompactOperator ⇑(rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
     (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
     (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
       MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ))
@@ -491,10 +764,32 @@ theorem isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_tendsto_atTop_enu
     IsCompactOperator ⇑(rkhsToL2CLM hL2_γ) ↔
       Tendsto (fun j : ℕ ↦ γ (e j).1 * ‖rkhsToL2CLM hL2‖ ^ (2 * (e j).1.card))
         atTop (𝓝 0) := by
-  let hbdd := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_meas hX_ae hL2_γ
-  rw [rkhsToL2CLM_infiniteVariateSpace_eq hL2 hA hS_inj γ hX_meas hX_ae hL2_γ]
-  exact isCompactOperator_infiniteVariateToDomainL2CLM_iff_tendsto_atTop_enum
-    hL2 hA hS hS_inj γ hbdd hX_meas hX_ae e
+  rw [isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_tendsto_cofinite
+    hL2 hA hS γ hX_ae hL2_γ, ← Nat.cofinite_eq_atTop]
+  have hmap : Filter.map e Filter.cofinite = Filter.cofinite := by
+    ext s
+    simp only [mem_map, mem_cofinite, ← preimage_compl]
+    exact ⟨fun hs ↦ by simpa [preimage_preimage] using hs.preimage e.symm.injective.injOn,
+      fun hs ↦ hs.preimage e.injective.injOn⟩
+  rw [← hmap, tendsto_map'_iff]
+  rfl
+
+private lemma tendsto_atTop_zero_iff_limsup_eq_zero_local {a : ℕ → ℝ}
+    (ha_nonneg : ∀ j : ℕ, 0 ≤ a j) (ha_bdd : BddAbove (range a)) :
+    Tendsto a atTop (𝓝 0) ↔ Filter.limsup a atTop = 0 := by
+  obtain ⟨M, hM⟩ := ha_bdd
+  have hbdd_above : IsBoundedUnder (· ≤ ·) atTop a :=
+    show ∃ b : ℝ, ∀ᶠ j in atTop, a j ≤ b from ⟨M, Eventually.of_forall fun j ↦ hM ⟨j, rfl⟩⟩
+  have hbdd_below : IsBoundedUnder (· ≥ ·) atTop a :=
+    show ∃ b : ℝ, ∀ᶠ j in atTop, b ≤ a j from ⟨0, Eventually.of_forall ha_nonneg⟩
+  refine ⟨fun h ↦ h.limsup_eq, fun hsup ↦ ?_⟩
+  have hle : Filter.liminf a atTop ≤ Filter.limsup a atTop :=
+    Filter.liminf_le_limsup hbdd_above hbdd_below
+  have hge : 0 ≤ Filter.liminf a atTop :=
+    Filter.le_liminf_of_le (isCoboundedUnder_ge_of_le atTop (x := M)
+      fun j : ℕ ↦ hM (⟨j, rfl⟩ : a j ∈ range a)) (Eventually.of_forall ha_nonneg)
+  have hinf0 : Filter.liminf a atTop = 0 := le_antisymm (hsup ▸ hle) hge
+  exact tendsto_of_liminf_eq_limsup hinf0 hsup hbdd_above hbdd_below
 
 /-- **Main infinite-variate compactness theorem (Theorem `InfDimThm` of `arXiv:2206.07432v1`)**:
 when the univariate embedding `rkhsToL2CLM hL2` is compact, for any enumeration
@@ -503,9 +798,7 @@ embedding `rkhsToL2CLM hL2_γ` is compact if and only if
 `Filter.limsup (fun j ↦ γ (e j) * ‖rkhsToL2CLM hL2‖ ^ (2 * (e j).card)) atTop = 0`. -/
 theorem isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_limsup_eq_zero
     (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ)
-    (hS : IsCompactOperator ⇑(rkhsToL2CLM hL2))
-    (hS_inj : Function.Injective (rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
+    (hS : IsCompactOperator ⇑(rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
     (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
     (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
       MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ))
@@ -513,18 +806,20 @@ theorem isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_limsup_eq_zero
     IsCompactOperator ⇑(rkhsToL2CLM hL2_γ) ↔
       Filter.limsup (fun j : ℕ ↦ γ (e j).1 * ‖rkhsToL2CLM hL2‖ ^ (2 * (e j).1.card))
         atTop = 0 := by
-  let hbdd := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_meas hX_ae hL2_γ
-  rw [rkhsToL2CLM_infiniteVariateSpace_eq hL2 hA hS_inj γ hX_meas hX_ae hL2_γ]
-  exact isCompactOperator_infiniteVariateToDomainL2CLM_iff_limsup_eq_zero
-    hL2 hA hS hS_inj γ hbdd hX_meas hX_ae e
+  rw [isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_tendsto_atTop_enum
+    hL2 hA hS γ hX_ae hL2_γ e]
+  refine tendsto_atTop_zero_iff_limsup_eq_zero_local
+    (fun j ↦ by
+      have hej : 0 < γ (e j).1 := mem_activeSubsets_iff.mp (e j).2
+      exact mul_nonneg hej.le (pow_nonneg (norm_nonneg _) _)) ?_
+  obtain ⟨C, hC⟩ := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_ae hL2_γ
+  exact ⟨C, by rintro _ ⟨j, rfl⟩; exact hC (mem_range_self (e j))⟩
 
 /-- Sequence-indexed formulation of Theorem `InfDimThm` on `rkhsToL2CLM hL2_γ` for any
 enumeration `u : ℕ → Finset ℕ` bijecting `Set.univ` onto `activeSubsets γ`. -/
 theorem isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_limsup_bijOn_eq_zero
     (hL2 : ∀ f : H, MemLp (⇑f) 2 μ) (hA : IsAnovaKernel H μ)
-    (hS : IsCompactOperator ⇑(rkhsToL2CLM hL2))
-    (hS_inj : Function.Injective (rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
-    (hX_meas : MeasurableSet (infiniteDomain (scalarKernel H) γ))
+    (hS : IsCompactOperator ⇑(rkhsToL2CLM hL2)) (γ : Finset ℕ → ℝ)
     (hX_ae : ∀ᵐ z ∂(infiniteProductMeasure μ), z ∈ infiniteDomain (scalarKernel H) γ)
     (hL2_γ : ∀ f : InfiniteVariateSpace (posSemidef_scalarKernel (H := H)) γ,
       MemLp (⇑f) 2 (infiniteDomainMeasure (scalarKernel H) γ μ))
@@ -532,10 +827,14 @@ theorem isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_limsup_bijOn_eq_z
     IsCompactOperator ⇑(rkhsToL2CLM hL2_γ) ↔
       Filter.limsup (fun j : ℕ ↦ γ (u j) * ‖rkhsToL2CLM hL2‖ ^ (2 * (u j).card))
         atTop = 0 := by
-  let hbdd := bddAbove_of_forall_memLp_infiniteVariateSpace hL2 γ hX_meas hX_ae hL2_γ
-  rw [rkhsToL2CLM_infiniteVariateSpace_eq hL2 hA hS_inj γ hX_meas hX_ae hL2_γ]
-  exact isCompactOperator_infiniteVariateToDomainL2CLM_iff_limsup_bijOn_eq_zero
-    hL2 hA hS hS_inj γ hbdd hX_meas hX_ae hu
+  let e : ℕ ≃ activeSubsets γ :=
+    (Equiv.ofBijective (fun j : ℕ ↦ (⟨u j, hu.mapsTo (mem_univ j)⟩ : activeSubsets γ))
+      ⟨fun i j hij ↦ hu.injOn (mem_univ i) (mem_univ j) (congrArg Subtype.val hij),
+       fun v ↦ by
+         obtain ⟨j, -, hj⟩ := hu.surjOn v.2
+         exact ⟨j, Subtype.ext hj⟩⟩)
+  exact isCompactOperator_rkhsToL2CLM_infiniteVariateSpace_iff_limsup_eq_zero
+    hL2 hA hS γ hX_ae hL2_γ e
 
 end InfiniteVariateMain
 

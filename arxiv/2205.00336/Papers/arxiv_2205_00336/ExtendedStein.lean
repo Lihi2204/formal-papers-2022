@@ -30,7 +30,7 @@ import TauCeti.Topology.EMetricSpace.BoundedVariation
 
 Formalization under standard Lean axioms of the Lebesgue–Stieltjes calculus, repaired extended
 Stein's lemma (`prop-extendedSL`), piecewise-constant reduction (`thrm-pwc-implementation`), and
-corrected-sign penalty absorption / PAVA equivalence (`\eqref{eq-penaltyabsorption}`) for
+corrected-sign penalty absorption / PAVA equivalence (Eq. (15)) for
 `arXiv:2205.00336`.
 
 ## Main declarations
@@ -50,13 +50,13 @@ corrected-sign penalty absorption / PAVA equivalence (`\eqref{eq-penaltyabsorpti
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`\ref{prop-extendedSL}`,
-`\ref{thrm-pwc-implementation}`, `\eqref{eq-penaltyabsorption}`) and
+Corresponds to `paper.tex` (Proposition 3,
+Theorem 3, Eq. (15)) and
 `supplement.tex` (Appendix B, proofs of Proposition 2 and
 Theorem 3).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_00336
 
@@ -666,6 +666,7 @@ section PwcImplementation
 
 /-- Basis step indicator at knot `t k`: `(t k, ∞)` when `t k < x ⟨k.1 + 1, _⟩` and `[t k, ∞)`
 otherwise, ensuring exact interpolation at every sample coordinate `x j`. -/
+@[expose]
 def pwcStepBasis {n : ℕ} (x : Fin n → ℝ) (t : Fin (n - 1) → ℝ) (k : Fin (n - 1))
     (u : ℝ) : ℝ :=
   if t k < x ⟨k.1 + 1, by omega⟩ then Set.indicator (Ioi (t k)) (fun _ ↦ 1) u
@@ -681,6 +682,7 @@ theorem pwcStepBasis_apply {n : ℕ} (x : Fin n → ℝ) (t : Fin (n - 1) → �
       Set.indicator (Ioi (t k)) (fun _ ↦ 1) u else Set.indicator (Ici (t k)) (fun _ ↦ 1) u := rfl
 
 /-- Piecewise-constant function with knots `t` and nodal values `d_vec` at sorted `x`. -/
+@[expose]
 def pwcFromVec {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (t : Fin (n - 1) → ℝ)
     (d_vec : Fin n → ℝ) (u : ℝ) : ℝ :=
   d_vec ⟨0, hn⟩ + ∑ k : Fin (n - 1),
@@ -696,6 +698,7 @@ theorem pwcFromVec_apply {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (t : Fin (n 
       (d_vec ⟨k.1 + 1, by omega⟩ - d_vec ⟨k.1, by omega⟩) * pwcStepBasis x t k u := rfl
 
 /-- Piecewise-constant approximant of `d : ℝ → ℝ` at sorted sample points `x` and knots `t`. -/
+@[expose]
 def pwcApproximant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (t : Fin (n - 1) → ℝ)
     (d : ℝ → ℝ) (u : ℝ) : ℝ := pwcFromVec hn x t (d ∘ x) u
 
@@ -1276,9 +1279,10 @@ end PwcImplementation
 
 section PenaltyAbsorptionAndPava
 
-/-- Corrected penalty-absorbed regression target `z = x + n σ² (-D^T f_h)` for
-`\eqref{eq-penaltyabsorption}`:
+/-- Corrected penalty-absorbed regression target `z = x + n σ² w_h = x + n σ² D^T f_h` for
+Eq. (15):
 `z_i = x_i + n σ² ((f_h i if i < n - 1 else 0) - (f_h (i - 1) if 0 < i else 0))`. -/
+@[expose]
 def pavaAbsorbedTarget (σ h : ℝ) {n : ℕ} (x : Fin n → ℝ) (t : Fin (n - 1) → ℝ) (i : Fin n) : ℝ :=
   x i + (n : ℝ) * σ ^ 2 *
     ((if h₁ : i.1 < n - 1 then kdeEst h x (t ⟨i.1, h₁⟩) else 0) -

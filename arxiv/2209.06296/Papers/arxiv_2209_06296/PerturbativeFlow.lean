@@ -23,7 +23,7 @@ This module formalizes the order-by-order recursive $\sqrt{T\overline{T}}$ defor
 two-dimensional harmonic oscillator in both the Lagrangian and Hamiltonian formalisms, explicit
 low-order truncations ($k = 0, 1, 2, 3$), scaling-ratio invariance at finite order, and
 convergence as $k \to \infty$ to the closed-form hyperbolic ModMax-type Lagrangian, Noether
-charges, and Hamiltonian (`arXiv:2209.06296v1`, Sections 2.1 and 2.2) under standard Lean axioms.
+charges, and Hamiltonian (`arXiv:2209.06296v2`, Sections 2.1 and 2.2) under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,10 +49,10 @@ charges, and Hamiltonian (`arXiv:2209.06296v1`, Sections 2.1 and 2.2) under stan
 
 ## Source correspondence
 
-* Section 2.1 (`2209.06296v1.tex:116-188`): perturbative Lagrangian flow $L_{n+1} = L_0 +
+* Section 2.1 (`2209.06296v2.tex:116-188`): perturbative Lagrangian flow $L_{n+1} = L_0 +
   \int d\gamma\, O_n^\gamma$, explicit $L_1, E_1, J_1, L_2, E_2, J_2, L_3$, and infinite-series
   resummation.
-* Section 2.2 (`2209.06296v1.tex:229-306`): perturbative Hamiltonian flow $H_{n+1} = s_0 -
+* Section 2.2 (`2209.06296v2.tex:229-306`): perturbative Hamiltonian flow $H_{n+1} = s_0 -
   \int d\gamma\, O_n^\gamma$, explicit $H_1, s_1, j_1, H_2, s_2, j_2, H_3$, ratio invariance,
   and infinite-series resummation.
 
@@ -448,7 +448,7 @@ theorem tendsto_angMomOrder (γ : ℝ) (q v : EuclideanSpace ℝ (Fin 2)) :
   exact ((tendsto_evenHyperbolicTrunc γ).add
     ((tendsto_oddHyperbolicTrunc γ).mul_const c)).const_mul (angMom0 q v)
 
-/-- Infinite-series representation of `deformedLagrangian` (`2209.06296v1.tex:165`). -/
+/-- Infinite-series representation of `deformedLagrangian` (`2209.06296v2.tex:165`). -/
 theorem hasSum_deformedLagrangian (γ : ℝ) (q v : EuclideanSpace ℝ (Fin 2)) :
     HasSum (fun n : ℕ ↦
         (γ ^ (2 * n) / ((2 * n).factorial : ℝ)) * lagrangian0 q v +
@@ -463,7 +463,7 @@ theorem hasSum_deformedLagrangian (γ : ℝ) (q v : EuclideanSpace ℝ (Fin 2)) 
   exact ((Real.hasSum_cosh γ).mul_right (lagrangian0 q v)).add
     ((Real.hasSum_sinh γ).mul_right (Real.sqrt (energy0 q v ^ 2 - angMom0 q v ^ 2)))
 
-/-- Infinite-series representation of `deformedEnergy` (`2209.06296v1.tex:170`). -/
+/-- Infinite-series representation of `deformedEnergy` (`2209.06296v2.tex:170`). -/
 theorem hasSum_deformedEnergy (γ : ℝ) (q v : EuclideanSpace ℝ (Fin 2)) :
     HasSum (fun n : ℕ ↦ energy0 q v * (γ ^ (2 * n) / ((2 * n).factorial : ℝ) +
         (γ ^ (2 * n + 1) / ((2 * n + 1).factorial : ℝ)) *
@@ -476,7 +476,7 @@ theorem hasSum_deformedEnergy (γ : ℝ) (q v : EuclideanSpace ℝ (Fin 2)) :
   exact ((Real.hasSum_cosh γ).add ((Real.hasSum_sinh γ).mul_right
     (lagrangian0 q v / Real.sqrt (energy0 q v ^ 2 - angMom0 q v ^ 2)))).mul_left (energy0 q v)
 
-/-- Infinite-series representation of `deformedAngMom` (`2209.06296v1.tex:174`). -/
+/-- Infinite-series representation of `deformedAngMom` (`2209.06296v2.tex:174`). -/
 theorem hasSum_deformedAngMom (γ : ℝ) (q v : EuclideanSpace ℝ (Fin 2)) :
     HasSum (fun n : ℕ ↦ angMom0 q v * (γ ^ (2 * n) / ((2 * n).factorial : ℝ) +
         (γ ^ (2 * n + 1) / ((2 * n + 1).factorial : ℝ)) *
@@ -489,7 +489,7 @@ theorem hasSum_deformedAngMom (γ : ℝ) (q v : EuclideanSpace ℝ (Fin 2)) :
   exact ((Real.hasSum_cosh γ).add ((Real.hasSum_sinh γ).mul_right
     (lagrangian0 q v / Real.sqrt (energy0 q v ^ 2 - angMom0 q v ^ 2)))).mul_left (angMom0 q v)
 
-/-- Infinite-series representation of `lagrangianFlowOp` (`2209.06296v1.tex:181`). -/
+/-- Infinite-series representation of `lagrangianFlowOp` (`2209.06296v2.tex:181`). -/
 theorem hasSum_lagrangianFlowOp (γ : ℝ) (q v : EuclideanSpace ℝ (Fin 2)) :
     HasSum (fun n : ℕ ↦
         (γ ^ (2 * n + 1) / ((2 * n + 1).factorial : ℝ)) * lagrangian0 q v +
@@ -785,7 +785,7 @@ theorem tendsto_rotOrder (γ : ℝ) (q p : EuclideanSpace ℝ (Fin 2)) :
   exact ((tendsto_evenHyperbolicTrunc γ).sub
     ((tendsto_oddHyperbolicTrunc γ).mul_const c)).const_mul (rotCharge q p)
 
-/-- Infinite-series representation of `deformedHamiltonian` (`2209.06296v1.tex:294`). -/
+/-- Infinite-series representation of `deformedHamiltonian` (`2209.06296v2.tex:294`). -/
 theorem hasSum_deformedHamiltonian (γ : ℝ) (q p : EuclideanSpace ℝ (Fin 2)) :
     HasSum (fun n : ℕ ↦
         (γ ^ (2 * n) / ((2 * n).factorial : ℝ)) * dualityCharge q p -
@@ -800,7 +800,7 @@ theorem hasSum_deformedHamiltonian (γ : ℝ) (q p : EuclideanSpace ℝ (Fin 2))
   exact ((Real.hasSum_cosh γ).mul_right (dualityCharge q p)).sub
     ((Real.hasSum_sinh γ).mul_right (Real.sqrt (dualityCharge q p ^ 2 - rotCharge q p ^ 2)))
 
-/-- Infinite-series representation of `hamiltonianFlowOp` (`2209.06296v1.tex:320`). -/
+/-- Infinite-series representation of `hamiltonianFlowOp` (`2209.06296v2.tex:320`). -/
 theorem hasSum_hamiltonianFlowOp (γ : ℝ) (q p : EuclideanSpace ℝ (Fin 2)) :
     HasSum (fun n : ℕ ↦
         (γ ^ (2 * n + 1) / ((2 * n + 1).factorial : ℝ)) * (-dualityCharge q p) +
@@ -827,7 +827,7 @@ private theorem continuous_oddHyperbolicTrunc (k : ℕ) :
 
 /-- Integral perturbative Lagrangian flow equation
 $L_{k+1}(\gamma, q, v) = L_0(q, v) + \int_0^\gamma \sqrt{E_k(g, q, v)^2 - J_k(g, q, v)^2}\, dg$
-(`2209.06296v1.tex:124`). -/
+(`2209.06296v2.tex:124`). -/
 theorem lagrangianOrder_succ_eq_add_intervalIntegral (k : ℕ) (γ : ℝ)
     {q v : EuclideanSpace ℝ (Fin 2)} (hpos : 0 < energy0 q v ^ 2 - angMom0 q v ^ 2)
     (hnonneg : ∀ g ∈ Set.uIcc 0 γ, 0 ≤ evenHyperbolicTrunc k g +
@@ -856,7 +856,7 @@ theorem lagrangianOrder_succ_eq_add_intervalIntegral (k : ℕ) (γ : ℝ)
 
 /-- Integral perturbative Hamiltonian flow equation
 $H_{k+1}(\gamma, q, p) = s_0(q, p) - \int_0^\gamma \sqrt{s_k(g, q, p)^2 - j_k(g, q, p)^2}\, dg$
-(`2209.06296v1.tex:235`). -/
+(`2209.06296v2.tex:235`). -/
 theorem hamiltonianOrder_succ_eq_sub_intervalIntegral (k : ℕ) (γ : ℝ)
     {q p : EuclideanSpace ℝ (Fin 2)} (hpos : 0 < dualityCharge q p ^ 2 - rotCharge q p ^ 2)
     (hnonneg : ∀ g ∈ Set.uIcc 0 γ, 0 ≤ evenHyperbolicTrunc k g -

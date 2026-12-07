@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yury A. Neretin, "On the Dotsenko-Fateev
-   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v1),
+   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v2),
    https://arxiv.org/abs/2212.09112, DOI: https://doi.org/10.1007/s11139-023-00804-3. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Papers.arxiv_2212_09112.MainLemma
 
 Proves Theorem 2 and the
 base-case specialization Eq. of Yu. A. Neretin, *On the Dotsenko-Fateev
-complex twin of the Selberg integral and its extensions* (`arXiv:2212.09112v1`):
+complex twin of the Selberg integral and its extensions* (`arXiv:2212.09112v2`):
 
 1. **Specialization of $H_n^{m, 1}$ to Theorem 1**:
    - `neretinAuxOneParam` and `neretinAuxOneTheta` encode the `k = 1` parameter tuple of Section
@@ -61,7 +61,7 @@ complex twin of the Selberg integral and its extensions* (`arXiv:2212.09112v1`):
 ## Source correspondence
 
 - Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its
-  extensions*, `arXiv:2212.09112v1`: Theorem 2 and Section 2.5 (`\label{eq:Hnm1}` and Proof of
+  extensions*, `arXiv:2212.09112v2`: Theorem 2 and Section 2.5 (`\label{eq:Hnm1}` and Proof of
   Theorem 2).
 
 ## Formalization Notes

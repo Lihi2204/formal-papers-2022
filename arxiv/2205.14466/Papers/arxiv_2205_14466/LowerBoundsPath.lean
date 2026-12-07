@@ -17,7 +17,7 @@ public import Papers.arxiv_2205_14466.ForbiddenGraphs
 # Path-Type Graphs `H^{(1)}_{m,n}`–`H^{(5)}_{m,n}` and Lower Bounds (`arXiv:2205.14466`)
 
 Definitions and connectedness of the five path-chain graphs $H^{(1)}_{m,n}$–$H^{(5)}_{m,n}$,
-the induced SP-cover and SP-partition lower bounds of Lemma 4.2 (`\label{lem-nec-pathtype}`), and
+the induced SP-cover and SP-partition lower bounds of Lemma 4.2, and
 the small connected induced-subgraph embedding theorems (`A ⊴ H^{(i)}_{n,n} → A ⊴ F^{(i)}_n` for
 `|V(A)| ≤ n`) proved entirely under standard Lean axioms for the formalization of Chiba–Furuya
 (`arXiv:2205.14466v2`).
@@ -28,10 +28,10 @@ the small connected induced-subgraph embedding theorems (`A ⊴ H^{(i)}_{n,n} �
   `graphH1`, `graphH2`, `graphH3`, `graphH4`, `graphH5`,
   `connected_graphH1`, `connected_graphH2`, `connected_graphH3`, `connected_graphH4`,
   `connected_graphH5`.
-* **Path-type lower bounds (`\label{lem-nec-pathtype}`)**:
+* **Path-type lower bounds (Lemma 4.2)**:
   `inspc_graphH1_ge`, `inspc_graphH1_ge_ceil`, `inspc_graphH2_ge`, `inspc_graphH2_ge_ceil`,
   `inspc_graphH3_ge`, `inspp_graphH4_ge`, `inspp_graphH5_ge`.
-* **Small connected induced-subgraph embeddings (`\label{sec-proof}`)**:
+* **Small connected induced-subgraph embeddings (Section 5)**:
   `isIndContained_graphF1_of_isIndContained_graphH1`,
   `isIndContained_graphF2_of_isIndContained_graphH2`,
   `isIndContained_graphF3_of_isIndContained_graphH3`,
@@ -41,14 +41,14 @@ the small connected induced-subgraph embedding theorems (`A ⊴ H^{(i)}_{n,n} �
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2205.14466v2`):
-* `\label{sec-nec}`: `graphH1`–`graphH5` and connectedness.
-* `\label{lem-nec-pathtype}`: `inspc_graphH1_ge`, `inspc_graphH1_ge_ceil`, `inspc_graphH2_ge`,
+* Section 4: `graphH1`–`graphH5` and connectedness.
+* Lemma 4.2: `inspc_graphH1_ge`, `inspc_graphH1_ge_ceil`, `inspc_graphH2_ge`,
   `inspc_graphH2_ge_ceil`, `inspc_graphH3_ge`, `inspp_graphH4_ge`, `inspp_graphH5_ge`.
-* `\label{sec-proof}`: `isIndContained_graphF1_of_isIndContained_graphH1`–
+* Section 5: `isIndContained_graphF1_of_isIndContained_graphH1`–
   `isIndContained_graphF5_of_isIndContained_graphH5`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 
@@ -61,6 +61,7 @@ section GraphDefs
 /-- Path-chain graph $H^{(1)}_{m,n}$: `m` disjoint `n`-paths $Q_1,\dots,Q_m$ together with
 connector vertices `v_i = (i, false)` and pendant leaves `w_i = (i, true)` (`1 ≤ i ≤ m - 1`)
 with edges `v_i w_i`, `v_i u^{(n)}_i`, and `v_i u^{(1)}_{i+1}`. -/
+@[expose]
 def graphH1 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ (Fin (m - 1) × Bool)) where
   Adj u v := match u, v with
     | .inl (i₁, k₁), .inl (i₂, k₂) => i₁ = i₂ ∧ (k₁.val + 1 = k₂.val ∨ k₂.val + 1 = k₁.val)
@@ -90,6 +91,7 @@ def graphH1 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ (Fin (m - 1) × Bool
 
 /-- Path-chain graph $H^{(2)}_{m,n}$: `m` disjoint `n`-paths $Q_1,\dots,Q_m$ together with
 vertices `v_i` (`1 ≤ i ≤ m - 1`) forming triangles `v_i u^{(n)}_i u^{(1)}_{i+1}`. -/
+@[expose]
 def graphH2 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ Fin (m - 1)) where
   Adj u v := match u, v with
     | .inl (i₁, k₁), .inl (i₂, k₂) =>
@@ -122,6 +124,7 @@ def graphH2 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ Fin (m - 1)) where
 /-- Path-chain graph $H^{(3)}_{m,n}$: `m` disjoint `n`-paths $Q_1,\dots,Q_m$ together with `m`
 non-adjacent connectors `v_{i,j}` (`1 ≤ i ≤ m - 1, 1 ≤ j ≤ m`) joined to `u^{(n)}_i` and
 `u^{(1)}_{i+1}`. -/
+@[expose]
 def graphH3 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ (Fin (m - 1) × Fin m)) where
   Adj u v := match u, v with
     | .inl (i₁, k₁), .inl (i₂, k₂) => i₁ = i₂ ∧ (k₁.val + 1 = k₂.val ∨ k₂.val + 1 = k₁.val)
@@ -150,6 +153,7 @@ def graphH3 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ (Fin (m - 1) × Fin 
 /-- Path-chain graph $H^{(4)}_{m,n}$: `m` disjoint `n`-paths $Q_1,\dots,Q_m$ together with two
 non-adjacent connectors `v_{i,1}, v_{i,2}` (`1 ≤ i ≤ m - 1`) joined to `u^{(n)}_i` and
 `u^{(1)}_{i+1}`. -/
+@[expose]
 def graphH4 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ (Fin (m - 1) × Fin 2)) where
   Adj u v := match u, v with
     | .inl (i₁, k₁), .inl (i₂, k₂) => i₁ = i₂ ∧ (k₁.val + 1 = k₂.val ∨ k₂.val + 1 = k₁.val)
@@ -177,6 +181,7 @@ def graphH4 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ (Fin (m - 1) × Fin 
 
 /-- Path-chain graph $H^{(5)}_{m,n}$: obtained from $H^{(4)}_{m,n}$ by adding the edges
 `v_{i,1} v_{i,2}` (`1 ≤ i ≤ m - 1`). -/
+@[expose]
 def graphH5 (m n : ℕ) : SimpleGraph ((Fin m × Fin n) ⊕ (Fin (m - 1) × Fin 2)) where
   Adj u v := match u, v with
     | .inl (i₁, k₁), .inl (i₂, k₂) => i₁ = i₂ ∧ (k₁.val + 1 = k₂.val ∨ k₂.val + 1 = k₁.val)
@@ -619,7 +624,7 @@ private lemma exists_zone_embedding {m n : ℕ} {C : Type*} (blk : C → Fin (m 
 
 end Helpers
 
-/-! ### 3. Path-Type Lower Bounds (`\label{lem-nec-pathtype}`) -/
+/-! ### 3. Path-Type Lower Bounds (Lemma 4.2) -/
 
 section Lemma42
 

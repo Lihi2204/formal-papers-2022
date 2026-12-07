@@ -1,7 +1,9 @@
-# Strong Convergence of Forward–Reflected–Backward Splitting Methods (`arXiv:2208.06871v4`)
+# Strong Convergence of Forward–Reflected–Backward Splitting Methods (`arXiv:2208.06871v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of
-`arXiv:2208.06871v4`, covering the real Hilbert-space preliminaries, all six forward–reflected–backward
+`arXiv:2208.06871v1`, covering the real Hilbert-space preliminaries, all six forward–reflected–backward
 (FRB) splitting algorithms and their Remark 3.7 / Remark 4.4 / Remark 5.6 variants, their iterate
 boundedness and strong convergence proofs, and the variational and infinite-dimensional operator
 models for $\ell_1$-regularized image restoration, optimal control in $L^2([0, 2]; \mathbb{R})$, and
@@ -12,7 +14,7 @@ monotone inclusions in $\ell^2(\mathbb{R})$.
 - **Title**: *Strong Convergence of Forward–Reflected–Backward Splitting Methods for Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control*
 - **Author(s)**: Chinedu Izuchukwu, Simeon Reich, Yekini Shehu, Adeolu Taiwo
 - **Copyright**: Copyright © 2023 Chinedu Izuchukwu, Simeon Reich, Yekini Shehu, Adeolu Taiwo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06871 (`arXiv:2208.06871v4`); DOI: https://doi.org/10.1007/s10915-023-02132-6; *Journal of Scientific Computing* (2023)
+- **Source**: https://arxiv.org/abs/2208.06871 (`arXiv:2208.06871v1`); DOI: https://doi.org/10.1007/s10915-023-02132-6; *Journal of Scientific Computing* (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -45,13 +47,13 @@ All paper declarations live inside `namespace Papers.arxiv_2208_06871` across th
 
 Source: Chinedu Izuchukwu, Simeon Reich, Yekini Shehu, and Adeolu Taiwo,
 *Strong Convergence of Forward–Reflected–Backward Splitting Methods for Solving Monotone
-Inclusions with Applications to Image Restoration and Optimal Control*, `arXiv:2208.06871v4`
+Inclusions with Applications to Image Restoration and Optimal Control*, `arXiv:2208.06871v1`
 (`IRST.tex`).
 
 ### 1. Implicit Anchoring Hypotheses in Remark 3.7 (`IRST.tex`, lines 393–405)
 
 - **Source location**: Section 3, Algorithm 3.6 (lines 393–399) and Remark 3.7 (lines 403–405) of
-  `arXiv:2208.06871v4`.
+  `arXiv:2208.06871v1`.
 - **Statement in source**: Algorithm 3.6 assumes only $\bar{\delta} \in (0, \frac{1}{2L})$ and
   $\sigma_n \in (0, 1)$, and Remark 3.7 states concisely:
   > *"Using arguments similar to those in Lemma 3.4 and Theorem 3.5, we can establish that the

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -11,12 +11,14 @@ module
 
 public import Papers.arxiv_2212_09178.Defs
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.IdentDistrib
 
 import Mathlib.Analysis.Convex.Basic
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Probability.StrongLaw
 import Mathlib.Topology.MetricSpace.ProperSpace
 import TauCeti.Probability.Distributions.Affine
 import TauCeti.Probability.Quantile.Map
@@ -25,7 +27,7 @@ import TauCeti.Probability.Quantile.Map
 # SVR Estimation and Conditional-Statistic Optimality
 
 Formalizes Section 4.3 of Anton Malandii and Stan Uryasev,
-*Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`),
+*Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v6`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -41,17 +43,19 @@ under standard Lean axioms.
   `Papers.arxiv_2212_09178.homoskedastic_affine_stochNuSVRObj_optimal`,
   `Papers.arxiv_2212_09178.svr_estimation_vanishing_reg_tendsto`,
   `Papers.arxiv_2212_09178.svr_estimation_vanishing_reg_tendsto_integral`,
+  `Papers.arxiv_2212_09178.svr_estimation_empirical_iid_tendsto_ae`,
+  `Papers.arxiv_2212_09178.svr_estimation_empirical_iid_tendsto_integral`,
   `Papers.arxiv_2212_09178.svr_estimation_asymptotic_unbiased`,
+  `Papers.arxiv_2212_09178.svr_estimation_empirical_iid_property_4_1`,
   `Papers.arxiv_2212_09178.lemma_4_13_statistic_estimation`: homoskedastic CVaR-norm
-  optimality, vanishing-regularization consistency, asymptotic unbiasedness, and general
-  statistic estimation.
+  optimality, fixed-population and empirical i.i.d. vanishing-regularization consistency,
+  asymptotic unbiasedness, and general statistic estimation.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.09178v1`):
-* Section 4.3 (`Theorem 4.6` `\label{Regression Theorem}`, `Examples 4.1–4.2`,
-  Eq. `(4.14)` `\label{conditional statistic true}`, `Property 4.1` `\label{svr estimation eq}`,
-  `Lemma 4.7` `\label{lemma}`).
+Corresponds to `main.tex` (`arXiv:2212.09178v6`):
+* Section 4.3 (`Theorem 4.6`, `Examples 4.1–4.2`,
+  Eq. `(4.14)`, `Property 4.1`, and `Lemma 4.7`).
 
 ## Formalization notes
 
@@ -81,7 +85,7 @@ private lemma meas_vapnikLoss (ε : ℝ) : Measurable (vapnikLoss ε) := by
 section GeneralizedRegression
 variable {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
 
-/-- **Theorem 4.6 (`\label{Regression Theorem}`, Eqs. `(4.10)–(4.11)`)**: conditional-statistic
+/-- **Theorem 4.6 (Eqs. `(4.10)–(4.11)`)**: conditional-statistic
 optimality for expectation-type regression losses on `EuclideanSpace ℝ (Fin n)`. -/
 theorem regression_theorem_euclidean (P : Measure Ω) [IsProbabilityMeasure P]
     {X : Ω → EuclideanSpace ℝ (Fin n)} {Y : Ω → ℝ}
@@ -362,7 +366,7 @@ theorem mem_vapnikAlphaSet_of_mem_vapnikShiftedQuantileStatistic {μ : Measure �
   rw [mem_vapnikShiftedQuantileStatistic_iff] at hc
   exact mem_vapnikAlphaSet_iff.mpr ⟨hα₀, c + ε, hc.2, c - ε, hc.1, by ring⟩
 
-/-- **Vapnik Conditional Statistic (`\label{conditional statistic true}`, Eq. `(4.14)`)**: if
+/-- **Vapnik Conditional Statistic (Eq. `(4.14)`)**: if
 `0 ≤ ε`, `Y` is integrable, and measurable `f` satisfies
 `f x ∈ vapnikShiftedQuantileStatistic (condDistrib Y X P x) ε (α x) id` with `α x ∈ [0, 1)` for
 `(P.map X)`-a.e. `x`, then `f` globally minimizes `vapnikErrorReal P ε`. -/
@@ -680,6 +684,35 @@ private lemma cvarNorm_abs_sub_le_local {P : Measure Ω} [IsProbabilityMeasure P
     linarith
   rw [abs_sub_le_iff]; exact ⟨hs hZ₁ hZ₂, by simpa only [abs_sub_comm] using hs hZ₂ hZ₁⟩
 
+private lemma cvarNorm_linearResidual_lipschitz {Ω' : Type*} [MeasurableSpace Ω']
+    {P : Measure Ω'} [IsProbabilityMeasure P]
+    {X : Ω' → EuclideanSpace ℝ (Fin n)} {Y : Ω' → ℝ}
+    (hX : Integrable X P) (hY : Integrable Y P) {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1)
+    (p q : EuclideanSpace ℝ (Fin n) × ℝ) :
+    |cvarNorm P α (linearResidual X Y p.1 p.2) - cvarNorm P α (linearResidual X Y q.1 q.2)| ≤
+      ((∫ ω, ‖X ω‖ ∂P) + 1) * dist p q := by
+  have h1 : ‖p.1 - q.1‖ ≤ dist p q := by
+    rw [dist_eq_norm, Prod.norm_def]; exact le_max_left _ _
+  have h2 : |p.2 - q.2| ≤ dist p q := by
+    rw [dist_eq_norm, Prod.norm_def, Real.norm_eq_abs]; exact le_max_right _ _
+  have hint : ∫ ω, |linearResidual X Y p.1 p.2 ω - linearResidual X Y q.1 q.2 ω| ∂P ≤
+      ‖p.1 - q.1‖ * (∫ ω, ‖X ω‖ ∂P) + |p.2 - q.2| := by
+    have hadd := integral_add (hX.norm.const_mul ‖p.1 - q.1‖) (integrable_const |p.2 - q.2|)
+    simp only [integral_const_mul, integral_const, probReal_univ, one_smul] at hadd
+    refine (integral_mono ((integrable_linearResidual hX hY p.1 p.2).sub
+        (integrable_linearResidual hX hY q.1 q.2)).abs
+      ((hX.norm.const_mul _).add (integrable_const _)) fun ω ↦ ?_).trans_eq hadd
+    dsimp only [Pi.sub_apply, Pi.add_apply]; rw [linearResidual_apply, linearResidual_apply,
+      show Y ω - (⟪p.1, X ω⟫ + p.2) - (Y ω - (⟪q.1, X ω⟫ + q.2)) =
+        ⟪q.1 - p.1, X ω⟫ + (q.2 - p.2) by rw [inner_sub_left]; ring]
+    exact (abs_add_le _ _).trans (add_le_add
+      (by rw [← norm_sub_rev q.1 p.1]; exact abs_real_inner_le_norm (q.1 - p.1) (X ω))
+      (by rw [abs_sub_comm]))
+  have hc := cvarNorm_abs_sub_le_local hα (integrable_linearResidual hX hY p.1 p.2)
+    (integrable_linearResidual hX hY q.1 q.2)
+  have hMX : 0 ≤ ∫ ω, ‖X ω‖ ∂P := integral_nonneg fun _ ↦ norm_nonneg _
+  nlinarith [mul_le_mul_of_nonneg_right h1 hMX]
+
 private lemma continuous_cvarNorm_linearResidual {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → EuclideanSpace ℝ (Fin n)} {Y : Ω → ℝ}
     (hX : Integrable X P) (hY : Integrable Y P) {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1) :
@@ -687,25 +720,12 @@ private lemma continuous_cvarNorm_linearResidual {P : Measure Ω} [IsProbability
       cvarNorm P α (linearResidual X Y p.1 p.2)) := by
   let C : ℝ := (∫ ω, ‖X ω‖ ∂P) + 1
   have hMX : 0 ≤ ∫ ω, ‖X ω‖ ∂P := integral_nonneg fun _ ↦ norm_nonneg _
-  refine Metric.continuous_iff.mpr fun p δ hδ ↦ ⟨δ / C, div_pos hδ (by linarith), fun q hq ↦ ?_⟩
-  rw [Real.dist_eq]; rw [dist_eq_norm, Prod.norm_def, Real.norm_eq_abs] at hq
-  have h1 : ‖p.1 - q.1‖ < δ / C := by rw [norm_sub_rev]; exact (le_max_left _ _).trans_lt hq
-  have h2 : |p.2 - q.2| < δ / C := by rw [abs_sub_comm]; exact (le_max_right _ _).trans_lt hq
-  have hint : ∫ ω, |linearResidual X Y q.1 q.2 ω - linearResidual X Y p.1 p.2 ω| ∂P ≤
-      ‖p.1 - q.1‖ * (∫ ω, ‖X ω‖ ∂P) + |p.2 - q.2| := by
-    have hadd := integral_add (hX.norm.const_mul ‖p.1 - q.1‖) (integrable_const |p.2 - q.2|)
-    simp only [integral_const_mul, integral_const, probReal_univ, one_smul] at hadd
-    refine (integral_mono ((integrable_linearResidual hX hY q.1 q.2).sub
-        (integrable_linearResidual hX hY p.1 p.2)).abs
-      ((hX.norm.const_mul _).add (integrable_const _)) fun ω ↦ ?_).trans_eq hadd
-    dsimp only [Pi.sub_apply, Pi.add_apply]; rw [linearResidual_apply, linearResidual_apply,
-      show Y ω - (⟪q.1, X ω⟫ + q.2) - (Y ω - (⟪p.1, X ω⟫ + p.2)) =
-        ⟪p.1 - q.1, X ω⟫ + (p.2 - q.2) by rw [inner_sub_left]; ring]
-    exact (abs_add_le _ _).trans (add_le_add (abs_real_inner_le_norm (p.1 - q.1) (X ω)) le_rfl)
-  have hc := cvarNorm_abs_sub_le_local hα (integrable_linearResidual hX hY q.1 q.2)
-    (integrable_linearResidual hX hY p.1 p.2)
-  have hlt := add_lt_add_of_le_of_lt (mul_le_mul_of_nonneg_right h1.le hMX) h2
-  rw [show (δ / C) * (∫ ω, ‖X ω‖ ∂P) + δ / C = δ by dsimp [C]; field_simp] at hlt; linarith
+  have hC : 0 < C := by linarith
+  refine Metric.continuous_iff.mpr fun p δ hδ ↦ ⟨δ / C, div_pos hδ hC, fun q hq ↦ ?_⟩
+  rw [Real.dist_eq]
+  refine (cvarNorm_linearResidual_lipschitz hX hY hα q p).trans_lt ?_
+  calc C * dist q p < C * (δ / C) := mul_lt_mul_of_pos_left hq hC
+    _ = δ := mul_div_cancel₀ δ hC.ne'
 
 private lemma convexOn_cvarNorm_linearResidual {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → EuclideanSpace ℝ (Fin n)} {Y : Ω → ℝ}
@@ -742,7 +762,7 @@ private lemma convexOn_cvarNorm_linearResidual {P : Measure Ω} [IsProbabilityMe
     rw [cvarNorm_apply, cvarNorm_apply, cvarNorm_apply]
     nlinarith [mul_le_mul_of_nonneg_left (hm.trans ha) (sub_nonneg.mpr hα.2.le)]
 
-/-- **Property 4.1 (`\label{svr estimation eq}`, Eqs. `(4.15)–(4.16)`, deterministic vanishing
+/-- **Property 4.1 (Eqs. `(4.15)–(4.16)`, deterministic vanishing
 regularization)**: if `(w*, b*)` is the unique unregularized minimizer of
 `stochNuSVRObj P X Y α 0`, and `(w_k, b_k)` minimizes `stochNuSVRObj P X Y α (lam k)` with
 `0 ≤ lam k` and `lam k → 0`, then `(w_k, b_k) → (w*, b*)`. -/
@@ -809,13 +829,14 @@ private lemma one_sub_mul_integral_abs_le_cvarNorm {P : Measure Ω} [IsProbabili
   rw [cvarNorm_apply, rvExpectedShortfall_apply]
   exact mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hα.2.le)
 
-/-- **Property 4.1 (`\label{svr estimation eq}`, Eqs. `(4.15)–(4.16)`, fixed-population
+/-- **Property 4.1 (Eqs. `(4.15)–(4.16)`, fixed-population
 vanishing-regularization expectation convergence)**: if `(w*, b*)` is the unique unregularized
 minimizer of `stochNuSVRObj P X Y α 0` (`α ∈ [0, 1)`), `lam k ω → 0` `Q`-a.e. (`0 ≤ lam k ω`),
 and `p k ω` minimizes `stochNuSVRObj P X Y α (lam k ω)` `Q`-a.e., then `E[p k] → (w*, b*)`.
 Minimizers `p k ω` are automatically uniformly bounded by a deterministic constant depending only
 on `(P, X, Y, α, w*)` (note that the empirical-sample `X^l` version in `main.tex:968-977`
-additionally requires i.i.d. sampling / uniform integrability omitted in the source). -/
+additionally requires i.i.d. sampling / uniform integrability omitted in the source; see
+`svr_estimation_empirical_iid_tendsto_integral` and `svr_estimation_empirical_iid_property_4_1`). -/
 theorem svr_estimation_vanishing_reg_tendsto_integral
     {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} [IsProbabilityMeasure Q]
     {P : Measure Ω} [IsProbabilityMeasure P]
@@ -890,7 +911,426 @@ theorem svr_estimation_vanishing_reg_tendsto_integral
           exact svr_estimation_vanishing_reg_tendsto hX hY hα hmin huniq hnn hlt hpm)
   rwa [integral_const, probReal_univ, one_smul] at hlim
 
-/-- **Property 4.1 (`\label{svr estimation eq}`, Eqs. `(4.15)–(4.17)`, repaired homoskedastic
+private lemma isProbabilityMeasure_empiricalSample_succ {l : ℕ}
+    (x : Fin (l + 1) → EuclideanSpace ℝ (Fin n)) (y : Fin (l + 1) → ℝ) :
+    IsProbabilityMeasure (empiricalSampleMeasure x y) := by
+  let _ : Nonempty (Fin (l + 1)) := ⟨0⟩
+  rw [empiricalSampleMeasure_def]; infer_instance
+
+private lemma integrable_of_continuous_empiricalSample {l : ℕ} {β : Type*}
+    [NormedAddCommGroup β]
+    (x : Fin (l + 1) → EuclideanSpace ℝ (Fin n)) (y : Fin (l + 1) → ℝ)
+    {f : EuclideanSpace ℝ (Fin n) × ℝ → β} (hf : Continuous f) :
+    Integrable f (empiricalSampleMeasure x y) := by
+  let _ : Nonempty (Fin (l + 1)) := ⟨0⟩
+  let z : Fin (l + 1) → EuclideanSpace ℝ (Fin n) × ℝ := fun i ↦ (x i, y i)
+  have hz : empiricalSampleMeasure x y =
+      (ProbabilityTheory.uniformOn (Set.univ : Set (Fin (l + 1)))).map z := by
+    rw [empiricalSampleMeasure_def, TauCeti.Probability.empiricalFiniteMeasure_toMeasure,
+      ← TauCeti.Probability.empiricalMeasureOfFintype_toMeasure z,
+      TauCeti.Probability.empiricalMeasureOfFintype_eq_map_uniformOn z]
+  rw [hz]
+  exact (integrable_map_measure hf.aestronglyMeasurable
+    (measurable_of_finite z).aemeasurable).mpr Integrable.of_finite
+
+private lemma exists_bound_of_tendsto {f : ℕ → ℝ} {c : ℝ} (hc : Tendsto f atTop (𝓝 c)) :
+    ∃ B : ℝ, 0 ≤ B ∧ c ≤ B ∧ ∀ l : ℕ, f l ≤ B := by
+  obtain ⟨L₀, hL₀⟩ := eventually_atTop.mp (hc.eventually (Metric.ball_mem_nhds _ zero_lt_one))
+  let M₁ := Finset.sup' (Finset.range (L₀ + 1)) ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ _)⟩ f
+  refine ⟨max M₁ (max c 0 + 1), le_max_of_le_right (by positivity),
+    le_max_of_le_right (by linarith [le_max_left c 0]), fun l ↦ ?_⟩
+  rcases le_or_gt l L₀ with hl | hl
+  · exact le_max_of_le_left (Finset.le_sup' f (Finset.mem_range.mpr (Nat.lt_succ_of_le hl)))
+  · have hb := hL₀ l hl.le; rw [Real.dist_eq, abs_sub_lt_iff] at hb
+    exact le_max_of_le_right (by linarith [le_max_left c 0])
+
+private lemma strong_law_ae_pair_succ {P : Measure Ω}
+    {X : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {Y : ℕ → Ω → ℝ}
+    (hXY_indep : Pairwise fun i j ↦
+      IndepFun (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X j ω, Y j ω)) P)
+    (hXY_ident : ∀ i, IdentDistrib (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X 0 ω, Y 0 ω)) P P)
+    {φ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ} (hφ : Measurable φ)
+    (hφ_int : Integrable (fun ω ↦ φ (X 0 ω, Y 0 ω)) P) :
+    ∀ᵐ ω ∂P, Tendsto (fun l : ℕ ↦
+        ((l + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (l + 1), φ (X i ω, Y i ω))
+      atTop (𝓝 (∫ ω', φ (X 0 ω', Y 0 ω') ∂P)) := by
+  have hlaw := strong_law_ae (fun i ω ↦ φ (X i ω, Y i ω)) hφ_int
+    (fun i j hij ↦ (hXY_indep hij).comp hφ hφ)
+    (fun i ↦ (hXY_ident i).comp hφ)
+  refine hlaw.mono fun ω hω ↦ ?_
+  have hc := hω.comp (tendsto_add_atTop_nat 1)
+  simpa only [Function.comp_def, smul_eq_mul, Nat.cast_add, Nat.cast_one] using hc
+
+private lemma abs_vapnikLoss_sub_threshold_le (t s z : ℝ) :
+    |vapnikLoss t z - vapnikLoss s z| ≤ |t - s| := by
+  have hs : ∀ u v : ℝ, max (|z| - u) 0 - max (|z| - v) 0 ≤ |u - v| := fun u v ↦
+    sub_le_iff_le_add.mpr (max_le
+      (by linarith [le_abs_self (v - u), abs_sub_comm v u, le_max_left (|z| - v) 0])
+      (by linarith [le_max_right (|z| - v) 0, abs_nonneg (u - v)]))
+  rw [vapnikLoss_apply, vapnikLoss_apply, abs_sub_le_iff]
+  exact ⟨hs t s, by simpa only [abs_sub_comm] using hs s t⟩
+
+private lemma tendsto_empirical_cvarNorm_ae {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {Y : ℕ → Ω → ℝ}
+    (hX0 : Integrable (X 0) P) (hY0 : Integrable (Y 0) P)
+    (hXY_indep : Pairwise fun i j ↦
+      IndepFun (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X j ω, Y j ω)) P)
+    (hXY_ident : ∀ i, IdentDistrib (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X 0 ω, Y 0 ω)) P P)
+    {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1) (q : EuclideanSpace ℝ (Fin n) × ℝ) :
+    ∀ᵐ ω ∂P, Tendsto (fun l : ℕ ↦
+        cvarNorm (empiricalSampleMeasure (fun i : Fin (l + 1) ↦ X i.val ω)
+          (fun i : Fin (l + 1) ↦ Y i.val ω)) α (linearResidual Prod.fst Prod.snd q.1 q.2))
+      atTop (𝓝 (cvarNorm P α (linearResidual (X 0) (Y 0) q.1 q.2))) := by
+  let P_emp (l : ℕ) (ω : Ω) : Measure (EuclideanSpace ℝ (Fin n) × ℝ) :=
+    empiricalSampleMeasure (fun i : Fin (l + 1) ↦ X i.val ω) (fun i : Fin (l + 1) ↦ Y i.val ω)
+  let r : EuclideanSpace ℝ (Fin n) × ℝ → ℝ := fun z ↦ z.2 - (⟪q.1, z.1⟫ + q.2)
+  have hr_meas : Measurable r :=
+    (continuous_snd.sub ((continuous_const.inner continuous_fst).add continuous_const)).measurable
+  have hZ0_int : Integrable (fun ω ↦ r (X 0 ω, Y 0 ω)) P :=
+    (integrable_linearResidual hX0 hY0 q.1 q.2).congr
+      (Eventually.of_forall fun ω ↦ linearResidual_apply (X 0) (Y 0) q.1 q.2 ω)
+  obtain ⟨t₀, _, _, ht₀_eq⟩ := exists_nonneg_vapnikErrorReal_add_mul_eq_cvarNorm P hα hZ0_int
+  have hlaw_abs := strong_law_ae_pair_succ hXY_indep hXY_ident
+    (continuous_abs.measurable.comp hr_meas) hZ0_int.abs
+  have hlaw_t0 := strong_law_ae_pair_succ hXY_indep hXY_ident
+    ((meas_vapnikLoss t₀).comp hr_meas) (integrable_vapnikLoss hZ0_int t₀)
+  have hlaw_rat : ∀ᵐ ω ∂P, ∀ s : ℚ, Tendsto (fun l : ℕ ↦
+      ((l + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (l + 1), vapnikLoss (s : ℝ) (r (X i ω, Y i ω)))
+      atTop (𝓝 (∫ ω', vapnikLoss (s : ℝ) (r (X 0 ω', Y 0 ω')) ∂P)) :=
+    ae_all_iff.mpr fun s ↦ strong_law_ae_pair_succ hXY_indep hXY_ident
+      ((meas_vapnikLoss (s : ℝ)).comp hr_meas) (integrable_vapnikLoss hZ0_int (s : ℝ))
+  have hemp_vap : ∀ (l : ℕ) (ω : Ω) (t : ℝ),
+      vapnikErrorReal (P_emp l ω) t (linearResidual Prod.fst Prod.snd q.1 q.2) =
+        ((l + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (l + 1), vapnikLoss t (r (X i ω, Y i ω)) := by
+    intro l ω t; dsimp only [P_emp]
+    rw [vapnikErrorReal_apply, empiricalSampleMeasure_def,
+      TauCeti.Probability.integral_empiricalFiniteMeasure_of_measurableSingletonClass]
+    simp only [Fintype.card_fin, smul_eq_mul, linearResidual_apply]
+    congr 1; exact Fin.sum_univ_eq_sum_range (fun i ↦ vapnikLoss t (r (X i ω, Y i ω))) (l + 1)
+  filter_upwards [hlaw_abs, hlaw_t0, hlaw_rat] with ω hω_abs hω_t0 hω_rat
+  rw [Metric.tendsto_atTop]; intro ε hε
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp
+    ((hω_t0.add_const ((1 - α) * t₀)).eventually (Metric.ball_mem_nhds _ hε))
+  obtain ⟨B, _, _, hB⟩ := exists_bound_of_tendsto hω_abs
+  have h1α : 0 < 1 - α := sub_pos.mpr hα.2
+  obtain ⟨K, hK⟩ := exists_nat_ge (B / (1 - α))
+  obtain ⟨m, hm_lt⟩ := exists_nat_one_div_lt (by positivity : 0 < ε / 8)
+  have hm1_lt : (1 : ℝ) / ((m + 1 : ℕ) : ℝ) < ε / 8 := by push_cast; exact hm_lt
+  let S : Finset ℚ := (Finset.range (K * (m + 1) + 1)).image fun j : ℕ ↦ (j : ℚ) / ((m + 1 : ℕ) : ℚ)
+  have hS_ev : ∀ᶠ l in atTop, ∀ s ∈ S,
+      |((l + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (l + 1), vapnikLoss (s : ℝ) (r (X i ω, Y i ω)) -
+        ∫ ω', vapnikLoss (s : ℝ) (r (X 0 ω', Y 0 ω')) ∂P| < ε / 4 :=
+    (Finset.eventually_all S).mpr fun s _ ↦
+      (hω_rat s).eventually (Metric.ball_mem_nhds _ (by positivity))
+  obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp hS_ev
+  refine ⟨max N₀ N₁, fun l hl ↦ ?_⟩
+  have hl0 : N₀ ≤ l := le_trans (le_max_left _ _) hl
+  have hl1 : N₁ ≤ l := le_trans (le_max_right _ _) hl
+  have _ : IsProbabilityMeasure (P_emp l ω) := isProbabilityMeasure_empiricalSample_succ _ _
+  have hX_emp : Integrable Prod.fst (P_emp l ω) :=
+    integrable_of_continuous_empiricalSample _ _ continuous_fst
+  have hY_emp : Integrable Prod.snd (P_emp l ω) :=
+    integrable_of_continuous_empiricalSample _ _ continuous_snd
+  have hZ_emp : Integrable (linearResidual Prod.fst Prod.snd q.1 q.2) (P_emp l ω) :=
+    integrable_linearResidual hX_emp hY_emp q.1 q.2
+  have hup_step := cvarNorm_le_vapnikErrorReal_add_mul (P_emp l ω) hα hZ_emp t₀
+  rw [hemp_vap l ω t₀] at hup_step
+  have hball0 := hN₀ l hl0
+  dsimp only [Function.comp_def] at hball0
+  rw [Real.dist_eq, ← vapnikErrorReal_apply P t₀ (fun ω ↦ r (X 0 ω, Y 0 ω)), ht₀_eq,
+    show (fun ω ↦ r (X 0 ω, Y 0 ω)) = linearResidual (X 0) (Y 0) q.1 q.2 from
+      funext fun ω ↦ (linearResidual_apply (X 0) (Y 0) q.1 q.2 ω).symm] at hball0
+  have hupper : cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd q.1 q.2) <
+      cvarNorm P α (linearResidual (X 0) (Y 0) q.1 q.2) + ε := by
+    linarith [(abs_lt.mp hball0).2]
+  obtain ⟨t_l, ht_l_nn, _, ht_l_eq⟩ :=
+    exists_nonneg_vapnikErrorReal_add_mul_eq_cvarNorm (P_emp l ω) hα hZ_emp
+  have htl_bd : t_l ≤ K := by
+    have hv0 : 0 ≤ vapnikErrorReal (P_emp l ω) t_l (linearResidual Prod.fst Prod.snd q.1 q.2) := by
+      rw [vapnikErrorReal_apply]
+      exact integral_nonneg fun z ↦ by rw [vapnikLoss_apply]; exact le_max_right _ _
+    have h0_le : cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd q.1 q.2) ≤
+        ((l + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (l + 1), |r (X i ω, Y i ω)| := by
+      have hle0 := cvarNorm_le_vapnikErrorReal_add_mul (P_emp l ω) hα hZ_emp 0
+      rw [hemp_vap l ω 0, mul_zero, add_zero] at hle0
+      refine hle0.trans_eq (congrArg (((l + 1 : ℕ) : ℝ)⁻¹ * ·) (Finset.sum_congr rfl fun i _ ↦ ?_))
+      rw [vapnikLoss_apply, sub_zero]; exact max_eq_left (abs_nonneg _)
+    have hBl := hB l; dsimp only [Function.comp_def] at hBl
+    exact ((le_div_iff₀' h1α).mpr (by linarith)).trans hK
+  let j : ℕ := ⌊t_l * ((m + 1 : ℕ) : ℝ)⌋₊
+  have hj_le : j ≤ K * (m + 1) := by
+    have htm_le : t_l * ((m + 1 : ℕ) : ℝ) ≤ ((K * (m + 1) : ℕ) : ℝ) := by
+      push_cast; exact mul_le_mul_of_nonneg_right htl_bd (by positivity)
+    exact Nat.le_of_lt_succ ((Nat.floor_lt (by positivity)).mpr
+      (htm_le.trans_lt (by push_cast; linarith)))
+  let s : ℚ := (j : ℚ) / ((m + 1 : ℕ) : ℚ)
+  have hs_mem : s ∈ S := Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr (by omega), rfl⟩
+  have hs_dist : |(s : ℝ) - t_l| ≤ 1 / ((m + 1 : ℕ) : ℝ) := by
+    have hm_pos_r : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
+    have hj_lo : (j : ℝ) ≤ t_l * ((m + 1 : ℕ) : ℝ) := Nat.floor_le (by positivity)
+    have hj_hi : t_l * ((m + 1 : ℕ) : ℝ) < (j : ℝ) + 1 := Nat.lt_floor_add_one _
+    rw [show (s : ℝ) = (j : ℝ) / ((m + 1 : ℕ) : ℝ) by simp [s], abs_sub_le_iff]
+    constructor <;> rw [sub_le_iff_le_add] <;> field_simp <;> linarith
+  have hdiff_emp :
+      |(vapnikErrorReal (P_emp l ω) (s : ℝ) (linearResidual Prod.fst Prod.snd q.1 q.2) +
+          (1 - α) * (s : ℝ)) -
+        (vapnikErrorReal (P_emp l ω) t_l (linearResidual Prod.fst Prod.snd q.1 q.2) +
+          (1 - α) * t_l)| ≤ 2 * |(s : ℝ) - t_l| := by
+    have hsum_diff :
+        |vapnikErrorReal (P_emp l ω) (s : ℝ) (linearResidual Prod.fst Prod.snd q.1 q.2) -
+          vapnikErrorReal (P_emp l ω) t_l (linearResidual Prod.fst Prod.snd q.1 q.2)| ≤
+          |(s : ℝ) - t_l| := by
+      rw [hemp_vap l ω (s : ℝ), hemp_vap l ω t_l, ← mul_sub, ← Finset.sum_sub_distrib, abs_mul,
+        abs_of_nonneg (inv_nonneg.mpr (by positivity))]
+      have hsum_le :
+          |∑ i ∈ Finset.range (l + 1),
+              (vapnikLoss (s : ℝ) (r (X i ω, Y i ω)) - vapnikLoss t_l (r (X i ω, Y i ω)))| ≤
+            ((l + 1 : ℕ) : ℝ) * |(s : ℝ) - t_l| :=
+        (Finset.abs_sum_le_sum_abs _ _).trans
+          ((Finset.sum_le_sum fun i _ ↦ abs_vapnikLoss_sub_threshold_le (s : ℝ) t_l _).trans_eq
+            (by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]))
+      exact (mul_le_mul_of_nonneg_left hsum_le (by positivity)).trans_eq
+        (inv_mul_cancel_left₀ (by positivity) _)
+    have hmul_le : |(1 - α) * (s : ℝ) - (1 - α) * t_l| ≤ |(s : ℝ) - t_l| := by
+      rw [← mul_sub, abs_mul, abs_of_nonneg h1α.le]
+      exact mul_le_of_le_one_left (abs_nonneg _) (by linarith [hα.1])
+    rw [show (vapnikErrorReal (P_emp l ω) (s : ℝ) (linearResidual Prod.fst Prod.snd q.1 q.2) +
+          (1 - α) * (s : ℝ)) -
+        (vapnikErrorReal (P_emp l ω) t_l (linearResidual Prod.fst Prod.snd q.1 q.2) +
+          (1 - α) * t_l) =
+        (vapnikErrorReal (P_emp l ω) (s : ℝ) (linearResidual Prod.fst Prod.snd q.1 q.2) -
+          vapnikErrorReal (P_emp l ω) t_l (linearResidual Prod.fst Prod.snd q.1 q.2)) +
+        ((1 - α) * (s : ℝ) - (1 - α) * t_l) by ring]
+    linarith [abs_add_le
+      (vapnikErrorReal (P_emp l ω) (s : ℝ) (linearResidual Prod.fst Prod.snd q.1 q.2) -
+        vapnikErrorReal (P_emp l ω) t_l (linearResidual Prod.fst Prod.snd q.1 q.2))
+      ((1 - α) * (s : ℝ) - (1 - α) * t_l)]
+  have hr_eq : (fun ω ↦ r (X 0 ω, Y 0 ω)) = linearResidual (X 0) (Y 0) q.1 q.2 :=
+    funext fun ω ↦ (linearResidual_apply (X 0) (Y 0) q.1 q.2 ω).symm
+  have hpop_le : cvarNorm P α (linearResidual (X 0) (Y 0) q.1 q.2) ≤
+      vapnikErrorReal P (s : ℝ) (linearResidual (X 0) (Y 0) q.1 q.2) + (1 - α) * (s : ℝ) := by
+    rw [← hr_eq]; exact cvarNorm_le_vapnikErrorReal_add_mul P hα hZ0_int (s : ℝ)
+  have hs_approx := hN₁ l hl1 s hs_mem
+  rw [← hemp_vap l ω (s : ℝ),
+    ← vapnikErrorReal_apply P (s : ℝ) (fun ω ↦ r (X 0 ω, Y 0 ω)), hr_eq] at hs_approx
+  have hs_approx_lt :
+      vapnikErrorReal P (s : ℝ) (linearResidual (X 0) (Y 0) q.1 q.2) -
+        vapnikErrorReal (P_emp l ω) (s : ℝ) (linearResidual Prod.fst Prod.snd q.1 q.2) < ε / 4 :=
+    (abs_lt.mp (by rw [abs_sub_comm]; exact hs_approx)).2
+  have hlower : cvarNorm P α (linearResidual (X 0) (Y 0) q.1 q.2) - ε <
+      cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd q.1 q.2) := by
+    have h1 := (abs_le.mp hdiff_emp).2; linarith [hs_dist, hm1_lt]
+  rw [Real.dist_eq, abs_sub_lt_iff]; exact ⟨by linarith, by linarith⟩
+
+/-- **Property 4.1 (Eqs. `(4.15)–(4.16)`, empirical i.i.d. almost-sure
+consistency)**: let `(X_i, Y_i)_{i ≥ 0}` be pairwise independent and identically distributed pairs
+with `X_0, Y_0 ∈ L¹(P)`. If `(w*, b*)` is the unique global minimizer of the population
+unregularized `ν`-SVR objective `stochNuSVRObj P (X 0) (Y 0) α 0` (`α ∈ [0, 1)`), `0 ≤ lam l`,
+`lam l → 0`, and `p l ω` minimizes the empirical `ν`-SVR objective on the sample
+`(X_i(ω), Y_i(ω))_{i=0}^l` with regularization `lam l` `P`-a.e., then `p l ω → (w*, b*)` `P`-a.e.
+as `l → ∞`. -/
+theorem svr_estimation_empirical_iid_tendsto_ae {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {Y : ℕ → Ω → ℝ}
+    (hX0 : Integrable (X 0) P) (hY0 : Integrable (Y 0) P)
+    (hXY_indep : Pairwise fun i j ↦
+      IndepFun (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X j ω, Y j ω)) P)
+    (hXY_ident : ∀ i, IdentDistrib (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X 0 ω, Y 0 ω)) P P)
+    {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1)
+    {wStar : EuclideanSpace ℝ (Fin n)} {bStar : ℝ}
+    (hmin : IsMinOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦
+      stochNuSVRObj P (X 0) (Y 0) α 0 p.1 p.2) univ (wStar, bStar))
+    (huniq : ∀ p : EuclideanSpace ℝ (Fin n) × ℝ,
+      IsMinOn (fun q ↦ stochNuSVRObj P (X 0) (Y 0) α 0 q.1 q.2) univ p → p = (wStar, bStar))
+    {lam : ℕ → ℝ} (hlam_nonneg : ∀ l, 0 ≤ lam l) (hlam_tendsto : Tendsto lam atTop (𝓝 0))
+    {p : ℕ → Ω → EuclideanSpace ℝ (Fin n) × ℝ}
+    (hp_min : ∀ l, ∀ᵐ ω ∂P,
+      IsMinOn (fun q ↦ stochNuSVRObj
+        (empiricalSampleMeasure (fun i : Fin (l + 1) ↦ X i.val ω)
+          (fun i : Fin (l + 1) ↦ Y i.val ω))
+        Prod.fst Prod.snd α (lam l) q.1 q.2) univ (p l ω)) :
+    ∀ᵐ ω ∂P, Tendsto (fun l ↦ p l ω) atTop (𝓝 (wStar, bStar)) := by
+  let P_emp (l : ℕ) (ω : Ω) : Measure (EuclideanSpace ℝ (Fin n) × ℝ) :=
+    empiricalSampleMeasure (fun i : Fin (l + 1) ↦ X i.val ω) (fun i : Fin (l + 1) ↦ Y i.val ω)
+  let f₀ : EuclideanSpace ℝ (Fin n) × ℝ → ℝ := fun q ↦
+    cvarNorm P α (linearResidual (X 0) (Y 0) q.1 q.2)
+  have hf₀_min : IsMinOn f₀ univ (wStar, bStar) := fun q _ ↦ by
+    simpa only [f₀, stochNuSVRObj_apply, zero_div, zero_mul, add_zero] using hmin (mem_univ q)
+  have hf₀_strict : ∀ q, q ≠ (wStar, bStar) → f₀ (wStar, bStar) < f₀ q := fun q hne ↦
+    lt_of_le_of_ne (hf₀_min (mem_univ q)) fun heq ↦ hne (huniq q fun r _ ↦ by
+      change stochNuSVRObj P (X 0) (Y 0) α 0 q.1 q.2 ≤ stochNuSVRObj P (X 0) (Y 0) α 0 r.1 r.2
+      simpa only [f₀, stochNuSVRObj_apply, zero_div, zero_mul, add_zero] using
+        heq.symm.trans_le (hf₀_min (mem_univ r)))
+  obtain ⟨D, hD_count, hD_dense⟩ :=
+    TopologicalSpace.exists_countable_dense (EuclideanSpace ℝ (Fin n) × ℝ)
+  have hlaw_norm := strong_law_ae_pair_succ hXY_indep hXY_ident
+    (continuous_norm.measurable.comp measurable_fst) hX0.norm
+  have _ : Countable D := hD_count.to_subtype
+  have hD_conv : ∀ᵐ ω ∂P, ∀ q : D, Tendsto (fun l : ℕ ↦
+      cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd q.1.1 q.1.2))
+      atTop (𝓝 (f₀ q.1)) :=
+    ae_all_iff.mpr fun q ↦ tendsto_empirical_cvarNorm_ae hX0 hY0 hXY_indep hXY_ident hα q.1
+  have hstar_conv := tendsto_empirical_cvarNorm_ae hX0 hY0 hXY_indep hXY_ident hα (wStar, bStar)
+  have hmin_all := ae_all_iff.mpr hp_min
+  filter_upwards [hlaw_norm, hD_conv, hstar_conv, hmin_all] with
+    ω hω_norm hω_D hω_star hω_min
+  obtain ⟨L₀, hL₀_nn, hL₀_pop, hL₀_emp⟩ := exists_bound_of_tendsto hω_norm
+  dsimp only [Function.comp_def] at hL₀_pop hL₀_emp
+  let L := L₀ + 1
+  have hL_pos : 0 < L := by positivity
+  have hL_pop : (∫ ω', ‖X 0 ω'‖ ∂P) + 1 ≤ L := by linarith
+  have hL_emp : ∀ l : ℕ, ((l + 1 : ℕ) : ℝ)⁻¹ * ∑ i ∈ Finset.range (l + 1), ‖X i ω‖ + 1 ≤ L :=
+    fun l ↦ by linarith [hL₀_emp l]
+  rw [Metric.tendsto_atTop]; intro r hr
+  obtain ⟨q₀, hq₀_mem, hq₀_min⟩ := (isCompact_sphere (wStar, bStar) r).exists_isMinOn
+    ⟨(wStar, bStar + r), by simp [Prod.norm_def, Real.norm_eq_abs, abs_of_pos hr, hr.le]⟩
+    (continuous_cvarNorm_linearResidual hX0 hY0 hα).continuousOn
+  let δ := f₀ q₀ - f₀ (wStar, bStar)
+  have hδ : 0 < δ := sub_pos.mpr (hf₀_strict q₀ fun heq ↦ by
+    rw [Metric.mem_sphere, heq, dist_self] at hq₀_mem; exact hr.ne hq₀_mem)
+  let η : ℝ := δ / (9 * L)
+  have hη : 0 < η := div_pos hδ (by positivity)
+  have hcov : Metric.sphere (wStar, bStar) r ⊆ ⋃ q : D, Metric.ball q.1 η := fun x _ ↦ by
+    obtain ⟨q, hqD, hqx⟩ := Metric.mem_closure_iff.mp (hD_dense x) η hη
+    exact mem_iUnion.mpr ⟨⟨q, hqD⟩, Metric.mem_ball.mpr (dist_comm x q ▸ hqx)⟩
+  obtain ⟨t, ht⟩ := (isCompact_sphere (wStar, bStar) r).elim_finite_subcover
+    (fun q : D ↦ Metric.ball q.1 η) (fun _ ↦ Metric.isOpen_ball) hcov
+  have ht_ev : ∀ᶠ l in atTop, ∀ q ∈ t,
+      |cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd q.1.1 q.1.2) - f₀ q.1| < δ / 9 :=
+    (Finset.eventually_all t).mpr fun q _ ↦
+      (hω_D q).eventually (Metric.ball_mem_nhds _ (by positivity))
+  have hstar_ev := hω_star.eventually (Metric.ball_mem_nhds _ (show 0 < δ / 6 by positivity))
+  have hlam_ev : ∀ᶠ l in atTop, (lam l / 2) * ‖wStar‖ ^ 2 < δ / 6 :=
+    ((hlam_tendsto.div_const 2).mul_const (‖wStar‖ ^ 2)).eventually
+      (gt_mem_nhds (by simpa only [zero_div, zero_mul] using show 0 < δ / 6 by positivity))
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (ht_ev.and (hstar_ev.and hlam_ev))
+  refine ⟨N, fun l hl ↦ ?_⟩
+  rcases hN l hl with ⟨ht_l, hstar_l, hlam_l⟩
+  have _ : IsProbabilityMeasure (P_emp l ω) := isProbabilityMeasure_empiricalSample_succ _ _
+  have hX_emp : Integrable Prod.fst (P_emp l ω) :=
+    integrable_of_continuous_empiricalSample _ _ continuous_fst
+  have hY_emp : Integrable Prod.snd (P_emp l ω) :=
+    integrable_of_continuous_empiricalSample _ _ continuous_snd
+  have hLip_emp : ∀ a b : EuclideanSpace ℝ (Fin n) × ℝ,
+      |cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd a.1 a.2) -
+        cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd b.1 b.2)| ≤ L * dist a b := by
+    intro a b
+    have hnorm_emp : (∫ z, ‖z.1‖ ∂(P_emp l ω)) + 1 ≤ L := by
+      dsimp only [P_emp]
+      rw [empiricalSampleMeasure_def,
+        TauCeti.Probability.integral_empiricalFiniteMeasure_of_measurableSingletonClass]
+      simp only [Fintype.card_fin, smul_eq_mul]
+      rw [Fin.sum_univ_eq_sum_range (fun i ↦ ‖X i ω‖) (l + 1)]
+      exact hL_emp l
+    exact (cvarNorm_linearResidual_lipschitz hX_emp hY_emp hα a b).trans
+      (mul_le_mul_of_nonneg_right hnorm_emp dist_nonneg)
+  have hLip_pop : ∀ a b : EuclideanSpace ℝ (Fin n) × ℝ, |f₀ a - f₀ b| ≤ L * dist a b :=
+    fun a b ↦ (cvarNorm_linearResidual_lipschitz hX0 hY0 hα a b).trans
+      (mul_le_mul_of_nonneg_right hL_pop dist_nonneg)
+  have hsphere_lb : ∀ u ∈ Metric.sphere (wStar, bStar) r,
+      f₀ (wStar, bStar) + (2 / 3) * δ ≤
+        cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd u.1 u.2) := by
+    intro u hu
+    obtain ⟨q, hqt, hqu⟩ := mem_iUnion₂.mp (ht hu)
+    rw [Metric.mem_ball] at hqu
+    have h1 := (abs_le.mp (hLip_emp u q.1)).1
+    have h2 := (abs_le.mp (hLip_pop q.1 u)).1
+    have h3 := (abs_lt.mp (ht_l q hqt)).1
+    have hq₀_le : f₀ q₀ ≤ f₀ u := hq₀_min hu
+    have h4 : f₀ (wStar, bStar) + δ ≤ f₀ u := by dsimp [δ]; linarith
+    have hLη : L * dist u q.1 < δ / 9 := by
+      calc L * dist u q.1 < L * η := mul_lt_mul_of_pos_left hqu hL_pos
+        _ = δ / 9 := by dsimp [η]; field_simp [hL_pos.ne']
+    have hLη' : L * dist q.1 u < δ / 9 := by rwa [dist_comm]
+    linarith
+  have hpk_le := hω_min l (mem_univ (wStar, bStar))
+  dsimp only [mem_ofPred_eq] at hpk_le; simp only [stochNuSVRObj_apply] at hpk_le
+  have hreg_nn : 0 ≤ (lam l / 2) * ‖(p l ω).1‖ ^ 2 :=
+    mul_nonneg (div_nonneg (hlam_nonneg l) zero_le_two) (sq_nonneg _)
+  rw [Real.dist_eq] at hstar_l; have hstar_lt := (abs_lt.mp hstar_l).2
+  by_contra hge; push Not at hge
+  have hrad : (2 / 3) * δ ≤
+      cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd (p l ω).1 (p l ω).2) -
+        f₀ (wStar, bStar) := by
+    have hd : 0 < dist (p l ω) (wStar, bStar) := hr.trans_le hge
+    let s := r / dist (p l ω) (wStar, bStar)
+    have hs0 : 0 ≤ s := div_nonneg hr.le hd.le
+    have hs1 : s ≤ 1 := (div_le_one hd).mpr hge
+    let u := (1 - s) • (wStar, bStar) + s • p l ω
+    have hu_mem : u ∈ Metric.sphere (wStar, bStar) r := by
+      rw [Metric.mem_sphere, dist_eq_norm, show u - (wStar, bStar) = s • (p l ω - (wStar, bStar)) by
+          refine Prod.ext ?_ ?_ <;> [ext i; skip] <;> simp [u] <;> ring,
+        norm_smul, Real.norm_of_nonneg hs0, ← dist_eq_norm]
+      dsimp [s]; exact div_mul_cancel₀ _ hd.ne'
+    have hconv := (convexOn_cvarNorm_linearResidual hX_emp hY_emp hα).2
+      (mem_univ (wStar, bStar)) (mem_univ (p l ω)) (sub_nonneg.mpr hs1) hs0 (sub_add_cancel 1 s)
+    simp only [smul_eq_mul] at hconv
+    change cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd u.1 u.2) ≤
+      (1 - s) * cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd wStar bStar) +
+        s * cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd (p l ω).1 (p l ω).2) at hconv
+    have hle_star : cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd (p l ω).1 (p l ω).2) ≤
+        cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd wStar bStar) +
+          (lam l / 2) * ‖wStar‖ ^ 2 := by linarith
+    have hu_le : cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd u.1 u.2) ≤
+        cvarNorm (P_emp l ω) α (linearResidual Prod.fst Prod.snd wStar bStar) +
+          s * ((lam l / 2) * ‖wStar‖ ^ 2) := by nlinarith [mul_le_mul_of_nonneg_left hle_star hs0]
+    have hslam : s * ((lam l / 2) * ‖wStar‖ ^ 2) ≤ (lam l / 2) * ‖wStar‖ ^ 2 :=
+      mul_le_of_le_one_left (mul_nonneg (div_nonneg (hlam_nonneg l) zero_le_two) (sq_nonneg _)) hs1
+    linarith [hsphere_lb u hu_mem]
+  linarith
+
+/-- **Property 4.1 (Eqs. `(4.15)–(4.16)`, empirical i.i.d. expectation
+convergence)**: under the hypotheses of `svr_estimation_empirical_iid_tendsto_ae`, if the empirical
+minimizers `(p l)_{l ≥ 0}` are uniformly integrable (`UniformIntegrable p 1 P`), then
+`E[p l] → (w*, b*)` as `l → ∞`. -/
+theorem svr_estimation_empirical_iid_tendsto_integral {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {Y : ℕ → Ω → ℝ}
+    (hX0 : Integrable (X 0) P) (hY0 : Integrable (Y 0) P)
+    (hXY_indep : Pairwise fun i j ↦
+      IndepFun (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X j ω, Y j ω)) P)
+    (hXY_ident : ∀ i, IdentDistrib (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X 0 ω, Y 0 ω)) P P)
+    {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1)
+    {wStar : EuclideanSpace ℝ (Fin n)} {bStar : ℝ}
+    (hmin : IsMinOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦
+      stochNuSVRObj P (X 0) (Y 0) α 0 p.1 p.2) univ (wStar, bStar))
+    (huniq : ∀ p : EuclideanSpace ℝ (Fin n) × ℝ,
+      IsMinOn (fun q ↦ stochNuSVRObj P (X 0) (Y 0) α 0 q.1 q.2) univ p → p = (wStar, bStar))
+    {lam : ℕ → ℝ} (hlam_nonneg : ∀ l, 0 ≤ lam l) (hlam_tendsto : Tendsto lam atTop (𝓝 0))
+    {p : ℕ → Ω → EuclideanSpace ℝ (Fin n) × ℝ}
+    (hp_ui : UniformIntegrable p 1 P)
+    (hp_min : ∀ l, ∀ᵐ ω ∂P,
+      IsMinOn (fun q ↦ stochNuSVRObj
+        (empiricalSampleMeasure (fun i : Fin (l + 1) ↦ X i.val ω)
+          (fun i : Fin (l + 1) ↦ Y i.val ω))
+        Prod.fst Prod.snd α (lam l) q.1 q.2) univ (p l ω)) :
+    Tendsto (fun l ↦ ∫ ω, p l ω ∂P) atTop (𝓝 (wStar, bStar)) := by
+  have hae := svr_estimation_empirical_iid_tendsto_ae hX0 hY0 hXY_indep hXY_ident hα hmin huniq
+    hlam_nonneg hlam_tendsto hp_min
+  have h_eLp := tendsto_Lp_finite_of_tendsto_ae (μ := P) le_rfl ENNReal.one_ne_top
+    (fun l ↦ hp_ui.aestronglyMeasurable l) (memLp_const (wStar, bStar)) hp_ui.unifIntegrable hae
+  have h_toReal : Tendsto (fun l ↦ (eLpNorm (p l - fun _ ↦ (wStar, bStar)) 1 P).toReal)
+      atTop (𝓝 0) := by
+    have hc := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h_eLp
+    simpa only [Function.comp_def, ENNReal.toReal_zero] using hc
+  refine tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero (fun _ ↦ norm_nonneg _) (fun l ↦ ?_)
+    h_toReal)
+  have hpl_int : Integrable (p l) P := memLp_one_iff_integrable.mp (hp_ui.memLp l)
+  have hsub_int : Integrable (fun ω ↦ p l ω - (wStar, bStar)) P := hpl_int.sub (integrable_const _)
+  have hconst : ∫ ω, (wStar, bStar) ∂P = (wStar, bStar) := by simp [integral_const, probReal_univ]
+  have hofReal : ENNReal.ofReal (∫ ω, ‖p l ω - (wStar, bStar)‖ ∂P) =
+      eLpNorm (p l - fun _ ↦ (wStar, bStar)) 1 P := by
+    have hsub_eq : (p l - fun _ ↦ (wStar, bStar)) = fun ω ↦ p l ω - (wStar, bStar) := rfl
+    rw [ofReal_integral_eq_lintegral_ofReal hsub_int.norm
+        (Eventually.of_forall fun _ ↦ norm_nonneg _),
+      hsub_eq, eLpNorm_one_eq_lintegral_eNorm hsub_int.aestronglyMeasurable]
+    exact lintegral_congr fun ω ↦ by simp [ofReal_norm]
+  calc ‖(∫ ω, p l ω ∂P) - (wStar, bStar)‖
+      = ‖∫ ω, (p l ω - (wStar, bStar)) ∂P‖ := by
+        rw [← hconst, ← integral_sub hpl_int (integrable_const _), hconst]
+    _ ≤ ∫ ω, ‖p l ω - (wStar, bStar)‖ ∂P := norm_integral_le_integral_norm _
+    _ = (eLpNorm (p l - fun _ ↦ (wStar, bStar)) 1 P).toReal := by
+        rw [← hofReal, ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ norm_nonneg _)]
+
+/-- **Property 4.1 (Eqs. `(4.15)–(4.17)`, repaired homoskedastic
 statement)**: under the homoskedastic residual-independence assumption
 `IndepFun X (linearResidual X Y w* b*) P`, if `(w*, b*)` minimizes `stochNuSVRObj P X Y α 0`
 (`α ∈ [0, 1)`), then
@@ -945,7 +1385,39 @@ theorem svr_estimation_asymptotic_unbiased (P : Measure Ω) [IsProbabilityMeasur
         using h0_mem, by simp [f₀]⟩
   exact ⟨hae, ε, hε_q, α, mem_vapnikAlphaSet_iff.mpr ⟨hα, ε, he1, -ε, hme1, by ring⟩, hae⟩
 
-/-- **Lemma 4.7 (`\label{lemma}`, Eqs. `(4.19)–(4.20)`, repaired homoskedastic shift-equivariant
+/-- **Property 4.1 (Eqs. `(4.15)–(4.17)`, combined empirical i.i.d.
+expectation convergence and homoskedastic conditional-statistic optimality)**. -/
+theorem svr_estimation_empirical_iid_property_4_1 {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {Y : ℕ → Ω → ℝ}
+    (hX0 : Integrable (X 0) P) (hY0 : Integrable (Y 0) P)
+    (hXY_indep : Pairwise fun i j ↦
+      IndepFun (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X j ω, Y j ω)) P)
+    (hXY_ident : ∀ i, IdentDistrib (fun ω ↦ (X i ω, Y i ω)) (fun ω ↦ (X 0 ω, Y 0 ω)) P P)
+    {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1)
+    {wStar : EuclideanSpace ℝ (Fin n)} {bStar : ℝ}
+    (hmin : IsMinOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦
+      stochNuSVRObj P (X 0) (Y 0) α 0 p.1 p.2) univ (wStar, bStar))
+    (huniq : ∀ p : EuclideanSpace ℝ (Fin n) × ℝ,
+      IsMinOn (fun q ↦ stochNuSVRObj P (X 0) (Y 0) α 0 q.1 q.2) univ p → p = (wStar, bStar))
+    (hInd : IndepFun (X 0) (linearResidual (X 0) (Y 0) wStar bStar) P)
+    {lam : ℕ → ℝ} (hlam_nonneg : ∀ l, 0 ≤ lam l) (hlam_tendsto : Tendsto lam atTop (𝓝 0))
+    {p : ℕ → Ω → EuclideanSpace ℝ (Fin n) × ℝ}
+    (hp_ui : UniformIntegrable p 1 P)
+    (hp_min : ∀ l, ∀ᵐ ω ∂P,
+      IsMinOn (fun q ↦ stochNuSVRObj
+        (empiricalSampleMeasure (fun i : Fin (l + 1) ↦ X i.val ω)
+          (fun i : Fin (l + 1) ↦ Y i.val ω))
+        Prod.fst Prod.snd α (lam l) q.1 q.2) univ (p l ω)) :
+    Tendsto (fun l ↦ ∫ ω, p l ω ∂P) atTop (𝓝 (wStar, bStar)) ∧
+      ∃ ε ∈ rvQuantileInterval P α (fun ω ↦ |linearResidual (X 0) (Y 0) wStar bStar ω|),
+        ∃ αStar ∈ vapnikAlphaSet P ε (linearResidual (X 0) (Y 0) wStar bStar),
+          ∀ᵐ x ∂(P.map (X 0)),
+            ⟪wStar, x⟫ + bStar ∈ cvarNormStatistic (condDistrib (Y 0) (X 0) P x) αStar id :=
+  ⟨svr_estimation_empirical_iid_tendsto_integral hX0 hY0 hXY_indep hXY_ident hα hmin huniq
+      hlam_nonneg hlam_tendsto hp_ui hp_min,
+    (svr_estimation_asymptotic_unbiased P hX0 hY0 hα hmin hInd).2⟩
+
+/-- **Lemma 4.7 (Eqs. `(4.19)–(4.20)`, repaired homoskedastic shift-equivariant
 statement)**: under the homoskedastic model `Y = ⟪w₀, X⟫ + b₀ + ξ` (`X ⊥ ξ`) and a
 translation-equivariant law-level statistic `S_law : Measure ℝ → Set ℝ`, for any `α ∈ [0, 1)` and
 `c* ∈ cvarNormStatistic P α ξ`, `c*` is a CVaR-norm shift minimizer and
@@ -1005,7 +1477,6 @@ theorem lemma_4_13_statistic_estimation (P : Measure Ω) [IsProbabilityMeasure P
   rw [hx_cond, cvarNormStatistic_map_add_right, hstat_eq, hc_u] at hx_ne ⊢
   rcases hx_ne with ⟨z, hzS, v, hv, rfl⟩; rw [mem_singleton_iff] at hv; rw [hv] at hzS
   exact ⟨by convert hzS using 1; ring, ⟨cStar, rfl, add_comm _ _⟩⟩
-
 
 end HomoskedasticAndSVREstimation
 

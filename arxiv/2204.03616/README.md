@@ -1,13 +1,15 @@
 # Dissolving the Segmentation of a Shared Mobility Market: A Framework and Four Market Structure Designs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Xiaotong Guo, Ao Qu, Hongmou Zhang, Peyman Noursalehi, Jinhua Zhao
-- **Source**: `arXiv:2204.03616v3` (*Transportation Research Part C: Emerging Technologies* 157 (2023) 104397, DOI `10.1016/j.trc.2023.104397`)
+- **Source**: `arXiv:2204.03616v2` (*Transportation Research Part C: Emerging Technologies* 157 (2023) 104397, DOI `10.1016/j.trc.2023.104397`)
 - **Lean Umbrella**: `Papers.arxiv_2204_03616` (`Papers/arxiv_2204_03616.lean`)
 - **Verification**: Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` declarations and zero external megatheorem axioms.
 
 ## Formalization Notes
 
-Source: Xiaotong Guo, Ao Qu, Hongmou Zhang, Peyman Noursalehi, and Jinhua Zhao, *Dissolving the Segmentation of a Shared Mobility Market: A Framework and Four Market Structure Designs*, *Transportation Research Part C: Emerging Technologies* 157 (2023) 104397 (`arXiv:2204.03616v3`).
+Source: Xiaotong Guo, Ao Qu, Hongmou Zhang, Peyman Noursalehi, and Jinhua Zhao, *Dissolving the Segmentation of a Shared Mobility Market: A Framework and Four Market Structure Designs*, *Transportation Research Part C: Emerging Technologies* 157 (2023) 104397 (`arXiv:2204.03616v2`).
 
 ### 1. Section 4.2.1, Proposition 2 (`\label{prop:single_item}`, `main.tex` lines 551–556) — Incentive Compatibility of the $\gamma$-Scaled Second-Price Marketplace Auction
 
@@ -45,14 +47,14 @@ While charging $\gamma \in [0, 1]$ times the second-highest bid protects the win
 - **Title**: *Dissolving the Segmentation of a Shared Mobility Market: A Framework and Four Market Structure Designs*
 - **Author(s)**: Xiaotong Guo, Ao Qu, Hongmou Zhang, Peyman Noursalehi, Jinhua Zhao
 - **Copyright**: Copyright © 2022 Xiaotong Guo, Ao Qu, Hongmou Zhang, Peyman Noursalehi, Jinhua Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.03616 (`arXiv:2204.03616v3`); DOI: https://doi.org/10.1016/j.trc.2023.104397; *Transportation Research Part C: Emerging Technologies* 157 (2023) 104397.
+- **Source**: https://arxiv.org/abs/2204.03616 (`arXiv:2204.03616v2`); DOI: https://doi.org/10.1016/j.trc.2023.104397; *Transportation Research Part C: Emerging Technologies* 157 (2023) 104397.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. Mathematical definitions, propositions, and proofs were translated and formalized in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical market-representation framework, integer request-trip-vehicle (RTV) optimization model, cooperative game profit-allocation mechanisms, single-item marketplace auction mechanisms, and central and bilateral request-trading mechanisms presented in Sections 3–4 and Appendix A of `arXiv:2204.03616v3`, together with the piecewise-linear New York City customer-fare and driver-payout pricing schedule from Section 5.1.3 (Table 2), under standard Lean axioms.
+This directory formalizes the mathematical market-representation framework, integer request-trip-vehicle (RTV) optimization model, cooperative game profit-allocation mechanisms, single-item marketplace auction mechanisms, and central and bilateral request-trading mechanisms presented in Sections 3–4 and Appendix A of `arXiv:2204.03616v2`, together with the piecewise-linear New York City customer-fare and driver-payout pricing schedule from Section 5.1.3 (Table 2), under standard Lean axioms.
 
 - **Empirical simulation boundary**: Section 5's dynamic Python/Gurobi simulations over Manhattan Taxi and Limousine Commission trip records, OpenStreetMap road networks, and Uber Movement traffic speeds (1,200–3,000 vehicles) are numerical experiments outside formal scope. Uncompiled draft material located after `\end{document}` in `main.tex` is excluded.
 - **Formalization note (`## Formalization Notes`)**: In Section 4.2.1, charging the winning platform $\gamma$ times the second-highest bid guarantees nonnegative retained profit for $\gamma \in [0, 1]$, whereas truthful bidding ($b_i = v_i$) is dominant-strategy incentive compatible for $n \ge 2$ platforms if and only if $\gamma = 1$; for arbitrary $\gamma > 0$, rescaled bidding $b_i = v_i / \gamma$ is weakly dominant and implements the Vickrey outcome. Full details and a verified two-platform RTV counterexample at $\gamma = 0.1$ are documented in `## Formalization Notes`.

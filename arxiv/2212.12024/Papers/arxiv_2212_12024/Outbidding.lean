@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Colcombet, Nathanaël Fijalkow,
-   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024,
+   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024v4,
    https://arxiv.org/abs/2212.12024, DOI: https://doi.org/10.46298/lmcs-20(1:10)2024. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2212_12024.Defs
-public import Papers.arxiv_2212_12024.UpperBounds
+import Papers.arxiv_2212_12024.UpperBounds
 import Cslib.Foundations.Data.OmegaSequence.Init
 import Mathlib.Data.ENat.Lattice
 import Mathlib.Data.Finset.Card
@@ -24,7 +24,7 @@ import Mathlib.Data.Set.Finite.Basic
 
 This module formalizes the three-color alphabet `Color3 = {a, b, c}` and the Outbidding Games
 application from Section 5 of Thomas Colcombet, Nathanaël Fijalkow, and Florian Horn,
-*"Playing Safe, Ten Years Later"* (`arXiv:2212.12024`, LMCS 20(1:10), 2024; `main.tex:649-765`):
+*"Playing Safe, Ten Years Later"* (`arXiv:2212.12024v4`, LMCS 20(1:10), 2024; `main.tex:649-765`):
 
 * `outbiddingObj`: `W = { a^n b^p c^ω | n ≤ p } ∪ { a^ω } ∪ a* b^ω` (`main.tex:651`).
 * `isSafety_outbiddingObj`: `outbiddingObj` is a safety objective (`main.tex:652`).
@@ -85,7 +85,8 @@ def outbiddingObj : ωLanguage Color3 :=
     w = ωSequence.const .a ∨
     (∃ n : ℕ, w = List.replicate n .a ++ω ωSequence.const .b) }⟩
 
-private theorem mem_outbiddingObj_iff {w : ωSequence Color3} :
+/-- Membership characterization of `outbiddingObj`. -/
+theorem mem_outbiddingObj_iff {w : ωSequence Color3} :
     w ∈ outbiddingObj ↔
       (∃ n p : ℕ, n ≤ p ∧
         w = (List.replicate n .a ++ List.replicate p .b) ++ω ωSequence.const .c) ∨
@@ -696,7 +697,7 @@ theorem memFD_outbiddingObj : memFD.{0, v} outbiddingObj = 3 := by
           | .l0 => ⟨.u0⟩
           | .l1 => ⟨.u1⟩
           | .l2 => ⟨.u2⟩
-        isEve := fun x ↦ x.down = .mid
+        eveVertices := { x | x.down = .mid }
         color := fun e ↦ match e.down with
           | .eC | .f0 | .l0 | .l2 => .c
           | .eA1 | .eA2 | .eA2_b | .f1 | .l1 => .a
@@ -744,7 +745,7 @@ theorem memFD_outbiddingObj : memFD.{0, v} outbiddingObj = 3 := by
       | eC =>
         have h1src : 𝒜.src (π 1) = ⟨.mid⟩ := by rw [hπ.isPlayFrom.src_succ 0, h0]
         have h1 : π 1 = ⟨.f0⟩ := by
-          have hs := hπ.step_eve 1 (by rw [h1src])
+          have hs := hπ.step_eve 1 (by rw [h1src, Arena.isEve_iff]; rfl)
           rw [h1src] at hs; simpa [σ, ωSequence.length_take] using hs
         have h2 : π 2 = ⟨.l0⟩ := by
           have h2src : 𝒜.src (π 2) = ⟨.u0⟩ := by rw [hπ.isPlayFrom.src_succ 1, h1]
@@ -764,7 +765,7 @@ theorem memFD_outbiddingObj : memFD.{0, v} outbiddingObj = 3 := by
         | eA2 =>
           have h2src : 𝒜.src (π 2) = ⟨.mid⟩ := by rw [hπ.isPlayFrom.src_succ 1, h1]
           have h2 : π 2 = ⟨.f1⟩ := by
-            have hs := hπ.step_eve 2 (by rw [h2src])
+            have hs := hπ.step_eve 2 (by rw [h2src, Arena.isEve_iff]; rfl)
             rw [h2src] at hs; simpa [σ, ωSequence.length_take] using hs
           have h3 : π 3 = ⟨.l1⟩ := by
             have h3src : 𝒜.src (π 3) = ⟨.u1⟩ := by rw [hπ.isPlayFrom.src_succ 2, h2]
@@ -785,7 +786,7 @@ theorem memFD_outbiddingObj : memFD.{0, v} outbiddingObj = 3 := by
             cases e2 <;> simp [𝒜] at h2src ⊢
           have h3src : 𝒜.src (π 3) = ⟨.mid⟩ := by rw [hπ.isPlayFrom.src_succ 2, h2]
           have h3 : π 3 = ⟨.f2⟩ := by
-            have hs := hπ.step_eve 3 (by rw [h3src])
+            have hs := hπ.step_eve 3 (by rw [h3src, Arena.isEve_iff]; rfl)
             rw [h3src] at hs; simpa [σ, ωSequence.length_take] using hs
           have h4 : π 4 = ⟨.l2⟩ := by
             have h4src : 𝒜.src (π 4) = ⟨.u2⟩ := by rw [hπ.isPlayFrom.src_succ 3, h3]
@@ -841,7 +842,7 @@ theorem memFD_outbiddingObj : memFD.{0, v} outbiddingObj = 3 := by
           · intro k hk
             rcases hp with rfl | rfl | rfl
             · match k with
-              | 0 => simp [π, p0, 𝒜] at hk
+              | 0 => simp [π, p0, 𝒜, Arena.isEve_iff] at hk
               | 1 =>
                 rw [MemoryStrategy.toEveStrategy_next]
                 have htake : π.take 1 = p0 := by
@@ -850,8 +851,8 @@ theorem memFD_outbiddingObj : memFD.{0, v} outbiddingObj = 3 := by
                 rw [htake, hsrc_ef, hef]
               | n + 2 => exact absurd hk hnot_eve
             · match k with
-              | 0 => change 𝒜.isEve (𝒜.src ⟨.eA1⟩) at hk; simp [𝒜] at hk
-              | 1 => change 𝒜.isEve (𝒜.src ⟨.eA2⟩) at hk; simp [𝒜] at hk
+              | 0 => change 𝒜.isEve (𝒜.src ⟨.eA1⟩) at hk; simp [𝒜, Arena.isEve_iff] at hk
+              | 1 => change 𝒜.isEve (𝒜.src ⟨.eA2⟩) at hk; simp [𝒜, Arena.isEve_iff] at hk
               | 2 =>
                 rw [MemoryStrategy.toEveStrategy_next]
                 have htake : π.take 2 = p1 := by
@@ -860,9 +861,9 @@ theorem memFD_outbiddingObj : memFD.{0, v} outbiddingObj = 3 := by
                 rw [htake, hsrc_ef, hef]
               | n + 3 => exact absurd hk hnot_eve
             · match k with
-              | 0 => change 𝒜.isEve (𝒜.src ⟨.eA1⟩) at hk; simp [𝒜] at hk
-              | 1 => change 𝒜.isEve (𝒜.src ⟨.eA2_b⟩) at hk; simp [𝒜] at hk
-              | 2 => change 𝒜.isEve (𝒜.src ⟨.eB⟩) at hk; simp [𝒜] at hk
+              | 0 => change 𝒜.isEve (𝒜.src ⟨.eA1⟩) at hk; simp [𝒜, Arena.isEve_iff] at hk
+              | 1 => change 𝒜.isEve (𝒜.src ⟨.eA2_b⟩) at hk; simp [𝒜, Arena.isEve_iff] at hk
+              | 2 => change 𝒜.isEve (𝒜.src ⟨.eB⟩) at hk; simp [𝒜, Arena.isEve_iff] at hk
               | 3 =>
                 rw [MemoryStrategy.toEveStrategy_next]
                 have htake : π.take 3 = p2 := by
@@ -884,9 +885,14 @@ theorem memFD_outbiddingObj : memFD.{0, v} outbiddingObj = 3 := by
         rcases he : ν.nextMove ⟨.mid⟩ (ℳ.updateStar p) with ⟨em⟩
         rw [he] at hsrc
         cases em with
-        | f0 => exact Or.inl ⟨rfl, hplay_win p hp .f0 .l0 he rfl rfl rfl (by simp [𝒜])⟩
-        | f1 => exact Or.inr (Or.inl ⟨rfl, hplay_win p hp .f1 .l1 he rfl rfl rfl (by simp [𝒜])⟩)
-        | f2 => exact Or.inr (Or.inr ⟨rfl, hplay_win p hp .f2 .l2 he rfl rfl rfl (by simp [𝒜])⟩)
+        | f0 =>
+          exact Or.inl ⟨rfl, hplay_win p hp .f0 .l0 he rfl rfl rfl (by simp [𝒜, Arena.isEve_iff])⟩
+        | f1 =>
+          exact Or.inr (Or.inl ⟨rfl,
+            hplay_win p hp .f1 .l1 he rfl rfl rfl (by simp [𝒜, Arena.isEve_iff])⟩)
+        | f2 =>
+          exact Or.inr (Or.inr ⟨rfl,
+            hplay_win p hp .f2 .l2 he rfl rfl rfl (by simp [𝒜, Arena.isEve_iff])⟩)
         | eC | eA1 | eA2 | eA2_b | eB | l0 | l1 | l2 => simp [𝒜] at hsrc
       have hm0 : ν.nextMove ⟨.mid⟩ (ℳ.updateStar p0) = ⟨.f0⟩ := by
         rcases hm_eq p0 (Or.inl rfl) with ⟨h, _⟩ | ⟨_, hw⟩ | ⟨_, hw⟩
@@ -974,7 +980,7 @@ theorem exists_outbidding_infinite_memory :
         | .startB p => if p = 0 then ⟨.vEnd 0⟩ else ⟨.bStep p 0⟩
         | .nextB p j => if j + 1 < p then ⟨.bStep p (j + 1)⟩ else ⟨.vEnd p⟩
         | .loopC p => ⟨.vEnd p⟩
-      isEve := fun x ↦ x.down = .mid
+      eveVertices := { x | x.down = .mid }
       color := fun e ↦ match e.down with
         | .loopA | .toMid => .a
         | .startB _ | .nextB _ _ => .b
@@ -1015,7 +1021,7 @@ theorem exists_outbidding_infinite_memory :
         | startB _ | nextB _ _ | loopC _ => simp [𝒜] at hn_src
       have hmid_src : 𝒜.src (π (n + 1)) = ⟨.mid⟩ := by rw [hπ.isPlayFrom.src_succ n, hn_eq]
       have hstart : π (n + 1) = ⟨.startB n⟩ := by
-        have hs := hπ.step_eve (n + 1) (by rw [hmid_src])
+        have hs := hπ.step_eve (n + 1) (by rw [hmid_src, Arena.isEve_iff]; rfl)
         rw [hmid_src] at hs; simpa [σ, ωSequence.length_take] using hs
       have hb_chain : ∀ j < n, π (n + 2 + j) = ⟨.nextB n j⟩ := by
         intro j hj
@@ -1167,14 +1173,14 @@ theorem exists_outbidding_infinite_memory :
         have hmid_k : k = P + 2 := by
           by_contra hne
           by_cases h1 : k < P + 1
-          · simp [hget_lt_pref k h1, 𝒜] at hk
+          · simp [hget_lt_pref k h1, 𝒜, Arena.isEve_iff] at hk
           · by_cases h2 : k = P + 1
-            · subst h2; simp [hget_toMid, 𝒜] at hk
+            · subst h2; simp [hget_toMid, 𝒜, Arena.isEve_iff] at hk
             · by_cases h4 : k < P + 3 + p
               · have hjk : k = P + 3 + (k - (P + 3)) := by omega
                 rw [hjk] at hk
-                simp [hget_nextB (k - (P + 3)) (by omega), 𝒜] at hk
-              · simp [hget_loopC k (by omega), 𝒜] at hk
+                simp [hget_nextB (k - (P + 3)) (by omega), 𝒜, Arena.isEve_iff] at hk
+              · simp [hget_loopC k (by omega), 𝒜, Arena.isEve_iff] at hk
         subst hmid_k
         have htake : π.take (P + 2) = pref := by
           rw [ωSequence.take_append_of_le_length (P + 2) _ _ (by simp [hpref_len, hb_len]),

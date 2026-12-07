@@ -40,8 +40,14 @@ equations studied in `arXiv:2205.05864v1`, proved under standard Lean axioms:
   `Papers.arxiv_2205_05864.gamma2D`
 * `Papers.arxiv_2205_05864.δtFwd` (`δtFwd_def`), `Papers.arxiv_2205_05864.δxFwd`
   (`δxFwd_def`), `Papers.arxiv_2205_05864.δyFwd` (`δyFwd_def`),
-  `Papers.arxiv_2205_05864.δxSq`, `Papers.arxiv_2205_05864.δySq`,
-  `Papers.arxiv_2205_05864.ΔxCentered`, `Papers.arxiv_2205_05864.ΔyCentered`,
+  `Papers.arxiv_2205_05864.δxSq` (`δxSq_def`), `Papers.arxiv_2205_05864.δySq` (`δySq_def`),
+  `Papers.arxiv_2205_05864.ΔxCentered` (`ΔxCentered_def`),
+  `Papers.arxiv_2205_05864.ΔyCentered` (`ΔyCentered_def`),
+  `Papers.arxiv_2205_05864.δxSq3D` (`δxSq3D_def`), `Papers.arxiv_2205_05864.δySq3D` (`δySq3D_def`),
+  `Papers.arxiv_2205_05864.δzSq3D` (`δzSq3D_def`),
+  `Papers.arxiv_2205_05864.ΔxCentered3D` (`ΔxCentered3D_def`),
+  `Papers.arxiv_2205_05864.ΔyCentered3D` (`ΔyCentered3D_def`),
+  `Papers.arxiv_2205_05864.ΔzCentered3D` (`ΔzCentered3D_def`),
   `Papers.arxiv_2205_05864.gridSupNorm2D`, `Papers.arxiv_2205_05864.gridSupNorm3D`
 
 ## Source correspondence

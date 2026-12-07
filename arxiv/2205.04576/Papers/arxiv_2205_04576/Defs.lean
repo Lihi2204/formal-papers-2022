@@ -46,10 +46,10 @@ constructors (power twists and rescaled shifts) used throughout the formalizatio
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Section 1 (`\label{sec:intro}`, lines 172–173): $C_c^\infty(\mathbb{R}^+)$ represented by
+  Section 1 (lines 172–173): $C_c^\infty(\mathbb{R}^+)$ represented by
   `𝓓(⟨Set.Ioi (0 : ℝ), isOpen_Ioi⟩, ℂ)`.
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Section 3 (`\label{sec:integralbounds}`, lines 261–267): `cutoffX` and its support properties.
+  Section 3 (lines 261–267): `cutoffX` and its support properties.
 
 ## Formalization notes
 

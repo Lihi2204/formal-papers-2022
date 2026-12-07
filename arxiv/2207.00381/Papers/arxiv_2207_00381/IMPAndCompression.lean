@@ -40,8 +40,9 @@ Potentials* (`arXiv:2207.00381`, ESA 2022).
 - `mergeStaticWeights`, `compressedWeightFamily`, `sqDiffPartialSum`, `sqDiffFullSum`:
   indirection-based weight compression and resumable partial squared-difference sums
   (`main.tex:478-494`).
-- `impTightenedEdgeWeight`, `impTightenedPotential`: IMP evaluation-time arrival-interval
-  tightening $[\max(\tau_{\min}(v), \tau), \tau_{\max}(v)]$ (`main.tex:1010-1018`).
+- `splitUpDownDist`, `impTightenedEdgeWeight`, `impTightenedPotential`: IMP evaluation-time
+  arrival-interval tightening $[\max(\tau_{\min}(v), \tau), \tau_{\max}(v)]$ on the upward DFS
+  combined with an untightened downward pass (`main.tex:451-458, 1010-1018`).
 
 ## Main results
 
@@ -56,7 +57,8 @@ Potentials* (`arXiv:2207.00381`, ESA 2022).
   (`main.tex:470`).
 - `compressedMMP_astar_exact`, `compressedIMP_astar_exact`, `sqDiffPartialSum_early_stop_sound`,
   `sqDiffPartialSum_resume_eq`: compression soundness and early-stopping/resumption exactness.
-- `impTightenedPotential_ge_standard`, `impTightenedPotential_strongFIFO`,
+- `impTightenedPotential_eq_upDownDist`, `impTightenedPotential_eq_splitUpDownDist`,
+  `impTightenedPotential_ge_standard`, `impTightenedPotential_strongFIFO`,
   `impTightenedPotential_astar_exact`, `impBucketMemo_reuse_sound`,
   `counterexample_impBucketMemo_smaller_bucket_unsound`: soundness of IMP tightening and bucket
   memoization (`main.tex:1010-1018`).
@@ -77,10 +79,20 @@ universe u
 def bucketIndex (β : ℕ) (τ : ℤ) : ℤ :=
   τ / (β : ℤ)
 
+/-- Unfolding equation for `bucketIndex`. -/
+theorem bucketIndex_eq (β : ℕ) (τ : ℤ) :
+    bucketIndex β τ = τ / (β : ℤ) := by
+  rw [bucketIndex]
+
 /-- Start time $\beta \lfloor \tau / \beta \rfloor$ of the bucket of length `β` containing `τ`
 (`main.tex:433`). -/
 def bucketStart (β : ℕ) (τ : ℤ) : ℤ :=
   (β : ℤ) * bucketIndex β τ
+
+/-- Unfolding equation for `bucketStart`. -/
+theorem bucketStart_eq (β : ℕ) (τ : ℤ) :
+    bucketStart β τ = (β : ℤ) * bucketIndex β τ := by
+  rw [bucketStart]
 
 /-- `bucketStart β τ ≤ τ` for every `β > 0`. -/
 theorem bucketStart_le {β : ℕ} (hβ : 0 < β) (τ : ℤ) :
@@ -143,6 +155,12 @@ theorem bucketMinFun_const_on_bucket (f : ℤ → ℕ) {β : ℕ} (hβ : 0 < β)
 def bucketMinWeight {V : Type u} {G : Digraph V} (w : TDWeight G) (β : ℕ) (hβ : 0 < β) :
     TDWeight G :=
   fun _ _ h τ ↦ bucketMinFun (w h) β hβ τ
+
+/-- Evaluation equation for `bucketMinWeight`. -/
+theorem bucketMinWeight_apply {V : Type u} {G : Digraph V} (w : TDWeight G)
+    {β : ℕ} (hβ : 0 < β) {u v : V} (h : G.Adj u v) (τ : ℤ) :
+    bucketMinWeight w β hβ h τ = bucketMinFun (w h) β hβ τ := by
+  rw [bucketMinWeight]
 
 /-- `bucketMinWeight` is pointwise `≤ w`. -/
 theorem bucketMinWeight_le {V : Type u} {G : Digraph V} (w : TDWeight G) {β : ℕ} (hβ : 0 < β)
@@ -327,6 +345,13 @@ def impEdgeWeight {V : Type u} {G : Digraph V} (H : CCHTopology G)
     (hI : ∀ u : V, τMin u ≤ τMax u) : StaticWeight H.aug :=
   fun u _ h ↦ intervalMinFun (bPrime h) (τMin u) (τMax u) (hI u)
 
+/-- Evaluation equation for `impEdgeWeight`. -/
+theorem impEdgeWeight_apply {V : Type u} {G : Digraph V} {H : CCHTopology G}
+    (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ)
+    (hI : ∀ u : V, τMin u ≤ τMax u) {u v : V} (h : H.aug.Adj u v) :
+    impEdgeWeight H bPrime τMin τMax hI h = intervalMinFun (bPrime h) (τMin u) (τMax u) (hI u) := by
+  rw [impEdgeWeight]
+
 /-- **Interval-Minimum Potential (IMP)** (`main.tex:448-457`): constant-per-query time-dependent
 potential computed by Lazy RPHAST on `H` with `impEdgeWeight`. -/
 noncomputable def impPotential {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTopology G)
@@ -355,7 +380,10 @@ theorem impPotential_strongFIFO {V : Type u} [Fintype V] {G : Digraph V} (H : CC
     (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ)
     (hI : ∀ u : V, τMin u ≤ τMax u) (t : V) :
     IsStrongFIFO (impPotential H bPrime τMin τMax hI t) :=
-  isStrongFIFO_staticPotential _
+  isStrongFIFO_staticPotential fun v ↦
+    (lazyRPHAST H (impEdgeWeight H bPrime τMin τMax hI)
+      (fun u ↦ staticDist H.revDownGraph
+        (reverseStaticWeight (H.downWeight (impEdgeWeight H bPrime τMin τMax hI))) t u) v).toNat
 
 /-- Helper: any subpath of a simple walk is simple. -/
 private theorem isPath_of_comp_right {V : Type u} {G : Digraph V} {s u t : V}
@@ -579,10 +607,14 @@ theorem counterexample_imp_not_feasible :
       (τMin τMax : Fin 3 → ℤ) (hI : ∀ u, τMin u ≤ τMax u),
       IsFIFO G w ∧
       IsValidTDLowerCH H w bLow ∧
+      (∀ ⦃u v : Fin 3⦄ (h : H.aug.Adj u v) (τ : ℤ),
+        (bLow h τ : ℕ∞) = tdDistLower G w H.rank u v τ) ∧
+      (∀ (u : Fin 3) (τ : ℤ), tdDist G w u 2 τ ≠ ⊤) ∧
       (∀ (u : Fin 3) (a : ℤ),
         tdArrival G w 0 u 1 = (a : WithTop ℤ) → τMin u ≤ a ∧ a ≤ τMax u) ∧
       let bPrime := bucketMinWeight bLow 2 (by decide)
       let π := impPotential H bPrime τMin τMax hI 2
+      (∀ u : Fin 3, upDownDist H (impEdgeWeight H bPrime τMin τMax hI) u 2 ≠ ⊤) ∧
       ∃ (e : G.Adj 0 1), ¬ IsFeasibleAt w π e 1 := by
   let G : Digraph (Fin 3) := { Adj := fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) }
   let augG : Digraph (Fin 3) :=
@@ -666,45 +698,80 @@ theorem counterexample_imp_not_feasible :
                 (travelTime w (ArrowWalk.cons (ArrowWalk.cons p'' e') e) τ : ℕ∞)
               exact ENat.natCast_le_natCast.2 hle
             · exact absurd h2 (by decide)
+  have hb_exact : ∀ ⦃u v : Fin 3⦄ (h : H.aug.Adj u v) (τ : ℤ),
+      (bLow h τ : ℕ∞) = tdDistLower G w H.rank u v τ := by
+    intro u v h τ
+    apply le_antisymm (hb h τ)
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · let p : ArrowWalk G.AdjHom 0 1 :=
+        ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨Or.inl ⟨rfl, rfl⟩⟩
+      have hp : HasLowerInternal H.rank 0 1 p := by
+        rw [hasLowerInternal_iff]; intro x hx hx0 hx1
+        have hv : ArrowWalk.vertices p = [0, 1] := rfl
+        rw [hv] at hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl <;> contradiction
+      simpa [p, bLow, w] using tdDistLower_le_travelTime w p hp τ
+    · let p : ArrowWalk G.AdjHom 1 2 :=
+        ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 1) ⟨Or.inr ⟨rfl, rfl⟩⟩
+      have hp : HasLowerInternal H.rank 1 2 p := by
+        rw [hasLowerInternal_iff]; intro x hx hx1 hx2
+        have hv : ArrowWalk.vertices p = [1, 2] := rfl
+        rw [hv] at hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl <;> contradiction
+      simpa [p, bLow, w] using tdDistLower_le_travelTime w p hp τ
+    · let p : ArrowWalk G.AdjHom 0 2 := ArrowWalk.cons
+        (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨Or.inl ⟨rfl, rfl⟩⟩) ⟨Or.inr ⟨rfl, rfl⟩⟩
+      have hp : HasLowerInternal H.rank 0 2 p := by
+        rw [hasLowerInternal_iff]; intro x hx hx0 hx2
+        have hv : ArrowWalk.vertices p = [0, 1, 2] := rfl
+        rw [hv] at hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl
+        · exact absurd rfl hx0
+        · simp [H, rankFn]
+        · exact absurd rfl hx2
+      have htw : travelTime w p τ = 1 + (9 - τ).toNat := by
+        rw [travelTime_cons, travelTime_cons, travelTime_nil]
+        simp only [w, and_self, ↓reduceIte,
+          show ¬ ((1 : Fin 3) = 0 ∧ (2 : Fin 3) = 1) by decide]
+        omega
+      simpa [htw, bLow] using tdDistLower_le_travelTime w p hp τ
+  have htd_reach : ∀ (u : Fin 3) (τ : ℤ), tdDist G w u 2 τ ≠ ⊤ := by
+    intro u τ
+    rcases (by omega : u = 0 ∨ u = 1 ∨ u = 2) with rfl | rfl | rfl
+    · exact ne_top_of_le_ne_top (ENat.natCast_ne_top _) (tdDist_le_travelTime w (ArrowWalk.cons
+        (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨Or.inl ⟨rfl, rfl⟩⟩)
+        ⟨Or.inr ⟨rfl, rfl⟩⟩) τ)
+    · exact ne_top_of_le_ne_top (ENat.natCast_ne_top _) (tdDist_le_travelTime w
+        (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 1) ⟨Or.inr ⟨rfl, rfl⟩⟩) τ)
+    · rw [tdDist_self]; exact ENat.zero_ne_top
   let τArr : Fin 3 → ℤ := fun u ↦ if u = 0 then 1 else if u = 1 then 2 else 10
   have hcover : ∀ (u : Fin 3) (a : ℤ),
       tdArrival G w 0 u 1 = (a : WithTop ℤ) → τArr u ≤ a ∧ a ≤ τArr u := by
     intro u a ha
-    have hu : u = 0 ∨ u = 1 ∨ u = 2 := by omega
-    rcases hu with rfl | rfl | rfl
+    rcases (by omega : u = 0 ∨ u = 1 ∨ u = 2) with rfl | rfl | rfl
     · rw [tdArrival_eq, tdDist_self] at ha
       change addENat 1 ((0 : ℕ) : ℕ∞) = ↑a at ha
-      rw [addENat_coe, WithTop.coe_inj] at ha
-      dsimp only [τArr]; omega
+      rw [addENat_coe, WithTop.coe_inj] at ha; dsimp only [τArr]; omega
     · have hd01 : tdDist G w 0 1 1 = 1 := by
         apply le_antisymm
         · let p : ArrowWalk G.AdjHom 0 1 :=
             ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨Or.inl ⟨rfl, rfl⟩⟩
           simpa [p, w] using tdDist_le_travelTime w p 1
-        · rw [le_tdDist_iff]
-          intro p
-          cases p with
+        · rw [le_tdDist_iff]; intro p; cases p with
           | @cons x _ p' e =>
             rcases e.down with ⟨rfl, _⟩ | ⟨_, h2⟩
             · change ((1 : ℕ) : ℕ∞) ≤ (travelTime w (ArrowWalk.cons p' e) 1 : ℕ∞)
-              rw [travelTime_cons]
-              exact ENat.natCast_le_natCast.2 (by simp [w])
+              rw [travelTime_cons]; exact ENat.natCast_le_natCast.2 (by simp [w])
             · exact absurd h2 (by decide)
-      rw [tdArrival_eq, hd01] at ha
-      change addENat 1 ((1 : ℕ) : ℕ∞) = ↑a at ha
-      rw [addENat_coe, WithTop.coe_inj] at ha
-      dsimp only [τArr]; omega
+      rw [tdArrival_eq, hd01] at ha; change addENat 1 ((1 : ℕ) : ℕ∞) = ↑a at ha
+      rw [addENat_coe, WithTop.coe_inj] at ha; dsimp only [τArr]; omega
     · have hd02 : tdDist G w 0 2 1 = 9 := by
         apply le_antisymm
-        · let p : ArrowWalk G.AdjHom 0 2 :=
-            ArrowWalk.cons
-              (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨Or.inl ⟨rfl, rfl⟩⟩)
-              ⟨Or.inr ⟨rfl, rfl⟩⟩
-          have hle := tdDist_le_travelTime w p 1
-          simpa [p, w] using hle
-        · rw [le_tdDist_iff]
-          intro p
-          cases p with
+        · let p : ArrowWalk G.AdjHom 0 2 := ArrowWalk.cons
+            (ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨Or.inl ⟨rfl, rfl⟩⟩)
+            ⟨Or.inr ⟨rfl, rfl⟩⟩
+          simpa [p, w] using tdDist_le_travelTime w p 1
+        · rw [le_tdDist_iff]; intro p; cases p with
           | @cons x _ p' e =>
             rcases e.down with ⟨_, h2⟩ | ⟨rfl, _⟩
             · exact absurd h2 (by decide)
@@ -714,28 +781,23 @@ theorem counterexample_imp_not_feasible :
                 · have hle : 9 ≤ travelTime w (ArrowWalk.cons (ArrowWalk.cons p'' e') e) 1 := by
                     rw [travelTime_cons, travelTime_cons]
                     simp only [w, and_self, ↓reduceIte,
-                      show ¬ ((1 : Fin 3) = 0 ∧ (2 : Fin 3) = 1) by decide]
-                    omega
+                      show ¬ ((1 : Fin 3) = 0 ∧ (2 : Fin 3) = 1) by decide]; omega
                   change ((9 : ℕ) : ℕ∞) ≤
                     (travelTime w (ArrowWalk.cons (ArrowWalk.cons p'' e') e) 1 : ℕ∞)
                   exact ENat.natCast_le_natCast.2 hle
                 · exact absurd h2 (by decide)
-      rw [tdArrival_eq, hd02] at ha
-      change addENat 1 ((9 : ℕ) : ℕ∞) = ↑a at ha
-      rw [addENat_coe, WithTop.coe_inj] at ha
-      dsimp only [τArr]; omega
+      rw [tdArrival_eq, hd02] at ha; change addENat 1 ((9 : ℕ) : ℕ∞) = ↑a at ha
+      rw [addENat_coe, WithTop.coe_inj] at ha; dsimp only [τArr]; omega
   let bPrime := bucketMinWeight bLow 2 (by decide)
   let wImp := impEdgeWeight H bPrime τArr τArr (fun _ ↦ le_rfl)
   have h02_val : wImp (Or.inr (Or.inr ⟨rfl, rfl⟩) : H.aug.Adj 0 2) = 9 := by
     have hbp : bPrime (Or.inr (Or.inr ⟨rfl, rfl⟩) : H.aug.Adj 0 2) 1 = 9 := by
       apply le_antisymm
-      · exact bucketMinFun_le (bLow (Or.inr (Or.inr ⟨rfl, rfl⟩) : H.aug.Adj 0 2))
-          (β := 2) (by decide) 1
+      · exact bucketMinFun_le (bLow (Or.inr (Or.inr ⟨rfl, rfl⟩) : H.aug.Adj 0 2)) (β := 2)
+          (by decide) 1
       · refine le_bucketMinFun_iff.2 fun σ h1 h2 ↦ ?_
         have hs : bucketStart 2 1 = 0 := by decide
-        rw [hs] at h1 h2
-        dsimp only [bLow]
-        split_ifs <;> omega
+        rw [hs] at h1 h2; dsimp only [bLow]; split_ifs <;> omega
     apply le_antisymm
     · exact (intervalMinFun_le _ le_rfl (le_refl 1) (le_refl 1)).trans_eq hbp
     · exact le_intervalMinFun_iff.2 fun τ h1 h2 ↦ by
@@ -748,73 +810,64 @@ theorem counterexample_imp_not_feasible :
         have hle := bucketMinFun_le_of_mem
           (bLow (Or.inr (Or.inl ⟨rfl, rfl⟩) : H.aug.Adj 1 2)) (β := 2) (by decide) (τ := 2)
           (σ := 3) (by rw [hs]; omega) (by rw [hs]; omega)
-        have hval : bLow (Or.inr (Or.inl ⟨rfl, rfl⟩) : H.aug.Adj 1 2) 3 = 7 := by
-          simp [bLow]
-        exact hle.trans_eq hval
+        exact hle.trans_eq (by simp [bLow])
       · refine le_bucketMinFun_iff.2 fun σ h1 h2 ↦ ?_
         have hs : bucketStart 2 2 = 2 := by decide
-        rw [hs] at h1 h2
-        dsimp only [bLow]
-        split_ifs <;> omega
+        rw [hs] at h1 h2; dsimp only [bLow]; split_ifs <;> omega
     apply le_antisymm
     · exact (intervalMinFun_le _ le_rfl (le_refl 2) (le_refl 2)).trans_eq hbp
     · exact le_intervalMinFun_iff.2 fun τ h1 h2 ↦ by
         have ht : τ = 2 := by dsimp only [τArr] at h1 h2; omega
         rw [ht, hbp]
   have hdn_none : ∀ u : Fin 3, u ≠ 2 → staticDist H.downGraph (H.downWeight wImp) u 2 = ⊤ := by
-    intro u hu
-    rw [eq_top_iff, le_staticDist_iff]
-    intro p
-    cases p with
+    intro u hu; rw [eq_top_iff, le_staticDist_iff]; intro p; cases p with
     | nil => exact absurd rfl hu
     | @cons x _ p' e =>
-      have hgt : H.rank 2 < H.rank x := e.down.2
-      fin_cases x <;> simp [H, rankFn] at hgt
+      have hgt : H.rank 2 < H.rank x := e.down.2; fin_cases x <;> simp [H, rankFn] at hgt
   have hud0 : upDownDist H wImp 0 2 = 9 := by
     apply le_antisymm
     · have hup02 : H.upGraph.Adj 0 2 := ⟨Or.inr (Or.inr ⟨rfl, rfl⟩), by decide⟩
       let pUp : ArrowWalk H.upGraph.AdjHom 0 2 :=
         ArrowWalk.cons (ArrowWalk.nil (Q := H.upGraph.AdjHom) 0) ⟨hup02⟩
-      have hle := upDownDist_le_add H wImp pUp (ArrowWalk.nil (Q := H.downGraph.AdjHom) 2)
-      simpa [pUp, H.upWeight_apply, h02_val] using hle
-    · rw [le_upDownDist_iff]
-      intro peak
-      by_cases hp2 : peak = 2
-      · subst hp2
-        rw [staticDist_self, add_zero, le_staticDist_iff]
-        intro p
-        cases p with
+      simpa [pUp, H.upWeight_apply, h02_val] using
+        upDownDist_le_add H wImp pUp (ArrowWalk.nil (Q := H.downGraph.AdjHom) 2)
+    · rw [le_upDownDist_iff]; intro peak; by_cases hp2 : peak = 2
+      · subst hp2; rw [staticDist_self, add_zero, le_staticDist_iff]; intro p; cases p with
         | @cons x _ p' e =>
           rcases e.down.1 with ⟨_, h2⟩ | ⟨rfl, _⟩ | ⟨rfl, _⟩
           · exact absurd h2 (by decide)
           · cases p' with
             | @cons y _ p'' e' =>
-              have hlt : H.rank y < H.rank 1 := e'.down.2
-              fin_cases y <;> simp [H, rankFn] at hlt
+              have hlt : H.rank y < H.rank 1 := e'.down.2; fin_cases y <;> simp [H, rankFn] at hlt
           · change ((9 : ℕ) : ℕ∞) ≤ (staticWalkWeight (H.upWeight wImp) (ArrowWalk.cons p' e) : ℕ∞)
             rw [staticWalkWeight_cons, H.upWeight_apply, h02_val]
             exact ENat.natCast_le_natCast.2 (by omega)
-      · rw [hdn_none peak hp2, add_top]
-        exact le_top
+      · rw [hdn_none peak hp2, add_top]; exact le_top
   have hud1_le : upDownDist H wImp 1 2 ≤ 7 := by
     have hup12 : H.upGraph.Adj 1 2 := ⟨Or.inr (Or.inl ⟨rfl, rfl⟩), by decide⟩
     let pUp : ArrowWalk H.upGraph.AdjHom 1 2 :=
       ArrowWalk.cons (ArrowWalk.nil (Q := H.upGraph.AdjHom) 1) ⟨hup12⟩
-    have hle := upDownDist_le_add H wImp pUp (ArrowWalk.nil (Q := H.downGraph.AdjHom) 2)
-    simpa [pUp, H.upWeight_apply, h12_val] using hle
-  refine ⟨G, H, w, bLow, τArr, τArr, fun _ ↦ le_rfl, hw, hb, hcover, Or.inl ⟨rfl, rfl⟩, ?_⟩
+    simpa [pUp, H.upWeight_apply, h12_val] using
+      upDownDist_le_add H wImp pUp (ArrowWalk.nil (Q := H.downGraph.AdjHom) 2)
+  have hud_reach : ∀ u : Fin 3, upDownDist H wImp u 2 ≠ ⊤ := by
+    intro u
+    rcases (by omega : u = 0 ∨ u = 1 ∨ u = 2) with rfl | rfl | rfl
+    · rw [hud0]; exact ENat.natCast_ne_top 9
+    · exact ne_top_of_le_ne_top (ENat.natCast_ne_top 7) hud1_le
+    · have h22 : upDownDist H wImp 2 2 ≤ ((0 : ℕ) : ℕ∞) := by
+        simpa using upDownDist_le_add H wImp
+          (ArrowWalk.nil (Q := H.upGraph.AdjHom) 2) (ArrowWalk.nil (Q := H.downGraph.AdjHom) 2)
+      exact ne_top_of_le_ne_top (ENat.natCast_ne_top 0) h22
+  refine ⟨G, H, w, bLow, τArr, τArr, fun _ ↦ le_rfl, hw, hb, hb_exact, htd_reach, hcover,
+    hud_reach, Or.inl ⟨rfl, rfl⟩, ?_⟩
   rw [isFeasibleAt_iff, impPotential_eq_upDownDist, impPotential_eq_upDownDist]
   change ¬ (((upDownDist H wImp 0 2).toNat : ℤ) ≤
     (w (Or.inl ⟨rfl, rfl⟩) 1 : ℤ) + ((upDownDist H wImp 1 2).toNat : ℤ))
   have h1_le : (upDownDist H wImp 1 2).toNat ≤ 7 := by
     have hfin : upDownDist H wImp 1 2 ≠ ⊤ := ne_top_of_le_ne_top (ENat.natCast_ne_top 7) hud1_le
-    rw [← ENat.natCast_le_natCast, ENat.natCast_toNat hfin]
-    exact hud1_le
-  rw [hud0]
-  have hw01 : w (Or.inl ⟨rfl, rfl⟩ : G.Adj 0 1) 1 = 1 := rfl
-  rw [hw01]
-  change ¬ (((9 : ℕ) : ℤ) ≤ (1 : ℤ) + ((upDownDist H wImp 1 2).toNat : ℤ))
-  omega
+    rw [← ENat.natCast_le_natCast, ENat.natCast_toNat hfin]; exact hud1_le
+  rw [hud0]; have hw01 : w (Or.inl ⟨rfl, rfl⟩ : G.Adj 0 1) 1 = 1 := rfl; rw [hw01]
+  change ¬ (((9 : ℕ) : ℤ) ≤ (1 : ℤ) + ((upDownDist H wImp 1 2).toNat : ℤ)); omega
 
 /-! ### Section 3.3: Compression and Early-Stopping Resumable Comparisons (`main.tex:473-495`) -/
 
@@ -868,7 +921,7 @@ theorem compressedWeightFamily_le {V : Type u} {G : Digraph V} {ι κ : Type*}
 /-- **Compressed MMP Soundness (§3.3, `main.tex:478-484`)**:
 compressing customized MMP weights `lPlus : ι → StaticWeight H.aug` via indirection `cluster`
 produces a Strong-FIFO potential `≤ mmpPotential H (lPlus i) t` that still guarantees exact A*
-target settlement on every query covered by interval `i`. -/
+target settlement on every query covered by interval `i` (no reachability assumption needed). -/
 theorem compressedMMP_astar_exact {V : Type u} [Fintype V] {G : Digraph V} {H : CCHTopology G}
     {ι κ : Type*} [Fintype ι] [DecidableEq κ]
     {w : TDWeight G} (hw : IsFIFO G w)
@@ -876,7 +929,6 @@ theorem compressedMMP_astar_exact {V : Type u} [Fintype V] {G : Digraph V} {H : 
     {i : ι} {l : StaticWeight G} {s t : V} {tdep τ' τ'' : ℤ}
     (hch : IsValidStaticCH H l (lPlus i))
     (hle : ∀ ⦃u v : V⦄ (e : G.Adj u v) (σ : ℤ), τ' ≤ σ → σ ≤ τ'' → l e ≤ w e σ)
-    (hfin : ∀ x : V, staticDist G l x t ≠ ⊤)
     (hlo : τ' ≤ tdep) (hhi : tdArrival G w s t tdep ≤ (τ'' : WithTop ℤ))
     {popped : List V} {st st' : AStarState V}
     (htr : AStarTraceFrom G w
@@ -886,14 +938,12 @@ theorem compressedMMP_astar_exact {V : Type u} [Fintype V] {G : Digraph V} {H : 
       (mmpPotential H (compressedWeightFamily lPlus cluster hsurj (cluster i)) t) st t st') :
     st.dist t = tdArrival G w s t tdep := by
   let wComp := compressedWeightFamily lPlus cluster hsurj (cluster i)
-  have hpi_le : ∀ (v : V) (σ : ℤ),
+  have hpi_le : ∀ (v : V) (σ : ℤ), upDownDist H (lPlus i) v t ≠ ⊤ →
       mmpPotential H wComp t v σ ≤ mmpPotential H (lPlus i) t v σ := by
-    intro v σ
+    intro v σ hfin_i
     rw [mmpPotential_eq_upDownDist, mmpPotential_eq_upDownDist]
     have hud_le := upDownDist_mono_weight H
       (fun _ _ h ↦ compressedWeightFamily_le lPlus cluster hsurj i h) v t
-    have hfin_i : upDownDist H (lPlus i) v t ≠ ⊤ := by
-      rw [upDownDist_eq_staticDist hch]; exact hfin v
     exact ENat.toNat_le_toNat hud_le hfin_i
   cases hd : tdDist G w s t tdep with
   | top =>
@@ -908,10 +958,31 @@ theorem compressedMMP_astar_exact {V : Type u} [Fintype V] {G : Digraph V} {H : 
       refine isLowerBoundAlongWalk_of_splits fun x p₁ p₂ heq ↦ ?_
       rw [isLowerBoundAt_iff]
       have hpOpt' : IsPrefixOptimal w tdep (ArrowWalk.comp p₁ p₂) := heq ▸ hpOpt
-      have h1 := hpi_le x (arrivalTime w p₁ tdep)
-      have h2 := mmpPotential_le_travelTime hch hle hfin p₂
+      have h2 := mmpPotential_le_travelTime hch hle p₂
         (le_trans hlo (le_arrivalTime w p₁ tdep))
         (by rw [← arrivalTime_comp, heq]; exact hp_le)
+      have hfin_x : upDownDist H (lPlus i) x t ≠ ⊤ := by
+        rw [upDownDist_eq_staticDist hch]
+        have hle_x : staticDist G l x t ≤ (travelTime w p₂ (arrivalTime w p₁ tdep) : ℕ∞) := by
+          have hwalk : ∀ {a b : V} (q : ArrowWalk G.AdjHom a b) (σ : ℤ),
+              τ' ≤ σ → arrivalTime w q σ ≤ τ'' → staticWalkWeight l q ≤ travelTime w q σ := by
+            intro a b q σ hq1 hq2
+            induction q with
+            | nil => simp
+            | @cons y₁ y₂ q' e ih =>
+              have hσy' : arrivalTime w q' σ ≤ τ'' := by
+                rw [arrivalTime_cons, arrivalEdge_eq] at hq2; omega
+              have hq' := ih hσy'
+              have hσy : τ' ≤ arrivalTime w q' σ := le_trans hq1 (le_arrivalTime w q' σ)
+              have hedge := hle e.down (arrivalTime w q' σ) hσy hσy'
+              rw [staticWalkWeight_cons, travelTime_cons, ← arrivalTime_eq_add_travelTime]
+              omega
+          exact le_trans (staticDist_le_walkWeight l p₂)
+            (ENat.natCast_le_natCast.2
+              (hwalk p₂ _ (le_trans hlo (le_arrivalTime w p₁ tdep))
+                (by rw [← arrivalTime_comp, heq]; exact hp_le)))
+        exact ne_top_of_le_ne_top (ENat.natCast_ne_top _) hle_x
+      have h1 := hpi_le x (arrivalTime w p₁ tdep) hfin_x
       rw [hpOpt'.suffix_travelTime_eq]
       exact ENat.natCast_le_natCast.2 (le_trans h1 h2)
     exact astar_target_exact_of_lowerBound hw htr hstep p hpOpt hlb
@@ -1008,6 +1079,74 @@ theorem sqDiffPartialSum_resume_eq {m : ℕ} (f g : Fin m → ℕ) {k₁ k₂ : 
 
 /-! ### Appendix C.2: IMP Evaluation-Time Tightening (`main.tex:1010-1018`) -/
 
+/-- Split up-down distance in `H` using `wUp` on $G^\uparrow$ and `wDown` on $G^\downarrow$,
+matching IMP evaluation-time tightening where only the upward Lazy RPHAST DFS is tightened after
+an untightened backward Dijkstra pass (`main.tex:451-458, 1010-1018`). -/
+noncomputable def splitUpDownDist {V : Type u} {G : Digraph V} (H : CCHTopology G)
+    (wUp wDown : StaticWeight H.aug) (s t : V) : ℕ∞ :=
+  ⨅ peak : V, staticDist H.upGraph (H.upWeight wUp) s peak +
+    staticDist H.downGraph (H.downWeight wDown) peak t
+
+/-- Unfolding equation for `splitUpDownDist`. -/
+theorem splitUpDownDist_eq {V : Type u} {G : Digraph V} {H : CCHTopology G}
+    (wUp wDown : StaticWeight H.aug) (s t : V) :
+    splitUpDownDist H wUp wDown s t =
+      ⨅ peak : V, staticDist H.upGraph (H.upWeight wUp) s peak +
+        staticDist H.downGraph (H.downWeight wDown) peak t := by
+  rw [splitUpDownDist]
+
+private theorem staticDist_eq_top_of_eq_top {V : Type u} {G : Digraph V}
+    {w₁ w₂ : StaticWeight G} {s t : V} (h : staticDist G w₂ s t = ⊤) :
+    staticDist G w₁ s t = ⊤ := by
+  have hempty : IsEmpty (ArrowWalk G.AdjHom s t) := by
+    by_contra hne; obtain ⟨p⟩ := not_isEmpty_iff.1 hne
+    exact absurd (top_le_iff.1 (h ▸ staticDist_le_walkWeight _ p)) (ENat.natCast_ne_top _)
+  exact eq_top_iff.2 (le_staticDist_iff.2 fun p ↦ hempty.elim p)
+
+private theorem splitUpDownDist_mono_weight {V : Type u} {G : Digraph V} (H : CCHTopology G)
+    {wUp₁ wUp₂ wDown₁ wDown₂ : StaticWeight H.aug}
+    (hup : ∀ ⦃u v : V⦄ (h : H.aug.Adj u v), wUp₁ h ≤ wUp₂ h)
+    (hdn : ∀ ⦃u v : V⦄ (h : H.aug.Adj u v), wDown₁ h ≤ wDown₂ h) (s t : V) :
+    splitUpDownDist H wUp₁ wDown₁ s t ≤ splitUpDownDist H wUp₂ wDown₂ s t := by
+  refine le_iInf fun peak ↦ le_trans (iInf_le _ peak) (add_le_add ?_ ?_)
+  · exact staticDist_mono_weight (G := H.upGraph)
+      (fun _ _ h ↦ by simp only [H.upWeight_apply]; exact hup h.1) s peak
+  · exact staticDist_mono_weight (G := H.downGraph)
+      (fun _ _ h ↦ by simp only [H.downWeight_apply]; exact hdn h.1) peak t
+
+private theorem splitUpDownDist_eq_top_of_eq_top {V : Type u} {G : Digraph V} (H : CCHTopology G)
+    {wUp₁ wUp₂ wDown₁ wDown₂ : StaticWeight H.aug} {s t : V}
+    (h : splitUpDownDist H wUp₂ wDown₂ s t = ⊤) :
+    splitUpDownDist H wUp₁ wDown₁ s t = ⊤ := by
+  dsimp only [splitUpDownDist] at h ⊢; rw [eq_top_iff, le_iInf_iff]; intro peak
+  have hp : staticDist H.upGraph (H.upWeight wUp₂) s peak +
+      staticDist H.downGraph (H.downWeight wDown₂) peak t = ⊤ :=
+    top_le_iff.1 (le_trans (le_of_eq h.symm) (iInf_le _ peak))
+  rcases WithTop.add_eq_top.1 hp with hup | hdn
+  · rw [staticDist_eq_top_of_eq_top hup, top_add]
+  · rw [staticDist_eq_top_of_eq_top hdn, add_top]
+
+/-- When `wUp = wDown`, `splitUpDownDist` reduces to `upDownDist`. -/
+theorem splitUpDownDist_self {V : Type u} {G : Digraph V} (H : CCHTopology G)
+    (w : StaticWeight H.aug) (s t : V) :
+    splitUpDownDist H w w s t = upDownDist H w s t :=
+  le_antisymm ((le_upDownDist_iff (H := H)).2 fun peak ↦ iInf_le _ peak)
+    (le_iInf fun peak ↦ (le_upDownDist_iff (H := H)).1 le_rfl peak)
+
+/-- `splitUpDownDist H wUp wDown` equals `upDownDist` for the combined edge weight using `wUp` on
+upward edges ($u \prec v$) and `wDown` on downward edges ($v \prec u$). -/
+theorem splitUpDownDist_eq_upDownDist {V : Type u} {G : Digraph V} (H : CCHTopology G)
+    (wUp wDown : StaticWeight H.aug) (s t : V) :
+    splitUpDownDist H wUp wDown s t =
+      upDownDist H (fun u v h ↦ if H.rank u < H.rank v then wUp h else wDown h) s t := by
+  have hup : H.upWeight wUp =
+      H.upWeight (fun u v h ↦ if H.rank u < H.rank v then wUp h else wDown h) := by
+    funext u v h; simp [h.2]
+  have hdn : H.downWeight wDown =
+      H.downWeight (fun u v h ↦ if H.rank u < H.rank v then wUp h else wDown h) := by
+    funext u v h; simp [not_lt_of_gt h.2]
+  rw [← splitUpDownDist_self, splitUpDownDist, splitUpDownDist, hup, hdn]
+
 /-- Effective IMP edge weight tightened at query evaluation time `τ` (`main.tex:1014`):
 evaluates `bPrime` over `[min (max (τMin u) τ) (τMax u), τMax u]` (which equals
 `[max (τMin u) τ, τMax u]` whenever `τ ≤ τMax u`). -/
@@ -1015,30 +1154,56 @@ def impTightenedEdgeWeight {V : Type u} {G : Digraph V} (H : CCHTopology G)
     (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ) (τ : ℤ) : StaticWeight H.aug :=
   fun u _ h ↦ intervalMinFun (bPrime h) (min (max (τMin u) τ) (τMax u)) (τMax u) (min_le_right _ _)
 
+/-- Evaluation equation for `impTightenedEdgeWeight`. -/
+theorem impTightenedEdgeWeight_apply {V : Type u} {G : Digraph V} {H : CCHTopology G}
+    (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ) (τ : ℤ) {u v : V} (h : H.aug.Adj u v) :
+    impTightenedEdgeWeight H bPrime τMin τMax τ h =
+      intervalMinFun (bPrime h) (min (max (τMin u) τ) (τMax u)) (τMax u) (min_le_right _ _) := by
+  rw [impTightenedEdgeWeight]
+
 /-- **IMP Potential with Evaluation-Time Tightening (Appendix C.2, `main.tex:1010-1018`)**:
-passes the evaluation time `τ` unmodified to all recursive invocations in Lazy RPHAST. -/
+uses the untightened backward Dijkstra pass (`impEdgeWeight`) on `H.revDownGraph` and tightens
+only the upward Lazy RPHAST DFS (`impTightenedEdgeWeight`) with evaluation time `τ` passed
+unmodified to recursive upward calls. -/
 noncomputable def impTightenedPotential {V : Type u} [Fintype V] {G : Digraph V}
-    (H : CCHTopology G) (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ) (t : V) :
+    (H : CCHTopology G) (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ)
+    (hI : ∀ u : V, τMin u ≤ τMax u) (t : V) :
     TDPotential V :=
   fun v τ ↦
     (lazyRPHAST H (impTightenedEdgeWeight H bPrime τMin τMax τ)
       (fun u ↦ staticDist H.revDownGraph
-        (reverseStaticWeight (H.downWeight (impTightenedEdgeWeight H bPrime τMin τMax τ))) t u)
+        (reverseStaticWeight (H.downWeight (impEdgeWeight H bPrime τMin τMax hI))) t u)
       v).toNat
 
-/-- `impTightenedPotential` equals `(upDownDist H (impTightenedEdgeWeight ... τ) v t).toNat`. -/
+/-- `impTightenedPotential` equals the `splitUpDownDist` combining tightened upward weights and
+untightened downward weights. -/
+theorem impTightenedPotential_eq_splitUpDownDist {V : Type u} [Fintype V] {G : Digraph V}
+    (H : CCHTopology G) (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ)
+    (hI : ∀ u : V, τMin u ≤ τMax u) (t v : V) (τ : ℤ) :
+    impTightenedPotential H bPrime τMin τMax hI t v τ =
+      (splitUpDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ)
+        (impEdgeWeight H bPrime τMin τMax hI) v t).toNat := by
+  dsimp only [impTightenedPotential, splitUpDownDist]
+  have hrev : (fun u ↦ staticDist H.revDownGraph
+      (reverseStaticWeight (H.downWeight (impEdgeWeight H bPrime τMin τMax hI))) t u) =
+      (fun u ↦ staticDist H.downGraph
+        (H.downWeight (impEdgeWeight H bPrime τMin τMax hI)) u t) :=
+    funext fun u ↦ staticDist_reverse H.downGraph _ u t
+  rw [hrev, lazyRPHAST_eq_iInf_up]
+
+/-- `impTightenedPotential` equals `(upDownDist H wEff v t).toNat`, where `wEff` applies
+`impTightenedEdgeWeight` to upward edges ($u \prec v$) and untightened `impEdgeWeight` to
+downward edges ($v \prec u$). -/
 theorem impTightenedPotential_eq_upDownDist {V : Type u} [Fintype V] {G : Digraph V}
     (H : CCHTopology G) (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ)
-    (t v : V) (τ : ℤ) :
-    impTightenedPotential H bPrime τMin τMax t v τ =
-      (upDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ) v t).toNat := by
-  dsimp only [impTightenedPotential]
-  have hrev : (fun u ↦ staticDist H.revDownGraph
-      (reverseStaticWeight (H.downWeight (impTightenedEdgeWeight H bPrime τMin τMax τ))) t u) =
-      (fun u ↦ staticDist H.downGraph
-        (H.downWeight (impTightenedEdgeWeight H bPrime τMin τMax τ)) u t) :=
-    funext fun u ↦ staticDist_reverse H.downGraph _ u t
-  rw [hrev, lazyRPHAST_eq_upDownDist]
+    (hI : ∀ u : V, τMin u ≤ τMax u) (t v : V) (τ : ℤ) :
+    impTightenedPotential H bPrime τMin τMax hI t v τ =
+      (upDownDist H
+        (fun u v h ↦ if H.rank u < H.rank v
+          then impTightenedEdgeWeight H bPrime τMin τMax τ h
+          else impEdgeWeight H bPrime τMin τMax hI h)
+        v t).toNat := by
+  rw [impTightenedPotential_eq_splitUpDownDist, splitUpDownDist_eq_upDownDist H]
 
 /-- `impTightenedEdgeWeight` is monotonically non-decreasing in `τ`. -/
 theorem impTightenedEdgeWeight_mono {V : Type u} {G : Digraph V} (H : CCHTopology G)
@@ -1046,7 +1211,7 @@ theorem impTightenedEdgeWeight_mono {V : Type u} {G : Digraph V} (H : CCHTopolog
     {u v : V} (h : H.aug.Adj u v) :
     impTightenedEdgeWeight H bPrime τMin τMax τ₁ h ≤
       impTightenedEdgeWeight H bPrime τMin τMax τ₂ h :=
-  intervalMinFun_anti (bPrime h) (min_le_right _ _) (min_le_right _ _)
+  intervalMinFun_anti (bPrime (h : H.aug.Adj u v)) (min_le_right _ _) (min_le_right _ _)
     (min_le_min_right _ (max_le_max_left _ hle)) le_rfl
 
 /-- `impTightenedEdgeWeight` is always `≥ impEdgeWeight` (tighter lower bounds,
@@ -1055,58 +1220,84 @@ theorem impEdgeWeight_le_impTightenedEdgeWeight {V : Type u} {G : Digraph V} (H 
     (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ) (hI : ∀ u, τMin u ≤ τMax u) (τ : ℤ)
     {u v : V} (h : H.aug.Adj u v) :
     impEdgeWeight H bPrime τMin τMax hI h ≤ impTightenedEdgeWeight H bPrime τMin τMax τ h :=
-  intervalMinFun_anti (bPrime h) (hI u) (min_le_right _ _)
+  intervalMinFun_anti (bPrime (h : H.aug.Adj u v)) (hI u) (min_le_right _ _)
     (le_min (le_max_left _ _) (hI u)) le_rfl
 
 /-- **IMP Evaluation-Time Tightening Improves Estimates (`main.tex:1013-1014`)**:
-whenever the tightened up-down distance is finite, `impPotential ≤ impTightenedPotential`. -/
+`impPotential ≤ impTightenedPotential` everywhere (no target-reachability assumption needed). -/
 theorem impTightenedPotential_ge_standard {V : Type u} [Fintype V] {G : Digraph V}
     (H : CCHTopology G) (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ)
-    (hI : ∀ u, τMin u ≤ τMax u) {t v : V} {τ : ℤ}
-    (hfin : upDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ) v t ≠ ⊤) :
+    (hI : ∀ u, τMin u ≤ τMax u) {t v : V} {τ : ℤ} :
     impPotential H bPrime τMin τMax hI t v τ ≤
-      impTightenedPotential H bPrime τMin τMax t v τ := by
-  rw [impPotential_eq_upDownDist, impTightenedPotential_eq_upDownDist]
-  exact ENat.toNat_le_toNat
-    (upDownDist_mono_weight H (fun _ _ h ↦
-      impEdgeWeight_le_impTightenedEdgeWeight H bPrime τMin τMax hI τ h) v t)
-    hfin
+      impTightenedPotential H bPrime τMin τMax hI t v τ := by
+  rw [impPotential_eq_upDownDist, impTightenedPotential_eq_splitUpDownDist,
+    ← splitUpDownDist_self]
+  have hle : splitUpDownDist H (impEdgeWeight H bPrime τMin τMax hI)
+        (impEdgeWeight H bPrime τMin τMax hI) v t ≤
+      splitUpDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ)
+        (impEdgeWeight H bPrime τMin τMax hI) v t :=
+    splitUpDownDist_mono_weight H
+      (fun _ _ h ↦ impEdgeWeight_le_impTightenedEdgeWeight H bPrime τMin τMax hI τ h)
+      (fun _ _ _ ↦ le_rfl) v t
+  by_cases htop : splitUpDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ)
+      (impEdgeWeight H bPrime τMin τMax hI) v t = ⊤
+  · have htop' : splitUpDownDist H (impEdgeWeight H bPrime τMin τMax hI)
+        (impEdgeWeight H bPrime τMin τMax hI) v t = ⊤ :=
+      splitUpDownDist_eq_top_of_eq_top H htop
+    simp [htop, htop']
+  · exact ENat.toNat_le_toNat hle htop
 
 /-- **IMP Evaluation-Time Tightening Preserves Strong FIFO (`main.tex:1010-1018`)**:
-whenever all tightened up-down distances to `t` are finite, `impTightenedPotential` is
-monotonically non-decreasing in `τ` and therefore Strong FIFO. -/
+`impTightenedPotential` is monotonically non-decreasing in `τ` and therefore Strong FIFO
+(no target-reachability assumption needed). -/
 theorem impTightenedPotential_strongFIFO {V : Type u} [Fintype V] {G : Digraph V}
-    (H : CCHTopology G) (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ) {t : V}
-    (hfin : ∀ (v : V) (τ : ℤ),
-      upDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ) v t ≠ ⊤) :
-    IsStrongFIFO (impTightenedPotential H bPrime τMin τMax t) := by
+    (H : CCHTopology G) (bPrime : TDWeight H.aug) (τMin τMax : V → ℤ)
+    (hI : ∀ u, τMin u ≤ τMax u) (t : V) :
+    IsStrongFIFO (impTightenedPotential H bPrime τMin τMax hI t) := by
   apply isStrongFIFO_of_monotone
   intro v τ₁ τ₂ hle
-  rw [impTightenedPotential_eq_upDownDist, impTightenedPotential_eq_upDownDist]
-  exact ENat.toNat_le_toNat
-    (upDownDist_mono_weight H (fun _ _ h ↦
-      impTightenedEdgeWeight_mono H bPrime τMin τMax hle h) v t)
-    (hfin v τ₂)
+  rw [impTightenedPotential_eq_splitUpDownDist, impTightenedPotential_eq_splitUpDownDist]
+  have hmono : splitUpDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ₁)
+        (impEdgeWeight H bPrime τMin τMax hI) v t ≤
+      splitUpDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ₂)
+        (impEdgeWeight H bPrime τMin τMax hI) v t :=
+    splitUpDownDist_mono_weight H
+      (fun _ _ h ↦ impTightenedEdgeWeight_mono H bPrime τMin τMax hle h)
+      (fun _ _ _ ↦ le_rfl) v t
+  by_cases htop : splitUpDownDist H (impTightenedEdgeWeight H bPrime τMin τMax τ₂)
+      (impEdgeWeight H bPrime τMin τMax hI) v t = ⊤
+  · have htop' := splitUpDownDist_eq_top_of_eq_top H
+      (wUp₁ := impTightenedEdgeWeight H bPrime τMin τMax τ₁)
+      (wDown₁ := impEdgeWeight H bPrime τMin τMax hI) htop
+    simp [htop, htop']
+  · exact ENat.toNat_le_toNat hmono htop
 
 /-- **IMP Evaluation-Time Tightening A* Exactness Theorem (Appendix C.2, `main.tex:1010-1018`)**:
-passing the evaluation time `τ` unmodified through Lazy RPHAST preserves the lower-bound property
-along every prefix-optimal shortest `s`-`t` walk (because arrival times along any suffix are
-`≥ τ`) and guarantees exact A* target settlement. -/
+passing the evaluation time `τ` unmodified through the upward Lazy RPHAST DFS (with untightened
+backward Dijkstra distances on $\overleftarrow{G^\downarrow}$) preserves the lower-bound property
+along every prefix-optimal shortest `s`-`t` walk and guarantees exact A* target settlement. -/
 theorem impTightenedPotential_astar_exact {V : Type u} [Fintype V] {G : Digraph V}
     {H : CCHTopology G} {w : TDWeight G} (hw : IsFIFO G w) {bPrime : TDWeight H.aug}
-    {τMin τMax : V → ℤ} {s t : V} {tdep : ℤ}
+    {τMin τMax : V → ℤ} {hI : ∀ u : V, τMin u ≤ τMax u} {s t : V} {tdep : ℤ}
     (hb : IsValidTDLowerCH H w bPrime)
     (hcover : ∀ (u : V) (a : ℤ),
       tdArrival G w s u tdep = (a : WithTop ℤ) → τMin u ≤ a ∧ a ≤ τMax u)
     {popped : List V} {st st' : AStarState V}
-    (htr : AStarTraceFrom G w (impTightenedPotential H bPrime τMin τMax t) s tdep popped st)
-    (hstep : AStarStep G w (impTightenedPotential H bPrime τMin τMax t) st t st') :
+    (htr : AStarTraceFrom G w (impTightenedPotential H bPrime τMin τMax hI t) s tdep popped st)
+    (hstep : AStarStep G w (impTightenedPotential H bPrime τMin τMax hI t) st t st') :
     st.dist t = tdArrival G w s t tdep := by
   refine astar_target_exact_of_simple_lowerBound hw htr hstep fun p hpPath hpOpt ↦ ?_
   refine isLowerBoundAlongWalk_of_splits fun x p₁ p₂ heq ↦ ?_
-  rw [isLowerBoundAt_iff, impTightenedPotential_eq_upDownDist]
+  rw [isLowerBoundAt_iff, impTightenedPotential_eq_splitUpDownDist]
   have hpPath₂ : ArrowWalk.IsPath p₂ := isPath_of_comp_right (heq.symm ▸ hpPath)
   have hpOpt' : IsPrefixOptimal w tdep (ArrowWalk.comp p₁ p₂) := heq ▸ hpOpt
+  have hsplit_le : splitUpDownDist H
+      (impTightenedEdgeWeight H bPrime τMin τMax (arrivalTime w p₁ tdep))
+      (impEdgeWeight H bPrime τMin τMax hI) x t ≤
+      upDownDist H (impTightenedEdgeWeight H bPrime τMin τMax (arrivalTime w p₁ tdep)) x t := by
+    rw [← splitUpDownDist_self]
+    exact splitUpDownDist_mono_weight H (fun _ _ _ ↦ le_rfl)
+      (fun _ _ h ↦ impEdgeWeight_le_impTightenedEdgeWeight H bPrime τMin τMax hI _ h) x t
   have hud : upDownDist H
       (impTightenedEdgeWeight H bPrime τMin τMax (arrivalTime w p₁ tdep)) x t ≤
       (travelTime w p₂ (arrivalTime w p₁ tdep) : ℕ∞) := by
@@ -1122,11 +1313,13 @@ theorem impTightenedPotential_astar_exact {V : Type u} [Fintype V] {G : Digraph 
         (travelTime w r (arrivalTime w q₁ (arrivalTime w p₁ tdep)) : ℕ∞) :=
       le_trans (hb h _) (tdDistLower_le_travelTime w r hr _)
     exact le_trans h1 (ENat.natCast_le_natCast.1 h2)
-  have hfin : upDownDist H
-      (impTightenedEdgeWeight H bPrime τMin τMax (arrivalTime w p₁ tdep)) x t ≠ ⊤ :=
-    ne_top_of_le_ne_top (ENat.natCast_ne_top _) hud
+  have hud' := le_trans hsplit_le hud
+  have hfin : splitUpDownDist H
+      (impTightenedEdgeWeight H bPrime τMin τMax (arrivalTime w p₁ tdep))
+      (impEdgeWeight H bPrime τMin τMax hI) x t ≠ ⊤ :=
+    ne_top_of_le_ne_top (ENat.natCast_ne_top _) hud'
   rw [ENat.natCast_toNat hfin, hpOpt'.suffix_travelTime_eq]
-  exact hud
+  exact hud'
 
 /-- **Sound Bucket-Memo Reuse Condition (`main.tex:1015-1017`, repaired direction)**:
 for bucketized edge weights `bPrime = bucketMinWeight bLow β hβ`, whenever a memoized tightened
@@ -1135,10 +1328,13 @@ distance is `≤` the freshly tightened distance at `τ_new` and can safely be r
 bound. -/
 theorem impBucketMemo_reuse_sound {V : Type u} {G : Digraph V} (H : CCHTopology G)
     (bLow : TDWeight H.aug) {β : ℕ} (hβ : 0 < β) (τMin τMax : V → ℤ)
+    (hI : ∀ u : V, τMin u ≤ τMax u)
     {τOld τNew : ℤ} (hbucket : bucketIndex β τOld ≤ bucketIndex β τNew) (v t : V) :
-    upDownDist H (impTightenedEdgeWeight H (bucketMinWeight bLow β hβ) τMin τMax τOld) v t ≤
-      upDownDist H (impTightenedEdgeWeight H (bucketMinWeight bLow β hβ) τMin τMax τNew) v t := by
-  refine upDownDist_mono_weight H (fun u w h ↦ ?_) v t
+    splitUpDownDist H (impTightenedEdgeWeight H (bucketMinWeight bLow β hβ) τMin τMax τOld)
+        (impEdgeWeight H (bucketMinWeight bLow β hβ) τMin τMax hI) v t ≤
+      splitUpDownDist H (impTightenedEdgeWeight H (bucketMinWeight bLow β hβ) τMin τMax τNew)
+        (impEdgeWeight H (bucketMinWeight bLow β hβ) τMin τMax hI) v t := by
+  refine splitUpDownDist_mono_weight H (fun u w h ↦ ?_) (fun _ _ _ ↦ le_rfl) v t
   rw [impTightenedEdgeWeight, impTightenedEdgeWeight, le_intervalMinFun_iff]
   intro σ hlo hhi
   by_cases hle : min (max (τMin u) τOld) (τMax u) ≤ σ
@@ -1172,74 +1368,104 @@ theorem impBucketMemo_reuse_sound {V : Type u} {G : Digraph V} (H : CCHTopology 
     exact intervalMinFun_le _ (min_le_right _ _) le_rfl (min_le_right _ _)
 
 /-- **Counterexample to Inverted Bucket-Reuse Prose (`main.tex:1016`, `arXiv:2207.00381`)**:
-if a memoized distance from a strictly larger bucket `B[v] = bucketIndex β τOld > bucketIndex β
-τNew` is reused at `τNew` (the literal reading of "check if the respective bucket is smaller than
-`B[v]` to determine if the memoized distance can be reused"), the reused value strictly
-overestimates the true shortest travel time at `τNew`. -/
+under the standing AILR arrival-interval enclosure hypotheses (`τNew, τOld ∈ [τMin 0, τMax 0]`
+and optimal-arrival coverage for `(0, τNew)`), fresh tightened IMP evaluation at `τNew` is
+`≤ tdDist G w 0 1 τNew`, whereas reusing a memoized distance from a strictly larger bucket
+`B[v] = bucketIndex β τOld > bucketIndex β τNew` at `τNew` strictly overestimates `tdDist G w 0 1
+τNew`. -/
 theorem counterexample_impBucketMemo_smaller_bucket_unsound :
     ∃ (G : Digraph (Fin 2)) (H : CCHTopology G) (w : TDWeight G) (bLow : TDWeight H.aug)
-      (τMin τMax : Fin 2 → ℤ) (τOld τNew : ℤ),
+      (τMin τMax : Fin 2 → ℤ) (hI : ∀ u, τMin u ≤ τMax u) (τOld τNew : ℤ),
       IsFIFO G w ∧
       IsValidTDLowerCH H w bLow ∧
+      (τMin 0 ≤ τNew ∧ τNew ≤ τMax 0) ∧
+      (τMin 0 ≤ τOld ∧ τOld ≤ τMax 0) ∧
+      (∀ (u : Fin 2) (a : ℤ),
+        tdArrival G w 0 u τNew = (a : WithTop ℤ) → τMin u ≤ a ∧ a ≤ τMax u) ∧
       bucketIndex 10 τNew < bucketIndex 10 τOld ∧
+      splitUpDownDist H
+        (impTightenedEdgeWeight H (bucketMinWeight bLow 10 (by decide)) τMin τMax τNew)
+        (impEdgeWeight H (bucketMinWeight bLow 10 (by decide)) τMin τMax hI) 0 1 ≤
+        tdDist G w 0 1 τNew ∧
       tdDist G w 0 1 τNew <
-        upDownDist H (impTightenedEdgeWeight H (bucketMinWeight bLow 10 (by decide)) τMin τMax τOld)
-          0 1 := by
+        splitUpDownDist H
+          (impTightenedEdgeWeight H (bucketMinWeight bLow 10 (by decide)) τMin τMax τOld)
+          (impEdgeWeight H (bucketMinWeight bLow 10 (by decide)) τMin τMax hI) 0 1 := by
   let G : Digraph (Fin 2) := { Adj := fun u v ↦ u = 0 ∧ v = 1 }
   let H : CCHTopology G :=
-    { aug := G
-      rank := fun v ↦ v.1
-      rank_injective := by intro a b h; ext; exact h
+    { aug := G, rank := fun v ↦ v.1, rank_injective := by intro a b h; ext; exact h
       base_le := fun _ _ h ↦ h
       triangle_closed := by
-        intro a x b h1 _ hxa _
-        rcases h1 with ⟨rfl, rfl⟩
-        change (1 : Fin 2).1 < (0 : Fin 2).1 at hxa
-        omega }
+        intro a x b h1 _ hxa _; rcases h1 with ⟨rfl, rfl⟩
+        change (1 : Fin 2).1 < (0 : Fin 2).1 at hxa; omega }
   let w : TDWeight G := fun _ _ _ τ ↦ if τ < 10 then 1 else 20
   have hw : IsFIFO G w := by
-    rw [isFIFO_iff]
-    intro _ _ _
-    rw [isFIFOFun_iff_monotone]
-    intro τ₁ τ₂ hle
-    dsimp only [w]
-    split_ifs <;> omega
+    rw [isFIFO_iff]; intro _ _ _; rw [isFIFOFun_iff_monotone]; intro τ₁ τ₂ hle
+    dsimp only [w]; split_ifs <;> omega
   let bLow : TDWeight H.aug := w
   have hb : IsValidTDLowerCH H w bLow := by
-    rw [isValidTDLowerCH_iff]
-    intro u v h τ
-    rw [le_tdDistLower_iff]
-    intro p _
+    rw [isValidTDLowerCH_iff]; intro u v h τ; rw [le_tdDistLower_iff]; intro p _
     rcases h with ⟨rfl, rfl⟩
     cases p with
     | @cons x _ p' e =>
       rcases e.down with ⟨rfl, _⟩
       change (w ⟨rfl, rfl⟩ τ : ℕ∞) ≤ (travelTime w (ArrowWalk.cons p' e) τ : ℕ∞)
-      rw [travelTime_cons]
-      dsimp only [w]
+      rw [travelTime_cons]; dsimp only [w]
       split_ifs <;> exact ENat.natCast_le_natCast.2 (by omega)
   let τMin : Fin 2 → ℤ := fun _ ↦ 0
   let τMax : Fin 2 → ℤ := fun _ ↦ 15
+  have hI : ∀ u : Fin 2, τMin u ≤ τMax u := fun _ ↦ by decide
   let bPrime := bucketMinWeight bLow 10 (by decide)
   let wOld := impTightenedEdgeWeight H bPrime τMin τMax 10
+  let wNew := impTightenedEdgeWeight H bPrime τMin τMax 0
+  let wDown := impEdgeWeight H bPrime τMin τMax hI
+  have htd0_eq : tdDist G w 0 1 0 = 1 := by
+    apply le_antisymm
+    · let p : ArrowWalk G.AdjHom 0 1 :=
+        ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨⟨rfl, rfl⟩⟩
+      simpa [p, w] using tdDist_le_travelTime w p 0
+    · rw [le_tdDist_iff]; intro p; cases p with
+      | @cons x _ p' e =>
+        rcases e.down with ⟨rfl, _⟩
+        change ((1 : ℕ) : ℕ∞) ≤ (travelTime w (ArrowWalk.cons p' e) 0 : ℕ∞)
+        rw [travelTime_cons]; dsimp only [w]
+        split_ifs <;> exact ENat.natCast_le_natCast.2 (by omega)
+  have hcover : ∀ (u : Fin 2) (a : ℤ),
+      tdArrival G w 0 u 0 = (a : WithTop ℤ) → τMin u ≤ a ∧ a ≤ τMax u := by
+    intro u a ha
+    rcases (by omega : u = 0 ∨ u = 1) with rfl | rfl
+    · rw [tdArrival_eq, tdDist_self] at ha; change addENat 0 ((0 : ℕ) : ℕ∞) = ↑a at ha
+      rw [addENat_coe, WithTop.coe_inj] at ha; dsimp only [τMin, τMax]; omega
+    · rw [tdArrival_eq, htd0_eq] at ha; change addENat 0 ((1 : ℕ) : ℕ∞) = ↑a at ha
+      rw [addENat_coe, WithTop.coe_inj] at ha; dsimp only [τMin, τMax]; omega
+  have hwNew_le : wNew (⟨rfl, rfl⟩ : H.aug.Adj 0 1) ≤ 1 := by
+    have h1 : wNew ⟨rfl, rfl⟩ ≤ bPrime ⟨rfl, rfl⟩ 0 :=
+      intervalMinFun_le _ (min_le_right _ _) (by decide) (by decide)
+    exact le_trans (le_trans h1 (bucketMinFun_le _ (by decide) 0)) (by simp [bLow, w])
+  have hudNew : splitUpDownDist H wNew wDown 0 1 ≤ tdDist G w 0 1 0 := by
+    rw [htd0_eq]
+    let pUp : ArrowWalk H.upGraph.AdjHom 0 1 :=
+      ArrowWalk.cons (ArrowWalk.nil (Q := H.upGraph.AdjHom) 0) ⟨⟨⟨rfl, rfl⟩, by decide⟩⟩
+    calc splitUpDownDist H wNew wDown 0 1
+        ≤ staticDist H.upGraph (H.upWeight wNew) 0 1 +
+            staticDist H.downGraph (H.downWeight wDown) 1 1 := iInf_le _ 1
+      _ = staticDist H.upGraph (H.upWeight wNew) 0 1 := by rw [staticDist_self, add_zero]
+      _ ≤ (staticWalkWeight (H.upWeight wNew) pUp : ℕ∞) := staticDist_le_walkWeight _ pUp
+      _ ≤ ((1 : ℕ) : ℕ∞) :=
+          ENat.natCast_le_natCast.2 (by simpa [pUp, H.upWeight_apply] using hwNew_le)
   have hwOld_val : wOld (⟨rfl, rfl⟩ : H.aug.Adj 0 1) = 20 := by
     have hbp : ∀ σ : ℤ, 10 ≤ σ → σ ≤ 15 → bPrime ⟨rfl, rfl⟩ σ = 20 := by
-      intro σ h1 h2
-      apply le_antisymm
+      intro σ h1 h2; apply le_antisymm
       · have hle := bucketMinFun_le (bLow ⟨rfl, rfl⟩) (β := 10) (by decide) σ
-        have h20 : bLow ⟨rfl, rfl⟩ σ = 20 := by
-          dsimp only [bLow, w]; rw [ite_eq_right (by omega)]
+        have h20 : bLow ⟨rfl, rfl⟩ σ = 20 := by dsimp only [bLow, w]; rw [ite_eq_right (by omega)]
         exact h20 ▸ hle
       · refine le_bucketMinFun_iff.2 fun ρ hlo _ ↦ ?_
-        have hbi : 1 ≤ bucketIndex 10 σ := by
-          have : bucketIndex 10 10 ≤ bucketIndex 10 σ := bucketIndex_mono (by decide) h1
-          exact le_trans (by decide) this
+        have hbi : 1 ≤ bucketIndex 10 σ :=
+          le_trans (by decide) (bucketIndex_mono (by decide) h1)
         have h10 : 10 ≤ ρ := by
-          have hst : 10 ≤ bucketStart 10 σ := by
-            unfold bucketStart; omega
+          have hst : 10 ≤ bucketStart 10 σ := by unfold bucketStart; omega
           omega
-        dsimp only [bLow, w]
-        rw [ite_eq_right (by omega)]
+        dsimp only [bLow, w]; rw [ite_eq_right (by omega)]
     apply le_antisymm
     · exact (intervalMinFun_le _ (min_le_right _ _) (by decide) (by decide)).trans_eq
         (hbp 10 le_rfl (by omega))
@@ -1248,33 +1474,24 @@ theorem counterexample_impBucketMemo_smaller_bucket_unsound :
           have : min (max (τMin 0) 10) (τMax 0) = 10 := by decide
           rw [this] at h1; exact h1
         rw [hbp σ h10 h2]
-  have htd0 : tdDist G w 0 1 0 ≤ 1 := by
-    let p : ArrowWalk G.AdjHom 0 1 :=
-      ArrowWalk.cons (ArrowWalk.nil (Q := G.AdjHom) 0) ⟨⟨rfl, rfl⟩⟩
-    simpa [p, w] using tdDist_le_travelTime w p 0
-  have hudOld : (20 : ℕ∞) ≤ upDownDist H wOld 0 1 := by
-    rw [le_upDownDist_iff]
-    intro peak
+  have hudOld : (20 : ℕ∞) ≤ splitUpDownDist H wOld wDown 0 1 := by
+    refine le_iInf fun peak ↦ ?_
     have hpeak : peak = 0 ∨ peak = 1 := by omega
     rcases hpeak with rfl | rfl
-    · have hdn : staticDist H.downGraph (H.downWeight wOld) 0 1 = ⊤ := by
-        rw [eq_top_iff, le_staticDist_iff]
-        intro p
-        cases p with
+    · have hdn : staticDist H.downGraph (H.downWeight wDown) 0 1 = ⊤ := by
+        rw [eq_top_iff, le_staticDist_iff]; intro p; cases p with
         | @cons x _ p' e =>
-          have hgt : H.rank 1 < H.rank x := e.down.2
-          fin_cases x <;> simp [H] at hgt
+          have hgt : H.rank 1 < H.rank x := e.down.2; fin_cases x <;> simp [H] at hgt
       rw [hdn, add_top]; exact le_top
-    · rw [staticDist_self, add_zero, le_staticDist_iff]
-      intro p
-      cases p with
+    · rw [staticDist_self, add_zero, le_staticDist_iff]; intro p; cases p with
       | @cons x _ p' e =>
         rcases e.down.1 with ⟨rfl, _⟩
         change ((20 : ℕ) : ℕ∞) ≤ (staticWalkWeight (H.upWeight wOld) (ArrowWalk.cons p' e) : ℕ∞)
         rw [staticWalkWeight_cons, H.upWeight_apply, hwOld_val]
         exact ENat.natCast_le_natCast.2 (by omega)
-  refine ⟨G, H, w, bLow, τMin, τMax, 10, 0, hw, hb, by decide, ?_⟩
-  exact lt_of_le_of_lt htd0 (lt_of_lt_of_le (by decide : (1 : ℕ∞) < 20) hudOld)
+  refine ⟨G, H, w, bLow, τMin, τMax, hI, 10, 0, hw, hb, by decide, by decide, hcover,
+    by decide, hudNew, ?_⟩
+  exact htd0_eq ▸ lt_of_lt_of_le (by decide : (1 : ℕ∞) < 20) hudOld
 
 end
 

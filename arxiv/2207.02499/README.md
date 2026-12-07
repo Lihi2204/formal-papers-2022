@@ -1,5 +1,7 @@
 # Periodic and Solitary Wave Solutions of the Long Wave-Short Wave Yajima-Oikawa-Newell Model (`arXiv:2207.02499v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Periodic and solitary wave solutions of the long wave-short wave
 Yajima-Oikawa-Newell model* (`arXiv:2207.02499v1`, `Fluids 2022, 7, 227`,
 `YON_fluids_arXiv.tex`). All definitions, constructions, PDE/ODE

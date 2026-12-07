@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Shtoff, "Efficient algorithms for
-   implementing incremental proximal-point methods", arXiv:2205.01457 (v1),
+   implementing incremental proximal-point methods", arXiv:2205.01457 (v2),
    https://arxiv.org/abs/2205.01457. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.GradientFlow.MoreauYosida.Basic
 # Mini-Batch Proximal Classes: `(P, c)` Parameterization, HalfSquared, Logistic, and Hinge
 
 Formalization of Section 4.2 (`MiniBatchConvLinOptimizer` `(P, c)` dual parameterization and the
-concrete `HalfSquared`, `Logistic`, and `Hinge` mini-batch classes) of `arXiv:2205.01457v1` under
+concrete `HalfSquared`, `Logistic`, and `Hinge` mini-batch classes) of `arXiv:2205.01457v2` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -70,7 +70,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-In `arXiv:2205.01457v1`, both the generic dual oracle prose (`proxpt.tex:858`) and the `Hinge` dual
+In `arXiv:2205.01457v2`, both the generic dual oracle prose (`proxpt.tex:858`) and the `Hinge` dual
 display (`proxpt.tex:970`) omit the leading minus sign on `(1 / 2) * ‖P s‖₂²`, writing
 `+(1 / 2) * ‖P s‖₂²` instead of `-(1 / 2) * ‖P s‖₂²` (whereas the derived dual at
 `proxpt.tex:849, 854`, the `HalfSquared` display at `proxpt.tex:903`, and the `CVXPY` code in

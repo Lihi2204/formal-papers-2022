@@ -1,5 +1,7 @@
 # The $\mathcal{X}$-series of a $p$-group and complements of abelian subgroups (`arXiv:2212.02217v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All declarations and proofs in this formalization are checked against `main.tex` (`arXiv:2212.02217v1`, *Results in Mathematics* 78, 161, 2023). Everything is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

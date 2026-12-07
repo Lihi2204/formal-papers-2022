@@ -66,12 +66,12 @@ This module formalizes Section 3 of `arXiv:2206.00414v2`:
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{sec:scaling}`, `\label{ls5}`.
+  * Section 3, Eq. (3.17).
 
 ## Formalization Notes
 
-* In `\label{norm2}`, the exponent subscript is printed as `\alpha_{m,n,d}` whereas `\label{dim2a}`
-  and `\label{Fnmdef}` define `\alpha_{n,m,d}`; `periodicLpNorm_parabolicScale` and
+* In Eq. (3.3), the exponent subscript is printed as `\alpha_{m,n,d}` whereas Eq. (3.4)
+  and Eq. (3.5) define `\alpha_{n,m,d}`; `periodicLpNorm_parabolicScale` and
   `periodicLpNorm_iteratedGradHSNorm_parabolicScale` use `scalingExponent n m d`.
 -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anilkumar Parsi, Andrea Iannelli, and Roy S. Smith, "Scalable tube model predictive control of
-uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v1),
+uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v3),
 https://arxiv.org/abs/2204.02134. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,11 +19,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Offline Terminal Set, Controller, and Contractivity Design (`arXiv:2204.02134v1`)
+# Offline Terminal Set, Controller, and Contractivity Design (`arXiv:2204.02134v3`)
 
 Formalization of Section 3.4 (equations `\eqref{eq:Invariance_normal}`–`\eqref{eq:OfflineOpt}`,
 Proposition 4) of *Scalable tube model predictive control of uncertain linear systems using
-ellipsoidal sets* (`arXiv:2204.02134v1`):
+ellipsoidal sets* (`arXiv:2204.02134v3`):
 
 1. **Terminal robust positive invariance (`\eqref{eq:Invariance_normal}` and
    `\eqref{eq:Invariance_def}`)**:

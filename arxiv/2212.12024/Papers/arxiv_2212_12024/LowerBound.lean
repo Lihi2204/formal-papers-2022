@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Colcombet, Nathanaël Fijalkow,
-   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024,
+   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024v4,
    https://arxiv.org/abs/2212.12024, DOI: https://doi.org/10.46298/lmcs-20(1:10)2024. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,10 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2212_12024.Defs
-public import Papers.arxiv_2212_12024.UpperBounds
+import Papers.arxiv_2212_12024.UpperBounds
 import Cslib.Foundations.Data.OmegaSequence.Init
 import Mathlib.Data.ENat.Lattice
-import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Order.WellFounded
@@ -28,8 +27,8 @@ This module formalizes:
    (no neutral letter required).
 2. The sharp repaired Lower Bound Lemma (`main.tex:552-582`) under `HasNeutralLetter W`
    (capturing the uncolored transitions of Figure 2 in Section 2's `c : E → A` arena model),
-   proved for every finite antichain as well as as a single finite-degree game for both finite
-   and infinite width over a finite alphabet.
+   proved for every finite antichain as well as a single finite-degree game for both finite
+   and infinite width.
 3. The sharp repaired Theorem 1 (`thm:main`, `main.tex:286-292`) and Half-Positionality
    Corollary (`main.tex:299-303`) under `HasNeutralLetter W`.
 
@@ -169,7 +168,7 @@ theorem lower_bound_finite_antichain_of_neutral {A : Type u} {W : ωLanguage A}
       E := ULift.{v} (LowerBoundEdge k lens)
       src := fun e ↦ ULift.up (src0 e.down)
       tgt := fun e ↦ ULift.up (tgt0 e.down)
-      isEve := fun v ↦ isEve0 v.down
+      eveVertices := { v | isEve0 v.down }
       color := fun e ↦ col0 e.down
       noDeadEnd := fun v ↦ by
         cases hv : v.down with
@@ -590,8 +589,8 @@ theorem lower_bound_finite_antichain_of_neutral {A : Type u} {W : ωLanguage A}
         cases n with
         | zero => exact hn
         | succ p =>
-          simp only [branchEdges, List.getElem_cons_succ, List.getElem_ofFn, 𝒜, src0,
-            isEve0] at hn
+          simp only [Arena.isEve_iff, Set.mem_ofPred_eq, branchEdges, List.getElem_cons_succ,
+            List.getElem_ofFn, 𝒜, src0, isEve0] at hn
       · by_cases h2 : n = lens i + 1
         · subst h2
           have htake : π.take (lens i + 1) = branchEdges i := by
@@ -691,64 +690,7 @@ theorem posetWidth_le_mem_of_neutral {A : Type u} {W : ωLanguage A}
     posetWidth (residuals W) ≤ mem.{u, v} W :=
   (posetWidth_le_memFD_of_neutral hneut).trans (memFD_le_mem W)
 
-/-! ### Single-Game Lower Bound for Both Finite and Infinite Width (`[Finite A]`) -/
-
-private lemma exists_step_infinite_width {A : Type u} [Finite A] {L : ωLanguage A}
-    (hinf : posetWidth (residuals L) = ⊤) :
-    ∃ a : A, posetWidth (residuals (stepQuotient L a)) = ⊤ := by
-  classical
-  have : Fintype A := Fintype.ofFinite A
-  by_contra hnone
-  push Not at hnone
-  let bound : A → ℕ := fun a ↦ (ENat.ne_top_iff_exists.1 (hnone a)).choose
-  have hbound : ∀ a : A, posetWidth (residuals (stepQuotient L a)) = (bound a : ℕ∞) :=
-    fun a ↦ (ENat.ne_top_iff_exists.1 (hnone a)).choose_spec.symm
-  let B : ℕ := 1 + ∑ a : A, bound a
-  have hleB : posetWidth (residuals L) ≤ B := by
-    rw [posetWidth_le_nat_iff]
-    intro t ht hanti
-    have hsub : t ⊆ insert L (Finset.univ.biUnion fun a : A ↦
-        t.filter (fun X ↦ X ∈ residuals (stepQuotient L a))) := by
-      intro X hXt
-      have hXres : X ∈ residuals L := ht hXt
-      obtain ⟨hXne, w, rfl⟩ := mem_residuals_iff.1 hXres
-      cases w with
-      | nil =>
-        rw [leftQuotient_nil]
-        exact Finset.mem_insert_self L _
-      | cons a w' =>
-        apply Finset.mem_insert_of_mem
-        rw [Finset.mem_biUnion]
-        refine ⟨a, Finset.mem_univ a, Finset.mem_filter.2 ⟨hXt, ?_⟩⟩
-        rw [mem_residuals_iff]
-        refine ⟨hXne, w', ?_⟩
-        change leftQuotient L ([a] ++ w') = leftQuotient (stepQuotient L a) w'
-        rw [leftQuotient_append, stepQuotient_eq_leftQuotient]
-    have hcard_le : t.card ≤ 1 + ∑ a : A,
-        (t.filter (fun X ↦ X ∈ residuals (stepQuotient L a))).card := by
-      calc
-        t.card ≤ (insert L (Finset.univ.biUnion fun a : A ↦
-            t.filter (fun X ↦ X ∈ residuals (stepQuotient L a)))).card :=
-          Finset.card_le_card hsub
-        _ ≤ 1 + (Finset.univ.biUnion fun a : A ↦
-            t.filter (fun X ↦ X ∈ residuals (stepQuotient L a))).card := by
-          have := Finset.card_insert_le L (Finset.univ.biUnion fun a : A ↦
-            t.filter (fun X ↦ X ∈ residuals (stepQuotient L a)))
-          omega
-        _ ≤ 1 + ∑ a : A, (t.filter (fun X ↦ X ∈ residuals (stepQuotient L a))).card := by
-          gcongr
-          exact Finset.card_biUnion_le
-    refine hcard_le.trans (Nat.add_le_add_left (Finset.sum_le_sum fun a _ ↦ ?_) 1)
-    have hfa_sub : ((t.filter (fun X ↦ X ∈ residuals (stepQuotient L a))) : Set (ωLanguage A)) ⊆
-        residuals (stepQuotient L a) := by
-      intro X hX
-      exact (Finset.mem_filter.1 hX).2
-    have hfa_anti : IsAntichain (· ≤ ·)
-        ((t.filter (fun X ↦ X ∈ residuals (stepQuotient L a))) : Set (ωLanguage A)) :=
-      hanti.subset (by intro X hX; exact (Finset.mem_filter.1 hX).1)
-    exact (posetWidth_le_nat_iff.1 (le_of_eq (hbound a))) _ hfa_sub hfa_anti
-  rw [hinf] at hleB
-  exact absurd hleB (by simp)
+/-! ### Single-Game Lower Bound for Both Finite and Infinite Width -/
 
 private lemma exists_antichain_words_of_le_posetWidth {A : Type u} {W : ωLanguage A} {k : ℕ}
     (hk : (k : ℕ∞) ≤ posetWidth (residuals W)) :
@@ -778,10 +720,10 @@ private lemma exists_antichain_words_of_le_posetWidth {A : Type u} {W : ωLangua
     exact ht_anti (hst (eqv i).2) (hst (eqv j).2) (fun h ↦ hij (eqv.injective (Subtype.ext h)))
 
 /-- **Repaired Lower Bound Lemma (`main.tex:552-557`)** under `HasNeutralLetter W` (for both
-finite and infinite width over a finite alphabet `A`): there exists a single finite-degree game
-`(𝒜, W)` and initial vertex `v₀` where Eve wins, yet no winning strategy uses strictly fewer than
-`posetWidth (residuals W)` memory states. -/
-theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
+finite and infinite width): there exists a single finite-degree game `(𝒜, W)` and initial vertex
+`v₀` where Eve wins, yet no winning strategy uses strictly fewer than `posetWidth (residuals W)`
+memory states. -/
+theorem lower_bound_of_neutral {A : Type u} {W : ωLanguage A}
     (hW : W.IsSafety) (hW_ne : W ≠ ⊥) (hneut : HasNeutralLetter W) :
     ∃ (𝒜 : Arena.{u, v} A) (_ : 𝒜.FiniteDegree) (v₀ : 𝒜.V),
       EveWins 𝒜 W v₀ ∧
@@ -791,60 +733,37 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
   classical
   by_cases htop : posetWidth (residuals W) = ⊤
   · obtain ⟨e₀, he₀⟩ := hasNeutralLetter_iff.1 hneut
-    let stepInf : { L : ωLanguage A // posetWidth (residuals L) = ⊤ } →
-        A × { L : ωLanguage A // posetWidth (residuals L) = ⊤ } := fun L ↦
-      let a := (exists_step_infinite_width L.2).choose
-      (a, ⟨stepQuotient L.1 a, (exists_step_infinite_width L.2).choose_spec⟩)
-    let chain : ℕ → { L : ωLanguage A // posetWidth (residuals L) = ⊤ } :=
-      Nat.rec ⟨W, htop⟩ fun _ L ↦ (stepInf L).2
-    let seq : ωSequence A := ⟨fun n ↦ (stepInf (chain n)).1⟩
-    have hchain_eq : ∀ n : ℕ, (chain n).1 = leftQuotient W (seq.take n) := by
+    let seq : ωSequence A := ωSequence.const e₀
+    have hleft_const : ∀ n : ℕ, leftQuotient W (seq.take n) = W := by
       intro n
       induction n with
-      | zero => exact (leftQuotient_nil W).symm
+      | zero => rw [ωSequence.take_zero, leftQuotient_nil]
       | succ n ih =>
-        change stepQuotient (chain n).1 (seq n) = leftQuotient W (seq.take (n + 1))
-        rw [ih, stepQuotient_leftQuotient, ωSequence.concat_take_get]
+        have hget : seq n = e₀ := rfl
+        rw [← ωSequence.concat_take_get, hget, he₀, ih]
     have hseq_in_W : seq ∈ W := by
       rw [mem_iff_forall_leftQuotient_ne_bot hW]
-      intro n hbot
-      have hinf := (chain n).2
-      rw [hchain_eq n, hbot] at hinf
-      have hempty : residuals (⊥ : ωLanguage A) = ∅ := by
-        ext L
-        rw [mem_residuals_iff]
-        simp only [Set.mem_empty_iff_false, iff_false, not_and, not_exists]
-        intro hne w hEq
-        apply hne
-        rw [hEq]
-        apply ωLanguage.mem_ext
-        intro ρ
-        simp [mem_leftQuotient]
-      rw [hempty, posetWidth_empty] at hinf
-      exact absurd hinf (by decide)
+      intro n
+      rw [hleft_const n]
+      exact hW_ne
     have hsubgame : ∀ n : ℕ,
         ∃ (𝒢 : Arena.{u, v} A) (_ : 𝒢.FiniteDegree) (s : 𝒢.V),
-          EveWins 𝒢 (chain n).1 s ∧
+          EveWins 𝒢 W s ∧
             ∀ (ℳ : Memory.{u, v, v} 𝒢) (ν : MemoryStrategy 𝒢 ℳ),
-              ν.toEveStrategy.IsWinning (chain n).1 s →
+              ν.toEveStrategy.IsWinning W s →
                 ((n + 1 : ℕ) : ℕ∞) ≤ ENat.card ℳ.State := by
       intro n
-      have hneut_n : HasNeutralLetter (chain n).1 := by
-        rw [hasNeutralLetter_iff]
-        refine ⟨e₀, fun w ↦ ?_⟩
-        rw [hchain_eq n, ← leftQuotient_append, ← leftQuotient_append, ← List.append_assoc]
-        exact he₀ (seq.take n ++ w)
       obtain ⟨words, hne_w, hanti_w⟩ :=
-        exists_antichain_words_of_le_posetWidth (k := n + 1) ((chain n).2 ▸ le_top)
-      exact lower_bound_finite_antichain_of_neutral.{u, v} hneut_n (Nat.succ_pos n)
+        exists_antichain_words_of_le_posetWidth (k := n + 1) (htop ▸ le_top)
+      exact lower_bound_finite_antichain_of_neutral.{u, v} hneut (Nat.succ_pos n)
         words hne_w hanti_w
     let 𝒢 : ℕ → Arena.{u, v} A := fun n ↦ (hsubgame n).choose
     have h𝒢_fd : ∀ n, (𝒢 n).FiniteDegree := fun n ↦ (hsubgame n).choose_spec.choose
     let s : ∀ n, (𝒢 n).V := fun n ↦ (hsubgame n).choose_spec.choose_spec.choose
-    have h𝒢_win : ∀ n, EveWins (𝒢 n) (chain n).1 (s n) :=
+    have h𝒢_win : ∀ n, EveWins (𝒢 n) W (s n) :=
       fun n ↦ (hsubgame n).choose_spec.choose_spec.choose_spec.1
     have h𝒢_lb : ∀ n (ℳ : Memory.{u, v, v} (𝒢 n)) (ν : MemoryStrategy (𝒢 n) ℳ),
-        ν.toEveStrategy.IsWinning (chain n).1 (s n) → ((n + 1 : ℕ) : ℕ∞) ≤ ENat.card ℳ.State :=
+        ν.toEveStrategy.IsWinning W (s n) → ((n + 1 : ℕ) : ℕ∞) ≤ ENat.card ℳ.State :=
       fun n ↦ (hsubgame n).choose_spec.choose_spec.choose_spec.2
     let V_tot : Type v := ULift.{v} ℕ ⊕ Σ n : ULift.{v} ℕ, (𝒢 n.down).V
     let E_tot : Type v := ULift.{v} ℕ ⊕ ULift.{v} ℕ ⊕ Σ n : ULift.{v} ℕ, (𝒢 n.down).E
@@ -856,9 +775,10 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
       | .inl n => .inl (ULift.up (n.down + 1))
       | .inr (.inl n) => .inr ⟨n, s n.down⟩
       | .inr (.inr ⟨n, e⟩) => .inr ⟨n, (𝒢 n.down).tgt e⟩
-    let isEve_tot : V_tot → Prop
-      | .inl _ => False
-      | .inr ⟨n, x⟩ => (𝒢 n.down).isEve x
+    let eveVertices_tot : Set V_tot :=
+      { x | match x with
+        | .inl _ => False
+        | .inr ⟨n, v⟩ => (𝒢 n.down).isEve v }
     let col_tot : E_tot → A
       | .inl n => seq n.down
       | .inr (.inl _) => e₀
@@ -868,7 +788,7 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
         E := E_tot
         src := src_tot
         tgt := tgt_tot
-        isEve := isEve_tot
+        eveVertices := eveVertices_tot
         color := col_tot
         noDeadEnd := fun x ↦ by
           cases x with
@@ -909,7 +829,7 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
             exact ⟨e', eq_of_heq h1.2, rfl⟩
         exact (hfin_y.image _).subset hsub
     let σ_sub : ∀ n, EveStrategy (𝒢 n) := fun n ↦ (eveWins_iff.1 (h𝒢_win n)).choose
-    have hσ_sub : ∀ n, (σ_sub n).IsWinning (chain n).1 (s n) :=
+    have hσ_sub : ∀ n, (σ_sub n).IsWinning W (s n) :=
       fun n ↦ (eveWins_iff.1 (h𝒢_win n)).choose_spec
     let extractSub : ∀ (n : ℕ), List 𝒜.E → List (𝒢 n).E := fun n h ↦
       h.filterMap fun e ↦
@@ -1032,7 +952,7 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
             have h1 := Sigma.mk.inj_iff.1 (Sum.inr.inj (Sum.inr.inj hstep))
             have h2 := eq_of_heq h1.2
             simpa [hextract_take d] using h2
-        have hρ_win : ρ.map (𝒢 n).color ∈ (chain n).1 :=
+        have hρ_win : ρ.map (𝒢 n).color ∈ W :=
           (isWinning_iff_consistent.1 (hσ_sub n)) ρ hρ_cons
         have hmap_eq : π.map 𝒜.color = (seq.take n ++ [e₀]) ++ω ρ.map (𝒢 n).color := by
           apply ωSequence.ext
@@ -1058,7 +978,7 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
               rw [hρ_eq d]
         rw [hmap_eq]
         have hmem : ρ.map (𝒢 n).color ∈ leftQuotient W (seq.take n ++ [e₀]) := by
-          rw [he₀ (seq.take n), ← hchain_eq n]
+          rw [he₀ (seq.take n), hleft_const n]
           exact hρ_win
         exact mem_leftQuotient.1 hmem
     refine ⟨𝒜, hfd_tot, .inl (ULift.up 0), hwin_tot, fun ℳ ν hν ↦ ?_⟩
@@ -1092,7 +1012,7 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
             change (𝒢 n').src (if hn' : n' = n' then hn' ▸ e' else _) = y
             simp only [↓reduceDIte]
             exact hsrc' }
-    have hwin_m : ν_m.toEveStrategy.IsWinning (chain m).1 (s m) := by
+    have hwin_m : ν_m.toEveStrategy.IsWinning W (s m) := by
       rw [isWinning_iff_consistent]
       intro ρ hρ
       let liftRho : ωSequence 𝒜.E :=
@@ -1186,7 +1106,8 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
           · have hlt_fn :
                 k < (List.ofFn (fun i : Fin m ↦ (Sum.inl (ULift.up i.1) : 𝒜.E))).length := by
               simp [hk']
-            simp [pref_m, List.getElem_append_left hlt_fn, 𝒜, src_tot, isEve_tot] at hk
+            simp [Arena.isEve_iff, pref_m, List.getElem_append_left hlt_fn, 𝒜, src_tot,
+              eveVertices_tot] at hk
           · have hkeq : k = m := by omega
             subst k
             have hle_fn :
@@ -1239,7 +1160,7 @@ theorem lower_bound_of_neutral {A : Type u} [Finite A] {W : ωLanguage A}
       rw [hmap_pi] at hwin_pi
       have hmem : ρ.map (𝒢 m).color ∈ leftQuotient W (seq.take m ++ [e₀]) :=
         mem_leftQuotient.2 hwin_pi
-      rwa [he₀ (seq.take m), ← hchain_eq m] at hmem
+      rwa [he₀ (seq.take m), hleft_const m] at hmem
     have hlb_m := h𝒢_lb m ℳ_m ν_m hwin_m
     have hm_le : ((m + 1 : ℕ) : ℕ∞) ≤ m := hm ▸ hlb_m
     have : m + 1 ≤ m := by exact_mod_cast hm_le

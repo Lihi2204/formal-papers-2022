@@ -24,7 +24,7 @@ import Mathlib.Analysis.Convex.Deriv
 # Optimal Step Length for Gradient Descent under the PŁ Inequality
 
 This module formalizes Proposition 1 and Corollary 1 in Section 2 of
-`arXiv:2204.00647v5` under standard Lean axioms:
+`arXiv:2204.00647v1` under standard Lean axioms:
 
 - Continuity of the piecewise worst-case contraction rate `plWorstCaseRate` across the two
   regime transitions $t = 1/L$ and $t = \mathrm{plThresholdStep}(\mu, L)$
@@ -49,7 +49,7 @@ This module formalizes Proposition 1 and Corollary 1 in Section 2 of
 
 ## Source correspondence
 
-Formalizes Proposition 1 and Corollary 1 of `arXiv:2204.00647v5`
+Formalizes Proposition 1 and Corollary 1 of `arXiv:2204.00647v1`
 (`Linear_convergence_of_first_order_methods_for_non-convex_optimization_v5.tex`):
 - Proposition 1 (, lines 427–437): `plOptimalStepCubic_unique_root`,
   `plOptimalStep_eq_of_mem_Icc_of_root`, `pl_optimal_step_mem_Icc`, `pl_optimal_step_minimizes`.

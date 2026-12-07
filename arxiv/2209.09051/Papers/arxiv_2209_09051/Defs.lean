@@ -19,7 +19,7 @@ import Mathlib.RingTheory.PrincipalIdealDomain
 /-!
 # Foundational Definitions for Derivative Descendants and Ascendants
 
-Shared definitions and core API for `arXiv:2209.09051v1` (*"Derivative Descendants of Cyclic Codes
+Shared definitions and core API for `arXiv:2209.09051v2` (*"Derivative Descendants of Cyclic Codes
 and Derivative Decoding"*, Bin Zhang and Qin Huang), strictly inside
 `namespace Papers.«arxiv-2209.09051»`:
 

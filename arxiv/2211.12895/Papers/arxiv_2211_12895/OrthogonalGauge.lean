@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Orthogonal Gauge Transformations and Spectral Curve Invariance
 
-Formalizes Section 4 (`\label{sec.transorm}`) of `arXiv:2211.12895v1`: linear gauge
+Formalizes Section 4 (`\label{sec.transorm}`) of `arXiv:2211.12895v2`: linear gauge
 transformations `\widetilde{T} = \mathrm{diag}(1, T)` (`\det T \neq 0`) acting by
 `\widetilde{q} = T q` (`orthoTransformQ`) and `\widetilde{p} = (T^t)^{-1} p` (`orthoTransformP`),
 involution preservation `q = S p^*` under `T S T^\dagger = S` (`diagMatrix2`), conjugation of
@@ -38,7 +38,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Section 4
+* `manres.tex` (`arXiv:2211.12895v2`), Section 4
   (`\label{sec.transorm}`, lines 927–971, 996–1000, 1019–1025).
 -/
 

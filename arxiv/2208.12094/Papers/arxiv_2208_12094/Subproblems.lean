@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -29,7 +29,7 @@ import Mathlib.Topology.Order.Compact
 Formalization of the composite-step subproblems, criticality norm equivalence and modified
 criticality measure, and backtracking sufficient decrease analysis from Manuel Berkemeier and
 Sebastian Peitz, *Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using
-Inexact Gradients* (`arXiv:2208.12094v1`).
+Inexact Gradients* (`arXiv:2208.12094v2`).
 
 ## Main declarations
 
@@ -52,46 +52,43 @@ Inexact Gradients* (`arXiv:2208.12094v1`).
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- `\label{eqn:orgiastThripses}`: `approxLinearizedFeasibleSet`,
+- Eq. `(2.1)` (`.tex:813`): `approxLinearizedFeasibleSet`,
   `convex_approxLinearizedFeasibleSet`, `isClosed_approxLinearizedFeasibleSet`.
-- `\label{eqn:itr_normal}`: `IsNormalStep`, `exists_isNormalStep`.
-- `\label{def:compatible_normal_step}`, `\label{eqn:compatible_normal_step}`:
+- Eq. `(ITRN^k)` (`.tex:1006`): `IsNormalStep`, `exists_isNormalStep`.
+- Definition 3 and Eq. `(2.3)` (`.tex:1068-1081`):
   `IsCompatibleNormalStep`, `IsCompatibleNormalStep.of_le`.
-- `\label{eqn:itr_tangential}`, `\label{eqn:itr_tangential_theta}`:
-  `critRadiusVal`, `critVal`, `IsTangentialMinimizer`, `exists_isTangentialMinimizer`.
-- `\label{thm:delouserProthalamion}` (Conn–Gould–Toint parameterized criticality continuity):
+- Eq. `(ITRT^k)` (`.tex:1042`, `.tex:4533`): `critRadiusVal`, `critVal`,
+  `IsTangentialMinimizer`, `exists_isTangentialMinimizer`.
+- Lemma 22 (`.tex:4533-4576`, Conn–Gould–Toint parameterized criticality continuity):
   `monotoneOn_critRadiusVal`, `continuousOn_critRadiusVal`, `antitoneOn_critRadiusVal_div`.
-- `\label{thm:critical_values_equivalent}`:
+- Lemma 2 and Eq. `(2.6)` (`.tex:1215-1244`):
   `critVal_equiv_normTwo_sharp`, `critVal_equiv_normTwo_sq`, `critical_values_equivalent`.
-- `\label{eqn:ScaryPitchOld}`, `\label{eqn:sufficient_decrease_critMin}`:
-  `modCrit`, `tendsto_modCrit_zero_iff`, `modCrit_equiv`, `sufficient_decrease_modCrit`.
-- `\label{thm:backtracking}` (backtracking line-search bound):
+- Corollary 1 (`.tex:1308-1332`): `modCrit`, `tendsto_modCrit_zero_iff`, `modCrit_equiv`,
+  `sufficient_decrease_modCrit`.
+- Lemma 23 (`.tex:4870-4913`, backtracking line-search bound):
   `backtrackingConst`, `exists_backtracking_index`, `backtracking_decrease_of_minimal`,
   `thm_backtracking`.
-- `\label{eqn:step-size_init}` (initial step-size bound): `exists_initial_stepsize`.
-- `\label{ass:sufficient_decrease}`, `\label{eqn:sufficient_decrease}`:
+- Lemma 24 (`.tex:4935-4951`, initial step-size bound): `exists_initial_stepsize`.
+- Assumption 8 and Eq. `(2.7)` (`.tex:1270-1302`):
   `sufficient_decrease_of_backtracking_at`, `sufficient_decrease_of_backtracking`.
 
 ## Formalization Notes
 
-1. **`\label{def:compatible_normal_step}` vs. Appendix sufficient-decrease derivation**:
+1. **Definition 3 (`.tex:1068-1081`) vs. Appendix sufficient-decrease derivation**:
    Definition allows `c_Δ ∈ (0, 1]`, whereas the backtracking derivation divides by and multiplies
    by `1 - c_Δ` to obtain `c_sd ∈ (0, 1)`, requiring strict inequality `c_Δ ∈ (0, 1)`. We assume
    `cDelta ∈ Set.Ioo 0 1` in `sufficient_decrease_of_backtracking`.
-2. **`\label{thm:critical_values_equivalent}` and `\label{eqn:overclaimedOrchestrate}`**:
+2. **Lemma 2 (`.tex:1215-1244`, `.tex:4668-4859`)**:
    the paper proves equivalence with constant `w = c ^ 2`; direct comparison with `1 / c` and `c`
    yields the sharper constant `c` (`critVal_equiv_normTwo_sharp`), from which `c ^ 2` follows.
-   The appendix display also has a stray radius `ϑ_2` on the RHS and repeats `<` for the
-   symmetric case.
-3. **`\label{ass:sufficient_decrease}`**: the prose describes `ω_2` as using the
-   `∞`-norm, whereas the notation and appendix derivation use the Euclidean `2`-norm.
-4. **Appendix backtracking derivation**: the third displayed line writes `‖d‖_k / ‖d‖_{tr,k}`
-   where the initial step-size lemma supplies `‖d‖_{tr,k} / ‖d‖_{tr,k} = 1 ≥ 1 / c ^ 2`.
+   The appendix display also writes `< ω_max` instead of `≤ ω_max` (`.tex:4827`) and repeats
+   `<` for the symmetric case (`.tex:4851`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped InnerProductSpace Topology
@@ -115,9 +112,9 @@ lemma approxLinearizedFeasibleSet_def (mh : Fin M → EuclideanSpace ℝ (Fin n)
     (mg : Fin P → EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     approxLinearizedFeasibleSet mh mg x =
       {y | (∀ i, mh i x + ⟪gradient (mh i) x, y - x⟫_ℝ = 0) ∧
-        (∀ j, mg j x + ⟪gradient (mg j) x, y - x⟫_ℝ ≤ 0)} := rfl
+        (∀ j, mg j x + ⟪gradient (mg j) x, y - x⟫_ℝ ≤ 0)} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_approxLinearizedFeasibleSet_iff (mh : Fin M → EuclideanSpace ℝ (Fin n) → ℝ)
     (mg : Fin P → EuclideanSpace ℝ (Fin n) → ℝ) {x y : EuclideanSpace ℝ (Fin n)} :
     y ∈ approxLinearizedFeasibleSet mh mg x ↔
@@ -186,9 +183,9 @@ lemma isNormalStep_def (mh : Fin M → EuclideanSpace ℝ (Fin n) → ℝ)
     (mg : Fin P → EuclideanSpace ℝ (Fin n) → ℝ) (x nStep : EuclideanSpace ℝ (Fin n)) :
     IsNormalStep mh mg x nStep =
       (x + nStep ∈ approxLinearizedFeasibleSet mh mg x ∧
-        ∀ v, x + v ∈ approxLinearizedFeasibleSet mh mg x → ‖nStep‖ ^ 2 ≤ ‖v‖ ^ 2) := rfl
+        ∀ v, x + v ∈ approxLinearizedFeasibleSet mh mg x → ‖nStep‖ ^ 2 ≤ ‖v‖ ^ 2) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isNormalStep_iff (mh : Fin M → EuclideanSpace ℝ (Fin n) → ℝ)
     (mg : Fin P → EuclideanSpace ℝ (Fin n) → ℝ) (x nStep : EuclideanSpace ℝ (Fin n)) :
     IsNormalStep mh mg x nStep ↔
@@ -243,7 +240,7 @@ def IsCompatibleNormalStep (cDelta cMu μ : ℝ) (νTr : Seminorm ℝ (Euclidean
 lemma isCompatibleNormalStep_def (cDelta cMu μ : ℝ) (νTr : Seminorm ℝ (EuclideanSpace ℝ (Fin n)))
     (ΔBar : ℝ) (nStep : EuclideanSpace ℝ (Fin n)) :
     IsCompatibleNormalStep cDelta cMu μ νTr ΔBar nStep =
-      (νTr nStep ≤ cDelta * ΔBar * min 1 (cMu * ΔBar ^ μ)) := rfl
+      (νTr nStep ≤ cDelta * ΔBar * min 1 (cMu * ΔBar ^ μ)) := by rfl
 
 @[simp, grind =]
 lemma isCompatibleNormalStep_iff (cDelta cMu μ : ℝ) (νTr : Seminorm ℝ (EuclideanSpace ℝ (Fin n)))
@@ -294,7 +291,7 @@ lemma critRadiusVal_def (mf : Fin K → EuclideanSpace ℝ (Fin n) → ℝ) [NeZ
     (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))) (ϑ : ℝ) :
     critRadiusVal mf xN L ν ϑ =
       - sInf {val : ℝ | ∃ d, xN + d ∈ L ∧ ν d ≤ ϑ ∧
-        val = Finset.univ.sup' Finset.univ_nonempty fun l ↦ ⟪gradient (mf l) xN, d⟫_ℝ} := rfl
+        val = Finset.univ.sup' Finset.univ_nonempty fun l ↦ ⟪gradient (mf l) xN, d⟫_ℝ} := by rfl
 
 /-- Unit-radius tangential criticality value `ω(xN; mf, L, ν) := critRadiusVal mf xN L ν 1`. -/
 noncomputable def critVal (mf : Fin K → EuclideanSpace ℝ (Fin n) → ℝ) [NeZero K]
@@ -305,7 +302,7 @@ noncomputable def critVal (mf : Fin K → EuclideanSpace ℝ (Fin n) → ℝ) [N
 lemma critVal_def (mf : Fin K → EuclideanSpace ℝ (Fin n) → ℝ) [NeZero K]
     (xN : EuclideanSpace ℝ (Fin n)) (L : Set (EuclideanSpace ℝ (Fin n)))
     (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))) :
-    critVal mf xN L ν = critRadiusVal mf xN L ν 1 := rfl
+    critVal mf xN L ν = critRadiusVal mf xN L ν 1 := by rfl
 
 /-- A direction `d` is a tangential subproblem minimizer at `xN` for `(mf, L, ν)` if `xN + d ∈ L`,
 `ν d ≤ 1`, and `-max_l ⟪∇ (mf l) xN, d⟫ = critVal mf xN L ν`. -/
@@ -322,9 +319,9 @@ lemma isTangentialMinimizer_def (mf : Fin K → EuclideanSpace ℝ (Fin n) → �
     IsTangentialMinimizer mf xN L ν d =
       (xN + d ∈ L ∧ ν d ≤ 1 ∧
         -(Finset.univ.sup' Finset.univ_nonempty fun l ↦ ⟪gradient (mf l) xN, d⟫_ℝ) =
-          critVal mf xN L ν) := rfl
+          critVal mf xN L ν) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isTangentialMinimizer_iff (mf : Fin K → EuclideanSpace ℝ (Fin n) → ℝ) [NeZero K]
     (xN : EuclideanSpace ℝ (Fin n)) (L : Set (EuclideanSpace ℝ (Fin n)))
     (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))) (d : EuclideanSpace ℝ (Fin n)) :
@@ -411,19 +408,19 @@ private lemma maxInner_smul_of_nonneg (g : Fin K → EuclideanSpace ℝ (Fin n))
   · obtain ⟨l, -, hl⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun j ↦ ⟪g j, d⟫_ℝ)
     rw [hl, ← inner_smul_right]; exact Finset.le_sup' (fun j ↦ ⟪g j, t • d⟫_ℝ) (Finset.mem_univ l)
 
-/-- Whenever `xN ∈ L` and `0 ≤ ϑ`, the parameterized criticality value is nonnegative. -/
-theorem critRadiusVal_nonneg (hxN : xN ∈ L) (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n)))
+/-- Whenever `xN ∈ L`, `ν` is `c`-equivalent to the Euclidean norm, and `0 ≤ ϑ`, the
+parameterized criticality value is nonnegative. -/
+theorem critRadiusVal_nonneg (hxN : xN ∈ L) (hν : IsEquivNorm c ν)
     (hϑ : 0 ≤ ϑ) : 0 ≤ critRadiusVal mf xN L ν ϑ := by
-  let S : Set ℝ := {val : ℝ | ∃ d, xN + d ∈ L ∧ ν d ≤ ϑ ∧
-    val = Finset.univ.sup' Finset.univ_nonempty fun l ↦ ⟪gradient (mf l) xN, d⟫_ℝ}
   rw [critRadiusVal_def]
-  by_cases hbdd : BddBelow S
-  · exact neg_nonneg.mpr (csInf_le hbdd ⟨0, by simpa using hxN, by simpa using hϑ, by simp⟩)
-  · rw [Real.sInf_of_not_bddBelow hbdd, neg_zero]
+  exact neg_nonneg.mpr
+    (csInf_le ⟨_, bddBelow_critRadiusSet mf xN L hν ϑ 0⟩
+      ⟨0, by simpa using hxN, by simpa using hϑ, by simp⟩)
 
-/-- Whenever `xN ∈ L`, the unit-radius criticality value `critVal mf xN L ν` is nonnegative. -/
-theorem critVal_nonneg (hxN : xN ∈ L) (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n))) :
-    0 ≤ critVal mf xN L ν := critRadiusVal_nonneg hxN ν zero_le_one
+/-- Whenever `xN ∈ L` and `ν` is `c`-equivalent to the Euclidean norm, the unit-radius
+criticality value `critVal mf xN L ν` is nonnegative. -/
+theorem critVal_nonneg (hxN : xN ∈ L) (hν : IsEquivNorm c ν) :
+    0 ≤ critVal mf xN L ν := critRadiusVal_nonneg hxN hν zero_le_one
 
 /-- For any `c`-equivalent seminorm `ν`, every feasible direction `d` gives a lower bound
 `-max_l ⟪∇ (mf l) xN, d⟫ ≤ critRadiusVal mf xN L ν ϑ`. -/
@@ -449,7 +446,7 @@ equivalent to the Euclidean norm. -/
 theorem critRadiusVal_zero (hxN : xN ∈ L) (hν : IsEquivNorm c ν) :
     critRadiusVal mf xN L ν 0 = 0 := by
   linarith [critRadiusVal_le_norm_gradient_mul (mf := mf) hxN hν le_rfl (0 : Fin K),
-    critRadiusVal_nonneg (mf := mf) hxN ν le_rfl]
+    critRadiusVal_nonneg (mf := mf) hxN hν le_rfl]
 
 /-- Existence of a minimizer achieving `critRadiusVal mf xN L ν ϑ` when `xN ∈ L`, `L` is closed,
 `ν` is `c`-equivalent to the Euclidean norm, and `0 ≤ ϑ`. -/
@@ -556,18 +553,18 @@ theorem continuousOn_critRadiusVal (hxN : xN ∈ L) (hL : Convex ℝ L) (hν : I
     refine ⟨ε / (M + 1), div_pos hε (by linarith), fun ϑ hϑ hdist ↦ ?_⟩
     have hϑ_nn : 0 ≤ ϑ := hϑ
     have hϑ_lt : ϑ < ε / (M + 1) := by rwa [Real.dist_eq, sub_zero, abs_of_nonneg hϑ_nn] at hdist
-    rw [Real.dist_eq, hω0, sub_zero, abs_of_nonneg (critRadiusVal_nonneg hxN ν hϑ_nn)]
+    rw [Real.dist_eq, hω0, sub_zero, abs_of_nonneg (critRadiusVal_nonneg hxN hν hϑ_nn)]
     calc ω ϑ ≤ M * ϑ := critRadiusVal_le_norm_gradient_mul hxN hν hϑ_nn 0
       _ ≤ (M + 1) * ϑ := by nlinarith
       _ < (M + 1) * (ε / (M + 1)) := mul_lt_mul_of_pos_left hϑ_lt (by linarith)
       _ = ε := mul_div_cancel₀ ε (by linarith)
   · let Kslope : ℝ := ω ϑ₀ / ϑ₀
-    have hK_nn : 0 ≤ Kslope := div_nonneg (critRadiusVal_nonneg hxN ν hϑ₀_pos.le) hϑ₀_pos.le
+    have hK_nn : 0 ≤ Kslope := div_nonneg (critRadiusVal_nonneg hxN hν hϑ₀_pos.le) hϑ₀_pos.le
     refine ⟨ε / (Kslope + 1), div_pos hε (by linarith), fun ϑ hϑ hdist ↦ ?_⟩
     have hϑ_nn : 0 ≤ ϑ := hϑ
     have hlip : |ω ϑ - ω ϑ₀| ≤ Kslope * |ϑ - ϑ₀| := by
       rcases eq_or_lt_of_le hϑ_nn with rfl | hϑ_pos
-      · rw [hω0, zero_sub, abs_neg, abs_of_nonneg (critRadiusVal_nonneg hxN ν hϑ₀_pos.le),
+      · rw [hω0, zero_sub, abs_neg, abs_of_nonneg (critRadiusVal_nonneg hxN hν hϑ₀_pos.le),
           zero_sub, abs_neg, abs_of_nonneg hϑ₀_pos.le]
         dsimp only [Kslope]; rw [div_mul_cancel₀ _ hϑ₀_pos.ne']
       · rcases le_total ϑ ϑ₀ with hle | hle
@@ -629,7 +626,7 @@ theorem critVal_equiv_normTwo_sq (hxN : xN ∈ L) (hL : Convex ℝ L) (hν : IsE
       critVal mf xN L (normTwoSeminorm n) ≤ c ^ 2 * critVal mf xN L ν := by
   obtain ⟨h1, h2⟩ := critVal_equiv_normTwo_sharp (mf := mf) hxN hL hν
   have hc_le_sq : c ≤ c ^ 2 := by nlinarith [hν.one_le]
-  have hω_nn : 0 ≤ critVal mf xN L ν := critVal_nonneg hxN ν
+  have hω_nn : 0 ≤ critVal mf xN L ν := critVal_nonneg hxN hν
   refine ⟨?_, h2.trans (mul_le_mul_of_nonneg_right hc_le_sq hω_nn)⟩
   calc (1 / c ^ 2) * critVal mf xN L ν
       ≤ (1 / c) * critVal mf xN L ν :=
@@ -657,9 +654,9 @@ section ModifiedCriticality
 /-- The modified criticality measure `modCrit ω := min 1 ω`. -/
 def modCrit (ω : ℝ) : ℝ := min 1 ω
 
-lemma modCrit_def (ω : ℝ) : modCrit ω = min 1 ω := rfl
+lemma modCrit_def (ω : ℝ) : modCrit ω = min 1 ω := by rfl
 
-@[simp, grind =] lemma modCrit_apply (ω : ℝ) : modCrit ω = min 1 ω := rfl
+@[simp, grind =] lemma modCrit_apply (ω : ℝ) : modCrit ω = min 1 ω := by rfl
 
 /-- `modCrit ω` is bounded above by `1`. -/
 lemma modCrit_le_one (ω : ℝ) : modCrit ω ≤ 1 := min_le_left 1 ω
@@ -722,10 +719,11 @@ variable {n K : ℕ}
 parameter `a` and backtracking factor `b`. -/
 def backtrackingConst (a b : ℝ) : ℝ := min a (2 * a * b * (1 - a))
 
-lemma backtrackingConst_def (a b : ℝ) : backtrackingConst a b = min a (2 * a * b * (1 - a)) := rfl
+lemma backtrackingConst_def (a b : ℝ) :
+    backtrackingConst a b = min a (2 * a * b * (1 - a)) := by rfl
 
 @[simp, grind =] lemma backtrackingConst_apply (a b : ℝ) :
-    backtrackingConst a b = min a (2 * a * b * (1 - a)) := rfl
+    backtrackingConst a b = min a (2 * a * b * (1 - a)) := by rfl
 
 /-- For Armijo parameter `a ∈ (0, 1)` and backtracking factor `b ∈ (0, 1)`, the backtracking
 constant lies in `(0, 1)`. -/
@@ -907,6 +905,8 @@ theorem thm_backtracking (hL : Convex ℝ L) (hν : IsEquivNorm c ν) (hx : x �
     let ω := -(Finset.univ.sup' Finset.univ_nonempty fun l ↦ ⟪gradient (mf l) x, d⟫_ℝ)
     ∃ j : ℕ, x + (b ^ j * σ / ν d) • d ∈ L ∩ trustRegionBall ν x σ ∧
       a * (b ^ j * σ / ν d) * ω ≤ maxScalar mf x - maxScalar mf (x + (b ^ j * σ / ν d) • d) ∧
+      (∀ m < j, maxScalar mf x - maxScalar mf (x + (b ^ m * σ / ν d) • d) <
+        a * (b ^ m * σ / ν d) * ω) ∧
       backtrackingConst a b * ω * min (ω / (ν d ^ 2 * c ^ 2 * H)) (σ / ν d) ≤
         maxScalar mf x - maxScalar mf (x + (b ^ j * σ / ν d) • d) := by
   classical
@@ -918,7 +918,7 @@ theorem thm_backtracking (hL : Convex ℝ L) (hν : IsEquivNorm c ν) (hx : x �
   exact ⟨j, mem_inter_trustRegionBall_of_step hL hx hd hxσ
     (div_nonneg (mul_nonneg (pow_nonneg hb.1.le j) hσ) hd.le)
     (div_le_div_of_nonneg_right (mul_le_of_le_one_left hσ (pow_le_one₀ hb.1.le hb.2.le)) hd.le),
-    hj, backtracking_decrease_of_minimal hL hν hx hd hω hσ hxσ ha hb hH hdiff hlip hj hmin⟩
+    hj, hmin, backtracking_decrease_of_minimal hL hν hx hd hω hσ hxσ ha hb hH hdiff hlip hj hmin⟩
 
 end BacktrackingCore
 
@@ -1027,8 +1027,8 @@ theorem sufficient_decrease_of_backtracking_at [NeZero K]
   have hn_le_mul := hcomp.le_mul hcDelta.1.le hΔ.le
   have hn_le_Δ := hcomp.le_radius hcDelta.1.le hcDelta.2.le hΔ.le
   have hequiv := critVal_equiv_normTwo_sharp (mf := mf) hxN hL hνProb
-  have hω_nn := critVal_nonneg (mf := mf) hxN νProb
-  have hω₂_nn := critVal_nonneg (mf := mf) hxN (normTwoSeminorm n)
+  have hω_nn := critVal_nonneg (mf := mf) hxN hνProb
+  have hω₂_nn := critVal_nonneg (mf := mf) hxN (isEquivNorm_normTwoSeminorm n)
   rcases eq_or_lt_of_le hω_nn with hω0 | hω_pos
   · have hω₂_zero : ω₂ = 0 :=
       le_antisymm (by have h := hequiv.2; rw [← hω0, mul_zero] at h; exact h) hω₂_nn
@@ -1041,11 +1041,12 @@ theorem sufficient_decrease_of_backtracking_at [NeZero K]
     obtain ⟨σBar, hσBar_nn, hσBar_ge, hσBar_le_rem, hσBar_mem⟩ :=
       exists_initial_stepsize hL hxN hd_min.mem hn_le_Δ hd_tr_pos
     have hball_sub : L ∩ trustRegionBall νTr xN σBar ⊆ L ∩ trustRegionBall νTr x Δ := fun z hz ↦ by
-      refine ⟨hz.1, ?_⟩; have hz2 : νTr (z - xN) ≤ σBar := hz.2
+      refine ⟨hz.1, ?_⟩
+      have hz2 : νTr (z - xN) ≤ σBar := (mem_trustRegionBall_iff νTr xN z σBar).mp hz.2
       rw [mem_trustRegionBall_iff, show z - x = (z - xN) + nStep by dsimp only [xN]; abel]
       linarith [map_add_le_add νTr (z - xN) nStep]
     have hω_eq := hd_min.neg_max_inner_eq
-    obtain ⟨j, hj_mem, -, hj_dec⟩ := thm_backtracking hL hνTr hxN hd_tr_pos (hω_eq.symm ▸ hω_pos)
+    obtain ⟨j, hj_mem, -, -, hj_dec⟩ := thm_backtracking hL hνTr hxN hd_tr_pos (hω_eq.symm ▸ hω_pos)
       hσBar_nn hσBar_mem.1 ha hb hH (fun l z hz ↦ hdiff l z (hball_sub hz))
       (fun l ↦ (hlip l).mono hball_sub)
     rw [hω_eq] at hj_dec

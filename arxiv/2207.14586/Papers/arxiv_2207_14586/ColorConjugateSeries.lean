@@ -19,7 +19,7 @@ import Mathlib.RingTheory.MvPowerSeries.Rename
 Color-slice decomposition `coloredPartitionSigmaEquiv` of $t$-colored partitions into $t$-tuples
 of Young diagrams, multivariate generating function identities implied by $\mathrm{C}_{t,r}$, and
 the Bridges–Uncu specializations for Hunter Waldron, *Bijective Approaches for Schmidt-Type
-Theorems* (`arXiv:2207.14586v1`).
+Theorems* (`arXiv:2207.14586v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Theorems* (`arXiv:2207.14586v1`).
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (Theorem 1.6, eq. (11); Theorem 1.9, eqs. (13)–(14))
+- `arXiv:2207.14586v2`, Section 1 (Theorem 1.6, eq. (11); Theorem 1.9, eqs. (13)–(14))
   and Section 4 (proof of Theorem 1.9, eq. (21), lines 633–642).
 
 ## Formalization notes

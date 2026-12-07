@@ -1,13 +1,15 @@
 # Quasi-Newton Primal–Dual Interior Point Complexity (`arXiv:2208.08771`)
 
-Lean 4 formalization of Jacek Gondzio and Francisco N. C. Sobral, *"Polynomial worst-case iteration complexity of quasi-Newton primal-dual interior point algorithms for linear programming"* (`arXiv:2208.08771v1`), built on canonical shared interior-point carriers in `PaperLib.Optimization.InteriorPoint.StandardFormQP` and `PaperLib.Optimization.InteriorPoint.InfeasibleComplexity`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jacek Gondzio and Francisco N. C. Sobral, *"Polynomial worst-case iteration complexity of quasi-Newton primal-dual interior point algorithms for linear programming"* (`arXiv:2208.08771v2`), built on canonical shared interior-point carriers in `PaperLib.Optimization.InteriorPoint.StandardFormQP` and `PaperLib.Optimization.InteriorPoint.InfeasibleComplexity`.
 
 ## Source & Attribution
 
 - **Title**: *Polynomial worst-case iteration complexity of quasi-Newton primal-dual interior point algorithms for linear programming*
 - **Author(s)**: Jacek Gondzio, Francisco N. C. Sobral
 - **Copyright**: Copyright © 2022 Jacek Gondzio, Francisco N. C. Sobral (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.08771 (`arXiv:2208.08771v1`); arXiv math.OC (2022) (staged LaTeX source: `gs2.tex`, arXiv v1 submitted 2022-08-18; ERGO technical report header dated September 9, 2022)
+- **Source**: https://arxiv.org/abs/2208.08771 (`arXiv:2208.08771v2`); arXiv math.OC (2022) (staged LaTeX source: `gs2.tex`, arXiv v1 submitted 2022-08-18; ERGO technical report header dated September 9, 2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,16 +23,16 @@ Lean 4 formalization of Jacek Gondzio and Francisco N. C. Sobral, *"Polynomial w
 
 ## Formalization Notes
 
-This section records two local discrepancies identified between the compiled LaTeX source (`gs2.tex`, `arXiv:2208.08771v1`, submitted 2022-08-18; ERGO technical report header dated September 9, 2022) of Jacek Gondzio and Francisco N. C. Sobral, *"Polynomial worst-case iteration complexity of quasi-Newton primal-dual interior point algorithms for linear programming"*, and what holds mathematically under the paper's standing assumptions. Both items are local, repairable discrepancies whose sharp corrected statements and full downstream complexity bounds are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This section records two local discrepancies identified between the compiled LaTeX source (`gs2.tex`, `arXiv:2208.08771v2`, submitted 2022-08-18; ERGO technical report header dated September 9, 2022) of Jacek Gondzio and Francisco N. C. Sobral, *"Polynomial worst-case iteration complexity of quasi-Newton primal-dual interior point algorithms for linear programming"*, and what holds mathematically under the paper's standing assumptions. Both items are local, repairable discrepancies whose sharp corrected statements and full downstream complexity bounds are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Index Shift in the Complementarity Bounds of Theorem 3 (`gs2.tex:3251-3254`, `arXiv:2208.08771v1`)**:
+1. **Index Shift in the Complementarity Bounds of Theorem 3 (`gs2.tex:3251-3254`, `arXiv:2208.08771v2`)**:
    - **Compiled source**: In Theorem 3 (`gs2.tex:3227-3256`), lines `3251-3254` print the intermediate Newton complementarity products on the left-hand side of the lower and upper complementarity inequalities:
      `[x^k + ᾱ_k Δx^k]_i [z^k + ᾱ_k Δz^k]_i ≥ γ μ(ᾱ)` and `[x^k + ᾱ_k Δx^k]_i [z^k + ᾱ_k Δz^k]_i ≤ γ⁻¹ μ(ᾱ)`,
      where `μ(ᾱ) = μ_{k+2}` is the average complementarity after the quasi-Newton step.
    - **Disproof of literal upper inequality**: Under all standing and local hypotheses of Theorems 3 and 4, the intermediate Newton iterate `(x^{k+1}, z^{k+1})` can satisfy `x^{k+1}_i z^{k+1}_i > γ⁻¹ μ_{k+2}` because the subsequent quasi-Newton step decreases `μ_{k+2}` strictly below `μ_{k+1}`. This is formally disproved under standard Lean axioms in `Papers.arxiv_2208_08771.refutes_literal_infeasible_upper_comp_bound` (`Papers/arxiv_2208_08771/InfeasibleErratum.lean`) using an explicit `Fin 1 × Fin 3` linear program (`A = [[1, 0, 0]]`, `b = [1]`, `c = [0, 1, 1]`).
    - **Repair & downstream proofs**: Both the prose preceding lines `3251-3254` (*"then the iterate after the quasi-Newton step satisfies"*) and the proof itself (`gs2.tex:3415-3490`) establish these inequalities for the post-quasi-Newton iterate `[x^{k+1} + ᾱ Δx^{k+1}]_i [z^{k+1} + ᾱ Δz^{k+1}]_i = x^{k+2}_i z^{k+2}_i`. `Papers.arxiv_2208_08771.infeasible_qn_step_inequalities` (`Papers/arxiv_2208_08771/InfeasibleComplexity.lean`) proves the repaired inequalities for `xk2 i * zk2 i`, and all downstream results—`Papers.arxiv_2208_08771.infeasible_qn_sufficient_decrease` (Theorem 4), `Papers.arxiv_2208_08771.infeasible_O_n5_complexity`, and the joint `Fin 3` witness `Papers.arxiv_2208_08771.exists_infeasible_nonvacuity_fin_three`—are formalized in full.
 
-2. **Missing `(1 - σ_k)` Factor in the Feasible `𝒩_s(γ)` Contraction Rate (`gs2.tex:2504-2505`, `arXiv:2208.08771v1`)**:
+2. **Missing `(1 - σ_k)` Factor in the Feasible `𝒩_s(γ)` Contraction Rate (`gs2.tex:2504-2505`, `arXiv:2208.08771v2`)**:
    - **Compiled source**: Following Theorem 2 in Subsection 3.2 (`gs2.tex:2504-2505`), the complexity derivation substitutes `ᾱ_k ≥ (1 - γ) l / (2 n³)` and writes
      `μ_{k+1} = (1 - ᾱ_k (1 - σ_k)) μ_k ≤ (1 - (1 - γ) l / (2 n³)) μ_k` for even `k`,
      omitting the factor `(1 - σ_k)` from the contraction term on the right-hand side.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia
    Tao, "Learning Based Joint Coding-Modulation for Digital Semantic Communication Systems",
-   arXiv:2208.05704 (v1), https://arxiv.org/abs/2208.05704. Original paper copyright (c) 2022
+   arXiv:2208.05704 (v2), https://arxiv.org/abs/2208.05704. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 
 This module formalizes the isotropic multivariate Gaussian density, moment, and cross-entropy
 identities (Eq. (15)) and categorical cross-entropy on `Fin M` used in Section III-B
-of Bo, Duan, Shao, and Tao (`arXiv:2208.05704v1`):
+of Bo, Duan, Shao, and Tao (`arXiv:2208.05704v2`):
 
 - Isotropic `m`-dimensional Gaussian laws `isoGaussianMeasure` on `Fin m -> R`, their product
   Lebesgue densities `isoGaussianPDFReal` / `isoGaussianPDF`, Lebesgue Radon-Nikodym derivatives,

@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2205.03523v2`
+# Formalization of `arXiv:2205.03523v1`
 
-This directory contains a `sorry`-free Lean 4 formalization of the definitions, lemmas, theorems, and corollaries in Shih Yu Chang, *Random Parametrization Double Tensors Integrals and Their Applications* (`arXiv:2205.03523v2`, `paraDTI_v2.tex`), with all declarations placed inside `namespace Papers.arxiv_2205_03523`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a `sorry`-free Lean 4 formalization of the definitions, lemmas, theorems, and corollaries in Shih Yu Chang, *Random Parametrization Double Tensors Integrals and Their Applications* (`arXiv:2205.03523v1`, `paraDTI_v2.tex`), with all declarations placed inside `namespace Papers.arxiv_2205_03523`.
 
 ## Formalization Notes
 
-### Statement Discrepancies & Formalization Notes (`arXiv:2205.03523v2`)
+### Statement Discrepancies & Formalization Notes (`arXiv:2205.03523v1`)
 
-This file records the mathematical and typographical discrepancies observed when formalizing `paraDTI_v2.tex` (`arXiv:2205.03523v2`), together with compiling counterexamples and repaired formulations proved under standard Lean axioms in `Papers.arxiv_2205_03523`.
+This file records the mathematical and typographical discrepancies observed when formalizing `paraDTI_v2.tex` (`arXiv:2205.03523v1`), together with compiling counterexamples and repaired formulations proved under standard Lean axioms in `Papers.arxiv_2205_03523`.
 
 1. **Kernel of $\psi \mapsto T_\psi$ (Section 3, Lemma 1, `paraDTI_v2.tex:244–303`)**:
    - *Discrepancy*: The prose statement asserts that the kernel of $\psi \mapsto T_\psi$ on $\Psi$ is $\{0\}$, whereas the proof shows only the reverse direction $\psi \equiv 0 \implies T_\psi = 0$. Since $T_\psi$ depends exclusively on the restriction $\psi|_{\mathrm{Sp}(\mathcal{A}) \times \mathrm{Sp}(\mathcal{B})}$, any symbol in $\Psi$ vanishing on $\mathrm{Sp}(\mathcal{A}) \times \mathrm{Sp}(\mathcal{B})$ lies in the kernel.
@@ -70,7 +72,7 @@ This file records the mathematical and typographical discrepancies observed when
 - **Title**: *Random Parametrization Double Tensors Integrals and Their Applications*
 - **Author(s)**: Shih Yu Chang
 - **Copyright**: Copyright © 2022 Shih Yu Chang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.03523 (`arXiv:2205.03523v2`); arXiv math.PR (2022)
+- **Source**: https://arxiv.org/abs/2205.03523 (`arXiv:2205.03523v1`); arXiv math.PR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md`/`## Formalization Notes` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

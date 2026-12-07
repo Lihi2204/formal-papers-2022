@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
    "Detecting minimum energy states and multi-stability in nonlocal advection-diffusion
-   models for interacting species", arXiv:2206.07398 (v1),
+   models for interacting species", arXiv:2206.07398 (v2),
    https://arxiv.org/abs/2206.07398. Copyright (c) 2022 Valeria Giunta, Thomas Hillen,
    Mark A. Lewis, and Jonathan R. Potts; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -22,7 +22,7 @@ import TauCeti.Topology.Order.MonotoneConvergence
 # Free-Energy Lower Bounds, Asymptotic Convergence, and Steady-State Conjecture
 
 Formalization of the second half of Section 3 (`ems_giuntaetal.tex`, lines 424–480) of Giunta,
-Hillen, Lewis, and Potts (`arXiv:2206.07398v1`), under standard Lean axioms: uniform lower bounds
+Hillen, Lewis, and Potts (`arXiv:2206.07398v2`), under standard Lean axioms: uniform lower bounds
 for the multi-species free-energy functional from mass conservation, asymptotic energy convergence
 along positive classical trajectories, finite-time stationarity upon reaching the infimal energy,
 the open steady-state convergence conjecture, and concrete kernel $L^\infty$ bounds and joint
@@ -46,7 +46,7 @@ non-vacuity witnesses.
 
 ## Source correspondence
 
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`),
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v2`),
   Section 3 (lines 424–480: energy lower-bound estimates on lines 431–446, asymptotic energy
   limit set on line 460, Propositions 3 and 4, finite-time minimum stationarity on lines 468–469,
   and Conjecture 5 on line 476).

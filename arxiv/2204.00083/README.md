@@ -1,5 +1,7 @@
 # Irreducibility of Chebyshev-Lissajous Polynomials (`arXiv:2204.00083v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hanxiong Zhang, *"Irreducibility of Chebyshev-Lissajous polynomials"*, `arXiv:2204.00083v1` (2022). Every theorem, proposition, lemma, corollary, and resolved conjecture in the preprint is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using canonical `Polynomial.Chebyshev.T` and `MvPolynomial (Fin 2) ℝ` / `MvPolynomial (Fin 2) ℂ` carriers inside `namespace Papers.arxiv_2204_00083`.
 
 ## Formalization Notes

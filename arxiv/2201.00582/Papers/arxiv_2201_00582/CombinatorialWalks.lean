@@ -46,7 +46,7 @@ and the in-arborescence Matrix-Tree count.
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`), Sections 3.1 & 3.2:
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`), Sections 3.1 & 3.2:
   `eq:moment_trajectories`, `eq:changeofvariablest`, `eq:Best`, and `eq:matrixtreetheorem`
   (lines 234–306).
 -/

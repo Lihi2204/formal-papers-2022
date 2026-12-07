@@ -210,7 +210,7 @@ theorem jacobiXβ_zero (frame : JacobiFrame) (X : ConfigSpace) :
 @[simp, grind =]
 theorem jacobiXβ_smul (frame : JacobiFrame) (β : Fin 3) (c : ℝ) (X : ConfigSpace) :
     jacobiXβ frame β (c • X) = c • jacobiXβ frame β X := by
-  rw [jacobiXβ_def, map_smul, jacobiX_smul, jacobiXβ_def]
+  rw [jacobiXβ_def frame, map_smul, jacobiX_smul, jacobiXβ_def frame]
 
 /-- Second Jacobi vector $\bm{y}_\beta$ in channel $\beta \in \{0, 1, 2\}$. -/
 def jacobiYβ (frame : JacobiFrame) (β : Fin 3) (X : ConfigSpace) : EuclideanSpace ℝ (Fin 3) :=
@@ -227,7 +227,7 @@ theorem jacobiYβ_zero (frame : JacobiFrame) (X : ConfigSpace) :
 @[simp, grind =]
 theorem jacobiYβ_smul (frame : JacobiFrame) (β : Fin 3) (c : ℝ) (X : ConfigSpace) :
     jacobiYβ frame β (c • X) = c • jacobiYβ frame β X := by
-  rw [jacobiYβ_def, map_smul, jacobiY_smul, jacobiYβ_def]
+  rw [jacobiYβ_def frame, map_smul, jacobiY_smul, jacobiYβ_def frame]
 
 /-- Orthogonal $6 \times 6$ block rotation mixing the two three-dimensional Jacobi vectors by
 angle $\theta$: $(\bm{x}, \bm{y}) \mapsto (\cos\theta\,\bm{x} + \sin\theta\,\bm{y},
@@ -794,8 +794,8 @@ theorem hypersphericalScatteringWave_def (B : HypersphericalHarmonicBasis) (S_X 
     hypersphericalScatteringWave B S_X S_P Ψ X Pvec =
       ((‖Pvec‖ * ‖X‖ : ℂ) ^ (-(5 : ℂ) / 2)) *
         ∑ K ∈ S_X, ∑ N ∈ S_P,
-          Ψ K N ‖X‖ ‖Pvec‖ * B.Y K (unitSphereProj X) * star (B.Y N (unitSphereProj Pvec)) := by
-  rfl
+          Ψ K N ‖X‖ ‖Pvec‖ * B.Y K (unitSphereProj X) *
+            star (B.Y N (unitSphereProj Pvec)) := by rfl
 
 /-- Decomposition of the two-index scattering expansion (`Eq. Psi-pw`) into a sum over incident
 channels $N \in S_P$ of single-index expansions `hypersphericalWave`. -/
@@ -804,9 +804,9 @@ theorem hypersphericalScatteringWave_eq_sum_hypersphericalWave (B : Hyperspheric
     hypersphericalScatteringWave B S_X S_P Ψ X Pvec =
       ∑ N ∈ S_P, star (B.Y N (unitSphereProj Pvec)) *
         hypersphericalWave B S_X (fun K R ↦ Ψ K N R ‖Pvec‖) ‖Pvec‖ X := by
-  rw [hypersphericalScatteringWave_def, Finset.sum_comm, Finset.mul_sum]
+  rw [hypersphericalScatteringWave_def B, Finset.sum_comm, Finset.mul_sum]
   refine Finset.sum_congr rfl fun N _ ↦ ?_
-  rw [hypersphericalWave_def]
+  rw [hypersphericalWave_def B]
   simp_rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun K _ ↦ ?_
   ring

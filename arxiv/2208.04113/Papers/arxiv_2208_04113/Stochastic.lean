@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Béla Jónás, "Distribution of rooks on a chess-board representing a Latin
-   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v1),
+   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v2),
    https://arxiv.org/abs/2208.04113 (Ann. Univ. Sci. Budapest. Sect. Math. 65 (2022), 43-68).
    Copyright (c) 2022 Béla Jónás, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -61,7 +61,7 @@ dimension `2` to `doublyStochastic`), files and layers of bricks (`Brick.brickFi
 
 Formalizes Section 4 Part 2 (*Case `d = 2`*, *Case `d = 3`*, and items 4.24–4.35, lines 422–527)
 of Béla Jónás, *Distribution of rooks on a chess-board representing a Latin square partitioned by a
-subsystem (Part 1.)*, `arXiv:2208.04113v1`:
+subsystem (Part 1.)*, `arXiv:2208.04113v2`:
 - *Case `d = 2`*, Definition 4.24, Corollary 4.25 (lines 422–458):
   `LatinSuperCube.card_rooks_inter_auxiliary_zero_two`,
   `LatinSuperCube.card_rooks_inter_auxiliary_one_two`,
@@ -95,7 +95,7 @@ subsystem (Part 1.)*, `arXiv:2208.04113v1`:
 ## Formalization notes
 
 - **Section 4, Corollary 4.34 (`Distribution_of_rooks_on_a_chess-board.tex:520-522`,
-  `arXiv:2208.04113v1`)**: Definition 4.33 (lines 516–518) defines a brick $T$ to be *large*
+  `arXiv:2208.04113v2`)**: Definition 4.33 (lines 516–518) defines a brick $T$ to be *large*
   (`Brick.IsLarge`) when $T$ has *a* layer of size $a \times b$ with $a + b > n$ (an existential
   condition over axis pairs). Corollary 4.34 (lines 520–522) then asserts that if $T$
   is a large brick in a $d$-fold stochastic matrix or $d$-LSC, $T$ has *no* layer whose entry sum

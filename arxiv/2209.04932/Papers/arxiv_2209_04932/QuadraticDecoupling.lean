@@ -24,7 +24,7 @@ import Mathlib.Data.ZMod.Basic
 
 Coordinate bipartition $(X, X^c)$ capturing at least $\mathrm{erk}(q)/3$ of the bilinear rank,
 box-norm decoupling identity `boxNormFourth_charOf_quad_eq_biasBilinPMF`, and exponential bias
-decay `norm_biasSet_le_of_quadEssentialRank` (`main.tex`, equation `\label{biasestimate}`, line 404)
+decay `norm_biasSet_le_of_quadEssentialRank` (`main.tex`, equation (4), line 404)
 for Gowers and Karam (`arXiv:2209.04932`) under standard Lean axioms.
 
 ## Source correspondence
@@ -32,7 +32,7 @@ for Gowers and Karam (`arXiv:2209.04932`) under standard Lean axioms.
 Source file: `main.tex` (`arXiv:2209.04932`, Section 2.3):
 - Bipartition rank bound: `embedFinset`, `restrictBilin`, `bilinRank_restrictBilin_eq`,
   `exists_bipartition_bilinRank_ge`.
-- Box-norm decoupling bound (equation `\label{biasestimate}`, line 404): `mergeBipartition`,
+- Box-norm decoupling bound (equation (4), line 404): `mergeBipartition`,
   `boxNormFourth_charOf_quad_eq_biasBilinPMF`, `norm_biasSet_le_of_quadEssentialRank`.
 -/
 
@@ -340,7 +340,7 @@ private lemma pmfSub_uniform_toReal_le_half {p : ℕ} [NeZero p] {S : Finset (ZM
     _ = (S.card : ℝ)⁻¹ := by rw [sum_pmf_toReal_eq_one μ, one_mul]
     _ ≤ 1 / 2 := by rw [one_div]; exact inv_anti₀ (by norm_num) (by exact_mod_cast hS2)
 
-/-- Box-norm decoupling bound (`main.tex`, equation `\label{biasestimate}`, line 404). -/
+/-- Box-norm decoupling bound (`main.tex`, equation (4), line 404). -/
 theorem norm_biasSet_le_of_quadEssentialRank {p n : ℕ} [Fact p.Prime] (hp : 3 ≤ p)
     {S : Finset (ZMod p)} (hS : 2 ≤ S.card)
     {P : MvPolynomial (Fin n) (ZMod p)} (hP : P.totalDegree ≤ 2)

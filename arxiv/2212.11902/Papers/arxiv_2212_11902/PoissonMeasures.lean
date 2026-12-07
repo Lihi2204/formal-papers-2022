@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Phase and Plato Poisson Measures and Pushforward to `𝕂(ℝ^d)`
 
 This module formalizes Sections 2.2 and 2.3 of *Classical gases with singular densities*
-(`arXiv:2212.11902v1`): phase-space intensity `σ = λ ⊗ m`, Lebesgue–Poisson measure `ℒ_σ` on
+(`arXiv:2212.11902v3`): phase-space intensity `σ = λ ⊗ m`, Lebesgue–Poisson measure `ℒ_σ` on
 `Π_0`, Poisson measure `π_σ` on `Γ` and its concentration on `Π` (Lemma 2.1), and the reflected
 Poisson measure `μ_λ` on `𝕂(ℝ^d)` with its Laplace transform, proved under standard Lean axioms.
 
@@ -39,7 +39,7 @@ Poisson measure `μ_λ` on `𝕂(ℝ^d)` with its Laplace transform, proved unde
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Sections 2.2 & 2.3,
+- `main.tex` (`arXiv:2212.11902v3`, Sections 2.2 & 2.3,
   lines 290–451): intensity/Poisson measures (290–386), `ℒ_σ` (364–369), Lemma 2.1 (390–412),
   `μ_λ` and Laplace transform on `𝕂(ℝ^d)` (430–451).
 

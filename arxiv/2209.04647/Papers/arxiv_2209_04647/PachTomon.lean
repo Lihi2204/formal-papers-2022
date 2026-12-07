@@ -24,16 +24,16 @@ import Mathlib.Data.Nat.Log
 /-!
 # Pach--Tomon Construction of $(\alpha, \beta)$-Only Rainbow $3$-APs Sets
 
-This module proves **Theorem II.1** (`\label{thm:pach}`, lines 156--158 of
-`main.tex`; Pach--Tomon 2020, *Acta Mathematica Hungarica*
-161(2), 507--515) completely and unconditionally under standard Lean axioms for all $C \ge 2$ and
-all $d \in \mathbb{N}$: there exist a subset $A \subseteq [C^d]$ and a coloring
-$\chi : \mathbb{N} \to \mathbb{N}$ forming an $(\alpha(C), \beta(C))$-only rainbow $3$-APs set.
+This module proves **Theorem II.1** (lines 156--158 of `main.tex`; Pach--Tomon 2020,
+*Acta Mathematica Hungarica* 161(2), 507--515) completely and unconditionally under standard Lean
+axioms for all $C \ge 2$ and all $d \in \mathbb{N}$: there exist a subset $A \subseteq [C^d]$ and
+a coloring $\chi : \mathbb{N} \to \mathbb{N}$ forming an $(\alpha(C), \beta(C))$-only rainbow
+$3$-APs set.
 
 ## Main results
 
 - `Papers.«arxiv-2209.04647».exists_pachTomon_onlyRainbowThreeAPSet`: Theorem II.1
-  (`\label{thm:pach}`) for all `C ≥ 2` and all `d : ℕ`.
+  for all `C ≥ 2` and all `d : ℕ`.
 - `Papers.«arxiv-2209.04647».pachTomonBeta_1000_lt_one`: witness that `pachTomonBeta 1000 < 1`,
   demonstrating genuinely sublinear color count.
 - `Papers.«arxiv-2209.04647».exists_pachTomon_onlyRainbowThreeAPSet_dense`: non-degenerate density
@@ -1197,10 +1197,9 @@ private lemma exists_dense_shell_large_d {C d : ℕ} (hC : 2 ≤ C) (hdgt : C ^ 
 
 /-! ### 8. Main Theorem (Theorem II.1) and Non-Degenerate Witnesses -/
 
-/-- **Theorem II.1** (`\label{thm:pach}`, lines 156--158 of
-`main.tex`; Pach--Tomon 2020): for every integer `C ≥ 2` and every
-`d : ℕ`, there exist a subset `A ⊆ Icc 1 (C ^ d)` and a coloring `χ : ℕ → ℕ` such that `(A, χ)` is
-an `(pachTomonAlpha C, pachTomonBeta C)`-only rainbow `3`-APs set in `[C ^ d]`. -/
+/-- **Theorem II.1** (lines 156--158 of `main.tex`; Pach--Tomon 2020): for every integer `C ≥ 2` and
+every `d : ℕ`, there exist a subset `A ⊆ Icc 1 (C ^ d)` and a coloring `χ : ℕ → ℕ` such that
+`(A, χ)` is an `(pachTomonAlpha C, pachTomonBeta C)`-only rainbow `3`-APs set in `[C ^ d]`. -/
 theorem exists_pachTomon_onlyRainbowThreeAPSet {C d : ℕ} (hC : 2 ≤ C) :
     ∃ (A : Finset ℕ) (χ : ℕ → ℕ),
       IsAlphaBetaOnlyRainbowThreeAPSet (C ^ d) (pachTomonAlpha C) (pachTomonBeta C) A χ := by

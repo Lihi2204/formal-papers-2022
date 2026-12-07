@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Conor Snedeker, "Optimal AdaBoost
-   Converges", arXiv:2210.07808 (v1), https://arxiv.org/abs/2210.07808. Original paper copyright
+   Converges", arXiv:2210.07808 (v4), https://arxiv.org/abs/2210.07808. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ strict lower bound $|V_\infty| > 1$.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2210.07808v1`):
+In `main.tex` (`arXiv:2210.07808v4`):
 - Proposition 14 (`main.tex:386–390`): `exists_isAsymptoticSupportVector`,
   `asymptoticSupportVectorIndices_nonempty`, `asymptoticSupportVectors_nonempty`.
 - Theorem 15 (`main.tex:391–410`):

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Sun, "U-duality and Courant Algebroid
-   in Exceptional Field Theory", arXiv:2211.08286 (v1), https://arxiv.org/abs/2211.08286.
+   in Exceptional Field Theory", arXiv:2211.08286 (v2), https://arxiv.org/abs/2211.08286.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,11 +17,11 @@ import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# Shared Carriers for Exceptional Field Theory and U-Duality (`arXiv:2211.08286v1`)
+# Shared Carriers for Exceptional Field Theory and U-Duality (`arXiv:2211.08286v2`)
 
 Foundational finite-dimensional index, Levi-Civita, exterior-square matrix, and positive-definite
 congruence infrastructure shared across all sections of Rui Sun, *U-duality and Courant Algebroid
-in Exceptional Field Theory* (`arXiv:2211.08286v1`):
+in Exceptional Field Theory* (`arXiv:2211.08286v2`):
 
 1. **Antisymmetric pair indices**: `Papers.«arxiv-2211.08286».AntisymmPair d` indexing strictly
    increasing pairs `i < j` in `Fin d`, of cardinality `d.choose 2` (`6` for `SL(5)` internal

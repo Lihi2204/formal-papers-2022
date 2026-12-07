@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -14,7 +14,7 @@ public import Papers.arxiv_2205_00595.ExplicitTorusGluing
 # Explicit $T$-Equivariant Solid-Torus Homeomorphism $h_{14} : B_{14} \simeq_t \beta_{14}$
 
 Formalization of Section 6 (lines 639–672, 684–703) and Section 7 (lines 755–760) of Richard Evan
-Schwartz, *Trisecting the 9-vertex complex projective plane* (`arXiv:2205.00595v1`): the half-ball
+Schwartz, *Trisecting the 9-vertex complex projective plane* (`arXiv:2205.00595v4`): the half-ball
 decomposition $B_{14} = Y_{14} \cup T(Y_{14})$ along $D_{14}' \cup D_{14}''$, the half-ball
 homeomorphism $h_{Y_{14}} : Y_{14} \simeq_t \Upsilon_{14}$, and the glued $T$-equivariant
 homeomorphism $h_{14} : B_{14} \simeq_t \beta_{14}$ extending $h_{147}$.

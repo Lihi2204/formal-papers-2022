@@ -10,7 +10,7 @@ import Mathlib.Tactic
 # Table 1 Row 5 at `q = 7`: Cayley Unitary MDS Construction
 
 This module formalizes Row 5 of Table 1 in Hao Chen, *"New MDS Entanglement-Assisted Quantum
-Codes from MDS Hermitian Self-Orthogonal Codes"* (`arXiv:2206.13995v1`), specialized to `q = 7`
+Codes from MDS Hermitian Self-Orthogonal Codes"* (`arXiv:2206.13995v5`), specialized to `q = 7`
 (`n = (7 ^ 2 + 1) / 5 = 10`, covering all `1 ≤ k ≤ (7 + 3) / 2 = 5` and `0 ≤ h ≤ k`), under
 standard Lean axioms.
 

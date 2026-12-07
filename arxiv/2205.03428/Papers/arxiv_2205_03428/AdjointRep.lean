@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ traceless subspace of `M_N(ℂ)` via an explicit orthonormal basis of off-diagon
 matrices `E_{ij}` (`i ≠ j`) and normalized diagonal Cartan matrices `H_k` (`1 ≤ k < N`), and
 proves `dim(adj(N)) = N² - 1` and normalized Dynkin index `T(adj(N)) = 2N` (`6` for `SU(3)` and
 `10` for `SU(5)`), as used in Table 3 and Appendix A of
-`arXiv:2205.03428v1`.
+`arXiv:2205.03428v3`.
 
 ## Main declarations
 

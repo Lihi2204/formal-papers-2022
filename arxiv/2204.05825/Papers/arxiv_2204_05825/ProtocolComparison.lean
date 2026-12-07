@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiao Yue, Sotiris A. Tegos, Panagiotis D.
    Diamantoulakis, Zheng Ma, George K. Karagiannidis, "On the Ergodic Rate of Cognitive Radio
-   Inspired Uplink Multiple Access", arXiv:2204.05825 (v1), https://arxiv.org/abs/2204.05825.
+   Inspired Uplink Multiple Access", arXiv:2204.05825 (v3), https://arxiv.org/abs/2204.05825.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalizes the full four-term CR-SIC Gauss–Laguerre approximations (`eq. (21)`, ),
 Section III-C (`eq. (27)`, , and Proposition 1, ), and the
 Section IV baseline hierarchy, high-PU-SNR asymptotics, and concrete benchmark instantiation of
-Yue, Tegos, Diamantoulakis, Ma, and Karagiannidis (`arXiv:2204.05825v1`):
+Yue, Tegos, Diamantoulakis, Ma, and Karagiannidis (`arXiv:2204.05825v3`):
 
 * Full four-term unscaled (`crSicApprox`) and rate-scaled (`crSicScaledApprox`) Gauss–Laguerre
   approximations for `ergodicRateSIC`, combining `crRsmaJ1Quad` / `crRsmaJ1ScaledQuad`,
@@ -72,7 +72,7 @@ Yue, Tegos, Diamantoulakis, Ma, and Karagiannidis (`arXiv:2204.05825v1`):
 
 ## Source correspondence
 
-* `ergodic.tex` (`arXiv:2204.05825v1`):
+* `ergodic.tex` (`arXiv:2204.05825v3`):
   - Section III-B (`eq. (21)`, ): `crSicApprox`, `crSicScaledApprox`,
     `tendsto_crSicApprox`, `tendsto_crSicScaledApprox`.
   - Section III-C (`eq. (27)`, ): `sicOmega`, `sicOmega_eq_sicTau`,

@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.VectorMeasure.Operations
 # Empirical Spectral Measures, Radon–Nikodym Bridge, and RIE Denominator Bound
 
 This module formalizes three bridges in Florent Benaych-Georges, *A short proof of Ledoit-Péché's
-RIE formula for covariance matrices* (`arXiv:2201.05690v1`):
+RIE formula for covariance matrices* (`arXiv:2201.05690v5`):
 
 ## Main declarations (in `Papers.arxiv_2201_05690`)
 
@@ -51,7 +51,7 @@ RIE formula for covariance matrices* (`arXiv:2201.05690v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.05690v1`):
+* `main.tex` (`arXiv:2201.05690v5`):
   * Lines 558–560: `empSpectralMeasure`, `empWeightedMeasure`,
     `empWeightedSignedMeasure`, `empEigenvalueDensity`, `empStieltjesG_eq_signedStieltjes`,
     `empWeightedL_eq_signedStieltjes`, `rnDeriv_empWeightedMeasure_ae_eq`.

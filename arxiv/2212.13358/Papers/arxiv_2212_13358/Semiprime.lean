@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Panasenko, "On radicals of Novikov
-   algebras", arXiv:2212.13358 (v1), https://arxiv.org/abs/2212.13358, DOI:
+   algebras", arXiv:2212.13358 (v2), https://arxiv.org/abs/2212.13358, DOI:
    https://doi.org/10.1080/00927872.2023.2235420. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -51,7 +51,7 @@ field `F` of characteristic not `2`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.13358v1`): lines 64–135 (Section 2,
+- `main.tex` (`arXiv:2212.13358v2`): lines 64–135 (Section 2,
   covering the subspaces/ideals `P(I)` and `T(I)`, Lemmas 1–3, Theorem 1, and the prime
   non-associative part of Corollary 1; combining with simplicity of the heart is done downstream).
 

@@ -15,7 +15,7 @@ public import Papers.arxiv_2209_04647.RainbowCaching
 /-!
 # Application of the Generalized Rainbow Framework to MapReduce Distributed Computing
 
-This module formalizes Section VI (`\label{distributed}`) of Min Xu, Zixiang Xu, Gennian Ge, and
+This module formalizes Section VI of Min Xu, Zixiang Xu, Gennian Ge, and
 Min-Qian Liu, *"A generic framework for coded caching and distributed computation schemes"*
 (`arXiv:2209.04647v1`), under standard Lean axioms:
 
@@ -33,7 +33,7 @@ Min-Qian Liu, *"A generic framework for coded caching and distributed computatio
      messages and work node $a$'s locally mapped files, work node $a$ uniquely recovers all
      intermediate values $v_{a, b}$ for every $b \in \mathcal{B}$.
 2. **Illustrative $(K = N = Q = 4, r = 2)$ distributed computing scheme**
-   (Section VI, Example VI.1 `\label{egdistributed}`, lines 603--623, and Remarks VI.1--VI.2,
+   (Section VI, Example VI.1, lines 603--623, and Remarks VI.1--VI.2,
    lines 625--637):
    - Verification of the map storage (`example61_map_storage`), the 4 color groups of line 613
      (`example61_color_groups`), the 4 single-node shuffle messages of lines 617--620, and the
@@ -76,7 +76,13 @@ Min-Qian Liu, *"A generic framework for coded caching and distributed computatio
   `Papers.«arxiv-2209.04647».SingleNodeShuffleDecomposition.shuffleMsg`,
   `Papers.«arxiv-2209.04647».SingleNodeShuffleDecomposition.shuffleMsg_congr_of_cached`,
   `Papers.«arxiv-2209.04647».SingleNodeShuffleDecomposition.recon_shuffleMsg_eq_mdsBroadcast`,
-  `Papers.«arxiv-2209.04647».SingleNodeShuffleDecomposition.eq_intermediateValue_of_shuffleMsg_eq`
+  `Papers.«arxiv-2209.04647».SingleNodeShuffleDecomposition.eq_intermediateValue_of_shuffleMsg_eq`,
+  `Papers.«arxiv-2209.04647».dvd_of_balancedOwner`,
+  `Papers.«arxiv-2209.04647».batchedShuffleMsg`,
+  `Papers.«arxiv-2209.04647».batchedShuffleMsg_congr_of_cached`,
+  `Papers.«arxiv-2209.04647».eq_intermediateValue_of_batchedShuffleMsg_eq`,
+  `Papers.«arxiv-2209.04647».evalFunction_eq_of_batchedShuffleMsg_eq`,
+  `Papers.«arxiv-2209.04647».batchedCommunicationLoad_eq`
 - `Papers.«arxiv-2209.04647».example61_map_storage`,
   `Papers.«arxiv-2209.04647».example61_color_groups`,
   `Papers.«arxiv-2209.04647».example61Decomposition`,
@@ -101,6 +107,7 @@ Min-Qian Liu, *"A generic framework for coded caching and distributed computatio
   `Papers.«arxiv-2209.04647».example62_node_succ_not_mem_packet`,
   `Papers.«arxiv-2209.04647».example62Scheme5`,
   `Papers.«arxiv-2209.04647».example62_n5_localColorCount_eq_three`,
+  `Papers.«arxiv-2209.04647».example62_n5_localChromaticNumber_lt_deliveryCount`,
   `Papers.«arxiv-2209.04647».example62Decomposition5`
 
 ## Source correspondence
@@ -109,8 +116,11 @@ Min-Qian Liu, *"A generic framework for coded caching and distributed computatio
   - Definition VI.1 (lines 640--654):
     `SingleNodeShuffleDecomposition`, `SingleNodeShuffleDecomposition.shuffleMsg`,
     `SingleNodeShuffleDecomposition.shuffleMsg_congr_of_cached`,
-    `SingleNodeShuffleDecomposition.eq_intermediateValue_of_shuffleMsg_eq`.
-  - Example VI.1 (`\label{egdistributed}`, lines 603--623) & Remarks VI.1--VI.2 (lines 625--637):
+    `SingleNodeShuffleDecomposition.eq_intermediateValue_of_shuffleMsg_eq`,
+    `dvd_of_balancedOwner`, `batchedShuffleMsg`, `batchedShuffleMsg_congr_of_cached`,
+    `eq_intermediateValue_of_batchedShuffleMsg_eq`, `evalFunction_eq_of_batchedShuffleMsg_eq`,
+    `batchedCommunicationLoad_eq`.
+  - Example VI.1 (lines 603--623) & Remarks VI.1--VI.2 (lines 625--637):
     `example61_map_storage`, `example61_color_groups`, `example61Decomposition`,
     `example61_recover_intermediateValue`, `example61_loads_and_optimality`.
   - Example VI.2 (lines 658--675) & Remark VI.3 (lines 677--679):
@@ -121,10 +131,11 @@ Min-Qian Liu, *"A generic framework for coded caching and distributed computatio
     `example62_localColorCount_eq_three`, `example62_deliveryCount_eq`,
     `example62_computationLoad`, `example62Decomposition`,
     `example62_recover_intermediateValue`, `example62_node_succ_not_mem_packet`,
-    `example62Scheme5`, `example62_n5_localColorCount_eq_three`, `example62Decomposition5`.
+    `example62Scheme5`, `example62_n5_localColorCount_eq_three`,
+    `example62_n5_localChromaticNumber_lt_deliveryCount`, `example62Decomposition5`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_04647
 
@@ -139,7 +150,10 @@ variable {𝒜 ℬ 𝒰 κ ρ F : Type*} [DecidableEq 𝒰]
 
 /-- **Definition VI.1 (lines 640--654)**:
 A **single-node shuffle decomposition** of the rainbow MDS broadcast vector
-`P · V = G.mdsBroadcast P id v` into `m' = Fintype.card σ` shuffle messages `v₁, ..., v_{m'}`:
+`P · V = G.mdsBroadcast P id v` into `m' = Fintype.card σ` shuffle messages `v₁, ..., v_{m'}`
+over an arbitrary semiring `F` (which directly lifts to any `K ∣ Q` balanced assignment `𝒬_a` of
+size `Q / K` via `batchedShuffleMsg` / `evalFunction_eq_of_batchedShuffleMsg_eq`, or by taking `F`
+to be a product ring `Fin (Q / K) → F₀`):
 - each shuffle message `s : σ` is transmitted by a single work node `sender s : 𝒜`
   (line 651: "each `v_i` can be contained in one work node `i`");
 - `coeff s a b` gives the linear-combination weight of intermediate value `v_{a, b}` in message
@@ -173,7 +187,7 @@ variable {σ : Type*} [Fintype σ]
 
 /-- The `s`-th single-node shuffle message `v_s = ∑_{a, b} coeff s a b * v a b` transmitted by
 work node `D.sender s` during the shuffle phase (Definition VI.1(2), line 651). -/
-def shuffleMsg [Semiring F] {G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ} {P : Matrix ρ κ F}
+@[expose] def shuffleMsg [Semiring F] {G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ} {P : Matrix ρ κ F}
     (D : SingleNodeShuffleDecomposition G P σ) (v : 𝒜 → ℬ → F) (s : σ) : F :=
   ∑ a : 𝒜, ∑ b : ℬ, D.coeff s a b * v a b
 
@@ -228,18 +242,170 @@ lemma colorPacket_id_eq_sum_ite [DecidableEq 𝒜] [DecidableEq ℬ] [Semiring F
     (G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ) (v : 𝒜 → ℬ → F) (c : κ) :
     G.colorPacket id v c =
       ∑ a : 𝒜, ∑ b : ℬ, (if (a, b) ∈ G.colorClass c then (1 : F) else 0) * v a b := by
-  simp only [GeneralizedRainbowScheme.colorPacket_def, id_eq, ite_mul, one_mul, zero_mul]
+  simp only [G.colorPacket_def, id_eq, ite_mul, one_mul, zero_mul]
   rw [← sum_product', ← sum_filter]
   congr 1
   ext p
   simp only [mem_filter, mem_product, mem_univ, true_and]
 
 end SingleNodeShuffleDecomposition
+
+section BatchedMapReduce
+
+/-- **Definition VI.1 divisibility (`K ∣ Q`, line 641)**: if a function assignment
+`owner : Fin Q → 𝒜` partitions `Fin Q` into `K = Fintype.card 𝒜` subsets `𝒬_a = {q | owner q = a}`
+of uniform cardinality `qPerNode`, then `Fintype.card 𝒜 ∣ Q`. -/
+theorem dvd_of_balancedOwner [DecidableEq 𝒜] {Q qPerNode : ℕ} (owner : Fin Q → 𝒜)
+    (hbal : ∀ a : 𝒜, (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card = qPerNode) :
+    Fintype.card 𝒜 ∣ Q := by
+  have hpart :
+      Q = ∑ a : 𝒜, (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card := by
+    calc Q = (Finset.univ : Finset (Fin Q)).card := (card_fin Q).symm
+      _ = ∑ a : 𝒜, (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card :=
+        card_eq_sum_card_fiberwise (fun _ _ ↦ mem_univ _)
+  rw [hpart]
+  simp_rw [hbal, sum_const, card_univ, smul_eq_mul]
+  exact dvd_mul_right _ _
+
+/-- The `t`-th target function (`t : Fin (Q / K)`) assigned to work node `a : 𝒜` under a
+balanced assignment `owner : Fin Q → 𝒜` (`#𝒬_a = Q / K`, Definition VI.1(2), line 645). -/
+noncomputable def taskAt [DecidableEq 𝒜] {Q : ℕ} (owner : Fin Q → 𝒜)
+    (hbal : ∀ a : 𝒜,
+      (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card = Q / Fintype.card 𝒜)
+    (a : 𝒜) (t : Fin (Q / Fintype.card 𝒜)) : Fin Q :=
+  ((Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).equivFin.symm
+    (Fin.cast (hbal a).symm t)).1
+
+lemma owner_taskAt [DecidableEq 𝒜] {Q : ℕ} (owner : Fin Q → 𝒜)
+    (hbal : ∀ a : 𝒜,
+      (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card = Q / Fintype.card 𝒜)
+    (a : 𝒜) (t : Fin (Q / Fintype.card 𝒜)) :
+    owner (taskAt owner hbal a t) = a := by
+  have hmem := ((Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).equivFin.symm
+    (Fin.cast (hbal a).symm t)).2
+  exact (mem_filter.mp hmem).2
+
+lemma exists_taskAt_eq [DecidableEq 𝒜] {Q : ℕ} (owner : Fin Q → 𝒜)
+    (hbal : ∀ a : 𝒜,
+      (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card = Q / Fintype.card 𝒜)
+    {q : Fin Q} {a : 𝒜} (hq : owner q = a) :
+    ∃ t : Fin (Q / Fintype.card 𝒜), taskAt owner hbal a t = q := by
+  let S := Finset.univ.filter (fun q' : Fin Q ↦ owner q' = a)
+  have hmem : q ∈ S := mem_filter.mpr ⟨mem_univ q, hq⟩
+  refine ⟨Fin.cast (hbal a) (S.equivFin ⟨q, hmem⟩), ?_⟩
+  simp [taskAt, S]
+
+/-- **Batched single-node shuffle messages for general `K ∣ Q` (Definition VI.1(2),
+lines 645--651)**: for each shuffle index `s : σ` and each local task batch index
+`t : Fin (Q / K)`, work node `D.sender s` transmits the scalar message
+`D.shuffleMsg (fun a b ↦ v (taskAt owner hbal a t) b) s` (equivalently, `m' = Fintype.card σ`
+vector messages of length `Q / K`). -/
+noncomputable def batchedShuffleMsg [DecidableEq 𝒜] [Semiring F]
+    {G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ} {P : Matrix ρ κ F} {σ : Type*} [Fintype σ]
+    (D : SingleNodeShuffleDecomposition G P σ) {Q : ℕ} (owner : Fin Q → 𝒜)
+    (hbal : ∀ a : 𝒜,
+      (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card = Q / Fintype.card 𝒜)
+    (v : Fin Q → ℬ → F) (s : σ) (t : Fin (Q / Fintype.card 𝒜)) : F :=
+  D.shuffleMsg (fun a b ↦ v (taskAt owner hbal a t) b) s
+
+/-- **Map-phase locality for general `K ∣ Q` (Definition VI.1(1)--(2), lines 644--651)**:
+each batched shuffle message `(s, t)` depends only on intermediate values computed from files
+`b ∈ G.cachedPackets (D.sender s)` stored at work node `D.sender s`. -/
+theorem batchedShuffleMsg_congr_of_cached [DecidableEq 𝒜] [Semiring F]
+    {G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ} {P : Matrix ρ κ F} {σ : Type*} [Fintype σ]
+    (D : SingleNodeShuffleDecomposition G P σ) {Q : ℕ} (owner : Fin Q → 𝒜)
+    (hbal : ∀ a : 𝒜,
+      (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card = Q / Fintype.card 𝒜)
+    {v₁ v₂ : Fin Q → ℬ → F} (s : σ) (t : Fin (Q / Fintype.card 𝒜))
+    (hlocal : ∀ (q : Fin Q) (b : ℬ),
+      b ∈ G.cachedPackets (D.sender s) → v₁ q b = v₂ q b) :
+    batchedShuffleMsg D owner hbal v₁ s t = batchedShuffleMsg D owner hbal v₂ s t :=
+  D.shuffleMsg_congr_of_cached s (fun a b hb ↦ hlocal (taskAt owner hbal a t) b hb)
+
+/-- **Reduce-phase intermediate-value recovery for general `K ∣ Q` (Definition VI.1(3),
+lines 652--653)**:
+for any balanced assignment `owner : Fin Q → 𝒜` of the `Q` target functions (`#𝒬_a = Q / K`)
+and any work node `a : 𝒜` with `(G.localColors a).card ≤ m`, node `a`'s locally mapped
+intermediate values and the batched shuffle messages `batchedShuffleMsg D owner hbal v` uniquely
+determine `v q b` for every assigned function `q ∈ 𝒬_a` and every file `b ∈ ℬ`. -/
+theorem eq_intermediateValue_of_batchedShuffleMsg_eq [DecidableEq 𝒜] [CommRing F]
+    {G : GeneralizedRainbowScheme 𝒜 ℬ 𝒰 κ} (hG : G.IsRainbowColoring)
+    {m : ℕ} {P : Matrix ρ κ F} (hP : IsMDSDeliveryMatrix m P)
+    {σ : Type*} [Fintype σ] (D : SingleNodeShuffleDecomposition G P σ)
+    {Q : ℕ} (owner : Fin Q → 𝒜)
+    (hbal : ∀ a : 𝒜,
+      (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card = Q / Fintype.card 𝒜)
+    {v₁ v₂ : Fin Q → ℬ → F} {a : 𝒜} (hloc : (G.localColors a).card ≤ m)
+    (hcache : ∀ (q : Fin Q) (b : ℬ), b ∈ G.cachedPackets a → v₁ q b = v₂ q b)
+    (hmsg : batchedShuffleMsg D owner hbal v₁ = batchedShuffleMsg D owner hbal v₂)
+    {q : Fin Q} (hq : owner q = a) (b : ℬ) :
+    v₁ q b = v₂ q b := by
+  rcases exists_taskAt_eq owner hbal hq with ⟨t, rfl⟩
+  have hmsg_t : D.shuffleMsg (fun a' b' ↦ v₁ (taskAt owner hbal a' t) b') =
+      D.shuffleMsg (fun a' b' ↦ v₂ (taskAt owner hbal a' t) b') := by
+    funext s
+    exact congrFun (congrFun hmsg s) t
+  exact D.eq_intermediateValue_of_shuffleMsg_eq hG hP hloc
+    (fun a' b' hb' ↦ hcache (taskAt owner hbal a' t) b' hb') hmsg_t b
+
+/-- **Reduce-phase target-function recovery on `MapReduceDecomposition` (Definition VI.1(3),
+lines 652--653)**:
+for any `MR : MapReduceDecomposition Q N 𝒲 F 𝒴` with `ℬ = Fin N`, any balanced assignment
+`owner : Fin Q → 𝒜` (`#𝒬_a = Q / K`), and any work node `a : 𝒜` with `(G.localColors a).card ≤ m`,
+work node `a` uniquely determines every assigned target function `MR.evalFunction q W` from its
+locally computed intermediate values and `batchedShuffleMsg`. -/
+theorem evalFunction_eq_of_batchedShuffleMsg_eq [DecidableEq 𝒜] [CommRing F]
+    {N Q m : ℕ} {𝒲 𝒴 : Type*}
+    {G : GeneralizedRainbowScheme 𝒜 (Fin N) 𝒰 κ} (hG : G.IsRainbowColoring)
+    {P : Matrix ρ κ F} (hP : IsMDSDeliveryMatrix m P)
+    {σ : Type*} [Fintype σ] (D : SingleNodeShuffleDecomposition G P σ)
+    (MR : MapReduceDecomposition Q N 𝒲 F 𝒴) (owner : Fin Q → 𝒜)
+    (hbal : ∀ a : 𝒜,
+      (Finset.univ.filter (fun q : Fin Q ↦ owner q = a)).card = Q / Fintype.card 𝒜)
+    {W₁ W₂ : Fin N → 𝒲} {a : 𝒜} (hloc : (G.localColors a).card ≤ m)
+    (hcache : ∀ (q : Fin Q) (b : Fin N), b ∈ G.cachedPackets a →
+      MR.intermediateValue W₁ q b = MR.intermediateValue W₂ q b)
+    (hmsg : batchedShuffleMsg D owner hbal (MR.intermediateValue W₁) =
+      batchedShuffleMsg D owner hbal (MR.intermediateValue W₂))
+    {q : Fin Q} (hq : owner q = a) :
+    MR.evalFunction q W₁ = MR.evalFunction q W₂ := by
+  simp only [MR.evalFunction_def]
+  congr 1
+  funext b
+  exact eq_intermediateValue_of_batchedShuffleMsg_eq hG hP D owner hbal hloc hcache hmsg hq b
+
+end BatchedMapReduce
+
 end MapReduceFramework
+
+/-- **Communication load invariance under `K ∣ Q` (Section II.B & Definition VI.1, lines 139,
+640--654)**:
+sending `Fintype.card σ * (Q / K)` scalar intermediate-value blocks of `T` bits each (i.e.
+`m' = Fintype.card σ` vector transmissions of `(Q / K) * T` bits) achieves communication load
+`L = m' / (K * N)` whenever `K ∣ Q`, `0 < K`, `0 < Q`, and `0 < T`. -/
+theorem batchedCommunicationLoad_eq
+    {𝒜 σ : Type*} [Fintype 𝒜] [Fintype σ] {Q N T : ℕ}
+    (hK : 0 < Fintype.card 𝒜) (hQ : 0 < Q) (hKQ : Fintype.card 𝒜 ∣ Q) (hT : 0 < T) :
+    communicationLoad (𝒜 := σ × Fin (Q / Fintype.card 𝒜)) Q N T (fun _ ↦ T) =
+      (Fintype.card σ : ℝ) / ((Fintype.card 𝒜 : ℝ) * (N : ℝ)) := by
+  rw [communicationLoad_def]
+  simp only [sum_const, card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul,
+    Nat.cast_mul]
+  have hQ_eq : (Fintype.card 𝒜 : ℝ) * ((Q / Fintype.card 𝒜 : ℕ) : ℝ) = (Q : ℝ) := by
+    exact_mod_cast Nat.mul_div_cancel' hKQ
+  have hT_ne : (T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hQ_ne : (Q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hK_ne : (Fintype.card 𝒜 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  by_cases hN : N = 0
+  · subst hN
+    simp
+  · have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
+    field_simp
+    nlinarith [hQ_eq]
 
 /-! ### 2. Illustrative $(K = N = Q = 4, r = 2)$ Distributed Computing Scheme (Example VI.1) -/
 
-/-- **Example VI.1 (`\label{egdistributed}`, lines 603--610)**:
+/-- **Example VI.1 (lines 603--610)**:
 In `example31Scheme` (`𝒜 = Fin 4`, `ℬ = Fin 4` representing `{12, 23, 34, 41}`), work node `K_a`
 stores file `W_B` iff `a ∈ B`, so:
 - `K₁` (`0`) stores `{12, 41}` (`{0, 3}`) and needs `{23, 34}` (`{1, 2}`);
@@ -454,7 +620,7 @@ theorem example62_relayNode_stores_row_files {n : ℕ} (hn : 5 ≤ n) (i : Fin (
 /-- **Example VI.2 (lines 663--671)**:
 The `(n - 1) × n` bidiagonal matrix `P` with `1`s on the main diagonal (`c = r`) and first
 superdiagonal (`c = r + 1`) and `0`s elsewhere. -/
-def example62BidiagonalMatrix (n : ℕ) (F : Type*) [Zero F] [One F] :
+@[expose] def example62BidiagonalMatrix (n : ℕ) (F : Type*) [Zero F] [One F] :
     Matrix (Fin (n - 1)) (Fin n) F :=
   Matrix.of fun r c ↦ if c.1 = r.1 ∨ c.1 = r.1 + 1 then 1 else 0
 
@@ -1090,6 +1256,31 @@ def example62Decomposition5 :
               example62Scheme5.colorPacket id v ⟨r.1 + 1, by omega⟩ :=
             sum_mul_example62BidiagonalMatrix (example62Scheme5.colorPacket id v) r
     exact hmds.symm
+
+section Remark33Witness
+
+open scoped GeneralizedRainbowScheme
+
+/-- **Remark III.3 strict-inequality witness (`main.tex:247--249`)**:
+On `example62Scheme5`, `localChromaticNumber example62Scheme5.compIndexDigraph ≤ 3 < 4 =
+example62Scheme5.deliveryCount`, showing that the delivery constant `m` can strictly exceed the
+local chromatic number `χ_l(Ḡ_d)` when `|Φ| - 1 > maxLocalColorCount`. -/
+theorem example62_n5_localChromaticNumber_lt_deliveryCount :
+    localChromaticNumber example62Scheme5.compIndexDigraph ≤ 3 ∧
+      3 < example62Scheme5.deliveryCount ∧
+      localChromaticNumber example62Scheme5.compIndexDigraph < example62Scheme5.deliveryCount := by
+  have hle : localChromaticNumber example62Scheme5.compIndexDigraph ≤
+      example62Scheme5.maxLocalColorCount :=
+    (example62Scheme5.localChromaticNumber_compIndexDigraph_le
+      example62_n5_localColorCount_eq_three.1).1
+  have hmax : example62Scheme5.maxLocalColorCount = 3 := by decide
+  have hdel : example62Scheme5.deliveryCount = 4 :=
+    example62_n5_localColorCount_eq_three.2.2.2
+  rw [hmax] at hle
+  rw [hdel]
+  exact ⟨hle, by omega, by omega⟩
+
+end Remark33Witness
 
 end CyclicFamily
 

@@ -9,7 +9,6 @@ statements and proofs translated and formalized in Lean 4; no endorsement by the
 implied. See README.md. -/
 
 public import Papers.arxiv_2210_05124.Defs
-public import Papers.arxiv_2210_05124.Monodromy
 public import Papers.arxiv_2210_05124.SimplexPairing
 public import Papers.arxiv_2210_05124.VineyardUpdates
 
@@ -22,7 +21,7 @@ import Mathlib.Topology.Connected.Basic
 # Compatible Cellular Sheaves and Stratification 1-Complexes
 
 Formalization of Section 6 of Hickok (`arXiv:2210.05124v2`, lines 724–868), proved under standard
-Lean axioms (the running monodromy example `\label{ex:sheaf}`, and
+Lean axioms (the running monodromy example, Example 6.2, and
 unreduced-chain counterexample live in `CompatibleSheafExample`):
 
 1. **Topological 1-complex of a stratification**: `SheafGraphEdge`,
@@ -48,15 +47,15 @@ unreduced-chain counterexample live in `CompatibleSheafExample`):
 
 ## Source correspondence
 - Source file: `theory.tex` (`arXiv:2210.05124v2`, lines 724–868)
-- `\label{def:sheaf}`: `SheafGraphEdge`, `SheafGraphCell`, `SheafGraphSpace`,
+- Definition 6.1: `SheafGraphEdge`, `SheafGraphCell`, `SheafGraphSpace`,
   `sheafGraphCellComplex`, `IsCompatibleCellularSheaf`, `mkCompatibleCellularSheaf`.
-- `\label{lem:f_edge}`, `\label{prop:discrete_secs}`:
+- Lemma 6.3, Proposition 6.4:
   `evalBirthDeathEntry_compatibleSheaf_edge`, `globalSection_pdBundle_of_compatibleSheaf`.
 
 ## Formalization notes
-Unreduced adjacent-transposition chains in `\eqref{eq:bijection_def}` and Definition 6.1 fail
+Unreduced adjacent-transposition chains in Eq. (4) and Definition 6.1 fail
 Lemma 6.3 on `A_{12} \subseteq \overline{Q_2}`; see
-`IsReducedTranspositionChain`, `CompatibleSheafExample`, and `Papers/arxiv_2210_05124/README.md`
+`IsReducedTranspositionChain`, `CompatibleSheafExample`, and `README.md`
 (`## Formalization Notes`).
 -/
 
@@ -220,19 +219,19 @@ private lemma sheafGraphToNorm_edgeMap_eq_inr_iff {S : ManifoldStratification I 
 
 /-- Left endpoint identity `e(0) = v_{e.1.1}`. -/
 @[simp] theorem graphEdgeMap_zero (S : ManifoldStratification I B n) (e : SheafGraphEdge S) :
-    graphEdgeMap S e ⟨0, le_rfl, zero_le_one⟩ = graphVertex S e.1.1 :=
+    graphEdgeMap S e 0 = graphVertex S e.1.1 :=
   Quotient.sound (by
-    change sheafGraphCanon S (.inr (e, ⟨0, le_rfl, zero_le_one⟩)) = sheafGraphCanon S (.inl e.1.1)
+    change sheafGraphCanon S (.inr (e, 0)) = sheafGraphCanon S (.inl e.1.1)
     dsimp only [sheafGraphCanon]
-    rw [dite_eq_left rfl])
+    rw [dite_eq_left Set.Icc.coe_zero])
 
 /-- Right endpoint identity `e(1) = v_{e.1.2}`. -/
 @[simp] theorem graphEdgeMap_one (S : ManifoldStratification I B n) (e : SheafGraphEdge S) :
-    graphEdgeMap S e ⟨1, zero_le_one, le_rfl⟩ = graphVertex S e.1.2 :=
+    graphEdgeMap S e 1 = graphVertex S e.1.2 :=
   Quotient.sound (by
-    change sheafGraphCanon S (.inr (e, ⟨1, zero_le_one, le_rfl⟩)) = sheafGraphCanon S (.inl e.1.2)
+    change sheafGraphCanon S (.inr (e, 1)) = sheafGraphCanon S (.inl e.1.2)
     dsimp only [sheafGraphCanon]
-    rw [dite_eq_right one_ne_zero, dite_eq_left rfl])
+    rw [dite_eq_right (by simp), dite_eq_left Set.Icc.coe_one])
 
 theorem graphVertex_injective (S : ManifoldStratification I B n) :
     Function.Injective (graphVertex S) := fun α₁ α₂ h ↦ by
@@ -771,7 +770,7 @@ theorem finite_faces_of_compactSpace [CompactSpace B] (S : ManifoldStratificatio
   exact Set.toFinite _
 
 /-- The topological 1-complex `CellComplex (SheafGraphSpace S) (SheafGraphCell S)` attached to
-a stratification `S` with finitely many faces per stratum (`\label{def:sheaf}`, part 1). -/
+a stratification `S` with finitely many faces per stratum (Definition 6.1, part 1). -/
 noncomputable def sheafGraphCellComplex (S : ManifoldStratification I B n)
     (hfin : ∀ α : S.Stratum, {β : S.Stratum | β.1 ⊆ closure α.1}.Finite) :
     CellComplex (SheafGraphSpace S) (SheafGraphCell S) where
@@ -841,26 +840,23 @@ noncomputable def sheafGraphCellComplex (S : ManifoldStratification I B n)
 
 theorem sheafGraphCellComplex_dim_inl (S : ManifoldStratification I B n)
     (hfin : ∀ α : S.Stratum, {β : S.Stratum | β.1 ⊆ closure α.1}.Finite) (α : S.Stratum) :
-    (sheafGraphCellComplex S hfin).dim (.inl α) = 0 := by
-  rw [sheafGraphCellComplex]; rfl
+    (sheafGraphCellComplex S hfin).dim (.inl α) = 0 := by rfl
 
 theorem sheafGraphCellComplex_dim_inr (S : ManifoldStratification I B n)
     (hfin : ∀ α : S.Stratum, {β : S.Stratum | β.1 ⊆ closure α.1}.Finite)
     (e : SheafGraphEdge S) :
-    (sheafGraphCellComplex S hfin).dim (.inr e) = 1 := by
-  rw [sheafGraphCellComplex]; rfl
+    (sheafGraphCellComplex S hfin).dim (.inr e) = 1 := by rfl
 
 theorem sheafGraphCellComplex_cell_inl (S : ManifoldStratification I B n)
     (hfin : ∀ α : S.Stratum, {β : S.Stratum | β.1 ⊆ closure α.1}.Finite) (α : S.Stratum) :
-    (sheafGraphCellComplex S hfin).cell (.inl α) = {graphVertex S α} := by
-  rw [sheafGraphCellComplex]; rfl
+    (sheafGraphCellComplex S hfin).cell (.inl α) = {graphVertex S α} := by rfl
 
 theorem sheafGraphCellComplex_cell_inr (S : ManifoldStratification I B n)
     (hfin : ∀ α : S.Stratum, {β : S.Stratum | β.1 ⊆ closure α.1}.Finite)
     (e : SheafGraphEdge S) :
     (sheafGraphCellComplex S hfin).cell (.inr e) =
-      Set.range fun t : Set.Ioo (0 : ℝ) 1 ↦ graphEdgeMap S e ⟨t.1, t.2.1.le, t.2.2.le⟩ := by
-  rw [sheafGraphCellComplex]; rfl
+      Set.range fun t : Set.Ioo (0 : ℝ) 1 ↦
+        graphEdgeMap S e ⟨t.1, t.2.1.le, t.2.2.le⟩ := by rfl
 
 /-- Exact characterization `v_β ≤ v_γ ↔ β = γ` in `facePreorder`. -/
 @[simp] theorem facePreorder_inl_le_inl_iff (S : ManifoldStratification I B n)
@@ -997,7 +993,7 @@ theorem isCompatibleSimplexIndexing_stratumIdx {idx₀ : TauCeti.SetLike.Face K 
   exact isCompatibleSimplexIndexing_induced hidx₀ (hf y)
 
 /-- Compatibility predicate for a `Set`-valued cellular sheaf `F` on `SheafGraphCell S`
-associated to `(f, q)` (`\label{def:sheaf}`, `theory.tex:755-774`). -/
+associated to `(f, q)` (Definition 6.1, `theory.tex:755-774`). -/
 @[expose] def IsCompatibleCellularSheaf (idx₀ : TauCeti.SetLike.Face K ≃ Fin N)
     (hidx₀ : IsFaceCompatibleOrder K idx₀) (f : Finset V → B → ℝ)
     (hf : ∀ p : B, K.IsFaceMonotone (fun σ ↦ f σ p)) (q : ℕ)
@@ -1132,8 +1128,7 @@ noncomputable def mkCompatibleCellularSheafOfChains
     (α : S.Stratum) :
     (mkCompatibleCellularSheafOfChains idx₀ hidx₀ f hf q S chains).stalk (.inl α) =
       {e : BirthDeathEntry K //
-        e ∈ birthDeathTemplate (isFaceCompatibleOrder_stratumIdx hidx₀ hf α) q} := by
-  rw [mkCompatibleCellularSheafOfChains]
+        e ∈ birthDeathTemplate (isFaceCompatibleOrder_stratumIdx hidx₀ hf α) q} := by rfl
 
 @[simp] theorem mkCompatibleCellularSheafOfChains_stalk_inr
     (idx₀ : TauCeti.SetLike.Face K ≃ Fin N) (hidx₀ : IsFaceCompatibleOrder K idx₀)
@@ -1144,8 +1139,7 @@ noncomputable def mkCompatibleCellularSheafOfChains
     (e : SheafGraphEdge S) :
     (mkCompatibleCellularSheafOfChains idx₀ hidx₀ f hf q S chains).stalk (.inr e) =
       {x : BirthDeathEntry K //
-        x ∈ birthDeathTemplate (isFaceCompatibleOrder_stratumIdx hidx₀ hf e.1.2) q} := by
-  rw [mkCompatibleCellularSheafOfChains]
+        x ∈ birthDeathTemplate (isFaceCompatibleOrder_stratumIdx hidx₀ hf e.1.2) q} := by rfl
 
 theorem mkCompatibleCellularSheafOfChains_restrict_right_heq
     (idx₀ : TauCeti.SetLike.Face K ≃ Fin N) (hidx₀ : IsFaceCompatibleOrder K idx₀)
@@ -1161,7 +1155,7 @@ theorem mkCompatibleCellularSheafOfChains_restrict_right_heq
   rw [mkCompatibleCellularSheafOfChains]
   dsimp only
   intro x
-  change HEq (sheafRestrictOfChains hidx₀ hf q chains h_right x) x
+  change HEq (sheafRestrictOfChains (S := S) hidx₀ hf q chains h_right x) x
   refine heq_of_eq (Subtype.ext ?_)
   dsimp only [sheafRestrictOfChains]
   rw [dite_eq_left rfl]
@@ -1272,7 +1266,7 @@ variable {V : Type*} {N : ℕ} {K : PreAbstractSimplicialComplex V}
   {E H B : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace B] [ChartedSpace H B] {n : ℕ}
 
-/-- Lemma 6.3 (`\label{lem:f_edge}`, `theory.tex:828-837`):
+/-- Lemma 6.3 (`theory.tex:828-837`):
 Along any edge `e_{β, α}` (`β.1 ⊆ closure α.1`), evaluating a stalk element at `p ∈ β.1` agrees
 with evaluating its image under `F_{v_β ≤ e_{β, α}}`. -/
 theorem evalBirthDeathEntry_compatibleSheaf_edge
@@ -1400,7 +1394,7 @@ theorem pdSectionOfCompatibleSection_apply
   exact congrArg (fun u ↦ (p₀, evalBirthDeathEntry (fun σ ↦ f σ p₀) u))
     (cast_stalk_val_congr hF.1 s_bar (stratumOf_eq_of_mem S hp₀))
 
-/-- Proposition 6.4 (`\label{prop:discrete_secs}`, `theory.tex:840-867`): every global section of
+/-- Proposition 6.4 (`theory.tex:840-867`): every global section of
 a compatible cellular sheaf yields a global section of the PD bundle passing through the evaluated
 stalk entry at `p₀ ∈ α₀.1`. -/
 theorem globalSection_pdBundle_of_compatibleSheaf

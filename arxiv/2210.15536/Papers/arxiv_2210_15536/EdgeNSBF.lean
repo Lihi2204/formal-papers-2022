@@ -73,10 +73,8 @@ $q_i(x)$ is recovered from the starting coefficient $g_{i,0}(x)$ or $s_{i,0}(x)$
 ## Source correspondence
 
 * `Weyl3.tex`
-  (`\section{Neumann series of Bessel functions representations}`, ,
-  Theorem 4.1 , `\eqref{phiNSBF}`, `\eqref{S}`, `\eqref{phiprimeNSBF}`,
-  `\eqref{Sprime}`, `\eqref{beta0}`, `\eqref{estim S}`, `\eqref{qi from g0}`,
-  `\eqref{qi from s0}`): all definitions and theorems in this module.
+  (`\section{Neumann series of Bessel functions representations}`,
+  Theorem 4.1, Eqs. (4.1)–(4.8)): all definitions and theorems in this module.
 
 ## Formalization Notes
 
@@ -100,17 +98,15 @@ def edgePhiCoeff {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) (x : ℝ)
   SturmLiouville.nsbfPhiCoeff (G.q i) n x
 
 theorem edgePhiCoeff_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
-    edgePhiCoeff G i n = SturmLiouville.nsbfPhiCoeff (G.q i) n := by
-  rfl
+    edgePhiCoeff G i n = SturmLiouville.nsbfPhiCoeff (G.q i) n := by rfl
 
 @[simp] theorem edgePhiCoeff_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ)
     (x : ℝ) :
-    edgePhiCoeff G i n x = SturmLiouville.nsbfPhiCoeff (G.q i) n x := by
-  rfl
+    edgePhiCoeff G i n x = SturmLiouville.nsbfPhiCoeff (G.q i) n x := by rfl
 
 theorem edgePhiCoeff_zero_right {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
     edgePhiCoeff G i n 0 = 0 := by
-  simp
+  rw [edgePhiCoeff_apply G]; simp
 
 /-- Edge NSBF coefficient $s_{i,n}(x)$ for the Dirichlet-normalized fundamental solution
 $S_i(\rho, x)$ on edge $e_i$. -/
@@ -118,17 +114,15 @@ def edgeSinCoeff {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) (x : ℝ)
   SturmLiouville.nsbfSinCoeff (G.q i) n x
 
 theorem edgeSinCoeff_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
-    edgeSinCoeff G i n = SturmLiouville.nsbfSinCoeff (G.q i) n := by
-  rfl
+    edgeSinCoeff G i n = SturmLiouville.nsbfSinCoeff (G.q i) n := by rfl
 
 @[simp] theorem edgeSinCoeff_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ)
     (x : ℝ) :
-    edgeSinCoeff G i n x = SturmLiouville.nsbfSinCoeff (G.q i) n x := by
-  rfl
+    edgeSinCoeff G i n x = SturmLiouville.nsbfSinCoeff (G.q i) n x := by rfl
 
 theorem edgeSinCoeff_zero_right {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
     edgeSinCoeff G i n 0 = 0 := by
-  simp
+  rw [edgeSinCoeff_apply G]; simp
 
 /-- Edge NSBF derivative coefficient $\gamma_{i,n}(x)$ for $\varphi'_i(\rho, x)$ on edge
 $e_i$. -/
@@ -136,47 +130,41 @@ def edgePhiDerivCoeff {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) (x :
   SturmLiouville.nsbfPhiDerivCoeff (G.q i) n x
 
 theorem edgePhiDerivCoeff_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
-    edgePhiDerivCoeff G i n = SturmLiouville.nsbfPhiDerivCoeff (G.q i) n := by
-  rfl
+    edgePhiDerivCoeff G i n = SturmLiouville.nsbfPhiDerivCoeff (G.q i) n := by rfl
 
 @[simp] theorem edgePhiDerivCoeff_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ)
     (x : ℝ) :
-    edgePhiDerivCoeff G i n x = SturmLiouville.nsbfPhiDerivCoeff (G.q i) n x := by
-  rfl
+    edgePhiDerivCoeff G i n x = SturmLiouville.nsbfPhiDerivCoeff (G.q i) n x := by rfl
 
 theorem edgePhiDerivCoeff_zero_right {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
     edgePhiDerivCoeff G i n 0 = 0 := by
-  simp
+  rw [edgePhiDerivCoeff_apply G]; simp
 
 /-- Edge NSBF derivative coefficient $\sigma_{i,n}(x)$ for $S'_i(\rho, x)$ on edge $e_i$. -/
 def edgeSinDerivCoeff {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) (x : ℝ) : ℝ :=
   SturmLiouville.nsbfSinDerivCoeff (G.q i) n x
 
 theorem edgeSinDerivCoeff_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
-    edgeSinDerivCoeff G i n = SturmLiouville.nsbfSinDerivCoeff (G.q i) n := by
-  rfl
+    edgeSinDerivCoeff G i n = SturmLiouville.nsbfSinDerivCoeff (G.q i) n := by rfl
 
 @[simp] theorem edgeSinDerivCoeff_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ)
     (x : ℝ) :
-    edgeSinDerivCoeff G i n x = SturmLiouville.nsbfSinDerivCoeff (G.q i) n x := by
-  rfl
+    edgeSinDerivCoeff G i n x = SturmLiouville.nsbfSinDerivCoeff (G.q i) n x := by rfl
 
 theorem edgeSinDerivCoeff_zero_right {M : ℕ} (G : StarGraphData M) (i : Fin M) (n : ℕ) :
     edgeSinDerivCoeff G i n 0 = 0 := by
-  simp
+  rw [edgeSinDerivCoeff_apply G]; simp
 
 /-- Entire NSBF partial sum $\varphi_{i,N}(\rho, x)$ on edge $e_i$. -/
 def edgePhiPartial {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ) (x : ℝ) : ℂ :=
   SturmLiouville.nsbfPhiPartial (G.q i) N ρ x
 
 theorem edgePhiPartial_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
-    edgePhiPartial G i N = SturmLiouville.nsbfPhiPartial (G.q i) N := by
-  rfl
+    edgePhiPartial G i N = SturmLiouville.nsbfPhiPartial (G.q i) N := by rfl
 
 @[simp] theorem edgePhiPartial_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (ρ : ℂ) (x : ℝ) :
-    edgePhiPartial G i N ρ x = SturmLiouville.nsbfPhiPartial (G.q i) N ρ x := by
-  rfl
+    edgePhiPartial G i N ρ x = SturmLiouville.nsbfPhiPartial (G.q i) N ρ x := by rfl
 
 theorem edgePhiPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ)
     (x : ℝ) :
@@ -188,7 +176,7 @@ theorem edgePhiPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) 
 theorem edgePhiPartial_zero_right {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (ρ : ℂ) :
     edgePhiPartial G i N ρ 0 = 1 := by
-  simp
+  rw [edgePhiPartial_apply G]; simp
 
 /-- Entire NSBF partial sum $S_{i,N}(\rho, x)$ on edge $e_i$, extending smoothly across
 $\rho = 0$. -/
@@ -196,13 +184,11 @@ def edgeSinPartial {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : �
   SturmLiouville.nsbfSinPartial (G.q i) N ρ x
 
 theorem edgeSinPartial_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
-    edgeSinPartial G i N = SturmLiouville.nsbfSinPartial (G.q i) N := by
-  rfl
+    edgeSinPartial G i N = SturmLiouville.nsbfSinPartial (G.q i) N := by rfl
 
 @[simp] theorem edgeSinPartial_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (ρ : ℂ) (x : ℝ) :
-    edgeSinPartial G i N ρ x = SturmLiouville.nsbfSinPartial (G.q i) N ρ x := by
-  rfl
+    edgeSinPartial G i N ρ x = SturmLiouville.nsbfSinPartial (G.q i) N ρ x := by rfl
 
 theorem edgeSinPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ)
     (x : ℝ) :
@@ -215,7 +201,7 @@ theorem edgeSinPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) 
 theorem edgeSinPartial_zero_right {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (ρ : ℂ) :
     edgeSinPartial G i N ρ 0 = 0 := by
-  simp
+  rw [edgeSinPartial_apply G]; simp
 
 /-- Entire NSBF derivative partial sum $\varphi'_{i,N}(\rho, x)$ on edge $e_i$. -/
 def edgePhiDerivPartial {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ)
@@ -223,13 +209,11 @@ def edgePhiDerivPartial {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (�
   SturmLiouville.nsbfPhiDerivPartial (G.q i) N ρ x
 
 theorem edgePhiDerivPartial_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
-    edgePhiDerivPartial G i N = SturmLiouville.nsbfPhiDerivPartial (G.q i) N := by
-  rfl
+    edgePhiDerivPartial G i N = SturmLiouville.nsbfPhiDerivPartial (G.q i) N := by rfl
 
 @[simp] theorem edgePhiDerivPartial_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (ρ : ℂ) (x : ℝ) :
-    edgePhiDerivPartial G i N ρ x = SturmLiouville.nsbfPhiDerivPartial (G.q i) N ρ x := by
-  rfl
+    edgePhiDerivPartial G i N ρ x = SturmLiouville.nsbfPhiDerivPartial (G.q i) N ρ x := by rfl
 
 theorem edgePhiDerivPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ)
     (x : ℝ) :
@@ -243,7 +227,7 @@ theorem edgePhiDerivPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : 
 theorem edgePhiDerivPartial_zero_right {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (ρ : ℂ) :
     edgePhiDerivPartial G i N ρ 0 = 0 := by
-  simp
+  rw [edgePhiDerivPartial_apply G]; simp
 
 /-- Entire NSBF derivative partial sum $S'_{i,N}(\rho, x)$ on edge $e_i$, extending smoothly
 across $\rho = 0$. -/
@@ -252,13 +236,11 @@ def edgeSinDerivPartial {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (�
   SturmLiouville.nsbfSinDerivPartial (G.q i) N ρ x
 
 theorem edgeSinDerivPartial_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
-    edgeSinDerivPartial G i N = SturmLiouville.nsbfSinDerivPartial (G.q i) N := by
-  rfl
+    edgeSinDerivPartial G i N = SturmLiouville.nsbfSinDerivPartial (G.q i) N := by rfl
 
 @[simp] theorem edgeSinDerivPartial_apply {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (ρ : ℂ) (x : ℝ) :
-    edgeSinDerivPartial G i N ρ x = SturmLiouville.nsbfSinDerivPartial (G.q i) N ρ x := by
-  rfl
+    edgeSinDerivPartial G i N ρ x = SturmLiouville.nsbfSinDerivPartial (G.q i) N ρ x := by rfl
 
 theorem edgeSinDerivPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ)
     (x : ℝ) :
@@ -273,7 +255,7 @@ theorem edgeSinDerivPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : 
 theorem edgeSinDerivPartial_zero_right {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (ρ : ℂ) :
     edgeSinDerivPartial G i N ρ 0 = 1 := by
-  simp
+  rw [edgeSinDerivPartial_apply G]; simp
 
 /-- Scaled partial sum $\rho S_{i,N}(\rho, x)$ for all $\rho \in \mathbb{C}$. -/
 theorem mul_edgeSinPartial_eq {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) (ρ : ℂ)

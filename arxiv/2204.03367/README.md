@@ -1,5 +1,7 @@
 # Formalization of arXiv:2204.03367 (v2) — *A matrix for counting paths in acyclic colored digraphs*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Source Paper**: Sudip Bera, *A matrix for counting paths in acyclic colored digraphs*
 (`GEN_OF_STANLEY_THM_5_R_1.tex`, staged 2024-04-03 snapshot
 for `arXiv:2204.03367` (v2), CC BY 4.0).  

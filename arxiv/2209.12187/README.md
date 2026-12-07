@@ -1,5 +1,7 @@
 # The Dynamic Behavior of Conjugate Multipliers on Some Reflexive Banach Spaces of Analytic Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhen Rong, *The dynamic behavior of conjugate multipliers on some reflexive Banach spaces of analytic functions*, `arXiv:2209.12187v2` (1 June 2023; `main.tex`).
 
 ## Source & Attribution

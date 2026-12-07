@@ -1,5 +1,7 @@
 # Synthesizing Mathematical Identities with E-Graphs (`arXiv:2206.07086`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, soundness invariants, counterexamples, and
 integer linear programming (ILP) core-cover theory in Ian Briggs and Pavel Panchekha,
 *Synthesizing Mathematical Identities with E-Graphs* (`arXiv:2206.07086`, EGRAPHS '22).

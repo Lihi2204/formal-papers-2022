@@ -11,6 +11,7 @@ module
    implied. See README.md. -/
 
 public import Papers.arxiv_2206_09235.FilterModels
+public import Papers.arxiv_2206_09235.OptimalControl
 
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -32,10 +33,11 @@ non-vacuity witnesses live in `Papers.arxiv_2206_09235.RiskSensitiveWitnesses`.
   `Papers.arxiv_2206_09235.mdpPolicyValue_entropic_eq_inv_mul_log_multPolicyValue`,
   `Papers.arxiv_2206_09235.mdpPolicyValue_entropic_le_iff_multPolicyValue_le`.
 * `Papers.arxiv_2206_09235.multBellmanW`, `Papers.arxiv_2206_09235.multOptSelector`,
-  `Papers.arxiv_2206_09235.multOptPolicy`, `Papers.arxiv_2206_09235.multMarginalOp`,
-  `Papers.arxiv_2206_09235.multTransitionOp`,
+  `Papers.arxiv_2206_09235.multOptPolicy`, `Papers.arxiv_2206_09235.multGlobalOptPolicy`,
+  `Papers.arxiv_2206_09235.multMarginalOp`, `Papers.arxiv_2206_09235.multTransitionOp`,
   `Papers.arxiv_2206_09235.multBellmanW_eq_sInf_multMarginalOp`,
-  `Papers.arxiv_2206_09235.isLeast_mdpPolicyValue_entropic_of_thetaIndepRunning`.
+  `Papers.arxiv_2206_09235.isLeast_mdpPolicyValue_entropic_of_thetaIndepRunning`,
+  `Papers.arxiv_2206_09235.isLeast_mdpPolicyValue_entropic_qmp_of_thetaIndepRunning`.
 * `Papers.arxiv_2206_09235.tiltedBayesUpdate`, `Papers.arxiv_2206_09235.tiltedBellmanW`,
   `Papers.arxiv_2206_09235.tiltedOptSelector`, `Papers.arxiv_2206_09235.tiltedOptPolicy`,
   `Papers.arxiv_2206_09235.beliefTailMultVal`,
@@ -44,18 +46,16 @@ non-vacuity witnesses live in `Papers.arxiv_2206_09235.RiskSensitiveWitnesses`.
 
 ## Source correspondence
 
-* Section 5.3 (`\label{sec:med}`, `\eqref{eq:RS-criterion-a}`, `\eqref{min1}`,
-  `\eqref{eq:cond-exp-1-sol-T-w}`): multiplicative exponential objective $w_t^\pi(h_t)$, log-MGF
+* Section 5.3, Eqs. (5.17)–(5.19): multiplicative exponential objective $w_t^\pi(h_t)$, log-MGF
   identity $v_t^\pi(h_t) = \kappa^{-1} \ln w_t^\pi(h_t)$, and problem equivalence.
-* Section 5.3 (`\eqref{opt-T-w}`, `\eqref{Bell-opt-T-w}`, `\eqref{Bell-opt-T-1-w}`,
-  `\eqref{opt-T-1-wa}`, `\eqref{opt-T-1-strategy-a}`): multiplicative Bellman recursion $W_t$,
+* Section 5.3, Eqs. (5.20)–(5.26): multiplicative Bellman recursion $W_t$,
   quasi-Markov selector $\varphi_t$, operator representation via $(\widehat{\rho}_t, \sigma_t)$,
   and optimality verification when running costs $c_1, \dots, c_{T-1}$ are independent of $\theta$.
 
 ## Formalization Notes
 
-In Section 5.3 of `arXiv:2206.09235v1`, the backward recursion `\eqref{opt-T-1-wa}` propagates the
-parameter belief via the un-tilted Bayes operator `\eqref{xi-t+1}`. When running costs $c_t$ for
+In Section 5.3 of `arXiv:2206.09235v1`, the backward recursion Eq. (5.25) propagates the
+parameter belief via the un-tilted Bayes operator of Lemma 5.2. When running costs $c_t$ for
 $t < T$ depend on $\theta$ (as in the clinical-trials dose-mismatch cost $|u - \theta|$), the
 exponential factor $e^{\kappa c_t(x, u, \theta)}$ tilts the conditional distribution of $\Theta$
 given $X_{t+1}$; `RiskSensitiveWitnesses.multBellmanW_lt_optValue_clinicalTrials` exhibits a
@@ -63,7 +63,8 @@ two-stage clinical-trials instance where $\kappa^{-1} \ln W_1(x_1, \xi_1) < v_1^
 Propagating beliefs via `tiltedBayesUpdate` restores unconditional optimality for all stage cost
 functions (`isLeast_mdpPolicyValue_entropic_tiltedBellmanW`), and reduces to the Section 5.3
 un-tilted recursion whenever running costs $c_1, \dots, c_{T-1}$ do not depend on $\theta$
-(`isLeast_mdpPolicyValue_entropic_of_thetaIndepRunning`).
+(`isLeast_mdpPolicyValue_entropic_of_thetaIndepRunning` and
+`isLeast_mdpPolicyValue_entropic_qmp_of_thetaIndepRunning`).
 -/
 
 public section
@@ -1030,6 +1031,133 @@ theorem isLeast_mdpPolicyValue_entropic_of_thetaIndepRunning [Finite U] {T : ℕ
       (κ⁻¹ * Real.log (multBellmanW κ K U_adm c 1 x₁ ξ₁)) := by
   rw [multBellmanW_eq_tiltedBellmanW_of_thetaIndepRunning κ K U_adm c hc]
   exact isLeast_mdpPolicyValue_entropic_tiltedBellmanW hκ K U_adm hU c hT x₁ ξ₁
+
+/-- Globally quasi-Markov optimal risk-sensitive policy `multGlobalOptPolicy` induced by the
+un-tilted multiplicative selector `multOptSelector` via `globalQMPPolicy`. -/
+def multGlobalOptPolicy [Finite U] {T : ℕ} (κ : ℝ) (K : TransitionLaw X U Θ)
+    (U_adm : Set.Icc 1 T → X → Set U) (hU : ∀ t x, (U_adm t x).Nonempty)
+    (c : Set.Icc 1 T → X → U → Θ → ℝ) (hT : 1 ≤ T) (x₁ : X)
+    (ξ₁ : ProbabilityMeasure Θ) : Policy X U T :=
+  globalQMPPolicy K (multOptSelector κ K U_adm hU c) hT x₁ ξ₁
+
+/-- Admissibility of `multGlobalOptPolicy`. -/
+theorem isAdmissiblePolicy_multGlobalOptPolicy [Finite U] {T : ℕ} (κ : ℝ)
+    (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ t x, (U_adm t x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ) (hT : 1 ≤ T)
+    (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    IsAdmissiblePolicy U_adm (multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁) :=
+  isAdmissiblePolicy_globalQMPPolicy K hT x₁ ξ₁ (multOptSelector_mem κ K U_adm hU c)
+
+/-- Global quasi-Markov property of `multGlobalOptPolicy`. -/
+theorem isQuasiMarkovPolicy_multGlobalOptPolicy [Finite U] {T : ℕ} (κ : ℝ)
+    (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ t x, (U_adm t x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ) (hT : 1 ≤ T)
+    (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    IsQuasiMarkovPolicy K hT x₁ ξ₁ (multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁) :=
+  isQuasiMarkovPolicy_globalQMPPolicy K (multOptSelector κ K U_adm hU c) hT x₁ ξ₁
+
+private theorem beliefTailMultVal_multGlobalOptPolicy_eq_of_thetaIndepRunning [Finite U]
+    {t T : ℕ} (κ : ℝ) (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ s x, (U_adm s x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ)
+    (hc : ∀ (s : Set.Icc 1 T), s.val < T → ∀ x u θ₁ θ₂, c s x u θ₁ = c s x u θ₂)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) (ht₁ : 1 ≤ t) (htT : t ≤ T)
+    (h : StateHistory X t)
+    (hpos : historyProb K (multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁) hT x₁ ξ₁ htT h ≠ 0) :
+    beliefTailMultVal κ K c (multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁) ht₁ htT h
+        (posteriorBelief K (multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁) hT x₁ ξ₁ htT h) =
+      multBellmanW κ K U_adm c t (currentState ht₁ h)
+        (posteriorBelief K (multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁) hT x₁ ξ₁ htT h) := by
+  let π_star := multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁
+  induction hk : T - t generalizing t with
+  | zero =>
+    obtain rfl : T = t := by omega
+    let tT : Set.Icc 1 T := ⟨T, Set.mem_Icc.mpr ⟨ht₁, le_rfl⟩⟩
+    have hact : π_star tT h = multOptSelector κ K U_adm hU c tT (currentState ht₁ h)
+        (posteriorBelief K π_star hT x₁ ξ₁ le_rfl h) :=
+      globalQMPPolicy_apply K (multOptSelector κ K U_adm hU c) hT x₁ ξ₁ tT h
+    rw [beliefTailMultVal_terminal κ K U_adm c _ ht₁ h]
+    change tiltedActionObj κ K U_adm c tT (currentState ht₁ h)
+        (posteriorBelief K π_star hT x₁ ξ₁ le_rfl h) (π_star tT h) = _
+    rw [hact]
+    have hT1 : tT.val + 1 = T + 1 := rfl
+    dsimp only [tiltedActionObj]
+    simp_rw [hT1, tiltedBellmanW_succ_horizon, mul_one, integral_const, probReal_univ, one_smul]
+    rw [← multActionObj_multOptSelector κ K U_adm hU c tT]
+    dsimp only [multActionObj]
+    simp_rw [hT1, multBellmanW_succ_horizon, mul_one, integral_const, probReal_univ, one_smul]
+    rfl
+  | succ k ih =>
+    have ht : t < T := by omega
+    let ti : Set.Icc 1 T := ⟨t, Set.mem_Icc.mpr ⟨ht₁, ht.le⟩⟩
+    let ξt := posteriorBelief K π_star hT x₁ ξ₁ ht.le h
+    let xt := currentState ht₁ h
+    have hact : π_star ti h = multOptSelector κ K U_adm hU c ti xt ξt :=
+      globalQMPPolicy_apply K (multOptSelector κ K U_adm hU c) hT x₁ ξ₁ ti h
+    rw [beliefTailMultVal_step κ K c π_star ht₁ ht h ξt,
+      ← multActionObj_multOptSelector κ K U_adm hU c ti xt ξt]
+    change ∫ θ, ∫ x', Real.exp (κ * c ti xt (π_star ti h) θ) *
+        beliefTailMultVal κ K c π_star (Nat.le_add_left 1 t) ht (snocHistory h x')
+          (tiltedBayesUpdate κ (c ti) K xt (π_star ti h) x' ξt)
+        ∂(K θ xt (π_star ti h) : Measure X) ∂(ξt : Measure Θ) =
+      multActionObj κ K U_adm c ti xt ξt (multOptSelector κ K U_adm hU c ti xt ξt)
+    dsimp only [multActionObj]
+    rw [hact]
+    refine integral_congr_ae (ae_iff_of_countable.mpr fun θ hθ ↦ ?_)
+    have hθ' : θ ∈ atomSupp ξt := (mem_atomSupp_iff ξt θ).mpr hθ
+    refine integral_congr_ae (ae_iff_of_countable.mpr fun x' hx' ↦ ?_)
+    dsimp only
+    have hx'' : x' ∈ atomSupp (K θ (currentState ht₁ h) (π_star ti h)) := by
+      rw [hact]; exact (mem_atomSupp_iff _ x').mpr hx'
+    have hpos' := (bayesianPathLaw_snocHistory_ne_zero ht₁ ht hpos hθ' hx'').1
+    have hpost : posteriorBelief K π_star hT x₁ ξ₁ ht (snocHistory h x') =
+        bayesUpdate K xt (π_star ti h) x' ξt :=
+      posteriorBelief_snocHistory ht₁ ht hpos'
+    have hstep := ih (Nat.le_add_left 1 t) ht (snocHistory h x') hpos' (by omega)
+    rw [tiltedBayesUpdate_eq_bayesUpdate_of_thetaIndep κ (c ti) K xt _ x' ξt (hc ti ht xt _),
+      ← hact, ← hpost, hstep, currentState_snocHistory]
+
+/-- Optimality attainment of `multGlobalOptPolicy` for `multBellmanW` when running costs
+`c_1, …, c_{T-1}` do not depend on `θ` and `0 < κ`. -/
+theorem mdpPolicyValue_entropic_multGlobalOptPolicy_eq_of_thetaIndepRunning [Finite U] {T : ℕ}
+    {κ : ℝ} (hκ : 0 < κ) (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ t x, (U_adm t x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ)
+    (hc : ∀ (t : Set.Icc 1 T), t.val < T → ∀ x u θ₁ θ₂, c t x u θ₁ = c t x u θ₂)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    mdpPolicyValue (entropicDynamicRiskFilter X Θ κ T) K c
+        (multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁) hT x₁ ξ₁
+        ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩ (singletonHistory x₁) =
+      κ⁻¹ * Real.log (multBellmanW κ K U_adm c 1 x₁ ξ₁) := by
+  rw [mdpPolicyValue_entropic_eq_inv_mul_log_multPolicyValue hκ,
+    multPolicyValue_eq_beliefTailMultVal]
+  have h1 : historyProb K (multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁) hT x₁ ξ₁ hT
+      (singletonHistory x₁) ≠ 0 := by
+    rw [bayesianPathLaw_singletonHistory]; exact one_ne_zero
+  congr 2
+  simpa only [currentState_singletonHistory, posteriorBelief_singletonHistory] using
+    beliefTailMultVal_multGlobalOptPolicy_eq_of_thetaIndepRunning κ K U_adm hU c hc hT x₁ ξ₁
+      le_rfl hT (singletonHistory x₁) h1
+
+/-- Complete dynamic programming verification for `multBellmanW` and `multGlobalOptPolicy`
+(including admissibility and global `IsQuasiMarkovPolicy`) when running costs `c_1, …, c_{T-1}`
+are independent of `θ` and `0 < κ`. -/
+theorem isLeast_mdpPolicyValue_entropic_qmp_of_thetaIndepRunning [Finite U] {T : ℕ} {κ : ℝ}
+    (hκ : 0 < κ) (K : TransitionLaw X U Θ) (U_adm : Set.Icc 1 T → X → Set U)
+    (hU : ∀ t x, (U_adm t x).Nonempty) (c : Set.Icc 1 T → X → U → Θ → ℝ)
+    (hc : ∀ (t : Set.Icc 1 T), t.val < T → ∀ x u θ₁ θ₂, c t x u θ₁ = c t x u θ₂)
+    (hT : 1 ≤ T) (x₁ : X) (ξ₁ : ProbabilityMeasure Θ) :
+    let t₁ : Set.Icc 1 T := ⟨1, Set.mem_Icc.mpr ⟨le_rfl, hT⟩⟩
+    let π_star := multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁
+    IsAdmissiblePolicy U_adm π_star ∧
+      IsQuasiMarkovPolicy K hT x₁ ξ₁ π_star ∧
+      mdpPolicyValue (entropicDynamicRiskFilter X Θ κ T) K c π_star hT x₁ ξ₁ t₁
+          (singletonHistory x₁) = κ⁻¹ * Real.log (multBellmanW κ K U_adm c 1 x₁ ξ₁) ∧
+      IsLeast ((fun π ↦ mdpPolicyValue (entropicDynamicRiskFilter X Θ κ T) K c π hT x₁ ξ₁
+        t₁ (singletonHistory x₁)) '' {π | IsAdmissiblePolicy U_adm π})
+        (κ⁻¹ * Real.log (multBellmanW κ K U_adm c 1 x₁ ξ₁)) :=
+  ⟨isAdmissiblePolicy_multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁,
+    isQuasiMarkovPolicy_multGlobalOptPolicy κ K U_adm hU c hT x₁ ξ₁,
+    mdpPolicyValue_entropic_multGlobalOptPolicy_eq_of_thetaIndepRunning hκ K U_adm hU c hc hT x₁ ξ₁,
+    isLeast_mdpPolicyValue_entropic_of_thetaIndepRunning hκ K U_adm hU c hc hT x₁ ξ₁⟩
 
 end VerificationProofs
 

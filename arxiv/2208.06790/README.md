@@ -1,5 +1,7 @@
 # Hybrid Explicit-Implicit Learning for Multiscale Problems with Time-Dependent Source
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yalchin Efendiev, Wing Tat Leung, Wenyuan Li, and Zecheng Zhang, *Hybrid explicit-implicit learning for multiscale problems with time dependent source* (`arXiv:2208.06790v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

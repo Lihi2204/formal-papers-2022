@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2206.10356`: Sums of Fibonacci Numbers Close to a Power of 2
+# Formalization of `arXiv:2206.10356v1`: Sums of Fibonacci Numbers Close to a Power of 2
 
-Lean 4 formalization of Elchin Hasanalizade, *"Sums of Fibonacci numbers close to a power of 2"* (`arXiv:2206.10356`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Elchin Hasanalizade, *"Sums of Fibonacci numbers close to a power of 2"* (`arXiv:2206.10356v1`).
 
 ## Formalization Notes
 
-All six numbered results in Elchin Hasanalizade, *"Sums of Fibonacci numbers close to a power of 2"* (`main.tex`, `arXiv:2206.10356`, source date `2022-06-14`) hold as stated. Four mathematical discrepancies in the intermediate arguments of Section 1 and Section 3 are documented below with Lean 4 witnesses and adjusted formulations, all proved under standard Lean axioms.
+All six numbered results in Elchin Hasanalizade, *"Sums of Fibonacci numbers close to a power of 2"* (`main.tex`, `arXiv:2206.10356v1`, source date `2022-06-14`) hold as stated. Four mathematical discrepancies in the intermediate arguments of Section 1 and Section 3 are documented below with Lean 4 witnesses and adjusted formulations, all proved under standard Lean axioms.
 
 ### 1. Initial Fibonacci indexing convention (`main.tex:101`)
 
@@ -41,7 +43,7 @@ All six numbered results in Elchin Hasanalizade, *"Sums of Fibonacci numbers clo
 - **Source statement**: In Section 3.2, Step 2 (`main.tex:469`), applying Lemma 2.3 with $M = 1.3 \times 10^{16}$, $A = 4/\log\alpha$, and $B = \sqrt{2}$ for $n - m \in \{1, \dots, 158\} \setminus \{2, 6\}$, the text reports $a \le 67$ and $n \le 100$.
 - **Note**: Because $\epsilon = \|\mu q\| - M\|\gamma q\| \le 1/2$ and $q > 6M = 7.8 \times 10^{16}$, we have
   $$\frac{\log(Aq/\epsilon)}{\log\sqrt{2}} > \frac{\log\big((8.31)(7.8 \times 10^{16})/0.5\big)}{\frac{1}{2}\log 2} > 120$$
-  for every convergent $q > 6M$ and every $\mu \in \mathbb{R}$. At $q_{41} = 2252596765806035975$ and $t = 1$, the Dujella–Pethő threshold is approximately $137 < 141$ (the printed $a \le 67$ matches replacing $\log\sqrt{2}$ by $\log 2$, i.e., bounding $a/2$ instead of $a$).
+  for every convergent $q > 6M$ and every $\mu \in \mathbb{R}$. At $q_{41} = 2252596765806035975$ and $t = 1$, the Dujella–Pethő threshold is approximately $130.11$; across all $t \in \{1, \dots, 158\} \setminus \{2, 6\}$, the threshold at $q_{41}$ ranges from approximately $130.10$ (at $t = 39$) to approximately $140.73 < 141$ (at $t = 10$). The printed $a \le 67$ is consistent with replacing $\log\sqrt{2}$ by $\log 2$ (bounding $a/2$ instead of $a$).
 - **Lean witnesses & repair**:
   - `Papers.arxiv_2206_10356.not_step2_dp_bound_le_67` (`MainTheorems.lean`) proves `120 < log ((4 / log φ) * q / ε) / log √2` for every `q > 6 * 1.3e16` and positive `ε`.
   - `Papers.arxiv_2206_10356.step2_dp_bound_gt_67_at_q41` (`MainTheorems.lean`) instantiates the failure of `≤ 67` at $q_{41}$ and $t = 1$.
@@ -61,7 +63,7 @@ These notation slips in `main.tex` do not affect any formal statement or proof:
 - **Title**: *Sums of Fibonacci numbers close to a power of 2*
 - **Author(s)**: Elchin Hasanalizade
 - **Copyright**: Copyright © 2022 Elchin Hasanalizade (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.10356 (`arXiv:2206.10356`, source date `2022-06-14`); arXiv math.NT (2022)
+- **Source**: https://arxiv.org/abs/2206.10356v1 (`arXiv:2206.10356v1`, source date `2022-06-14`); arXiv math.NT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

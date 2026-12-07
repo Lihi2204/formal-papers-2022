@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Orvieto, Hans Kersting, Frank
    Proske, Francis Bach, Aurelien Lucchi, "Anticorrelated Noise Injection for Improved
-   Generalization", arXiv:2202.02831 (v1), https://arxiv.org/abs/2202.02831. Original paper
+   Generalization", arXiv:2202.02831 (v3), https://arxiv.org/abs/2202.02831. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Counterexamples for Source Discrepancies
 
 This module proves explicit, standard-Lean-axioms counterexamples witnessing each genuine
-mathematical discrepancy in the compiled source of `arXiv:2202.02831v1`
+mathematical discrepancy in the compiled source of `arXiv:2202.02831v3`
 (`paper.tex` and `appendix.tex`). Every discrepancy is repairable and documented alongside its
 sharp repair in `README.md#formalization-notes`.
 
@@ -61,11 +61,11 @@ sharp repair in `README.md#formalization-notes`.
 ## Source correspondence
 
 Corresponds to the source discrepancies documented in `README.md#formalization-notes` for
-`arXiv:2202.02831v1`.
+`arXiv:2202.02831v3`.
 
 ## Formalization Notes
 
-This module witnesses all documented errata in `arXiv:2202.02831v1`.
+This module witnesses all documented errata in `arXiv:2202.02831v3`.
 -/
 
 open MeasureTheory ProbabilityTheory Topology
@@ -78,7 +78,7 @@ public section
 /-! ### 1. Matrix Order in Corollary C.2 (`appendix.tex:260`) -/
 
 /-- **Counterexample to the left-factored order in Corollary C.2** (`appendix.tex:260`,
-`arXiv:2202.02831v1`): there exist non-commuting `2 × 2` matrices `A` and vectors `ξ` such that
+`arXiv:2202.02831v3`): there exist non-commuting `2 × 2` matrices `A` and vectors `ξ` such that
 at `k = 2` with `w₀ = 0`, the true iterate `linearDynIterates A 0 (antiNoiseIncrement ξ) 3`
 disagrees with the printed expression placing `A_{i+1} - I` on the left of `∏_{j=i+2}^k A_j`. -/
 theorem erratum_cor_anti_variations_noncommuting :
@@ -112,7 +112,7 @@ theorem erratum_cor_anti_variations_noncommuting :
 /-! ### 2. Finite-`k` Geometric Exponent in Corollary C.5 (`appendix.tex:306`) -/
 
 /-- **Counterexample to the printed finite-`k` exponent in Corollary C.5** (`appendix.tex:306`,
-`arXiv:2202.02831v1`): on `canonicalBernoulliMeasure 1` / `canonicalBernoulliNoise 1 1` with
+`arXiv:2202.02831v3`): on `canonicalBernoulliMeasure 1` / `canonicalBernoulliNoise 1 1` with
 `d = 1`, `ρ = 1/2`, `w₀ = 0`, and `k = 0`, the true second moment equals `1`, whereas the printed
 formula with numerator `1 - ρ ^ (2 * (k + 1))` evaluates to `5 / 4 ≠ 1`. -/
 theorem erratum_cor_ito_discrete_const_exponent :
@@ -148,7 +148,7 @@ theorem erratum_cor_ito_discrete_const_exponent :
 /-! ### 3. Bottom-Right Hessian Entry of Widening Valley (`paper.tex:376`) -/
 
 /-- **Counterexample to the `(2, 2)` Hessian block in Eq. `eq:gradientHessianWV`**
-(`paper.tex:376`, `arXiv:2202.02831v1`): at `d = 1`, `u = (2)`, `v = 0`, the bottom-right entry
+(`paper.tex:376`, `arXiv:2202.02831v3`): at `d = 1`, `u = (2)`, `v = 0`, the bottom-right entry
 of `∇^2 L(u, v)` is `‖u‖ ^ 2 = 4`, not `‖u‖ = 2`. -/
 theorem erratum_wv_hessian_bottom_right :
     let u : Euc 1 := EuclideanSpace.single 0 (2 : ℝ)
@@ -174,7 +174,7 @@ theorem erratum_wv_hessian_bottom_right :
 
 /-- **Counterexample to the factor-of-2 surrogate simplification and dimension thresholds in
 Appendix C.2 and Theorem 3.1** (`appendix.tex:436, 441, 449`, `paper.tex:421`,
-`arXiv:2202.02831v1`): for `ρ = 1 - 2 σ^2 / (α^3 D)` with `σ^2 ∈ (0, α^3 D / 2]`, the exact limit
+`arXiv:2202.02831v3`): for `ρ = 1 - 2 σ^2 / (α^3 D)` with `σ^2 ∈ (0, α^3 D / 2]`, the exact limit
 `d σ^2 / (1 - ρ^2)` equals `d D^2 α^6 / (4 D α^3 - 4 σ^2) ≤ d D α^3 / 2`, disagreeing with the
 printed factor-of-2 formula and lying outside `(d D α^3 / 2, d D α^3)`. Concretely at `α = 1/2`,
 `D = 1`, `σ = 1/8`, both `d = 8 = 2 / α^2` and `d = 32 = 2 / α^4` stay strictly below `D / α`. -/
@@ -236,7 +236,7 @@ theorem erratum_wv_pgd_surrogate_factor_two :
 /-! ### 5. Empty Interval and One-Step `v`-Bound in Appendix C.2 (`appendix.tex:458-460`) -/
 
 /-- **Counterexample to the one-step `v`-contraction interval in Appendix C.2**
-(`appendix.tex:458-460`, `arXiv:2202.02831v1`): for every `α ∈ (0, 1)`, `1 / 2 < 1 - α ^ 2 / 2`
+(`appendix.tex:458-460`, `arXiv:2202.02831v3`): for every `α ∈ (0, 1)`, `1 / 2 < 1 - α ^ 2 / 2`
 so the open interval `(1 - α ^ 2 / 2, 1 / 2)` is empty; concretely at `α = 1/2`, `D = 1`,
 `η = 1/4`, `σ = 1/16`, `u = (1)`, reachable `v = σ`, and `εv = 2 σ`, the printed one-step bound
 `|(1 - η ‖u‖^2) v + εv| ≤ (1/2) |v| + 2 σ` fails. -/
@@ -266,7 +266,7 @@ theorem erratum_wv_anti_v_contraction_interval :
 /-! ### 6. Cross-Term Coefficient in Eq. `eq:sparse_loss` (`paper.tex:454, 482, 484`) -/
 
 /-- **Counterexample to the cross-term factor `2` in Eq. `eq:sparse_loss`**
-(`paper.tex:454, 482, 484`, `arXiv:2202.02831v1`): on the `M = 4, m = 2, d = 2` (`1 < m, 1 < d`)
+(`paper.tex:454, 482, 484`, `arXiv:2202.02831v3`): on the `M = 4, m = 2, d = 2` (`1 < m, 1 < d`)
 Hadamard isotropic sparse dataset with rows `(1, 1, 1, 1)`, `(1, -1, 1, -1)`, `(1, 1, -1, -1)`,
 `(1, -1, -1, 1)` and `y = (1, 1, 1, 1)` at `u = e_0` and `v = 1`, the true excess loss equals
 `-1 / 2`, whereas the printed Eq. `eq:sparse_loss` formula evaluates to `-3 / 2 ≠ -1 / 2`. -/
@@ -335,7 +335,7 @@ theorem erratum_sparse_loss_cross_coeff :
 /-! ### 7. Conditional Variance Leading Term in Appendix A (`appendix.tex:38-55`) -/
 
 /-- **Counterexample to the leading term in Eq. `eq:conditional_variance_anti`**
-(`appendix.tex:38-55`, `arXiv:2202.02831v1`): for the linear loss `L(z) = z 0` on `Euc 1` with
+(`appendix.tex:38-55`, `arXiv:2202.02831v3`): for the linear loss `L(z) = z 0` on `Euc 1` with
 `η = 1`, `σ = 1`, and `z₀ = 0`, the gradient is constant `∇ L(z) = e_0`, so the one-step Anti-PGD
 iterate `z₁ = z₀ - η ∇ L(z₀ + ξ₀)` is deterministic `-e_0` with variance `0`, whereas the printed
 leading term `η ^ 2 (∇ L(z₀)_0) ^ 2` equals `1 ≠ 0`. -/
@@ -431,7 +431,7 @@ private lemma norm_iteratedFDeriv_euc1_sub_le {g : ℝ → ℝ} (hg : ContDiff �
   exact mul_le_mul_of_nonneg_left hprod (abs_nonneg _)
 
 /-- **Counterexamples to the `β`-smoothness claim for `L̃` in Appendix B and Theorem 2.1**
-(`appendix.tex:104`, `paper.tex:297`, `arXiv:2202.02831v1`):
+(`appendix.tex:104`, `paper.tex:297`, `arXiv:2202.02831v3`):
 1. `L₁(x) = 2 (x 0)^2` on `Euc 1` is nonnegative, `C^4`, has `1`-Lipschitz (identically zero)
    3rd derivative, and `4`-Lipschitz gradient, yet `∇ L̃₁ = ∇ L₁` is not `1`-Lipschitz.
 2. `L₂(x) = (x 0)^4` on `Euc 1` is nonnegative, `C^4`, and has `24`-Lipschitz 3rd derivative, yet
@@ -559,7 +559,7 @@ theorem erratum_modifiedLoss_not_beta_smooth :
     nlinarith [M.coe_nonneg]
 
 /-- **Counterexample showing an upper bound on `|σ|` is necessary in Theorem 2.1**
-(`appendix.tex:95`, `paper.tex:299-301`, `arXiv:2202.02831v1`): on `L(x) = sin (x 0)` (`Euc 1`,
+(`appendix.tex:95`, `paper.tex:299-301`, `arXiv:2202.02831v3`): on `L(x) = sin (x 0)` (`Euc 1`,
 bounded below by `-1`, `C^4`, `1`-Lipschitz gradient, `1`-Lipschitz 3rd derivative) with `z₀ = 0`,
 `ε = 1`, `c₁ = c₂ = 1`, `c₃ = 1 / 16`, for any `C_ε, C_σ : ℝ` independent of `σ`, there exist
 `σ ≠ 0`, `η = 1 / σ^2` (satisfying `η * modifiedLossSmoothnessConst 1 1 1 σ ≤ 1`), and

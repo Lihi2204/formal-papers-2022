@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan Pablo Maldonado, "Frieze matrices and
-   infinite frieze patterns with coefficients", arXiv:2207.04120 (v1),
+   infinite frieze patterns with coefficients", arXiv:2207.04120 (v3),
    https://arxiv.org/abs/2207.04120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -593,7 +593,7 @@ private noncomputable def entryPrintedSix (i j : ℕ) : FractionRing (ℤ√5) :
   else if (i = 2 ∧ j = 5) ∨ (i = 5 ∧ j = 2) then 3 - s5 / two
   else entryExampleSix i j
 
-/-- The `6 × 6` matrix literally printed in Example `\label{exM}` of `arXiv:2207.04120v1`, where
+/-- The `6 × 6` matrix literally printed in Example `\label{exM}` of `arXiv:2207.04120v3`, where
 column `5` prints `(5 - √5 / 2, -7 / 2 + √5 / 4, 3 - √5 / 2, √5, 1, 0)`. -/
 noncomputable def printedExampleMatrixSix : Matrix (Fin 6) (Fin 6) (FractionRing (ℤ√5)) :=
   Matrix.of fun i j ↦ entryPrintedSix i j

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v2, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Formalization of Section 2 and Appendix A of Pattathil, Zhang, and Ozdaglar, *Symmetric
 (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
-(`arXiv:2210.12812v1`): tabular softmax parameterization of zero-sum matrix games,
+(`arXiv:2210.12812v2`): tabular softmax parameterization of zero-sum matrix games,
 nonconvexity-nonconcavity in parameter space, exact Fisher information geometry and Fréchet
 gradient derivation of vanilla natural policy gradient (NPG), its equivalence to multiplicative
 weights updates (MWU) in policy space, and the parameter non-convergence pitfall of vanilla NPG.

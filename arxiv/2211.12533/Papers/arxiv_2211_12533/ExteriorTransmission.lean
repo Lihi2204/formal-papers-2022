@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # Section 6 (Part I): Exterior `C^{1,α}` Carrier and Auxiliary Transmission Problem (Lemma 6.1)
 
 This module formalizes the local exterior `C^{1,α}` space `ExteriorC1Holder` (`main.tex:133`)
-and Lemma 6.1 (`\label{limsyslem}`, `\eqref{aux}`) of Riccardo Molinarolo,
+and Lemma 6.1 (equation (25)) of Riccardo Molinarolo,
 *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
 (`arXiv:2211.12533v1`).
 
@@ -612,7 +612,7 @@ end ExteriorC1HolderCarrier
 
 section Lemma6_1
 
-/-- Auxiliary exterior linear transmission problem `\eqref{aux}` of Lemma 6.1 (`\label{limsyslem}`).
+/-- Auxiliary exterior linear transmission problem (25) of Lemma 6.1.
 -/
 def IsExteriorAuxTransmissionSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -966,7 +966,7 @@ theorem exteriorAuxTransmission_eq_zero_of_homogeneous {n : ℕ} {α : ℝ≥0}
         HarmonicClosureC1Holder.toClosureC1Holder_zero)
   exact ⟨huM_zero, huP_zero⟩
 
-/-- Uniqueness for the exterior auxiliary transmission problem `\eqref{aux}` (`lam > 0`). -/
+/-- Uniqueness for the exterior auxiliary transmission problem (25) (`lam > 0`). -/
 theorem exteriorAuxTransmission_unique {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {lam : ℝ} (hlam : 0 < lam) {f₁ : BoundaryC1Holder α Ωi}
@@ -997,9 +997,9 @@ theorem exteriorAuxTransmission_unique {n : ℕ} {α : ℝ≥0}
   obtain ⟨hm0, hp0⟩ := exteriorAuxTransmission_eq_zero_of_homogeneous hdom hlam hdiff
   exact ⟨sub_eq_zero.mp hm0, sub_eq_zero.mp hp0⟩
 
-/-- **Lemma 6.1** (`\label{limsyslem}` of `arXiv:2211.12533v1`):
+/-- **Lemma 6.1** (`arXiv:2211.12533v1`):
 For every `lam > 0`, `f₁ ∈ C^{1,α}(∂Ωi)`, and `f₂ ∈ C^{0,α}(∂Ωi)`, there exists a unique pair
-`(u^-, u^+) ∈ C^{1,α}_{loc}(ℝⁿ \ Ωi) × C^{1,α}(\overline{Ωi})` solving `\eqref{aux}`. -/
+`(u^-, u^+) ∈ C^{1,α}_{loc}(ℝⁿ \ Ωi) × C^{1,α}(\overline{Ωi})` solving (25). -/
 theorem existsUnique_exteriorAuxTransmission {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {lam : ℝ} (hlam : 0 < lam) (f₁ : BoundaryC1Holder α Ωi)

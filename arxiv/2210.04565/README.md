@@ -1,14 +1,16 @@
-# Data Synchronization: A Complete Theoretical Solution for Filesystems (`arXiv:2210.04565v1`)
+# Data Synchronization: A Complete Theoretical Solution for Filesystems (`arXiv:2210.04565v2`)
 
-Lean 4 formalization of Elod P. Csirmaz and Laszlo Csirmaz, *Data Synchronization: A Complete Theoretical Solution for Filesystems* (`arXiv:2210.04565v1`, `data-sync.tex`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Elod P. Csirmaz and Laszlo Csirmaz, *Data Synchronization: A Complete Theoretical Solution for Filesystems* (`arXiv:2210.04565v2`, `data-sync.tex`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-This document records statement discrepancies discovered during formalization of Elod P. Csirmaz and Laszlo Csirmaz, *Data Synchronization: A Complete Theoretical Solution for Filesystems* (`arXiv:2210.04565v1`, `data-sync.tex`).
+This document records statement discrepancies discovered during formalization of Elod P. Csirmaz and Laszlo Csirmaz, *Data Synchronization: A Complete Theoretical Solution for Filesystems* (`arXiv:2210.04565v2`, `data-sync.tex`).
 
 ### 1. General Isolation of Content Conflicts (Section 6.3, `subsec:sp`)
 
-- **Source reference**: `data-sync.tex:1885-1894` (`arXiv:2210.04565v1`).
+- **Source reference**: `data-sync.tex:1885-1894` (`arXiv:2210.04565v2`).
 - **Source statement**: A conflict between `σ ∈ A` and `τ ∈ B` is called *structural* if the output types of `σ` and `τ` differ, and a *content conflict* otherwise (`σ.post.type = τ.post.type`). The text then asserts:
   > *"Fortunately, content conflicts are represented in the conflict graph as isolated edges. It means that all of these conflicts must (and can) be resolved independently of all the other conflicts."*
 - **Note**: Under the literal definition `IsContentConflict ns σ τ ↔ InConflict ns σ τ ∧ σ.post.type = τ.post.type` (with all standing assumptions of Section 6: `IsCanonicalSet ns A`, `IsCanonicalSet ns B`, `Disjoint A B`, `Refluent ns A B`), a content conflict need not form an isolated edge in `conflictGraph ns A B`. Specifically, a command on an ancestor directory replacing that directory with a file can conflict simultaneously with multiple file-creation commands at distinct empty child nodes, producing commands with identical output type `.file` on both sides while giving the parent command vertex degree `≥ 2` in the conflict graph.
@@ -27,14 +29,14 @@ This document records statement discrepancies discovered during formalization of
 - **Title**: *Data Synchronization: A Complete Theoretical Solution for Filesystems*
 - **Author(s)**: Elod P. Csirmaz, Laszlo Csirmaz
 - **Copyright**: `\copyrightyear{2022}` (Copyright © 2022 Elod P. Csirmaz, Laszlo Csirmaz)
-- **Source**: https://arxiv.org/abs/2210.04565 (`arXiv:2210.04565v1`); arXiv cs.IT / math.IT (2022)
+- **Source**: https://arxiv.org/abs/2210.04565 (`arXiv:2210.04565v2`); arXiv cs.IT / math.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all definitions, propositions, theorems, corollaries, algorithms, and concrete 9-node examples across Sections 2–6 of `arXiv:2210.04565v1` (`data-sync.tex`) under standard Lean axioms, building on `PaperLib.Combinatorics.LabeledTree.RootedForest` (`SimpleGraph.IsRootedForest`) and `Mathlib` graphs, finite sets, and order extensions (`SimpleGraph`, `SimpleGraph.IsBipartiteWith`, `Mathlib.Order.Extension.Well`).
+This formalization covers all definitions, propositions, theorems, corollaries, algorithms, and concrete 9-node examples across Sections 2–6 of `arXiv:2210.04565v2` (`data-sync.tex`) under standard Lean axioms, building on `PaperLib.Combinatorics.LabeledTree.RootedForest` (`SimpleGraph.IsRootedForest`) and `Mathlib` graphs, finite sets, and order extensions (`SimpleGraph`, `SimpleGraph.IsBipartiteWith`, `Mathlib.Order.Extension.Well`).
 
 - **Section 2 (`sec:methods`)**: Formalized the declaration-based synchronization conditions `C0`–`C2` and their equivalence with `IsMerger` (`Papers.arxiv_2210_04565.isMerger_satisfies_C0_C1_C2`), along with non-vacuity (`not_isMerger_empty_of_nonempty`).
 - **Section 3 (`sec:definitions`)**: Formalized rooted-forest namespaces (`Namespace`, bridged to `SimpleGraph.IsRootedForest` via `Namespace.isRootedForest`), filesystems (`Filesystem` with the tree property and finite visible support), internal commands (`Cmd`), sequential semantics (`applyCmd`, `applySeq`, `SemEquiv`, `SemLe`, `NonBreaking`), command inverses (`Cmd.inv`, `invSeq`, `applySeq_inv`), command type classification (`isNull_iff_semLe_nil`), and the execution order `≪` (`ExecOrder`, `ExecChain`).

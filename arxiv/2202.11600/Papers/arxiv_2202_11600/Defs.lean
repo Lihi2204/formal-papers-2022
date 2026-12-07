@@ -28,16 +28,15 @@ Core geometric definitions and preliminary lemmas from Sections 2–4 of
 Alexandre Anahory Simoes and Leonardo Colombo,
 *Variational problems on Riemannian manifolds with constrained accelerations* (`arXiv:2202.11600`):
 
-1. Clamped endpoint boundary conditions `\eqref{boundary:conditions}` on a Riemannian manifold `Q`
-   (`SatisfiesClampedBoundary`), annihilator distribution `constraintDistribution`,
+1. Clamped endpoint boundary conditions (Eq. (1), `samplepaper.tex:102`) on a Riemannian manifold
+   `Q` (`SatisfiesClampedBoundary`), annihilator distribution `constraintDistribution`,
    metric-equivalent constraint vector fields `X_a` via the Riesz musical isomorphism
-   `\eqref{metric:equivalent:vf}` (`metricVectorField`), and fiberwise skew-adjoint bundle
-   operators `S_a : TQ → TQ` via the exterior derivative `dμ^a(X, Y) = ⟪S_a(X), Y⟫`
-   `\eqref{second:form}` (`constraintBundleOp`).
-2. Lemma 1 (`\label{useful:lemma}`, `inner_constraintBundleOp_eq_leviCivita_sub` and pointwise
+   (Eq. (3), `metricVectorField`), and fiberwise skew-adjoint bundle operators `S_a : TQ → TQ`
+   via the exterior derivative `dμ^a(X, Y) = ⟪S_a(X), Y⟫` (Eq. (4), `constraintBundleOp`).
+2. Lemma 1 (`samplepaper.tex:233-239`, `inner_constraintBundleOp_eq_leviCivita_sub` and pointwise
    `inner_constraintBundleOp_apply`): `⟪S_a(X), Y⟫ = ⟪∇_X X_a, Y⟫ - ⟪∇_Y X_a, X⟫` for the
    Levi-Civita connection `∇`.
-3. Lemma 2 (`\label{lemma:curvature}`, `alongCurve_acceleration_eq_iterated_add_curvature`):
+3. Lemma 2 (`samplepaper.tex:250-253`, `alongCurve_acceleration_eq_iterated_add_curvature`):
    commutation of transverse and longitudinal covariant derivatives along a two-parameter curve
    variation, `D/ds (D²c/dt²) = D²/dt² (∂c/∂s) + R(∂c/∂s, ∂c/∂t) ∂c/∂t`.
 4. Pointwise first variation of the acceleration constraint pairing `⟪μ^a(c_s(t)), D²c_s/dt²⟫` at
@@ -58,15 +57,15 @@ Alexandre Anahory Simoes and Leonardo Colombo,
 
 ## Source correspondence
 * `samplepaper.tex`:
-  * `\eqref{boundary:conditions}`: `SatisfiesClampedBoundary`
-  * `\eqref{metric:equivalent:vf}`: `metricVectorField`
-  * `\eqref{second:form}`: `constraintBundleOp`
-  * `\label{useful:lemma}`: `inner_constraintBundleOp_eq_leviCivita_sub`,
+  * Eq. (1) (`samplepaper.tex:102`): `SatisfiesClampedBoundary`
+  * Eq. (3) (`samplepaper.tex:136`): `metricVectorField`
+  * Eq. (4) (`samplepaper.tex:144`): `constraintBundleOp`
+  * Lemma 1 (`samplepaper.tex:233-239`): `inner_constraintBundleOp_eq_leviCivita_sub`,
     `inner_constraintBundleOp_apply`
-  * `\label{lemma:curvature}`: `alongCurve_acceleration_eq_iterated_add_curvature`
+  * Lemma 2 (`samplepaper.tex:250-253`): `alongCurve_acceleration_eq_iterated_add_curvature`
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative Filter Manifold Module Set TauCeti TauCeti.Manifold VectorField
 open scoped ContDiff Manifold RealInnerProductSpace Topology
@@ -81,7 +80,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q]
 
-/-- Boundary condition class `\Omega` (`\eqref{boundary:conditions}`): a curve `c : ℝ → Q` on
+/-- Boundary condition class `\Omega` (Eq. (1), `samplepaper.tex:102`): a curve `c : ℝ → Q` on
 `[0, T]` satisfies `c(0) = q₀`, `c(T) = qT`, `\dot{c}(0) = v₀`, and `\dot{c}(T) = vT` in the total
 space of the tangent bundle `TQ`. -/
 def SatisfiesClampedBoundary (q₀ qT : Q) (v₀ : TangentSpace I q₀) (vT : TangentSpace I qT)
@@ -147,7 +146,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I 1 Q]
   [RiemannianBundle (fun q : Q ↦ TangentSpace I q)]
 
-/-- The metric-equivalent vector field `X_a` (`\eqref{metric:equivalent:vf}`) associated to the
+/-- The metric-equivalent vector field `X_a` (Eq. (3), `samplepaper.tex:136`) associated to the
 `a`-th constraint one-form `μ^a`, uniquely characterized by `⟪X_a(q), v⟫ = μ^a_q(v)` via the
 fibrewise Fréchet–Riesz equivalence `Riemannian.Tensor.rieszDual`. -/
 def metricVectorField {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1) (a : Fin m) (q : Q) :
@@ -160,7 +159,7 @@ theorem metricVectorField_def {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1) (a
     metricVectorField I μ a q =
       Riemannian.Tensor.rieszDual (I := I) q
         ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I q) ℝ
-          (0 : Fin 1)).symm ((μ a).1 q)) :=
+          (0 : Fin 1)).symm ((μ a).1 q)) := by
   rfl
 
 /-- Characteristic property of `metricVectorField`: `⟪X_a(q), v⟫ = μ^a_q(v)`. -/
@@ -185,8 +184,8 @@ theorem mem_constraintDistribution_iff_inner_eq_zero {m : ℕ}
     v ∈ constraintDistribution I μ q ↔ ∀ a, inner ℝ (metricVectorField I μ a q) v = 0 := by
   simp
 
-/-- The fiberwise linear bundle operator `S_a : T_q Q →L[ℝ] T_q Q` (`\eqref{second:form}`)
-defined by `⟪S_a(u), v⟫ = dμ^a_q(u, v)`. -/
+/-- The fiberwise linear bundle operator `S_a : T_q Q →L[ℝ] T_q Q` (Eq. (4),
+`samplepaper.tex:144`) defined by `⟪S_a(u), v⟫ = dμ^a_q(u, v)`. -/
 def constraintBundleOp {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1) (a : Fin m) (q : Q) :
     TangentSpace I q →L[ℝ] TangentSpace I q :=
   ((Riemannian.Tensor.rieszDual (I := I) q).toContinuousLinearEquiv.toContinuousLinearMap.comp
@@ -200,10 +199,10 @@ theorem constraintBundleOp_def {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1) (
       ((Riemannian.Tensor.rieszDual (I := I) q).toContinuousLinearEquiv.toContinuousLinearMap.comp
         ((ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := TangentSpace I q) (F := ℝ)
           (0 : Fin 1)).symm.toContinuousLinearEquiv.toContinuousLinearMap)).comp
-        (mextDeriv (μ a).1 q).curryLeft :=
+        (mextDeriv (μ a).1 q).curryLeft := by
   rfl
 
-/-- Defining pairing identity `⟪S_a(u), v⟫ = dμ^a_q(u, v)` (`\eqref{second:form}`). -/
+/-- Defining pairing identity `⟪S_a(u), v⟫ = dμ^a_q(u, v)` (Eq. (4), `samplepaper.tex:144`). -/
 @[simp, grind =]
 theorem inner_constraintBundleOp {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1) (a : Fin m)
     (q : Q) (u v : TangentSpace I q) :
@@ -276,7 +275,7 @@ theorem contMDiff_metricVectorField {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ
   exact Riemannian.Tensor.contMDiffAt_rieszDual (I := I) (n := ∞) q₀ hmem hΦ
 
 omit [T2Space Q] in
-/-- **Lemma 1** (`\label{useful:lemma}`): for smooth vector fields `X, Y` on `Q`,
+/-- **Lemma 1** (`samplepaper.tex:233-239`): for smooth vector fields `X, Y` on `Q`,
 `⟪S_a(X(q)), Y(q)⟫ = ⟪∇_{X(q)} X_a, Y(q)⟫ - ⟪∇_{Y(q)} X_a, X(q)⟫`. -/
 theorem inner_constraintBundleOp_eq_leviCivita_sub {m : ℕ}
     (μ : Fin m → SmoothForm I Q ℝ 1) (a : Fin m)
@@ -308,7 +307,7 @@ theorem inner_constraintBundleOp_eq_leviCivita_sub {m : ℕ}
   · exact hX
   · exact hY
 
-/-- Pointwise fiberwise version of **Lemma 1** (`\label{useful:lemma}`): for arbitrary tangent
+/-- Pointwise fiberwise version of **Lemma 1** (`samplepaper.tex:233-239`): for arbitrary tangent
 vectors `u, v ∈ T_q Q`, `⟪S_a(u), v⟫ = ⟪∇_u X_a, v⟫ - ⟪∇_v X_a, u⟫`. -/
 theorem inner_constraintBundleOp_apply {m : ℕ}
     (μ : Fin m → SmoothForm I Q ℝ 1) (a : Fin m) (q : Q) (u v : TangentSpace I q) :
@@ -371,7 +370,7 @@ theorem contMDiffAt_curveVelocity_snd {m : ℕ} (hm : 1 ≤ m) {F : ℝ → ℝ 
     ← hvel]
   exact (hz'.1.2.hasFDerivAt.comp_hasDerivAt z.2 (hasDerivAt_prodMk_right z.1 z.2)).deriv
 
-/-- **Lemma 2** (`\label{lemma:curvature}`): for a two-parameter variation `F : ℝ → ℝ → Q` that
+/-- **Lemma 2** (`samplepaper.tex:250-253`): for a two-parameter variation `F : ℝ → ℝ → Q` that
 is `C³` at `(0, t)`,
 `D/ds|_{s=0} (D²F_s/dt²)(t) = D²/dt² (∂F/∂s|_{s=0})(t) + R(∂F/∂s|_{s=0}(t), ∂F/∂t(0,t)) ∂F/∂t(0,t)`.
 -/
@@ -421,7 +420,7 @@ theorem inner_curvatureTensor_variation_eq {q : Q} (Xa δc v : TangentSpace I q)
             inner_neg_left, neg_neg]
 
 /-- Pointwise first variation at `s = 0` of `s ↦ μ^a(F_s(t))(D²F_s/dt²(t))` along a `C⁴` curve
-variation `F` (equations `\eqref{main:issue}`–(15) in the proof of Theorem 1). -/
+variation `F` (Eq. (8)–(15) in the proof of Theorem 1, `samplepaper.tex:281-294`). -/
 theorem hasDerivAt_eval_acceleration {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1) (a : Fin m)
     {F : ℝ → ℝ → Q} {t : ℝ}
     (hf : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 4 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t)) :

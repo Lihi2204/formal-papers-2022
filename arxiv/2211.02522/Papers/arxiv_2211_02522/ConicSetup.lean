@@ -18,7 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Conic Linear Programming Setup, Dual Cones, and Structural Assumptions
 
-This module formalizes the Section 2 framework of `arXiv:2211.02522v1` (Nick Dimou, *Duality
+This module formalizes the Section 2 framework of `arXiv:2211.02522v2` (Nick Dimou, *Duality
 theory and characterizations of optimal solutions for a class of conic linear problems*) under
 standard Lean axioms, bridging directly to `PaperLib.Optimization.Conic.BanachDuality`.
 
@@ -46,7 +46,7 @@ standard Lean axioms, bridging directly to `PaperLib.Optimization.Conic.BanachDu
 
 ## Source correspondence
 
-- Section 2 (`arXiv:2211.02522v1`, `main.tex` lines 148–202): primal–dual pair `(P)` and `(D)`,
+- Section 2 (`arXiv:2211.02522v2`, `main.tex` lines 148–202): primal–dual pair `(P)` and `(D)`,
   positive dual cones $S^*, T^*$, weak duality `(1.3)`, subsets $\mathcal{S}(P)$, $\mathcal{S}(D)$,
   $\tilde{\mathcal{S}}(P)$, $\tilde{\mathcal{S}}(D)$, $\mathcal{S}^*(P)$, $\mathcal{S}^*(D)$,
   $\hat{\mathcal{S}}(P)$, $\hat{\mathcal{S}}(D)$, and hypotheses `(F1)`–`(F4)`.

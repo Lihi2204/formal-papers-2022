@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 This module defines the sliced single-changepoint test (`sliceSingleTest`) and sliced sample-split
 estimator (`sliceSampleSplit`) used in Algorithm 3 and Corollary 7
 (`\label{Cor:Multiple}`, `cpreg.tex:346-348, 531-537, 1170-1180`) of Gao and Wang
-(`arXiv:2208.06326v1`), together with slice measurability, Gaussianity, regression restriction,
+(`arXiv:2208.06326v2`), together with slice measurability, Gaussianity, regression restriction,
 interval-trimming margin bounds, and Borel–Cantelli tail helpers.
 -/
 

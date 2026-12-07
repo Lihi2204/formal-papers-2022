@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Blas, M. Cerna Maguiña, L. F. dos
    Santos, "Modified AKNS model, Riccati-type pseudo-potential approach and infinite towers of
-   quasi-conservation laws", arXiv:2203.14745 (v1), https://arxiv.org/abs/2203.14745, DOI:
+   quasi-conservation laws", arXiv:2203.14745 (v2), https://arxiv.org/abs/2203.14745, DOI:
    https://doi.org/10.1142/S0217979222500709. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 # Section 2 & Section 3 Statement-Discrepancy Counterexamples
 
 Smooth (`ContDiff ℝ (⊤ : ℕ∞)`), nowhere-vanishing `IsMaknsSolution` configurations satisfying all
-parity and MNLS-reduction assumptions of `arXiv:2203.14745v1` that witness the six discrepancies
+parity and MNLS-reduction assumptions of `arXiv:2203.14745v2` that witness the six discrepancies
 repaired in `DualAnomalousTowers`, `LinearSystem`, and `NonlocalCharges`.
 
 ## Main declarations
@@ -38,7 +38,7 @@ repaired in `DualAnomalousTowers`, `LinearSystem`, and `NonlocalCharges`.
 
 ## Source correspondence
 
-* Section 2 (`sec:dual1`) and Section 3 (`linear`, `sec:nonlocal`) of `arXiv:2203.14745v1`.
+* Section 2 (`sec:dual1`) and Section 3 (`linear`, `sec:nonlocal`) of `arXiv:2203.14745v2`.
 
 ## Formalization Notes
 

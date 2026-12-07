@@ -1,5 +1,7 @@
 # Progress in Invariant and Preserving Transforms for the Ratio of Co-Linear Points in the Desargues Affine Plane Skew Field
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **arXiv:2209.02636v1** (*Boletim da Sociedade Paranaense de Matemática*, 2025).
 
 ## Source & Attribution

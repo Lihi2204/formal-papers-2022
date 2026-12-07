@@ -204,11 +204,24 @@ theorem isFeasibleOn_iff {V : Type u} {G : Digraph V} {w : TDWeight G} {π : TDP
 def IsFeasible {V : Type u} (G : Digraph V) (w : TDWeight G) (π : TDPotential V) : Prop :=
   IsFeasibleOn G w π (fun _ _ ↦ True)
 
+/-- Edgewise characterization of global `IsFeasible`. -/
+theorem isFeasible_iff {V : Type u} {G : Digraph V} {w : TDWeight G} {π : TDPotential V} :
+    IsFeasible G w π ↔ ∀ ⦃u v : V⦄ (h : G.Adj u v) (τ : ℤ), IsFeasibleAt w π h τ :=
+  ⟨fun h _ _ e τ ↦ h e τ trivial, fun h _ _ e τ _ ↦ h e τ⟩
+
 /-- Localized feasibility for all edges `u → v` and times $\tau \ge \hat{\mathcal{D}}_w(s, u,
 \tau^{\mathrm{dep}})$ (`main.tex:345, 954`, repaired to arrival time and `≥`). -/
 def IsFeasibleFrom {V : Type u} (G : Digraph V) (w : TDWeight G) (π : TDPotential V)
     (s : V) (tdep : ℤ) : Prop :=
   IsFeasibleOn G w π (fun u τ ↦ tdArrival G w s u tdep ≤ (τ : WithTop ℤ))
+
+/-- Edgewise characterization of `IsFeasibleFrom`. -/
+theorem isFeasibleFrom_iff {V : Type u} {G : Digraph V} {w : TDWeight G} {π : TDPotential V}
+    {s : V} {tdep : ℤ} :
+    IsFeasibleFrom G w π s tdep ↔
+      ∀ ⦃u v : V⦄ (h : G.Adj u v) (τ : ℤ),
+        tdArrival G w s u tdep ≤ (τ : WithTop ℤ) → IsFeasibleAt w π h τ :=
+  Iff.rfl
 
 /-- View `IsFeasibleFrom` as an `IsFeasibleOn` predicate. -/
 theorem IsFeasibleFrom.toOn {V : Type u} {G : Digraph V} {w : TDWeight G} {π : TDPotential V}
@@ -233,6 +246,13 @@ theorem isFeasibleOnInterval_of_on {V : Type u} {G : Digraph V} {w : TDWeight G}
     (h : IsFeasibleOn G w π (fun _ τ ↦ τ' ≤ τ ∧ τ ≤ τ'')) :
     IsFeasibleOnInterval G w π τ' τ'' :=
   h
+
+/-- Edgewise characterization of `IsFeasibleOnInterval`. -/
+theorem isFeasibleOnInterval_iff {V : Type u} {G : Digraph V} {w : TDWeight G}
+    {π : TDPotential V} {τ' τ'' : ℤ} :
+    IsFeasibleOnInterval G w π τ' τ'' ↔
+      ∀ ⦃u v : V⦄ (h : G.Adj u v) (τ : ℤ), τ' ≤ τ → τ ≤ τ'' → IsFeasibleAt w π h τ :=
+  ⟨fun h _ _ e τ h1 h2 ↦ h e τ ⟨h1, h2⟩, fun h _ _ e τ ⟨h1, h2⟩ ↦ h e τ h1 h2⟩
 
 /-- Time-dependent feasibility specializes to classical feasibility
 $w(uv) + \pi_t(v) - \pi_t(u) \ge 0$ (`main.tex:282, 929`). -/
@@ -264,6 +284,13 @@ arrival time). -/
 def IsLowerBoundFrom {V : Type u} (G : Digraph V) (w : TDWeight G) (π : TDPotential V)
     (s t : V) (tdep : ℤ) : Prop :=
   ∀ (v : V) (τ : ℤ), tdArrival G w s v tdep = (τ : WithTop ℤ) → IsLowerBoundAt G w π t v τ
+
+/-- Characterization of `IsLowerBoundFrom`. -/
+theorem isLowerBoundFrom_iff {V : Type u} {G : Digraph V} {w : TDWeight G} {π : TDPotential V}
+    {s t : V} {tdep : ℤ} :
+    IsLowerBoundFrom G w π s t tdep ↔
+      ∀ (v : V) (τ : ℤ), tdArrival G w s v tdep = (τ : WithTop ℤ) → IsLowerBoundAt G w π t v τ :=
+  Iff.rfl
 
 /-- Lower-bound property at every prefix vertex along a walk `p` departing `s` at `tdep`. -/
 def IsLowerBoundAlongWalk {V : Type u} (G : Digraph V) (w : TDWeight G) (π : TDPotential V)

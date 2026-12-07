@@ -41,7 +41,7 @@ import Papers.arxiv_2208_06934.SmallNormSliceBounds
 # Section 3 Small-Norm Non-Vanishing and Logarithmic Gradient Bound (Theorem 3.8)
 
 This module formalizes Theorem 3.8 of Martin Chuaqui and
-Rodrigo Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v1`),
+Rodrigo Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v2`),
 establishing that for `2 ≤ n` and `n √n α ≤ 1 / 6.1`, every normalized solution `u(0) = 1`,
 `∇u(0) = 0` of a canonical completely integrable Schwarzian PDE system with `‖P‖ ≤ α` is
 zero-free on `polydisk n` and satisfies

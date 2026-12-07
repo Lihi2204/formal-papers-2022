@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Monge Interval-Variance Cost and Partition Submodularity
 
 This module develops the interval-variance Monge cost and dynamic programming submodularity
-underlying Lemma 4.4 and Lemma 4.5 of `arXiv:2207.14152`
+underlying Lemma 4.4 and Lemma 4.5 of `arXiv:2207.14152v2`
 for the symmetric overlap uniform mixture `overlapUniformMeasure (1 / 2)` on $[0, 3/4]$.
 
 ## Main declarations
@@ -41,9 +41,9 @@ for the symmetric overlap uniform mixture `overlapUniformMeasure (1 / 2)` on $[0
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Interval-variance and DP foundation for `\label{lemma24}` and `\label{lemma25}` (completed in
-    `Papers.arxiv_2207_14152.MongeInterlacing`).
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Interval-variance and DP foundation for Lemma 4.4 (lines 848–850) and Lemma 4.5
+    (lines 864–866), completed in `Papers.arxiv_2207_14152.MongeInterlacing`.
 
 ## Formalization Notes
 

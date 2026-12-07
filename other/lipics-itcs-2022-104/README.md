@@ -1,5 +1,7 @@
 # Lifting with Sunflowers (`lipics-itcs-2022-104`)
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.ITCS.2022.104`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shachar Lovett, Raghu Meka, Ian Mertz, Toniann Pitassi, and Jiapeng Zhang, *"Lifting with Sunflowers"* (ITCS 2022, LIPIcs vol. 215, 104:1–104:24).
 
 ## Source & Attribution

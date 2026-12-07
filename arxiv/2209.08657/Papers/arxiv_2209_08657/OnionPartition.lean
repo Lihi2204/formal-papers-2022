@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Pi
 
 Standalone formalization of the onion / logarithmic-grid partition of `\bar{\Omega}`, cell
 discrepancy `\Gamma_{kl}`, exact box-endpoint formula, uniform quadratic lower bound, and
-quadratic root bound for Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v1`).
+quadratic root bound for Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v2`).
 
 ## Main declarations
 - Dual box & grid: `barOmega`, `self_mem_barOmega`, `norm_sub_le_of_mem_barOmega`,
@@ -37,11 +37,11 @@ quadratic root bound for Owen Shen, *Online Regenerative Learning* (`arXiv:2209.
   `quadratic_root_le_of_nonpos`, `norm_sub_le_kappa_mul_eps`, `onionGrid_nonvacuous_witness`.
 
 ## Source correspondence
-- `\label{P 1}`, `\label{A 6}` (L1747–1774): `barOmega`, `onion_cube_dist_ratio`, `logGridBox`,
+- Lemmas A.7–A.8 (L1747–1774): `barOmega`, `onion_cube_dist_ratio`, `logGridBox`,
   `card_logGridIndex`, `exists_mem_logGridBox_of_mem_barOmega`, `logGridRadius_le`.
-- `\Gamma_{kl}`, `\label{A 4}`, `\label{A 8}` (2) (L1380–1402, L1782–1792, L1823–1830):
+- `\Gamma_{kl}`, Lemma A.14, Lemma A.10 (2) (L1380–1402, L1782–1792, L1823–1830):
   `secondOrderIntegral`, `gammaBox`, `abs_gammaBox_le`, `gammaBox_eq_max_endpoints`.
-- `\label{A 9}`, `\label{Q4}`/`\label{4.8}`, `\label{Q5}` (L537–552, L1458–1464, L1794–1804):
+- Lemma A.11, Proposition 3.11, Theorem 3.12 (L537–552, L1458–1464, L1794–1804):
   `lemma_A9_uniform_quadratic_lower_bound`, `lemma_A9_of_onionGridParams`,
   `norm_sub_le_kappa_mul_eps`.
 

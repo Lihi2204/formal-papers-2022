@@ -1,10 +1,12 @@
-# Invariants of SDP Exactness in Quadratic Programming (`arXiv:2211.05645v1`)
+# Invariants of SDP Exactness in Quadratic Programming (`arXiv:2211.05645v2`)
 
-Lean 4 formalization of **Julia Lindberg and Jose Israel Rodriguez**, *"Invariants of SDP exactness in quadratic programming"* (`arXiv:2211.05645v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Julia Lindberg and Jose Israel Rodriguez**, *"Invariants of SDP exactness in quadratic programming"* (`arXiv:2211.05645v2`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies encountered while formalizing Julia Lindberg and Jose Israel Rodriguez, *"Invariants of SDP exactness in quadratic programming"*, `arXiv:2211.05645v1` (`revision1-arxiv.tex`). Every item below corresponds to a compiled statement in `revision1-arxiv.tex` and is accompanied by a machine-checked counterexample on canonical carriers together with the formalized repair in `namespace Papers.arxiv_2211_05645`.
+The notes below record statement discrepancies encountered while formalizing Julia Lindberg and Jose Israel Rodriguez, *"Invariants of SDP exactness in quadratic programming"*, `arXiv:2211.05645v2` (`revision1-arxiv.tex`). Every item below corresponds to a compiled statement in `revision1-arxiv.tex` and is accompanied by a machine-checked counterexample on canonical carriers together with the formalized repair in `namespace Papers.arxiv_2211_05645`.
 
 ### 1. Shor Relaxation Normalization Constraint (Section 1, Line 269)
 
@@ -51,17 +53,17 @@ Section 4.2 poses two open conjectures motivated by Gaussian trials (these are o
 - **Title**: *Invariants of SDP exactness in quadratic programming*
 - **Author(s)**: Julia Lindberg, Jose Israel Rodriguez (listed in arXiv metadata as Julia Lindberg, Jose Rodriguez)
 - **Copyright**: Copyright © 2022 Julia Lindberg, Jose Israel Rodriguez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.05645 (`arXiv:2211.05645v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2211.05645 (`arXiv:2211.05645v2`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2211.05645v1`). Mathematical statements and proofs have been translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2211.05645v2`). Mathematical statements and proofs have been translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source version**: `arXiv:2211.05645v1` (`revision1-arxiv.tex`).
+- **Source version**: `arXiv:2211.05645v2` (`revision1-arxiv.tex`).
 - **Conjectures in Section 4.2**: The paper poses two empirical conjectures on binary quadratic programs — Conjecture 4.8 (termination of Algorithm 1 in at most `2n` steps) and Conjecture 4.10 (membership of `(C, c)` in at most `n` cones `P_x`). Both are formalized as `Prop` predicates (`BqpMaxIterationsConjecture`, `BqpMaxConeOverlapConjecture`) and completely classified by dimension: proved for `n ≤ 3` (respectively `1 ≤ n ≤ 3`) and refuted by explicit generic families for all `n ≥ 4`.
 - **Empirical tables**: Tables 1 and 2 report runtime and iteration statistics over 1,000 random Gaussian trials in Julia/`SCS.jl`; all mathematical definitions, bounds, and optimality comparisons surrounding those experiments in Sections 4.2 and 4.3 are formalized, while random numerical timings are outside theorem scope.
-- **Statement discrepancies**: Minor statement discrepancies in `arXiv:2211.05645v1` (such as printed normalization constants, example witness coordinates, contravariant vs. left-action coordinate conventions, and boundary cases) are documented alongside compiling counterexamples and repairs in `## Formalization Notes`.
+- **Statement discrepancies**: Minor statement discrepancies in `arXiv:2211.05645v2` (such as printed normalization constants, example witness coordinates, contravariant vs. left-action coordinate conventions, and boundary cases) are documented alongside compiling counterexamples and repairs in `## Formalization Notes`.
 
 ## Module Map
 

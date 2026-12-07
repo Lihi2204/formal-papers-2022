@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
    "Detecting minimum energy states and multi-stability in nonlocal advection-diffusion
-   models for interacting species", arXiv:2206.07398 (v1),
+   models for interacting species", arXiv:2206.07398 (v2),
    https://arxiv.org/abs/2206.07398. Copyright (c) 2022 Valeria Giunta, Thomas Hillen,
    Mark A. Lewis, and Jonathan R. Potts; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Real
 # Local-Limit Energy Functional, Step-Density Ansatz, and Zero-Self-Interaction Minima
 
 Formalization of Section 4, Section 4.1, and Section 4.2 of Giunta,
-Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms, re-exporting
+Hillen, Lewis, and Potts (`arXiv:2206.07398v2`) under standard Lean axioms, re-exporting
 `ModelAndLinearStability`.
 
 ## Main declarations
@@ -58,7 +58,7 @@ Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms, re-e
 
 ## Source correspondence
 
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v2`):
   - Section 4 (lines 481–593: local energy functional on line 501 and step-ansatz steady-state
     relations on lines 537–565).
   - Section 4.1 & 4.1.1 (lines 594–745: zero self-interaction mutual-avoidance step ansatz,

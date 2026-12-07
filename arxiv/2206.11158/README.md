@@ -1,7 +1,9 @@
-# Greedy Approximation of a Step Function with a Waveform Dictionary (`arXiv:2206.11158v1`)
+# Greedy Approximation of a Step Function with a Waveform Dictionary (`arXiv:2206.11158v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, lemmas, main theorems, modulation counterexample
-analysis, and iterative wavelet matching pursuit algorithm of `arXiv:2206.11158v1`, verified under
+analysis, and iterative wavelet matching pursuit algorithm of `arXiv:2206.11158v2`, verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` declarations
 and zero extra axioms.
 
@@ -9,7 +11,7 @@ and zero extra axioms.
 
 The notes below record two statement discrepancies identified while formalizing
 Jorge Andres Rivero and Pierluigi Vellucci, *"A Solution for the Greedy Approximation of a Step
-Function with a Waveform Dictionary"* (`arXiv:2206.11158v1`, `0templateArxiv.tex`, DOI:
+Function with a Waveform Dictionary"* (`arXiv:2206.11158v2`, `0templateArxiv.tex`, DOI:
 `10.1016/j.cnsns.2022.106890`) in Lean 4 under standard Lean axioms. Both items arise from routine
 notational conventions in the preprint and are accompanied by verified counterexamples on the
 paper's canonical $L^2(\mathbb{R})$ carriers in `Papers/arxiv_2206_11158/MainResults.lean`.
@@ -19,7 +21,7 @@ paper's canonical $L^2(\mathbb{R})$ carriers in `Papers/arxiv_2206_11158/MainRes
 ### 1. Half-Integer Translation Midpoints for Even Integer Scales $t \ge 1$
 
 - **Source location**: `0templateArxiv.tex`, lines 209–210 (Theorem 1.1),
-  lines 230–231 (Theorem 1.2), and line 760 (Section 4), in `arXiv:2206.11158v1`.
+  lines 230–231 (Theorem 1.2), and line 760 (Section 4), in `arXiv:2206.11158v2`.
 - **Informal statement**: Theorems 1.1 and 1.2 state that $|\langle f, G_\gamma \rangle|$
   (respectively $|\langle f, G_{\widetilde{\gamma}} \rangle|$) attains its maximum when $u$ and
   $t \ge 1$ are integers, and Section 4 (line 760) identifies the optimal center $u_0^*$ for even
@@ -52,7 +54,7 @@ paper's canonical $L^2(\mathbb{R})$ carriers in `Papers/arxiv_2206_11158/MainRes
 ### 2. Absolute Value Bars in Display Equation (3) for Non-Positive Sequences
 
 - **Source location**: `0templateArxiv.tex`, lines 208–216 (Theorem 1.1, Eq. (3)) and line 623
-  (Section 3.1), in `arXiv:2206.11158v1`.
+  (Section 3.1), in `arXiv:2206.11158v2`.
 - **Informal statement**: Theorem 1.1 allows scalar sequences $\{a_j\}_{j=1}^N$ that are either
   non-positive or non-negative, while display equation (3) writes the three
   candidate block averages $\sum a_j / \sqrt{\cdot}$ without absolute value bars.
@@ -77,7 +79,7 @@ paper's canonical $L^2(\mathbb{R})$ carriers in `Papers/arxiv_2206_11158/MainRes
 ### 3. Minor Display Typo in Section 4 Iterative Expansion Equations
 
 - **Source location**: `0templateArxiv.tex`, lines 776–786 (Section 4, display equations (52)–(53)),
-  in `arXiv:2206.11158v1`.
+  in `arXiv:2206.11158v2`.
 - **Note**: After stating the $(m - 1)$-th order telescoping greedy expansion
   $f = \sum_{k=0}^{m-1} \langle R^k f, G_{\gamma_k} \rangle G_{\gamma_k} + R^m f$ accurately in
   Section 2.1 (line 343, Eq. (14)), Section 4's summary display equations (52)–(53) write
@@ -93,14 +95,14 @@ paper's canonical $L^2(\mathbb{R})$ carriers in `Papers/arxiv_2206_11158/MainRes
 - **Title**: *A Solution for the Greedy Approximation of a Step Function with a Waveform Dictionary*
 - **Author(s)**: Jorge Andres Rivero, Pierluigi Vellucci
 - **Copyright**: Copyright © 2022 Jorge Andres Rivero, Pierluigi Vellucci (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.11158 (`arXiv:2206.11158v1`, `arXiv:2206.11158`); DOI: https://doi.org/10.1016/j.cnsns.2022.106890; *Communications in Nonlinear Science and Numerical Simulation* (Elsevier Mathematics Journals)
+- **Source**: https://arxiv.org/abs/2206.11158 (`arXiv:2206.11158v2`, `arXiv:2206.11158`); DOI: https://doi.org/10.1016/j.cnsns.2022.106890; *Communications in Nonlinear Science and Numerical Simulation* (Elsevier Mathematics Journals)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-All mathematical results from Sections 1–4 of `arXiv:2206.11158v1` (`0templateArxiv.tex`) are
+All mathematical results from Sections 1–4 of `arXiv:2206.11158v2` (`0templateArxiv.tex`) are
 formalized under standard Lean axioms on canonical $L^2(\mathbb{R})$ function spaces
 (`MeasureTheory.Lp ℝ 2 volume` and `MeasureTheory.Lp ℂ 2 volume`), together with a general
 Hilbert-space formalization of the Temlyakov–Livshitz Weak Greedy Algorithm convergence criterion in
@@ -137,7 +139,7 @@ Hilbert-space formalization of the Temlyakov–Livshitz Weak Greedy Algorithm co
   iterative rectangular wavelet matching pursuit approximations to the target step function in
   $L^2(\mathbb{R})$.
 
-Section 5 of `arXiv:2206.11158v1` consists solely of numerical simulations and empirical plots on
+Section 5 of `arXiv:2206.11158v2` consists solely of numerical simulations and empirical plots on
 time-series data and introduces no additional mathematical definitions or theorems. Two minor
 statement discrepancies in Theorems 1.1–1.2 (half-integer translation midpoints
 $u = n + (t - 1) / 2$ when the optimal scale $t$ is even, and absolute value bars in Eq. (3) when

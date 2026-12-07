@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Igor V. Kravchenko,
    Michiel E. Hochstenbach, M. Rosário Oliveira, "On the trace ratio method and Fisher's
-   discriminant analysis for robust multigroup classification", arXiv:2211.08120v1,
+   discriminant analysis for robust multigroup classification", arXiv:2211.08120v2,
    https://arxiv.org/abs/2211.08120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ formalized in `namespace Papers.«arxiv-2211.08120»` under standard Lean axioms
   `totalCorrectProb_le_ldaBayesClassifier`, `totalMisclassProb_ldaBayesClassifier_le`.
 
 ## Source correspondence
-Corresponds to `arXiv:2211.08120v1` (`RobTRatios_v2.tex`), Section 2.2 and Section 5.2:
+Corresponds to `arXiv:2211.08120v2` (`RobTRatios_v2.tex`), Section 2.2 and Section 5.2:
 - `\label{eq:lda}` (Section 2.2): `ldaScore`, `ldaBayesClassifier`,
   `totalCorrectProb_le_ldaBayesClassifier`, `totalMisclassProb_ldaBayesClassifier_le`
 - `\label{eq:fda-classifier}` (Section 2.2): `projectedEuclideanScore`

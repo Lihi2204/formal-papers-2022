@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mátyás Domokos, Botond Miklósi, "Symmetric
-   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v1. Original
+   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.RingTheory.Polynomial.Vieta
 # Non-Irreplaceability of `s_7^{(7)}` over 11-Element Fields
 
 This module formalizes the first claim of Subsection 4.5 (`subsec:p=11`) of Domokos and Miklósi,
-*Symmetric polynomials over finite fields* (`arXiv:2211.08124v1`): `s_7^{(7)}` is not
+*Symmetric polynomials over finite fields* (`arXiv:2211.08124v2`): `s_7^{(7)}` is not
 irreplaceable over any finite field `F` with `Nat.card F = 11`.
 
 ## Proof summary
@@ -41,7 +41,7 @@ multisets whose constant shifts all fail the verified synthetic-division splitti
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.08124v1`), Subsection 4.5 (`subsec:p=11`):
+* `main.tex` (`arXiv:2211.08124v2`), Subsection 4.5 (`subsec:p=11`):
   `subsec_p11_s7_not_irreplaceable`.
 
 ## Formalization Notes

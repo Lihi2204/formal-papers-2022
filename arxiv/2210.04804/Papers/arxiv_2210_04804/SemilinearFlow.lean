@@ -20,12 +20,12 @@ import TauCeti.MeasureTheory.Integral.Cosh
 # Semilinear ODE Flow, Joint `C¹` Regularity, and Unit-Interval Grönwall Estimates
 
 Global semilinear flow `φ(t, s; x)` for `x' = A(t) x + f(t, x)` on `[1, ∞)` under the polynomial
-`C^{1,1}` perturbation class `\eqref{1950}`–`\eqref{1952}`, variation-of-constants formulas
-`\eqref{def-phi}` and `\eqref{dphi}`, spatial Fréchet differentiability, joint `C¹` regularity on
-`[1, ∞) × X`, unit-interval `[n, n + 1]` Grönwall bounds `\eqref{910x}`, `\eqref{Df-Df}`,
-`\eqref{Dx-Inv}`, `\eqref{bx1}`, time-one discretization estimates `\eqref{eq: def gn cont case}`–
-`\eqref{Dfm}`, and quadratic remainder bounds (`main.tex:1101-1105, 1293-1465, 1516-1524,
-1613-1627`) from Section 4 of Backes, Dragičević, and Zhang (`arXiv:2210.04804v1`), over an
+`C^{1,1}` perturbation class Eqs. (5.14)–(5.16), variation-of-constants formulas
+Eqs. (5.17) and (5.19), spatial Fréchet differentiability, joint `C¹` regularity on
+`[1, ∞) × X`, unit-interval `[n, n + 1]` Grönwall bounds Eqs. (5.20), (5.22),
+(5.24), and (5.25), time-one discretization estimates Eqs. (5.18)–(5.21), and
+quadratic remainder bounds (`main.tex:1101-1105, 1293-1465, 1516-1524,
+1613-1627`) from Section 5 of Backes, Dragičević, and Zhang (`arXiv:2210.04804v1`), over an
 arbitrary real Banach space `X`.
 
 ## Main declarations
@@ -76,7 +76,7 @@ private lemma norm_sub_fderiv_le_of_ball {F : X → X} {L : X → (X →L[ℝ] X
     (mem_closedBall_self (norm_nonneg _)) (mem_closedBall_iff_norm.mpr le_rfl)
   rwa [show g y - g x = F y - F x - L₀ (y - x) by simp only [g, map_sub]; abel] at hmvt
 
-/-- Predicate that `x : ℝ → X` solves `x' = A(t) x + f(t, x)` on `[1, ∞)` (`\eqref{NDE}`). -/
+/-- Predicate that `x : ℝ → X` solves `x' = A(t) x + f(t, x)` on `[1, ∞)` (Eq. (5.2)). -/
 def IsSemilinearODESolOnIciOne (A : ℝ → (X →L[ℝ] X)) (f : ℝ → X → X) (x : ℝ → X) : Prop :=
   ∀ t : ℝ, 1 ≤ t → HasDerivWithinAt x (A t (x t) + f t (x t)) (Ici 1) t
 
@@ -88,7 +88,7 @@ lemma isSemilinearODESolOnIciOne_def (A : ℝ → (X →L[ℝ] X)) (f : ℝ → 
     IsSemilinearODESolOnIciOne A f x ↔
       ∀ t : ℝ, 1 ≤ t → HasDerivWithinAt x (A t (x t) + f t (x t)) (Ici 1) t := by rfl
 
-/-- Polynomial `C^{1,1}` perturbation class `\eqref{1950}`–`\eqref{1952}` on `[1, ∞) × X`. -/
+/-- Polynomial `C^{1,1}` perturbation class Eqs. (5.14)–(5.16) on `[1, ∞) × X`. -/
 def IsContPolyC11Perturbation (ε η L : ℝ) (f : ℝ → X → X) : Prop :=
   0 < η ∧ 0 < L ∧ ContDiffOn ℝ 1 (Function.uncurry f) (Ici (1 : ℝ) ×ˢ (univ : Set X)) ∧
     (∀ t : ℝ, 1 ≤ t → f t 0 = 0 ∧ fderiv ℝ (f t) 0 = 0) ∧
@@ -170,7 +170,7 @@ lemma IsContPolyC11Perturbation.norm_le_sq {ε η L : ℝ} {f : ℝ → X → X}
   simpa only [(hf.2.2.2.1 t ht).1, (hf.2.2.2.1 t ht).2, zero_apply, sub_zero] using
     hf.norm_taylor_sub_le ht 0 x
 
-/-- Semilinear flow `φ(t, s; x)` of `x' = A(t) x + f(t, x)` on `[1, ∞)` (`\eqref{def-phi}`). -/
+/-- Semilinear flow `φ(t, s; x)` of `x' = A(t) x + f(t, x)` on `[1, ∞)` (Eq. (5.17)). -/
 noncomputable def semilinearFlow (A : ℝ → (X →L[ℝ] X)) (f : ℝ → X → X) (t s : ℝ) (x : X) : X :=
   @Classical.epsilon (ℝ → X) ⟨fun _ ↦ x⟩
     (fun u ↦ u s = x ∧ IsSemilinearODESolOnIciOne A f u) t
@@ -179,7 +179,7 @@ lemma semilinearFlow_def (A : ℝ → (X →L[ℝ] X)) (f : ℝ → X → X) (t 
     semilinearFlow A f t s x = @Classical.epsilon (ℝ → X) ⟨fun _ ↦ x⟩
       (fun u ↦ u s = x ∧ IsSemilinearODESolOnIciOne A f u) t := by rfl
 
-/-- Variational propagator `Φ(t, s; x)` along `semilinearFlow A f · s x` (`\eqref{dphi}`). -/
+/-- Variational propagator `Φ(t, s; x)` along `semilinearFlow A f · s x` (Eq. (5.19)). -/
 noncomputable def semilinearVarOp (A : ℝ → (X →L[ℝ] X)) (f : ℝ → X → X) (t s : ℝ) (x : X) :
     X →L[ℝ] X :=
   contLinearEvol (fun r ↦ A r + fderiv ℝ (f r) (semilinearFlow A f r s x)) t s
@@ -189,7 +189,7 @@ lemma semilinearVarOp_def (A : ℝ → (X →L[ℝ] X)) (f : ℝ → X → X) (t
       contLinearEvol (fun r ↦ A r + fderiv ℝ (f r) (semilinearFlow A f r s x)) t s := by rfl
 
 /-- Time-one perturbation `g_n(x) = φ(n + 1, n; x) - T(n + 1, n) x`
-(`\eqref{eq: def gn cont case}`). -/
+(Eq. (5.18)). -/
 noncomputable def contTimeOnePerturbation (A : ℝ → (X →L[ℝ] X)) (f : ℝ → X → X)
     (n : ℕ+) (x : X) : X :=
   semilinearFlow A f ((n : ℝ) + 1) (n : ℝ) x - contLinearEvol A ((n : ℝ) + 1) (n : ℝ) x
@@ -470,7 +470,7 @@ theorem semilinearFlow_comp {A : ℝ → (X →L[ℝ] X)} {f : ℝ → X → X} 
   ((isSemilinearODESolOnIciOne_semilinearFlow hA hε hf hs x).eq_semilinearFlow
     hA hε hf ht hr).symm
 
-/-- Variation-of-constants formula `\eqref{def-phi}` for `t, s ≥ 1`. -/
+/-- Variation-of-constants formula Eq. (5.17) for `t, s ≥ 1`. -/
 theorem semilinearFlow_eq_duhamel {A : ℝ → (X →L[ℝ] X)} {f : ℝ → X → X} {ε η L : ℝ}
     (hA : ContinuousOn A (Ici 1)) (hε : 0 ≤ ε) (hf : IsContPolyC11Perturbation ε η L f)
     {t s : ℝ} (ht : 1 ≤ t) (hs : 1 ≤ s) (x : X) :
@@ -609,7 +609,7 @@ private lemma contLinearEvol_add_eq_duhamel {A D : ℝ → (X →L[ℝ] X)}
     ContinuousLinearMap.comp_id] at hint
   exact eq_add_of_sub_eq' hint.symm
 
-/-- Variation-of-constants equation `\eqref{dphi}` for the variational propagator `Φ(t, s; x)`. -/
+/-- Variation-of-constants equation Eq. (5.19) for the variational propagator `Φ(t, s; x)`. -/
 theorem semilinearVarOp_eq_duhamel {A : ℝ → (X →L[ℝ] X)} {f : ℝ → X → X} {ε η L : ℝ}
     (hA : ContinuousOn A (Ici 1)) (hε : 0 ≤ ε) (hf : IsContPolyC11Perturbation ε η L f)
     {t s : ℝ} (ht : 1 ≤ t) (hs : 1 ≤ s) (x : X) :
@@ -669,7 +669,7 @@ private lemma varEvol_sub_norm_le_on_Icc {A D₁ D₂ : ℝ → (X →L[ℝ] X)}
   exact (norm_add_le _ _).trans (add_le_add ((opNorm_comp₃_le _ _ _).trans (hdiff τ hτ r hrm))
     ((opNorm_comp₃_le _ _ _).trans (mul_le_mul_of_nonneg_right (hTD₁ τ hτ r hrm) (norm_nonneg _))))
 
-/-- Spatial Fréchet derivative of the semilinear flow (`\eqref{dphi}`). -/
+/-- Spatial Fréchet derivative of the semilinear flow (Eq. (5.19)). -/
 theorem hasFDerivAt_semilinearFlow {A : ℝ → (X →L[ℝ] X)} {f : ℝ → X → X} {ε η L : ℝ}
     (hA : ContinuousOn A (Ici 1)) (hε : 0 ≤ ε) (hf : IsContPolyC11Perturbation ε η L f)
     {t s : ℝ} (ht : 1 ≤ t) (hs : 1 ≤ s) (x : X) :
@@ -1036,7 +1036,7 @@ section UnitIntervalBounds
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Explicit unit-interval derivative bound constant `M_hat` (`\eqref{910x}`, `\eqref{Dx-Inv}`). -/
+/-- Explicit unit-interval derivative bound constant `M_hat` (Eqs. (5.20), (5.24)). -/
 noncomputable def contFlowUnitBound (K a ε η : ℝ) : ℝ :=
   K * (2 : ℝ) ^ (a + ε) * Real.exp (K * η * (2 : ℝ) ^ (a + ε))
 
@@ -1047,7 +1047,7 @@ lemma contFlowUnitBound_def (K a ε η : ℝ) :
 lemma contFlowUnitBound_pos {K : ℝ} (hK : 0 < K) (a ε η : ℝ) : 0 < contFlowUnitBound K a ε η := by
   rw [contFlowUnitBound_def]; positivity
 
-/-- Explicit unit-interval derivative-Lipschitz constant `M_check` (`\eqref{Df-Df}`). -/
+/-- Explicit unit-interval derivative-Lipschitz constant `M_check` (Eq. (5.22)). -/
 noncomputable def contFlowDerivLipConst (K a ε η L : ℝ) : ℝ :=
   K * L * (2 : ℝ) ^ (a + ε) * (contFlowUnitBound K a ε η) ^ 2 *
     Real.exp (K * η * (2 : ℝ) ^ (a + ε))
@@ -1155,7 +1155,7 @@ private lemma norm_evol_mul_fderiv_on_unit {A P : ℝ → (X →L[ℝ] X)} {f : 
 
 variable [CompleteSpace X]
 
-/-- Unified two-sided unit-interval derivative bound (`\eqref{910x}` and `\eqref{Dx-Inv}`). -/
+/-- Unified two-sided unit-interval derivative bound (Eqs. (5.20) and (5.24)). -/
 theorem norm_fderiv_semilinearFlow_le_on_unit {A P : ℝ → (X →L[ℝ] X)} {f : ℝ → X → X}
     {K a lam ε η L : ℝ} (hA : ContinuousOn A (Ici 1))
     (hdich : HasContNonunifStrongPolyDichotomyWith A P K a lam ε)
@@ -1191,7 +1191,7 @@ theorem norm_semilinearFlow_sub_le_on_unit {A P : ℝ → (X →L[ℝ] X)} {f : 
     (fun z _ ↦ norm_fderiv_semilinearFlow_le_on_unit hA hdich hf n ht hs z)
     (mem_univ y) (mem_univ x)
 
-/-- Unit-interval linear growth bound `\eqref{bx1}`: `‖φ(t, s; x)‖ ≤ M_hat * n ^ ε * ‖x‖`. -/
+/-- Unit-interval linear growth bound Eq. (5.25): `‖φ(t, s; x)‖ ≤ M_hat * n ^ ε * ‖x‖`. -/
 theorem norm_semilinearFlow_le_on_unit {A P : ℝ → (X →L[ℝ] X)} {f : ℝ → X → X}
     {K a lam ε η L : ℝ} (hA : ContinuousOn A (Ici 1))
     (hdich : HasContNonunifStrongPolyDichotomyWith A P K a lam ε)
@@ -1203,7 +1203,7 @@ theorem norm_semilinearFlow_le_on_unit {A P : ℝ → (X →L[ℝ] X)} {f : ℝ 
   simpa only [semilinearFlow_zero hA hε hf (hn1.trans ht.1) (hn1.trans hs.1), sub_zero] using
     norm_semilinearFlow_sub_le_on_unit hA hdich hf n ht hs x 0
 
-/-- Derivative Lipschitz bound `\eqref{Df-Df}` on `[n, n + 1]`. -/
+/-- Derivative Lipschitz bound Eq. (5.22) on `[n, n + 1]`. -/
 theorem norm_fderiv_semilinearFlow_sub_le_on_unit {A P : ℝ → (X →L[ℝ] X)} {f : ℝ → X → X}
     {K a lam ε η L : ℝ} (hA : ContinuousOn A (Ici 1))
     (hdich : HasContNonunifStrongPolyDichotomyWith A P K a lam ε)
@@ -1247,7 +1247,7 @@ theorem norm_fderiv_semilinearFlow_sub_le_on_unit {A P : ℝ → (X →L[ℝ] X)
     _ = contFlowDerivLipConst K a ε η L * ‖x - y‖ := by
         dsimp only [C₀, M]; rw [contFlowDerivLipConst_def, mul_one]; ring
 
-/-- Integral formula `\eqref{Dfm}` for the Fréchet derivative of `contTimeOnePerturbation A f n`. -/
+/-- Integral formula Eq. (5.21) for the Fréchet derivative of `contTimeOnePerturbation A f n`. -/
 theorem fderiv_contTimeOnePerturbation_eq_integral {A : ℝ → (X →L[ℝ] X)} {f : ℝ → X → X}
     {ε η L : ℝ} (hA : ContinuousOn A (Ici 1)) (hε : 0 ≤ ε)
     (hf : IsContPolyC11Perturbation ε η L f) (n : ℕ+) (x : X) :

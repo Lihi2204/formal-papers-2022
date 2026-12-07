@@ -24,9 +24,9 @@ sources:
     url: "https://arxiv.org/abs/2209.08507"
     source_category: "arxiv"
     arxiv: "2209.08507"
-    submitted_date: "2024-03-01"
+    arxiv_version: "v1"
     doi: "10.1016/j.disc.2023.113825"
-    venue: "Discrete Mathematics (Rank #107)"
+    venue: "Discrete Mathematics"
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"

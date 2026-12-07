@@ -56,12 +56,12 @@ continuity, and the exact Fréchet gradient `relaxedEnergy1DGrad`.
 ## Source correspondence
 
 Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`, Section 5):
-* `\eqref{ConvEnv1}`--`\eqref{ConstructionConvexEnvelopeDifferentiable}` (lines 478--499):
+* Eqs. (5.6)--(5.9) and (SG) (lines 478--499):
   `IsSubgradientTuple`, `condensedEnergy_caratheodory_subdifferential`,
   `convexEnvelopeOf_eq_of_isSubgradientTuple`, `convexEnvelopeOf_eq_taylor_of_isSubgradientTuple`.
 * Supporting curves and triples (lines 507--556): `alphaMin`--`betaInfty` and supporting-plane
   identities.
-* `\label{thm:RelaxationSmallb}` regions and candidate formula/gradient (lines 558--594):
+* Theorem 1 (Section 5) regions and candidate formula/gradient (lines 558--594):
   `relaxY1`--`relaxY4`, `relaxedEnergy1D`, `continuous_relaxedEnergy1D`, `relaxedEnergy1DGrad`,
   `hasGradientAt_relaxedEnergy1D_of_mem_strip`, `hasGradientAt_relaxedEnergy1D_of_lt`,
   `hasGradientAt_relaxedEnergy1D_of_gt`.
@@ -71,7 +71,7 @@ Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`, Section 5):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_11783.VariationalPlasticity
 
@@ -97,7 +97,7 @@ theorem isSubgradientTuple_def (f : EuclideanSpace ℝ (Fin 2) → ℝ) {q : ℕ
     IsSubgradientTuple f y v = ((∀ i : Fin q,
       v ∈ TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin 2)))
         (fun z ↦ (f z : EReal)) (y i)) ∧
-      ∀ i j : Fin q, f (y i) - ⟪v, y i⟫_ℝ = f (y j) - ⟪v, y j⟫_ℝ) := rfl
+      ∀ i j : Fin q, f (y i) - ⟪v, y i⟫_ℝ = f (y j) - ⟪v, y j⟫_ℝ) := by rfl
 
 @[simp, grind =] theorem isSubgradientTuple_iff {f : EuclideanSpace ℝ (Fin 2) → ℝ} {q : ℕ}
     {y : Fin q → EuclideanSpace ℝ (Fin 2)} {v : EuclideanSpace ℝ (Fin 2)} :
@@ -238,87 +238,89 @@ section SupportingCurves
 noncomputable def alphaMin (y_min b sgn s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   pair (y_min + s) (sgn * √b * s)
 theorem alphaMin_def (y_min b sgn s : ℝ) :
-    alphaMin y_min b sgn s = pair (y_min + s) (sgn * √b * s) := rfl
+    alphaMin y_min b sgn s = pair (y_min + s) (sgn * √b * s) := by rfl
 @[simp, grind =] theorem alphaMin_apply_zero (y_min b sgn s : ℝ) :
-    alphaMin y_min b sgn s 0 = y_min + s := rfl
+    alphaMin y_min b sgn s 0 = y_min + s := by simp [alphaMin_def]
 @[simp, grind =] theorem alphaMin_apply_one (y_min b sgn s : ℝ) :
-    alphaMin y_min b sgn s 1 = sgn * √b * s := rfl
+    alphaMin y_min b sgn s 1 = sgn * √b * s := by simp [alphaMin_def]
 
 /-- Outer-boundary partner `β_min^±(s) = (y_min, sgn * ((b + 1) / √b) * s)` on `∂Ỹ`. -/
 noncomputable def betaMin (y_min b sgn s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   pair y_min (sgn * ((b + 1) / √b) * s)
 theorem betaMin_def (y_min b sgn s : ℝ) :
-    betaMin y_min b sgn s = pair y_min (sgn * ((b + 1) / √b) * s) := rfl
+    betaMin y_min b sgn s = pair y_min (sgn * ((b + 1) / √b) * s) := by rfl
 @[simp, grind =] theorem betaMin_apply_zero (y_min b sgn s : ℝ) :
-    betaMin y_min b sgn s 0 = y_min := rfl
+    betaMin y_min b sgn s 0 = y_min := by simp [betaMin_def]
 @[simp, grind =] theorem betaMin_apply_one (y_min b sgn s : ℝ) :
-    betaMin y_min b sgn s 1 = sgn * ((b + 1) / √b) * s := rfl
+    betaMin y_min b sgn s 1 = sgn * ((b + 1) / √b) * s := by simp [betaMin_def]
 
 /-- Upper-branch supporting curve `α_max^±(s) = (y_max - s, sgn * √b * s)` in `Y₀`. -/
 noncomputable def alphaMax (y_max b sgn s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   pair (y_max - s) (sgn * √b * s)
 theorem alphaMax_def (y_max b sgn s : ℝ) :
-    alphaMax y_max b sgn s = pair (y_max - s) (sgn * √b * s) := rfl
+    alphaMax y_max b sgn s = pair (y_max - s) (sgn * √b * s) := by rfl
 @[simp, grind =] theorem alphaMax_apply_zero (y_max b sgn s : ℝ) :
-    alphaMax y_max b sgn s 0 = y_max - s := rfl
+    alphaMax y_max b sgn s 0 = y_max - s := by simp [alphaMax_def]
 @[simp, grind =] theorem alphaMax_apply_one (y_max b sgn s : ℝ) :
-    alphaMax y_max b sgn s 1 = sgn * √b * s := rfl
+    alphaMax y_max b sgn s 1 = sgn * √b * s := by simp [alphaMax_def]
 
 /-- Outer-boundary partner `β_max^±(s) = (y_max, sgn * ((b + 1) / √b) * s)` on `∂Ỹ`. -/
 noncomputable def betaMax (y_max b sgn s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   pair y_max (sgn * ((b + 1) / √b) * s)
 theorem betaMax_def (y_max b sgn s : ℝ) :
-    betaMax y_max b sgn s = pair y_max (sgn * ((b + 1) / √b) * s) := rfl
+    betaMax y_max b sgn s = pair y_max (sgn * ((b + 1) / √b) * s) := by rfl
 @[simp, grind =] theorem betaMax_apply_zero (y_max b sgn s : ℝ) :
-    betaMax y_max b sgn s 0 = y_max := rfl
+    betaMax y_max b sgn s 0 = y_max := by simp [betaMax_def]
 @[simp, grind =] theorem betaMax_apply_one (y_max b sgn s : ℝ) :
-    betaMax y_max b sgn s 1 = sgn * ((b + 1) / √b) * s := rfl
+    betaMax y_max b sgn s 1 = sgn * ((b + 1) / √b) * s := by simp [betaMax_def]
 
 /-- Intersection pinch vertex `y_*^± = (yMid, sgn * √b * halfWidth)` of `α_min^±` and `α_max^±`. -/
 noncomputable def yStar (y_min y_max b sgn : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   pair (yMid y_min y_max) (sgn * √b * halfWidth y_min y_max)
 theorem yStar_def (y_min y_max b sgn : ℝ) :
-    yStar y_min y_max b sgn = pair (yMid y_min y_max) (sgn * √b * halfWidth y_min y_max) := rfl
+    yStar y_min y_max b sgn = pair (yMid y_min y_max) (sgn * √b * halfWidth y_min y_max) := by rfl
 @[simp, grind =] theorem yStar_apply_zero (y_min y_max b sgn : ℝ) :
-    yStar y_min y_max b sgn 0 = yMid y_min y_max := rfl
+    yStar y_min y_max b sgn 0 = yMid y_min y_max := by simp [yStar_def]
 @[simp, grind =] theorem yStar_apply_one (y_min y_max b sgn : ℝ) :
-    yStar y_min y_max b sgn 1 = sgn * √b * halfWidth y_min y_max := rfl
+    yStar y_min y_max b sgn 1 = sgn * √b * halfWidth y_min y_max := by simp [yStar_def]
 
 /-- Left outer triangle vertex `y_{* min}^± = (y_min, sgn * ((b + 1) / √b) * halfWidth)`. -/
 noncomputable def yStarMin (y_min y_max b sgn : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   pair y_min (sgn * ((b + 1) / √b) * halfWidth y_min y_max)
 theorem yStarMin_def (y_min y_max b sgn : ℝ) :
-    yStarMin y_min y_max b sgn = pair y_min (sgn * ((b + 1) / √b) * halfWidth y_min y_max) := rfl
+    yStarMin y_min y_max b sgn = pair y_min (sgn * ((b + 1) / √b) * halfWidth y_min y_max) := by rfl
 @[simp, grind =] theorem yStarMin_apply_zero (y_min y_max b sgn : ℝ) :
-    yStarMin y_min y_max b sgn 0 = y_min := rfl
+    yStarMin y_min y_max b sgn 0 = y_min := by simp [yStarMin_def]
 @[simp, grind =] theorem yStarMin_apply_one (y_min y_max b sgn : ℝ) :
-    yStarMin y_min y_max b sgn 1 = sgn * ((b + 1) / √b) * halfWidth y_min y_max := rfl
+    yStarMin y_min y_max b sgn 1 = sgn * ((b + 1) / √b) * halfWidth y_min y_max := by
+  simp [yStarMin_def]
 
 /-- Right outer triangle vertex `y_{* max}^± = (y_max, sgn * ((b + 1) / √b) * halfWidth)`. -/
 noncomputable def yStarMax (y_min y_max b sgn : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   pair y_max (sgn * ((b + 1) / √b) * halfWidth y_min y_max)
 theorem yStarMax_def (y_min y_max b sgn : ℝ) :
-    yStarMax y_min y_max b sgn = pair y_max (sgn * ((b + 1) / √b) * halfWidth y_min y_max) := rfl
+    yStarMax y_min y_max b sgn = pair y_max (sgn * ((b + 1) / √b) * halfWidth y_min y_max) := by rfl
 @[simp, grind =] theorem yStarMax_apply_zero (y_min y_max b sgn : ℝ) :
-    yStarMax y_min y_max b sgn 0 = y_max := rfl
+    yStarMax y_min y_max b sgn 0 = y_max := by simp [yStarMax_def]
 @[simp, grind =] theorem yStarMax_apply_one (y_min y_max b sgn : ℝ) :
-    yStarMax y_min y_max b sgn 1 = sgn * ((b + 1) / √b) * halfWidth y_min y_max := rfl
+    yStarMax y_min y_max b sgn 1 = sgn * ((b + 1) / √b) * halfWidth y_min y_max := by
+  simp [yStarMax_def]
 
 /-- Left asymptotic boundary curve `α_∞^±(s) = (y_min, sgn * s)`. -/
 noncomputable def alphaInfty (y_min sgn s : ℝ) : EuclideanSpace ℝ (Fin 2) := pair y_min (sgn * s)
-theorem alphaInfty_def (y_min sgn s : ℝ) : alphaInfty y_min sgn s = pair y_min (sgn * s) := rfl
+theorem alphaInfty_def (y_min sgn s : ℝ) : alphaInfty y_min sgn s = pair y_min (sgn * s) := by rfl
 @[simp, grind =] theorem alphaInfty_apply_zero (y_min sgn s : ℝ) :
-    alphaInfty y_min sgn s 0 = y_min := rfl
+    alphaInfty y_min sgn s 0 = y_min := by simp [alphaInfty_def]
 @[simp, grind =] theorem alphaInfty_apply_one (y_min sgn s : ℝ) :
-    alphaInfty y_min sgn s 1 = sgn * s := rfl
+    alphaInfty y_min sgn s 1 = sgn * s := by simp [alphaInfty_def]
 
 /-- Right asymptotic boundary curve `β_∞^±(s) = (y_max, sgn * s)`. -/
 noncomputable def betaInfty (y_max sgn s : ℝ) : EuclideanSpace ℝ (Fin 2) := pair y_max (sgn * s)
-theorem betaInfty_def (y_max sgn s : ℝ) : betaInfty y_max sgn s = pair y_max (sgn * s) := rfl
+theorem betaInfty_def (y_max sgn s : ℝ) : betaInfty y_max sgn s = pair y_max (sgn * s) := by rfl
 @[simp, grind =] theorem betaInfty_apply_zero (y_max sgn s : ℝ) :
-    betaInfty y_max sgn s 0 = y_max := rfl
+    betaInfty y_max sgn s 0 = y_max := by simp [betaInfty_def]
 @[simp, grind =] theorem betaInfty_apply_one (y_max sgn s : ℝ) :
-    betaInfty y_max sgn s 1 = sgn * s := rfl
+    betaInfty y_max sgn s 1 = sgn * s := by simp [betaInfty_def]
 
 theorem alphaMin_halfWidth (y_min y_max b sgn : ℝ) :
     alphaMin y_min b sgn (halfWidth y_min y_max) = yStar y_min y_max b sgn := by
@@ -327,9 +329,9 @@ theorem alphaMax_halfWidth (y_min y_max b sgn : ℝ) :
     alphaMax y_max b sgn (halfWidth y_min y_max) = yStar y_min y_max b sgn := by
   ext i; fin_cases i <;> simp [yMid_def, halfWidth_def]; ring
 theorem betaMin_halfWidth (y_min y_max b sgn : ℝ) :
-    betaMin y_min b sgn (halfWidth y_min y_max) = yStarMin y_min y_max b sgn := rfl
+    betaMin y_min b sgn (halfWidth y_min y_max) = yStarMin y_min y_max b sgn := by rfl
 theorem betaMax_halfWidth (y_min y_max b sgn : ℝ) :
-    betaMax y_max b sgn (halfWidth y_min y_max) = yStarMax y_min y_max b sgn := rfl
+    betaMax y_max b sgn (halfWidth y_min y_max) = yStarMax y_min y_max b sgn := by rfl
 
 private lemma condensedEnergy_beta_eq_taylor_alpha_aux {y_bd σ b sgn s : ℝ} {r : ℝ → ℝ}
     (hb : 0 < b) (hσ : σ ∈ ({-1, 1} : Set ℝ)) (hsgn : sgn ∈ ({-1, 1} : Set ℝ)) (hs : 0 ≤ s)
@@ -498,7 +500,7 @@ section FiveRegions
 def relaxY1 (y_min y_max b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {y | |y 1| < rZero y_min y_max b (y 0)}
 theorem relaxY1_def (y_min y_max b : ℝ) :
-    relaxY1 y_min y_max b = {y : EuclideanSpace ℝ (Fin 2) | |y 1| < rZero y_min y_max b (y 0)} :=
+    relaxY1 y_min y_max b = {y : EuclideanSpace ℝ (Fin 2) | |y 1| < rZero y_min y_max b (y 0)} := by
   rfl
 @[simp, grind =] theorem mem_relaxY1_iff {y_min y_max b : ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ relaxY1 y_min y_max b ↔ |y 1| < rZero y_min y_max b (y 0) := Iff.rfl
@@ -511,7 +513,7 @@ def relaxY2 (y_min y_max b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
 theorem relaxY2_def (y_min y_max b : ℝ) :
     relaxY2 y_min y_max b = {y : EuclideanSpace ℝ (Fin 2) | y 0 ∈ Ioo y_min y_max ∧
       rZero y_min y_max b (y 0) ≤ |y 1| ∧
-      |y 1| < (b + 1) / √b * halfWidth y_min y_max - rZero y_min y_max b (y 0) / b} := rfl
+      |y 1| < (b + 1) / √b * halfWidth y_min y_max - rZero y_min y_max b (y 0) / b} := by rfl
 @[simp, grind =] theorem mem_relaxY2_iff {y_min y_max b : ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ relaxY2 y_min y_max b ↔ y 0 ∈ Ioo y_min y_max ∧ rZero y_min y_max b (y 0) ≤ |y 1| ∧
       |y 1| < (b + 1) / √b * halfWidth y_min y_max - rZero y_min y_max b (y 0) / b := Iff.rfl
@@ -526,7 +528,7 @@ def relaxY3 (y_min y_max b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
 theorem relaxY3_def (y_min y_max b : ℝ) :
     relaxY3 y_min y_max b = {y : EuclideanSpace ℝ (Fin 2) | y 0 ∈ Ioo y_min y_max ∧
       (b + 1) / √b * halfWidth y_min y_max - rZero y_min y_max b (y 0) / b ≤ |y 1| ∧
-      |y 1| ≤ (b + 1) / √b * halfWidth y_min y_max} := rfl
+      |y 1| ≤ (b + 1) / √b * halfWidth y_min y_max} := by rfl
 @[simp, grind =] theorem mem_relaxY3_iff {y_min y_max b : ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ relaxY3 y_min y_max b ↔ y 0 ∈ Ioo y_min y_max ∧
       (b + 1) / √b * halfWidth y_min y_max - rZero y_min y_max b (y 0) / b ≤ |y 1| ∧
@@ -538,7 +540,7 @@ def relaxY4 (y_min y_max b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {y | y 0 ∈ Ioo y_min y_max ∧ (b + 1) / √b * halfWidth y_min y_max < |y 1|}
 theorem relaxY4_def (y_min y_max b : ℝ) :
     relaxY4 y_min y_max b = {y : EuclideanSpace ℝ (Fin 2) |
-      y 0 ∈ Ioo y_min y_max ∧ (b + 1) / √b * halfWidth y_min y_max < |y 1|} := rfl
+      y 0 ∈ Ioo y_min y_max ∧ (b + 1) / √b * halfWidth y_min y_max < |y 1|} := by rfl
 @[simp, grind =] theorem mem_relaxY4_iff {y_min y_max b : ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ relaxY4 y_min y_max b ↔
       y 0 ∈ Ioo y_min y_max ∧ (b + 1) / √b * halfWidth y_min y_max < |y 1| := Iff.rfl
@@ -669,7 +671,7 @@ theorem relaxY1_subset_regionY0 {y_min y_max b : ℝ} {r : ℝ → ℝ} (hymm : 
     (hb : 0 < b) (hr : IsAdmissibleDissipation y_min y_max r)
     (hsmall : ConditionSmallb y_min y_max b r) :
     relaxY1 y_min y_max b ⊆ regionY0 y_min y_max r := fun y hy ↦
-  ⟨mem_relaxY1_imp_mem_Ioo hymm.le hy,
+  mem_regionY0_iff.mpr ⟨mem_relaxY1_imp_mem_Ioo hymm.le hy,
     hy.trans_le (rZero_le_of_conditionSmallb hymm hb hr hsmall (y 0))⟩
 
 end FiveRegions
@@ -705,7 +707,7 @@ theorem relaxedEnergy1D_def (y_min y_max b : ℝ) (y : EuclideanSpace ℝ (Fin 2
           (1 / 2 : ℝ) * (b / (b + 1)) *
             (|y 1| - (b + 1) / √b * halfWidth y_min y_max + rZero y_min y_max b (y 0) / b) ^ 2
       else (1 / 2 : ℝ) * y 0 ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * y 1 ^ 2 +
-        (1 / 2 : ℝ) * (y 0 - y_min) * (y_max - y 0) := rfl
+        (1 / 2 : ℝ) * (y 0 - y_min) * (y_max - y 0) := by rfl
 
 theorem relaxedEnergy1D_eq_of_mem_tildeY {y_min y_max b : ℝ} {y : EuclideanSpace ℝ (Fin 2)}
     (hy : y ∈ tildeY y_min y_max) :
@@ -833,7 +835,7 @@ theorem relaxedEnergy1D_eq_quad_of_mem_relaxY4 {y_min y_max b : ℝ} (hymm : y_m
 /-- Evenness of `relaxedEnergy1D` in the second coordinate `y₂`. -/
 theorem relaxedEnergy1D_pair_neg_right (y_min y_max b y₁ y₂ : ℝ) :
     relaxedEnergy1D y_min y_max b (pair y₁ (-y₂)) = relaxedEnergy1D y_min y_max b (pair y₁ y₂) := by
-  simp only [relaxedEnergy1D_def, pair_apply_zero, pair_apply_one, abs_neg, neg_sq]; rfl
+  simp only [relaxedEnergy1D_def, pair_apply_zero, pair_apply_one, abs_neg, neg_sq]
 
 private lemma relaxedEnergy1D_eq_global_max {y_min y_max b : ℝ} (hymm : y_min < y_max)
     (hb : 0 < b) (y : EuclideanSpace ℝ (Fin 2)) :
@@ -937,7 +939,7 @@ theorem relaxedEnergy1DGrad_def (y_min y_max b : ℝ) (y : EuclideanSpace ℝ (F
           ((b / (b + 1)) * y 1 + Real.sign (y 1) * rZero y_min y_max b (y 0) / (b + 1))
       else if |y 1| ≤ (b + 1) / √b * halfWidth y_min y_max then
         pair (yMid y_min y_max) (Real.sign (y 1) * √b * halfWidth y_min y_max)
-      else pair (yMid y_min y_max) ((b / (b + 1)) * y 1) := rfl
+      else pair (yMid y_min y_max) ((b / (b + 1)) * y 1) := by rfl
 
 theorem relaxedEnergy1DGrad_eq_of_mem_tildeY {y_min y_max b : ℝ} {y : EuclideanSpace ℝ (Fin 2)}
     (hy : y ∈ tildeY y_min y_max) :
@@ -1433,16 +1435,19 @@ theorem hasGradientAt_relaxedEnergy1D_of_mem_strip {y_min y_max b : ℝ} (hymm :
         ⟨by simp [reflectFst]; linarith [hu0.2], by simp [reflectFst]; linarith [hu0.1]⟩
       have href_mid : reflectFst y_min y_max u 0 ≤ yMid y_min y_max := by
         simp [reflectFst, yMid_def] at hmid ⊢; linarith
-      have hg := hasGradientAt_relaxedEnergy1D_left_nonneg hymm hb href_mem href_mid hu1
+      have hu1' : 0 ≤ reflectFst y_min y_max u 1 := by simpa [reflectFst] using hu1
+      have hg := hasGradientAt_relaxedEnergy1D_left_nonneg hymm hb href_mem href_mid hu1'
       have hres := hasGradientAt_of_reflectFst hg
       rwa [relaxedEnergy1DGrad_reflectFst] at hres
   rcases le_total 0 (y 1) with hy1 | hy1
   · exact hnonneg y hy hy1
   · have heven : ∀ z, relaxedEnergy1D y_min y_max b (reflectSnd z) =
         relaxedEnergy1D y_min y_max b z := fun z ↦ by
-      have hz : reflectSnd z = pair (z 0) (-z 1) := rfl
+      have hz : reflectSnd z = pair (z 0) (-z 1) := by rfl
       rw [hz, relaxedEnergy1D_pair_neg_right, pair_coords_eq]
-    have hgrad := hnonneg (reflectSnd y) hy (neg_nonneg.mpr hy1)
+    have hy' : reflectSnd y 0 ∈ Ioo y_min y_max := by simpa [reflectSnd] using hy
+    have hy1' : 0 ≤ reflectSnd y 1 := by simpa [reflectSnd] using neg_nonneg.mpr hy1
+    have hgrad := hnonneg (reflectSnd y) hy' hy1'
     have hres := hasGradientAt_of_reflectSnd heven hgrad
     rwa [relaxedEnergy1DGrad_reflectSnd] at hres
 
@@ -1451,12 +1456,12 @@ theorem hasGradientAt_relaxedEnergy1D_of_mem_strip {y_min y_max b : ℝ} (hymm :
 theorem hasGradientAt_relaxedEnergy1D_of_lt {y_min y_max b : ℝ} {y : EuclideanSpace ℝ (Fin 2)}
     (hy : y 0 < y_min) :
     HasGradientAt (relaxedEnergy1D y_min y_max b) (relaxedEnergy1DGrad y_min y_max b y) y := by
-  rw [relaxedEnergy1DGrad_eq_of_mem_tildeY (Or.inl hy.le)]
+  rw [relaxedEnergy1DGrad_eq_of_mem_tildeY (mem_tildeY_iff.mpr (Or.inl hy.le))]
   have hev : relaxedEnergy1D y_min y_max b =ᶠ[𝓝 y]
       fun z ↦ (1 / 2 : ℝ) * z 0 ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * z 1 ^ 2 := by
     filter_upwards [(continuous_apply_fin2 0).continuousAt.eventually (eventually_lt_nhds hy)]
       with z hz
-    exact relaxedEnergy1D_eq_of_mem_tildeY (Or.inl hz.le)
+    exact relaxedEnergy1D_eq_of_mem_tildeY (mem_tildeY_iff.mpr (Or.inl hz.le))
   refine (hasGradientAt_of_quad_remainder (1 / 2) 0 ((1 / 2 : ℝ) * (b / (b + 1))) fun z ↦ by
     simp only [inner_fin2, PiLp.sub_apply, pair_apply_zero, pair_apply_one]; ring
     ).congr_of_eventuallyEq hev
@@ -1466,12 +1471,12 @@ theorem hasGradientAt_relaxedEnergy1D_of_lt {y_min y_max b : ℝ} {y : Euclidean
 theorem hasGradientAt_relaxedEnergy1D_of_gt {y_min y_max b : ℝ} {y : EuclideanSpace ℝ (Fin 2)}
     (hy : y_max < y 0) :
     HasGradientAt (relaxedEnergy1D y_min y_max b) (relaxedEnergy1DGrad y_min y_max b y) y := by
-  rw [relaxedEnergy1DGrad_eq_of_mem_tildeY (Or.inr hy.le)]
+  rw [relaxedEnergy1DGrad_eq_of_mem_tildeY (mem_tildeY_iff.mpr (Or.inr hy.le))]
   have hev : relaxedEnergy1D y_min y_max b =ᶠ[𝓝 y]
       fun z ↦ (1 / 2 : ℝ) * z 0 ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * z 1 ^ 2 := by
     filter_upwards [(continuous_apply_fin2 0).continuousAt.eventually (eventually_gt_nhds hy)]
       with z hz
-    exact relaxedEnergy1D_eq_of_mem_tildeY (Or.inr hz.le)
+    exact relaxedEnergy1D_eq_of_mem_tildeY (mem_tildeY_iff.mpr (Or.inr hz.le))
   refine (hasGradientAt_of_quad_remainder (1 / 2) 0 ((1 / 2 : ℝ) * (b / (b + 1))) fun z ↦ by
     simp only [inner_fin2, PiLp.sub_apply, pair_apply_zero, pair_apply_one]; ring
     ).congr_of_eventuallyEq hev

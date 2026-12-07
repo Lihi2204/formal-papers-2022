@@ -1,6 +1,8 @@
 # A family of non-Volterra quadratic operators corresponding to permutations
 
-Lean 4 formalization of U. U. Jamilov, *A family of non-Volterra quadratic operators corresponding to permutations*, *Communications in Mathematics* 31 (2023), Issue 1, pp. 31–44 (`arXiv:2210.05107v1`, DOI: https://doi.org/10.46298/cm.10135).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of U. U. Jamilov, *A family of non-Volterra quadratic operators corresponding to permutations*, *Communications in Mathematics* 31 (2023), Issue 1, pp. 31–44 (`arXiv:2210.05107v2`, DOI: https://doi.org/10.46298/cm.10135).
 
 ## Scope
 
@@ -30,11 +32,11 @@ Lean 4 formalization of U. U. Jamilov, *A family of non-Volterra quadratic opera
 
 ## Formalization Notes
 
-Source reference: U. U. Jamilov, *A family of non-Volterra quadratic operators corresponding to permutations*, *Communications in Mathematics* 31 (2023), Issue 1, pp. 31–44, `arXiv:2210.05107v1` (`CiM-647-Jamilov.tex`).
+Source reference: U. U. Jamilov, *A family of non-Volterra quadratic operators corresponding to permutations*, *Communications in Mathematics* 31 (2023), Issue 1, pp. 31–44, `arXiv:2210.05107v2` (`CiM-647-Jamilov.tex`).
 
 Two minor boundary/domain omissions were encountered in Proposition 3.3 and Corollary 3.4, together with three implicit domain conventions in Section 2 and Theorems 3.1(iii) and 3.5(iii). Each is cleanly resolved and verified with formal counterexamples or sharpness lemmas, while all remaining results (including Theorem 3.5(i)–(ii),(iv) and the ergodicity corollary) hold without additional domain restriction.
 
-### 1. Proposition 3.3(ii): missing exclusion $\alpha \neq 1$ (`CiM-647-Jamilov.tex:306-309`, `arXiv:2210.05107v1`)
+### 1. Proposition 3.3(ii): missing exclusion $\alpha \neq 1$ (`CiM-647-Jamilov.tex:306-309`, `arXiv:2210.05107v2`)
 
 - **Compiled statement**: For $V_\alpha = \alpha V_1 + (1 - \alpha) V_2$ with $\alpha \in [0, 1]$ and $\pi \neq \mathrm{Id}$, Proposition 3.3(ii) states that $\mathrm{Fix}(V_\alpha) = X \cup \{\mathbf{e}_m\}$, where
   $$X = \left\{\mathbf{x} \in S^{m-1} : x_k = x_l \ \forall k, l \in \mathrm{supp}(\tau_i),\ i = 1, \dots, q,\ x_m = 1/2\right\}.$$
@@ -44,7 +46,7 @@ Two minor boundary/domain omissions were encountered in Proposition 3.3 and Coro
   - `Papers.arxiv_2210_05107.prop_proper_ii` establishes $\mathrm{Fix}(V_\alpha) = X \cup \{\mathbf{e}_m\}$ for all $\alpha \in [0, 1)$.
   - `Papers.arxiv_2210_05107.prop_proper_ii_alpha_one` establishes $\mathrm{Fix}(V_1) = \{\mathbf{x} \in S^{m-1} : x_m = 1/2\} \cup \{\mathbf{e}_m\}$ at $\alpha = 1$.
 
-### 2. Proposition 3.3(iii)–(iv) and Corollary 3.4: Lyapunov monotonicity requires $x_m \ge 1/2$ (`CiM-647-Jamilov.tex:310-312`, `388-395`, `arXiv:2210.05107v1`)
+### 2. Proposition 3.3(iii)–(iv) and Corollary 3.4: Lyapunov monotonicity requires $x_m \ge 1/2$ (`CiM-647-Jamilov.tex:310-312`, `388-395`, `arXiv:2210.05107v2`)
 
 - **Compiled statements**: Proposition 3.3(iii)–(iv) state that $\varphi_i(\mathbf{x}) = \sum_{k \in \mathrm{supp}(\tau_i)} x_k$ and $\phi_k(\mathbf{x}) = x_k$ ($k \notin \mathrm{supp}(\pi)$) are Lyapunov functions for $V_\alpha$, and Corollary 3.4 extends this to all nonnegative linear combinations $\phi = \sum \gamma_r \phi_r$ and $\varphi = \sum \beta_i \varphi_i$. In Section 2 (`CiM-647-Jamilov.tex:173-177`), a Lyapunov function for $V$ is defined globally on $S^{m-1}$ by requiring either $\varphi(V(\mathbf{x})) \ge \varphi(\mathbf{x})$ for all $\mathbf{x} \in S^{m-1}$ or $\varphi(V(\mathbf{x})) \le \varphi(\mathbf{x})$ for all $\mathbf{x} \in S^{m-1}$.
 - **Note**: For every $\mathbf{x} \in S^{m-1}$, one has $\varphi_i(V_\alpha(\mathbf{x})) = 2 x_m \varphi_i(\mathbf{x})$ and $\phi_k(V_\alpha(\mathbf{x})) = 2 x_m \phi_k(\mathbf{x})$. Thus each functional strictly decreases whenever $x_m < 1/2$ (and the functional is positive) and strictly increases whenever $x_m > 1/2$. As a result, none of $\varphi_i$, $\phi_k$, or their positively weighted combinations is a Lyapunov function on all of $S^{m-1}$, nor even on $\mathrm{int}\,S^{m-1}$. In the proof (`CiM-647-Jamilov.tex:368-369`), the author passes to $x_m \ge 1/2$ because $f(x_m) \ge 1/2$ after one iteration.
@@ -59,7 +61,7 @@ Two minor boundary/domain omissions were encountered in Proposition 3.3 and Coro
   - `Papers.arxiv_2210_05107.cor_lyapunov_fixedComb_upperSimplex`
   - `Papers.arxiv_2210_05107.cor_lyapunov_cycleComb_upperSimplex`
 
-### 3. Section 2 and Theorems 3.1(iii), 3.5(iii): implicit domain hypotheses (`CiM-647-Jamilov.tex:79, 98-103, 214-237, 400-408`, `arXiv:2210.05107v1`)
+### 3. Section 2 and Theorems 3.1(iii), 3.5(iii): implicit domain hypotheses (`CiM-647-Jamilov.tex:79, 98-103, 214-237, 400-408`, `arXiv:2210.05107v2`)
 
 - **Non-Volterra dimension guard ($m \ge 2$, i.e., `NeZero n`)**: The paper writes $E_{m-1} = \{1, \dots, m - 1\}$ (`CiM-647-Jamilov.tex:198, 219`), implicitly assuming $m \ge 2$ (`n ≥ 1` in `Fin (n + 1)`). When $m = 1$ ($n = 0$), every cubic tensor on `Fin 1` is vacuously Volterra (`IsVolterraCubic`). Accordingly, `Papers.arxiv_2210_05107.not_isVolterraCubic_convexPermQSO` and `Papers.arxiv_2210_05107.not_isVolterraCubic_permQSO` carry `[NeZero n]`, and `Papers.arxiv_2210_05107.isVolterraCubic_convexPermQSO_zero` proves that at $n = 0$ `IsVolterraCubic` indeed holds.
 - **Exclusion of $\Gamma$ in Theorems 3.1(iii) and 3.5(iii) (`CiM-647-Jamilov.tex:235, 405`)**: While parts (i) of Theorems 3.1 and 3.5 establish $\omega_{V_\pi}(\mathbf{x}^{(0)}) = \omega_{V_0}(\mathbf{x}^{(0)}) = \{\mathbf{e}_m\}$ for $\mathbf{x}^{(0)} \in \Gamma$ and parts (ii) and (iv) explicitly assume $\mathbf{x}^{(0)} \in S^{m-1} \setminus \Gamma$, the literal statements of Theorems 3.1(iii) and 3.5(iii) omit $\mathbf{x}^{(0)} \in S^{m-1} \setminus \Gamma$ even though $(\mathbf{x}_\xi^r)_m = 1/2 \neq 1 = (\mathbf{e}_m)_m$. Both `Papers.arxiv_2210_05107.thm_pertr_iii` and `Papers.arxiv_2210_05107.thm_pertrcc_iii` therefore include `x ∈ simplex (Fin (n + 1)) \ gammaSet n`, and `Papers.arxiv_2210_05107.thm_pertr_iii_counterexample_gammaSet` confirms the necessity of excluding $\Gamma$ on $S^2$ (`Fin 3`) at $\mathbf{x} = (1, 0, 0) \in \Gamma$.
@@ -70,7 +72,7 @@ Two minor boundary/domain omissions were encountered in Proposition 3.3 and Coro
 - **Title**: *A family of non-Volterra quadratic operators corresponding to permutations*
 - **Author(s)**: U. U. Jamilov
 - **Copyright**: Copyright © 2022 U. U. Jamilov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.05107 (`arXiv:2210.05107v1`); DOI: https://doi.org/10.46298/cm.10135; Communications in Mathematics, Volume 31 (2023), Issue 1 (October 18, 2022) cm:10135
+- **Source**: https://arxiv.org/abs/2210.05107 (`arXiv:2210.05107v2`); DOI: https://doi.org/10.46298/cm.10135; Communications in Mathematics, Volume 31 (2023), Issue 1 (October 18, 2022) cm:10135
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

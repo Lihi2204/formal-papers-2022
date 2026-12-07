@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,16 +18,17 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 
 /-!
 # Linear Degeneracy at Boundary Chemical Eigenvalues and Section 3 Witnesses
 
 Formalization of linear degeneracy for the boundary chemical eigenvalues `Λ = 0` and `Λ = 1`
-(Corollary ) together with intended-domain eigenpair witnesses and
+(Corollary 2) together with intended-domain eigenpair witnesses and
 statement-discrepancy counterexamples from Section 3 of A. C. Alvarez,
 J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical modeling*
-(`arXiv:2207.05625v1`), proved under standard Lean axioms.
+(`arXiv:2207.05625v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,23 +50,23 @@ J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical model
 
 ## Source correspondence
 
-- Corollary  (`Surfacecomplexx1.tex`, lines 577–581):
+- Corollary 2 (`Surfacecomplexx1.tex`, lines 577–581):
   `linearlyDegenerate_zero_eigenvalue_of_conserved_water`,
   `linearlyDegenerate_one_eigenvalue_of_conserved_oil`,
   `exists_nontrivial_chemical_eigenpair`,
   `exists_not_linearlyDegenerate_zero_without_tracer`.
-- Proposition  eigenvector formulas `\eqref{eigeqs2a}` and
-  `\eqref{eiget1a}`–`\eqref{eiget1a2}` (`Surfacecomplexx1.tex`, lines 318–323, 532–559):
+- Proposition 1 eigenvector formulas Eq. (21) and
+  Eqs. (42)–(47) (`Surfacecomplexx1.tex`, lines 318–323, 532–559):
   `exists_paper_eigenvector_lift_mismatch`.
 
 ## Formalization Notes
 
-- Corollary  (`Surfacecomplexx1.tex`, lines 577–581) omits the conserved
+- Corollary 2 (`Surfacecomplexx1.tex`, lines 577–581) omits the conserved
   phase-tracer and stationary rock-adsorption hypotheses needed for `Λ = 0` or `Λ = 1` to force
   linear degeneracy (`exists_not_linearlyDegenerate_zero_without_tracer`);
   `linearlyDegenerate_zero_eigenvalue_of_conserved_water` and
   `linearlyDegenerate_one_eigenvalue_of_conserved_oil` establish the sharp repaired statements.
-- Proposition  (`\eqref{eigeqs2a}`, `\eqref{eiget1a}`–`\eqref{eiget1a2}`) omits
+- Proposition 1 (Eq. (21), Eqs. (42)–(47)) omits
   the row-elimination pullback on left eigenvectors and swaps/unpivots the right-lift coordinates;
   `exists_paper_eigenvector_lift_mismatch` refutes both literal expressions on `StateSpace 1`.
 -/
@@ -290,12 +291,22 @@ private lemma ce_reducedBlock_zero :
 eigenvector `v ≠ 0` (`v 0 = 1`) with `reducedBlockMatrix *ᵥ v = 0` and
 `pencilMatrix *ᵥ (rightLiftMatrix *ᵥ v) = 0` at `Λ = 0`, linear degeneracy of
 `chemicalSpeed · · · 0` along the lifted eigenvector, and `reducedBlockMatrix *ᵥ v ≠ 0` at
-`Λ = 1`. -/
+`Λ = 1`, under full smoothness and nondegenerate pivot hypotheses. -/
 theorem exists_nontrivial_chemical_eigenpair :
     ∃ (rw ro rr : EuclideanSpace ℝ (Fin 1) → Fin 3 → ℝ)
       (f : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ)
       (s : ℝ) (y : EuclideanSpace ℝ (Fin 1)) (u : ℝ) (v : Fin 1 → ℝ),
+      0 < s ∧ s < 1 ∧ 0 < u ∧
+      Differentiable ℝ (Function.uncurry f) ∧
+      (∀ j, Differentiable ℝ (fun z ↦ rw z j) ∧ Differentiable ℝ (fun z ↦ ro z j) ∧
+        Differentiable ℝ (fun z ↦ rr z j)) ∧
+      rhoJump rw ro y 0 ≠ 0 ∧ elimNu rw ro y (Fin.last 2) ≠ 0 ∧
+      xi1 1 f s y u (chemicalSpeed 1 f s y u 0) ≠ 0 ∧
+      chemMatB 1 rw ro y ≠ 0 ∧
+      DifferentiableAt ℝ
+        (fun p : StateSpace 1 ↦ chemicalSpeed 1 f p.1 p.2.1 p.2.2 0) (s, y, u) ∧
       v 0 = 1 ∧ v ≠ 0 ∧
+      (chemMatA 1 rw ro y - (0 : ℝ) • chemMatB 1 rw ro y) *ᵥ v = 0 ∧
       reducedBlockMatrix 1 rw ro rr f s y u (chemicalSpeed 1 f s y u 0) *ᵥ v = 0 ∧
       pencilMatrix 1 rw ro rr f s y u (chemicalSpeed 1 f s y u 0) *ᵥ
         (rightLiftMatrix 1 rw ro rr f s y u (chemicalSpeed 1 f s y u 0) *ᵥ v) = 0 ∧
@@ -309,6 +320,23 @@ theorem exists_nontrivial_chemical_eigenpair :
   let f : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ := fun t _ ↦ t ^ 2
   let s : ℝ := 1 / 2; let y : EuclideanSpace ℝ (Fin 1) := 0; let u : ℝ := 1
   let v : Fin 1 → ℝ := fun _ ↦ 1
+  have hf_diff : Differentiable ℝ (Function.uncurry f) := by
+    change Differentiable ℝ (fun q : ℝ × EuclideanSpace ℝ (Fin 1) ↦ q.1 ^ 2)
+    exact differentiable_fst.pow 2
+  have hdens_diff : ∀ j, Differentiable ℝ (fun z ↦ rw z j) ∧
+      Differentiable ℝ (fun z ↦ ro z j) ∧ Differentiable ℝ (fun z ↦ rr z j) := by
+    intro j
+    let proj₀ : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 1)
+    have hadd : Differentiable ℝ (fun z : EuclideanSpace ℝ (Fin 1) ↦ 1 + z.ofLp 0) :=
+      (differentiable_const (1 : ℝ)).fun_add proj₀.differentiable
+    refine ⟨?_, differentiable_const _, differentiable_const _⟩
+    revert j; rw [forall_fin_add_two]
+    refine ⟨by simp [rw], fun k ↦ ?_,
+      by simp only [rw, stateVec_last]; exact differentiable_const _⟩
+    rw [Subsingleton.elim k 0]
+    have h1 : (fun z ↦ rw z (0 : Fin 1).succ.castSucc) = fun z ↦ 1 + z.ofLp 0 := by
+      ext z; exact stateVec_middle 1 (fun k ↦ 1 + z.ofLp k) 0 0
+    rw [h1]; exact hadd
   have hρ : rhoJump rw ro y 0 ≠ 0 := by norm_num [rhoJump_def, rw, ro, y]
   have hν : elimNu rw ro y (Fin.last 2) ≠ 0 := by
     simp only [elimNu_def, rw, ro, y, stateVec_zero, stateVec_last]; norm_num
@@ -316,13 +344,40 @@ theorem exists_nontrivial_chemical_eigenpair :
     have hd : deriv (fun t : ℝ ↦ t ^ 2) s = 1 := by
       rw [(hasDerivAt_pow 2 s).deriv]; norm_num [s]
     simp only [xi1_def, chemicalSpeed_def, f]; rw [hd]; norm_num [s, u]
+  have hB_ne : chemMatB 1 rw ro y ≠ 0 := by
+    intro hB
+    have h0 := congrFun (congrFun hB 0) 0
+    have hrw1 : (fun z ↦ rw z (0 : Fin 1).succ.castSucc) = fun z ↦ 1 + z.ofLp 0 := by
+      ext z; exact stateVec_middle 1 (fun k ↦ 1 + z.ofLp k) 0 0
+    simp only [chemMatB_apply, elimVarsigma_def, elimVartheta_def, elimGamma_def, elimVarrho_def,
+      elimNu_def, rhoJump_def, hrw1] at h0
+    simp only [rw, ro, y, stateVec_zero, stateVec_last, stateVec_middle, fderiv_const_apply,
+      zero_apply] at h0
+    rw [fderiv_one_add_coord_zero] at h0
+    norm_num at h0
+  have hcs_diff : DifferentiableAt ℝ
+      (fun p : StateSpace 1 ↦ chemicalSpeed 1 f p.1 p.2.1 p.2.2 0) (s, y, u) := by
+    have heq : (fun p : StateSpace 1 ↦ chemicalSpeed 1 f p.1 p.2.1 p.2.2 0) =
+        fun p : StateSpace 1 ↦ p.2.2 * p.1 := by
+      ext p
+      simp only [chemicalSpeed_def, f, sub_zero, div_one]
+      by_cases hp : p.1 = 0
+      · simp [hp]
+      · field_simp [hp]
+    rw [heq]
+    exact (hasFDerivAt_state_u s y u).differentiableAt.mul differentiableAt_fst
+  have hchem0 : (chemMatA 1 rw ro y - (0 : ℝ) • chemMatB 1 rw ro y) *ᵥ v = 0 := by
+    ext l; fin_cases l
+    simp [mulVec, dotProduct, chemMatA_apply, elimVarsigma_def, elimVarrho_def, ro]
   have hred0 : reducedBlockMatrix 1 rw ro rr f s y u (chemicalSpeed 1 f s y u 0) *ᵥ v = 0 := by
     ext l; fin_cases l
     simp [mulVec, dotProduct, reducedBlockMatrix_apply, elimVartheta_def, elimVarsigma_def,
       elimTau_def, elimGamma_def, elimVarrho_def, elimPi_def, elimNu_def, xi2_def, xi3_def,
       chemicalSpeed_def, rw, ro, rr, f, s, y, u, v]
-  refine ⟨rw, ro, rr, f, s, y, u, v, rfl, fun hv ↦ by simpa [v] using congrFun hv 0,
-    hred0, pencilMatrix_mulVec_rightLiftMatrix_eq_zero hρ hν hξ hred0, ?_, ?_⟩
+  refine ⟨rw, ro, rr, f, s, y, u, v, by norm_num [s], by norm_num [s], one_pos,
+    hf_diff, hdens_diff, hρ, hν, hξ, hB_ne, hcs_diff,
+    rfl, fun hv ↦ by simpa [v] using congrFun hv 0,
+    hchem0, hred0, pencilMatrix_mulVec_rightLiftMatrix_eq_zero hρ hν hξ hred0, ?_, ?_⟩
   · intro hred1; have h0 := congrFun hred1 0; rw [mulVec, dotProduct, Fin.sum_univ_one] at h0
     simp only [reducedBlockMatrix_apply, elimVartheta_def, elimVarsigma_def, elimTau_def,
       elimGamma_def, elimVarrho_def, elimPi_def, elimNu_def, rhoJump_def, xi2_def, xi3_def,
@@ -341,12 +396,135 @@ theorem exists_nontrivial_chemical_eigenpair :
       ((differentiableAt_fst :
         DifferentiableAt ℝ (Prod.fst : ℝ × EuclideanSpace ℝ (Fin 1) → ℝ) (s, y)).pow 2) hpencil'
 
+private def ldRw (z : EuclideanSpace ℝ (Fin 1)) : Fin 3 → ℝ :=
+  stateVec 2 (fun k ↦ (3 / 2 : ℝ) * Real.exp (z.ofLp k)) (Real.exp (2 * z.ofLp 0))
+
+private def ldRo (z : EuclideanSpace ℝ (Fin 1)) : Fin 3 → ℝ :=
+  stateVec 1 (fun k ↦ Real.exp (z.ofLp k)) (Real.exp (2 * z.ofLp 0))
+
+private def ldFlow (t : ℝ) (z : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  ConservationLaw.quadraticBrooksCoreyFlow 1 (Real.exp (z.ofLp 0)) t
+
+private lemma fderiv_mul_exp_ld (a c : ℝ) (z : EuclideanSpace ℝ (Fin 1)) :
+    fderiv ℝ (fun w : EuclideanSpace ℝ (Fin 1) ↦ a * Real.exp (c * w.ofLp 0)) z
+        (EuclideanSpace.single 0 1) = a * c * Real.exp (c * z.ofLp 0) := by
+  let p₀ : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 1)
+  have hp : ∀ w : EuclideanSpace ℝ (Fin 1), (EuclideanSpace.proj (0 : Fin 1)) w = w.ofLp 0 :=
+    fun _ ↦ rfl
+  have hd : HasFDerivAt (fun w ↦ a * Real.exp (c * p₀ w))
+      ((a * c * Real.exp (c * z.ofLp 0)) • p₀) z :=
+    (((p₀.hasFDerivAt (x := z)).const_mul c).exp.const_mul a).congr_fderiv
+      (ContinuousLinearMap.ext fun v ↦ by simp only [smul_apply, smul_eq_mul, p₀, hp]; ring)
+  change fderiv ℝ (fun w ↦ a * Real.exp (c * p₀ w)) z (EuclideanSpace.single 0 1) = _
+  rw [hd.fderiv]; simp [p₀]
+
+private lemma ldRw_1_eq :
+    (fun w ↦ ldRw w (0 : Fin 1).succ.castSucc) =
+      fun w ↦ (3 / 2 : ℝ) * Real.exp (1 * w.ofLp 0) := by
+  ext w; rw [ldRw, stateVec_middle]; simp
+
+private lemma ldRw_2_eq :
+    (fun w ↦ ldRw w (Fin.last 2)) = fun w ↦ (1 : ℝ) * Real.exp (2 * w.ofLp 0) := by
+  ext w; rw [ldRw, show Fin.last 2 = Fin.last (1 + 1) from rfl, stateVec_last]; simp
+
+private lemma ldRo_1_eq :
+    (fun w ↦ ldRo w (0 : Fin 1).succ.castSucc) =
+      fun w ↦ (1 : ℝ) * Real.exp (1 * w.ofLp 0) := by
+  ext w; rw [ldRo, stateVec_middle]; simp
+
+private lemma ldRo_2_eq :
+    (fun w ↦ ldRo w (Fin.last 2)) = fun w ↦ (1 : ℝ) * Real.exp (2 * w.ofLp 0) := by
+  ext w; rw [ldRo, show Fin.last 2 = Fin.last (1 + 1) from rfl, stateVec_last]; simp
+
+private lemma ld_chemMatA_eq_zero (z : EuclideanSpace ℝ (Fin 1)) :
+    chemMatA (1 / 2) ldRw ldRo z = 0 := by
+  ext l r
+  rw [Subsingleton.elim l 0, Subsingleton.elim r 0]
+  have hro0 : (fun w ↦ ldRo w 0) = fun _ ↦ (1 : ℝ) := by ext w; simp [ldRo]
+  simp only [chemMatA_apply, elimVarsigma_def, elimVarrho_def, elimNu_def, rhoJump_def,
+    show Fin.last (1 + 1) = Fin.last 2 from rfl, hro0, ldRo_1_eq, ldRo_2_eq,
+    fderiv_const_apply, zero_apply, fderiv_mul_exp_ld, Matrix.zero_apply]
+  simp only [ldRw, ldRo, stateVec_zero, stateVec_middle,
+    show Fin.last 2 = Fin.last (1 + 1) from rfl, stateVec_last, one_mul]
+  ring
+
+private lemma ld_chemMatB_zero_zero (z : EuclideanSpace ℝ (Fin 1)) :
+    chemMatB (1 / 2) ldRw ldRo z 0 0 =
+      -(1 / 4 : ℝ) * Real.exp (1 * z.ofLp 0) * Real.exp (2 * z.ofLp 0) := by
+  have hrw0 : (fun w ↦ ldRw w 0) = fun _ ↦ (2 : ℝ) := by ext w; simp [ldRw]
+  have hA := congrFun (congrFun (ld_chemMatA_eq_zero z) 0) 0
+  rw [Matrix.zero_apply] at hA
+  rw [chemMatB_apply, mul_sub, ← chemMatA_apply, hA, zero_sub]
+  simp only [elimVartheta_def, elimGamma_def, elimNu_def, rhoJump_def,
+    show Fin.last (1 + 1) = Fin.last 2 from rfl, hrw0, ldRw_1_eq, ldRw_2_eq,
+    fderiv_const_apply, zero_apply, fderiv_mul_exp_ld]
+  simp only [ldRw, ldRo, stateVec_zero, stateVec_middle,
+    show Fin.last 2 = Fin.last (1 + 1) from rfl, stateVec_last, one_mul]
+  ring
+
+private lemma ld_chemMatB_ne_zero (z : EuclideanSpace ℝ (Fin 1)) :
+    chemMatB (1 / 2) ldRw ldRo z ≠ 0 := by
+  intro h
+  have h0 := congrFun (congrFun h 0) 0
+  rw [ld_chemMatB_zero_zero] at h0
+  exact mul_ne_zero (mul_ne_zero (by norm_num) (Real.exp_pos _).ne') (Real.exp_pos _).ne' h0
+
+private lemma ldFlow_differentiable : Differentiable ℝ (Function.uncurry ldFlow) := by
+  let ps : ℝ × EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ _
+  let py : ℝ × EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ :=
+    (EuclideanSpace.proj (0 : Fin 1)).comp (ContinuousLinearMap.snd ℝ ℝ _)
+  have heq : Function.uncurry ldFlow = fun q ↦
+      ps q ^ 2 * (ps q ^ 2 + (1 - ps q) ^ 2 * (Real.exp (py q))⁻¹)⁻¹ := by
+    ext ⟨t, z⟩
+    simp [ldFlow, ConservationLaw.quadraticBrooksCoreyFlow_def, div_eq_mul_inv, ps, py]
+  have hden : ∀ q, ps q ^ 2 + (1 - ps q) ^ 2 * (Real.exp (py q))⁻¹ ≠ 0 := fun q ↦ by
+    by_cases hq : ps q = 0
+    · simp [hq]
+    · exact ne_of_gt (add_pos_of_pos_of_nonneg (by positivity)
+        (mul_nonneg (sq_nonneg _) (inv_nonneg.2 (Real.exp_pos _).le)))
+  rw [heq]
+  exact (ps.differentiable.pow 2).mul (((ps.differentiable.pow 2).add
+    ((((differentiable_const 1).sub ps.differentiable).pow 2).mul
+      (py.differentiable.exp.fun_inv fun _ ↦ (Real.exp_pos _).ne'))).fun_inv hden)
+
+private lemma ldFlow_deriv_s_quarter :
+    deriv (fun t ↦ ldFlow t 0) (1 / 4) = 24 / 25 := by
+  have h0 : (fun t ↦ ldFlow t 0) = fun t ↦ t ^ 2 / (t ^ 2 + (1 - t) ^ 2) := by
+    ext t; simp [ldFlow, ConservationLaw.quadraticBrooksCoreyFlow_def]
+  have hden : ∀ t : ℝ, t ^ 2 + (1 - t) ^ 2 ≠ 0 := fun t ↦ by
+    nlinarith [sq_nonneg (t - 1 / 2)]
+  have hd : HasDerivAt (fun t : ℝ ↦ t ^ 2 / (t ^ 2 + (1 - t) ^ 2)) (24 / 25) (1 / 4) := by
+    have hnum := hasDerivAt_pow 2 (1 / 4 : ℝ)
+    have hd_sub : HasDerivAt (fun t : ℝ ↦ 1 - t) (-1) (1 / 4) := by
+      simpa using (hasDerivAt_const (1 / 4 : ℝ) (1 : ℝ)).fun_sub (hasDerivAt_id' (1 / 4 : ℝ))
+    have hden_d : HasDerivAt (fun t : ℝ ↦ t ^ 2 + (1 - t) ^ 2)
+        (2 * (1 / 4) + 2 * (1 - 1 / 4) * (-1)) (1 / 4) :=
+      (hnum.fun_add (hd_sub.fun_pow 2)).congr_deriv (by ring)
+    convert hnum.fun_div hden_d (hden (1 / 4)) using 1
+    norm_num
+  rw [h0, hd.deriv]
+
+private lemma ldFlow_fderiv_y_quarter :
+    fderiv ℝ (ldFlow (1 / 4)) 0 (EuclideanSpace.single 0 1) = 9 / 100 := by
+  let p₀ : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 1)
+  have hd1 := (((Real.hasDerivAt_exp (0 : ℝ)).fun_inv (Real.exp_pos 0).ne').const_mul
+    ((1 - (1 / 4 : ℝ)) ^ 2)).const_add ((1 / 4 : ℝ) ^ 2)
+  have hd2 := (hd1.fun_inv (by norm_num)).const_mul ((1 / 4 : ℝ) ^ 2)
+  have hf := hd2.comp_hasFDerivAt (0 : EuclideanSpace ℝ (Fin 1)) (p₀.hasFDerivAt (x := 0))
+  have heq : (fun y ↦ (1 / 4 : ℝ) ^ 2 *
+      ((1 / 4 : ℝ) ^ 2 + (1 - (1 / 4 : ℝ)) ^ 2 * (Real.exp y)⁻¹)⁻¹) ∘ p₀ = ldFlow (1 / 4) := by
+    ext z; simp [ldFlow, ConservationLaw.quadraticBrooksCoreyFlow_def, div_eq_mul_inv, p₀]
+  rw [← heq, hf.fderiv]
+  simp [p₀]
+  norm_num
+
 /-- Counterexample showing that the conserved-tracer hypothesis for linear degeneracy at `Λ = 0` is
 essential: with `0 < φ < 1`, interior saturation `s ∈ Set.Ioo 0 1`, positive Darcy velocity
 `0 < u`, compositional S-shaped fractional flow `IsParamSShapedFlow f sStar`, smooth densities,
-stationary rock adsorption, all species present in both water and oil, and a nondegenerate reduced
-chemical pencil (`chemMatB ≠ 0`) with isolated generalized eigenvalue `Λ = 0`, the lifted
-eigenvector `r` of `pencilMatrix` still yields `fderiv (chemicalSpeed · · · 0) (s, y, u) r ≠ 0`. -/
+stationary rock adsorption, all species strictly positive in both water and oil everywhere, and a
+globally nondegenerate reduced chemical pencil (`∀ z, chemMatB ≠ 0`) with global unique generalized
+eigenvalue `Λ = 0` everywhere in composition space, the lifted eigenvector `r` of `pencilMatrix`
+still yields `fderiv (chemicalSpeed · · · 0) (s, y, u) r ≠ 0`. -/
 theorem exists_not_linearlyDegenerate_zero_without_tracer :
     ∃ (φ : ℝ) (rw ro rr : EuclideanSpace ℝ (Fin 1) → Fin 3 → ℝ)
       (f : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ) (sStar : EuclideanSpace ℝ (Fin 1) → ℝ)
@@ -355,91 +533,129 @@ theorem exists_not_linearlyDegenerate_zero_without_tracer :
       Differentiable ℝ (Function.uncurry f) ∧
       (∀ j, Differentiable ℝ (fun z ↦ rw z j) ∧ Differentiable ℝ (fun z ↦ ro z j) ∧
         Differentiable ℝ (fun z ↦ rr z j)) ∧
-      (∀ j, rw y j ≠ 0 ∧ ro y j ≠ 0 ∧ rr y j = 0 ∧ fderiv ℝ (fun z ↦ rr z j) y = 0) ∧
-      chemMatB φ rw ro y ≠ 0 ∧ v ≠ 0 ∧
-      (chemMatA φ rw ro y - (0 : ℝ) • chemMatB φ rw ro y) *ᵥ v = 0 ∧
-      (∀ Λ : ℝ, Λ ≠ 0 → (chemMatA φ rw ro y - Λ • chemMatB φ rw ro y) *ᵥ v ≠ 0) ∧
+      (∀ z j, 0 < rw z j ∧ 0 < ro z j ∧ rr z j = 0 ∧ fderiv ℝ (fun w ↦ rr w j) z = 0) ∧
+      (∀ z, chemMatB φ rw ro z ≠ 0) ∧ v ≠ 0 ∧
+      (∀ z, (chemMatA φ rw ro z - (0 : ℝ) • chemMatB φ rw ro z) *ᵥ v = 0) ∧
+      (∀ z (Λ : ℝ), Λ ≠ 0 → (chemMatA φ rw ro z - Λ • chemMatB φ rw ro z) *ᵥ v ≠ 0) ∧
       r.2.1 = WithLp.toLp 2 v ∧ stateVec r.1 r.2.1 r.2.2 ≠ 0 ∧
       pencilMatrix φ rw ro rr f s y u (chemicalSpeed φ f s y u 0) *ᵥ
         stateVec r.1 r.2.1 r.2.2 = 0 ∧
       fderiv ℝ (fun p : StateSpace 1 ↦ chemicalSpeed φ f p.1 p.2.1 p.2.2 0) (s, y, u) r ≠ 0 := by
+  obtain ⟨sStar, hsStar, _⟩ :=
+    existsUnique_isParamSShapedFlow_quadraticBrooksCoreyFlow
+      (m := 1) (μw := fun _ ↦ (1 : ℝ)) (μo := fun z ↦ Real.exp (z.ofLp 0))
+      (fun _ ↦ zero_lt_one) (fun z ↦ Real.exp_pos (z.ofLp 0))
   let v : Fin 1 → ℝ := fun _ ↦ 1
-  let rVec := rightLiftMatrix (1 / 2) ceRw ceRo 0 ceFlow (1 / 4) 0 1
-    (chemicalSpeed (1 / 2) ceFlow (1 / 4) 0 1 0) *ᵥ v
+  let rVec := rightLiftMatrix (1 / 2) ldRw ldRo 0 ldFlow (1 / 4) 0 1
+    (chemicalSpeed (1 / 2) ldFlow (1 / 4) 0 1 0) *ᵥ v
   let r : StateSpace 1 := (rVec 0, WithLp.toLp 2 v, rVec (Fin.last 2))
   have hrVec_eq : stateVec r.1 r.2.1 r.2.2 = rVec := by
     conv_rhs => rw [eq_stateVec rVec]
     congr 1; ext k; dsimp only [r, rVec]; rw [rightLiftMatrix_mulVec, stateVec_middle]
   have hv_ne : v ≠ 0 := fun hv ↦ by simpa [v] using congrFun hv 0
-  have hchem0 :
-      (chemMatA (1 / 2) ceRw ceRo 0 - (0 : ℝ) • chemMatB (1 / 2) ceRw ceRo 0) *ᵥ v = 0 := by
-    ext l; rw [Subsingleton.elim l 0]
-    simp [mulVec, dotProduct, chemMatA_apply, ce_elimVarsigma_zero]
-  have hred0 : reducedBlockMatrix (1 / 2) ceRw ceRo 0 ceFlow (1 / 4) 0 1
-      (chemicalSpeed (1 / 2) ceFlow (1 / 4) 0 1 0) *ᵥ v = 0 := by
-    rw [ce_reducedBlock_zero, zero_mulVec]
-  refine ⟨1 / 2, ceRw, ceRo, 0, ceFlow, ceSStar, 1 / 4, 0, 1, v, r,
-    by norm_num, by norm_num, ⟨by norm_num, by norm_num⟩, one_pos,
-    (isParamSShapedFlow_iff ceFlow ceSStar).mpr fun _ ↦
-      ConservationLaw.isSShapedFlow_cubicBuckleyLeverett, ?_, ?_, ?_, ce_chemMatB_ne_zero, hv_ne,
-    hchem0, ?_, rfl,
-    hrVec_eq ▸ rightLiftMatrix_mulVec_ne_zero (1 / 2) ceRw ceRo 0 ceFlow (1 / 4) 0 1 _ hv_ne,
-    hrVec_eq ▸ pencilMatrix_mulVec_rightLiftMatrix_eq_zero (by norm_num [rhoJump_def, ceRw, ceRo])
-      (by simp only [elimNu_def, ceRw, ceRo, stateVec_zero, stateVec_last]; norm_num)
-      (by simp only [xi1_def, chemicalSpeed_def, ceFlow, ceFlow_quarter, deriv_ceFlow_quarter]
+  have hflow_q : ldFlow (1 / 4) 0 = 1 / 10 := by
+    simp [ldFlow, ConservationLaw.quadraticBrooksCoreyFlow_def]; norm_num
+  have hred0 : reducedBlockMatrix (1 / 2) ldRw ldRo 0 ldFlow (1 / 4) 0 1
+      (chemicalSpeed (1 / 2) ldFlow (1 / 4) 0 1 0) *ᵥ v = 0 := by
+    rw [reducedBlockMatrix_chemicalSpeed_mulVec_eq_zero_iff_of_fderiv_eq_zero
+      ldRw ldRo ldFlow (by norm_num) one_ne_zero (by norm_num) (by rw [hflow_q]; norm_num)
+      (fun _ ↦ by simp) v]
+    rw [ld_chemMatA_eq_zero, zero_smul, sub_zero, zero_mulVec]
+  refine ⟨1 / 2, ldRw, ldRo, 0, ldFlow, sStar, 1 / 4, 0, 1, v, r,
+    by norm_num, by norm_num, ⟨by norm_num, by norm_num⟩, one_pos, hsStar,
+    ldFlow_differentiable, ?_, ?_, ld_chemMatB_ne_zero, hv_ne,
+    fun z ↦ by rw [ld_chemMatA_eq_zero, zero_smul, sub_zero, zero_mulVec],
+    ?_, rfl,
+    hrVec_eq ▸ rightLiftMatrix_mulVec_ne_zero (1 / 2) ldRw ldRo 0 ldFlow (1 / 4) 0 1 _ hv_ne,
+    hrVec_eq ▸ pencilMatrix_mulVec_rightLiftMatrix_eq_zero (by norm_num [rhoJump_def, ldRw, ldRo])
+      (by simp only [elimNu_def, ldRw, ldRo, stateVec_zero, stateVec_last]; norm_num)
+      (by simp only [xi1_def, chemicalSpeed_def, hflow_q, ldFlow_deriv_s_quarter]
           norm_num)
       hred0,
     ?_⟩
-  · have hx : ConservationLaw.cubicBuckleyLeverett = fun t ↦ 3 * t ^ 2 - 2 * t ^ 3 :=
-      funext ConservationLaw.cubicBuckleyLeverett_def
-    change Differentiable ℝ (fun q : ℝ × EuclideanSpace ℝ (Fin 1) ↦
-      ConservationLaw.cubicBuckleyLeverett q.1)
-    rw [hx]
-    exact ((differentiable_fst.pow 2).const_mul 3).sub ((differentiable_fst.pow 3).const_mul 2)
   · intro j
     let proj₀ : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 1)
-    have hadd : Differentiable ℝ (fun z : EuclideanSpace ℝ (Fin 1) ↦ 1 + z.ofLp 0) :=
-      (differentiable_const (1 : ℝ)).fun_add proj₀.differentiable
+    have hexp1 : Differentiable ℝ (fun z : EuclideanSpace ℝ (Fin 1) ↦ Real.exp (z.ofLp 0)) :=
+      proj₀.differentiable.exp
+    have hexp2 :
+        Differentiable ℝ (fun z : EuclideanSpace ℝ (Fin 1) ↦ Real.exp (2 * z.ofLp 0)) :=
+      (proj₀.differentiable.const_mul 2).exp
     refine ⟨?_, ?_, differentiable_const _⟩
     · revert j; rw [forall_fin_add_two]
-      exact ⟨differentiable_const _, fun _ ↦ by simpa [ceRw] using hadd, differentiable_const _⟩
+      refine ⟨by simp [ldRw], fun k ↦ ?_, by rw [ldRw_2_eq]; simpa using hexp2⟩
+      rw [Subsingleton.elim k 0, ldRw_1_eq]
+      simpa using hexp1.const_mul (3 / 2 : ℝ)
     · revert j; rw [forall_fin_add_two]
-      exact ⟨by simpa [ceRo] using hadd, fun _ ↦ differentiable_const _, differentiable_const _⟩
-  · intro j; revert j; rw [forall_fin_add_two]
-    simp only [ceRw, ceRo, stateVec_zero, stateVec_middle, stateVec_last]; simp
-  · intro Λ hΛ hzero; have h0 := congrFun hzero 0; rw [mulVec, dotProduct, Fin.sum_univ_one] at h0
-    simp only [Matrix.sub_apply, Matrix.smul_apply, chemMatA_apply, chemMatB_apply,
-      show (0 : Fin 1).succ.castSucc = (1 : Fin 3) from rfl, ce_elimVarsigma_zero,
-      ce_elimVartheta_zero, smul_eq_mul, v, Pi.zero_apply] at h0
-    exact hΛ (by linarith)
-  · have hr0 : r.1 = -59 / 128 := by
-      dsimp only [r, rVec]; rw [rightLiftMatrix_mulVec, stateVec_zero, Fin.sum_univ_one]
-      simp only [rightLiftCoeffB_def, rightLiftCoeffA_def, pencilMatrix_middle, fluxBaseMap_def,
-        rhoJump_def, xi1_def, xi2_def, xi3_def, elimGamma_def, elimVarrho_def, elimPi_def,
-        elimNu_def, chemicalSpeed_def, ceRw, ceRo, ceFlow, v, stateVec_zero, stateVec_last,
-        ceFlow_quarter, deriv_ceFlow_quarter, fderiv_ceFlow_y, Pi.zero_apply, fderiv_const_apply,
-        zero_apply]
-      rw [fderiv_one_add_coord_zero]; norm_num
-    have hru : r.2.2 = -1 / 8 := by
+      refine ⟨by simp [ldRo], fun k ↦ ?_, by rw [ldRo_2_eq]; simpa using hexp2⟩
+      rw [Subsingleton.elim k 0, ldRo_1_eq]
+      simpa using hexp1
+  · intro z j; revert j; rw [forall_fin_add_two]
+    simp only [ldRw, ldRo, stateVec_zero, stateVec_middle, stateVec_last]
+    exact ⟨⟨by norm_num, by norm_num, rfl, by simp⟩,
+      fun _ ↦ ⟨mul_pos (by norm_num) (Real.exp_pos _), Real.exp_pos _, rfl, by simp⟩,
+      ⟨Real.exp_pos _, Real.exp_pos _, rfl, by simp⟩⟩
+  · intro z Λ hΛ hzero
+    have h0 := congrFun hzero 0
+    rw [mulVec, dotProduct, Fin.sum_univ_one] at h0
+    simp only [Matrix.sub_apply, Matrix.smul_apply, ld_chemMatA_eq_zero, Matrix.zero_apply,
+      zero_sub, smul_eq_mul, ld_chemMatB_zero_zero, v, Pi.zero_apply] at h0
+    have hne : -(Λ * (-(1 / 4 : ℝ) * Real.exp (1 * z.ofLp 0) * Real.exp (2 * z.ofLp 0))) * 1 ≠ 0 :=
+      mul_ne_zero (neg_ne_zero.mpr (mul_ne_zero hΛ (mul_ne_zero
+        (mul_ne_zero (by norm_num) (Real.exp_pos _).ne') (Real.exp_pos _).ne'))) one_ne_zero
+    exact hne h0
+  · have hrw0 : (fun w ↦ ldRw w 0) = fun _ ↦ (2 : ℝ) := by ext w; simp [ldRw]
+    have hro0 : (fun w ↦ ldRo w 0) = fun _ ↦ (1 : ℝ) := by ext w; simp [ldRo]
+    have hξ₂ : xi2 (1 / 2) ldFlow (1 / 4) 0 1
+        (chemicalSpeed (1 / 2) ldFlow (1 / 4) 0 1 0) = 0 := by
+      rw [xi2_chemicalSpeed ldFlow 0 1 (by norm_num) (by norm_num)]; ring
+    have hξ₃ : xi3 (1 / 2) ldFlow (1 / 4) 0 1
+        (chemicalSpeed (1 / 2) ldFlow (1 / 4) 0 1 0) = 3 / 5 := by
+      rw [xi3_chemicalSpeed ldFlow 0 1 (by norm_num) (by norm_num), hflow_q]; norm_num
+    have hru : r.2.2 = -6 / 5 := by
       dsimp only [r, rVec]; rw [rightLiftMatrix_mulVec, stateVec_last, Fin.sum_univ_one]
       simp only [rightLiftCoeffA_def, elimGamma_def, elimVarrho_def, elimPi_def, elimNu_def,
-        rhoJump_def, xi2_def, xi3_def, chemicalSpeed_def, ceRw, ceRo, ceFlow, v, stateVec_zero,
-        stateVec_last, ceFlow_quarter, Pi.zero_apply, fderiv_const_apply, zero_apply]
-      rw [fderiv_one_add_coord_zero]; norm_num
-    have hspeed_eq : (fun p : StateSpace 1 ↦ chemicalSpeed (1 / 2) ceFlow p.1 p.2.1 p.2.2 0) =
-        fun p : StateSpace 1 ↦ (p.2.2 * (3 * p.1 ^ 2 - 2 * p.1 ^ 3)) / ((1 / 2) * p.1) := by
-      ext p; simp only [chemicalSpeed_def, ceFlow, ConservationLaw.cubicBuckleyLeverett_def,
-        sub_zero, div_mul_div_comm]
+        rhoJump_def, show Fin.last (1 + 1) = Fin.last 2 from rfl, hrw0, hro0, ldRw_2_eq, ldRo_2_eq,
+        fderiv_const_apply, zero_apply, fderiv_mul_exp_ld, hξ₂, hξ₃, v, Pi.zero_apply]
+      simp only [ldRw, ldRo, stateVec_zero, show Fin.last 2 = Fin.last (1 + 1) from rfl,
+        stateVec_last]
+      norm_num
+    have hr0 : r.1 = 123 / 56 := by
+      dsimp only [r, rVec]; rw [rightLiftMatrix_mulVec, stateVec_zero, Fin.sum_univ_one]
+      rw [rightLiftCoeffB_def]
+      have hA : rightLiftCoeffA (1 / 2) ldRw ldRo 0 ldFlow (1 / 4) 0 1
+          (chemicalSpeed (1 / 2) ldFlow (1 / 4) 0 1 0) 0 = -6 / 5 := by
+        have := hru
+        dsimp only [r, rVec] at this
+        rwa [rightLiftMatrix_mulVec, stateVec_last, Fin.sum_univ_one, mul_one] at this
+      rw [hA, pencilMatrix_middle, hξ₂, hξ₃, fluxBaseMap_def, rhoJump_def, xi1_def,
+        chemicalSpeed_def, hflow_q, ldFlow_deriv_s_quarter, ldFlow_fderiv_y_quarter, hrw0, hro0]
+      simp only [ldRw, ldRo, stateVec_zero, fderiv_const_apply, zero_apply, Pi.zero_apply]
+      norm_num
     have hs_fst : HasFDerivAt (fun p : StateSpace 1 ↦ p.1)
         (ContinuousLinearMap.fst ℝ ℝ (EuclideanSpace ℝ (Fin 1) × ℝ))
         (1 / 4, (0 : EuclideanSpace ℝ (Fin 1)), 1) := hasFDerivAt_fst
-    have hnum : HasFDerivAt (fun p : StateSpace 1 ↦ p.2.2 * (3 * p.1 ^ 2 - 2 * p.1 ^ 3)) _
+    have hflow_at : HasFDerivAt (fun p : StateSpace 1 ↦ ldFlow p.1 p.2.1)
+        ((fderiv ℝ (Function.uncurry ldFlow) (1 / 4, 0)).comp (stateSyCLM 1))
         (1 / 4, (0 : EuclideanSpace ℝ (Fin 1)), 1) :=
-      (hasFDerivAt_state_u (1 / 4) 0 1).fun_mul
-        (((hs_fst.pow 2).const_mul 3).fun_sub ((hs_fst.pow 3).const_mul 2))
+      hasFDerivAt_state_f (ldFlow_differentiable (1 / 4, 0))
+    have hnum : HasFDerivAt (fun p : StateSpace 1 ↦ p.2.2 * ldFlow p.1 p.2.1) _
+        (1 / 4, (0 : EuclideanSpace ℝ (Fin 1)), 1) :=
+      (hasFDerivAt_state_u (1 / 4) 0 1).mul hflow_at
+    have hspeed_eq : (fun p : StateSpace 1 ↦ chemicalSpeed (1 / 2) ldFlow p.1 p.2.1 p.2.2 0) =
+        fun p : StateSpace 1 ↦ (p.2.2 * ldFlow p.1 p.2.1) / ((1 / 2 : ℝ) * p.1) := by
+      ext p; simp only [chemicalSpeed_def, sub_zero, div_mul_div_comm]
     rw [hspeed_eq, fderiv_div_real_apply hnum (hs_fst.const_mul (1 / 2 : ℝ)) (by norm_num)]
-    simp only [add_apply, sub_apply, smul_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul, hr0, hru]; norm_num
+    have hfy_apply :
+        ((fderiv ℝ (Function.uncurry ldFlow) (1 / 4, 0)).comp (stateSyCLM 1)) r =
+          r.1 * (24 / 25 : ℝ) + (9 / 100 : ℝ) := by
+      rw [fderiv_state_f_apply (ldFlow_differentiable (1 / 4, 0)) r, ldFlow_deriv_s_quarter]
+      have hrv : r.2.1 = EuclideanSpace.single (0 : Fin 1) (1 : ℝ) := by
+        ext k; fin_cases k; simp [r, v]
+      rw [hrv, ldFlow_fderiv_y_quarter]
+    simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul,
+      hflow_q, hfy_apply, hr0, hru]
+    norm_num
 
 /-- Counterexample refuting both the unpulled left eigenvector formula and the swapped, unpivoted
 right eigenvector lift formula: on `StateSpace 1` under all intended-domain nondegeneracy hypotheses

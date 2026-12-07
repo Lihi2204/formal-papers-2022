@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Max Sklar, "Relative Probability on Finite Outcome Spaces: A Systematic Examination of its
-Axiomatization, Properties, and Applications", arXiv:2212.14555 (v1),
+Axiomatization, Properties, and Applications", arXiv:2212.14555 (v3),
 https://arxiv.org/abs/2212.14555. Original paper copyright (c) 2022 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -12,11 +12,11 @@ See README.md. -/
 public import Papers.arxiv_2212_14555.Structure
 
 /-!
-# From Outcomes to Events (`arXiv:2212.14555v1`)
+# From Outcomes to Events (`arXiv:2212.14555v3`)
 
 Formalization of Section 6 ("From Outcomes to Events") of Max Sklar, *Relative Probability on
 Finite Outcome Spaces: A Systematic Examination of its Axiomatization, Properties, and
-Applications* (`main.tex`, `arXiv:2212.14555v1`, lines 926–1021).
+Applications* (`main.tex`, `arXiv:2212.14555v3`, lines 926–1021).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Applications* (`main.tex`, `arXiv:2212.14555v1`, lines 926–1021).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.14555v1`, Section 6, lines 926–1021):
+- `main.tex` (`arXiv:2212.14555v3`, Section 6, lines 926–1021):
   - Internal anchors (`main.tex:953–956`): `RelProbFun.restrict`,
     `RelProbFun.exists_internalAnchor`, `RelProbFun.internalAnchor`.
   - `\label{def:event_comparison}` and `\label{eq:event_def_ratio_match}` (`main.tex:939–951`):

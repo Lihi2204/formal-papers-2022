@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2211_12246.Defs
 import PaperLib.MeasureTheory.Integral.BathtubPrinciple
 
 /-!
-# Direction Selection and Descent Estimate (`arXiv:2211.12246v5`, Section 6.1–6.2)
+# Direction Selection and Descent Estimate (`arXiv:2211.12246v7`, Section 6.1–6.2)
 
 Direction-selection predicates, bathtub existence and equivalence for maximal-mass descent subsets,
 canonical choice `maxDescentSet`, descent integral identity and upper bound, and the
@@ -25,42 +25,42 @@ constant-residual level-set obstruction.
 ## Main declarations
 
 - `Papers.arxiv_2211_12246.descentSupport`,
-  `Papers.arxiv_2211_12246.IsDescentDirection` (`eq_def_dkt`),
-  `Papers.arxiv_2211_12246.IsMaxDescentDirection` (`eq_def_dkt_optim`): support of the residual
+  `Papers.arxiv_2211_12246.IsDescentDirection` (Eq. (6.2)),
+  `Papers.arxiv_2211_12246.IsMaxDescentDirection` (Eq. (6.3)): support of the residual
   and feasible / maximal-mass direction-selection predicates.
 - `Papers.arxiv_2211_12246.exists_isMaxDescentDirection_eq_measure`,
   `Papers.arxiv_2211_12246.isDescentDirection_of_isMaxDescentDirection`,
   `Papers.arxiv_2211_12246.exists_isDescentDirection`,
   `Papers.arxiv_2211_12246.exists_isMaxDescentDirection_domain`,
   `Papers.arxiv_2211_12246.isDescentDirection_of_isMaxDescentDirection_domain`
-  (`lem_exist_sigmak`): existence of prescribed-measure maximal descent sets on finite atomless
+  (Lemma 6.2): existence of prescribed-measure maximal descent sets on finite atomless
   measure spaces and Lebesgue domains, and equivalence showing every maximizer is a valid descent
   direction.
 - `Papers.arxiv_2211_12246.maxDescentSet`: canonical choice of a measurable maximal descent
   set.
-- `Papers.arxiv_2211_12246.lem_diffchi_rho` (`lem_diffchi_rho`): exact descent integral identity
+- `Papers.arxiv_2211_12246.lem_diffchi_rho` (Lemma 6.3): exact descent integral identity
   and upper bound for symmetric-difference updates.
-- `Papers.arxiv_2211_12246.thresholdSet_const_obstruction` (`rem_algorithms`):
+- `Papers.arxiv_2211_12246.thresholdSet_const_obstruction` (Remark 6.1):
   constant-residual obstruction showing threshold sets $\{x \in \Omega \mid t \le |\rho(x)|\}$
   collapse to $\Omega$ or $\emptyset$.
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 6.1–6.2:
-- `\label{eq_def_dkt}`: `IsDescentDirection`
-- `\label{eq_def_dkt_optim}`: `IsMaxDescentDirection`
-- `\label{rem_algorithms}`: `thresholdSet_const_obstruction`
-- `\label{lem_exist_sigmak}`: `exists_isMaxDescentDirection_eq_measure`,
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Section 6.1–6.2:
+- Eq. (6.2) (`top.tex:1128–1134`): `IsDescentDirection`
+- Eq. (6.3) (`top.tex:1137–1139`): `IsMaxDescentDirection`
+- Remark 6.1 (`top.tex:1148–1183`): `thresholdSet_const_obstruction`
+- Lemma 6.2 (`top.tex:1187–1202`): `exists_isMaxDescentDirection_eq_measure`,
   `isDescentDirection_of_isMaxDescentDirection`, `exists_isDescentDirection`,
   `exists_isMaxDescentDirection_domain`, `isDescentDirection_of_isMaxDescentDirection_domain`
-- `\label{lem_diffchi_rho}`: `lem_diffchi_rho`
+- Lemma 6.3 (`top.tex:1260–1266`): `lem_diffchi_rho`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,7 +77,7 @@ def descentSupport {E : Type*} (ρ : E → ℝ) : Set E :=
 
 /-- Definitional unfolding of `descentSupport`. -/
 theorem descentSupport_def {E : Type*} (ρ : E → ℝ) :
-    descentSupport ρ = {x | ρ x ≠ 0} := rfl
+    descentSupport ρ = {x | ρ x ≠ 0} := by rfl
 
 /-- Membership characterization of `descentSupport`. -/
 @[simp, grind =]
@@ -96,7 +96,7 @@ theorem setIntegral_abs_descentSupport {E : Type*} [MeasurableSpace E] {μ : Mea
     rw [mem_descentSupport_iff, not_not] at hx
     rw [hx, abs_zero]
 
-/-- Feasible descent-direction condition `(6.2)` (`\label{eq_def_dkt}`): $D \subseteq
+/-- Feasible descent-direction condition (6.2) (`top.tex:1128–1134`): $D \subseteq
 \{x \mid \rho(x) \ne 0\}$ is null-measurable, captures at least a $t$-fraction of $\|\rho\|_{L^1}$,
 and satisfies $\mu(D) \le t \mu(\{x \mid \rho(x) \ne 0\})$. -/
 def IsDescentDirection {E : Type*} [MeasurableSpace E] (μ : Measure E) (ρ : E → ℝ) (t : ℝ)
@@ -111,7 +111,7 @@ theorem isDescentDirection_def {E : Type*} [MeasurableSpace E] (μ : Measure E) 
     IsDescentDirection μ ρ t D =
       (D ⊆ descentSupport ρ ∧ NullMeasurableSet D μ ∧
         t * (∫ x, |ρ x| ∂μ) ≤ (∫ x in D, |ρ x| ∂μ) ∧
-        μ.real D ≤ t * μ.real (descentSupport ρ)) := rfl
+        μ.real D ≤ t * μ.real (descentSupport ρ)) := by rfl
 
 /-- Defining characterization of `IsDescentDirection`. -/
 @[simp, grind =]
@@ -122,7 +122,7 @@ theorem isDescentDirection_iff {E : Type*} [MeasurableSpace E] {μ : Measure E} 
         t * (∫ x, |ρ x| ∂μ) ≤ (∫ x in D, |ρ x| ∂μ) ∧
         μ.real D ≤ t * μ.real (descentSupport ρ) := Iff.rfl
 
-/-- Maximal-mass direction-selection problem `(6.3)` (`\label{eq_def_dkt_optim}`): $D \subseteq
+/-- Maximal-mass direction-selection problem (6.3) (`top.tex:1137–1139`): $D \subseteq
 \{x \mid \rho(x) \ne 0\}$ is null-measurable, satisfies $\mu(D) \le t \mu(\{x \mid \rho(x) \ne
 0\})$, and maximizes $\int_{D'} |\rho|\,d\mu$ among all such null-measurable subsets $D'$. -/
 def IsMaxDescentDirection {E : Type*} [MeasurableSpace E] (μ : Measure E) (ρ : E → ℝ) (t : ℝ)
@@ -141,7 +141,7 @@ theorem isMaxDescentDirection_def {E : Type*} [MeasurableSpace E] (μ : Measure 
         μ.real D ≤ t * μ.real (descentSupport ρ) ∧
         ∀ D', D' ⊆ descentSupport ρ → NullMeasurableSet D' μ →
           μ.real D' ≤ t * μ.real (descentSupport ρ) →
-          (∫ x in D', |ρ x| ∂μ) ≤ (∫ x in D, |ρ x| ∂μ)) := rfl
+          (∫ x in D', |ρ x| ∂μ) ≤ (∫ x in D, |ρ x| ∂μ)) := by rfl
 
 /-- Defining characterization of `IsMaxDescentDirection`. -/
 @[simp, grind =]
@@ -422,7 +422,7 @@ private lemma isDescentDirection_of_between {E : Type*} [MeasurableSpace E] {μ 
     _ ≤ t * ∫ x in B, |ρ x| ∂μ + (1 - t) * ∫ x in B, |ρ x| ∂μ := add_le_add le_rfl hcomb
     _ = ∫ x in B, |ρ x| ∂μ := by ring
 
-/-- **Bathtub existence (`\label{lem_exist_sigmak}`):** for any integrable $\rho$ on a finite
+/-- **Bathtub existence** (Lemma 6.2, `top.tex:1187–1202`): for any integrable $\rho$ on a finite
 atomless measure space $(E, \mu)$ and $t \in (0, 1]$, there exists a measurable subset $B
 \subseteq \{x \mid \rho(x) \ne 0\}$ with $\mu(B) = t \mu(\{x \mid \rho(x) \ne 0\})$ solving
 both `(6.3)` and `(6.2)`. -/
@@ -475,7 +475,7 @@ theorem exists_isMaxDescentDirection_eq_measure {E : Type*} [MeasurableSpace E]
         isDescentDirection_of_between hρ ht hB_meas hUgt_ae hUgt_sub_B hB_sub hB_real⟩
 
 /-- Every solution of the maximal-mass direction-selection problem `(6.3)` satisfies the
-descent-direction condition `(6.2)` (`\label{lem_exist_sigmak}`). -/
+descent-direction condition `(6.2)` (Lemma 6.2, `top.tex:1187–1202`). -/
 theorem isDescentDirection_of_isMaxDescentDirection {E : Type*} [MeasurableSpace E]
     {μ : Measure E} [IsFiniteMeasure μ] [IsAtomless μ]
     {ρ : E → ℝ} (hρ : Integrable ρ μ) {t : ℝ} (ht : t ∈ Set.Ioc (0 : ℝ) 1)
@@ -488,7 +488,7 @@ theorem isDescentDirection_of_isMaxDescentDirection {E : Type*} [MeasurableSpace
   exact ⟨hD.1, hD.2.1, hB_desc.2.2.1.trans hle_B, hD.2.2.1⟩
 
 /-- Direct existence of a set satisfying the descent-direction condition `(6.2)`
-(`\label{lem_exist_sigmak}`). -/
+(Lemma 6.2, `top.tex:1187–1202`). -/
 theorem exists_isDescentDirection {E : Type*} [MeasurableSpace E]
     {μ : Measure E} [IsFiniteMeasure μ] [IsAtomless μ]
     {ρ : E → ℝ} (hρ : Integrable ρ μ) {t : ℝ} (ht : t ∈ Set.Ioc (0 : ℝ) 1) :
@@ -568,10 +568,10 @@ end BathtubExistence
 
 section DescentAndObstruction
 
-/-- Descent integral identity and bound (`\label{lem_diffchi_rho}`): when $\rho \le 0$ a.e. and
-$D$ satisfies `(6.2)`, $\int |\chi_{A \triangle D} - \chi_A| \rho\,d\mu = -\int_D |\rho|\,d\mu
-\le -t \int |\rho|\,d\mu$ (stated without unused finiteness, integrability, $A$-measurability, or
-$t$-interval hypotheses). -/
+/-- Descent integral identity and bound (Lemma 6.3, `top.tex:1260–1266`): when $\rho \le 0$ a.e.
+and $D$ satisfies `(6.2)`, $\int |\chi_{A \triangle D} - \chi_A| \rho\,d\mu =
+-\int_D |\rho|\,d\mu \le -t \int |\rho|\,d\mu$ (stated without unused finiteness, integrability,
+$A$-measurability, or $t$-interval hypotheses). -/
 theorem lem_diffchi_rho {E : Type*} [MeasurableSpace E] {μ : Measure E}
     {ρ : E → ℝ} (hρ_nonpos : ∀ᵐ x ∂μ, ρ x ≤ 0) (A : Set E) {t : ℝ} {D : Set E}
     (hD : IsDescentDirection μ ρ t D) :
@@ -587,8 +587,8 @@ theorem lem_diffchi_rho {E : Type*} [MeasurableSpace E] {μ : Measure E}
     rw [abs_of_nonpos hx, neg_neg]
   exact ⟨h1, h1.le.trans (by linarith [hD.2.2.1])⟩
 
-/-- Constant-residual threshold obstruction (`\label{rem_algorithms}`): if $\rho$ equals a
-constant $c$ on $\Omega$, then every threshold set $\{x \in \Omega \mid t \le |\rho(x)|\}$
+/-- Constant-residual threshold obstruction (Remark 6.1, `top.tex:1148–1183`): if $\rho$ equals
+a constant $c$ on $\Omega$, then every threshold set $\{x \in \Omega \mid t \le |\rho(x)|\}$
 collapses to $\Omega$ when $t \le |c|$ and to $\emptyset$ when $|c| < t$. -/
 theorem thresholdSet_const_obstruction {E : Type*} {Ω : Set E} {ρ : E → ℝ} {c : ℝ}
     (hconst : ∀ x ∈ Ω, ρ x = c) (t : ℝ) :

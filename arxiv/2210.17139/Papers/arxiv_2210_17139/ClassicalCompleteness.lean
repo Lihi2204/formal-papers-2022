@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Order.Zorn
 
 Disconnected relational pruning, syntactic cut admissibility, and completeness of
 $\mathsf{K_m}(\Sigma, \mathcal{A})$ and $\mathbf{L}^\mathrm{C}_\Sigma(\mathcal{A})$ from Section 6.2
-of Tim S. Lyon (`arXiv:2210.17139v1`), under standard Lean axioms.
+of Tim S. Lyon (`arXiv:2210.17139v2`), under standard Lean axioms.
 
 ## Source correspondence
 * Grammar correspondence (`body-6.tex:139-148`) -> `classicalGrammar`, `classicalGrammar_eq_grammar`

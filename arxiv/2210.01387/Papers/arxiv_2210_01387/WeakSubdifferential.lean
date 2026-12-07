@@ -51,14 +51,14 @@ sum-rule non-equality counterexample.
 ## Source correspondence
 
 * `Version9.tex`:
-  * `\label{ret}` -> `ghWeakSubdiff_exampleRet_zero`, `ghWeakSubdiff_exampleRet_one`
+  * Example 2 -> `ghWeakSubdiff_exampleRet_zero`, `ghWeakSubdiff_exampleRet_one`
   * Geometric Remark & Example (L519–568) -> `supportMinorant`, `ivfEpi`, `ivfGraph`,
     `nonempty_closure_ivfEpi_inter_ivfGraph_supportMinorant`, `ghWeakSubdiff_exampleGeom_one`
-  * `\label{opi}` -> `isConvexWeakSubgradSet_ghWeakSubdiff`
-  * `\label{opw}` -> `isClosed_ghWeakSubdiff`, `tendsto_mem_ghWeakSubdiff`
-  * `\label{cvb1}` -> counterexamples and local/global repairs
-  * `\label{logequ_1}`..`\label{inmulog_2}` -> `isGHLowerLipschitzAt_exampleLogIVF`
-  * `\label{alg_1}` / `\label{hgfd}` ->
+  * Theorem 1 -> `isConvexWeakSubgradSet_ghWeakSubdiff`
+  * Theorem 2 -> `isClosed_ghWeakSubdiff`, `tendsto_mem_ghWeakSubdiff`
+  * Theorem 3 -> counterexamples and local/global repairs
+  * Example 3 (Eqs. (11)–(14)) -> `isGHLowerLipschitzAt_exampleLogIVF`
+  * Theorem 4 ->
     `ghWeakSubdiffExt_nonempty_iff_isGHLowerLipschitzExtAt_and_growth`
   * Sum-rule counterexample (L945–987) -> `weakSubgradSetAdd_ghWeakSubdiff_ne`
 -/
@@ -926,7 +926,7 @@ theorem mem_ghWeakSubdiff_of_global_support {n : ℕ}
     (mul_nonneg c.2 (norm_nonneg (y - u)))
   exact NonemptyInterval.compLe_trans hsub (hG y hy)
 
-/-! ### Logarithmic `gH`-lower Lipschitz example (`\label{logequ_1}`..`\label{inmulog_2}`) -/
+/-! ### Logarithmic `gH`-lower Lipschitz example (Example 3, Eqs. (11)–(14)) -/
 
 /-- Domain `[1, ∞)` in `ℝ¹` for the logarithmic `gH`-lower Lipschitz example. -/
 def exampleLogDomain : Set (EuclideanSpace ℝ (Fin 1)) :=
@@ -999,7 +999,7 @@ theorem isGHLowerLocallyLipschitzAt_exampleLogIVF {C : NonemptyInterval ℝ}
   rw [isGHLowerLocallyLipschitzAt_def]
   exact ⟨L, hL, univ, Filter.univ_mem, fun y hy ↦ hlip y hy.1⟩
 
-/-! ### Existence of `gH`-weak subgradients (`\label{alg_1}` / `\label{hgfd}`) -/
+/-! ### Existence of `gH`-weak subgradients (Theorem 4) -/
 
 /-- Characterization of nonemptiness of the extended-interval `gH`-weak subdifferential `∂^w Φ(u)`:
 nonemptiness is equivalent to `gH`-lower Lipschitzness at `u`, and also to `gH`-lower local

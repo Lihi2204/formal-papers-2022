@@ -1,5 +1,7 @@
 # Formalization of *On some results on Practical Numbers* (`arXiv:2212.03673`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All compiled theorem, proposition, lemma, and corollary statements in Sai Teja Somu, Ting Hon Stanford Li, and Andrzej Kukla, *On some results on Practical Numbers* (`main.tex`, staged source `arXiv:2212.03673` dated `2022-12-07`; no explicit version tag `vN` is recorded in `SOURCE_LICENSE.txt`) hold as stated (with the standard positive-integer condition `1 ≤ m` made explicit in Lemma 3.1).
@@ -51,7 +53,7 @@ During formalization, four intermediate proof-step discrepancies were identified
 - **Title**: On some results on Practical Numbers (metadata title: *On Some Results on Practical Numbers*)
 - **Authors**: Sai Teja Somu, Ting Hon Stanford Li, Andrzej Kukla
 - **Copyright**: Copyright © 2022 Sai Teja Somu, Ting Hon Stanford Li, Andrzej Kukla (no explicit copyright line appears in `main.tex`; copyright is retained by the authors under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2212.03673](https://arxiv.org/abs/2212.03673) (`arXiv:2212.03673`, publication date `2022-12-07`; explicit version suffix `vN` is not recorded in `SOURCE_LICENSE.txt`)
+- **Source**: [https://arxiv.org/abs/2212.03673](https://arxiv.org/abs/2212.03673) (`arXiv:2212.03673v1`, publication date `2022-12-07`; explicit version suffix `vN` is not recorded in `SOURCE_LICENSE.txt`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (Legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0, [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2212_03673.lean`, `Papers/arxiv_2212_03673/*.lean`), together with `README.md`, is an AI-generated adaptation translating the mathematical definitions, statements, and proofs of the preprint into machine-checked Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

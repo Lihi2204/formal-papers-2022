@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -59,8 +59,8 @@ half of the rational stack existence construction.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 3:
-  - Proposition, pivot-elimination infrastructure ->
+- `main.tex` (`arXiv:2210.08688v2`), Section 3:
+  - Proposition 3.5, pivot-elimination infrastructure ->
     `Papers.arxiv_2210_08688.RationalStack.allB`,
     `Papers.arxiv_2210_08688.exists_constPivot_reduction`,
     `Papers.arxiv_2210_08688.exists_movingPivots`
@@ -70,7 +70,7 @@ half of the rational stack existence construction.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08688
 
@@ -415,7 +415,7 @@ theorem germ_injOn_span_of_linearIndependent {p : Ultrafilter ℕ}
 
 /-- Coordinate evaluation at `ζ : ℕ → κ` induces a `ℚ`-linear map from `ℕ → (κ →₀ ℚ)` into
 `Filter.Germ (p : Filter ℕ) ℚ`. -/
-def evalCoordUltrapowerLM (p : Ultrafilter ℕ) (ζ : ℕ → κ) :
+@[expose] def evalCoordUltrapowerLM (p : Ultrafilter ℕ) (ζ : ℕ → κ) :
     (ℕ → (κ →₀ ℚ)) →ₗ[ℚ] Filter.Germ (p : Filter ℕ) ℚ where
   toFun g := ((fun n ↦ g n (ζ n) : ℕ → ℚ) : Filter.Germ (p : Filter ℕ) ℚ)
   map_add' _ _ := Filter.Germ.coe_add _ _

@@ -14,56 +14,58 @@ public import Papers.arxiv_2201_07015.Curvature
 Formalization of Section 3.1 of Anandateertha Mangasuli and Aditya Tiwari,
 *On the eigenvalues of the Laplacian on ellipsoids obtained as perturbation of unit sphere*:
 
-1. **Biaxial perturbation spectrum (`\ref{Perturbegvalue}`, `\ref{evalue1}`, `\ref{evalue2}`)**:
+1. **Biaxial perturbation spectrum (Theorem 3.1, Remark 1, Eq. (9))**:
    `perturb_biaxial_spectrum`, together with `counterexample_perturb_cutoff`,
    `counterexample_perturb_cutoff_strict`, and `counterexample_perturb_multiplicity_eq` disproving
    the naive `[0, L(L + 1)]` cutoff and `α = β` multiplicity claim.
-2. **Biaxial first-order shifts and comparisons (`\ref{Eaab}`, `\ref{Eabb}`)**:
+2. **Biaxial first-order shifts and comparisons (Lemmas 3.1.1 and 3.1.2)**:
    `biaxialShift_symm_eq`, `eaab_firstOrder_nonneg`, `eaab_laplaceEigenvalue_ge_sphere`,
    `eabb_firstOrder_nonneg`, and `eabb_laplaceEigenvalue_ge_sphere`.
 
 ## Main declarations
 
-* `Arxiv220107015.perturb_biaxial_spectrum`,
-  `Arxiv220107015.counterexample_perturb_cutoff`,
-  `Arxiv220107015.counterexample_perturb_cutoff_strict`,
-  `Arxiv220107015.counterexample_perturb_multiplicity_eq`.
-* `Arxiv220107015.biaxialShift_symm_eq`,
-  `Arxiv220107015.eaab_firstOrder_nonneg`, `Arxiv220107015.eaab_laplaceEigenvalue_ge_sphere`,
-  `Arxiv220107015.eabb_firstOrder_nonneg`, `Arxiv220107015.eabb_laplaceEigenvalue_ge_sphere`.
+* `Papers.arxiv_2201_07015.perturb_biaxial_spectrum`,
+  `Papers.arxiv_2201_07015.counterexample_perturb_cutoff`,
+  `Papers.arxiv_2201_07015.counterexample_perturb_cutoff_strict`,
+  `Papers.arxiv_2201_07015.counterexample_perturb_multiplicity_eq`.
+* `Papers.arxiv_2201_07015.biaxialShift_symm_eq`,
+  `Papers.arxiv_2201_07015.eaab_firstOrder_nonneg`,
+  `Papers.arxiv_2201_07015.eaab_laplaceEigenvalue_ge_sphere`,
+  `Papers.arxiv_2201_07015.eabb_firstOrder_nonneg`,
+  `Papers.arxiv_2201_07015.eabb_laplaceEigenvalue_ge_sphere`.
 
 ## Source correspondence
 
-Corresponds to Section 3.1 of `main.tex` (`main.tex:137-178`):
-* ,  (`main.tex:139-149`): `perturb_biaxial_spectrum`.
-*  (`main.tex:151-156`, `174`): `biaxialShift_symm_eq`.
-*  (`main.tex:158-166`): `eaab_firstOrder_nonneg`,
+Corresponds to Section 3.1 of `main.tex` (`main.tex:136-177`):
+* Theorem 3.1 (`main.tex:138-148`): `perturb_biaxial_spectrum`.
+* Remark 1 and Eq. (9) (`main.tex:150-155`, `173`): `biaxialShift_symm_eq`.
+* Lemma 3.1.1 (`main.tex:157-165`): `eaab_firstOrder_nonneg`,
   `eaab_laplaceEigenvalue_ge_sphere`.
-*  (`main.tex:168-178`): `eabb_firstOrder_nonneg`,
+* Lemma 3.1.2 (`main.tex:167-177`): `eabb_firstOrder_nonneg`,
   `eabb_laplaceEigenvalue_ge_sphere`.
 
 ## Formalization Notes
 
-* Theorem `\ref{Perturbegvalue}` (`main.tex:139-149`) intersects `spec(-Δ_{g_ε})` with
+* Theorem 3.1 (`main.tex:138-148`) intersects `spec(-Δ_{g_ε})` with
   `[0, L(L + 1)]`, dropping upward-perturbed `l = L` eigenvalues both at `α = β = -1`
   (`λ₁(E_{1-ε,1-ε,1-ε}) = 2 (1 - ε)⁻¹ ^ 2 > 2`, `counterexample_perturb_cutoff`) and for
   strictly biaxial `(α, β) = (-2, -3)` (`counterexample_perturb_cutoff_strict`), and asserts the
   `(2, 1)` multiplicity split without `α ≠ β`, which fails at `α = β = -1` where the `l = 1`
   eigenspace has multiplicity `3` (`counterexample_perturb_multiplicity_eq`).
-* The proofs of  (`main.tex:162`) and  (`main.tex:172`) swap
-  references to `(\ref{Bi1})` and `(\ref{Bi2})`, and `main.tex:172` writes `0 > α > β`, omitting
+* The proofs of Lemma 3.1.1 (`main.tex:161`) and Lemma 3.1.2 (`main.tex:171`) swap
+  references to Eq. (6) and Eq. (7), and `main.tex:171` writes `0 > α > β`, omitting
   `α = 0 > β`; the lemma statements themselves remain valid in full generality
   (`eaab_firstOrder_nonneg`, `eabb_firstOrder_nonneg`, `eabb_laplaceEigenvalue_ge_sphere`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open Manifold Metric Set TauCeti TauCeti.Manifold
 open scoped Manifold
 
-namespace Arxiv220107015
+namespace Papers.arxiv_2201_07015
 
 /-! ### 1. Biaxial Analytic Perturbation Spectrum and Errata Witnesses -/
 
@@ -426,4 +428,4 @@ theorem eabb_laplaceEigenvalue_ge_sphere (L : ℕ) {α β ε₁ : ℝ} (hε₁ :
 
 end BiaxialShiftPositivity
 
-end Arxiv220107015
+end Papers.arxiv_2201_07015

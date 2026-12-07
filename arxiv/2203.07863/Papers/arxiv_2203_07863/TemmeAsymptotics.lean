@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R B Paris, "An asymptotic approximation for
-   the Riemann zeta function revisited", arXiv:2203.07863 (v1), https://arxiv.org/abs/2203.07863.
+   the Riemann zeta function revisited", arXiv:2203.07863 (v2), https://arxiv.org/abs/2203.07863.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 # Temme Uniform Asymptotic Parameters, Polynomials, and Correction Coefficients
 
 This module formalizes the foundational objects from Sections 1 and 2 of R. B. Paris,
-"An asymptotic approximation for the Riemann zeta function revisited" (`arXiv:2203.07863v1`) under
+"An asymptotic approximation for the Riemann zeta function revisited" (`arXiv:2203.07863v2`) under
 standard Lean axioms, building on `PaperLib.Analysis.SpecialFunctions.ComplexIncompleteGamma`,
 `PaperLib.Analysis.SpecialFunctions.CscSeries`, and
 `PaperLib.Analysis.SpecialFunctions.ModifiedErfc`.

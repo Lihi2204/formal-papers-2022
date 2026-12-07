@@ -1,5 +1,7 @@
 # Isospectral Graphs via Spectral Bracketing (`arXiv:2207.03924v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of John Stewart Fabila-Carrasco, Fernando Lledó, and Olaf Post,
 *"Isospectral graphs via spectral bracketing"* (`arXiv:2207.03924v1`, DOI
 `10.1016/j.laa.2024.04.027`), proven unconditionally under standard Lean axioms (`propext`,

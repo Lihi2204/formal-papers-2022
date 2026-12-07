@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes under standard Lean axioms the stochastic economic dispatch problem
 considering demand response and endogenous uncertainty (SED-DR-EnU) from Section II of
-Bayat, Li, and Park (`arXiv:2212.09160v1`).
+Bayat, Li, and Park (`arXiv:2212.09160v2`).
 
 Generators incur convex quadratic fuel costs and adjust around nominal base dispatches via affine
 participation factors in response to renewable energy source (RES) forecast errors. Demand response
@@ -92,13 +92,13 @@ demand-response commitment caps derived from a linear aggregated inverse demand 
 
 ## Formalization Notes
 
-* Section II, Equation (2) (`arXiv:2212.09160v1`): the normalization condition is printed as
+* Section II, Equation (2) (`arXiv:2212.09160v2`): the normalization condition is printed as
   $\sum_{j=1}^{N_G} \alpha_i = 1$ with a free generator index $i$ in the summand rather than the
   summation variable $j$. For two generators with positive quadratic cost coefficients
   $a = (1, 2)$, $\sum_{j=1}^2 \alpha_1 = 4/3 \neq 1$
   (`exists_sum_const_participationFactor_ne_one`), whereas summing over the index $j$ gives
   $\sum_{j=1}^{N_G} \alpha_j = 1$ (`sum_participationFactor`).
-* Section II, Equation (4) (`arXiv:2212.09160v1`): the expected supply-side objective is written
+* Section II, Equation (4) (`arXiv:2212.09160v2`): the expected supply-side objective is written
   as $\mathbb{E}[C_i(P_i^G) + \sum_{i=1}^{N_G} a_i' \alpha_i^2 +
   \sum_{j=1}^{N_{DRP}} P_{j,\mathrm{EnU}}^{\mathrm{rd}} \pi_j^{\mathrm{DR}}]$. Under zero-mean RES
   forecast errors with covariance matrix $\lambda$, the expected quadratic generation cost under

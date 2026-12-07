@@ -61,7 +61,7 @@ moment comparison in both residue classes `q ≡ 3 (mod 4)` and `q ≡ 1 (mod 4)
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.07781v1`, Section 1):
-  - Theorem 1.2 (`\label{wolffin2d}`, lines 107–114): `cehikConst`,
+  - Theorem 1.2 (lines 107–114): `cehikConst`,
     `theorem_1_2_mod_four_eq_three`, `theorem_1_2_mod_four_eq_one`, `theorem_1_2_wolff_planar`.
   - Positivity, limit, and uniform lower bound of `C_q` (line 116) and Corollary 1.3 (lines
     117–119): `cehikConst_pos`, `tendsto_cehikConst_atTop`, `cehikConst_ge_of_three_le`,

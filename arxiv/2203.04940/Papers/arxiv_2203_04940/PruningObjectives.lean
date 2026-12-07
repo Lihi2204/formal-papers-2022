@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, Suraj Srinivas, Simon
    Lacoste-Julien, "Data-Efficient Structured Pruning via Submodular Optimization",
-   arXiv:2203.04940 (v1), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
+   arXiv:2203.04940 (v4), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2203_04940.Defs
 
 Symmetric and asymmetric reweighted input-change pruning objectives, optimal next-layer weight
 matrices, weight-merging formulas, CNN channel and regular-region block mappings, weak
-submodularity, greedy subset selection, and per-layer budget allocation for `arXiv:2203.04940v1`
+submodularity, greedy subset selection, and per-layer budget allocation for `arXiv:2203.04940v4`
 under standard Lean axioms:
 
 * **Pruning objectives and reweighting**: `asymPruningObj` ($\tilde{F}$), `pruningObj` ($F$),

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bijan Bagchi, Rahul Ghosh, Christiane
    Quesne, "So (2, 1) algebra, local Fermi velocity, and position-dependent mass Dirac
-   equation", arXiv:2205.02017 (v1), https://arxiv.org/abs/2205.02017, DOI:
+   equation", arXiv:2205.02017 (v2), https://arxiv.org/abs/2205.02017, DOI:
    https://doi.org/10.1088/1751-8121/ac8588. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -44,16 +44,15 @@ and the threshold zero-mode spinor correspondence under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main-bis.tex:173-250,417` (`arXiv:2205.02017v1`):
-* Constant-mass / constant-LFV Dirac Hamiltonian and Pauli matrices: `\label{H_D1}`
+Corresponds to `main-bis.tex:173-250,417` (`arXiv:2205.02017v2`):
+* Constant-mass / constant-LFV Dirac Hamiltonian and Pauli matrices: Eqs. (3.1)–(3.2)
   (`main-bis.tex:177-183`).
 * PDM + LFV Dirac Hamiltonian, matrix representation, and coupled spinor equations:
-  `\label{H_D}`, `\label{lowercomponent}` (`main-bis.tex:188-209`).
-* Disentangled upper- and lower-component equations: `\label{GSED1}` (`main-bis.tex:210-217`).
+  Eqs. (3.3)–(3.7) (`main-bis.tex:188-209`).
+* Disentangled upper- and lower-component equations: Eq. (3.8) (`main-bis.tex:210-217`).
 * Mustafa's constancy condition, uncoupled Dirac equation, mass-LFV relation, consistency
   relations, real-energy bound (`dirac_energy_sq_le_one_of_mustafa_one`), and Riccati projection:
-  `\label{mustafaconstant}`,
-  `\label{psedoscalarpotential}` (`main-bis.tex:218-250`), plus the constant-$v_f$ reduction
+  Eqs. (3.9)–(3.15) (`main-bis.tex:218-250`), plus the constant-$v_f$ reduction
   (`main-bis.tex:417`).
 -/
 
@@ -199,21 +198,8 @@ theorem diracHamPDM_eq_diracHamConst {v0 m0 : ℝ} (hv0 : 0 ≤ v0) (W : ℝ →
     (ψ : ℝ → Fin 2 → ℂ) (x : ℝ) :
     diracHamPDM (fun _ ↦ v0) (fun _ ↦ m0) W ψ x =
       diracHamConst v0 m0 W (fun _ ↦ 0) ψ x := by
-  have hderiv : deriv (fun t ↦ (√v0 : ℂ) • ψ t) x = (√v0 : ℂ) • deriv ψ x := by
-    by_cases hψ : DifferentiableAt ℝ ψ x
-    · exact (hψ.hasDerivAt.const_smul (√v0 : ℂ)).deriv
-    · by_cases h0 : (√v0 : ℂ) = 0
-      · simp [h0]
-      · have hnot : ¬ DifferentiableAt ℝ (fun t ↦ (√v0 : ℂ) • ψ t) x := by
-          intro hsmul
-          apply hψ
-          have hinv : DifferentiableAt ℝ (fun t ↦ (√v0 : ℂ)⁻¹ • ((√v0 : ℂ) • ψ t)) x :=
-            hsmul.const_smul (√v0 : ℂ)⁻¹
-          have hfun : (fun t ↦ (√v0 : ℂ)⁻¹ • ((√v0 : ℂ) • ψ t)) = ψ := by
-            ext t; rw [smul_smul, inv_mul_cancel₀ h0, one_smul]
-          rwa [hfun] at hinv
-        rw [deriv_zero_of_not_differentiableAt hψ, deriv_zero_of_not_differentiableAt hnot,
-          smul_zero]
+  have hderiv : deriv (fun t ↦ (√v0 : ℂ) • ψ t) x = (√v0 : ℂ) • deriv ψ x :=
+    deriv_fun_const_smul_field (√v0 : ℂ) ψ
   have hsq : (√v0 : ℂ) * (√v0 : ℂ) = (v0 : ℂ) := by
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt hv0]
   rw [diracHamPDM_apply, diracHamConst_apply, hderiv, funext_iff, Fin.forall_fin_two]

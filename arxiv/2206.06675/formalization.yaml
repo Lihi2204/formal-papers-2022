@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2206.06675"
     source_category: "arxiv"
     arxiv: "2206.06675"
+    arxiv_version: "v5"
     doi: "10.1017/etds.2022.66"
     venue: "Ergodic Theory and Dynamical Systems"
 

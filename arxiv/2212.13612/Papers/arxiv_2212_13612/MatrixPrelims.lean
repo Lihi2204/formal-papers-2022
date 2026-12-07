@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.Matrix.Symmetric
 # Matrix and Cone Preliminaries for Compound-Symmetric Models
 
 Formalizes the geometric and matrix-algebraic preliminaries from Section 2.1 and Appendix B of
-`arXiv:2212.13612v1`: the isomorphism between the compound-symmetric cone $\mathcal{C}_d$ and
+`arXiv:2212.13612v2`: the isomorphism between the compound-symmetric cone $\mathcal{C}_d$ and
 rectangle $\mathcal{R}_d$, the linear cone isomorphism $\mathbf{C}_d : \mathbb{R}_{>0}^2 \to
 \mathcal{C}_d$, the positive-definite trace inequality, optimal Frobenius projection onto
 compound-symmetric matrices, trace-product invariance, determinant and Sherman--Morrison inverse
@@ -42,7 +42,7 @@ formulas, and the half-precision/variance-covariance bijection on $\mathcal{C}_d
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`):
+* `main.tex` (`arXiv:2212.13612v2`):
   * Section 2.1: `csLinTrans_eq_mulVec`, `csLinTransMat_mul_inv`,
     `det_csLinTransMat`, `csLinTrans_mem_csCone`, `csLinTransInv_mem_quadrantPos`,
     `quadrantPosEquivCsCone`.

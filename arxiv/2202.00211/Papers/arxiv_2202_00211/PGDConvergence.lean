@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Quan Gan, David Wipf, Gesine
    Reinert, Junchi Yan, Mihai Cucuringu, "GNNRank: Learning Global Rankings from Pairwise
-   Comparisons via Directed Graph Neural Networks", arXiv:2202.00211 (v1),
+   Comparisons via Directed Graph Neural Networks", arXiv:2202.00211 (v3),
    https://arxiv.org/abs/2202.00211. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2202_00211.PGDLocalRate
 # Necessary Spectral Conditions and Homogeneous Equivalence for Spherical PGD
 
 This module completes the formalization of Vu et al. (2019), Theorem 1 (recalled in Appendix C of
-`arXiv:2202.00211v1`) on top of `Papers.arxiv_2202_00211.PGDLocalRate`, proving the converse
+`arXiv:2202.00211v3`) on top of `Papers.arxiv_2202_00211.PGDLocalRate`, proving the converse
 cone-escape instability result (`vuThm1_nec`) for general linear terms $\mathbf{b}$ and the exact
 biconditional equivalence (`vuThm1_iff_of_homogeneous`) between strict local minimality on the unit
 sphere $\mathcal{S}^{m-1}$ and locally uniform Projected Gradient Descent (PGD) convergence in the

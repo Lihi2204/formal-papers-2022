@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Sections 7 and 8
 (, on `examplePop`) of Pouria Ramazi and Mohammad Hossein Roohi
-(`arXiv:2202.00223v1`, `arXiv:2202.00223`) under standard Lean axioms, together with the general
+(`arXiv:2202.00223v2`, `arXiv:2202.00223`) under standard Lean axioms, together with the general
 minimal positively invariant subset existence theorem (`main.tex` line 1347) and a concrete
 payoff-matrix witness for the out-of-range $\mathtt{B}$-dominant reduction (`main.tex` lines
 244–245).

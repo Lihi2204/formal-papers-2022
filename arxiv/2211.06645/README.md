@@ -1,5 +1,7 @@
 # A $\delta$-First Whitehead Lemma (`arXiv:2211.06645`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Arezoo Zohrabi and Pasha Zusmanovich, *"A $\delta$-first Whitehead
 Lemma"* (`arXiv:2211.06645`, *J. Algebra* **573** (2021), 476–491), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -97,7 +99,7 @@ the proof of Lemma 10 or the main classification in the paper.
 - **Title**: *A $\delta$-first Whitehead Lemma*
 - **Author(s)**: Arezoo Zohrabi, Pasha Zusmanovich
 - **Copyright**: Copyright © 2021 Arezoo Zohrabi, Pasha Zusmanovich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.06645 (`arXiv:2211.06645`); DOI: https://doi.org/10.1016/j.jalgebra.2020.12.040; *Journal of Algebra* **573** (2021), 476–491
+- **Source**: https://arxiv.org/abs/2211.06645 (`arXiv:2211.06645v1`); DOI: https://doi.org/10.1016/j.jalgebra.2020.12.040; *Journal of Algebra* **573** (2021), 476–491
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

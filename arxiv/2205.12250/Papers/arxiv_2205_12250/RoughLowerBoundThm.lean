@@ -43,7 +43,7 @@ initializations in Lean with standard Lean axioms.
 ## Source correspondence
 
 * Section 4 (`thm:roughthm`, `main_jml.tex:490-495`) and Section 8 (`main_jml.tex:994-1045`) of
-  `arXiv:2205.12250v1`.
+  `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

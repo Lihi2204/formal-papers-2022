@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Formalizes the heave-constrained forced equations of motion (Section 4) and passive PTO power
 and phase relations (Section 8.1) of Mohamed A. Shabara and Ossama Abdelkhalik, *Dynamic
-modeling of the motions of variable-shape wave energy converters*, `arXiv:2210.17297v1`:
+modeling of the motions of variable-shape wave energy converters*, `arXiv:2210.17297v3`:
 
 * Section 4.1 & 8.1: virtual-work generalized force transformation, passive linear PTO damping
   force $\vec{\boldsymbol{f}}^{pto} = -c \dot{z}\,\hat{\boldsymbol{a}}_3$, generalized PTO
@@ -66,7 +66,7 @@ modeling of the motions of variable-shape wave energy converters*, `arXiv:2210.1
 
 ## Source correspondence
 
-* `Main_File.tex` (`arXiv:2210.17297v1`):
+* `Main_File.tex` (`arXiv:2210.17297v3`):
   - `\label{eq:60_1g}`, `\label{eq:60_1}` (Section 4.1, lines 493–521) and
     Section 8.1 (line 1026): `generalizedForce`, `ptoForce3D`, `ptoGeneralizedForce`, `ptoPower`,
     `ptoHarvestedEnergy`, `ptoForce3D_cos_phase_shift`.
@@ -91,7 +91,7 @@ modeling of the motions of variable-shape wave energy converters*, `arXiv:2210.1
 
 ## Formalization Notes
 
-Two statement discrepancies appear in Section 4 (`arXiv:2210.17297v1`, lines 590–605 and 786–791):
+Two statement discrepancies appear in Section 4 (`arXiv:2210.17297v3`, lines 590–605 and 786–791):
 
 1. **Vertical panel coordinate vs. perturbation (`\label{eq:65_3}`, line 590 vs. line 604)**:
    Eq. `\eqref{eq:65_3}` prints the absolute deformed vertical position `r_{dma,3,i}` as the

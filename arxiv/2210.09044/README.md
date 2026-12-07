@@ -1,16 +1,18 @@
-# Hyper-Differential Sensitivity Analysis with Respect to Model Discrepancy (`arXiv:2210.09044v1`)
+# Hyper-Differential Sensitivity Analysis with Respect to Model Discrepancy (`arXiv:2210.09044v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, derivations, algorithms, and theorems of:
 
-> Joseph Hart and Bart van Bloemen Waanders, *"Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution updating"*, `arXiv:2210.09044v1` (`arXiv:2210.09044v1`), *Computer Methods in Applied Mechanics and Engineering* 412 (2023), 116082.
+> Joseph Hart and Bart van Bloemen Waanders, *"Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution updating"*, `arXiv:2210.09044v3` (`arXiv:2210.09044v3`), *Computer Methods in Applied Mechanics and Engineering* 412 (2023), 116082.
 
 ## Formalization Notes
 
-Source paper: Joseph Hart and Bart van Bloemen Waanders, *"Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution updating"*, `arXiv:2210.09044v1` (`arXiv:2210.09044v1`), DOI: https://doi.org/10.1016/j.cma.2023.116082.
+Source paper: Joseph Hart and Bart van Bloemen Waanders, *"Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution updating"*, `arXiv:2210.09044v3` (`arXiv:2210.09044v3`), DOI: https://doi.org/10.1016/j.cma.2023.116082.
 
 ### 1. Qualification `z₁ = z̃` for Single-Sample (`N = 1`) Independence from `ζ` (`main.tex`, line 581)
 
-- **Source location**: Section 6.2 (*"Prior model discrepancy"*), `main.tex`, line 581 (`arXiv:2210.09044v1`):
+- **Source location**: Section 6.2 (*"Prior model discrepancy"*), `main.tex`, line 581 (`arXiv:2210.09044v3`):
   > *"We use $N=1$ high-fidelity model evaluation in this example. Close examination of (18) shows that the controller length scale parameter $\zeta$ is immaterial if $N=1$. The mean discrepancy does not vary with respect to $\boldsymbol{z}$ since having only one high-fidelity evaluation is not sufficient data to fit the variation."*
 
 - **Mathematical observation**: In the numerical experiment immediately following at `main.tex`, line 586, the single high-fidelity evaluation is taken at the low-fidelity optimal controller itself ($\boldsymbol{z}_1 = \tilde{\boldsymbol{z}}$). When $\boldsymbol{z}_1 = \tilde{\boldsymbol{z}}$, the centered controller vector $\boldsymbol{z}_1 - \tilde{\boldsymbol{z}}$ vanishes, $\boldsymbol{G} = (1)$, $\boldsymbol{w}_1 = \boldsymbol{0}$, the slope block of $\overline{\boldsymbol{\theta}}$ vanishes identically, $\boldsymbol{\delta}(\boldsymbol{z}, \overline{\boldsymbol{\theta}}) = (\alpha \boldsymbol{L} + \boldsymbol{I})^{-1} \boldsymbol{y}_1$ is constant in $\boldsymbol{z}$, and both $\boldsymbol{B}\overline{\boldsymbol{\theta}}$ and the updated controller $\tilde{\boldsymbol{z}} - \boldsymbol{H}^{-1}\boldsymbol{B}\overline{\boldsymbol{\theta}}$ are completely independent of $\zeta \neq 0$.
@@ -34,7 +36,7 @@ Source paper: Joseph Hart and Bart van Bloemen Waanders, *"Hyper-differential se
 - **Title**: *Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution updating*
 - **Author(s)**: Joseph Hart, Bart van Bloemen Waanders
 - **Copyright**: Copyright © 2022 Joseph Hart, Bart van Bloemen Waanders (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.09044 (`arXiv:2210.09044v1`, formalized version `arXiv:2210.09044v1`); DOI: https://doi.org/10.1016/j.cma.2023.116082; *Computer Methods in Applied Mechanics and Engineering* (Elsevier Mathematics Journals)
+- **Source**: https://arxiv.org/abs/2210.09044 (`arXiv:2210.09044v3`, formalized version `arXiv:2210.09044v3`); DOI: https://doi.org/10.1016/j.cma.2023.116082; *Computer Methods in Applied Mechanics and Engineering* (Elsevier Mathematics Journals)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -44,7 +46,7 @@ Source paper: Joseph Hart and Bart van Bloemen Waanders, *"Hyper-differential se
 All formalized theorems live in `namespace Papers.arxiv_2210_09044` (exported via `Papers/arxiv_2210_09044.lean`) and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external `megatheorem` axioms and zero unproved conjecture hypotheses.
 
 - **Formalized analytical content (Sections 2–5, Algorithm 1, Figure 1, and Section 6 operator constructions)**:
-  Every mathematical definition, matrix factorization, sensitivity derivation, Gaussian expectation, Bayesian posterior identity, generalized singular value decomposition (GSVD), Sherman–Morrison–Woodbury inversion, closed-form optimal-solution update, prior-sampling distributional identity (Algorithm 1), and elliptic state-covariance GSVD/truncation bound in `arXiv:2210.09044v1` is formalized and proved.
+  Every mathematical definition, matrix factorization, sensitivity derivation, Gaussian expectation, Bayesian posterior identity, generalized singular value decomposition (GSVD), Sherman–Morrison–Woodbury inversion, closed-form optimal-solution update, prior-sampling distributional identity (Algorithm 1), and elliptic state-covariance GSVD/truncation bound in `arXiv:2210.09044v3` is formalized and proved.
 - **Computational case-study boundary (Section 6)**:
   Section 6 illustrates the method numerically on a 1D advection-diffusion finite-element mesh ($m = n = 200$) and a 2D Stokes / Navier–Stokes Taylor–Hood finite-element discretization ($m = 365{,}622$ degrees of freedom, Figures 2–7 and Table 1). The empirical finite-element simulation plots and floating-point objective values in Table 1 are outside the theorem scope, while all analytical operator formulas introduced in Section 6 ($\boldsymbol{L} = \boldsymbol{D}\boldsymbol{M}^{-1}\boldsymbol{D}$, boundary-rescaled $\boldsymbol{L}^{-1} = \gamma^2(\boldsymbol{E}^{-1/2}\boldsymbol{D}\boldsymbol{M}^{-1}\boldsymbol{D}\boldsymbol{E}^{-1/2})^{-1}$, $(\boldsymbol{M}, \boldsymbol{E}^{-1})$-weighted GSVD resolvent diagonalization, rank-$S$ spectral truncation error bounds, and the $N = 1$ invariance analysis) are formalized. See `## Formalization Notes` for the $\boldsymbol{z}_1 = \tilde{\boldsymbol{z}}$ qualification on the $N = 1$ remark at `main.tex`, line 581.
 

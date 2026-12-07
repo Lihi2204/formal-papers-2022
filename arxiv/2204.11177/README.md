@@ -1,5 +1,7 @@
 # Virtual Rings on Highways: Traffic Control by Connected Automated Vehicles
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the longitudinal traffic control models, Laplace-domain transfer functions, plant/string/ring stability theorems, virtual-ring decompositions, and analytical stability chart boundaries from *Virtual Rings on Highways: Traffic Control by Connected Automated Vehicles* (`arXiv:2204.11177v1`).
 
 ## Formalization Notes

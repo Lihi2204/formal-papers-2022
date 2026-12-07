@@ -1,11 +1,13 @@
-# Assigned Rational Functions of a Rooted Tree (`arXiv:2203.00090v1`)
+# Assigned Rational Functions of a Rooted Tree (`arXiv:2203.00090v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Ivan Damnjanović, *"Assigned rational functions of a rooted tree"*
-(`arXiv:2203.00090v1` / `arXiv:2203.00090`, *Appl. Math. Comput. Sci.* **7** (2023), 1–16).
+(`arXiv:2203.00090v2` / `arXiv:2203.00090`, *Appl. Math. Comput. Sci.* **7** (2023), 1–16).
 
 ## Formalization Notes
 
-Source inspected: `main.tex` (`arXiv:2203.00090v1` /
+Source inspected: `main.tex` (`arXiv:2203.00090v2` /
 `arXiv:2203.00090`, Ivan Damnjanović, *"Assigned rational functions of a rooted tree"*,
 *Appl. Math. Comput. Sci.* **7** (2023), 1–16).
 
@@ -61,7 +63,7 @@ below together with their Lean 4 counterexamples and repairs:
 - **Title**: *Assigned rational functions of a rooted tree*
 - **Author(s)**: Ivan Damnjanović
 - **Copyright**: Copyright © 2022 Ivan Damnjanović (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.00090 (`arXiv:2203.00090` / `arXiv:2203.00090v1`); Appl. Math. Comput. Sci. 7 (2023) 1-16
+- **Source**: https://arxiv.org/abs/2203.00090 (`arXiv:2203.00090` / `arXiv:2203.00090v2`); Appl. Math. Comput. Sci. 7 (2023) 1-16
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,7 +71,7 @@ below together with their Lean 4 counterexamples and repairs:
 ## Mathematical Scope & Verification
 
 Every definition, lemma, theorem, corollary, worked small-tree example (including Figures 1–4), and
-mathematical remark in `main.tex` (`arXiv:2203.00090v1`) is
+mathematical remark in `main.tex` (`arXiv:2203.00090v2`) is
 formalized inside `namespace Papers.arxiv_2203_00090` and verified under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no
 unproved conjecture hypotheses.

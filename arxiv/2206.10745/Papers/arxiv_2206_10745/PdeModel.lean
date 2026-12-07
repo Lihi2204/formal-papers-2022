@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Thomas O'Leary-Roseberry, Peng Chen,
 Umberto Villa, and Omar Ghattas, "Derivative-Informed Neural Operator: An Efficient Framework
-for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v2),
+for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v4),
 https://arxiv.org/abs/2206.10745. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Section 3.1.1: `cardanoRoot`, `cardanoRadicand_add_pos`, `cardanoRadicand_sub_po
 `exists_frobenius_paramJacobian_rdiffState_le`, `memBochnerH1_rdiffState_of_isGaussian`,
 `singularValue_one_paramJacobian_rdiffState_pos`, `singularValue_zero_paramJacobian_rdiffState_pos`)
 for Thomas O'Leary-Roseberry, Peng Chen, Umberto Villa, and Omar Ghattas, *Derivative-Informed
-Neural Operator* (`jcp_dino_rev2.tex`, `arXiv:2206.10745v2`).
+Neural Operator* (`jcp_dino_rev2.tex`, `arXiv:2206.10745v4`).
 Errata: None.
 -/
 

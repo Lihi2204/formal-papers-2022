@@ -1,5 +1,7 @@
 # A Distance Formula for Tuples of Operators (`arXiv:2206.01503`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Priyanka Grover and Sushil Singla, *A distance formula for tuples of
 operators* (`arXiv:2206.01503`, *Linear Algebra Appl.* 2022, DOI `10.1016/j.laa.2022.06.002`).
 
@@ -106,7 +108,7 @@ formula for tuples of operators*, `arXiv:2206.01503`, *Linear Algebra Appl.* 202
 - **Title**: *A distance formula for tuples of operators*
 - **Author(s)**: Priyanka Grover, Sushil Singla
 - **Copyright**: Copyright © 2022 Priyanka Grover, Sushil Singla (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.01503 (`arXiv:2206.01503`); DOI:
+- **Source**: https://arxiv.org/abs/2206.01503 (`arXiv:2206.01503v1`); DOI:
   https://doi.org/10.1016/j.laa.2022.06.002; *Linear Algebra and its Applications* (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

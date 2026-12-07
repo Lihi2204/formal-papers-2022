@@ -1,12 +1,14 @@
 # Explicit Structure of Vanishing Viscosity Limits for Two-Delta Initial Data (`arXiv:2209.07142v1`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The following discrepancies occur in the compiled LaTeX source `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`, 2022-09-15). All three arise in Case 2 (`u_a > 0`, `u_b > 0`) as typographical substitutions of `d` or `b` in switching-time formulas.
+The following discrepancies occur in the compiled LaTeX source `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`, 2022-09-15). All three arise in Case 2 (`u_a > 0`, `u_b > 0`) as typographical substitutions of `d` or `b` in switching-time formulas.
 
 ### 1. Case 2 Upper Switching Time `t_{a,2}` in `γ_a`
 
-- **Source location**: `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`), Section 2, Theorem statement (line 361) and Case 2 proof (line 1543).
+- **Source location**: `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`), Section 2, Theorem statement (line 361) and Case 2 proof (line 1543).
 - **Note**: The definition of `γ_a(t)` writes the second switching time as
   $$t_{a,2} := \frac{(d - a)^2}{2 \left(\sqrt{u_a + u_b} - \sqrt{u_b}\right)^2}.$$
   However, the contact line `(a + b)/2 + (u_a / (b - a)) t` meets the outer rarefaction parabola `a + √(2 (u_a + u_b) t)` at the triple-intersection point `(x*, t*)` (line 397), whose time coordinate is
@@ -17,7 +19,7 @@ The following discrepancies occur in the compiled LaTeX source `Interaction_betw
 
 ### 2. Case 2 Third Switching Time `t_{c,3}` in `γ_c`
 
-- **Source location**: `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`), Section 2, Theorem statement (line 388) and Case 2 proof (line 1570).
+- **Source location**: `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`), Section 2, Theorem statement (line 388) and Case 2 proof (line 1570).
 - **Note**: The definition of `γ_c(t)` writes the third switching time as
   $$t_{c,3} := \frac{(d - a)^2}{2 \left(\sqrt{u_a + u_b} - \sqrt{u_b}\right)^2}$$
   instead of `t* = (b - a)^2 / (2 (√(u_a + u_b) - √u_b)^2)`. After `t_{c,2} = (b - a)^2 / (2 u_a)`, the shock `γ_c(t)` coincides with `γ_a(t)` and `γ_{b,1}(t)` along the line `(a + b)/2 + (u_a / (b - a)) t` until meeting `γ_{b,2}(t)` at `(x*, t*)`, after which all three travel along `a + √(2 (u_a + u_b) t)`.
@@ -26,7 +28,7 @@ The following discrepancies occur in the compiled LaTeX source `Interaction_betw
 
 ### 3. Case 2 Subcase 3 (`d > x*`) Switching Time `t_d` in `γ_d`
 
-- **Source location**: `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`), Section 2, Theorem statement (line 432) and Case 2 proof (line 1657).
+- **Source location**: `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`), Section 2, Theorem statement (line 432) and Case 2 proof (line 1657).
 - **Note**: In Subcase 3 (`d > x*`), the shock curve `γ_d(t)` is defined with switching time
   $$t_d := \frac{(d - b)^2}{2 u_b}$$
   followed by `a + √(2 (u_a + u_b) t)` for `t ≥ t_d`. Because `d > x*`, the inner parabola `b + √(2 u_b t)` merges with the outer shock `a + √(2 (u_a + u_b) t)` at `t = t*` before reaching `x = d`; the stationary shock `x = d` is overtaken by `a + √(2 (u_a + u_b) t)` at
@@ -45,14 +47,14 @@ The following discrepancies occur in the compiled LaTeX source `Interaction_betw
 - **Title**: *Explicit structure of the vanishing viscosity limits with initial data consisting of $\delta$-distributions starting from two point sources*
 - **Author(s)**: Abhishek Das
 - **Copyright**: Copyright © 2022 Abhishek Das (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.07142 (`arXiv:2209.07142v1`, submitted 2022-09-15); arXiv math.AP (2022)
+- **Source**: https://arxiv.org/abs/2209.07142 (`arXiv:2209.07142v2`, submitted 2022-09-15); arXiv math.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers **100% of the mathematical results** in `arXiv:2209.07142v1` (`Interaction_between_two_delta_waves.tex`, Section 2 main theorem across all six velocity-sign cases and all subcases, together with the Appendix asymptotic lemmas), proved completely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+This formalization covers **100% of the mathematical results** in `arXiv:2209.07142v2` (`Interaction_between_two_delta_waves.tex`, Section 2 main theorem across all six velocity-sign cases and all subcases, together with the Appendix asymptotic lemmas), proved completely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 - **Exact viscous PDEs & generalized Hopf–Cole system**: linear heat equations `V^ε_t = (ε/2) V^ε_{xx}`, `S^ε_t = (ε/2) S^ε_{xx}`, generalized Hopf–Cole potentials `U^ε = -ε log V^ε` and `R^ε = S^ε / V^ε`, positivity, uniform `L^∞` bounds, `C^n` spatial smoothness, and exact verification of the viscous modified adhesion system `u^ε_t + ((u^ε)^2 / 2)_x = (ε / 2) u^ε_{xx}`, `ρ^ε_t + (ρ^ε u^ε)_x = (ε / 2) ρ^ε_{xx}` for `ε > 0`, `t > 0`.
 - **Distributional initial traces (`t → 0⁺`)**: pointwise `t → 0⁺` limits of `V^ε`, `S^ε`, `U^ε`, `R^ε` off the jump points `a < c < b < d` and distributional convergence `∫ u^ε(x, t) ψ(x) dx → u_a ψ(a) + u_b ψ(b)`, `∫ ρ^ε(x, t) ψ(x) dx → ρ_c ψ(c) + ρ_d ψ(d)` against every compactly supported `C¹` test function `ψ`.
@@ -60,11 +62,11 @@ This formalization covers **100% of the mathematical results** in `arXiv:2209.07
   - Five-region pointwise limits on `(-∞, a)`, `(a, c)`, `(c, b)`, `(b, d)`, and `(d, ∞)` in every case (`Cases 1–6`).
   - Global Lebesgue almost-everywhere convergence `u^ε(x, t) → u(x, t)` and `R^ε(x, t) → R(x, t)` for every `t > 0`.
   - Spacetime distributional convergence `ρ^ε = R^ε_x → ρ_c δ_{x = γ_c(t)} + ρ_d δ_{x = γ_d(t)}` on `ℝ × (0, ∞)` both against compactly supported `C¹` test functions (`twoDeltaDensityPairing`) and in Mathlib's bundled distribution space `𝓓'(upperHalfPlane, ℝ)` (`twoDeltaDensityDist`).
-- **Formalization notes**: Three switching-time formulas in Case 2 of `arXiv:2209.07142v1` contain typographical slips (`(d - a)^2` in place of `(b - a)^2` in `γ_a` and `γ_c`, and `(d - b)^2 / (2 u_b)` in place of `(d - a)^2 / (2 (u_a + u_b))` in Subcase 3 `γ_d`). Both the repaired curves and the source-verbatim curves with compiling counterexamples are formalized; see `## Formalization Notes`.
+- **Formalization notes**: Three switching-time formulas in Case 2 of `arXiv:2209.07142v2` contain typographical slips (`(d - a)^2` in place of `(b - a)^2` in `γ_a` and `γ_c`, and `(d - b)^2 / (2 u_b)` in place of `(d - a)^2 / (2 (u_a + u_b))` in Subcase 3 `γ_d`). Both the repaired curves and the source-verbatim curves with compiling counterexamples are formalized; see `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2209.07142v1`) | Lean Module (`Papers.arxiv_2209_07142.*`) | Key Declarations |
+| Source Section (`arXiv:2209.07142v2`) | Lean Module (`Papers.arxiv_2209_07142.*`) | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2 (`erfc` properties) & Appendix Item 1 | [`ErfcAsymp.lean`](Papers/arxiv_2209_07142/ErfcAsymp.lean) | `paperErfc`, `paperErfc_eq_sqrt_pi_div_two_mul_erfc`, `paperErfc_asymp_bound`, `paperErfc_isLittleO_expansion`, `erfcFactor`, `tendsto_erfcFactor_atTop` |
 | Section 2 (`erfc(P_ε)/erfc(Q_ε)`) & Appendix Item 2 | [`ErfcLimit.lean`](Papers/arxiv_2209_07142/ErfcLimit.lean) | `tendsto_paperErfc_div_paperErfc_zero`, `tendsto_exp_mul_paperErfc_zero`, `tendsto_weighted_paperErfc_div_zero`, `tendsto_gauss_div_paperErfc_self` |

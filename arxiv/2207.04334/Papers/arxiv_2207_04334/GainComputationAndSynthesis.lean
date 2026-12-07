@@ -23,13 +23,13 @@ Formalizes Section 4 ("Computing Gain Bounds", lines 997–1365) of Kousoulidis 
    LP feasibility (`exists_isLoneGainInputFeasible_of_zero_mem_interior`), and state LP feasibility
    from a decaying polyhedral Lyapunov function
    (`exists_isLoneGainStateFeasible_of_decaying_polyhedral`).
-2. Polyhedral modification LP Eq. (13) (`loneModOutputSignDeriv`, `loneModObjective`,
+2. Polyhedral modification LP Eqs. (29a)–(29f) (`loneModOutputSignDeriv`, `loneModObjective`,
    `IsLoneModLPFeasible`), zero-perturbation feasibility (`isLoneModLPFeasible_zero`), first-order
    expansions, and subgradient lower bound (`loneOutputVertexNorms_add_subgrad_le`).
 3. Iterative `ℒ₁` and `ℒ_∞` gain computation algorithms (`LoneAlgState`, `loneAlgStep`,
    `loneAlgRun`, `linftyAlgRun`) and soundness invariants (`loneAlgRun_sound`,
    `linftyAlgRun_sound`).
-4. Static output-feedback synthesis Eqs. (14)–(15) (`closedLoopField`, `closedLoopVertex`,
+4. Static output-feedback synthesis Eqs. (30)–(31) (`closedLoopField`, `closedLoopVertex`,
    `hasDiffPolyhedralRelaxation_closedLoop`, `IsLoneSynthesisFeasible`,
    `IsLinftySynthesisFeasible`, `SatisfiesLinIneqConstraints`, `SatisfiesSparsityConstraints`,
    `loneIncrGainRel_closedLoop_le`, `linftyIncrGainRel_closedLoop_le`, `IsLoneSynModLPFeasible`).
@@ -55,17 +55,17 @@ Formalizes Section 4 ("Computing Gain Bounds", lines 997–1365) of Kousoulidis 
 ## Source correspondence
 
 `paper.tex` (`arXiv:2207.04334v1`), lines 997–1365:
-Section 4.1 (`\label{sec:anal}`, lines 1033–1149, `\eqref{eq:big-LP}`);
-Algorithms 1–2 (`\label{alg:lone}`, lines 1173–1218);
-Section 4.2 (`\label{sec:design}`, lines 1220–1285, `\eqref{eq:contr_syn_mod}`);
-Section 4.3 (`\label{sec:comparison}`, lines 1324–1333).
+Section 4.1 (lines 1033–1149, Eqs. (29a)–(29f));
+Algorithms 1–2 (lines 1173–1218);
+Section 4.2 (lines 1220–1285, Eq. (30));
+Section 4.3 (lines 1324–1333).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2207_04334
 open Filter Matrix MeasureTheory Set
 open scoped ENNReal Matrix NNReal Pointwise Topology
@@ -213,26 +213,26 @@ theorem exists_isLoneGainStateFeasible_of_decaying_polyhedral [Fintype n] [Finty
 
 end GainEstimation
 
-/-! ### 2. Polyhedral Modification LP Eq. (13) (Section 4.1) -/
+/-! ### 2. Polyhedral Modification LP Eqs. (29a)–(29f) (Section 4.1) -/
 
 section PolyhedralModificationLP
 variable {n n_w n_z m k : Type*}
 
-/-- Directional subgradient variation `δ\hat{z}_V(j) = sgn(C V_j)^T C δV_j` in Eq. (13). -/
+/-- Directional subgradient variation `δ\hat{z}_V(j) = sgn(C V_j)^T C δV_j` in Eq. (29e). -/
 noncomputable def loneModOutputSignDeriv [Fintype n] [Fintype n_z]
     (C : Matrix n_z n ℝ) (V δV : Matrix n m ℝ) : m → ℝ :=
   fun j ↦ vecSgn (C *ᵥ Vᵀ j) ⬝ᵥ (C *ᵥ δVᵀ j)
 @[simp, grind =] theorem loneModOutputSignDeriv_apply [Fintype n] [Fintype n_z]
     (C : Matrix n_z n ℝ) (V δV : Matrix n m ℝ) (j : m) :
-    loneModOutputSignDeriv C V δV j = vecSgn (C *ᵥ Vᵀ j) ⬝ᵥ (C *ᵥ δVᵀ j) := rfl
+    loneModOutputSignDeriv C V δV j = vecSgn (C *ᵥ Vᵀ j) ⬝ᵥ (C *ᵥ δVᵀ j) := by rfl
 
-/-- Linearized log-gain objective `δη_w / η_w - δη_z / η_z` of Eq. (13a). -/
+/-- Linearized log-gain objective `δη_w / η_w - δη_z / η_z` of Eq. (29a). -/
 noncomputable def loneModObjective (η_w η_z δη_w δη_z : ℝ) : ℝ := δη_w / η_w - δη_z / η_z
 @[simp, grind =] theorem loneModObjective_apply (η_w η_z δη_w δη_z : ℝ) :
-    loneModObjective η_w η_z δη_w δη_z = δη_w / η_w - δη_z / η_z := rfl
+    loneModObjective η_w η_z δη_w δη_z = δη_w / η_w - δη_z / η_z := by rfl
 
-/-- Feasibility predicate for the polyhedral modification LP Eqs. (13b)–(13d). -/
-def IsLoneModLPFeasible [Fintype n] [Fintype n_z] [Fintype m]
+/-- Feasibility predicate for the polyhedral modification LP Eqs. (29b)–(29f). -/
+@[expose] def IsLoneModLPFeasible [Fintype n] [Fintype n_z] [Fintype m]
     (A : k → Matrix n n ℝ) (C : Matrix n_z n ℝ) (V : Matrix n m ℝ)
     (η_z : ℝ) (P : Matrix m (n_w ⊕ n_w) ℝ) (M : k → Matrix m m ℝ) (ε : ℝ)
     (δη_w δη_z : ℝ) (δV : Matrix n m ℝ) (δP : Matrix m (n_w ⊕ n_w) ℝ)
@@ -245,7 +245,7 @@ def IsLoneModLPFeasible [Fintype n] [Fintype n_z] [Fintype m]
         (δM i)ᵀ *ᵥ 1) ∧
     (∀ r j, |δV r j| ≤ ε)
 
-@[simp, grind =] theorem isLoneModLPFeasible_iff [Fintype n] [Fintype n_z] [Fintype m]
+@[grind =] theorem isLoneModLPFeasible_iff [Fintype n] [Fintype n_z] [Fintype m]
     {A : k → Matrix n n ℝ} {C : Matrix n_z n ℝ} {V : Matrix n m ℝ} {η_z : ℝ}
     {P : Matrix m (n_w ⊕ n_w) ℝ} {M : k → Matrix m m ℝ} {ε δη_w δη_z : ℝ}
     {δV : Matrix n m ℝ} {δP : Matrix m (n_w ⊕ n_w) ℝ} {δM : k → Matrix m m ℝ} :
@@ -256,7 +256,7 @@ def IsLoneModLPFeasible [Fintype n] [Fintype n_z] [Fintype m]
         (∀ i : k, IsOffDiagNonneg (M i + δM i) ∧ A i * δV = δV * M i + V * δM i ∧
           -(δη_z • loneOutputVertexNorms C V + η_z • loneModOutputSignDeriv C V δV) =
             (δM i)ᵀ *ᵥ 1) ∧
-        (∀ r j, |δV r j| ≤ ε) := Iff.rfl
+        (∀ r j, |δV r j| ≤ ε) := by exact Iff.rfl
 
 /-- Zero perturbation is always feasible for the polyhedral modification LP when `0 ≤ ε`. -/
 theorem isLoneModLPFeasible_zero [Fintype n] [Fintype n_z] [Fintype m]
@@ -319,7 +319,7 @@ theorem loneOutputVertexNorms_add_subgrad_le [Fintype n] [Fintype n_z]
     vecSgn_apply, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun r _ ↦ ?_
   have hcol : (C *ᵥ (V + δV)ᵀ j) r = (C *ᵥ Vᵀ j) r + (C *ᵥ δVᵀ j) r := by
-    have hvec : (V + δV)ᵀ j = Vᵀ j + δVᵀ j := rfl
+    have hvec : (V + δV)ᵀ j = Vᵀ j + δVᵀ j := by rfl
     rw [hvec, Matrix.mulVec_add, Pi.add_apply]
   rw [hcol, ← triSign_mul_self_eq_abs, ← mul_add]
   calc triSign ((C *ᵥ Vᵀ j) r) * ((C *ᵥ Vᵀ j) r + (C *ᵥ δVᵀ j) r)
@@ -345,18 +345,19 @@ structure LoneAlgState (n n_w m k : Type*) where
   /-- Current Metzler vertex-transition matrices `M_i`. -/
   M : k → Matrix m m ℝ
   /-- Current disturbance-channel rate parameter `η_w`. -/
-  η_w : ℝ
+  etaW : ℝ
   /-- Current output-dissipation rate parameter `η_z`. -/
-  η_z : ℝ
+  etaZ : ℝ
   /-- Current polyhedral-modification step bound `ε`. -/
   ε : ℝ
   /-- Number of accepted iterations `N` completed so far. -/
   stepCount : ℕ
 
 /-- Certified gain bound `γ = η_w / η_z` of a `LoneAlgState`. -/
-noncomputable def LoneAlgState.gamma (st : LoneAlgState n n_w m k) : ℝ := st.η_w / st.η_z
+@[expose] noncomputable def LoneAlgState.gamma (st : LoneAlgState n n_w m k) : ℝ :=
+  st.etaW / st.etaZ
 @[simp, grind =] theorem LoneAlgState.gamma_apply (st : LoneAlgState n n_w m k) :
-    st.gamma = st.η_w / st.η_z := rfl
+    st.gamma = st.etaW / st.etaZ := by rfl
 
 /-- One iteration of Algorithm 1: accept a perturbation `δV` with candidate
 solution iff it is feasible, contains `0` in its interior, does not increase `γ = η_w / η_z`, and
@@ -373,7 +374,7 @@ noncomputable def loneAlgStep [Fintype n] [Fintype n_z] [Fintype m]
           (0 : n → ℝ) ∈ interior (vRepSet (st.V + δV)) ∧
           η_w' / η_z' ≤ st.gamma ∧
           (∀ j : m, ¬ IsRedundantVertex (st.V + δV) j) then
-        { V := st.V + δV, P := P', M := M', η_w := η_w', η_z := η_z',
+        { V := st.V + δV, P := P', M := M', etaW := η_w', etaZ := η_z',
           ε := ε₀ / (st.stepCount : ℝ), stepCount := st.stepCount + 1 }
       else { st with ε := st.ε / 2 }
   | none => { st with ε := st.ε / 2 }
@@ -391,10 +392,10 @@ private lemma loneAlgStep_invariant [Fintype n] [Fintype n_z] [Fintype m]
     {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ} {C : Matrix n_z n ℝ}
     (ε₀ : ℝ) (st : LoneAlgState n n_w m k) (δV : Matrix n m ℝ)
     (cand : Option (ℝ × ℝ × Matrix m (n_w ⊕ n_w) ℝ × (k → Matrix m m ℝ)))
-    (hinv : IsLoneGainFeasible A B C st.V st.η_w st.η_z st.P st.M ∧
+    (hinv : IsLoneGainFeasible A B C st.V st.etaW st.etaZ st.P st.M ∧
       (0 : n → ℝ) ∈ interior (vRepSet st.V) ∧ ∀ j : m, ¬ IsRedundantVertex st.V j) :
     (IsLoneGainFeasible A B C (loneAlgStep A B C ε₀ st δV cand).V
-        (loneAlgStep A B C ε₀ st δV cand).η_w (loneAlgStep A B C ε₀ st δV cand).η_z
+        (loneAlgStep A B C ε₀ st δV cand).etaW (loneAlgStep A B C ε₀ st δV cand).etaZ
         (loneAlgStep A B C ε₀ st δV cand).P (loneAlgStep A B C ε₀ st δV cand).M ∧
       (0 : n → ℝ) ∈ interior (vRepSet (loneAlgStep A B C ε₀ st δV cand).V) ∧
       ∀ j : m, ¬ IsRedundantVertex (loneAlgStep A B C ε₀ st δV cand).V j) ∧
@@ -412,12 +413,12 @@ private lemma loneAlgStep_invariant [Fintype n] [Fintype n_z] [Fintype m]
 private lemma loneAlgRun_invariant [Fintype n] [Fintype n_z] [Fintype m]
     {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ} {C : Matrix n_z n ℝ}
     (ε₀ : ℝ) (st₀ : LoneAlgState n n_w m k)
-    (hinv : IsLoneGainFeasible A B C st₀.V st₀.η_w st₀.η_z st₀.P st₀.M ∧
+    (hinv : IsLoneGainFeasible A B C st₀.V st₀.etaW st₀.etaZ st₀.P st₀.M ∧
       (0 : n → ℝ) ∈ interior (vRepSet st₀.V) ∧ ∀ j : m, ¬ IsRedundantVertex st₀.V j)
     (proposals : List (Matrix n m ℝ ×
       Option (ℝ × ℝ × Matrix m (n_w ⊕ n_w) ℝ × (k → Matrix m m ℝ)))) :
     let st := loneAlgRun A B C ε₀ st₀ proposals
-    IsLoneGainFeasible A B C st.V st.η_w st.η_z st.P st.M ∧
+    IsLoneGainFeasible A B C st.V st.etaW st.etaZ st.P st.M ∧
       (0 : n → ℝ) ∈ interior (vRepSet st.V) ∧
       (∀ j : m, ¬ IsRedundantVertex st.V j) ∧
       st.gamma ≤ st₀.gamma := by
@@ -437,12 +438,12 @@ theorem loneAlgRun_sound [Fintype n] [Fintype n_w] [Fintype n_z] [Fintype m] [Fi
     {B : Matrix n n_w ℝ} {C : Matrix n_z n ℝ} (hf : HasDiffPolyhedralRelaxation f A)
     (ε₀ : ℝ) (st₀ : LoneAlgState n n_w m k)
     (hV₀ : (0 : n → ℝ) ∈ interior (vRepSet st₀.V))
-    (hFeas₀ : IsLoneGainFeasible A B C st₀.V st₀.η_w st₀.η_z st₀.P st₀.M)
+    (hFeas₀ : IsLoneGainFeasible A B C st₀.V st₀.etaW st₀.etaZ st₀.P st₀.M)
     (hRed₀ : ∀ j : m, ¬ IsRedundantVertex st₀.V j)
     (proposals : List (Matrix n m ℝ ×
       Option (ℝ × ℝ × Matrix m (n_w ⊕ n_w) ℝ × (k → Matrix m m ℝ)))) :
     let st := loneAlgRun A B C ε₀ st₀ proposals
-    IsLoneGainFeasible A B C st.V st.η_w st.η_z st.P st.M ∧
+    IsLoneGainFeasible A B C st.V st.etaW st.etaZ st.P st.M ∧
       (0 : n → ℝ) ∈ interior (vRepSet st.V) ∧
       (∀ j : m, ¬ IsRedundantVertex st.V j) ∧
       st.gamma ≤ st₀.gamma ∧
@@ -459,7 +460,8 @@ noncomputable def linftyAlgRun [Fintype n] [Fintype n_w] [Fintype m]
       Option (ℝ × ℝ × Matrix m (n_z ⊕ n_z) ℝ × (k → Matrix m m ℝ)))) :
     ℝ × Matrix m n ℝ :=
   let st := loneAlgRun (fun i ↦ (A i)ᵀ) Cᵀ Bᵀ ε₀
-    { V := H₀ᵀ, P := P₀ᵀ, M := fun i ↦ (M₀ i)ᵀ, η_w := η_z0, η_z := η_w0, ε := ε₀, stepCount := 1 }
+    { V := H₀ᵀ, P := P₀ᵀ, M := fun i ↦ (M₀ i)ᵀ,
+      etaW := η_z0, etaZ := η_w0, ε := ε₀, stepCount := 1 }
     proposals
   (st.gamma, st.Vᵀ)
 
@@ -481,12 +483,14 @@ theorem linftyAlgRun_sound [Fintype n] [Fintype n_w] [Fintype n_z] [Fintype m] [
   have hAdj₀ : IsLoneGainFeasible (fun i ↦ (A i)ᵀ) Cᵀ Bᵀ H₀ᵀ η_z0 η_w0 P₀ᵀ (fun i ↦ (M₀ i)ᵀ) :=
     (isLoneGainFeasible_iff_isLinftyGainFeasible_adjoint _ _ _ _ _ _ _ _).mpr hFeas₀
   set st := loneAlgRun (fun i ↦ (A i)ᵀ) Cᵀ Bᵀ ε₀
-    { V := H₀ᵀ, P := P₀ᵀ, M := fun i ↦ (M₀ i)ᵀ, η_w := η_z0, η_z := η_w0, ε := ε₀, stepCount := 1 }
+    { V := H₀ᵀ, P := P₀ᵀ, M := fun i ↦ (M₀ i)ᵀ,
+      etaW := η_z0, etaZ := η_w0, ε := ε₀, stepCount := 1 }
     proposals
   obtain ⟨hF, _, _, hle⟩ := loneAlgRun_invariant ε₀
-    { V := H₀ᵀ, P := P₀ᵀ, M := fun i ↦ (M₀ i)ᵀ, η_w := η_z0, η_z := η_w0, ε := ε₀, stepCount := 1 }
+    { V := H₀ᵀ, P := P₀ᵀ, M := fun i ↦ (M₀ i)ᵀ,
+      etaW := η_z0, etaZ := η_w0, ε := ε₀, stepCount := 1 }
     ⟨hAdj₀, hH₀, hRed₀⟩ proposals
-  have hFeasInf : IsLinftyGainFeasible A B C st.Vᵀ st.η_w st.η_z st.Pᵀ (fun i ↦ (st.M i)ᵀ) := by
+  have hFeasInf : IsLinftyGainFeasible A B C st.Vᵀ st.etaW st.etaZ st.Pᵀ (fun i ↦ (st.M i)ᵀ) := by
     simpa [Matrix.transpose_transpose] using
       (isLoneGainFeasible_iff_isLinftyGainFeasible_adjoint _ _ _ _ _ _ _ _).mp hF
   exact ⟨hle, linftyIncrGainRel_le_of_isLinftyGainFeasible hf hFeasInf⟩
@@ -500,23 +504,23 @@ variable {n n_w n_z n_u n_y m k : Type*}
 
 /-- Closed-loop vector field `x ↦ f x + B_u *ᵥ (K *ᵥ (C_y *ᵥ x))` under static output feedback
 `u = K y`. -/
-def closedLoopField [Fintype n] [Fintype n_u] [Fintype n_y]
+@[expose] def closedLoopField [Fintype n] [Fintype n_u] [Fintype n_y]
     (f : (n → ℝ) → (n → ℝ)) (B_u : Matrix n n_u ℝ)
     (K : Matrix n_u n_y ℝ) (C_y : Matrix n_y n ℝ) (x : n → ℝ) : n → ℝ :=
   f x + B_u *ᵥ (K *ᵥ (C_y *ᵥ x))
 @[simp, grind =] theorem closedLoopField_apply [Fintype n] [Fintype n_u] [Fintype n_y]
     (f : (n → ℝ) → (n → ℝ)) (B_u : Matrix n n_u ℝ)
     (K : Matrix n_u n_y ℝ) (C_y : Matrix n_y n ℝ) (x : n → ℝ) :
-    closedLoopField f B_u K C_y x = f x + B_u *ᵥ (K *ᵥ (C_y *ᵥ x)) := rfl
+    closedLoopField f B_u K C_y x = f x + B_u *ᵥ (K *ᵥ (C_y *ᵥ x)) := by rfl
 
-/-- Closed-loop differential vertex matrix `A + B_u * K * C_y` of Eq. (14). -/
-def closedLoopVertex [Fintype n_u] [Fintype n_y] (A : Matrix n n ℝ) (B_u : Matrix n n_u ℝ)
+/-- Closed-loop differential vertex matrix `A + B_u * K * C_y` of Eq. (30). -/
+@[expose] def closedLoopVertex [Fintype n_u] [Fintype n_y] (A : Matrix n n ℝ) (B_u : Matrix n n_u ℝ)
     (K : Matrix n_u n_y ℝ) (C_y : Matrix n_y n ℝ) : Matrix n n ℝ :=
   A + B_u * K * C_y
 @[simp, grind =] theorem closedLoopVertex_apply [Fintype n_u] [Fintype n_y]
     (A : Matrix n n ℝ) (B_u : Matrix n n_u ℝ)
     (K : Matrix n_u n_y ℝ) (C_y : Matrix n_y n ℝ) :
-    closedLoopVertex A B_u K C_y = A + B_u * K * C_y := rfl
+    closedLoopVertex A B_u K C_y = A + B_u * K * C_y := by rfl
 
 /-- Differential polyhedral relaxation of `closedLoopField f B_u K C_y` by
 `fun i ↦ closedLoopVertex (A i) B_u K C_y`. -/
@@ -540,7 +544,8 @@ theorem hasDiffPolyhedralRelaxation_closedLoop [Fintype n] [Fintype n_u] [Fintyp
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   dsimp only; rw [closedLoopVertex_apply, Matrix.add_mulVec, smul_add]
 
-/-- Polyhedral incremental `ℒ₁` synthesis feasibility predicate (Eq. (14)). -/
+/-- Polyhedral incremental `ℒ₁` synthesis feasibility predicate (Eq. (30)). -/
+@[expose]
 def IsLoneSynthesisFeasible [Fintype n] [Fintype n_z] [Fintype n_u] [Fintype n_y] [Fintype m]
     (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (B_u : Matrix n n_u ℝ) (C_y : Matrix n_y n ℝ) (V : Matrix n m ℝ) (K : Matrix n_u n_y ℝ)
@@ -552,9 +557,11 @@ def IsLoneSynthesisFeasible [Fintype n] [Fintype n_z] [Fintype n_u] [Fintype n_y
     {V : Matrix n m ℝ} {K : Matrix n_u n_y ℝ} {η_w η_z : ℝ} {P : Matrix m (n_w ⊕ n_w) ℝ}
     {M : k → Matrix m m ℝ} :
     IsLoneSynthesisFeasible A B C B_u C_y V K η_w η_z P M ↔
-      IsLoneGainFeasible (fun i ↦ closedLoopVertex (A i) B_u K C_y) B C V η_w η_z P M := Iff.rfl
+      IsLoneGainFeasible (fun i ↦ closedLoopVertex (A i) B_u K C_y) B C V η_w η_z P M := by
+  exact Iff.rfl
 
 /-- Polyhedral incremental `ℒ_∞` synthesis feasibility predicate. -/
+@[expose]
 def IsLinftySynthesisFeasible [Fintype n] [Fintype n_w] [Fintype n_u] [Fintype n_y] [Fintype m]
     (A : k → Matrix n n ℝ) (B : Matrix n n_w ℝ) (C : Matrix n_z n ℝ)
     (B_u : Matrix n n_u ℝ) (C_y : Matrix n_y n ℝ) (H : Matrix m n ℝ) (K : Matrix n_u n_y ℝ)
@@ -566,7 +573,8 @@ def IsLinftySynthesisFeasible [Fintype n] [Fintype n_w] [Fintype n_u] [Fintype n
     {H : Matrix m n ℝ} {K : Matrix n_u n_y ℝ} {η_z η_w : ℝ} {P : Matrix (n_z ⊕ n_z) m ℝ}
     {M : k → Matrix m m ℝ} :
     IsLinftySynthesisFeasible A B C B_u C_y H K η_z η_w P M ↔
-      IsLinftyGainFeasible (fun i ↦ closedLoopVertex (A i) B_u K C_y) B C H η_z η_w P M := Iff.rfl
+      IsLinftyGainFeasible (fun i ↦ closedLoopVertex (A i) B_u K C_y) B C H η_z η_w P M := by
+  exact Iff.rfl
 
 /-- Adjoint duality for static output-feedback synthesis. -/
 theorem isLoneSynthesisFeasible_iff_isLinftySynthesisFeasible_adjoint
@@ -613,26 +621,26 @@ theorem linftyIncrGainRel_closedLoop_le [Fintype n] [Fintype n_w] [Fintype n_z] 
     (hasDiffPolyhedralRelaxation_closedLoop hf B_u K C_y) hSyn
 
 /-- Linear entrywise gain-range constraints `Γ_l^T * K * Γ_r ≤ g` on controller `K`. -/
-def SatisfiesLinIneqConstraints {ι p q : Type*} [Fintype n_u] [Fintype n_y]
+@[expose] def SatisfiesLinIneqConstraints {ι p q : Type*} [Fintype n_u] [Fintype n_y]
     (Γ_l : ι → Matrix n_u p ℝ) (Γ_r : ι → Matrix n_y q ℝ)
     (g : ι → Matrix p q ℝ) (K : Matrix n_u n_y ℝ) : Prop :=
   ∀ (c : ι) (r : p) (j : q), ((Γ_l c)ᵀ * K * Γ_r c) r j ≤ g c r j
-@[simp, grind =] theorem satisfiesLinIneqConstraints_iff {ι p q : Type*} [Fintype n_u]
+@[grind =] theorem satisfiesLinIneqConstraints_iff {ι p q : Type*} [Fintype n_u]
     [Fintype n_y] {Γ_l : ι → Matrix n_u p ℝ} {Γ_r : ι → Matrix n_y q ℝ} {g : ι → Matrix p q ℝ}
     {K : Matrix n_u n_y ℝ} :
     SatisfiesLinIneqConstraints Γ_l Γ_r g K ↔
-      ∀ (c : ι) (r : p) (j : q), ((Γ_l c)ᵀ * K * Γ_r c) r j ≤ g c r j := Iff.rfl
+      ∀ (c : ι) (r : p) (j : q), ((Γ_l c)ᵀ * K * Γ_r c) r j ≤ g c r j := by exact Iff.rfl
 
 /-- Linear sparsity constraints `Γ_l^T * K * Γ_r = 0` on controller `K`. -/
-def SatisfiesSparsityConstraints {ι p q : Type*} [Fintype n_u] [Fintype n_y]
+@[expose] def SatisfiesSparsityConstraints {ι p q : Type*} [Fintype n_u] [Fintype n_y]
     (Γ_l : ι → Matrix n_u p ℝ) (Γ_r : ι → Matrix n_y q ℝ) (K : Matrix n_u n_y ℝ) : Prop :=
   ∀ c : ι, (Γ_l c)ᵀ * K * Γ_r c = 0
-@[simp, grind =] theorem satisfiesSparsityConstraints_iff {ι p q : Type*} [Fintype n_u]
+@[grind =] theorem satisfiesSparsityConstraints_iff {ι p q : Type*} [Fintype n_u]
     [Fintype n_y] {Γ_l : ι → Matrix n_u p ℝ} {Γ_r : ι → Matrix n_y q ℝ} {K : Matrix n_u n_y ℝ} :
-    SatisfiesSparsityConstraints Γ_l Γ_r K ↔ ∀ c : ι, (Γ_l c)ᵀ * K * Γ_r c = 0 := Iff.rfl
+    SatisfiesSparsityConstraints Γ_l Γ_r K ↔ ∀ c : ι, (Γ_l c)ᵀ * K * Γ_r c = 0 := by exact Iff.rfl
 
-/-- Feasibility predicate for the synthesis polyhedral modification LP Eq. (15). -/
-def IsLoneSynModLPFeasible {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
+/-- Feasibility predicate for the synthesis polyhedral modification LP Eq. (31). -/
+@[expose] def IsLoneSynModLPFeasible {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
     [Fintype n] [Fintype n_z] [Fintype n_u] [Fintype n_y] [Fintype m]
     (A : k → Matrix n n ℝ) (C : Matrix n_z n ℝ) (B_u : Matrix n n_u ℝ) (C_y : Matrix n_y n ℝ)
     (V : Matrix n m ℝ) (K : Matrix n_u n_y ℝ) (η_z : ℝ)
@@ -652,7 +660,7 @@ def IsLoneSynModLPFeasible {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
     SatisfiesLinIneqConstraints Γ_ineq_l Γ_ineq_r g (K + δK) ∧
     SatisfiesSparsityConstraints Γ_eq_l Γ_eq_r (K + δK)
 
-@[simp, grind =] theorem isLoneSynModLPFeasible_iff {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
+@[grind =] theorem isLoneSynModLPFeasible_iff {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
     [Fintype n] [Fintype n_z] [Fintype n_u] [Fintype n_y] [Fintype m]
     {A : k → Matrix n n ℝ} {C : Matrix n_z n ℝ} {B_u : Matrix n n_u ℝ} {C_y : Matrix n_y n ℝ}
     {V : Matrix n m ℝ} {K : Matrix n_u n_y ℝ} {η_z : ℝ}
@@ -672,9 +680,9 @@ def IsLoneSynModLPFeasible {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
             (δM i)ᵀ *ᵥ 1) ∧
         (∀ r j, |δV r j| ≤ ε) ∧ (∀ r j, |δK r j| ≤ ε) ∧
         SatisfiesLinIneqConstraints Γ_ineq_l Γ_ineq_r g (K + δK) ∧
-        SatisfiesSparsityConstraints Γ_eq_l Γ_eq_r (K + δK) := Iff.rfl
+        SatisfiesSparsityConstraints Γ_eq_l Γ_eq_r (K + δK) := by exact Iff.rfl
 
-/-- Zero perturbation is feasible for the synthesis modification LP Eq. (15) when `0 ≤ ε`. -/
+/-- Zero perturbation is feasible for the synthesis modification LP Eq. (31) when `0 ≤ ε`. -/
 theorem isLoneSynModLPFeasible_zero {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
     [Fintype n] [Fintype n_z] [Fintype n_u] [Fintype n_y] [Fintype m]
     {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ} {C : Matrix n_z n ℝ} {B_u : Matrix n n_u ℝ}
@@ -694,7 +702,7 @@ theorem isLoneSynModLPFeasible_zero {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
     fun _ _ ↦ by simpa using hε, fun _ _ ↦ by simpa using hε,
     by simpa using hIneq, by simpa using hEq⟩
 
-/-- First-order expansion of the closed-loop synthesis equality in Eq. (15). -/
+/-- First-order expansion of the closed-loop synthesis equality in Eq. (31). -/
 theorem closedLoop_mul_add_eq_of_isLoneSynModLPFeasible {ι₁ p₁ q₁ ι₂ p₂ q₂ : Type*}
     [Fintype n] [Fintype n_z] [Fintype n_u] [Fintype n_y] [Fintype m]
     {A : k → Matrix n n ℝ} {B : Matrix n n_w ℝ} {C : Matrix n_z n ℝ} {B_u : Matrix n n_u ℝ}

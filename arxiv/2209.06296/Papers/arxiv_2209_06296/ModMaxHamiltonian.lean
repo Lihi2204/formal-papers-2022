@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Three-Dimensional Hamiltonian Deduction of ModMax Electrodynamics
 
-Second half of Appendix C of `arXiv:2209.06296v1` under standard Lean axioms: duality invariants
+Second half of Appendix C of `arXiv:2209.06296v2` under standard Lean axioms: duality invariants
 $(s, p)$ and $(\xi, \eta)$, reduction to the $(s, p)$ and $(u, v)$ Lorentz PDEs, the generalized
 Born-Infeld-ModMax family, Born-Infeld ($\gamma = 0$), Bialynicki-Birula strong-field
 ($T \to 0^+$), and ModMax weak-field ($T \to \infty$) limits, and verification of conformal,
@@ -45,7 +45,7 @@ duality, and Lorentz boost symmetries for `modMaxHamiltonian3D`.
 
 ## Source correspondence
 
-* Appendix C (`2209.06296v1.tex:1006-1050`): reduction to $(s, p)$ / $(u, v)$, generalized
+* Appendix C (`2209.06296v2.tex:1006-1050`): reduction to $(s, p)$ / $(u, v)$, generalized
   Born-Infeld family, limits, and ModMax Hamiltonian density.
 
 ## Formalization notes
@@ -124,7 +124,7 @@ theorem modMaxS_sq_sub_modMaxP_sq_nonneg (D B : Vec3) : 0 ≤ modMaxS D B ^ 2 - 
   positivity
 
 /-- The rotational invariant $\xi = \frac{1}{2}(\|\mathbf{D}\|^2 - \|\mathbf{B}\|^2)$ is not
-invariant under $SO(2)$ electromagnetic duality rotations (`2209.06296v1.tex:1028`). -/
+invariant under $SO(2)$ electromagnetic duality rotations (`2209.06296v2.tex:1028`). -/
 theorem not_isDualityInvariantH_modMaxXi : ¬ IsDualityInvariantH modMaxXi := by
   rw [isDualityInvariantH_iff]
   intro h
@@ -137,7 +137,7 @@ theorem not_isDualityInvariantH_modMaxXi : ¬ IsDualityInvariantH modMaxXi := by
   norm_num at hpi
 
 /-- The rotational invariant $\eta = \mathbf{D} \cdot \mathbf{B}$ is not invariant under
-$SO(2)$ electromagnetic duality rotations (`2209.06296v1.tex:1028`). -/
+$SO(2)$ electromagnetic duality rotations (`2209.06296v2.tex:1028`). -/
 theorem not_isDualityInvariantH_modMaxEta : ¬ IsDualityInvariantH modMaxEta := by
   rw [isDualityInvariantH_iff]
   intro h

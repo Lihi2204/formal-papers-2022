@@ -1,13 +1,15 @@
 # On the Degree of Approximation of Continuous Functions by a Linear Transformation of Their Fourier Series
 
-Lean 4 formalization of Xhevat Z. Krasniqi, *On the degree of approximation of continuous functions by a linear transformation of their Fourier series* (`arXiv:2202.00148v1`). All definitions, auxiliary lemmas, main theorems, and corollaries are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Xhevat Z. Krasniqi, *On the degree of approximation of continuous functions by a linear transformation of their Fourier series* (`arXiv:2202.00148v2`). All definitions, auxiliary lemmas, main theorems, and corollaries are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *On the degree of approximation of continuous functions by a linear transformation of their Fourier series*
 - **Author(s)**: Xhevat Z. Krasniqi
 - **Copyright**: Copyright © 2022 Xhevat Z. Krasniqi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.00148 (`arXiv:2202.00148v1`); DOI: https://doi.org/10.46298/cm.9273; *Communications in Mathematics*, Volume 30 (2022), Issue 1 (May 12, 2022), pp. 37–53 (`cm:9273`)
+- **Source**: https://arxiv.org/abs/2202.00148 (`arXiv:2202.00148v2`); DOI: https://doi.org/10.46298/cm.9273; *Communications in Mathematics*, Volume 30 (2022), Issue 1 (May 12, 2022), pp. 37–53 (`cm:9273`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Xhevat Z. Krasniqi, *On the degree of approximation of c
 
 - **Carrier**: `2π`-periodic continuous real-valued functions are modeled on the canonical compact quotient `C(AddCircle (2 * Real.pi), ℝ)` equipped with the uniform sup-norm `‖·‖`, symmetric Fourier partial sums `AddCircle.circlePartialSum`, Dirichlet kernels `AddCircle.circleDirichletKernel`, and uniform modulus of continuity `AddCircle.supModulus`.
 - **Axioms**: Every theorem and lemma is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
-- **Coverage**: All mathematical statements in the source paper (`arXiv:2202.00148v1`) are formalized inside `namespace Papers.arxiv_2202_00148`:
+- **Coverage**: All mathematical statements in the source paper (`arXiv:2202.00148v2`) are formalized inside `namespace Papers.arxiv_2202_00148`:
   - Section 1 (`Defs.lean`, `VariationClasses.lean`, `MainResults.lean`): matrix transform `T_{n,A}(f)`, modulus of continuity `ω(δ, f)`, mediate-function conditions (3)–(4), Leindler's sequence classes `RBVS`/`HBVS`, Krasniqi's weighted row-variation conditions (8)–(9), the Section 1 Remark (`β = 0` and `(k + 1)^{-β} a_{n,k}` equivalences), Leindler's Theorem 5, and Chandra's Theorems 1–4.
   - Section 2 (`AuxiliaryLemmas.lean`): Lemma 6, Lemma 7, Lemma 8, and Lemma 9 (both kernel estimates).
   - Section 3 (`MainResults.lean`): Theorem 10, Theorem 11 (both the modulus-plus-mediate bound (14) and the mediate-only bound (15)), Theorem 12, and Theorem 13.

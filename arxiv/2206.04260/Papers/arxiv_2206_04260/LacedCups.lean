@@ -116,7 +116,7 @@ axioms:
 
 ## Formalization Notes
 
-- In Section `\label{sec:laced}` (`arXiv:2206.04260v1`, lines 1000–1014), the
+- In Section `\label{sec:laced}` (`arXiv:2206.04260v2`, lines 1000–1014), the
   statement omits the lower bound $n \ge 4$ (carrying over $n \ge 3$ from `\label{def:endpts}`),
   whereas lines 1011–1012 of its proof invoke `\label{lem:special}`, which explicitly requires
   $n \ge 4$. At $n = 3$, any 2-vertex configuration (`|S| = 2 = \binom{3 - 1}{2} + 1`) is 4-cap and

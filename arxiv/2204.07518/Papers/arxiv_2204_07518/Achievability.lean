@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Explicit Hierarchical Local Decoder and Achievability (Section V, Theorem 4)
 
 Formalization of Section V and Theorem 4
-of *Random Access in Distributed Source Coding* (`arXiv:2204.07518v1`):
+of *Random Access in Distributed Source Coding* (`arXiv:2204.07518v2`):
 - Hierarchical multi-level compression parameters: level rate slack
   $\varepsilon_\ell = \varepsilon_0 / 2^\ell$, sub-block count $b_\ell = 16^\ell b_0$, blocklength
   $n_\ell = 4^{\ell(\ell+1)} b_0^{\ell+1} = b_\ell n_{\ell-1}$, level-$0$ compressed bit lengths

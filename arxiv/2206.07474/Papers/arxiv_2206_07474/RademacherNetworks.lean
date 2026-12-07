@@ -30,10 +30,10 @@ bounds, and combined interior + boundary quadrature error bridges on $(0, 1)^d$.
 - Contraction & scaling: `clampReal`, `popRademacher_comp_local_lipschitz_le`, `symmScaleClass`,
   `IsSeparableMeasurableClass.symmScale`, `empiricalRademacher_symmScale_le`,
   `popRademacher_symmScale_le`.
-- Network bounds (`lem::RC_NN`): `popRademacher_scalarNetClass_le`,
+- Network bounds (Lemma 4.6): `popRademacher_scalarNetClass_le`,
   `popRademacher_partial_scalarNetClass_le`, `popRademacher_classicalDiv_vecNetClass_le`,
   `popRademacher_inner_vecNetClass_le`, `popRademacher_inner_vecNetClass_le_bound`.
-- Loss classes (`eq::loss_function_class`, `lem::rc_of_neumann`): `neumannIntLossClass`,
+- Loss classes (Lemma 4.7): `neumannIntLossClass`,
   `neumannBdryLossClass`, `dirichletIntLossClass`, `dirichletBdryLossClass`, `rcLossConst`,
   `rcLossConst_requ_le_poly`, `popRademacher_neumann_loss_ae_le`, `popRademacher_neumann_loss_le`,
   `popRademacher_dirichlet_loss_ae_le`, `popRademacher_dirichlet_loss_le`,
@@ -42,7 +42,7 @@ bounds, and combined interior + boundary quadrature error bridges on $(0, 1)^d$.
 ## Source correspondence
 
 Corresponds to `Error_MRM_SINUMv0.tex` (`arXiv:2206.07474v1`,
-lines 644–843): `\label{lem::RC_NN}`, and `\label{lemma:quadrature_error}`.
+lines 644–843): Lemma 4.6, Lemma 4.7, and Lemma 4.8.
 
 ## Formalization Notes
 
@@ -202,7 +202,7 @@ theorem popRademacher_symmScale_le {α : Type*} [MeasurableSpace α] (n : ℕ) {
       empiricalRademacher_symmScale_le n hM x ⟨R, fun f hf i ↦ hbdd f hf (x i) (hx i)⟩)
 end LocalContractionAndScaling
 
-/-! ### Section 2: Two-Layer Network and Derivative Rademacher Bounds (`lem::RC_NN`) -/
+/-! ### Section 2: Two-Layer Network and Derivative Rademacher Bounds (Lemma 4.6) -/
 section NetworkRademacherBounds
 private lemma admissible_bounds {d : ℕ} {σ : ℝ → ℝ} {l₀ l₁ l₂ : ℝ}
     (hσ : IsAdmissibleActivation d σ l₀ l₁ l₂) : 0 ≤ l₀ ∧ 0 ≤ l₁ ∧ 0 ≤ l₂ ∧
@@ -288,7 +288,7 @@ private lemma popRademacher_avg_symmScale_comp_le {d n m : ℕ} (hd : 0 < d) (hn
     (mul_le_mul_of_nonneg_left (popRademacher_linearTransBallClass_le hd hn hS hPS hS_box)
       (by positivity)) (by positivity)).trans_eq (by ring)
 
-/-- **Lemma 4.6 (`lem::RC_NN`)**: Population Rademacher bound on `scalarNetClass d m σ B`. -/
+/-- **Lemma 4.6**: Population Rademacher bound on `scalarNetClass d m σ B`. -/
 theorem popRademacher_scalarNetClass_le {d n : ℕ} (hd : 0 < d) (hn : 0 < n) (m : ℕ)
     {P : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure P]
     {S : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hPS : P Sᶜ = 0)
@@ -460,7 +460,7 @@ theorem popRademacher_inner_vecNetClass_le_bound {d n : ℕ} (hd : 0 < d) (hn : 
       (by positivity))).trans_eq (by ring)
 end NetworkRademacherBounds
 
-/-! ### Section 3: Mixed Residual Loss Function Classes (`lem::rc_of_neumann`) -/
+/-! ### Section 3: Mixed Residual Loss Function Classes (Lemma 4.7) -/
 section LossFunctionClasses
 variable {d : ℕ}
 private lemma pointwiseDiv_eq_classicalDiv (ψ : RVec d → RVec d) (x : RVec d) :
@@ -696,7 +696,7 @@ private lemma abs_lam_sq_sub_le {lam₂ C B u g : ℝ} (hu : |u| ≤ C * B) (hg 
     (abs_nonneg lam₂)).trans_eq (by ring)
 
 /-- Explicit polynomial-in-`d` (up to $\sqrt{2d\log(2d)}$) constant bounding the sum of interior
-and boundary mixed residual Rademacher complexities (`lem::rc_of_neumann`). -/
+and boundary mixed residual Rademacher complexities (Lemma 4.7). -/
 def rcLossConst (d : ℕ) (l₀ l₁ l₂ lam₁ lam₂ : ℝ) : ℝ :=
   4 * (d : ℝ) * (2 + 8 * l₀ + 8 * l₁) *
       (2 + (16 * l₁ + 16 * l₂) * (√(2 * (d : ℝ) * Real.log (2 * (d : ℝ))) + 1)) +
@@ -1051,7 +1051,7 @@ private lemma ae_bdry_of_bdd {g : RVec d → ℝ} {B : ℝ} (hg : ∀ y ∈ unit
     ∀ᵐ y ∂μBdry d, |g y| ≤ B :=
   (ae_iff.mpr (unitCubeBoundaryProbMeasure_compl_unitClosedCube d)).mono hg
 
-/-- Combined interior + boundary Neumann Rademacher bound (`lem::rc_of_neumann`, a.e. form). -/
+/-- Combined interior + boundary Neumann Rademacher bound (Lemma 4.7, a.e. form). -/
 theorem popRademacher_neumann_loss_ae_le {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0 < nBar)
     (hn_le : n ≤ d ^ 2 * nBar) (m : ℕ) {σ : ℝ → ℝ} {l₀ l₁ l₂ : ℝ}
     (hσ : IsAdmissibleActivation d σ l₀ l₁ l₂) {B lam₁ lam₂ : ℝ} (hB : 0 ≤ B)
@@ -1065,7 +1065,7 @@ theorem popRademacher_neumann_loss_ae_le {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n
       rcLossConst d l₀ l₁ l₂ lam₁ lam₂ * B ^ 2 / √(n : ℝ) :=
   popRademacher_neumann_loss_box_ae_le hd hn hnBar hn_le m hσ hB le_rfl (fun _ ↦ le_rfl)
     hlam₁ hlam₂ hf_meas hf_ae hg₁_meas hg₁_ae
-/-- **Lemma 4.7 (`lem::rc_of_neumann`)** for general two-layer network classes on $[0, 1]^d$. -/
+/-- **Lemma 4.7 (Neumann)** for general two-layer network classes on $[0, 1]^d$. -/
 theorem popRademacher_neumann_loss_le {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0 < nBar)
     (hn_le : n ≤ d ^ 2 * nBar) (m : ℕ) {σ : ℝ → ℝ} {l₀ l₁ l₂ : ℝ}
     (hσ : IsAdmissibleActivation d σ l₀ l₁ l₂) {B lam₁ lam₂ : ℝ} (hB : 0 ≤ B)
@@ -1093,7 +1093,7 @@ theorem popRademacher_dirichlet_loss_ae_le {n nBar : ℕ} (hd : 0 < d) (hn : 0 <
       rcLossConst d l₀ l₁ l₂ lam₁ lam₂ * B ^ 2 / √(n : ℝ) :=
   popRademacher_dirichlet_loss_box_ae_le hd hn hnBar hn_le m hσ hB le_rfl (fun _ ↦ le_rfl)
     hlam₁ hlam₂ hf_meas hf_ae hg₂_meas hg₂_ae
-/-- **Lemma 4.7 (`lem::rc_of_neumann`, Dirichlet)** for general network classes on $[0, 1]^d$. -/
+/-- **Lemma 4.7 (Dirichlet)** for general network classes on $[0, 1]^d$. -/
 theorem popRademacher_dirichlet_loss_le {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0 < nBar)
     (hn_le : n ≤ d ^ 2 * nBar) (m : ℕ) {σ : ℝ → ℝ} {l₀ l₁ l₂ : ℝ}
     (hσ : IsAdmissibleActivation d σ l₀ l₁ l₂) {B lam₁ lam₂ : ℝ} (hB : 0 ≤ B)
@@ -1107,7 +1107,7 @@ theorem popRademacher_dirichlet_loss_le {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n)
       rcLossConst d l₀ l₁ l₂ lam₁ lam₂ * B ^ 2 / √(n : ℝ) :=
   popRademacher_dirichlet_loss_ae_le hd hn hnBar hn_le m hσ hB hlam₁ hlam₂ hf_meas
     (ae_int_of_bdd hf_bdd) hg₂_meas (ae_bdry_of_bdd hg₂_bdd)
-/-- **Lemma 4.7 (`lem::rc_of_neumann`)** for ReQU Barron classes under a.e. bounds. -/
+/-- **Lemma 4.7 (Neumann)** for ReQU Barron classes under a.e. bounds. -/
 theorem lem_rc_of_neumann_ae {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0 < nBar)
     (hn_le : n ≤ d ^ 2 * nBar) (m : ℕ) {u : EuclideanSpace ℝ (Fin d) → ℝ}
     (hu : MemBarron (unitCubeOpens d : Set (EuclideanSpace ℝ (Fin d))) 4 u) {lam₁ lam₂ : ℝ}
@@ -1126,7 +1126,7 @@ theorem lem_rc_of_neumann_ae {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0
   simpa only [scalarReQUClass_def, vecReQUClass_def] using
     popRademacher_neumann_loss_box_ae_le hd hn hnBar hn_le m (isAdmissibleActivation_requ d)
       hB hB₁ hB₂ hlam₁ hlam₂ hf_meas hf_ae hg₁_meas hg₁_ae
-/-- **Lemma 4.7 (`lem::rc_of_neumann`)** for ReQU Barron classes on $(0, 1)^d$. -/
+/-- **Lemma 4.7 (Neumann)** for ReQU Barron classes on $(0, 1)^d$. -/
 theorem lem_rc_of_neumann {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0 < nBar)
     (hn_le : n ≤ d ^ 2 * nBar) (m : ℕ) {u : EuclideanSpace ℝ (Fin d) → ℝ}
     (hu : MemBarron (unitCubeOpens d : Set (EuclideanSpace ℝ (Fin d))) 4 u) {lam₁ lam₂ : ℝ}
@@ -1143,7 +1143,7 @@ theorem lem_rc_of_neumann {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0 < 
       rcLossConst d ((√(d : ℝ) + 1) ^ 2) (2 * (√(d : ℝ) + 1)) 2 lam₁ lam₂ * B ^ 2 / √(n : ℝ) :=
   lem_rc_of_neumann_ae hd hn hnBar hn_le m hu hlam₁ hlam₂ hf_meas (ae_int_of_bdd hf_bdd)
     hg₁_meas (ae_bdry_of_bdd hg₁_bdd)
-/-- **Lemma 4.7 (`lem::rc_of_neumann`, Dirichlet)** for ReQU Barron classes under a.e. bounds. -/
+/-- **Lemma 4.7 (Dirichlet)** for ReQU Barron classes under a.e. bounds. -/
 theorem lem_rc_of_dirichlet_ae {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0 < nBar)
     (hn_le : n ≤ d ^ 2 * nBar) (m : ℕ) {u : EuclideanSpace ℝ (Fin d) → ℝ}
     (hu : MemBarron (unitCubeOpens d : Set (EuclideanSpace ℝ (Fin d))) 4 u) {lam₁ lam₂ : ℝ}
@@ -1162,7 +1162,7 @@ theorem lem_rc_of_dirichlet_ae {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar :
   simpa only [scalarReQUClass_def, vecReQUClass_def] using
     popRademacher_dirichlet_loss_box_ae_le hd hn hnBar hn_le m (isAdmissibleActivation_requ d)
       hB hB₁ hB₂ hlam₁ hlam₂ hf_meas hf_ae hg₂_meas hg₂_ae
-/-- **Lemma 4.7 (`lem::rc_of_neumann`, Dirichlet)** for ReQU Barron classes on $(0, 1)^d$. -/
+/-- **Lemma 4.7 (Dirichlet)** for ReQU Barron classes on $(0, 1)^d$. -/
 theorem lem_rc_of_dirichlet {n nBar : ℕ} (hd : 0 < d) (hn : 0 < n) (hnBar : 0 < nBar)
     (hn_le : n ≤ d ^ 2 * nBar) (m : ℕ) {u : EuclideanSpace ℝ (Fin d) → ℝ}
     (hu : MemBarron (unitCubeOpens d : Set (EuclideanSpace ℝ (Fin d))) 4 u) {lam₁ lam₂ : ℝ}

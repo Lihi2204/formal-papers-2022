@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Abdullah Naeem, Miroslav Pajic,
    "Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on
-   Continuous State Space", arXiv:2205.12448 (v1), https://arxiv.org/abs/2205.12448. Original
+   Continuous State Space", arXiv:2205.12448 (v2), https://arxiv.org/abs/2205.12448. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 
 Formalization of Section 3.1 (Lemma 3, Theorem 2, and the Harris ergodic Markov chain
 contraction framework) of Naeem and Pajic (2022), *Transportation-Inequalities, Lyapunov Stability
-and Sampling for Dynamical Systems on Continuous State Space* (`arXiv:2205.12448v1`), under
+and Sampling for Dynamical Systems on Continuous State Space* (`arXiv:2205.12448v2`), under
 standard Lean axioms:
 
 1. **Bolley–Villani weighted total-variation bound**: `weightedTVDist_le_sqrt_two_mul_log_exp_sq`
@@ -72,7 +72,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `l4dc2023-sample.tex` (`arXiv:2205.12448v1`, Section 3.1,
+* `l4dc2023-sample.tex` (`arXiv:2205.12448v2`, Section 3.1,
   lines 307–372):
   - Lemma 3:
     `weightedTVDist_le_sqrt_two_mul_log_exp_sq`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefano Favaro, Sandra Fortini, Stefano
    Peluchetti, "Large-width asymptotics for ReLU neural networks with $\alpha$-Stable
-   initializations", arXiv:2206.08065 (v1), https://arxiv.org/abs/2206.08065. Original paper
+   initializations", arXiv:2206.08065 (v3), https://arxiv.org/abs/2206.08065. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Probability.Independence.Basic
 # Appendix A: Infinitely divisible limits, multivariate stable laws, and polar tails
 
 This module formalizes the background distributional limit theorems collected in Appendix A
-(`appendixid`, lines 1765–1909) of Favaro, Fortini, and Peluchetti (`arXiv:2206.08065v1`),
+(`appendixid`, lines 1765–1909) of Favaro, Fortini, and Peluchetti (`arXiv:2206.08065v3`),
 connecting them directly to canonical `PaperLib` carriers (`InfDivCharacteristics`,
 `infDivMeasure`, `multivariateStableMeasure`, `HasMultivariateStableTail`):
 

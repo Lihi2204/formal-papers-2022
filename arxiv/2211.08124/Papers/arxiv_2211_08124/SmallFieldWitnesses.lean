@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mátyás Domokos, Botond Miklósi, "Symmetric
-   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v1. Original
+   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Subsection 4.1 (`subsec:some irreplaceables`), Subsection 4.4
 (`subsec:p=7`), and the `q = 3, n = 9` illustration from Subsection 4.7 of Domokos and Miklósi,
-*Symmetric polynomials over finite fields* (`arXiv:2211.08124v1`), together with field-isomorphism
+*Symmetric polynomials over finite fields* (`arXiv:2211.08124v2`), together with field-isomorphism
 transport and the power-sum / Reed–Solomon reduction infrastructure used for both `q = 7` and
 `q = 11`:
 
@@ -53,7 +53,7 @@ transport and the power-sum / Reed–Solomon reduction infrastructure used for b
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.08124v1`):
+* `main.tex` (`arXiv:2211.08124v2`):
   * Definition `def:irreplaceable`: `isIrreplaceable_iff_forall_subset`.
   * Subsection 4.1 (`subsec:some irreplaceables`): `isIrreplaceable_three_*`,
     `isIrreplaceable_five_*`, `isIrreplaceable_seven_*`, `isIrreplaceable_eleven_*`.

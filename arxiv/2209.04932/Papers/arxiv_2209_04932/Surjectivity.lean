@@ -47,17 +47,17 @@ Karam (2026) published `TensorRank` pillars.
 
 Source file: `main.tex` (`arXiv:2209.04932`, Section 6,
 lines 934–978):
-- Proposition `\label{Equivalence of tensor and partition rank}` (line 944):
+- Proposition 6.2 (equivalence of tensor and partition rank, line 944):
   `tensorRank_le_of_slice_partitionRank`.
 - Equation for $\Theta(p, d)$ (line 946): `surjectivityRankThreshold`.
-- Proposition `\label{Surjectivity of a multilinear form with high tensor rank}` (line 949):
+- Proposition 6.3 (surjectivity of a multilinear form with high tensor rank, line 949):
   `surjectivity_of_tensorRank_ge` (with $d = 2$ base cases `surjectivity_two_of_two` and
   `surjectivity_two_of_three_le`, and $p$-term sum generation `exists_sum_fin_mem_eq`,
   `exists_sum_fin_mem_one_and_zero`).
 
 ## Formalization notes
 
-In `main.tex` line 944, Proposition `\label{Equivalence of tensor and partition rank}` writes
+In `main.tex` line 944, Proposition 6.2 (equivalence of tensor and partition rank) writes
 "order $(d - |I|)$ partition rank at most $l$" for the order-$|I|$ slice $T_y$; this is a minor
 typographical slip for "order $|I|$ partition rank at most $l$" (since $2 \le |I| \le d - 1$,
 whereas $d - |I| = 1$ when $|I| = d - 1$).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo Jiang, Mohamed Seif, Ravi Tandon, Ming
-   Li, "Answering Count Queries for Genomic Data with Perfect Privacy", arXiv:2202.01806 (v1),
+   Li, "Answering Count Queries for Genomic Data with Perfect Privacy", arXiv:2202.01806 (v2),
    https://arxiv.org/abs/2202.01806, DOI: https://doi.org/10.1109/TIFS.2023.3288812. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Illustrative 4-Position Local Privacy Example
 
 Formalization of the illustrative 4-position local privacy example setup and mechanism
-characterizations from `arXiv:2202.01806v1` (Section IV-A, Figure 2 ,
+characterizations from `arXiv:2202.01806v2` (Section IV-A, Figure 2 ,
 `example.eps`):
 
 - `exampleQueryLocs`, `exampleRef`, `exampleRefAA`, `exampleCase1SensitiveLocs`,

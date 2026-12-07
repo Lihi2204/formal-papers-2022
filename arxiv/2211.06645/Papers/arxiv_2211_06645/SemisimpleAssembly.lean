@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the first half of Section 5 (*"Completion of the proof of the main
 theorem"*, lines 868–913) of Arezoo Zohrabi and Pasha Zusmanovich,
-*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v2`, *J. Algebra* **573** (2021), 476–491),
+*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v1`, *J. Algebra* **573** (2021), 476–491),
 on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axioms.
 
 ## Main declarations

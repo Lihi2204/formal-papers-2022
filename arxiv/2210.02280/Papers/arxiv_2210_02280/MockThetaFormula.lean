@@ -16,7 +16,7 @@ public import Papers.arxiv_2210_02280.MockThetaProp31
 # Residue-Class Decomposition: Note 3.1 and Proposition 3.2 (Section 3)
 
 This module formalizes the second half of Section 3 of Minoru Wakimoto, *Mock theta functions and
-indefinite modular forms II* (`arXiv:2210.02280v1`):
+indefinite modular forms II* (`arXiv:2210.02280v2`):
 
 - **Note 3.1** (`\label{m1:note:2022-917a}`, Eq. `\label{m1:eqn:2022-917h}`): residue-class
   decomposition of the finite difference sum in Proposition 3.1.
@@ -25,7 +25,7 @@ indefinite modular forms II* (`arXiv:2210.02280v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 3,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 3,
 lines 879--1141.
 
 ## Formalization Notes

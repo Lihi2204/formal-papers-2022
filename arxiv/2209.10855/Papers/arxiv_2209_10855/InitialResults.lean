@@ -36,7 +36,7 @@ witnessing the `+ 1` correction in the `n = 4k + 1` branch of `im(P_3 □ P_n)`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2209.10855v1`): `\label{thm1}`
+Corresponds to `main.tex` (`arXiv:2209.10855v2`): `\label{thm1}`
 (`main.tex:128-130`, path graph), `\label{thm2}` (`main.tex:132-134`, cycle graph), `\label{thm3}`
 (`main.tex:135-152`, `3 × n` grid), and `\label{thm4}` (`main.tex:157-163`, star graph).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhong Tian, Zhengchuan Chen, Min Wang,
    Yunjian Jia, Wanli Wen, "Reconfigurable Intelligent Surface-Aided Spectrum Sharing Coexisting
-   with Multiple Primary Networks", arXiv:2203.00508 (v1), https://arxiv.org/abs/2203.00508.
+   with Multiple Primary Networks", arXiv:2203.00508 (v2), https://arxiv.org/abs/2203.00508.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 # Alternating Optimization Subproblems P1–P4
 
 Formalizes the Section III alternating optimization (AO) subproblem equivalences of Tian et al.
-(`arXiv:2203.00508v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2203.00508v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 1. **Active beamforming subproblem P1 and SOCP reformulation P3**: objectives `p1Objective` and

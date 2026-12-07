@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Aguyar Brix, Pete Gautam, "On strong
-   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481,
+   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481v1,
    https://arxiv.org/abs/2212.05481, DOI: https://doi.org/10.2140/involve.2024.17.293. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import TauCeti.Analysis.CStarAlgebra.Action.Basic
 
 Formalizes the corner, equivariant, and diagonal-preserving Morita-equivalence notions for
 graph and general $C^*$-algebras from `main.tex`
-(`arXiv:2212.05481`, Section 2, Subsection *Morita equivalence*), modeled on
+(`arXiv:2212.05481v1`, Section 2, Subsection *Morita equivalence*), modeled on
 `NonUnitalCStarAlgebra`, multiplier algebras `𝓜(ℂ, C)`, continuous circle actions
 `TauCeti.CStarAction Circle`, and distinguished $*$-subalgebras `NonUnitalStarSubalgebra ℂ`:
 
@@ -67,7 +67,7 @@ graph and general $C^*$-algebras from `main.tex`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05481`,
+- `main.tex` (`arXiv:2212.05481v1`,
   Subsection *Morita equivalence*, lines 149–157):
   - Corner Morita equivalence (line 150): `AreCornerMoritaEquivalent`.
   - Equivariant Morita equivalence (lines 151–153): `AreEquivariantCornerMoritaEquivalent`.
@@ -79,7 +79,7 @@ graph and general $C^*$-algebras from `main.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05481
 
@@ -96,7 +96,7 @@ section CornerMorita
 equivalent* if there exist a linking $C^*$-algebra $C$, complementary full $*$-projections
 $P_1, P_2 \in M(C)$, and $*$-isomorphisms $\pi_1 : A_1 \simeq_{\star} P_1 C P_1$ and
 $\pi_2 : A_2 \simeq_{\star} P_2 C P_2$. -/
-def AreCornerMoritaEquivalent (A₁ : Type u₁) (A₂ : Type u₂)
+@[expose] def AreCornerMoritaEquivalent (A₁ : Type u₁) (A₂ : Type u₂)
     [NonUnitalCStarAlgebra A₁] [NonUnitalCStarAlgebra A₂] : Prop :=
   ∃ (C : Type (max u₁ u₂)) (_ : NonUnitalCStarAlgebra C) (P₁ P₂ : 𝓜(ℂ, C))
     (hP₁ : P₁.IsFullProjection) (hP₂ : P₂.IsFullProjection),
@@ -548,7 +548,7 @@ $\alpha_2 : \mathbb{T} \curvearrowright A_2$ on (possibly non-unital) complex $C
 full projections $P_1, P_2 \in M(C)$, a circle action $\gamma : \mathbb{T} \curvearrowright C$,
 and $*$-isomorphisms $\pi_i : A_i \simeq_{\star} P_i C P_i$ intertwining $\alpha_i$ with $\gamma$.
 -/
-def AreEquivariantCornerMoritaEquivalent {A₁ : Type u₁} {A₂ : Type u₂}
+@[expose] def AreEquivariantCornerMoritaEquivalent {A₁ : Type u₁} {A₂ : Type u₂}
     [NonUnitalCStarAlgebra A₁] [NonUnitalCStarAlgebra A₂]
     (α₁ : TauCeti.CStarAction Circle A₁) (α₂ : TauCeti.CStarAction Circle A₂) : Prop :=
   ∃ (C : Type (max u₁ u₂)) (_ : NonUnitalCStarAlgebra C) (P₁ P₂ : 𝓜(ℂ, C))
@@ -634,7 +634,7 @@ corner Morita equivalent* if there exist a linking $C^*$-algebra $C$, complement
 $P_1, P_2 \in M(C)$, a distinguished $*$-subalgebra $\mathcal{D}(C) \subseteq C$, and
 $*$-isomorphisms $\pi_i : A_i \simeq_{\star} P_i C P_i$ satisfying
 $\pi_i(\mathcal{D}_i) = P_i \mathcal{D}(C)$. -/
-def AreDiagonalCornerMoritaEquivalent {A₁ : Type u₁} {A₂ : Type u₂}
+@[expose] def AreDiagonalCornerMoritaEquivalent {A₁ : Type u₁} {A₂ : Type u₂}
     [NonUnitalCStarAlgebra A₁] [NonUnitalCStarAlgebra A₂]
     (D₁ : NonUnitalStarSubalgebra ℂ A₁) (D₂ : NonUnitalStarSubalgebra ℂ A₂) : Prop :=
   ∃ (C : Type (max u₁ u₂)) (_ : NonUnitalCStarAlgebra C) (P₁ P₂ : 𝓜(ℂ, C))

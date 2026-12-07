@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changqing Xu, "Separable symmetric tensors
-   and separable anti-symmetric tensors", arXiv:2202.12792 (v1),
+   and separable anti-symmetric tensors", arXiv:2202.12792 (v3),
    https://arxiv.org/abs/2202.12792. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Even-Order Tensor Invertibility, Tensor Products, and Normal Square Unfolding
 
 Formalizes Sections 1 and 2 of Changqing Xu, *Separable symmetric tensors and separable
-anti-symmetric tensors* (`arXiv:2202.12792v1`), building on `CubicTensor m n R` in Lean with
+anti-symmetric tensors* (`arXiv:2202.12792v3`), building on `CubicTensor m n R` in Lean with
 standard axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ standard axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2202.12792v1`), Sections 1–2:
+* `main.tex` (`arXiv:2202.12792v3`), Sections 1–2:
   - `\label{def: asspolyn}`, `\label{def: psd-t}` and odd-order vanishing remark ->
     `eq_zero_of_odd_isPosSemidef`
   - `\label{eq:defidentensor}` -> `evenIdentity`, `evenIdentity_eq_prod_delta`

@@ -1,14 +1,16 @@
-# Bijective Approaches for Schmidt-Type Theorems (`arXiv:2207.14586v1`)
+# Bijective Approaches for Schmidt-Type Theorems (`arXiv:2207.14586v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems*
-(`arXiv:2207.14586v1`).
+(`arXiv:2207.14586v2`).
 
 ## Source & Attribution
 
 - **Title**: *Bijective Approaches for Schmidt-Type Theorems*
 - **Author(s)**: Hunter Waldron
 - **Copyright**: Copyright © 2022 Hunter Waldron (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.14586 (`arXiv:2207.14586`, version `arXiv:2207.14586v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2207.14586 (`arXiv:2207.14586`, version `arXiv:2207.14586v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,12 +18,12 @@ Lean 4 formalization of Hunter Waldron, *Bijective Approaches for Schmidt-Type T
 ## Mathematical Scope & Verification
 
 All definitions, bijections, intermediate lemmas, propositions, theorems, corollaries, and concrete
-partition examples in `arXiv:2207.14586v1` are formalized inside
+partition examples in `arXiv:2207.14586v2` are formalized inside
 `namespace Papers.arxiv_2207_14586` on shared carriers (`YoungDiagram`, `Nat.Partition`,
 `Combinatorics.ColoredPartition`, `QAnalogue.qPochhammer`, `QAnalogue.qBinom`, and
 `MvPowerSeries`) and verified under standard Lean axioms.
 
-Where a literal phrase or intermediate display in `arXiv:2207.14586v1` omits a parameter bound or
+Where a literal phrase or intermediate display in `arXiv:2207.14586v2` omits a parameter bound or
 contains a typographical slip (such as $n > 0$ for the first-part formula in Proposition 1.2,
 $t \ge 2$ in Corollaries 1.11 and 1.12, the weight condition $|\mu| = n$ in Theorem 1.8, counting
 $2$s rather than $1$s at even indices of Bessenrodt's map, the Section 2 conjugate diagram caption
@@ -34,7 +36,7 @@ counterexample on genuine carriers and the proved statement.
 
 1. **Section 1, Corollary 1.11 (`final_draft.tex:312-319`) and Corollary 1.12
    (`corollary:opposite_schmidt`, `final_draft.tex:321-327`) — missing hypothesis
-   $t \ge 2$ (`arXiv:2207.14586v1`)**:
+   $t \ge 2$ (`arXiv:2207.14586v2`)**:
    - *Source text*: Section 1 (`final_draft.tex:240`) sets the standing hypothesis that $t$ and $r$
      are positive integers ($t \ge 1$, $r \ge 1$). Corollary 1.11 states
      $$\sum_{\lambda \in \mathcal{P}} z^{\lambda_1}
@@ -59,7 +61,7 @@ counterexample on genuine carriers and the proved statement.
      `Papers.arxiv_2207_14586.opposite_schmidt_card_eq` (`1 < r`).
 
 2. **Section 1, Theorem 1.8 (`theorem:color_conjugate`, `final_draft.tex:252-260`) —
-   omitted size condition $|\mu| = n$ on the right-hand side (`arXiv:2207.14586v1`)**:
+   omitted size condition $|\mu| = n$ on the right-hand side (`arXiv:2207.14586v2`)**:
    - *Source text*: Theorem 1.8 fixes $\lambda_r + \lambda_{t+r} + \lambda_{2t+r} + \cdots = n$ on
      the left-hand side, while line 257 describes $\mu$ on the right-hand side as "a $t$-colored
      partition with $k_r$ parts where each color $i$ appears $c_i(\lambda)$ times", omitting the
@@ -77,7 +79,7 @@ counterexample on genuine carriers and the proved statement.
      `Papers.arxiv_2207_14586.color_conjugate_card_eq`.
 
 3. **Section 3 (`Mork's bijection`, `final_draft.tex:470-471`) — prose description of Bessenrodt's
-   map at even indices (`arXiv:2207.14586v1`)**:
+   map at even indices (`arXiv:2207.14586v2`)**:
    - *Source text*: Line 471 writes that for $\mu \in \mathcal{O}$ and $i \ge 1$, Bessenrodt's map
      assigns to $\mathrm{B}(\mu)_{2i-1}$ the number of $2$s and $1$s in the $i$-th diagonal hook of
      $\mu$'s $2$-modular diagram, "and to $\mathrm{B}(\mu)_{2i}$ the number of $1$s".
@@ -95,7 +97,7 @@ counterexample on genuine carriers and the proved statement.
      `Papers.arxiv_2207_14586.bessenrodtMap_eq_morkMap_symm`.
 
 4. **Section 4 (`The color-conjugate map`, `final_draft.tex:630`) — column-append formula in the
-   prose description of $\mathrm{C}_{t,r}^{-1}$ (`arXiv:2207.14586v1`)**:
+   prose description of $\mathrm{C}_{t,r}^{-1}$ (`arXiv:2207.14586v2`)**:
    - *Source text*: Line 630 describes $\mathrm{C}_{t,r}^{-1}(\nu, \mu)$ by setting
      $\lambda_i = \ell(\mu) + \nu_i$ for $1 \le i \le r - 1$ and, for $1 \le i \le \ell(\mu)$,
      appending $(t - 1)\mu_i + c_i$ cells to column $i$ of $\lambda$.
@@ -111,7 +113,7 @@ counterexample on genuine carriers and the proved statement.
      `Papers.arxiv_2207_14586.colorConjugateEquiv`.
 
 5. **Section 4 (`final_draft.tex:637` and `final_draft.tex:732`) — two intermediate proof-display
-   typographical slips (`arXiv:2207.14586v1`)**:
+   typographical slips (`arXiv:2207.14586v2`)**:
    - *Proof of Theorem 1.9 (`final_draft.tex:637`)*: The second auxiliary identity is written
      $\sum_{\lambda \in \mathcal{P}^t} z^{\lambda_1} q^{\ell(\lambda)} = (qz; q)_\infty^{-t}$
      instead of $\sum_{\mu \in \mathcal{P}^t} z^{\ell(\mu)} q^{|\mu|} = (qz; q)_\infty^{-t}$. At
@@ -130,7 +132,7 @@ counterexample on genuine carriers and the proved statement.
      `Papers.arxiv_2207_14586.mainSeriesOne_mul_prod_range`).
 
 6. **Section 2 (`Preliminaries`, `final_draft.tex:381-399`) — conjugate partition caption
-   (`arXiv:2207.14586v1`)**:
+   (`arXiv:2207.14586v2`)**:
    - *Source text*: Lines 381–399 display two Young diagrams, $(5, 4, 2, 1)$ and $(4, 3, 2, 1, 1)$,
      whose caption (`final_draft.tex:397-398`) reads "The partitions $(5,4,2,1)$ and $(4,3,2,1,1)$
      are conjugates."
@@ -145,7 +147,7 @@ counterexample on genuine carriers and the proved statement.
      `(5, 4, 2, 1).transpose ≠ (4, 3, 2, 1, 1)`.
 
 7. **Section 1, Proposition 1.2 (`proposition:euler_refinement`, `final_draft.tex:111-115`) —
-   implicit positivity condition $n > 0$ for the first-part identity (`arXiv:2207.14586v1`)**:
+   implicit positivity condition $n > 0$ for the first-part identity (`arXiv:2207.14586v2`)**:
    - *Source text*: Proposition 1.2 states that if $\lambda$ is a partition of $n$ with distinct
      parts, first part $k$, and $\lambda_1 + \lambda_3 + \lambda_5 + \cdots = m$, and $\mu$ is
      its preimage under Bessenrodt's bijection, then $\mu$ has $2m - n$ parts and first part

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Michael Ghil, "A multi-model
-   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v1),
+   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v2),
    https://arxiv.org/abs/2202.02272, DOI: https://doi.org/10.1029/2022MS003123. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2202_02272.Defs
 
 Variational completion-of-squares optimality, model-space error propagation, iterative MM-DA
 equivalence, sequential permutation invariance, and the  counterexample for
-`arXiv:2202.02272v1` (`mmda_arxiv_final.tex`, Sections 1.2.1–1.2.2).
+`arXiv:2202.02272v2` (`mmda_arxiv_final.tex`, Sections 1.2.1–1.2.2).
 
 Singular-covariance gain equations, singular PSD order-independence, Woodbury equivalence,
 diagonal weights, infinite-observation-noise limits, asymptotic non-vanishing weights, and

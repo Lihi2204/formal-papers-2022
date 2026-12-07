@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Chen, Sebastian Ohlig, "Associated
-   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v2,
+   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v6,
    https://arxiv.org/abs/2210.11117, DOI: https://doi.org/10.46298/dmtcs.11169. Original paper
    copyright (c) 2022-2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,7 +39,7 @@ non-ambiguous matrix (`CNM`), the counting functions `f(n, k)` (`secondDiagLeadZ
 ## Source correspondence
 
 Corresponds to Section 4.1.3 (Definition 4.18, Definition 4.19, and Remark 4.20,
-lines 698–711) of Chen and Ohlig, `arXiv:2210.11117v2`.
+lines 698–711) of Chen and Ohlig, `arXiv:2210.11117v6`.
 
 ## Formalization Notes
 

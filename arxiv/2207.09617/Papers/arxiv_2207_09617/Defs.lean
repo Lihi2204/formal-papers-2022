@@ -12,7 +12,6 @@ module
 
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import PaperLib.Analysis.Matrix.CompactSVD
 
 /-!
 # Core Definitions for Isotropic Functions of Scalars, Vectors, and Tensors
@@ -36,20 +35,21 @@ invariants, and isotropy predicates following Section 2 of Shariff (`arXiv:2207.
   equivariance predicates for scalar-, vector-, and tensor-valued functions.
 - `tensorComp`, `vecComp`: spectral component invariants $v_i \cdot \mathbf{B} v_j$ and
   $\mathbf{a} \cdot v_i$.
-- `householderReflect`: orthogonal reflections used in coaxiality proofs.
+- `householderReflect`: $180^\circ$ rotations $2\mathbf{u}\otimes\mathbf{u} - \mathbf{I} \in O(3)$
+  used in coaxiality proofs.
 
 ## Source correspondence
 
-- `main.tex`, Section 2 (, lines 174–184),
-  Section 3.1 (`main.tex:189–225`), Section 3.2 (, `main.tex:270–272`),
-  Section 3.3 (, `main.tex:312–314`), Section 4.1 (`main.tex:441–451`).
+- `main.tex`, Section 2 (`main.tex:174–184`),
+  Section 3.1 (`main.tex:189–225`), Section 3.2 (`main.tex:270–272`),
+  Section 3.3 (`main.tex:312–314`), Section 4.1 (`main.tex:441–451`).
 
 ## Formalization Notes
 
 None in this module; see `README.md#formalization-notes` for discrepancies in later sections.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_09617
 
@@ -65,23 +65,23 @@ abbrev Tensor3 : Type := Matrix (Fin 3) (Fin 3) ℝ
 abbrev Orth3 : Type := Matrix.orthogonalGroup (Fin 3) ℝ
 
 /-- Predicate asserting that a second-order tensor belongs to $\mathrm{Sym}$. -/
-def IsSymTensor (A : Tensor3) : Prop := A.IsHermitian
+@[expose] def IsSymTensor (A : Tensor3) : Prop := A.IsHermitian
 
 /-- Predicate asserting that a second-order tensor is skew-symmetric ($W^T = -W$). -/
-def IsSkewTensor (W : Tensor3) : Prop := Wᵀ = -W
+@[expose] def IsSkewTensor (W : Tensor3) : Prop := Wᵀ = -W
 
 /-- Inner product $\mathbf{A} : \mathbf{B} = \mathrm{tr}(\mathbf{A}\mathbf{B}^T)$ on
 second-order tensors. -/
-def tensorInner (A B : Tensor3) : ℝ := (A * Bᵀ).trace
+@[expose] def tensorInner (A B : Tensor3) : ℝ := (A * Bᵀ).trace
 
 /-- Dyadic (outer) product $\mathbf{u} \otimes \mathbf{v}$ of two vectors in $\mathbb{E}^3$. -/
-def dyad (u v : Vec3) : Tensor3 := Matrix.vecMulVec u.ofLp v.ofLp
+@[expose] def dyad (u v : Vec3) : Tensor3 := Matrix.vecMulVec u.ofLp v.ofLp
 
 /-- Action of an orthogonal tensor $Q \in O(3)$ on a vector $v \in \mathbb{E}^3$. -/
-def orthActVec (Q : Orth3) (v : Vec3) : Vec3 := WithLp.toLp 2 (Q.1 *ᵥ v.ofLp)
+@[expose] def orthActVec (Q : Orth3) (v : Vec3) : Vec3 := WithLp.toLp 2 (Q.1 *ᵥ v.ofLp)
 
 /-- Conjugation action $Q \mathbf{A} Q^T$ of $Q \in O(3)$ on a second-order tensor. -/
-def orthActTensor (Q : Orth3) (A : Tensor3) : Tensor3 := Q.1 * A * Q.1ᵀ
+@[expose] def orthActTensor (Q : Orth3) (A : Tensor3) : Tensor3 := Q.1 * A * Q.1ᵀ
 
 /-- Linear isometry equivalence $v \mapsto Q v$ on $\mathbb{E}^3$ induced by $Q \in O(3)$. -/
 def orthActLIE (Q : Orth3) : Vec3 ≃ₗᵢ[ℝ] Vec3 where
@@ -133,12 +133,13 @@ noncomputable def orthActBasis (Q : Orth3) (v : OrthonormalBasis (Fin 3) ℝ Vec
   v.map (orthActLIE Q)
 
 /-- Predicate stating that `v` is an orthonormal eigenbasis of `A` with eigenvalues `lam`. -/
-def IsEigenframe (A : Tensor3) (v : OrthonormalBasis (Fin 3) ℝ Vec3) (lam : Fin 3 → ℝ) : Prop :=
+@[expose] def IsEigenframe (A : Tensor3) (v : OrthonormalBasis (Fin 3) ℝ Vec3)
+    (lam : Fin 3 → ℝ) : Prop :=
   ∀ i : Fin 3, A *ᵥ (v i).ofLp = lam i • (v i).ofLp
 
 /-- Scalar-valued isotropy: $W(Q H_t Q^T, Q A_r Q^T, Q a_s) = W(H_t, A_r, a_s)$ for all
 $Q \in O(3)$. -/
-def IsIsotropicScalar {M N P : ℕ}
+@[expose] def IsIsotropicScalar {M N P : ℕ}
     (W : (Fin M → Tensor3) → (Fin N → Tensor3) → (Fin P → Vec3) → ℝ) : Prop :=
   ∀ (Q : Orth3) (H : Fin M → Tensor3) (A : Fin N → Tensor3) (a : Fin P → Vec3),
     W (fun t ↦ orthActTensor Q (H t)) (fun r ↦ orthActTensor Q (A r))
@@ -146,7 +147,7 @@ def IsIsotropicScalar {M N P : ℕ}
 
 /-- Vector-valued isotropy: $g(Q H_t Q^T, Q A_r Q^T, Q a_s) = Q g(H_t, A_r, a_s)$ for all
 $Q \in O(3)$. -/
-def IsIsotropicVector {M N P : ℕ}
+@[expose] def IsIsotropicVector {M N P : ℕ}
     (g : (Fin M → Tensor3) → (Fin N → Tensor3) → (Fin P → Vec3) → Vec3) : Prop :=
   ∀ (Q : Orth3) (H : Fin M → Tensor3) (A : Fin N → Tensor3) (a : Fin P → Vec3),
     g (fun t ↦ orthActTensor Q (H t)) (fun r ↦ orthActTensor Q (A r))
@@ -154,19 +155,20 @@ def IsIsotropicVector {M N P : ℕ}
 
 /-- Tensor-valued isotropy: $G(Q H_t Q^T, Q A_r Q^T, Q a_s) = Q G(H_t, A_r, a_s) Q^T$ for all
 $Q \in O(3)$. -/
-def IsIsotropicTensor {M N P : ℕ}
+@[expose] def IsIsotropicTensor {M N P : ℕ}
     (G : (Fin M → Tensor3) → (Fin N → Tensor3) → (Fin P → Vec3) → Tensor3) : Prop :=
   ∀ (Q : Orth3) (H : Fin M → Tensor3) (A : Fin N → Tensor3) (a : Fin P → Vec3),
     G (fun t ↦ orthActTensor Q (H t)) (fun r ↦ orthActTensor Q (A r))
       (fun s ↦ orthActVec Q (a s)) = orthActTensor Q (G H A a)
 
 /-- Spectral tensor component $B_{ij} = v_i \cdot \mathbf{B} v_j$. -/
-noncomputable def tensorComp (v : OrthonormalBasis (Fin 3) ℝ Vec3) (B : Tensor3)
+@[expose] noncomputable def tensorComp (v : OrthonormalBasis (Fin 3) ℝ Vec3) (B : Tensor3)
     (i j : Fin 3) : ℝ :=
   ⟪v i, WithLp.toLp 2 (B *ᵥ (v j).ofLp)⟫
 
 /-- Spectral vector component $a_i = \mathbf{a} \cdot v_i$. -/
-noncomputable def vecComp (v : OrthonormalBasis (Fin 3) ℝ Vec3) (a : Vec3) (i : Fin 3) : ℝ :=
+@[expose] noncomputable def vecComp (v : OrthonormalBasis (Fin 3) ℝ Vec3) (a : Vec3)
+    (i : Fin 3) : ℝ :=
   ⟪a, v i⟫
 
 /-! ### Symmetry and Skew-Symmetry API -/
@@ -323,9 +325,12 @@ theorem orthActVec_smul (Q : Orth3) (c : ℝ) (v : Vec3) :
   simp [orthActVec, Matrix.mulVec_smul]
 
 @[simp]
+theorem orthActLIE_apply (Q : Orth3) (v : Vec3) : orthActLIE Q v = orthActVec Q v := by rfl
+
+@[simp]
 theorem inner_orthActVec (Q : Orth3) (u v : Vec3) :
-    ⟪orthActVec Q u, orthActVec Q v⟫ = ⟪u, v⟫ :=
-  (orthActLIE Q).inner_map_map u v
+    ⟪orthActVec Q u, orthActVec Q v⟫ = ⟪u, v⟫ := by
+  simpa only [← orthActLIE_apply] using (orthActLIE Q).inner_map_map u v
 
 @[simp]
 theorem norm_orthActVec (Q : Orth3) (v : Vec3) : ‖orthActVec Q v‖ = ‖v‖ :=
@@ -381,7 +386,7 @@ theorem orthActTensor_mulVec (Q : Orth3) (A : Tensor3) (v : Vec3) :
 
 @[simp]
 theorem orthActBasis_apply (Q : Orth3) (v : OrthonormalBasis (Fin 3) ℝ Vec3) (i : Fin 3) :
-    orthActBasis Q v i = orthActVec Q (v i) := rfl
+    orthActBasis Q v i = orthActVec Q (v i) := by rfl
 
 @[simp]
 theorem orthActBasis_one (v : OrthonormalBasis (Fin 3) ℝ Vec3) : orthActBasis 1 v = v := by
@@ -539,8 +544,8 @@ theorem vec_eq_sum_vecComp (v : OrthonormalBasis (Fin 3) ℝ Vec3) (a : Vec3) :
 
 /-! ### Explicit Orthogonal Transformations for Coaxiality and Coalescence -/
 
-/-- Householder reflection $Q = 2 u \otimes u - I \in O(3)$ across the hyperplane $u^\perp$
-for a unit vector $u$. -/
+/-- Orthogonal involution $Q = 2 u \otimes u - I \in O(3)$ ($180^\circ$ rotation about a unit
+vector $u$, fixing $u$ and negating $u^\perp$, `main.tex:391`). -/
 def householderReflect (u : Vec3) (hu : ‖u‖ = 1) : Orth3 :=
   ⟨(2 : ℝ) • dyad u u - 1, by
     rw [Matrix.mem_orthogonalGroup_iff]
@@ -566,7 +571,7 @@ def householderReflect (u : Vec3) (hu : ‖u‖ = 1) : Orth3 :=
 
 @[simp]
 theorem householderReflect_val (u : Vec3) (hu : ‖u‖ = 1) :
-    (householderReflect u hu).1 = (2 : ℝ) • dyad u u - 1 := rfl
+    (householderReflect u hu).1 = (2 : ℝ) • dyad u u - 1 := by rfl
 
 @[simp]
 theorem householderReflect_self (u : Vec3) (hu : ‖u‖ = 1) :

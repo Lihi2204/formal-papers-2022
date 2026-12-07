@@ -1,10 +1,12 @@
 # RIS-aided Cooperative FD-SWIPT-NOMA Outage Performance in Nakagami-$m$ Channels
 
-Lean 4 formalization of **Wilson de Souza Junior** and **Taufik Abrão**, *"RIS-aided Cooperative FD-SWIPT-NOMA Outage Performance in Nakagami-$m$ Channels"*, `arXiv:2204.01900v1` (2022).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Wilson de Souza Junior** and **Taufik Abrão**, *"RIS-aided Cooperative FD-SWIPT-NOMA Outage Performance in Nakagami-$m$ Channels"*, `arXiv:2204.01900v2` (2022).
 
 ## Formalization Notes
 
-This document records localized typographical and algebraic statement discrepancies identified in the compiled LaTeX source `main_v2b.tex` of Wilson de Souza Junior and Taufik Abrão, *"RIS-aided Cooperative FD-SWIPT-NOMA Outage Performance in Nakagami-$m$ Channels"* (`arXiv:2204.01900v1`), together with their compiling counterexamples and amended theorems in `namespace Papers.arxiv_2204_01900`.
+This document records localized typographical and algebraic statement discrepancies identified in the compiled LaTeX source `main_v2b.tex` of Wilson de Souza Junior and Taufik Abrão, *"RIS-aided Cooperative FD-SWIPT-NOMA Outage Performance in Nakagami-$m$ Channels"* (`arXiv:2204.01900v2`), together with their compiling counterexamples and amended theorems in `namespace Papers.arxiv_2204_01900`.
 
 ---
 
@@ -77,7 +79,7 @@ This document records localized typographical and algebraic statement discrepanc
 - **Title**: *RIS-aided Cooperative FD-SWIPT-NOMA Outage Performance in Nakagami-m Channels*
 - **Author(s)**: Wilson de Souza Junior, Taufik Abrao
 - **Copyright**: Copyright © 2022 Wilson de Souza Junior, Taufik Abrao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.01900 (`arXiv:2204.01900v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2204.01900 (`arXiv:2204.01900v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -94,7 +96,7 @@ All declarations in `Papers/arxiv_2204_01900/` reside in `namespace Papers.arxiv
 - **Analytical moment-matching and surrogate derivations**:
   - In Sections III-B and IV (and Appendices A–C), the source derives closed-form analytical expressions by replacing the logistic EH factor with a first-order small-$\zeta$ exponential surrogate (Lemma 1, Appendix A), modeling harvested power and self-interference / cooperative relay products via Gamma and Exponential laws (Theorems 1–4, Eqs. (29), (31), (32), and (34)), and dropping $+\alpha_1 y$ in the cooperative MRC outage denominator (Eq. (53)). The formalization captures both the exact integrals (`expectation_ehLogistic_eq_integral_Ioi`, `mrcOutageIntegralExact`, `outageProbD2_cooperative_exact_eq`, `outageProbD2_cooperative_no_si_exact_eq`) and the exact moment-matching / convolution / Jensen evaluations on those statistical models, proving in particular that the repaired Appendix C linearized formula furnishes a rigorous upper bound on the exact cooperative MRC outage integral (`mrcOutageIntegralExact_le_approx`, `outageProbD2_cooperative_le`, `outageProbD2_cooperative_no_si_le`).
 - **Statement discrepancies and Section V simulations**:
-  - Localized typographical/algebraic discrepancies between the appendix derivations and displayed equations in `arXiv:2204.01900v1` are documented in `## Formalization Notes` alongside compiling counterexamples and amended statements.
+  - Localized typographical/algebraic discrepancies between the appendix derivations and displayed equations in `arXiv:2204.01900v2` are documented in `## Formalization Notes` alongside compiling counterexamples and amended statements.
   - Section V consists of numerical Monte-Carlo simulation plots rather than mathematical theorems; the Table I parameter regime is instantiated in `joint_nonvacuity_outage_tableI` and `joint_nonvacuity_ergodicRate_tableI` to verify joint satisfiability of all hypotheses.
 
 ## Module Map

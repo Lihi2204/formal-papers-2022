@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ju Liu, Ling-Wei Huang, Yuan-Hai Shao,
    Wei-Jie Chen, Chun-Na Li, "Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin
-   Loss", arXiv:2203.00399 (v1), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
+   Loss", arXiv:2203.00399 (v2), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes the subproblem derivations, iteration well-posedness, convergence theory,
 and sharpness counterexamples for $L'_{0/1}$-ADMM solving $L_{0/1}$-KSVM from
-`arXiv:2203.00399v1` under standard Lean axioms:
+`arXiv:2203.00399v2` under standard Lean axioms:
 
 1. **Section 3.3.2 Subproblem Derivations (`\label{ADMM}`, `\label{prox_T}`, `\label{prox_u}`,
    `\label{dk}`, `\label{wk1}`, `\label{euqation-w}`, `\label{lambda-k}`)**:
@@ -73,7 +73,7 @@ and sharpness counterexamples for $L'_{0/1}$-ADMM solving $L_{0/1}$-KSVM from
 
 ## Source correspondence
 
-* `L01-KSVM.tex` (`arXiv:2203.00399v1`):
+* `L01-KSVM.tex` (`arXiv:2203.00399v2`):
   Section 3.3.2 (`L463-528`), Algorithm 1 (`\label{Alg-SQREDM}`, `L529-543`), Section 3.3.3
   Theorem 4 (`\label{convergence}`, `L544-552`), and Appendix A.3 (`\label{conver1}`,
   `L1208-1258`).

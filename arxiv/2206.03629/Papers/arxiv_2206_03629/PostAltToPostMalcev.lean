@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,9 +19,9 @@ public import Papers.arxiv_2206_03629.PostMalcev
 # From Post-Alternative to Post-Malcev Algebras and Commutative Diagrams
 
 Formalization under standard Lean axioms of the bridge from post-alternative algebras and
-Loday–Ronco tridendriform algebras to post-Malcev algebras, Theorem 4.3, Corollary 4.3, and the
-commutative diagrams `\eqref{di:postlie}`, `\eqref{eq:diagb}`, `\eqref{di:postmalcev}`, and the
-pre-alternative diagram from Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629`):
+Loday–Ronco tridendriform algebras to post-Malcev algebras, Theorem 4.3, Corollary 4.4, and the
+commutative Diagrams (1.7), (1.8), (4.19), and the
+pre-alternative diagram from Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629v1`):
 
 - **Post-alternative to post-Malcev functor and diagrams**: `PostAltToPostMalcev`,
   `PostAltToPostMalcev.postMalcevRingOfInvertibleTwo`,
@@ -29,10 +29,10 @@ pre-alternative diagram from Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:220
   `PostAltToPostMalcev.instPostMalcevRing`, `PostAltToPostMalcev.instPostMalcevAlgebra`,
   `PostAltToPostMalcev.subAdj_eq`, `PostAltToPostMalcev.subAdjacentEquivAltMalcevAssoc`, and
   `PreAltToPreMalcev.subAdjacentEquivAltMalcevTotal`.
-- **Weighted $\mathcal{O}$-operators and Rota–Baxter operators (Theorem 4.3 & Corollary 4.3)**:
+- **Weighted $\mathcal{O}$-operators and Rota–Baxter operators (Theorem 4.3 & Corollary 4.4)**:
   `altMalcevMap`, `IsWeightedAltOOp.isWeightedMalcevOOp`, `weightedAltOOp_postMalcev_lie_eq`,
-  `weightedAltOOp_postMalcev_tri_eq`, `weightedAltOOp_postMalcevEquiv`,
-  `IsAltRotaBaxterOp.isMalcevRotaBaxterOp`, `altRotaBaxter_postMalcevEquiv`, and the non-Lie
+  `weightedAltOOp_postMalcev_tri_eq`, `weightedAltOOpPostMalcevEquiv`,
+  `IsAltRotaBaxterOp.isMalcevRotaBaxterOp`, `altRotaBaxterPostMalcevEquiv`, and the non-Lie
   split-octonion witness `exists_nontrivial_postAltToPostMalcev_octonion`.
 - **Direct bridge corollaries and Definition 3.2 counterexample**:
   `WeightedOOpPostMalcev.toTargetHom`, `AdmissiblePostMalcev.isMalcevAdmissible`,
@@ -46,25 +46,25 @@ pre-alternative diagram from Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:220
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1, Diagrams `\eqref{di:postlie}` (lines 389–410) and `\eqref{eq:diagb}`
+  - Section 1, Diagrams (1.7) (lines 389–410) and (1.8)
     (lines 412–458) — `TridendriformAssoc`, `TridendriformToPostLie`, `TridendriformToPostAlt`,
     `TridendriformToPostLie.subAdjacentLieEquivAssoc`,
     `TridendriformToPostAlt.postMalcevEquivPostLie`, `TridendriformToPostAlt.assocEquiv`
   - Section 3.1, Definition 3.2 (line 832) — `SatisfiesLiteralAltBimoduleFour`,
     `not_literalAltBimoduleFour_octonion`
-  - Section 4.2, Corollary 4.1 (`\label{Admissibilemalcev}`) and Theorem 4.2
-    (`\label{thm:depostmal}`) — `AdmissiblePostMalcev.isMalcevAdmissible`,
+  - Section 4.2, Corollary 4.2 (Eq. (4.13)) and Theorem 4.2
+    (Eq. (4.16)) — `AdmissiblePostMalcev.isMalcevAdmissible`,
     `WeightedOOpPostMalcev.toTargetHom`
-  - Section 4.2, Theorem 4.3 (`\label{postaltr to postmalcev }`, lines 1610–1634), Corollary 4.3
-    (`\label{postaltr=>postmalcev}`, lines 1636–1642), Diagram `\eqref{di:postmalcev}`
+  - Section 4.2, Theorem 4.3 (Eq. (4.17), lines 1610–1634), Corollary 4.4
+    (Eq. (4.18), lines 1636–1642), Diagram (4.19)
     (lines 1644–1663), and the pre-alternative diagram (lines 1666–1681) —
     `PostAltToPostMalcev`, `IsWeightedAltOOp.isWeightedMalcevOOp`,
-    `weightedAltOOp_postMalcevEquiv`, `IsAltRotaBaxterOp.isMalcevRotaBaxterOp`,
-    `altRotaBaxter_postMalcevEquiv`, `PostAltToPostMalcev.subAdjacentEquivAltMalcevAssoc`,
+    `weightedAltOOpPostMalcevEquiv`, `IsAltRotaBaxterOp.isMalcevRotaBaxterOp`,
+    `altRotaBaxterPostMalcevEquiv`, `PostAltToPostMalcev.subAdjacentEquivAltMalcevAssoc`,
     `PreAltToPreMalcev.subAdjacentEquivAltMalcevTotal`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03629
 
@@ -74,7 +74,7 @@ universe u v
 
 /-- Type wrapper equipping a post-alternative algebra `(A, ≺, ≻, ·)` with its commutator bracket
 `⁅x, y⁆ = x · y - y · x` and post-Malcev product `x ▷ y = x ≻ y - y ≺ x`. -/
-def PostAltToPostMalcev (A : Type v) : Type v := A
+@[expose] def PostAltToPostMalcev (A : Type v) : Type v := A
 
 namespace PostAltToPostMalcev
 
@@ -84,9 +84,9 @@ attribute [local simp] PostAltRing.add_prec PostAltRing.prec_add PostAltRing.add
   PostAltAlgebra.succ_smul PostAltAlgebra.smul_dot PostAltAlgebra.dot_smul
 
 /-- Wraps `x : A` into `PostAltToPostMalcev A`. -/
-def of {A : Type v} (x : A) : PostAltToPostMalcev A := x
+@[expose] def of {A : Type v} (x : A) : PostAltToPostMalcev A := x
 /-- Extracts the underlying element of `A` from `PostAltToPostMalcev A`. -/
-def toPostAlt {A : Type v} (x : PostAltToPostMalcev A) : A := x
+@[expose] def toPostAlt {A : Type v} (x : PostAltToPostMalcev A) : A := x
 
 @[simp] theorem toPostAlt_of {A : Type v} (x : A) : toPostAlt (of x) = x := rfl
 @[simp] theorem of_toPostAlt {A : Type v} (x : PostAltToPostMalcev A) : of (toPostAlt x) = x := rfl
@@ -222,7 +222,8 @@ private lemma postAltToPostMalcev_axioms_of_isAddTorsionFree {A : Type v} [PostA
 
 /-- When `2` is invertible in `R`, every post-alternative `R`-algebra `A` carries a
 `PostMalcevRing` structure on `PostAltToPostMalcev A`. -/
-@[instance_reducible] def postMalcevRingOfInvertibleTwo (R : Type u) {A : Type v} [CommRing R]
+@[expose, instance_reducible]
+def postMalcevRingOfInvertibleTwo (R : Type u) {A : Type v} [CommRing R]
     [Invertible (2 : R)] [PostAltRing A] [PostAltAlgebra R A] :
     PostMalcevRing (PostAltToPostMalcev A) where
   toAddCommGroup := instAddCommGroup
@@ -249,7 +250,8 @@ private lemma postAltToPostMalcev_axioms_of_isAddTorsionFree {A : Type v} [PostA
 
 /-- When `2` is invertible in `R`, every post-alternative `R`-algebra `A` carries a
 `PostMalcevAlgebra R` structure on `PostAltToPostMalcev A`. -/
-@[instance_reducible] def postMalcevAlgebraOfInvertibleTwo (R : Type u) {A : Type v} [CommRing R]
+@[expose, instance_reducible]
+def postMalcevAlgebraOfInvertibleTwo (R : Type u) {A : Type v} [CommRing R]
     [Invertible (2 : R)] [PostAltRing A] [PostAltAlgebra R A] :
     @PostMalcevAlgebra R (PostAltToPostMalcev A) _ (postMalcevRingOfInvertibleTwo R) :=
   let _ := postMalcevRingOfInvertibleTwo R (A := A)
@@ -332,7 +334,7 @@ instance instPostMalcevAlgebra {R : Type u} {A : Type v} [CommRing R] [PostAltRi
 /-- Commutativity of the post-alternative / post-Malcev square (additive-torsion-free case):
 `SubAdjacentMalcev (PostAltToPostMalcev A)` is canonically isomorphic to
 `AltMalcev (PostAltAssoc A)`. -/
-def subAdjacentEquivAltMalcevAssoc (R : Type u) (A : Type v) [CommRing R] [PostAltRing A]
+@[expose] def subAdjacentEquivAltMalcevAssoc (R : Type u) (A : Type v) [CommRing R] [PostAltRing A]
     [PostAltAlgebra R A] [IsAddTorsionFree A] :
     MalcevEquiv R (SubAdjacentMalcev (PostAltToPostMalcev A)) (AltMalcev (PostAltAssoc A)) where
   toFun x := AltMalcev.of (PostAltAssoc.of x.toPost.toPostAlt)
@@ -353,7 +355,7 @@ def subAdjacentEquivAltMalcevAssoc (R : Type u) (A : Type v) [CommRing R] [PostA
   rfl
 
 /-- Commutativity of the post-alternative / post-Malcev square when `2` is invertible in `R`. -/
-def subAdjacentEquivAltMalcevAssocOfInvertibleTwo (R : Type u) (A : Type v) [CommRing R]
+@[expose] def subAdjacentEquivAltMalcevAssocOfInvertibleTwo (R : Type u) (A : Type v) [CommRing R]
     [Invertible (2 : R)] [PostAltRing A] [PostAltAlgebra R A] :
     let _ := postMalcevRingOfInvertibleTwo R (A := A)
     let _ := postMalcevAlgebraOfInvertibleTwo R (A := A)
@@ -381,7 +383,7 @@ namespace PreAltToPreMalcev
 /-- Commutativity of the pre-alternative / pre-Malcev square (additive-torsion-free case):
 `SubAdjacentMalcev (PreMalcevAbelianPost (PreAltToPreMalcev A))` is canonically isomorphic to
 `AltMalcev (PreAltTotal A)`. -/
-def subAdjacentEquivAltMalcevTotal (R : Type u) (A : Type v) [CommRing R] [PreAltRing A]
+@[expose] def subAdjacentEquivAltMalcevTotal (R : Type u) (A : Type v) [CommRing R] [PreAltRing A]
     [PreAltAlgebra R A] [IsAddTorsionFree A] :
     MalcevEquiv R (SubAdjacentMalcev (PreMalcevAbelianPost (PreAltToPreMalcev A)))
       (AltMalcev (PreAltTotal A)) where
@@ -404,7 +406,7 @@ def subAdjacentEquivAltMalcevTotal (R : Type u) (A : Type v) [CommRing R] [PreAl
       AltMalcev.of (PreAltTotal.of x.toPost.toPreMalcev.toPreAlt) := rfl
 
 /-- Commutativity of the pre-alternative / pre-Malcev square when `2` is invertible in `R`. -/
-def subAdjacentEquivAltMalcevTotalOfInvertibleTwo (R : Type u) (A : Type v) [CommRing R]
+@[expose] def subAdjacentEquivAltMalcevTotalOfInvertibleTwo (R : Type u) (A : Type v) [CommRing R]
     [Invertible (2 : R)] [PreAltRing A] [PreAltAlgebra R A] :
     let _ := PreAltTotal.isAlternativeOfInvertibleTwo R (A := A)
     MalcevEquiv R (SubAdjacentMalcev (PreMalcevAbelianPost (PreAltToPreMalcev A)))
@@ -437,7 +439,7 @@ variable {R A V : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
 variable [NonUnitalNonAssocRing V] [Module R V]
 
 /-- Transports an `R`-linear map `T : V →ₗ[R] A` to `AltMalcev V →ₗ[R] AltMalcev A`. -/
-def altMalcevMap (T : V →ₗ[R] A) : AltMalcev V →ₗ[R] AltMalcev A where
+@[expose] def altMalcevMap (T : V →ₗ[R] A) : AltMalcev V →ₗ[R] AltMalcev A where
   toFun v := AltMalcev.of (T v.toRing)
   map_add' _ _ := by simp
   map_smul' _ _ := by simp
@@ -479,6 +481,7 @@ theorem weightedAltOOp_postMalcev_lie_eq (hV : IsAltBimoduleAlgebra R l r)
           (WeightedAltOOpCarrier.of l r wt T a) (WeightedAltOOpCarrier.of l r wt T b)).toMod -
         (@PostAltRing.dot _ (WeightedAltOOpCarrier.toPostAltRing hV hT)
           (WeightedAltOOpCarrier.of l r wt T b) (WeightedAltOOpCarrier.of l r wt T a)).toMod := by
+  have _ := hV.isAltBimodule
   change wt • (a * b - b * a) = wt • (a * b) - wt • (b * a)
   exact smul_sub wt (a * b) (b * a)
 
@@ -499,7 +502,7 @@ theorem weightedAltOOp_postMalcev_tri_eq (hV : IsAltBimoduleAlgebra R l r)
 /-- Bundled post-Malcev equivalence (when `2` is invertible in `R`) identifying
 `PostAltToPostMalcev (WeightedAltOOpCarrier l r wt T)` with
 `WeightedOOpPostMalcev wt (altMalcevMap T) hV.isMalcevModuleAlgebra_sub hT.isWeightedMalcevOOp`. -/
-def weightedAltOOp_postMalcevEquiv [Invertible (2 : R)]
+@[expose] def weightedAltOOpPostMalcevEquiv [Invertible (2 : R)]
     (hV : IsAltBimoduleAlgebra R l r) (hT : IsWeightedAltOOp l r wt T) :
     let _ := WeightedAltOOpCarrier.toPostAltRing hV hT
     let _ := WeightedAltOOpCarrier.toPostAltAlgebra hV hT
@@ -523,8 +526,9 @@ def weightedAltOOp_postMalcevEquiv [Invertible (2 : R)]
       exact congrArg WeightedOOpPostMalcev.of (altMalcev_of_smul_sub wt _ _)
     map_tri' := fun _ _ ↦ rfl }
 
-/-- Additive-torsion-free counterpart of `weightedAltOOp_postMalcevEquiv`. -/
-def weightedAltOOp_postMalcevEquiv_of_isAddTorsionFree [IsAddTorsionFree A] [IsAddTorsionFree V]
+/-- Additive-torsion-free counterpart of `weightedAltOOpPostMalcevEquiv`. -/
+@[expose]
+def weightedAltOOpPostMalcevEquivOfIsAddTorsionFree [IsAddTorsionFree A] [IsAddTorsionFree V]
     (hV : IsAltBimoduleAlgebra R l r) (hT : IsWeightedAltOOp l r wt T) :
     let _ := WeightedAltOOpCarrier.toPostAltRing hV hT
     let _ := WeightedAltOOpCarrier.toPostAltAlgebra hV hT
@@ -601,7 +605,7 @@ theorem altRotaBaxter_postMalcev_tri_eq (hP : IsAltRotaBaxterOp wt P) (x y : A) 
 /-- Bundled post-Malcev equivalence (when `2` is invertible in `R`) identifying
 `PostAltToPostMalcev (AltRotaBaxterPostAlt wt P)` with
 `RotaBaxterPostMalcev wt (altMalcevMap P) _ hP.isMalcevRotaBaxterOp`. -/
-def altRotaBaxter_postMalcevEquiv [Invertible (2 : R)] (hP : IsAltRotaBaxterOp wt P) :
+@[expose] def altRotaBaxterPostMalcevEquiv [Invertible (2 : R)] (hP : IsAltRotaBaxterOp wt P) :
     let _ := AltRotaBaxterPostAlt.toPostAltRing hP
     let _ := AltRotaBaxterPostAlt.toPostAltAlgebra hP
     let _ := PostAltToPostMalcev.postMalcevRingOfInvertibleTwo R (A := AltRotaBaxterPostAlt wt P)
@@ -623,8 +627,8 @@ def altRotaBaxter_postMalcevEquiv [Invertible (2 : R)] (hP : IsAltRotaBaxterOp w
       exact congrArg WeightedOOpPostMalcev.of (altMalcev_of_smul_sub wt _ _)
     map_tri' := fun _ _ ↦ rfl }
 
-/-- Additive-torsion-free counterpart of `altRotaBaxter_postMalcevEquiv`. -/
-def altRotaBaxter_postMalcevEquiv_of_isAddTorsionFree [IsAddTorsionFree A]
+/-- Additive-torsion-free counterpart of `altRotaBaxterPostMalcevEquiv`. -/
+@[expose] def altRotaBaxterPostMalcevEquivOfIsAddTorsionFree [IsAddTorsionFree A]
     (hP : IsAltRotaBaxterOp wt P) :
     let _ := AltRotaBaxterPostAlt.toPostAltRing hP
     let _ := AltRotaBaxterPostAlt.toPostAltAlgebra hP
@@ -651,8 +655,8 @@ nonvanishing `malcevJacobian`. -/
 theorem exists_nontrivial_postAltToPostMalcev_octonion :
     let C := AltRotaBaxterPostAlt (-1 : ℚ)
       (LinearMap.id : TauCeti.Octonion ℚ →ₗ[ℚ] TauCeti.Octonion ℚ)
-    let _ := octonionNegOneRB_postAltRing
-    let _ := octonionNegOneRB_postAltAlgebra
+    let _ := octonionNegOneRBPostAltRing
+    let _ := octonionNegOneRBPostAltAlgebra
     let _ := invTwoRat
     let _ := PostAltToPostMalcev.postMalcevRingOfInvertibleTwo ℚ (A := C)
     let _ := PostAltToPostMalcev.postMalcevAlgebraOfInvertibleTwo ℚ (A := C)
@@ -661,7 +665,7 @@ theorem exists_nontrivial_postAltToPostMalcev_octonion :
     (∃ x y z : SubAdjacentMalcev (PostAltToPostMalcev C), malcevJacobian x y z ≠ 0) := by
   let C := AltRotaBaxterPostAlt (-1 : ℚ)
     (LinearMap.id : TauCeti.Octonion ℚ →ₗ[ℚ] TauCeti.Octonion ℚ)
-  let _ := octonionNegOneRB_postAltRing; let _ := octonionNegOneRB_postAltAlgebra
+  let _ := octonionNegOneRBPostAltRing; let _ := octonionNegOneRBPostAltAlgebra
   let _ := invTwoRat
   let _ := PostAltToPostMalcev.postMalcevRingOfInvertibleTwo ℚ (A := C)
   let _ := PostAltToPostMalcev.postMalcevAlgebraOfInvertibleTwo ℚ (A := C)
@@ -722,7 +726,7 @@ theorem exists_nontrivial_postAltToPostMalcev_octonion :
 
 /-- Direct Malcev homomorphism `SubAdjacentMalcev (WeightedOOpPostMalcev wt T hρ hT) → A`
 obtained by composing the sub-adjacent equivalence with `InducedMalcev.toTargetHom`. -/
-def WeightedOOpPostMalcev.toTargetHom {R A V : Type*} [CommRing R]
+@[expose] def WeightedOOpPostMalcev.toTargetHom {R A V : Type*} [CommRing R]
     [MalcevRing A] [MalcevAlgebra R A] [MalcevRing V] [MalcevAlgebra R V]
     {ρ : A →ₗ[R] Module.End R V} {wt : R} {T : V →ₗ[R] A}
     {hρ : IsMalcevModuleAlgebra R ρ} {hT : IsWeightedMalcevOOp ρ wt T} :
@@ -745,7 +749,7 @@ theorem AdmissiblePostMalcev.isMalcevAdmissible {R : Type u} {A : Type v} [CommR
 
 /-- Predicate recording the literal alternative-bimodule identity with `z` in place of `y`:
 `r y ∘ₗ l x + r y ∘ₗ r x - l x ∘ₗ r z - r (x * y) = 0`. -/
-def SatisfiesLiteralAltBimoduleFour {R A V : Type*} [CommRing R] [NonUnitalNonAssocRing A]
+@[expose] def SatisfiesLiteralAltBimoduleFour {R A V : Type*} [CommRing R] [NonUnitalNonAssocRing A]
     [Module R A] [AddCommGroup V] [Module R V] (l r : A →ₗ[R] Module.End R V) : Prop :=
   ∀ x y z : A, r y ∘ₗ l x + r y ∘ₗ r x - l x ∘ₗ r z - r (x * y) = 0
 
@@ -781,15 +785,15 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- Wrapper equipping a Loday–Ronco tridendriform algebra `T` with its associative total
 multiplication `T.totalMul` and associated commutator Lie algebra structure. -/
-def TridendriformAssoc (_T : TridendriformAlgebra R A) : Type _ := A
+@[expose] def TridendriformAssoc (_T : TridendriformAlgebra R A) : Type _ := A
 
 namespace TridendriformAssoc
 variable {T : TridendriformAlgebra R A}
 
 /-- Wraps `x : A` into `TridendriformAssoc T`. -/
-def of (x : A) : TridendriformAssoc T := x
+@[expose] def of (x : A) : TridendriformAssoc T := x
 /-- Extracts the underlying element of `A` from `TridendriformAssoc T`. -/
-def toTridend (x : TridendriformAssoc T) : A := x
+@[expose] def toTridend (x : TridendriformAssoc T) : A := x
 
 @[simp] theorem toTridend_of (x : A) : toTridend (of x : TridendriformAssoc T) = x := rfl
 @[simp] theorem of_toTridend (x : TridendriformAssoc T) : of (toTridend x) = x := rfl
@@ -863,7 +867,7 @@ instance instLieAlgebra : LieAlgebra R (TridendriformAssoc T) where
 
 /-- Agreement between `AltMalcev (TridendriformAssoc T)` and
 `LieRing.toMalcevRing (TridendriformAssoc T)`. -/
-def altMalcevEquivLie :
+@[expose] def altMalcevEquivLie :
     let _ := LieRing.toMalcevRing (TridendriformAssoc T)
     let _ := LieAlgebra.toMalcevAlgebra R (TridendriformAssoc T)
     MalcevEquiv R (AltMalcev (TridendriformAssoc T)) (TridendriformAssoc T) :=
@@ -877,15 +881,15 @@ end TridendriformAssoc
 
 /-- Wrapper equipping a Loday–Ronco tridendriform algebra `T` with its post-Lie structure
 `⁅x, y⁆ = x · y - y · x` and `x ▷ y = x ≻ y - y ≺ x`. -/
-def TridendriformToPostLie (_T : TridendriformAlgebra R A) : Type _ := A
+@[expose] def TridendriformToPostLie (_T : TridendriformAlgebra R A) : Type _ := A
 
 namespace TridendriformToPostLie
 variable {T : TridendriformAlgebra R A}
 
 /-- Wraps `x : A` into `TridendriformToPostLie T`. -/
-def of (x : A) : TridendriformToPostLie T := x
+@[expose] def of (x : A) : TridendriformToPostLie T := x
 /-- Extracts the underlying element of `A` from `TridendriformToPostLie T`. -/
-def toTridend (x : TridendriformToPostLie T) : A := x
+@[expose] def toTridend (x : TridendriformToPostLie T) : A := x
 
 @[simp] theorem toTridend_of (x : A) : toTridend (of x : TridendriformToPostLie T) = x := rfl
 @[simp] theorem of_toTridend (x : TridendriformToPostLie T) : of (toTridend x) = x := rfl
@@ -968,7 +972,7 @@ instance instPostLieAlgebra : PostLieAlgebra R (TridendriformToPostLie T) where
 /-- Commutativity of the tridendriform / post-Lie square: the sub-adjacent Lie algebra of
 `TridendriformToPostLie T` is canonically isomorphic as a Lie `R`-algebra to the commutator Lie
 algebra of `TridendriformAssoc T`. -/
-def subAdjacentLieEquivAssoc (T : TridendriformAlgebra R A) :
+@[expose] def subAdjacentLieEquivAssoc (T : TridendriformAlgebra R A) :
     SubAdjacentLie (TridendriformToPostLie T) ≃ₗ⁅R⁆ TridendriformAssoc T where
   toFun x := TridendriformAssoc.of (SubAdjacentLie.ofSubAdjacent.symm x).toTridend
   invFun y := SubAdjacentLie.ofSubAdjacent (of y.toTridend)
@@ -996,7 +1000,7 @@ end TridendriformToPostLie
 /-- Commutativity of the post-Lie / post-Malcev square: for any post-Lie `R`-algebra `L`,
 `SubAdjacentMalcev (PostLieToPostMalcev L)` agrees with `SubAdjacentLie L` viewed as a Malcev
 algebra. -/
-def PostLieToPostMalcev.subAdjacentEquivSubAdjacentLie {L : Type*} [PostLieRing L]
+@[expose] def PostLieToPostMalcev.subAdjacentEquivSubAdjacentLie {L : Type*} [PostLieRing L]
     [PostLieAlgebra R L] :
     let _ := LieRing.toMalcevRing (SubAdjacentLie L)
     let _ := LieAlgebra.toMalcevAlgebra R (SubAdjacentLie L)
@@ -1019,15 +1023,15 @@ def PostLieToPostMalcev.subAdjacentEquivSubAdjacentLie {L : Type*} [PostLieRing 
 
 /-- Wrapper equipping a Loday–Ronco tridendriform algebra `T` with its canonical post-alternative
 structure `(T.prec, T.succ, T.dot)`. -/
-def TridendriformToPostAlt (_T : TridendriformAlgebra R A) : Type _ := A
+@[expose] def TridendriformToPostAlt (_T : TridendriformAlgebra R A) : Type _ := A
 
 namespace TridendriformToPostAlt
 variable {T : TridendriformAlgebra R A}
 
 /-- Wraps `x : A` into `TridendriformToPostAlt T`. -/
-def of (x : A) : TridendriformToPostAlt T := x
+@[expose] def of (x : A) : TridendriformToPostAlt T := x
 /-- Extracts the underlying element of `A` from `TridendriformToPostAlt T`. -/
-def toTridend (x : TridendriformToPostAlt T) : A := x
+@[expose] def toTridend (x : TridendriformToPostAlt T) : A := x
 
 @[simp] theorem toTridend_of (x : A) : toTridend (of x : TridendriformToPostAlt T) = x := rfl
 @[simp] theorem of_toTridend (x : TridendriformToPostAlt T) : of (toTridend x) = x := rfl
@@ -1143,7 +1147,7 @@ instance instIsAlternativePostAltAssoc :
 
 /-- Canonical ring isomorphism between `PostAltAssoc (TridendriformToPostAlt T)` and
 `TridendriformAssoc T` (right face of the tridendriform / post-Malcev cube). -/
-def assocRingEquiv (T : TridendriformAlgebra R A) :
+@[expose] def assocRingEquiv (T : TridendriformAlgebra R A) :
     PostAltAssoc (TridendriformToPostAlt T) ≃+* TridendriformAssoc T where
   toFun x := TridendriformAssoc.of x.toPostAlt.toTridend
   invFun y := PostAltAssoc.of (of y.toTridend)
@@ -1158,7 +1162,7 @@ def assocRingEquiv (T : TridendriformAlgebra R A) :
 
 /-- Canonical Malcev equivalence between `AltMalcev (PostAltAssoc (TridendriformToPostAlt T))` and
 `AltMalcev (TridendriformAssoc T)` (bottom-right commutator path of the cube). -/
-def assocEquiv (T : TridendriformAlgebra R A) :
+@[expose] def assocEquiv (T : TridendriformAlgebra R A) :
     MalcevEquiv R (AltMalcev (PostAltAssoc (TridendriformToPostAlt T)))
       (AltMalcev (TridendriformAssoc T)) where
   toFun x := AltMalcev.of (TridendriformAssoc.of x.toRing.toPostAlt.toTridend)
@@ -1176,7 +1180,7 @@ def assocEquiv (T : TridendriformAlgebra R A) :
 /-- Top face of the tridendriform / post-Malcev cube (when `2` is invertible in `R`): the
 post-Malcev algebra obtained via `Tridendriform → PostAlt → PostMalcev` coincides with the one
 obtained via `Tridendriform → PostLie → PostMalcev`. -/
-def postMalcevEquivPostLie [Invertible (2 : R)] (T : TridendriformAlgebra R A) :
+@[expose] def postMalcevEquivPostLie [Invertible (2 : R)] (T : TridendriformAlgebra R A) :
     let _ := PostAltToPostMalcev.postMalcevRingOfInvertibleTwo R (A := TridendriformToPostAlt T)
     let _ := PostAltToPostMalcev.postMalcevAlgebraOfInvertibleTwo R
       (A := TridendriformToPostAlt T)
@@ -1191,7 +1195,8 @@ def postMalcevEquivPostLie [Invertible (2 : R)] (T : TridendriformAlgebra R A) :
     map_lie' := fun _ _ ↦ rfl, map_tri' := fun _ _ ↦ rfl }
 
 /-- Additive-torsion-free counterpart of `TridendriformToPostAlt.postMalcevEquivPostLie`. -/
-def postMalcevEquivPostLie_of_isAddTorsionFree [IsAddTorsionFree A] (T : TridendriformAlgebra R A) :
+@[expose]
+def postMalcevEquivPostLieOfIsAddTorsionFree [IsAddTorsionFree A] (T : TridendriformAlgebra R A) :
     PostMalcevEquiv R (PostAltToPostMalcev (TridendriformToPostAlt T))
       (PostLieToPostMalcev (TridendriformToPostLie T)) where
   toFun x := PostLieToPostMalcev.of (TridendriformToPostLie.of x.toPostAlt.toTridend)
@@ -1205,7 +1210,7 @@ def postMalcevEquivPostLie_of_isAddTorsionFree [IsAddTorsionFree A] (T : Tridend
 
 @[simp, grind =] theorem postMalcevEquivPostLie_of_isAddTorsionFree_apply [IsAddTorsionFree A]
     (T : TridendriformAlgebra R A) (x : PostAltToPostMalcev (TridendriformToPostAlt T)) :
-    postMalcevEquivPostLie_of_isAddTorsionFree T x =
+    postMalcevEquivPostLieOfIsAddTorsionFree T x =
       PostLieToPostMalcev.of (TridendriformToPostLie.of x.toPostAlt.toTridend) := rfl
 
 end TridendriformToPostAlt
@@ -1218,16 +1223,16 @@ variable {R : Type u} {A : Type v} [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- Carrier wrapper viewing a Loday dendriform algebra `D : DendriformAlgebra R A` as a
 pre-alternative algebra with the same two operations `(D.prec, D.succ)`. -/
-def DendriformToPreAlt (_D : DendriformAlgebra R A) : Type v := A
+@[expose] def DendriformToPreAlt (_D : DendriformAlgebra R A) : Type v := A
 
 namespace DendriformToPreAlt
 
 variable {D : DendriformAlgebra R A}
 
 /-- Wraps `x : A` into `DendriformToPreAlt D`. -/
-def of (x : A) : DendriformToPreAlt D := x
+@[expose] def of (x : A) : DendriformToPreAlt D := x
 /-- Extracts the underlying element of `A` from `DendriformToPreAlt D`. -/
-def toDend (x : DendriformToPreAlt D) : A := x
+@[expose] def toDend (x : DendriformToPreAlt D) : A := x
 
 @[simp] theorem toDend_of (x : A) : toDend (of x : DendriformToPreAlt D) = x := rfl
 @[simp] theorem of_toDend (x : DendriformToPreAlt D) : of (toDend x) = x := rfl

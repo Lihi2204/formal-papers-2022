@@ -67,16 +67,11 @@ private theorem isFiniteMeasure_of_isCoupling {X Y : Type*} [MeasurableSpace X] 
   ⟨by rw [← measure_fst_univ T, hT.fst_eq]; exact measure_lt_top μ univ⟩
 
 private theorem abs_integral_le_mul_measureReal {X : Type*} [MeasurableSpace X] (μ : Measure X)
-    [IsFiniteMeasure μ] {f : X → ℝ} {M : ℝ} (hM : 0 ≤ M) (hf : ∀ᵐ x ∂μ, |f x| ≤ M) :
+    [IsFiniteMeasure μ] {f : X → ℝ} {M : ℝ} (_hM : 0 ≤ M) (hf : ∀ᵐ x ∂μ, |f x| ≤ M) :
     |∫ x, f x ∂μ| ≤ M * μ.real univ := by
-  calc |∫ x, f x ∂μ| ≤ ∫ x, ‖f x‖ ∂μ := (Real.norm_eq_abs _).symm ▸ norm_integral_le_integral_norm f
-    _ ≤ ∫ _, M ∂μ := by
-        by_cases hint : Integrable (fun x ↦ ‖f x‖) μ
-        · exact integral_mono_ae hint (integrable_const M)
-            (hf.mono fun x hx ↦ by simpa [Real.norm_eq_abs] using hx)
-        · rw [integral_undef hint, integral_const, smul_eq_mul]
-          exact mul_nonneg ENNReal.toReal_nonneg hM
-    _ = M * μ.real univ := by rw [integral_const, smul_eq_mul, mul_comm]
+  simpa [Real.norm_eq_abs] using
+    MeasureTheory.norm_integral_le_of_norm_le_const (μ := μ) (f := f) (C := M)
+      (hf.mono fun x hx ↦ by simpa [Real.norm_eq_abs] using hx)
 
 private theorem integrable_dist_and_integral_eq {Z Y : Type*} [TopologicalSpace Z]
     [MeasurableSpace Z] [BorelSpace Z] [PseudoMetricSpace Y] {π : Measure Z}

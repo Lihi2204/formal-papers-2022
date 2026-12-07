@@ -78,7 +78,7 @@ unified onto the paper's canonical `distanceSet` and `pinnedDistanceSet` carrier
     `hikr_odd_isotropic_product_exists`, `hikr_odd_exponent_optimal`,
     `hikr_odd_mod_four_eq_one_optimal_not_isSquare`.
   - Conjecture 1.1 (lines 98–101): `conjecture_1_1_iosevich_rudnev`.
-  - Theorem 1.4 (`\label{CEHIK}`, lines 128–131): `theorem_1_4_cehik_pinned`.
+  - Theorem 1.4 (lines 128–131): `theorem_1_4_cehik_pinned`.
   - Theorem 1.5 (lines 137–138, `[HLR16]`): `theorem_1_5_hanson_lund_rocheNewton`.
   - Theorem 1.6 (lines 141–143, `[MPPRS]`): `theorem_1_6_mpprs_prime_planar`.
 

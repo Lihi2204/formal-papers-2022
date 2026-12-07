@@ -1,8 +1,10 @@
 # Formalization of *Correcting Convexity Bias in Function and Functional Estimate* (`arXiv:2208.07996v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chao Ma and Lexing Ying, *"Correcting Convexity Bias in Function and Functional Estimate"* (`arXiv:2208.07996v2`), scoped inside `namespace Papers.arxiv_2208_07996` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-> **Formalization scope & refuted key result**: Theorem 2 (Eq. (11), §3, `main.tex:333–351`) and its two corollaries (Corollary 1 at `main.tex:357–362` and Corollary 2 at `main.tex:364–370`) hold literally as stated in `arXiv:2208.07996v2` and are formalized in `main_shifting_theorem`, `shifting_quadratic_corollary`, and `shifting_limit_corollary`. By contrast, the literal printed scaling debiasing theorem (Theorem 3, Eq. (14), §3, `main.tex:391–406`) is false for dimension $d \ge 2$ even with $\sigma_1, \sigma_2 > 0$ because it misprints the bilinear matrix contraction $\sigma_{12} = \nabla F(\mathbf{x}^*)^T M_2 \nabla^2 F(\mathbf{x}^*) M_2 \nabla F(\mathbf{x}^*)$ as $\sigma_1 \sigma_2$ (`disprove_literal_main_scaling_2d`, `disprove_literal_main_scaling`). The scaling theorem is formalized in repaired form (`main_scaling_theorem_repaired`, `main_scaling_theorem_dim_one`, `informal_main_theorem_repaired`) alongside explicit counterexamples and intended-domain non-vacuity witnesses. See [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes) below.
+> **Formalization scope**: Theorem 2 (Eq. (11), §3, `main.tex:333–351`) and its two corollaries (Corollary 1 at `main.tex:357–362` and Corollary 2 at `main.tex:364–370`) hold literally as stated in `arXiv:2208.07996v2` and are formalized in `main_shifting_theorem`, `shifting_quadratic_corollary`, and `shifting_limit_corollary`. By contrast, the literal printed scaling debiasing theorem (Theorem 3, Eq. (14), §3, `main.tex:391–406`) is false for dimension $d \ge 2$ even with $\sigma_1, \sigma_2 > 0$ because it misprints the bilinear matrix contraction $\sigma_{12} = \nabla F(\mathbf{x}^*)^T M_2 \nabla^2 F(\mathbf{x}^*) M_2 \nabla F(\mathbf{x}^*)$ as $\sigma_1 \sigma_2$ (`disprove_literal_main_scaling_2d`, `disprove_literal_main_scaling`). The scaling theorem is formalized in repaired form (`main_scaling_theorem_repaired`, `main_scaling_theorem_dim_one`, `informal_main_theorem_repaired`) alongside explicit counterexamples and intended-domain non-vacuity witnesses. See [Formalization Notes](#formalization-notes) below.
 
 ## Source & Attribution
 
@@ -13,12 +15,6 @@ Lean 4 formalization of Chao Ma and Lexing Ying, *"Correcting Convexity Bias in 
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Literal Theorem 3 (Eq. (14), §3, `main.tex:391–406`, `arXiv:2208.07996v2`) and the §7.2.7 scaling cross-term estimate (Eq. (103) at `main.tex:1635`, combined bound at `main.tex:1641–1642`, and §7.2.8 summary at `main.tex:1649`)**: refuted in dimension $d = 2$ by `Papers.arxiv_2208_07996.disprove_literal_main_scaling_2d` (using `Papers.arxiv_2208_07996.rademacher_2d_scaling_counterexample` in `ScalingCounterexample.lean`) and in full dimension-quantified form by `Papers.arxiv_2208_07996.disprove_literal_main_scaling` (in `ScalingTheorem.lean`), both under standard Lean axioms only. On $d = 2$ with $F(x_0, x_1) = \frac{1}{4} + (x_0 - \frac{3}{2})^2 + 3 x_1^2$, isotropic Rademacher product measure $\mu$, and $C_K = 1$, all standing hypotheses hold with $\sigma_1 = 9 > 0$, $\sigma_2 = 8 > 0$, $\sigma_3 = \sigma_4 = \sigma'_3 = 0$, $F(\mathbf{x}^*) = 5/2$, and $\sigma_{12} = 18 \neq \sigma_1 \sigma_2 = 72$; the printed condition with $+4\,\sigma_1 \sigma_2 / F(\mathbf{x}^*)$ evaluates to $2083/25 > 0$, whereas the scaling estimator's MSE difference is $(77/25) n^{-2} + O(n^{-5/2}) > 0$. The repaired theorems are formalized in `Papers.arxiv_2208_07996.scaling_mse_diff_bound`, `Papers.arxiv_2208_07996.main_scaling_theorem_repaired`, `Papers.arxiv_2208_07996.main_scaling_theorem_dim_one` ($d = 1$ specialization where $\sigma_{12} = \sigma_1 \sigma_2$), and `Papers.arxiv_2208_07996.informal_main_theorem_repaired`.
-
-Downstream results not formalized (depend on refuted Theorem 3): None — all downstream estimates and repaired theorems (general $d$ with $\sigma_{12}$, and $d = 1$ with $\sigma_1 \sigma_2$) are formalized in full; see [Formalization Notes](#formalization-notes).
 
 ## Scope
 
@@ -83,6 +79,7 @@ This section documents mathematical discrepancies and typographical notes observ
 - **Sharp repairs**:
   - General dimension $d$: replacing $\sigma_1 \sigma_2$ by $\sigma_{12}$ yields `Papers.arxiv_2208_07996.main_scaling_theorem_repaired` and `Papers.arxiv_2208_07996.informal_main_theorem_repaired` in `ScalingTheorem.lean`.
   - Dimension $d = 1$: since $\sigma_{12} = \sigma_1 \sigma_2$ identically for $d = 1$ (`Papers.arxiv_2208_07996.sigma12_eq_mul_of_dim_one` in `Assumptions.lean`), the literal scalar formula holds in dimension $1$ (`Papers.arxiv_2208_07996.main_scaling_theorem_dim_one` in `ScalingTheorem.lean`).
+  - All downstream estimates and repaired theorems (general $d$ with $\sigma_{12}$, and $d = 1$ with $\sigma_1 \sigma_2$) are formalized in full.
 
 ### 2. Minor Typographical Notes in `main.tex` (`arXiv:2208.07996v2`)
 

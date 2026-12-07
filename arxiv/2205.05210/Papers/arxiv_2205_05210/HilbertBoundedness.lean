@@ -27,7 +27,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 Formalization of Section 1 line 185, Section 3 (Theorem 1.5, `\label{main-1}`), and Section 4
 (power-series asymptotics `\label{est}` and Theorem 1.6, `\label{main-2}`) of Jianjun Jin, Shuan
 Tang, and Xiaogao Feng, *Hilbert-type operators acting between weighted Fock spaces*
-(`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), proved under standard
+(`arXiv:2205.05210v5`, *Complex Anal. Oper. Theory* **16**, 103 (2022)), proved under standard
 Lean axioms.
 
 ## Main declarations

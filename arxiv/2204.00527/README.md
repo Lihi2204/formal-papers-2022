@@ -1,16 +1,18 @@
 # Coupling and Selecting Constraints in Bayesian Optimization under Uncertainties
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 mathematical problem formulations, multi-output Gaussian process models, acquisition and uncertainty
 sampling criteria, Schur-complement covariance updates, algorithmic state transitions, and
-analytical test-case properties from `arXiv:2204.00527v1`.
+analytical test-case properties from `arXiv:2204.00527v2`.
 
 ## Source & Attribution
 
 - **Title**: *Coupling and selecting constraints in Bayesian optimization under uncertainties*
 - **Author(s)**: Julien Pelamatti, Rodolphe Le Riche, Céline Helbert, Christophette Blanchet-Scalliet
 - **Copyright**: Copyright © 2022 Julien Pelamatti, Rodolphe Le Riche, Céline Helbert, Christophette Blanchet-Scalliet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.00527 (`arXiv:2204.00527v1`, submitted 2022-04-01); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2204.00527 (`arXiv:2204.00527v2`, submitted 2022-04-01); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,12 +23,12 @@ analytical test-case properties from `arXiv:2204.00527v1`.
   derivations, covariance/variance identities, dominance inequalities, algorithmic iterations
   (`REF`, `SMCS`, `MMCU`, `MMCS`), and analytical benchmark formulations (`eq:2danalytic`,
   `eq:4d_analytic`, and the 27-dimensional rotor chance-constrained problem) in Sections 3–7 and
-  Appendices B–E of `arXiv:2204.00527v1`.
+  Appendices B–E of `arXiv:2204.00527v2`.
 - **Empirical & software boundaries**: Numerical `R` implementation details (`DiceKriging`, `kergp`,
   COBYLA hyperparameter restarts, Latin Hypercube candidate generation in Section 6.2) and empirical
   convergence plots, boxplots, and proprietary NASA Rotor 37 CFD simulation counts (Figures 1–16 and
   Table 1 in Sections 4.3, 5, and 7) are empirical benchmark outputs rather than mathematical
-  theorems. Statement and formula discrepancies in `arXiv:2204.00527v1` are documented with
+  theorems. Statement and formula discrepancies in `arXiv:2204.00527v2` are documented with
   compiling counterexamples in [Formalization Notes](#formalization-notes).
 
 ## Module Map
@@ -99,12 +101,12 @@ analytical test-case properties from `arXiv:2204.00527v1`.
 
 ## Formalization Notes
 
-### Statement & Formula Discrepancies (`arXiv:2204.00527v1`)
+### Statement & Formula Discrepancies (`arXiv:2204.00527v2`)
 
 This document records mathematical statement and formula discrepancies noted while formalizing
 Julien Pelamatti, Rodolphe Le Riche, Céline Helbert, and Christophette Blanchet-Scalliet,
 *Coupling and selecting constraints in Bayesian optimization under uncertainties*
-(`arXiv:2204.00527v1`, `article.tex`). Each item below is accompanied
+(`arXiv:2204.00527v2`, `article.tex`). Each item below is accompanied
 by a compiling counterexample or witness on genuine carriers under the paper's standing assumptions,
 together with the corresponding Lean 4 formulation.
 
@@ -112,7 +114,7 @@ together with the corresponding Lean 4 formulation.
 
 ### 1. Duplicate Density Factor in the Integrated Covariance `k_Z^{(t)}` (Section 4.1, Eq. `\eqref{ZGP}`, line 398)
 
-- **Compiled source location**: `article.tex`, Section 4.1, Eq. `\eqref{ZGP}`, line 398 of `arXiv:2204.00527v1`.
+- **Compiled source location**: `article.tex`, Section 4.1, Eq. `\eqref{ZGP}`, line 398 of `arXiv:2204.00527v2`.
 - **Observation**: For the integrated objective Gaussian process
   $Z^{(t)}(\mathbf{x}) = \mathbb{E}_{\mathbf{U}}[F^{(t)}(\mathbf{x}, \mathbf{U})]$, line 398 writes
   $$
@@ -141,7 +143,7 @@ together with the corresponding Lean 4 formulation.
 - **Compiled source location**: `article.tex`, Section 4.2, Eqs. `\eqref{eq:EFI2}` (line 422) and `\eqref{eq:EFI3}` (line 427),
   Section 6.1 Algorithm 1 (, line 811), and Appendix E Algorithms 2–5
   (, , , , lines 1369,
-  1399, 1434, 1467) of `arXiv:2204.00527v1`.
+  1399, 1434, 1467) of `arXiv:2204.00527v2`.
 - **Observation**: The surrounding prose explicitly specifies that $\mathbf{x}_{\mathrm{targ}}$
   *maximizes* the Expected Feasible Improvement (lines 417, 420, 810, 852, 1368, 1398, 1433, 1466),
   whereas the displayed equations write $\mathbf{x}_{\mathrm{targ}} = \arg\min_{\mathbf{x}}
@@ -167,7 +169,7 @@ together with the corresponding Lean 4 formulation.
 
 ### 3. Gram Matrix Transpose Order in the Hypersphere Decomposition (Appendix B, line 1242)
 
-- **Compiled source location**: `article.tex`, Appendix B, line 1242 vs. lines 1238 and 1246–1253 of `arXiv:2204.00527v1`.
+- **Compiled source location**: `article.tex`, Appendix B, line 1242 vs. lines 1238 and 1246–1253 of `arXiv:2204.00527v2`.
 - **Observation**: Line 1238 defines the discrete hypersphere covariance kernel as the inner product
   of the row feature vectors $k(z_m, z_{m'}) = \phi(z_m)^\top \phi(z_{m'})$, where row $m$ of the
   lower-triangular $l \times l$ factor $\mathbf{L}$ (lines 1246–1253; note line 1226 also lists an
@@ -192,7 +194,7 @@ together with the corresponding Lean 4 formulation.
 ### 4. Interchanged Normal PDF `\phi` and CDF `\Phi` in Restated `EI` Formula (Appendix D, line 1304)
 
 - **Compiled source location**: `article.tex`, Appendix D, line 1304 vs. Section 4.2 Eq. `\eqref{eq:EI}` (line 431) of
-  `arXiv:2204.00527v1`.
+  `arXiv:2204.00527v2`.
 - **Observation**: Section 4.2 Eq. `\eqref{eq:EI}` (line 431) states the standard Expected
   Improvement formula
   $$
@@ -217,7 +219,7 @@ together with the corresponding Lean 4 formulation.
 ### 5. Law of Total Variance Decomposition vs. Stepwise Uncertainty Reduction Criterion (Appendix D, lines 1328–1331)
 
 - **Compiled source location**: `article.tex`, Appendix D, lines 1328–1331 vs. Section 5.1 Eq. `\eqref{eq:S1}` (lines 590–591)
-  of `arXiv:2204.00527v1`.
+  of `arXiv:2204.00527v2`.
 - **Observation**: Conditioning on $F(\mathcal{D}_f^{(t)}) = \mathbf{f}^{(t)}$ alone (before
   observing $F(\tilde{\mathbf{x}}, \tilde{\mathbf{u}})$), lines 1328–1331 apply the Law of Total
   Variance with respect to $m_Z^{(t+1)}(\mathbf{x}_{\mathrm{targ}})$:

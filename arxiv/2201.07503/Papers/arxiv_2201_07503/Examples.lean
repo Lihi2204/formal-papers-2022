@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianira N. Alfarano, Alberto Ravagnani,
    Emina Soljanin, "Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery",
-   arXiv:2201.07503 (v1), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
+   arXiv:2201.07503 (v2), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,12 +13,12 @@ module
 public import Papers.arxiv_2201_07503.SecondDualBound
 
 /-!
-# Worked Examples (`[4, 2]_3` MDS and `[8, 4]_2` Reed-Muller) from `arXiv:2201.07503v1`
+# Worked Examples (`[4, 2]_3` MDS and `[8, 4]_2` Reed-Muller) from `arXiv:2201.07503v2`
 
 This module formalizes and verifies the `[4, 2]_3` MDS example (including the pentagon service rate
 region depicted in Figure 1, `MDSregionBounds.pdf`) and the `[8, 4]_2` first-order Reed-Muller
 example from Section II and Subsection IV-B of Alfarano, Ravagnani, and Soljanin
-(`arXiv:2201.07503v1`). See `Papers.arxiv_2201_07503.FiniteFieldExamples` for the `[5, 3]_8`
+(`arXiv:2201.07503v2`). See `Papers.arxiv_2201_07503.FiniteFieldExamples` for the `[5, 3]_8`
 and `[5, 3]_7` worked examples.
 
 ## Main declarations

@@ -16,11 +16,11 @@ public import Papers.arxiv_2210_17159.Algorithm
 public import Papers.arxiv_2210_17159.Evaluation
 
 /-!
-# Message-Passing GNNs, 1-WL Equivalence, and End-to-End PAGE Pipeline (`arXiv:2210.17159v1`)
+# Message-Passing GNNs, 1-WL Equivalence, and End-to-End PAGE Pipeline (`arXiv:2210.17159v2`)
 
 This module formalizes Sections 3.1–3.4 and Section 4.1.2 of Shin, Kim, and Shin,
 *"PAGE: Prototype-Based Model-Level Explanations for Graph Neural Networks"*
-(`arXiv:2210.17159v1`), and connects them to the Phase 1 GMM/Mahalanobis clustering, Phase 2
+(`arXiv:2210.17159v2`), and connects them to the Phase 1 GMM/Mahalanobis clustering, Phase 2
 prototype discovery, and evaluation modules (`Algorithm` and `Evaluation`) into a fully coupled
 end-to-end pipeline specification. All theorems are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhao Zhang, Giuseppe Mussardo, "Hidden
-   Bethe states in a partially integrable model", arXiv:2205.03425 (v1),
-   https://arxiv.org/abs/2205.03425v1, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
+   Bethe states in a partially integrable model", arXiv:2205.03425 (v3),
+   https://arxiv.org/abs/2205.03425v3, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Entanglement Entropy of Integrable Excited Scar States
 
 Formalization of Section V.B (`\label{sec:entropy}`, lines 492–523) of Zhang and Mussardo
-(`arXiv:2205.03425v1`) under standard Lean axioms:
+(`arXiv:2205.03425v3`) under standard Lean axioms:
 
 - Exact bipartite Schmidt decomposition `normScarState_schmidt` of normalized scar states
   `normScarState`.
@@ -53,7 +53,7 @@ Formalization of Section V.B (`\label{sec:entropy}`, lines 492–523) of Zhang a
 
 ## Source correspondence
 
-- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v1`), Section V.B
+- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v3`), Section V.B
   (`\label{sec:entropy}`, lines 492–523).
 
 ## Formalization notes

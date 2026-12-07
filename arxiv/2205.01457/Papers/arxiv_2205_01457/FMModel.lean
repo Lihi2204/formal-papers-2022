@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Shtoff, "Efficient algorithms for
-   implementing incremental proximal-point methods", arXiv:2205.01457 (v1),
+   implementing incremental proximal-point methods", arXiv:2205.01457 (v2),
    https://arxiv.org/abs/2205.01457. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ bounds for the interaction matrix and full parameter Hessian, under standard Lea
 
 ## Source erratum
 
-In `arXiv:2205.01457v1` Section 5.5.1 (Lemma 10, eigenvalue lemma for `Ã`), taking the maximum
+In `arXiv:2205.01457v2` Section 5.5.1 (Lemma 10, eigenvalue lemma for `Ã`), taking the maximum
 over coordinates turns `-a_i^2` into `-min_i a_i^2` rather than `-‖a‖_∞^2`; at `a = (28, 17, 17)`
 and `y = -1`, `Ã` has eigenvalue `833 > 784 = max(‖a‖_∞^2, ‖a‖_2^2 - ‖a‖_∞^2)`
 (`exists_fmTildeMat_eigenvalue_gt_literal_bound`). The sharp coordinatewise maximum

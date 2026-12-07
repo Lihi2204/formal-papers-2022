@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Max Sklar, "Relative Probability on Finite Outcome Spaces: A Systematic Examination of its
-Axiomatization, Properties, and Applications", arXiv:2212.14555 (v1),
+Axiomatization, Properties, and Applications", arXiv:2212.14555 (v3),
 https://arxiv.org/abs/2212.14555. Original paper copyright (c) 2022 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,12 +21,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Topology and Limits in Relative Probability Space (`arXiv:2212.14555v1`)
+# Topology and Limits in Relative Probability Space (`arXiv:2212.14555v3`)
 
 Formalization of Section 9 (`\section{Topology and Limits in Relative Probability Space}`) and the
 topological limit-preservation counterpart of `\label{ex:abs_lose_info}` from Max Sklar,
 *Relative Probability on Finite Outcome Spaces: A Systematic Examination of its Axiomatization,
-Properties, and Applications* (`main.tex`, `arXiv:2212.14555v1`).
+Properties, and Applications* (`main.tex`, `arXiv:2212.14555v3`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Properties, and Applications* (`main.tex`, `arXiv:2212.14555v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.14555v1`, Section 9, lines 1270–1342):
+- `main.tex` (`arXiv:2212.14555v3`, Section 9, lines 1270–1342):
   - Section 9.1 (`main.tex:1277–1303`): `RPFSpace`, `TotalRPF`, `invOdds`, `odds`,
     `invOddsHomeomorph`, `totalRPFToEuclidean`, `totalRPFImage`.
   - Section 9.2 (`main.tex:1304–1342`): `mem_totalRPFImage_iff`,

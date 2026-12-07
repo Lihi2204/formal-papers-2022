@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Chistov, Ruslan Magdiev, "Geodesic
-   words in central extension of the Klein bottle group", arXiv:2204.07383 (v1),
+   words in central extension of the Klein bottle group", arXiv:2204.07383 (v2),
    https://arxiv.org/abs/2204.07383. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ $\pi_1(K)$ (`KleinBottleGroup`) from `Model.lean` to the Cayley-graph infrastruc
 `PaperLib` and the evenly-presented-group, tuple-normal-form, and Dehn-derivation framework of
 `EvenRelators.lean`, establishing the Cayley-graph projection, coordinate reflection isometries,
 signed Dehn area bounds, and rectangular contour identities studied by Oleg Chistov and Ruslan
-Magdiev (`arXiv:2204.07383v1`) under standard Lean axioms.
+Magdiev (`arXiv:2204.07383v2`) under standard Lean axioms.
 
 ## Main declarations
 

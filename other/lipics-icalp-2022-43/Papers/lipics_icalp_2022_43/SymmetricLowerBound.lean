@@ -383,8 +383,8 @@ theorem theorem11_symmetric_lower_bound {V D : Type*} [Fintype V] [Fintype D]
         rw [biasedFourierCoeff_zero, Fintype.card_fin, (mem_powersetCard.mp hS).2] at h
         exact h
       have hsum_step := (Finset.sum_le_sum hcoeff).trans_eq (Finset.mul_sum _ _ _).symm
-      have hlem12 := lemma12_sum_walkError_balanced_le (t := t) G val hmean hspec hlam_half
-        (by omega : 2 ≤ k)
+      have hlem12 := lemma12_sum_walkError_balanced_le (t := t) G val hmean hspec
+        (by linarith : lam < 1) (by omega : 2 ≤ k)
       have hbin := choose_half_div_sqrt_choose_le (by omega : 2 ≤ k) hkt
       have h2lam : lam / (1 - lam) ≤ 2 * lam := by
         rw [div_le_iff₀ (by linarith)]; nlinarith

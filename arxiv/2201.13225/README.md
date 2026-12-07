@@ -1,5 +1,7 @@
 # A Note on the Determinant 308 in Proskuryakov's Linear Algebra Book
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Antonio J. Di Scala and Martín Sombra, *"A note on the determinant 308 in Proskuryakov's linear algebra book"* (`arXiv:2201.13225v1`), verified completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 ## Formalization Notes

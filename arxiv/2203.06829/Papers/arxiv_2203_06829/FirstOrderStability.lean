@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Ju, Xiao Li, Zhonghua Qiao,
    "Stabilized Exponential-SAV Schemes Preserving Energy Dissipation Law and Maximum Bound
-   Principle for The Allen–Cahn Type Equations", arXiv:2203.06829 (arXiv:2203.06829v2),
+   Principle for The Allen–Cahn Type Equations", arXiv:2203.06829 (arXiv:2203.06829v1),
    https://arxiv.org/abs/2203.06829, DOI: https://doi.org/10.1007/s10915-022-01921-9. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2203_06829.FirstOrderScheme
 Uniform upper and lower bounds on the exponential-SAV weight `savWeight`, single-step and
 global discrete $H^2$ / time-difference stability (`sESAV1H2Bound`), and joint intended-domain
 non-vacuity witness for the first-order stabilized exponential-SAV (`sESAV1`) scheme on
-$\Omega = (0, L)^2$, following Ju–Li–Qiao (`arXiv:2203.06829v2`, Section 3.1.1) under standard
+$\Omega = (0, L)^2$, following Ju–Li–Qiao (`arXiv:2203.06829v1`, Section 3.1.1) under standard
 Lean axioms.
 
 ## Main declarations
@@ -36,7 +36,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `sESAV_MBP_rev1.tex` (`arXiv:2203.06829v2`):
+* `sESAV_MBP_rev1.tex` (`arXiv:2203.06829v1`):
   * Corollary 2, Lemma 3, and Corollary 3 (lines 805–911): `savWeightUpperBound`,
     `savWeight_le_savWeightUpperBound`, `discreteLaplacian_sq_le_of_isSESAV1Step`,
     `sESAV1H2Bound`, `sESAV1_h2_and_timeDiff_le`, `savWeightLowerBound`,

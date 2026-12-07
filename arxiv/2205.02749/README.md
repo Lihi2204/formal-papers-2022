@@ -1,5 +1,7 @@
 # Automating Reasoning with Standpoint Logic via Nested Sequents
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tim S. Lyon and Lucía Gómez Álvarez, *"Automating Reasoning with Standpoint Logic via Nested Sequents"* (`arXiv:2205.02749v1`, KR 2022 / arXiv `cs.LO`, `CC BY 4.0`).
 
 All definitions, syntactic normalizations, nested sequent derivations, soundness and general completeness theorems, constructive thread-zipping proof reconstruction, finite counter-model extraction, polynomial-time verification, $\mathrm{coNP}$-completeness, worst-case complexity optimality, and statement-discrepancy counterexamples and repairs are proved in `Papers.arxiv_2205_02749` (building on `PaperLib.Computability.Complexity.CoNP`) strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

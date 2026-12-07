@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuke Imai, "Differential and Integral
-   Calculus of Sequence", arXiv:2203.13676 (v1), https://arxiv.org/abs/2203.13676. Original
+   Calculus of Sequence", arXiv:2203.13676 (v4), https://arxiv.org/abs/2203.13676. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Right and left sequence versions $\{a_n[e^{\alpha x}]\}_R = \{(1+\alpha)^n\}$ an
 $\{a_n[e^{\alpha x}]\}_L = \{(1-\alpha)^{-n}\}$ of $e^{\alpha x}$, differential equations,
 uniqueness, exponent laws, inverse relation, finite left-Maclaurin expansions, and right
 Maclaurin series via ordinary convergence and Borel summation, formalizing Section 5.3 of Yusuke
-Imai, *Differential and Integral Calculus of Sequence* (`arXiv:2203.13676v1`).
+Imai, *Differential and Integral Calculus of Sequence* (`arXiv:2203.13676v4`).
 
 ## Main declarations
 

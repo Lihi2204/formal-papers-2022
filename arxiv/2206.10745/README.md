@@ -1,20 +1,22 @@
-# Derivative-Informed Neural Operator (`arXiv:2206.10745v2`)
+# Derivative-Informed Neural Operator (`arXiv:2206.10745v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory of derivative-informed neural operators (DINOs) from
-`arXiv:2206.10745v2`.
+`arXiv:2206.10745v4`.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing
 Thomas O'Leary-Roseberry, Peng Chen, Umberto Villa, and Omar Ghattas, *Derivative-Informed Neural
 Operator: An Efficient Framework for High-Dimensional Parametric Derivative Learning*,
-`arXiv:2206.10745v2` (`jcp_dino_rev2.tex`).
+`arXiv:2206.10745v4` (`jcp_dino_rev2.tex`).
 
 ---
 
 ### 1. Cross-Term Factor of `2` in the Squared Frobenius Bound of Proposition 1
 
-- **Source location (`arXiv:2206.10745v2`)**: Section 2.2, Proposition 1
+- **Source location (`arXiv:2206.10745v4`)**: Section 2.2, Proposition 1
   (`jcp_dino_rev2.tex`, lines 239–248) and Appendix C
   (`jcp_dino_rev2.tex`, lines 861–882).
 - **Published preprint statement**: At every parameter sample $m$, Proposition 1 states the
@@ -68,7 +70,7 @@ Operator: An Efficient Framework for High-Dimensional Parametric Derivative Lear
 - **Title**: *Derivative-Informed Neural Operator: An Efficient Framework for High-Dimensional Parametric Derivative Learning*
 - **Author(s)**: Thomas O'Leary-Roseberry, Peng Chen, Umberto Villa, Omar Ghattas
 - **Copyright**: Copyright © 2022 Thomas O'Leary-Roseberry, Peng Chen, Umberto Villa, Omar Ghattas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.10745 (`arXiv:2206.10745v2`); arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2206.10745 (`arXiv:2206.10745v4`); arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -49,13 +49,11 @@ reconstruction under standard Lean axioms.
 
 ## Source correspondence
 
-* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416`):
-  - Fourier series of masks and Eq. `\label{UEP}`, tensor-product masks (Section 2.1,
-    lines 668–702).
-  - Cascade filters `\label{FilterDefinition}`, periodized convolution `\label{ConvolutionMeaning}`,
-    fast framelet transform `\label{Decomposition}`, and perfect reconstruction
-    `\label{PerfectRecon}` (Section 2.1, lines 704–734).
-  - Spatial UEP identity and discrete Young's inequality step `\label{IntermediateResult}`
+* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416v1`):
+  - Fourier series of masks and Eq. (2.7), tensor-product masks (Section 2.1, lines 668–702).
+  - Cascade filters Eq. (2.8), periodized convolution Eq. (2.10), fast framelet transform
+    Eq. (2.11), and perfect reconstruction Eq. (2.12) (Section 2.1, lines 704–734).
+  - Spatial UEP identity and discrete Young's inequality step Eq. (3.12)
     (Section 3.2, lines 1277–1291).
 
 ## Formalization Notes

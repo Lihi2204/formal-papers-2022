@@ -1,5 +1,7 @@
 # Formalization of *Nonlocal Superposed Solutions II: Coupled Nonlinear Equations* (`arXiv:2209.06976v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the paper *Nonlocal Superposed Solutions II: Coupled Nonlinear Equations* (`arXiv:2209.06976v1`) by Avinash Khare and Avadh Saxena. All declarations live inside `namespace Papers.arxiv_2209_06976` and every proof is verified with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or megatheorems.
 
 Every formalizable PDE solution family, traveling-wave/standing-wave reduction, proportionality lift, superposition rewrite, hyperbolic limit (`k → 1⁻`), rational/breather solution, and parameter non-vacuity witness from `main.tex` (`arXiv:2209.06976v1`) is formalized in full. Compiled typographical and algebraic discrepancies in the source formulas are repaired to exact PDE/superposition consistency in the main solution modules and documented 1-to-1 with compiling counterexamples in [Formalization Notes](#formalization-notes).
@@ -21,19 +23,18 @@ Every formalizable PDE solution family, traveling-wave/standing-wave reduction, 
 
 ## Module Map
 
-- `Papers/arxiv_2209_06976.lean`: Root export module importing all fourteen leaves below.
-- `Papers/arxiv_2209_06976/Defs.lean`: Coupled and uncoupled nonlocal Ablowitz–Musslimani NLS (`IsCoupledNonlocalNLS`, `IsUncoupledNonlocalNLS`, `IsStationaryNonlocalNLS`) and nonlocal mKdV (`IsCoupledNonlocalMKdV`, `IsUncoupledNonlocalMKdV`) PDE definitions, standing-wave/traveling-wave/parity reductions, proportionality lifts (`(3.1)`–`(3.2)`, `(4.3)`–`(4.4)`), and basic derivative helpers.
+- `Papers/arxiv_2209_06976/Defs.lean`: Coupled and uncoupled nonlocal Ablowitz–Musslimani NLS (`IsCoupledNonlocalNLS`, `IsUncoupledNonlocalNLS`, `IsStationaryNonlocalNLS`) and nonlocal mKdV (`IsCoupledNonlocalMKdV`, `IsUncoupledNonlocalMKdV`) PDE predicates (bundling global time and two-/three-times spatial differentiability with the pointwise PDEs), standing-wave/traveling-wave/parity reductions, proportionality lifts (`(3.1)`–`(3.2)`, `(4.3)`–`(4.4)`), and basic derivative helpers.
 - `Papers/arxiv_2209_06976/HyperbolicCalculus.lean`: Spatial profiles (`hypInvProfile`, `hypSinhProfile`, `hypCoshProfile`, `hypCoshSinhProfile`), parity symmetries, differentiability, and second-order derivatives.
-- `Papers/arxiv_2209_06976/EllipticCalculus.lean`: Differentiability and second/third derivatives for `jacobiSn`, `jacobiCn`, `jacobiDn`, reciprocal/quotient profiles (`1/dn`, `sn/dn`, `cn/dn`), and rational profiles over `1 + B cn(ξ, k)²`.
+- `Papers/arxiv_2209_06976/EllipticCalculus.lean`: Differentiability and second/third derivatives for `jacobiSn`, `jacobiCn`, `jacobiDn`, reciprocal/quotient profiles (`1/dn`, `sn/dn`, `cn/dn`), rational profiles over `1 + B cn(ξ, k)²`, and complex quarter-half-period shift identities for `JacobiElliptic.complexSn` at `Δ = K(k) + i K'(k) / 2` (`complexSn_quarterHalfShift`, `complexSn_add_sub_sub_quarterHalfShift`, `complexSn_add_add_sub_quarterHalfShift`).
 - `Papers/arxiv_2209_06976/CoupledNLSHyperbolic.lean`: Section 2.1 Hyperbolic Solutions I–VII (Eqs. `(1.4)`–`(1.26)`), exact PDE verification, kink/pulse superposition rewrites (`B = sinh Δ ^ 2`), and real non-vacuity witnesses.
-- `Papers/arxiv_2209_06976/CoupledNLSPeriodicA.lean`: Section 2.2 Periodic Solutions VIII–XIV (Eqs. `(2.22)`–`(2.36a)`), rational elliptic profile APIs, superposition rewrites, `k → 1⁻` hyperbolic limits (including parameter collapses for VIII–XIII and profile limit `solutionXIV_tendsto_hyperbolicIII`), and witnesses.
-- `Papers/arxiv_2209_06976/CoupledNLSPeriodicB.lean`: Section 2.2 Periodic Solutions XV–XXII (Eqs. `(2.60)`–`(2.27a)`), superposition rewrites, `k → 1⁻` hyperbolic limits for XV–XX, `m = 1` obstruction lemmas for XXI–XXII, and witnesses.
+- `Papers/arxiv_2209_06976/CoupledNLSPeriodicA.lean`: Section 2.2 Periodic Solutions VIII–XIV (Eqs. `(2.22)`–`(2.36a)`), rational elliptic profile APIs, superposition rewrites, `k → 1⁻` hyperbolic limits (including full `Tendsto` parameter collapses `solutionsVIII_to_XI_hyperbolic_params_tendsto` and `solutionsXII_to_XIII_hyperbolic_params_tendsto` and profile limit `solutionXIV_tendsto_hyperbolicIII`), and witnesses.
+- `Papers/arxiv_2209_06976/CoupledNLSPeriodicB.lean`: Section 2.2 Periodic Solutions XV–XXII (Eqs. `(2.60)`–`(2.27a)`), superposition rewrites, `k → 1⁻` hyperbolic limits for XV–XX, `m = 1` parameter and PDE ansatz obstruction theorems for XXI–XXII (`solutionXXI_hyperbolic_ansatz_not_nls`, `solutionXXII_hyperbolic_ansatz_not_nls`), and witnesses.
 - `Papers/arxiv_2209_06976/CoupledMKdV.lean`: Section 3.1 Coupled Nonlocal mKdV Solutions I–VIII (Eqs. `(5.1)`–`(5.29)`), `k → 1⁻` hyperbolic limit of Solutions I–II, kink–antikink superpositions for VII–VIII, and witnesses.
 - `Papers/arxiv_2209_06976/AppendixNLSBreathers.lean`: Appendix A proportionality reduction (`appendixA_proportional_lift`) and Solutions I–IV (Eqs. `(3.3)`–`(3.7)`: quarter-period `dn + √(1-m)/dn` superposition, Peregrine soliton, Akhmediev–Eleonskii–Kulagin breather, and Kuznetsov–Ma soliton).
-- `Papers/arxiv_2209_06976/AppendixNLSPeriodic.lean`: Appendix A complex PT-invariant Solutions V–X (Eqs. `(3.8)`–`(3.16)` with `k → 1⁻` limits) and superposed periodic Solutions XI–XIV (Eqs. `(3.17)`–`(3.29)`), including proportional coupled lifts, real-shift superpositions, complex-shift squared prefactor verification (`solutionXI_XII_complexShift_prefactor_sq`), and witnesses.
+- `Papers/arxiv_2209_06976/AppendixNLSPeriodic.lean`: Appendix A complex PT-invariant Solutions V–X (Eqs. `(3.8)`–`(3.16)` with `k → 1⁻` limits) and superposed periodic Solutions XI–XIV (Eqs. `(3.17)`–`(3.29)`), including proportional coupled lifts, real-shift superpositions, pointwise complex-shift superposition identities (`appendixASolutionXI_complexShift_superposition`, `appendixASolutionXII_complexShift_superposition`), complex-shift squared prefactor verification (`solutionXI_XII_complexShift_prefactor_sq`), and witnesses.
 - `Papers/arxiv_2209_06976/AppendixMKdVPeriodic.lean`: Appendix B proportionality reduction (`appendixB_proportional_lift`) and Solutions I–X (Eqs. `(4.5)`–`(4.25)`), including coupled lifts, `k → 1⁻` limits (`I, II, III → IV` and `V → VI`), quarter-period rewrite (`(4.17)`), and witnesses.
 - `Papers/arxiv_2209_06976/AppendixMKdVBions.lean`: Appendix B Solutions XI–XVI (Eqs. `(4.27)`–`(4.38)`: bion, periodic bion + `(k₁, k₂) → (0, 1⁻)` limit to bion, rational solution, `arctan`-product periodic solutions XIV and XVI, and repaired `artanh`-product periodic solution XV under Eq. `(4.35)` verbatim, with nontrivial witnesses).
-- `Papers/arxiv_2209_06976/AppendixMKdVSuperposed.lean`: Appendix B Solutions XVII–XXI (Eqs. `(4.39)`–`(4.53)`: superposed periodic Solutions XVII–XX with real and complex-shift coefficient checks, and hyperbolic Solution XXI with kink–antikink superposition and witnesses).
+- `Papers/arxiv_2209_06976/AppendixMKdVSuperposed.lean`: Appendix B Solutions XVII–XXI (Eqs. `(4.39)`–`(4.53)`: superposed periodic Solutions XVII–XX with real-shift superpositions, pointwise complex-shift superpositions `appendixBSolutionXVII_complexShift_superposition` and `appendixBSolutionXVIII_complexShift_superposition` and coefficient checks, and hyperbolic Solution XXI with kink–antikink superposition and witnesses).
 - `Papers/arxiv_2209_06976/ErrataExamplesNLS.lean`: 31 compiling counterexamples on genuine PDE and special-function carriers for all compiled nonlocal NLS mathematical discrepancies (`main.tex` Eqs. `(1)`–`(2)`, Sec. 2.1, Sec. 2.2, and Appendix A).
 - `Papers/arxiv_2209_06976/ErrataExamplesMKdV.lean`: 13 compiling counterexamples on genuine PDE and special-function carriers for all compiled nonlocal mKdV mathematical discrepancies (`main.tex` Sec. 3.1 and Appendix B).
 
@@ -46,8 +47,8 @@ In addition to the mathematical discrepancies repaired and disproved in [Formali
 - **Wave speed symbol (`v` for `c`)**: Appendix B Eqs. `(4.12)` (`main.tex:1700`), `(4.25)` (`main.tex:1794`), and `(4.40)` (`main.tex:1912`) write `v` in place of the wave speed `c`.
 - **Coupling symbol & equation cross-reference typos**:
   - Sec. 2.2 Eq. `(2.17)` (`main.tex:612`) prints `b₂₁` for `g₂₁`.
-  - Sec. 2.1 prose cites `(\ref{2.26})` for `(1.16)` (`main.tex:448`) and `(\ref{16})` for `(14)` (`main.tex:513`); Sec. 3.1 prose cites `(\ref{7})` for `(14)` (`main.tex:1242`, `1273`).
-  - Sec. 2.2 Eq. `(2.37)` (`main.tex:718`) has a stray `\beta^2` after the `g₁₁ A²` formula.
+  - Sec. 2.1 prose cites `(2.26)` for `(1.16)` (`main.tex:448`) and `(16)` for `(14)` (`main.tex:513`); Sec. 3.1 prose cites `(7)` for `(14)` (`main.tex:1242`, `1273`).
+  - Sec. 2.2 Eq. `(2.37)` (`main.tex:718`) has a stray `β²` after the `g₁₁ A²` formula.
   - Sec. 3.1 prose (`main.tex:1145`) refers to Coupled mKdV Solutions I and II as "solutions XXIII and XXIV", and Eq. `(5.27)` (`main.tex:1267, 1270`) prints doubled `= =`.
   - Appendix A prose (`main.tex:1361`) refers to Eq. `(3.2)` as "nonlocal mKdV Eq. (3.2)", and Eqs. `(3.15)` (`main.tex:1482`) and `(3.21)` (`main.tex:1542`) cite `Eq. (1)` instead of `Eq. (3.2)`.
   - Appendix B prose (`main.tex:1949–1951`) refers to Solutions "XVIII and XIX" as sharing `B = √m / (1 - √m)` and `g < 0`, whereas Eqs. `(4.40)` and `(4.43)` are Solutions XVII and XVIII (`appendixBSolutionXVII_isUncoupledNonlocalMKdV`, `appendixBSolutionXVIII_isUncoupledNonlocalMKdV`).
@@ -280,8 +281,8 @@ Throughout, `m = k ^ 2` denotes the elliptic parameter (`0 < m < 1` corresponds 
 - **Source location**: Eqs. `(3.5)` (`main.tex:1391–1394`), `(3.6)` (`main.tex:1402–1406`), and `(3.7)` (`main.tex:1416–1420`).
 - **Printed statements**:
   - Eq. `(3.5)` prints amplitude `1 / √(2 g)`.
-  - Eq. `(3.6)` prints prefactor `√(a² / (2 g))` and `(b² cosh θ + i b √(2 - b²)) / (...)` (omitting `1 - √2[...]` and `sinh θ`).
-  - Eq. `(3.7)` prints amplitude `a / √(2 g)`.
+  - Eq. `(3.6)` prints prefactor `√(a² / (2 g))` and `(b² cosh θ + i b √(2 - b²)) / (...)` (omitting `1 - √2[...]` and `sinh θ`) without explicitly stating the global smoothness range on `b`; `solutionIII_isUncoupledNonlocalNLS` and `solutionIII_isCoupledNonlocalNLS` impose the local domain guards `0 < b²` and `b² < 2` (`b = 0` creates a `0 / 0` singularity at `(0, 0)` since `√2 cosh 0 - √2 cos 0 = 0`, while `b² > 2` triggers Mathlib totalization `Real.sqrt (2 - b²) = 0`).
+  - Eq. `(3.7)` prints amplitude `a / √(2 g)` and leaves `n² = 1 + m²` unsigned; `solutionIV_isUncoupledNonlocalNLS` and `solutionIV_isCoupledNonlocalNLS` impose the non-degeneracy / positive-branch guard `0 < m²` (`m ≠ 0`) and `0 < n` (`n = √(1 + m²) > 1`), which ensures `n cosh(√2 m a x) + cos(2 m n a² t) > 0` globally and avoids the singular `m = 0, n = -1` point.
 - **Repaired statements**: Exact amplitudes for `i u_t + u_{xx} + g u² u*(-x,t) = 0` use `1 / √g` in `(3.5)`, `√(a² / g) e^{i a² t} [1 - √2 (b² cosh θ + i b √(2 - b²) sinh θ) / (√2 cosh θ - √(2 - b²) cos(a b x))]` in `(3.6)`, and `a / √g` in `(3.7)`.
 - **Counterexamples**:
   - `Papers.arxiv_2209_06976.erratum_appA_peregrine_counterexample`,
@@ -308,14 +309,17 @@ Throughout, `m = k ^ 2` denotes the elliptic parameter (`0 < m < 1` corresponds 
   - Under the complex shift `Δ` defined by `sn(√m Δ, 1/m) = ± m^{1/4}`, Eqs. `(3.19)` and `(3.23)` print prefactors `√(m / (2 |g|)) β` and `i √(m / |g|) β`; also, no real `Δ` satisfies `B = m sn²(Δ, m) / dn²(Δ, m) = √m / (1 - √m)` for `0 < m < 1`.
 - **Repaired statements**:
   - Exact PDE consistency requires `|g| A² = 8 √m β² / (1 - √m)²` in `(3.18)` and `|g| A² = 8 √m β²` in `(3.22)`.
-  - With these corrected amplitudes, the squared complex-shift prefactors in both `(3.19)` and `(3.23)` equal `2 m β² / |g|` (`Prefactor = ±√(2 m / |g|) β`), while general real-shift superpositions hold for `B = Real.jacobiShiftParam k Δ`.
+  - At the explicit complex shift `Δ = K(k) + i K'(k) / 2` (`complexSn_quarterHalfShift`, where `sn(Δ, k) = 1 / √k` and `x ± Δ` are non-poles on `ℝ`), `appendixASolutionXI_complexShift_superposition` and `appendixASolutionXII_complexShift_superposition` prove the full pointwise identities on `JacobiElliptic.complexSn` at `B = k / (1 - k)` (under sign alignment `0 ≤ A β`) with prefactors `√(2 m / |g|) β` in `(3.19)` and `i √(2 m / |g|) β` in `(3.23)` (whose squares both equal `2 m β² / |g|`, rather than the printed `m / (2 |g|)` and `m / |g|`), while `appendixASolution{XI,XII}_superposition` prove the general real-shift `B = Real.jacobiShiftParam k Δ` superpositions.
 - **Counterexamples**:
   - `Papers.arxiv_2209_06976.erratum_appA_sol_XI_coupling_counterexample`,
   - `Papers.arxiv_2209_06976.erratum_appA_sol_XII_coupling_counterexample`,
-  - `Papers.arxiv_2209_06976.erratum_appA_sol_XI_XII_superposition_counterexample`.
+  - `Papers.arxiv_2209_06976.erratum_appA_sol_XI_XII_superposition_counterexample` (evaluates Eqs. `(3.19)` and `(3.23)` directly on `JacobiElliptic.complexSn` at `Δ = K(k) + i K'(k) / 2` and proves no real `Δ₀` attains `B = k / (1 - k)`).
 - **Repaired theorems**:
+  - `Papers.arxiv_2209_06976.complexSn_quarterHalfShift`,
   - `Papers.arxiv_2209_06976.solutionXI_isUncoupledNonlocalNLS`,
   - `Papers.arxiv_2209_06976.solutionXII_isUncoupledNonlocalNLS`,
+  - `Papers.arxiv_2209_06976.appendixASolutionXI_complexShift_superposition`,
+  - `Papers.arxiv_2209_06976.appendixASolutionXII_complexShift_superposition`,
   - `Papers.arxiv_2209_06976.appendixASolutionXI_superposition`,
   - `Papers.arxiv_2209_06976.appendixASolutionXII_superposition`,
   - `Papers.arxiv_2209_06976.solutionXI_XII_complexShift_prefactor_sq`.
@@ -358,7 +362,7 @@ Throughout, `m = k ^ 2` denotes the elliptic parameter (`0 < m < 1` corresponds 
 ### 6.3 Solution XIV — Sign of `α²` in Eq. `(4.33)`
 - **Source location**: Eq. `(4.33)` (`main.tex:1857–1860`).
 - **Printed statement**: `α² = -c / a` (which admits no real solution `α` when `a` and `c` have the same sign and still fails the PDE when `a` and `c` have opposite signs).
-- **Repaired statement**: `α² = c² / a²` (matching the periodic-bion `α²` scaling up to `(1 - k₁²) a⁴ = (1 - k₂²) c⁴`).
+- **Repaired statement**: `α² = c² / a²` (matching the periodic-bion `α²` scaling up to `(1 - k₁²) a⁴ = (1 - k₂²) c⁴`), proved on the open non-singular locus `{(x, t) | cn(a x + b t, k₁) ≠ 0}`.
 - **Counterexample**: `Papers.arxiv_2209_06976.erratum_appB_sol_XIV_coupling_counterexample`.
 - **Repaired theorem**: `Papers.arxiv_2209_06976.appendixBSolutionXIV_isUncoupledNonlocalMKdV`.
 
@@ -376,12 +380,12 @@ Throughout, `m = k ^ 2` denotes the elliptic parameter (`0 < m < 1` corresponds 
 - **Counterexample**: `Papers.arxiv_2209_06976.erratum_appB_sol_XVI_counterexample`.
 - **Repaired theorem**: `Papers.arxiv_2209_06976.appendixBSolutionXVI_isUncoupledNonlocalMKdV`.
 
-### 6.6 Solution XVII — Superposition Prefactor in Eq. `(4.41)`
-- **Source location**: Eq. `(4.41)` (`main.tex:1917–1922`).
-- **Printed statement**: Prints `u(x,t) = √(2 m / |g|) β [sn(ξ + Δ, m) - sn(ξ - Δ, m)]` with `sn(√m Δ, 1/m) = ± m^{1/4}`.
-- **Repaired statement**: Under `(4.40)` (`|g| A² = 4 √m β² / (1 - √m)²`), the squared complex-shift prefactor equals `m β² / |g|` (`√(m / |g|) β`, not `√(2 m / |g|) β`); moreover no real `Δ` satisfies `B = √m / (1 - √m)` for `0 < m < 1`. The general real-shift identity for `B = Real.jacobiShiftParam k Δ` is `A dn(Δ, k)² / (2 sn(Δ, k))`.
-- **Counterexample**: `Papers.arxiv_2209_06976.erratum_appB_sol_XVII_superposition_counterexample`.
-- **Repaired theorems**: `Papers.arxiv_2209_06976.appendixBSolutionXVII_superposition`, `Papers.arxiv_2209_06976.appendixBSolutionXVII_complexShift_coeff`.
+### 6.6 Solution XVII (and XVIII) — Superposition Prefactor and Complex Shift in Eqs. `(4.41)`, `(4.44)`
+- **Source location**: Eq. `(4.41)` (`main.tex:1917–1922`) and Eq. `(4.44)` (`main.tex:1942–1947`).
+- **Printed statement**: Eq. `(4.41)` prints `u(x,t) = √(2 m / |g|) β [sn(ξ + Δ, m) - sn(ξ - Δ, m)]` with `sn(√m Δ, 1/m) = ± m^{1/4}`, and Eq. `(4.44)` prints `u(x,t) = i √(m / |g|) β [sn(ξ + Δ, m) + sn(ξ - Δ, m)]` with the same complex shift `Δ`.
+- **Repaired statement**: At the explicit complex shift `Δ = K(k) + i K'(k) / 2` (`complexSn_quarterHalfShift`, where `sn(Δ, k) = 1 / √k` and `ξ ± Δ` are non-poles on `ℝ`) and `B = k / (1 - k)` (under sign alignment `0 ≤ A β`), `appendixBSolutionXVII_complexShift_superposition` proves the pointwise complex-shift identity for `(4.41)` on `JacobiElliptic.complexSn` with repaired prefactor `√(m / |g|) β` (not the printed `√(2 m / |g|) β`, whose square differs by a factor of `2` under `(4.40)`), and `appendixBSolutionXVIII_complexShift_superposition` proves **Eq. `(4.44)` verbatim as printed** (`i √(m / |g|) β [sn(ξ + Δ, m) + sn(ξ - Δ, m)]`) under `(4.43)`. Moreover, no real `Δ₀` satisfies `B = √m / (1 - √m)` for `0 < m < 1`; the general real-shift identities for `B = Real.jacobiShiftParam k Δ` are `appendixBSolutionXVII_superposition` and `appendixBSolutionXVIII_superposition`.
+- **Counterexample**: `Papers.arxiv_2209_06976.erratum_appB_sol_XVII_superposition_counterexample` (evaluates Eq. `(4.41)` directly on `JacobiElliptic.complexSn` at `Δ = K(k) + i K'(k) / 2` and proves no real `Δ₀` attains `B = k / (1 - k)`).
+- **Repaired theorems**: `Papers.arxiv_2209_06976.complexSn_quarterHalfShift`, `Papers.arxiv_2209_06976.appendixBSolutionXVII_complexShift_superposition`, `Papers.arxiv_2209_06976.appendixBSolutionXVIII_complexShift_superposition`, `Papers.arxiv_2209_06976.appendixBSolutionXVII_superposition`, `Papers.arxiv_2209_06976.appendixBSolutionXVII_complexShift_coeff`, `Papers.arxiv_2209_06976.appendixBSolutionXVIII_superposition`, `Papers.arxiv_2209_06976.appendixBSolutionXVIII_complexShift_coeff`.
 
 ### 6.7 Solution XX — Omitted `1 / √g` and Time Argument in Eq. `(4.50)`
 - **Source location**: Eq. `(4.50)` (`main.tex:1994–1997`).

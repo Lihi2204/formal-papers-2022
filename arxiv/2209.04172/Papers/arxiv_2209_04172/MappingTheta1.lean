@@ -58,7 +58,7 @@ of the Grass-Lattice constellation under standard Lean axioms:
 
 ## Source correspondence
 
-* Section 3.1 (Mapping $\vartheta_1$): `lemma_twofold_component`, `lemma_twofold`,
+* Section 3.2 (Mapping $\vartheta_1$): `lemma_twofold_component`, `lemma_twofold`,
   `map_vartheta1_hypercubeMeasure`.
 
 ## Formalization Notes

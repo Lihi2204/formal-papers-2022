@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalization of the single-query nonconvex and convex conditional stability lemmas and the
 bounded-loss decreasing-stepsize generalization theorem from
 Nikolakakis, Haddadpour, Kalogerias, and Karbasi,
-*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v1`):
+*Black-Box Generalization: Stability of Zeroth-Order Learning* (`arXiv:2202.06880v2`):
 
 - **Nonconvex and convex ZoSS conditional stability**:
   `lemma3_zoss_stability_nonconvex` and `lemma6_zoss_stability_convex`.
@@ -852,7 +852,7 @@ for `[0, 1]`-bounded, `L`-Lipschitz (`0 ≤ L`), and `β`-smooth (`0 < β`) loss
 `0 ≤ α t ≤ C / (t * Γ_K^d)` (`C > 0`), and smoothing parameter
 `0 < μ_sm ≤ c * L * Γ_K^d / (n * β * (3 + d)^{3/2})` (`c > 0`), the expected generalization error of
 `T`-step single-query ZoSS (`1 ≤ T`, `1 ≤ n`, `1 ≤ d`, `1 ≤ K`) satisfies Eq. (15) of
-`arXiv:2202.06880v1`. -/
+`arXiv:2202.06880v2`. -/
 theorem theorem1_nonconvex_bounded_decreasing_tight {Ω Z : Type*} [MeasurableSpace Ω]
     [MeasurableSpace Z] {P : Measure Ω} {D : Measure Z} [IsProbabilityMeasure P]
     [IsProbabilityMeasure D] {d n K T : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (hK : 1 ≤ K) (hT : 1 ≤ T)
@@ -979,7 +979,7 @@ theorem theorem1_nonconvex_bounded_decreasing_tight {Ω Z : Type*} [MeasurableSp
   exact hcombined.trans (ht₀_bound.trans_eq (tight_time_split_formula_eq hT_pos hC hβ hc hL_nn))
 
 /-- **Nonconvex Bounded Loss with Decreasing Stepsize (Theorem 1, Short Form):**
-corresponds to Eq. (16) of `arXiv:2202.06880v1`:
+corresponds to Eq. (16) of `arXiv:2202.06880v2`:
 `ε_gen ≤ ((1 + (C β)⁻¹) ((2 + c) C L²)^{1 / (C β + 1)} / n) (e T)^{C β / (C β + 1)}`. -/
 theorem theorem1_nonconvex_bounded_decreasing {Ω Z : Type*} [MeasurableSpace Ω]
     [MeasurableSpace Z] {P : Measure Ω} {D : Measure Z} [IsProbabilityMeasure P]

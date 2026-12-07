@@ -203,18 +203,18 @@ theorem isSpectralBandFamily_exampleBandEndpoint :
   rw [isSpectralBandFamily_iff]
   refine ⟨le_rfl, by omega, by norm_num, fun _ ↦ le_rfl, fun i j hij ↦ ?_, by norm_num, by norm_num⟩
   fin_cases i <;> fin_cases j <;> simp_all; norm_num
-/-- `exampleBandEndpoint` satisfies the spectral gap condition `\eqref{sp2}` (`2 < 4`). -/
+/-- `exampleBandEndpoint` satisfies the spectral gap condition Eq. (3.2) (`2 < 4`). -/
 theorem hasSpectralBandGap_exampleBandEndpoint :
     HasSpectralBandGap 2 1 exampleBandEndpoint exampleBandEndpoint := by
   rw [hasSpectralBandGap_iff]; refine ⟨le_rfl, by omega, ?_⟩
   change max (2 : ℝ) (1 / 2)⁻¹ < 2 / (1 / 2); norm_num
-/-- `exampleBandEndpoint` satisfies the narrow-band non-resonance condition `\eqref{sp1}`. -/
+/-- `exampleBandEndpoint` satisfies the narrow-band non-resonance condition Eq. (3.1). -/
 theorem hasNarrowSpectralBands_exampleBandEndpoint :
     HasNarrowSpectralBands 2 1 exampleBandEndpoint exampleBandEndpoint := by
   rw [hasNarrowSpectralBands_iff]; refine ⟨le_rfl, by omega, fun i hi ↦ ?_, fun j hj ↦ ?_⟩
   · fin_cases i <;> [(change (1 / 2 : ℝ) / (1 / 2) < (1 / 2)⁻¹; norm_num); simp at hi]
   · fin_cases j <;> [simp at hj; (change (2 : ℝ) / 2 < 2; norm_num)]
-/-- The critical Hölder bound `\eqref{alpha1}` for `exampleBandEndpoint` equals `2`. -/
+/-- The critical Hölder bound Eq. (3.7) for `exampleBandEndpoint` equals `2`. -/
 theorem spectralHolderBound_exampleBandEndpoint :
     spectralHolderBound 2 1 (by omega) (by omega) exampleBandEndpoint exampleBandEndpoint = 2 := by
   have hlog2 : Real.log 2 ≠ 0 := (Real.log_pos (by norm_num)).ne'

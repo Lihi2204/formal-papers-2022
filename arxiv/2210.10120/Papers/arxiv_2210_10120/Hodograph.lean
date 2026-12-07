@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # The Orbital Hodograph and Classical Orbital Elements (`arXiv:2210.10120`, Sections 1–2.1)
 
 Formalizes Sections 1, 2, and 2.1 of John A. Christian, *"Initial Orbit Determination from Only
-Heading Measurements"* (`arXiv:2210.10120v1`):
+Heading Measurements"* (`arXiv:2210.10120v2`):
 
 1. **Projective line-of-sight and heading measurements (Section 1, Equations 1–2)**:
    - `lineOfSightProjective`: projective direction $\boldsymbol{\ell}_i \propto \mathbf{r}_i -

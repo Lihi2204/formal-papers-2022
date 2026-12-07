@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Formalization of Theorem 2 and Section 3.1 (Eqs. (19)–(28)) of Christopher Thron,
 *Proving Taylor's Theorem from the Fundamental Theorem of Calculus by Fixed-point Iteration*
-(`arXiv:2211.01318v1`).
+(`arXiv:2211.01318v2`).
 
 ## Main declarations
 

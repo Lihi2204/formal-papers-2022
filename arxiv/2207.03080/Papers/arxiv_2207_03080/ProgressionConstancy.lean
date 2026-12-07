@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, "Diophantine equations of the
-   form $Y^n=f(X)$ over function fields", arXiv:2207.03080v1, https://arxiv.org/abs/2207.03080.
+   form $Y^n=f(X)$ over function fields", arXiv:2207.03080v2, https://arxiv.org/abs/2207.03080.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.FieldTheory.FunctionField.RiemannRoch.RatFunc
 # Constancy of Solutions for Sums of Powers in Arithmetic Progressions
 
 Formalization of Section 5 of Anwesh Ray, *Diophantine equations of the form $Y^n=f(X)$ over
-function fields* (`arXiv:2207.03080v1`), applying the global function field, constant
+function fields* (`arXiv:2207.03080v2`), applying the global function field, constant
 $\mathbb{Z}_p$-tower, and multivariate polynomial constancy theorems to
 $f(X) = \sum_{i=1}^d (X + ir)^m$, together with sharpness counterexamples at $m = \ell^v$ and
 joint non-vacuity witnesses under standard Lean axioms.

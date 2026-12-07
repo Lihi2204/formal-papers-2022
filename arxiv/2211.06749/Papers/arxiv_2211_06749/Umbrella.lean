@@ -21,10 +21,10 @@ public import Papers.arxiv_2211_06749.LongChords
 public import Papers.arxiv_2211_06749.MonitorBertrandLimit
 
 /-!
-# Bertrand's Paradox on a Monitor (`arXiv:2211.06749v1`)
+# Bertrand's Paradox on a Monitor (`arXiv:2211.06749v2`)
 
 Root umbrella module re-exporting the complete Lean 4 formalization of Martin Klazar's
-*Bertrand's paradox on a monitor* (`arXiv:2211.06749v1`)
+*Bertrand's paradox on a monitor* (`arXiv:2211.06749v2`)
 inside `namespace Papers.arxiv_2211_06749`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -59,7 +59,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.06749v1`).
+* `main.tex` (`arXiv:2211.06749v2`).
 
 ## Formalization Notes
 

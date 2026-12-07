@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jacobo Ayensa-Jiménez, Mohamed H. Doweidar,
    Manuel Doblaré, Eamonn A. Gaffney, "Cell dynamics in microfluidic devices under heterogeneous
-   chemotaxis and growth conditions: a mathematical study", arXiv:2210.14217 (v1),
-   https://arxiv.org/abs/2210.14217v1. Original paper copyright (c) 2022 the author(s), licensed
+   chemotaxis and growth conditions: a mathematical study", arXiv:2210.14217 (v2),
+   https://arxiv.org/abs/2210.14217v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Positivity
 # Linear and Exponential Chemotaxis Cases
 
 Formalization with standard Lean axioms of Sections 2.3.1 (`sec:linear_chemo`) and 2.3.3
-(`arXiv:2210.14217v1`, `template_v1.2.tex`):
+(`arXiv:2210.14217v2`, `template_v1.2.tex`):
 1. Linear & oscillatory chemotaxis (`α(t, x) = (a x + b) g(t)`): `calT`, `linCharF`/`G`/`Front`
    and bridge to `Characteristics.lean`, `linConstDensity`/`linConstOuterSol` (`O(u₀²)` and
    `IsOuterHyperbolicSol`), and `cos(ω t)` (`oscCharF`/`G`/`Front`, `eq:edo_osc_prev`).

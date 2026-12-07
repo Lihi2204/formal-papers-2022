@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ildebrando Magnani, "Monte Carlo with Soft
-   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v1),
+   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v4),
    https://arxiv.org/abs/2206.05644. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 Formalization of the local quadratic Taylor approximation (Equation (1.3)), the geometric
 constraint surface models from Section 4 (Experiments), and the integrated autocorrelation
 time decomposition (Equation (4.4)) for Ildebrando Magnani's *Surface Augmented Sampler*
-(`arXiv:2206.05644v1`):
+(`arXiv:2206.05644v4`):
 
 1. **Quadratic Taylor expansion**: local quadratic approximation
    $U(x) - (x - x_s)^T \nabla q(x_s) \nabla q(x_s)^T (x - x_s) = o(\|x - x_s\|^2)$ around
@@ -65,7 +65,7 @@ time decomposition (Equation (4.4)) for Ildebrando Magnani's *Surface Augmented 
 
 ## Source correspondence
 
-* `arXiv:2206.05644v1`, Section 1 (Equation (1.3)) and Section 4 (Experiments, Equation (4.4),
+* `arXiv:2206.05644v4`, Section 1 (Equation (1.3)) and Section 4 (Experiments, Equation (4.4),
   Two-Spheres model, and Ellipsoid-Sphere model).
 
 ## Formalization notes

@@ -48,7 +48,7 @@ convergence rates under standard Lean axioms for Stochastic Gradient Descent equ
 
 * , , Remark 1, `\tag{SPS$_{\max}^\ell$}`,
   , , and Section  in
-  `neurips_2022.tex` (`arXiv:2205.04583v1`).
+  `neurips_2022.tex` (`arXiv:2205.04583v5`).
 
 ## Formalization Notes
 

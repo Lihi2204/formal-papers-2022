@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Lifting-based variational multiclass segmentation
    algorithm: design, convergence analysis, and implementation with applications in medical
-   imaging", arXiv:2202.04680 (v1), https://arxiv.org/abs/2202.04680. Original paper copyright
+   imaging", arXiv:2202.04680 (v3), https://arxiv.org/abs/2202.04680. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Finite-difference spatial discretization, smoothed regional fitting operator, discrete reduced
 segmentation energy, and Fréchet derivative / adjoint calculus for Gruber, Schwab, Court,
-Gizewski, and Haltmeier (`arXiv:2202.04680v1`), under standard Lean axioms.
+Gizewski, and Haltmeier (`arXiv:2202.04680v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,13 +53,13 @@ Gizewski, and Haltmeier (`arXiv:2202.04680v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* **Unscaled boundary rows in `∇₁*` and `∇₂*`** (`arXiv:2202.04680v1`, Section 4.1, lines 558–570):
+* **Unscaled boundary rows in `∇₁*` and `∇₂*`** (`arXiv:2202.04680v3`, Section 4.1, lines 558–570):
   the displayed formulas write `-v₁[1, i₂]` at `i₁ = 1` and `v₁[N₁ - 1, i₂]` at `i₁ = N₁`, omitting
   `/ h` on boundary rows when `h ≠ 1` (agreeing for `h = 1, N₁ ≥ 2` by
   `paperUnscaledGrad1Adjoint_eq_of_h_eq_one`, but failing for `h = 2` on `ℝ^{2 × 1}` by
   `not_adjoint_paperUnscaledGrad1Adjoint`). Repaired in `discreteGrad1AdjointFormula`,
   `discreteGrad2AdjointFormula`, and `discreteDiv` (`adjoint_discreteGrad_eq_neg_discreteDiv`).
-* **Sign and smoothed-`ℓ₁` gradient typos in `(Dm)(u)`** (`arXiv:2202.04680v1`, Section 4.3,
+* **Sign and smoothed-`ℓ₁` gradient typos in `(Dm)(u)`** (`arXiv:2202.04680v3`, Section 4.3,
   equation `(4.6)`, lines 684–693): differentiating `m(u) = u · (A(u) 1 - φ)²` yields
   `(Dm)(u) = T(u)² + 2 U(u) T(u) Q(u)` with `∇|u|_{1, ε}[i] = u[i] / (u[i]² + ε)^{1/2}`, whereas
   lines 684–685 write `T(u)² - 2 U(u) T(u) Q(u)` and line 693 writes `|u|_{1, ε}⁻¹ u`. Witnessed by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Sinha, K. G. Bakshi, "On Zero-Sum Two
-   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v1),
+   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v2),
    https://arxiv.org/abs/2201.00179. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import PaperLib.Optimization.GameTheory.ZeroSum
 
 This module formalizes the matrix saddle-point foundations of Section 3 of Sagnik Sinha and
 Kushal Guha Bakshi, *On Zero-Sum Two Person Perfect Information Semi-Markov Games*
-(`arXiv:2201.00179v1`, `main.tex`, lines 229–388):
+(`arXiv:2201.00179v2`, `main.tex`, lines 229–388):
 
 1. **Pure matrix saddle points (`Papers.arxiv_2201_00179.IsPureMatrixSaddlePoint`)**:
    row-maximizer / column-minimizer pure saddle points $(i_0, j_0) \in I \times J$ satisfying
@@ -101,7 +101,7 @@ Kushal Guha Bakshi, *On Zero-Sum Two Person Perfect Information Semi-Markov Game
 ## Formalization notes
 
 In the proof of Theorem 1 (`main.tex`, lines 308 and 368,
-`arXiv:2201.00179v1`), the deduction from equations (3.5)–(3.8) to (3.9)–(3.10) and from
+`arXiv:2201.00179v2`), the deduction from equations (3.5)–(3.8) to (3.9)–(3.10) and from
 (3.15)–(3.18) to (3.19)–(3.20) drops the positive weights
 $q^*(t \mid s, \cdot)\,q^*(v \mid s, \cdot) \in (0, 1)$ from a weighted inequality
 $\sum c_{t, v} x_{t, v} > 0$ to conclude $\sum x_{t, v} > 0$. While dropping unequal positive
@@ -544,7 +544,7 @@ theorem exists_isPureMatrixSaddlePoint_cesaroSeparableRatioMatrix
   exists_isPureMatrixSaddlePoint_separableRatioMatrix hτ
 
 /-- Counterexample to the proof step on lines 308 and 368 of
-`main.tex` (`arXiv:2201.00179v1`): dropping positive weights
+`main.tex` (`arXiv:2201.00179v2`): dropping positive weights
 $q_1, q_2 \in (0, 1)$ from a weighted inequality $q_1 x_1 + q_2 x_2 > 0$ does not preserve
 positivity of the unweighted sum $x_1 + x_2$. -/
 theorem exists_pos_weights_weighted_sum_pos_unweighted_sum_neg :

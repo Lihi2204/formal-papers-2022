@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Demand-Basis Two-Stage LDRs for `(HDR)` and Intended-Domain Non-Vacuity (`Section 4.3`)
 
-This module formalizes Section 4.3 of Castro, Bodur, and Song (`arXiv:2207.14779v1`) under standard
+This module formalizes Section 4.3 of Castro, Bodur, and Song (`arXiv:2207.14779v2`) under standard
 Lean axioms, completing the Hurricane Disaster Relief (`HDR`) case study:
 
 1. **Random-vector packing and demand-basis LDRs** (`HDRProgram.hdrDemandData`,
@@ -69,12 +69,12 @@ Lean axioms, completing the Hurricane Disaster Relief (`HDR`) case study:
 ## Source correspondence
 
 * `\label{sec:application}`, Section 4.3 (`sec-application.tex`, lines 94–108 of
-  `arXiv:2207.14779v1`).
-* Appendix B.1–B.4 (`sec-appendix.tex` of `arXiv:2207.14779v1`).
+  `arXiv:2207.14779v2`).
+* Appendix B.1–B.4 (`sec-appendix.tex` of `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 
-* `sec-application.tex` lines 101–102 (`arXiv:2207.14779v1`): `LDR-TH` displays $d_{ni}$ instead
+* `sec-application.tex` lines 101–102 (`arXiv:2207.14779v2`): `LDR-TH` displays $d_{ni}$ instead
   of $d_{n'i}$ inside $\sum_{n' \in \mathcal{P}(n)}$, collapsing `LDR-TH` onto `LDR-T`
   (`HDRProgram.printedHDRDemandTH_ldrRootVal_eq_ldrT`, `exists_repairedHDRDemandTH_lt_printed`), and
   `LDR-T` displays unbound $d_{n'i}$ instead of $d_{ni}$.

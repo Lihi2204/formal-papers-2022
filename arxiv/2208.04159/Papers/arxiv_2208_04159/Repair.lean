@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ningning Wang, Guodong Li, Sihuang Hu, Min
    Ye, "Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes",
-   arXiv:2208.04159 (v1), https://arxiv.org/abs/2208.04159, DOI:
+   arXiv:2208.04159 (v2), https://arxiv.org/abs/2208.04159, DOI:
    https://doi.org/10.1109/TIT.2023.3238759. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,9 +16,9 @@ public import Papers.arxiv_2208_04159.MDS
 public import Papers.arxiv_2208_04159.RepairReduction
 
 /-!
-# Optimal Single-Node Repair and MSR Theorems (`arXiv:2208.04159v1`)
+# Optimal Single-Node Repair and MSR Theorems (`arXiv:2208.04159v2`)
 
-This module completes the formalization of Wang–Li–Hu–Ye (`arXiv:2208.04159v1`), proving:
+This module completes the formalization of Wang–Li–Hu–Ye (`arXiv:2208.04159v2`), proving:
 
 * MDS property for the unified hybrid parity-check codes arising in single-node repair of group-`0`
   nodes and in the concrete `(9, 5)` example

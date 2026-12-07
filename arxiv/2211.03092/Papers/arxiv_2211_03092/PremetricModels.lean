@@ -39,13 +39,16 @@ This module formalizes Sections 4.3–4.4 ("Premetric electromagnetism" and "Pre
      (`premetricEM_hilbertCurrent_eq`, `main.tex` lines 819, 824), and `4`D tracelessness
      (`premetricEM_hilbertCurrent_traceless`, `main.tex` line 827).
 2. **Section 4.4: Premetric gravity (`main.tex` lines 831–881,
-   `\label{pr-gr-1}`–`\label{prem-eq}`)**:
+   Eqs. (122)–(131))**:
    - Gravitational field strength `gravFieldStrength C α = dϑ^α` (`dF^α = 0`),
      coframe constitutive relation `H_α^{μν} = (1 / 2) χ_α^{μν}_β^{ρσ} F^β_{ρσ}`
-     (`\label{pr-gr-3}`–`\label{pr-gr-5}`), gravitational Maxwell-type Lagrangian
+     (Eqs. (124)–(126)), gravitational Maxwell-type Lagrangian
      `gravLagrangianForm` (`-(1 / 2) ∑_α F^α ∧ H_α`), and gravitational
      energy-momentum current `gravEnergyMomentumCurrent` (`main.tex` line 874).
-   - Full coframe variational derivation (`premetricGravity_lagrangian_variation`) and integral
+   - Full coframe variational derivation (`premetricGravity_lagrangian_variation` for general
+     index-coupled self-adjoint constitutive maps `H_α = ∑_β D_{αβ}(F^β)`,
+     `premetricGravity_chi_lagrangian_variation` for `gravExcitationForm`, and
+     `premetricGravity_diagonal_lagrangian_variation` for diagonal `HodgeTypeMap`s) and integral
      Euler–Lagrange characterization (`premetricGravity_fieldEquation_iff`) of the premetric
      gravitational field equation `dH_α = {}^{\mathrm{(gr)}}Σ_α + {}^{\mathrm{(mat)}}Σ_α` and
      its Einstein-type form `dH_α - {}^{\mathrm{(gr)}}Σ_α =
@@ -68,27 +71,36 @@ This module formalizes Sections 4.3–4.4 ("Premetric electromagnetism" and "Pre
   `Papers.arxiv_2211_03092.premetricEM_hilbertCurrent_eq`,
   `Papers.arxiv_2211_03092.premetricEM_hilbertCurrent_traceless`
 - `Papers.arxiv_2211_03092.gravFieldStrength`,
+  `Papers.arxiv_2211_03092.gravCoupledConstitutiveMap`,
   `Papers.arxiv_2211_03092.gravLagrangianForm`,
   `Papers.arxiv_2211_03092.gravEnergyMomentumCurrent`,
   `Papers.arxiv_2211_03092.premetricGravity_lagrangian_variation`,
+  `Papers.arxiv_2211_03092.premetricGravity_chi_lagrangian_variation`,
   `Papers.arxiv_2211_03092.premetricGravity_fieldEquation_iff`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.03092v1`):
-  - Section 4.3, `\label{cons-rel}` (lines 768–830): `PremetricEMSubmodule`,
+  - Section 4.3, Eq. (113) (lines 768–830): `PremetricEMSubmodule`,
     `hehl_obukhov_decomposition`, `finrank_premetricEMSubmodule`, `finrank_principalSubmodule`,
     `finrank_skewonSubmodule`, `finrank_axionSubmodule`, `skewon_lagrangian_eq_zero`,
     `axion_hilbertCurrent_eq_zero`, `premetricEM_eulerLagrange_iff`,
     `premetricEM_hilbertCurrent_eq`, `premetricEM_hilbertCurrent_traceless`.
-  - Section 4.4, `\label{pr-gr-1}`–`\label{prem-eq}` (lines 831–881): `gravFieldStrength`,
-    `extDeriv_gravFieldStrength`, `gravExcitationComp`, `gravExcitationForm`, `gravLagrangianForm`,
-    `gravEnergyMomentumCurrent`, `gravEnergyMomentumCurrent_eq`,
-    `premetricGravity_lagrangian_variation`, `premetricGravity_fieldEquation_iff`.
+  - Section 4.4, Eqs. (122)–(131) (lines 831–881): `gravFieldStrength`,
+    `extDeriv_gravFieldStrength`, `gravExcitationComp`, `gravExcitationForm`,
+    `gravCoupledConstitutiveMap`, `gravLagrangianForm`, `gravEnergyMomentumCurrent`,
+    `gravEnergyMomentumCurrent_eq`, `premetricGravity_lagrangian_variation`,
+    `premetricGravity_chi_lagrangian_variation`, `premetricGravity_diagonal_lagrangian_variation`,
+    `premetricGravity_fieldEquation_iff`.
 
 ## Formalization Notes
 
-None.
+1. In Section 4.4 (`main.tex` lines 849–866), deriving Eq. (128) from the quadratic
+   Lagrangian `L_gr = -(1 / 2) ∑_α F^α ∧ H_α` (Eq. (127), described on line 862 as
+   satisfying the condition of the general Maxwell-type action) requires the index-coupled
+   constitutive law `H_α = ∑_β D_{αβ}(F^β)` to be self-adjoint (`A ∧ D_{αβ}(B) = B ∧ D_{βα}(A)`),
+   which for Eq. (125) (`gravExcitationForm`) holds under pair-exchange symmetry
+   `χ_α^{μν}_β^{ρσ} = χ_β^{ρσ}_α^{μν}`.
 -/
 
 public section
@@ -647,7 +659,7 @@ theorem premetricEM_hilbertCurrent_eq (C : SmoothCoframe I M 4) (F : SmoothForm 
             (TwistedForm.wedgeLeft (F.interior (C.frame α)) H) -
           TwistedForm.cast (show 2 + 1 = 3 by rfl)
             (TwistedForm.wedgeLeft F (H.interior (C.frame α)))) := by
-  rw [hilbertCurrent_def, ← smul_neg, neg_sub]
+  rw [hilbertCurrent_def C, ← smul_neg, neg_sub]
   simp [wedgeInteriorRight_succ, interiorWedgeLeft_succ]
 
 /-- **`4`-dimensional tracelessness of the premetric electromagnetic Hilbert current (`main.tex`
@@ -663,7 +675,7 @@ theorem premetricEM_hilbertCurrent_traceless (C : SmoothCoframe I M 4) (F : Smoo
 
 end PremetricElectromagnetism
 
-/-! ### Section 4.4: Premetric Coframe Gravity (`\label{pr-gr-1}`–`\label{prem-eq}`) -/
+/-! ### Section 4.4: Premetric Coframe Gravity (Eqs. (122)–(131)) -/
 
 section PremetricGravity
 
@@ -671,21 +683,21 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
 
-/-- **Gravitational field strength (torsion `2`-form) `F^α = dϑ^α` (`main.tex` `\label{pr-gr-2}`,
+/-- **Gravitational field strength (torsion `2`-form) `F^α = dϑ^α` (`main.tex` Eq. (123),
 line 839).** -/
 def gravFieldStrength {n : ℕ} (C : SmoothCoframe I M n) (α : Fin n) : SmoothForm I M ℝ 2 :=
   mextDerivₗ I 1 (C.coframe α)
 
-/-- **Homogeneous gravitational Bianchi identity `dF^α = 0` (`main.tex` `\label{pr-gr-1}`).** -/
+/-- **Homogeneous gravitational Bianchi identity `dF^α = 0` (`main.tex` Eq. (122)).** -/
 @[simp]
 theorem extDeriv_gravFieldStrength {n : ℕ} (C : SmoothCoframe I M n) (α : Fin n) :
     mextDerivₗ I 2 (gravFieldStrength C α) = 0 := by
-  unfold gravFieldStrength
+  rw [show gravFieldStrength C α = mextDerivₗ I 1 (C.coframe α) from rfl]
   apply Subtype.ext; funext x; ext v
   simp [mextDerivₗ_apply]
 
 /-- Premetric gravitational excitation components `H_α^{μν} = (1 / 2) ∑_{β,ρ,σ} χ_α^{μν}_β^{ρσ}
-F^β_{ρσ}` (`main.tex` `\label{pr-gr-4}`, line 850). -/
+F^β_{ρσ}` (`main.tex` Eq. (125), line 850). -/
 def gravExcitationComp {n : ℕ} (C : SmoothCoframe I M n)
     (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
     (F : Fin n → SmoothForm I M ℝ 2) (α μ ν : Fin n) : C^∞⟮I, M; ℝ⟯ :=
@@ -694,7 +706,7 @@ def gravExcitationComp {n : ℕ} (C : SmoothCoframe I M n)
       χ_gr α μ ν β ρ σ * C.untwistedComponent (F β) ![ρ, σ]
 
 /-- Premetric gravitational excitation `(n - 2)`-form `H_α = (1 / 2) ∑_{μ,ν} H_α^{μν}
-(e_μ ⌋ (e_ν ⌋ vol))` (`main.tex` `\label{pr-gr-3}`, line 844). -/
+(e_μ ⌋ (e_ν ⌋ vol))` (`main.tex` Eq. (124), line 844). -/
 def gravExcitationForm {n k : ℕ} (C : SmoothCoframe I M n) (vol : TwistedForm I M ℝ n)
     (hk : 2 + k = n) (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
     (F : Fin n → SmoothForm I M ℝ 2) (α : Fin n) : TwistedForm I M ℝ k :=
@@ -704,7 +716,7 @@ def gravExcitationForm {n k : ℕ} (C : SmoothCoframe I M n) (vol : TwistedForm 
         (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol).interior
           (C.frame ν)).interior (C.frame μ))
 
-/-- Skew-symmetry of `gravExcitationComp` in `(μ, ν)` from `\label{pr-gr-5}` (`main.tex` line
+/-- Skew-symmetry of `gravExcitationComp` in `(μ, ν)` from Eq. (126) (`main.tex` line
 854). -/
 theorem gravExcitationComp_skew {n : ℕ} (C : SmoothCoframe I M n)
     (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
@@ -724,7 +736,7 @@ theorem gravExcitationComp_skew {n : ℕ} (C : SmoothCoframe I M n)
   rw [hsum, smul_neg]
 
 /-- **Gravitational Maxwell-type Lagrangian `4`-form `L_gr = -(1 / 2) ∑_α F^α ∧ H_α` (`main.tex`
-`\label{pr-gr-6}`, line 858).** -/
+Eq. (127), line 858).** -/
 def gravLagrangianForm (F : Fin 4 → SmoothForm I M ℝ 2) (H : Fin 4 → TwistedForm I M ℝ 2) :
     TwistedForm I M ℝ 4 :=
   ∑ α : Fin 4, maxwellLagrangianForm (show 2 + 2 = 4 by rfl) (F α) (H α)
@@ -750,14 +762,540 @@ theorem gravEnergyMomentumCurrent_eq (C : SmoothCoframe I M 4) (F : Fin 4 → Sm
   rw [← Finset.sum_neg_distrib, Finset.smul_sum]
   refine Finset.sum_congr rfl fun β _ ↦ premetricEM_hilbertCurrent_eq C (F β) (H β) α
 
+/-- Coupled `(α, β)`-block constitutive map `Ω^2(M) →ₗ[C^∞(M, ℝ)] Ω^k_tw(M)` sending `A` to
+`(1 / 2) ∑_{μ,ν} ((1 / 2) ∑_{ρ,σ} χ_α^{μν}_β^{ρσ} A_{ρσ}) (e_μ ⌋ (e_ν ⌋ vol))`
+(`main.tex` Eqs. (124)–(125), lines 844, 850). -/
+def gravCoupledConstitutiveMap {n k : ℕ} (C : SmoothCoframe I M n) (vol : TwistedForm I M ℝ n)
+    (hk : 2 + k = n) (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
+    (α β : Fin n) :
+    SmoothForm I M ℝ 2 →ₗ[C^∞⟮I, M; ℝ⟯] TwistedForm I M ℝ k where
+  toFun A :=
+    (2⁻¹ : ℝ) •
+      ∑ μ : Fin n, ∑ ν : Fin n,
+        ((2⁻¹ : ℝ) • ∑ ρ : Fin n, ∑ σ : Fin n,
+          χ_gr α μ ν β ρ σ * C.untwistedComponent A ![ρ, σ]) •
+          (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol).interior
+            (C.frame ν)).interior (C.frame μ))
+  map_add' A B := by
+    have hc (ρ σ : Fin n) :
+        C.untwistedComponent (A + B) ![ρ, σ] =
+          C.untwistedComponent A ![ρ, σ] + C.untwistedComponent B ![ρ, σ] := by
+      ext x; simp
+    simp_rw [hc, mul_add, Finset.sum_add_distrib, smul_add, add_smul, Finset.sum_add_distrib,
+      smul_add]
+  map_smul' f A := by
+    have hc (ρ σ : Fin n) :
+        C.untwistedComponent (f • A) ![ρ, σ] = f * C.untwistedComponent A ![ρ, σ] := by
+      ext x; simp
+    have hsum (μ ν : Fin n) :
+        (∑ ρ : Fin n, ∑ σ : Fin n,
+          χ_gr α μ ν β ρ σ * C.untwistedComponent (f • A) ![ρ, σ]) =
+          f * ∑ ρ : Fin n, ∑ σ : Fin n,
+            χ_gr α μ ν β ρ σ * C.untwistedComponent A ![ρ, σ] := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun ρ _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun σ _ ↦ by rw [hc ρ σ]; ring
+    have hterm (μ ν : Fin n) :
+        ((2⁻¹ : ℝ) • (f * ∑ ρ : Fin n, ∑ σ : Fin n,
+          χ_gr α μ ν β ρ σ * C.untwistedComponent A ![ρ, σ])) •
+            (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol).interior
+              (C.frame ν)).interior (C.frame μ)) =
+          f • (((2⁻¹ : ℝ) • ∑ ρ : Fin n, ∑ σ : Fin n,
+            χ_gr α μ ν β ρ σ * C.untwistedComponent A ![ρ, σ]) •
+              (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol).interior
+                (C.frame ν)).interior (C.frame μ))) := by
+      rw [smul_assoc (2⁻¹ : ℝ), mul_smul, smul_comm (2⁻¹ : ℝ) f, ← smul_assoc (2⁻¹ : ℝ)]
+    simp only [RingHom.id_apply, hsum, hterm, ← Finset.smul_sum]
+    rw [smul_comm (2⁻¹ : ℝ) f]
+
+theorem gravCoupledConstitutiveMap_apply {n k : ℕ} (C : SmoothCoframe I M n)
+    (vol : TwistedForm I M ℝ n) (hk : 2 + k = n)
+    (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
+    (α β : Fin n) (A : SmoothForm I M ℝ 2) :
+    gravCoupledConstitutiveMap C vol hk χ_gr α β A =
+      (2⁻¹ : ℝ) •
+        ∑ μ : Fin n, ∑ ν : Fin n,
+          ((2⁻¹ : ℝ) • ∑ ρ : Fin n, ∑ σ : Fin n,
+            χ_gr α μ ν β ρ σ * C.untwistedComponent A ![ρ, σ]) •
+            (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol).interior
+              (C.frame ν)).interior (C.frame μ)) := by
+  exact Eq.refl (gravCoupledConstitutiveMap C vol hk χ_gr α β A)
+
+/-- Decomposition `H_α = ∑_β D_{αβ}(F^β)` of `gravExcitationForm` (Eq. (125)) into the
+coupled linear constitutive operators `gravCoupledConstitutiveMap`. -/
+theorem gravExcitationForm_eq_sum_gravCoupledConstitutiveMap {n k : ℕ}
+    (C : SmoothCoframe I M n) (vol : TwistedForm I M ℝ n) (hk : 2 + k = n)
+    (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
+    (F : Fin n → SmoothForm I M ℝ 2) (α : Fin n) :
+    gravExcitationForm C vol hk χ_gr F α =
+      ∑ β : Fin n, gravCoupledConstitutiveMap C vol hk χ_gr α β (F β) := by
+  unfold gravExcitationForm gravExcitationComp gravCoupledConstitutiveMap
+  simp only [LinearMap.coe_mk, AddHom.coe_mk, ← Finset.smul_sum]
+  congr 1
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun μ _ ↦ ?_
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ν _ ↦ ?_
+  rw [← Finset.sum_smul]
+  refine congrArg (· • (((TwistedForm.cast _ vol).interior (C.frame ν)).interior (C.frame μ))) ?_
+  rw [Finset.smul_sum]
+
+/-- Every fixed tensorial constitutive block `gravCoupledConstitutiveMap` is non-dynamical along
+any smooth coframe family `C` with `coframeScaledVolume (C 0) (C s) vol₀`. -/
+theorem isNonDynamicalTwistedMap_gravCoupledConstitutiveMap {n k : ℕ}
+    (C : ℝ → SmoothCoframe I M n) {δϑ : Fin n → SmoothForm I M ℝ 1}
+    (hϑ : ∀ γ, HasUntwistedVariation (fun s ↦ (C s).coframe γ) (δϑ γ))
+    (vol₀ : TwistedForm I M ℝ n) (hk : 2 + k = n)
+    (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
+    (α β : Fin n) :
+    IsNonDynamicalTwistedMap C δϑ
+      (fun s ↦ gravCoupledConstitutiveMap (C s)
+        (SmoothCoframe.coframeScaledVolume (C 0) (C s) vol₀) hk χ_gr α β) := by
+  intro idx
+  let cDet (ρ σ : Fin n) : ℝ :=
+    Matrix.det (Matrix.of fun r c : Fin 2 ↦ if idx r = ![ρ, σ] c then (1 : ℝ) else 0)
+  let hkn : k + 2 = n := by omega
+  let W : TwistedForm I M ℝ k →ₗ[ℝ] TwistedForm I M ℝ k :=
+    { toFun := fun ξ ↦ ∑ γ : Fin n, wedgeInteriorTwisted (δϑ γ) ((C 0).frame γ) ξ
+      map_add' := fun a b ↦ by simp [Finset.sum_add_distrib]
+      map_smul' := fun c a ↦ by simp [Finset.smul_sum] }
+  have hit_eq (C' : SmoothCoframe I M n) (vol' : TwistedForm I M ℝ n) (μ ν : Fin n) :
+      (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol').interior
+          (C'.frame ν)).interior (C'.frame μ)) =
+        C'.iteratedInterior (TwistedForm.cast hkn.symm vol') ![μ, ν] := by
+    simp only [SmoothCoframe.iteratedInterior_succ, SmoothCoframe.iteratedInterior_zero,
+      TwistedForm.cast_cast, Matrix.cons_val_zero]
+    rfl
+  have hexp (s : ℝ) :
+      gravCoupledConstitutiveMap (C s) (SmoothCoframe.coframeScaledVolume (C 0) (C s) vol₀) hk
+          χ_gr α β ((C s).basisForm idx) =
+        (2⁻¹ : ℝ) • ∑ μ : Fin n, ∑ ν : Fin n, (2⁻¹ : ℝ) •
+          ∑ ρ : Fin n, ∑ σ : Fin n,
+            cDet ρ σ • (χ_gr α μ ν β ρ σ •
+              ((C s).iteratedInterior
+                (TwistedForm.cast hkn.symm (SmoothCoframe.coframeScaledVolume (C 0) (C s) vol₀))
+                ![μ, ν])) := by
+    rw [gravCoupledConstitutiveMap_apply]
+    congr 1
+    refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦ ?_
+    have hc (ρ σ : Fin n) :
+        (C s).untwistedComponent ((C s).basisForm idx) ![ρ, σ] =
+          cDet ρ σ • (1 : C^∞⟮I, M; ℝ⟯) := by
+      ext x
+      rw [(C s).untwistedComponent_apply, (C s).basisForm_apply_frame]
+      simp [cDet]
+    have hpt (ρ σ : Fin n) :
+        χ_gr α μ ν β ρ σ * (C s).untwistedComponent ((C s).basisForm idx) ![ρ, σ] =
+          cDet ρ σ • χ_gr α μ ν β ρ σ := by
+      rw [hc ρ σ, mul_smul_comm, mul_one]
+    simp_rw [hpt]
+    rw [smul_assoc, Finset.sum_smul]
+    simp_rw [Finset.sum_smul, smul_assoc,
+      hit_eq (C s) (SmoothCoframe.coframeScaledVolume (C 0) (C s) vol₀) μ ν]
+  have hvar_it (μ ν : Fin n) :=
+    SmoothCoframe.hasTwistedVariation_iteratedInterior_coframeScaledVolume C hϑ vol₀ hkn ![μ, ν]
+  have hW_smul_fun (f : C^∞⟮I, M; ℝ⟯) (ξ : TwistedForm I M ℝ k) :
+      W (f • ξ) = f • W ξ := by
+    simp only [W, LinearMap.coe_mk, AddHom.coe_mk, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun γ _ ↦ ?_
+    cases k with
+    | zero => simp
+    | succ m =>
+      simp only [wedgeInteriorTwisted_succ, TwistedForm.interior_smul_contMDiffMap,
+        TwistedForm.wedgeLeft_smul_contMDiffMap_right, TwistedForm.cast_smul_contMDiffMap]
+  have hfull :
+      HasTwistedVariation
+        (fun s ↦ gravCoupledConstitutiveMap (C s)
+          (SmoothCoframe.coframeScaledVolume (C 0) (C s) vol₀) hk χ_gr α β
+          ((C s).basisForm idx))
+        ((2⁻¹ : ℝ) • ∑ μ : Fin n, ∑ ν : Fin n, (2⁻¹ : ℝ) •
+          ∑ ρ : Fin n, ∑ σ : Fin n,
+            cDet ρ σ • (χ_gr α μ ν β ρ σ •
+              W ((C 0).iteratedInterior
+                (TwistedForm.cast hkn.symm (SmoothCoframe.coframeScaledVolume (C 0) (C 0) vol₀))
+                ![μ, ν]))) := by
+    simp_rw [hexp]
+    refine (HasTwistedVariation.sum Finset.univ fun μ _ ↦
+      (HasTwistedVariation.sum Finset.univ fun ν _ ↦
+        ((HasTwistedVariation.sum Finset.univ fun ρ _ ↦
+          HasTwistedVariation.sum Finset.univ fun σ _ ↦
+            ((hvar_it μ ν).smul_const_fun
+              (χ_gr α μ ν β ρ σ)).smul_real _).smul_real _))).smul_real _
+  have hW_eq :
+      (2⁻¹ : ℝ) • ∑ μ : Fin n, ∑ ν : Fin n, (2⁻¹ : ℝ) •
+          ∑ ρ : Fin n, ∑ σ : Fin n,
+            cDet ρ σ • (χ_gr α μ ν β ρ σ •
+              W ((C 0).iteratedInterior
+                (TwistedForm.cast hkn.symm (SmoothCoframe.coframeScaledVolume (C 0) (C 0) vol₀))
+                ![μ, ν])) =
+        W (gravCoupledConstitutiveMap (C 0) (SmoothCoframe.coframeScaledVolume (C 0) (C 0) vol₀) hk
+          χ_gr α β ((C 0).basisForm idx)) := by
+    rw [hexp 0]
+    simp only [map_smul, map_sum, hW_smul_fun]
+  rwa [hW_eq] at hfull
+
+/-- Coupled Hodge-type self-adjointness `A ∧ D_{αβ}(B) = B ∧ D_{βα}(A)` of
+`gravCoupledConstitutiveMap` whenever the gravitational constitutive tensor `χ_gr` is
+pair-exchange symmetric (`χ_α^{μν}_β^{ρσ} = χ_β^{ρσ}_α^{μν}`). -/
+theorem gravCoupledConstitutiveMap_wedge_selfAdjoint {n k : ℕ}
+    (C : SmoothCoframe I M n) (vol : TwistedForm I M ℝ n) (hk : 2 + k = n)
+    (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
+    (hsym : ∀ α μ ν β ρ σ, χ_gr α μ ν β ρ σ = χ_gr β ρ σ α μ ν)
+    (α β : Fin n) (A B : SmoothForm I M ℝ 2) :
+    TwistedForm.wedgeLeft A (gravCoupledConstitutiveMap C vol hk χ_gr α β B) =
+      TwistedForm.wedgeLeft B (gravCoupledConstitutiveMap C vol hk χ_gr β α A) := by
+  apply (TwistedForm.cast (I := I) (M := M) (F := ℝ) hk).injective
+  have hpair (α' β' : Fin n) (U V : SmoothForm I M ℝ 2) :
+      TwistedForm.cast hk
+          (TwistedForm.wedgeLeft U (gravCoupledConstitutiveMap C vol hk χ_gr α' β' V)) =
+        (-(2⁻¹ * 2⁻¹ : ℝ)) •
+          (∑ μ : Fin n, ∑ ν : Fin n, ∑ ρ : Fin n, ∑ σ : Fin n,
+            C.untwistedComponent U ![μ, ν] * χ_gr α' μ ν β' ρ σ *
+              C.untwistedComponent V ![ρ, σ]) • vol := by
+    let k2 (idx : Fin 2 → Fin n) (μ ν : Fin n) : C^∞⟮I, M; ℝ⟯ :=
+      kroneckerFun (I := I) (M := M) (idx 1) μ * kroneckerFun (I := I) (M := M) (idx 0) ν -
+        kroneckerFun (I := I) (M := M) (idx 1) ν * kroneckerFun (I := I) (M := M) (idx 0) μ
+    have hU := C.untwistedExpansion U
+    conv_lhs => rw [hU]
+    rw [gravCoupledConstitutiveMap_apply]
+    have hbasis (idx : Fin 2 → Fin n) (μ ν : Fin n) :
+        TwistedForm.cast hk
+          (TwistedForm.wedgeLeft (C.basisForm idx)
+            (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol).interior
+              (C.frame ν)).interior (C.frame μ))) =
+          k2 idx μ ν • vol := by
+      have hrev : C.basisForm idx = C.revBasisForm ![idx 1, idx 0] := by
+        rw [C.revBasisForm_eq_basisForm_rev]
+        congr 1; ext j; fin_cases j <;> rfl
+      have hit2 :
+          (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol).interior
+            (C.frame ν)).interior (C.frame μ)) =
+            C.iteratedInterior (TwistedForm.cast (show n = k + 2 by omega) vol) ![μ, ν] := by
+        simp only [SmoothCoframe.iteratedInterior_succ, SmoothCoframe.iteratedInterior_zero,
+          TwistedForm.cast_cast, Matrix.cons_val_zero]
+        rfl
+      rw [hrev, hit2, C.wedge_revBasisForm_iteratedInterior (show k + 2 = n by omega) vol
+        ![idx 1, idx 0] ![μ, ν]]
+      have hcf :
+          k2 idx μ ν =
+            Matrix.det (Matrix.of fun r s : Fin 2 ↦
+              if ![idx 1, idx 0] r = ![μ, ν] s then (1 : ℝ) else 0) • (1 : C^∞⟮I, M; ℝ⟯) := by
+        ext x
+        simp only [k2, ContMDiffMap.coe_sub, ContMDiffMap.coe_mul, ContMDiffMap.coe_smul,
+          ContMDiffMap.coe_one, Pi.sub_apply, Pi.mul_apply, Pi.smul_apply, Pi.one_apply,
+          Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+          kroneckerFun_apply, smul_eq_mul, mul_one]
+        by_cases h1 : idx 1 = μ <;> by_cases h2 : idx 0 = ν <;>
+          by_cases h3 : idx 1 = ν <;> by_cases h4 : idx 0 = μ <;>
+          simp [h1, h2, h3, h4]
+      rw [hcf, smul_assoc, one_smul]
+    simp only [Nat.factorial_two, Nat.cast_ofNat, map_smul, LinearMap.smul_apply,
+      map_sum, LinearMap.sum_apply,
+      TwistedForm.wedgeLeft_smul_contMDiffMap_left, TwistedForm.wedgeLeft_smul_contMDiffMap_right,
+      TwistedForm.cast_smul_contMDiffMap, hbasis]
+    have hidx_sum (μ ν : Fin n) :
+        (∑ idx : Fin 2 → Fin n, (C.untwistedComponent U idx * k2 idx μ ν) • vol) =
+          (-(2 : ℝ)) • (C.untwistedComponent U ![μ, ν] • vol) := by
+      have hsub :
+          (∑ idx : Fin 2 → Fin n, C.untwistedComponent U idx * k2 idx μ ν) =
+            -(2 : ℝ) • C.untwistedComponent U ![μ, ν] := by
+        have hperm : C.untwistedComponent U ![ν, μ] = -C.untwistedComponent U ![μ, ν] := by
+          ext x
+          rw [C.untwistedComponent_apply, ContMDiffMap.coe_neg, Pi.neg_apply,
+            C.untwistedComponent_apply]
+          let σ_swap : Equiv.Perm (Fin 2) := Equiv.swap 0 1
+          have hp := (U.1 x).toAlternatingMap.map_perm (fun j ↦ C.frame (![μ, ν] j) x) σ_swap
+          rw [Equiv.Perm.sign_swap (by decide : (0 : Fin 2) ≠ 1), Units.neg_smul, one_smul] at hp
+          have hfun : ((fun j : Fin 2 ↦ C.frame (![μ, ν] j) x) ∘ ⇑σ_swap) =
+              fun j : Fin 2 ↦ C.frame (![ν, μ] j) x := by
+            ext j; fin_cases j <;> rfl
+          rwa [hfun] at hp
+        have hs (a b : Fin n) :
+            (∑ idx : Fin 2 → Fin n,
+              C.untwistedComponent U idx *
+                (kroneckerFun (idx 1) a * kroneckerFun (idx 0) b)) =
+              C.untwistedComponent U ![b, a] := by
+          rw [Finset.sum_eq_single ![b, a]]
+          · simp
+          · intro idx _ hne
+            by_cases h1 : idx 1 = a
+            · by_cases h0 : idx 0 = b
+              · exact absurd (by ext i; fin_cases i <;> simp [h0, h1]) hne
+              · simp [kroneckerFun_of_ne h0]
+            · simp [kroneckerFun_of_ne h1]
+          · intro hm; exact absurd (Finset.mem_univ _) hm
+        simp_rw [k2, mul_sub, Finset.sum_sub_distrib, hs μ ν, hs ν μ, hperm]
+        ext x; simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_neg, ContMDiffMap.coe_smul,
+          Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul]; ring
+      rw [← Finset.sum_smul, hsub, smul_assoc]
+    have hinner_pt (μ ν : Fin n) :
+        (∑ idx : Fin 2 → Fin n, (2⁻¹ : ℝ) • (C.untwistedComponent U idx •
+          (∑ ρ : Fin n, ∑ σ : Fin n, χ_gr α' μ ν β' ρ σ * C.untwistedComponent V ![ρ, σ]) •
+            (k2 idx μ ν • vol))) =
+          (-1 : ℝ) • ((∑ ρ : Fin n, ∑ σ : Fin n,
+            C.untwistedComponent U ![μ, ν] * χ_gr α' μ ν β' ρ σ *
+              C.untwistedComponent V ![ρ, σ]) • vol) := by
+      rw [← Finset.smul_sum]
+      have hpull : (∑ idx : Fin 2 → Fin n, C.untwistedComponent U idx •
+          (∑ ρ : Fin n, ∑ σ : Fin n, χ_gr α' μ ν β' ρ σ * C.untwistedComponent V ![ρ, σ]) •
+            (k2 idx μ ν • vol)) =
+          (∑ ρ : Fin n, ∑ σ : Fin n, χ_gr α' μ ν β' ρ σ * C.untwistedComponent V ![ρ, σ]) •
+            ∑ idx : Fin 2 → Fin n, (C.untwistedComponent U idx * k2 idx μ ν) • vol := by
+        rw [Finset.smul_sum]
+        exact Finset.sum_congr rfl fun idx _ ↦ by simp_rw [← mul_smul]; congr 1; ring
+      rw [hpull, hidx_sum μ ν, smul_comm _ (-(2 : ℝ)), smul_smul,
+        show (2⁻¹ : ℝ) * -(2 : ℝ) = -1 by norm_num]
+      congr 1; rw [← mul_smul]; congr 1; rw [mul_comm, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun ρ _ ↦ ?_; rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun σ _ ↦ by ring
+    have hterm_reord (μ ν : Fin n) (idx : Fin 2 → Fin n) :
+        ((2⁻¹ : ℝ) • ∑ ρ : Fin n, ∑ σ : Fin n,
+            χ_gr α' μ ν β' ρ σ * C.untwistedComponent V ![ρ, σ]) •
+          C.untwistedComponent U idx • (k2 idx μ ν • vol) =
+        (2⁻¹ : ℝ) • (C.untwistedComponent U idx •
+          (∑ ρ : Fin n, ∑ σ : Fin n, χ_gr α' μ ν β' ρ σ * C.untwistedComponent V ![ρ, σ]) •
+            (k2 idx μ ν • vol)) := by
+      rw [smul_assoc (2⁻¹ : ℝ), smul_comm _ (C.untwistedComponent U idx)]
+    simp_rw [hterm_reord, hinner_pt, ← Finset.smul_sum, smul_smul,
+      show (2⁻¹ : ℝ) * (2⁻¹ * -1) = -(2⁻¹ * 2⁻¹ : ℝ) by ring, ← Finset.sum_smul]
+  rw [hpair α β A B, hpair β α B A]
+  congr 2
+  refine (Finset.sum_congr rfl fun μ _ ↦ Finset.sum_comm).trans ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ρ _ ↦ (Finset.sum_congr rfl fun μ _ ↦ Finset.sum_comm).trans ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun σ _ ↦ Finset.sum_congr rfl fun μ _ ↦
+    Finset.sum_congr rfl fun ν _ ↦ by rw [hsym α μ ν β ρ σ]; ring
+
 /-- **Coframe variation of the total premetric gravitational + matter Lagrangian `4`-form
-(`main.tex` `\label{pr-gr-6}`–`\label{prem-eq}`, lines 858–880).**
+(`main.tex` Eq. (125), Eqs. (127)–(128), lines 849–880).**
 Along any smooth `1`-parameter coframe family `C` with variation `δϑ^α`, `δ(dϑ^β) = d(δϑ^β)`,
-diagonal non-dynamical Hodge-type excitations `H_β = D_β(dϑ^β)`, and matter Lagrangian variation
+an arbitrary non-dynamical index-coupled self-adjoint constitutive family
+`H_α = ∑_β D_{αβ}(F^β)` (`A ∧ D_{αβ}(B) = B ∧ D_{βα}(A)`), and matter Lagrangian variation
 `δL_mat = ∑_α δϑ^α ∧ Σ_mat_α`,
 `δ(L_gr + L_mat) = - ∑_β d(δϑ^β ∧ H_β) - ∑_α δϑ^α ∧ (dH_α - {}^{\mathrm{(gr)}}Σ_α -
 {}^{\mathrm{(mat)}}Σ_α)`. -/
-theorem premetricGravity_lagrangian_variation [T2Space M]
+theorem premetricGravity_lagrangian_variation
+    {C : ℝ → SmoothCoframe I M 4} {δϑ : Fin 4 → SmoothForm I M ℝ 1}
+    (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))
+    (hdϑ : ∀ β,
+      HasUntwistedVariation (fun s ↦ gravFieldStrength (C s) β) (mextDerivₗ I 1 (δϑ β)))
+    (D : Fin 4 → Fin 4 → ℝ →
+      SmoothForm I M ℝ 2 →ₗ[C^∞⟮I, M; ℝ⟯] TwistedForm I M ℝ 2)
+    (hD : ∀ α β, IsNonDynamicalTwistedMap C δϑ (D α β))
+    (hsym : ∀ α β (A B : SmoothForm I M ℝ 2),
+      TwistedForm.wedgeLeft A (D α β 0 B) = TwistedForm.wedgeLeft B (D β α 0 A))
+    {L_mat : ℝ → TwistedForm I M ℝ 4} {curMat : Fin 4 → TwistedForm I M ℝ 3}
+    (hmat : HasTwistedVariation L_mat
+      (∑ α : Fin 4, TwistedForm.wedgeLeft (δϑ α) (curMat α))) :
+    let F : ℝ → Fin 4 → SmoothForm I M ℝ 2 := fun s β ↦ gravFieldStrength (C s) β
+    let H : ℝ → Fin 4 → TwistedForm I M ℝ 2 := fun s α ↦ ∑ β : Fin 4, D α β s (F s β)
+    HasTwistedVariation (fun s ↦ gravLagrangianForm (F s) (H s) + L_mat s)
+      (-(∑ β : Fin 4, TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H 0 β))) -
+        ∑ α : Fin 4,
+          TwistedForm.wedgeLeft (δϑ α)
+            (TwistedForm.extDeriv 2 (H 0 α) -
+              gravEnergyMomentumCurrent (C 0) (F 0) (H 0) α - curMat α)) := by
+  intro F H
+  have hDF (α β : Fin 4) := hasTwistedVariation_mapped hϑ (hD α β) (hdϑ β)
+  have hpair (α β : Fin 4) :=
+    (HasTwistedVariation.wedgeLeft (hdϑ α) (hDF α β)).cast (show 2 + 2 = 4 by rfl) |>.smul_real
+      (-(2⁻¹ : ℝ))
+  have hgr_sum :
+      HasTwistedVariation
+        (fun s ↦ ∑ α : Fin 4, ∑ β : Fin 4,
+          -(2⁻¹ : ℝ) • TwistedForm.cast (show 2 + 2 = 4 by rfl)
+            (TwistedForm.wedgeLeft (F s α) (D α β s (F s β))))
+        (∑ α : Fin 4, ∑ β : Fin 4,
+          -(2⁻¹ : ℝ) • TwistedForm.cast (show 2 + 2 = 4 by rfl)
+            (TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ α)) (D α β 0 (F 0 β)) +
+              TwistedForm.wedgeLeft (F 0 α)
+                (D α β 0 (mextDerivₗ I 1 (δϑ β)) -
+                  D α β 0 (∑ μ : Fin 4,
+                    wedgeInteriorUntwisted (δϑ μ) ((C 0).frame μ) (F 0 β)) +
+                  ∑ μ : Fin 4,
+                    wedgeInteriorTwisted (δϑ μ) ((C 0).frame μ) (D α β 0 (F 0 β))))) :=
+    HasTwistedVariation.sum Finset.univ fun α _ ↦
+      HasTwistedVariation.sum Finset.univ fun β _ ↦ hpair α β
+  have hlag_eq (s : ℝ) :
+      gravLagrangianForm (F s) (H s) =
+        ∑ α : Fin 4, ∑ β : Fin 4,
+          -(2⁻¹ : ℝ) • TwistedForm.cast (show 2 + 2 = 4 by rfl)
+            (TwistedForm.wedgeLeft (F s α) (D α β s (F s β))) := by
+    unfold gravLagrangianForm
+    refine Finset.sum_congr rfl fun α _ ↦ ?_
+    simp only [H, maxwellLagrangianForm_def, map_sum, Finset.smul_sum]
+  simp_rw [← hlag_eq] at hgr_sum
+  have htot := hgr_sum.add hmat
+  refine Eq.subst
+    (motive := HasTwistedVariation (fun s ↦ gravLagrangianForm (F s) (H s) + L_mat s))
+    ?_ htot
+  -- Collapse the `(α, β)` double sum using `hsym` and `H 0 α = ∑ β, D α β 0 (F 0 β)`:
+  have hterm1 :
+      (∑ α : Fin 4, ∑ β : Fin 4,
+          TwistedForm.wedgeLeft (F 0 α) (D α β 0 (mextDerivₗ I 1 (δϑ β)))) =
+        ∑ β : Fin 4, TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ β)) (H 0 β) := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun β _ ↦ ?_
+    simp only [H, map_sum]
+    refine Finset.sum_congr rfl fun α _ ↦ hsym α β (F 0 α) (mextDerivₗ I 1 (δϑ β))
+  have hterm2 :
+      (∑ α : Fin 4, ∑ β : Fin 4,
+          TwistedForm.wedgeLeft (F 0 α)
+            (D α β 0 (∑ μ : Fin 4,
+              wedgeInteriorUntwisted (δϑ μ) ((C 0).frame μ) (F 0 β)))) =
+        ∑ β : Fin 4, ∑ μ : Fin 4,
+          TwistedForm.wedgeLeft (wedgeInteriorUntwisted (δϑ μ) ((C 0).frame μ) (F 0 β))
+            (H 0 β) := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun β _ ↦ ?_
+    simp only [map_sum, H]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun α _ ↦
+      hsym α β (F 0 α) (wedgeInteriorUntwisted (δϑ μ) ((C 0).frame μ) (F 0 β))
+  have hterm3 :
+      (∑ α : Fin 4, ∑ β : Fin 4,
+          TwistedForm.wedgeLeft (F 0 α)
+            (∑ μ : Fin 4,
+              wedgeInteriorTwisted (δϑ μ) ((C 0).frame μ) (D α β 0 (F 0 β)))) =
+        ∑ α : Fin 4, ∑ μ : Fin 4,
+          TwistedForm.wedgeLeft (F 0 α)
+            (wedgeInteriorTwisted (δϑ μ) ((C 0).frame μ) (H 0 α)) := by
+    refine Finset.sum_congr rfl fun α _ ↦ ?_
+    simp only [map_sum, H]
+    rw [Finset.sum_comm]
+    have hsum_wi (u : Finset (Fin 4)) (μ : Fin 4) :
+        (∑ β ∈ u, wedgeInteriorTwisted (δϑ μ) ((C 0).frame μ) (D α β 0 (F 0 β))) =
+          wedgeInteriorTwisted (δϑ μ) ((C 0).frame μ) (∑ β ∈ u, D α β 0 (F 0 β)) := by
+      induction u using Finset.induction_on with
+      | empty => rw [Finset.sum_empty, Finset.sum_empty, wedgeInteriorTwisted_zero_form]
+      | insert a s ha ih =>
+        rw [Finset.sum_insert ha, Finset.sum_insert ha, ih, wedgeInteriorTwisted_add_right]
+    refine Finset.sum_congr rfl fun μ _ ↦ ?_
+    rw [← map_sum, hsum_wi Finset.univ μ]
+  have hsimp_gr :
+      (∑ α : Fin 4, ∑ β : Fin 4,
+          -(2⁻¹ : ℝ) • TwistedForm.cast (show 2 + 2 = 4 by rfl)
+            (TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ α)) (D α β 0 (F 0 β)) +
+              TwistedForm.wedgeLeft (F 0 α)
+                (D α β 0 (mextDerivₗ I 1 (δϑ β)) -
+                  D α β 0 (∑ μ : Fin 4,
+                    wedgeInteriorUntwisted (δϑ μ) ((C 0).frame μ) (F 0 β)) +
+                  ∑ μ : Fin 4,
+                    wedgeInteriorTwisted (δϑ μ) ((C 0).frame μ) (D α β 0 (F 0 β))))) =
+        -(∑ β : Fin 4, TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ β)) (H 0 β)) -
+          ∑ μ : Fin 4, TwistedForm.wedgeLeft (δϑ μ)
+            (∑ β : Fin 4, hilbertCurrent (C 0) (show 2 + 2 = 3 + 1 by rfl) (F 0 β) (H 0 β) μ) := by
+    simp only [TwistedForm.cast_rfl, map_add, map_sub, neg_smul, Finset.sum_neg_distrib,
+      Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.smul_sum]
+    have h0 :
+        (∑ α : Fin 4, ∑ β : Fin 4,
+            TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ α)) (D α β 0 (F 0 β))) =
+          ∑ α : Fin 4, TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ α)) (H 0 α) := by
+      refine Finset.sum_congr rfl fun α _ ↦ ?_
+      simp [H, map_sum]
+    rw [h0, hterm1, hterm2, hterm3]
+    have hcur_eq :
+        (∑ μ : Fin 4, TwistedForm.wedgeLeft (δϑ μ)
+            (∑ β : Fin 4, hilbertCurrent (C 0) (show 2 + 2 = 3 + 1 by rfl) (F 0 β) (H 0 β) μ)) =
+          (2⁻¹ : ℝ) •
+            ((∑ α : Fin 4, ∑ μ : Fin 4,
+                TwistedForm.wedgeLeft (F 0 α)
+                  (wedgeInteriorTwisted (δϑ μ) ((C 0).frame μ) (H 0 α))) -
+              ∑ β : Fin 4, ∑ μ : Fin 4,
+                TwistedForm.wedgeLeft (wedgeInteriorUntwisted (δϑ μ) ((C 0).frame μ) (F 0 β))
+                  (H 0 β)) := by
+      have hw1 (β μ : Fin 4) :
+          TwistedForm.wedgeLeft (F 0 β)
+              (wedgeInteriorTwisted (δϑ μ) ((C 0).frame μ) (H 0 β)) =
+            TwistedForm.wedgeLeft (δϑ μ)
+              (wedgeInteriorRight (show 2 + 2 = 3 + 1 by rfl) ((C 0).frame μ) (F 0 β) (H 0 β)) := by
+        have h := oneForm_wedge_wedgeInteriorRight (show 2 + 2 = 3 + 1 by rfl)
+          (δϑ μ) ((C 0).frame μ) (F 0 β) (H 0 β)
+        simp only [TwistedForm.cast_rfl, neg_one_sq, one_smul] at h
+        exact h.symm
+      have hw2 (β μ : Fin 4) :
+          TwistedForm.wedgeLeft (wedgeInteriorUntwisted (δϑ μ) ((C 0).frame μ) (F 0 β)) (H 0 β) =
+            TwistedForm.wedgeLeft (δϑ μ)
+              (interiorWedgeLeft (show 2 + 2 = 3 + 1 by rfl) ((C 0).frame μ) (F 0 β) (H 0 β)) := by
+        have h := oneForm_wedge_interiorWedgeLeft (show 2 + 2 = 3 + 1 by rfl)
+          (δϑ μ) ((C 0).frame μ) (F 0 β) (H 0 β)
+        simp only [TwistedForm.cast_rfl] at h
+        exact h.symm
+      simp_rw [hw1, hw2, hilbertCurrent_def, neg_one_sq, one_smul]
+      conv_rhs => arg 2; arg 1; rw [Finset.sum_comm]
+      conv_rhs => arg 2; arg 2; rw [Finset.sum_comm]
+      rw [← Finset.sum_sub_distrib, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun μ _ ↦ ?_
+      simp only [map_sum, LinearMap.map_smul, map_sub, Finset.sum_sub_distrib, ← Finset.smul_sum]
+    rw [hcur_eq]
+    module
+  rw [hsimp_gr]
+  have hleib (β : Fin 4) :
+      TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ β)) (H 0 β) =
+        TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H 0 β)) +
+          TwistedForm.wedgeLeft (δϑ β) (TwistedForm.extDeriv 2 (H 0 β)) := by
+    have hm := maxwell_potential_leibniz (show (1 + 1) + 2 = 3 + 1 by rfl) (δϑ β) (H 0 β)
+    simp only [pow_one, neg_one_smul, TwistedForm.cast_rfl, sub_neg_eq_add] at hm
+    exact hm
+  simp only [hleib, gravEnergyMomentumCurrent, sub_neg_eq_add, map_add, map_sub, map_sum,
+    Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  abel
+
+/-- **Full tensorial Eq. (125) specialization of `premetricGravity_lagrangian_variation`.**
+For `H_α = gravExcitationForm C (vol_s) rfl χ_gr F α` (`main.tex` lines 844, 850) with
+`vol_s = coframeScaledVolume (C 0) (C s) vol₀` and pair-exchange symmetry
+`χ_α^{μν}_β^{ρσ} = χ_β^{ρσ}_α^{μν}`, varying `L_gr + L_mat` yields Eq. (128). -/
+theorem premetricGravity_chi_lagrangian_variation
+    {C : ℝ → SmoothCoframe I M 4} {δϑ : Fin 4 → SmoothForm I M ℝ 1}
+    (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))
+    (hdϑ : ∀ β,
+      HasUntwistedVariation (fun s ↦ gravFieldStrength (C s) β) (mextDerivₗ I 1 (δϑ β)))
+    (vol₀ : TwistedForm I M ℝ 4)
+    (χ_gr : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → C^∞⟮I, M; ℝ⟯)
+    (hsym : ∀ α μ ν β ρ σ, χ_gr α μ ν β ρ σ = χ_gr β ρ σ α μ ν)
+    {L_mat : ℝ → TwistedForm I M ℝ 4} {curMat : Fin 4 → TwistedForm I M ℝ 3}
+    (hmat : HasTwistedVariation L_mat
+      (∑ α : Fin 4, TwistedForm.wedgeLeft (δϑ α) (curMat α))) :
+    let F : ℝ → Fin 4 → SmoothForm I M ℝ 2 := fun s β ↦ gravFieldStrength (C s) β
+    let H : ℝ → Fin 4 → TwistedForm I M ℝ 2 := fun s α ↦
+      gravExcitationForm (C s) (SmoothCoframe.coframeScaledVolume (C 0) (C s) vol₀)
+        (show 2 + 2 = 4 by rfl) χ_gr (F s) α
+    HasTwistedVariation (fun s ↦ gravLagrangianForm (F s) (H s) + L_mat s)
+      (-(∑ β : Fin 4, TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H 0 β))) -
+        ∑ α : Fin 4,
+          TwistedForm.wedgeLeft (δϑ α)
+            (TwistedForm.extDeriv 2 (H 0 α) -
+              gravEnergyMomentumCurrent (C 0) (F 0) (H 0) α - curMat α)) := by
+  intro F H
+  have hmain :
+      ∀ (D : Fin 4 → Fin 4 → ℝ →
+          SmoothForm I M ℝ 2 →ₗ[C^∞⟮I, M; ℝ⟯] TwistedForm I M ℝ 2)
+        (H' : ℝ → Fin 4 → TwistedForm I M ℝ 2),
+        (∀ α β, IsNonDynamicalTwistedMap C δϑ (D α β)) →
+        (∀ α β (A B : SmoothForm I M ℝ 2),
+          TwistedForm.wedgeLeft A (D α β 0 B) = TwistedForm.wedgeLeft B (D β α 0 A)) →
+        (∀ s α, ∑ β : Fin 4, D α β s (F s β) = H' s α) →
+        HasTwistedVariation (fun s ↦ gravLagrangianForm (F s) (H' s) + L_mat s)
+          (-(∑ β : Fin 4, TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H' 0 β))) -
+            ∑ α : Fin 4, TwistedForm.wedgeLeft (δϑ α)
+              (TwistedForm.extDeriv 2 (H' 0 α) -
+                gravEnergyMomentumCurrent (C 0) (F 0) (H' 0) α - curMat α)) := by
+    intro D H' hD' hsym' hHeq
+    have hH_fun : (fun s α ↦ ∑ β : Fin 4, D α β s (F s β)) = H' := funext fun s ↦ funext (hHeq s)
+    have hres := premetricGravity_lagrangian_variation hϑ hdϑ D hD' hsym' hmat
+    rw [← hH_fun]; exact hres
+  exact hmain
+    (fun α β s ↦ gravCoupledConstitutiveMap (C s)
+      (SmoothCoframe.coframeScaledVolume (C 0) (C s) vol₀) rfl χ_gr α β)
+    H (fun α β ↦ isNonDynamicalTwistedMap_gravCoupledConstitutiveMap C hϑ vol₀ rfl χ_gr α β)
+    (fun α β A B ↦ gravCoupledConstitutiveMap_wedge_selfAdjoint (C 0) _ rfl χ_gr hsym α β A B)
+    (fun s α ↦ (gravExcitationForm_eq_sum_gravCoupledConstitutiveMap (C s) _ rfl χ_gr (F s) α).symm)
+
+/-- **Diagonal `HodgeTypeMap` specialization of `premetricGravity_lagrangian_variation`
+(`H_β = D_β(F^β)`).** -/
+theorem premetricGravity_diagonal_lagrangian_variation [T2Space M]
     {C : ℝ → SmoothCoframe I M 4} {δϑ : Fin 4 → SmoothForm I M ℝ 1}
     (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))
     (hdϑ : ∀ β,
@@ -778,53 +1316,41 @@ theorem premetricGravity_lagrangian_variation [T2Space M]
           TwistedForm.wedgeLeft (δϑ α)
             (TwistedForm.extDeriv 2 (H₀ α) -
               gravEnergyMomentumCurrent (C 0) F₀ H₀ α - curMat α)) := by
-  intro F₀ H₀
-  have hgr_β (β : Fin 4) :=
-    maxwellLagrangian_variation (show 2 + 2 = 3 + 1 by rfl) hϑ (D β) (hD β) (hdϑ β)
-  have hgr := HasTwistedVariation.sum Finset.univ fun β _ ↦ hgr_β β
-  have htot := hgr.add hmat
-  refine Eq.subst
-    (motive := HasTwistedVariation
-      (fun s ↦
-        gravLagrangianForm (fun β ↦ gravFieldStrength (C s) β)
-          (fun β ↦ D β s (gravFieldStrength (C s) β)) + L_mat s))
-    ?_ htot
-  -- Simplify `cast rfl` and expand `d(δϑ^β) ∧ H_β` via `maxwell_potential_leibniz`:
-  have hleib (β : Fin 4) :
-      TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ β)) (H₀ β) =
-        TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β)) +
-          TwistedForm.wedgeLeft (δϑ β) (TwistedForm.extDeriv 2 (H₀ β)) := by
-    have hm := maxwell_potential_leibniz (show (1 + 1) + 2 = 3 + 1 by rfl) (δϑ β) (H₀ β)
-    simp only [pow_one, neg_one_smul, TwistedForm.cast_rfl, sub_neg_eq_add] at hm
-    exact hm
-  simp only [F₀, H₀, TwistedForm.cast_rfl, hleib]
-  have hcomb :
-      (∑ α : Fin 4,
-          TwistedForm.wedgeLeft (δϑ α)
-            (TwistedForm.extDeriv 2 ((D α 0) (gravFieldStrength (C 0) α)) -
-              gravEnergyMomentumCurrent (C 0) (fun β ↦ gravFieldStrength (C 0) β)
-                (fun β ↦ (D β 0) (gravFieldStrength (C 0) β)) α - curMat α)) =
-        (∑ α : Fin 4,
-            TwistedForm.wedgeLeft (δϑ α)
-              (TwistedForm.extDeriv 2 ((D α 0) (gravFieldStrength (C 0) α)))) +
-          (∑ α : Fin 4, ∑ β : Fin 4,
-              TwistedForm.wedgeLeft (δϑ α)
-                (hilbertCurrent (C 0) (show 2 + 2 = 3 + 1 by rfl) (gravFieldStrength (C 0) β)
-                  ((D β 0) (gravFieldStrength (C 0) β)) α)) -
-          ∑ α : Fin 4, TwistedForm.wedgeLeft (δϑ α) (curMat α) := by
-    unfold gravEnergyMomentumCurrent
-    simp_rw [sub_neg_eq_add, map_sub, map_add, map_sum]
-    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  rw [hcomb]
-  simp only [neg_add_rev, sub_eq_add_neg, Finset.sum_add_distrib, Finset.sum_neg_distrib]
-  rw [Finset.sum_comm (f := fun x α ↦
-    TwistedForm.wedgeLeft (δϑ α)
-      (hilbertCurrent (C 0) (show 2 + 2 = 3 + 1 by rfl) (gravFieldStrength (C 0) x)
-        ((D x 0) (gravFieldStrength (C 0) x)) α))]
-  abel
+  let Dc : Fin 4 → Fin 4 → ℝ → SmoothForm I M ℝ 2 →ₗ[C^∞⟮I, M; ℝ⟯] TwistedForm I M ℝ 2 :=
+    fun α β s ↦ if α = β then (D α s).toLinearMap else 0
+  have hDc : ∀ α β, IsNonDynamicalTwistedMap C δϑ (Dc α β) := by
+    intro α β idx
+    by_cases h : α = β
+    · subst h; simpa [Dc] using hD α idx
+    · simp only [Dc, h, ↓reduceIte, LinearMap.zero_apply, wedgeInteriorTwisted_zero_form,
+        Finset.sum_const_zero]
+      exact hasTwistedVariation_const (0 : TwistedForm I M ℝ 2)
+  have hsym : ∀ α β (A B : SmoothForm I M ℝ 2),
+      TwistedForm.wedgeLeft A (Dc α β 0 B) = TwistedForm.wedgeLeft B (Dc β α 0 A) := by
+    intro α β A B
+    by_cases h : α = β
+    · subst h; simp only [Dc, ↓reduceIte]; exact (D α 0).wedge_selfAdjoint A B
+    · simp [Dc, h, Ne.symm h]
+  have hH_fun (s : ℝ) :
+      (fun α ↦ ∑ β : Fin 4, Dc α β s (gravFieldStrength (C s) β)) =
+        fun α ↦ D α s (gravFieldStrength (C s) α) := funext fun α ↦ by
+    rw [Finset.sum_eq_single α]
+    · simp [Dc]
+    · intro β _ hne; simp [Dc, Ne.symm hne]
+    · intro hm; exact absurd (Finset.mem_univ _) hm
+  have res := premetricGravity_lagrangian_variation hϑ hdϑ Dc hDc hsym hmat
+  refine Eq.subst (motive := fun Φ : ℝ → Fin 4 → TwistedForm I M ℝ 2 ↦
+      HasTwistedVariation
+        (fun s ↦ gravLagrangianForm (fun β ↦ gravFieldStrength (C s) β) (Φ s) + L_mat s)
+        (-(∑ β : Fin 4, TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (Φ 0 β))) -
+          ∑ α : Fin 4, TwistedForm.wedgeLeft (δϑ α)
+            (TwistedForm.extDeriv 2 (Φ 0 α) -
+              gravEnergyMomentumCurrent (C 0) (fun β ↦ gravFieldStrength (C 0) β) (Φ 0) α -
+              curMat α)))
+    (funext hH_fun) res
 
 /-- **Variational Characterization of the Premetric Gravitational Field Equation
-(`main.tex` `\label{prem-eq}` and Einstein-type form line 879).**
+(`main.tex` Eq. (128) and Einstein-type form line 879).**
 On a boundaryless Hausdorff `σ`-compact `4`-manifold `M`, the total coframe variation integral
 `∫_M (- ∑_β d(δϑ^β ∧ H_β) - ∑_α δϑ^α ∧ (dH_α - {}^{\mathrm{(gr)}}Σ_α - {}^{\mathrm{(mat)}}Σ_α))`
 vanishes for all compactly supported coframe variations `δϑ : Fin 4 → SmoothForm I M ℝ 1` **if and
@@ -888,13 +1414,9 @@ theorem premetricGravity_fieldEquation_iff [BoundarylessManifold I M] [T2Space M
     let φ : SmoothForm I M ℝ 1 := f • C₀.revBasisForm μ
     have hφ_comp : IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) φ.1) := by
       refine hf.of_isClosed_subset (isClosed_tsupport _) (closure_minimal ?_ (isClosed_tsupport f))
-      intro x hx
-      by_contra hnx
-      apply hx
+      intro x hx; by_contra hnx; apply hx
       have hf0 : f x = 0 := image_eq_zero_of_notMem_tsupport hnx
-      change (φ.1 x : TangentSpace I x [⋀^Fin 1]→L[ℝ] ℝ) = 0
-      ext vec
-      simp [φ, hf0]
+      change (φ.1 x : TangentSpace I x [⋀^Fin 1]→L[ℝ] ℝ) = 0; ext vec; simp [φ, hf0]
     let δϑ : Fin 4 → SmoothForm I M ℝ 1 := fun β ↦ if β = α₀ then φ else 0
     have hδ_comp (β : Fin 4) :
         IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) (δϑ β).1) := by
@@ -906,20 +1428,16 @@ theorem premetricGravity_fieldEquation_iff [BoundarylessManifold I M] [T2Space M
         simp only [δϑ, hβ, ↓reduceIte] at hx
         exact hx rfl
     have hval := hint δϑ hδ_comp
-    have hbd_c :
-        (∑ β : Fin 4,
+    have hbd_c : (∑ β : Fin 4,
           TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β))).HasCompactSupport := by
-      have h1 : ∀ u : Finset (Fin 4),
-          (∑ β ∈ u,
-            TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β))).HasCompactSupport := by
-        intro u
-        induction u using Finset.induction_on with
+      have h1 : ∀ u : Finset (Fin 4), (∑ β ∈ u,
+          TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β))).HasCompactSupport := by
+        intro u; induction u using Finset.induction_on with
         | empty => simpa using TwistedForm.hasCompactSupport_zero
         | insert a s ha ih =>
           rw [Finset.sum_insert ha]
-          have hca :
-              (TwistedForm.extDeriv 3
-                (TwistedForm.wedgeLeft (δϑ a) (H₀ a))).HasCompactSupport := by
+          have hca : (TwistedForm.extDeriv 3
+              (TwistedForm.wedgeLeft (δϑ a) (H₀ a))).HasCompactSupport := by
             have hcw := TwistedForm.hasCompactSupport_wedgeLeft_of_left (hδ_comp a) (H₀ a)
             rw [TwistedForm.hasCompactSupport_iff] at hcw
             rw [TwistedForm.hasCompactSupport_iff, TwistedForm.toCoverForm_extDeriv,
@@ -928,8 +1446,7 @@ theorem premetricGravity_fieldEquation_iff [BoundarylessManifold I M] [T2Space M
               (RoughForm.tsupport_mextDeriv_subset _)
           exact hca.add ih
       exact h1 Finset.univ
-    have hsum_single :
-        (∑ α : Fin 4,
+    have hsum_single : (∑ α : Fin 4,
           TwistedForm.wedgeLeft (δϑ α) (TwistedForm.extDeriv 2 (H₀ α) - curGr α - curMat α)) =
         TwistedForm.wedgeLeft φ R := by
       rw [Finset.sum_eq_single α₀]

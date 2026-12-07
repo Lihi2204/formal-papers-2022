@@ -1,5 +1,7 @@
 # The Arithmetical Combinatorics of $k,l$-Regular Partitions (`arXiv:2207.12366`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`namespace Papers.arxiv_2207_12366`) of Isaac Konan, *The arithmetical combinatorics of $k,l$-regular partitions*, `arXiv:2207.12366`, compiled from `main.tex`.
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ Because the local source staging directory contains `main.tex` and `NOTICE` (`ar
 - **Title**: *The arithmetical combinatorics of k,l-regular partitions*
 - **Author(s)**: Isaac Konan
 - **Copyright**: Copyright © 2023 Isaac Konan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.12366 (`arXiv:2207.12366`); DOI: https://doi.org/10.1016/j.disc.2022.113278; Discrete Mathematics (Rank #107)
+- **Source**: https://arxiv.org/abs/2207.12366 (`arXiv:2207.12366v1`); DOI: https://doi.org/10.1016/j.disc.2022.113278; Discrete Mathematics (Rank #107)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

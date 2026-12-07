@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -16,21 +16,24 @@ public import Papers.arxiv_2207_14152.AlgorithmLargeBounds
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.NumberTheory.Real.Irrational
+import Papers.arxiv_2207_14152.Basic
 
 /-!
 # General `n ≥ 5` Algorithm Optimality and `n = 9` Global Non-Optimality Counterexample
 
-This module completes the formalization of Section 4 (`\label{rem90}` and Subsection 4.1) of
-`arXiv:2207.14152` for all $n \ge 5$ under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`). Combining `AlgorithmSmallBounds` ($5 \le n < 400$) and `AlgorithmLargeBounds`
-($n \ge 400$) establishes `algoRun n = kStar n`, finiteness, and global minimization of `algoCost n`
-for every $n \ge 5$, exact distortion
-`distortionError (overlapUniformMeasure (1 / 2)) α = algoCost n (algoRun n)` for every optimal
-symmetric $n$-means `α`, and unconditional left/right site count uniqueness `k = algoRun n`,
-`m = n / 2 - algoRun n` for all $n \ge 5$ (via irrationality of adjacent `V1` discriminants
-`v1DiscNat` and reduced discriminant gaps for $n \ge 400$). Finally, `asymNineCodebook` gives an
-explicit asymmetric $9$-point counterexample proving that global non-symmetric $n$-means can also
-strictly beat the optimal symmetric $9$-means `optimalSymmetricNineCodebook`.
+This module completes the formalization of Section 4 (Remark 4.8 and Subsection 4.9) and
+Main Theorem 1.3 (`08.02.2025.Overlap_mixed_distribution.tex:264-279`) of `arXiv:2207.14152v2` for
+all $n \ge 5$ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Combining
+`AlgorithmSmallBounds` ($5 \le n < 400$) and `AlgorithmLargeBounds` ($n \ge 400$) establishes
+`algoRun n = kStar n`, finiteness, and global minimization of `algoCost n` for every $n \ge 5$,
+exact distortion `distortionError (overlapUniformMeasure (1 / 2)) α = algoCost n (algoRun n)` for
+every optimal symmetric $n$-means `α`, and unconditional left/right site count uniqueness
+`k = algoRun n`, `m = n / 2 - algoRun n` for all $n \ge 5$ (via irrationality of adjacent `V1`
+discriminants `v1DiscNat` and reduced discriminant gaps for $n \ge 400$). Finally,
+`asymNineCodebook` gives an explicit asymmetric $9$-point counterexample proving that global
+non-symmetric $n$-means can also strictly beat the optimal symmetric $9$-means
+`optimalSymmetricNineCodebook`, refuting global symmetry in Remark 3.1 and Main Theorem 1.3(i)
+while `main_theorem_symmetric` establishes clauses (i)–(v) for `IsOptimalSymmetricQuantizer`.
 
 ## Main declarations
 
@@ -44,23 +47,28 @@ strictly beat the optimal symmetric $9$-means `optimalSymmetricNineCodebook`.
   `optimalSymmetric_left_card_eq_algoRun`, `section4_algorithm_exactness`: unconditional Section 4
   Algorithm exactness theorems for all $n \ge 5$.
 - `asymNineCodebook`, `asymNineCodebook_counterexample`,
-  `example_nine_means_not_globally_optimal`: explicit asymmetric $9$-means beating the unique
-  optimal symmetric $9$-means (`48694829 / 21600000000 < 409 / 178608`).
+  `example_nine_means_not_globally_optimal`, `nine_means_not_symmetric_optimal`: explicit
+  asymmetric $9$-means beating the unique optimal symmetric $9$-means
+  (`48694829 / 21600000000 < 409 / 178608`).
+- `main_theorem_symmetric`, `main_theorem_global_symmetry_false`: Main Theorem 1.3 in its exact
+  `IsOptimalSymmetricQuantizer` scope and refutation of global unconstrained symmetry.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4, Subsection 4.1 (`Algorithm`, `(i)–(iv)`, L804–818): general $n \ge 5$ optimality
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 1, Main Theorem 1.3 (lines 264–279): `main_theorem_symmetric`,
+    `main_theorem_global_symmetry_false`.
+  - Section 4, Subsection 4.9 (`Algorithm`, `(i)–(iv)`, lines 894–908): general $n \ge 5$ optimality
     (`algoRun_eq_kStar`, `optimalSymmetric_left_card_eq_algoRun`, `section4_algorithm_exactness`).
-  - Section 3 & Subsection 4.1 ($n = 9$): `asymNineCodebook_counterexample`,
-    `example_nine_means_not_globally_optimal`.
+  - Section 3 & Subsection 4.9 ($n = 9$): `asymNineCodebook_counterexample`,
+    `example_nine_means_not_globally_optimal`, `nine_means_not_symmetric_optimal`.
 
 ## Formalization Notes
 
 - For $n = 9$, global symmetry (Remark 3.1) fails just as at $n = 6$: `asymNineCodebook` has
   cardinality $9$, $k = 2 \ne 3 = \mathrm{algoRun}\,9$ sites in $[0, 1/2]$, and distortion
   `48694829 / 21600000000 < 409 / 178608`.
-- The Subsection 4.1 text does not establish global convexity of $F(k, m)$, handle $V_2$-optimal
+- The Subsection 4.9 text does not establish global convexity of $F(k, m)$, handle $V_2$-optimal
   boundary cases ($n = 9, 12$), or exclude ties between consecutive integer counts; under
   `IsOptimalSymmetricQuantizer`, all conclusions of Section 4 (`algoRun n = kStar n`, exact
   distortion, and unique `(k, m) = (algoRun n, n / 2 - algoRun n)`) hold unconditionally for
@@ -149,7 +157,7 @@ private lemma algoStep_iterate_to_kStar {n j : ℕ} (hn : 5 ≤ n) (hjL : L1 n �
   have h := hsub (kStar n - j) (by omega)
   rwa [show kStar n - (kStar n - j) = j by omega] at h
 
-/-- For every `n ≥ 5`, Subsection 4.1 Algorithm `(i)–(iv)` terminates at `algoRun n = kStar n`. -/
+/-- For every `n ≥ 5`, Subsection 4.9 Algorithm `(i)–(iv)` terminates at `algoRun n = kStar n`. -/
 theorem algoRun_eq_kStar {n : ℕ} (hn : 5 ≤ n) : algoRun n = kStar n := by
   obtain ⟨ha_le, ha_adj⟩ := aSeq_le_kStar_and_adj_inV1 hn
   have hL := L1_spec hn
@@ -1098,7 +1106,7 @@ theorem asymNineCodebook_counterexample :
     rw [hfilt, Finset.card_pair (by norm_num)]
   have hdist : distortionError (overlapUniformMeasure (1 / 2)) asymNineCodebook =
       48694829 / 21600000000 := by
-    rw [distortionError_def,
+    rw [distortionError_eq_integral_minSqDist,
       integral_overlapUniformMeasure (by norm_num) (by norm_num)
         (continuous_minSqDist asymNineCodebook)]
     have hI1 : ∫ x in (0 : ℝ)..(1 / 2), minSqDist asymNineCodebook x = 23429 / 13500000 := by
@@ -1145,18 +1153,93 @@ theorem asymNineCodebook_counterexample :
 satisfies `V_9 ≤ 48694829 / 21600000000 < 409 / 178608`, so `optimalSymmetricNineCodebook` is not
 a globally optimal $9$-means. -/
 theorem example_nine_means_not_globally_optimal :
-    quantizationError (overlapUniformMeasure (1 / 2)) 9 ≤ 48694829 / 21600000000 ∧
-      quantizationError (overlapUniformMeasure (1 / 2)) 9 < 409 / 178608 ∧
-      ¬ IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 9 optimalSymmetricNineCodebook := by
-  have hle : quantizationError (overlapUniformMeasure (1 / 2)) 9 ≤ 48694829 / 21600000000 :=
-    (quantizationError_le_distortionError _ (by rw [asymNineCodebook_counterexample.1]; norm_num)
+    quantizationError 9 (overlapUniformMeasure (1 / 2)) ≤ 48694829 / 21600000000 ∧
+      quantizationError 9 (overlapUniformMeasure (1 / 2)) < 409 / 178608 ∧
+      ¬ IsOptimalNMeans 9 (overlapUniformMeasure (1 / 2)) optimalSymmetricNineCodebook := by
+  have hle : quantizationError 9 (overlapUniformMeasure (1 / 2)) ≤ 48694829 / 21600000000 :=
+    (quantizationError_le_distortionError
+      (Finset.card_pos.mp (by rw [asymNineCodebook_counterexample.1]; norm_num))
       (by rw [asymNineCodebook_counterexample.1])).trans_eq
       asymNineCodebook_counterexample.2.2.2.1
-  have hlt : quantizationError (overlapUniformMeasure (1 / 2)) 9 < 409 / 178608 :=
+  have hlt : quantizationError 9 (overlapUniformMeasure (1 / 2)) < 409 / 178608 :=
     hle.trans_lt asymNineCodebook_counterexample.2.2.2.2
   refine ⟨hle, hlt, fun hopt ↦ ?_⟩
-  have heq := hopt.2.2
+  have heq := hopt.distortionError_eq_quantizationError
   rw [example_nine_means_symmetric.2.1] at heq
   linarith
+
+/-- **Remark 3.1 refutation for $n = 9$**: no reflection-symmetric codebook can be an
+unconstrained optimal set of $9$-means for `overlapUniformMeasure (1 / 2)`. -/
+theorem nine_means_not_symmetric_optimal :
+    ¬ ∃ α : Finset ℝ,
+      IsOptimalNMeans 9 (overlapUniformMeasure (1 / 2)) α ∧ IsSymmetricCodebook α := by
+  rintro ⟨α, hopt, hsymm⟩
+  have hsymm_opt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 9 α :=
+    ⟨hsymm, Finset.one_le_card.mpr hopt.nonempty, hopt.card_le,
+      fun β _ h1 hn ↦ hopt.distortionError_le (Finset.card_pos.mp h1) hn⟩
+  have hα_eq : α = optimalSymmetricNineCodebook := example_nine_means_symmetric.2.2 α hsymm_opt
+  exact example_nine_means_not_globally_optimal.2.2 (hα_eq ▸ hopt)
+
+/-- **Main Theorem 1.3 (`08.02.2025.Overlap_mixed_distribution.tex:264-279`, global symmetry
+refutation)**: the unconstrained symmetry claim of Main Theorem 1.3(i) fails for $n = 6$ and
+$n = 9$, so no optimal set of $n$-means can be symmetric for all $n \ge 5$. -/
+theorem main_theorem_global_symmetry_false :
+    ¬ (∀ n : ℕ, 5 ≤ n →
+      ∃ α : Finset ℝ,
+        IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α ∧ IsSymmetricCodebook α) := by
+  intro h
+  exact six_means_not_symmetric_optimal (h 6 (by norm_num))
+
+/-- **Main Theorem 1.3 (`08.02.2025.Overlap_mixed_distribution.tex:264-279`, symmetric scope)**:
+for every $n \ge 5$, an optimal symmetric $n$-means for `overlapUniformMeasure (1 / 2)` exists,
+and every optimal symmetric $n$-means satisfies clauses (i)–(v): symmetry about $3/4$, membership
+in $(0, 1/2)$ and $(1/2, 3/4)$, parity decomposition $n = 2(k + m)$ or $n = 2(k + m) + 1$ (with
+$3/4 \in \alpha$ iff $n$ is odd), exact distortion `algoCost n (algoRun n)`, and unique site counts
+$k = \mathrm{algoRun}\,n = k^*(n)$, $m = \lfloor n / 2 \rfloor - \mathrm{algoRun}\,n$. -/
+theorem main_theorem_symmetric {n : ℕ} (hn : 5 ≤ n) :
+    (∃ α : Finset ℝ, IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) n α) ∧
+      ∀ α : Finset ℝ, IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) n α →
+        let k := (α.filter (fun x ↦ 0 ≤ x ∧ x ≤ 1 / 2)).card
+        let m := (α.filter (fun x ↦ 1 / 2 < x ∧ x < 3 / 4)).card
+        IsSymmetricCodebook α ∧
+          (∃ a ∈ α, a ∈ Set.Ioo (0 : ℝ) (1 / 2)) ∧
+          (∃ b ∈ α, b ∈ Set.Ioo (1 / 2 : ℝ) (3 / 4)) ∧
+          1 ≤ k ∧ 1 ≤ m ∧
+          (Even n → n = 2 * (k + m) ∧ (3 / 4 : ℝ) ∉ α) ∧
+          (¬ Even n → n = 2 * (k + m) + 1 ∧ (3 / 4 : ℝ) ∈ α) ∧
+          k = algoRun n ∧ m = n / 2 - algoRun n ∧
+          algoRun n = kStar n ∧ algoCost n (algoRun n) < ⊤ ∧
+          (∀ j, algoCost n (algoRun n) ≤ algoCost n j) ∧
+          (distortionError (overlapUniformMeasure (1 / 2)) α : WithTop ℝ) =
+            algoCost n (algoRun n) := by
+  refine ⟨?_, ?_⟩
+  · obtain ⟨α, hopt, -⟩ := exists_isOptimalSymmetricQuantizer_overlapUniform (by omega : 1 ≤ n)
+    exact ⟨α, hopt⟩
+  · intro α hopt
+    have hmem := lemma3_symmetric_interval_membership (by omega : 4 ≤ n) hopt
+    have hexact := section4_algorithm_exactness hn hopt
+    have hloc := algoRun_local_min (by omega : 4 ≤ n)
+    have hk_ge : 1 ≤ (α.filter (fun x ↦ 0 ≤ x ∧ x ≤ 1 / 2)).card := by omega
+    have hm_ge : 1 ≤ (α.filter (fun x ↦ 1 / 2 < x ∧ x < 3 / 4)).card := by omega
+    refine ⟨hopt.1, hmem.1, hmem.2, hk_ge, hm_ge, ?_, ?_,
+      hexact.2.2.2.2.1, hexact.2.2.2.2.2, hexact.1, hexact.2.1, hexact.2.2.1, hexact.2.2.2.1⟩
+    · intro heven
+      have hn_eq : n = 2 * (n / 2) := by
+        rcases heven with ⟨r, rfl⟩
+        omega
+      have hN : 2 ≤ n / 2 := by omega
+      have hopt' : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) (2 * (n / 2)) α :=
+        hn_eq ▸ hopt
+      have hpart := optimalSymmetric_even_partition hN hopt'
+      exact ⟨by omega, hpart.1⟩
+    · intro hodd
+      have hmod : n % 2 = 1 := Nat.odd_iff.mp (Nat.not_even_iff_odd.mp hodd)
+      have hn_eq : n = 2 * (n / 2) + 1 := by omega
+      have hN : 2 ≤ n / 2 := by omega
+      have hopt' :
+          IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) (2 * (n / 2) + 1) α :=
+        hn_eq ▸ hopt
+      have hpart := optimalSymmetric_odd_partition hN hopt'
+      exact ⟨by omega, hpart.1⟩
 
 end Papers.arxiv_2207_14152

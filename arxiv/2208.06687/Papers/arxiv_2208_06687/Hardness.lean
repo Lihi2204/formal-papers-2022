@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tillmann Miltzow, Miloš Stojaković,
-   "Avoider-Enforcer Game is NP-hard", arXiv:2208.06687 (v1), https://arxiv.org/abs/2208.06687.
+   "Avoider-Enforcer Game is NP-hard", arXiv:2208.06687 (v2), https://arxiv.org/abs/2208.06687.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ positional games, covering both starting-player conventions (`avoiderFirst = fal
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.06687v1`), Section 1 (Theorem
+- `main.tex` (`arXiv:2208.06687v2`), Section 1 (Theorem
   `\label{thm:strict}`, lines 115–128) and Section `\label{sec:NP}` (lines 214–322).
 
 ## Formalization Notes

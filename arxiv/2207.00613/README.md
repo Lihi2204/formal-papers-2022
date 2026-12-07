@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2207.00613v3`
+# Formalization of `arXiv:2207.00613v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record six minor statement discrepancies observed in `Revision3-arXiv.tex` (`arXiv:2207.00613v3`, initial arXiv publication date `2022-07-01`) during the Lean 4 formalization, together with the amended formulations and counterexamples proved in `Papers.arxiv_2207_00613`.
+The notes below record six minor statement discrepancies observed in `Revision3-arXiv.tex` (`arXiv:2207.00613v2`, initial arXiv publication date `2022-07-01`) during the Lean 4 formalization, together with the amended formulations and counterexamples proved in `Papers.arxiv_2207_00613`.
 
 ---
 
@@ -73,7 +75,7 @@ The notes below record six minor statement discrepancies observed in `Revision3-
 - **Title**: *Product of exponentials concentrates around the exponential of the sum*
 - **Author(s)**: Michael Anshelevich, Austin Pritchett
 - **Copyright**: Copyright © 2022 Michael Anshelevich, Austin Pritchett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.00613 (`arXiv:2207.00613v3`); arXiv math.CO (2022); compiled TeX source `Revision3-arXiv.tex` (initial arXiv publication date `2022-07-01`)
+- **Source**: https://arxiv.org/abs/2207.00613 (`arXiv:2207.00613v2`); arXiv math.CO (2022); compiled TeX source `Revision3-arXiv.tex` (initial arXiv publication date `2022-07-01`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -19,7 +19,7 @@ This module formalizes **Lemma 8.1** (`\label{e under orthogonal transformation}
 `main.tex:2416-2431`), **Proposition 8.2** (`\label{identity of rest F.1}`, `main.tex:2537-2555`),
 and the general universal identity-field architecture (`\eqref{e for general root sys}`,
 `\eqref{new identity for e}`, `main.tex:2633-2695`) of Maali Alkadhem and Misha Feigin,
-*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v2`), under standard
+*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v1`), under standard
 Lean axioms.
 
 ## Main declarations

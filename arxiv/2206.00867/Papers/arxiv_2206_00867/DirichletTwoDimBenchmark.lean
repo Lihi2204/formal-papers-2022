@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Authors: Ting Wang, Jaroslaw Knap
 Title: Stochastic Deep-Ritz for Parametric Uncertainty Quantification
-Source: arXiv:2206.00867 (v1), https://arxiv.org/abs/2206.00867
+Source: arXiv:2206.00867 (v3), https://arxiv.org/abs/2206.00867
 Copyright © 2022 Ting Wang, Jaroslaw Knap. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 /-!
 # Section 4.3: 2D Quadratic Elliptic Dirichlet Benchmark
 
-Formalization of Section 4.3 of `arXiv:2206.00867v1`: the
+Formalization of Section 4.3 of `arXiv:2206.00867v3`: the
 2D quadratic elliptic Dirichlet benchmark on $(0, 1)^2$ with random diffusivity
 $\kappa(x, Z) = 3 + Z_1 + Z_2$ for $Z \sim \mathrm{Unif}([-1, 1]^2)$.
 
@@ -51,7 +51,7 @@ $\kappa(x, Z) = 3 + Z_1 + Z_2$ for $Z \sim \mathrm{Unif}([-1, 1]^2)$.
 
 ## Source correspondence
 
-From `arXiv:2206.00867v1` (`stochastic_deep_Ritz_final.tex`):
+From `arXiv:2206.00867v3` (`stochastic_deep_Ritz_final.tex`):
 - `\label{sec:quadratic_Lagrangian}` (lines 859–938).
 
 ## Source notes

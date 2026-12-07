@@ -13,11 +13,11 @@ public import Papers.arxiv_2202_10220.StrongSolutions
 public import Papers.arxiv_2202_10220.WeakTruncation
 
 /-!
-# Maximum Principle for Weak Solutions (`arXiv:2202.10220v1`, Section 3)
+# Maximum Principle for Weak Solutions (`arXiv:2202.10220v2`, Section 3)
 
 This module formalizes Theorem 3.1 and its proof in Section 3 of Natalia
 Kopteva, *Maximum principle for time-fractional parabolic equations with a reaction coefficient of
-arbitrary sign* (`arXiv:2202.10220v1`):
+arbitrary sign* (`arXiv:2202.10220v2`):
 
 1. **Test-function projection estimates (`spatialPairing`, `spatialPairing_exp_smul`,
    `le_expRescale_spatialPairing_of_ae_le_on_support`,
@@ -618,18 +618,6 @@ private lemma isCoboundedUnder_le_ae_of_memLp_top {α : Type*} [MeasurableSpace 
   refine Filter.isCoboundedUnder_le_of_eventually_le (ae ν) (x := -B) ?_
   filter_upwards [hB] with x hx
   exact neg_le_of_abs_le hx
-
-private lemma essSup_nonpos_of_ae_nonpos {α : Type*} [MeasurableSpace α]
-    (ν : Measure α) {f : α → ℝ} (hf : ∀ᵐ x ∂ν, f x ≤ 0) :
-    essSup f ν ≤ 0 := by
-  rw [essSup_eq_sInf]
-  have h0 : (0 : ℝ) ∈ {a : ℝ | ν {x | a < f x} = 0} := by
-    change ν {x | 0 < f x} = 0
-    have h := ae_iff.mp hf
-    simpa only [not_le] using h
-  by_cases hbdd : BddBelow {a : ℝ | ν {x | a < f x} = 0}
-  · exact csInf_le hbdd h0
-  · rw [Real.sInf_of_not_bddBelow hbdd]
 
 /-- If $w \in H^1(\Omega)$ satisfies $w \le 0$ on $\partial\Omega$ (`IsWeakBoundaryNonpos w`),
 then for every $c \ge 0$, $c \bullet w \le 0$ on $\partial\Omega$. -/

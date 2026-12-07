@@ -43,7 +43,7 @@ Formalizes Section 3 (`sec:the-representation-complex`,
 
 * `inter_eq_faceCore_of_card`: every pair of distinct vertices in a face of dimension
   `≥ 1` intersects in its core (`representation-has-a-core`, Section 3).
-* `simplicialIso_repComplex_zero` and `expandsDim1_repComplex_zero`: `R̂⁰(K) ≅ K`.
+* `simplicialIsoRepComplexZero` and `expandsDim1_repComplex_zero`: `R̂⁰(K) ≅ K`.
 * `existsUnique_repOfCore`: unique representation per core (`singular-representation-per-core`,
   Section 3.1) and its three corollaries (`repPreimage_eq_image`, `repOfCore_injective`,
   `card_repPreimage`).
@@ -396,7 +396,7 @@ theorem mem_repComplex_iff [DecidableEq V] (K : PureComplex V d) {k : ℕ} (hk :
       (∀ v ∈ s, v ∈ K.facesOfDim k) ∧
       (s.card = 1 ∨ (repUnion s ∈ K.toComplex ∧ (repUnion s).card = k + s.card ∧
         (faceCore s).card = k)) :=
-  Iff.rfl
+  by rfl
 
 /-- Membership of a `0`-face `{u}` in `repComplex K k hk`. -/
 theorem mem_repComplex_dim0 [DecidableEq V] (K : PureComplex V d) {k : ℕ} (hk : k ≤ d)
@@ -453,7 +453,7 @@ theorem repComplex_adj_iff [DecidableEq V] (K : PureComplex V d) {k : ℕ} (hk :
 
 /-- The `0`-th representation complex `R̂⁰(K)` is isomorphic to `K` (used as base case `k = 0`
 in Appendix A, `main.tex:2580`). -/
-noncomputable def simplicialIso_repComplex_zero [DecidableEq V] (K : PureComplex V d) :
+noncomputable def simplicialIsoRepComplexZero [DecidableEq V] (K : PureComplex V d) :
     PureComplex.SimplicialIso K.toComplex (repComplex K 0 (Nat.zero_le d)).toComplex := by
   classical
   have hv₀ : ∃ v : V, True := by
@@ -530,7 +530,7 @@ noncomputable def simplicialIso_repComplex_zero [DecidableEq V] (K : PureComplex
 theorem expandsDim1_repComplex_zero [DecidableEq V] (K : PureComplex V d) (G : Type*) [Group G]
     {γ : ℝ} (hK : PureComplex.ExpandsDim1 K G γ) :
     PureComplex.ExpandsDim1 (repComplex K 0 (Nat.zero_le d)) G γ :=
-  PureComplex.expandsDim1_of_simplicialIso (simplicialIso_repComplex_zero K) hK
+  PureComplex.expandsDim1_of_simplicialIso (simplicialIsoRepComplexZero K) hK
 
 /-! ### Section 3.1: Structure and Weight Relations of `R̂ᵏ(K)` -/
 
@@ -583,7 +583,7 @@ noncomputable def repPreimage [DecidableEq V] (K : PureComplex V d) (k : ℕ) (h
 theorem mem_repPreimage [DecidableEq V] (K : PureComplex V d) {k i : ℕ} (hk : k ≤ d)
     {σ : Finset V} {s : Finset (Finset V)} :
     s ∈ repPreimage K k hk i σ ↔ s ∈ (repComplex K k hk).facesOfDim i ∧ repUnion s = σ :=
-  mem_filter
+  mem_filter (s := (repComplex K k hk).facesOfDim i)
 
 /-- Corollary (Section 3.1, `main.tex:958-962`): for `i ≥ 1` and `σ ∈ K(k + i)`,
 `R⁻¹(σ) = {rᶜ_σ | c ∈ powersetCard k σ}`. -/

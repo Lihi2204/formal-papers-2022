@@ -1,15 +1,17 @@
-# Two-Strain Virus Competition Model with Cross-Immunity Time Delay (`arXiv:2209.07563v1`)
+# Two-Strain Virus Competition Model with Cross-Immunity Time Delay (`arXiv:2209.07563v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the analytical theory of Bruce Pell, Samantha Brozak, Tin Phan, Fuqing Wu,
 and Yang Kuang, *"The emergence of a virus variant: dynamics of a competition model with
 cross-immunity time-delay validated by wastewater surveillance data for COVID-19"*
-(`arXiv:2209.07563v1`).
+(`arXiv:2209.07563v2`).
 
 ## Formalization Notes
 
 **Source**: Bruce Pell, Samantha Brozak, Tin Phan, Fuqing Wu, and Yang Kuang, *"The emergence of a
 virus variant: dynamics of a competition model with cross-immunity time-delay validated by
-wastewater surveillance data for COVID-19"*, `arXiv:2209.07563v1`
+wastewater surveillance data for COVID-19"*, `arXiv:2209.07563v2`
 (`Draft6.tex`).
 
 All analytical propositions, remarks, and theorems in Sections 2 and 3 hold under standard Lean
@@ -137,7 +139,7 @@ axioms up to the four minor statement/formula discrepancies documented below.
 - **Title**: *The emergence of a virus variant: dynamics of a competition model with cross-immunity time-delay validated by wastewater surveillance data for COVID-19*
 - **Author(s)**: Bruce Pell, Samantha Brozak, Tin Phan, Fuqing Wu, Yang Kuang
 - **Copyright**: Copyright © 2022 Bruce Pell, Samantha Brozak, Tin Phan, Fuqing Wu, Yang Kuang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.07563 (`arXiv:2209.07563v1`); arXiv q-bio.PE (2022)
+- **Source**: https://arxiv.org/abs/2209.07563 (`arXiv:2209.07563v2`); arXiv q-bio.PE (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -173,11 +175,11 @@ conditional conjecture hypotheses:
     global asymptotic stability of $U_1$ in $[0, \infty)^2$, and the exact
     bifurcation curve in the $(\tilde{R}_1, \tilde{R}_2)$ plane.
 - **Section 4 — Empirical boundary**:
-  - Section 4 of `arXiv:2209.07563v1` consists of numerical least-squares curve fitting (`fmincon`)
+  - Section 4 of `arXiv:2209.07563v2` consists of numerical least-squares curve fitting (`fmincon`)
     to Massachusetts Deer Island wastewater surveillance data and finite-difference bar-chart
     sensitivity plots rather than analytical theorems, and is outside the analytical formalization
     scope.
-- **Formalization notes**: Four minor discrepancies in `arXiv:2209.07563v1` (the initial-state
+- **Formalization notes**: Four minor discrepancies in `arXiv:2209.07563v2` (the initial-state
   term and $[-\tau, t - \tau]$ integration range in display (2) for $R_l(t)$, the $a$ vs. $d$
   numerator factor in display (6) for $I_1^*$ of $E_c$, the positivity condition $I_2(0) > 0$
   needed to avoid the invariant $\{I_2 = 0\}$ boundary in global convergence to $E_2$, and the

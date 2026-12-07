@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gábor Péter Nagy, "Thin Sidon sets and the
-   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v1,
+   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v2,
    https://arxiv.org/abs/2212.05887. Copyright © 2022 Gábor Péter Nagy, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ coordinate-free cyclic stabilizer and level-set orbit decomposition (Lemma `lm:g
 $\mathbb{F}_q$-linear bijection $\Delta : \mathbb{F}_q^2 \xrightarrow{\sim} \mathbb{F}_{q^2}$
 (Remark `rem:ellipse` (a)), the affine equivalence between binary Goppa Sidon sets and affine
 ellipses (Remark `rem:ellipse` (b)), and the frame-invariant forms of Proposition `pr:conicsidon`,
-Proposition `pr:completeness`, and Theorem 2 (`thm:conics`) from `arXiv:2212.05887v1`
+Proposition `pr:completeness`, and Theorem 2 (`thm:conics`) from `arXiv:2212.05887v2`
 (Sections 1, 5, 6, and 7).
 
 ## Main declarations

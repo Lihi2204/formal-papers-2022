@@ -17,12 +17,12 @@ public import Papers.arxiv_2210_02280.MockThetaProp71
 public import Papers.arxiv_2210_02280.ZwegersCompletionPoles
 
 /-!
-# Counterexamples for Compiled Statement Discrepancies, Part I (`arXiv:2210.02280v1`)
+# Counterexamples for Compiled Statement Discrepancies, Part I (`arXiv:2210.02280v2`)
 
 This module proves counterexamples on genuine carriers satisfying all standing paper assumptions
 for Items 1--3 of the compiled statement discrepancies documented in
 `README.md#formalization-notes` for Minoru Wakimoto, *Mock theta functions and indefinite
-modular forms II* (`arXiv:2210.02280v1`, `main.tex`) — see
+modular forms II* (`arXiv:2210.02280v2`, `main.tex`) — see
 `Papers/arxiv_2210_02280/Errata2.lean` for Items 4--8:
 
 1. **Lemma 2.3** (`\label{m1:lemma:2022-917c}`, lines 295--332): `errata_lemma_2_3_counterexample`
@@ -38,7 +38,7 @@ modular forms II* (`arXiv:2210.02280v1`, `main.tex`) — see
 ## Source correspondence
 
 Corresponds to `README.md#formalization-notes` and `main.tex`
-(`arXiv:2210.02280v1`).
+(`arXiv:2210.02280v2`).
 
 ## Formalization Notes
 

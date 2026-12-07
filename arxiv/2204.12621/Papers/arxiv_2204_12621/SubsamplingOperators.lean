@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Block Operators and Iterated Kadison–Singer Subsampling (`lemma_subsample`)
 
 Formalization of the finite-dimensional block operator machinery and `lemma_subsample`
-from Section 4 of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`, `main.tex` L823--1026).
+from Section 4 of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`, `main.tex` L823--1026).
 
 ## Main declarations
 

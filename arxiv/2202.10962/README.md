@@ -1,5 +1,7 @@
 # Adaptive Cut Selection in Mixed-Integer Linear Programming (`arXiv:2202.10962v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory and cut-selection rules in *Adaptive Cut Selection
 in Mixed-Integer Linear Programming* by Mark Turner, Thorsten Koch, Felipe Serrano, and Michael
 Winkler (`arXiv:2202.10962v3`). All formalized theorems, lemmas, and corollaries are proved under

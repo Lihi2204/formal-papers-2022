@@ -38,7 +38,7 @@ import TauCeti.Analysis.Matrix.Normed
 This module formalizes under standard Lean axioms the matrix fractional-power theory and explicit
 \(2 \times 2\) and \(3 \times 3\) fractional matrix calculations from Section 3 of Flank D. M.
 Bezerra and Lucas A. Santos, *An extended version of the Cayley-Hamilton-Ziebur Theorem*
-(`arXiv:2210.01976v1`):
+(`arXiv:2210.01976v2`):
 
 1. **Positive-definite principal logarithm, fractional powers, and Balakrishnan integral**:
    defines `posDefLog` via unitary spectral diagonalization of a positive-definite complex matrix
@@ -46,7 +46,8 @@ Bezerra and Lucas A. Santos, *An extended version of the Cayley-Hamilton-Ziebur 
    the eigenvalues of `posDefLog hA` (inside `{z ∈ ℂ | -π < z.im ∧ z.im ≤ π}`), defines
    `posDefRpow hA α = NormedSpace.exp (α • posDefLog hA)`, proves `posDefRpow_eq_spectral`, and
    establishes Bochner integrability and `posDefRpow_eq_balakrishnan_integral` on `(0, ∞)` for
-   `α ∈ (0, 1)`.
+   `α ∈ (0, 1)`. (See `Papers.arxiv_2210_01976.PrincipalLog` for the general nonsingular principal
+   matrix logarithm `principalMatrixLog` and `matrixRpow`.)
 2. **Explicit \(2 \times 2\) fractional power formula and harmonic-oscillator matrix**:
    defines `skewSymmTwoMatrix a b c`, proves its complex characteristic polynomial factorization
    and principal-argument bounds for `b * c < 0`, defines `skewSymmTwoLog a b c`, proves
@@ -94,45 +95,45 @@ Bezerra and Lucas A. Santos, *An extended version of the Cayley-Hamilton-Ziebur 
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2210.01976v1`, Section 3 `\label{Sec03}`):
+`main.tex` (`arXiv:2210.01976v2`, Section 3):
 
-* Lines 374–378 (`A ^ α = e ^ {α log A}`) — `posDefLog`, `exp_posDefLog`,
+* Lines 377–381 (`A ^ α = e ^ {α log A}`) — `posDefLog`, `exp_posDefLog`,
   `im_eq_zero_of_isRoot_charpoly_posDefLog`, `im_mem_Ioc_pi_of_isRoot_charpoly_posDefLog`,
   `posDefRpow`, `posDefRpow_eq_spectral`.
-* `\label{eq:to-compute-fractional-powers}` (lines 379–381) —
+* Eq. (3.1) (lines 382–384) —
   `integrableOn_balakrishnan_posDef`, `posDefRpow_eq_balakrishnan_integral`.
-* `\label{FractPow2}` (lines 384–401) — `skewSymmTwoMatrix`,
+* Example 3.1, Eq. (3.2) (lines 387–404) — `skewSymmTwoMatrix`,
   `skewSymmTwoMatrix_eigenvalue_params`, `charpoly_skewSymmTwoMatrix_map_ofReal`,
   `skewSymmTwoLog`, `exp_skewSymmTwoLog`,
   `im_mem_Ioc_pi_of_isRoot_charpoly_skewSymmTwoLog`, `exp_smul_skewSymmTwoLog`.
-* `\label{EqFracPoASDjhjh}` and lines 415–430 — `harmonicMatrix`, `harmonicFracMatrix`,
+* Eq. (3.4) and lines 418–433 — `harmonicMatrix`, `harmonicFracMatrix`,
   `trace_harmonicFracMatrix`, `det_harmonicFracMatrix`, `exp_smul_skewSymmTwoLog_harmonic`.
-* Lines 455–460 — `thirdOrderMatrix`.
-* `\label{defk}` (line 474) — `kCoeff`, `kCoeff_def`, `kCoeff_zero_first`, `kCoeff_one_first`,
+* Lines 458–463 — `thirdOrderMatrix`.
+* Line 477 — `kCoeff`, `kCoeff_def`, `kCoeff_zero_first`, `kCoeff_one_first`,
   `kCoeff_one_half`.
-* `\label{det}` (lines 479–483) — `signedCirculantKCoeff`, `det_signedCirculantKCoeff_eq_neg_one`,
+* Lines 481–486 — `signedCirculantKCoeff`, `det_signedCirculantKCoeff_eq_neg_one`,
   `det_signedCirculantKCoeff_ne_one`.
-* Line 486 — `sum_kCoeff_eq_one`.
-* `\label{k0}` (lines 490–494) — `kCoeff_sq_sub_mul`, `kCoeff_zero_sq_sub_mul`,
+* Line 488 — `sum_kCoeff_eq_one`.
+* Lines 492–496 — `kCoeff_sq_sub_mul`, `kCoeff_zero_sq_sub_mul`,
   `kCoeff_one_sq_sub_mul`, `kCoeff_two_sq_sub_mul`.
-* Lines 465–470 — `thirdOrderFracMatrix`, `trace_thirdOrderFracMatrix`,
+* Lines 468–473 — `thirdOrderFracMatrix`, `trace_thirdOrderFracMatrix`,
   `secondInvariant_thirdOrderFracMatrix`, `det_thirdOrderFracMatrix`, `thirdOrderFracMatrix_one`,
   `thirdOrderFracMatrix_one_third_cubed`, `printedThirdOrderFracMatrix`,
   `printedThirdOrderFracMatrix_cube_ne`.
 
 ## Formalization Notes
 
-1. **Determinant sign in `\label{det}` (lines 479–483)**: the displayed `3 × 3` signed circulant
+1. **Determinant sign in lines 481–486**: the displayed `3 × 3` signed circulant
    matrix of trigonometric coefficients `k_{α, j}` has determinant `-1` for all `α ∈ ℝ` rather
    than `1` (`det_signedCirculantKCoeff_eq_neg_one`, `det_signedCirculantKCoeff_ne_one`).
-2. **Off-diagonal exponents of `β` in lines 465–470**: the displayed off-diagonal exponents
+2. **Off-diagonal exponents of `β` in lines 468–473**: the displayed off-diagonal exponents
    `(α - 2) / 3`, `(α + 1) / 3`, `(α + 4) / 3`, `(α + 1) / 3` do not cube to `thirdOrderMatrix β`
    at `β = 8`, `α = 1 / 3` (`printedThirdOrderFracMatrix_cube_ne`); the similarity-conjugate
    exponents `(α + (i - j)) / 3` in `thirdOrderFracMatrix` repair this
    (`thirdOrderFracMatrix_one_third_cubed`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open MeasureTheory Polynomial Set

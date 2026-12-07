@@ -19,7 +19,7 @@ public import Mathlib.InformationTheory.Hamming
 # Automorphism Group and Strong Automorphism Group of the Sylvester Matrix
 
 This module formalizes Section 3.1 (lines 220–309) of Shi et al., "Self-dual Hadamard bent
-sequences" (`arXiv:2203.16439v1`), characterizing the extended affine transformations in
+sequences" (`arXiv:2203.16439v2`), characterizing the extended affine transformations in
 `hadamardAut (Matrix.sylvesterZMod2 m)` and `hadamardSAut (Matrix.sylvesterZMod2 m)`:
 
 1. **Extended affine transforms `T_{A,b,d,c}`**: `extAffineTransform`, `extAffineMatrix`,

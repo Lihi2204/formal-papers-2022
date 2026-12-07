@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R B Paris, "An asymptotic approximation for
-   the Riemann zeta function revisited", arXiv:2203.07863 (v1), https://arxiv.org/abs/2203.07863.
+   the Riemann zeta function revisited", arXiv:2203.07863 (v2), https://arxiv.org/abs/2203.07863.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2203_07863.TemmeAsymptotics
 # Explicit Correction Coefficients `d_{r,k}` and `D_k(m)` for `T_m(ω)`
 
 This module formalizes Section 3 of R. B. Paris, "An asymptotic approximation for the Riemann zeta
-function revisited" (`arXiv:2203.07863v1`, lines 177--252) under standard Lean axioms, building on
+function revisited" (`arXiv:2203.07863v2`, lines 177--252) under standard Lean axioms, building on
 `Papers.arxiv_2203_07863.TemmeAsymptotics`.
 
 1. **Coefficients `d_{r,k}(ω)` (`coeffD`)**: defines `coeffD r k ω` via `temmeAlpha` and the

@@ -24,7 +24,7 @@ $-\Delta u = f$ in $(0, 1)^d$, $u = g_2$ on $\partial(0, 1)^d$ at rate $O(m^{-1/
 `witness_main_estimates_unitSquare` (`Section 5.2`).
 
 See `Error_MRM_SINUMv0.tex` (`arXiv:2206.07474v1`, §§2.4, 4.3, 5.2)
-and `Papers/arxiv_2206_07474/README.md` (`## Formalization Notes`).
+and `README.md` (`## Formalization Notes`).
 -/
 
 open Bornology Filter MeasureTheory Metric ProbabilityTheory Real Set TauCeti TauCeti.PDE
@@ -501,7 +501,7 @@ private theorem main_dirichlet_error_estimate_weighted_box {d m n nBar : ℕ} (h
   exact ⟨(integral_mono_ae hφ_int hU_int (hae_pt.mono fun _ h ↦ h.1)).trans hU_bd,
     (integral_mono_ae hψ_int hU_int (hae_pt.mono fun _ h ↦ h.2)).trans hU_bd⟩
 
-/-- **Theorem 2.5 (`\label{theorem:main_D}`, scalar-bound class $V^m_{u^*_D} \times W^m_{u^*_D}$)**:
+/-- **Theorem 2.5 (scalar-bound class $V^m_{u^*_D} \times W^m_{u^*_D}$)**:
 under $\bar{n} \ge n / d^2$ and $u^*_D \in \mathcal{B}^4((0, 1)^d)$, any measurable empirical
 minimizer $(\hat{\phi}(s), \hat{\boldsymbol{\psi}}(s))$ over `scalarWeightBox` $\times$
 `vecWeightBox` satisfies
@@ -559,7 +559,7 @@ theorem main_dirichlet_error_estimate {d m n nBar : ℕ} (hd : 0 < d) (hm : 0 < 
       vecReQUClass_gradient_subset_vecReQUScalarBoundClass m hu)
     hθ_meas hΘ_meas hθ_mem hΘ_mem (by simpa only [hw] using hmin)
 
-/-- **Theorem 2.5 (`\label{theorem:main_D}`, gradient-class variant
+/-- **Theorem 2.5 (gradient-class variant
 $V^m_{u^*_D} \times W^m_{\nabla u^*_D}$)**. -/
 theorem main_dirichlet_error_estimate_gradClass {d m n nBar : ℕ} (hd : 0 < d) (hm : 0 < m)
     (hn : 0 < n) (hnBar : 0 < nBar) (hn_le : n ≤ d ^ 2 * nBar)
@@ -611,7 +611,7 @@ theorem main_dirichlet_error_estimate_gradClass {d m n nBar : ℕ} (hd : 0 < d) 
     hg₂_ae (fun j ↦ (barronNorm_coord_le_vecBarronNorm _ 3 (∇ u) j).trans hgu)
     (by rw [vecReQUClass_def]) hθ_meas hΘ_meas hθ_mem hΘ_mem (by simpa only [hw] using hmin)
 
-/-- **Theorem 2.5 (`\label{theorem:main_D}`, automatic $\mathcal{B}^4$ PDE data)**: when
+/-- **Theorem 2.5 (automatic $\mathcal{B}^4$ PDE data)**: when
 $f = -\Delta u$ and $g_2 = u$, both $L^\infty$ bounds follow automatically from
 `abs_neg_laplacian_le_barronNorm` and `abs_apply_le_barronNorm_of_mem_closure`. -/
 theorem main_dirichlet_error_estimate_of_barron_data {d m n nBar : ℕ} (hd : 0 < d) (hm : 0 < m)

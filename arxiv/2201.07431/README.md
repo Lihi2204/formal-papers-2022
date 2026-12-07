@@ -1,5 +1,7 @@
 # Some Identities and Properties on Degenerate Stirling Numbers (`arXiv:2201.07431v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, generating-function expansions, lemmas, and
 theorems in *"Some identities and properties on degenerate Stirling numbers"* by Taekyun Kim and
 Dae San Kim (`arXiv:2201.07431v1`).

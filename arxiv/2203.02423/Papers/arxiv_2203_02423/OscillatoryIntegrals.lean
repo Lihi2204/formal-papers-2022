@@ -1,4 +1,5 @@
 module
+
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Gross, Tyler L. Kelly, Ran J. Tessler,
    "Mirror Symmetry for open r-spin invariants", arXiv:2203.02423,
@@ -9,679 +10,143 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Polynomial.Derivative
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.RingTheory.MvPowerSeries.Basic
+public import Papers.arxiv_2203_02423.SteepestDescentCycles
 
-import Mathlib.Algebra.Field.GeomSum
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
-# Oscillatory Integrals, Dual Cycles, and Flat Coordinates for Fermat Potentials
+# Product Oscillatory Integrals, Primitive Forms, and Flat Coordinates
 
-This module formalizes the second half of Section 2 and Section 3 of Gross, Kelly, and Tessler
+This module builds on `SteepestDescentCycles` to formalize product-cycle oscillatory integrals,
+primitive forms, flat coordinates, and the quartic unfolding (`Eq. (2.11)–(2.12)`, `Definition 3.1`,
+`Example 3.3`) of Gross, Kelly, and Tessler, *Mirror Symmetry for open $r$-spin invariants*
 (`arXiv:2203.02423v1`), under standard Lean axioms:
 
-1. **Branch choice and ray oscillatory integrals (`Example 2.3`)**:
-   - `IsArgBranch` and `rpowBranch` fixing a branch of `arg ℏ` and `ℏ ^ ((k + 1) / r)`.
-   - The steepest-descent rays `rayParam`, `rayDeriv`, and Bochner integrals `rayOscIntegral`
-     evaluated in closed form via Euler's Gamma function (`rayOscIntegral_eq_gamma`).
-2. **Dual basis cycles `Ξ_j^r` and duality pairing (`Eq. (2.6)–(2.8)`)**:
-   - Wedge differences `diffRayOscIntegral`, primitive `r`-th root of unity `fermatZeta`, inverse
-     Vandermonde/Fourier coefficients `fermatCycleCoeff`, and `dualCycleOscIntegral`.
-   - Exact Kronecker delta duality `dualCycleOscIntegral_monomial` on `0 ≤ j, k ≤ r - 2`.
-3. **Twisted de Rham integration by parts (`Lemma 2.4`)**:
-   - Vanishing on twisted de Rham coboundaries `dualCycleOscIntegral_twistedDiff_eq_zero` and
-     the shift formulas `dualCycleOscIntegral_pow_mul_add` and
-     `dualCycleOscIntegral_pow_mul_add_gamma`.
-4. **Product cycles, primitive forms, flat coordinates, and the quartic unfolding
-   (`Eq. (2.11)–(2.12)`, `Definition 3.1`, `Example 3.3`)**:
-   - Product-cycle duality `prodDualCycleOscIntegral_monomial`.
-   - Formal power-series oscillatory integral expansion `oscIntegral1DCoeff`, `IsPrimitiveForm1D`,
-     and `flatCoord1D`.
-   - Verification for the quartic Landau–Ginzburg unfolding `W = x^4 + y_2 x^2 + y_1 x + y_0`
-     (`flatCoord1D_quarticPerturbY_*`) and its flat-coordinate form
-     `W_t = x^4 + t_2 x^2 + t_1 x + t_0 + t_2^2 / 8` (`flatCoord1D_quarticPerturbT`).
+1. **Product cycles (`Eq. (2.11)–(2.12)`)**:
+   - Genuine `n`-fold Bochner oscillatory integrals `prodRayOscIntegral`, `prodDiffRayOscIntegral`,
+     and `prodDualCycleOscIntegral` over `(0, ∞)^n`, with Fubini factorization
+     `prodDualCycleOscIntegral_eq_prod` and duality pairing `prodDualCycleOscIntegral_monomial`.
+2. **Primitive forms and flat coordinates (`Definition 3.1`)**:
+   - General `n`-dimensional formal power-series oscillatory integral expansion `oscIntegralCoeff`,
+     `IsPrimitiveForm`, and `flatCoord`, together with exactness of the `m ≤ |α|` cutoff
+     `oscIntegralCoeff_eq_sum_of_le` for deformations with zero constant term in `y`.
+   - 1-dimensional specializations `oscIntegral1DCoeff`, `IsPrimitiveForm1D`, and `flatCoord1D`,
+     and equivalence theorems `oscIntegralCoeff_fin_one`, `isPrimitiveForm_fin_one_iff`,
+     `flatCoord_fin_one`.
+3. **Quartic unfolding (`Example 3.3`)**:
+   - Verification for `W = x^4 + y_2 x^2 + y_1 x + y_0` (`flatCoord1D_quarticPerturbY_*`) and its
+     flat-coordinate form `W_t = x^4 + t_2 x^2 + t_1 x + t_0 + t_2^2 / 8`
+     (`flatCoord1D_quarticPerturbT`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_02423
 
 open Complex MeasureTheory Set
 
-/-! ### 1. Branch of `arg ℏ` and Ray Oscillatory Integrals -/
+/-! ### Product Cycles, Primitive Forms, Flat Coordinates, and the Quartic Example -/
 
-/-- A choice of branch `theta : ℝ` for `arg ℏ` with `ℏ ≠ 0`. -/
-def IsArgBranch (ℏ : ℂ) (theta : ℝ) : Prop :=
-  ℏ ≠ 0 ∧ ℏ = (‖ℏ‖ : ℂ) * Complex.exp (Complex.I * theta)
+/-- The `n`-fold Bochner oscillatory integral
+`∫_{Ψ_{j_0} × ⋯ × Ψ_{j_{n-1}}} x^{μ'} e^{(∑ i, x_i^{r_i}) / ℏ} dx_0 ∧ ⋯ ∧ dx_{n-1}`
+parametrized over `(0, ∞)^n` with the product Lebesgue measure (`Eq. (2.11)`). -/
+@[expose] noncomputable def prodRayOscIntegral (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (j : Fin n → ℤ) (μ' : Fin n → ℕ) : ℂ :=
+  ∫ t : Fin n → ℝ,
+    (∏ i : Fin n, (rayParam theta (r i) (j i) (t i)) ^ (μ' i)) *
+      Complex.exp ((∑ i : Fin n, (rayParam theta (r i) (j i) (t i)) ^ (r i)) / ℏ) *
+      (∏ i : Fin n, rayDeriv theta (r i) (j i))
+    ∂(Measure.pi fun _ : Fin n => volume.restrict (Ioi (0 : ℝ)))
 
-/-- The fractional power `ℏ ^ ((k + 1) / r)` determined by the argument branch `theta`. -/
-noncomputable def rpowBranch (ℏ : ℂ) (theta : ℝ) (r k : ℕ) : ℂ :=
-  (‖ℏ‖ : ℂ) ^ (((k + 1 : ℂ)) / r) * Complex.exp (Complex.I * theta * ((k + 1 : ℝ)) / r)
-
-theorem rpowBranch_ne_zero {ℏ : ℂ} {theta : ℝ} {r : ℕ}
-    (hℏ : IsArgBranch ℏ theta) (k : ℕ) : rpowBranch ℏ theta r k ≠ 0 := by
-  have hnorm : (‖ℏ‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hℏ.1)
-  refine mul_ne_zero ?_ (Complex.exp_ne_zero _)
-  rw [Ne, Complex.cpow_eq_zero_iff, not_and]
-  intro h0
-  exact absurd h0 hnorm
-
-theorem rpowBranch_pow {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 1 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (k : ℕ) : (rpowBranch ℏ theta r k) ^ r = ℏ ^ (k + 1) := by
-  have hr0 : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hrc0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hcast : (((k + 1 : ℂ)) / r) = ((((k + 1 : ℝ)) / r : ℝ) : ℂ) := by push_cast; rfl
-  unfold rpowBranch
-  rw [mul_pow, hcast, ← Complex.ofReal_cpow (norm_nonneg ℏ), ← Complex.ofReal_pow,
-    ← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg ℏ), div_mul_cancel₀ _ hr0,
-    ← Complex.exp_nat_mul]
-  norm_cast
-  have hexp :
-      (r : ℂ) * (Complex.I * theta * ((k + 1 : ℕ) : ℂ) / r) =
-        ((k + 1 : ℕ) : ℂ) * (Complex.I * theta) := by
-    field_simp [hrc0]
-  rw [hexp, Complex.exp_nat_mul, Complex.ofReal_pow, ← mul_pow, ← hℏ.2]
-
-/-- Parametrization `t ↦ t * exp(i (π + theta + 2π j) / r)` of the steepest-descent ray `Ψ_j`. -/
-noncomputable def rayParam (theta : ℝ) (r : ℕ) (j : ℤ) (t : ℝ) : ℂ :=
-  (t : ℂ) * Complex.exp (Complex.I * (Real.pi + theta + 2 * Real.pi * j) / r)
-
-/-- Constant tangent direction `exp(i (π + theta + 2π j) / r)` along the ray `Ψ_j`. -/
-noncomputable def rayDeriv (theta : ℝ) (r : ℕ) (j : ℤ) : ℂ :=
-  Complex.exp (Complex.I * (Real.pi + theta + 2 * Real.pi * j) / r)
-
-/-- Oscillatory monomial integral `∫_{Ψ_j} x^k e^{x^r / ℏ} dx` along the ray `Ψ_j`. -/
-noncomputable def rayOscIntegral (ℏ : ℂ) (theta : ℝ) (r : ℕ) (j : ℤ) (k : ℕ) : ℂ :=
-  ∫ t in Ioi (0 : ℝ),
-    (rayParam theta r j t) ^ k * Complex.exp ((rayParam theta r j t) ^ r / ℏ) * rayDeriv theta r j
-
-private lemma rayDeriv_pow_r {theta : ℝ} {r : ℕ} (hr : 1 ≤ r) (j : ℤ) :
-    (rayDeriv theta r j) ^ r = -Complex.exp (Complex.I * theta) := by
-  have hrc0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  unfold rayDeriv
-  rw [← Complex.exp_nat_mul]
-  have harg :
-      (r : ℂ) * (Complex.I * (Real.pi + theta + 2 * Real.pi * j) / r) =
-        (Real.pi : ℂ) * Complex.I + Complex.I * theta + (j : ℂ) * (2 * Real.pi * Complex.I) := by
-    field_simp [hrc0]
-  rw [harg, Complex.exp_add, Complex.exp_add, Complex.exp_pi_mul_I,
-    Complex.exp_int_mul_two_pi_mul_I]
-  ring
-
-private lemma rayParam_pow_r_div {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 1 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (j : ℤ) (t : ℝ) :
-    (rayParam theta r j t) ^ r / ℏ = ((-‖ℏ‖⁻¹ * t ^ r : ℝ) : ℂ) := by
-  have hnorm0 : (‖ℏ‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hℏ.1)
-  have hexp0 : Complex.exp (Complex.I * theta) ≠ 0 := Complex.exp_ne_zero _
-  have hray : rayParam theta r j t = (t : ℂ) * rayDeriv theta r j := rfl
-  rw [hray, mul_pow, rayDeriv_pow_r hr j]
-  conv_lhs => rhs; rw [hℏ.2]
-  rw [Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_inv, Complex.ofReal_pow,
-    div_eq_iff (mul_ne_zero hnorm0 hexp0)]
-  calc
-    (t : ℂ) ^ r * -Complex.exp (Complex.I * theta) =
-      -((t : ℂ) ^ r * Complex.exp (Complex.I * theta) * ((‖ℏ‖ : ℂ) * (‖ℏ‖ : ℂ)⁻¹)) := by
-      rw [mul_inv_cancel₀ hnorm0, mul_one]
-      ring
-    _ = -(‖ℏ‖ : ℂ)⁻¹ * (t : ℂ) ^ r * ((‖ℏ‖ : ℂ) * Complex.exp (Complex.I * theta)) := by ring
-
-private lemma rayDeriv_pow_succ (theta : ℝ) (r : ℕ) (j : ℤ) (k : ℕ) :
-    (rayDeriv theta r j) ^ (k + 1) =
-      Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * j) * ((k + 1 : ℝ)) / r) *
-        Complex.exp (Complex.I * theta * ((k + 1 : ℝ)) / r) := by
-  unfold rayDeriv
-  rw [← Complex.exp_nat_mul, ← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
-/-- Evaluation of the ray oscillatory integral `∫_{Ψ_j} x^k e^{x^r / ℏ} dx` in terms of the Gamma
-function (`Example 2.3`). -/
-theorem rayOscIntegral_eq_gamma {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (j : ℤ) (k : ℕ) :
-    rayOscIntegral ℏ theta r j k =
-      (1 / (r : ℂ)) * Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * j) * ((k + 1 : ℝ)) / r) *
-        rpowBranch ℏ theta r k * Complex.Gamma (((k + 1 : ℝ)) / r) := by
-  have hr1 : 1 ≤ r := by omega
-  have hr_pos : (0 : ℝ) < r := Nat.cast_pos.mpr (by omega)
-  have hnorm_pos : 0 < ‖ℏ‖ := norm_pos_iff.mpr hℏ.1
-  let C₀ : ℂ :=
-    Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * j) * ((k + 1 : ℝ)) / r) *
-      Complex.exp (Complex.I * theta * ((k + 1 : ℝ)) / r)
-  have h_integrand :
-      (fun t : ℝ =>
-        (rayParam theta r j t) ^ k * Complex.exp ((rayParam theta r j t) ^ r / ℏ) *
-          rayDeriv theta r j) =
-      (fun t : ℝ => C₀ * Complex.ofRealCLM (t ^ k * Real.exp (-‖ℏ‖⁻¹ * t ^ r))) := by
+/-- Fubini factorization of the `n`-fold Bochner integral `prodRayOscIntegral` into the product of
+1-dimensional ray oscillatory integrals. -/
+theorem prodRayOscIntegral_eq_prod (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (j : Fin n → ℤ) (μ' : Fin n → ℕ) :
+    prodRayOscIntegral n r ℏ theta j μ' =
+      ∏ i : Fin n, rayOscIntegral ℏ theta (r i) (j i) (μ' i) := by
+  dsimp only [prodRayOscIntegral]
+  simp_rw [rayOscIntegral_def]
+  have hfun :
+      (fun t : Fin n → ℝ =>
+        (∏ i : Fin n, (rayParam theta (r i) (j i) (t i)) ^ (μ' i)) *
+          Complex.exp ((∑ i : Fin n, (rayParam theta (r i) (j i) (t i)) ^ (r i)) / ℏ) *
+          (∏ i : Fin n, rayDeriv theta (r i) (j i))) =
+      (fun t : Fin n → ℝ =>
+        ∏ i : Fin n,
+          ((rayParam theta (r i) (j i) (t i)) ^ (μ' i) *
+            Complex.exp ((rayParam theta (r i) (j i) (t i)) ^ (r i) / ℏ) *
+            rayDeriv theta (r i) (j i))) := by
     ext t
-    have hray : rayParam theta r j t = (t : ℂ) * rayDeriv theta r j := rfl
-    rw [rayParam_pow_r_div hr1 hℏ j t, ← Complex.ofReal_exp, hray, mul_pow]
-    have hmul :
-        ((t : ℂ) ^ k * (rayDeriv theta r j) ^ k) *
-            ((Real.exp (-‖ℏ‖⁻¹ * t ^ r) : ℝ) : ℂ) * rayDeriv theta r j =
-          (rayDeriv theta r j) ^ (k + 1) *
-            Complex.ofRealCLM (t ^ k * Real.exp (-‖ℏ‖⁻¹ * t ^ r)) := by
-      change ((t : ℂ) ^ k * (rayDeriv theta r j) ^ k) *
-          ((Real.exp (-‖ℏ‖⁻¹ * t ^ r) : ℝ) : ℂ) * rayDeriv theta r j =
-        (rayDeriv theta r j) ^ (k + 1) * (((t ^ k * Real.exp (-‖ℏ‖⁻¹ * t ^ r) : ℝ) : ℂ))
-      rw [pow_succ]
-      push_cast
-      ring
-    rw [hmul, rayDeriv_pow_succ]
-  have h_eqOn :
-      EqOn (fun t : ℝ => t ^ k * Real.exp (-‖ℏ‖⁻¹ * t ^ r))
-        (fun t : ℝ => t ^ (k : ℝ) * Real.exp (-‖ℏ‖⁻¹ * t ^ (r : ℝ))) (Ioi (0 : ℝ)) := by
-    intro t _
-    dsimp only
-    rw [Real.rpow_natCast, Real.rpow_natCast]
-  have h_int_real :
-      (∫ t : ℝ in Ioi (0 : ℝ), t ^ k * Real.exp (-‖ℏ‖⁻¹ * t ^ r)) =
-        ‖ℏ‖ ^ (((k + 1 : ℝ)) / (r : ℝ)) * (1 / (r : ℝ)) *
-          Real.Gamma (((k + 1 : ℝ)) / (r : ℝ)) := by
-    rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioi h_eqOn,
-      _root_.integral_rpow_mul_exp_neg_mul_rpow hr_pos (by linarith [Nat.cast_nonneg (α := ℝ) k])
-        (inv_pos.mpr hnorm_pos)]
-    have hpow :
-        (‖ℏ‖⁻¹) ^ (-((k : ℝ) + 1) / (r : ℝ)) = ‖ℏ‖ ^ (((k + 1 : ℝ)) / (r : ℝ)) := by
-      have hneg : -((k : ℝ) + 1) / (r : ℝ) = -(((k + 1 : ℝ)) / (r : ℝ)) := by ring
-      rw [hneg, Real.inv_rpow hnorm_pos.le, Real.rpow_neg hnorm_pos.le, inv_inv]
-    rw [hpow]
-  have h_intble :
-      Integrable (fun t : ℝ => t ^ k * Real.exp (-‖ℏ‖⁻¹ * t ^ r))
-        (volume.restrict (Ioi (0 : ℝ))) := by
-    by_contra hni
-    rw [MeasureTheory.integral_undef hni] at h_int_real
-    have hgamma_pos : 0 < Real.Gamma (((k + 1 : ℝ)) / (r : ℝ)) :=
-      Real.Gamma_pos_of_pos (div_pos (Nat.cast_add_one_pos k) hr_pos)
-    have hrhs_ne :
-        ‖ℏ‖ ^ (((k + 1 : ℝ)) / (r : ℝ)) * (1 / (r : ℝ)) *
-          Real.Gamma (((k + 1 : ℝ)) / (r : ℝ)) ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (Real.rpow_pos_of_pos hnorm_pos _).ne'
-        (one_div_pos.mpr hr_pos).ne') hgamma_pos.ne'
-    exact hrhs_ne h_int_real.symm
-  unfold rayOscIntegral
-  rw [h_integrand, MeasureTheory.integral_const_mul, Complex.ofRealCLM.integral_comp_comm h_intble]
-  change C₀ * ((∫ t : ℝ in Ioi (0 : ℝ), t ^ k * Real.exp (-‖ℏ‖⁻¹ * t ^ r) : ℝ) : ℂ) = _
-  rw [h_int_real]
-  push_cast
-  rw [Complex.ofReal_cpow hnorm_pos.le, ← Complex.Gamma_ofReal]
-  push_cast
-  dsimp only [C₀, rpowBranch]
-  push_cast
-  ring
+    rw [Finset.sum_div, Complex.exp_sum, Finset.prod_mul_distrib, Finset.prod_mul_distrib]
+  rw [hfun]
+  exact MeasureTheory.integral_fin_nat_prod_eq_prod
+    (μ := fun _ : Fin n => volume.restrict (Ioi (0 : ℝ)))
+    (fun i u =>
+      (rayParam theta (r i) (j i) u) ^ (μ' i) *
+        Complex.exp ((rayParam theta (r i) (j i) u) ^ (r i) / ℏ) *
+        rayDeriv theta (r i) (j i))
 
-/-! ### 2. Dual Basis Cycles `Ξ_j^r` and Duality Pairing -/
+/-- Oscillatory integral along the product of wedge differences `∏ i, (Ψ_{m_i + 1} - Ψ_{m_i})`,
+defined as the signed combination of `n`-fold Bochner integrals `prodRayOscIntegral`. -/
+@[expose] noncomputable def prodDiffRayOscIntegral (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (m : Fin n → ℤ) (μ' : Fin n → ℕ) : ℂ :=
+  ∑ ε : Fin n → Fin 2,
+    (∏ i : Fin n, if ε i = 1 then (1 : ℂ) else -1) *
+      prodRayOscIntegral n r ℏ theta (fun i => m i + (ε i : ℤ)) μ'
 
-/-- Difference of ray oscillatory integrals `∫_{Ψ_{j+1} - Ψ_j} x^k e^{x^r / ℏ} dx`. -/
-noncomputable def diffRayOscIntegral (ℏ : ℂ) (theta : ℝ) (r : ℕ) (j : ℤ) (k : ℕ) : ℂ :=
-  rayOscIntegral ℏ theta r (j + 1) k - rayOscIntegral ℏ theta r j k
-
-/-- Primitive `r`-th root of unity `ζ = exp(2π i / r)`. -/
-noncomputable def fermatZeta (r : ℕ) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I / r)
-
-/-- Inverse-matrix coefficient `(A⁻¹)_{jm}` defining `Ξ_j^r` as a linear combination of
-`Ψ_{m+1} - Ψ_m` (`Eq. (2.8)`). -/
-noncomputable def fermatCycleCoeff (ℏ : ℂ) (theta : ℝ) (r j m : ℕ) : ℂ :=
-  ((fermatZeta r) ^ (-((m : ℤ) * (j + 1 : ℤ))) - (fermatZeta r) ^ (j + 1)) /
-    (Complex.exp (Complex.I * Real.pi * ((j + 1 : ℝ)) / r) * rpowBranch ℏ theta r j *
-      Complex.Gamma (((j + 1 : ℝ)) / r) * ((fermatZeta r) ^ (j + 1) - 1))
-
-/-- Oscillatory integral `∫_{Ξ_j^r} x^k e^{x^r / ℏ} dx` along the `j`-th dual cycle `Ξ_j^r`. -/
-noncomputable def dualCycleOscIntegral (ℏ : ℂ) (theta : ℝ) (r j k : ℕ) : ℂ :=
-  ∑ m ∈ Finset.range (r - 1), fermatCycleCoeff ℏ theta r j m * diffRayOscIntegral ℏ theta r m k
-
-private lemma fermatZeta_isPrimitiveRoot {r : ℕ} (hr : 2 ≤ r) :
-    IsPrimitiveRoot (fermatZeta r) r := by
-  simpa [fermatZeta] using Complex.isPrimitiveRoot_exp r (by omega)
-
-private lemma fermatZeta_ne_zero (r : ℕ) : fermatZeta r ≠ 0 :=
-  Complex.exp_ne_zero _
-
-private lemma fermatZeta_pow_nat (r : ℕ) (n : ℕ) :
-    (fermatZeta r) ^ n = Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) / r) := by
-  unfold fermatZeta
-  rw [← Complex.exp_nat_mul]
-  congr 1
-  ring
-
-private lemma fermatZeta_pow_int (r : ℕ) (z : ℤ) :
-    (fermatZeta r) ^ z = Complex.exp (2 * Real.pi * Complex.I * (z : ℂ) / r) := by
-  unfold fermatZeta
-  rw [← Complex.exp_int_mul]
-  congr 1
-  ring
-
-private noncomputable def fermatDiagFactor (ℏ : ℂ) (theta : ℝ) (r k : ℕ) : ℂ :=
-  Complex.exp (Complex.I * Real.pi * ((k + 1 : ℝ)) / r) * rpowBranch ℏ theta r k *
-    Complex.Gamma (((k + 1 : ℝ)) / r) * ((fermatZeta r) ^ (k + 1) - 1)
-
-private lemma fermatDiagFactor_ne_zero {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) {j : ℕ} (hj : j < r - 1) :
-    fermatDiagFactor ℏ theta r j ≠ 0 := by
-  unfold fermatDiagFactor
-  refine mul_ne_zero (mul_ne_zero (mul_ne_zero (Complex.exp_ne_zero _)
-    (rpowBranch_ne_zero hℏ j)) ?_) ?_
-  · have hpos : (0 : ℝ) < ((j + 1 : ℝ)) / r := by positivity
-    have hcast : (((j + 1 : ℝ)) / r : ℂ) = ((((j + 1 : ℝ)) / r : ℝ) : ℂ) := by push_cast; rfl
-    rw [hcast, Complex.Gamma_ofReal, Complex.ofReal_ne_zero]
-    exact (Real.Gamma_pos_of_pos hpos).ne'
-  · have hprim := fermatZeta_isPrimitiveRoot hr
-    exact sub_ne_zero.mpr (hprim.pow_ne_one_of_pos_of_lt (by omega) (by omega))
-
-private lemma diffRayOscIntegral_eq {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (m : ℤ) (k : ℕ) :
-    diffRayOscIntegral ℏ theta r m k =
-      (1 / (r : ℂ)) * fermatDiagFactor ℏ theta r k * (fermatZeta r) ^ (m * (k + 1 : ℤ)) := by
-  unfold diffRayOscIntegral
-  rw [rayOscIntegral_eq_gamma hr hℏ (m + 1) k, rayOscIntegral_eq_gamma hr hℏ m k]
-  have h1 :
-      Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * (m + 1 : ℤ)) * ((k + 1 : ℝ)) / r) =
-        Complex.exp (Complex.I * Real.pi * ((k + 1 : ℝ)) / r) *
-          ((fermatZeta r) ^ (m * (k + 1 : ℤ)) * (fermatZeta r) ^ (k + 1)) := by
-    rw [fermatZeta_pow_int, fermatZeta_pow_nat, ← Complex.exp_add, ← Complex.exp_add]
-    congr 1
-    push_cast
+/-- Product factorization of `prodDiffRayOscIntegral`. -/
+theorem prodDiffRayOscIntegral_eq_prod (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (m : Fin n → ℤ) (μ' : Fin n → ℕ) :
+    prodDiffRayOscIntegral n r ℏ theta m μ' =
+      ∏ i : Fin n, diffRayOscIntegral ℏ theta (r i) (m i) (μ' i) := by
+  dsimp only [prodDiffRayOscIntegral]
+  simp_rw [diffRayOscIntegral_def]
+  have hprod :
+      (∏ i : Fin n, (rayOscIntegral ℏ theta (r i) (m i + 1) (μ' i) -
+          rayOscIntegral ℏ theta (r i) (m i) (μ' i))) =
+      ∏ i : Fin n, ∑ e : Fin 2,
+        ((if e = 1 then (1 : ℂ) else -1) *
+          rayOscIntegral ℏ theta (r i) (m i + (e : ℤ)) (μ' i)) := by
+    refine Finset.prod_congr rfl fun i _ => ?_
+    rw [Fin.sum_univ_two]
+    simp only [Fin.isValue, Fin.val_zero, Fin.val_one]
+    have h01 : (0 : Fin 2) ≠ 1 := by decide
+    simp [h01]
     ring
-  have h2 :
-      Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * m) * ((k + 1 : ℝ)) / r) =
-        Complex.exp (Complex.I * Real.pi * ((k + 1 : ℝ)) / r) *
-          (fermatZeta r) ^ (m * (k + 1 : ℤ)) := by
-    rw [fermatZeta_pow_int, ← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-  rw [h1, h2]
-  dsimp only [fermatDiagFactor]
-  push_cast
-  ring
-
-private lemma fermatRoot_sum_range_sub_one {r : ℕ} (hr : 2 ≤ r) {j k : ℕ}
-    (hj : j < r - 1) (hk : k < r - 1) :
-    (∑ m ∈ Finset.range (r - 1),
-      ((fermatZeta r) ^ (-((m : ℤ) * (j + 1 : ℤ))) - (fermatZeta r) ^ (j + 1)) *
-        (fermatZeta r) ^ (m * (k + 1))) =
-      if j = k then (r : ℂ) else 0 := by
-  have hprim := fermatZeta_isPrimitiveRoot hr
-  have hζ0 : fermatZeta r ≠ 0 := fermatZeta_ne_zero r
-  have hζr_int : (fermatZeta r) ^ (r : ℤ) = 1 := by
-    rw [zpow_natCast]
-    exact hprim.pow_eq_one
-  have hlast :
-      ((fermatZeta r) ^ (-(((r - 1 : ℕ) : ℤ) * (j + 1 : ℤ))) - (fermatZeta r) ^ (j + 1)) *
-        (fermatZeta r) ^ ((r - 1) * (k + 1)) = 0 := by
-    have hexp :
-        -(((r - 1 : ℕ) : ℤ) * (j + 1 : ℤ)) =
-          (r : ℤ) * (-(j + 1 : ℤ)) + (j + 1 : ℤ) := by
-      have hr_sub : (((r - 1 : ℕ) : ℤ)) = (r : ℤ) - 1 := Int.ofNat_sub (by omega)
-      rw [hr_sub]
-      ring
-    rw [hexp, zpow_add₀ hζ0, zpow_mul, hζr_int, one_zpow, one_mul]
-    norm_cast
-    simp
-  have hsum_eq :
-      (∑ m ∈ Finset.range (r - 1),
-        ((fermatZeta r) ^ (-((m : ℤ) * (j + 1 : ℤ))) - (fermatZeta r) ^ (j + 1)) *
-          (fermatZeta r) ^ (m * (k + 1))) =
-      ∑ m ∈ Finset.range r,
-        ((fermatZeta r) ^ (-((m : ℤ) * (j + 1 : ℤ))) - (fermatZeta r) ^ (j + 1)) *
-          (fermatZeta r) ^ (m * (k + 1)) := by
-    have hr_eq : r = (r - 1) + 1 := by omega
-    conv_rhs => arg 1; rw [hr_eq]
-    rw [Finset.sum_range_succ, hlast, add_zero]
-  rw [hsum_eq]
-  simp_rw [sub_mul, Finset.sum_sub_distrib]
-  have hsecond :
-      (∑ m ∈ Finset.range r, (fermatZeta r) ^ (j + 1) * (fermatZeta r) ^ (m * (k + 1))) = 0 := by
-    have hfactor :
-        ∀ m : ℕ, (fermatZeta r) ^ (j + 1) * (fermatZeta r) ^ (m * (k + 1)) =
-          (fermatZeta r) ^ (j + 1) * ((fermatZeta r) ^ (k + 1)) ^ m := by
-      intro m
-      rw [← pow_mul, mul_comm (k + 1) m]
-    simp_rw [hfactor, ← Finset.mul_sum]
-    have hne1 : (fermatZeta r) ^ (k + 1) ≠ 1 :=
-      hprim.pow_ne_one_of_pos_of_lt (by omega) (by omega)
-    rw [geom_sum_eq hne1 r, ← pow_mul, mul_comm (k + 1) r, pow_mul, hprim.pow_eq_one,
-      one_pow, sub_self, zero_div, mul_zero]
-  rw [hsecond, sub_zero]
-  let w : ℂ := (fermatZeta r) ^ ((k + 1 : ℤ) - (j + 1 : ℤ))
-  have hfirst :
-      ∀ m : ℕ,
-        (fermatZeta r) ^ (-((m : ℤ) * (j + 1 : ℤ))) * (fermatZeta r) ^ (m * (k + 1)) =
-          w ^ m := by
-    intro m
-    dsimp only [w]
-    rw [← zpow_natCast (fermatZeta r) (m * (k + 1)), ← zpow_add₀ hζ0, ← zpow_natCast,
-      ← zpow_mul]
-    congr 1
-    push_cast
-    ring
-  simp_rw [hfirst]
-  split_ifs with hjk
-  · subst hjk
-    have hw1 : w = 1 := by simp [w]
-    simp [hw1]
-  · have hw_ne : w ≠ 1 := by
-      intro hw1
-      have hdiff_ne : j ≠ k := hjk
-      rcases lt_trichotomy j k with hlt | rfl | hgt
-      · have hne0 : k - j ≠ 0 := by omega
-        have hlt_r : k - j < r := by omega
-        have hpow_one : (fermatZeta r) ^ (k - j) = 1 := by
-          rw [← zpow_natCast]
-          have hcast : ((k - j : ℕ) : ℤ) = (k + 1 : ℤ) - (j + 1 : ℤ) := by omega
-          rw [hcast]
-          exact hw1
-        exact hprim.pow_ne_one_of_pos_of_lt hne0 hlt_r hpow_one
-      · exact hdiff_ne rfl
-      · have hne0 : j - k ≠ 0 := by omega
-        have hlt_r : j - k < r := by omega
-        have hpow_one : (fermatZeta r) ^ (j - k) = 1 := by
-          rw [← zpow_natCast]
-          have hcast : ((j - k : ℕ) : ℤ) = -((k + 1 : ℤ) - (j + 1 : ℤ)) := by omega
-          rw [hcast, zpow_neg]
-          change w⁻¹ = 1
-          rw [hw1, inv_one]
-        exact hprim.pow_ne_one_of_pos_of_lt hne0 hlt_r hpow_one
-    rw [geom_sum_eq hw_ne r]
-    have hwr : w ^ r = 1 := by
-      dsimp only [w]
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, hζr_int, one_zpow]
-    rw [hwr, sub_self, zero_div]
-
-/-- Duality pairing `∫_{Ξ_j^r} x^k e^{x^r / ℏ} dx = δ_{jk}` for `0 ≤ j, k ≤ r - 2`
-(`Example 2.3`, `Eq. (2.6)`). -/
-theorem dualCycleOscIntegral_monomial {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) {j k : ℕ} (hj : j < r - 1) (hk : k < r - 1) :
-    dualCycleOscIntegral ℏ theta r j k = if j = k then 1 else 0 := by
-  have hrc0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hCj0 : fermatDiagFactor ℏ theta r j ≠ 0 := fermatDiagFactor_ne_zero hr hℏ hj
-  unfold dualCycleOscIntegral
-  have hterm :
-      ∀ m : ℕ,
-        fermatCycleCoeff ℏ theta r j m * diffRayOscIntegral ℏ theta r m k =
-          ((1 / (r : ℂ)) * (fermatDiagFactor ℏ theta r k / fermatDiagFactor ℏ theta r j)) *
-            (((fermatZeta r) ^ (-((m : ℤ) * (j + 1 : ℤ))) - (fermatZeta r) ^ (j + 1)) *
-              (fermatZeta r) ^ (m * (k + 1))) := by
-    intro m
-    rw [diffRayOscIntegral_eq hr hℏ m k]
-    have hpow : (fermatZeta r) ^ ((m : ℤ) * (k + 1 : ℤ)) = (fermatZeta r) ^ (m * (k + 1)) := by
-      rw [← zpow_natCast]
-      congr 1
-    rw [hpow]
-    dsimp only [fermatCycleCoeff, fermatDiagFactor]
-    ring
-  simp_rw [hterm, ← Finset.mul_sum, fermatRoot_sum_range_sub_one hr hj hk]
-  split_ifs with hjk
-  · subst hjk
-    field_simp [hrc0, hCj0]
-  · simp
-
-/-! ### 3. Twisted de Rham Integration by Parts (`Lemma 2.4`) -/
-
-/-- Evaluation of the oscillatory integral `∫_{Ξ_d^r} p(x) e^{x^r / ℏ} dx` on a polynomial
-`p : Polynomial ℂ`. -/
-noncomputable def dualCycleOscIntegralPoly (ℏ : ℂ) (theta : ℝ) (r d : ℕ)
-    (p : Polynomial ℂ) : ℂ :=
-  p.sum fun k c => c * dualCycleOscIntegral ℏ theta r d k
-
-private lemma dualCycleOscIntegralPoly_add (ℏ : ℂ) (theta : ℝ) (r d : ℕ)
-    (p q : Polynomial ℂ) :
-    dualCycleOscIntegralPoly ℏ theta r d (p + q) =
-      dualCycleOscIntegralPoly ℏ theta r d p + dualCycleOscIntegralPoly ℏ theta r d q :=
-  Polynomial.sum_add_index _ _ _ (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)
-
-private lemma dualCycleOscIntegralPoly_monomial (ℏ : ℂ) (theta : ℝ) (r d k : ℕ) (c : ℂ) :
-    dualCycleOscIntegralPoly ℏ theta r d (Polynomial.monomial k c) =
-      c * dualCycleOscIntegral ℏ theta r d k := by
-  exact Polynomial.sum_monomial_index
-    (f := fun k c => c * dualCycleOscIntegral ℏ theta r d k) c (zero_mul _)
-
-private lemma rayOscIntegral_add_r {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (j : ℤ) (k : ℕ) :
-    rayOscIntegral ℏ theta r j (r + k) =
-      -ℏ * (((k + 1 : ℂ)) / r) * rayOscIntegral ℏ theta r j k := by
-  have hr_pos : (0 : ℝ) < r := Nat.cast_pos.mpr (by omega)
-  have hr_ne : (r : ℝ) ≠ 0 := hr_pos.ne'
-  have hrc0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hnorm_nonneg : 0 ≤ ‖ℏ‖ := norm_nonneg ℏ
-  rw [rayOscIntegral_eq_gamma hr hℏ j (r + k), rayOscIntegral_eq_gamma hr hℏ j k]
-  have hfrac : (((r + k : ℕ) + 1 : ℝ)) / r = (((k + 1 : ℝ)) / r) + 1 := by
-    push_cast
-    field_simp [hr_ne]
-    ring
-  have hfracC :
-      (((r + k : ℕ) + 1 : ℝ) : ℂ) / (r : ℂ) = (((k + 1 : ℝ) : ℂ) / (r : ℂ)) + 1 := by
-    push_cast
-    field_simp [hrc0]
-    ring
-  have hexp1 :
-      Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * j) * (((r + k : ℕ) + 1 : ℝ)) / r) =
-        -Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * j) * ((k + 1 : ℝ)) / r) := by
-    have harg :
-        Complex.I * (Real.pi + 2 * Real.pi * j) * (((r + k : ℕ) + 1 : ℝ)) / r =
-          (Real.pi : ℂ) * Complex.I + (j : ℂ) * (2 * Real.pi * Complex.I) +
-            Complex.I * (Real.pi + 2 * Real.pi * j) * ((k + 1 : ℝ)) / r := by
-      push_cast
-      field_simp [hrc0]
-      ring
-    rw [harg, Complex.exp_add, Complex.exp_add, Complex.exp_pi_mul_I,
-      Complex.exp_int_mul_two_pi_mul_I]
-    ring
-  have hrpow : rpowBranch ℏ theta r (r + k) = ℏ * rpowBranch ℏ theta r k := by
-    have hcast1 :
-        ((((r + k : ℕ) + 1 : ℂ)) / r) = (((((r + k : ℕ) + 1 : ℝ)) / r : ℝ) : ℂ) := by
-      push_cast; rfl
-    have hcast2 : (((k + 1 : ℂ)) / r) = ((((k + 1 : ℝ)) / r : ℝ) : ℂ) := by
-      push_cast; rfl
-    unfold rpowBranch
-    rw [hcast1, hcast2, ← Complex.ofReal_cpow hnorm_nonneg, hfrac,
-      Real.rpow_add_one (norm_ne_zero_iff.mpr hℏ.1), Complex.ofReal_mul,
-      Complex.ofReal_cpow hnorm_nonneg]
-    have hexp2 :
-        Complex.exp (Complex.I * theta * (((r + k : ℕ) + 1 : ℝ)) / r) =
-          Complex.exp (Complex.I * theta) *
-            Complex.exp (Complex.I * theta * ((k + 1 : ℝ)) / r) := by
-      rw [← Complex.exp_add]
-      congr 1
-      push_cast
-      field_simp [hrc0]
-      ring
-    rw [hexp2]
-    calc
-      ((‖ℏ‖ : ℂ) ^ ((((k + 1 : ℝ)) / r : ℝ) : ℂ) * (‖ℏ‖ : ℂ)) *
-          (Complex.exp (Complex.I * theta) *
-            Complex.exp (Complex.I * theta * ((k + 1 : ℝ)) / r)) =
-        ((‖ℏ‖ : ℂ) * Complex.exp (Complex.I * theta)) *
-          ((‖ℏ‖ : ℂ) ^ ((((k + 1 : ℝ)) / r : ℝ) : ℂ) *
-            Complex.exp (Complex.I * theta * ((k + 1 : ℝ)) / r)) := by ring
-      _ = ℏ *
-          ((‖ℏ‖ : ℂ) ^ ((((k + 1 : ℝ)) / r : ℝ) : ℂ) *
-            Complex.exp (Complex.I * theta * ((k + 1 : ℝ)) / r)) := by rw [← hℏ.2]
-  have hgamma :
-      Complex.Gamma ((((r + k : ℕ) + 1 : ℝ)) / r) =
-        (((k + 1 : ℂ)) / r) * Complex.Gamma (((k + 1 : ℝ)) / r) := by
-    have hz0 : (((k + 1 : ℝ) : ℂ) / (r : ℂ)) ≠ 0 := by
-      push_cast
-      exact div_ne_zero (Nat.cast_add_one_ne_zero k) hrc0
-    rw [hfracC, Complex.Gamma_add_one _ hz0]
-    push_cast
-    rfl
-  rw [hexp1, hrpow, hgamma]
-  ring
-
-private lemma diffRayOscIntegral_pred_r {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (m : ℤ) :
-    diffRayOscIntegral ℏ theta r m (r - 1) = 0 := by
-  have hr1 : 1 ≤ r := by omega
-  have hrc0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hr_subC : (((r - 1 : ℕ) : ℂ)) = (r : ℂ) - 1 := by
-    rw [Nat.cast_sub hr1]
-    norm_num
-  unfold diffRayOscIntegral
-  rw [rayOscIntegral_eq_gamma hr hℏ (m + 1) (r - 1), rayOscIntegral_eq_gamma hr hℏ m (r - 1)]
-  have hexp :
-      Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * (m + 1 : ℤ)) *
-        (((r - 1 : ℕ) + 1 : ℝ)) / r) =
-      Complex.exp (Complex.I * (Real.pi + 2 * Real.pi * m) *
-        (((r - 1 : ℕ) + 1 : ℝ)) / r) := by
-    have ha :
-        Complex.I * (Real.pi + 2 * Real.pi * (m + 1 : ℤ)) *
-            (((r - 1 : ℕ) + 1 : ℝ)) / r =
-          (Real.pi : ℂ) * Complex.I + ((m + 1 : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
-      push_cast
-      rw [hr_subC]
-      field_simp [hrc0]
-      ring
-    have hb :
-        Complex.I * (Real.pi + 2 * Real.pi * m) *
-            (((r - 1 : ℕ) + 1 : ℝ)) / r =
-          (Real.pi : ℂ) * Complex.I + (m : ℂ) * (2 * Real.pi * Complex.I) := by
-      push_cast
-      rw [hr_subC]
-      field_simp [hrc0]
-      ring
-    rw [ha, hb, Complex.exp_add, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I,
-      Complex.exp_int_mul_two_pi_mul_I]
-  rw [hexp, sub_self]
-
-private lemma dualCycleOscIntegral_add_r {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (d k : ℕ) :
-    dualCycleOscIntegral ℏ theta r d (r + k) =
-      -ℏ * (((k + 1 : ℂ)) / r) * dualCycleOscIntegral ℏ theta r d k := by
-  unfold dualCycleOscIntegral diffRayOscIntegral
-  have hterm :
-      ∀ m : ℕ,
-        fermatCycleCoeff ℏ theta r d m *
-            (rayOscIntegral ℏ theta r ((m : ℤ) + 1) (r + k) -
-              rayOscIntegral ℏ theta r (m : ℤ) (r + k)) =
-          (-ℏ * (((k + 1 : ℂ)) / r)) *
-            (fermatCycleCoeff ℏ theta r d m *
-              (rayOscIntegral ℏ theta r ((m : ℤ) + 1) k -
-                rayOscIntegral ℏ theta r (m : ℤ) k)) := by
-    intro m
-    rw [rayOscIntegral_add_r hr hℏ ((m : ℤ) + 1) k, rayOscIntegral_add_r hr hℏ (m : ℤ) k]
-    ring
-  simp_rw [hterm, ← Finset.mul_sum]
-
-/-- Vanishing of `∫_{Ξ_d^r} (p'(x) + ℏ⁻¹ r x^{r-1} p(x)) e^{x^r / ℏ} dx` on twisted de Rham
-coboundaries (`Lemma 2.4`). -/
-theorem dualCycleOscIntegral_twistedDiff_eq_zero {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (d : ℕ) (p : Polynomial ℂ) :
-    dualCycleOscIntegralPoly ℏ theta r d
-      (Polynomial.derivative p +
-        Polynomial.C (ℏ⁻¹ * (r : ℂ)) * Polynomial.X ^ (r - 1) * p) = 0 := by
-  have hrc0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  induction p using Polynomial.induction_on' with
-  | add p q ihp ihq =>
-    have hlin :
-        Polynomial.derivative (p + q) +
-            Polynomial.C (ℏ⁻¹ * (r : ℂ)) * Polynomial.X ^ (r - 1) * (p + q) =
-          (Polynomial.derivative p + Polynomial.C (ℏ⁻¹ * (r : ℂ)) * Polynomial.X ^ (r - 1) * p) +
-            (Polynomial.derivative q +
-              Polynomial.C (ℏ⁻¹ * (r : ℂ)) * Polynomial.X ^ (r - 1) * q) := by
-      rw [Polynomial.derivative_add]
-      ring
-    rw [hlin, dualCycleOscIntegralPoly_add, ihp, ihq, add_zero]
-  | monomial m c =>
-    rw [Polynomial.derivative_monomial]
-    have hmul :
-        Polynomial.C (ℏ⁻¹ * (r : ℂ)) * Polynomial.X ^ (r - 1) * Polynomial.monomial m c =
-          Polynomial.monomial ((r - 1) + m) (c * (ℏ⁻¹ * (r : ℂ))) := by
-      rw [← Polynomial.C_mul_X_pow_eq_monomial, ← Polynomial.C_mul_X_pow_eq_monomial]
-      simp only [Polynomial.C_mul, pow_add]
-      ring
-    rw [hmul, dualCycleOscIntegralPoly_add, dualCycleOscIntegralPoly_monomial,
-      dualCycleOscIntegralPoly_monomial]
-    rcases m with _ | k
-    · have h0 : dualCycleOscIntegral ℏ theta r d (r - 1) = 0 := by
-        unfold dualCycleOscIntegral
-        simp [diffRayOscIntegral_pred_r hr hℏ]
-      simp [h0]
-    · have hexp : (r - 1) + (k + 1) = r + k := by omega
-      rw [Nat.add_sub_cancel, hexp, dualCycleOscIntegral_add_r hr hℏ d k]
-      push_cast
-      field_simp [hℏ.1, hrc0]
-      ring
-
-/-- Integration-by-parts reduction formula for `∫_{Ξ_d^r} x^{n r + k} e^{x^r / ℏ} dx`
-(`Lemma 2.4`, first equality). -/
-theorem dualCycleOscIntegral_pow_mul_add {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (d n k : ℕ) :
-    dualCycleOscIntegral ℏ theta r d (n * r + k) =
-      (-1 : ℂ) ^ n * ℏ ^ n *
-        (∏ i ∈ Finset.range n, ((i : ℂ) + ((k + 1 : ℂ) / r))) *
-        dualCycleOscIntegral ℏ theta r d k := by
-  have hrc0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hsplit : (n + 1) * r + k = r + (n * r + k) := by ring
-    rw [hsplit, dualCycleOscIntegral_add_r hr hℏ d (n * r + k), ih, Finset.prod_range_succ,
-      pow_succ, pow_succ]
-    have hfac :
-        (((n * r + k : ℕ) + 1 : ℂ) / r) = (n : ℂ) + ((k + 1 : ℂ) / r) := by
-      push_cast
-      field_simp [hrc0]
-      ring
-    rw [hfac]
-    ring
-
-private lemma gamma_add_nat_div {z : ℂ} (hgz0 : Complex.Gamma z ≠ 0)
-    (hz : ∀ n : ℕ, (n : ℂ) + z ≠ 0) (n : ℕ) :
-    Complex.Gamma ((n : ℂ) + z) / Complex.Gamma z = ∏ i ∈ Finset.range n, ((i : ℂ) + z) := by
-  induction n with
-  | zero => simp [div_self hgz0]
-  | succ n ih =>
-    have hsucc : ((n + 1 : ℕ) : ℂ) + z = ((n : ℂ) + z) + 1 := by
-      push_cast
-      ring
-    rw [hsucc, Complex.Gamma_add_one _ (hz n), mul_div_assoc, ih, Finset.prod_range_succ]
-    ring
-
-/-- Gamma-function form of integration by parts along `Ξ_d^r` (`Lemma 2.4`, second equality). -/
-theorem dualCycleOscIntegral_pow_mul_add_gamma {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
-    (hℏ : IsArgBranch ℏ theta) (d n k : ℕ) :
-    dualCycleOscIntegral ℏ theta r d (n * r + k) =
-      (-1 : ℂ) ^ n * ℏ ^ n *
-        (Complex.Gamma ((n : ℂ) + ((k + 1 : ℂ) / r)) / Complex.Gamma (((k + 1 : ℂ) / r))) *
-        dualCycleOscIntegral ℏ theta r d k := by
-  have hr_pos : (0 : ℝ) < r := Nat.cast_pos.mpr (by omega)
-  have hgz0 : Complex.Gamma (((k + 1 : ℂ) / r)) ≠ 0 := by
-    have hpos : (0 : ℝ) < ((k + 1 : ℝ)) / r := by positivity
-    have hcast : (((k + 1 : ℂ) / r)) = ((((k + 1 : ℝ)) / r : ℝ) : ℂ) := by push_cast; rfl
-    rw [hcast, Complex.Gamma_ofReal, Complex.ofReal_ne_zero]
-    exact (Real.Gamma_pos_of_pos hpos).ne'
-  have hz : ∀ m : ℕ, (m : ℂ) + ((k + 1 : ℂ) / r) ≠ 0 := by
-    intro m
-    have hpos : (0 : ℝ) < (m : ℝ) + ((k + 1 : ℝ)) / r := by positivity
-    have hcast : (m : ℂ) + ((k + 1 : ℂ) / r) = (((m : ℝ) + ((k + 1 : ℝ)) / r : ℝ) : ℂ) := by
-      push_cast
-      rfl
-    rw [hcast, Complex.ofReal_ne_zero]
-    exact hpos.ne'
-  rw [dualCycleOscIntegral_pow_mul_add hr hℏ d n k, gamma_add_nat_div hgz0 hz n]
-
-/-! ### 4. Product Cycles, Primitive Forms, Flat Coordinates, and the Quartic Example -/
+  rw [hprod, Fintype.prod_sum]
+  refine Finset.sum_congr rfl fun ε _ => ?_
+  rw [prodRayOscIntegral_eq_prod, ← Finset.prod_mul_distrib]
 
 /-- Oscillatory integral along the product cycle `Ξ_μ = Ξ_{μ_0}^{r_0} × ⋯ × Ξ_{μ_{n-1}}^{r_{n-1}}`
-(`Eq. (2.11)`). -/
-noncomputable def prodDualCycleOscIntegral (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+(`Eq. (2.11)`), defined via the `n`-fold Bochner integrals `prodDiffRayOscIntegral` (and hence
+`prodRayOscIntegral`). -/
+@[expose] noncomputable def prodDualCycleOscIntegral (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
     (μ μ' : Fin n → ℕ) : ℂ :=
-  ∏ i : Fin n, dualCycleOscIntegral ℏ theta (r i) (μ i) (μ' i)
+  ∑ m ∈ Fintype.piFinset (fun i : Fin n => Finset.range (r i - 1)),
+    (∏ i : Fin n, fermatCycleCoeff ℏ theta (r i) (μ i) (m i)) *
+      prodDiffRayOscIntegral n r ℏ theta (fun i => (m i : ℤ)) μ'
+
+/-- Fubini factorization theorem for `prodDualCycleOscIntegral` (`Eq. (2.11)–(2.12)`). -/
+theorem prodDualCycleOscIntegral_eq_prod (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (μ μ' : Fin n → ℕ) :
+    prodDualCycleOscIntegral n r ℏ theta μ μ' =
+      ∏ i : Fin n, dualCycleOscIntegral ℏ theta (r i) (μ i) (μ' i) := by
+  dsimp only [prodDualCycleOscIntegral]
+  simp_rw [dualCycleOscIntegral_def]
+  rw [Finset.prod_univ_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [prodDiffRayOscIntegral_eq_prod, ← Finset.prod_mul_distrib]
 
 /-- Product-cycle duality pairing `∫_{Ξ_μ} x^{μ'} e^{W_0 / ℏ} Ω = δ_{μ, μ'}` (`Eq. (2.12)`). -/
 theorem prodDualCycleOscIntegral_monomial {n : ℕ} {r : Fin n → ℕ}
     (hr : ∀ i, 2 ≤ r i) {ℏ : ℂ} {theta : ℝ} (hℏ : IsArgBranch ℏ theta)
     {μ μ' : Fin n → ℕ} (hμ : ∀ i, μ i < r i - 1) (hμ' : ∀ i, μ' i < r i - 1) :
     prodDualCycleOscIntegral n r ℏ theta μ μ' = if μ = μ' then 1 else 0 := by
-  unfold prodDualCycleOscIntegral
+  rw [prodDualCycleOscIntegral_eq_prod]
   split_ifs with h_eq
   · subst h_eq
     refine Finset.prod_eq_one fun i _ => ?_
@@ -692,9 +157,208 @@ theorem prodDualCycleOscIntegral_monomial {n : ℕ} {r : Fin n → ℕ}
     rw [dualCycleOscIntegral_monomial (hr i) hℏ (hμ i) (hμ' i),
       ite_eq_right_iff.mpr (fun h => absurd h hi)]
 
-/-- The formal power series coefficient `φ_{d, j}(y) ∈ ℂ[[y]]` of `ℏ^{-j}` in the oscillatory
-integral `∫_{Ξ_d} e^{(x^r + P(x, y)) / ℏ} f(x, y) dx`. -/
-noncomputable def oscIntegral1DCoeff {D : Type*} (ℏ : ℂ) (theta : ℝ) (r d : ℕ)
+private lemma mvPolynomial_pow_mul_coeff_eq_zero_of_sum_lt {D : Type*} {n : ℕ}
+    {P : MvPolynomial (Fin n) (MvPowerSeries D ℂ)}
+    (hconst : ∀ κ, MvPowerSeries.constantCoeff (P.coeff κ) = 0)
+    (f : MvPolynomial (Fin n) (MvPowerSeries D ℂ)) :
+    ∀ (m : ℕ) (κ : Fin n →₀ ℕ) {α : D →₀ ℕ}, α.sum (fun _ c => c) < m →
+      MvPowerSeries.coeff α ((P ^ m * f).coeff κ) = 0
+  | 0, _, _, hlt => by omega
+  | m + 1, κ, α, hlt => by
+    have hpow : P ^ (m + 1) * f = P * (P ^ m * f) := by ring
+    rw [hpow, MvPolynomial.coeff_mul, map_sum]
+    refine Finset.sum_eq_zero fun x _ => ?_
+    classical
+    rw [MvPowerSeries.coeff_mul]
+    refine Finset.sum_eq_zero fun y hy => ?_
+    have hy_sum : y.1 + y.2 = α := Finset.mem_antidiagonal.mp hy
+    by_cases hy1 : y.1 = 0
+    · rw [hy1, MvPowerSeries.coeff_zero_eq_constantCoeff, hconst x.1, zero_mul]
+    · have hy1_pos : 1 ≤ y.1.sum (fun _ c => c) := by
+        by_contra h0
+        have h0' : y.1.sum (fun _ c => c) = 0 := by omega
+        apply hy1
+        ext d
+        rw [Finsupp.coe_zero, Pi.zero_apply]
+        by_contra hd
+        have hmem : d ∈ y.1.support := Finsupp.mem_support_iff.mpr hd
+        have hle : y.1 d ≤ ∑ z ∈ y.1.support, y.1 z :=
+          Finset.single_le_sum (fun _ _ => Nat.zero_le _) hmem
+        change ∑ z ∈ y.1.support, y.1 z = 0 at h0'
+        omega
+      have hsum_add : α.sum (fun _ c => c) =
+          y.1.sum (fun _ c => c) + y.2.sum (fun _ c => c) := by
+        rw [← hy_sum]
+        exact Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
+      have hy2_lt : y.2.sum (fun _ c => c) < m := by omega
+      rw [mvPolynomial_pow_mul_coeff_eq_zero_of_sum_lt hconst f m x.2 hy2_lt, mul_zero]
+
+/-- The formal power series coefficient `φ_{μ, j}(y) ∈ ℂ[[y]]` of `ℏ^{-j}` in the
+`n`-dimensional oscillatory integral `∫_{Ξ_μ} e^{(∑ i, x_i^{r_i} + P(x, y)) / ℏ} f(x, y) Ω`
+(`Section 3`, `Definition 3.1`). For deformations `P` with zero constant term in `y`, the formal
+exponential `m`-sum terminates at `m ≤ |α|` (`oscIntegralCoeff_eq_sum_of_le`). -/
+@[expose] noncomputable def oscIntegralCoeff {D : Type*} (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (μ : Fin n → ℕ) (P f : MvPolynomial (Fin n) (MvPowerSeries D ℂ)) (j : ℤ) :
+    MvPowerSeries D ℂ :=
+  fun α =>
+    ∑ m ∈ Finset.range (α.sum (fun _ c => c) + 1),
+      ∑ κ ∈ (P ^ m * f).support,
+        if (∀ i : Fin n, κ i % r i = μ i % r i) ∧
+            (m : ℤ) - (∑ i : Fin n, (κ i / r i : ℕ) : ℤ) = j then
+          (MvPowerSeries.coeff α ((P ^ m * f).coeff κ) / (m.factorial : ℂ)) *
+            (prodDualCycleOscIntegral n r ℏ theta μ (fun i => κ i) /
+              ℏ ^ (∑ i : Fin n, κ i / r i))
+        else 0
+
+lemma oscIntegralCoeff_apply {D : Type*} (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (μ : Fin n → ℕ) (P f : MvPolynomial (Fin n) (MvPowerSeries D ℂ)) (j : ℤ)
+    (α : D →₀ ℕ) :
+    oscIntegralCoeff n r ℏ theta μ P f j α =
+      ∑ m ∈ Finset.range (α.sum (fun _ c => c) + 1),
+        ∑ κ ∈ (P ^ m * f).support,
+          if (∀ i : Fin n, κ i % r i = μ i % r i) ∧
+              (m : ℤ) - (∑ i : Fin n, (κ i / r i : ℕ) : ℤ) = j then
+            (MvPowerSeries.coeff α ((P ^ m * f).coeff κ) / (m.factorial : ℂ)) *
+              (prodDualCycleOscIntegral n r ℏ theta μ (fun i => κ i) /
+                ℏ ^ (∑ i : Fin n, κ i / r i))
+          else 0 :=
+  rfl
+
+/-- Exactness of the `m ≤ |α|` truncation in `oscIntegralCoeff`: when `P` has zero constant term in
+`y`, extending the `m`-sum to any `M ≥ |α| + 1` yields the identical value. -/
+theorem oscIntegralCoeff_eq_sum_of_le {D : Type*} {n : ℕ} (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (μ : Fin n → ℕ) {P f : MvPolynomial (Fin n) (MvPowerSeries D ℂ)}
+    (hconst : ∀ κ, MvPowerSeries.constantCoeff (P.coeff κ) = 0)
+    (j : ℤ) (α : D →₀ ℕ) {M : ℕ} (hM : α.sum (fun _ c => c) + 1 ≤ M) :
+    oscIntegralCoeff n r ℏ theta μ P f j α =
+      ∑ m ∈ Finset.range M,
+        ∑ κ ∈ (P ^ m * f).support,
+          if (∀ i : Fin n, κ i % r i = μ i % r i) ∧
+              (m : ℤ) - (∑ i : Fin n, (κ i / r i : ℕ) : ℤ) = j then
+            (MvPowerSeries.coeff α ((P ^ m * f).coeff κ) / (m.factorial : ℂ)) *
+              (prodDualCycleOscIntegral n r ℏ theta μ (fun i => κ i) /
+                ℏ ^ (∑ i : Fin n, κ i / r i))
+          else 0 := by
+  unfold oscIntegralCoeff
+  refine Finset.sum_subset (Finset.range_mono hM) fun m _ hm => ?_
+  rw [Finset.mem_range] at hm
+  have hlt : α.sum (fun _ c => c) < m := by omega
+  refine Finset.sum_eq_zero fun κ _ => ?_
+  split_ifs
+  · rw [mvPolynomial_pow_mul_coeff_eq_zero_of_sum_lt hconst f m κ hlt, zero_div, zero_mul]
+  · rfl
+
+/-- Criterion for `f(x, y) Ω` to be a primitive form for the `n`-dimensional Fermat deformation
+`W_0 + P = ∑ i, x_i^{r_i} + P(x, y)` (`Definition 3.1`), enforcing the formal-deformation condition
+that `P` has zero constant term in `y`. -/
+@[expose] def IsPrimitiveForm {D : Type*} (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (P f : MvPolynomial (Fin n) (MvPowerSeries D ℂ)) : Prop :=
+  (∀ κ, MvPowerSeries.constantCoeff (P.coeff κ) = 0) ∧
+    (∀ μ : Fin n → ℕ, (∀ i, μ i < r i - 1) →
+      ∀ j : ℤ, j < 0 → oscIntegralCoeff n r ℏ theta μ P f j = 0) ∧
+    (∀ μ : Fin n → ℕ, (∀ i, μ i < r i - 1) →
+      oscIntegralCoeff n r ℏ theta μ P f 0 = if μ = 0 then 1 else 0)
+
+/-- The `μ`-th flat coordinate `t_μ = φ_{μ, 1}(y)` (`Definition 3.1`). -/
+@[expose] noncomputable def flatCoord {D : Type*} (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (P f : MvPolynomial (Fin n) (MvPowerSeries D ℂ)) (μ : Fin n → ℕ) : MvPowerSeries D ℂ :=
+  oscIntegralCoeff n r ℏ theta μ P f 1
+
+lemma flatCoord_def {D : Type*} (n : ℕ) (r : Fin n → ℕ) (ℏ : ℂ) (theta : ℝ)
+    (P f : MvPolynomial (Fin n) (MvPowerSeries D ℂ)) (μ : Fin n → ℕ) :
+    flatCoord n r ℏ theta P f μ = oscIntegralCoeff n r ℏ theta μ P f 1 :=
+  rfl
+
+/-- Non-degenerate 2-dimensional witness that the standard volume form `dx_0 ∧ dx_1` is a
+primitive form for the undeformed cubic Fermat potential `x_0^3 + x_1^3` (`Definition 3.1`). -/
+theorem isPrimitiveForm_two_cubic :
+    IsPrimitiveForm (D := Empty) 2 (fun _ => 3) (-1 : ℂ) Real.pi 0 1 := by
+  refine ⟨fun κ => by simp, fun μ _ j hj => ?_, fun μ hμ => ?_⟩
+  · ext α
+    rw [MvPowerSeries.coeff_apply, oscIntegralCoeff_apply]
+    change _ = (0 : ℂ)
+    refine Finset.sum_eq_zero fun m _ => ?_
+    cases m with
+    | zero =>
+      rw [pow_zero, one_mul]
+      refine Finset.sum_eq_zero fun κ hκ => ?_
+      have hκ0 : κ = 0 := by
+        by_contra hne
+        rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_one,
+          ite_eq_right (Ne.symm hne)] at hκ
+        exact hκ rfl
+      subst hκ0
+      simp only [Nat.cast_zero, Finsupp.coe_zero, Pi.zero_apply, Nat.zero_div,
+        Finset.sum_const_zero, sub_self]
+      rw [ite_eq_right (fun h => by omega)]
+    | succ m =>
+      rw [zero_pow (Nat.succ_ne_zero m), zero_mul, MvPolynomial.support_zero, Finset.sum_empty]
+  · ext α
+    rw [MvPowerSeries.coeff_apply, oscIntegralCoeff_apply]
+    have h0_mem : 0 ∈ Finset.range (α.sum (fun _ c => c) + 1) :=
+      Finset.mem_range.mpr (Nat.succ_pos _)
+    rw [Finset.sum_eq_single 0 (fun m _ hm0 => by
+        rw [zero_pow hm0, zero_mul, MvPolynomial.support_zero, Finset.sum_empty])
+      (fun h => absurd h0_mem h)]
+    rw [pow_zero, one_mul]
+    have hsupp1 : (1 : MvPolynomial (Fin 2) (MvPowerSeries Empty ℂ)).support = {0} := by
+      ext κ
+      simp only [MvPolynomial.mem_support_iff, MvPolynomial.coeff_one, Finset.mem_singleton]
+      by_cases h0 : 0 = κ
+      · simp [h0]
+      · simp [h0, Ne.symm h0]
+    rw [hsupp1, Finset.sum_singleton, MvPolynomial.coeff_one, ite_eq_left rfl]
+    simp only [Nat.cast_zero, Finsupp.coe_zero, Pi.zero_apply, Nat.zero_div, Finset.sum_const_zero,
+      sub_self, pow_zero, div_one, Nat.factorial_zero, Nat.cast_one]
+    have hcond_iff : (∀ i : Fin 2, 0 % 3 = μ i % 3) ↔ μ = 0 := by
+      constructor
+      · intro h
+        ext i
+        have hi := h i
+        have hlt : μ i < 2 := hμ i
+        change μ i = 0
+        omega
+      · intro h i
+        subst h
+        rfl
+    by_cases hμ0 : μ = 0
+    · subst hμ0
+      rw [ite_eq_left ⟨fun _ => rfl, trivial⟩, ite_eq_left rfl,
+        prodDualCycleOscIntegral_monomial (fun _ => by omega) isArgBranch_neg_one hμ
+          (fun _ => by omega),
+        show (if (0 : Fin 2 → ℕ) = fun _ => 0 then (1 : ℂ) else 0) = 1 from ite_eq_left rfl,
+        mul_one]
+    · rw [ite_eq_right (fun h => hμ0 (hcond_iff.mp h.1)), ite_eq_right hμ0]
+      rfl
+
+/-- Canonical lift of a univariate polynomial `P : Polynomial R` to `MvPolynomial (Fin 1) R`. -/
+@[expose] noncomputable def polyToMv1 {R : Type*} [CommSemiring R] :
+    Polynomial R →ₐ[R] MvPolynomial (Fin 1) R :=
+  Polynomial.aeval (MvPolynomial.X 0)
+
+private lemma polyToMv1_coeff_single {R : Type*} [CommRing R] (P : Polynomial R) (k : ℕ) :
+    (polyToMv1 P).coeff (Finsupp.single 0 k) = P.coeff k := by
+  induction P using Polynomial.induction_on' with
+  | add p q hp hq =>
+    simp only [map_add, Polynomial.coeff_add, ← hp, ← hq]
+    exact congrArg (fun r => r (Finsupp.single 0 k))
+      (AddMonoidAlgebra.coeff_add (polyToMv1 p) (polyToMv1 q))
+  | monomial k' c =>
+    rw [polyToMv1, Polynomial.aeval_monomial, MvPolynomial.algebraMap_eq,
+      MvPolynomial.C_mul_X_pow_eq_monomial, MvPolynomial.coeff_monomial,
+      Polynomial.coeff_monomial]
+    by_cases h : k' = k
+    · subst h; simp
+    · simp [h]
+
+private lemma fin_one_finsupp_eq_single (κ : Fin 1 →₀ ℕ) :
+    κ = Finsupp.single 0 (κ 0) :=
+  Finsupp.ext fun i => by fin_cases i; simp
+
+/-- The formal power series coefficient `φ_{d, j}(y) ∈ ℂ[[y]]` of `ℏ^{-j}` in the 1-dimensional
+oscillatory integral `∫_{Ξ_d} e^{(x^r + P(x, y)) / ℏ} f(x, y) dx` (1D specialization of
+`oscIntegralCoeff`). -/
+@[expose] noncomputable def oscIntegral1DCoeff {D : Type*} (ℏ : ℂ) (theta : ℝ) (r d : ℕ)
     (P f : Polynomial (MvPowerSeries D ℂ)) (j : ℤ) : MvPowerSeries D ℂ :=
   fun α =>
     ∑ m ∈ Finset.range (α.sum (fun _ n => n) + 1),
@@ -727,15 +391,116 @@ lemma oscIntegral1DCoeff_apply {D : Type*} (ℏ : ℂ) (theta : ℝ) (r d : ℕ)
           else 0 :=
   rfl
 
+/-- Agreement of `oscIntegralCoeff` at `n = 1` with `oscIntegral1DCoeff`. -/
+theorem oscIntegralCoeff_fin_one {D : Type*} (ℏ : ℂ) (theta : ℝ) (r d : ℕ)
+    (P f : Polynomial (MvPowerSeries D ℂ)) (j : ℤ) :
+    oscIntegralCoeff 1 (fun _ => r) ℏ theta (fun _ => d) (polyToMv1 P) (polyToMv1 f) j =
+      oscIntegral1DCoeff ℏ theta r d P f j := by
+  ext α
+  rw [MvPowerSeries.coeff_apply, MvPowerSeries.coeff_apply]
+  unfold oscIntegralCoeff oscIntegral1DCoeff
+  refine Finset.sum_congr rfl fun m _ => ?_
+  have hmap_poly : polyToMv1 P ^ m * polyToMv1 f = polyToMv1 (P ^ m * f) := by
+    simp only [map_mul, map_pow]
+  rw [hmap_poly]
+  let g : ℕ → ℂ := fun k =>
+    if k % r = d % r ∧ (m : ℤ) - (k / r : ℕ) = j then
+      (MvPowerSeries.coeff α ((P ^ m * f).coeff k) / (m.factorial : ℂ)) *
+        (dualCycleOscIntegral ℏ theta r d k / ℏ ^ (k / r))
+    else 0
+  have hsupp : (polyToMv1 (P ^ m * f)).support ⊆
+      (Finset.range ((P ^ m * f).natDegree + 1)).image (Finsupp.single (0 : Fin 1)) := by
+    intro κ hκ
+    rw [MvPolynomial.mem_support_iff] at hκ
+    have hκ_eq := fin_one_finsupp_eq_single κ
+    rw [hκ_eq, polyToMv1_coeff_single] at hκ
+    have hlt : κ 0 < (P ^ m * f).natDegree + 1 :=
+      Nat.lt_succ_of_le (Polynomial.le_natDegree_of_ne_zero hκ)
+    exact Finset.mem_image.mpr ⟨κ 0, Finset.mem_range.mpr hlt, hκ_eq.symm⟩
+  have hinj : ∀ k₁ ∈ Finset.range ((P ^ m * f).natDegree + 1),
+      ∀ k₂ ∈ Finset.range ((P ^ m * f).natDegree + 1),
+      Finsupp.single (0 : Fin 1) k₁ = Finsupp.single (0 : Fin 1) k₂ → k₁ = k₂ :=
+    fun _ _ _ _ h => Finsupp.single_injective 0 h
+  have h1 :
+      ∑ κ ∈ (polyToMv1 (P ^ m * f)).support,
+        (if (∀ i : Fin 1, κ i % r = d % r) ∧
+            (m : ℤ) - (∑ i : Fin 1, (κ i / r : ℕ) : ℤ) = j then
+          (MvPowerSeries.coeff α ((polyToMv1 (P ^ m * f)).coeff κ) / (m.factorial : ℂ)) *
+            (prodDualCycleOscIntegral 1 (fun _ => r) ℏ theta (fun _ => d) (fun i => κ i) /
+              ℏ ^ (∑ i : Fin 1, κ i / r))
+        else 0) =
+      ∑ κ ∈ (polyToMv1 (P ^ m * f)).support, g (κ 0) := by
+    refine Finset.sum_congr rfl fun κ _ => ?_
+    have hκ_eq := fin_one_finsupp_eq_single κ
+    have hcoeff : (polyToMv1 (P ^ m * f)).coeff κ = (P ^ m * f).coeff (κ 0) := by
+      conv_lhs => rw [hκ_eq]
+      exact polyToMv1_coeff_single _ _
+    have hprod : prodDualCycleOscIntegral 1 (fun _ => r) ℏ theta (fun _ => d) (fun i => κ i) =
+        dualCycleOscIntegral ℏ theta r d (κ 0) := by
+      rw [prodDualCycleOscIntegral_eq_prod, Fin.prod_univ_one]
+    simp only [Fin.forall_fin_one, Fin.sum_univ_one, hcoeff, hprod, g]
+  rw [h1]
+  have h2 :
+      ∑ κ ∈ (polyToMv1 (P ^ m * f)).support, g (κ 0) =
+      ∑ κ ∈ (Finset.range ((P ^ m * f).natDegree + 1)).image (Finsupp.single (0 : Fin 1)),
+        g (κ 0) := by
+    refine Finset.sum_subset hsupp fun κ hκ_img hκ_not => ?_
+    obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hκ_img
+    have hc0 : (P ^ m * f).coeff k = 0 := by
+      by_contra hne
+      apply hκ_not
+      rw [MvPolynomial.mem_support_iff, polyToMv1_coeff_single]
+      exact hne
+    simp [g, hc0]
+  rw [h2, Finset.sum_image (fun k₁ hk₁ k₂ hk₂ h => hinj k₁ hk₁ k₂ hk₂ h)]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp [g]
+
 /-- Criterion for `f(x, y) dx` to be a primitive form for the 1-dimensional deformation `x^r + P`
-(`Definition 3.1`). -/
-def IsPrimitiveForm1D {D : Type*} (ℏ : ℂ) (theta : ℝ) (r : ℕ)
+(`Definition 3.1`), enforcing that `P` has zero constant term in `y`. -/
+@[expose] def IsPrimitiveForm1D {D : Type*} (ℏ : ℂ) (theta : ℝ) (r : ℕ)
     (P f : Polynomial (MvPowerSeries D ℂ)) : Prop :=
-  (∀ d < r - 1, ∀ j : ℤ, j < 0 → oscIntegral1DCoeff ℏ theta r d P f j = 0) ∧
+  (∀ k, MvPowerSeries.constantCoeff (P.coeff k) = 0) ∧
+    (∀ d < r - 1, ∀ j : ℤ, j < 0 → oscIntegral1DCoeff ℏ theta r d P f j = 0) ∧
     (∀ d < r - 1, oscIntegral1DCoeff ℏ theta r d P f 0 = if d = 0 then 1 else 0)
 
-/-- The `d`-th flat coordinate `t_d = φ_{d, 1}(y)` (`Definition 3.1`). -/
-noncomputable def flatCoord1D {D : Type*} (ℏ : ℂ) (theta : ℝ) (r : ℕ)
+/-- Equivalence between `IsPrimitiveForm` in dimension `n = 1` and `IsPrimitiveForm1D`. -/
+theorem isPrimitiveForm_fin_one_iff {D : Type*} (ℏ : ℂ) (theta : ℝ) (r : ℕ)
+    (P f : Polynomial (MvPowerSeries D ℂ)) :
+    IsPrimitiveForm 1 (fun _ => r) ℏ theta (polyToMv1 P) (polyToMv1 f) ↔
+      IsPrimitiveForm1D ℏ theta r P f := by
+  constructor
+  · rintro ⟨hconst, hneg, hzero⟩
+    refine ⟨fun k => ?_, fun d hd j hj => ?_, fun d hd => ?_⟩
+    · simpa [polyToMv1_coeff_single] using hconst (Finsupp.single 0 k)
+    · rw [← oscIntegralCoeff_fin_one]
+      exact hneg (fun _ => d) (fun _ => hd) j hj
+    · rw [← oscIntegralCoeff_fin_one]
+      have h := hzero (fun _ => d) (fun _ => hd)
+      have heq : ((fun _ : Fin 1 => d) = 0) ↔ d = 0 := by
+        constructor
+        · intro h0; exact congrFun h0 0
+        · intro hd0; subst hd0; rfl
+      simpa [heq] using h
+  · rintro ⟨hconst, hneg, hzero⟩
+    refine ⟨fun κ => ?_, fun μ hμ j hj => ?_, fun μ hμ => ?_⟩
+    · rw [fin_one_finsupp_eq_single κ, polyToMv1_coeff_single]
+      exact hconst (κ 0)
+    · have hμ_eq : μ = fun _ => μ 0 := by ext i; fin_cases i; rfl
+      rw [hμ_eq, oscIntegralCoeff_fin_one]
+      exact hneg (μ 0) (hμ 0) j hj
+    · have hμ_eq : μ = fun _ => μ 0 := by ext i; fin_cases i; rfl
+      rw [hμ_eq, oscIntegralCoeff_fin_one]
+      have h := hzero (μ 0) (hμ 0)
+      have heq : ((fun _ : Fin 1 => μ 0) = 0) ↔ μ 0 = 0 := by
+        constructor
+        · intro h0; exact congrFun h0 0
+        · intro hd0; rw [hd0]; rfl
+      simpa [heq] using h
+
+/-- The `d`-th flat coordinate `t_d = φ_{d, 1}(y)` (`Definition 3.1`, 1D specialization of
+`flatCoord`). -/
+@[expose] noncomputable def flatCoord1D {D : Type*} (ℏ : ℂ) (theta : ℝ) (r : ℕ)
     (P f : Polynomial (MvPowerSeries D ℂ)) (d : ℕ) : MvPowerSeries D ℂ :=
   oscIntegral1DCoeff ℏ theta r d P f 1
 
@@ -743,6 +508,13 @@ lemma flatCoord1D_def {D : Type*} (ℏ : ℂ) (theta : ℝ) (r : ℕ)
     (P f : Polynomial (MvPowerSeries D ℂ)) (d : ℕ) :
     flatCoord1D ℏ theta r P f d = oscIntegral1DCoeff ℏ theta r d P f 1 :=
   rfl
+
+/-- Agreement of `flatCoord` at `n = 1` with `flatCoord1D`. -/
+theorem flatCoord_fin_one {D : Type*} (ℏ : ℂ) (theta : ℝ) (r : ℕ)
+    (P f : Polynomial (MvPowerSeries D ℂ)) (d : ℕ) :
+    flatCoord 1 (fun _ => r) ℏ theta (polyToMv1 P) (polyToMv1 f) (fun _ => d) =
+      flatCoord1D ℏ theta r P f d :=
+  oscIntegralCoeff_fin_one ℏ theta r d P f 1
 
 private lemma finsupp_sum_eq_zero_imp_zero {D : Type*} {α : D →₀ ℕ}
     (h : α.sum (fun _ n => n) = 0) : α = 0 := by
@@ -765,9 +537,10 @@ private lemma quadraticPerturb_coeff_eq_zero_of_gt {D : Type*}
   linarith
 
 private lemma quadraticPerturb_isPrimitiveForm {D : Type*} {ℏ : ℂ} {theta : ℝ}
-    (hℏ : IsArgBranch ℏ theta) {P : Polynomial (MvPowerSeries D ℂ)} (hdeg : P.natDegree ≤ 2) :
+    (hℏ : IsArgBranch ℏ theta) {P : Polynomial (MvPowerSeries D ℂ)} (hdeg : P.natDegree ≤ 2)
+    (hconst : ∀ k, MvPowerSeries.constantCoeff (P.coeff k) = 0) :
     IsPrimitiveForm1D ℏ theta 4 P 1 := by
-  refine ⟨?_, ?_⟩
+  refine ⟨hconst, ?_, ?_⟩
   · intro d _ j hj
     ext α
     rw [MvPowerSeries.coeff_apply]
@@ -1039,14 +812,21 @@ private lemma quadraticPerturb_flatCoord_zero {D : Type*} {ℏ : ℂ} {theta : �
 
 /-- Universal unfolding perturbation `y_2 x^2 + y_1 x + y_0` of the quartic `W_0 = x^4`
 (`Example 3.3`). -/
-noncomputable def quarticPerturbY : Polynomial (MvPowerSeries (Fin 3) ℂ) :=
+@[expose] noncomputable def quarticPerturbY : Polynomial (MvPowerSeries (Fin 3) ℂ) :=
   Polynomial.C (MvPowerSeries.X 2) * Polynomial.X ^ 2 +
     Polynomial.C (MvPowerSeries.X 1) * Polynomial.X +
     Polynomial.C (MvPowerSeries.X 0)
 
+lemma quarticPerturbY_def :
+    quarticPerturbY =
+      Polynomial.C (MvPowerSeries.X 2) * Polynomial.X ^ 2 +
+        Polynomial.C (MvPowerSeries.X 1) * Polynomial.X +
+        Polynomial.C (MvPowerSeries.X 0) :=
+  rfl
+
 /-- Quartic unfolding rewritten in flat coordinates `t_2 x^2 + t_1 x + t_0 + t_2^2 / 8`
 (`Example 3.3`). -/
-noncomputable def quarticPerturbT : Polynomial (MvPowerSeries (Fin 3) ℂ) :=
+@[expose] noncomputable def quarticPerturbT : Polynomial (MvPowerSeries (Fin 3) ℂ) :=
   Polynomial.C (MvPowerSeries.X 2) * Polynomial.X ^ 2 +
     Polynomial.C (MvPowerSeries.X 1) * Polynomial.X +
     Polynomial.C (MvPowerSeries.X 0 + ((1 / 8 : ℂ) • (MvPowerSeries.X 2) ^ 2))
@@ -1107,7 +887,7 @@ private lemma quarticPerturbT_const (k : ℕ) :
 is already a primitive form (`Example 3.3`). -/
 theorem quarticPerturbY_isPrimitiveForm {ℏ : ℂ} {theta : ℝ} (hℏ : IsArgBranch ℏ theta) :
     IsPrimitiveForm1D ℏ theta 4 quarticPerturbY 1 :=
-  quadraticPerturb_isPrimitiveForm hℏ quarticPerturbY_natDegree_le
+  quadraticPerturb_isPrimitiveForm hℏ quarticPerturbY_natDegree_le quarticPerturbY_const
 
 /-- Zeroth flat coordinate `t_0 = y_0 - y_2^2 / 8` for the quartic unfolding (`Example 3.3`). -/
 theorem flatCoord1D_quarticPerturbY_zero {ℏ : ℂ} {theta : ℝ} (hℏ : IsArgBranch ℏ theta) :
@@ -1132,7 +912,7 @@ theorem flatCoord1D_quarticPerturbY_two {ℏ : ℂ} {theta : ℝ} (hℏ : IsArgB
 primitive form (`Example 3.3`). -/
 theorem quarticPerturbT_isPrimitiveForm {ℏ : ℂ} {theta : ℝ} (hℏ : IsArgBranch ℏ theta) :
     IsPrimitiveForm1D ℏ theta 4 quarticPerturbT 1 :=
-  quadraticPerturb_isPrimitiveForm hℏ quarticPerturbT_natDegree_le
+  quadraticPerturb_isPrimitiveForm hℏ quarticPerturbT_natDegree_le quarticPerturbT_const
 
 /-- Flat-coordinate expansion `∫_{Ξ_d} e^{W_t / ℏ} dx = δ_{0, d} + t_d ℏ^{-1} + O(ℏ^{-2})`
 for all `d ∈ {0, 1, 2}` (`Example 3.3`). -/

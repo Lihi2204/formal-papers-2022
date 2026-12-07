@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangfang Liu, Wanjie Tong, Yang Yang,
    Zhengfen Sun, Caili Guo, "Task-Oriented Image Semantic Communication Based on Rate-Distortion
-   Theory", arXiv:2201.10929 (v1), https://arxiv.org/abs/2201.10929. Original paper copyright
+   Theory", arXiv:2201.10929 (v3), https://arxiv.org/abs/2201.10929. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Statistics.Bayesian.NormalInverseGamma
 # Variational Loss Relaxation and Mutual Information Interpretation
 
 Formalization of Section IV-A, Section IV-B, and Section V-C of *Task-Oriented Image Semantic
-Communication Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`):
+Communication Based on Rate-Distortion Theory* (`arXiv:2201.10929v3`):
 1. Uniform additive quantization noise unbiasedness (`quantizer_noise_expectation_zero`,
    `quantizer_unbiased_integral`, `quantizer_rv_unbiased`), factorized Gaussian mixture bin
    probabilities and base-2 rate loss (`gmmBinProb_pos_and_le_one`,
@@ -45,7 +45,7 @@ Communication Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2201.10929v1`):
+In `main.tex` (`arXiv:2201.10929v3`):
 - Section IV-A (Eqs. (24)–(27), `main.tex:445–459`):
   `quantizer_noise_expectation_zero`, `quantizer_unbiased_integral`, `quantizer_rv_unbiased`,
   `integrable_gaussianMixturePDFReal`, `integral_gaussianMixturePDFReal_eq_one`,
@@ -64,7 +64,7 @@ In `main.tex` (`arXiv:2201.10929v1`):
 ## Formalization Notes
 
 See `Papers/arxiv_2201_10929/Errata.lean` and `README.md#formalization-notes` for compiled
-discrepancies in `arXiv:2201.10929v1` (repaired Eq. (25) Gaussian mixture density, repaired
+discrepancies in `arXiv:2201.10929v3` (repaired Eq. (25) Gaussian mixture density, repaired
 Eqs. (40)–(41) isotropic Gaussian decoder variance scaling, and repaired Eq. (44) CLUB contrastive
 subtraction sign).
 -/

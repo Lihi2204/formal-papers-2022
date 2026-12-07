@@ -26,9 +26,9 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 # Galilean Manifolds, Adapted Frames, and Canonical Volume Tensors
 
 This module recalls the shared differential-geometric infrastructure from
-`PaperLib.Geometry.Manifold.{FrameVolume,GalileanStructure,CarrollianStructure}` and proves the
-adapted-frame matrix rank identities (`\eqref{Galileimatrixh}`, `\eqref{Galileimatrixk}`) of
-Appendix A.1 of Fecko (2024).
+`PaperLib.Geometry.Manifold.{FrameVolume,GalileanStructure,CarrollianStructure}` (including the
+smoothness helpers `contMDiffAt_adjugate_diag` and `contMDiffAt_of_sq_eq_div`) and proves the
+adapted-frame matrix rank identities (Eq. (5), Eq. (8)) of Appendix A.1 of Fecko (2024).
 -/
 
 public section
@@ -375,7 +375,7 @@ theorem kTensor_smooth (x₀ : M) (b : Basis (Fin (n + 1)) ℝ E) (i j : Fin (n 
   DifferentialGeometry.GalileanManifold.kTensor_smooth G x₀ b i j
 
 /-- In any Galilean-adapted basis `(e₀, e₁, …, eₙ)`, the matrix of `h_x` has rank `n`
-(`\eqref{Galileimatrixh}`). -/
+(`Eq. (5)`). -/
 theorem h_matrix_rank {x : M} {e : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
     (he : IsGalileanAdaptedBasisAt G.xi G.h o x e) :
     Matrix.rank (Matrix.of fun a b : Fin (n + 1) ↦
@@ -398,7 +398,7 @@ theorem h_matrix_rank {x : M} {e : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
       fun k ↦ Fin.pred_succ k⟩
 
 /-- In any Galilean-adapted basis `(e₀, e₁, …, eₙ)`, the matrix of `k_x = (ξ ⊗ ξ)_x` has rank `1`
-(`\eqref{Galileimatrixk}`). -/
+(`Eq. (8)`). -/
 theorem kTensor_matrix_rank {x : M} {e : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
     (he : IsGalileanAdaptedBasisAt G.xi G.h o x e) :
     Matrix.rank (Matrix.of fun a b : Fin (n + 1) ↦ GalileanManifold.kTensor G x (e a) (e b)) =

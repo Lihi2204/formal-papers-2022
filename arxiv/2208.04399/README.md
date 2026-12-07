@@ -1,5 +1,7 @@
 # Geometric Structures in Pseudo-Random Graphs (`arXiv:2208.04399`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Geometric structures in pseudo-random graphs* by Thang Pham, Steven Senger,
 Michael Tait, and Vu Thi Huong Thu (`arXiv:2208.04399`).
 
@@ -172,7 +174,7 @@ the unconditional two-term bound for all odd $m \ge 5$.
 - **Title**: *Geometric structures in pseudo-random graphs*
 - **Author(s)**: Thang Pham, Steven Senger, Michael Tait, Vu Thi Huong Thu
 - **Copyright**: Copyright © 2024 Thang Pham, Steven Senger, Michael Tait, Vu Thi Huong Thu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.04399 (`arXiv:2208.04399`); DOI: https://doi.org/10.4153/s0008414x24000245; *Canadian Journal of Mathematics* (2024)
+- **Source**: https://arxiv.org/abs/2208.04399 (`arXiv:2208.04399v1`); DOI: https://doi.org/10.4153/s0008414x24000245; *Canadian Journal of Mathematics* (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

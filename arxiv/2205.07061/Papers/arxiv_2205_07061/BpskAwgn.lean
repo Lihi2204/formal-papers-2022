@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2205_07061.Discriminator
 
 Continuous-output non-vacuity witness instantiating the unsupervised MIND discriminator framework
 from Section 3 of Andrea M. Tonello and Nunzio A. Letizia, *MIND: Maximum
-Mutual Information Based Neural Decoder* (`arXiv:2205.07061v1`), for equiprobable BPSK
+Mutual Information Based Neural Decoder* (`arXiv:2205.07061v2`), for equiprobable BPSK
 transmission over a real additive white Gaussian noise (AWGN) channel under standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ transmission over a real additive white Gaussian noise (AWGN) channel under stan
 
 ## Source correspondence
 
-* `MIND.tex` (`arXiv:2205.07061v1`), Section 3:
+* `MIND.tex` (`arXiv:2205.07061v2`), Section 3:
   continuous-output instantiation of Lemma 1 and Eqs. (9) and
   `\eqref{eq:i-DMIE}` for equiprobable BPSK over real AWGN.
 

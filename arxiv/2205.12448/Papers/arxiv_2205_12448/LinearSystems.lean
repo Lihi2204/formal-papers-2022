@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Abdullah Naeem, Miroslav Pajic,
    "Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on
-   Continuous State Space", arXiv:2205.12448 (v1), https://arxiv.org/abs/2205.12448. Original
+   Continuous State Space", arXiv:2205.12448 (v2), https://arxiv.org/abs/2205.12448. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -94,7 +94,7 @@ with isotropic Gaussian innovations `ε_t ~ N(0, I_n)` on `EuclideanSpace ℝ (F
 
 ## Source correspondence
 
-* `l4dc2023-sample.tex` (`arXiv:2205.12448v1`), Section 2.4:
+* `l4dc2023-sample.tex` (`arXiv:2205.12448v2`), Section 2.4:
   - `\label{eq:LDS}`: `ldsKernel`, `ldsKernel_eq_multivariateGaussian`,
     `norm_pow_le_mul_pow_of_spectralRadius_lt`.
   - Uniform `T₁(1)` and exact Wasserstein contractivity:

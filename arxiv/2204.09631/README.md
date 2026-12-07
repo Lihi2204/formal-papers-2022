@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2204.09631v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, module system) formalization of the mathematical definitions, algorithms, subproblem optimality equivalences, convergence theorems, synthetic recourse examples, and statement-discrepancy counterexamples from Jingyi Wang and Cosmin G. Petra, *"An optimization algorithm for nonsmooth nonconvex problems with upper-$C^2$ objective"* (`arXiv:2204.09631v1`).
 
 ## Source & Attribution
@@ -14,9 +16,9 @@ Lean 4 (`v4.36.0`, module system) formalization of the mathematical definitions,
 
 ## Mathematical Scope
 
-All definitions, theorems, witnesses, and counterexamples live inside `namespace Papers.arxiv_2204_09631` and are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external axiomatized pillars. Every compiled mathematical definition, assumption, algorithm specification, lemma, proposition, theorem, and analytic example (Examples 1 and 2) from the active compiled source (`paper_new.tex`, terminating at `\end{document}` at line 85) is formalized on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`PaperLib.Optimization.*` and `TauCeti.Geometry.Convex.Cone.FiniteDuality`).
+All definitions, theorems, witnesses, and counterexamples live inside `namespace Papers.arxiv_2204_09631` and are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external axiomatized pillars. Every compiled mathematical definition, assumption, algorithm specification, lemma, proposition, theorem, and analytic example (Examples 1 and 2) from the active compiled source (`paper_new.tex`, terminating at `\end{document}` at line 85) is formalized on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`PaperLib.Optimization.*`, `PaperLib.Matrix.vecL1Norm`, and `TauCeti.Geometry.Convex.Cone.FiniteDuality`).
 
-Five Section 3 convergence claims (Lemma 3.7, Theorem 3.8, Lemma 3.14, Theorem 3.15, and Theorem 3.16) and the introductory remark claiming all $C^1$ functions are upper-$C^2$ (`Sections_journal/Introduction.tex`, line 79) do not hold verbatim under the stated hypotheses of `arXiv:2204.09631v1`. They are accompanied by compiling counterexamples (`Subdifferential.lean`, `Counterexamples.lean`, `StabilizationCounterexamples.lean`) and proved under repaired hypotheses ($C^2$ regularity, `BoxEqProblem.HasMixedTrialLICQ`, bounded multiplier/penalty regimes with accumulation-point `HasLICQ`, monotone convergence of penalty parameters instead of eventual constancy, and summation by parts on `activePenalty`, together with the permissive vs. strict restoration trigger analysis); see [Formalization Notes](#formalization-notes).
+Five Section 3 convergence claims (Lemma 3.7, Theorem 3.8, Lemma 3.14, Theorem 3.15, and Theorem 3.16) and the introductory remark claiming all $C^1$ functions are upper-$C^2$ (`Sections_journal/Introduction.tex`, line 79) do not hold verbatim under the stated hypotheses of `arXiv:2204.09631v1`. They are accompanied by compiling counterexamples (`Subdifferential.lean`, `Counterexamples.lean`, `StabilizationCounterexamples.lean`, `BundleSubproblem.lean`) and proved under repaired hypotheses ($C^{1+}$ regularity with locally Lipschitz derivative and $C^2$ corollaries, `BoxEqProblem.HasMixedTrialLICQ`, bounded multiplier/penalty regimes with accumulation-point `HasLICQ`, monotone convergence of penalty parameters instead of eventual constancy, and summation by parts on `activePenalty`, together with the permissive vs. strict restoration trigger analysis); see [Formalization Notes](#formalization-notes).
 
 Empirical and non-formalizable items remain outside the formal theorem scope:
 - Example 3: empirical smoothed SCACOPF numerical benchmark on ARPA-E Grid Optimization competition grid data (`Sections_journal/Examples.tex`, lines 135–165).
@@ -26,17 +28,16 @@ Empirical and non-formalizable items remain outside the formal theorem scope:
 
 ## Module Map
 
-- [`../arxiv-2204.09631.lean`](Papers/arxiv_2204_09631/): root umbrella re-exporting all 11 modules below.
-- [`Subdifferential.lean`](Papers/arxiv_2204_09631/Subdifferential.lean): lower/upper regular and general subdifferentials (Section 2), Clarke subdifferential equivalences under regularity, parametric lower-/upper-$C^k$ characterizations, quadratic inequalities, prox-regularity contrasts, and the cusp witness $x \mapsto -\|x\|$.
+- [`Subdifferential.lean`](Papers/arxiv_2204_09631/Subdifferential.lean): lower/upper regular and general subdifferentials (Section 2), Clarke subdifferential equivalences under regularity, parametric lower-/upper-$C^k$ characterizations, $C^{1+}$ (and $C^2$) weak-concavity sufficiency, quadratic inequalities, prox-regularity contrasts, the $C^1$ non-upper-$C^2$ witness `c1NotUpperC2Fn`, and the cusp witness $x \mapsto -\|x\|$.
 - [`ProblemCore.lean`](Papers/arxiv_2204_09631/ProblemCore.lean): Euclidean box geometry, normal cones, $\ell_1$ vector norm, `GeneralUpperC2Problem` (Section 1 composite problem), `BoxEqProblem` (Section 2 simplified box-equality problem), Clarke KKT optimality, calmness, and LICQ-to-KKT necessity.
-- [`BundleSubproblem.lean`](Papers/arxiv_2204_09631/BundleSubproblem.lean): `IsUpperC2OnBox` (Assumption 3.1), `HasBoundedConstraintHessian` (Assumption 3.2), quadratic bundle subproblem, existence/uniqueness, KKT equivalence, finite-step KKT termination, $\ell_1$ merit, line-search equivalence (Lemma 3.5), and `IsBundleRun` (Algorithm 1).
+- [`BundleSubproblem.lean`](Papers/arxiv_2204_09631/BundleSubproblem.lean): `IsUpperC2OnBox` (Assumption 3.1), `HasBoundedConstraintHessian` (Assumption 3.2), the $C^{1+}$ Taylor remainder relaxation (`abs_c_add_smul_sub_le_of_lipschitzOn_fderiv`), the literal feasible-point Assumption 3.2 counterexample (`exists_feasible_hessian_bound_zero_not_taylor`), quadratic bundle subproblem, existence/uniqueness, KKT equivalence, finite-step KKT termination, $\ell_1$ merit, line-search equivalence (Lemma 3.5), and `IsBundleRun` (Algorithm 1).
 - [`Problem.lean`](Papers/arxiv_2204_09631/Problem.lean): convenience re-export of `ProblemCore` and `BundleSubproblem`.
 - [`BundleConvergence.lean`](Papers/arxiv_2204_09631/BundleConvergence.lean): proximal stabilization (Lemma 3.3), halving line-search termination (Lemma 3.4), exact merit descent (Lemma 3.6), mixed trial-point LICQ (`HasMixedTrialLICQ`), summation-by-parts step vanishing, and repaired Lemma 3.7 and Theorem 3.8.
 - [`ConvexConstraintBundle.lean`](Papers/arxiv_2204_09631/ConvexConstraintBundle.lean): line-search-free bundle subproblem and Clarke KKT convergence under convex bounded constraints (Proposition 3.9) with a concrete 2D non-vacuity witness.
 - [`ConsistencyRestoration.lean`](Papers/arxiv_2204_09631/ConsistencyRestoration.lean): slack-variable and nonsmooth consistency-restoration subproblems, KKT equivalence, residual sign and active/violated set multiplier bounds (Lemma 3.10), penalty line search, and `IsCombinedBundleRun` (Algorithm 2).
 - [`ConsistencyConvergence.lean`](Papers/arxiv_2204_09631/ConsistencyConvergence.lean): restoration proximal stabilization (Lemma 3.11), penalty line-search termination (Lemma 3.12), merit descent (Lemma 3.13), summation by parts on `activePenalty`, and repaired Lemma 3.14, Theorem 3.15, and Theorem 3.16.
-- [`Examples.lean`](Papers/arxiv_2204_09631/Examples.lean): squared-distance recourse weak concavity (`sqDistToSet`) and full analytic verification of Examples 1 and 2, including unbounded second-order curvature, non-differentiability, failure of prox-regularity, and `IsUpperC2OnBox` witnesses.
-- [`Counterexamples.lean`](Papers/arxiv_2204_09631/Counterexamples.lean): compiling counterexamples (`ceProblem`, `ceTraj`) under all standing assumptions and accumulation-point `HasLICQ` showing multiplier/penalty divergence and convergence to an infeasible non-KKT point.
+- [`Examples.lean`](Papers/arxiv_2204_09631/Examples.lean): squared-distance recourse weak concavity (`sqDistToSet`) and full analytic verification of Examples 1 and 2, including unbounded second-order curvature, non-differentiability, failure of prox-regularity, and `IsUpperC2OnBox` witnesses under $C^{1+}$ (and $C^2$) regularity of $f$.
+- [`Counterexamples.lean`](Papers/arxiv_2204_09631/Counterexamples.lean): compiling counterexamples (`ceProblem`, `ceTraj`) under all standing assumptions and accumulation-point `HasLICQ` showing multiplier/penalty divergence and convergence to an infeasible non-KKT point, together with direct refutations of `IsUpperC2OnBox` for `example1BoxProblem c1NotUpperC2Fn` and `example2BoxProblem c1NotUpperC2Fn`.
 - [`StabilizationCounterexamples.lean`](Papers/arxiv_2204_09631/StabilizationCounterexamples.lean): compiling counterexamples refuting finite-step $\theta_k$/$\pi_k$ stabilization under `HasMixedTrialLICQ` (`stabProblem`, `stabBundleTraj`, `stabCombinedTraj`), intended-domain convergence non-vacuity witnesses, and combined finite/infinite-restoration counterexamples on `ceProblem`.
 
 ## Formalization Notes
@@ -91,26 +92,28 @@ This note records four mathematical discrepancies and clarifications encountered
 
 ### 3. $C^1$ vs. $C^{1+}$/$C^2$ Regularity for Upper-$C^2$ Functions (and Examples 1–2)
 
-- **Compiled source locations** (`arXiv:2204.09631v1`, `Sections_journal/Introduction.tex`, line 79; `Sections_journal/Examples.tex`, lines 17–21 and 66–71):
+- **Compiled source locations** (`arXiv:2204.09631v1`, `Sections_journal/Introduction.tex`, line 79; `Sections_journal/Examples.tex`, lines 17–22 and 66–72):
   - `Introduction.tex` claims: *"Any finite, concave function is upper-$C^2$ [Rockafellar–Wets, Theorem 10.33], as are continuously differentiable functions [Rockafellar–Wets, Proposition 13.34]."*
   - `Examples.tex` states that the first-stage term $f(x_1) : \mathbb{R} \to \mathbb{R}$ in Examples 1 and 2 is a continuously differentiable ($C^1$) function.
 
 - **Discrepancy**:
-  Continuously differentiable ($C^1$) functions are not automatically upper-$C^2$ (locally weakly concave). Rockafellar–Wets Proposition 13.34 applies to $C^{1+}$ functions (continuously differentiable with locally Lipschitz gradient), such as $C^2$ functions. Consequently, `IsUpperC2OnBox` for the shifted first-stage objectives in Examples 1 and 2 cannot be deduced from `ContDiff ℝ 1 f` alone.
+  Continuously differentiable ($C^1$) functions are not automatically upper-$C^2$ (locally weakly concave). Rockafellar–Wets Proposition 13.34 applies to $C^{1+}$ functions (differentiable with locally Lipschitz gradient/Fréchet derivative, including all $C^2$ functions). Consequently, `IsUpperC2OnBox` for the shifted first-stage objectives in Examples 1 and 2 fails under `ContDiff ℝ 1 f` alone.
 
-- **Compiling counterexample (`Subdifferential.lean`)**:
+- **Compiling counterexamples (`Subdifferential.lean`, `Counterexamples.lean`)**:
   - `c1NotUpperC2Fn : ℝ → ℝ`, given by $t \mapsto \max(0, t)\sqrt{t}$, is globally continuously differentiable (`contDiff_one_c1NotUpperC2Fn : ContDiff ℝ 1 c1NotUpperC2Fn`), yet fails weak concavity on $(-1, 1)$ for every modulus $\rho \in \mathbb{R}$ (`not_isWeaklyConcaveOn_c1NotUpperC2Fn : ∀ ρ : ℝ, ¬IsWeaklyConcaveOn ρ (Set.Ioo (-1) 1) c1NotUpperC2Fn`).
+  - Directly instantiating Examples 1 and 2 with `c1NotUpperC2Fn` fails `IsUpperC2OnBox` for every `C : ℝ` and `L : NNReal` (`not_isUpperC2OnBox_example1BoxProblem_c1NotUpperC2Fn`, `not_isUpperC2OnBox_example2BoxProblem_c1NotUpperC2Fn` in `Counterexamples.lean`).
 
 - **Verified repair (`Subdifferential.lean`, `Examples.lean`)**:
-  - `exists_pos_isWeaklyConcaveOn_of_contDiffOn_two` and `exists_pos_isWeaklyConcaveOn_of_contDiff_two` (`Subdifferential.lean`) establish local upper-$C^2$ weak concavity on compact convex sets under $C^2$ regularity (`ContDiffOn ℝ 2` and `ContDiff ℝ 2`).
-  - `exists_isUpperC2OnBox_example1BoxProblem` and `exists_isUpperC2OnBox_example2BoxProblem` (`Examples.lean`) accordingly assume `ContDiff ℝ 2 f` ($C^2$ regularity on $f$) to establish `IsUpperC2OnBox` for the shifted box formulations of Examples 1 and 2.
+  - `exists_pos_isWeaklyConcaveOn_of_locallyLipschitzOn_fderiv` and `exists_pos_isWeaklyConcaveOn_of_locallyLipschitz_fderiv` (`Subdifferential.lean`) formalize the sharp Rockafellar–Wets Proposition 13.34 sufficiency under $C^{1+}$ regularity (differentiability with locally Lipschitz Fréchet derivative), with the $C^2$ statements (`exists_pos_isWeaklyConcaveOn_of_contDiffOn_two` and `exists_pos_isWeaklyConcaveOn_of_contDiff_two`) proved as corollaries.
+  - `exists_isUpperC2OnBox_example1BoxProblem_of_locallyLipschitz_deriv` and `exists_isUpperC2OnBox_example2BoxProblem_of_locallyLipschitz_deriv` (`Examples.lean`) establish `IsUpperC2OnBox` for the shifted box formulations of Examples 1 and 2 for every globally $C^{1+}$ function $f$ (differentiable everywhere with locally Lipschitz derivative), with the $C^2$ corollaries `exists_isUpperC2OnBox_example1BoxProblem` and `exists_isUpperC2OnBox_example2BoxProblem` preserved directly.
 
 ---
 
 ### 4. Assumption 3.2: Box-Wide Directional Hessian Bound vs. Feasible-Point Typo
 
-- **Compiled source location** (`arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex`, Assumption 3.2, lines 14–16):
+- **Compiled source location** (`arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex`, Assumption 3.2, lines 14–16 and prose remark line 17):
   - Writes $\frac{1}{2}\lvert x^T \nabla^2 c_j(x) x\rvert \le H_u^c \|x\|^2$ for feasible $x$.
 
-- **Clarification**:
-  The surrounding prose in `Algorithm2.tex` (lines 13 and 17: *"uniform boundedness on the Hessian of the constraints"* and Lipschitz continuous derivative) and the line-search Taylor remainder bounds (lines 408 and 1318) use the intended directional box-wide bound $\frac{1}{2}\lvert d^T \nabla^2 c_j(z) d\rvert \le H_u^c \|d\|^2$ across all $z \in [0, x_u]$ and $d \in \mathbb{R}^n$, rather than a quadratic form evaluated only at $x$ on the feasible set. This intended box-wide directional bound is formalized by `BoxEqProblem.HasBoundedConstraintHessian` in `BundleSubproblem.lean`.
+- **Clarification and counterexample**:
+  - The literal feasible-point quadratic-form bound is insufficient for the line-search Taylor remainder bounds in `Algorithm2.tex` (lines 408 and 1318): `exists_feasible_hessian_bound_zero_not_taylor` (`BundleSubproblem.lean`) exhibits a smooth 1D problem `BoxEqProblem 1 1` with $c_0(x) = x_0 + x_0^2$ on $[0, 1]$ (unique feasible point $x = 0$) satisfying the literal feasible-point bound with $H_c = 0$, yet violating `HasBoundedConstraintHessian 0` and the second-order Taylor remainder bound at $x = 1$, $d = -2/3$, $\beta = 1$.
+  - The surrounding prose in `Algorithm2.tex` (lines 13 and 17: *"uniform boundedness on the Hessian of the constraints"* and Lipschitz continuous derivative) and the line-search proofs use the intended directional box-wide bound $\frac{1}{2}\lvert d^T \nabla^2 c_j(z) d\rvert \le H_u^c \|d\|^2$ across all $z \in [0, x_u]$ and $d \in \mathbb{R}^n$, formalized by `BoxEqProblem.HasBoundedConstraintHessian`, while the $C^{1+}$ Lipschitz-gradient relaxation of line 17 is formalized by `BoxEqProblem.abs_c_add_smul_sub_le_of_lipschitzOn_fderiv` (`BundleSubproblem.lean`).

@@ -11,8 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Basic.Real.Basic
 public import PaperLib.Combinatorics.Network.MultiCommodity
 
+import Mathlib.Data.Set.Finite.Lemmas
+import Mathlib.Data.Set.Finite.Range
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 import PaperLib.Combinatorics.Network.MinCostFlow
 
 /-!
@@ -51,8 +56,7 @@ Formalizes Sections 3.1–3.2 of `Arxiv_March_2022.tex`
 
 * Section 3.1: `RoadNetwork`, `pathCost`, `minPathCostTop`,
   `minUserCost`, `PathFlow`, `edgeFlow`, `IsUnitSumFlow`, `IsBinaryFlow`.
-* Section 3.2 (, Problem
-  `\eqref{eq:capacityObj1IP}`–`\eqref{eq:capacityCon3IP}`): `systemCost`, `IsLPFeasible`,
+* Section 3.2 (System Optimization IP, Problem (1a)–(1d)): `systemCost`, `IsLPFeasible`,
   `IsIPFeasible`, `IsIPOptimal`, `exists_isIPFeasible`, `exists_isIPOptimal`.
 
 ## Formalization Notes
@@ -60,7 +64,7 @@ Formalizes Sections 3.1–3.2 of `Arxiv_March_2022.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_17150
 
@@ -113,7 +117,7 @@ variable {V : Type*} {Q : V → V → Type*}
 
 /-- Linear travel cost `vᵤ * l_P + τ_P` of a simple directed path `P` for a user with value of
 time `vᵤ` under edge latencies `l` and edge tolls `τ`. -/
-def pathCost (l τ : TauCeti.Assignment Q ℝ) (vᵤ : ℝ)
+@[expose] def pathCost (l τ : TauCeti.Assignment Q ℝ) (vᵤ : ℝ)
     {s t : V} (P : TauCeti.SimplePath Q s t) : ℝ :=
   vᵤ * TauCeti.walkCost l P.1 + TauCeti.walkCost τ P.1
 
@@ -179,6 +183,7 @@ variable {V : Type*} {Q : V → V → Type*} [Fintype V] [∀ a b, Fintype (Q a 
 
 /-- Minimum travel cost over all simple directed paths from `s` to `t` in `WithTop ℝ`, taking
 value `⊤` when no simple path connects `s` to `t`. -/
+@[expose]
 noncomputable def minPathCostTop (l τ : TauCeti.Assignment Q ℝ) (vᵤ : ℝ) (s t : V) : WithTop ℝ :=
   Finset.inf (TauCeti.simplePathFinset Q s t) (fun P ↦ (pathCost l τ vᵤ P : WithTop ℝ))
 
@@ -189,6 +194,7 @@ theorem minPathCostTop_def (l τ : TauCeti.Assignment Q ℝ) (vᵤ : ℝ) (s t :
 
 /-- Minimum achievable user cost across all simple paths connecting `od` and the outside option
 with cost `lamᵤ`. -/
+@[expose]
 noncomputable def minUserCost (l τ : TauCeti.Assignment Q ℝ) (vᵤ lamᵤ : ℝ) (od : V × V) : ℝ :=
   ((minPathCostTop l τ vᵤ od.1 od.2) ⊓ (lamᵤ : WithTop ℝ)).untopD lamᵤ
 
@@ -299,6 +305,7 @@ variable {V : Type*} {Q : V → V → Type*} [Finite V] [∀ a b, Finite (Q a b)
 
 /-- Aggregate edge flow induced by a multi-commodity simple-path flow `f`, summing path weights
 over all users and all simple paths traversing each directed edge. -/
+@[expose]
 noncomputable def edgeFlow {od : U → V × V} (f : PathFlow V Q U od) : TauCeti.Assignment Q ℝ :=
   TauCeti.totalArcFlow (TauCeti.pathFlowToArc f)
 
@@ -353,6 +360,7 @@ theorem edgeFlow_le_card {od : U → V × V} {f : PathFlow V Q U od} (hf : ∀ u
 
 /-- Total system cost `∑ u, (v u * ∑ P, l_P * f u P + lam u * f₀ u)` combining value-of-time
 weighted travel latencies and outside-option costs. -/
+@[expose]
 noncomputable def systemCost (l : TauCeti.Assignment Q ℝ) (v lam : U → ℝ)
     {od : U → V × V} (f : PathFlow V Q U od) (f₀ : U → ℝ) : ℝ :=
   ∑ u : U, (v u * ∑ P ∈ TauCeti.simplePathFinset Q (od u).1 (od u).2,
@@ -422,6 +430,7 @@ variable {V : Type*} {Q : V → V → Type*}
 
 /-- Unit-demand allocation constraint: every user's total flow across all simple paths connecting
 `od u` plus their outside-option flow `f₀ u` equals `1`. -/
+@[expose]
 def IsUnitSumFlow [Finite V] [∀ a b, Finite (Q a b)] {U : Type*} (od : U → V × V)
     (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=
   ∀ u : U, (∑ P ∈ TauCeti.simplePathFinset Q (od u).1 (od u).2, f u P) + f₀ u = 1
@@ -441,6 +450,7 @@ theorem isUnitSumFlow_iff [Finite V] [∀ a b, Finite (Q a b)] {U : Type*} {od :
 
 /-- Feasibility for the linear programming relaxation of the system-optimum problem: unit-sum user
 allocation, nonnegativity of path and outside-option flows, and edge capacity constraints. -/
+@[expose]
 def IsLPFeasible [Finite V] [∀ a b, Finite (Q a b)] {U : Type*} [Fintype U]
     (N : RoadNetwork V Q) (od : U → V × V) (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=
   IsUnitSumFlow od f f₀ ∧ (∀ u P, 0 ≤ f u P) ∧ (∀ u, 0 ≤ f₀ u) ∧
@@ -479,6 +489,7 @@ end LPFeasibleProj
 
 /-- Binary integrality constraint requiring every path flow and outside-option variable to take
 values in `{0, 1}`. -/
+@[expose]
 def IsBinaryFlow {U : Type*} (od : U → V × V) (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=
   (∀ u P, f u P = 0 ∨ f u P = 1) ∧ (∀ u, f₀ u = 0 ∨ f₀ u = 1)
 
@@ -571,6 +582,7 @@ theorem IsBinaryFlow.eq_outside_or_existsUnique_path [Finite V] [∀ a b, Finite
 
 /-- Feasibility for the system-optimum integer program: LP feasibility together with binary
 integrality of all path and outside-option flows. -/
+@[expose]
 def IsIPFeasible [Finite V] [∀ a b, Finite (Q a b)] {U : Type*} [Fintype U]
     (N : RoadNetwork V Q) (od : U → V × V) (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=
   IsLPFeasible N od f f₀ ∧ IsBinaryFlow od f f₀
@@ -599,6 +611,7 @@ end IPFeasibleProj
 
 /-- Optimality for the system-optimum integer program: `(f, f₀)` is IP-feasible and minimizes
 `systemCost N.latency v lam` among all IP-feasible flows. -/
+@[expose]
 def IsIPOptimal [Finite V] [∀ a b, Finite (Q a b)] {U : Type*} [Fintype U]
     (N : RoadNetwork V Q) (od : U → V × V) (v lam : U → ℝ)
     (f : PathFlow V Q U od) (f₀ : U → ℝ) : Prop :=

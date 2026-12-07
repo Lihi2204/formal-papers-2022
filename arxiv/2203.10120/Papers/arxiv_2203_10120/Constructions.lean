@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alvin Y. Sukmadji, Umberto Martínez-Peñas,
-   Frank R. Kschischang, "Zipper Codes", arXiv:2203.10120 (v1),
+   Frank R. Kschischang, "Zipper Codes", arXiv:2203.10120 (v2),
    https://arxiv.org/abs/2203.10120, DOI: https://doi.org/10.1109/JLT.2022.3193635. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 # Staircase and Tightly Braided Block Zipper Codes
 
 This module formalizes Subsections 3.1–3.2 of Sukmadji, Martínez-Peñas, and Kschischang
-(`arXiv:2203.10120v1`) on canonical `ZipperCode`, `TauCeti.LinearCode`, and `Matrix` carriers:
+(`arXiv:2203.10120v2`) on canonical `ZipperCode`, `TauCeti.LinearCode`, and `Matrix` carriers:
 
 1. **Staircase codes (`staircaseCode`)**: period-$m$ zipper codes of block length $2m$ with
    virtual positions $\{0, \ldots, m-1\}$ and transposition interleaver

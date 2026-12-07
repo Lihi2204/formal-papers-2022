@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Man Shun Ma, Yuan Shyong Ooi, Juncheol
    Pyo, "Rigidity results for mean curvature flow graphical translators moving in non-graphical
-   direction", arXiv:2210.03707, https://arxiv.org/abs/2210.03707, DOI:
-   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2023 the author(s), licensed
+   direction", arXiv:2210.03707v1, https://arxiv.org/abs/2210.03707v1, DOI:
+   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -12,12 +12,13 @@ module
 -/
 
 public import PaperLib.Geometry.TranslatingSoliton.VerticalClassification
-public import Papers.arxiv_2210_03707.Preliminaries
+
+import Papers.arxiv_2210_03707.Preliminaries
 
 /-!
-# Section 6: Higher-Dimensional Counterexamples (`n ≥ 3` and `n = 9`, `arXiv:2210.03707`)
+# Section 6: Higher-Dimensional Counterexamples (`n ≥ 3` and `n = 9`, `arXiv:2210.03707v1`)
 
-Complete formalization of Section 6 (, `main.tex:360-382`) and the
+Complete formalization of Section 6 (`main.tex:360-382`) and the
 higher-dimensional Bombieri–De Giorgi–Giusti minimal horizontal translator example from Section 1
 (`main.tex:82`), all inside `namespace Papers.arxiv_2210_03707`:
 
@@ -45,7 +46,7 @@ higher-dimensional Bombieri–De Giorgi–Giusti minimal horizontal translator e
      `n ≥ 3` (`main.tex:380-381`).
 
 ## Source correspondence
-- `main.tex` (`arXiv:2210.03707`):
+- `main.tex` (`arXiv:2210.03707v1`):
   - Section 1 BDGG horizontal example (`main.tex:82`):
     `section_1_bdgg_horizontal_translator_fin_nine`.
   - Section 6 Eq. (6.1)–(6.2) & rotated bowl cylinder `M` (`main.tex:361-374`):

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kisan Bhoi and Prasanta Kumar Ray,
 "On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$",
-arXiv:2212.06372 (v1), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
+arXiv:2212.06372 (v2), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
 Original paper copyright (c) 2022-2023 Kisan Bhoi and Prasanta Kumar Ray, arXiv source licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Papers.arxiv_2212_06372.Preliminaries
 This module formalizes the seven-step Matveev cascade and absolute index bound from Section 3.1
 ("An upper bound on $n_1$") of Kisan Bhoi and Prasanta Kumar Ray,
 *On the Diophantine equation $B_{n_1} + B_{n_2} = 2^{a_1} + 2^{a_2} + 2^{a_3}$*
-(`arXiv:2212.06372v1`, Communications in Mathematics 31 (2023), no. 1, 375--389).
+(`arXiv:2212.06372v2`, Communications in Mathematics 31 (2023), no. 1, 375--389).
 
 Building on the Binet rearrangements, Galois-conjugation nonvanishing results, multiplicative
 linear-form upper bounds, and exponent bound $a_1 < 2.56 n_1$ in
@@ -66,19 +66,19 @@ All declarations are isolated inside `Papers.arxiv_2212_06372`.
 
 ## Source correspondence
 
-* Step 1 (`\eqref{eq:3}`, `\eqref{eq:4}`, lines 251--297):
+* Step 1 (Eqs. (10)--(11), lines 251--297):
   `IsBalancingThreePowTwoSol.matveev_step1_min_lt`.
-* Step 2 (`\eqref{in:4}`, `\eqref{in:3}`, lines 298--357):
+* Step 2 (Eqs. (12)--(13), lines 298--357):
   `IsBalancingThreePowTwoSol.matveev_step2_min_lt`.
-* Step 3 (`\eqref{en:Z}`, `\eqref{en:B}`, lines 358--406):
+* Step 3 (Eqs. (14)--(15), lines 358--406):
   `IsBalancingThreePowTwoSol.matveev_step3_lt`.
-* Step 4 (`\eqref{en:A1}`, `\eqref{en:B1}`, lines 407--447):
+* Step 4 (Eqs. (16)--(17), lines 407--447):
   `IsBalancingThreePowTwoSol.matveev_step4_lt`.
-* Step 5 (`\eqref{in:MM}`, `\eqref{en:B2}`, `\eqref{in:a3}`, lines 448--492):
+* Step 5 (Eqs. (18)--(20), lines 448--492):
   `IsBalancingThreePowTwoSol.matveev_step5_lt`.
-* Step 6 (`\eqref{en:B12}`, lines 493--533):
+* Step 6 (Eq. (21), lines 493--533):
   `IsBalancingThreePowTwoSol.matveev_step6_lt`.
-* Step 7 (`\eqref{en:B21}`, lines 534--584):
+* Step 7 (Eq. (22), lines 534--584):
   `IsBalancingThreePowTwoSol.matveev_step7_lt`,
   `IsBalancingThreePowTwoSol.mul_log_balancingAlpha_lt_log_pow_four`,
   `IsBalancingThreePowTwoSol.first_lt_matveev_bound`,
@@ -96,7 +96,7 @@ All declarations are isolated inside `Papers.arxiv_2212_06372`.
      `IsBalancingThreePowTwoSol.abs_mulForm_step4_lt` (constant $1.18$) and
      `IsBalancingThreePowTwoSol.abs_mulForm_step7_lt` (constant $1.01$) covers both $n_2 \ge 1$
      and $n_2 = 0$ uniformly while preserving the published step constants.
-  3. On lines 579--582, applying Lemma 2.3 (`Papers.arxiv_2212_06372.lt_two_rpow_mul_log_rpow`)
+  3. On lines 579--582, applying Lemma 2 (`Papers.arxiv_2212_06372.lt_two_rpow_mul_log_rpow`)
      to $n_1 \log \alpha < C (1 + \log(2.56 n_1))^4$ with $H = 1.1 \cdot 10^{51}$ yields
      $n_1 < 3.5 \cdot 10^{60}$, and one substitution into Step 7 gives $n_1 < 7.9 \cdot 10^{59}$.
 -/

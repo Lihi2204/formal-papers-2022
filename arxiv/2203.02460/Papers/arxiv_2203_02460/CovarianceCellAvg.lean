@@ -47,7 +47,7 @@ singular Volterra product kernel $s \mapsto (t_1 - s)^\alpha (t_2 - s)^\alpha$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`), Section 4.3:
+* `main.tex` (`arXiv:2203.02460v2`), Section 4.3:
   deterministic cell-averaging and $L^1$ step-function approximation ingredients for the second
   term limit (`Proposition second_term`, repaired via `psiCollapse` and `kappa2TrueSq`).
 -/

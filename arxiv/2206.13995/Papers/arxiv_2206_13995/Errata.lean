@@ -14,11 +14,11 @@ import Mathlib.Tactic.FinCases
 import all PaperLib.InformationTheory.Coding.Hull
 
 /-!
-# Boundary Discrepancies and Counterexamples for `arXiv:2206.13995v1`
+# Boundary Discrepancies and Counterexamples for `arXiv:2206.13995v5`
 
 This module formalizes compiling genuine-carrier counterexamples demonstrating the exact missing
 hypotheses and boundary conditions in six statements of Hao Chen, "New MDS Entanglement-Assisted
-Quantum Codes from MDS Hermitian Self-Orthogonal Codes" (`arXiv:2206.13995v1`):
+Quantum Codes from MDS Hermitian Self-Orthogonal Codes" (`arXiv:2206.13995v5`):
 
 1. **Section 1 `l`-Galois dual scaling (`main.tex`, line 43)**
    (`errata_galoisDual_unitDiagScale_counterexample`): over any field of order `2 ^ 4 = 16`

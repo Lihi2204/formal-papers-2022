@@ -1,6 +1,8 @@
 # Polynomial Bounds for Chromatic Number. V. Excluding a Tree of Radius Two and a Complete Multipartite Graph
 
-Lean 4 formalization of Alex Scott and Paul Seymour, *Polynomial bounds for chromatic number. V. Excluding a tree of radius two and a complete multipartite graph* (`arXiv:2202.05557v1` / staged source `main.tex`, published in *Journal of Combinatorial Theory, Series B* **164** (2024), 483–501, DOI `10.1016/j.jctb.2023.10.004`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alex Scott and Paul Seymour, *Polynomial bounds for chromatic number. V. Excluding a tree of radius two and a complete multipartite graph* (`arXiv:2202.05557v2` / staged source `main.tex`, published in *Journal of Combinatorial Theory, Series B* **164** (2024), 483–501, DOI `10.1016/j.jctb.2023.10.004`).
 
 All definitions, lemmas, and theorems of the paper—including the main theorem (`mainthm`, ), its universal radius-two tree reduction (`mainthm_radiusTwoTree`), the Kierstead–Penrice theorem (`kierstead`, ), the biclique-free radius-two tree bound (`poly1better`, ), the Ramsey-type level extraction (`levels`, , and `levels2`, ), the feathering/tail extraction (`pinkverts`, ), the core and verbatim colour-dense bounds (`core`, , and `colourdense` / `colourdense_tight`, ), and the 1-nice through verbatim 8-nice template sequence reductions (`eightNiceBound`, )—are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or megatheorems.
 
@@ -9,7 +11,7 @@ All definitions, lemmas, and theorems of the paper—including the main theorem 
 - **Title**: *Polynomial bounds for chromatic number. V. Excluding a tree of radius two and a complete multipartite graph*
 - **Author(s)**: Alex Scott, Paul Seymour
 - **Copyright**: Copyright © 2022 Alex Scott, Paul Seymour (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.05557 (`arXiv:2202.05557v1`, formalized from `main.tex`); DOI: https://doi.org/10.1016/j.jctb.2023.10.004; *Journal of Combinatorial Theory, Series B* **164** (2024), 483–501.
+- **Source**: https://arxiv.org/abs/2202.05557 (`arXiv:2202.05557v2`, formalized from `main.tex`); DOI: https://doi.org/10.1016/j.jctb.2023.10.004; *Journal of Combinatorial Theory, Series B* **164** (2024), 483–501.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,23 +53,23 @@ All declarations in `Papers/arxiv_2202_05557/` reside inside `namespace Papers.a
 
 None of the formalization adjustments below affect any of the main results (, , , , , or ), all of which are proved verbatim under standard Lean axioms. Every minor discrepancy noted in `main.tex` is accompanied by a machine-checked counterexample in `Papers/arxiv_2202_05557/Main.lean`:
 
-1. **Set count in  vs.  and `w = 1` remark (`main.tex` lines 482–515, `arXiv:2202.05557v1`)**:
+1. **Set count in  vs.  and `w = 1` remark (`main.tex` lines 482–515, `arXiv:2202.05557v2`)**:
    In the proof of , lines 502–508 assume $\chi(B) > s \lvert A \rvert^{2s-1} q(t)$ with $t^{s-1}$ neighbors per vertex of $B$ in $A$, invoke  (producing $k = s$ disjoint sets $L_1, \ldots, L_s \subseteq B$), and then apply  (lines 509–511), whose hypothesis requires $s^{2d+2}$ disjoint sets rather than $s$ (`Papers.arxiv_2202_05557.colourdense_levels2_counterexample`). Similarly, the parenthetical remark `(Thus V(C) ⊆ P.)` on line 487 requires $w \ge 2$ (`Papers.arxiv_2202_05557.colourdense_w1_core_not_subset` on $G = K_2$).
    - **Resolution (`Cores.lean`, `TemplateBounds.lean`)**:  is proved verbatim in `Cores.lean` (`colourdense`) along with the sharper $w^{2s - 1}$ bound `colourdense_tight` (which drops the redundant non-neighbor hypothesis in `C.verts`), replacing the call to  with `pinkverts_tight`, $s(s - 2)$ chromatic-peeling steps on the first $s - 2$ pools, and a Ramsey-supersaturation / core-packing argument on the final two pools. In `TemplateBounds.lean` (`template_colorable`), when $w < s t^{s-1}$ every $(w, t)$-template has `T.verts = T.core.verts` (directly $d$-colorable), while for $w \ge s t^{s-1}$ every vertex of `T.verts` has at least $t^{s-1}$ neighbors in some part of `T.core`, allowing a direct call to `colourdense_tight`.
 
-2. **Intermediate exponent in  and choice of $w(t)$ in  (`main.tex` lines 835–866, `arXiv:2202.05557v1`)**:
+2. **Intermediate exponent in  and choice of $w(t)$ in  (`main.tex` lines 835–866, `arXiv:2202.05557v2`)**:
    In the proof of  (lines 845–848), multiplying $\chi(G_1) \le s d^2 w^{2s} (\cdots)$ (line 845) by $\chi(G_2) \le 3 (dt)^{3s}$ (line 846) yields $w^{2s}$, whereas lines 839, 848, and 861 write $w^{2s-1}$. Furthermore, the proof of  (line 860) sets $w(t) = s^4 t^s + s$; at $t = 1$, this gives $w(1) = s^4 + s$, which is smaller than the threshold $(s - 1) s^2 t^{s-1} + s^4 t^{s-1} + s$ required by  (line 717; witnessed by `Papers.arxiv_2202_05557.summary_w_counterexample`, $18 < 22$ at $s = 2, t = 1$).
    - **Resolution (`TemplateBounds.lean`, `Main.lean`)**: Using `colourdense_tight` (with exponent $w^{2s-1}$) proves  verbatim as stated on line 839 (`eightNiceBound`). In `Main.lean`, `summaryPoly` sets $w(t) = 2 s^4 t^s + s$, which satisfies the lower bounds of both `twoNice` and `fourNice` for all $s \ge 2$ and $t \ge 1$, proving  and  verbatim.
 
-3. **Clique bound and degree-exception indices in  (`main.tex` lines 715–739, `arXiv:2202.05557v1`)**:
+3. **Clique bound and degree-exception indices in  (`main.tex` lines 715–739, `arXiv:2202.05557v2`)**:
    In the proof of , line 724 writes $\omega(G) \le dt$ under $t > \tau_{d+1}(G)$ (whereas $\tau_{d+1}(G) < t$ excludes cliques of size $(d+1)t$, allowing $\omega(G) = (d+1)t - 1 > dt$; witnessed by `Papers.arxiv_2202_05557.fourNice_cliqueNum_counterexample_K5` on $G = K_5$ at $d = 2, t = 2$), and line 732 asserts that $v$ has at most $s^3 t^{s-1}$ neighbors in $B_i$ for every $i \in I''$ (whereas 2-niceness allows up to $s - 1$ exceptional indices in $I'$ where $v$ has at least $s^3 t^{s-1}$ neighbors in some part of $C_i$).
    - **Resolution (`RamseyBound.lean`, `TemplatesBasic.lean`)**: Using the exact binomial Erdős–Szekeres bound $\binom{(d+1)t - 1 + s - 1}{s - 1} \le (dt)^s - (s - 1)$ for $d, s \ge 2$ and $t \ge 1$ (`exists_indepSet_subset_of_cliqueFree_succ_mul`), removing the at most $s - 1$ exceptional indices for $v$ from $I'$ leaves at least $(dt)^s - (s - 1)$ indices, which suffices to extract an $s$-element independent set in a $((d+1)t)$-clique-free graph. Thus `fourNice` holds under the exact threshold stated in .
 
-4. **Template parameter notation and proof-text subscripts (`main.tex` lines 253, 523–874, `arXiv:2202.05557v1`)**:
+4. **Template parameter notation and proof-text subscripts (`main.tex` lines 253, 523–874, `arXiv:2202.05557v2`)**:
    - In the proof of the fifth inequality of Claim (1) in  (`main.tex` line 253), the proof text writes $p_{b,c,d-1}$ where the statement (line 229) and later application (line 310) correctly use $p_{a,c,d-1}$ (`mul_levelsP_add_levelsP_le` in `Levels.lean`).
    - Section 4 defines $(w, t)$-templates and $(w, t)$-template sequences on lines 523 and 532 (and writes $(w, t)$-template sequence in  and lines 629, 637), whereas the statements of  and – write `$(w, d)$-template sequence` for the same concept (the core part count $d$ is fixed by Hypothesis A while the non-neighbor threshold uses $\lfloor w / t \rfloor$). In Lean, `Template G s d w t` and `TemplateSeq G s d w t` carry all four parameters explicitly.
 
-5. **Boundary case $\tau_2(G) \le 1$ in the introductory citation  (`main.tex` lines 119–125, `arXiv:2202.05557v1`)**:
+5. **Boundary case $\tau_2(G) \le 1$ in the introductory citation  (`main.tex` lines 119–125, `arXiv:2202.05557v2`)**:
    In the motivational overview in Section 1,  is stated concisely as $\chi(G) \le \tau_2(G)^c$ for every $H$-free graph $G$; as the authors themselves remark immediately afterward on lines 123 and 425–426, pure monomials $x^c$ do not bound $\chi(G)$ when $\tau_2(G) \in \{0, 1\}$ (`Papers.arxiv_2202_05557.poly1_counterexample_K1` on $K_1$ and `Papers.arxiv_2202_05557.poly1_counterexample_K3` on $K_3$). Section 3 uses the non-degenerate formulation  ($t > \tau_2(G) \implies \chi(G) \le (s(s^2+s+1)t)^{120(s^2+s+1)}$), proved unconditionally for all $t \ge 1$ in `BicliqueFree.lean`.
 
 ## Conditional Hypotheses

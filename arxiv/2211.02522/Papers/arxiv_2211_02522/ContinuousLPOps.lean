@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Continuous Linear Programming $L^\infty([0, T])$ Spaces and Volterra Integral Operators
 
 This module formalizes the functional-analytic and Volterra-operator foundations of Section 5 of
-`arXiv:2211.02522v1` under standard Lean axioms.
+`arXiv:2211.02522v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ This module formalizes the functional-analytic and Volterra-operator foundations
 ## Source correspondence
 
 - Section 5 setup, Volterra operators, Fubini adjoint identity, and hypotheses `(F1)`, `(F2)`,
-  `(F4)` (`arXiv:2211.02522v1`, `main.tex` lines 452–504): `intervalMeasure`, `LInfSpace`,
+  `(F4)` (`arXiv:2211.02522v2`, `main.tex` lines 452–504): `intervalMeasure`, `LInfSpace`,
   `LInfVec`, `nonnegLInfCone`, `continuousBilin`, `continuousLP_F1`, `continuousLP_F2`,
   `continuousLP_F4`, `continuousLPPrimalOp`, `continuousLPDualOp`, `continuousLP_adjoint`.
 

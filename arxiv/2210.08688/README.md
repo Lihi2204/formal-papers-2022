@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2210.08688v1`
+# Formalization of `arXiv:2210.08688v2`
 
-Lean 4 formalization of *Comfort's question on powers in $\mathbb{Q}^{(2^{\mathfrak{c}})}$ and a Wallace semigroup whose cube is countably compact* (`arXiv:2210.08688v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Comfort's question on powers in $\mathbb{Q}^{(2^{\mathfrak{c}})}$ and a Wallace semigroup whose cube is countably compact* (`arXiv:2210.08688v2`).
 
 ## Source & Attribution
 
 - **Title**: *Comfort's question on powers in $\mathbb Q ^{(2^\mathfrak c)}$ and a Wallace semigroup whose cube is countably compact*
 - **Author(s)**: Juan Luis Jaisuño Fuentes-Maguiña (J. L. J. Fuentes-Maguiña), Artur Hideyuki Tomita (A. H. Tomita)
 - **Copyright**: Copyright © 2022 J. L. J. Fuentes-Maguiña, A. H. Tomita (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.08688 (`arXiv:2210.08688v1`); arXiv math.GN (2022)
+- **Source**: https://arxiv.org/abs/2210.08688 (`arXiv:2210.08688v2`); arXiv math.GN (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) section below are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, lemmas, propositions, and theorems in Sections 1–5 of `main.tex` (`arXiv:2210.08688v1`). Section 6 poses two open research questions rather than theorems and is left unformalized. Several minor statement discrepancies and boundary gaps in the source preprint are documented—with compiling counterexamples and repaired statements—in [Formalization Notes](#formalization-notes).
+This formalization covers all definitions, lemmas, propositions, and theorems in Sections 1–5 of `main.tex` (`arXiv:2210.08688v2`). Section 6 poses two open research questions rather than theorems and is left unformalized. Several minor statement discrepancies and boundary gaps in the source preprint are documented—with compiling counterexamples and repaired statements—in [Formalization Notes](#formalization-notes).
 
 ## Conditional Hypotheses
 
@@ -33,13 +35,12 @@ All paper-specific declarations live strictly inside `namespace Papers.arxiv_221
   - Pairwise Rudin–Keisler incomparability (`Ultrafilter.PairwiseRKIncomparable`), distance-two separation (`exists_mem_pairwise_sep_two_of_isPPoint`), and Tomita's disjoint-intervals lemma (`Ultrafilter.exists_disjoint_Icc_of_pairwiseRKIncomparable_isSelective`, Lemma 2.6).
 - `PaperLib/Topology/Compactness/PCompact.lean`: `IsPCompact`, `PCompactSpace`, Tychonoff product theorem (`pCompactSpace_pi`), free-ultrafilter convergence characterization of countable compactness (`countablyCompactSpace_iff_forall_exists_isFree_tendsto`), `Cardinal.mk_isFree_ultrafilter_nat`, universe-polymorphic nontrivial witnesses (`exists_nontrivial_pCompactSpace.{u}`, `exists_nontrivial_not_pCompactSpace.{u}`), and the Ginsburg–Saks theorem (`countablyCompactSpace_pi_iff_exists_pCompactSpace`, `countablyCompactSpace_pi_iff_exists_pCompactSpace_type`, Section 2).
 
-### Paper Modules (`Papers/arxiv_2210_08688/` & `Papers/arxiv_2210_08688.lean`)
+### Paper Modules (`Papers/arxiv_2210_08688/`)
 
-- `Papers/arxiv_2210_08688.lean`: root umbrella module re-exporting all modules of the formalization.
 - `Defs.lean`: supports `suppSubmodule`, denominator clearing (`intToRatFinsupp`, `ratCommonDenom`), constant sequences `constSeq` and ultrapower germs via `Mathlib`'s `Filter.Germ`, open arcs and arc functions (`IsOpenArc`, `IsOpenArcOfLen`, `ArcFun`), arc equations (`ArcEquation`, `ArcEquation.IsNSolution`), rational stacks (`RationalStack`), and Wallace semigroups (`IsAddWallaceSemigroup`) (Section 1.2, Definitions 3.1–3.4, Section 5).
 - `RationalStackBuild.lean`: selective monotone limit trichotomy, ordered-pairs diagonalization, and constant-pivot reductions.
 - `ArchimedeanLayers.lean`: Archimedean valuation filtration (`archLt`, `archLe`, `exists_archimedean_layers`) and moving-pivot decompositions.
-- `RationalStackExists.lean`: existence of rational stacks (`prop_exists_rationalStack`, Proposition 3.5) and the strict-constancy counterexample `counterexample_lema3_1_strictConstCoord`.
+- `RationalStackExists.lean`: existence of rational stacks (`prop_exists_rationalStack`, Proposition 3.5) and the strict-constancy counterexamples `counterexample_lema3_1_strictConstCoord_of_infinite` (any `[Infinite κ]`, hence any $\kappa^\omega = \kappa$), `counterexample_lema3_1_strictConstCoord_real` (explicit $\kappa = \mathbb{R}$ with $\#\mathbb{R}^{\aleph_0} = \#\mathbb{R}$), and `counterexample_lema3_1_strictConstCoord` ($\kappa = \mathbb{N}$).
 - `ArcSolver.lean`: uniform Kronecker solvability of arc equations over rational stacks (`prop_arcEquation_solve`, `prop_arcEquation_solve_scaled`, `prop_arcEquation_solve_linearIndep`, Proposition 3.6).
 - `ArcReduction.lean`: centered open-arc functions, matrix reduction for arc equations (`prop_arcEquation_reduction`, `prop_arcEquation_reduction_exact`, Proposition 3.7), and the single-pivot boundary counterexample `counterexample_lema3_3_single_constPivot`.
 - `ArcSequences.lean`: nested arc-equation towers (`lemma_stack_sequences`, Lemma 3.8).
@@ -70,12 +71,12 @@ All Lean 4 modules in `Papers/arxiv_2210_08688/` and the supporting `PaperLib/` 
 
 ## Formalization Notes
 
-All line numbers below refer to the compiled source `main.tex` (`arXiv:2210.08688v1`). Every formalization repair below is verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), and each false literal claim is accompanied by a compiling Lean counterexample on genuine mathematical carriers.
+All line numbers below refer to the compiled source `main.tex` (`arXiv:2210.08688v2`). Every formalization repair below is verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), and each false literal claim is accompanied by a compiling Lean counterexample on genuine mathematical carriers.
 
-### 1. Definition 3.4(xi) and Proposition 3.5 (`main.tex:217, 223–231`): Eventual vs. Strict Constancy
+### 1. Definition 3.4(xi) and Proposition 3.5 (`main.tex:115, 217, 223–231`): Eventual vs. Strict Constancy
 
-- **Source statement**: Definition 3.4(xi) (`main.tex:217`) states that for $\mu \in \kappa$, $k_0 \le i < k_1$, and $g \in \bigcup_{j < l_i} \mathcal{B}_{i,j}$, whenever $\{n \in \omega : \mu \in \mathrm{supp}\,g(n)\}$ is infinite, the sequence $\bigl(g(n)(\mu) / K_n\bigr)_{n \in A}$ is constant across all $n \in A$. (Line 217 also contains a minor typographical omission after `{n \in \omega : \mu \in \mathrm{supp}\,g(n)}`, and Proposition 3.5(d) at `main.tex:229` writes $\sum_{h \in \mathcal{C}} \mathcal{N}_{h,f} f_n$ in place of $\sum_{f \in \mathcal{A}} \mathcal{N}_{h,f} f_n$.)
-- **Counterexample (`Papers.arxiv_2210_08688.counterexample_lema3_1_strictConstCoord` in `RationalStackExists.lean`)**: For $f(n) = \sum_{k \le n} \chi_k \in \mathbb{Q}^{(\mathbb{N})}$, the family $\{[f]_p\} \cup \{[\chi_\alpha]_p \mid \alpha \in \mathbb{N}\}$ is $\mathbb{Q}$-linearly independent in `Filter.Germ (p : Filter ℕ) (ℕ →₀ ℚ)` for every free ultrafilter $p$, yet any rational stack satisfying Proposition 3.5(a)–(d) has a moving-pivot sequence $g$ and coordinate $\mu_1 \in \mathbb{N}$ where $g(n)(\mu_1) = 0$ on small $n \in A$ ($n < \mu_1$) while $g(n)(\mu_1) / K_n$ stabilizes to a nonzero constant on large $n \in A$ ($n \ge \mu_1$), refuting global constancy across all of $A$ (`RationalStack.HasStrictConstCoord`).
+- **Source statement**: Under the standing cardinal hypothesis $\kappa^\omega = \kappa$ (`main.tex:115`), Definition 3.4(xi) (`main.tex:217`) states that for $\mu \in \kappa$, $k_0 \le i < k_1$, and $g \in \bigcup_{j < l_i} \mathcal{B}_{i,j}$, whenever $\{n \in \omega : \mu \in \mathrm{supp}\,g(n)\}$ is infinite, the sequence $\bigl(g(n)(\mu) / K_n\bigr)_{n \in A}$ is constant across all $n \in A$. (Line 217 also contains a minor typographical omission after `{n \in \omega : \mu \in \mathrm{supp}\,g(n)}`, and Proposition 3.5(d) at `main.tex:229` writes $\sum_{h \in \mathcal{C}} \mathcal{N}_{h,f} f_n$ in place of $\sum_{f \in \mathcal{A}} \mathcal{N}_{h,f} f_n$.)
+- **Counterexamples (`Papers.arxiv_2210_08688.counterexample_lema3_1_strictConstCoord_of_infinite`, `counterexample_lema3_1_strictConstCoord_real`, and `counterexample_lema3_1_strictConstCoord` in `RationalStackExists.lean`)**: For every infinite index type $\kappa$ (hence every cardinal satisfying the standing hypothesis $\kappa^\omega = \kappa$, explicitly instantiated at $\kappa = \mathbb{R}$ with $\#\mathbb{R}^{\aleph_0} = \#\mathbb{R}$ in `counterexample_lema3_1_strictConstCoord_real`, and specialized to $\kappa = \mathbb{N}$ in `counterexample_lema3_1_strictConstCoord`) and any embedding $e : \mathbb{N} \hookrightarrow \kappa$, the sequence $f(n) = \sum_{k \le n} \chi_{e(k)} \in \mathbb{Q}^{(\kappa)}$ satisfies that $\{[f]_p\} \cup \{[\chi_\alpha]_p \mid \alpha \in \kappa\}$ is $\mathbb{Q}$-linearly independent in `Filter.Germ (p : Filter ℕ) (κ →₀ ℚ)` for every free ultrafilter $p$, yet any rational stack satisfying Proposition 3.5(a), (c), and (d) has a moving-pivot sequence $g$ and coordinate $\mu_1 = e(k_1) \in \kappa$ where $g(n)(\mu_1) = 0$ on small $n \in A$ ($n < k_1$) while $g(n)(\mu_1) / K_n$ stabilizes to a nonzero constant on large $n \in A$ ($n \ge k_1$), refuting global constancy across all of $A$ (`RationalStack.HasStrictConstCoord`).
 - **Repair**: Formalized with eventual constancy on a cofinite tail of $A$ (`RationalStack.prop_xi` in `Defs.lean`), which suffices for `prop_exists_rationalStack` (`RationalStackExists.lean`) and every downstream construction in Section 3.
 
 ### 2. Proposition 3.7 (`main.tex:239–241`): Support Slip and Single-Pivot Boundary Case

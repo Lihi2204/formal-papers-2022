@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kisan Bhoi and Prasanta Kumar Ray,
 "On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$",
-arXiv:2212.06372 (v1), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
+arXiv:2212.06372 (v2), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
 Original paper copyright (c) 2022-2023 Kisan Bhoi and Prasanta Kumar Ray, arXiv source licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 This module formalizes the foundational theory of balancing numbers and exponential Diophantine
 predicates from Kisan Bhoi and Prasanta Kumar Ray,
 *On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$*
-(`arXiv:2212.06372v1`, Communications in Mathematics 31 (2023), no. 1, 375--389), under standard
+(`arXiv:2212.06372v2`, Communications in Mathematics 31 (2023), no. 1, 375--389), under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Building on the balancing sequence `balancingNumber` and the Behera--Panda balancer
@@ -85,14 +85,14 @@ All declarations are isolated inside `Papers.arxiv_2212_06372`.
 * Section 1, introductory balancer equation and recurrence (lines 57--65):
   `IsBalancingWith`, `balancingNumber`, `isBalancingWith_iff_sum`,
   `exists_isBalancingWith_balancingNumber`, `balancingNumber_add_one_eq_sub`.
-* Section 1, Binet's formula and `\eqref{eq:1**}` (lines 65--73):
+* Section 1, Binet's formula and Eq. (1) (lines 65--73):
   `balancingAlpha`, `balancingBeta`, `cast_balancingNumber_eq_binet`,
   `balancingAlpha_pow_sub_one_lt_balancingNumber`, `balancingNumber_lt_balancingAlpha_pow`.
-* Section 1, `\eqref{eq:1}` and Theorem 1 statement, plus Section 3 corollaries
-  (lines 78--93 and 774--794): `IsBalancingThreePowTwoSol`, `balancingThreePowTwoSolSet`,
+* Section 1, Eq. (2) and Theorem 1 statement, plus Section 3 corollaries (Theorems 3--4,
+  lines 78--93 and 774--794): `IsBalancingThreePowTwoSol`, `balancingThreePowTwoSolSet`,
   `IsBalancingTwoPowTwoSol`, `balancingTwoPowTwoSolSet`, `IsBalancingOnePowTwoSol`,
   `balancingOnePowTwoSolSet`.
-* Section 2, Lemma 2.4 (lines 192--219):
+* Section 2, Lemma 3 (lines 192--219):
   `IsBalancingThreePowTwoSol.two_le_first`,
   `IsBalancingThreePowTwoSol.sub_one_lt_div_log_balancingAlpha`,
   `IsBalancingThreePowTwoSol.gt_sub_one_mul_div_log_balancingAlpha`,
@@ -108,15 +108,15 @@ All declarations are isolated inside `Papers.arxiv_2212_06372`.
 
 ## Formalization notes
 
-* In `arXiv:2212.06372v1`, Section 3.1 (lines 276 and 555), the proof claims $a_1 < n_1$ (hence
+* In `arXiv:2212.06372v2`, Section 3.1 (lines 276 and 555), the proof claims $a_1 < n_1$ (hence
   $D = \max\{1, n_1, |a_2|\} = n_1$). Since $B_n > 3 \cdot 2^n$ for all $n \ge 3$, every solution
   with $n_1 \ge 3$ actually satisfies $n_1 < a_1$
   (`IsBalancingThreePowTwoSol.first_lt_first_exp_of_three_le`), refuted explicitly at
   $(3, 0, 5, 1, 0)$ in `not_forall_first_exp_lt_first`.
-* In `arXiv:2212.06372v1`, Section 3, final unlabelled theorem (lines 785--794), the displayed
-  solution set for $B_{n_1} + B_{n_2} = 2^{a_1}$ ($n_1 \ge n_2 \ge 0$, $a_1 \ge 0$) is printed as
-  $\{(1, 1, 0), (1, 1, 1)\}$. For $(1, 1, 0)$ one has $B_1 + B_1 = 2 \ne 1 = 2^0$, whereas
-  $(1, 0, 0)$ satisfies $B_1 + B_0 = 1 + 0 = 2^0$; `balancingOnePowTwoSolSet` records the
+* In `arXiv:2212.06372v2`, Section 3, Theorem 4 (final unlabelled theorem, lines 785--794), the
+  displayed solution set for $B_{n_1} + B_{n_2} = 2^{a_1}$ ($n_1 \ge n_2 \ge 0$, $a_1 \ge 0$) is
+  printed as $\{(1, 1, 0), (1, 1, 1)\}$. For $(1, 1, 0)$ one has $B_1 + B_1 = 2 \ne 1 = 2^0$,
+  whereas $(1, 0, 0)$ satisfies $B_1 + B_0 = 1 + 0 = 2^0$; `balancingOnePowTwoSolSet` records the
   repaired set `{(1, 0, 0), (1, 1, 1)}` (verified for $n_1 \le 15$ in
   `isBalancingOnePowTwoSol_iff_of_le_fifteen`).
 -/
@@ -682,7 +682,7 @@ private theorem three_mul_two_pow_lt_balancingNumber {n : ℕ} (hn : 3 ≤ n) :
 
 /-- **Reverse exponent ordering for $n_1 \ge 3$.** Every solution $(n_1, n_2, a_1, a_2, a_3)$ of
 $B_{n_1} + B_{n_2} = 2^{a_1} + 2^{a_2} + 2^{a_3}$ with $n_1 \ge 3$ satisfies $n_1 < a_1$ (refuting
-the intermediate claim $a_1 < n_1$ in Section 3.1 of `arXiv:2212.06372v1`). -/
+the intermediate claim $a_1 < n_1$ in Section 3.1 of `arXiv:2212.06372v2`). -/
 theorem IsBalancingThreePowTwoSol.first_lt_first_exp_of_three_le {n₁ n₂ a₁ a₂ a₃ : ℕ}
     (h : IsBalancingThreePowTwoSol n₁ n₂ a₁ a₂ a₃) (hn₁ : 3 ≤ n₁) : n₁ < a₁ := by
   rcases h with ⟨_, ha32, ha21, heq⟩
@@ -692,7 +692,7 @@ theorem IsBalancingThreePowTwoSol.first_lt_first_exp_of_three_le {n₁ n₂ a₁
   have hpow : 2 ^ n₁ < 2 ^ a₁ := by omega
   exact (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hpow
 
-/-- **Counterexample to the Section 3.1 exponent inequality $a_1 < n_1$ (`arXiv:2212.06372v1`,
+/-- **Counterexample to the Section 3.1 exponent inequality $a_1 < n_1$ (`arXiv:2212.06372v2`,
 lines 276 and 555).** Witnessed constructively by the solution $(3, 0, 5, 1, 0)$, where
 $B_3 + B_0 = 35 = 2^5 + 2^1 + 2^0$ has $n_1 = 3 \ge 3$ and $a_1 = 5 > 3$. -/
 theorem not_forall_first_exp_lt_first :

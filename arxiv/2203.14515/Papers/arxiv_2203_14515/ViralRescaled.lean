@@ -481,18 +481,13 @@ theorem viralRescaledRbar_pos {Npop Mβ Mν K : ℝ} (hK : 0 < K) :
     0 < viralRescaledRbar Npop Mβ Mν K := by
   rw [viralRescaledRbar_def]; linarith [le_max_left (K + 2) (K * ((K / Npop) * Mβ + Mν))]
 
-theorem abs_integral_rate_le {g : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M)
+theorem abs_integral_rate_le {g : ℝ → ℝ} {M : ℝ} (_hM : 0 ≤ M)
     (hg_bdd : ∀ α, |g α| ≤ M) (μ : Measure (Euc 1)) [IsFiniteMeasure μ] :
     |∫ y, g (euc1ToReal y) ∂μ| ≤ M * μ.real univ := by
-  calc |∫ y, g (euc1ToReal y) ∂μ|
-      ≤ ∫ y, ‖g (euc1ToReal y)‖ ∂μ := (Real.norm_eq_abs _).symm ▸ norm_integral_le_integral_norm _
-    _ ≤ ∫ _, M ∂μ := by
-        by_cases hint : Integrable (fun y ↦ ‖g (euc1ToReal y)‖) μ
-        · exact integral_mono_ae hint (integrable_const M)
-            (Eventually.of_forall fun y ↦ by simpa [Real.norm_eq_abs] using hg_bdd (euc1ToReal y))
-        · rw [integral_undef hint, integral_const, smul_eq_mul]
-          exact mul_nonneg ENNReal.toReal_nonneg hM
-    _ = M * μ.real univ := by rw [integral_const, smul_eq_mul, mul_comm]
+  simpa [Real.norm_eq_abs] using
+    MeasureTheory.norm_integral_le_of_norm_le_const (μ := μ) (f := fun y ↦ g (euc1ToReal y))
+      (C := M) (Eventually.of_forall fun y ↦ by
+        simpa [Real.norm_eq_abs] using hg_bdd (euc1ToReal y))
 
 theorem viralRate_bdd {Npop Mβ Mν K : ℝ} {β ν : ℝ → ℝ}
     (hN : 0 < Npop) (hK : 0 ≤ K) (hβ_nn : ∀ α, 0 ≤ β α) (hβ_bdd : ∀ α, β α ≤ Mβ)

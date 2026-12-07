@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natalia L. Oliveira, Jing Lei, Ryan J.
    Tibshirani, "Unbiased Test Error Estimation in the Poisson Means Problem via Coupled
-   Bootstrap Techniques", arXiv:2212.01943 (v1), https://arxiv.org/abs/2212.01943. Original
+   Bootstrap Techniques", arXiv:2212.01943 (v3), https://arxiv.org/abs/2212.01943. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 /-!
 # Irreducible Variance Bound and Joint Section 4 Non-Vacuity
 
-Section 4.4 and Appendix C.3 of `arXiv:2212.01943v1` under standard Lean axioms: gradient envelope
+Section 4.4 and Appendix C.3 of `arXiv:2212.01943v3` under standard Lean axioms: gradient envelope
 `gradEnvelope` (`Φ_{g,i}(y) = sup_{0 ≤ z ≤ y} |∇_i φ(g(z))|`), `p → 0⁺` irreducible variance
 bound (`cbIVar_limsup_le`, `cbIVar_limit_le`), and joint intended-domain non-vacuity witness
 `nonvacuity_biasAndVariance_sqPotential`.

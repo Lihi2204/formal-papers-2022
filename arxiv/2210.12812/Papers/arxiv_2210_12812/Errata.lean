@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v2, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2210_12812.TabularMatrixMWU
 
 Machine-checked counterexamples for every verified statement discrepancy in the compiled source of
 Pattathil, Zhang, and Ozdaglar, *Symmetric (Optimistic) Natural Policy Gradient for Multi-agent
-Learning with Parameter Convergence* (`arXiv:2210.12812v1`), together with intended-domain
+Learning with Parameter Convergence* (`arXiv:2210.12812v2`), together with intended-domain
 non-vacuity witnesses exercising the main theorems on non-degenerate `2 × 2` games.
 
 ## Main declarations
@@ -54,7 +54,7 @@ non-vacuity witnesses exercising the main theorems on non-degenerate `2 × 2` ga
 
 Every discrepancy witness corresponds 1-to-1 with the numbered items in
 `README.md#formalization-notes` and the compiled LaTeX sources in
-`arXiv:2210.12812v1` (`NPG_background.tex`, `Formulation.tex`, `FA_Matrix.tex`,
+`arXiv:2210.12812v2` (`NPG_background.tex`, `Formulation.tex`, `FA_Matrix.tex`,
 `General_Monotone.tex`, `Markov.tex`, `Appendix.tex`).
 
 ## Formalization Notes

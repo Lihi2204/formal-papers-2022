@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v1),
+Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v4),
 https://arxiv.org/abs/2202.01815. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 This module formalizes all algebraic and single- and bivariate real-analysis estimates from
 Parts 1–8 of Marek Lassak, *Position of the centroid of a planar convex body*
-(`arXiv:2202.01815v1`).
+(`arXiv:2202.01815v4`).
 
 ## Main declarations
 
@@ -69,18 +69,18 @@ Parts 1–8 of Marek Lassak, *Position of the centroid of a planar convex body*
   `Papers.«arxiv-2202.01815».not_part5_linear_lower_bound`,
   `Papers.«arxiv-2202.01815».not_part7_h_equiv`:
   exact Part 7 cleared-radical equivalence and compiling counterexamples to printed algebraic
-  discrepancies in `arXiv:2202.01815v1`.
+  discrepancies in `arXiv:2202.01815v4`.
 
 ## Source correspondence
 
 Formalizes the algebraic and analytic steps of Parts 1–8 of
-`arXivCentroid.tex` (`arXiv:2202.01815v1`):
+`arXivCentroid.tex` (`arXiv:2202.01815v4`):
 Eqs. (2)–(7), the threshold root $w_0$, the maximizer $z_w$, and the algebraic estimates for
 Parts 5, 7, and 8.
 
 ## Formalization notes
 
-In `arXiv:2202.01815v1` (`arXivCentroid.tex`):
+In `arXiv:2202.01815v4` (`arXivCentroid.tex`):
 1. Eq. (4) omits a factor of $w$ in the middle numerator term $4 z (w^2 + 4w - 5)$ (repaired to
    `4 * w * z * (w ^ 2 + 4 * w - 5)` in `heptagonQuad`; refuted at $w = 7/4 \in [w_0, 2], z = 1/2$
    by `not_printed_eq4_deriv`).
@@ -769,7 +769,7 @@ theorem heptagonCenY_one_le_two_thirds_m1 {w : ℝ} (hw : w ∈ Set.Icc (1 : ℝ
   have hnonneg : 0 ≤ -(w + 2) * lassakCubicPoly w := by nlinarith [hw.1]
   linarith
 
-/-! ### Algebraic counterexamples for printed proof discrepancies in `arXiv:2202.01815v1` -/
+/-! ### Algebraic counterexamples for printed proof discrepancies in `arXiv:2202.01815v4` -/
 
 /-- Counterexample showing that the printed Eq. (4) expression (missing the factor `w` in the
 middle term `4 * z * (w^2 + 4*w - 5)`) is not the derivative of `heptagonCenY w` inside

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, Anh N. Le, Thái Hoàng Lê,
-   "Bohr sets in sumsets II: countable abelian groups", arXiv:2207.04150 (v1),
+   "Bohr sets in sumsets II: countable abelian groups", arXiv:2207.04150 (v3),
    https://arxiv.org/abs/2207.04150, DOI: https://doi.org/10.1017/fms.2023.49. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Papers.arxiv_2207_04150.Background
 # Well-Distribution, Kronecker Triple Averages, and Reduction to Compact Integrals
 
 Formalization of §2.4 and §5 of Griesmer–Le–Lê, *Bohr sets in sumsets II:
-countable abelian groups* (`arXiv:2207.04150v1`; `main.tex`).
+countable abelian groups* (`arXiv:2207.04150v3`; `main.tex`).
 
 ## Main declarations
 * `Papers.arxiv_2207_04150.hasUCLim_char_comp_dense`,

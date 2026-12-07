@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_11947.Defs
 # Killed-Gaussian Transition Probability Bounds on Lattice Balls
 
 Gaussian transition bounds for the simple symmetric random walk killed upon exiting an $\ell^1$
-lattice ball $B(x_0, R) \subseteq \mathbb{Z}^d$ (`arXiv:2201.11947v3`), proved under standard
+lattice ball $B(x_0, R) \subseteq \mathbb{Z}^d$ (`arXiv:2201.11947v2`), proved under standard
 Lean axioms:
 1. **Domain monotonicity, parity vanishing, and first-exit decomposition**: set-inclusion
    monotonicity `killedSrwProb_mono_set`, bipartite parity vanishing
@@ -46,7 +46,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`): Section 4
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`): Section 4
   (lines 680–777), `\label{l:kdb}`, `\label{eq:kldb}`, `\label{eq:baB}`, `\label{eq:delta}`,
   `\label{eq:kudbr0}`, `\label{eq:kudb}`, `\label{eqa:kbstep1}`, `\label{eqa:kbstep2}`. To prove
   `\label{l:kdb}` uniformly across $d(x, y) \le R$ (including $d(x, y) < \delta R$ with

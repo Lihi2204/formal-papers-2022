@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 This module formalizes the `N → ∞` continuum limit (exhaustiveness) of piecewise-linear
 mech-field approximations from Section II.B of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v1`):
+*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v2`):
 
 * **Uniform-grid mechanization (`uniformGrid`, `uniformSample`, `mechInterpolant`)**: sampling a
   field `f : ℝ → ℝ` on an `N`-segment uniform partition `x_a = aL + (aR - aL) * a / N` of `[aL, aR]`
@@ -54,7 +54,7 @@ mech-field approximations from Section II.B of Filip Blaschke and Ondřej Nicola
 
 ## Source correspondence
 
-* `master2.tex` (`arXiv:2202.05675v1`), Section II.B (continuum
+* `master2.tex` (`arXiv:2202.05675v2`), Section II.B (continuum
   limit `N → ∞` of `φ_M(x)` to `φ(x)`).
 
 ## Formalization Notes

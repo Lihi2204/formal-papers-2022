@@ -1,5 +1,7 @@
 # Continuous relay fusion frame in Hilbert spaces (`arXiv:2212.14708v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Fakhr-dine Nhari and Mohamed Rossafi,
 *"Continuous relay fusion frame in Hilbert spaces"* (`arXiv:2212.14708v1`, `math.FA`, 2022-12-28;
 compiled source in `main.tex`).
@@ -10,7 +12,7 @@ All citations refer to the compiled LaTeX source
 `main.tex` of
 Fakhr-dine Nhari and Mohamed Rossafi, *"Continuous relay fusion frame in Hilbert spaces"*
 (`arXiv:2212.14708v1`, 2022-12-28). Every substantive mathematical discrepancy documented below is
-accompanied by a compiling counterexample inside `Papers/arxiv-2212.14708/` under all standing
+accompanied by a compiling counterexample inside `Papers/arxiv_2212_14708/` under all standing
 assumptions of the paper, together with the corresponding amended theorem.
 
 ### Section 2: Continuous Relay Fusion Frames and Operators
@@ -194,7 +196,7 @@ assumptions of the paper, together with the corresponding amended theorem.
 - **Source**: https://arxiv.org/abs/2212.14708 (`arXiv:2212.14708`, version `arXiv:2212.14708v1`, 2022-12-28); arXiv math.FA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -210,6 +212,14 @@ space carriers, and proved in amended form under sharp standing assumptions:
 
 - **Section 1 → Section 2 fusion embedding**: proved under `[SeparableSpace H]` (or equivalently
   when `W` is weakly measurable) so `(Ω, μ)` supports a fundamental measurable sequence `eH`.
+- **Measurable field of separable fiber Hilbert spaces `{K_w}_{w ∈ Ω}`**: formalized via a
+  countable Dixmier fundamental measurable sequence `eK : ℕ → ∀ w : Ω, K w`
+  (`MeasureTheory.IsFundamentalMeasurableSeq eK`, matching the separability assumption on `K_w` in
+  Definition 2.1, `main.tex:96`) to ground fiberwise section measurability
+  (`IsMeasurableSection`), joint subspace projection measurability (`StronglyMeasurableFiberSubspace`),
+  and the direct integral `DirectIntegralL2` (`AmbientL2Space`, `RelayL2Space`), while leaving
+  the ambient Hilbert space `H` unrestricted (without `[SeparableSpace H]`) outside the Section 1
+  fusion embedding.
 - **Two-stage measure space `(Ω, μ)` and `(Ω_w, μ_w)`**: modeled via `(μ : Measure Ω)` with
   `SFinite μ` and `(κ : Kernel Ω Ω₁)` with `IsSFiniteKernel κ` so the composition product `μ ⊗ₘ κ`
   is nontrivial and `Measure.integral_compProd` applies; the reverse implication of Theorem 2.8
@@ -226,8 +236,6 @@ space carriers, and proved in amended form under sharp standing assumptions:
 
 ### Paper Formalization (`Papers.arxiv_2212_14708`)
 
-- [`Papers/arxiv-2212.14708.lean`](Papers/arxiv_2212_14708/): umbrella export module re-exporting all
-  eight paper submodules.
 - [`Bundle.lean`](Papers/arxiv_2212_14708/Bundle.lean): unconditional completeness `completeSpace_directIntegralL2` of
   `MeasureTheory.DirectIntegralL2`, product lifts `liftFiberSeq`, joint fiber-subspace measurability
   `StronglyMeasurableFiberSubspace`, and `AmbientL2Space` / `RelayL2Space`.

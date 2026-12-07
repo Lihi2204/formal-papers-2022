@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Borong Zhang, Leonardo Zepeda-Núñez, Qin
    Li, "Solving the Wide-band Inverse Scattering Problem via Equivariant Neural Networks",
-   arXiv:2212.06068 (v2), https://arxiv.org/abs/2212.06068, DOI:
+   arXiv:2212.06068 (v3), https://arxiv.org/abs/2212.06068, DOI:
    https://doi.org/10.1016/j.cam.2024.116050. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ Formalization of Section 2.5 (complementary low-rank oscillatory Helmholtz kerne
 middle-level truncated SVD compression) and Section 3.2 (two-sided butterfly sandwich layers,
 nonlinear `SwitchResNet`, and `CompressedBackScatterNet` with coordinate parameter equivalence) of
 Borong Zhang, Leonardo Zepeda-Núñez, and Qin Li, *Solving the wide-band inverse scattering problem
-via equivariant neural networks* (`arXiv:2212.06068v2`,
+via equivariant neural networks* (`arXiv:2212.06068v3`,
 `revision_clean.tex`).
 
 ## Main declarations

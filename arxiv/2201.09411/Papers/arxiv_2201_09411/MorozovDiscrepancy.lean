@@ -37,7 +37,7 @@ import TauCeti.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Intertwining
 /-!
 # Stochastic Morozov Discrepancy Principles and A Posteriori Convergence Rates
 
-Formalizes Section 2.3 (Proposition 4  and Theorem 3 )
+Formalizes Section 2.3 (Proposition 4, Eqs. (30)–(32), and Theorem 3, Eq. (33))
 of Ye Zhang and Chuchu Chen, *Stochastic asymptotical regularization for linear inverse problems*
 (`arXiv:2201.09411v1`, `ChenZhang.tex`),
 under standard Lean axioms:
@@ -50,7 +50,7 @@ under standard Lean axioms:
    `IsBoundedAuxFun f ∧ Tendsto f atTop (𝓝 0)` for `χ₂`; and proves existence of `t*₂` under
    `IsBoundedAuxFun f ∧ Tendsto f atTop (𝓝 0)` (plus uniqueness when `f = 0`).
 3. **Theorem 3**: proves the deterministic Hölder qualification bound
-   (`stoppingTimeMean_le_holder`, ) and deterministic Showalter Morozov
+   (`stoppingTimeMean_le_holder`, Eq. (45)) and deterministic Showalter Morozov
    rate `O(δ^(4p/(2p+1)))`; the logarithmic rate, literal stochastic disproofs, and repaired
    stochastic rates live in `MorozovStochasticRefutations` and `MorozovStochasticRates`.
 -/
@@ -1122,7 +1122,7 @@ theorem summable_tsum_inner_u_sq_le {X Y : Type*}
   rw [tsum_congr hinner, tsum_inner_u_sq_of_mem_ker_perp u (Kᗮ.starProjection_apply_mem w)]
   exact pow_le_pow_left₀ (norm_nonneg _) (Kᗮ.norm_starProjection_apply_le w) 2
 
-/-- Sound deterministic qualification inequality (, lines 501–505):
+/-- Sound deterministic qualification inequality (Eq. (45), lines 501–505):
 under `HasSourceCondition A x₀ x_dag (holderIndex p) ρ` (`p > 0`), the deterministic Morozov
 stopping time satisfies `stoppingTimeMean A x₀ yδ τ δ ≤ C * δ ^ (-2 / (2 * p + 1))`. -/
 theorem stoppingTimeMean_le_holder {X Y : Type*}
@@ -1199,8 +1199,8 @@ theorem stoppingTimeMean_le_holder {X Y : Type*}
           Real.mul_rpow (by positivity) (inv_nonneg.mpr hδ.le), Real.inv_rpow hδ.le,
           ← Real.rpow_neg hδ.le, show -(2 / (2 * p + 1)) = -2 / (2 * p + 1) by ring]
 
-/-- Unconditional deterministic Showalter Morozov convergence rate (,
-–): `O(δ ^ (4p / (2p + 1)))`. -/
+/-- Unconditional deterministic Showalter Morozov convergence rate (Theorem 3(i),
+Eqs. (33), (35)–(45)): `O(δ ^ (4p / (2p + 1)))`. -/
 theorem norm_showalterMean_stoppingTimeMean_sub_sq_le_holder {X Y : Type*}
     [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]

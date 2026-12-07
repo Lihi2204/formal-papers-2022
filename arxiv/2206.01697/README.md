@@ -1,5 +1,7 @@
 # Formalization of *On the Koebe quarter theorem for trinomials with fold symmetry* (`arXiv:2206.01697v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record typographical and statement discrepancies noted in `koebe.tex` (`arXiv:2206.01697v1`, submitted 2022-06-03) during formalization, together with the exact formalized statements and compiling Lean witnesses.

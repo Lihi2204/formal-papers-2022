@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Convex
 Constant- and variable-inertial forward-reflected-anchored-backward splitting iterations with
 self-adaptive step sizes, step-size positivity and convergence, and Lyapunov coercivity and
 one-step dissipation estimates under standard Lean axioms in Izuchukwu, Reich, Shehu, and Taiwo
-(`arXiv:2208.06871v4`, `IRST.tex`):
+(`arXiv:2208.06871v1`, `IRST.tex`):
 
 1. **Constant- and variable-inertial anchored FRB iterations and step-size properties**:
    two-step state, iterate, and self-adaptive step-size sequences `inertialAnchoredFRBState`,
@@ -61,7 +61,7 @@ one-step dissipation estimates under standard Lean axioms in Izuchukwu, Reich, S
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`, lines 409–612):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`, lines 409–612):
 - Algorithm 4.1 (`IRST.tex:412-419`, inertial anchored FRB splitting with constant
   $\bar{\vartheta}$):
   `inertialAnchoredFRBState`, `inertialAnchoredFRBState_def`, `inertialAnchoredFRBState_zero`,

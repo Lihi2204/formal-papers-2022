@@ -16,8 +16,8 @@ public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Rename
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Order.Partition.Finpartition
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Vanishing of the Open r-Spin Partition Polynomial

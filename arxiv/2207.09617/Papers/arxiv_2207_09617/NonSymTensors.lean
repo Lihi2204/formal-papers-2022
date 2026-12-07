@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2207_09617.Defs
+public import PaperLib.Analysis.Matrix.CompactSVD
 
 /-!
 # Isotropic Functions of Non-Symmetric and Skew-Symmetric Tensors
@@ -19,7 +20,7 @@ Formalization of Section 4 of Shariff (`arXiv:2207.09617v1`): spectral invariant
 representation theorems for scalar-, vector-, and tensor-valued isotropic functions depending on
 non-symmetric tensors $\mathbf{H}_t$, symmetric tensors $\mathbf{A}_r$, and vectors $\mathbf{a}_s$
 over $\mathbb{E}^3$, skew-symmetric specializations, SVD representations, explicit expansions of
-Boehler's and Smith's generators, and counterexamples to equation (522).
+Boehler's and Smith's generators, and counterexamples for Section 4.3 (`main.tex:521-523`).
 
 ## Main declarations
 
@@ -186,22 +187,6 @@ private lemma orthActTensor_mul_transpose_self (Q : Orth3) (H₀ : Tensor3) :
   have hQ : Q.1ᵀ * Q.1 = 1 := (Matrix.mem_orthogonalGroup_iff' (n := Fin 3) (R := ℝ)).1 Q.2
   simp only [orthActTensor_def, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
   rw [← Matrix.mul_assoc Q.1ᵀ, hQ, Matrix.one_mul]
-
-private lemma trace_orthActTensor (Q : Orth3) (A : Tensor3) :
-    (orthActTensor Q A).trace = A.trace := by
-  have hQ' := (Matrix.mem_orthogonalGroup_iff' (n := Fin 3) (R := ℝ)).1 Q.2
-  simp only [orthActTensor_def, Matrix.mul_assoc]
-  rw [Matrix.trace_mul_comm Q.1, Matrix.mul_assoc, hQ', Matrix.mul_one]
-
-private lemma sum_eigenvalues_eq_trace {A : Tensor3} {v : OrthonormalBasis (Fin 3) ℝ Vec3}
-    {lam : Fin 3 → ℝ} (hv : IsEigenframe A v lam) : ∑ i : Fin 3, lam i = A.trace := by
-  have htr_dyad : ∀ i : Fin 3, (dyad (v i) (v i)).trace = 1 := fun i ↦ by
-    have horth := v.orthonormal.1 i
-    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, ← real_inner_self_eq_norm_sq, one_pow,
-      EuclideanSpace.inner_eq_star_dotProduct, dotProduct] at horth
-    simpa [Matrix.trace, dyad_apply, star_trivial, mul_comm] using horth
-  conv_rhs => rw [hv.spectral_decomp]
-  simp [Matrix.trace_sum, Matrix.trace_smul, htr_dyad]
 
 private noncomputable def skewFromUpper (c : {p : Fin 3 × Fin 3 // p.1 < p.2} → ℝ) : Tensor3 :=
   c ⟨(0, 1), by decide⟩ • (dyad (stdBasis3 0) (stdBasis3 1) - dyad (stdBasis3 1) (stdBasis3 0)) +
@@ -507,22 +492,16 @@ theorem isSymTensor_mul_transpose_self (H : Tensor3) : IsSymTensor (H * Hᵀ) :=
 theorem isSymTensor_transpose_mul_self (H : Tensor3) : IsSymTensor (Hᵀ * H) := by
   rw [isSymTensor_iff_transpose, Matrix.transpose_mul, Matrix.transpose_transpose]
 
-private lemma orthAct_N0_tuples_to_std {M P : ℕ} (hM : 1 ≤ M)
+private lemma orthAct_N0_tuples_to_std {M P : ℕ}
     (v : OrthonormalBasis (Fin 3) ℝ Vec3) (H : Fin M → Tensor3) (a : Fin P → Vec3) :
     tensorFromStd (fun t i j ↦ tensorComp v (H t) i j) =
         (fun t ↦ orthActTensor (orthToStdFrame v) (H t)) ∧
       vecFromStd (fun s i ↦ vecComp v (a s) i) =
         (fun s ↦ orthActVec (orthToStdFrame v) (a s)) ∧
-      (fun r : Fin 0 ↦ orthActTensor (orthToStdFrame v) (Fin.elim0 r)) = Fin.elim0 ∧
-      (tensorFromStd (fun t i j ↦ tensorComp v (H t) i j) ⟨0, hM⟩ *
-        (tensorFromStd (fun t i j ↦ tensorComp v (H t) i j) ⟨0, hM⟩)ᵀ).trace =
-        (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ).trace := by
-  have hH : tensorFromStd (fun t i j ↦ tensorComp v (H t) i j) =
-      fun t ↦ orthActTensor (orthToStdFrame v) (H t) :=
-    funext fun t ↦ (orthActTensor_orthToStdFrame v (H t)).symm
-  refine ⟨hH, funext fun s ↦ (orthActVec_orthToStdFrame_vec v (a s)).symm,
-    funext fun r ↦ Fin.elim0 r, ?_⟩
-  rw [hH]; dsimp only; rw [orthActTensor_mul_transpose_self, trace_orthActTensor]
+      (fun r : Fin 0 ↦ orthActTensor (orthToStdFrame v) (Fin.elim0 r)) = Fin.elim0 :=
+  ⟨funext fun t ↦ (orthActTensor_orthToStdFrame v (H t)).symm,
+    funext fun s ↦ (orthActVec_orthToStdFrame_vec v (a s)).symm,
+    funext fun r ↦ Fin.elim0 r⟩
 
 private lemma exists_eigenframe_N0_orthAct {M : ℕ} (hM : 1 ≤ M) (Q : Orth3) (H : Fin M → Tensor3) :
     ∃ (v : OrthonormalBasis (Fin 3) ℝ Vec3) (lam : Fin 3 → ℝ),
@@ -535,58 +514,62 @@ private lemma exists_eigenframe_N0_orthAct {M : ℕ} (hM : 1 ≤ M) (Q : Orth3) 
   dsimp only; rw [orthActTensor_mul_transpose_self]; exact hv.conj_orth Q
 
 /-- The $N = 0$ non-symmetric $P$-property (`main.tex:485-490`): frame-independence of a spectral
-representation function $\hat{W}(\lambda_i, H^{(t)}_{ij}, a^{(s)}_i)$ across all orthonormal
-eigenframes $(v, \lambda)$ of $\mathbf{H}_0\mathbf{H}_0^T$. -/
-def HasNonsymN0PProperty {M P : ℕ}
-    (What : (Fin 3 → ℝ) → (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ) : Prop :=
-  ∀ (H₀ : Tensor3) (v₁ v₂ : OrthonormalBasis (Fin 3) ℝ Vec3) (lam₁ lam₂ : Fin 3 → ℝ),
-    IsEigenframe (H₀ * H₀ᵀ) v₁ lam₁ → IsEigenframe (H₀ * H₀ᵀ) v₂ lam₂ →
-    ∀ (H : Fin M → Tensor3) (a : Fin P → Vec3),
-      What lam₁ (fun t i j ↦ tensorComp v₁ (H t) i j) (fun s i ↦ vecComp v₁ (a s) i) =
-      What lam₂ (fun t i j ↦ tensorComp v₂ (H t) i j) (fun s i ↦ vecComp v₂ (a s) i)
+representation function $\hat{W}(H^{(t)}_{ij}, a^{(s)}_i)$ across all orthonormal eigenframes
+$(v, \lambda)$ of $\mathbf{H}_1\mathbf{H}_1^T$. -/
+def HasNonsymN0PProperty {M P : ℕ} (hM : 1 ≤ M)
+    (What : (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ) : Prop :=
+  ∀ (H : Fin M → Tensor3) (a : Fin P → Vec3)
+    (v₁ v₂ : OrthonormalBasis (Fin 3) ℝ Vec3) (lam₁ lam₂ : Fin 3 → ℝ),
+    IsEigenframe (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ) v₁ lam₁ →
+    IsEigenframe (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ) v₂ lam₂ →
+    What (fun t i j ↦ tensorComp v₁ (H t) i j) (fun s i ↦ vecComp v₁ (a s) i) =
+    What (fun t i j ↦ tensorComp v₂ (H t) i j) (fun s i ↦ vecComp v₂ (a s) i)
 
-theorem hasNonsymN0PProperty_def {M P : ℕ}
-    (What : (Fin 3 → ℝ) → (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ) :
-    HasNonsymN0PProperty What ↔
-      ∀ (H₀ : Tensor3) (v₁ v₂ : OrthonormalBasis (Fin 3) ℝ Vec3) (lam₁ lam₂ : Fin 3 → ℝ),
-        IsEigenframe (H₀ * H₀ᵀ) v₁ lam₁ → IsEigenframe (H₀ * H₀ᵀ) v₂ lam₂ →
-        ∀ (H : Fin M → Tensor3) (a : Fin P → Vec3),
-          What lam₁ (fun t i j ↦ tensorComp v₁ (H t) i j) (fun s i ↦ vecComp v₁ (a s) i) =
-          What lam₂ (fun t i j ↦ tensorComp v₂ (H t) i j) (fun s i ↦ vecComp v₂ (a s) i) :=
+theorem hasNonsymN0PProperty_def {M P : ℕ} (hM : 1 ≤ M)
+    (What : (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ) :
+    HasNonsymN0PProperty hM What ↔
+      ∀ (H : Fin M → Tensor3) (a : Fin P → Vec3)
+        (v₁ v₂ : OrthonormalBasis (Fin 3) ℝ Vec3) (lam₁ lam₂ : Fin 3 → ℝ),
+        IsEigenframe (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ) v₁ lam₁ →
+        IsEigenframe (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ) v₂ lam₂ →
+        What (fun t i j ↦ tensorComp v₁ (H t) i j) (fun s i ↦ vecComp v₁ (a s) i) =
+        What (fun t i j ↦ tensorComp v₂ (H t) i j) (fun s i ↦ vecComp v₂ (a s) i) :=
   Iff.rfl
 
 /-- **Scalar isotropic representation for $N = 0, M \ge 1$ (`main.tex:485-490`)**: $W(\mathbf{H}_t,
 \mathbf{a}_s)$ is scalar-valued isotropic if and only if there exists a $P$-invariant spectral
-function $\hat{W}(\lambda_i, H^{(t)}_{ij}, a^{(s)}_i)$ representing $W$ relative to every
+function $\hat{W}(H^{(t)}_{ij}, a^{(s)}_i)$ of the $9M + 3P$ invariants relative to every
 eigenframe $(v, \lambda)$ of $\mathbf{H}_1\mathbf{H}_1^T$. -/
 theorem scalar_nonsym_N0_rep {M P : ℕ} (hM : 1 ≤ M)
     (W : (Fin M → Tensor3) → (Fin 0 → Tensor3) → (Fin P → Vec3) → ℝ) :
     IsIsotropicScalar W ↔
-      ∃ W_hat : (Fin 3 → ℝ) → (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ,
-        HasNonsymN0PProperty W_hat ∧
+      ∃ W_hat : (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ,
+        HasNonsymN0PProperty hM W_hat ∧
         ∀ (H : Fin M → Tensor3) (a : Fin P → Vec3)
           {v : OrthonormalBasis (Fin 3) ℝ Vec3} {lam : Fin 3 → ℝ},
           IsEigenframe (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ) v lam →
-          W H Fin.elim0 a = W_hat lam
+          W H Fin.elim0 a = W_hat
             (fun t i j ↦ tensorComp v (H t) i j) (fun s i ↦ vecComp v (a s) i) := by
   constructor
   · intro hW
-    let W_hat : (Fin 3 → ℝ) → (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ :=
-      fun lam Hc ac ↦ W (tensorFromStd Hc) Fin.elim0 (vecFromStd ac) +
-        (∑ i : Fin 3, lam i) - (tensorFromStd Hc ⟨0, hM⟩ * (tensorFromStd Hc ⟨0, hM⟩)ᵀ).trace
-    refine ⟨W_hat, ?_, ?_⟩
-    · intro H₀ v₁ v₂ lam₁ lam₂ hv₁ hv₂ H a
-      obtain ⟨h1H, h1a, h10, h1tr⟩ := orthAct_N0_tuples_to_std hM v₁ H a
-      obtain ⟨h2H, h2a, h20, h2tr⟩ := orthAct_N0_tuples_to_std hM v₂ H a
+    let W_hat : (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → ℝ :=
+      fun Hc ac ↦ W (tensorFromStd Hc) Fin.elim0 (vecFromStd ac)
+    have hrep : ∀ (H : Fin M → Tensor3) (a : Fin P → Vec3)
+        {v : OrthonormalBasis (Fin 3) ℝ Vec3} {lam : Fin 3 → ℝ},
+        IsEigenframe (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ) v lam →
+        W H Fin.elim0 a = W_hat
+          (fun t i j ↦ tensorComp v (H t) i j) (fun s i ↦ vecComp v (a s) i) := by
+      intro H a v _ _; obtain ⟨hH, ha, h0⟩ := orthAct_N0_tuples_to_std v H a
       dsimp only [W_hat]
-      rw [h1tr, h2tr, h1H, h1a, h2H, h2a,
-        sum_eigenvalues_eq_trace hv₁, sum_eigenvalues_eq_trace hv₂]
-      conv_lhs => rw [← h10, hW (orthToStdFrame v₁) H Fin.elim0 a]
-      conv_rhs => rw [← h20, hW (orthToStdFrame v₂) H Fin.elim0 a]
-    · intro H a v lam hv
-      obtain ⟨hH, ha, h0, htr⟩ := orthAct_N0_tuples_to_std hM v H a; dsimp only [W_hat]
-      rw [htr, hH, ha, ← h0, hW (orthToStdFrame v) H Fin.elim0 a, h0, sum_eigenvalues_eq_trace hv]
-      ring
+      refine Eq.symm ?_
+      calc W (tensorFromStd fun t i j ↦ tensorComp v (H t) i j) Fin.elim0
+             (vecFromStd fun s i ↦ vecComp v (a s) i)
+          = W (fun t ↦ orthActTensor (orthToStdFrame v) (H t))
+              (fun r ↦ orthActTensor (orthToStdFrame v) (Fin.elim0 r))
+              (fun s ↦ orthActVec (orthToStdFrame v) (a s)) := by rw [hH, ha, h0]
+        _ = W H Fin.elim0 a := hW (orthToStdFrame v) H Fin.elim0 a
+    refine ⟨W_hat, fun H a v₁ v₂ lam₁ lam₂ hv₁ hv₂ ↦ ?_, hrep⟩
+    exact (hrep H a hv₁).symm.trans (hrep H a hv₂)
   · rintro ⟨W_hat, _, hrep⟩ Q H A a
     obtain ⟨v, lam, hv, hvQ⟩ := exists_eigenframe_N0_orthAct hM Q H
     obtain ⟨rfl, hQA⟩ : A = Fin.elim0 ∧ (fun r : Fin 0 ↦ orthActTensor Q (A r)) = Fin.elim0 :=
@@ -634,21 +617,21 @@ theorem vector_nonsym_isotropic_iff {M N P : ℕ} (hN : 1 ≤ N)
 /-- **Vector isotropic representation for $N = 0, M \ge 1$ (`main.tex:494-495`)**: a vector-valued
 function $\mathbf{g}(\mathbf{H}_t, \mathbf{a}_s)$ is isotropic if and only if
 $\mathbf{g} = \sum_{i=1}^3 g_i \mathbf{v}_i$ in an eigenframe $\mathbf{v}_i$ of
-$\mathbf{H}_1\mathbf{H}_1^T$ with $g_i$ depending on $(\lambda_i, H^{(t)}_{ij}, a^{(s)}_i)$. -/
+$\mathbf{H}_1\mathbf{H}_1^T$ with $g_i$ depending only on $(H^{(t)}_{ij}, a^{(s)}_i)$. -/
 theorem vector_nonsym_N0_rep {M P : ℕ} (hM : 1 ≤ M)
     (g : (Fin M → Tensor3) → (Fin 0 → Tensor3) → (Fin P → Vec3) → Vec3) :
     IsIsotropicVector g ↔
-      ∃ g_comp : (Fin 3 → ℝ) → (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → Fin 3 → ℝ,
+      ∃ g_comp : (Fin M → Fin 3 → Fin 3 → ℝ) → (Fin P → Fin 3 → ℝ) → Fin 3 → ℝ,
         ∀ (H : Fin M → Tensor3) (a : Fin P → Vec3)
           {v : OrthonormalBasis (Fin 3) ℝ Vec3} {lam : Fin 3 → ℝ},
           IsEigenframe (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ) v lam →
-          g H Fin.elim0 a = ∑ i : Fin 3, g_comp lam
+          g H Fin.elim0 a = ∑ i : Fin 3, g_comp
             (fun t i j ↦ tensorComp v (H t) i j) (fun s i ↦ vecComp v (a s) i) i • v i := by
   constructor
   · intro hg
-    refine ⟨fun _ Hc ac i ↦
+    refine ⟨fun Hc ac i ↦
       vecComp stdBasis3 (g (tensorFromStd Hc) Fin.elim0 (vecFromStd ac)) i, ?_⟩
-    intro H a v _ _; obtain ⟨hH, ha, h0, _⟩ := orthAct_N0_tuples_to_std hM v H a
+    intro H a v _ _; obtain ⟨hH, ha, h0⟩ := orthAct_N0_tuples_to_std v H a
     conv_lhs => rw [vec_eq_sum_vecComp v (g H Fin.elim0 a)]
     refine Finset.sum_congr rfl fun i _ ↦ congrArg (· • v i) ?_; dsimp only
     rw [← vecComp_orthAct (orthToStdFrame v) v (g H Fin.elim0 a) i,
@@ -737,19 +720,19 @@ $(H^{(t)}_{ij}, a^{(s)}_i)$. -/
 theorem tensor_nonsym_N0_rep {M P : ℕ} (hM : 1 ≤ M)
     (G : (Fin M → Tensor3) → (Fin 0 → Tensor3) → (Fin P → Vec3) → Tensor3) :
     IsIsotropicTensor G ↔
-      ∃ h_comp : (Fin 3 → ℝ) → (Fin M → Fin 3 → Fin 3 → ℝ) →
+      ∃ h_comp : (Fin M → Fin 3 → Fin 3 → ℝ) →
         (Fin P → Fin 3 → ℝ) → Fin 3 → Fin 3 → ℝ,
         ∀ (H : Fin M → Tensor3) (a : Fin P → Vec3)
           {v : OrthonormalBasis (Fin 3) ℝ Vec3} {lam : Fin 3 → ℝ},
           IsEigenframe (H ⟨0, hM⟩ * (H ⟨0, hM⟩)ᵀ) v lam →
-          G H Fin.elim0 a = ∑ i : Fin 3, ∑ j : Fin 3, h_comp lam
+          G H Fin.elim0 a = ∑ i : Fin 3, ∑ j : Fin 3, h_comp
             (fun t i j ↦ tensorComp v (H t) i j) (fun s i ↦ vecComp v (a s) i) i j •
             dyad (v i) (v j) := by
   constructor
   · intro hG
-    refine ⟨fun _ Hc ac i j ↦
+    refine ⟨fun Hc ac i j ↦
       tensorComp stdBasis3 (G (tensorFromStd Hc) Fin.elim0 (vecFromStd ac)) i j, ?_⟩
-    intro H a v _ _; obtain ⟨hH, ha, h0, _⟩ := orthAct_N0_tuples_to_std hM v H a
+    intro H a v _ _; obtain ⟨hH, ha, h0⟩ := orthAct_N0_tuples_to_std v H a
     conv_lhs => rw [tensor_eq_sum_tensorComp v (G H Fin.elim0 a)]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
       congrArg (· • dyad (v i) (v j)) ?_; dsimp only
@@ -1017,7 +1000,7 @@ theorem smith_skew_sym_skew {A W : Tensor3} (hA : IsSymTensor A) (hW : IsSkewTen
     simp only [tensorComp_mul v W A, Finset.sum_mul]; rw [Finset.sum_comm]
   rw [symTensor_eq_six_basis (isSymTensor_skew_sym_skew hA hW) v]; simp only [hcomp]
 
-/-! ### Source Erratum Counterexamples for Equation (522) (`main.tex:521-523`) -/
+/-! ### Source Counterexamples for Section 4.3 (`main.tex:521-523`) -/
 
 private noncomputable def errH1 : Tensor3 := !![2, 0, 0; 0, (3 / 5 : ℝ), (4 / 5 : ℝ); 0, 0, 0]
 private noncomputable def errH2 : Tensor3 := !![2, 0, 0; 0, (3 / 5 : ℝ), (-4 / 5 : ℝ); 0, 0, 0]
@@ -1052,7 +1035,7 @@ private lemma errD2_isFullSVD : errD2.IsFullSVD errH2 :=
     (by rw [Matrix.FullSVD.sigmaMatrix_def]; ext i j; fin_cases i <;> fin_cases j <;>
       norm_num [errH2, errS, errV2, Matrix.mul_apply, Fin.sum_univ_three])
 
-/-- **Erratum counterexample for equation (522) (`main.tex:521-523`)**: for $M = 1, N = 0, P = 1$,
+/-- **Counterexample for Section 4.3 (`main.tex:521-523`)**: for $M = 1, N = 0, P = 1$,
 two configurations $(\mathbf{H}_1, \mathbf{a}_1)$ and $(\mathbf{H}'_1, \mathbf{a}'_1)$ share
 identical singular values $\lambda_i$, identical diagonal overlaps $\mathbf{u}_i \cdot
 \mathbf{v}_i$, and identical projections $\mathbf{a}_1 \cdot \mathbf{v}_i$, yet differ under the
@@ -1078,7 +1061,7 @@ theorem erratum_svd_invariant_list_incomplete :
   · dsimp [W]; simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
     norm_num [errVec, errH1, errH2, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
 
-/-- **Erratum counterexample for the $6N$ count in equation (521) (`main.tex:521-522`)**: even
+/-- **Counterexample for the $6N$ count in Section 4.3 (`main.tex:521-522`)**: even
 for symmetric $\mathbf{A}_1$, $\mathbf{v}_i \cdot \mathbf{A}_1 \mathbf{u}_j$ need not equal
 $\mathbf{v}_j \cdot \mathbf{A}_1 \mathbf{u}_i$, so $\{\mathbf{v}_i \cdot \mathbf{A}_r
 \mathbf{u}_j\}$ contributes $9N$ rather than $6N$ components. -/

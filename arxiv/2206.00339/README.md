@@ -1,18 +1,20 @@
 # Adaptive Time Integration of Mechanical Forces in Center-Based Models for Biological Cell Populations
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Adaptive time integration of mechanical forces in center-based models for biological cell populations*
 - **Author(s)**: Per Lötstedt, Sonja Mathias (Department of Information Technology, Uppsala University)
 - **Copyright**: Copyright © 2022 Per Lötstedt, Sonja Mathias (retained by the original authors under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2206.00339](https://arxiv.org/abs/2206.00339) (`arXiv:2206.00339v1`, staged source `main.tex`)
+- **Source**: [https://arxiv.org/abs/2206.00339](https://arxiv.org/abs/2206.00339) (`arXiv:2206.00339v3`, staged source `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source paper and any adapted materials are provided on an "as-is" basis without warranties or conditions of any kind; see Section 5 of the CC BY 4.0 legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 formalization in [`Papers/arxiv_2206_00339.lean`](Papers/arxiv_2206_00339/) and `Papers/arxiv_2206_00339/*.lean`, together with this `README.md` and [Formalization Notes](#formalization-notes), is an AI-generated Lean 4 adaptation of the preprint `arXiv:2206.00339v1` (with explicit formalization hypotheses and repaired statements documented in [Formalization Notes](#formalization-notes)). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 formalization in [`Papers/arxiv_2206_00339.lean`](Papers/arxiv_2206_00339/) and `Papers/arxiv_2206_00339/*.lean`, together with this `README.md` and [Formalization Notes](#formalization-notes), is an AI-generated Lean 4 adaptation of the preprint `arXiv:2206.00339v3` (with explicit formalization hypotheses and repaired statements documented in [Formalization Notes](#formalization-notes)). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This Lean 4 (`v4.36.0`) formalization covers the analytical and numerical-analysis theory of `arXiv:2206.00339v1`:
+This Lean 4 (`v4.36.0`) formalization covers the analytical and numerical-analysis theory of `arXiv:2206.00339v3`:
 
 - **Section 2**: center-based force laws and cubic force model, pairwise and system potentials, gradient system formulation and asymptotic dynamics (Theorem 1), rigid-body frame invariance, free- and fixed-cell force Jacobian linearization, conservation of center of gravity (Proposition 1), and post-division potential jump and neighbor-force expansion.
 - **Section 3**: single-rate forward Euler local error and step-size selection (SRFE, Algorithm I), mean-value linearization, non-positive eigenspace $\ell_2$ stability, Gershgorin lower bounds, Cartesian lattice DST-I spectra, proliferation Jacobian Weyl perturbation and exact 2D/3D eigenpairs (SRFES, Algorithm II), two-level multirate forward Euler (MRFE, Algorithm III) partitioning and accuracy/stability analysis, matrix $\ell_\infty$ logarithmic norm and adaptive global error convergence (Theorem 2), row-masked eigenvalue interlacing and multirate stability (Proposition 2), MRFE work estimates, backward Euler one-sided Lipschitz dissipation (Theorem 3) and asymptotic convergence (Corollary 1), local/global equilibrium uniqueness, Newton–Krylov residual and GMRES stopping error bounds (Algorithm IV), and SRBE vs. SRFE work comparison.
@@ -44,7 +46,7 @@ lake exe axioms --module 'Papers.arxiv_2206_00339'
 
 ## Formalization Notes
 
-All references below are to the compiled text of Per Lötstedt and Sonja Mathias, *Adaptive time integration of mechanical forces in center-based models for biological cell populations*, `arXiv:2206.00339v1` (`main.tex`, lines 171–2239). Each discrepancy below is accompanied by a compiling Lean 4 counterexample on genuine center-based model or inner-product-space objects and a repaired formalization.
+All references below are to the compiled text of Per Lötstedt and Sonja Mathias, *Adaptive time integration of mechanical forces in center-based models for biological cell populations*, `arXiv:2206.00339v3` (`main.tex`, lines 171–2239). Each discrepancy below is accompanied by a compiling Lean 4 counterexample on genuine center-based model or inner-product-space objects and a repaired formalization.
 
 ### 1. Stationary-Cell Potential Factor in `eq:potential` (Section 2.1)
 

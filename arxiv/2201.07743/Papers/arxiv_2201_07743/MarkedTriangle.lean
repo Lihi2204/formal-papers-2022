@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_07743.BrahmaguptaTheorem
 This module extends morphing and diagonal recutting from interior convex cyclic quadrilaterals to
 marked triangles (degenerate cyclic quadrilaterals with at most one vanishing central arc), as
 introduced in the second alternative approach of Richard Evan Schwartz's *Conway's Nightmare:
-Brahmagupta and Butterflies* (`arXiv:2201.07743v1`, `brahma.tex` lines 326--335):
+Brahmagupta and Butterflies* (`arXiv:2201.07743v4`, `brahma.tex` lines 326--335):
 
 * **Marked triangles (`MarkedTriangle`)**: nonnegative central circle-arc coordinates
   `(a₀, a₁, a₂, a₃)` summing to `2π` with at most one vanishing arc, realizing `m.toPolygon`

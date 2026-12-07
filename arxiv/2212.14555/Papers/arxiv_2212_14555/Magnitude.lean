@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Max Sklar, "Relative Probability on Finite Outcome Spaces: A Systematic Examination of its
-Axiomatization, Properties, and Applications", arXiv:2212.14555 (v1),
+Axiomatization, Properties, and Applications", arXiv:2212.14555 (v3),
 https://arxiv.org/abs/2212.14555. Original paper copyright (c) 2022 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -13,12 +13,12 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.ENNReal.Inv
 
 /-!
-# Magnitude Space, Wildcard Element, and Matching Relation (`arXiv:2212.14555v1`)
+# Magnitude Space, Wildcard Element, and Matching Relation (`arXiv:2212.14555v3`)
 
 Formalization of Section 2 ("Preliminaries": `\subsection{Magnitude Space}`,
 `\subsection{The Wildcard Element}`, and `\subsection{The Matching Relation}`) of Max Sklar,
 *Relative Probability on Finite Outcome Spaces: A Systematic Examination of its Axiomatization,
-Properties, and Applications* (`main.tex`, `arXiv:2212.14555v1`).
+Properties, and Applications* (`main.tex`, `arXiv:2212.14555v3`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Properties, and Applications* (`main.tex`, `arXiv:2212.14555v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.14555v1`, Section 2, lines 168–248):
+- `main.tex` (`arXiv:2212.14555v3`, Section 2, lines 168–248):
   - `\subsection{Magnitude Space}` (`main.tex:169–185`): `Magnitude`, `Magnitude.zero_inv`,
     `Magnitude.top_inv`.
   - `\subsection{The Wildcard Element}` (`main.tex:186–203`): `WildcardMagnitude`, arithmetic and

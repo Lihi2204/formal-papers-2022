@@ -1,5 +1,7 @@
 # Rate-Constrained Shaping Codes for Finite-State Channels With Cost (`arXiv:2205.03731v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yi Liu, Yonglong Li, Pengfei Huang, and Paul H. Siegel, *"Rate-Constrained
 Shaping Codes for Finite-State Channels With Cost"* (`arXiv:2205.03731v1`, 2022), constructed in
 `namespace Papers.arxiv_2205_03731` strictly under standard Lean axioms (`propext`,

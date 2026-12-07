@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. N. N. Namboodiri, "Regularity Of The
    Semi-group Of Regular Probability Measures On Compact Hausdorff Topological Groups",
-   arXiv:2204.09478 (v1), https://arxiv.org/abs/2204.09478v1. Original paper copyright (c) 2022 the
+   arXiv:2204.09478 (v3), https://arxiv.org/abs/2204.09478v3. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.RepresentationTheory.Continuous.Representative
 
 This module completes the sequential formulation of Theorem 5.2 (eq. 5.4) in Section 5 of
 M. N. N. Namboodiri, *Regularity Of The Semi-group Of Regular Probability Measures On Compact
-Hausdorff Topological Groups* (`arXiv:2204.09478v1`), constructing central trigonometric
+Hausdorff Topological Groups* (`arXiv:2204.09478v3`), constructing central trigonometric
 approximate identities on second-countable compact Hausdorff groups (including compact Lie and
 metrizable compact groups), proving the necessity of second-countability, and establishing the
 self-contained sequential Lo–Ng criterion with concrete witnesses on `Circle` and

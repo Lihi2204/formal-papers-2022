@@ -19,7 +19,7 @@ public import Papers.arxiv_2202_03329.PhiPsiMap
 This module formalizes in Lean under standard Lean axioms the Section 5.2 combinatorial proof of
 $2 F_3(q) - F_2(q) \succeq_S 0$ (`seriesNonnegExcept_two_mul_phiF3PS_sub_phiF2PS`,
 `four_le_coeff_two_mul_phiF3PS_sub_phiF2PS`) and Corollary 5.3
-(`seriesNonnegExcept_two_mul_phiF3PS_sub_phiF2PS_mul_squaresSumPS`) for `arXiv:2202.03329v1`.
+(`seriesNonnegExcept_two_mul_phiF3PS_sub_phiF2PS_mul_squaresSumPS`) for `arXiv:2202.03329v2`.
 
 ## Formalization Notes
 

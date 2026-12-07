@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2212.11407v1`
+# Formalization of `arXiv:2212.11407v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Method*
 - **Author(s)**: Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, David A. Kopriva
 - **Copyright**: Copyright © 2022 Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, David A. Kopriva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.11407 (`arXiv:2212.11407v1`); arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2212.11407 (`arXiv:2212.11407v2`); arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ This formalization covers all continuous and discrete constructions, conservatio
 least-squares projections, Modified Equation error expansions, critical zero-diffusion weights,
 order-$P$ consistency and dispersion/diffusion analyses, matrix conditioning results, $P = 2$
 eigenvalue/regime transitions, and Section 4 analytical sine-wave comparisons in
-`arXiv:2212.11407v1`, strictly inside namespace
+`arXiv:2212.11407v2`, strictly inside namespace
 `Papers.arxiv_2212_11407` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 with zero `sorry`s and no custom axioms. Computational PDE benchmark plots in Section 4 (such as
 numerical convergence tables and `L²` simulation error trajectories in Figures 6–11)
@@ -42,7 +44,7 @@ and sharp repairs in [Formalization Notes](#formalization-notes).
 
 This document records mathematical discrepancies identified in the compiled LaTeX source of
 Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and David A. Kopriva, *Analysis of an
-Explicit, High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v1`), together with compiling
+Explicit, High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v2`), together with compiling
 counterexamples and sharp repairs formalized in `Papers.arxiv_2212_11407`.
 
 1. **Section 2, Eq. (5) (`main.tex`, line 199)**:

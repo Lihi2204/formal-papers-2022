@@ -1,5 +1,7 @@
 # On the Utility of Robinson--Amitsur Ultrafilters. III
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Pasha Zusmanovich
 - **Title**: *On the utility of Robinson--Amitsur ultrafilters. III*
 - **Source version**: `arXiv:2211.06633v1` (version dated November 12, 2022; compiled TeX lines 36–472 of `main.tex`, strictly prior to `\end{document}`)

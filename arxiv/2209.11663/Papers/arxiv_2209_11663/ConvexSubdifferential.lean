@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarina M. Sutter, Klaas J. H. Giesbertz,
    "One-body reduced density-matrix functional theory for the canonical ensemble",
-   arXiv:2209.11663 (v1), https://arxiv.org/abs/2209.11663, DOI:
+   arXiv:2209.11663 (v3), https://arxiv.org/abs/2209.11663, DOI:
    https://doi.org/10.1103/PhysRevA.107.022210. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 
 This module establishes the convex-analytic, geometric, topological, and compactness foundations
 for canonical-ensemble one-body reduced density-matrix functional theory (1RDMFT) under standard
-Lean axioms, following Sutter and Giesbertz (`arXiv:2209.11663v1`, Section V).
+Lean axioms, following Sutter and Giesbertz (`arXiv:2209.11663v3`, Section V).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Lean axioms, following Sutter and Giesbertz (`arXiv:2209.11663v1`, Section V).
 
 ## Source correspondence
 
-- `CanonicalRDMFT.tex` (`arXiv:2209.11663v1`, Section V):
+- `CanonicalRDMFT.tex` (`arXiv:2209.11663v3`, Section V):
   - Theorem V.1 (, lines 472–482):
     `affineSubdifferential`, `affineSubdifferential_nonempty_of_mem_intrinsicInterior`,
     `differentiableAt_affine_iff_subsingleton_affineSubdifferential`,
@@ -79,7 +79,7 @@ Lean axioms, following Sutter and Giesbertz (`arXiv:2209.11663v1`, Section V).
 
 ## Formalization Notes
 
-- Theorem V.1 in `arXiv:2209.11663v1` (lines 472–482) states subdifferential nonemptiness and the
+- Theorem V.1 in `arXiv:2209.11663v3` (lines 472–482) states subdifferential nonemptiness and the
   differentiability characterization for an arbitrary point `x ∈ M` of the effective domain,
   omitting the standard relative-interior hypothesis `x ∈ intrinsicInterior ℝ M` (on boundary
   points of `M`, e.g. `f(x) = -√x` on `[0, 1]` at `x = 0`, `∂_L f(x)` can be empty). In the

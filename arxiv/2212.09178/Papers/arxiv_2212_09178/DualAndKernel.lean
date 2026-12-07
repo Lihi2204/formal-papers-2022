@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,10 +14,10 @@ public import Papers.arxiv_2212_09178.DualStrongDuality
 /-!
 # Kernelized SVR Dual, LIBSVM Equivalence, and Numerical Rescaling
 
-Formalizes Section 4.5 kernelization `(4.35)` and LIBSVM dual equivalence `(4.36)`, Section 5.2
+Formalizes Section 4.5 kernelization `(4.30)` and LIBSVM dual equivalence `(4.31)`, Section 5.2
 dual rescaling `(5.2)`, and a concrete `l = 3, n = 2` non-degenerate primal-dual witness of
 Anton Malandii and Stan Uryasev, *Support Vector Regression: Risk Quadrangle Framework*
-(`arXiv:2212.09178v1`), under standard Lean axioms.
+(`arXiv:2212.09178v6`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Anton Malandii and Stan Uryasev, *Support Vector Regression: Risk Quadrangle Fra
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.09178v1`):
+Corresponds to `main.tex` (`arXiv:2212.09178v6`):
 * Section 4.5.
 * Section 5.2.
 
@@ -64,7 +64,7 @@ private lemma max_zero_add_max_neg_zero (x : ℝ) : max x 0 + max (-x) 0 = |x| :
   · rw [abs_of_nonpos hx, max_eq_right hx, max_eq_left (neg_nonneg.mpr hx), zero_add]
   · rw [abs_of_nonneg hx, max_eq_left hx, max_eq_right (neg_nonpos.mpr hx), add_zero]
 
-/-- **Kernelized-LIBSVM objective equality `(4.35)–(4.36)`**: decomposing `μ = μ⁺ - μ⁻`
+/-- **Kernelized-LIBSVM objective equality `(4.30)–(4.31)`**: decomposing `μ = μ⁺ - μ⁻`
 preserves the quadratic kernel objective identically. -/
 theorem dualKernelSVRObj_eq_libsvmDualSVRObj_posNeg (K : Matrix (Fin l) (Fin l) ℝ)
     (y μ : Fin l → ℝ) :
@@ -108,7 +108,7 @@ theorem mem_dualSVRFeasibleSet_sub {C α : ℝ} {p : (Fin l → ℝ) × (Fin l �
   · obtain ⟨h1l, h1u, h2l, h2u⟩ := hp.2.2 i
     exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-/-- **Forward/backward dual optimality equivalence `(4.35) ↔ (4.36)`**: `μ` maximizes
+/-- **Forward/backward dual optimality equivalence `(4.30) ↔ (4.31)`**: `μ` maximizes
 `dualKernelSVRObj` over `dualSVRFeasibleSet l C α` iff `(μ⁺, μ⁻)` maximizes `libsvmDualSVRObj`
 over `libsvmDualFeasibleSet l C α`. -/
 theorem isMaxOn_dualKernelSVRObj_iff_libsvm (K : Matrix (Fin l) (Fin l) ℝ) (y : Fin l → ℝ)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.Prod
 # Kelvin–Noether Circulation Theorems for Thermal Wave-Current Coupling
 
 Formalizes Sections 2.1–2.2 (`\eqref{HP-WCI-A}`--`\eqref{KNthm-current}`) of Holm–Hu–Street
-(`arXiv:2202.04446v1`): Lagrangian densities, flow-line oscillator ODEs, $\delta\zeta$ first
+(`arXiv:2202.04446v2`): Lagrangian densities, flow-line oscillator ODEs, $\delta\zeta$ first
 variation, diamond pairing on $[0, 1]^2$, moving-loop differentiation, Euler–Poincaré reduction,
 Theorem 1, Corollary 2, Remarks 2.1–2.2, and the incompressible Euler momentum equation.
 

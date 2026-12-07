@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,10 +31,10 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 /-!
 # Integral Means, Finite-Difference Taylor Remainders, and Lacunary Aliasing
 
-Analytical foundation for Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v1`,
+Analytical foundation for Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`):
 parametric integral means `integralMean`, completeness-free normed-space Taylor remainder
-bounds on $[0, \bar{t}]$, and the lacunary $C^2$ aliasing witness `lacunaryPsi2` (Erratum 4).
+bounds on $[0, \bar{t}]$, and the lacunary $C^2$ aliasing witness `lacunaryPsi2` (Note 4).
 
 ## Main declarations
 
@@ -72,7 +72,7 @@ bounds on $[0, \bar{t}]$, and the lacunary $C^2$ aliasing witness `lacunaryPsi2`
 
 ## Formalization Notes
 
-* Erratum 4 (`README.md#formalization-notes`): `lacunaryPsi2` is $C^2$, nonnegative, and
+* Note 4 (`README.md#formalization-notes`): `lacunaryPsi2` is $C^2$, nonnegative, and
   strictly increasing on $[0, \infty)$ with $\Omega(\tau^{3/2})$ centered-difference aliasing on
   $\tau = 400^{-M}$, while `exists_abs_centralDiff_comp_sub_derivWithin_le` establishes the
   sharp $O(\tau^2)$ bound under locally Lipschitz $\psi_2''$.
@@ -733,7 +733,7 @@ theorem exists_abs_centralDiff_comp_sub_derivWithin_le {t_bar : ℝ} (ht_bar : 0
 
 end NormedSpaceTaylor
 
-/-! ### 3. Lacunary `C^2` Aliasing Function for Erratum 4 -/
+/-! ### 3. Lacunary `C^2` Aliasing Function for Note 4 -/
 
 section LacunaryPsi2
 

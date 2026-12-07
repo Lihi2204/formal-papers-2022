@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 # Fundamental Form Bridges and Directional Kernel Asymptotics
 
 This module formalizes the differential-geometric bridges and directional polar asymptotics of
-parametric surface patches in $\mathbb{R}^3$ from `arXiv:2204.03940v1`:
+parametric surface patches in $\mathbb{R}^3$ from `arXiv:2204.03940v2`:
 
 1. **Fundamental form bridges and positive definiteness**: matrix representation of
    `ParametricSurface.firstFundForm` in terms of `coeffE`, `coeffF`, `coeffG`, quadratic form
@@ -64,7 +64,7 @@ parametric surface patches in $\mathbb{R}^3$ from `arXiv:2204.03940v1`:
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`), proved under standard
+`Main_rev_all.tex` (`arXiv:2204.03940v2`), proved under standard
 Lean axioms:
 * Section 7 Appendix (, lines 905–939, , ,
   , , , ): `firstFundForm_eq_matrix`,

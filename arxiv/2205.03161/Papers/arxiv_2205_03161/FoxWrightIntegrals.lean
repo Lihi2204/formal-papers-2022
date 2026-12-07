@@ -58,18 +58,19 @@ Section 3 of S. A. Dar, M. Kamarujjama, and R. B. Paris, `arXiv:2205.03161v1`.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.03161v1`, Section 1 & Section 3):
-  `\label{e13}` (lines 79--81); `\label{e32}` (lines 197--205); `\label{e33}` (lines 207--214);
-  Section 3.1 `\label{e34}`--`\label{e36}` (lines 220--240).
+  `(1.3)` (lines 79--81); `(3.2)` (lines 197--205); `(3.3)` (lines 207--214);
+  Section 3.1 `(3.4)`--`(3.6)` (lines 220--240).
 
 ## Formalization Notes
 
-* `arXiv:2205.03161v1`, Section 3, `\label{e32}` (lines 197--205): stated for all $A_j \ge 0$,
-  $B_j \ge 0$, $\xi > 0$, $\mathrm{Re}(b) > 0$, $\mathrm{Re}(c) > 0$, the outer Fox--Wright
-  series diverges when $\Delta < -1$ (`counterexample_besselFoxWrightIntegral3_divergent`).
-* `arXiv:2205.03161v1`, Section 3, `\label{e33}` (lines 207--214): for $r = s + 1$, convergence
+* `arXiv:2205.03161v1`, Section 3, `(3.2)` (lines 197--205): stated for all $A_j \ge 0$,
+  $B_j \ge 0$, $\xi > 0$, $\mathrm{Re}(b) > 0$, $\mathrm{Re}(c) > 0$, the outer Fox--Wright series
+  diverges when $\Delta < -1$ or when $\Delta = -1$ with $\rho < 1$
+  (`counterexample_besselFoxWrightIntegral3_divergent`).
+* `arXiv:2205.03161v1`, Section 3, `(3.3)` (lines 207--214): for $r = s + 1$, convergence
   requires $\mathrm{Re}(\sum \beta_j - \sum \alpha_i + \sigma) > 0$
   (`counterexample_besselFoxWrightIntegral4_critical`).
-* `arXiv:2205.03161v1`, Section 3.1, `\label{e35}` (lines 228--233) and `\label{e13}` (line 80):
+* `arXiv:2205.03161v1`, Section 3.1, `(3.5)` (lines 228--233) and `(1.3)` (line 80):
   line 80 literally prints $J_\nu^\mu(-z) = \Phi(\mu, \nu+1, -z) =
   \mathrm{Complex.wrightBessel}\;\nu\;\mu\;z$, whereas the cited reference `[K2, p. 438(1.3)]`
   defines $J_\nu^\mu(z) = \Phi(\mu, \nu+1, -z)$. Under line 228's stated substitution replacing
@@ -80,14 +81,14 @@ Section 3 of S. A. Dar, M. Kamarujjama, and R. B. Paris, `arXiv:2205.03161v1`.
   $J_\gamma^{\mu_0}(-e^{-c x^\xi}) = \Phi(\mu_0, \gamma+1, e^{-c x^\xi})$, the unsigned `(3.4)`
   RHS holds (`besselFoxWrightIntegral3_wrightBessel_negArg_of_one_lt`, `_one`). The preprint
   also reuses $\mu$ for both the $x^\mu$ exponent and the Wright--Maitland index $\mu_0 > 0$.
-* `arXiv:2205.03161v1`, Section 3.1, `\label{e36}` (lines 235--240): setting $r = s = 1$ and
+* `arXiv:2205.03161v1`, Section 3.1, `(3.6)` (lines 235--240): setting $r = s = 1$ and
   $\alpha_1 = A_1 = 1$ in `(3.2)` cancels $\Gamma(1 + k) = k!$ against $k!$ in the denominator,
   leaving $1 / \Gamma(\beta_1 + k B_1)$, whereas `(3.6)` prints $1 / (k!\,\Gamma(\beta_1 + k B_1))$
   (`counterexample_besselFoxWrightIntegral3_mittagLeffler_extra_factorial`). Moreover, each of
   `(3.4)`--`(3.6)` splits into $\xi > 1$ ($y > 0$) and $\xi = 1$ ($0 < y < \mathrm{Re}(b)$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

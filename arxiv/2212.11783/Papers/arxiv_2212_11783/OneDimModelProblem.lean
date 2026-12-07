@@ -81,10 +81,9 @@ soil mechanics* (`arXiv:2212.11783v1`, Sections 4, 5 setup, and 7.1):
 ## Source correspondence
 
 Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`):
-* `\label{sec4}` (`\eqref{eq18}`--`\eqref{eq27}`): `dispField1D`, `strain1D`, `freeEnergy1D`,
+* Section 4 (Eqs. (4.1)--(4.7)): `dispField1D`, `strain1D`, `freeEnergy1D`,
   `paperCondensedEnergy25`, `paperCondensedEnergy27`.
-* `\label{sec5}` (lines 437--476, 502--506; `\eqref{FormulasCondensedEnergy}`,
-  `\eqref{def:regions}`, `\eqref{ConditionSmallb}`):
+* Section 5 (lines 437--476, 502--506; Eqs. (5.3), (5.4), and (5.10)):
   `IsAdmissibleDissipation`, `rZero`, `ConditionSmallb`, `condensedEnergy`, `convexLowerBoundG`,
   `tildeY`, `regionY0`, `regionYPos`, `regionYNeg`, `condensedEnergy_mono_at`,
   `convexLowerBoundG_le_condensedEnergy`, `condensedEnergy_eqOn_tildeY`,
@@ -94,8 +93,8 @@ Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`):
 
 ## Formalization Notes
 
-* Under the paper's dimensionless scaling (`\eqref{eq26}`: `y₂ = v'/2`) at `p_n = 0`,
-  `\eqref{eq25}` has coefficient `2 * μ` on `(v'/2 - ε_{p,n})^2`, whereas `\eqref{eq27}`
+* Under the paper's dimensionless scaling (Eq. (4.6): `y₂ = v'/2`) at `p_n = 0`,
+  Eq. (4.5) has coefficient `2 * μ` on `(v'/2 - ε_{p,n})^2`, whereas Eq. (4.7)
   evaluates to coefficient `μ` on `(v'/2 - ε_{p,n})^2`; their difference is
   `μ * (v'/2 - ε_{p,n})^2` (`erratum2_eq25_ne_eq27`). Under the three-dimensional Frobenius
   dissipation distance `√2 * |ε_p - ε_{p,n}| ≤ p - p_n` (with `ε_{p,n} = 0` or `β = 0`, and
@@ -103,7 +102,7 @@ Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`):
   `y₂ = v' / √2` and `z_n = √2 * ε_{p,n}` (`exactInfimum_freeEnergy1D_frob_eq_condensedEnergy`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_11783.VariationalPlasticity
 
@@ -139,14 +138,14 @@ noncomputable def coordEquiv : (ℝ × ℝ) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 
   map_smul' c p := by ext i; fin_cases i <;> simp
 
 theorem coordEquiv_def (p : ℝ × ℝ) :
-    coordEquiv p = WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then p.1 else p.2) := rfl
+    coordEquiv p = WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then p.1 else p.2) := by rfl
 
-@[simp, grind =] theorem coordEquiv_apply_zero (p : ℝ × ℝ) : coordEquiv p 0 = p.1 := rfl
-@[simp, grind =] theorem coordEquiv_apply_one (p : ℝ × ℝ) : coordEquiv p 1 = p.2 := rfl
+@[simp, grind =] theorem coordEquiv_apply_zero (p : ℝ × ℝ) : coordEquiv p 0 = p.1 := by rfl
+@[simp, grind =] theorem coordEquiv_apply_one (p : ℝ × ℝ) : coordEquiv p 1 = p.2 := by rfl
 
 @[simp, grind =]
 theorem coordEquiv_symm_apply (y : EuclideanSpace ℝ (Fin 2)) :
-    coordEquiv.symm y = (y 0, y 1) := rfl
+    coordEquiv.symm y = (y 0, y 1) := by rfl
 
 @[simp, grind =]
 theorem coordEquiv_pair_coords (y : EuclideanSpace ℝ (Fin 2)) : coordEquiv (y 0, y 1) = y :=
@@ -164,9 +163,9 @@ theorem coordEquiv_smul (c : ℝ) (p : ℝ × ℝ) : coordEquiv (c • p) = c �
 /-- Construct a vector in `EuclideanSpace ℝ (Fin 2)` from real coordinates `(x, y)`. -/
 noncomputable def pair (x y : ℝ) : EuclideanSpace ℝ (Fin 2) := coordEquiv (x, y)
 
-theorem pair_def (x y : ℝ) : pair x y = coordEquiv (x, y) := rfl
-@[simp, grind =] theorem pair_apply_zero (x y : ℝ) : pair x y 0 = x := rfl
-@[simp, grind =] theorem pair_apply_one (x y : ℝ) : pair x y 1 = y := rfl
+theorem pair_def (x y : ℝ) : pair x y = coordEquiv (x, y) := by rfl
+@[simp, grind =] theorem pair_apply_zero (x y : ℝ) : pair x y 0 = x := by rfl
+@[simp, grind =] theorem pair_apply_one (x y : ℝ) : pair x y 1 = y := by rfl
 
 @[simp, grind =]
 theorem pair_coords_eq (y : EuclideanSpace ℝ (Fin 2)) : pair (y 0) (y 1) = y :=
@@ -252,12 +251,12 @@ noncomputable def coordCLE : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin 2) w
   continuous_toFun := continuous_coordEquiv
   continuous_invFun := continuous_coordEquiv_symm
 
-theorem coordCLE_def : (coordCLE : (ℝ × ℝ) → EuclideanSpace ℝ (Fin 2)) = coordEquiv := rfl
-@[simp, grind =] theorem coordCLE_apply (p : ℝ × ℝ) : coordCLE p = coordEquiv p := rfl
+theorem coordCLE_def : (coordCLE : (ℝ × ℝ) → EuclideanSpace ℝ (Fin 2)) = coordEquiv := by rfl
+@[simp, grind =] theorem coordCLE_apply (p : ℝ × ℝ) : coordCLE p = coordEquiv p := by rfl
 @[simp, grind =]
 theorem coordCLE_symm_apply (y : EuclideanSpace ℝ (Fin 2)) :
-    coordCLE.symm y = coordEquiv.symm y := rfl
-theorem coordCLE_toLinearEquiv : coordCLE.toLinearEquiv = coordEquiv := rfl
+    coordCLE.symm y = coordEquiv.symm y := by rfl
+theorem coordCLE_toLinearEquiv : coordCLE.toLinearEquiv = coordEquiv := by rfl
 
 end CoordFin2
 
@@ -280,19 +279,19 @@ theorem dispField1D_def (u v : ℝ → ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
       match i with
       | 0 => u (X 0)
       | 1 => v (X 0) + X 1 * deriv u (X 0)
-      | 2 => X 2 * deriv u (X 0) := rfl
+      | 2 => X 2 * deriv u (X 0) := by rfl
 
 @[simp, grind =]
 theorem dispField1D_apply_zero (u v : ℝ → ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
-    dispField1D u v X 0 = u (X 0) := rfl
+    dispField1D u v X 0 = u (X 0) := by rfl
 
 @[simp, grind =]
 theorem dispField1D_apply_one (u v : ℝ → ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
-    dispField1D u v X 1 = v (X 0) + X 1 * deriv u (X 0) := rfl
+    dispField1D u v X 1 = v (X 0) + X 1 * deriv u (X 0) := by rfl
 
 @[simp, grind =]
 theorem dispField1D_apply_two (u v : ℝ → ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
-    dispField1D u v X 2 = X 2 * deriv u (X 0) := rfl
+    dispField1D u v X 2 = X 2 * deriv u (X 0) := by rfl
 
 /-- Symmetric linearized strain matrix associated with axial slope `u'` and shear slope `v'`,
 having diagonal `(u', u', u')` and off-diagonal `(0, 1)` and `(1, 0)` entries `v' / 2`. -/
@@ -306,12 +305,12 @@ theorem strain1D_def (u' v' : ℝ) :
     strain1D u' v' = Matrix.of fun i j : Fin 3 ↦
       if i = j then u'
       else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then v' / 2
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 theorem strain1D_apply (u' v' : ℝ) (i j : Fin 3) :
     strain1D u' v' i j =
-      if i = j then u' else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then v' / 2 else 0 := rfl
+      if i = j then u' else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then v' / 2 else 0 := by rfl
 
 /-- The 1D ansatz strain matrix `strain1D u' v'` is symmetric. -/
 theorem isSymm_strain1D (u' v' : ℝ) : (strain1D u' v').IsSymm := by
@@ -382,7 +381,7 @@ noncomputable def freeEnergy1D (K μ β : ℝ) (ρ : ℝ → ℝ) (u' v' ε_p p 
 
 theorem freeEnergy1D_def (K μ β : ℝ) (ρ : ℝ → ℝ) (u' v' ε_p p : ℝ) :
     freeEnergy1D K μ β ρ u' v' ε_p p =
-      (K / 2) * u' ^ 2 + 2 * μ * (v' / 2 - ε_p) ^ 2 + ρ u' * p + β * ε_p ^ 2 := rfl
+      (K / 2) * u' ^ 2 + 2 * μ * (v' / 2 - ε_p) ^ 2 + ρ u' * p + β * ε_p ^ 2 := by rfl
 
 /-- `freeEnergy1D` coincides with the strain-component free energy evaluated on `strain1D u' v'`. -/
 theorem freeEnergy1D_eq_strain1D (K μ β : ℝ) (ρ : ℝ → ℝ) (u' v' ε_p p : ℝ) :
@@ -417,7 +416,7 @@ noncomputable def paperCondensedEnergy25
 theorem paperCondensedEnergy25_def (K μ β : ℝ) (ρ : ℝ → ℝ) (u' v' ε_pn p_n : ℝ) :
     paperCondensedEnergy25 K μ β ρ u' v' ε_pn p_n =
       (K / 2) * u' ^ 2 + 2 * μ * (v' / 2 - ε_pn) ^ 2 + ρ u' * p_n -
-        (1 / 2 : ℝ) * (1 / (2 * μ + β)) * (max 0 (2 * μ * |v' / 2 - ε_pn| - ρ u')) ^ 2 := rfl
+        (1 / 2 : ℝ) * (1 / (2 * μ + β)) * (max 0 (2 * μ * |v' / 2 - ε_pn| - ρ u')) ^ 2 := by rfl
 
 /-- Dimensionless condensed energy formula written in terms of `(y₁, y₂, ε_{p,n})`
 (at `p_n = 0`) in Section 4. -/
@@ -428,7 +427,7 @@ noncomputable def paperCondensedEnergy27 (μ b : ℝ) (r : ℝ → ℝ) (y₁ y�
 theorem paperCondensedEnergy27_def (μ b : ℝ) (r : ℝ → ℝ) (y₁ y₂ ε_pn : ℝ) :
     paperCondensedEnergy27 μ b r y₁ y₂ ε_pn =
       2 * μ * ((1 / 2 : ℝ) * y₁ ^ 2 + (1 / 2 : ℝ) * (y₂ - ε_pn) ^ 2 -
-        (1 / 2 : ℝ) * (1 / (b + 1)) * (max 0 (|y₂ - ε_pn| - r y₁)) ^ 2) := rfl
+        (1 / 2 : ℝ) * (1 / (b + 1)) * (max 0 (|y₂ - ε_pn| - r y₁)) ^ 2) := by rfl
 
 /-- Exact algebraic discrepancy between `paperCondensedEnergy25` at `p_n = 0` and
 `paperCondensedEnergy27` under the paper's variable substitution `y₁ = √(K / (2μ)) u'`,
@@ -485,7 +484,7 @@ noncomputable def drivingForce1DFrob (μ β v' ε_pn : ℝ) : ℝ :=
 
 theorem drivingForce1DFrob_def (μ β v' ε_pn : ℝ) :
     drivingForce1DFrob μ β v' ε_pn =
-      2 * √2 * μ * (v' / 2 - ε_pn) - √2 * β * ε_pn := rfl
+      2 * √2 * μ * (v' / 2 - ε_pn) - √2 * β * ε_pn := by rfl
 
 /-- Exact infimum of `freeEnergy1D K μ β ρ u' v' ε_p p` over the three-dimensional Frobenius
 dissipation cone `√2 * |ε_p - ε_{p,n}| ≤ p - p_n`. -/
@@ -598,7 +597,7 @@ def IsAdmissibleDissipation (y_min y_max : ℝ) (r : ℝ → ℝ) : Prop :=
 theorem isAdmissibleDissipation_def (y_min y_max : ℝ) (r : ℝ → ℝ) :
     IsAdmissibleDissipation y_min y_max r =
       (Continuous r ∧ (∀ y₁, 0 ≤ r y₁) ∧ tsupport r = Icc y_min y_max ∧
-        ConcaveOn ℝ (Icc y_min y_max) r) := rfl
+        ConcaveOn ℝ (Icc y_min y_max) r) := by rfl
 
 @[simp, grind =]
 theorem isAdmissibleDissipation_iff {y_min y_max : ℝ} {r : ℝ → ℝ} :
@@ -686,12 +685,12 @@ theorem IsAdmissibleDissipation.pos_of_mem_Ioo {y_min y_max : ℝ} {r : ℝ → 
 /-- Midpoint `(y_min + y_max) / 2` of `[y_min, y_max]`. -/
 noncomputable def yMid (y_min y_max : ℝ) : ℝ := (y_min + y_max) / 2
 
-theorem yMid_def (y_min y_max : ℝ) : yMid y_min y_max = (y_min + y_max) / 2 := rfl
+theorem yMid_def (y_min y_max : ℝ) : yMid y_min y_max = (y_min + y_max) / 2 := by rfl
 
 /-- Half-width `(y_max - y_min) / 2` of `[y_min, y_max]`. -/
 noncomputable def halfWidth (y_min y_max : ℝ) : ℝ := (y_max - y_min) / 2
 
-theorem halfWidth_def (y_min y_max : ℝ) : halfWidth y_min y_max = (y_max - y_min) / 2 := rfl
+theorem halfWidth_def (y_min y_max : ℝ) : halfWidth y_min y_max = (y_max - y_min) / 2 := by rfl
 
 /-- Distance from `y_min` to `yMid` equals `halfWidth`. -/
 theorem yMid_sub_left (y_min y_max : ℝ) :
@@ -730,7 +729,7 @@ theorem rZero_def (y_min y_max b y₁ : ℝ) :
     rZero y_min y_max b y₁ =
       if y₁ ∈ Icc y_min y_max then
         √b * ((y_max - y_min) / 2 - |y₁ - (y_min + y_max) / 2|)
-      else 0 := rfl
+      else 0 := by rfl
 
 theorem rZero_of_mem_Icc {y_min y_max b y₁ : ℝ} (hy : y₁ ∈ Icc y_min y_max) :
     rZero y_min y_max b y₁ = √b * (halfWidth y_min y_max - |y₁ - yMid y_min y_max|) := by
@@ -870,7 +869,8 @@ def ConditionSmallb (y_min y_max b : ℝ) (r : ℝ → ℝ) : Prop :=
   √b * ((y_max - y_min) / 2) ≤ r ((y_min + y_max) / 2)
 
 theorem conditionSmallb_def (y_min y_max b : ℝ) (r : ℝ → ℝ) :
-    ConditionSmallb y_min y_max b r = (√b * ((y_max - y_min) / 2) ≤ r ((y_min + y_max) / 2)) := rfl
+    ConditionSmallb y_min y_max b r = (√b * ((y_max - y_min) / 2) ≤ r ((y_min + y_max) / 2)) := by
+  rfl
 
 @[simp, grind =]
 theorem conditionSmallb_iff {y_min y_max b : ℝ} {r : ℝ → ℝ} :
@@ -931,13 +931,13 @@ noncomputable def condensedEnergy (b : ℝ) (r : ℝ → ℝ) (z_n : ℝ)
 theorem condensedEnergy_def (b : ℝ) (r : ℝ → ℝ) (z_n : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
     condensedEnergy b r z_n y =
       (1 / 2 : ℝ) * (y 0 ^ 2 + (y 1 - z_n) ^ 2) -
-        (max 0 (|y 1 - z_n| - r (y 0))) ^ 2 / (2 * (b + 1)) := rfl
+        (max 0 (|y 1 - z_n| - r (y 0))) ^ 2 / (2 * (b + 1)) := by rfl
 
 @[simp, grind =]
 theorem condensedEnergy_pair (b : ℝ) (r : ℝ → ℝ) (z_n y₁ y₂ : ℝ) :
     condensedEnergy b r z_n (pair y₁ y₂) =
       (1 / 2 : ℝ) * (y₁ ^ 2 + (y₂ - z_n) ^ 2) -
-        (max 0 (|y₂ - z_n| - r y₁)) ^ 2 / (2 * (b + 1)) := rfl
+        (max 0 (|y₂ - z_n| - r y₁)) ^ 2 / (2 * (b + 1)) := by rfl
 
 /-- Translation identity in `y₂`: `f^{(r)}_{z_n}(y) = f^{(r)}_0(y - (0, z_n))`. -/
 theorem condensedEnergy_shift (b : ℝ) (r : ℝ → ℝ) (z_n : ℝ)
@@ -1007,12 +1007,12 @@ noncomputable def convexLowerBoundG (b : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
   (1 / 2 : ℝ) * y 0 ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * y 1 ^ 2
 
 theorem convexLowerBoundG_def (b : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
-    convexLowerBoundG b y = (1 / 2 : ℝ) * y 0 ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * y 1 ^ 2 := rfl
+    convexLowerBoundG b y = (1 / 2 : ℝ) * y 0 ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * y 1 ^ 2 := by rfl
 
 @[simp, grind =]
 theorem convexLowerBoundG_pair (b y₁ y₂ : ℝ) :
     convexLowerBoundG b (pair y₁ y₂) =
-      (1 / 2 : ℝ) * y₁ ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * y₂ ^ 2 := rfl
+      (1 / 2 : ℝ) * y₁ ^ 2 + (1 / 2 : ℝ) * (b / (b + 1)) * y₂ ^ 2 := by rfl
 
 /-- Continuity of `convexLowerBoundG b`. -/
 @[fun_prop]
@@ -1039,7 +1039,7 @@ def tildeY (y_min y_max : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {y | y 0 ≤ y_min ∨ y_max ≤ y 0}
 
 theorem tildeY_def (y_min y_max : ℝ) :
-    tildeY y_min y_max = {y : EuclideanSpace ℝ (Fin 2) | y 0 ≤ y_min ∨ y_max ≤ y 0} := rfl
+    tildeY y_min y_max = {y : EuclideanSpace ℝ (Fin 2) | y 0 ≤ y_min ∨ y_max ≤ y 0} := by rfl
 
 @[simp, grind =]
 theorem mem_tildeY_iff {y_min y_max : ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
@@ -1051,7 +1051,7 @@ def regionY0 (y_min y_max : ℝ) (r : ℝ → ℝ) : Set (EuclideanSpace ℝ (Fi
 
 theorem regionY0_def (y_min y_max : ℝ) (r : ℝ → ℝ) :
     regionY0 y_min y_max r =
-      {y : EuclideanSpace ℝ (Fin 2) | y 0 ∈ Ioo y_min y_max ∧ |y 1| < r (y 0)} := rfl
+      {y : EuclideanSpace ℝ (Fin 2) | y 0 ∈ Ioo y_min y_max ∧ |y 1| < r (y 0)} := by rfl
 
 @[simp, grind =]
 theorem mem_regionY0_iff {y_min y_max : ℝ} {r : ℝ → ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
@@ -1063,7 +1063,7 @@ def regionYPos (y_min y_max : ℝ) (r : ℝ → ℝ) : Set (EuclideanSpace ℝ (
 
 theorem regionYPos_def (y_min y_max : ℝ) (r : ℝ → ℝ) :
     regionYPos y_min y_max r =
-      {y : EuclideanSpace ℝ (Fin 2) | y 0 ∈ Ioo y_min y_max ∧ r (y 0) ≤ y 1} := rfl
+      {y : EuclideanSpace ℝ (Fin 2) | y 0 ∈ Ioo y_min y_max ∧ r (y 0) ≤ y 1} := by rfl
 
 @[simp, grind =]
 theorem mem_regionYPos_iff {y_min y_max : ℝ} {r : ℝ → ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
@@ -1075,7 +1075,7 @@ def regionYNeg (y_min y_max : ℝ) (r : ℝ → ℝ) : Set (EuclideanSpace ℝ (
 
 theorem regionYNeg_def (y_min y_max : ℝ) (r : ℝ → ℝ) :
     regionYNeg y_min y_max r =
-      {y : EuclideanSpace ℝ (Fin 2) | y 0 ∈ Ioo y_min y_max ∧ r (y 0) ≤ -y 1} := rfl
+      {y : EuclideanSpace ℝ (Fin 2) | y 0 ∈ Ioo y_min y_max ∧ r (y 0) ≤ -y 1} := by rfl
 
 @[simp, grind =]
 theorem mem_regionYNeg_iff {y_min y_max : ℝ} {r : ℝ → ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
@@ -1230,7 +1230,7 @@ theorem tendsto_condensedEnergy_div_norm_atTop {b : ℝ} (hb : 0 < b) {r : ℝ �
     rw [norm_sq_fin2, convexLowerBoundG_def, mul_add]
     have h0 : c * y 0 ^ 2 ≤ (1 / 2 : ℝ) * y 0 ^ 2 :=
       mul_le_mul_of_nonneg_right hcb (sq_nonneg _)
-    have h1 : c * y 1 ^ 2 = (1 / 2 : ℝ) * (b / (b + 1)) * y 1 ^ 2 := rfl
+    have h1 : c * y 1 ^ 2 = (1 / 2 : ℝ) * (b / (b + 1)) * y 1 ^ 2 := by rfl
     linarith
   have hf_lb : c * ‖y‖ ^ 2 ≤ condensedEnergy b r 0 y :=
     hg_lb.trans (convexLowerBoundG_le_condensedEnergy (by linarith) (hr (y 0)))
@@ -1259,6 +1259,12 @@ def rMaxDP : ℝ := 0.016
 /-- Hardening parameter `b = 0.095` of the Drucker--Prager benchmark. -/
 def bDP : ℝ := 0.095
 
+theorem yMinDP_def : yMinDP = -0.058 := by rfl
+theorem yMaxDP_def : yMaxDP = 0.00107 := by rfl
+theorem y0DP_def : y0DP = -0.0385 := by rfl
+theorem rMaxDP_def : rMaxDP = 0.016 := by rfl
+theorem bDP_def : bDP = 0.095 := by rfl
+
 /-- Piecewise quadratic capped Drucker--Prager yield function `r_DP : ℝ → ℝ`. -/
 noncomputable def rDP (y₁ : ℝ) : ℝ :=
   if y₁ ∈ Icc yMinDP y0DP then
@@ -1271,7 +1277,7 @@ theorem rDP_def (y₁ : ℝ) :
     rDP y₁ =
       if y₁ ∈ Icc yMinDP y0DP then rMaxDP * (1 - (y₁ - y0DP) ^ 2 / (y0DP - yMinDP) ^ 2)
       else if y₁ ∈ Icc y0DP yMaxDP then rMaxDP * (1 - (y₁ - y0DP) ^ 2 / (yMaxDP - y0DP) ^ 2)
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 theorem rDP_yMin : rDP yMinDP = 0 := by

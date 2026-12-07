@@ -30,7 +30,7 @@ finite-volume and summation-by-parts infrastructure under standard Lean axioms.
 ## Main declarations
 
 - **Sections 1–2 (Dafermos entropy rate criterion & entropy balance)**:
-  `totalEntropy`, `IsSystemWeakSol`, `IsDafermosEntropyRateMinimizer`,
+  `totalEntropy`, `IsSystemWeakSol`, `isSystemWeakSol_zero`, `IsDafermosEntropyRateMinimizer`,
   `totalEntropy_deriv_eq_flux_diff_add_source`,
   `totalEntropy_deriv_eq_zero_of_smooth_periodic`,
   `totalEntropy_deriv_neg_of_shock_dissipation`, `dafermos_rate_le_smooth_periodic`.
@@ -44,13 +44,15 @@ finite-volume and summation-by-parts infrastructure under standard Lean axioms.
   `gtFlux_cell_subdivision_split`, `gtFlux_cell_entropy_ineq`,
   `gtFlux_semidiscrete_entropy_le`, `scalarGTFlux_semidiscrete_entropy_le`.
 - **Section 3, Definition 2 & Corollary 1 (LMRGT flux, counterexamples & sharp repairs)**:
-  `lmrgtFlux`, `lmrgtEntropyFlux`, `lmrgtFlux_self`, `lmrgtFlux_sub_zero_eq`,
-  `lmrgtFlux_const_alpha_telescoping`,
+  `lmrgtFlux`, `lmrgtEntropyFlux`, `lmrgtFlux_self`, `lmrgtEntropyFlux_self`,
+  `lmrgtFlux_sub_zero_eq`, `lmrgtFlux_const_alpha_telescoping`,
   `lmrgtFlux_nonuniform_alpha_telescoping_counterexample`,
+  `lmrgtFlux_nonuniform_alpha_telescoping_ne_counterexample`,
   `lmrgtFlux_negative_weight_entropy_counterexample`,
   `lmrgtFlux_semidiscrete_entropy_le_nonneg_weights`,
-  `lmrInnerGTFlux`, `lmrInnerGTEntropyFlux`, `lmrInnerGTFlux_sub_pred_eq`,
-  `lmrInnerGTFlux_cell_entropy_ineq`, `lmrInnerGTScheme_semidiscrete_entropy_le`.
+  `lmrInnerGTFlux`, `lmrInnerGTEntropyFlux`, `lmrInnerGTFlux_self`, `lmrInnerGTEntropyFlux_self`,
+  `lmrInnerGTFlux_sub_pred_eq`, `lmrInnerGTFlux_cell_entropy_ineq`,
+  `lmrInnerGTScheme_semidiscrete_entropy_le`.
 
 ## Source correspondence
 
@@ -60,7 +62,7 @@ finite-volume and summation-by-parts infrastructure under standard Lean axioms.
   and strict entropy decay under shock dissipation.
 - `gtscheme.tex` (Section 3, lines 7–205): Definition 1
   (`gtFlux`, `gtEntropyFlux`), Lemma 1 (`norm_gtFlux_sub_le`, `locallyLipschitz_gtFlux`),
-  Theorem 1 (, , `gtFlux_cell_entropy_ineq`),
+  Theorem 1 (`gtFlux_cell_entropy_ineq`, `gtFlux_semidiscrete_entropy_le`),
   Definition 2 (`lmrgtFlux`), and Corollary 1 (`lmrgtEntropyFlux`).
 
 ## Formalization Notes
@@ -86,7 +88,7 @@ nearest-neighbor term ($r = 1$, with $c_p^1 \ge 0$) and the entropy-conservative
 used on wider stencils $r \ge 2$ (`lmrInnerGTScheme_semidiscrete_entropy_le`).
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal Topology
 open NumericalAnalysis
@@ -104,74 +106,96 @@ noncomputable def totalEntropy {m : ℕ} (U : (Fin m → ℝ) → ℝ)
 
 theorem totalEntropy_def {m : ℕ} (U : (Fin m → ℝ) → ℝ)
     (u : ℝ → ℝ → Fin m → ℝ) (a b t : ℝ) :
-    totalEntropy U u a b t = ∫ x in a..b, U (u x t) := rfl
+    totalEntropy U u a b t = ∫ x in a..b, U (u x t) := by rfl
 
 @[simp, grind =]
 theorem totalEntropy_apply {m : ℕ} (U : (Fin m → ℝ) → ℝ)
     (u : ℝ → ℝ → Fin m → ℝ) (a b t : ℝ) :
-    totalEntropy U u a b t = ∫ x in a..b, U (u x t) := rfl
+    totalEntropy U u a b t = ∫ x in a..b, U (u x t) := by rfl
 
 /-- Distributional weak solution of the 1D system of conservation laws
-$\partial_t u + \partial_x f(u) = 0$ on $\mathbb{R} \times (0, \infty)$ with initial data $u_0$. -/
+$\partial_t u + \partial_x f(u) = 0$ on $\mathbb{R} \times (0, \infty)$ with initial data $u_0$,
+requiring local integrability of $u_0$, $u$, and $f \circ u$. -/
 def IsSystemWeakSol {m : ℕ} (f : (Fin m → ℝ) → (Fin m → ℝ))
     (u₀ : ℝ → Fin m → ℝ) (u : ℝ → ℝ → Fin m → ℝ) : Prop :=
-  ∀ φ : ℝ → ℝ → Fin m → ℝ,
-    ContDiff ℝ 1 (Function.uncurry φ) →
-    HasCompactSupport (Function.uncurry φ) →
-    (∫ x : ℝ, u₀ x ⬝ᵥ φ x 0) +
-      ∫ t in Set.Ioi (0 : ℝ), ∫ x : ℝ,
-        (u x t ⬝ᵥ deriv (fun τ ↦ φ x τ) t + f (u x t) ⬝ᵥ deriv (fun ξ ↦ φ ξ t) x) = 0
+  MeasureTheory.LocallyIntegrable u₀ ∧
+    MeasureTheory.LocallyIntegrable (Function.uncurry u) ∧
+    MeasureTheory.LocallyIntegrable (fun p : ℝ × ℝ ↦ f (u p.1 p.2)) ∧
+    ∀ φ : ℝ → ℝ → Fin m → ℝ,
+      ContDiff ℝ 1 (Function.uncurry φ) →
+      HasCompactSupport (Function.uncurry φ) →
+      (∫ x : ℝ, u₀ x ⬝ᵥ φ x 0) +
+        ∫ t in Set.Ioi (0 : ℝ), ∫ x : ℝ,
+          (u x t ⬝ᵥ deriv (fun τ ↦ φ x τ) t + f (u x t) ⬝ᵥ deriv (fun ξ ↦ φ ξ t) x) = 0
 
 theorem isSystemWeakSol_def {m : ℕ} (f : (Fin m → ℝ) → (Fin m → ℝ))
     (u₀ : ℝ → Fin m → ℝ) (u : ℝ → ℝ → Fin m → ℝ) :
     IsSystemWeakSol f u₀ u =
-      (∀ φ : ℝ → ℝ → Fin m → ℝ,
-        ContDiff ℝ 1 (Function.uncurry φ) →
-        HasCompactSupport (Function.uncurry φ) →
-        (∫ x : ℝ, u₀ x ⬝ᵥ φ x 0) +
-          ∫ t in Set.Ioi (0 : ℝ), ∫ x : ℝ,
-            (u x t ⬝ᵥ deriv (fun τ ↦ φ x τ) t + f (u x t) ⬝ᵥ deriv (fun ξ ↦ φ ξ t) x) = 0) := rfl
+      (MeasureTheory.LocallyIntegrable u₀ ∧
+        MeasureTheory.LocallyIntegrable (Function.uncurry u) ∧
+        MeasureTheory.LocallyIntegrable (fun p : ℝ × ℝ ↦ f (u p.1 p.2)) ∧
+        ∀ φ : ℝ → ℝ → Fin m → ℝ,
+          ContDiff ℝ 1 (Function.uncurry φ) →
+          HasCompactSupport (Function.uncurry φ) →
+          (∫ x : ℝ, u₀ x ⬝ᵥ φ x 0) +
+            ∫ t in Set.Ioi (0 : ℝ), ∫ x : ℝ,
+              (u x t ⬝ᵥ deriv (fun τ ↦ φ x τ) t + f (u x t) ⬝ᵥ deriv (fun ξ ↦ φ ξ t) x) = 0) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSystemWeakSol_iff {m : ℕ} (f : (Fin m → ℝ) → (Fin m → ℝ))
     (u₀ : ℝ → Fin m → ℝ) (u : ℝ → ℝ → Fin m → ℝ) :
     IsSystemWeakSol f u₀ u ↔
-      ∀ φ : ℝ → ℝ → Fin m → ℝ,
-        ContDiff ℝ 1 (Function.uncurry φ) →
-        HasCompactSupport (Function.uncurry φ) →
-        (∫ x : ℝ, u₀ x ⬝ᵥ φ x 0) +
-          ∫ t in Set.Ioi (0 : ℝ), ∫ x : ℝ,
-            (u x t ⬝ᵥ deriv (fun τ ↦ φ x τ) t + f (u x t) ⬝ᵥ deriv (fun ξ ↦ φ ξ t) x) = 0 :=
-  Iff.rfl
+      MeasureTheory.LocallyIntegrable u₀ ∧
+        MeasureTheory.LocallyIntegrable (Function.uncurry u) ∧
+        MeasureTheory.LocallyIntegrable (fun p : ℝ × ℝ ↦ f (u p.1 p.2)) ∧
+        ∀ φ : ℝ → ℝ → Fin m → ℝ,
+          ContDiff ℝ 1 (Function.uncurry φ) →
+          HasCompactSupport (Function.uncurry φ) →
+          (∫ x : ℝ, u₀ x ⬝ᵥ φ x 0) +
+            ∫ t in Set.Ioi (0 : ℝ), ∫ x : ℝ,
+              (u x t ⬝ᵥ deriv (fun τ ↦ φ x τ) t + f (u x t) ⬝ᵥ deriv (fun ξ ↦ φ ξ t) x) = 0 :=
+  by rfl
 
-/-- Dafermos entropy rate criterion (`pintro.tex:16-23`): a weak solution $u$ minimizes the time
-derivative $\frac{d}{dt} E_u(t)$ for all $t > 0$ among all weak solutions $\tilde u$ with the
-same initial datum $u_0$. -/
+/-- Non-vacuity witness for `IsSystemWeakSol` on the trivial zero state and flux. -/
+theorem isSystemWeakSol_zero (m : ℕ) :
+    IsSystemWeakSol (m := m) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ _ ↦ 0) :=
+  ⟨MeasureTheory.locallyIntegrable_const 0, MeasureTheory.locallyIntegrable_const 0,
+    MeasureTheory.locallyIntegrable_const 0, fun _ _ _ ↦ by simp⟩
+
+/-- Dafermos entropy rate criterion (`pintro.tex:16-23`): a weak solution $u$ with differentiable
+total entropy $E_u(t)$ minimizes the time derivative $\frac{d}{dt} E_u(t)$ for all $t > 0$ among
+all weak solutions $\tilde u$ with the same initial datum $u_0$ and differentiable
+$E_{\tilde u}(t)$. -/
 def IsDafermosEntropyRateMinimizer {m : ℕ} (f : (Fin m → ℝ) → (Fin m → ℝ))
     (U : (Fin m → ℝ) → ℝ) (u₀ : ℝ → Fin m → ℝ) (a b : ℝ)
     (u : ℝ → ℝ → Fin m → ℝ) : Prop :=
   IsSystemWeakSol f u₀ u ∧
+    (∀ t : ℝ, 0 < t → DifferentiableAt ℝ (totalEntropy U u a b) t) ∧
     ∀ uTilde : ℝ → ℝ → Fin m → ℝ, IsSystemWeakSol f u₀ uTilde →
-      ∀ t : ℝ, 0 < t → deriv (totalEntropy U u a b) t ≤ deriv (totalEntropy U uTilde a b) t
+      ∀ t : ℝ, 0 < t → DifferentiableAt ℝ (totalEntropy U uTilde a b) t →
+        deriv (totalEntropy U u a b) t ≤ deriv (totalEntropy U uTilde a b) t
 
 theorem isDafermosEntropyRateMinimizer_def {m : ℕ} (f : (Fin m → ℝ) → (Fin m → ℝ))
     (U : (Fin m → ℝ) → ℝ) (u₀ : ℝ → Fin m → ℝ) (a b : ℝ)
     (u : ℝ → ℝ → Fin m → ℝ) :
     IsDafermosEntropyRateMinimizer f U u₀ a b u =
       (IsSystemWeakSol f u₀ u ∧
+        (∀ t : ℝ, 0 < t → DifferentiableAt ℝ (totalEntropy U u a b) t) ∧
         ∀ uTilde : ℝ → ℝ → Fin m → ℝ, IsSystemWeakSol f u₀ uTilde →
-          ∀ t : ℝ, 0 < t →
-            deriv (totalEntropy U u a b) t ≤ deriv (totalEntropy U uTilde a b) t) := rfl
+          ∀ t : ℝ, 0 < t → DifferentiableAt ℝ (totalEntropy U uTilde a b) t →
+            deriv (totalEntropy U u a b) t ≤ deriv (totalEntropy U uTilde a b) t) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isDafermosEntropyRateMinimizer_iff {m : ℕ} (f : (Fin m → ℝ) → (Fin m → ℝ))
     (U : (Fin m → ℝ) → ℝ) (u₀ : ℝ → Fin m → ℝ) (a b : ℝ)
     (u : ℝ → ℝ → Fin m → ℝ) :
     IsDafermosEntropyRateMinimizer f U u₀ a b u ↔
       IsSystemWeakSol f u₀ u ∧
+        (∀ t : ℝ, 0 < t → DifferentiableAt ℝ (totalEntropy U u a b) t) ∧
         ∀ uTilde : ℝ → ℝ → Fin m → ℝ, IsSystemWeakSol f u₀ uTilde →
-          ∀ t : ℝ, 0 < t →
-            deriv (totalEntropy U u a b) t ≤ deriv (totalEntropy U uTilde a b) t := Iff.rfl
+          ∀ t : ℝ, 0 < t → DifferentiableAt ℝ (totalEntropy U uTilde a b) t →
+            deriv (totalEntropy U u a b) t ≤ deriv (totalEntropy U uTilde a b) t := by rfl
 
 theorem IsDafermosEntropyRateMinimizer.isWeakSol {m : ℕ} {f : (Fin m → ℝ) → (Fin m → ℝ)}
     {U : (Fin m → ℝ) → ℝ} {u₀ : ℝ → Fin m → ℝ} {a b : ℝ} {u : ℝ → ℝ → Fin m → ℝ}
@@ -180,8 +204,30 @@ theorem IsDafermosEntropyRateMinimizer.isWeakSol {m : ℕ} {f : (Fin m → ℝ) 
 theorem IsDafermosEntropyRateMinimizer.rate_le {m : ℕ} {f : (Fin m → ℝ) → (Fin m → ℝ)}
     {U : (Fin m → ℝ) → ℝ} {u₀ : ℝ → Fin m → ℝ} {a b : ℝ} {u uTilde : ℝ → ℝ → Fin m → ℝ}
     (h : IsDafermosEntropyRateMinimizer f U u₀ a b u) (huTilde : IsSystemWeakSol f u₀ uTilde)
-    {t : ℝ} (ht : 0 < t) :
-    deriv (totalEntropy U u a b) t ≤ deriv (totalEntropy U uTilde a b) t := h.2 uTilde huTilde t ht
+    {t : ℝ} (ht : 0 < t) (hdiff : DifferentiableAt ℝ (totalEntropy U uTilde a b) t) :
+    deriv (totalEntropy U u a b) t ≤ deriv (totalEntropy U uTilde a b) t :=
+  h.2.2 uTilde huTilde t ht hdiff
+
+private lemma totalEntropy_hasDerivAt_of_smooth {m : ℕ}
+    {U : (Fin m → ℝ) → ℝ} {u : ℝ → ℝ → Fin m → ℝ} {Ut : ℝ → ℝ → ℝ}
+    {s : Set ℝ} {a b t M : ℝ} (hs : s ∈ 𝓝 t)
+    (hU_cont : ∀ τ ∈ s, ContinuousOn (fun x ↦ U (u x τ)) (Set.uIcc a b))
+    (hUt_meas : MeasureTheory.AEStronglyMeasurable (fun x ↦ Ut x t)
+      (MeasureTheory.volume.restrict (Set.uIoc a b)))
+    (hUt_bound : ∀ x ∈ Set.uIcc a b, ∀ τ ∈ s, ‖Ut x τ‖ ≤ M)
+    (hUt_deriv : ∀ x ∈ Set.uIcc a b, ∀ τ ∈ s, HasDerivAt (fun τ' ↦ U (u x τ')) (Ut x τ) τ) :
+    IntervalIntegrable (fun x ↦ Ut x t) MeasureTheory.volume a b ∧
+      HasDerivAt (totalEntropy U u a b) (∫ x in a..b, Ut x t) t :=
+  intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := fun τ x ↦ U (u x τ)) (F' := fun τ x ↦ Ut x τ) (bound := fun _ ↦ M) hs
+    (Filter.eventually_of_mem hs fun τ hτ ↦
+      ((hU_cont τ hτ).aestronglyMeasurable measurableSet_uIcc).mono_set
+        Set.uIoc_subset_uIcc)
+    ((hU_cont t (mem_of_mem_nhds hs)).intervalIntegrable)
+    hUt_meas
+    (Filter.Eventually.of_forall fun x hx τ hτ ↦ hUt_bound x (Set.uIoc_subset_uIcc hx) τ hτ)
+    intervalIntegrable_const
+    (Filter.Eventually.of_forall fun x hx τ hτ ↦ hUt_deriv x (Set.uIoc_subset_uIcc hx) τ hτ)
 
 /-- Entropy balance law on $[a, b]$: when $\partial_t(U \circ u) + \partial_x(F \circ u) = \sigma$,
 the rate of change of total entropy equals boundary flux inflow $F(u(a,t)) - F(u(b,t))$ plus
@@ -198,16 +244,7 @@ theorem totalEntropy_deriv_eq_flux_diff_add_source {m : ℕ}
     (hFx_int : IntervalIntegrable (fun x ↦ Fx x) MeasureTheory.volume a b)
     (hbal : ∀ x ∈ Set.uIcc a b, Ut x t + Fx x = σ x t) :
     deriv (totalEntropy U u a b) t = F (u a t) - F (u b t) + ∫ x in a..b, σ x t := by
-  have hint := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := fun τ x ↦ U (u x τ)) (F' := fun τ x ↦ Ut x τ) (bound := fun _ ↦ M) hs
-    (Filter.eventually_of_mem hs fun τ hτ ↦
-      ((hU_cont τ hτ).aestronglyMeasurable measurableSet_uIcc).mono_set
-        Set.uIoc_subset_uIcc)
-    ((hU_cont t (mem_of_mem_nhds hs)).intervalIntegrable)
-    hUt_meas
-    (Filter.Eventually.of_forall fun x hx τ hτ ↦ hUt_bound x (Set.uIoc_subset_uIcc hx) τ hτ)
-    intervalIntegrable_const
-    (Filter.Eventually.of_forall fun x hx τ hτ ↦ hUt_deriv x (Set.uIoc_subset_uIcc hx) τ hτ)
+  have hint := totalEntropy_hasDerivAt_of_smooth hs hU_cont hUt_meas hUt_bound hUt_deriv
   have hftc : ∫ x in a..b, Fx x = F (u b t) - F (u a t) :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx ↦ hFx_deriv x hx) hFx_int
   have hsum : (∫ x in a..b, Ut x t) + ∫ x in a..b, Fx x = ∫ x in a..b, σ x t := by
@@ -312,7 +349,9 @@ theorem dafermos_rate_le_smooth_periodic {m : ℕ}
     (hFx_int : IntervalIntegrable (fun x ↦ Fx x) MeasureTheory.volume a b)
     (hcons : ∀ x ∈ Set.uIcc a b, Ut x t + Fx x = 0) :
     deriv (totalEntropy U u a b) t ≤ 0 := by
-  have hle := hdaf.rate_le huTilde_weak ht
+  have hdiff : DifferentiableAt ℝ (totalEntropy U uTilde a b) t :=
+    (totalEntropy_hasDerivAt_of_smooth hs hU_cont hUt_meas hUt_bound hUt_deriv).2.differentiableAt
+  have hle := hdaf.rate_le huTilde_weak ht hdiff
   rw [totalEntropy_deriv_eq_zero_of_smooth_periodic hs hper hU_cont hUt_meas hUt_bound hUt_deriv
     hFx_deriv hFx_int hcons] at hle
   exact hle
@@ -331,12 +370,12 @@ def gtFlux {m : ℕ} (fD fEC : (Fin m → ℝ) → (Fin m → ℝ) → (Fin m �
 
 theorem gtFlux_def {m : ℕ} (fD fEC : (Fin m → ℝ) → (Fin m → ℝ) → (Fin m → ℝ))
     (α : ℝ) (uL uR : Fin m → ℝ) :
-    gtFlux fD fEC α uL uR = α • fD uL uR + (1 - α) • fEC uL uR := rfl
+    gtFlux fD fEC α uL uR = α • fD uL uR + (1 - α) • fEC uL uR := by rfl
 
 @[simp, grind =]
 theorem gtFlux_apply {m : ℕ} (fD fEC : (Fin m → ℝ) → (Fin m → ℝ) → (Fin m → ℝ))
     (α : ℝ) (uL uR : Fin m → ℝ) :
-    gtFlux fD fEC α uL uR = α • fD uL uR + (1 - α) • fEC uL uR := rfl
+    gtFlux fD fEC α uL uR = α • fD uL uR + (1 - α) • fEC uL uR := by rfl
 
 /-- Convex combination numerical entropy flux $F^{GT}_\alpha(u_L, u_R) = \alpha F^D(u_L, u_R) +
 (1 - \alpha) F^{EC}(u_L, u_R)$ (`gtscheme.tex:59`). -/
@@ -346,12 +385,12 @@ def gtEntropyFlux {m : ℕ} (FD FEC : (Fin m → ℝ) → (Fin m → ℝ) → �
 
 theorem gtEntropyFlux_def {m : ℕ} (FD FEC : (Fin m → ℝ) → (Fin m → ℝ) → ℝ)
     (α : ℝ) (uL uR : Fin m → ℝ) :
-    gtEntropyFlux FD FEC α uL uR = α * FD uL uR + (1 - α) * FEC uL uR := rfl
+    gtEntropyFlux FD FEC α uL uR = α * FD uL uR + (1 - α) * FEC uL uR := by rfl
 
 @[simp, grind =]
 theorem gtEntropyFlux_apply {m : ℕ} (FD FEC : (Fin m → ℝ) → (Fin m → ℝ) → ℝ)
     (α : ℝ) (uL uR : Fin m → ℝ) :
-    gtEntropyFlux FD FEC α uL uR = α * FD uL uR + (1 - α) * FEC uL uR := rfl
+    gtEntropyFlux FD FEC α uL uR = α * FD uL uR + (1 - α) * FEC uL uR := by rfl
 
 /-- Scalar convex combination numerical flux
 $\alpha f^D(u_L, u_R) + (1 - \alpha) f^{EC}(u_L, u_R)$. -/
@@ -359,11 +398,11 @@ def scalarGTFlux (fD fEC : ℝ → ℝ → ℝ) (α uL uR : ℝ) : ℝ :=
   α * fD uL uR + (1 - α) * fEC uL uR
 
 theorem scalarGTFlux_def (fD fEC : ℝ → ℝ → ℝ) (α uL uR : ℝ) :
-    scalarGTFlux fD fEC α uL uR = α * fD uL uR + (1 - α) * fEC uL uR := rfl
+    scalarGTFlux fD fEC α uL uR = α * fD uL uR + (1 - α) * fEC uL uR := by rfl
 
 @[simp, grind =]
 theorem scalarGTFlux_apply (fD fEC : ℝ → ℝ → ℝ) (α uL uR : ℝ) :
-    scalarGTFlux fD fEC α uL uR = α * fD uL uR + (1 - α) * fEC uL uR := rfl
+    scalarGTFlux fD fEC α uL uR = α * fD uL uR + (1 - α) * fEC uL uR := by rfl
 
 /-- Scalar convex combination numerical entropy flux
 $\alpha F^D(u_L, u_R) + (1 - \alpha) F^{EC}(u_L, u_R)$. -/
@@ -371,11 +410,11 @@ def scalarGTEntropyFlux (FD FEC : ℝ → ℝ → ℝ) (α uL uR : ℝ) : ℝ :=
   α * FD uL uR + (1 - α) * FEC uL uR
 
 theorem scalarGTEntropyFlux_def (FD FEC : ℝ → ℝ → ℝ) (α uL uR : ℝ) :
-    scalarGTEntropyFlux FD FEC α uL uR = α * FD uL uR + (1 - α) * FEC uL uR := rfl
+    scalarGTEntropyFlux FD FEC α uL uR = α * FD uL uR + (1 - α) * FEC uL uR := by rfl
 
 @[simp, grind =]
 theorem scalarGTEntropyFlux_apply (FD FEC : ℝ → ℝ → ℝ) (α uL uR : ℝ) :
-    scalarGTEntropyFlux FD FEC α uL uR = α * FD uL uR + (1 - α) * FEC uL uR := rfl
+    scalarGTEntropyFlux FD FEC α uL uR = α * FD uL uR + (1 - α) * FEC uL uR := by rfl
 
 /-- Consistency of `gtFlux` on the diagonal (`gtscheme.tex:21`). -/
 theorem gtFlux_self {m : ℕ} {f : (Fin m → ℝ) → (Fin m → ℝ)}
@@ -682,7 +721,7 @@ theorem gtFlux_cell_entropy_ineq_same_alpha {m : ℕ} {Ω : Set (Fin m → ℝ)}
         gtEntropyFlux FD (FiniteVolume.tadmorNumericalEntropyFlux f F w fEC) α uM uR :=
   (isCellEntropyDissipativePair_gtFlux hD hEC hα0 hα1).cell_ineq huL huM huR
 
-/-- Cell-subdivision algebraic splitting (`gtscheme.tex:99–102`, ):
+/-- Cell-subdivision algebraic splitting (`gtscheme.tex:99–102`):
 by consistency $f^{GT}_\alpha(u_M, u_M) = f(u_M)$, the cell flux difference splits into the average
 of left and right half-cell flux differences. -/
 theorem gtFlux_cell_subdivision_split {m : ℕ}
@@ -699,7 +738,7 @@ theorem gtFlux_cell_subdivision_split {m : ℕ}
   field_simp
   ring
 
-/-- Theorem 1 (`gtscheme.tex:52–118`, ): for arbitrary cell-interface weights
+/-- Theorem 1 (`gtscheme.tex:52–118`): for arbitrary cell-interface weights
 $\alpha_{k-1/2}, \alpha_{k+1/2} \in [0, 1]$ and $\Delta x > 0$, the GT flux satisfies the
 semidiscrete cell entropy inequality via half-cell subdivision. -/
 theorem gtFlux_cell_entropy_ineq {m : ℕ} {Ω : Set (Fin m → ℝ)}
@@ -858,13 +897,13 @@ def lmrgtFlux {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
 theorem lmrgtFlux_def {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     (fD fEC : (Fin m → ℝ) → (Fin m → ℝ) → (Fin m → ℝ))
     (α : ℝ) (u : ℤ → Fin m → ℝ) (k : ℤ) :
-    lmrgtFlux p c fD fEC α u k = FiniteVolume.lmrFlux p c (gtFlux fD fEC α) u k := rfl
+    lmrgtFlux p c fD fEC α u k = FiniteVolume.lmrFlux p c (gtFlux fD fEC α) u k := by rfl
 
 @[simp, grind =]
 theorem lmrgtFlux_apply {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     (fD fEC : (Fin m → ℝ) → (Fin m → ℝ) → (Fin m → ℝ))
     (α : ℝ) (u : ℤ → Fin m → ℝ) (k : ℤ) :
-    lmrgtFlux p c fD fEC α u k = FiniteVolume.lmrFlux p c (gtFlux fD fEC α) u k := rfl
+    lmrgtFlux p c fD fEC α u k = FiniteVolume.lmrFlux p c (gtFlux fD fEC α) u k := by rfl
 
 /-- High-order LMRGT numerical entropy flux (`gtscheme.tex:186`). -/
 def lmrgtEntropyFlux {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
@@ -875,13 +914,15 @@ def lmrgtEntropyFlux {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
 theorem lmrgtEntropyFlux_def {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     (FD FT : (Fin m → ℝ) → (Fin m → ℝ) → ℝ)
     (α : ℝ) (u : ℤ → Fin m → ℝ) (k : ℤ) :
-    lmrgtEntropyFlux p c FD FT α u k = FiniteVolume.lmrFlux p c (gtEntropyFlux FD FT α) u k := rfl
+    lmrgtEntropyFlux p c FD FT α u k =
+      FiniteVolume.lmrFlux p c (gtEntropyFlux FD FT α) u k := by rfl
 
 @[simp, grind =]
 theorem lmrgtEntropyFlux_apply {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     (FD FT : (Fin m → ℝ) → (Fin m → ℝ) → ℝ)
     (α : ℝ) (u : ℤ → Fin m → ℝ) (k : ℤ) :
-    lmrgtEntropyFlux p c FD FT α u k = FiniteVolume.lmrFlux p c (gtEntropyFlux FD FT α) u k := rfl
+    lmrgtEntropyFlux p c FD FT α u k =
+      FiniteVolume.lmrFlux p c (gtEntropyFlux FD FT α) u k := by rfl
 
 /-- Consistency of `lmrgtFlux` on constant states when $\sum_{r=1}^p r c_p^r = 1$. -/
 theorem lmrgtFlux_self {m : ℕ} {p : ℕ} {c : Fin p → ℝ}
@@ -891,6 +932,15 @@ theorem lmrgtFlux_self {m : ℕ} {p : ℕ} {c : Fin p → ℝ}
     {a : Fin m → ℝ} (hD : fD a a = f a) (hEC : fEC a a = f a) (α : ℝ) (k : ℤ) :
     lmrgtFlux p c fD fEC α (fun _ ↦ a) k = f a := by
   rw [lmrgtFlux_apply, FiniteVolume.lmrFlux_const hc, gtFlux_self hD hEC α]
+
+/-- Consistency of `lmrgtEntropyFlux` on constant states when $\sum_{r=1}^p r c_p^r = 1$. -/
+theorem lmrgtEntropyFlux_self {m : ℕ} {p : ℕ} {c : Fin p → ℝ}
+    (hc : ∑ r : Fin p, ((r.1 + 1 : ℕ) : ℝ) * c r = 1)
+    {F : (Fin m → ℝ) → ℝ}
+    {FD FEC : (Fin m → ℝ) → (Fin m → ℝ) → ℝ}
+    {a : Fin m → ℝ} (hD : FD a a = F a) (hEC : FEC a a = F a) (α : ℝ) (k : ℤ) :
+    lmrgtEntropyFlux p c FD FEC α (fun _ ↦ a) k = F a := by
+  rw [lmrgtEntropyFlux_apply, FiniteVolume.lmrFlux_const hc, gtEntropyFlux_self hD hEC α]
 
 /-- Exact perturbation expansion (`gtscheme.tex:163–168`):
 $f^{LMRGT}_\alpha - f^{LMRGT}_0 = \alpha \sum_{r=1}^p c_p^r \sum_{s=0}^{r-1}(f^D - f^{EC})$. -/
@@ -919,7 +969,7 @@ theorem lmrgtFlux_const_alpha_telescoping {m : ℕ} (p : ℕ) (c : Fin p → ℝ
         gtFlux fD fEC α (u k) (u (k + ((r.1 : ℤ) + 1)))) :=
   FiniteVolume.lmrFlux_sub_pred_eq p c (gtFlux fD fEC α) u k
 
-/-- Erratum 1 counterexample (`gtscheme.tex:176–177`): for $p = 2$ and $\alpha_L \neq \alpha_R$,
+/-- Counterexample 1 (`gtscheme.tex:176–177`): for $p = 2$ and $\alpha_L \neq \alpha_R$,
 the conservative difference `lmrgtFlux 2 c fD fEC αL u (k - 1) - lmrgtFlux 2 c fD fEC αR u k`
 differs from the paper's telescoped sum by the non-canceling interior residual
 `(c 1 * (αL - αR)) • (fD (u (k - 1)) (u (k + 1)) - fEC (u (k - 1)) (u (k + 1)))`. -/
@@ -950,7 +1000,35 @@ theorem lmrgtFlux_nonuniform_alpha_telescoping_counterexample {m : ℕ} (c : Fin
   simp only [smul_add, smul_sub]
   abel
 
-/-- Erratum 2 counterexample (`gtscheme.tex:180–203`): even for constant $\alpha = 1$, negative
+/-- Concrete Burgers counterexample to non-uniform-`α` telescoping (`gtscheme.tex:176–177`):
+with `p = 2`, `c = lmrCoeffs2`, `αL = 1`, `αR = 1 / 2` (both in `(0, 1]`), `u (-1) = ![2]`, and
+`u 1 = ![0]`, the telescoping residual at `k = 0` is `-1 / 9 ≠ 0`. -/
+theorem lmrgtFlux_nonuniform_alpha_telescoping_ne_counterexample :
+    let fB : ℝ → ℝ := fun x ↦ x ^ 2 / 2
+    let fD : (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) :=
+      fun uL uR _ ↦ FiniteVolume.godunovFlux fB (uL 0) (uR 0)
+    let fEC : (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) :=
+      fun uL uR _ ↦ ((uL 0) ^ 2 + (uL 0) * (uR 0) + (uR 0) ^ 2) / 6
+    let u : ℤ → Fin 1 → ℝ := fun j ↦ if j ≤ 0 then ![2] else ![0]
+    lmrgtFlux 2 FiniteVolume.lmrCoeffs2 fD fEC 1 u (-1) -
+        lmrgtFlux 2 FiniteVolume.lmrCoeffs2 fD fEC (1 / 2) u 0 ≠
+      ∑ r : Fin 2, FiniteVolume.lmrCoeffs2 r •
+        (gtFlux fD fEC 1 (u (0 - ((r.1 : ℤ) + 1))) (u 0) -
+          gtFlux fD fEC (1 / 2) (u 0) (u (0 + ((r.1 : ℤ) + 1)))) := by
+  intro fB fD fEC u heq
+  have hres := lmrgtFlux_nonuniform_alpha_telescoping_counterexample
+    FiniteVolume.lmrCoeffs2 fD fEC 1 (1 / 2) u 0
+  rw [show (0 : ℤ) - 1 = -1 by rfl, show (0 : ℤ) + 1 = 1 by rfl, heq, sub_self] at hres
+  have h0 := congrFun hres.symm 0
+  have hum1 : u (-1) = ![2] := by simp [u]
+  have hu1 : u 1 = ![0] := by simp [u]
+  have h20 : FiniteVolume.godunovFlux fB 2 0 = 2 := by
+    dsimp [fB]; exact FiniteVolume.godunovFlux_half_sq_two_zero
+  simp only [FiniteVolume.lmrCoeffs2_def, Matrix.cons_val_one, Matrix.cons_val_zero,
+    Pi.smul_apply, smul_eq_mul, Pi.sub_apply, fD, fEC, hum1, hu1, h20] at h0
+  norm_num at h0
+
+/-- Counterexample 2 (`gtscheme.tex:180–203`): even for constant $\alpha = 1$, negative
 high-order LMR weights ($c_2^2 = -1/6$) reverse the cell entropy inequality. On Burgers' equation
 with $p = 2$, $c = (4/3, -1/6)$, and stencil $(u_{-1}, u_0, u_1, u_2, u_3) = (2, 1, 1, 1, 0)$, the
 cell entropy production at $k = 1$ exceeds the entropy flux difference by $+5 / 36 > 0$. -/
@@ -1057,7 +1135,7 @@ theorem lmrInnerGTFlux_def {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     lmrInnerGTFlux p c fD fEC α u k =
       ∑ r : Fin p, c r • ∑ s ∈ Finset.range (r.1 + 1),
         (if r.1 = 0 then gtFlux fD fEC α else fEC)
-          (u (k - (s : ℤ))) (u (k - (s : ℤ) + ((r.1 : ℤ) + 1))) := rfl
+          (u (k - (s : ℤ))) (u (k - (s : ℤ) + ((r.1 : ℤ) + 1))) := by rfl
 
 @[simp, grind =]
 theorem lmrInnerGTFlux_apply {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
@@ -1066,7 +1144,7 @@ theorem lmrInnerGTFlux_apply {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     lmrInnerGTFlux p c fD fEC α u k =
       ∑ r : Fin p, c r • ∑ s ∈ Finset.range (r.1 + 1),
         (if r.1 = 0 then gtFlux fD fEC α else fEC)
-          (u (k - (s : ℤ))) (u (k - (s : ℤ) + ((r.1 : ℤ) + 1))) := rfl
+          (u (k - (s : ℤ))) (u (k - (s : ℤ) + ((r.1 : ℤ) + 1))) := by rfl
 
 /-- Repaired high-order LMRGT numerical entropy flux paired with `lmrInnerGTFlux`. -/
 def lmrInnerGTEntropyFlux {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
@@ -1083,7 +1161,7 @@ theorem lmrInnerGTEntropyFlux_def {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     lmrInnerGTEntropyFlux p c FD FT α u k =
       ∑ r : Fin p, c r * ∑ s ∈ Finset.range (r.1 + 1),
         (if r.1 = 0 then gtEntropyFlux FD FT α else FT)
-          (u (k - (s : ℤ))) (u (k - (s : ℤ) + ((r.1 : ℤ) + 1))) := rfl
+          (u (k - (s : ℤ))) (u (k - (s : ℤ) + ((r.1 : ℤ) + 1))) := by rfl
 
 @[simp, grind =]
 theorem lmrInnerGTEntropyFlux_apply {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
@@ -1092,7 +1170,49 @@ theorem lmrInnerGTEntropyFlux_apply {m : ℕ} (p : ℕ) (c : Fin p → ℝ)
     lmrInnerGTEntropyFlux p c FD FT α u k =
       ∑ r : Fin p, c r * ∑ s ∈ Finset.range (r.1 + 1),
         (if r.1 = 0 then gtEntropyFlux FD FT α else FT)
-          (u (k - (s : ℤ))) (u (k - (s : ℤ) + ((r.1 : ℤ) + 1))) := rfl
+          (u (k - (s : ℤ))) (u (k - (s : ℤ) + ((r.1 : ℤ) + 1))) := by rfl
+
+/-- Consistency of `lmrInnerGTFlux` on constant states when $\sum_{r=1}^p r c_p^r = 1$. -/
+theorem lmrInnerGTFlux_self {m : ℕ} {p : ℕ} {c : Fin p → ℝ}
+    (hc : ∑ r : Fin p, ((r.1 + 1 : ℕ) : ℝ) * c r = 1)
+    {f : (Fin m → ℝ) → (Fin m → ℝ)}
+    {fD fEC : (Fin m → ℝ) → (Fin m → ℝ) → (Fin m → ℝ)}
+    {a : Fin m → ℝ} (hD : fD a a = f a) (hEC : fEC a a = f a) (α : ℝ) (k : ℤ) :
+    lmrInnerGTFlux p c fD fEC α (fun _ ↦ a) k = f a := by
+  rw [lmrInnerGTFlux_apply]
+  have hsum : ∑ r : Fin p, c r • ∑ _s ∈ Finset.range (r.1 + 1),
+      (if r.1 = 0 then gtFlux fD fEC α else fEC) a a =
+      (∑ r : Fin p, ((r.1 + 1 : ℕ) : ℝ) * c r) • f a := by
+    rw [Finset.sum_smul]
+    refine Finset.sum_congr rfl fun r _ ↦ ?_
+    have hif : (if r.1 = 0 then gtFlux fD fEC α else fEC) a a = f a := by
+      by_cases hr : r.1 = 0
+      · simp only [hr, ↓reduceIte, gtFlux_self hD hEC α]
+      · simp only [hr, ↓reduceIte, hEC]
+    rw [Finset.sum_const, Finset.card_range, hif, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, mul_comm]
+  rw [hsum, hc, one_smul]
+
+/-- Consistency of `lmrInnerGTEntropyFlux` on constant states when
+$\sum_{r=1}^p r c_p^r = 1$. -/
+theorem lmrInnerGTEntropyFlux_self {m : ℕ} {p : ℕ} {c : Fin p → ℝ}
+    (hc : ∑ r : Fin p, ((r.1 + 1 : ℕ) : ℝ) * c r = 1)
+    {F : (Fin m → ℝ) → ℝ}
+    {FD FT : (Fin m → ℝ) → (Fin m → ℝ) → ℝ}
+    {a : Fin m → ℝ} (hD : FD a a = F a) (hT : FT a a = F a) (α : ℝ) (k : ℤ) :
+    lmrInnerGTEntropyFlux p c FD FT α (fun _ ↦ a) k = F a := by
+  rw [lmrInnerGTEntropyFlux_apply]
+  have hsum : ∑ r : Fin p, c r * ∑ _s ∈ Finset.range (r.1 + 1),
+      (if r.1 = 0 then gtEntropyFlux FD FT α else FT) a a =
+      (∑ r : Fin p, ((r.1 + 1 : ℕ) : ℝ) * c r) * F a := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun r _ ↦ ?_
+    have hif : (if r.1 = 0 then gtEntropyFlux FD FT α else FT) a a = F a := by
+      by_cases hr : r.1 = 0
+      · simp only [hr, ↓reduceIte, gtEntropyFlux_self hD hT α]
+      · simp only [hr, ↓reduceIte, hT]
+    rw [Finset.sum_const, Finset.card_range, hif, nsmul_eq_mul]
+    ring
+  rw [hsum, hc, one_mul]
 
 private lemma sum_range_shift_sub_local {E : Type*} [AddCommGroup E] (g : ℤ → E) (k : ℤ) (n : ℕ) :
     (∑ s ∈ Finset.range (n + 1), g (k - 1 - (s : ℤ))) -

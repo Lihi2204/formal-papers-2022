@@ -15,7 +15,7 @@ public import Papers.arxiv_2210_00466.ConformalModules
 /-!
 # Sub-Adjacent Lie Conformal Module Structure on CHom(A, M)
 
-This module formalizes Lemma 3.11 (`\label{sub}`) from Section 3.1 of Zhao and Hou (*The
+This module formalizes Lemma 3.11 (`main.tex:321`) from Section 3.1 of Zhao and Hou (*The
 cohomology of left-symmetric conformal algebra and its applications*, `arXiv:2210.00466`), under
 standard Lean axioms:
 
@@ -24,8 +24,8 @@ standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».chomSubAdjLsmul`,
-  `Papers.«arxiv-2210.00466».ConformalLinearMap.instSubAdjLieConformalModule`
+- `Papers.arxiv_2210_00466.chomSubAdjLsmul`,
+  `Papers.arxiv_2210_00466.ConformalLinearMap.instSubAdjLieConformalModule`
 -/
 
 public section
@@ -237,7 +237,7 @@ private def chomSubAdjActionAux [Module.Finite K[X] A] :
     (chomActionSpec_X_a K A M)
 
 /-- The $\lambda$-action $a_\lambda f \in \mathrm{CHom}(A, M)[\lambda]$ of $g(A)$ on
-$\mathrm{CHom}(A, M)$ (Lemma 3.11, `\label{sub}`). -/
+$\mathrm{CHom}(A, M)$ (Lemma 3.11, `main.tex:321`). -/
 def chomSubAdjLsmul [Module.Finite K[X] A] :
     SubAdjacentLie A →ₗ[K] ConformalLinearMap K A M →ₗ[K]
       PolynomialModule K (ConformalLinearMap K A M) where
@@ -250,7 +250,7 @@ def chomSubAdjLsmul [Module.Finite K[X] A] :
     rw [RingHom.id_apply, hrx, LinearMap.map_smul_of_tower]; rfl
 
 /-- Evaluation formula $(a_\lambda f)_{\lambda+\mu}(b) = a_\lambda(f_\mu(b)) +
-f_\mu(a)_{\lambda+\mu} b - f_\mu(a_\lambda b)$ (Lemma 3.11, `\label{sub}`). -/
+f_\mu(a)_{\lambda+\mu} b - f_\mu(a_\lambda b)$ (Lemma 3.11, `main.tex:321`). -/
 theorem chomSubAdjLsmul_eval [Module.Finite K[X] A] {σ : Type*}
     (p q : MvPolynomial σ K[X])
     (hp : ∀ ξ : MvPolynomial σ K[X], substPartial K ξ p = p)
@@ -580,7 +580,7 @@ private lemma chomSubAdj_mixed_helper (u c : A) (p q : MvPolynomial (Fin 3) K[X]
       simpa only [evalMapAt_one_tmul, LinearMap.flip_apply] using hm
     rw [← neg_inj, neg_sub, hm', neg_sub]
 
-/-- Lemma 3.11 (`\label{sub}`): pointwise evaluation identity for the sub-adjacent action on
+/-- Lemma 3.11 (`main.tex:321`): pointwise evaluation identity for the sub-adjacent action on
 $\mathrm{CHom}(A, M)$. -/
 private lemma chomSubAdj_inner_pt [Module.Finite K[X] A]
     (f : ConformalLinearMap K A M) (v w : A) (q : MvPolynomial (Fin 3) K[X])

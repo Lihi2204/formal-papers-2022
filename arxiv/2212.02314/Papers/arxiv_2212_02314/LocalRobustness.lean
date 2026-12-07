@@ -36,24 +36,23 @@ Testing* (`arXiv:2212.02314v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 3, `\label{eq:local_robustness}` (`MAIN_IFAC_draft.tex`,
-  lines 435–445): `IsLocallyRobust` and `isLocallyRobust_id`.
-- Section 3, `\label{def:wasserstein_infty}`
-  (`MAIN_IFAC_draft.tex`, lines 465–476): `quantumWassersteinOne_fin_one_eq`,
-  `quantumWassersteinOne_le_half_of_isLocallyRobust`,
+- Section 3, Assumption 1 and Eq. (19) (`MAIN_IFAC_draft.tex`, lines 435–445): `IsLocallyRobust`
+  and `isLocallyRobust_id`.
+- Section 3, Lemma 2 and Eq. (22) (`MAIN_IFAC_draft.tex`, lines 465–476):
+  `quantumWassersteinOne_fin_one_eq`, `quantumWassersteinOne_le_half_of_isLocallyRobust`,
   `quantumWassersteinOne_le_of_isLocallyRobust`, and
   `quantumWassersteinOne_piKronecker_le_of_isLocallyRobust`.
 
 ## Formalization Notes
 
-- In `\label{def:wasserstein_infty}` (`MAIN_IFAC_draft.tex`, line 473), single-copy `W_1` equals
+- In Eq. (22) (`MAIN_IFAC_draft.tex`, line 473), single-copy `W_1` equals
   `(1 / 2) ‖E_1(ρ_1) - ρ_1‖_1` (`quantumWassersteinOne_fin_one_eq`) rather than
   `‖E_1(ρ_1) - ρ_1‖_1`, so Lemma 2 holds with the sharper constant `ε / 2 ≤ ε` on `n = 1` copy
   (`quantumWassersteinOne_le_half_of_isLocallyRobust`) and scales as `n * (ε / 2)` on `n`
   independent copies (`quantumWassersteinOne_piKronecker_le_of_isLocallyRobust`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -276,7 +275,7 @@ def IsLocallyRobust [Fintype m] [DecidableEq m] (ε : ℝ)
 /-- Definitional unfolding of `IsLocallyRobust`. -/
 theorem isLocallyRobust_def [Fintype m] [DecidableEq m] (ε : ℝ)
     (E : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
-    IsLocallyRobust ε E = (diamondNorm (E - LinearMap.id) ≤ ε) := rfl
+    IsLocallyRobust ε E = (diamondNorm (E - LinearMap.id) ≤ ε) := by rfl
 
 /-- The identity channel is locally robust for every nonnegative tolerance `0 ≤ ε`. -/
 theorem isLocallyRobust_id [Fintype m] [DecidableEq m] {ε : ℝ} (hε : 0 ≤ ε) :

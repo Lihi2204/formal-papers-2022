@@ -1,5 +1,7 @@
 # Gradient-Based Optimisation of the Conditional-Value-at-Risk Using the Multi-Level Monte Carlo Method (`arXiv:2210.03485v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, algorithms, sensitivity derivations, and model properties in Sundar Ganesh and Fabio Nobile, *"Gradient-based optimisation of the conditional-value-at-risk using the multi-level Monte Carlo method"* (`arXiv:2210.03485v4`, *Journal of Computational Physics*, Vol. 495, 112523, 2023).
 
 ## Source & Attribution

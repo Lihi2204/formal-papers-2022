@@ -55,7 +55,7 @@ collected in `Papers.arxiv-2202.03329.SeriesDefs`.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.03329v1`):
+Source file: `main.tex` (`arXiv:2202.03329v2`):
 
 - Section 1 (, lines 118--160): `durfeeExcess`.
 - Section 2 (, lines 181--223, Figures 1--2): `oddPartCount`,

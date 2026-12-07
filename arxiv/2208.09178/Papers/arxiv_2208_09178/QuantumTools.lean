@@ -41,10 +41,9 @@ This module establishes the quantum-information inequalities used throughout Tak
 * Triangle inequality (`purifiedDistance_triangle`) and relative-entropy upper bound
   (`purifiedDistance_le_sqrt_relativeEntropyBits`) for purified distance, plus quantum Pinsker in
   bits (`traceDistance_le_sqrt_relativeEntropyBits`) and `log 2` bounds (`log_two_pos`).
-* The Katsube–Tajima–Sagawa observable-fluctuation inequality (eq. (672)) and its specialization to
-  `TrailingProcess` estimators.
-* Appendix D continuity bounds (eqs. (861), (869), (874)) and the minimum-eigenvalue lower bound
-  for local depolarizing noise (eqs. (883), (889)).
+* Exact maximally-mixed relative-entropy identity (`relativeEntropyReal_maximallyMixed`) and
+  `M`-qubit bound `S_bits(ρ ‖ I / 2^M) ≤ M` (`relativeEntropyBitsReal_maximallyMixed_qubits_le`).
+  (See `KatsubeAndContinuity.lean` and `ContinuityBounds.lean` for Appendix C and F bounds.)
 -/
 
 public section
@@ -541,7 +540,7 @@ private theorem traceDistance_pureState_eq (ψ φ : EuclideanSpace ℂ ι)
   exact le_antisymm hle hge
 
 /-- Triangle inequality for the purified distance `D_F(ρ, σ) ≤ D_F(ρ, τ) + D_F(τ, σ)`
-(Gilchrist–Langford–Nielsen 2005; Appendix C / Appendix B, L831). -/
+(Gilchrist–Langford–Nielsen 2005; Appendix E, `main.tex:831`). -/
 theorem purifiedDistance_triangle {ρ τ σ : Matrix ι ι ℂ}
     (hρ : IsDensityMatrix ρ) (hτ : IsDensityMatrix τ) (hσ : IsDensityMatrix σ) :
     purifiedDistance ρ σ ≤ purifiedDistance ρ τ + purifiedDistance τ σ := by

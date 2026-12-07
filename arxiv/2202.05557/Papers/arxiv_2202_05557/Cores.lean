@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Scott, Paul Seymour, "Polynomial
    bounds for chromatic number. V. Excluding a tree of radius two and a complete multipartite
-   graph", arXiv:2202.05557v1, https://arxiv.org/abs/2202.05557v1, DOI:
+   graph", arXiv:2202.05557v2, https://arxiv.org/abs/2202.05557v2, DOI:
    https://doi.org/10.1016/j.jctb.2023.10.004. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,12 +22,12 @@ import Papers.arxiv_2202_05557.RamseyBound
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!
-# Stable Cores and Colour-Dense Subsets (`arXiv:2202.05557v1`)
+# Stable Cores and Colour-Dense Subsets (`arXiv:2202.05557v2`)
 
 This module formalizes the stable-core extraction theorem and the colour-dense
 subset theorem from Alex Scott and Paul Seymour, *Polynomial bounds for
 chromatic number. V. Excluding a tree of radius two and a complete multipartite graph*
-(`arXiv:2202.05557v1`, `main.tex`). All proofs rely exclusively on
+(`arXiv:2202.05557v2`, `main.tex`). All proofs rely exclusively on
 standard Lean axioms.
 
 ## Main declarations

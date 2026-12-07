@@ -1,5 +1,7 @@
 # Quasiperfect Graph (`arXiv:2208.14894`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two proof-step discrepancies in Section 3, Subsection *Graphs created from odd cycles* of Veronica Phan, *"Quasiperfect graph"* (`arXiv:2208.14894`, `main.tex`, lines 66 and 72), together with formal Lean 4 counterexamples in [`RemarksAndErrata.lean`](Papers/arxiv_2208_14894/RemarksAndErrata.lean) and repaired constructions in [`OddCycleConstruction.lean`](Papers/arxiv_2208_14894/OddCycleConstruction.lean).
@@ -67,7 +69,7 @@ In $C_n$, consecutive vertices $v_{l-1}$ and $v_l$ are always adjacent, so the s
 - **Title**: *Quasiperfect graph*
 - **Author(s)**: Veronica Phan
 - **Copyright**: Copyright © 2022 Veronica Phan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.14894 (`arXiv:2208.14894`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2208.14894 (`arXiv:2208.14894v3`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

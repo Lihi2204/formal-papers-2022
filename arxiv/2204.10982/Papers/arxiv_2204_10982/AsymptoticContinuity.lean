@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Rauh, Pradeep Kr. Banerjee,
    Eckehard Olbrich, Guido Montúfar, and Jürgen Jost, "Continuity and Additivity Properties
-   of Information Decompositions", arXiv:2204.10982 (v1), https://arxiv.org/abs/2204.10982.
+   of Information Decompositions", arXiv:2204.10982 (v2), https://arxiv.org/abs/2204.10982.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2204_10982.Continuity
 # Asymptotic Continuity of Entropy, Conditional Mutual Information, and `UI_BROJA`
 
 Formalizes asymptotic continuity results from Section 3 of
-`arXiv:2204.10982v1`:
+`arXiv:2204.10982v2`:
 
 - Asymptotic continuity of discrete Shannon entropy (`abs_entropy_sub_le`).
 - Conditional entropy mixture bounds (`condEntropy_mix_bounds`) and asymptotic continuity of

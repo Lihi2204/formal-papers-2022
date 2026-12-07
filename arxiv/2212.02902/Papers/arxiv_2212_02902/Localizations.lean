@@ -31,13 +31,13 @@ iterated localization identities (`InvElIds`) over `Mathlib`'s canonical `IsLoca
   `S⁻¹R` as `Unique` (`R`-algebra morphism contractibility) into any `R`-algebra `A` inverting `S`.
 - `Papers.arxiv_2212_02902.locCharAlgEquiv`, `Papers.arxiv_2212_02902.locCharRingEquiv`,
   `Papers.arxiv_2212_02902.locCharUnderIso`, `Papers.arxiv_2212_02902.locCharAlgEquiv_unique`,
-  `Papers.arxiv_2212_02902.locCharUnderIso_unique`: `LocChar` (`algebra.tex`, ),
+  `Papers.arxiv_2212_02902.locCharUnderIso_unique`: `LocChar` (`algebra.tex`, Lemma 1),
   giving the unique `R`-algebra isomorphism `Localization M ≃ₐ[R] A` (and `Under (CommRingCat.of R)`
   isomorphism) from Strickland's three localization conditions.
 - `Papers.arxiv_2212_02902.locAwayCompEquiv`,
   `Papers.arxiv_2212_02902.locAwayOfIsUnitEquiv`,
   `Papers.arxiv_2212_02902.locAwayBiInvEquiv` (plus `_ringEquiv` and `_underIso` variants):
-  `InvElIds` (`algebra.tex`, ), establishing `(R_f)_g ≃ₐ[R] R_{fg}`,
+  `InvElIds` (`algebra.tex`, Lemma 2), establishing `(R_f)_g ≃ₐ[R] R_{fg}`,
   `R_f ≃ₐ[R] R` when `IsUnit f`, and `R_f ≃ₐ[R] R_g` when `f` is invertible in `R_g` and `g` is
   invertible in `R_f`.
 - `Papers.arxiv_2212_02902.intInvTwoToSixAlgEquiv`: non-vacuous concrete witness identifying
@@ -47,12 +47,16 @@ iterated localization identities (`InvElIds`) over `Mathlib`'s canonical `IsLoca
 
 - `algebra.tex`, Section 3.1:
   - Universal property of `S⁻¹R` in `R`-algebras (lines 49–75).
-  -  (lines 84–92).
-  -  (lines 112–121).
+  - Lemma 1 (`LocChar`, lines 84–92).
+  - Lemma 2 (`InvElIds`, lines 112–121).
 
 ## Formalization Notes
 
-None.
+- In Lean 4's non-univalent type theory (without Voevodsky univalence or the Structure Identity
+  Principle), equality paths between commutative rings and `R`-algebras in Lemma 1 (`LocChar`) and
+  Lemma 2 (`InvElIds`) are formalized as canonical `AlgEquiv` (`≃ₐ[R]`), `RingEquiv` (`≃+*`), and
+  `Under (CommRingCat.of R)` isomorphisms, with uniqueness recorded in `locCharAlgEquiv_unique` and
+  `locCharUnderIso_unique`.
 -/
 
 public section
@@ -133,7 +137,7 @@ private lemma isLocalization_of_locChar {A : Type v} [CommRing A] [Algebra R A]
       _ = 0 + s.1 * y := by rw [hs]
       _ = s.1 * y := zero_add _
 
-/-- `LocChar` (`algebra.tex`, ): an `R`-algebra `(A, algebraMap R A)` satisfying
+/-- `LocChar` (`algebra.tex`, Lemma 1): an `R`-algebra `(A, algebraMap R A)` satisfying
 the three localization conditions (inverting `M`, kernel annihilation, and fraction surjectivity
 `φ(r) φ(s)⁻¹ = a`) admits an `R`-algebra equivalence `Localization M ≃ₐ[R] A`, uniquely determined
 as an `R`-algebra isomorphism. -/
@@ -341,7 +345,7 @@ private lemma isLocalizationAway_comp_aux (f g : R) :
       _ = (f * g) ^ max m n * b := by
             rw [mul_pow, hm', hn']
 
-/-- `InvElIds` item 1 (`algebra.tex`, ): iterated localization
+/-- `InvElIds` item 1 (`algebra.tex`, Lemma 2): iterated localization
 `(R_f)_g` is canonically `R`-algebra equivalent to `R_{fg}`. -/
 noncomputable def locAwayCompEquiv (f g : R) :
     Localization.Away (algebraMap R (Localization.Away f) g) ≃ₐ[R] Localization.Away (f * g) :=
@@ -364,7 +368,7 @@ noncomputable def locAwayCompUnderIso (f g : R) :
       CommRingCat.mkUnder (CommRingCat.of R) (Localization.Away (f * g)) :=
   (locAwayCompEquiv f g).toUnder
 
-/-- `InvElIds` item 2 (`algebra.tex`, ): when `f : R` is a unit,
+/-- `InvElIds` item 2 (`algebra.tex`, Lemma 2): when `f : R` is a unit,
 `R_f ≃ₐ[R] R`. -/
 noncomputable def locAwayOfIsUnitEquiv {f : R} (hf : IsUnit f) :
     Localization.Away f ≃ₐ[R] R :=
@@ -384,7 +388,7 @@ noncomputable def locAwayOfIsUnitUnderIso {f : R} (hf : IsUnit f) :
       CommRingCat.mkUnder (CommRingCat.of R) R :=
   (locAwayOfIsUnitEquiv hf).toUnder
 
-/-- `InvElIds` item 3 (`algebra.tex`, ): if `f` becomes a unit in `R_g` and
+/-- `InvElIds` item 3 (`algebra.tex`, Lemma 2): if `f` becomes a unit in `R_g` and
 `g` becomes a unit in `R_f`, then `R_f ≃ₐ[R] R_g`. -/
 noncomputable def locAwayBiInvEquiv {f g : R}
     (hf : IsUnit (algebraMap R (Localization.Away g) f))

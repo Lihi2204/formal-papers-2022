@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Backes, Davor Dragičević, "Multiscale
-   linearization of nonautonomous systems", arXiv:2203.03694, https://arxiv.org/abs/2203.03694,
+   linearization of nonautonomous systems", arXiv:2203.03694v1, https://arxiv.org/abs/2203.03694,
    DOI: https://doi.org/10.1017/prm.2022.63. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,45 +23,45 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Half-line propagator, differential/integral/mild solution predicates, variation-of-constants
 equivalence, continuous multiscale projection splittings, and standing integral assumptions for
-the continuous-time multiscale linearization theory (Section 3, `\label{CT}`) of Lucas Backes and
-Davor Dragičević, *Multiscale linearization of nonautonomous systems* (`arXiv:2203.03694`).
+the continuous-time multiscale linearization theory (Section 3, `main.tex:571–882`) of Lucas Backes
+and Davor Dragičević, *Multiscale linearization of nonautonomous systems* (`arXiv:2203.03694v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.03694».halfLineLinearEvol`: canonical two-sided linear evolution propagator
+- `Papers.arxiv_2203_03694.halfLineLinearEvol`: canonical two-sided linear evolution propagator
   $T(t, s)$ on $[0, \infty)$ associated to a continuous family $A : [0, \infty) \to \mathcal{B}(X)$,
   constructed from `Dynamics.linearODEEvol` via continuous extension `t ↦ A (max 0 t)`.
-- `Papers.«arxiv-2203.03694».IsHalfLineLinearSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineForcedSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineForcedIntegralSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineForcedMildSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineNonlinearSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineNonlinearIntegralSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineNonlinearEvol`: half-line classical, integral, and mild
-  solution predicates together with the nonlinear evolution family specification for `\eqref{sde}`
+- `Papers.arxiv_2203_03694.IsHalfLineLinearSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineForcedSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineForcedIntegralSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineForcedMildSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineNonlinearSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineNonlinearIntegralSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineNonlinearEvol`: half-line classical, integral, and mild
+  solution predicates together with the nonlinear evolution family specification for Eq. (22)
   and variation-of-constants equivalences.
-- `Papers.«arxiv-2203.03694».IsContinuousMultiscale`,
-  `Papers.«arxiv-2203.03694».IsContinuousMultiscale.isIdempotentElem`,
-  `Papers.«arxiv-2203.03694».IsContinuousMultiscale.sup_range_eq_top`,
-  `Papers.«arxiv-2203.03694».IsContinuousMultiscale.iSupIndep_range`: continuous-time measurable
+- `Papers.arxiv_2203_03694.IsContinuousMultiscale`,
+  `Papers.arxiv_2203_03694.IsContinuousMultiscale.isIdempotentElem`,
+  `Papers.arxiv_2203_03694.IsContinuousMultiscale.sup_range_eq_top`,
+  `Papers.arxiv_2203_03694.IsContinuousMultiscale.iSupIndep_range`: continuous-time measurable
   multiscale projection family and derived internal direct-sum range decomposition.
-- `Papers.«arxiv-2203.03694».HasContinuousStandingAssumptions`: standing Green-integral bounds
-  `\eqref{c1}`–`\eqref{c4}` with explicit Bochner `IntegrableOn` guards.
+- `Papers.arxiv_2203_03694.HasContinuousStandingAssumptions`: standing Green-integral bounds
+  Eq. (24)–Eq. (27) with explicit Bochner `IntegrableOn` guards.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3 (`\label{CT}`, lines 571–608):
+Corresponds to `main.tex`, Section 3 (`main.tex:571–608`):
 
-- `\label{lde}` (lines 576–580): `Papers.«arxiv-2203.03694».halfLineLinearEvol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineLinearSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineLinearSol.eq_evol`.
-- `\label{sde}` (lines 573–581): `Papers.«arxiv-2203.03694».IsHalfLineNonlinearSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineNonlinearIntegralSol`,
-  `Papers.«arxiv-2203.03694».IsHalfLineNonlinearEvol`.
-- Multiscale projections (lines 583–588):
-  `Papers.«arxiv-2203.03694».IsContinuousMultiscale`.
-- `\label{c1}`, `\label{c2}`, `\label{c3}`, `\label{c4}` (lines 589–607):
-  `Papers.«arxiv-2203.03694».HasContinuousStandingAssumptions`.
+- Eq. (23) (`main.tex:576–580`): `Papers.arxiv_2203_03694.halfLineLinearEvol`,
+  `Papers.arxiv_2203_03694.IsHalfLineLinearSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineLinearSol.eq_evol`.
+- Eq. (22) (`main.tex:573–581`): `Papers.arxiv_2203_03694.IsHalfLineNonlinearSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineNonlinearIntegralSol`,
+  `Papers.arxiv_2203_03694.IsHalfLineNonlinearEvol`.
+- Multiscale projections (`main.tex:583–588`):
+  `Papers.arxiv_2203_03694.IsContinuousMultiscale`.
+- Eq. (24)–Eq. (27) (`main.tex:589–607`):
+  `Papers.arxiv_2203_03694.HasContinuousStandingAssumptions`.
 -/
 
 public section
@@ -308,8 +308,8 @@ lemma isHalfLineNonlinearIntegralSol_iff {A : ℝ → X →L[ℝ] X} {f : ℝ �
 
 /-- Global nonlinear evolution family `U : ℝ → ℝ → X → X` on `[0, ∞)` corresponding to the
 semilinear equation `x' = A(t) x + f(t, x)`: diagonal identity, cocycle law, continuity of
-`(t, x) ↦ U(s, t) x` for each fixed `s ≥ 0`, every trajectory `t ↦ U(t, s) v` solves `\eqref{sde}`,
-and every classical solution `y` of `\eqref{sde}` satisfies `y(t) = U(t, s) y(s)`. -/
+`(t, x) ↦ U(s, t) x` for each fixed `s ≥ 0`, every trajectory `t ↦ U(t, s) v` solves Eq. (22),
+and every classical solution `y` of Eq. (22) satisfies `y(t) = U(t, s) y(s)`. -/
 def IsHalfLineNonlinearEvol (A : ℝ → X →L[ℝ] X) (f : ℝ → X → X)
     (U : ℝ → ℝ → X → X) : Prop :=
   (∀ t : ℝ, 0 ≤ t → ∀ x : X, U t t x = x) ∧
@@ -890,7 +890,7 @@ theorem IsContinuousMultiscale.iSupIndep_range {ι : Type*} {Ks Ku Kc : Finset �
   have hker : P i.1 t (P i.1 t y) = 0 := hle_ker hsup
   exact hidem.symm.trans hker
 
-/-- Standing Green-integral assumptions `\eqref{c1}`–`\eqref{c4}` for continuous-time multiscale
+/-- Standing Green-integral assumptions Eq. (24)–Eq. (27) for continuous-time multiscale
 linearization: positivity `lam k > 0`, nonnegativity and measurability of `μ k, ν k` on `[0, ∞)`,
 uniform boundedness of the `ν`-weighted Green integrals and `lam k`-bounds on the `μ`-weighted
 Green integrals along `Ks` and `Ku`, with explicit `IntervalIntegrable` / `IntegrableOn`

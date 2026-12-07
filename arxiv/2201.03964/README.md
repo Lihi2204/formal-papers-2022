@@ -1,5 +1,7 @@
 # Formalization of arXiv:2201.03964 — *A stochastic gradient descent approach with partitioned-truncated singular value decomposition for large-scale inverse problems of magnetic modulus data*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Wenbin Li, Kangzhi Wang, and Tingting Fan, *A stochastic gradient descent approach with partitioned-truncated singular value decomposition for large-scale inverse problems of magnetic modulus data* ([arXiv:2201.03964](https://arxiv.org/abs/2201.03964))
 - **Source**: `paper.tex`
 - **Root umbrella**: `Papers/arxiv-2201.03964.lean` (`Papers.arxiv_2201_03964`)
@@ -134,7 +136,7 @@ and (4) sharp amended theorem(s).
 - **Title**: *A stochastic gradient descent approach with partitioned-truncated singular value decomposition for large-scale inverse problems of magnetic modulus data*
 - **Author(s)**: Wenbin Li, Kangzhi Wang, Tingting Fan
 - **Copyright**: Copyright © 2022 Wenbin Li, Kangzhi Wang, Tingting Fan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.03964 (`arXiv:2201.03964`); DOI: https://doi.org/10.1088/1361-6420/ac6a03
+- **Source**: https://arxiv.org/abs/2201.03964 (`arXiv:2201.03964v1`); DOI: https://doi.org/10.1088/1361-6420/ac6a03
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

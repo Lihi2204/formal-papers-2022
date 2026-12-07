@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Benfenati, Alessio Marta, "A
    singular Riemannian geometry approach to Deep Neural Networks I. Theoretical foundations",
-   arXiv:2201.09656 (v1), https://arxiv.org/abs/2201.09656. Original paper copyright (c) 2021
+   arXiv:2201.09656 (v2), https://arxiv.org/abs/2201.09656. Original paper copyright (c) 2021
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 This module formalizes the geometric examples, coordinate pullback formulas, curve length and
 energy characterizations, and concrete degenerate pullback computations from Section 2
 (*Preliminaries*) of Alessandro Benfenati and Alessio Marta, *A singular Riemannian geometry
-approach to Deep Neural Networks I. Theoretical foundations* (`arXiv:2201.09656v1`), under
+approach to Deep Neural Networks I. Theoretical foundations* (`arXiv:2201.09656v2`), under
 standard Lean axioms.
 
 ## Main declarations

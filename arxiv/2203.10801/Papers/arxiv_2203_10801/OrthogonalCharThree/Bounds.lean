@@ -367,14 +367,14 @@ private lemma linearIndependent_of_f3Chain_not_mod2 {V : Type*} [AddCommGroup V]
   · by_cases hmod1 : k.1 % 3 = 1
     · have hk1 : k.1 + 1 < m := by omega
       have ht := hpair ⟨k.1 + 1, hk1⟩
-      rw [sum_single_f3 k _ fun i hik ↦ by
+      rw [Fintype.sum_eq_single k fun i hik ↦ by
         rcases lt_or_gt_of_ne hik with hlt | hgt'
         · rw [(hv_chain i ⟨k.1 + 1, hk1⟩ (Fin.ne_of_val_ne (by simp; omega))).mpr
             ⟨by simp; omega, by simp; omega⟩, mul_zero]
         · rw [hgt i hgt', zero_mul]] at ht
       exact hk_ne ((mul_eq_zero.mp ht).resolve_right (hb_ne k.1 hk1))
     · have ht := hpair k
-      rw [sum_single_f3 k _ fun i hik ↦ by
+      rw [Fintype.sum_eq_single k fun i hik ↦ by
         rcases lt_or_gt_of_ne hik with hlt | hgt'
         · by_cases hpred : i.1 + 1 = k.1
           · rw [show i = ⟨3 * (k.1 / 3 - 1) + 2, by omega⟩ from Fin.ext (by simp; omega),
@@ -407,7 +407,7 @@ private lemma not_isometryEquiv_orthFormPlusF3_orthFormMinusF3 {n : ℕ} (hn : 1
           simp only [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, ← map_add, e.map_app]
       _ = (1 : Matrix (Fin n) (Fin n) (ZMod 3)) j k := by
           rw [orthFormPlusF3_polarBilin_apply, Matrix.one_apply,
-            sum_single_f3 j _ fun i hij ↦ by simp [Pi.single_apply, hij]]
+            Fintype.sum_eq_single j fun i hij ↦ by simp [Pi.single_apply, hij]]
           by_cases hjk : j = k <;> simp [hjk]
   have hdet := congrArg Matrix.det hmat
   rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, Matrix.det_diagonal, Matrix.det_one]

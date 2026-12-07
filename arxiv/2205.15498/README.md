@@ -1,5 +1,7 @@
 # Hadamard Matrices Related to a Certain Series of Ternary Self-Dual Codes (`arXiv:2205.15498v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of **arXiv:2205.15498v1** (*Hadamard matrices related to a certain series of ternary self-dual codes*, Makoto Araya, Masaaki Harada, and Koji Momihara; published version DOI [10.1007/s10623-022-01127-y](https://doi.org/10.1007/s10623-022-01127-y)).
 
 All declarations in `Papers/arxiv_2205_15498/` sit strictly inside `namespace Papers.arxiv_2205_15498` and are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, zero megatheorems, and zero conjecture assumptions.

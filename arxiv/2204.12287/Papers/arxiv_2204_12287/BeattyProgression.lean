@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import PaperLib.NumberTheory.DiophantineApproximation.BestApproximation.Lagrange
 
 This module formalizes the Diophantine approximation lemmas and shifted Beatty sequence
 equidistribution estimates from Section 5 of Yong-Gao Chen and Yuchen Ding, *Quantitative results
-of the Romanov type representation functions* (`arXiv:2204.12287`), inside
+of the Romanov type representation functions* (`arXiv:2204.12287v4`), inside
 `Papers.arxiv_2204_12287`:
 
 - **Shifted Beatty sequences and modulo-$\beta$ shift reduction**: the inhomogeneous Beatty
@@ -79,12 +79,12 @@ of the Romanov type representation functions* (`arXiv:2204.12287`), inside
   `Beatty.shiftedSet`, `Beatty.shiftedSet_def`, `Beatty.mem_shiftedSet_iff`, `Beatty.shiftQuot`,
   `Beatty.shiftRem`, `Beatty.shiftRem_mem_Ico`, `Beatty.add_mem_shiftedSet_iff`,
   `Beatty.add_mem_shiftedSet_iff_ceil`.
-- `main.tex` (Lemma 5.1, `L1016–1017`):
+- `main.tex` (Lemma 5.10, `L1016–1017`):
   `Beatty.distInt_den_convergent_le`.
-- `main.tex` (Lemma 5.2, `L1019–1037`):
+- `main.tex` (Lemma 5.11, `L1019–1037`):
   `Beatty.isIrrationalOfType_one_of_hasBoundedPartialQuotients`,
   `Beatty.isIrrationalOfType_one_goldenRatio`.
-- `main.tex` (Lemma 5.3, `L1041–1045`):
+- `main.tex` (Lemma 5.12, `L1041–1045`):
   `Beatty.exists_card_shiftedSeq_modEq_sub_le_uniform`,
   `Beatty.exists_card_shiftedSeq_modEq_sub_le`,
   `Beatty.exists_card_shiftedSeq_modEq_sub_le_sqrt_two`,

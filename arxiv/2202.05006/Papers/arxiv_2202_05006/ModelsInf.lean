@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niklas Hörnedal, Nicoletta Carabba,
    Apollonas S. Matsoukas-Roubeas, Adolfo del Campo, "Ultimate Speed Limits to the Growth of
-   Operator Complexity", arXiv:2202.05006 (v1), https://arxiv.org/abs/2202.05006, DOI:
+   Operator Complexity", arXiv:2202.05006 (v2), https://arxiv.org/abs/2202.05006, DOI:
    https://doi.org/10.1038/s42005-022-00985-1. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 # Infinite-Dimensional Explicit Krylov Models: Heisenberg–Weyl and SYK
 
 Formalization of the infinite-dimensional models in Supplementary Note 1 of *Ultimate Speed Limits
-to the Growth of Operator Complexity* (`arXiv:2202.05006v1`, `KCbound.tex:748–801`):
+to the Growth of Operator Complexity* (`arXiv:2202.05006v2`, `KCbound.tex:748–801`):
 1. **Heisenberg–Weyl ($\mathrm{HW}$) model** (`KCbound.tex:748–774`): Lanczos coefficients
    $b_n = \nu\sqrt{n}$, coherent-state amplitudes $\varphi_n(t) = e^{-(\nu t)^2/2}(\nu t)^n /
    \sqrt{n!}$, `IsQuadraticLanczos ⊤ (hwLanczos ν) 0 (2 * ν ^ 2)`, `IsKrylovTrajectoryInf`,

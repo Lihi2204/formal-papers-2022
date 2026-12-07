@@ -23,7 +23,7 @@ This module constructs deterministic, Borel-measurable selectors for the complem
 vector `v̂ ∈ ℝ^p` of a correlation matrix `M ∈ ℝ^{p × ι}`, together with the principal sine angle
 `sin ∠(u, v)`. Measurability ensures that sample-split leading singular vectors remain measurable
 random variables independent of held-out evaluation folds in Theorem 5 and Corollary 7 of Gao and
-Wang (`arXiv:2208.06326v1`).
+Wang (`arXiv:2208.06326v2`).
 
 ## Main declarations
 

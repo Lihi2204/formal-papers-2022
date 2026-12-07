@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert Chau, Ben Weinkove, "Instantaneous
-   convexity breaking for the quasi-static droplet model", arXiv:2210.12281 (v1),
+   convexity breaking for the quasi-static droplet model", arXiv:2210.12281 (v2),
    https://arxiv.org/abs/2210.12281. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 Formalizes the triangle geometry, explicit torsion solution, and 1D midpoint-convexity lemma
 from Chau and Weinkove, *Instantaneous convexity breaking for the quasi-static droplet model*
-(`arXiv:2210.12281v1`, `main.tex`, Section 3, lines 213–240):
+(`arXiv:2210.12281v2`, `main.tex`, Section 3, lines 213–240):
 
 1. **Literal vs. repaired triangle**: shows that the literal inequality printed in
    the source (`√3 |x| > y - a √3`) defines an unbounded, nonconvex region on which the torsion

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Chistov, Ruslan Magdiev, "Geodesic
-   words in central extension of the Klein bottle group", arXiv:2204.07383 (v1),
+   words in central extension of the Klein bottle group", arXiv:2204.07383 (v2),
    https://arxiv.org/abs/2204.07383. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 This module proves completeness of the three repaired basic moves (and `LoopCycleStep` on the
 vertical fiber `n = 0`) on all geodesic representatives in `CentralKleinGroup`, following Oleg
-Chistov and Ruslan Magdiev (`arXiv:2204.07383v1`) under standard Lean axioms.
+Chistov and Ruslan Magdiev (`arXiv:2204.07383v2`) under standard Lean axioms.
 
 ## Main declarations
 

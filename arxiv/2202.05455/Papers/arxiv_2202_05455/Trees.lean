@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Deepest nodes in marked
-   ordered trees", arXiv:2202.05455 (v1), https://arxiv.org/abs/2202.05455. Original paper
+   ordered trees", arXiv:2202.05455 (v2), https://arxiv.org/abs/2202.05455. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module connects the formal power series of
 `Papers.arxiv_2202_05455.GeneratingFunctions` to the concrete combinatorial structures
 `Combinatorics.MarkedOrderedTree`, `Combinatorics.treesOfSize`, and `Combinatorics.SkewDyckPath`
 from `PaperLib.Combinatorics.LatticePath.SkewDyck.Basic` and
-`PaperLib.Combinatorics.LatticePath.SkewDyck.Bijection` (`arXiv:2202.05455v1`, Sections 1–3).
+`PaperLib.Combinatorics.LatticePath.SkewDyck.Bijection` (`arXiv:2202.05455v2`, Sections 1–3).
 
 ## Main declarations
 

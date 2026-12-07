@@ -1,5 +1,7 @@
 # Formalization of *Enumeration of Tableaux of Unusual Shapes* (`arXiv:2206.11901`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Amir Shoan, *Enumeration of Tableaux of Unusual Shapes* (`arXiv:2206.11901`, `main.tex`), verified strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axiom pillars.
 
 All definitions, lemmas, propositions, theorems, remarks, and concrete examples in the paper are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`YoungDiagram`, `YoungDiagram.rectangle`, `Nat.Partition`, `TauCeti.StandardYoungTableau`, `TauCeti.SkewStandardYoungTableau`, `Order.linearExtensionCount`, `ascPochhammer`, `ordinaryHypergeometric`, and `Hypergeometric.generalized`). For Theorem 5.11 ($k = 6$), the general theorem is proved with the repaired fifth row-2 upper parameter `-t - 1` in place of the typographical `t - 1` (`main.tex:3022, 3699`), while the literal printed parameter array is preserved as `upperK6Printed` and formally refuted at $(6, 1, 1)$ and $(11, 7, 1)$. For Theorems 3.6 and 3.8 (`main.tex:433-443, 669-692`), whose infinite series are defined without analytic continuation in Definition 3.2, `gauss_hypergeometric_one_of_re_pos` and `three_two_contiguous_complex` reinstate the required series-convergence hypotheses while `thm3_6_divergent_witness` and `thm3_8_divergent_witness` exhibit explicit divergence witnesses under the stated analytic-continuation hypotheses alone (see [Formalization Notes](#formalization-notes)).
@@ -9,7 +11,7 @@ All definitions, lemmas, propositions, theorems, remarks, and concrete examples 
 - **Title**: *Enumeration of Tableaux of Unusual Shapes*
 - **Author(s)**: Amir Shoan
 - **Copyright**: Copyright © 2022 Amir Shoan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.11901 (`arXiv:2206.11901`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2206.11901 (`arXiv:2206.11901v1`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

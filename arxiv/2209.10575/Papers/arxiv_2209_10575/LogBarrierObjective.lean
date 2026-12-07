@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalization under standard Lean axioms of the extended-real log-barrier LME ob
 $\mathcal{L}(\beta, \gamma) + \phi_\mu(\gamma) + R(\beta, \gamma) + \delta_{\mathcal{C}}(\beta,
 \gamma)$ (`\eqref{eq:log-barrier problem}`), its lower semicontinuity, level compactness,
 diagonal equivalence with `relaxedJointObj`, and global minimizer attainment in Aravkin, Burke,
-Sholokhov, and Zheng (`arXiv:2209.10575v1`).
+Sholokhov, and Zheng (`arXiv:2209.10575v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Sholokhov, and Zheng (`arXiv:2209.10575v1`).
 
 ## Source correspondence
 
-Read against `FS-Theory.tex` (`arXiv:2209.10575v1`), Section 5.2
+Read against `FS-Theory.tex` (`arXiv:2209.10575v2`), Section 5.2
 (`\label{ssec:existence and consistency}`): `\eqref{eq:log-barrier problem}` (`logBarrierLmeObj`,
 `exists_finite_minOn_logBarrierLme`, `exists_minOn_logBarrierLme`).
 
@@ -62,7 +62,7 @@ local notation:1024 "Euc " n:1024 => EuclideanSpace ℝ (Fin n)
 section LogBarrierLme
 
 /-- Log-barrier LME objective `\LL(x) + \phi_\mu(\gamma) + R(x) + \delta_{\mathcal{C}}(x)`
-for `\eqref{eq:log-barrier problem}` in Section 5.2 of `arXiv:2209.10575v1`. -/
+for `\eqref{eq:log-barrier problem}` in Section 5.2 of `arXiv:2209.10575v2`. -/
 noncomputable def logBarrierLmeObj {m p q : ℕ} (n : Fin m → ℕ)
     (X : ∀ i, Matrix (Fin (n i)) (Fin p) ℝ) (Z : ∀ i, Matrix (Fin (n i)) (Fin q) ℝ)
     (Y : ∀ i, EuclideanSpace ℝ (Fin (n i))) (Λ : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ)

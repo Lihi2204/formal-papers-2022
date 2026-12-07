@@ -1,16 +1,18 @@
-# A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas Numbers and Integer Points on Elliptic Curves (`arXiv:2203.11755v1`)
+# A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas Numbers and Integer Points on Elliptic Curves (`arXiv:2203.11755v2`)
 
-Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of `arXiv:2203.11755v1`, proved unconditionally in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms and zero open-conjecture hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of `arXiv:2203.11755v2`, proved unconditionally in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms and zero open-conjecture hypotheses.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and proof-step notes observed when formalizing the compiled text of `main.tex` (`arXiv:2203.11755v1`, *A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas numbers and Integer Points on Elliptic Curves* by Gérsica Freitas, Jean Lelis, and Elaine Silva). All references cite the compiled text strictly before `\end{document}`.
+The notes below record statement discrepancies and proof-step notes observed when formalizing the compiled text of `main.tex` (`arXiv:2203.11755v2`, *A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas numbers and Integer Points on Elliptic Curves* by Gérsica Freitas, Jean Lelis, and Elaine Silva). All references cite the compiled text strictly before `\end{document}`.
 
 ---
 
 ### 1. Quadratic Square Equivalence and Non-Coprime Jacobi Symbols (`Section 1`, Eq. (1.4), lines 160–164)
 
-- **Source location**: `main.tex`, `arXiv:2203.11755v1`, Section 1, lines 160–164 (Eq. (1.4)):
+- **Source location**: `main.tex`, `arXiv:2203.11755v2`, Section 1, lines 160–164 (Eq. (1.4)):
   > *"Note that the equations (1.4) have solution if and only if $(\pm 4aF_{k,n}+\Delta)$ is a perfect square, where $\Delta=a^2(b+c)^2-4a^2bc=a^2(b-c)^2=d^2$. In this case, Jacobi symbol $\left(\frac{\pm4aF_{k,n}+d^2}{s}\right)=1$ is valid for all odd positive integers $s$."*
 
 - **Statement discrepancies**:
@@ -30,7 +32,7 @@ The notes below record statement discrepancies and proof-step notes observed whe
 
 ### 2. Parity Parameter `n` vs. Pell Index `m` and Nonzero Negative Roots (`Section 3`, `Theorem 2`, lines 272–276, 406, 454)
 
-- **Source location**: `main.tex`, `arXiv:2203.11755v1`, Section 3:
+- **Source location**: `main.tex`, `arXiv:2203.11755v2`, Section 3:
   - Theorem 2 (lines 272–274, repeated in the proof conclusion on line 454):
     > *"If $(x,y)$ is a integer point on the elliptic curves $y^2=5x^2(x+3)^2+4(-1)^n$ then $(x,y,n)\in\{(-3,\pm 2,0),(-2,\pm4,3),(-1,\pm4,3),(0,\pm 2,0)\}$."*
   - Line 276 and line 406 (proof opening): refer to $(n, x) = (0, 0)$ as the sole solution to $F_n = x(x + 3)$ and $(x, y) = (0, \pm 2)$ as the sole integer points on $y^2 = 5 x^2 (x + 3)^2 \pm 4$.
@@ -52,7 +54,7 @@ The notes below record statement discrepancies and proof-step notes observed whe
 
 ### 3. Boundary Case `w = 3` and Case 2 Multiplier Exponent in the Proof of Theorem 2 (`Section 3`, lines 365–370, 424–427, 443–446)
 
-- **Source location**: `main.tex`, `arXiv:2203.11755v1`, Section 3:
+- **Source location**: `main.tex`, `arXiv:2203.11755v2`, Section 3:
   - Lines 292 and 406: write $n = 2 \cdot 2^w \cdot 5^2 \cdot 7 t$ with $w \ge 3$ and $t$ odd.
   - Lines 365–370: apply Lemma 3 to simplify $\left(\frac{\pm 8 F_k + 9 L_k}{469}\right) = \left(\frac{\pm 8 F_k + 9 L_k}{7}\right)\left(\frac{\pm 8 F_k + 9 L_k}{67}\right) = \left(\frac{\pm 8 F_k + 9 L_k}{67}\right)$ whenever $k \equiv 0 \pmod{16}$.
   - Lines 424–427 (Case 1, $t \equiv 1 \pmod 4$) and 443–446 (Case 2, $t \equiv 3 \pmod 4$): set $k = 2^w$ for $w \equiv 3 \pmod 8$ and evaluate modulo $67$ as if Lemma 3 applied.
@@ -71,10 +73,10 @@ The notes below record statement discrepancies and proof-step notes observed whe
 - **Title**: *A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas numbers and Integer Points on Elliptic Curves*
 - **Author(s)**: Gérsica Freitas, Jean Lelis, Elaine Silva (first author spelled *Gersica Freitas* in `main.tex`)
 - **Copyright**: Copyright © 2022 the author(s), retained under the Creative Commons Attribution 4.0 International license (no separate explicit copyright line appears in `main.tex`).
-- **Source**: [arXiv:2203.11755v1](https://arxiv.org/abs/2203.11755v1) (`https://arxiv.org/abs/2203.11755v1`, category `math.NT`, published `2022-03-22`; exact formalized version: `arXiv:2203.11755v1`; no DOI or journal reference is recorded in `SOURCE_LICENSE.txt`).
+- **Source**: [arXiv:2203.11755v2](https://arxiv.org/abs/2203.11755v2) (`https://arxiv.org/abs/2203.11755v2`, category `math.NT`, published `2022-03-22`; exact formalized version: `arXiv:2203.11755v2`; no DOI or journal reference is recorded in `SOURCE_LICENSE.txt`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Both the source preprint and this adapted formalization are provided as-is and without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2203_11755.lean`, the modules in `Papers/arxiv_2203_11755/`, `README.md`, and the supporting reusable theory modules cited below) is an AI-generated adapted work translating, formally proving, and (where noted in `## Formalization Notes`) sharpening the definitions, lemmas, and theorems of `arXiv:2203.11755v1`.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2203_11755.lean`, the modules in `Papers/arxiv_2203_11755/`, `README.md`, and the supporting reusable theory modules cited below) is an AI-generated adapted work translating, formally proving, and (where noted in `## Formalization Notes`) sharpening the definitions, lemmas, and theorems of `arXiv:2203.11755v2`.
 - **Non-endorsement Notice**: No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Summary & Scope
@@ -101,7 +103,7 @@ This formalization covers **every** compiled mathematical definition, identity, 
 
 ## Module Map & Source Correspondence
 
-| Module | Source correspondence (`main.tex`, `arXiv:2203.11755v1`) | Key declarations |
+| Module | Source correspondence (`main.tex`, `arXiv:2203.11755v2`) | Key declarations |
 |:--- |:--- |:--- |
 | `PaperLib.Data.Int.Lucas` | Section 3, Lemma 1 in $\mathbb{Z}$ generality | `Int.lucas`, `Int.lucas_sq_sub_five_mul_fib_sq`, `Int.two_mul_lucas_two_mul`, `Int.fib_two_mul_mul_add_modEq_ite` |
 | `PaperLib.Algebra.LinearRecurrence.MetallicPell` | Section 1 (Eq. (1.3)), Section 2 (Eqs. (2.1)–(2.3)) | `LinearRecurrence.horadam`, `LinearRecurrence.kFib`, `LinearRecurrence.kLucas`, `LinearRecurrence.sq_sub_mul_sq_eq_four_mul_neg_one_pow_iff` |

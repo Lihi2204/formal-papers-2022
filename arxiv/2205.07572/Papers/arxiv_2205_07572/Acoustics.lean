@@ -24,8 +24,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Two-Dimensional Acoustics, Eymann–Roe Evolution, and Acoustic CFL
 
 This module formalizes the 2D linear acoustic wave system, Eymann–Roe exact evolution formulas,
-and acoustic CFL disc containment from Section 2.3 (`\label{sec:2_2}`, Acoustics) of Calhoun,
-Chudzik, and Helzel (arXiv:2205.07572), building on `SphericalMean`.
+and acoustic CFL disc containment from Section 2.3 (Acoustics) of Calhoun,
+Chudzik, and Helzel (arXiv:2205.07572v2), building on `SphericalMean`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Chudzik, and Helzel (arXiv:2205.07572), building on `SphericalMean`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
@@ -66,7 +66,7 @@ section AcousticSystem
 /-- Classical solution predicate for the 2D linear acoustic equations
 `\partial_t p + c (\partial_x u + \partial_y v) = 0`,
 `\partial_t u + c \partial_x p = 0`, `\partial_t v + c \partial_y p = 0`. -/
-def IsAcousticSol2D (c : ℝ) (p u v : ℝ → ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsAcousticSol2D (c : ℝ) (p u v : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ x y t,
     dt' p x y t + c * (dx' u x y t + dy' v x y t) = 0 ∧
       dt' u x y t + c * dx' p x y t = 0 ∧
@@ -289,21 +289,21 @@ theorem eymannRoePressure_def (c : ℝ) (p₀ u₀ v₀ : ℝ → ℝ → ℝ) (
       sphericalMean2DAng p₀ (c * t) x y +
         c * t *
           (deriv (fun r ↦ sphericalMean2DAng p₀ r x y) (c * t) -
-            sphericalMean2DAng (div2D u₀ v₀) (c * t) x y) := rfl
+            sphericalMean2DAng (div2D u₀ v₀) (c * t) x y) := by rfl
 
 theorem eymannRoeVelX_def (c : ℝ) (p₀ u₀ : ℝ → ℝ → ℝ) (x y t : ℝ) :
     eymannRoeVelX c p₀ u₀ x y t =
       sphericalMean2DAng u₀ (c * t) x y +
         c * t *
           (deriv (fun r ↦ sphericalMean2DAng u₀ r x y) (c * t) -
-            sphericalMean2DAng (dx2 p₀) (c * t) x y) := rfl
+            sphericalMean2DAng (dx2 p₀) (c * t) x y) := by rfl
 
 theorem eymannRoeVelY_def (c : ℝ) (p₀ v₀ : ℝ → ℝ → ℝ) (x y t : ℝ) :
     eymannRoeVelY c p₀ v₀ x y t =
       sphericalMean2DAng v₀ (c * t) x y +
         c * t *
           (deriv (fun r ↦ sphericalMean2DAng v₀ r x y) (c * t) -
-            sphericalMean2DAng (dy2 p₀) (c * t) x y) := rfl
+            sphericalMean2DAng (dy2 p₀) (c * t) x y) := by rfl
 
 /-- At `t = 0`, the Eymann–Roe evolution formulas recover the initial values `(p₀, u₀, v₀)`. -/
 theorem eymannRoe_initial_values (c : ℝ) (p₀ u₀ v₀ : ℝ → ℝ → ℝ) (x y : ℝ) :
@@ -679,7 +679,7 @@ theorem eymannRoe_quadratic_witness (c : ℝ) :
       (∀ x y t, eymannRoeVelY c p₀ v₀ x y t = -(2 * c * y * t)) := by
   intro p₀ u₀ v₀
   have hp₀ : ContDiff ℝ 2 (Function.uncurry p₀) := by
-    have hfun : Function.uncurry p₀ = fun q : ℝ × ℝ ↦ q.1 ^ 2 + q.2 ^ 2 := rfl
+    have hfun : Function.uncurry p₀ = fun q : ℝ × ℝ ↦ q.1 ^ 2 + q.2 ^ 2 := by rfl
     rw [hfun]
     exact (contDiff_fst.pow 2).add (contDiff_snd.pow 2)
   have hu₀ : ContDiff ℝ 2 (Function.uncurry u₀) := contDiff_const
@@ -871,7 +871,7 @@ section AcousticCFL
 noncomputable def acousticCfl (c Δt Δx Δy : ℝ) : ℝ := max (c * Δt / Δx) (c * Δt / Δy)
 
 theorem acousticCfl_def (c Δt Δx Δy : ℝ) :
-    acousticCfl c Δt Δx Δy = max (c * Δt / Δx) (c * Δt / Δy) := rfl
+    acousticCfl c Δt Δx Δy = max (c * Δt / Δx) (c * Δt / Δy) := by rfl
 
 /-- Closed Euclidean disc of radius `r` centered at `(cx, cy)`. -/
 def closedDisc2D (cx cy r : ℝ) : Set (ℝ × ℝ) :=

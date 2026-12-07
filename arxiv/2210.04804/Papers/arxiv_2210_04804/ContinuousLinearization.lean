@@ -19,12 +19,12 @@ import Mathlib.Topology.Algebra.Order.Floor
 /-!
 # Continuous-Time Spectral Bands and Smooth and Differentiable/Hölder Linearization
 
-Corollary 3 Part 2 (`\label{cor: equal spectrum cont}`, `main.tex:1287-1288`), the time-one
+Corollary 3 Part 2 (`main.tex:1287-1288`), the time-one
 perturbation bridge (`main.tex:1332-1464`), Theorem 5
-(`\label{theo: linarization continuous time pol}`, `main.tex:1291-1323, 1466-1540`), and Theorem 6
-(`\label{theo: diff+holder linearization continuous}`, `main.tex:1572-1635`) of Backes, Dragičević,
+(`main.tex:1291-1323, 1466-1540`), and Theorem 6
+(`main.tex:1572-1635`) of Backes, Dragičević,
 and Zhang (`arXiv:2210.04804v1`), stated over any real Hilbert space `X` together with Euclidean
-`ℝ^d` specializations. In Theorem 6, `hα₁_le_one : α₁ ≤ 1` repairs `\eqref{alpha1}` (cf.
+`ℝ^d` specializations. In Theorem 6, `hα₁_le_one : α₁ ≤ 1` repairs Eq. (3.7) (cf.
 `PaperLib.Dynamics.not_exists_injective_closedBall_holder_of_one_lt`; see
 `README.md#formalization-notes`).
 -/
@@ -68,7 +68,7 @@ theorem exists_spectral_intervals_contPolyDichotomySpectrum
   exact ⟨r, hr, a, b, hab, hsep,
     (contPolyDichotomySpectrum_eq_polyDichotomySpectrum hA hbg).trans hpoly⟩
 
-/-- Euclidean-space (`ℝ^d`, `1 ≤ d`) form of Corollary 3 (`\label{cor: equal spectrum cont}`,
+/-- Euclidean-space (`ℝ^d`, `1 ≤ d`) form of Corollary 3 (
 `main.tex:1281-1288`). -/
 theorem exists_spectral_intervals_contPolyDichotomySpectrum_euclidean {d : ℕ} (hd : 1 ≤ d)
     (S : ℝ → ModuleNorm ℝ (EuclideanSpace ℝ (Fin d)))
@@ -425,7 +425,7 @@ theorem exists_cont_poly_c1_linearization
       ((mul_le_mul hΦ_bd (mul_le_mul (hderiv n z hz_bd).2 hT_bd (norm_nonneg _) (by positivity))
         (by positivity) (by positivity)).trans_eq (by dsimp only [R]; ring))).trans hpow4
 
-/-- Euclidean-space (`ℝ^d`) form of Theorem 5 (`\label{theo: linarization continuous time pol}`,
+/-- Euclidean-space (`ℝ^d`) form of Theorem 5 (
 `main.tex:1291-1323`). -/
 theorem exists_cont_poly_c1_linearization_euclidean {d : ℕ}
     {A P : ℝ → (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))} {K a lam ε : ℝ}
@@ -685,7 +685,7 @@ theorem exists_cont_poly_holder_diff_linearization
       (hhol_combine huv_sub _ (hhol_ψ n u v hu_bd hv_bd).2)
 
 /-- Euclidean-space (`ℝ^d`) form of Theorem 6
-(`\label{theo: diff+holder linearization continuous}`, `main.tex:1572-1635`, with `α₁ ≤ 1`). -/
+(`main.tex:1572-1635`, with `α₁ ≤ 1`). -/
 theorem exists_cont_poly_holder_diff_linearization_euclidean {d : ℕ}
     {A P : ℝ → (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))} {K a lam ε : ℝ}
     (hA : ContinuousOn A (Ici 1))

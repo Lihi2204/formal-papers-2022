@@ -16,7 +16,6 @@ public import Mathlib.RingTheory.Ideal.Span
 public import Mathlib.RingTheory.MvPowerSeries.Basic
 public import Papers.arxiv_2203_02423.OscillatoryIntegrals
 public import Papers.arxiv_2203_02423.OpenRSpinCombinatorics
-public import Papers.arxiv_2203_02423.PartitionPolynomialVanishing
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
@@ -31,21 +30,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Open $r$-Spin Mirror Symmetry in Dimension One
 
-This module formalizes Section 1 (`Theorem 1.1` / ) and Section 4
-(`Eq. (4.4)`–`(4.7)`) of Gross, Kelly, and Tessler,
+This module formalizes Section 1 (`Theorem 1.1`) and Section 4
+(`Eq. (4.3)`–`(4.6)`) of Gross, Kelly, and Tessler,
 *Mirror Symmetry for open $r$-spin invariants* (`arXiv:2203.02423`), under standard Lean axioms:
 
-1. **Open $r$-spin generating potential $W_{\mathbf{t}}$ (`Eq. (1.3)` / `Eq. (4.4)`)**:
+1. **Open $r$-spin generating potential $W_{\mathbf{t}}$ (`Eq. (1.3)` / `Eq. (4.3)`)**:
    - `openRSpinPerturb` and `openRSpinPotential` in `Polynomial (MvPowerSeries (Fin (r - 1)) ℂ)`,
      together with `openRSpinPotential_eq_full_sum` identifying `x^r + openRSpinPerturb r` with the
      full sum over `k, l ≥ 0`.
    - Polynomial counterpart `openRSpinPotentialPoly` and homogeneous monomial ideal
      `homogIdeal r d`.
-2. **Universal unfolding congruence (`Eq. (4.5)`)**:
+2. **Universal unfolding congruence (`Eq. (4.4)`)**:
    - `openRSpinPotentialPoly_mod_I1` ($W_{\mathbf{t}} \equiv x^r \pmod{\mathcal{I}_1}$) and
      `openRSpinPotentialPoly_mod_I2`
      ($W_{\mathbf{t}} \equiv x^r + \sum_{a=0}^{r-2} t_a x^a \pmod{\mathcal{I}_2}$).
-3. **Oscillatory integral expansion and vanishing of $\Lambda_I$ (`Eq. (4.6)`–`(4.16)`)**:
+3. **Oscillatory integral expansion and vanishing of $\Lambda_I$ (`Eq. (4.5)`–`(4.16)`)**:
    - `oscIntegral_openRSpinPerturb_neg_eq_zero` and `oscIntegral_openRSpinPerturb_zero_eq`
      establishing `open_r_spin_primitive_form`.
    - Reduction of the coefficient of $t_I$ (`|I| = l ≥ 2`) in `flatCoord1D` to
@@ -55,17 +54,18 @@ This module formalizes Section 1 (`Theorem 1.1` / ) and Section 4
      `openRSpinPerturb_four_eq_quarticPerturbT`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_02423
 
 open scoped BigOperators Nat
 
-/-! ### 1. Open $r$-Spin Generating Potential $W_{\mathbf{t}}$ (Eq. (1.3) / Eq. (4.4)) -/
+/-! ### 1. Open $r$-Spin Generating Potential $W_{\mathbf{t}}$ (Eq. (1.3) / Eq. (4.3)) -/
 
 /-- Perturbation part `W_{\mathbf{t}} - x^r` of the open $r$-spin generating potential
-(`Eq. (1.3)` / `Eq. (4.4)`). -/
-noncomputable def openRSpinPerturb (r : ℕ) : Polynomial (MvPowerSeries (Fin (r - 1)) ℂ) :=
+(`Eq. (1.3)` / `Eq. (4.3)`). -/
+@[expose] noncomputable def openRSpinPerturb (r : ℕ) :
+    Polynomial (MvPowerSeries (Fin (r - 1)) ℂ) :=
   ∑ k ∈ Finset.range r,
     ∑ l ∈ (Finset.range (r + 1)).filter (fun l ↦ 1 ≤ l),
       ∑ A ∈ (Finset.univ : Finset (Fin l → Fin (r - 1))).image
@@ -92,8 +92,9 @@ lemma openRSpinPerturb_def (r : ℕ) :
   rfl
 
 /-- Full open $r$-spin generating potential `W_{\mathbf{t}} = x^r + (W_{\mathbf{t}} - x^r)`
-(`Eq. (1.3)` / `Eq. (4.4)`). -/
-noncomputable def openRSpinPotential (r : ℕ) : Polynomial (MvPowerSeries (Fin (r - 1)) ℂ) :=
+(`Eq. (1.3)` / `Eq. (4.3)`). -/
+@[expose] noncomputable def openRSpinPotential (r : ℕ) :
+    Polynomial (MvPowerSeries (Fin (r - 1)) ℂ) :=
   Polynomial.X ^ r + openRSpinPerturb r
 
 lemma openRSpinPotential_def (r : ℕ) :
@@ -101,7 +102,7 @@ lemma openRSpinPotential_def (r : ℕ) :
   rfl
 
 /-- Single summand of `openRSpinPotential` indexed by `(k, l, A)` in `ℂ[[t_0, ..., t_{r-2}]][x]`. -/
-noncomputable def openRSpinTerm (r k l : ℕ) (A : Multiset ℕ) :
+@[expose] noncomputable def openRSpinTerm (r k l : ℕ) (A : Multiset ℕ) :
     Polynomial (MvPowerSeries (Fin (r - 1)) ℂ) :=
   Polynomial.C
     (MvPowerSeries.C
@@ -130,7 +131,7 @@ lemma openRSpinPerturb_eq_sum_term (r : ℕ) :
   rfl
 
 /-- Equivalence between `Polynomial.X ^ r + openRSpinPerturb r` and the full sum over
-`0 ≤ k ≤ r` and `0 ≤ l ≤ r` (`Eq. (4.4)`). -/
+`0 ≤ k ≤ r` and `0 ≤ l ≤ r` (`Eq. (4.3)`). -/
 theorem openRSpinPotential_eq_full_sum {r : ℕ} (hr : 2 ≤ r) :
     openRSpinPotential r =
       ∑ k ∈ Finset.range (r + 1),
@@ -214,7 +215,8 @@ theorem openRSpinPotential_eq_full_sum {r : ℕ} (hr : 2 ≤ r) :
           (fun a ↦ multisetOfFn (fun i ↦ (a i : ℕ))), openRSpinTerm r k l A), h_kr_ge1, add_zero]
 
 /-- Polynomial-coefficient version of `openRSpinPerturb` in `ℂ[t_0, ..., t_{r-2}][x]`. -/
-noncomputable def openRSpinPerturbPoly (r : ℕ) : Polynomial (MvPolynomial (Fin (r - 1)) ℂ) :=
+@[expose] noncomputable def openRSpinPerturbPoly (r : ℕ) :
+    Polynomial (MvPolynomial (Fin (r - 1)) ℂ) :=
   ∑ k ∈ Finset.range r,
     ∑ l ∈ (Finset.range (r + 1)).filter (fun l ↦ 1 ≤ l),
       ∑ A ∈ (Finset.univ : Finset (Fin l → Fin (r - 1))).image
@@ -227,12 +229,13 @@ noncomputable def openRSpinPerturbPoly (r : ℕ) : Polynomial (MvPolynomial (Fin
           Polynomial.X ^ k
 
 /-- Polynomial-coefficient version of `openRSpinPotential` in `ℂ[t_0, ..., t_{r-2}][x]`. -/
-noncomputable def openRSpinPotentialPoly (r : ℕ) : Polynomial (MvPolynomial (Fin (r - 1)) ℂ) :=
+@[expose] noncomputable def openRSpinPotentialPoly (r : ℕ) :
+    Polynomial (MvPolynomial (Fin (r - 1)) ℂ) :=
   Polynomial.X ^ r + openRSpinPerturbPoly r
 
 /-- Single summand of `openRSpinPotentialPoly` indexed by `(k, l, A)` in
 `ℂ[t_0, ..., t_{r-2}][x]`. -/
-noncomputable def openRSpinTermPoly (r k l : ℕ) (A : Multiset ℕ) :
+@[expose] noncomputable def openRSpinTermPoly (r k l : ℕ) (A : Multiset ℕ) :
     Polynomial (MvPolynomial (Fin (r - 1)) ℂ) :=
   Polynomial.C
     (MvPolynomial.C
@@ -243,11 +246,11 @@ noncomputable def openRSpinTermPoly (r k l : ℕ) (A : Multiset ℕ) :
 
 /-- Homogeneous ideal $\mathcal{I}_d \subset \mathbb{C}[t_0, \dots, t_{r-2}]$ generated by all
 monomials of total degree at least $d$ (`Theorem 4.5`). -/
-noncomputable def homogIdeal (r d : ℕ) : Ideal (MvPolynomial (Fin (r - 1)) ℂ) :=
+@[expose] noncomputable def homogIdeal (r d : ℕ) : Ideal (MvPolynomial (Fin (r - 1)) ℂ) :=
   Ideal.span
     {m | ∃ α : Fin (r - 1) →₀ ℕ, d ≤ α.sum (fun _ n ↦ n) ∧ m = MvPolynomial.monomial α 1}
 
-/-! ### 2. Degree Bounds, Constant Term Vanishing, and Universal Unfolding (Eq. (4.5)) -/
+/-! ### 2. Degree Bounds, Constant Term Vanishing, and Universal Unfolding (Eq. (4.4)) -/
 
 /-- Every term in `openRSpinPerturb r` has degree at most `r - 1` in `x` (`Theorem 4.5` proof). -/
 private lemma coeff_finset_sum {R ι : Type*} [Semiring R] (s : Finset ι)
@@ -374,7 +377,7 @@ private lemma multisetOfFn_split_two {l : ℕ} (hl : 2 ≤ l) (f : Fin l → ℕ
     rfl
   rw [hsplit, Multiset.map_cons, Multiset.map_cons]
 
-/-- Universal unfolding congruence `Eq. (4.5)`:
+/-- Universal unfolding congruence `Eq. (4.4)`:
 $W_{\mathbf{t}} \equiv x^r + t_{r-2} x^{r-2} + \dots + t_0 \pmod{\mathcal{I}_2}$. -/
 theorem openRSpinPotentialPoly_mod_I2 {r : ℕ} (hr : 2 ≤ r) (k : ℕ) :
     (openRSpinPotentialPoly r).coeff k -
@@ -463,8 +466,7 @@ private lemma openRSpinPerturb_pow_coeff_eq_zero_of_gt {r : ℕ} (hr : 2 ≤ r) 
   linarith
 
 /-- Vanishing of positive powers of $\hbar$ (`j < 0`) in the oscillatory integral of
-$W_{\mathbf{t}}$
-(`Eq. (4.6)`–`(4.7)`). -/
+$W_{\mathbf{t}}$ (`Eq. (4.5)`–`(4.6)`). -/
 theorem oscIntegral_openRSpinPerturb_neg_eq_zero {ℏ : ℂ} {theta : ℝ} {r d : ℕ} (hr : 2 ≤ r)
     {j : ℤ} (hj : j < 0) :
     oscIntegral1DCoeff ℏ theta r d (openRSpinPerturb r) 1 j = 0 := by
@@ -485,7 +487,7 @@ theorem oscIntegral_openRSpinPerturb_neg_eq_zero {ℏ : ℂ} {theta : ℝ} {r d 
   · rfl
 
 /-- Constant term $\delta_{0d}$ in $\hbar^0$ (`j = 0`) of the oscillatory integral of
-$W_{\mathbf{t}}$ (`Eq. (4.7)`). -/
+$W_{\mathbf{t}}$ (`Eq. (4.6)`). -/
 theorem oscIntegral_openRSpinPerturb_zero_eq {ℏ : ℂ} {theta : ℝ} {r d : ℕ} (hr : 2 ≤ r)
     (hℏ : IsArgBranch ℏ theta) (hd : d < r - 1) :
     oscIntegral1DCoeff ℏ theta r d (openRSpinPerturb r) 1 0 = if d = 0 then 1 else 0 := by

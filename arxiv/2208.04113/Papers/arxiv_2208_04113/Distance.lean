@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Béla Jónás, "Distribution of rooks on a chess-board representing a Latin
-   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v1),
+   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v2),
    https://arxiv.org/abs/2208.04113 (Ann. Univ. Sci. Budapest. Sect. Math. 65 (2022), 43-68).
    Copyright (c) 2022 Béla Jónás, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -59,7 +59,7 @@ supercubes, and remote-mate diameter duality.
 Formalizes Section 5 ("Taxicab Geometry", items 5.1–5.2, lines 528–548) and Section 6 ("Sum of
 Hamming Distances", items 6.1–6.4, lines 550–717) of Béla Jónás, *Distribution of rooks on a
 chess-board representing a Latin square partitioned by a subsystem (Part 1.)*,
-`arXiv:2208.04113v1`:
+`arXiv:2208.04113v2`:
 - Section 5 prose (lines 530–535): `taxicabDist`, `taxicabDist_self`, `taxicabDist_eq_zero_iff`,
   `taxicabDist_comm`, `taxicabDist_triangle`, `taxicabDist_zero_natCast`, `taxicabDist_zero_pair`.
 - Definitions 5.1 and 5.2 (lines 537–547): `Brick.diam`, `Brick.diam_two`, `Brick.diam_three`,

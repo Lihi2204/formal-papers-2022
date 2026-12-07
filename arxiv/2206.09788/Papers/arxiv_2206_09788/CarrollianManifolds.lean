@@ -18,15 +18,15 @@ public import Papers.arxiv_2206_09788.Manifolds
 This module recalls the shared Carrollian differential-geometric infrastructure from
 `PaperLib.Geometry.Manifold.CarrollianStructure` (via `Papers.arxiv_2206_09788.Manifolds`)
 for Appendix A.1 of Fecko (2024),
-and proves the adapted-frame matrix rank identities (`\eqref{Carrollmatrixtildeh}`,
-`\eqref{Carrollmatrixtildek}`):
+and proves the adapted-frame matrix rank identities (`Eq. (11)`,
+`Eq. (14)`):
 
 1. **Oriented Carrollian manifolds** `(M, ξ̃, h̃, o)` of dimension `1 + n`:
    nowhere-vanishing smooth vector field `ξ̃ ∈ Γ(TM)` and smooth symmetric type-`(0, 2)` spatial
    metric `h̃` with `h̃(ξ̃, ·) = 0`, admitting right-handed adapted frames `(e₀, e₁, …, eₙ)`
    (`e₀ = ξ̃`, `h̃(eₐ, e_b) = diag(0, Iₙ)`).
 2. **Homogeneous Carroll group characterization**: two adapted bases at `x` are related by a
-   change-of-basis matrix in `Carr(n)` (`\eqref{Carrollchange-of-basismatrix}`, `\eqref{detA=1}`).
+   change-of-basis matrix in `Carr(n)` (`Eq. (70)`, `Eq. (74)`).
 3. **Canonical global volume form `ω`, top-degree polyvector `ω̃`, and rank-1 tensor
    `k̃ = ξ̃ ⊗ ξ̃`**: frame-invariance across adapted right-handed frames, smoothness of
    `ω ∈ Ω^{1+n}(M)` and `k̃`, and adapted-frame matrix ranks `rank(h̃) = n` and `rank(k̃) = 1`.
@@ -172,7 +172,7 @@ theorem kTildeTensor_smooth (x₀ : M) (b : Basis (Fin (n + 1)) ℝ E) (i j : Fi
   DifferentialGeometry.CarrollianManifold.kTildeTensor_smooth C x₀ b i j
 
 /-- In any Carrollian-adapted basis `(e₀, e₁, …, eₙ)`, the matrix of `h̃_x` has rank `n`
-(`\eqref{Carrollmatrixtildeh}`). -/
+(`Eq. (11)`). -/
 theorem hTilde_matrix_rank {x : M} {e : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
     (he : IsCarrollianAdaptedBasisAt C.xiTilde C.hTilde o x e) :
     Matrix.rank (Matrix.of fun a b : Fin (n + 1) ↦ C.hTilde x (e a) (e b)) = n := by
@@ -194,7 +194,7 @@ theorem hTilde_matrix_rank {x : M} {e : Basis (Fin (n + 1)) ℝ (TangentSpace I 
       fun k ↦ Fin.pred_succ k⟩
 
 /-- In any Carrollian-adapted basis `(e₀, e₁, …, eₙ)`, the matrix of `k̃_x = (ξ̃ ⊗ ξ̃)_x` has
-rank `1` (`\eqref{Carrollmatrixtildek}`). -/
+rank `1` (`Eq. (14)`). -/
 theorem kTildeTensor_matrix_rank {x : M} {e : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
     (he : IsCarrollianAdaptedBasisAt C.xiTilde C.hTilde o x e) :
     Matrix.rank (Matrix.of fun a b : Fin (n + 1) ↦

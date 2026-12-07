@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -44,15 +44,16 @@ errata disproofs live in `Papers.arxiv_2207_14480.ErrataL2`.
 
 ## Source correspondence
 
-* `\label{thm:descent}` (lines 464–470): `descent_oneBased_false`, `descent_missing_lam_false`.
-* `\label{prop:convergence}` (lines 662–674): `propConvergence_missing_relSubdiff_counterexample`.
-* Section 4.2 (lines 735–795): `not_exists_bound_doubleWellGrad_const_one`,
+* Theorem 2.7 (`main.tex:464-470`): `descent_oneBased_false`, `descent_missing_lam_false`.
+* Proposition 3.8 (`main.tex:662-674`): `propConvergence_missing_relSubdiff_counterexample`.
+* Section 4.2 (`main.tex:735-795`): `not_exists_bound_doubleWellGrad_const_one`,
   `exists_doubleWell_critPoint_missed_by_source_branch`,
   `not_convexOn_doubleWellConvexEnvelopeSource`, `not_continuous_doubleWellConvexEnvelopeSource`.
 
 ## Formalization Notes
 
-All errata in this module are documented and disproved under standard Lean axioms without repairs.
+All source discrepancies in this module are documented and disproved under standard Lean axioms
+without repairs.
 -/
 
 public section
@@ -62,7 +63,7 @@ namespace Papers.arxiv_2207_14480
 open Filter Set VariationalAnalysis
 open scoped ENNReal InnerProductSpace Topology
 
-/-! ### 1. Descent bound errata (`thm:descent`) -/
+/-! ### 1. Descent bound discrepancies (Theorem 2.7) -/
 
 section DescentErrata
 
@@ -117,7 +118,7 @@ theorem descent_oneBased_false :
   have hlam (n : ℕ) : 0 < lam n := by
     by_cases hn : n = 0 <;> simp only [lam, hn, ↓reduceIte] <;> positivity
   have hbound := hall ℝ (fun t ↦ t ^ 2 / 2) (fun _ ↦ 0) errDescentX g gStar (fun _ ↦ 10) lam 1 1
-    (fun t ↦ ⟨_, half_sq_mem_relSubdiff t⟩) (fun _ ↦ le_rfl)
+    (isRelSubdiff_iff.mpr fun t ↦ ⟨_, half_sq_mem_relSubdiff t⟩) (fun _ ↦ le_rfl)
     (isRelSubgradientDescent_iff.mpr fun n ↦ by simp [errDescentX, g])
     (fun n ↦ half_sq_mem_relSubdiff (errDescentX n))
     (fun n ↦ ContinuousLinearMap.ext fun v ↦ by
@@ -162,7 +163,8 @@ theorem descent_missing_lam_false :
   let g : ℕ → ℝ := fun n ↦ (1 / 1000 : ℝ) * x n
   let gStar : ℕ → StrongDual ℝ ℝ := fun n ↦ InnerProductSpace.toDual ℝ ℝ (x n)
   have hbound := hall ℝ (fun t ↦ t ^ 2 / 2) (fun _ ↦ 0) x g gStar (fun _ ↦ 10)
-    (fun _ ↦ 1 / 1000) (1 / 1000) 1 (fun t ↦ ⟨_, half_sq_mem_relSubdiff t⟩) (fun _ ↦ le_rfl)
+    (fun _ ↦ 1 / 1000) (1 / 1000) 1 (isRelSubdiff_iff.mpr fun t ↦ ⟨_, half_sq_mem_relSubdiff t⟩)
+    (fun _ ↦ le_rfl)
     (isRelSubgradientDescent_iff.mpr fun n ↦ by simp only [x, g, smul_eq_mul, pow_succ]; ring)
     (fun n ↦ half_sq_mem_relSubdiff (x n))
     (fun n ↦ ContinuousLinearMap.ext fun v ↦ by
@@ -182,7 +184,7 @@ theorem descent_missing_lam_false :
 
 end DescentErrata
 
-/-! ### 2. Differentiable convergence without `R' x ∈ relSubdiff R φ x` (`prop:convergence`) -/
+/-! ### 2. Differentiable convergence without `R' x ∈ relSubdiff R φ x` (Proposition 3.8) -/
 
 section PropConvergenceMissingRelSubdiff
 
@@ -301,7 +303,7 @@ theorem propConvergence_missing_relSubdiff_counterexample :
             continuous_const).sqrt)
         exact ((continuous_coe_real_ereal.tendsto (R x)).comp
           (hRf.tendsto x |>.comp (tendsto_of_tendsto_toWeakSpace_fin2 hu))).liminf_eq.ge)
-      (fun x ↦ ⟨(2 * x 0) • e0 + (x 1 / Real.sqrt (x 1 ^ 2 + 1)) • e1,
+      (isRelSubdiff_iff.mpr fun x ↦ ⟨(2 * x 0) • e0 + (x 1 / Real.sqrt (x 1 ^ 2 + 1)) • e1,
         mem_relSubdiff_iff.mpr fun u ↦ by
           have h0 : x 0 ^ 2 + 2 * x 0 * (u 0 - x 0) ≤ u 0 ^ 2 := by
             nlinarith [sq_nonneg (u 0 - x 0)]
@@ -401,7 +403,8 @@ section Section42Errata
 `lp (fun _ : ℕ ↦ ℝ) 2` cannot lie in `relSubdiff` for any global nonnegative bound `φ : ℓ² → ℝ`
 (reflecting the missing `w ∈ ℓ²` assumption): evaluating at `x_N = ∑ i ∈ Finset.range N,
 lp.single 2 i (3 / 4 + 1 / (N + 1))` against `u = 0` yields
-`∑' i, r_i(x_N i) + r_i'(x_N i)(0 - x_N i) ≥ N / 4`, exceeding `φ 0` for large `N`. -/
+`∑' i, r_i(x_N i) + r_i'(x_N i)(0 - x_N i) ≥ N / 4` for all `N ≥ 3`, exceeding `φ 0` for
+large `N`. -/
 theorem not_exists_bound_doubleWellGrad_const_one :
     ¬ ∃ φ : lp (fun _ : ℕ ↦ ℝ) 2 → ℝ,
       (∀ u, 0 ≤ φ u) ∧
@@ -457,10 +460,11 @@ and `t = 6 / 5`, `t` solves the critical-point equation yet `k * y / (k ^ 2 + α
 and `t ≠ 7 / 10`. -/
 theorem exists_doubleWell_critPoint_missed_by_source_branch :
     ∃ (q w k α y t : ℝ),
+      1 / 2 ≤ q ∧ q < 1 ∧ 0 < w ∧ 0 < α ∧ k ≠ 0 ∧
       k * (k * t - y) + α * doubleWellDeriv q w t = 0 ∧
       ¬ (q * w < k * y / (k ^ 2 + α)) ∧ t ≠ k * y / (k ^ 2 + α) :=
-  ⟨3 / 4, 1, 1, 1, 7 / 5, 6 / 5, by rw [doubleWellDeriv_of_gt (by norm_num)]; norm_num,
-    by norm_num, by norm_num⟩
+  ⟨3 / 4, 1, 1, 1, 7 / 5, 6 / 5, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by rw [doubleWellDeriv_of_gt (by norm_num)]; norm_num, by norm_num, by norm_num⟩
 
 /-- Disproof of convexity of the unrepaired source convex-envelope formula
 `doubleWellConvexEnvelopeSource (3 / 4) 2` (missing the factor `* w` in the middle linear branch):

@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 
 Core problem definitions, discrete operator identities, Bochner regularity along unbounded
 self-adjoint operators, and infinite-dimensional $\ell^2(\mathbb{N}, \mathbb{R})$ witnesses for
-Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v1`,
+Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`).
 
 ## Main declarations
@@ -86,7 +86,7 @@ Rogava, Tsiklauri, and Vashakidze (`arXiv:2201.12345v1`,
 
 ## Formalization Notes
 
-* Supports Errata 1–5 (`README.md#formalization-notes`): `IsBallCauchySolution` and
+* Supports Notes 1–5 (`README.md#formalization-notes`): `IsBallCauchySolution` and
   `IsBallDiscreteSolution` track exact domain memberships on genuinely unbounded self-adjoint
   operators (witnessed in infinite dimension by `natLinShiftDiag` and `natSqShiftDiag`), without
   collapsing domains to `⊤` or assuming finite dimensionality.

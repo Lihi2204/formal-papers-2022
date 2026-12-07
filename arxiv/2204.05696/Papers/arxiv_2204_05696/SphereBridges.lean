@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Buhmann, Yuan Xu, "Positive definite
-   functions on a regular domain", arXiv:2204.05696v1, https://arxiv.org/abs/2204.05696, DOI:
+   functions on a regular domain", arXiv:2204.05696v3, https://arxiv.org/abs/2204.05696, DOI:
    https://doi.org/10.1093/imanum/drae074. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ Formalizes Section 2.1 (domain-level Schoenberg and Chen--Menegatto--Sun bridges
 scaled Gegenbauer polynomials $Z_n^\lambda$, the spherical harmonic reproducing kernel addition
 formula, and the Gegenbauer addition formula `\label{eq:addtionC}` together with its $\lambda \le
 1/2$ threshold counterexamples) of Buhmann and Xu, *Positive definite functions on a regular
-domain* (`arXiv:2204.05696v1`, `main.tex`, lines 284--384), under
+domain* (`arXiv:2204.05696v3`, `main.tex`, lines 284--384), under
 standard Lean axioms, together with shared multivariate parity-substitution and harmonic-span
 finite-sum helpers used by the unit-ball and hyperbolic-surface addition formulas.
 
@@ -43,7 +43,7 @@ All declarations reside in `namespace Papers.«arxiv-2204.05696»`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2204.05696v1`), Section 2.1
+* `main.tex` (`arXiv:2204.05696v3`), Section 2.1
   (`\label{eq:FourierGegen}`, `\label{thm:PDF-Sphere}`, `\label{eq:series-f}`,
   `\label{thm:SPDF-Sphere}`, `\label{eq:additionS}`, `\label{eq:Zn}`, `\label{eq:addtionC}`,
   lines 284--384): `isPosDefOnDomain_sphere_iff`, `isPosDefOnDomain_sphere_iff_exists_hasSum`,
@@ -55,12 +55,12 @@ All declarations reside in `namespace Papers.«arxiv-2204.05696»`:
 
 ## Formalization notes
 
-* **Equation `\label{eq:FourierGegen}` (`arXiv:2204.05696v1`, `main.tex`, lines 294 & 302)**:
+* **Equation `\label{eq:FourierGegen}` (`arXiv:2204.05696v3`, `main.tex`, lines 294 & 302)**:
   $c_\lambda = \Gamma(\lambda + 1/2)\Gamma(1/2)/\Gamma(\lambda)$ is reciprocal to the unit-integral
   normalization $\Gamma(\lambda + 1)/(\Gamma(\lambda + 1/2)\Gamma(1/2))$, and line 302 writes
   $[h_n^\lambda]^{-1/2}$ instead of $[h_n^\lambda]^{-1}$; witnessed at $\lambda = 1/2, f = 1, n = 0$
   by `fourierGegenbauer_unnormalized_typo_counterexample`.
-* **Equation `\label{eq:addtionC}` (`arXiv:2204.05696v1`, `main.tex`, lines 375--383 & 577--580)**:
+* **Equation `\label{eq:addtionC}` (`arXiv:2204.05696v3`, `main.tex`, lines 375--383 & 577--580)**:
   stated for $\lambda > 0$ (and invoked at line 577 for $d \ge 2$, which includes $\lambda = 1/2$ at
   $d = 2$), whereas under $C_k^\mu(1) = (2\mu)_k / k!$ the identity requires $\lambda > 1/2$
   ($d \ge 3$): at $\lambda = 1/2$, $C_k^0 = 0$ for $k \ge 1$ refutes `\label{eq:addtionC}` for every

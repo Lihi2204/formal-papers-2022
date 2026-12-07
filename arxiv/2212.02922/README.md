@@ -1,5 +1,7 @@
 # Consensus of Double Integrator Multiagent Systems under Nonuniform Sampling and Changing Topology (`arXiv:2212.02922`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ufuk Sevim and Leyla Goren-Sumer, *Consensus of Double Integrator Multiagent Systems under Nonuniform Sampling and Changing Topology* (`arXiv:2212.02922` / `arXiv:2212.02922v1`, submitted 2022-12-06).
 
 ## Source & Attribution

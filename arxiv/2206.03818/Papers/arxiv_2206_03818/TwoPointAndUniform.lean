@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Krzysztof Burnecki,
    Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin, "Fractional Brownian motion with
    random Hurst exponent: accelerating diffusion and persistence transitions", arXiv:2206.03818
-   (v1), https://arxiv.org/abs/2206.03818v1, DOI: https://doi.org/10.1063/5.0101913. Original
+   (v1), https://arxiv.org/abs/2206.03818v2, DOI: https://doi.org/10.1063/5.0101913. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ and the antipersistent-to-persistent ACVF sign transition when `H₁ < 1 / 2 < H
 
 ## Source correspondence
 
-Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
+Compiled source `Chaos_text.tex` (`arXiv:2206.03818v2`):
 * Section 3.1 (`\label{two_pdf}`–`\label{eq20}`, ll. 267–312): two-point measure, MGF, PDF,
   origin decay, accelerating diffusion MSD, ACVF asymptotics, and persistence transition.
 * Section 3.2 (`\label{unif_pdf}`–`\label{for31}`, ll. 314–360): uniform measure, MGF, PDF via

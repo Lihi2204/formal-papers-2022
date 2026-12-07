@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Partial Skew Motzkin
-   Paths", arXiv:2203.14999 (v1), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
+   Paths", arXiv:2203.14999 (v2), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Bounded-Height Generating Functions and Exact Binet Formula
 
 This module formalizes the algebraic part of Section 5 of Helmut Prodinger,
-*Partial Skew Motzkin Paths* (`arXiv:2203.14999v1`, `main.tex:380-420`), working in the formal
+*Partial Skew Motzkin Paths* (`arXiv:2203.14999v2`, `main.tex:380-420`), working in the formal
 power series ring `ℚ⟦X⟧` under standard Lean axioms:
 
 - Bounded-height generating functions `fBoundedSeries`, `gBoundedSeries`, `hBoundedSeries`,

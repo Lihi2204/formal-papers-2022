@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, and Alexandru I. Tomescu, "Minimum Flow
-Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v1),
+Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v4),
 https://arxiv.org/abs/2209.00042. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ public import TauCeti.Combinatorics.Network.Decomposition
 
 Foundational definitions and structural theorems for Minimum Flow Decomposition (MFD) in directed
 graphs with cycles, corresponding to Section 2 of Dias, Williams, Mumey, and Tomescu
-(`arXiv:2209.00042v1`):
+(`arXiv:2209.00042v4`):
 
 1. **Flow networks (`FlowNetwork`)**: finite weakly connected directed graphs `D : Digraph V` with
    unique source `s`, unique sink `t`, positive integer edge flows `f e > 0`, and flow conservation
@@ -44,7 +44,7 @@ graphs with cycles, corresponding to Section 2 of Dias, Williams, Mumey, and Tom
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): Section 2.
+- `main.tex` (`arXiv:2209.00042v4`): Section 2.
 -/
 
 @[expose] public section

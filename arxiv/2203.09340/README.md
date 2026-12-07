@@ -1,35 +1,37 @@
 # Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every compiled definition, construction, lemma, proposition, theorem, corollary, conversion algorithm, TikZ tree diagram, and illustrative example in Nathan Fox, *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences* (`arXiv:2203.09340v1`, `TreeStuff.tex`), **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms. Seven statement or formula discrepancies identified in the preprint are formally witnessed by counterexample theorems under standard Lean axioms and repaired in `## Formalization Notes`.
 
 ## Formalization Notes
 
-All notes below refer strictly to the compiled text of Nathan Fox, *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences* (`arXiv:2203.09340v1`, `TreeStuff.tex`). Each item is witnessed by a `0-sorry` counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2203_09340`, together with the sharp amended statement used for all downstream proofs.
+All notes below refer strictly to the compiled text of Nathan Fox, *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences* (`arXiv:2203.09340v2`, `TreeStuff.tex`). Each item is witnessed by a `0-sorry` counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2203_09340`, together with the sharp amended statement used for all downstream proofs.
 
 ### 1. Statement and Formula Discrepancies
 
-#### 1.1 `def:valid` (`TreeStuff.tex:563`, `arXiv:2203.09340v1`): `M` must be nonnegative (`M ≥ 0`), not positive
+#### 1.1 `def:valid` (`TreeStuff.tex:563`, `arXiv:2203.09340v2`): `M` must be nonnegative (`M ≥ 0`), not positive
 
 - **Preprint statement**: Definition  writes "a positive integer $M$" for the index bound of an $a$-valid sequence $d_M, d_{M-1}, \dots, d_0$, which forces length $M + 1 \ge 2$ and excludes $1$-digit sequences ($M = 0$).
 - **Effect**: Under $M \ge 1$ (`IsStrictAZeckWord`), `prop:zcount` fails at $t = 1$ (since $0 \neq a_1 - 1 = \Lambda - 1$), `cor:zcount` fails at $t = 0$, and `prop:placeval` fails for $N = a_0 = 1$.
 - **Lean witness**: `Papers.arxiv_2203_09340.erratum_defValid_counterexample` (`Papers/arxiv_2203_09340/Zeckendorf.lean`) proves for `a = LinearRecSpec.constMul 2 le_rfl` that `{ d | IsStrictAZeckWord a d ∧ d.length ≤ 1 }` has cardinality `0`, whereas `a.seq 1 - 1 = 1`.
 - **Formalization**: `IsAZeckWord` (`Papers/arxiv_2203_09340/Zeckendorf.lean`) requires $d \neq []$ ($M \ge 0$), making `prop:zcount`, `cor:zcount`, and `prop:placeval` hold across all parameters.
 
-#### 1.2 `prop:ztree` (`TreeStuff.tex:675`, `arXiv:2203.09340v1`): starting vertex of the Digits-to-Leaves traversal
+#### 1.2 `prop:ztree` (`TreeStuff.tex:675`, `arXiv:2203.09340v2`): starting vertex of the Digits-to-Leaves traversal
 
 - **Preprint statement**: Proposition  states that starting at "the $M^{th}$ supernode" and following the digits $d_M, \dots, d_0$ reaches the corresponding leaf.
 - **Effect**: At $M = 0$ (`d = [1]`), the $0$-th special node (`special a 0 = .leaf0`) is a leaf rather than a supernode, and with 1-based supernode numbering (`special a 1 = .supernode 0`, `special a 2 = .supernode 1`), starting a $2$-digit word `[1, 1]` (`M = 1`) from `.supernode 1` fails because `.supernode 1` heads the $2$-nd sub-skeleton (depth $3$ leaves, length-$3$ words), whereas `[1, 1]` needs `special a 2` or, when indexing supernodes from $0$, `.supernode M`.
 - **Lean witness**: `Papers.arxiv_2203_09340.erratum_propZtree_counterexample` (`Papers/arxiv_2203_09340/ZeckendorfTree.lean`) verifies that on `LinearRecSpec.conolly`, `¬ (special a 0).isSupernode`, `walkChildren a (special a 0) [1] = none`, and `walkChildren a (special a 1) [1, 1] = none`.
 - **Formalization**: `digitsToLeaf?` and `walkChildren_special_digits` (`Papers/arxiv_2203_09340/ZeckendorfTree.lean`) start at `special a d.length` (the `(M + 1)`-st special node, which is `.supernode M` for $d.\text{length} = M + 1$).
 
-#### 1.3 `cor:Nsatrec` (`TreeStuff.tex:1016`, `arXiv:2203.09340v1`): swapped index inequality `0 ≤ j ≤ t`
+#### 1.3 `cor:Nsatrec` (`TreeStuff.tex:1016`, `arXiv:2203.09340v2`): swapped index inequality `0 ≤ j ≤ t`
 
 - **Preprint statement**: Corollary  prints "For all integers $0 \le j \le t$, the sequence $(L(j+n, t+n))_{n \ge 0}$ satisfies the recurrence $a$."
 - **Effect**: By `TreeStuff.tex:764` and  (`TreeStuff.tex:806`), $L(j, t)$ counts leaves at the $t$-th special node inside $T_j$ and requires $0 \le t \le j$. When $j < t$, $T_{j+n}$ has height $j + n < t + n$ and no $(t+n)$-th special node exists, while the rational formula in Proposition  can take negative values.
 - **Lean witness**: `Papers.arxiv_2203_09340.erratum_corNsatrec_counterexample` (`Papers/arxiv_2203_09340/LeafCounting.lean`) proves on `LinearRecSpec.conolly` with $j = 0, t = 2$ that `(finiteTree a (0 + n)).height < 2 + n` for every $n$ and `subtreeCountFormulaRat a 0 2 = -2`.
 - **Formalization**: `isSolution_finiteSubtreeLeafCount_shift` (`LeafCounting.lean`) and `isSolution_subtreeCountFormula_shift` (`AsymptoticsBase.lean`) state the hypothesis with $t \le j$.
 
-#### 1.4 Section 5 (`TreeStuff.tex:1345–1356`, `arXiv:2203.09340v1`): exact combinatorial formula for `N^*`
+#### 1.4 Section 5 (`TreeStuff.tex:1345–1356`, `arXiv:2203.09340v2`): exact combinatorial formula for `N^*`
 
 - **Preprint statement**: Writing $d_M, \dots, d_0$ for the $a$-Zeckendorf representation of $N$, the proof of Theorem  states:
   $$N^* = \sum_{r=0}^M a_r + \sum_{i : d_i \neq 0} (d_i - 1) \sum_{r=0}^i L(i-r, i-r) + \sum_{(i,j) \in P} \sum_{r=0}^i L(j-r, i-r).$$
@@ -41,21 +43,21 @@ All notes below refer strictly to the compiled text of Nathan Fox, *Connecting S
   `((nthSkeletonLeaf a (N - 1)).nodesBelow a).card = nodeCountFormula a w.digits + (w.digits.length + 1)`.
   Since $(w.\text{digits.length} + 1) / N \to 0$, Theorem  holds unchanged.
 
-#### 1.5 Appendix A.2 (`TreeStuff.tex:1521`, `arXiv:2203.09340v1`): missing second `- s` shift in Fibonacci nested recurrence
+#### 1.5 Appendix A.2 (`TreeStuff.tex:1521`, `arXiv:2203.09340v2`): missing second `- s` shift in Fibonacci nested recurrence
 
 - **Preprint statement**: Displays $L_{T,s}(n) = L_{T,s}(n - s - L_{T,s}(n - 1)) + L_{T,s}(n - s - 1 - L_{T,s}(n - 2) - L_{T,s}(n - s - 2 - L_{T,s}(n - 2)))$.
 - **Effect**: Because $\mu_1 = 2$ for `[1, 1]`, evaluating $R(C, n, 2, s, 1)$ applies $x \mapsto x - s - C(x - 1)$ twice, yielding outer shift $n - 2s - 1$ rather than $n - s - 1$. The displayed formula disagrees whenever $s \ge 1$.
 - **Lean witness**: `Papers.arxiv_2203_09340.erratum_fibNestedRec_counterexample` (`Papers/arxiv_2203_09340/Examples.lean`) proves at $s = 1, n = 10$ (`firstLeafLabel fib 1 3 = 6 < 10`) that `leafCount LinearRecSpec.fib 1 10 = 4`, whereas the printed formula evaluates to `5 ≠ 4`.
 - **Formalization**: `fibNestedRhs` and `leafCount_fib_rec` (`Papers/arxiv_2203_09340/Examples.lean`) use `n - 2 * s - 1` for all $s \in \mathbb{N}$.
 
-#### 1.6 Appendix A.3 (`TreeStuff.tex:1588–1603`, `arXiv:2203.09340v1`): omitted `- s` shifts in the `[1, 2, 0, 3]` recurrence
+#### 1.6 Appendix A.3 (`TreeStuff.tex:1588–1603`, `arXiv:2203.09340v2`): omitted `- s` shifts in the `[1, 2, 0, 3]` recurrence
 
 - **Preprint statement**: Displays a six-term recurrence for $L_{T,s}$ in which every $- s$ shift has been omitted from all nested arguments (corresponding solely to $s = 0$).
 - **Effect**: For $s \ge 1$, the printed right-hand side diverges from $L_{T,s}$.
 - **Lean witness**: `Papers.arxiv_2203_09340.erratum_ex1203NestedRec_counterexample` (`Papers/arxiv_2203_09340/Examples.lean`) proves at $s = 1, n = 100$ (`firstLeafLabel ex1203 1 51 = 95 < 100`) that `leafCount LinearRecSpec.ex1203 1 100 = 51`, whereas the printed $s = 0$ formula evaluates on $L_{T,1}$ to `54 ≠ 51`.
 - **Formalization**: `ex1203NestedRhs` and `leafCount_ex1203_rec` (`Papers/arxiv_2203_09340/Examples.lean`) restore `- s` in every `R` step for general $s \in \mathbb{N}$, and `leafCount_ex1203_zero_rec` confirms the printed display at $s = 0$.
 
-#### 1.7 Appendix B `alg:nz` (`TreeStuff.tex:1707, 1710`, `arXiv:2203.09340v1`): out-of-domain `L(j, t)` evaluation at `j = -1`
+#### 1.7 Appendix B `alg:nz` (`TreeStuff.tex:1707, 1710`, `arXiv:2203.09340v2`): out-of-domain `L(j, t)` evaluation at `j = -1`
 
 - **Preprint statement**: Algorithm  initializes $j \gets -1$ on line 1704 and enters the `if j = -1 or N - sofar ≥ L(j, t)` branch on lines 1707 and 1710, directly subtracting/adding $L(j, t)$ (i.e., $L(-1, M)$) on the initial iteration $t = M$, even though $L(j, t)$ is defined only for $0 \le t \le j$ (`TreeStuff.tex:764`).
 - **Effect**: Unlike `alg:zn` (lines 1653–1657) and `alg:nzfast` (`left ← a_M`, line 1733), `alg:nz` omits the `if j = -1 then a_M else L(j, t)` dispatch. Substituting generic totalized defaults (`0` or `1`) for `L(-1, M)` yields invalid digit sequences such as `[2, 0]` on `conolly`.
@@ -80,7 +82,7 @@ These slips do not affect mathematical validity or Lean formalization, and are n
 - **Title**: *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences*
 - **Author(s)**: Nathan Fox
 - **Copyright**: Copyright © 2022 Nathan Fox (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.09340 (`arXiv:2203.09340`, pinned source version `arXiv:2203.09340v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2203.09340 (`arXiv:2203.09340`, pinned source version `arXiv:2203.09340v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

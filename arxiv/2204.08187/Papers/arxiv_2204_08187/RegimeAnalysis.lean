@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Bai, Saurabh Amin, Xudong Wang, Li
    Jin, "Securing Signal-free Intersections against Strategic Jamming Attacks: A Macroscopic
-   Approach", arXiv:2204.08187, https://arxiv.org/abs/2204.08187v1. Original paper copyright (c)
+   Approach", arXiv:2204.08187, https://arxiv.org/abs/2204.08187v2. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -62,7 +62,7 @@ security games formalized in `Model`, `SaturationEquilibrium`, and `RecoveryEqui
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.08187v1`):
+Anchored to `main.tex` (`arXiv:2204.08187v2`):
 
 - Section II-A (lines 111–161): `exists_nontrivial_kinematics_and_discountRatio`.
 - Section II-B (lines 165–170): `isMarkovGenerator_modeRateMatrix` through

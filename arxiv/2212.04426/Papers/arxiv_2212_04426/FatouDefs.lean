@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_04426.ProjectiveCP2
 This module develops the core definitions of transcendental entire functions of two variables,
 transcendental skew-products, normality of $\mathbb{C}\mathbb{P}^2$-valued families, and the Fatou
 and Julia sets from Section 1 of Ramanpreet Kaur, *Baker domain for a transcendental skew-product*
-(`arXiv:2212.04426v1`, lines 42--45), under standard Lean axioms.
+(`arXiv:2212.04426v2`, lines 42--45), under standard Lean axioms.
 
 ## Main declarations
 

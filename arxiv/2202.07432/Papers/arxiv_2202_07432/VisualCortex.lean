@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Fioresi and J. Petkovic,
    "A precortical module for robust CNNs to light variations",
-   arXiv:2202.07432 (v1), https://arxiv.org/abs/2202.07432. Original paper copyright (c) 2022 the
+   arXiv:2202.07432 (v2), https://arxiv.org/abs/2202.07432. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,12 +33,12 @@ import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocallyFlat.Smooth
 
 /-!
-# Primary Visual Cortex V1 and the Orientation Bundle (`arXiv:2202.07432v1`, Sections 3 & 4)
+# Primary Visual Cortex V1 and the Orientation Bundle (`arXiv:2202.07432v2`, Sections 3 & 4)
 
 This module formalizes the geometric model of the primary visual hemicortex `V1` and the
 orientation map from Section 3 (`\label{vp-sec}`, lines 429--503) and Section 4 (`\label{v1-sec}`,
 lines 504--659) of R. Fioresi and J. Petkovic, *"A precortical module for robust CNNs to light
-variations"* (`arXiv:2202.07432v1`):
+variations"* (`arXiv:2202.07432v2`):
 
 1. **Vector field `Z(θ) = -sin θ ∂_x + cos θ ∂_y` and regular locus (`\label{def-or}`)**:
    - Models `S¹` via the analytic Lie group `Circle` (`Metric.sphere (0 : ℂ) 1`), defines the

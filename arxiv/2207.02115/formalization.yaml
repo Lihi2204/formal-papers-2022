@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2207.02115"
     source_category: "arxiv"
     arxiv: "2207.02115"
+    arxiv_version: "v3"
     submitted_date: "2023-09-01"
     doi: "10.1016/j.jmaa.2023.127148"
     venue: "Journal of Mathematical Analysis and Applications"

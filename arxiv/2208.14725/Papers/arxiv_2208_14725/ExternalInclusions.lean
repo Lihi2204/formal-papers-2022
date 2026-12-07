@@ -230,7 +230,7 @@ theorem ec_mon_subset_ec_comb : EC (MON (α := α)) ⊆ EC COMB := by
   have ⟨hOver, hMon, _⟩ := hValid.2 p hp
   rw [mem_mon_iff] at hMon
   rcases hMon with ⟨U, hU⟩
-  rw [isMonoidalOn_iff] at hU
+  rcases isMonoidalOn_iff.mp hU with ⟨_, hU⟩
   let S' : Language α := {w : List α | ∃ u ∈ alphabetStar U, ∃ a ∈ U, w = u ++ [a]}
   have hS'Sub : S' ≤ p.selection := by
     rintro w ⟨u, hu, a, ha, rfl⟩
@@ -518,7 +518,7 @@ theorem lemma_ec_ord_not_slt {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc :
     let G : ContextualGrammar α := ⟨V, [p1, p2], [[], [b]]⟩
     have hMonOrd : alphabetStar U ∈ ORD :=
       def_subset_ord (nil_subset_def (mon_subset_nil
-        (mem_mon_iff.mpr ⟨U, isMonoidalOn_iff.mpr rfl⟩)))
+        (mem_mon_iff.mpr ⟨U, isMonoidalOn_iff.mpr ⟨by simp [U], rfl⟩⟩)))
     have hValid : ValidGrammar ORD G := by
       rw [validGrammar_iff]
       refine ⟨?_, ?_⟩

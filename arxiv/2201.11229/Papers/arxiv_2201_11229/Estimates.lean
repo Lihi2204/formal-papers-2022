@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munirah Alotaibi, Mohamed Jleli, Maria
    Alessandra Ragusa, Bessem Samet, "On the absence of global weak solutions for a nonlinear
-   time-fractional Schr\"odinger equation", arXiv:2201.11229, https://arxiv.org/abs/2201.11229.
+   time-fractional Schr\"odinger equation", arXiv:2201.11229v1, https://arxiv.org/abs/2201.11229.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -27,32 +27,32 @@ test-function integral bounds from Alotaibi, Jleli, Ragusa, and Samet (`arXiv:22
 
 - Pointwise weighted $\varepsilon$-Young inequality (`eps_young_ineq`) and the resulting
   a priori test-function bounds (`aPriori_test_bound_re`, `aPriori_test_bound_im`, equations
-  `\eqref{gest1}`--`\eqref{estJ1J2}`) for global weak solutions `IsGlobalWeakSolution`.
+  `(4.2)`--`(4.5)`) for global weak solutions `IsGlobalWeakSolution`.
 - Exact evaluation of the singular logarithmic integral
   $\int_a^T (\log(t/a))^{-\beta} t^{-1}\,dt = (1 - \beta)^{-1}(\log(T/a))^{1 - \beta}$ for
   $\beta < 1$ (`integral_log_div_rpow_mul_inv`).
 - Separated bounds for the temporal and spatial components $K_{11}, K_{12}, K_{21}, K_{22}$
-  (equations `\eqref{K1term}`--`\eqref{est-K2}`) and the combined asymptotic inequality
-  (`aPriori_cutoff_bound_re`, `aPriori_cutoff_bound_im`, equation `\eqref{finest-case1}`).
+  (equations `(4.7)`--`(4.14)`) and the combined asymptotic inequality
+  (`aPriori_cutoff_bound_re`, `aPriori_cutoff_bound_im`, equation `(4.16)`).
 
 ## Main declarations
 
 - `Papers.arxiv_2201_11229.aPriori_test_bound_re`,
   `Papers.arxiv_2201_11229.aPriori_test_bound_im`: $\varepsilon$-Young test-function bounds
-  `\eqref{estJ1J2}` for the real and imaginary weak identities.
+  `(4.5)` for the real and imaginary weak identities.
 - `Papers.arxiv_2201_11229.aPriori_cutoff_bound_re`,
   `Papers.arxiv_2201_11229.aPriori_cutoff_bound_im`: combined space-time scaling inequality
-  `\eqref{finest-case1}` for the separable radial test function $\varphi = \eta\,\xi_R^\ell$.
+  `(4.16)` for the separable radial test function $\varphi = \eta\,\xi_R^\ell$.
 
 ## Source correspondence
 
 * `main.tex`:
   - Section 4:
-    - Equations `\eqref{gest1}`--`\eqref{estJ1J2}`: `aPriori_test_bound_re`,
+    - Equations `(4.2)`--`(4.5)`: `aPriori_test_bound_re`,
       `aPriori_test_bound_im`.
-    - Equations `\eqref{K1term}`--`\eqref{estK1phi}`: `K1_integral_le`.
-    - Equations `\eqref{K2term}`--`\eqref{est-K2}`: `K2_integral_le`.
-    - Equations `\eqref{right-term}`--`\eqref{finest-case1}`: `aPriori_cutoff_bound_re`,
+    - Equations `(4.7)`--`(4.10)`: `k1Integral_le`.
+    - Equations `(4.11)`--`(4.14)`: `k2Integral_le`.
+    - Equations `(4.15)`--`(4.16)`: `aPriori_cutoff_bound_re`,
       `aPriori_cutoff_bound_im`.
 
 ## Formalization Notes
@@ -60,7 +60,7 @@ test-function integral bounds from Alotaibi, Jleli, Ragusa, and Samet (`arXiv:22
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ContDiff ENNReal InnerProductSpace Topology
@@ -191,7 +191,7 @@ section SeparatedEstimates
 
 /-- The first separated test-function integral $K_1(\varphi)$ from Section 4 of
 `arXiv:2201.11229`. -/
-noncomputable def k1Integral {N : ℕ} (α a T γ p : ℝ)
+@[expose] noncomputable def k1Integral {N : ℕ} (α a T γ p : ℝ)
     (φ : ℝ × EuclideanSpace ℝ (Fin N) → ℝ) : ℝ :=
   ∫ q in Ioc a T ×ˢ univ,
     (Real.log (q.1 / a)) ^ (-γ / (p - 1)) * (φ q) ^ (-(p - 1)⁻¹) *
@@ -200,7 +200,7 @@ noncomputable def k1Integral {N : ℕ} (α a T γ p : ℝ)
 
 /-- The second separated test-function integral $K_2(\varphi)$ from Section 4 of
 `arXiv:2201.11229`. -/
-noncomputable def k2Integral {N : ℕ} (a T γ p : ℝ)
+@[expose] noncomputable def k2Integral {N : ℕ} (a T γ p : ℝ)
     (φ : ℝ × EuclideanSpace ℝ (Fin N) → ℝ) : ℝ :=
   ∫ q in Ioc a T ×ˢ univ,
     (Real.log (q.1 / a)) ^ (-γ / (p - 1)) * (φ q) ^ (-(p - 1)⁻¹) *
@@ -309,7 +309,7 @@ private lemma k1_integrand_eq {N : ℕ} {α a T γ p κ : ℝ} {ℓ : ℕ}
             ← Real.rpow_add (inv_pos.mpr ht_pos), hexp_t, Real.rpow_one,
             ← Real.rpow_add hξl_pos, hexp_t, Real.rpow_one]
 
-/-- **Bound on $K_1(\varphi)$ (equations `\eqref{K1term}`--`\eqref{estK1phi}`)**:
+/-- **Bound on $K_1(\varphi)$ (equations `(4.7)`--`(4.10)`)**:
 for $0 < \alpha < 1$, $0 < a < T$, $\gamma < p - 1$, $1 < p$, $\kappa > \max(1, \alpha p/(p-1))$,
 $\ell \ge 2$, and $R \ge 1$,
 $$K_1(\varphi) \le C_1(\alpha, \gamma, p, \kappa, N)\,
@@ -561,7 +561,7 @@ private lemma k2_integrand_eq {N : ℕ} {a T γ p κ : ℝ} {ℓ : ℕ}
             (((ξ x) ^ ℓ) ^ (-(p - 1)⁻¹) * |laplacian (fun y ↦ (ξ y) ^ ℓ) x| ^ (p / (p - 1))) := by
           rw [← Real.rpow_add hη_pos, hexp_η, Real.rpow_one]
 
-/-- **Bound on $K_2(\varphi)$ (equations `\eqref{K2term}`--`\eqref{est-K2}`)**:
+/-- **Bound on $K_2(\varphi)$ (equations `(4.11)`--`(4.14)`)**:
 for $0 < a < T$, $1 < p$, $\gamma < p - 1$, $1 < \kappa$, $3 \le \ell$ with $2p/(p-1) \le \ell$,
 and $R \ge 1$,
 $$K_2(\varphi) \le C_2(C, \ell, p, \gamma, N)\,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mátyás Domokos, Botond Miklósi, "Symmetric
-   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v1. Original
+   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.FinCases
 # Multisymmetric Separating Sets over Finite Fields
 
 This module formalizes Section 5 (`sec:multisymmetric`) of Domokos and Miklósi,
-*Symmetric polynomials over finite fields* (`arXiv:2211.08124v1`), together with the verified
+*Symmetric polynomials over finite fields* (`arXiv:2211.08124v2`), together with the verified
 cardinality discrepancy theorems for Proposition `prop:DKW` highlighted by Example `example:26`.
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -49,7 +49,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.08124v1`), Section 5:
+* `main.tex` (`arXiv:2211.08124v2`), Section 5:
   * `\label{prop:DKW}`: `prop_DKW`.
   * `\label{prop:amitsur}`: `prop_amitsur`.
   * `\label{thm:multisymmetric}`: `multisymmetricSepSet`, `thm_multisymmetric`.
@@ -59,7 +59,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Formalization Notes
 
-* In `main.tex` (`arXiv:2211.08124v1`), Example `example:26` states that the separating set of
+* In `main.tex` (`arXiv:2211.08124v2`), Example `example:26` states that the separating set of
   Proposition `prop:DKW` has `n * (n * (m - 1) + 1)` elements (`702` for `n = 26, m = 2`; `72`
   for `n = 8, m = 2`). For `m = 2`, the index set `(Set.Icc 1 n) ×ˢ (Set.Icc 0 n)` indeed has
   cardinality `n * (n + 1)`, while distinct values of `cheapPolarizedEsymm (Fin n) 2 F k d`

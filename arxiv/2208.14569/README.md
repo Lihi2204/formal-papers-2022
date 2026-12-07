@@ -1,5 +1,7 @@
 # A New Construction of Nonlinear Codes via Algebraic Function Fields (`arXiv:2208.14569v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shu Liu, Liming Ma, Ting-Yi Wu, and Chaoping Xing, *A New Construction of
 Nonlinear Codes via Algebraic Function Fields* (`arXiv:2208.14569v1`, published in *IEEE
 Transactions on Information Theory*, 2023, DOI `10.1109/tit.2023.3280345`).

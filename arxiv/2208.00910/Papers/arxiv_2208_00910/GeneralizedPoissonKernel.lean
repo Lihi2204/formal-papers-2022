@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Generalized Poisson Kernels and Eigenfunction Representation
 
 Formalization of Section 6.3 of Casadio Tarabusi and Picardello
-(`arXiv:2208.00910v1`) under standard Lean axioms:
+(`arXiv:2208.00910v2`) under standard Lean axioms:
 - **Path generalized hitting kernels**: `pathHittingKernel`, `altPathHittingKernel`, path
   multiplicativity, `γ = 1` bridge to `hittingProb`, and exact reciprocal law.
 - **Generalized Poisson kernels**: `genPoissonKernel`, `altGenPoissonKernel`, confluence

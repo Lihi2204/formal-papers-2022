@@ -12,8 +12,10 @@ See README.md. -/
 
 public import Papers.arxiv_2204_08548.Model
 
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.FactorsThrough
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -22,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Control-Invariance of Observation Filtrations and Estimation Errors (Lemma 2)
 
-This module formalizes Lemma 2 (`\label{lem2}`) and Appendix `\label{lemma2appendix}` of
+This module formalizes Lemma 2 (Section 3.2, `main.tex:377–379`) and Appendix 6.2 of
 `arXiv:2204.08548v1`, showing that for every causal control policy `u` (and in particular every
 deterministic feedback policy `u_t = π_t(y_{0:t})`), the observation filtration
 `ℱ_t = σ(y_{0:t}, u_{0:t-1})` coincides with the noise-only observation filtration `σ(y^r_{0:t})`,
@@ -37,45 +39,46 @@ independence.
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08548».noiseObsFiltration_le_obsFiltration`: `σ(y^r_{0:t}) ≤ ℱ_t` for any
+- `Papers.arxiv_2204_08548.noiseObsFiltration_le_obsFiltration`: `σ(y^r_{0:t}) ≤ ℱ_t` for any
   control sequence `u`.
-- `Papers.«arxiv-2204.08548».obsFiltration_eq_noiseObsFiltration`: `ℱ_t = σ(y^r_{0:t})` for
+- `Papers.arxiv_2204_08548.obsFiltration_eq_noiseObsFiltration`: `ℱ_t = σ(y^r_{0:t})` for
   every causal policy `u` and all `t ≤ N`, together with measurability of `forcedStateProcess`.
-- `Papers.«arxiv-2204.08548».forcedOutputMap_of_policy`,
-  `Papers.«arxiv-2204.08548».obsFiltration_eq_noiseObsFiltration_of_policy`: deterministic
-  feedback policy formulation `y^d_t = φ_t(y^r_{0:t-1})` from Appendix `\label{lemma2appendix}`.
-- `Papers.«arxiv-2204.08548».stateEstimate_ae_eq_noiseEstimate_add_forced`,
-  `Papers.«arxiv-2204.08548».estError_ae_eq_noiseEstError`,
-  `Papers.«arxiv-2204.08548».statePredNext_ae_eq_noisePredNext_add_forced`,
-  `Papers.«arxiv-2204.08548».predError_ae_eq_noisePredError`: policy invariance of `e_t` and
+- `Papers.arxiv_2204_08548.forcedOutputMap_of_policy`,
+  `Papers.arxiv_2204_08548.obsFiltration_eq_noiseObsFiltration_of_policy`: deterministic
+  feedback policy formulation `y^d_t = φ_t(y^r_{0:t-1})` from Appendix 6.2.
+- `Papers.arxiv_2204_08548.stateEstimate_ae_eq_noiseEstimate_add_forced`,
+  `Papers.arxiv_2204_08548.estError_ae_eq_noiseEstError`,
+  `Papers.arxiv_2204_08548.statePredNext_ae_eq_noisePredNext_add_forced`,
+  `Papers.arxiv_2204_08548.predError_ae_eq_noisePredError`: policy invariance of `e_t` and
   `ρ_{t+1}` and additive separation of state estimates.
-- `Papers.«arxiv-2204.08548».estErrorCov_ae_eq_noiseEstErrorCov`,
-  `Papers.«arxiv-2204.08548».predErrorCov_ae_eq_noisePredErrorCov`,
-  `Papers.«arxiv-2204.08548».crossErrorCov_ae_eq_noiseCrossErrorCov`: policy invariance of the
+- `Papers.arxiv_2204_08548.estErrorCov_ae_eq_noiseEstErrorCov`,
+  `Papers.arxiv_2204_08548.predErrorCov_ae_eq_noisePredErrorCov`,
+  `Papers.arxiv_2204_08548.crossErrorCov_ae_eq_noiseCrossErrorCov`: policy invariance of the
   conditional error covariances `Σ_{t|t}`, `Σ_{t+1|t}`, and `H_{t+1|t}`.
-- `Papers.«arxiv-2204.08548».integral_dotProduct_mulVec_estError_eq_zero`,
-  `Papers.«arxiv-2204.08548».integral_dotProduct_mulVec_predError_eq_zero`: orthogonality of
+- `Papers.arxiv_2204_08548.integral_dotProduct_mulVec_estError_eq_zero`,
+  `Papers.arxiv_2204_08548.integral_dotProduct_mulVec_predError_eq_zero`: orthogonality of
   `e_t` and `ρ_{t+1}` against `ℱ_t`-measurable vectors.
-- `Papers.«arxiv-2204.08548».lemma2_not_indepFun_nonGaussian_counterexample`: non-Gaussian
+- `Papers.arxiv_2204_08548.lemma2_not_indepFun_nonGaussian_counterexample`: non-Gaussian
   counterexample to literal statistical independence between `e_0` and `u_0`.
 
 ## Source correspondence
 
-Corresponds to Section 3.2 (Lemma 2) and Appendix 6.2 (eqs. (38)–(42)) of
+Corresponds to Section 3.2 (Lemma 2) and Appendix 6.2 (eqs. (40)–(44)) of
 `arXiv:2204.08548v1`, with the following clarifications:
 
 - Lemma 2 states that `e_t` and `ρ_t` are "statistically independent of the controls",
-  whereas Appendix `\label{lemma2appendix}` proves `ℱ_t = σ(y^r_{0:t})` (policy invariance of
+  whereas Appendix 6.2 proves `ℱ_t = σ(y^r_{0:t})` (policy invariance of
   `(ℱ_t, e_t, ρ_{t+1})` and zero conditional expectation given `ℱ_t`); for non-Gaussian systems,
   `e_0` and `u_0` need not be statistically independent
   (`lemma2_not_indepFun_nonGaussian_counterexample`).
-- Appendix `\label{lemma2appendix}` prints `x^r_{t+1} = A x^r_t + w_t`, `x^d_{t+1} = A x^d_t + u_t`
-  (omitting `B` and shifting `w_{t+1}` to `w_t`), `y^r_t = C x^r_t + v_t` (using `v_t` for `ε_t`),
-  and writes `(y_t, u_{0:t})` instead of `(y_t, u_{0:t-1})`; the formalization uses the exact
-  superposition of `stateProcess` and `outputProcess` from `Model.lean`.
+- Appendix 6.2 (`main.tex:816–835`) prints `x^r_{t+1} = A x^r_t + w_t`,
+  `x^d_{t+1} = A x^d_t + u_t` (omitting `B` and shifting `w_{t+1}` to `w_t`),
+  `y^r_t = C x^r_t + v_t` (using `v_t` for `ε_t`), and writes `(y_t, u_{0:t})` instead of
+  `(y_t, u_{0:t-1})`; the formalization uses the exact superposition of `stateProcess` and
+  `outputProcess` from `Model.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08548
 
@@ -132,7 +135,7 @@ theorem measurable_obsFiltration_forcedStateProcess
     exact @Measurable.add (n → ℝ) Ω _ _ mF (fun ω ↦ A *ᵥ forcedStateProcess A B u k ω)
       (fun ω ↦ B *ᵥ u k ω) _ h1 h2
 
-/-- Reverse inclusion of Appendix `\label{lemma2appendix}`: `σ(y^r_{0:t}) ≤ ℱ_t` for every
+/-- Reverse inclusion of Appendix 6.2: `σ(y^r_{0:t}) ≤ ℱ_t` for every
 control sequence `u` and every `t : ℕ`. -/
 theorem noiseObsFiltration_le_obsFiltration
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
@@ -227,7 +230,7 @@ private theorem obsFiltration_le_and_forcedState_measurable
     · exact (hxd_le_t k (Nat.lt_succ_iff.mp hlt)).mono hmono le_rfl
     · exact hxd_s'
 
-/-- **Filtration equivalence (Appendix `\label{lemma2appendix}`)**: for every causal control policy
+/-- **Filtration equivalence (Appendix 6.2, eq. (44))**: for every causal control policy
 `u` and all `t ≤ N`, `obsFiltration y u t = noiseObsFiltration yr t`. -/
 theorem obsFiltration_eq_noiseObsFiltration
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
@@ -280,7 +283,7 @@ variable {Ω n m q : Type*} [Fintype n] [Fintype m]
 
 /-- Deterministic path maps `(x^d_t, y^d_t)` as functions of the noise-only output history
 `y^r_{0:t-1}` induced by a deterministic feedback policy `u_t = π_t(y_{0:t})`. -/
-def forcedPairMapOfPolicy (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
+@[expose] def forcedPairMapOfPolicy (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (π : ∀ t : ℕ, (Fin (t + 1) → q → ℝ) → (m → ℝ)) :
     ∀ t : ℕ, (Fin t → q → ℝ) → (n → ℝ) × (Fin (t + 1) → q → ℝ)
   | 0 => fun _ ↦ (0, fun _ ↦ 0)
@@ -294,9 +297,8 @@ def forcedPairMapOfPolicy (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix 
     let ydNext := C *ᵥ xdNext
     (xdNext, Fin.snoc ydPrev ydNext)
 
-/-- Deterministic forced output map `φ_t(y^r_{0:t-1}) = C x^d_t` from Appendix
-`\label{lemma2appendix}`. -/
-def forcedOutputMapOfPolicy (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
+/-- Deterministic forced output map `φ_t(y^r_{0:t-1}) = C x^d_t` from Appendix 6.2. -/
+@[expose] def forcedOutputMapOfPolicy (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (π : ∀ t : ℕ, (Fin (t + 1) → q → ℝ) → (m → ℝ)) (t : ℕ) (yrHist : Fin t → q → ℝ) :
     q → ℝ :=
   (forcedPairMapOfPolicy A B C π t yrHist).2 ⟨t, Nat.lt_succ_self t⟩
@@ -361,7 +363,7 @@ theorem forcedState_and_output_eq_map_of_policy
       simp only [forcedPairMapOfPolicy, Fin.val_castSucc, Fin.snoc_castSucc]
       exact ih_y j
 
-/-- Measurable deterministic policy specialization of Lemma 2 (`\label{lemma2appendix}`):
+/-- Measurable deterministic policy specialization of Lemma 2 (Appendix 6.2):
 when `u_t = π_t(y_{0:t})` with measurable `π_t`, `u` is causal and `ℱ_t = σ(y^r_{0:t})`. -/
 theorem obsFiltration_eq_noiseObsFiltration_of_policy
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
@@ -789,7 +791,8 @@ private lemma integral_uniformBool (f : Bool → ℝ) :
   rw [integral_add_measure Integrable.of_finite Integrable.of_finite,
     integral_dirac, integral_dirac]
 
-/-- Non-Gaussian counterexample to literal statistical independence in Lemma 2 (`\label{lem2}`):
+/-- Non-Gaussian counterexample to literal statistical independence in Lemma 2
+(Section 3.2, `main.tex:378`):
 for independent Bernoulli(1/2) initial state `x_0 ∈ {0, 1}` and output noise `ε_0 ∈ {0, 1}` with
 `y_0 = x_0 + ε_0` and feedback control `u_0 = y_0`, the estimation error `e_0` is identically `0`
 on `{u_0 = 0}` (measure `1/4`) while `P(e_0 = 0) = 1/2`, so `¬ (e_0 ⟂ᵢ[μ] u_0)`. -/
@@ -797,7 +800,11 @@ theorem lemma2_not_indepFun_nonGaussian_counterexample :
     ∃ (Ω : Type) (_mΩ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (A B C : Matrix (Fin 1) (Fin 1) ℝ) (x₀ : Ω → Fin 1 → ℝ)
       (w : ℕ → Ω → Fin 1 → ℝ) (ε u : ℕ → Ω → Fin 1 → ℝ),
+      C ≠ 0 ∧
       Measurable x₀ ∧ (∀ t, Measurable (w t)) ∧ (∀ t, Measurable (ε t)) ∧
+      HasFiniteFourthMoment μ x₀ ∧
+      (∀ t, HasFiniteFourthMoment μ (w t)) ∧
+      (∀ t, HasFiniteFourthMoment μ (ε t)) ∧
       IsNoiseProcessIndependent μ x₀ w ε ∧
       IsAdmissibleControl μ (outputProcess C (stateProcess A B x₀ w u) ε) u 1 ∧
       ¬ (estError μ
@@ -1112,7 +1119,11 @@ theorem lemma2_not_indepFun_nonGaussian_counterexample :
     rw [h_l, h_r] at h0_eval
     exact absurd h0_eval (by norm_num)
   refine ⟨Bool × Bool, Prod.instMeasurableSpace, μ, hμ_prob, A, B, C, x₀, w, ε, u,
+    by simp [C],
     measurable_of_finite _, fun _ ↦ measurable_of_finite _, fun _ ↦ measurable_of_finite _,
+    memLp_pi_iff.mpr fun _ ↦ MemLp.of_discrete,
+    fun _ ↦ memLp_pi_iff.mpr fun _ ↦ MemLp.of_discrete,
+    fun _ ↦ memLp_pi_iff.mpr fun _ ↦ MemLp.of_discrete,
     hind, hu_adm, ?_⟩
   intro hind_eu
   have hmeas := hind_eu.measure_inter_preimage_eq_mul

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -14,22 +14,25 @@ module
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.Moments.Variance
-public import Papers.arxiv_2207_14152.VoronoiConditions
+public import PaperLib.Probability.Kernel.Mixture
+public import PaperLib.Probability.Quantization.Basic
+public import Papers.arxiv_2207_14152.Basic
 public import TauCeti.Probability.Distributions.Uniform.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Measure.Haar.Unique
+import PaperLib.Probability.Quantization.VoronoiCVT
+import Papers.arxiv_2207_14152.VoronoiConditions
 import TauCeti.MeasureTheory.Measure.ProbabilityMeasure.Convex
 import TauCeti.Probability.Density
 
 /-!
 # Overlap Uniform Mixture Distribution and First Two Moments
 
-This module formalizes Section 2 (`\label{eq1}`, and Note 2.2) of
-`arXiv:2207.14152`: the overlap uniform mixture distribution
-$P = p\,U([0, 1]) + (1 - p)\,U([1/2, 3/2])$, its piecewise probability density, its first two
-moments and variance, the optimal $1$-mean $\{(2 - p)/2\}$, existence of optimal $n$-means on
-$(0, 3/2)$, and reflection symmetry about $3/4$ when $p = 1/2$.
+This module formalizes Section 2 (Equation (1) and Note 2.2) of `arXiv:2207.14152v2`: the
+overlap uniform mixture distribution $P = p\,U([0, 1]) + (1 - p)\,U([1/2, 3/2])$, its piecewise
+probability density, its first two moments and variance, the optimal $1$-mean $\{(2 - p)/2\}$,
+existence of optimal $n$-means on $(0, 3/2)$, and reflection symmetry about $3/4$ when $p = 1/2$.
 
 ## Main declarations
 
@@ -39,20 +42,21 @@ $(0, 3/2)$, and reflection symmetry about $3/4$ when $p = 1/2$.
 - `overlapUniformMeasure_expectation`, `overlapUniformMeasure_secondMoment`,
   `overlapUniformMeasure_variance`: exact mean $(2 - p)/2$ and variance
   $(-3p^2 + 3p + 1)/12$.
-- `optimal_one_mean_overlapUniform`, `eq_singleton_of_isOptimalQuantizer_one`: unique optimal
-  $1$-mean $\{(2 - p)/2\}$ and $V_1(P) = (-3p^2 + 3p + 1)/12$ (Note 2.2).
+- `optimal_one_mean_overlapUniform`, `eq_singleton_of_isOptimalNMeans_one`,
+  `eq_singleton_of_isOptimalQuantizer_one`: unique optimal $1$-mean $\{(2 - p)/2\}$ and
+  $V_1(P) = (-3p^2 + 3p + 1)/12$ (Note 2.2).
 - `overlapUniformMeasure_map_reflect`: reflection symmetry of `overlapUniformMeasure (1 / 2)`
   about $3 / 4$.
-- `support_overlapUniformMeasure_infinite`, `exists_isOptimalQuantizer_overlapUniform`,
-  `optimal_quantizer_subset_Ioo`: infinite support, existence, and interior support $(0, 3/2)$ of
-  optimal $n$-means for $0 < p < 1$.
+- `support_overlapUniformMeasure_infinite`, `exists_isOptimalNMeans_overlapUniform`,
+  `exists_isOptimalQuantizer_overlapUniform`, `optimal_quantizer_subset_Ioo`: infinite support,
+  existence, and interior support $(0, 3/2)$ of optimal $n$-means for $0 < p < 1$.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 2 (`\label{eq1}` density): `overlapUniformDensity`, `overlapUniformMeasure`,
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 2 (Equation (1), lines 311–318): `overlapUniformDensity`, `overlapUniformMeasure`,
     `overlapUniformMeasure_eq_binaryMixtureMeasure`.
-  - `\label{lemma0}` & Note 2.2: `overlapUniformMeasure_expectation`,
+  - Lemma 2.1 (lines 332–339) & Note 2.2 (lines 354–356): `overlapUniformMeasure_expectation`,
     `overlapUniformMeasure_variance`, `optimal_one_mean_overlapUniform`.
 
 ## Formalization Notes
@@ -60,7 +64,7 @@ $(0, 3/2)$, and reflection symmetry about $3/4$ when $p = 1/2$.
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal
@@ -71,7 +75,7 @@ namespace Papers.arxiv_2207_14152
 
 /-- The piecewise probability density of the overlap mixture
 $P = p U([0, 1]) + (1 - p) U([1/2, 3/2])$. -/
-noncomputable def overlapUniformDensity (p x : ℝ) : ℝ :=
+@[expose] noncomputable def overlapUniformDensity (p x : ℝ) : ℝ :=
   if x ∈ Icc (0 : ℝ) (1 / 2) then p
   else if x ∈ Ioc (1 / 2 : ℝ) 1 then 1
   else if x ∈ Ioc (1 : ℝ) (3 / 2) then 1 - p
@@ -101,7 +105,7 @@ theorem overlapUniformDensity_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (
 
 /-- The overlap uniform mixture distribution $P = p U([0, 1]) + (1 - p) U([1/2, 3/2])$ defined
 via its density `overlapUniformDensity p` with respect to Lebesgue measure. -/
-noncomputable def overlapUniformMeasure (p : ℝ) : Measure ℝ :=
+@[expose] noncomputable def overlapUniformMeasure (p : ℝ) : Measure ℝ :=
   volume.withDensity (fun x ↦ ENNReal.ofReal (overlapUniformDensity p x))
 
 /-- Definitional equation for `overlapUniformMeasure`. -/
@@ -310,7 +314,7 @@ theorem integral_overlapUniformMeasure {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
       integral_const_mul, ← intervalIntegral.integral_of_le (by norm_num)]
   rw [hp1_eq, hp2_eq, hp3_eq, add_assoc]
 
-/-- Expectation of `overlapUniformMeasure p` (`\label{lemma0}` part 1):
+/-- Expectation of `overlapUniformMeasure p` (Lemma 2.1, part 1):
 $E(X) = \frac{2 - p}{2}$. -/
 theorem overlapUniformMeasure_expectation {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     ∫ x, x ∂(overlapUniformMeasure p) = (2 - p) / 2 := by
@@ -422,7 +426,7 @@ theorem overlapUniformMeasure_Ioo_pos {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
   · rw [Real.volume_Ioo, ENNReal.ofReal_eq_zero] at hvol0
     linarith
 
-/-- Variance of `overlapUniformMeasure p` (`\label{lemma0}` part 2):
+/-- Variance of `overlapUniformMeasure p` (Lemma 2.1, part 2):
 $V(X) = \frac{1}{12}(-3p^2 + 3p + 1)$. -/
 theorem overlapUniformMeasure_variance {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     ProbabilityTheory.variance id (overlapUniformMeasure p) =
@@ -439,7 +443,7 @@ private theorem distortionError_singleton_overlapUniform {p : ℝ} (hp0 : 0 ≤ 
       (-3 * p ^ 2 + 3 * p + 1) / 12 + (c - (2 - p) / 2) ^ 2 := by
   have := isProbabilityMeasure_overlapUniformMeasure hp0 hp1
   have hmem := memLp_id_two_overlapUniformMeasure hp0 hp1
-  rw [distortionError_def]
+  rw [distortionError_eq_integral_minSqDist]
   have hsimp : (fun x : ℝ ↦ minSqDist ({c} : Finset ℝ) x) =
       fun x : ℝ ↦ (x ^ 2 - 2 * c * x) + c ^ 2 := by
     ext x
@@ -461,50 +465,44 @@ private theorem distortionError_singleton_overlapUniform {p : ℝ} (hp0 : 0 ≤ 
 /-- Note 2.2: The optimal set of $1$-means for `overlapUniformMeasure p` is $\{(2 - p)/2\}$ and
 the $1$-st quantization error is $V_1(P) = \frac{1}{12}(-3p^2 + 3p + 1)$. -/
 theorem optimal_one_mean_overlapUniform {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    IsOptimalQuantizer (overlapUniformMeasure p) 1 {(2 - p) / 2} ∧
-      quantizationError (overlapUniformMeasure p) 1 = (-3 * p ^ 2 + 3 * p + 1) / 12 := by
+    IsOptimalNMeans 1 (overlapUniformMeasure p) {(2 - p) / 2} ∧
+      quantizationError 1 (overlapUniformMeasure p) = (-3 * p ^ 2 + 3 * p + 1) / 12 := by
   have h_center : distortionError (overlapUniformMeasure p) {(2 - p) / 2} =
       (-3 * p ^ 2 + 3 * p + 1) / 12 := by
     rw [distortionError_singleton_overlapUniform hp0 hp1]
     ring
-  have h_q1 : quantizationError (overlapUniformMeasure p) 1 =
+  have h_q1 : quantizationError 1 (overlapUniformMeasure p) =
       (-3 * p ^ 2 + 3 * p + 1) / 12 := by
     refine le_antisymm ?_ ?_
     · rw [← h_center]
-      exact quantizationError_le_distortionError _ (by simp) (by simp)
-    · have hne : {v : ℝ | ∃ α : Finset ℝ, 1 ≤ α.card ∧ α.card ≤ 1 ∧
-          distortionError (overlapUniformMeasure p) α = v}.Nonempty :=
-        ⟨_, {(2 - p) / 2}, by simp, by simp, rfl⟩
-      refine le_csInf hne ?_
-      rintro v ⟨α, h1, hle, rfl⟩
-      have hcard1 : α.card = 1 := le_antisymm hle h1
+      exact quantizationError_le_distortionError (Finset.singleton_nonempty _) (by simp)
+    · refine ProbabilityTheory.le_quantizationError le_rfl fun α hα hle ↦ ?_
+      have hcard1 : α.card = 1 := le_antisymm hle (Finset.one_le_card.mpr hα)
       obtain ⟨c, rfl⟩ := Finset.card_eq_one.mp hcard1
       rw [distortionError_singleton_overlapUniform hp0 hp1]
       nlinarith [sq_nonneg (c - (2 - p) / 2)]
-  exact ⟨⟨by simp, by simp, h_center.trans h_q1.symm⟩, h_q1⟩
+  exact ⟨isOptimalNMeans_iff_distortionError_eq_quantizationError.mpr
+    ⟨Finset.singleton_nonempty _, by simp, h_center.trans h_q1.symm⟩, h_q1⟩
 
 /-- Uniqueness of the optimal $1$-mean $\{(2 - p)/2\}$ for `overlapUniformMeasure p`. -/
-theorem eq_singleton_of_isOptimalQuantizer_one {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    {α : Finset ℝ} (hopt : IsOptimalQuantizer (overlapUniformMeasure p) 1 α) :
+theorem eq_singleton_of_isOptimalNMeans_one {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    {α : Finset ℝ} (hopt : IsOptimalNMeans 1 (overlapUniformMeasure p) α) :
     α = {(2 - p) / 2} := by
-  have hcard1 : α.card = 1 := le_antisymm hopt.2.1 hopt.1
+  have hcard1 : α.card = 1 := le_antisymm hopt.card_le (Finset.one_le_card.mpr hopt.nonempty)
   obtain ⟨c, rfl⟩ := Finset.card_eq_one.mp hcard1
-  have h1 := hopt.2.2
+  have h1 := hopt.distortionError_eq_quantizationError
   rw [(optimal_one_mean_overlapUniform hp0 hp1).2,
     distortionError_singleton_overlapUniform hp0 hp1] at h1
   have hsq : (c - (2 - p) / 2) ^ 2 = 0 := by linarith
   have hc : c = (2 - p) / 2 := sub_eq_zero.mp (sq_eq_zero_iff.mp hsq)
   rw [hc]
 
-/-- Existence of an optimal set of $n$-means for `overlapUniformMeasure p` ($p \in [0, 1]$,
-$n \ge 1$) contained in $[0, 3/2]$. -/
-theorem exists_isOptimalQuantizer_overlapUniform {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    {n : ℕ} (hn : 1 ≤ n) :
-    ∃ α : Finset ℝ, IsOptimalQuantizer (overlapUniformMeasure p) n α ∧
-      ∀ a ∈ α, a ∈ Icc (0 : ℝ) (3 / 2) := by
-  have := isProbabilityMeasure_overlapUniformMeasure hp0 hp1
-  exact exists_isOptimalQuantizer_of_support_Icc (by norm_num)
-    (overlapUniformMeasure_compl_Icc_eq_zero p) hn
+/-- Uniqueness of the optimal $1$-mean $\{(2 - p)/2\}$ for `overlapUniformMeasure p`
+(`IsOptimalQuantizer` compatibility form). -/
+theorem eq_singleton_of_isOptimalQuantizer_one {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    {α : Finset ℝ} (hopt : IsOptimalQuantizer (overlapUniformMeasure p) 1 α) :
+    α = {(2 - p) / 2} :=
+  eq_singleton_of_isOptimalNMeans_one hp0 hp1 hopt
 
 /-- For every $p \in \mathbb{R}$, the support of `overlapUniformMeasure p` contains $(1/2, 1)$
 and is therefore infinite. -/
@@ -532,10 +530,28 @@ theorem support_overlapUniformMeasure_infinite (p : ℝ) :
     exact lt_of_lt_of_le hball_pos (measure_mono fun _ hy ↦ (hrU hy).1)
   exact (Ioo_infinite (by norm_num : (1 / 2 : ℝ) < 1)).mono hsub
 
+/-- Existence of an optimal set of $n$-means for `overlapUniformMeasure p` ($p \in [0, 1]$,
+$n \ge 1$) contained in $[0, 3/2]$. -/
+theorem exists_isOptimalNMeans_overlapUniform {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    {n : ℕ} (hn : 1 ≤ n) :
+    ∃ α : Finset ℝ, IsOptimalNMeans n (overlapUniformMeasure p) α ∧
+      ∀ a ∈ α, a ∈ Icc (0 : ℝ) (3 / 2) := by
+  have := isProbabilityMeasure_overlapUniformMeasure hp0 hp1
+  exact exists_isOptimalNMeans_of_support_Icc (overlapUniformMeasure_compl_Icc_eq_zero p)
+    (support_overlapUniformMeasure_infinite p) hn
+
+/-- Existence of an optimal set of $n$-means for `overlapUniformMeasure p` ($p \in [0, 1]$,
+$n \ge 1$) contained in $[0, 3/2]$ (`IsOptimalQuantizer` compatibility form). -/
+theorem exists_isOptimalQuantizer_overlapUniform {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    {n : ℕ} (hn : 1 ≤ n) :
+    ∃ α : Finset ℝ, IsOptimalQuantizer (overlapUniformMeasure p) n α ∧
+      ∀ a ∈ α, a ∈ Icc (0 : ℝ) (3 / 2) :=
+  exists_isOptimalNMeans_overlapUniform hp0 hp1 hn
+
 /-- For $0 < p < 1$, every point of an optimal set of $n$-means for `overlapUniformMeasure p` lies
 strictly inside $(0, 3/2)$. -/
 theorem optimal_quantizer_subset_Ioo {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
-    {n : ℕ} {α : Finset ℝ} (hopt : IsOptimalQuantizer (overlapUniformMeasure p) n α)
+    {n : ℕ} {α : Finset ℝ} (hopt : IsOptimalNMeans n (overlapUniformMeasure p) α)
     {a : ℝ} (ha : a ∈ α) :
     0 < a ∧ a < 3 / 2 := by
   have := isProbabilityMeasure_overlapUniformMeasure hp0.le hp1.le
@@ -544,8 +560,10 @@ theorem optimal_quantizer_subset_Ioo {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
   have hsupp := support_overlapUniformMeasure_infinite p
   let V := Metric.voronoiCell (α : Set ℝ) a
   have hcent := optimal_quantizer_centroid_of_inner hP2 hsupp hopt ha
-  have hPV_pos : 0 < overlapUniformMeasure p V :=
-    voronoi_measure_pos_of_inner hP2 hsupp hopt ha
+  have hPV_pos : 0 < overlapUniformMeasure p V := by
+    dsimp only [V]
+    rw [← voronoiRegion_eq_voronoiCell]
+    exact hopt.measure_voronoiRegion_pos hP2.norm.integrable_sq (by simp [hsupp.encard_eq]) ha
   let μ := (overlapUniformMeasure p)[|V]
   have hμ_prob : IsProbabilityMeasure μ := cond_isProbabilityMeasure hPV_pos.ne'
   have hint : Integrable (fun x : ℝ ↦ x) μ := by

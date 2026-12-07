@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2211.16003"
     source_category: "arxiv"
     arxiv: "2211.16003"
+    arxiv_version: "v1"
     submitted_date: "2023-09-20"
     doi: "10.1007/s00030-023-00884-6"
     venue: "NoDEA Nonlinear Differential Equations and Applications (Rank #174)"

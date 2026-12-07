@@ -66,8 +66,8 @@ phenomenon under orientation-reversing tangent-frame alignments from Donati, Cor
 ## Source correspondence
 
 * `2backg.tex`:
-  * Section 3.1, Eq. `\eqref{eq:fmaps}`: `fmapRegObjective`, `orthoLoss`, `isoLoss`.
-  * Section 3.2, Eq. `\eqref{eq:Q_estimation}`: `qOrthoLoss`, `qIsoLoss`,
+  * Section 3.1, Eq. (1): `fmapRegObjective`, `orthoLoss`, `isoLoss`.
+  * Section 3.2, Eq. (3): `qOrthoLoss`, `qIsoLoss`,
     `complexFmapRegObjective`.
 * `3meth.tex`:
   * Section 4.2.2 (`sec:QFMap`): anti-holomorphic cancellation results.

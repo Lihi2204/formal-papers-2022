@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Pachl, "An embedding theorem for
-   uniform measures on topological groups", arXiv:2207.01956 (v2),
+   uniform measures on topological groups", arXiv:2207.01956 (v4),
    https://arxiv.org/abs/2207.01956. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2207_01956.GeneralEmbedding
 
 Formalization of Section 4 (`\ref{sec:embgroup}`, lines 835–946) and the group-level completion
 and sharpness results in Section 1 (`\ref{sec:summary}`, lines 108–179) of Jan Pachl, *"An
-embedding theorem for uniform measures on topological groups"* (`arXiv:2207.01956v2`).
+embedding theorem for uniform measures on topological groups"* (`arXiv:2207.01956v4`).
 
 ## Main declarations
 - `upperUniformity_eq_twoSidedUniformSpace`, `lowerUniformity_eq_roelckeUniformSpace`:

@@ -20,7 +20,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 # Existence and Uniqueness of the Identity Vector Field
 
 This module formalizes Section 7 of Maali Alkadhem and Misha Feigin,
-*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v2`), under standard
+*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v1`), under standard
 Lean axioms:
 
 1. Commutativity and associativity of the tangent-space multiplication `tangentMul` induced by a

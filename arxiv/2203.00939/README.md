@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.00939v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rahul Ghosh, *"Non-hermitian Dirac Hamiltonian in the presence of local
 Fermi velocity"* (`arXiv:2203.00939v1`).
 
@@ -8,8 +10,7 @@ symmetries, Nikiforov--Uvarov reductions, repaired closed-form Dirac eigenspinor
 counterexamples in Sections 1--4 and Appendix A are proved under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`). However, Section 4.1's claim that the resulting
 Dirac spinor $\Psi(x)$ is $L^2(\mathbb{R})$-normalizable (`main.tex:293`) is **formally refuted**
-under all standing hypotheses (see [Refuted Key Results](#refuted-key-results) and
-[Formalization Notes](#formalization-notes)).
+under all standing hypotheses (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -20,21 +21,6 @@ under all standing hypotheses (see [Refuted Key Results](#refuted-key-results) a
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- Section 4.1 normalizability claim (main.tex:293) (`arXiv:2203.00939v1`, unnumbered assertion at the end of Section 4.1): refuted by `Papers.arxiv_2203_00939.ptModel_spinorRepaired_not_memLp`,
-  `Papers.arxiv_2203_00939.ptModel_psi2Repaired_not_memLp`, and
-  `Papers.arxiv_2203_00939.ptModel_spinorLiteral_not_memLp` (standing-hypothesis
-  non-vacuity witness: `Papers.arxiv_2203_00939.ptModel_standing_nonvacuity`; see
-  [Formalization Notes](#formalization-notes)): for every $n \in \mathbb{N}$ and all nonzero $a, \gamma, B_n$ (even
-  under $b = a\gamma > 0$, $\omega \neq 0$, and $\omega^2 \le (n+1)^2\gamma^2$),
-  $|\psi_{2n}(x)| \sim C |x|^{n/2 + \omega^2 / (2(n+1)\gamma^2)}$ as $|x| \to \infty$, so both
-  repaired and literal Dirac spinors fail to lie in $L^2(\mathbb{R})$.
-
-Downstream results not formalized (depend on refuted Section 4.1 normalizability claim): None
-(Section 4.2 and Appendix A are independent of Section 4.1 normalizability, and every other
-equation and eigenspinor identity of Section 4.1 is formalized).
 
 ## Module Map
 
@@ -75,8 +61,6 @@ This document records mathematical discrepancies identified while formalizing Ra
 `main.tex` (`arXiv:2203.00939v1`, DOI
 `10.1142/S0217751X22502220`), all verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
-
-### Summary of Refuted Key Result
 
 ### Section 4.1 spinor normalizability claim (`main.tex:293`, `arXiv:2203.00939v1`)
 

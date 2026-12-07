@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyu Jiang, Jason Xu, "The Stochastic
-   Proximal Distance Algorithm", arXiv:2210.12277 (v1), https://arxiv.org/abs/2210.12277.
+   Proximal Distance Algorithm", arXiv:2210.12277 (v4), https://arxiv.org/abs/2210.12277.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,12 +33,12 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 import TauCeti.Analysis.SpecialFunctions.Sigmoid
 
 /-!
-# Statistical Applications, Woodbury Proximal Updates, and Joint Non-Vacuity (`arXiv:2210.12277v1`)
+# Statistical Applications, Woodbury Proximal Updates, and Joint Non-Vacuity (`arXiv:2210.12277v4`)
 
 Constraint sets, closed-form projections, indicator proximal equivalence, Woodbury linear and
 damped-logistic Hessian updates, Huber and matrix regression models, and a joint non-vacuity
 witness instantiating all standing hypotheses of Theorems 1, 2, and 3 for
-*The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v1`).
+*The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v4`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ witness instantiating all standing hypotheses of Theorems 1, 2, and 3 for
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.12277v1`):
+Read against `main.tex` (`arXiv:2210.12277v4`):
 lines 339–340, 395, 404–407, 432–434 (constraints/indicator), `\eqref{prox_update_lin}` at
 lines 344–352 & 942–973 (linear regression), lines 355–370 & 978–1047 (logistic regression),
 lines 412–427 & 1052–1079 (Huber regression), and lines 430–435 (matrix regression).

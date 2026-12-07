@@ -20,7 +20,7 @@ This module formalizes Section 7 ("One-weight codes", `main.tex:484-535`) of Umb
 Martínez-Peñas, *Doubly and triply extended MSRD codes* (`arXiv:2212.05528v1`), proved under
 standard Lean axioms:
 
-1. **Proposition 4 (`\label{prop one-weight characterization}`, `main.tex:488-507`)**:
+1. **Proposition 12 (`main.tex:488-507`)**:
    - `forall_exists_mul_pow_sub_one_iff_iUnion_eq_univ`: equivalence between the multiplicative
      covering condition $L^* = \bigcup_{i=1}^{q-1} \{ a_i x^{q - 1} \mid x \in \bigcup_u
      \mathcal{H}_u \setminus \{0\} \}$ and the subspace union condition
@@ -38,7 +38,7 @@ standard Lean axioms:
      code if and only if $\mu = (q^m - 1) / (q^r - 1)$.
    - `isOneWeightCode_doublyExtendedMooreCode_two_lrs` (`main.tex:486, 511`): $2$-dimensional
      doubly extended linearized Reed–Solomon codes ($\mu = 1$, $r = [L : K]$) are one-weight codes.
-2. **Proposition 5 (`main.tex:515-534`)**:
+2. **Proposition 13 (`main.tex:515-534`)**:
    - `exists_no_root_depressed_cubic_of_card_two`: over any finite extension $L$ of a
      $2$-element field $K$, there exists $\lambda \in L^*$ such that $x^3 + x + \lambda$ has
      no root in $L$.
@@ -55,7 +55,7 @@ open scoped Matrix BigOperators
 
 namespace Papers.arxiv_2212_05528
 
-/-! ### Part 1: Proposition 4 (`\label{prop one-weight characterization}`, `main.tex:488-507`) -/
+/-! ### Part 1: Proposition 12 (`main.tex:488-507`) -/
 
 section PropositionFour
 
@@ -243,9 +243,10 @@ theorem isBlockExtendedMSRD_doublyExtendedMooreCode_two [Finite L] [DecidableEq 
     have hcard : Fintype.card (((Fin (Fintype.card K - 1) × Fin μ) × Fin r) ⊕ Fin 2) =
         (Fintype.card K - 1) * μ * r + 2 := by
       simp [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    have hsb := (satisfiesSingletonBound_extWeight (t := 2)
+    have hsb := (satisfiesLinearSingletonBound_extWeight (t := 2)
       (isWeightFn_blockSumRankWeight K L (Fintype.card K - 1) μ r)
-      (satisfiesSingletonBound_blockSumRankWeight K L (Fintype.card K - 1) μ r)).minWeight_le hne
+      (satisfiesLinearSingletonBound_blockSumRankWeight K L
+        (Fintype.card K - 1) μ r)).minWeight_le hne
     rw [hdim, hcard] at hsb
     have hmin_ge : 2 ≤ minWeight wt C := by
       rw [le_minWeight_iff hne]
@@ -299,11 +300,10 @@ theorem minWeight_doublyExtendedMooreCode_two [Finite L] [DecidableEq L] {μ r :
   rw [hcard] at hmsrd
   omega
 
-/-- **Proposition 4** (`\label{prop one-weight characterization}`, `main.tex:488-507`): under
-distinct relative norms for $a_1, \ldots, a_{q-1} \in L^*$ and Conditions 1–2 of Theorem 2 for
-$k = 2$, the $2$-dimensional doubly extended MSRD code $\mathcal{C}^e_2(\mathbf{a},
-\boldsymbol\beta)$ is a one-weight code for the extended sum-rank metric if and only if
-$\bigcup_{u=1}^\mu \mathcal{H}_u = L$. -/
+/-- **Proposition 12** (`main.tex:488-507`): under distinct relative norms for
+$a_1, \ldots, a_{q-1} \in L^*$ and Conditions 1–2 of Theorem 2 for $k = 2$, the $2$-dimensional
+doubly extended MSRD code $\mathcal{C}^e_2(\mathbf{a}, \boldsymbol\beta)$ is a one-weight code for
+the extended sum-rank metric if and only if $\bigcup_{u=1}^\mu \mathcal{H}_u = L$. -/
 theorem isOneWeightCode_doublyExtendedMooreCode_two_iff [Finite L] [DecidableEq L] {μ r : ℕ}
     (hμ : 1 ≤ μ) (hr : 1 ≤ r) {a : Fin (Fintype.card K - 1) → L} (ha_ne : ∀ i, a i ≠ 0)
     (ha_norm : Function.Injective fun i ↦ fieldNorm K L (a i))
@@ -411,7 +411,7 @@ theorem isOneWeightCode_doublyExtendedMooreCode_two_iff [Finite L] [DecidableEq 
           blockSumRankWeight_row0_add_smul_row1_lt_iff K L hcond.finrank_eq hτ]
         exact hex (-(τ⁻¹)) (neg_ne_zero.mpr (inv_ne_zero hτ))
 
-/-- Linearized Reed–Solomon specialization of Proposition 4 (`main.tex:486, 511`): for $\mu = 1$
+/-- Linearized Reed–Solomon specialization of Proposition 12 (`main.tex:486, 511`): for $\mu = 1$
 and a $K$-basis $\beta_1, \ldots, \beta_m$ of $L$ ($m = [L : K]$), the $2$-dimensional doubly
 extended linearized Reed–Solomon code $\mathcal{C}^e_2(\mathbf{a}, \boldsymbol\beta)$ is a
 one-weight code for the extended sum-rank metric. -/
@@ -444,7 +444,7 @@ section FieldReductionOneWeight
 variable (K M L : Type*) [Field K] [Field M] [Field L] [Fintype K] [Finite M] [Finite L]
   [DecidableEq L] [Algebra K M] [Algebra M L] [Algebra K L] [IsScalarTower K M L]
 
-/-- Field-reduction corollary of Proposition 4 and Lemma 2 (`main.tex:509-511`): when
+/-- Field-reduction corollary of Proposition 12 and Lemma 11 (`main.tex:509-511`): when
 $\boldsymbol\beta$ is constructed by field reduction over $K \subseteq M \subseteq L$ from a
 $K$-basis $\alpha$ of $M$ and pairwise $M$-linearly independent nonzero multipliers
 $\gamma_1, \ldots, \gamma_\mu \in L^*$, the $2$-dimensional doubly extended MSRD code is a
@@ -470,7 +470,7 @@ theorem isOneWeightCode_doublyExtendedMooreCode_two_fieldReduction_iff {μ : ℕ
 
 end FieldReductionOneWeight
 
-/-! ### Part 2: Proposition 5 (`main.tex:515-534`) -/
+/-! ### Part 2: Proposition 13 (`main.tex:515-534`) -/
 
 section PropositionFive
 
@@ -510,7 +510,7 @@ theorem exists_no_root_depressed_cubic_of_card_two (hq : Fintype.card K = 2) :
         rw [add_assoc, hadd_self lam, add_zero]
     _ = lam := by rw [hx, zero_add]
 
-/-- **Proposition 5** (`main.tex:515-534`): for $|K| = 2$, odd $[L : K]$, positive $\mu$ and $r$,
+/-- **Proposition 13** (`main.tex:515-534`): for $|K| = 2$, odd $[L : K]$, positive $\mu$ and $r$,
 and $\boldsymbol\beta$ satisfying Conditions 1–2 of Theorem 2 ($k = 3$), the triply extended code
 with $\mathbf{a} = (1)$ is MSRD for the extended sum-rank metric but is never a one-weight code.
 (The statement holds for every odd $[L : K] \ge 1$, subsuming the paper's $m \ge 3$ assumption.) -/

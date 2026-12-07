@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ public import Papers.arxiv_2209_07142.Case6Limit
 # Unified Six-Case Vanishing Viscosity Theorem for Two-Delta Zero-Pressure Gas Dynamics
 
 This module unifies the six parameter regimes of the main theorem in Abhishek Das's paper
-`arXiv:2209.07142v1` for the modified adhesion approximation to one-dimensional zero-pressure gas
+`arXiv:2209.07142v2` for the modified adhesion approximation to one-dimensional zero-pressure gas
 dynamics with two-point-source initial data
 `u|_{t=0} = u_a δ_{x=a} + u_b δ_{x=b}`, `ρ|_{t=0} = ρ_c δ_{x=c} + ρ_d δ_{x=d}` (`a < c < b < d`,
 `u_a ≠ 0`, `u_b ≠ 0`):
@@ -57,11 +57,11 @@ dynamics with two-point-source initial data
 ## Source correspondence
 
 * `Interaction_between_two_delta_waves.tex`
-  (`arXiv:2209.07142v1`): Section 2, main theorem (lines 296–801).
+  (`arXiv:2209.07142v2`): Section 2, main theorem (lines 296–801).
 
 ## Formalization Notes
 
-In Case 2 (`arXiv:2209.07142v1`, lines 358–391 and 431–435), `t_{a,2}` and `t_{c,3}` carry
+In Case 2 (`arXiv:2209.07142v2`, lines 358–391 and 431–435), `t_{a,2}` and `t_{c,3}` carry
 `(d - a)^2` instead of `(b - a)^2` (`t*`), and Subcase 3 `t_d` carries `(d - b)^2 / (2 u_b)`
 instead of `(d - a)^2 / (2 (u_a + u_b))`. `twoDeltaDensityPairingUnified` and
 `twoDeltaDensityDistUnified` use the repaired curves `case2GammaC` and `case2GammaD`; see

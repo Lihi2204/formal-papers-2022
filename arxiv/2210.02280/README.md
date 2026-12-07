@@ -1,12 +1,14 @@
-# Formalization of *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`)
+# Formalization of *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`)
 
-Complete, `sorry`-free Lean 4 formalization of **Minoru Wakimoto**, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02280v1` (`2022-10-05`), exported via `Papers/arxiv_2210_02280.lean` inside `namespace Papers.arxiv_2210_02280`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-Every definition, intermediate note, lemma, proposition, specialization, holomorphic/modular bridge, and Section 11 modular-form identity in `arXiv:2210.02280v1` is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero external axioms** and **zero assumed conjecture hypotheses**.
+Complete, `sorry`-free Lean 4 formalization of **Minoru Wakimoto**, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02280v2` (`2022-10-05`), exported via `Papers/arxiv_2210_02280.lean` inside `namespace Papers.arxiv_2210_02280`.
+
+Every definition, intermediate note, lemma, proposition, specialization, holomorphic/modular bridge, and Section 11 modular-form identity in `arXiv:2210.02280v2` is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero external axioms** and **zero assumed conjecture hypotheses**.
 
 ## Formalization Notes
 
-The notes below record missing hypotheses and typographical sign, argument, and summation-index slips identified in the compiled preprint **Minoru Wakimoto, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02280v1` (`2022-10-05`)**, together with the exact repairs implemented in `Papers/arxiv_2210_02280/` and machine-checked counterexamples to the literal printed statements in `Papers/arxiv_2210_02280/Errata.lean` and `Papers/arxiv_2210_02280/Errata2.lean`.
+The notes below record missing hypotheses and typographical sign, argument, and summation-index slips identified in the compiled preprint **Minoru Wakimoto, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02280v2` (`2022-10-05`)**, together with the exact repairs implemented in `Papers/arxiv_2210_02280/` and machine-checked counterexamples to the literal printed statements in `Papers/arxiv_2210_02280/Errata.lean` and `Papers/arxiv_2210_02280/Errata2.lean`.
 
 Every counterexample below is proved on the exact canonical complex/modular carriers of the formalization (`thetaPlus`, `thetaMinus`, `phi1`, `phiAst`, `zwegersQ`, `zwegersR`, `phiAdd`, `phiTildeAst`, `g1_k`, `g2_k`, `g_j`, `ModularForm.eta`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -14,7 +16,7 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 
 ### Summary Table
 
-| # | Paper Location (`arXiv:2210.02280v1`) | Issue | Repaired Declaration(s) | Counterexample Declaration(s) |
+| # | Paper Location (`arXiv:2210.02280v2`) | Issue | Repaired Declaration(s) | Counterexample Declaration(s) |
 |---|---|---|---|---|
 | 1 | Lemma 2.3 (lines 295–332) | On the `(-)` branch, $\Phi_2^{(-)[m,s]}$ acquires a $(-1)^p$ sign factor under $z_2 \mapsto z_2 + p\tau$ while $\Phi_1^{(-)[m,s]}$ does not, so the printed `(-)` identity requires `Even p` (automatic when $m \in \frac12\mathbb{N}_{\mathrm{odd}}$ and $mp \in \mathbb{Z}$, failing for integer $m$ and odd $p$) | `phiAst_neg_add_tau_mul_nonneg`, `phiAst_neg_add_tau_mul_neg` | `errata_lemma_2_3_counterexample` |
 | 2 | Lemma 4.1 (line 1172) | Leading right-hand term printed with $(\tau, 0)$ instead of $(\tau, z)$ | `lemma_4_1` | `errata_lemma_4_1_counterexample` |
@@ -30,20 +32,20 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 
 ### Detailed Analysis
 
-#### Item 1: Missing `Even p` hypothesis on the `(-)` branch of Lemma 2.3 (`arXiv:2210.02280v1`)
+#### Item 1: Missing `Even p` hypothesis on the `(-)` branch of Lemma 2.3 (`arXiv:2210.02280v2`)
 
 - **Location**: Section 2, Lemma 2.3 (`main.tex` lines 295–332).
 - **Printed statement**: For both `(±)` branches ($m \in \frac12\mathbb{N}_+$, $s \in \frac12\mathbb{Z}$, $p \in \mathbb{Z}$ with $mp \in \mathbb{Z}$),
   - for $p \ge 0$:
     $$\Phi^{(\pm)[m,s]\,\ast}(\tau, z_1, z_2 + p\tau, 0) = e^{-2\pi i m p z_1}\Phi^{(\pm)[m,s]\,\ast}(\tau, z_1, z_2, 0) - e^{-2\pi i m p z_1}\sum_{k=0}^{mp-1} e^{\pi i (s+k)(z_1-z_2)} q^{-\frac{(s+k)^2}{4m}} \big[\theta_{s+k,m}^{(\pm)} + \theta_{-(s+k),m}^{(\pm)}\big](\tau, z_1+z_2),$$
   - and analogously for $p < 0$.
-- **Note**: Under $z_2 \mapsto z_2 + p\tau$ with $mp \in \mathbb{Z}$, $\Phi_1^{(-)[m,s]}(\tau, z_1, z_2 + p\tau, 0) = e^{-2\pi i m p z_1}\Phi_1^{(-)[m, s+mp]}(\tau, z_1, z_2, 0)$ (`phi1_add_tau_mul`) carries no $(-1)^p$ factor, whereas $\Phi_2^{(-)[m,s]}(\tau, z_1, z_2 + p\tau, 0) = (-1)^p e^{-2\pi i m p z_1}\Phi_2^{(-)[m, s+mp]}(\tau, z_1, z_2, 0)$ (`phi2_add_tau_mul`) acquires $(-1)^p$ from shifting the $\vartheta_{11}$ denominator by $p\tau$, and neither piece introduces $(-1)^k$ inside the $\theta_{s+k,m}^{(-)}$ residue sum. Consequently, $\Phi_1^{(-)} + \Phi_2^{(-)}$ recombines into $\Phi^{(-)[m,s]\,\ast}$ on the right-hand side when $p$ is even (which holds automatically when $m \in \frac12\mathbb{N}_{\mathrm{odd}}$ and $mp \in \mathbb{Z}$, but fails for integer $m$ and odd $p$). Note that Sections 3–11 of `arXiv:2210.02280v1` exclusively use the `(+)` branch $\Phi^{[m,0]\,\ast} = \Phi^{(+)[m,0]\,\ast}$, where the printed formula holds for all $p \in \mathbb{Z}$ with $mp \in \mathbb{Z}$.
+- **Note**: Under $z_2 \mapsto z_2 + p\tau$ with $mp \in \mathbb{Z}$, $\Phi_1^{(-)[m,s]}(\tau, z_1, z_2 + p\tau, 0) = e^{-2\pi i m p z_1}\Phi_1^{(-)[m, s+mp]}(\tau, z_1, z_2, 0)$ (`phi1_add_tau_mul`) carries no $(-1)^p$ factor, whereas $\Phi_2^{(-)[m,s]}(\tau, z_1, z_2 + p\tau, 0) = (-1)^p e^{-2\pi i m p z_1}\Phi_2^{(-)[m, s+mp]}(\tau, z_1, z_2, 0)$ (`phi2_add_tau_mul`) acquires $(-1)^p$ from shifting the $\vartheta_{11}$ denominator by $p\tau$, and neither piece introduces $(-1)^k$ inside the $\theta_{s+k,m}^{(-)}$ residue sum. Consequently, $\Phi_1^{(-)} + \Phi_2^{(-)}$ recombines into $\Phi^{(-)[m,s]\,\ast}$ on the right-hand side when $p$ is even (which holds automatically when $m \in \frac12\mathbb{N}_{\mathrm{odd}}$ and $mp \in \mathbb{Z}$, but fails for integer $m$ and odd $p$). Note that Sections 3–11 of `arXiv:2210.02280v2` exclusively use the `(+)` branch $\Phi^{[m,0]\,\ast} = \Phi^{(+)[m,0]\,\ast}$, where the printed formula holds for all $p \in \mathbb{Z}$ with $mp \in \mathbb{Z}$.
 - **Formalization**: On the `(+)` branch, `phiAst_pos_add_tau_mul_nonneg` and `phiAst_pos_add_tau_mul_neg` (`MockThetaShifts.lean`) prove the printed formula for all $m > 0$, $s \in \mathbb{R}$, and $p \in \mathbb{Z}$ with $mp \in \mathbb{Z}$. On the `(-)` branch, `phiAst_neg_add_tau_mul_nonneg` and `phiAst_neg_add_tau_mul_neg` (`MockThetaShifts.lean`) add the hypothesis `(hpe : Even p)` with the printed right-hand side unchanged.
 - **Counterexample**: `errata_lemma_2_3_counterexample` (`Errata.lean`) specializes the `(-)` branch to $m = 1, s = 0, p = 1, \tau = i, z_1 = \frac14, z_2 = \frac14$ (off the lattice $\mathbb{Z}i + \mathbb{Z}$). At this point the printed identity forces $\Phi_1^{(-)[1,1]}(i, \frac14, \frac14, 0) - \Phi_2^{(-)[1,1]}(i, \frac14, \frac14, 0) = \Phi_1^{(-)[1,1]}(i, \frac14, \frac14, 0) + \Phi_2^{(-)[1,1]}(i, \frac14, \frac14, 0)$, contradicting $\Phi_2^{(-)[1,1]}(i, \frac14, \frac14, 0) = \Phi_1^{(-)[1,1]}(i, -\frac14, -\frac14, 0) \neq 0$.
 
 ---
 
-#### Item 2: Argument $(\tau, 0)$ vs. $(\tau, z)$ in Lemma 4.1 (`arXiv:2210.02280v1`)
+#### Item 2: Argument $(\tau, 0)$ vs. $(\tau, z)$ in Lemma 4.1 (`arXiv:2210.02280v2`)
 
 - **Location**: Section 4.1, Lemma 4.1 (`main.tex` line 1172).
 - **Printed statement**: The first term on the right-hand side of Lemma 4.1 is printed as
@@ -54,7 +56,7 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 
 ---
 
-#### Item 3: Two typographical slips in Lemma 4.2 (`arXiv:2210.02280v1`)
+#### Item 3: Two typographical slips in Lemma 4.2 (`arXiv:2210.02280v2`)
 
 - **Location**: Section 4.2, Lemma 4.2 (`main.tex` lines 1558 and 1564).
 - **Printed statement**:
@@ -69,7 +71,7 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 
 ---
 
-#### Item 4: Missing $a \ge 0$ hypotheses in Section 5 (`arXiv:2210.02280v1`)
+#### Item 4: Missing $a \ge 0$ hypotheses in Section 5 (`arXiv:2210.02280v2`)
 
 - **Location**: Section 5, Lemma 5.1(2) (lines 1924 & 1933–1947), Lemma 5.2(1)–(2) (lines 1962–1973), and Proposition 5.1 (lines 2034–2058).
 - **Printed statements**: Lemma 5.1 assumes only $a, b \in \mathbb{R}$ with $2a \in \mathbb{Z}$ and $4mb \in \mathbb{Z}$, while Lemma 5.2 and Proposition 5.1 assume $a, b \in \frac12\mathbb{Z}$, and all four formulas express the result via standard finite sums $\sum_{0 \le k \le 2a}$ and $\sum_{1 \le k \le 2a}$.
@@ -83,7 +85,7 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 
 ---
 
-#### Item 5: Missing $p \ge 0$ hypotheses in Lemmas 6.1 and 6.2 (`arXiv:2210.02280v1`)
+#### Item 5: Missing $p \ge 0$ hypotheses in Lemmas 6.1 and 6.2 (`arXiv:2210.02280v2`)
 
 - **Location**: Section 6, Lemma 6.1 (line 2341) and Lemma 6.2 (line 2768).
 - **Printed statements**: Both lemmas state "For $m \in \mathbb{N}$ and $p \in \mathbb{Z}$" (where Wakimoto writes $\mathbb{N} = \mathbb{Z}_{\ge 1}$), with right-hand finite sums over $-p \le r \le p$ and $0 \le r \le p - 1$.
@@ -95,7 +97,7 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 
 ---
 
-#### Item 6: Argument $(\tau, 0)$ vs. $(\tau, z)$ in Proposition 7.1(1)–(2) (`arXiv:2210.02280v1`)
+#### Item 6: Argument $(\tau, 0)$ vs. $(\tau, z)$ in Proposition 7.1(1)–(2) (`arXiv:2210.02280v2`)
 
 - **Location**: Section 7, Proposition 7.1 (`main.tex` lines 3194 and 3268).
 - **Printed statements**:
@@ -107,7 +109,7 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 
 ---
 
-#### Item 7: Typographical $p$ vs. $p'$ in Propositions 9.3(1)(i) and 10.1(1)(i) (`arXiv:2210.02280v1`)
+#### Item 7: Typographical $p$ vs. $p'$ in Propositions 9.3(1)(i) and 10.1(1)(i) (`arXiv:2210.02280v2`)
 
 - **Location**: Section 9.2, Proposition 9.3(1)(i) (`main.tex` line 4819) and Section 10, Proposition 10.1(1)(i) (`main.tex` line 5483).
 - **Printed statements**: For $0 < j < m$,
@@ -119,7 +121,7 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 
 ---
 
-#### Item 8: Inclusive $-p \le r \le p$ vs. strict $-p < r < p$ in Proposition 9.4 (`arXiv:2210.02280v1`)
+#### Item 8: Inclusive $-p \le r \le p$ vs. strict $-p < r < p$ in Proposition 9.4 (`arXiv:2210.02280v2`)
 
 - **Location**: Section 9.3, Proposition 9.4(1)(iii) and (2)(iii) (`main.tex` lines 5344 and 5424).
 - **Printed statements**: Both formulas for $2 g_m^{(i)[m,p]\,\ast}(\tau)$ ($i = 1, 2$) print the trailing finite sum as
@@ -134,14 +136,14 @@ Every counterexample below is proved on the exact canonical complex/modular carr
 - **Title**: *Mock theta functions and indefinite modular forms II*
 - **Author(s)**: Minoru Wakimoto
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2210.02280 (`arXiv:2210.02280`, `arXiv:2210.02280v1`); arXiv math.NT (2022)
+- **Source**: https://arxiv.org/abs/2210.02280 (`arXiv:2210.02280`, `arXiv:2210.02280v2`); arXiv math.NT (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Architecture
 
-Wakimoto (`arXiv:2210.02280v1`) studies higher-level Appell–Lerch / mock-theta series $\Phi^{[m,s]\,\ast}(\tau, z_1, z_2, t)$ and Zwegers's real-analytic completion $\widetilde{\Phi}^{[m,0]\,\ast}(\tau, z_1, z_2, 0) = \Phi^{[m,0]\,\ast}(\tau, z_1, z_2, 0) + \Phi_{\mathrm{add}}^{[m,0]\,\ast}(\tau, z_1, z_2, 0)$, constructs holomorphic indefinite theta series $g_j^{[m,p]\,\ast}(\tau)$ ($0 \le p \le 2m$, $0 \le j \le m$) of weight $1$ transforming under $\mathrm{SL}(2, \mathbb{Z})$ via explicit unitary matrices, and in Section 11 proves four infinite-product / indefinite-theta modular identities at $m = 1$ (Proposition 11.1) by comparing $\mathrm{SL}(2, \mathbb{Z})$ representations and cusp limits as $\mathrm{Im}\,\tau \to +\infty$.
+Wakimoto (`arXiv:2210.02280v2`) studies higher-level Appell–Lerch / mock-theta series $\Phi^{[m,s]\,\ast}(\tau, z_1, z_2, t)$ and Zwegers's real-analytic completion $\widetilde{\Phi}^{[m,0]\,\ast}(\tau, z_1, z_2, 0) = \Phi^{[m,0]\,\ast}(\tau, z_1, z_2, 0) + \Phi_{\mathrm{add}}^{[m,0]\,\ast}(\tau, z_1, z_2, 0)$, constructs holomorphic indefinite theta series $g_j^{[m,p]\,\ast}(\tau)$ ($0 \le p \le 2m$, $0 \le j \le m$) of weight $1$ transforming under $\mathrm{SL}(2, \mathbb{Z})$ via explicit unitary matrices, and in Section 11 proves four infinite-product / indefinite-theta modular identities at $m = 1$ (Proposition 11.1) by comparing $\mathrm{SL}(2, \mathbb{Z})$ representations and cusp limits as $\mathrm{Im}\,\tau \to +\infty$.
 
 The formalization is organized into **32 leaf modules** in `Papers/arxiv_2210_02280/` (re-exported by `Papers/arxiv_2210_02280.lean`):
 
@@ -183,7 +185,7 @@ The formalization is organized into **32 leaf modules** in `Papers/arxiv_2210_02
 
 ## Complete Paper-to-Lean Fidelity Table
 
-| Paper Item (`arXiv:2210.02280v1`) | Lean Declaration(s) | Module | Kind | Axiom Profile | Fidelity Status | Notes |
+| Paper Item (`arXiv:2210.02280v2`) | Lean Declaration(s) | Module | Kind | Axiom Profile | Fidelity Status | Notes |
 |---|---|---|---|---|---|---|
 | §1 Theta defs (`main.tex` lines 75–92) | `thetaPlus`, `thetaMinus`, `vartheta11` | `ThetaFunctions.lean` | `def` | Standard Lean axioms | Exact | Linked to `jacobiTheta₂` via `thetaPlus_eq_mul_jacobiTheta₂`, `vartheta11_eq_mul_jacobiTheta₂` |
 | §1 Eq. `(1.1)` | `phi1`, `phi2`, `phiAst` | `MockThetaPhi.lean` | `def` | Standard Lean axioms | Exact | Full $(\pm)[m,s]$ Appell–Lerch series with $t$-parameter |

@@ -23,7 +23,7 @@ import TauCeti.Probability.Moments.Basic
 
 Formalizes Theorem 2.2 and Corollary 2.3 from
 Section 2 of Felix Bartel, *Error Guarantees for Least Squares Approximation with Noisy Samples
-in Domain Adaptation* (`arXiv:2204.04436v1`).
+in Domain Adaptation* (`arXiv:2204.04436v3`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ in Domain Adaptation* (`arXiv:2204.04436v1`).
 
 ## Formalization Notes
 
-* In `arXiv:2204.04436v1` Theorem 2.2, the linear-in-`t` term prints
+* In `arXiv:2204.04436v3` Theorem 2.2, the linear-in-`t` term prints
   `256 B^2 ‖A D_σ‖_{2→2} t` with an extraneous `D_σ` factor and omits `σ_i ≤ 2 B`. Here we prove
   the corrected bound with `256 B^2 ‖A‖_{2→2} t` and `∀ i, σ i ≤ 2 * B`.
 -/

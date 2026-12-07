@@ -33,7 +33,7 @@ inversion and unit-ball non-vacuity instantiation.
 
 ## Source correspondence
 
-* `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 3
+* `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 3
   (`\label{sec:dual_finite_disloc}`, lines 153–223):
   - `\label{eq:var_SH}` (lines 163–171): `nonlinearDislocFirstVariation`,
     `hasDerivAt_nonlinearDislocDualAction`,
@@ -48,7 +48,7 @@ inversion and unit-ball non-vacuity instantiation.
 ## Formalization Notes
 
 * Display symbol typo in `Dislocations_dual.tex`
-  (`arXiv:2211.00079v1`, Section 3, line 167): the third integrand term
+  (`arXiv:2211.00079v4`, Section 3, line 167): the third integrand term
   prints `r_{rkj}` in place of `e_{rkj}` appearing in $\widehat{S}_H$ (line 140) and
   `\label{eq:invert}` (lines 181, 183); `nonlinearDislocFirstVariation` uses `leviCivita r k j`.
 -/

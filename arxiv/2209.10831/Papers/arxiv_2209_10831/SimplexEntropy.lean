@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryotaro Mitsuboshi, Kohei Hatano, Eiji
-   Takimoto, "Boosting as Frank-Wolfe", arXiv:2209.10831 (v1), https://arxiv.org/abs/2209.10831.
+   Takimoto, "Boosting as Frank-Wolfe", arXiv:2209.10831 (v2), https://arxiv.org/abs/2209.10831.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.Compact
 # Capped Probability Simplex, Dual Norms, Relative Entropy, and Base Definitions
 
 This module formalizes the foundational objects on `Fin m → ℝ` from Section 2 and Appendix A.1 of
-Mitsuboshi, Hatano, and Takimoto, *Boosting as Frank-Wolfe* (`arXiv:2209.10831v1`).
+Mitsuboshi, Hatano, and Takimoto, *Boosting as Frank-Wolfe* (`arXiv:2209.10831v2`).
 
 ## Main declarations
 

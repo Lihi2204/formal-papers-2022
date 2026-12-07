@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
-   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v1),
+   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v2),
    https://arxiv.org/abs/2201.01422. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -27,7 +27,7 @@ Formalization in Lean 4 under standard Lean axioms of the outage probability def
 closed-form near-user and cell-edge outage expressions, orthogonal multiple access (OMA)
 specializations, and convergent Moschopoulos series with explicit truncation error bounds for the
 NOMA group outage probability in Section III-B, Remark 5, and Appendix A of Chongjun Ouyang,
-Yuanwei Liu, and Hongwen Yang, "On the Performance of Uplink ISAC Systems" (`arXiv:2201.01422v1`).
+Yuanwei Liu, and Hongwen Yang, "On the Performance of Uplink ISAC Systems" (`arXiv:2201.01422v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Yuanwei Liu, and Hongwen Yang, "On the Performance of Uplink ISAC Systems" (`arX
 
 ## Formalization notes
 
-- **Section III-B, Theorem 1, eq. (5a) (`arXiv:2201.01422v1`)**: The `n!` factor from integrating
+- **Section III-B, Theorem 1, eq. (5a) (`arXiv:2201.01422v2`)**: The `n!` factor from integrating
   `y^n exp(-(ε_k γ̄_{k,i} + 1) y)` cancels the `n!` in `1 / ((l - n)! n!)`, leaving `(l - n)!`
   rather than `(l - n)! n!` in eq. (5a); repaired in `outageProbNearFormula` and
   `outageProbNear_eq` (see `counterexample_unrepaired_eq_5a_and_6a` in

@@ -1,5 +1,7 @@
 # Coloring $(P_5, \mathrm{kite})$-Free Graphs (`arXiv:2204.08631v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shenwei Huang, Yiao Ju, and T. Karthick, *"Coloring ($P_5$, kite)-free graphs"* (`arXiv:2204.08631v1`, 2022-04-18).
 
 ## Formalization Notes
@@ -34,16 +36,16 @@ All 968 declarations in `Papers.arxiv_2204_08631` use only the standard Lean 4 a
 | Module | Source Reference | Key Lean Declarations |
 |:--- |:--- |:--- |
 | `Papers.arxiv_2204_08631.Defs` | §1, `(O1)`, `(O3)`, `(O4)` | `IsReducedP5KiteFree`, `IsP5KiteFree`, `isReducedP5KiteFree_imp_isP5KiteFree`, `cliqueFree_pred_induce_neighborSet`, `triangle_dominating`, `c5_dominating` |
-| `Papers.arxiv_2204_08631.BipartiteObs` | §1, `(O2)` (`nonnei-bip`) | `nonNeighborSet`, `isBipartite_of_twoK2_free_of_cliqueFree_three_of_c5_free`, `isBipartite_induce_insert_nonNeighborSet`, `colorable_three_of_twoK2_free_of_cliqueFree_three` |
-| `Papers.arxiv_2204_08631.OmegaPlusTwo` | §2, `lem:omega+2`, §1 | `omega_plus_two_colorable`, `colorable_add_two_of_isReducedP5KiteFree_of_cliqueFree`, `colorable_six_of_isReducedP5KiteFree_of_cliqueFree_five`, `colorable_linear_two_omega_minus_two_of_isReducedP5KiteFree` |
-| `Papers.arxiv_2204_08631.C9BarFree` | §2.1, `thm:c9bar` | `colorable_five_of_twoK2_k3P1_c5_k5_hasC9Bar` |
-| `Papers.arxiv_2204_08631.C7BarFree` | §2.1, `thm:c7bar`, `thm:c5k5-free`, `thm:c5-free` | `colorable_five_of_twoK2_k3P1_c5_k5_c9BarFree`, `colorable_five_of_twoK2_k3P1_c5_k5`, `colorable_seven_of_twoK2_k3P1_c5_k6` |
+| `Papers.arxiv_2204_08631.BipartiteObs` | §1, `(O2)` | `nonNeighborSet`, `isBipartite_of_twoK2_free_of_cliqueFree_three_of_c5_free`, `isBipartite_induce_insert_nonNeighborSet`, `colorable_three_of_twoK2_free_of_cliqueFree_three` |
+| `Papers.arxiv_2204_08631.OmegaPlusTwo` | §2, Lemma 1, §1 | `omega_plus_two_colorable`, `colorable_add_two_of_isReducedP5KiteFree_of_cliqueFree`, `colorable_six_of_isReducedP5KiteFree_of_cliqueFree_five`, `colorable_linear_two_omega_minus_two_of_isReducedP5KiteFree` |
+| `Papers.arxiv_2204_08631.C9BarFree` | §2.1, Lemma 5 | `colorable_five_of_twoK2_k3P1_c5_k5_hasC9Bar` |
+| `Papers.arxiv_2204_08631.C7BarFree` | §2.1, Lemmas 6, 4, and 2 | `colorable_five_of_twoK2_k3P1_c5_k5_c9BarFree`, `colorable_five_of_twoK2_k3P1_c5_k5`, `colorable_seven_of_twoK2_k3P1_c5_k6` |
 | `Papers.arxiv_2204_08631.C5Partition` | §2.2, `(1)`–`(15)` | `C5Blowup`, `exists_maximal_c5Blowup`, `colorable_seven_of_D_empty`, `colorable_seven_of_B_anticomplete` |
-| `Papers.arxiv_2204_08631.C5Case1` | §2.2, `C5-case1` | `C5Blowup.colorable_seven_of_case1` |
-| `Papers.arxiv_2204_08631.C5Case2` | §2.2, `C5-case2` | `C5Blowup.colorable_seven_of_case2` |
-| `Papers.arxiv_2204_08631.C5Case3` | §2.2, `c5-case3`, `thm:ghasc5` | `C5Blowup.colorable_seven_of_case3`, `colorable_seven_of_ghasc5` |
-| `Papers.arxiv_2204_08631.MainTheorems` | §1–§2, `thm:main`, `thm:p5k-w5`, `thm:p5k-w6`, `thm:omega6`, `thm:2omega-3`, `con:bound` | `colorable_seven_of_twoK2_k3P1_c5K1_k6`, `chiBoundP5Kite`, `isChiBindingFunction_p5Kite_chiBoundP5Kite`, `colorable_seven_of_p5KiteFree_of_cliqueFree_six`, `colorable_nine_of_p5KiteFree_of_cliqueFree_seven`, `chromaticNumber_le_three_halves_cliqueNum_of_p5KiteFree`, `chromaticNumber_le_two_mul_cliqueNum_sub_three_of_p5KiteFree` |
-| `Papers.arxiv_2204_08631.Sharpness` | Abstract & §1 (`con:bound`) | `exists_isP5KiteFree_cliqueNum_eq_chromaticNumber_eq`, `optimal_chiBindingFunction_p5Kite_ge`, `tightness_p5Kite_cliqueFree_six`, `tightness_p5Kite_cliqueFree_seven`, `nonvacuous_reducedP5KiteFree_hasC5_cliqueFree_six` |
+| `Papers.arxiv_2204_08631.C5Case1` | §2.2, Case 1 | `C5Blowup.colorable_seven_of_case1` |
+| `Papers.arxiv_2204_08631.C5Case2` | §2.2, Case 2 | `C5Blowup.colorable_seven_of_case2` |
+| `Papers.arxiv_2204_08631.C5Case3` | §2.2, Case 3, Lemma 3 | `C5Blowup.colorable_seven_of_case3`, `colorable_seven_of_ghasc5` |
+| `Papers.arxiv_2204_08631.MainTheorems` | §1–§2, Theorem 4, Theorems 1–3, Corollary 1, Conjecture 1 | `colorable_seven_of_twoK2_k3P1_c5K1_k6`, `chiBoundP5Kite`, `isChiBindingFunction_p5Kite_chiBoundP5Kite`, `colorable_seven_of_p5KiteFree_of_cliqueFree_six`, `colorable_nine_of_p5KiteFree_of_cliqueFree_seven`, `chromaticNumber_le_three_halves_cliqueNum_of_p5KiteFree`, `chromaticNumber_le_two_mul_cliqueNum_sub_three_of_p5KiteFree` |
+| `Papers.arxiv_2204_08631.Sharpness` | Abstract & §1 (Conjecture 1) | `exists_isP5KiteFree_cliqueNum_eq_chromaticNumber_eq`, `optimal_chiBindingFunction_p5Kite_ge`, `tightness_p5Kite_cliqueFree_six`, `tightness_p5Kite_cliqueFree_seven`, `nonvacuous_reducedP5KiteFree_hasC5_cliqueFree_six` |
 
 ## Upstream `PaperLib` Modules Used
 

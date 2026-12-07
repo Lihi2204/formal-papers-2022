@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, "Degenerations and order of
-   graphs realized by finite abelian groups", arXiv:2205.08795 (v1),
+   graphs realized by finite abelian groups", arXiv:2205.08795 (v2),
    https://arxiv.org/abs/2205.08795. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,7 +56,7 @@ and Merris--Hammer--Kelmans Laplacian spectra, inside `namespace Papers.arxiv_22
 
 ## Source correspondence
 
-`Degenerations.tex` (`arXiv:2205.08795v1`):
+`Degenerations.tex` (`arXiv:2205.08795v2`):
 - Section 2 (lines 215--238) & Example 5 (lines 253--261):
   `elemAnnihilator_eq_span_cyclicOrbitExp`, `elemAnnihilator_of_mem_cyclicOrbit`,
   `groupAnnihilatorGraph_adj_iff_cyclicOrbitExp`, `groupAnnihilatorGraph_adj_of_mem_cyclicOrbit`,

@@ -55,7 +55,7 @@ Corresponds to `sy1019.tex` (`arXiv:2209.13327`):
 ## Formalization notes
 
 In `existsUnique_dirichletLogisticParabolicSol` (`\eqref{12}`,
-`sy1019.tex`, lines 206–212, `arXiv:2209.13327v1`), `t = 0`
+`sy1019.tex`, lines 206–212, `arXiv:2209.13327v4`), `t = 0`
 Dirichlet boundary compatibility `u_0 = 0` on `\partial \Omega` is explicitly required.
 -/
 

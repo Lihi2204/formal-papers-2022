@@ -1,5 +1,7 @@
 # Minimum Strongly Biconnected Spanning Directed Subgraph Problem (`arXiv:2207.04321`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Raed Jaberi, *"Minimum strongly biconnected spanning directed subgraph problem"* (`arXiv:2207.04321v1`, 2022). Every definition, figure witness, complexity classification, approximation guarantee, `O(n m)` Word-RAM running-time bound, and open problem in `main.tex` is formalized in `namespace Papers.arxiv_2207_04321` with zero `sorry` and zero external or megatheorem axioms, verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

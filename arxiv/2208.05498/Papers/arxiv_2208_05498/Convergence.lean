@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Sadeghi, Sebastian Banert, Pontus
    Giselsson, "Incorporating History and Deviations in Forward--Backward Splitting",
-   arXiv:2208.05498 (v1), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
+   arXiv:2208.05498 (v2), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Formalization under standard Lean axioms of the parameter assumptions, coefficient bounds,
 Lyapunov inequality, and convergence theorems from Section 4 of Sadeghi--Banert--Giselsson
-(*Incorporating History and Deviations in Forward--Backward Splitting*, `arXiv:2208.05498v1`).
+(*Incorporating History and Deviations in Forward--Backward Splitting*, `arXiv:2208.05498v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Anchored to `\label{sec:convergence-analysis}` of `ms_revision1.tex`:
 
 ## Formalization Notes
 
-In `ms_revision1.tex` (`arXiv:2208.05498v1`), the final two items of `\label{thm:convergence}`
+In `ms_revision1.tex` (`arXiv:2208.05498v2`), the final two items of `\label{thm:convergence}`
 state `p_n \rightharpoonup x^\star` for the arbitrary solution `x^\star \in \mathrm{zer}(A + C)`
 fixed at the start of the theorem. When `\mathrm{zer}(A + C)` has more than one point, weak
 convergence holds toward some solution `\bar{x} \in \mathrm{zer}(A + C)` (by Opial's lemma), not

@@ -12,6 +12,7 @@ See README.md. -/
 
 public import Papers.arxiv_2204_08548.RiskReformulation
 
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -19,50 +20,51 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Proposition 1 Errata Counterexamples and Non-Degenerate TQCQP Witness
+# Proposition 1 Discrepancy Counterexamples and Non-Degenerate TQCQP Witness
 
 This module provides explicit finite-probability counterexamples documenting three
-algebraic/dimensional discrepancies in the published statement of Proposition 1 (`\label{prop1}`,
-eq. `\label{qcqp}`, and Appendix `\label{proofprop1}`) of `arXiv:2204.08548v1`, together with a
-concrete non-degenerate `Fin 3 × Fin 3` witness establishing joint satisfiability of Proposition 1
-and Lemma 1.
+algebraic/dimensional discrepancies in the published statement of Proposition 1 (Section 3,
+eq. (10), `main.tex:246–281`, and Appendix 6.1, `main.tex:667–808`) of `arXiv:2204.08548v1`,
+together with a concrete non-degenerate `Fin 3 × Fin 3` witness establishing joint satisfiability
+of Proposition 1 and Lemma 1.
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08548».prop1_state_threshold_trace_sq_counterexample`: finite `Fin 2`
+- `Papers.arxiv_2204_08548.prop1_state_threshold_trace_sq_counterexample`: finite `Fin 2`
   Rademacher counterexample showing `tr(Q_s W Q_s W) ≠ (tr(Q_s W))²`.
-- `Papers.«arxiv-2204.08548».prop1_output_linear_term_and_sign_counterexample`: finite `Fin 2`
-  counterexample showing the omitted `8 x_tᵀ Cᵀ Q_o P Q_o ε̄` term and the sign error on
+- `Papers.arxiv_2204_08548.prop1_output_linear_term_and_sign_counterexample`: finite `Fin 2`
+  counterexample showing the omitted `8 x_tᵀ Cᵀ Q_o P Q_o ε̄` term and the sign discrepancy on
   `8 N tr(Cᵀ Q_o P Q_o C W)`.
-- `Papers.«arxiv-2204.08548».prop1_combined_cov_dimension_remark`: `n = 2, q = 1` dimension
+- `Papers.arxiv_2204_08548.prop1_combined_cov_dimension_remark`: `n = 2, q = 1` dimension
   check showing `(C H)ᵀ` vs `(H C)ᵀ` in `P`.
-- `Papers.«arxiv-2204.08548».exists_nondegenerate_tqcqp_witness`: concrete non-degenerate
+- `Papers.arxiv_2204_08548.exists_nondegenerate_tqcqp_witness`: concrete non-degenerate
   `Fin 3 × Fin 3` witness with `N = 2` and skewed correlated `Fin 2` noise.
 
 ## Source correspondence
 
-Corresponds to Section 3 (Proposition 1, eq. (10)) and Appendix 6.1 (eqs. (20)–(37)) of
+Corresponds to Section 3 (Proposition 1, eq. (10)) and Appendix 6.1 (eqs. (22)–(39)) of
 `arXiv:2204.08548v1`, documenting the following adjustments:
 
 - In `arXiv:2204.08548v1` Proposition 1 and Appendix 6.1,
   `E[δ_tᵀ Q_s W Q_s δ_t]` is evaluated as `(tr(Q_s W))²` instead of `tr(Q_s W Q_s W)`, producing
   `+ 4 N (tr(Q_s W))²` in `ε̄_s` instead of `+ 4 N tr(Q_s W Q_s W)`
   (`prop1_state_threshold_trace_sq_counterexample`).
-- In eq. `\label{qcqp}`, the output constraint omits `8 x_tᵀ Cᵀ Q_o P Q_o ε̄`, and in both eq.
-  `\label{qcqp}` and Appendix `\label{proofprop1}` the constant `-8 N tr(Cᵀ Q_o P Q_o C W)` has
-  inverted sign `-` instead of `+` in `ε̄_o` (`prop1_output_linear_term_and_sign_counterexample`).
-- In eq. `\label{prop1}`, `P` prints `(H C)ᵀ` instead of `(C H)ᵀ`
+- In eq. (10) (`main.tex:265`), the output constraint omits `8 x_tᵀ Cᵀ Q_o P Q_o ε̄`, and in both
+  eq. (10) (`main.tex:275`) and Appendix 6.1 (`main.tex:808`) the constant
+  `-8 N tr(Cᵀ Q_o P Q_o C W)` has inverted sign `-` instead of `+` in `ε̄_o`
+  (`prop1_output_linear_term_and_sign_counterexample`).
+- In Proposition 1 (`main.tex:273`), `P` prints `(H C)ᵀ` instead of `(C H)ᵀ`
   (`prop1_combined_cov_dimension_remark`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08548
 
 open MeasureTheory
 open scoped Matrix MeasureTheory ProbabilityTheory ENNReal
 
-section ErrataAndWitness
+section DiscrepancyWitnesses
 
 private noncomputable def uniformFin4 : Measure (Fin 4) :=
   (1 / 4 : ENNReal) • (Measure.dirac 0 + Measure.dirac 1 + Measure.dirac 2 + Measure.dirac 3)
@@ -235,7 +237,7 @@ private lemma rad4_fourth : fourthCentralQuad uniformFin4 1 rad4 = 0 := by
     rad4_sq_norm, Matrix.one_mul, Matrix.trace_one, Fintype.card_fin, Nat.cast_ofNat, sub_self,
     ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, integral_zero]
 
-/-- Counterexample 1 for Proposition 1 (`\label{prop1}`, `\label{proofprop1}`): on a genuine
+/-- Counterexample 1 for Proposition 1 (Section 3, eq. (10); Appendix 6.1): on a genuine
 `Fin 2` Rademacher system with `Q_s = I_2, W = I_2, N = 1`, `tr(Q_s W Q_s W) = 2 ≠ 4 =`
 `(tr(Q_s W))²`, so the published state threshold `ε_s - N m_w + 4 N (tr(Q_s W))²` disagrees with
 `stateRiskCost ≤ ε_s` and exceeds the true threshold by `8 N = 8`. -/
@@ -335,10 +337,10 @@ theorem prop1_state_threshold_trace_sq_counterexample :
     by rw [htqcqp8]; simp [I2, tqcqpStateThreshold_def]; norm_num,
     by rw [htqcqp8]; simp [I2]; norm_num⟩
 
-/-- Counterexample 2 for Proposition 1 (`\label{qcqp}`, `\label{proofprop1}`): on a genuine `Fin 2`
+/-- Counterexample 2 for Proposition 1 (Section 3, eq. (10); Appendix 6.1): on a genuine `Fin 2`
 dynamical system with `C = Q_o = W = I_2, E = H = 0, ε̄ = (1, 0), N = 1`, (a) for deterministic
 `u_0 = (1, 0)` the omitted `8 x_1ᵀ Cᵀ Q_o P Q_o ε̄` term equals `8 ≠ 0`, and (b) for `u_0 = 0`
-the `-8 N tr(Cᵀ Q_o P Q_o C W)` sign error shifts the published `ε̄_o` by `16 tr(...) = 32`,
+the `-8 N tr(Cᵀ Q_o P Q_o C W)` sign discrepancy shifts the published `ε̄_o` by `16 tr(...) = 32`,
 making `outputRiskCost ≤ 10` (`4 ≤ 10`) hold while the published TQCQP (`8 ≤ -18`) fails. -/
 theorem prop1_output_linear_term_and_sign_counterexample :
     ∃ (Ω : Type) (_mΩ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
@@ -480,8 +482,8 @@ theorem prop1_output_linear_term_and_sign_counterexample :
     by rw [htqcqp_u0]; simp [I2, tqcqpOutputThreshold_def, hZ_tr]; norm_num,
     by rw [htqcqp_u0]; simp only [I2, htrZ]; norm_num⟩
 
-/-- Dimension consistency remark for Proposition 1 (`\label{prop1}`): when `n ≠ q` (here `n = 2`,
-`q = 1`), `combinedNoiseCov` uses `(C * H)ᵀ` of size `1 × 1` matching
+/-- Dimension consistency remark for Proposition 1 (Section 3, `main.tex:273`): when `n ≠ q`
+(here `n = 2`, `q = 1`), `combinedNoiseCov` uses `(C * H)ᵀ` of size `1 × 1` matching
 `covMatrix μ (combinedNoise μ C w ε)`, whereas `H * C` has size `2 × 2`. -/
 theorem prop1_combined_cov_dimension_remark :
     ∃ (Ω : Type) (_mΩ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
@@ -556,7 +558,7 @@ private def skew3 : Fin 3 → Fin 2 → ℝ := fun i j ↦
 
 /-- Concrete non-degenerate intended-domain witness on `Fin 3 × Fin 3` with `N = 2`, skewed
 correlated `Fin 2` noise (`Mw ≠ 0`, `M ≠ 0`, `H ≠ 0`, `mw > 0`, `mwε > 0`, `w̄ ≠ 0`, `ε̄ ≠ 0`),
-feedback control `u`, positive definite `Q_{\mu_{s,o}}`, and joint satisfaction of Proposition 1 and
+feedback control `u`, positive definite `Q_{μ_{s,o}}`, and joint satisfaction of Proposition 1 and
 Lemma 1. -/
 theorem exists_nondegenerate_tqcqp_witness :
     ∃ (Ω : Type) (_mΩ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
@@ -995,6 +997,6 @@ theorem exists_nondegenerate_tqcqp_witness :
     hw_third, hw_fourth, hp_third, hp_fourth, hZ, hQμ_psd,
     by rw [hs]; norm_num, by rw [ho]; norm_num, hlag⟩
 
-end ErrataAndWitness
+end DiscrepancyWitnesses
 
 end Papers.arxiv_2204_08548

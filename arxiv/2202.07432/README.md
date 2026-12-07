@@ -1,10 +1,12 @@
 # A precortical module for robust CNNs to light variations
 
-Formalization in Lean 4 (`v4.36.0`) of the mathematical model of the early mammalian visual pathway and precortical convolutional module from R. Fioresi and J. Petkovic, *"A precortical module for robust CNNs to light variations"* (`arXiv:2202.07432v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of the mathematical model of the early mammalian visual pathway and precortical convolutional module from R. Fioresi and J. Petkovic, *"A precortical module for robust CNNs to light variations"* (`arXiv:2202.07432v2`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement and proof-step discrepancies identified in the compiled LaTeX source (`jr-iclr-lanl.tex`) of R. Fioresi and J. Petkovic, *"A precortical module for robust CNNs to light variations"* (`arXiv:2202.07432v1`), together with compiling Lean 4 counterexamples and adjusted formulations in [`RetinaTransform.lean`](Papers/arxiv_2202_07432/RetinaTransform.lean).
+The notes below record mathematical statement and proof-step discrepancies identified in the compiled LaTeX source (`jr-iclr-lanl.tex`) of R. Fioresi and J. Petkovic, *"A precortical module for robust CNNs to light variations"* (`arXiv:2202.07432v2`), together with compiling Lean 4 counterexamples and adjusted formulations in [`RetinaTransform.lean`](Papers/arxiv_2202_07432/RetinaTransform.lean).
 
 Note that the main statement of Proposition 3.1 (that the ganglionic activation field $\widetilde{\mathcal{R}}$ is Lipschitz continuous on $\widetilde{E}$) is **true**; the three discrepancies below occur in the statement of Equation (5) and intermediate proof steps of Appendix A.
 
@@ -12,7 +14,7 @@ Note that the main statement of Proposition 3.1 (that the ganglionic activation 
 
 ### 1. Strict inequality at $p = q$ in Equation (5)
 
-- **Source location**: `arXiv:2202.07432v1`, Appendix A, Equation (5) (line 947 of `jr-iclr-lanl.tex`).
+- **Source location**: `arXiv:2202.07432v2`, Appendix A, Equation (5) (line 947 of `jr-iclr-lanl.tex`).
 - **Source statement**: The proof seeks $L \in \mathbb{R}$ such that
   $$|\mathcal{S}(p) - \mathcal{S}(q)| < L\,\|p - q\| \qquad \text{for all } p = (x_p, y_p),\, q = (x_q, y_q) \in E.$$
 - **Note**: When $p = q$, both sides equal $0$, so the strict inequality $0 < 0$ is false for every $L \in \mathbb{R}$.
@@ -23,7 +25,7 @@ Note that the main statement of Proposition 3.1 (that the ganglionic activation 
 
 ### 2. Disjoint-disc set difference in Case 1 ($\|p - q\| > 2\rho$)
 
-- **Source location**: `arXiv:2202.07432v1`, Appendix A, Case 1 of the proof of Proposition A.1 (restating Proposition 3.1; lines 963–969 of `jr-iclr-lanl.tex`).
+- **Source location**: `arXiv:2202.07432v2`, Appendix A, Case 1 of the proof of Proposition A.1 (restating Proposition 3.1; lines 963–969 of `jr-iclr-lanl.tex`).
 - **Source statement**: In Case 1 ($\|p - q\| > 2\rho$), the text writes:
   > "this implies that $A \smallsetminus B = B \smallsetminus A = \varnothing$. In this case $|\int_{A \smallsetminus B} M\,du\,dv - \int_{B \smallsetminus A} N\,du\,dv| = (M - N)\,\pi \rho^2$."
 - **Note**: For $\rho > 0$ and $\|p - q\| > 2\rho$, the closed discs $A = U_\rho(x_p, y_p)$ and $B = U_\rho(x_q, y_q)$ are disjoint ($A \cap B = \varnothing$), so $A \smallsetminus B = A$ and $B \smallsetminus A = B$ each have Lebesgue measure $\pi\rho^2$ rather than being empty. (If $A \smallsetminus B$ and $B \smallsetminus A$ were empty, both integrals would vanish instead of evaluating to $(M - N)\pi\rho^2$.)
@@ -34,7 +36,7 @@ Note that the main statement of Proposition 3.1 (that the ganglionic activation 
 
 ### 3. Omission of the center-surround kernel $\mathcal{K}$ in the integral bound
 
-- **Source location**: `arXiv:2202.07432v1`, Appendix A, lines 954–960 and 978–980 of `jr-iclr-lanl.tex`.
+- **Source location**: `arXiv:2202.07432v2`, Appendix A, lines 954–960 and 978–980 of `jr-iclr-lanl.tex`.
 - **Source statement**: Writing $A = U_\rho(x_p, y_p)$ and $B = U_\rho(x_q, y_q)$, the proof writes:
   $$|\mathcal{S}(p) - \mathcal{S}(q)| = \left|\int_A S(u, v)\,du\,dv - \int_B S(u, v)\,du\,dv\right| \leq \left|\int_{A \smallsetminus B} M\,du\,dv - \int_{B \smallsetminus A} N\,du\,dv\right| = (M - N)\,\mu(A \smallsetminus B).$$
 - **Note**: The center-surround kernel $\mathcal{K}$ depends on the center $(x_p, y_p)$ vs. $(x_q, y_q)$ and changes sign across the inner circle of radius $\rho - \varepsilon$ inside $U_\rho$. Consequently, the integrals over $A \cap B$ do not cancel when $\mathcal{K}$ is present, and the intermediate bound $|\mathcal{S}(p) - \mathcal{S}(q)| \leq (M - N)\,\mu(U_\rho(p) \smallsetminus U_\rho(q))$ can fail whenever $0 < \varepsilon < \rho$. (Additionally, when $U_\rho(p)$ intersects $\mathbb{R}^2 \smallsetminus D$, the zero extension of $S$ outside $D$ takes values in $[\min(N, 0), \max(M, 0)]$ rather than $[N, M]$.)
@@ -48,11 +50,11 @@ Note that the main statement of Proposition 3.1 (that the ganglionic activation 
 
 - **Title**: *A precortical module for robust CNNs to light variations*
 - **Authors**: R. Fioresi, J. Petkovic
-- **Source**: [https://arxiv.org/abs/2202.07432](https://arxiv.org/abs/2202.07432) (`arXiv:2202.07432v1`, submitted 2022-02-15, updated 2022-02-21)
+- **Source**: [https://arxiv.org/abs/2202.07432](https://arxiv.org/abs/2202.07432) (`arXiv:2202.07432v2`, submitted 2022-02-15, updated 2022-02-21)
 - **Copyright**: Copyright © 2022 R. Fioresi and J. Petkovic, retained under the license below.
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original paper is provided as-is without warranties of any kind, express or implied (see Section 5 of the [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv-2202.07432.lean`, `Papers/arxiv-2202.07432/*.lean`, and `README.md`) is an AI-generated adaptation translating the mathematical definitions, propositions, and proofs of `arXiv:2202.07432v1` into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv-2202.07432.lean`, `Papers/arxiv-2202.07432/*.lean`, and `README.md`) is an AI-generated adaptation translating the mathematical definitions, propositions, and proofs of `arXiv:2202.07432v2` into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Formalization Boundaries
 
@@ -70,7 +72,7 @@ All formal definitions, propositions, and proofs are verified under standard Lea
 
 All Lean declarations below live in the namespace `Papers.arxiv_2202_07432.PrecorticalVision`.
 
-| Source Reference (`arXiv:2202.07432v1`) | Lean Module | Key Declarations |
+| Source Reference (`arXiv:2202.07432v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 3, Eq. (1) (hemiretinal receptorial layer) | [`RetinaTransform.lean`](Papers/arxiv_2202_07432/RetinaTransform.lean) | `IsCompactSimplyConnected`, `IsBoundedField`, `IsBoundedBetween`, `extendByZero` |
 | Section 3, Eq. (2) & Fig. 1 (center-surround kernel & ganglionic transform) | [`RetinaTransform.lean`](Papers/arxiv_2202_07432/RetinaTransform.lean) | `receptiveDisc`, `centerSurroundKernel`, `centerSurroundKernel_eq_indicator_sub`, `ganglionicActivation` |

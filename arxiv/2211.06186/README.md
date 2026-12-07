@@ -1,5 +1,7 @@
 # Qualitative Analysis of Strictly Non-Volterra Quadratic Dynamical Systems with Continuous Time (`arXiv:2211.06186v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Rasulov Xaydar Raupovich's paper *Qualitative analysis of strictly non-Volterra quadratic dynamical systems with continuous time* (`arXiv:2211.06186v2`, DOI `10.46298/cm.10528`).
 
 ## Source & Attribution

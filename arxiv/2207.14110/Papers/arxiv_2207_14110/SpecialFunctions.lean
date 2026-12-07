@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge González-Camus, "Well-posedness for
-   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110,
+   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110v2,
    https://arxiv.org/abs/2207.14110. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,27 +33,27 @@ import TauCeti.Probability.Distributions.Stable.Exponent
 
 Formalizes the special-function theory from the Appendix of Jorge González-Camus,
 *Well-posedness for Cauchy fractional problems involving discrete convolution operators*
-(`arXiv:2207.14110`), together with the Mittag-Leffler subordination integrals used in the
+(`arXiv:2207.14110v2`), together with the Mittag-Leffler subordination integrals used in the
 resolvent and integral-resolvent representations.
 
 ## Main declarations
 
-- `Papers.«arxiv-2207.14110».mainardiWright`, `Papers.«arxiv-2207.14110».mainardiWrightReal`:
+- `Papers.arxiv_2207_14110.mainardiWright`, `Papers.arxiv_2207_14110.mainardiWrightReal`:
   one-parameter Mainardi–Wright function $\Phi_\alpha(z)$ on $\mathbb{C}$ and its restriction to
   $\mathbb{R}$.
-- `Papers.«arxiv-2207.14110».hasSum_mainardiWright`,
-  `Papers.«arxiv-2207.14110».hasSum_mainardiWrightReal`,
-  `Papers.«arxiv-2207.14110».mainardiWright_eq_hankelLogPolarIntegral`,
-  `Papers.«arxiv-2207.14110».continuous_mainardiWright`,
-  `Papers.«arxiv-2207.14110».continuous_mainardiWrightReal`: entire power-series convergence,
+- `Papers.arxiv_2207_14110.hasSum_mainardiWright`,
+  `Papers.arxiv_2207_14110.hasSum_mainardiWrightReal`,
+  `Papers.arxiv_2207_14110.mainardiWright_eq_hankelLogPolarIntegral`,
+  `Papers.arxiv_2207_14110.continuous_mainardiWright`,
+  `Papers.arxiv_2207_14110.continuous_mainardiWrightReal`: entire power-series convergence,
   continuity, and log-polar Hankel contour integral representation for $0 < \alpha < 1$.
-- `Papers.«arxiv-2207.14110».mainardiWrightReal_eq_stableSubDensity`: exact bridge
+- `Papers.arxiv_2207_14110.mainardiWrightReal_eq_stableSubDensity`: exact bridge
   $\Phi_\alpha(t) = (\alpha t)^{-1} \eta_{2\alpha}(t, 1)$ to the one-sided $\alpha$-stable
   subordinator density for $0 < \alpha < 1$ and $t > 0$.
 
 ## Source correspondence
 
-* `main.tex` (Appendix A.1, lines 725–755, `\label{Wright}`):
+* `main.tex` (Appendix A.1, lines 725–750, Eq. (5.1)):
   `mainardiWright`, `mainardiWrightReal`, `mainardiWright_zero`, `mainardiWrightReal_zero`,
   `hasSum_mainardiWright`, `hasSum_mainardiWrightReal`, `continuous_mainardiWright`,
   `continuous_mainardiWrightReal`, `mainardiWright_eq_hankelLogPolarIntegral`, and
@@ -64,7 +64,7 @@ resolvent and integral-resolvent representations.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Nat Real Topology
@@ -401,7 +401,7 @@ noncomputable def mainardiWright (α : ℝ) (z : ℂ) : ℂ :=
 /-- Definitional unfolding of `mainardiWright`. -/
 lemma mainardiWright_def (α : ℝ) (z : ℂ) :
     mainardiWright α z =
-      ∑' n : ℕ, (-z) ^ n / ((n.factorial : ℂ) * Complex.Gamma (-α * n + 1 - α)) := rfl
+      ∑' n : ℕ, (-z) ^ n / ((n.factorial : ℂ) * Complex.Gamma (-α * n + 1 - α)) := by rfl
 
 /-- Real Mainardi–Wright function $\Phi_\alpha(x) = \mathrm{Re}\,\Phi_\alpha(x)$. -/
 noncomputable def mainardiWrightReal (α x : ℝ) : ℝ :=
@@ -409,7 +409,7 @@ noncomputable def mainardiWrightReal (α x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `mainardiWrightReal`. -/
 lemma mainardiWrightReal_def (α x : ℝ) :
-    mainardiWrightReal α x = (mainardiWright α x).re := rfl
+    mainardiWrightReal α x = (mainardiWright α x).re := by rfl
 
 /-- Origin value $\Phi_\alpha(0) = \Gamma(1 - \alpha)^{-1}$. -/
 @[simp, grind =]

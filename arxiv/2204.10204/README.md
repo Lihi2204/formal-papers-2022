@@ -1,5 +1,7 @@
 # On the Number of Squares in a Finite Word (`arXiv:2204.10204v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Srečko Brlek and Shuo Li**, *"On the number of squares in a finite word"* (`arXiv:2204.10204v2`, 2022; published in *Combinatorial Theory*, 2025, DOI: `10.5070/c65165014`).
 
 ## Formalization Notes

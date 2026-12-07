@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Barber, Neil I. Gillespie, J. M.
-   Taylor, "Post-selection-free preparation of high-quality physical qubits", arXiv:2209.05391v2,
+   Taylor, "Post-selection-free preparation of high-quality physical qubits", arXiv:2209.05391v3,
    https://arxiv.org/abs/2209.05391v2, DOI: https://doi.org/10.22331/q-2023-05-04-994. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

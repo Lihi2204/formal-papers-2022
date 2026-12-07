@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph E. Avron, Ari M. Turner, "Homotopy
-   of periodic two by two matrices", arXiv:2212.07529 (v1), https://arxiv.org/abs/2212.07529.
+   of periodic two by two matrices", arXiv:2212.07529 (v3), https://arxiv.org/abs/2212.07529.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.LinearCombination
 # Winding-Number Homotopy Classifications
 
 This module establishes the homotopy classifications for the four planar winding symmetry classes
-of Avron and Turner's *Homotopy of periodic two by two matrices* (`arXiv:2212.07529v1`):
+of Avron and Turner's *Homotopy of periodic two by two matrices* (`arXiv:2212.07529v3`):
 
 - **Planar circle projection**: gapped Bloch loops with `z_k = 0` project onto `Circle` with
   homotopy-invariant `circleDegree` (`planarBlochCircle`, `planarCircleMap`, `planarWinding`).

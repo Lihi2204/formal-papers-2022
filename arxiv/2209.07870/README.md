@@ -1,5 +1,7 @@
 # A Regularization-Patching Dual Quaternion Optimization Method for Solving the Hand-Eye Calibration Problem (`arXiv:2209.07870v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhongming Chen, Chen Ling, Liqun Qi, and Hong Yan, *"A regularization-patching dual quaternion optimization method for solving the hand-eye calibration problem"* (`arXiv:2209.07870v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

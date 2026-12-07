@@ -19,7 +19,7 @@ public import PaperLib.Optimization.VariationalAnalysis.MinConvexProx
 
 Formalizes Sections 3 and 4 of Jan Harold Alcantara and Ching-pei Lee, *Global convergence and
 acceleration of projection methods for feasibility problems involving union convex sets*
-(`arXiv:2202.10052v1`, `pm-lcp.tex`, lines 1427–2058), under
+(`arXiv:2202.10052v4`, `pm-lcp.tex`, lines 1427–2058), under
 standard Lean axioms.
 
 ## Main declarations
@@ -70,7 +70,7 @@ standard Lean axioms.
 
 ## Source notes
 
-In Definition  and Theorem  (`arXiv:2202.10052v1`,
+In Definition  and Theorem  (`arXiv:2202.10052v4`,
 `pm-lcp.tex` lines 1609–1737), continuity of $V$ on its effective domain $\mathrm{dom}(V)$ without
 closedness of $\mathrm{dom}(V)$ (or lower semicontinuity of $V$) does not prevent an accumulation
 point $w^* \notin \mathrm{dom}(V)$ from failing to belong to $\mathrm{Fix}(T)$, witnessed on
@@ -207,7 +207,7 @@ theorem bounded_and_exists_fixedPoint_cluster_of_coercive {E : Type*} [NormedAdd
   exact ⟨hbdd, wStar, hwStar_cl,
     accelFixedPtSeq_cluster_mem_fixedPoints_of_isClosed_dom hT hV hdom hacc hw0 hwStar_cl⟩
 
-/-- **Counterexample for literal Definition 4.1 + Theorem 4.2** (`arXiv:2202.10052v1`,
+/-- **Counterexample for literal Definition 4.1 + Theorem 4.2** (`arXiv:2202.10052v4`,
 `pm-lcp.tex` lines 1609–1737): without closedness of $\mathrm{dom}(V)$ (or lower semicontinuity
 of $V$), there exist a union upper semicontinuous operator $T$ on $\mathbb{R}^2$, a Lyapunov
 function $V$ satisfying literal Definition 4.1, and a fixed-point sequence $(w_k)$ with

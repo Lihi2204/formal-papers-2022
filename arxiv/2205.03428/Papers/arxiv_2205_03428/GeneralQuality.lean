@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Papers.arxiv_2205_03428.GeneralFlavor
 # General `ν ≥ 3` Composite Axion Quality Protection and Table 3 Models
 
 Formalizes the remainder of Section 5.2 (`\label{eq:n3si}`–`\label{eq:clm2}`, lines 683–761) of
-Podo and Revello (`arXiv:2205.03428v1`), under standard Lean axioms:
+Podo and Revello (`arXiv:2205.03428v3`), under standard Lean axioms:
 
 1. **Universal single-insertion system & corrected Bézout parametrization**
    (`\label{eq:general_system_kappa}`, `\label{eq:gs1}`–`\label{eq:gs2}`):

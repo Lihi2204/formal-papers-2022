@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natalia L. Oliveira, Jing Lei, Ryan J.
    Tibshirani, "Unbiased Test Error Estimation in the Poisson Means Problem via Coupled
-   Bootstrap Techniques", arXiv:2212.01943 (v1), https://arxiv.org/abs/2212.01943. Original
+   Bootstrap Techniques", arXiv:2212.01943 (v3), https://arxiv.org/abs/2212.01943. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 # Statement Discrepancy Counterexamples and Non-Vacuity Witnesses
 
 Counterexamples on genuine Poisson and Bregman carriers for statement discrepancies identified in
-`arXiv:2212.01943v1` (`three_point_literal_counterexample`,
+`arXiv:2212.01943v3` (`three_point_literal_counterexample`,
 `cbEstimator_negEntropyPotential_literal_counterexample`, `ueEstimatorLit_ne_ueEstimator_nonSep`,
 `ue_bregman_insufficient_integrability_exp_sq`,
 `ue_bregman_insufficient_integrability_exp_linear`, `cb_bias_insufficient_second_moment`,

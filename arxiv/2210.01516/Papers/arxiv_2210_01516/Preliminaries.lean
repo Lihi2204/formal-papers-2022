@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Małgorzata Łazęcka, Bartosz Kołodziejek,
    Jan Mielniczuk, "Analysis of Conditional Randomisation and Permutation schemes with
-   application to conditional independence testing", arXiv:2210.01516 (v1),
+   application to conditional independence testing", arXiv:2210.01516 (v2),
    https://arxiv.org/abs/2210.01516. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 This module develops, under standard Lean axioms, the discrete triple probability mass function
 API, marginals, conditional probabilities, conditional-independence projections, and linear
-shrinkage mixtures for Section 2, Section 4, and Section 5 of `arXiv:2210.01516v1`.
+shrinkage mixtures for Section 2, Section 4, and Section 5 of `arXiv:2210.01516v2`.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ shrinkage mixtures for Section 2, Section 4, and Section 5 of `arXiv:2210.01516v
 
 ## Source correspondence
 
-In `arXiv.tex` (`arXiv:2210.01516v1`):
+In `arXiv.tex` (`arXiv:2210.01516v2`):
 * Section 2 `\label{prelims}` (lines 146–168): `jointProb`, `marginalXZ`, `marginalYZ`,
   `marginalZ`, `condProbXYGivenZ`, `condProbXGivenZ`, `condProbYGivenZ`, `condPMFXGivenZ`,
   `jointProbVec`, `IsCondIndepPMF`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hugo Paquet, "Bi-invariance for Uniform
-   Strategies on Event Structures", arXiv:2212.07976 (v1), https://arxiv.org/abs/2212.07976,
+   Strategies on Event Structures", arXiv:2212.07976 (v4), https://arxiv.org/abs/2212.07976,
    DOI: https://doi.org/10.46298/entics.10498. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ public import Mathlib.Logic.Equiv.Set
 This module formalizes event structures with polarity, their configurations, morphisms,
 automorphisms, positive and negative symmetries, and core constructions (`dual`, `empty`, `par`,
 `bang`) from Hugo Paquet, "Bi-invariance for Uniform Strategies on Event Structures"
-(`arXiv:2212.07976v1`).
+(`arXiv:2212.07976v4`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ automorphisms, positive and negative symmetries, and core constructions (`dual`,
 
 ## Source correspondence
 
-References `fscd.tex` (`arXiv:2212.07976v1`):
+References `fscd.tex` (`arXiv:2212.07976v4`):
 - `§1.2` (concurrent games): `Polarity`, `EventStructure`, `Config`, `EventStructure.Hom`.
 - `§2.1` (positive and negative automorphisms, two-copy swap game): `FixesConfig`, `IsNegAut`,
   `IsPosAut`, `IsNegAction`, `IsPosAction`, `swapES`, `swapAut`, `isNegAut_swapAut`,

@@ -35,7 +35,7 @@ top of `Papers.«arxiv-2212.07561».PlanarBase` and `PaperLib.Analysis.PlanarHam
 
 ## Main declarations
 
-* **Sign-changing periodic family** (`k : ℕ`, `1 < k`, `Odd k`, `0 < B`, `\label{persol}`):
+* **Sign-changing periodic family** (`k : ℕ`, `1 < k`, `Odd k`, `0 < B`, Section 2, line 239):
   `signChangingAmplitude`, `signChangingPeriodMap`, `signChangingPeriodicProfile`,
   `hasDerivAt_signChangingAmplitude`, even/half-period/odd-translate properties, zero mean
   (`integral_signChangingPeriodicProfile_eq_zero`), quadrature period formula
@@ -56,8 +56,9 @@ top of `Papers.«arxiv-2212.07561».PlanarBase` and `PaperLib.Analysis.PlanarHam
 ## Source correspondence
 
 * `monot-per-map3-ip.tex`, Section 2 (lines 204–249):
-  `\label{persol}`, negative homoclinic lobe and negative periodic orbits around `(-1, 0)`
-  (`fig2.jpeg`, lines 220–229), and Section 2 sign-changing asymptotic limits (line 247).
+  Section 2 quadrature formula (line 239), negative homoclinic lobe and negative periodic orbits
+  around `(-1, 0)` (`fig2.jpeg`, lines 220–229), and Section 2 sign-changing asymptotic limits
+  (line 247).
 -/
 
 public section
@@ -385,7 +386,7 @@ theorem powerWaveEnergy_signChangingPeriodicProfile {k : ℕ} (hk1 : 1 < k) (hko
     (signChangingPeriodicProfile k B x) (deriv (signChangingPeriodicProfile k B) x)
   linarith
 
-/-- Exact quadrature period formula (`\label{persol}`) for sign-changing periodic orbits, and
+/-- Exact quadrature period formula (Section 2, line 239) for sign-changing periodic orbits, and
 min/max `-b₂` and `b₂` on `[0, L]`. -/
 theorem signChangingPeriodMap_eq_integral_and_min_max {k : ℕ} (hk1 : 1 < k) (hkodd : Odd k)
     {B : ℝ} (hB : 0 < B) :
@@ -826,7 +827,7 @@ theorem isLeastPosPeriod_negPeriodicProfile {k : ℕ} (hk1 : 1 < k) {B : ℝ}
   rw [negPeriodicProfile_def]
   exact (isLeastPosPeriod_posPeriodicProfile (by exact_mod_cast hk1) hB).neg
 
-/-- Exact quadrature period formula (`\label{persol}`) and min/max turning points `-b₂` and `-b₁`
+/-- Exact quadrature period formula (Section 2, line 239) and min/max turning points `-b₂`, `-b₁`
 over `[0, L]` for `negPeriodicProfile k B`. -/
 theorem negPeriodic_quadrature_and_min_max {k : ℕ} (hk1 : 1 < k) (hkodd : Odd k) {B : ℝ}
     (hB : B ∈ Set.Ioo (powerWaveMinEnergy (k : ℝ)) 0) :

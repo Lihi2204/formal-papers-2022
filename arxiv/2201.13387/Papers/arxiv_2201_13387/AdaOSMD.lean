@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boxin Zhao, Boxiang Lyu, Mladen Kolar,
-   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v1),
+   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v3),
    https://arxiv.org/abs/2201.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes the `AdaOSMD` adaptive importance-sampling meta-algorithm and its
 capped-simplex entropic mirror-descent subproblem solver from Section 2 of Boxin Zhao,
 Boxiang Lyu, and Mladen Kolar, *L-SVRG and L-Katyusha with Adaptive Sampling*
-(`arXiv:2201.13387v1`). All declarations are proved under standard Lean axioms.
+(`arXiv:2201.13387v3`). All declarations are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Boxiang Lyu, and Mladen Kolar, *L-SVRG and L-Katyusha with Adaptive Sampling*
 
 * Section 2 (`sec:lsvrg-lkatyusha-as`): `eq:expert-rates-set`, `eq:expert-rates-set-length`,
   `alg:adap-OMSD-sampler-meta` (`eq:sampling-loss-estimate`, `eq:sampling-loss-gradient-estimate`,
-  `alg-step:solve-mirror-descent`), and `alg:OMSD-sampler-solver` in `arXiv:2201.13387v1`.
+  `alg-step:solve-mirror-descent`), and `alg:OMSD-sampler-solver` in `arXiv:2201.13387v3`.
 
 ## Formalization Notes
 

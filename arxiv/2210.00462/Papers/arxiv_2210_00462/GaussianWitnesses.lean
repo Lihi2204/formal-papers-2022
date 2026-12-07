@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,13 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Probability.CDF
+public import Mathlib.Probability.Distributions.Gaussian.Real
 public import PaperLib.NumericalAnalysis.Approximation.Kernel
 public import PaperLib.NumericalAnalysis.ScatteredData.PowerFunctionBound
 public import Papers.arxiv_2210_00462.Defs
-public import TauCeti.Probability.Distributions.Gaussian.Basic
-public import TauCeti.Probability.Distributions.Gaussian.Cdf
-public import TauCeti.Probability.Distributions.Gaussian.Density
-public import TauCeti.Probability.Distributions.Gaussian.Moments
+
+import TauCeti.Probability.Distributions.Gaussian.Basic
+import TauCeti.Probability.Distributions.Gaussian.Cdf
+import TauCeti.Probability.Distributions.Gaussian.Density
+import TauCeti.Probability.Distributions.Gaussian.Moments
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -31,7 +34,7 @@ import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 # Gaussian Witnesses for Assumption 2 and 1D Stein Functional Inequalities
 
 Concrete non-vacuity witnesses for the assumptions in *Improved Stein Variational Gradient Descent
-with Importance Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik):
+with Importance Weights* (`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik):
 
 1. **1D Gaussian densities** on `EuclideanSpace ℝ (Fin 1)` (`gaussian1D`, `stdGaussian1D`,
    `stdGaussianCDF1D`), verifying `IsSmoothProbDensity`, `TauCeti.HasFiniteMoment 2`, and exact
@@ -46,9 +49,9 @@ with Importance Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik)
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:204-216`, `283-290`, `390-396`: Assumption 2 (`\label{asp:2}`) for
-  RBF kernels and concrete verification of Stein-LSI (`\label{eq:sli}`) and Stein Poincaré
-  (`\label{eq:spi}`) in 1D.
+* `iclr2023_conference.tex:204-216`, `283-290`, `390-396`: Assumption 2 for RBF kernels and
+  concrete verification of Stein-LSI (Definition 3 / Eq. (11)) and Stein Poincaré (Definition 5 /
+  Eq. (16)) in 1D.
 -/
 
 public section

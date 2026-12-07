@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ Formalization of the Buckley–Leverett saturation eigenpair, chemical character
 reduced `m × m` chemical generalized eigenvalue problem `(𝒜 + 𝒜₁) - Λ (ℬ + ℬ₁)`, stationary rock
 adsorption decoupling, and bidirectional right/left eigenvector reconstruction from Sections 3 and
 4.1 of A. C. Alvarez, J. Bruining, and
-D. Marchesin, *Nonlinear wave interactions in geochemical modeling* (`arXiv:2207.05625v1`), proved
+D. Marchesin, *Nonlinear wave interactions in geochemical modeling* (`arXiv:2207.05625v2`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -58,8 +58,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- Proposition , `\eqref{lambdasa}`, `\eqref{eig2a}`, `\eqref{eigeqs2}`,
-  `\eqref{eiget1}`, `\eqref{eigeqs2a}`, and `\eqref{ueq1}`–`\eqref{eiget1a2}`
+- Proposition 1, Eqs. (17)–(21), and Eqs. (34)–(47)
   (`Surfacecomplexx1.tex`, lines 292–325, 443–565): `saturationSpeed`, `saturationEigenvector`,
   `pencilMatrix_mulVec_saturationEigenvector`, `chemicalSpeed`, `xi2_chemicalSpeed`,
   `xi3_chemicalSpeed`, `chemMatA`, `chemMatB`, `chemMatA1`, `chemMatB1`,
@@ -70,7 +69,7 @@ under standard Lean axioms.
   `pencilMatrix_chemicalSpeed_mulVec_rightLiftMatrix_eq_zero`,
   `pencilMatrix_mulVec_eq_zero_iff_eq_rightLiftMatrix`, `leftLiftRow`,
   `leftLiftRow_vecMul_pencilMatrix_eq_zero_iff`.
-- Corollary  (`Surfacecomplexx1.tex`, lines 596–601):
+- Corollary 3 (`Surfacecomplexx1.tex`, lines 596–601):
   `elimPi_eq_zero_of_fderiv_eq_zero`, `elimTau_eq_zero_of_fderiv_eq_zero`,
   `chemMatA1_eq_zero_of_fderiv_eq_zero`, `chemMatB1_eq_zero_of_fderiv_eq_zero`,
   `chemPencil_eq_of_fderiv_eq_zero`,
@@ -78,14 +77,14 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- `\eqref{ueq1n}` (`Surfacecomplexx1.tex`, line 460) drops `φ` from `φ λ_{Λ_i} (1 - s)` in the
-  intermediate step; `\eqref{sd1}`–`\eqref{sd2}` (lines 480–493) omit the porosity factor `φ` and
-  swap `ϑ` and `ς`, while `\eqref{sd4}` (lines 501–505) writes `-(-1 / (s - f)) τ_{i, j}` with a
+- Eq. (35) (`Surfacecomplexx1.tex`, line 460) drops `φ` from `φ λ_{Λ_i} (1 - s)` in the
+  intermediate step; Eqs. (36)–(37) (lines 480–493) omit the porosity factor `φ` and
+  swap `ϑ` and `ς`, while Eq. (39) (lines 501–505) writes `-(-1 / (s - f)) τ_{i, j}` with a
   double minus sign; `chemMatA`, `chemMatB`, `chemMatA1`, and `chemMatB1` restore the exact signs
   and `φ` factor so `reducedBlockMatrix_chemicalSpeed` holds identically.
-- `\eqref{eigeqs2a}` (lines 318–323) states the left eigenvectors of `A - λ B` as `(0, l_{v_i}, 0)`
+- Eq. (21) (lines 318–323) states the left eigenvectors of `A - λ B` as `(0, l_{v_i}, 0)`
   without pulling back across the row-elimination matrices `E₂ E₁`, and
-  `\eqref{eiget1a}`–`\eqref{eiget1a2}` (lines 532–559) omit the Step-1 pivot `ν_{n+1}` in the last
+  Eqs. (42)–(47) (lines 532–559) omit the Step-1 pivot `ν_{n+1}` in the last
   denominator and swap `a_j` and `b_j` between rows `1` and `n + 1`; `leftLiftRow` and
   `rightLiftMatrix` provide the exact left and right lifts, with counterexamples in
   `LinearDegeneracy.lean`.

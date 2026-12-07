@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yannis Voet, Espen Sande, Annalisa Buffa,
    "A mathematical theory for mass lumping and its generalization with applications to
-   isogeometric analysis", arXiv:2212.03614 (v1), https://arxiv.org/abs/2212.03614, DOI:
+   isogeometric analysis", arXiv:2212.03614 (v4), https://arxiv.org/abs/2212.03614, DOI:
    https://doi.org/10.1016/j.cma.2023.116033. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -67,7 +67,7 @@ vector-PDE preconditioners `I_d \otimes P_S` and `P_S \otimes I_d`, and a `Fin 2
 
 ## Source correspondence
 
-Corresponds to `Article.tex` (`arXiv:2212.03614v1`), Section 3.4:
+Corresponds to `Article.tex` (`arXiv:2212.03614v4`), Section 3.4:
 - `\label{def:preconditioners_Pij}`: `lumpedPrecond2D`, `lumpedPrecond2D_of_le`.
 - `\label{th:family_lumped_mass_prec_ext}`: `pencilSpectrum_lumpedPrecond2D_subset_Ioc`,
   `pencilEigenvalues_lumpedPrecond2D_mono`, `pencilEigenvalues_last_lumpedPrecond2D_eq_one`,

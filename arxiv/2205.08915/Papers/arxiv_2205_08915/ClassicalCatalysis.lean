@@ -44,7 +44,7 @@ This module formalizes:
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Lines 201–210 (`\label{thm:classical}` classical catalytic shift construction and permutation
   matrix formulation): `exists_catalyst_perm_of_piMarginal_majorizes`,

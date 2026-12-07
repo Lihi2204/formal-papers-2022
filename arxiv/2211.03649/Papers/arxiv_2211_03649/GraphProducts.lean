@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Charpenay, Maël le Treust, Aline
    Roumy, "Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information",
-   arXiv:2211.03649 (v1), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
+   arXiv:2211.03649 (v2), https://arxiv.org/abs/2211.03649. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Probabilistic AND/OR Graph Products and Restricted-Inputs Characteristic Power
 
 Section 4 (`\label{def:ORAND}` and the restricted-inputs source coding connection) of
-Charpenay–le Treust–Roumy (`arXiv:2211.03649v1`): probabilistic AND and OR products and $n$-fold
+Charpenay–le Treust–Roumy (`arXiv:2211.03649v2`): probabilistic AND and OR products and $n$-fold
 AND and OR powers on canonical `SimpleGraph` carriers (`SimpleGraph.strongProd`,
 `SimpleGraph.strongPow`, `SimpleGraph.orProd`, `SimpleGraph.orPow`) equipped with product `PMF`s,
 together with the probabilistic graph isomorphism
@@ -45,7 +45,7 @@ coding setting ($f(X, Y) = X$ with no encoder side information).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2211.03649v1`), Section 4:
+Corresponds to `main.tex` (`arXiv:2211.03649v2`), Section 4:
 - `\label{def:ORAND}` (lines 303–311): `strongProd_adj_selfAdj_iff`, `orProd_adj_distinct_iff`,
   `strongProd_comm_isProbIso`, `orProd_comm_isProbIso`, `strongPow_one_isProbIso`,
   `strongPow_succ_isProbIso`, `orPow_one_isProbIso`, `orPow_succ_isProbIso`,

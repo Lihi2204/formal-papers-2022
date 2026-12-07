@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to
-relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v1),
+relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v2),
 https://arxiv.org/abs/2203.08747. Original paper copyright (c) 2022 Yuanyang Hu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -58,7 +58,7 @@ proving:
 
 ## Source correspondence
 
-Formalizes Section 2 of `arXiv:2203.08747v1`:
+Formalizes Section 2 of `arXiv:2203.08747v2`:
 - Eq. (2.6) and Theorem 2.5 (`main.tex:193-202`);
 - Proposition 2.6 (maximality, `main.tex:205-221`; formalized for Eq. (2.6), matching the proof);
 - Proposition 2.7 (monotonicity in $\lambda$, `main.tex:225-237`);

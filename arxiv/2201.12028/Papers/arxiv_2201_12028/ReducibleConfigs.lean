@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import PaperLib.Combinatorics.RibbonGraph.RotationMap.Planar
 # Minimal Counterexample, Reducible Configurations, and Face/Vertex Taxonomy
 
 Formalization of the minimal counterexample setup, Lemma 4.2,
-Corollary 4.3 (, configurations `(a)–(g)`), Lemma 4.4, and the planar `4`-face / `4`-vertex taxonomy
+Corollary 4.3 (configurations `(a)–(g)`), Lemma 4.4, and the planar `4`-face / `4`-vertex taxonomy
 (light `4`-faces, strong/normal/weak/very weak `4`-vertices, and special `5`-faces) of Zhou–Zhu,
 proved under standard Lean axioms.
 
@@ -51,7 +51,7 @@ proved under standard Lean axioms.
 
 Corresponds to `2021-10-16.tex`:
 * Minimal counterexample and Lemma 4.2: lines 659–681.
-* Corollary 4.3 (, `(a)–(g)`): lines 687–701 and `reducible.png`.
+* Corollary 4.3 (`(a)–(g)`): lines 687–701 and `reducible.png`.
 * Lemma 4.4 and taxonomy: lines 705–725.
 
 ## Formalization Notes

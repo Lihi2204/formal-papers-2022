@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,10 +23,10 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 Harmonic steady-state regulation and unconditional proof of `SolvesRORP`
 (`generalObserver_robustRegulation`, `generalObserverController_solvesRORP`, Parts (b) and (c) of
-Theorem 3.2 in Paunonen and Humaloja 2022, `arXiv:2203.09871v1`).
+Theorem 3.2 in Paunonen and Humaloja 2022, `arXiv:2203.09871v2`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -515,23 +515,25 @@ private theorem unforced_closedLoop_output_expWeightedL2
       (Real.exp_lt_one_iff.mpr hω')).mul_left K_unit
   exact Summable.of_nonneg_of_le (fun n ↦ integral_nonneg fun _ ↦ norm_nonneg _) hslice_le hgeom
 
-/-- **Parts (b) & (c) — Robust output regulation for any exponentially stable closed loop**:
-if `(i s ω_k I - G_1) z_0 = G_2 e_0 → e_0 = 0` (`s^2 = 1`) and `G2` admits a bounded left inverse
-`G2_inv`, then for *any* plant `plant'` and closed-loop system `cl'` with `IsExponentiallyStable
-cl'.semigroup`, all sinusoidal reference and disturbance trajectories achieve
-`MemExpWeightedL2 α_tilde (fun t ↦ y t - y_ref t)`. -/
-theorem generalObserver_robustRegulation {q : ℕ}
+/-- **Parts (b) & (c) — Robust output regulation for `generalObserverController` with
+arbitrary bounded output operator `K_out`**: since only the controller internal dynamics
+`(G1, G2, K)` enter the internal model ODE and closed-loop stability, replacing the nominal
+output gain by any `K_out` preserves output regulation whenever the resulting closed loop is
+exponentially stable (used for Subsection 4.3 gain perturbations and finite-rank truncations). -/
+theorem generalObserver_withOutputOp_robustRegulation {q : ℕ}
     {sys : RegularLinearSystem X U Y}
     (stab : FeedbackStabilizable sys)
     (ω : ExosystemFrequencies q)
     (G1 : Z0 →L[ℂ] Z0) (G2 : Y →L[ℂ] Z0) (G2_inv : Z0 →L[ℂ] Y)
     (hG2_inv : ∀ e : Y, G2_inv (G2 e) = e)
     (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U)
+    (K_out : GeneralObserverSpace Z0 X →L[ℂ] U)
     (h_im : ∀ (k : Fin (q + 1)) (s : ℝ), s ^ 2 = 1 →
       ∀ (z0 : Z0) (e0 : Y),
         (((s * ω.freq k : ℝ) : ℂ) * Complex.I) • z0 - G1 z0 = G2 e0 → e0 = 0)
     (plant' : PlantWithDisturbance X U U_d Y)
-    (cl' : ClosedLoopRegulationSystem plant' (generalObserverController stab G1 G2 K1 K2))
+    (cl' : ClosedLoopRegulationSystem plant'
+      { generalObserverController stab G1 G2 K1 K2 with outputOp := K_out })
     (hstab' : IsExponentiallyStable cl'.semigroup) :
     ∃ α_tilde : ℝ, 0 < α_tilde ∧
       ∀ (x0 : X) (z0 : GeneralObserverSpace Z0 X)
@@ -541,11 +543,13 @@ theorem generalObserver_robustRegulation {q : ℕ}
         let w_dist := sinusoidalSignal ω b φ
         ∀ (x : ℝ → X) (z : ℝ → GeneralObserverSpace Z0 X) (y : ℝ → Y),
           plant'.IsPlantTrajectory x0
-            (fun t ↦ (generalObserverController stab G1 G2 K1 K2).outputOp (z t)) w_dist x y →
-          (generalObserverController stab G1 G2 K1 K2).IsControllerTrajectory z0
+            (fun t ↦ ({ generalObserverController stab G1 G2 K1 K2 with
+              outputOp := K_out }).outputOp (z t)) w_dist x y →
+          ({ generalObserverController stab G1 G2 K1 K2 with
+              outputOp := K_out }).IsControllerTrajectory z0
             (fun t ↦ y t - y_ref t) z →
           MemExpWeightedL2 α_tilde (fun t ↦ y t - y_ref t) := by
-  let ctrl := generalObserverController stab G1 G2 K1 K2
+  let ctrl := { generalObserverController stab G1 G2 K1 K2 with outputOp := K_out }
   obtain ⟨M', ω', hM'_ge, hω'_neg, hb'⟩ := hstab'
   -- Step 1: Single complex-exponential steady state at frequency `ν = s * ω.freq k` (`s^2 = 1`):
   have hharmonic : ∀ (k : Fin (q + 1)) (s_sgn : ℝ), s_sgn ^ 2 = 1 →
@@ -789,7 +793,8 @@ theorem generalObserver_robustRegulation {q : ℕ}
       ∑ k : Fin (q + 1),
         Complex.exp ((((-1 * ω.freq k : ℝ) : ℂ) * Complex.I) * (t : ℂ)) • d_neg k) = w_dist := by
     funext t
-    dsimp only [w_dist, sinusoidalSignal_def, d_pos, d_neg]
+    dsimp only [w_dist, d_pos, d_neg]
+    simp only [sinusoidalSignal_def]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [real_cos_smul_eq_half_exp (ω.freq k) t (φ k) (b k)]
@@ -799,7 +804,8 @@ theorem generalObserver_robustRegulation {q : ℕ}
       ∑ k : Fin (q + 1),
         Complex.exp ((((-1 * ω.freq k : ℝ) : ℂ) * Complex.I) * (t : ℂ)) • r_neg k) = y_ref := by
     funext t
-    dsimp only [y_ref, sinusoidalSignal_def, r_pos, r_neg]
+    dsimp only [y_ref, r_pos, r_neg]
+    simp only [sinusoidalSignal_def]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [real_cos_smul_eq_half_exp (ω.freq k) t (θ k) (a k)]
@@ -826,6 +832,65 @@ theorem generalObserver_robustRegulation {q : ℕ}
   filter_upwards [hy_ss_ae] with t ht
   dsimp only [y_ss] at ht ⊢
   rw [ht]
+
+/-- **Parts (b) & (c) — Robust output regulation for any exponentially stable closed loop**:
+if `(i s ω_k I - G_1) z_0 = G_2 e_0 → e_0 = 0` (`s^2 = 1`) and `G2` admits a bounded left inverse
+`G2_inv`, then for *any* plant `plant'` and closed-loop system `clPert` with `IsExponentiallyStable
+clPert.semigroup`, all sinusoidal reference and disturbance trajectories achieve
+`MemExpWeightedL2 α_tilde (fun t ↦ y t - y_ref t)`. -/
+theorem generalObserver_robustRegulation {q : ℕ}
+    {sys : RegularLinearSystem X U Y}
+    (stab : FeedbackStabilizable sys)
+    (ω : ExosystemFrequencies q)
+    (G1 : Z0 →L[ℂ] Z0) (G2 : Y →L[ℂ] Z0) (G2_inv : Z0 →L[ℂ] Y)
+    (hG2_inv : ∀ e : Y, G2_inv (G2 e) = e)
+    (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U)
+    (h_im : ∀ (k : Fin (q + 1)) (s : ℝ), s ^ 2 = 1 →
+      ∀ (z0 : Z0) (e0 : Y),
+        (((s * ω.freq k : ℝ) : ℂ) * Complex.I) • z0 - G1 z0 = G2 e0 → e0 = 0)
+    (plant' : PlantWithDisturbance X U U_d Y)
+    (clPert : ClosedLoopRegulationSystem plant' (generalObserverController stab G1 G2 K1 K2))
+    (hstab' : IsExponentiallyStable clPert.semigroup) :
+    ∃ α_tilde : ℝ, 0 < α_tilde ∧
+      ∀ (x0 : X) (z0 : GeneralObserverSpace Z0 X)
+        (a : Fin (q + 1) → Y) (b : Fin (q + 1) → U_d)
+        (θ φ : Fin (q + 1) → ℝ),
+        let y_ref := sinusoidalSignal ω a θ
+        let w_dist := sinusoidalSignal ω b φ
+        ∀ (x : ℝ → X) (z : ℝ → GeneralObserverSpace Z0 X) (y : ℝ → Y),
+          plant'.IsPlantTrajectory x0
+            (fun t ↦ (generalObserverController stab G1 G2 K1 K2).outputOp (z t)) w_dist x y →
+          (generalObserverController stab G1 G2 K1 K2).IsControllerTrajectory z0
+            (fun t ↦ y t - y_ref t) z →
+          MemExpWeightedL2 α_tilde (fun t ↦ y t - y_ref t) :=
+  generalObserver_withOutputOp_robustRegulation stab ω G1 G2 G2_inv hG2_inv K1 K2
+    (generalObserverController stab G1 G2 K1 K2).outputOp h_im plant' clPert hstab'
+
+/-- **Full Solution of the Robust Output Regulation Problem (`SolvesRORP`)** for
+`generalObserverController` with arbitrary output operator `K_out`, given closed-loop exponential
+stability. -/
+theorem generalObserver_withOutputOp_solvesRORP {q : ℕ}
+    (plant : PlantWithDisturbance X U U_d Y)
+    (stab : FeedbackStabilizable plant.toRegularLinearSystem)
+    (ω : ExosystemFrequencies q)
+    (G1 : Z0 →L[ℂ] Z0) (G2 : Y →L[ℂ] Z0) (G2_inv : Z0 →L[ℂ] Y)
+    (hG2_inv : ∀ e : Y, G2_inv (G2 e) = e)
+    (K1 : Z0 →L[ℂ] U) (K2 : X →L[ℂ] U)
+    (K_out : GeneralObserverSpace Z0 X →L[ℂ] U)
+    (h_im : ∀ (k : Fin (q + 1)) (s : ℝ), s ^ 2 = 1 →
+      ∀ (z0 : Z0) (e0 : Y),
+        (((s * ω.freq k : ℝ) : ℂ) * Complex.I) • z0 - G1 z0 = G2 e0 → e0 = 0)
+    (cl : ClosedLoopRegulationSystem plant
+      { generalObserverController stab G1 G2 K1 K2 with outputOp := K_out })
+    (hstab_cl : IsExponentiallyStable cl.semigroup) :
+    SolvesRORP plant
+      { generalObserverController stab G1 G2 K1 K2 with outputOp := K_out } cl ω :=
+  ⟨hstab_cl,
+    generalObserver_withOutputOp_robustRegulation stab ω G1 G2 G2_inv hG2_inv K1 K2 K_out
+      h_im plant cl hstab_cl,
+    fun plant' cl' hstab' ↦
+      generalObserver_withOutputOp_robustRegulation stab ω G1 G2 G2_inv hG2_inv K1 K2 K_out
+        h_im plant' cl' hstab'⟩
 
 /-- **Full Solution of the Robust Output Regulation Problem (`SolvesRORP`)** for
 `generalObserverController` (`Theorem 3.2`). -/

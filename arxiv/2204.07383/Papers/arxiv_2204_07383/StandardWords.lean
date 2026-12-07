@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Chistov, Ruslan Magdiev, "Geodesic
-   words in central extension of the Klein bottle group", arXiv:2204.07383 (v1),
+   words in central extension of the Klein bottle group", arXiv:2204.07383 (v2),
    https://arxiv.org/abs/2204.07383. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module establishes the closed-form word-length formula, parity-column decom
 geodesic words, standard geodesic languages, cyclic-shift characterization of central-fiber
 geodesics, absence of dead-end elements, and geodesic continuation classification for the central
 extension $cK$ (`CentralKleinGroup`) of the Klein bottle group studied by Oleg Chistov and Ruslan
-Magdiev (`arXiv:2204.07383v1`), formalized unconditionally under standard Lean axioms.
+Magdiev (`arXiv:2204.07383v2`), formalized unconditionally under standard Lean axioms.
 
 ## Main declarations
 

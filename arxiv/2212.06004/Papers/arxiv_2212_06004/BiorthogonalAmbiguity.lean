@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabet Edvardsson, J Lukas K König,
-   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v1),
+   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v2),
    https://arxiv.org/abs/2212.06004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2212_06004.Defs
 
 /-!
-# Biorthogonal Inner Product, Rescaling Ambiguity, and Eigenstate Invariance (`arXiv:2212.06004v1`)
+# Biorthogonal Inner Product, Rescaling Ambiguity, and Eigenstate Invariance (`arXiv:2212.06004v2`)
 
 Formalization of Sections 2.1, 2.2 (general rescaling ambiguity and two-level separation witness),
-and 2.3 of *Biorthogonal Renormalization* (`arXiv:2212.06004v1`):
+and 2.3 of *Biorthogonal Renormalization* (`arXiv:2212.06004v2`):
 * Coordinate formula, positive definiteness, `MetricAmended` Hilbert space realization,
   transition probabilities in `[0, 1]`, rank-one expansion, and equivalence of biorthogonal
   Hermiticity, `G`-self-adjointness, `MetricAmended.conjIota` self-adjointness, and real
@@ -28,7 +28,7 @@ and 2.3 of *Biorthogonal Renormalization* (`arXiv:2212.06004v1`):
 
 ## Source correspondence
 
-Cites `main-IOP.tex` (`arXiv:2212.06004v1`):
+Cites `main-IOP.tex` (`arXiv:2212.06004v2`):
 * `\label{sec:boip}` (L123–160, `\label{eq:alphadef}`–`\label{eq:EVBO}`): Section 1.
 * `\label{sec:compham}` (L162–207, `\label{eq:secondip}`–`\label{eq:second_expvalue}`): Section 2.
 * `\label{sec:expvales}` (L241–258): Section 3.

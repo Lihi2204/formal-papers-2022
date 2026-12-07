@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Ben Geloun, Sanjaye Ramgoolam,
-   "Kronecker coefficients from algebras of bi-partite ribbon graphs", arXiv:2211.02544 (v1),
+   "Kronecker coefficients from algebras of bi-partite ribbon graphs", arXiv:2211.02544 (v2),
    https://arxiv.org/abs/2211.02544, DOI: https://doi.org/10.1140/epjs/s11734-023-00850-4.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import TauCeti.GroupTheory.Perm.Partition
 
 This module formalizes the central reconnection (Hamiltonian) operators $T_k^{(i)}$ on the
 bi-partite ribbon graph algebra $\mathcal{K}(n)$ and their Hilbert-space unitary time evolution
-(`arXiv:2211.02544v1`, Section 3.3).
+(`arXiv:2211.02544v2`, Section 3.3).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tillmann Miltzow, Miloš Stojaković,
-   "Avoider-Enforcer Game is NP-hard", arXiv:2208.06687 (v1), https://arxiv.org/abs/2208.06687.
+   "Avoider-Enforcer Game is NP-hard", arXiv:2208.06687 (v2), https://arxiv.org/abs/2208.06687.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,7 +64,7 @@ and 3, and the same-box response lemma (Lemma 5, Section 3):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.06687v1`), Section 2 (subset-to-strict translation, lines 146–147;
+- `main.tex` (`arXiv:2208.06687v2`), Section 2 (subset-to-strict translation, lines 146–147;
   Lemma 2, lines 150–156; Lemma 3, lines 166–177; Observation 4, lines 196–207) and Section 3
   (Lemma 5, lines 263–274). See `README.md#formalization-notes` for notes on the reversed
   subset-inclusion direction in Lemmas 2 and 3, refuted by `counterexample_lem_GraphMonotonicity`

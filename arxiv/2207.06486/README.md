@@ -1,5 +1,7 @@
 # Distributions of Hook Lengths Divisible by Two or Three (`arXiv:2207.06486v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hannah Lang, Hamilton Wan, and Nancy Xu, *Distributions of Hook Lengths
 Divisible by Two or Three*, `arXiv:2207.06486v2` (`hooklengthdistributionsv2.tex`),
 published in *Journal of Number Theory* (2023), DOI `10.1016/j.jnt.2022.11.016`.

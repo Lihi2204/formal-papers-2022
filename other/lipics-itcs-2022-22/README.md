@@ -1,5 +1,7 @@
 # Separating the NP-Hardness of the Grothendieck Problem from the Little-Grothendieck Problem
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.ITCS.2022.22`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Vijay Bhattiprolu, Euiwoong Lee, and Madhur Tulsiani,
 *"Separating the NP-Hardness of the Grothendieck Problem from the Little-Grothendieck Problem"*
 (LIPIcs ITCS 2022), establishing unconditionally under standard Lean axioms (`propext`,

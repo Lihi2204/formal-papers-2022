@@ -1,10 +1,12 @@
 # Lean 4 Formalization of *How catastrophic can catastrophic forgetting be in linear regression?*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *How catastrophic can catastrophic forgetting be in linear regression?* by
-Itay Evron, Edward Moroshko, Rachel Ward, Nati Srebro, and Daniel Soudry (`arXiv:2205.09588v1`,
+Itay Evron, Edward Moroshko, Rachel Ward, Nati Srebro, and Daniel Soudry (`arXiv:2205.09588v2`,
 COLT 2022), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; zero
 external megatheorems). Every compiled definition, lemma, proposition, theorem, corollary, and remark
-from `arXiv:2205.09588v1` is proved inside `namespace Papers.arxiv_2205_09588`, with three source
+from `arXiv:2205.09588v2` is proved inside `namespace Papers.arxiv_2205_09588`, with three source
 statement discrepancies documented and repaired (alongside standard-Lean-axiom counterexamples) in
 `## Formalization Notes`.
 
@@ -12,7 +14,7 @@ statement discrepancies documented and repaired (alongside standard-Lean-axiom c
 
 The notes below record discrepancies encountered while formalizing *How catastrophic can
 catastrophic forgetting be in linear regression?* by Itay Evron, Edward Moroshko, Rachel Ward,
-Nati Srebro, and Daniel Soudry (`arXiv:2205.09588v1`). All counterexamples and amended statements
+Nati Srebro, and Daniel Soudry (`arXiv:2205.09588v2`). All counterexamples and amended statements
 below are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Vector vs. Operator-Norm Supremum in Eq. (`eq:forgetting-projection`)
@@ -93,7 +95,7 @@ below are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.cho
 - **Title**: *How catastrophic can catastrophic forgetting be in linear regression?*
 - **Author(s)**: Itay Evron, Edward Moroshko, Rachel Ward, Nati Srebro, Daniel Soudry
 - **Copyright**: Copyright © 2022 Itay Evron, Edward Moroshko, Rachel Ward, Nati Srebro, Daniel Soudry (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.09588 (`arXiv:2205.09588v1`); 35th Annual Conference on Learning Theory (2022)
+- **Source**: https://arxiv.org/abs/2205.09588 (`arXiv:2205.09588v2`); 35th Annual Conference on Learning Theory (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

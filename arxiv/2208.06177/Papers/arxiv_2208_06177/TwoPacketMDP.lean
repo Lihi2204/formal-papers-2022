@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2208_06177.Defs
 /-!
 # Section IV-B 2-Packet MDP Model, Admissibility, Cost, and Reachability Primitives
 
-Section IV-B (`\label{sec_2P_control}`, `arXiv:2208.06177v1`, standard Lean axioms):
+Section IV-B (`\label{sec_2P_control}`, `arXiv:2208.06177v2`, standard Lean axioms):
 1. `TwoPacketState barΔ`: 7-tuple `(δ, e_b, e_s, E_b, E_s, Δ_b, Δ_s)`, `Fintype`, `canSend`,
    6 constructors, and `twoPacketState_cases`.
 2. `twoPacketRawKernel` (Eqs. 13a–13f), clamped `twoPacketKernel`, `IsMDPTransitionKernel`,

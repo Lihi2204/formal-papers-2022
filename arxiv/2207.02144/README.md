@@ -1,20 +1,22 @@
-# Bayesian Model Selection for Multilevel Models Using Integrated Likelihoods (`arXiv:2207.02144v1`)
+# Bayesian Model Selection for Multilevel Models Using Integrated Likelihoods (`arXiv:2207.02144v3`)
 
-Lean 4 formalization of the mathematical definitions, analytical marginalization derivations, model reparameterizations, moment identities, posterior distance formulas, and covariance positive-definiteness results in Tom Edinburgh, Ari Ercole, and Stephen J. Eglen, *Bayesian model selection for multilevel models using integrated likelihoods* (`arXiv:2207.02144v1`, 2022), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, analytical marginalization derivations, model reparameterizations, moment identities, posterior distance formulas, and covariance positive-definiteness results in Tom Edinburgh, Ari Ercole, and Stephen J. Eglen, *Bayesian model selection for multilevel models using integrated likelihoods* (`arXiv:2207.02144v3`, 2022), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Bayesian model selection for multilevel models using integrated likelihoods*
 - **Author(s)**: Tom Edinburgh, Ari Ercole, Stephen J. Eglen
 - **Copyright**: Copyright © 2022 Tom Edinburgh, Ari Ercole, Stephen J. Eglen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.02144 (`arXiv:2207.02144v1`); arXiv stat.ME (2022)
+- **Source**: https://arxiv.org/abs/2207.02144 (`arXiv:2207.02144v3`); arXiv stat.ME (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All analytical derivations and mathematical definitions across Sections 2–4 of `main.tex` (`arXiv:2207.02144v1`) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All analytical derivations and mathematical definitions across Sections 2–4 of `main.tex` (`arXiv:2207.02144v3`) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 (Methods)**: Gaussian linear model likelihood, integrated likelihood, model evidence, AIC, and Bayes factor (`§2.1`), with the prior-mean observation translation counterexample and repair; closed-form linear integrated likelihood, log integrated likelihood, and conjugate Gaussian posterior density (`§2.2`); conjugate normal-inverse-gamma posterior, conditional log integrated likelihood, joint conjugacy factorization, and closed-form log model evidence (`§2.3`); group-covariate absorption reduction from `eq:mm0` to `eq:mm1` (`§2.1`) and two-stage Gaussian marginalization (`§2.4`); and general varying-slopes-and-intercepts multilevel model marginalization (`eq:mm2`, `eq:mm2_sol`) via group-level precision and Schur-complement population precision (`§2.1`, `§2.5`).
 - **Section 3 (Simulation study)**: Prophet piecewise-linear and Fourier basis identity, Dirichlet group-weight probability measure and exact expectation (with counterexample at $J = 15$ to the printed $(j+1)/J^2$ formula), unit-interval centering of the 4-component group-varying covariates $z(t)$, symmetric positive definiteness of all simulation and prior covariance matrices ($S_1$, $\Sigma_1$, $S$, $\Sigma$, and the $4 \times 4$ tridiagonal $S_h$), inverse-gamma and normal-inverse-gamma variance expectations, sample covariance positive semidefiniteness, and posterior Mahalanobis distance identities.
@@ -24,7 +26,7 @@ Numerical outputs from Python Sequential Monte Carlo (SMC) runs in Tables 1–2 
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2207.02144v1`), two statements contain sign or normalization discrepancies that are disproved on genuine carriers and sharply repaired under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), alongside two minor notational slips:
+In `main.tex` (`arXiv:2207.02144v3`), two statements contain sign or normalization discrepancies that are disproved on genuine carriers and sharply repaired under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), alongside two minor notational slips:
 
 1. **Prior Mean Translation (`main.tex`, Section 2.1, line 54)**:
    - **Statement in source**: To eliminate a nonzero prior mean $\mu$ from the linear model $y_i = \beta^T x_i + \epsilon_i$, $\beta \sim \mathcal{N}(\mu, \Sigma)$, the text writes the data translation $y_{ij} \mapsto y_{ij}' = y_{ij} + \mu^T x_{ij}$.

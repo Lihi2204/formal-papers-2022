@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Panasenko, "On radicals of Novikov
-   algebras", arXiv:2212.13358 (v1), https://arxiv.org/abs/2212.13358, DOI:
+   algebras", arXiv:2212.13358 (v2), https://arxiv.org/abs/2212.13358, DOI:
    https://doi.org/10.1080/00927872.2023.2235420. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Shestakov–Zhang Theorems for Novikov Algebras
 
 Characteristic-free formalization of the Shestakov–Zhang results cited in Panasenko's
-"On radicals of Novikov algebras" (`arXiv:2212.13358v1`): minimal ideal dichotomy and simplicity of
+"On radicals of Novikov algebras" (`arXiv:2212.13358v2`): minimal ideal dichotomy and simplicity of
 the heart in class `ℬ`, equivalence of solvability, right-nilpotency, and nilpotency of `⊤ * ⊤`,
 solvability permanence, and equality `baerRadical F A = solvableRadical F A` in finite dimension.
 
@@ -35,7 +35,7 @@ solvability permanence, and equality `baerRadical F A = solvableRadical F A` in 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.13358v1`, `\cite{ShestZhang}` in
+- `main.tex` (`arXiv:2212.13358v2`, `\cite{ShestZhang}` in
   Introduction and Sections 3–4).
 
 ## Formalization Notes

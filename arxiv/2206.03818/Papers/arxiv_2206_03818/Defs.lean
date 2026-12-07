@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Krzysztof Burnecki,
    Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin, "Fractional Brownian motion with
    random Hurst exponent: accelerating diffusion and persistence transitions", arXiv:2206.03818
-   (v1), https://arxiv.org/abs/2206.03818v1, DOI: https://doi.org/10.1063/5.0101913. Original
+   (v1), https://arxiv.org/abs/2206.03818v2, DOI: https://doi.org/10.1063/5.0101913. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ public import Mathlib.Probability.Moments.Basic
 Core definitions and API lemmas for fractional Brownian motion (FBM), fractional Gaussian
 noise (FGN), fractional Brownian motion with random Hurst exponent (FBMRE), and the three
 Hurst exponent distributions (two-point, uniform on `[H₁, H₂]`, and beta on `(0, 1)` and
-`[H₁, H₂]`) studied in Balcerek et al. (`arXiv:2206.03818v1`).
+`[H₁, H₂]`) studied in Balcerek et al. (`arXiv:2206.03818v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Hurst exponent distributions (two-point, uniform on `[H₁, H₂]`, and beta on 
 
 ## Source correspondence
 
-Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
+Compiled source `Chaos_text.tex` (`arXiv:2206.03818v2`):
 * `\label{FBM_main}` (ll. 163–175) and `\label{appA}` (ll. 858–904): `fbmPrefactor`,
   `mandelbrotVanNessKernel`, `incompleteBetaTailIntegral`.
 * `\label{inc}` (l. 182) and `\label{ACVF_FGN}` (l. 188): `fgnIncrement`, `fgnACVF`.

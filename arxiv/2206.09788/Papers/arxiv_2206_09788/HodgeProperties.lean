@@ -19,23 +19,23 @@ This module completes the formalization of Section 3.1,
 Section 3.2, and Appendix A.2 of Fecko (2024):
 
 1. **Action of `spatialHodgeStarAt` (`*̂`) on basis forms and spatial volume forms**:
-   - `\eqref{hat*e^1e^n}`: `*̂(e¹ ∧ ⋯ ∧ eⁿ) = 1`, and dually `*̂ 1 = e¹ ∧ ⋯ ∧ eⁿ`.
+   - `Eq. (101)`: `*̂(e¹ ∧ ⋯ ∧ eⁿ) = 1`, and dually `*̂ 1 = e¹ ∧ ⋯ ∧ eⁿ`.
    - Standard Euclidean involution `*̂ *̂ β = (-1)^{p(n-p)} β` on spatial `p`-forms.
 2. **Explicit `(1 + n)`-decomposed formulae for all four Hodge star operators**:
-   - Galilean `hodgeStarHParam` (`\eqref{omega^0dots=0}`, `\eqref{*onhatrGalhab}`,
-     `\eqref{*onalphawithlambdaGalhab}`) and `hodgeStarH` (`\eqref{starGalilei1}`, `λ = -1`):
+   - Galilean `hodgeStarHParam` (`Eq. (82)`, `Eq. (83)`,
+     `Eq. (84)`) and `hodgeStarH` (`Eq. (19)`, `λ = -1`):
      `*_G(e⁰ ∧ ŝ + r̂) = e⁰ ∧ *̂ r̂` for `p < n + 1`.
-   - Carrollian `hodgeStarHParam` (`\eqref{omega^idotsjdots=0}`, `\eqref{*onE0hatsCartildehab}`,
-     `\eqref{*onalphawithlambdaCarhab}`) and `hodgeStarH` (`\eqref{starCarroll1}`, `λ = -1`,
+   - Carrollian `hodgeStarHParam` (`Eq. (88)`, `Eq. (89)`,
+     `Eq. (90)`) and `hodgeStarH` (`Eq. (20)`, `λ = -1`,
      `μ = (-1)^n`): `*_C(e⁰ ∧ ŝ + r̂) = *̂ η̂ ŝ` for `p > 0`.
-   - Galilean `hodgeStarKParam` / `hodgeStarK` (`\eqref{*Galkabp<n}`, `\eqref{*Galkabp=n}`,
-     `\eqref{*Galkabp=n+1}`, `\eqref{*Galkabp=n+1_2}`) and Carrollian `hodgeStarKParam` /
-     `hodgeStarK` (`\eqref{*Cartildekabp=0}`, `\eqref{*Cartildekabp=1}`,
-     `\eqref{*Cartildekabp=2dots}`, `\eqref{*Cartildekabp=0_2}`).
+   - Galilean `hodgeStarKParam` / `hodgeStarK` (`Eq. (106)`, `Eq. (107)`,
+     `Eq. (108)`, `Eq. (21)`) and Carrollian `hodgeStarKParam` /
+     `hodgeStarK` (`Eq. (116)`, `Eq. (117)`,
+     `Eq. (118)`, `Eq. (22)`).
 3. **Nilpotency, extremal squares, non-injectivity, and kernels (Section 3.2)**:
-   - `\eqref{iteratedvanishes}`: `*_G ∘ *_G = 0` and `*_C ∘ *_C = 0` for `0 < p < n + 1`.
+   - `Eq. (24)`: `*_G ∘ *_G = 0` and `*_C ∘ *_C = 0` for `0 < p < n + 1`.
    - Extremal degrees (`p = 0, n + 1`): `*_G ∘ *_G = id` and `*_C ∘ *_C = (-1)^n • id`.
-   - Kernel characterizations (`\eqref{starGalilei10}`, `\eqref{starCarroll10}`) and non-injectivity
+   - Kernel characterizations (`Eq. (26)`, `Eq. (27)`) and non-injectivity
      for `0 < p < n + 1`.
 -/
 
@@ -234,7 +234,7 @@ theorem spatialHodgeStarAt_spatialBasisWedge {n p q : ℕ} (e : Basis (Fin (n + 
       exact Sum.inl.inj (finSumFinEquiv.injective ((finCongr hpq).injective h1))
     rw [leviCivitaSign_of_not_injective hnotinj, zero_smul]
 
-/-- `\eqref{hat*e^1e^n}`: `*̂(e¹ ∧ ⋯ ∧ eⁿ) = 1` on the spatial volume form `ω̂`. -/
+/-- `Eq. (101)`: `*̂(e¹ ∧ ⋯ ∧ eⁿ) = 1` on the spatial volume form `ω̂`. -/
 theorem spatialHodgeStarAt_spatialVolumeForm {n : ℕ} (e : Basis (Fin (n + 1)) ℝ V) :
     spatialHodgeStarAt e (add_zero n) (spatialVolumeForm e) =
       ContinuousAlternatingMap.constOfIsEmpty ℝ V (Fin 0) 1 := by

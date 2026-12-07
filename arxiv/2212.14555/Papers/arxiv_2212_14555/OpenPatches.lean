@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Max Sklar, "Relative Probability on Finite Outcome Spaces: A Systematic Examination of its
-Axiomatization, Properties, and Applications", arXiv:2212.14555 (v1),
+Axiomatization, Properties, and Applications", arXiv:2212.14555 (v3),
 https://arxiv.org/abs/2212.14555. Original paper copyright (c) 2022 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,12 +17,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Open Patches and Recursive Basis Topology on Relative Probability Space (`arXiv:2212.14555v1`)
+# Open Patches and Recursive Basis Topology on Relative Probability Space (`arXiv:2212.14555v3`)
 
 Formalization of Appendix A (`\section{Topology and Limits in Relative Probability Space}`,
 `main.tex:1444–1656`) of Max Sklar, *Relative Probability on Finite Outcome Spaces: A Systematic
 Examination of its Axiomatization, Properties, and Applications*
-(`main.tex`, `arXiv:2212.14555v1`), under standard Lean axioms.
+(`main.tex`, `arXiv:2212.14555v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Examination of its Axiomatization, Properties, and Applications*
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.14555v1`, Appendix A, lines 1444–1656):
+- `main.tex` (`arXiv:2212.14555v3`, Appendix A, lines 1444–1656):
   - Two-outcome characterization (`main.tex:1474–1482`): `rpfFinTwo_eq_of_apply_zero_one`,
     `rpfFinTwoEquiv`, `totalRPFFinTwoHomeomorph`.
   - Interior, facet, exterior, and open patches (`main.tex:1484–1655`): `IsInteriorOpenPatch`,

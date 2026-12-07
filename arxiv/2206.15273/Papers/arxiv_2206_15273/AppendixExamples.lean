@@ -27,16 +27,19 @@ Appendices A.1–A.3 of van Oostrum, Müller, and Ay (`arXiv:2206.15273v1`), *In
 of the Natural Gradient in Overparametrised Systems*, proved under standard Lean axioms:
 
 1. **Appendix A.1 Remark (lines 696–698)**:
-   `cubicShiftHomeomorph` (`θ ↦ (θ_i³ + ξ*_i)_i`) via `Real.signedCbrt` and
-   `not_differentiableAt_cubicShiftHomeomorph_symm`.
-2. **Section 3.1, Example 2 & Appendix A.2
-   (`\label{exampleCalculationModel}`, lines 469–515 & 701–726)**:
+   `cubicShiftHomeomorph` (`θ ↦ (θ_i³ + ξ*_i)_i`) via `Real.signedCbrt`,
+   `not_differentiableAt_cubicShiftHomeomorph_symm` (`0 < d`),
+   `not_isSmoothDiffeomorphismOn_cubicShiftHomeomorph` (`0 < d`), and the `d = 0` sharpness
+   counterparts `differentiableAt_cubicShiftHomeomorph_symm_zero` and
+   `isSmoothDiffeomorphismOn_cubicShiftHomeomorph_zero`.
+2. **Section 3.1, Example 2 & Appendix A.2 (lines 469–515 & 701–726)**:
    Literal evaluation at `ξ₂ = π/2` (`appendixA2_literal_eval`), singular self-intersection at
-   `(0, 0)` on `(-π/8, 9π/8)` (`zero_mem_isSingularPoint_ex2`), Eqs. (52) and (56)
-   (`\label{semigrad1}` and `\label{semigrad2}`) for any differentiable objective `L` at `0`
-   (`appendixA2_general_objective`), and the explicit model-gradient inequality
-   `(4/5, 2/5) ≠ (4/5, -2/5)` for `L(x, y) = x` (`appendixA2_corrected_model_dependence`).
-3. **Appendix A.3 (`\label{exampleCalculationParameterSpace}`, lines 729–770)**:
+   `(0, 0)` on `(-π/8, 9π/8)` (`zero_mem_isSingularPoint_ex2`), Eqs. (52) and (56) for any
+   differentiable objective `L` at `0` (`appendixA2_general_objective`), the explicit
+   model-gradient inequality `(4/5, 2/5) ≠ (4/5, -2/5)` for `L(x, y) = x`
+   (`appendixA2_corrected_model_dependence`), and failure of parametrisation independence on the
+   Lissajous model (`appendixA2_not_isParametrisationIndependent`).
+3. **Appendix A.3 (lines 729–770)**:
    Jacobian, Gram matrices, `Matrix.pinv` Moore–Penrose pseudoinverses, and parameter-space
    directions `y_Ξ = (3, 3) ≠ (24/5, 6/5) = y_Θ` (`appendixA3_parameter_space_example`), plus
    failure of parameter-space reparametrisation invariance
@@ -44,29 +47,41 @@ of the Natural Gradient in Overparametrised Systems*, proved under standard Lean
 
 ## Main declarations
 
-- `cubicShiftHomeomorph`, `not_differentiableAt_cubicShiftHomeomorph_symm`
+- `cubicShiftHomeomorph`, `not_differentiableAt_cubicShiftHomeomorph_symm`,
+  `not_isSmoothDiffeomorphismOn_cubicShiftHomeomorph`,
+  `differentiableAt_cubicShiftHomeomorph_symm_zero`,
+  `isSmoothDiffeomorphismOn_cubicShiftHomeomorph_zero`
 - `appendixA2_literal_eval`, `zero_mem_isSingularPoint_ex2`, `appendixA2_general_objective`,
-  `appendixA2_corrected_model_dependence`
+  `appendixA2_corrected_model_dependence`, `appendixA2_not_isParametrisationIndependent`
 - `appendixA3_parameter_space_example`, `appendixA3_not_isReparametrisationInvariantOnParamSpace`
 
 ## Source correspondence
 
 - `parametrisation_invariance.tex` (`arXiv:2206.15273v1`):
   - Appendix A.1 Remark (lines 696–698): `cubicShiftHomeomorph`,
-    `not_differentiableAt_cubicShiftHomeomorph_symm`.
-  - Section 3.1, Example 2 & Appendix A.2:
+    `not_differentiableAt_cubicShiftHomeomorph_symm`,
+    `not_isSmoothDiffeomorphismOn_cubicShiftHomeomorph`,
+    `differentiableAt_cubicShiftHomeomorph_symm_zero`,
+    `isSmoothDiffeomorphismOn_cubicShiftHomeomorph_zero`.
+  - Section 3.1, Example 2 & Appendix A.2 (lines 469–515, 701–726):
     `appendixA2_literal_eval`, `zero_mem_isSingularPoint_ex2`, `appendixA2_general_objective`,
-    `appendixA2_corrected_model_dependence`.
-  - Appendix A.3:
+    `appendixA2_corrected_model_dependence`, `appendixA2_not_isParametrisationIndependent`.
+  - Appendix A.3 (lines 729–770):
     `appendixA3_parameter_space_example`, `appendixA3_not_isReparametrisationInvariantOnParamSpace`.
 
 ## Formalization notes
 
-- Appendix A.2 (`\label{exampleCalculationModel}`, lines 704–720) writes domain `(-π/8, 5π/8)`
-  with `ξ₂ = π/2` and `f(θ) = -(θ - π/4)`, for which `φ(π/2) = (0, 1) ≠ (0, 0)` and
+- Appendix A.1 Remark (lines 696–698): `not_differentiableAt_cubicShiftHomeomorph_symm` and
+  `not_isSmoothDiffeomorphismOn_cubicShiftHomeomorph` make explicit the tacit standing condition
+  `0 < d`, since every map on `ℝ⁰` (`Fin 0 → ℝ`) is constant and hence a smooth diffeomorphism
+  (`differentiableAt_cubicShiftHomeomorph_symm_zero`,
+  `isSmoothDiffeomorphismOn_cubicShiftHomeomorph_zero`).
+- Appendix A.2 (lines 704–720) writes domain `(-π/8, 5π/8)` with `ξ₂ = π/2` and
+  `f(θ) = -(θ - π/4)`, for which `φ(π/2) = (0, 1) ≠ (0, 0)` and
   `(φ ∘ f)(0) = (1, sin(π/4)) ≠ (0, 0)` (`appendixA2_literal_eval`). Replacing `π/2` with `π` on
   `(-π/8, 9π/8)` and `f(θ) = π - θ` restores `φ(0) = φ(π) = (0, 0)` and yields Eqs. (50)–(52)
-  and (55)–(56) (`appendixA2_general_objective`, `appendixA2_corrected_model_dependence`).
+  and (55)–(56) (`appendixA2_general_objective`, `appendixA2_corrected_model_dependence`,
+  `appendixA2_not_isParametrisationIndependent`).
 -/
 
 public section
@@ -155,6 +170,58 @@ theorem not_differentiableAt_cubicShiftHomeomorph_symm {d : ℕ} (hd : 0 < d)
     ext t; simp [cubicShiftHomeomorph, ι]
   rw [heq] at hcomp
   exact Real.not_differentiableAt_signedCbrt_zero hcomp
+
+/-- **Appendix A.1 Remark (`d = 0` sharpness)**: In dimension `d = 0`, `Fin 0 → ℝ` is a
+`Subsingleton`, so `(cubicShiftHomeomorph 0 ξ_star).symm` is constant and trivially differentiable
+at `ξ_star`, showing that `0 < d` in `not_differentiableAt_cubicShiftHomeomorph_symm` is sharp. -/
+theorem differentiableAt_cubicShiftHomeomorph_symm_zero (ξ_star : Fin 0 → ℝ) :
+    DifferentiableAt ℝ (cubicShiftHomeomorph 0 ξ_star).symm ξ_star := by
+  have hconst : ⇑(cubicShiftHomeomorph 0 ξ_star).symm = fun _ ↦ 0 := by
+    ext ξ i; exact Fin.elim0 i
+  rw [hconst]
+  exact differentiableAt_const (0 : Fin 0 → ℝ)
+
+/-- **Appendix A.1 Remark (lines 696–698)**: When `0 < d`, `cubicShiftHomeomorph d ξ_star` is not
+a smooth diffeomorphism from `f ⁻¹' Ξ` onto any open neighborhood `Ξ` of `ξ_star`, matching the
+remark that `f` fails the diffeomorphism requirement of Definition 5. -/
+theorem not_isSmoothDiffeomorphismOn_cubicShiftHomeomorph {d : ℕ} (hd : 0 < d)
+    (ξ_star : Fin d → ℝ) {Ξ : Set (Fin d → ℝ)} (hΞ : IsOpen Ξ) (hξ : ξ_star ∈ Ξ) :
+    ¬ IsSmoothDiffeomorphismOn (cubicShiftHomeomorph d ξ_star)
+        ((cubicShiftHomeomorph d ξ_star) ⁻¹' Ξ) Ξ := by
+  rintro ⟨finv, _, _, _, hright, _, hfinv_cd⟩
+  have hEq : Set.EqOn finv (cubicShiftHomeomorph d ξ_star).symm Ξ := fun y hy ↦ by
+    apply (cubicShiftHomeomorph d ξ_star).injective
+    rw [hright hy, Homeomorph.apply_symm_apply]
+  have hdiff_finv : DifferentiableAt ℝ finv ξ_star :=
+    (hfinv_cd.contDiffAt (hΞ.mem_nhds hξ)).differentiableAt (by simp)
+  have hdiff_symm : DifferentiableAt ℝ (cubicShiftHomeomorph d ξ_star).symm ξ_star :=
+    hdiff_finv.congr_of_eventuallyEq
+      ((Filter.eventuallyEq_of_mem (hΞ.mem_nhds hξ) hEq).symm)
+  exact not_differentiableAt_cubicShiftHomeomorph_symm hd ξ_star hdiff_symm
+
+/-- **Appendix A.1 Remark (`d = 0` sharpness for diffeomorphism)**: In dimension `d = 0`,
+`cubicShiftHomeomorph 0 ξ_star` is a smooth diffeomorphism on `(f ⁻¹' Ξ) → Ξ`, showing that
+`0 < d` is also sharp for `not_isSmoothDiffeomorphismOn_cubicShiftHomeomorph`. -/
+theorem isSmoothDiffeomorphismOn_cubicShiftHomeomorph_zero (ξ_star : Fin 0 → ℝ)
+    (Ξ : Set (Fin 0 → ℝ)) :
+    IsSmoothDiffeomorphismOn (cubicShiftHomeomorph 0 ξ_star)
+      ((cubicShiftHomeomorph 0 ξ_star) ⁻¹' Ξ) Ξ := by
+  refine ⟨(cubicShiftHomeomorph 0 ξ_star).symm, fun _ h ↦ h, ?_, ?_, ?_, ?_, ?_⟩
+  · intro ξ hξ
+    change (cubicShiftHomeomorph 0 ξ_star) ((cubicShiftHomeomorph 0 ξ_star).symm ξ) ∈ Ξ
+    rwa [Homeomorph.apply_symm_apply]
+  · intro θ _
+    exact (cubicShiftHomeomorph 0 ξ_star).left_inv θ
+  · intro ξ _
+    exact (cubicShiftHomeomorph 0 ξ_star).right_inv ξ
+  · have hconst : ⇑(cubicShiftHomeomorph 0 ξ_star) = fun _ ↦ (0 : Fin 0 → ℝ) := by
+      ext θ i; exact Fin.elim0 i
+    rw [hconst]
+    exact contDiff_const.contDiffOn
+  · have hconst : ⇑(cubicShiftHomeomorph 0 ξ_star).symm = fun _ ↦ (0 : Fin 0 → ℝ) := by
+      ext ξ i; exact Fin.elim0 i
+    rw [hconst]
+    exact contDiff_const.contDiffOn
 
 end AppendixA1Remark
 
@@ -275,7 +342,7 @@ private theorem ex2Curve_comp_pushforwardCoordVec_zero :
   rw [pushforwardCoordVec_of_hasFDerivAt ex2Curve_comp_reparam_hasFDerivAt_zero 0]
   exact toLp_eq_of_coord fun i ↦ by fin_cases i <;> simp
 
-/-- **Example 2 (`\label{examparam}`, line 499)**: `(0, 0)` is a singular self-intersection point
+/-- **Example 2 (Figure 5, line 499)**: `(0, 0)` is a singular self-intersection point
 of `ex2Curve '' ex2Domain` because the two branches through `0` yield linearly independent
 tangent vectors `(2, 1)` and `(-2, 1)`, whereas the 1-dimensional smooth image has empty
 interior by Sard's theorem (`MDifferentiable.isNullSet_range_of_finrank_lt_finrank`). -/
@@ -403,8 +470,8 @@ theorem zero_mem_isSingularPoint_ex2 :
   rw [hint_empty] at h0_int
   exact h0_int
 
-/-- **Appendix A.2 (`\label{exampleCalculationModel}`, Eqs. (50)–(52) `\label{semigrad1}` and
-Eqs. (55)–(56) `\label{semigrad2}`)**: For any objective `L : ℝ² → ℝ` differentiable at `(0, 0)`,
+/-- **Appendix A.2 (lines 701–726, Eqs. (50)–(52) and Eqs. (55)–(56))**: For any objective
+`L : ℝ² → ℝ` differentiable at `(0, 0)`,
 the model natural parameter gradients under `ex2Curve` and `ex2Curve ∘ ex2Reparam` at `0` equal
 `(dL_φ / 5) • (2, 1)` and `(dL_ψ / 5) • (-2, 1)`, respectively, which differ whenever
 `dL_φ ≠ 0`. -/
@@ -493,7 +560,7 @@ theorem appendixA2_general_objective (L : EuclideanSpace ℝ (Fin 2) → ℝ)
     Matrix.cons_val_fin_one] at hx hy
   exact hdL (by linarith)
 
-/-- **Example 2 & Appendix A.2 (`\label{exampleCalculationModel}`, Eqs. (50)–(52) and (55)–(56))**:
+/-- **Example 2 & Appendix A.2 (lines 469–515 & 701–726, Eqs. (50)–(52) and (55)–(56))**:
 On `ex2Domain = (-π/8, 9π/8)` with `ex2Reparam(θ) = π - θ` sending `0` to `ξ₂ = π`, both
 parametrisations map `0` to `(0, 0)`, have Gram matrix `!![5]` with inverse `!![1/5]`, and push
 forward `∂/∂ξ` and `∂/∂θ` to `(2, 1)` and `(-2, 1)`, yielding unequal model natural parameter
@@ -567,6 +634,64 @@ theorem appendixA2_corrected_model_dependence :
   exact ⟨hdiffeo, h0_eq, hf0_eq, hv1, hv2, hG1, hG2, hng1, hng2,
     hgen_ne (by rw [hd1]; norm_num)⟩
 
+/-- **Appendix A.2 consequence (line 725)**: On the Lissajous model `ex2Curve '' ex2Domain` with
+objective `ex2Objective`, the canonical Moore–Penrose natural parameter gradient representation
+`naturalParamGradRep` is not parametrisation independent. -/
+theorem appendixA2_not_isParametrisationIndependent :
+    ¬ IsParametrisationIndependent 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
+        (naturalParamGradRep 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
+          (ex2Curve '' ex2Domain) ex2Objective 1) := by
+  intro hind
+  have hex2Domain_open : IsOpen ex2Domain :=
+    (isOpen_lt continuous_const (continuous_apply 0)).inter
+      (isOpen_lt (continuous_apply 0) continuous_const)
+  have hex2Curve_cd : ContDiff ℝ ∞ ex2Curve := by
+    refine (toEuclideanCLE 2).contDiff.comp (contDiff_pi.mpr fun i ↦ ?_)
+    fin_cases i
+    · exact Real.contDiff_sin.comp (contDiff_const.mul (contDiff_pi.mp contDiff_id 0))
+    · exact Real.contDiff_sin.comp (contDiff_pi.mp contDiff_id 0)
+  have hex2Reparam_cd : ContDiff ℝ ∞ ex2Reparam :=
+    contDiff_pi.mpr fun _ ↦ contDiff_const.sub (contDiff_pi.mp contDiff_id 0)
+  obtain ⟨hdiffeo, h0_eq, hf0_eq, _, _, hG1, hG2, _, _, hne⟩ :=
+    appendixA2_corrected_model_dependence
+  have hreparam_img : ex2Reparam '' ex2Domain = ex2Domain := by
+    obtain ⟨finv, hmaps, hmaps_inv, _, hright, _, _⟩ := hdiffeo
+    ext ξ
+    refine ⟨?_, fun hξ ↦ ⟨finv ξ, hmaps_inv hξ, hright hξ⟩⟩
+    rintro ⟨θ, hθ, rfl⟩
+    exact hmaps hθ
+  let P : Parametrisation 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (ex2Curve '' ex2Domain) 1 :=
+    { domain := ex2Domain
+      map := ex2Curve
+      isOpen_domain := hex2Domain_open
+      contMDiffOn_map := hex2Curve_cd.contMDiff.contMDiffOn
+      image_eq := rfl }
+  let Q : Parametrisation 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (ex2Curve '' ex2Domain) 1 :=
+    { domain := ex2Domain
+      map := ex2Curve ∘ ex2Reparam
+      isOpen_domain := hex2Domain_open
+      contMDiffOn_map := (hex2Curve_cd.comp hex2Reparam_cd).contMDiff.contMDiffOn
+      image_eq := by rw [Set.image_comp, hreparam_img] }
+  have h0_mem : (0 : Fin 1 → ℝ) ∈ ex2Domain :=
+    ⟨by simp only [Pi.zero_apply]; linarith [Real.pi_pos],
+     by simp only [Pi.zero_apply]; linarith [Real.pi_pos]⟩
+  have hpinv5 : (!![(5 : ℝ)]).pinv = !![(1 : ℝ) / 5] := by
+    refine (pinv_eq_of_penrose ?_ ?_ ?_ ?_).symm <;>
+      (ext i j; fin_cases i; fin_cases j; simp [Matrix.mul_apply])
+  have heq := hind P Q 0 h0_mem 0 h0_mem (by
+    change (ex2Curve ∘ ex2Reparam) 0 = ex2Curve 0
+    rw [Function.comp_apply, hf0_eq, h0_eq])
+  rw [naturalParamGradRep_apply, naturalParamGradRep_apply,
+    mfderiv_naturalParamGrad_eq_naturalParamGradOnModel,
+    mfderiv_naturalParamGrad_eq_naturalParamGradOnModel] at heq
+  change naturalParamGradOnModel 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (ex2Curve ∘ ex2Reparam)
+      ex2Objective
+      (gramMatrix 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (ex2Curve ∘ ex2Reparam) 0).pinv 0 =
+    naturalParamGradOnModel 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ex2Curve ex2Objective
+      (gramMatrix 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ex2Curve 0).pinv 0 at heq
+  rw [hG1, hG2, hpinv5] at heq
+  exact hne heq.symm
+
 end Example2AndAppendixA2
 
 /-! ### Appendix A.3: Reparametrisation variance on the parameter space -/
@@ -580,7 +705,7 @@ private def ex5Reparam (θ : Fin 2 → ℝ) : Fin 2 → ℝ := ![2 * θ 0, θ 1]
 
 private def ex5Objective (p : EuclideanSpace ℝ (Fin 2)) : ℝ := (p.ofLp 0) ^ 2
 
-/-- **Appendix A.3 (`\label{exampleCalculationParameterSpace}`, lines 729–770)**:
+/-- **Appendix A.3 (lines 729–770)**:
 For `φ(ξ₁, ξ₂) = (ξ₁ + ξ₂, 0)`, `f(θ₁, θ₂) = (2θ₁, θ₂)`, and `L(x, y) = x²` at `θ₀ = (1, 1)` and
 `ξ₀ = f(θ₀) = (2, 1)`, we verify:
 - `F(θ₀) = diag(2, 1)`, `G_φ(ξ₀) = !![1, 1; 1, 1]`, `G_ψ(θ₀) = !![4, 2; 2, 1]`,

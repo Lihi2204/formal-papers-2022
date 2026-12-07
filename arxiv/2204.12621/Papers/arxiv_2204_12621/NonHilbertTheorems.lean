@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.MeasurableSpace.Embedding
 
 Formalization of the main theorems of Section 1 (, `main.tex` L382--396)
 and Section 6 (`main.tex` L1387--1580, including ) of Dolbeault,
-Krieg, and Ullrich (`arXiv:2204.12621v1`), proven under standard Lean axioms.
+Krieg, and Ullrich (`arXiv:2204.12621v2`), proven under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Krieg, and Ullrich (`arXiv:2204.12621v1`), proven under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2204.12621v1`):
+From `main.tex` (`arXiv:2204.12621v2`):
 * Theorem  (L382--396, proof L1394--1535): `thm_non_Hilbert`, including
   both finite- and infinite-dimensional $L^2(\mu)$ spaces (by isometric augmentation to
   $D \oplus \mathbb{N}$) and extended-real (`ℝ≥0∞`) divergence handling (Remark at L568--586).

@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Łukasz Bożyk, Oscar Defrain, Karolina
-   Okrasa, Michał Pilipczuk, "On digraphs without onion star immersions", arXiv:2211.15477 (v1),
-   https://arxiv.org/abs/2211.15477v1. Original paper copyright (c) 2022 the author(s), licensed
+   Okrasa, Michał Pilipczuk, "On digraphs without onion star immersions", arXiv:2211.15477 (v2),
+   https://arxiv.org/abs/2211.15477v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.Network.DirectedImmersion
 
 /-!
 # Core Definitions for Digraphs Without Onion Star Immersions
-Shared definitions and threshold functions for `arXiv:2211.15477v1`: directed onions, rooted onion
+Shared definitions and threshold functions for `arXiv:2211.15477v2`: directed onions, rooted onion
 trails, the `t`-onion star, well-crossing pairs, safe/dangerous crossings, and quantitative bounds.
 -/
 

@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xhevat Z. Krasniqi,
 "On the degree of approximation of continuous functions by a linear transformation of their Fourier
-series", arXiv:2202.00148 (v1), https://arxiv.org/abs/2202.00148 (Communications in Mathematics 30
+series", arXiv:2202.00148 (v2), https://arxiv.org/abs/2202.00148 (Communications in Mathematics 30
 (2022), no. 1, 37-53, DOI: 10.46298/cm.9273). Original paper copyright (c) 2022 Xhevat Z. Krasniqi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -36,7 +36,7 @@ Fourier partial sums `S_k(f; x)`, lower-triangular matrix means `T_{n,A}(f; x)`,
 differences `ψ_x(t)`, linear-combination Dirichlet kernels `K_n(t)`, kernel bounds, and the
 integral representation of `T_{n,A}(f; x) - f(x)` on `[0, π]` for Xhevat Z. Krasniqi, *On the
 degree of approximation of continuous functions by a linear transformation of their Fourier series*
-(`arXiv:2202.00148v1`).
+(`arXiv:2202.00148v2`).
 
 ## Main declarations
 

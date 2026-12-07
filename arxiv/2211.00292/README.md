@@ -1,5 +1,7 @@
 # The Generalized Elastic Net (`arXiv:2211.00292v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Generalized Elastic Net for least squares regression with network-aligned signal and correlated design*

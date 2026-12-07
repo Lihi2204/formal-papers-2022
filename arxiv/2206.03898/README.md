@@ -1,5 +1,7 @@
 # Formalization of *Ramsey Equivalence for Asymmetric Pairs of Graphs*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of *Ramsey Equivalence for Asymmetric Pairs of Graphs* (`arXiv:2206.03898v1`, DOI `10.1137/23m1558239`, SIAM Journal on Discrete Mathematics, 2024) by Simona Boyadzhiyska, Dennis Clemens, Pranshu Gupta, and Jonathan Rollin.
 
 Every definition, construction, claim, lemma, proposition, theorem, and open problem in `paper.tex` is formalized in Lean 4 and proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero conjecture axioms. Two minor literal statement omissions in Section 1.2 and Section 4.1 (Theorem 1.7(b) at `paper.tex:253` and Theorem 4.1 at `paper.tex:687-699`) are verified with explicit counterexamples, formal disproof theorems, standing-hypothesis non-vacuity witnesses, and sharp amended theorems under standard Lean axioms; see [Formalization Notes](#formalization-notes).

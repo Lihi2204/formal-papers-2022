@@ -23,14 +23,14 @@ import Mathlib.Topology.Algebra.Module.Basic
 /-!
 # Galilean and Carrollian Electrodynamics in `(1 + 3)` Dimensions
 
-Formalization of Section 4 (, equations
-`\eqref{d*F=0Mina}`–`\eqref{d*F=0}`) of Fecko (2024):
+Formalization of Section 4 (equations
+`Eq. (42)`–`Eq. (66)`) of Fecko (2024):
 1. Action of `*_M`, `*_G`, and `*_C` on the electromagnetic `2`-form
-   `F = e⁰ ∧ (E · dr) - B · dS` (`\eqref{F2formelmagMink}`,
-   `\eqref{MinstaronF}`–`\eqref{CarstaronF}`), using the genuine Hodge star operators
+   `F = e⁰ ∧ (E · dr) - B · dS` (`Eq. (46)`,
+   `Eq. (63)`–`Eq. (65)`), using the genuine Hodge star operators
    `flatMinkowskiHodgeStar 3`, `flatGalilean4.hodgeStar`, and `flatCarrollian4.hodgeStar`.
 2. Flat `(1 + 3)`-spacetime Maxwell systems `(dF = 0, d(*F) = 0)` vs 3D vector calculus
-   (`\eqref{d*F=0Mina}`–`\eqref{nomonopoleall3}`) for Minkowski, Galilean, and Carrollian stars.
+   (`Eq. (42)`–`Eq. (62)`) for Minkowski, Galilean, and Carrollian stars.
 3. Poincaré, Galilei, and Carroll symmetry invariance, explicit Galilei/Carroll boost field
    transformations for `(E, B)`, and smooth non-vacuous separating solution witnesses.
 -/
@@ -50,7 +50,7 @@ section EMFieldPointwise
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-/-- The electromagnetic field `2`-form `F = e⁰ ∧ (E · dr) - B · dS` (`\eqref{F2formelmagMink}`). -/
+/-- The electromagnetic field `2`-form `F = e⁰ ∧ (E · dr) - B · dS` (`Eq. (46)`). -/
 def emFieldTwoFormAt (e : Basis (Fin 4) ℝ V) (E_vec B_vec : Fin 3 → ℝ) : V [⋀^Fin 2]→L[ℝ] ℝ :=
   ContinuousAlternatingMap.wedgeCovector (continuousDualBasis e 0) (vecDotDr e E_vec) -
     vecDotDS e B_vec
@@ -61,7 +61,7 @@ theorem emFieldTwoFormAt_def (e : Basis (Fin 4) ℝ V) (E_vec B_vec : Fin 3 → 
         vecDotDS e B_vec :=
   emFieldTwoFormAt.eq_def e E_vec B_vec
 
-/-- `\eqref{MinstaronF}`: `*_M(dt ∧ E · dr - B · dS) = dt ∧ (-B) · dr - E · dS`. -/
+/-- `Eq. (63)`: `*_M(dt ∧ E · dr - B · dS) = dt ∧ (-B) · dr - E · dS`. -/
 theorem minkowskiHodgeStarAt_emFieldTwoFormAt (e : Basis (Fin 4) ℝ V) (E_vec B_vec : Fin 3 → ℝ) :
     minkowskiHodgeStarAt e (by decide : 2 + 2 = 4) (emFieldTwoFormAt e E_vec B_vec) =
       emFieldTwoFormAt e (-B_vec) E_vec := by
@@ -78,7 +78,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [FiniteDimensional ℝ E] [IsManifold I ∞ M] {o : Manifold.Orientation I M (Fin 4)}
 
-/-- `\eqref{GalstaronF}`: `*_G(dt ∧ E · dr - B · dS) = dt ∧ (-B) · dr`. -/
+/-- `Eq. (64)`: `*_G(dt ∧ E · dr - B · dS) = dt ∧ (-B) · dr`. -/
 theorem galileanHodgeStar_emFieldTwoFormAt (G : GalileanManifold I M o) {x : M}
     {e : Basis (Fin 4) ℝ (TangentSpace I x)} (he : IsGalileanAdaptedBasisAt G.xi G.h o x e)
     (F : SmoothForm I M ℝ 2) (E_vec B_vec : Fin 3 → ℝ)
@@ -88,7 +88,7 @@ theorem galileanHodgeStar_emFieldTwoFormAt (G : GalileanManifold I M o) {x : M}
   apply galileanHodgeStar_deg2 G he F E_vec (-B_vec)
   rw [hF, emFieldTwoFormAt_def, vecDotDS_neg, sub_eq_add_neg]
 
-/-- `\eqref{CarstaronF}`: `*_C(dt ∧ E · dr - B · dS) = -E · dS`. -/
+/-- `Eq. (65)`: `*_C(dt ∧ E · dr - B · dS) = -E · dS`. -/
 theorem carrollianHodgeStar_emFieldTwoFormAt (C : CarrollianManifold I M o) {x : M}
     {e : Basis (Fin 4) ℝ (TangentSpace I x)}
     (he : IsCarrollianAdaptedBasisAt C.xiTilde C.hTilde o x e) (F : SmoothForm I M ℝ 2)
@@ -106,7 +106,7 @@ section FlatMaxwell3Plus1
 private abbrev Spacetime4 := EuclideanSpace ℝ (Fin 4)
 
 /-- The standard Cartesian coordinate basis `(e₀, e₁, e₂, e₃) = (∂_t, ∂_x, ∂_y, ∂_z)` of
-`EuclideanSpace ℝ (Fin 4)` (`\eqref{adaptedcoordframe}`). -/
+`EuclideanSpace ℝ (Fin 4)` (`Eq. (119)`). -/
 def spacetimeBasis4 : Basis (Fin 4) ℝ (EuclideanSpace ℝ (Fin 4)) :=
   (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
 
@@ -199,7 +199,7 @@ private lemma emFieldTwoFormAt_expand (E_vec B_vec : Fin 3 → ℝ) :
     ContinuousAlternatingMap.wedgeCovector_smul_right]; abel
 
 /-- The smooth electromagnetic `2`-form `F = dt ∧ E · dr - B · dS` on flat `(1 + 3)`-dimensional
-spacetime `EuclideanSpace ℝ (Fin 4)` (`\eqref{F2formelmagMink}`). -/
+spacetime `EuclideanSpace ℝ (Fin 4)` (`Eq. (46)`). -/
 def emFieldTwoForm (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
     (hE : ContDiff ℝ ∞ E_field) (hB : ContDiff ℝ ∞ B_field) :
     SmoothForm 𝓘(ℝ, EuclideanSpace ℝ (Fin 4)) (EuclideanSpace ℝ (Fin 4)) ℝ 2 :=
@@ -231,7 +231,7 @@ abbrev flatMinkowskiHodgeStar4 {p q : ℕ} (hpq : p + q = 4) :
       SmoothForm 𝓘(ℝ, EuclideanSpace ℝ (Fin 4)) (EuclideanSpace ℝ (Fin 4)) ℝ q :=
   flatMinkowskiHodgeStar 3 hpq
 
-/-- `\eqref{MinstaronF}` for smooth `(1 + 3)`-forms:
+/-- `Eq. (63)` for smooth `(1 + 3)`-forms:
 `*_M(dt ∧ E · dr - B · dS) = dt ∧ (-B) · dr - E · dS`, proved from
 `flatMinkowskiHodgeStar 3`. -/
 theorem flatMinkowskiHodgeStar_emFieldTwoForm
@@ -251,7 +251,7 @@ abbrev flatGalileanOrientation4 :
   flatOrientation 3
 
 /-- Flat `(1 + 3)`-dimensional Galilei spacetime `(ℝ^{1,3}, dt, δ^{ij}, o)`
-(`\eqref{adaptedcoordframe}`). -/
+(`Eq. (119)`). -/
 abbrev flatGalilean4 :
     GalileanManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 4)) (EuclideanSpace ℝ (Fin 4))
       flatGalileanOrientation4 :=
@@ -263,7 +263,7 @@ private lemma flatGalilean4_adaptedBasis (x : Spacetime4) :
   flatBasis_galileanAdapted 3 x
 
 /-- Flat `(1 + 3)`-dimensional Carroll spacetime `(ℝ^{1,3}, ∂_t, δ_{ij}, o)`
-(`\eqref{adaptedcoordframe}`). -/
+(`Eq. (119)`). -/
 abbrev flatCarrollian4 :
     CarrollianManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 4)) (EuclideanSpace ℝ (Fin 4))
       flatGalileanOrientation4 :=
@@ -387,7 +387,7 @@ private lemma extDeriv_emFieldTwoForm_eval_curl (E_field B_field : Spacetime4 �
   fin_cases i <;>
     (simp only [spatialCurl3, temporalDeriv3_def, spacetimeBasis4_apply]; norm_num; ring)
 
-/-- Homogeneous Maxwell equations (`\eqref{faraday}`, `\eqref{nomonopole}`):
+/-- Homogeneous Maxwell equations (`Eq. (51)`, `Eq. (52)`):
 `dF = 0` iff `curl E + ∂_t B = 0` and `div B = 0` everywhere. -/
 theorem emFieldTwoForm_isClosed_iff (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
     (hE : ContDiff ℝ ∞ E_field) (hB : ContDiff ℝ ∞ B_field) :
@@ -434,7 +434,7 @@ theorem emFieldTwoForm_isClosed_iff (E_field B_field : EuclideanSpace ℝ (Fin 4
     · simpa [dF, h0] using extDeriv_emFieldTwoForm_eval_curl E_field B_field hE hB x 0
     · simpa [dF, hdiv] using extDeriv_emFieldTwoForm_eval_123 E_field B_field hE hB x
 
-/-- Minkowski inhomogeneous Maxwell equations (`\eqref{gauss}`, `\eqref{ampere}`):
+/-- Minkowski inhomogeneous Maxwell equations (`Eq. (49)`, `Eq. (50)`):
 `d(*_M F) = 0` iff `div E = 0` and `curl B - ∂_t E = 0` everywhere. -/
 theorem minkowskiHodgeStar_emFieldTwoForm_isClosed_iff
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
@@ -446,7 +446,7 @@ theorem minkowskiHodgeStar_emFieldTwoForm_isClosed_iff
   refine forall_congr' fun x ↦ ?_; rw [spatialCurl3_neg hB x, and_comm, neg_add_eq_zero,
     sub_eq_zero]
 
-/-- Galilean inhomogeneous Maxwell equation (`\eqref{amperegal}`, `\eqref{Ampereall3}`):
+/-- Galilean inhomogeneous Maxwell equation (`Eq. (55)`, `Eq. (60)`):
 `d(*_G F) = 0` iff `curl B = 0` everywhere. -/
 theorem galileanHodgeStar_emFieldTwoForm_isClosed_iff
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
@@ -464,7 +464,7 @@ theorem galileanHodgeStar_emFieldTwoForm_isClosed_iff
   rw [spatialCurl3_neg hB x]; simp only [temporalDeriv3_zero, spatialDiv3_zero, add_zero,
     neg_eq_zero, and_true]
 
-/-- Carrollian inhomogeneous Maxwell equations (`\eqref{amperecar}`, `\eqref{Gaussall3}`):
+/-- Carrollian inhomogeneous Maxwell equations (`Eq. (56)`, `Eq. (59)`):
 `d(*_C F) = 0` iff `∂_t E = 0` and `div E = 0` everywhere. -/
 theorem carrollianHodgeStar_emFieldTwoForm_isClosed_iff
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
@@ -483,7 +483,7 @@ theorem carrollianHodgeStar_emFieldTwoForm_isClosed_iff
   rw [hform, emFieldTwoForm_isClosed_iff]
   refine forall_congr' fun x ↦ ?_; simp only [spatialCurl3_zero, zero_add]
 
-/-- Combined Minkowski Maxwell system (`\eqref{d*F=0Mina}`–`\eqref{dF=0Minb}`). -/
+/-- Combined Minkowski Maxwell system (`Eq. (42)`–`Eq. (45)`). -/
 theorem minkowski_maxwell_iff (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
     (hE : ContDiff ℝ ∞ E_field) (hB : ContDiff ℝ ∞ B_field) :
     let F := emFieldTwoForm E_field B_field hE hB
@@ -495,7 +495,7 @@ theorem minkowski_maxwell_iff (E_field B_field : EuclideanSpace ℝ (Fin 4) → 
     ← forall_and]; refine forall_congr' fun x ↦ ?_; tauto
 
 /-- Combined Galilean Maxwell system
-(`\eqref{d*F=0Gal}`, `\eqref{Ampereall3}`–`\eqref{nomonopoleall3}`). -/
+(`Eq. (53)`, `Eq. (60)`–`Eq. (62)`). -/
 theorem galilean_maxwell_iff (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
     (hE : ContDiff ℝ ∞ E_field) (hB : ContDiff ℝ ∞ B_field) :
     let F := emFieldTwoForm E_field B_field hE hB
@@ -506,7 +506,7 @@ theorem galilean_maxwell_iff (E_field B_field : EuclideanSpace ℝ (Fin 4) → F
     ← forall_and]; refine forall_congr' fun x ↦ ?_; tauto
 
 /-- Combined Carrollian Maxwell system
-(`\eqref{d*F=0Gal}`, `\eqref{Gaussall3}`–`\eqref{nomonopoleall3}`). -/
+(`Eq. (53)`, `Eq. (59)`–`Eq. (62)`). -/
 theorem carrollian_maxwell_iff (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
     (hE : ContDiff ℝ ∞ E_field) (hB : ContDiff ℝ ∞ B_field) :
     let F := emFieldTwoForm E_field B_field hE hB
@@ -545,7 +545,7 @@ private lemma carrollianMaxwell_pullback_of_pres {f : SelfDiffeo 𝓘(ℝ, Space
   ⟨hF.1.mpullback f f.contMDiff,
     flatCarrollian4.isClosed_hodgeStar_mpullback_of_structurePreserving hor hf (by decide) hF.2⟩
 
-/-- Translation invariance of Minkowski Maxwell equations (`\eqref{d*F=0Mink}`). -/
+/-- Translation invariance of Minkowski Maxwell equations (`Eq. (47)`). -/
 theorem flatTranslation_preserves_minkowskiMaxwell (a : EuclideanSpace ℝ (Fin 4))
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ) (hE : ContDiff ℝ ∞ E_field)
     (hB : ContDiff ℝ ∞ B_field) (hMax : ∀ x, spatialDiv3 E_field x = 0 ∧
@@ -556,7 +556,7 @@ theorem flatTranslation_preserves_minkowskiMaxwell (a : EuclideanSpace ℝ (Fin 
   minkowskiMaxwell_pullback_of_comm (fun α ↦ flatTranslation_comm_minkowskiHodgeStar a _ α)
     ((minkowski_maxwell_iff E_field B_field hE hB).mpr hMax)
 
-/-- Spatial rotation invariance of Minkowski Maxwell equations (`\eqref{d*F=0Mink}`). -/
+/-- Spatial rotation invariance of Minkowski Maxwell equations (`Eq. (47)`). -/
 theorem flatRotation_preserves_minkowskiMaxwell (R : Matrix (Fin 3) (Fin 3) ℝ)
     (hR : R * Rᵀ = 1 ∧ R.det = 1) (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
     (hE : ContDiff ℝ ∞ E_field) (hB : ContDiff ℝ ∞ B_field) (hMax : ∀ x,
@@ -567,7 +567,7 @@ theorem flatRotation_preserves_minkowskiMaxwell (R : Matrix (Fin 3) (Fin 3) ℝ)
   minkowskiMaxwell_pullback_of_comm (fun α ↦ flatRotation_comm_minkowskiHodgeStar R hR _ α)
     ((minkowski_maxwell_iff E_field B_field hE hB).mpr hMax)
 
-/-- Lorentz boost invariance of Minkowski Maxwell equations (`\eqref{d*F=0Mink}`). -/
+/-- Lorentz boost invariance of Minkowski Maxwell equations (`Eq. (47)`). -/
 theorem lorentzBoost_preserves_minkowskiMaxwell (i : Fin 3) (η : ℝ)
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ) (hE : ContDiff ℝ ∞ E_field)
     (hB : ContDiff ℝ ∞ B_field) (hMax : ∀ x, spatialDiv3 E_field x = 0 ∧
@@ -599,7 +599,7 @@ theorem flatRotation_preserves_galileanMaxwell (R : Matrix (Fin 3) (Fin 3) ℝ)
   galileanMaxwell_pullback_of_pres (flatRotation_galileanStructurePreserving R hR)
     ((galilean_maxwell_iff E_field B_field hE hB).mpr hMax)
 
-/-- Galilei boost invariance of Galilean Maxwell equations (`\eqref{d*F=0Gal}`). -/
+/-- Galilei boost invariance of Galilean Maxwell equations (`Eq. (53)`). -/
 theorem galileanBoost_preserves_galileanMaxwell (v : Fin 3 → ℝ)
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ) (hE : ContDiff ℝ ∞ E_field)
     (hB : ContDiff ℝ ∞ B_field) (hFaraday : ∀ x,
@@ -636,7 +636,7 @@ theorem flatRotation_preserves_carrollianMaxwell (R : Matrix (Fin 3) (Fin 3) ℝ
     (flatRotation_carrollianStructurePreserving R hR)
     ((carrollian_maxwell_iff E_field B_field hE hB).mpr hMax)
 
-/-- Carroll boost invariance of Carrollian Maxwell equations (`\eqref{d*F=0Gal}`). -/
+/-- Carroll boost invariance of Carrollian Maxwell equations (`Eq. (53)`). -/
 theorem carrollianBoost_preserves_carrollianMaxwell (v : Fin 3 → ℝ)
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ) (hE : ContDiff ℝ ∞ E_field)
     (hB : ContDiff ℝ ∞ B_field) (hFaraday : ∀ x,
@@ -754,7 +754,7 @@ private lemma pullbackForm_emFieldTwoForm_of_linearMfderiv
     _ = emFieldTwoFormAt spacetimeBasis4 (E' x) (B' x) ![u₀, u₁] := hpt x u₀ u₁
     _ = (emFieldTwoForm E' B' hE' hB').1 x w := by rw [← hw] at *; exact hR.symm
 
-/-- Galilei boost transformation of `(E, B)` (`\eqref{tgalcarflat}`–`\eqref{rgalcarflat}`):
+/-- Galilei boost transformation of `(E, B)` (`Section 3.3`, `main.tex:600-605`):
 `E'(x) = E(f x) + v × B(f x)` and `B'(x) = B(f x)`. -/
 theorem pullbackForm_galileanBoost_emFieldTwoForm (v : Fin 3 → ℝ)
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
@@ -775,7 +775,7 @@ theorem pullbackForm_galileanBoost_emFieldTwoForm (v : Fin 3 → ℝ)
   simp only [Pi.add_apply, hG0.1, hG0.2.1, hG0.2.2.1, hG0.2.2.2, hG1.1, hG1.2.1, hG1.2.2.1,
     hG1.2.2.2, hc.1, hc.2.1, hc.2.2]; ring
 
-/-- Carroll boost transformation of `(E, B)` (`\eqref{tgalcarflat}`–`\eqref{rgalcarflat}`):
+/-- Carroll boost transformation of `(E, B)` (`Section 3.3`, `main.tex:600-605`):
 `E'(x) = E(f x)` and `B'(x) = B(f x) - v × E(f x)`. -/
 theorem pullbackForm_carrollianBoost_emFieldTwoForm (v : Fin 3 → ℝ)
     (E_field B_field : EuclideanSpace ℝ (Fin 4) → Fin 3 → ℝ)
@@ -942,7 +942,7 @@ theorem carrollian_maxwell_nonvacuity :
     rw [hEeq, hBeq, spatialCurl3_vecLin3, temporalDeriv3_vecLin3] at h; norm_num [ME, MB] at h
 
 /-- Counterexample on flat `(1 + 3)` Galilei spacetime to the `-f` sign in Appendix A.3
-(`\eqref{*GalOmega4}`): `*_G(dt ∧ dV) = +1 ≠ -1` at `x = 0` (`galileanHodgeStar_deg4`). -/
+(`Eq. (140)`): `*_G(dt ∧ dV) = +1 ≠ -1` at `x = 0` (`galileanHodgeStar_deg4`). -/
 theorem galileanHodgeStar_deg4_source_sign_counterexample :
     (flatGalilean4.hodgeStar (by decide : 4 + 0 = 4) flatGalilean4.volumeForm).1 0 ≠
       ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 4)) 0)

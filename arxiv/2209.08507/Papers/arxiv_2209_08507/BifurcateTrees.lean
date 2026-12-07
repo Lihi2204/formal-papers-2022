@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Dębski, Jarosław Grytczuk,
-   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507,
-   https://arxiv.org/abs/2209.08507, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507v1,
+   https://arxiv.org/abs/2209.08507v1, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -11,18 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2209_08507.Defs
-public import Papers.arxiv_2209_08507.DyadicGraphs
 public import PaperLib.Combinatorics.SimpleGraph.NonrepetitiveColoring
 public import PaperLib.Combinatorics.SimpleGraph.Outerplanar.Basic
 public import PaperLib.Combinatorics.SimpleGraph.Outerplanar.NonrepetitiveColoring
 
+import Papers.arxiv_2209_08507.DyadicGraphs
 import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Complete Bifurcate Trees Over 12 Letters and the 4-Letter Obstruction (Section 2.4)
 
 Formalization of Section 2.4 of Michał Dębski, Jarosław Grytczuk, and Bartłomiej Pawlik,
-*"Extensions and reductions of square-free words"* (`arXiv:2209.08507`), under standard Lean
+*"Extensions and reductions of square-free words"* (`arXiv:2209.08507v1`), under standard Lean
 axioms: Kündgen–Pelsmajer (`kundgen_pelsmajer`), complete finite and bi-infinite bifurcate trees
 over `12` letters via `dyadicGraph` / `dyadicLineGraph`, and the `4`-letter length-`6` lower
 bound via a `{a, b}` / `{c, d}` seam partition invariant.
@@ -402,7 +402,7 @@ private lemma completeBifurcateTreeFin12_isComplete : completeBifurcateTreeFin12
     change ((dyadicPts v).map _).length = d + 1; rw [List.length_map, length_dyadicPts]
   exact ⟨⟨d + 1, .child v ⟨i.val, by have := i.isLt; omega⟩⟩, rfl, Fin.ext rfl⟩
 
-/-- **Theorem 5 (`\label{Theorem Bifurcate Tree}`, `Fin 12` form)**: there exists a complete
+/-- **Theorem 5 (Section 2.4, `Fin 12` form)**: there exists a complete
 bifurcate tree over `Fin 12`. -/
 theorem exists_completeBifurcateTree_fin12 : ∃ T : BifurcateTree (Fin 12), T.IsComplete :=
   ⟨completeBifurcateTreeFin12, completeBifurcateTreeFin12_isComplete⟩
@@ -422,7 +422,7 @@ private def mapBifurcateTree {α : Type 0} {β : Type u} (T : BifurcateTree α)
     obtain ⟨x, hx⟩ := T.word_child (ulift_parent_down h); refine ⟨f x, ?_⟩
     rw [show (T.word u.down).map f = _ from congrArg (List.map f) hx, extendAt_map]; rfl
 
-/-- **Theorem 5 (`\label{Theorem Bifurcate Tree}`, arbitrary alphabet form)**: over any alphabet
+/-- **Theorem 5 (Section 2.4, arbitrary alphabet form)**: over any alphabet
 `α` with `12 ≤ ENat.card α`, there exists a complete bifurcate tree. -/
 theorem exists_completeBifurcateTree_of_twelve_le_card {α : Type u} (hα : 12 ≤ ENat.card α) :
     ∃ T : BifurcateTree α, T.IsComplete := by
@@ -593,7 +593,7 @@ private lemma completeBifurcateTreeBiInfFin12_isComplete :
     completeBifurcateTreeBiInfFin12.IsComplete :=
   BifurcateTreeBiInfinite.isComplete_iff.mpr fun v j ↦ ⟨.child v j, rfl, rfl⟩
 
-/-- **Theorem 6 (`\label{Theorem Bifurcate Tree Infinite}`, `Fin 12` form)**: there exists a
+/-- **Theorem 6 (Section 2.4, `Fin 12` form)**: there exists a
 complete bifurcate tree of doubly infinite words over `Fin 12`. -/
 theorem exists_completeBifurcateTreeBiInfinite_fin12 :
     ∃ T : BifurcateTreeBiInfinite (Fin 12), T.IsComplete :=
@@ -617,7 +617,7 @@ private def mapBifurcateTreeBiInfinite {α : Type 0} {β : Type u}
       extendBiInfinite (f ∘ T.word v.down) (T.posOfChild (ulift_parent_down h)) (f x) z
     rw [hx]; simp only [Function.comp_apply, extendBiInfinite_apply]; split_ifs <;> rfl
 
-/-- **Theorem 6 (`\label{Theorem Bifurcate Tree Infinite}`, arbitrary alphabet form)**: over any
+/-- **Theorem 6 (Section 2.4, arbitrary alphabet form)**: over any
 alphabet `α` with `12 ≤ ENat.card α`, there exists a complete bifurcate tree of doubly infinite
 words. -/
 theorem exists_completeBifurcateTreeBiInfinite_of_twelve_le_card {α : Type u}
@@ -761,7 +761,7 @@ private lemma not_isCompleteBelow_add_five_of_exists_two_le {α : Type u}
   obtain ⟨v', seam', hv', _⟩ := seamInv_iterate hpart hm 5 hinit le_rfl
   have := seamInv_span_le_six hA hB hv'; omega
 
-/-- **Theorem 7 (`\label{Theorem Bifurcate Tree Lower Bound}`, `SquareFreeExtTree` form)**:
+/-- **Theorem 7 (Section 2.4, `SquareFreeExtTree` form)**:
 over any alphabet `α` with `ENat.card α ≤ 4`, no `SquareFreeExtTree` whose root has length at
 most `2` can be complete up to length `7`. -/
 theorem not_exists_squareFreeExtTree_completeBelow_seven {α : Type u} (hα : ENat.card α ≤ 4)
@@ -778,7 +778,7 @@ theorem not_exists_squareFreeExtTree_completeBelow_seven {α : Type u} (hα : EN
     exact hgo v₁ (by rw [child_length_eq hv₁, h1])
   · exact hgo T.root (by omega)
 
-/-- **Theorem 7 (`\label{Theorem Bifurcate Tree Lower Bound}`, unconditional `BifurcateTree`
+/-- **Theorem 7 (Section 2.4, unconditional `BifurcateTree`
 form)**: over any alphabet `α` with `ENat.card α ≤ 4`, no complete bifurcate tree exists. -/
 theorem not_exists_completeBifurcateTree_of_card_le_four {α : Type u} (hα : ENat.card α ≤ 4) :
     ¬ ∃ T : BifurcateTree α, T.IsComplete := by

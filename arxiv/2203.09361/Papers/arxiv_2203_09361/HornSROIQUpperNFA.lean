@@ -1176,7 +1176,7 @@ theorem buildRoleNFATableP_def (T : HornSROIQTBox) (vals : List ℕ) (B P : ℕ)
     buildRoleNFATableP T vals B P = (
   (List.range B).foldl (buildRoleNFATableStepP T vals P)
     (T.base.roles.map fun r => capNFA T.base.roles P (singleRoleNFA r))
-) := rfl
+  ) := rfl
 
 theorem capNFA_def (roles : List ℕ) (P : ℕ) (A : RoleNFA) :
     capNFA roles P A = (
@@ -1184,7 +1184,7 @@ theorem capNFA_def (roles : List ℕ) (P : ℕ) (A : RoleNFA) :
      A.edges.all (fun e => decide (e.1 ≤ P) && decide (e.2.2 ≤ P) &&
        match e.2.1 with | none => true | some r => roles.contains r) then A
   else ⟨2, []⟩
-) := rfl
+  ) := rfl
 
 theorem lookupNFA_def (roles : List ℕ) (tbl : List RoleNFA) (r : ℕ) :
     lookupNFA roles tbl r = (

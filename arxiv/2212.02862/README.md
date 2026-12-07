@@ -1,13 +1,15 @@
 # Locally Product-like Statistical Manifolds and Their Hypersurfaces (`arXiv:2212.02862`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`)
 of *Locally Product-like Statistical Manifolds and Their Hypersurfaces* by Esra Erkan, Kazuhiko
 Takano, and Mehmet Gülbahar (`arXiv:2212.02862`). Every sound definition, construction, lemma,
 proposition, theorem, corollary, and coordinate example in `main.tex`
 is proved, while the irreparable converse of `Takano:thm:1` (`main.tex:321–324`) is formally
-refuted under all standing hypotheses (see [Refuted Key Results](#refuted-key-results) and
-[Formalization Notes](#formalization-notes)); six additional statement discrepancies are documented in
-[Formalization Notes](#formalization-notes) together with explicit counterexamples and sharp repairs.
+refuted under all standing hypotheses (see [Formalization Notes](#formalization-notes)); six
+additional statement discrepancies are documented in [Formalization Notes](#formalization-notes)
+together with explicit counterexamples and sharp repairs.
 
 ## Source & Attribution
 
@@ -18,10 +20,6 @@ refuted under all standing hypotheses (see [Refuted Key Results](#refuted-key-re
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 3.11 / Takano:thm:1 (main.tex:321, arXiv:2212.02862)**: Asserts that an immersed submanifold `(M, g)` of an almost product-like Riemannian manifold `(N, g~, F)` is `F`-invariant or `F*`-invariant if and only if `(M, g, f)` is an almost product-like Riemannian manifold. While the forward implication holds (`Papers.arxiv_2212_02862.thm_1_forward`, `Papers.arxiv_2212_02862.submF_almostProductLikeStructure`), the literal converse is false even when `2 ≤ dim M`, `M` and `N` are connected and nonempty, `(N, g~, ∇~, F)` is a flat locally product-like statistical manifold with `F_x ≠ ±I` everywhere, and `f_p ≠ ±I` everywhere; formally disproved under standard Lean axioms by `Papers.arxiv_2212_02862.thm_1_literal_disproof` (via `Papers.arxiv_2212_02862.thm_1_counterexample` and joint standing-hypothesis witness `Papers.arxiv_2212_02862.standing_submanifold_witness`), with sharp repairs `Papers.arxiv_2212_02862.isAlmostProductLike_submF_iff_submT_submH_eq_zero`, `Papers.arxiv_2212_02862.isAlmostProductLike_submF_iff_of_FStar_eq_F`, and `Papers.arxiv_2212_02862.submH_eq_zero_or_submT_normal_eq_zero_of_codimOne` (see [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Theorem 3.11 / `Takano:thm:1`): None.
 
 ## Module Map
 
@@ -87,7 +85,7 @@ counterexamples, disproofs, and sharp repairs below are formalized under standar
 
 ---
 
-### 1. Refuted Literal Equivalence (`Takano:thm:1`)
+### 1. Refuted Literal Equivalence (Theorem 3.11 / `Takano:thm:1`)
 
 - **Source (`main.tex:321–324`, `arXiv:2212.02862`)**:
   > *A necessary and sufficient condition for $M$ to be $F$-invariant or $F^\ast$-invariant is that
@@ -100,12 +98,12 @@ counterexamples, disproofs, and sharp repairs below are formalized under standar
   metric and Levi-Civita connection) with
   $F(u_0, u_1, u_2, u_3) = (u_0, -u_1 + u_3, u_0 - u_2, u_3)$, we have $F^2 = I$, $F_x \neq \pm I$
   everywhere, $\nabla F = 0$, $f(u_0, u_1) = (u_0, -u_1)$ (so $f^2 = I$ and $(M, g, f)$ is almost
-  product-like with $f \neq \pm I$), yet $h(e_0) = e_2 \neq 0$ and $h^\ast(e_1) = e_3 \neq 0$, so
+  product-like with $f_p \neq \pm I$ everywhere), yet $h(e_0) = e_2 \neq 0$ and $h^\ast(e_1) = e_3 \neq 0$, so
   $M$ is neither $F$-invariant nor $F^\ast$-invariant.
 - **Formal disproof and witnesses**:
   - `Papers.arxiv_2212_02862.thm_1_literal_disproof`: refutes the literal equivalence even under
     $2 \le \dim M$, connected nonempty $M$ and $N$, `IsLocallyProductLike S covN`, and pointwise
-    non-triviality $F_x \neq \pm I$.
+    non-triviality $F_x \neq \pm I$ and $f_p \neq \pm I$ everywhere.
   - `Papers.arxiv_2212_02862.thm_1_counterexample`: constructs the explicit $\mathbb{R}^2 \hookrightarrow \mathbb{R}^4$ counterexample.
   - `Papers.arxiv_2212_02862.standing_submanifold_witness`: inhabits the standing submanifold
     hypotheses jointly on a genuine carrier.
@@ -117,7 +115,7 @@ counterexamples, disproofs, and sharp repairs below are formalized under standar
   - `Papers.arxiv_2212_02862.submH_eq_zero_or_submT_normal_eq_zero_of_codimOne`: when
     $\operatorname{codim}(M) \le 1$, almost product-likeness of $(M, g, f)$ implies pointwise
     either $h_p = 0$ or $t_p|_{(T_p M)^\perp} = 0$.
-- **Downstream results not formalized (depend on refuted `Takano:thm:1`)**: None.
+- **Downstream results not formalized (depend on refuted Theorem 3.11 / `Takano:thm:1`)**: None.
 
 ---
 

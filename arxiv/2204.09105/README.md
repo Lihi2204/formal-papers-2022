@@ -1,6 +1,8 @@
 # An Improved Central Limit Theorem and Fast Convergence Rates for Entropic Transportation Costs
 
-Lean 4 formalization of `arXiv:2204.09105v1` under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2204.09105v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -8,7 +10,7 @@ Lean 4 formalization of `arXiv:2204.09105v1` under standard Lean axioms (`propex
 This section records five minor, repairable statement discrepancies encountered when formalizing
 *An improved central limit theorem and fast convergence rates for entropic transportation costs*
 by Eustasio del Barrio, Alberto Gonzalez-Sanz, Jean-Michel Loubes, and Jonathan Niles-Weed
-(`arXiv:2204.09105v1`, `sinkhornFINAL.tex`). None of these affect the
+(`arXiv:2204.09105v2`, `sinkhornFINAL.tex`). None of these affect the
 paper's main qualitative or asymptotic conclusions; in every case, both an explicit counterexample
 to the literal printed inequality (proved under standard Lean axioms in
 `Papers/arxiv_2204_09105/Counterexamples.lean`) and the sharp repaired statement (together with the
@@ -19,7 +21,7 @@ verbatim statement on its natural parameter regime $\sigma \ge 1$ or $D_\Omega \
 
 ### 1. Small-$\sigma$ Prefactors in Shifted Potential Derivative Bounds (Eqs. (13)–(14))
 
-- **Location**: `sinkhornFINAL.tex:250–262` (`arXiv:2204.09105v1`).
+- **Location**: `sinkhornFINAL.tex:250–262` (`arXiv:2204.09105v2`).
 - **Printed statement**: For $\sigma^2$-subgaussian $P, Q \in \mathcal{P}(\mathbb{R}^d)$ and
   normalized optimal potentials $(f^*, g^*)$ at $\varepsilon = 1$, for $k = |\alpha| \ge 1$,
   $$|D^\alpha(f^* - \tfrac{1}{2}\|\cdot\|^2)(x)| \le C_{k,d}\sigma^k(\sigma + \sigma^2)^k
@@ -48,7 +50,7 @@ verbatim statement on its natural parameter regime $\sigma \ge 1$ or $D_\Omega \
 
 ### 2. Empirical Covering-Number Exponent, Radius Scaling, and $s \ge 1$ in Lemma 3.1 (Eq. (16))
 
-- **Location**: `sinkhornFINAL.tex:281, 288–292` (`arXiv:2204.09105v1`).
+- **Location**: `sinkhornFINAL.tex:281, 288–292` (`arXiv:2204.09105v2`).
 - **Printed statement**: For nonnegative integer $s$ and
   $L = \frac{1}{n}\sum_{i=1}^n e^{-\|X_i\|^2 / (4 d \sigma^2)}$,
   $$\log \mathcal{N}(\epsilon, \mathcal{G}^s(C), L_2(P_n)) \le
@@ -74,7 +76,7 @@ verbatim statement on its natural parameter regime $\sigma \ge 1$ or $D_\Omega \
 
 ### 3. Multi-Index $\beta$-Dependence in Lemma 4.3
 
-- **Location**: `sinkhornFINAL.tex:538–554` (`arXiv:2204.09105v1`).
+- **Location**: `sinkhornFINAL.tex:538–554` (`arXiv:2204.09105v2`).
 - **Printed statement**: For any multi-index $\beta$, $x \mapsto x^\beta e^{h^*(x, y) - \frac{1}{2}\|x - y\|^2}$
   has $\mathcal{C}^s(\Omega)$ norm at most $c_{d, s} e^{D_\Omega^2}(1 + D_\Omega^{s + |\beta|})$ for a
   constant $c_{d, s}$ depending only on $d$ and $s$.
@@ -100,7 +102,7 @@ verbatim statement on its natural parameter regime $\sigma \ge 1$ or $D_\Omega \
 - **Location**: Theorem 4.5 (`sinkhornFINAL.tex:596–606`), Lemma 4.8
   (`sinkhornFINAL.tex:674–681, 739–745`), Lemma 4.9
   (`sinkhornFINAL.tex:767–774, 808–813`), and Theorem 5.1
-  (`sinkhornFINAL.tex:975–986`) (`arXiv:2204.09105v1`).
+  (`sinkhornFINAL.tex:975–986`) (`arXiv:2204.09105v2`).
 - **Printed statements**: On lines 735 and 808 of `sinkhornFINAL.tex`, the proofs obtain factors of
   $(1 + D_\Omega^{s + |\beta_j|})$ and $(1 + D_\Omega^{2s})$, which are then simplified on lines 739
   and 812 to pure powers $D_\Omega^{|\beta_j| + s}$ and $D_\Omega^{2s}$ (valid for $D_\Omega \ge 1$),
@@ -133,7 +135,7 @@ verbatim statement on its natural parameter regime $\sigma \ge 1$ or $D_\Omega \
 
 ### 5. Cost-Normalization Factor of $2$ in Section 6 Gaussian Benchmark Formula
 
-- **Location**: `sinkhornFINAL.tex:1108–1112` (`arXiv:2204.09105v1`).
+- **Location**: `sinkhornFINAL.tex:1108–1112` (`arXiv:2204.09105v2`).
 - **Printed statement**: For $P = \mathcal{N}(0, \frac{1}{2} I_d)$ and
   $Q = \mathcal{N}((1, \dots, 1)^\top, \frac{1}{2} I_d)$,
   $$S_\varepsilon(P, Q) = 2 d - \frac{\varepsilon}{2}\left(d\sqrt{1 + \frac{4}{\varepsilon^2}} -
@@ -158,10 +160,10 @@ verbatim statement on its natural parameter regime $\sigma \ge 1$ or $D_\Omega \
 - **Title**: An improved central limit theorem and fast convergence rates for entropic transportation costs
 - **Author(s)**: Eustasio del Barrio, Alberto Gonzalez-Sanz, Jean-Michel Loubes, Jonathan Niles-Weed
 - **Copyright**: Copyright © 2022–2023 Eustasio del Barrio, Alberto Gonzalez-Sanz, Jean-Michel Loubes, Jonathan Niles-Weed (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2204.09105 (`arXiv:2204.09105v1`; published in *SIAM Journal on Mathematics of Data Science*, 2023, DOI: `10.1137/22m149260x`)
+- **Source**: https://arxiv.org/abs/2204.09105 (`arXiv:2204.09105v2`; published in *SIAM Journal on Mathematics of Data Science*, 2023, DOI: `10.1137/22m149260x`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work and this adaptation are provided without warranties of any kind; see Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2204_09105/` (together with `Papers/arxiv_2204_09105.lean` and `README.md`) are an AI-generated formalization adapted from the preprint `arXiv:2204.09105v1`, translating its mathematical definitions, statements, and proofs into Lean 4 (including repaired formulations and explicit counterexamples for five minor statement discrepancies noted in `## Formalization Notes` above). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2204_09105/` (together with `Papers/arxiv_2204_09105.lean` and `README.md`) are an AI-generated formalization adapted from the preprint `arXiv:2204.09105v2`, translating its mathematical definitions, statements, and proofs into Lean 4 (including repaired formulations and explicit counterexamples for five minor statement discrepancies noted in `## Formalization Notes` above). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -170,7 +172,7 @@ All declarations exported by `Papers/arxiv_2204_09105.lean` depend only on stand
 assumptions are used.
 
 Every mathematical definition, lemma, proposition, remark, corollary, and theorem in Sections 1–6
-of `sinkhornFINAL.tex` (`arXiv:2204.09105v1`) is formalized in `namespace Papers.arxiv_2204_09105`:
+of `sinkhornFINAL.tex` (`arXiv:2204.09105v2`) is formalized in `namespace Papers.arxiv_2204_09105`:
 
 - **Sections 1–2 (`Basic.lean`)**: Quadratic entropic transportation cost $S_\varepsilon(P, Q)$
   (Eq. (1)), unit-temperature cost $S(P, Q) = S_1(P, Q)$, dilation pushforward

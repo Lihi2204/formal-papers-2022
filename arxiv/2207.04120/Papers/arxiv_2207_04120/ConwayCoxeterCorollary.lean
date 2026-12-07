@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan Pablo Maldonado, "Frieze matrices and
-   infinite frieze patterns with coefficients", arXiv:2207.04120 (v1),
+   infinite frieze patterns with coefficients", arXiv:2207.04120 (v3),
    https://arxiv.org/abs/2207.04120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Conway–Coxeter Determinant Corollary and Canonical Frieze Bridges
 
 Formalization of Corollary `\label{Cor:Theorem Conway-Coxeter}` (`[BroCI, Theorem 4]`) from
-`arXiv:2207.04120v1` on both `Papers.arxiv_2207_04120.ConwayCoxeterFrieze` and
+`arXiv:2207.04120v3` on both `Papers.arxiv_2207_04120.ConwayCoxeterFrieze` and
 `Combinatorics.ClassicalFrieze`, together with two-way bridges between them, proved under standard
 Lean axioms.
 -/

@@ -1,5 +1,7 @@
 # A Mathematical Model with Nonlinear Relapse: Conditions for a Forward–Backward Bifurcation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the deterministic and stochastic Susceptible–Addicted–Reformed compartmental model with nonlinear relapse from `arXiv:2210.15481`.
 
 ## Formalization Notes
@@ -62,7 +64,7 @@ All notes below pertain strictly to compiled material in `JBD.tex` (`arXiv:2210.
 - **Title**: *A mathematical model with nonlinear relapse: conditions for a forward-backward bifurcation*
 - **Authors**: Fabio Sanchez, Jorge Arroyo-Esquivel, and Juan Gabriel Calvo (listed as Juan G. Calvo in `JBD.tex`)
 - **Copyright**: Copyright © 2022 Fabio Sanchez, Jorge Arroyo-Esquivel, and Juan Gabriel Calvo (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2210.15481> (`arXiv:2210.15481`, publication date `2022-10-17`; compiled LaTeX source `JBD.tex`)
+- **Source**: <https://arxiv.org/abs/2210.15481> (`arXiv:2210.15481v1`, publication date `2022-10-17`; compiled LaTeX source `JBD.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legalcode: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original work and this derived formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2210_15481.lean`, the modules under `Papers/arxiv_2210_15481/`, and `README.md`) is an AI-generated adaptation translating and formalizing the mathematical definitions, theorems, and proofs of `JBD.tex` into Lean 4, including sharp repairs and counterexamples documented in [Formalization Notes](#formalization-notes). No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.HyperbolicCalculus
 public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
+public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.ImaginaryTransformExt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
+import Papers.arxiv_2209_06976.HyperbolicCalculus
 import Papers.arxiv_2209_06976.EllipticCalculus
 import Papers.arxiv_2209_06976.CoupledMKdV
 import Papers.arxiv_2209_06976.AppendixMKdVPeriodic
@@ -41,7 +42,7 @@ import Mathlib.Tactic.Ring
 
 This module provides explicit, compiling counterexamples on the genuine PDE and special-function
 carriers demonstrating every nonlocal mKdV mathematical discrepancy documented in
-`Papers/arxiv_2209_06976/README.md` (`## Formalization Notes`) for `arXiv:2209.06976v1`.
+`README.md#formalization-notes` for `arXiv:2209.06976v1`.
 
 ## Main declarations
 
@@ -56,8 +57,8 @@ carriers demonstrating every nonlocal mKdV mathematical discrepancy documented i
 
 ## Source correspondence
 
-* `main.tex` (v1), Section 3 (–) and
-  Appendix B (–), 1-to-1 with `Papers/arxiv_2209_06976/README.md`.
+* `main.tex` (v1), Section 3 (Eqs. `(4.1)`–`(5.29)`) and
+  Appendix B (Eqs. `(4.3)`–`(4.53)`), 1-to-1 with `README.md#formalization-notes`.
 -/
 
 public section
@@ -91,9 +92,8 @@ private lemma cmkdv_traveling_eq1_diff {β c c' g₁₁ g₁₂ g₂₁ g₂₂ 
     -(β * (c - c')) * deriv F (β * x) +
       6 * ((g₁₁ - g₁₁') * F (β * x) * F (-(β * x)) +
         (g₁₂ - g₁₂') * H (β * x) * H (-(β * x))) * (β * deriv F (β * x)) = 0 := by
-  rw [isCoupledNonlocalMKdV_apply] at h_bad h_good
-  have h1 := (h_bad x 0).1
-  have h2 := (h_good x 0).1
+  have h1 := (h_bad.pde x 0).1
+  have h2 := (h_good.pde x 0).1
   have hxx : (fun ξ ↦ F (β * (ξ - c * (0 : ℝ)))) = fun ξ ↦ F (β * (ξ - c' * (0 : ℝ))) := by
     ext ξ; simp
   rw [deriv_traveling_t0 hF β c x, deriv_traveling_x0 c hF β x, hxx] at h1
@@ -110,9 +110,8 @@ private lemma cmkdv_traveling_eq2_diff {β c c' g₁₁ g₁₂ g₂₁ g₂₂ 
     -(β * (c - c')) * deriv H (β * x) +
       6 * ((g₂₁ - g₂₁') * F (β * x) * F (-(β * x)) +
         (g₂₂ - g₂₂') * H (β * x) * H (-(β * x))) * (β * deriv H (β * x)) = 0 := by
-  rw [isCoupledNonlocalMKdV_apply] at h_bad h_good
-  have h1 := (h_bad x 0).2
-  have h2 := (h_good x 0).2
+  have h1 := (h_bad.pde x 0).2
+  have h2 := (h_good.pde x 0).2
   have hxx : (fun ξ ↦ H (β * (ξ - c * (0 : ℝ)))) = fun ξ ↦ H (β * (ξ - c' * (0 : ℝ))) := by
     ext ξ; simp
   rw [deriv_traveling_t0 hH β c x, deriv_traveling_x0 c hH β x, hxx] at h1
@@ -123,8 +122,7 @@ private lemma cmkdv_traveling_eq2_diff {β c c' g₁₁ g₁₂ g₂₁ g₂₂ 
 private lemma umkdv_const_g_diff {g g' : ℝ} {u : ℝ → ℝ → ℝ}
     (h_bad : IsUncoupledNonlocalMKdV g u) (h_good : IsUncoupledNonlocalMKdV g' u) (x t : ℝ) :
     6 * (g - g') * u x t * u (-x) (-t) * deriv (fun ξ ↦ u ξ t) x = 0 := by
-  rw [isUncoupledNonlocalMKdV_apply] at h_bad h_good
-  linarith [h_bad x t, h_good x t]
+  linarith [h_bad.pde x t, h_good.pde x t]
 
 /-! ### Section 3.1 Counterexamples (`(5.10)` through `(5.29)`) -/
 
@@ -478,8 +476,7 @@ theorem erratum_appB_rational_counterexample :
     ¬ IsUncoupledNonlocalMKdV 1
         (fun x t : ℝ ↦ (2 : ℝ) - 8 / (8 * (x - 24 * t) ^ 2 + 1)) := by
   intro hpde
-  rw [isUncoupledNonlocalMKdV_apply] at hpde
-  have h0 := hpde 1 0
+  have h0 := hpde.pde 1 0
   have ht : deriv (fun τ : ℝ ↦ (2 : ℝ) - 8 / (8 * (1 - 24 * τ) ^ 2 + 1)) 0 = -3072 / 81 := by
     have ht_fn : deriv (fun τ : ℝ ↦ (2 : ℝ) - 8 / (8 * (1 - 24 * τ) ^ 2 + 1)) =
         fun τ : ℝ ↦ -3072 * (1 - 24 * τ) / (8 * (1 - 24 * τ) ^ 2 + 1) ^ 2 := by
@@ -1012,7 +1009,7 @@ theorem erratum_appB_sol_XV_counterexample :
         jacobiSn (1 / 2) (1 * z + 5 * τ) * jacobiSn (1 / 2) (1 * z + 5 * τ))) y
       deriv (fun τ ↦ u x τ) 0 + deriv (deriv (deriv (fun z ↦ u z 0))) x +
         6 * 1 * u x 0 * u (-x) (-0) * deriv (fun z ↦ u z 0) x = 0 := by
-    intro x _; rw [isUncoupledNonlocalMKdV_apply] at hpde; simpa using hpde x 0
+    intro x _; simpa using hpde.pde x 0
   have hmain := arctan_prod_t0_deriv_R (S := fun _ ↦ True)
     (fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial) (fun _ _ ↦ trivial)
     (P₀ := 1) (P₂ := -(1 + (1 / 2 : ℝ) ^ 2)) (P₄ := (1 / 2 : ℝ) ^ 2)
@@ -1147,8 +1144,7 @@ theorem erratum_appB_sol_XVI_counterexample :
       deriv (fun τ ↦ u x τ) 0 + deriv (deriv (deriv (fun z ↦ u z 0))) x +
         6 * (-1) * u x 0 * u (-x) (-0) * deriv (fun z ↦ u z 0) x = 0 := by
     intro x _
-    rw [isUncoupledNonlocalMKdV_apply] at hpde
-    simpa [abs_neg, abs_one, sqrt_one, div_one] using hpde x 0
+    simpa [abs_neg, abs_one, sqrt_one, div_one] using hpde.pde x 0
   have hmain := arctan_prod_t0_deriv_R (S := fun _ ↦ True)
     (fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial) (fun _ _ ↦ trivial)
     (P₀ := 1 - (1 / 2 : ℝ) ^ 2) (P₂ := 2 * (1 / 2 : ℝ) ^ 2 - 1) (P₄ := -(1 / 2 : ℝ) ^ 2)
@@ -1217,33 +1213,70 @@ theorem erratum_appB_sol_XVI_counterexample :
   have hR1_pos := div_pos hnum_pos hden_pos
   linarith
 
-/-- Counterexample to Eq. `(4.41)` (Appendix B, Solution XVII superposition): under `(4.40)`,
-the complex-shift squared superposition prefactor equals `k² β² / |g|`, disagreeing with the
-printed `√(2 m / |g|) β`, and no real shift `Δ` satisfies `jacobiShiftParam k Δ = k / (1 - k)`
-for `0 < k < 1`. -/
+/-- Counterexample to Eq. `(4.41)` (Appendix B, Solution XVII superposition): evaluating
+`JacobiElliptic.complexSn` at `Δ = K(k) + i K'(k) / 2`, `B = k / (1 - k)`, and `ξ = 0`, the
+printed prefactor `√(2 m / |g|) β` in `(4.41)` disagrees in square with the exact PDE profile
+under `(4.40)`, and no real shift `Δ₀` satisfies `jacobiShiftParam k Δ₀ = k / (1 - k)` for
+`0 < k < 1`. -/
 theorem erratum_appB_sol_XVII_superposition_counterexample
     {k g A β : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hg : g < 0) (hβ : β ≠ 0)
-    (hgA : |g| * A ^ 2 = 4 * k * β ^ 2 / (1 - k) ^ 2)
-    {snΔ dnΔ : ℂ} (hsn : snΔ ^ 2 = (k : ℂ)⁻¹) (hdn : dnΔ ^ 2 = (1 - k : ℂ)) :
-    (((A : ℂ) * dnΔ ^ 2 / (2 * snΔ)) ^ 2 ≠ ((2 * k ^ 2 * β ^ 2 / |g| : ℝ) : ℂ)) ∧
-      (∀ Δ : ℝ, jacobiShiftParam k Δ ≠ k / (1 - k)) := by
+    (hgA : |g| * A ^ 2 = 4 * k * β ^ 2 / (1 - k) ^ 2) :
+    let B : ℝ := k / (1 - k)
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK √(1 - k ^ 2) / 2 : ℂ) * Complex.I
+    (((A * jacobiDn k 0 * jacobiCn k 0 / (1 + B * jacobiCn k 0 ^ 2) : ℝ) : ℂ) ^ 2 ≠
+        (((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          (JacobiElliptic.complexSn k ((0 : ℂ) + Δ) -
+            JacobiElliptic.complexSn k ((0 : ℂ) - Δ))) ^ 2) ∧
+      (∀ Δ₀ : ℝ, jacobiShiftParam k Δ₀ ≠ k / (1 - k)) := by
+  intro B Δ
   have hk_sq : k ^ 2 < 1 := by nlinarith
-  have hc := (appendixBSolutionXVII_complexShift_coeff hk0 hk1 hg hgA hsn hdn).2
-  refine ⟨fun heq ↦ ?_, fun Δ hΔ ↦ ?_⟩
-  · have hdiff := congrArg Complex.re (hc.symm.trans heq)
-    simp only [Complex.ofReal_re] at hdiff
-    have hpos : 0 < k ^ 2 * β ^ 2 / |g| :=
-      div_pos (mul_pos (sq_pos_of_pos hk0) (sq_pos_iff.mpr hβ)) (abs_pos.mpr hg.ne)
-    have hz : k ^ 2 * β ^ 2 / |g| = 0 := by linear_combination -hdiff
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have hg_abs : 0 < |g| := abs_pos.mpr hg.ne
+  have hpos : 0 < k * β ^ 2 / |g| :=
+    div_pos (mul_pos hk0 (sq_pos_iff.mpr hβ)) hg_abs
+  have hsk2 : √k ^ 2 = k := sq_sqrt hk0.le
+  refine ⟨fun heq ↦ ?_, fun Δ₀ hΔ ↦ ?_⟩
+  · have hdiff := complexSn_add_sub_sub_quarterHalfShift hk0 hk1 0
+    rw [show ((0 : ℝ) : ℂ) = 0 from Complex.ofReal_zero] at hdiff
+    rw [hdiff] at heq
+    have hlhs : ((A * jacobiDn k 0 * jacobiCn k 0 / (1 + B * jacobiCn k 0 ^ 2) : ℝ) : ℂ) ^ 2 =
+        ((4 * k * β ^ 2 / |g| : ℝ) : ℂ) := by
+      exact_mod_cast (by
+        simp only [B, jacobiDn_zero, jacobiCn_zero, mul_one, one_pow]
+        have hden : 1 + k / (1 - k) = 1 / (1 - k) := by field_simp [h1k.ne']; ring
+        rw [hden]
+        calc
+          (A / (1 / (1 - k))) ^ 2 = (|g| * A ^ 2) * ((1 - k) ^ 2 / |g|) := by
+              field_simp [h1k.ne', hg_abs.ne']
+          _ = 4 * k * β ^ 2 / |g| := by rw [hgA]; field_simp [h1k.ne', hg_abs.ne'] :
+        (A * jacobiDn k 0 * jacobiCn k 0 / (1 + B * jacobiCn k 0 ^ 2)) ^ 2 = 4 * k * β ^ 2 / |g|)
+    have hrhs :
+        ((((√(2 * k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          ((2 / (√k * (1 - k)) * (jacobiDn k 0 * jacobiCn k 0 /
+            (1 + k / (1 - k) * jacobiCn k 0 ^ 2)) : ℝ) : ℂ))) ^ 2 =
+          ((8 * k * β ^ 2 / |g| : ℝ) : ℂ) := by
+      have hs1 : (√(2 * k ^ 2 / |g|) * β) ^ 2 = 2 * k ^ 2 / |g| * β ^ 2 := by
+        rw [mul_pow, sq_sqrt (by positivity)]
+      have hs2 : (2 / (√k * (1 - k)) * (jacobiDn k 0 * jacobiCn k 0 /
+          (1 + k / (1 - k) * jacobiCn k 0 ^ 2))) ^ 2 = 4 / k := by
+        simp only [jacobiDn_zero, jacobiCn_zero, mul_one, one_pow]
+        have hden : 1 + k / (1 - k) = 1 / (1 - k) := by field_simp [h1k.ne']; ring
+        rw [hden, mul_pow, div_pow, mul_pow, hsk2]
+        field_simp [hk0.ne', h1k.ne']; ring
+      exact_mod_cast (by rw [mul_pow, hs1, hs2]; field_simp [hk0.ne', hg_abs.ne']; ring :
+        ((√(2 * k ^ 2 / |g|) * β) * (2 / (√k * (1 - k)) *
+          (jacobiDn k 0 * jacobiCn k 0 / (1 + k / (1 - k) * jacobiCn k 0 ^ 2)))) ^ 2 =
+          8 * k * β ^ 2 / |g|)
+    have hre := Complex.ofReal_inj.mp (hlhs.symm.trans (heq.trans hrhs))
+    have hre' : 4 * (k * β ^ 2 / |g|) = 8 * (k * β ^ 2 / |g|) := by linear_combination hre
     linarith
   · rw [jacobiShiftParam_def] at hΔ
-    have hsn_le : jacobiSn k Δ ^ 2 ≤ 1 := by
-      linarith [jacobiSn_sq_add_jacobiCn_sq k Δ, sq_nonneg (jacobiCn k Δ)]
-    have hdn_sq : jacobiDn k Δ ^ 2 = 1 - k ^ 2 * jacobiSn k Δ ^ 2 := jacobiDn_sq hk_sq.le Δ
-    have hdn_pos : 0 < jacobiDn k Δ ^ 2 := by rw [hdn_sq]; nlinarith [sq_nonneg (jacobiSn k Δ)]
-    have h1k : 0 < 1 - k := by linarith
+    have hsn_le : jacobiSn k Δ₀ ^ 2 ≤ 1 := by
+      linarith [jacobiSn_sq_add_jacobiCn_sq k Δ₀, sq_nonneg (jacobiCn k Δ₀)]
+    have hdn_sq : jacobiDn k Δ₀ ^ 2 = 1 - k ^ 2 * jacobiSn k Δ₀ ^ 2 := jacobiDn_sq hk_sq.le Δ₀
+    have hdn_pos : 0 < jacobiDn k Δ₀ ^ 2 := by rw [hdn_sq]; nlinarith [sq_nonneg (jacobiSn k Δ₀)]
     rw [div_eq_div_iff hdn_pos.ne' h1k.ne', hdn_sq] at hΔ
-    nlinarith [sq_nonneg (jacobiSn k Δ)]
+    nlinarith [sq_nonneg (jacobiSn k Δ₀)]
 
 /-- Counterexample to Eq. `(4.50)` (Appendix B, Solution XX superposition): at `k = 1/2, β = 1`,
 (1) the time-independent profile `dn(x + K/2) + dn(x - K/2)` fails `IsUncoupledNonlocalMKdV 1`,
@@ -1289,12 +1322,10 @@ theorem erratum_appB_sol_XX_superposition_counterexample :
     field_simp [hdn, hden_ne]
     have hA_dn2 : A * jacobiDn k (legendreK k / 2) = 2 := by linarith
     rw [show jacobiDn k ξ * jacobiDn k (legendreK k / 2) * A =
-        jacobiDn k ξ * (A * jacobiDn k (legendreK k / 2)) by ring, hA_dn2]
-    ring
+        jacobiDn k ξ * (A * jacobiDn k (legendreK k / 2)) by ring, hA_dn2]; ring
   have hgood1 : IsUncoupledNonlocalMKdV 1 (fun x t ↦
       A * jacobiDn k (1 * (x - c * t)) / (1 + B * jacobiCn k (1 * (x - c * t)) ^ 2)) :=
-    appendixBSolutionXX_isUncoupledNonlocalMKdV hk rfl rfl
-      (by rw [one_mul, hA2]; ring)
+    appendixBSolutionXX_isUncoupledNonlocalMKdV hk rfl rfl (by rw [one_mul, hA2]; ring)
   have hF0_ne : A * jacobiDn k 0 / (1 + B * jacobiCn k 0 ^ 2) ≠
       A * jacobiDn k (legendreK k / 2) / (1 + B * jacobiCn k (legendreK k / 2) ^ 2) := by
     have hdn0 : jacobiDn k 0 = 1 := jacobiDn_zero k
@@ -1313,11 +1344,9 @@ theorem erratum_appB_sol_XX_superposition_counterexample :
       rw [hdn2, hcn2]; dsimp [B, r]
       have h1r : 1 + √(1 - k ^ 2) ≠ 0 := by positivity
       field_simp [hr_pos.ne', h1r]; ring
-    rw [hval0, hval1]
-    intro heq
+    rw [hval0, hval1]; intro heq
     have hA_pos : 0 < A := by positivity
-    have hrt : 2 * r = √r * (1 + r) := by
-      apply mul_left_cancel₀ hA_pos.ne'; linarith
+    have hrt : 2 * r = √r * (1 + r) := by apply mul_left_cancel₀ hA_pos.ne'; linarith
     have hsq : √r ^ 2 = r := sq_sqrt hr_pos.le
     nlinarith [sq_pos_of_pos (by linarith : 0 < 1 - √r)]
   have hF_diff : Differentiable ℝ (fun z ↦ A * jacobiDn k (1 * z) /
@@ -1330,18 +1359,15 @@ theorem erratum_appB_sol_XX_superposition_counterexample :
   · have h_stat : ∀ x : ℝ,
         deriv (fun z ↦ A * jacobiDn k (1 * z) / (1 + B * jacobiCn k (1 * z) ^ 2)) x = 0 := by
       intro x
-      rw [isUncoupledNonlocalMKdV_apply] at hbad hgood1
-      have h1 := hbad x 0; have h2 := hgood1 x 0
+      have h1 := hbad.pde x 0; have h2 := hgood1.pde x 0
       have hxt0 : deriv (fun _ : ℝ ↦ 1 * (jacobiDn k (1 * x + legendreK k / 2) +
           jacobiDn k (1 * x - legendreK k / 2))) 0 = 0 := deriv_const _ _
       have heq_t0 : (fun z ↦ 1 * (jacobiDn k (1 * z + legendreK k / 2) +
           jacobiDn k (1 * z - legendreK k / 2))) =
-          fun z ↦ A * jacobiDn k (1 * z) / (1 + B * jacobiCn k (1 * z) ^ 2) :=
-        funext hF_eq
+          fun z ↦ A * jacobiDn k (1 * z) / (1 + B * jacobiCn k (1 * z) ^ 2) := funext hF_eq
       have heq_good : (fun z ↦ A * jacobiDn k (1 * (z - c * 0)) /
           (1 + B * jacobiCn k (1 * (z - c * 0)) ^ 2)) =
-          fun z ↦ A * jacobiDn k (1 * z) / (1 + B * jacobiCn k (1 * z) ^ 2) := by
-        ext z; ring_nf
+          fun z ↦ A * jacobiDn k (1 * z) / (1 + B * jacobiCn k (1 * z) ^ 2) := by ext z; ring_nf
       rw [hxt0, heq_t0] at h1; rw [heq_good] at h2
       have hgt : deriv (fun τ ↦ A * jacobiDn k (1 * (x - c * τ)) /
           (1 + B * jacobiCn k (1 * (x - c * τ)) ^ 2)) 0 =
@@ -1361,16 +1387,14 @@ theorem erratum_appB_sol_XX_superposition_counterexample :
           (1 + B * jacobiCn k (1 * z) ^ 2)) x = 0 := by linear_combination h1 - h2
       exact (mul_eq_zero.mp hcx).resolve_left hc_pos.ne'
     have hconst := is_const_of_deriv_eq_zero hF_diff h_stat 0 (legendreK k / 2)
-    simp only [mul_zero, one_mul] at hconst
-    exact hF0_ne hconst
+    simp only [mul_zero, one_mul] at hconst; exact hF0_ne hconst
   · have hgood_eq : IsUncoupledNonlocalMKdV 1 (fun x t ↦
         1 * (jacobiDn k (1 * (x - c * t) + legendreK k / 2) +
           jacobiDn k (1 * (x - c * t) - legendreK k / 2))) := by
       simpa only [← hF_eq] using hgood1
     have h_stat : ∀ x : ℝ,
         deriv (fun z ↦ A * jacobiDn k (1 * z) / (1 + B * jacobiCn k (1 * z) ^ 2)) x = 0 := by
-      intro x
-      have hd := umkdv_const_g_diff hbad hgood_eq x 0
+      intro x; have hd := umkdv_const_g_diff hbad hgood_eq x 0
       have hpos_val : 0 < 1 * (jacobiDn k (1 * (x - c * 0) + legendreK k / 2) +
           jacobiDn k (1 * (x - c * 0) - legendreK k / 2)) := by
         simp only [mul_zero, sub_zero, hF_eq]; have hdnx := jacobiDn_pos hk (1 * x)
@@ -1394,8 +1418,7 @@ theorem erratum_appB_sol_XX_superposition_counterexample :
           jacobiDn k (1 * (-x - c * (-0)) - legendreK k / 2))) ≠ 0 := by positivity
       exact (mul_eq_zero.mp (by linear_combination hd)).resolve_left hcoef
     have hconst := is_const_of_deriv_eq_zero hF_diff h_stat 0 (legendreK k / 2)
-    simp only [mul_zero, one_mul] at hconst
-    exact hF0_ne hconst
+    simp only [mul_zero, one_mul] at hconst; exact hF0_ne hconst
 
 /-- Counterexample to Eq. `(4.52)` (Appendix B, Solution XXI): at `B = 2, g = -1, β = √3 / 2,
 A = 3 √2, c = -3`, printed `β² = 4 (B + 1) / (B + 2)²` fails `IsUncoupledNonlocalMKdV (-1)` at
@@ -1403,11 +1426,8 @@ A = 3 √2, c = -3`, printed `β² = 4 (B + 1) / (B + 2)²` fails `IsUncoupledNo
 theorem erratum_appB_sol_XXI_beta_counterexample :
     ¬ IsUncoupledNonlocalMKdV (-1)
         (fun x t ↦ 1 - (3 * √2) / (2 + cosh ((√3 / 2) * (x - (-3) * t)) ^ 2)) := by
-  intro hpde
-  rw [isUncoupledNonlocalMKdV_apply] at hpde
-  have h0 := hpde 1 0
-  set β : ℝ := √3 / 2
-  set A : ℝ := 3 * √2
+  intro hpde; have h0 := hpde.pde 1 0
+  set β : ℝ := √3 / 2; set A : ℝ := 3 * √2
   have hP0 := differentiable_hypInvProfile (B := 2) (by norm_num) 1
   have hP1 := differentiable_deriv_hypInvProfile (B := 2) (by norm_num) 1
   have hP2 := differentiable_deriv_deriv_hypInvProfile (B := 2) (by norm_num) 1
@@ -1423,27 +1443,23 @@ theorem erratum_appB_sol_XXI_beta_counterexample :
       fun τ ↦ (fun ξ ↦ 1 - A * hypInvProfile 2 1 ξ) (β * (1 - (-3) * τ)) := by
     ext τ; simp [hypInvProfile_apply, div_eq_mul_inv]
   have heq_x : (fun ξ ↦ 1 - A / (2 + cosh (β * (ξ - (-3) * (0 : ℝ))) ^ 2)) =
-      fun ξ ↦ 1 - A * hypInvProfile 2 β ξ := by
-    ext ξ; simp [hypInvProfile_apply, div_eq_mul_inv]
-  have heq_x' : (fun ξ ↦ 1 - A * hypInvProfile 2 β ξ) =
       fun ξ ↦ (fun y ↦ 1 - A * hypInvProfile 2 1 y) (β * ξ) := by
-    ext ξ; simp [hypInvProfile_apply]
+    ext ξ; simp [hypInvProfile_apply, div_eq_mul_inv]
   have ht0 : deriv (fun τ ↦ 1 - A / (2 + cosh (β * (1 - (-3) * τ)) ^ 2)) 0 =
       3 * β * deriv (fun ξ ↦ 1 - A * hypInvProfile 2 1 ξ) β := by
     rw [heq_t, deriv_traveling_t0 hF0 β (-3) 1]; simp only [mul_one]; ring
   have hx1 : deriv (fun ξ ↦ 1 - A / (2 + cosh (β * (ξ - (-3) * (0 : ℝ))) ^ 2)) 1 =
       β * deriv (fun ξ ↦ 1 - A * hypInvProfile 2 1 ξ) β := by
-    rw [heq_x, heq_x']
+    rw [heq_x]
     have h1 : HasDerivAt (fun ξ : ℝ ↦ β * ξ) (β * 1) 1 := (hasDerivAt_id 1).const_mul β
     simpa [Function.comp_def, mul_comm] using ((hF0 (β * 1)).hasDerivAt.comp 1 h1).deriv
   have hx3 : deriv (deriv (deriv
       (fun ξ ↦ 1 - A / (2 + cosh (β * (ξ - (-3) * (0 : ℝ))) ^ 2)))) 1 =
       β ^ 3 * deriv (deriv (deriv (fun ξ ↦ 1 - A * hypInvProfile 2 1 ξ))) β := by
-    rw [heq_x, heq_x']
+    rw [heq_x]
     have hd1 : deriv (fun ξ ↦ (fun y ↦ 1 - A * hypInvProfile 2 1 y) (β * ξ)) =
         fun ξ ↦ β * deriv (fun y ↦ 1 - A * hypInvProfile 2 1 y) (β * ξ) := by
-      ext ξ
-      have h1 : HasDerivAt (fun y : ℝ ↦ β * y) (β * 1) ξ := (hasDerivAt_id ξ).const_mul β
+      ext ξ; have h1 : HasDerivAt (fun y : ℝ ↦ β * y) (β * 1) ξ := (hasDerivAt_id ξ).const_mul β
       simpa [Function.comp_def, mul_comm] using ((hF0 (β * ξ)).hasDerivAt.comp ξ h1).deriv
     have hF1_diff : Differentiable ℝ (deriv (fun y ↦ 1 - A * hypInvProfile 2 1 y)) := by
       rw [hF1]; exact (differentiable_const (-A)).mul hP1
@@ -1459,29 +1475,23 @@ theorem erratum_appB_sol_XXI_beta_counterexample :
     have h1 : HasDerivAt (fun y : ℝ ↦ β * y) (β * 1) 1 := (hasDerivAt_id 1).const_mul β
     have h2 := ((hF2_diff (β * 1)).hasDerivAt.comp 1 h1).const_mul (β ^ 2)
     simpa [Function.comp_def, mul_comm, mul_assoc, pow_succ] using h2.deriv
-  rw [ht0, hx1, hx3] at h0
-  rw [hF2, hF1] at h0
-  dsimp only at h0
+  rw [ht0, hx1, hx3, hF2, hF1] at h0; dsimp only at h0
   have hd3_eq : deriv (fun ξ ↦ -A * deriv (deriv (hypInvProfile 2 1)) ξ) β =
       -A * deriv (deriv (deriv (hypInvProfile 2 1))) β := deriv_const_mul (-A) (hP2 β)
   rw [hd3_eq, deriv_hypInvProfile (B := 2) (by norm_num) 1 β,
     deriv_deriv_deriv_hypInvProfile (B := 2) (by norm_num) 1 β] at h0
   simp only [mul_zero, sub_zero, neg_zero, mul_neg, cosh_neg, one_mul] at h0
-  have hD : 2 + cosh β ^ 2 ≠ 0 := add_cosh_sq_ne_zero (by norm_num) β
-  field_simp [hD] at h0
+  field_simp [add_cosh_sq_ne_zero (B := 2) (by norm_num) β] at h0
   have hβ2 : β ^ 2 = 3 / 4 := by dsimp [β]; rw [div_pow, sq_sqrt (by norm_num)]; norm_num
   have hA2 : A ^ 2 = 18 := by dsimp [A]; rw [mul_pow, sq_sqrt (by norm_num)]; norm_num
   have hsimp : 24 * β * A * cosh β * sinh β * (2 + cosh β ^ 2) * (A - 5 * β ^ 2) = 0 := by
     linear_combination h0 - 8 * β * A * cosh β * sinh β * (2 + cosh β ^ 2) ^ 2 * hβ2 +
       12 * β * A * cosh β * sinh β * (hA2 - 24 * hβ2)
-  have hβ_pos : 0 < β := by dsimp [β]; positivity
-  have hA_pos : 0 < A := by dsimp [A]; positivity
-  have hsh_pos : 0 < sinh β := sinh_pos_iff.mpr hβ_pos
-  have hch_pos : 0 < cosh β := cosh_pos β
-  have hfac : 0 < 24 * β * A * cosh β * sinh β * (2 + cosh β ^ 2) := by positivity
-  have hlin : A - 5 * β ^ 2 = 0 := (mul_eq_zero.mp hsimp).resolve_left hfac.ne'
-  have hA_val : A = 15 / 4 := by linarith
-  rw [hA_val] at hA2
-  norm_num at hA2
+  have hfac : 0 < 24 * β * A * cosh β * sinh β * (2 + cosh β ^ 2) := by
+    have hβ_pos : 0 < β := by dsimp [β]; positivity
+    have hA_pos : 0 < A := by dsimp [A]; positivity
+    have := sinh_pos_iff.mpr hβ_pos; have := cosh_pos β; positivity
+  have hA_val : A = 15 / 4 := by linarith [(mul_eq_zero.mp hsimp).resolve_left hfac.ne']
+  rw [hA_val] at hA2; norm_num at hA2
 
 end Papers.arxiv_2209_06976

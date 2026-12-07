@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Formalization under standard Lean axioms of marginal-covariance eigenvalue bound
 existence for unregularized linear mixed-effects (LME) models, level compactness and minimizer
 existence for regularized diagonal-covariance LME feature selection, and a real-carrier
 counterexample to the `(n + 1) / 2` spectral lower-bound prefactor in Aravkin, Burke, Sholokhov,
-and Zheng (`arXiv:2209.10575v1`).
+and Zheng (`arXiv:2209.10575v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ and Zheng (`arXiv:2209.10575v1`).
   `exists_finite_minOn_lmeDiagNegLogLik_add`, `exists_minOn_lmeDiagNegLogLik_add`: level compactness
   and global minimizer existence for regularized LME feature selection.
 - `not_lmeDiagNegLogLik_ge_half_card_add_one_mul_log`: concrete $(1, 1, 1, 1)$ LME counterexample
-  to the `(n + 1) / 2` prefactor in `arXiv:2209.10575v1`.
+  to the `(n + 1) / 2` prefactor in `arXiv:2209.10575v2`.
 -/
 
 public section

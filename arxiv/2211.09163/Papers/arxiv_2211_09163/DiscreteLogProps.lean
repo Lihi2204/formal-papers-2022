@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Bianca Sosnovski,
-"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v1),
+"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v2),
 https://arxiv.org/abs/2211.09163. Original paper copyright (c) 2022 Bianca Sosnovski,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ public import Papers.arxiv_2211_09163.DiscreteLog
 
 This module formalizes the discrete logarithm inversion, half-period, digit inheritance, and
 single-bit lifting identities of Section 4 from Bianca Sosnovski, *Semi-Primitive Roots and the
-Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v1`), proved under standard Lean axioms inside
+Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v2`), proved under standard Lean axioms inside
 `namespace Papers.arxiv_2211_09163`.
 
 ## Main declarations
@@ -50,7 +50,7 @@ Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v1`), proved under standard Lea
 
 ## Source correspondence
 
-References `main.tex` (`arXiv:2211.09163v1`):
+References `main.tex` (`arXiv:2211.09163v2`):
 * Section 4 (, Lemma 3, Lemma 4 , Lemma 5 , Corollaries 6–7,
   Lemma 8 , lines 187–276): `exists_pow_modEq_or_neg_modEq`,
   `dlg_add_dlg_invModTwoPow_of_pos_pow`, `modTwoPow_dlg_add_dlg_invModTwoPow`,

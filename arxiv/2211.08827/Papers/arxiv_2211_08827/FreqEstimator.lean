@@ -11,7 +11,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2211_08827.DampingODE
+public import PaperLib.Analysis.ODE.ExtremumDemodulation
 public import Papers.arxiv_2211_08827.Plant
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -20,6 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Data.Matrix.Mul
+import Papers.arxiv_2211_08827.DampingODE
 
 /-!
 # Frequency Estimator via 3-Stage LTI Filtering (Section 3.2)
@@ -60,21 +61,23 @@ Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section 3.2):
 - `Papers.arxiv_2211_08827.freqSqEstError_exact_of_zero_transient`,
   `Papers.arxiv_2211_08827.omegaEst`, `Papers.arxiv_2211_08827.abs_omegaEst_sub_le`,
   `Papers.arxiv_2211_08827.freqEstimator_exp_convergence`,
-  `Papers.arxiv_2211_08827.freqEstimator_tendsto`.
-- Errata counterexamples:
+  `Papers.arxiv_2211_08827.freqEstimator_tendsto`,
+  `Papers.arxiv_2211_08827.exists_freqEstimator_convergence_witness`.
+- Counterexamples and sharpness witnesses:
   `Papers.arxiv_2211_08827.exists_counterexample_threeStageOutputPlus`,
-  `Papers.arxiv_2211_08827.exists_counterexample_zero_transient_linear_regression`.
+  `Papers.arxiv_2211_08827.exists_counterexample_zero_transient_linear_regression`,
+  `Papers.arxiv_2211_08827.exists_counterexample_zero_amplitude_freqEstimator`.
 
 ## Source correspondence
 
 `ifacconf.tex`, Section 3.2 (lines 264–348):
-- , , :
+- Filtered operator equations (23), (24), (25):
   `Papers.arxiv_2211_08827.hasDerivWithinAt_threeStageDiff_of_plant`.
 - Linear regression $q_j = \varphi_j v_j$ (lines 289–304):
   `Papers.arxiv_2211_08827.threeStageRegressor`, `Papers.arxiv_2211_08827.threeStageOutput`,
   `Papers.arxiv_2211_08827.threeStageOutput_sub_mul_sq_exp_decay`.
 - Gradient estimator $\dot{\hat{v}}_j = \gamma_{1j} \varphi_j (q_j - \varphi_j \hat{v}_j)$ and
-  : `Papers.arxiv_2211_08827.omegaEst`,
+  (31): `Papers.arxiv_2211_08827.omegaEst`,
   `Papers.arxiv_2211_08827.freqEstimator_exp_convergence`,
   `Papers.arxiv_2211_08827.freqEstimator_tendsto`.
 
@@ -88,9 +91,12 @@ Kozachek, Bobtsov, and Nikolaev (`arXiv:2211.08827`, Section 3.2):
   filter initial-condition transient $\delta_j$ and integrate from $0$ rather than $d$
   (counterexample in
   `Papers.arxiv_2211_08827.exists_counterexample_zero_transient_linear_regression`).
+- Frequency identifiability requires nonvanishing harmonic amplitude $a_1^2 + a_2^2 > 0$
+  (necessity counterexample in
+  `Papers.arxiv_2211_08827.exists_counterexample_zero_amplitude_freqEstimator`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_08827
 
@@ -108,7 +114,7 @@ section ThreeStageFilterRealization
 `- \frac{\lambda_1^3 p}{(p+\lambda_1)^3}\xi_j`
 using the third-stage low-pass filter outputs `(z₂, z₃)` of `\xi_j` and `w₃` of `\beta_j`:
 `threeStageRegressor lam₁ z₂ z₃ w₃ t = w₃ t - lam₁ * (z₂ t - z₃ t)`. -/
-def threeStageRegressor (lam₁ : ℝ) (z₂ z₃ w₃ : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def threeStageRegressor (lam₁ : ℝ) (z₂ z₃ w₃ : ℝ → ℝ) (t : ℝ) : ℝ :=
   w₃ t - lam₁ * (z₂ t - z₃ t)
 
 theorem threeStageRegressor_def (lam₁ : ℝ) (z₂ z₃ w₃ : ℝ → ℝ) :
@@ -123,7 +129,7 @@ theorem threeStageRegressor_apply (lam₁ : ℝ) (z₂ z₃ w₃ : ℝ → ℝ) 
 `- \frac{\lambda_1^3 p^2}{(p+\lambda_1)^3}\beta_j`
 (correcting the `+` misprint in `ifacconf.tex` line 295 to `-`):
 `lam₁^3 * (\xi t - 3 z₁ t + 3 z₂ t - z₃ t) - lam₁^2 * (w₁ t - 2 w₂ t + w₃ t)`. -/
-def threeStageOutput (lam₁ : ℝ) (ξ z₁ z₂ z₃ w₁ w₂ w₃ : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def threeStageOutput (lam₁ : ℝ) (ξ z₁ z₂ z₃ w₁ w₂ w₃ : ℝ → ℝ) (t : ℝ) : ℝ :=
   lam₁ ^ 3 * (ξ t - 3 * z₁ t + 3 * z₂ t - z₃ t) - lam₁ ^ 2 * (w₁ t - 2 * w₂ t + w₃ t)
 
 theorem threeStageOutput_def (lam₁ : ℝ) (ξ z₁ z₂ z₃ w₁ w₂ w₃ : ℝ → ℝ) :
@@ -139,7 +145,7 @@ theorem threeStageOutput_apply (lam₁ : ℝ) (ξ z₁ z₂ z₃ w₁ w₂ w₃ 
 
 /-- Literal expression from `ifacconf.tex` line 295 with `+` on the `\beta_j` term (kept for
 the erratum counterexample). -/
-def threeStageOutputPlus (lam₁ : ℝ) (ξ z₁ z₂ z₃ w₁ w₂ w₃ : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def threeStageOutputPlus (lam₁ : ℝ) (ξ z₁ z₂ z₃ w₁ w₂ w₃ : ℝ → ℝ) (t : ℝ) : ℝ :=
   lam₁ ^ 3 * (ξ t - 3 * z₁ t + 3 * z₂ t - z₃ t) + lam₁ ^ 2 * (w₁ t - 2 * w₂ t + w₃ t)
 
 theorem threeStageOutputPlus_def (lam₁ : ℝ) (ξ z₁ z₂ z₃ w₁ w₂ w₃ : ℝ → ℝ) :
@@ -154,7 +160,7 @@ theorem threeStageOutputPlus_apply (lam₁ : ℝ) (ξ z₁ z₂ z₃ w₁ w₂ w
         lam₁ ^ 2 * (w₁ t - 2 * w₂ t + w₃ t) := rfl
 
 /-- First-stage filtered difference `r₁ = \dot{z}_1 - w₁ = \lambda_1(\xi - z_1) - w_1`. -/
-def threeStageDiff₁ (lam₁ : ℝ) (ξ z₁ w₁ : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def threeStageDiff₁ (lam₁ : ℝ) (ξ z₁ w₁ : ℝ → ℝ) (t : ℝ) : ℝ :=
   lam₁ * (ξ t - z₁ t) - w₁ t
 
 @[simp, grind =]
@@ -162,7 +168,7 @@ theorem threeStageDiff₁_apply (lam₁ : ℝ) (ξ z₁ w₁ : ℝ → ℝ) (t :
     threeStageDiff₁ lam₁ ξ z₁ w₁ t = lam₁ * (ξ t - z₁ t) - w₁ t := rfl
 
 /-- Second-stage filtered difference `r₂ = \dot{z}_2 - w₂ = \lambda_1(z_1 - z_2) - w_2`. -/
-def threeStageDiff₂ (lam₁ : ℝ) (z₁ z₂ w₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def threeStageDiff₂ (lam₁ : ℝ) (z₁ z₂ w₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
   lam₁ * (z₁ t - z₂ t) - w₂ t
 
 @[simp, grind =]
@@ -170,7 +176,7 @@ theorem threeStageDiff₂_apply (lam₁ : ℝ) (z₁ z₂ w₂ : ℝ → ℝ) (t
     threeStageDiff₂ lam₁ z₁ z₂ w₂ t = lam₁ * (z₁ t - z₂ t) - w₂ t := rfl
 
 /-- Third-stage filtered difference `r₃ = \dot{z}_3 - w₃ = \lambda_1(z_2 - z_3) - w_3`. -/
-def threeStageDiff₃ (lam₁ : ℝ) (z₂ z₃ w₃ : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def threeStageDiff₃ (lam₁ : ℝ) (z₂ z₃ w₃ : ℝ → ℝ) (t : ℝ) : ℝ :=
   lam₁ * (z₂ t - z₃ t) - w₃ t
 
 @[simp, grind =]
@@ -265,7 +271,7 @@ section HarmonicFilterResponse
 
 /-- Sine coefficient of the steady-state response of
 `\dot{s} + \lambda s = \lambda (c_1 \sin(\omega t) + c_2 \cos(\omega t))`. -/
-def harmonicFilterStepSin (lam ω c₁ c₂ : ℝ) : ℝ :=
+@[expose] def harmonicFilterStepSin (lam ω c₁ c₂ : ℝ) : ℝ :=
   lam * (lam * c₁ + ω * c₂) / (lam ^ 2 + ω ^ 2)
 
 theorem harmonicFilterStepSin_def (lam ω c₁ c₂ : ℝ) :
@@ -273,7 +279,7 @@ theorem harmonicFilterStepSin_def (lam ω c₁ c₂ : ℝ) :
 
 /-- Cosine coefficient of the steady-state response of
 `\dot{s} + \lambda s = \lambda (c_1 \sin(\omega t) + c_2 \cos(\omega t))`. -/
-def harmonicFilterStepCos (lam ω c₁ c₂ : ℝ) : ℝ :=
+@[expose] def harmonicFilterStepCos (lam ω c₁ c₂ : ℝ) : ℝ :=
   lam * (lam * c₂ - ω * c₁) / (lam ^ 2 + ω ^ 2)
 
 theorem harmonicFilterStepCos_def (lam ω c₁ c₂ : ℝ) :
@@ -588,7 +594,7 @@ end HarmonicFilterResponse
 section GradientFreqEstimator
 
 /-- Estimated angular frequency `\hat{\omega}_j(t) = \sqrt{|\hat{v}_j(t)|}`. -/
-def omegaEst (v_hat : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def omegaEst (v_hat : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.sqrt |v_hat t|
 
 theorem omegaEst_def (v_hat : ℝ → ℝ) :
@@ -1106,26 +1112,32 @@ theorem exists_counterexample_threeStageOutputPlus :
       harmonicFilterStepSin, harmonicFilterStepCos]
     norm_num
 
-/-- Erratum counterexample for `ifacconf.tex` lines 289 and 329–344 (omission of the filter
-initial-condition transient): on a genuine delayed plant with zero-initialized 3-stage filters on
-`Set.Ici d`, `q_0(d) ≠ \varphi_0(d) \omega_0^2`. -/
+/-- Counterexample for `ifacconf.tex` lines 289 and 329–344 (omission of the filter
+initial-condition transient): on a genuine 1D delayed plant satisfying Assumptions 1–4 with
+nonvanishing harmonic parameter `θ` and zero-initialized 3-stage filters at `t = d`,
+`q_0(d) ≠ \varphi_0(d) \omega_0^2`. -/
 theorem exists_counterexample_zero_transient_linear_regression :
     ∃ (f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ)) (u : ℝ → ℝ)
       (Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ) (θ : Fin 1 → ℝ → ℝ)
       (C : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (d lam₁ : ℝ) (x y : ℝ → Fin 1 → ℝ)
+      (A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ)
+      (B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ))
       (ω : Fin 1 → ℝ) (k : ℤ) (z₁ z₂ z₃ w₁ w₂ w₃ : ℝ → ℝ),
       0 < d ∧ 0 < lam₁ ∧
       IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) ∧
       IsHarmonicParam ω θ ∧
+      (∃ t : ℝ, θ 0 t ≠ 0) ∧
       (∀ s : ℝ, C s = 1) ∧
       IsOrthogonalScaledProjFamily k Q ∧
       IsQuadFormPositiveOn Q y (Ici d) ∧
+      IsAffineInStateForm A B f y u x (Ici 0) ∧
       ODE.IsLowPassFilterSolOn lam₁ (logQuadEnergy Q y 0) z₁ (Ici d) ∧
       ODE.IsLowPassFilterSolOn lam₁ z₁ z₂ (Ici d) ∧
       ODE.IsLowPassFilterSolOn lam₁ z₂ z₃ (Ici d) ∧
       ODE.IsLowPassFilterSolOn lam₁ (betaCoeff Q (delayedNonlin f x u d) y 0) w₁ (Ici d) ∧
       ODE.IsLowPassFilterSolOn lam₁ w₁ w₂ (Ici d) ∧
       ODE.IsLowPassFilterSolOn lam₁ w₂ w₃ (Ici d) ∧
+      z₁ d = 0 ∧ z₂ d = 0 ∧ z₃ d = 0 ∧ w₁ d = 0 ∧ w₂ d = 0 ∧ w₃ d = 0 ∧
       threeStageOutput lam₁ (logQuadEnergy Q y 0) z₁ z₂ z₃ w₁ w₂ w₃ d ≠
         threeStageRegressor lam₁ z₂ z₃ w₃ d * (ω 0) ^ 2 := by
   let Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
@@ -1133,6 +1145,8 @@ theorem exists_counterexample_zero_transient_linear_regression :
   let θ : Fin 1 → ℝ → ℝ := fun _ t ↦ Real.sin (5 * t)
   let u : ℝ → ℝ := fun _ ↦ 0
   let f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
+  let A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ _ ↦ 0
+  let B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
   let x : ℝ → Fin 1 → ℝ := fun t _ ↦ Real.exp (-Real.cos (5 * t) / 5)
   let d : ℝ := 2
   let y : ℝ → Fin 1 → ℝ := fun t ↦ x (t - d)
@@ -1181,11 +1195,17 @@ theorem exists_counterexample_zero_transient_linear_regression :
     isLowPassFilterSolOn_lowPassFilterCurve lam₁ hz₂_cont 0
   have hβ_zero : ∀ t : ℝ, betaCoeff Q (delayedNonlin f x u d) y 0 t = 0 := fun t ↦ by
     simp [betaCoeff_apply, alphaCoeff_apply, delayedNonlin_apply, f]
-  refine ⟨f, u, Q, θ, C, d, lam₁, x, y, ω, 1, z₁, z₂, z₃, w₁, w₂, w₃,
-    by norm_num, by norm_num, hsol, ?_, hC, hQ, hpos, hz₁, hz₂, hz₃, ?_, ?_, ?_, ?_⟩
+  refine ⟨f, u, Q, θ, C, d, lam₁, x, y, A, B, ω, 1, z₁, z₂, z₃, w₁, w₂, w₃,
+    by norm_num, by norm_num, hsol, ?_, ?_, hC, hQ, hpos, fun _ _ ↦ by simp [f, A, B],
+    hz₁, hz₂, hz₃, ?_, ?_, ?_, lowPassFilterCurve_self _ _ _ _, lowPassFilterCurve_self _ _ _ _,
+    lowPassFilterCurve_self _ _ _ _, rfl, rfl, rfl, ?_⟩
   · rw [isHarmonicParam_iff_exists_sin_cos]
     intro i
     exact ⟨by norm_num, 1, 0, fun t ↦ by simp [θ, ω]⟩
+  · refine ⟨Real.pi / 10, ?_⟩
+    simp only [θ]
+    rw [show (5 : ℝ) * (Real.pi / 10) = Real.pi / 2 by ring, Real.sin_pi_div_two]
+    norm_num
   · rw [ODE.isLowPassFilterSolOn_iff]
     intro t _
     rw [hβ_zero t]
@@ -1207,6 +1227,216 @@ theorem exists_counterexample_zero_transient_linear_regression :
       (w₃ d - lam₁ * (z₂ d - z₃ d)) * (ω 0) ^ 2
     simp only [z₁, z₂, z₃, lowPassFilterCurve_self, w₁, w₂, w₃, hξd, lam₁]
     norm_num
+
+/-- Unconditional intended-domain non-vacuity witness for `freqEstimator_exp_convergence` and
+`freqEstimator_tendsto`: a `1`-dimensional delayed plant satisfying Assumptions 1–4,
+`IsHarmonicParam`, nonvanishing amplitude `a₁^2 + a₂^2 > 0`, zero-initialized 3-stage filters, and
+a gradient frequency estimator starting at `\hat{v}_0(d) = 0 ≠ \omega_0^2` that converges to
+`\omega_0^2` and `\omega_0`. -/
+theorem exists_freqEstimator_convergence_witness :
+    ∃ (f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ)) (u : ℝ → ℝ)
+      (Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ) (θ : Fin 1 → ℝ → ℝ)
+      (C : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (d lam₁ γ₁ a₁ a₂ : ℝ)
+      (x y : ℝ → Fin 1 → ℝ) (ω : Fin 1 → ℝ) (k : ℤ)
+      (A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ)
+      (B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ))
+      (z₁ z₂ z₃ w₁ w₂ w₃ v_hat : ℝ → ℝ),
+      0 < d ∧ 0 < lam₁ ∧ 0 < γ₁ ∧
+      IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) ∧
+      IsHarmonicParam ω θ ∧
+      (∀ s : ℝ, C s = 1) ∧
+      IsOrthogonalScaledProjFamily k Q ∧
+      IsQuadFormPositiveOn Q y (Ici d) ∧
+      IsAffineInStateForm A B f y u x (Ici 0) ∧
+      (∀ t : ℝ, θ 0 t = a₁ * Real.sin (ω 0 * t) + a₂ * Real.cos (ω 0 * t)) ∧
+      0 < a₁ ^ 2 + a₂ ^ 2 ∧
+      ODE.IsLowPassFilterSolOn lam₁ (logQuadEnergy Q y 0) z₁ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ z₁ z₂ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ z₂ z₃ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ (betaCoeff Q (delayedNonlin f x u d) y 0) w₁ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ w₁ w₂ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ w₂ w₃ (Ici d) ∧
+      (∀ t ∈ Ici d, HasDerivWithinAt v_hat
+        (γ₁ * threeStageRegressor lam₁ z₂ z₃ w₃ t *
+          (threeStageOutput lam₁ (logQuadEnergy Q y 0) z₁ z₂ z₃ w₁ w₂ w₃ t -
+            threeStageRegressor lam₁ z₂ z₃ w₃ t * v_hat t))
+        (Ici d) t) ∧
+      v_hat d ≠ (ω 0) ^ 2 ∧
+      Tendsto v_hat atTop (𝓝 ((ω 0) ^ 2)) ∧
+      Tendsto (omegaEst v_hat) atTop (𝓝 (ω 0)) := by
+  let Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
+  let ω : Fin 1 → ℝ := fun _ ↦ 5
+  let θ : Fin 1 → ℝ → ℝ := fun _ t ↦ Real.sin (5 * t)
+  let u : ℝ → ℝ := fun _ ↦ 0
+  let f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
+  let x : ℝ → Fin 1 → ℝ := fun t _ ↦ Real.exp (-Real.cos (5 * t) / 5)
+  let d : ℝ := 2
+  let y : ℝ → Fin 1 → ℝ := fun t ↦ x (t - d)
+  let C : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
+  let A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ _ ↦ 0
+  let B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
+  let lam₁ : ℝ := 1
+  let γ₁ : ℝ := 1
+  let ξ := logQuadEnergy Q y 0
+  let z₁ := lowPassFilterCurve lam₁ ξ d 0
+  let z₂ := lowPassFilterCurve lam₁ z₁ d 0
+  let z₃ := lowPassFilterCurve lam₁ z₂ d 0
+  let w₁ : ℝ → ℝ := fun _ ↦ 0
+  let w₂ : ℝ → ℝ := fun _ ↦ 0
+  let w₃ : ℝ → ℝ := fun _ ↦ 0
+  let φ := threeStageRegressor lam₁ z₂ z₃ w₃
+  let q := threeStageOutput lam₁ ξ z₁ z₂ z₃ w₁ w₂ w₃
+  let v_hat := dampedLinearSol (fun t ↦ γ₁ * (φ t) ^ 2) (fun t ↦ γ₁ * φ t * q t) d 0
+  have hsol : IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) := by
+    refine ⟨fun t _ ↦ hasDerivWithinAt_pi.mpr fun j ↦ ?_, fun t _ ↦ by simp [C, y]⟩
+    have hinner : HasDerivAt (fun s : ℝ ↦ -Real.cos (5 * s) / 5) (Real.sin (5 * t)) t := by
+      have hc : HasDerivAt (fun s : ℝ ↦ Real.cos (5 * s)) (-Real.sin (5 * t) * 5) t := by
+        simpa using ((hasDerivAt_id t).const_mul (5 : ℝ)).cos
+      convert (hc.neg.div_const 5) using 1; ring
+    have hexp := hinner.exp.hasDerivWithinAt (s := Ici 0)
+    have hsum : (f (x t) (u t) + ∑ i : Fin 1, θ i t • Matrix.mulVec (Q i) (x t)) j =
+        Real.exp (-Real.cos (5 * t) / 5) * Real.sin (5 * t) := by
+      fin_cases j; simp [f, θ, Q, x, mul_comm]
+    rwa [hsum]
+  have hC : ∀ s : ℝ, C s = 1 := fun _ ↦ rfl
+  have hQ : IsOrthogonalScaledProjFamily 1 Q :=
+    ⟨fun i j hij ↦ (hij (Subsingleton.elim i j)).elim, fun _ ↦ by simp [Q], fun _ ↦ by simp [Q]⟩
+  have hpos : IsQuadFormPositiveOn Q y (Ici d) := fun i t _ ↦ by
+    fin_cases i; simp [Q, y, x, Matrix.one_mulVec, dotProduct, Real.exp_pos]
+  have hθ : IsHarmonicParam ω θ := by
+    rw [isHarmonicParam_iff_exists_sin_cos]
+    intro i; exact ⟨by norm_num, 1, 0, fun t ↦ by simp [θ, ω]⟩
+  have hξ_cont : ContinuousOn ξ (Ici d) :=
+    fun t ht ↦ (hasDerivWithinAt_logQuadEnergy hsol hC hQ hpos 0 ht).continuousWithinAt
+  have hz₁ : ODE.IsLowPassFilterSolOn lam₁ ξ z₁ (Ici d) :=
+    isLowPassFilterSolOn_lowPassFilterCurve lam₁ hξ_cont 0
+  have hz₁_cont : ContinuousOn z₁ (Ici d) :=
+    fun t ht ↦ ((ODE.isLowPassFilterSolOn_iff _ _ _ _).mp hz₁ t ht).continuousWithinAt
+  have hz₂ : ODE.IsLowPassFilterSolOn lam₁ z₁ z₂ (Ici d) :=
+    isLowPassFilterSolOn_lowPassFilterCurve lam₁ hz₁_cont 0
+  have hz₂_cont : ContinuousOn z₂ (Ici d) :=
+    fun t ht ↦ ((ODE.isLowPassFilterSolOn_iff _ _ _ _).mp hz₂ t ht).continuousWithinAt
+  have hz₃ : ODE.IsLowPassFilterSolOn lam₁ z₂ z₃ (Ici d) :=
+    isLowPassFilterSolOn_lowPassFilterCurve lam₁ hz₂_cont 0
+  have hz₃_cont : ContinuousOn z₃ (Ici d) :=
+    fun t ht ↦ ((ODE.isLowPassFilterSolOn_iff _ _ _ _).mp hz₃ t ht).continuousWithinAt
+  have hβ_zero : ∀ t : ℝ, betaCoeff Q (delayedNonlin f x u d) y 0 t = 0 := fun t ↦ by
+    simp [betaCoeff_apply, alphaCoeff_apply, delayedNonlin_apply, f]
+  have hw₁ : ODE.IsLowPassFilterSolOn lam₁ (betaCoeff Q (delayedNonlin f x u d) y 0) w₁ (Ici d) :=
+    (ODE.isLowPassFilterSolOn_iff _ _ _ _).mpr fun t _ ↦ by
+      rw [hβ_zero t]; simpa [w₁] using hasDerivWithinAt_const t (Ici d) (0 : ℝ)
+  have hw₂ : ODE.IsLowPassFilterSolOn lam₁ w₁ w₂ (Ici d) :=
+    (ODE.isLowPassFilterSolOn_iff _ _ _ _).mpr fun t _ ↦ by
+      simpa [w₁, w₂] using hasDerivWithinAt_const t (Ici d) (0 : ℝ)
+  have hw₃ : ODE.IsLowPassFilterSolOn lam₁ w₂ w₃ (Ici d) :=
+    (ODE.isLowPassFilterSolOn_iff _ _ _ _).mpr fun t _ ↦ by
+      simpa [w₂, w₃] using hasDerivWithinAt_const t (Ici d) (0 : ℝ)
+  have hφ_cont : ContinuousOn φ (Ici d) :=
+    continuousOn_const.sub (continuousOn_const.mul (hz₂_cont.sub hz₃_cont))
+  have hq_cont : ContinuousOn q (Ici d) := by
+    refine (continuousOn_const.mul
+      (((hξ_cont.sub (continuousOn_const.mul hz₁_cont)).add
+        (continuousOn_const.mul hz₂_cont)).sub hz₃_cont)).sub
+      (continuousOn_const.mul
+        ((continuousOn_const.sub (continuousOn_const.mul continuousOn_const)).add
+          continuousOn_const))
+  have hv : ∀ t ∈ Ici d, HasDerivWithinAt v_hat
+      (γ₁ * φ t * (q t - φ t * v_hat t)) (Ici d) t := fun t ht ↦ by
+    have hc : ContinuousOn (fun s ↦ γ₁ * (φ s) ^ 2) (Ici d) :=
+      continuousOn_const.mul (hφ_cont.pow 2)
+    have hg : ContinuousOn (fun s ↦ γ₁ * φ s * q s) (Ici d) :=
+      (continuousOn_const.mul hφ_cont).mul hq_cont
+    refine (hasDerivWithinAt_dampedLinearSol hc hg (0 : ℝ) ht).congr_deriv ?_
+    simp only [smul_eq_mul]; ring
+  have hconv := freqEstimator_tendsto (by norm_num : (0 : ℝ) ≤ d) hsol hC hQ hpos hθ
+    (by norm_num : (0 : ℝ) < lam₁) (by norm_num : (0 : ℝ) < γ₁) 0
+    (a₁ := 1) (a₂ := 0) (fun t ↦ by simp [θ, ω]) (by norm_num)
+    hz₁ hz₂ hz₃ hw₁ hw₂ hw₃ hv
+  refine ⟨f, u, Q, θ, C, d, lam₁, γ₁, 1, 0, x, y, ω, 1, A, B, z₁, z₂, z₃, w₁, w₂, w₃, v_hat,
+    by norm_num, by norm_num, by norm_num, hsol, hθ, hC, hQ, hpos,
+    fun t _ ↦ by simp [f, A, B], fun t ↦ by simp [θ, ω], by norm_num,
+    hz₁, hz₂, hz₃, hw₁, hw₂, hw₃, hv, ?_, hconv.1, hconv.2.1⟩
+  simp only [v_hat, dampedLinearSol_self, ω]; norm_num
+
+/-- Necessity counterexample for the identifiability condition `0 < a₁ ^ 2 + a₂ ^ 2` in
+`freqEstimator_exp_convergence` and `freqEstimator_tendsto` (`ifacconf.tex` Section 3.2):
+when `a₁ = a₂ = 0`, all plant, filter, and gradient-estimator hypotheses hold for `\omega_0 = 5`,
+yet `\hat{v}_0(t) = 0` and `\hat{\omega}_0(t) = 0` fail to converge to `\omega_0^2` and
+`\omega_0`. -/
+theorem exists_counterexample_zero_amplitude_freqEstimator :
+    ∃ (f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ)) (u : ℝ → ℝ)
+      (Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ) (θ : Fin 1 → ℝ → ℝ)
+      (C : ℝ → Matrix (Fin 1) (Fin 1) ℝ) (d lam₁ γ₁ a₁ a₂ : ℝ)
+      (x y : ℝ → Fin 1 → ℝ) (ω : Fin 1 → ℝ) (k : ℤ)
+      (A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ)
+      (B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ))
+      (z₁ z₂ z₃ w₁ w₂ w₃ v_hat : ℝ → ℝ),
+      0 < d ∧ 0 < lam₁ ∧ 0 < γ₁ ∧
+      IsDelayedPlantSolOn 1 f u Q θ C d x y (Ici 0) ∧
+      IsHarmonicParam ω θ ∧
+      (∀ s : ℝ, C s = 1) ∧
+      IsOrthogonalScaledProjFamily k Q ∧
+      IsQuadFormPositiveOn Q y (Ici d) ∧
+      IsAffineInStateForm A B f y u x (Ici 0) ∧
+      (∀ t : ℝ, θ 0 t = a₁ * Real.sin (ω 0 * t) + a₂ * Real.cos (ω 0 * t)) ∧
+      a₁ ^ 2 + a₂ ^ 2 = 0 ∧
+      ODE.IsLowPassFilterSolOn lam₁ (logQuadEnergy Q y 0) z₁ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ z₁ z₂ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ z₂ z₃ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ (betaCoeff Q (delayedNonlin f x u d) y 0) w₁ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ w₁ w₂ (Ici d) ∧
+      ODE.IsLowPassFilterSolOn lam₁ w₂ w₃ (Ici d) ∧
+      (∀ t ∈ Ici d, HasDerivWithinAt v_hat
+        (γ₁ * threeStageRegressor lam₁ z₂ z₃ w₃ t *
+          (threeStageOutput lam₁ (logQuadEnergy Q y 0) z₁ z₂ z₃ w₁ w₂ w₃ t -
+            threeStageRegressor lam₁ z₂ z₃ w₃ t * v_hat t))
+        (Ici d) t) ∧
+      ¬ Tendsto v_hat atTop (𝓝 ((ω 0) ^ 2)) ∧
+      ¬ Tendsto (omegaEst v_hat) atTop (𝓝 (ω 0)) := by
+  let Q : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
+  let ω : Fin 1 → ℝ := fun _ ↦ 5
+  let θ : Fin 1 → ℝ → ℝ := fun _ _ ↦ 0
+  let u : ℝ → ℝ := fun _ ↦ 0
+  let f : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
+  let x : ℝ → Fin 1 → ℝ := fun _ _ ↦ 1
+  let y : ℝ → Fin 1 → ℝ := fun _ _ ↦ 1
+  let C : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
+  let A : (Fin 1 → ℝ) → ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ _ ↦ 0
+  let B : (Fin 1 → ℝ) → ℝ → (Fin 1 → ℝ) := fun _ _ ↦ 0
+  let z : ℝ → ℝ := fun _ ↦ 0
+  have hξ_zero : ∀ t : ℝ, logQuadEnergy Q y 0 t = 0 := fun t ↦ by
+    simp [logQuadEnergy_apply, quadEnergy_apply, Q, y, Matrix.one_mulVec, dotProduct]
+  have hβ_zero : ∀ t : ℝ, betaCoeff Q (delayedNonlin f x u 2) y 0 t = 0 := fun t ↦ by
+    simp [betaCoeff_apply, alphaCoeff_apply, delayedNonlin_apply, f]
+  have hz_lpf : ODE.IsLowPassFilterSolOn 1 z z (Ici (2 : ℝ)) :=
+    (ODE.isLowPassFilterSolOn_iff _ _ _ _).mpr fun t _ ↦ by
+      simpa [z] using hasDerivWithinAt_const t (Ici (2 : ℝ)) (0 : ℝ)
+  refine ⟨f, u, Q, θ, C, 2, 1, 1, 0, 0, x, y, ω, 1, A, B, z, z, z, z, z, z, z,
+    by norm_num, by norm_num, by norm_num, ?_, ?_, fun _ ↦ rfl, ?_, ?_,
+    fun _ _ ↦ by simp [f, A, B], fun _ ↦ by simp [θ], by norm_num,
+    ?_, hz_lpf, hz_lpf, ?_, hz_lpf, hz_lpf, ?_, ?_, ?_⟩
+  · refine ⟨fun t _ ↦ ?_, fun _ _ ↦ by simp [C, x, y]⟩
+    simpa [f, θ] using hasDerivWithinAt_const t (Ici (0 : ℝ)) (fun _ : Fin 1 ↦ (1 : ℝ))
+  · rw [isHarmonicParam_iff_exists_sin_cos]
+    intro i; exact ⟨by norm_num, 0, 0, fun _ ↦ by simp [θ]⟩
+  · exact ⟨fun i j hij ↦ (hij (Subsingleton.elim i j)).elim,
+      fun _ ↦ by simp [Q], fun _ ↦ by simp [Q]⟩
+  · intro i t _; fin_cases i; simp [Q, y, Matrix.one_mulVec, dotProduct]
+  · exact (ODE.isLowPassFilterSolOn_iff _ _ _ _).mpr fun t _ ↦ by
+      rw [hξ_zero t]; simpa [z] using hasDerivWithinAt_const t (Ici (2 : ℝ)) (0 : ℝ)
+  · exact (ODE.isLowPassFilterSolOn_iff _ _ _ _).mpr fun t _ ↦ by
+      rw [hβ_zero t]; simpa [z] using hasDerivWithinAt_const t (Ici (2 : ℝ)) (0 : ℝ)
+  · intro t _
+    simpa [z, threeStageRegressor_apply, threeStageOutput_apply, hξ_zero t] using
+      hasDerivWithinAt_const t (Ici (2 : ℝ)) (0 : ℝ)
+  · intro h
+    have h0 : (0 : ℝ) = (ω 0) ^ 2 := tendsto_nhds_unique tendsto_const_nhds h
+    norm_num [ω] at h0
+  · intro h
+    have hconst : omegaEst z = fun _ ↦ (0 : ℝ) := funext fun _ ↦ by simp [omegaEst_apply, z]
+    rw [hconst] at h
+    have h0 : (0 : ℝ) = ω 0 := tendsto_nhds_unique tendsto_const_nhds h
+    norm_num [ω] at h0
 
 end ErrataCounterexamples
 

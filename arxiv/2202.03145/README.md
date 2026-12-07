@@ -1,16 +1,18 @@
 # Jensen-Type Inequalities for Convex and $m$-Convex Functions via Fractional Calculus
 
-Lean 4 formalization of `arXiv:2202.03145v1` (`arXiv:2202.03145`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2202.03145v2` (`arXiv:2202.03145`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and routine regularity clarifications identified while formalizing Yamilet Quintana, José M. Rodríguez, and José M. Sigarreta Almira, *Jensen-type inequalities for convex and $m$-convex functions via fractional calculus*, `arXiv:2202.03145v1` (`arXiv:2202.03145`, submitted 21 January 2022). None of these affect any of the paper's main discrete, integral, or fractional Jensen and Jensen–Mercer theorems (Theorems 7, 8, 9, 11, 13, 14, and 15, Corollary 16, and Propositions 17, 18, and 19), all of which hold unconditionally as stated.
+The notes below record statement discrepancies and routine regularity clarifications identified while formalizing Yamilet Quintana, José M. Rodríguez, and José M. Sigarreta Almira, *Jensen-type inequalities for convex and $m$-convex functions via fractional calculus*, `arXiv:2202.03145v2` (`arXiv:2202.03145`, submitted 21 January 2022). None of these affect any of the paper's main discrete, integral, or fractional Jensen and Jensen–Mercer theorems (Theorems 7, 8, 9, 11, 13, 14, and 15, Corollary 16, and Propositions 17, 18, and 19), all of which hold unconditionally as stated.
 
 ---
 
 ### 1. Typographical Factor $t$ vs. $s$ in Specialization `(B)` (`main.tex`, Section 3, line 331)
 
-- **Compiled source location (`arXiv:2202.03145v1`)**: Section 3, Specialization `(B)`, `main.tex` lines 327–335.
+- **Compiled source location (`arXiv:2202.03145v2`)**: Section 3, Specialization `(B)`, `main.tex` lines 327–335.
 - **Note**: Definition 4 (`main.tex` line 282) defines the generalized fractional kernel by
   $$T(t, s, \alpha) = \frac{G(\lvert g(t) - g(s)\rvert, \alpha)}{g'(s)}.$$
   For the Hadamard choice $g(s) = \log s$ ($g'(s) = 1 / s$ for $s > 0$) and $G(x, \alpha) = \Gamma(\alpha) x^{1 - \alpha}$, Definition 4 yields
@@ -24,7 +26,7 @@ The notes below record statement discrepancies and routine regularity clarificat
 
 ### 2. Ordering Condition $x_1 \le m x_k$ in Lemma 10 (`main.tex`, Section 4, lines 550–588)
 
-- **Compiled source location (`arXiv:2202.03145v1`)**: Section 4, Lemma 10 (Equation (14)), `main.tex` lines 550–588.
+- **Compiled source location (`arXiv:2202.03145v2`)**: Section 4, Lemma 10 (Equation (14)), `main.tex` lines 550–588.
 - **Note**: For an interval $I \subseteq \mathbb{R}$ with $0 \in I$, an $m$-convex function $\varphi : I \to \mathbb{R}$ with $m \in (0, 1]$, and sorted points $x_1 \le x_2 \le \dots \le x_n$ in $I$, Lemma 10 claims that
   $$\varphi(x_1 + m x_n - m x_k) \le \varphi(x_1) + m \varphi(x_n) - \varphi(m x_k), \qquad 1 \le k \le n.$$
   In `main.tex` lines 564–572, the proof sets $y_k = x_1 + m x_n - m x_k$ and concludes from $x_1 \le y_k$ and $m x_k \le m x_n$ that $x_1 \le y_k, m x_k \le m x_n$, so that $m x_k = \lambda x_1 + m (1 - \lambda) x_n$ for some $\lambda \in [0, 1]$. When $m \in (0, 1)$ and $0 < m x_k < x_1 \le x_k \le x_n$, however, $m x_k$ lies strictly below $x_1$ (and $y_k$ lies strictly above $m x_n$), so $\lambda \notin [0, 1]$ and the unscaled inequality (14) can fail even for a continuous $m$-convex function on a compact interval containing $0$.
@@ -53,14 +55,14 @@ The notes below record statement discrepancies and routine regularity clarificat
 - **Title**: *Jensen-type inequalities for convex and $m$-convex functions via fractional calculus*
 - **Author(s)**: Yamilet Quintana, José M. Rodríguez, José M. Sigarreta Almira
 - **Copyright**: Copyright © 2022 Yamilet Quintana, José M. Rodríguez, José M. Sigarreta Almira (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.03145 (`arXiv:2202.03145v1`, `arXiv:2202.03145`); arXiv math.CA (2022)
+- **Source**: https://arxiv.org/abs/2202.03145 (`arXiv:2202.03145v2`, `arXiv:2202.03145`); arXiv math.CA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every definition, remark, lemma, proposition, theorem, and corollary in the compiled preprint (`arXiv:2202.03145v1`) is formalized under standard Lean axioms inside `namespace Papers.arxiv_2202_03145`, with zero custom axioms or external pillar assumptions:
+Every definition, remark, lemma, proposition, theorem, and corollary in the compiled preprint (`arXiv:2202.03145v2`) is formalized under standard Lean axioms inside `namespace Papers.arxiv_2202_03145`, with zero custom axioms or external pillar assumptions:
 
 - **Fractional calculus operators (Sections 2 and 3)**: complex- and real-order Riemann–Liouville fractional integrals and derivatives, Hadamard fractional integrals and derivatives, monotone-scale $g$-fractional integrals, and Bosch–Carmenate–Rodríguez–Sigarreta generalized Riemann–Liouville-type kernel operators $J_{T, a^+}^\alpha$ and $J_{T, b^-}^\alpha$ with $T(t, s, \alpha) = G(\lvert g(t) - g(s)\rvert, \alpha) / g'(s)$, $L_T^1[a, b]$ spaces, generalized fractional derivatives $D_{T, a^+}^\alpha$ and $D_{T, b^-}^\alpha$, specializations `(A)`, `(B)`, and `(C)`, and the one-dimensional Jacobian identity $\mathbb{T}(\alpha) = \int_c^d \frac{\mathrm{d}s}{T(d, s, \alpha)} = \int_0^{g(d) - g(c)} \frac{\mathrm{d}x}{G(x, \alpha)}$ inducing the normalized probability measure on $(c, d)$.
 - **Discrete Jensen and Jensen–Mercer inequalities for $m$-convex functions (Section 4)**: Toader $m$-convexity on real intervals, discrete $m$-convex Jensen's inequality, Mercer's discrete inequality for convex functions, sharp analysis of the three-point $m$-convex midpoint inequality (see `## Formalization Notes`), and unconditional discrete Jensen–Mercer inequalities for sorted tuples in $I$ and arbitrary tuples in $[a, b]$.

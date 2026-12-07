@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import TauCeti.RingTheory.MvPolynomial.Homogeneous
 # Generator Invariance of Quadratic SDP Exact Regions (Section 2.5–2.7)
 
 This module formalizes the second half of Section 2 of Julia Lindberg and Jose Israel Rodriguez,
-"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v1`), under standard Lean
+"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v2`), under standard Lean
 axioms:
 
 1. **Theorem 2.4 (`\label{cor:sdp_welldefined}`)**: regular-sequence and Koszul-syzygy degree
@@ -72,7 +72,7 @@ axioms:
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - `\label{cor:sdp_welldefined}` (Theorem 2.4, Section 2, lines 451–513):
   `isRegular_homogeneousComponent_two_of_dim`, `mem_span_of_mem_polyIdeal_of_topDegree_dim`,
   `complexVarietyDim_eq_of_topDegree_dim`, `span_eq_of_polyIdeal_eq_of_topDegree_dim`,

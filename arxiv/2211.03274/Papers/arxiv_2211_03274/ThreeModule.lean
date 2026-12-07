@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yang Liu and Robert J. B. Goudie, "A General Framework for Cutting Feedback within Modularised
-Bayesian Inference", arXiv:2211.03274 (v1), https://arxiv.org/abs/2211.03274 (published in J R Stat
+Bayesian Inference", arXiv:2211.03274 (v3), https://arxiv.org/abs/2211.03274 (published in J R Stat
 Soc Series B Stat Methodol (2025) 87(4):1171-1199, https://doi.org/10.1093/jrsssb/qkaf012).
 Original paper copyright (c) 2022-2025 Yang Liu and Robert J. B. Goudie, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2211_03274.TwoModuleSeparation
 # Three-Module Partition, Separation, Ordering Classification, and Cut Distributions
 
 Formalizes Sections 2.5.1–2.5.3 and Appendix A.6 of Yang Liu and Robert J. B. Goudie, *"A General
-Framework for Cutting Feedback within Modularised Bayesian Inference"* (`arXiv:2211.03274v1`), under
+Framework for Cutting Feedback within Modularised Bayesian Inference"* (`arXiv:2211.03274v3`), under
 standard Lean axioms: three-module Rule 1 additivity and Venn decompositions, outgoing arcs from
 $\Psi_{\underline{BC}}$ and conditional $d$-separation $\Psi_{\underline{B}} \perp\!\!\!\perp
 \Psi_{\underline{C}} \mid \Psi_A$, the 17-case three-module ordering classification and
@@ -64,7 +64,7 @@ All declarations reside in `namespace Papers.arxiv_2211_03274`:
 ## Formalization Notes
 
 See **Item 3** of `README.md#formalization-notes`: in Rule 5.2(a)(i) (`\label{Ar5}`, Section
-2.5.2, line 783 of `arXiv:2211.03274v1`), the printed target $c \in \Psi_{B \setminus C}$ for
+2.5.2, line 783 of `arXiv:2211.03274v3`), the printed target $c \in \Psi_{B \setminus C}$ for
 $b \in \Psi_{B \cap C}$ characterizes $C \rightharpoonup B$ under Rule 2 rather than
 $B \rightharpoonup C \rightharpoonup A$ (`literalRuleFive2ai_iff_modulePrecedes_swap`).
 `exists_fin_six_literalRuleFive2ai_swapped` exhibits a 6-vertex DAG in Rule 5.2(a) with

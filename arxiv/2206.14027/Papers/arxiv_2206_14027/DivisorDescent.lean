@@ -1,6 +1,6 @@
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, "Remarks on Catalan's equation
-   over function fields", arXiv:2206.14027 (v1), https://arxiv.org/abs/2206.14027v1, DOI:
+   over function fields", arXiv:2206.14027 (v6), https://arxiv.org/abs/2206.14027v6, DOI:
    https://doi.org/10.1016/j.ffa.2023.102271. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

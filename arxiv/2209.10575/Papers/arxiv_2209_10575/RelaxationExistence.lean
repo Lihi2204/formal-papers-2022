@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalization under standard Lean axioms of the extended-real relaxed joint obje
 compactness and global minimizer existence (Theorem 3), uniqueness and attainment of the strongly
 convex inner subproblem, the solution mapping $\mathcal{S}_{\eta,\mu}$ and optimal value function
 $u_{\eta,\mu}$, and KKT optimality characterization for relaxed diagonal-covariance linear
-mixed-effects feature selection (Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v1`).
+mixed-effects feature selection (Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ mixed-effects feature selection (Aravkin, Burke, Sholokhov, and Zheng, `arXiv:22
 
 ## Source correspondence
 
-Read against `FS-Theory.tex` (`arXiv:2209.10575v1`):
+Read against `FS-Theory.tex` (`arXiv:2209.10575v2`):
 
 - Section 3 (`\label{sec:relax}`, `\eqref{eq:relax2}`, `\eqref{eq:value_function_definition}`):
   `relaxedJointObj`, `relaxedValueFun`.

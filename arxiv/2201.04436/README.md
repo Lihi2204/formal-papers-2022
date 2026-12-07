@@ -1,5 +1,7 @@
 # Explicit Solution for a Non-Classical One-Phase Stefan Problem with Variable Thermal Coefficients and Two Different Heat Source Terms
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in Julieta Bollati, María F. Natale, José A. Semitiel, and Domingo A. Tarzia, *Explicit solution for non-classical one-phase Stefan problem with variable thermal coefficients and two different heat source terms* (`arXiv:2201.04436v1`).
 
 ## Formalization Notes

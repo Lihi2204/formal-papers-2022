@@ -20,7 +20,7 @@ import PaperLib.Topology.MetricSpace.GraphComparison.Alexandrov
 
 This module records a statement discrepancy in the prose definition of one-step vertex fusion and
 its comparison monotonicity claim in Nina Lebedeva and Anton Petrunin, *Graph comparison meets
-Alexandrov* (`arXiv:2212.08016v1`, `graph-alexandrov-en.tex`,
+Alexandrov* (`arXiv:2212.08016v2`, `graph-alexandrov-en.tex`,
 lines 208–222), supplies an explicit counterexample on genuine finite connected graphs and a
 complete geodesic metric space when the implicit adjacency hypothesis `v₁ ~ v₂` is omitted, and
 records the sharp repaired statement:
@@ -48,7 +48,7 @@ records the sharp repaired statement:
 3. **Sharp repaired statement
 (`Papers.arxiv_2212_08016.meetsComparison_of_adjacent_vertexFusion`)**: adding the
    implicit adjacency hypothesis `G.Adj v₁ v₂` (which holds at every application of vertex fusion in
-   `arXiv:2212.08016v1`, including lines 229, 279, 311, and 384) restores comparison monotonicity
+   `arXiv:2212.08016v2`, including lines 229, 279, 311, and 384) restores comparison monotonicity
    for all pseudometric spaces.
 
 ## Main declarations
@@ -72,10 +72,10 @@ records the sharp repaired statement:
 ## Source correspondence
 
 * Prose vertex-fusion construction (`Γ'` from `Γ` by removing `v₁, v₂` and adding `w`) —
-  `graph-alexandrov-en.tex` (`arXiv:2212.08016v1`), lines 208–215:
+  `graph-alexandrov-en.tex` (`arXiv:2212.08016v2`), lines 208–215:
   `Papers.arxiv_2212_08016.IsUnrestrictedVertexFusion`.
 * One-step comparison Claim (`Γ`-comparison in `X` implies `Γ'`-comparison in `X`) —
-  `graph-alexandrov-en.tex` (`arXiv:2212.08016v1`), lines 217–222:
+  `graph-alexandrov-en.tex` (`arXiv:2212.08016v2`), lines 217–222:
   refuted without `v₁ ~ v₂` by
   `Papers.arxiv_2212_08016.exists_unrestricted_vertexFusion_counterexample` and
   `Papers.arxiv_2212_08016.not_forall_meetsComparison_of_isUnrestrictedVertexFusion`, and
@@ -84,7 +84,7 @@ records the sharp repaired statement:
 
 ## Formalization Notes
 
-* **Implicit adjacency hypothesis in vertex fusion (`arXiv:2212.08016v1`,
+* **Implicit adjacency hypothesis in vertex fusion (`arXiv:2212.08016v2`,
   `graph-alexandrov-en.tex`, lines 208–222)**: The prose construction of `Γ'` removes two distinct
   vertices `v₁` and `v₂` from `Γ` and adds a new vertex `w` obeying the three neighborhood rules on
   lines 211–213 without stating `v₁ ~ v₂`. In the proof sketch of the Claim (line 217), setting

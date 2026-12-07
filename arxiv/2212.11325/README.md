@@ -1,8 +1,10 @@
-# Bent Functions and Strongly Regular Graphs (`arXiv:2212.11325v1`)
+# Bent Functions and Strongly Regular Graphs (`arXiv:2212.11325v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The following compiled-source discrepancies in Valentino Smaldore, *Bent functions and strongly regular graphs* (`arXiv:2212.11325v1`, `main.tex`) were identified during formalization, verified via compiling counterexamples on canonical carriers, and paired with sharp amended statements.
+The following compiled-source discrepancies in Valentino Smaldore, *Bent functions and strongly regular graphs* (`arXiv:2212.11325v2`, `main.tex`) were identified during formalization, verified via compiling counterexamples on canonical carriers, and paired with sharp amended statements.
 
 1. **Coset connected components vs. vertex count in Section 3 (`main.tex` line 86)**:
    - *Compiled statement*: After fixing the vertex set $V(G_f) = \mathbb{Z}_2^n$ on line 85, line 86 writes that $G_f$ has "$2^{n - \dim \langle \Omega_f \rangle}$ vertices which are the cosets of $\langle \Omega_f \rangle$ in $\mathbb{Z}_2^n$".
@@ -32,14 +34,14 @@ The following compiled-source discrepancies in Valentino Smaldore, *Bent functio
 - **Title**: *Bent functions and strongly regular graphs*
 - **Author(s)**: Valentino Smaldore
 - **Copyright**: Copyright © 2022 Valentino Smaldore (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.11325 (`arXiv:2212.11325v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2212.11325 (`arXiv:2212.11325v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes Valentino Smaldore, *Bent functions and strongly regular graphs* (`arXiv:2212.11325v1`) in Lean 4 inside `namespace Papers.arxiv_2212_11325`. All definitions, intermediate lemmas, cited spectral and graph-theoretic results, propositions, corollaries, and concrete parameter families in Sections 2–5 are proved under standard Lean axioms, with zero external megatheorems and zero unproved hypotheses.
+This directory formalizes Valentino Smaldore, *Bent functions and strongly regular graphs* (`arXiv:2212.11325v2`) in Lean 4 inside `namespace Papers.arxiv_2212_11325`. All definitions, intermediate lemmas, cited spectral and graph-theoretic results, propositions, corollaries, and concrete parameter families in Sections 2–5 are proved under standard Lean axioms, with zero external megatheorems and zero unproved hypotheses.
 
 ## Canonical Carriers
 

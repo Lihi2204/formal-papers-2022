@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Hypoexponential.Positivity
 /-!
 # Asymptotic SOP, Asymptotic NZSR, and Diversity Order Analysis
 
-This module formalizes Sections V and VI of `arXiv:2212.13931v1` (`BACKHAUL_BW.tex:792-900`):
+This module formalizes Sections V and VI of `arXiv:2212.13931v3` (`BACKHAUL_BW.tex:792-900`):
 
 - **Section V**: High-SNR ($\lambda_{\mathrm{D}} \to 0^+$) limits of the secrecy outage
   probability (SOP) and non-zero secrecy rate (NZSR) for `MIN-ES`, `TTS`, and `OTS` in both

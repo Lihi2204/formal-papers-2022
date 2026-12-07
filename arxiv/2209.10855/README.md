@@ -1,5 +1,7 @@
 # On the Maximum Induced Matching Number of a Stacked-Book Graph (`arXiv:2209.10855v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2209.10855v2`, studying the maximum induced matching number
 $\mathrm{im}(G_{m,n})$ of stacked-book graphs $G_{m,n} = S_m \mathbin{\square} P_n$ (Cartesian
 products of the $m$-vertex star graph $S_m$ and the $n$-vertex path graph $P_n$).

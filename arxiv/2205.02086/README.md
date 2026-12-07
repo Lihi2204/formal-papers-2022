@@ -1,5 +1,7 @@
 # Intrinsically Lipschitz Sections and Applications to Metric Groups (`arXiv:2205.02086`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniela Di Donato and Enrico Le Donne, *Intrinsically Lipschitz sections
 and applications to metric groups* (`arXiv:2205.02086`, compiled source
 `2023_10_02-DD_LD.tex`).

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhao Zhang, Giuseppe Mussardo, "Hidden
-   Bethe states in a partially integrable model", arXiv:2205.03425 (v1),
-   https://arxiv.org/abs/2205.03425v1, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
+   Bethe states in a partially integrable model", arXiv:2205.03425 (v3),
+   https://arxiv.org/abs/2205.03425v3, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_03425.AntisymmetricBasis
 # Bipartite Site Configuration Decomposition and Sign Factorization
 
 Formalization of the site-configuration bipartition across the middle cut $L = 2l$ from Section V.B
-(`\label{sec:entropy}`, lines 494–501) of Zhang and Mussardo (`arXiv:2205.03425v1`) under standard
+(`\label{sec:entropy}`, lines 494–501) of Zhang and Mussardo (`arXiv:2205.03425v3`) under standard
 Lean axioms:
 
 - Allowed left-subsystem particle counts `validLeftCountSet l n = Icc (n - l) (min n l)`.
@@ -43,7 +43,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v1`), Section V.B
+- Source: `AFMXXZPRB2nd.tex` (`arXiv:2205.03425v3`), Section V.B
   (`\label{sec:entropy}`, lines 494–501).
 
 ## Formalization notes

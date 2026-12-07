@@ -1,5 +1,7 @@
 # External field and critical exponents in controlling dynamics on complex networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hillel Sanhedrai and Shlomo Havlin, *External field and critical exponents in controlling dynamics on complex networks* (`arXiv:2208.03187v1`, `ArticleExternal.tex`, DOI `10.1088/1367-2630/acb45a`).
 
 ## Scope

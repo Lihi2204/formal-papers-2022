@@ -1,7 +1,9 @@
 # Graph-Combinatorial Approach for Large Deviations of Markov Chains
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giorgio Carugno, Pierpaolo Vivo, and Francesco Coghi, *Graph-combinatorial
-approach for large deviations of Markov chains* (`arXiv:2201.00582v1`, `Main_Combinatorial.tex`,
+approach for large deviations of Markov chains* (`arXiv:2201.00582v2`, `Main_Combinatorial.tex`,
 *J. Phys. A: Math. Theor.* 55 295001 (2022)).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ approach for large deviations of Markov chains* (`arXiv:2201.00582v1`, `Main_Com
 - **Title**: *Graph-combinatorial approach for large deviations of Markov chains*
 - **Author(s)**: Giorgio Carugno, Pierpaolo Vivo, Francesco Coghi
 - **Copyright**: Copyright © 2022 Giorgio Carugno, Pierpaolo Vivo, Francesco Coghi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.00582 (`arXiv:2201.00582v1`); DOI: https://doi.org/10.1088/1751-8121/ac79e6; J. Phys. A: Math. Theor. 55 295001 (2022)
+- **Source**: https://arxiv.org/abs/2201.00582 (`arXiv:2201.00582v2`); DOI: https://doi.org/10.1088/1751-8121/ac79e6; J. Phys. A: Math. Theor. 55 295001 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -22,7 +24,7 @@ definitions, finite-time combinatorial expansions, BEST / Matrix-Tree walk enume
 Radon–Nikodym tilting boundary estimates, Stirling/Laplacian asymptotics, saddle-point /
 Perron–Frobenius / Doob-transform characterizations, Markov kernel / Kullback–Leibler /
 contraction bridges, Legendre–Fenchel duality, and two-state spectral, combinatorial, complex
-contour/residue, minimizer, and `s → ±∞` asymptotic theorems in `arXiv:2201.00582v1`
+contour/residue, minimizer, and `s → ±∞` asymptotic theorems in `arXiv:2201.00582v2`
 (`Main_Combinatorial.tex`) are formalized.
 
 * **Informal heuristic continuum steps and plots**: Heuristic steps replacing discrete sums by
@@ -35,19 +37,19 @@ contour/residue, minimizer, and `s → ±∞` asymptotic theorems in `arXiv:2201
   (`isSaddlePoint_iff_deriv_zero`, `exists_isSaddlePoint_of_pos`), Legendre–Fenchel duality
   (`legendreFenchel_sup_eq_rateFunctional`), and the exact two-state parameter and `s → ±∞` theorems
   in [`TwoStateLargeDeviations.lean`](Papers/arxiv_2201_00582/TwoStateLargeDeviations.lean).
-* **Source version**: Formalized against `arXiv:2201.00582v1`, the latest non-withdrawn version
+* **Source version**: Formalized against `arXiv:2201.00582v2`, the latest non-withdrawn version
   present in `arXiv:2201.00582`.
 
 ## Formalization Notes
 
-Eight typographical, sign, or missing-condition discrepancies in `arXiv:2201.00582v1`
+Eight typographical, sign, or missing-condition discrepancies in `arXiv:2201.00582v2`
 (`Main_Combinatorial.tex`) were identified and resolved with machine-checked counterexamples on
 genuine Markov-chain trajectories and stochastic matrices (under standard Lean axioms in
 [`ErrataWitnesses.lean`](Papers/arxiv_2201_00582/ErrataWitnesses.lean)) together with the repaired statements and all
 downstream proofs. None of these discrepancies affect the paper's overall mathematical program once
 repaired.
 
-### 1. Sign of the i.i.d. rate functional in `eq:FinProofMarkov5` (`Main_Combinatorial.tex:194, 196`, `arXiv:2201.00582v1`)
+### 1. Sign of the i.i.d. rate functional in `eq:FinProofMarkov5` (`Main_Combinatorial.tex:194, 196`, `arXiv:2201.00582v2`)
 
 * **Printed statement**: Lines 194 and 196 write
   $$-\lim_{n\to\infty} \frac{1}{n}\ln \mathbb{P}(L_n^{(2)} = \nu) = \sum_{i,j=1}^N \nu_{ij} \ln \frac{\zeta_j}{\Pi_{ij}} + \lim_{n\to\infty}\frac{1}{n}\ln(\dots) = \sum_{i,j=1}^N \nu_{ij}\left(\ln\frac{\zeta_j}{\Pi_{ij}} - \ln\left(\frac{\nu_{ij}}{\mu_i \zeta_j}\right)\right).$$
@@ -55,7 +57,7 @@ repaired.
 * **Witness**: [`Papers.arxiv_2201_00582.errata_iid_tilting_sign_discrepancy`](Papers/arxiv_2201_00582/ErrataWitnesses.lean) constructs the uniform 2-state chain $P_{ij} = \tfrac{1}{2}$, i.i.d. reference $\zeta_j = \tfrac{1}{2}$, and balanced pair measure $\nu = \bigl(\begin{smallmatrix} 3/8 & 1/8 \\ 1/8 & 3/8 \end{smallmatrix}\bigr)$, proving $\mathrm{printedRHS} = -H[\nu] < 0 < H[\nu] = \mathrm{repairedRHS}$.
 * **Repaired formalization**: `Papers.arxiv_2201_00582.rateFunctional_eq_tilted_add_iid` in [`Defs.lean`](Papers/arxiv_2201_00582/Defs.lean) and `Papers.arxiv_2201_00582.radon_nikodym_pairEmpirical_ratio_bounds` in [`LargeDeviationDuality.lean`](Papers/arxiv_2201_00582/LargeDeviationDuality.lean).
 
-### 2. Swapped `+1` offsets in the endpoint Kirchhoff Kronecker deltas (`Main_Combinatorial.tex:260, 328`, `arXiv:2201.00582v1`)
+### 2. Swapped `+1` offsets in the endpoint Kirchhoff Kronecker deltas (`Main_Combinatorial.tex:260, 328`, `arXiv:2201.00582v2`)
 
 * **Printed statement**: Line 260 (and line 328 of `eq:permutationperformed`) encodes open paths from node $1$ to $F \neq 1$ via
   $$\delta_{\sum_j t_{1j} + 1,\, \sum_j t_{j1}} \, \delta_{\sum_j t_{Fj},\, \sum_j t_{jF} + 1}.$$
@@ -64,7 +66,7 @@ repaired.
 * **Witness**: [`Papers.arxiv_2201_00582.errata_kirchhoff_path_sign_discrepancy`](Papers/arxiv_2201_00582/ErrataWitnesses.lean) verifies on the single-step trajectory $X = (0, 1)$ that the prose relations hold while the swapped Kronecker-delta identities at line 260 fail.
 * **Repaired formalization**: `Papers.arxiv_2201_00582.jumpCount_cycle_or_path` in [`Defs.lean`](Papers/arxiv_2201_00582/Defs.lean) and `Papers.arxiv_2201_00582.trajMGF_dirac_eq_combinatorial` in [`CombinatorialMGF.lean`](Papers/arxiv_2201_00582/CombinatorialMGF.lean).
 
-### 3. Omitted factorial on $\sum_j t_{j1}$, $\Omega_1(\mathbf{M}_T)$ vs. $\Omega(\tilde{\mathbf{M}}_T)$, and unguarded $(\sum_j t_{ji} - 1)!$ (`Main_Combinatorial.tex:299, 303, 306, 310, 322, 327`, `arXiv:2201.00582v1`)
+### 3. Omitted factorial on $\sum_j t_{j1}$, $\Omega_1(\mathbf{M}_T)$ vs. $\Omega(\tilde{\mathbf{M}}_T)$, and unguarded $(\sum_j t_{ji} - 1)!$ (`Main_Combinatorial.tex:299, 303, 306, 310, 322, 327`, `arXiv:2201.00582v2`)
 
 * **Printed statement**: Lines 299, 303, and 310 write
   $$\Omega(\cdot) \prod_{i \neq 1}^N \left(\sum_{j=1}^N t_{ji} - 1\right)! \left(\sum_{j=1}^N t_{j1}\right),$$
@@ -77,7 +79,7 @@ repaired.
 * **Witness**: [`Papers.arxiv_2201_00582.errata_theta_missing_factorial_discrepancy`](Papers/arxiv_2201_00582/ErrataWitnesses.lean) verifies all three discrepancies: for $T = \bigl(\begin{smallmatrix} 2 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$ ($n = 4$ cycles from $0$), line 310 gives $3 \neq 6 = \mathrm{cycleWalkCount}\, 0\, 4\, T \cdot \prod_{i,j} T_{ij}!$; for $T' = \bigl(\begin{smallmatrix} 0 & 1 \\ 0 & 0 \end{smallmatrix}\bigr)$, `detL₀ T' = 1` and `closingMultigraph T' 1 0` admits the `0`-rooted in-arborescence `{none}`, whereas `countMultigraph T'` has zero `0`-rooted in-arborescences ($\Omega_0(\mathbf{M}_{T'}) = 0$), $\sum_k T'_{k0} = 0$, and `pathWalkCount 0 1 1 T' = 1 = combTheta 0 T'`.
 * **Repaired formalization**: `Papers.arxiv_2201_00582.card_inArborescence_closingMultigraph` in [`CombinatorialWalks.lean`](Papers/arxiv_2201_00582/CombinatorialWalks.lean), `cycleWalkCount_mul_prod_factorial_eq_det` and `pathWalkCount_mul_prod_factorial_eq_det` in [`WalkEnumeration.lean`](Papers/arxiv_2201_00582/WalkEnumeration.lean), and `combTheta` / `trajMGF_dirac_eq_combinatorial` in [`CombinatorialMGF.lean`](Papers/arxiv_2201_00582/CombinatorialMGF.lean).
 
-### 4. Marginal summation index in `eq:saddle` (`Main_Combinatorial.tex:388`, `arXiv:2201.00582v1`)
+### 4. Marginal summation index in `eq:saddle` (`Main_Combinatorial.tex:388`, `arXiv:2201.00582v2`)
 
 * **Printed statement**: Line 388 writes
   $$\nu_{ij}^* = (\Pi_s)_{ij}\left(\frac{e^{-\eta_j}}{e^{-\epsilon} e^{-\eta_i}}\right)\sum_{k=1}^N \nu_{jk}^*.$$
@@ -85,14 +87,14 @@ repaired.
 * **Witness**: [`Papers.arxiv_2201_00582.errata_saddle_marginal_index_discrepancy`](Papers/arxiv_2201_00582/ErrataWitnesses.lean) evaluates both sides on the stochastic matrix $P = \bigl(\begin{smallmatrix} 1/3 & 2/3 \\ 1/2 & 1/2 \end{smallmatrix}\bigr)$ at $s = 0$ and the saddle-point matrix $\nu = \bigl(\begin{smallmatrix} 1/7 & 2/7 \\ 2/7 & 2/7 \end{smallmatrix}\bigr)$ ($\epsilon = 0, \eta = 0$), showing the printed right-hand side at $(0, 1)$ gives $8/21 \neq 2/7 = \nu_{01}$.
 * **Repaired formalization**: `Papers.arxiv_2201_00582.IsSaddlePoint` in [`SaddlePointSpectral.lean`](Papers/arxiv_2201_00582/SaddlePointSpectral.lean) and `actionFunctional_hasDerivAt_entry` / `isSaddlePoint_iff_deriv_zero` in [`LargeDeviationDuality.lean`](Papers/arxiv_2201_00582/LargeDeviationDuality.lean).
 
-### 5. Sign in exponent of the dominant eigenvalue (`Main_Combinatorial.tex:402`, `arXiv:2201.00582v1`)
+### 5. Sign in exponent of the dominant eigenvalue (`Main_Combinatorial.tex:402`, `arXiv:2201.00582v2`)
 
 * **Printed statement**: Immediately after `eq:connectionspectral` ($\lambda_N[\nu^*] = -\epsilon$), line 402 writes: "since $\lambda_N[\nu^*]$ is a maximum, $e^{\epsilon}$ is the dominant eigenvalue of $\Pi_s$."
 * **Discrepancy and repair**: By `eq:righteigenvectors`, `eq:lefteigenvectors`, and `eq:connectionspectral`, the dominant eigenvalue (Perron root) of $\Pi_s$ is $e^{-\epsilon}$, not $e^{\epsilon}$.
 * **Witness**: [`Papers.arxiv_2201_00582.errata_eigenvalue_sign_discrepancy`](Papers/arxiv_2201_00582/ErrataWitnesses.lean) evaluates $P_{ij} = \tfrac{1}{2}$, $s_{ij} = \ln 2$, $\nu_{ij} = \tfrac{1}{4}$, $\epsilon = -\ln 2$, $\eta = 0$, proving $\mathrm{perronRoot}(\Pi_s) = e^{-\epsilon} = 2 \neq \tfrac{1}{2} = e^{\epsilon}$.
 * **Repaired formalization**: `Papers.arxiv_2201_00582.saddlePoint_exp_neg_eps_eq_perronRoot` and `saddlePoint_isDominantEigenvalue` in [`SaddlePointSpectral.lean`](Papers/arxiv_2201_00582/SaddlePointSpectral.lean).
 
-### 6. Omitted `+` and $\sqrt{\Delta}$ factor in `eq:2stateMomentSpectral` (`Main_Combinatorial.tex:485–486`, `arXiv:2201.00582v1`)
+### 6. Omitted `+` and $\sqrt{\Delta}$ factor in `eq:2stateMomentSpectral` (`Main_Combinatorial.tex:485–486`, `arXiv:2201.00582v2`)
 
 * **Printed statement**: Lines 485–486 omit the `+` sign separating the two bracketed lines and write
   $$\left[\sqrt{(p-q)^2 + 4pq e^s}\,(2 - p - q - \sqrt{\dots})^n + (2 - p - q + \sqrt{\dots})^n\right],$$
@@ -101,14 +103,14 @@ repaired.
 * **Witness**: [`Papers.arxiv_2201_00582.errata_twoState_spectral_scale_discrepancy`](Papers/arxiv_2201_00582/ErrataWitnesses.lean) verifies at $n = 0$, $p = q = \tfrac{1}{4}$, $s = 0$ that the printed expression yields $3/2 \neq 1$, while restoring `+` and $\sqrt{\Delta}$ yields $1$.
 * **Repaired formalization**: `Papers.arxiv_2201_00582.twoStateSpectralMGF` and `twoState_trajMGF_eq_spectral` in [`TwoStateSpectral.lean`](Papers/arxiv_2201_00582/TwoStateSpectral.lean).
 
-### 7. Omitted linear weights and cross-link term in `eq:action2states` (`Main_Combinatorial.tex:606`, `arXiv:2201.00582v1`)
+### 7. Omitted linear weights and cross-link term in `eq:action2states` (`Main_Combinatorial.tex:606`, `arXiv:2201.00582v2`)
 
 * **Printed statement**: Line 606 prints the link entropy part of $\lambda[\nu]$ as $-\log \nu_{11} - \log \nu_{22}$.
 * **Discrepancy and repair**: Specializing $\lambda_1[\nu]$ (`eq:l1`) to a symmetric two-state measure ($\nu_{12} = \nu_{21}$) yields $-\nu_{11}\log \nu_{11} - 2\nu_{12}\log \nu_{12} - \nu_{22}\log \nu_{22}$; the minimizer equations `eq:minimisernu11`–`eq:minimisernu22` and entropy decomposition `eq:l1links` use the weighted expression.
 * **Witness**: [`Papers.arxiv_2201_00582.errata_twoState_action_entropy_weight_discrepancy`](Papers/arxiv_2201_00582/ErrataWitnesses.lean) checks at $\nu_{ij} = \tfrac{1}{4}$ that the exact link contribution equals $2 \ln 2$ while $-\ln \nu_{11} - \ln \nu_{22} = 4 \ln 2$.
 * **Repaired formalization**: `Papers.arxiv_2201_00582.twoState_actionFunctional_eq_of_symmetric` in [`TwoStateLargeDeviations.lean`](Papers/arxiv_2201_00582/TwoStateLargeDeviations.lean).
 
-### 8. Parameter condition for negative-$s$ maximizer of $\nu^*_{22}$ when $p < q$ (`Main_Combinatorial.tex:623`, `arXiv:2201.00582v1`)
+### 8. Parameter condition for negative-$s$ maximizer of $\nu^*_{22}$ when $p < q$ (`Main_Combinatorial.tex:623`, `arXiv:2201.00582v2`)
 
 * **Printed statement**: Line 623 states that "for $p < q$ the maximum of $\nu^*_{22}$ occurs at a finite and negative value of $s$."
 * **Discrepancy and repair**: For $0 < p < q < 1$, expressing $\nu^*_{22}$ in terms of $t(s) = \Lambda_+(s) - (1 - p) > 0$ gives the unique global maximum at $t_* = \sqrt{(1 - p)(q - p)/2}$, which corresponds to $s_0 < 0$ ($t_* < t(0) = p$) if and only if $(q - p)(1 - p) < 2 p^2$ (equivalently $q(1 - p) < p(1 + p)$). This holds for the Fig. 4 parameters $p = \tfrac{1}{2}, q = \tfrac{9}{10}$, whereas when $(q - p)(1 - p) \ge 2 p^2$ the global maximum occurs at $s \ge 0$.

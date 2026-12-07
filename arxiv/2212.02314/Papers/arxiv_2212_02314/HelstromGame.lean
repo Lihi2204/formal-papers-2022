@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2212_02314.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import PaperLib.Analysis.Matrix.SkewHermitianSpectral
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 /-!
@@ -37,27 +38,24 @@ Adversarial Quantum Hypothesis Testing* (`arXiv:2212.02314v1`), proved under sta
 
 ## Source correspondence
 
-- Section 2,
-  `\label{detector_decision_rule}` (`MAIN_IFAC_draft.tex`, lines 217–241): `bayesianRisk`,
-  `helstromProj`, `thresholdSchedule`, `passiveDecisionRule`, and `bayesianRisk_helstromProj_le`.
-- Section 2,
-  `\label{def:stackelberg_detector}` (`MAIN_IFAC_draft.tex`, lines 242–281): `regParam`,
+- Section 2, Eqs. (5)–(8) (`MAIN_IFAC_draft.tex`, lines 217–241): `bayesianRisk`, `helstromProj`,
+  `thresholdSchedule`, `passiveDecisionRule`, and `bayesianRisk_helstromProj_le`.
+- Section 2, Eqs. (9)–(10) and Definition 1 (`MAIN_IFAC_draft.tex`, lines 242–281): `regParam`,
   `attackerUtility`, `StackelbergGame`, and `StackelbergGame.exists_optimal_krausStrategies`.
-- Section 2.1,
-  `\label{sol1_attacker_Stackelberg}` and Appendix A (`MAIN_IFAC_draft.tex`, lines 316–343,
-  548–556): `optimalAttackerNull`, `optimalAttackerAlt`, `attackerUtility_optimal_le`, and
-  `attackerUtility_eq_optimal_iff`.
+- Section 2.1, Proposition 2.1, Eqs. (13)–(14), and Appendix A (`MAIN_IFAC_draft.tex`,
+  lines 316–343, 548–556): `optimalAttackerNull`, `optimalAttackerAlt`,
+  `attackerUtility_optimal_le`, and `attackerUtility_eq_optimal_iff`.
 
 ## Formalization Notes
 
-- In `\label{sol_stackelberg_detector}` (`MAIN_IFAC_draft.tex`, lines 226–231), the Bayesian
-  threshold is written as `τ(n) = c_{1,n} / c_{0,n}`; minimizing `c_{1,n} Tr((1 - Π) ρ_1^{⊗ n}) +
+- In Eq. (6) (`MAIN_IFAC_draft.tex`, lines 226–231), the Bayesian threshold is written as
+  `τ(n) = c_{1,n} / c_{0,n}`; minimizing `c_{1,n} Tr((1 - Π) ρ_1^{⊗ n}) +
   c_{0,n} Tr(Π ρ_0^{⊗ n})` requires the reciprocal ratio `τ(n) = c_{0,n} / c_{1,n}` (proved in
   `bayesianRisk_helstromProj_le`; counterexample to `c_{1,n} / c_{0,n}` in `Errata.lean` and
   `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,7 +78,7 @@ def bayesianRisk (c₀ c₁ : ℝ) (P σ₁ σ₀ : Matrix m m 𝕜) : ℝ :=
 /-- Definitional unfolding of `bayesianRisk`. -/
 theorem bayesianRisk_def (c₀ c₁ : ℝ) (P σ₁ σ₀ : Matrix m m 𝕜) :
     bayesianRisk c₀ c₁ P σ₁ σ₀ =
-      c₁ * RCLike.re ((1 - P) * σ₁).trace + c₀ * RCLike.re (P * σ₀).trace := rfl
+      c₁ * RCLike.re ((1 - P) * σ₁).trace + c₀ * RCLike.re (P * σ₀).trace := by rfl
 
 /-- The Helstrom threshold projector `cfc (Set.Ioi 0 |>.indicator 1) (σ₁ - τ • σ₀)` onto the
 strictly positive spectral subspace of `σ₁ - τ • σ₀`. -/
@@ -90,12 +88,13 @@ def helstromProj (τ : ℝ) (σ₁ σ₀ : Matrix m m 𝕜) : Matrix m m 𝕜 :=
 /-- Definitional unfolding of `helstromProj`. -/
 theorem helstromProj_def (τ : ℝ) (σ₁ σ₀ : Matrix m m 𝕜) :
     helstromProj τ σ₁ σ₀ =
-      cfc (Set.Ioi (0 : ℝ) |>.indicator (1 : ℝ → ℝ)) (σ₁ - τ • σ₀) := rfl
+      cfc (Set.Ioi (0 : ℝ) |>.indicator (1 : ℝ → ℝ)) (σ₁ - τ • σ₀) := by rfl
 
 /-- `helstromProj τ σ₁ σ₀` is a valid POVM effect (`0 ≤ P* ≤ 1`). -/
 theorem isEffect_helstromProj (τ : ℝ) (σ₁ σ₀ : Matrix m m 𝕜) :
-    IsEffect (helstromProj τ σ₁ σ₀) :=
-  isEffect_cfc_indicator (σ₁ - τ • σ₀) (Set.Ioi (0 : ℝ))
+    IsEffect (helstromProj τ σ₁ σ₀) := by
+  rw [helstromProj_def]
+  exact isEffect_cfc_indicator (σ₁ - τ • σ₀) (Set.Ioi (0 : ℝ))
 
 /-- `helstromProj τ σ₁ σ₀` is Hermitian. -/
 theorem isHermitian_helstromProj (τ : ℝ) (σ₁ σ₀ : Matrix m m 𝕜) :
@@ -147,7 +146,7 @@ theorem bayesianRisk_helstromProj_le {c₀ c₁ : ℝ} (hc₁ : 0 < c₁)
   set Δ : Matrix m m 𝕜 := σ₁ - τ • σ₀
   set Ps : Matrix m m 𝕜 := helstromProj τ σ₁ σ₀
   have hΔ : Δ.IsHermitian := hσ₁.sub (hσ₀.smul (IsSelfAdjoint.all τ))
-  have hP_eff := isEffect_iff_posSemidef.mp hP
+  have hP_eff := Matrix.isEffect_iff.mp hP
   have hdiff : bayesianRisk c₀ c₁ P σ₁ σ₀ - bayesianRisk c₀ c₁ Ps σ₁ σ₀ =
       c₁ * RCLike.re ((Ps - P) * Δ).trace := by
     simpa only [τ, Δ, Ps] using bayesianRisk_sub_eq hc₁.ne' P Ps σ₁ σ₀
@@ -182,13 +181,13 @@ theorem bayesianRisk_helstromProj_le {c₀ c₁ : ℝ} (hc₁ : 0 < c₁)
   rw [hdecomp, Matrix.trace_add, map_add]
   have hpos_part : 0 ≤ RCLike.re ((1 - P) * (Ps * Δ)).trace := by
     rw [hPs_Δ]
-    exact hP_eff.2.re_trace_mul_nonneg
+    exact Matrix.PosSemidef.re_trace_mul_nonneg hP_eff.2
       (Matrix.posSemidef_cfc_of_nonneg fun t _ ↦ le_max_right t 0)
   have hneg_part : 0 ≤ RCLike.re (P * (-(1 - Ps) * Δ)).trace := by
     have hneg_eq : -(1 - Ps) * Δ = cfc (fun t : ℝ ↦ max (-t) 0) Δ := by
       rw [neg_mul, h1Ps_Δ, neg_neg]
     rw [hneg_eq]
-    exact hP_eff.1.re_trace_mul_nonneg
+    exact Matrix.PosSemidef.re_trace_mul_nonneg hP_eff.1
       (Matrix.posSemidef_cfc_of_nonneg fun t _ ↦ le_max_right (-t) 0)
   exact add_nonneg hpos_part hneg_part
 
@@ -199,7 +198,7 @@ def thresholdSchedule (c₀bar d₀bar c₁bar d₁bar : ℝ) (n : ℕ) : ℝ :=
 /-- Definitional unfolding of `thresholdSchedule`. -/
 theorem thresholdSchedule_def (c₀bar d₀bar c₁bar d₁bar : ℝ) (n : ℕ) :
     thresholdSchedule c₀bar d₀bar c₁bar d₁bar n =
-      (c₀bar * n + d₀bar) / (c₁bar * n + d₁bar) := rfl
+      (c₀bar * n + d₀bar) / (c₁bar * n + d₁bar) := by rfl
 
 /-- For positive schedule parameters `c₀bar, d₀bar, c₁bar, d₁bar > 0`, `thresholdSchedule` is
 strictly positive for every sample count `n : ℕ`. -/
@@ -246,13 +245,14 @@ def passiveDecisionRule (n : ℕ) (τ : ℝ) (ρ₁ ρ₀ : Matrix m m 𝕜)
 theorem passiveDecisionRule_def (n : ℕ) (τ : ℝ) (ρ₁ ρ₀ : Matrix m m 𝕜)
     (φ : EuclideanSpace 𝕜 (Fin n → m)) :
     passiveDecisionRule n τ ρ₁ ρ₀ φ =
-      pureDecisionRule (helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)) φ := rfl
+      pureDecisionRule (helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)) φ := by rfl
 
 /-- For any unit vector `φ` (`‖φ‖ = 1`), `passiveDecisionRule n τ ρ₁ ρ₀ φ ∈ [0, 1]`. -/
 theorem passiveDecisionRule_mem_Icc (n : ℕ) (τ : ℝ) (ρ₁ ρ₀ : Matrix m m 𝕜)
     {φ : EuclideanSpace 𝕜 (Fin n → m)} (hφ : ‖φ‖ = 1) :
-    passiveDecisionRule n τ ρ₁ ρ₀ φ ∈ Set.Icc (0 : ℝ) 1 :=
-  pureDecisionRule_mem_Icc (isEffect_helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)) hφ
+    passiveDecisionRule n τ ρ₁ ρ₀ φ ∈ Set.Icc (0 : ℝ) 1 := by
+  rw [passiveDecisionRule_def]
+  exact pureDecisionRule_mem_Icc (isEffect_helstromProj τ (tensorState n ρ₁) (tensorState n ρ₀)) hφ
 
 end Helstrom
 
@@ -266,11 +266,12 @@ variable {𝕜 m : Type*} [RCLike 𝕜]
 def regParam (lam : ℝ) (n : ℕ) : ℝ := lam ^ n
 
 /-- Definitional unfolding of `regParam`. -/
-theorem regParam_def (lam : ℝ) (n : ℕ) : regParam lam n = lam ^ n := rfl
+theorem regParam_def (lam : ℝ) (n : ℕ) : regParam lam n = lam ^ n := by rfl
 
 /-- Positivity of `regParam lam n` when `0 < lam`. -/
-theorem regParam_pos {lam : ℝ} (hlam : 0 < lam) (n : ℕ) : 0 < regParam lam n :=
-  pow_pos hlam n
+theorem regParam_pos {lam : ℝ} (hlam : 0 < lam) (n : ℕ) : 0 < regParam lam n := by
+  rw [regParam_def]
+  exact pow_pos hlam n
 
 /-- The attacker's KL-regularized utility functional on `(P, σ₁, σ₀)`:
 `Re Tr(P * σ₁) + β * S(σ₁ ‖ ρ₁^{⊗ n}) + β * S(σ₀ ‖ ρ₀^{⊗ n})`, valued in `EReal` so singular
@@ -287,7 +288,7 @@ theorem attackerUtility_def [Fintype m] [DecidableEq m] (n : ℕ) (β : ℝ) (ρ
     attackerUtility n β ρ₀ ρ₁ P σ₁ σ₀ =
       ((RCLike.re (P * σ₁).trace : ℝ) : EReal) +
         ((β : ℝ) : EReal) * Matrix.relativeEntropy σ₁ (tensorState n ρ₁) +
-        ((β : ℝ) : EReal) * Matrix.relativeEntropy σ₀ (tensorState n ρ₀) := rfl
+        ((β : ℝ) : EReal) * Matrix.relativeEntropy σ₀ (tensorState n ρ₀) := by rfl
 
 /-- Decomposition of `attackerUtility` when `ρ₁` is positive definite (`ρ₀` may be an arbitrary,
 possibly singular density matrix). -/
@@ -368,7 +369,7 @@ def optimalAttackerNull (n : ℕ) (ρ₀ : Matrix m m 𝕜) :
 
 /-- Definitional unfolding of `optimalAttackerNull`. -/
 theorem optimalAttackerNull_def (n : ℕ) (ρ₀ : Matrix m m 𝕜) :
-    optimalAttackerNull n ρ₀ = tensorState n ρ₀ := rfl
+    optimalAttackerNull n ρ₀ = tensorState n ρ₀ := by rfl
 
 /-- The attacker's optimal distorted state under hypothesis `H₁`:
 `Matrix.gibbsDensity (β⁻¹ • P - cfc Real.log (tensorState n ρ₁)) 1`, equal to the normalized
@@ -382,7 +383,7 @@ def optimalAttackerAlt [Fintype m] [DecidableEq m] (n : ℕ) (β : ℝ) (ρ₁ :
 theorem optimalAttackerAlt_def [Fintype m] [DecidableEq m] (n : ℕ) (β : ℝ)
     (ρ₁ : Matrix m m 𝕜) (P : Matrix (Fin n → m) (Fin n → m) 𝕜) :
     optimalAttackerAlt n β ρ₁ P =
-      Matrix.gibbsDensity (β⁻¹ • P - cfc Real.log (tensorState n ρ₁)) 1 := rfl
+      Matrix.gibbsDensity (β⁻¹ • P - cfc Real.log (tensorState n ρ₁)) 1 := by rfl
 
 /-- Normalized exponential form of `optimalAttackerAlt`. -/
 theorem optimalAttackerAlt_eq_exp_div [Fintype m] [DecidableEq m] (n : ℕ) (β : ℝ)
@@ -395,8 +396,9 @@ theorem optimalAttackerAlt_eq_exp_div [Fintype m] [DecidableEq m] (n : ℕ) (β 
 /-- `optimalAttackerNull n ρ₀` is a density matrix whenever `ρ₀` is a density matrix. -/
 theorem IsDensityMatrix.optimalAttackerNull [Fintype m] (n : ℕ) {ρ₀ : Matrix m m 𝕜}
     (hρ₀ : ρ₀.IsDensityMatrix) :
-    (optimalAttackerNull n ρ₀).IsDensityMatrix :=
-  IsDensityMatrix.tensorState n hρ₀
+    (optimalAttackerNull n ρ₀).IsDensityMatrix := by
+  rw [optimalAttackerNull_def]
+  exact IsDensityMatrix.tensorState n hρ₀
 
 /-- `optimalAttackerAlt n β ρ₁ P` is a density matrix when `m` is nonempty and `P` is Hermitian. -/
 theorem IsDensityMatrix.optimalAttackerAlt [Fintype m] [DecidableEq m] (n : ℕ) [Nonempty m]
@@ -567,7 +569,7 @@ theorem StackelbergGame.detectorStrategy_def [Fintype m] [DecidableEq m]
     G.detectorStrategy =
       helstromProj (G.costNull / G.costAlt)
         (tensorState G.sampleCount G.altState)
-        (tensorState G.sampleCount G.nullState) := rfl
+        (tensorState G.sampleCount G.nullState) := by rfl
 
 /-- The attacker's equilibrium strategy under hypothesis `H₀` in `StackelbergGame`. -/
 def StackelbergGame.attackerNullStrategy [Fintype m] [DecidableEq m]
@@ -578,7 +580,7 @@ def StackelbergGame.attackerNullStrategy [Fintype m] [DecidableEq m]
 /-- Definitional unfolding of `StackelbergGame.attackerNullStrategy`. -/
 theorem StackelbergGame.attackerNullStrategy_def [Fintype m] [DecidableEq m]
     (G : StackelbergGame 𝕜 m) :
-    G.attackerNullStrategy = optimalAttackerNull G.sampleCount G.nullState := rfl
+    G.attackerNullStrategy = optimalAttackerNull G.sampleCount G.nullState := by rfl
 
 /-- The attacker's equilibrium strategy under hypothesis `H₁` in `StackelbergGame`. -/
 def StackelbergGame.attackerAltStrategy [Fintype m] [DecidableEq m]
@@ -590,7 +592,7 @@ def StackelbergGame.attackerAltStrategy [Fintype m] [DecidableEq m]
 theorem StackelbergGame.attackerAltStrategy_def [Fintype m] [DecidableEq m]
     (G : StackelbergGame 𝕜 m) :
     G.attackerAltStrategy =
-      optimalAttackerAlt G.sampleCount G.regWeight G.altState G.detectorStrategy := rfl
+      optimalAttackerAlt G.sampleCount G.regWeight G.altState G.detectorStrategy := by rfl
 
 /-- Sequential rationality of the passive detector in `StackelbergGame`: `G.detectorStrategy` is
 a valid POVM effect minimizing counterfactual Bayesian risk over all `n`-copy POVM effects `P`. -/
@@ -601,8 +603,9 @@ theorem StackelbergGame.detectorStrategy_optimal [Fintype m] [DecidableEq m]
       bayesianRisk G.costNull G.costAlt G.detectorStrategy
         (tensorState G.sampleCount G.altState) (tensorState G.sampleCount G.nullState) ≤
       bayesianRisk G.costNull G.costAlt P
-        (tensorState G.sampleCount G.altState) (tensorState G.sampleCount G.nullState) :=
-  ⟨isEffect_helstromProj _ _ _,
+        (tensorState G.sampleCount G.altState) (tensorState G.sampleCount G.nullState) := by
+  rw [StackelbergGame.detectorStrategy_def]
+  exact ⟨isEffect_helstromProj _ _ _,
     bayesianRisk_helstromProj_le G.costAlt_pos hP
       (IsDensityMatrix.tensorState G.sampleCount G.altState_isDensity).isHermitian
       (IsDensityMatrix.tensorState G.sampleCount G.nullState_isDensity).isHermitian⟩

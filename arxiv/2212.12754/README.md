@@ -1,5 +1,7 @@
 # Sárközy's Theorem in Various Finite Field Settings (`arXiv:2212.12754v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Anqi Li and Lisa Sauermann,
 *"Sárközy’s Theorem in Various Finite Field Settings"* (`arXiv:2212.12754v2`,
 *SIAM Journal on Discrete Mathematics*, 2024-04-29).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Audrey Renson, Michael Hudgens, Alexander
    Keil, Paul Zivich, Allison Aiello, "Identifying and estimating effects of sustained
-   interventions under parallel trends assumptions", arXiv:2206.05788 (v1),
+   interventions under parallel trends assumptions", arXiv:2206.05788 (v2),
    https://arxiv.org/abs/2206.05788, DOI: https://doi.org/10.1111/biom.13862. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 /-!
 # Identification of Sustained Intervention Means under Parallel Trends
 
-Formalization of Section 3 and Appendix A of Renson et al. (`arXiv:2206.05788v1`), establishing
+Formalization of Section 3 and Appendix A of Renson et al. (`arXiv:2206.05788v2`), establishing
 nonparametric identification of the mean potential outcome
 $\mu_t = \mathbb{E}\{Y_t(\overline{a}^*)\}$ under a sustained static intervention plan
 $\overline{a}^*$ via the parallel trends $g$-formula $\psi_t$.
@@ -47,7 +47,7 @@ $\overline{a}^*$ via the parallel trends $g$-formula $\psi_t$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2206.05788v1`):
+Corresponds to `main.tex` (`arXiv:2206.05788v2`):
 -  (Section 3, Assumption 1): `SatisfiesSUTVA`.
 -  (Section 3, Assumption 3): `SatisfiesParallelTrends`.
 -  and  (Appendix A): `seqGFormulaTerm_static_eq_integral`

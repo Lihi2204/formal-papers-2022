@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Šindelka, Pavel Stránský, Pavel
    Cejnar, "Equations of motion governing the dynamics of the exceptional points of
-   parameterically dependent nonhermitian Hamiltonians", arXiv:2212.14804 (v1),
+   parameterically dependent nonhermitian Hamiltonians", arXiv:2212.14804 (v2),
    https://arxiv.org/abs/2212.14804, DOI: https://doi.org/10.1088/1751-8121/acc0ea. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization of concrete non-vacuity witnesses for Section 2 (`DifferentiableEPFamily` and all
 seven coupled equations of motion) and exact analytical crossing locations for the coupled
 two-spin toy model at $\delta = 0$ in Section 3.2 ($N = 3$ and $N = 19$, Figs. 3, 4, 6, 7, 8, 9)
-of Šindelka, Stránský, and Cejnar (2022), `arXiv:2212.14804v1`, under standard Lean axioms.
+of Šindelka, Stránský, and Cejnar (2022), `arXiv:2212.14804v2`, under standard Lean axioms.
 
 ## Main declarations
 

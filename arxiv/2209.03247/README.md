@@ -1,5 +1,7 @@
 # Some extensions of Krasnoselskii's fixed point result for real functions (`arXiv:2209.03247`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies in the compiled text of Hassan Khandani, *"Some extensions of Krasnoselskii's fixed point result for real functions"* (`arXiv:2209.03247v1`), together with compiling Lean 4 counterexamples in [`Counterexamples.lean`](Papers/arxiv_2209_03247/Counterexamples.lean) and repaired formalizations in [`Basic.lean`](Papers/arxiv_2209_03247/Basic.lean).

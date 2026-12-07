@@ -63,7 +63,7 @@ Foundational definitions and lemmas for the formalization of *The normal map as 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,7 @@ section PlanarComplexAndCircle
 
 /-- Canonical linear isometry equivalence identifying `EuclideanSpace ℝ (Fin 2)` with `ℂ`
 (`v ↦ v 0 + v 1 * I`). -/
-def euclideanFin2EquivComplex : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] ℂ where
+@[expose] def euclideanFin2EquivComplex : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] ℂ where
   toFun v := ⟨v 0, v 1⟩
   invFun z := WithLp.toLp 2 ![z.re, z.im]
   map_add' u v := by apply Complex.ext <;> simp

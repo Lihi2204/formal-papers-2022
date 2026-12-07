@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boxin Zhao, Boxiang Lyu, Mladen Kolar,
-   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v1),
+   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v3),
    https://arxiv.org/abs/2201.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module formalizes the strongly convex convergence guarantees of Adaptive Sa
 (AS-LSVRG) on finite-sum objectives over a real inner product space `E`, all proved under
 standard Lean axioms. Weakly convex convergence is formalized in
 `Papers.arxiv_2201_13387.LSVRGWeak`, and counterexamples to printed discrepancies in
-`arXiv:2201.13387v1` are formalized in `Papers.arxiv_2201_13387.LSVRGCounterexamples`.
+`arXiv:2201.13387v3` are formalized in `Papers.arxiv_2201_13387.LSVRGCounterexamples`.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ standard Lean axioms. Weakly convex convergence is formalized in
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2201.13387v1`):
+Anchored to `main.tex` (`arXiv:2201.13387v3`):
 *  (Section , proof in Appendix
   ): `asLsvrgStrongLyapunov`,
   `condExp_asLsvrgStrongLyapunov_succ_le`, `asLsvrg_strongConvex_convergence`,

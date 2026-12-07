@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.Compact
 # Comparing Cone-Candidate Heuristics and the Shor SDP Relaxation
 
 This module formalizes Section 4.3 of Julia Lindberg and Jose Israel Rodriguez,
-"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v1`), comparing
+"Invariants of SDP exactness in quadratic programming" (`arXiv:2211.05645v2`), comparing
 polyhedral-cone candidate solutions and multi-start candidate sets for binary quadratic programs
 against the Shor semidefinite relaxation under standard Lean axioms:
 
@@ -100,7 +100,7 @@ against the Shor semidefinite relaxation under standard Lean axioms:
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - Lower and upper bounds on BQP optimal value and Shor SDP relaxation (Section 4.3, lines
   937–944): `bqpOptimalValue`, `exists_mem_realVariety_qcqpObj_eq_bqpOptimalValue`,
   `bqpOptimalValue_le_qcqpObj`, `qcqpObj_lt_flipCoord_of_mem_bqpCone`,
@@ -120,7 +120,7 @@ Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
 
 ## Formalization notes
 
-- In `arXiv:2211.05645v1`, Section 4.3 (lines 945–946 of `revision1-arxiv.tex`), the text declares
+- In `arXiv:2211.05645v2`, Section 4.3 (lines 945–946 of `revision1-arxiv.tex`), the text declares
   $\mathcal{D} : \mathbb{R} \times \mathbb{R} \to [0, \frac{1}{2}]$ and states on line 951 that
   $\frac{1}{2}$ is the upper boundary value, while the displayed equation on line 946 writes
   $\mathcal{D}(p_x, p_{\mathrm{SDP}}) = \frac{p_x - p_{\mathrm{SDP}}}{\frac{1}{2}(|p_x| +
@@ -130,7 +130,7 @@ Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
   $p_{\mathrm{SDP}} \le p_x$: `gapDppPrinted_erratum_bqp` constructs a generic `n = 3` BQP
   objective and cone candidate with `gapDppPrinted = 2 ∉ [0, 1/2]`, while `gapDpp` formalizes the
   `[0, 1/2]`-normalized denominator `2 * (|px| + |pSdp|)`.
-- In `arXiv:2211.05645v1`, Section 4.3 (line 951 of `revision1-arxiv.tex`), the text states that
+- In `arXiv:2211.05645v2`, Section 4.3 (line 951 of `revision1-arxiv.tex`), the text states that
   $\mathcal{D}(p_x, p_{\mathrm{SDP}}) = \frac{1}{2}$ if and only if $p_x = 0$ or
   $p_{\mathrm{SDP}} = 0$. Under `gapDpp` (for $(p_x, p_{\mathrm{SDP}}) \ne (0, 0)$), equality with
   $\frac{1}{2}$ holds if and only if $p_{\mathrm{SDP}} \le 0 \le p_x$ (`gapDpp_eq_half_iff`),

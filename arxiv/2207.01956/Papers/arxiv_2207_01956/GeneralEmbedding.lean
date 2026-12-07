@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Pachl, "An embedding theorem for
-   uniform measures on topological groups", arXiv:2207.01956 (v2),
+   uniform measures on topological groups", arXiv:2207.01956 (v4),
    https://arxiv.org/abs/2207.01956. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.Metrizable.Uniformity
 # General Embedding Theorem for Spaces of Uniform Measures
 
 Formalization of Section 3 of Jan Pachl, *"An embedding theorem for uniform measures on
-topological groups"* (`arXiv:2207.01956v2`, lines 508–831).
+topological groups"* (`arXiv:2207.01956v4`, lines 508–831).
 
 ## Main declarations
 - `lemma_suffcond`: finite-maximum approximation of nonnegative functions in $\mathsf{U}_b(X)^+$

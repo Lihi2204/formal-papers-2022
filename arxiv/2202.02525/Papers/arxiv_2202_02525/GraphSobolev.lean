@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to a
-   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v2,
+   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v3,
    https://arxiv.org/abs/2202.02525v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.Topology.MetricSpace.ProperSpace
 This module constructs the discrete Hilbert Sobolev space $W^{1,2}(V)$ on a connected
 positive-weighted finite graph and establishes its precompactness (Lemma 2.1, `\label{21}`)
 together with solvability of the linear Poisson and shifted-Laplacian equations needed in
-Section 3 of `arXiv:2202.02525v2`:
+Section 3 of `arXiv:2202.02525v3`:
 
 - **Discrete Sobolev space `GraphSobolevSpace`**: real inner product and Hilbert space
   structure on `V → ℝ` with inner product
@@ -44,7 +44,7 @@ Section 3 of `arXiv:2202.02525v2`:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02525v2`):
+Corresponds to `main.tex` (`arXiv:2202.02525v3`):
 - Section 2, $W^{1,2}(V)$ norm & Lemma 2.1 (`\label{21}`):
   `GraphSobolevSpace`, `sobolevSpace_precompact`
 - Section 3, `\eqref{5}` & `\eqref{9}`:

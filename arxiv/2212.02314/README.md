@@ -1,5 +1,7 @@
 # Finitely Repeated Adversarial Quantum Hypothesis Testing (`arXiv:2212.02314v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Finitely Repeated Adversarial Quantum Hypothesis Testing* by Yinan Hu and
 Quanyan Zhu (`arXiv:2212.02314v1`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero custom axioms or external megatheorems.
@@ -163,8 +165,10 @@ standard Lean axioms.
      `missRate_piKronecker_le_of_smul_le`.
   2. Commuting states (`Commute ρ₁ ρ₀`): the uniform distributionally robust Sanov bounds
      `eventually_missRate_le_exp_adversarialSanov` and `eventually_inv_mul_log_missRate_le` over
-     `sanovMissRegion ρ₁ ρ₀` and `adversarialSanovExponent ε ρ₁ ρ₀`, instantiated on the Section 4
-     quantum radar benchmark in `RadarSanov.lean`.
+     `sanovMissRegion ρ₁ ρ₀` and `adversarialSanovExponent ε ρ₁ ρ₀`, instantiated on the commuting
+     Fock-basis radar states `(paperRadarAlt, paperRadarNull)` in `RadarSanov.lean` (while the
+     noncommuting coherent-state radar benchmark `(coherentPaperRadarAlt, coherentPaperRadarNull)`
+     instantiates Audenaert's quantum Chernoff bounds).
 
 ## Source & Attribution
 
@@ -230,25 +234,42 @@ literal statement and the repaired mathematical theorem:
      full single-site Wasserstein ball and arbitrary sequences of locally robust site operations
      `E_1, …, E_n` under `(1 / n) log τ(n) → 0`.
 6. **Quantum radar spoofing case study (Section 4)**: normalized truncated coherent states
-   (`truncatedCoherentState`, `norm_truncatedCoherentState`), radar states `radarNullState` and
-   `radarAltState`, closed-form $n$-pulse Helstrom projector and error rates on the benchmark
-   parameters `(N_B = 0.4, k = 1, l = 2, x = 0.8, τ(n) = (0.7 n + 1.5)/(n + 1))` (`P_F^n = 0`,
-   untainted miss rate `(1/5)^n`, exact Gibbs miss rate, single-pulse photon-number shifts, and
-   `λ ≥ 1` exponential decay vs. `0 < λ < 1` collapse), explicit locally robust amplitude-damping
-   Kraus spoofing channels `radarSpoofingKraus`, and exact specialization
-   `adversarialSanovExponent 0 paperRadarAlt paperRadarNull = Real.log 5` in `RadarSanov.lean`.
+   (`truncatedCoherentState`, `norm_truncatedCoherentState`, `truncatedCoherentDensity`, Eq. (25))
+   and both interpretations of Eq. (26) on photonic Hilbert space:
+   - Fock-basis diagonal model (`QuantumRadar.lean`): `radarNullState`, `radarAltState`,
+     `paperRadarNull`, `paperRadarAlt`, closed-form $n$-pulse Helstrom projector and error rates
+     on `(N_B = 0.4, k = 1, l = 2, x = 0.8, τ(n) = (0.7 n + 1.5)/(n + 1))` (`P_F^n = 0`,
+     untainted miss rate `(1/5)^n`, exact Gibbs miss rate, single-pulse photon-number shifts, and
+     `λ ≥ 1` exponential decay vs. `0 < λ < 1` collapse), `paperRadarStackelbergGame`, explicit
+     locally robust amplitude-damping Kraus spoofing channel `radarSpoofingKraus`, and exact
+     Sanov exponent `adversarialSanovExponent 0 paperRadarAlt paperRadarNull = Real.log 5` in
+     `RadarSanov.lean`.
+   - Noncommuting coherent-state model (`CoherentQuantumRadar.lean`): `coherentRadarNullState` and
+     `coherentRadarAltState` built from `truncatedCoherentDensity`, proving noncommutativity
+     (`not_commute_coherentRadarAltState_coherentRadarNullState`), full support at `K = 2`
+     (`posDef_coherentRadarAltState_fin_three`), and singularity of the null state
+     (`not_posDef_coherentRadarNullState`). On the five-level benchmark parameters (`K = 4`,
+     `ζ₀ = 1`, `ζ₁ = 2`, `N_B = 0.4`, `x = 0.8`) matching Figures 2–3, it proves strictly positive
+     single-pulse false-alarm rate (`coherentPaperRadar_falseAlarmRate_one_pos`) and
+     `P_F^1 < P_D^1`, instantiates `coherentPaperRadarStackelbergGame` (`K = 4`) and
+     `coherentPaperRadarFin3StackelbergGame` (`K = 2`, with `attackerStrategies_optimal`), and
+     constructs the locally robust replacement spoofing Kraus channel `coherentRadarSpoofingKraus`
+     (`diamondNorm ≤ 2 * γ`, null-state invariance, single-pulse strict degradation, and `n`-copy
+     Wasserstein bound), while `RadarSanov.lean` proves exponential decay `P_F^n → 0`,
+     `1 - P_D^n → 0`, and adversarial spoofing miss-rate bounds via the Audenaert quantum Chernoff
+     overlap `coherentPaperRadarBhattacharyya ∈ (0, 1)`.
 
 ## Section-to-Module Mapping
 
 | Source section (`MAIN_IFAC_draft.tex`) | Lean module | Principal declarations |
 |:--- |:--- |:--- |
-| Section 1.1 & Section 2 (`lines 186–249`) | `Papers/arxiv_2212_02314/Basic.lean` | `IsEffect`, `pureDecisionRule`, `tensorState`, `detectionRate`, `falseAlarmRate`, `isTracePreservingKraus`, `krausAction`, `replacementKraus`, `toQuantumChannel`, `diamondNorm` |
+| Section 1.1 & Section 2 (`lines 186–249`) | `Papers/arxiv_2212_02314/Basic.lean` | `IsEffect`, `pureDecisionRule`, `tensorState`, `detectionRate`, `falseAlarmRate`, `isTracePreservingKraus`, `krausAction`, `replacementKraus`, `toQuantumChannel`, `channelTensorId`, `diamondNorm` |
 | Section 2, Section 2.1 & Appendix A (`lines 217–343, 548–556`) | `Papers/arxiv_2212_02314/HelstromGame.lean` | `bayesianRisk`, `helstromProj`, `passiveDecisionRule`, `bayesianRisk_helstromProj_le`, `thresholdSchedule`, `tendsto_inv_mul_log_thresholdSchedule`, `regParam`, `attackerUtility`, `StackelbergGame`, `optimalAttackerNull`, `optimalAttackerAlt`, `attackerUtility_optimal_le`, `attackerUtility_eq_optimal_iff`, `StackelbergGame.exists_optimal_krausStrategies` |
 | Section 3, Lemma 1 (`lines 391–412`) | `Papers/arxiv_2212_02314/Separability.lean` | `optimalAttackerAlt_eq_piKronecker_of_multiKroneckerSum`, `gibbsDensity_eq_piKronecker_iff`, `optimalAttackerAlt_eq_piKronecker_iff`, `IsConvexProductSeparable`, `isConvexProductSeparable_gibbsDensity_diagonal`, `isConvexProductSeparable_gibbsDensity_unitary_diagonal` |
 | Section 3, Definition 2 (`lines 420–432`) | `Papers/arxiv_2212_02314/QuantumWasserstein.lean` | `partialTraceCompl`, `IsWassersteinDecomp`, `exists_isWassersteinDecomp`, `quantumWassersteinOne`, `quantumWassersteinOne_eq_zero_iff`, `quantumWassersteinOne_triangle`, `quantumWassersteinOne_eq_sInf_densityPairs` |
 | Section 3, Assumption 1 & Lemma 2 (`lines 435–476`) | `Papers/arxiv_2212_02314/LocalRobustness.lean` | `quantumWassersteinOne_fin_one_eq`, `quantumWassersteinOne_piKronecker_le`, `IsLocallyRobust`, `isLocallyRobust_id`, `quantumWassersteinOne_le_half_of_isLocallyRobust`, `quantumWassersteinOne_le_of_isLocallyRobust`, `quantumWassersteinOne_piKronecker_le_of_isLocallyRobust` |
 | Section 3, Theorem 1 (`lines 448–493`) | `Papers/arxiv_2212_02314/ErrorBounds.lean` | `re_trace_helstrom_error_le_rpow_mul_rpow`, `falseAlarmRate_helstromProj_le_rpow`, `missRate_piKronecker_le_of_smul_le`, `sanovMissRegion`, `adversarialSanovExponent`, `eventually_missRate_piKronecker_le_exp_of_wasserstein_le`, `eventually_missRate_le_exp_adversarialSanov`, `eventually_inv_mul_log_missRate_le` |
-| Section 4 (`lines 503–538`) | `Papers/arxiv_2212_02314/QuantumRadar.lean` | `truncatedCoherentNormFactor`, `truncatedCoherentState`, `norm_truncatedCoherentState`, `radarNullState`, `radarAltState`, `paperRadarNull`, `paperRadarAlt`, `radarThreshold`, `paperRadar_helstromProj_eq`, `paperRadar_falseAlarmRate_eq_zero`, `paperRadar_untainted_missRate_eq`, `paperRadar_gibbs_missRate_eq`, `paperRadar_singlePulse_photon_shift`, `paperRadarStackelbergGame`, `radarSpoofingKraus`, `exists_locallyRobust_spoofing_strict_degradation` |
+| Section 4 (`lines 503–537`, Fock model) | `Papers/arxiv_2212_02314/QuantumRadar.lean` | `truncatedCoherentNormFactor`, `truncatedCoherentState`, `norm_truncatedCoherentState`, `truncatedCoherentDensity`, `radarNullState`, `radarAltState`, `paperRadarNull`, `paperRadarAlt`, `radarThreshold`, `paperRadar_helstromProj_eq`, `paperRadar_falseAlarmRate_eq_zero`, `paperRadar_untainted_missRate_eq`, `paperRadar_gibbs_missRate_eq`, `paperRadar_singlePulse_photon_shift`, `paperRadarStackelbergGame`, `radarSpoofingKraus`, `exists_locallyRobust_spoofing_strict_degradation` |
+| Section 4 (`lines 503–537`, coherent-state model) | `Papers/arxiv_2212_02314/CoherentQuantumRadar.lean` | `coherentRadarNullState`, `coherentRadarAltState`, `not_commute_coherentRadarAltState_coherentRadarNullState`, `posDef_coherentRadarAltState_fin_three`, `not_posDef_coherentRadarNullState`, `coherentPaperRadarNull`, `coherentPaperRadarAlt`, `coherentPaperRadar_falseAlarmRate_one_pos`, `coherentPaperRadar_detectionRate_one_gt_falseAlarmRate_one`, `coherentPaperRadarStackelbergGame`, `coherentPaperRadarFin3StackelbergGame`, `coherentRadarSpoofingKraus`, `exists_locallyRobust_coherent_spoofing_strict_degradation` |
 | Discrepancy witnesses | `Papers/arxiv_2212_02314/Errata.lean` | `exists_bayesianRisk_lt_inverted_threshold_helstromProj`, `exists_product_eigenbasis_not_piKronecker_optimalAttackerAlt`, `singlet_eigenvector_of_two_qubit_helstrom_combination`, `literal_uncoupled_wasserstein_eq_zero`, `exists_isLocallyRobust_kraus_quantumWassersteinOne_tensorState_gt`, `literalTheoremOneRegion_empty_of_ne_one`, `exists_noncommuting_untainted_missRate_gt_sanov_bound` |
-| Section 3 + Section 4 synthesis | `Papers/arxiv_2212_02314/RadarSanov.lean` | `paperRadar_literalTheoremOneRegion_eq_empty`, `paperRadar_adversarialSanovExponent_zero_eq`, `paperRadar_eventually_missRate_le_exp_adversarialSanov`, `paperRadar_spoofing_eventually_inv_mul_log_missRate_le` |
-| Umbrella export | `Papers/arxiv_2212_02314.lean` | Re-exports all nine modules under `Papers.arxiv_2212_02314` |
+| Section 3 + Section 4 synthesis | `Papers/arxiv_2212_02314/RadarSanov.lean` | `paperRadar_literalTheoremOneRegion_eq_empty`, `paperRadar_adversarialSanovExponent_zero_eq`, `paperRadar_eventually_missRate_le_exp_adversarialSanov`, `paperRadar_spoofing_eventually_inv_mul_log_missRate_le`, `coherentPaperRadar_literalTheoremOneRegion_eq_empty`, `coherentPaperRadarBhattacharyya`, `coherentPaperRadar_falseAlarmRate_le_rpow`, `tendsto_coherentPaperRadar_falseAlarmRate_zero`, `coherentPaperRadar_untainted_missRate_le_rpow`, `tendsto_coherentPaperRadar_untainted_missRate_zero`, `coherentPaperRadar_spoofing_missRate_le_rpow`, `coherentPaperRadar_spoofing_eventually_inv_mul_log_missRate_le` |

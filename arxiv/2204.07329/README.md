@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2204.07329v1`
+# Formalization of `arXiv:2204.07329v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All items below apply to `arXiv:2204.07329v1` (`root2.tex`, Masako Kishida, *"Risk-Aware Stability, Ultimate Boundedness, and Positive Invariance"*).
+All items below apply to `arXiv:2204.07329v2` (`root2.tex`, Masako Kishida, *"Risk-Aware Stability, Ultimate Boundedness, and Positive Invariance"*).
 
-### 1. Shift-Vector Dimension Typo in Lemma 2.3 (`arXiv:2204.07329v1`, `root2.tex:180–186`)
+### 1. Shift-Vector Dimension Typo in Lemma 2.3 (`arXiv:2204.07329v2`, `root2.tex:180–186`)
 
 - **Location**: `Lemma 2.3` (`root2.tex:180–186`).
 - **Source Text**:
@@ -12,7 +14,7 @@ All items below apply to `arXiv:2204.07329v1` (`root2.tex`, Masako Kishida, *"Ri
 - **Note**: Because $A\xi \in \mathbb{R}^m$ for $A \in \mathbb{R}^{m \times n}$ and $\xi \in \mathbb{R}^n$, the shift vector $b$ added to $A\xi$ must belong to $\mathbb{R}^m$ rather than $\mathbb{R}^n$.
 - **Resolution in Formalization**: `worstCaseCVaR_zero_mean_quadratic_bounds` (`Papers/arxiv_2204_07329/QuadraticCVaR.lean`) uses the dimensionally well-typed `b : EuclideanSpace ℝ (Fin m)`.
 
-### 2. Equation Cross-Reference Typo in Lemma 4.2 (`arXiv:2204.07329v1`, `root2.tex:499–502`)
+### 2. Equation Cross-Reference Typo in Lemma 4.2 (`arXiv:2204.07329v2`, `root2.tex:499–502`)
 
 - **Location**: `Lemma 4.2` (`root2.tex:499–502`).
 - **Source Text**:
@@ -20,7 +22,7 @@ All items below apply to `arXiv:2204.07329v1` (`root2.tex`, Masako Kishida, *"Ri
 - **Note**: Equation (1) is the uncontrolled system $x_{t+1} = A x_t + E w_t$, which has no input $v_t$. Both `Definition 4.1` (`root2.tex:490`) and the proof of `Lemma 4.2` (`root2.tex:504–511`, expanding $x_t = F_t x_0 + G_t \bar{v}_t + H_t \bar{w}_t$) establish practical worst-case CVaR input-to-state stability for the controlled system (25) ($x_{t+1} = A x_t + D v_t + E w_t$).
 - **Resolution in Formalization**: `lem_io_stability` (`Papers/arxiv_2204_07329/BoundedInput.lean`) states and proves `IsPracticalCVaRISS A D E Sigmaw ε` for the controlled system `linStateWithInput A D E` (`eq. (25)`).
 
-### 3. Relative vs. Static Triggering Threshold in Corollary 5.4 (`arXiv:2204.07329v1`, `root2.tex:767–778`)
+### 3. Relative vs. Static Triggering Threshold in Corollary 5.4 (`arXiv:2204.07329v2`, `root2.tex:767–778`)
 
 - **Location**: `Corollary 5.4` (`root2.tex:767–778`, `eq. (64)`).
 - **Source Text**:
@@ -40,11 +42,11 @@ All items below apply to `arXiv:2204.07329v1` (`root2.tex`, Masako Kishida, *"Ri
 - **Title**: *Risk-Aware Stability, Ultimate Boundedness, and Positive Invariance*
 - **Author(s)**: Masako Kishida
 - **Copyright**: Copyright © 2022 Masako Kishida (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.07329 (`arXiv:2204.07329v1`); DOI: https://doi.org/10.1109/TAC.2023.3301817; arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2204.07329 (`arXiv:2204.07329v2`); DOI: https://doi.org/10.1109/TAC.2023.3301817; arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-- **Formalized Source File**: `root2.tex` (`arXiv:2204.07329v1`)
+- **Formalized Source File**: `root2.tex` (`arXiv:2204.07329v2`)
 - **Lean Namespace**: `Papers.arxiv_2204_07329`
 - **Axioms**: Strictly standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); zero `sorry`s, zero custom axioms, zero megatheorem pillars.
 
@@ -66,7 +68,7 @@ All items below apply to `arXiv:2204.07329v1` (`root2.tex`, Masako Kishida, *"Ri
 
 ## Source-to-Lean Correspondence
 
-| Paper Item (`arXiv:2204.07329v1`, `root2.tex`) | Lean Declaration (`Papers.arxiv_2204_07329`) | Module |
+| Paper Item (`arXiv:2204.07329v2`, `root2.tex`) | Lean Declaration (`Papers.arxiv_2204_07329`) | Module |
 |---|---|---|
 | `Definition 2.1` (CVaR) | `cvar`, `cvar_eq_rvExpectedShortfall` | `Defs`, `Preliminaries` |
 | `Definition 2.2` (Worst-case CVaR) | `worstCaseCVaR`, `MomentAmbiguitySet`, `IidAmbiguitySet` | `Defs` |

@@ -29,7 +29,7 @@ dynamic `H`-trails (and cyclic dart sequences) in `G` to alternating cycles in `
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2207.03623v1`), Section 3:
+Source: `main.tex` (`arXiv:2207.03623v2`), Section 3:
  and auxiliary alternating-cycle rotation results.
 
 ## Formalization Notes

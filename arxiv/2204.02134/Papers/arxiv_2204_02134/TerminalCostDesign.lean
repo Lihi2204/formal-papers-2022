@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anilkumar Parsi, Andrea Iannelli, and Roy S. Smith, "Scalable tube model predictive control of
-uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v1),
+uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v3),
 https://arxiv.org/abs/2204.02134. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,12 +17,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Offline Terminal Cost Matrix Design (`arXiv:2204.02134v1`)
+# Offline Terminal Cost Matrix Design (`arXiv:2204.02134v3`)
 
 Formalization of the terminal cost design procedure at the end of Section 3.4 (`Prop:P_Cdesign`,
 `\eqref{eq:P_Cdesign1}`–`\eqref{eq:P_Cbound}`, and Appendix `\ref{Ap:P_Cdesignproof}`) of
 *Scalable tube model predictive control of uncertain linear systems using ellipsoidal sets*
-(`arXiv:2204.02134v1`):
+(`arXiv:2204.02134v3`):
 
 1. **Terminal cost LMI (`\eqref{eq:P_Cdesign1}`–`\eqref{eq:P_Cdesign2}`)**:
    `Papers.«arxiv-2204.02134».PCDesignIdx`, `Papers.«arxiv-2204.02134».pcDesignLMI`,
@@ -62,7 +62,7 @@ Formalization of the terminal cost design procedure at the end of Section 3.4 (`
 
 ## Formalization notes
 
-- **Erratum 2 (disturbance-free index condition in `Prop:P_Cdesign`)**: `arXiv:2204.02134v1`
+- **Erratum 2 (disturbance-free index condition in `Prop:P_Cdesign`)**: `arXiv:2204.02134v3`
   states `w_k = 0 for all k > 0` in Proposition 5 (line 745) and `w_l = 0 for all l > k` in
   Appendix `\ref{Ap:P_Cdesignproof}` (line 1044). If `w_k ≠ 0` while `x_k = 0` and `w_l = 0` for
   all `l > k`, the `l = k + 1` stage cost in `\eqref{eq:P_Cbound}` can be strictly positive even
@@ -554,7 +554,7 @@ theorem IsOfflineFeasible.exists_pcDesign
     exact h.2.2.2.2.1
   exact exists_pcDesign_of_invarianceLMI plant h.p_posDef sol.K h.tau1O_lt_one h.2.1 sol.τ₃O hLMI
 
-/-- **Erratum 2 (`Prop:P_Cdesign` and Appendix `\ref{Ap:P_Cdesignproof}`)**: in `arXiv:2204.02134v1`
+/-- **Erratum 2 (`Prop:P_Cdesign` and Appendix `\ref{Ap:P_Cdesignproof}`)**: in `arXiv:2204.02134v3`
 (lines 745 and 1044), assuming `w_l = 0` only for `l > k` (or `w_k = 0` for `k > 0` when `k = 0`)
 does not imply `\eqref{eq:P_Cbound}` when `w_k ≠ 0`. Constructed here on a non-degenerate LFT
 plant satisfying `IsOfflineFeasible` and `pcDesignLMI ≤ 0` with `PC.PosDef` and `x 0 ∈ 𝕏_T`. -/

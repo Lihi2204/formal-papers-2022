@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2203_09361.GenericCompilationSim
+public import Papers.arxiv_2203_09361.PDDLFONorm
 
 /-!
 # Correctness of the Generic Compilation (Theorem 1)
@@ -803,6 +804,98 @@ theorem genericCompilation_preservesPlanSizeExact {Class : Set EKABDomain}
   obtain ⟨π', hπ', hlen⟩ := genericCompilation_plan_fwd task (F task.domain hC) hwf π hπ
   exact ⟨π', hπ', hlen.le⟩
 
+private theorem compileTask_norm_arities (task : EKABTask) (D : DomainRewriting task.domain)
+    (hwf : task.WellFormed) :
+    let t : PDDLTask := ⟨compileDomain task.domain D, task.objs ++ D.allConsts,
+      compileInit (task.objs, task.init), compileGoal (task.objs, task.goal)⟩
+    (∀ a ∈ t.init, a.args.length = a.pred.arity) ∧
+    (∀ act ∈ t.domain.actions, ∀ e ∈ act.effs,
+      ∀ at_ ∈ e.add, at_.args.length = at_.pred.arity) ∧
+    (∀ a ∈ t.goal.atoms,
+      a.pred ∈ t.domain.basePreds ++ t.domain.derPreds ∧ a.args.length = a.pred.arity) := by
+  intro t
+  refine ⟨?_, ?_, ?_⟩
+  · intro a ha
+    simp only [t, compileInit_def, List.mem_append, List.mem_map] at ha
+    rcases ha with ⟨a0, ha0, rfl⟩ | ⟨o, _, rfl⟩
+    · exact (hwf.2.2.2.2.2.1 a0 ha0).2
+    · rfl
+  · intro act hact e he at_ hat
+    simp only [t, compileDomain_def, List.mem_cons, List.mem_map] at hact
+    rcases hact with rfl | ⟨act0, hact0, rfl⟩
+    · simp only [initAction_def, List.mem_singleton] at he; subst he
+      simp only [List.mem_singleton] at hat; subst hat; rfl
+    · simp only [compileAction_def, List.mem_map] at he
+      obtain ⟨e0, he0, rfl⟩ := he
+      simp only [compileEffect_def, List.mem_map] at hat
+      obtain ⟨at0, hat0, rfl⟩ := hat
+      exact ((hwf.2.2.2.2.2.2 act0 hact0).2 e0 he0).2.1 at0 hat0 |>.2.1
+  · intro a ha
+    simp only [t, compileGoal_def, FOFormula.atoms_eq6, FOFormula.atoms_eq3, FOFormula.atoms_eq5,
+      List.mem_append, List.mem_singleton] at ha
+    rcases ha with rfl | rfl | rfl
+    · exact ⟨List.mem_append_left _ (by dsimp [t]; simp [compileDomain_def]), rfl⟩
+    · exact ⟨List.mem_append_right _ (by dsimp [t]; simp [compileDomain_def]), rfl⟩
+    · refine ⟨List.mem_append_left _ ?_, ?_⟩
+      · dsimp [t]
+        simp only [compileDomain_def, List.mem_cons, List.mem_map]
+        exact Or.inr (Or.inr ⟨task.goal.pred, hwf.2.2.2.1, rfl⟩)
+      · simp [GroundAtom.toAtom_def, GroundAtom.mapPred_def, shiftBase_def, hwf.2.2.2.2.1]
+
+/-- **Theorem 1 (Full FO-Rule PDDL, Part 1)** (`generic-compilation.tex:63`,
+`preliminaries.tex:190`): Normalizing the compiled Datalog¬ rules of Definition 5 produces a valid
+`CompilationSchemeFO`. -/
+@[expose]
+noncomputable def genericCompilationSchemeFO {Class : Set EKABDomain}
+    (F : RewritingFamily Class) : CompilationSchemeFO Class where
+  fδ Δ := @dite _ (Δ ∈ Class) (Classical.propDecidable _)
+    (fun h => normDatalogToFODomain (compileDomain Δ (F Δ h))) (fun _ => ⟨[], [], [], [], 0, []⟩)
+  fo Δ := @dite _ (Δ ∈ Class) (Classical.propDecidable _)
+    (fun h => (F Δ h).allConsts) (fun _ => [])
+  fi := compileInit
+  fg := compileGoal
+  wf_preserved task hwf hC := by
+    simp only [hC, ↓reduceDIte]
+    have hwf_pddl := (genericCompilationScheme F).wf_preserved task hwf hC
+    simp only [genericCompilationScheme, hC, ↓reduceDIte] at hwf_pddl
+    exact ⟨normDatalogToFODomain_wellFormed _ hwf_pddl.1,
+      normDatalogTaskToFOTask_consts_ok _ hwf_pddl,
+      hwf_pddl.2.2.1, hwf_pddl.2.2.2.1, hwf_pddl.2.2.2.2⟩
+  plan_iff task hwf hC := by
+    simp only [hC, ↓reduceDIte]
+    let pddlTask : PDDLTask :=
+      ⟨compileDomain task.domain (F task.domain hC), task.objs ++ (F task.domain hC).allConsts,
+        compileInit (task.objs, task.init), compileGoal (task.objs, task.goal)⟩
+    have hwf_pddl : pddlTask.WellFormed := by
+      have h := (genericCompilationScheme F).wf_preserved task hwf hC
+      simpa only [genericCompilationScheme, hC, ↓reduceDIte] using h
+    have har := compileTask_norm_arities task (F task.domain hC) hwf
+    have hnorm := normDatalogToFODomain_isPlan_iff pddlTask hwf_pddl har.1 har.2.1 har.2.2
+    refine ((genericCompilationScheme F).plan_iff task hwf hC).trans ?_
+    simpa only [genericCompilationScheme, hC, ↓reduceDIte] using hnorm.2.symm
+  fi_poly := computableInPolyTime_compileInit
+  fg_poly := computableInPolyTime_compileGoal
+
+/-- **Theorem 1 (Full FO-Rule PDDL, Part 2)** (`generic-compilation.tex:63`,
+`preliminaries.tex:190`): The normalized generic compilation scheme preserves plan size **exactly**
+(`|π'| = |π| + 1`). -/
+theorem genericCompilation_preservesPlanSizeExactFO {Class : Set EKABDomain}
+    (F : RewritingFamily Class) :
+    (genericCompilationSchemeFO F).PreservesPlanSizeExact := by
+  refine ⟨1, fun task hwf hC π hπ => ?_⟩
+  simp only [CompilationSchemeFO.compile_def, genericCompilationSchemeFO, hC, ↓reduceDIte]
+  let pddlTask : PDDLTask :=
+    ⟨compileDomain task.domain (F task.domain hC), task.objs ++ (F task.domain hC).allConsts,
+      compileInit (task.objs, task.init), compileGoal (task.objs, task.goal)⟩
+  have hwf_pddl : pddlTask.WellFormed := by
+    have h := (genericCompilationScheme F).wf_preserved task hwf hC
+    simpa only [genericCompilationScheme, hC, ↓reduceDIte] using h
+  have har := compileTask_norm_arities task (F task.domain hC) hwf
+  have hnorm := (normDatalogToFODomain_isPlan_iff pddlTask hwf_pddl har.1 har.2.1 har.2.2).1
+  obtain ⟨π1, hπ1, hlen1⟩ := genericCompilation_plan_fwd task (F task.domain hC) hwf π hπ
+  obtain ⟨π2, hπ2, hlen2⟩ := hnorm π1 hπ1
+  exact ⟨π2, hπ2, by omega⟩
+
 /-! ### Counterexample Showing Necessity of Guarding Effect Variables with `Orig` -/
 
 /-- Compiling witness demonstrating why Definition 5 must guard effect variables (and symmetrically
@@ -972,5 +1065,143 @@ theorem genericCompilation_unguarded_counterexample :
             · exact predOrig_ne_predPBot (congrArg GroundAtom.pred heq)
       · exact Or.inl ⟨unguardedEff, σ2, hfires2, ⟨shiftBase predG, []⟩,
           List.mem_cons_self, rfl⟩
+
+/-- Compiling witness demonstrating why Definition 5 must guard existential quantifiers inside
+ECQs (`compileECQ`) against auxiliary constants `f_o(Δ) \ O`:
+on the eKAB task with `O = [0]`, `I = [B(0)]`, `G = g()`, and a single action whose precondition
+is `∃ y. ¬ B(y)` and unconditional effect adds `g()`, no eKAB plan exists (since `B(0)` holds on the
+only original object), whereas omitting `Orig(y)` under `∃ y` allows `y = 1 ∈ f_o(Δ)` to satisfy
+the precondition and create a spurious PDDL plan. -/
+theorem genericCompilation_unguarded_ex_counterexample :
+    let predB : PredSym := ⟨0, 1⟩
+    let predG : PredSym := ⟨1, 0⟩
+    let act : EKABAction := ⟨[], .ex 0 (.not (.atom ⟨predB, [.var 0]⟩)),
+      [⟨[], .atom ⟨predB, [.const 0]⟩, [⟨predG, []⟩], []⟩]⟩
+    let Δ : EKABDomain := ⟨[predB, predG], [act], []⟩
+    let task : EKABTask := ⟨Δ, [0], [⟨predB, [0]⟩], ⟨predG, []⟩⟩
+    let unguardedPre : FOFormula :=
+      .and (.atom ⟨predS, []⟩) (.ex 0 (.not (.atom ⟨shiftBase predB, [.var 0]⟩)))
+    let unguardedAct : PDDLAction :=
+      ⟨[], unguardedPre, [⟨[], .atom ⟨shiftBase predB, [.const 0]⟩, [⟨shiftBase predG, []⟩], []⟩]⟩
+    let unguardedDom : PDDLDomain :=
+      ⟨[predS, predOrig, shiftBase predB, shiftBase predG], [],
+       [initAction, unguardedAct], [], 0, []⟩
+    let unguardedTask : PDDLTask :=
+      ⟨unguardedDom, [0, 1], compileInit ([0], [⟨predB, [0]⟩]),
+       compileGoal ([0], ⟨predG, []⟩)⟩
+    task.WellFormed ∧ ¬ task.HasPlan ∧ unguardedTask.HasPlan := by
+  intro predB predG act Δ task unguardedPre unguardedAct unguardedDom unguardedTask
+  refine ⟨?_, ?_, ?_⟩
+  · refine ⟨⟨Unit, ⟨()⟩, ⟨fun _ => (), fun _ _ => True⟩, fun _ _ => trivial,
+      (fun _ h => nomatch h)⟩, ?_, ?_, by simp [task, Δ], rfl, ?_, ?_⟩
+    · intro c hc
+      simp only [task, State.adom_def, List.foldr_cons, List.foldr_nil, Finset.union_empty,
+        List.mem_toFinset, List.mem_singleton] at hc
+      subst hc; simp [task]
+    · intro c hc; simp [task] at hc
+    · intro a ha; simp only [task, List.mem_singleton] at ha; subst ha
+      exact ⟨by simp [task, Δ], rfl⟩
+    · intro a ha
+      simp only [task, Δ, List.mem_singleton] at ha; subst ha
+      refine ⟨by simp [act, ECQ.freeVars_eq1, ECQ.freeVars_eq3, ECQ.freeVars_eq5,
+        Atom.vars_def, Term.vars_eq1], fun e he => ?_⟩
+      simp only [act, List.mem_singleton] at he; subst he
+      refine ⟨by simp [ECQ.freeVars_eq1, Atom.vars_def, Term.vars_eq2], fun at_ hat => ?_,
+        (fun _ h => nomatch h)⟩
+      simp only [List.mem_singleton] at hat; subst hat
+      exact ⟨by simp [task, Δ], rfl, by simp [Atom.consts_def], by simp [Atom.vars_def]⟩
+  · rintro ⟨π, s_end, hexec, hgoal⟩
+    cases π with
+    | nil =>
+      simp only [EKABTask.Executes_eq1] at hexec; subst hexec
+      simp [task, predG, predB] at hgoal
+    | cons g rest =>
+      have happ := hexec.1
+      have hact : g.action = act := by
+        have := happ.1; simp only [task, Δ, List.mem_singleton] at this; exact this
+      have hpre := happ.2.2.2.1
+      rw [hact] at hpre
+      simp only [act, ECQ.evalSet_eq5, ECQ.evalSet_eq3, ECQ.evalSet_eq1,
+        Atom.ground_def, List.map_cons, List.map_nil, Term.eval_eq1,
+        Function.update_self, task, List.mem_toFinset, List.mem_singleton] at hpre
+      obtain ⟨o, rfl, hnot⟩ := hpre
+      exact hnot rfl
+  · let s0 : Set GroundAtom := { a | a ∈ unguardedTask.init }
+    let s1 : Set GroundAtom := unguardedTask.apply s0 ⟨initAction, []⟩
+    let s2 : Set GroundAtom := unguardedTask.apply s1 ⟨unguardedAct, []⟩
+    have hder : ∀ s, unguardedTask.derivedModel s = s := fun _ => rfl
+    have hS0 : ⟨predS, []⟩ ∉ s0 := by
+      simp only [s0, unguardedTask, compileInit_def, Set.mem_ofPred_eq, List.mem_append,
+        List.mem_map, List.mem_singleton, not_or]
+      refine ⟨?_, ?_⟩
+      · rintro ⟨_, rfl, heq⟩; exact shiftBase_ne_predS predB (congrArg GroundAtom.pred heq)
+      · rintro ⟨_, rfl, heq⟩; exact predS_ne_predOrig (congrArg GroundAtom.pred heq).symm
+    have hB1_0 : ⟨shiftBase predB, [1]⟩ ∉ s0 := by
+      simp only [s0, unguardedTask, compileInit_def, Set.mem_ofPred_eq, List.mem_append,
+        List.mem_map, List.mem_singleton, not_or]
+      refine ⟨?_, ?_⟩
+      · rintro ⟨_, rfl, heq⟩; simp [GroundAtom.mapPred_def] at heq
+      · rintro ⟨_, rfl, heq⟩; exact shiftBase_ne_predOrig predB (congrArg GroundAtom.pred heq).symm
+    have hS1 : ⟨predS, []⟩ ∈ s1 := Or.inl ⟨⟨[], .top, [⟨predS, []⟩], []⟩, fun _ => 0,
+      ⟨List.mem_cons_self, (fun _ h => nomatch h), fun _ _ => rfl, trivial⟩,
+      ⟨predS, []⟩, List.mem_cons_self, rfl⟩
+    have hB1_1 : ⟨shiftBase predB, [1]⟩ ∉ s1 := by
+      rintro (⟨e, _, ⟨he, _, _, _⟩, at_, hat, heq⟩ | ⟨h0, _⟩)
+      · simp only [initAction_def, List.mem_singleton] at he; subst he
+        simp only [List.mem_singleton] at hat; subst hat
+        exact shiftBase_ne_predS predB (congrArg GroundAtom.pred heq)
+      · exact hB1_0 h0
+    let eff2 : PDDLEffect := ⟨[], .atom ⟨shiftBase predB, [.const 0]⟩, [⟨shiftBase predG, []⟩], []⟩
+    have hB0_1 : ⟨shiftBase predB, [0]⟩ ∈ s1 := Or.inr ⟨List.mem_cons_self,
+      fun e _ ⟨he, _, _, _⟩ _ hat => by
+        simp only [initAction_def, List.mem_singleton] at he; subst he; cases hat⟩
+    have hfires2 : unguardedTask.EffectFires s1 ⟨unguardedAct, []⟩ eff2 (fun _ => 0) :=
+      ⟨List.mem_cons_self, (fun _ h => nomatch h), (fun _ _ => rfl), hB0_1⟩
+    refine ⟨[⟨initAction, []⟩, ⟨unguardedAct, []⟩], s2, ?_, ?_⟩
+    · refine ⟨⟨?_, rfl, (fun _ h => nomatch h), ?_⟩, ⟨?_, rfl, (fun _ h => nomatch h), ?_⟩, rfl⟩
+      · simp [unguardedTask, unguardedDom]
+      · simp only [initAction_def, FOFormula.evalCW_eq3, FOFormula.evalCW_eq5,
+          Atom.ground_def, List.map_nil, hder]
+        exact hS0
+      · simp [unguardedTask, unguardedDom]
+      · simp only [unguardedAct, unguardedPre, FOFormula.evalCW_eq3, FOFormula.evalCW_eq5,
+          FOFormula.evalCW_eq6, FOFormula.evalCW_eq8, Atom.ground_def, List.map_cons,
+          List.map_nil, Term.eval_eq1, Function.update_self, hder]
+        refine ⟨hS1, 1, ?_, hB1_1⟩
+        simp [unguardedTask]
+    · simp only [unguardedTask, compileGoal_def, FOFormula.evalCW_eq3, FOFormula.evalCW_eq5,
+        FOFormula.evalCW_eq6, Atom.ground_def, List.map_nil]
+      refine ⟨Or.inr ⟨hS1, fun e _ ⟨he, _, _, _⟩ _ hat => by
+        simp only [unguardedAct, List.mem_singleton] at he; subst he; cases hat⟩, ?_, ?_⟩
+      · rintro (⟨e, _, ⟨he, _, _, _⟩, at_, hat, heq⟩ | ⟨h1, _⟩)
+        · simp only [unguardedAct, List.mem_singleton] at he; subst he
+          simp only [List.mem_singleton] at hat; subst hat
+          exact shiftBase_ne_predPBot predG (congrArg GroundAtom.pred heq).symm
+        · rcases h1 with ⟨e, _, ⟨he, _, _, _⟩, at_, hat, heq⟩ | ⟨h0, _⟩
+          · simp only [initAction_def, List.mem_singleton] at he; subst he
+            simp only [List.mem_singleton] at hat; subst hat
+            exact predS_ne_predPBot (congrArg GroundAtom.pred heq).symm
+          · simp only [s0, unguardedTask, compileInit_def, Set.mem_ofPred_eq, List.mem_append,
+              List.mem_map, List.mem_singleton] at h0
+            rcases h0 with ⟨_, rfl, heq⟩ | ⟨_, rfl, heq⟩
+            · exact shiftBase_ne_predPBot predB (congrArg GroundAtom.pred heq)
+            · exact predOrig_ne_predPBot (congrArg GroundAtom.pred heq)
+      · exact Or.inl ⟨eff2, fun _ => 0, hfires2, ⟨shiftBase predG, []⟩, List.mem_cons_self, rfl⟩
+
+theorem genericCompilationScheme_fδ {Class : Set EKABDomain} (F : RewritingFamily Class)
+    {Δ : EKABDomain} (hC : Δ ∈ Class) :
+    (genericCompilationScheme F).fδ Δ = compileDomain Δ (F Δ hC) := by
+  simp only [genericCompilationScheme, hC, ↓reduceDIte]
+
+theorem genericCompilationScheme_fo {Class : Set EKABDomain} (F : RewritingFamily Class)
+    {Δ : EKABDomain} (hC : Δ ∈ Class) :
+    (genericCompilationScheme F).fo Δ = (F Δ hC).allConsts := by
+  simp only [genericCompilationScheme, hC, ↓reduceDIte]
+
+theorem genericCompilationScheme_fi {Class : Set EKABDomain} (F : RewritingFamily Class) :
+    (genericCompilationScheme F).fi = compileInit := rfl
+
+theorem genericCompilationScheme_fg {Class : Set EKABDomain} (F : RewritingFamily Class) :
+    (genericCompilationScheme F).fg = compileGoal := rfl
 
 end Papers.arxiv_2203_09361

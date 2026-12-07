@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guillaume Dalle, Léo Baty, Louis Bouvier,
    Axel Parmentier, "Learning with Combinatorial Optimization Layers: a Probabilistic Approach",
-   arXiv:2207.13513 (v1), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
+   arXiv:2207.13513 (v2), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Quadratic SparseMAP regularization $\Omega(\mu) = \frac{1}{2}\lVert\mu\rVert^2$ 
 $\mathrm{conv}(\mathcal{V})$ via `VariationalAnalysis.extendedIndicatorCost`, exact identification
 with `Optimization.projSimplex` and semismooth active-set Jacobians on $\Delta^d$, and the
 Blondel et al. (2022, App. C) simplex projected-gradient fixed-point characterization for
-`arXiv:2207.13513v1` under standard Lean axioms.
+`arXiv:2207.13513v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Blondel et al. (2022, App. C) simplex projected-gradient fixed-point characteriz
 
 ## Source correspondence
 
-Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v1`,
+Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v2`,
 lines 815–828):  (Blondel App. C fixed point and SparseMAP).
 
 ## Formalization Notes

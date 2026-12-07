@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel W. Cranston, Hudson LaFayette, "The
-   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v1,
+   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v2,
    https://arxiv.org/abs/2212.00610. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,9 +20,9 @@ public import Papers.arxiv_2212_00610.Planar
 import Mathlib.Tactic
 
 /-!
-# Section 2 Preliminaries and Useful Lemmas for `arXiv:2212.00610v1`
+# Section 2 Preliminaries and Useful Lemmas for `arXiv:2212.00610v2`
 
-Formalizes the preliminary lemmas of Section 2 of Cranston–LaFayette (`arXiv:2212.00610v1`), namely
+Formalizes the preliminary lemmas of Section 2 of Cranston–LaFayette (`arXiv:2212.00610v2`), namely
 subgraph monotonicity, the exact $t$-tone chromatic number of $C_4$, the $2$-tone star lower bound,
 the constant-$\Delta$ greedy upper bound, the $k$-degenerate $t$-tone upper bound, structural
 light-vertex/light-edge lemmas for planar and outerplanar graphs, and the tight $2$-tone chromatic
@@ -46,7 +46,7 @@ number bounds for the fat triangle $H_t$, using only standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.00610v1`), Section 2:
+Corresponds to `main.tex` (`arXiv:2212.00610v2`), Section 2:
 - Lemma 2.1 (`\label{prop: t-tone lower bound from subgraphs}`, lines 183–186).
 - Lemma 2.2 (`\label{prop: t-tone coloring number of C_4}`, lines 188–194).
 - Lemma 2.3 (`\label{prop:star}`, lines 196–205).

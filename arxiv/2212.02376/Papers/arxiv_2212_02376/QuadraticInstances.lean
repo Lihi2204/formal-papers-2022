@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,10 +22,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Intended-Domain 3-Agent Stochastic Witness (`arXiv:2212.02376v1`)
+# Intended-Domain 3-Agent Stochastic Witness (`arXiv:2212.02376v4`)
 
 Concrete non-degenerate 3-agent heterogeneous stochastic bilevel problem over the 3-node path graph
-witnessing joint satisfiability of all assumptions of `arXiv:2212.02376v1`, proved under standard
+witnessing joint satisfiability of all assumptions of `arXiv:2212.02376v4`, proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -47,9 +47,9 @@ Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
-* `Sec5_ConvergenceAnalysis.tex:58-163` (`\label{asmp_up}`–`\label{asmp_sg}`):
+* `Sec5_ConvergenceAnalysis.tex:58-163` (Assumptions 1–4):
   3-agent heterogeneous stochastic witness and joint assumption verification (`witness_*`).
 -/
 

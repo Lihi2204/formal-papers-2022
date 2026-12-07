@@ -1,16 +1,18 @@
 # Regularity of the Semigroup of Regular Probability Measures on Compact Hausdorff Topological Groups
 
-Lean 4 formalization of M. N. N. Namboodiri, *Regularity Of The Semi-group Of Regular Probability Measures On Compact Hausdorff Topological Groups*, `arXiv:2204.09478v1` (2022-04-20).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of M. N. N. Namboodiri, *Regularity Of The Semi-group Of Regular Probability Measures On Compact Hausdorff Topological Groups*, `arXiv:2204.09478v3` (2022-04-20).
 
 ## Formalization Notes
 
-The notes below record five minor statement discrepancies and typographical slips observed in the compiled LaTeX source `Regularity.tex` of M. N. N. Namboodiri, *Regularity Of The Semi-group Of Regular Probability Measures On Compact Hausdorff Topological Groups*, `arXiv:2204.09478v1` (2022-04-20). Each item pairs a compiling counterexample to the literal formulation (instantiated on genuine compact Hausdorff group and probability-measure carriers satisfying all standing assumptions) with the corresponding amended statement proved under standard Lean axioms.
+The notes below record five minor statement discrepancies and typographical slips observed in the compiled LaTeX source `Regularity.tex` of M. N. N. Namboodiri, *Regularity Of The Semi-group Of Regular Probability Measures On Compact Hausdorff Topological Groups*, `arXiv:2204.09478v3` (2022-04-20). Each item pairs a compiling counterexample to the literal formulation (instantiated on genuine compact Hausdorff group and probability-measure carriers satisfying all standing assumptions) with the corresponding amended statement proved under standard Lean axioms.
 
 ---
 
 ### 1. Remark 3.7 (`Regularity.tex:264–275`): Reflexive Semigroup Inverse Formula
 
-- **Compiled source (`arXiv:2204.09478v1`, `Regularity.tex:265–272`)**: States that in a general semigroup $\Omega$, if $\omega \in \Omega$ has a generalized inverse — written in line 265 as $\omega g \omega = g$ for some $g \in \Omega$ — then $\omega^\dagger = \omega g \omega$ satisfies both $\omega \star \omega^\dagger \star \omega = \omega$ and $\omega^\dagger \star \omega \star \omega^\dagger = \omega^\dagger$.
+- **Compiled source (`arXiv:2204.09478v3`, `Regularity.tex:265–272`)**: States that in a general semigroup $\Omega$, if $\omega \in \Omega$ has a generalized inverse — written in line 265 as $\omega g \omega = g$ for some $g \in \Omega$ — then $\omega^\dagger = \omega g \omega$ satisfies both $\omega \star \omega^\dagger \star \omega = \omega$ and $\omega^\dagger \star \omega \star \omega^\dagger = \omega^\dagger$.
 - **Note**: Even under the intended inner-inverse hypothesis $\omega g \omega = \omega$, the candidate $\omega^\dagger = \omega g \omega$ reduces to $\omega$ itself (which satisfies $\omega^3 = \omega$ only for tripotent elements), whereas the standard reflexive semigroup inverse is $\omega^\dagger = g \omega g$ (for which $\omega(g\omega g)\omega = (\omega g \omega)g\omega = \omega g \omega = \omega$ and $(g\omega g)\omega(g\omega g) = g(\omega g\omega)g\omega g = g(\omega g\omega)g = g\omega g$).
 - **Lean counterexamples & amended theorem ([`Regularity.lean`](Papers/arxiv_2204_09478/Regularity.lean))**:
   - `Papers.arxiv_2204_09478.rem37_literal_counterexample_prob` and `rem37_literal_counterexample_matrix`: exhibit $\omega, g$ in `RegularProbabilityMeasure (Multiplicative (ZMod 3))` (and in `Matrix (Fin 2) (Fin 2) ℝ`) satisfying the literal hypothesis $\omega * g * \omega = g$ while $\omega^\dagger = \omega * g * \omega$ fails `IsSemigroupInverse ω (ω * g * ω)`.
@@ -21,7 +23,7 @@ The notes below record five minor statement discrepancies and typographical slip
 
 ### 2. Example 3.8 (`Regularity.tex:276–284`) & Remark 3.9 (`Regularity.tex:479`): Finite Subgroup Closure and Normalization
 
-- **Compiled source (`arXiv:2204.09478v1`, `Regularity.tex:280–284` and `479`)**:
+- **Compiled source (`arXiv:2204.09478v3`, `Regularity.tex:280–284` and `479`)**:
   1. Example 3.8 states that on a compact group $G$ of exponent $2$ ($g^2 = e$ for all $g \in G$), for an arbitrary finite subset $\{g_1, \dots, g_n\} \subset G$, the uniform average $\mu = (\delta_e + \delta_{g_1} + \dots + \delta_{g_n})/(n+1)$ is regular; its proof (`Regularity.tex:344`) implicitly uses that left multiplication $g_j g_k \mapsto g_{S_j(k)}$ permutes $\{g_0 = e, g_1, \dots, g_n\}$, i.e. that $\{e, g_1, \dots, g_n\}$ is closed under multiplication (a finite subgroup of $G$).
   2. Remark 3.9 (`Regularity.tex:479`) writes the uniform averages over $(k+1)$ elements as $\frac{1}{k}\sum_{j=0}^k \delta_{g_j}$ instead of $\frac{1}{k+1}\sum_{j=0}^k \delta_{g_j}$.
 - **Note**:
@@ -37,7 +39,7 @@ The notes below record five minor statement discrepancies and typographical slip
 
 ### 3. Remark 3.10 (`Regularity.tex:538–541`) & Example 3.11 (`Regularity.tex:658`): Row Diagonal Dominance Threshold
 
-- **Compiled source (`arXiv:2204.09478v1`, `Regularity.tex:538–541` and `658`)**: States that since each diagonal entry of the $(n+1) \times (n+1)$ Cayley matrix $A_{j,k} = \alpha_{S_j(k)}$ equals $\alpha_0$ and $\sum_{k=0}^n \alpha_k = 1$ with $\alpha_k > 0$, strict diagonal dominance of $A$ reduces to $\alpha_0 > \frac{n}{n+1}$ (and specializes this to $\alpha_0 > \frac{4}{5}$ for $n = 3$ in Example 3.11, where $\frac{n}{n+1}$ would be $\frac{3}{4}$).
+- **Compiled source (`arXiv:2204.09478v3`, `Regularity.tex:538–541` and `658`)**: States that since each diagonal entry of the $(n+1) \times (n+1)$ Cayley matrix $A_{j,k} = \alpha_{S_j(k)}$ equals $\alpha_0$ and $\sum_{k=0}^n \alpha_k = 1$ with $\alpha_k > 0$, strict diagonal dominance of $A$ reduces to $\alpha_0 > \frac{n}{n+1}$ (and specializes this to $\alpha_0 > \frac{4}{5}$ for $n = 3$ in Example 3.11, where $\frac{n}{n+1}$ would be $\frac{3}{4}$).
 - **Clarification**: Because every row of $A$ is a permutation of $(\alpha_0, \alpha_1, \dots, \alpha_n)$ with diagonal entry $\alpha_0$, the off-diagonal row sum is $\sum_{k=1}^n \alpha_k = 1 - \alpha_0$. Thus strict row diagonal dominance $\alpha_0 > \sum_{k \neq j} A_{j,k}$ is equivalent to $\alpha_0 > 1 - \alpha_0$, i.e. $\alpha_0 > \frac{1}{2}$ for every $n \ge 1$. Since $\frac{n}{n+1} \ge \frac{1}{2}$ for all $n \ge 1$ (with equality at $n = 1$) and $\frac{4}{5} > \frac{1}{2}$, the preprint's sufficient non-regularity bounds $\alpha_0 > \frac{n}{n+1}$ and $\alpha_0 > \frac{4}{5}$ remain valid corollaries of the sharp $\alpha_0 > \frac{1}{2}$ criterion.
 - **Lean theorems ([`Regularity.lean`](Papers/arxiv_2204_09478/Regularity.lean))**:
   - `Papers.arxiv_2204_09478.isStrictlyRowDiagDominant_obstructionMatrix_iff`: proves `A.IsStrictlyRowDiagDominant ↔ 1 / 2 < α 0`.
@@ -47,7 +49,7 @@ The notes below record five minor statement discrepancies and typographical slip
 
 ### 4. Theorem 5.2 (`Regularity.tex:736–743`): Normalization at the Trivial Representation and Central Approximate Identity
 
-- **Compiled source (`arXiv:2204.09478v1`, `Regularity.tex:736–743`)**: States that for a compatible mapping $\gamma : \widehat{G} \to \mathbf{M}(G)$ on a compact Lie group $G$, $\gamma = \hat{\mu}$ for some $\mu \in P(G)$ if and only if $\gamma$ is Lo–Ng positive, written in eq. (5.4) as $h_n(g) = \sum_{\pi \in S_n} z_\pi^{(n)} d_\pi \mathrm{tr}(\pi(g)\gamma(\pi)) \ge 0$ for all $g \in G$, where $\#(S_m), \#(S_n) < \infty$ and $\pi_0 \in S_n$ for all $n$.
+- **Compiled source (`arXiv:2204.09478v3`, `Regularity.tex:736–743`)**: States that for a compatible mapping $\gamma : \widehat{G} \to \mathbf{M}(G)$ on a compact Lie group $G$, $\gamma = \hat{\mu}$ for some $\mu \in P(G)$ if and only if $\gamma$ is Lo–Ng positive, written in eq. (5.4) as $h_n(g) = \sum_{\pi \in S_n} z_\pi^{(n)} d_\pi \mathrm{tr}(\pi(g)\gamma(\pi)) \ge 0$ for all $g \in G$, where $\#(S_m), \#(S_n) < \infty$ and $\pi_0 \in S_n$ for all $n$.
 - **Note**: Two hypotheses from Theorem 4.3.2 of Applebaum (*Probability on Compact Lie Groups*, Springer, 2014) were omitted in transcription:
   1. **Normalization $\gamma(\pi_0) = I_1$**: Lo–Ng positivity is a convex cone condition preserved under nonnegative scaling (in particular $\gamma = 0$ is Lo–Ng positive), whereas every probability measure $\mu \in P(G)$ has total mass $1$ and therefore satisfies $\hat{\mu}(\pi_0) = 1$.
   2. **Approximate-identity specification of $(S_n, z^{(n)})$**: In eq. (5.4), the finite sets $S_n$ and coefficients $z_\pi^{(n)}$ cannot be arbitrary sequences containing $\pi_0$ (for example, $S_n = \{\pi_0\}$ with $z_{\pi_0}^{(n)} = 1$ makes $h_n(g) = 1 \ge 0$ for every $\gamma$ satisfying $\gamma(\pi_0) = 1$, even when $\gamma(\pi)$ has norm $> 1$ at nontrivial representations $\pi$); rather, the kernels $K_n(g) = \sum_{\pi \in S_n} z_\pi^{(n)} d_\pi \chi_\pi(g)$ must form a central trigonometric approximate identity in $C(G)$.
@@ -61,7 +63,7 @@ The notes below record five minor statement discrepancies and typographical slip
 
 ### 5. Remark 5.3[1] (`Regularity.tex:750–759`): Typographically Merged Equation in the Bochner Comparison
 
-- **Compiled source (`arXiv:2204.09478v1`, `Regularity.tex:754`)**: Writes the unnumbered display
+- **Compiled source (`arXiv:2204.09478v3`, `Regularity.tex:754`)**: Writes the unnumbered display
   $$\hat{\mu}(\chi) = \int_G \overline{\chi(g)}\,\mu(dg)\,F(x_i - x_j) \ge 0 \textrm{ if and only if } F(\hat{e}) = 1,\, F \textrm{ is continuous at } \hat{e}.$$
 - **Note**: Two separate formulas — the definition of the abelian Fourier–Stieltjes transform $\hat{\mu}(\chi) = \int_G \overline{\chi(g)}\,\mu(dg)$ and the Hermitian positive-definiteness condition $\sum_{i,j} \overline{c_i} c_j F(\chi_j \chi_i^{-1}) \ge 0$ — were fused without punctuation into a single product inequality, while omitting the coefficients $c_i \in \mathbb{C}$ in the positive-definiteness sum. Literally, even for $G = \mathbb{Z}/2\mathbb{Z}$, $F \equiv 1$ (continuous, positive definite, $F(\hat{e}) = 1$), $\mu = \delta_a$ ($a \neq e$), and the sign character $\chi$, the product $(\int_G \overline{\chi(g)}\,\mu(dg)) \cdot F(\hat{e})$ equals $-1 < 0$.
 - **Lean counterexample & amended theorems ([`BochnerConnection.lean`](Papers/arxiv_2204_09478/BochnerConnection.lean))**:
@@ -73,7 +75,7 @@ The notes below record five minor statement discrepancies and typographical slip
 - **Title**: *Regularity Of The Semi-group Of Regular Probability Measures On Compact Hausdorff Topological Groups*
 - **Author(s)**: M. N. N. Namboodiri
 - **Copyright**: Copyright © 2022 M. N. N. Namboodiri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.09478 (`arXiv:2204.09478v1`); arXiv math.FA (2022)
+- **Source**: https://arxiv.org/abs/2204.09478 (`arXiv:2204.09478v3`); arXiv math.FA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -82,7 +84,7 @@ The notes below record five minor statement discrepancies and typographical slip
 
 Every definition, proposition, theorem, example, remark, and statement repair in `Papers/arxiv_2204_09478/` (and in the reusable prerequisite modules under `PaperLib/MeasureTheory/Group/CompactConvolution/`) is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external literature axioms (`megatheorem`s) and zero unproven conjecture hypotheses. Where the preprint restricts Section 5 to compact Lie groups to invoke the Lo–Ng criterion, this formalization proves the repaired Lo–Ng criterion in full generality for arbitrary compact Hausdorff topological groups (and its sequential central approximate-identity variant `exists_seq_loNg_criterion` / `exists_seq_loNg_criterion_unique` on every second-countable compact Hausdorff group, including all compact Lie groups and all metrizable compact Hausdorff groups, together with necessity of second-countability in `secondCountableTopology_of_isCentralTrigApproxId`).
 
-Five minor statement discrepancies in the compiled source `Regularity.tex` (`arXiv:2204.09478v1`) are documented in `## Formalization Notes`, each paired with both a machine-checked counterexample to the literal text and a proved amended theorem.
+Five minor statement discrepancies in the compiled source `Regularity.tex` (`arXiv:2204.09478v3`) are documented in `## Formalization Notes`, each paired with both a machine-checked counterexample to the literal text and a proved amended theorem.
 
 ## Mathematical Overview & Module Map
 

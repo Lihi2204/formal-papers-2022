@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pagdame Tiebekabe, Serge Adonsou, "On
    Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci",
-   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v1, DOI:
+   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v2, DOI:
    https://doi.org/10.26637/mjm1003/003. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2207_11331.PadovanFibonacci
-public import Papers.arxiv_2207_11331.TranscendentalTools
 public import Papers.arxiv_2207_11331.ConvergentBounds
 
+import Papers.arxiv_2207_11331.TranscendentalTools
 import Papers.arxiv_2207_11331.AnalyticBound
 import Mathlib.Tactic
 
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 
 This module formalizes the Section 3.2 four-stage Baker–Davenport continued-fraction reduction for
 Pagdame Tiebekabe and Serge Adonsou, *On Pillai's problem involving two linear recurrent sequences :
-Padovan and Fibonacci* (`arXiv:2207.11331v1`), proving under standard Lean axioms that any
+Padovan and Fibonacci* (`arXiv:2207.11331v2`), proving under standard Lean axioms that any
 non-degenerate double representation $\mathcal{P}_m - F_n = \mathcal{P}_{m_1} - F_{n_1}$ with
 $3 < m_1 < m$, $1 < n_1 < n$, and $n < 7 \cdot 10^{47}$ satisfies $n \le 317$.
 

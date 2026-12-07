@@ -1,5 +1,7 @@
 # Supercentenarian Paradox
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical statements, asymptotic tail regimes, actuarial mortality calculations, and St. Petersburg paradox comparison in **Vladimir Gurvich and Mariya Naumova**, *Supercentenarian paradox* (`arXiv:2201.12647`).
 
 ## Formalization Notes

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Strong and Weak Nodal Domains on Signed Hypergraphs
 
-This module formalizes Section 3 of Zhang–Hou (`arXiv:2207.02664v1`): strong nodal paths (`SPath`,
+This module formalizes Section 3 of Zhang–Hou (`arXiv:2207.02664v2`): strong nodal paths (`SPath`,
 Definition 3.1) and strong nodal cycles (`IsSCycle`), faithful zero-interior hypergraph paths
 (`SimpleZeroPath`, Section 2 and Definition 3.2, with distinct vertices and distinct hyperedges),
 weak nodal paths (`WPath`, Definition 3.2), the equivalence relations `strongRel` and `weakRel` on
@@ -55,7 +55,7 @@ with explicit connected rank-`3` and rank-`4` counterexamples on `Fin 4`.
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Definitions 3.1–3.4 (`\label{3.1}`–`\label{3.4}`) & Section 5 `S`-cycles: `SAdj`, `SPath`,
     `IsSCycle`, `SimpleZeroPath`, `WJump`, `WPath`, `supportSet`, `strongRel`, `weakRel`,
     `strongDomainOf`, `strongDomains`, `strongDomainCount`, `weakCoreOf`, `weakDomainOf`,

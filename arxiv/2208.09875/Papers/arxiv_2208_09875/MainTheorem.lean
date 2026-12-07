@@ -6,7 +6,7 @@ public import Papers.arxiv_2208_09875.TensorDeim
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Farazmand, Arvind K. Saibaba,
    "Tensor-based flow reconstruction from optimally located sensor measurements",
-   arXiv:2208.09875 (v1), https://arxiv.org/abs/2208.09875, DOI:
+   arXiv:2208.09875 (v2), https://arxiv.org/abs/2208.09875, DOI:
    https://doi.org/10.1017/jfm.2023.269. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

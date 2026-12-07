@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalizes the space of vector-valued Radon measures `ℳ(ℝ^d, ℝ^d)` (`Local
 finite-variation bounded restrictions, linear test pairings `⟨h ⊗ φ, μ⟩`, vague topology,
 equality of the vague Borel σ-algebra with the cylinder σ-algebra, and countable separation,
 supporting Section 2.1 and Theorem 2.2 of *Classical gases with singular densities*
-(`arXiv:2212.11902v1`).
+(`arXiv:2212.11902v3`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ supporting Section 2.1 and Theorem 2.2 of *Classical gases with singular densiti
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 2.1, lines 270–274).
+- `main.tex` (`arXiv:2212.11902v3`, Section 2.1, lines 270–274).
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2202.03765`: *Towards modified bimetric theories within non-product spectral geometry*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source
@@ -128,7 +130,7 @@ together with compiling counterexamples and amended formulations.
 - **Title**: *Towards modified bimetric theories within non-product spectral geometry*
 - **Author(s)**: Arkadiusz Bochniak
 - **Copyright**: Copyright © 2022 Arkadiusz Bochniak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.03765 (`arXiv:2202.03765`); DOI: https://doi.org/10.1088/1751-8121/ac9438; *Journal of Physics A: Mathematical and Theoretical*
+- **Source**: https://arxiv.org/abs/2202.03765 (`arXiv:2202.03765v1`); DOI: https://doi.org/10.1088/1751-8121/ac9438; *Journal of Physics A: Mathematical and Theoretical*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

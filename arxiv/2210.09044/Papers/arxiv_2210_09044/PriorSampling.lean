@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Hart, Bart van Bloemen Waanders,
    "Hyper-differential sensitivity analysis with respect to model discrepancy: Optimal solution
-   updating", arXiv:2210.09044 (v1), https://arxiv.org/abs/2210.09044v1, DOI:
+   updating", arXiv:2210.09044 (v3), https://arxiv.org/abs/2210.09044v3, DOI:
    https://doi.org/10.1016/j.cma.2023.116082. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_09044.PriorCovariance
 # Prior Discrepancy Sampling and Algorithm 1
 
 This module formalizes Section 5 ("Specifying the prior") and Algorithm 1
-("Compute samples of the prior discrepancy") of `arXiv:2210.09044v1` under standard Lean axioms:
+("Compute samples of the prior discrepancy") of `arXiv:2210.09044v3` under standard Lean axioms:
 
 1. Partitioning `ω : ParamIdx ιm ιn → ℝ` into `omegaIntercept` (`ω₀`) and `omegaMatrix` (`Ω`),
    we prove `δ(z, (C⁻¹)ᵀ ω) = L^{-1/2} ω₀ + ζ⁻¹ L^{-1/2} Ω M_z^{1/2} (z - z̃)`.
@@ -47,7 +47,7 @@ This module formalizes Section 5 ("Specifying the prior") and Algorithm 1
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2210.09044v1`): Section 5 & Algorithm 1,
+* `main.tex` (`arXiv:2210.09044v3`): Section 5 & Algorithm 1,
   lines 439–475.
 
 ## Formalization Notes

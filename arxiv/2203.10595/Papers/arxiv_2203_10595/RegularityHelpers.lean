@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "On the Fragility of the
-   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v1),
+   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v4),
    https://arxiv.org/abs/2203.10595, DOI: https://doi.org/10.1016/j.jmateco.2024.102940.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -49,7 +49,7 @@ value function differentiability and Theorem 1.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.10595v1`):
+* `main.tex` (`arXiv:2203.10595v4`):
   Section 4 (`Theorem 1`), Appendix Section B.
 
 ## Formalization Notes

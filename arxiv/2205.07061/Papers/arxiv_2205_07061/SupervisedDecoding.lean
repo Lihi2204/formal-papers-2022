@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 
 Formalization under standard Lean axioms of the supervised MIND decoding rule (Section 4.2,
 Eq. (17) of Andrea M. Tonello and Nunzio A. Letizia, *MIND: Maximum Mutual Information Based
-Neural Decoder*, `arXiv:2205.07061v1`), its totalization-safe ratio counterpart, and a formal
+Neural Decoder*, `arXiv:2205.07061v2`), its totalization-safe ratio counterpart, and a formal
 comparison between Eq. `\eqref{eq:metric}` and Figure 2 (`pics/ND_supervised_new.pdf`).
 
 ## Main declarations
@@ -38,14 +38,14 @@ comparison between Eq. `\eqref{eq:metric}` and Figure 2 (`pics/ND_supervised_new
 
 ## Source correspondence
 
-* `MIND.tex` (`arXiv:2205.07061v1`), Subsection 4.2:
+* `MIND.tex` (`arXiv:2205.07061v2`), Subsection 4.2:
   Eq. (17) and Figure 2 (`pics/ND_supervised_new.pdf`, ) vs.
   Eq. `\eqref{eq:metric}`.
 
 ## Formalization notes
 
 * In Figure 2 (`pics/ND_supervised_new.pdf`,  in
-  `MIND.tex:329-334`, `arXiv:2205.07061v1`), the output arrow
+  `MIND.tex:329-334`, `arXiv:2205.07061v2`), the output arrow
   labels omit the prior factor $P_X(\mathbf{x}_i)$ present in Eq. `\eqref{eq:metric}`
   (`MIND.tex:300`) and Eq. `\eqref{eq:new_discriminator_function}` (`MIND.tex:324-327`). Theorems
   `fig2LabelDiscriminator_eq_optimal_iff`, `exists_fig2LabelDiscriminator_ne_optimal`, and

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giulia Ferrandi, Igor V. Kravchenko,
    Michiel E. Hochstenbach, M. Rosário Oliveira, "On the trace ratio method and Fisher's
-   discriminant analysis for robust multigroup classification", arXiv:2211.08120v1,
+   discriminant analysis for robust multigroup classification", arXiv:2211.08120v2,
    https://arxiv.org/abs/2211.08120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ trace formulations, formalized in `namespace Papers.«arxiv-2211.08120»` under 
   `trace_inv_mul_eq_sum_genEigenvalues_firstCols`.
 
 ## Source correspondence
-Corresponds to `arXiv:2211.08120v1` (`RobTRatios_v2.tex`), Section 2.1:
+Corresponds to `arXiv:2211.08120v2` (`RobTRatios_v2.tex`), Section 2.1:
 - `\label{eq:FDA.MaxProblem}`: `fisherRayleigh`, `fisherRayleigh_classical_eq`
 - `\label{prop:gep}`, `\label{eq:gep1}`: `isMax_fisherRayleigh_first_genEigenvector`,
   `isMax_fisherRayleigh_ith_genEigenvector`, `isMax_fisherRayleigh_ith_scaled_genEigenvector`,

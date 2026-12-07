@@ -58,7 +58,7 @@ genuine-carrier counterexamples documenting statement discrepancies.
 From `main.tex`:
 * Section 1, Definition 1.2 → Section 2, Definition 2.1 (`main.tex:79-89`, `95-108`):
   `isContinuousRelayFusionFrameWithBounds_of_fusion`.
-* Section 2, Lemma 2.3 (`main.tex:119-132`, `\label{lem1}`): `relaySynthesisIntegrand`,
+* Section 2, Lemma 2.3 (`main.tex:119-132`): `relaySynthesisIntegrand`,
   `weaklyIntegrableWithBound_relaySynthesisIntegrand`,
   `norm_weakIntegral_relaySynthesisIntegrand_le`.
 * Section 2, Proposition 2.5 (`main.tex:140-152`): `genRelaySynthesisCLM_mk`,

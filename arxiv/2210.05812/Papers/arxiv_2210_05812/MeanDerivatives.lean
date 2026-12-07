@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zahra Esmaeilbeig, Kumar Vijay Mishra,
    Arian Eamaz, Mojtaba Soltanalian, "Cramer-Rao Lower Bound Optimization for Hidden Moving
-   Target Sensing via Multi-IRS-Aided Radar", arXiv:2210.05812 (v1),
+   Target Sensing via Multi-IRS-Aided Radar", arXiv:2210.05812 (v3),
    https://arxiv.org/abs/2210.05812, DOI: https://doi.org/10.1109/LSP.2022.3224681. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 # Slepian–Bangs Formula and Mean Observation Derivatives
 
 This module formalizes the first half of Section III (`\label{sec_2}`, lines 213–263) of
-Esmaeilbeig, Mishra, Eamaz, and Soltanalian (`arXiv:2210.05812v1`), defining the real-to-complex
+Esmaeilbeig, Mishra, Eamaz, and Soltanalian (`arXiv:2210.05812v3`), defining the real-to-complex
 back-scattering parameterization `\boldsymbol{\alpha} = \boldsymbol{\alpha}_R + \mathrm{j}
 \boldsymbol{\alpha}_I`, the general and constant-covariance Slepian–Bangs Fisher information
 matrix (FIM) entries, the exact entrywise partial derivatives of the mean

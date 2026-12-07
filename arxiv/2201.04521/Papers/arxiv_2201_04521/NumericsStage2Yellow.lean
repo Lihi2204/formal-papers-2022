@@ -207,7 +207,7 @@ lemma adaptiveYellowStep_def (S : TrafficSignal) (tY dtSlice t : ℝ) (x : State
     adaptiveYellowStep S tY dtSlice t x = min (min dtSlice (tR S tY - t))
       ((dBeta S tY (vCoord x) t - dCoord x) /
         (S.vBar + (sR S tY t + dtSlice / 2) * max S.alpha S.beta)) := by
-  rw [adaptiveYellowStep]
+  have _ := S; rw [adaptiveYellowStep]
 
 @[simp, grind =] lemma adaptiveYellowStep_apply (S : TrafficSignal) (tY dtSlice t : ℝ)
     (x : StateVec) :
@@ -824,7 +824,7 @@ theorem stage2YellowPass2Sweep_zero {S : TrafficSignal} (G : SLGrid S) {tY dtSli
     (hdt : 0 < dtSlice) (hdt_le : dtSlice ≤ G.dt) (tEnd : ℝ) (htEnd : tEnd ≤ tR S tY)
     (U_term : SliceGrid G) {UR_int : StateVec → ℝ} (hm : ∃ m, ∀ x, m ≤ UR_int x) :
     stage2YellowPass2Sweep G hdt hdt_le tEnd htEnd U_term hm 0 = U_term := by
-  rw [stage2YellowPass2Sweep]
+  have _ := G; rw [stage2YellowPass2Sweep]
 
 theorem stage2YellowPass2Sweep_succ {S : TrafficSignal} (G : SLGrid S) {tY dtSlice : ℝ}
     (hdt : 0 < dtSlice) (hdt_le : dtSlice ≤ G.dt) (tEnd : ℝ) (htEnd : tEnd ≤ tR S tY)
@@ -900,7 +900,7 @@ theorem stage2YellowTwoPassSweep_eq_yellowTwoPassSL {S : TrafficSignal} (G : SLG
           U_Rterm hmQ k))
         (toGridFun G (stage2YellowPass2Sweep G hdt hdt_le tEnd htEnd U_Yterm hmUR k))
         p.1.val p.2.val := by
-  rw [stage2YellowTwoPassSweep, ofGridFun_apply]
+  rw [stage2YellowTwoPassSweep, ofGridFun_apply G]
 
 theorem stage2YellowTwoPassSweep_nonneg {S : TrafficSignal} (G : SLGrid S) {tY dtSlice : ℝ}
     (hdt : 0 < dtSlice) (hdt_le : dtSlice ≤ G.dt) (tEnd : ℝ) (htEnd : tEnd ≤ tR S tY)

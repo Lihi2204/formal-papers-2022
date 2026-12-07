@@ -20,13 +20,13 @@ import PaperLib.Optimization.FirstOrder.Smoothness
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# General Framework for Inexact Reduced Gradient Methods (`arXiv:2204.01806v1`)
+# General Framework for Inexact Reduced Gradient Methods (`arXiv:2204.01806v2`)
 
 This module formalizes Section 4.2 (Remarks 4.2–4.3, Propositions 4.4, 4.6, 4.7, Corollary 4.8)
 and the active subsequence properties (`\eqref{z_k}`–`\eqref{differ}`) from Section 5 of:
 
 - Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran,
-  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v1` (2022).
+  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v2` (2022).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ and the active subsequence properties (`\eqref{z_k}`–`\eqref{differ}`) from Se
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2204.01806v1`), Section 4.2 (lines
+Compiled `main.tex` (`arXiv:2204.01806v2`), Section 4.2 (lines
 765–957) and Section 5 active subsequence setup (lines 1177–1189).
 
 ## Formalization Notes

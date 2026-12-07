@@ -1,10 +1,12 @@
-# Regularization Theory of the Analytic Deep Prior Approach (`arXiv:2205.06493v1`)
+# Regularization Theory of the Analytic Deep Prior Approach (`arXiv:2205.06493v2`)
 
-Lean 4 (`v4.36.0`) formalization of Clemens Arndt, *Regularization Theory of the Analytic Deep Prior Approach*, `arXiv:2205.06493v1` (DOI: `10.1088/1361-6420/ac9011`, *Inverse Problems* 38 115005 (2022)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Clemens Arndt, *Regularization Theory of the Analytic Deep Prior Approach*, `arXiv:2205.06493v2` (DOI: `10.1088/1361-6420/ac9011`, *Inverse Problems* 38 115005 (2022)).
 
 ## Formalization Notes
 
-The items below document minor hypothesis omissions in `main_v2.tex` (`arXiv:2205.06493v1`) where the literal printed statement requires an explicit standing hypothesis from Assumption 2.1 or the surrounding text. Every item is accompanied by a compiling Lean counterexample on genuine carriers and an amended theorem proving the intended conclusion under sharp hypotheses.
+The items below document minor hypothesis omissions in `main_v2.tex` (`arXiv:2205.06493v2`) where the literal printed statement requires an explicit standing hypothesis from Assumption 2.1 or the surrounding text. Every item is accompanied by a compiling Lean counterexample on genuine carriers and an amended theorem proving the intended conclusion under sharp hypotheses.
 
 ### 1. Positivity of $\alpha$ in Continuity of $B \mapsto x(B)$ (Theorem 2.3)
 
@@ -46,14 +48,14 @@ The items below document minor hypothesis omissions in `main_v2.tex` (`arXiv:220
 - **Title**: *Regularization Theory of the Analytic Deep Prior Approach*
 - **Author(s)**: Clemens Arndt
 - **Copyright**: Copyright © 2022 Clemens Arndt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.06493 (`arXiv:2205.06493v1`); DOI: https://doi.org/10.1088/1361-6420/ac9011; Inverse Problems 38 115005 (2022)
+- **Source**: https://arxiv.org/abs/2205.06493 (`arXiv:2205.06493v2`); DOI: https://doi.org/10.1088/1361-6420/ac9011; Inverse Problems 38 115005 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All theoretical definitions, assumptions, lemmas, theorems, remarks, and appendix proofs in Sections 2, 3, and Appendix A of `main_v2.tex` (`arXiv:2205.06493v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+All theoretical definitions, assumptions, lemmas, theorems, remarks, and appendix proofs in Sections 2, 3, and Appendix A of `main_v2.tex` (`arXiv:2205.06493v2`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 - **Scope boundary (Section 4 numerical experiments)**: Section 4 (*Numerical Computations*, `main_v2.tex` lines 459–580) presents heuristic gradient-descent pseudocode (Algorithms 1–2) and empirical reconstruction plots on discretized 1D integration and Gaussian deconvolution examples (`Figures 2–4`) rather than formal mathematical propositions or theorems; those numerical experiments are outside the formal theorem scope.
 - **Formalization notes**: Five minor hypothesis omissions in the source statements are documented with compiling counterexamples and sharp amended hypotheses in `## Formalization Notes`.

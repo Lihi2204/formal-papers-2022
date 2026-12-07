@@ -1,5 +1,7 @@
 # On the Wiener Index of Orientations of Graphs (`arXiv:2209.08946v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below apply strictly to compiled LaTeX in `main.tex` (`arXiv:2209.08946v1`, 2022-09-19). Both discrepancies are intermediate algebraic slips in Section 2 that do not affect the validity of Theorem 2 for sufficiently large $k$ (specifically $k \ge 33$ divisible by $3$).

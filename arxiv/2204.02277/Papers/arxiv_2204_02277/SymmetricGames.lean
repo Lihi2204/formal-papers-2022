@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nick Dimou, "An Introduction to Complex
-   Game Theory", arXiv:2204.02277 (v1), https://arxiv.org/abs/2204.02277, DOI:
+   Game Theory", arXiv:2204.02277 (v2), https://arxiv.org/abs/2204.02277, DOI:
    https://doi.org/10.48550/arXiv.2204.02277. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,10 +21,10 @@ import Papers.arxiv_2204_02277.SecurityLevels
 import Papers.arxiv_2204_02277.StrategyPolytope
 
 /-!
-# Section 9: Games of Common Argument and Symmetric Games (`arXiv:2204.02277v1`)
+# Section 9: Games of Common Argument and Symmetric Games (`arXiv:2204.02277v2`)
 
 This module formalizes Section 9 (*Games of common argument and Symmetric games*) of Nick Dimou,
-*An Introduction to Complex Game Theory* (`arXiv:2204.02277v1`), under standard Lean axioms,
+*An Introduction to Complex Game Theory* (`arXiv:2204.02277v2`), under standard Lean axioms,
 together with concrete non-degenerate joint witnesses on canonical `Matrix` and `Complex`
 carriers:
 

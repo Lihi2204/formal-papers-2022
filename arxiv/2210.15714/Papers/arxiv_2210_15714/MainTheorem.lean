@@ -193,11 +193,12 @@ noncomputable def inducedCochainOn [DecidableEq V] {d' l : ℕ} (X' : PureComple
   TauCeti.Cochain.ofFn X'.toTwoComplex (inducedPerm F)
     (fun u v _ => inducedPerm_swap F u v)
 
+open TauCeti (Cochain) in
 @[simp]
 theorem inducedCochainOn_apply_of_adj [DecidableEq V] {d' l : ℕ} (X' : PureComplex (Finset V) d')
     (F : ListAssignment V l) {u v : Finset V} (huv : X'.toTwoComplex.Adj u v) :
     inducedCochainOn X' F u v = inducedPerm F u v :=
-  TauCeti.Cochain.ofFn_apply_of_adj _ huv
+  Cochain.ofFn_apply_of_adj (X := X'.toTwoComplex) _ huv
 
 /-- The `S_l`-valued `1`-cochain on `R̂ᵏ(K)` induced by Algorithm `alg:query-cover-edge`. -/
 noncomputable abbrev inducedCochain [DecidableEq V] (K : PureComplex V d) (k : ℕ) {l : ℕ}
@@ -222,7 +223,8 @@ theorem inadequateEdgeProbOn_eq [DecidableEq V] {d' l : ℕ} (X' : PureComplex (
       X'.faceNorm ((X'.facesOfDim 1).filter
         (fun e => ∃ u ∈ e, ∃ v ∈ e, u ≠ v ∧ ¬ IsAdequatelyCovered F u v)) := by
   unfold inadequateEdgeProbOn
-  congr 1; ext e; simp
+  refine congrArg X'.faceNorm ?_
+  ext e; simp
 
 theorem inadequateEdgeProbOn_nonneg [DecidableEq V] {d' l : ℕ} (X' : PureComplex (Finset V) d')
     (F : ListAssignment V l) : 0 ≤ inadequateEdgeProbOn X' F := by

@@ -11,7 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2206_15292.Preliminaries
 public import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
@@ -19,6 +18,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Papers.arxiv_2206_15292.Preliminaries
 import TauCeti.Probability.Distributions.Beta.Basic
 import TauCeti.Probability.Distributions.Uniform.Sphere.Coordinate
 
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Coordinate
 
 This module formalizes the single-spin coherent state foundations and spherical $t$-design moment
 theory used in Section 5 and Appendix C
-of Zhu, Li, and Chen (`arXiv:2206.15292v1`) under standard Lean axioms.
+of Zhu, Li, and Chen (`arXiv:2206.15292v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,12 +47,11 @@ of Zhu, Li, and Chen (`arXiv:2206.15292v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{sec:AKLT}`, `\label{eq:pmer}` (`EVGS.tex`): `Sphere3`,
+- Section 5 (`EVGS.tex:1030-1048`): `Sphere3`,
   `spinCoherentPlus`, `spinCoherentMinus`, `spinOpDir`, `spinOpDir_spinCoherentPlus`,
   `spinOpDir_spinCoherentMinus`, `symmetrizeSphereMeasure`, `IsSphericalDesign`,
   `isSphericalDesign_symmetrize_iff_even_part`.
-- `\label{app:lem:trOmegamu2LBproof}`, `\label{eq:f2jmudesign}`
-  (`EVGS.tex`): `norm_inner_spinCoherentPlus_sq`,
+- Appendix C (`EVGS.tex:2006-2045`): `norm_inner_spinCoherentPlus_sq`,
   `norm_inner_spinCoherentPlus_spinCoherentMinus_sq`, `sphereFramePotential`,
   `sphereFramePotential_even_symmetrize`, `sphereFramePotential_even_ge`,
   `sphereFramePotential_even_eq_iff`, `isSphericalDesign_symmetrize_iff_even_framePotential`.

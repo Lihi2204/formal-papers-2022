@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Timothy McLennan-Smith, Alexander
    Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers,
    "Mathematical modelling of decision cycles in a competitive environment with neutral
-   parties", arXiv:2212.07029 (v1), https://arxiv.org/abs/2212.07029. Original paper copyright
+   parties", arXiv:2212.07029 (v2), https://arxiv.org/abs/2212.07029. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,11 +52,11 @@ centroid algorithm step under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2212.07029v1):
+* `main.tex` (arXiv:2212.07029v2):
   * Section 6 (power feedback $p(x) = x^n$) and Section 6.1, `\eqref{eq:objectivefunction}` and
     display `(6.2)` (`\label{alg:hybrid}`): `powerFeedback`, `stratificationFitness`,
     `maxStratificationFitness`, `bayesianStratificationObj`.
-* `supplement.tex` (arXiv:2212.07029v1):
+* `supplement.tex` (arXiv:2212.07029v2):
   * Section 2.2 (`\label{app:centroids}`), `\eqref{eq:winding}`, running centroid recurrence, and
     Algorithm `\label{alg:centroid}`: `cyclicPhaseStep`, `wrappedPhaseStep`, `principalPhaseStep`,
     `phaseWindingNumber`, `principalWindingNumber`, `nearestTwoPiShift`, `sequentialUnwrap`,

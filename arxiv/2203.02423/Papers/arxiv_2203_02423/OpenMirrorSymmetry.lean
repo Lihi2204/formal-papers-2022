@@ -11,7 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2203_02423.OpenRSpinPotential
-public import Papers.arxiv_2203_02423.PartitionPolynomialVanishing
+
+import Papers.arxiv_2203_02423.PartitionPolynomialVanishing
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
@@ -30,7 +31,7 @@ This module completes the proof of `Theorem 1.1` and `Theorem 4.5` from Section 
 *Mirror Symmetry for open $r$-spin invariants* (`arXiv:2203.02423`), under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_02423
 
@@ -1156,8 +1157,17 @@ theorem flatCoord1D_openRSpinPerturb_coeff_eq_zero {ℏ : ℂ} {theta : ℝ} {r 
 theorem open_r_spin_primitive_form {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
     (hℏ : IsArgBranch ℏ theta) :
     IsPrimitiveForm1D ℏ theta r (openRSpinPerturb r) 1 :=
-  ⟨fun _ _ _ hj ↦ oscIntegral_openRSpinPerturb_neg_eq_zero hr hj,
+  ⟨openRSpinPerturb_const r,
+   fun _ _ _ hj ↦ oscIntegral_openRSpinPerturb_neg_eq_zero hr hj,
    fun _ hd ↦ oscIntegral_openRSpinPerturb_zero_eq hr hℏ hd⟩
+
+/-- General `n = 1` `IsPrimitiveForm` phrasing of `open_r_spin_primitive_form`. -/
+theorem open_r_spin_isPrimitiveForm {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
+    (hℏ : IsArgBranch ℏ theta) :
+    IsPrimitiveForm 1 (fun _ ↦ r) ℏ theta (polyToMv1 (openRSpinPerturb r)) 1 := by
+  simpa [map_one] using
+    (isPrimitiveForm_fin_one_iff ℏ theta r (openRSpinPerturb r) 1).mpr
+      (open_r_spin_primitive_form hr hℏ)
 
 /-- The canonical flat coordinates of $(W_{\mathbf{t}}, 1)$ coincide identically with the open
 $r$-spin deformation parameters $t_0, \dots, t_{r-2}$ (`Theorem 1.1` & `Theorem 4.5`). -/
@@ -1173,8 +1183,18 @@ theorem open_r_spin_flat_coordinates {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2
     rintro rfl
     simp [Finsupp.sum_single_index] at hα2
 
-/-- **Open $r$-Spin Mirror Symmetry in Dimension One** (`Theorem 1.1` /  &
-`Theorem 4.5` / ):
+/-- General `n = 1` `flatCoord` phrasing of `open_r_spin_flat_coordinates`. -/
+theorem open_r_spin_flatCoord {ℏ : ℂ} {theta : ℝ} {r : ℕ} (hr : 2 ≤ r)
+    (hℏ : IsArgBranch ℏ theta) (d : Fin (r - 1)) :
+    flatCoord 1 (fun _ ↦ r) ℏ theta (polyToMv1 (openRSpinPerturb r)) 1 (fun _ ↦ d) =
+      MvPowerSeries.X d := by
+  have h1 : (1 : MvPolynomial (Fin 1) (MvPowerSeries (Fin (r - 1)) ℂ)) = polyToMv1 1 :=
+    (map_one polyToMv1).symm
+  rw [h1]
+  exact (flatCoord_fin_one ℏ theta r (openRSpinPerturb r) 1 d).trans
+    (open_r_spin_flat_coordinates hr hℏ d)
+
+/-- **Open $r$-Spin Mirror Symmetry in Dimension One** (`Theorem 1.1` & `Theorem 4.5`):
 For every $r \ge 2$ and $\hbar \in \mathbb{C}^*$ with $\arg \hbar = \theta$, the pair
 $(W_{\mathbf{t}}, 1)$ has primitive form $1$, flat coordinates $\tau_d(\mathbf{t}) = t_d$ for all
 $0 \le d \le r - 2$, and universal unfolding congruence

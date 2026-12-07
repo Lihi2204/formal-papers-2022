@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -65,30 +65,30 @@ theory of pre-integration spaces.
 
 ## Source correspondence
 
-`main.tex` (Sections 7–8, lines 2826–3315):
-- `\label{def: realpfunction}` (lines 2836–2945): `realInequality`, `real_neq_def`,
-  `real_neq_iff`, `pAbs`, `pSmul`, `pAdd`, `pMul`, `pMin`, `pMax`, `pConst`, `pMinConst`, `pSub`,
-  `p*_isSE`, `se*`.
-- `\label{def: subseq}` (lines 2953–2971): `SubsetFamily.subseq`, `PartialFunFamily.subseq`.
-- `\label{def: sigmapfun}` (lines 2989–2998): `HasSeriesSum`, `seriesSum`, `sigmaDomain`,
+`PetrakisZeuner.tex` (Sections 7–8, lines 2145–2473):
+- Definition 7.1 (lines 2155–2189): `realInequality`, `real_neq_def`, `real_neq_iff`, `pAbs`,
+  `pSmul`, `pAdd`, `pMul`, `pMin`, `pMax`, `pConst`, `pMinConst`, `pSub`, `p*_isSE`, `se*`.
+- Definition 7.2 (lines 2229–2243): `SubsetFamily.subseq`, `PartialFunFamily.subseq`.
+- Definition 7.3 (lines 2260–2269): `HasSeriesSum`, `seriesSum`, `sigmaDomain`,
   `sigmaPartialFun`.
-- `\label{prp: sextpf1}` (lines 3011–3036): `sigmaPartialFun_isStronglyExtensional`.
-- `\label{def: preintspace}` (lines 3243–3296): `PreIntegrationSpace`, `cutOp`, `subOp`, and the
-  congruence and operational laws `smulOp_congr`, `addOp_congr`, `absOp_congr`, `cutOneOp_congr`,
+- Proposition 7.4 (lines 2282–2305): `sigmaPartialFun_isStronglyExtensional`.
+- Definition 8.2 (lines 2425–2473): `PreIntegrationSpace`, `cutOp`, `subOp`, and the congruence
+  and operational laws `smulOp_congr`, `addOp_congr`, `absOp_congr`, `cutOneOp_congr`,
   `cutOp_congr`, `subOp_congr`, `pis_cutOp_fun`, `pis_sub_fun`, `pis_sub_int`, `pis7_tendsto`,
   `pis8_tendsto`.
 
 ## Formalization Notes
 
-In `def: preintspace` (lines 3269–3277), the continuity axiom `(PIS_5)` as printed omits the
-non-negativity assumption on the sequence `κ : ℕ+ → I` (even though the informal Bishop-Cheng
-axiom `(BCIS_2)` on lines 3131–3133 requires non-negative functions). `PreIntegrationSpace.pis5`
-includes the repaired hypothesis `∀ n : ℕ+, (family.partialFun (κ n)).IsNonneg`, while
-`PreIntegrationSpace.UnrepairedPIS5` preserves the literal unrepaired sequential-series condition
-(`HasSeriesSum`) for counterexample verification.
+In Definition 8.2 (`PetrakisZeuner.tex:2449-2456`), the continuity axiom `(PIS_5)` as printed
+omits the non-negativity assumption on the sequence `κ : ℕ+ → I` (even though the informal
+Bishop-Cheng axiom `(BCIS_2)` in Definition 8.1 at `PetrakisZeuner.tex:2366-2368` requires
+non-negative functions). `PreIntegrationSpace.pis5` includes the repaired hypothesis
+`∀ n : ℕ+, (family.partialFun (κ n)).IsNonneg`, while `PreIntegrationSpace.UnrepairedPIS5`
+preserves the literal unrepaired sequential-series condition (`HasSeriesSum`) for counterexample
+verification.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -108,7 +108,7 @@ scoped instance instSetoidPNat : Setoid ℕ+ := eqSetoid ℕ+
 scoped instance instSetoidReal : Setoid ℝ := eqSetoid ℝ
 
 /-- The standard tight inequality `a < b ∨ b < a` on `(ℝ, eqSetoid ℝ)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def realInequality : @Inequality ℝ (eqSetoid ℝ) where
   rel := { p : ℝ × ℝ | p.1 < p.2 ∨ p.2 < p.1 }
   symm' h := h.symm
@@ -148,7 +148,7 @@ scoped instance instIsTightReal : IsTight ℝ := isTight_of_isDiscrete
 section ConstPartialFun
 
 /-- The total constant partial function `x ↦ c` on `X`. -/
-def pConst (X : Type u) [Setoid X] (c : ℝ) : PartialFun.{u, u, 0} X ℝ where
+@[expose] def pConst (X : Type u) [Setoid X] (c : ℝ) : PartialFun.{u, u, 0} X ℝ where
   dom := BishopSubset.univ X
   toFun _ := c
   map_equiv _ := Setoid.refl c
@@ -169,7 +169,7 @@ theorem pConst_isSE (X : Type u) [Setoid X] [Inequality X] (c : ℝ) :
   exact False.elim (h rfl)
 
 /-- Constant function as a strongly extensional real-valued partial function. -/
-def seConst (X : Type u) [Setoid X] [Inequality X] (c : ℝ) :
+@[expose] def seConst (X : Type u) [Setoid X] [Inequality X] (c : ℝ) :
     StronglyExtPartialFun.{u, u, 0} X ℝ :=
   ⟨pConst X c, pConst_isSE X c⟩
 
@@ -198,7 +198,7 @@ lemma inter_op_map_equiv (f : PartialFun.{u, v₁, 0} X ℝ)
   rw [real_equiv_iff, hf, hg]
 
 /-- Pointwise absolute value `|f|` of a real-valued partial function. -/
-noncomputable def pAbs (f : PartialFun.{u, v, 0} X ℝ) : PartialFun.{u, v, 0} X ℝ where
+@[expose] noncomputable def pAbs (f : PartialFun.{u, v, 0} X ℝ) : PartialFun.{u, v, 0} X ℝ where
   dom := f.dom
   toFun a := |f.toFun a|
   map_equiv h := by
@@ -206,7 +206,7 @@ noncomputable def pAbs (f : PartialFun.{u, v, 0} X ℝ) : PartialFun.{u, v, 0} X
     exact congrArg abs ((real_equiv_iff _ _).mp (f.map_equiv h))
 
 /-- Pointwise scalar multiple `c • f` of a real-valued partial function. -/
-noncomputable def pSmul (c : ℝ) (f : PartialFun.{u, v, 0} X ℝ) :
+@[expose] noncomputable def pSmul (c : ℝ) (f : PartialFun.{u, v, 0} X ℝ) :
     PartialFun.{u, v, 0} X ℝ where
   dom := f.dom
   toFun a := c * f.toFun a
@@ -215,40 +215,40 @@ noncomputable def pSmul (c : ℝ) (f : PartialFun.{u, v, 0} X ℝ) :
     exact congrArg (c * ·) ((real_equiv_iff _ _).mp (f.map_equiv h))
 
 /-- Pointwise sum `f + g` of two real-valued partial functions on `dom f ∩ dom g`. -/
-noncomputable def pAdd (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
+@[expose] noncomputable def pAdd (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
     PartialFun.{u, max v₁ v₂, 0} X ℝ where
   dom := f.dom.inter g.dom
   toFun p := f.toFun p.1.1 + g.toFun p.1.2
   map_equiv h := inter_op_map_equiv f g (· + ·) h
 
 /-- Pointwise product `f * g` of two real-valued partial functions on `dom f ∩ dom g`. -/
-noncomputable def pMul (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
+@[expose] noncomputable def pMul (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
     PartialFun.{u, max v₁ v₂, 0} X ℝ where
   dom := f.dom.inter g.dom
   toFun p := f.toFun p.1.1 * g.toFun p.1.2
   map_equiv h := inter_op_map_equiv f g (· * ·) h
 
 /-- Pointwise minimum `f ∧ g` of two real-valued partial functions on `dom f ∩ dom g`. -/
-noncomputable def pMin (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
+@[expose] noncomputable def pMin (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
     PartialFun.{u, max v₁ v₂, 0} X ℝ where
   dom := f.dom.inter g.dom
   toFun p := min (f.toFun p.1.1) (g.toFun p.1.2)
   map_equiv h := inter_op_map_equiv f g min h
 
 /-- Pointwise maximum `f ∨ g` of two real-valued partial functions on `dom f ∩ dom g`. -/
-noncomputable def pMax (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
+@[expose] noncomputable def pMax (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
     PartialFun.{u, max v₁ v₂, 0} X ℝ where
   dom := f.dom.inter g.dom
   toFun p := max (f.toFun p.1.1) (g.toFun p.1.2)
   map_equiv h := inter_op_map_equiv f g max h
 
 /-- Pointwise truncation `f ∧ c` against a constant `c : ℝ` on `dom f ∩ X`. -/
-noncomputable def pMinConst (f : PartialFun.{u, v, 0} X ℝ) (c : ℝ) :
+@[expose] noncomputable def pMinConst (f : PartialFun.{u, v, 0} X ℝ) (c : ℝ) :
     PartialFun.{u, max v u, 0} X ℝ :=
   pMin f (pConst X c)
 
 /-- Pointwise difference `f - g := f + (-1) • g` of two real-valued partial functions. -/
-noncomputable def pSub (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
+@[expose] noncomputable def pSub (f : PartialFun.{u, v₁, 0} X ℝ) (g : PartialFun.{u, v₂, 0} X ℝ) :
     PartialFun.{u, max v₁ v₂, 0} X ℝ :=
   pAdd f (pSmul (-1) g)
 
@@ -381,46 +381,46 @@ theorem pSub_isSE {f : PartialFun.{u, v₁, 0} X ℝ} {g : PartialFun.{u, v₂, 
   pAdd_isSE hf (pSmul_isSE (-1) hg)
 
 /-- Absolute value on strongly extensional real-valued partial functions. -/
-noncomputable def seAbs (f : StronglyExtPartialFun.{u, v, 0} X ℝ) :
+@[expose] noncomputable def seAbs (f : StronglyExtPartialFun.{u, v, 0} X ℝ) :
     StronglyExtPartialFun.{u, v, 0} X ℝ :=
   ⟨pAbs f.1, pAbs_isSE f.2⟩
 
 /-- Scalar multiplication on strongly extensional real-valued partial functions. -/
-noncomputable def seSmul (c : ℝ) (f : StronglyExtPartialFun.{u, v, 0} X ℝ) :
+@[expose] noncomputable def seSmul (c : ℝ) (f : StronglyExtPartialFun.{u, v, 0} X ℝ) :
     StronglyExtPartialFun.{u, v, 0} X ℝ :=
   ⟨pSmul c f.1, pSmul_isSE c f.2⟩
 
 /-- Addition on strongly extensional real-valued partial functions. -/
-noncomputable def seAdd (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
+@[expose] noncomputable def seAdd (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
     (g : StronglyExtPartialFun.{u, v₂, 0} X ℝ) :
     StronglyExtPartialFun.{u, max v₁ v₂, 0} X ℝ :=
   ⟨pAdd f.1 g.1, pAdd_isSE f.2 g.2⟩
 
 /-- Multiplication on strongly extensional real-valued partial functions. -/
-noncomputable def seMul (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
+@[expose] noncomputable def seMul (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
     (g : StronglyExtPartialFun.{u, v₂, 0} X ℝ) :
     StronglyExtPartialFun.{u, max v₁ v₂, 0} X ℝ :=
   ⟨pMul f.1 g.1, pMul_isSE f.2 g.2⟩
 
 /-- Minimum on strongly extensional real-valued partial functions. -/
-noncomputable def seMin (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
+@[expose] noncomputable def seMin (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
     (g : StronglyExtPartialFun.{u, v₂, 0} X ℝ) :
     StronglyExtPartialFun.{u, max v₁ v₂, 0} X ℝ :=
   ⟨pMin f.1 g.1, pMin_isSE f.2 g.2⟩
 
 /-- Maximum on strongly extensional real-valued partial functions. -/
-noncomputable def seMax (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
+@[expose] noncomputable def seMax (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
     (g : StronglyExtPartialFun.{u, v₂, 0} X ℝ) :
     StronglyExtPartialFun.{u, max v₁ v₂, 0} X ℝ :=
   ⟨pMax f.1 g.1, pMax_isSE f.2 g.2⟩
 
 /-- Constant truncation on strongly extensional real-valued partial functions. -/
-noncomputable def seMinConst (f : StronglyExtPartialFun.{u, v, 0} X ℝ) (c : ℝ) :
+@[expose] noncomputable def seMinConst (f : StronglyExtPartialFun.{u, v, 0} X ℝ) (c : ℝ) :
     StronglyExtPartialFun.{u, max v u, 0} X ℝ :=
   ⟨pMinConst f.1 c, pMinConst_isSE f.2 c⟩
 
 /-- Subtraction on strongly extensional real-valued partial functions. -/
-noncomputable def seSub (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
+@[expose] noncomputable def seSub (f : StronglyExtPartialFun.{u, v₁, 0} X ℝ)
     (g : StronglyExtPartialFun.{u, v₂, 0} X ℝ) :
     StronglyExtPartialFun.{u, max v₁ v₂, 0} X ℝ :=
   ⟨pSub f.1 g.1, pSub_isSE f.2 g.2⟩
@@ -528,7 +528,7 @@ section Nonneg
 variable {f : PartialFun.{u, v₁, 0} X ℝ} {g : PartialFun.{u, v₂, 0} X ℝ}
 
 /-- Non-negativity predicate on real-valued partial functions: `0 ≤ f.toFun a` for all `a`. -/
-def PartialFun.IsNonneg (f : PartialFun.{u, v, 0} X ℝ) : Prop :=
+@[expose] def PartialFun.IsNonneg (f : PartialFun.{u, v, 0} X ℝ) : Prop :=
   ∀ a : f.dom.Carrier, 0 ≤ f.toFun a
 
 /-- Unfolding lemma for `PartialFun.IsNonneg`. -/
@@ -810,7 +810,7 @@ lemma pConst_isNonneg (X : Type u) [Setoid X] {c : ℝ} (hc : 0 ≤ c) :
 namespace SubsetFamily
 
 /-- The `ℕ+`-indexed `κ`-subsequence `Λ ∘ κ` of a subset family `Λ`. -/
-def subseq {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
+@[expose] def subseq {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
     (Λ : SubsetFamily.{uᵢ, u, v} I X) (κ : ℕ+ → I) :
     @SubsetFamily ℕ+ X (eqSetoid ℕ+) _ where
   subset n := Λ.subset (κ n)
@@ -827,7 +827,7 @@ end SubsetFamily
 namespace PartialFunFamily
 
 /-- The `ℕ+`-indexed `κ`-subsequence `F ∘ κ` of a partial function family `F`. -/
-def subseq {I : Type uᵢ} {X : Type u} {Y : Type w} [Setoid I] [Setoid X] [Setoid Y]
+@[expose] def subseq {I : Type uᵢ} {X : Type u} {Y : Type w} [Setoid I] [Setoid X] [Setoid Y]
     (F : PartialFunFamily.{uᵢ, u, v, w} I X Y) (κ : ℕ+ → I) :
     @PartialFunFamily ℕ+ X Y (eqSetoid ℕ+) _ _ where
   domFamily := F.domFamily.subseq κ
@@ -881,7 +881,7 @@ variable {I : Type uᵢ} {X : Type u} [Setoid I] [Setoid X]
 
 /-- The domain subset `(A, e^{F ∘ κ} ∘ i_A)` for the infinite sum `∑_{n ∈ ℕ+} F_{κ(n)}`
 restricted along `iA : A ⊆ ⋂_{n ∈ ℕ+} dom(F_{κ(n)})`. -/
-def sigmaDomain (F : PartialFunFamily.{uᵢ, u, v, 0} I X ℝ) (κ : ℕ+ → I)
+@[expose] def sigmaDomain (F : PartialFunFamily.{uᵢ, u, v, 0} I X ℝ) (κ : ℕ+ → I)
     (A : BishopSubset.{u, v'} X)
     (iA : SubsetEmbedding A ((F.subseq κ).domFamily.interiorInter 1)) :
     BishopSubset.{u, v'} X where
@@ -916,13 +916,13 @@ theorem sigmaDomain_subsetEquiv (F : PartialFunFamily.{uᵢ, u, v, 0} I X ℝ) (
 
 /-- Ordinary sequential partial-sum convergence of a `ℕ+`-indexed real series
 `∑_{n=1}^∞ g n = l`. -/
-def HasSeriesSum (g : ℕ+ → ℝ) (l : ℝ) : Prop :=
+@[expose] def HasSeriesSum (g : ℕ+ → ℝ) (l : ℝ) : Prop :=
   Filter.Tendsto (fun N : ℕ ↦ ∑ k ∈ Finset.range N, g ⟨k + 1, Nat.succ_pos k⟩)
     Filter.atTop (nhds l)
 
 /-- Ordinary sequential series sum `∑_{n=1}^∞ g n` in `ℝ`, defined as the limit of partial
 sums. -/
-noncomputable def seriesSum (g : ℕ+ → ℝ) : ℝ :=
+@[expose] noncomputable def seriesSum (g : ℕ+ → ℝ) : ℝ :=
   Filter.limUnder Filter.atTop (fun N : ℕ ↦ ∑ k ∈ Finset.range N, g ⟨k + 1, Nat.succ_pos k⟩)
 
 /-- Unfolding characterization of `HasSeriesSum`. -/
@@ -989,7 +989,7 @@ lemma HasSeriesSum.exists_ne_of_ne {g₁ g₂ : ℕ+ → ℝ} {l₁ l₂ : ℝ}
 
 /-- The series partial function `∑_{n ∈ ℕ+} F_{κ(n)}` on `sigmaDomain F κ A iA`, given
 sequential convergence of the pointwise series for every `a : A.Carrier`. -/
-noncomputable def sigmaPartialFun (F : PartialFunFamily.{uᵢ, u, v, 0} I X ℝ) (κ : ℕ+ → I)
+@[expose] noncomputable def sigmaPartialFun (F : PartialFunFamily.{uᵢ, u, v, 0} I X ℝ) (κ : ℕ+ → I)
     (A : BishopSubset.{u, v'} X)
     (iA : SubsetEmbedding A ((F.subseq κ).domFamily.interiorInter 1))
     (hsum : ∀ a : A.Carrier,
@@ -1155,7 +1155,7 @@ section Ops
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
 /-- The partial function `L.family.partialFun i` associated to an index `i : I`. -/
-def partialFun (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) :
+@[expose] def partialFun (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) :
     PartialFun.{u, v, 0} X ℝ :=
   L.family.partialFun i
 
@@ -1173,7 +1173,7 @@ lemma partialFun_def (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i : I) :
     (L.partialFun i).toFun a = L.family.apply i a := rfl
 
 /-- The derived truncation operation `∧_a := •_a ∘ ∧_1 ∘ •_{a⁻¹}` on indices. -/
-noncomputable def cutOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ) (i : I) : I :=
+@[expose] noncomputable def cutOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ) (i : I) : I :=
   L.smulOp a (L.cutOneOp (L.smulOp a⁻¹ i))
 
 /-- Definitional unfolding of `PreIntegrationSpace.cutOp`. -/
@@ -1181,7 +1181,7 @@ lemma cutOp_def (L : PreIntegrationSpace.{uᵢ, u, v} X I) (a : ℝ) (i : I) :
     L.cutOp a i = L.smulOp a (L.cutOneOp (L.smulOp a⁻¹ i)) := rfl
 
 /-- The derived subtraction operation `i - j := i + (-1) • j` on indices. -/
-noncomputable def subOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I) : I :=
+@[expose] noncomputable def subOp (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I) : I :=
   L.addOp i (L.smulOp (-1) j)
 
 /-- Definitional unfolding of `PreIntegrationSpace.subOp`. -/
@@ -1189,7 +1189,7 @@ lemma subOp_def (L : PreIntegrationSpace.{uᵢ, u, v} X I) (i j : I) :
     L.subOp i j = L.addOp i (L.smulOp (-1) j) := rfl
 
 /-- The unrepaired `(PIS_5)` condition omitting non-negativity of `κ : ℕ+ → I`. -/
-def UnrepairedPIS5 (L : PreIntegrationSpace.{uᵢ, u, v} X I) : Prop :=
+@[expose] def UnrepairedPIS5 (L : PreIntegrationSpace.{uᵢ, u, v} X I) : Prop :=
   ∀ (i : I) (κ : ℕ+ → I) (l : ℝ),
     HasSeriesSum (fun n : ℕ+ ↦ L.integral (κ n)) l → l < L.integral i →
     ∃ (Φ : ((L.family.subseq κ).domFamily.interiorInter 1).Carrier)

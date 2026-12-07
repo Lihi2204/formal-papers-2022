@@ -1007,12 +1007,8 @@ theorem length_encState_filter_le (U : List GroundAtom) (p : GroundAtom → Bool
   induction U with
   | nil => simp [encState_def]
   | cons a as ih =>
-    simp only [List.filter_cons]
-    split_ifs
-    · simp only [encState_def, encList_cons, List.length_append] at ih ⊢
-      omega
-    · simp only [encState_def, encList_cons, List.length_append] at ih ⊢
-      omega
+    by_cases hpa : p a = true <;>
+      simp [hpa, encState_def, encList_cons] at ih ⊢ <;> omega
 
 private theorem poly_evalOneStratumB :
     ComputableInPolyTime

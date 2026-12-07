@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. H. Nzokem, V. T. Montshiwa, "Fitting
    Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach",
-   arXiv:2205.00586 (v1), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
+   arXiv:2205.00586 (v2), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ shifted cumulative distribution function, Gil-Pelaez Fourier inversion formula, 
 Kolmogorov--Smirnov goodness-of-fit statistic with grid/order-statistic approximation bounds and
 exact sample-resolving grid evaluation from Section 5 of A. H. Nzokem and V. T. Montshiwa,
 *Fitting Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach*
-(`arXiv:2205.00586v1`).
+(`arXiv:2205.00586v2`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ exact sample-resolving grid evaluation from Section 5 of A. H. Nzokem and V. T. 
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 5:
+- `arXiv:2205.00586v2`, Section 5:
   - Eq. 5.1: `gtsCdf`, `GTSParams.cdf`.
   - Eq. 5.2: `gtsCdf_eq_integral_density`, `GTSParams.cdf_eq_integral_density`,
     `noAtoms_gtsMeasure`, `continuous_gtsCdf`, `hasDerivAt_gtsCdf`.

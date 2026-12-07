@@ -29,10 +29,10 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Necessary Condition mod 9 and the Hard Case `k = 2^n * 3` (`arXiv:2202.04588v1`, Section 4)
+# Necessary Condition mod 9 and the Hard Case `k = 2^n * 3` (`arXiv:2202.04588v2`, Section 4)
 
 Formalizes Section 4 (, `L533-L706`) of Marco Buratti and Anamari Nakić,
-*"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`), under standard Lean axioms.
+*"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Formalizes Section 4 (, `L533-L706`) of Marco Buratti and Anamari Nakić,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`), Section 4 (`L533-L706`).
+- `main.tex` (`arXiv:2202.04588v2`), Section 4 (`L533-L706`).
 
 ## Formalization Notes
 

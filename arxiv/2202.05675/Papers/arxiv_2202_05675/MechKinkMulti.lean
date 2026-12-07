@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of the general-`N` topological mech-kink theory from Sections III.B–III.C of Filip Blaschke and
 Ondřej Nicolas Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"*
-(`arXiv:2202.05675v1`):
+(`arXiv:2202.05675v2`):
 
 1. **General-`N` static mech-kink equations**: static equilibrium predicate `MechStaticEOM`,
    equivalence with `MechEulerLagrange` along constant trajectories
@@ -62,7 +62,7 @@ Ondřej Nicolas Karpíšek, *"Mechanization of scalar field theory in 1+1 dimens
 
 ## Source correspondence
 
-- `master2.tex` (`arXiv:2202.05675v1`), Sections III.B–III.C
+- `master2.tex` (`arXiv:2202.05675v2`), Sections III.B–III.C
   (lines 557, 615–626, and 640).
 
 ## Formalization Notes

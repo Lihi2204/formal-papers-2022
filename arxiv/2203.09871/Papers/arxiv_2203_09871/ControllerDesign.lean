@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Observer-Based Robust Controller Design
 
 Formalization of Section 3 of Paunonen and Humaloja (2022),
-*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v1`):
+*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v2`):
 - Internal model state space $Z_0 = \mathbb{C}^{p(2q+1)}$, block matrix $\Omega_p$, internal model
   operators $(G_1, G_2)$, frequency-response operators $B_1^k, B_1$ and $H_K^k, H_K$, and feedback
   gains $K_1 = -B_1^*$ and $K_2 = K_0 + K_1 H_K$ (`Definition 3.1`).
@@ -29,16 +29,16 @@ Formalization of Section 3 of Paunonen and Humaloja (2022),
   skew-adjoint ($G_1^* = -G_1$), $(G_1, B_1)$ satisfies the Hautus controllability condition at
   every $\lambda \in \mathbb{C}$, and every eigenvalue of $G_1 + B_1 K_1$ with $K_1 = -B_1^*$
   satisfies $\mathrm{Re} \lambda < 0$.
-- Abstract dynamic error feedback controller `\eqref{eq:controller}` and closed-loop system
-  `(A_e, B_e, C_e, D_e)` (`\eqref{eq:CLsys}`).
+- Abstract dynamic error feedback controller Eq. (5) and closed-loop system
+  `(A_e, B_e, C_e, D_e)` (Eq. (6)).
 - Closed-loop mild trajectory structure and $\Lambda$-extension regularity
   $Q_\Lambda z(\cdot) \in L^2_{\mathrm{loc}}(0, \infty; V)$
-  (`Lemma 3.3`).
-- Concrete observer-based controller `\eqref{eq:maincontroller}` on $Z = Z_0 \oplus_2 X$, operator
+  (`Lemma 3.4`).
+- Concrete observer-based controller Eq. (4) on $Z = Z_0 \oplus_2 X$, operator
   splitting of $\mathcal{G}_1$, $L^2_{\mathrm{loc}}$-regularity of $u$, $e$, and $\hat{y}$, weak PDE
-  observer integral identity `\eqref{eq:maincontroller}`, solution of the Robust Output Regulation
+  observer integral identity Eq. (4), solution of the Robust Output Regulation
   Problem (`Theorem 3.2`), and parameter dependency structure
-  (`Remark 3.4`).
+  (`Remark 3.3`).
 
 ## Main declarations
 
@@ -60,31 +60,31 @@ Formalization of Section 3 of Paunonen and Humaloja (2022),
 
 ## Source correspondence
 
-Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
-- Definition 3.1 (`\label{def:ContrPar}`, lines 371–413): `InternalModelSpace`,
+Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v2`):
+- Definition 3.1 (lines 371–413): `InternalModelSpace`,
   `omegaBlockMatrix`, `G1Matrix`, `G1Op`, `G2Matrix`, `G2Op`, `B1BlockOp`, `HKBlockOp`, `B1Op`,
   `HKOp`, `K1Op`, `K2Op`, `G1Op_adjoint`, `hautus_dual_G1_B1`, `hautus_controllable_G1_B1`,
   `eigenvalue_re_neg_G1_add_B1_K1`.
-- Abstract controller and closed-loop system (`\eqref{eq:controller}`, `\eqref{eq:CLsys}`,
+- Abstract controller and closed-loop system (Eqs. (5)–(6),
   lines 463–491): `closedLoopFeedthrough`, `closedLoopObsLambda`, `closedLoopDistControlAdj`,
   `closedLoopGeneratorWeakRHS`, `closedLoopError_eq_obsLambda_add_feedthrough`,
   `isClosedLoopWeakTrajectory_of_trajectories`.
-- Lemma 3.3 (`\label{lem:CLstructure}`, lines 495–518): `AdmissibleControllerOutput`,
+- Lemma 3.4 (lines 495–518): `AdmissibleControllerOutput`,
   `closedLoop_controller_mild_and_admissible_output`.
-- Theorem 3.2 (`\label{thm:RORPcontroller}`, lines 427–451, 521–591): `observerControllerInputOp`,
+- Theorem 3.2 (Eq. (4), lines 427–451, 521–591): `observerControllerInputOp`,
   `observerControllerOutputOp`, `observerQOp`, `observerGenerator_splitting_weak`,
   `observerController`, `observerClosedLoop`, `observerController_solvesRORP_of_hurwitz`,
   `observerController_K1Op_solvesRORP`, `observerBasedController_main`,
   `observerBasedController_K1Op_main`, `observerBasedController_sinusoidal`,
   `observerBasedController_K1Op_sinusoidal`.
-- Remark 3.4 (lines 453–460): `remark_controller_parameter_structure`.
+- Remark 3.3 (lines 453–460): `remark_controller_parameter_structure`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -265,8 +265,8 @@ def piCLM {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {N : ℕ}
 @[simp]
 theorem piCLM_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {N : ℕ}
     (f : Fin N → (E →L[ℂ] ℂ)) (x : E) (j : Fin N) :
-    piCLM f x j = f j x :=
-  rfl
+    piCLM f x j = f j x := by
+  unfold piCLM; rfl
 
 /-- Skew-symmetric $2p \times 2p$ oscillator block $\Omega_p = \begin{bmatrix} 0_p & I_p \\
 -I_p & 0_p \end{bmatrix}$ (`Definition 3.1`). -/
@@ -502,6 +502,14 @@ def K1Op : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m) :=
 def K2Op (K1 : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m)) :
     X →L[ℂ] EuclideanSpace ℂ (Fin m) :=
   stab.K0 + K1.comp (HKOp stab ω)
+
+theorem K2Op_def (K1 : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m)) :
+    K2Op stab ω K1 = stab.K0 + K1.comp (HKOp stab ω) := by
+  unfold K2Op; rfl
+
+theorem K2Op_apply (K1 : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m)) (x : X) :
+    K2Op stab ω K1 x = stab.K0 x + K1 (HKOp stab ω x) := by
+  unfold K2Op; rfl
 
 end ControllerParameters
 
@@ -820,7 +828,7 @@ theorem spectrum_re_neg_G1_add_B1_K1 {X : Type*} {m p q : ℕ}
     smul_apply, one_apply_eq_self, sub_eq_zero] at hker
   exact eigenvalue_re_neg_G1_add_B1_K1 htz hv hker.symm
 
-/-! ### 3. Abstract Controller and Closed-Loop System `(A_e, B_e, C_e, D_e)` (`\eqref{eq:CLsys}`) -/
+/-! ### 3. Abstract Controller and Closed-Loop System `(A_e, B_e, C_e, D_e)` (Eq. (6)) -/
 
 section ClosedLoopOperators
 
@@ -834,7 +842,7 @@ variable {X U U_d Y Z : Type*}
   (ctrl : AbstractController Z U Y)
 
 /-- Closed-loop exogenous feedthrough operator $D_e = [D_d, -I] \in \mathcal{L}(U_d \times Y, Y)$
-(`\eqref{eq:CLsys}`, reducing to $[0, -I]$ when $D_d = 0$). -/
+(Eq. (6), reducing to $[0, -I]$ when $D_d = 0$). -/
 def closedLoopFeedthrough : U_d × Y →L[ℂ] Y :=
   plant.distFeedthrough.coprod (-ContinuousLinearMap.id ℂ Y)
 
@@ -844,13 +852,13 @@ theorem closedLoopFeedthrough_apply (w_e : U_d × Y) :
   simp [closedLoopFeedthrough, sub_eq_add_neg]
 
 /-- Closed-loop $\Lambda$-extended observation operator $C_e = [C_\Lambda, D K]$ on
-$D(C_\Lambda) \times Z \subseteq X \times Z$ (`\eqref{eq:CLsys}`). -/
+$D(C_\Lambda) \times Z \subseteq X \times Z$ (Eq. (6)). -/
 def closedLoopObsLambda (x : plant.obsLambda.domain) (z : Z) : Y :=
   plant.obsLambda x + plant.feedthrough (ctrl.outputOp z)
 
 /-- Closed-loop adjoint disturbance operator
 $B_e^*(\phi, \psi) = (B_d^* \phi, -\mathcal{G}_2^* \psi)$ on
-$D(A^*) \times D(\mathcal{G}_1^*)$ (`\eqref{eq:CLsys}`). -/
+$D(A^*) \times D(\mathcal{G}_1^*)$ (Eq. (6)). -/
 def closedLoopDistControlAdj (phi : plant.generator.adjoint.domain)
     (psi : ctrl.generator.adjoint.domain) : U_d × Y :=
   (plant.distControlAdj phi, -(ctrl.inputOp.adjoint (psi : Z)))
@@ -858,7 +866,7 @@ def closedLoopDistControlAdj (phi : plant.generator.adjoint.domain)
 /-- Weak pairing $\langle A_e(x, z), (\phi, \psi) \rangle$ of the closed-loop generator
 $A_e = \begin{bmatrix} A & B K \\ \mathcal{G}_2 C_\Lambda & \mathcal{G}_1 + \mathcal{G}_2 D K
 \end{bmatrix}$ against $(\phi, \psi) \in D(A^*) \times D(\mathcal{G}_1^*)$ for
-$x \in D(C_\Lambda)$ (`\eqref{eq:CLsys}`, lines 487–489). -/
+$x \in D(C_\Lambda)$ (Eq. (6), lines 487–489). -/
 def closedLoopGeneratorWeakRHS (x : plant.obsLambda.domain) (z : Z)
     (phi : plant.generator.adjoint.domain) (psi : ctrl.generator.adjoint.domain) : ℂ :=
   ⟪(x : X), plant.generator.adjoint phi⟫_ℂ + ⟪ctrl.outputOp z, plant.controlAdj phi⟫_ℂ +
@@ -866,7 +874,7 @@ def closedLoopGeneratorWeakRHS (x : plant.obsLambda.domain) (z : Z)
     ⟪ctrl.inputOp (closedLoopObsLambda plant ctrl x z), (psi : Z)⟫_ℂ
 
 /-- Along any closed-loop trajectory, the tracking error $e(t) = y(t) - y_{\mathrm{ref}}(t)$
-matches $C_e x_e(t) + D_e w_e(t)$ for a.e. $t > 0$ (`\eqref{eq:CLsys}`). -/
+matches $C_e x_e(t) + D_e w_e(t)$ for a.e. $t > 0$ (Eq. (6)). -/
 theorem closedLoopError_eq_obsLambda_add_feedthrough {x0 : X}
     {w_dist : ℝ → U_d} {y_ref : ℝ → Y} {x : ℝ → X} {z : ℝ → Z} {y : ℝ → Y}
     (hplant : plant.IsPlantTrajectory x0 (fun t ↦ ctrl.outputOp (z t)) w_dist x y) :
@@ -881,7 +889,7 @@ theorem closedLoopError_eq_obsLambda_add_feedthrough {x0 : X}
 
 /-- Every coupled plant-controller trajectory $(x, z, y)$ solves the weak closed-loop equation
 $\dot{x}_e = A_e x_e + B_e w_e$ against all test pairs
-$(\phi, \psi) \in D(A^*) \times D(\mathcal{G}_1^*)$ (`\eqref{eq:CLsys}`). -/
+$(\phi, \psi) \in D(A^*) \times D(\mathcal{G}_1^*)$ (Eq. (6)). -/
 theorem isClosedLoopWeakTrajectory_of_trajectories {x0 : X} {z0 : Z}
     {w_dist : ℝ → U_d} {y_ref : ℝ → Y} {x : ℝ → X} {z : ℝ → Z} {y : ℝ → Y}
     (hplant : plant.IsPlantTrajectory x0 (fun t ↦ ctrl.outputOp (z t)) w_dist x y)
@@ -914,11 +922,11 @@ theorem isClosedLoopWeakTrajectory_of_trajectories {x0 : X} {z0 : Z}
 
 end ClosedLoopOperators
 
-/-! ### 4. Closed-Loop Mild Structure and Admissible Outputs (`Lemma 3.3`) -/
+/-! ### 4. Closed-Loop Mild Structure and Admissible Outputs (`Lemma 3.4`) -/
 
-/-- **Lemma 3.3**: for any closed-loop trajectory $(x(t), z(t), y(t))$
-of `\eqref{eq:CLsys}`:
-1. $z(t)$ is the mild solution of `\eqref{eq:controllerstate}` with
+/-- **Lemma 3.4**: for any closed-loop trajectory $(x(t), z(t), y(t))$
+of Eq. (6):
+1. $z(t)$ is the mild solution of Eq. (5a) with
    $e(t) = y(t) - y_{\mathrm{ref}}(t) \in L^2_{\mathrm{loc}}(0, \infty; Y)$, and
 2. for any Hilbert space $V$ and admissible output operator
    $Q : D(\mathcal{G}_1) \subset Z \to V$ (`AdmissibleControllerOutput ctrl V`),
@@ -949,7 +957,7 @@ theorem closedLoop_controller_mild_and_admissible_output
 
 /-- Existence, uniqueness, and unforced semigroup representation of closed-loop trajectories
 $(x, z, y)$ for `ClosedLoopRegulationSystem` under $L^2_{\mathrm{loc}}$ exogenous signals
-(`\eqref{eq:CLsys}`). -/
+(Eq. (6)). -/
 theorem closedLoop_trajectory_unique
     {X U U_d Y Z : Type*}
     [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
@@ -976,7 +984,7 @@ theorem closedLoop_trajectory_unique
         EqOn x1 x2 (Ici 0) ∧ EqOn z1 z2 (Ici 0) ∧ (y1 =ᵐ[volume.restrict (Ioi 0)] y2) :=
   ⟨cl.closedLoop_wellPosed x0 z0 w_dist y_ref hw hyref, cl.closedLoop_unique⟩
 
-/-! ### 5. Observer-Based Robust Controller (`Theorem 3.2` and `Remark 3.4`) -/
+/-! ### 5. Observer-Based Robust Controller (`Theorem 3.2` and `Remark 3.3`) -/
 
 /-- Left inverse projection $G_2^{\mathrm{inv}} \in \mathcal{L}(Z_0, Y)$ onto the zero-frequency
 block satisfying $G_2^{\mathrm{inv}} G_2 = I_Y$. -/
@@ -1024,7 +1032,7 @@ theorem G1Op_G2Op_internalModel {p q : ℕ} (ω : ExosystemFrequencies q)
       _ = 0 := by rw [hsC, Complex.I_sq]; ring
 
 /-- Hilbert direct sum $Z = Z_0 \oplus_2 X$ (`WithLp 2 (InternalModelSpace p q × X)`) serving as
-the state space of the observer-based controller `\eqref{eq:maincontroller}`. -/
+the state space of the observer-based controller Eq. (4). -/
 abbrev ObserverStateSpace (X : Type*) (p q : ℕ) :=
   WithLp 2 (InternalModelSpace p q × X)
 
@@ -1108,8 +1116,8 @@ def observerControllerInputOp :
 
 @[simp]
 theorem observerControllerInputOp_apply (e : EuclideanSpace ℂ (Fin p)) :
-    observerControllerInputOp plant stab e = WithLp.toLp 2 (G2Op p q e, -stab.L e) :=
-  rfl
+    observerControllerInputOp plant stab e = WithLp.toLp 2 (G2Op p q e, -stab.L e) := by
+  unfold observerControllerInputOp; rfl
 
 /-- Controller output operator $K = [K_1, K_2] \in \mathcal{L}(Z_0 \oplus_2 X, U)$
 (`Theorem 3.2`, line 540). -/
@@ -1125,8 +1133,8 @@ theorem observerControllerOutputOp_apply
     (K1 : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m))
     (K2 : X →L[ℂ] EuclideanSpace ℂ (Fin m))
     (z : ObserverStateSpace X p q) :
-    observerControllerOutputOp K1 K2 z = K1 (WithLp.ofLp z).1 + K2 (WithLp.ofLp z).2 :=
-  rfl
+    observerControllerOutputOp K1 K2 z = K1 (WithLp.ofLp z).1 + K2 (WithLp.ofLp z).2 := by
+  unfold observerControllerOutputOp; rfl
 
 /-- Submodule $Z_0 \oplus_2 D(C_\Lambda) \subseteq Z_0 \oplus_2 X$ (`Theorem 3.2`, line 565). -/
 def observerObsDomain : Submodule ℂ (ObserverStateSpace X p q) :=
@@ -1136,7 +1144,7 @@ def observerObsDomain : Submodule ℂ (ObserverStateSpace X p q) :=
 $Q = \begin{bmatrix} K_1 & K_2 \\ 0 & C_\Lambda \end{bmatrix}$ on
 $Z_0 \oplus_2 D(C_\Lambda) \subset Z_0 \oplus_2 X \to U \oplus_2 Y$
 (`Theorem 3.2`, line 565). -/
-def observerQOp (K1 : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m))
+@[expose] def observerQOp (K1 : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m))
     (K2 : X →L[ℂ] EuclideanSpace ℂ (Fin m)) :
     ObserverStateSpace X p q →ₗ.[ℂ]
       WithLp 2 (EuclideanSpace ℂ (Fin m) × EuclideanSpace ℂ (Fin p)) :=
@@ -1185,7 +1193,7 @@ theorem observerGenerator_splitting_weak
   simp only [map_add, map_sub, inner_add_left, inner_sub_left]
   ring
 
-/-- Concrete observer-based dynamic error feedback controller `\eqref{eq:maincontroller}`
+/-- Concrete observer-based dynamic error feedback controller Eq. (4)
 (`Theorem 3.2`, lines 427–451, 531–541) on $Z = Z_0 \oplus_2 X$ constructed from
 `FeedbackStabilizable` with internal-model gain $K_1$ and state-feedback gain
 $K_2 = K_0 + K_1 H_K$. -/
@@ -1194,6 +1202,12 @@ def observerController
     AbstractController (ObserverStateSpace X p q)
       (EuclideanSpace ℂ (Fin m)) (EuclideanSpace ℂ (Fin p)) :=
   generalObserverController stab (G1Op ω p) (G2Op p q) K1 (K2Op stab ω K1)
+
+theorem observerController_def
+    (K1 : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m)) :
+    observerController plant stab ω K1 =
+      generalObserverController stab (G1Op ω p) (G2Op p q) K1 (K2Op stab ω K1) := by
+  unfold observerController; rfl
 
 /-- Canonical closed-loop regular system coupling `plant` with `observerController`
 (`Theorem 3.2`, lines 478–491, 521–591). -/
@@ -1277,7 +1291,7 @@ theorem observerController_K1Op_solvesRORP (htz : NoTransmissionZeros stab ω) :
 
 /-- **Theorem 3.2**: for any stabilizing gain $K_1 \in
 \mathcal{L}(Z_0, U)$ making $G_1 + B_1 K_1$ Hurwitz, the concrete observer-based dynamic error
-feedback controller `observerController plant stab ω K1` (`\eqref{eq:maincontroller}`) solves the
+feedback controller `observerController plant stab ω K1` (Eq. (4)) solves the
 Robust Output Regulation Problem (`SolvesRORP`), and for any initial states
 $(x_0, z_{1,0}, \hat{x}_0)$ and exogenous signals
 $w_{\mathrm{dist}}, y_{\mathrm{ref}} \in L^2_{\mathrm{loc}}$:
@@ -1286,7 +1300,7 @@ $w_{\mathrm{dist}}, y_{\mathrm{ref}} \in L^2_{\mathrm{loc}}$:
 3. $z_1$ satisfies the internal-model ODE integral equation
    $z_1(t) - z_{1,0} = \int_0^t (G_1 z_1(s) + G_2 e(s)) \, ds$, and
 4. $\hat{x} \in C([0, \infty); X)$ satisfies the weak PDE observer integral identity
-   `\eqref{eq:maincontroller}` (`lines 446–450`) for all $t \ge 0$ and $\phi \in D(A^*)$. -/
+   Eq. (4) (`lines 446–450`) for all $t \ge 0$ and $\phi \in D(A^*)$. -/
 theorem observerBasedController_main
     (K1 : InternalModelSpace p q →L[ℂ] EuclideanSpace ℂ (Fin m))
     (h_hurwitz : ∀ lambda ∈ spectrum ℂ (G1Op ω p + (B1Op stab ω).comp K1), lambda.re < 0)
@@ -1380,7 +1394,7 @@ theorem observerBasedController_K1Op_main
     (fun _ hspec ↦ spectrum_re_neg_G1_add_B1_K1 htz hspec) x0 z1_0 xhat_0 w_dist y_ref hw hyref
 
 /-- **Corollary of Theorem 3.2 for sinusoidal reference and disturbance signals**
-(`\eqref{eq:yrefwdist}`, `\eqref{eq:maincontroller}`): for every tuple of sinusoidal amplitudes and
+(Eqs. (1), (4)): for every tuple of sinusoidal amplitudes and
 phases and any gain $K_1$ making $G_1 + B_1 K_1$ Hurwitz, the concrete observer-based controller
 achieves `MemExpWeightedL2 α (fun t ↦ y t - y_ref t)` for a uniform decay rate $\alpha > 0$. -/
 theorem observerBasedController_sinusoidal
@@ -1428,7 +1442,7 @@ theorem observerBasedController_K1Op_sinusoidal
   observerBasedController_sinusoidal plant stab ω (K1Op stab ω)
     (fun _ hspec ↦ spectrum_re_neg_G1_add_B1_K1 htz hspec) x0 z1_0 xhat_0 a b θ φ
 
-/-- **Remark 3.4** (`lines 453–460`): the controller parameters $(G_1, G_2, L, K_1, K_2)$ are
+/-- **Remark 3.3** (`lines 453–460`): the controller parameters $(G_1, G_2, L, K_1, K_2)$ are
 determined solely by the exosystem frequencies $\omega$, the output dimension $p$, the stabilizing
 gains $(K_0, L)$ of `FeedbackStabilizable`, and the transfer function values
 $P_K(\pm i\omega_k)$ and $P_{KI}(\pm i\omega_k)$, independently of the disturbance operators

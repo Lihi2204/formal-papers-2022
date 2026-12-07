@@ -1,5 +1,7 @@
 # Generating Tokenizers with Flat Automata (`arXiv:2209.10313`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Generating Tokenizers with Flat Automata* by Hans de Nivelle and Dina Muktubayeva (GandALF 2022, EPTCS 370), covering border functions, flat acceptors and regular operations, flat classifiers, subset-construction determinization, Hopcroft state minimization, optimal reachability functions, and all four running ASCII examples from the paper.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of *Generating Tokenizers with Flat Automata* b
 - **Title**: *Generating Tokenizers with Flat Automata*
 - **Author(s)**: Hans de Nivelle, Dina Muktubayeva
 - **Copyright**: Copyright © 2022 Hans de Nivelle, Dina Muktubayeva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.10313 (`arXiv:2209.10313`); DOI: https://doi.org/10.4204/EPTCS.370.5
+- **Source**: https://arxiv.org/abs/2209.10313 (`arXiv:2209.10313v1`); DOI: https://doi.org/10.4204/EPTCS.370.5
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -32,7 +32,7 @@ Exact support containment, restricted-injectivity uniqueness, $\ell^0$-minimizat
 constant-strength source and magnitude recovery, signed-versus-nonnegative bound-set separation,
 and dual-certified support-hull containment for Ole Løseth Elvetun and Bjørn Fredrik Nielsen,
 *Box constraints and weighted sparsity regularization for identifying sources in elliptic PDEs*
-(`arXiv:2206.06069v1`), proved under standard Lean axioms.
+(`arXiv:2206.06069v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ and dual-certified support-hull containment for Ole Løseth Elvetun and Bjørn F
 ## Source correspondence
 
 * Subsection 2.2 (, –,
-  in `arXiv:2206.06069v1`): `support_subset_and_isBoxBasisPursuitSol_of_supportDualCert`,
+  in `arXiv:2206.06069v2`): `support_subset_and_isBoxBasisPursuitSol_of_supportDualCert`,
   `isBoxBasisPursuitSol_self_of_supportDualCert`, `support_subset_of_isBoxBasisPursuitSol`,
   `isBoxBasisPursuitSol_iff_eq_of_injOn`.
 * Subsection 2.2:
@@ -94,7 +94,7 @@ and dual-certified support-hull containment for Ole Løseth Elvetun and Bjørn F
 ## Formalization Notes
 
 * **Signed versus nonnegative bound set in  and
-  (`arXiv:2206.06069v1`, Subsection 2.2)**: Equation  defines the domain $S$ of the
+  (`arXiv:2206.06069v2`, Subsection 2.2)**: Equation  defines the domain $S$ of the
   optimal value function $g(s)$ using the signed bound $\|\mathbf{x}\|_\infty \le s$
   (`Papers.arxiv_2206_06069.paperFeasibleBoundSet`), whereas $g(s)$ minimizes
   $\|\mathsf{W}\mathbf{x}\|_1$ over the nonnegative box $0 \le \mathbf{x} \le s$

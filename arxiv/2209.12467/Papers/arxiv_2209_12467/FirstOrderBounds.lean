@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,7 +39,7 @@ import TauCeti.Probability.Distributions.Gaussian.Poincare
 # First-Order Expansion Bounds, Gaussian Poincaré Inequality, and Expected Log-Progress
 
 Formalizes Section III.A–III.B and Appendix B–D of Morinaga, Fukuchi, Sakuma, and Akimoto
-(`arXiv:2209.12467v1`): Gaussian projection laws, the Gaussian Poincaré inequality for `C¹`
+(`arXiv:2209.12467v4`): Gaussian projection laws, the Gaussian Poincaré inequality for `C¹`
 quadratic-growth functions, Lemma 1 (`lemma:variance`, L612–627; proof L2417–2501) and derived
 `𝒱_std`/`κ_inf` bounds, Corollary 1 (`cor:tr_cond`, L630–632; proof L2563–2589), Chebyshev's
 inequality, and Lemma 2 (`lemma:qualitygain`, L644–661; proof L2591–2633).

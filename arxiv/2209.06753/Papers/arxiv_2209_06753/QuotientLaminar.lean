@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -60,9 +60,9 @@ interwoven cell-block products, and asymptotic convergence to contrasting lamina
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Sec. 3.1 (lines 513–583, 699–725): Lemma 3.1 (`\label{lemma:type_k}`),
+* `arXiv:2209.06753v2`, Sec. 3.1 (lines 513–583, 699–725): Lemma 3.1 (`\label{lemma:type_k}`),
   Lemma 3.2 (`\label{lemma:strongly_monotone}`), (A1), `\label{eqn:reduced_sign_swap_jac}`.
-* `arXiv:2209.06753v1`, Sec. 3.2 (lines 584–766): `\label{eqn:quotient_constants}`,
+* `arXiv:2209.06753v2`, Sec. 3.2 (lines 584–766): `\label{eqn:quotient_constants}`,
   `\label{eqn:reduced_interweave}`, `\label{eqn:reduce_adj_mat}`, `\label{eqn:a_b_def}`, Lemma 3.3
   (`\label{lemma: sim_upper_triangular}`), Lemma 3.4 (`\label{lemma:irreducible}`), Theorem 3.1
   (`\label{thm: existence_of_laminar}`, `\label{eqn:jaco_reduced}`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xue Gong, Desmond J. Higham, Konstantinos
-   Zygalakis, "Generative Hypergraph Models and Spectral Embedding", arXiv:2207.13895 (v1),
+   Zygalakis, "Generative Hypergraph Models and Spectral Embedding", arXiv:2207.13895 (v2),
    https://arxiv.org/abs/2207.13895. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Basic.Real.Basic
 # Notation, Candidate Hyperedges, and Incoherence Functionals
 
 Lightweight base definitions and combinatorial properties from Sections 2–5 of Gong, Higham,
-and Zygalakis (`arXiv:2207.13895v1`) on canonical Mathlib `Hypergraph V` carriers: hyperedge
+and Zygalakis (`arXiv:2207.13895v2`) on canonical Mathlib `Hypergraph V` carriers: hyperedge
 cardinality range predicates, candidate edge families, hyperedge indicators, node-tuple and
 total incoherence functionals, and permutation constraint sets. Matrix, Laplacian, and
 spectral-connectedness definitions live in `Papers.arxiv_2207_13895.LaplacianDefs`.

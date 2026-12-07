@@ -55,7 +55,7 @@ of `ν*_{22}` for `p = 1/2, q = 9/10`.
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`), Section 4.3: `eq:2stateSCGF`,
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`), Section 4.3: `eq:2stateSCGF`,
   `eq:action2states`, `eq:minimisernu11`–`eq:minimisernu22`, `eq:l1states`, `eq:l1links`, and Fig. 4
   (lines 557–632).
 

@@ -49,7 +49,7 @@ solitons (`m ≠ 0`) in dimension at least `2`, proved directly under standard L
   `dim ≥ 2`).
 
 ## Source correspondence
-- `484.tex` (`arXiv:2206.04898v1`):
+- `484.tex` (`arXiv:2206.04898v2`):
   - Section 3 (`484.tex:161-167`): Lemma 3.1 and `IsYamabeGradientSoliton` analogues.
   - Section 3 (`484.tex:201`): Huang–Li scalar curvature constancy (`r = λ`).
   - Section 3: compact non-gradient constant-scalar-curvature

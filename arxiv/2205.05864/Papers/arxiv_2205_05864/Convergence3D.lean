@@ -13,33 +13,33 @@ public import Papers.arxiv_2205_05864.Diffusion3D
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Section 6 & Section 7: 3D Truncation Error, Theorem 2, Remark 6.3, and Example 7
+# Section 6, Section 7 (Example 7), & Section 8: 3D Truncation Error, Theorem 6.1, Remark 3
 
 Formalizes the remaining three-dimensional theory of Section 6 and the
-concluding stability/convergence comparisons of Section 7 in `arXiv:2205.05864v1`
+concluding stability/convergence comparisons of Section 8 in `arXiv:2205.05864v1`
 under standard Lean axioms:
 
 * 3D local truncation errors (`constConvLocalTruncErr3D`, `localTruncErr3D`,
-  `classicalLocalTruncErr3D`), fourth-order and second-order expansions (`\eqref{3D_diffu2}` and
-  Remark 6.3), and the classical 3D Euler $O(\tau + h_x^2 + h_y^2 + h_z^2)$ error bound.
+  `classicalLocalTruncErr3D`), fourth-order and second-order expansions (Eq. (6.2) and
+  Remark 3), and the classical 3D Euler $O(\tau + h_x^2 + h_y^2 + h_z^2)$ error bound.
 * Optimal global $L^\infty$ convergence for the 3D constant-convection scheme
-  (`thm_convergence_3D_constConv`) and Theorem 2 (, `thm2_convergence_3D_pureDiff`).
-* Remark 6.3, Figure `Stable3D.eps`, and Section 7
-  (`tabConclu1`, `tabConclu2`): classical 3D Euler discrete $L^\infty$ stability
+  (`thm_convergence_3D_constConv`) and Theorem 6.1 (`thm2_convergence_3D_pureDiff`).
+* Remark 3, Figure 2 (`Stable3D.eps`), and Section 8
+  (Tables 13--14): classical 3D Euler discrete $L^\infty$ stability
   (`apriori_estimate_3D_classical`), strict non-inclusion witnesses between the corrected cube and
   classical pyramid, equal-ratio comparison, and exact area/volume comparisons.
-* Example 7 (, Table 8a) exact solution `example7ExactSol`, source
+* Example 7 (Table 11) exact solution `example7ExactSol`, source
   `example7Source`, and joint non-vacuity witness `example7_joint_witness`.
 
 ## Source correspondence
 
-* `Optimal_convergence_rate_high_dimension.tex`, Section 6 (lines 615--696: Theorem `\ref{thm2}`,
-  Figure `\ref{sketch2}`, Remark `\ref{rem6.3}`), Section 6.4 Example `\ref{exam7}` (lines
-  1332--1404), and Section 7 (, lines 1406--1454), `arXiv:2205.05864v1`.
+* `Optimal_convergence_rate_high_dimension.tex`, Section 6 (lines 615--696: Theorem 6.1,
+  Figure 2, Remark 3), Section 7 Example 7 (lines
+  1332--1404), and Section 8 (lines 1406--1454), `arXiv:2205.05864v1`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2205_05864/README.md` (`### Minor Typographical Notes`, Section 6).
+See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -51,7 +51,7 @@ open scoped Topology ContDiff
 
 /-! ### 1. 3D Local Truncation Error Definitions and Taylor Expansions -/
 
-/-- Local truncation error of the 3D constant-convection corrected scheme (Remark 6.3). -/
+/-- Local truncation error of the 3D constant-convection corrected scheme (Remark 3). -/
 noncomputable def constConvLocalTruncErr3D
     (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ)
     (f u : (ℝ × ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ m₃ n k : ℕ) (ijl : ℤ × ℤ × ℤ) : ℝ :=
@@ -85,7 +85,7 @@ theorem constConvLocalTruncErr3D_apply
          source3DConstConv L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ lam₁ lam₂ lam₃
            m₁ m₂ m₃ n f k ijl) := by rfl
 
-/-- Local truncation error of the 3D pure-diffusion corrected scheme `\eqref{3D_diffu2}`. -/
+/-- Local truncation error of the 3D pure-diffusion corrected scheme Eq. (6.2). -/
 noncomputable def localTruncErr3D (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : ℝ)
     (f u : (ℝ × ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ m₃ n k : ℕ) (ijl : ℤ × ℤ × ℤ) : ℝ :=
   δtFwd (tauStep T n) (sampleGrid3D L₁ R₁ L₂ R₂ L₃ R₃ T m₁ m₂ m₃ n u) k ijl -
@@ -121,7 +121,7 @@ theorem localTruncErr3D_eq_constConv_zero (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁
   simp only [localTruncErr3D_apply, constConvLocalTruncErr3D_apply,
     correctedScheme3DOp_eq_constConv_zero, source3D_eq_constConv_zero]
 
-/-- Local truncation error of the classical 3D Euler scheme `\eqref{scheme_3D_class}`. -/
+/-- Local truncation error of the classical 3D Euler scheme Eq. (6.4). -/
 noncomputable def classicalLocalTruncErr3D (L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : ℝ)
     (f u : (ℝ × ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ m₃ n k : ℕ) (ijl : ℤ × ℤ × ℤ) : ℝ :=
   δtFwd (tauStep T n) (sampleGrid3D L₁ R₁ L₂ R₂ L₃ R₃ T m₁ m₂ m₃ n u) k ijl -
@@ -334,7 +334,7 @@ private lemma sampleGrid3D_1d_bounds {L₁ R₁ L₂ R₂ L₃ R₃ T : ℝ} {u 
   all_goals dsimp only [M]; linarith only [pt3, px6, py6, pz6, px5, py5, pz5, px4, py4, pz4]
 
 /-- Local truncation error expansion for the 3D constant-convection corrected scheme
-(Section 6 and Remark 6.3). -/
+(Section 6 and Remark 3). -/
 theorem constConvLocalTruncErr3D_expansion
     {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ} {f u : (ℝ × ℝ × ℝ) → ℝ → ℝ}
     (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (h₃ : L₃ < R₃) (hT : 0 < T)
@@ -701,7 +701,7 @@ theorem constConvLocalTruncErr3D_order2
   dsimp only [K1, K2, K3] at hlead_le hfin
   linarith only [htri, h, hC0p, h1, h2, h3, h4, h5, h6, hlead_le, hfin]
 
-/-- Local truncation error expansion `\eqref{3D_diffu2}` for 3D pure diffusion. -/
+/-- Local truncation error expansion Eq. (6.2) for 3D pure diffusion. -/
 theorem localTruncErr3D_expansion {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : ℝ}
     {f u : (ℝ × ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (h₃ : L₃ < R₃) (hT : 0 < T)
     (hu : MemC6664 L₁ R₁ L₂ R₂ L₃ R₃ T u)
@@ -724,7 +724,7 @@ theorem localTruncErr3D_expansion {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ �
   dsimp only at h' ⊢; simp only [zero_mul, add_zero] at h'
   simpa only [localTruncErr3D_eq_constConv_zero] using h'
 
-/-- Fourth-order local truncation error for `\eqref{3D_diffu2}` when $r_x = r_y = r_z = 1/6$. -/
+/-- Fourth-order local truncation error for Eq. (6.2) when $r_x = r_y = r_z = 1/6$. -/
 theorem localTruncErr3D_order4 {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : ℝ}
     {f u : (ℝ × ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (h₃ : L₃ < R₃) (hT : 0 < T)
     (hu : MemC6664 L₁ R₁ L₂ R₂ L₃ R₃ T u)
@@ -743,7 +743,7 @@ theorem localTruncErr3D_order4 {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ�
     rw [localTruncErr3D_eq_constConv_zero]
     exact h m₁ m₂ m₃ n hm₁ hm₂ hm₃ hn hrx hry hrz k hk ijl hijl⟩
 
-/-- Second-order local truncation error for `\eqref{3D_diffu2}` when
+/-- Second-order local truncation error for Eq. (6.2) when
 $r_x, r_y, r_z \le R_{\max}$. -/
 theorem localTruncErr3D_order2 {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ Rmax : ℝ}
     {f u : (ℝ × ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (h₃ : L₃ < R₃) (hT : 0 < T)
@@ -766,7 +766,7 @@ theorem localTruncErr3D_order2 {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ�
     exact h m₁ m₂ m₃ n hm₁ hm₂ hm₃ hn hrx hry hrz k hk ijl hijl⟩
 
 /-- Global first-order in time, second-order in space local truncation error
-$O(\tau + h_x^2 + h_y^2 + h_z^2)$ for the classical 3D Euler scheme `\eqref{scheme_3D_class}`. -/
+$O(\tau + h_x^2 + h_y^2 + h_z^2)$ for the classical 3D Euler scheme Eq. (6.4). -/
 theorem classicalLocalTruncErr3D_order2 {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : ℝ}
     {f u : (ℝ × ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (h₃ : L₃ < R₃) (hT : 0 < T)
     (hu : MemC6664 L₁ R₁ L₂ R₂ L₃ R₃ T u)
@@ -846,11 +846,11 @@ theorem classicalLocalTruncErr3D_order2 {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ �
   rw [hid]; refine (htri _ _ _ _).trans ?_
   linarith only [e0, e1, e2, e3, pA, p1, p2, p3, hCeq]
 
-/-! ### 2. Section 6 Theorem 2 and Remark 6.3 Optimal Convergence -/
+/-! ### 2. Section 6 Theorem 6.1 and Remark 3 Optimal Convergence -/
 
 /-- Optimal global $L^\infty$ convergence for the 3D constant-convection corrected scheme under
 `CFL3DConstConv`, with uniform constant $c_2$ independent of $(m_1, m_2, m_3, n, u_{\mathrm{num}},
-k)$ (Remark 6.3). -/
+k)$ (Remark 3). -/
 theorem thm_convergence_3D_constConv
     {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ lam₁ lam₂ lam₃ : ℝ}
     {φ : (ℝ × ℝ × ℝ) → ℝ} {α f u : (ℝ × ℝ × ℝ) → ℝ → ℝ}
@@ -956,8 +956,8 @@ theorem thm_convergence_3D_constConv
     exact hbound (le_max_right _ _) (by positivity)
       (hC2 m₁ m₂ m₃ n hm₁ hm₂ hm₃ hn hrx_le hry_le hrz_le)
 
-/-- Theorem 2 (, lines 644--660): Optimal global $L^\infty$ convergence of the 3D
-corrected pure-diffusion scheme `\eqref{3D_diffu2}` under `\eqref{3d_CFL}`
+/-- Theorem 6.1 (lines 644--660): Optimal global $L^\infty$ convergence of the 3D
+corrected pure-diffusion scheme Eq. (6.2) under Eq. (6.3)
 ($\max\{r_x, r_y, r_z\} \le 1/4$). -/
 theorem thm2_convergence_3D_pureDiff
     {L₁ R₁ L₂ R₂ L₃ R₃ T κ₁ κ₂ κ₃ : ℝ}
@@ -994,7 +994,7 @@ theorem thm2_convergence_3D_pureDiff
     (gridStep_pos h₁ hm₁) (gridStep_pos h₂ hm₂) (gridStep_pos h₃ hm₃) (tauStep_pos hT hn) hcfl
   exact h m₁ m₂ m₃ n hm₁ hm₂ hm₃ hn u_num hsol' hcfl' k hk
 
-/-! ### 3. Classical 3D Stability, Figure `Stable3D.eps`, and Section 7 Comparisons -/
+/-! ### 3. Classical 3D Stability, Figure 2 (`Stable3D.eps`), and Section 8 Comparisons -/
 
 private lemma abs_list_weighted_sum_le3 {B : ℝ} (xs : List (ℝ × ℝ))
     (hw : ∀ p ∈ xs, 0 ≤ p.1) (hval : ∀ p ∈ xs, |p.2| ≤ B) :
@@ -1010,7 +1010,7 @@ private lemma abs_list_weighted_sum_le3 {B : ℝ} (xs : List (ℝ × ℝ))
     linarith only [abs_add_le (a.1 * a.2) (xs.map fun p ↦ p.1 * p.2).sum, h1, h2]
 
 /-- Discrete $L^\infty$ a priori stability estimate for the classical 3D explicit Euler scheme
-`\eqref{scheme_3D_class}` under `ClassicalCFL3D` ($r_x + r_y + r_z \le 1/2$, Remark 6.3). -/
+Eq. (6.4) under `ClassicalCFL3D` ($r_x + r_y + r_z \le 1/2$, Remark 3). -/
 theorem apriori_estimate_3D_classical {hx hy hz τ κ₁ κ₂ κ₃ : ℝ} {m₁ m₂ m₃ n : ℕ}
     (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂) (hκ₃ : 0 < κ₃)
     (hhx : 0 < hx) (hhy : 0 < hy) (hhz : 0 < hz) (hτ : 0 < τ)
@@ -1083,19 +1083,19 @@ theorem apriori_estimate_3D_classical {hx hy hz τ κ₁ κ₂ κ₃ : ℝ} {m�
     rw [Finset.sum_range_succ, mul_add]; linarith only [hstep, ih (by omega)]
 
 /-- The corner `(1/4, 1/4, 1/4)` of the 3D corrected CFL cube lies outside the classical 3D
-stability pyramid `r_x + r_y + r_z ≤ 1/2` (Figure `Stable3D.eps`, ). -/
+stability pyramid `r_x + r_y + r_z ≤ 1/2` (Figure 2, `Stable3D.eps`). -/
 theorem cfl3D_cube_not_in_classical_witness :
     CFL3DPureDiff (1 / 4) (1 / 4) (1 / 4) ∧ ¬ ClassicalCFL3D (1 / 4) (1 / 4) (1 / 4) := by
   rw [cfl3DPureDiff_iff, classicalCFL3D_def]; norm_num
 
 /-- The point `(1/3, 1/24, 1/24)` of the classical 3D stability pyramid lies outside the 3D
-corrected CFL cube `\max{r_x, r_y, r_z} ≤ 1/4` (Figure `Stable3D.eps`, ). -/
+corrected CFL cube `\max{r_x, r_y, r_z} ≤ 1/4` (Figure 2, `Stable3D.eps`). -/
 theorem cfl3D_classical_not_in_cube_witness :
     ClassicalCFL3D (1 / 3) (1 / 24) (1 / 24) ∧ ¬ CFL3DPureDiff (1 / 3) (1 / 24) (1 / 24) := by
   rw [cfl3DPureDiff_iff, classicalCFL3D_def]; norm_num
 
 /-- On the isotropic diagonal $r_x = r_y = r_z = r$, the 3D corrected scheme requires $r \le 1/4$
-whereas the classical 3D Euler scheme requires $r \le 1/6$ (Table `tabConclu1`). -/
+whereas the classical 3D Euler scheme requires $r \le 1/6$ (Table 13). -/
 theorem cfl3D_equal_ratio_comparison (r : ℝ) :
     (CFL3DPureDiff r r r ↔ r ≤ 1 / 4) ∧ (ClassicalCFL3D r r r ↔ r ≤ 1 / 6) := by
   rw [cfl3DPureDiff_iff, classicalCFL3D_def]
@@ -1103,19 +1103,19 @@ theorem cfl3D_equal_ratio_comparison (r : ℝ) :
 
 /-- In 3D, the corrected CFL cube $[0, 1/4]^3$ has volume $1/64$, strictly smaller than the
 classical CFL pyramid $\{r_x, r_y, r_z \ge 0,\ r_x + r_y + r_z \le 1/2\}$ of volume $(1/2)^3 / 6 =
-1/48$ (Section 6, Figure `Stable3D.eps`). -/
+1/48$ (Section 6, Figure 2 (`Stable3D.eps`)). -/
 theorem cfl3D_cube_volume_lt_pyramid : (1 / 4 : ℝ) ^ 3 < (1 / 2 : ℝ) ^ 3 / 6 := by norm_num
 
 /-- In 2D, the corrected CFL square $[0, 1/2]^2$ has area $1/4$, equal to twice the classical CFL
-simplex $\{r_x, r_y \ge 0,\ r_x + r_y \le 1/2\}$ of area $(1/2)^2 / 2 = 1/8$ (Section 7,
-Table `tabConclu1`). -/
+simplex $\{r_x, r_y \ge 0,\ r_x + r_y \le 1/2\}$ of area $(1/2)^2 / 2 = 1/8$ (Section 8,
+Table 13). -/
 theorem cfl2D_square_area_eq_double_triangle : (1 / 2 : ℝ) ^ 2 = 2 * ((1 / 2 : ℝ) ^ 2 / 2) := by
   norm_num
 
-/-! ### 4. Example 7 (, Table 8a) and Joint Non-Vacuity Witness -/
+/-! ### 4. Example 7 (Table 11) and Joint Non-Vacuity Witness -/
 
 /-- Exact solution $u(x, y, z, t) = \exp\bigl(\frac{1}{2}(x + y + z) - t\bigr)$ of Example 7
-(, line 1333). -/
+(Section 7, line 1333). -/
 noncomputable def example7ExactSol (xyz : ℝ × ℝ × ℝ) (t : ℝ) : ℝ :=
   Real.exp ((xyz.1 + xyz.2.1 + xyz.2.2) / 2 - t)
 
@@ -1253,7 +1253,7 @@ private lemma memSmooth3D_of_contDiff {L₁ R₁ L₂ R₂ L₃ R₃ T : ℝ} (p
     fun _ x hx y hy z hz ↦ hc ((differentiable_const (x, y, z)).prodMk differentiable_id)
       fun t ht ↦ @hEq ((x, y, z), t) (mem_closedCylinder3D_iff.mpr ⟨⟨hx, hy, hz⟩, ht⟩)⟩
 
-/-- Joint non-vacuity witness for Example 7 (, Table 8a) and Theorem 2: for all `κ₁, κ₂, κ₃ >
+/-- Joint non-vacuity witness for Example 7 (Table 11) and Theorem 6.1: for all `κ₁, κ₂, κ₃ >
 0`, `example7ExactSol` and `example7Source κ₁ κ₂ κ₃`
 satisfy `MemC6664`, `MemSmooth3D 0 1 0 1 0 1 1 2 2 2 1`, and `SatisfiesLinearIBVP3D`; moreover,
 both Case I (`κ₁ = κ₂ = κ₃ = 1`, `(5, 5, 5, 150)`) and Case II (`κ₁ = 1, κ₂ = 1/100, κ₃ = 1/25`,

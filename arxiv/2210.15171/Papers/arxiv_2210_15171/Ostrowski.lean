@@ -308,7 +308,7 @@ section SplittingJacobian
 variable {m : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Jacobian matrix `φ'(x) = diag(x^{[-(m-2)]}) P⁻¹ (semiSymmetrize ℒ) x^{m-2}` of `splitStep`
-(`main.tex` equation (6)). -/
+(`main.tex` equation (9), line 526). -/
 noncomputable def splitDerivMatrix (m : ℕ) (A : Hypermatrix m V ℝ) (P Q : Matrix V V ℝ)
     (x : V → ℝ) : Matrix V V ℝ :=
   Matrix.diagonal (fun i ↦ (x i ^ (m - 2))⁻¹) *
@@ -343,7 +343,7 @@ theorem splitDerivMatrix_nonneg (hm : 2 ≤ m) {A : Hypermatrix m V ℝ} (hA : A
   exact mul_nonneg (inv_nonneg.mpr (pow_nonneg (hx i) _)) (hPM i j)
 
 /-- Exact Fréchet differentiability of `splitStep m A P Q b` at any positive solution
-`xStar ∈ posOrthant V` of `contract A xStar = b` (`main.tex` equation (6)). -/
+`xStar ∈ posOrthant V` of `contract A xStar = b` (`main.tex` equation (9), line 526). -/
 theorem hasFDerivAt_splitStep (hm : 2 ≤ m) {A : Hypermatrix m V ℝ} {P Q : Matrix V V ℝ}
     (hP : P.IsNonsingularMMatrix) (hPQ : A.majorizationMatrix = P - Q) {b xStar : V → ℝ}
     (hxStar : xStar ∈ posOrthant V) (hsol : contract A xStar = b) :

@@ -20,9 +20,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2211.00711v1"
+    url: "https://arxiv.org/abs/2211.00711v3"
     source_category: "arxiv"
     arxiv: "2211.00711"
+    arxiv_version: "v3"
     language: "en"
     note: "arXiv:2211.00711v1 (2022), open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 

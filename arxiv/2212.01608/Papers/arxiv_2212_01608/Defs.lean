@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bijan Bagchi, Rahul Ghosh, Sauvik Sen,
    "Refractive index profiles for a $\mathcal{PT}$-symmetric optical structure",
-   arXiv:2212.01608 (v1), https://arxiv.org/abs/2212.01608, DOI:
+   arXiv:2212.01608 (v2), https://arxiv.org/abs/2212.01608, DOI:
    https://doi.org/10.1142/S0217732324500822. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ public import TauCeti.LinearAlgebra.Matrix.Pauli
 
 Core differential operators, supersymmetric quantum-mechanical structures, and optical refractive
 index profiles for Bijan Bagchi, Rahul Ghosh, and Sauvik Sen, *Refractive index profiles for a
-$\mathcal{PT}$-symmetric optical structure* (`arXiv:2212.01608v1`).
+$\mathcal{PT}$-symmetric optical structure* (`arXiv:2212.01608v2`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ $\mathcal{PT}$-symmetric optical structure* (`arXiv:2212.01608v1`).
 
 ## Formalization Notes
 
-Two minor equation-level typographical discrepancies in `arXiv:2212.01608v1` are recorded alongside
+Two minor equation-level typographical discrepancies in `arXiv:2212.01608v2` are recorded alongside
 both their literal forms (for counterexample verification) and their repaired forms:
 1. In  (`Main.tex:300-301`), the printed formula for $V^{(-)}$ includes an
    extraneous $+1$ inside the prefactor $\gamma(\cdots)$, shifting $V^{(-)}$ by $+\gamma =

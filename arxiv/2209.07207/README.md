@@ -1,5 +1,7 @@
 # Generalised Solutions to Linear and Non-Linear Schrödinger-Type Equations with Point Defect: Colombeau and Non-Colombeau Regimes
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2209.07207v2` (published in *Expositiones Mathematicae*, 2024,
 DOI `10.1016/j.exmath.2023.125533`) by N. Dugandžija, A. Michelangeli, and I. Vojnović. All
 definitions, propositions, theorems, remarks, and appendices of the paper are formalized under

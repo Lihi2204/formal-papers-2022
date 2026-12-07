@@ -1,5 +1,7 @@
 # Quantum Lazy Training (`arXiv:2202.08232`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Quantum Lazy Training** by Erfan Abedi, Salman Beigi, and Leila Taghavi
 (`arXiv:2202.08232v2`, DOI `10.22331/q-2023-04-27-989`). Every mathematical definition, lemma,
 theorem, remark, and Appendix A identity in the source manuscript is formalized and proved under

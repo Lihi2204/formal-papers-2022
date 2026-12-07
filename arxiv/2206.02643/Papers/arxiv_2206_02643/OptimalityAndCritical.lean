@@ -35,7 +35,7 @@ polynomial calculus bridge, multiplier equivalences (Eqs. 3–4), canonical brid
 `Optimization.NonlinearProgram`, first-order Fritz John and KKT optimality conditions, optimal
 value preservation across `W_1, …, W_4` (Eq. 11), exponential-multiplier Jacobian rank invariance
 (Remark 4), singularities of `S(g)`, the Gordan characterization of positive matrix rank, and the
-critical-set projection identities (Lemma 11) from `arXiv:2206.02643v1` (Sections 1, 2.4, and 5.1)
+critical-set projection identities (Lemma 11) from `arXiv:2206.02643v2` (Sections 1, 2.4, and 5.1)
 under standard Lean axioms.
 
 ## Formalization notes

@@ -1,6 +1,8 @@
 # Informativity for Centralized Design of Distributed Controllers for Networked Systems
 
-Lean 4 formalization of Jaap Eising and Jorge Cortés, *"Informativity for centralized design of distributed controllers for networked systems"*, `arXiv:2207.14770v1` (`2022-07-29`), covering Sections 2–6 and including a constructive refutation and analysis of the global-optimality claim in Theorem 5.3 (see `## Refuted Key Results` and `## Formalization Notes`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jaap Eising and Jorge Cortés, *"Informativity for centralized design of distributed controllers for networked systems"*, `arXiv:2207.14770v1` (`2022-07-29`), covering Sections 2–6 and including a constructive refutation and analysis of the global-optimality claim in Theorem 5.3 (see `## Formalization Notes`).
 
 ## Formalization Notes
 
@@ -20,12 +22,7 @@ The notes below record mathematical discrepancies identified during the formaliz
   - Under the unnormalized LMI cone (`IsReweightedUpdateStep`), `feasibleStabLMIPairs` is nonempty while `0 ∉ feasibleQuadStabGains`, so no update step exists from any feasible iterate and no fixed point exists (`Papers.arxiv_2207_14770.thm_alg_unnormalized_illposed_fin_two` in [SparseCounterexample.lean](Papers/arxiv_2207_14770/SparseCounterexample.lean)).
   - Under the canonical `β = 1` scale normalization (`IsNormalizedReweightedUpdateStep`), `Papers.arxiv_2207_14770.thm_alg_normalized_counterexample` (with standalone disproof `Papers.arxiv_2207_14770.not_thm_alg_normalized_global_min`) in [SparseCounterexample.lean](Papers/arxiv_2207_14770/SparseCounterexample.lean) exhibits an explicit nonzero fixed point `(L*, P*)` (`P* = [[3825/1984, 225/248], [225/248, 225/62]]`, `L* = [[-1275/992, -75/124], [25/32, 25/8]]`) with `L* ≠ 0` and `blockCard (L* * (P*)⁻¹) = 2 ≠ 1 = minBlockCardQuadStab` (`K* = diag(-2/3, 31/36)`).
 - **Formalization**: In [SparseControl.lean](Papers/arxiv_2207_14770/SparseControl.lean), `Papers.arxiv_2207_14770.alg_init_feasible` and `Papers.arxiv_2207_14770.alg_unit_init_feasible` establish initialization feasibility; `Papers.arxiv_2207_14770.isQuadraticallyStabilizingFor_of_reweighted_fixed_point` and `Papers.arxiv_2207_14770.isQuadraticallyStabilizingFor_of_normalized_reweighted_fixed_point` prove that any fixed point yields a quadratically stabilizing gain `L P⁻¹`; and `Papers.arxiv_2207_14770.reweighted_fixed_point_global_min_of_weighted_le` and `Papers.arxiv_2207_14770.normalized_reweighted_fixed_point_global_min_of_weighted_le` prove that `L P⁻¹` is a global minimizer of `\eqref{eq:min prob}` whenever an optimal feasible pair `(L_opt, P_opt)` satisfies `reweightedObj L P L_opt ≤ (blockCard (L_opt * P_opt⁻¹) : ℝ≥0∞)` (in particular whenever `L = 0`, proved in `Papers.arxiv_2207_14770.reweighted_fixed_point_zero_global_min` and `Papers.arxiv_2207_14770.normalized_reweighted_fixed_point_zero_global_min`).
-
-## Refuted Key Results
-
-- **Theorem 5.3 (, `main.tex:848`, `arXiv:2207.14770v1`)** — second assertion that any fixed point `L P⁻¹` of Algorithm 1 globally minimizes `\eqref{eq:min prob}`: refuted under the canonical `β = 1` normalization by `Papers.arxiv_2207_14770.not_thm_alg_normalized_global_min` (and witnessed by `Papers.arxiv_2207_14770.thm_alg_normalized_counterexample`, giving `blockCard (L* * (P*)⁻¹) = 2 ≠ 1 = minBlockCardQuadStab`); under the literal unnormalized LMI cone, `\eqref{eq:relaxed}` admits no update step whenever `0` is not stabilizing (`Papers.arxiv_2207_14770.thm_alg_unnormalized_illposed_fin_two`).
-
-Downstream results not formalized (depend on refuted ): None (Section 6 verifies numerical stabilization and `blockCard = 4` of `K_{21}` unconditionally without asserting global optimality).
+- **Downstream results**: None omitted (Section 6 verifies numerical stabilization and `blockCard = 4` of `K_{21}` unconditionally without asserting global optimality).
 
 ## Source & Attribution
 
@@ -39,7 +36,7 @@ Downstream results not formalized (depend on refuted ): None (Section 6 verifies
 
 ## Scope
 
-All sound definitions, lemmas, propositions, theorems, corollaries, and numerical benchmark verifications across Sections 2–6 of `arXiv:2207.14770v1` (`2022-07-29`) are formalized inside `namespace Papers.arxiv_2207_14770` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on `Mathlib`, `TauCeti`, and `PaperLib` (including `PaperLib.Optimization.Conic.MatrixSLemma`), while the global-optimality assertion of Theorem 5.3 is refuted and analyzed in `SparseCounterexample.lean` and `SparseControl.lean` (see `## Refuted Key Results` and `## Formalization Notes`).
+All sound definitions, lemmas, propositions, theorems, corollaries, and numerical benchmark verifications across Sections 2–6 of `arXiv:2207.14770v1` (`2022-07-29`) are formalized inside `namespace Papers.arxiv_2207_14770` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on `Mathlib`, `TauCeti`, and `PaperLib` (including `PaperLib.Optimization.Conic.MatrixSLemma`), while the global-optimality assertion of Theorem 5.3 is refuted and analyzed in `SparseCounterexample.lean` and `SparseControl.lean` (see `## Formalization Notes`).
 
 - **Sections 2–3 (`Defs.lean`, `Stabilization.lean`)**: Formalizes the discrete-time networked dynamics `\eqref{eq:system}`, quadratic noise model `\Phi`, consistent state-matrix set `\Sigma`, informativity matrix `N`, quadratic stabilization, and Theorem 3.3 (, LMI `\eqref{eq:lmi stab}`). In Theorem 3.3, the standing paper assumption that measurements are generated by an underlying true system (so `\Sigma.Nonempty`) is stated explicitly (`isInformativeForQuadStab_iff_exists_stabLMI`, together with its direct trajectory form `isInformativeForQuadStab_iff_exists_stabLMI_of_traj` and sharpness witness `exists_empty_consistentMatrices_stabLMI_sharpness`), and proved without requiring a separate Slater condition.
 - **Section 4 (`Sparsity.lean`, `SparsityWitnesses.lean`)**: Formalizes block-sparsity subspaces `\calM_{p,q}^\sigma`, communication-graph sparsity masks, Problem 1, Remark 4.1, Corollary 4.2, Remark 4.3, Corollary 4.4, and concrete `Fin 2` non-vacuity witnesses.

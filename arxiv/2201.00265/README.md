@@ -1,12 +1,14 @@
 # Similarity reductions of peakon equations: the $b$-family
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-During formalization of Lucy E. Barnes and Andrew N. W. Hone, *Similarity reductions of peakon equations: the $b$-family* (`arXiv:2201.00265v2`, `main.tex`), two typographical discrepancies were identified in the printed source and resolved with compiling Lean counterexamples and amended theorems.
+During formalization of Lucy E. Barnes and Andrew N. W. Hone, *Similarity reductions of peakon equations: the $b$-family* (`arXiv:2201.00265v5`, `main.tex`), two typographical discrepancies were identified in the printed source and resolved with compiling Lean counterexamples and amended theorems.
 
 ### 1. Sign of the Reciprocal Term in Theorem 2.1
 
-- **Source location**: `main.tex`, Section 2, Theorem 2.1 (line 543, `arXiv:2201.00265v2`).
+- **Source location**: `main.tex`, Section 2, Theorem 2.1 (line 543, `arXiv:2201.00265v5`).
 - **Note**: Equation (2.1) (line 429) defines the integration constant $d$ via $(U - c)P + d = 0$, i.e., $U = c - d/P$ (used consistently throughout lines 443, 455, and 512, in the definitions of $F(P)$ and $F^*(P)$ in (2.4) and (2.9), and in Examples 2.2–2.4). In Theorem 2.1 (line 543), the parametric velocity formula is printed with a plus sign as $U(Z) = c + d/P(Z)$ alongside $F^*(P) = 1 - 2cd^{-1}P + eP^2 - \frac{2P^{b+1}}{d(b-1)}$ (2.9). Under the hodograph relation $dz = dZ / P(Z)$, setting $U(Z) = c + d/P(Z)$ violates both $(U - c)P + d = 0$ and the second-order profile equation $U_{zz} - U + P^b = 0$ (2.2).
 - **Counterexample and formalization**:
   - Counterexample (`Papers.arxiv_2201_00265.travellingWave_hodograph_printed_sign_counterexample` in [`TravellingWaveHodograph.lean`](Papers/arxiv_2201_00265/TravellingWaveHodograph.lean)): for $b = -1$, $c = 0$, $d = -4/3$, $e = -1/4$ on the open interval $(0, \pi)$ containing $Z_0 = \pi/2$ (with $z_0 = 0$), the explicit profile $P_{\mathrm{hod}}(Z) = \sin(Z/2)$ solves $(P_{\mathrm{hod}, Z})^2 = F^*(P_{\mathrm{hod}}) = \frac{1}{4}(1 - P_{\mathrm{hod}}^2)$ identically on $(0, \pi)$ with constructive unit-Wronskian positive Schrödinger wavefunctions $\psi_\pm$ and local inverse $Z(z)$ near $z_0 = 0$ satisfying all hypotheses of Theorem 2.1. The printed formula $\tilde{U}_{\mathrm{print}}(z) = c + d/\tilde{P}(z)$ gives $(\tilde{U}_{\mathrm{print}}(0) - c)\tilde{P}(0) + d = 2d = -\frac{8}{3} \ne 0$ and $\tilde{U}_{\mathrm{print}, zz}(0) - \tilde{U}_{\mathrm{print}}(0) + \tilde{P}(0)^{-1} = 2\tilde{P}(0)^{-1} \ne 0$, whereas $\tilde{U}_{\mathrm{rep}}(z) = c - d/\tilde{P}(z)$ satisfies both.
@@ -14,7 +16,7 @@ During formalization of Lucy E. Barnes and Andrew N. W. Hone, *Similarity reduct
 
 ### 2. Coefficient in the $a = 9$ Entry of Table 2
 
-- **Source location**: `main.tex`, Section 3, Example 3.4, Table 2 (line 1078, `arXiv:2201.00265v2`).
+- **Source location**: `main.tex`, Section 3, Example 3.4, Table 2 (line 1078, `arXiv:2201.00265v5`).
 - **Note**: In the $a = 9$ ($\beta = 12$) row for the Degasperis–Procesi rational similarity solution $P_9(Z)$ expressed in terms of $\zeta = 4(Z/3)^{3/4}$, the $\zeta^3$ term in the second denominator factor is printed as $-192000\,\zeta^3$ (`64\ze^6-960\ze^5+6000\ze^4-192000\ze^3+31500\ze^2-23940\ze+4725`). With $-192000\,\zeta^3$, the rescaled function $w_9(\zeta) = P_9 / (\zeta/4)^{1/3}$ does not satisfy the third Painlevé equation (1.20) for $(\alpha, \beta, \gamma, \delta) = (0, 12, 1, -1)$ (nor does it agree with the Bäcklund iteration from $a = 6$).
 - **Counterexample and formalization**:
   - Counterexample (`Papers.arxiv_2201_00265.dpAlgW9_printed_table2_counterexample` in [`DegasperisProcesiPainleve.lean`](Papers/arxiv_2201_00265/DegasperisProcesiPainleve.lean)): evaluating the printed $a = 9$ expression at $\zeta = 2$ yields a nonzero Painlevé III residual $\frac{34340930914384730732428800}{198710553909161717158027} \ne 0$.
@@ -25,14 +27,14 @@ During formalization of Lucy E. Barnes and Andrew N. W. Hone, *Similarity reduct
 - **Title**: *Similarity reductions of peakon equations: the $b$-family*
 - **Author(s)**: Lucy E. Barnes, Andrew N. W. Hone
 - **Copyright**: Copyright © 2022 Lucy E. Barnes, Andrew N. W. Hone (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.00265 (`arXiv:2201.00265v2`); DOI: https://doi.org/10.1134/S0040577922080104; arXiv nlin.SI (2022)
+- **Source**: https://arxiv.org/abs/2201.00265 (`arXiv:2201.00265v5`); DOI: https://doi.org/10.1134/S0040577922080104; arXiv nlin.SI (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 formalization of Lucy E. Barnes and Andrew N. W. Hone, *Similarity reductions of peakon equations: the $b$-family* (`arXiv:2201.00265v2`, `main.tex`). All definitions, propositions, lemmas, theorems, examples, and explicit algebraic solution tables across Sections 1–4 are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
+This directory contains a complete Lean 4 formalization of Lucy E. Barnes and Andrew N. W. Hone, *Similarity reductions of peakon equations: the $b$-family* (`arXiv:2201.00265v5`, `main.tex`). All definitions, propositions, lemmas, theorems, examples, and explicit algebraic solution tables across Sections 1–4 are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
 
 All declarations live inside `namespace Papers.arxiv_2201_00265` and are re-exported by [`Papers/arxiv_2201_00265.lean`](Papers/arxiv_2201_00265/).
 

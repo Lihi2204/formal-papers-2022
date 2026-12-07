@@ -1,7 +1,9 @@
-# On Zero-Sum Two Person Perfect Information Semi-Markov Games (`arXiv:2201.00179v1`)
+# On Zero-Sum Two Person Perfect Information Semi-Markov Games (`arXiv:2201.00179v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Sagnik Sinha and Kushal Guha Bakshi, *On Zero-Sum Two Person Perfect
-Information Semi-Markov Games* (`arXiv:2201.00179v1`, `main.tex`).
+Information Semi-Markov Games* (`arXiv:2201.00179v2`, `main.tex`).
 
 ## Source & Attribution
 
@@ -9,7 +11,7 @@ Information Semi-Markov Games* (`arXiv:2201.00179v1`, `main.tex`).
 - **Author(s)**: S. Sinha, K. G. Bakshi
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2201.00179 (`arXiv:2201.00179v1`); arXiv cs.GT (2022)
+- **Source**: https://arxiv.org/abs/2201.00179 (`arXiv:2201.00179v2`); arXiv cs.GT (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:
   https://creativecommons.org/publicdomain/zero/1.0/legalcode)
@@ -23,7 +25,7 @@ Information Semi-Markov Games* (`arXiv:2201.00179v1`, `main.tex`).
 ## Scope
 
 - **Scope**: Formalizes all definitions, strategy classes, algorithms, main theorems, and numerical
-  examples of `main.tex` (`arXiv:2201.00179v1`, Sections 1–5) inside
+  examples of `main.tex` (`arXiv:2201.00179v2`, Sections 1–5) inside
   namespace `Papers.arxiv_2201_00179`:
   - Section 2.1–2.2 (`FiniteSemiMarkovGame`, `AdmissibleTriplet`, `IsPerfectInformation`, strategy
     hierarchy $\Pi_1, \Pi_2, F_1, F_2, F_1^s, F_2^s, \xi_1, \xi_2, \xi_1^{sp}, \xi_2^{sp}$,
@@ -115,7 +117,7 @@ Information Semi-Markov Games* (`arXiv:2201.00179v1`, `main.tex`).
   both concrete examples (`isBehavioralOptimalPair_threeStateCounterexamplePISMG`,
   `isBehavioralOptimalPair_sectionFivePISMG`).
 - [Formalization Notes](#formalization-notes): Verified mathematical and typographical discrepancies in
-  `arXiv:2201.00179v1`.
+  `arXiv:2201.00179v2`.
 
 ## Verification
 
@@ -125,17 +127,17 @@ Verified under Lean `v4.36.0` (`warningAsError = true`, standard Lean axioms) vi
 
 ## Formalization Notes
 
-### Statement and Proof Discrepancies (`arXiv:2201.00179v1`)
+### Statement and Proof Discrepancies (`arXiv:2201.00179v2`)
 
 Formalization notes for Sagnik Sinha and Kushal Guha Bakshi, *On Zero-Sum Two Person Perfect
-Information Semi-Markov Games* (`arXiv:2201.00179v1`,
+Information Semi-Markov Games* (`arXiv:2201.00179v2`,
 `main.tex`). All discrepancies below are verified in Lean 4 on
 genuine canonical carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Separable Cesàro Formula and $2 \times 2$ Submatrix Claim (`main.tex`, lines 256 and 386)
 
 - **Source passage (`main.tex`, Section 3, proof of Theorem 1
-  , lines 256 and 386, `arXiv:2201.00179v1`)**:
+  , lines 256 and 386, `arXiv:2201.00179v2`)**:
   The unnumbered display formula at line 256 expresses the Cesàro limiting transition probabilities
   $q^*(t \mid s, f, g)$ for $t \in S_1$ as $q^*(t \mid s, f_{i.})$ depending only on Player I's
   stationary strategy $f_{i.}$, and $q^*(v \mid s, f, g)$ for $v \in S_2$ as $q^*(v \mid s, g_{.j})$
@@ -182,7 +184,7 @@ genuine canonical carriers under standard Lean axioms (`propext`, `Classical.cho
 ### 2. Unweighted Sum Step in Case 1 and Case 2 (`main.tex`, lines 308 and 368)
 
 - **Source passage (`main.tex`, Section 3, lines 308 and 368,
-  `arXiv:2201.00179v1`)**:
+  `arXiv:2201.00179v2`)**:
   In passing from equations (3.5)–(3.8) to (3.9)–(3.10) (Case 1) and from (3.15)–(3.18) to
   (3.19)–(3.20) (Case 2), the text uses $0 < q^*(s' \mid s, a) < 1$ to drop the unequal positive
   products $q^*(t \mid s, \cdot)\,q^*(v \mid s, \cdot)$ and conclude positivity of the unweighted
@@ -205,7 +207,7 @@ genuine canonical carriers under standard Lean axioms (`propext`, `Classical.cho
 ### 3. Section 5 Cesàro Matrices, Payoff Tables, and State-4 Optimal Strategy (`main.tex`, lines 441–506)
 
 - **Source passage (`main.tex`, Section 5, lines 441–506,
-  `arXiv:2201.00179v1`)**:
+  `arXiv:2201.00179v2`)**:
   For the 4-state PISMG example defined on lines 404–440, lines 441–466 display Cesàro limiting
   matrices $Q^*(f_k, g_l)$, lines 466–506 display the resulting undiscounted payoffs and $4 \times 4$
   payoff matrices $A^1, A^2, A^3, A^4$, and line 506 states the optimal pure semi-stationary
@@ -252,7 +254,7 @@ genuine canonical carriers under standard Lean axioms (`propext`, `Classical.cho
 ### 4. Positive Expected-Sojourn Regularity (`main.tex`, lines 165–166, 181–183, 189, 219)
 
 - **Source passage (`main.tex`, Section 2.1–2.2, lines 165–166,
-  181–183, 189, 219, `arXiv:2201.00179v1`)**:
+  181–183, 189, 219, `arXiv:2201.00179v2`)**:
   Conditional transition times $\tau_{ij}^{s s'}$ have probability distribution functions
   $P_{ij}^{s s'}$ on $[0, \infty)$ and expected sojourn time
   $\bar{\tau}(s, i, j) = \sum_{s' \in S} q(s' \mid s, i, j)\int_0^\infty t\,dP_{ij}^{s s'}(t)$,

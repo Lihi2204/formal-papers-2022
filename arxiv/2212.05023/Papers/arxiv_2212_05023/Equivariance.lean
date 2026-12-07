@@ -16,6 +16,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Convex.Hull
 public import Papers.arxiv_2212_05023.PoolingAndNet
 import Mathlib.Data.Matrix.Mul
 
@@ -23,26 +24,29 @@ import Mathlib.Data.Matrix.Mul
 # Geometric Input Features, End-to-End SE(3) Equivariance, Metrics, and Non-Vacuity
 
 Outer-product geometric input features (`subsec:features`, `appendix/proof.tex`), lossless 27-to-21
-symmetry compression, scalar geodesic and boundary-condition extensions, end-to-end
+symmetry compression, intrinsic polyhedral geodesic and boundary-condition extensions, end-to-end
 `SE(3)`-equivariance theorems (`prop:equivariance`, Proposition, Remark, Corollary of
-`appendix/proof.tex`), `SE(3)`-invariant evaluation metrics (`NMAE`, `ε`, `Δ^max`, `Δ^mean`), a
-concrete regular-tetrahedron joint witness (`tetraMesh`), and a compiling counterexample to the
-literal Sentence-1 gauge-rotation direction in `appendix/proof.tex:10`.
+`appendix/proof.tex`), `SE(3)`-invariant evaluation metrics (`NMAE`, `ε`, `Δ^max`, `Δ^mean`),
+concrete regular-tetrahedron (`tetraMesh`) and cylindrical (`cylinderMesh`) joint witnesses, and a
+compiling counterexample to the literal Sentence-1 gauge-rotation direction in
+`appendix/proof.tex:10`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05023».featMatSum`, `featMatAvg`, `compressedInputFeaturesAvg`,
-  `featMatSum_se3`, `featMatAvg_se3`, `extendedInputFeatures_se3`: local outer-product matrix
-  descriptors, symmetry compression, and `SE(3)` equivariance.
-- `Papers.«arxiv-2212.05023».wrapWithGauge`, `proposition_se3_equivariance_rotatedGauge`,
+- `Papers.arxiv_2212_05023.featMatSum`, `featMatAvg`, `compressedInputFeaturesAvg`,
+  `surfaceGeodesicDist`, `surfaceGeodesicDist_se3`, `featMatSum_se3`, `featMatAvg_se3`,
+  `extendedInputFeatures_se3`: local outer-product matrix descriptors, symmetry compression,
+  intrinsic geodesic distance, and `SE(3)` equivariance.
+- `Papers.arxiv_2212_05023.wrapWithGauge`, `proposition_se3_equivariance_rotatedGauge`,
   `remark_gauge_independence`, `meshNet_se3_equivariance_arbitraryGauge`,
   `corollary_gemGCN_se3_equivariant`: Proposition, Remark, and Corollary of `appendix/proof.tex`
   and `prop:equivariance`.
-- `Papers.«arxiv-2212.05023».approxError`, `nmae`, `maxError`, `meanError`: quantitative WSS
+- `Papers.arxiv_2212_05023.approxError`, `nmae`, `maxError`, `meanError`: quantitative WSS
   evaluation metrics and their `SE(3)` invariance.
-- `Papers.«arxiv-2212.05023».tetraMesh`, `tetraMesh_equivariance_witness`: non-degenerate 3D
-  surface mesh witness jointly satisfying all end-to-end equivariance hypotheses.
-- `Papers.«arxiv-2212.05023».erratum_reversed_gauge_not_equivariant`: counterexample to the
+- `Papers.arxiv_2212_05023.tetraMesh`, `tetraMesh_equivariance_witness`, `cylinderMesh`,
+  `cylinderMesh_extended_equivariance_witness`: non-degenerate 3D surface mesh witnesses jointly
+  satisfying all end-to-end equivariance hypotheses.
+- `Papers.arxiv_2212_05023.erratum_reversed_gauge_not_equivariant`: counterexample to the
   literal `e3 ↦ n_p` gauge convention in `appendix/proof.tex:10`.
 
 ## Source correspondence
@@ -92,27 +96,27 @@ def featMatAvg {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p : V) :
   ((1 : ℝ) / ((ballNbr M r p).card : ℝ)) • featMatSum M r p
 
 theorem featMatSum_def {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p : V) :
-    featMatSum M r p = ![featMat1Sum M r p, featMat2Sum M r p, featMat3Sum M r p] := by
-  rw [featMatSum]
+    featMatSum M r p = ![featMat1Sum M r p, featMat2Sum M r p, featMat3Sum M r p] :=
+  (by rw [featMatSum] : featMatSum M r p = _)
 
 @[simp]
 theorem featMatSum_zero {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p : V) :
     featMatSum M r p 0 = featMat1Sum M r p := by
-  rw [featMatSum_def]; rfl
+  rw [featMatSum_def M r p]; rfl
 
 @[simp]
 theorem featMatSum_one {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p : V) :
     featMatSum M r p 1 = featMat2Sum M r p := by
-  rw [featMatSum_def]; rfl
+  rw [featMatSum_def M r p]; rfl
 
 @[simp]
 theorem featMatSum_two {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p : V) :
     featMatSum M r p 2 = featMat3Sum M r p := by
-  rw [featMatSum_def]; rfl
+  rw [featMatSum_def M r p]; rfl
 
 theorem featMatAvg_def {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p : V) :
-    featMatAvg M r p = ((1 : ℝ) / ((ballNbr M r p).card : ℝ)) • featMatSum M r p := by
-  rw [featMatAvg]
+    featMatAvg M r p = ((1 : ℝ) / ((ballNbr M r p).card : ℝ)) • featMatSum M r p :=
+  (by rw [featMatAvg] : featMatAvg M r p = _)
 
 private lemma vecMulVec_self_isSymm (v : Fin 3 → ℝ) :
     (Matrix.vecMulVec v v).IsSymm := by
@@ -203,26 +207,173 @@ theorem featMatAvg_se3 {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V) (
     congrFun (featMatSum_se3 g M r) p, vertexRepAct_apply, extendToSE3_apply,
     ← map_smul, ← featMatAvg_def]
 
+/-- Euclidean polygonal arc length of a finite point chain in `ℝ³`. -/
+def polyPathLength : List Euc3 → ℝ
+  | [] => 0
+  | [_] => 0
+  | a :: b :: rest => dist a b + polyPathLength (b :: rest)
+
+/-- Recursive predicate asserting that each consecutive segment of a polygonal curve lies in a
+common embedded triangular face `convexHull ℝ (M.pos '' (t : Set V))` of `M`. -/
+def IsPolySurfaceChain {V : Type*} [Fintype V] (M : SurfaceMesh3D V) : List Euc3 → Prop
+  | [] => True
+  | [_] => True
+  | a :: b :: rest =>
+      (∃ t ∈ M.faces, a ∈ convexHull ℝ (M.pos '' (t : Set V)) ∧
+        b ∈ convexHull ℝ (M.pos '' (t : Set V))) ∧
+      IsPolySurfaceChain M (b :: rest)
+
+private lemma polyPathLength_nonneg : ∀ pts : List Euc3, 0 ≤ polyPathLength pts
+  | [] => le_rfl
+  | [_] => le_rfl
+  | _ :: b :: rest => add_nonneg dist_nonneg (polyPathLength_nonneg (b :: rest))
+
+private lemma dist_le_polyPathLength : ∀ (pts : List Euc3) {a b : Euc3},
+    pts.head? = some a → pts.getLast? = some b → dist a b ≤ polyPathLength pts
+  | [], _, _, hhead, _ => by simp at hhead
+  | [x], a, b, hhead, hlast => by
+      simp only [List.head?_cons, Option.some.injEq] at hhead
+      simp only [List.getLast?_singleton, Option.some.injEq] at hlast
+      subst hhead hlast
+      simp [polyPathLength]
+  | x :: y :: rest, a, b, hhead, hlast => by
+      simp only [List.head?_cons, Option.some.injEq] at hhead
+      subst hhead
+      have hlast' : (y :: rest).getLast? = some b := by
+        simpa [List.getLast?_cons_cons] using hlast
+      have ih := dist_le_polyPathLength (y :: rest) rfl hlast'
+      calc
+        dist x b ≤ dist x y + dist y b := dist_triangle x y b
+        _ ≤ dist x y + polyPathLength (y :: rest) := add_le_add le_rfl ih
+        _ = polyPathLength (x :: y :: rest) := rfl
+
+private lemma polyPathLength_map_se3 (g : SE3) :
+    ∀ pts : List Euc3, polyPathLength (pts.map g.1) = polyPathLength pts
+  | [] => rfl
+  | [_] => rfl
+  | a :: b :: rest => by
+      have ih := polyPathLength_map_se3 g (b :: rest)
+      simp only [List.map_cons] at ih
+      simp only [List.map_cons, polyPathLength, dist_se3, ih]
+
+private lemma se3_mem_convexHull (g : SE3) {S : Set Euc3} {x : Euc3}
+    (hx : x ∈ convexHull ℝ S) : g.1 x ∈ convexHull ℝ (g.1 '' S) := by
+  have hsub : S ⊆ g.1 ⁻¹' convexHull ℝ (g.1 '' S) := fun y hy ↦
+    subset_convexHull ℝ (g.1 '' S) ⟨y, hy, rfl⟩
+  have hconv : Convex ℝ (g.1 ⁻¹' convexHull ℝ (g.1 '' S)) := by
+    intro u hu v hv a b ha hb hab
+    change g.1 (a • u + b • v) ∈ convexHull ℝ (g.1 '' S)
+    have hlin : g.1 (a • u + b • v) = a • g.1 u + b • g.1 v := by
+      simp only [se3_apply_eq, so3Act_add, so3Act_smul]
+      have hts : se3Trans g = a • se3Trans g + b • se3Trans g := by
+        rw [← add_smul, hab, one_smul]
+      conv_lhs => rw [hts]
+      module
+    rw [hlin]
+    exact (convex_convexHull ℝ (g.1 '' S)) hu hv ha hb hab
+  exact convexHull_min hsub hconv hx
+
+private lemma isPolySurfaceChain_map_se3 {V : Type*} [Fintype V] (g : SE3)
+    (M : SurfaceMesh3D V) :
+    ∀ pts : List Euc3, IsPolySurfaceChain M pts →
+      IsPolySurfaceChain (se3ActMesh g M) (pts.map g.1)
+  | [], _ => trivial
+  | [_], _ => trivial
+  | a :: b :: rest, ⟨⟨t, ht, ha, hb⟩, hrest⟩ => by
+      refine ⟨⟨t, ?_, ?_, ?_⟩, isPolySurfaceChain_map_se3 g M (b :: rest) hrest⟩
+      · simpa only [se3ActMesh_faces] using ht
+      · simpa only [se3ActMesh_pos, Set.image_image] using se3_mem_convexHull g ha
+      · simpa only [se3ActMesh_pos, Set.image_image] using se3_mem_convexHull g hb
+
+private lemma se3ActMesh_inv_cancel {V : Type*} [Fintype V] (g : SE3)
+    (M : SurfaceMesh3D V) : se3ActMesh g⁻¹ (se3ActMesh g M) = M := by
+  rw [← se3ActMesh_mul, inv_mul_cancel, se3ActMesh_one]
+
+/-- Intrinsic shortest geodesic distance on the triangulated polyhedral surface `M` from the
+inflow vertex subset `inlet ⊆ V` to vertex `p : V` (`subsec:features`, `content/method.tex:105`),
+defined as the infimum of Euclidean arc lengths of piecewise-linear paths lying in the embedded
+triangular faces of `M`. -/
+def surfaceGeodesicDist {V : Type*} [Fintype V] (M : SurfaceMesh3D V)
+    (inlet : Set V) (p : V) : ℝ :=
+  sInf { L : ℝ | ∃ (q : V) (_ : q ∈ inlet) (pts : List Euc3),
+    pts.head? = some (M.pos q) ∧
+    pts.getLast? = some (M.pos p) ∧
+    IsPolySurfaceChain M pts ∧
+    polyPathLength pts = L }
+
+private lemma surfaceGeodesicDist_set_eq_se3 {V : Type*} [Fintype V] (g : SE3)
+    (M : SurfaceMesh3D V) (inlet : Set V) (p : V) :
+    { L : ℝ | ∃ (q : V) (_ : q ∈ inlet) (pts : List Euc3),
+        pts.head? = some ((se3ActMesh g M).pos q) ∧
+        pts.getLast? = some ((se3ActMesh g M).pos p) ∧
+        IsPolySurfaceChain (se3ActMesh g M) pts ∧
+        polyPathLength pts = L } =
+      { L : ℝ | ∃ (q : V) (_ : q ∈ inlet) (pts : List Euc3),
+        pts.head? = some (M.pos q) ∧
+        pts.getLast? = some (M.pos p) ∧
+        IsPolySurfaceChain M pts ∧
+        polyPathLength pts = L } := by
+  ext L
+  constructor
+  · rintro ⟨q, hq, pts, hhead, hlast, hchain, rfl⟩
+    refine ⟨q, hq, pts.map g⁻¹.1, ?_, ?_, ?_, polyPathLength_map_se3 g⁻¹ pts⟩
+    · rw [List.head?_map, hhead]
+      simp [se3ActMesh_pos]
+    · rw [List.getLast?_map, hlast]
+      simp [se3ActMesh_pos]
+    · simpa [se3ActMesh_inv_cancel] using isPolySurfaceChain_map_se3 g⁻¹ (se3ActMesh g M) pts hchain
+  · rintro ⟨q, hq, pts, hhead, hlast, hchain, rfl⟩
+    refine ⟨q, hq, pts.map g.1, ?_, ?_, isPolySurfaceChain_map_se3 g M pts hchain,
+      polyPathLength_map_se3 g pts⟩
+    · rw [List.head?_map, hhead]
+      simp [se3ActMesh_pos]
+    · rw [List.getLast?_map, hlast]
+      simp [se3ActMesh_pos]
+
+/-- Intrinsic polyhedral geodesic distance to the inlet is strictly `SE(3)`-invariant. -/
+theorem surfaceGeodesicDist_se3 {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V)
+    (inlet : Set V) (p : V) :
+    surfaceGeodesicDist (se3ActMesh g M) inlet p = surfaceGeodesicDist M inlet p := by
+  simp only [surfaceGeodesicDist, surfaceGeodesicDist_set_eq_se3 g M inlet p]
+
+theorem surfaceGeodesicDist_nonneg {V : Type*} [Fintype V] (M : SurfaceMesh3D V)
+    (inlet : Set V) (p : V) : 0 ≤ surfaceGeodesicDist M inlet p := by
+  apply Real.sInf_nonneg
+  rintro L ⟨_, _, pts, _, _, _, rfl⟩
+  exact polyPathLength_nonneg pts
+
+theorem surfaceGeodesicDist_eq_zero_of_mem {V : Type*} [Fintype V] (M : SurfaceMesh3D V)
+    {inlet : Set V} {p : V} (hp : p ∈ inlet) :
+    surfaceGeodesicDist M inlet p = 0 := by
+  apply le_antisymm _ (surfaceGeodesicDist_nonneg M inlet p)
+  apply csInf_le
+  · refine ⟨0, ?_⟩
+    rintro L ⟨_, _, pts, _, _, _, rfl⟩
+    exact polyPathLength_nonneg pts
+  · exact ⟨p, hp, [M.pos p], rfl, rfl, trivial, rfl⟩
+
 /-- Representation extending 27D geometric matrix features with invariant scalar geodesic distance
 and global boundary-condition parameter (`subsec:features`). -/
 def extendedFeaturesRep :
     Representation ℝ SO3 ((Fin 3 → Matrix (Fin 3) (Fin 3) ℝ) × (ℝ × ℝ)) :=
   prodRep so3Mat3TupleRep (prodRep (trivialScalarRep SO3) (trivialScalarRep SO3))
 
-/-- Extended per-vertex input features combining geometric outer-product averages with scalar
-geodesic distance to the inlet and global boundary condition parameter `bc`. -/
+/-- Extended per-vertex input features combining geometric outer-product averages with the
+intrinsic surface geodesic distance to the inflow surface `inlet` and global boundary condition
+parameter `bc` (`subsec:features`). -/
 def extendedInputFeatures {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ)
-    (geo : V → ℝ) (bc : ℝ) (p : V) :
+    (inlet : Set V) (bc : ℝ) (p : V) :
     (Fin 3 → Matrix (Fin 3) (Fin 3) ℝ) × (ℝ × ℝ) :=
-  (featMatAvg M r p, (geo p, bc))
+  (featMatAvg M r p, (surfaceGeodesicDist M inlet p, bc))
 
 theorem extendedInputFeatures_se3 {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V)
-    (r : ℝ) (geo geo' : V → ℝ) (hgeo : geo' = geo) (bc : ℝ) :
-    extendedInputFeatures (se3ActMesh g M) r geo' bc =
+    (r : ℝ) (inlet : Set V) (bc : ℝ) :
+    extendedInputFeatures (se3ActMesh g M) r inlet bc =
       vertexRepAct (extendToSE3 extendedFeaturesRep) (fun _ ↦ g)
-        (extendedInputFeatures M r geo bc) := by
+        (extendedInputFeatures M r inlet bc) := by
   funext p
   have havg := congrFun (featMatAvg_se3 g M r) p
+  have hgeo := surfaceGeodesicDist_se3 g M inlet p
   simp only [extendedInputFeatures, vertexRepAct_apply, extendToSE3_apply, extendedFeaturesRep,
     prodRep_apply, trivialScalarRep_apply] at havg ⊢
   rw [havg, hgeo]
@@ -269,11 +420,11 @@ theorem proposition_se3_equivariance_rotatedGauge {V W_in W_out : Type*} [Fintyp
     rw [vertexRepAct_mul]
     congr 1
     funext p
-    simp [rotateGauge_toLocal, mul_assoc]
+    simp only [rotateGauge_toLocal (M := M), mul_assoc, inv_mul_cancel, mul_one]
   rw [hin]
   congr 1
   funext p
-  simp [rotateGauge_toLocal, _root_.mul_inv_rev]
+  simp only [rotateGauge_toLocal (M := M), _root_.mul_inv_rev, inv_inv]
 
 /-- Specialization of the Proposition (`appendix/proof.tex`) to any multi-scale `MeshNet`. -/
 theorem meshNet_se3_equivariance_rotatedGauge {V : Type u} [Fintype V]
@@ -346,7 +497,7 @@ theorem meshNet_se3_equivariance_arbitraryGauge {V : Type u} [Fintype V]
         (vertexRepAct (extendToSE3 ρ_in) (fun _ ↦ g) f) := by
   have hind := remark_gauge_independence ρ_in ρ_out (net.eval (se3ActMesh g M) (pt.P_se3 hM g))
     (fun w₀ h₀ f₀ ↦ net.eval_gaugeAction (se3ActMesh g M) (pt.P_se3 hM g) w₀ h₀ f₀)
-    (rotateGauge g w) w'
+    (rotateGauge g w) ⟨w'.toLocal, w'.map_normal⟩
   rw [congrFun hind (vertexRepAct (extendToSE3 ρ_in) (fun _ ↦ g) f)]
   exact meshNet_se3_equivariance_rotatedGauge net M hM w g f
 
@@ -365,7 +516,8 @@ theorem corollary_gemGCN_se3_equivariant {V : Type u} [Fintype V]
       vertexRepAct (extendToSE3 ρ_out) (fun _ ↦ g)
         (wrapWithGauge so3Mat3TupleRep ρ_out (net.eval M hM w) w.toLocal (featMatSum M r)) := by
   rw [featMatSum_se3]
-  exact (meshNet_se3_equivariance_arbitraryGauge net M hM w g w' (featMatSum M r)).symm
+  exact (meshNet_se3_equivariance_arbitraryGauge net M hM w g
+    ⟨w'.toLocal, w'.map_normal⟩ (featMatSum M r)).symm
 
 /-- End-to-end `SE(3)` equivariance with the neighborhood-averaged geometric input features
 `featMatAvg` (`subsec:features`, `prop:equivariance`). -/
@@ -381,7 +533,8 @@ theorem corollary_gemGCN_avg_se3_equivariant {V : Type u} [Fintype V]
       vertexRepAct (extendToSE3 ρ_out) (fun _ ↦ g)
         (wrapWithGauge so3Mat3TupleRep ρ_out (net.eval M hM w) w.toLocal (featMatAvg M r)) := by
   rw [featMatAvg_se3]
-  exact (meshNet_se3_equivariance_arbitraryGauge net M hM w g w' (featMatAvg M r)).symm
+  exact (meshNet_se3_equivariance_arbitraryGauge net M hM w g
+    ⟨w'.toLocal, w'.map_normal⟩ (featMatAvg M r)).symm
 
 /-- End-to-end `SE(3)` equivariance with geometric features extended by scalar geodesic distance
 and boundary condition (`subsec:features`, `prop:equivariance`), outputting transient pulsatile
@@ -390,17 +543,17 @@ theorem corollary_gemGCN_extended_se3_equivariant {V : Type u} [Fintype V]
     {P : SurfaceMesh3D V → Prop} {pt : MeshTransport V P} (T : ℕ)
     (net : MeshNet pt (restrictSO2 extendedFeaturesRep) (restrictSO2 (timeSeriesVecRep T)))
     (M : SurfaceMesh3D V) (hM : P M) (w : MeshGauge M) (r : ℝ)
-    (geo geo' : V → ℝ) (hgeo : geo' = geo) (bc : ℝ)
+    (inlet : Set V) (bc : ℝ)
     (g : SE3) (w' : MeshGauge (se3ActMesh g M)) :
     wrapWithGauge extendedFeaturesRep (timeSeriesVecRep T)
         (net.eval (se3ActMesh g M) (pt.P_se3 hM g) w') w'.toLocal
-        (extendedInputFeatures (se3ActMesh g M) r geo' bc) =
+        (extendedInputFeatures (se3ActMesh g M) r inlet bc) =
       vertexRepAct (extendToSE3 (timeSeriesVecRep T)) (fun _ ↦ g)
         (wrapWithGauge extendedFeaturesRep (timeSeriesVecRep T) (net.eval M hM w) w.toLocal
-          (extendedInputFeatures M r geo bc)) := by
-  rw [extendedInputFeatures_se3 g M r geo geo' hgeo bc]
-  exact (meshNet_se3_equivariance_arbitraryGauge net M hM w g w'
-    (extendedInputFeatures M r geo bc)).symm
+          (extendedInputFeatures M r inlet bc)) := by
+  rw [extendedInputFeatures_se3 g M r inlet bc]
+  exact (meshNet_se3_equivariance_arbitraryGauge net M hM w g
+    ⟨w'.toLocal, w'.map_normal⟩ (extendedInputFeatures M r inlet bc)).symm
 
 /-- Vertex-wise Euclidean prediction error `Δ_p = ‖f^{out}(p) - l(p)‖₂`
 (`Quantitative evaluation`). -/
@@ -513,6 +666,31 @@ theorem tetraMesh_pos_injective : Function.Injective tetraMesh.pos := by
     | rfl
     | (simp [tetraMesh, tetraCoord] at h0 h1 h2; linarith)
 
+theorem tetraMesh_geodesicDist_pos :
+    0 < surfaceGeodesicDist tetraMesh {0} 1 := by
+  have hmem : polyPathLength [tetraMesh.pos 0, tetraMesh.pos 1] ∈
+      { L : ℝ | ∃ (q : Fin 4) (_ : q ∈ ({0} : Set (Fin 4))) (pts : List Euc3),
+        pts.head? = some (tetraMesh.pos q) ∧
+        pts.getLast? = some (tetraMesh.pos 1) ∧
+        IsPolySurfaceChain tetraMesh pts ∧
+        polyPathLength pts = L } := by
+    refine ⟨0, Set.mem_singleton 0, [tetraMesh.pos 0, tetraMesh.pos 1], rfl, rfl,
+      ⟨?_, trivial⟩, rfl⟩
+    refine ⟨{0, 1, 2}, ?_, subset_convexHull ℝ _ ⟨0, by simp, rfl⟩,
+      subset_convexHull ℝ _ ⟨1, by simp, rfl⟩⟩
+    simp [tetraMesh, tetraFaces]
+  have hlb : dist (tetraMesh.pos 0) (tetraMesh.pos 1) ≤
+      surfaceGeodesicDist tetraMesh {0} 1 := by
+    apply le_csInf ⟨_, hmem⟩
+    rintro L ⟨q, hq, pts, hhead, hlast, _, rfl⟩
+    rcases Set.mem_singleton_iff.mp hq with rfl
+    exact dist_le_polyPathLength pts hhead hlast
+  have hpos : 0 < dist (tetraMesh.pos 0) (tetraMesh.pos 1) :=
+    dist_pos.mpr (fun h ↦ by
+      have : (0 : Fin 4) = 1 := tetraMesh_pos_injective h
+      exact absurd this (by decide))
+  exact lt_of_lt_of_le hpos hlb
+
 private def projToTangentLin : (Fin 3 → Matrix (Fin 3) (Fin 3) ℝ) →ₗ[ℝ] Euc2 where
   toFun m := WithLp.toLp 2 ![m 2 0 2, m 2 1 2]
   map_add' m₁ m₂ := by ext i; fin_cases i <;> simp
@@ -568,9 +746,11 @@ with non-antipodal normals and injective vertex positions. -/
 noncomputable def normalRotDistinctTransport (V : Type*) [Fintype V] :
     MeshTransport V NoAntipodalDistinctPos where
   P_se3 hM g := noAntipodalDistinctPos_se3 g hM
-  pt hM w p q := (normalRotTransport V).pt hM.1 w p q
-  pt_gaugeAction hM w h p q := (normalRotTransport V).pt_gaugeAction hM.1 w h p q
-  pt_se3 hM g hMg w p q := (normalRotTransport V).pt_se3 hM.1 g hMg.1 w p q
+  pt hM w p q := (normalRotTransport V).pt hM.1.nonAntipodalConnected w p q
+  pt_gaugeAction hM w h p q :=
+    (normalRotTransport V).pt_gaugeAction hM.1.nonAntipodalConnected w h p q
+  pt_se3 hM g hMg w p q :=
+    (normalRotTransport V).pt_se3 hM.1.nonAntipodalConnected g hMg.1.nonAntipodalConnected w p q
 
 theorem tetraMesh_noAntipodalDistinctPos : NoAntipodalDistinctPos tetraMesh :=
   ⟨tetraMesh_noAntipodal, tetraMesh_pos_injective⟩
@@ -626,6 +806,87 @@ theorem tetraMesh_equivariance_witness :
   refine ⟨net, w, fun g w' ↦ ?_⟩
   exact corollary_gemGCN_se3_equivariant net tetraMesh tetraMesh_noAntipodalDistinctPos w 3 g w'
 
+private def cylCoord (p : Fin 4) : Euc3 :=
+  ![WithLp.toLp 2 ![1, 0, 0], WithLp.toLp 2 ![0, 1, 0],
+    WithLp.toLp 2 ![-1, 0, 0], WithLp.toLp 2 ![0, -1, 0]] p
+
+private lemma norm_cylCoord (p : Fin 4) : ‖cylCoord p‖ = 1 := by
+  fin_cases p <;>
+    simp [cylCoord, EuclideanSpace.norm_eq, Fin.sum_univ_three]
+
+/-- Symmetric cylindrical cross-section mesh (`Fin 4`) having diametrically opposite vertex
+normals (`cylinderMesh.normal 2 = -cylinderMesh.normal 0`) yet satisfying
+`NonAntipodalConnected`. -/
+noncomputable def cylinderMesh : SurfaceMesh3D (Fin 4) where
+  pos := cylCoord
+  faces := {{0, 1, 2}, {0, 2, 3}}
+  faces_card t ht := by
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+    rcases ht with rfl | rfl <;> decide
+  normal := cylCoord
+  normal_unit := norm_cylCoord
+
+theorem cylinderMesh_not_noAntipodal : ¬ NoAntipodalNormals cylinderMesh := by
+  intro h
+  rw [noAntipodalNormals_iff] at h
+  apply h 0 2
+  ext i
+  fin_cases i <;> simp [cylinderMesh, cylCoord]
+
+theorem cylinderMesh_nonAntipodalConnected : NonAntipodalConnected cylinderMesh := by
+  apply nonAntipodalConnected_of_intermediate
+  have hne : ∀ a b : Fin 4,
+      (cylinderMesh.normal a 0 + cylinderMesh.normal b 0 ≠ 0 ∨
+        cylinderMesh.normal a 1 + cylinderMesh.normal b 1 ≠ 0) →
+      cylinderMesh.normal a + cylinderMesh.normal b ≠ 0 := fun a b h hzero ↦ by
+    rcases h with h | h
+    · exact h (congrArg (fun v : Euc3 ↦ v 0) hzero)
+    · exact h (congrArg (fun v : Euc3 ↦ v 1) hzero)
+  intro p q
+  fin_cases p <;> fin_cases q <;> dsimp
+  all_goals
+    solve
+    | (left; apply hne; simp [cylinderMesh, cylCoord])
+    | (right; refine ⟨1, hne _ _ ?_, hne _ _ ?_⟩ <;> simp [cylinderMesh, cylCoord])
+    | (right; refine ⟨0, hne _ _ ?_, hne _ _ ?_⟩ <;> simp [cylinderMesh, cylCoord])
+
+/-- Cylindrical-mesh non-vacuity witness: `normalRotTransport` and `extendedInputFeatures`
+yield end-to-end `SE(3)` equivariance on `cylinderMesh` despite diametrically opposite
+normals. -/
+theorem cylinderMesh_extended_equivariance_witness :
+    ∃ (net : MeshNet (normalRotTransport (Fin 4))
+        (restrictSO2 extendedFeaturesRep) (restrictSO2 (timeSeriesVecRep 1)))
+      (w : MeshGauge cylinderMesh),
+      ∀ (g : SE3) (w' : MeshGauge (se3ActMesh g cylinderMesh)),
+        wrapWithGauge extendedFeaturesRep (timeSeriesVecRep 1)
+            (net.eval (se3ActMesh g cylinderMesh)
+              ((normalRotTransport (Fin 4)).P_se3 cylinderMesh_nonAntipodalConnected g) w')
+            w'.toLocal (extendedInputFeatures (se3ActMesh g cylinderMesh) 2 {0} 1) =
+          vertexRepAct (extendToSE3 (timeSeriesVecRep 1)) (fun _ ↦ g)
+            (wrapWithGauge extendedFeaturesRep (timeSeriesVecRep 1)
+              (net.eval cylinderMesh cylinderMesh_nonAntipodalConnected w) w.toLocal
+              (extendedInputFeatures cylinderMesh 2 {0} 1)) := by
+  let layerIn : MeshNet (normalRotTransport (Fin 4))
+      (restrictSO2 extendedFeaturesRep) so2StdRep :=
+    MeshNet.pointwise (fun x ↦ projToTangentLin x.1) (fun h x ↦ by
+      rw [so2StdRep_apply]
+      simpa [restrictSO2_apply, extendedFeaturesRep, prodRep_apply] using
+        projToTangent_equiv h x.1)
+  let layerGem : MeshNet (normalRotTransport (Fin 4)) so2StdRep so2StdRep :=
+    MeshNet.gemConv 2 gemKernelVectorOuterProd id (fun _ _ ↦ rfl)
+  let layerOut : MeshNet (normalRotTransport (Fin 4))
+      so2StdRep (restrictSO2 (timeSeriesVecRep 1)) :=
+    MeshNet.pointwise (fun v _ ↦ liftTangentToEuc3 v) (fun h v ↦ by
+      ext t i
+      rw [so2StdRep_apply]
+      have hl := congrArg (fun z : Euc3 ↦ z i) (liftTangent_equiv h v)
+      simpa [restrictSO2_apply, timeSeriesVecRep_apply] using hl)
+  let net := layerOut.comp (layerGem.comp layerIn)
+  obtain ⟨w⟩ := nonempty_meshGauge cylinderMesh
+  refine ⟨net, w, fun g w' ↦ ?_⟩
+  exact corollary_gemGCN_extended_se3_equivariant 1 net cylinderMesh
+    cylinderMesh_nonAntipodalConnected w 2 {0} 1 g w'
+
 /-- Counterexample to the literal Sentence-1 gauge-rotation convention in `appendix/proof.tex:10`:
 if `w_{M, p} ∈ SO(3)` is chosen so that `w_{M, p} e₃ = n_p` (mapping the global z-axis to the
 vertex normal) and rotates as `w_{gM, p} = r w_{M, p}` (`e₃ ↦ r n_p`), then substituting `w_M` into
@@ -641,10 +902,11 @@ theorem erratum_reversed_gauge_not_equivariant :
       (∀ p : Fin 1, so3Act (w'_rev p) e3 = (se3ActMesh g M).normal p) ∧
       ∀ (wM : MeshGauge M) (wgM : MeshGauge (se3ActMesh g M)),
         vertexRepAct (extendToSE3 so3StdRep) (fun _ ↦ g)
-            (wrapWithGauge so3StdRep so3StdRep (net.eval M hM wM) w_rev f) ≠
+            (wrapWithGauge so3StdRep so3StdRep
+              (net.eval M hM.nonAntipodalConnected wM) w_rev f) ≠
           wrapWithGauge so3StdRep so3StdRep
             (net.eval (se3ActMesh g M)
-              ((normalRotTransport (Fin 1)).P_se3 hM g) wgM) w'_rev
+              ((normalRotTransport (Fin 1)).P_se3 hM.nonAntipodalConnected g) wgM) w'_rev
             (vertexRepAct (extendToSE3 so3StdRep) (fun _ ↦ g) f) := by
   let M : SurfaceMesh3D (Fin 1) :=
     { pos := fun _ ↦ 0

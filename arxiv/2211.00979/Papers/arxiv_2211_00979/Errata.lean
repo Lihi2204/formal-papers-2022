@@ -89,7 +89,7 @@ open LieAlgebra.SpecialLinear
 /-- **Counterexample to Corollary 2.3 (`main.tex` line 493)**:
 for `g = sl (Fin 2) ℂ` and `V = TauCeti.Sl2Std ℂ 1` with `B₁ = sl2StandardBasis ℂ` and
 `B₂ = 2 • B₁` (`D = diag(1, 2, 2, 2)`), `z = (2, -1, 0, 0)` lies in
-`def2_1_projectiveSpectrum g V B₂` but not `(· ᵥ* D) '' def2_1_projectiveSpectrum g V B₁`. -/
+`projectiveSpectrum g V B₂` but not `(· ᵥ* D) '' projectiveSpectrum g V B₁`. -/
 theorem errata_cor2_3_counterexample :
     let g := SpecialLinear.sl (Fin 2) ℂ; let V := TauCeti.Sl2Std ℂ 1
     let B₁ := sl2StandardBasis ℂ
@@ -97,15 +97,15 @@ theorem errata_cor2_3_counterexample :
     let P : Matrix (Fin 3) (Fin 3) ℂ := (2 : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ)
     let D : Matrix (Option (Fin 3)) (Option (Fin 3)) ℂ := Matrix.charPolyBlockMatrix P
     IsSimple ℂ g ∧ (∀ i, B₂ i = ∑ j, P i j • B₁ j) ∧
-      def2_1_projectiveSpectrum g V B₂ ≠
-        (fun w ↦ Matrix.vecMul w D) '' def2_1_projectiveSpectrum g V B₁ := by
+      projectiveSpectrum g V B₂ ≠
+        (fun w ↦ Matrix.vecMul w D) '' projectiveSpectrum g V B₁ := by
   intro g V B₁ B₂ P D
   have hP : ∀ i, B₂ i = ∑ j, P i j • B₁ j := fun i ↦ by
     rw [show B₂ i = (2 : ℂ) • B₁ i from by simp [B₂, Module.Basis.unitsSMul_apply]]
     simp [P, Matrix.one_apply, smul_eq_mul]
   refine ⟨isSimple_sl_fin_two ℂ, hP, ?_⟩
   let z : Option (Fin 3) → ℂ := fun x ↦ match x with | none => 2 | some 0 => -1 | some _ => 0
-  have hz_mem : z ∈ def2_1_projectiveSpectrum g V B₂ := by
+  have hz_mem : z ∈ projectiveSpectrum g V B₂ := by
     rw [mem_def2_1_projectiveSpectrum_iff_det, LinearMap.det_eq_zero_iff_ker_ne_bot,
       Submodule.ne_bot_iff]
     refine ⟨TauCeti.Sl2Std.basis ℂ 1 0, LinearMap.mem_ker.mpr ?_,
@@ -116,7 +116,7 @@ theorem errata_cor2_3_counterexample :
         ⁅(2 : ℂ) • sl2StandardBasis ℂ 0, TauCeti.Sl2Std.basis ℂ 1 0⁆ = 0
     rw [smul_lie, sl2StandardBasis_zero, ← TauCeti.slFinTwoBasis_two,
       TauCeti.Sl2Std.lie_slFinTwoBasis_two, TauCeti.Sl2Std.diag_basis]; simp [sub_self]
-  have hz_not_mem : z ∉ (fun w ↦ Matrix.vecMul w D) '' def2_1_projectiveSpectrum g V B₁ := by
+  have hz_not_mem : z ∉ (fun w ↦ Matrix.vecMul w D) '' projectiveSpectrum g V B₁ := by
     rintro ⟨w, hw, hwD⟩
     have hw_none : w none = 2 := by
       simpa [D, Matrix.vecMul_charPolyBlockMatrix_none, z] using congrFun hwD none
@@ -167,13 +167,13 @@ private lemma eval_sum_basis_repr {g V : Type*} [LieRing g] [LieAlgebra ℂ g] [
 
 /-- **Counterexample to Theorem 2.4 (`main.tex` lines 501–522)**:
 for `g = sl (Fin 3) ℂ` acting on `Fin 3 → ℂ` with `B = Module.finBasis ℂ g` and outer
-automorphism `τ(X) = -Xᵀ`, `def2_1_charPoly g (Fin 3 → ℂ) (B.map τ.toLinearEquiv) ≠
-def2_1_charPoly g (Fin 3 → ℂ) B`. -/
+automorphism `τ(X) = -Xᵀ`, `charPoly g (Fin 3 → ℂ) (B.map τ.toLinearEquiv) ≠
+charPoly g (Fin 3 → ℂ) B`. -/
 theorem errata_thm2_4_counterexample :
     let g := SpecialLinear.sl (Fin 3) ℂ; let V := Fin 3 → ℂ; let B := Module.finBasis ℂ g
     IsSimple ℂ g ∧ ∃ τ : g ≃ₗ⁅ℂ⁆ g,
       (∀ X : g, (τ X : Matrix (Fin 3) (Fin 3) ℂ) = -(X : Matrix (Fin 3) (Fin 3) ℂ)ᵀ) ∧
-      def2_1_charPoly g V (B.map τ.toLinearEquiv) ≠ def2_1_charPoly g V B := by
+      charPoly g V (B.map τ.toLinearEquiv) ≠ charPoly g V B := by
   intro g V B
   refine ⟨LieAlgebra.SpecialLinear.isSimple_sl (by simp), slNegTranspose (Fin 3),
     coe_slNegTranspose, ?_⟩
@@ -188,7 +188,7 @@ theorem errata_thm2_4_counterexample :
   have hτX₀ : τ X₀ = -X₀ := by
     ext i j; rw [coe_slNegTranspose, Matrix.neg_apply, Matrix.transpose_apply]
     change -(X₀.1 j i) = -(X₀.1 i j); rw [hX₀]; fin_cases i <;> fin_cases j <;> simp
-  have hev_lhs : MvPolynomial.eval z (def2_1_charPoly g V (B.map τ.toLinearEquiv)) = 0 := by
+  have hev_lhs : MvPolynomial.eval z (charPoly g V (B.map τ.toLinearEquiv)) = 0 := by
     rw [def2_1_eval_charPoly_eq_det, eval_sum_basis_repr (B.map τ.toLinearEquiv) (τ X₀) z fun k ↦
       by simp only [z, Module.Basis.map_repr, LinearEquiv.trans_apply]
          rw [show τ X₀ = τ.toLinearEquiv X₀ from rfl, LinearEquiv.symm_apply_apply]]
@@ -197,7 +197,7 @@ theorem errata_thm2_4_counterexample :
     refine ⟨e0, LinearMap.mem_ker.mpr ?_, fun h ↦ absurd (congrFun h 0) (by simp [e0, V])⟩
     ext i; change (2 : ℂ) * e0 i + (-((X₀ : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ e0)) i = 0
     rw [hX₀]; fin_cases i <;> simp [e0]
-  have hev_rhs : MvPolynomial.eval z (def2_1_charPoly g V B) = 4 := by
+  have hev_rhs : MvPolynomial.eval z (charPoly g V B) = 4 := by
     rw [def2_1_eval_charPoly_eq_det, eval_sum_basis_repr B X₀ z fun _ ↦ rfl]
     let c := Pi.basisFun ℂ (Fin 3)
     have hmat : LinearMap.toMatrix c c (z none • (LinearMap.id : Module.End ℂ V) +
@@ -257,9 +257,9 @@ private lemma cor2_5_i_spinPlus_eval_helper {ι V0 : Type*} [Fintype ι] [Decida
     let rep := P.typeDSpinPlusLieRep b hline
     let _ := LieRingModule.compLieHom (TauCeti.spinPlus Q P) rep
     let _ := LieModule.compLieHom (TauCeti.spinPlus Q P) rep
-    def2_1_charPoly (LieAlgebra.Orthogonal.typeD ι ℂ) (TauCeti.spinPlus Q P)
+    charPoly (LieAlgebra.Orthogonal.typeD ι ℂ) (TauCeti.spinPlus Q P)
         (B.map τ.toLinearEquiv) ≠
-      def2_1_charPoly (LieAlgebra.Orthogonal.typeD ι ℂ) (TauCeti.spinPlus Q P) B := by
+      charPoly (LieAlgebra.Orthogonal.typeD ι ℂ) (TauCeti.spinPlus Q P) B := by
   intro rep _ _
   let g := LieAlgebra.Orthogonal.typeD ι ℂ; let V := TauCeti.spinPlus Q P
   let E_idx := {s : Finset ι // Even s.card}
@@ -284,7 +284,7 @@ private lemma cor2_5_i_spinPlus_eval_helper {ι V0 : Type*} [Fintype ι] [Decida
         d.repr_self, Finsupp.single_apply, Matrix.diagonal_apply]
       by_cases hst : s = t <;> simp [hst, eq_comm]
     rw [← LinearMap.det_toMatrix d, hmat, Matrix.det_diagonal]
-  have hev_rhs : MvPolynomial.eval z (def2_1_charPoly g V B) = 0 := by
+  have hev_rhs : MvPolynomial.eval z (charPoly g V B) = 0 := by
     rw [def2_1_eval_charPoly_eq_det, eval_sum_basis_repr B X₀ z fun _ ↦ rfl]
     let μ₀ : E_idx → ℂ := fun s ↦ -2 + ∑ i : ι, TauCeti.spinWeight ℂ s.1 i
     rw [hdet_diag X₀ μ₀ fun t ↦ by
@@ -295,7 +295,7 @@ private lemma cor2_5_i_spinPlus_eval_helper {ι V0 : Type*} [Fintype ι] [Decida
     exact Finset.prod_eq_zero (Finset.mem_univ (⟨Finset.univ, heven⟩ : E_idx)) (by
       simp only [μ₀, TauCeti.spinWeight_of_mem (Finset.mem_univ _), invOf_eq_inv,
         Finset.sum_const, Finset.card_univ, hcard4, nsmul_eq_mul]; norm_num)
-  have hev_lhs : MvPolynomial.eval z (def2_1_charPoly g V (B.map τ.toLinearEquiv)) ≠ 0 := by
+  have hev_lhs : MvPolynomial.eval z (charPoly g V (B.map τ.toLinearEquiv)) ≠ 0 := by
     rw [def2_1_eval_charPoly_eq_det, eval_sum_basis_repr (B.map τ.toLinearEquiv) (τ X₀) z fun k ↦
       by simp only [z, Module.Basis.map_repr, LinearEquiv.trans_apply]
          rw [show τ X₀ = τ.toLinearEquiv X₀ from rfl, LinearEquiv.symm_apply_apply]]
@@ -344,7 +344,7 @@ private lemma cor2_5_i_spinPlus_eval_helper {ι V0 : Type*} [Fintype ι] [Decida
 for `g = typeD (Fin 4) ℂ` (`so₈(ℂ)`) and outer orthogonal matrix `x₀ = typeDGraphMatrix _ ℂ`,
 acting via `Ad x₀ = typeDGraphLieEquiv _ ℂ` on the half-spin representation
 `V = spinPlus (splitEvenForm ℂ 4) (splitEvenPolarization ℂ 4)`,
-`def2_1_charPoly g V (B.map (Ad x₀).toLinearEquiv) ≠ def2_1_charPoly g V B`. -/
+`charPoly g V (B.map (Ad x₀).toLinearEquiv) ≠ charPoly g V B`. -/
 theorem errata_cor2_5_i_counterexample :
     let c : Fin 4 := TauCeti.TypeDStd.forkRight 4 (by omega)
     let g := LieAlgebra.Orthogonal.typeD (Fin 4) ℂ
@@ -361,7 +361,7 @@ theorem errata_cor2_5_i_counterexample :
       x₀ * x₀ = 1 ∧ x₀.det = -1 ∧
       (∀ X : g, (τ X : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) ℂ) =
         x₀ * (X : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) ℂ) * x₀) ∧
-      def2_1_charPoly g V (B.map τ.toLinearEquiv) ≠ def2_1_charPoly g V B := by
+      charPoly g V (B.map τ.toLinearEquiv) ≠ charPoly g V B := by
   intro c g x₀ τ Q P V rep _ _ B
   have hidx : TauCeti.typeDGraphIndex c = Equiv.swap (Sum.inl c) (Sum.inr c) := by
     ext x; rcases x with i | i <;> by_cases hi : i = c <;>
@@ -786,7 +786,7 @@ private lemma sl_ad_diag_mem_eigenspace {L : Type*} [LieRing L] [LieAlgebra ℂ 
 
 /-- **Counterexample to Theorem 5.1 Eq. (5.1) (`main.tex` line 737)**:
 for `L = sl (Fin 2) ℂ` (`finrank ℂ L = 3`) in the adjoint representation, `(k₀, k₁, k₂, k₃) =
-(1, 0, 1, 0)`, yet Eq. (5.1) has degree `4 ≠ 3 = (def2_1_charPoly L L B).totalDegree`. -/
+(1, 0, 1, 0)`, yet Eq. (5.1) has degree `4 ≠ 3 = (charPoly L L B).totalDegree`. -/
 theorem errata_thm5_1_counterexample :
     let L := SpecialLinear.sl (Fin 2) ℂ
     let B := sl2StandardBasis ℂ
@@ -802,8 +802,8 @@ theorem errata_thm5_1_counterexample :
         k i = Module.finrank ℂ ((LieAlgebra.ad ℂ L (B 0)).eigenspace (i : ℂ))) ∧
       Module.finrank ℂ L = k 0 + 2 * (k 1 + k 2 + k 3) ∧
       paperPoly.totalDegree = 4 ∧
-      (def2_1_charPoly L L B).totalDegree = 3 ∧
-      def2_1_charPoly L L B ≠ paperPoly := by
+      (charPoly L L B).totalDegree = 3 ∧
+      charPoly L L B ≠ paperPoly := by
   intro L B k paperPoly
   have hfin : Module.finrank ℂ L = 3 := by rw [Module.finrank_eq_card_basis B, Fintype.card_fin]
   have heig := sl_ad_diag_mem_eigenspace B (lie_sl2StandardBasis_zero_one ℂ)
@@ -840,7 +840,7 @@ theorem errata_thm5_1_counterexample :
       show (3 = 0) ↔ False from by decide, show (3 = 2) ↔ False from by decide, pow_zero,
       pow_one, mul_one, Nat.cast_zero, zero_pow two_ne_zero, map_zero, zero_mul, sub_zero,
       MvPolynomial.sl2QuadPoly_def]; norm_num
-  have hdeg_char : (def2_1_charPoly L L B).totalDegree = 3 := by
+  have hdeg_char : (charPoly L L B).totalDegree = 3 := by
     rw [(def2_1_isHomogeneous_charPoly L L B).totalDegree (def2_1_charPoly_ne_zero L L B), hfin]
   have hdeg_paper : paperPoly.totalDegree = 4 :=
     (hpaper ▸ (MvPolynomial.isHomogeneous_X_pow (R := ℂ) none 2).mul
@@ -859,7 +859,7 @@ on `L = sl (Fin 2) ℂ` with diagonal Cartan `H = TauCeti.slTwoDiagonalCartan �
 `α = TauCeti.slTwoRootIndex ℂ`, `(sl2StandardBasis ℂ 0, sl2StandardBasis ℂ 1,
 sl2StandardBasis ℂ 2)` has `sl2StandardBasis ℂ 0 = coroot α`, `sl2StandardBasis ℂ 1 ∈ L_α`,
 `sl2StandardBasis ℂ 2 ∈ L_{-α}`, and induces `φ = ht.toLieHom ℂ = LieHom.id`, yet
-`def2_1_charPoly L L B ≠ paperPoly`. -/
+`charPoly L L B ≠ paperPoly`. -/
 theorem errata_thm5_1_embedding_counterexample :
     let L := SpecialLinear.sl (Fin 2) ℂ
     let H := TauCeti.slTwoDiagonalCartan ℂ
@@ -876,7 +876,7 @@ theorem errata_thm5_1_embedding_counterexample :
         B 1 ∈ rootSpace H (α.1 : H → ℂ) ∧
         B 2 ∈ rootSpace H ((-α.1 : Weight ℂ H L) : H → ℂ) ∧
         let φ := ht.toLieHom ℂ
-        Function.Injective φ ∧ φ = LieHom.id ∧ def2_1_charPoly L L B ≠ paperPoly := by
+        Function.Injective φ ∧ φ = LieHom.id ∧ charPoly L L B ≠ paperPoly := by
   intro L H α B k paperPoly
   have h0 : B 0 = (IsKilling.coroot (α : Weight ℂ H L)).1 := by
     dsimp only [B, α, H, L]; rw [TauCeti.coe_slTwoRootIndex, TauCeti.coroot_slTwoRoot,
@@ -1076,7 +1076,7 @@ private lemma dynkin_sl2_ad_charPoly_aux (t : TauCeti.DynkinType) (ht : t.Valid)
         (∀ m : ℕ, 3 < m → (LieAlgebra.ad ℂ L h).eigenspace (m : ℂ) = ⊥) ∧
         (let _ := LieRingModule.compLieHom L (ht_sl2.toLieHom ℂ)
          let _ := LieModule.compLieHom L (ht_sl2.toLieHom ℂ)
-         def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) =
+         charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) =
            MvPolynomial.X none ^ (t.rank + t.pairingMult ht α 0) *
              ∏ m ∈ Finset.Icc (1 : ℕ) 3,
                MvPolynomial.sl2QuadPoly ((m : ℂ) ^ 2) ^ t.pairingMult ht α (m : ℤ)) := by
@@ -1135,7 +1135,7 @@ private lemma dynkin_sl2_ad_charPoly (t : TauCeti.DynkinType) (ht : t.Valid)
         (∀ m : ℕ, 3 < m → (LieAlgebra.ad ℂ L h).eigenspace (m : ℂ) = ⊥) ∧
         (let _ := LieRingModule.compLieHom L (ht_sl2.toLieHom ℂ)
          let _ := LieModule.compLieHom L (ht_sl2.toLieHom ℂ)
-         def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) =
+         charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) =
            MvPolynomial.X none ^ (t.rank + t.pairingMult ht α 0) *
              ∏ m ∈ Finset.Icc (1 : ℕ) 3,
                MvPolynomial.sl2QuadPoly ((m : ℂ) ^ 2) ^ t.pairingMult ht α (m : ℤ)) := by
@@ -1175,7 +1175,7 @@ theorem errata_table1_An_counterexample :
      let L := (A 3).lieAlgebraBaseChange ht ℂ
      IsSimple ℂ L ∧ Module.finrank ℂ L = 15 ∧
        (A 3).rank + (A 3).pairingMult ht α 0 = 5 ∧ (A 3).pairingMult ht α 1 = 4 ∧
-       (5, 4, 1, 0) ≠ (3 ^ 2 - 5 * 3 + 6, 2 * 3 - 4, 1, 0) ∧
+       ((5 : ℤ), 4, 1, 0) ≠ ((3 : ℤ) ^ 2 - 5 * 3 + 6, 2 * 3 - 4, 1, 0) ∧
        ((3 : ℤ) ^ 2 - 5 * 3 + 6 + 2 * ((2 * 3 - 4) + 1 + 0) ≠ 15) ∧ ((2 * (1 : ℤ) - 4) < 0)) :=
   ⟨fun n hn i ↦ by
     have ⟨h0, h1, h2, h3⟩ := pairingMult_A (valid_A.mpr hn) i; dsimp only
@@ -1199,7 +1199,7 @@ theorem errata_table1_Bn_long_counterexample :
      let L := (B 3).lieAlgebraBaseChange ht ℂ
      IsSimple ℂ L ∧ Module.finrank ℂ L = 21 ∧
        (B 3).rank + (B 3).pairingMult ht α 0 = 7 ∧ (B 3).pairingMult ht α 1 = 6 ∧
-       (7, 6, 1, 0) ≠ (2 * 3 ^ 2 - 7 * 3 + 14, 4 * 3 - 8, 1, 0)) :=
+       ((7 : ℤ), 6, 1, 0) ≠ (2 * (3 : ℤ) ^ 2 - 7 * 3 + 14, 4 * 3 - 8, 1, 0)) :=
   ⟨fun n hn i hi ↦ by
     have ⟨h0, h1, h2, h3⟩ := pairingMult_B_long (valid_B.mpr hn) hi; dsimp only
     rw [h0, h1, h2, h3, rank_B]; have : 8 * n ≤ 2 * n ^ 2 + 10 := by nlinarith
@@ -1241,7 +1241,7 @@ private def table1RowNe (t : TauCeti.DynkinType) (ht : t.Valid)
     Module.finrank ℂ ((LieAlgebra.ad ℂ L h).eigenspace 3) = k₃ ∧
     (let _ := LieRingModule.compLieHom L (ht_sl2.toLieHom ℂ)
      let _ := LieModule.compLieHom L (ht_sl2.toLieHom ℂ)
-     def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) ≠
+     charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) ≠
        MvPolynomial.X none ^ pk₀ * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ pk₁ *
          MvPolynomial.sl2QuadPoly (4 : ℂ) ^ pk₂ * MvPolynomial.sl2QuadPoly (9 : ℂ) ^ pk₃)
 
@@ -1324,7 +1324,7 @@ theorem errata_thm5_4_table1_Cn_long_counterexample :
          let paperPoly : MvPolynomial (Option (Fin 3)) ℂ :=
            MvPolynomial.X none ^ (2 * 3 ^ 2 - 3 * 3 + 6) *
              MvPolynomial.sl2QuadPoly (1 : ℂ) ^ (2 * 3 - 4) * MvPolynomial.sl2QuadPoly (4 : ℂ)
-         def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) ≠ paperPoly) := by
+         charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) ≠ paperPoly) := by
   refine ⟨fun n hn i hi ↦ ?_, ?_⟩
   · have ⟨h0, h1, h2, h3⟩ := pairingMult_C_long (valid_C.mpr hn) hi; dsimp only
     rw [h0, h1, h2, h3, rank_C]; have : 4 * n ≤ 2 * n ^ 2 + 2 := by nlinarith
@@ -1350,8 +1350,8 @@ theorem errata_thm5_4_proof_Cn_short_counterexample :
     (let ht := valid_C.mpr (by decide : 3 ≤ 3); let α := (C 3).simpleIndex ht (0 : Fin 3)
      let L := (C 3).lieAlgebraBaseChange ht ℂ
      IsSimple ℂ L ∧ Module.finrank ℂ L = 21 ∧
-       (C 3).rank + (C 3).pairingMult ht α 0 = 7 ∧ 7 ≠ 2 * 3 ^ 2 - 8 * 3 + 10 ∧
-       (2 * 3 ^ 2 - 8 * 3 + 10) + 2 * (4 + 3 + 0) ≠ 21) :=
+       (C 3).rank + (C 3).pairingMult ht α 0 = 7 ∧ (7 : ℤ) ≠ 2 * (3 : ℤ) ^ 2 - 8 * 3 + 10 ∧
+       (2 * (3 : ℤ) ^ 2 - 8 * 3 + 10) + 2 * (4 + 3 + 0) ≠ 21) :=
   ⟨fun n hn i hi ↦ by
     have ⟨h0, h1, h2, h3⟩ := pairingMult_C_short (valid_C.mpr hn) hi; dsimp only
     rw [h0, h1, h2, h3, rank_C]; have : 8 * n ≤ 2 * n ^ 2 + 10 := by nlinarith
@@ -1454,7 +1454,7 @@ theorem errata_table1_E8_counterexample :
 (`main.tex` lines 805–829)**: for `A₃`, `B₃` long, `B₃` short, `C₃` long, `G₂` long, `G₂` short,
 `F₄` long, `F₄` short, `E₆`, `E₇`, and `E₈`, on `L = t.lieAlgebraBaseChange ht ℂ`, the
 `sl(2, ℂ)`-restricted adjoint characteristic polynomial
-`def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ)` is not equal to the
+`charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ)` is not equal to the
 polynomial given by the paper's printed `(pk₀, pk₁, pk₂, pk₃)`. -/
 theorem errata_table1_charPoly_counterexample :
     let rowNe (t : TauCeti.DynkinType) (ht : t.Valid)
@@ -1467,7 +1467,7 @@ theorem errata_table1_charPoly_counterexample :
         Module.finrank ℂ ((LieAlgebra.ad ℂ L h).eigenspace 3) = k₃ ∧
         (let _ := LieRingModule.compLieHom L (ht_sl2.toLieHom ℂ)
          let _ := LieModule.compLieHom L (ht_sl2.toLieHom ℂ)
-         def2_1_charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) ≠
+         charPoly (SpecialLinear.sl (Fin 2) ℂ) L (sl2StandardBasis ℂ) ≠
            MvPolynomial.X none ^ pk₀ * MvPolynomial.sl2QuadPoly (1 : ℂ) ^ pk₁ *
              MvPolynomial.sl2QuadPoly (4 : ℂ) ^ pk₂ * MvPolynomial.sl2QuadPoly (9 : ℂ) ^ pk₃)
     rowNe (A 3) (valid_A.mpr (by decide : 1 ≤ 3)) 5 4 1 0 0 2 1 0 ∧

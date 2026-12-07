@@ -1,8 +1,0 @@
-Build completed successfully (3238 jobs).
-duplicate-declarations: checked 11 local modules and 4023 dependency modules; no duplicate declarations.
-axioms: audited 950 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Computability.blassHirstSimpson_omegaPlusOne_upperBound"]
-[«arxiv-2206-06859»/Papers_arxiv_2206_06859:default] Axiom audit: 2003 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.Computability.TuringDegree.EffectiveHindman.0.PaperLib.Computability.blassHirstSimpson_omegaPlusOne_upperBound.megatheoremAx]
--- Linting passed for «arxiv-2206-06859»/Papers_arxiv_2206_06859:default.
-OK   /work/paper/formalization.yaml
-eligible for public

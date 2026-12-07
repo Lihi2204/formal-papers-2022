@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Section 4: Search Methods for Self-Dual Hadamard Bent Sequences
 
 Formalization of Section 4 of Shi et al., "Self-dual Hadamard bent sequences"
-(`arXiv:2203.16439v1`):
+(`arXiv:2203.16439v2`):
 
 1. **Section 4.1 Exhaustion**: `selfDualBentSet_eq_image_boolFilter`, `finite_selfDualBentSet`,
    exact search-space cardinality `2 ^ Fintype.card n` (`natCard_isSignVec`,

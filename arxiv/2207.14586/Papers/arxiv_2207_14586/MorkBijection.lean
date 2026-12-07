@@ -18,7 +18,7 @@ public import Papers.arxiv_2207_14586.GeneratingFunctions
 Formalization of Mork's hook-length bijection $\mathrm{M} : \mathcal{P} \to \mathcal{D}$, Schmidt's
 partition theorem (Theorem 1.1), the length-refined Schmidt theorem (Corollary 1.3), and the
 remark polynomial refinement identity from Sections 1 and 3 of Hunter Waldron,
-*Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v1`), proved under standard Lean
+*Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207.14586v2`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (`Introduction`: Theorem 1.1, Corollary 1.3, and Remark
+- `arXiv:2207.14586v2`, Section 1 (`Introduction`: Theorem 1.1, Corollary 1.3, and Remark
   eqs. (3)–(4)) & Section 3 (`Mork's bijection`, `final_draft.tex`, lines 437–459).
 
 ## Formalization notes

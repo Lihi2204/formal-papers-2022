@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ Open-star covers of weak realizations, the simplicial-approximation star conditi
 local-finiteness hypotheses on the target complex), coordinate mesh contraction
 `(1 - (D : ℝ)⁻¹) ^ m` across iterated barycentric subdivisions, Lebesgue-number star refinement, and
 the unpointed and pointed Simplicial Approximation Theorems for finite domain complexes in
-Aceti–Brazas (`arXiv:2208.06645v1`).
+Aceti–Brazas (`arXiv:2208.06645v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Aceti–Brazas (`arXiv:2208.06645v1`).
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 2.1, lines 225–236; Section 5, proof of , lines 459–467;
   Section 6, proof of , lines 535–545): open stars `st(v, K)`, Lebesgue-number
   subdivision refinement, star approximations, and unpointed and pointed simplicial approximations.

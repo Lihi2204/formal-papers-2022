@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2201.08274` — *On the number of constituents of products of characters*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No mathematical divergences or errata were encountered; the formalization follows the source preprint directly.
@@ -9,7 +11,7 @@ No mathematical divergences or errata were encountered; the formalization follow
 - **Title**: *On the number of constituents of products of characters*
 - **Authors**: Maria Loukaki, Alexander Moretó
 - **Copyright**: Copyright © 2022 Maria Loukaki and Alexander Moretó (retained under the source license)
-- **Source**: [arXiv:2201.08274](https://arxiv.org/abs/2201.08274) (publication date `2022-01-19`; journal reference: *Algebra Colloq.* 14, no. 2 (2007), 207–208; TeX source: `main.tex`)
+- **Source**: [arXiv:2201.08274v1](https://arxiv.org/abs/2201.08274) (publication date `2022-01-19`; journal reference: *Algebra Colloq.* 14, no. 2 (2007), 207–208; TeX source: `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legalcode: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work is provided without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2201_08274.lean`, `Papers/arxiv_2201_08274/*.lean`) and this documentation (`README.md`) are an AI-generated formalization adapted from the source preprint (repository Lean formalization licensed under Apache-2.0). No endorsement by or affiliation with the original authors or copyright holders is implied.

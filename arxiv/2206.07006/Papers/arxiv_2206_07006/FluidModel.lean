@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaap Storm, Wouter Kager, Michel Mandjes,
-   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v1),
+   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v2),
    https://arxiv.org/abs/2206.07006, DOI: https://doi.org/10.1016/j.peva.2023.102355. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ Formalization of the continuous-time fluid model definitions of Section 5.2 and 
 (`\label{sec: fluid model}`, `\label{fluid eq 1}`–`\label{fluid eq 6}`,
 `\label{Def: fluid model stability}`) together with the uniform-convergence-on-compacts lemmas of
 Appendix B (`\label{Lemma: fLLN}`, `\label{Lemma: uoc convergence of sequences}`) of
-*Stability of a Stochastic Ring Network* (`arXiv:2206.07006v1`, Pieter Jacob Storm, Wouter Kager,
+*Stability of a Stochastic Ring Network* (`arXiv:2206.07006v2`, Pieter Jacob Storm, Wouter Kager,
 Michel Mandjes, Sem Borst), proved under standard Lean axioms.
 
 ## Main declarations

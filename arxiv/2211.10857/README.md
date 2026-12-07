@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2211.10857` (`arXiv:2211.10857vN`, post-2024 revision)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Restarted Nonnegativity Preserving Tensor Splitting Methods via Relaxed Anderson Acceleration for Solving Multilinear Systems* (`arXiv:2211.10857vN`, $N \ge 2$) inside `namespace Papers.arxiv_2211_10857`. The staged metadata file `SOURCE_LICENSE.txt` omits the `vN` version suffix (`arxiv_metadata.json` is absent) and lists the initial arXiv submission date `2022-11-19`, whereas the staged compiled TeX source `anderson.tex` is a post-2024 revision (evidenced by 2024 funding grant `No. 2024A04J2056` at line 1063, `arXiv:2401.07602 (2024)` at line 1155, referee acknowledgments at line 1068, and empty `\date{}` at line 136).
 
 ## Formalization Notes

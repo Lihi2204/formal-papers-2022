@@ -194,7 +194,7 @@ theorem uncertainTracedFeedback_eq_green {S : TrafficSignal} (G : SLGrid S) {n :
     uncertainTracedFeedback G t₀ T A_I A_YR A_G ω y s =
       gridTrilinearInterp G (phaseStart t₀ T i) (A_I i) (y s) s := by
   have hsω : s < T ω := hs.2.trans_le (hT.monotone hiω)
-  rw [uncertainTracedFeedback_def, ite_eq_left hsω]
+  rw [uncertainTracedFeedback_def G, ite_eq_left hsω]
   dsimp only
   rw [activeGreenStage_eq_of_mem_Ico hT t₀ hs]
 
@@ -204,7 +204,7 @@ theorem uncertainTracedFeedback_eq_yellowRed {S : TrafficSignal} (G : SLGrid S) 
     (hs1 : T ω ≤ s) (hs2 : s < tG S (T ω)) :
     uncertainTracedFeedback G t₀ T A_I A_YR A_G ω y s =
       gridTrilinearInterp G (T ω) A_YR (y s) s := by
-  rw [uncertainTracedFeedback_def, ite_eq_right (not_lt.mpr hs1), detTracedFeedback_def,
+  rw [uncertainTracedFeedback_def G, ite_eq_right (not_lt.mpr hs1), detTracedFeedback_def G,
     ite_eq_left hs2]
 
 theorem uncertainTracedFeedback_eq_phaseG {S : TrafficSignal} (G : SLGrid S) {n : ℕ} (t₀ : ℝ)
@@ -212,7 +212,7 @@ theorem uncertainTracedFeedback_eq_phaseG {S : TrafficSignal} (G : SLGrid S) {n 
     (A_G : ℕ → ℕ → ℝ) (ω : Fin n) (y : ℝ → StateVec) {s : ℝ} (hs : tG S (T ω) ≤ s) :
     uncertainTracedFeedback G t₀ T A_I A_YR A_G ω y s = gridSpatialInterp G A_G (y s) := by
   have hTω : T ω ≤ s := (tY_lt_tG S (T ω)).le.trans hs
-  rw [uncertainTracedFeedback_def, ite_eq_right (not_lt.mpr hTω), detTracedFeedback_def,
+  rw [uncertainTracedFeedback_def G, ite_eq_right (not_lt.mpr hTω), detTracedFeedback_def G,
     ite_eq_right (not_lt.mpr hs)]
 
 theorem uncertainTracedFeedback_nonanticipative {S : TrafficSignal} (G : SLGrid S) {n : ℕ}
@@ -223,7 +223,8 @@ theorem uncertainTracedFeedback_nonanticipative {S : TrafficSignal} (G : SLGrid 
       uncertainTracedFeedback G t₀ T A_I A_YR A_G ω₂ y₂ s := by
   have hs₁ : s < T ω₁ := hs.trans_le (hT.monotone hk₁)
   have hs₂ : s < T ω₂ := hs.trans_le (hT.monotone hk₂)
-  rw [uncertainTracedFeedback_def, uncertainTracedFeedback_def, ite_eq_left hs₁, ite_eq_left hs₂]
+  rw [uncertainTracedFeedback_def G, uncertainTracedFeedback_def G,
+    ite_eq_left hs₁, ite_eq_left hs₂]
   dsimp only
   rw [activeGreenStage_eq_of_lt_eq T hs, hy]
 

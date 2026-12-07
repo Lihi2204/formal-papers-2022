@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Sample-Path Age of Information Dynamics and Geometric Service Laws
 
 This module formalizes the foundational definitions and sample-path / stochastic identities for
-slotted status updating under two-way delay (`arXiv:2208.06177v1`):
+slotted status updating under two-way delay (`arXiv:2208.06177v2`):
 
 1. Discrete sample-path Age of Information (AoI) dynamics, one-step AoI evolution, polygon and
    inscribed-trapezoid decompositions of the finite-horizon average AoI, and the ergodic average

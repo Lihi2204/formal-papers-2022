@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul A Cummings, Brian Ortega, "On a
-   reformulation of the commutator subgroup", arXiv:2211.00187 (v1),
+   reformulation of the commutator subgroup", arXiv:2211.00187 (v3),
    https://arxiv.org/abs/2211.00187. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2211_00187.Defs
 /-!
 # Orientable Equations and the Orientable Congruence on Semigroups
 
-This module recalls 1-to-1 the Section 0 and Section 1 results of `arXiv:2211.00187v1` in
+This module recalls 1-to-1 the Section 0 and Section 1 results of `arXiv:2211.00187v3` in
 `namespace Papers.arxiv_2211_00187` from the canonical semigroup theory in
 `PaperLib.GroupTheory.Semigroup.OrientableEquations` and
 `PaperLib.GroupTheory.Semigroup.OrientableCongruence`, under standard Lean axioms (`propext`,
@@ -71,10 +71,10 @@ The quotient `(orientableCon S).Quotient` inherits its `CommSemigroup`, `IsCance
 
 ## Source correspondence
 
-*  (Introduction monoid remark, line 74 of `arXiv:2211.00187v1`):
+*  (Introduction monoid remark, line 74 of `arXiv:2211.00187v3`):
   `one_mem_orientable`, `mem_orientable_monoid_iff_orientablyEquivalent_one`,
   `mem_orientable_monoid_iff_quotient_eq_one`.
-*  (Section 1 definitions, lines 89–117 of `arXiv:2211.00187v1`):
+*  (Section 1 definitions, lines 89–117 of `arXiv:2211.00187v3`):
   `SimpleEquation.isOrientable_iff_exists_list_perm`, `SimpleEquation.IsOrientable.length_pos`,
   `TwoVarSimpleEquation.isOrientable_iff_exists_list_perm`,
   `orientablyEquivalent_iff_exists_list_perm`,

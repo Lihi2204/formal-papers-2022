@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyu Jiang, Jason Xu, "The Stochastic
-   Proximal Distance Algorithm", arXiv:2210.12277 (v1), https://arxiv.org/abs/2210.12277.
+   Proximal Distance Algorithm", arXiv:2210.12277 (v4), https://arxiv.org/abs/2210.12277.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,12 +21,12 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 import TauCeti.Analysis.Convex.EffectiveDomain
 
 /-!
-# Proximal Distance Majorization, Implicit Updates, and One-Step Descent (`arXiv:2210.12277v1`)
+# Proximal Distance Majorization, Implicit Updates, and One-Step Descent (`arXiv:2210.12277v4`)
 
 Distance majorization, scaled proximal operator characterizations, connections to Bertsekas's
 incremental proximal algorithm and Moreau-envelope gradient descent, implicit gradient contraction
 and progress bounds, and deterministic single-step projected-iterate recursions for
-*The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v1`).
+*The Stochastic Proximal Distance Algorithm* (`arXiv:2210.12277v4`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ and progress bounds, and deterministic single-step projected-iterate recursions 
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.12277v1`):
+Read against `main.tex` (`arXiv:2210.12277v4`):
 
 * `\eqref{eq:unc}`, `\eqref{obj_unconstrained}`, `\eqref{surrogate_func}` (lines 68, 90–101):
   `unconstrainedPenaltyObj`, `norm_sub_convexProj_eq_infDist`, `unconstrainedPenaltyObj_eq_infDist`,

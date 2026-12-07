@@ -40,7 +40,7 @@ $p$-summability ($p > 1$), and $O(T \log T)$ counting bounds for nontrivial zero
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Equation (`\label{eq:Zrho-defn}`, lines 166–170) and Section 4 (lines 715–736):
+  Equation `(1.2)` (lines 166–170) and Section 4 (lines 715–736):
   `zetaZeroPhase`, `tendsto_conj_fourierChar_zetaArgS_nhdsNE`,
   `zetaZeroPhase_eq_fourierChar_riemannSiegelTheta`,
   `exists_norm_fourierChar_main_sub_zetaZeroPhase_le`.

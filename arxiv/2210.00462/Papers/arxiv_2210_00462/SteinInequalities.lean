@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2210_00462.Defs
-public import Papers.arxiv_2210_00462.ContinuityPDE
-public import Papers.arxiv_2210_00462.AppendixCalculus
-public import Papers.arxiv_2210_00462.ContinuousFlow
 public import Papers.arxiv_2210_00462.GaussianWitnesses
+
+import Papers.arxiv_2210_00462.AppendixCalculus
+import Papers.arxiv_2210_00462.ContinuityPDE
+import Papers.arxiv_2210_00462.ContinuousFlow
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
@@ -26,6 +27,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Prod
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
+import TauCeti.MeasureTheory.Measure.WithDensity
+import TauCeti.Probability.Distributions.Gaussian.Basic
+import TauCeti.Probability.Distributions.Gaussian.Cdf
 
 /-!
 # Stein Functional Inequalities and Exponential Convergence of $1$-SVGD
@@ -33,13 +37,13 @@ import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 Lemma 1 (`steinLogSobolev_imp_steinPoincare`), Theorem 2 (`oneSVGD_renyiTwo_exp_decay`),
 Corollary 1 (`oneSVGD_renyiAlpha_exp_decay`), and an explicit non-equilibrium 1D Gaussian
 $1$-SVGD continuity-equation witness (`oneSVGD_noneq_witness`) for *Improved Stein Variational
-Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter
+Gradient Descent with Importance Weights* (`arXiv:2210.00462v3`, Lukang Sun and Peter
 Richtárik), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:284-315` (`\label{lem:1}`, `\label{thm:flowone}`,
-  `\label{eq:exponential2}`, `\label{cor:renyicor}`, `\label{eq:exponentialalpha}`).
+* `iclr2023_conference.tex:284-315` (Definition 5 / Eq. (16), Lemma 1, Theorem 2 / Eq. (17),
+  Corollary 1 / Eq. (18)).
 * `iclr2023_conference.tex:581-659`: proofs of Lemma 1, Theorem 2, and Corollary 1.
 -/
 
@@ -280,7 +284,7 @@ private lemma abs_sTrunc_le_add_one (n : ℕ) (t : ℝ) : |sTrunc n t| ≤ (n : 
         dsimp [sTrunc']; rw [min_eq_left (by linarith), max_eq_right (by linarith)], add_zero]
     exact (abs_sTrunc_le_abs n ((n : ℝ) + 1)).trans (by rw [abs_of_nonneg (by positivity)])
 
-/-- **Lemma 1** (`\label{lem:1}`, `iclr2023_conference.tex:292-294, 581-609`):
+/-- **Lemma 1** (`iclr2023_conference.tex:292-294, 581-609`):
 if $\pi \in \mathcal{P}_2(\mathbb{R}^d)$ satisfies the Stein log-Sobolev inequality with constant
 $\lambda > 0$, then $\pi$ satisfies the Stein Poincaré inequality with the same constant
 $\lambda > 0$. -/
@@ -485,7 +489,7 @@ private lemma isSteinPoincareTest_ratio_sub_one {d : ℕ} {k : Ed d → Ed d →
       hπ.integrable, integral_sub (g := fun x ↦ 2 * ρ x) hF_int (hρ.integrable.const_mul 2),
     integral_const_mul, hρ.integral_eq_one, hπ.integral_eq_one]; ring
 
-/-- **Theorem 2** (`\label{thm:flowone}`, `\label{eq:exponential2}`,
+/-- **Theorem 2** (Eq. (17),
 `iclr2023_conference.tex:298-304, 610-648`): if $\pi$ satisfies the Stein Poincaré inequality with
 constant $\lambda > 0$, then along the $1$-SVGD continuity equation on $[0, T]$, the $2$-Rényi
 divergence satisfies both
@@ -566,7 +570,7 @@ theorem oneSVGD_renyiTwo_exp_decay {d : ℕ}
         (Real.exp D0 - 1) * Real.exp (-2 * lam * t)).trans_eq ?_⟩
   by_cases hD0z : D0 = 0 <;> [simp [C, hD0z]; (dsimp [C]; field_simp [hD0z])]
 
-/-- **Corollary 1** (`\label{cor:renyicor}`, `\label{eq:exponentialalpha}`,
+/-- **Corollary 1** (Eq. (18),
 `iclr2023_conference.tex:308-314, 649-659`): under the hypotheses of Theorem 2, for every
 $\alpha \in (0, 2]$,
 $D_\alpha(\rho_t \mid \pi) \le \frac{e^{D_2(\rho_0 \mid \pi)} - 1}{D_\alpha(\rho_0 \mid \pi)}
@@ -1189,19 +1193,12 @@ theorem oneSVGD_noneq_witness {T : ℝ} (hT : 0 < T) :
             gradient (fun z ↦ ρ 0 z / π z - 1) y⟫_ℝ) by
             rw [hgrad_s x, hgrad_s y, real_inner_smul_left, real_inner_smul_right]; ring),
           integral_const_mul]), integral_const_mul]
-  have hI0_nonneg : 0 ≤ steinFisherInfo k (ρ 0) π := by
-    have hspi := (steinPoincare_def k π 1).mp steinPoincare_stdGaussian1D |>.2 _
-      (isSteinPoincareTest_ratio_sub_one (hρ_prob 0 (hsub h0_mem)) hπ (hF_int 0 h0_mem)
-        (noneq_hk_prod (hsub h0_mem).1)).1
-    rw [one_div, inv_one, one_mul,
-      ← steinFisherInfo_eq_grad_ratio_sub_one (hρ_prob 0 (hsub h0_mem)) hπ] at hspi
-    exact (integral_nonneg fun z ↦ sq_nonneg _).trans hspi
   let hk1 := fun t₀ (ht₀ : t₀ ∈ Icc 0 T) ↦ noneq_hk_int (hsub ht₀).1
   let hk2 := fun t₀ (ht₀ : t₀ ∈ Icc 0 T) ↦ noneq_hk_prod (hsub ht₀).1
   let hdv := fun t₀ (ht₀ : t₀ ∈ Icc 0 T) ↦ noneq_div_int (hsub ht₀).1
   have hthm1 := betaSVGDFlow_steinFisher_rate (β := 1) hT hsub (by norm_num : (-1 : ℝ) < 1)
     hρ_prob hπ hce hρ_diff hv_diff ((Continuous.continuousOn (by fun_prop)).congr fun s hs ↦
-      hI_eq s (hsub hs)) (fun s hs ↦ by rw [hI_eq s (hsub hs)]; positivity) hk1 hk2
+      hI_eq s (hsub hs)) hk1 hk2
     (fun _ t₀ ht₀ ↦ by simpa only [Real.rpow_one] using hF_int t₀ ht₀) (fun _ t₀ ht₀ ↦ by
       simpa only [Real.rpow_one, show (1 : ℝ) + 1 = 2 by norm_num] using hdom t₀ ht₀)
     (fun _ t₀ ht₀ ↦ by simpa only [Real.rpow_one] using hvec_int t₀ ht₀)

@@ -20,7 +20,7 @@ import Mathlib.Tactic.IntervalCases
 # Linear Temporal Logic Modality Undefinability
 
 This module formalizes Section 3 (Temporal Logic) of Sophia Knight, Pavel Naumov, Qi Shi, and
-Vigasan Suntharraj, *"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v1`),
+Vigasan Suntharraj, *"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v2`),
 proving two classical undefinability results in discrete-time linear temporal logic via truth set
 algebra:
 

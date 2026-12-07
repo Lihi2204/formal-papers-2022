@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to a
-   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v2,
+   generalized self-dual Chern-Simons equation on finite graphs", arXiv:2202.02525v3,
    https://arxiv.org/abs/2202.02525v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 This module formalizes the nonlinearity bounds, necessary condition on $\lambda$, monotone
 supersolution-subsolution iteration, strict negativity of solutions, and critical threshold
-$\hat{\lambda}$ in Section 3 of Yuanyang Hu (`arXiv:2202.02525v2`):
+$\hat{\lambda}$ in Section 3 of Yuanyang Hu (`arXiv:2202.02525v3`):
 
 - **Nonlinearity $F(y) = e^y (e^y - 1)^5$**: `csNonlinearity`, global minimum
   $-5^5 / 6^6$ (`csNonlinearity_ge_neg_const`, `csNonlinearity_min_attained`), and
@@ -52,7 +52,7 @@ $\hat{\lambda}$ in Section 3 of Yuanyang Hu (`arXiv:2202.02525v2`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02525v2`):
+Corresponds to `main.tex` (`arXiv:2202.02525v3`):
 - Section 3, $F(y) \ge -5^5/6^6$ & necessary condition (`main.tex:170-173`):
   `csNonlinearity`, `csNonlinearity_ge_neg_const`, `necessary_lambda_ge_criticalLowerBound`
 - Section 3, `\eqref{9}` & Lemma 3.1 (`\label{2}`):

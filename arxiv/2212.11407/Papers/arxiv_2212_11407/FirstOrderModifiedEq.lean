@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gustaaf B. Jacobs, Hareshram Natarajan,
 Pavel Popov, and David A. Kopriva, "Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
-Method", arXiv:2212.11407 (v1), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
+Method", arXiv:2212.11407 (v2), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ consistency theory, critical zero-diffusion Lax–Friedrichs weight $\omega_{\ma
 order enhancement, fourth-derivative dissipation, and benchmark Fourier dissipation analysis
 from Sections 3.2.1, 3.2.2, and 4 of Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and
 David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Method*
-(`arXiv:2212.11407v1`).
+(`arXiv:2212.11407v2`).
 
 ## Main declarations
 
@@ -60,13 +60,13 @@ David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Met
 
 ## Source correspondence
 
-- `upwind_generalspacing_2order.tex` (`arXiv:2212.11407v1`,
+- `upwind_generalspacing_2order.tex` (`arXiv:2212.11407v2`,
   Section 3.2.1, lines 38–82): Eq. (46),
   and CFL-substituted upwind Modified Equation (lines 55–63).
-- `lf_generalspacing_2order.tex` (`arXiv:2212.11407v1`,
+- `lf_generalspacing_2order.tex` (`arXiv:2212.11407v2`,
   Section 3.2.2, lines 102–205): Eq. (52), parameter-trend
   asymptotics (lines 179–182), and Figure 3 caption.
-- `numericaltests.tex` (`arXiv:2212.11407v1`, Section 4,
+- `numericaltests.tex` (`arXiv:2212.11407v2`, Section 4,
   lines 1–111): periodic sine-wave advection benchmark (lines 8–24), coarse-vs-asymptotic
   dispersive/diffusive ratio (lines 30–37), and enhanced-$P$ critical-$\omega$ fourth-derivative
   dissipation ($a_3 < 0$) with alternating-sign higher-order Von Neumann instability
@@ -74,7 +74,7 @@ David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Met
 
 ## Formalization Notes
 
-- In `arXiv:2212.11407v1`, Eq. (47) (`upwind_generalspacing_2order.tex`
+- In `arXiv:2212.11407v2`, Eq. (47) (`upwind_generalspacing_2order.tex`
   line 52) and Eq. (52) (`lf_generalspacing_2order.tex` line 107 and
   Eq. (53), line 117) print $-\frac{1}{6} a^3 \Delta t^2$
   instead of $+\frac{1}{6} a^3 \Delta t^2$ in the dispersion coefficient: since $Q_i^{n+1}$ sits on

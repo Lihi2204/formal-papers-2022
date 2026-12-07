@@ -1,5 +1,7 @@
 # Optimal Compression for Minimizing Classification Error Probability (`arXiv:2211.02012v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jingchao Gao, Ao Tang, and Weiyu Xu, *"Optimal Compression for Minimizing Classification Error Probability: an Information-Theoretic Approach"* (`arXiv:2211.02012v1`).
 
 ## Overview & Scope

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quirin Aumann, Steffen W. R. Werner,
    "Structured model order reduction for vibro-acoustic problems using interpolation and
-   balancing methods", arXiv:2201.06518, https://arxiv.org/abs/2201.06518, DOI:
+   balancing methods", arXiv:2201.06518v1, https://arxiv.org/abs/2201.06518, DOI:
    https://doi.org/10.1016/j.jsv.2022.117363. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,15 +30,15 @@ second-order balanced truncation reduction witness under standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes the dominant-subspace and structure-recovery analysis of Section 3.4 (,
-Equation (13) , `sections/mor.tex` lines 577–607) and the one-sided Gramian
+Formalizes the dominant-subspace and structure-recovery analysis of Section 3.4 (Table 1 Row 8,
+Equation (18), `sections/mor.tex` lines 501–607) and the one-sided Gramian
 balancing projections of Section 4.1 (`sections/numerics.tex` lines 194–202) of Q. Aumann and
 S. W. R. Werner, *Structured model order reduction for vibro-acoustic problems using interpolation
-and balancing methods* (`arXiv:2201.06518`).
+and balancing methods* (`arXiv:2201.06518v1`).
 
 ## Formalization notes
 
-In Equation (13) (, `sections/mor.tex` line 593 of `arXiv:2201.06518`), the
+In Equation (18) (`sections/mor.tex`, line 593 of `arXiv:2201.06518v1`), the
 coupling matrix is printed as `S = W_p V_v` without transposing `W_p` (and `T_v` omits the
 transpose superscript in Table 1 Row 8, `sections/mor.tex` line 507). Even when `n = r = 2` so that
 `S_lit = W_p * V_v` is conformable and invertible on a Hurwitz-stable, controllable, observable

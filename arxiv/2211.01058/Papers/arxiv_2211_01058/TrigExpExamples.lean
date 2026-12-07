@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 This file formalizes all 27 trigonometric/hyperbolic (`cot`, `coth`, `tan`, `tanh`),
 exponential-logarithmic/`artanh`, and exponential-cancellation zeta/Catalan continued-fraction
 identities from Section 3 of Brier, Naccache, and Yifrach-Stav, *A Note on the Ramanujan Machine*
-(`arXiv:2211.01058v1`), under standard Lean axioms.
+(`arXiv:2211.01058v2`), under standard Lean axioms.
 
 For the 24 identities satisfying Section 3's initial-condition assumption `f(0) = 0`, we prove
 `HasSum (ramanujanTerm f g) L`, `ramanujanLimit f g = L`, convergence of `(ramanujanRealGCF f

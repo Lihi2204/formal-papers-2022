@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 This module formalizes the positive roots of `cosh(t) cos(t) = 1`, the `H²(0, 1)` basis
 functions `η_k`, their monotonicity, symmetry around `1 / 2`, uniform `L_∞` bounds, and
 `L₂((0, 1), dx)`-orthonormality from Felix Bartel, *Error Guarantees for Least Squares
-Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`).
+Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v3`).
 
 ## Source correspondence
 
@@ -40,7 +40,7 @@ Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`).
 
 ## Formalization Notes
 
-* In Lemma `\ref{lemma:coszeros}` (`arXiv:2204.04436v1`, Appendix A), the threshold
+* In Lemma `\ref{lemma:coszeros}` (`arXiv:2204.04436v3`, Appendix A), the threshold
   `k ≥ (1 / π) log(π / ε)` is weakened in the wrong direction from `(1 / π) log(π / ε) + 1`,
   and the `k ≥ 2` bound `π exp(-2π)` fails at `k = 2` (holding for `k ≥ 3`, while
   `π exp(-π)` holds for `k ≥ 2`). Both sharp bounds and the repaired threshold are proved here.

@@ -54,15 +54,15 @@ bound, and Gaussian tail residual inequalities for `arXiv:2205.00336` under stan
 
 ## Source correspondence
 
-Corresponds to `supplement.tex` (`\ref{lemma-estimation-one}`,
-`\ref{lemma-estimation-two}`, and `\ref{lemma-estimation-rademacher}`).
+Corresponds to `supplement.tex` (Lemma A,
+Lemma B, and Lemma C).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

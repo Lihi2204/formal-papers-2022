@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Tallman, Mike West, "On Entropic
-   Tilting and Predictive Conditioning", arXiv:2207.10013 (v1),
+   Tilting and Predictive Conditioning", arXiv:2207.10013 (v2),
    https://arxiv.org/abs/2207.10013. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ module
 
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.Distributions.Poisson.Basic
-public import Papers.arxiv_2207_10013.ExponentialFamily
+public import Papers.arxiv_2207_10013.ExponentialFamilyDuality
 
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import TauCeti.Probability.Distributions.Gaussian.Density
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 # Theoretical Examples with Moment Constraints and Source Discrepancy Counterexamples
 
 This module formalizes Sections 4.1–4.2 of Tallman and West, *On Entropic Tilting and Predictive
-Conditioning* (`arXiv:2207.10013v1`), together with genuine-carrier counterexamples for all
+Conditioning* (`arXiv:2207.10013v2`), together with genuine-carrier counterexamples for all
 compiled-source discrepancies.
 
 ## Main declarations
@@ -39,13 +39,14 @@ compiled-source discrepancies.
   characterizations for $0 < \rho < 1$ and $-1 < \rho < 0$, and convexity in both $s$ and $\tau$.
 - `erratum_kl_at_zero_ne_zero`, `erratum_ret_nonmonotone_bivNormal`,
   `erratum_cov_not_posDef_of_zero_score`, `erratum_taylor_half_factor`,
-  `erratum_bivNormal_cone_neg_rho`, `erratum_equalQuantile_sum_gt_one`: compiling genuine-carrier
-  counterexamples for the compiled-source discrepancies in `arXiv:2207.10013v1`.
+  `erratum_bivNormal_cone_neg_rho`, `erratum_equalQuantile_sum_gt_one`,
+  `erratum_eulerLagrange_integrand`: compiling genuine-carrier counterexamples for the
+  compiled-source discrepancies in `arXiv:2207.10013v2`.
 
 ## Source correspondence
 
-- `ET.tex` §4.1–§4.2 (lines 367–393), and errata witnesses for
-  lines 106, 145, 149–150, 321, 361, 387, and 420.
+- `ET.tex` §4.1–§4.2 (lines 367–393), and discrepancy witnesses for
+  lines 106, 145, 149–150, 257–258, 321, 361, 387, and 420.
 -/
 
 public section
@@ -870,17 +871,135 @@ end BivariateNormalExample
 
 section ErrataCounterexamples
 
+private lemma gaussianPDFReal_mul_exp_inner_mean {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {S : Matrix ι ι ℝ} (hS : S.PosDef) (m τ x : EuclideanSpace ℝ ι) :
+    TauCeti.Probability.multivariateGaussianPDFReal m S x * Real.exp ⟪τ, x⟫_ℝ =
+      Real.exp (⟪τ, m⟫_ℝ + (1 / 2 : ℝ) * ⟪τ, S.toEuclideanLin τ⟫_ℝ) *
+        TauCeti.Probability.multivariateGaussianPDFReal (m + S.toEuclideanLin τ) S x := by
+  have hshift := posDef_quadratic_shift hS τ (x - m)
+  have hsub : x - (m + S.toEuclideanLin τ) = x - m - S.toEuclideanLin τ := by abel
+  have hinner : ⟪τ, x - m⟫_ℝ = ⟪τ, x⟫_ℝ - ⟪τ, m⟫_ℝ := inner_sub_right _ _ _
+  simp only [TauCeti.Probability.multivariateGaussianPDFReal_def, hsub, hshift, hinner]
+  rw [mul_assoc, ← Real.exp_add, mul_left_comm, ← Real.exp_add]
+  congr 2
+  ring
+
+private lemma tiltedIntegrableExpSet_posDef_gaussian_mean {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {S : Matrix ι ι ℝ} (hS : S.PosDef) (m : EuclideanSpace ℝ ι) :
+    tiltedIntegrableExpSet (multivariateGaussian m S) id = Set.univ := by
+  ext τ
+  simp only [mem_tiltedIntegrableExpSet_iff, Set.mem_univ, iff_true, id_eq]
+  rw [TauCeti.Probability.multivariateGaussian_eq_withDensity hS m,
+    TauCeti.Probability.multivariateGaussianPDF_def,
+    TauCeti.Probability.integrable_withDensity_ofReal_iff
+      (TauCeti.Probability.measurable_multivariateGaussianPDFReal m S).aemeasurable
+      (ae_of_all _ (TauCeti.Probability.multivariateGaussianPDFReal_nonneg m S))]
+  have hfun : (fun x ↦ TauCeti.Probability.multivariateGaussianPDFReal m S x •
+      Real.exp ⟪τ, x⟫_ℝ) =
+      fun x ↦ Real.exp (⟪τ, m⟫_ℝ + (1 / 2 : ℝ) * ⟪τ, S.toEuclideanLin τ⟫_ℝ) *
+        TauCeti.Probability.multivariateGaussianPDFReal (m + S.toEuclideanLin τ) S x := by
+    ext x
+    rw [smul_eq_mul, gaussianPDFReal_mul_exp_inner_mean hS m τ x]
+  rw [hfun]
+  exact (integrable_gaussianPDFReal hS (m + S.toEuclideanLin τ)).const_mul _
+
+private lemma integral_exp_posDef_gaussian_mean {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {S : Matrix ι ι ℝ} (hS : S.PosDef) (m τ : EuclideanSpace ℝ ι) :
+    ∫ x, Real.exp ⟪τ, x⟫_ℝ ∂(multivariateGaussian m S) =
+      Real.exp (⟪τ, m⟫_ℝ + (1 / 2 : ℝ) * ⟪τ, S.toEuclideanLin τ⟫_ℝ) := by
+  rw [TauCeti.Probability.multivariateGaussian_eq_withDensity hS m,
+    TauCeti.Probability.multivariateGaussianPDF_def,
+    TauCeti.Probability.integral_withDensity_ofReal
+      (TauCeti.Probability.measurable_multivariateGaussianPDFReal m S).aemeasurable
+      (ae_of_all _ (TauCeti.Probability.multivariateGaussianPDFReal_nonneg m S))]
+  have hfun : (fun x ↦ TauCeti.Probability.multivariateGaussianPDFReal m S x •
+      Real.exp ⟪τ, x⟫_ℝ) =
+      fun x ↦ Real.exp (⟪τ, m⟫_ℝ + (1 / 2 : ℝ) * ⟪τ, S.toEuclideanLin τ⟫_ℝ) *
+        TauCeti.Probability.multivariateGaussianPDFReal (m + S.toEuclideanLin τ) S x := by
+    ext x
+    rw [smul_eq_mul, gaussianPDFReal_mul_exp_inner_mean hS m τ x]
+  rw [hfun, integral_const_mul, integral_gaussianPDFReal_eq_one hS, mul_one]
+
+private lemma scoreTiltedMeasure_posDef_gaussian_mean {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {S : Matrix ι ι ℝ} (hS : S.PosDef) (m τ : EuclideanSpace ℝ ι) :
+    scoreTiltedMeasure (multivariateGaussian m S) id τ =
+      multivariateGaussian (m + S.toEuclideanLin τ) S := by
+  have hint_eq := integral_exp_posDef_gaussian_mean hS m τ
+  rw [TauCeti.Probability.multivariateGaussian_eq_withDensity hS m,
+    TauCeti.Probability.multivariateGaussianPDF_def] at hint_eq
+  rw [scoreTiltedMeasure_def, tilted_eq_withDensity_nnreal,
+    TauCeti.Probability.multivariateGaussian_eq_withDensity hS m,
+    ← withDensity_mul _ (TauCeti.Probability.measurable_multivariateGaussianPDF m S)
+      (by fun_prop),
+    TauCeti.Probability.multivariateGaussian_eq_withDensity hS (m + S.toEuclideanLin τ)]
+  refine withDensity_congr_ae (ae_of_all _ fun x ↦ ?_)
+  simp only [Pi.mul_apply, TauCeti.Probability.multivariateGaussianPDF_def, id_eq]
+  rw [← ENNReal.ofReal_eq_coe_nnreal,
+    ← ENNReal.ofReal_mul (TauCeti.Probability.multivariateGaussianPDFReal_nonneg m S x)]
+  congr 1
+  rw [hint_eq, mul_div_assoc', gaussianPDFReal_mul_exp_inner_mean hS m τ x,
+    mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
+
 /-- **Erratum 1 (`ET.tex` §1.3 & §1.7, lines 106 & 145)**: the text writes $\kappa(\mathbf{0}) = 0$
-instead of $\kappa(\mathbf{s}_{\mathbf{0}}) = 0$. For the `Poisson(1)` baseline with score
-$s(n) = n$, the baseline mean is $s_0 = 1$ (not $0$), and evaluating the Poisson KL formula at
-$s = 0$ gives $1 + 0 \log(0 / 1) - 0 = 1 \ne 0$. -/
+instead of $\kappa(\mathbf{s}_{\mathbf{0}}) = 0$. For the shifted standard normal baseline
+$p = N(1, I_1)$ on $\mathbb{R}^1$ with score $s(y) = y$, the baseline expected score is
+$s_0 = 1 \ne 0$, the target $s = 0$ is attained in the interior by $\tau = -1$, and
+$\kappa(0) = \mathrm{KL}_{p \mid f_{-1}} = \frac{1}{2} \ne 0$. -/
 theorem erratum_kl_at_zero_ne_zero :
-    scoreMean (poissonMeasure 1) poissonScore 0 = (WithLp.toLp 2 fun _ ↦ (1 : ℝ)) ∧
-      (1 : ℝ) + 0 * Real.log (0 / 1) - 0 ≠ 0 := by
-  refine ⟨?_, by norm_num⟩
-  rw [scoreMean_poissonMeasure]
-  ext i
-  simp
+    let m : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+    let p : Measure (EuclideanSpace ℝ (Fin 1)) :=
+      multivariateGaussian m (1 : Matrix (Fin 1) (Fin 1) ℝ)
+    let τ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![-1]
+    scoreMean p id 0 = m ∧
+      m ≠ 0 ∧
+      τ ∈ interior (tiltedIntegrableExpSet p id) ∧
+      scoreMean p id τ = 0 ∧
+      (klDiv (scoreTiltedMeasure p id τ) p).toReal = 1 / 2 ∧
+      scoreCumulantConjugate p id 0 = 1 / 2 ∧
+      scoreCumulantConjugate p id 0 ≠ 0 := by
+  intro m p τ
+  have hS : (1 : Matrix (Fin 1) (Fin 1) ℝ).PosDef := Matrix.PosDef.one
+  have _ : IsProbabilityMeasure p := inferInstance
+  have hdom : tiltedIntegrableExpSet p id = Set.univ :=
+    tiltedIntegrableExpSet_posDef_gaussian_mean hS m
+  have hτ_int : τ ∈ interior (tiltedIntegrableExpSet p id) := by
+    rw [hdom, interior_univ]
+    exact Set.mem_univ τ
+  have hmean_fn : ∀ η : EuclideanSpace ℝ (Fin 1), scoreMean p id η = m + η := fun η ↦ by
+    rw [scoreMean_def, scoreTiltedMeasure_posDef_gaussian_mean hS m η]
+    simp only [id_eq, Matrix.toLpLin_one, LinearMap.id_apply]
+    exact integral_id_multivariateGaussian
+  have hmean0 : scoreMean p id 0 = m := by rw [hmean_fn 0, add_zero]
+  have hm_ne : m ≠ 0 := by
+    intro h0
+    have := congrFun (congrArg WithLp.ofLp h0) 0
+    simp [m] at this
+  have hmean_tau : scoreMean p id τ = 0 := by
+    rw [hmean_fn τ]
+    ext i
+    fin_cases i
+    simp [m, τ]
+  have hcum_tau : scoreCumulant p id τ = -1 / 2 := by
+    rw [scoreCumulant_def]
+    simp only [id_eq]
+    rw [integral_exp_posDef_gaussian_mean hS m τ, Real.log_exp]
+    simp [m, τ, Matrix.toLpLin_one, PiLp.inner_apply, EuclideanSpace.norm_sq_eq]
+    norm_num
+  have h_kl : (klDiv (scoreTiltedMeasure p id τ) p).toReal = 1 / 2 := by
+    have _ : IsProbabilityMeasure (scoreTiltedMeasure p id τ) :=
+      isProbabilityMeasure_scoreTiltedMeasure (interior_subset hτ_int)
+    have hint : Integrable (id : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+        (scoreTiltedMeasure p id τ) :=
+      (memLp_score_scoreTiltedMeasure hτ_int 1).integrable le_rfl
+    rw [toReal_klDiv_scoreTiltedMeasure (interior_subset hτ_int) hint, hmean_tau, hcum_tau]
+    simp
+    norm_num
+  have h_conj : scoreCumulantConjugate p id 0 = 1 / 2 := by
+    rw [← hmean_tau, scoreCumulantConjugate_scoreMean_eq_of_mem_interior hτ_int,
+      hmean_tau, hcum_tau]
+    simp
+    norm_num
+  refine ⟨hmean0, hm_ne, hτ_int, hmean_tau, h_kl, h_conj, by rw [h_conj]; norm_num⟩
 
 /-- **Erratum 2 (`ET.tex` §1.7, lines 149–150)**: the text claims that convexity of
 $\kappa(\mathbf{s})$ implies
@@ -968,6 +1087,48 @@ $\sum_{i=1}^2 \frac{2}{2 + 1} = \frac{4}{3} > 1$. -/
 theorem erratum_equalQuantile_sum_gt_one :
     (1 : ℝ) < ∑ _ : Fin 2, ((2 : ℝ) / (2 + 1)) := by
   norm_num
+
+/-- **Erratum 7 (`ET.tex` §2.4, lines 257–258)**: placing the constant $\langle \tau, s \rangle$
+inside the Euler–Lagrange integrand $H(y, z) = z \log(z / p(y)) + \langle \tau, s \rangle -
+z \langle \tau, s(y) \rangle$ fails whenever $\mu(\Omega) \ne 1$ (e.g., counting measure on
+$\mathrm{Fin}\,2$), and $\partial_z H(y, z) = 1 + \log(z / p(y)) - \langle \tau, s(y) \rangle$
+retains $-\log p(y)$ when $p(y) \ne 1$. -/
+theorem erratum_eulerLagrange_integrand :
+    let μ : Measure (Fin 2) := Measure.count
+    let p : Fin 2 → ℝ := fun _ ↦ 1 / 2
+    let f : Fin 2 → ℝ := fun _ ↦ 1 / 2
+    let score : Fin 2 → EuclideanSpace ℝ (Fin 1) := fun _ ↦ WithLp.toLp 2 ![1]
+    let s : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+    let τ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+    (∫ y, (f y * Real.log (f y / p y) + ⟪τ, s⟫_ℝ - f y * ⟪τ, score y⟫_ℝ) ∂μ ≠
+      (∫ y, f y * Real.log (f y / p y) ∂μ) + ⟪τ, s - ∫ y, f y • score y ∂μ⟫_ℝ) ∧
+    (1 + Real.log ((1 : ℝ) / 2) - 0 ≠ 1 + Real.log (1 : ℝ) - 0) := by
+  dsimp only
+  constructor
+  · have hinner_s : ⟪(WithLp.toLp 2 ![1] : EuclideanSpace ℝ (Fin 1)),
+        WithLp.toLp 2 ![1]⟫_ℝ = 1 := by
+      rw [PiLp.inner_apply]
+      simp
+    have hlog1 : Real.log ((1 / 2 : ℝ) / (1 / 2)) = 0 := by norm_num
+    have h1 : ∫ _ : Fin 2, ((1 / 2 : ℝ) * Real.log ((1 / 2) / (1 / 2)) + 1 - (1 / 2) * 1)
+        ∂Measure.count = 1 := by
+      rw [hlog1, integral_const, smul_eq_mul]
+      simp [Measure.real_def]
+      norm_num
+    have h2 : ∫ _ : Fin 2, ((1 / 2 : ℝ) * Real.log ((1 / 2) / (1 / 2))) ∂Measure.count = 0 := by
+      rw [hlog1]
+      simp
+    have h3 : ∫ _ : Fin 2, (1 / 2 : ℝ) • (WithLp.toLp 2 ![1] : EuclideanSpace ℝ (Fin 1))
+        ∂Measure.count = WithLp.toLp 2 ![1] := by
+      rw [integral_const]
+      ext i
+      fin_cases i
+      simp [Measure.real_def]
+    simp only [hinner_s, h1, h2, h3, sub_self, inner_zero_right, add_zero, ne_eq,
+      one_ne_zero, not_false_eq_true]
+  · have hneg : Real.log ((1 : ℝ) / 2) < 0 := Real.log_neg (by norm_num) (by norm_num)
+    rw [Real.log_one]
+    linarith
 
 end ErrataCounterexamples
 

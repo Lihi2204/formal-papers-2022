@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rachna Aggarwal, Krishnendu Gongopadhyay,
    Mukund Madhav Mishra, "Fixed points and normal automorphisms of the unit ball of bounded
-   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v1), https://arxiv.org/abs/2210.16759, DOI:
+   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v4), https://arxiv.org/abs/2210.16759, DOI:
    https://doi.org/10.1007/s43037-023-00255-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Complex.Conformal.Moebius
 /-!
 # Franzoni's Fixed-Point-Free `C*`-Algebra Unit-Ball Automorphism
 
-Formalizes Franzoni's example cited at the close of `arXiv:2210.16759v1` (`main.tex` lines
+Formalizes Franzoni's example cited at the close of `arXiv:2210.16759v4` (`main.tex` lines
 899–900): on the commutative `C*`-algebra `C(Metric.closedBall (0 : ℂ) 1, ℂ)` with the supremum
 norm, the Möbius map `discAlgebraMoebius` is a biholomorphic automorphism of the open unit ball
 with no fixed point anywhere in the closed unit ball.

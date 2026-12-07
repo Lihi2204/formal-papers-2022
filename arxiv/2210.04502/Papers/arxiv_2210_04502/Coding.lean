@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Salehi, "A Reunion of Gödel,
-   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v1), https://arxiv.org/abs/2210.04502.
+   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v2), https://arxiv.org/abs/2210.04502.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ public import PaperLib.ModelTheory.Interpretation.PrenexHierarchy
 Syntactic expression alphabet, Polish prefix serialization, abstract Gödel codings,
 $\mathcal{L}^* = \{0, 1, <, +, \nu\}$, compatible $\mathcal{L}^*$-structures, and $Q^-$ from
 Definitions  and  of Saeed Salehi,
-*A Reunion of Gödel, Tarski, Carnap, and Rosser* (`arXiv:2210.04502v1`).
+*A Reunion of Gödel, Tarski, Carnap, and Rosser* (`arXiv:2210.04502v2`).
 
 ## Main declarations
 

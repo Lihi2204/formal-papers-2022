@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -11,7 +11,8 @@ Modifications: AI-generated Lean 4 formalization adapted from the source preprin
 No endorsement by the authors or licensor is implied. -/
 
 public import Papers.arxiv_2208_12094.Algorithm
-public import Papers.arxiv_2208_12094.KKTConvergence
+
+import Papers.arxiv_2208_12094.KKTConvergence
 
 /-!
 # Gradient Bounds, Accuracy Requirements, Constraint Violation Bounds, and Criticality Routine
@@ -19,7 +20,7 @@ public import Papers.arxiv_2208_12094.KKTConvergence
 Formalization of uniform gradient bounds, constraint-model accuracy requirements, constraint
 violation upper bounds, Criticality Routine loop bounds, and infinite Criticality Routine
 convergence from Manuel Berkemeier and Sebastian Peitz, *Multi-Objective Trust-Region Filter
-Method for Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`).
+Method for Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v2`).
 
 ## Main declarations
 
@@ -42,25 +43,25 @@ Method for Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`)
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- `\label{thm:bounded_model_gradients}`, `\label{eqn:def_CCubj}`:
+- Corollary 2 (`.tex:1643-1690`):
   `exists_gradient_bound_on_compact`, `bounded_model_gradients`.
-- `\label{thm:accuracy_requirements}`,
-  `\label{eqn:accuracy_step}`: `accConst`, `linConViolation`, `linConViolation_le_accConst_mul`,
+- Lemma 3 and Eqs. `(4.1)-(4.2)` (`.tex:1724-1774`):
+  `accConst`, `linConViolation`, `linConViolation_le_accConst_mul`,
   `linConViolation_le_accConst_sq`, `accuracy_requirements_normal`,
   `accuracy_requirements_normal_sq`, `accuracy_requirements_step_sq`.
-- `\label{thm:bound_on_constraint_violation1}`, `\label{eqn:balladedAdzukis}`:
+- Lemma 4 and Eq. `(4.4)` (`.tex:1834-1860`):
   `infeasibility_le_linConViolation_add_grad`, `infeasibility_le_mul_seminorm`,
   `bound_on_constraint_violation1`, `exists_bound_on_constraint_violation1`.
-- `\label{thm:bound_on_constraint_violation2}`, `\label{eqn:shoalinessesDespicablenesses}`:
+- Lemma 5 and Eq. `(4.5)` (`.tex:1870-1891`):
   `cUbθConst`, `infeasibility_le_cUbθ_max_pow`, `infeasibility_add_step_le_cUbθ_sq`,
   `bound_on_constraint_violation2`, `exists_bound_on_constraint_violation2`.
-- `\label{eqn:bound_on_constraint_violation1_inloop}`,
-  `\label{eqn:shoalinessesDespicablenesses_finCrit}`: `critRoutine_inloop_bounds`,
+- Corollary 3 and Eqs. `(4.7)-(4.8)` (`.tex:1958-1993`): `critRoutine_inloop_bounds`,
   `critRoutineFinite_inloop_bounds`, `bound_on_constraint_violation1_finCrit`,
   `bound_on_constraint_violation2_finCrit`.
-- `\label{thm:infinite_crit_routine}`: `infinite_crit_routine`,
+- Lemma 6 (`.tex:2090-2113`): `infinite_crit_routine`,
   `infinite_crit_routine_isMultiobjectiveKKT`.
 -/
 
@@ -105,6 +106,7 @@ theorem exists_family_gradient_bound_on_compact {m : ℕ}
     {Kset : Set (EuclideanSpace ℝ (Fin n))} {L : ℝ}
     (hK : IsCompact Kset) (hF : IsSmoothLipGradFamilyOn F Kset L) :
     ∃ B : ℝ, 0 < B ∧ ∀ l : Fin m, ∀ x ∈ Kset, ‖gradient (F l) x‖ ≤ B := by
+  rw [isSmoothLipGradFamilyOn_def] at hF
   choose B _ hB_le using fun l ↦ exists_gradient_bound_on_compact hK (hF.2 l)
   exact ⟨1 + finMaxZero B, by linarith [zero_le_finMaxZero B],
     fun l x hx ↦ (hB_le l x hx).trans ((le_finMaxZero B l).trans (by linarith))⟩
@@ -130,14 +132,17 @@ theorem bounded_model_gradients [NeZero K] {prob : MultiobjectiveProblem n K M P
       (∀ i : Fin M, ‖gradient (prob.eqCon i) (run.xSeq k)‖ ≤ cUbj ∧
         ‖gradient (run.mh k i) (run.xSeq k)‖ ≤ cUbj ∧
         normInfSeminorm n (gradient (run.mh k i) (run.xSeq k)) ≤ cUbj) := by
-  obtain ⟨Kset, hK_comp, hSK, hsf, hsg, hsh⟩ := (assClosedBoundedSmooth_iff ..).mp hcb
+  obtain ⟨Kset, hK_comp, hSK, hsm⟩ := (assClosedBoundedSmooth_iff ..).mp hcb
+  obtain ⟨hsf, hsg, hsh⟩ := (isProblemSmoothOn_def ..).mp hsm
   obtain ⟨Bf, hBf_pos, hBf⟩ := exists_family_gradient_bound_on_compact hK_comp hsf
   obtain ⟨Bg, _, hBg⟩ := exists_family_gradient_bound_on_compact hK_comp hsg
   obtain ⟨Bh, _, hBh⟩ := exists_family_gradient_bound_on_compact hK_comp hsh
   let B : ℝ := max Bf (max Bg Bh)
   let edotMax : ℝ := max edotF (max edotG edotH)
   have hB_pos : 0 < B := lt_of_lt_of_le hBf_pos (le_max_left Bf _)
-  have hedMax_pos : 0 < edotMax := lt_of_lt_of_le (hfl.2.2.2 0).1.2.1 (le_max_left edotF _)
+  have hedotF_pos : 0 < edotF :=
+    ((isFullyLinearVecOn_def ..).mp (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 0).1).2.1
+  have hedMax_pos : 0 < edotMax := lt_of_lt_of_le hedotF_pos (le_max_left edotF _)
   let cUbj : ℝ := B + edotMax * C.ΔMax
   refine ⟨cUbj, add_pos hB_pos (mul_pos hedMax_pos C.hΔMax_pos), fun k ↦ ?_⟩
   have hxK : run.xSeq k ∈ Kset := hSK (run.iterate_mem_covering k)
@@ -146,7 +151,8 @@ theorem bounded_model_gradients [NeZero K] {prob : MultiobjectiveProblem n K M P
     ⟨self_mem_trustRegionBall (run.νTr k) (run.xSeq k) (run.hΔ_pos k).le,
       run.iterate_mem_covering k⟩
   have hΔ_le : run.ΔSeq k ≤ C.ΔMax := (run.hΔ_le_ΔBar k).trans (run.hΔBar_le_ΔMax k)
-  rcases hfl.2.2.2 k with ⟨hmf, hmg, hmh, -⟩
+  rcases ((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k with ⟨hmf, hmg, hmh, -⟩
+  rw [isFullyLinearVecOn_def] at hmf hmg hmh
   have hstep : ∀ {φ m : EuclideanSpace ℝ (Fin n) → ℝ} {edot : ℝ},
       ‖gradient φ (run.xSeq k)‖ ≤ B →
       ‖gradient φ (run.xSeq k) - gradient m (run.xSeq k)‖ ≤ edot * run.ΔSeq k →
@@ -163,7 +169,7 @@ theorem bounded_model_gradients [NeZero K] {prob : MultiobjectiveProblem n K M P
         (mul_le_mul_of_nonneg_left hΔ_le hedMax_pos.le)
     have hm2 : ‖gradient m (run.xSeq k)‖ ≤ cUbj := by linarith
     exact ⟨by linarith [mul_pos hedMax_pos C.hΔMax_pos], hm2,
-      (normInfSeminorm_le_normTwoSeminorm n _).trans hm2⟩
+      (normInfSeminorm_le_normTwoSeminorm n _).trans (by simpa using hm2)⟩
   exact ⟨fun l ↦ hstep ((hBf l _ hxK).trans (le_max_left _ _))
       ((hmf.2.2.2 l).gradient_error_le hxBall) (le_max_left _ _),
     fun j ↦ hstep ((hBg j _ hxK).trans ((le_max_left _ _).trans (le_max_right _ _)))
@@ -210,8 +216,9 @@ lemma linConViolation_def (prob : MultiobjectiveProblem n K M P) (x v : Euclidea
 
 /-- `linConViolation prob x v` is always nonnegative. -/
 theorem linConViolation_nonneg (prob : MultiobjectiveProblem n K M P)
-    (x v : EuclideanSpace ℝ (Fin n)) : 0 ≤ linConViolation prob x v :=
-  le_max_of_le_left (zero_le_finMaxZero _)
+    (x v : EuclideanSpace ℝ (Fin n)) : 0 ≤ linConViolation prob x v := by
+  rw [linConViolation_def prob x v]
+  exact le_max_of_le_left (zero_le_finMaxZero _)
 
 /-- Every linearized equality residual is bounded above by `linConViolation`. -/
 theorem abs_eqCon_add_inner_le_linConViolation (prob : MultiobjectiveProblem n K M P)
@@ -227,7 +234,7 @@ theorem ineqCon_add_inner_le_linConViolation (prob : MultiobjectiveProblem n K M
     (le_finMaxZero (fun l ↦ prob.ineqCon l x + ⟪gradient (prob.ineqCon l) x, v⟫_ℝ) j)
 
 /-- Characterization of upper bounds on `linConViolation`. -/
-@[simp, grind =] lemma linConViolation_le_iff (prob : MultiobjectiveProblem n K M P)
+@[grind =] lemma linConViolation_le_iff (prob : MultiobjectiveProblem n K M P)
     {x v : EuclideanSpace ℝ (Fin n)} {r : ℝ} :
     linConViolation prob x v ≤ r ↔
       0 ≤ r ∧ (∀ i, |prob.eqCon i x + ⟪gradient (prob.eqCon i) x, v⟫_ℝ| ≤ r) ∧
@@ -249,6 +256,8 @@ theorem linConViolation_le_accConst_mul {prob : MultiobjectiveProblem n K M P}
     (hint_h : IsInterpolatingVecAt prob.eqCon mh x)
     (hxS : x ∈ S) (hΔ : 0 ≤ Δ) (hv : x + v ∈ approxLinearizedFeasibleSet mh mg x) :
     linConViolation prob x v ≤ accConst c edotG edotH * Δ * νTr v := by
+  rw [isFullyLinearVecOn_def] at hfl_g hfl_h
+  rw [isInterpolatingVecAt_def] at hint_g hint_h
   have hacc_pos := accConst_pos hν.pos (lt_of_lt_of_le hfl_g.2.1 (le_max_left edotG edotH))
   have hxBall : x ∈ trustRegionBall νTr x Δ ∩ S := ⟨self_mem_trustRegionBall νTr x hΔ, hxS⟩
   obtain ⟨hv_h, hv_g⟩ := (add_mem_approxLinearizedFeasibleSet_iff mh mg).mp hv
@@ -297,7 +306,8 @@ theorem linConViolation_le_accConst_sq {prob : MultiobjectiveProblem n K M P}
     (hxS : x ∈ S) (hv : x + v ∈ approxLinearizedFeasibleSet mh mg x) (hv_le : νTr v ≤ Δ) :
     linConViolation prob x v ≤ accConst c edotG edotH * Δ ^ 2 := by
   have hΔ : 0 ≤ Δ := (apply_nonneg νTr v).trans hv_le
-  have hacc_nn := (accConst_pos hν.pos (lt_of_lt_of_le hfl_g.2.1 (le_max_left edotG edotH))).le
+  have hedG : 0 < edotG := ((isFullyLinearVecOn_def ..).mp hfl_g).2.1
+  have hacc_nn := (accConst_pos hν.pos (lt_of_lt_of_le hedG (le_max_left edotG edotH))).le
   calc linConViolation prob x v
       ≤ accConst c edotG edotH * Δ * νTr v :=
         linConViolation_le_accConst_mul hν hfl_g hfl_h hint_g hint_h hxS hΔ hv
@@ -324,11 +334,13 @@ theorem accuracy_requirements_normal
       linConViolation prob (run.xSeq k) nStep ≤
         accConst c edotG edotH * run.ΔBarSeq k * run.νTr k nStep := by
   rw [run.linFeas_def] at hn
-  rcases hfl.2.2.2 k with ⟨-, hmg, hmh, -, hint_g, hint_h⟩
+  rcases ((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k with
+    ⟨-, hmg, hmh, -, hint_g, hint_h⟩
   have h1 := linConViolation_le_accConst_mul (hnorms.tr k) hmg hmh hint_g hint_h
     (run.iterate_mem_covering k) (run.hΔ_pos k).le hn
+  have hedG : 0 < edotG := ((isFullyLinearVecOn_def ..).mp hmg).2.1
   have hacc_nn : 0 ≤ accConst c edotG edotH :=
-    (accConst_pos (hnorms.tr k).pos (lt_of_lt_of_le hmg.2.1 (le_max_left edotG edotH))).le
+    (accConst_pos (hnorms.tr k).pos (lt_of_lt_of_le hedG (le_max_left edotG edotH))).le
   exact ⟨h1, h1.trans (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (run.hΔ_le_ΔBar k) hacc_nn) (apply_nonneg _ _))⟩
 
@@ -345,9 +357,11 @@ theorem accuracy_requirements_normal_sq
     (hbd : run.νTr k nStep ≤ run.ΔBarSeq k) :
     linConViolation prob (run.xSeq k) nStep ≤ accConst c edotG edotH * (run.ΔBarSeq k) ^ 2 := by
   have h2 := (accuracy_requirements_normal run hnorms hfl hn).2
+  have hedG : 0 < edotG :=
+    ((isFullyLinearVecOn_def ..).mp
+      (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k).2.1).2.1
   have hacc_nn : 0 ≤ accConst c edotG edotH :=
-    (accConst_pos (hnorms.tr k).pos
-      (lt_of_lt_of_le (hfl.2.2.2 k).2.1.2.1 (le_max_left edotG edotH))).le
+    (accConst_pos (hnorms.tr k).pos (lt_of_lt_of_le hedG (le_max_left edotG edotH))).le
   calc linConViolation prob (run.xSeq k) nStep
       ≤ accConst c edotG edotH * run.ΔBarSeq k * run.νTr k nStep := h2
     _ ≤ accConst c edotG edotH * run.ΔBarSeq k * run.ΔBarSeq k :=
@@ -365,7 +379,8 @@ theorem accuracy_requirements_step_sq
     {k : ℕ} (hkR : k ∉ run.restoreIndices) :
     linConViolation prob (run.xSeq k) (run.sSeq k) ≤
       accConst c edotG edotH * (run.ΔSeq k) ^ 2 := by
-  rcases hfl.2.2.2 k with ⟨-, hmg, hmh, -, hint_g, hint_h⟩
+  rcases ((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k with
+    ⟨-, hmg, hmh, -, hint_g, hint_h⟩
   have hmem := (run.hnonrestore_step_mem k hkR).2
   rw [← run.sSeq_def k] at hmem
   exact linConViolation_le_accConst_sq (hnorms.tr k) hmg hmh hint_g hint_h
@@ -456,7 +471,7 @@ theorem bound_on_constraint_violation1 {cUbj : ℝ}
 
 /-- Existential **first bound on constraint violation**: under `AssClosedBoundedSmooth`,
 `IsUniformlyEquivNorms`, and `IsFullyLinearProblemModels`, there is a uniform constant `cUbj > 0`
-independent of `k` yielding `\label{eqn:balladedAdzukis}`. -/
+independent of `k` yielding Eq. `(4.4)` (`.tex:1852`). -/
 theorem exists_bound_on_constraint_violation1
     (hcb : AssClosedBoundedSmooth prob run.covering Lf Lg Lh)
     (hnorms : IsUniformlyEquivNorms c run.νTr run.νProb)
@@ -522,7 +537,8 @@ theorem infeasibility_le_cUbθ_max_pow {prob : MultiobjectiveProblem n K M P}
   have hacc_nn := accConst_nonneg hc hedot
   have hn1 : νTr nStep ≤ C.cDelta * Δ := hcomp.le_mul C.hcDelta_pos.le hΔ.le
   have hn2 : νTr nStep ≤ C.cDelta * Δ * (C.cMu * Δ ^ C.μ) :=
-    hcomp.trans (mul_le_mul_of_nonneg_left (min_le_right 1 _) (mul_nonneg C.hcDelta_pos.le hΔ.le))
+    ((isCompatibleNormalStep_iff ..).mp hcomp).trans
+      (mul_le_mul_of_nonneg_left (min_le_right 1 _) (mul_nonneg C.hcDelta_pos.le hΔ.le))
   have hpow : Δ * Δ ^ C.μ = Δ ^ (1 + C.μ) := by rw [Real.rpow_add hΔ, Real.rpow_one]
   have hterm1 : accConst c edotG edotH * Δ * νTr nStep ≤
       C.cDelta * accConst c edotG edotH * max (Δ ^ (1 + C.μ)) (Δ ^ 2) :=
@@ -557,6 +573,8 @@ theorem infeasibility_add_step_le_cUbθ_sq {prob : MultiobjectiveProblem n K M P
     (hsub : trustRegionBall νTr x Δ ⊆ S) (hs : νTr s ≤ Δ)
     (hacc : linConViolation prob x s ≤ accConst c edotG edotH * Δ ^ 2) :
     prob.infeasibility (x + s) ≤ cUbθConst C c Lg Lh edotG edotH cUbj * Δ ^ 2 := by
+  rw [isProblemSmoothOn_def, isSmoothLipGradFamilyOn_def, isSmoothLipGradFamilyOn_def,
+    isSmoothLipGradFamilyOn_def] at hsmooth
   have hconv := convex_trustRegionBall νTr x Δ
   have hxB : x ∈ trustRegionBall νTr x Δ := self_mem_trustRegionBall νTr x hΔ.le
   have hxsB : x + s ∈ trustRegionBall νTr x Δ := by simpa [mem_trustRegionBall_iff] using hs
@@ -631,7 +649,10 @@ theorem bound_on_constraint_violation2 {cUbj : ℝ}
     rw [run.linFeas_def]; exact (run.hnonrestore_normal k hkR).1.mem
   have hbd1 := (bound_on_constraint_violation1 run hnorms hfl hcUbj hgrad_h hgrad_g hn).2
   rw [run.θ_def k] at hbd1 ⊢
-  have hedot_nn : 0 ≤ max edotG edotH := le_max_of_le_left (hfl.2.2.2 k).2.1.2.1.le
+  have hedG : 0 < edotG :=
+    ((isFullyLinearVecOn_def ..).mp
+      (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k).2.1).2.1
+  have hedot_nn : 0 ≤ max edotG edotH := le_max_of_le_left hedG.le
   have hs_le : run.νTr k (run.sSeq k) ≤ run.ΔSeq k := by
     simpa [mem_trustRegionBall_iff, run.sSeq_def] using (run.hnonrestore_step_mem k hkR).2.2
   refine ⟨infeasibility_le_cUbθ_max_pow (hnorms.tr k).pos.le hedot_nn hcUbj (run.ΔBar_pos k)
@@ -642,7 +663,7 @@ theorem bound_on_constraint_violation2 {cUbj : ℝ}
 
 /-- Existential **second bound on constraint violation**: under `AssClosedBoundedSmooth`,
 `IsUniformlyEquivNorms`, and `IsFullyLinearProblemModels`, there is a uniform constant `cUbθ > 0`
-independent of `k` yielding `\label{eqn:shoalinessesDespicablenesses}`. -/
+independent of `k` yielding Eq. `(4.5)` (`.tex:1885`). -/
 theorem exists_bound_on_constraint_violation2
     (hcb : AssClosedBoundedSmooth prob run.covering Lf Lg Lh)
     (hnorms : IsUniformlyEquivNorms c run.νTr run.νProb)
@@ -653,7 +674,10 @@ theorem exists_bound_on_constraint_violation2
       run.θ k ≤ cUbθ * max ((run.ΔBarSeq k) ^ (1 + C.μ)) ((run.ΔBarSeq k) ^ 2) ∧
         prob.infeasibility (run.xTrial k) ≤ cUbθ * (run.ΔSeq k) ^ 2 := by
   obtain ⟨cUbj, hcUbj_pos, hcUbj⟩ := bounded_model_gradients run hcb hfl
-  have hedot_pos : 0 < max edotG edotH := lt_of_lt_of_le (hfl.2.2.2 0).2.1.2.1 (le_max_left _ _)
+  have hedG : 0 < edotG :=
+    ((isFullyLinearVecOn_def ..).mp
+      (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 0).2.1).2.1
+  have hedot_pos : 0 < max edotG edotH := lt_of_lt_of_le hedG (le_max_left _ _)
   exact ⟨cUbθConst C c Lg Lh edotG edotH cUbj,
     cUbθConst_pos (hnorms.tr 0).pos hedot_pos hcUbj_pos.le, fun k hkR ↦
       bound_on_constraint_violation2 run hcb.isProblemSmoothOn hnorms hfl hcUbj_pos.le hkR
@@ -731,7 +755,8 @@ theorem bound_on_constraint_violation1_finCrit (run : TrustRegionFilterRun n K M
     (hgrad_h : ∀ i : Fin M, ‖gradient (prob.eqCon i) (run.xSeq k)‖ ≤ cUbj)
     (hgrad_g : ∀ j : Fin P, ‖gradient (prob.ineqCon j) (run.xSeq k)‖ ≤ cUbj) :
     run.θ k ≤ accConst c edotG edotH * (run.ΔSeq k) ^ 2 + cUbj * ‖run.nSeq k‖ := by
-  rcases hfl.2.2.2 k with ⟨-, hmg, hmh, -, hint_g, hint_h⟩
+  rcases ((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k with
+    ⟨-, hmg, hmh, -, hint_g, hint_h⟩
   have hacc := linConViolation_le_accConst_sq (hnorms.tr k) hmg hmh hint_g hint_h
     (run.iterate_mem_covering k) (run.hnonrestore_normal k hkR).1.mem
     ((run.normalStep_compatible_Δ hkR).le_radius C.hcDelta_pos.le C.hcDelta_lt_one.le
@@ -759,7 +784,10 @@ theorem bound_on_constraint_violation2_finCrit (run : TrustRegionFilterRun n K M
     rw [run.linFeas_def]; exact (run.hnonrestore_normal k hkR).1.mem
   have hbd1 := (bound_on_constraint_violation1 run hnorms hfl hcUbj hgrad_h hgrad_g hn).1
   rw [run.θ_def k] at hbd1 ⊢
-  have hedot_nn : 0 ≤ max edotG edotH := le_max_of_le_left (hfl.2.2.2 k).2.1.2.1.le
+  have hedG : 0 < edotG :=
+    ((isFullyLinearVecOn_def ..).mp
+      (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 k).2.1).2.1
+  have hedot_nn : 0 ≤ max edotG edotH := le_max_of_le_left hedG.le
   exact infeasibility_le_cUbθ_max_pow (hnorms.tr k).pos.le hedot_nn hcUbj (run.hΔ_pos k)
     (run.normalStep_compatible_Δ hkR) hbd1
 
@@ -776,11 +804,11 @@ variable {n K M P : ℕ} [NeZero K] {prob : MultiobjectiveProblem n K M P} {C : 
 
 /-- **Infinite Criticality Routine convergence**: if the
 Criticality Routine loops infinitely at `x` with fully linear, interpolating constraint models
-`(crit.mg j, crit.mh j)` at `(x, δ_j)` and equivalent trust-region seminorm `νTr`, then `x` is
+`(crit.mg j, crit.mh j)` at `(x, δ_j)` and equivalent seminorms `νTr`, `νProb`, then `x` is
 feasible (`prob.infeasibility x = 0`), `δ_j → 0`, and `χ_j → 0`. -/
-theorem infinite_crit_routine {c eg edotG LhatG eh edotH LhatH : ℝ}
+theorem infinite_crit_routine {c cProb eg edotG LhatG eh edotH LhatH : ℝ}
     (crit : CriticalityRoutineInfinite n K M P C x ΔBar νTr νProb)
-    (hνTr : IsEquivNorm c νTr) (hxS : x ∈ S)
+    (hνTr : IsEquivNorm c νTr) (hνProb : IsEquivNorm cProb νProb) (hxS : x ∈ S)
     (hfl_g : ∀ j : ℕ, IsFullyLinearVecOn prob.ineqCon (crit.mg j) S x (crit.δ j) νTr
       eg edotG LhatG)
     (hfl_h : ∀ j : ℕ, IsFullyLinearVecOn prob.eqCon (crit.mh j) S x (crit.δ j) νTr
@@ -813,7 +841,7 @@ theorem infinite_crit_routine {c eg edotG LhatG eh edotH LhatH : ℝ}
     simpa using h1.add h2
   exact ⟨le_antisymm (ge_of_tendsto hrhs_lim (Eventually.of_forall hbound))
       (prob.infeasibility_nonneg x),
-    crit.tendsto_δ_zero, crit.tendsto_chi_zero⟩
+    crit.tendsto_δ_zero, crit.tendsto_chi_zero hνProb⟩
 
 /-- **KKT limit of an infinite Criticality Routine**: if the Criticality Routine runs infinitely
 at `x` where `prob` is `C^2` on an open neighborhood of `x` and satisfies MFCQ, the initial
@@ -840,7 +868,7 @@ theorem infinite_crit_routine_isMultiobjectiveKKT
     (hmfcq : prob.HasMFCQ x) :
     prob.IsMultiobjectiveKKT x := by
   have hxS : x ∈ S := hball (self_mem_trustRegionBall νTr x crit.hΔBar_pos.le)
-  have hinf := infinite_crit_routine crit hνTr hxS hfl_g hfl_h hint_g hint_h
+  have hinf := infinite_crit_routine crit hνTr hνProb hxS hfl_g hfl_h hint_g hint_h
   have hfeas : prob.IsFeasible x := (prob.infeasibility_eq_zero_iff x).mp hinf.1
   have hxN_ball : ∀ j : ℕ, x + crit.nStep j ∈ trustRegionBall νTr x (crit.δ j) ∩ S := fun j ↦ by
     have hmem : x + crit.nStep j ∈ trustRegionBall νTr x (crit.δ j) := by
@@ -853,7 +881,7 @@ theorem infinite_crit_routine_isMultiobjectiveKKT
   have hωTwo_lim : Tendsto (fun j ↦ critVal (crit.mf j) (x + crit.nStep j)
       (approxLinearizedFeasibleSet (crit.mh j) (crit.mg j) x) (normTwoSeminorm n))
       atTop (𝓝 0) :=
-    squeeze_zero (fun j ↦ critVal_nonneg (crit.hnorm j).mem _)
+    squeeze_zero (fun j ↦ critVal_nonneg (crit.hnorm j).mem (isEquivNorm_normTwoSeminorm n))
       (fun j ↦ (critVal_equiv_normTwo_sharp (crit.hnorm j).mem
         (convex_approxLinearizedFeasibleSet (crit.mh j) (crit.mg j) x) hνProb).2)
       (by simpa using hωProb_lim.const_mul cProb)

@@ -51,8 +51,7 @@ standard Lean axioms.
 Formalizes Section 3.2.2 and the collocated single-sided real-basis symmetry analysis of Section 4
 of Q. Aumann and S. W. R. Werner, *Structured model order reduction for vibro-acoustic problems
 using interpolation and balancing methods* (`arXiv:2201.06518v1`):
-* , ,
-  , :
+* Section 3.2.2, Equations (14)–(15), and Proposition 1 (`sections/mor.tex`, lines 174–240):
   `left_subspace_hermitian_iff_paraHermitian_dual`,
   `structuredTransfer_iteratedDeriv_eq_of_paraHermitian_left`,
   `structuredTransfer_iteratedDeriv_eq_of_paraHermitian_two_sided`,
@@ -65,13 +64,14 @@ using interpolation and balancing methods* (`arXiv:2201.06518v1`):
   `structuredTransfer_satisfiesHermiteInterp_of_multiShift`,
   `vibroTransfer_satisfiesHermiteInterp_of_multiShift`,
   `not_differentiableAt_literal_conjTranspose_dual_caseA_fin_two`.
-*  (single-sided real-basis projections and collocated symmetric systems):
+* Section 4.2 (`sections/numerics.tex`, lines 460–464; single-sided real-basis projections and
+  collocated symmetric systems):
   `structuredTransfer_iteratedDeriv_eq_of_isSymm_collocated_realBasis`,
   `caseA_collocated_isSymm_realBasis_witness_fin_two`.
 
 ## Formalization Notes
 
-* **Statement discrepancy in Proposition 1(b) (`sections/mor.tex`, line 224, ,
+* **Statement discrepancy in Proposition 1(b)–(c) (`sections/mor.tex`, lines 224–239,
   `arXiv:2201.06518v1`)**: In the Hermitian Petrov–Galerkin setting
   ($\widehat{\mathcal{K}}(s) = W^{\mathsf{H}} \mathcal{K}(s) V$), part (b) writes the left
   projection condition as
@@ -90,9 +90,10 @@ using interpolation and balancing methods* (`arXiv:2201.06518v1`):
   two-degree-of-freedom Rayleigh-damped Case A system at $\sigma = 0$ with $W =
   \mathcal{K}(0)^{-\mathsf{H}} \mathcal{G}^{\mathsf{H}}$ and $V = [1, 0]^{\mathsf{T}}$ that all
   local analyticity and nonsingularity hypotheses hold and every column of the literal
-  `iteratedDeriv` for $i \le 1$ lies in $\mathrm{span}(W)$, yet first-order transfer-function
-  derivatives disagree ($-17/16 \ne -5/4$). Taking the conjugate transpose outside the complex
-  derivative,
+  `iteratedDeriv` for $i \le 1$ lies in $\mathrm{span}(W)$ (where the $i = 1$ span inclusion
+  relies on Lean's `deriv_zero_of_not_differentiableAt` convention, while non-differentiability is
+  the core mathematical obstruction), yet first-order transfer-function derivatives disagree
+  ($-17/16 \ne -5/4$). Taking the conjugate transpose outside the complex derivative,
   $\big(\frac{\mathrm{d}^{i}}{\mathrm{d}s^{i}}(\mathcal{G}(s)\mathcal{K}(s)^{-1})|_{s=\sigma}
   \big)^{\mathsf{H}}$, or equivalently differentiating the para-Hermitian dual
   $z \mapsto \mathcal{K}(\bar{z})^{-\mathsf{H}} \mathcal{G}(\bar{z})^{\mathsf{H}}$ at
@@ -649,7 +650,7 @@ theorem caseA_collocated_isSymm_realBasis_witness_fin_two :
       (∀ s, (projBilin (caseADynStiff 1 0 M K) V V s).IsSymm) ∧
       SatisfiesHermiteInterp (caseATransfer 1 0 M K F G)
         (caseATransfer 1 0 (Vᴴ * M * V) (Vᴴ * K * V) (Vᴴ * F) (G * V))
-        (fun _ : Unit ↦ 0) (fun _ ↦ 1) := by
+        (fun _ : Fin 1 ↦ 0) (fun _ ↦ 1) := by
   intro M K F G V_real V
   have hstiff_eq : ∀ s : ℂ, caseADynStiff 1 0 M K s =
       diagonal ![s ^ 2 + s + 1, s ^ 2 + s + 4] := fun s ↦ by

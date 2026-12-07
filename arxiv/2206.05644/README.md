@@ -1,24 +1,26 @@
 # Monte Carlo with Soft Constraints: the Surface Augmented Sampler
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Monte Carlo with Soft Constraints: the Surface Augmented Sampler*
 - **Author(s)**: Ildebrando Magnani
 - **Copyright**: Copyright © 2022 Ildebrando Magnani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.05644 (`arXiv:2206.05644v1`); arXiv stat.CO (2022)
+- **Source**: https://arxiv.org/abs/2206.05644 (`arXiv:2206.05644v4`); arXiv stat.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers the mathematical definitions, algebraic and geometric identities, flat-surface scaling analysis, Markov kernel construction, $L^2_\rho(\Omega)$ self-adjointness, reversibility, stationarity of the augmented target distribution $\rho$, benchmark surface geometry, and soft-constraints Laplace limit from Ildebrando Magnani's *Monte Carlo with Soft Constraints: the Surface Augmented Sampler* (`arXiv:2206.05644v1`). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2206_05644`.
+This formalization covers the mathematical definitions, algebraic and geometric identities, flat-surface scaling analysis, Markov kernel construction, $L^2_\rho(\Omega)$ self-adjointness, reversibility, stationarity of the augmented target distribution $\rho$, benchmark surface geometry, and soft-constraints Laplace limit from Ildebrando Magnani's *Monte Carlo with Soft Constraints: the Surface Augmented Sampler* (`arXiv:2206.05644v4`). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2206_05644`.
 
 ### Scope Notes
 
 - **Formalized mathematical content**: Introduction (Section 1), Algorithm (Section 2), Choosing the Correct Scaling: the Flat Surface Case (Section 3), the exact analytical identities and constraint-surface geometry in Experiments (Section 4), Verifying the Invariant Measure (Section 5), and the multivariate Gaussian approximate-identity and Laplace ratio limits in Appendix A.
 - **Empirical experiments**: Numerical Monte Carlo simulations, empirical histograms and autocovariance plots (Figures 1–3), and numerical acceptance-rate tables (Table 1) in Section 4 (Experiments) are empirical experiments rather than deductive mathematical theorems.
-- **Source statement discrepancies**: Two minor discrepancies in `arXiv:2206.05644v1` (the degenerate ambient Gaussian normalizing integral in Section 3.1, Equation (3.4), and the ellipsoid semi-axes $s = (2, 3, 5)$ in Section 4, Experiments) are documented with compiling counterexamples and repaired formulations in [Formalization Notes](#formalization-notes).
+- **Source statement discrepancies**: Two minor discrepancies in `arXiv:2206.05644v4` (the degenerate ambient Gaussian normalizing integral in Section 3.1, Equation (3.4), and the ellipsoid semi-axes $s = (2, 3, 5)$ in Section 4, Experiments) are documented with compiling counterexamples and repaired formulations in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -35,9 +37,9 @@ This formalization covers the mathematical definitions, algebraic and geometric 
 
 ## Formalization Notes
 
-### Source Statement Notes: `arXiv:2206.05644v1`
+### Source Statement Notes: `arXiv:2206.05644v4`
 
-This section records two formalization notes regarding statements in Ildebrando Magnani, *Monte Carlo with Soft Constraints: the Surface Augmented Sampler*, `arXiv:2206.05644v1`, together with compiling counterexamples and repaired formulations in Lean 4.
+This section records two formalization notes regarding statements in Ildebrando Magnani, *Monte Carlo with Soft Constraints: the Surface Augmented Sampler*, `arXiv:2206.05644v4`, together with compiling counterexamples and repaired formulations in Lean 4.
 
 ### 1. Section 3.1, Equation (3.4): Degenerate Ambient Gaussian Normalizing Constant
 

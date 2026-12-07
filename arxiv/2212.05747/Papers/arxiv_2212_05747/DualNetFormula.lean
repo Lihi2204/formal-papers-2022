@@ -27,7 +27,7 @@ digital sequences, and constructs the finite dual-net level sets.
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».digitalNetPoint_isDyadicRational`,
+- `Papers.arxiv_2212_05747.digitalNetPoint_isDyadicRational`,
   `digitalSeqPoint_isDyadicRational`, `sum_walsh2Multi_digitalNetPoint`: dyadic rationality
   and real-valued Walsh character orthogonality for binary digital nets.
 - `periodicL2Discrepancy_sq_shiftedDigitalNet`, `periodicL2Discrepancy_sq_digitalNet`:
@@ -41,11 +41,12 @@ digital sequences, and constructs the finite dual-net level sets.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05747v1`, Section 3, `\label{sec:aux}`):
-  - `\label{lem_l2formula}`: `periodicL2Discrepancy_sq_digitalNet`,
+- `main.tex` (`arXiv:2212.05747v1`, Section 3, lines 291--498):
+  - Lemma 12 (`main.tex:380–393`): `periodicL2Discrepancy_sq_digitalNet`,
     `periodicL2Discrepancy_sq_shiftedDigitalNet`.
-  - Proof of `\label{thm2}` (lines 474--495): `muWeight`, `dickWeightMulti_gt_of_inDualNet`,
-    `muWeight_gt_of_inDualNet`, `dualNetNz`, `dualPairSet`, `dualPairLevel`.
+  - Proof of Theorem 9 (paper Theorem 2, `main.tex:474–495`): `muWeight`,
+    `dickWeightMulti_gt_of_inDualNet`, `muWeight_gt_of_inDualNet`, `dualNetNz`, `dualPairSet`,
+    `dualPairLevel`.
 
 -/
 
@@ -61,14 +62,14 @@ namespace Papers.arxiv_2212_05747
 /-- Every coordinate of a binary digital net point is a dyadic rational in `[0, 1)`. -/
 theorem digitalNetPoint_isDyadicRational {p m d : ℕ} (C : DigitalNet p m d) (n : ℕ) (j : Fin d) :
     IsDyadicRational (digitalNetPoint C n j) :=
-  ⟨mem_unitCube.mp (digitalNetPoint_mem_unitCube C n) j, p,
+  (isDyadicRational_def _).mpr ⟨mem_unitCube.mp (digitalNetPoint_mem_unitCube C n) j, p,
     fun _ ha ↦ realDigit_digitalNetPoint_of_le C n j ha⟩
 
 /-- Every coordinate of a binary digital sequence point is a dyadic rational in `[0, 1)`. -/
 theorem digitalSeqPoint_isDyadicRational {d : ℕ} (C : DigitalSeqMatrix d) (n : ℕ) (j : Fin d) :
     IsDyadicRational (digitalSeqPoint C n j) := by
   obtain ⟨M, hM⟩ := digitalSeqPoint_exists_digits_zero C n
-  exact ⟨mem_unitCube.mp (digitalSeqPoint_mem_unitCube C n) j, M,
+  exact (isDyadicRational_def _).mpr ⟨mem_unitCube.mp (digitalSeqPoint_mem_unitCube C n) j, M,
     fun a ha ↦ hM j a ha⟩
 
 /-- Real-valued character property of a binary digital net over $\mathbb{Z}_2$. -/
@@ -91,7 +92,9 @@ theorem sum_walsh2Multi_digitalNetPoint {p m d : ℕ} (C : DigitalNet p m d) (k 
       ite_eq_right_iff.mpr fun h ↦ absurd h hk, Complex.zero_re]
 
 /-- Exact Walsh-series formula for the squared periodic $L_2$-discrepancy of a digitally shifted
-binary digital net over $\mathbb{Z}_2$. -/
+binary digital net over $\mathbb{Z}_2$ (Lemma 12, `main.tex:380–393`). Following the paper's
+definition (`main.tex:313–316, 380–381`), $\boldsymbol{\sigma} \in [0, 1)^d$ is restricted to
+vectors with dyadic-rational components (`∀ j, IsDyadicRational (σ j)`). -/
 theorem periodicL2Discrepancy_sq_shiftedDigitalNet {p m d : ℕ} (C : DigitalNet p m d)
     {σ : Fin d → ℝ} (hσ : ∀ j, IsDyadicRational (σ j)) :
     (periodicL2Discrepancy (fun n : Fin (2 ^ m) ↦ dyadicAddVec (digitalNetPoint C n.1) σ)) ^ 2 =
@@ -101,8 +104,11 @@ theorem periodicL2Discrepancy_sq_shiftedDigitalNet {p m d : ℕ} (C : DigitalNet
           rhoMulti q.1.1 q.1.2 * walsh2Multi q.1.1 σ * walsh2Multi q.1.2 σ := by
   let P : Fin (2 ^ m) → Fin d → ℝ := fun n ↦ dyadicAddVec (digitalNetPoint C n.1) σ
   have hP : ∀ n, P n ∈ unitCube d := fun n ↦
-    mem_unitCube.mpr fun j ↦
-      (dyadicAdd_isDyadicRational (digitalNetPoint_isDyadicRational C n.1 j) (hσ j)).1
+    mem_unitCube.mpr fun j ↦ by
+      dsimp only [P]
+      rw [dyadicAddVec_apply]
+      exact ((isDyadicRational_def _).mp
+        (dyadicAdd_isDyadicRational (digitalNetPoint_isDyadicRational C n.1 j) (hσ j))).1
   have hwal (k : Fin d → ℕ) :
       ∑ n : Fin (2 ^ m), walsh2Multi k (P n) =
         if inDualNet C k then (2 : ℝ) ^ m * walsh2Multi k σ else 0 := by
@@ -173,7 +179,7 @@ theorem periodicL2Discrepancy_sq_digitalNet {p m d : ℕ} (C : DigitalNet p m d)
     ext n j
     rw [dyadicAddVec_apply, Pi.zero_apply]
     have hx := digitalNetPoint_isDyadicRational C n.1 j
-    rcases hx with ⟨_, Mx, hMx⟩
+    rcases (isDyadicRational_def _).mp hx with ⟨_, Mx, hMx⟩
     have hx_eq : digitalNetPoint C n.1 j =
         ∑ r ∈ Finset.range Mx,
           (QMC.realDigit 2 (digitalNetPoint C n.1 j) r : ℝ) / (2 : ℝ) ^ (r + 1) := by
@@ -317,7 +323,7 @@ theorem dickWeightMulti_gt_of_inDualNet {d α t β m : ℕ} {C : DigitalSeqMatri
     (hC : IsOrderAlphaDigitalSeq α t C) (hβ1 : 1 ≤ β) (hβα : β ≤ α)
     {k : Fin d → ℕ} (hk0 : k ≠ 0) (hkD : inDualNet (C.truncNet (α * m) m) k) :
     β * m < QMC.dickWeightMulti 2 β k + t := by
-  have hα1 : 1 ≤ α := hC.1
+  have hα1 : 1 ≤ α := ((isOrderAlphaDigitalSeq_def _ _ _).mp hC).1
   by_cases hm : m ≤ t / α
   · have hαm : α * m ≤ t := by
       have := (Nat.le_div_iff_mul_le (by omega : 0 < α)).mp hm
@@ -341,7 +347,8 @@ theorem dickWeightMulti_gt_of_inDualNet {d α t β m : ℕ} {C : DigitalSeqMatri
           (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j))
     omega
   · push Not at hm
-    have hnet : IsOrderAlphaDigitalNet α t (C.truncNet (α * m) m) := hC.2 m hm
+    have hnet : IsOrderAlphaDigitalNet α t (C.truncNet (α * m) m) :=
+      ((isOrderAlphaDigitalSeq_def _ _ _).mp hC).2 m hm
     have hnetβ := hnet.of_le_self hβ1 hβα
     set t' := (t * β + α - 1) / α
     have ht'_le : t' ≤ t := nat_ceil_mul_div_le hα1 hβα
@@ -424,14 +431,15 @@ theorem dickWeightMulti_gt_of_inDualNet {d α t β m : ℕ} {C : DigitalSeqMatri
         exact one_ne_zero (hall ⟨j, ⟨r, hr⟩⟩)
       by_contra hle
       push Not at hle
-      exact hnot_li (hnetβ.2.2.2.2 S (by omega))
+      exact hnot_li (((isOrderAlphaDigitalNet_def _ _ _).mp hnetβ).2.2.2.2 S (by omega))
 
 /-- Order-1 corollary: every nonzero dual-net vector satisfies `m < muWeight k + t`. -/
 theorem muWeight_gt_of_inDualNet {d α t m : ℕ} {C : DigitalSeqMatrix d}
     (hC : IsOrderAlphaDigitalSeq α t C) {k : Fin d → ℕ}
     (hk0 : k ≠ 0) (hkD : inDualNet (C.truncNet (α * m) m) k) :
     m < muWeight k + t := by
-  have h := dickWeightMulti_gt_of_inDualNet hC le_rfl hC.1 hk0 hkD
+  have h := dickWeightMulti_gt_of_inDualNet hC le_rfl
+    ((isOrderAlphaDigitalSeq_def _ _ _).mp hC).1 hk0 hkD
   rwa [one_mul, ← muWeight_eq_dickWeightMulti_one] at h
 
 /-! ### 3. Dual-Net Sets and Level Sets -/

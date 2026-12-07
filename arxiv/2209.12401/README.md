@@ -1,13 +1,15 @@
-# Elevator Optimization: Application of Spatial Process and Gibbs Random Field Approaches for Dumbwaiter Modeling and Multi-Dumbwaiter Systems (`arXiv:2209.12401v1`)
+# Elevator Optimization: Application of Spatial Process and Gibbs Random Field Approaches for Dumbwaiter Modeling and Multi-Dumbwaiter Systems (`arXiv:2209.12401v2`)
 
-Formalization in Lean 4 of the mathematical definitions, models, propositions, lemmas, theorems, and corollaries in Zheng Cao, Benjamin Lu Davis, Wanchaloem Wunkaew, and Xinyu Chang, *"Elevator Optimization: Application of Spatial Process and Gibbs Random Field Approaches for Dumbwaiter Modeling and Multi-Dumbwaiter Systems"* (`arXiv:2209.12401v1`, `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of the mathematical definitions, models, propositions, lemmas, theorems, and corollaries in Zheng Cao, Benjamin Lu Davis, Wanchaloem Wunkaew, and Xinyu Chang, *"Elevator Optimization: Application of Spatial Process and Gibbs Random Field Approaches for Dumbwaiter Modeling and Multi-Dumbwaiter Systems"* (`arXiv:2209.12401v2`, `main.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Elevator Optimization: Application of Spatial Process and Gibbs Random Field Approaches for Dumbwaiter Modeling and Multi-Dumbwaiter Systems*
 - **Author(s)**: Zheng Cao, Benjamin Lu Davis, Wanchaloem Wunkaew, Xinyu Chang
 - **Copyright**: Copyright © 2022 Zheng Cao, Benjamin Lu Davis, Wanchaloem Wunkaew, Xinyu Chang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.12401 (`arXiv:2209.12401v1`); arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2209.12401 (`arXiv:2209.12401v2`); arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,7 +45,7 @@ All declarations live in `namespace Papers.arxiv_2209_12401` and are re-exported
 
 ## Formalization Notes
 
-Three minor numerical, typographical, and divisibility notes appear in `main.tex` (`arXiv:2209.12401v1`) and are handled explicitly in the Lean 4 formalization:
+Three minor numerical, typographical, and divisibility notes appear in `main.tex` (`arXiv:2209.12401v2`) and are handled explicitly in the Lean 4 formalization:
 
 1. **Section 5.5 (`main.tex:270`, rounding of expected travel time)**: In the 10-story building calculation (`42 m` total height, expected distance `(1 / 3) * 42 = 14 m` per call, elevator velocity `45 m/min`), the paper evaluates `T = 14 / 45 min ≈ 0.3 min = 18 s`, rounding `14 / 45 = 0.3111…` minutes to `0.3` minutes prior to converting to seconds. The exact expected travel time is `(14 / 45) * 60 = 56 / 3` seconds (`18.666…` seconds). In [`SpatialProcess.lean`](Papers/arxiv_2209_12401/SpatialProcess.lean) (`tenStoryBenchmark_distance_and_time`), we prove the exact value `56 / 3` seconds together with `|(56 / 3 : ℝ) - 18| < 1`.
 2. **Section 6.3 (`main.tex:365`, index-range typographical slip)**: The paper writes `s_c = (c, 0,0,0,...,0), c ∈ {1,2,3,...,c}`, where the upper bound `c` in `{1, 2, 3, ..., c}` is a typographical slip for the total number of floors `N` (`c ∈ {1, 2, …, N}`). In [`FloorWaitingModel.lean`](Papers/arxiv_2209_12401/FloorWaitingModel.lean) (`allClearState`, `totalAllClearHittingObjective`), the all-clear target states are indexed over `i : Fin N`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,22 +25,21 @@ import Papers.arxiv_2212_12500.Verification
 /-!
 # Certified Verification of Three-Point Families 2–3 and Main Bounds (`arxiv-2212.12500`)
 
-Certified rational box-certificate verification for Families 2 and 3 (`family2_nonneg`,
-`family3_nonneg`), yielding `threePointSawinBound_alpha₀_c₀` and `strict_const_sawin_bound`
-under standard Lean axioms.
+Certified rational box-certificate verification for Families 2 and 3 (`family2_nonneg` and
+`family3_nonneg`), yielding `threePointSawinBound_alpha₀_c₀` and `strict_const_sawin_bound` under
+standard Lean axioms.
 
 ## Main declarations
 
 * `family2_nonneg`, `family3_nonneg`: nonnegativity on Families 2 and 3 at `(alpha₀, c₀)`.
 * `threePointSawinBound_alpha₀_c₀`: `ThreePointSawinBound (alpha₀ : ℝ) (c₀ : ℝ)`.
 * `strict_const_sawin_bound`: strict Sawin entropy inequality for constant random variables taking
-  a value `c ∈ (0, c₀]`.
+  a value `c ∈ (0, c₀]` at `alpha₀`.
 
 ## Source correspondence
 
-* `UCconj.tex:398-414`: `family2_nonneg`, `family3_nonneg`,
-  `threePointSawinBound_alpha₀_c₀`.
-* `UCconj.tex:450-457`: `strict_const_sawin_bound`.
+* `main.tex:590-605`: `family2_nonneg`, `family3_nonneg`, `threePointSawinBound_alpha₀_c₀`.
+* `main.tex:674`: `strict_const_sawin_bound`.
 -/
 
 public section

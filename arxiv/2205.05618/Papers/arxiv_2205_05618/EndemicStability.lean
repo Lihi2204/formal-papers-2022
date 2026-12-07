@@ -14,7 +14,10 @@ module
 public import Papers.arxiv_2205_05618.DFEStability
 public import Papers.arxiv_2205_05618.Equilibria
 
+import Papers.arxiv_2205_05618.CoupledBlockHurwitz
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import PaperLib.Analysis.ODE.HyperbolicLinear
+import PaperLib.Analysis.ODE.LocalStability
 
 /-!
 # Local Stability Analysis of Infected Equilibria
@@ -25,8 +28,9 @@ COVID-19 With Reference to Immigration from Urban to Rural Population* (`arXiv:2
 ## Main declarations
 
 - **Infected-equilibrium Jacobian blocks**: `endemicUrbanBlockAt`, `endemicRuralBlockAt`,
-  `isHurwitzStable_endemicUrbanBlock`, `isHurwitzStable_endemicRuralBlock_fixedNUrban`,
-  `isHurwitzStable_endemicRuralBlock_ruralEndemic`.
+  `endemicCoupledBlock5`, `isHurwitzStable_endemicUrbanBlock`,
+  `isHurwitzStable_endemicRuralBlock_fixedNUrban`, `isHurwitzStable_endemicRuralBlock_ruralEndemic`,
+  `isHurwitzStable_endemicCoupledBlock5`.
 - **Fixed-`N` endemic local exponential stability**:
   `charpoly_seirJacobianFixedN`, `isHurwitzStable_seirJacobianFixedN_fixedNUrbanEndemic`,
   `fixedNUrbanEndemic_localExpStable`.
@@ -35,9 +39,11 @@ COVID-19 With Reference to Immigration from Urban to Rural Population* (`arXiv:2
   `isHurwitzStable_seirJacobian_ruralEndemicEquilibrium_iff`,
   `ruralEndemicEquilibrium_localExpStable_globalSEIRSol`,
   `charpoly_seirJacobian_endemicEquilibrium`,
+  `charpoly_seirJacobian_endemicEquilibrium_general`,
   `isHurwitzStable_seirJacobian_endemicEquilibrium`,
   `endemicEquilibrium_localExpStable_globalSEIRSol`,
-  `exists_endemicEquilibrium_localExpStable_witness`.
+  `exists_endemicEquilibrium_localExpStable_witness`,
+  `exists_nondecoupled_endemicEquilibrium_localExpStable_witness`.
 - **Section 4.3 simulation states & source discrepancies**:
   `sec43InitialStates`, `sec43PrintedE1`, `erratum_sec43_table43_and_E1_discrepancies`.
 
@@ -52,7 +58,7 @@ COVID-19 With Reference to Immigration from Urban to Rural Population* (`arXiv:2
   sharing Table 4.3's `(γ, μc, k)` (witnessed by `erratum_sec43_table43_and_E1_discrepancies`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_05618
 
@@ -76,6 +82,19 @@ noncomputable def endemicUrbanBlockAt (params : Params) (N : ℝ)
     | 2, 2 => -(params.γ + params.μc)
     | _, _ => 0
 
+/-- Defining equality for `endemicUrbanBlockAt`. -/
+theorem endemicUrbanBlockAt_def (params : Params) (N : ℝ)
+    (x : EuclideanSpace ℝ Compartment) :
+    endemicUrbanBlockAt params N x = Matrix.of fun i j ↦ match i, j with
+      | 0, 0 => -params.β * x .Iu / N - params.μc - params.m
+      | 0, 2 => -params.β * x .Su / N
+      | 1, 0 => params.β * x .Iu / N
+      | 1, 1 => -(params.k + params.μc + params.m)
+      | 1, 2 => params.β * x .Su / N
+      | 2, 1 => params.k
+      | 2, 2 => -(params.γ + params.μc)
+      | _, _ => 0 := by rfl
+
 /-- `3 × 3` rural `(Sr, Er, Ir)` diagonal block of `seirJacobianFixedN params N x`. -/
 noncomputable def endemicRuralBlockAt (params : Params) (N : ℝ)
     (x : EuclideanSpace ℝ Compartment) : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -88,6 +107,19 @@ noncomputable def endemicRuralBlockAt (params : Params) (N : ℝ)
     | 2, 1 => params.k
     | 2, 2 => -(params.γ + params.μc)
     | _, _ => 0
+
+/-- Defining equality for `endemicRuralBlockAt`. -/
+theorem endemicRuralBlockAt_def (params : Params) (N : ℝ)
+    (x : EuclideanSpace ℝ Compartment) :
+    endemicRuralBlockAt params N x = Matrix.of fun i j ↦ match i, j with
+      | 0, 0 => -params.β * x .Ir / N - params.μc
+      | 0, 2 => -params.β * x .Sr / N
+      | 1, 0 => params.β * x .Ir / N
+      | 1, 1 => -(params.k + params.μc)
+      | 1, 2 => params.β * x .Sr / N
+      | 2, 1 => params.k
+      | 2, 2 => -(params.γ + params.μc)
+      | _, _ => 0 := by rfl
 
 private lemma isHurwitzStable_seirBlock {lam d₁ b₂ b₃ k s : ℝ}
     (hlam : 0 ≤ lam) (hd₁ : 0 < d₁) (hb₂ : 0 < b₂) (hb₃ : 0 < b₃) (hks_le : k * s ≤ b₂ * b₃)
@@ -130,7 +162,8 @@ theorem isHurwitzStable_endemicUrbanBlock {params : Params} (hp : params.IsPos) 
     (endemicUrbanBlockAt params N (fixedNUrbanEndemic params N)).IsHurwitzStable := by
   obtain ⟨hfix_eq, _⟩ := seirFieldFixedN_fixedNUrbanEndemic hp hN hIu.le
   let x := fixedNUrbanEndemic params N
-  have hxIu : x .Iu = fixedNUrbanEndemicIu params N := rfl
+  have hxIu : x .Iu = fixedNUrbanEndemicIu params N := by
+    simp only [x, fixedNUrbanEndemic_def, mkState_Iu]
   have hxIu_pos : 0 < x .Iu := hxIu ▸ hIu
   have hEu0 : seirFieldFixedN params N x .Eu = 0 := by
     simpa only [PiLp.zero_apply] using congrFun (congrArg WithLp.ofLp hfix_eq) .Eu
@@ -180,9 +213,10 @@ theorem isHurwitzStable_endemicRuralBlock_fixedNUrban {params : Params} (hp : pa
   have hx_nn : ∀ c, 0 ≤ x c := hfix_nn
   have hEr0 : seirFieldFixedN params N x .Er = 0 := by
     simpa only [PiLp.zero_apply] using congrFun (congrArg WithLp.ofLp hfix_eq) .Er
-  have hxEr : x .Er = (params.γ + params.μc) * x .Ir / params.k := rfl
+  have hxEr : x .Er = (params.γ + params.μc) * x .Ir / params.k := by
+    simp only [x, fixedNUrbanEndemic_def, mkState_Er, mkState_Ir]
   have hxEu_pos : 0 < x .Eu := by
-    change 0 < (params.γ + params.μc) / params.k * fixedNUrbanEndemicIu params N
+    simp only [x, fixedNUrbanEndemic_def, mkState_Eu, fixedNUrbanEndemicEu_def]
     rcases hp with ⟨_, _, hμ, _, _, _, hk, hγ, _⟩; positivity
   have h1p := hp.isBiological.one_sub_p_nonneg
   rcases hp with ⟨_, hβ, hμ, hm, _, _, hk, hγ, _⟩
@@ -214,9 +248,7 @@ theorem isHurwitzStable_endemicRuralBlock_fixedNUrban {params : Params} (hp : pa
       have hkx : params.k * x .Eu ≠ 0 := (mul_pos hk hxEu_pos).ne'
       exact mul_right_cancel₀ hkx (by linear_combination -hbal)
     have hSr0 : x .Sr = 0 := by
-      change (1 - params.p) * params.m * fixedNUrbanEndemicSu params N /
-        (params.β * fixedNUrbanEndemicIr params N / N + params.μc) = 0
-      rw [hpm0, zero_mul, zero_div]
+      simp only [x, fixedNUrbanEndemic_def, mkState_Sr, hpm0, zero_mul, zero_div]
     have hs0 : s = 0 := by dsimp [s]; rw [hSr0, mul_zero, zero_div]
     exact isHurwitzStable_seirBlock hlam_nn hμ hb₂ hb₃ (by rw [hs0, mul_zero]; positivity)
       (by rw [hs0, mul_zero, sub_zero]; nlinarith [mul_pos hμ (mul_pos hb₂ hb₃)])
@@ -240,7 +272,8 @@ theorem isHurwitzStable_endemicRuralBlock_ruralEndemic {params : Params} (hp : p
   have hN₀ : 0 < N₀ := totalPop_dfe_pos hp.isBiological hp.1
   let x := ruralEndemicEquilibrium params
   have hxSr : x .Sr = (params.γ + params.μc) * N₀ * (params.k + params.μc) /
-      (params.k * params.β) := rfl
+      (params.k * params.β) := by
+    simp only [x, N₀, ruralEndemicEquilibrium_def, fixedNRuralEndemic_def, mkState_Sr]
   rcases hp with ⟨_, hβ, hμ, _, _, _, hk, hγ, _⟩
   let lam := params.β * x .Ir / N₀
   let b₂ := params.k + params.μc
@@ -485,6 +518,19 @@ private lemma charpoly_popBasis_conj (M : Matrix Compartment Compartment ℝ) :
   rw [Matrix.charpoly_mul_comm (popBasisMatrix * M) popBasisInv, ← Matrix.mul_assoc,
     popBasisInv_mul_popBasisMatrix, Matrix.one_mul]
 
+private lemma charpoly_toSquareBlock_endemicRural (params : Params)
+    (order : Compartment → ℕ) (b : ℕ)
+    (hb : ∀ d : Compartment, order d = b ↔ d = .Sr ∨ d = .Er ∨ d = .Ir)
+    (x : EuclideanSpace ℝ Compartment) (N : ℝ) (hxN : totalPop x = N) (hN : totalPop x ≠ 0) :
+    ((popBasisMatrix * seirJacobian params x * popBasisInv).toSquareBlock order b).charpoly =
+      (endemicRuralBlockAt params N x).charpoly := by
+  let e := blockTripleEquiv order .Sr .Er .Ir (by decide) (by decide) (by decide) b hb
+  rw [← Matrix.charpoly_reindex e]
+  congr 1; ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [popBasis_conj_seirJacobian_apply params hN, hxN, Matrix.toSquareBlock_def, e,
+      blockTripleEquiv, endemicRuralBlockAt]
+
 private def ruralEndemicBlockOrder : Compartment → ℕ
   | .Ru => 0
   | .Sr => 1 | .Er => 1 | .Ir => 1
@@ -508,7 +554,8 @@ theorem charpoly_seirJacobian_ruralEndemicEquilibrium {params : Params} (hp : pa
   have hxN : totalPop x = totalPop (dfe params) := hpop
   have hN : totalPop x ≠ 0 := (hxN ▸ hN₀).ne'
   have hxIu0 : x .Iu = 0 := hIu0
-  have hxSu : x .Su = dfe params .Su := rfl
+  have hxSu : x .Su = dfe params .Su := by
+    simp only [x, ruralEndemicEquilibrium_def, fixedNRuralEndemic_def, mkState_Su, dfe_Su]
   let J := popBasisMatrix * seirJacobian params x * popBasisInv
   rw [← charpoly_popBasis_conj (seirJacobian params x)]
   change J.charpoly = _
@@ -532,14 +579,9 @@ theorem charpoly_seirJacobian_ruralEndemicEquilibrium {params : Params} (hp : pa
     simp [J, popBasis_conj_seirJacobian_apply params hN, Matrix.toSquareBlock_def, e,
       blockSingletonEquiv, sub_eq_add_neg]
   have h1 : (J.toSquareBlock ruralEndemicBlockOrder 1).charpoly =
-      (endemicRuralBlockAt params (totalPop (dfe params)) x).charpoly := by
-    let e := blockTripleEquiv ruralEndemicBlockOrder .Sr .Er .Ir
-      (by decide) (by decide) (by decide) 1 (by intro d; cases d <;> decide)
-    rw [← Matrix.charpoly_reindex e]
-    congr 1; ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [J, popBasis_conj_seirJacobian_apply params hN, hxN, Matrix.toSquareBlock_def, e,
-        blockTripleEquiv, endemicRuralBlockAt]
+      (endemicRuralBlockAt params (totalPop (dfe params)) x).charpoly :=
+    charpoly_toSquareBlock_endemicRural params ruralEndemicBlockOrder 1
+      (by intro d; cases d <;> decide) x (totalPop (dfe params)) hxN hN
   have h2 : (J.toSquareBlock ruralEndemicBlockOrder 2).charpoly = X + C params.μc := by
     let e := blockSingletonEquiv ruralEndemicBlockOrder .Rr 2 (by intro d; cases d <;> decide)
     rw [← Matrix.charpoly_reindex e, charpoly_fin_one_aux]
@@ -694,14 +736,9 @@ theorem charpoly_seirJacobian_endemicEquilibrium {params : Params} (hp : params.
       simp [J, popBasis_conj_seirJacobian_apply params hN, Matrix.toSquareBlock_def, e,
         blockSingletonEquiv, sub_eq_add_neg]
     have h2 : (J.toSquareBlock urbanEndemicBlockOrderEqDeath 2).charpoly =
-        (endemicRuralBlockAt params (endemicPop params) x).charpoly := by
-      let e := blockTripleEquiv urbanEndemicBlockOrderEqDeath .Sr .Er .Ir
-        (by decide) (by decide) (by decide) 2 (by intro d; cases d <;> decide)
-      rw [← Matrix.charpoly_reindex e]
-      congr 1; ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [J, popBasis_conj_seirJacobian_apply params hN, hxN, Matrix.toSquareBlock_def, e,
-          blockTripleEquiv, endemicRuralBlockAt]
+        (endemicRuralBlockAt params (endemicPop params) x).charpoly :=
+      charpoly_toSquareBlock_endemicRural params urbanEndemicBlockOrderEqDeath 2
+        (by intro d; cases d <;> decide) x (endemicPop params) hxN hN
     have h3 : (J.toSquareBlock urbanEndemicBlockOrderEqDeath 3).charpoly =
         (endemicUrbanBlockAt params (endemicPop params) x).charpoly := by
       let e := blockTripleEquiv urbanEndemicBlockOrderEqDeath .Su .Eu .Iu
@@ -739,14 +776,9 @@ theorem charpoly_seirJacobian_endemicEquilibrium {params : Params} (hp : params.
       simp [J, popBasis_conj_seirJacobian_apply params hN, Matrix.toSquareBlock_def, e,
         blockSingletonEquiv, sub_eq_add_neg]
     have h1 : (J.toSquareBlock urbanEndemicBlockOrderNoQuar 1).charpoly =
-        (endemicRuralBlockAt params (endemicPop params) x).charpoly := by
-      let e := blockTripleEquiv urbanEndemicBlockOrderNoQuar .Sr .Er .Ir
-        (by decide) (by decide) (by decide) 1 (by intro d; cases d <;> decide)
-      rw [← Matrix.charpoly_reindex e]
-      congr 1; ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [J, popBasis_conj_seirJacobian_apply params hN, hxN, Matrix.toSquareBlock_def, e,
-          blockTripleEquiv, endemicRuralBlockAt]
+        (endemicRuralBlockAt params (endemicPop params) x).charpoly :=
+      charpoly_toSquareBlock_endemicRural params urbanEndemicBlockOrderNoQuar 1
+        (by intro d; cases d <;> decide) x (endemicPop params) hxN hN
     have h2 : (J.toSquareBlock urbanEndemicBlockOrderNoQuar 2).charpoly =
         (endemicUrbanBlockAt params (endemicPop params) x).charpoly := by
       let e := blockTripleEquiv urbanEndemicBlockOrderNoQuar .Su .Eu .Iu
@@ -770,33 +802,410 @@ theorem charpoly_seirJacobian_endemicEquilibrium {params : Params} (hp : params.
         blockSingletonEquiv, sub_eq_add_neg]
     rw [hbt, h0, h1, h2, h3, h4]; ring
 
-/-- Whenever `params.IsPos`, `1 < R0u params`, and `(params.d₁ - params.μc) * (params.p * params.m)
-= 0`, `seirJacobian params (endemicEquilibrium params)` is Hurwitz stable. -/
+private def urbanEndemicBlockOrderGeneral : Compartment → ℕ
+  | .Ru => 0
+  | .Sr => 1 | .Er => 1 | .Ir => 1
+  | .Rr => 2 | .Qr => 2 | .Iu => 2 | .Eu => 2 | .Su => 2
+
+private def urbanBlockFiveEquiv :
+    { d // urbanEndemicBlockOrderGeneral d = 2 } ≃ Fin 5 where
+  toFun x := match h : x.1 with
+    | .Rr => 0
+    | .Qr => 1
+    | .Iu => 2
+    | .Eu => 3
+    | .Su => 4
+    | .Ru | .Sr | .Er | .Ir => absurd (h ▸ x.2) (by decide)
+  invFun i := match i with
+    | 0 => ⟨.Rr, rfl⟩
+    | 1 => ⟨.Qr, rfl⟩
+    | 2 => ⟨.Iu, rfl⟩
+    | 3 => ⟨.Eu, rfl⟩
+    | 4 => ⟨.Su, rfl⟩
+  left_inv x := by
+    rcases x with ⟨c, hc⟩
+    cases c <;> first | rfl | exact absurd hc (by decide)
+  right_inv i := by fin_cases i <;> rfl
+
+/-- Coupled `5 × 5` block `(Rr=N, Qr, Iu, Eu, Su)` of `popBasisMatrix * seirJacobian * popBasisInv`
+at `endemicEquilibrium params`. -/
+noncomputable def endemicCoupledBlock5 (params : Params) : Matrix (Fin 5) (Fin 5) ℝ :=
+  let x := endemicEquilibrium params
+  let N := endemicPop params
+  let lam := params.β * x .Iu / N
+  let s := params.β * x .Su / N
+  let q := params.β * x .Su * x .Iu / N ^ 2
+  Matrix.of fun i j ↦ match i, j with
+    | 0, 0 => -params.μc
+    | 0, 1 => -(params.d₁ - params.μc)
+    | 1, 1 => -params.d₁
+    | 1, 3 => params.p * params.m
+    | 1, 4 => params.p * params.m
+    | 2, 2 => -(params.γ + params.μc)
+    | 2, 3 => params.k
+    | 3, 0 => -q
+    | 3, 2 => s
+    | 3, 3 => -(params.k + params.μc + params.m)
+    | 3, 4 => lam
+    | 4, 0 => q
+    | 4, 2 => -s
+    | 4, 4 => -(lam + params.μc + params.m)
+    | _, _ => 0
+
+/-- Defining equality for `endemicCoupledBlock5`. -/
+theorem endemicCoupledBlock5_def (params : Params) :
+    endemicCoupledBlock5 params =
+      let x := endemicEquilibrium params
+      let N := endemicPop params
+      let lam := params.β * x .Iu / N
+      let s := params.β * x .Su / N
+      let q := params.β * x .Su * x .Iu / N ^ 2
+      Matrix.of fun i j ↦ match i, j with
+        | 0, 0 => -params.μc
+        | 0, 1 => -(params.d₁ - params.μc)
+        | 1, 1 => -params.d₁
+        | 1, 3 => params.p * params.m
+        | 1, 4 => params.p * params.m
+        | 2, 2 => -(params.γ + params.μc)
+        | 2, 3 => params.k
+        | 3, 0 => -q
+        | 3, 2 => s
+        | 3, 3 => -(params.k + params.μc + params.m)
+        | 3, 4 => lam
+        | 4, 0 => q
+        | 4, 2 => -s
+        | 4, 4 => -(lam + params.μc + params.m)
+        | _, _ => 0 := by rfl
+
+/-- Exact general `9 × 9` characteristic polynomial factorization at `endemicEquilibrium params`
+without any decoupling assumption `(d₁ - μc) * (p * m) = 0`. -/
+theorem charpoly_seirJacobian_endemicEquilibrium_general {params : Params} (hp : params.IsPos)
+    (hR : 1 < R0u params) :
+    (seirJacobian params (endemicEquilibrium params)).charpoly =
+      (X + C params.μc) *
+        (endemicRuralBlockAt params (endemicPop params) (endemicEquilibrium params)).charpoly *
+        (endemicCoupledBlock5 params).charpoly := by
+  obtain ⟨hpop, _, _, hfeas⟩ := seirField_endemicEquilibrium hp hR
+  let x := endemicEquilibrium params
+  have hxN : totalPop x = endemicPop params := hpop
+  have hN : totalPop x ≠ 0 := (mem_posPopRegion_iff.mp hfeas.2).ne'
+  let J := popBasisMatrix * seirJacobian params x * popBasisInv
+  rw [← charpoly_popBasis_conj (seirJacobian params x)]
+  change J.charpoly = _
+  have hbt_prop : J.BlockTriangular urbanEndemicBlockOrderGeneral := by
+    intro i j hij
+    dsimp [J]
+    rw [popBasis_conj_seirJacobian_apply params hN]
+    cases i <;> cases j <;>
+      simp only [urbanEndemicBlockOrderGeneral] at hij <;>
+      (try omega) <;>
+      simp [seirJacobianFixedN_apply]
+  have hbt := hbt_prop.charpoly
+  have himg : Finset.image urbanEndemicBlockOrderGeneral Finset.univ = {0, 1, 2} := by decide
+  rw [himg] at hbt
+  simp only [Finset.mem_insert, Finset.mem_singleton, OfNat.zero_ne_ofNat, OfNat.one_ne_ofNat,
+    Nat.reduceEqDiff, or_self, not_false_eq_true, Finset.prod_insert, Finset.prod_singleton]
+    at hbt
+  have h0 : (J.toSquareBlock urbanEndemicBlockOrderGeneral 0).charpoly = X + C params.μc := by
+    let e := blockSingletonEquiv urbanEndemicBlockOrderGeneral .Ru 0
+      (by intro d; cases d <;> decide)
+    rw [← Matrix.charpoly_reindex e, charpoly_fin_one_aux]
+    simp [J, popBasis_conj_seirJacobian_apply params hN, Matrix.toSquareBlock_def, e,
+      blockSingletonEquiv, sub_eq_add_neg]
+  have h1 : (J.toSquareBlock urbanEndemicBlockOrderGeneral 1).charpoly =
+      (endemicRuralBlockAt params (endemicPop params) x).charpoly :=
+    charpoly_toSquareBlock_endemicRural params urbanEndemicBlockOrderGeneral 1
+      (by intro d; cases d <;> decide) x (endemicPop params) hxN hN
+  have h2 : (J.toSquareBlock urbanEndemicBlockOrderGeneral 2).charpoly =
+      (endemicCoupledBlock5 params).charpoly := by
+    rw [← Matrix.charpoly_reindex urbanBlockFiveEquiv]
+    congr 1; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [J, popBasis_conj_seirJacobian_apply params hN, hxN, Matrix.toSquareBlock_def,
+        urbanBlockFiveEquiv, endemicCoupledBlock5, seirJacobian_apply, seirJacobianFixedN_apply,
+        x] <;> ring
+  rw [hbt, h0, h1, h2, mul_assoc]
+
+private def u5Mat : Matrix (Fin 5) (Fin 5) ℝ :=
+  Matrix.of fun i j ↦ if i = j then 1 else if i = 3 ∧ j = 4 then 1 else 0
+
+private def u5Inv : Matrix (Fin 5) (Fin 5) ℝ :=
+  Matrix.of fun i j ↦ if i = j then 1 else if i = 3 ∧ j = 4 then -1 else 0
+
+private lemma u5Inv_mul_u5Mat : u5Inv * u5Mat = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [u5Inv, u5Mat, Matrix.mul_apply, Fin.sum_univ_five]
+
+private def coupledBlock5Of (lam s q muc d₁ pm k m γ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+  Matrix.of fun i j ↦ match i, j with
+    | 0, 0 => -muc
+    | 0, 1 => -(d₁ - muc)
+    | 1, 1 => -d₁
+    | 1, 3 => pm
+    | 1, 4 => pm
+    | 2, 2 => -(γ + muc)
+    | 2, 3 => k
+    | 3, 0 => -q
+    | 3, 2 => s
+    | 3, 3 => -(k + muc + m)
+    | 3, 4 => lam
+    | 4, 0 => q
+    | 4, 2 => -s
+    | 4, 4 => -(lam + muc + m)
+    | _, _ => 0
+
+private lemma u5Mat_mul_apply (M : Matrix (Fin 5) (Fin 5) ℝ) (i j : Fin 5) :
+    (u5Mat * M) i j = if i = 3 then M 3 j + M 4 j else M i j := by
+  rw [Matrix.mul_apply, Fin.sum_univ_five]
+  fin_cases i <;> simp [u5Mat]
+
+private lemma mul_u5Inv_apply (M : Matrix (Fin 5) (Fin 5) ℝ) (i j : Fin 5) :
+    (M * u5Inv) i j = if j = 4 then M i 4 - M i 3 else M i j := by
+  rw [Matrix.mul_apply, Fin.sum_univ_five]
+  fin_cases j <;> simp [u5Inv]; ring
+
+private lemma charpoly_coupledBlock5Of (lam s q muc d₁ pm k m γ : ℝ) :
+    (coupledBlock5Of lam s q muc d₁ pm k m γ).charpoly =
+      (X + C muc) * ((X + C d₁) *
+          ((X + C (γ + muc)) * (X + C (k + muc + m)) * (X + C (lam + muc + m)) -
+            C (k * s) * (X + C (muc + m)))) +
+        C (d₁ - muc) * C pm * C (k * q) * (X + C (γ + muc)) := by
+  let Mtilde := u5Mat * coupledBlock5Of lam s q muc d₁ pm k m γ * u5Inv
+  have hMtilde : Mtilde = Matrix.of fun i j : Fin 5 ↦ match i, j with
+      | 0, 0 => -muc
+      | 0, 1 => -(d₁ - muc)
+      | 1, 1 => -d₁
+      | 1, 3 => pm
+      | 2, 2 => -(γ + muc)
+      | 2, 3 => k
+      | 2, 4 => -k
+      | 3, 3 => -(k + muc + m)
+      | 3, 4 => k
+      | 4, 0 => q
+      | 4, 2 => -s
+      | 4, 4 => -(lam + muc + m)
+      | _, _ => 0 := by
+    ext i j
+    dsimp [Mtilde]
+    rw [mul_u5Inv_apply, u5Mat_mul_apply, u5Mat_mul_apply, u5Mat_mul_apply]
+    fin_cases i <;> fin_cases j <;> simp [coupledBlock5Of]; ring
+  have hconj : (coupledBlock5Of lam s q muc d₁ pm k m γ).charpoly = Mtilde.charpoly := by
+    dsimp [Mtilde]
+    rw [Matrix.charpoly_mul_comm (u5Mat * coupledBlock5Of lam s q muc d₁ pm k m γ) u5Inv,
+      ← Matrix.mul_assoc, u5Inv_mul_u5Mat, Matrix.one_mul]
+  rw [hconj, Matrix.charpoly, Matrix.det_succ_row_zero]
+  simp only [Fin.sum_univ_five, Fin.isValue]
+  have hM02 : (Matrix.charmatrix Mtilde) 0 2 = 0 := by simp [Matrix.charmatrix, hMtilde]
+  have hM03 : (Matrix.charmatrix Mtilde) 0 3 = 0 := by simp [Matrix.charmatrix, hMtilde]
+  have hM04 : (Matrix.charmatrix Mtilde) 0 4 = 0 := by simp [Matrix.charmatrix, hMtilde]
+  rw [hM02, hM03, hM04]
+  have hM00 : (Matrix.charmatrix Mtilde) 0 0 = X + C muc := by
+    simp [Matrix.charmatrix, hMtilde, sub_eq_add_neg]
+  have hM01 : (Matrix.charmatrix Mtilde) 0 1 = C (d₁ - muc) := by
+    simp [Matrix.charmatrix, hMtilde]
+  let S0 : Matrix (Fin 4) (Fin 4) ℝ[X] :=
+    Matrix.submatrix (Matrix.charmatrix Mtilde) Fin.succ (Fin.succAbove 0)
+  let S1 : Matrix (Fin 4) (Fin 4) ℝ[X] :=
+    Matrix.submatrix (Matrix.charmatrix Mtilde) Fin.succ (Fin.succAbove 1)
+  have hS0 : S0.det = (X + C d₁) *
+      ((X + C (γ + muc)) * (X + C (k + muc + m)) * (X + C (lam + muc + m)) -
+        C (k * s) * (X + C (muc + m))) := by
+    rw [Matrix.det_succ_row_zero]
+    simp only [Fin.sum_univ_four, Fin.val_zero, pow_zero, one_mul, Fin.val_one, pow_one, neg_mul,
+      Fin.val_two, pow_two]
+    have hs1 : S0 0 1 = 0 := by simp [S0, Matrix.charmatrix, hMtilde]
+    have hs3 : S0 0 3 = 0 := by simp [S0, Matrix.charmatrix, hMtilde]
+    have hs2_col0 : (Matrix.submatrix S0 Fin.succ (Fin.succAbove 2)).det = 0 := by
+      rw [Matrix.det_eq_zero_of_column_eq_zero 0]
+      intro i; fin_cases i <;> simp [S0, Matrix.charmatrix, hMtilde]
+    rw [hs1, hs3, hs2_col0]
+    simp only [zero_mul, mul_zero, neg_zero, add_zero]
+    have hs00 : S0 0 0 = X + C d₁ := by simp [S0, Matrix.charmatrix, hMtilde, sub_eq_add_neg]
+    let A0 : Matrix (Fin 3) (Fin 3) ℝ[X] := Matrix.submatrix S0 Fin.succ (Fin.succAbove 0)
+    have hA0 : A0 = Matrix.of fun i j : Fin 3 ↦ match i, j with
+        | 0, 0 => X + C (γ + muc) | 0, 1 => C (-k) | 0, 2 => C k
+        | 1, 1 => X + C (k + muc + m) | 1, 2 => C (-k)
+        | 2, 0 => C s | 2, 2 => X + C (lam + muc + m)
+        | _, _ => 0 := by
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [A0, S0, Matrix.submatrix_apply, hMtilde, sub_eq_add_neg]
+    change S0 0 0 * A0.det = _
+    rw [hs00, hA0, Matrix.det_fin_three]
+    simp only [Matrix.of_apply, map_neg, map_mul, map_add]
+    ring
+  have hS1 : S1.det = -C pm * (C (k * q) * (X + C (γ + muc))) := by
+    rw [Matrix.det_succ_row_zero]
+    simp only [Fin.sum_univ_four, Fin.val_zero, Fin.val_one, Fin.val_two]
+    have ht0 : S1 0 0 = 0 := by simp [S1, Matrix.charmatrix, hMtilde]
+    have ht1 : S1 0 1 = 0 := by
+      have hidx : Fin.succAbove (1 : Fin 5) 1 = 2 := by decide
+      simp [S1, hidx, Matrix.charmatrix, hMtilde]
+    have ht3 : S1 0 3 = 0 := by
+      have hidx : Fin.succAbove (1 : Fin 5) 3 = 4 := by decide
+      simp [S1, hidx, Matrix.charmatrix, hMtilde]
+    rw [ht0, ht1, ht3]
+    simp only [zero_mul, mul_zero, zero_add, add_zero]
+    have ht2 : S1 0 2 = C (-pm) := by
+      have hidx : Fin.succAbove (1 : Fin 5) 2 = 3 := by decide
+      simp [S1, hidx, Matrix.charmatrix, hMtilde]
+    let A1 : Matrix (Fin 3) (Fin 3) ℝ[X] := Matrix.submatrix S1 Fin.succ (Fin.succAbove 2)
+    have hA1 : A1 = Matrix.of fun i j : Fin 3 ↦ match i, j with
+        | 0, 1 => X + C (γ + muc) | 0, 2 => C k
+        | 1, 2 => C (-k)
+        | 2, 0 => C (-q) | 2, 1 => C s | 2, 2 => X + C (lam + muc + m)
+        | _, _ => 0 := by
+      have hr : ∀ i : Fin 3, Fin.succ (Fin.succ i) = ![2, 3, 4] i := by
+        intro i; fin_cases i <;> decide
+      have hc : ∀ j : Fin 3, Fin.succAbove (1 : Fin 5) (Fin.succAbove 2 j) = ![0, 2, 4] j := by
+        intro j; fin_cases j <;> decide
+      refine Matrix.ext fun i j ↦ ?_
+      change Matrix.charmatrix Mtilde (Fin.succ (Fin.succ i))
+        (Fin.succAbove 1 (Fin.succAbove 2 j)) = _
+      rw [hr i, hc j]
+      fin_cases i <;> fin_cases j <;> simp [Matrix.charmatrix, hMtilde, sub_eq_add_neg]
+    rw [ht2, show (S1.submatrix Fin.succ (Fin.succAbove 2)).det = A1.det from rfl,
+      hA1, Matrix.det_fin_three]
+    simp only [Matrix.of_apply, map_neg, map_mul, map_add]
+    ring
+  simp only [zero_mul, mul_zero, add_zero]
+  rw [hM00, hM01,
+    show ((Matrix.charmatrix Mtilde).submatrix Fin.succ (Fin.succAbove 0)).det = S0.det from rfl,
+    show ((Matrix.charmatrix Mtilde).submatrix Fin.succ (Fin.succAbove 1)).det = S1.det from rfl,
+    hS0, hS1]
+  simp only [Fin.val_zero, Fin.val_one, map_add, map_mul, map_sub]
+  ring
+
+private noncomputable def endemicCoupledPoly5 (params : Params) : ℝ[X] :=
+  let x := endemicEquilibrium params
+  let N := endemicPop params
+  let lam := params.β * x .Iu / N
+  let e := params.μc + params.m
+  let a := params.k + params.μc + params.m
+  let c := params.γ + params.μc
+  let α := (a * c / params.β) * (params.d₁ - params.μc) * (params.p * params.m)
+  X * (X + C e) * (X + C (a + c)) * (X + C params.μc) * (X + C params.d₁) +
+    C lam * (X + C c) * (X + C params.μc) * (X + C params.d₁) * (X + C a) +
+    C (lam * α) * (X + C c)
+
+private lemma charpoly_endemicCoupledBlock5 {params : Params} (hp : params.IsPos)
+    (hR : 1 < R0u params) :
+    (endemicCoupledBlock5 params).charpoly = endemicCoupledPoly5 params := by
+  obtain ⟨hpop, _, _, hfeas⟩ := seirField_endemicEquilibrium hp hR
+  have hN : endemicPop params ≠ 0 := (hpop ▸ (mem_posPopRegion_iff.mp hfeas.2).ne')
+  have hβ := hp.2.1.ne'; have hk := hp.2.2.2.2.2.2.1.ne'
+  have hSu : (endemicEquilibrium params) .Su =
+      (params.γ + params.μc) * endemicPop params * (params.k + params.m + params.μc) /
+        (params.k * params.β) := by
+    simp only [endemicEquilibrium_def, fixedNUrbanEndemic_def, mkState_Su,
+      fixedNUrbanEndemicSu_def]
+  have hks : params.k * (params.β * (endemicEquilibrium params) .Su / endemicPop params) =
+      (params.k + params.μc + params.m) * (params.γ + params.μc) := by
+    rw [hSu]; field_simp [hN, hβ, hk]; ring
+  have hkq : params.k * (params.β * (endemicEquilibrium params) .Su *
+        (endemicEquilibrium params) .Iu / endemicPop params ^ 2) =
+      (params.β * (endemicEquilibrium params) .Iu / endemicPop params) *
+        ((params.k + params.μc + params.m) * (params.γ + params.μc) / params.β) := by
+    rw [hSu]; field_simp [hN, hβ, hk]; ring
+  have hcb : endemicCoupledBlock5 params =
+      coupledBlock5Of
+        (params.β * (endemicEquilibrium params) .Iu / endemicPop params)
+        (params.β * (endemicEquilibrium params) .Su / endemicPop params)
+        (params.β * (endemicEquilibrium params) .Su *
+          (endemicEquilibrium params) .Iu / endemicPop params ^ 2)
+        params.μc params.d₁ (params.p * params.m) params.k params.m params.γ := rfl
+  rw [hcb, charpoly_coupledBlock5Of, hks, hkq]
+  dsimp only [endemicCoupledPoly5]
+  simp only [map_mul, map_add, map_sub]
+  ring
+
+/-- The coupled `5 × 5` variable-population urban/total-population Jacobian block
+`endemicCoupledBlock5 params` is Hurwitz stable unconditionally for all `params.IsPos`
+with `1 < R0u params`. -/
+theorem isHurwitzStable_endemicCoupledBlock5 {params : Params} (hp : params.IsPos)
+    (hR : 1 < R0u params) : (endemicCoupledBlock5 params).IsHurwitzStable := by
+  rw [Matrix.isHurwitzStable_iff, charpoly_endemicCoupledBlock5 hp hR]
+  have hμ := hp.2.2.1; have hm := hp.2.2.2.1; have hp0 := hp.2.2.2.2.1
+  have hp1 := hp.2.2.2.2.2.1; have hk := hp.2.2.2.2.2.2.1
+  have hγ := hp.2.2.2.2.2.2.2.1; have hd := hp.2.2.2.2.2.2.2.2
+  have hβ := hp.2.1
+  obtain ⟨hpop, _, hIu_pos, hfeas⟩ := seirField_endemicEquilibrium hp hR
+  have hN_pos : 0 < endemicPop params := hpop ▸ mem_posPopRegion_iff.mp hfeas.2
+  let lam := params.β * (endemicEquilibrium params) .Iu / endemicPop params
+  have hlam : 0 < lam := by positivity
+  let q := params.p * params.m
+  let r := (1 - params.p) * params.m
+  have hq : 0 ≤ q := by positivity
+  have hr : 0 ≤ r := by dsimp [r]; nlinarith
+  have h_dq_pos : 0 < params.d₁ + q := by linarith
+  have h_ac_lt : (params.k + (params.μc + q + r)) * (params.γ + params.μc) / params.β <
+      params.k * params.d₁ / (params.d₁ + q) := by
+    have hR' := hR
+    rw [R0u_eq_explicit hp.isBiological hp.1] at hR'
+    have hden_pos : 0 < (params.γ + params.μc) * (params.k + params.m + params.μc) *
+        (params.d₁ * params.μc + params.p * params.m * params.μc +
+          (1 - params.p) * params.m * params.d₁) := by
+      have : 0 < params.d₁ * params.μc + params.p * params.m * params.μc +
+          (1 - params.p) * params.m * params.d₁ := by
+        nlinarith [mul_pos hd hμ, mul_nonneg hq hμ.le, mul_nonneg hr hd.le]
+      positivity
+    rw [one_lt_div hden_pos] at hR'
+    have ha_eq : params.k + (params.μc + q + r) = params.k + params.m + params.μc := by
+      dsimp [q, r]; ring
+    rw [ha_eq]
+    have h_mul : (params.k + params.m + params.μc) * (params.γ + params.μc) * (params.d₁ + q) *
+        params.μc < params.β * params.k * params.d₁ * params.μc := by
+      have h1 : (params.k + params.m + params.μc) * (params.γ + params.μc) * (params.d₁ + q) *
+          params.μc ≤ (params.γ + params.μc) * (params.k + params.m + params.μc) *
+            (params.d₁ * params.μc + params.p * params.m * params.μc +
+              (1 - params.p) * params.m * params.d₁) := by
+        dsimp [q]
+        nlinarith [mul_nonneg (mul_nonneg (by positivity : 0 ≤ params.k + params.m + params.μc)
+          (by positivity : 0 ≤ params.γ + params.μc)) (mul_nonneg hr hd.le)]
+      linarith
+    have h_mul2 : (params.k + params.m + params.μc) * (params.γ + params.μc) * (params.d₁ + q) <
+        params.β * params.k * params.d₁ := by nlinarith
+    rw [div_lt_div_iff₀ hβ h_dq_pos]; linarith
+  intro z hz
+  have hz' : aeval z
+      (let e := params.μc + q + r
+       let a := params.k + e
+       let c := params.γ + params.μc
+       let α := (a * c / params.β) * (params.d₁ - params.μc) * q
+       X * (X + C e) * (X + C (a + c)) * (X + C params.μc) * (X + C params.d₁) +
+         C lam * (X + C c) * (X + C params.μc) * (X + C params.d₁) * (X + C a) +
+         C (lam * α) * (X + C c)) = 0 := by
+    convert hz using 2
+    dsimp only [endemicCoupledPoly5, lam, q, r]
+    congr 2 <;> ring_nf
+  exact coupledFivePoly_roots_re_neg hβ hlam hμ hd hq hr hk hγ h_ac_lt hz'
+
+/-- Whenever `params.IsPos` and `1 < R0u params`, `seirJacobian params (endemicEquilibrium params)`
+is Hurwitz stable (without any decoupling assumption `(d₁ - μc) * (p * m) = 0`). -/
 theorem isHurwitzStable_seirJacobian_endemicEquilibrium {params : Params} (hp : params.IsPos)
-    (hR : 1 < R0u params) (hdec : (params.d₁ - params.μc) * (params.p * params.m) = 0) :
+    (hR : 1 < R0u params) :
     (seirJacobian params (endemicEquilibrium params)).IsHurwitzStable := by
   obtain ⟨hN_pos, _, _⟩ := endemicPop_mem_Ioo hp hR
   obtain ⟨_, _, hIu_pos, _⟩ := seirField_endemicEquilibrium hp hR
-  have hIu : 0 < fixedNUrbanEndemicIu params (endemicPop params) := hIu_pos
-  have hBu := isHurwitzStable_endemicUrbanBlock hp hN_pos hIu
+  have hIu : 0 < fixedNUrbanEndemicIu params (endemicPop params) := by
+    simpa only [endemicEquilibrium_def, fixedNUrbanEndemic_def, mkState_Iu] using hIu_pos
   have hBr := isHurwitzStable_endemicRuralBlock_fixedNUrban hp hN_pos hIu
-  have hμ := hp.2.2.1; have hd := hp.2.2.2.2.2.2.2.2
-  rw [Matrix.isHurwitzStable_iff, charpoly_seirJacobian_endemicEquilibrium hp hR hdec]
+  rw [← endemicEquilibrium_def] at hBr
+  have hB5 := isHurwitzStable_endemicCoupledBlock5 hp hR
+  have hμ := hp.2.2.1
+  rw [Matrix.isHurwitzStable_iff, charpoly_seirJacobian_endemicEquilibrium_general hp hR]
   intro z hz
-  simp only [map_mul, map_pow, map_add, aeval_X, aeval_C, mul_eq_zero,
-    pow_eq_zero_iff (by norm_num : 2 ≠ 0)] at hz
-  rcases hz with (((h1 | h2) | h3) | h4)
+  simp only [map_mul, map_add, aeval_X, aeval_C, mul_eq_zero] at hz
+  rcases hz with ((h1 | h2) | h3)
   · rw [eq_neg_of_add_eq_zero_left h1]; norm_num; exact hμ
-  · rw [eq_neg_of_add_eq_zero_left h2]; norm_num; exact hd
-  · exact Matrix.isHurwitzStable_iff.mp hBr z h3
-  · exact Matrix.isHurwitzStable_iff.mp hBu z h4
+  · exact Matrix.isHurwitzStable_iff.mp hBr z h2
+  · exact Matrix.isHurwitzStable_iff.mp hB5 z h3
 
 /-- **Local asymptotic stability of `endemicEquilibrium params` for global SEIR solutions**
-whenever `params.IsPos`, `1 < R0u params`, and `(params.d₁ - params.μc) * (params.p * params.m)
-= 0`. -/
+whenever `params.IsPos` and `1 < R0u params` (unconditionally without any decoupling
+hypothesis `(params.d₁ - params.μc) * (params.p * params.m) = 0`). -/
 theorem endemicEquilibrium_localExpStable_globalSEIRSol {params : Params} (hp : params.IsPos)
-    (hR : 1 < R0u params) (hdec : (params.d₁ - params.μc) * (params.p * params.m) = 0)
-    {r : ℝ} (hr : 0 < r) :
+    (hR : 1 < R0u params) {r : ℝ} (hr : 0 < r) :
     ∃ δ ∈ Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ α > (0 : ℝ),
       ∀ x₀ : EuclideanSpace ℝ Compartment, ‖x₀ - endemicEquilibrium params‖ < δ →
         ∀ x : ℝ → EuclideanSpace ℝ Compartment, IsGlobalSEIRSol params x₀ x →
@@ -808,7 +1217,7 @@ theorem endemicEquilibrium_localExpStable_globalSEIRSol {params : Params} (hp : 
   have hA : (Matrix.toEuclideanCLM (𝕜 := ℝ)
       (seirJacobian params (endemicEquilibrium params))).IsHurwitzStable :=
     (Matrix.isHurwitzStable_toEuclideanCLM_iff _).mpr
-      (isHurwitzStable_seirJacobian_endemicEquilibrium hp hR hdec)
+      (isHurwitzStable_seirJacobian_endemicEquilibrium hp hR)
   obtain ⟨δ, hδ, K, hK, α, hα, hdec_ball⟩ :=
     ODE.exists_ball_localExpDecay_of_hasFDerivAt_isHurwitzStable hr hfield
       (hasFDerivAt_seirField params hfeas.2) hA
@@ -842,11 +1251,47 @@ theorem exists_endemicEquilibrium_localExpStable_witness :
     rw [R0u_eq_explicit hq.isBiological hq.1]; norm_num [q]
   obtain ⟨_, _, hIu_pos, _⟩ := seirField_endemicEquilibrium hq hR0u
   obtain ⟨hN_pos, _, _⟩ := endemicPop_mem_Ioo hq hR0u
-  have hIr_pos : 0 < (endemicEquilibrium q) .Ir :=
-    (erratum_chapter03_endemic_discrepancies.2.1 hq hN_pos hIu_pos (by norm_num [q])).1
-  have hdec : (q.d₁ - q.μc) * (q.p * q.m) = 0 := by norm_num [q]
+  have hIu : 0 < fixedNUrbanEndemicIu q (endemicPop q) := by
+    simpa only [endemicEquilibrium_def, fixedNUrbanEndemic_def, mkState_Iu] using hIu_pos
+  have hIr_pos : 0 < (endemicEquilibrium q) .Ir := by
+    simpa only [endemicEquilibrium_def, fixedNUrbanEndemic_def, mkState_Ir] using
+      (erratum_chapter03_endemic_discrepancies.2.1 hq hN_pos hIu (by norm_num [q])).1
   exact ⟨q, hq, by norm_num [q], by norm_num [q], by norm_num [q], hR0u, hIu_pos, hIr_pos,
-    isHurwitzStable_seirJacobian_endemicEquilibrium hq hR0u hdec⟩
+    isHurwitzStable_seirJacobian_endemicEquilibrium hq hR0u⟩
+
+/-- Non-vacuity witness for a **coupled, non-decoupled** parameter regime (`d₁ ≠ μc`, `0 < p < 1`,
+`0 < m`) where `1 < R0u params`, `endemicEquilibrium params` is strictly positive in both infected
+compartments, `seirJacobian params (endemicEquilibrium params)` is Hurwitz stable, and
+`endemicEquilibrium params` is locally exponentially stable for `IsGlobalSEIRSol params`. -/
+theorem exists_nondecoupled_endemicEquilibrium_localExpStable_witness :
+    ∃ params : Params, params.IsPos ∧ params.d₁ ≠ params.μc ∧
+      0 < params.m ∧ 0 < params.p ∧ params.p < 1 ∧ 1 < R0u params ∧
+      0 < (endemicEquilibrium params) .Iu ∧ 0 < (endemicEquilibrium params) .Ir ∧
+      (seirJacobian params (endemicEquilibrium params)).IsHurwitzStable ∧
+      ∀ {r : ℝ}, 0 < r →
+        ∃ δ ∈ Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ α > (0 : ℝ),
+          ∀ x₀ : EuclideanSpace ℝ Compartment, ‖x₀ - endemicEquilibrium params‖ < δ →
+            ∀ x : ℝ → EuclideanSpace ℝ Compartment, IsGlobalSEIRSol params x₀ x →
+              (∀ t ≥ (0 : ℝ), ‖x t - endemicEquilibrium params‖ < r ∧
+                ‖x t - endemicEquilibrium params‖ ≤
+                  K * Real.exp (-α * t) * ‖x₀ - endemicEquilibrium params‖) ∧
+              Tendsto x atTop (𝓝 (endemicEquilibrium params)) := by
+  let q : Params := ⟨100, 20, 1, 1, 1 / 2, 1, 1, 2⟩
+  have hq : q.IsPos := ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num⟩
+  have hR0u : 1 < R0u q := by
+    rw [R0u_eq_explicit hq.isBiological hq.1]; norm_num [q]
+  obtain ⟨_, _, hIu_pos, _⟩ := seirField_endemicEquilibrium hq hR0u
+  obtain ⟨hN_pos, _, _⟩ := endemicPop_mem_Ioo hq hR0u
+  have hIu : 0 < fixedNUrbanEndemicIu q (endemicPop q) := by
+    simpa only [endemicEquilibrium_def, fixedNUrbanEndemic_def, mkState_Iu] using hIu_pos
+  have hIr_pos : 0 < (endemicEquilibrium q) .Ir := by
+    simpa only [endemicEquilibrium_def, fixedNUrbanEndemic_def, mkState_Ir] using
+      (erratum_chapter03_endemic_discrepancies.2.1 hq hN_pos hIu (by norm_num [q])).1
+  exact ⟨q, hq, by norm_num [q], by norm_num [q], by norm_num [q], by norm_num [q],
+    hR0u, hIu_pos, hIr_pos,
+    isHurwitzStable_seirJacobian_endemicEquilibrium hq hR0u,
+    fun {r} hr ↦ endemicEquilibrium_localExpStable_globalSEIRSol hq hR0u hr⟩
 
 end VariableNStability
 
@@ -861,9 +1306,23 @@ def sec43InitialStates : Fin 4 → EuclideanSpace ℝ Compartment
   | 2 => mkState 90 85 60 20 10 100 85 70 20
   | 3 => mkState 200 95 50 40 10 100 85 80 20
 
+/-- Defining equality for `sec43InitialStates`. -/
+theorem sec43InitialStates_def :
+    sec43InitialStates = fun i : Fin 4 ↦ match i with
+      | 0 => mkState 100 85 50 20 10 100 85 50 20
+      | 1 => mkState 150 85 100 20 10 100 85 80 20
+      | 2 => mkState 90 85 60 20 10 100 85 70 20
+      | 3 => mkState 200 95 50 40 10 100 85 80 20 := by
+  funext i; fin_cases i <;> rfl
+
 /-- Infected-equilibrium vector printed in Section 4.3.1 (`chapter04.tex:167, 190, 210, 231`). -/
 noncomputable def sec43PrintedE1 : EuclideanSpace ℝ Compartment :=
   mkState 4364.05 24.45 35.04 22.35 2705.25 704.48 45.22 37.53 28.21
+
+/-- Defining equality for `sec43PrintedE1`. -/
+theorem sec43PrintedE1_def :
+    sec43PrintedE1 = mkState 4364.05 24.45 35.04 22.35 2705.25 704.48 45.22 37.53 28.21 := by
+  rfl
 
 /-- **Source discrepancy witness for Section 4.3.1 (`chapter04.tex:135-167, 175-240`)**:
 1. Table 4.3 (`paperParams p`, `p ∈ [0, 1]`) satisfies `R0 (paperParams p) < 1 / 100 ≠ 1.514`

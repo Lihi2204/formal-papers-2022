@@ -54,7 +54,7 @@ $L^2(\mathbb{R})$, under standard Lean axioms.
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2206.11158v1` (`0templateArxiv.tex`).
+* Formalized version: `arXiv:2206.11158v2` (`0templateArxiv.tex`).
 * Step function from scalar sequence (Eq. (1), lines 193–195): `extCoeff`, `stepFun`,
   `stepFunLp`, `stepFunLpℂ`.
 * Rectangular window and rectangular waveform/wavelet dictionaries (Eq. (2),

@@ -1,5 +1,7 @@
 # Reconfigurable Intelligent Surface Enabled Over-the-Air Uplink Non-orthogonal Multiple Access (`arXiv:2208.03582v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical system model, Rayleigh/complex-Gaussian channel moments, Central Limit Theorem (CLT) distributional limits, chi-squared characteristic functions, Gil-Pelaez Fourier-inversion outage probability formulas, and active-RIS power-allocation optimization theory of Arslan et al. (`arXiv:2208.03582v1`).
 
 ## Formalization Notes

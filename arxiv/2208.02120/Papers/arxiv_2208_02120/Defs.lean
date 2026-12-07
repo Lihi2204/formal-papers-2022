@@ -10,7 +10,7 @@ import Mathlib.Tactic.Group
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Namanya, "Pure braid group
-   presentations via longest elements", arXiv:2208.02120v1, https://arxiv.org/abs/2208.02120,
+   presentations via longest elements", arXiv:2208.02120v3, https://arxiv.org/abs/2208.02120,
    DOI: https://doi.org/10.1016/j.jalgebra.2023.02.033. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ antiautomorphism `g ↦ \bar{g}`, connected-subgraph longest elements `ℓ_{i,j}
 `ℓ_{i,j}^2`, classical Artin pure braid generators `A_{i,j} = σ_{i,j}^2`, and connected
 subgraphs of the `A_n` Dynkin diagram with interval distance and box compatibility, following
 Sections 2–3 of Caroline Namanya, *Pure braid group presentations via longest elements*
-(`arXiv:2208.02120v1`).
+(`arXiv:2208.02120v3`).
 -/
 
 namespace Papers.arxiv_2208_02120

@@ -43,8 +43,8 @@ coordinatewise variation-of-constants equivalence `mildCoord_eq_shiftedMildCoord
 
 ## Source correspondence
 
-* Section 3 (`main.tex`, lines 419–473): `\eqref{Auxequation}`,
-  `\eqref{fixedpointoperator}`, continuity of $\mathcal{K}_\beta$ on
+* Section 3 (`main.tex`, lines 416–467): Eq. (3.5),
+  Eq. (3.10), continuity of $\mathcal{K}_\beta$ on
   $C(\mathbb{R}^+, \mathcal{L}_\gamma)$, and the coordinatewise equivalence between the unshifted
   and $-\rho I$-shifted mild equations.
 -/
@@ -1266,8 +1266,8 @@ private lemma mildCoord_implies_shiftedMildCoord (b : ConvL1) (r β c γ M : ℝ
       · exact integral_integral_mildCoord_fubini b r β t M hβ0 hβ1 hpos hM hg_bdd hf_meas n
     rw [hsplit_F, hsplit_u]; ring
 
-/-- Coordinatewise variation-of-constants equivalence (`\eqref{Auxequation}` $\iff$
-`\eqref{fixedpointoperator}` in Section 3 of `arXiv:2207.14110`): for $0 < \beta \le 1$,
+/-- Coordinatewise variation-of-constants equivalence (Eq. (3.5) $\iff$ Eq. (3.10) in Section 3
+of `arXiv:2207.14110v2`): for $0 < \beta \le 1$,
 $u : \mathbb{R} \to \mathcal{L}_\gamma$ with coordinatewise `AEStronglyMeasurable` coordinates
 and coordinatewise `AEStronglyMeasurable` composition $s \mapsto f(j - c s, u(s, j))$ is a
 coordinatewise mild solution for $(B, f)$ on $[0, \infty)$ if and only if it is a coordinatewise

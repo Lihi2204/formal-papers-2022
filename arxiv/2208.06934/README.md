@@ -1,10 +1,12 @@
-# Lean 4 Formalization of `arXiv:2208.06934v1`
+# Lean 4 Formalization of `arXiv:2208.06934v2`
 
-This directory contains a complete Lean 4 formalization of Martin Chuaqui and Rodrigo Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of Martin Chuaqui and Rodrigo Hernández, *Families of Homomorphic Mappings in the Polydisk* (`arXiv:2208.06934v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record discrepancies between the compiled source text (`main.tex`, `arXiv:2208.06934v1`) and the Lean 4 formalization in `Papers/arxiv_2208_06934/`, together with compiling counterexamples on the canonical polydisk carriers.
+The notes below record discrepancies between the compiled source text (`main.tex`, `arXiv:2208.06934v2`) and the Lean 4 formalization in `Papers/arxiv_2208_06934/`, together with compiling counterexamples on the canonical polydisk carriers.
 
 ### 1. Omitted `i ≠ k` condition in polydisk-automorphism Schwarzian vanishing (`main.tex` line 198)
 
@@ -44,14 +46,14 @@ The following items are minor typographical slips inside proof blocks or formula
 - **Title**: *Families of Homomorphic Mappings in the Polydisk*
 - **Author(s)**: Martin Chuaqui, Rodrigo Hernández
 - **Copyright**: Copyright © 2022 Martin Chuaqui, Rodrigo Hernández (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06934 (`arXiv:2208.06934`, `arXiv:2208.06934v1`); arXiv math.CV (2022)
+- **Source**: https://arxiv.org/abs/2208.06934 (`arXiv:2208.06934`, `arXiv:2208.06934v2`); arXiv math.CV (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-* **Exact compiled coverage**: All 19 numbered definitions, lemmas, propositions, theorems, and corollaries across Sections 2–4 of `main.tex` (`arXiv:2208.06934v1`) are formalized in `namespace Papers.arxiv_2208_06934` on canonical polydisk, Möbius, Cauchy-integral, Montel, Hurwitz, and differential-inequality foundations.
+* **Exact compiled coverage**: All 19 numbered definitions, lemmas, propositions, theorems, and corollaries across Sections 2–4 of `main.tex` (`arXiv:2208.06934v2`) are formalized in `namespace Papers.arxiv_2208_06934` on canonical polydisk, Möbius, Cauchy-integral, Montel, Hurwitz, and differential-inequality foundations.
 * **Clarified source assumptions**: Every statement requiring `2 ≤ n` carries `hn : 2 ≤ n` explicitly (with compiling `n = 1` disproofs across Sections 2–4), and the polydisk-automorphism vanishing equation (`main.tex` line 198) carries the corrected `i ≠ k ∧ j ≠ k` condition alongside a compiling `2 ≤ n` disproof of the printed `i ≠ j ∧ k ≠ j` condition. See `## Formalization Notes`.
 
 ## Module Map

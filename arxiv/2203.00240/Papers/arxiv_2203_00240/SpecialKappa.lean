@@ -40,33 +40,49 @@ refinement in Remark 5.4(b) from
   `Papers.arxiv_2203_00240.crossRayIntegral_holderKappa_diag`: power-law Hölder kernel
   $\kappa(u) = c a u^{a-1}$ ($u > 0$) and its exact single-ray and diagonal cross-ray integrals.
 * `Papers.arxiv_2203_00240.corollary_5_1_repaired`: repaired Hölder weak-average local
-  convergence (, –).
+  convergence (Corollary 5.1, Eqs. (5.34)–(5.37)).
 * `Papers.arxiv_2203_00240.corollary_5_2`: center-only Hölder local convergence
-  (, –).
+  (Corollary 5.2, Eqs. (5.38)–(5.40)).
 * `Papers.arxiv_2203_00240.corollary_5_3`: center-only Wang-type rational kernel local
-  convergence (, –).
-* `Papers.arxiv_2203_00240.remark_5_4_b`: restricted-ball refinement on
-  $B(x^*, \delta) \cap B(x^*, \overline{\delta})$ (–).
+  convergence (Corollary 5.3, Eqs. (5.41)–(5.43)).
+* `Papers.arxiv_2203_00240.remark_5_4_b`, `Papers.arxiv_2203_00240.remark_5_4_b_const`:
+  restricted-ball refinement on $B(x^*, \delta) \cap B(x^*, \overline{\delta})$ for general
+  integrable kernels and constant Lipschitz constants (Remark 5.4(b), Eq. (5.44)).
 
 ## Source correspondence
 
-* Hölder weak-average specialization $\leftrightarrow$
+* Hölder weak-average specialization (Corollary 5.1) $\leftrightarrow$
   `corollary_5_1_repaired`.
-* Center-only Hölder specialization $\leftrightarrow$ `corollary_5_2`.
-* Center-only Wang rational-kernel specialization $\leftrightarrow$
+* Center-only Hölder specialization (Corollary 5.2) $\leftrightarrow$ `corollary_5_2`.
+* Center-only Wang rational-kernel specialization (Corollary 5.3) $\leftrightarrow$
   `corollary_5_3`.
-* Remark 5.4(b) restricted-ball extension $\leftrightarrow$ `remark_5_4_b`.
+* Remark 5.4(b) restricted-ball extension $\leftrightarrow$ `remark_5_4_b`,
+  `remark_5_4_b_const`.
 
 ## Formalization Notes
 
-* **Cross-ray radius in **: Inherited from , replacing the literal
-  cross-point bound  by single-ray and cross-ray Hölder conditions yields the
-  diagonal cross-ray integral $\frac{c (2\delta)^a (2^{a+1} - 1)}{a + 1}$ and repaired radius
+* **Cross-ray radius and rate constant in Corollary 5.1**: Inherited from Theorem 5.1,
+  replacing the literal cross-point bound Eq. (2.3) by single-ray and cross-ray Hölder
+  conditions yields the diagonal cross-ray integral
+  $\frac{c (2\delta)^a (2^{a+1} - 1)}{a + 1}$ and repaired radius
   $\delta = \left(\frac{a + 1}{2^a (c_0 (a + 1) + c (2^{a+1} - 1))}\right)^{1/a}$ in
-  `corollary_5_1_repaired`.
+  `corollary_5_1_repaired`. Also, Eq. (5.37) prints $q_1$ with the first-moment factor
+  $ca/(a+1)$, whereas the linear weak-average ratio uses $\int_0^{2\rho(x_0)} \kappa(u)\,du$
+  giving numerator $c 2^a \rho(x_0)^a$.
+* **Restricted-ball condition in Remark 5.4(b) (Eq. (5.44))**: Eq. (5.44) in the source prints
+  $\|G(x) - G(y^\tau)\|$ without $[G'(x^*)]^{-1}$ or derivatives and repeats the unguarded
+  $\tau = 1$ cross-point range from Eq. (2.3); `remark_5_4_b` uses the repaired
+  `IsRayAverageLipschitz` and `IsCrossRayAverageLipschitz` conditions on $\widetilde{B}$ for
+  general integrable kernels $\kappa_0, \kappa, \overline{\kappa}$, with `remark_5_4_b_const`
+  specializing to constant Lipschitz parameters.
+* **Guarded order-factor bounds and genuine contractions**: Whenever $y_0, z_0 \ne x^*$, the
+  explicit factors `crossRayOrderFactor` and `centerOrderFactor` satisfy $\ge 1$ and diverge;
+  `corollary_5_1_repaired`, `corollary_5_2`, and `remark_5_4_b` guard those divisions with
+  $x_0, y_0, z_0 \ne x^*$, include the exact finite-step branch $y_0 = x^* \lor z_0 = x^*$,
+  and additionally prove genuine contracting order-$(1 + 3a + a^2)$ bounds with $0 \le E < 1$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 
@@ -78,7 +94,7 @@ section HolderKernel
 
 /-- Power-law Hölder generalized Lipschitz kernel $\kappa(u) = c a u^{a-1}$ for $u > 0$ (and $0$
 for $u \le 0$). -/
-noncomputable def holderKappa (c a u : ℝ) : ℝ :=
+@[expose] noncomputable def holderKappa (c a u : ℝ) : ℝ :=
   if 0 < u then c * a * u ^ (a - 1) else 0
 
 theorem holderKappa_def (c a u : ℝ) :
@@ -174,7 +190,9 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- Repaired Hölder specialization of weak $\kappa$-average convergence for
 $\kappa(u) = c a u^{a-1}$ and $\kappa_0(u) = c_0 a u^{a-1}$ ($0 < a < 1$, $c, c_0 > 0$) with
-radius $\delta = \left(\frac{a+1}{2^a (c_0 (a+1) + c (2^{a+1} - 1))}\right)^{1/a}$. -/
+radius $\delta = \left(\frac{a+1}{2^a (c_0 (a+1) + c (2^{a+1} - 1))}\right)^{1/a}$, including
+per-substep bounds, exact one-step convergence when $y_0 = x^* \lor z_0 = x^*$, guarded
+`crossRayOrderFactor` ($\ge 1$) bounds, and a genuine contracting order-$(1 + 3a + a^2)$ bound. -/
 theorem corollary_5_1_repaired [CompleteSpace X] [CompleteSpace Y]
     {G : X → Y} {xStar x₀ : X} {δ a c c₀ : ℝ}
     (ha₀ : 0 < a) (ha₁ : a < 1) (hc : 0 < c) (hc₀ : 0 < c₀)
@@ -198,18 +216,47 @@ theorem corollary_5_1_repaired [CompleteSpace X] [CompleteSpace Y]
       crossRayRateC3 G xStar (holderKappa c a) (holderKappa c₀ a) x₀ < 1 ∧
       (∀ t : ℕ, newtonTraubIter G x₀ t ∈ Metric.ball xStar δ) ∧
       (∀ t : ℕ,
+        let xt := newtonTraubIter G x₀ t
+        let yt := newtonTraubY G xt
+        let zt := newtonTraubZ G xt
+        radialDist xStar yt ≤
+          (∫ u in (0 : ℝ)..(2 * radialDist xStar xt), holderKappa c a u * u) /
+            (2 * (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar xt), holderKappa c₀ a u)) ∧
+          radialDist xStar yt ≤
+            weakRateQ1 xStar (holderKappa c a) (holderKappa c₀ a) x₀ * radialDist xStar xt ∧
+          radialDist xStar zt ≤
+            (crossRayIntegral (holderKappa c a) (radialDist xStar xt) (radialDist xStar yt) /
+              (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar xt), holderKappa c₀ a u)) *
+              radialDist xStar yt ∧
+          radialDist xStar zt ≤
+            crossRayRateC2 G xStar (holderKappa c a) (holderKappa c₀ a) x₀ *
+              weakRateQ1 xStar (holderKappa c a) (holderKappa c₀ a) x₀ * radialDist xStar xt ∧
+          radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
+            (crossRayIntegral (holderKappa c a) (radialDist xStar yt) (radialDist xStar zt) /
+              (1 - ∫ u in (0 : ℝ)..(2 * radialDist xStar yt), holderKappa c₀ a u)) *
+              radialDist xStar zt ∧
+          radialDist xStar (newtonTraubIter G x₀ (t + 1)) ≤
+            crossRayRateC3 G xStar (holderKappa c a) (holderKappa c₀ a) x₀ *
+              crossRayRateC2 G xStar (holderKappa c a) (holderKappa c₀ a) x₀ *
+              weakRateQ1 xStar (holderKappa c a) (holderKappa c₀ a) x₀ * radialDist xStar xt) ∧
+      (∀ t : ℕ,
         radialDist xStar (newtonTraubIter G x₀ t) ≤
           (weakRateQ1 xStar (holderKappa c a) (holderKappa c₀ a) x₀ *
             crossRayRateC2 G xStar (holderKappa c a) (holderKappa c₀ a) x₀ *
             crossRayRateC3 G xStar (holderKappa c a) (holderKappa c₀ a) x₀) ^ t *
             radialDist xStar x₀) ∧
       Tendsto (newtonTraubIter G x₀) atTop (nhds xStar) ∧
-      (newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar →
+      (newtonTraubY G x₀ = xStar ∨ newtonTraubZ G x₀ = xStar →
+        ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar) ∧
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
+        radialDist xStar (newtonTraubIter G x₀ t) ≤
+          (crossRayOrderFactor G xStar (holderKappa c a) (holderKappa c₀ a) x₀) ^
+              ((1 + 3 * a + a ^ 2) ^ t - 1) *
+            radialDist xStar x₀) ∧
+      (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
         ∀ t : ℕ,
           radialDist xStar (newtonTraubIter G x₀ t) ≤
-            (crossRayOrderFactor G xStar (holderKappa c a) (holderKappa c₀ a) x₀) ^
-                ((1 + 3 * a + a ^ 2) ^ t - 1) *
-              radialDist xStar x₀) := by
+            E ^ ((1 + 3 * a + a ^ 2) ^ t - 1) * radialDist xStar x₀) := by
   have h2pow_gt : 1 < (2 : ℝ) ^ (a + 1) := Real.one_lt_rpow one_lt_two (by linarith)
   have h2pow_sub_pos : 0 < (2 : ℝ) ^ (a + 1) - 1 := sub_pos.mpr h2pow_gt
   have h2a_pos : 0 < (2 : ℝ) ^ a := Real.rpow_pos_of_pos two_pos a
@@ -243,20 +290,23 @@ theorem corollary_5_1_repaired [CompleteSpace X] [CompleteSpace Y]
   have hNonneg₀ := holderKappa_nonneg (R := 2 * δ) hc₀.le ha₀
   have hNonneg := holderKappa_nonneg (R := 4 * δ) hc.le ha₀
   have hPos := holderKappa_pos_on_Ioo (R := 4 * δ) hc ha₀
-  obtain ⟨⟨_, hq₁_lt⟩, ⟨_, hC₂_lt⟩, ⟨_, hC₃_lt⟩, hMem, _, hGeom, hTendsto⟩ :=
+  obtain ⟨⟨_, hq₁_lt⟩, ⟨_, hC₂_lt⟩, ⟨_, hC₃_lt⟩, hMem, hSubs, hGeom, hTendsto⟩ :=
     theorem_5_1_linear_repaired hδ_pos hRoot hDiff hCont hInv hLip₀ hLipRay hLipCross
       hInt₀ hNonneg₀ hInt hNonneg hPos hBudget.le hx₀
-  refine ⟨hδ_pos, hBudget, hQ1_eq, hq₁_lt, hC₂_lt, hC₃_lt, hMem, hGeom, hTendsto,
-    fun hy₀_ne hz₀_ne ↦ ?_⟩
-  exact (theorem_5_1_order_repaired hδ_pos ha₀.le ha₁.le hRoot hDiff hCont hInv hLip₀
-    hLipRay hLipCross hInt₀ hNonneg₀ hInt hNonneg hPos
-    monotoneOn_weakAverageFn_holderKappa hBudget.le hx₀ hy₀_ne hz₀_ne).2.2
+  obtain ⟨_, hFinite, _, _, _, hOrd, hContract⟩ :=
+    theorem_5_1_order_repaired hδ_pos ha₀.le ha₁.le hRoot hDiff hCont hInv hLip₀
+      hLipRay hLipCross hInt₀ hNonneg₀ hInt hNonneg hPos
+      monotoneOn_weakAverageFn_holderKappa hBudget.le hx₀
+  exact ⟨hδ_pos, hBudget, hQ1_eq, hq₁_lt, hC₂_lt, hC₃_lt, hMem, hSubs, hGeom, hTendsto,
+    hFinite, hOrd, hContract⟩
 
 /-! ### Center-Only Hölder Convergence -/
 
 /-- Center-only Hölder local convergence when
 $\|[G'(x^*)]^{-1}(G'(x) - G'(x^*))\| \le c_0 2^a \rho(x)^a$ on $B(x^*, \delta)$ ($0 < a < 1$,
-$c_0 > 0$) with $\delta = \left(\frac{1}{3 c_0 2^a}\right)^{1/a}$. -/
+$c_0 > 0$) with $\delta = \left(\frac{1}{3 c_0 2^a}\right)^{1/a}$, including exact finite-step
+convergence when $y_0 = x^* \lor z_0 = x^*$, guarded `centerOrderFactor` ($\ge 1$) bounds, and a
+genuine contracting order-$(1 + 3a + a^2)$ bound. -/
 theorem corollary_5_2 [CompleteSpace X] [CompleteSpace Y]
     {G : X → Y} {xStar x₀ : X} {δ a c₀ : ℝ}
     (ha₀ : 0 < a) (ha₁ : a < 1) (hc₀ : 0 < c₀)
@@ -312,11 +362,16 @@ theorem corollary_5_2 [CompleteSpace X] [CompleteSpace Y]
           (centerRateQ1 xStar κ₀ x₀ * centerRateQ2 G xStar κ₀ x₀ *
             centerRateQ3 G xStar κ₀ x₀) ^ t * radialDist xStar x₀) ∧
       Tendsto (newtonTraubIter G x₀) atTop (nhds xStar) ∧
-      (newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar →
+      (newtonTraubY G x₀ = xStar ∨ newtonTraubZ G x₀ = xStar →
+        ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar) ∧
+      (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
+        radialDist xStar (newtonTraubIter G x₀ t) ≤
+          (centerOrderFactor G xStar κ₀ x₀) ^ ((1 + 3 * a + a ^ 2) ^ t - 1) *
+            radialDist xStar x₀) ∧
+      (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
         ∀ t : ℕ,
           radialDist xStar (newtonTraubIter G x₀ t) ≤
-            (centerOrderFactor G xStar κ₀ x₀) ^ ((1 + 3 * a + a ^ 2) ^ t - 1) *
-              radialDist xStar x₀) := by
+            E ^ ((1 + 3 * a + a ^ 2) ^ t - 1) * radialDist xStar x₀) := by
   dsimp only
   have h2a_pos : 0 < (2 : ℝ) ^ a := Real.rpow_pos_of_pos two_pos a
   have hBase_pos : 0 < 1 / (3 * c₀ * 2 ^ a) := by positivity
@@ -360,9 +415,9 @@ theorem corollary_5_2 [CompleteSpace X] [CompleteSpace Y]
     rw [centerRateQ3_def, hEval2 (newtonTraubY G x₀), hEval2 (newtonTraubZ G x₀)]
     ring
   refine ⟨hδ_pos, hQ1_eq, hQ2_eq, hQ3_eq, hq₁_lt, hq₂_lt, hq₃_lt, hMem, hSubs, hGeom, hTendsto,
-    fun hy₀_ne hz₀_ne ↦ ?_⟩
+    ?_⟩
   exact theorem_5_2_order hδ_pos ha₀.le ha₁.le hRoot hDiff hCont hInv hLip₀ hInt₀ hNonneg₀
-    hPos₀ monotoneOn_weakAverageFn_holderKappa hRadius hx₀ hy₀_ne hz₀_ne
+    hPos₀ monotoneOn_weakAverageFn_holderKappa hRadius hx₀
 
 /-! ### Center-Only Rational Wang-Type Kernel Convergence -/
 
@@ -588,14 +643,180 @@ theorem corollary_5_3 [CompleteSpace X] [CompleteSpace Y]
 
 /-! ### Restricted-Ball Refinement -/
 
-/-- Restricted-ball refinement on $\widetilde{B} = B(x^*, \min(\delta, \frac{1}{2\kappa_0}))$:
+private lemma continuousOn_integral_crossRay {f : ℝ → ℝ} {r R : ℝ}
+    (hr : 0 ≤ r) (hR : 4 * r ≤ R) (hInt : IntervalIntegrable f volume 0 R) :
+    ContinuousOn (fun τ : ℝ ↦ ∫ u in (0 : ℝ)..(2 * (r + τ * r)), f u) (Icc 0 1) := by
+  have hPrim : ContinuousOn (fun s : ℝ ↦ ∫ u in (0 : ℝ)..s, f u) (Icc 0 R) := by
+    simpa [uIcc_of_le (by linarith : (0 : ℝ) ≤ R)] using
+      intervalIntegral.continuousOn_primitive_interval' hInt left_mem_uIcc
+  refine hPrim.comp (by fun_prop) (fun τ hτ ↦ ?_)
+  exact ⟨by nlinarith [hτ.1], by nlinarith [hτ.2]⟩
+
+private lemma crossRayIntegral_le_of_pointwise_le {κBar κ : ℝ → ℝ} {r R : ℝ}
+    (hr : 0 ≤ r) (hR : 4 * r ≤ R)
+    (hIntBar : IntervalIntegrable κBar volume 0 R)
+    (hInt : IntervalIntegrable κ volume 0 R)
+    (hle : ∀ u ∈ Icc 0 R, κBar u ≤ κ u) :
+    crossRayIntegral κBar r r ≤ crossRayIntegral κ r r := by
+  have hContBar := continuousOn_integral_crossRay hr hR hIntBar
+  have hCont := continuousOn_integral_crossRay hr hR hInt
+  refine intervalIntegral.integral_mono_on zero_le_one
+    (hContBar.intervalIntegrable_of_Icc (μ := volume) zero_le_one)
+    (hCont.intervalIntegrable_of_Icc (μ := volume) zero_le_one) (fun τ hτ ↦ ?_)
+  have h2τr_le : 2 * (r + τ * r) ≤ R := by nlinarith [hτ.2]
+  have h2τr_nn : 0 ≤ 2 * (r + τ * r) := by nlinarith [hτ.1]
+  refine intervalIntegral.integral_mono_on h2τr_nn
+    (hIntBar.mono_set (by
+      rw [uIcc_of_le h2τr_nn, uIcc_of_le (by linarith : (0 : ℝ) ≤ R)]
+      exact Icc_subset_Icc_right h2τr_le))
+    (hInt.mono_set (by
+      rw [uIcc_of_le h2τr_nn, uIcc_of_le (by linarith : (0 : ℝ) ≤ R)]
+      exact Icc_subset_Icc_right h2τr_le))
+    (fun u hu ↦ hle u ⟨hu.1, hu.2.trans h2τr_le⟩)
+
+private lemma crossRayIntegral_lt_of_pointwise_lt {κBar κ : ℝ → ℝ} {r R : ℝ}
+    (hr : 0 < r) (hR : 4 * r ≤ R)
+    (hIntBar : IntervalIntegrable κBar volume 0 R)
+    (hInt : IntervalIntegrable κ volume 0 R)
+    (hlt : ∀ u ∈ Ioo 0 (4 * r), κBar u < κ u) :
+    crossRayIntegral κBar r r < crossRayIntegral κ r r := by
+  have hContBar := continuousOn_integral_crossRay hr.le hR hIntBar
+  have hCont := continuousOn_integral_crossRay hr.le hR hInt
+  have hI1 := hContBar.intervalIntegrable_of_Icc (μ := volume) zero_le_one
+  have hI2 := hCont.intervalIntegrable_of_Icc (μ := volume) zero_le_one
+  rw [crossRayIntegral_def, crossRayIntegral_def, ← sub_pos,
+    ← intervalIntegral.integral_sub hI2 hI1]
+  refine intervalIntegral.intervalIntegral_pos_of_pos_on (hI2.sub hI1) (fun τ hτ ↦ ?_) zero_lt_one
+  have h2τr_pos : 0 < 2 * (r + τ * r) := by nlinarith [hτ.1]
+  have h2τr_lt : 2 * (r + τ * r) < 4 * r := by nlinarith [hτ.2]
+  have hSubInt : IntervalIntegrable (fun u ↦ κ u - κBar u) volume 0 (2 * (r + τ * r)) :=
+    (hInt.sub hIntBar).mono_set (by
+      rw [uIcc_of_le h2τr_pos.le, uIcc_of_le (by linarith : (0 : ℝ) ≤ R)]
+      exact Icc_subset_Icc_right (by linarith))
+  have hPosDiff : 0 < ∫ u in (0 : ℝ)..(2 * (r + τ * r)), (κ u - κBar u) := by
+    refine intervalIntegral.intervalIntegral_pos_of_pos_on hSubInt (fun u hu ↦ ?_) h2τr_pos
+    exact sub_pos.mpr (hlt u ⟨hu.1, hu.2.trans h2τr_lt⟩)
+  have hInt1 : IntervalIntegrable κ volume 0 (2 * (r + τ * r)) :=
+    hInt.mono_set (by
+      rw [uIcc_of_le h2τr_pos.le, uIcc_of_le (by linarith : (0 : ℝ) ≤ R)]
+      exact Icc_subset_Icc_right (by linarith))
+  have hInt2 : IntervalIntegrable κBar volume 0 (2 * (r + τ * r)) :=
+    hIntBar.mono_set (by
+      rw [uIcc_of_le h2τr_pos.le, uIcc_of_le (by linarith : (0 : ℝ) ≤ R)]
+      exact Icc_subset_Icc_right (by linarith))
+  rwa [intervalIntegral.integral_sub hInt1 hInt2] at hPosDiff
+
+/-- Restricted-ball refinement (Remark 5.4(b)) for general integrable kernels
+$\kappa_0, \kappa, \overline{\kappa}$: on the intersection ball
+$\widetilde{B} = B(x^*, \delta) \cap B(x^*, \overline{\delta}) =
+B(x^*, \min(\delta, \overline{\delta}))$,
+if $\overline{\kappa} \le \kappa$ on $[0, 4\min(\delta, \overline{\delta})]$, then
+$\overline{\kappa}$ dominates $\kappa$ in the convergence-radius budget (strictly whenever
+$\overline{\kappa} < \kappa$ on $(0, 4r)$) and replaces $\kappa$ in both the linear and
+order-$(1 + 3a + a^2)$ convergence theorems throughout $B(x^*, \delta_2)$ for any
+$\delta_2 \le \min(\delta, \overline{\delta})$ satisfying the $\overline{\kappa}$-budget. -/
+theorem remark_5_4_b [CompleteSpace X] [CompleteSpace Y]
+    {G : X → Y} {xStar : X} {δ δBar δ₂ a : ℝ} {κ₀ κ κBar : ℝ → ℝ}
+    (hδ : 0 < δ) (hδBar : 0 < δBar) (hδ₂ : 0 < δ₂) (hδ₂_le : δ₂ ≤ min δ δBar)
+    (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1)
+    (hRoot : G xStar = 0)
+    (hDiff : ∀ x ∈ Metric.ball xStar δ, DifferentiableAt ℝ G x)
+    (hCont : ContinuousOn (fderiv ℝ G) (Metric.ball xStar δ))
+    (hInv : (fderiv ℝ G xStar).IsInvertible)
+    (hLip₀ : IsAverageCenterLipschitz G xStar δ κ₀)
+    (hLipRayBar : IsRayAverageLipschitz G xStar (min δ δBar) κBar)
+    (hLipCrossBar : IsCrossRayAverageLipschitz G xStar (min δ δBar) κBar)
+    (hInt₀ : IntervalIntegrable κ₀ volume 0 (2 * δ))
+    (hNonneg₀ : ∀ u ∈ Icc 0 (2 * δ), 0 ≤ κ₀ u)
+    (hIntBar : IntervalIntegrable κBar volume 0 (4 * min δ δBar))
+    (hNonnegBar : ∀ u ∈ Icc 0 (4 * min δ δBar), 0 ≤ κBar u)
+    (hPosBar : ∀ u ∈ Ioo 0 (4 * min δ δBar), 0 < κBar u)
+    (hMonoBar : MonotoneOn (weakAverageFn a κBar) (Ioc 0 (4 * min δ δBar)))
+    (hInt : IntervalIntegrable κ volume 0 (4 * min δ δBar))
+    (hBar_le : ∀ u ∈ Icc 0 (4 * min δ δBar), κBar u ≤ κ u)
+    (hRadiusBar : crossRayIntegral κBar δ₂ δ₂ + (∫ u in (0 : ℝ)..(2 * δ₂), κ₀ u) ≤ 1) :
+    Metric.ball xStar δ₂ ⊆ Metric.ball xStar δ ∩ Metric.ball xStar δBar ∧
+      (∀ r : ℝ, 0 < r → r ≤ min δ δBar →
+        crossRayIntegral κBar r r + (∫ u in (0 : ℝ)..(2 * r), κ₀ u) ≤
+          crossRayIntegral κ r r + (∫ u in (0 : ℝ)..(2 * r), κ₀ u)) ∧
+      (∀ r : ℝ, 0 < r → r ≤ min δ δBar → (∀ u ∈ Ioo 0 (4 * r), κBar u < κ u) →
+        crossRayIntegral κBar r r + (∫ u in (0 : ℝ)..(2 * r), κ₀ u) <
+          crossRayIntegral κ r r + (∫ u in (0 : ℝ)..(2 * r), κ₀ u)) ∧
+      (∀ x₀ ∈ Metric.ball xStar δ₂,
+        (0 ≤ weakRateQ1 xStar κBar κ₀ x₀ ∧ weakRateQ1 xStar κBar κ₀ x₀ < 1) ∧
+          (0 ≤ crossRayRateC2 G xStar κBar κ₀ x₀ ∧
+            crossRayRateC2 G xStar κBar κ₀ x₀ < 1) ∧
+          (0 ≤ crossRayRateC3 G xStar κBar κ₀ x₀ ∧
+            crossRayRateC3 G xStar κBar κ₀ x₀ < 1) ∧
+          (∀ t : ℕ, newtonTraubIter G x₀ t ∈ Metric.ball xStar δ₂) ∧
+          (∀ t : ℕ,
+            radialDist xStar (newtonTraubIter G x₀ t) ≤
+              (weakRateQ1 xStar κBar κ₀ x₀ * crossRayRateC2 G xStar κBar κ₀ x₀ *
+                crossRayRateC3 G xStar κBar κ₀ x₀) ^ t * radialDist xStar x₀) ∧
+          (newtonTraubY G x₀ = xStar ∨ newtonTraubZ G x₀ = xStar →
+            ∀ t : ℕ, 1 ≤ t → newtonTraubIter G x₀ t = xStar) ∧
+          (x₀ ≠ xStar → newtonTraubY G x₀ ≠ xStar → newtonTraubZ G x₀ ≠ xStar → ∀ t : ℕ,
+            radialDist xStar (newtonTraubIter G x₀ t) ≤
+              (crossRayOrderFactor G xStar κBar κ₀ x₀) ^ ((1 + 3 * a + a ^ 2) ^ t - 1) *
+                radialDist xStar x₀) ∧
+          (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
+            ∀ t : ℕ, radialDist xStar (newtonTraubIter G x₀ t) ≤
+              E ^ ((1 + 3 * a + a ^ 2) ^ t - 1) * radialDist xStar x₀) ∧
+          Tendsto (newtonTraubIter G x₀) atTop (nhds xStar)) := by
+  have hδ₂_le_δ : δ₂ ≤ δ := hδ₂_le.trans (min_le_left _ _)
+  have hδ₂_le_δBar : δ₂ ≤ δBar := hδ₂_le.trans (min_le_right _ _)
+  have hSub_δ : Metric.ball xStar δ₂ ⊆ Metric.ball xStar δ := Metric.ball_subset_ball hδ₂_le_δ
+  have hSub_int : Metric.ball xStar δ₂ ⊆ Metric.ball xStar δ ∩ Metric.ball xStar δBar :=
+    fun _ hx ↦ ⟨hSub_δ hx, Metric.ball_subset_ball hδ₂_le_δBar hx⟩
+  have hInt₀' : IntervalIntegrable κ₀ volume 0 (2 * δ₂) :=
+    hInt₀.mono_set (by
+      rw [uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * δ₂),
+        uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * δ)]
+      exact Icc_subset_Icc_right (by linarith))
+  have hNonneg₀' : ∀ u ∈ Icc 0 (2 * δ₂), 0 ≤ κ₀ u :=
+    fun u hu ↦ hNonneg₀ u ⟨hu.1, hu.2.trans (by linarith)⟩
+  have hIntBar' : IntervalIntegrable κBar volume 0 (4 * δ₂) :=
+    hIntBar.mono_set (by
+      rw [uIcc_of_le (by positivity : (0 : ℝ) ≤ 4 * δ₂),
+        uIcc_of_le (by positivity : (0 : ℝ) ≤ 4 * min δ δBar)]
+      exact Icc_subset_Icc_right (by linarith))
+  have hNonnegBar' : ∀ u ∈ Icc 0 (4 * δ₂), 0 ≤ κBar u :=
+    fun u hu ↦ hNonnegBar u ⟨hu.1, hu.2.trans (by linarith)⟩
+  have hPosBar' : ∀ u ∈ Ioo 0 (4 * δ₂), 0 < κBar u :=
+    fun u hu ↦ hPosBar u ⟨hu.1, hu.2.trans_le (by linarith)⟩
+  have hMonoBar' : MonotoneOn (weakAverageFn a κBar) (Ioc 0 (4 * δ₂)) :=
+    hMonoBar.mono (Ioc_subset_Ioc_right (by linarith))
+  have hBudLe : ∀ r : ℝ, 0 < r → r ≤ min δ δBar →
+      crossRayIntegral κBar r r + (∫ u in (0 : ℝ)..(2 * r), κ₀ u) ≤
+        crossRayIntegral κ r r + (∫ u in (0 : ℝ)..(2 * r), κ₀ u) := fun r hr₀ hr_le ↦ by
+    have hcr := crossRayIntegral_le_of_pointwise_le hr₀.le (by linarith) hIntBar hInt hBar_le
+    linarith
+  have hBudLt : ∀ r : ℝ, 0 < r → r ≤ min δ δBar → (∀ u ∈ Ioo 0 (4 * r), κBar u < κ u) →
+      crossRayIntegral κBar r r + (∫ u in (0 : ℝ)..(2 * r), κ₀ u) <
+        crossRayIntegral κ r r + (∫ u in (0 : ℝ)..(2 * r), κ₀ u) := fun r hr₀ hr_le hlt ↦ by
+    have hcr := crossRayIntegral_lt_of_pointwise_lt hr₀ (by linarith) hIntBar hInt hlt
+    linarith
+  refine ⟨hSub_int, hBudLe, hBudLt, fun x₀ hx₀ ↦ ?_⟩
+  obtain ⟨hq₁, hC₂, hC₃, hMem, _, hGeom, hTendsto⟩ :=
+    theorem_5_1_linear_repaired hδ₂ hRoot (fun x hx ↦ hDiff x (hSub_δ hx)) (hCont.mono hSub_δ)
+      hInv (hLip₀.mono hδ₂_le_δ) (hLipRayBar.mono hδ₂_le) (hLipCrossBar.mono hδ₂_le)
+      hInt₀' hNonneg₀' hIntBar' hNonnegBar' hPosBar' hRadiusBar hx₀
+  obtain ⟨_, hFinite, _, _, _, hOrd, hContract⟩ :=
+    theorem_5_1_order_repaired hδ₂ ha₀ ha₁ hRoot (fun x hx ↦ hDiff x (hSub_δ hx))
+      (hCont.mono hSub_δ) hInv (hLip₀.mono hδ₂_le_δ) (hLipRayBar.mono hδ₂_le)
+      (hLipCrossBar.mono hδ₂_le) hInt₀' hNonneg₀' hIntBar' hNonnegBar' hPosBar'
+      hMonoBar' hRadiusBar hx₀
+  exact ⟨hq₁, hC₂, hC₃, hMem, hGeom, hFinite, hOrd, hContract, hTendsto⟩
+
+/-- Constant-Lipschitz specialization of `remark_5_4_b` on
+$\widetilde{B} = B(x^*, \min(\delta, \frac{1}{2\kappa_0}))$:
 replacing a global Lipschitz constant $\kappa$ by a strictly smaller constant
 $\overline{\kappa} < \kappa$ on $\widetilde{B}$ enlarges both the repaired three-step convergence
 radius $\delta_2 = \frac{1}{2\kappa_0 + 3\overline{\kappa}} > \frac{1}{2\kappa_0 + 3\kappa}$ and
 the classical Newton radius
 $\frac{1}{2\kappa_0 + \overline{\kappa}} > \frac{1}{2\kappa_0 + \kappa}$, establishing fifth-order
 local convergence throughout $B(x^*, \delta_2)$. -/
-theorem remark_5_4_b [CompleteSpace X] [CompleteSpace Y]
+theorem remark_5_4_b_const [CompleteSpace X] [CompleteSpace Y]
     {G : X → Y} {xStar : X} {δ δ₂ κ₀ κ κBar : ℝ}
     (hκ₀ : 0 < κ₀) (hκBar : 0 < κBar) (hκBar_lt : κBar < κ)
     (hδ₂_eq : δ₂ = 1 / (2 * κ₀ + 3 * κBar))
@@ -624,20 +845,33 @@ theorem remark_5_4_b [CompleteSpace X] [CompleteSpace Y]
     exact one_div_lt_one_div_of_lt (by positivity) (by linarith)
   have h3 : 1 / (2 * κ₀ + κ) < 1 / (2 * κ₀ + κBar) :=
     one_div_lt_one_div_of_lt (by positivity) (by linarith)
+  have hδ₂_pos : 0 < δ₂ := by rw [hδ₂_eq]; positivity
+  have hδ_pos : 0 < δ := hδ₂_pos.trans_le hδ₂_le
+  have hδBar_pos : 0 < 1 / (2 * κ₀) := by positivity
   have hδ₂_le_min : δ₂ ≤ min δ (1 / (2 * κ₀)) := le_min hδ₂_le h2.le
   have hSub_δ : Metric.ball xStar δ₂ ⊆ Metric.ball xStar δ := Metric.ball_subset_ball hδ₂_le
   have hSub_min : Metric.ball xStar δ₂ ⊆ Metric.ball xStar (min δ (1 / (2 * κ₀))) :=
     Metric.ball_subset_ball hδ₂_le_min
-  have hCenter₂ : IsCenterLipschitz G xStar δ₂ κ₀ := by
-    rw [isCenterLipschitz_iff]
-    exact fun x hx ↦ (isCenterLipschitz_iff.mp hCenter) x (hSub_δ hx)
-  have hLip₂ : IsPairwiseLipschitz G xStar δ₂ κBar := by
-    rw [isPairwiseLipschitz_iff]
-    exact fun x hx y hy ↦ (isPairwiseLipschitz_iff.mp hLipBar) x (hSub_min hx) y (hSub_min hy)
-  obtain ⟨hδ₂_pos, _, hConv⟩ := corollary_4_1_repaired hκBar hκ₀.le hδ₂_eq hRoot
+  have hCenter₂ : IsCenterLipschitz G xStar δ₂ κ₀ := hCenter.mono hδ₂_le
+  have hLip₂ : IsPairwiseLipschitz G xStar δ₂ κBar := hLipBar.mono hδ₂_le_min
+  have hBudget : crossRayIntegral (fun _ ↦ κBar) δ₂ δ₂ +
+      (∫ _ in (0 : ℝ)..(2 * δ₂), κ₀) ≤ 1 := by
+    rw [crossRayIntegral_const, intervalIntegral.integral_const, sub_zero, smul_eq_mul, hδ₂_eq]
+    have hden : 2 * κ₀ + 3 * κBar ≠ 0 := by positivity
+    field_simp [hden]
+    linarith
+  have hMonoBar : MonotoneOn (weakAverageFn 1 (fun _ ↦ κBar)) (Ioc 0 (4 * min δ (1 / (2 * κ₀)))) :=
+    fun u _ v _ _ ↦ by simp [weakAverageFn_def]
+  have hGen := remark_5_4_b hδ_pos hδBar_pos hδ₂_pos hδ₂_le_min zero_le_one le_rfl hRoot hDiff
+    hCont hInv hCenter.isAverageCenterLipschitz hLipBar.isRayAverageLipschitz
+    (hLipBar.isCrossRayAverageLipschitz hκBar.le) intervalIntegrable_const
+    (fun _ _ ↦ hκ₀.le) intervalIntegrable_const (fun _ _ ↦ hκBar.le)
+    (fun _ _ ↦ hκBar) hMonoBar intervalIntegrable_const (fun _ _ ↦ hκBar_lt.le) hBudget
+  obtain ⟨_, _, hConv⟩ := corollary_4_1_repaired hκBar hκ₀.le hδ₂_eq hRoot
     (fun x hx ↦ hDiff x (hSub_δ hx)) (hCont.mono hSub_δ) hInv hLip₂ hCenter₂
   refine ⟨h1, h2, h3, hδ₂_pos, fun x₀ hx₀ ↦ ?_⟩
-  obtain ⟨_, _, _, hMem, _, _, _, hE, hT⟩ := hConv x₀ hx₀
+  obtain ⟨_, _, _, _, _, _, _, _, hT⟩ := hGen.2.2.2 x₀ hx₀
+  obtain ⟨_, _, _, hMem, _, _, _, _, hE, _⟩ := hConv x₀ hx₀
   exact ⟨hMem, hE, hT⟩
 
 end SpecialKappaCorollaries

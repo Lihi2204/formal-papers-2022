@@ -27,7 +27,7 @@ This module formalizes the full nonlinear and constant-$(A, B)$ Hamiltonian vect
 Poisson-bracket involution of $(s, j, A, B, H)$, commuting $4 \times 4$ generator decomposition
 $C = C_A + C_B$, trigonometric matrix-exponential propagator factorization, and exact closed-form
 integration of Hamilton's equations for the $\sqrt{T\overline{T}}$-deformed two-dimensional
-oscillator (`arXiv:2209.06296v1`) under standard Lean axioms.
+oscillator (`arXiv:2209.06296v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,16 +44,16 @@ oscillator (`arXiv:2209.06296v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3 (`2209.06296v1.tex:335-445`): Hamilton equations, involution of $(s, j, A, B, H)$,
+* Section 3 (`2209.06296v2.tex:335-445`): Hamilton equations, involution of $(s, j, A, B, H)$,
   commuting $4 \times 4$ decomposition $C = C_A + C_B$, propagator factorization
   $D = D_A D_B = D_B D_A$, and closed-form coupled-oscillator solutions.
-* Section 4 & Appendix B (`2209.06296v1.tex:453-465, 947-953`): equivalence with the
+* Section 4 & Appendix B (`2209.06296v2.tex:453-465, 947-953`): equivalence with the
   constant-$(A, B)$ quadratic Hamiltonian
   system.
 
 ## Formalization notes
 
-* In `2209.06296v1.tex:397`, $\dot{z}^a = D^{ab} z_0^b$ with $D = e^{Ct}$ has an extraneous
+* In `2209.06296v2.tex:397`, $\dot{z}^a = D^{ab} z_0^b$ with $D = e^{Ct}$ has an extraneous
   time-derivative dot on the left-hand side; $z(t) = D(t) z_0$ satisfies $\dot{z}(t) = C z(t) =
   (C D(t)) z_0$ (`hasDerivAt_hamPropD_mulVec`; see `Papers/arxiv_2209_06296/README.md`).
 -/

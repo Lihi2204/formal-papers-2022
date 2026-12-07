@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,9 +17,9 @@ import Mathlib.Probability.UniformOn
 # Heteroskedastic Counterexamples for SVR Estimation (Erratum 4)
 
 Formalizes the finite-support heteroskedastic counterexamples to the unconditioned statements of
-Property 4.1 (`\label{svr estimation eq}`, Eqs. `(4.15)–(4.17)`) and Lemma 4.7 (`\label{lemma}`,
-Eqs. `(4.19)–(4.20)`) in Section 4.3 of Anton Malandii and Stan Uryasev, *Support Vector Regression:
-Risk Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Lean axioms.
+Property 4.1 (Eqs. `(4.15)–(4.17)`) and Lemma 4.7 (Eqs. `(4.19)–(4.20)`) in Section 4.3 of
+Anton Malandii and Stan Uryasev, *Support Vector Regression: Risk Quadrangle Framework*
+(`arXiv:2212.09178v6`), under standard Lean axioms.
 
 ## Main declarations
 

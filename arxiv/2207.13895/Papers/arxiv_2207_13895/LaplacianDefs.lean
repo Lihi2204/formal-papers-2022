@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xue Gong, Desmond J. Higham, Konstantinos
-   Zygalakis, "Generative Hypergraph Models and Spectral Embedding", arXiv:2207.13895 (v1),
+   Zygalakis, "Generative Hypergraph Models and Spectral Embedding", arXiv:2207.13895 (v2),
    https://arxiv.org/abs/2207.13895. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Algebra.Order.Star.Real
 # Order Adjacency, Hypergraph Laplacians, and Spectral Connectedness
 
 Matrix, Laplacian, and spectral-connectedness definitions and properties from Sections 2–3 of
-Gong, Higham, and Zygalakis (`arXiv:2207.13895v1`) on canonical Mathlib `Hypergraph V` carriers:
+Gong, Higham, and Zygalakis (`arXiv:2207.13895v2`) on canonical Mathlib `Hypergraph V` carriers:
 `t`-th order adjacency matrices `W^{[t]}`, degree matrices `D^{[t]}`, order Laplacians `L^{[t]}`,
 the weighted hypergraph Laplacian `L = ∑_{t=2}^T c_t L^{[t]}`, the binarized connectivity graph,
 and Assumption 3.1 (`SpectralConnectedAssump`).

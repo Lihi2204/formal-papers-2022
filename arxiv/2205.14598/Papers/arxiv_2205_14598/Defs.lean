@@ -20,26 +20,26 @@ public import PaperLib.Optimization.Control.DifferentialFlatness
 Core mathematical objects, scheduling constraint predicates, conservative ramping relations, and
 flatness and operating-strategy pullback operators for Baader, Althaus, Bardow, and Dahmen,
 *Demand Response for Flat Nonlinear MIMO Processes using Dynamic Ramping Constraints*
-(`arXiv:2205.14598v1`), proved under standard Lean axioms.
+(`arXiv:2205.14598v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
 - **Simultaneous scheduling problem `(P)` (`ms.tex` Section 2, `(Pa)`–`(Ph)`, `(DRCa)`–`(DRCd)`)**:
-  `Papers.«arxiv-2205.14598».EnergyConverter`, `Papers.«arxiv-2205.14598».SchedulingProblem`,
-  `Papers.«arxiv-2205.14598».SchedulingTrajectory`, `Papers.«arxiv-2205.14598».IsStaticRamping`,
-  `Papers.«arxiv-2205.14598».IsDynamicRamping`, `Papers.«arxiv-2205.14598».IsProcessDemand`,
-  `Papers.«arxiv-2205.14598».IsProductStorage`, `Papers.«arxiv-2205.14598».IsEnergyCost`,
-  `Papers.«arxiv-2205.14598».IsUnitOperating`, `Papers.«arxiv-2205.14598».IsEnergyBalanced`,
-  `Papers.«arxiv-2205.14598».IsTrajectoryBounded`, `Papers.«arxiv-2205.14598».IsSchedulingFeasible`,
-  `Papers.«arxiv-2205.14598».IsConservativeBound`, `Papers.«arxiv-2205.14598».IsBoundFeasible`,
-  `Papers.«arxiv-2205.14598».rampingCoverage`.
+  `Papers.arxiv_2205_14598.EnergyConverter`, `Papers.arxiv_2205_14598.SchedulingProblem`,
+  `Papers.arxiv_2205_14598.SchedulingTrajectory`, `Papers.arxiv_2205_14598.IsStaticRamping`,
+  `Papers.arxiv_2205_14598.IsDynamicRamping`, `Papers.arxiv_2205_14598.IsProcessDemand`,
+  `Papers.arxiv_2205_14598.IsProductStorage`, `Papers.arxiv_2205_14598.IsEnergyCost`,
+  `Papers.arxiv_2205_14598.IsUnitOperating`, `Papers.arxiv_2205_14598.IsEnergyBalanced`,
+  `Papers.arxiv_2205_14598.IsTrajectoryBounded`, `Papers.arxiv_2205_14598.IsSchedulingFeasible`,
+  `Papers.arxiv_2205_14598.IsConservativeBound`, `Papers.arxiv_2205_14598.IsBoundFeasible`,
+  `Papers.arxiv_2205_14598.rampingCoverage`.
 - **Flat MIMO processes & operating-strategy reduction (`ms.tex` Section 3, `(4)`–`(8)`)**:
-  `Papers.«arxiv-2205.14598».IsForwardFlatMapOn`, `Papers.«arxiv-2205.14598».IsFlatMIMOProcessOn`,
-  `Papers.«arxiv-2205.14598».transformedStateVec`, `Papers.«arxiv-2205.14598».rampingStateVec`,
-  `Papers.«arxiv-2205.14598».rampingStateDeriv`, `Papers.«arxiv-2205.14598».IsNominalStrategy`,
-  `Papers.«arxiv-2205.14598».operatingStrategyStateJet`,
-  `Papers.«arxiv-2205.14598».operatingStrategyJet`, `Papers.«arxiv-2205.14598».reducedStateMap`,
-  `Papers.«arxiv-2205.14598».reducedInputMap`, `Papers.«arxiv-2205.14598».drcFeasibleStateSet`.
+  `Papers.arxiv_2205_14598.IsForwardFlatMapOn`, `Papers.arxiv_2205_14598.IsFlatMIMOProcessOn`,
+  `Papers.arxiv_2205_14598.transformedStateVec`, `Papers.arxiv_2205_14598.rampingStateVec`,
+  `Papers.arxiv_2205_14598.rampingStateDeriv`, `Papers.arxiv_2205_14598.IsNominalStrategy`,
+  `Papers.arxiv_2205_14598.operatingStrategyStateJet`,
+  `Papers.arxiv_2205_14598.operatingStrategyJet`, `Papers.arxiv_2205_14598.reducedStateMap`,
+  `Papers.arxiv_2205_14598.reducedInputMap`, `Papers.arxiv_2205_14598.drcFeasibleStateSet`.
 
 ## Source correspondence
 
@@ -378,8 +378,8 @@ theorem isSchedulingFeasible_def {nE nC : ℕ} (P : SchedulingProblem nE nC)
         IsProductStorage P.ρNom traj.ρ traj.S P.horizon ∧
         IsEnergyCost P.units P.price traj.qIn traj.deltaP traj.phi P.horizon ∧
         IsUnitOperating P.units traj.qIn traj.qOut traj.zOn P.horizon ∧
-        IsEnergyBalanced P.units P.inflexDem traj.qDemProc traj.deltaP traj.qOut P.horizon) := by
-  rfl
+        IsEnergyBalanced P.units P.inflexDem traj.qDemProc
+          traj.deltaP traj.qOut P.horizon) := by rfl
 
 @[simp, grind =]
 theorem isSchedulingFeasible_iff {nE nC : ℕ} {P : SchedulingProblem nE nC}

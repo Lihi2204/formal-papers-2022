@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Krzysztof Burnecki,
    Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin, "Fractional Brownian motion with
    random Hurst exponent: accelerating diffusion and persistence transitions", arXiv:2206.03818
-   (v1), https://arxiv.org/abs/2206.03818v1, DOI: https://doi.org/10.1063/5.0101913. Original
+   (v1), https://arxiv.org/abs/2206.03818v2, DOI: https://doi.org/10.1063/5.0101913. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,14 +41,14 @@ with shape parameters `α > 0` and `β > 0`, under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
+Compiled source `Chaos_text.tex` (`arXiv:2206.03818v2`):
 * Appendix D (`\label{app22}`, ll. 962–985): Short-lag (`τ → 0+`, ll. 965–973), large-step
   (`Δ → ∞`, ll. 975–978), and three-term long-lag (`τ → ∞`, ll. 982–984)
   ACVF asymptotics on `[H₁, H₂]`.
 
 ## Formalization notes
 
-In `Chaos_text.tex` (`arXiv:2206.03818v1`), two Appendix D asymptotic prefactors differ from the
+In `Chaos_text.tex` (`arXiv:2206.03818v2`), two Appendix D asymptotic prefactors differ from the
 exact Taylor and Kummer expansions:
 1. Appendix D (l. 976) prints `Γ(β)` instead of `Γ(α)` in the denominator of the large-step
    (`Δ ≫ τ ≫ 1`) ACVF asymptotic on `[H₁, H₂]`.

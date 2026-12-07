@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yubo Zhuang, Xiaohui Chen, Yun Yang,
    "Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data",
-   arXiv:2209.15097 (v1), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022 the
+   arXiv:2209.15097 (v2), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), without
    warranties (https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: translated and
    formalized in Lean 4; no author endorsement implied. See README.md. -/
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Matrix.PosDef
 
 Mathematical model, profile likelihood, convex semidefinite relaxations, EM evidence lower bound,
 and Burer–Monteiro factorization for *Likelihood Adjusted Semidefinite Programs for Clustering
-Heterogeneous Data* (Yubo Zhuang, Xiaohui Chen, Yun Yang, `arXiv:2209.15097v1`), formalized in Lean
+Heterogeneous Data* (Yubo Zhuang, Xiaohui Chen, Yun Yang, `arXiv:2209.15097v2`), formalized in Lean
 with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - Sec. 2 (`\label{sec:likelihood_model}`, `\label{eqn:gmm}`, `\label{eqn:profile_loglik}`):
   `IsLabelPartition`, `mahalanobisInner`, `sampleMean`, `gmmLogLik`, `profileLogLik`,

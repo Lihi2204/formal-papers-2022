@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ting-Chun Lin, Isaac H. Kim, Min-Hsiu
    Hsieh, "A new operator extension of strong subadditivity of quantum entropy",
-   arXiv:2211.13372 (v1), https://arxiv.org/abs/2211.13372, DOI:
+   arXiv:2211.13372 (v3), https://arxiv.org/abs/2211.13372, DOI:
    https://doi.org/10.1007/s11005-023-01688-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ This module formalizes the concrete bipartite and four-party subsystem von Neuma
 $\mathcal{A}_1$ and $\mathcal{A}_2$, their unitary transport properties, and the finite-dimensional
 dimension constraints and $\dim \mathcal{H}_B \ge 2$ no-go theorem in Section 3 (`\label{sec:qft}`,
 lines 307–314 and 327) of Lin, Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023),
-`arXiv:2211.13372v1`):
+`arXiv:2211.13372v3`):
 
 1. **Bipartite right-factor von Neumann algebras and unitary transport**:
    For finite index types `m` and `n`, we construct `rightFactorVonNeumannAlgebra m n`, representing
@@ -60,7 +60,7 @@ lines 307–314 and 327) of Lin, Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (20
 
 ## Source correspondence
 
-- `main_arxiv3.tex` (`arXiv:2211.13372v1`,
+- `main_arxiv3.tex` (`arXiv:2211.13372v3`,
   lines 307–314, 327):
   - Subsystem algebras $\mathcal{A}_1, \mathcal{A}_2$ (lines 308–314):
     `rightFactorVonNeumannAlgebra`, `subalgebraBCD`, `subalgebraCD`,

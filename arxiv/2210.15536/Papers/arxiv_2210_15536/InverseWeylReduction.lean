@@ -28,10 +28,10 @@ carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sou
 
 From the central-vertex continuity relations of `IsWeylMatrixAt G ρ W` and the edge NSBF
 representations of $\varphi_i(\rho, L_i)$ and $S_j(\rho, L_j)$, the inverse problem for each row
-$i$ reduces to infinite-series equations `\eqref{type1}` and `\eqref{type2}`. Truncating at order
-$N$ yields linear algebraic systems at `Fin m` sample points using either only `\eqref{type1}`
+$i$ reduces to infinite-series equations (6.2) and (6.3). Truncating at order
+$N$ yields linear algebraic systems at `Fin m` sample points using either only (6.2)
 ($M_k = 0$, $3(N+1)$ unknowns) or any subset $J \subseteq \text{type2IndexSet } i$ of
-`\eqref{type2}` equations ($0 \le M_k \le M - 2$, $(M+1)(N+1)$ unknowns), together with explicit
+(6.3) equations ($0 \le M_k \le M - 2$, $(M+1)(N+1)$ unknowns), together with explicit
 residual bounds, convergence as $N \to \infty$, and equation/unknown count thresholds.
 
 ## Main declarations
@@ -41,7 +41,7 @@ residual bounds, convergence as $N \to \infty$, and equation/unknown count thres
   cyclic edge indexing and type-2 equation index set.
 * `Papers.arxiv_2210_15536.hasSum_weyl_type1`, `Papers.arxiv_2210_15536.tsum_weyl_type1`,
   `Papers.arxiv_2210_15536.hasSum_weyl_type2`, `Papers.arxiv_2210_15536.tsum_weyl_type2`:
-  exact infinite-series equations `\eqref{type1}` and `\eqref{type2}`.
+  exact infinite-series equations (6.2) and (6.3).
 * `Papers.arxiv_2210_15536.type1SystemEval`, `Papers.arxiv_2210_15536.type1SystemRhs`,
   `Papers.arxiv_2210_15536.type1Matrix`, `Papers.arxiv_2210_15536.type1Rhs`,
   `Papers.arxiv_2210_15536.type1TrueVec`,
@@ -52,8 +52,12 @@ residual bounds, convergence as $N \to \infty$, and equation/unknown count thres
   `Papers.arxiv_2210_15536.subsetSystemMatrix`, `Papers.arxiv_2210_15536.subsetSystemRhs`,
   `Papers.arxiv_2210_15536.fullSystemTrueVec`,
   `Papers.arxiv_2210_15536.subsetSystem_mulVec_trueVec_sub_rhs_norm_le`,
-  `Papers.arxiv_2210_15536.tendsto_subsetSystem_residual_zero`: general $0 \le M_k \le M - 2$
-  systems, residual bounds, and grid/strip convergence.
+  `Papers.arxiv_2210_15536.tendsto_subsetSystem_residual_zero`,
+  `Papers.arxiv_2210_15536.tendstoUniformlyOn_strip_type1_normalized_residual_zero`,
+  `Papers.arxiv_2210_15536.tendstoUniformlyOn_strip_type2_residual_zero`,
+  `Papers.arxiv_2210_15536.tendstoUniformlyOn_strip_type2_normalized_residual_zero`,
+  `Papers.arxiv_2210_15536.tendstoUniformlyOn_bounded_strip_type1_residual_zero`:
+  general $0 \le M_k \le M - 2$ systems, residual bounds, and grid/strip convergence.
 * `Papers.arxiv_2210_15536.card_type1Unknowns`,
   `Papers.arxiv_2210_15536.card_fullSystemUnknowns`,
   `Papers.arxiv_2210_15536.card_subsetSystemRows`,
@@ -65,11 +69,17 @@ residual bounds, convergence as $N \to \infty$, and equation/unknown count thres
 ## Source correspondence
 
 * `Weyl3.tex` (`\subsection{Calculation of coefficients ...}`,
-  `\eqref{type1}`, `\eqref{type2}`): all definitions and theorems in this module.
+  Eqs. (6.2)–(6.3)): all definitions and theorems in this module.
 
 ## Formalization Notes
 
-None.
+* The uniform-convergence residual lemmas `tendstoUniformlyOn_strip_type1_normalized_residual_zero`,
+  `tendstoUniformlyOn_strip_type2_residual_zero`,
+  `tendstoUniformlyOn_strip_type2_normalized_residual_zero`, and
+  `tendstoUniformlyOn_bounded_strip_type1_residual_zero` quantify over arbitrary subsets $S$ of the
+  strip or bounded rectangle where `IsWeylMatrixAt G ρ (W ρ)` holds (avoiding the real Dirichlet
+  eigenvalues of $G$ where $\mathbf{M}(\rho^2)$ has singularities); unconditional non-real strip
+  and compact non-real instantiations for `weylMatrix G` are proved in `InverseProblem.lean`.
 -/
 
 public section
@@ -164,7 +174,7 @@ theorem card_type2IndexSet {M : ℕ} (hM : 2 ≤ M) (i : Fin M) :
     Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
   omega
 
-/-! ### Exact infinite-series equations `\eqref{type1}` and `\eqref{type2}` -/
+/-! ### Exact infinite-series equations (6.2) and (6.3) -/
 
 private lemma end_mem_Icc {M : ℕ} (G : StarGraphData M) (i : Fin M) : G.L i ∈ Icc 0 (G.L i) :=
   ⟨(G.hL i).le, le_rfl⟩
@@ -195,7 +205,7 @@ theorem tsum_mul_edgeSin_nsbf {M : ℕ} (G : StarGraphData M) (i : Fin M) (ρ : 
       sphericalBesselJ (2 * n + 1) (ρ * x) := by
   rw [(hasSum_mul_edgeSin_nsbf G i ρ hx).tsum_eq]; ring
 
-/-- Exact `HasSum` form of the type-1 infinite-series equation `\eqref{type1}`. -/
+/-- Exact `HasSum` form of the type-1 infinite-series equation (6.2). -/
 theorem hasSum_weyl_type1 {M : ℕ} {G : StarGraphData M} {ρ : ℂ} {W : Matrix (Fin M) (Fin M) ℂ}
     (hW : IsWeylMatrixAt G ρ W) (hM : 2 ≤ M) (i : Fin M) :
     HasSum (fun n : ℕ ↦
@@ -222,7 +232,7 @@ theorem hasSum_weyl_type1 {M : ℕ} {G : StarGraphData M} {ρ : ℂ} {W : Matrix
           W i i * sin (ρ * G.L i) := by linear_combination ρ * hcont
   rwa [htarget] at hcomb
 
-/-- Exact `tsum` form of the type-1 infinite-series equation `\eqref{type1}`. -/
+/-- Exact `tsum` form of the type-1 infinite-series equation (6.2). -/
 theorem tsum_weyl_type1 {M : ℕ} {G : StarGraphData M} {ρ : ℂ} {W : Matrix (Fin M) (Fin M) ℂ}
     (hW : IsWeylMatrixAt G ρ W) (hM : 2 ≤ M) (i : Fin M) :
     ρ * (∑' n : ℕ, (-1 : ℂ) ^ n * (edgePhiCoeff G i n (G.L i) : ℂ) *
@@ -249,7 +259,7 @@ private lemma weyl_type2_continuity {M : ℕ} {G : StarGraphData M} {ρ : ℂ}
   (hW1 i j (ne_of_mem_type2IndexSet hj)).symm.trans
     (hW1 i (cycSucc j) (cycSucc_ne_of_mem_type2IndexSet hj))
 
-/-- Exact `HasSum` form of the type-2 infinite-series equation `\eqref{type2}` for
+/-- Exact `HasSum` form of the type-2 infinite-series equation (6.3) for
 `j ∈ type2IndexSet i`. -/
 theorem hasSum_weyl_type2 {M : ℕ} {G : StarGraphData M} {ρ : ℂ} {W : Matrix (Fin M) (Fin M) ℂ}
     (hW : IsWeylMatrixAt G ρ W) {i j : Fin M} (hj : j ∈ type2IndexSet i) :
@@ -272,7 +282,7 @@ theorem hasSum_weyl_type2 {M : ℕ} {G : StarGraphData M} {ρ : ℂ} {W : Matrix
     linear_combination ρ * hcont
   rwa [htarget] at hcomb
 
-/-- Exact `tsum` form of the type-2 infinite-series equation `\eqref{type2}` for
+/-- Exact `tsum` form of the type-2 infinite-series equation (6.3) for
 `j ∈ type2IndexSet i`. -/
 theorem tsum_weyl_type2 {M : ℕ} {G : StarGraphData M} {ρ : ℂ} {W : Matrix (Fin M) (Fin M) ℂ}
     (hW : IsWeylMatrixAt G ρ W) {i j : Fin M} (hj : j ∈ type2IndexSet i) :
@@ -289,7 +299,7 @@ theorem tsum_weyl_type2 {M : ℕ} {G : StarGraphData M} {ρ : ℂ} {W : Matrix (
 
 /-! ### Truncated type-1 and type-2 evaluation operators -/
 
-/-- Left-hand side of the truncated type-1 equation `\eqref{type1}` at spectral parameter $\rho$
+/-- Left-hand side of the truncated type-1 equation (6.2) at spectral parameter $\rho$
 and truncation order $N$ for candidate coefficients `(g, s₁, s₂)`. -/
 def type1SystemEval {M : ℕ} (G : StarGraphData M) (W : Matrix (Fin M) (Fin M) ℂ) (ρ : ℂ) (N : ℕ)
     (i : Fin M) (g s₁ s₂ : Fin (N + 1) → ℂ) : ℂ :=
@@ -319,7 +329,7 @@ theorem type1SystemEval_def {M : ℕ} (G : StarGraphData M) (W : Matrix (Fin M) 
         W i (cycSucc i) * ∑ n : Fin (N + 1), (-1 : ℂ) ^ (n : ℕ) * s₂ n *
           sphericalBesselJ (2 * (n : ℕ) + 1) (ρ * G.L (cycSucc i)) := by rfl
 
-/-- Right-hand side of the type-1 equation `\eqref{type1}` at spectral parameter $\rho$. -/
+/-- Right-hand side of the type-1 equation (6.2) at spectral parameter $\rho$. -/
 def type1SystemRhs {M : ℕ} (G : StarGraphData M) (W : Matrix (Fin M) (Fin M) ℂ) (ρ : ℂ)
     (i : Fin M) : ℂ :=
   W i (cycSucc i) * sin (ρ * G.L (cycSucc i)) - ρ * cos (ρ * G.L i) - W i i * sin (ρ * G.L i)
@@ -336,7 +346,7 @@ theorem type1SystemRhs_def {M : ℕ} (G : StarGraphData M) (W : Matrix (Fin M) (
       W i (cycSucc i) * sin (ρ * G.L (cycSucc i)) - ρ * cos (ρ * G.L i) -
         W i i * sin (ρ * G.L i) := by rfl
 
-/-- Left-hand side of the truncated type-2 equation `\eqref{type2}` at spectral parameter $\rho$,
+/-- Left-hand side of the truncated type-2 equation (6.3) at spectral parameter $\rho$,
 edge row $i$, equation index $j$, and truncation order $N$. -/
 def type2SystemEval {M : ℕ} (G : StarGraphData M) (W : Matrix (Fin M) (Fin M) ℂ) (ρ : ℂ) (N : ℕ)
     (i j : Fin M) (s : Fin M → Fin (N + 1) → ℂ) : ℂ :=
@@ -361,7 +371,7 @@ theorem type2SystemEval_def {M : ℕ} (G : StarGraphData M) (W : Matrix (Fin M) 
         W i (cycSucc j) * ∑ n : Fin (N + 1), (-1 : ℂ) ^ (n : ℕ) * s (cycSucc j) n *
           sphericalBesselJ (2 * (n : ℕ) + 1) (ρ * G.L (cycSucc j)) := by rfl
 
-/-- Right-hand side of the type-2 equation `\eqref{type2}` at spectral parameter $\rho$. -/
+/-- Right-hand side of the type-2 equation (6.3) at spectral parameter $\rho$. -/
 def type2SystemRhs {M : ℕ} (G : StarGraphData M) (W : Matrix (Fin M) (Fin M) ℂ) (ρ : ℂ)
     (i j : Fin M) : ℂ :=
   W i (cycSucc j) * sin (ρ * G.L (cycSucc j)) - W i j * sin (ρ * G.L j)
@@ -677,7 +687,7 @@ theorem type1Matrix_def {M m : ℕ} (G : StarGraphData M) (ρs : Fin m → ℂ)
           W k i i * ((-1 : ℂ) ^ (n : ℕ) * sphericalBesselJ (2 * (n : ℕ) + 1) (ρs k * G.L i))
       | Sum.inr (Sum.inr n) => -W k i (cycSucc i) *
           ((-1 : ℂ) ^ (n : ℕ) * sphericalBesselJ (2 * (n : ℕ) + 1) (ρs k * G.L (cycSucc i))) := by
-  rfl
+  have _ := G.L; rfl
 
 @[simp] theorem type1Matrix_apply {M m : ℕ} (G : StarGraphData M) (ρs : Fin m → ℂ)
     (W : Fin m → Matrix (Fin M) (Fin M) ℂ) (N : ℕ) (i : Fin M) (k : Fin m)
@@ -688,7 +698,7 @@ theorem type1Matrix_def {M m : ℕ} (G : StarGraphData M) (ρs : Fin m → ℂ)
           W k i i * ((-1 : ℂ) ^ (n : ℕ) * sphericalBesselJ (2 * (n : ℕ) + 1) (ρs k * G.L i))
       | Sum.inr (Sum.inr n) => -W k i (cycSucc i) *
           ((-1 : ℂ) ^ (n : ℕ) * sphericalBesselJ (2 * (n : ℕ) + 1) (ρs k * G.L (cycSucc i))) := by
-  rfl
+  have _ := G.L; rfl
 
 /-- Right-hand side vector of the truncated type-1-only linear algebraic system. -/
 def type1Rhs {M m : ℕ} (G : StarGraphData M) (ρs : Fin m → ℂ)
@@ -711,15 +721,6 @@ def type1TrueVec {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
   | Sum.inr (Sum.inl n) => (edgeSinCoeff G i n (G.L i) : ℂ)
   | Sum.inr (Sum.inr n) => (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ)
 
-theorem type1TrueVec_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
-    type1TrueVec G i N = fun col ↦ match col with
-      | Sum.inl n => (edgePhiCoeff G i n (G.L i) : ℂ)
-      | Sum.inr (Sum.inl n) => (edgeSinCoeff G i n (G.L i) : ℂ)
-      | Sum.inr (Sum.inr n) => (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ) := by
-  ext col; cases col with
-  | inl _ => rfl
-  | inr col' => cases col' <;> rfl
-
 @[simp] theorem type1TrueVec_inl {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (n : Fin (N + 1)) :
     type1TrueVec G i N (Sum.inl n) = (edgePhiCoeff G i n (G.L i) : ℂ) := by rfl
@@ -732,6 +733,15 @@ theorem type1TrueVec_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
     (n : Fin (N + 1)) :
     type1TrueVec G i N (Sum.inr (Sum.inr n)) =
       (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ) := by rfl
+
+theorem type1TrueVec_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
+    type1TrueVec G i N = fun col ↦ match col with
+      | Sum.inl n => (edgePhiCoeff G i n (G.L i) : ℂ)
+      | Sum.inr (Sum.inl n) => (edgeSinCoeff G i n (G.L i) : ℂ)
+      | Sum.inr (Sum.inr n) => (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ) := by
+  ext col; cases col with
+  | inl n => exact type1TrueVec_inl G i N n
+  | inr col' => cases col' <;> rfl
 
 /-- Action of `type1Matrix` on any candidate unknown vector `v`. -/
 theorem type1Matrix_mulVec_apply {M m : ℕ} (G : StarGraphData M) (ρs : Fin m → ℂ)
@@ -917,12 +927,6 @@ def fullSystemTrueVec {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
   | Sum.inl n => (edgePhiCoeff G i n (G.L i) : ℂ)
   | Sum.inr (j, n) => (edgeSinCoeff G j n (G.L j) : ℂ)
 
-theorem fullSystemTrueVec_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
-    fullSystemTrueVec G i N = fun col ↦ match col with
-      | Sum.inl n => (edgePhiCoeff G i n (G.L i) : ℂ)
-      | Sum.inr (j, n) => (edgeSinCoeff G j n (G.L j) : ℂ) := by
-  ext col; cases col <;> rfl
-
 @[simp] theorem fullSystemTrueVec_inl {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (n : Fin (N + 1)) :
     fullSystemTrueVec G i N (Sum.inl n) = (edgePhiCoeff G i n (G.L i) : ℂ) := by rfl
@@ -930,6 +934,14 @@ theorem fullSystemTrueVec_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : �
 @[simp] theorem fullSystemTrueVec_inr {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ)
     (j : Fin M) (n : Fin (N + 1)) :
     fullSystemTrueVec G i N (Sum.inr (j, n)) = (edgeSinCoeff G j n (G.L j) : ℂ) := by rfl
+
+theorem fullSystemTrueVec_def {M : ℕ} (G : StarGraphData M) (i : Fin M) (N : ℕ) :
+    fullSystemTrueVec G i N = fun col ↦ match col with
+      | Sum.inl n => (edgePhiCoeff G i n (G.L i) : ℂ)
+      | Sum.inr (j, n) => (edgeSinCoeff G j n (G.L j) : ℂ) := by
+  ext col; cases col with
+  | inl n => exact fullSystemTrueVec_inl G i N n
+  | inr jn => exact fullSystemTrueVec_inr G i N jn.1 jn.2
 
 private lemma sum_ite_edge {M : ℕ} (N : ℕ) (a : Fin M) (w : ℂ) (f : Fin (N + 1) → ℂ)
     (s : Fin M → Fin (N + 1) → ℂ) :
@@ -1170,11 +1182,13 @@ theorem tendstoUniformlyOn_strip_mul_edgeSinPartial {M : ℕ} (G : StarGraphData
   refine (h0 ε hε).mono fun N hN ρ hρ ↦ ?_
   simpa [Complex.dist_eq, norm_sub_rev] using hN ρ hρ
 
-/-- Uniform convergence on horizontal strips $|\mathrm{Im}\,\rho| \le B$ of the normalized type-1
-residual at the true NSBF coefficients. -/
+/-- Uniform convergence on any subset $S \subseteq \{z \in \mathbb{C} : |\mathrm{Im}\,z| \le B\}$
+(avoiding the real Dirichlet spectrum where $\mathbf{M}(\rho^2)$ has poles) of the normalized
+type-1 residual at the true NSBF coefficients. -/
 theorem tendstoUniformlyOn_strip_type1_normalized_residual_zero {M : ℕ} (G : StarGraphData M)
     (W : ℂ → Matrix (Fin M) (Fin M) ℂ) (hM : 2 ≤ M) (i : Fin M) (B : ℝ)
-    (hW : ∀ ρ ∈ {z : ℂ | |z.im| ≤ B}, IsWeylMatrixAt G ρ (W ρ)) :
+    {S : Set ℂ} (hS : S ⊆ {z : ℂ | |z.im| ≤ B})
+    (hW : ∀ ρ ∈ S, IsWeylMatrixAt G ρ (W ρ)) :
     TendstoUniformlyOn (fun N ρ ↦
         (((1 + ‖ρ‖ + ‖W ρ i i‖ + ‖W ρ i (cycSucc i)‖ : ℝ) : ℂ)⁻¹) *
           (type1SystemEval G (W ρ) ρ N i
@@ -1182,7 +1196,7 @@ theorem tendstoUniformlyOn_strip_type1_normalized_residual_zero {M : ℕ} (G : S
             (fun n ↦ (edgeSinCoeff G i n (G.L i) : ℂ))
             (fun n ↦ (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ)) -
           type1SystemRhs G (W ρ) ρ i))
-      (fun _ ↦ 0) atTop {ρ : ℂ | |ρ.im| ≤ B} := by
+      (fun _ ↦ 0) atTop S := by
   let bd : ℕ → ℝ := fun N ↦
     G.L i * legendreEvenTail N
         (fun u ↦ SturmLiouville.povznerLevitanKernel (G.q i) (G.L i) (G.L i * u)) *
@@ -1200,6 +1214,7 @@ theorem tendstoUniformlyOn_strip_type1_normalized_residual_zero {M : ℕ} (G : S
     (by simpa only [add_zero] using ((tendsto_strip_even_zero G i B).add
       (tendsto_strip_odd_zero G i B)).add (tendsto_strip_odd_zero G (cycSucc i) B))
     fun N ρ hρ ↦ ?_
+  have hBρ : |ρ.im| ≤ B := hS hρ
   let s : ℝ := 1 + ‖ρ‖ + ‖W ρ i i‖ + ‖W ρ i (cycSucc i)‖
   have hs_pos : 0 < s := by
     dsimp [s]
@@ -1215,9 +1230,9 @@ theorem tendstoUniformlyOn_strip_type1_normalized_residual_zero {M : ℕ} (G : S
         (fun n ↦ (edgeSinCoeff G i n (G.L i) : ℂ))
         (fun n ↦ (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ)) -
       type1SystemRhs G (W ρ) ρ i‖ ≤ s * bd N := by
-    have h1 := endPhi_term_le G i N hs1 hs_pos.le hρ
-    have h2 := endSin_term_le G i N hs2 hs_pos.le hρ
-    have h3 := endSin_term_le G (cycSucc i) N hs3 hs_pos.le hρ
+    have h1 := endPhi_term_le G i N hs1 hs_pos.le hBρ
+    have h2 := endSin_term_le G i N hs2 hs_pos.le hBρ
+    have h3 := endSin_term_le G (cycSucc i) N hs3 hs_pos.le hBρ
     have hpt := norm_type1SystemEval_true_sub_rhs_le (hW ρ hρ) hM N i
     dsimp [bd]
     linarith
@@ -1226,16 +1241,18 @@ theorem tendstoUniformlyOn_strip_type1_normalized_residual_zero {M : ℕ} (G : S
       ≤ s⁻¹ * (s * bd N) := mul_le_mul_of_nonneg_left hres_le (by positivity)
     _ = bd N := by field_simp [hs_pos.ne']
 
-/-- Uniform convergence on horizontal strips $|\mathrm{Im}\,\rho| \le B$ of the type-2 residual at
-the true NSBF coefficients whenever the Weyl matrix entries are bounded on the strip. -/
+/-- Uniform convergence on any subset $S \subseteq \{z \in \mathbb{C} : |\mathrm{Im}\,z| \le B\}$
+of the type-2 residual at the true NSBF coefficients whenever `W` satisfies `IsWeylMatrixAt` and has
+bounded entries on $S$. -/
 theorem tendstoUniformlyOn_strip_type2_residual_zero {M : ℕ} (G : StarGraphData M)
     (W : ℂ → Matrix (Fin M) (Fin M) ℂ) (i j : Fin M) (hj : j ∈ type2IndexSet i) (B CW : ℝ)
-    (hW : ∀ ρ ∈ {z : ℂ | |z.im| ≤ B}, IsWeylMatrixAt G ρ (W ρ))
-    (hCW : ∀ ρ ∈ {z : ℂ | |z.im| ≤ B}, ∀ r c : Fin M, ‖W ρ r c‖ ≤ CW) :
+    {S : Set ℂ} (hS : S ⊆ {z : ℂ | |z.im| ≤ B})
+    (hW : ∀ ρ ∈ S, IsWeylMatrixAt G ρ (W ρ))
+    (hCW : ∀ ρ ∈ S, ∀ r c : Fin M, ‖W ρ r c‖ ≤ CW) :
     TendstoUniformlyOn (fun N ρ ↦
         type2SystemEval G (W ρ) ρ N i j (fun k n ↦ (edgeSinCoeff G k n (G.L k) : ℂ)) -
           type2SystemRhs G (W ρ) ρ i j)
-      (fun _ ↦ 0) atTop {ρ : ℂ | |ρ.im| ≤ B} := by
+      (fun _ ↦ 0) atTop S := by
   let CW' : ℝ := max CW 0
   have hCW'0 : 0 ≤ CW' := le_max_right _ _
   refine tendstoUniformlyOn_strip_zero_of_bound
@@ -1244,26 +1261,73 @@ theorem tendstoUniformlyOn_strip_type2_residual_zero {M : ℕ} (G : StarGraphDat
     (by simpa only [add_zero, mul_zero] using ((tendsto_strip_odd_zero G j B).add
       (tendsto_strip_odd_zero G (cycSucc j) B)).const_mul CW')
     fun N ρ hρ ↦ ?_
+  have hBρ : |ρ.im| ≤ B := hS hρ
   have hpt := norm_type2SystemEval_true_sub_rhs_le (hW ρ hρ) N hj
-  have ha := endSin_term_le G j N ((hCW ρ hρ i j).trans (le_max_left _ _)) hCW'0 hρ
+  have ha := endSin_term_le G j N ((hCW ρ hρ i j).trans (le_max_left _ _)) hCW'0 hBρ
   have hb := endSin_term_le G (cycSucc j) N
-    ((hCW ρ hρ i (cycSucc j)).trans (le_max_left _ _)) hCW'0 hρ
+    ((hCW ρ hρ i (cycSucc j)).trans (le_max_left _ _)) hCW'0 hBρ
   linarith
 
-/-- Uniform convergence on bounded strip rectangles $\{ρ \in \mathbb{C} : |\mathrm{Im}\,\rho| \le B
-\land \|\rho\| \le R\}$ of the type-1 residual at the true NSBF coefficients whenever the Weyl
-matrix entries are bounded on the rectangle. -/
+/-- Uniform convergence on any subset $S \subseteq \{z \in \mathbb{C} : |\mathrm{Im}\,z| \le B\}$
+of the normalized type-2 residual at the true NSBF coefficients without assuming boundedness of `W`
+on $S$. -/
+theorem tendstoUniformlyOn_strip_type2_normalized_residual_zero {M : ℕ} (G : StarGraphData M)
+    (W : ℂ → Matrix (Fin M) (Fin M) ℂ) (i j : Fin M) (hj : j ∈ type2IndexSet i) (B : ℝ)
+    {S : Set ℂ} (hS : S ⊆ {z : ℂ | |z.im| ≤ B})
+    (hW : ∀ ρ ∈ S, IsWeylMatrixAt G ρ (W ρ)) :
+    TendstoUniformlyOn (fun N ρ ↦
+        (((1 + ‖W ρ i j‖ + ‖W ρ i (cycSucc j)‖ : ℝ) : ℂ)⁻¹) *
+          (type2SystemEval G (W ρ) ρ N i j (fun k n ↦ (edgeSinCoeff G k n (G.L k) : ℂ)) -
+            type2SystemRhs G (W ρ) ρ i j))
+      (fun _ ↦ 0) atTop S := by
+  let bd : ℕ → ℝ := fun N ↦
+    G.L j * legendreOddTail N
+        (fun u ↦ SturmLiouville.povznerLevitanKernel (G.q j) (G.L j) (G.L j * u)) *
+        Real.sqrt 2 * Real.cosh (B * G.L j) +
+      G.L (cycSucc j) * legendreOddTail N
+        (fun u ↦ SturmLiouville.povznerLevitanKernel (G.q (cycSucc j)) (G.L (cycSucc j))
+          (G.L (cycSucc j) * u)) *
+        Real.sqrt 2 * Real.cosh (B * G.L (cycSucc j))
+  refine tendstoUniformlyOn_strip_zero_of_bound
+    (fun N ↦ add_nonneg (strip_odd_nonneg G j N B) (strip_odd_nonneg G (cycSucc j) N B))
+    (by simpa only [add_zero] using
+      (tendsto_strip_odd_zero G j B).add (tendsto_strip_odd_zero G (cycSucc j) B))
+    fun N ρ hρ ↦ ?_
+  have hBρ : |ρ.im| ≤ B := hS hρ
+  let s : ℝ := 1 + ‖W ρ i j‖ + ‖W ρ i (cycSucc j)‖
+  have hs_pos : 0 < s := by
+    dsimp [s]; linarith [norm_nonneg (W ρ i j), norm_nonneg (W ρ i (cycSucc j))]
+  have hs1 : ‖W ρ i j‖ ≤ s := by dsimp [s]; linarith [norm_nonneg (W ρ i (cycSucc j))]
+  have hs2 : ‖W ρ i (cycSucc j)‖ ≤ s := by dsimp [s]; linarith [norm_nonneg (W ρ i j)]
+  have hres_le : ‖type2SystemEval G (W ρ) ρ N i j
+        (fun k n ↦ (edgeSinCoeff G k n (G.L k) : ℂ)) -
+      type2SystemRhs G (W ρ) ρ i j‖ ≤ s * bd N := by
+    have ha := endSin_term_le G j N hs1 hs_pos.le hBρ
+    have hb := endSin_term_le G (cycSucc j) N hs2 hs_pos.le hBρ
+    have hpt := norm_type2SystemEval_true_sub_rhs_le (hW ρ hρ) N hj
+    dsimp [bd]
+    linarith
+  rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hs_pos.le]
+  calc s⁻¹ * ‖type2SystemEval G (W ρ) ρ N i j _ - type2SystemRhs G (W ρ) ρ i j‖
+      ≤ s⁻¹ * (s * bd N) := mul_le_mul_of_nonneg_left hres_le (by positivity)
+    _ = bd N := by field_simp [hs_pos.ne']
+
+/-- Uniform convergence on any subset
+$S \subseteq \{z \in \mathbb{C} : |\mathrm{Im}\,z| \le B \land \|z\| \le R\}$ (avoiding the real
+Dirichlet spectrum) of the type-1 residual at the true NSBF coefficients whenever the Weyl matrix
+entries are bounded on $S$. -/
 theorem tendstoUniformlyOn_bounded_strip_type1_residual_zero {M : ℕ} (G : StarGraphData M)
     (W : ℂ → Matrix (Fin M) (Fin M) ℂ) (hM : 2 ≤ M) (i : Fin M) (B R CW : ℝ)
-    (hW : ∀ ρ ∈ {z : ℂ | |z.im| ≤ B ∧ ‖z‖ ≤ R}, IsWeylMatrixAt G ρ (W ρ))
-    (hCW : ∀ ρ ∈ {z : ℂ | |z.im| ≤ B ∧ ‖z‖ ≤ R}, ∀ r c : Fin M, ‖W ρ r c‖ ≤ CW) :
+    {S : Set ℂ} (hS : S ⊆ {z : ℂ | |z.im| ≤ B ∧ ‖z‖ ≤ R})
+    (hW : ∀ ρ ∈ S, IsWeylMatrixAt G ρ (W ρ))
+    (hCW : ∀ ρ ∈ S, ∀ r c : Fin M, ‖W ρ r c‖ ≤ CW) :
     TendstoUniformlyOn (fun N ρ ↦
         type1SystemEval G (W ρ) ρ N i
           (fun n ↦ (edgePhiCoeff G i n (G.L i) : ℂ))
           (fun n ↦ (edgeSinCoeff G i n (G.L i) : ℂ))
           (fun n ↦ (edgeSinCoeff G (cycSucc i) n (G.L (cycSucc i)) : ℂ)) -
           type1SystemRhs G (W ρ) ρ i)
-      (fun _ ↦ 0) atTop {ρ : ℂ | |ρ.im| ≤ B ∧ ‖ρ‖ ≤ R} := by
+      (fun _ ↦ 0) atTop S := by
   let R' : ℝ := max R 0
   let CW' : ℝ := max CW 0
   have hR'0 : 0 ≤ R' := le_max_right _ _
@@ -1288,11 +1352,12 @@ theorem tendstoUniformlyOn_bounded_strip_type1_residual_zero {M : ℕ} (G : Star
         (mul_nonneg hCW'0 (strip_odd_nonneg G i N B)))
       (mul_nonneg hCW'0 (strip_odd_nonneg G (cycSucc i) N B)))
     hbd_tendsto fun N ρ hρ ↦ ?_
+  have hρS := hS hρ
   have hpt := norm_type1SystemEval_true_sub_rhs_le (hW ρ hρ) hM N i
-  have ha := endPhi_term_le G i N (hρ.2.trans (le_max_left _ _)) hR'0 hρ.1
-  have hb := endSin_term_le G i N ((hCW ρ hρ i i).trans (le_max_left _ _)) hCW'0 hρ.1
+  have ha := endPhi_term_le G i N (hρS.2.trans (le_max_left _ _)) hR'0 hρS.1
+  have hb := endSin_term_le G i N ((hCW ρ hρ i i).trans (le_max_left _ _)) hCW'0 hρS.1
   have hc := endSin_term_le G (cycSucc i) N
-    ((hCW ρ hρ i (cycSucc i)).trans (le_max_left _ _)) hCW'0 hρ.1
+    ((hCW ρ hρ i (cycSucc i)).trans (le_max_left _ _)) hCW'0 hρS.1
   linarith
 
 /-! ### Unknown counts, equation counts, and sample-size thresholds -/

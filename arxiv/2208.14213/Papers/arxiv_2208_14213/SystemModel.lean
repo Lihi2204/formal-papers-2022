@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Harpreet
    S. Dhillon, Leandros Tassiulas, "Fundamentals of Clustered Molecular Nanonetworks",
-   arXiv:2208.14213 (v1), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
+   arXiv:2208.14213 (v2), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the three-dimensional spatial, diffusive molecular propagation, and
 time-slotted Poisson reception models of Azimi-Abarghouyi, Dhillon, and Tassiulas
-(`arXiv:2208.14213v1`, Section II):
+(`arXiv:2208.14213v2`, Section II):
 
 - **Three-dimensional ambient space and Thomas cluster process (TCP) offspring PDF** (`\eqref{1}`):
   offspring nano-machines (NMs) around a cluster center in `EuclideanSpace ℝ (Fin 3)` follow an
@@ -64,7 +64,7 @@ time-slotted Poisson reception models of Azimi-Abarghouyi, Dhillon, and Tassiula
 
 ## Source correspondence
 
-- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v1`, Section II):
+- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v2`, Section II):
   - Section II.A, Eq. (1): `Point3`, `IsRotationallyInvariantPdf`, `tcpOffspringPdf`,
     `isRotationallyInvariantPdf_tcpOffspringPdf`, `integral_tcpOffspringPdf`.
   - Section II.B, Eqs. (2)–(4): `channelObservationProb`, `slotObservationProb`,

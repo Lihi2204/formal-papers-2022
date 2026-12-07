@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.InnerProductSpace.TwoDim
 This module parametrizes convex cyclic quadrilaterals (up to Euclidean similarity) by their four
 positive central circle-arc angles `(a₀, a₁, a₂, a₃)` summing to `2 * π`, formalizing the
 global topological, foliated, and continuity arguments of Richard Evan Schwartz's *Conway's
-Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v1`, `brahma.tex` lines 166--178,
+Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v4`, `brahma.tex` lines 166--178,
 205--206, 291--312, and 319--328):
 
 * **Canonical circle-arc coordinates (`CyclicQuadCoords`)**: four strictly positive arc lengths

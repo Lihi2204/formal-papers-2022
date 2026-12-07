@@ -21,7 +21,7 @@ equations (`satisfiesCommutativityOn_g2Pos`), the Weyl-reflection cosine Fourier
 `g2Pos_universal_identity_sum_case4`), **Theorem 8.5 Cases (3) and (4)**
 (`isIdentityFieldAt_universal_g2Pos_case3`, `isIdentityFieldAt_universal_g2Pos_case4`), and the
 general real-inner-product perturbation lemma into `TrigAnalyticDomain` of Maali Alkadhem and
-Misha Feigin, *Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v2`),
+Misha Feigin, *Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v1`),
 under standard Lean axioms.
 -/
 

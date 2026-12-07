@@ -15,7 +15,7 @@ public import Papers.arxiv_2208_01986.Irreducibility
 /-!
 # Connectivity, $S$-Flat Noetherianness, and Concrete Benchmarks
 
-This file completes the formalization of `arXiv:2208.01986v1` by establishing:
+This file completes the formalization of `arXiv:2208.01986v2` by establishing:
 
 * the homeomorphism between $\mathrm{Spec}_S R$ ($S$-Zariski) and $\mathrm{Spec} R$ (Zariski) when
   $S \subseteq u(R)$;

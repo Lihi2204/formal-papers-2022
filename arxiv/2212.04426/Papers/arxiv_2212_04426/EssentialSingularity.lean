@@ -21,7 +21,7 @@ This module proves that every integer-slope point $[m : 1 : 0]$ on the line at i
 particular $[2 : 1 : 0]$ and $[1 : 1 : 0]$) is an essential singularity at infinity for `skewMap`
 and formalizes a concrete counterexample to the auxiliary diagonal-sequence argument in Section 1
 (lines 76--81) of Ramanpreet Kaur, *Baker domain for a transcendental skew-product*
-(`arXiv:2212.04426v1`), under standard Lean axioms.
+(`arXiv:2212.04426v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ and formalizes a concrete counterexample to the auxiliary diagonal-sequence argu
 
 ## Formalization notes
 
-* In `arXiv:2212.04426v1`, Section 1, lines 76--81 attempt to verify that $[2 : 1 : 0]$ is an
+* In `arXiv:2212.04426v2`, Section 1, lines 76--81 attempt to verify that $[2 : 1 : 0]$ is an
   essential singularity at infinity for $F$ along $(\zeta_n, 2\zeta_n)$ by picking $\zeta_n \to
   \infty$ with $h(\zeta_n) = (e^{-3\zeta_n} + 3\zeta_n - 1)/(4\zeta_n) \to s/t$ and concluding
   $F(\zeta_n, 2\zeta_n) \to [s : t : 0]$. However, $e^{-4\zeta_n}$ need not be $o(\zeta_n)$ when

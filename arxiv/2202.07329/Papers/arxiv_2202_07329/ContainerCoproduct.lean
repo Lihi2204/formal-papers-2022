@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gratzer, Michael Shulman, Jonathan
-   Sterling, "The directed plump ordering", arXiv:2202.07329 (v1),
+   Sterling, "The directed plump ordering", arXiv:2202.07329 (v2),
    https://arxiv.org/abs/2202.07329. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Logic.Equiv.Sum
 # The Directed Plump Ordering on W-Types
 
 This module formalizes Section 1 ("An ordering on W-types") of Daniel Gratzer, Michael Shulman,
-and Jonathan Sterling's paper *The directed plump ordering* (`arXiv:2202.07329v1`).
+and Jonathan Sterling's paper *The directed plump ordering* (`arXiv:2202.07329v2`).
 
 Given a polynomial functor (container) `P : PFunctor.{u, v}` (`A := P.A`, `B := P.B`) whose
 shapes admit binary coproducts—encoded by `sumShape : P.A → P.A → P.A` together with arity

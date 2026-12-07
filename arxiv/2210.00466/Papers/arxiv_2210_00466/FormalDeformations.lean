@@ -36,18 +36,18 @@ algebra and its applications*, `arXiv:2210.00466`, lines 654–665), under stand
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».conjugateDeform`,
-  `Papers.«arxiv-2210.00466».isFormalDeformationHom_conjugateDeform`
-- `Papers.«arxiv-2210.00466».stepHom`,
-  `Papers.«arxiv-2210.00466».isTwoCocycle_lowest_nonzero`
-- `Papers.«arxiv-2210.00466».isTrivialFormalDeformation_of_subsingleton_cohomology`
-- `Papers.«arxiv-2210.00466».exists_nontrivial_formalDeformation_nonrigid`,
-  `Papers.«arxiv-2210.00466».isTrivialFormalDeformation_trivialPartial`,
-  `Papers.«arxiv-2210.00466».formalCoeffLprod`,
-  `Papers.«arxiv-2210.00466».exists_unbounded_lambda_degree_formalSeries`
+- `Papers.arxiv_2210_00466.conjugateDeform`,
+  `Papers.arxiv_2210_00466.isFormalDeformationHom_conjugateDeform`
+- `Papers.arxiv_2210_00466.stepHom`,
+  `Papers.arxiv_2210_00466.isTwoCocycle_lowest_nonzero`
+- `Papers.arxiv_2210_00466.isTrivialFormalDeformation_of_subsingleton_cohomology`
+- `Papers.arxiv_2210_00466.exists_nontrivial_formalDeformation_nonrigid`,
+  `Papers.arxiv_2210_00466.isTrivialFormalDeformation_trivialPartial`,
+  `Papers.arxiv_2210_00466.formalCoeffLprod`,
+  `Papers.arxiv_2210_00466.exists_unbounded_lambda_degree_formalSeries`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -575,20 +575,21 @@ theorem exists_nontrivial_formalDeformation_nonrigid :
     (@trivialFormalDeform ℚ (CurrentLeftSymm ℚ ℚ) _ _ _ _ _ instZero) θ φ
     (@isFormalDeformation_trivial ℚ (CurrentLeftSymm ℚ ℚ) _ _ _ _ _ instZero)
     hθ_def hφ
-  have h1 := congrArg (fun ω ↦ ω ((1 : ℚ[X]) ⊗ₜ[ℚ] (1 : ℚ)) ((1 : ℚ[X]) ⊗ₜ[ℚ] (1 : ℚ))) hcob
+  have h1 := congrArg (fun ω ↦ ω (CurrentLeftSymm.tmul 1 1) (CurrentLeftSymm.tmul 1 1)) hcob
   have hl0 : @LeftSymmetricConformalAlgebra.lprod ℚ (CurrentLeftSymm ℚ ℚ) _ _ _ _ _ instZero = 0 :=
     rfl
   simp only [θ, trivialFormalDeform_succ, sub_zero, leftSymmCoboundaryOne_apply, hl0,
     LinearMap.zero_apply, add_zero, map_zero] at h1
-  have hval : ω₁ ((1 : ℚ[X]) ⊗ₜ[ℚ] (1 : ℚ)) ((1 : ℚ[X]) ⊗ₜ[ℚ] (1 : ℚ)) =
-      PolynomialModule.single ℚ 0 ((1 : ℚ[X]) ⊗ₜ[ℚ] (1 : ℚ)) := by
-    change currentLprod ℚ ℚ ((1 : ℚ[X]) ⊗ₜ[ℚ] (1 : ℚ)) ((1 : ℚ[X]) ⊗ₜ[ℚ] (1 : ℚ)) = _
+  have hval : ω₁ (CurrentLeftSymm.tmul 1 1) (CurrentLeftSymm.tmul 1 1) =
+      PolynomialModule.single ℚ 0 (CurrentLeftSymm.tmul 1 1) := by
+    change currentLprod ℚ ℚ (CurrentLeftSymm.tmul 1 1) (CurrentLeftSymm.tmul 1 1) = _
     rw [currentLprod_tmul]
     simp
   rw [hval] at h1
-  have he0 : ((1 : ℚ[X]) ⊗ₜ[ℚ] (1 : ℚ) : CurrentLeftSymm ℚ ℚ) ≠ 0 := by
+  have he0 : (CurrentLeftSymm.tmul (1 : ℚ[X]) (1 : ℚ)) ≠ 0 := by
     intro h0
-    have hlin := congrArg (TensorProduct.rid ℚ ℚ[X]) h0
+    have hlin := congrArg (fun x : CurrentLeftSymm ℚ ℚ ↦ TensorProduct.rid ℚ ℚ[X] x.val) h0
+    rw [CurrentLeftSymm.tmul_val] at hlin
     simp at hlin
   exact he0 (by
     simpa using congrArg
@@ -647,6 +648,7 @@ theorem isTrivialFormalDeformation_trivialPartial :
 
 /-- Coefficient at $t^n \lambda^k$ of the formal Cauchy-convolved $\lambda$-product of two
 power series `x y : FormalDeformSpace K A`. -/
+@[expose]
 def formalCoeffLprod {K A : Type*} [CommRing K] [AddCommGroup A] [Module K A]
     [Module K[X] A] [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A]
     (n k : ℕ) (x y : FormalDeformSpace K A) : A :=

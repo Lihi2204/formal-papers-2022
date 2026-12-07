@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niklas Hörnedal, Nicoletta Carabba,
    Apollonas S. Matsoukas-Roubeas, Adolfo del Campo, "Ultimate Speed Limits to the Growth of
-   Operator Complexity", arXiv:2202.05006 (v1), https://arxiv.org/abs/2202.05006, DOI:
+   Operator Complexity", arXiv:2202.05006 (v2), https://arxiv.org/abs/2202.05006, DOI:
    https://doi.org/10.1038/s42005-022-00985-1. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 # Geometrical Interpretation of the Saturation of the Dispersion Bound
 
 Formalization of Methods §2 and Heisenberg-orbit kinematics of *Ultimate Speed Limits to the
-Growth of Operator Complexity* (`arXiv:2202.05006v1`, `KCbound.tex:302–303, 483–495`):
+Growth of Operator Complexity* (`arXiv:2202.05006v2`, `KCbound.tex:302–303, 483–495`):
 1. The $2D$-dimensional real Euclidean structure on `KrylovSpaceFin D` with metric
    $g(A, B) = \mathrm{Re}\langle A | B \rangle$, unit sphere `unitSphereFin D`, and tangent
    space `tangentSpaceFin D A`.

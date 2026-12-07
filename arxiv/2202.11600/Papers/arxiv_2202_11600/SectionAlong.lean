@@ -9,8 +9,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2202_11600.Defs
+public import PaperLib.Geometry.Riemannian.CurveBienergy
 
+import Papers.arxiv_2202_11600.Defs
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 
@@ -22,7 +23,7 @@ regularity of linear combinations, finite sums, and covariant derivatives of tan
 along curves `γ : ℝ → Q`.
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative Filter Manifold Module Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold RealInnerProductSpace Topology

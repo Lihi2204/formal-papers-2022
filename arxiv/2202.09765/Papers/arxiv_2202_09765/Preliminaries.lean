@@ -26,7 +26,7 @@ import Mathlib.Data.Nat.Choose.Dvd
 # Structural Preliminaries on Finite Totally $2$-Closed Groups
 
 Structural preliminary lemmas for the formalization of Gang Chen and Qing Ren, *Notes on finite
-totally $2$-closed permutation groups* (`arXiv:2202.09765v1`), proved under standard Lean axioms.
+totally $2$-closed permutation groups* (`arXiv:2202.09765v2`), proved under standard Lean axioms.
 
 This module establishes:
 - **Core-trivial factorizations of totally $2$-closed groups**: if $G = HK$ is finite and totally

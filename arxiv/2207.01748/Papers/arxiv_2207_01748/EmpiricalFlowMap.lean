@@ -19,8 +19,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Empirical Flow Continuity, Pushforward Identity, and Integral Representation
 
-Continuity, measurability, the empirical-measure pushforward identity (Section 3.1, Eq. (11)),
-and the variation-of-constants integral representation (Appendix A.1, Eq. (28)) for the empirical
+Continuity, measurability, the empirical-measure pushforward identity (Section 3.1, Eq. (14)),
+and the variation-of-constants integral representation (Appendix A.1, Eq. (71)) for the empirical
 flow `ŝ_N` of Della Noce and Cournède (`arXiv:2207.01748`).
 
 ## Main declarations
@@ -29,13 +29,13 @@ flow `ŝ_N` of Della Noce and Cournède (`arXiv:2207.01748`).
   on the open invariant parameter tube.
 * `Papers.arxiv_2207_01748.measurable_empiricalFlow` — Borel measurability of
   `z ↦ (ŝ_N(t, z.1, z.2), z.2)` for every `t : ℝ`.
-* `Papers.arxiv_2207_01748.populationEmpiricalMeasure_eq_map_empiricalFlow` — Eq. (11)
+* `Papers.arxiv_2207_01748.populationEmpiricalMeasure_eq_map_empiricalFlow` — Eq. (14)
   (`schneider_article.tex:427, 490`): pushforward representation of `μ̂_N(t)`.
-* `Papers.arxiv_2207_01748.empiricalFlow_integral_eq` — Appendix A.1, Eq. (28)
+* `Papers.arxiv_2207_01748.empiricalFlow_integral_eq` — Appendix A.1, Eq. (71)
   (`schneider_article.tex:1413-1419`): variation-of-constants integral identity.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set intervalIntegral
 open scoped NNReal Topology
@@ -831,7 +831,7 @@ theorem measurable_empiricalFlow {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ
     exact hcont_U.measurable_piecewise continuous_fst.continuousOn hU_open.measurableSet
   exact hf_meas.prodMk measurable_snd
 
-/-- **Equation (11) (`schneider_article.tex:427, 490`)**: the population empirical measure at time
+/-- **Equation (14) (`schneider_article.tex:427, 490`)**: the population empirical measure at time
 `t` is the pushforward of `μ̂_N(0, z⁰_{1:N})` under `(s⁰, θ) ↦ (ŝ_N(t, s⁰, θ, z⁰_{1:N}), θ)`. -/
 theorem populationEmpiricalMeasure_eq_map_empiricalFlow {N : ℕ} (hN : 2 ≤ N)
     (sₘ Rₘ σᵣ σₓ : ℝ) (hsₘ : 0 < sₘ) (hRₘ : 0 < Rₘ) (hσᵣ : 0 < σᵣ)
@@ -854,7 +854,7 @@ theorem populationEmpiricalMeasure_eq_map_empiricalFlow {N : ℕ} (hN : 2 ≤ N)
   funext i
   simp only [Function.comp_apply, finitePlantSol_zero, empiricalFlow_eq_finitePlantSol]
 
-/-- **Equation (28) (`schneider_article.tex:1413-1419`)**: variation-of-constants integral
+/-- **Equation (71) (`schneider_article.tex:1413-1419`)**: variation-of-constants integral
 representation of the empirical flow `ŝ_N(t, s_init, θ₀, z⁰_{1:N})` with effective damping rate
 `γ_N(θ₀)`. -/
 theorem empiricalFlow_integral_eq {N : ℕ} (hN : 2 ≤ N) (sₘ Rₘ σᵣ σₓ : ℝ)

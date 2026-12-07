@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yang Liu and Robert J. B. Goudie, "A General Framework for Cutting Feedback within Modularised
-Bayesian Inference", arXiv:2211.03274 (v1), https://arxiv.org/abs/2211.03274 (published in J R Stat
+Bayesian Inference", arXiv:2211.03274 (v3), https://arxiv.org/abs/2211.03274 (published in J R Stat
 Soc Series B Stat Methodol (2025) 87(4):1171-1199, https://doi.org/10.1093/jrsssb/qkaf012).
 Original paper copyright (c) 2022-2025 Yang Liu and Robert J. B. Goudie, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2211_03274.TwoModulePartition
 This module formalizes the graphical $d$-separation, parent-set inclusion, minimal
 self-containment, and cut-sub-graph invariance theorems of Sections 2.3.2–2.3.3 (Appendices A.2–A.4)
 of Yang Liu and Robert J. B. Goudie, *"A General Framework for Cutting Feedback within Modularised
-Bayesian Inference"* (`arXiv:2211.03274v1`), under standard Lean axioms:
+Bayesian Inference"* (`arXiv:2211.03274v3`), under standard Lean axioms:
 
 1. **Lemma 3 (`\label{Th1}`, Section 2.3.3, Appendix A.4)**:
    `isDSeparated_moduleDiff_moduleInter`, `moduleInter_eq_empty_of_modulesUnordered` (proved for any
@@ -74,7 +74,7 @@ Definition 1 vs Rule 1 comparison (Appendix A.3)**.
 ## Formalization Notes
 
 - **Item 1** (`README.md#formalization-notes`): in the proof of Theorem 1 (`\label{l3}`,
-  Appendix A.3, p. 33, line 1511 of `arXiv:2211.03274v1`), the text writes
+  Appendix A.3, p. 33, line 1511 of `arXiv:2211.03274v3`), the text writes
   $X_{X_A^\ast} = X_A \setminus X_A^\ast$ and $\Theta_{X_A^\ast} = \Theta_A$ for $X_A^\ast \subseteq
   X$, where $X_{X_A^\ast}$ and $\Theta_{X_A^\ast}$ are defined in Definition 1 via $d$-separation in
   $G$ given $\mathrm{an}^X(X_A^\ast)$. In the unpruned DAG $G$,

@@ -1,10 +1,12 @@
-# Super-Regular Steiner 2-Designs (`arXiv:2202.04588v1`)
+# Super-Regular Steiner 2-Designs (`arXiv:2202.04588v2`)
 
-Lean 4 formalization of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`).
 
 ## Formalization Notes
 
-During formalization of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`, compiled source `main.tex`), the following ten mathematical discrepancies and sharpness edge cases were identified in the compiled LaTeX text and formalized with compiling Lean 4 counterexamples in [`Papers/arxiv_2202_04588/Errata.lean`](Papers/arxiv_2202_04588/Errata.lean) under standard Lean axioms.
+During formalization of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`, compiled source `main.tex`), the following ten mathematical discrepancies and sharpness edge cases were identified in the compiled LaTeX text and formalized with compiling Lean 4 counterexamples in [`Papers/arxiv_2202_04588/Errata.lean`](Papers/arxiv_2202_04588/Errata.lean) under standard Lean axioms.
 
 ---
 
@@ -128,23 +130,23 @@ During formalization of Marco Buratti and Anamari Nakić, *"Super-regular Steine
 - **Title**: *Super-regular Steiner 2-designs*
 - **Author(s)**: Marco Buratti, Anamari Nakić
 - **Copyright**: Copyright © 2022 Marco Buratti, Anamari Nakić (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.04588 (`arXiv:2202.04588`, version `arXiv:2202.04588v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2202.04588 (`arXiv:2202.04588`, version `arXiv:2202.04588v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2202.04588v1`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2202.04588v2`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 All declarations in `Papers.arxiv_2202_04588` and its supporting `PaperLib` prerequisites are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems.
 
-All sections of `main.tex` (`arXiv:2202.04588v1`, Sections 1–11) are formalized:
+All sections of `main.tex` (`arXiv:2202.04588v2`, Sections 1–11) are formalized:
 - Sections 1–3: definitions of additive, strictly additive, almost strictly additive, strongly additive, and super-regular `2`-designs; `AG(n, q)` super-regularity; zero-sum and radical necessary conditions; difference-family and partial-spread characterizations (`Theorem 3.1`, `Proposition 3.3`, `Lemma 3.4`, `Lemma 3.5`).
 - Section 4: the mod-`9` nonexistence criterion (`Theorem 4.1`, `Theorem 4.2`), the four admissible nonexistent parameter pairs in the Section 4 table, `k = 2^n * 3` bounds and `k = 12` elimination (`Theorem 4.3`, `Corollary 4.4`), and the `{12^85}` partial spread in `F_{3^9} × F_{4^4}`.
 - Sections 5–6: strong difference families, Paley and `ZMod 5` examples, SDF lifting (`Construction 5.3`), dimension-lifting for anomalous `2-(q^n, q, 1)` designs (`Proposition 6.1`), and explicit anomalous `2-(5^3, 5, 1)` and `2-(7^3, 7, 1)` witnesses (`Theorem 6.2`, `Corollary 6.3`).
 - Sections 7–8: Buratti–Pasotti cyclotomic coset-intersection bounds via Weil's character-sum bound (`Lemma 7.1`), SDF-to-DF cyclotomic lifting and its additive upgrade (`Theorems 7.2–7.3`), `Lemma 7.4`, SDF–DM composition (`Lemma 8.1`), `Theorem 8.2`, and the main theorem (`Theorem 1.4` and its singly even impossibility and strictly additive corollary).
 - Sections 9–11: quantitative `k = 15` constructions (`3 * 5^9565939`, `3 * 5^187`, `3 * 5^55`), super-regular non-Steiner `2`-designs including `(15 * q, 15, 42)`, `(15 * q, 15, 21)`, and `(375, 15, 21)`, Open Questions `(Q1)`–`(Q3)` and Problem `(P)`, plus compiling counterexamples for the ten mathematical discrepancies documented in `## Formalization Notes`.
 
-Note on source discrepancies: in places where `arXiv:2202.04588v1` states an imprecise hypothesis, exponent, or intermediate bound (e.g. `k ≡ ±3 (mod 6)` vs `(mod 9)` in Theorem 4.2, `gcd(k, λ) = 1` vs `∃ p ∣ k, ¬ p ∣ λ` in Theorem 8.2, `6^2 * 21^12 < 5^30` vs `13^2 * 21^26 < 5^54` in Section 9 Case 3, `¬ IsSinglyEven k` vs `IsZeroSumGroup G` in Theorem 10.3), the main paper modules formalize the valid corrected statements, while `Papers/arxiv_2202_04588/Errata.lean` and `## Formalization Notes` provide compiling counterexamples and exact bounds for the literal preprint text.
+Note on source discrepancies: in places where `arXiv:2202.04588v2` states an imprecise hypothesis, exponent, or intermediate bound (e.g. `k ≡ ±3 (mod 6)` vs `(mod 9)` in Theorem 4.2, `gcd(k, λ) = 1` vs `∃ p ∣ k, ¬ p ∣ λ` in Theorem 8.2, `6^2 * 21^12 < 5^30` vs `13^2 * 21^26 < 5^54` in Section 9 Case 3, `¬ IsSinglyEven k` vs `IsZeroSumGroup G` in Theorem 10.3), the main paper modules formalize the valid corrected statements, while `Papers/arxiv_2202_04588/Errata.lean` and `## Formalization Notes` provide compiling counterexamples and exact bounds for the literal preprint text.
 
 ## Module Map
 
@@ -162,7 +164,7 @@ Note on source discrepancies: in places where `arXiv:2202.04588v1` states an imp
 - `Papers/arxiv_2202_04588/MainTheorem.lean`: Section 8 and Theorem 1.4 (`lem_dieter_sdf_compose_dm`, `thm_goodSDF`, `thm_main_superRegular_infinite`, `thm_main_superRegular_singlyEven_impossible`, `cor_main_strictlyAdditive_infinite`).
 - `Papers/arxiv_2202_04588/SmallPoints.lean`: Section 9 `k = 15` constructions (`sigmaPrime`, `ex_sigmaPrime_isAdditiveSDF`, `case1MainSDF`, `thm_smallPoints_case1_main_15`, `thm_smallPoints_case2_sigmaPrime_15`, `sigmaPrimeLiftPt`, `sigmaPrimeLiftBlock`, `thm_smallPoints_case3_symmSDF_relativeDF`, `thm_smallPoints_case3_fivePow54`).
 - `Papers/arxiv_2202_04588/NonSteiner.lean`: Section 10 non-Steiner designs (`ExistsSuperRegularNonSimpleBIBD`, `prop_relativeDF_to_groupRegular_bibd`, `lem_additive_kq_lam_superRegular`, `thm_sdf_to_nonSteiner_superRegular`, `ex_nonSteiner_15_q_42_of_sdf`, `ex_nonSteiner_15_q_21_of_symmSDF`, `ex_nonSteiner_375_15_21_of_symmSDF`) and Section 11 open questions (`OpenQuestionQ1`, `OpenQuestionQ2`, `OpenQuestionQ3`, `OpenProblemP`).
-- `Papers/arxiv_2202_04588/Errata.lean`: Formalized counterexamples and exact bounds for all ten mathematical discrepancies in `arXiv:2202.04588v1`.
+- `Papers/arxiv_2202_04588/Errata.lean`: Formalized counterexamples and exact bounds for all ten mathematical discrepancies in `arXiv:2202.04588v2`.
 
 ### Supporting General Infrastructure (`PaperLib/`)
 

@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shunhua Sun, Anjian Xu, "Characterizations
    of functions in wandering subspaces of the Bergman Shift via the Hardy space of the Bidisc",
-   arXiv:2209.08981 (arXiv:2209.08981v1), https://arxiv.org/abs/2209.08981v1, DOI:
+   arXiv:2209.08981 (arXiv:2209.08981v2), https://arxiv.org/abs/2209.08981v2, DOI:
    https://doi.org/10.1007/s11425-022-2011-6. Original paper copyright (c) 2022 Shunhua Sun,
    Anjian Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ public import PaperLib.Analysis.Complex.PolydiskHardy.Toeplitz
 Formalizes the symmetric bidisk Hardy model $\mathcal{H} = H^2(\mathbb{T}^2) \ominus [z - w]$ of the
 Bergman shift, Proposition 2.1, and Remarks 2.7 and 2.10 of Shunhua Sun and Anjian Xu,
 *Characterizations of functions in wandering subspaces of the Bergman Shift via the Hardy space of
-the Bidisc* (`arXiv:2209.08981v1`, `main.tex`), in Lean with standard
+the Bidisc* (`arXiv:2209.08981v2`, `main.tex`), in Lean with standard
 axioms.
 
 ## Main declarations

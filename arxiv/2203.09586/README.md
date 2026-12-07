@@ -1,5 +1,7 @@
 # `arxiv-2203.09586` — Ideal Spaces: An Extension of Structure Spaces of Rings
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, under standard Lean axioms) formalization of *Ideal spaces: An extension of structure spaces of rings* by Themba Dube and Amartya Goswami (`arXiv:2203.09586v2`, `hull-kernel.tex`, compiled document strictly through `\end{document}`).
 
 ## Formalization Notes

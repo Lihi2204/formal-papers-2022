@@ -28,7 +28,7 @@ decay, and exact cell expansion for `psiCollapse`, plus `nnvolume`-a.e. agreemen
 convergence to `thetaCollapse`) and uniform $L^4/L^2$ bounds live in `CovarianceReduction`.
 
 ## Source correspondence & errata
-* `main.tex` (`arXiv:2203.02460v1`), Section 4.3 (`L574–678`):
+* `main.tex` (`arXiv:2203.02460v2`), Section 4.3 (`L574–678`):
   `\eqref{theta1}` (`thetaProcess`, `thetaProcessGrid`) and `\eqref{hattheta}` (`thetaHat`,
   `thetaCollapse`).
 * Erratum (`main.tex:650–651`, `661–662`): `+ ∫_{η_n(s)}^s ... + ∫_0^{η_n(s)} ...` should

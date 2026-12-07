@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Lu, Linglong Dai, "Near-Field Channel
    Estimation in Mixed LoS/NLoS Environments for Extremely Large-Scale MIMO Systems",
-   arXiv:2205.03615 (v1), https://arxiv.org/abs/2205.03615, DOI:
+   arXiv:2205.03615 (v2), https://arxiv.org/abs/2205.03615, DOI:
    https://doi.org/10.1109/TCOMM.2023.3260242. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Appendix A Gradients and Errata Counterexamples for Near-Field XL-MIMO Estimation
 
 This module formalizes Appendix A of Yu Lu and Linglong Dai, *Near-Field Channel Estimation in
-Mixed LoS/NLoS Environments for Extremely Large-Scale MIMO Systems* (`arXiv:2205.03615v1`,
+Mixed LoS/NLoS Environments for Extremely Large-Scale MIMO Systems* (`arXiv:2205.03615v2`,
 Appendix A, Eqs. (`app1`)–(`app8`)), together with explicit counterexamples documenting the two
 analytical discrepancies identified in `README.md#formalization-notes`:
 

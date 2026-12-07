@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 Formalization of Steps 2–7 and Theorem 3.1 (`main.tex`,
 lines 504–509 and 611–831) of Martin Klazar, "Bertrand's paradox on a monitor"
-(`arXiv:2211.06749v1`), in Lean under standard Lean axioms: the quadrant chord sums
+(`arXiv:2211.06749v2`), in Lean under standard Lean axioms: the quadrant chord sums
 $S_1(n), S_2(n), S_3(n), S_2'(n), S_2''(n), S_2'''(n)$, the reflection symmetries
 $S_1(n) = S_3(n)$ and $S_2'(n) = S_2'''(n)$ (`\eqref{symmetry}`), the trigonometric
 expansions `\eqref{S1asympt}`–`\eqref{S2''asympt}`, the asymptotic expansion
@@ -45,7 +45,7 @@ $$\mathrm{Pr}_{\mathrm{Be},\,\Box} = \lim_{n \to \infty} \frac{|\mathrm{Ch}(n)|}
 
 ## Source correspondence
 
-* `main.tex`, Section 3 (`arXiv:2211.06749v1`):
+* `main.tex`, Section 3 (`arXiv:2211.06749v2`):
   * Lines 611–648 (Step 2, ): `quadChordSum₁`–`quadChordSum₂'''`,
     `quadChordSum₁_eq_quadChordSum₃`, `quadChordSum₂'_eq_quadChordSum₂'''`,
     `exists_abs_card_longChordsQuadrant_sub_quadChordSums`.

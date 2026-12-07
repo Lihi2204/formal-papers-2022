@@ -82,7 +82,7 @@ This module completes Section 4 of `arXiv:2203.10801` for orthogonal groups over
   `(O_{2m+1}(2), orthOddTransvectionSetF2 m) ≃ (Sp_{2m}(2), symplecticTransvectionSet _)`.
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap TauCeti.QuadraticMap
 

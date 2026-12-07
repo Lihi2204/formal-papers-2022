@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Domingos S. P. Salazar, "Lower bound for
-   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v1),
-   https://arxiv.org/abs/2204.00875v1, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
+   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v2),
+   https://arxiv.org/abs/2204.00875v2, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Function.L1Space.Integrable
 This module formalizes Application I (the quantum two-point measurement heat exchange problem and
 its Exchange Fluctuation Theorem specialization, Eqs. (13)–(17)) of Domingos S. P. Salazar,
 *Lower bound for entropy production rate in stochastic systems far from equilibrium*
-(`arXiv:2204.00875v1`).
+(`arXiv:2204.00875v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ its Exchange Fluctuation Theorem specialization, Eqs. (13)–(17)) of Domingos S
 
 ## Source correspondence
 
-`paper.tex` (`arXiv:2204.00875v1`, lines 152–182):
+`paper.tex` (`arXiv:2204.00875v2`, lines 152–182):
 * Eq. (13): `twoPointJumpProb`, `energyGapSupport`, `EnergyGapType`, `energyGapMass`,
   `energyGapPMF`.
 * Eqs. (14)–(15): `negEnergyGap`, `heat_exchange_eInvolutionKLBound_le_klDiv`,

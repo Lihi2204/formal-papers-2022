@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Shtoff, "Efficient algorithms for
-   implementing incremental proximal-point methods", arXiv:2205.01457 (v1),
+   implementing incremental proximal-point methods", arXiv:2205.01457 (v2),
    https://arxiv.org/abs/2205.01457. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Lipschitz loss composed with a symmetric quadratic form, under standard Lean axi
 
 ## Formalization Notes
 
-Five statement discrepancies in `arXiv:2205.01457v1` Section 5.2 are repaired sharply here:
+Five statement discrepancies in `arXiv:2205.01457v2` Section 5.2 are repaired sharply here:
 1. Lemma 6(ii) (`lem:convex_q`): `η < max_i 1 / (L |λ_i|)` fails for general eigenvalues; repaired
    to `∀ i, η * L * |λ_i| < 1` (`posDef_and_strictConvexOn_of_lipschitz_step_bound`).
 2. Lemma 7 (`lem:saddle_pnt_minmax`): `min_s Q(x*, s)` typo repaired to `max_s Q(x*, s)`

@@ -1,5 +1,7 @@
 # Computing the lines of a smooth cubic surface (`arXiv:2210.13947`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Hossein Movasati's paper *"Computing the lines of a smooth cubic surface"* (`arXiv:2210.13947`,
 DOI `10.4310/arkiv.2025.v63.n2.a7`).
@@ -90,7 +92,7 @@ Compiled source checked: `main.tex` (`arXiv:2210.13947`, DOI
 - **Title**: *Computing the lines of a smooth cubic surface*
 - **Author(s)**: Hossein Movasati
 - **Copyright**: Copyright © 2022 Hossein Movasati (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.13947 (`arXiv:2210.13947`); DOI: https://doi.org/10.4310/arkiv.2025.v63.n2.a7; Arkiv för Matematik
+- **Source**: https://arxiv.org/abs/2210.13947 (`arXiv:2210.13947v1`); DOI: https://doi.org/10.4310/arkiv.2025.v63.n2.a7; Arkiv för Matematik
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

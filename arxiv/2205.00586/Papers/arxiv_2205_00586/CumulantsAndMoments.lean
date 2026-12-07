@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. H. Nzokem, V. T. Montshiwa, "Fitting
    Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach",
-   arXiv:2205.00586 (v1), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
+   arXiv:2205.00586 (v2), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ Formalization under standard Lean axioms of the closed-form cumulants $\kappa_k$
 kurtosis, exponential moment-generating function on $(-\lambda_-, \lambda_+)$, analytic
 characteristic exponent, canonical `ProbabilityTheory.cumulant` evaluation, and central-moment
 identities from Sections 2.1 and 4 of A. H. Nzokem and V. T. Montshiwa, *Fitting Generalized
-Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`arXiv:2205.00586v1`).
+Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`arXiv:2205.00586v2`).
 
 ## Main declarations
 
@@ -56,11 +56,11 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.3, Eq. 2.17:
+- `arXiv:2205.00586v2`, Section 2.1, Theorem 2.3, Eq. 2.17:
   `gtsCumulant`, `cumulant_id_gtsMeasure`, `cumulant_of_hasLaw_gtsMeasure`,
   `cumulant_id_gtsTimeMeasure`, `iteratedDeriv_cgf_gtsMeasure_zero`, `integral_id_gtsMeasure`,
   `variance_id_gtsMeasure`, `centralMoment_three_id_gtsMeasure`, `centralMoment_four_id_gtsMeasure`.
-- `arXiv:2205.00586v1`, Section 4, Table 3: `gtsSkewness`, `gtsKurtosis`.
+- `arXiv:2205.00586v2`, Section 4, Table 3: `gtsSkewness`, `gtsKurtosis`.
 -/
 
 public section

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 This module formalizes the shifted Hermitian inertia identity, Cauchy interlacing inertia
 counting on principal submatrices, and the `2`-uniform quadratic-form bridge on the nonzero support
 `Ω = {v | f v ≠ 0}` linking `posInertia ((symmNormLaplacian - μ I)_Ω)` to `S(f)`, `l(Γ[Ω])`,
-and `l_+(Γ, f)` via Lemma 4.2, Lemma 3.5, and Lemma 5.10 (Zhang–Hou, `arXiv:2207.02664v1`).
+and `l_+(Γ, f)` via Lemma 4.2, Lemma 3.5, and Lemma 5.10 (Zhang–Hou, `arXiv:2207.02664v2`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ and `l_+(Γ, f)` via Lemma 4.2, Lemma 3.5, and Lemma 5.10 (Zhang–Hou, `arXiv:2
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Section 5:
     `SignedHypergraph.posInertia_sub_smul_one_eq`,
     `SignedHypergraph.le_card_sub_posInertia_submatrix`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Orvieto, Hans Kersting, Frank
    Proske, Francis Bach, Aurelien Lucchi, "Anticorrelated Noise Injection for Improved
-   Generalization", arXiv:2202.02831 (v1), https://arxiv.org/abs/2202.02831. Original paper
+   Generalization", arXiv:2202.02831 (v3), https://arxiv.org/abs/2202.02831. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ public import TauCeti.Probability.Distributions.Rademacher.Basic
 /-!
 # Shared Definitions for Anticorrelated Noise Injection
 
-This module defines the core mathematical objects of `arXiv:2202.02831v1`:
+This module defines the core mathematical objects of `arXiv:2202.02831v3`:
 gradient descent (GD), perturbed gradient descent (PGD), anticorrelated perturbed gradient descent
 (Anti-PGD), the change-of-variables sequence `z_n = w_n - ξ_n`, the Hessian-trace regularized
 modified loss `L̃(z) = L(z) + (σ^2 / 2) Tr(∇^2 L(z))`, and independent symmetric centered
@@ -54,7 +54,7 @@ Bernoulli (scaled Rademacher) noise processes on Euclidean space `EuclideanSpace
 
 Corresponds to Section 2 (`sec:finding_flat_minima`, Eqs. `eq:def_PGD`, `eq:def_antiPGD`,
 `eq:Anti-PGD_z_formulation`, `def:L_tilde`, and the anticorrelation identity on `paper.tex:259-260`)
-of `arXiv:2202.02831v1`.
+of `arXiv:2202.02831v3`.
 -/
 
 open MeasureTheory ProbabilityTheory Topology

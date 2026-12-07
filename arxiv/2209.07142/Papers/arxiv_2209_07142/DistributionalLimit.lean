@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -53,7 +53,7 @@ dynamics.
 ## Source correspondence
 
 * `Interaction_between_two_delta_waves.tex`
-  (`arXiv:2209.07142v1`): distributional calculations
+  (`arXiv:2209.07142v2`): distributional calculations
   `⟨R_x, ϕ⟩ = -⟨R, ϕ_x⟩ = ⟨ρ_c δ_{x=γ_c(t)} + ρ_d δ_{x=γ_d(t)}, ϕ⟩` across Cases 1–6
   (following eqs. `(intro-1)`–`(intro-2)`).
 

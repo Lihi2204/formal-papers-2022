@@ -41,7 +41,7 @@ import TauCeti.Probability.Process.TimeMeasure
 # Singular First Term Limit: Boundary Disproof, Stable CLT, and Non-Convergence Remark
 
 Formalizes `Proposition first_term` (`main.tex:455–509`) and the un-discretized Remark
-(`main.tex:514–520`) for `N^{n,1}` and `\widetilde{A}^n` in `arXiv:2203.02460v1`:
+(`main.tex:514–520`) for `N^{n,1}` and `\widetilde{A}^n` in `arXiv:2203.02460v2`:
 
 1. **Boundary refutation at $t = 0$**: `N_n_1_etaGrid_zero_ae`,
    `tildeA_firstTerm_etaGrid_zero_ae`, and `not_first_term_at_zero` show that at $t = 0$ the
@@ -74,7 +74,7 @@ Formalizes `Proposition first_term` (`main.tex:455–509`) and the un-discretize
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Section 4.2 Proposition 4.3 (`L455–509`): `not_first_term_at_zero` (boundary
     refutation at $t = 0$), `tendstoStablyKernel_vec_N_n_1_etaGrid`,
     `tendstoStablyKernel_vec_tildeA_etaGrid`, `tendstoInDistribution_vec_tildeA_etaGrid` (repaired

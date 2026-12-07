@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
-   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v1),
+   "On the Performance of Uplink ISAC Systems", arXiv:2201.01422 (v2),
    https://arxiv.org/abs/2201.01422. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -24,7 +24,7 @@ radar-free time-slot QoS invariance, strict monotonicity of outage probabilities
 antitonicity of ergodic communication rates with respect to effective interference-plus-noise
 variance `sigmaSq`, and strict QoS superiority of radar-free extra time slots (`M ≤ i.val`) over
 the primary radar-active slot (`0`) under `canonicalOptimalWaveform` from Ouyang, Liu, and Yang,
-"On the Performance of Uplink ISAC Systems" (`arXiv:2201.01422v1`).
+"On the Performance of Uplink ISAC Systems" (`arXiv:2201.01422v2`).
 
 ## Main declarations
 - **Reverse SIC decoding order invariance**: `sinrEdgeFirst`, `sinrNearSecond`, `rateEdgeFirst`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaotong Guo, Baichuan Mo, Haris N.
    Koutsopoulos, Shenhao Wang, Jinhua Zhao, "Transit Frequency Setting Problem with Demand
-   Uncertainty", arXiv:2204.12666 (v1), https://arxiv.org/abs/2204.12666. Original paper
+   Uncertainty", arXiv:2204.12666 (v2), https://arxiv.org/abs/2204.12666. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Nominal, Crowding-Extended, and Stochastic TFSP Formulations
 
-Formalization of Sections 3.1, 3.2, 3.3, and Proposition 1 (Section 3.5) of `arXiv:2204.12666v1`:
+Formalization of Sections 3.1, 3.2, 3.3, and Proposition 1 (Section 3.5) of `arXiv:2204.12666v2`:
 
 1. **Vehicle load and flow conservation**: `TransitLine.vehicleLoad` (`eq:load_function`) and
    `TransitLine.servedFlow` (`eq:flow_conservation`).
@@ -63,7 +63,7 @@ Formalization of Sections 3.1, 3.2, 3.3, and Proposition 1 (Section 3.5) of `arX
 Corresponds to Sections 3.1--3.3 and Proposition 1 (`\label{eq:load_function}`,
 `\label{eq:flow_conservation}`, `\label{eq:basic_ILP}`, `\label{eq:crowding_ILP}`,
 `\label{eq:ILP_SP}`, `\label{prop:sparsity}`) of `main.tex`
-(`arXiv:2204.12666v1`).
+(`arXiv:2204.12666v2`).
 -/
 
 @[expose] public section

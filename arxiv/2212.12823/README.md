@@ -1,5 +1,7 @@
 # A New Proof of Rédei's Theorem on the Number of Directions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Gábor Somlai
 - **Paper**: *A new proof of Rédei's theorem on the number of directions*
 - **Journal / DOI**: *Archiv der Mathematik* (2024), `10.1007/s00013-024-01979-x`

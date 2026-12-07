@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aziz Burak Gulen, Alexander McCleary,
-   "Galois Connections in Persistent Homology", arXiv:2201.06650,
+   "Galois Connections in Persistent Homology", arXiv:2201.06650v4,
    https://arxiv.org/abs/2201.06650. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Dimension.Free
 # Free Persistence Modules and Free Presentations
 
 This module formalizes Subsection 4.1 of Gülen and McCleary,
-*Galois Connections in Persistent Homology* (`arXiv:2201.06650`), under standard Lean axioms:
+*Galois Connections in Persistent Homology* (`arXiv:2201.06650v4`), under standard Lean axioms:
 
 - **Free persistence modules and free presentations** (`main.tex:572–575`): `IsFreeFunctor` as a
   functor isomorphic to a finite direct sum `freeBiprodFunctor K gen` of principal upset modules
@@ -56,9 +56,8 @@ This module formalizes Subsection 4.1 of Gülen and McCleary,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.06650`):
-  - Section 4.1 (`main.tex:572–660`, , ,
-    ): `IsFreeFunctor`, `FreePresentation`,
+- `main.tex` (`arXiv:2201.06650v4`):
+  - Section 4.1 (`main.tex:572–660`): `IsFreeFunctor`, `FreePresentation`,
     `exampleYFreePresentation`, `FreePresentation.pullback`, `exists_freePresentation`,
     `constRealFunctor`, `posOpenFunctor`, `not_exists_freePresentation_constReal`,
     `not_exists_freePresentation_posOpen`.
@@ -683,9 +682,9 @@ private theorem exampleY_a_le (p : DiamondYPoset) : (.a : DiamondYPoset) ≤ p :
   rw [diamondY_le_iff]
   cases p <;> trivial
 
-/-- Free presentation of `exampleYModule` from Example 4.7 (`main.tex:580–583`, Figure 3,
-) by $\bigoplus_{i=1}^5 \mathbb{K}^{\uparrow a}$ via
-$\varphi_a(x_1,\dots,x_5) = (x_1,\dots,x_4)$ and $\varphi_p = M(a \le p) \circ \varphi_a$. -/
+/-- Free presentation of `exampleYModule` from Example 4.7 (`main.tex:580–583`, Figure 3) by
+$\bigoplus_{i=1}^5 \mathbb{K}^{\uparrow a}$ via $\varphi_a(x_1,\dots,x_5) = (x_1,\dots,x_4)$ and
+$\varphi_p = M(a \le p) \circ \varphi_a$. -/
 noncomputable def exampleYFreePresentation (K : Type u) [Field K] :
     FreePresentation (exampleYModule K) := by
   classical

@@ -1,5 +1,7 @@
 # Formalization of *Improved Low-Depth Set-Multilinear Circuit Lower Bounds*
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.CCC.2022.38`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Deepanshu Kush and Shubhangi Saraf, *"Improved Low-Depth Set-Multilinear Circuit Lower Bounds"*, LIPIcs CCC 2022 (`doi:10.4230/LIPIcs.CCC.2022.38`).
 
 All definitions and theorems are formalized inside `namespace Papers.lipics_ccc_2022_38` over canonical carriers from `Mathlib` and `PaperLib` (`PaperLib.AlgFormula`, `MvPolynomial`, `Matrix.rank`, `GaloisField 2 k`, `Lagrange.interpolate`), verified under standard Lean axioms.

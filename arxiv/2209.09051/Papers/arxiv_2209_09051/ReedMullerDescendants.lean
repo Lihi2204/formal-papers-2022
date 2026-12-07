@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 Formalization of Reed–Muller cyclic/minimal derivative descendants and ascendants, tightness of
 general dimension and minimum-distance bounds, and half-space projection onto `RM(r - 1, m - 1)`
-from `arXiv:2209.09051v1` (*"Derivative Descendants of Cyclic Codes and Derivative Decoding"*,
+from `arXiv:2209.09051v2` (*"Derivative Descendants of Cyclic Codes and Derivative Decoding"*,
 Bin Zhang and Qin Huang), strictly inside `namespace Papers.«arxiv-2209.09051»`.
 -/
 

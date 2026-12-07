@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2201_06158.GrowthDefs
 
+import PaperLib.Optimization.Control.DuBoisReymond
 import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Semicontinuity.Basic
@@ -109,10 +110,8 @@ private lemma norm_fin1Equiv_symm (r : ℝ) : ‖fin1Equiv.symm r‖ = |r| := by
 private lemma deriv_comp_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E ≃ₗᵢ[ℝ] F) (y : ℝ → E) (s : ℝ) : deriv (L ∘ y) s = L (deriv y s) := by
-  by_cases h : DifferentiableAt ℝ y s
-  · exact (L.hasFDerivAt.comp_hasDerivAt s h.hasDerivAt).deriv
-  · rw [deriv_zero_of_not_differentiableAt (L.comp_differentiableAt_iff.not.mpr h),
-      deriv_zero_of_not_differentiableAt h, map_zero]
+  simp only [deriv]
+  exact congrArg (fun φ ↦ φ 1) (L.toContinuousLinearEquiv.comp_fderiv (f := y) (x := s))
 
 private lemma memW11_comp_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -225,7 +224,7 @@ time-Lipschitz Condition `(S)` (`ConditionSLiteralWitness`), together with `Basi
 imply domain-propagating `ConditionS` and fails to yield a $W^{1,1}([0, 1])$ radial-subgradient
 multiplier for a global Bolza minimizer. -/
 theorem errata_conditionS_requires_domainPropagation :
-    let φ : ℝ → ℝ := fun r ↦ min (r ^ 2) ((r - 3) ^ 2 - 1)
+    (let φ : ℝ → ℝ := fun r ↦ min (r ^ 2) ((r - 3) ^ 2 - 1)
     let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun s _ u ↦ if s ≤ 1 / 2 ∨ ‖u‖ < 1 then (φ (u.ofLp 0) : EReal) else ⊤
     let b : EuclideanSpace ℝ (Fin 1) →
@@ -248,7 +247,7 @@ theorem errata_conditionS_requires_domainPropagation :
         IsOpen {r : ℝ | 0 < r ∧ Λ s y (r • u) < ⊤}) ∧
       ¬ ∃ p : ℝ → ℝ, MemW11 0 1 p ∧
         ∀ᵐ s ∂volume.restrict (Icc (0 : ℝ) 1),
-          p s ∈ radialMuSubdiff Λ s (y_star s) (u_star s) := by
+          p s ∈ radialMuSubdiff Λ s (y_star s) (u_star s)) := by
   intro φ Λ b g y_star u_star
   obtain ⟨hnb₀, _, hlg₀, hSlit₀, hmin₀, hlsc₀, hopen₀, hnotp₀⟩ :=
     OptimalControl.not_duBoisReymond_without_domainPropagation
@@ -393,7 +392,7 @@ almost-everywhere superlinearity (`IsSuperlinear` with $\Theta(r) = r^2$) togeth
 modifying $\Lambda(0, y, u)$ on the null set $\{0\}$ to the convex Huber function leaves
 $-1 \in \mathrm{radialMuSubdiff}\ \Lambda\ 0\ 0\ u$ for all $\|u\| > 1$. -/
 theorem errata_superlinear_ae_vs_everywhere :
-    let φ : EuclideanSpace ℝ (Fin 1) → ℝ :=
+    (let φ : EuclideanSpace ℝ (Fin 1) → ℝ :=
       fun u ↦ if ‖u‖ ≤ 1 then ‖u‖ ^ 2 else 2 * ‖u‖ - 1
     let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun s _ u ↦ if 0 < s then ((‖u‖ ^ 2 : ℝ) : EReal) else (φ u : EReal)
@@ -404,7 +403,7 @@ theorem errata_superlinear_ae_vs_everywhere :
     BasicAssumptions 0 1 Λ b univ univ g 1 1 1 ∧
       (∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)), (s, y, u) ∈ domLambda 0 1 Λ) ∧
       IsSuperlinear 0 1 Λ univ (fun r ↦ r ^ 2) ∧
-      ¬ ConditionG 0 1 Λ univ := by
+      ¬ ConditionG 0 1 Λ univ) := by
   intro φ Λ b g
   have hφ_cont : Continuous φ :=
     Continuous.if_le (continuous_norm.pow 2)
@@ -479,7 +478,7 @@ autonomous radially convex extended-real Lagrangian $\Lambda(s, y, u) = 1 - \sqr
 unbounded on `{‖y‖ + ‖u‖ ≤ 1, distChi .infty ≥ 1}` and its radial $\mu$-subgradients are
 unbounded below on `{‖u‖ < c, distChi .infty ≥ ρ}` for every $c \ge 1$ and $\rho > 0$. -/
 theorem errata_conditionH_infty_fails_prop313_and_prop317 :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun _ _ u ↦ if ‖u‖ < 1 then ((1 - Real.sqrt (1 - ‖u‖) : ℝ) : EReal) else ⊤
     let b : EuclideanSpace ℝ (Fin 1) →
         EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
@@ -496,7 +495,7 @@ theorem errata_conditionH_infty_fails_prop313_and_prop317 :
       (∀ c : ℝ, 1 ≤ c → ∀ ρ : ℝ, 0 < ρ → ∀ L : ℝ,
         ∃ u : EuclideanSpace ℝ (Fin 1),
           ‖u‖ < c ∧ Λ 0 0 u < ⊤ ∧ ENNReal.ofReal ρ ≤ distChi Λ 0 1 .infty (0, 0, u) ∧
-          ∃ p ∈ radialMuSubdiff Λ 0 0 u, p < L) := by
+          ∃ p ∈ radialMuSubdiff Λ 0 0 u, p < L)) := by
   intro Λ b g
   have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ _ ↦ by
     dsimp only [Λ]; split_ifs <;> [exact EReal.coe_ne_bot _; exact top_ne_bot]
@@ -616,11 +615,11 @@ theorem errata_conditionH_infty_fails_prop313_and_prop317 :
 `sInf (lowPValues 0 1 Λ univ .infty 0 c ρ) = ⊥` for every `c ≥ 1` and `ρ > 0`, and
 `¬ ConditionH 0 1 Λ univ 1 1 0 0 .infty`. -/
 theorem errata_sInf_lowPValues_eq_bot_and_not_conditionH_infty :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun _ _ u ↦ if ‖u‖ < 1 then ((1 - Real.sqrt (1 - ‖u‖) : ℝ) : EReal) else ⊤
     (∀ c : ℝ, 1 ≤ c → ∀ ρ : ℝ, 0 < ρ →
       sInf (lowPValues 0 1 Λ univ .infty 0 c ρ) = ⊥) ∧
-    ¬ ConditionH 0 1 Λ univ 1 1 0 0 .infty := by
+    ¬ ConditionH 0 1 Λ univ 1 1 0 0 .infty) := by
   intro Λ
   have herr := errata_conditionH_infty_fails_prop313_and_prop317
   have hbot : ∀ c : ℝ, 1 ≤ c → ∀ ρ : ℝ, 0 < ρ →
@@ -670,7 +669,7 @@ taking $\Lambda(s, y, u) = \|u\|^2 + \|y\|^{-1}$ ($y \neq 0$) and $\|u\|^2$ ($y 
 every point $(0, y_R, u_R)$ with $u_R = R$ and $y_R = (R^2 + 1)^{-1}$ has $1 \in
 \mathrm{radialMuSubdiff}\ \Lambda\ 0\ y_R\ u_R$. -/
 theorem errata_superlinear_without_upper_bound_fails_conditionG :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun _ y u ↦ ((‖u‖ ^ 2 + ‖y‖⁻¹ : ℝ) : EReal)
     let b :=
       fun (_ : EuclideanSpace ℝ (Fin 1)) ↦ ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))
@@ -682,7 +681,7 @@ theorem errata_superlinear_without_upper_bound_fails_conditionG :
       (∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)),
         ((‖u‖ ^ 2 : ℝ) : EReal) ≤ Λ s y u) ∧
       IsSuperlinear 0 1 Λ univ (fun r ↦ r ^ 2) ∧
-      ¬ ConditionG 0 1 Λ univ := by
+      ¬ ConditionG 0 1 Λ univ) := by
   intro Λ b g
   have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ _ ↦ EReal.coe_ne_bot _
   have hmeas : LebesgueBorelMeasurable Λ :=
@@ -750,7 +749,7 @@ $\Lambda(0, y, u) = 2$ if $\|u\| = 2$, $+\infty$ otherwise, satisfies `BasicAssu
 $([0, 1] \times \overline{B}_K \times \overline{B}_1) \cap \mathrm{Dom}(\Lambda)$, yet
 `sSup (highPValues 0 1 Λ univ K 1) = ⊤` for every $K \ge 0$. -/
 theorem errata_sup_highPValues_requires_everywhere_starShaped :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun s _ u ↦ if 0 < s then ((‖u‖ ^ 2 : ℝ) : EReal)
         else if ‖u‖ = 2 then (2 : EReal) else ⊤
     let b : EuclideanSpace ℝ (Fin 1) →
@@ -765,7 +764,7 @@ theorem errata_sup_highPValues_requires_everywhere_starShaped :
         ∀ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) K,
         ∀ w ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1,
           Λ s y w < ⊤ → |(Λ s y w).toReal| ≤ 1 ∧ (Λ s y w).toReal ≤ 1) ∧
-      (∀ K : ℝ, 0 ≤ K → sSup (highPValues 0 1 Λ univ K 1) = ⊤) := by
+      (∀ K : ℝ, 0 ≤ K → sSup (highPValues 0 1 Λ univ K 1) = ⊤)) := by
   intro Λ b g
   have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ _ ↦ by
     dsimp only [Λ]
@@ -1023,7 +1022,7 @@ on `domLambda`, and open positive rays does not imply `ConditionH` for any `χ �
 .control, .infty}`: taking $\Lambda(s, y, u) = u^2 + (1 + u)^{-1} - 1$ for $u > -1$ and $+\infty$
 for $u \le -1$, $\inf \mathrm{lowPValues}(\chi, 0, c, \rho) \to -\infty$ as $\rho \to 0^+$. -/
 theorem errata_conditionH_fails_prop318_euclid_control :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EReal :=
       fun _ _ w ↦ if -1 < w.ofLp 0
         then ((w.ofLp 0 ^ 2 + (1 + w.ofLp 0)⁻¹ - 1 : ℝ) : EReal) else ⊤
     let b : EuclideanSpace ℝ (Fin 1) →
@@ -1042,7 +1041,7 @@ theorem errata_conditionH_fails_prop318_euclid_control :
       (∀ s ∈ Icc (0 : ℝ) 1, ∀ (y u : EuclideanSpace ℝ (Fin 1)), Λ s y u < ⊤ →
         IsOpen {r : ℝ | 0 < r ∧ Λ s y (r • u) < ⊤}) ∧
       (∀ B δ : ℝ, 0 ≤ B → δ ∈ Ico (0 : ℝ) 1 → ∀ χ : DistKind,
-        ¬ ConditionH 0 1 Λ univ 1 2 B δ χ) := by
+        ¬ ConditionH 0 1 Λ univ 1 2 B δ χ)) := by
   intro Λ b g
   have hnb : ∀ s y w, Λ s y w ≠ ⊥ := fun _ _ _ ↦ by
     dsimp only [Λ]; split_ifs <;> [exact EReal.coe_ne_bot _; exact top_ne_bot]

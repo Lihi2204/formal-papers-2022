@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Borong Zhang, Leonardo Zepeda-Núñez, Qin
    Li, "Solving the Wide-band Inverse Scattering Problem via Equivariant Neural Networks",
-   arXiv:2212.06068 (v2), https://arxiv.org/abs/2212.06068, DOI:
+   arXiv:2212.06068 (v3), https://arxiv.org/abs/2212.06068, DOI:
    https://doi.org/10.1016/j.cam.2024.116050. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ Formalization of the discrete grids, back-scattering kernel representations, Imp
 II equivalence, Hermitian four-channel real/imaginary decomposition, cyclic shift operators, and
 Algorithm 3 uncompressed back-scattering layer from Sections 2.2, 2.3, and 3.1 of Borong Zhang,
 Leonardo Zepeda-Núñez, and Qin Li, *Solving the wide-band inverse scattering problem via
-equivariant neural networks* (`arXiv:2212.06068v2`,
+equivariant neural networks* (`arXiv:2212.06068v3`,
 `revision_clean.tex`).
 
 ## Main declarations

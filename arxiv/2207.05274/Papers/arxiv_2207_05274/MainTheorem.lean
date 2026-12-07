@@ -8,7 +8,7 @@ public import Papers.arxiv_2207_05274.HardyCompositionClaimOne
 
 This module formalizes Claim 2, the main characterization (**Theorem 1.1**), and concrete
 non-vacuity witnesses from Zhen Rong, *Hypercyclic and mixing composition operators on $H^p$*
-(`arXiv:2207.05274v1`, Section 1 & Section 2), building on the composition operator and Claim 1
+(`arXiv:2207.05274v2`, Section 1 & Section 2), building on the composition operator and Claim 1
 density results in `Papers.arxiv_2207_05274.HardyCompositionClaimOne`:
 
 1. **Orbital decay on $X_0(w_0)$ (`Claim 2`)**: if $\varphi \in \mathrm{Aut}(\mathbb{D})$ fixes

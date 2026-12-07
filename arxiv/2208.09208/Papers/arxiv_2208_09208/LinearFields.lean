@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,6 +20,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Papers.arxiv_2208_09208.LinearFieldIntegrals
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
@@ -27,8 +28,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 # Linear Electromagnetic Fields: Appendix B Bounds, Discrete Linear EM Equation, and Erratum 2
 
 This module builds on `LinearFieldIntegrals` to formalize Appendix B, Section III.A
-(`\label{Appl}`, `\eqref{eqdiscrete}`), and Appendix C of *Gauge-Invariant Semi-Discrete Wigner
-Theory* (`arXiv:2208.09208v1`, Phys. Rev.
+(Section III, Eq. (23)), and Appendix C of *Gauge-Invariant Semi-Discrete Wigner
+Theory* (`arXiv:2208.09208v3`, Phys. Rev.
 A 106, 052213 (2022)) on canonical `Mathlib`, `PaperLib.Analysis.Fourier.BoxFourier`, and
 `Papers.arxiv_2208_09208.Defs` carriers under standard Lean axioms.
 
@@ -52,22 +53,22 @@ A 106, 052213 (2022)) on canonical `Mathlib`, `PaperLib.Analysis.Fourier.BoxFour
   `Papers.arxiv_2208_09208.erratum2_eqdiscrete_counterexample`,
   `Papers.arxiv_2208_09208.erratum2_appendixC_counterexample`,
   `Papers.arxiv_2208_09208.exists_nontrivial_discreteLinearEM_witness`: exact finite-coherence
-  linear EM equation, Erratum 2 counterexamples for `\eqref{eqdiscrete}` and Appendix C, and
+  linear EM equation, Erratum 2 counterexamples for Eq. (23) and Appendix C, and
   smooth compactly supported non-vacuity witness.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
+In `main.tex` (`arXiv:2208.09208v3`):
 * Appendix B: `magneticSuppressionFactor`, `firstMagTerm_bound_of_kineticTerm`,
   `secondMagTerm_bound_of_firstMagTerm`, `quadMagTerm_bound_of_secondMagTerm`,
   `appendixB_nanoscale_hierarchy`.
-* Section III.A, `\eqref{eqdiscrete}`: `linearEMTauOp`, `discreteLinearEMOp`,
+* Section III.A, Eq. (23): `linearEMTauOp`, `discreteLinearEMOp`,
   `discreteLinearEMRHS`, `discreteLinearEMOp_eq_discreteLinearEMRHS`, `printedEqDiscreteRHS`.
 * Appendix C: `printedAppendixCRHS`, `erratum2_appendixC_counterexample`.
 
 ## Formalization Notes
 
-* **Erratum 2 (`\eqref{eqdiscrete}` lines 742–762 and Appendix C lines 1198, 1208–1236)**: the
+* **Erratum 2 (Eq. (23) lines 742–762 and Appendix C lines 1198, 1208–1236)**: the
   second magnetic `B₁` terms swap `∂_x` and `∂_y` on all three terms, duplicate the `1 / 6`
   `m_y ≠ 0` term (once inside `2 / 12` over `m ≠ 0` and again in `1 / 6` over `m_y ≠ 0`), omit
   the `m_x = 0` Kronecker restriction on the `m_y ≠ 0` term, and Appendix C line 1198 prints
@@ -86,7 +87,7 @@ namespace Papers.arxiv_2208_09208
 section AppendixBNanoscaleBounds
 
 /-- Dimensionless magnetic suppression factor `I = |e B s Δx| / ℏ` from Appendix B
-(`\label{AAA}`, `main.tex:1161`). -/
+(Appendix B, `main.tex:1161`). -/
 def magneticSuppressionFactor (e B s Δx ℏ : ℝ) : ℝ :=
   |e * B * s * Δx| / ℏ
 
@@ -96,7 +97,7 @@ theorem magneticSuppressionFactor_def (e B s Δx ℏ : ℝ) :
   rw [magneticSuppressionFactor]
 
 /-- Magnitude scale `|P| / (m Δx)` of the kinetic advection term `(P / m) · ∂_x` in
-`\eqref{Deafter}`. -/
+Eq. (22). -/
 def kineticCoeff (P m Δx : ℝ) : ℝ :=
   |P| / (m * Δx)
 
@@ -105,7 +106,7 @@ theorem kineticCoeff_def (P m Δx : ℝ) :
     kineticCoeff P m Δx = |P| / (m * Δx) := by
   rw [kineticCoeff]
 
-/-- Magnitude scale `|e B P s| / (m ℏ)` of the first magnetic term in `\eqref{Deafter}`. -/
+/-- Magnitude scale `|e B P s| / (m ℏ)` of the first magnetic term in Eq. (22). -/
 def firstMagCoeff (e B P s m ℏ : ℝ) : ℝ :=
   |e * B * P * s| / (m * ℏ)
 
@@ -115,7 +116,7 @@ theorem firstMagCoeff_def (e B P s m ℏ : ℝ) :
   rw [firstMagCoeff]
 
 /-- Magnitude scale `|B₁ e s²| / (12 m Δx)` of the second (linear-gradient) magnetic term in
-`\eqref{Deafter}`. -/
+Eq. (22). -/
 def secondMagCoeff (B₁ e s m Δx : ℝ) : ℝ :=
   |B₁ * e * s ^ 2| / (12 * m * Δx)
 
@@ -125,7 +126,7 @@ theorem secondMagCoeff_def (B₁ e s m Δx : ℝ) :
   rw [secondMagCoeff]
 
 /-- Magnitude scale `|e² B₁ B s³| / (12 m ℏ)` of the neglected quadratic magnetic term in
-`\eqref{Deafter}`. -/
+Eq. (22). -/
 def quadMagCoeff (e B₁ B s m ℏ : ℝ) : ℝ :=
   |e ^ 2 * B₁ * B * s ^ 3| / (12 * m * ℏ)
 
@@ -202,7 +203,7 @@ theorem quadMagTerm_bound_of_secondMagTerm (e B₁ B s m ℏ : ℝ) {Δx : ℝ} 
     have hℏ : ℏ ≠ 0 := right_ne_zero_of_mul hhm
     field_simp [hm, hℏ, hΔx.ne']
 
-/-- Concrete Appendix B (`\label{AAA}`, `main.tex:1143-1165`) nanoscale instantiation using
+/-- Concrete Appendix B (Appendix B, `main.tex:1143-1165`) nanoscale instantiation using
 standard SI electron parameters (`s = 20 nm`, `Δx = 1 nm`, `L_c = 100 nm`, `M = 25`, `B₀ = 1 T`,
 `B₁ = 1 / L_c`): `I < 1 / 10` and `10¹⁴ < kineticCoeff < 10¹⁵`,
 `10¹¹ < firstMagCoeff < kineticCoeff`, `10¹⁰ < secondMagCoeff < firstMagCoeff`, and
@@ -280,7 +281,7 @@ end AppendixBNanoscaleBounds
 section DiscreteLinearEMAndErratum2
 
 /-- Pre-`τ`-integration 2D finite-coherence linear EM right-hand side operator combining the
-electric `\eqref{tau}`/`\eqref{DF}` term and the first and second magnetic terms of `\eqref{De}`
+electric Eq. (15)/Eq. (16) term and the first and second magnetic terms of Eq. (9)
 (before dropping the quadratic `B₁ B(y)` term). -/
 def linearEMTauOp (ℏ e mass Ex Ey B₀ B₁ : ℝ) (L P x : Vec2)
     (fw dx_fw dy_fw : Mode2 → Vec2 → ℂ) (M : Mode2) : ℂ :=
@@ -325,7 +326,7 @@ theorem linearEMTauOp_def (ℏ e mass Ex Ey B₀ B₁ : ℝ) (L P x : Vec2)
   rw [linearEMTauOp]
 
 /-- `τ`-integrated 2D finite-coherence linear EM right-hand side operator obtained from
-`\eqref{Deafter}` (without the neglected quadratic magnetic term) and `\eqref{taucal}` (with the
+Eq. (22) (without the neglected quadratic magnetic term) and Eq. (21) (with the
 repaired `+` sign in `{\cal T}`). -/
 def discreteLinearEMOp (ℏ e mass Ex Ey B₀ B₁ : ℝ) (L P x : Vec2)
     (fw dx_fw dy_fw : Mode2 → Vec2 → ℂ) (M : Mode2) : ℂ :=
@@ -380,7 +381,7 @@ theorem linearEMTauOp_eq_discreteLinearEMOp (ℏ e mass Ex Ey B₀ B₁ : ℝ) (
   push_cast
   ring
 
-/-- Repaired exact finite-coherence linear EM right-hand side (`\eqref{eqdiscrete}` / Appendix C
+/-- Repaired exact finite-coherence linear EM right-hand side (Eq. (23) / Appendix C
 with exact `s`-Fourier moments and unswapped spatial derivatives). -/
 def discreteLinearEMRHS (ℏ e mass Ex Ey B₀ B₁ : ℝ) (L P x : Vec2)
     (fw dx_fw dy_fw : Mode2 → Vec2 → ℂ) (M : Mode2) : ℂ :=
@@ -425,28 +426,21 @@ theorem discreteLinearEMRHS_def (ℏ e mass Ex Ey B₀ B₁ : ℝ) (L P x : Vec2
 
 /-- Exact evaluation of `discreteLinearEMOp` to `discreteLinearEMRHS` using
 `Fourier.boxFourierCoeff_coord_apply`, `Fourier.boxFourierCoeff_coord_mul_apply`, and
-`Fourier.boxMoment_{zero,one,two}`. -/
+`Fourier.boxMoment_{zero,one,two}` for any `ℓ¹`-summable momentum slices at `x`. -/
 theorem discreteLinearEMOp_eq_discreteLinearEMRHS {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ)
     {mass : ℝ} (hm : mass ≠ 0) (Ex Ey B₀ B₁ : ℝ) {L : Vec2} (hL : ∀ i, 0 < L i) (P x : Vec2)
     {fw dx_fw dy_fw : Mode2 → Vec2 → ℂ} (M : Mode2)
-    (hfw : (Function.support fun K : Mode2 ↦ fw K x).Finite)
-    (hdx : (Function.support fun K : Mode2 ↦ dx_fw K x).Finite)
-    (hdy : (Function.support fun K : Mode2 ↦ dy_fw K x).Finite) :
+    (hfw : Summable fun K : Mode2 ↦ fw K x)
+    (hdx : Summable fun K : Mode2 ↦ dx_fw K x)
+    (hdy : Summable fun K : Mode2 ↦ dy_fw K x) :
     discreteLinearEMOp ℏ e mass Ex Ey B₀ B₁ L P x fw dx_fw dy_fw M =
       discreteLinearEMRHS ℏ e mass Ex Ey B₀ B₁ L P x fw dx_fw dy_fw M := by
-  have hfin_fw := shifted_support_finite2D (M := M) (x := x) hfw
-  have hfin_dx := shifted_support_finite2D (M := M) (x := x) hdx
-  have hfin_dy := shifted_support_finite2D (M := M) (x := x) hdy
-  let S := hfin_fw.toFinset ∪ hfin_dx.toFinset ∪ hfin_dy.toFinset
-  have hS_fw : ∀ k ∉ S, fw (M - k) x = 0 := fun k hk ↦ by
-    by_contra hnz
-    exact hk (Finset.mem_union_left _ (Finset.mem_union_left _ (hfin_fw.mem_toFinset.2 hnz)))
-  have hS_dx : ∀ k ∉ S, dx_fw (M - k) x = 0 := fun k hk ↦ by
-    by_contra hnz
-    exact hk (Finset.mem_union_left _ (Finset.mem_union_right _ (hfin_dx.mem_toFinset.2 hnz)))
-  have hS_dy : ∀ k ∉ S, dy_fw (M - k) x = 0 := fun k hk ↦ by
-    by_contra hnz
-    exact hk (Finset.mem_union_right _ (hfin_dy.mem_toFinset.2 hnz))
+  have hsum_fw : Summable fun k : Mode2 ↦ fw (M - k) x := summable_shifted_mode2 hfw
+  have hsum_dx : Summable fun k : Mode2 ↦ dx_fw (M - k) x := summable_shifted_mode2 hdx
+  have hsum_dy : Summable fun k : Mode2 ↦ dy_fw (M - k) x := summable_shifted_mode2 hdy
+  have hnorm_fw : Summable fun k : Mode2 ↦ ‖fw (M - k) x‖ := summable_norm_iff.mpr hsum_fw
+  have hnorm_dx : Summable fun k : Mode2 ↦ ‖dx_fw (M - k) x‖ := summable_norm_iff.mpr hsum_dx
+  have hnorm_dy : Summable fun k : Mode2 ↦ ‖dy_fw (M - k) x‖ := summable_norm_iff.mpr hsum_dy
   let By := linearMagneticScalar B₀ B₁ (x 1)
   let cx : ℂ := -((e : ℂ) / (Complex.I * (ℏ : ℂ))) * (((Ex * x 0 + By * P 1 / mass) : ℝ) : ℂ)
   let cy : ℂ := -((e : ℂ) / (Complex.I * (ℏ : ℂ))) * (((Ey * x 1 - By * P 0 / mass) : ℝ) : ℂ)
@@ -477,25 +471,85 @@ theorem discreteLinearEMOp_eq_discreteLinearEMRHS {ℏ : ℝ} (hℏ : ℏ ≠ 0)
           ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
             (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
           ((s 0 : ℂ) * (s 1 : ℂ)) * dy_fw (M - k) x) := by
-    rw [tsum_eq_sum (s := S) (fun k hk ↦ by rw [hS_fw k hk, hS_dx k hk, hS_dy k hk]; ring),
-      tsum_eq_sum (s := S) (fun k hk ↦ by rw [hS_fw k hk, mul_zero]),
-      tsum_eq_sum (s := S) (fun k hk ↦ by rw [hS_fw k hk, mul_zero]),
-      tsum_eq_sum (s := S) (fun k hk ↦ by rw [hS_dx k hk, mul_zero]),
-      tsum_eq_sum (s := S) (fun k hk ↦ by rw [hS_dy k hk, mul_zero]),
-      Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
-      ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_; dsimp only [cx, cy, cm, By]; ring
-  have hint0 := integrableOn_centeredBox2D_tsum_mul ℏ (L := L) (g := fun s : Vec2 ↦ (s 0 : ℂ))
-    (continuous_ofReal.comp (continuous_apply 0)) hS_fw cx
-  have hint1 := integrableOn_centeredBox2D_tsum_mul ℏ (L := L) (g := fun s : Vec2 ↦ (s 1 : ℂ))
-    (continuous_ofReal.comp (continuous_apply 1)) hS_fw cy
-  have hint2 := integrableOn_centeredBox2D_tsum_mul ℏ (L := L)
+    have hnorm_exp (k : Mode2) :
+        ‖Complex.exp (-Complex.I *
+          ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+            (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ))‖ = 1 := by
+      rw [show (-Complex.I *
+            ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+              (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) =
+          ((-(((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+              (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ) : ℝ) : ℂ) * Complex.I by
+            push_cast; ring]
+      exact Complex.norm_exp_ofReal_mul_I _
+    have hs0 : Summable fun k : Mode2 ↦ Complex.exp (-Complex.I *
+        ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+          (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+        (s 0 : ℂ) * fw (M - k) x := by
+      refine Summable.of_norm_bounded (hnorm_fw.mul_left ‖(s 0 : ℂ)‖) fun k ↦ ?_
+      rw [norm_mul, norm_mul, hnorm_exp k, one_mul]
+    have hs1 : Summable fun k : Mode2 ↦ Complex.exp (-Complex.I *
+        ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+          (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+        (s 1 : ℂ) * fw (M - k) x := by
+      refine Summable.of_norm_bounded (hnorm_fw.mul_left ‖(s 1 : ℂ)‖) fun k ↦ ?_
+      rw [norm_mul, norm_mul, hnorm_exp k, one_mul]
+    have hs2 : Summable fun k : Mode2 ↦ Complex.exp (-Complex.I *
+        ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+          (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+        (s 1 : ℂ) ^ 2 * dx_fw (M - k) x := by
+      refine Summable.of_norm_bounded (hnorm_dx.mul_left ‖(s 1 : ℂ) ^ 2‖) fun k ↦ ?_
+      rw [norm_mul, norm_mul, hnorm_exp k, one_mul]
+    have hs3 : Summable fun k : Mode2 ↦ Complex.exp (-Complex.I *
+        ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+          (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+        ((s 0 : ℂ) * (s 1 : ℂ)) * dy_fw (M - k) x := by
+      refine Summable.of_norm_bounded (hnorm_dy.mul_left ‖(s 0 : ℂ) * (s 1 : ℂ)‖) fun k ↦ ?_
+      rw [norm_mul, norm_mul, hnorm_exp k, one_mul]
+    have hrew : ∀ k : Mode2,
+        Complex.exp (-Complex.I * ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+            (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+          (((-((e : ℂ) / (Complex.I * (ℏ : ℂ))) *
+              (((Ex * x 0 + linearMagneticScalar B₀ B₁ (x 1) * P 1 / mass) : ℝ) : ℂ) * (s 0 : ℂ) -
+            ((e : ℂ) / (Complex.I * (ℏ : ℂ))) *
+              (((Ey * x 1 - linearMagneticScalar B₀ B₁ (x 1) * P 0 / mass) : ℝ) : ℂ) *
+                (s 1 : ℂ)) * fw (M - k) x) -
+            ((B₁ * e / (12 * mass) : ℝ) : ℂ) *
+              ((s 1 : ℂ) ^ 2 * dx_fw (M - k) x - (s 1 : ℂ) * (s 0 : ℂ) * dy_fw (M - k) x)) =
+        cx * (Complex.exp (-Complex.I *
+          ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+            (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+          (s 0 : ℂ) * fw (M - k) x) +
+        cy * (Complex.exp (-Complex.I *
+          ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+            (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+          (s 1 : ℂ) * fw (M - k) x) +
+        (-cm) * (Complex.exp (-Complex.I *
+          ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+            (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+          (s 1 : ℂ) ^ 2 * dx_fw (M - k) x) +
+        cm * (Complex.exp (-Complex.I *
+          ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
+            (k 1 : ℝ) * discreteMomentumStep2D ℏ L 1 * s 1) / ℏ : ℝ) : ℂ)) *
+          ((s 0 : ℂ) * (s 1 : ℂ)) * dy_fw (M - k) x) := fun k ↦ by
+      dsimp only [cx, cy, cm, By]; ring
+    simp_rw [hrew]
+    rw [Summable.tsum_add (((hs0.mul_left _).add (hs1.mul_left _)).add (hs2.mul_left _))
+        (hs3.mul_left _),
+      Summable.tsum_add ((hs0.mul_left _).add (hs1.mul_left _)) (hs2.mul_left _),
+      Summable.tsum_add (hs0.mul_left _) (hs1.mul_left _),
+      tsum_mul_left, tsum_mul_left, tsum_mul_left, tsum_mul_left]
+  have hint0 := integrableOn_centeredBox2D_tsum_mul_of_summable ℏ (L := L)
+    (g := fun s : Vec2 ↦ (s 0 : ℂ)) (continuous_ofReal.comp (continuous_apply 0)) hsum_fw cx
+  have hint1 := integrableOn_centeredBox2D_tsum_mul_of_summable ℏ (L := L)
+    (g := fun s : Vec2 ↦ (s 1 : ℂ)) (continuous_ofReal.comp (continuous_apply 1)) hsum_fw cy
+  have hint2 := integrableOn_centeredBox2D_tsum_mul_of_summable ℏ (L := L)
     (g := fun s : Vec2 ↦ (s 1 : ℂ) ^ 2) ((continuous_ofReal.comp (continuous_apply 1)).pow 2)
-    hS_dx (-cm)
-  have hint3 := integrableOn_centeredBox2D_tsum_mul ℏ (L := L)
+    hsum_dx (-cm)
+  have hint3 := integrableOn_centeredBox2D_tsum_mul_of_summable ℏ (L := L)
     (g := fun s : Vec2 ↦ (s 0 : ℂ) * (s 1 : ℂ))
     ((continuous_ofReal.comp (continuous_apply 0)).mul
-      (continuous_ofReal.comp (continuous_apply 1))) hS_dy cm
+      (continuous_ofReal.comp (continuous_apply 1))) hsum_dy cm
   rw [discreteLinearEMOp_def,
     setIntegral_congr_fun (Fourier.measurableSet_centeredBox L) fun s _ ↦ hsplit s,
     MeasureTheory.integral_add ((hint0.fun_add hint1).fun_add hint2) hint3,
@@ -503,8 +557,8 @@ theorem discreteLinearEMOp_eq_discreteLinearEMRHS {ℏ : ℝ} (hℏ : ℏ ≠ 0)
     MeasureTheory.integral_add hint0 hint1,
     MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
     MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul]
-  have hI0 := boxIntegral2D_tsum_coord0_eq_tsum hℏ hL hS_fw
-  have hI1 := boxIntegral2D_tsum_coord1_eq_tsum hℏ hL hS_fw
+  have hI0 := boxIntegral2D_tsum_coord0_eq_tsum_of_summable hℏ hL hsum_fw
+  have hI1 := boxIntegral2D_tsum_coord1_eq_tsum_of_summable hℏ hL hsum_fw
   have hI2 : ((L 0 * L 1 : ℝ) : ℂ)⁻¹ *
       (∫ s in Fourier.centeredBox L, ∑' k : Mode2, Complex.exp (-Complex.I *
         ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
@@ -513,18 +567,20 @@ theorem discreteLinearEMOp_eq_discreteLinearEMRHS {ℏ : ℝ} (hℏ : ℏ ≠ 0)
       ((L 1 : ℂ) ^ 2 / 12) * dx_fw M x + (2 * (ℏ : ℂ) ^ 2) * ∑' my : ℤ, (if my = 0 then (0 : ℂ)
         else (-1 : ℂ) ^ my / ((my : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)) ^ 2) *
           dx_fw (M - ![0, my]) x := by
-    rw [boxIntegral2D_tsum_eq_sum_boxFourierCoeff hℏ (g := fun s : Vec2 ↦ (s 1 : ℂ) ^ 2)
-      ((continuous_ofReal.comp (continuous_apply 1)).pow 2) hS_dx]
+    rw [boxIntegral2D_tsum_eq_tsum_boxFourierCoeff hℏ (g := fun s : Vec2 ↦ (s 1 : ℂ) ^ 2)
+      ((continuous_ofReal.comp (continuous_apply 1)).pow 2) hsum_dx]
     simp_rw [boxFourierCoeff2D_coord1_sq hℏ hL]
-    have hsplit_sum : (∑ k ∈ S, (if k 0 = 0 then (if k 1 = 0 then (L 1 : ℂ) ^ 2 / 12 else
-        2 * (ℏ : ℂ) ^ 2 * (-1 : ℂ) ^ (k 1) /
-          ((k 1 : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)) ^ 2) else 0) * dx_fw (M - k) x) =
-        (∑ k ∈ S, if k = 0 then ((L 1 : ℂ) ^ 2 / 12) * dx_fw M x else 0) +
-        ∑ k ∈ S, if k 0 = 0 then (2 * (ℏ : ℂ) ^ 2) * ((if k 1 = 0 then (0 : ℂ) else
-          (-1 : ℂ) ^ (k 1) / ((k 1 : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)) ^ 2) *
-          dx_fw (M - ![0, k 1]) x) else 0 := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
+    let f₀ : Mode2 → ℂ := fun k ↦ if k = 0 then ((L 1 : ℂ) ^ 2 / 12) * dx_fw M x else 0
+    let f₁ : Mode2 → ℂ := fun k ↦
+      if k 0 = 0 then (2 * (ℏ : ℂ) ^ 2) * ((if k 1 = 0 then (0 : ℂ) else
+        (-1 : ℂ) ^ (k 1) / ((k 1 : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)) ^ 2) *
+        dx_fw (M - ![0, k 1]) x) else 0
+    have hsplit_term : ∀ k : Mode2,
+        (if k 0 = 0 then (if k 1 = 0 then (L 1 : ℂ) ^ 2 / 12 else
+          2 * (ℏ : ℂ) ^ 2 * (-1 : ℂ) ^ (k 1) /
+            ((k 1 : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)) ^ 2) else 0) * dx_fw (M - k) x =
+          f₀ k + f₁ k := fun k ↦ by
+      dsimp only [f₀, f₁]
       by_cases hk0 : k 0 = 0
       · by_cases hk1 : k 1 = 0
         · have hkeq : k = 0 := by ext i; fin_cases i <;> [exact hk0; exact hk1]
@@ -533,18 +589,51 @@ theorem discreteLinearEMOp_eq_discreteLinearEMRHS {ℏ : ℝ} (hℏ : ℏ ≠ 0)
           have hkeq : k = ![0, k 1] := by ext i; fin_cases i <;> [exact hk0; rfl]
           simp only [hk0, hk1, hkne, ↓reduceIte, zero_add]; rw [← hkeq]; ring
       · have hkne : k ≠ 0 := fun h ↦ hk0 (by simp [h]); simp [hk0, hkne]
-    have hzero_term : (∑ k ∈ S, if k = 0 then ((L 1 : ℂ) ^ 2 / 12) * dx_fw M x else 0) =
-        ((L 1 : ℂ) ^ 2 / 12) * dx_fw M x := by
-      rw [Finset.sum_ite_eq']
-      by_cases h0S : (0 : Mode2) ∈ S
-      · simp [h0S]
-      · have hdx0 := hS_dx 0 h0S; rw [sub_zero] at hdx0; simp [h0S, hdx0]
-    rw [hsplit_sum, hzero_term, sum_mode2_axis1_eq_tsum (F := fun my ↦ (2 * (ℏ : ℂ) ^ 2) *
+    have hf₀_sum : Summable f₀ :=
+      (hasSum_ite_eq (0 : Mode2) (((L 1 : ℂ) ^ 2 / 12) * dx_fw M x)).summable
+    have hf₁_sum : Summable f₁ := by
+      let C₁ : ℝ := 2 * ‖(ℏ : ℂ)‖ ^ 2 / ‖(discreteMomentumStep2D ℏ L 1 : ℂ)‖ ^ 2
+      refine Summable.of_norm_bounded (hnorm_dx.mul_left C₁) fun k ↦ ?_
+      dsimp only [f₁]
+      by_cases hk0 : k 0 = 0
+      · by_cases hk1 : k 1 = 0
+        · simp only [hk0, hk1, ↓reduceIte, zero_mul, mul_zero, norm_zero]
+          positivity
+        · have hk1_ge : (1 : ℝ) ≤ ‖(k 1 : ℂ)‖ := by
+            rw [Complex.norm_intCast]
+            exact_mod_cast Int.one_le_abs hk1
+          have hpow_ge : (1 : ℝ) ≤ ‖(k 1 : ℂ)‖ ^ 2 := by nlinarith
+          have hkeq : ![0, k 1] = k := by ext i; fin_cases i <;> [exact hk0.symm; rfl]
+          simp only [hk0, hk1, ↓reduceIte]
+          rw [hkeq, norm_mul, norm_mul, norm_mul, norm_div, norm_zpow, norm_neg, norm_one, one_zpow]
+          simp only [Complex.norm_ofNat, norm_pow, norm_mul, mul_pow]
+          have hΔP_pos : 0 < ‖(discreteMomentumStep2D ℏ L 1 : ℂ)‖ ^ 2 := by
+            have hΔP_ne : (discreteMomentumStep2D ℏ L 1 : ℂ) ≠ 0 := by
+              rw [discreteMomentumStep2D_def]
+              exact Complex.ofReal_ne_zero.2 (div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero
+                Real.pi_ne_zero) hℏ) (hL 1).ne')
+            positivity
+          calc 2 * ‖(ℏ : ℂ)‖ ^ 2 *
+                (1 / (‖(k 1 : ℂ)‖ ^ 2 * ‖(discreteMomentumStep2D ℏ L 1 : ℂ)‖ ^ 2) *
+                  ‖dx_fw (M - k) x‖)
+              ≤ 2 * ‖(ℏ : ℂ)‖ ^ 2 *
+                  (1 / (1 * ‖(discreteMomentumStep2D ℏ L 1 : ℂ)‖ ^ 2) * ‖dx_fw (M - k) x‖) := by
+                gcongr
+            _ = C₁ * ‖dx_fw (M - k) x‖ := by simp only [C₁, one_mul]; ring
+      · simp only [hk0, ↓reduceIte, norm_zero]
+        positivity
+    simp_rw [hsplit_term]
+    rw [Summable.tsum_add hf₀_sum hf₁_sum]
+    have h0 : ∑' k : Mode2, f₀ k = ((L 1 : ℂ) ^ 2 / 12) * dx_fw M x := tsum_ite_eq 0 _
+    have h1 : ∑' k : Mode2, f₁ k = (2 * (ℏ : ℂ) ^ 2) * ∑' my : ℤ,
+        (if my = 0 then (0 : ℂ) else (-1 : ℂ) ^ my /
+          ((my : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)) ^ 2) * dx_fw (M - ![0, my]) x := by
+      dsimp only [f₁]
+      rw [tsum_mode2_axis1_eq_tsum (F := fun my ↦ (2 * (ℏ : ℂ) ^ 2) *
         ((if my = 0 then (0 : ℂ) else (-1 : ℂ) ^ my /
-          ((my : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)) ^ 2) * dx_fw (M - ![0, my]) x))
-      (fun k hk hk0 ↦ by
-        have hkeq : k = ![0, k 1] := by ext i; fin_cases i <;> [exact hk0; rfl]
-        rw [← hkeq, hS_dx k hk, mul_zero, mul_zero]), tsum_mul_left]
+          ((my : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)) ^ 2) * dx_fw (M - ![0, my]) x)),
+        tsum_mul_left]
+    rw [h0, h1]
   have hI3 : ((L 0 * L 1 : ℝ) : ℂ)⁻¹ *
       (∫ s in Fourier.centeredBox L, ∑' k : Mode2, Complex.exp (-Complex.I *
         ((((k 0 : ℝ) * discreteMomentumStep2D ℏ L 0 * s 0 +
@@ -554,13 +643,14 @@ theorem discreteLinearEMOp_eq_discreteLinearEMRHS {ℏ : ℝ} (hℏ : ℏ ≠ 0)
         else ((-1 : ℂ) ^ (k 0) / ((k 0 : ℂ) * (discreteMomentumStep2D ℏ L 0 : ℂ))) *
           ((-1 : ℂ) ^ (k 1) / ((k 1 : ℂ) * (discreteMomentumStep2D ℏ L 1 : ℂ)))) *
           dy_fw (M - k) x := by
-    rw [boxIntegral2D_tsum_eq_sum_boxFourierCoeff hℏ
+    rw [boxIntegral2D_tsum_eq_tsum_boxFourierCoeff hℏ
       (g := fun s : Vec2 ↦ (s 0 : ℂ) * (s 1 : ℂ))
       ((continuous_ofReal.comp (continuous_apply 0)).mul
-        (continuous_ofReal.comp (continuous_apply 1))) hS_dy]
+        (continuous_ofReal.comp (continuous_apply 1))) hsum_dy]
     simp_rw [boxFourierCoeff2D_coord0_mul_coord1 hℏ hL]
-    rw [← tsum_mul_left, tsum_eq_sum (s := S) (fun k hk ↦ by rw [hS_dy k hk, mul_zero, mul_zero])]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_; split_ifs <;> ring
+    rw [← tsum_mul_left]
+    refine tsum_congr fun k ↦ ?_
+    split_ifs <;> ring
   rw [mul_add, mul_add, mul_add,
     mul_left_comm ((L 0 * L 1 : ℝ) : ℂ)⁻¹ cx, mul_left_comm ((L 0 * L 1 : ℝ) : ℂ)⁻¹ cy,
     mul_left_comm ((L 0 * L 1 : ℝ) : ℂ)⁻¹ (-cm), mul_left_comm ((L 0 * L 1 : ℝ) : ℂ)⁻¹ cm,
@@ -581,7 +671,7 @@ theorem discreteLinearEMOp_eq_discreteLinearEMRHS {ℏ : ℝ} (hℏ : ℏ ≠ 0)
     ← mul_assoc cm, hcx, hcy, hcm0, hcm1, hcm2]
   dsimp only [By]; ring
 
-/-- Printed `\eqref{eqdiscrete}` right-hand side (`main.tex` lines 725–766), reproducing:
+/-- Printed Eq. (23) right-hand side (`main.tex` lines 725–766), reproducing:
 1) the swapped `∂_x`/`∂_y` on all three `B₁` terms,
 2) the duplicated `1 / 6` `m_y ≠ 0` term (`2 / 12` inside `(1 - δ_{m, 0})` plus `1 / 6` outside),
 3) the missing `δ_{m_x, 0}` restriction on both `m_y ≠ 0` terms, and
@@ -629,7 +719,7 @@ theorem printedEqDiscreteRHS_def (ℏ e mass Ex Ey B₀ B₁ : ℝ) (L P x : Vec
             dy_fw (M - k) x) := by
   rw [printedEqDiscreteRHS]
 
-/-- Printed Appendix C `\label{AAB}` right-hand side (`main.tex` lines 1179–1236), reproducing
+/-- Printed Appendix C right-hand side (`main.tex` lines 1179–1236), reproducing
 the swapped `∂_x`/`∂_y` on all three `B₁` terms, the duplicated `2 / 12` `m_y ≠ 0` term summed over
 `m_x, m_y ≠ 0`, and the `1 / 6` and `L_y² / 144` terms acting on `∂_y f_w`. -/
 def printedAppendixCRHS (ℏ e mass Ex Ey B₀ B₁ : ℝ) (L P x : Vec2)
@@ -786,7 +876,7 @@ private lemma erratum2_repaired_eval {L : Vec2} (hL : ∀ i, 0 < L i)
   exact div_ne_zero (mul_ne_zero (mul_ne_zero hB₁ he) (pow_ne_zero 2 (hL 1).ne'))
     (mul_ne_zero (by norm_num) hm)
 
-/-- Erratum 2 counterexample for `\eqref{eqdiscrete}` (lines 742–762 of `main.tex`): for any
+/-- Erratum 2 counterexample for Eq. (23) (lines 742–762 of `main.tex`): for any
 nonzero `ℏ, L, e, mass, B₁` and any `Ex, Ey, B₀, P`, there exists a smooth compactly supported (in
 `x`) and finitely supported (in `M`) phase-space profile `fw` with genuine partial derivatives
 `dx_fw, dy_fw` separating `discreteLinearEMRHS` from `printedEqDiscreteRHS`. -/
@@ -814,7 +904,7 @@ theorem erratum2_eqdiscrete_counterexample {ℏ : ℝ} (_hℏ : 0 < ℏ) {L : Ve
       simp [hk0, hkneg]
   rw [hprinted]; exact hrep
 
-/-- Erratum 2 counterexample for Appendix C `\label{AAB}` (`main.tex` lines 1179–1236): on the
+/-- Erratum 2 counterexample for Appendix C (`main.tex` lines 1179–1236): on the
 same smooth compactly supported profile `fw`, `discreteLinearEMRHS` differs strictly from
 `printedAppendixCRHS`. -/
 theorem erratum2_appendixC_counterexample {ℏ : ℝ} (_hℏ : 0 < ℏ) {L : Vec2} (hL : ∀ i, 0 < L i)
@@ -928,8 +1018,17 @@ theorem exists_nontrivial_discreteLinearEM_witness {ℏ : ℝ} (hℏ : 0 < ℏ) 
     · subst hB₀; simpa using mul_ne_zero hB₁ (by norm_num : (1 / 4 : ℝ) ≠ 0)
     · simpa using hB₀
   have h1y_ne : (1 + 2 * y₁ : ℝ) ≠ 0 := by dsimp [y₁]; split_ifs <;> norm_num
+  have hsum_fw : Summable fun K : Mode2 ↦ fw K x :=
+    summable_of_ne_finset_zero (s := hsupp_fw.toFinset) fun K hK ↦ by
+      by_contra hne; exact hK (hsupp_fw.mem_toFinset.mpr hne)
+  have hsum_dx : Summable fun K : Mode2 ↦ dx_fw K x :=
+    summable_of_ne_finset_zero (s := hsupp_dx.toFinset) fun K hK ↦ by
+      by_contra hne; exact hK (hsupp_dx.mem_toFinset.mpr hne)
+  have hsum_dy : Summable fun K : Mode2 ↦ dy_fw K x :=
+    summable_of_ne_finset_zero (s := hsupp_dy.toFinset) fun K hK ↦ by
+      by_contra hne; exact hK (hsupp_dy.mem_toFinset.mpr hne)
   refine ⟨P, x, fun M ↦ discreteLinearEMOp_eq_discreteLinearEMRHS hℏ.ne' e hm Ex Ey B₀ B₁ hL
-    P x M hsupp_fw hsupp_dx hsupp_dy, ?_, ?_, ?_⟩
+    P x M hsum_fw hsum_dx hsum_dy, ?_, ?_, ?_⟩
   · have hM10 : discreteLinearEMRHS ℏ e mass Ex Ey B₀ B₁ L P x fw dx_fw dy_fw ![1, 0] =
         -((e * (linearMagneticScalar B₀ B₁ y₁ / mass) : ℝ) : ℂ) *
           (-(1 : ℂ) / (discreteMomentumStep2D ℏ L 0 : ℂ)) * ((1 + 2 * y₁ : ℝ) : ℂ) := by

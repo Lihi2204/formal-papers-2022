@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ Uniform quadratic lower bound over `omegaP d_under rbar` with logarithmic grid-d
 (Proposition Q4 / 4.8 and Lemma A.9), Matrix Chernoff specialization for `IsRegenerativeOLP`, a
 jointly satisfiable `Uniform[-1, 1]` non-vacuity instance, and counterexamples refuting the
 verbatim paper concentration bounds for Owen Shen, *Online Regenerative Learning*
-(`arXiv:2209.08657v1`).
+(`arXiv:2209.08657v2`).
 
 ## Main declarations
 - Grid & uniform lower bound: `dualConcGridRatio`, `dualConcGridDepth`, `dualConcDepthCoeff`,
@@ -33,10 +33,10 @@ verbatim paper concentration bounds for Owen Shen, *Online Regenerative Learning
   `not_prop_Q3_verbatim`, `not_prop_410_verbatim`, `not_prop_Q4_verbatim`.
 
 ## Source correspondence
-Anchored to `main.tex` (`arXiv:2209.08657v1`):
-- Proposition `\ref{Q4}` / `\label{4.8}` (L537–552, L1327–1432) and Lemma `\ref{A 9}`
+Anchored to `main.tex` (`arXiv:2209.08657v2`):
+- Proposition 3.11 (L537–552, L1327–1432) and Lemma A.11
   (L1794–1804): `prop_Q4_uniform_quadratic_lower`, `not_prop_Q4_verbatim`.
-- Counterexamples for verbatim Propositions `\ref{Q3}` / `\ref{4.10}` / `\ref{Q4}`:
+- Counterexamples for verbatim Propositions 3.10 / A.2 / 3.11:
   `not_prop_Q3_verbatim`, `not_prop_410_verbatim`, `not_prop_Q4_verbatim` (while repaired
   Proposition L1353 is proved in `DualConcentration.lean` as `prop_L1353_secondOrder_conc`).
 -/

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,9 +19,9 @@ public import Papers.arxiv_2206_03629.PostMalcevDual
 
 Formalization under standard Lean axioms of Section 4.2 (post-Malcev algebras, canonical
 examples, Malcev-admissible algebras, and constructions from weighted $\mathcal{O}$-operators and
-Rota–Baxter operators) of Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629`),
-re-exporting Sections 4.1–4.2 from `Papers.«arxiv-2206.03629».PostMalcevSemidirect` and
-`Papers.«arxiv-2206.03629».PostMalcevDual`:
+Rota–Baxter operators) of Harrathi, Mabrouk, Ncib, and Silvestrov (`arXiv:2206.03629v1`),
+re-exporting Sections 4.1–4.2 from `Papers.arxiv_2206_03629.PostMalcevSemidirect` and
+`Papers.arxiv_2206_03629.PostMalcevDual`:
 
 - **Canonical post-Malcev examples**: `PreMalcevAbelianPost`, `PostLieToPostMalcev`,
   `OppTriPostMalcev`.
@@ -35,21 +35,19 @@ re-exporting Sections 4.1–4.2 from `Papers.«arxiv-2206.03629».PostMalcevSemi
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.1 (`\label{semidirectproductMalcev}`–`\label{cor:induced-malc}`): re-exported via
-    `Papers.«arxiv-2206.03629».PostMalcevSemidirect`
+  - Section 4.1 (Propositions 4.1–4.5, Corollary 4.1): re-exported via
+    `Papers.arxiv_2206_03629.PostMalcevSemidirect`
   - Section 4.2, Example 4.3 — `PreMalcevAbelianPost`, `PostLieToPostMalcev`, `OppTriPostMalcev`
-  - Section 4.2, Proposition 4.6 (`\label{postmalcev==>malcev}`), Remark 4.1, Propositions
-    4.7–4.8, Theorem 4.1 (`\label{DoubleBarcket}`): re-exported via
-    `Papers.«arxiv-2206.03629».PostMalcevDual`
-  - Section 4.2, Corollary 4.1 (`\label{Admissibilemalcev}`) — `AdmissiblePostMalcev`
-  - Section 4.2, Theorem 4.2 (`\label{thm:depostmal}`), Propositions 4.9–4.10
-    (`\label{pro:mor-o-op-post-Malcev}`), Corollary 4.2 (`\label{PostMalcevByRotaBaxter}`) —
+  - Section 4.2, Proposition 4.6, Remark 4.1, Propositions 4.7–4.8, Theorem 4.1: re-exported via
+    `Papers.arxiv_2206_03629.PostMalcevDual`
+  - Section 4.2, Corollary 4.2 — `AdmissiblePostMalcev`
+  - Section 4.2, Theorem 4.2 (Eq. (4.16)), Propositions 4.9–4.10, Corollary 4.3 —
     `WeightedOOpPostMalcev`, `WeightedMalcevOOpHom.postMalcevHom`,
     `compatiblePostMalcev_iff_exists_invertible_oOp`, `RotaBaxterPostMalcev`,
     `compatiblePostMalcevOfInvertibleRotaBaxter`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03629
 
@@ -61,14 +59,14 @@ section PostMalcevExamples
 
 /-- Canonical post-Malcev wrapper on a pre-Malcev algebra `A` with zero initial Malcev bracket
 and `tri x y = PreMalcevRing.tri x y`. -/
-def PreMalcevAbelianPost (A : Type v) : Type v := A
+@[expose] def PreMalcevAbelianPost (A : Type v) : Type v := A
 
 namespace PreMalcevAbelianPost
 
 /-- Wraps `x : A` into `PreMalcevAbelianPost A`. -/
-def of {A : Type v} (x : A) : PreMalcevAbelianPost A := x
+@[expose] def of {A : Type v} (x : A) : PreMalcevAbelianPost A := x
 /-- Extracts the underlying element of `A` from `PreMalcevAbelianPost A`. -/
-def toPreMalcev {A : Type v} (x : PreMalcevAbelianPost A) : A := x
+@[expose] def toPreMalcev {A : Type v} (x : PreMalcevAbelianPost A) : A := x
 
 @[simp] theorem toPreMalcev_of {A : Type v} (x : A) : toPreMalcev (of x) = x := rfl
 @[simp] theorem of_toPreMalcev {A : Type v} (x : PreMalcevAbelianPost A) :
@@ -142,14 +140,14 @@ end PreMalcevAbelianPost
 
 /-- Canonical post-Malcev wrapper on a post-Lie algebra `L` with its Lie bracket and product
 `tri x y = PostLieRing.tri x y`. -/
-def PostLieToPostMalcev (L : Type v) : Type v := L
+@[expose] def PostLieToPostMalcev (L : Type v) : Type v := L
 
 namespace PostLieToPostMalcev
 
 /-- Wraps `x : L` into `PostLieToPostMalcev L`. -/
-def of {L : Type v} (x : L) : PostLieToPostMalcev L := x
+@[expose] def of {L : Type v} (x : L) : PostLieToPostMalcev L := x
 /-- Extracts the underlying element of `L` from `PostLieToPostMalcev L`. -/
-def toPostLie {L : Type v} (x : PostLieToPostMalcev L) : L := x
+@[expose] def toPostLie {L : Type v} (x : PostLieToPostMalcev L) : L := x
 
 @[simp] theorem toPostLie_of {L : Type v} (x : L) : toPostLie (of x) = x := rfl
 @[simp] theorem of_toPostLie {L : Type v} (x : PostLieToPostMalcev L) :
@@ -264,14 +262,14 @@ end PostLieToPostMalcev
 
 /-- Canonical post-Malcev wrapper on any Malcev algebra `A` satisfying Sagle's identity, with
 initial bracket `⁅x, y⁆` and opposite product `x ▷ y = ⁅y, x⁆`. -/
-def OppTriPostMalcev (A : Type v) : Type v := A
+@[expose] def OppTriPostMalcev (A : Type v) : Type v := A
 
 namespace OppTriPostMalcev
 
 /-- Wraps `x : A` into `OppTriPostMalcev A`. -/
-def of {A : Type v} (x : A) : OppTriPostMalcev A := x
+@[expose] def of {A : Type v} (x : A) : OppTriPostMalcev A := x
 /-- Extracts the underlying element of `A` from `OppTriPostMalcev A`. -/
-def toMalcev {A : Type v} (x : OppTriPostMalcev A) : A := x
+@[expose] def toMalcev {A : Type v} (x : OppTriPostMalcev A) : A := x
 
 @[simp] theorem toMalcev_of {A : Type v} (x : A) : toMalcev (of x) = x := rfl
 @[simp] theorem of_toMalcev {A : Type v} (x : OppTriPostMalcev A) : of (toMalcev x) = x := rfl
@@ -343,7 +341,7 @@ private lemma oppTri_postMalcev_axioms {A : Type v} [MalcevRing A] (hA : Satisfi
       MalcevRing.lie_skew ⁅a, ⁅b, d⁆⁆ c, MalcevRing.lie_skew ⁅⁅c, a⁆, d⁆ b, neg_neg, h]; abel
 
 /-- Given `SatisfiesSagle A`, `(A, ⁅·, ·⁆, (x, y) ↦ ⁅y, x⁆)` is a post-Malcev ring. -/
-@[instance_reducible] def postMalcevRingOfSagle {A : Type v} [MalcevRing A]
+@[expose, instance_reducible] def postMalcevRingOfSagle {A : Type v} [MalcevRing A]
     (hA : SatisfiesSagle A) : PostMalcevRing (OppTriPostMalcev A) where
   add_lie x y z := congrArg of (MalcevRing.add_lie x.toMalcev y.toMalcev z.toMalcev)
   lie_add x y z := congrArg of (MalcevRing.lie_add x.toMalcev y.toMalcev z.toMalcev)
@@ -370,7 +368,7 @@ private lemma oppTri_postMalcev_axioms {A : Type v} [MalcevRing A] (hA : Satisfi
       of ⁅y.toMalcev, x.toMalcev⁆ := rfl
 
 /-- Given `SatisfiesSagle A`, `(A, ⁅·, ·⁆, (x, y) ↦ ⁅y, x⁆)` is a post-Malcev `R`-algebra. -/
-@[instance_reducible] def postMalcevAlgebraOfSagle {R : Type u} {A : Type v} [CommRing R]
+@[expose, instance_reducible] def postMalcevAlgebraOfSagle {R : Type u} {A : Type v} [CommRing R]
     [MalcevRing A] [MalcevAlgebra R A] (hA : SatisfiesSagle A) :
     @PostMalcevAlgebra R (OppTriPostMalcev A) _ (postMalcevRingOfSagle hA) :=
   let _ := postMalcevRingOfSagle hA
@@ -390,16 +388,16 @@ section AdmissibleSection
 
 /-- Malcev-admissible product wrapper on a post-Malcev `R`-algebra `A` when `2` is invertible in
 `R`, equipped with `x * y = x ▷ y + ⅟2 • ⁅x, y⁆`. -/
-def AdmissiblePostMalcev (_R : Type u) (A : Type v) : Type v := A
+@[expose] def AdmissiblePostMalcev (_R : Type u) (A : Type v) : Type v := A
 
 namespace AdmissiblePostMalcev
 
 variable {R : Type u} {A : Type v}
 
 /-- Wraps `x : A` into `AdmissiblePostMalcev R A`. -/
-def of (x : A) : AdmissiblePostMalcev R A := x
+@[expose] def of (x : A) : AdmissiblePostMalcev R A := x
 /-- Extracts the underlying element of `A` from `AdmissiblePostMalcev R A`. -/
-def toPost (x : AdmissiblePostMalcev R A) : A := x
+@[expose] def toPost (x : AdmissiblePostMalcev R A) : A := x
 
 @[simp] theorem toPost_of (x : A) : toPost (of x : AdmissiblePostMalcev R A) = x := rfl
 @[simp] theorem of_toPost (x : AdmissiblePostMalcev R A) : of (toPost x) = x := rfl
@@ -475,7 +473,7 @@ instance instSMulCommClass :
       smul_comm r (⅟(2 : R))]
 
 /-- Equivalence identifying `AltMalcev (AdmissiblePostMalcev R A)` with `SubAdjacentMalcev A`. -/
-def altMalcevLinearEquivSubAdjacent :
+@[expose] def altMalcevLinearEquivSubAdjacent :
     AltMalcev (AdmissiblePostMalcev R A) ≃ₗ[R] SubAdjacentMalcev A where
   toFun x := SubAdjacentMalcev.of x.toRing.toPost
   invFun y := AltMalcev.of (of y.toPost)
@@ -502,7 +500,7 @@ private lemma altMalcevLinearEquivSubAdjacent_map_lie
 
 /-- `AdmissiblePostMalcev R A` is Malcev-admissible: its commutator algebra
 `AltMalcev (AdmissiblePostMalcev R A)` is a Malcev `R`-algebra. -/
-@[instance_reducible] def altMalcevMalcevRing :
+@[expose, instance_reducible] def altMalcevMalcevRing :
     MalcevRing (AltMalcev (AdmissiblePostMalcev R A)) where
   add_lie x y z := by
     exact altMalcevLinearEquivSubAdjacent.injective <| by
@@ -520,7 +518,7 @@ private lemma altMalcevLinearEquivSubAdjacent_map_lie
 
 /-- `MalcevAlgebra R` instance on `AltMalcev (AdmissiblePostMalcev R A)` via
 `altMalcevMalcevRing`. -/
-@[instance_reducible] def altMalcevMalcevAlgebra :
+@[expose, instance_reducible] def altMalcevMalcevAlgebra :
     @MalcevAlgebra R (AltMalcev (AdmissiblePostMalcev R A)) _ altMalcevMalcevRing :=
   let _ := altMalcevMalcevRing (R := R) (A := A)
   { toModule := inferInstance,
@@ -544,7 +542,7 @@ variable [MalcevRing V] [MalcevAlgebra R V]
 
 /-- Induced post-Malcev algebra carrier on `V` associated to a `wt`-weighted $\mathcal{O}$-operator
 `T : V →ₗ[R] A` with respect to `(V, ρ)`. -/
-def WeightedOOpPostMalcev {ρ : A →ₗ[R] Module.End R V} (wt : R)
+@[expose] def WeightedOOpPostMalcev {ρ : A →ₗ[R] Module.End R V} (wt : R)
     (T : V →ₗ[R] A) (_hρ : IsMalcevModuleAlgebra R ρ)
     (_hT : IsWeightedMalcevOOp ρ wt T) : Type _ := V
 
@@ -556,10 +554,10 @@ variable {ρ : A →ₗ[R] Module.End R V} {wt : R} {T : V →ₗ[R] A}
 variable {hρ : IsMalcevModuleAlgebra R ρ} {hT : IsWeightedMalcevOOp ρ wt T}
 
 /-- Wraps `a : V` into `WeightedOOpPostMalcev wt T hρ hT`. -/
-def of (a : V) : WeightedOOpPostMalcev wt T hρ hT := a
+@[expose] def of (a : V) : WeightedOOpPostMalcev wt T hρ hT := a
 
 /-- Extracts the underlying element of `V` from `WeightedOOpPostMalcev wt T hρ hT`. -/
-def toMod (a : WeightedOOpPostMalcev wt T hρ hT) : V := a
+@[expose] def toMod (a : WeightedOOpPostMalcev wt T hρ hT) : V := a
 
 @[simp] theorem toMod_of (a : V) : toMod (of a : WeightedOOpPostMalcev wt T hρ hT) = a := rfl
 @[simp] theorem of_toMod (a : WeightedOOpPostMalcev wt T hρ hT) : of (toMod a) = a := rfl
@@ -690,7 +688,7 @@ instance instPostMalcevAlgebra : PostMalcevAlgebra R (WeightedOOpPostMalcev wt T
 
 /-- The sub-adjacent Malcev algebra of `WeightedOOpPostMalcev wt T hρ hT` coincides with
 `InducedMalcev wt T hρ hT`. -/
-def subAdjacentEquivInducedMalcev :
+@[expose] def subAdjacentEquivInducedMalcev :
     MalcevEquiv R (SubAdjacentMalcev (WeightedOOpPostMalcev wt T hρ hT))
       (InducedMalcev wt T hρ hT) where
   toFun a := InducedMalcev.of a.toPost.toMod
@@ -723,7 +721,7 @@ variable {hT : IsWeightedMalcevOOp ρ wt T} {hT' : IsWeightedMalcevOOp ρ' wt T'
 /-- Corrected morphism lift: a homomorphism `f : WeightedMalcevOOpHom ρ T ρ' T'` (from `T` to
 `T'`) induces a `PostMalcevHom` from `WeightedOOpPostMalcev wt T hρ hT` to
 `WeightedOOpPostMalcev wt T' hρ' hT'`. -/
-def WeightedMalcevOOpHom.postMalcevHom (f : WeightedMalcevOOpHom ρ T ρ' T') :
+@[expose] def WeightedMalcevOOpHom.postMalcevHom (f : WeightedMalcevOOpHom ρ T ρ' T') :
     PostMalcevHom R (WeightedOOpPostMalcev wt T hρ hT) (WeightedOOpPostMalcev wt T' hρ' hT') where
   toFun a := WeightedOOpPostMalcev.of (f.modHom a.toMod)
   map_add' _ _ := by simp only [WeightedOOpPostMalcev.toMod_add, map_add,
@@ -743,7 +741,7 @@ def WeightedMalcevOOpHom.postMalcevHom (f : WeightedMalcevOOpHom ρ T ρ' T') :
 
 /-- An isomorphism `e : WeightedMalcevOOpEquiv ρ T ρ' T'` induces a `PostMalcevEquiv` between the
 corresponding induced post-Malcev algebras. -/
-def WeightedMalcevOOpEquiv.postMalcevEquiv (e : WeightedMalcevOOpEquiv ρ T ρ' T') :
+@[expose] def WeightedMalcevOOpEquiv.postMalcevEquiv (e : WeightedMalcevOOpEquiv ρ T ρ' T') :
     PostMalcevEquiv R (WeightedOOpPostMalcev wt T hρ hT) (WeightedOOpPostMalcev wt T' hρ' hT') where
   toFun a := WeightedOOpPostMalcev.of (e.modEquiv a.toMod)
   invFun b := WeightedOOpPostMalcev.of (e.modEquiv.symm b.toMod)
@@ -771,7 +769,7 @@ section CompatibilityAndRotaBaxter
 
 /-- Explicit construction of a `CompatiblePostMalcev R A` structure from any bijective `1`-weighted
 $\mathcal{O}$-operator `T : V →ₗ[R] A`. -/
-noncomputable def compatiblePostMalcevOfBijectiveOOp
+@[expose] noncomputable def compatiblePostMalcevOfBijectiveOOp
     {ρ : A →ₗ[R] Module.End R V} (hρ : IsMalcevModuleAlgebra R ρ) {T : V →ₗ[R] A}
     (hT : IsWeightedMalcevOOp ρ (1 : R) T) (hbij : Function.Bijective T) :
     CompatiblePostMalcev R A :=
@@ -795,7 +793,7 @@ abbrev RotaBaxterPostMalcev (wt : R) (P : A →ₗ[R] A) (hA : IsMalcevModuleAlg
 /-- Corrected invertible Rota–Baxter construction: an invertible `wt`-weighted Rota–Baxter operator
 `P` on `(A, ⁅·, ·⁆)` induces a `CompatiblePostMalcev R A` structure with bracket
 `{x, y} = wt • P ⁅P⁻¹ x, P⁻¹ y⁆` and product `x ▷ y = P ⁅x, P⁻¹ y⁆`. -/
-def compatiblePostMalcevOfInvertibleRotaBaxter (wt : R) (P : A ≃ₗ[R] A)
+@[expose] def compatiblePostMalcevOfInvertibleRotaBaxter (wt : R) (P : A ≃ₗ[R] A)
     (hA : IsMalcevModuleAlgebra R (adRep R A))
     (hP : IsMalcevRotaBaxterOp wt (P : A →ₗ[R] A)) :
     CompatiblePostMalcev R A :=
@@ -867,12 +865,12 @@ theorem compatiblePostMalcev_iff_exists_invertible_oOp {R : Type u} {A : Type v}
   exact ⟨C.Carrier, inferInstance, inferInstance, ρ, e.toLinearMap, hρ, hT, e.bijective⟩
 
 /-- Componentwise Malcev bracket on a direct product `A₁ × A₂`. -/
-@[instance_reducible] def prodBracket (A₁ A₂ : Type*) [Bracket A₁ A₁] [Bracket A₂ A₂] :
+@[expose, instance_reducible] def prodBracket (A₁ A₂ : Type*) [Bracket A₁ A₁] [Bracket A₂ A₂] :
     Bracket (A₁ × A₂) (A₁ × A₂) :=
   ⟨fun p q ↦ (⁅p.1, q.1⁆, ⁅p.2, q.2⁆)⟩
 
 /-- Direct product `MalcevRing` structure on `A₁ × A₂`. -/
-@[instance_reducible] def prodMalcevRing (A₁ A₂ : Type*) [MalcevRing A₁] [MalcevRing A₂] :
+@[expose, instance_reducible] def prodMalcevRing (A₁ A₂ : Type*) [MalcevRing A₁] [MalcevRing A₂] :
     MalcevRing (A₁ × A₂) :=
   let _ := prodBracket A₁ A₂
   { add_lie := fun p q r ↦ by ext <;> exact MalcevRing.add_lie _ _ _
@@ -884,7 +882,7 @@ theorem compatiblePostMalcev_iff_exists_invertible_oOp {R : Type u} {A : Type v}
       · exact MalcevRing.malcev_jacobi p.2 q.2 r.2 }
 
 /-- Direct product `MalcevAlgebra R` structure on `A₁ × A₂`. -/
-@[instance_reducible] def prodMalcevAlgebra (R A₁ A₂ : Type*) [CommRing R]
+@[expose, instance_reducible] def prodMalcevAlgebra (R A₁ A₂ : Type*) [CommRing R]
     [MalcevRing A₁] [MalcevRing A₂] [MalcevAlgebra R A₁] [MalcevAlgebra R A₂] :
     @MalcevAlgebra R (A₁ × A₂) _ (prodMalcevRing A₁ A₂) :=
   let _ := prodMalcevRing A₁ A₂

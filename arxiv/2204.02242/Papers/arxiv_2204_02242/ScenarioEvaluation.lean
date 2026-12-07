@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eike Cramer, Leonard Paeleke, Alexander
    Mitsos, and Manuel Dahmen, "Normalizing Flow-based Day-Ahead Wind Power Scenario Generation for
-   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v1),
+   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v2),
    https://arxiv.org/abs/2204.02242. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -27,12 +27,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Scenario Evaluation and Stability / Bias Scaling (`arXiv:2204.02242v1`)
+# Scenario Evaluation and Stability / Bias Scaling (`arXiv:2204.02242v2`)
 
 Formalization of Sections 4 and 5.2 (with Table 6 sample-size monotonicity from Section 5.3) of
 Eike Cramer, Leonard Paeleke, Alexander Mitsos, and Manuel Dahmen, *Normalizing Flow-based
 Day-Ahead Wind Power Scenario Generation for Profitable and Reliable Delivery Commitments by Wind
-Farm Operators* (`arXiv:2204.02242v1`), in `namespace Papers.arxiv_2204_02242` using only
+Farm Operators* (`arXiv:2204.02242v2`), in `namespace Papers.arxiv_2204_02242` using only
 standard Lean axioms:
 
 1. **Multivariate Energy Score (`Papers.arxiv_2204_02242.windEnergyScore`,

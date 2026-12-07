@@ -1,8 +1,0 @@
-Build completed successfully (4572 jobs).
-duplicate-declarations: checked 11 local modules and 4690 dependency modules; no duplicate declarations.
-axioms: audited 968 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite"]
-[«arxiv-2204-08631»/Papers_arxiv_2204_08631:default] Axiom audit: 5191 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Combinatorics.StructuralDecomposition.PerfectGraph.0.PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite.megatheoremAx, propext]
--- Linting passed for «arxiv-2204-08631»/Papers_arxiv_2204_08631:default.
-OK   /work/paper/formalization.yaml
-eligible for public

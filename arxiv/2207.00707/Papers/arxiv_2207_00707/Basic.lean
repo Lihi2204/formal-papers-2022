@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Strict Univariate Laurent Polynomials, Multi-Branched Real Inverses, and Spherical Derivatives
 
-Core shared definitions and structural lemmas for `arXiv:2207.00707v1`:
+Core shared definitions and structural lemmas for `arXiv:2207.00707v4`:
 
 1. **Strict univariate integer Laurent polynomials** (`IsStrictLaurentPoly`, `evalLaurentReal`)
    built on Mathlib's `LaurentPolynomial ℤ`, characterizing polynomials supported strictly on
@@ -52,7 +52,7 @@ Core shared definitions and structural lemmas for `arXiv:2207.00707v1`:
 
 ## Source correspondence
 
-* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v1`):
+* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v4`):
   - Definition (L303-307): `IsStrictLaurentPoly`, `evalLaurentReal`.
   - Section 2 (L404-504, L570-591): `branchInverse`, `mem_domain_and_eq_iff_exists_branch`.
   - Section 2.2 (L686-698): `fixedPoint_branchInverse`.

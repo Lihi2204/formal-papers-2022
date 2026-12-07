@@ -12,19 +12,21 @@ module
 -/
 
 public import PaperLib.Optimization.FirstOrder.Smoothness
-public import PaperLib.Optimization.FirstOrder.StrongSmooth
-public import PaperLib.Optimization.FirstOrder.ConvexGradient
 public import PaperLib.Optimization.Compression.Unbiased
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
-public import TauCeti.Analysis.Convex.Hessian
 public import TauCeti.Analysis.Matrix.EuclideanLin
 
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.Holder
+import PaperLib.Optimization.FirstOrder.ConvexGradient
+import PaperLib.Optimization.FirstOrder.StrongSmooth
+import TauCeti.Analysis.Convex.Hessian
 
 /-!
 # Preliminaries for FLECS-CGD
@@ -98,7 +100,7 @@ From `main.tex` (arXiv:2210.09626v1):
   `HasBoundedGradVariance`, `HasBoundedGradVarianceExpectation`, `avgVarBound`.
 * Section 4, Assumptions 4–5 (`assum:Lsmooth`, `asymmetry`, lines 302–312):
   `IsLSmoothDiff`, `HasBoundedDissimilarity`, `avg_norm_sq_le_of_hasBoundedDissimilarity`.
-* Appendix C.1, Equations (6)–(8) (lines 488–503):
+* Appendix C.1, Equations (7)–(9) (lines 488–503):
   `norm_convex_comb_sq`, `integral_norm_sub_sq_eq_variance_add`,
   `condExp_norm_sub_sq_eq`, `condExp_norm_avg_sub_sq_of_pairwise_ortho`,
   `integral_norm_avg_sub_sq_of_pairwise_ortho`.
@@ -114,7 +116,7 @@ From `main.tex` (arXiv:2210.09626v1):
   formalized in `HasBoundedGradVariance` and `HasBoundedGradVarianceExpectation`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -129,7 +131,7 @@ namespace Papers.arxiv_2210_09626
 section FedAvg
 
 /-- Empirical average objective $F(w) = \frac{1}{n} \sum_{i=1}^n f_i(w)$ across $n$ workers. -/
-def fedAvgObj {n : ℕ} {E : Type*} (f : Fin n → E → ℝ) (w : E) : ℝ :=
+@[expose] def fedAvgObj {n : ℕ} {E : Type*} (f : Fin n → E → ℝ) (w : E) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, f i w
 
 /-- Definitional unfolding of `fedAvgObj`. -/
@@ -156,7 +158,7 @@ theorem fedAvgObj_const {n : ℕ} {E : Type*} (hn : 0 < n) (c : ℝ) (w : E) :
   rw [← mul_assoc, inv_mul_cancel₀ hn0, one_mul]
 
 /-- Empirical average gradient $\frac{1}{n} \sum_{i=1}^n g_i(w)$ across $n$ workers. -/
-def fedAvgGrad {n : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] def fedAvgGrad {n : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (gradF : Fin n → E → E) (w : E) : E :=
   (n : ℝ)⁻¹ • ∑ i : Fin n, gradF i w
 
@@ -216,7 +218,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 /-- Differentiable `μ`-strong convexity on a real Hilbert space: `0 < μ`, `g x` is a gradient
 of `F` at every `x`, and `F x + ⟪g x, y - x⟫_ℝ + (μ / 2) * ‖x - y‖ ^ 2 ≤ F y` for all `x, y`. -/
-def IsStronglyConvexDiff (μ : ℝ) (F : E → ℝ) (g : E → E) : Prop :=
+@[expose] def IsStronglyConvexDiff (μ : ℝ) (F : E → ℝ) (g : E → E) : Prop :=
   0 < μ ∧ (∀ x : E, HasGradientAt F (g x) x) ∧
     ∀ x y : E, F x + ⟪g x, y - x⟫_ℝ + μ / 2 * ‖x - y‖ ^ 2 ≤ F y
 
@@ -228,7 +230,7 @@ theorem isStronglyConvexDiff_def (μ : ℝ) (F : E → ℝ) (g : E → E) :
   rfl
 
 /-- Characterization of `IsStronglyConvexDiff`. -/
-@[simp, grind =]
+@[grind =]
 theorem isStronglyConvexDiff_iff {μ : ℝ} {F : E → ℝ} {g : E → E} :
     IsStronglyConvexDiff μ F g ↔
       0 < μ ∧ (∀ x : E, HasGradientAt F (g x) x) ∧
@@ -422,7 +424,7 @@ end IsStronglyConvexDiff
 
 /-- Differentiable `L`-smoothness on a real Hilbert space: `0 < L`, `g x` is a gradient of `F` at
 every `x`, and `F y ≤ F x + ⟪g x, y - x⟫_ℝ + (L / 2) * ‖x - y‖ ^ 2` for all `x, y`. -/
-def IsLSmoothDiff (L : ℝ) (F : E → ℝ) (g : E → E) : Prop :=
+@[expose] def IsLSmoothDiff (L : ℝ) (F : E → ℝ) (g : E → E) : Prop :=
   0 < L ∧ (∀ x : E, HasGradientAt F (g x) x) ∧
     ∀ x y : E, F y ≤ F x + ⟪g x, y - x⟫_ℝ + L / 2 * ‖x - y‖ ^ 2
 
@@ -434,7 +436,7 @@ theorem isLSmoothDiff_def (L : ℝ) (F : E → ℝ) (g : E → E) :
   rfl
 
 /-- Characterization of `IsLSmoothDiff`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLSmoothDiff_iff {L : ℝ} {F : E → ℝ} {g : E → E} :
     IsLSmoothDiff L F g ↔
       0 < L ∧ (∀ x : E, HasGradientAt F (g x) x) ∧
@@ -581,7 +583,7 @@ variable {Ξ E : Type*} [MeasurableSpace Ξ] [NormedAddCommGroup E] [InnerProduc
 
 /-- Class `\mathcal{U}(\omega)` of unbiased stochastic compression operators `Q : Ξ → E → E` with
 second-moment bound `∫ ‖Q ξ x‖^2 dP_Q ≤ (ω + 1) * ‖x‖^2`. -/
-def IsPaperUnbiasedCompressor (Q : Ξ → E → E) (P_Q : Measure Ξ) (ω : ℝ) : Prop :=
+@[expose] def IsPaperUnbiasedCompressor (Q : Ξ → E → E) (P_Q : Measure Ξ) (ω : ℝ) : Prop :=
   (∀ x : E, MemLp (fun ξ ↦ Q ξ x) 2 P_Q) ∧
     (∀ x : E, ∫ ξ, Q ξ x ∂P_Q = x) ∧
     (∀ x : E, ∫ ξ, ‖Q ξ x‖ ^ 2 ∂P_Q ≤ (ω + 1) * ‖x‖ ^ 2)
@@ -595,7 +597,7 @@ theorem isPaperUnbiasedCompressor_def (Q : Ξ → E → E) (P_Q : Measure Ξ) (�
   rfl
 
 /-- Characterization of `IsPaperUnbiasedCompressor`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPaperUnbiasedCompressor_iff {Q : Ξ → E → E} {P_Q : Measure Ξ} {ω : ℝ} :
     IsPaperUnbiasedCompressor Q P_Q ω ↔
       (∀ x : E, MemLp (fun ξ ↦ Q ξ x) 2 P_Q) ∧
@@ -687,7 +689,7 @@ section HessianAndAssumptions
 
 /-- Hessian matrix of `f : EuclideanSpace ℝ (Fin d) → ℝ` at `w` in the standard orthonormal
 basis `EuclideanSpace.single i 1`. -/
-def hessianMatrix {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] def hessianMatrix {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦
     ⟪EuclideanSpace.single i 1, fderiv ℝ (gradient f) w (EuclideanSpace.single j 1)⟫_ℝ
@@ -921,7 +923,7 @@ theorem isStronglyConvexDiff_and_isLSmoothDiff_of_hessian_bounds {d : ℕ} {μ L
 
 /-- Bounded data dissimilarity across `n` worker gradient fields `gradF`: `0 ≤ ζ` and
 `(1 / n) * ∑ i, ‖gradF i x - fedAvgGrad gradF x‖ ^ 2 ≤ ζ ^ 2` for all `x`. -/
-def HasBoundedDissimilarity {n : ℕ} {E : Type*} [NormedAddCommGroup E]
+@[expose] def HasBoundedDissimilarity {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (gradF : Fin n → E → E) (ζ : ℝ) : Prop :=
   0 ≤ ζ ∧ ∀ x : E, (n : ℝ)⁻¹ * ∑ i : Fin n, ‖gradF i x - fedAvgGrad gradF x‖ ^ 2 ≤ ζ ^ 2
 
@@ -933,7 +935,7 @@ theorem hasBoundedDissimilarity_def {n : ℕ} {E : Type*} [NormedAddCommGroup E]
   rfl
 
 /-- Characterization of `HasBoundedDissimilarity`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasBoundedDissimilarity_iff {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {gradF : Fin n → E → E} {ζ : ℝ} :
     HasBoundedDissimilarity gradF ζ ↔
@@ -1002,7 +1004,7 @@ theorem avg_norm_sq_le_of_hasBoundedDissimilarity {n : ℕ} {E : Type*} [NormedA
 
 /-- Conditional bounded gradient variance across iterations `k` and workers `i`:
 `P[‖g k i - gradF i (w k)‖ ^ 2 | ℋ k] ≤ᵐ[P] (σ i) ^ 2`. -/
-def HasBoundedGradVariance {Ω E : Type*} {mΩ : MeasurableSpace Ω}
+@[expose] def HasBoundedGradVariance {Ω E : Type*} {mΩ : MeasurableSpace Ω}
     [NormedAddCommGroup E] {n : ℕ}
     (P : Measure Ω) (ℋ : ℕ → MeasurableSpace Ω)
     (g : ℕ → Fin n → Ω → E) (gradF : Fin n → E → E)
@@ -1022,7 +1024,7 @@ theorem hasBoundedGradVariance_def {Ω E : Type*} {mΩ : MeasurableSpace Ω}
   rfl
 
 /-- Characterization of `HasBoundedGradVariance`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasBoundedGradVariance_iff {Ω E : Type*} {mΩ : MeasurableSpace Ω}
     [NormedAddCommGroup E] {n : ℕ} {P : Measure Ω} {ℋ : ℕ → MeasurableSpace Ω}
     {g : ℕ → Fin n → Ω → E} {gradF : Fin n → E → E} {w : ℕ → Ω → E} {σ : Fin n → ℝ} :
@@ -1033,7 +1035,7 @@ theorem hasBoundedGradVariance_iff {Ω E : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Unconditional expectation bounded gradient variance across iterations `k` and workers `i`:
 `∫ ω, ‖g k i ω - gradF i (w k ω)‖ ^ 2 ∂P ≤ (σ i) ^ 2`. -/
-def HasBoundedGradVarianceExpectation {Ω E : Type*} {mΩ : MeasurableSpace Ω}
+@[expose] def HasBoundedGradVarianceExpectation {Ω E : Type*} {mΩ : MeasurableSpace Ω}
     [NormedAddCommGroup E] {n : ℕ}
     (P : Measure Ω) (g : ℕ → Fin n → Ω → E) (gradF : Fin n → E → E)
     (w : ℕ → Ω → E) (σ : Fin n → ℝ) : Prop :=
@@ -1050,7 +1052,7 @@ theorem hasBoundedGradVarianceExpectation_def {Ω E : Type*} {mΩ : MeasurableSp
   rfl
 
 /-- Characterization of `HasBoundedGradVarianceExpectation`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasBoundedGradVarianceExpectation_iff {Ω E : Type*} {mΩ : MeasurableSpace Ω}
     [NormedAddCommGroup E] {n : ℕ} {P : Measure Ω}
     {g : ℕ → Fin n → Ω → E} {gradF : Fin n → E → E} {w : ℕ → Ω → E} {σ : Fin n → ℝ} :
@@ -1076,7 +1078,7 @@ theorem HasBoundedGradVariance.expectation {Ω E : Type*} {mΩ : MeasurableSpace
     _ = (σ i) ^ 2 := by simp [probReal_univ]
 
 /-- Average gradient variance bound $\sigma^2 = \frac{1}{n} \sum_{i=1}^n \sigma_i^2$. -/
-def avgVarBound {n : ℕ} (σ : Fin n → ℝ) : ℝ :=
+@[expose] def avgVarBound {n : ℕ} (σ : Fin n → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (σ i) ^ 2
 
 /-- Definitional unfolding of `avgVarBound`. -/

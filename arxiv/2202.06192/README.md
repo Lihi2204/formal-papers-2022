@@ -1,5 +1,7 @@
 # A Note on Hamiltonian Cycles in $4$-Tough $(P_2 \cup kP_1)$-Free Graphs (`arXiv:2202.06192v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lingjuan Shi and Songling Shan, *"A note on hamiltonian cycles in $4$-tough
 $(P_2\cup kP_1)$-free graphs"* (`arXiv:2202.06192v1`, 2022).
 

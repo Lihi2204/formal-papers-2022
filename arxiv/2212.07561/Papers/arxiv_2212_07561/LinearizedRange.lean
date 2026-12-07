@@ -30,24 +30,24 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Range and Kernel Analysis of the Linearized Hill Operator
 
-Formalization of Section 3 (`\label{operator}`, `\label{varform}`, `\label{gensol}`,
-`\label{1range}`, `\label{phirange}`, and `\label{positivityh}`–`\label{orthogonalityL1}`) of
-Giovana Alves and Fábio Natali, *Monotonicity of the period map for the equation
-$-\varphi''+\varphi-\varphi^{k}=0$* (`arXiv:2212.07561`), together with a counterexample to the
-line-464 claim `\nu = 1 / 2` in Lemma `\label{lemamin}`, proved under standard Lean axioms.
+Formalization of Section 3 (Eq. (3.3), Eq. (3.8), Section 3 line 399, Lemma 3.3, Lemma 3.4,
+and Eqs. (3.17)–(3.18)) of Giovana Alves and Fábio Natali, *Monotonicity of the period map for
+the equation $-\varphi''+\varphi-\varphi^{k}=0$* (`arXiv:2212.07561`), together with a
+counterexample to the line-464 claim `\nu = 1 / 2` in Lemma 3.6, proved under standard Lean
+axioms.
 
 ## Main declarations
 
-* **Linearized potential, Hill operator, and quadratic form** (`\label{operator}`):
+* **Linearized potential, Hill operator, and quadratic form** (Eq. (3.3)):
   `linearizedPotential`, `linearizedPotentialNat`, `linearizedHillOp`, `linearizedHillForm`,
   `linearizedHillOp_deriv_eq_zero`, `linearizedHillOp_deriv_eq_zero_nat`,
   `linearizedHillOp_self_eq`, `linearizedHillOp_self_eq_nat`, `linearizedHillOp_one_eq`,
   `linearizedHillForm_self_neg`, `linearizedHillForm_self_neg_of_odd`.
-* **Variation of parameters** (`\label{varform}`, `\label{gensol}`):
+* **Variation of parameters** (Eq. (3.8); Section 3, line 399):
   `varParamsParticular`, `contDiff_two_varParamsParticular`,
   `inhomog_linearized_varParamsParticular`, `periodic_varParamsParticular_of_integral_eq_zero`.
-* **Range characterization and sign-comparison integral** (`\label{1range}`, `\label{phirange}`,
-  `\label{positivityh}`–`\label{orthogonalityL1}`):
+* **Range characterization and sign-comparison integral** (Lemma 3.3, Lemma 3.4,
+  Eqs. (3.17)–(3.18)):
   `phi_pow_mem_range_linearizedHillOp`, `phi_pow_mem_range_linearizedHillOp_nat`,
   `one_mem_range_linearizedHillOp_signChanging`,
   `phi_pow_sub_one_mem_range_linearizedHillOp_signChanging`,
@@ -61,9 +61,8 @@ line-464 claim `\nu = 1 / 2` in Lemma `\label{lemamin}`, proved under standard L
 ## Source correspondence
 
 * `monot-per-map3-ip.tex`, Section 3 (lines 279–312, 386–415,
-  464, 475–487): linearized operator `\label{operator}`, variation of parameters
-  `\label{varform}`–`\label{gensol}`, Lemmas `\label{1range}` and `\label{phirange}`, and
-  sign-comparison integral `\label{positivityh}`–`\label{orthogonalityL1}`.
+  464, 475–487): linearized operator Eq. (3.3), variation of parameters Eq. (3.8) and Section 3
+  line 399, Lemmas 3.3 and 3.4, and sign-comparison integral Eqs. (3.17)–(3.18).
 -/
 
 public section
@@ -73,7 +72,7 @@ namespace Papers.arxiv_2212_07561
 open _root_.ODE AddCircle HillOperator Filter MeasureTheory Set Topology
 open scoped ContDiff InnerProductSpace Real Topology
 
-/-! ### 1. Linearized Potential, Hill Operator, and Quadratic Form (`\label{operator}`) -/
+/-! ### 1. Linearized Potential, Hill Operator, and Quadratic Form (Eq. (3.3)) -/
 
 /-- Linearized Hill potential `Q(x) = 1 - k φ(x)^{k - 1}` around a wave profile `φ` (`1 < k`). -/
 noncomputable def linearizedPotential (k : ℝ) (φ : ℝ → ℝ) (x : ℝ) : ℝ :=
@@ -109,7 +108,7 @@ theorem linearizedPotentialNat_eq_linearizedPotential {k : ℕ} (hk1 : 1 ≤ k) 
   rw [← Nat.cast_one, ← Nat.cast_sub hk1, Real.rpow_natCast]
 
 /-- Linearized periodic Hill operator `ℒ u = -u'' + (1 - k φ^{k - 1}) u` on `H²_per([0, L])`
-(`\label{operator}`). -/
+(Eq. (3.3)). -/
 noncomputable def linearizedHillOp (L : ℝ) [hL : Fact (0 < L)] (k : ℝ) (φ : ℝ → ℝ)
     (hQ : Continuous (linearizedPotential k φ))
     (hperQ : Function.Periodic (linearizedPotential k φ) L) :
@@ -449,10 +448,10 @@ theorem linearizedHillForm_self_neg_of_odd (L : ℝ) [hL : Fact (0 < L)] {k : �
   have hk_real : (1 : ℝ) < (2 * m + 1 : ℕ) := by exact_mod_cast hk1
   exact mul_neg_of_neg_of_pos (by linarith) hint_pos
 
-/-! ### 2. Variation of Parameters (`\label{varform}`, `\label{gensol}`) -/
+/-! ### 2. Variation of Parameters (Eq. (3.8); Section 3, line 399) -/
 
 /-- Variation-of-parameters particular solution
-`h(x) = (∫₀ˣ χ(s) ds) ψ'(x) - (∫₀ˣ ψ'(s) ds) χ(x)` (`\label{varform}`). -/
+`h(x) = (∫₀ˣ χ(s) ds) ψ'(x) - (∫₀ˣ ψ'(s) ds) χ(x)` (Eq. (3.8)). -/
 noncomputable def varParamsParticular (ψ χ : ℝ → ℝ) (x : ℝ) : ℝ :=
   (∫ s in (0 : ℝ)..x, χ s) * deriv ψ x - (∫ s in (0 : ℝ)..x, deriv ψ s) * χ x
 
@@ -565,7 +564,7 @@ theorem contDiff_two_varParamsParticular {k : ℕ} {ψ χ : ℝ → ℝ}
   rw [show (1 : ℕ∞ω) = 0 + 1 from rfl, contDiff_succ_iff_deriv]
   exact ⟨hd2, by simp, contDiff_zero.mpr hdd_cont⟩
 
-/-- Inhomogeneous linearized ODE (`\label{gensol}`): `h := varParamsParticular ψ χ` satisfies
+/-- Inhomogeneous linearized ODE (Section 3, line 399): `h := varParamsParticular ψ χ` satisfies
 `-h'' + (1 - k ψ^{k - 1}) h = 1` on `ℝ`. -/
 theorem inhomog_linearized_varParamsParticular {k : ℕ} {ψ χ : ℝ → ℝ}
     (hψ : IsPowerWaveSol (k : ℝ) ψ) (hχ : IsHillSol (linearizedPotentialNat k ψ) χ)
@@ -617,10 +616,10 @@ theorem periodic_varParamsParticular_of_integral_eq_zero {L : ℝ} {ψ χ : ℝ 
     linarith
   rw [hA, hB]
 
-/-! ### 3. Range of the Linearized Operator (`\label{1range}`, `\label{phirange}`) -/
+/-! ### 3. Range of the Linearized Operator (Lemma 3.3, Lemma 3.4) -/
 
 /-- Unconditional membership `φ^k ∈ range(ℒ)` for positive `L`-periodic solutions (`1 < k`,
-Lemma `\label{phirange}`). -/
+Lemma 3.4). -/
 theorem phi_pow_mem_range_linearizedHillOp (L : ℝ) [hL : Fact (0 < L)] {k : ℝ} (hk : 1 < k)
     {φ : ℝ → ℝ} (hsol : IsPowerWaveSol k φ) (hper : Function.Periodic φ L)
     (hpos : ∀ x : ℝ, 0 < φ x)
@@ -651,7 +650,7 @@ theorem phi_pow_mem_range_linearizedHillOp (L : ℝ) [hL : Fact (0 < L)] {k : �
   rw [hsmul, smul_smul, inv_mul_cancel₀ (by linarith), one_smul]
 
 /-- Unconditional membership `φ^k ∈ range(ℒ)` for integer-power `L`-periodic solutions
-(`k : ℕ`, `1 < k`, Lemma `\label{phirange}`). -/
+(`k : ℕ`, `1 < k`, Lemma 3.4). -/
 theorem phi_pow_mem_range_linearizedHillOp_nat (L : ℝ) [hL : Fact (0 < L)] {k : ℕ} (hk1 : 1 < k)
     {φ : ℝ → ℝ} (hsol : IsPowerWaveSol (k : ℝ) φ) (hper : Function.Periodic φ L)
     (hQ : Continuous (linearizedPotential (k : ℝ) φ))
@@ -772,7 +771,7 @@ private lemma integral_eq_zero_of_periodic_odd {L : ℝ} {f : ℝ → ℝ}
     rw [hodd', intervalIntegral.integral_neg]
   linarith
 
-/-- Lemma `\label{1range}` for the sign-changing periodic family (`k : ℕ`, `1 < k`, `Odd k`,
+/-- Lemma 3.3 for the sign-changing periodic family (`k : ℕ`, `1 < k`, `Odd k`,
 `0 < B`): the constant function `1` lies in `range(ℒ)` unconditionally. -/
 theorem one_mem_range_linearizedHillOp_signChanging {k : ℕ} (hk1 : 1 < k) (hkodd : Odd k)
     {B : ℝ} (hB : 0 < B) :
@@ -941,7 +940,7 @@ theorem one_mem_range_linearizedHillOp_signChanging {k : ℕ} (hk1 : 1 < k) (hko
     exact hillOp_ofContDiffTwo_eq_liftRealL2 L hQ hperQ continuous_const (fun _ ↦ rfl)
       hucd huper hueq
 
-/-- Lemma `\label{phirange}` (`φ^{k - 1} ∈ range(ℒ)`) for the sign-changing periodic family
+/-- Lemma 3.4 (`φ^{k - 1} ∈ range(ℒ)`) for the sign-changing periodic family
 (`k : ℕ`, `1 < k`, `Odd k`, `0 < B`). -/
 theorem phi_pow_sub_one_mem_range_linearizedHillOp_signChanging {k : ℕ} (hk1 : 1 < k)
     (hkodd : Odd k) {B : ℝ} (hB : 0 < B) :
@@ -991,7 +990,7 @@ theorem phi_pow_sub_one_mem_range_linearizedHillOp_signChanging {k : ℕ} (hk1 :
   field_simp
   ring
 
-/-- Lemma `\label{1range}` for the positive periodic family
+/-- Lemma 3.3 for the positive periodic family
 (`1 < k`, `B ∈ (powerWaveMinEnergy k, 0)`): if `ker(ℒ)` is spanned by `φ'`, then `1 ∈ range(ℒ)`. -/
 theorem one_mem_range_linearizedHillOp_pos_of_ker_eq_span {k B : ℝ} (hk : 1 < k)
     (hB : B ∈ Set.Ioo (powerWaveMinEnergy k) 0) :
@@ -1051,7 +1050,7 @@ theorem one_mem_range_linearizedHillOp_pos_of_ker_eq_span {k B : ℝ} (hk : 1 < 
     simpa [φ, L] using (isLeastPosPeriod_posPeriodicProfile hk hB).periodic 0
   rw [hφL, sub_self, mul_zero]
 
-/-- Lemma `\label{phirange}` (`φ^{k - 1} ∈ range(ℒ)`) for the positive periodic family
+/-- Lemma 3.4 (`φ^{k - 1} ∈ range(ℒ)`) for the positive periodic family
 (`1 < k`, `B ∈ (powerWaveMinEnergy k, 0)`) when `ker(ℒ)` is spanned by `φ'`. -/
 theorem phi_pow_sub_one_mem_range_linearizedHillOp_pos_of_ker_eq_span {k B : ℝ} (hk : 1 < k)
     (hB : B ∈ Set.Ioo (powerWaveMinEnergy k) 0) :
@@ -1103,7 +1102,7 @@ theorem phi_pow_sub_one_mem_range_linearizedHillOp_pos_of_ker_eq_span {k B : ℝ
   field_simp
   ring
 
-/-- Sign-comparison integral (`\label{positivityh}`–`\label{orthogonalityL1}`): for the positive
+/-- Sign-comparison integral (Eqs. (3.17)–(3.18)): for the positive
 periodic wave `φ = posPeriodicProfile k B` (which attains its minimum at `0` and strictly
 increases on `[0, L / 2]`), if `yBar` is continuous and even with symmetric sign change at
 `±x₀` (`0 < x₀ < L / 2`), positive on `(-x₀, x₀)` and negative on
@@ -1245,7 +1244,7 @@ theorem integral_pos_wave_sub_mul_even_ker_neg {k B x₀ : ℝ} (hk : 1 < k)
   linarith
 
 /-- Nonvanishing corollary of `integral_pos_wave_sub_mul_even_ker_neg`
-(`\label{orthogonalityL1}`). -/
+(Eq. (3.18)). -/
 theorem integral_pos_wave_sub_mul_even_ker_ne_zero {k B x₀ : ℝ} (hk : 1 < k)
     (hB : B ∈ Set.Ioo (powerWaveMinEnergy k) 0) {yBar : ℝ → ℝ}
     (hy_cont : Continuous yBar)
@@ -1261,7 +1260,7 @@ theorem integral_pos_wave_sub_mul_even_ker_ne_zero {k B x₀ : ℝ} (hk : 1 < k)
 
 /-! ### 4. Erratum 2 Counterexample (`minEnergyValue L k = 1 / 2` Claim at Line 464) -/
 
-/-- Erratum 2 counterexample to the line-464 claim `\nu = 1 / 2` in Lemma `\label{lemamin}`:
+/-- Erratum 2 counterexample to the line-463 claim `\nu = 1 / 2` in Lemma 3.6:
 for `L = 1 / 4` and `k = 3`, evaluating `energyFunctionalD (1 / 4)` and
 `powerConstraintInt (1 / 4) 3` on the constant function `c = (1 / 4) ^ (-(1 / 4))` gives
 `minEnergyValue (1 / 4) 3 ≤ 1 / 4`. -/

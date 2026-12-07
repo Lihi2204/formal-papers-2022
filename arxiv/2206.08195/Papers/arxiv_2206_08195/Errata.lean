@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
 Alexander N. Pchelintsev, "On a High-Precision Method for Studying Attractors of
-Dynamical Systems and Systems of Explosive Type", arXiv:2206.08195 (v1),
+Dynamical Systems and Systems of Explosive Type", arXiv:2206.08195 (v3),
 https://arxiv.org/abs/2206.08195, https://doi.org/10.3390/math10081207.
 Original paper copyright (c) 2022 Alexander N. Pchelintsev, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,10 +30,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexamples for Section 4 Discrepancies in `arXiv:2206.08195v1`
+# Counterexamples for Section 4 Discrepancies in `arXiv:2206.08195v3`
 
 Formal counterexamples on genuine `QuadraticODE` and `ContDiff ℝ ⊤` carriers satisfying every
-standing and local assumption of the compiled Section 4 statements in `arXiv:2206.08195v1`:
+standing and local assumption of the compiled Section 4 statements in `arXiv:2206.08195v3`:
 
 1. **Theorem 1 and Comparison Problem (`\label{c1}`–`\label{c2}`, lines
    386–409, 428–433, 512)**: `errataModifeqODE` (`x₀' = x₀² + x₁²`, `x₁' = -x₁`) at

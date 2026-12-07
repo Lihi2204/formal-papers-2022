@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yoshinori Kanamura and Hyuga Yoshizaki, "Some periodic integer continued fraction expansions of
-sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v1),
+sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v3),
 https://arxiv.org/abs/2208.08347. Original paper copyright (c) 2022 Yoshinori Kanamura and Hyuga
 Yoshizaki, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.LinearAlgebra.FreeModule.PID
 /-!
 # Generalized Pell Equation in the `ℤ₂`-Extension of `ℚ` (Section 5.2)
 
-Formalization of Section 5.2 of Kanamura and Yoshizaki (`arXiv:2208.08347v1`):
+Formalization of Section 5.2 of Kanamura and Yoshizaki (`arXiv:2208.08347v3`):
 
 1. **Generalized Pell solutions and relative units**: `pellSolsZ2 n` (`W_{n+1}`), `relUnits n`
    (`RE_{n+1}`), `relUnitsPos n` (`RE_{n+1}^+`), `horieGalSubgroup n` (`A_{n+1}`), and
@@ -1209,7 +1209,7 @@ private noncomputable def relUnitsModTorsionBasis (n : ℕ) :
     omega
   bp.2.reindex (finCongr hrank)
 
-/-- **Dirichlet unit structure of `RE_{n+1}`** (`arXiv:2208.08347v1`, Section 5.2):
+/-- **Dirichlet unit structure of `RE_{n+1}`** (`arXiv:2208.08347v3`, Section 5.2):
 `RE_{n+1} ≃* Multiplicative (ZMod 2) × (Fin (2 ^ n) → Multiplicative ℤ)`. -/
 noncomputable def relUnitsMulEquiv (n : ℕ) :
     relUnits n ≃* Multiplicative (ZMod 2) × (Fin (2 ^ n) → Multiplicative ℤ) := by
@@ -1320,7 +1320,7 @@ theorem relUnits_eq_horieGalSubgroup_of_weberAt (n : ℕ)
   have h := relUnits_inf_cyclotomic_eq n
   rwa [hC, inf_top_eq] at h
 
-/-- **Proposition `\label{fundsolofXn}`** (`arXiv:2208.08347v1`, Section 5.2): under Weber's
+/-- **Proposition `\label{fundsolofXn}`** (`arXiv:2208.08347v3`, Section 5.2): under Weber's
 class number conjecture (`WeberClassNumberConjecture`), `RE_{n+1} = A_{n+1}` for every `n : ℕ`. -/
 theorem fundsolofXn (hW : WeberClassNumberConjecture) (n : ℕ) :
     relUnits n = horieGalSubgroup n :=

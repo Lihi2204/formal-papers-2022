@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v2, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Heterogeneous action-space range bounds, shifted half-width stepsize admissibility, uniform
 inner-loop FA ONPG convergence, and empty active-action reductions supporting two-timescale FA ONPG
 for Markov games in Appendix E.2 of Pattathil, Zhang, and Ozdaglar, *Symmetric (Optimistic) Natural
-Policy Gradient for Multi-agent Learning with Parameter Convergence* (`arXiv:2210.12812v1`).
+Policy Gradient for Multi-agent Learning with Parameter Convergence* (`arXiv:2210.12812v2`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Jie, Michael C Fu, "Using Importance
-   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v1),
+   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v3),
    https://arxiv.org/abs/2209.13184. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Mathlib.MeasureTheory.Integral.Pi
 
 Formalizes the unbiasedness proof and closed-form verification from Section 3.3 ("ISWD estimator in
 M/M/1 FCFS queue") of Cheng Jie and Michael C. Fu, *Using Importance Sampling in Estimating Weak
-Derivative* (`arXiv:2209.13184v1`):
+Derivative* (`arXiv:2209.13184v3`):
 1. **Unbiasedness of the M/M/1 ISWD estimator** (`hasDerivAt_integral_fcfsSystemTime_exp`):
    unconditional proof via dominated parametric differentiation
    (`integral_iswdIidEstimator_eq_deriv`) that for all $N \ge 0$, $\theta > 0$, and interarrival

@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 Formalization of the self-scheduling (V-model) and opportunistic (P-model) reductions from
 Mones and Lovett, "A General Stochastic Optimization Framework for Convergence Bidding"
-(`arXiv:2210.06543v1`), Sections II-C, II-E, II-F, and `figures/vp_v_p_models.pdf` (Figure 1):
+(`arXiv:2210.06543v4`), Sections II-C, II-E, II-F, and `figures/vp_v_p_models.pdf` (Figure 1):
 
 1. **V-model marginalization, single-segment collapse, and dominance (Eqs. (9)–(10))**:
    `vModelRevenue`, `vModel_marginal_law_eq`, `vModel_expectedRevenue_eq_marginal`,
@@ -48,7 +48,7 @@ Mones and Lovett, "A General Stochastic Optimization Framework for Convergence B
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.06543v1`), Sections II-C
+Corresponds to `main.tex` (`arXiv:2210.06543v4`), Sections II-C
 (`figures/vp_v_p_models.pdf`, Figure 1), II-E (Eqs. (9)–(10)), and II-F (Eqs. (15)–(16)).
 
 ## Formalization Notes
@@ -60,7 +60,7 @@ applies `G_{p(Δ, λ)}[...]` jointly. Even for `rvExpectedShortfall` under an ex
 (`strict_expectedShortfall_pModel_lt_sum_marginals_indep`, `fig1_infeasible_pModel_feasible_indep`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
@@ -75,12 +75,12 @@ def vModelRevenue {N : ℕ} (wSup wDem : Fin N → ℝ) (delta : EuclideanSpace 
   ∑ n : Fin N, (wSup n + wDem n) * delta.ofLp n
 
 theorem vModelRevenue_def {N : ℕ} (wSup wDem : Fin N → ℝ) (delta : EuclideanSpace ℝ (Fin N)) :
-    vModelRevenue wSup wDem delta = ∑ n : Fin N, (wSup n + wDem n) * delta.ofLp n :=
+    vModelRevenue wSup wDem delta = ∑ n : Fin N, (wSup n + wDem n) * delta.ofLp n := by
   rfl
 
 @[simp, grind =]
 theorem vModelRevenue_apply {N : ℕ} (wSup wDem : Fin N → ℝ) (delta : EuclideanSpace ℝ (Fin N)) :
-    vModelRevenue wSup wDem delta = ∑ n : Fin N, (wSup n + wDem n) * delta.ofLp n :=
+    vModelRevenue wSup wDem delta = ∑ n : Fin N, (wSup n + wDem n) * delta.ofLp n := by
   rfl
 
 /-- Inner-product representation `⟪WithLp.toLp 2 (wSup + wDem), delta⟫` of `vModelRevenue`. -/
@@ -204,8 +204,7 @@ noncomputable def collapseToSingleSegmentBid {S N : ℕ} (b : ConvergenceBid S N
 @[simp, grind =]
 theorem collapseToSingleSegmentBid_supplyVol {S N : ℕ} (b : ConvergenceBid S N)
     (s : Fin 1) (n : Fin N) :
-    (collapseToSingleSegmentBid b).supplyVol s n = ∑ j : Fin S, b.supplyVol j n :=
-  rfl
+    (collapseToSingleSegmentBid b).supplyVol s n = ∑ j : Fin S, b.supplyVol j n := by rfl
 
 @[simp, grind =]
 theorem collapseToSingleSegmentBid_supplyPrice {S N : ℕ} (b : ConvergenceBid S N)
@@ -213,14 +212,12 @@ theorem collapseToSingleSegmentBid_supplyPrice {S N : ℕ} (b : ConvergenceBid S
     (collapseToSingleSegmentBid b).supplyPrice s n =
       if h : 0 < S then
         Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun j ↦ b.supplyPrice j n)
-      else 0 :=
-  rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 theorem collapseToSingleSegmentBid_demandVol {S N : ℕ} (b : ConvergenceBid S N)
     (s : Fin 1) (n : Fin N) :
-    (collapseToSingleSegmentBid b).demandVol s n = ∑ j : Fin S, b.demandVol j n :=
-  rfl
+    (collapseToSingleSegmentBid b).demandVol s n = ∑ j : Fin S, b.demandVol j n := by rfl
 
 @[simp, grind =]
 theorem collapseToSingleSegmentBid_demandPrice {S N : ℕ} (b : ConvergenceBid S N)
@@ -228,18 +225,17 @@ theorem collapseToSingleSegmentBid_demandPrice {S N : ℕ} (b : ConvergenceBid S
     (collapseToSingleSegmentBid b).demandPrice s n =
       if h : 0 < S then
         Finset.univ.inf' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun j ↦ b.demandPrice j n)
-      else 0 :=
-  rfl
+      else 0 := by rfl
 
 /-- Collapsing a multi-segment bid preserves total nodal supply volume. -/
 theorem collapseToSingleSegmentBid_sum_supplyVol {S N : ℕ} (b : ConvergenceBid S N) (n : Fin N) :
     (∑ s : Fin 1, (collapseToSingleSegmentBid b).supplyVol s n) = ∑ s : Fin S, b.supplyVol s n :=
-  Fin.sum_univ_one _
+  Fin.sum_univ_one (fun s ↦ (collapseToSingleSegmentBid b).supplyVol s n)
 
 /-- Collapsing a multi-segment bid preserves total nodal demand volume. -/
 theorem collapseToSingleSegmentBid_sum_demandVol {S N : ℕ} (b : ConvergenceBid S N) (n : Fin N) :
     (∑ s : Fin 1, (collapseToSingleSegmentBid b).demandVol s n) = ∑ s : Fin S, b.demandVol s n :=
-  Fin.sum_univ_one _
+  Fin.sum_univ_one (fun s ↦ (collapseToSingleSegmentBid b).demandVol s n)
 
 /-- Collapsing a sign-valid multi-segment bid preserves sign validity (`IsValidBid`). -/
 theorem isValidBid_collapseToSingleSegmentBid {S N : ℕ} {b : ConvergenceBid S N}
@@ -326,7 +322,7 @@ theorem isFeasibleVModel_def {N : ℕ} (P_delta : Measure (EuclideanSpace ℝ (F
       G_stat P_delta (fun delta ↦ vModelRevenue wSup wDem delta) ≤ 0 ∧ (wSup, wDem) ∈ Wset :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleVModel_iff {N : ℕ} (P_delta : Measure (EuclideanSpace ℝ (Fin N)))
     (G_stat : Measure (EuclideanSpace ℝ (Fin N)) → (EuclideanSpace ℝ (Fin N) → ℝ) → ℝ)
     (Wset : Set ((Fin N → ℝ) × (Fin N → ℝ))) (wSup wDem : Fin N → ℝ) :
@@ -349,7 +345,7 @@ noncomputable def vModelESSOExpectedRev {N : ℕ} (P_delta : Measure (EuclideanS
 @[simp, grind =]
 theorem vModelESSOExpectedRev_apply {N : ℕ} (P_delta : Measure (EuclideanSpace ℝ (Fin N)))
     (wSup wDem : Fin N → ℝ) :
-    vModelESSOExpectedRev P_delta wSup wDem = ∫ delta, vModelRevenue wSup wDem delta ∂P_delta :=
+    vModelESSOExpectedRev P_delta wSup wDem = ∫ delta, vModelRevenue wSup wDem delta ∂P_delta := by
   rfl
 
 /-- Feasibility predicate for the mean-Expected Shortfall self-scheduling V-model. -/
@@ -359,7 +355,7 @@ def IsFeasibleVModelESSO {N : ℕ} (P_delta : Measure (EuclideanSpace ℝ (Fin N
       (fun delta ↦ -vModelRevenue wSup wDem delta) ≤ rho ∧
     (wSup, wDem) ∈ Wset
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleVModelESSO_iff {N : ℕ} (P_delta : Measure (EuclideanSpace ℝ (Fin N)))
     (α rho : ℝ) (Wset : Set ((Fin N → ℝ) × (Fin N → ℝ))) (wSup wDem : Fin N → ℝ) :
     IsFeasibleVModelESSO P_delta α rho Wset wSup wDem ↔
@@ -405,6 +401,15 @@ theorem vModel_feasible_to_returnGeneralSO {N : ℕ} (P : Measure (PricePairSpac
   rw [hLaw]
   exact hw.1
 
+private lemma returnGeneralSO_obj_eq {S N : ℕ} (P : Measure (PricePairSpace N))
+    (F_stat G_stat : Measure (PricePairSpace N) → (PricePairSpace N → ℝ) → ℝ)
+    (Wset Pset : Set ((Fin S → Fin N → ℝ) × (Fin S → Fin N → ℝ))) (b : ConvergenceBid S N) :
+    (returnGeneralSO P F_stat G_stat Wset Pset).objFunctional
+      (returnGeneralSO P F_stat G_stat Wset Pset).priceDist
+      (fun ω ↦ (returnGeneralSO P F_stat G_stat Wset Pset).phi ω b) =
+    F_stat P (fun ω ↦ bidClearedRevenue b ω) := by
+  simp only [returnGeneralSO_def]
+
 /-- **V-Model vs. VP-Model Dominance (General Law-Invariant Functionals)**: under `P`-a.e. clearing
 prices `(pSupClear, pDemClear) ∈ Pset`, `vModelVal ≤ generalSOVal (returnGeneralSO ...)` whenever
 the V-model is feasible and `returnGeneralSO` is bounded above. -/
@@ -424,6 +429,7 @@ theorem vModelGeneralVal_le_returnGeneralSOVal {N : ℕ} (P : Measure (PricePair
         (fun Q f ↦ G_law (Q.map f)) (singleSegVolLift Wset) Pset) := by
   obtain ⟨⟨wSup0, wDem0⟩, hw0⟩ := hFeas
   rw [vModelVal, generalSOVal_def]
+  simp_rw [returnGeneralSO_obj_eq]
   refine csSup_le_csSup hBdd
     ⟨F_law ((P.map Prod.fst).map (vModelRevenue wSup0 wDem0)), ⟨wSup0, wDem0⟩, hw0, rfl⟩ ?_
   rintro _ ⟨⟨wSup, wDem⟩, hw, rfl⟩
@@ -493,13 +499,11 @@ noncomputable def pModelNodeSupplyRev (pSup : ℝ) (x : ℝ × ℝ) : ℝ :=
   (if pSup ≤ x.2 then 1 else 0) * x.1
 
 theorem pModelNodeSupplyRev_def (pSup : ℝ) (x : ℝ × ℝ) :
-    pModelNodeSupplyRev pSup x = (if pSup ≤ x.2 then 1 else 0) * x.1 :=
-  rfl
+    pModelNodeSupplyRev pSup x = (if pSup ≤ x.2 then 1 else 0) * x.1 := by rfl
 
 @[simp, grind =]
 theorem pModelNodeSupplyRev_apply (pSup : ℝ) (x : ℝ × ℝ) :
-    pModelNodeSupplyRev pSup x = (if pSup ≤ x.2 then 1 else 0) * x.1 :=
-  rfl
+    pModelNodeSupplyRev pSup x = (if pSup ≤ x.2 then 1 else 0) * x.1 := by rfl
 
 /-- Borel measurability of `pModelNodeSupplyRev pSup` on `ℝ × ℝ`. -/
 theorem measurable_pModelNodeSupplyRev (pSup : ℝ) : Measurable (pModelNodeSupplyRev pSup) := by
@@ -513,13 +517,11 @@ noncomputable def pModelNodeDemandRev (pDem : ℝ) (x : ℝ × ℝ) : ℝ :=
   -((if x.2 ≤ pDem then 1 else 0) * x.1)
 
 theorem pModelNodeDemandRev_def (pDem : ℝ) (x : ℝ × ℝ) :
-    pModelNodeDemandRev pDem x = -((if x.2 ≤ pDem then 1 else 0) * x.1) :=
-  rfl
+    pModelNodeDemandRev pDem x = -((if x.2 ≤ pDem then 1 else 0) * x.1) := by rfl
 
 @[simp, grind =]
 theorem pModelNodeDemandRev_apply (pDem : ℝ) (x : ℝ × ℝ) :
-    pModelNodeDemandRev pDem x = -((if x.2 ≤ pDem then 1 else 0) * x.1) :=
-  rfl
+    pModelNodeDemandRev pDem x = -((if x.2 ≤ pDem then 1 else 0) * x.1) := by rfl
 
 /-- Borel measurability of `pModelNodeDemandRev pDem` on `ℝ × ℝ`. -/
 theorem measurable_pModelNodeDemandRev (pDem : ℝ) : Measurable (pModelNodeDemandRev pDem) := by
@@ -533,13 +535,11 @@ noncomputable def pModelNodeRev (pSup pDem : ℝ) (x : ℝ × ℝ) : ℝ :=
   pModelNodeSupplyRev pSup x + pModelNodeDemandRev pDem x
 
 theorem pModelNodeRev_def (pSup pDem : ℝ) (x : ℝ × ℝ) :
-    pModelNodeRev pSup pDem x = pModelNodeSupplyRev pSup x + pModelNodeDemandRev pDem x :=
-  rfl
+    pModelNodeRev pSup pDem x = pModelNodeSupplyRev pSup x + pModelNodeDemandRev pDem x := by rfl
 
 @[simp, grind =]
 theorem pModelNodeRev_apply (pSup pDem : ℝ) (x : ℝ × ℝ) :
-    pModelNodeRev pSup pDem x = pModelNodeSupplyRev pSup x + pModelNodeDemandRev pDem x :=
-  rfl
+    pModelNodeRev pSup pDem x = pModelNodeSupplyRev pSup x + pModelNodeDemandRev pDem x := by rfl
 
 /-- Borel measurability of `pModelNodeRev pSup pDem` on `ℝ × ℝ`. -/
 theorem measurable_pModelNodeRev (pSup pDem : ℝ) : Measurable (pModelNodeRev pSup pDem) :=
@@ -554,23 +554,19 @@ def pModelBid {N : ℕ} (pSup pDem : Fin N → ℝ) : ConvergenceBid 1 N where
 
 @[simp, grind =]
 theorem pModelBid_supplyVol {N : ℕ} (pSup pDem : Fin N → ℝ) (s : Fin 1) (n : Fin N) :
-    (pModelBid pSup pDem).supplyVol s n = 1 :=
-  rfl
+    (pModelBid pSup pDem).supplyVol s n = 1 := by rfl
 
 @[simp, grind =]
 theorem pModelBid_supplyPrice {N : ℕ} (pSup pDem : Fin N → ℝ) (s : Fin 1) (n : Fin N) :
-    (pModelBid pSup pDem).supplyPrice s n = pSup n :=
-  rfl
+    (pModelBid pSup pDem).supplyPrice s n = pSup n := by rfl
 
 @[simp, grind =]
 theorem pModelBid_demandVol {N : ℕ} (pSup pDem : Fin N → ℝ) (s : Fin 1) (n : Fin N) :
-    (pModelBid pSup pDem).demandVol s n = -1 :=
-  rfl
+    (pModelBid pSup pDem).demandVol s n = -1 := by rfl
 
 @[simp, grind =]
 theorem pModelBid_demandPrice {N : ℕ} (pSup pDem : Fin N → ℝ) (s : Fin 1) (n : Fin N) :
-    (pModelBid pSup pDem).demandPrice s n = pDem n :=
-  rfl
+    (pModelBid pSup pDem).demandPrice s n = pDem n := by rfl
 
 /-- Bivariate nodal marginal law `p(Δ^n, λ^n)` pushed forward from `P : Measure (PricePairSpace N)`.
 -/
@@ -579,8 +575,7 @@ noncomputable def nodalMarginal {N : ℕ} (P : Measure (PricePairSpace N)) (n : 
   P.map (fun ω ↦ (ω.1.ofLp n, ω.2.ofLp n))
 
 theorem nodalMarginal_def {N : ℕ} (P : Measure (PricePairSpace N)) (n : Fin N) :
-    nodalMarginal P n = P.map (fun ω ↦ (ω.1.ofLp n, ω.2.ofLp n)) :=
-  rfl
+    nodalMarginal P n = P.map (fun ω ↦ (ω.1.ofLp n, ω.2.ofLp n)) := by rfl
 
 private lemma measurable_nodePair {N : ℕ} (n : Fin N) :
     Measurable (fun ω : PricePairSpace N ↦ (ω.1.ofLp n, ω.2.ofLp n)) :=
@@ -597,7 +592,7 @@ theorem bidClearedRevenue_pModel_eq_sum_nodes {N : ℕ} (b : ConvergenceBid 1 N)
       ∑ n : Fin N,
         (pModelNodeSupplyRev (b.supplyPrice 0 n) (ω.1.ofLp n, ω.2.ofLp n) +
           pModelNodeDemandRev (b.demandPrice 0 n) (ω.1.ofLp n, ω.2.ofLp n)) := by
-  rw [bidClearedRevenue_apply, clearedRevenue_eq_sum_nodes_segments]
+  rw [bidClearedRevenue_apply b, clearedRevenue_eq_sum_nodes_segments b]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   rw [Fin.sum_univ_one, hSup n, hDem n, pModelNodeSupplyRev_apply, pModelNodeDemandRev_apply]
   split_ifs <;> ring
@@ -677,7 +672,7 @@ def IsFeasiblePModel {N : ℕ} (P : Measure (PricePairSpace N))
   G_stat P (fun ω ↦ bidClearedRevenue (pModelBid pSup pDem) ω) ≤ 0 ∧
     (fun _ : Fin 1 ↦ pSup, fun _ : Fin 1 ↦ pDem) ∈ Pset
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasiblePModel_iff {N : ℕ} (P : Measure (PricePairSpace N))
     (G_stat : Measure (PricePairSpace N) → (PricePairSpace N → ℝ) → ℝ)
     (Pset : Set ((Fin 1 → Fin N → ℝ) × (Fin 1 → Fin N → ℝ)))
@@ -735,6 +730,12 @@ theorem pModelVal_eq_returnGeneralSOVal {N : ℕ} (P : Measure (PricePairSpace N
     (Pset : Set ((Fin 1 → Fin N → ℝ) × (Fin 1 → Fin N → ℝ))) :
     pModelVal P F_stat G_stat Pset = generalSOVal (pModelGeneralSO P F_stat G_stat Pset) := by
   rw [pModelVal, generalSOVal_def]
+  simp_rw [show ∀ b : ConvergenceBid 1 N,
+      (pModelGeneralSO P F_stat G_stat Pset).objFunctional
+        (pModelGeneralSO P F_stat G_stat Pset).priceDist
+        (fun ω ↦ (pModelGeneralSO P F_stat G_stat Pset).phi ω b) =
+      F_stat P (fun ω ↦ bidClearedRevenue b ω)
+    from fun _ ↦ by simp only [pModelGeneralSO, returnGeneralSO_def]]
   congr 1
   ext y
   simp only [Set.mem_image, Set.mem_ofPred_eq, Prod.exists]
@@ -743,8 +744,10 @@ theorem pModelVal_eq_returnGeneralSOVal {N : ℕ} (P : Measure (PricePairSpace N
     exact ⟨pModelBid pSup pDem,
       (pModel_feasible_iff_returnGeneralSO P F_stat G_stat Pset pSup pDem).mp hp, rfl⟩
   · rintro ⟨b, hb, rfl⟩
-    have hEq := pModel_bid_eq_of_mem_singleton hb.2.1
-    refine ⟨b.supplyPrice 0, b.demandPrice 0, ?_, by rw [← hEq]; rfl⟩
+    have hb' := hb
+    rw [pModelGeneralSO, isFeasibleGeneralSO_returnGeneralSO_iff] at hb'
+    have hEq := pModel_bid_eq_of_mem_singleton hb'.2.1
+    refine ⟨b.supplyPrice 0, b.demandPrice 0, ?_, by rw [← hEq]⟩
     rw [pModel_feasible_iff_returnGeneralSO]
     exact hEq ▸ hb
 
@@ -762,12 +765,15 @@ theorem pModelVal_le_returnGeneralSOVal {N : ℕ} (P : Measure (PricePairSpace N
       generalSOVal (returnGeneralSO P F_stat G_stat Wset Pset) := by
   obtain ⟨⟨pSup0, pDem0⟩, hp0⟩ := hFeas
   rw [pModelVal, generalSOVal_def]
+  simp_rw [returnGeneralSO_obj_eq]
   refine csSup_le_csSup hBdd
     ⟨F_stat P (fun ω ↦ bidClearedRevenue (pModelBid pSup0 pDem0) ω), ⟨pSup0, pDem0⟩, hp0, rfl⟩ ?_
   rintro _ ⟨⟨pSup, pDem⟩, hp, rfl⟩
   refine ⟨pModelBid pSup pDem, ?_, rfl⟩
   change IsFeasibleGeneralSO (returnGeneralSO P F_stat G_stat Wset Pset) (pModelBid pSup pDem)
   rw [isFeasibleGeneralSO_returnGeneralSO_iff]
+  change IsFeasiblePModel P G_stat Pset pSup pDem at hp
+  rw [isFeasiblePModel_iff] at hp
   exact ⟨hp.1, hUnit, hp.2⟩
 
 /-- Expected revenue of unit-volume P-model prices `(pSup, pDem)` under `P`. -/

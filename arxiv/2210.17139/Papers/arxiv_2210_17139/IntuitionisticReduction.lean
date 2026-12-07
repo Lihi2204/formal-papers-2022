@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Syntactic sequent translations between the classical calculus
 $\mathbf{L}^\mathrm{C}_\Sigma(\mathcal{A})$ and the refined intuitionistic calculus
 $\mathbf{L}^*_\Sigma(\mathcal{A})$, establishing the faithful embedding
 $A \in \mathsf{K_m}(\Sigma, \mathcal{A}) \iff A^\mathrm{N} \in \mathsf{IK_m}(\Sigma, \mathcal{A})$
-from Section 6.2 of Tim S. Lyon (`arXiv:2210.17139v1`), under standard Lean axioms.
+from Section 6.2 of Tim S. Lyon (`arXiv:2210.17139v2`), under standard Lean axioms.
 
 ## Source correspondence
 * `lem:double-neg-implies-ddn-trans` (`body-6.tex:253-311`) -> `rcalcDeriv_neg_neg_ddn`,

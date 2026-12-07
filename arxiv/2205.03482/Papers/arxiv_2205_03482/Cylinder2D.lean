@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael I. Tribelsky, Boris Y. Rubinstein,
    "Nature of the Poynting Vector Field Singularities in Resonant Light Scattering by
-   Nanoparticles", arXiv:2205.03482 (v1), https://arxiv.org/abs/2205.03482, DOI:
+   Nanoparticles", arXiv:2205.03482 (v2), https://arxiv.org/abs/2205.03482, DOI:
    https://doi.org/10.3390/nano12111878. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Papers.arxiv_2205_03482.StreamlinesAnd3D
 # Two-Dimensional Cylinder Poynting Singularities and Lossless Streamlines
 
 This module formalizes the two-dimensional cylindrical light-scattering setup and lossless
-classification in Section 3.2 of `arXiv:2205.03482v1` (M. I. Tribelsky and B. Y. Rubinstein,
+classification in Section 3.2 of `arXiv:2205.03482v2` (M. I. Tribelsky and B. Y. Rubinstein,
 *Nature of the Poynting Vector Field Singularities in Resonant Light Scattering by Nanoparticles*,
 *Nanomaterials* 2022, 12(11), 1878) under standard Lean axioms (the dissipative cylinder analysis of
 line 325 resides in `Papers.arxiv_2205_03482.DissipativeCylinder2D`):
@@ -60,7 +60,7 @@ line 325 resides in `Papers.arxiv_2205_03482.DissipativeCylinder2D`):
 
 ## Formalization Notes
 
-- Section 3.2, line 316 of `arXiv:2205.03482v1` writes that trace-zero non-degenerate 2D singular
+- Section 3.2, line 316 of `arXiv:2205.03482v2` writes that trace-zero non-degenerate 2D singular
   points are saddles at $s_{xx}^2 > s_{xy} s_{yx}$ and centers at $s_{xx}^2 < s_{xy} s_{yx}$
   (dropping the minus sign when rearranging $s_{xx}^2 + s_{xy} s_{yx} \gtrless 0$ from
   ). The sharp conditions are $s_{xx}^2 + s_{xy} s_{yx} > 0$

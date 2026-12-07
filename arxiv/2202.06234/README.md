@@ -1,5 +1,7 @@
 # Enumerating Solutions to Grid-Based Puzzles with a Fixed Number of Rows (`arXiv:2202.06234`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following statement discrepancies were identified in `main.tex` (`arXiv:2202.06234`, dated 2022-02-13) during formalization.
@@ -28,7 +30,7 @@ The following statement discrepancies were identified in `main.tex` (`arXiv:2202
 - **Title**: *Enumerating solutions to grid based puzzles with a fixed number of rows*
 - **Author(s)**: George Spahn
 - **Copyright**: Copyright © 2022 George Spahn (retained under Creative Commons Attribution 4.0 International)
-- **Source**: [`arXiv:2202.06234`](https://arxiv.org/abs/2202.06234) (submitted 2022-02-13; compiled source `main.tex`)
+- **Source**: [`arXiv:2202.06234v1`](https://arxiv.org/abs/2202.06234) (submitted 2022-02-13; compiled source `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/), full legal code at [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2202_06234.lean`, `Papers/arxiv_2202_06234/*.lean`, and `README.md`) is an AI-generated mathematical formalization adapted from George Spahn's preprint `arXiv:2202.06234`. No endorsement by or affiliation with the original author or copyright holders is implied.

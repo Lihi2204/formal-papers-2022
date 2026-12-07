@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changqing Xu, "Separable symmetric tensors
-   and separable anti-symmetric tensors", arXiv:2202.12792 (v1),
+   and separable anti-symmetric tensors", arXiv:2202.12792 (v3),
    https://arxiv.org/abs/2202.12792. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Commutation Tensors, Permutation Tensors, CP Rank, and Indefiniteness
 
 Formalizes Section 5 of Changqing Xu, *Separable symmetric tensors and separable anti-symmetric
-tensors* (`arXiv:2202.12792v1`), together with joint intended-domain non-vacuity benchmarks in
+tensors* (`arXiv:2202.12792v3`), together with joint intended-domain non-vacuity benchmarks in
 standard Lean axioms.
 
 ## Main declarations
@@ -69,7 +69,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2202.12792v1`), Section 5 (lines 627–746):
+* `main.tex` (`arXiv:2202.12792v3`), Section 5 (lines 627–746):
   - `\label{eq:commutationt}`, `\label{prop5-1}` (lines 630–642): `commutationTensor`,
     `commutationAct`, `commutationAct_commutationTensor`, `commutationAct_vecMulVec`.
   - `\label{eq: permutationt}`, `\label{prop5-2}` (lines 645–676): `permContractionTensor`,
@@ -94,7 +94,7 @@ standard Lean axioms.
 
 ## Formalization notes
 
-* Section 5, Corollary 5.4 (`\label{cor5-4}`, lines 718–721 of `arXiv:2202.12792v1`): while linear
+* Section 5, Corollary 5.4 (`\label{cor5-4}`, lines 718–721 of `arXiv:2202.12792v3`): while linear
   independence of the `m!` permuted rank-1 tensors `{α_{σ(1)} × ⋯ × α_{σ(m)} : σ ∈ S_m}` yields the
   universal upper bound `cpRank (extWedge α) ≤ m!` (`cpRank_extWedge_le_factorial`) and exact
   equality `cpRank (extWedge α) = m!` holds for `m ≤ 2`

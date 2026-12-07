@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, Anh N. Le, Thái Hoàng Lê,
-   "Bohr sets in sumsets II: countable abelian groups", arXiv:2207.04150 (v1),
+   "Bohr sets in sumsets II: countable abelian groups", arXiv:2207.04150 (v3),
    https://arxiv.org/abs/2207.04150, DOI: https://doi.org/10.1017/fms.2023.49. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2207_04150.PartitionSumsets
 # Algebraic Number Field Corollaries (§1.3 `cor:numberfields`)
 
 Formalization of Corollary 1.6 (`\label{cor:numberfields}`, parts (i) and (ii)) of
-Griesmer–Le–Lê, *Bohr sets in sumsets II: countable abelian groups* (`arXiv:2207.04150v1`;
+Griesmer–Le–Lê, *Bohr sets in sumsets II: countable abelian groups* (`arXiv:2207.04150v3`;
 `main.tex` lines 452–458): for any algebraic number field `K` with
 ring of integers `𝓞 K` and nonzero `s₁, s₂, s₃ ∈ 𝓞 K` with `s₁ + s₂ + s₃ = 0`:
 

@@ -1,6 +1,8 @@
 # Analytical Prediction of Specific Spatiotemporal Patterns in Nonlinear Oscillator Networks with Distance-Dependent Time Delays
 
-Lean 4 formalization of Roberto C. Budzinski, Tung T. Nguyen, Gabriel B. Benigno, Jacqueline Đoàn, Ján Mináč, Terrence J. Sejnowski, and Lyle E. Muller, *Analytical prediction of specific spatiotemporal patterns in nonlinear oscillator networks with distance-dependent time delays* (`arXiv:2207.13785v1`, DOI `10.1103/PhysRevResearch.5.013159`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Roberto C. Budzinski, Tung T. Nguyen, Gabriel B. Benigno, Jacqueline Đoàn, Ján Mináč, Terrence J. Sejnowski, and Lyle E. Muller, *Analytical prediction of specific spatiotemporal patterns in nonlinear oscillator networks with distance-dependent time delays* (`arXiv:2207.13785v2`, DOI `10.1103/PhysRevResearch.5.013159`).
 
 ## Scope & Verification
 
@@ -23,7 +25,7 @@ Every mathematical definition, proposition, algebraic derivation, spectral formu
 - **Title**: *Analytical prediction of specific spatiotemporal patterns in nonlinear oscillator networks with distance-dependent time delays*
 - **Author(s)**: Roberto C. Budzinski, Tung T. Nguyen, Gabriel B. Benigno, Jacqueline Đoàn, Ján Mináč, Terrence J. Sejnowski, Lyle E. Muller
 - **Copyright**: Copyright © 2022 Roberto C. Budzinski, Tung T. Nguyen, Gabriel B. Benigno, Jacqueline Đoàn, Ján Mináč, Terrence J. Sejnowski, Lyle E. Muller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.13785 (`arXiv:2207.13785v1`); DOI: https://doi.org/10.1103/PhysRevResearch.5.013159; Published (math.DS, DOI 10.1103/PhysRevResearch.5.013159)
+- **Source**: https://arxiv.org/abs/2207.13785 (`arXiv:2207.13785v2`); DOI: https://doi.org/10.1103/PhysRevResearch.5.013159; Published (math.DS, DOI 10.1103/PhysRevResearch.5.013159)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

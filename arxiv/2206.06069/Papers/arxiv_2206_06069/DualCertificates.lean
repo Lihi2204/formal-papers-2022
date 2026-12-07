@@ -33,7 +33,7 @@ certificates, constant-strength sources, signed versus nonnegative feasible uppe
 projected basis-pursuit reformulation, linear-programming certificate criteria, and
 Karush–Kuhn–Tucker optimality characterizations for Ole Løseth Elvetun and Bjørn Fredrik Nielsen,
 *Box constraints and weighted sparsity regularization for identifying sources in elliptic PDEs*
-(`arXiv:2206.06069v1`), proved under standard Lean axioms.
+(`arXiv:2206.06069v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Karush–Kuhn–Tucker optimality characterizations for Ole Løseth Elvetun and 
 ## Source correspondence
 
 * Subsections 2.2 and 2.4 (–, , ,
-  –, Subsection 2.4 margin remark in `arXiv:2206.06069v1`):
+  –, Subsection 2.4 margin remark in `arXiv:2206.06069v2`):
   `normProjCol`, `IsSupportDualCert`, `IsMarginDualCert`,
   `IsSupportDualCert.exists_isMarginDualCert`, `constSource`, `paperFeasibleBoundSet`,
   `boxFeasibleBoundSet`.

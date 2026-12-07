@@ -30,9 +30,12 @@ standard Lean axioms.
   `monodromyCirclePath_endpoints_ne`.
 - Section obstructions:
   `monodromyPullbackFiltration`, `no_nontrivialGlobalSection_of_isMonodromyFiltration`,
-  `no_vineDecomposition_of_isMonodromyFiltration`, `prop_monodromy`, `monodromyS1Filtration`,
-  `finrank_circle_model_eq_one`, `no_nontrivialGlobalSection_monodromyS1Filtration`,
-  `no_vineDecomposition_monodromyS1Filtration`.
+  `no_vineDecomposition_of_isMonodromyFiltration`,
+  `no_multisetVineDecomposition_of_isMonodromyFiltration`, `prop_monodromy`,
+  `monodromyS1Filtration`, `finrank_circle_model_eq_one`,
+  `no_nontrivialGlobalSection_monodromyS1Filtration`,
+  `no_vineDecomposition_monodromyS1Filtration`,
+  `no_multisetVineDecomposition_monodromyS1Filtration`.
 - Singularity & local triviality:
   `homologicalMultiplicity_monodromy_origin`,
   `homologicalMultiplicity_monodromy_le_one_of_ne_zero`,
@@ -556,6 +559,17 @@ theorem no_vineDecomposition_monodromyFiberedFiltration {M : ℝ} (hM : 0 < M) :
   exact no_vineDecomposition_of_isMonodromyFiltration
     (isMonodromyFiltration_monodromyFiltration hM)
 
+/-- Multiset-level corollary of Proposition 5.3: no monodromy filtration over `ℝ × ℝ`
+admits a multiset vine decomposition in degree `1`. -/
+theorem no_multisetVineDecomposition_of_isMonodromyFiltration
+    {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ} (hf : IsMonodromyFiltration f) :
+    ¬ HasMultisetVineDecomposition (monodromyOfFiltration hf) 1 := fun h ↦
+  no_vineDecomposition_of_isMonodromyFiltration hf h.hasVineDecomposition
+
+theorem no_multisetVineDecomposition_monodromyFiberedFiltration {M : ℝ} (hM : 0 < M) :
+    ¬ HasMultisetVineDecomposition (monodromyFiberedFiltration M hM) 1 := fun h ↦
+  no_vineDecomposition_monodromyFiberedFiltration hM h.hasVineDecomposition
+
 /-- Explicit Proposition 5.3 witness: `monodromyFiberedFiltration 1 one_pos` is a continuous
 fibered filtration in degree `1` with no nontrivial global section and no vine decomposition. -/
 theorem prop_monodromy :
@@ -617,6 +631,12 @@ theorem no_vineDecomposition_monodromyS1Filtration
   no_vineDecomposition_of_circleLift hf continuous_circleToProd continuous_circlePathLift
     (fun u ↦ by simp only [circlePathLift, circleToProd_exp, monodromyCirclePath])
     circlePathLift_zero_eq_one
+
+/-- Remark: `monodromyS1Filtration hf` admits no multiset vine decomposition. -/
+theorem no_multisetVineDecomposition_monodromyS1Filtration
+    {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ} (hf : IsMonodromyFiltration f) :
+    ¬ HasMultisetVineDecomposition (monodromyS1Filtration hf) 1 := fun h ↦
+  no_vineDecomposition_monodromyS1Filtration hf h.hasVineDecomposition
 
 end GlobalObstruction
 
@@ -1132,6 +1152,11 @@ theorem no_vineDecomposition_punctured {f : Finset (Fin 4) → (ℝ × ℝ) → 
   exact no_vineDecomposition_of_circleLift hf continuous_subtype_val
     (continuous_monodromyCirclePath.subtype_mk monodromyCirclePath_ne_zero)
     (fun _ ↦ rfl) (Subtype.ext (monodromyCirclePath_zero.trans monodromyCirclePath_one.symm))
+
+theorem no_multisetVineDecomposition_punctured {f : Finset (Fin 4) → (ℝ × ℝ) → ℝ}
+    (hf : IsMonodromyFiltration f) :
+    ¬ HasMultisetVineDecomposition (monodromyPuncturedFiltration hf) 1 := fun h ↦
+  no_vineDecomposition_punctured hf h.hasVineDecomposition
 
 private lemma not_singleton_mem_nhds_ereal (x : EReal) : ({x} : Set EReal) ∉ 𝓝 x := by
   induction x using EReal.rec with

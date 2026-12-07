@@ -22,36 +22,36 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
-# Counterexamples for Statement Discrepancies in `arXiv:2209.06296v1`
+# Counterexamples for Statement Discrepancies in `arXiv:2209.06296v2`
 
 This module formalizes compiling counterexamples on genuine canonical carriers satisfying all
-standing paper assumptions for every statement discrepancy identified in `arXiv:2209.06296v1`
-(`2209.06296v1.tex`) under standard Lean axioms. See
+standing paper assumptions for every statement discrepancy identified in `arXiv:2209.06296v2`
+(`2209.06296v2.tex`) under standard Lean axioms. See
 `Papers/arxiv_2209_06296/README.md` for line-by-line documentation and cross-references to the
 repaired theorems.
 
 ## Main declarations
 
 * `Papers.arxiv_2209_06296.erratum_L224_mom_rotCharge_sign`: sign discrepancy in
-  $[p^i, j_0]$ (`2209.06296v1.tex:224`).
+  $[p^i, j_0]$ (`2209.06296v2.tex:224`).
 * `Papers.arxiv_2209_06296.erratum_L397_linearized_ode_dot`: extraneous time-derivative dot in
-  $\dot{z}^a = D^{ab} z_0^b$ (`2209.06296v1.tex:397`).
+  $\dot{z}^a = D^{ab} z_0^b$ (`2209.06296v2.tex:397`).
 * `Papers.arxiv_2209_06296.erratum_L604_lagrangian_two_mul_sign`: sign discrepancy in the
-  $2\gamma$ Lagrangian gradient-norm identity (`2209.06296v1.tex:604`, Footnote 2).
+  $2\gamma$ Lagrangian gradient-norm identity (`2209.06296v2.tex:604`, Footnote 2).
 * `Papers.arxiv_2209_06296.erratum_L818_hannay_angle_sign`,
   `erratum_L818_hannay_angle_sign_witness`: sign discrepancy in the configuration-space Hannay
-  angle $\Theta_H$ (`2209.06296v1.tex:818`).
+  angle $\Theta_H$ (`2209.06296v2.tex:818`).
 * `Papers.arxiv_2209_06296.erratum_L822_covDeriv_connection_arg`,
   `erratum_L826_covDeriv_lagrangian_factor`: connection vector argument in $Dv^i$ and missing
-  $\frac{1}{2}$ factors in $L$ (`2209.06296v1.tex:822, 826`).
+  $\frac{1}{2}$ factors in $L$ (`2209.06296v2.tex:822, 826`).
 * `Papers.arxiv_2209_06296.erratum_L974_momentum_continuity_missing_dot`: omitted time-derivative
-  dot on $\mathcal{P}_i$ (`2209.06296v1.tex:974`).
+  dot on $\mathcal{P}_i$ (`2209.06296v2.tex:974`).
 * `Papers.arxiv_2209_06296.erratum_L979_stress_tensor_index_swap`,
   `erratum_L979_momentum_continuity_fails`: asymmetric $H^i B_j$ index placement breaking symmetry
-  and momentum continuity (`2209.06296v1.tex:979`).
+  and momentum continuity (`2209.06296v2.tex:979`).
 * `Papers.arxiv_2209_06296.erratum_L1094_gaillard_zumino_factor`,
   `erratum_L1099_factorized_gaillard_zumino_factor`: extraneous factor of $4$ in the 4D
-  Gaillard–Zumino duality PDEs (`2209.06296v1.tex:1094, 1099`).
+  Gaillard–Zumino duality PDEs (`2209.06296v2.tex:1094, 1099`).
 -/
 
 public section
@@ -73,7 +73,7 @@ private theorem inner_eq_three_err (u v : Vec3) :
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct, Fin.sum_univ_three, mul_comm, add_assoc]
 
-/-- Discrepancy 1 (`2209.06296v1.tex:224`): `[p^i, j_0]` is printed as `-\epsilon^{ij} p^j`,
+/-- Discrepancy 1 (`2209.06296v2.tex:224`): `[p^i, j_0]` is printed as `-\epsilon^{ij} p^j`,
 whereas `poissonBracket_momObs_rotCharge` proves `[p^i, j_0] = +\epsilon^{ij} p^j`. Counterexample
 on the regular locus $s_0^2 - j_0^2 > 0$. -/
 theorem erratum_L224_mom_rotCharge_sign :
@@ -92,7 +92,7 @@ theorem erratum_L224_mom_rotCharge_sign :
   rw [poissonBracket_momObs_rotCharge]
   simp [p₀]; norm_num
 
-/-- Discrepancy 2 (`2209.06296v1.tex:397`): $\dot{z}^a = D^{ab} z_0^b$ with $D = e^{Ct}$ has an
+/-- Discrepancy 2 (`2209.06296v2.tex:397`): $\dot{z}^a = D^{ab} z_0^b$ with $D = e^{Ct}$ has an
 extraneous time-derivative dot on the left-hand side; $z(t) = D(t) z_0$ satisfies
 $\dot{z}(t) = C D(t) z_0$ (`hasDerivAt_hamPropD_mulVec`). Counterexample at $t = 0$ on regular
 phase-space data for every $\gamma \in \mathbb{R}$. -/
@@ -129,7 +129,7 @@ theorem erratum_L397_linearized_ode_dot (γ : ℝ) :
   rw [hlhs, hrhs]
   norm_num
 
-/-- Discrepancy 3 (`2209.06296v1.tex:604`, Footnote 2): the Lagrangian $2\gamma$ gradient-norm
+/-- Discrepancy 3 (`2209.06296v2.tex:604`, Footnote 2): the Lagrangian $2\gamma$ gradient-norm
 identity is printed with leading coefficient $-1/2$, whereas the exact formula proved in
 `deformedLagrangian_two_mul_eq_norm_grad` has $+1/2$. Counterexample for every $\gamma \ge 0$ on
 $E_0^2 - J_0^2 > 0$. -/
@@ -172,7 +172,7 @@ theorem erratum_L604_lagrangian_two_mul_sign {γ : ℝ} (hγ : 0 ≤ γ) :
     linarith [hgrad]
   linarith
 
-/-- Discrepancy 4 (`2209.06296v1.tex:818`): the configuration-space Hannay angle is printed as
+/-- Discrepancy 4 (`2209.06296v2.tex:818`): the configuration-space Hannay angle is printed as
 $2\pi(1 - \frac{\rho\sinh\gamma}{\sqrt{\sigma^2-\rho^2}})$, whereas $C_2 = -B/A$ implies
 $\Theta_H = 2\pi(1 + \frac{\rho\sinh\gamma}{\sqrt{\sigma^2-\rho^2}})$
 (`hannayAngle_lagrangianMomentum`). Disproved for every $\gamma \ne 0$ and every regular pair with
@@ -192,7 +192,7 @@ theorem erratum_L818_hannay_angle_sign {γ : ℝ} (hγ : γ ≠ 0) {q₀ v₀ : 
     ne_of_gt (Real.sqrt_pos.mpr hpos)
   exact div_ne_zero (mul_ne_zero hJ hsh) hΔ (by linarith)
 
-/-- Concrete intended-domain witness of Discrepancy 4 (`2209.06296v1.tex:818`) for all $\gamma > 0$
+/-- Concrete intended-domain witness of Discrepancy 4 (`2209.06296v2.tex:818`) for all $\gamma > 0$
 at $(q_0, v_0) = ((1, 0), (0, 1/2))$. -/
 theorem erratum_L818_hannay_angle_sign_witness {γ : ℝ} (hγ : 0 < γ) :
     let q₀ : Vec2 := !₂[1, 0]
@@ -212,7 +212,7 @@ theorem erratum_L818_hannay_angle_sign_witness {γ : ℝ} (hγ : 0 < γ) :
   have hJ : angMom0 q₀ v₀ ≠ 0 := by rw [hJ0]; norm_num
   exact ⟨hpos, hc1, hJ, erratum_L818_hannay_angle_sign (ne_of_gt hγ) hpos hc1 hJ⟩
 
-/-- Discrepancy 5 (`2209.06296v1.tex:822`): the covariant derivative formula prints
+/-- Discrepancy 5 (`2209.06296v2.tex:822`): the covariant derivative formula prints
 $Dv^i = \dot{v}^i + \frac{C_2}{C_1}\epsilon^{ij} q^j$ with $q^j$ in place of the differentiated
 vector $v^j$. Along the exact nonlinear solution `(lagrangianSolQ, lagrangianSolV)` from
 $(q_0, v_0) = ((1, 0), (0, 1/2))$ for any $\gamma > 0$, this expression differs from
@@ -266,7 +266,7 @@ theorem erratum_L822_covDeriv_connection_arg {γ : ℝ} (hγ : 0 < γ) :
     rw [hq0] at h0
     simp [q₀, v₀] at h0
 
-/-- Discrepancy 6 (`2209.06296v1.tex:826`): the covariant-derivative Lagrangian formula prints
+/-- Discrepancy 6 (`2209.06296v2.tex:826`): the covariant-derivative Lagrangian formula prints
 $L = C_1 \|Dq\|^2 - \frac{1}{C_1} \|q\|^2$, omitting the factor $\frac{1}{2}$ from
 `deformedLagrangian_eq_covDerivVec`. Counterexample for every $\gamma \ge 0$. -/
 theorem erratum_L826_covDeriv_lagrangian_factor {γ : ℝ} (hγ : 0 ≤ γ) :
@@ -302,7 +302,7 @@ theorem erratum_L826_covDeriv_lagrangian_factor {γ : ℝ} (hγ : 0 ≤ γ) :
     field_simp [ne_of_gt hc1]
   linarith
 
-/-- Discrepancy 7 (`2209.06296v1.tex:974`): the momentum continuity law omits the time-derivative
+/-- Discrepancy 7 (`2209.06296v2.tex:974`): the momentum continuity law omits the time-derivative
 dot on $\mathcal{P}_i$. On any constant uniform non-collinear solution of sourceless 3D ModMax
 electrodynamics, the spatial stress divergence vanishes identically while $\mathcal{P}_2 = 2 \ne 0$,
 disproving $\mathcal{P}_i = -\partial_j T^j_{\ i}$ for both `emStressTensor` and
@@ -351,7 +351,7 @@ theorem erratum_L974_momentum_continuity_missing_dot (γ : ℝ) :
   refine ⟨hreg, hp, hMax, ?_, ?_⟩ <;>
   · rw [hMom]; simp [D, B]
 
-/-- Discrepancy 8a (`2209.06296v1.tex:979`): replacing $B^i H_j$ by $H^i B_j$ in $T^i_{\ j}$ makes
+/-- Discrepancy 8a (`2209.06296v2.tex:979`): replacing $B^i H_j$ by $H^i B_j$ in $T^i_{\ j}$ makes
 the stress tensor asymmetric for rotation-invariant `modMaxHamiltonian3D γ` whenever $\gamma \ne 0$,
 whereas `canonicalEmStressTensor` is always symmetric (`canonicalEmStressTensor_isSymm_iff` and
 `cross3_add_eq_zero_of_isRotationInvariantH`). -/
@@ -470,7 +470,7 @@ theorem erratum_L979_stress_tensor_index_swap {γ : ℝ} (hγ : γ ≠ 0) :
   have h5_ne : Real.sqrt 5 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
   exact div_ne_zero (mul_ne_zero two_ne_zero hsh) h5_ne (by linarith)
 
-/-- Discrepancy 8b (`2209.06296v1.tex:979`): replacing $B^i H_j$ by $H^i B_j$ breaks momentum
+/-- Discrepancy 8b (`2209.06296v2.tex:979`): replacing $B^i H_j$ by $H^i B_j$ breaks momentum
 continuity $\dot{\mathcal{P}}_i = -\partial_j T^j_{\ i}$ even on static solutions of smooth
 rotation-invariant sourceless Maxwell theories (whereas `momentum_continuity_canonical` holds for
 `canonicalEmStressTensor`). -/
@@ -596,7 +596,7 @@ theorem erratum_L979_momentum_continuity_fails :
   rw [hlhs, Fin.sum_univ_three, h0, h1, h2]
   norm_num
 
-/-- Discrepancy 9 (`2209.06296v1.tex:1094`): the 4D Gaillard–Zumino duality PDE is printed with
+/-- Discrepancy 9 (`2209.06296v2.tex:1094`): the 4D Gaillard–Zumino duality PDE is printed with
 an extraneous factor of $4$: $4(\mathcal{L}_S^2 - \mathcal{L}_P^2) P - 8\mathcal{L}_S
 \mathcal{L}_P S = P$. Counterexample for every $\gamma \in \mathbb{R}$ at the dyonic skew-symmetric
 tensor $F_0$ with $S = 0$, $P = -1$. -/
@@ -630,7 +630,7 @@ theorem erratum_L1094_gaillard_zumino_factor (γ : ℝ) :
   rw [hgz] at h1
   exact hP_ne (by linarith)
 
-/-- Discrepancy 10 (`2209.06296v1.tex:1099`): the conformal factorized Gaillard–Zumino PDE also
+/-- Discrepancy 10 (`2209.06296v2.tex:1099`): the conformal factorized Gaillard–Zumino PDE also
 carries an extraneous factor of $4$:
 $4(\sqrt{S^2 + P^2}\,\mathcal{L}_S - \mathcal{L})(\sqrt{S^2 + P^2}\,\mathcal{L}_S + \mathcal{L})
 = P^2$. Counterexample for every $\gamma \in \mathbb{R}$ at the same dyonic tensor $F_0$. -/

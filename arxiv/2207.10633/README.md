@@ -1,5 +1,7 @@
 # Quantum Walk Search with In- and Out-Flows on the Complete Graph (`arXiv:2207.10633v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Yusuke Higuchi, Mohamed Sabri, and Etsuo Segawa**, *"Toward fixed point and pulsation quantum search on graphs driven by quantum walks with in- and out-flows: a trial to the complete graph"* (`arXiv:2207.10633v1`).
 
 ## Formalization Notes

@@ -1,8 +1,10 @@
 # Formalization of `arxiv-2206.12901` (`nPIML`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms of Pongpisit
 Thanasutives, Takashi Morita, Masayuki Numao, and Ken-ichi Fukui, *Noise-aware Physics-informed
-Machine Learning for Robust PDE Discovery* (`arXiv:2206.12901v2`,
+Machine Learning for Robust PDE Discovery* (`arXiv:2206.12901v5`,
 `main.tex`). All declarations live in
 `namespace Papers.arxiv_2206_12901`.
 
@@ -11,7 +13,7 @@ Machine Learning for Robust PDE Discovery* (`arXiv:2206.12901v2`,
 - **Title**: *Noise-aware Physics-informed Machine Learning for Robust PDE Discovery*
 - **Author(s)**: Pongpisit Thanasutives, Takashi Morita, Masayuki Numao, Ken-ichi Fukui
 - **Copyright**: Copyright © 2022 Pongpisit Thanasutives, Takashi Morita, Masayuki Numao, Ken-ichi Fukui (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.12901 (`arXiv:2206.12901v2`); DOI: https://doi.org/10.1088/2632-2153/acb1f0; Mach. Learn.: Sci. Technol. 4 015009 (2023)
+- **Source**: https://arxiv.org/abs/2206.12901 (`arXiv:2206.12901v5`); DOI: https://doi.org/10.1088/2632-2153/acb1f0; Mach. Learn.: Sci. Technol. 4 015009 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -161,7 +163,7 @@ Totalized Mathlib defaults are explicitly guarded by theorems and domain precond
 
 ## Formalization Notes
 
-1. **Active STRidge support indexing (`method.tex:76–80`, `arXiv:2206.12901v2`, )**:
+1. **Active STRidge support indexing (`method.tex:76–80`, `arXiv:2206.12901v5`, )**:
    Section 2.3 writes
    $$E = \{f_{i+1} \mid i \in \mathbb{N}_{\|\xi^{STR}\|_0} \land \xi^{STR}_{f_{i+1}} \neq 0\}, \quad \hat{\xi} = [\xi^{STR}_{f_1}, \dots, \xi^{STR}_{f_{|E|}}]^\top, \quad \mathcal{E} = [\boldsymbol{e}_{f_1}, \dots, \boldsymbol{e}_{f_{|E|}}],$$
    with $\mathbb{N}_{\|\xi^{STR}\|_0} = \{0, 1, \dots, \|\xi^{STR}\|_0 - 1\}$. Interpreting $f_{i+1}$

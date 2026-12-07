@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Cheng, Yang Chen, Jeon Yu Lee, Qiyu
-   Sun, "Graph Fourier transforms on directed product graphs", arXiv:2209.01336 (v1),
+   Sun, "Graph Fourier transforms on directed product graphs", arXiv:2209.01336 (v2),
    https://arxiv.org/abs/2209.01336. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 # Definitions for Directed Product Graph Fourier Transforms
 
 Core definitions and basic API for graph Fourier transforms on Cartesian products of directed
-graphs, following Sections 2 and 3 of Cheng, Chen, Lee, and Sun (`arXiv:2209.01336v1`).
+graphs, following Sections 2 and 3 of Cheng, Chen, Lee, and Sun (`arXiv:2209.01336v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ graphs, following Sections 2 and 3 of Cheng, Chen, Lee, and Sun (`arXiv:2209.013
 ## Source correspondence
 
 Formalizes the setup, Definitions  and , and Algorithms
- and  of `arXiv:2209.01336v1`.
+ and  of `arXiv:2209.01336v2`.
 
 ## Formalization notes
 

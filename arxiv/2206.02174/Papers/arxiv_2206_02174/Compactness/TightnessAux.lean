@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shanfa Lai, Guolin Qin, and Weicheng Zhan, "Existence and Stability of the Lamb Dipoles for the
-Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v1),
+Quasi-Geostrophic Shallow-Water Equations", arXiv:2206.02174 (v2),
 https://arxiv.org/abs/2206.02174. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 Auxiliary estimates for Step 3 (impulse tightness) of the proof of Theorem `5.1` (`\label{lm4.1}`)
 in Section 5 (`\label{sect4}`) of Shanfa Lai, Guolin Qin, and Weicheng Zhan, *Existence and
 Stability of the Lamb Dipoles for the Quasi-Geostrophic Shallow-Water Equations*
-(`main.tex`, `arXiv:2206.02174v1`), proved under standard Lean
+(`main.tex`, `arXiv:2206.02174v2`), proved under standard Lean
 axioms:
 
 1. **Horizontal recentering and subset kinetic-energy decomposition**
@@ -53,7 +53,7 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.02174v1`, Section 5 / `\label{sect4}`):
+* `main.tex` (`arXiv:2206.02174v2`, Section 5 / `\label{sect4}`):
   - Proof of Theorem `5.1` (`\label{lm4.1}`), Step 3, equations `(5.8)`–`(5.10)`
     (`\label{4.8}`–`\label{4.10}`) and weak-limit admissibility (lines 1255–1300):
     `origin_tight_of_impulse_tight`, `admissible_and_tail_of_weak_tight`.
@@ -61,7 +61,7 @@ axioms:
 ## Formalization notes
 
 * Section 5, equation `(5.8)` (`\label{4.8}`) and line 1293 (`main.tex` lines 1257 and 1293,
-  `arXiv:2206.02174v1`): inherits from Lemma `5.2(i)` (`\label{lm4.2}`) the eventual (`∀ᶠ k in
+  `arXiv:2206.02174v2`): inherits from Lemma `5.2(i)` (`\label{lm4.2}`) the eventual (`∀ᶠ k in
   atTop`) interior impulse lower bound `μ - ε ≤ ∫_{Π ∩ B_R(y_k)} x₂ ω_k dx` together with the
   uniform (`∀ k`) exterior tail bound `∫_{Π \ B_R(y_k)} x₂ ω_k dx ≤ ε`; see
   `Papers/arxiv-2206.02174/Compactness/Lions.lean` and `README.md#formalization-notes`.

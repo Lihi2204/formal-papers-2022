@@ -6,7 +6,7 @@ public import Papers.arxiv_2208_05765.GradedCIFSubalgebras
 # Sum, Intersection, and Heisenberg Superalgebra Example of CIF Lie Sub-superalgebras
 
 Formalization of Theorems 3.11 and 3.12 (`main.tex:361–493`) and Example 3.4 (`main.tex:219–222`)
-of Ameer Jaber, *On Complex Intuitionistic Fuzzy Lie Sub-superalgebras* (`arXiv:2208.05765v1`,
+of Ameer Jaber, *On Complex Intuitionistic Fuzzy Lie Sub-superalgebras* (`arXiv:2208.05765v2`,
 `main.tex`).
 
 ## Main declarations
@@ -37,7 +37,7 @@ of Ameer Jaber, *On Complex Intuitionistic Fuzzy Lie Sub-superalgebras* (`arXiv:
   unconditionally.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_05765
 
@@ -298,11 +298,11 @@ abbrev HeisenbergSpace (K : Type*) (n : ℕ) : Type _ :=
   K × ((Fin n → K) × (Fin n → K))
 
 /-- Even subspace `N₀ = ⟨e⟩` of `HeisenbergSpace K n`. -/
-def heisenbergEven (K : Type*) (n : ℕ) [Field K] : Submodule K (HeisenbergSpace K n) :=
+@[expose] def heisenbergEven (K : Type*) (n : ℕ) [Field K] : Submodule K (HeisenbergSpace K n) :=
   LinearMap.ker (LinearMap.snd K K ((Fin n → K) × (Fin n → K)))
 
 /-- Odd subspace `N₁ = ⟨a₁, …, aₙ, b₁, …, bₙ⟩` of `HeisenbergSpace K n`. -/
-def heisenbergOdd (K : Type*) (n : ℕ) [Field K] : Submodule K (HeisenbergSpace K n) :=
+@[expose] def heisenbergOdd (K : Type*) (n : ℕ) [Field K] : Submodule K (HeisenbergSpace K n) :=
   LinearMap.ker (LinearMap.fst K K ((Fin n → K) × (Fin n → K)))
 
 /-- `heisenbergEven K n` and `heisenbergOdd K n` are complementary submodules. -/
@@ -320,30 +320,33 @@ theorem heisenbergIsCompl (K : Type*) (n : ℕ) [Field K] :
       (show ((0 : K), ab) ∈ heisenbergOdd K n by simp [heisenbergOdd])
 
 /-- The `ℤ₂`-grading `N = N₀ ⊕ N₁` on `HeisenbergSpace K n`. -/
-def heisenbergGrading (K : Type*) (n : ℕ) [Field K] :
+@[expose] def heisenbergGrading (K : Type*) (n : ℕ) [Field K] :
     ZMod 2 → Submodule K (HeisenbergSpace K n) :=
   complGrading (heisenbergEven K n) (heisenbergOdd K n)
 
 /-- Internal `DirectSum.Decomposition` for `heisenbergGrading K n`. -/
-@[instance_reducible] noncomputable def heisenbergDecomposition (K : Type*) (n : ℕ) [Field K] :
-    DirectSum.Decomposition (heisenbergGrading K n) :=
+@[expose, instance_reducible] noncomputable def heisenbergDecomposition (K : Type*) (n : ℕ)
+    [Field K] : DirectSum.Decomposition (heisenbergGrading K n) :=
   decompositionComplGrading (heisenbergIsCompl K n)
 
 /-- Even generator `e ∈ N₀` of `HeisenbergSpace K n` (`main.tex:220`). -/
-def heisenbergE (K : Type*) (n : ℕ) [Field K] : HeisenbergSpace K n :=
+@[expose] def heisenbergE (K : Type*) (n : ℕ) [Field K] : HeisenbergSpace K n :=
   ((1 : K), (0, 0))
 
 /-- Odd generator `aᵢ ∈ N₁` of `HeisenbergSpace K n` (`main.tex:220`). -/
-noncomputable def heisenbergA (K : Type*) (n : ℕ) [Field K] (i : Fin n) : HeisenbergSpace K n :=
+@[expose] noncomputable def heisenbergA (K : Type*) (n : ℕ) [Field K] (i : Fin n) :
+    HeisenbergSpace K n :=
   by classical exact (0, (Pi.single i 1, 0))
 
 /-- Odd generator `bᵢ ∈ N₁` of `HeisenbergSpace K n` (`main.tex:220`). -/
-noncomputable def heisenbergB (K : Type*) (n : ℕ) [Field K] (i : Fin n) : HeisenbergSpace K n :=
+@[expose] noncomputable def heisenbergB (K : Type*) (n : ℕ) [Field K] (i : Fin n) :
+    HeisenbergSpace K n :=
   by classical exact (0, (0, Pi.single i 1))
 
 /-- The Lie superalgebra structure on `HeisenbergSpace K n` with `[aᵢ, bᵢ] = e` and all other
 brackets zero (`main.tex:220`). -/
-@[instance_reducible] noncomputable def heisenbergLieSuperalgebra (K : Type*) (n : ℕ) [Field K] :
+@[expose, instance_reducible] noncomputable def heisenbergLieSuperalgebra (K : Type*) (n : ℕ)
+    [Field K] :
     let _ := heisenbergDecomposition K n
     LieSuperalgebra K (heisenbergGrading K n) :=
   let _ := heisenbergDecomposition K n
@@ -432,27 +435,27 @@ theorem heisenbergBracket_ne_zero (K : Type*) (n : ℕ) [Field K] (hn : 0 < n) :
   exact one_ne_zero h1
 
 /-- Constant nonzero membership grade `0.7 e^{i(1.4)π}` on `N₀` (`main.tex:221`). -/
-noncomputable def heisenbergEvenMemGrade : ComplexFuzzyGrade where
+@[expose] noncomputable def heisenbergEvenMemGrade : ComplexFuzzyGrade where
   radius := ⟨7 / 10, by norm_num, by norm_num⟩
   phase := ⟨7 / 10, by norm_num, by norm_num⟩
 
 /-- Constant nonzero non-membership grade `0.2 e^{i(0.4)π}` on `N₀` (`main.tex:221`). -/
-noncomputable def heisenbergEvenNonMemGrade : ComplexFuzzyGrade where
+@[expose] noncomputable def heisenbergEvenNonMemGrade : ComplexFuzzyGrade where
   radius := ⟨2 / 10, by norm_num, by norm_num⟩
   phase := ⟨2 / 10, by norm_num, by norm_num⟩
 
 /-- Constant nonzero membership grade `0.5 e^{iπ}` on `N₁` (`main.tex:221`). -/
-noncomputable def heisenbergOddMemGrade : ComplexFuzzyGrade where
+@[expose] noncomputable def heisenbergOddMemGrade : ComplexFuzzyGrade where
   radius := ⟨5 / 10, by norm_num, by norm_num⟩
   phase := ⟨5 / 10, by norm_num, by norm_num⟩
 
 /-- Constant nonzero non-membership grade `0.4 e^{i(0.8)π}` on `N₁` (`main.tex:221`). -/
-noncomputable def heisenbergOddNonMemGrade : ComplexFuzzyGrade where
+@[expose] noncomputable def heisenbergOddNonMemGrade : ComplexFuzzyGrade where
   radius := ⟨4 / 10, by norm_num, by norm_num⟩
   phase := ⟨4 / 10, by norm_num, by norm_num⟩
 
 /-- Two-valued CIF set sending `0 ↦ (⊤, ⊥)` and `x ≠ 0 ↦ (g₁, g₂)`. -/
-noncomputable def twoValuedCIF (W : Type*) [Zero W] (g₁ g₂ : ComplexFuzzyGrade)
+@[expose] noncomputable def twoValuedCIF (W : Type*) [Zero W] (g₁ g₂ : ComplexFuzzyGrade)
     (hg : (g₁.radius : ℝ) + (g₂.radius : ℝ) ≤ 1) : CIFSet W where
   mem x := by classical exact if x = 0 then ⊤ else g₁
   nonMem x := by classical exact if x = 0 then ⊥ else g₂
@@ -486,14 +489,14 @@ theorem isCIFVectorSubspace_twoValued (K W : Type*) [Field K] [AddCommGroup W] [
 
 /-- Even-part CIF set `A₀` on `N₀` in Example 3.4 (`main.tex:221`):
 `λ_{A₀}(x) = 0.7 e^{i(1.4)π}` and `ρ_{A₀}(x) = 0.2 e^{i(0.4)π}` for `0 ≠ x ∈ N₀`. -/
-noncomputable def heisenbergExampleEven (K : Type*) (n : ℕ) [Field K] :
+@[expose] noncomputable def heisenbergExampleEven (K : Type*) (n : ℕ) [Field K] :
     CIFSet (heisenbergGrading K n 0) :=
   twoValuedCIF (heisenbergGrading K n 0) heisenbergEvenMemGrade heisenbergEvenNonMemGrade
     (by change (7 / 10 : ℝ) + (2 / 10 : ℝ) ≤ 1; norm_num)
 
 /-- Odd-part CIF set `A₁` on `N₁` in Example 3.4 (`main.tex:221`):
 `λ_{A₁}(x) = 0.5 e^{iπ}` and `ρ_{A₁}(x) = 0.4 e^{i(0.8)π}` for `0 ≠ x ∈ N₁`. -/
-noncomputable def heisenbergExampleOdd (K : Type*) (n : ℕ) [Field K] :
+@[expose] noncomputable def heisenbergExampleOdd (K : Type*) (n : ℕ) [Field K] :
     CIFSet (heisenbergGrading K n 1) :=
   twoValuedCIF (heisenbergGrading K n 1) heisenbergOddMemGrade heisenbergOddNonMemGrade
     (by change (5 / 10 : ℝ) + (4 / 10 : ℝ) ≤ 1; norm_num)
@@ -509,7 +512,7 @@ theorem isCIFVectorSubspace_heisenbergExampleOdd (K : Type*) (n : ℕ) [Field K]
   isCIFVectorSubspace_twoValued K _ _ _ _
 
 /-- The CIF set `A = A₀ ⊕ A₁` on `HeisenbergSpace K n` in Example 3.4 (`main.tex:221`). -/
-noncomputable def heisenbergExampleCIF (K : Type*) (n : ℕ) [Field K] :
+@[expose] noncomputable def heisenbergExampleCIF (K : Type*) (n : ℕ) [Field K] :
     CIFSet (HeisenbergSpace K n) :=
   let _ := heisenbergDecomposition K n
   cifExtendEven (heisenbergGrading K n) (heisenbergExampleEven K n) +

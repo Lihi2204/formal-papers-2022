@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Veliz-Cuba, Vanessa Newsome-Slade,
    Elena S. Dimitrova, "A unified approach to reverse engineering and data selection for unique
-   network identification", arXiv:2212.05348 (v1), https://arxiv.org/abs/2212.05348, DOI:
+   network identification", arXiv:2212.05348 (v2), https://arxiv.org/abs/2212.05348, DOI:
    https://doi.org/10.1137/22m1540570. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of polynomial dynamical systems, essential coordinate dependence, unsigned and signed
 variable supports, unate functions, and unsigned and signed network wiring diagrams from Section 2.1
-of `arXiv:2212.05348v1` (`main.tex`).
+of `arXiv:2212.05348v2` (`main.tex`).
 
 ## Main declarations
 

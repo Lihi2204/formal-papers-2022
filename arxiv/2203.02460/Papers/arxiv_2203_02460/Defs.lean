@@ -30,7 +30,7 @@ Defines the uniform Euler discretization grid $\eta_n$, the singular Volterra er
 $\psi_{n,1}, \psi_{n,2}$ and their collapsed representation $\psi_{\mathrm{collapse}}$, and all
 limiting covariance constants $\kappa_1, \kappa_3, \kappa_4, \kappa_5$ together with both the
 paper's stated $\kappa_{2,\mathrm{paper}}$ and the repaired $\kappa_{2,\mathrm{true}}$ from
-Nualart–Saikia (`arXiv:2203.02460v1`).
+Nualart–Saikia (`arXiv:2203.02460v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Nualart–Saikia (`arXiv:2203.02460v1`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Eq. (1.2) (`L120`): `etaGrid`.
   - Eqs. (2.1)–(2.5) (`L165–188`): `kappa1`, `kappa2Paper`, `kappa3`, `kappa4`, `kappa5`.
   - Eqs. (4.10), (4.25) (`L324`, `L640`), `L1631`: `psi1`, `psi2`, `betaGrid`.

@@ -25,6 +25,7 @@ public import Papers.lipics_icalp_2022_10.ReedMullerConcentrate
 import CslibFrontier.Foundations.Analysis.SpecialFunctions.Logb
 import CslibFrontier.Foundations.BooleanAnalysis.LowDegree.Dimension
 import CslibFrontier.Probability.MinEntropy
+import CslibFrontier.Probability.MinEntropy.ChainRule
 import CslibFrontier.Probability.PMF.Uniform
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -34,13 +35,14 @@ import Mathlib.Tactic.Ring
 # Entropy Upper Bounds for Low-Degree Polynomial Extractors (Theorems 4.2, 1.1, 1)
 
 Formalizes:
-* `theorem_4_2`: a random degree-`≤ r` polynomial over `𝔽₂` is with probability `≥ 0.99` an
-  `ε`-extractor for all `d`-local NOBF sources of min-entropy `k = C r (2^d n log₂ n)^(1/r)`.
-* `theorem_1_1`: combining `theorem_2` and `theorem_4_2`, a random degree-`≤ r` polynomial is
-  with probability `≥ 0.99` an `ε`-extractor for `d`-local sources with min-entropy
+* `theorem_4_2`: for `r ≥ 1`, a random degree-`≤ r` polynomial over `𝔽₂` is with probability
+  `≥ 0.99` an `ε`-extractor for all `d`-local NOBF sources of min-entropy
+  `k = C r (2^d n log₂ n)^(1/r)`.
+* `theorem_1_1`: for `d ≥ 1, r ≥ 1`, combining `theorem_2` and `theorem_4_2`, a random degree-`≤ r`
+  polynomial is with probability `≥ 0.99` an `ε`-extractor for `d`-local sources with min-entropy
   `k = C 2^d d^2 r (2^d n log₂ n)^(1/r)`.
 * `theorem_1_upper_repaired`, `theorem_1_counterexample_r_eq_zero`, and `theorem_1_repaired`:
-  the main theorem (`Theorem 1`) and the `r = 0` boundary witness.
+  the main theorem (`Theorem 1`) and the degree-`0` (`r = 0`) impossibility result.
 -/
 
 public section
@@ -323,16 +325,16 @@ private lemma two_pow_le_two_pow_self_mul_logb {n d : ℕ} (hn : 2 ≤ n) :
 `k' ≥ k₀`, giving error `(2 : ℝ) ^ (-(k' : ℝ) / (64 * r)) / 2`. -/
 theorem theorem_4_2_all_k {n d r : ℕ} (hn : 2 ≤ n) (hr : 1 ≤ r)
     [Fintype (lowDegree (ZMod 2) (Fin n) r)] :
-    let k₀ : ℝ := nobfUpperC * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
     (#(@Finset.filter (lowDegree (ZMod 2) (Fin n) r)
-        (fun P => ∀ k' : ℕ, k₀ ≤ k' →
+        (fun P => ∀ k' : ℕ,
+          nobfUpperC * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k' →
           IsExtractor (fun x => decide (P.1 x = 1))
             {X : PMF (BitString n) | IsLocalNOBFSource d k' X}
             ((2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ))) / 2))
         (Classical.decPred _) Finset.univ) : ℝ) /
       (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) ≥ 99 / 100 := by
   classical
-  intro k₀
+  let k₀ : ℝ := nobfUpperC * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
   obtain ⟨hn_le_M, hlog1, hd_le⟩ := two_pow_le_two_pow_self_mul_logb (d := d) hn
   let M : ℝ := (2 : ℝ) ^ d * n * Real.logb 2 n
   have hM_ge2 : 2 ≤ M := by
@@ -647,25 +649,26 @@ theorem theorem_4_2_all_k {n d r : ℕ} (hn : 2 ≤ n) (hr : 1 ≤ r)
   linarith
 
 /-- **Theorem 4.2** (Low-degree polynomials extract from `d`-local NOBF sources):
-With probability at least `0.99` over a uniform random `P ∈ lowDegree (ZMod 2) (Fin n) r`,
-`P` is a `(2 : ℝ) ^ (-nobfUpperc * k / r^3)`-extractor for `d`-local NOBF sources of
+With probability at least `0.99` over a uniform random `P ∈ lowDegree (ZMod 2) (Fin n) r`
+(`1 ≤ r`), `P` is a `(2 : ℝ) ^ (-nobfUpperc * k / r^3)`-extractor for `d`-local NOBF sources of
 min-entropy `k = nobfUpperC * r * (2^d * n * log₂ n)^(1/r)`. -/
 theorem theorem_4_2 :
-    ∃ (C c : ℝ), 0 < C ∧ 0 < c ∧ ∀ (n d r : ℕ) [Fintype (lowDegree (ZMod 2) (Fin n) r)],
-      let k := C * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
+    ∃ (C c : ℝ), 0 < C ∧ 0 < c ∧ ∀ (n d r : ℕ), 1 ≤ r →
+      ∀ [Fintype (lowDegree (ZMod 2) (Fin n) r)],
       (#(@Finset.filter (lowDegree (ZMod 2) (Fin n) r)
-          (fun P => ∀ (k' : ℕ), k ≤ k' →
+          (fun P => ∀ (k' : ℕ),
+            C * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k' →
             IsExtractor (fun x => decide (P.1 x = 1))
               {X : PMF (BitString n) | IsLocalNOBFSource d k' X}
-              ((2 : ℝ) ^ (-c * k / (r : ℝ) ^ 3)))
+              ((2 : ℝ) ^ (-c * (C * (r : ℝ) *
+                ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)) / (r : ℝ) ^ 3)))
           (Classical.decPred _) Finset.univ) : ℝ) /
         (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) ≥ 99 / 100 := by
   refine ⟨nobfUpperC, nobfUpperc, by norm_num [nobfUpperC], by norm_num [nobfUpperc],
-    fun n d r _ => ?_⟩
+    fun n d r hr _ => ?_⟩
   classical
-  by_cases hcase : 2 ≤ n ∧ 1 ≤ r
-  · rcases hcase with ⟨hn, hr⟩
-    have hmain := theorem_4_2_all_k (d := d) hn hr
+  by_cases hn : 2 ≤ n
+  · have hmain := theorem_4_2_all_k (d := d) hn hr
     have hV_pos : (0 : ℝ) < (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) :=
       Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr ⟨0⟩)
     refine le_trans hmain (div_le_div_of_nonneg_right ?_ hV_pos.le)
@@ -704,17 +707,12 @@ theorem theorem_4_2 :
           ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)) / (r : ℝ) ^ 3) := by ring
     rw [hneg_eq, neg_div]
     linarith
-  · have hk_zero : nobfUpperC * (r : ℝ) *
-        ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) = 0 ∨ r = 0 := by
-      by_cases hr0 : r = 0
-      · exact Or.inr hr0
-      · have hn1 : n ≤ 1 := by omega
-        left
-        rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn1 with rfl | rfl
-        · have hne : (r : ℝ)⁻¹ ≠ 0 := by positivity
-          simp [Real.zero_rpow hne]
-        · have hne : (r : ℝ)⁻¹ ≠ 0 := by positivity
-          simp [Real.zero_rpow hne]
+  · have hn1 : n ≤ 1 := by omega
+    have hk_zero : nobfUpperC * (r : ℝ) *
+        ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) = 0 := by
+      have hne : (r : ℝ)⁻¹ ≠ 0 := by positivity
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn1 with rfl | rfl <;>
+        simp [Real.zero_rpow hne]
     have htriv : ∀ P : lowDegree (ZMod 2) (Fin n) r, ∀ k' : ℕ,
         IsExtractor (fun x => decide (P.1 x = 1))
           {X : PMF (BitString n) | IsLocalNOBFSource d k' X}
@@ -723,11 +721,8 @@ theorem theorem_4_2 :
       intro P _ X _
       have herr1 : (1 / 2 : ℝ) ≤ (2 : ℝ) ^ (-nobfUpperc * (nobfUpperC * (r : ℝ) *
           ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)) / (r : ℝ) ^ 3) := by
-        rcases hk_zero with hk0 | rfl
-        · rw [hk0, mul_zero, zero_div, Real.rpow_zero]
-          norm_num
-        · simp [Real.rpow_zero]
-          norm_num
+        rw [hk_zero, mul_zero, zero_div, Real.rpow_zero]
+        norm_num
       have h01 : 0 ≤ (((X.map (fun x => decide (P.1 x = 1))) true).toReal) ∧
           (((X.map (fun x => decide (P.1 x = 1))) true).toReal) ≤ 1 :=
         ⟨ENNReal.toReal_nonneg, by
@@ -749,7 +744,6 @@ theorem theorem_4_2 :
       ext P
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
       exact fun k' _ => htriv P k'
-    dsimp only
     rw [hall, Finset.card_univ]
     have hV_pos : (0 : ℝ) < (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) :=
       Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr ⟨0⟩)
@@ -759,18 +753,21 @@ theorem theorem_4_2 :
 /-! ### Theorem 1.1: Technical Upper Bound for `d`-Local Sources -/
 
 /-- **Theorem 1.1** (Technical version of Theorem 1, Upper Bound):
-There are universal constants `C, c > 0` such that for all `n, d, r : ℕ`, with probability at
-least `0.99` over a random `P ∈ lowDegree (ZMod 2) (Fin n) r`, `P` is an `ε`-extractor for all
-`d`-local sources with min-entropy `≥ k = C 2^d d^2 r (2^d n log₂ n)^(1/r)`, where
-`ε = 2^(-c k / (r^3 2^d d^2))`. -/
+There are universal constants `C, c > 0` such that for all `n, d, r : ℕ` with `1 ≤ d` and `1 ≤ r`,
+with probability at least `0.99` over a random `P ∈ lowDegree (ZMod 2) (Fin n) r`, `P` is an
+`ε`-extractor for all `d`-local sources with min-entropy
+`≥ k = C 2^d d^2 r (2^d n log₂ n)^(1/r)`, where `ε = 2^(-c k / (r^3 2^d d^2))`. -/
 theorem theorem_1_1 :
-    ∃ (C c : ℝ), 0 < C ∧ 0 < c ∧ ∀ (n d r : ℕ) [Fintype (lowDegree (ZMod 2) (Fin n) r)],
-      let k := C * (2 : ℝ) ^ d * (d : ℝ) ^ 2 * (r : ℝ) *
-        ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
+    ∃ (C c : ℝ), 0 < C ∧ 0 < c ∧ ∀ (n d r : ℕ), 1 ≤ d → 1 ≤ r →
+      ∀ [Fintype (lowDegree (ZMod 2) (Fin n) r)],
       (#(@Finset.filter (lowDegree (ZMod 2) (Fin n) r)
           (fun P => IsExtractor (fun x => decide (P.1 x = 1))
-            {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X}
-            ((2 : ℝ) ^ (-c * k / ((r : ℝ) ^ 3 * (2 : ℝ) ^ d * (d : ℝ) ^ 2))))
+            {X : PMF (BitString n) | IsLocalSource d X ∧
+              C * (2 : ℝ) ^ d * (d : ℝ) ^ 2 * (r : ℝ) *
+                ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ minEntropy X}
+            ((2 : ℝ) ^ (-c * (C * (2 : ℝ) ^ d * (d : ℝ) ^ 2 * (r : ℝ) *
+                ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)) /
+              ((r : ℝ) ^ 3 * (2 : ℝ) ^ d * (d : ℝ) ^ 2))))
           (Classical.decPred _) Finset.univ) : ℝ) /
         (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) ≥ 99 / 100 := by
   obtain ⟨c₂, hc₂, hthm2⟩ := theorem_2
@@ -780,11 +777,10 @@ theorem theorem_1_1 :
   have hM₀_pos : 0 < M₀ := by positivity
   have hC_pos : 0 < C := by positivity
   have hc_pos : 0 < c := by positivity
-  refine ⟨C, c, hC_pos, hc_pos, fun n d r _ => ?_⟩
+  refine ⟨C, c, hC_pos, hc_pos, fun n d r hd hr _ => ?_⟩
   classical
-  by_cases hcase : 2 ≤ n ∧ 1 ≤ r ∧ 1 ≤ d
-  · rcases hcase with ⟨hn, hr, hd⟩
-    obtain ⟨_, hlog1, _⟩ := two_pow_le_two_pow_self_mul_logb (d := d) hn
+  by_cases hn : 2 ≤ n
+  · obtain ⟨_, hlog1, _⟩ := two_pow_le_two_pow_self_mul_logb (d := d) hn
     have hM_ge2 : 2 ≤ (2 : ℝ) ^ d * n * Real.logb 2 n := by
       have h1 : (2 : ℝ) ≤ n := by exact_mod_cast hn
       have h2 : (1 : ℝ) ≤ (2 : ℝ) ^ d := by exact_mod_cast Nat.one_le_two_pow (n := d)
@@ -793,61 +789,31 @@ theorem theorem_1_1 :
       Real.one_le_rpow (by linarith) (by positivity)
     let k : ℝ := C * (2 : ℝ) ^ d * (d : ℝ) ^ 2 * (r : ℝ) *
       ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
-    let k' : ℕ := Nat.floor (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))
-    have hk_eq : c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) =
+    let k'real : ℝ := c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2)
+    have hk_eq : k'real =
         2 * M₀ * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
       have h2d : (0 : ℝ) < (2 : ℝ) ^ d := by positivity
       have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 := by positivity
-      dsimp only [k, C]
+      dsimp only [k'real, k, C]
       field_simp [hc₂.ne', h2d.ne', hd2.ne']
-    have hfloor_ge2 : 2 ≤ c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) := by
-      rw [hk_eq]
-      have hM₀_big : 16384 ≤ M₀ := le_max_left _ _
-      have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hr
-      have hprod1 : 1 ≤ (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) :=
-        one_le_mul_of_one_le_of_one_le hr1 hM_rpow
-      nlinarith
-    have hk'_lb_real : c₂ * k / (2 * (2 : ℝ) ^ d * (d : ℝ) ^ 2) ≤ (k' : ℝ) := by
-      have h1 := Nat.sub_one_lt_floor (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))
-      change _ < (k' : ℝ) at h1
-      have hdiv_eq : c₂ * k / (2 * (2 : ℝ) ^ d * (d : ℝ) ^ 2) =
-          (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2)) / 2 := by ring
-      linarith
     have hk'_ge_k₀ : nobfUpperC * (r : ℝ) *
-        ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k' := by
+        ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k'real := by
       have hM₀_nobf : nobfUpperC ≤ M₀ := le_max_left _ _
-      have hhalf : M₀ * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k' := by
-        calc
-          M₀ * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
-            = (2 * M₀ * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)) / 2 := by
-                ring
-          _ = (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2)) / 2 := by rw [hk_eq]
-          _ = c₂ * k / (2 * (2 : ℝ) ^ d * (d : ℝ) ^ 2) := by ring
-          _ ≤ k' := hk'_lb_real
-      exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hM₀_nobf
-        (Nat.cast_nonneg r)) (by positivity)).trans hhalf
-    have hc₂_k' : 2 ≤ c₂ * (k' : ℝ) := by
-      have hk'_ge_2c2 : 2 / c₂ ≤ (k' : ℝ) := by
+      rw [hk_eq]
+      have : nobfUpperC ≤ 2 * M₀ := by linarith
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right this (Nat.cast_nonneg r)) (by positivity)
+    have hc₂_k' : 2 ≤ c₂ * k'real := by
+      have hk'_ge_2c2 : 2 / c₂ ≤ k'real := by
         have hM₀_c2 : 2 / c₂ ≤ M₀ := le_max_right _ _
         have hhr : (1 : ℝ) ≤ r := by exact_mod_cast hr
         have hprod1 : 1 ≤ (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) :=
           one_le_mul_of_one_le_of_one_le hhr hM_rpow
-        have hk'1 : M₀ ≤ M₀ * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
-          nlinarith
-        have hhalf : M₀ * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k' := by
-          calc
-            M₀ * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
-              = (2 * M₀ * (r : ℝ) * ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)) / 2 := by
-                  ring
-            _ = (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2)) / 2 := by rw [hk_eq]
-            _ ≤ k' := by
-                  have := Nat.sub_one_lt_floor (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))
-                  change _ < (k' : ℝ) at this
-                  linarith
-        exact hM₀_c2.trans (hk'1.trans hhalf)
+        rw [hk_eq]
+        nlinarith
       calc
         2 = c₂ * (2 / c₂) := by field_simp [hc₂.ne']
-        _ ≤ c₂ * (k' : ℝ) := mul_le_mul_of_nonneg_left hk'_ge_2c2 hc₂.le
+        _ ≤ c₂ * k'real := mul_le_mul_of_nonneg_left hk'_ge_2c2 hc₂.le
     have hnobf := theorem_4_2_all_k (d := d) hn hr
     have hV_pos : (0 : ℝ) < (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) :=
       Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr ⟨0⟩)
@@ -855,10 +821,13 @@ theorem theorem_1_1 :
     refine Nat.cast_le.mpr (Finset.card_le_card fun P hP => ?_)
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hP ⊢
     intro X ⟨hX_loc, hkX⟩
-    obtain ⟨Y, hclose, hY⟩ := hthm2 n d hd X k hX_loc hkX
-    change dist X Y ≤ (2 : ℝ) ^ (-c₂ * (k' : ℝ)) at hclose
-    change InConvexHull Y {Z | IsLocalNOBFSource d k' Z} at hY
-    have hext_nobf := hP k' hk'_ge_k₀
+    obtain ⟨m, Y, hm_ge, hclose, hY⟩ := hthm2 n d hd X k hX_loc hkX
+    change k'real ≤ (m : ℝ) at hm_ge
+    change dist X Y ≤ (2 : ℝ) ^ (-c₂ * k'real) at hclose
+    change InConvexHull Y {Z | IsLocalNOBFSource d m Z} at hY
+    have hm_ge_k₀ : nobfUpperC * (r : ℝ) *
+        ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ m := hk'_ge_k₀.trans hm_ge
+    have hext_nobf := hP m hm_ge_k₀
     refine (isExtractor_of_inConvexHull hclose hY hext_nobf).trans ?_
     let e : ℝ := c * k / ((r : ℝ) ^ 3 * (2 : ℝ) ^ d * (d : ℝ) ^ 2)
     have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hr
@@ -866,56 +835,48 @@ theorem theorem_1_1 :
       calc
         (r : ℝ) = (r : ℝ) ^ 1 := (pow_one _).symm
         _ ≤ (r : ℝ) ^ 3 := pow_le_pow_right₀ hr1 (by omega)
-    have h1_term : (2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ))) / 2 ≤ (2 : ℝ) ^ (-e - 1) := by
-      rw [show (2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ))) / 2 =
-          (2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ)) - 1) by
+    have h1_term : (2 : ℝ) ^ (-(m : ℝ) / (64 * (r : ℝ))) / 2 ≤ (2 : ℝ) ^ (-e - 1) := by
+      rw [show (2 : ℝ) ^ (-(m : ℝ) / (64 * (r : ℝ))) / 2 =
+          (2 : ℝ) ^ (-(m : ℝ) / (64 * (r : ℝ)) - 1) by
         rw [div_eq_mul_inv, show (2 : ℝ)⁻¹ = (2 : ℝ) ^ (-1 : ℝ) by norm_num,
           ← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
         congr 1]
       refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
       have hc1 : c ≤ c₂ / 256 := min_le_left _ _
-      have he_le : e ≤ (k' : ℝ) / (64 * (r : ℝ)) := by
+      have he_le : e ≤ (m : ℝ) / (64 * (r : ℝ)) := by
         have h2d : (0 : ℝ) < (2 : ℝ) ^ d := by positivity
         have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 := by positivity
         have hr_pos : (0 : ℝ) < r := Nat.cast_pos.mpr hr
+        have hk'_nn : 0 ≤ k'real := by rw [hk_eq]; positivity
         calc
-          e = (c / c₂) * (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2)) / (r : ℝ) ^ 3 := by
-                dsimp only [e]; field_simp [hc₂.ne', h2d.ne', hd2.ne', hr_pos.ne']
-          _ ≤ ((c₂ / 256) / c₂) * (2 * (k' : ℝ)) / (r : ℝ) ^ 3 := by
-                have hk'_mul : c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) ≤ 2 * (k' : ℝ) := by
-                  have hfl := Nat.sub_one_lt_floor (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))
-                  change _ < (k' : ℝ) at hfl
-                  linarith
-                gcongr
-          _ = (k' : ℝ) / (128 * (r : ℝ) ^ 3) := by
-                field_simp [hc₂.ne', hr_pos.ne']; ring
-          _ ≤ (k' : ℝ) / (64 * (r : ℝ)) := by
+          e = (c / c₂) * k'real / (r : ℝ) ^ 3 := by
+                dsimp only [e, k'real]; field_simp [hc₂.ne', h2d.ne', hd2.ne', hr_pos.ne']
+          _ ≤ ((c₂ / 256) / c₂) * (m : ℝ) / (r : ℝ) ^ 3 := by gcongr
+          _ = (m : ℝ) / (256 * (r : ℝ) ^ 3) := by
+                field_simp [hc₂.ne', hr_pos.ne']
+          _ ≤ (m : ℝ) / (64 * (r : ℝ)) := by
                 rw [div_le_div_iff₀ (by positivity) (by positivity)]
-                nlinarith [show (0 : ℝ) ≤ k' from Nat.cast_nonneg k', hr3]
+                nlinarith [show (0 : ℝ) ≤ m from Nat.cast_nonneg m, hr3]
       rw [neg_div]
       linarith
-    have h2_term : (2 : ℝ) ^ (-c₂ * (k' : ℝ)) ≤ (2 : ℝ) ^ (-e - 1) := by
+    have h2_term : (2 : ℝ) ^ (-c₂ * k'real) ≤ (2 : ℝ) ^ (-e - 1) := by
       refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
       have hc2 : c ≤ c₂ ^ 2 / 8 := min_le_right _ _
-      have he_le2 : e ≤ c₂ * (k' : ℝ) / 2 := by
+      have he_le2 : e ≤ c₂ * k'real / 2 := by
         have h2d : (0 : ℝ) < (2 : ℝ) ^ d := by positivity
         have hd2 : (0 : ℝ) < (d : ℝ) ^ 2 := by positivity
         have hr_pos : (0 : ℝ) < r := Nat.cast_pos.mpr hr
         have hr3_1 : (1 : ℝ) ≤ (r : ℝ) ^ 3 := by nlinarith [hr3]
+        have hk'_nn : 0 ≤ k'real := by rw [hk_eq]; positivity
         calc
-          e = (c / c₂) * (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2)) / (r : ℝ) ^ 3 := by
-                dsimp only [e]; field_simp [hc₂.ne', h2d.ne', hd2.ne', hr_pos.ne']
-          _ ≤ ((c₂ ^ 2 / 8) / c₂) * (2 * (k' : ℝ)) / 1 := by
-                have hk'_mul : c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2) ≤ 2 * (k' : ℝ) := by
-                  have hfl := Nat.sub_one_lt_floor (c₂ * k / ((2 : ℝ) ^ d * (d : ℝ) ^ 2))
-                  change _ < (k' : ℝ) at hfl
-                  linarith
-                gcongr
-          _ = c₂ * (k' : ℝ) / 4 := by field_simp [hc₂.ne']; ring
-          _ ≤ c₂ * (k' : ℝ) / 2 := by nlinarith [hc₂.le, show (0 : ℝ) ≤ k' from Nat.cast_nonneg k']
+          e = (c / c₂) * k'real / (r : ℝ) ^ 3 := by
+                dsimp only [e, k'real]; field_simp [hc₂.ne', h2d.ne', hd2.ne', hr_pos.ne']
+          _ ≤ ((c₂ ^ 2 / 8) / c₂) * k'real / 1 := by gcongr
+          _ = c₂ * k'real / 8 := by field_simp [hc₂.ne']
+          _ ≤ c₂ * k'real / 2 := by nlinarith [hc₂.le, hk'_nn]
       linarith
     calc
-      (2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ))) / 2 + (2 : ℝ) ^ (-c₂ * (k' : ℝ))
+      (2 : ℝ) ^ (-(m : ℝ) / (64 * (r : ℝ))) / 2 + (2 : ℝ) ^ (-c₂ * k'real)
         ≤ (2 : ℝ) ^ (-e - 1) + (2 : ℝ) ^ (-e - 1) := add_le_add h1_term h2_term
       _ = (2 : ℝ) ^ (-e) := by
         rw [← two_mul, show (2 : ℝ) * (2 : ℝ) ^ (-e - 1) = (2 : ℝ) ^ (1 : ℝ) * (2 : ℝ) ^ (-e - 1)
@@ -926,20 +887,13 @@ theorem theorem_1_1 :
             ((r : ℝ) ^ 3 * (2 : ℝ) ^ d * (d : ℝ) ^ 2)) := by
         dsimp only [e, k]
         congr 1; ring
-  · have htriv_exp : (1 / 2 : ℝ) ≤ (2 : ℝ) ^ (-c * (C * (2 : ℝ) ^ d * (d : ℝ) ^ 2 * (r : ℝ) *
+  · have hn1 : n ≤ 1 := by omega
+    have htriv_exp : (1 / 2 : ℝ) ≤ (2 : ℝ) ^ (-c * (C * (2 : ℝ) ^ d * (d : ℝ) ^ 2 * (r : ℝ) *
         ((2 : ℝ) ^ d * n * Real.logb 2 n) ^ ((1 : ℝ) / r)) /
         ((r : ℝ) ^ 3 * (2 : ℝ) ^ d * (d : ℝ) ^ 2)) := by
-      have hdeg : r = 0 ∨ d = 0 ∨ n ≤ 1 := by omega
-      rcases hdeg with rfl | rfl | hn1
-      · simp [Real.rpow_zero]; norm_num
-      · simp [Real.rpow_zero]; norm_num
-      · by_cases hr0 : r = 0
-        · subst hr0; simp [Real.rpow_zero]; norm_num
-        · rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn1 with rfl | rfl
-          · have hne : (r : ℝ)⁻¹ ≠ 0 := by positivity
-            simp [Real.zero_rpow hne]; norm_num
-          · have hne : (r : ℝ)⁻¹ ≠ 0 := by positivity
-            simp [Real.zero_rpow hne]; norm_num
+      have hne : (r : ℝ)⁻¹ ≠ 0 := by positivity
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn1 with rfl | rfl <;>
+        · simp [Real.zero_rpow hne]; norm_num
     have htriv : ∀ P : lowDegree (ZMod 2) (Fin n) r,
         IsExtractor (fun x => decide (P.1 x = 1))
           {X : PMF (BitString n) | IsLocalSource d X ∧
@@ -959,7 +913,6 @@ theorem theorem_1_1 :
       exact (abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩).trans htriv_exp
     have hV_pos : (0 : ℝ) < (Fintype.card (lowDegree (ZMod 2) (Fin n) r) : ℝ) :=
       Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr ⟨0⟩)
-    dsimp only
     have hcard : Finset.univ.filter (fun P : lowDegree (ZMod 2) (Fin n) r =>
         IsExtractor (fun x => decide (P.1 x = 1))
           {X : PMF (BitString n) | IsLocalSource d X ∧
@@ -1024,12 +977,12 @@ theorem theorem_1_upper_repaired (d r : ℕ) (hr : 1 ≤ r) :
       nlinarith
     have hM_rpow : 1 ≤ ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) :=
       Real.one_le_rpow (by linarith) (by positivity)
-    let k' : ℕ := Nat.floor (c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2))
+    let k'real : ℝ := c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2)
     have hk_div_ge : 2 * M₀ * (r : ℝ) *
-        ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤
-        c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2) := by
+        ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k'real := by
       have h2d : (0 : ℝ) < (2 : ℝ) ^ d' := by positivity
       have hd2 : (0 : ℝ) < (d' : ℝ) ^ 2 := by positivity
+      dsimp only [k'real]
       rw [le_div_iff₀ (by positivity)]
       calc
         2 * M₀ * (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) *
@@ -1038,34 +991,13 @@ theorem theorem_1_upper_repaired (d r : ℕ) (hr : 1 ≤ r) :
               ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r)) := by
               dsimp only [C₁]; field_simp [hc₂.ne']
         _ ≤ c₂ * k := mul_le_mul_of_nonneg_left hk_ge_k₀ hc₂.le
-    have hfloor_ge2 : 2 ≤ c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2) := by
-      have hM₀_big : 16384 ≤ M₀ := le_max_left _ _
-      have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hr
-      have hprod1 : 1 ≤ (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) :=
-        one_le_mul_of_one_le_of_one_le hr1 hM_rpow
-      calc
-        (2 : ℝ) ≤ 2 * M₀ * (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
-            nlinarith
-        _ ≤ c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2) := hk_div_ge
-    have hk'_lb_real : c₂ * k / (2 * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2) ≤ (k' : ℝ) := by
-      have hfl := Nat.sub_one_lt_floor (c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2))
-      change _ < (k' : ℝ) at hfl
-      have hdiv_eq : c₂ * k / (2 * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2) =
-          (c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2)) / 2 := by ring
-      linarith
     have hk'_ge_k₀ : nobfUpperC * (r : ℝ) *
-        ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k' := by
+        ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k'real := by
       have hM₀_nobf : nobfUpperC ≤ M₀ := le_max_left _ _
-      have hhalf : M₀ * (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k' := by
-        calc
-          M₀ * (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r)
-            ≤ (c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2)) / 2 := by linarith
-          _ = c₂ * k / (2 * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2) := by ring
-          _ ≤ k' := hk'_lb_real
-      exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hM₀_nobf
-        (Nat.cast_nonneg r)) (by positivity)).trans hhalf
+      have : nobfUpperC ≤ 2 * M₀ := by linarith
+      exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right this
+        (Nat.cast_nonneg r)) (by positivity)).trans hk_div_ge
     have h42 := theorem_4_2_all_k (n := n) (d := d') (r := r) hn hr
-    dsimp only at h42
     have hne : (Finset.univ.filter fun P : lowDegree (ZMod 2) (Fin n) r =>
         ∀ k'' : ℕ, nobfUpperC * (r : ℝ) *
           ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k'' →
@@ -1081,24 +1013,25 @@ theorem theorem_1_upper_repaired (d r : ℕ) (hr : 1 ≤ r) :
     obtain ⟨f, hf_deg, hf_eq⟩ := exists_mvPolynomial_of_mem_lowDegree P.2
     refine ⟨f, hf_deg, fun X ⟨hX_loc, hkX⟩ => ?_⟩
     have hX_loc' : IsLocalSource d' X := isLocalSource_mono (le_max_left d 1) hX_loc
-    obtain ⟨Y, hclose, hY⟩ := hthm2 n d' hd'_pos X k hX_loc' hkX
-    change dist X Y ≤ (2 : ℝ) ^ (-c₂ * (k' : ℝ)) at hclose
-    change InConvexHull Y {Z | IsLocalNOBFSource d' k' Z} at hY
-    have hext_nobf := hP_all k' hk'_ge_k₀
+    obtain ⟨m, Y, hm_ge, hclose, hY⟩ := hthm2 n d' hd'_pos X k hX_loc' hkX
+    change k'real ≤ (m : ℝ) at hm_ge
+    change dist X Y ≤ (2 : ℝ) ^ (-c₂ * k'real) at hclose
+    change InConvexHull Y {Z | IsLocalNOBFSource d' m Z} at hY
+    have hext_nobf := hP_all m (hk'_ge_k₀.trans hm_ge)
     have hpoly : polyEval f = fun x => decide (P.1 x = 1) := by
       funext x; simp [polyEval_eq_decide, hf_eq]
     rw [hpoly]
     refine (isExtractor_of_inConvexHull hclose hY hext_nobf).trans ?_
-    have h1_term : (2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ))) / 2 ≤ (2 : ℝ) ^ (-c * k - 1) := by
-      rw [show (2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ))) / 2 =
-          (2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ)) - 1) by
+    have h1_term : (2 : ℝ) ^ (-(m : ℝ) / (64 * (r : ℝ))) / 2 ≤ (2 : ℝ) ^ (-c * k - 1) := by
+      rw [show (2 : ℝ) ^ (-(m : ℝ) / (64 * (r : ℝ))) / 2 =
+          (2 : ℝ) ^ (-(m : ℝ) / (64 * (r : ℝ)) - 1) by
         rw [div_eq_mul_inv, show (2 : ℝ)⁻¹ = (2 : ℝ) ^ (-1 : ℝ) by norm_num,
           ← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
         congr 1]
       refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
       have hc1 : c ≤ c₂ / (256 * (r : ℝ) * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2) :=
         (min_le_left _ _).trans (min_le_left _ _)
-      have hck : c * k ≤ (k' : ℝ) / (64 * (r : ℝ)) := by
+      have hck : c * k ≤ (m : ℝ) / (64 * (r : ℝ)) := by
         have hk0 : 0 ≤ k := hk.trans' (by positivity)
         have h2d : (0 : ℝ) < (2 : ℝ) ^ d' := by positivity
         have hd2 : (0 : ℝ) < (d' : ℝ) ^ 2 := by positivity
@@ -1106,46 +1039,43 @@ theorem theorem_1_upper_repaired (d r : ℕ) (hr : 1 ≤ r) :
         calc
           c * k ≤ (c₂ / (256 * (r : ℝ) * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2)) * k :=
               mul_le_mul_of_nonneg_right hc1 hk0
-          _ = (c₂ * k / (2 * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2)) / (128 * (r : ℝ)) := by
-              field_simp [h2d.ne', hd2.ne', hr_pos.ne']; ring
-          _ ≤ (k' : ℝ) / (128 * (r : ℝ)) := by gcongr
-          _ ≤ (k' : ℝ) / (64 * (r : ℝ)) := by
+          _ = k'real / (256 * (r : ℝ)) := by
+              dsimp only [k'real]; field_simp [h2d.ne', hd2.ne', hr_pos.ne']
+          _ ≤ (m : ℝ) / (256 * (r : ℝ)) := by gcongr
+          _ ≤ (m : ℝ) / (64 * (r : ℝ)) := by
               rw [div_le_div_iff₀ (by positivity) (by positivity)]
-              nlinarith [show (0 : ℝ) ≤ k' from Nat.cast_nonneg k']
+              nlinarith [show (0 : ℝ) ≤ m from Nat.cast_nonneg m]
       rw [neg_div]
       linarith
-    have h2_term : (2 : ℝ) ^ (-c₂ * (k' : ℝ)) ≤ (2 : ℝ) ^ (-c * k - 1) := by
+    have h2_term : (2 : ℝ) ^ (-c₂ * k'real) ≤ (2 : ℝ) ^ (-c * k - 1) := by
       refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
       have hc2 : c ≤ c₂ ^ 2 / (8 * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2) :=
         (min_le_left _ _).trans (min_le_right _ _)
-      have hck : c * k ≤ c₂ * (k' : ℝ) / 2 := by
+      have hck : c * k ≤ c₂ * k'real / 2 := by
         have hk0 : 0 ≤ k := hk.trans' (by positivity)
         have h2d : (0 : ℝ) < (2 : ℝ) ^ d' := by positivity
         have hd2 : (0 : ℝ) < (d' : ℝ) ^ 2 := by positivity
         calc
           c * k ≤ (c₂ ^ 2 / (8 * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2)) * k :=
               mul_le_mul_of_nonneg_right hc2 hk0
-          _ = (c₂ / 4) * (c₂ * k / (2 * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2)) := by
-              field_simp [h2d.ne', hd2.ne']; ring
-          _ ≤ (c₂ / 4) * (k' : ℝ) := by gcongr
-          _ ≤ c₂ * (k' : ℝ) / 2 := by nlinarith [hc₂.le, show (0 : ℝ) ≤ k' from Nat.cast_nonneg k']
-      have hc₂_k' : 2 ≤ c₂ * (k' : ℝ) := by
+          _ = (c₂ / 8) * k'real := by
+              dsimp only [k'real]; field_simp [h2d.ne', hd2.ne']
+          _ ≤ c₂ * k'real / 2 := by
+              have hk'_nn : 0 ≤ k'real := by dsimp only [k'real]; positivity
+              nlinarith [hc₂.le]
+      have hc₂_k' : 2 ≤ c₂ * k'real := by
         have hM₀_c2 : 2 / c₂ ≤ M₀ := le_max_right _ _
         have hhr : (1 : ℝ) ≤ r := by exact_mod_cast hr
         have hprod1 : 1 ≤ (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) :=
           one_le_mul_of_one_le_of_one_le hhr hM_rpow
-        have hk'1 : M₀ ≤ M₀ * (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
+        have hk'1 : M₀ ≤ 2 * M₀ * (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
           nlinarith
-        have hhalf : M₀ * (r : ℝ) * ((2 : ℝ) ^ d' * n * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k' := by
-          have hdiv_eq : c₂ * k / (2 * (2 : ℝ) ^ d' * (d' : ℝ) ^ 2) =
-              (c₂ * k / ((2 : ℝ) ^ d' * (d' : ℝ) ^ 2)) / 2 := by ring
-          linarith [hk_div_ge, hk'_lb_real]
         calc
           2 = c₂ * (2 / c₂) := by field_simp [hc₂.ne']
-          _ ≤ c₂ * (k' : ℝ) := mul_le_mul_of_nonneg_left (hM₀_c2.trans (hk'1.trans hhalf)) hc₂.le
+          _ ≤ c₂ * k'real := mul_le_mul_of_nonneg_left (hM₀_c2.trans (hk'1.trans hk_div_ge)) hc₂.le
       linarith
     calc
-      (2 : ℝ) ^ (-(k' : ℝ) / (64 * (r : ℝ))) / 2 + (2 : ℝ) ^ (-c₂ * (k' : ℝ))
+      (2 : ℝ) ^ (-(m : ℝ) / (64 * (r : ℝ))) / 2 + (2 : ℝ) ^ (-c₂ * k'real)
         ≤ (2 : ℝ) ^ (-c * k - 1) + (2 : ℝ) ^ (-c * k - 1) := add_le_add h1_term h2_term
       _ = (2 : ℝ) ^ (-c * k) := by
         rw [← two_mul, show (2 : ℝ) * (2 : ℝ) ^ (-c * k - 1) = (2 : ℝ) ^ (1 : ℝ) *
@@ -1187,80 +1117,118 @@ theorem theorem_1_upper_repaired (d r : ℕ) (hr : 1 ≤ r) :
           _ = 1 := ENNReal.toReal_one⟩
     exact (abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩).trans herr_ge
 
-/-- **Counterexample at `r = 0` in Theorem 1**: For any `d ≥ 1` and any constants `C, c > 0`,
-no degree-`0` polynomial can extract from `d`-local sources with error `< 1/2`. -/
-theorem theorem_1_counterexample_r_eq_zero {d : ℕ} (hd : 1 ≤ d) (C c : ℝ)
-    (_hC : 0 < C) (hc : 0 < c) :
-    ∃ (n : ℕ) (k : ℝ), C * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / (0 : ℕ)) ≤ k ∧
-      ∀ f : MvPolynomial (Fin n) (ZMod 2), f.totalDegree ≤ 0 →
-        ¬IsExtractor (polyEval f)
-          {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X}
-          ((2 : ℝ) ^ (-c * k)) := by
-  obtain ⟨N, hN⟩ := exists_nat_gt (max C (1 / c))
-  let n : ℕ := N + 2
-  have hn_pos : (0 : ℝ) < n := by positivity
-  have hCn : C < n := (le_max_left _ _).trans_lt (hN.trans (by exact_mod_cast (by omega : N < n)))
-  have h1c : 1 / c < n :=
-    (le_max_right _ _).trans_lt (hN.trans (by exact_mod_cast (by omega : N < n)))
-  have hcn : 1 < c * n := by
-    rw [mul_comm]
-    exact (div_lt_iff₀ hc).mp h1c
-  refine ⟨n, n, ?_, fun f hf hext => ?_⟩
-  · simp [div_zero, Real.rpow_zero, mul_one, hCn.le]
-  · let U := PMF.uniformOfFintype (BitString n)
-    have hU_loc : IsLocalSource d U :=
-      ⟨n, id, (PMF.map_id U).symm, fun i => ⟨{i}, by simpa using hd, fun y₁ y₂ hy =>
-        hy i (Finset.mem_singleton_self i)⟩⟩
-    have hU_ent : (n : ℝ) ≤ minEntropy U := by
-      rw [minEntropy_uniformOfFintype, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
-        Nat.cast_pow, Nat.cast_ofNat, Real.logb_two_pow]
-    have hconst : ∃ b : Bool, ∀ x : BitString n, polyEval f x = b := by
-      have hf0 : f.totalDegree = 0 := Nat.eq_zero_of_le_zero hf
-      have hsupp : ∀ m ∈ f.support, m = 0 := fun m hm => Finsupp.ext fun i => by
-        by_contra hi
-        have hi0 : m i ≠ 0 := by simpa using hi
-        have him : i ∈ m.support := Finsupp.mem_support_iff.mpr hi0
-        have hle : m i ≤ f.totalDegree := by
-          calc
-            m i ≤ m.sum (fun _ e => e) :=
-              Finset.single_le_sum (fun _ _ => Nat.zero_le _) him
-            _ ≤ f.totalDegree := MvPolynomial.le_totalDegree hm
-        exact hi0 (Nat.le_zero.mp (hle.trans_eq hf0))
-      refine ⟨polyEval f 0, fun x => ?_⟩
-      simp only [polyEval_eq_decide, evalZMod_eq_eval, MvPolynomial.eval_eq]
-      congr 2
-      refine Finset.sum_congr rfl fun m hm => ?_
-      rw [hsupp m hm]
-      simp
-    rcases hconst with ⟨b, hb⟩
-    have herr := hext U ⟨hU_loc, hU_ent⟩
-    have hmap_const : U.map (polyEval f) = PMF.pure b := by
-      ext y
-      rw [PMF.map_apply, PMF.pure_apply]
-      simp_rw [hb]
-      split_ifs with hy
-      · exact U.tsum_coe
-      · simp
-    rw [hmap_const, PMF.pure_apply] at herr
-    have herr_half : (1 / 2 : ℝ) ≤ (2 : ℝ) ^ (-c * (n : ℝ)) := by
-      rw [show -c * (n : ℝ) = -(c * (n : ℝ)) by ring]
-      cases b <;> simp at herr <;> norm_num at herr <;> linarith
-    have hlt_half : (2 : ℝ) ^ (-c * (n : ℝ)) < 1 / 2 := by
-      rw [show (1 / 2 : ℝ) = (2 : ℝ) ^ (-1 : ℝ) by norm_num]
-      exact Real.rpow_lt_rpow_of_exponent_lt (by norm_num) (by linarith)
-    linarith
+/-- **Impossibility at `r = 0` (`deg f = 0`)**: For any `d ≥ 1`, `n : ℕ`, `k ≤ n`, and
+`ε < 1 / 2`, no degree-`0` polynomial can `ε`-extract from `d`-local sources on `BitString n` with
+min-entropy `≥ k`. -/
+theorem theorem_1_counterexample_r_eq_zero {d : ℕ} (hd : 1 ≤ d) {n : ℕ} {k : ℝ}
+    (hk : k ≤ n) {ε : ℝ} (hε : ε < 1 / 2)
+    (f : MvPolynomial (Fin n) (ZMod 2)) (hf : f.totalDegree ≤ 0) :
+    ¬IsExtractor (polyEval f)
+      {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X} ε := by
+  intro hext
+  let U := PMF.uniformOfFintype (BitString n)
+  have hU_loc : IsLocalSource d U :=
+    ⟨n, id, (PMF.map_id U).symm, fun i => ⟨{i}, by simpa using hd, fun y₁ y₂ hy =>
+      hy i (Finset.mem_singleton_self i)⟩⟩
+  have hU_ent : (n : ℝ) ≤ minEntropy U := by
+    rw [minEntropy_uniformOfFintype, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
+      Nat.cast_pow, Nat.cast_ofNat, Real.logb_two_pow]
+  have hconst : ∃ b : Bool, ∀ x : BitString n, polyEval f x = b := by
+    have hf0 : f.totalDegree = 0 := Nat.eq_zero_of_le_zero hf
+    have hsupp : ∀ m ∈ f.support, m = 0 := fun m hm => Finsupp.ext fun i => by
+      by_contra hi
+      have hi0 : m i ≠ 0 := by simpa using hi
+      have him : i ∈ m.support := Finsupp.mem_support_iff.mpr hi0
+      have hle : m i ≤ f.totalDegree := by
+        calc
+          m i ≤ m.sum (fun _ e => e) :=
+            Finset.single_le_sum (fun _ _ => Nat.zero_le _) him
+          _ ≤ f.totalDegree := MvPolynomial.le_totalDegree hm
+      exact hi0 (Nat.le_zero.mp (hle.trans_eq hf0))
+    refine ⟨polyEval f 0, fun x => ?_⟩
+    simp only [polyEval_eq_decide, evalZMod_eq_eval, MvPolynomial.eval_eq]
+    congr 2
+    refine Finset.sum_congr rfl fun m hm => ?_
+    rw [hsupp m hm]
+    simp
+  rcases hconst with ⟨b, hb⟩
+  have herr := hext U ⟨hU_loc, hk.trans hU_ent⟩
+  have hmap_const : U.map (polyEval f) = PMF.pure b := by
+    ext y
+    rw [PMF.map_apply, PMF.pure_apply]
+    simp_rw [hb]
+    split_ifs with hy
+    · exact U.tsum_coe
+    · simp
+  rw [hmap_const, PMF.pure_apply] at herr
+  cases b <;> simp at herr <;> norm_num at herr <;> linarith
 
-/-- **Theorem 1 (Main result, repaired for `1 ≤ d`, `2 ≤ r`, and large `n`)**:
-For every fixed `d ≥ 1` and `r ≥ 2`, there exist constants `C, c > 0` such that for all `n`
-satisfying `r ≤ lbc * log₂ n` and `d ≤ 2 ^ √(log₂ n)`:
+/-- **Counterexample at `r = 1` in Theorem 1**: For any constants `C, c > 0`, for sufficiently
+large `n`, no distribution on `BitString n` has min-entropy `≥ c * (n log₂ n)^(1/1) > n`. -/
+theorem theorem_1_counterexample_r_eq_one (C c : ℝ) (_hC : 0 < C) (hc : 0 < c) :
+    ∃ n : ℕ, 1 ≤ n ∧
+      ∀ X : PMF (BitString n),
+        ¬(c * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / (1 : ℕ)) ≤ minEntropy X) := by
+  obtain ⟨M₀, hM₀⟩ := exists_nat_gt (1 / c)
+  let M : ℕ := M₀ + 1
+  have hM_gt : 1 < c * (M : ℝ) := by
+    have h1 : 1 / c < (M : ℝ) := hM₀.trans (by exact_mod_cast (by omega : M₀ < M))
+    rw [mul_comm]
+    exact (div_lt_iff₀ hc).mp h1
+  let n : ℕ := 2 ^ M
+  have hn1 : 1 ≤ n := Nat.one_le_two_pow
+  refine ⟨n, hn1, fun X hle => ?_⟩
+  have hlog : Real.logb 2 n = M := by
+    rw [show (n : ℝ) = (2 : ℝ) ^ M by norm_cast, Real.logb_pow]
+    simp [Real.logb_self_eq_one]
+  rw [Nat.cast_one, div_one, Real.rpow_one, hlog] at hle
+  have hX_le : minEntropy X ≤ n := by
+    have hcard := minEntropy_le_logb_card (p := X)
+    simpa [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, Nat.cast_pow, Nat.cast_ofNat,
+      Real.logb_pow, Real.logb_self_eq_one] using hcard
+  have hn_pos : (0 : ℝ) < n := by positivity
+  have h1 : (n : ℝ) < c * (n : ℝ) * (M : ℝ) := by
+    calc
+      (n : ℝ) = (n : ℝ) * 1 := (mul_one _).symm
+      _ < (n : ℝ) * (c * (M : ℝ)) := mul_lt_mul_of_pos_left hM_gt hn_pos
+      _ = c * (n : ℝ) * (M : ℝ) := by ring
+  linarith
+
+/-- **Counterexample at `d = 0` in Theorem 1**: Every `0`-local source is a point mass with
+min-entropy `0`, so for `n ≥ 2` and any `c > 0`, no `0`-local source has min-entropy
+`≥ c * (n log₂ n)^(1/r) > 0`. -/
+theorem theorem_1_counterexample_d_eq_zero {r : ℕ} (_hr : 1 ≤ r) (C c : ℝ)
+    (_hC : 0 < C) (hc : 0 < c) :
+    ∃ n : ℕ, 2 ≤ n ∧
+      ∀ X : PMF (BitString n), IsLocalSource 0 X →
+        ¬(c * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ minEntropy X) := by
+  refine ⟨2, le_rfl, fun X hX hle => ?_⟩
+  rcases hX with ⟨m, g, rfl, hdep⟩
+  have hconst : ∀ y : BitString m, g y = g 0 := fun y => funext fun i => by
+    obtain ⟨S, hS0, hSi⟩ := hdep i
+    have hSe : S = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hS0)
+    subst hSe
+    exact hSi y 0 fun _ h => False.elim (Finset.notMem_empty _ h)
+  have hmap : (PMF.uniformOfFintype (BitString m)).map g = PMF.pure (g 0) := by
+    rw [show g = Function.const _ (g 0) from funext hconst, PMF.map_const]
+    rfl
+  have hmin0 : minEntropy ((PMF.uniformOfFintype (BitString m)).map g) = 0 := by
+    rw [hmap]
+    simp [minEntropy_pure]
+  rw [hmin0] at hle
+  have hlog2 : Real.logb 2 (2 : ℝ) = 1 := Real.logb_self_eq_one (by norm_num)
+  simp only [Nat.cast_ofNat, hlog2, mul_one] at hle
+  have hrpos : 0 < c * (2 : ℝ) ^ ((1 : ℝ) / r) := by positivity
+  linarith
+
+/-- **Theorem 1 (Main result, repaired for `1 ≤ d`, `2 ≤ r`)**:
+For every fixed `d ≥ 1` and `r ≥ 2`, there exist constants `C, c > 0` such that for all `n : ℕ`:
 1. there exists a degree-`≤ r` polynomial extracting from `d`-local sources with min-entropy
    `≥ C (n log₂ n)^(1/r)` with error `2^(-c k)`; and
 2. every degree-`≤ r` polynomial is constant on the support of some `d`-local source with
    min-entropy `≥ c (n log₂ n)^(1/r)`. -/
 theorem theorem_1_repaired (d r : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ n : ℕ,
-      (r : ℝ) ≤ lbc * Real.logb 2 n →
-      (d : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 n) →
       (∀ k : ℝ, C * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ k →
         ∃ f : MvPolynomial (Fin n) (ZMod 2), f.totalDegree ≤ r ∧
           IsExtractor (polyEval f) {X : PMF (BitString n) | IsLocalSource d X ∧ k ≤ minEntropy X}
@@ -1276,32 +1244,156 @@ theorem theorem_1_repaired (d r : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
     have hd_pos : (0 : ℝ) < d := by exact_mod_cast hd
     have hlbC : 0 < lbC := by norm_num [lbC_eq]
     positivity
-  refine ⟨C₁, min c₁ c_lb, hC₁, lt_min hc₁ hc_lb_pos, fun n hru hdu => ?_⟩
-  have hlog0 : 0 ≤ Real.logb 2 n := by
-    have hpos : 0 < (r : ℝ) := by positivity
-    have hlbc : 0 < lbc := by norm_num [lbc_eq]
-    nlinarith
+  obtain ⟨M₁, hM₁⟩ := exists_nat_gt ((r : ℝ) / lbc)
+  obtain ⟨M₂, hM₂⟩ := exists_nat_gt (Real.logb 2 d)
+  let M : ℕ := max 1 (max M₁ (M₂ ^ 2))
+  let N₀ : ℕ := 2 ^ M
+  have hN₀_pos : (0 : ℝ) < N₀ := by positivity
+  let c_small : ℝ := 1 / ((N₀ : ℝ) ^ 2)
+  have hc_small_pos : 0 < c_small := by positivity
+  let c : ℝ := min c₁ (min c_lb c_small)
+  have hc_pos : 0 < c := lt_min hc₁ (lt_min hc_lb_pos hc_small_pos)
+  refine ⟨C₁, c, hC₁, hc_pos, fun n => ?_⟩
+  have hnlog_nn : 0 ≤ (n : ℝ) * Real.logb 2 n := by
+    by_cases hn0 : n = 0
+    · simp [hn0]
+    · exact mul_nonneg (Nat.cast_nonneg n)
+        (Real.logb_nonneg (by norm_num) (by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hn0)))
   refine ⟨?_, ?_⟩
   · intro k hk
     obtain ⟨f, hf, hext⟩ := hup n k hk
     refine ⟨f, hf, isExtractor_mono Set.Subset.rfl ?_ hext⟩
     refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
-    have hk0 : 0 ≤ k := hk.trans' (by positivity)
+    have hk0 : 0 ≤ k := hk.trans' (mul_nonneg hC₁.le (Real.rpow_nonneg hnlog_nn _))
     exact mul_le_mul_of_nonneg_right (neg_le_neg (min_le_left _ _)) hk0
   · intro g hg
-    obtain ⟨X, hX_loc, hX_ent, a, ha⟩ := theorem_1_2_repaired (by omega : r ≠ 1) hru hdu g hg
-    refine ⟨X, hX_loc, le_trans ?_ hX_ent, a, ha⟩
-    have hdn_split : ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) =
-        (d : ℝ) ^ ((1 : ℝ) / r) * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
-      rw [mul_assoc, Real.mul_rpow (by positivity) (by positivity)]
-    have hcle : min c₁ c_lb ≤ c_lb := min_le_right _ _
-    have hdn_eq : c_lb * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r) =
-        lbC * (r : ℝ) * ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
-      dsimp only [c_lb]
-      rw [hdn_split]
-      ring
-    rw [← hdn_eq]
-    exact mul_le_mul_of_nonneg_right hcle (by positivity)
+    by_cases hbig : N₀ ≤ n
+    · have hlog_ge_M : (M : ℝ) ≤ Real.logb 2 n := by
+        have h2Mn : (2 : ℝ) ^ M ≤ n := by exact_mod_cast hbig
+        have hlogM : Real.logb 2 ((2 : ℝ) ^ M) = M := by
+          rw [Real.logb_pow]; simp [Real.logb_self_eq_one]
+        rw [← hlogM]
+        exact Real.logb_le_logb_of_le (by norm_num) (by positivity) h2Mn
+      have hru : (r : ℝ) ≤ lbc * Real.logb 2 n := by
+        have hlbc : 0 < lbc := by norm_num [lbc_eq]
+        have hrM : (r : ℝ) / lbc < M := by
+          have : (M₁ : ℝ) ≤ M := by exact_mod_cast (le_max_left _ _ |>.trans (le_max_right _ _))
+          linarith
+        have hlt := (div_lt_iff₀ hlbc).mp hrM
+        have hmul : lbc * (M : ℝ) ≤ lbc * Real.logb 2 n :=
+          mul_le_mul_of_nonneg_left hlog_ge_M hlbc.le
+        linarith [show (r : ℝ) < (M : ℝ) * lbc from hlt]
+      have hdu : (d : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 n) := by
+        have hM₂_sq : (M₂ : ℝ) ^ 2 ≤ Real.logb 2 n := by
+          have h1 : (M₂ ^ 2 : ℕ) ≤ M := (le_max_right _ _).trans (le_max_right _ _)
+          have h2 : ((M₂ ^ 2 : ℕ) : ℝ) ≤ (M : ℝ) := by exact_mod_cast h1
+          push_cast at h2
+          linarith
+        have hM₂_sqrt : (M₂ : ℝ) ≤ Real.sqrt (Real.logb 2 n) := by
+          rw [← Real.sqrt_sq (Nat.cast_nonneg M₂)]
+          exact Real.sqrt_le_sqrt hM₂_sq
+        have hd_pos : (0 : ℝ) < d := by exact_mod_cast hd
+        have hd_le_2M₂ : (d : ℝ) ≤ (2 : ℝ) ^ (M₂ : ℝ) := by
+          rw [← Real.rpow_logb (by norm_num : (0 : ℝ) < 2) (by norm_num) hd_pos]
+          exact Real.rpow_le_rpow_of_exponent_le (by norm_num) hM₂.le
+        exact hd_le_2M₂.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) hM₂_sqrt)
+      obtain ⟨X, hX_loc, hX_ent, a, ha⟩ := theorem_1_2_repaired hd hr hru hdu g hg
+      refine ⟨X, hX_loc, le_trans ?_ hX_ent, a, ha⟩
+      have hdn_split : ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) =
+          (d : ℝ) ^ ((1 : ℝ) / r) * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
+        rw [mul_assoc, Real.mul_rpow (by positivity) hnlog_nn]
+      have hcle : c ≤ c_lb := (min_le_right _ _).trans (min_le_left _ _)
+      have hdn_eq : c_lb * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r) =
+          lbC * (r : ℝ) * ((d : ℝ) * n * Real.logb 2 n) ^ ((1 : ℝ) / r) := by
+        dsimp only [c_lb]
+        rw [hdn_split]
+        ring
+      rw [← hdn_eq]
+      exact mul_le_mul_of_nonneg_right hcle (Real.rpow_nonneg hnlog_nn _)
+    · push Not at hbig
+      by_cases hn2 : n ≤ 1
+      · have hzero : (n : ℝ) * Real.logb 2 n = 0 := by
+          rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn2 with rfl | rfl <;> simp
+        have hne0 : ((1 : ℝ) / r) ≠ 0 := by positivity
+        refine ⟨PMF.pure 0, isLocalSource_pure d 0, ?_, polyEval g 0, fun x hx => ?_⟩
+        · rw [hzero, Real.zero_rpow hne0, mul_zero]
+          exact minEntropy_nonneg _
+        · rw [PMF.support_pure, Set.mem_singleton_iff] at hx
+          subst hx
+          rfl
+      · push Not at hn2
+        have hcard_lt : Fintype.card Bool < Fintype.card (BitString n) := by
+          rw [Fintype.card_bool, Fintype.card_fun, Fintype.card_fin, Fintype.card_bool]
+          have h22 : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
+          omega
+        obtain ⟨x₀, x₁, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt (polyEval g) hcard_lt
+        let fpair : BitString 1 → BitString n := fun b => if b 0 then x₀ else x₁
+        let X : PMF (BitString n) := (PMF.uniformOfFintype (BitString 1)).map fpair
+        have hX_loc : IsLocalSource d X := by
+          refine ⟨1, fpair, rfl, fun i => ⟨Finset.univ, ?_, fun a b h => ?_⟩⟩
+          · simp [hd]
+          · have ha0 : a = b := funext fun j => by
+              have hj : j = 0 := Fin.eq_zero j
+              subst hj
+              exact h 0 (Finset.mem_univ _)
+            subst ha0
+            rfl
+        have hX_ent : (1 : ℝ) ≤ minEntropy X := by
+          have hinj : Function.Injective fpair := by
+            intro a b hab
+            by_cases ha0 : a 0 <;> by_cases hb0 : b 0
+            · funext j; rw [Fin.eq_zero j, ha0, hb0]
+            · simp only [fpair, ha0, hb0, ↓reduceIte, Bool.false_eq_true] at hab
+              exact absurd hab hne
+            · simp only [fpair, ha0, hb0, ↓reduceIte, Bool.false_eq_true] at hab
+              exact absurd hab.symm hne
+            · funext j
+              rw [Fin.eq_zero j]
+              rw [Bool.eq_false_iff.mpr ha0, Bool.eq_false_iff.mpr hb0]
+          refine le_trans ?_ (le_minEntropy_map_of_injOn _ hinj.injOn le_rfl)
+          rw [minEntropy_uniformOfFintype, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+          simp
+        have hbound : c * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤ 1 := by
+          have hlog1 : 1 ≤ Real.logb 2 n := by
+            rw [← Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
+            exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) (by exact_mod_cast hn2)
+          have hlog_le_n : Real.logb 2 n ≤ n := by
+            have hn_pos : (0 : ℝ) < n := by positivity
+            have hle_pow : (n : ℝ) ≤ (2 : ℝ) ^ n := by
+              have : n ≤ 2 ^ n := Nat.lt_two_pow_self.le
+              exact_mod_cast this
+            calc
+              Real.logb 2 n ≤ Real.logb 2 ((2 : ℝ) ^ n) :=
+                  Real.logb_le_logb_of_le (by norm_num) hn_pos hle_pow
+              _ = n := by rw [Real.logb_pow]; simp [Real.logb_self_eq_one]
+          have hnlog_ge1 : 1 ≤ (n : ℝ) * Real.logb 2 n := by
+            have : (2 : ℝ) ≤ n := by exact_mod_cast hn2
+            nlinarith
+          have hrpow_le : ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r) ≤
+              (n : ℝ) * Real.logb 2 n := by
+            have h1r : (1 : ℝ) / r ≤ 1 := div_le_one_of_le₀ (by exact_mod_cast (by omega : 1 ≤ r))
+              (by positivity)
+            calc
+              ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r)
+                ≤ ((n : ℝ) * Real.logb 2 n) ^ (1 : ℝ) :=
+                  Real.rpow_le_rpow_of_exponent_le hnlog_ge1 h1r
+              _ = (n : ℝ) * Real.logb 2 n := Real.rpow_one _
+          have hsq : (n : ℝ) * Real.logb 2 n ≤ (N₀ : ℝ) ^ 2 := by
+            have hnN : (n : ℝ) ≤ N₀ := by exact_mod_cast hbig.le
+            nlinarith
+          have hc_le : c ≤ c_small := (min_le_right _ _).trans (min_le_right _ _)
+          calc
+            c * ((n : ℝ) * Real.logb 2 n) ^ ((1 : ℝ) / r)
+              ≤ c_small * ((N₀ : ℝ) ^ 2) :=
+                mul_le_mul hc_le (hrpow_le.trans hsq) (by positivity) hc_small_pos.le
+            _ = 1 := by dsimp only [c_small]; field_simp
+        refine ⟨X, hX_loc, hbound.trans hX_ent, polyEval g x₀, fun x hx => ?_⟩
+        rw [PMF.mem_support_map_iff] at hx
+        obtain ⟨b, _, rfl⟩ := hx
+        dsimp only [fpair]
+        split_ifs
+        · rfl
+        · exact heq.symm
 
 end Papers.lipics_icalp_2022_10
 

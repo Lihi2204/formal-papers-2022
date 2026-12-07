@@ -10,10 +10,11 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors or copyright holders is implied. See README.md. -/
 
-public import Papers.arxiv_2207_04379.OperatorEquations
+public import Papers.arxiv_2207_04379.PadicPrelims
 
 import Mathlib.FieldTheory.SplittingField.Construction
 import Mathlib.NumberTheory.Padics.Hensel
+import Papers.arxiv_2207_04379.OperatorEquations
 import TauCeti.NumberTheory.Padics.PadicIntegers
 
 /-!
@@ -49,7 +50,7 @@ used in the depressed-cubic analysis (§2.3 and §3.1) of `arXiv:2207.04379v1`.
     `exists_cubic_padic_iff_depressedCubic` (Tschirnhaus reduction of a general cubic
     $c_3 y^3 + c_2 y^2 + c_1 y + c_0 = 0$ to depressed form $x^3 + a x = b$).
   - §2.3, lines 221–233: `cubicRecurrenceSeq`, `cubicUnitDisc`, `cubicUnitDiscMod`.
-  - §2.3, Theorems 1–2 (`\label{cubeq}`, lines 226–254): finite-field cubic
+  - §2.3, Theorems 1–2 (eq. (2.3), lines 226–254): finite-field cubic
     classification `zmod_cubic_roots_classification`, cube root count `natCard_zmod_cube_eq`, and
     Hensel/discriminant reduction lemmas.
 

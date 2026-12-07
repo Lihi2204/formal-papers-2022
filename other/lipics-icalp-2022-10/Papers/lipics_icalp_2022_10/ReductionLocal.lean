@@ -32,8 +32,8 @@ import Mathlib.Tactic.Positivity
 
 Formalizes:
 * `lemma_3_1`: min-entropy chain rule when the revealed variable `Y` is uniform over its support.
-* `lemma_4_5`: reducing any `d`-local source to a convex combination of `(δ, k')`-biased
-  `d`-local NOBF sources (`δ ≤ 1 - 2 ^ (-d)`, `k' = ⌊k / (2 d^2)⌋`).
+* `lemma_4_5`: for `d ≥ 1`, reducing any `d`-local source to a convex combination of
+  `(δ, k')`-biased `d`-local NOBF sources (`δ ≤ 1 - 2 ^ (-d)`, `k' ≥ k / (2 d^2)`).
 -/
 
 public section
@@ -283,7 +283,8 @@ private theorem exists_minimal_dep {m : ℕ} (d : ℕ) (h : BitString m → Bool
   exact Nat.not_le_of_gt hcard_lt (hS_min (S.erase r) herase_mem)
 
 private theorem isBiasedLocalNOBFSource_of_one_local {n : ℕ} {X : PMF (BitString n)}
-    (hX : IsLocalSource 1 X) {δ : ℝ} (hδ : 0 ≤ δ) {t : ℕ} (ht : (t : ℝ) ≤ minEntropy X) :
+    (hX : IsLocalSource 1 X) {δ : ℝ} (hδ : 0 ≤ δ) {t : ℕ}
+    (ht : (t : ℝ) ≤ minEntropy X ∨ (t = 1 ∧ 0 < minEntropy X)) :
     InConvexHull X {Z : PMF (BitString n) | IsBiasedLocalNOBFSource δ 1 t Z} := by
   classical
   rcases hX with ⟨m, g, rfl, hdep⟩
@@ -342,10 +343,13 @@ private theorem isBiasedLocalNOBFSource_of_one_local {n : ℕ} {X : PMF (BitStri
         simpa [PMF.uniformOfFintype_apply] using hsum
       rw [hproj_unif, minEntropy_uniformOfFintype, Fintype.card_fun, Fintype.card_bool,
         Fintype.card_coe, Nat.cast_pow, Nat.cast_ofNat, Real.logb_two_pow]
-    have ht_lt : (t : ℝ) < t := by
-      have : (#used : ℝ) < (t : ℝ) := by exact_mod_cast hlt'
+    have ht_le_used : (#used : ℝ) < (t : ℝ) := by exact_mod_cast hlt'
+    rcases ht with ht_le | ⟨rfl, hpos⟩
+    · linarith
+    · have hused_zero : #used = 0 := by omega
+      rw [hused_zero] at hmin_le
+      norm_num at hmin_le
       linarith
-    exact lt_irrefl _ ht_lt
   obtain ⟨R, hR_sub, hR_card⟩ := Finset.exists_subset_card_eq hcard_used
   have hex_coord : ∀ r : R, ∃ i : Fin n, S i = {r.1} := by
     intro ⟨r, hr⟩
@@ -800,7 +804,7 @@ private theorem lemma_4_5_step {n d t : ℕ} (hd : 2 ≤ d) {X : PMF (BitString 
     (hX : IsLocalSource d X) {k : ℝ} (hk : k ≤ minEntropy X) :
     InConvexHull X {Z : PMF (BitString n) | IsBiasedLocalNOBFSource (1 - (2 : ℝ)⁻¹ ^ d) d t Z} ∨
       InConvexHull X {Z : PMF (BitString n) |
-        IsLocalSource (d - 1) Z ∧ k - (t : ℝ) * d ≤ minEntropy Z} := by
+        IsLocalSource (d - 1) Z ∧ k - ((t - 1 : ℕ) : ℝ) * d ≤ minEntropy Z} := by
   classical
   rcases hX with ⟨m, g, rfl, hdep⟩
   choose S hSd hSdep hSmin using fun i : Fin n => exists_minimal_dep d (fun z => g z i) (hdep i)
@@ -825,8 +829,9 @@ private theorem lemma_4_5_step {n d t : ℕ} (hd : 2 ≤ d) {X : PMF (BitString 
     let U : Finset (Fin m) := T.biUnion S
     have hU_card : #U ≤ #T * d :=
       (Finset.card_biUnion_le).trans ((Finset.sum_le_sum fun i _ => hSd i).trans_eq (by simp))
-    have hU_lt : (#U : ℝ) ≤ (t : ℝ) * d := by
-      have hTd : #T * d ≤ t * d := Nat.mul_le_mul_right d hτ.le
+    have hU_lt : (#U : ℝ) ≤ ((t - 1 : ℕ) : ℝ) * d := by
+      have hT_le : #T ≤ t - 1 := Nat.le_pred_of_lt hτ
+      have hTd : #T * d ≤ (t - 1) * d := Nat.mul_le_mul_right d hT_le
       exact_mod_cast hU_card.trans hTd
     refine ⟨U → Bool, inferInstance, PMF.uniformOfFintype (U → Bool),
       fun yU => (PMF.uniformOfFintype (BitString m)).map
@@ -1034,36 +1039,44 @@ private theorem lemma_4_5_step {n d t : ℕ} (hd : 2 ≤ d) {X : PMF (BitString 
 
 private theorem lemma_4_5_rec (d : ℕ) (hd : 1 ≤ d) {n t : ℕ} {X : PMF (BitString n)}
     (hX : IsLocalSource d X) {k : ℝ} (hk : k ≤ minEntropy X)
-    (ht : (t : ℝ) * (d ^ 2 + 1) ≤ k) (δ : ℝ) (hδ : 1 - (2 : ℝ)⁻¹ ^ d ≤ δ) :
+    (ht : (t = 1 ∧ 0 < k) ∨ (((t - 1 : ℕ) : ℝ) * ((d : ℝ) ^ 2 - 1) + (t : ℝ) ≤ k))
+    (δ : ℝ) (hδ : 1 - (2 : ℝ)⁻¹ ^ d ≤ δ) :
     InConvexHull X {Z : PMF (BitString n) | IsBiasedLocalNOBFSource δ d t Z} := by
   induction d generalizing X k with
   | zero => omega
   | succ d ih =>
     rcases eq_or_lt_of_le (Nat.le_of_lt_succ hd) with rfl | hd1
-    · exact isBiasedLocalNOBFSource_of_one_local hX
-        (by linarith [show (2 : ℝ)⁻¹ ^ 1 ≤ 1 by norm_num])
-        (by
-          have : (t : ℝ) ≤ (t : ℝ) * ((0 + 1 : ℕ) ^ 2 + 1) := by
-            have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg _
-            norm_num at *; linarith
-          exact (this.trans (by exact_mod_cast ht)).trans hk)
+    · refine isBiasedLocalNOBFSource_of_one_local hX
+        (by linarith [show (2 : ℝ)⁻¹ ^ 1 ≤ 1 by norm_num]) ?_
+      rcases ht with ⟨rfl, hk_pos⟩ | ht_le
+      · exact Or.inr ⟨rfl, hk_pos.trans_le hk⟩
+      · left
+        have hzero : (((0 + 1 : ℕ) : ℝ) ^ 2 - 1) = 0 := by norm_num
+        rw [hzero, mul_zero, zero_add] at ht_le
+        exact ht_le.trans hk
     · have hd2 : 2 ≤ d + 1 := by omega
       rcases lemma_4_5_step hd2 hX hk with h1 | h2
       · exact inConvexHull_mono (fun Z hZ => isBiasedLocalNOBFSource_mono hδ le_rfl hZ) h1
       · rcases h2 with ⟨ι, _, μ, F, hF, rfl⟩
         refine inConvexHull_bind fun i hi => ?_
         have hloc' : IsLocalSource d (F i) := (hF i hi).1
-        have hk' : k - (t : ℝ) * (d + 1) ≤ minEntropy (F i) := by
+        have hk' : k - ((t - 1 : ℕ) : ℝ) * (d + 1) ≤ minEntropy (F i) := by
           simpa [Nat.cast_add, Nat.cast_one] using (hF i hi).2
-        have ht' : (t : ℝ) * (d ^ 2 + 1) ≤ k - (t : ℝ) * (d + 1) := by
-          have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg _
-          have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-          have hsub :
-              (t : ℝ) * (d ^ 2 + 1) + (t : ℝ) * (d + 1) ≤
-                (t : ℝ) * ((d + 1 : ℕ) ^ 2 + 1) := by
-            push_cast
-            nlinarith
-          linarith
+        have ht' : (t = 1 ∧ 0 < k - ((t - 1 : ℕ) : ℝ) * (d + 1)) ∨
+            (((t - 1 : ℕ) : ℝ) * ((d : ℝ) ^ 2 - 1) + (t : ℝ) ≤
+              k - ((t - 1 : ℕ) : ℝ) * (d + 1)) := by
+          rcases ht with ⟨rfl, hk_pos⟩ | ht_le
+          · left; simpa using hk_pos
+          · right
+            have ht0 : (0 : ℝ) ≤ ((t - 1 : ℕ) : ℝ) := Nat.cast_nonneg _
+            have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg _
+            have hsub :
+                ((t - 1 : ℕ) : ℝ) * ((d : ℝ) ^ 2 - 1) + (t : ℝ) +
+                  ((t - 1 : ℕ) : ℝ) * ((d : ℝ) + 1) ≤
+                  ((t - 1 : ℕ) : ℝ) * (((d + 1 : ℕ) : ℝ) ^ 2 - 1) + (t : ℝ) := by
+              push_cast
+              nlinarith
+            linarith
         have hδ' : 1 - (2 : ℝ)⁻¹ ^ d ≤ δ := by
           have hpow : (2 : ℝ)⁻¹ ^ (d + 1) ≤ (2 : ℝ)⁻¹ ^ d :=
             pow_le_pow_of_le_one (by positivity) (by norm_num) (Nat.le_succ d)
@@ -1072,31 +1085,52 @@ private theorem lemma_4_5_rec (d : ℕ) (hd : 1 ≤ d) {n t : ℕ} {X : PMF (Bit
           (ih (by omega) hloc' hk' ht' hδ')
 
 /-- **Lemma 4.5**: Every `d`-local source (`d ≥ 1`) with min-entropy `≥ k` lies in the convex hull
-of `(δ, k')`-biased `d`-local NOBF sources with `δ ≤ 1 - 2 ^ (-d)` and `k' = ⌊k / (2 d^2)⌋`. -/
+of `(δ, k')`-biased `d`-local NOBF sources with `δ ≤ 1 - 2 ^ (-d)` and `k' ≥ k / (2 d^2)`. -/
 theorem lemma_4_5 {n d : ℕ} (hd : 1 ≤ d) {X : PMF (BitString n)} {k : ℝ}
     (hX : IsLocalSource d X) (hk : k ≤ minEntropy X) :
-    InConvexHull X {Z : PMF (BitString n) |
-      IsBiasedLocalNOBFSource (1 - (2 : ℝ)⁻¹ ^ d) d (Nat.floor (k / (2 * (d : ℝ) ^ 2))) Z} := by
+    ∃ k' : ℕ, k / (2 * (d : ℝ) ^ 2) ≤ (k' : ℝ) ∧
+      InConvexHull X {Z : PMF (BitString n) |
+        IsBiasedLocalNOBFSource (1 - (2 : ℝ)⁻¹ ^ d) d k' Z} := by
   have hd2_pos : (0 : ℝ) < 2 * (d : ℝ) ^ 2 := by positivity
-  let t : ℕ := Nat.floor (k / (2 * (d : ℝ) ^ 2))
-  by_cases hk0 : 0 ≤ k
-  · have ht_le : (t : ℝ) ≤ k / (2 * (d : ℝ) ^ 2) :=
-      Nat.floor_le (div_nonneg hk0 hd2_pos.le)
-    have ht_mul : (t : ℝ) * (d ^ 2 + 1) ≤ k := by
-      have h1 : (d : ℝ) ^ 2 + 1 ≤ 2 * (d : ℝ) ^ 2 := by
-        have : (1 : ℝ) ≤ (d : ℝ) ^ 2 := by exact_mod_cast Nat.pow_le_pow_left hd 2
-        linarith
-      calc
-        (t : ℝ) * ((d : ℝ) ^ 2 + 1) ≤ (t : ℝ) * (2 * (d : ℝ) ^ 2) :=
-          mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg t)
-        _ ≤ k := (le_div_iff₀ hd2_pos).mp ht_le
-    exact lemma_4_5_rec d hd hX hk ht_mul (1 - (2 : ℝ)⁻¹ ^ d) le_rfl
-  · push Not at hk0
-    have ht0 : t = 0 := Nat.floor_eq_zero.mpr
-      ((div_nonpos_of_nonpos_of_nonneg hk0.le hd2_pos.le).trans_lt (by norm_num))
-    change InConvexHull X
-      {Z : PMF (BitString n) | IsBiasedLocalNOBFSource (1 - (2 : ℝ)⁻¹ ^ d) d t Z}
-    rw [ht0]
-    exact lemma_4_5_rec d hd hX (minEntropy_nonneg X) (by simp) (1 - (2 : ℝ)⁻¹ ^ d) le_rfl
+  by_cases hk0 : k ≤ 0
+  · refine ⟨0, ?_, ?_⟩
+    · simpa using div_nonpos_of_nonpos_of_nonneg hk0 hd2_pos.le
+    · exact lemma_4_5_rec d hd hX (minEntropy_nonneg X)
+        (Or.inr (by norm_num)) (1 - (2 : ℝ)⁻¹ ^ d) le_rfl
+  push Not at hk0
+  let t : ℕ := Nat.ceil (k / (2 * (d : ℝ) ^ 2))
+  have ht_ge : k / (2 * (d : ℝ) ^ 2) ≤ (t : ℝ) := Nat.le_ceil _
+  have ht_pos : 1 ≤ t := Nat.ceil_pos.mpr (div_pos hk0 hd2_pos)
+  refine ⟨t, ht_ge, lemma_4_5_rec d hd hX hk ?_ (1 - (2 : ℝ)⁻¹ ^ d) le_rfl⟩
+  by_cases ht1 : t = 1
+  · exact Or.inl ⟨ht1, hk0⟩
+  · right
+    have ht2 : 2 ≤ t := by omega
+    have hgt1 : 1 < k / (2 * (d : ℝ) ^ 2) := by
+      by_contra hle
+      push Not at hle
+      have : t ≤ 1 := Nat.ceil_le.mpr (by simpa using hle)
+      omega
+    have hk_gt : 2 * (d : ℝ) ^ 2 < k := (one_lt_div hd2_pos).mp hgt1
+    have ht_lt : (t : ℝ) - 1 < k / (2 * (d : ℝ) ^ 2) := by
+      have hceil_lt := Nat.ceil_lt_add_one (div_nonneg hk0.le hd2_pos.le)
+      change (t : ℝ) < k / (2 * (d : ℝ) ^ 2) + 1 at hceil_lt
+      linarith
+    have htm1 : ((t - 1 : ℕ) : ℝ) = (t : ℝ) - 1 := by
+      rw [Nat.cast_sub ht_pos, Nat.cast_one]
+    rw [htm1]
+    rcases eq_or_lt_of_le hd with rfl | hd2
+    · norm_num at hk_gt ⊢
+      linarith
+    · have hd2_real : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd2
+      have hk_gt8 : 8 < k := by nlinarith
+      have hd2_ge0 : (0 : ℝ) ≤ (d : ℝ) ^ 2 - 1 := by nlinarith
+      have hmul : ((t : ℝ) - 1) * (d : ℝ) ^ 2 < k / 2 := by
+        calc
+          ((t : ℝ) - 1) * (d : ℝ) ^ 2
+            < (k / (2 * (d : ℝ) ^ 2)) * (d : ℝ) ^ 2 :=
+              mul_lt_mul_of_pos_right ht_lt (by positivity)
+          _ = k / 2 := by field_simp
+      nlinarith
 
 end Papers.lipics_icalp_2022_10

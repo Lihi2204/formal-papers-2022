@@ -27,7 +27,7 @@ reformulation, the factorization of joint feasibility probability under mutual i
 its failure under correlation), the exact analytical properties of the 2-dimensional and
 4-dimensional benchmark test cases, and the 27-dimensional rotor chance-constrained problem
 formulation in Pelamatti, Le Riche, Helbert, and Blanchet-Scalliet, *Coupling and selecting
-constraints in Bayesian optimization under uncertainties* (`arXiv:2204.00527v1`).
+constraints in Bayesian optimization under uncertainties* (`arXiv:2204.00527v2`).
 
 ## Main declarations
 

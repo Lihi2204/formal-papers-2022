@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ting-Chun Lin, Isaac H. Kim, Min-Hsiu
    Hsieh, "A new operator extension of strong subadditivity of quantum entropy",
-   arXiv:2211.13372 (v1), https://arxiv.org/abs/2211.13372, DOI:
+   arXiv:2211.13372 (v3), https://arxiv.org/abs/2211.13372, DOI:
    https://doi.org/10.1007/s11005-023-01688-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Operator Extension of Strong Subadditivity and Purification Marginal Rank-Deficiency
 
 This module formalizes Kim's operator extension of strong subadditivity (Corollary 1) from Lin,
-Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023), `arXiv:2211.13372v1`, Section 2, lines
+Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023), `arXiv:2211.13372v3`, Section 2, lines
 261–282):
 
 $$\mathrm{Tr}_{BC}\!\left(\rho_{ABC}(\log \rho_{ABC} + \log \rho_B - \log \rho_{AB} -
@@ -55,7 +55,7 @@ rank-deficiency of unperturbed purification `CD`-marginals whenever $\dim \mathc
 
 ## Source correspondence
 
-- `main_arxiv3.tex` (`arXiv:2211.13372v1`, lines 261–282):
+- `main_arxiv3.tex` (`arXiv:2211.13372v3`, lines 261–282):
   - Corollary 1 (`\label{corollary:operator_extension_ssa}`, Eq. (12), lines 261–267):
     `operator_extension_ssa`.
   - Pure-state logarithm mirror identities $\log \rho_D |\rho\rangle = \log \rho_{ABC} |\rho\rangle$
@@ -70,7 +70,7 @@ rank-deficiency of unperturbed purification `CD`-marginals whenever $\dim \mathc
 
 ## Formalization Notes
 
-- In `main_arxiv3.tex` (`arXiv:2211.13372v1`, lines 269–272, proof
+- In `main_arxiv3.tex` (`arXiv:2211.13372v3`, lines 269–272, proof
   of Corollary 1), applying Theorem 1 directly to the unperturbed marginal
   $\rho_{CD}$ of a purification $|\rho\rangle_{ABCD}$ of $\rho_{ABC} \in \mathcal{S}(\mathcal{H}_A
   \otimes \mathcal{H}_B \otimes \mathcal{H}_C)_{++}$ would require $\rho_{CD} \in

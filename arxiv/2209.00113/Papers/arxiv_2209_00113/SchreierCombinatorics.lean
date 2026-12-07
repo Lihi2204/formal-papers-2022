@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
 
 This module isolates the finite-set combinatorics on regular families and countable Schreier
 families $\mathcal{S}_\alpha$ ($2 \le \alpha < \omega_1$) used in Section 4 of Natalia Maślany,
-*Isometries of combinatorial Tsirelson spaces* (`arXiv:2209.00113v1`).
+*Isometries of combinatorial Tsirelson spaces* (`arXiv:2209.00113v3`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, "On a conjecture on shifted
-   primes with large prime factors", arXiv:2208.11316, https://arxiv.org/abs/2208.11316.
+   primes with large prime factors", arXiv:2208.11316v2, https://arxiv.org/abs/2208.11316v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ Yuchen Ding, *On a conjecture on shifted primes with large prime factors*
   `Papers.arxiv_2208_11316.card_smoothShiftedPrimesUpTo_add_uniform_sub_primeCounting_le`,
   `Papers.arxiv_2208_11316.tendsto_card_smoothShiftedPrimesUpTo_add_uniform_div_primeCounting`.
 - Section 3, lines 245–246 (conditional limit $\lim_{x \to \infty} T_c(x) / \pi(x) \to 0$ as
-  $c \to 1^-$ via `\label{lem3}` and conditional disproof of `\label{conje1}` at $k = 1$, in
+  $c \to 1^-$ via Lemma 2.3 and conditional disproof of Conjecture 1.1 at $k = 1$, in
   `Papers.arxiv_2208_11316`):
   `tendsto_shiftedPrimeUniformLargeFactorCount_div_primeCounting_of_pomerance`,
   `tendsto_shiftedPrimeLargeFactorCount_div_primeCounting_of_pomerance`,

@@ -1,16 +1,18 @@
-# Classical Gases with Singular Densities (`arXiv:2212.11902v1`)
+# Classical Gases with Singular Densities (`arXiv:2212.11902v3`)
 
-Lean 4 formalization of Luca Di Persio, Yuri Kondratiev, and Viktorya Vardanyan, *Classical gases with singular densities* (`arXiv:2212.11902v1`), conducted strictly inside `namespace Papers.arxiv_2212_11902` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Luca Di Persio, Yuri Kondratiev, and Viktorya Vardanyan, *Classical gases with singular densities* (`arXiv:2212.11902v3`), conducted strictly inside `namespace Papers.arxiv_2212_11902` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Formalization Notes
 
-The notes below record the minor mathematical discrepancies identified during the formalization of Luca Di Persio, Yuri Kondratiev, and Viktorya Vardanyan, *Classical gases with singular densities* (`arXiv:2212.11902v1`, `main.tex`). For each item, the formalization provides both a zero-`sorry` counterexample theorem under the paper's standing assumptions and the sharp amended formulation used in downstream proofs.
+The notes below record the minor mathematical discrepancies identified during the formalization of Luca Di Persio, Yuri Kondratiev, and Viktorya Vardanyan, *Classical gases with singular densities* (`arXiv:2212.11902v3`, `main.tex`). For each item, the formalization provides both a zero-`sorry` counterexample theorem under the paper's standing assumptions and the sharp amended formulation used in downstream proofs.
 
 All Lean identifiers below live in `namespace Papers.arxiv_2212_11902`.
 
 ### 1. Uniform boundedness in Proposition 3.5(3)
 
-- **Source location**: `main.tex` (`arXiv:2212.11902v1`), Section 3.1, Proposition 3.5(3), lines 534–537.
+- **Source location**: `main.tex` (`arXiv:2212.11902v3`), Section 3.1, Proposition 3.5(3), lines 534–537.
 - **Note**: Proposition 3.5(3) states that the inverse transform $K^{-1}$ maps the space $\mathcal{F}B^0(\Pi)$ of bounded measurable cylinder functions on $\Pi(\mathbb{R}^d_0 \times \mathbb{R}^d)$ into $B_{\mathrm{ls}}(\Pi_0)$, whose elements must satisfy a global uniform bound $|G(\gamma)| \le C$ on $\Pi_0$. In fact, $(K^{-1}F)(\gamma)$ always vanishes outside $\Pi_0(\Lambda)$ when $F$ depends only on $\gamma \cap \Lambda$ and is Borel measurable (so $K^{-1}F \in B^0_{\mathrm{ls}}(\Pi_0)$), but $K^{-1}F$ need not be globally bounded even when $|F(\gamma)| \le 1$ for all $\gamma \in \Pi$.
 - **Counterexample**: Taking $\Lambda$ to be a compact box with interior and $F(\gamma) = (-1)^{|\gamma \cap \Lambda|} \in \mathcal{F}B^0(\Pi)$ gives $|F(\gamma)| = 1$ everywhere, whereas on any $n$-point configuration $\gamma_n \subset \Lambda$,
   $$(K^{-1}F)(\gamma_n) = \sum_{\xi \subset \gamma_n} (-1)^{|\gamma_n| - |\xi|} (-1)^{|\xi|} = (-2)^n,$$
@@ -19,7 +21,7 @@ All Lean identifiers below live in `namespace Papers.arxiv_2212_11902`.
 
 ### 2. Uniform boundedness of coherent states in Examples 3.6 and 4.8
 
-- **Source location**: `main.tex` (`arXiv:2212.11902v1`), Section 3.1, Example 3.6, lines 544–553; Section 4.1, Example 4.8, lines 939–954.
+- **Source location**: `main.tex` (`arXiv:2212.11902v3`), Section 3.1, Example 3.6, lines 544–553; Section 4.1, Example 4.8, lines 939–954.
 - **Note**:
   1. **Example 3.6** states that for every $f \in C_c(\mathbb{R}^d_0 \times \mathbb{R}^d)$, the Lebesgue–Poisson coherent state $e_{\mathcal{L}}(f, \gamma) = \prod_{p \in \gamma} f(p)$ belongs to $B_{\mathrm{ls}}(\Pi_0)$. While $e_{\mathcal{L}}(f) \in B^0_{\mathrm{ls}}(\Pi_0)$ and $(K_{\Pi} e_{\mathcal{L}}(f))(\gamma) = \prod_{p \in \gamma}(1 + f(p))$ hold for every $f \in C_c(\mathbb{R}^d_0 \times \mathbb{R}^d)$, the uniform bound $|e_{\mathcal{L}}(f, \gamma)| \le C$ holds when $\|f\|_\infty \le 1$ and fails whenever $\|f\|_\infty > 1$ (since $n$-point configurations concentrated near a point with $|f(p_0)| > 1$ yield $|e_{\mathcal{L}}(f, \gamma_n)| \to \infty$).
   2. **Example 4.8** analogously states that for every $h \in \mathbb{R}^d$ and $\varphi \in C_c(\mathbb{R}^d)$, the cone coherent state $e_{\mathbb{K}}^h(\varphi, \eta) = \prod_{x \in \tau(\eta)} \langle h, v_x \rangle \varphi(x)$ belongs to $B_{\mathrm{ls}}(\mathbb{K}_0(\mathbb{R}^d))$, which requires a constant $C$ such that $|e_{\mathbb{K}}^h(\varphi, \eta)| \le C \prod_{x \in \tau(\eta)} \|v_x\|$. This bound holds whenever $\|h\| \cdot \|\varphi\|_\infty \le 1$ and fails whenever $\|h\| \cdot |\varphi(x_0)| > 1$ at some $x_0 \in \mathbb{R}^d$: placing $n$ distinct points near $x_0$ with unit velocities $v_x = h / \|h\|$ gives $\prod_{x \in \tau(\eta_n)} \|v_x\| = 1$ while $|e_{\mathbb{K}}^h(\varphi, \eta_n)| \ge r^n \to \infty$ for $1 < r < \|h\| |\varphi(x_0)|$.
@@ -32,7 +34,7 @@ All Lean identifiers below live in `namespace Papers.arxiv_2212_11902`.
 
 ### 3. Local finiteness vs. mark-local finiteness of $\mathcal{L}_{\lambda \otimes m}$ in Example 4.14
 
-- **Source location**: `main.tex` (`arXiv:2212.11902v1`), Section 4.1, Example 4.14, lines 1092–1100.
+- **Source location**: `main.tex` (`arXiv:2212.11902v3`), Section 4.1, Example 4.14, lines 1092–1100.
 - **Note**: Example 4.14 states that for any locally finite measure $\lambda$ on $\mathbb{R}^d_0$ and non-atomic locally finite measure $m$ on $\mathbb{R}^d$, the Lebesgue–Poisson measure $\mathcal{L}_{\lambda \otimes m}$ on $\mathbb{K}_0(\mathbb{R}^d)$ belongs to $\mathcal{M}_{\mathrm{lf}}(\mathbb{K}_0(\mathbb{R}^d))$ (locally finite on $\mathbb{K}_0$). However, local finiteness on $\mathbb{K}_0(\mathbb{R}^d)$ requires $\mathcal{L}_{\lambda \otimes m}(\mathbb{K}_0^{(1)}(\mathbb{R}^d) \cap \mathbb{K}_0(\Lambda)) < \infty$ for compact $\Lambda \subset \mathbb{R}^d$, whereas
   $$\mathcal{L}_{\lambda \otimes m}(\mathbb{K}_0^{(1)}(\mathbb{R}^d) \cap \mathbb{K}_0(\Lambda)) = \lambda(\mathbb{R}^d_0)\, m(\Lambda),$$
   which equals $\infty$ whenever $\lambda(\mathbb{R}^d_0) = \infty$ and $m(\Lambda) > 0$. This affects in particular the paper's singular Maxwellian measure $\lambda_{d,2}(dv) = |v|^{-d} e^{-|v|^2}\,dv$ paired with Lebesgue measure $m$.
@@ -41,7 +43,7 @@ All Lean identifiers below live in `namespace Papers.arxiv_2212_11902`.
 
 ### 4. Domain of the cone pre-kernel $\mathcal{K}(A, \eta)$ in Definition 4.16
 
-- **Source location**: `main.tex` (`arXiv:2212.11902v1`), Section 4.2, Definition 4.16, lines 1146–1153 (note: in `main.tex`, Definition 4.16 and Proposition 4.18 share the same duplicate `pre-kernel` TeX label; this note refers specifically to Definition 4.16).
+- **Source location**: `main.tex` (`arXiv:2212.11902v3`), Section 4.2, Definition 4.16, lines 1146–1153 (note: in `main.tex`, Definition 4.16 and Proposition 4.18 share the same duplicate `pre-kernel` TeX label; this note refers specifically to Definition 4.16).
 - **Note**: Definition 4.16 introduces $\mathcal{K}(A, \eta) := (K_{\mathbb{K}} \mathbf{1}_A)(\eta)$ as a finite pre-kernel on $\mathcal{B}_b(\mathbb{K}_0(\mathbb{R}^d)) \times \mathbb{K}(\mathbb{R}^d)$. However, an element $\eta \in \mathbb{K}(\mathbb{R}^d)$ may have infinitely many support points inside a compact spatial set $\Lambda \subset \mathbb{R}^d$, provided $\sum_{x \in \tau(\eta) \cap \Lambda} \|v_x\| < \infty$. For such $\eta$ and the 1-point bounded set $A = \mathbb{K}_0^{(1)}(\mathbb{R}^d) \cap \mathbb{K}_0(\Lambda) \in \mathcal{B}_b(\mathbb{K}_0(\mathbb{R}^d))$, $(K_{\mathbb{K}} \mathbf{1}_A)(\eta)$ sums $1$ over infinitely many $1$-point submeasures and equals $\infty$.
 - **Counterexample**: Taking $\eta = \sum_{k=1}^\infty 2^{-k} e_0 \delta_{k^{-1} e_0} \in \mathbb{K}(\mathbb{R}^d)$ and $A = \mathbb{K}_0^{(1)}(\mathbb{R}^d) \cap \mathbb{K}_0(\overline{B}_1(0))$ gives $A \in \mathcal{B}_b(\mathbb{K}_0(\mathbb{R}^d))$ with $\mathcal{K}(A, \eta) = \infty$, formalized in `errata_def4_16_conePreKernel_eq_top_on_bounded` ([`ConeCorrelationMeasures.lean`](Papers/arxiv_2212_11902/ConeCorrelationMeasures.lean#L298)).
 - **Formalization**: Restricting the pre-kernel domain from $\mathcal{B}_b(\mathbb{K}_0(\mathbb{R}^d))$ to the compact-mark bounded Borel sets $\mathcal{B}_{\mathrm{cm}}(\mathbb{K}_0(\mathbb{R}^d))$ (`IsCompactMarkConeSet`, where velocities are also bounded away from $0$ and $\infty$) ensures finiteness everywhere on $\mathbb{K}(\mathbb{R}^d)$ (`conePreKernel_lt_top_of_isCompactMarkConeSet`, [`ConeCorrelationMeasures.lean`](Papers/arxiv_2212_11902/ConeCorrelationMeasures.lean#L166)) and uniquely determines the transition kernel extension `coneKernel` (`coneKernel_unique_of_eq_on_isCompactMarkConeSet`, [`ConeCorrelationMeasures.lean`](Papers/arxiv_2212_11902/ConeCorrelationMeasures.lean#L472)). Downstream duality, $L^1$-extension, and correlation-function results in [`ConeL1Extension.lean`](Papers/arxiv_2212_11902/ConeL1Extension.lean) and [`ConeCorrelationFunctions.lean`](Papers/arxiv_2212_11902/ConeCorrelationFunctions.lean) operate cleanly on $\mathcal{B}_{\mathrm{cm}}(\mathbb{K}_0(\mathbb{R}^d))$, $B_{\mathrm{cm}}(\mathbb{K}_0(\mathbb{R}^d))$, and $\mathcal{M}_{\mathrm{mlf}}(\mathbb{K}_0(\mathbb{R}^d))$.
@@ -51,16 +53,16 @@ All Lean identifiers below live in `namespace Papers.arxiv_2212_11902`.
 - **Title**: *Classical gases with singular densities*
 - **Author(s)**: Luca Di Persio, Yuri Kondratiev, Viktorya Vardanyan
 - **Copyright**: Copyright © 2022 Luca Di Persio, Yuri Kondratiev, Viktorya Vardanyan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.11902 (`arXiv:2212.11902v1`); arXiv math-ph (2022)
+- **Source**: https://arxiv.org/abs/2212.11902 (`arXiv:2212.11902v3`); arXiv math-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Covered source scope**: All definitions, constructions, lemmas, propositions, theorems, corollaries, and examples across Sections 1–4.3 of `main.tex` (`arXiv:2212.11902v1`, compiled lines 1–1293). Section 5 (lines 1294–1377) contains Discussion, Acknowledgments, and References with no mathematical statements.
+- **Covered source scope**: All definitions, constructions, lemmas, propositions, theorems, corollaries, and examples across Sections 1–4.3 of `main.tex` (`arXiv:2212.11902v3`, compiled lines 1–1293). Section 5 (lines 1294–1377) contains Discussion, Acknowledgments, and References with no mathematical statements.
 - **Upstream carriers**: Built directly on `Mathlib` together with canonical point-process and vague-convergence foundations from `TauCeti` and `PaperLib` (including `PaperLib.Probability.PointProcess.PoissonConfigMeasure` and `PaperLib.Probability.RandomMeasure.VagueConvergence`).
-- **Formalization notes**: Four minor statements in `arXiv:2212.11902v1` fail in full generality without sharp boundedness/mark-compactness hypotheses (Proposition 3.5(3), Examples 3.6 and 4.8, Example 4.14, and Definition 4.16). Each is documented in `## Formalization Notes` with an explicit formal counterexample theorem and the sharp corrected theorems used downstream.
+- **Formalization notes**: Four minor statements in `arXiv:2212.11902v3` fail in full generality without sharp boundedness/mark-compactness hypotheses (Proposition 3.5(3), Examples 3.6 and 4.8, Example 4.14, and Definition 4.16). Each is documented in `## Formalization Notes` with an explicit formal counterexample theorem and the sharp corrected theorems used downstream.
 
 ## Module Map
 

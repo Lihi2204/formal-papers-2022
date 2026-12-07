@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -13,8 +13,8 @@ No endorsement by the authors or licensor is implied. -/
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Papers.arxiv_2208_12094.Algorithm
 public import Papers.arxiv_2208_12094.Examples
-public import Papers.arxiv_2208_12094.KKTConvergence
-public import Papers.arxiv_2208_12094.QuasiStationary
+import Papers.arxiv_2208_12094.KKTConvergence
+import Papers.arxiv_2208_12094.QuasiStationary
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Formalization of the numerical benchmark problems from Manuel Berkemeier and Sebastian Peitz,
 *Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using Inexact Gradients*
-(`arXiv:2208.12094v1`), together with concrete intended-domain witnesses verifying the joint
+(`arXiv:2208.12094v2`), together with concrete intended-domain witnesses verifying the joint
 consistency and non-vacuity of the algorithm execution structures, standing assumptions, and main
 convergence theorems under standard Lean axioms:
 
@@ -65,19 +65,21 @@ convergence theorems under standard Lean axioms:
   `Papers.arxiv_2208_12094.witnessInfiniteCrit`,
   `Papers.arxiv_2208_12094.witnessInfiniteCrit_properties`,
   `Papers.arxiv_2208_12094.witnessRun_quasiStationary_and_kkt`,
-  `Papers.arxiv_2208_12094.witnessInfiniteCrit_quasiStationary_and_kkt`.
+  `Papers.arxiv_2208_12094.witnessInfiniteCrit_quasiStationary_and_kkt`,
+  `Papers.arxiv_2208_12094.witnessRun_algorithmic_kkt`.
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- Constrained two-parabolas problem (`\label{eqn:bennets_problem}`, Pareto critical set `𝒫_c`):
+- Constrained two-parabolas problem (Section 6.1, `.tex:4271-4404`, Pareto critical set `𝒫_c`):
   `twoParabolasLinePoint`, `twoParabolasProblem_isMultiobjectiveKKT_line`,
   `twoParabolasArcPoint`, `twoParabolasProblem_isMultiobjectiveKKT_arc`,
   `twoParabolasProblem_isMultiobjectiveKKT_arc_Icc`, `twoParabolasCriticalSet`,
   `twoParabolasProblem_isParetoCritical_iff_mem_criticalSet`.
-- Non-convex test problem `W3`: `mw3D`, `mw3L`, `mw3Problem`, `one_le_mw3D`,
-  `mw3Problem_obj_one_eq`, `mw3Problem_obj_sum`, `mw3L_eq_sqrt_two_mul_obj_sub`,
+- Non-convex test problem `W3` (Section 6.2, `.tex:4406-4480`): `mw3D`, `mw3L`, `mw3Problem`,
+  `one_le_mw3D`, `mw3Problem_obj_one_eq`, `mw3Problem_obj_sum`, `mw3L_eq_sqrt_two_mul_obj_sub`,
   `mw3Problem_feasible_witness`.
 
 ## Formalization Notes
@@ -150,11 +152,14 @@ theorem twoParabolasCriticalSet_def :
 
 private lemma twoParabolasProblem_hasMFCQ (x : EuclideanSpace ℝ (Fin 2)) :
     twoParabolasProblem.HasMFCQ x := by
+  rw [twoParabolasProblem.hasMFCQ_iff]
   by_cases hact : (0 : Fin 1) ∈ twoParabolasProblem.activeSet x
   · refine ⟨linearIndependent_empty_type, x, fun i ↦ Fin.elim0 i, fun j _ ↦ ?_⟩
     obtain rfl : j = 0 := Subsingleton.elim j 0
     have hcir : x 0 ^ 2 + x 1 ^ 2 = 1 := by
-      have h0 : 1 - x 0 ^ 2 - x 1 ^ 2 = 0 := (twoParabolasProblem.mem_activeSet_iff).mp hact
+      have h0 : 1 - x 0 ^ 2 - x 1 ^ 2 = 0 := by
+        rw [← twoParabolasProblem_ineqCon_zero x]
+        exact (twoParabolasProblem.mem_activeSet_iff).mp hact
       linarith
     rw [gradient_twoParabolasProblem_ineqCon, EuclideanSpace.inner_eq_star_dotProduct,
       dotProduct, Fin.sum_univ_two]
@@ -170,16 +175,24 @@ theorem twoParabolasProblem_isMultiobjectiveKKT_line {s : ℝ} (hs : s ∈ Set.I
     twoParabolasProblem.IsMultiobjectiveKKT (twoParabolasLinePoint s) ∧
       twoParabolasProblem.HasMFCQ (twoParabolasLinePoint s) := by
   have hfeas : twoParabolasProblem.IsFeasible (twoParabolasLinePoint s) := by
+    rw [twoParabolasProblem.isFeasible_iff]
     refine ⟨fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩
     obtain rfl : j = 0 := Subsingleton.elim j 0
     simp only [twoParabolasProblem_ineqCon_zero, twoParabolasLinePoint_apply_zero,
       twoParabolasLinePoint_apply_one]
     nlinarith [sq_nonneg s]
-  refine ⟨⟨hfeas, ![(1 + s) / 2, (1 - s) / 2], Fin.elim0, ![0],
-    fun l ↦ by fin_cases l <;> simp <;> linarith [hs.1, hs.2],
-    by simp [Fin.sum_univ_two]; ring,
-    fun j ↦ by obtain rfl : j = 0 := Subsingleton.elim j 0; norm_num,
-    fun j ↦ by obtain rfl : j = 0 := Subsingleton.elim j 0; simp, ?_⟩,
+  have hx_mem : twoParabolasLinePoint s ∈ twoParabolasProblem.feasibleSet :=
+    (MultiobjectiveProblem.mem_feasibleSet_iff _).mpr hfeas
+  refine ⟨(twoParabolasProblem.isMultiobjectiveKKT_iff _).mpr
+    ⟨hfeas,
+      fun l ↦ twoParabolasProblem_assSmoothOn.differentiableAt_obj hx_mem l,
+      fun i ↦ Fin.elim0 i,
+      fun j ↦ twoParabolasProblem_assSmoothOn.differentiableAt_ineqCon hx_mem j,
+      ![(1 + s) / 2, (1 - s) / 2], Fin.elim0, ![0],
+      fun l ↦ by fin_cases l <;> simp <;> linarith [hs.1, hs.2],
+      by simp [Fin.sum_univ_two]; ring,
+      fun j ↦ by obtain rfl : j = 0 := Subsingleton.elim j 0; norm_num,
+      fun j ↦ by obtain rfl : j = 0 := Subsingleton.elim j 0; simp, ?_⟩,
     twoParabolasProblem_hasMFCQ (twoParabolasLinePoint s)⟩
   ext k
   fin_cases k
@@ -216,25 +229,33 @@ theorem twoParabolasProblem_isMultiobjectiveKKT_arc {t : ℝ}
       div_le_iff₀ (neg_pos.mpr hcos_neg)]
     linarith
   have hfeas : twoParabolasProblem.IsFeasible (twoParabolasArcPoint t) := by
+    rw [twoParabolasProblem.isFeasible_iff]
     refine ⟨fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩
     obtain rfl : j = 0 := Subsingleton.elim j 0
     simp only [twoParabolasProblem_ineqCon_zero, twoParabolasArcPoint_apply_zero,
       twoParabolasArcPoint_apply_one]
     linarith [Real.cos_sq_add_sin_sq t]
+  have hx_mem : twoParabolasArcPoint t ∈ twoParabolasProblem.feasibleSet :=
+    (MultiobjectiveProblem.mem_feasibleSet_iff _).mpr hfeas
   let q : ℝ := 2 * (Real.sin t / Real.cos t)
   let lam0 : ℝ := (2 - Real.cos t) / (-Real.cos t)
-  refine ⟨⟨hfeas, ![(1 + q) / 2, (1 - q) / 2], Fin.elim0, ![lam0],
-    fun l ↦ by fin_cases l <;> simp [q] <;> linarith [htan_bounds.1, htan_bounds.2],
-    by simp [Fin.sum_univ_two]; ring,
-    fun j ↦ by
-      obtain rfl : j = 0 := Subsingleton.elim j 0
-      exact div_nonneg (by linarith) (by linarith),
-    fun j ↦ by
-      obtain rfl : j = 0 := Subsingleton.elim j 0
-      simp only [Matrix.cons_val_zero, twoParabolasProblem_ineqCon_zero,
-        twoParabolasArcPoint_apply_zero, twoParabolasArcPoint_apply_one]
-      have h0 : 1 - Real.cos t ^ 2 - Real.sin t ^ 2 = 0 := by linarith [Real.cos_sq_add_sin_sq t]
-      rw [h0, mul_zero], ?_⟩,
+  refine ⟨(twoParabolasProblem.isMultiobjectiveKKT_iff _).mpr
+    ⟨hfeas,
+      fun l ↦ twoParabolasProblem_assSmoothOn.differentiableAt_obj hx_mem l,
+      fun i ↦ Fin.elim0 i,
+      fun j ↦ twoParabolasProblem_assSmoothOn.differentiableAt_ineqCon hx_mem j,
+      ![(1 + q) / 2, (1 - q) / 2], Fin.elim0, ![lam0],
+      fun l ↦ by fin_cases l <;> simp [q] <;> linarith [htan_bounds.1, htan_bounds.2],
+      by simp [Fin.sum_univ_two]; ring,
+      fun j ↦ by
+        obtain rfl : j = 0 := Subsingleton.elim j 0
+        exact div_nonneg (by linarith) (by linarith),
+      fun j ↦ by
+        obtain rfl : j = 0 := Subsingleton.elim j 0
+        simp only [Matrix.cons_val_zero, twoParabolasProblem_ineqCon_zero,
+          twoParabolasArcPoint_apply_zero, twoParabolasArcPoint_apply_one]
+        have h0 : 1 - Real.cos t ^ 2 - Real.sin t ^ 2 = 0 := by linarith [Real.cos_sq_add_sin_sq t]
+        rw [h0, mul_zero], ?_⟩,
     twoParabolasProblem_hasMFCQ (twoParabolasArcPoint t)⟩
   ext k
   fin_cases k <;>
@@ -281,7 +302,8 @@ theorem twoParabolasProblem_isParetoCritical_iff_mem_criticalSet (x : EuclideanS
   have hkkt_iff_mem : twoParabolasProblem.IsMultiobjectiveKKT x ↔ x ∈ twoParabolasCriticalSet := by
     rw [twoParabolasCriticalSet_def]
     constructor
-    · rintro ⟨_, w, _, lam, hw_nn, hw_sum, hlam_nn, hcomp, hstat⟩
+    · rw [twoParabolasProblem.isMultiobjectiveKKT_iff]
+      rintro ⟨_, -, -, -, w, _, lam, hw_nn, hw_sum, hlam_nn, hcomp, hstat⟩
       have hw01 : w 0 + w 1 = 1 := by simpa [Fin.sum_univ_two] using hw_sum
       have hw1 : w 1 = 1 - w 0 := by linarith
       have hw_diff : |w 0 - w 1| ≤ 1 :=
@@ -353,14 +375,13 @@ theorem twoParabolasProblem_isParetoCritical_iff_mem_criticalSet (x : EuclideanS
       · exact (twoParabolasProblem_isMultiobjectiveKKT_line hs).1
       · exact (twoParabolasProblem_isMultiobjectiveKKT_arc_Icc ht).1
   refine ⟨⟨fun hcrit ↦ ?_, fun hmem ↦ ?_⟩, hkkt_iff_mem⟩
-  · have hfeas := hcrit.isFeasible
+  · have hfeas := (twoParabolasProblem.mem_feasibleSet_iff).mpr hcrit.isFeasible
     exact hkkt_iff_mem.mp ((isParetoCritical_iff_isMultiobjectiveKKT_of_hasMFCQ
+      (fun l ↦ twoParabolasProblem_assSmoothOn.differentiableAt_obj hfeas l)
       (fun i ↦ Fin.elim0 i)
       (fun j ↦ twoParabolasProblem_assSmoothOn.differentiableAt_ineqCon hfeas j)
       (twoParabolasProblem_hasMFCQ x)).mp hcrit)
-  · have hkkt := hkkt_iff_mem.mpr hmem
-    exact hkkt.isParetoCritical (fun i ↦ Fin.elim0 i)
-      (fun j ↦ twoParabolasProblem_assSmoothOn.differentiableAt_ineqCon hkkt.1 j)
+  · exact (hkkt_iff_mem.mpr hmem).isParetoCritical
 
 end TwoParabolasCriticalSet
 
@@ -463,7 +484,8 @@ theorem mw3Problem_feasible_witness :
     rw [mw3Problem_ineqCon_zero, hf0, hf1, hl, mul_zero, Real.sin_zero]; norm_num
   have hc1 : mw3Problem.ineqCon 1 x = -3 / 20 := by
     rw [mw3Problem_ineqCon_one, hf0, hf1, hl, mul_zero, Real.sin_zero]; norm_num
-  refine ⟨hd, hf0, hf1, hl, hc0, hc1, fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩
+  refine ⟨hd, hf0, hf1, hl, hc0, hc1,
+    (mw3Problem.isFeasible_iff _).mpr ⟨fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩⟩
   fin_cases j
   · change mw3Problem.ineqCon 0 x ≤ 0; rw [hc0]; norm_num
   · change mw3Problem.ineqCon 1 x ≤ 0; rw [hc1]; norm_num
@@ -529,6 +551,7 @@ private lemma witnessA_bounds (k : ℕ) : 3 / 4 < witnessA k ∧ witnessA k < 1 
 
 private lemma witness_x_feasible (u : ℝ) (hu : 0 ≤ u) :
     twoParabolasProblem.IsFeasible (WithLp.toLp 2 ![2 + u, 0]) := by
+  rw [twoParabolasProblem.isFeasible_iff]
   refine ⟨fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩
   obtain rfl : j = 0 := Subsingleton.elim j 0
   simp only [twoParabolasProblem_ineqCon_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -541,18 +564,20 @@ private lemma witness_maxScalar_eq (u : ℝ) :
   · simpa using le_maxScalar twoParabolasProblem.obj (WithLp.toLp 2 ![2 + u, 0]) 0
 
 private lemma witness_prob_maxScalar_eq (u : ℝ) :
-    twoParabolasProblem.maxScalar (WithLp.toLp 2 ![2 + u, 0]) = u ^ 2 + 1 :=
-  witness_maxScalar_eq u
+    twoParabolasProblem.maxScalar (WithLp.toLp 2 ![2 + u, 0]) = u ^ 2 + 1 := by
+  rw [twoParabolasProblem.maxScalar_def, ← maxScalar_def]
+  exact witness_maxScalar_eq u
 
 private lemma witness_normalStep_zero (u : ℝ) (hu : 0 ≤ u) :
     IsNormalStep twoParabolasProblem.eqCon twoParabolasProblem.ineqCon
       (WithLp.toLp 2 ![2 + u, 0]) 0 := by
+  rw [isNormalStep_iff]
   refine ⟨?_, fun v _ ↦ by simp⟩
   rw [add_mem_approxLinearizedFeasibleSet_iff]
   refine ⟨fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩
   obtain rfl : j = 0 := Subsingleton.elim j 0
   rw [inner_zero_right, add_zero]
-  exact (witness_x_feasible u hu).2 0
+  exact ((twoParabolasProblem.isFeasible_iff _).mp (witness_x_feasible u hu)).2 0
 
 private lemma witness_tangential_and_critVal (k : ℕ) :
     let xk : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2 + witnessR k, 0]
@@ -654,7 +679,8 @@ private lemma witness_tangential_and_critVal (k : ℕ) :
     linarith
   have hcrit_eq : critVal twoParabolasProblem.obj (xk + 0) Lk (normTwoSeminorm 2) =
       2 * witnessR k * witnessA k := le_antisymm hcrit_le hcrit_ge
-  exact ⟨⟨hdk_mem, hdk_norm, by rw [hsup_dk, neg_neg, hcrit_eq]⟩, hcrit_eq⟩
+  exact ⟨(isTangentialMinimizer_iff ..).mpr ⟨hdk_mem, hdk_norm, by rw [hsup_dk, neg_neg, hcrit_eq]⟩,
+    hcrit_eq⟩
 
 private lemma witness_trial_eq_succ (k : ℕ) :
     (WithLp.toLp 2 ![2 + witnessR k, 0] : EuclideanSpace ℝ (Fin 2)) +
@@ -672,8 +698,9 @@ private lemma witness_infeasibility_zero (k : ℕ) :
     (witness_x_feasible (witnessR k) (witnessR_pos k).le)
 
 private lemma witness_modCrit_eq (k : ℕ) :
-    modCrit (2 * witnessR k * witnessA k) = 2 * witnessR k * witnessA k :=
-  min_eq_right (by nlinarith [witnessR_pos k, witnessR_le_quarter k, (witnessA_bounds k).2])
+    modCrit (2 * witnessR k * witnessA k) = 2 * witnessR k * witnessA k := by
+  rw [modCrit_apply]
+  exact min_eq_right (by nlinarith [witnessR_pos k, witnessR_le_quarter k, (witnessA_bounds k).2])
 
 /-- Concrete non-degenerate `TrustRegionFilterRun` on `twoParabolasProblem` with iterates
 `x_k = (2 + 2^{-(k+2)}, 0)` converging strictly to the Pareto-optimal KKT point `(2, 0)`. -/
@@ -775,8 +802,10 @@ noncomputable def witnessRun :
         twoParabolasProblem.maxScalar (WithLp.toLp 2 ![2 + witnessR (k + 1), 0])) /
         (maxScalar twoParabolasProblem.obj (WithLp.toLp 2 ![2 + witnessR k, 0]) -
           maxScalar twoParabolasProblem.obj (WithLp.toLp 2 ![2 + witnessR (k + 1), 0])) = 1 := by
-      change (maxScalar twoParabolasProblem.obj _ - maxScalar twoParabolasProblem.obj _) / _ = 1
-      rw [hdec_eq]; exact div_self (by positivity)
+      rw [witness_prob_maxScalar_eq, witness_prob_maxScalar_eq, witness_maxScalar_eq,
+        witness_maxScalar_eq, witnessR_succ]
+      have hpos : (witnessR k ^ 2 + 1) - ((witnessR k / 2) ^ 2 + 1) ≠ 0 := by nlinarith
+      exact div_self hpos
     refine ⟨rfl, ?_, fun hk ↦ False.elim hk, fun _ ↦ rfl, fun hlt ↦ ?_, fun _ ↦ ?_⟩
     · simp only [Set.mem_empty_iff_false, false_iff, not_lt, hdec_eq, witness_infeasibility_zero k]
       rw [show witnessConstants.ψ = 2 by rfl, Real.zero_rpow two_ne_zero, mul_zero]; positivity
@@ -789,19 +818,34 @@ private lemma contDiffOn_twoParabolas_obj (l : Fin 2) :
   let p0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 2)) := EuclideanSpace.proj (𝕜 := ℝ) 0
   let p1 : StrongDual ℝ (EuclideanSpace ℝ (Fin 2)) := EuclideanSpace.proj (𝕜 := ℝ) 1
   fin_cases l
-  · exact ((((p0.contDiff.sub contDiff_const).pow 2).add
-      ((p1.contDiff.sub contDiff_const).pow 2)).contDiffOn)
-  · exact ((((p0.contDiff.sub contDiff_const).pow 2).add
-      ((p1.contDiff.add contDiff_const).pow 2)).contDiffOn)
+  · change ContDiffOn ℝ 2 (twoParabolasProblem.obj 0) Set.univ
+    have heq : twoParabolasProblem.obj 0 =
+        fun x : EuclideanSpace ℝ (Fin 2) ↦ (p0 x - 2) ^ 2 + (p1 x - 1) ^ 2 :=
+      funext twoParabolasProblem_obj_zero
+    rw [heq]
+    exact (((p0.contDiff.sub contDiff_const).pow 2).add
+      ((p1.contDiff.sub contDiff_const).pow 2)).contDiffOn
+  · change ContDiffOn ℝ 2 (twoParabolasProblem.obj 1) Set.univ
+    have heq : twoParabolasProblem.obj 1 =
+        fun x : EuclideanSpace ℝ (Fin 2) ↦ (p0 x - 2) ^ 2 + (p1 x + 1) ^ 2 :=
+      funext twoParabolasProblem_obj_one
+    rw [heq]
+    exact (((p0.contDiff.sub contDiff_const).pow 2).add
+      ((p1.contDiff.add contDiff_const).pow 2)).contDiffOn
 
 private lemma contDiffOn_twoParabolas_ineq :
     ContDiffOn ℝ 2 (twoParabolasProblem.ineqCon 0) Set.univ := by
   let p0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 2)) := EuclideanSpace.proj (𝕜 := ℝ) 0
   let p1 : StrongDual ℝ (EuclideanSpace ℝ (Fin 2)) := EuclideanSpace.proj (𝕜 := ℝ) 1
-  exact (((contDiff_const.sub (p0.contDiff.pow 2)).sub (p1.contDiff.pow 2)).contDiffOn)
+  have heq : twoParabolasProblem.ineqCon 0 =
+      fun x : EuclideanSpace ℝ (Fin 2) ↦ 1 - p0 x ^ 2 - p1 x ^ 2 :=
+    funext twoParabolasProblem_ineqCon_zero
+  rw [heq]
+  exact ((contDiff_const.sub (p0.contDiff.pow 2)).sub (p1.contDiff.pow 2)).contDiffOn
 
 private lemma isSmoothLipGradOn_twoParabolas_obj (S : Set (EuclideanSpace ℝ (Fin 2))) (l : Fin 2) :
     IsSmoothLipGradOn (twoParabolasProblem.obj l) S 2 := by
+  rw [isSmoothLipGradOn_def]
   refine ⟨by norm_num, Set.univ, isOpen_univ, Set.subset_univ S, contDiffOn_twoParabolas_obj l,
     LipschitzOnWith.of_dist_le_mul fun x _ y _ ↦ ?_⟩
   have hdiff : gradient (twoParabolasProblem.obj l) x - gradient (twoParabolasProblem.obj l) y =
@@ -814,6 +858,7 @@ private lemma isSmoothLipGradOn_twoParabolas_obj (S : Set (EuclideanSpace ℝ (F
 
 private lemma isSmoothLipGradOn_twoParabolas_ineq (S : Set (EuclideanSpace ℝ (Fin 2))) :
     IsSmoothLipGradOn (twoParabolasProblem.ineqCon 0) S 2 := by
+  rw [isSmoothLipGradOn_def]
   refine ⟨by norm_num, Set.univ, isOpen_univ, Set.subset_univ S, contDiffOn_twoParabolas_ineq,
     LipschitzOnWith.of_dist_le_mul fun x _ y _ ↦ ?_⟩
   have hdiff : gradient (twoParabolasProblem.ineqCon 0) x -
@@ -826,6 +871,7 @@ private lemma isFullyLinearOn_exact_of_smooth {φ : EuclideanSpace ℝ (Fin 2) �
     (S : Set (EuclideanSpace ℝ (Fin 2))) (hφ_univ : IsSmoothLipGradOn φ Set.univ 2)
     (x : EuclideanSpace ℝ (Fin 2)) {Δ : ℝ} (hΔ : 0 < Δ) :
     IsFullyLinearOn φ φ S x Δ (normTwoSeminorm 2) 4 4 2 := by
+  rw [isFullyLinearOn_def]
   refine ⟨by norm_num, by norm_num, by norm_num,
     fun z ↦ hφ_univ.differentiableAt (Set.mem_univ z),
     lipschitzOnWith_univ.mp hφ_univ.lipschitzOnWith, fun ξ _ ↦ ?_⟩
@@ -879,20 +925,26 @@ theorem witnessRun_all_assumptions :
       _ ≤ ‖y - witnessRun.xSeq k‖ + ‖witnessRun.xSeq k - xBar‖ := norm_add_le _ _
       _ ≤ 1 := by linarith
   have hsmoothK : IsProblemSmoothOn twoParabolasProblem.obj twoParabolasProblem.ineqCon
-      twoParabolasProblem.eqCon Kset 2 2 2 :=
-    ⟨⟨by norm_num, isSmoothLipGradOn_twoParabolas_obj Kset⟩,
+      twoParabolasProblem.eqCon Kset 2 2 2 := by
+    rw [isProblemSmoothOn_def, isSmoothLipGradFamilyOn_def, isSmoothLipGradFamilyOn_def,
+      isSmoothLipGradFamilyOn_def]
+    exact ⟨⟨by norm_num, isSmoothLipGradOn_twoParabolas_obj Kset⟩,
       ⟨by norm_num, fun j ↦ by
         obtain rfl : j = 0 := Subsingleton.elim j 0
         exact isSmoothLipGradOn_twoParabolas_ineq Kset⟩,
       ⟨by norm_num, fun i ↦ Fin.elim0 i⟩⟩
   have hCBS : AssClosedBoundedSmooth twoParabolasProblem witnessRun.covering 2 2 2 :=
     (assClosedBoundedSmooth_iff ..).mpr ⟨Kset, isCompact_closedBall xBar 1, hcov_sub, hsmoothK⟩
-  have hnorms : IsUniformlyEquivNorms 1 witnessRun.νTr witnessRun.νProb :=
-    ⟨le_rfl, fun _ ↦ ⟨isEquivNorm_normTwoSeminorm 2, isEquivNorm_normTwoSeminorm 2⟩⟩
-  have henl : IsEnlargedConstants 1 2 2 4 4 := ⟨by norm_num, by norm_num⟩
+  have hnorms : IsUniformlyEquivNorms 1 witnessRun.νTr witnessRun.νProb := by
+    rw [isUniformlyEquivNorms_def]
+    exact ⟨le_rfl, fun _ ↦ ⟨isEquivNorm_normTwoSeminorm 2, isEquivNorm_normTwoSeminorm 2⟩⟩
+  have henl : IsEnlargedConstants 1 2 2 4 4 :=
+    (isEnlargedConstants_def ..).mpr ⟨by norm_num, by norm_num⟩
   have hmodels : IsFullyLinearProblemModels twoParabolasProblem.obj twoParabolasProblem.ineqCon
       twoParabolasProblem.eqCon witnessRun.mf witnessRun.mg witnessRun.mh witnessRun.covering
       witnessRun.xSeq witnessRun.ΔSeq witnessRun.νTr 1 2 2 2 4 4 2 4 4 2 4 4 2 := by
+    rw [isFullyLinearProblemModels_def]
+    simp only [isFullyLinearVecOn_def, isInterpolatingVecAt_def]
     refine ⟨henl, henl, henl, fun k ↦ ⟨?_, ?_, ?_, fun _ ↦ rfl, fun _ ↦ rfl, fun i ↦ Fin.elim0 i⟩⟩
     · exact ⟨by norm_num, by norm_num, by norm_num, fun l ↦
         isFullyLinearOn_exact_of_smooth witnessRun.covering
@@ -955,7 +1007,8 @@ theorem witnessRun_all_assumptions :
       (approxLinearizedFeasibleSet (witnessRun.mh k) (witnessRun.mg k) (witnessRun.xSeq k))
       (normTwoSeminorm 2)) atTop (𝓝 0) := by
     refine squeeze_zero (fun k ↦ critVal_nonneg
-      (witnessRun.hnonrestore_normal k (Set.notMem_empty k)).1.mem _) (fun k ↦ ?_)
+      (witnessRun.hnonrestore_normal k (Set.notMem_empty k)).1.mem
+      (isEquivNorm_normTwoSeminorm 2)) (fun k ↦ ?_)
       (by simpa using hΔ_lim.const_mul (2 : ℝ))
     dsimp only [witnessRun]
     rw [(witness_tangential_and_critVal k).2]
@@ -971,6 +1024,7 @@ theorem witnessRun_all_assumptions :
     rw [hχ_eq]; exact (tendsto_modCrit_zero_iff _).mp hω_lim
   have hkkt_recovered : twoParabolasProblem.IsMultiobjectiveKKT xBar := by
     obtain ⟨hfeas, hmfcq, -, -, -⟩ := twoParabolasProblem_x20_properties
+    have hmodelsk := fun k ↦ (((isFullyLinearProblemModels_def ..).mp hmodels).2.2.2 k)
     refine kkt_of_inexact_quasiStationary_limit
       ⟨Set.univ, isOpen_univ, Set.mem_univ xBar, contDiffOn_twoParabolas_obj,
         fun i ↦ Fin.elim0 i,
@@ -978,9 +1032,9 @@ theorem witnessRun_all_assumptions :
       witnessRun.iterate_mem_covering
       (fun k ↦ ⟨by simpa [witnessRun] using (witnessR_pos k).le,
         by simpa [witnessRun] using witnessRun.iterate_mem_covering k⟩)
-      (fun k ↦ (hmodels.2.2.2 k).1)
-      (fun k ↦ (hmodels.2.2.2 k).2.1)
-      (fun k ↦ (hmodels.2.2.2 k).2.2.1)
+      (fun k ↦ (hmodelsk k).1)
+      (fun k ↦ (hmodelsk k).2.1)
+      (fun k ↦ (hmodelsk k).2.2.1)
       (fun k ↦ (witnessRun.hnonrestore_normal k (Set.notMem_empty k)).1.mem)
       hx_lim tendsto_const_nhds hΔ_lim hfeas hω_lim hmfcq
   exact ⟨hCBS, hnorms, hmodels, hhess, hnormBdd, hsd, hne, hx_lim, hΔ_lim, hχ_lim, hkkt_recovered⟩
@@ -1019,7 +1073,8 @@ theorem witnessInfiniteCrit_properties :
     (∀ j, witnessInfiniteCrit.chi j = 0) ∧
       Tendsto witnessInfiniteCrit.δ atTop (𝓝 0) ∧
       Tendsto witnessInfiniteCrit.chi atTop (𝓝 0) := by
-  refine ⟨fun j ↦ ?_, witnessInfiniteCrit.tendsto_δ_zero, witnessInfiniteCrit.tendsto_chi_zero⟩
+  refine ⟨fun j ↦ ?_, witnessInfiniteCrit.tendsto_δ_zero,
+    witnessInfiniteCrit.tendsto_chi_zero (isEquivNorm_normTwoSeminorm 2)⟩
   obtain ⟨_, _, hkkt, _, _⟩ := twoParabolasProblem_x20_properties
   rw [witnessInfiniteCrit.chi_def]
   dsimp [witnessInfiniteCrit]
@@ -1069,8 +1124,10 @@ theorem witnessInfiniteCrit_quasiStationary_and_kkt :
   let xBar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2, 0]
   let S : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall xBar 1
   have hsmoothS : IsProblemSmoothOn twoParabolasProblem.obj twoParabolasProblem.ineqCon
-      twoParabolasProblem.eqCon S 2 2 2 :=
-    ⟨⟨by norm_num, isSmoothLipGradOn_twoParabolas_obj S⟩,
+      twoParabolasProblem.eqCon S 2 2 2 := by
+    rw [isProblemSmoothOn_def, isSmoothLipGradFamilyOn_def, isSmoothLipGradFamilyOn_def,
+      isSmoothLipGradFamilyOn_def]
+    exact ⟨⟨by norm_num, isSmoothLipGradOn_twoParabolas_obj S⟩,
       ⟨by norm_num, fun j ↦ by
         obtain rfl : j = 0 := Subsingleton.elim j 0
         exact isSmoothLipGradOn_twoParabolas_ineq S⟩,
@@ -1083,28 +1140,83 @@ theorem witnessInfiniteCrit_quasiStationary_and_kkt :
     rw [Metric.mem_closedBall, dist_eq_norm]
     exact hy.trans (by norm_num)
   have hfl_f : ∀ j : ℕ, IsFullyLinearVecOn twoParabolasProblem.obj (witnessInfiniteCrit.mf j) S
-      xBar (witnessInfiniteCrit.δ j) (normTwoSeminorm 2) 4 4 2 := fun j ↦
-    ⟨by norm_num, by norm_num, by norm_num, fun l ↦
+      xBar (witnessInfiniteCrit.δ j) (normTwoSeminorm 2) 4 4 2 := fun j ↦ by
+    rw [isFullyLinearVecOn_def]
+    exact ⟨by norm_num, by norm_num, by norm_num, fun l ↦
       isFullyLinearOn_exact_of_smooth S (isSmoothLipGradOn_twoParabolas_obj Set.univ l) xBar
         (witnessInfiniteCrit.δ_pos j)⟩
   have hfl_g : ∀ j : ℕ, IsFullyLinearVecOn twoParabolasProblem.ineqCon
       (witnessInfiniteCrit.mg j) S xBar (witnessInfiniteCrit.δ j) (normTwoSeminorm 2) 4 4 2 :=
-    fun j ↦ ⟨by norm_num, by norm_num, by norm_num, fun l ↦ by
-      obtain rfl : l = 0 := Subsingleton.elim l 0
-      exact isFullyLinearOn_exact_of_smooth S (isSmoothLipGradOn_twoParabolas_ineq Set.univ) xBar
-        (witnessInfiniteCrit.δ_pos j)⟩
+    fun j ↦ by
+      rw [isFullyLinearVecOn_def]
+      refine ⟨by norm_num, by norm_num, by norm_num, fun l ↦ by
+        obtain rfl : l = 0 := Subsingleton.elim l 0
+        exact isFullyLinearOn_exact_of_smooth S (isSmoothLipGradOn_twoParabolas_ineq Set.univ) xBar
+          (witnessInfiniteCrit.δ_pos j)⟩
   have hfl_h : ∀ j : ℕ, IsFullyLinearVecOn twoParabolasProblem.eqCon
       (witnessInfiniteCrit.mh j) S xBar (witnessInfiniteCrit.δ j) (normTwoSeminorm 2) 4 4 2 :=
-    fun _ ↦ ⟨by norm_num, by norm_num, by norm_num, fun i ↦ Fin.elim0 i⟩
+    fun _ ↦ (isFullyLinearVecOn_def ..).mpr
+      ⟨by norm_num, by norm_num, by norm_num, fun i ↦ Fin.elim0 i⟩
   obtain ⟨hfeas, hθ0, hδ, hχ, hkkt⟩ := quasiStationary_of_successful_restoration
     (c := 1) (Lf := 2) (Lg := 2) (Lh := 2)
     (ef := 4) (edotF := 4) (LhatF := 2) (eg := 4) (edotG := 4) (LhatG := 2)
     (eh := 4) (edotH := 4) (LhatH := 2) (H := 2) hCBS
     (.inl ⟨xBar, 1 / 4, normTwoSeminorm 2, normTwoSeminorm 2, witnessInfiniteCrit⟩)
     ⟨hball, isEquivNorm_normTwoSeminorm 2, isEquivNorm_normTwoSeminorm 2,
-      hfl_f, hfl_g, hfl_h, fun _ _ ↦ rfl, fun _ i ↦ Fin.elim0 i⟩
+      hfl_f, hfl_g, hfl_h,
+      fun _ ↦ (isInterpolatingVecAt_def ..).mpr fun _ ↦ rfl,
+      fun _ ↦ (isInterpolatingVecAt_def ..).mpr fun i ↦ Fin.elim0 i⟩
   obtain ⟨_, hmfcq, -, -, -⟩ := twoParabolasProblem_x20_properties
   exact ⟨hfeas, hθ0, hkkt hmfcq, hδ, hχ⟩
+
+/-- Concrete non-vacuity instantiation of literal Lemma 21
+(`kkt_of_algorithmic_quasiStationary_limit`) and `tendsto_normalStep_zero_of_hasMFCQ` on the
+non-degenerate `witnessRun` sequence `x_k = (2 + 2^{-(k+2)}, 0) → (2, 0)`. -/
+theorem witnessRun_algorithmic_kkt :
+    twoParabolasProblem.IsMultiobjectiveKKT (WithLp.toLp 2 ![2, 0]) := by
+  let xBar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2, 0]
+  obtain ⟨_, _, hmodels, _, _, _, _, hx_lim, hΔ_lim, hχ_lim, _⟩ := witnessRun_all_assumptions
+  obtain ⟨hfeas, hmfcq, -, -, -⟩ := twoParabolasProblem_x20_properties
+  have hCf : ∀ l : Fin 2, ContDiff ℝ 2 (twoParabolasProblem.obj l) :=
+    fun l ↦ contDiffOn_univ.mp (contDiffOn_twoParabolas_obj l)
+  have hCh : ∀ i : Fin 0, ContDiff ℝ 2 (twoParabolasProblem.eqCon i) := fun i ↦ Fin.elim0 i
+  have hCg : ∀ j : Fin 1, ContDiff ℝ 2 (twoParabolasProblem.ineqCon j) := fun j ↦ by
+    obtain rfl : j = 0 := Subsingleton.elim j 0
+    exact contDiffOn_univ.mp contDiffOn_twoParabolas_ineq
+  have hmodelsk := fun k ↦ (((isFullyLinearProblemModels_def ..).mp hmodels).2.2.2 k)
+  have hω_lim : Tendsto (fun k ↦ critVal twoParabolasProblem.obj
+      (witnessRun.xSeq k + witnessRun.nSeq k)
+      (approxLinearizedFeasibleSet (witnessRun.mh k) (witnessRun.mg k) (witnessRun.xSeq k))
+      (normTwoSeminorm 2)) atTop (𝓝 0) := by
+    have hχ_eq : witnessRun.χ = fun k ↦ modCrit (critVal twoParabolasProblem.obj
+        (witnessRun.xSeq k + witnessRun.nSeq k)
+        (approxLinearizedFeasibleSet (witnessRun.mh k) (witnessRun.mg k) (witnessRun.xSeq k))
+        (normTwoSeminorm 2)) := by
+      ext k
+      rw [witnessRun.χ_def, witnessRun.ω_def, witnessRun.xN_def, witnessRun.linFeas_def]
+      rfl
+    exact (tendsto_modCrit_zero_iff _).mpr (hχ_eq ▸ hχ_lim)
+  have hcrit_inf : Tendsto (fun k ↦ critVal twoParabolasProblem.obj
+      (witnessRun.xSeq k + witnessRun.nSeq k)
+      (approxLinearizedFeasibleSet (witnessRun.mh k) (witnessRun.mg k) (witnessRun.xSeq k))
+      (normInfSeminorm 2)) atTop (𝓝 0) := by
+    have hsqrt_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+    refine squeeze_zero (fun k ↦ critVal_nonneg
+        (witnessRun.hnonrestore_normal k (Set.notMem_empty k)).1.mem
+        (isEquivNorm_normInfSeminorm 2)) (fun k ↦ ?_)
+      (by simpa using hω_lim.const_mul (Real.sqrt 2))
+    have h1 := (critVal_equiv_normTwo_sharp (mf := twoParabolasProblem.obj)
+      (witnessRun.hnonrestore_normal k (Set.notMem_empty k)).1.mem
+      (convex_approxLinearizedFeasibleSet (witnessRun.mh k) (witnessRun.mg k)
+        (witnessRun.xSeq k))
+      (by simpa using isEquivNorm_normInfSeminorm (n := 2))).1
+    rwa [one_div, inv_mul_le_iff₀ hsqrt_pos] at h1
+  exact kkt_of_algorithmic_quasiStationary_limit hCf hCh hCg
+    witnessRun.iterate_mem_covering (fun k ↦ (witnessRun.hΔ_pos k).le)
+    (fun k ↦ (hmodelsk k).2.1) (fun k ↦ (hmodelsk k).2.2.1)
+    (fun k ↦ (hmodelsk k).2.2.2.2.1) (fun k ↦ (hmodelsk k).2.2.2.2.2)
+    (fun k ↦ (witnessRun.hnonrestore_normal k (Set.notMem_empty k)).1)
+    hx_lim hΔ_lim hfeas hcrit_inf hmfcq
 
 end IntendedDomainWitnesses
 

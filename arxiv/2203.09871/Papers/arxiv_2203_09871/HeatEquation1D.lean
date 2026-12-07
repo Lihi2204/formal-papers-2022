@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Spectral realization of the 1D Neumann boundary-controlled, Dirichlet boundary-observed heat
 equation on $\Omega = (a, b)$ (`a < b`) in Section 5 (`lines 763–771, 799–800`) of Paunonen and
-Humaloja (2022) (`arXiv:2203.09871v1`):
+Humaloja (2022) (`arXiv:2203.09871v2`):
 
 - Orthonormal Neumann cosine eigenfunctions $\phi_k$ on $(a, b)$, boundary evaluations at
   $\{a, b\}$, homogeneous Neumann boundary conditions $\phi_k'(a) = \phi_k'(b) = 0$, and
@@ -45,16 +45,21 @@ Humaloja (2022) (`arXiv:2203.09871v1`):
 
 ## Source correspondence
 
-Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
+Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v2`):
 - Section 5 (`lines 763–771, 799–800`): 1D Neumann boundary-controlled heat equation on
-  $\Omega = (a, b)$, instability from $\lambda_0 = 0$, and regular linear system realization.
+  $\Omega = (a, b)$, instability from $\lambda_0 = 0$, and spectral regular linear system
+  realization on `HeatState1D = ℓ²(ℕ; ℂ)`. The explicit unitary Fourier–cosine equivalence
+  `heatSpectralEquiv1D : HeatL2Space1D a b ≃ₗᵢ[ℂ] HeatState1D` and lifted physical
+  $L^2(a, b; \mathbb{C})$ system/theorems (`heatPlant1DL2`,
+  `heatObserverBasedController1D_L2_main`) live in `FourierCosine1D.lean` and
+  `HeatEquation.lean`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,9 +73,18 @@ namespace Papers.arxiv_2203_09871
 /-- $k$-th orthonormal Neumann eigenfunction on $(a, b)$ (`a < b`):
 $\phi_0(\xi) = (b - a)^{-1/2}$ and
 $\phi_k(\xi) = \sqrt{2/(b - a)} \cos(k\pi(\xi - a)/(b - a))$ for $k \ge 1$. -/
-def neumannEigenfunction (a b : ℝ) (k : ℕ) (ξ : ℝ) : ℝ :=
+@[expose] def neumannEigenfunction (a b : ℝ) (k : ℕ) (ξ : ℝ) : ℝ :=
   if k = 0 then (Real.sqrt (b - a))⁻¹
   else Real.sqrt (2 / (b - a)) * Real.cos ((k : ℝ) * Real.pi * (ξ - a) / (b - a))
+
+theorem neumannEigenfunction_zero (a b ξ : ℝ) :
+    neumannEigenfunction a b 0 ξ = (Real.sqrt (b - a))⁻¹ := by
+  unfold neumannEigenfunction; rfl
+
+theorem neumannEigenfunction_ne_zero (a b : ℝ) {k : ℕ} (hk : k ≠ 0) (ξ : ℝ) :
+    neumannEigenfunction a b k ξ =
+      Real.sqrt (2 / (b - a)) * Real.cos ((k : ℝ) * Real.pi * (ξ - a) / (b - a)) := by
+  unfold neumannEigenfunction; simp [hk]
 
 /-- $k$-th Neumann Laplacian eigenvalue $\lambda_k = -(k\pi/(b - a))^2$ on $(a, b)$. -/
 def neumannEigenvalue (a b : ℝ) (k : ℕ) : ℝ := -((k : ℝ) * Real.pi / (b - a)) ^ 2
@@ -79,7 +93,8 @@ def neumannEigenvalue (a b : ℝ) (k : ℕ) : ℝ := -((k : ℝ) * Real.pi / (b 
 def neumannMultiplier (a b : ℝ) (k : ℕ) : ℝ≥0 := ⟨((k : ℝ) * Real.pi / (b - a)) ^ 2, sq_nonneg _⟩
 
 @[simp] theorem neumannMultiplier_coe (a b : ℝ) (k : ℕ) :
-    (neumannMultiplier a b k : ℝ) = ((k : ℝ) * Real.pi / (b - a)) ^ 2 := rfl
+    (neumannMultiplier a b k : ℝ) = ((k : ℝ) * Real.pi / (b - a)) ^ 2 := by
+  unfold neumannMultiplier; rfl
 
 @[simp] theorem neumannMultiplier_zero (a b : ℝ) : neumannMultiplier a b 0 = 0 := by ext; simp
 
@@ -154,12 +169,13 @@ theorem hasDerivAt_deriv_neumannEigenfunction (a b : ℝ) (k : ℕ) (ξ : ℝ) :
 /-! ### 2. 1D Neumann Heat Semigroup, Generator, and Instability at $\lambda_0 = 0$ -/
 
 /-- The 1D Neumann heat $C_0$-semigroup $T(t)$ on $X = \ell^2(\mathbb{N}; \mathbb{C})$. -/
-def heatSemigroup1D (a b : ℝ) : TauCeti.Semigroups.StronglyContinuousSemigroup HeatState1D :=
+@[expose] def heatSemigroup1D (a b : ℝ) :
+    TauCeti.Semigroups.StronglyContinuousSemigroup HeatState1D :=
   lpDiagSemigroup (neumannMultiplier a b)
 
 /-- The 1D Neumann Laplacian generator $A = \partial_\xi^2$ on
 $X = \ell^2(\mathbb{N}; \mathbb{C})$. -/
-def heatGenerator1D (a b : ℝ) : HeatState1D →ₗ.[ℂ] HeatState1D :=
+@[expose] def heatGenerator1D (a b : ℝ) : HeatState1D →ₗ.[ℂ] HeatState1D :=
   lpDiagGenerator (neumannMultiplier a b)
 
 theorem heatSemigroup1D_isComplexLinear (a b : ℝ) : (heatSemigroup1D a b).IsComplexLinear :=
@@ -194,7 +210,7 @@ theorem heatGenerator1D_mem_domain_iff (a b : ℝ) (x : HeatState1D) :
 
 @[simp] theorem heatGenerator1D_apply (a b : ℝ) (x : (heatGenerator1D a b).domain) (k : ℕ) :
     heatGenerator1D a b x k = -(neumannMultiplier a b k : ℂ) * (x : HeatState1D) k :=
-  rfl
+  lpDiagGenerator_apply (neumannMultiplier a b) x k
 
 /-! ### 3. Boundary Neumann Control, Dirichlet Observation, and Regular Linear System -/
 
@@ -216,7 +232,8 @@ def neumannControlWeight (a b ba bb : ℝ) (k : ℕ) : ℝ :=
 
 theorem neumannControlWeight_def (a b ba bb : ℝ) (k : ℕ) :
     neumannControlWeight a b ba bb k =
-      ba * neumannEigenfunction a b k a + bb * neumannEigenfunction a b k b := rfl
+      ba * neumannEigenfunction a b k a + bb * neumannEigenfunction a b k b := by
+  unfold neumannControlWeight; rfl
 
 /-- Boundary Dirichlet observation weight $\gamma_k = c_a \phi_k(a) + c_b \phi_k(b)$
 (`line 766`). -/
@@ -225,7 +242,8 @@ def dirichletObsWeight (a b ca cb : ℝ) (k : ℕ) : ℝ :=
 
 theorem dirichletObsWeight_def (a b ca cb : ℝ) (k : ℕ) :
     dirichletObsWeight a b ca cb k =
-      ca * neumannEigenfunction a b k a + cb * neumannEigenfunction a b k b := rfl
+      ca * neumannEigenfunction a b k a + cb * neumannEigenfunction a b k b := by
+  unfold dirichletObsWeight; rfl
 
 theorem neumannControlWeight_zero {a b : ℝ} (hab : a < b) (ba bb : ℝ) :
     neumannControlWeight a b ba bb 0 = (ba + bb) * (Real.sqrt (b - a))⁻¹ := by
@@ -360,7 +378,7 @@ theorem summable_ite_zero_weight_mul_neumann_inv {a b : ℝ} (hab : a < b)
 /-- Boundary Dirichlet observation $\Lambda$-extension
 $C_\Lambda : D(C_\Lambda) \subset X \to \mathbb{C}^1$ on
 $D(C_\Lambda) = \{x \in \ell^2(\mathbb{N}; \mathbb{C}) \mid \text{Summable } x\}$. -/
-def heatObsLambda1D (a b : ℝ) (hab : a < b) (ca cb : ℝ) :
+@[expose] def heatObsLambda1D (a b : ℝ) (hab : a < b) (ca cb : ℝ) :
     HeatState1D →ₗ.[ℂ] EuclideanSpace ℂ (Fin 1) :=
   lpWeightObsLambda (dirichletObsWeight a b ca cb) (abs_dirichletObsWeight_le hab ca cb)
 
@@ -368,7 +386,7 @@ def heatObsLambda1D (a b : ℝ) (hab : a < b) (ca cb : ℝ) :
     (x : (heatObsLambda1D a b hab ca cb).domain) :
     heatObsLambda1D a b hab ca cb x 0 =
       ∑' k : ℕ, (dirichletObsWeight a b ca cb k : ℂ) * (x : HeatState1D) k :=
-  mul_one _
+  lpWeightObsLambda_apply_zero _ _ x
 
 /-- Every real $r \ge 1$ lies in the resolvent set of `lpDiagGenerator m`. -/
 theorem mem_resolventSet_lpDiagGenerator_of_one_le (m : ℕ → ℝ≥0) {r : ℝ} (hr : 1 ≤ r) :
@@ -419,8 +437,10 @@ def heatControlAdj1D (a b : ℝ) (hab : a < b) (ba bb : ℝ) :
 @[simp] theorem heatControlAdj1D_apply_zero (a b : ℝ) (hab : a < b) (ba bb : ℝ)
     (phi : (heatGenerator1D a b).adjoint.domain) :
     heatControlAdj1D a b hab ba bb phi 0 =
-      ∑' k : ℕ, (neumannControlWeight a b ba bb k : ℂ) * (phi : HeatState1D) k :=
-  mul_one _
+      ∑' k : ℕ, (neumannControlWeight a b ba bb k : ℂ) * (phi : HeatState1D) k := by
+  change ((∑' k : ℕ, (neumannControlWeight a b ba bb k : ℂ) * (phi : HeatState1D) k) •
+    scalarOne) 0 = _
+  simp [scalarOne_apply]
 
 theorem neumann_resolvent_den_ne_zero {a b : ℝ} {lambda : ℂ}
     (hlambda : lambda ∈ LinearPMap.resolventSet (heatGenerator1D a b)) (k : ℕ) :
@@ -513,7 +533,7 @@ theorem heatWeakAdjoint_basis_coord {a b ba bb : ℝ} (hab : a < b)
 
 /-- Scalar admissible boundary channel for Neumann weight `(ba, bb)` and Dirichlet observation
 weight `(ca, cb)` on `(a, b)`. -/
-def heatBoundaryChannel1D (a b : ℝ) (hab : a < b) (ba bb ca cb : ℝ) :
+@[expose] def heatBoundaryChannel1D (a b : ℝ) (hab : a < b) (ba bb ca cb : ℝ) :
     AdmissibleControlOperator (heatSemigroup1D a b) (heatSemigroup1D_isComplexLinear a b)
       (heatObsLambda1D a b hab ca cb) (EuclideanSpace ℂ (Fin 1)) :=
   lpBoundaryChannel (neumannMultiplier a b) (pi_div_len_sq_pos hab)
@@ -1017,7 +1037,7 @@ def AdmissibleControlOperator.sumElim {X Y : Type*}
 
 /-- Constructive instantiation of the 1D Neumann heat equation on $(a, b)$ (`a < b`,
 `lines 763–771, 799–800`) as a `RegularLinearSystem` on $X = \ell^2(\mathbb{N}; \mathbb{C})$. -/
-def heatRegularSystem1D (a b : ℝ) (hab : a < b) (ba bb ca cb : ℝ) :
+@[expose] def heatRegularSystem1D (a b : ℝ) (hab : a < b) (ba bb ca cb : ℝ) :
     RegularLinearSystem HeatState1D (EuclideanSpace ℂ (Fin 1)) (EuclideanSpace ℂ (Fin 1)) where
   semigroup := heatSemigroup1D a b
   isComplexLinear := heatSemigroup1D_isComplexLinear a b
@@ -1089,7 +1109,12 @@ def heatRegularSystem1D (a b : ℝ) (hab : a < b) (ba bb ca cb : ℝ) :
     exact summable_of_mem_heatGenerator1D_domain hab hx
   feedthrough := 0
   controlChannel := heatBoundaryChannel1D a b hab ba bb ca cb
-  controlChannel_adj_eq := LinearMap.ext fun _ ↦ rfl
+  controlChannel_adj_eq := LinearMap.ext fun phi ↦ by
+    ext i; fin_cases i
+    change (heatBoundaryChannel1D a b hab ba bb ca cb).controlAdj phi 0 =
+      heatControlAdj1D a b hab ba bb _ 0
+    rw [heatControlAdj1D_apply_zero]
+    exact lpWeightControlAdj_apply_zero _ _ _ _ _ phi
   controlChannel_feedthrough_eq := rfl
   unforced_obs_l2 :=
     lpDiag_unforced_obs_l2 (neumannMultiplier a b) (pi_div_len_sq_pos hab)
@@ -1231,7 +1256,7 @@ def heatDistChannel1D (a b : ℝ) (hab : a < b) (ba bb ca cb : ℝ) {n_d0 n_d1 :
       heatBoundaryChannel1D a b hab (bd1a j) (bd1b j) ca cb)
 
 /-- Controlled 1D Neumann heat plant `(A, [B, B_d], C, [0, 0])` (`lines 763–770`). -/
-def heatPlant1D (a b : ℝ) (hab : a < b) (ba bb ca cb : ℝ) {n_d0 n_d1 : ℕ}
+@[expose] def heatPlant1D (a b : ℝ) (hab : a < b) (ba bb ca cb : ℝ) {n_d0 n_d1 : ℕ}
     (bd0 : EuclideanSpace ℂ (Fin n_d0) →L[ℂ] HeatState1D)
     (bd1a bd1b : Fin n_d1 → ℝ) :
     PlantWithDisturbance HeatState1D (EuclideanSpace ℂ (Fin 1))

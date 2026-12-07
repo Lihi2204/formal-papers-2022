@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Małgorzata Łazęcka, Bartosz Kołodziejek,
    Jan Mielniczuk, "Analysis of Conditional Randomisation and Permutation schemes with
-   application to conditional independence testing", arXiv:2210.01516 (v1),
+   application to conditional independence testing", arXiv:2210.01516 (v2),
    https://arxiv.org/abs/2210.01516. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ proportions along i.i.d. discrete triple sequences.
 
 ## Source correspondence
 
-In `arXiv.tex` (`arXiv:2210.01516v1`):
+In `arXiv.tex` (`arXiv:2210.01516v2`):
 * Section 2 `\label{prelims}` (lines 164–168): `sampleCountXYZ`, `empiricalProb`,
   `IsGoodSamplePath`, `ae_isGoodSamplePath_of_iid`.
 * Sections 3.1.2 and 3.2 (lines 205, 219, 315, 765–766): `sampleCountXZ`, `sampleCountYZ`,

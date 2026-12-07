@@ -1,5 +1,7 @@
 # On the Impacts of Phase Shifting Design and Eavesdropping Uncertainty on Secrecy Metrics of RIS-aided Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, probability distributions, special-function
 identities, propositions, analytical secrecy properties, and formal statement-discrepancy proofs in
 `arXiv:2202.05979v1`.
@@ -13,8 +15,7 @@ identities, propositions, analytical secrecy properties, and formal statement-di
 > and the corresponding Appendix B termwise integral diverges (is non-integrable on $(0, \infty)$).
 > Under the canonical `Real.meijerG` convention, the $k > L$ summands vanish identically, reducing
 > the series to a polynomial of degree $L$ in $W = 2^{R_t} - 1$ that diverges as $R_t \to \infty$.
-> See **Refuted Key Results**, **Statement Discrepancies and Mathematical Notes** below, and
-> `## Formalization Notes`.
+> See **Statement Discrepancies and Mathematical Notes** below and `## Formalization Notes`.
 
 ## Formalization Notes
 
@@ -39,9 +40,14 @@ identities, propositions, analytical secrecy properties, and formal statement-di
    as $R_t \to \infty$, disagreeing with the $[0, 1]$-valued integral `sopIntegral` for every
    positive channel (`Papers.arxiv_2202_05979.exists_sopCoherentSeries_ne_sopIntegral`,
    instantiated in `Papers.arxiv_2202_05979.sectionIV_exists_sopCoherentSeries_ne_sopIntegral`
-   with non-vacuity witness `Papers.arxiv_2202_05979.sectionIVChannel_positive_witness`). At
+   on `Papers.arxiv_2202_05979.sectionIVChannel` with non-vacuity witness
+   `Papers.arxiv_2202_05979.sectionIVChannel_positive_witness`). At
    $W = 0$, the $k = 0$ term coincides with `sopLowerCoherent`
    (`Papers.arxiv_2202_05979.sopCoherentSeries_zero_eq_sopLowerCoherent`).
+   All remaining analytical results (Proposition 3 Eqs. (13)–(14), Proposition 4 Eqs. (15)–(17),
+   and all Section IV analytical asymptotics) are independent of Eq. (12) and are formalized in
+   full (Figures 1–2 in Section II and Figures 3–7 in Section IV report empirical Monte-Carlo
+   simulation plots).
 2. **Chain-rule scaling factor $\frac{1}{4\bar{\gamma}_B}$ in Section II.B, Eq. (3)
    (`PLS_RIS_uncertainty.tex:96-102`, `arXiv:2202.05979v1`):**
    On the second line of Eq. (3), converting the Bessel-$K$ density $f_B^C(\gamma)$ to
@@ -98,7 +104,7 @@ and Eavesdropping Uncertainty on Secrecy Metrics of RIS-aided Systems"*, `arXiv:
 
 ---
 
-### 1. [Refuted Key Result] Polynomial Truncation and Divergence of the Coherent SOP Series in Eq. (12)
+### 1. Polynomial Truncation and Divergence of the Coherent SOP Series in Eq. (12)
 
 * **Location**: Section III.A, Proposition 3, Eq. (12) (`PLS_RIS_uncertainty.tex:185`,
   `arXiv:2202.05979v1`).
@@ -236,27 +242,6 @@ and Eavesdropping Uncertainty on Secrecy Metrics of RIS-aided Systems"*, `arXiv:
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 * **Disclaimer of Warranties**: The original work is provided "as-is" and "as-available" without warranties or representations of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International license (https://creativecommons.org/licenses/by/4.0/legalcode).
 * **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2202_05979.lean` and `Papers/arxiv_2202_05979/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2202.05979v1`. Mathematical definitions, statements, and proofs have been translated and formalized in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-* **Proposition 3, Eq. (12) (`PLS_RIS_uncertainty.tex:185`, `arXiv:2202.05979v1`)**:
-  Formalized counterexamples `Papers.arxiv_2202_05979.exists_sopCoherentSeries_ne_sopIntegral`
-  (for every valid positive RIS wiretap channel `ch.Positive` and $\bar{\gamma}_B, \bar{\gamma}_E > 0$)
-  and `Papers.arxiv_2202_05979.sectionIV_exists_sopCoherentSeries_ne_sopIntegral` (instantiated on
-  `Papers.arxiv_2202_05979.sectionIVChannel`), accompanied by the standing-hypothesis non-vacuity
-  witness `Papers.arxiv_2202_05979.sectionIVChannel_positive_witness`, the pole-collision
-  result `Papers.arxiv_2202_05979.not_meijerGSeparated_sopCoherentTerm_of_lt`, and the
-  Appendix B termwise non-integrability theorem
-  `Papers.arxiv_2202_05979.not_integrableOn_sopCoherent_term_of_lt`. See
-  **Statement Discrepancies and Mathematical Notes** §1 below and
-  `## Formalization Notes` §1 for the full mathematical explanation (the valid $k \le L$
-  termwise Mellin-convolution derivation is retained in
-  `Papers.arxiv_2202_05979.sopCoherent_term_eq_integral`, and the $W = 0$ specialization is proved in
-  `Papers.arxiv_2202_05979.sopCoherentSeries_zero_eq_sopLowerCoherent`).
-Independent downstream results: All remaining analytical results (Proposition 3 Eqs. (13)–(14),
-Proposition 4 Eqs. (15)–(17), and all Section IV analytical asymptotics) are independent of
-Eq. (12) and are formalized in full (Figures 1–2 in Section II and Figures 3–7 in Section IV
-report empirical Monte-Carlo simulation plots).
 
 ## Mathematical Scope
 

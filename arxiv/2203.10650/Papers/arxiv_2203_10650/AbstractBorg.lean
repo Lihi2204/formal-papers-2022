@@ -31,7 +31,7 @@ Universe-polymorphic uniqueness up to unitary equivalence, eigenvalue simplicity
 two-spectra theorem for pairs $(W, W_1 = W - p p^*)$ of compact positive operators on Hilbert
 spaces, following Section 4 (, Sections 4.2.2–4.3) of Zhehui Liang and Sergei
 Treil, *A dynamical system approach to the inverse spectral problem for Hankel operators: a model
-case* (`arXiv:2203.10650v1`), proved under standard Lean axioms.
+case* (`arXiv:2203.10650v6`), proved under standard Lean axioms.
 
 ## Main declarations
 

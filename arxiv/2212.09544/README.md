@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2212.09544v1`: Design and Structure Dependent Priors for Scale Parameters in Latent Gaussian Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Aldo Gardini, Fedele Greco, Carlo Trivisano
 - **Preprint**: `arXiv:2212.09544v1` (`stat.ME`, `math.ST`, `stat.TH`)
 - **Journal DOI**: `10.1214/24-BA1454` (*Bayesian Analysis*, 2024)

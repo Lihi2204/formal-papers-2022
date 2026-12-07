@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: B. Pal, P. Kumar, "Characterization of
-   Einstein Poisson warped product space", arXiv:2201.13134v2, https://arxiv.org/abs/2201.13134v2.
+   Einstein Poisson warped product space", arXiv:2201.13134v3, https://arxiv.org/abs/2201.13134v3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2201_13134.WarpedProduct
 # Contravariant Curvature Tensor on Warped Products
 
 This module formalizes Proposition 3.2 `(a)`–`(e)` from Section 3 of B. Pal and P. Kumar,
-*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v2`), computing all
+*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v3`), computing all
 horizontal and vertical components of the contravariant curvature tensor `R` on a contravariant
 warped product `(B ×_f F, g^f, Π)`:
 `warped_curvature_a`, `warped_curvature_b`, `warped_curvature_c`, `warped_curvature_d`,
@@ -31,7 +31,7 @@ and `warped_curvature_e`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.13134v2`, Section 3):
+- `main.tex` (`arXiv:2201.13134v3`, Section 3):
   - Proposition 3.2 `(a)`–`(e)`: `warped_curvature_a` through `warped_curvature_e`.
   - In Proposition 3.2 `(e)` (`main.tex` line 212), the source prints `\mathcal{R}_B(\alpha_2,
     \beta_2)\gamma_2^h` for the leading fiber curvature term; the proof (`main.tex` lines 313–321)

@@ -1,5 +1,7 @@
 # The coverage ratio of the frog model on complete graphs (`arXiv:2210.04968v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Gustavo O. de Carvalho and Fábio P. Machado, *The coverage ratio
 of the frog model on complete graphs* (`arXiv:2210.04968v1`), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.

@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_09815.DirichletAnalytic
 This module formalizes Section 6 ("Application in Active Learning", Algorithm 1
  and uncertainty acquisition functions `BALD`, `MJEnt`, and `BABA`,
 lines 337–394 of `main.tex`) of Jae Oh Woo,
-*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v1`).
+*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v3`).
 
 ## Main definitions
 
@@ -55,7 +55,7 @@ lines 337–394 of `main.tex`) of Jae Oh Woo,
 ## Source correspondence
 
 * Section 6 (`Algorithm 1` , `BALD`, `MJEnt`, and `BABA`, lines
-  337–394) of `main.tex` (`arXiv:2201.09815v1`).
+  337–394) of `main.tex` (`arXiv:2201.09815v3`).
 
 ## Formalization Notes
 

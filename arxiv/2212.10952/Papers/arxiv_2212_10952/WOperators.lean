@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Alexandrov, "On W-operators and
-   superintegrability for dessins d'enfant", arXiv:2212.10952 (v1),
+   superintegrability for dessins d'enfant", arXiv:2212.10952 (v2),
    https://arxiv.org/abs/2212.10952, DOI: https://doi.org/10.1140/epjc/s10052-023-11308-1.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Algebra.MvPolynomial.PDeriv
 
 Formalizes the differential W-operators $\widehat{W}_0, \widehat{E}_1, \widehat{W}_{-1},
 \widehat{W}_{-2}, \widehat{W}_{-n}$ of Section 2 of Alexander Alexandrov, *"On W-operators and
-superintegrability for dessins d'enfant"* (`arXiv:2212.10952v1`), Eqs. (1)–(5), over any
+superintegrability for dessins d'enfant"* (`arXiv:2212.10952v2`), Eqs. (1)–(5), over any
 commutative $\mathbb{Q}$-algebra `R`:
 
 * `Papers.arxiv_2212_10952.wZero`, `Papers.arxiv_2212_10952.eOne`,
@@ -36,7 +36,7 @@ commutative $\mathbb{Q}$-algebra `R`:
 
 ## Source correspondence
 
-`MM.tex` (`arXiv:2212.10952v1`), Section 2: Eqs. (1)–(5).
+`MM.tex` (`arXiv:2212.10952v2`), Section 2: Eqs. (1)–(5).
 
 ## Formalization Notes
 

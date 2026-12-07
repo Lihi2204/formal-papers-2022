@@ -38,7 +38,7 @@ weight rescaling equivalence in Remark 1 (`theremark`) in Lean with standard axi
 ## Source correspondence
 
 * Section 4 (`main_jml.tex:514-531`, Table 1 `tab:activationexamples`, Remark `theremark`) of
-  `arXiv:2205.12250v1`.
+  `arXiv:2205.12250v2`.
 -/
 
 public section

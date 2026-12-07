@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ningning Wang, Guodong Li, Sihuang Hu, Min
    Ye, "Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes",
-   arXiv:2208.04159 (v1), https://arxiv.org/abs/2208.04159, DOI:
+   arXiv:2208.04159 (v2), https://arxiv.org/abs/2208.04159, DOI:
    https://doi.org/10.1109/TIT.2023.3238759. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ This module defines the normalized block matrix $\overline{Q}$
 `Papers.arxiv_2208_04159.qbarSquareMatrix`, and its generic integer polynomial lift
 `Papers.arxiv_2208_04159.QbarVar` / `Papers.arxiv_2208_04159.qbarPoly` /
 `Papers.arxiv_2208_04159.qbarSquarePoly`, and proves the base-case determinant formulas for
-`z₁ = 0` and `z₁ = 1` (`arXiv:2208.04159v1`).
+`z₁ = 0` and `z₁ = 1` (`arXiv:2208.04159v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ This module defines the normalized block matrix $\overline{Q}$
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2208.04159v1`):
+* `main.tex` (`arXiv:2208.04159v2`):
   - : `Papers.arxiv_2208_04159.qbarMatrix`,
     `Papers.arxiv_2208_04159.qbarPoly`.
 

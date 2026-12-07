@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Mrinmoy Datta, Trygve Johnsen, "Codes from symmetric
-polynomials", arXiv:2201.01930 (v1), https://arxiv.org/abs/2201.01930. Original
+polynomials", arXiv:2201.01930 (v3), https://arxiv.org/abs/2201.01930. Original
 paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Projectivization.Cardinality
 
 This module completes the formalization of Example 6.1 from Section 6 (,
 lines 721–790) of Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials*
-(`arXiv:2201.01930v1`):
+(`arXiv:2201.01930v3`):
 
 1. **Projective line intersection bound and $d_2(\mathcal{C}_3(\mathbb{F}_5)) = 42$**:
    - the first $3$ columns of `f5GeneratorMatrix` are linearly dependent

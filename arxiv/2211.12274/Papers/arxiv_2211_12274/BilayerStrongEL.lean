@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -50,7 +50,7 @@ import TauCeti.Analysis.Fourier.AddCircle
 
 Formalization of the strong Euler--Lagrange system in Section 2.5 (`Revision.tex:304--310`) of
 Cazeaux, Clark, Engelke, Kim, and Luskin, "Relaxation and domain wall structure of bilayer moiré
-systems" (`arXiv:2211.12274v1`), under standard Lean axioms.
+systems" (`arXiv:2211.12274v2`), under standard Lean axioms.
 
 ## Main declarations
 

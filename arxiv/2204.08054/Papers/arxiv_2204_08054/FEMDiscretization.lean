@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adriana Aragon, Julian Fernandez Bonder,
    Diana Rubio, "Effective numerical computation of $p(x)-$Laplace equations in 2D",
-   arXiv:2204.08054v1, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
+   arXiv:2204.08054v2, https://arxiv.org/abs/2204.08054. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ public import Papers.arxiv_2204_08054.ScalarAlgorithm
 This module formalizes the two-dimensional piecewise-linear ($P_1$) triangular finite element
 discretization of the decomposition–coordination algorithm from Adriana Aragón, Julián Fernández
 Bonder, and Diana Rubio, *Effective numerical computation of $p(x)$-Laplace equations in 2D*
-(`arXiv:2204.08054v1`), built on `FiniteElement.PlanarTriangle` and `Matrix.PosDef` infrastructure
+(`arXiv:2204.08054v2`), built on `FiniteElement.PlanarTriangle` and `Matrix.PosDef` infrastructure
 under standard Lean axioms.
 
 ## Main declarations
@@ -58,7 +58,7 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-* Section 3.2 (lines 225 and 229 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v1`): step 1 defines
+* Section 3.2 (lines 225 and 229 of `aragon-bonder-rubio.tex`, `arXiv:2204.08054v2`): step 1 defines
   `g(k) = ∫_Ω (η - ν) · ∇φ_k dx` (missing the minus sign from integrating `∇ · (η - ν)` by
   parts against `φ_k ∈ H^1_0(Ω)`), and step 2 solves `A u = g + f` instead of `A u = f - g`
   (as required by `\eqref{eq.u}` and Section 4, line 358). Consequently, a true discrete

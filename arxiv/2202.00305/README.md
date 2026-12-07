@@ -1,8 +1,10 @@
 # Local Derivations of Semisimple Leibniz Algebras
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ivan Kaygorodov, Karimbergen Kudaybergenov, and Inomjon Yuldashev,
 *Local derivations of semisimple Leibniz algebras*, Communications in Mathematics **30**(2) (2022),
-`arXiv:2202.00305v1`.
+`arXiv:2202.00305v2`.
 
 ## Source & Attribution
 
@@ -10,7 +12,7 @@ Formalization in Lean 4 of Ivan Kaygorodov, Karimbergen Kudaybergenov, and Inomj
 - **Author(s)**: Ivan Kaygorodov, Karimbergen Kudaybergenov, Inomjon Yuldashev
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2202.00305 (`arXiv:2202.00305v1`, submitted 2022-02-01); DOI:
+- **Source**: https://arxiv.org/abs/2202.00305 (`arXiv:2202.00305v2`, submitted 2022-02-01); DOI:
   https://doi.org/10.46298/cm.9274; *Communications in Mathematics*, Volume 30 (2022), Issue 2
   (published June 22, 2022).
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
@@ -31,7 +33,7 @@ inside `namespace Papers.arxiv_2202_00305` over an arbitrary algebraically close
 characteristic zero and specialized to `ℂ` (`exists_derivation_of_isLocalDerivation_complex`,
 `exists_derivation_of_isLocalDerivation_semiDirect_complex`), together with concrete non-Lie
 semisimple witnesses, a nilpotent sharpness witness, and compiling counterexamples + generalized
-formulations for four statement nuances in `arXiv:2202.00305v1` (documented under
+formulations for four statement nuances in `arXiv:2202.00305v2` (documented under
 [Formalization Notes](#formalization-notes)).
 
 ## Module Map
@@ -75,7 +77,7 @@ formulations for four statement nuances in `arXiv:2202.00305v1` (documented unde
 
 ## Source Correspondence
 
-| Source item (`arXiv:2202.00305v1`) | Lean declaration(s) |
+| Source item (`arXiv:2202.00305v2`) | Lean declaration(s) |
 | :--- | :--- |
 | Intro Def. 0.1 (`local derivation`) | `RightLeibnizAlgebra.IsLocalDerivation`, `localDerivationSubmodule` |
 | §1.1 Leibniz algebras, $\mathcal{I}$, $\mathcal{G}_{\mathcal{L}}$ | `RightLeibnizRing`, `RightLeibnizAlgebra`, `leibnizKernel`, `Liezation`, `IsSimple`, `IsSemisimple` |
@@ -91,14 +93,14 @@ formulations for four statement nuances in `arXiv:2202.00305v1` (documented unde
 
 ## Formalization Notes
 
-Four statements in `arXiv:2202.00305v1` (`959-Kaygorodov_Kudaybergenov_Yuldashev.tex`) admit
+Four statements in `arXiv:2202.00305v2` (`959-Kaygorodov_Kudaybergenov_Yuldashev.tex`) admit
 sharper hypotheses or general formulations; each is paired below with a compiling Lean 4
 counterexample and the repaired/generalized theorem used in the proof of Theorem 2.1.
 
 ### 1. Barnes's Theorem Splits the Solvable Radical, Not Always the Leibniz Kernel
 
 - **Source location**: `959-Kaygorodov_Kudaybergenov_Yuldashev.tex:123` (lines 123–125, Section 1.1,
-  `arXiv:2202.00305v1`), citing Barnes (2012).
+  `arXiv:2202.00305v2`), citing Barnes (2012).
 - **Clarification**: The text states that every finite-dimensional Leibniz algebra $\mathcal{L}$
   over a field of characteristic zero splits as $\mathcal{L} = \mathcal{S} \ltimes \mathcal{I}$,
   where $\mathcal{S}$ is a semisimple Lie subalgebra and $\mathcal{I}$ is the Leibniz kernel
@@ -117,7 +119,7 @@ counterexample and the repaired/generalized theorem used in the proof of Theorem
 ### 2. Single-Summand Components $\mathcal{S} \ltimes \mathcal{V}_k$ Need Not Be Indecomposable
 
 - **Source location**: `959-Kaygorodov_Kudaybergenov_Yuldashev.tex:152` (lines 152–156, Section 1.2,
-  `arXiv:2202.00305v1`).
+  `arXiv:2202.00305v2`).
 - **Clarification**: The text remarks that when an indecomposable semisimple Leibniz algebra is
   written as $\mathcal{L} = \mathcal{S} \ltimes \bigl(\bigoplus_{k=1}^m \mathcal{V}_k\bigr)$, each
   individual summand $\mathcal{S} \ltimes \mathcal{V}_k$ is also indecomposable. When $\mathcal{S}$
@@ -138,7 +140,7 @@ counterexample and the repaired/generalized theorem used in the proof of Theorem
 ### 3. Cross-Terms $\mathrm{Hom}_{\mathcal{S}}(\mathcal{S}, \mathcal{V}_k)$ When $\mathcal{S}$ Is Semisimple but Not Simple
 
 - **Source location**: `959-Kaygorodov_Kudaybergenov_Yuldashev.tex:163` (lines 158–167, Equation (2);
-  lines 210, 219–221, Equation (3); and lines 542–546, `arXiv:2202.00305v1`).
+  lines 210, 219–221, Equation (3); and lines 542–546, `arXiv:2202.00305v2`).
 - **Clarification**: The text defines $\Gamma_{\mathcal{S}}$ as the set of indices $k$ for which
   $\mathcal{V}_k \cong \mathcal{S}$ as an $\mathcal{S}$-module and sums $\varpi_k \theta_k$ in
   Equation (2) only over $k \in \Gamma_{\mathcal{S}}$. When $\mathcal{S}$ is semisimple with
@@ -160,7 +162,7 @@ counterexample and the repaired/generalized theorem used in the proof of Theorem
 ### 4. Weight Multiplicities in Case 2 of Lemma 2.3 When $\beta_1 - \beta_i$ Is a Root
 
 - **Source location**: `959-Kaygorodov_Kudaybergenov_Yuldashev.tex:445` (lines 445–448, Section 2,
-  Lemma 2.3, Case 2, `arXiv:2202.00305v1`).
+  Lemma 2.3, Case 2, `arXiv:2202.00305v2`).
 - **Clarification**: In Case 2 of Lemma 2.3, the text writes that if $\beta_1$ is the highest weight
   of an irreducible module $\mathcal{V}_1$ ($\dim \mathcal{V}_{\beta_1} = 1$) and $\beta_1 - \beta_i$
   is a root, then `[Good, Lemma 3.2.9]` implies $\dim \mathcal{V}_{1, \beta_i} = \dim \mathcal{V}_{1, \beta_1} = 1$.

@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_12054.CollocationDefs
 
 Formalization of the theoretical development of Section 3 (`sec:method`) of
 *Regularized minimal-norm solution of an overdetermined system of first kind integral equations*
-(P. Díaz de Alba, L. Fermo, F. Pes, G. Rodriguez, `arXiv:2201.12054v1`).
+(P. Díaz de Alba, L. Fermo, F. Pes, G. Rodriguez, `arXiv:2201.12054v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Formalization of the theoretical development of Section 3 (`sec:method`) of
 
 ## Source correspondence
 
-From `paperarxiv2.tex` (`arXiv:2201.12054v1`):
+From `paperarxiv2.tex` (`arXiv:2201.12054v2`):
 *  (, `\eqref{normalphi}`, Remark 2.1 inhomogeneous lift):
   `minNormSol`, `minNormSol_isLeastSquares_and_minNorm`,
   `existsUnique_minCurvature_leastSquares_inhomogeneous`,

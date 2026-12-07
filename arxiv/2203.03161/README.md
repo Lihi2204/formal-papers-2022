@@ -1,5 +1,7 @@
 # Minimax Principle for Eigenvalues of Dual Quaternion Hermitian Matrices and Generalized Inverses of Dual Quaternion Matrices (`arXiv:2203.03161v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Chen Ling, Liqun Qi, and Hong Yan, *"Minimax principle for eigenvalues of dual quaternion Hermitian matrices and generalized inverses of dual quaternion matrices"* (`arXiv:2203.03161v2`, titled *"Minimax principle for right eigenvalues of dual quaternion matrices and their generalized inverses"* in `v1` metadata).
 
 ## Formalization Notes

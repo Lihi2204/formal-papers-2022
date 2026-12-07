@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Deepest nodes in marked
-   ordered trees", arXiv:2202.05455 (v1), https://arxiv.org/abs/2202.05455. Original paper
+   ordered trees", arXiv:2202.05455 (v2), https://arxiv.org/abs/2202.05455. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ This module re-exports `Papers.arxiv_2202_05455.GeneratingFunctions.Bivariate` (
 `Papers.arxiv_2202_05455.GeneratingFunctions.Univariate`) and establishes the explicit
 Lambert-binomial generating function for $G(z, t)$, differentiation with respect to $t$ at $t = 1$,
 and exact low-order polynomial coefficient checks from Helmut Prodinger's paper
-*"Deepest nodes in marked ordered trees"* (`arXiv:2202.05455v1`, Section 3).
+*"Deepest nodes in marked ordered trees"* (`arXiv:2202.05455v2`, Section 3).
 
 ## Main declarations
 

@@ -10,8 +10,8 @@ module
    no endorsement by the original authors is implied. See README.md. -/
 
 public import Mathlib.Analysis.Convex.ContinuousLinearEquiv
+public import PaperLib.Topology.MetricSpace.RoundMetric.Defs
 public import Papers.arxiv_2209_03101.Defs
-public import Papers.arxiv_2209_03101.LinearSubspaces
 
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -20,11 +20,12 @@ import Mathlib.MeasureTheory.Function.LpSpace.Complete
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Papers.arxiv_2209_03101.LinearSubspaces
 
 /-!
 # Sub-Unit-Exponent Function Space $L^p[0, 1]$ ($0 < p < 1$) (`arXiv:2209.03101v1`)
 
-This module formalizes Example 4.4 from Section 4 (`\label{sec3}`, lines 433--450) of Jitender
+This module formalizes Example 4.4 from Section 4 (lines 433--450) of Jitender
 Singh and T. D. Narang, *"Round and sleek subspaces of linear metric spaces and metric spaces"*
 (`arXiv:2209.03101v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -47,40 +48,40 @@ Singh and T. D. Narang, *"Round and sleek subspaces of linear metric spaces and 
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.03101».dist_zero_right_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».dist_zero_smul_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».dist_zero_smul_Icc_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».instContinuousSMulLpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».strictMonoOn_dist_zero_smul_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».strictMonoOn_dist_zero_smul_Icc_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».instCompleteSpaceLpSubOneUnitInterval`.
-- `Papers.«arxiv-2209.03101».not_isBallConvexLinearMetric_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».not_isStrictlyConvexLinearMetric_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».convexHull_ball_zero_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».continuousLinearMap_eq_zero_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».isEmpty_continuousLinearEquiv_normed_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».not_exists_normedSpace_lpSubOneUnitInterval`.
-- `Papers.«arxiv-2209.03101».instIsRoundMetricSpaceLpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_convex_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_convex_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».dist_extrapolation_nat_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».tendsto_dist_extrapolation_nat_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».dist_extrapolation_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».tendsto_dist_extrapolation_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».instIsSleekMetricSpaceLpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».isSleekSpace_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».isSleekMetricSpace_submodule_lpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».isSleekSpace_submodule_lpSubOneUnitInterval`.
+- `Papers.arxiv_2209_03101.dist_zero_right_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.dist_zero_smul_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.dist_zero_smul_Icc_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.instContinuousSMulLpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.strictMonoOn_dist_zero_smul_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.strictMonoOn_dist_zero_smul_Icc_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.instCompleteSpaceLpSubOneUnitInterval`.
+- `Papers.arxiv_2209_03101.not_isBallConvexLinearMetric_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.not_isStrictlyConvexLinearMetric_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.convexHull_ball_zero_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.continuousLinearMap_eq_zero_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.isEmpty_continuousLinearEquiv_normed_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.not_exists_normedSpace_lpSubOneUnitInterval`.
+- `Papers.arxiv_2209_03101.instIsRoundMetricSpaceLpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.isRoundSpace_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_convex_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.isRoundSpace_convex_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.dist_extrapolation_nat_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.tendsto_dist_extrapolation_nat_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.dist_extrapolation_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.tendsto_dist_extrapolation_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.instIsSleekMetricSpaceLpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.isSleekSpace_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.isSleekMetricSpace_submodule_lpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.isSleekSpace_submodule_lpSubOneUnitInterval`.
 
 ## Source correspondence
 
-- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4
-  (`\label{sec3}`): Example 4.4 (lines 433--450). See `README.md#formalization-notes` for notes on
+- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4:
+  Example 4.4 (lines 433--450). See `README.md#formalization-notes` for notes on
   the application of Theorem 3.5 on line 442.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -116,9 +117,10 @@ theorem dist_zero_smul_lpSubOneUnitInterval (t : ℝ) (f : LpSubOneUnitInterval 
 /-- Radial scaling formula $d(0, t f) = t^p \int_{[0, 1]} |f(x)|^p \, dx$ for $t \in [0, 1]$. -/
 theorem dist_zero_smul_Icc_lpSubOneUnitInterval {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
     (f : LpSubOneUnitInterval p) :
-    dist (0 : LpSubOneUnitInterval p) (t • f) =
+    dist 0 (t • f) =
       t ^ p * ∫ x in Icc (0 : ℝ) 1, |f.toLp x| ^ p := by
-  rw [dist_zero_smul_lpSubOneUnitInterval, abs_of_nonneg ht.1, dist_zero_right_lpSubOneUnitInterval]
+  rw [dist_zero_smul_lpSubOneUnitInterval t f, abs_of_nonneg ht.1,
+    dist_zero_right_lpSubOneUnitInterval f]
 
 /-- Joint continuity of scalar multiplication on `LpSubOneUnitInterval p`. -/
 instance instContinuousSMulLpSubOneUnitInterval : ContinuousSMul ℝ (LpSubOneUnitInterval p) := by
@@ -175,7 +177,7 @@ theorem strictMonoOn_dist_zero_smul_lpSubOneUnitInterval :
 $f \in L^p[0, 1]$. -/
 theorem strictMonoOn_dist_zero_smul_Icc_lpSubOneUnitInterval :
     ∀ f : LpSubOneUnitInterval p, f ≠ 0 →
-      StrictMonoOn (fun t : ℝ ↦ dist (0 : LpSubOneUnitInterval p) (t • f)) (Icc 0 1) :=
+      StrictMonoOn (fun t : ℝ ↦ dist 0 (t • f)) (Icc 0 1) :=
   fun f hf ↦ (strictMonoOn_dist_zero_smul_lpSubOneUnitInterval f hf).mono Icc_subset_Ici_self
 
 private lemma ennreal_rpow_sum_le_sum_rpow {q : ℝ} (hq₀ : 0 < q) (hq₁ : q ≤ 1)

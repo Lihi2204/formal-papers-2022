@@ -16,7 +16,7 @@ public import Papers.arxiv_2211_09278.PolyBernoulliBivar
 # First Generalized Recurrence and Carlitz Identity for Bi-Variate Poly-Bernoulli Polynomials
 
 This module formalizes the first part of Section 4 of Claudio Pita-Ruiz,
-*On bi-variate poly-Bernoulli polynomials* (`arXiv:2211.09278v1`), over arbitrary commutative
+*On bi-variate poly-Bernoulli polynomials* (`arXiv:2211.09278v2`), over arbitrary commutative
 $\mathbb{Q}$-algebras $R$: the recursive rational coefficients $\mathcal{R}_{\mu, k}(y)$, the
 first generalized recurrence for bi-variate poly-Bernoulli polynomials, its shifted univariate
 and Bernoulli-number specializations, Carlitz's identity, and closed evaluations at orders
@@ -49,7 +49,7 @@ $k = 0$ and $k = -1$.
 
 ## Source correspondence
 
-Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v1`):
+Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v2`):
 
 - Section 4, L628–631, L680–685 (`\eqref{4.5}`), L757–762: `recurrenceRAux`, `recurrenceR`,
   `recurrenceR_neg_one`, `recurrenceR_natCast_succ`, `recurrenceR_zero`, `recurrenceR_one`,

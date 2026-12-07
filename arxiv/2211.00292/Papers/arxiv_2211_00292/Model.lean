@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Tran, Sansen Wei, Claire Donnat, "The
    Generalized Elastic Net for least squares regression with network-aligned signal and
-   correlated design", arXiv:2211.00292 (v1), https://arxiv.org/abs/2211.00292, DOI:
+   correlated design", arXiv:2211.00292 (v2), https://arxiv.org/abs/2211.00292, DOI:
    https://doi.org/10.1109/TSIPN.2025.3617171. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ unconditional existence of a global GEN minimizer on `ℝ^p`, the half-scaled co
 `halfGenObjective` with its augmented matrix `halfAugDesign` and hyperparameter rescaling
 equivalence, related GLM/trend-filtering/Generalized-Lasso/Elastic-Net objectives, and the Gaussian
 random-design linear regression model `IsGaussianDesignModel` with its canonical product
-realization from `arXiv:2211.00292v1`.
+realization from `arXiv:2211.00292v2`.
 
 ## Main declarations
 
@@ -53,15 +53,15 @@ realization from `arXiv:2211.00292v1`.
 
 ## Source correspondence
 
-- `arXiv:2211.00292v1`, Section 1.1 `\label{eq:1}`: `IsGaussianDesignModel`,
+- `arXiv:2211.00292v2`, Section 1.1 `\label{eq:1}`: `IsGaussianDesignModel`,
   `IsGaussianDesignModel.hasLaw_row`, `canonicalGaussianDesignMeasure`,
   `isGaussianDesignModel_canonical`, `exists_isGaussianDesignModel`.
-- `arXiv:2211.00292v1`, Section 1.1 `\label{eq:4}`, `\label{eq:6}` and Section 1.3 `\label{eq: 7}`,
+- `arXiv:2211.00292v2`, Section 1.1 `\label{eq:4}`, `\label{eq:6}` and Section 1.3 `\label{eq: 7}`,
   `\label{eq:8}`: `genObjective`, `IsGENMinimizer`, `exists_isGENMinimizer`,
   `logisticGenObjective`, `trendFilteringObjective`, `genLassoObjective`, `elasticNetObjective`.
-- `arXiv:2211.00292v1`, Section 1.5 `\label{subsection:def}`: `augResponse`, `augDesign`,
+- `arXiv:2211.00292v2`, Section 1.5 `\label{subsection:def}`: `augResponse`, `augDesign`,
   `augNoise`, `augResponse_linear_eq`, `genObjective_eq_aug`.
-- `arXiv:2211.00292v1`, Section 3 `\label{eq:28}`, `\label{eq:29}` and Appendix B `\label{eq:A29}`:
+- `arXiv:2211.00292v2`, Section 3 `\label{eq:28}`, `\label{eq:29}` and Appendix B `\label{eq:A29}`:
   `halfGenObjective`, `IsHalfGENMinimizer`, `halfGenObjective_eq_mul_genObjective`,
   `isHalfGENMinimizer_iff_isGENMinimizer`, `halfAugDesign`, `halfGenObjective_eq_halfAug`.
 

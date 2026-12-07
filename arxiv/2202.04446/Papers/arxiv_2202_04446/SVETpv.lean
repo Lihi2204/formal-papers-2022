@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.Prod
 # SVE Momentum Map Separation and Thermal Potential Vorticity (TPV) Dynamics
 
 Formalizes Section 2.5 (`Thermal potential vorticity dynamics with SVE on a free surface`,
-`\eqref{Q-def-SVE}`--`\eqref{psi-def}`, lines 878–970) of Holm–Hu–Street (`arXiv:2202.04446v1`).
+`\eqref{Q-def-SVE}`--`\eqref{psi-def}`, lines 878–970) of Holm–Hu–Street (`arXiv:2202.04446v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Formalizes Section 2.5 (`Thermal potential vorticity dynamics with SVE on a free
 ## Source correspondence
 
 * Section 2.5 (`\eqref{Q-def-SVE}`--`\eqref{psi-def}`, lines 878–970) of
-  `main.tex` (`arXiv:2202.04446v1`).
+  `main.tex` (`arXiv:2202.04446v2`).
 -/
 
 public section

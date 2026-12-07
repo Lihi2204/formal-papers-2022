@@ -72,7 +72,7 @@ estimate on the distance energy of lattices* (`arXiv:2211.12682v1`), building on
 
 ## Formalization Notes
 
-* Theorem 5.4 (`\label{thm-energy for lattices}`, `arXiv:2211.12682v1`, lines 433–435): maximization
+* Theorem 5.4 (`arXiv:2211.12682v1`, lines 433–435): maximization
   over covolume-$1$ planar lattices holds at $k = 2$
   (`pointwiseDistanceEnergy_two_lt_hexagonalLattice`), whereas at $k = 0$ (consistent with Remark
   5.3) the covolume-$1$ lattice $\mathbb{Z}(2^{-1/8}, 0) \oplus \mathbb{Z}(2^{-1/8}, 2^{1/8})$
@@ -85,7 +85,7 @@ estimate on the distance energy of lattices* (`arXiv:2211.12682v1`), building on
   reverses near $s = 1^+$ since $3\sqrt{3} > 4$.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Finset Matrix MeasureTheory Metric Module Submodule
 open scoped MatrixGroups Real Topology
@@ -97,7 +97,7 @@ namespace Papers.arxiv_2211_12682
 /-- The norm binary quadratic form $Q_D$ of the ring of integers $\mathcal{O}_D$ of
 $\mathbb{Q}(\sqrt{D})$: $x^2 + xy + \frac{1 - D}{4} y^2$ when $D \equiv 1 \pmod 4$, and
 $x^2 - D y^2$ otherwise. -/
-def imagQuadNormForm (D : ℤ) : TauCeti.BinaryQuadraticForm ℤ :=
+@[expose] def imagQuadNormForm (D : ℤ) : TauCeti.BinaryQuadraticForm ℤ :=
   if D % 4 = 1 then ⟨1, 1, (1 - D) / 4⟩ else ⟨1, 0, -D⟩
 
 /-- Defining formula for `imagQuadNormForm`. -/
@@ -152,7 +152,7 @@ theorem evenGram_imagQuadNormForm_of_mod_four_ne_one {D : ℤ} (h : D % 4 ≠ 1)
 
 /-- Covolume-`1` scaling factor $S_D$: $\sqrt{2}(-D)^{-1/4}$ when $D \equiv 1 \pmod 4$, and
 $(-D)^{-1/4}$ otherwise. -/
-noncomputable def imagQuadScale (D : ℤ) : ℝ :=
+@[expose] noncomputable def imagQuadScale (D : ℤ) : ℝ :=
   if D % 4 = 1 then Real.sqrt 2 * ((-D : ℝ) ^ (-(1 / 4 : ℝ))) else (-D : ℝ) ^ (-(1 / 4 : ℝ))
 
 /-- Defining formula for `imagQuadScale`. -/
@@ -199,7 +199,7 @@ theorem imagQuadScale_neg_one_sq : imagQuadScale (-1) ^ 2 = 1 := by
 /-- The covolume-`1` planar lattice associated to $\mathcal{O}_D \subseteq \mathbb{Q}(\sqrt{D})$
 (`D < 0`), realized as an upper-triangular covolume-`1` lattice with squared-norm form
 $S_D^2 Q_D(x, y)$. -/
-noncomputable def imagQuadLattice (D : ℤ) : Submodule ℤ (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def imagQuadLattice (D : ℤ) : Submodule ℤ (EuclideanSpace ℝ (Fin 2)) :=
   planarUpperTriLattice (imagQuadScale D) (if D % 4 = 1 then imagQuadScale D / 2 else 0)
 
 /-- Defining formula for `imagQuadLattice`. -/
@@ -234,7 +234,7 @@ theorem covolume_imagQuadLattice {D : ℤ} (hD : D < 0) :
 
 /-- Pointwise $k$-th distance energy $E_{D, k}(N) = \sum_{0 \le n \le \lfloor N / S_D^2 \rfloor}
 r_{Q_D}(n)^k$ of the scaled imaginary quadratic norm form $S_D^2 Q_D$. -/
-noncomputable def imagQuadPointwiseEnergy (D : ℤ) (k : ℕ) (N : ℝ) : ℕ :=
+@[expose] noncomputable def imagQuadPointwiseEnergy (D : ℤ) (k : ℕ) (N : ℝ) : ℕ :=
   ∑ n ∈ Finset.Icc 0 ⌊N / imagQuadScale D ^ 2⌋₊, (imagQuadNormForm D).reprCount n ^ k
 
 /-- Defining formula for `imagQuadPointwiseEnergy`. -/
@@ -1324,7 +1324,7 @@ theorem epsteinZetaMoment_summable {f : TauCeti.BinaryQuadraticForm ℤ} (ha : 0
 /-- Literal Conjecture 5.5 inequality (`main.tex:463-465`) on a positive-definite binary quadratic
 form `f`: $\mathrm{Re}\,Z_{f, k}(s) \ge \mathrm{Re}\,Z_{Q_{-3}, k}(s)$ for all $k \ge 1$ and real
 $s > 1$. -/
-def EpsteinHigherMomentMinBound (f : TauCeti.BinaryQuadraticForm ℤ) : Prop :=
+@[expose] def EpsteinHigherMomentMinBound (f : TauCeti.BinaryQuadraticForm ℤ) : Prop :=
   ∀ k : ℕ, 1 ≤ k → ∀ s : ℝ, 1 < s →
     ((imagQuadNormForm (-3)).epsteinZetaMoment k (s : ℂ)).re ≤
       (f.epsteinZetaMoment k (s : ℂ)).re

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sadaf Ul Zuhra, Samir M. Perlaza, H.
    Vincent Poor, Mikael Skoglund, "Information-Energy Regions in the Finite Block-Length Regime
-   with Finite Channel Inputs", arXiv:2211.05873 (v1), https://arxiv.org/abs/2211.05873.
+   with Finite Channel Inputs", arXiv:2211.05873 (v2), https://arxiv.org/abs/2211.05873.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ bounds, outer-layer energy dominance, phase-shift invariance, and the achievable
 ## Source correspondence
 
 `SIETjournalv10_nocolor.tex` ( and
-Appendices B, C, and E, `arXiv:2211.05873v1`):
+Appendices B, C, and E, `arXiv:2211.05873v2`):
 - , , ,
   , : `lemma_achievable_EOP`, `lemma_amplitude_c`,
   `lemma_B_achievable`, `lemma_max_energy`.
@@ -61,7 +61,7 @@ Appendices B, C, and E, `arXiv:2211.05873v1`):
 
 ## Formalization Notes
 
-In `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v1`):
+In `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v2`):
 -  claims `δ = 1_{e_𝒞 < B}` whereas `θ(𝒞, B) ≤ δ` only yields `≤`
   (`exists_counterexample_amplitudeC_strict`).
 -  claims `B ≤ \bar{e}_j` under

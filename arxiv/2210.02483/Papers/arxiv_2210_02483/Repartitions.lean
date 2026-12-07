@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Refik Mansuroglu, Hanno Sahlmann, "No
-   invariant perfect qubit codes", arXiv:2210.02483 (v1), https://arxiv.org/abs/2210.02483, DOI:
+   invariant perfect qubit codes", arXiv:2210.02483 (v2), https://arxiv.org/abs/2210.02483, DOI:
    https://doi.org/10.1007/JHEP02(2023)062. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Appendix C (`Chapters/Repartitions.tex`, Lemmas C.1–C.4) and the bridge
 repartition matrix and systematic search algorithm (`Chapters/sufficient_cond.tex`, Algorithm 4.6,
-) of Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under standard Lean axioms.
+) of Mansuroglu and Sahlmann (`arXiv:2210.02483v2`) under standard Lean axioms.
 
 ## Main declarations
 

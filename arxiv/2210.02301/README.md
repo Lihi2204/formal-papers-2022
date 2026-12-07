@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2210.02301`: *A note on non-isomorphic edge-color classes in random graphs*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Patrick Bennett, Ryan Cushman, Andrzej Dudek, and Elizabeth Sprangel,
 *A note on non-isomorphic edge-color classes in random graphs* (`arXiv:2210.02301`, *Graphs and
 Combinatorics*, 2024, DOI `10.1007/s00373-024-02861-x`).
@@ -8,15 +10,15 @@ All declarations live in `namespace Papers.arxiv_2210_02301`, are exported throu
 `Papers/arxiv_2210_02301.lean`, and are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
-> **Scope note (Refuted Key Result):** Every sound definition, lemma, proposition, theorem, and
+> **Scope note:** Every sound definition, lemma, proposition, theorem, and
 > corollary of the paper is formalized and proved under standard Lean axioms, including
 > Theorems 1.1 and 1.2, Corollary 1.3, Lemma 1.5, Propositions 2.1, 2.2, and 3.1, the Section 4.3
 > Claim, the lower bound of Theorem 1.4 for all $k \ge 2$, and the full two-sided Theorem 1.4 for
 > $2 \le k \le 6$. However, the universal upper bound asserted in Theorem 1.4
 > (`thm:main_very_sparse`, `main.tex:295-301`) is **false for every $k \ge 7$** due to an error in
 > Section 4.3 (`main.tex:774`); a formal disproof and standing-hypothesis non-vacuity witness are
-> provided in `Papers/arxiv_2210_02301/VerySparseRefutation.lean` and documented in `## Formalization Notes` and
-> in [Refuted Key Results](#refuted-key-results) below.
+> provided in `Papers/arxiv_2210_02301/VerySparseRefutation.lean` and documented in
+> [Formalization Notes](#formalization-notes) below.
 
 ## Formalization Notes
 
@@ -89,6 +91,15 @@ All refutation and non-vacuity theorems are proved in
   `Papers.arxiv_2210_02301.thm_main_very_sparse_false` establishes the literal negation of the
   universal statement of Theorem 1.4 over all $k \ge 2$.
 
+Valid parts of Section 4 proved under standard Lean axioms: the Section 4.3 Claim
+(`Papers.arxiv_2210_02301.claim_verySparseEll_quadratic`), the general lower bound for all
+$k \ge 2$ (`Papers.arxiv_2210_02301.tendsto_verySparse_lower_bound`), and the full two-sided
+Theorem 1.4 for $2 \le k \le 6$ (`Papers.arxiv_2210_02301.thm_main_very_sparse_le_six`).
+
+Downstream results not formalized (depend on Theorem 1.4 for $k \ge 7$): None (no
+subsequent theorem or corollary in `arXiv:2210.02301` depends on the universal $k \ge 7$ upper
+bound of Theorem 1.4).
+
 ## Source & Attribution
 
 - **Title**: *A note on non-isomorphic edge-color classes in random graphs*
@@ -98,25 +109,6 @@ All refutation and non-vacuity theorems are proved in
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 1.4** (`thm:main_very_sparse`, `main.tex:295-301`, `arXiv:2210.02301`) — refuted for
-  all $k \ge 7$ by `Papers.arxiv_2210_02301.thm_main_very_sparse_false` and
-  `Papers.arxiv_2210_02301.thm_main_very_sparse_upper_false_for_ge_seven`, with standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2210_02301.verySparse_standing_hypotheses_nonvacuous` (and
-  explicit $k = 7$ witness `Papers.arxiv_2210_02301.verySparse_counterexample_p_seven_valid`), all
-  proved under standard Lean axioms. See `## Formalization Notes` for full details of the discrepancy at
-  `main.tex:774`.
-
-Valid parts of Section 4 proved under standard Lean axioms: the Section 4.3 Claim
-(`Papers.arxiv_2210_02301.claim_verySparseEll_quadratic`), the general lower bound for all
-$k \ge 2$ (`Papers.arxiv_2210_02301.tendsto_verySparse_lower_bound`), and the full two-sided
-Theorem 1.4 for $2 \le k \le 6$ (`Papers.arxiv_2210_02301.thm_main_very_sparse_le_six`).
-
-Downstream results not formalized (depend on refuted Theorem 1.4 for $k \ge 7$): None (no
-subsequent theorem or corollary in `arXiv:2210.02301` depends on the universal $k \ge 7$ upper
-bound of Theorem 1.4).
 
 ## Module Map
 

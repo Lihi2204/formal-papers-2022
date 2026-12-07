@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlo Janna, Andrea Franceschini,
    Jacob B. Schroder, and Luke Olson, "Parallel Energy-Minimization Prolongation for Algebraic
-   Multigrid", arXiv:2208.02995, https://arxiv.org/abs/2208.02995 (SIAM J. Sci. Comput.,
+   Multigrid", arXiv:2208.02995v1, https://arxiv.org/abs/2208.02995v1 (SIAM J. Sci. Comput.,
    2023-09-26, DOI: https://doi.org/10.1137/22m1513794). Original paper copyright (c) 2022-2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ preconditioners, and multi-step `EMIN_PCG` convergence.
 ## Source correspondence
 
 - `EMIN.tex`:
-  - Algorithm 3 `\ref{algo:PCG}` & Section 3.4.1 (`EMIN.tex:778-830`): `eminPcgSeq`,
+  - Algorithm 3 & Section 3.4.1 (`EMIN.tex:778-830`): `eminPcgSeq`,
     `eminPcgDeltaW`, `eminPcgResidual`, `eminPcgSearchDir`, `eminPcgGamma`, `eminPcgAlpha`,
     `eminPcgEnergyDiff`, `nullspacePcgDeltaW`, `eminPcg_invariants`,
     `eminPcg_fixed_point_of_kkt`, `eminPcgDeltaW_eq_nullspacePcgDeltaW`,
@@ -56,7 +56,7 @@ preconditioners, and multi-step `EMIN_PCG` convergence.
   `Papers.arxiv_2208_02995.erratum_pcg_unprojected_rhs` and repaired via `r_0 = Π_B (f - K w₀)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02995
 
@@ -91,6 +91,7 @@ variable {m : Type*} [Fintype m]
 
 /-- Pure recursive state `(Δw_k, r_k, y_k, γ_{k-1})` of repaired projected preconditioned CG with
 energy matrix `K`, orthogonal projector `piB`, and SPD preconditioner inverse `M_inv`. -/
+@[expose]
 noncomputable def eminPcgSeq (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) :
     ℕ → (m → ℝ) × (m → ℝ) × (m → ℝ) × ℝ
   | 0 => (0, piB *ᵥ (f - K *ᵥ w₀), 0, 0)
@@ -102,31 +103,34 @@ noncomputable def eminPcgSeq (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ)
     (st.1 + α • y, st.2.1 - α • y_breve, y, γ)
 
 @[simp, grind =] theorem eminPcgSeq_zero (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) :
-    eminPcgSeq K piB M_inv f w₀ 0 = (0, piB *ᵥ (f - K *ᵥ w₀), 0, 0) := rfl
+    eminPcgSeq K piB M_inv f w₀ 0 = (0, piB *ᵥ (f - K *ᵥ w₀), 0, 0) := by rfl
 
 /-- Correction vector `Δw_k` after `k` steps of repaired projected preconditioned CG. -/
+@[expose]
 noncomputable def eminPcgDeltaW (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) : m → ℝ :=
   (eminPcgSeq K piB M_inv f w₀ k).1
 
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».eminPcgDeltaW`. -/
 theorem eminPcgDeltaW_def (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) :
-    eminPcgDeltaW K piB M_inv f w₀ k = (eminPcgSeq K piB M_inv f w₀ k).1 := rfl
+    eminPcgDeltaW K piB M_inv f w₀ k = (eminPcgSeq K piB M_inv f w₀ k).1 := by rfl
 
 @[simp, grind =] theorem eminPcgDeltaW_zero (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) :
-    eminPcgDeltaW K piB M_inv f w₀ 0 = 0 := rfl
+    eminPcgDeltaW K piB M_inv f w₀ 0 = 0 := by rfl
 
 /-- Projected residual vector `r_k` after `k` steps of repaired projected preconditioned CG. -/
+@[expose]
 noncomputable def eminPcgResidual (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) : m → ℝ :=
   (eminPcgSeq K piB M_inv f w₀ k).2.1
 
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».eminPcgResidual`. -/
 theorem eminPcgResidual_def (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) :
-    eminPcgResidual K piB M_inv f w₀ k = (eminPcgSeq K piB M_inv f w₀ k).2.1 := rfl
+    eminPcgResidual K piB M_inv f w₀ k = (eminPcgSeq K piB M_inv f w₀ k).2.1 := by rfl
 
 @[simp, grind =] theorem eminPcgResidual_zero (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) :
-    eminPcgResidual K piB M_inv f w₀ 0 = piB *ᵥ (f - K *ᵥ w₀) := rfl
+    eminPcgResidual K piB M_inv f w₀ 0 = piB *ᵥ (f - K *ᵥ w₀) := by rfl
 
 /-- Search direction `y_k` computed at step `k` of repaired projected preconditioned CG. -/
+@[expose]
 noncomputable def eminPcgSearchDir (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) : m → ℝ :=
   let st := eminPcgSeq K piB M_inv f w₀ k; let z := piB *ᵥ (M_inv *ᵥ st.2.1)
   if k = 0 then z else z + ((st.2.1 ⬝ᵥ z) / st.2.2.2) • st.2.2.1
@@ -135,18 +139,20 @@ noncomputable def eminPcgSearchDir (K piB M_inv : Matrix m m ℝ) (f w₀ : m �
 theorem eminPcgSearchDir_def (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) :
     eminPcgSearchDir K piB M_inv f w₀ k =
       let st := eminPcgSeq K piB M_inv f w₀ k; let z := piB *ᵥ (M_inv *ᵥ st.2.1)
-      if k = 0 then z else z + ((st.2.1 ⬝ᵥ z) / st.2.2.2) • st.2.2.1 := rfl
+      if k = 0 then z else z + ((st.2.1 ⬝ᵥ z) / st.2.2.2) • st.2.2.1 := by rfl
 
 /-- Preconditioned residual inner product `γ_k = r_k ⬝ᵥ (piB *ᵥ (M_inv *ᵥ r_k))`. -/
+@[expose]
 noncomputable def eminPcgGamma (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) : ℝ :=
   let r := eminPcgResidual K piB M_inv f w₀ k; r ⬝ᵥ (piB *ᵥ (M_inv *ᵥ r))
 
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».eminPcgGamma`. -/
 theorem eminPcgGamma_def (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) :
     eminPcgGamma K piB M_inv f w₀ k =
-      let r := eminPcgResidual K piB M_inv f w₀ k; r ⬝ᵥ (piB *ᵥ (M_inv *ᵥ r)) := rfl
+      let r := eminPcgResidual K piB M_inv f w₀ k; r ⬝ᵥ (piB *ᵥ (M_inv *ᵥ r)) := by rfl
 
 /-- Step length `α_k = γ_k / (y_k ⬝ᵥ (piB *ᵥ (K *ᵥ y_k)))`. -/
+@[expose]
 noncomputable def eminPcgAlpha (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) : ℝ :=
   let y := eminPcgSearchDir K piB M_inv f w₀ k
   eminPcgGamma K piB M_inv f w₀ k / (y ⬝ᵥ (piB *ᵥ (K *ᵥ y)))
@@ -155,7 +161,7 @@ noncomputable def eminPcgAlpha (K piB M_inv : Matrix m m ℝ) (f w₀ : m → �
 theorem eminPcgAlpha_def (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) :
     eminPcgAlpha K piB M_inv f w₀ k =
       let y := eminPcgSearchDir K piB M_inv f w₀ k
-      eminPcgGamma K piB M_inv f w₀ k / (y ⬝ᵥ (piB *ᵥ (K *ᵥ y))) := rfl
+      eminPcgGamma K piB M_inv f w₀ k / (y ⬝ᵥ (piB *ᵥ (K *ᵥ y))) := by rfl
 
 /-- Repaired signed single-step energy decrement `ΔE_k = -(γ_k * α_k)`. -/
 noncomputable def eminPcgEnergyDiff (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) : ℝ :=
@@ -164,7 +170,7 @@ noncomputable def eminPcgEnergyDiff (K piB M_inv : Matrix m m ℝ) (f w₀ : m �
 /-- Definitional expansion of `Papers.«arxiv-2208.02995».eminPcgEnergyDiff`. -/
 theorem eminPcgEnergyDiff_def (K piB M_inv : Matrix m m ℝ) (f w₀ : m → ℝ) (k : ℕ) :
     eminPcgEnergyDiff K piB M_inv f w₀ k =
-      -(eminPcgGamma K piB M_inv f w₀ k * eminPcgAlpha K piB M_inv f w₀ k) := rfl
+      -(eminPcgGamma K piB M_inv f w₀ k * eminPcgAlpha K piB M_inv f w₀ k) := by rfl
 
 /-- Nullspace PCG correction `Z *ᵥ ((Zᵀ * K * Z).pcgIterate (Zᵀ * M_inv * Z) b_Z 0 k).ofLp`. -/
 noncomputable def nullspacePcgDeltaW {k₁ : Type*} [Fintype k₁] [DecidableEq k₁]
@@ -176,7 +182,7 @@ theorem nullspacePcgDeltaW_def {k₁ : Type*} [Fintype k₁] [DecidableEq k₁]
     (K M_inv : Matrix m m ℝ) (Z : Matrix m k₁ ℝ) (f w₀ : m → ℝ) (k : ℕ) :
     nullspacePcgDeltaW K M_inv Z f w₀ k =
       Z *ᵥ ((Zᵀ * K * Z).pcgIterate (Zᵀ * M_inv * Z)
-        (WithLp.toLp 2 (Zᵀ *ᵥ (f - K *ᵥ w₀))) 0 k).ofLp := rfl
+        (WithLp.toLp 2 (Zᵀ *ᵥ (f - K *ᵥ w₀))) 0 k).ofLp := by rfl
 end AlgorithmSequence
 
 section InvariantsAndEquivalence
@@ -718,7 +724,7 @@ theorem nullspacePcg_chebyshev_sharp_le {k₁ : Type*} [Fintype k₁] [Decidable
       hBtZ, Matrix.zero_mulVec, add_zero]
   let b_Z : EuclideanSpace ℝ k₁ := WithLp.toLp 2 (Zᵀ *ᵥ (f - K *ᵥ w₀))
   let u_star : EuclideanSpace ℝ k₁ := K_Z⁻¹.toEuclideanLin b_Z
-  have hu_star_ofLp : u_star.ofLp = K_Z⁻¹ *ᵥ (Zᵀ *ᵥ (f - K *ᵥ w₀)) := rfl
+  have hu_star_ofLp : u_star.ofLp = K_Z⁻¹ *ᵥ (Zᵀ *ᵥ (f - K *ᵥ w₀)) := by rfl
   have hlhs : K.energyNorm (WithLp.toLp 2 (w_k - w_star)) =
       K_Z.energyNorm (K_Z.pcgIterate (Zᵀ * M_inv * Z) b_Z 0 k - u_star) := by
     have hdiff : w_k - w_star =

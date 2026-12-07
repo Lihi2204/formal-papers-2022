@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Arnoldi Cross Iteration, Worst-Case Arnoldi Value, and Limit Sets
 
-Formalization of Section 3 (, `arXiv:2209.14579v1`) on the $s$-step Arnoldi
+Formalization of Section 3 (`arXiv:2209.14579v1`) on the $s$-step Arnoldi
 projection, monic Arnoldi polynomials, the worst-case Arnoldi value $\Phi_s(A)$, the two-sided
 Arnoldi cross iteration $\mathrm{ACI}(s)$ alternating between $A$ and $A^T$, monotone
 interlacing of residual norms, vanishing step differences, the $\mathrm{ACI}(s)$ conjecture, and
@@ -70,24 +70,23 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section
-  :
-  - `\eqref{eqn:arnoldi}` and $\mathcal{M}_s$: `monicPolys`, `arnoldiPoly`.
-  - Lemma : `arnoldi_proj_min_norm`, `arnoldi_proj_eq_zero_iff`,
+- `FabLieTic22_arXiv.tex` (`arXiv:2209.14579v1`), Section 3:
+  - (7) and $\mathcal{M}_s$: `monicPolys`, `arnoldiPoly`.
+  - Lemma 1: `arnoldi_proj_min_norm`, `arnoldi_proj_eq_zero_iff`,
     `arnoldi_proj_unique_poly`.
-  - `\eqref{eqn:twk}`–`\eqref{eqn:vkp1}`: `aciWTilde`, `aciW`, `aciVTilde`, `aciV`.
-  - Definition `\eqref{eq:wcArnoldi}` and `\eqref{eqn:idealArnoldi}`: `worstCaseArnoldiValue`,
+  - (8)–(11): `aciWTilde`, `aciW`, `aciVTilde`, `aciV`.
+  - Definition 1 (12) and (13): `worstCaseArnoldiValue`,
     `continuous_norm_arnoldiProj`, `exists_worstCaseArnoldi`,
     `worstCaseArnoldiValue_le_idealArnoldi`.
-  - Theorem  and `\eqref{eqn:interlace}`: `aci_wellDefined`,
+  - Theorem 1 and (14): `aci_wellDefined`,
     `aci_monotone_interlace`, `worstCaseArnoldiValue_transpose`,
     `norm_aciWTilde_eq_norm_aciVTilde_succ_iff`,
     `norm_aciVTilde_succ_eq_norm_aciWTilde_succ_iff`.
-  - `\eqref{eqn:same-limit}` and Theorem : `aciLimitNorm`,
+  - (18) and Theorem 2: `aciLimitNorm`,
     `aciLimitNorm_pos`, `aciLimitNorm_le_worstCaseArnoldiValue`, `tendsto_norm_aciWTilde`,
     `tendsto_norm_aciVTilde_succ`, `tendsto_norm_aciW_sub_succ`, `tendsto_norm_aciV_sub_succ`.
   - $\mathrm{ACI}(s)$ conjecture (line 362): `ACIConjectureFor`, `ACIConjecture`.
-  - $\Sigma^A$, $T_A$, and Theorem : `aciDomain`, `arnoldiNormalizedMap`,
+  - $\Sigma^A$, $T_A$, and Theorem 3: `aciDomain`, `arnoldiNormalizedMap`,
     `continuousOn_arnoldiNormalizedMap`, `aciV_succ_eq`, `aciLimitSet`,
     `isClosed_aciLimitSet`, `isConnected_aciLimitSet`, `aciLimitSet_subset_aciDomain`,
     `arnoldiNormalizedMap_comp_eq_self_of_mem_aciLimitSet`.

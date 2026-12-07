@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.TwoDim
 # The Line Arrangement Space $L(\rho, \sigma) \cong \mathbb{R}^2$ and Butterfly Degenerations
 
 This module formalizes the 4-line arrangement construction of Richard Evan Schwartz's
-*Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v1`, `brahma.tex`
+*Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v4`, `brahma.tex`
 lines 185--207 and 226--240, Figure `pic1.eps` panels 3--4):
 
 * **The 4-line arrangement `L(ρ, σ)` parametrized by `(x, y) ∈ ℝ²`**: four lines

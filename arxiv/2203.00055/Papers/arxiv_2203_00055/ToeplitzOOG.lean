@@ -33,17 +33,19 @@ reciprocal singular values yields the repaired convex-proxy upper bound in terms
 
 ## Main declarations
 
-* `A_x`, `A_e` — closed-loop state and estimation-error transition matrices.
-* `toeplitzFxa`, `toeplitzFea`, `toeplitzFex`, `toeplitzFp`, `toeplitzFr` — block Toeplitz
-  rollout operators on `Fin N_h × Fin n_x`.
+* `Ax`, `Ae` — closed-loop state and estimation-error transition matrices.
+* `toeplitzFxa`, `toeplitzFea`, `toeplitzFex`, `toeplitzFp`, `toeplitzFr`, `toeplitzFrSec4` — block
+  Toeplitz rollout operators on `Fin N_h × Fin n_x`.
 * `toeplitz_rollout_eq` — exact finite-horizon rollout identity from zero initial state.
 * `det_blockLowerTriangular`, `det_toeplitzFxa`, `det_toeplitzFp`, `det_toeplitzFr`,
-  `det_kappaMat` — block-triangular determinant and invertibility results.
+  `det_kappaMat`, `det_toeplitzFrSec4`, `det_kappaMatSec4` — block-triangular determinant and
+  invertibility results.
 * `vecSqNorm`, `stackedOOG`, `stackedOOG_eq_eps_mul_maxSingularValue_sq`, `sdp_quadratic_iff` —
   exact stacked OOG formula and SDP quadratic-form equivalence.
 * `am_gm_nonneg_fin`, `singularValues_inv_eq_inv_singularValues_rev` — finite nonnegative AM-GM
   and reciprocal singular-value identity.
-* `impactProxy`, `stackedOOG_le_impactProxy_bound` — convex impact proxy and repaired OOG bound.
+* `impactProxy`, `impactProxySec4`, `stackedOOG_le_impactProxy_bound` — convex impact proxies
+  and repaired OOG bound.
 
 ## Source correspondence
 
@@ -54,15 +56,18 @@ reciprocal singular values yields the repaired convex-proxy upper bound in terms
 
 ## Formalization Notes
 
-* Section IV defines `A_{e,j} := A_j - L C` with `A_j = A + ΔA` (whereas Section II uses `A - L C`),
-  has a stray `B` in the bottom-row entry of `F_{ex}` (`5_design_problem.tex` line 37), and in
-  Lemma 4.1 (`5_design_problem.tex` line 51; `proof.tex` lines 18, 34–36) omits the square on
-  `σ̄(κ)` and writes `|\det(C_J C)^{N_h}|` for `|\det(C_J C⁻¹)^{N_h}|` in `proof.tex` lines 34–35.
-  `stackedOOG_le_impactProxy_bound` states and proves the sharp repaired bound under standard Lean
-  axioms; see `README.md#formalization-notes` items 1–4.
+* Section IV (`5_design_problem.tex` line 31) writes `A_{e,j} := A_j - L C = A + ΔA - L C`,
+  whereas Section II (`2_Problembackground.tex` lines 17 and 56) derives the observer error
+  transition matrix `A - L C`. `ToeplitzOOG.lean` repairs `Ae` to `A - L * C` (matching
+  `ClosedLoop.clA` for all `ΔA`), repairs the stray `B` in the bottom row of `F_{ex}`
+  (`5_design_problem.tex` line 37), and repairs Lemma 4.1 (`5_design_problem.tex` line 51;
+  `proof.tex` lines 18, 34–36) by squaring the singular-value upper bound and using
+  `|\det(C_J C⁻¹)^{N_h}|` (`stackedOOG_le_impactProxy_bound`), while making explicit
+  `IsUnit C_J.det` and the nonnegativity hypothesis in Lemma A.1 (`proof.tex` lines 6–8). See
+  `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,20 +80,21 @@ section ToeplitzMatrices
 variable {n_x : ℕ}
 
 /-- Closed-loop plant transition matrix `A + ΔA + B * K * C`. -/
-def A_x (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ) : Matrix (Fin n_x) (Fin n_x) ℝ :=
+def Ax (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ) : Matrix (Fin n_x) (Fin n_x) ℝ :=
   A + ΔA + B * K * C
 
-/-- Unfolding lemma for `A_x`. -/
+/-- Unfolding lemma for `Ax`. -/
 theorem A_x_def (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ) :
-    A_x A ΔA B C K = A + ΔA + B * K * C := rfl
+    Ax A ΔA B C K = A + ΔA + B * K * C := by rfl
 
-/-- Closed-loop observer error transition matrix `A + ΔA - L * C`. -/
-def A_e (A ΔA C L : Matrix (Fin n_x) (Fin n_x) ℝ) : Matrix (Fin n_x) (Fin n_x) ℝ :=
-  A + ΔA - L * C
+/-- Closed-loop observer error transition matrix `A - L * C` (Section II Eq. (7), repaired from
+Section IV `5_design_problem.tex` line 31's `A_j - L C`). -/
+def Ae (A C L : Matrix (Fin n_x) (Fin n_x) ℝ) : Matrix (Fin n_x) (Fin n_x) ℝ :=
+  A - L * C
 
-/-- Unfolding lemma for `A_e`. -/
-theorem A_e_def (A ΔA C L : Matrix (Fin n_x) (Fin n_x) ℝ) :
-    A_e A ΔA C L = A + ΔA - L * C := rfl
+/-- Unfolding lemma for `Ae`. -/
+theorem A_e_def (A C L : Matrix (Fin n_x) (Fin n_x) ℝ) :
+    Ae A C L = A - L * C := by rfl
 
 /-- Block lower-triangular Toeplitz matrix mapping stacked attacks to stacked plant states. -/
 def toeplitzFxa (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
@@ -101,33 +107,33 @@ def toeplitzFxa (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
 theorem toeplitzFxa_apply (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ)
     (t s : Fin N_h) (i j : Fin n_x) :
     toeplitzFxa A ΔA B C K N_h (t, i) (s, j) =
-      if s.val ≤ t.val then ((A_x A ΔA B C K) ^ (t.val - s.val) * B) i j else 0 := rfl
+      if s.val ≤ t.val then ((Ax A ΔA B C K) ^ (t.val - s.val) * B) i j else 0 := by rfl
 
 /-- Block lower-triangular Toeplitz matrix from stacked attacks directly to estimation errors. -/
-def toeplitzFea (A ΔA B C L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
+def toeplitzFea (A B C L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
     Matrix (Fin N_h × Fin n_x) (Fin N_h × Fin n_x) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦
-    if s.val ≤ t.val then ((A + ΔA - L * C) ^ (t.val - s.val) * B) i j else 0
+    if s.val ≤ t.val then ((A - L * C) ^ (t.val - s.val) * B) i j else 0
 
 /-- Entrywise formula for `toeplitzFea`. -/
 @[simp, grind =]
-theorem toeplitzFea_apply (A ΔA B C L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ)
+theorem toeplitzFea_apply (A B C L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ)
     (t s : Fin N_h) (i j : Fin n_x) :
-    toeplitzFea A ΔA B C L N_h (t, i) (s, j) =
-      if s.val ≤ t.val then ((A_e A ΔA C L) ^ (t.val - s.val) * B) i j else 0 := rfl
+    toeplitzFea A B C L N_h (t, i) (s, j) =
+      if s.val ≤ t.val then ((Ae A C L) ^ (t.val - s.val) * B) i j else 0 := by rfl
 
 /-- Strictly block lower-triangular Toeplitz matrix coupling stacked states to estimation errors. -/
 def toeplitzFex (A ΔA C L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
     Matrix (Fin N_h × Fin n_x) (Fin N_h × Fin n_x) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦
-    if s.val < t.val then ((A + ΔA - L * C) ^ (t.val - 1 - s.val) * ΔA) i j else 0
+    if s.val < t.val then ((A - L * C) ^ (t.val - 1 - s.val) * ΔA) i j else 0
 
 /-- Entrywise formula for `toeplitzFex`. -/
 @[simp, grind =]
 theorem toeplitzFex_apply (A ΔA C L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ)
     (t s : Fin N_h) (i j : Fin n_x) :
     toeplitzFex A ΔA C L N_h (t, i) (s, j) =
-      if s.val < t.val then ((A_e A ΔA C L) ^ (t.val - 1 - s.val) * ΔA) i j else 0 := rfl
+      if s.val < t.val then ((Ae A C L) ^ (t.val - 1 - s.val) * ΔA) i j else 0 := by rfl
 
 /-- Stacked map from attack inputs to performance outputs. -/
 def toeplitzFp (A ΔA B C C_J K : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
@@ -137,19 +143,19 @@ def toeplitzFp (A ΔA B C C_J K : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
 /-- Unfolding lemma for `toeplitzFp`. -/
 theorem toeplitzFp_def (A ΔA B C C_J K : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
     toeplitzFp A ΔA B C C_J K N_h =
-      (1 : Matrix (Fin N_h) (Fin N_h) ℝ) ⊗ₖ C_J * toeplitzFxa A ΔA B C K N_h := rfl
+      (1 : Matrix (Fin N_h) (Fin N_h) ℝ) ⊗ₖ C_J * toeplitzFxa A ΔA B C K N_h := by rfl
 
 /-- Stacked map from attack inputs to detection residuals. -/
 def toeplitzFr (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
     Matrix (Fin N_h × Fin n_x) (Fin N_h × Fin n_x) ℝ :=
   Matrix.kronecker (1 : Matrix (Fin N_h) (Fin N_h) ℝ) C *
-    (toeplitzFea A ΔA B C L N_h + toeplitzFex A ΔA C L N_h * toeplitzFxa A ΔA B C K N_h)
+    (toeplitzFea A B C L N_h + toeplitzFex A ΔA C L N_h * toeplitzFxa A ΔA B C K N_h)
 
 /-- Unfolding lemma for `toeplitzFr`. -/
 theorem toeplitzFr_def (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
     toeplitzFr A ΔA B C K L N_h =
       (1 : Matrix (Fin N_h) (Fin N_h) ℝ) ⊗ₖ C *
-        (toeplitzFea A ΔA B C L N_h + toeplitzFex A ΔA C L N_h * toeplitzFxa A ΔA B C K N_h) :=
+        (toeplitzFea A B C L N_h + toeplitzFex A ΔA C L N_h * toeplitzFxa A ΔA B C K N_h) := by
   rfl
 
 private theorem one_kronecker_mulVec {N_h : ℕ} (D : Matrix (Fin n_x) (Fin n_x) ℝ)
@@ -185,38 +191,38 @@ def rolloutXp (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (a_vec : Fin N_h × Fin n_x → ℝ) : ℕ → Fin n_x → ℝ
   | 0 => 0
   | k + 1 =>
-      A_x A ΔA B C K *ᵥ rolloutXp A ΔA B C K a_vec k +
+      Ax A ΔA B C K *ᵥ rolloutXp A ΔA B C K a_vec k +
         B *ᵥ fun i ↦ if hk : k < N_h then a_vec (⟨k, hk⟩, i) else 0
 
 @[simp]
 theorem rolloutXp_zero (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ)
-    (a_vec : Fin N_h × Fin n_x → ℝ) : rolloutXp A ΔA B C K a_vec 0 = 0 := rfl
+    (a_vec : Fin N_h × Fin n_x → ℝ) : rolloutXp A ΔA B C K a_vec 0 = 0 := by rfl
 
 theorem rolloutXp_succ (A ΔA B C K : Matrix (Fin n_x) (Fin n_x) ℝ)
     (a_vec : Fin N_h × Fin n_x → ℝ) (k : ℕ) :
     rolloutXp A ΔA B C K a_vec (k + 1) =
-      A_x A ΔA B C K *ᵥ rolloutXp A ΔA B C K a_vec k +
-        B *ᵥ fun i ↦ if hk : k < N_h then a_vec (⟨k, hk⟩, i) else 0 := rfl
+      Ax A ΔA B C K *ᵥ rolloutXp A ΔA B C K a_vec k +
+        B *ᵥ fun i ↦ if hk : k < N_h then a_vec (⟨k, hk⟩, i) else 0 := by rfl
 
 /-- Discrete-time estimation-error trajectory from zero initial state driven by `a_vec`. -/
 def rolloutErr (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ)
     (a_vec : Fin N_h × Fin n_x → ℝ) : ℕ → Fin n_x → ℝ
   | 0 => 0
   | k + 1 =>
-      A_e A ΔA C L *ᵥ rolloutErr A ΔA B C K L a_vec k +
+      Ae A C L *ᵥ rolloutErr A ΔA B C K L a_vec k +
         ΔA *ᵥ rolloutXp A ΔA B C K a_vec k +
         B *ᵥ fun i ↦ if hk : k < N_h then a_vec (⟨k, hk⟩, i) else 0
 
 @[simp]
 theorem rolloutErr_zero (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ)
-    (a_vec : Fin N_h × Fin n_x → ℝ) : rolloutErr A ΔA B C K L a_vec 0 = 0 := rfl
+    (a_vec : Fin N_h × Fin n_x → ℝ) : rolloutErr A ΔA B C K L a_vec 0 = 0 := by rfl
 
 theorem rolloutErr_succ (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ)
     (a_vec : Fin N_h × Fin n_x → ℝ) (k : ℕ) :
     rolloutErr A ΔA B C K L a_vec (k + 1) =
-      A_e A ΔA C L *ᵥ rolloutErr A ΔA B C K L a_vec k +
+      Ae A C L *ᵥ rolloutErr A ΔA B C K L a_vec k +
         ΔA *ᵥ rolloutXp A ΔA B C K a_vec k +
-        B *ᵥ fun i ↦ if hk : k < N_h then a_vec (⟨k, hk⟩, i) else 0 := rfl
+        B *ᵥ fun i ↦ if hk : k < N_h then a_vec (⟨k, hk⟩, i) else 0 := by rfl
 
 private theorem rollout_eq_sum_pow_mulVec
     (M : Matrix (Fin n_x) (Fin n_x) ℝ) (z u : ℕ → Fin n_x → ℝ)
@@ -267,15 +273,15 @@ theorem toeplitz_rollout_eq_of_recurrence
     (a_vec : Fin N_h × Fin n_x → ℝ) (x_p e : ℕ → Fin n_x → ℝ)
     (hx0 : x_p 0 = 0) (he0 : e 0 = 0)
     (hxstep : ∀ t : Fin N_h,
-      x_p (t.val + 1) = A_x A ΔA B C K *ᵥ x_p t.val + B *ᵥ fun i ↦ a_vec (t, i))
+      x_p (t.val + 1) = Ax A ΔA B C K *ᵥ x_p t.val + B *ᵥ fun i ↦ a_vec (t, i))
     (hestep : ∀ t : Fin N_h,
       e (t.val + 1) =
-        A_e A ΔA C L *ᵥ e t.val + ΔA *ᵥ x_p t.val + B *ᵥ fun i ↦ a_vec (t, i)) :
+        Ae A C L *ᵥ e t.val + ΔA *ᵥ x_p t.val + B *ᵥ fun i ↦ a_vec (t, i)) :
     let x_p_vec : Fin N_h × Fin n_x → ℝ := fun p ↦ x_p (p.1.val + 1) p.2
     ∀ t : Fin N_h,
       (x_p (t.val + 1) = fun i ↦ (toeplitzFxa A ΔA B C K N_h *ᵥ a_vec) (t, i)) ∧
       (e (t.val + 1) = fun i ↦
-        (toeplitzFea A ΔA B C L N_h *ᵥ a_vec + toeplitzFex A ΔA C L N_h *ᵥ x_p_vec) (t, i)) ∧
+        (toeplitzFea A B C L N_h *ᵥ a_vec + toeplitzFex A ΔA C L N_h *ᵥ x_p_vec) (t, i)) ∧
       (C_J *ᵥ x_p (t.val + 1) =
         fun i ↦ (toeplitzFp A ΔA B C C_J K N_h *ᵥ a_vec) (t, i)) ∧
       (C *ᵥ e (t.val + 1) =
@@ -285,27 +291,27 @@ theorem toeplitz_rollout_eq_of_recurrence
   have hxp_all : ∀ s : Fin N_h,
       x_p (s.val + 1) = fun i ↦ (toeplitzFxa A ΔA B C K N_h *ᵥ a_vec) (s, i) := by
     intro s
-    have hs := rollout_eq_sum_pow_mulVec (A_x A ΔA B C K) x_p (fun k ↦ B *ᵥ u_a k) hx0
+    have hs := rollout_eq_sum_pow_mulVec (Ax A ΔA B C K) x_p (fun k ↦ B *ᵥ u_a k) hx0
       (fun m hm ↦ by simpa [u_a, hm] using hxstep ⟨m, hm⟩) s.val s.isLt
     simp only [Matrix.mulVec_mulVec] at hs
-    rw [hs, lowerToeplitz_mulVec_eq_sum (fun d ↦ A_x A ΔA B C K ^ d * B) _
+    rw [hs, lowerToeplitz_mulVec_eq_sum (fun d ↦ Ax A ΔA B C K ^ d * B) _
       (toeplitzFxa_apply A ΔA B C K N_h)]
   have hxp : x_p (t.val + 1) = fun i ↦ (toeplitzFxa A ΔA B C K N_h *ᵥ a_vec) (t, i) :=
     hxp_all t
   have he_sum : e (t.val + 1) = ∑ s ∈ Finset.range (t.val + 1),
-      (A_e A ΔA C L ^ (t.val - s)) *ᵥ (ΔA *ᵥ x_p s + B *ᵥ u_a s) :=
-    rollout_eq_sum_pow_mulVec (A_e A ΔA C L) e (fun k ↦ ΔA *ᵥ x_p k + B *ᵥ u_a k) he0
+      (Ae A C L ^ (t.val - s)) *ᵥ (ΔA *ᵥ x_p s + B *ᵥ u_a s) :=
+    rollout_eq_sum_pow_mulVec (Ae A C L) e (fun k ↦ ΔA *ᵥ x_p k + B *ᵥ u_a k) he0
       (fun m hm ↦ by simpa [u_a, hm, add_assoc] using hestep ⟨m, hm⟩) t.val t.isLt
   have he : e (t.val + 1) = fun i ↦
-      (toeplitzFea A ΔA B C L N_h *ᵥ a_vec + toeplitzFex A ΔA C L N_h *ᵥ x_p_vec) (t, i) := by
+      (toeplitzFea A B C L N_h *ᵥ a_vec + toeplitzFex A ΔA C L N_h *ᵥ x_p_vec) (t, i) := by
     rw [he_sum]
     simp_rw [Matrix.mulVec_add, Finset.sum_add_distrib, Matrix.mulVec_mulVec]
-    have hEa : ∑ s ∈ Finset.range (t.val + 1), (A_e A ΔA C L ^ (t.val - s) * B) *ᵥ u_a s =
-        fun i ↦ (toeplitzFea A ΔA B C L N_h *ᵥ a_vec) (t, i) :=
-      (lowerToeplitz_mulVec_eq_sum (fun d ↦ A_e A ΔA C L ^ d * B) _
-        (toeplitzFea_apply A ΔA B C L N_h) a_vec t).symm
+    have hEa : ∑ s ∈ Finset.range (t.val + 1), (Ae A C L ^ (t.val - s) * B) *ᵥ u_a s =
+        fun i ↦ (toeplitzFea A B C L N_h *ᵥ a_vec) (t, i) :=
+      (lowerToeplitz_mulVec_eq_sum (fun d ↦ Ae A C L ^ d * B) _
+        (toeplitzFea_apply A B C L N_h) a_vec t).symm
     have hEx : ∑ s ∈ Finset.range (t.val + 1),
-          (A_e A ΔA C L ^ (t.val - s) * ΔA) *ᵥ x_p s =
+          (Ae A C L ^ (t.val - s) * ΔA) *ᵥ x_p s =
         fun i ↦ (toeplitzFex A ΔA C L N_h *ᵥ x_p_vec) (t, i) := by
       rw [Finset.sum_range_succ']
       simp only [hx0, Matrix.mulVec_zero, add_zero]
@@ -343,7 +349,7 @@ theorem toeplitz_rollout_eq (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ)
     ∀ t : Fin N_h,
       (x_p (t.val + 1) = fun i ↦ (toeplitzFxa A ΔA B C K N_h *ᵥ a_vec) (t, i)) ∧
       (e (t.val + 1) = fun i ↦
-        (toeplitzFea A ΔA B C L N_h *ᵥ a_vec + toeplitzFex A ΔA C L N_h *ᵥ x_p_vec) (t, i)) ∧
+        (toeplitzFea A B C L N_h *ᵥ a_vec + toeplitzFex A ΔA C L N_h *ᵥ x_p_vec) (t, i)) ∧
       (C_J *ᵥ x_p (t.val + 1) =
         fun i ↦ (toeplitzFp A ΔA B C C_J K N_h *ᵥ a_vec) (t, i)) ∧
       (C *ᵥ e (t.val + 1) =
@@ -413,14 +419,14 @@ theorem det_toeplitzFr (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : �
   refine det_blockLowerTriangular _ (C * B) (fun t s hts i j ↦ ?_) (fun t ↦ ?_)
   · rw [toeplitzFr_def, one_kronecker_mul_apply]
     have h0 : (Matrix.of fun i' j' ↦
-        (toeplitzFea A ΔA B C L N_h +
+        (toeplitzFea A B C L N_h +
           toeplitzFex A ΔA C L N_h * toeplitzFxa A ΔA B C K N_h) (t, i') (s, j')) = 0 := by
       ext i' j'; simp [Nat.not_le.mpr hts, hprod t s hts.le i' j']
     rw [h0, Matrix.mul_zero, Matrix.zero_apply]
   · ext i j
     rw [toeplitzFr_def, one_kronecker_mul_apply]
     have hB : (Matrix.of fun i' j' ↦
-        (toeplitzFea A ΔA B C L N_h +
+        (toeplitzFea A B C L N_h +
           toeplitzFex A ΔA C L N_h * toeplitzFxa A ΔA B C K N_h) (t, i') (t, j')) = B := by
       ext i' j'; simp [hprod t t le_rfl i' j']
     rw [hB]
@@ -440,12 +446,81 @@ def kappaMat (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
 /-- Unfolding lemma for `kappaMat`. -/
 theorem kappaMat_def (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
     kappaMat A ΔA B C C_J K L N_h =
-      toeplitzFp A ΔA B C C_J K N_h * (toeplitzFr A ΔA B C K L N_h)⁻¹ := rfl
+      toeplitzFp A ΔA B C C_J K N_h * (toeplitzFr A ΔA B C K L N_h)⁻¹ := by rfl
 
 /-- Determinant of `kappaMat` when `B` is invertible. -/
 theorem det_kappaMat (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ)
     (hB : IsUnit B.det) : (kappaMat A ΔA B C C_J K L N_h).det = (C_J * C⁻¹).det ^ N_h := by
   rw [kappaMat_def, Matrix.det_mul, Matrix.det_nonsing_inv, det_toeplitzFp, det_toeplitzFr,
+    Ring.inverse_eq_inv]
+  simp only [Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv, mul_pow]
+  have hBne : B.det ≠ 0 := hB.ne_zero
+  field_simp [hBne]
+  rw [div_eq_mul_inv, one_div, inv_pow]
+
+/-- Section IV literal residual Toeplitz matrix (`5_design_problem.tex:31`, using
+`A_{e,j} = A + ΔA - L * C`). -/
+def toeplitzFrSec4 (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
+    Matrix (Fin N_h × Fin n_x) (Fin N_h × Fin n_x) ℝ :=
+  Matrix.kronecker (1 : Matrix (Fin N_h) (Fin N_h) ℝ) C *
+    (toeplitzFea (A + ΔA) B C L N_h +
+      toeplitzFex (A + ΔA) ΔA C L N_h * toeplitzFxa A ΔA B C K N_h)
+
+/-- Unfolding lemma for `toeplitzFrSec4`. -/
+theorem toeplitzFrSec4_def (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
+    toeplitzFrSec4 A ΔA B C K L N_h =
+      (1 : Matrix (Fin N_h) (Fin N_h) ℝ) ⊗ₖ C *
+        (toeplitzFea (A + ΔA) B C L N_h +
+          toeplitzFex (A + ΔA) ΔA C L N_h * toeplitzFxa A ΔA B C K N_h) := by rfl
+
+/-- Determinant of `toeplitzFrSec4`. -/
+theorem det_toeplitzFrSec4 (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
+    (toeplitzFrSec4 A ΔA B C K L N_h).det = (C * B).det ^ N_h := by
+  have hprod : ∀ t s : Fin N_h, t ≤ s → ∀ i j,
+      (toeplitzFex (A + ΔA) ΔA C L N_h * toeplitzFxa A ΔA B C K N_h) (t, i) (s, j) = 0 := by
+    intro t s hts i j
+    rw [Matrix.mul_apply, Fintype.sum_prod_type]
+    refine Finset.sum_eq_zero fun u _ ↦ Finset.sum_eq_zero fun k _ ↦ ?_
+    by_cases hut : u.val < t.val
+    · simp [show ¬ s.val ≤ u.val by omega]
+    · simp [hut]
+  refine det_blockLowerTriangular _ (C * B) (fun t s hts i j ↦ ?_) (fun t ↦ ?_)
+  · rw [toeplitzFrSec4_def, one_kronecker_mul_apply]
+    have h0 : (Matrix.of fun i' j' ↦
+        (toeplitzFea (A + ΔA) B C L N_h +
+          toeplitzFex (A + ΔA) ΔA C L N_h * toeplitzFxa A ΔA B C K N_h) (t, i') (s, j')) = 0 := by
+      ext i' j'; simp [Nat.not_le.mpr hts, hprod t s hts.le i' j']
+    rw [h0, Matrix.mul_zero, Matrix.zero_apply]
+  · ext i j
+    rw [toeplitzFrSec4_def, one_kronecker_mul_apply]
+    have hB : (Matrix.of fun i' j' ↦
+        (toeplitzFea (A + ΔA) B C L N_h +
+          toeplitzFex (A + ΔA) ΔA C L N_h * toeplitzFxa A ΔA B C K N_h) (t, i') (t, j')) = B := by
+      ext i' j'; simp [hprod t t le_rfl i' j']
+    rw [hB]
+
+/-- Invertibility of `toeplitzFrSec4` when `B` and `C` are invertible. -/
+theorem isUnit_det_toeplitzFrSec4 (A ΔA B C K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ)
+    (hB : IsUnit B.det) (hC : IsUnit C.det) :
+    IsUnit (toeplitzFrSec4 A ΔA B C K L N_h).det := by
+  rw [det_toeplitzFrSec4, Matrix.det_mul]
+  exact (hC.mul hB).pow N_h
+
+/-- Section IV literal normalized stacked transfer matrix `κ_lit = F_p F_{r,lit}⁻¹`
+(`5_design_problem.tex:31,49`). -/
+def kappaMatSec4 (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
+    Matrix (Fin N_h × Fin n_x) (Fin N_h × Fin n_x) ℝ :=
+  toeplitzFp A ΔA B C C_J K N_h * (toeplitzFrSec4 A ΔA B C K L N_h)⁻¹
+
+/-- Unfolding lemma for `kappaMatSec4`. -/
+theorem kappaMatSec4_def (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ) :
+    kappaMatSec4 A ΔA B C C_J K L N_h =
+      toeplitzFp A ΔA B C C_J K N_h * (toeplitzFrSec4 A ΔA B C K L N_h)⁻¹ := by rfl
+
+/-- Determinant of `kappaMatSec4` when `B` is invertible. -/
+theorem det_kappaMatSec4 (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ) (N_h : ℕ)
+    (hB : IsUnit B.det) : (kappaMatSec4 A ΔA B C C_J K L N_h).det = (C_J * C⁻¹).det ^ N_h := by
+  rw [kappaMatSec4_def, Matrix.det_mul, Matrix.det_nonsing_inv, det_toeplitzFp, det_toeplitzFrSec4,
     Ring.inverse_eq_inv]
   simp only [Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv, mul_pow]
   have hBne : B.det ≠ 0 := hB.ne_zero
@@ -461,7 +536,7 @@ def vecSqNorm {N_h n_x : ℕ} (v : Fin N_h × Fin n_x → ℝ) : ℝ := ∑ p, (
 
 /-- Unfolding lemma for `vecSqNorm`. -/
 theorem vecSqNorm_def {N_h n_x : ℕ} (v : Fin N_h × Fin n_x → ℝ) :
-    vecSqNorm v = ∑ p, (v p) ^ 2 := rfl
+    vecSqNorm v = ∑ p, (v p) ^ 2 := by rfl
 
 /-- Stacked finite-horizon output-to-output `ℓ₂`-gain optimization value. -/
 def stackedOOG {N_h n_x : ℕ}
@@ -473,7 +548,7 @@ def stackedOOG {N_h n_x : ℕ}
 theorem stackedOOG_def {N_h n_x : ℕ}
     (F_p F_r : Matrix (Fin N_h × Fin n_x) (Fin N_h × Fin n_x) ℝ) (ε_r : ℝ) :
     stackedOOG F_p F_r ε_r = sSup { val : ℝ | ∃ a_vec : Fin N_h × Fin n_x → ℝ,
-      vecSqNorm (F_r *ᵥ a_vec) ≤ ε_r ∧ val = vecSqNorm (F_p *ᵥ a_vec) } := rfl
+      vecSqNorm (F_r *ᵥ a_vec) ≤ ε_r ∧ val = vecSqNorm (F_p *ᵥ a_vec) } := by rfl
 
 private theorem vecSqNorm_eq_norm_sq {ι : Type*} [Fintype ι] (v : ι → ℝ) :
     ∑ p, (v p) ^ 2 = ‖WithLp.toLp 2 v‖ ^ 2 := by
@@ -804,7 +879,7 @@ def impactProxy {n_x : ℕ} (η : ℝ) (A ΔA B C C_J K L : Matrix (Fin n_x) (Fi
 theorem impactProxy_def {n_x : ℕ} (η : ℝ) (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ)
     (N_h : ℕ) :
     impactProxy η A ΔA B C C_J K L N_h = η * ‖K‖ ^ 2 +
-      (Matrix.toEuclideanLin (kappaMat A ΔA B C C_J K L N_h)⁻¹).kyFanSum (n_x * N_h - 1) := rfl
+      (Matrix.toEuclideanLin (kappaMat A ΔA B C C_J K L N_h)⁻¹).kyFanSum (n_x * N_h - 1) := by rfl
 
 /-- Repaired upper bound on the stacked OOG in terms of the convex impact proxy. -/
 theorem stackedOOG_le_impactProxy_bound {n_x : ℕ}
@@ -893,6 +968,20 @@ theorem stackedOOG_le_impactProxy_bound {n_x : ℕ}
   change ε_r * (σ 0) ^ 2 ≤ _
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left hsq hε
+
+/-- Section IV literal convex impact proxy (`5_design_problem.tex:31,51`, using
+`A_{e,j} = A + ΔA - L * C` via `kappaMatSec4`). -/
+def impactProxySec4 {n_x : ℕ} (η : ℝ) (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ)
+    (N_h : ℕ) : ℝ :=
+  η * ‖K‖ ^ 2 +
+    (Matrix.toEuclideanLin (kappaMatSec4 A ΔA B C C_J K L N_h)⁻¹).kyFanSum (n_x * N_h - 1)
+
+/-- Unfolding lemma for `impactProxySec4`. -/
+theorem impactProxySec4_def {n_x : ℕ} (η : ℝ) (A ΔA B C C_J K L : Matrix (Fin n_x) (Fin n_x) ℝ)
+    (N_h : ℕ) :
+    impactProxySec4 η A ΔA B C C_J K L N_h = η * ‖K‖ ^ 2 +
+      (Matrix.toEuclideanLin (kappaMatSec4 A ΔA B C C_J K L N_h)⁻¹).kyFanSum (n_x * N_h - 1) := by
+  rfl
 
 end ImpactProxy
 

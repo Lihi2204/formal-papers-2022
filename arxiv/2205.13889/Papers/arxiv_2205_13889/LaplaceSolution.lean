@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Rybczyński, Zbigniew Włodarczyk,
-   "Non-exponential decay in classical stochastic processes with memory", arXiv:2205.13889 (v1),
+   "Non-exponential decay in classical stochastic processes with memory", arXiv:2205.13889 (v3),
    https://arxiv.org/abs/2205.13889, DOI: https://doi.org/10.5506/APhysPolB.54.2-A2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Cauchy.Basic
 # Laplace-Transform Formal Solution and Noise Correlator (Appendix A, Part 1)
 
 Formalizes the Laplace-transform derivations in Appendix A (`sec:Appendix`, Eqs. (A1), (A3),
-(A4), (A5)) of Rybczyński and Włodarczyk (`arXiv:2205.13889v1`):
+(A4), (A5)) of Rybczyński and Włodarczyk (`arXiv:2205.13889v3`):
 
 1. **Kernel Laplace transform & characteristic polynomial (Eq. (A4), L267)**:
    `laplaceTransform_memoryKernel` evaluates

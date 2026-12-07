@@ -46,13 +46,13 @@ R. B. Paris, `arXiv:2205.03161v1`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.03161v1`, Sections 1--2): `\label{e15}`
-  (lines 90--92, Part 1); `\label{e110}` (line 126, Part 2); `\label{e21}` (lines 149--162, Part 3);
+* `main.tex` (`arXiv:2205.03161v1`, Sections 1--2): `(1.5)`
+  (lines 90--92, Part 1); `(1.10)` (line 126, Part 2); `(2.1)` (lines 149--162, Part 3);
   ${}_2 F_1$ and oscillatory Gamma specializations (lines 164--173, Part 4).
 
 ## Formalization Notes
 
-* `arXiv:2205.03161v1`, Section 2, `\label{e21}` (lines 147--156): stated under $\xi > 0, a > 0,
+* `arXiv:2205.03161v1`, Section 2, `(2.1)` (lines 147--156): stated under $\xi > 0, a > 0,
   y > 0, \mathrm{Re}(\mu + \nu) > -1/2$, the ${}_1\Psi_1$ series has $\Delta = 1 - 2/\xi$: for
   $0 < \xi < 1$ ($\Delta < -1$) it diverges for all $y > 0$
   (`Papers.arxiv_2205_03161.not_summable_foxWrightTerm_theorem1_of_lt_one`,
@@ -72,7 +72,7 @@ R. B. Paris, `arXiv:2205.03161v1`.
   value $\arctan(y / a)$ proved in `Papers.arxiv_2205_03161.fourierSineTransform_inv_mul_exp`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -134,7 +134,7 @@ def foxWrightSigma (μ : ℂ) (ξ : ℝ) (ν : ℂ) : ℂ := (2 * μ + 2 * ν + 
 
 /-- Definitional unfolding of `Papers.arxiv_2205_03161.foxWrightSigma`. -/
 theorem foxWrightSigma_def (μ : ℂ) (ξ : ℝ) (ν : ℂ) :
-    foxWrightSigma μ ξ ν = (2 * μ + 2 * ν + 3) / (2 * (ξ : ℂ)) := rfl
+    foxWrightSigma μ ξ ν = (2 * μ + 2 * ν + 3) / (2 * (ξ : ℂ)) := by rfl
 
 @[simp, grind =] theorem foxWrightSigma_re (μ : ℂ) (ξ : ℝ) (ν : ℂ) :
     (foxWrightSigma μ ξ ν).re = (2 * μ.re + 2 * ν.re + 3) / (2 * ξ) := by
@@ -168,7 +168,7 @@ def besselFoxWrightIntegral1 (μ : ℂ) (ξ : ℝ) (a ν : ℂ) (y : ℝ) : ℂ 
 theorem besselFoxWrightIntegral1_def (μ : ℂ) (ξ : ℝ) (a ν : ℂ) (y : ℝ) :
     besselFoxWrightIntegral1 μ ξ a ν y = ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ μ *
       Complex.exp (-a * (x : ℂ) ^ (ξ : ℂ)) * (Real.sqrt (x * y) : ℂ) *
-      Complex.besselJ ν ((x * y : ℝ) : ℂ) := rfl
+      Complex.besselJ ν ((x * y : ℝ) : ℂ) := by rfl
 
 @[simp, grind =] theorem besselFoxWrightIntegral1_zero_right (μ : ℂ) (ξ : ℝ) (a ν : ℂ) :
     besselFoxWrightIntegral1 μ ξ a ν 0 = 0 := by simp [besselFoxWrightIntegral1_def]
@@ -181,7 +181,7 @@ def realBesselFoxWrightIntegral1 (μ ξ a ν y : ℝ) : ℝ :=
 /-- Definitional unfolding of `Papers.arxiv_2205_03161.realBesselFoxWrightIntegral1`. -/
 theorem realBesselFoxWrightIntegral1_def (μ ξ a ν y : ℝ) :
     realBesselFoxWrightIntegral1 μ ξ a ν y = ∫ x in Set.Ioi (0 : ℝ),
-      x ^ μ * Real.exp (-a * x ^ ξ) * Real.sqrt (x * y) * Real.besselJ ν (x * y) := rfl
+      x ^ μ * Real.exp (-a * x ^ ξ) * Real.sqrt (x * y) * Real.besselJ ν (x * y) := by rfl
 
 @[simp, grind =] theorem realBesselFoxWrightIntegral1_zero_right (μ ξ a ν : ℝ) :
     realBesselFoxWrightIntegral1 μ ξ a ν 0 = 0 := by simp [realBesselFoxWrightIntegral1_def]

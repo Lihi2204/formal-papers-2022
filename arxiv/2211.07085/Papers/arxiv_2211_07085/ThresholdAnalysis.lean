@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hsiao-Wen Yu, Cheng-En Lee, Ruhui Zhang,
    Cheng-Shang Chang, Duan-Shin Lee, "Degree-degree Correlated Low-density Parity-check Codes
-   Over a Binary Erasure Channel", arXiv:2211.07085 (v1), https://arxiv.org/abs/2211.07085.
+   Over a Binary Erasure Channel", arXiv:2211.07085 (v2), https://arxiv.org/abs/2211.07085.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,14 +21,14 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Threshold Improvement and Unequal Error Protection in Two-Degree LDPC Codes (`arXiv:2211.07085v1`)
+# Threshold Improvement and Unequal Error Protection in Two-Degree LDPC Codes (`arXiv:2211.07085v2`)
 
 Exact ensemble specialization from the general two-degree family to the anti-diagonal two-block
 construction, closed-form two-type density evolution recursions, unequal error protection (UEP)
 degree ordering and high-degree recovery beyond the overall capacity bound $1 / G = 1 / 3$, and
 strict decoding-threshold improvement under negative degree-degree correlation for Hsiao-Wen Yu,
 Cheng-En Lee, Ruhui Zhang, Cheng-Shang Chang, and Duan-Shin Lee, *Degree-degree Correlated
-Low-density Parity-check Codes Over a Binary Erasure Channel* (`arXiv:2211.07085v1`), formalized
+Low-density Parity-check Codes Over a Binary Erasure Channel* (`arXiv:2211.07085v2`), formalized
 under standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv2023.tex` (`arXiv:2211.07085v1`):
+Anchored to `arXiv2023.tex` (`arXiv:2211.07085v2`):
 - Appendix A (`\label{eq:twodb5555}`, lines 1641–1642) and Example 1:
   `twoDegreeGeneralEnsemble_eq_twoDegreeBivariateEnsemble`.
 - Section IV-A (`\label{sec:blocknum}`, lines 1265–1296, Figure 2 `mtep.png`):

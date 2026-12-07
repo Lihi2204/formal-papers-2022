@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Sun, "U-duality and Courant Algebroid
-   in Exceptional Field Theory", arXiv:2211.08286 (v1), https://arxiv.org/abs/2211.08286.
+   in Exceptional Field Theory", arXiv:2211.08286 (v2), https://arxiv.org/abs/2211.08286.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.LinearAlgebra.Dimension.Finrank
-/-! # `SL(5)` Bivectors, Extended Section Condition, and Courant Algebra (`arXiv:2211.08286v1`) -/
+/-! # `SL(5)` Bivectors, Extended Section Condition, and Courant Algebra (`arXiv:2211.08286v2`) -/
 public section
 noncomputable section
 namespace Papers.arxiv_2211_08286

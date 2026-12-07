@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Example 2 (lines 249–252) and Example 6 (lines 333–337) of Sebastián
 Barbieri, *Aperiodic subshifts of finite type on groups which are not finitely generated*
-(`arXiv:2204.02447v2`, *Proc. Amer. Math. Soc.* 151 (2023), 3539–3543):
+(`arXiv:2204.02447v3`, *Proc. Amer. Math. Soc.* 151 (2023), 3539–3543):
 
 1. **Example 2 (Non-finitely generated group $\mathbb{Q}^2$, lines 249–252)**:
    - `Papers.arxiv_2204_02447.not_fg_multiplicative_ratProdRat`: `Multiplicative (ℚ × ℚ)`
@@ -98,7 +98,7 @@ Barbieri, *Aperiodic subshifts of finite type on groups which are not finitely g
 ## Source correspondence
 
 All references are to `CountableAperiodic.tex`
-(`arXiv:2204.02447v2`):
+(`arXiv:2204.02447v3`):
 - Lines 249–252 (Example 2 on $G = \mathbb{Q}^2$): `intProdIntSubgroup`,
   `not_fg_multiplicative_ratProdRat`,
   `admitsNonemptyStronglyAperiodicSFT_intProdIntSubgroup`,
@@ -116,7 +116,7 @@ All references are to `CountableAperiodic.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 
@@ -128,7 +128,7 @@ section RationalPlaneExample
 
 /-- The subgroup $\mathbb{Z}^2 \le \mathbb{Q}^2$ inside `Multiplicative (ℚ × ℚ)`, consisting of
 pairs whose rational coordinates are both integer casts. -/
-def intProdIntSubgroup : Subgroup (Multiplicative (ℚ × ℚ)) where
+@[expose] def intProdIntSubgroup : Subgroup (Multiplicative (ℚ × ℚ)) where
   carrier := {g | (∃ a : ℤ, (Multiplicative.toAdd g).1 = (a : ℚ)) ∧
     (∃ b : ℤ, (Multiplicative.toAdd g).2 = (b : ℚ))}
   mul_mem' := by
@@ -160,7 +160,7 @@ theorem mem_intProdIntSubgroup_iff {g : Multiplicative (ℚ × ℚ)} :
         (∃ b : ℤ, (Multiplicative.toAdd g).2 = (b : ℚ)) := Iff.rfl
 
 /-- Canonical group isomorphism `Multiplicative (ℤ × ℤ) ≃* intProdIntSubgroup`. -/
-def mulIntProdIntEquiv : Multiplicative (ℤ × ℤ) ≃* intProdIntSubgroup where
+@[expose] def mulIntProdIntEquiv : Multiplicative (ℤ × ℤ) ≃* intProdIntSubgroup where
   toFun z :=
     ⟨Multiplicative.ofAdd (((Multiplicative.toAdd z).1 : ℚ),
         ((Multiplicative.toAdd z).2 : ℚ)),
@@ -512,7 +512,7 @@ section SaloOsinExample
 
 /-- The binary shift-of-finite-type `X ⊆ (G → Bool)` consisting of all configurations
 `x : G → Bool` satisfying `x (g * t) ≠ x g` for every `g : G`. -/
-def alternatingStepSFT (G : Type*) [Group G] (t : G) : Set (G → Bool) :=
+@[expose] def alternatingStepSFT (G : Type*) [Group G] (t : G) : Set (G → Bool) :=
   {x : G → Bool | ∀ g : G, x (g * t) ≠ x g}
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.alternatingStepSFT`. -/
@@ -550,7 +550,7 @@ abbrev cyclicSubgroup {G : Type*} [Group G] (t : G) : Subgroup G :=
 
 /-- The alternating SFT restricted to the cyclic subgroup `⟨t⟩`: configurations on `⟨t⟩` that
 alternate under right multiplication by `⟨t, mem_zpowers t⟩`. -/
-def cyclicAlternatingSFT {G : Type*} [Group G] (t : G) : Set (cyclicSubgroup t → Bool) :=
+@[expose] def cyclicAlternatingSFT {G : Type*} [Group G] (t : G) : Set (cyclicSubgroup t → Bool) :=
   alternatingStepSFT (cyclicSubgroup t) ⟨t, Subgroup.mem_zpowers t⟩
 
 /-- Definitional expansion of `Papers.arxiv_2204_02447.cyclicAlternatingSFT`. -/
@@ -610,7 +610,7 @@ theorem closure_pair_one_eq_cyclicSubgroup {G : Type*} [Group G] (t : G) :
 
 /-- When `t` has infinite order, `cyclicSubgroup t = ⟨t⟩` is canonically isomorphic to
 `Multiplicative ℤ` via `n ↦ t ^ n`. -/
-noncomputable def multiplicativeIntEquivCyclicSubgroup {G : Type*} [Group G] {t : G}
+@[expose] noncomputable def multiplicativeIntEquivCyclicSubgroup {G : Type*} [Group G] {t : G}
     (ht : ¬ IsOfFinOrder t) : Multiplicative ℤ ≃* cyclicSubgroup t where
   toFun n := ⟨t ^ Multiplicative.toAdd n, Subgroup.zpow_mem_zpowers t _⟩
   invFun h := Multiplicative.ofAdd (Classical.choose (Subgroup.mem_zpowers_iff.mp h.2))

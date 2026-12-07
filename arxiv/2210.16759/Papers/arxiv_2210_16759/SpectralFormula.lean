@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rachna Aggarwal, Krishnendu Gongopadhyay,
    Mukund Madhav Mishra, "Fixed points and normal automorphisms of the unit ball of bounded
-   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v1), https://arxiv.org/abs/2210.16759, DOI:
+   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v4), https://arxiv.org/abs/2210.16759, DOI:
    https://doi.org/10.1007/s43037-023-00255-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ Eigenvalues and eigenspaces of the $2m \times 2m$ scalar block matrix $S(m, a, \
 (`\label{l2}`), full spectral decomposition and explicit eigenvectors of normal pseudo-unitary
 operators on $H \oplus_2 \mathbb{C}^n$ (`\label{f}`), strict separation of block eigenvalues
 across distinct active blocks and signs (`main.tex` line 779), and the remainder eigenvector
-criterion on $(\mathrm{ran}\,C)^\perp \oplus K'^\perp$ (`\label{R1}`) for `arXiv:2210.16759v1`.
+criterion on $(\mathrm{ran}\,C)^\perp \oplus K'^\perp$ (`\label{R1}`) for `arXiv:2210.16759v4`.
 
 ## Main declarations
 * `blockScaleMatrix`, `blockScalePlusVec`, `blockScaleMinusVec`,

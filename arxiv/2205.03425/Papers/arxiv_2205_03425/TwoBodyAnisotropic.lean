@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhao Zhang, Giuseppe Mussardo, "Hidden
-   Bethe states in a partially integrable model", arXiv:2205.03425 (v1),
-   https://arxiv.org/abs/2205.03425v1, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
+   Bethe states in a partially integrable model", arXiv:2205.03425 (v3),
+   https://arxiv.org/abs/2205.03425v3, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Anisotropic Two-Body Scar Solutions, Log BAE, Exact Normalization, and $L = 4$ Witnesses
 
 Continuation of Section III.B (`\label{sec:2bdy}`, lines 270–291) of Zhang and Mussardo
-(`arXiv:2205.03425v1`): general anisotropic ($\Delta \in \mathbb{R}$) two-body Bethe Ansatz
+(`arXiv:2205.03425v3`): general anisotropic ($\Delta \in \mathbb{R}$) two-body Bethe Ansatz
 eigenstates, equivalence with the distance-coordinate recurrence, logarithmic Bethe Ansatz
 equations, exact finite-chain squared normalization, and concrete $L = 4$ non-vacuity checks under
 standard Lean axioms.

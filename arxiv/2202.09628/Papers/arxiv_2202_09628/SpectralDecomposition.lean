@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Bailleul, H. Eulry, T. Robert,
-   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v1,
+   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v2,
    https://arxiv.org/abs/2202.09628. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Order.Prod.Lex.Basic
 import TauCeti.Analysis.InnerProductSpace.Variational.Spectrum
 
 /-!
-# Spectral Decomposition of $-H + a$ and Positive Spectral Gap (`arXiv:2202.09628v1`)
+# Spectral Decomposition of $-H + a$ and Positive Spectral Gap (`arXiv:2202.09628v2`)
 
 Formalization of Section 2.2's spectral diagonalization results for the Schrödinger Anderson
 operator $-H + a = -H_c + (a - c)$: Theorem 2,
@@ -27,7 +27,7 @@ the nondecreasing eigenvalue sequence `\eqref{EqDefnIndexm}`, the complementary 
 $\mathscr{E}_{\le k}$ and $\mathscr{E}_{> k}$, and Lemma 6, together
 with Remark 1 (validity for general Kato-class potentials $a$), from
 I. Bailleul, H. Eulry, and T. Robert, *Variational methods for some singular stochastic elliptic
-PDEs* (`arXiv:2202.09628v1`).
+PDEs* (`arXiv:2202.09628v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ PDEs* (`arXiv:2202.09628v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.09628v1`), Section 2.2:
+- `main.tex` (`arXiv:2202.09628v2`), Section 2.2:
   - Theorem 2 (, lines 594–603):
     `thm_spectral_decomposition_general`, `nonempty_spectralDecomposition_of_memLp`,
     `nonempty_spectralDecomposition_unshifted_of_memLp`, `thm_spectral_decomposition`.

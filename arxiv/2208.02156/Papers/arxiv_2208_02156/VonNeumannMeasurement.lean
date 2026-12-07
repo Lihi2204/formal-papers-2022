@@ -13,7 +13,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.Prod
-public import Papers.arxiv_2208_02156.ObservableMeasurement
 
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -30,15 +29,14 @@ Caticha, *Entropic Dynamics and Quantum "Measurement"* (`arXiv:2208.02156v1`):
    `PointerSpace d` ($\mathbb{R}^d$), `PointerL2 d` ($L^2(\mathbb{R}^d, \mathbb{C})$),
    `gaussianNormConst d σ` ($(2\pi\sigma^2)^{-d/4}$), `gaussianReadyWavefn`, `gaussianReadyState`,
    and unit $L^2(\mathbb{R}^d)$ normalization `isNormalizedState_gaussianReadyState`.
-2. **Unitary pointer translation operator and joint system–pointer evolution (`Eqs. (18)–(22)`,
-   , , )**:
+2. **Unitary pointer translation operator and joint system–pointer evolution (`Eqs. (18)–(22)`)**:
    `pointerShiftUnitary v` ($\hat{T}_v = e^{-i\hat{P}\cdot v/\hbar}$, shifting
    $|X\rangle \mapsto |X + v\rangle$, i.e. $\pi(X) \mapsto \pi(X - v)$), `jointVonNeumannUnitary`
    ($\hat{U}_M = \exp(-\frac{i}{\hbar}\hat{P}\hat{M})$ acting on
    $L^2(\kappa \times \mathbb{R}^d, \mathbb{C})$), and `jointVonNeumannUnitary_gaussianReadyState`
    showing that an initial product state $\sum_k c_k |s_k\rangle \otimes |\pi\rangle$ evolves into
    the entangled superposition $\sum_k c_k |s_k\rangle \otimes |\pi_{\alpha_k \hat{u}}\rangle$.
-3. **Final pointer probability density (`Eq. (23)`, )**:
+3. **Final pointer probability density (`Eq. (23)`)**:
    `vonNeumannPointerDensity`, `integrable_vonNeumannPointerDensity`, and
    `integral_vonNeumannPointerDensity_eq_tsum` ($\int \Pr(X_f)\,d^d X_f = \sum_k |c_k|^2 = 1$).
 4. **Source formalization notes and sharp repairs (`Eqs. (18)–(23)`)**:
@@ -54,13 +52,14 @@ Caticha, *Entropic Dynamics and Quantum "Measurement"* (`arXiv:2208.02156v1`):
 
 Corresponds to `main.tex`, Section 4 (*"An illustration: von
 Neumann measurements"*, lines 448–520):
-- Equations (18)–(19) (, lines 464–472): `pointerShiftUnitary`,
-  `pointerShiftUnitary_apply_ae`, `pointerShiftUnitary_add`, `vonNeumann_sign_discrepancy`.
+- Equations (18)–(19) (lines 464–472): `pointerShiftUnitary`,
+  `pointerShiftUnitary_apply_ae`, `pointerShiftUnitary_add`, `vonNeumann_sign_discrepancy`,
+  `jointVonNeumannUnitary_sign_discrepancy`.
 - Equation (20) (lines 481–485): `gaussianNormConst`, `gaussianReadyWavefn`, `gaussianReadyState`,
   `isNormalizedState_gaussianReadyState`, `vonNeumann_norm_discrepancy_1d`.
-- Equations (21)–(22) (, , lines 489–499): `jointVonNeumannUnitary`,
+- Equations (21)–(22) (lines 489–499): `jointVonNeumannUnitary`,
   `jointProductState`, `jointVonNeumannUnitary_gaussianReadyState`.
-- Equation (23) (, lines 503–507): `vonNeumannPointerDensity`,
+- Equation (23) (lines 503–507): `vonNeumannPointerDensity`,
   `integrable_vonNeumannPointerDensity`, `integral_vonNeumannPointerDensity_eq_tsum`,
   `vonNeumann_norm_discrepancy_3d`.
 
@@ -82,7 +81,7 @@ Two discrepancies in `main.tex` (`arXiv:2208.02156v1`, lines
    (`vonNeumann_norm_discrepancy_3d`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Complex Filter Topology
 open scoped InnerProductSpace Real ENNReal
@@ -107,6 +106,7 @@ noncomputable abbrev JointVonNeumannL2 (κ : Type*) [MeasurableSpace κ] (d : �
 
 /-- Normalization constant $N_X = (2\pi\sigma^2)^{-d/4}$ for a $d$-dimensional Gaussian pointer
 wave packet (`Eq. (20)`, `main.tex:485`, generalized to dimension $d$). -/
+@[expose]
 noncomputable def gaussianNormConst (d : ℕ) (σ : ℝ) : ℝ :=
   (2 * Real.pi * σ ^ 2) ^ (-(d : ℝ) / 4)
 
@@ -132,6 +132,7 @@ lemma gaussianNormConst_sq (d : ℕ) {σ : ℝ} (hσ : 0 < σ) :
 /-- Initial "ready" Gaussian pointer wave function
 $\pi(X) = N_X \exp\bigl(-\|X\|^2 / (4\sigma^2)\bigr)$ centered at $X = 0$
 (`Eq. (20)`, `main.tex:482–485`). -/
+@[expose]
 noncomputable def gaussianReadyWavefn (d : ℕ) (σ : ℝ) (X : PointerSpace d) : ℂ :=
   (gaussianNormConst d σ : ℂ) * Complex.exp (-((‖X‖ ^ 2 / (4 * σ ^ 2) : ℝ) : ℂ))
 
@@ -284,6 +285,7 @@ lemma compMeasurePreserving_cancel {α : Type*} [MeasurableSpace α] {μ : Measu
   rw [hx1, Function.comp_apply, hx2, Function.comp_apply, hinv]
 
 /-- Spatial translation measurable equivalence $X \mapsto X - v$ on $\mathbb{R}^d$. -/
+@[expose]
 def subRightMeasurableEquiv (d : ℕ) (v : PointerSpace d) :
     PointerSpace d ≃ᵐ PointerSpace d :=
   (Homeomorph.subRight v).toMeasurableEquiv
@@ -358,6 +360,7 @@ theorem pointerShiftUnitary_gaussianReadyState (d : ℕ) {σ : ℝ} (hσ : 0 < �
 
 /-- Controlled shift measurable equivalence $(k, X) \mapsto (k, X - \alpha_k \hat{u})$ on
 $\kappa \times \mathbb{R}^d$. -/
+@[expose]
 def jointShiftMeasurableEquiv {κ : Type*} [MeasurableSpace κ] [MeasurableSingletonClass κ]
     [Countable κ] (d : ℕ) (α : κ → ℝ) (u : PointerSpace d) :
     (κ × PointerSpace d) ≃ᵐ (κ × PointerSpace d) where
@@ -401,7 +404,7 @@ lemma measurePreserving_jointShiftMeasurableEquiv {κ : Type*} [MeasurableSpace 
 /-- Unitary von Neumann measurement evolution operator
 $\hat{U}_M = \exp(-\frac{i}{\hbar}\hat{P}\hat{M})$ acting on the composite system–pointer
 Hilbert space $L^2(\kappa \times \mathbb{R}^d, \mathbb{C})$ (`Eqs. (18), (21)–(22)`,
-, , , repaired so $\hat{H}_M = +g(t)\hat{P}\hat{M}$
+repaired so $\hat{H}_M = +g(t)\hat{P}\hat{M}$
 shifts $|s_k\rangle|X\rangle \mapsto |s_k\rangle|X + \alpha_k \hat{u}\rangle$). -/
 noncomputable def jointVonNeumannUnitary {κ : Type*} [MeasurableSpace κ]
     [MeasurableSingletonClass κ] [Countable κ] (d : ℕ) (α : κ → ℝ) (u : PointerSpace d) :
@@ -423,7 +426,7 @@ noncomputable def jointVonNeumannUnitary {κ : Type*} [MeasurableSpace κ]
   norm_map' Ψ :=
     Lp.norm_compMeasurePreserving Ψ (measurePreserving_jointShiftMeasurableEquiv d α u)
 
-/-- Pointwise a.e. action of `jointVonNeumannUnitary` (`Eq. (22)`, ). -/
+/-- Pointwise a.e. action of `jointVonNeumannUnitary` (`Eq. (22)`). -/
 lemma jointVonNeumannUnitary_apply_ae {κ : Type*} [MeasurableSpace κ]
     [MeasurableSingletonClass κ] [Countable κ] (d : ℕ) (α : κ → ℝ) (u : PointerSpace d)
     (Ψ : JointVonNeumannL2 κ d) :
@@ -467,13 +470,13 @@ lemma jointProductWavefn_memLp {κ : Type*} [MeasurableSpace κ] [MeasurableSing
 
 /-- Initial separable system–pointer product state
 $|\psi\rangle \otimes |\pi\rangle = \sum_k c_k |s_k\rangle \otimes |\pi\rangle$ in
-$L^2(\kappa \times \mathbb{R}^d, \mathbb{C})$ (`Eq. (21)`, , `main.tex:489`). -/
+$L^2(\kappa \times \mathbb{R}^d, \mathbb{C})$ (`Eq. (21)`, `main.tex:489`). -/
 noncomputable def jointProductState {κ : Type*} [MeasurableSpace κ] [MeasurableSingletonClass κ]
     [Countable κ] (d : ℕ) (c : κ → ℂ) (hc : Summable (fun k ↦ ‖c k‖ ^ 2))
     (phi : PointerL2 d) : JointVonNeumannL2 κ d :=
   MemLp.toLp (jointProductWavefn c phi) (jointProductWavefn_memLp d c hc phi)
 
-/-- Entangled post-measurement system–pointer state (`Eq. (22)`, ,
+/-- Entangled post-measurement system–pointer state (`Eq. (22)`,
 `main.tex:496–498`, repaired to dimension $d$ and unit pointer vector $\hat{u}$):
 $$\hat{U}_M |\psi\pi\rangle = N_X \sum_k c_k \int d^d X_f\,
 e^{-\|X_f - \alpha_k \hat{u}\|^2 / (4\sigma_\pi^2)} |s_k\rangle |X_f\rangle.$$ -/
@@ -507,12 +510,13 @@ theorem jointVonNeumannUnitary_gaussianReadyState {κ : Type*} [MeasurableSpace 
 
 end UnitaryPointerTranslation
 
-section PointerMixtureAndErrata
+section PointerMixtureAndNotes
 
-/-- Final pointer probability density (`Eq. (23)`, , `main.tex:504–505`,
+/-- Final pointer probability density (`Eq. (23)`, `main.tex:504–505`,
 repaired to dimension $d$ and unit pointer vector $\hat{u}$):
 $$\Pr(X_f) = \sum_k |c_k|^2 \frac{1}{(2\pi\sigma_\pi^2)^{d/2}}
 e^{-\|X_f - \alpha_k \hat{u}\|^2 / (2\sigma_\pi^2)}.$$ -/
+@[expose]
 noncomputable def vonNeumannPointerDensity {κ : Type*} (c : κ → ℂ) (α : κ → ℝ)
     {d : ℕ} (u : PointerSpace d) (σ : ℝ) (X_f : PointerSpace d) : ℝ :=
   ∑' k, ‖c k‖ ^ 2 *
@@ -623,7 +627,7 @@ theorem integral_vonNeumannPointerDensity_eq_tsum {κ : Type*} [Countable κ]
   refine tsum_congr fun k ↦ ?_
   rw [integral_const_mul, integral_shiftedGaussianDensity_eq_one d hσ (α k • u), mul_one]
 
-/-- **Erratum 1 counterexample (`Eqs. (18)–(22)`, `main.tex:465, 471, 491, 497`)**:
+/-- **Discrepancy 1 counterexample (`Eqs. (18)–(22)`, `main.tex:465, 471, 491, 497`)**:
 Under the generator convention $e^{-i\hat{P}\alpha/\hbar}|X\rangle = |X+\alpha\rangle$ (`Eq. (19)`,
 represented by `pointerShiftUnitary`), the interaction Hamiltonian $\hat{H}_M = -g(t)\hat{P}\hat{M}$
 (`Eq. (18)`) with $\int g(t)\,dt = 1$ yields $\hat{U}_M = \exp(+\frac{i}{\hbar}\hat{P}\hat{M})$
@@ -651,7 +655,55 @@ theorem vonNeumann_sign_discrepancy :
   rw [hn1, norm_zero, zero_pow two_ne_zero] at hre
   linarith
 
-/-- **Erratum 2a counterexample (`Eq. (20)`, `main.tex:482–485`)**:
+/-- **Discrepancy 1 operator-level counterexample (`Eqs. (18)–(22)`)**:
+acting with the literal `Eq. (21)` sign convention $\exp(+\frac{i}{\hbar}\hat{P}\hat{M})$ (`α = -1`)
+on `jointProductState` in $L^2(\mathrm{Fin}\,1 \times \mathbb{R}, \mathbb{C})$ yields a strictly
+different quantum state from the `Eq. (22)` target evolution $\exp(-\frac{i}{\hbar}\hat{P}\hat{M})$
+(`α = +1`). -/
+theorem jointVonNeumannUnitary_sign_discrepancy :
+    let c : Fin 1 → ℂ := fun _ ↦ 1
+    let hc : Summable (fun k : Fin 1 ↦ ‖c k‖ ^ 2) := (hasSum_fintype _).summable
+    let u : PointerSpace 1 := WithLp.toLp 2 (fun _ ↦ 1)
+    let ψ₀ := jointProductState 1 c hc (gaussianReadyState 1 1 zero_lt_one)
+    jointVonNeumannUnitary 1 (fun _ : Fin 1 ↦ (-1 : ℝ)) u ψ₀ ≠
+      jointVonNeumannUnitary 1 (fun _ : Fin 1 ↦ (1 : ℝ)) u ψ₀ := by
+  intro c hc u ψ₀ h
+  have hae1 := jointVonNeumannUnitary_gaussianReadyState 1 c hc
+    (fun _ : Fin 1 ↦ (-1 : ℝ)) u zero_lt_one
+  have hae2 := jointVonNeumannUnitary_gaussianReadyState 1 c hc
+    (fun _ : Fin 1 ↦ (1 : ℝ)) u zero_lt_one
+  have hae_eq : (fun p : Fin 1 × PointerSpace 1 ↦
+      c p.1 * gaussianReadyWavefn 1 1 (p.2 - (-1 : ℝ) • u)) =ᵐ[
+        (Measure.count : Measure (Fin 1)).prod (volume : Measure (PointerSpace 1))]
+      fun p ↦ c p.1 * gaussianReadyWavefn 1 1 (p.2 - (1 : ℝ) • u) := by
+    have hcoe : (jointVonNeumannUnitary 1 (fun _ : Fin 1 ↦ (-1 : ℝ)) u ψ₀ :
+        Fin 1 × PointerSpace 1 → ℂ) =ᵐ[
+          (Measure.count : Measure (Fin 1)).prod (volume : Measure (PointerSpace 1))]
+        (jointVonNeumannUnitary 1 (fun _ : Fin 1 ↦ (1 : ℝ)) u ψ₀ :
+          Fin 1 × PointerSpace 1 → ℂ) := by
+      rw [h]
+    exact hae1.symm.trans (hcoe.trans hae2)
+  have hae_vol : (fun X : PointerSpace 1 ↦ gaussianReadyWavefn 1 1 (X - (-1 : ℝ) • u)) =ᵐ[
+      volume] fun X : PointerSpace 1 ↦ gaussianReadyWavefn 1 1 (X - (1 : ℝ) • u) := by
+    have hprod_ae := Measure.ae_ae_of_ae_prod hae_eq
+    have h0 : (∀ᵐ X : PointerSpace 1 ∂volume,
+        c 0 * gaussianReadyWavefn 1 1 (X - (-1 : ℝ) • u) =
+          c 0 * gaussianReadyWavefn 1 1 (X - (1 : ℝ) • u)) :=
+      (Measure.ae_count_iff.mp hprod_ae) 0
+    filter_upwards [h0] with X hX
+    simpa [c] using hX
+  have hcont1 :
+      Continuous (fun X : PointerSpace 1 ↦ gaussianReadyWavefn 1 1 (X - (-1 : ℝ) • u)) := by
+    unfold gaussianReadyWavefn
+    fun_prop
+  have hcont2 :
+      Continuous (fun X : PointerSpace 1 ↦ gaussianReadyWavefn 1 1 (X - (1 : ℝ) • u)) := by
+    unfold gaussianReadyWavefn
+    fun_prop
+  have hpt := Continuous.ae_eq_iff_eq volume hcont1 hcont2 |>.mp hae_vol
+  exact vonNeumann_sign_discrepancy (congrFun hpt (WithLp.toLp 2 (fun _ ↦ 1)))
+
+/-- **Discrepancy 2a counterexample (`Eq. (20)`, `main.tex:482–485`)**:
 On $1$-dimensional pointer space $L^2(\mathbb{R}, \mathbb{C})$ ($\sigma_\pi = 1$), using the
 $3$-dimensional normalization prefactor $N_X = (2\pi\sigma_\pi^2)^{-3/4}$ stated in `Eq. (20)`
 gives $L^2(\mathbb{R})$ squared norm $(2\pi)^{-1} \ne 1$, whereas `gaussianNormConst 1 1`
@@ -683,7 +735,7 @@ theorem vonNeumann_norm_discrepancy_1d :
   have htwo : 2 * Real.pi = 1 := inv_eq_one.mp hinv
   linarith [Real.two_le_pi]
 
-/-- **Erratum 2b counterexample (`Eqs. (22)–(23)`, `main.tex:497, 505`)**:
+/-- **Discrepancy 2b counterexample (`Eqs. (22)–(23)`, `main.tex:497, 505`)**:
 In $d = 3$ dimensions, subtracting a scalar $\alpha_k$ uniformly from all three coordinates
 $\vec{X}_f - \alpha_k (1, 1, 1)$ shifts the pointer mean by Euclidean distance
 $\sqrt{3}\,|\alpha_k|$ rather than $|\alpha_k|$; a unit pointer direction $\hat{u}$ (`‖u‖ = 1`)
@@ -696,6 +748,6 @@ theorem vonNeumann_norm_discrepancy_3d :
   rw [PiLp.norm_sq_eq_of_L2]
   norm_num
 
-end PointerMixtureAndErrata
+end PointerMixtureAndNotes
 
 end Papers.arxiv_2208_02156

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guillaume Dalle, Léo Baty, Louis Bouvier,
    Axel Parmentier, "Learning with Combinatorial Optimization Layers: a Probabilistic Approach",
-   arXiv:2207.13513 (v1), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
+   arXiv:2207.13513 (v2), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 Analytic probabilistic combinatorial optimization layers on the unit simplex, negative Shannon
 entropy regularization via `VariationalAnalysis.extendedIndicatorCost`, its log-sum-exp Fenchel
-conjugate, and polytope convex-decomposition non-uniqueness for `arXiv:2207.13513v1` under
+conjugate, and polytope convex-decomposition non-uniqueness for `arXiv:2207.13513v2` under
 standard Lean axioms (see `Papers.arxiv_2207_13513.FrankWolfeAndSparseMAP` for §3.3.3
 Frank–Wolfe sparsity, SparseMAP, and projected-gradient fixed-point characterizations).
 
@@ -53,7 +53,7 @@ Frank–Wolfe sparsity, SparseMAP, and projected-gradient fixed-point characteri
 
 ## Source correspondence
 
-Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v1`):
+Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v2`):
 - Section  (lines 599–610): standard basis vertices, unit simplex,
   hardmax oracle, Boltzmann distribution, and softmax expectation.
 - Section  (lines 616–642): negative Shannon entropy regularization

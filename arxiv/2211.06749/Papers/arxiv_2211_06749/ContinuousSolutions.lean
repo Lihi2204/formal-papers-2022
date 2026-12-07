@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 This module formalizes the unified continuous Bertrand probability framework and Solutions 1, 2, 3,
 and extended Solution 3 from Section 1 of Martin Klazar, *Bertrand's paradox on a monitor*
-(`arXiv:2211.06749v1`), in Lean with standard Lean axioms. (Solution 4 appears in
+(`arXiv:2211.06749v2`), in Lean with standard Lean axioms. (Solution 4 appears in
 `ChordModels`, Solutions 5–7 in `CoinAndContinuumModels`, and the Section 4 limiting density in
 `MonitorDensityIntegral`.)
 

@@ -408,13 +408,13 @@ lemma openFeasiblePhaseR_def (S : TrafficSignal) (tY : ℝ) :
     openFeasiblePhaseR S tY =
       {p | p.1 ∈ Set.Ioo (tR S tY) (tG S tY) ∧ p.2 ∈ openSpatialDomain S ∧
         (dCoord p.2 < S.dEll ∨ dAlpha S (vCoord p.2) < dCoord p.2)} := by
-  rw [openFeasiblePhaseR]
+  have _ := S; rw [openFeasiblePhaseR]
 
 lemma openFeasiblePhaseY_def (S : TrafficSignal) (tY : ℝ) :
     openFeasiblePhaseY S tY =
       {p | p.1 ∈ Set.Ioo tY (tR S tY) ∧ p.2 ∈ openSpatialDomain S ∧
         p.2 ∉ disallowedY S tY p.1} := by
-  rw [openFeasiblePhaseY]
+  have _ := S; rw [openFeasiblePhaseY]
 
 @[simp, grind =] lemma mem_openFeasiblePhaseR_iff {S : TrafficSignal} {tY : ℝ}
     {p : ℝ × StateVec} :

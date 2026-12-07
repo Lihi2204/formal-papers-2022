@@ -13,7 +13,7 @@ import TauCeti.FieldTheory.Finite.FrobeniusFixed
 # Table 1 Row 5 MDS EAQEC Codes: Odd Dimension (`n = (q ^ 2 + 1) / 5`)
 
 This module formalizes Row 5 of Table 1 in Hao Chen, *"New MDS Entanglement-Assisted Quantum
-Codes from MDS Hermitian Self-Orthogonal Codes"* (`arXiv:2206.13995v1`, `main.tex:253`) for all
+Codes from MDS Hermitian Self-Orthogonal Codes"* (`arXiv:2206.13995v5`, `main.tex:253`) for all
 odd `k` with `7 ≤ q`, `q % 20 = 3 ∨ q % 20 = 7`, `1 ≤ k ≤ (q + 3) / 2`, and `0 ≤ h ≤ k`, under
 standard Lean axioms:
 

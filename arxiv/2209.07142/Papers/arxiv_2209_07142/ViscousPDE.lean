@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 Built on `Papers.arxiv_2209_07142.ViscousSolution`, this module formalizes the heat-kernel
 derivatives, linear heat equations, generalized Hopf–Cole recovery identities, and viscous
-modified adhesion PDEs from Abhishek Das's paper `arXiv:2209.07142v1` (Section 2):
+modified adhesion PDEs from Abhishek Das's paper `arXiv:2209.07142v2` (Section 2):
 
 * the spatial derivative `hasDerivAt_erfcKernel_x` of `erfcKernel`;
 * the linear heat equations `V_t = (ε / 2) V_{xx}` (`heatV_pde`) and `S_t = (ε / 2) S_{xx}`

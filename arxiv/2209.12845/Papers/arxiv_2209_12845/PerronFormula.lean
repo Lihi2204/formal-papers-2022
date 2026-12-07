@@ -22,15 +22,15 @@ import TauCeti.NumberTheory.SumPrimePow
 /-!
 # Riesz Sum Identity and Perron Formula for $\int_2^x \psi_k(t)\,dt$ (`arXiv:2209.12845`)
 
-This module formalizes the Riesz sum identity (`Lemma \ref{Lemma4}`, first equality) and the
-Perron vertical-line integral representation for $\int_2^x \psi_k(t)\,dt$ (`Lemma \ref{Lemma2}`)
+This module formalizes the Riesz sum identity (Lemma 5, first equality) and the
+Perron vertical-line integral representation for $\int_2^x \psi_k(t)\,dt$ (Lemma 3)
 from Lawrence C. Washington, *"Sums of Powers of Primes II"* (`arXiv:2209.12845`), using only
 standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2209_12845.integral_psiPow_eq_sum`: Riesz sum identity
-  $\int_2^x \psi_k(t)\,dt = \sum_{1 \le n \le x} (x - n)\Lambda(n)n^k$ (`Lemma \ref{Lemma4}`).
+  $\int_2^x \psi_k(t)\,dt = \sum_{1 \le n \le x} (x - n)\Lambda(n)n^k$ (Lemma 5).
 - `Papers.arxiv_2209_12845.lemma2_perron_integral_psiPow_of_pos`: Perron vertical-line
   representation of $\int_2^x \psi_k(t)\,dt$ for all $k \in \mathbb{R}$ whenever $c > 0$,
   $c > k + 1$, and $x > 0$.
@@ -40,21 +40,21 @@ standard Lean axioms.
   Perron integral when $-1 < c < 0$ and $c > k + 1$, picking up the $s = 0$ residue term
   $x\,\frac{\zeta'(-k)}{\zeta(-k)}$.
 - `Papers.arxiv_2209_12845.not_lemma2_perron_integral_psiPow_of_neg_one_lt_neg`: proof that
-  the unshifted `Lemma \ref{Lemma2}` identity fails for every $x > 0$ whenever $-1 < c < 0$ and
+  the unshifted Lemma 3 identity fails for every $x > 0$ whenever $-1 < c < 0$ and
   $k + 1 < c$.
 
 ## Source correspondence
 
-- `main.tex` (lines 127, 179–185, `Lemma \ref{Lemma2}`):
+- `main.tex` (lines 127, 179–185, Lemma 3):
   `lemma2_perron_integral_psiPow_of_pos`, `lemma2_perron_integral_psiPow`,
   `perron_integral_psiPow_of_neg_one_lt_neg`,
   `not_lemma2_perron_integral_psiPow_of_neg_one_lt_neg`.
-- `main.tex` (lines 200–213, `Lemma \ref{Lemma4}`):
+- `main.tex` (lines 200–213, Lemma 5):
   `integral_psiPow_eq_sum`.
 
 ## Formalization notes
 
-Although `Lemma \ref{Lemma2}` (`main.tex:179–183`) is stated for arbitrary $k \in \mathbb{R}$ and
+Although Lemma 3 (`main.tex:179–183`) is stated for arbitrary $k \in \mathbb{R}$ and
 $c > k + 1$, the vertical line $\mathrm{Re}(s) = c$ must also lie to the right of the pole at
 $s = 0$ (i.e., $c > 0$, which is automatic under the section-wide convention $k > -1$ of
 `main.tex:127`). When $-1 < c < 0$ and $k + 1 < c$ (so $k < -1$), shifting past $s = 0$ adds the
@@ -66,9 +66,9 @@ open scoped BigOperators ArithmeticFunction ENNReal
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
-/-! ### 1. Riesz Sum Identity (`Lemma \ref{Lemma4}` First Equality) -/
+/-! ### 1. Riesz Sum Identity (Lemma 5 First Equality) -/
 
 private lemma indicator_ge_nat_props {n : ℕ} (hn : 2 ≤ n) {x : ℝ} (hx : (n : ℝ) ≤ x) (c : ℝ) :
     IntervalIntegrable (fun t : ℝ ↦ if (n : ℝ) ≤ t then c else 0) volume 2 x ∧
@@ -93,7 +93,7 @@ private lemma indicator_ge_nat_props {n : ℕ} (hn : 2 ≤ n) {x : ℝ} (hx : (n
     intervalIntegral.integral_congr_ae h1, intervalIntegral.integral_congr_ae h2]
   simp [smul_eq_mul]
 
-/-- **Riesz sum identity** (`Lemma \ref{Lemma4}` first equality, `main.tex:202, 208`):
+/-- **Riesz sum identity** (Lemma 5 first equality, `main.tex:202, 208`):
 for $k \in \mathbb{R}$ and $x \ge 2$,
 $$\int_2^x \psi_k(t)\,dt = \sum_{1 \le n \le x} (x - n)\Lambda(n)n^k.$$ -/
 theorem integral_psiPow_eq_sum (k : ℝ) {x : ℝ} (hx : 2 ≤ x) :
@@ -168,7 +168,7 @@ private lemma integral_psiPow_eq_sum_of_pos (k : ℝ) {x : ℝ} :
       exact psiPow_of_lt_two (lt_of_le_of_ne hm.2 ht)
     rw [hlhs, hrhs]
 
-/-! ### 2. Perron Integral Representation (`Lemma \ref{Lemma2}`) -/
+/-! ### 2. Perron Integral Representation (Lemma 3) -/
 
 private noncomputable def rieszKernel (y c T : ℝ) : ℂ :=
   ((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ t in (-T)..T,
@@ -548,7 +548,7 @@ private lemma tendsto_perron_integral_of_rieszKernel {k c x : ℝ}
     exact (perron_integral_eq_tsum_rieszKernel hc0 hc1 hc hx hT).symm)
 
 /-- **Perron integral representation for $\int_2^x \psi_k(t)\,dt$ for arbitrary $k \in \mathbb{R}$**
-(`Lemma \ref{Lemma2}`, `main.tex:127, 179–183`): for any $k \in \mathbb{R}$, $c > 0$ with
+(Lemma 3, `main.tex:127, 179–183`): for any $k \in \mathbb{R}$, $c > 0$ with
 $c > k + 1$, and $x > 0$,
 $$\int_2^x \psi_k(t)\,dt = \frac{-1}{2\pi i} \int_{c - i\infty}^{c + i\infty}
   \frac{\zeta'(s - k)}{\zeta(s - k)} \frac{x^{s + 1}\,ds}{s(s + 1)},$$
@@ -568,7 +568,7 @@ theorem lemma2_perron_integral_psiPow_of_pos {k c x : ℝ} (hc₀ : 0 < c) (hc :
       tendsto_rieszKernel (div_pos hx (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn))) hc₀
 
 /-- **Perron integral representation for $\int_2^x \psi_k(t)\,dt$**
-(`Lemma \ref{Lemma2}`, `main.tex:127, 179–183`): for $k > -1$, $c > k + 1$, and $x > 0$,
+(Lemma 3, `main.tex:127, 179–183`): for $k > -1$, $c > k + 1$, and $x > 0$,
 $$\int_2^x \psi_k(t)\,dt = \frac{-1}{2\pi i} \int_{c - i\infty}^{c + i\infty}
   \frac{\zeta'(s - k)}{\zeta(s - k)} \frac{x^{s + 1}\,ds}{s(s + 1)},$$
 realized as the symmetric vertical-line limit $T \to \infty$. -/
@@ -638,7 +638,7 @@ theorem perron_integral_psiPow_of_neg_one_lt_neg {k c x : ℝ} (hc₁ : -1 < c) 
       tendsto_rieszKernel_of_neg_one_lt_neg
         (div_pos hx (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn))) hc₁ hc₀
 
-/-- **Failure of the unshifted `Lemma \ref{Lemma2}` identity for $-1 < c < 0$ and $k + 1 < c$**
+/-- **Failure of the unshifted Lemma 3 identity for $-1 < c < 0$ and $k + 1 < c$**
 (`main.tex:179–183`): because $\frac{\zeta'(-k)}{\zeta(-k)} < 0$ for $-k > 1$, the residue term
 $x\,\frac{\zeta'(-k)}{\zeta(-k)}$ is strictly nonzero for every $x > 0$. -/
 theorem not_lemma2_perron_integral_psiPow_of_neg_one_lt_neg {k c x : ℝ}

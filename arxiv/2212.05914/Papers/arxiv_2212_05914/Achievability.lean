@@ -66,7 +66,7 @@ This module formalizes Section V (*Proof of Theorem 1: Achievability when $E < N
     `le_csaScheme_commRate`
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2212_05914
 open scoped BigOperators ENNReal NNReal Matrix
@@ -87,17 +87,25 @@ theorem csaDelta_ne_zero [Field F] {N L : ℕ} {α : Fin N → F} {ι : Fin L �
 def csaUpload [CommSemiring F] {N L E : ℕ} (α : Fin N → F) (ι : Fin L → F)
     (w_k : Fin L → F) (z_k : Fin L → Fin E → F) (n : Fin N) : Fin L → F :=
   fun l ↦ w_k l + ∑ e : Fin E, (ι l + α n) ^ (e.1 + 1) * z_k l e
+theorem csaUpload_apply [CommSemiring F] {N L E : ℕ} (α : Fin N → F) (ι : Fin L → F)
+    (w_k : Fin L → F) (z_k : Fin L → Fin E → F) (n : Fin N) (l : Fin L) :
+    csaUpload α ι w_k z_k n l = w_k l + ∑ e : Fin E, (ι l + α n) ^ (e.1 + 1) * z_k l e := by
+  rfl
 /-- Total content $D_n \in F^{L \times K}$ stored at server $n$ (Eqs. (39)–(40)). -/
 def csaServerStorage [CommSemiring F] {K N L E : ℕ} (α : Fin N → F) (ι : Fin L → F)
     (w : Fin K → Fin L → F) (z : Fin K → Fin L → Fin E → F) (n : Fin N) : Fin L → Fin K → F :=
   fun l k ↦ csaUpload α ι (w k) (z k) n l
+theorem csaServerStorage_apply [CommSemiring F] {K N L E : ℕ} (α : Fin N → F) (ι : Fin L → F)
+    (w : Fin K → Fin L → F) (z : Fin K → Fin L → Fin E → F) (n : Fin N) (l : Fin L) (k : Fin K) :
+    csaServerStorage α ι w z n l k = csaUpload α ι (w k) (z k) n l := by rfl
 /-- Query $Q_n^{\mathbf{f}} \in F^{L \times K}$ sent to server $n$ (Eq. (41)). -/
 def csaQuery [Field F] {K N L : ℕ} (α : Fin N → F) (ι : Fin L → F)
     (f : Fin K → F) (z' : Fin L → Fin K → F) (n : Fin N) : Fin L → Fin K → F :=
   fun l k ↦ (csaDelta α ι n / (ι l + α n)) * (f k + (ι l + α n) * z' l k)
 theorem csaQuery_apply [Field F] {K N L : ℕ} (α : Fin N → F) (ι : Fin L → F)
     (f : Fin K → F) (z' : Fin L → Fin K → F) (n : Fin N) (l : Fin L) (k : Fin K) :
-    csaQuery α ι f z' n l k = (csaDelta α ι n / (ι l + α n)) * (f k + (ι l + α n) * z' l k) := rfl
+    csaQuery α ι f z' n l k =
+      (csaDelta α ι n / (ι l + α n)) * (f k + (ι l + α n) * z' l k) := by rfl
 /-- Answer $A_n^{\mathbf{f}} = D_n \cdot Q_n^{\mathbf{f}} \in F$ returned by server $n$
 (Eqs. (42)–(43)). -/
 def csaAnswer [Field F] {K N L E : ℕ} (α : Fin N → F) (ι : Fin L → F) (w : Fin K → Fin L → F)
@@ -107,7 +115,7 @@ theorem csaAnswer_def [Field F] {K N L E : ℕ} (α : Fin N → F) (ι : Fin L �
     (w : Fin K → Fin L → F) (z : Fin K → Fin L → Fin E → F)
     (f : Fin K → F) (z' : Fin L → Fin K → F) (n : Fin N) :
     csaAnswer α ι w z f z' n =
-      ∑ l : Fin L, ∑ k : Fin K, csaServerStorage α ι w z n l k * csaQuery α ι f z' n l k := rfl
+      ∑ l : Fin L, ∑ k : Fin K, csaServerStorage α ι w z n l k * csaQuery α ι f z' n l k := by rfl
 /-- Degree-$\le E$ interference polynomial in $F[X]$ for $A_n^{\mathbf{f}} / \Delta_n$
 (Eqs. (43)–(44)). -/
 def csaInterferencePoly [CommRing F] {K L E : ℕ} (ι : Fin L → F) (w : Fin K → Fin L → F)
@@ -197,6 +205,11 @@ def csaReconstruct [Field F] {L E : ℕ} (α : Fin (L + (E + 1)) → F) (ι : Fi
     (ans : Fin (L + (E + 1)) → F) : Fin L → F :=
   fun l ↦ ((Matrix.cauchyVandermonde α ι)⁻¹.mulVec (fun i ↦ ans i / csaDelta α ι i))
     (Fin.castAdd (E + 1) l)
+theorem csaReconstruct_apply [Field F] {L E : ℕ} (α : Fin (L + (E + 1)) → F) (ι : Fin L → F)
+    (ans : Fin (L + (E + 1)) → F) (l : Fin L) :
+    csaReconstruct α ι ans l =
+      ((Matrix.cauchyVandermonde α ι)⁻¹.mulVec (fun i ↦ ans i / csaDelta α ι i))
+        (Fin.castAdd (E + 1) l) := by rfl
 /-- **Zero-error decodability of the CSA scheme** (Section V, lines 460–491). -/
 theorem csaReconstruct_csaAnswer [Field F] {K L E : ℕ} {α : Fin (L + (E + 1)) → F} {ι : Fin L → F}
     (hαι : ∀ n l, α n + ι l ≠ 0) (hα : Function.Injective α) (hι : Function.Injective ι)
@@ -253,7 +266,7 @@ def csaShiftedVandermonde [CommSemiring F] {E : ℕ} (x : Fin E → F) : Matrix 
   Matrix.of fun r e ↦ x r ^ (e.1 + 1)
 @[simp]
 theorem csaShiftedVandermonde_apply [CommSemiring F] {E : ℕ} (x : Fin E → F) (r e : Fin E) :
-    csaShiftedVandermonde x r e = x r ^ (e.1 + 1) := rfl
+    csaShiftedVandermonde x r e = x r ^ (e.1 + 1) := by rfl
 /-- Factorization $V_E(x) = \mathrm{diag}(x) \cdot \mathrm{Vandermonde}(x)$ (Eq. (47)). -/
 theorem csaShiftedVandermonde_eq_diagonal_mul_vandermonde [CommRing F] {E : ℕ} (x : Fin E → F) :
     csaShiftedVandermonde x = Matrix.diagonal x * Matrix.vandermonde x := by
@@ -633,6 +646,35 @@ theorem csa_user_privacy_collector {K N L E : ℕ} (hE : 1 ≤ E)
   rw [qaryCondMutualInfo_comm]
   linarith [qaryCondMutualInfo_le_of_det_left F (V := W) hObs_det,
     qaryCondMutualInfo_nonneg F Obs W WF (csaMeasure F K L E)]
+private theorem qaryCondMutualInfo_eq_zero_of_indep_det (F' : Type*) [Fintype F']
+    {Ω X Y W₀ Z₀ : Type*} [MeasurableSpace Ω] [DiscreteMeasurableSpace Ω]
+    [Fintype X] [MeasurableSpace X] [MeasurableSingletonClass X]
+    [Finite Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
+    [Fintype W₀] [MeasurableSpace W₀] [MeasurableSingletonClass W₀]
+    [Fintype Z₀] [MeasurableSpace Z₀] [MeasurableSingletonClass Z₀]
+    {P : Measure Ω} [IsProbabilityMeasure P] {W : Ω → X} {V : Ω → Y} {Obs : Ω → Z₀}
+    (proj : X → W₀) (gObs : Y × W₀ → Z₀) (hindep : qaryMutualInfo F' W V P = 0)
+    (hObs : ∀ ω, Obs ω = gObs (V ω, proj (W ω))) :
+    qaryCondMutualInfo F' W Obs (fun ω ↦ proj (W ω)) P = 0 := by
+  cases nonempty_fintype Y
+  let WF : Ω → W₀ := fun ω ↦ proj (W ω)
+  have hW_V : qaryCondEntropy F' W (fun ω ↦ (WF ω, V ω)) P = qaryCondEntropy F' W WF P :=
+    qaryCondEntropy_cond_eq_of_indep_det F' hindep
+      (qaryCondEntropy_comp_self F' id W P)
+      (qaryCondEntropy_comp_self F' proj W P)
+      (qaryCondEntropy_comp_self F' id V P)
+  have hswap : qaryCondEntropy F' W (fun ω ↦ (V ω, WF ω)) P =
+      qaryCondEntropy F' W (fun ω ↦ (WF ω, V ω)) P :=
+    qaryCondEntropy_comp_equiv_right F' MeasurableEquiv.prodComm W (fun ω ↦ (WF ω, V ω)) P
+  have hMI_V : qaryCondMutualInfo F' V W WF P = 0 := by
+    rw [qaryCondMutualInfo_comm, qaryCondMutualInfo_eq_cond_sub, hswap, hW_V, sub_self]
+  have hObs_eq : Obs = gObs ∘ (fun ω ↦ (V ω, WF ω)) := funext hObs
+  have hObs_det : qaryCondEntropy F' Obs (fun ω ↦ (V ω, WF ω)) P = 0 := by
+    rw [hObs_eq]
+    exact qaryCondEntropy_comp_self F' gObs (fun ω ↦ (V ω, WF ω)) P
+  rw [qaryCondMutualInfo_comm]
+  linarith [qaryCondMutualInfo_le_of_det_left F' (V := W) hObs_det,
+    qaryCondMutualInfo_nonneg F' Obs W WF P]
 theorem csa_msg_uniform {K L E : ℕ} :
     shannonEntropyRVReal (fun (ω : csaSampleSpace F K L E) ↦ ω.1) (csaMeasure F K L E) =
       Real.log (Fintype.card (Fin K → Fin L → F)) := by
@@ -697,14 +739,53 @@ theorem csa_decodability {K L E : ℕ} {α : Fin (L + (E + 1)) → F} {ι : Fin 
   have hcomp : linearCombMsgRV f (fun (ω : csaSampleSpace F K L E) ↦ ω.1) = g ∘ V := by
     funext ω; exact (csaReconstruct_csaAnswer hαι hα hι ω.1 ω.2.1 f ω.2.2).symm
   rw [hcomp, qaryCondEntropy_comp_self]
-end CSAScheme
 
-public section
+private theorem csa_msg_noise_query_indep_zero {K N L E : ℕ} :
+    qaryMutualInfo F (fun (ω : csaSampleSpace F K L E) ↦ (ω.1, ω.2.1))
+      (fun ω ↦ (fun (_ : Fin N) ↦ (0 : Fin L → Fin K → F), ω.2.2))
+      (csaMeasure F K L E) = 0 := by
+  let U := fun (ω : csaSampleSpace F K L E) ↦ (ω.1, ω.2.1)
+  let Z' := fun (ω : csaSampleSpace F K L E) ↦ ω.2.2
+  let e : csaSampleSpace F K L E ≃ (((Fin K → Fin L → F) × (Fin K → Fin L → Fin E → F)) ×
+      (Fin L → Fin K → F)) × PUnit.{1} :=
+    (Equiv.prodAssoc _ _ _).symm.trans (Equiv.prodPUnit _).symm
+  have hUZ' : qaryMutualInfo F U Z' (csaMeasure F K L E) = 0 := by
+    rw [csaMeasure_def]; exact qaryMutualInfo_eq_zero_of_prod_equiv F e fun _ ↦ rfl
+  let gQ : (Fin L → Fin K → F) → (Fin N → Fin L → Fin K → F) := fun _ _ ↦ 0
+  have hQ_det : qaryCondEntropy F (fun ω ↦ gQ (Z' ω)) Z' (csaMeasure F K L E) = 0 :=
+    qaryCondEntropy_comp_self F gQ Z' (csaMeasure F K L E)
+  linarith [qaryCondEntropy_add_det_right F (U := U) hQ_det,
+    qaryMutualInfo_eq_sub_qaryCondEntropy F U (fun ω ↦ (gQ (Z' ω), Z' ω)) (csaMeasure F K L E),
+    qaryMutualInfo_eq_sub_qaryCondEntropy F U Z' (csaMeasure F K L E)]
+
+private theorem csa_user_privacy_collector_zero {K N L E : ℕ} :
+    qaryCondMutualInfo F (fun (ω : csaSampleSpace F K L E) ↦ ω.1)
+      (fun ω ↦ (fun (_ : Fin N) ↦ (0 : F), fun (_ : Fin N) ↦ (0 : Fin L → Fin K → F), ω.2.2))
+      (linearCombMsgRV (0 : Fin K → F) (fun ω ↦ ω.1)) (csaMeasure F K L E) = 0 := by
+  have hindep : qaryMutualInfo F (fun (ω : csaSampleSpace F K L E) ↦ ω.1)
+      (fun ω ↦ ω.2.2) (csaMeasure F K L E) = 0 := by
+    let e : csaSampleSpace F K L E ≃
+        ((Fin K → Fin L → F) × (Fin L → Fin K → F)) × (Fin K → Fin L → Fin E → F) :=
+      { toFun := fun ω ↦ ((ω.1, ω.2.2), ω.2.1)
+        invFun := fun p ↦ (p.1.1, p.2, p.1.2)
+        left_inv := fun ⟨_, _, _⟩ ↦ rfl
+        right_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl }
+    rw [csaMeasure_def]
+    exact qaryMutualInfo_eq_zero_of_prod_equiv F e fun _ ↦ rfl
+  let gObs : (Fin L → Fin K → F) × (Fin L → F) →
+      (Fin N → F) × (Fin N → Fin L → Fin K → F) × (Fin L → Fin K → F) :=
+    fun p ↦ (fun _ ↦ 0, fun _ ↦ 0, p.1)
+  exact qaryCondMutualInfo_eq_zero_of_indep_det F (linearCombMsg (0 : Fin K → F)) gObs hindep
+    fun _ ↦ rfl
+
+end CSAScheme
 
 section CSASchemeDef
 variable (F : Type*) [Field F] [Fintype F] [MeasurableSpace F] [MeasurableSingletonClass F]
 /-- **The Section V Cross Subspace Alignment (CSA) scheme** packaged as a complete
-`EpidemiologicalScheme` for $N = L + (E + 1)$ servers. -/
+`EpidemiologicalScheme` for $N = L + (E + 1)$ servers. For $\mathbf{f} = 0$, the collector sends
+zero queries and receives zero answers so user privacy holds unconditionally for all
+$\mathbf{f}$. -/
 def csaScheme {K L E : ℕ} (hE : 1 ≤ E) (α : Fin (L + (E + 1)) → F) (ι : Fin L → F)
     (hαι : ∀ n l, α n + ι l ≠ 0) (hα : Function.Injective α) :
     EpidemiologicalScheme F (csaSampleSpace F K L E) (csaMeasure F K L E) K (L + (E + 1)) E L
@@ -713,18 +794,102 @@ def csaScheme {K L E : ℕ} (hE : 1 ≤ E) (α : Fin (L + (E + 1)) → F) (ι : 
   Z := fun ω ↦ ω.2.1
   D := fun k n ω ↦ csaUpload α ι (ω.1 k) (ω.2.1 k) n
   Z' := fun ω ↦ ω.2.2
-  Q := fun f n ω ↦ csaQuery α ι f ω.2.2 n
+  Q := fun f n ω ↦ @ite _ (f = 0) (Classical.propDecidable _) 0 (csaQuery α ι f ω.2.2 n)
   answerFn := fun _ q d ↦ ∑ l : Fin L, ∑ k : Fin K, d k l * q l k
-  A := fun f n ω ↦ csaAnswer α ι ω.1 ω.2.1 f ω.2.2 n
-  answer_eq := fun _ _ _ ↦ rfl
+  A := fun f n ω ↦
+    @ite _ (f = 0) (Classical.propDecidable _) 0 (csaAnswer α ι ω.1 ω.2.1 f ω.2.2 n)
+  answer_eq := fun f n ω ↦ by
+    classical
+    by_cases hf : f = 0
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true hf), ite_eq_left_of_eq_true _ _ (eq_true hf)]
+      simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero]
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false hf), ite_eq_right_of_eq_false _ _ (eq_false hf)]
+      rfl
   reconstruct := fun ans _ _ _ ↦ csaReconstruct α ι ans
   msg_uniform := csa_msg_uniform
   user_privacy_servers := fun S hS ↦ csa_user_privacy_servers (by omega) hαι hα S hS
   upload_det := csa_upload_det α ι
-  query_det := csa_query_det α ι
-  msg_noise_query_indep := csa_msg_noise_query_indep α ι
-  user_privacy_collector := csa_user_privacy_collector hE α ι hαι
-  collector_privacy_server := fun n f f' _ ↦ by
+  query_det := fun f n ↦ by
+    classical
+    by_cases hf : f = 0
+    · have hQ : (fun ω : csaSampleSpace F K L E ↦
+          @ite _ (f = 0) (Classical.propDecidable _) (0 : Fin L → Fin K → F)
+            (csaQuery α ι f ω.2.2 n)) =
+          (fun _ : Fin L → Fin K → F ↦ (0 : Fin L → Fin K → F)) ∘ (fun ω ↦ ω.2.2) := by
+        funext ω; exact ite_eq_left_of_eq_true _ _ (eq_true hf)
+      rw [hQ, qaryCondEntropy_comp_self]
+    · have hQ : (fun ω : csaSampleSpace F K L E ↦
+          @ite _ (f = 0) (Classical.propDecidable _) (0 : Fin L → Fin K → F)
+            (csaQuery α ι f ω.2.2 n)) =
+          (fun ω ↦ csaQuery α ι f ω.2.2 n) := by
+        funext ω; exact ite_eq_right_of_eq_false _ _ (eq_false hf)
+      rw [hQ]; exact csa_query_det α ι f n
+  msg_noise_query_indep := fun f ↦ by
+    classical
+    by_cases hf : f = 0
+    · have hQ : (fun (ω : csaSampleSpace F K L E) ↦
+          (fun n ↦ @ite _ (f = 0) (Classical.propDecidable _) (0 : Fin L → Fin K → F)
+              (csaQuery α ι f ω.2.2 n),
+           ω.2.2)) =
+          (fun ω ↦ (fun _ ↦ (0 : Fin L → Fin K → F), ω.2.2)) := by
+        funext ω; refine Prod.ext (funext fun _ ↦ ite_eq_left_of_eq_true _ _ (eq_true hf)) rfl
+      rw [hQ]; exact csa_msg_noise_query_indep_zero
+    · have hQ : (fun (ω : csaSampleSpace F K L E) ↦
+          (fun n ↦ @ite _ (f = 0) (Classical.propDecidable _) (0 : Fin L → Fin K → F)
+              (csaQuery α ι f ω.2.2 n),
+           ω.2.2)) =
+          (fun ω ↦ (fun n ↦ csaQuery α ι f ω.2.2 n, ω.2.2)) := by
+        funext ω; refine Prod.ext (funext fun _ ↦ ite_eq_right_of_eq_false _ _ (eq_false hf)) rfl
+      rw [hQ]; exact csa_msg_noise_query_indep α ι f
+  user_privacy_collector := fun f ↦ by
+    classical
+    by_cases hf : f = 0
+    · subst hf
+      have hObs : (fun (ω : csaSampleSpace F K L E) ↦
+          (fun n ↦ @ite _ ((0 : Fin K → F) = 0) (Classical.propDecidable _) (0 : F)
+              (csaAnswer α ι ω.1 ω.2.1 0 ω.2.2 n),
+           fun n ↦ @ite _ ((0 : Fin K → F) = 0) (Classical.propDecidable _) (0 : Fin L → Fin K → F)
+              (csaQuery α ι 0 ω.2.2 n),
+           ω.2.2)) =
+          (fun ω ↦ (fun _ ↦ 0, fun _ ↦ 0, ω.2.2)) := by
+        funext ω
+        refine Prod.ext (funext fun _ ↦ ite_eq_left_of_eq_true _ _ (eq_true rfl))
+          (Prod.ext (funext fun _ ↦ ite_eq_left_of_eq_true _ _ (eq_true rfl)) rfl)
+      rw [hObs]; exact csa_user_privacy_collector_zero
+    · have hObs : (fun (ω : csaSampleSpace F K L E) ↦
+          (fun n ↦ @ite _ (f = 0) (Classical.propDecidable _) (0 : F)
+              (csaAnswer α ι ω.1 ω.2.1 f ω.2.2 n),
+           fun n ↦ @ite _ (f = 0) (Classical.propDecidable _) (0 : Fin L → Fin K → F)
+              (csaQuery α ι f ω.2.2 n),
+           ω.2.2)) =
+          (fun ω ↦ (fun n ↦ csaAnswer α ι ω.1 ω.2.1 f ω.2.2 n,
+           fun n ↦ csaQuery α ι f ω.2.2 n, ω.2.2)) := by
+        funext ω
+        refine Prod.ext (funext fun _ ↦ ite_eq_right_of_eq_false _ _ (eq_false hf))
+          (Prod.ext (funext fun _ ↦ ite_eq_right_of_eq_false _ _ (eq_false hf)) rfl)
+      rw [hObs]; exact csa_user_privacy_collector hE α ι hαι f hf
+  collector_privacy_server := fun n f f' hff' ↦ by
+    have hf : f ≠ 0 := hff'.ne_zero 0
+    have hf' : f' ≠ 0 := hff'.ne_zero 1
+    have hL : (fun (ω : csaSampleSpace F K L E) ↦
+        (@ite _ (f = 0) (Classical.propDecidable _) (0 : F) (csaAnswer α ι ω.1 ω.2.1 f ω.2.2 n),
+         @ite _ (f = 0) (Classical.propDecidable _) (0 : Fin L → Fin K → F)
+           (csaQuery α ι f ω.2.2 n),
+         ω.1)) =
+        (fun ω ↦ (csaAnswer α ι ω.1 ω.2.1 f ω.2.2 n, csaQuery α ι f ω.2.2 n, ω.1)) := by
+      funext ω
+      refine Prod.ext (ite_eq_right_of_eq_false _ _ (eq_false hf))
+        (Prod.ext (ite_eq_right_of_eq_false _ _ (eq_false hf)) rfl)
+    have hR : (fun (ω : csaSampleSpace F K L E) ↦
+        (@ite _ (f' = 0) (Classical.propDecidable _) (0 : F) (csaAnswer α ι ω.1 ω.2.1 f' ω.2.2 n),
+         @ite _ (f' = 0) (Classical.propDecidable _) (0 : Fin L → Fin K → F)
+           (csaQuery α ι f' ω.2.2 n),
+         ω.1)) =
+        (fun ω ↦ (csaAnswer α ι ω.1 ω.2.1 f' ω.2.2 n, csaQuery α ι f' ω.2.2 n, ω.1)) := by
+      funext ω
+      refine Prod.ext (ite_eq_right_of_eq_false _ _ (eq_false hf'))
+        (Prod.ext (ite_eq_right_of_eq_false _ _ (eq_false hf')) rfl)
+    rw [hL, hR]
     let proj : F × (Fin L → Fin K → F) × (Fin K → Fin L → F) ×
         (Fin K → Fin (L + (E + 1)) → Fin L → F) →
         F × (Fin L → Fin K → F) × (Fin K → Fin L → F) :=
@@ -749,7 +914,32 @@ theorem csaScheme_reconstructedMsg_eq {K L E : ℕ} (hE : 1 ≤ E)
     (hα : Function.Injective α) (hι : Function.Injective ι) (f : Fin K → F) :
     (csaScheme F hE α ι hαι hα).reconstructedMsg f =
       linearCombMsgRV f (csaScheme F hE α ι hαι hα).W := by
-  funext ω; exact csaReconstruct_csaAnswer hαι hα hι ω.1 ω.2.1 f ω.2.2
+  funext ω
+  classical
+  by_cases hf : f = 0
+  · subst hf
+    rw [EpidemiologicalScheme.reconstructedMsg_def, linearCombMsgRV_apply]
+    change csaReconstruct α ι (fun n ↦ @ite _ ((0 : Fin K → F) = 0) (Classical.propDecidable _)
+        (0 : F) (csaAnswer α ι ω.1 ω.2.1 0 ω.2.2 n)) =
+      linearCombMsg 0 ω.1
+    ext l
+    rw [csaReconstruct_apply, linearCombMsg_apply]
+    have hzero : (fun i : Fin (L + (E + 1)) ↦
+        @ite _ ((0 : Fin K → F) = 0) (Classical.propDecidable _) (0 : F)
+          (csaAnswer α ι ω.1 ω.2.1 0 ω.2.2 i) / csaDelta α ι i) = 0 := by
+      funext i
+      rw [ite_eq_left_of_eq_true _ _ (eq_true rfl), zero_div, Pi.zero_apply]
+    rw [hzero, Matrix.mulVec_zero, Pi.zero_apply]
+    simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero]
+  · rw [EpidemiologicalScheme.reconstructedMsg_def, linearCombMsgRV_apply]
+    change csaReconstruct α ι (fun n ↦ @ite _ (f = 0) (Classical.propDecidable _) (0 : F)
+        (csaAnswer α ι ω.1 ω.2.1 f ω.2.2 n)) =
+      linearCombMsg f ω.1
+    have hA : (fun n ↦ @ite _ (f = 0) (Classical.propDecidable _) (0 : F)
+        (csaAnswer α ι ω.1 ω.2.1 f ω.2.2 n)) = csaAnswer α ι ω.1 ω.2.1 f ω.2.2 := by
+      funext n; exact ite_eq_right_of_eq_false _ _ (eq_false hf)
+    rw [hA]
+    exact csaReconstruct_csaAnswer hαι hα hι ω.1 ω.2.1 f ω.2.2
 /-- The CSA scheme has decoding error probability $P_e(\mathbf{f}) = 0$ for every $\mathbf{f}$. -/
 @[simp]
 theorem csaScheme_decodingErrorProb_eq_zero {K L E : ℕ} (hE : 1 ≤ E)
@@ -809,7 +999,7 @@ theorem le_sum_qaryEntropy_csaScheme_answer {K L E : ℕ} (hE : 1 ≤ E)
       shannonEntropyRVReal U P / Real.log (Fintype.card F)
     rw [condEntropyRVReal_const_right PUnit.unit Measurable.of_discrete.aemeasurable]
   have hcomp : linearCombMsgRV f S.W = (csaReconstruct α ι) ∘ (fun ω n ↦ S.A f n ω) := by
-    funext ω; exact (csaReconstruct_csaAnswer hαι hα hι ω.1 ω.2.1 f ω.2.2).symm
+    funext ω; exact (csaScheme_reconstructedMsg_eq hE hαι hα hι f |> fun h ↦ congrFun h ω).symm
   have hle1 : qaryEntropy F (linearCombMsgRV f S.W) P ≤ qaryEntropy F (fun ω n ↦ S.A f n ω) P := by
     rw [← hCond_eq (linearCombMsgRV f S.W), ← hCond_eq (fun ω n ↦ S.A f n ω), hcomp]
     exact qaryCondEntropy_comp_left_le F (csaReconstruct α ι) (fun ω n ↦ S.A f n ω) C P
@@ -834,5 +1024,226 @@ theorem le_csaScheme_commRate {K L E : ℕ} (hL : 1 ≤ L) (hE : 1 ≤ E)
     lt_of_lt_of_le hL_pos hlow
   exact ⟨div_le_div_of_nonneg_left hL_pos.le hsum_pos hhigh, (div_le_one hsum_pos).mpr hlow⟩
 end CSASchemeDef
+
+section CSAZeroScheme
+variable (F : Type*) [Field F] [Fintype F] [MeasurableSpace F] [MeasurableSingletonClass F]
+
+/-- Sample space for the $E = 0$ CSA scheme with $K \ge 1$ users: user messages $W$,
+a shared server random scalar $S_0 \in F$ uploaded by user $0$, and collector randomness $Z'$. -/
+abbrev csaZeroSampleSpace (K L : ℕ) : Type _ :=
+  (Fin K → Fin L → F) × F × (Fin L → Fin K → F)
+
+/-- Uniform probability measure on `csaZeroSampleSpace F K L`. -/
+irreducible_def csaZeroMeasure (K L : ℕ) : Measure (csaZeroSampleSpace F K L) :=
+  (PMF.uniformFintype (csaZeroSampleSpace F K L)).toMeasure
+
+instance instIsProbabilityMeasureCsaZeroMeasure (K L : ℕ) :
+    IsProbabilityMeasure (csaZeroMeasure F K L) := by
+  rw [csaZeroMeasure_def]
+  exact PMF.toMeasure.isProbabilityMeasure _
+
+variable {F}
+
+omit [Fintype F] [MeasurableSpace F] [MeasurableSingletonClass F] in
+/-- Server answer in the $E = 0$ CSA scheme:
+$A_n^{\mathbf{f}} = \Delta_n S_0 + \sum_{l,k} W_k^l Q_{n,l,k}^{\mathbf{f}}$. -/
+def csaZeroAnswer {K N L : ℕ} (α : Fin N → F) (ι : Fin L → F)
+    (w : Fin K → Fin L → F) (s₀ : F) (f : Fin K → F) (z' : Fin L → Fin K → F)
+    (n : Fin N) : F :=
+  csaDelta α ι n * s₀ + csaAnswer α ι w (fun _ _ (_ : Fin 0) ↦ (0 : F)) f z' n
+
+omit [Fintype F] [MeasurableSpace F] [MeasurableSingletonClass F] in
+theorem csaZeroAnswer_def {K N L : ℕ} (α : Fin N → F) (ι : Fin L → F)
+    (w : Fin K → Fin L → F) (s₀ : F) (f : Fin K → F) (z' : Fin L → Fin K → F)
+    (n : Fin N) :
+    csaZeroAnswer α ι w s₀ f z' n =
+      csaDelta α ι n * s₀ + csaAnswer α ι w (fun _ _ (_ : Fin 0) ↦ (0 : F)) f z' n := by rfl
+
+omit [Fintype F] [MeasurableSpace F] [MeasurableSingletonClass F] in
+/-- Cauchy–Vandermonde answer identity for the $E = 0$ CSA scheme ($N = L + 1$). -/
+theorem csaZeroAnswer_div_csaDelta_eq_mulVec_cauchyVandermonde {K L : ℕ}
+    {α : Fin (L + (0 + 1)) → F} {ι : Fin L → F} (hαι : ∀ n l, α n + ι l ≠ 0)
+    (w : Fin K → Fin L → F) (s₀ : F) (f : Fin K → F) (z' : Fin L → Fin K → F) :
+    (fun i : Fin (L + (0 + 1)) ↦ csaZeroAnswer α ι w s₀ f z' i / csaDelta α ι i) =
+      (Matrix.cauchyVandermonde α ι).mulVec
+        (Fin.addCases (linearCombMsg f w)
+          (fun _ : Fin (0 + 1) ↦ s₀ + ∑ l : Fin L, ∑ k : Fin K, w k l * z' l k)) := by
+  ext i
+  have hΔ : csaDelta α ι i ≠ 0 := csaDelta_ne_zero hαι i
+  dsimp [csaZeroAnswer]
+  rw [add_div, mul_div_cancel_left₀ _ hΔ, csaAnswer_div_csaDelta hαι]
+  conv_rhs => rw [Matrix.mulVec, dotProduct, Fin.sum_univ_add]
+  simp [csaInterferenceCoeff, csaInterferencePoly]
+  ring
+
+omit [Fintype F] [MeasurableSpace F] [MeasurableSingletonClass F] in
+/-- Zero-error reconstruction for the $E = 0$ CSA scheme. -/
+theorem csaReconstruct_csaZeroAnswer {K L : ℕ} {α : Fin (L + (0 + 1)) → F} {ι : Fin L → F}
+    (hαι : ∀ n l, α n + ι l ≠ 0) (hα : Function.Injective α) (hι : Function.Injective ι)
+    (w : Fin K → Fin L → F) (s₀ : F) (f : Fin K → F) (z' : Fin L → Fin K → F) :
+    csaReconstruct α ι (csaZeroAnswer α ι w s₀ f z') = linearCombMsg f w := by
+  ext l
+  dsimp [csaReconstruct]
+  rw [csaZeroAnswer_div_csaDelta_eq_mulVec_cauchyVandermonde hαι, Matrix.mulVec_mulVec]
+  have hunit : IsUnit (Matrix.cauchyVandermonde α ι).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.isUnit_cauchyVandermonde hαι hα hι)
+  rw [Matrix.nonsing_inv_mul _ hunit, Matrix.one_mulVec, Fin.addCases_left]
+
+section
+variable (F)
+
+/-- **The $E = 0$ Cross Subspace Alignment scheme** for $K \ge 1$ users and $N = L + 1$ servers,
+where user $0$ supplies a shared server random scalar $S_0 \in F$ to mask the degree-$0$
+interference from the data collector. -/
+def csaZeroScheme {K L : ℕ} (hK : 1 ≤ K) (α : Fin (L + (0 + 1)) → F) (ι : Fin L → F)
+    (hαι : ∀ n l, α n + ι l ≠ 0) :
+    EpidemiologicalScheme F (csaZeroSampleSpace F K L) (csaZeroMeasure F K L)
+      K (L + (0 + 1)) 0 L F ((Fin L → F) × F) (Fin L → Fin K → F) (Fin L → Fin K → F) F where
+  W := fun ω ↦ ω.1
+  Z := fun ω k ↦ if k = ⟨0, hK⟩ then ω.2.1 else 0
+  D := fun k _ ω ↦ (ω.1 k, if k = ⟨0, hK⟩ then ω.2.1 else 0)
+  Z' := fun ω ↦ ω.2.2
+  Q := fun f n ω ↦ csaQuery α ι f ω.2.2 n
+  answerFn := fun n q d ↦
+    csaDelta α ι n * (d ⟨0, hK⟩).2 + ∑ l : Fin L, ∑ k : Fin K, (d k).1 l * q l k
+  A := fun f n ω ↦ csaZeroAnswer α ι ω.1 ω.2.1 f ω.2.2 n
+  answer_eq := fun _ _ _ ↦ by
+    dsimp [csaZeroAnswer, csaAnswer, csaServerStorage, csaUpload]
+    simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero]
+  reconstruct := fun ans _ _ _ ↦ csaReconstruct α ι ans
+  msg_uniform := by
+    rw [csaZeroMeasure_def]
+    exact shannonEntropyRVReal_of_prod_equiv (Equiv.refl _) fun _ ↦ rfl
+  user_privacy_servers := fun S hS ↦ by
+    have hSe : S = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hS)
+    subst hSe
+    have : Subsingleton (Fin K × ↥(∅ : Finset (Fin (L + (0 + 1)))) → (Fin L → F) × F) :=
+      ⟨fun a b ↦ funext fun p ↦ False.elim (Finset.notMem_empty _ p.2.2)⟩
+    have h0 : qaryEntropy F
+        (fun (ω : csaZeroSampleSpace F K L) (p : Fin K × ↥(∅ : Finset (Fin (L + (0 + 1))))) ↦
+          (ω.1 p.1, if p.1 = ⟨0, hK⟩ then ω.2.1 else 0)) (csaZeroMeasure F K L) = 0 := by
+      rw [qaryEntropy_def, shannonEntropyRVReal_def]
+      have hle := shannonEntropyReal_le_log_card
+        ((csaZeroMeasure F K L).map (fun (ω : csaZeroSampleSpace F K L)
+          (p : Fin K × ↥(∅ : Finset (Fin (L + (0 + 1))))) ↦
+            (ω.1 p.1, if p.1 = ⟨0, hK⟩ then ω.2.1 else 0)))
+      rw [Fintype.card_unique, Nat.cast_one, Real.log_one] at hle
+      have hnn := shannonEntropyReal_nonneg
+        ((csaZeroMeasure F K L).map (fun (ω : csaZeroSampleSpace F K L)
+          (p : Fin K × ↥(∅ : Finset (Fin (L + (0 + 1))))) ↦
+            (ω.1 p.1, if p.1 = ⟨0, hK⟩ then ω.2.1 else 0)))
+      rw [show shannonEntropyReal _ = 0 from le_antisymm hle hnn, zero_div]
+    linarith [qaryMutualInfo_nonneg F
+        (fun (ω : csaZeroSampleSpace F K L) (p : Fin K × ↥(∅ : Finset (Fin (L + (0 + 1))))) ↦
+          (ω.1 p.1, if p.1 = ⟨0, hK⟩ then ω.2.1 else 0))
+        (fun ω ↦ ω.1) (csaZeroMeasure F K L),
+      qaryMutualInfo_eq_sub_qaryCondEntropy F
+        (fun (ω : csaZeroSampleSpace F K L) (p : Fin K × ↥(∅ : Finset (Fin (L + (0 + 1))))) ↦
+          (ω.1 p.1, if p.1 = ⟨0, hK⟩ then ω.2.1 else 0))
+        (fun ω ↦ ω.1) (csaZeroMeasure F K L),
+      qaryCondEntropy_nonneg F
+        (fun (ω : csaZeroSampleSpace F K L) (p : Fin K × ↥(∅ : Finset (Fin (L + (0 + 1))))) ↦
+          (ω.1 p.1, if p.1 = ⟨0, hK⟩ then ω.2.1 else 0))
+        (fun ω ↦ ω.1) (csaZeroMeasure F K L)]
+  upload_det := fun k ↦ by
+    let g : (Fin L → F) × F → Fin (L + (0 + 1)) → (Fin L → F) × F := fun p _ ↦ p
+    have hcomp : (fun (ω : csaZeroSampleSpace F K L) (_ : Fin (L + (0 + 1))) ↦
+        (ω.1 k, if k = ⟨0, hK⟩ then ω.2.1 else 0)) =
+        g ∘ (fun ω ↦ (ω.1 k, if k = ⟨0, hK⟩ then ω.2.1 else 0)) := rfl
+    rw [hcomp, qaryCondEntropy_comp_self]
+  query_det := fun f n ↦ by
+    let g : (Fin L → Fin K → F) → Fin L → Fin K → F := fun z' ↦ csaQuery α ι f z' n
+    have hcomp : (fun (ω : csaZeroSampleSpace F K L) ↦ csaQuery α ι f ω.2.2 n) =
+        g ∘ (fun ω ↦ ω.2.2) := rfl
+    rw [hcomp, qaryCondEntropy_comp_self]
+  msg_noise_query_indep := fun f ↦ by
+    let U : csaZeroSampleSpace F K L → (Fin K → Fin L → F) × (Fin K → F) :=
+      fun ω ↦ (ω.1, fun k ↦ if k = ⟨0, hK⟩ then ω.2.1 else 0)
+    let Z' := fun (ω : csaZeroSampleSpace F K L) ↦ ω.2.2
+    let QAll := fun (ω : csaZeroSampleSpace F K L) n ↦ csaQuery α ι f ω.2.2 n
+    let gU : (Fin K → Fin L → F) × F →
+        (Fin K → Fin L → F) × (Fin K → F) := fun p ↦ (p.1, fun k ↦ if k = ⟨0, hK⟩ then p.2 else 0)
+    let e : csaZeroSampleSpace F K L ≃ ((Fin K → Fin L → F) × F) × (Fin L → Fin K → F) :=
+      { toFun := fun ω ↦ ((ω.1, ω.2.1), ω.2.2)
+        invFun := fun p ↦ (p.1.1, p.1.2, p.2)
+        left_inv := fun ⟨_, _, _⟩ ↦ rfl
+        right_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl }
+    have hInd0 : qaryMutualInfo F (fun (ω : csaZeroSampleSpace F K L) ↦ (ω.1, ω.2.1)) Z'
+        (csaZeroMeasure F K L) = 0 := by
+      rw [csaZeroMeasure_def]
+      exact qaryMutualInfo_eq_zero_of_prod_equiv F
+        (e.trans (Equiv.prodPUnit.{1} _).symm) fun _ ↦ rfl
+    have hU_eq : U = gU ∘ (fun ω ↦ (ω.1, ω.2.1)) := rfl
+    have hUZ' : qaryMutualInfo F U Z' (csaZeroMeasure F K L) = 0 := by
+      have h1 := qaryCondEntropy_le_comp_right F Z' (fun ω ↦ (ω.1, ω.2.1)) gU
+        (csaZeroMeasure F K L)
+      rw [← hU_eq] at h1
+      linarith [qaryCondEntropy_le_qaryEntropy F Z' U (csaZeroMeasure F K L),
+        qaryMutualInfo_eq_sub_qaryCondEntropy F Z' (fun ω ↦ (ω.1, ω.2.1)) (csaZeroMeasure F K L),
+        qaryMutualInfo_eq_sub_qaryCondEntropy F (fun ω ↦ (ω.1, ω.2.1)) Z' (csaZeroMeasure F K L),
+        qaryEntropy_prod_eq_left F (fun ω ↦ (ω.1, ω.2.1)) Z' (csaZeroMeasure F K L),
+        qaryEntropy_prod_eq_right F (fun ω ↦ (ω.1, ω.2.1)) Z' (csaZeroMeasure F K L),
+        qaryMutualInfo_eq_sub_qaryCondEntropy F Z' U (csaZeroMeasure F K L),
+        qaryMutualInfo_eq_sub_qaryCondEntropy F U Z' (csaZeroMeasure F K L),
+        qaryEntropy_prod_eq_left F U Z' (csaZeroMeasure F K L),
+        qaryEntropy_prod_eq_right F U Z' (csaZeroMeasure F K L),
+        qaryMutualInfo_nonneg F U Z' (csaZeroMeasure F K L)]
+    let gQ : (Fin L → Fin K → F) → (Fin (L + (0 + 1)) → Fin L → Fin K → F) :=
+      fun z' n ↦ csaQuery α ι f z' n
+    have hQ_det : qaryCondEntropy F QAll Z' (csaZeroMeasure F K L) = 0 :=
+      qaryCondEntropy_comp_self F gQ Z' (csaZeroMeasure F K L)
+    linarith [qaryCondEntropy_add_det_right F (U := U) hQ_det,
+      qaryMutualInfo_eq_sub_qaryCondEntropy F U (fun ω ↦ (QAll ω, Z' ω)) (csaZeroMeasure F K L),
+      qaryMutualInfo_eq_sub_qaryCondEntropy F U Z' (csaZeroMeasure F K L)]
+  user_privacy_collector := fun f ↦ by
+    let SStar : csaZeroSampleSpace F K L → F := fun ω ↦
+      ω.2.1 + ∑ l : Fin L, ∑ k : Fin K, ω.1 k l * ω.2.2 l k
+    let e : csaZeroSampleSpace F K L ≃ (Fin K → Fin L → F) × (F × (Fin L → Fin K → F)) :=
+      { toFun := fun ω ↦ (ω.1, (SStar ω, ω.2.2))
+        invFun := fun p ↦ (p.1, p.2.1 - ∑ l : Fin L, ∑ k : Fin K, p.1 k l * p.2.2 l k, p.2.2)
+        left_inv := fun ⟨w, s, z'⟩ ↦ by dsimp [SStar]; ext1 <;> [rfl; (ext1 <;> [ring; rfl])]
+        right_inv := fun ⟨w, s, z'⟩ ↦ by dsimp [SStar]; ext1 <;> [rfl; (ext1 <;> [ring; rfl])] }
+    have hindep : qaryMutualInfo F (fun (ω : csaZeroSampleSpace F K L) ↦ ω.1)
+        (fun ω ↦ (SStar ω, ω.2.2)) (csaZeroMeasure F K L) = 0 := by
+      rw [csaZeroMeasure_def]
+      exact qaryMutualInfo_eq_zero_of_prod_equiv F
+        (e.trans (Equiv.prodPUnit.{1} _).symm) fun _ ↦ rfl
+    let gObs : (F × (Fin L → Fin K → F)) × (Fin L → F) →
+        (Fin (L + (0 + 1)) → F) × (Fin (L + (0 + 1)) → Fin L → Fin K → F) ×
+          (Fin L → Fin K → F) := fun p ↦
+      (fun n ↦ csaDelta α ι n *
+          ((Matrix.cauchyVandermonde α ι).mulVec (Fin.addCases p.2 (fun _ ↦ p.1.1)) n),
+        fun n ↦ csaQuery α ι f p.1.2 n, p.1.2)
+    refine qaryCondMutualInfo_eq_zero_of_indep_det F (linearCombMsg f) gObs hindep fun ω ↦ ?_
+    dsimp [gObs]
+    refine Prod.ext (funext fun n ↦ ?_) rfl
+    have hdiv := congrFun
+      (csaZeroAnswer_div_csaDelta_eq_mulVec_cauchyVandermonde hαι ω.1 ω.2.1 f ω.2.2) n
+    have hΔ : csaDelta α ι n ≠ 0 := csaDelta_ne_zero hαι n
+    exact (div_left_inj₀ hΔ).mp (by
+      rw [hdiv, mul_div_cancel_left₀ _ hΔ])
+  collector_privacy_server := fun n f f' _ ↦ by
+    let σ : csaZeroSampleSpace F K L ≃ csaZeroSampleSpace F K L :=
+      { toFun := fun ω ↦ (ω.1, ω.2.1, fun l k ↦ ω.2.2 l k + (ι l + α n)⁻¹ * (f' k - f k))
+        invFun := fun ω ↦ (ω.1, ω.2.1, fun l k ↦ ω.2.2 l k + (ι l + α n)⁻¹ * (f k - f' k))
+        left_inv := fun ⟨_, _, _⟩ ↦ by ext1 <;> [rfl; (ext1 <;> [rfl; (ext l k; ring)])]
+        right_inv := fun ⟨_, _, _⟩ ↦ by ext1 <;> [rfl; (ext1 <;> [rfl; (ext l k; ring)])] }
+    have hQ : ∀ ω : csaZeroSampleSpace F K L,
+        csaQuery α ι f (σ ω).2.2 n = csaQuery α ι f' ω.2.2 n := fun ω ↦ by
+      ext l k; dsimp [csaQuery, σ]; have ha : ι l + α n ≠ 0 := by rw [add_comm]; exact hαι n l
+      field_simp; ring
+    have hA : ∀ ω : csaZeroSampleSpace F K L,
+        csaZeroAnswer α ι (σ ω).1 (σ ω).2.1 f (σ ω).2.2 n =
+          csaZeroAnswer α ι ω.1 ω.2.1 f' ω.2.2 n := fun ω ↦ by
+      dsimp [csaZeroAnswer, csaAnswer]; simp_rw [hQ ω]; rfl
+    let g := fun (ω : csaZeroSampleSpace F K L) ↦
+      (csaZeroAnswer α ι ω.1 ω.2.1 f ω.2.2 n, csaQuery α ι f ω.2.2 n, ω.1)
+    have hcomp : (fun (ω : csaZeroSampleSpace F K L) ↦
+        (csaZeroAnswer α ι ω.1 ω.2.1 f' ω.2.2 n, csaQuery α ι f' ω.2.2 n, ω.1)) = g ∘ σ := by
+      funext ω; dsimp [g]; rw [hA ω, hQ ω]; rfl
+    rw [hcomp, csaZeroMeasure_def]
+    exact (map_uniformFintype_comp_equiv σ g).symm
+
 end
+end CSAZeroScheme
 end Papers.arxiv_2212_05914

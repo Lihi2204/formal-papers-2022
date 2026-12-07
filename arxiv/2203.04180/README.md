@@ -1,16 +1,18 @@
 # Tuning-free multi-coil compressed sensing MRI with Parallel Variable Density Approximate Message Passing (P-VDAMP)
 
-Lean 4 formalization of the mathematical definitions, algorithms, and proofs in Charles Millard, Mark Chiew, Jared Tanner, Aaron T. Hess, and Boris Mailhe, *"Tuning-free multi-coil compressed sensing MRI with Parallel Variable Density Approximate Message Passing (P-VDAMP)"* (`arXiv:2203.04180v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, algorithms, and proofs in Charles Millard, Mark Chiew, Jared Tanner, Aaron T. Hess, and Boris Mailhe, *"Tuning-free multi-coil compressed sensing MRI with Parallel Variable Density Approximate Message Passing (P-VDAMP)"* (`arXiv:2203.04180v3`).
 
 All declarations live in `namespace Papers.arxiv_2203_04180` and compile under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 ## Scope
 
-This formalization covers all analytical results in `arXiv:2203.04180v1` (Sections II-A through II-D, Algorithm 1, and Appendix Claims 1 and 2). The numerical MRI reconstruction experiments in Section III (Figures 1–4 on simulated brain and knee datasets) are empirical evaluations rather than mathematical theorems and are outside scope.
+This formalization covers all analytical results in `arXiv:2203.04180v3` (Sections II-A through II-D, Algorithm 1, and Appendix Claims 1 and 2). The numerical MRI reconstruction experiments in Section III (Figures 1–4 on simulated brain and knee datasets) are empirical evaluations rather than mathematical theorems and are outside scope.
 
 ## Module Map
 
-| Module | Source correspondence (`manuscript.tex`, `arXiv:2203.04180v1`) | Key declarations |
+| Module | Source correspondence (`manuscript.tex`, `arXiv:2203.04180v3`) | Key declarations |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2203_04180/Model.lean` | Section II-A (`sec:err_prop`, Eqs. (1)–(3)) & Appendix Eqs. (9)–(11) | `coilTrueKSpace`, `coilMeasurement`, `zeroFilledEstimate`, `IsNormalizedCoils`, `sum_coil_adjoint_fourier_trueKSpace`, `zeroFilledEstimate_unbiased`, `psiHat`, `psiHatCoil`, `waveletZeroFilledCoeffs_sub_waveletTrueCoeffs`, `coilSpectralScale`, `coilSpectralScale_normSq_eq`, `coilSpectralScale_isMin`, `aliasingModel`, `oracleAliasingVar`, `nonvacuous_multiCoil_setup`, `coilSpectralScale_unconjugated_counterexample`, `aliasingResidual_minus_sign_counterexample` |
 | `Papers/arxiv_2203_04180/CSURE.lean` | Section II-B (`sec:param_tuning_with_SURE`, Eqs. (5)–(7)) | `complexDivCoord`, `cSURE`, `complexGaussian1D`, `complexGaussianMeasure`, `pairVecToComplex`, `complexGaussian_stein_1d`, `cSURE_unbiased` |
@@ -20,7 +22,7 @@ This formalization covers all analytical results in `arXiv:2203.04180v1` (Sectio
 
 ## Formalization Notes
 
-The following discrepancies in `manuscript.tex` (`arXiv:2203.04180v1`) were identified during formalization and resolved as noted below.
+The following discrepancies in `manuscript.tex` (`arXiv:2203.04180v3`) were identified during formalization and resolved as noted below.
 
 ### 1. Hermitian Conjugate in Coil-Spectral Scaling Factor (`manuscript.tex`, Section II-A, line 105)
 
@@ -54,9 +56,9 @@ The following discrepancies in `manuscript.tex` (`arXiv:2203.04180v1`) were iden
 
 - **Title**: Tuning-free multi-coil compressed sensing MRI with Parallel Variable Density Approximate Message Passing (P-VDAMP)
 - **Authors / Creators**: Charles Millard, Mark Chiew, Jared Tanner, Aaron T. Hess, Boris Mailhe
-- **Source**: https://arxiv.org/abs/2203.04180 (`arXiv:2203.04180v1`)
+- **Source**: https://arxiv.org/abs/2203.04180 (`arXiv:2203.04180v3`)
 - **Copyright**: Copyright © 2022 the author(s)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Warranty Disclaimer**: Provided as-is without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Adaptation / Modification Notice**: This repository contains an AI-generated Lean 4 formalization and accompanying documentation adapted from the original preprint (`arXiv:2203.04180v1`), translating its mathematical definitions, algorithm specification, and proofs into machine-checked Lean 4 code.
+- **Adaptation / Modification Notice**: This repository contains an AI-generated Lean 4 formalization and accompanying documentation adapted from the original preprint (`arXiv:2203.04180v3`), translating its mathematical definitions, algorithm specification, and proofs into machine-checked Lean 4 code.
 - **Non-Endorsement Notice**: This adaptation is independent of and not endorsed by the original authors or copyright holders.

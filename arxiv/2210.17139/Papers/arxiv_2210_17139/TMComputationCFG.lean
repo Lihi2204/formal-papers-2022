@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Computability.TuringMachine.PostTuringMachine
 Constructs a fixed finite Post-Turing machine (`TM0`) with undecidable halting problem and encodes
 its forward and reversed single-step configuration transitions as context-free productions over a
 finite terminal alphabet, providing the step-grammar foundation for Section 6.2 of Tim S. Lyon
-(`arXiv:2210.17139v1`), following Fariñas del Cerro and Penttonen (*Grammar Logics*, 1988,
+(`arXiv:2210.17139v2`), following Fariñas del Cerro and Penttonen (*Grammar Logics*, 1988,
 Theorem 3.1), under standard Lean axioms.
 ## Source correspondence
 * Section 6.2 context-free computation-history grammar (`body-6.tex:96, 480-486`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Chen, Sebastian Ohlig, "Associated
-   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v2,
+   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v6,
    https://arxiv.org/abs/2210.11117, DOI: https://doi.org/10.46298/dmtcs.11169. Original paper
    copyright (c) 2022-2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ for `n = 1, 2, 3`.
 
 ## Source correspondence
 
-- Proposition 2.5 (Section 2.2, lines 205–216 of Chen and Ohlig, `arXiv:2210.11117v2`):
+- Proposition 2.5 (Section 2.2, lines 205–216 of Chen and Ohlig, `arXiv:2210.11117v6`):
   `CNM.det_toMatrix` and `CNM.det_toMatrix_int`.
 - Conjecture 2.6 and small-size verification table (Section 2.2, lines 242–258):
   `DetParityConjecture`, `detParityConjecture_def`, `card_cnm_one`, `card_cnm_two`,
@@ -177,7 +177,7 @@ end CNM
 
 /-! ### Open parity conjecture and small-size verifications (`n = 1, 2, 3`) -/
 
-/-- **Determinant Parity Conjecture** (Chen and Ohlig, `arXiv:2210.11117v2`): for every odd integer
+/-- **Determinant Parity Conjecture** (Chen and Ohlig, `arXiv:2210.11117v6`): for every odd integer
 `n > 1`, exactly half of all `n × n` complete non-ambiguous matrices have determinant `1` and half
 have determinant `-1`. -/
 def DetParityConjecture : Prop :=

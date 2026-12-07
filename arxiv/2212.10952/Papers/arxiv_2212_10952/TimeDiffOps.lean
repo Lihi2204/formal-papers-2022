@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Alexandrov, "On W-operators and
-   superintegrability for dessins d'enfant", arXiv:2212.10952 (v1),
+   superintegrability for dessins d'enfant", arXiv:2212.10952 (v2),
    https://arxiv.org/abs/2212.10952, DOI: https://doi.org/10.1140/epjc/s10052-023-11308-1.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ commutators, and weighted homogeneity degree accounting (`OpWeightedDeg` with $\
 
 ## Source correspondence
 
-`MM.tex` (`arXiv:2212.10952v1`), Section 2: building blocks of
+`MM.tex` (`arXiv:2212.10952v2`), Section 2: building blocks of
 Eqs. (1)–(3) and homogeneity degree rule ($\deg t_k = -\deg \partial/\partial t_k = k$).
 
 ## Formalization Notes

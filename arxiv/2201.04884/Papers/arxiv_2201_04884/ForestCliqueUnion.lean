@@ -25,7 +25,7 @@ together with the repaired forest theorem and exact Ramsey formula (Corollary 4.
 counterexample for unconditioned forests (`2 K_2` vs `K_m ⊕_g K_l`), and an unconditional
 multi-component forest witness (`P_3 ⊕_g K_{1,3}` vs `K_4 ⊕_g K_2`) from Section 4 of Sinan Hu
 and Yuejian Peng, *The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs*
-(`arXiv:2201.04884v2`).
+(`arXiv:2201.04884v1`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ and Yuejian Peng, *The Ramsey Number for a Forest versus Disjoint Union of Compl
 
 ## Source correspondence
 
-Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v2`):
+Corresponds to `HSNPYJ.tex` (`arXiv:2201.04884v1`):
 - Remark 4.2 (`\label{5.1}`, lines 550–555).
 - Theorem 4.3 (`\label{mathcal{F}}`, lines 558–594) and the upper bound of Theorem 4.1
   (`\label{GJ}`).

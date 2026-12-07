@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marat S. Mukhametzhanov, "High Precision
    Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed
-   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v1. Original
+   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v2. Original
    paper copyright (c) 2022 Marat S. Mukhametzhanov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalizes the remainder of Section 3 of Marat S. Mukhametzhanov, *High Precision Differentiation
 Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks*
-(`arXiv:2210.00518v1`, `pde_diff.tex`, Section 3, lines 119 and
+(`arXiv:2210.00518v2`, `pde_diff.tex`, Section 3, lines 119 and
 156–188): exact recovery of time derivatives and Taylor jets by repaired Algorithm 1, the
 tensor-series bridge across spatial evaluation grids, the heat-equation witness contrasting the
 printed and repaired Algorithm 1 updates, and Remarks 1–3 on incremental spatial differentiation,
@@ -43,7 +43,7 @@ Taylor polynomial evaluation with quantitative remainder bounds, and factorial s
 
 ## Formalization notes
 
-In `pde_diff.tex` (`arXiv:2210.00518v1`, Section 3, Algorithm 1,
+In `pde_diff.tex` (`arXiv:2210.00518v2`, Section 3, Algorithm 1,
 lines 172–173), the spatial-derivative update lines shift the `(i - 1)`-th coefficient derivatives
 by $\varepsilon^i$ (`printedAlg1UpdateDeriv`) rather than $\varepsilon^{i-1}$
 (`repairedAlg1UpdateDeriv`). On the heat equation $U_t = 0.4 U_{xx}$ with $g(x) = \sin(\pi x)$ at

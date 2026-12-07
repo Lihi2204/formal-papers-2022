@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2204_14026"
-  description: "Lean 4 formalization of \"Semi-Assisted Signal Authentication Based on Galileo ACAS\" (arxiv:2204.14026v1)."
+  description: "Lean 4 formalization of \"Semi-Assisted Signal Authentication Based on Galileo ACAS\" (arxiv:2204.14026v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -34,7 +34,7 @@ sources:
     url: "https://arxiv.org/abs/2204.14026"
     source_category: "arxiv"
     arxiv: "2204.14026"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 

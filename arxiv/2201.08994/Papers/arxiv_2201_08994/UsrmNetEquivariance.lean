@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Papers.arxiv_2201_08994.UrllcSystemAndMmse
 
 import Mathlib.Tactic.Linarith
@@ -34,8 +35,7 @@ Sections III.B–III.D of He et al. (`arXiv:2201.08994v1`).
 - `Papers.arxiv_2201_08994.reshapeVars`: dimension transformation `Γ : ℝ^{5K} → ℝ^{K × 5}`.
 - `Papers.arxiv_2201_08994.flattenVars`: inverse transformation `Γ⁻¹ : ℝ^{K × 5} → ℝ^{5K}`.
 - `Papers.arxiv_2201_08994.permStarAction`: blockwise UE permutation `Ξᵀ ★ x`.
-- `Papers.arxiv_2201_08994.HwgcnLayer`: polynomial graph filter bank layer
-  (`\eqref{Cachenable10}`).
+- `Papers.arxiv_2201_08994.HwgcnLayer`: polynomial graph filter bank layer (Eq. (11)).
 - `Papers.arxiv_2201_08994.HwgcnNet`: multi-layer HWGCN network.
 - `Papers.arxiv_2201_08994.proposition1_eta_perm_equivariant`: Proposition 1 for `𝒩_η`.
 - `Papers.arxiv_2201_08994.proposition1_x_perm_equivariant`: Proposition 1 for `𝒩_x`.
@@ -44,13 +44,15 @@ Sections III.B–III.D of He et al. (`arXiv:2201.08994v1`).
 - `Papers.arxiv_2201_08994.proposition2_singleLayer_perm_equivariant`: Proposition 2 for
   `Υ^{(l)}`.
 - `Papers.arxiv_2201_08994.proposition2_usrmNet_perm_equivariant`: Proposition 2 for `Υ`.
+- `Papers.arxiv_2201_08994.usrmNetSampleRateObj`: per-realization exponential rate loss term.
+- `Papers.arxiv_2201_08994.usrmNetSamplePenalty`: per-realization constraint violation penalty.
+- `Papers.arxiv_2201_08994.usrmNetTrainingLoss`: expected layerwise training loss (Eq. (19)).
+- `Papers.arxiv_2201_08994.usrmNetTrainingLoss_ge_amgm`: AM–GM lower bound on training loss.
 
 ## Source correspondence
 
-- `uRLLCUnfolding-v16-_OneColumn_.tex`: Equations `\eqref{Cachenable10}`, `\eqref{Cachenable15}`,
-  `\eqref{Cachenable13}`, `\eqref{Cachenable16}`, `\eqref{Cachenable17}`, `\eqref{Cachenable18}`,
-  `\eqref{Cachenable14}`, `\eqref{Cachenable12}`, Proposition `\ref{proposition1}`, and
-  Proposition `\ref{proposition2}` (`arXiv:2201.08994v1`).
+- `uRLLCUnfolding-v16-_OneColumn_.tex`: Equations (11), (12a)–(12b), (13), (14), (15), (17),
+  (18), (19), Proposition 1, and Proposition 2 (`arXiv:2201.08994v1`).
 
 ## Formalization Notes
 
@@ -61,7 +63,7 @@ counterexamples `counterexample_nx_without_adj_col_symmetry` and
 `counterexample_row_average_not_equivariant`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08994
 
@@ -69,7 +71,7 @@ open Finset Matrix
 
 /-- Wireless Communication Graph (WCG) adjacency matrix `A_{HW} = |H Wᵀ| ∈ ℝ^{K × K}`
 (Section III.B, Figure 3). -/
-noncomputable def wcgAdjacency {K Nt : ℕ} (H W : Matrix (Fin K) (Fin Nt) ℂ) :
+@[expose] noncomputable def wcgAdjacency {K Nt : ℕ} (H W : Matrix (Fin K) (Fin Nt) ℂ) :
     Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun i j ↦ ‖(H * Wᵀ) i j‖
 
@@ -105,12 +107,12 @@ theorem wcgAdjacency_perm_equivariant {K Nt : ℕ} (σ : Equiv.Perm (Fin K))
 
 /-- Dimension transformation `Γ : ℝ^{5K} → ℝ^{K × 5}` reshaping `[q; φ; ϕ; ψ; θ]` into
 `[q, φ, ϕ, ψ, θ]` (Section III.B). -/
-def reshapeVars {K : ℕ} (x : Fin (5 * K) → ℝ) : Matrix (Fin K) (Fin 5) ℝ :=
+@[expose] def reshapeVars {K : ℕ} (x : Fin (5 * K) → ℝ) : Matrix (Fin K) (Fin 5) ℝ :=
   Matrix.of fun k c ↦ x (blockIdx c k)
 
 /-- Inverse dimension transformation `Γ⁻¹ : ℝ^{K × 5} → ℝ^{5K}` flattening `[q, φ, ϕ, ψ, θ]`
 back into `[q; φ; ϕ; ψ; θ]`. -/
-def flattenVars {K : ℕ} (M : Matrix (Fin K) (Fin 5) ℝ) : Fin (5 * K) → ℝ :=
+@[expose] def flattenVars {K : ℕ} (M : Matrix (Fin K) (Fin 5) ℝ) : Fin (5 * K) → ℝ :=
   fun i ↦
     let hK : 0 < K := Nat.pos_of_ne_zero (by intro h0; rw [h0, mul_zero] at i; exact Fin.elim0 i)
     M ⟨i.1 % K, Nat.mod_lt _ hK⟩ ⟨i.1 / K, Nat.div_lt_of_lt_mul (by omega)⟩
@@ -141,7 +143,8 @@ theorem flattenVars_reshapeVars {K : ℕ} (x : Fin (5 * K) → ℝ) :
 
 /-- Blockwise permutation action `Ξᵀ ★ x = [Ξᵀ q; Ξᵀ φ; Ξᵀ ϕ; Ξᵀ ψ; Ξᵀ θ]` on `ℝ^{5K}`
 (Section III.C). -/
-def permStarAction {K : ℕ} (σ : Equiv.Perm (Fin K)) (x : Fin (5 * K) → ℝ) : Fin (5 * K) → ℝ :=
+@[expose] def permStarAction {K : ℕ} (σ : Equiv.Perm (Fin K)) (x : Fin (5 * K) → ℝ) :
+    Fin (5 * K) → ℝ :=
   flattenVars ((σ.permMatrix ℝ)ᵀ * reshapeVars x)
 
 /-- Permutation equivariance of `Γ` (Proof of Proposition 1): `Γ(Ξᵀ ★ x) = Ξᵀ Γ(x)`. -/
@@ -201,8 +204,8 @@ theorem permMatrix_conj_pow {K : ℕ} {R : Type*} [CommRing R] [DecidableEq (Fin
         _ = (σ.permMatrix R)ᵀ * A ^ (k + 1) * σ.permMatrix R := by
               rw [permMatrix_mul_transpose_self, Matrix.mul_one, pow_succ, ← Matrix.mul_assoc]
 
-/-- Action of conjugated matrix powers on permuted node features (Proof of Proposition 1,
-`\eqref{Cachenable17}`): `(Ξᵀ A Ξ)^k (Ξᵀ Z) = Ξᵀ (A^k Z)`. -/
+/-- Action of conjugated matrix powers on permuted node features (Proof of Proposition 1, Eq. (14)):
+`(Ξᵀ A Ξ)^k (Ξᵀ Z) = Ξᵀ (A^k Z)`. -/
 theorem permMatrix_conj_pow_mul {K p : ℕ} {R : Type*} [CommRing R] [DecidableEq (Fin K)]
     (σ : Equiv.Perm (Fin K)) (A : Matrix (Fin K) (Fin K) R)
     (Z : Matrix (Fin K) (Fin p) R) (k : ℕ) :
@@ -228,7 +231,7 @@ structure HwgcnLayer (F Kord pIn pOut : ℕ) where
 
 /-- Forward evaluation of a single HWGCN layer:
 `Z_{\hat{l}} = κ_{\hat{l}}(∑_{f} ∑_{k} β_{\hat{l}k}^f A_{HW}^k Z_{\hat{l}-1} W_f)`. -/
-def HwgcnLayer.eval {K F Kord pIn pOut : ℕ} (layer : HwgcnLayer F Kord pIn pOut)
+@[expose] def HwgcnLayer.eval {K F Kord pIn pOut : ℕ} (layer : HwgcnLayer F Kord pIn pOut)
     (A : Matrix (Fin K) (Fin K) ℝ) (Z : Matrix (Fin K) (Fin pIn) ℝ) :
     Matrix (Fin K) (Fin pOut) ℝ :=
   (∑ f : Fin F, ∑ k : Fin Kord,
@@ -266,7 +269,7 @@ inductive HwgcnNet : ℕ → ℕ → Type
       (rest : HwgcnNet pMid pOut) : HwgcnNet pIn pOut
 
 /-- Forward evaluation of a multi-layer HWGCN network. -/
-def HwgcnNet.eval {K pIn pOut : ℕ} :
+@[expose] def HwgcnNet.eval {K pIn pOut : ℕ} :
     HwgcnNet pIn pOut → Matrix (Fin K) (Fin K) ℝ → Matrix (Fin K) (Fin pIn) ℝ →
       Matrix (Fin K) (Fin pOut) ℝ
   | .single layer, A, Z => layer.eval A Z
@@ -286,7 +289,7 @@ theorem HwgcnNet.eval_perm_equivariant {K pIn pOut : ℕ} (net : HwgcnNet pIn pO
       rw [layer.eval_perm_equivariant, ih]
 
 /-- Evaluation of the step-size subnetwork `𝒩_η(Θ_η; A_{HW}, x) = netEta.eval A_{HW} (Γ(x))`. -/
-def evalNetEta {K : ℕ} (netEta : HwgcnNet 5 2) (A : Matrix (Fin K) (Fin K) ℝ)
+@[expose] def evalNetEta {K : ℕ} (netEta : HwgcnNet 5 2) (A : Matrix (Fin K) (Fin K) ℝ)
     (x : Fin (5 * K) → ℝ) : Matrix (Fin K) (Fin 2) ℝ :=
   netEta.eval A (reshapeVars x)
 
@@ -300,15 +303,16 @@ theorem proposition1_eta_perm_equivariant {K : ℕ} (netEta : HwgcnNet 5 2)
   exact netEta.eval_perm_equivariant σ A (reshapeVars x)
 
 /-- Horizontal block concatenation `[A_{HW}, Γ(x̂)] ∈ ℝ^{K × (K + 5)}` fed into `𝒩_x`. -/
-def concatAdjAndVars {K : ℕ} (A : Matrix (Fin K) (Fin K) ℝ) (Z : Matrix (Fin K) (Fin 5) ℝ) :
-    Matrix (Fin K) (Fin (K + 5)) ℝ :=
+@[expose] def concatAdjAndVars {K : ℕ} (A : Matrix (Fin K) (Fin K) ℝ)
+    (Z : Matrix (Fin K) (Fin 5) ℝ) : Matrix (Fin K) (Fin (K + 5)) ℝ :=
   Matrix.of fun i j ↦
     if h : j.1 < K then A i ⟨j.1, h⟩
     else Z i ⟨j.1 - K, by omega⟩
 
 /-- Column-symmetry condition on the first `K` (adjacency) input rows of an HWGCN layer with
 `K + 5` input features: all `K` adjacency columns share identical weights across UEs. -/
-def IsAdjColSymmetric {F Kord K pOut : ℕ} (layer : HwgcnLayer F Kord (K + 5) pOut) : Prop :=
+@[expose] def IsAdjColSymmetric {F Kord K pOut : ℕ} (layer : HwgcnLayer F Kord (K + 5) pOut) :
+    Prop :=
   ∀ (f : Fin F) (j₁ j₂ : Fin K) (c : Fin pOut),
     layer.channelWeight f ⟨j₁.1, by omega⟩ c = layer.channelWeight f ⟨j₂.1, by omega⟩ c
 
@@ -320,7 +324,7 @@ inductive HwgcnAdjNet (K pOut : ℕ) : Type
       (hsym : IsAdjColSymmetric layer) (rest : HwgcnNet pMid pOut) : HwgcnAdjNet K pOut
 
 /-- Forward evaluation of `𝒩_x(Θ_x; A_{HW}, x̂)` on `[A_{HW}, Γ(x̂)]`. -/
-def evalNetX {K : ℕ} (netX : HwgcnAdjNet K 5) (A : Matrix (Fin K) (Fin K) ℝ)
+@[expose] def evalNetX {K : ℕ} (netX : HwgcnAdjNet K 5) (A : Matrix (Fin K) (Fin K) ℝ)
     (xHat : Fin (5 * K) → ℝ) : Matrix (Fin K) (Fin 5) ℝ :=
   let inp := concatAdjAndVars A (reshapeVars xHat)
   match netX with
@@ -399,7 +403,7 @@ theorem proposition1_x_perm_equivariant {K : ℕ} (netX : HwgcnAdjNet K 5)
       exact rest.eval_perm_equivariant σ A _
 
 /-- Row-averaging step-size aggregator `η^{(l)} = (1/K) ∑_{k=1}^K η^{(l, k)} ∈ ℝ^2`. -/
-noncomputable def avgStepSizes {K : ℕ} (Λ : Matrix (Fin K) (Fin 2) ℝ) : Fin 2 → ℝ :=
+@[expose] noncomputable def avgStepSizes {K : ℕ} (Λ : Matrix (Fin K) (Fin 2) ℝ) : Fin 2 → ℝ :=
   fun j ↦ (∑ k : Fin K, Λ k j) / (K : ℝ)
 
 lemma avgStepSizes_perm_invariant {K : ℕ} (σ : Equiv.Perm (Fin K))
@@ -412,7 +416,7 @@ lemma avgStepSizes_perm_invariant {K : ℕ} (σ : Equiv.Perm (Fin K))
 
 /-- Preliminary gradient step for the reformulated WSRMax objective, where
 `∇_φ f = (-α_k / (1 + φ_k))` and `∇_θ f = (α_k ϑ)`. -/
-noncomputable def wsrMaxPreliminaryEstimate {K : ℕ} (α : Fin K → ℝ) (ϑ : ℝ)
+@[expose] noncomputable def wsrMaxPreliminaryEstimate {K : ℕ} (α : Fin K → ℝ) (ϑ : ℝ)
     (η : Fin 2 → ℝ) (x : Fin (5 * K) → ℝ) : Fin (5 * K) → ℝ :=
   fun i ↦
     let hK : 0 < K := Nat.pos_of_ne_zero (by intro h0; rw [h0, mul_zero] at i; exact Fin.elim0 i)
@@ -488,8 +492,8 @@ lemma projectWsrMaxDecoupled_perm_equivariant {K : ℕ} (σ : Equiv.Perm (Fin K)
   · simp [extractBlock_apply, permStarAction_blockIdx]
 
 /-- Single UPGDNet + MMSE layer `Υ^{(l)}` of the USRMNet architecture. -/
-noncomputable def usrmNetLayerStep {K Nt : ℕ} (netEta : HwgcnNet 5 2) (netX : HwgcnAdjNet K 5)
-    (α : Fin K → ℝ) (ϑ ν3 : ℝ) (γTilde : Fin K → ℝ) (P : ℝ)
+@[expose] noncomputable def usrmNetLayerStep {K Nt : ℕ} (netEta : HwgcnNet 5 2)
+    (netX : HwgcnAdjNet K 5) (α : Fin K → ℝ) (ϑ ν3 : ℝ) (γTilde : Fin K → ℝ) (P : ℝ)
     (H Hbar : Matrix (Fin K) (Fin Nt) ℂ)
     (state : (Fin (5 * K) → ℝ) × Matrix (Fin K) (Fin Nt) ℂ) :
     (Fin (5 * K) → ℝ) × Matrix (Fin K) (Fin Nt) ℂ :=
@@ -584,7 +588,7 @@ theorem proposition2_singleLayer_perm_equivariant {K Nt : ℕ}
 
 /-- `L`-layer stacked USRMNet `Υ`, recursively applying `L` UPGDNet + MMSE layers parameterized
 by `layerParams : Fin L → HwgcnNet 5 2 × HwgcnAdjNet K 5`. -/
-noncomputable def usrmNetMultiLayer {K Nt : ℕ} :
+@[expose] noncomputable def usrmNetMultiLayer {K Nt : ℕ} :
     (L : ℕ) → (Fin L → HwgcnNet 5 2 × HwgcnAdjNet K 5) →
       (Fin K → ℝ) → ℝ → ℝ → (Fin K → ℝ) → ℝ →
       Matrix (Fin K) (Fin Nt) ℂ → Matrix (Fin K) (Fin Nt) ℂ →
@@ -618,24 +622,106 @@ theorem proposition2_usrmNet_perm_equivariant {K Nt : ℕ} (L : ℕ)
         (params (Fin.last L)).1 (params (Fin.last L)).2
         σ α ϑ ν3 γTilde P H Hbar _ _
 
-/-- Layerwise unsupervised training objective `\mathcal{L}` of USRMNet, balancing the expected
-negative exponential weighted sum rate with the positive-part penalty on coupled constraint
-violations. -/
-noncomputable def usrmNetTrainingLoss {K Nt : ℕ} (α : Fin K → ℝ) (ϑ s1 s2 : ℝ)
-    (lamPhiLo lamPhiHi lamPsi lamTheta : Fin K → ℝ) (Hbar W : Matrix (Fin K) (Fin Nt) ℂ)
+/-- Per-realization exponential negative weighted sum-rate integrand in Eq. (19). -/
+@[expose] noncomputable def usrmNetSampleRateObj {K : ℕ} (α : Fin K → ℝ) (ϑ : ℝ)
     (x : Fin (5 * K) → ℝ) : ℝ :=
+  let varphi := extractBlock 1 x
+  let theta := extractBlock 4 x
+  Real.exp (-∑ k : Fin K, α k * (Real.log (1 + varphi k) - ϑ * theta k))
+
+lemma usrmNetSampleRateObj_nonneg {K : ℕ} (α : Fin K → ℝ) (ϑ : ℝ)
+    (x : Fin (5 * K) → ℝ) :
+    0 ≤ usrmNetSampleRateObj α ϑ x :=
+  Real.exp_nonneg _
+
+/-- Per-realization Lagrangian penalty integrand on coupled constraint violations `(10h)`–`(10k)`
+in Eq. (19). -/
+@[expose] noncomputable def usrmNetSamplePenalty {K Nt : ℕ}
+    (lamPhiLo lamPhiHi lamPsi lamTheta : Fin K → ℝ)
+    (Hbar W : Matrix (Fin K) (Fin Nt) ℂ) (x : Fin (5 * K) → ℝ) : ℝ :=
   let q := extractBlock 0 x
   let varphi := extractBlock 1 x
   let phi := extractBlock 2 x
   let psi := extractBlock 3 x
   let theta := extractBlock 4 x
-  let rateObj := Real.exp (-∑ k : Fin K, α k * (Real.log (1 + varphi k) - ϑ * theta k))
-  let penalty :=
-    ∑ k : Fin K, lamPhiLo k * max (varphi k - uplinkSinr Hbar W q k) 0 +
-    ∑ k : Fin K, lamPhiHi k * max (uplinkSinr Hbar W q k - phi k) 0 +
-    ∑ k : Fin K, lamPsi k * max (channelDispersion (phi k) - psi k) 0 +
-    ∑ k : Fin K, lamTheta k * max (Real.sqrt (psi k) - theta k) 0
-  multiTaskLoss rateObj penalty s1 s2
+  ∑ k : Fin K, lamPhiLo k * max (varphi k - uplinkSinr Hbar W q k) 0 +
+  ∑ k : Fin K, lamPhiHi k * max (uplinkSinr Hbar W q k - phi k) 0 +
+  ∑ k : Fin K, lamPsi k * max (channelDispersion (phi k) - psi k) 0 +
+  ∑ k : Fin K, lamTheta k * max (Real.sqrt (psi k) - theta k) 0
+
+lemma usrmNetSamplePenalty_nonneg {K Nt : ℕ}
+    {lamPhiLo lamPhiHi lamPsi lamTheta : Fin K → ℝ}
+    (h1 : ∀ k, 0 ≤ lamPhiLo k) (h2 : ∀ k, 0 ≤ lamPhiHi k)
+    (h3 : ∀ k, 0 ≤ lamPsi k) (h4 : ∀ k, 0 ≤ lamTheta k)
+    (Hbar W : Matrix (Fin K) (Fin Nt) ℂ) (x : Fin (5 * K) → ℝ) :
+    0 ≤ usrmNetSamplePenalty lamPhiLo lamPhiHi lamPsi lamTheta Hbar W x := by
+  dsimp [usrmNetSamplePenalty]
+  refine add_nonneg (add_nonneg (add_nonneg ?_ ?_) ?_) ?_ <;>
+    refine Finset.sum_nonneg fun k _ ↦ mul_nonneg ?_ (le_max_right _ _)
+  · exact h1 k
+  · exact h2 k
+  · exact h3 k
+  · exact h4 k
+
+/-- Layerwise unsupervised training objective `\mathcal{L}` of USRMNet (Eq. (19)), balancing
+the expectation `\mathbb{E}_θ` of the negative exponential weighted sum rate with the
+expectation `\mathbb{E}_θ` of the positive-part penalty on coupled constraint violations. -/
+@[expose] noncomputable def usrmNetTrainingLoss {Θ : Type*} [MeasurableSpace Θ]
+    (μ : MeasureTheory.Measure Θ) {K Nt : ℕ} (α : Fin K → ℝ) (ϑ s1 s2 : ℝ)
+    (lamPhiLo lamPhiHi lamPsi lamTheta : Fin K → ℝ)
+    (Hbar W : Θ → Matrix (Fin K) (Fin Nt) ℂ) (x : Θ → Fin (5 * K) → ℝ) : ℝ :=
+  let loss1 := ∫ θ, usrmNetSampleRateObj α ϑ (x θ) ∂μ
+  let loss2 := ∫ θ, usrmNetSamplePenalty lamPhiLo lamPhiHi lamPsi lamTheta
+    (Hbar θ) (W θ) (x θ) ∂μ
+  multiTaskLoss loss1 loss2 s1 s2
+
+/-- AM–GM lower bound on `usrmNetTrainingLoss` when all dual multipliers are nonnegative. -/
+theorem usrmNetTrainingLoss_ge_amgm {Θ : Type*} [MeasurableSpace Θ]
+    (μ : MeasureTheory.Measure Θ) {K Nt : ℕ} (α : Fin K → ℝ) (ϑ s1 s2 : ℝ)
+    {lamPhiLo lamPhiHi lamPsi lamTheta : Fin K → ℝ}
+    (h1 : ∀ k, 0 ≤ lamPhiLo k) (h2 : ∀ k, 0 ≤ lamPhiHi k)
+    (h3 : ∀ k, 0 ≤ lamPsi k) (h4 : ∀ k, 0 ≤ lamTheta k)
+    (Hbar W : Θ → Matrix (Fin K) (Fin Nt) ℂ) (x : Θ → Fin (5 * K) → ℝ) :
+    2 * Real.sqrt (∫ θ, usrmNetSampleRateObj α ϑ (x θ) ∂μ) +
+      2 * Real.sqrt (∫ θ, usrmNetSamplePenalty lamPhiLo lamPhiHi lamPsi lamTheta
+        (Hbar θ) (W θ) (x θ) ∂μ) ≤
+      usrmNetTrainingLoss μ α ϑ s1 s2 lamPhiLo lamPhiHi lamPsi lamTheta Hbar W x := by
+  have hl1 : 0 ≤ ∫ θ, usrmNetSampleRateObj α ϑ (x θ) ∂μ :=
+    MeasureTheory.integral_nonneg fun θ ↦ usrmNetSampleRateObj_nonneg α ϑ (x θ)
+  have hl2 : 0 ≤ ∫ θ, usrmNetSamplePenalty lamPhiLo lamPhiHi lamPsi lamTheta
+      (Hbar θ) (W θ) (x θ) ∂μ :=
+    MeasureTheory.integral_nonneg fun θ ↦
+      usrmNetSamplePenalty_nonneg h1 h2 h3 h4 (Hbar θ) (W θ) (x θ)
+  exact multiTaskLoss_ge_amgm hl1 hl2 s1 s2
+
+/-- Nonnegativity of `usrmNetTrainingLoss` when all dual multipliers are nonnegative. -/
+theorem usrmNetTrainingLoss_nonneg {Θ : Type*} [MeasurableSpace Θ]
+    (μ : MeasureTheory.Measure Θ) {K Nt : ℕ} (α : Fin K → ℝ) (ϑ s1 s2 : ℝ)
+    {lamPhiLo lamPhiHi lamPsi lamTheta : Fin K → ℝ}
+    (h1 : ∀ k, 0 ≤ lamPhiLo k) (h2 : ∀ k, 0 ≤ lamPhiHi k)
+    (h3 : ∀ k, 0 ≤ lamPsi k) (h4 : ∀ k, 0 ≤ lamTheta k)
+    (Hbar W : Θ → Matrix (Fin K) (Fin Nt) ℂ) (x : Θ → Fin (5 * K) → ℝ) :
+    0 ≤ usrmNetTrainingLoss μ α ϑ s1 s2 lamPhiLo lamPhiHi lamPsi lamTheta Hbar W x := by
+  have hl1 : 0 ≤ ∫ θ, usrmNetSampleRateObj α ϑ (x θ) ∂μ :=
+    MeasureTheory.integral_nonneg fun θ ↦ usrmNetSampleRateObj_nonneg α ϑ (x θ)
+  have hl2 : 0 ≤ ∫ θ, usrmNetSamplePenalty lamPhiLo lamPhiHi lamPsi lamTheta
+      (Hbar θ) (W θ) (x θ) ∂μ :=
+    MeasureTheory.integral_nonneg fun θ ↦
+      usrmNetSamplePenalty_nonneg h1 h2 h3 h4 (Hbar θ) (W θ) (x θ)
+  exact multiTaskLoss_nonneg hl1 hl2 s1 s2
+
+/-- Under a probability measure and constant realization `(Hbar0, W0, x0)`, `usrmNetTrainingLoss`
+reduces to the single-realization multi-task loss. -/
+theorem usrmNetTrainingLoss_const {Θ : Type*} [MeasurableSpace Θ]
+    (μ : MeasureTheory.Measure Θ) [MeasureTheory.IsProbabilityMeasure μ]
+    {K Nt : ℕ} (α : Fin K → ℝ) (ϑ s1 s2 : ℝ)
+    (lamPhiLo lamPhiHi lamPsi lamTheta : Fin K → ℝ)
+    (Hbar0 W0 : Matrix (Fin K) (Fin Nt) ℂ) (x0 : Fin (5 * K) → ℝ) :
+    usrmNetTrainingLoss μ α ϑ s1 s2 lamPhiLo lamPhiHi lamPsi lamTheta
+      (fun _ ↦ Hbar0) (fun _ ↦ W0) (fun _ ↦ x0) =
+      multiTaskLoss (usrmNetSampleRateObj α ϑ x0)
+        (usrmNetSamplePenalty lamPhiLo lamPhiHi lamPsi lamTheta Hbar0 W0 x0) s1 s2 := by
+  simp [usrmNetTrainingLoss]
 
 /-- Counterexample showing why `IsAdjColSymmetric` is necessary in Proposition 1 for `𝒩_x`:
 for `K = 2`, if the first-layer adjacency weights on columns `0` and `1` are `1` and `0`
@@ -701,5 +787,30 @@ theorem counterexample_row_average_not_equivariant :
     simp [avg, XBar, σ, hne, Fin.sum_univ_two]
   rw [hL, hR] at h0
   norm_num at h0
+
+/-- Non-vacuity witness: a nontrivial two-UE HWGCN layer with nonzero shared adjacency weights
+satisfies `IsAdjColSymmetric` and constructs a `HwgcnAdjNet 2 5`. -/
+private example :
+    ∃ (netX : HwgcnAdjNet 2 5),
+      evalNetX netX 1 0 0 0 = 1 ∧
+        ∀ (σ : Equiv.Perm (Fin 2)) (A : Matrix (Fin 2) (Fin 2) ℝ) (xHat : Fin (5 * 2) → ℝ),
+          evalNetX netX ((σ.permMatrix ℝ)ᵀ * A * σ.permMatrix ℝ) (permStarAction σ xHat) =
+            (σ.permMatrix ℝ)ᵀ * evalNetX netX A xHat := by
+  let layer : HwgcnLayer 1 1 (2 + 5) 5 :=
+    { beta := fun _ _ ↦ 1
+      channelWeight := fun _ ↦ Matrix.of fun idx c ↦
+        if idx.1 < 2 then 1 else if c = 0 then 1 else 0
+      act := id }
+  have hsym : IsAdjColSymmetric layer := by
+    intro f j₁ j₂ c
+    fin_cases j₁ <;> fin_cases j₂ <;> rfl
+  refine ⟨HwgcnAdjNet.single layer hsym, ?_, fun σ A xHat ↦
+    proposition1_x_perm_equivariant (HwgcnAdjNet.single layer hsym) σ A xHat⟩
+  simp only [evalNetX, layer, HwgcnLayer.eval, concatAdjAndVars, Matrix.map_apply, id_eq,
+    Fin.sum_univ_one, Fin.coe_ofNat_eq_mod, Nat.zero_mod, pow_zero, Matrix.one_mul, one_smul,
+    Matrix.mul_apply, Matrix.of_apply]
+  rw [Fin.sum_univ_add]
+  simp [reshapeVars]
+  rfl
 
 end Papers.arxiv_2201_08994

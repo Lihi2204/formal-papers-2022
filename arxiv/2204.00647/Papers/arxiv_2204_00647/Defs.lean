@@ -42,7 +42,7 @@ descent iterates (`Optimization.gdIter`), formalized under standard Lean axioms.
 ## Source correspondence
 
 Formalizes the definitions, algorithms, and closed-form expressions from
-`arXiv:2204.00647v5`
+`arXiv:2204.00647v1`
 (`Linear_convergence_of_first_order_methods_for_non-convex_optimization_v5.tex`):
 - Gradient method with fixed step lengths (Algorithm 1): `Optimization.gdIter`.
 - Sublevel set (Definition 1, Theorem 1): `Optimization.sublevelSet`.

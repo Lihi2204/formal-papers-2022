@@ -25,7 +25,7 @@ Formalizes Section 6.1 (Sparse Affine Feasibility Problem, SAFP: Lemma ,
 Theorem , Theorem ) together with
 reusable coordinate-subspace coercivity, contraction, and global convergence theorems of Jan Harold
 Alcantara and Ching-pei Lee, *Global convergence and acceleration of projection methods for
-feasibility problems involving union convex sets* (`arXiv:2202.10052v1`,
+feasibility problems involving union convex sets* (`arXiv:2202.10052v4`,
 `pm-lcp.tex`, lines 3999–4231), under standard Lean axioms.
 
 ## Main declarations
@@ -65,7 +65,7 @@ feasibility problems involving union convex sets* (`arXiv:2202.10052v1`,
 
 ## Source notes
 
-In Theorem  (`arXiv:2202.10052v1`, `pm-lcp.tex`, line 4059),
+In Theorem  (`arXiv:2202.10052v4`, `pm-lcp.tex`, line 4059),
 the statement prints $Q \in \{(AA^\top), \mathrm{Id}\}$ instead of
 $Q \in \{(AA^\top)^{-1}, \mathrm{Id}\}$ (as used in its proof at line 4095 and in Theorem
 ). For literal $Q = AA^\top$, PDMC, FB, and PS with stepsizes

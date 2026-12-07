@@ -20,7 +20,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.Basic
 # Spectral Decomposition of Euclidean Trigonometric V-Systems and Trigonometric Duality
 
 This module formalizes Subsection 4.1 of Maali Alkadhem and Misha Feigin,
-*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v2`), establishing
+*Commutativity equations and their trigonometric solutions* (`arXiv:2210.03111v1`), establishing
 the spectral decomposition of the canonical operator $M_{\mathcal{A}, c}$ of a Euclidean
 trigonometric $\vee$-system, the structure and orthogonality of eigenspace subsystems, the
 relationship between Euclidean trigonometric $\vee$-systems and trigonometric $\vee$-systems,

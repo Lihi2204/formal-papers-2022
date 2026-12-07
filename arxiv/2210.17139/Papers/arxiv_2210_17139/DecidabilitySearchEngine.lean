@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, "Nested Sequents for
-   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v1),
+   Intuitionistic Grammar Logics via Structural Refinement", arXiv:2210.17139 (v2),
    https://arxiv.org/abs/2210.17139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_17139.DecidabilitySearchCore
 This module defines the zero-axiom computable bounded irredundant proof-search algorithm
 `searchIrredBool` and proves its soundness and completeness relative to `IrredundantDerivUnder`
 for Tim S. Lyon, *"Nested Sequents for Intuitionistic Grammar Logics via Structural Refinement"*
-(`arXiv:2210.17139v1`), under standard Lean axioms. Top-level decision procedures and Theorems 14
+(`arXiv:2210.17139v2`), under standard Lean axioms. Top-level decision procedures and Theorems 14
 and 15 are assembled in `Papers.arxiv_2210_17139.DecidabilityProofSearch`.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -37,7 +37,7 @@ Mahler difference operator `Δ = σ - id`, Mahler summability, and the canonical
 
 ## Source correspondence
 
-* Standing conventions (`arXiv:2202.09805v1`, Section 2, `sec:preliminaries`):
+* Standing conventions (`arXiv:2202.09805v5`, Section 2, `sec:preliminaries`):
   `CompatibleRootsOfUnity`, `canonicalRoot`.
 * Definition `defn:basic`: `mahlerOp`, `mahlerDelta`, `IsMahlerSummable`.
 -/

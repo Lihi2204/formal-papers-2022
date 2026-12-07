@@ -1,5 +1,7 @@
 # Volumes of Spheres and Special Values of Zeta Functions of $\mathbb{Z}$ and $\mathbb{Z}/n\mathbb{Z}$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Anders Karlsson and Massimiliano Pallich,
 *Volumes of spheres and special values of zeta functions of $\mathbb{Z}$ and
 $\mathbb{Z}/n\mathbb{Z}$* (`arXiv:2209.03590`).
@@ -46,7 +48,7 @@ $\mathbb{Z}/n\mathbb{Z}$* (`arXiv:2209.03590`):
 - **Title**: *Volumes of spheres and special values of zeta functions of $\mathbb{Z}$ and $\mathbb{Z}/n\mathbb{Z}$*
 - **Author(s)**: Anders Karlsson, Massimiliano Pallich
 - **Copyright**: Copyright © 2022 Anders Karlsson, Massimiliano Pallich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.03590 (`arXiv:2209.03590`); *Acta Arithmetica*; arXiv math.NT
+- **Source**: https://arxiv.org/abs/2209.03590 (`arXiv:2209.03590v1`); *Acta Arithmetica*; arXiv math.NT
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

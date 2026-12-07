@@ -30,7 +30,7 @@ import TauCeti.NumberTheory.LegendreSymbol.KroneckerSymbol
 Formalization of Propositions 2.3 and 2.4, Corollary 2.5
 ( and the $n = 3$ example), Corollary 2.6, and
 Corollary 2.7 from Section 2 (`main.tex`,
-lines 208, 329–464) of Martin Klazar, "Bertrand's paradox on a monitor" (`arXiv:2211.06749v1`), in
+lines 208, 329–464) of Martin Klazar, "Bertrand's paradox on a monitor" (`arXiv:2211.06749v2`), in
 standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`, `arXiv:2211.06749v1`:
+* `main.tex`, `arXiv:2211.06749v2`:
   * Lines 329–340 (Proposition 2.3): `exists_abs_card_verticalArcBoxes_sub_le_upper`,
     `exists_abs_card_verticalArcBoxes_sub_le_lower`,
     `exists_abs_card_horizontalArcBoxes_sub_le_right`,
@@ -78,7 +78,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-None for the statements and proofs formalized here (`arXiv:2211.06749v1`, lines 208, 329–464).
+None for the statements and proofs formalized here (`arXiv:2211.06749v2`, lines 208, 329–464).
 -/
 
 public section

@@ -29,7 +29,7 @@ This module proves Jacobi's derivative identity
 $\partial_z \vartheta_{11}(\tau, 0) = -2\pi \eta(\tau)^3$ under standard Lean axioms using
 `eq_zero_of_sl2z_weighted_norm_invariant_tendsto_zero`, together with the shifted-theta
 identities of Notes 2.1, 2.2, and 2.3 of Minoru Wakimoto, *Mock theta functions and indefinite
-modular forms II* (`arXiv:2210.02280v1`).
+modular forms II* (`arXiv:2210.02280v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ modular forms II* (`arXiv:2210.02280v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`):
+Corresponds to `main.tex` (`arXiv:2210.02280v2`):
 - Section 2, Notes 2.1, 2.2, and 2.3, lines 350--443.
 
 ## Formalization Notes

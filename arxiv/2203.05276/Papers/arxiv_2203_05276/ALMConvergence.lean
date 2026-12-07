@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto De Marchi, Xiaoxi Jia, Christian
    Kanzow, Patrick Mehlitz, "Constrained composite optimization and augmented Lagrangian
-   methods", arXiv:2203.05276 (v1), https://arxiv.org/abs/2203.05276, DOI:
+   methods", arXiv:2203.05276 (v4), https://arxiv.org/abs/2203.05276, DOI:
    https://doi.org/10.1007/s10107-022-01922-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2203_05276.Stationarity
 
 Convergence analysis for the safeguarded augmented Lagrangian method (Algorithm 1) applied to the
 constrained composite optimization problem `(P)` from Section 3.1 and Section 3.3 of
-De Marchi–Jia–Kanzow–Mehlitz (`arXiv:2203.05276v1`), proved entirely under standard Lean axioms
+De Marchi–Jia–Kanzow–Mehlitz (`arXiv:2203.05276v4`), proved entirely under standard Lean axioms
 on general complete real Hilbert spaces (without requiring finite dimensionality).
 
 ## Main declarations
@@ -41,7 +41,7 @@ on general complete real Hilbert spaces (without requiring finite dimensionality
 
 ## Source correspondence
 
-Anchored to `arXiv:2203.05276v1`:
+Anchored to `arXiv:2203.05276v4`:
 
 - `lem:ALM:bounded` (`TeX/Text/ALM/Convergence.tex:28-107`):
   `tendsto_norm_c_sub_s_zero_of_mu_bddBelow`, `prop_alm_bounded_case1`,

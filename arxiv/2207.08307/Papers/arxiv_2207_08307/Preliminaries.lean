@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ahmadi-Asl, "An Efficient Randomized
-   Fixed-Precision Algorithm for Tensor Singular Value Decomposition", arXiv:2207.08307 (v1),
+   Fixed-Precision Algorithm for Tensor Singular Value Decomposition", arXiv:2207.08307 (v11),
    https://arxiv.org/abs/2207.08307. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -62,7 +62,7 @@ standard axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.08307v1`):
+* `main.tex` (`arXiv:2207.08307v11`):
   * Section I (`\label{Pre}`, lines 131–167, Table `\label{Tab_no}`, Figure `\label{fig1}`):
     third-order tensor carriers, frontal/lateral/horizontal slices, tubes, and mode-1/mode-2
     concatenations `\boxplus_1`, `\boxplus_2` (`concatMode1`, `concatMode2`, `concatBlocksMode1`,

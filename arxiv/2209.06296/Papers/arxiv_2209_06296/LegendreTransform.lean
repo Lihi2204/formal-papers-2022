@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Formalizes the degree-$1$ homogeneous Lagrangian core in $(\sigma, \rho)$, Riesz gradient
 cancellations for $(C_1, C_2)$, the Fréchet derivative and canonical Legendre map of
 `deformedLagrangian`, Noether energy and angular momentum conservation via `TauCeti`, and the
-nonlinear Legendre inversion relating $(C_1, C_2)$ and $(A, B)$ (`arXiv:2209.06296v1`) under
+nonlinear Legendre inversion relating $(C_1, C_2)$ and $(A, B)$ (`arXiv:2209.06296v2`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -46,10 +46,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 (`2209.06296v1.tex:59`): spatial $SO(2)$ invariance of the deformed oscillator.
-* Section 2.1 (`2209.06296v1.tex:106-114, 167-177`).
-* Section 4 (`2209.06296v1.tex:447-507`).
-* Appendix A (`2209.06296v1.tex:852-894, 908-911`).
+* Section 1 (`2209.06296v2.tex:59`): spatial $SO(2)$ invariance of the deformed oscillator.
+* Section 2.1 (`2209.06296v2.tex:106-114, 167-177`).
+* Section 4 (`2209.06296v2.tex:447-507`).
+* Appendix A (`2209.06296v2.tex:852-894, 908-911`).
 
 ## Formalization notes
 
@@ -462,7 +462,7 @@ theorem rotCharge_so2Rot (θ : ℝ) (q p : Vec2) :
   rw [rotCharge_apply, rotCharge_apply, hr, inner_so2Rot]
 
 /-- Exact `SO(2)` spatial rotational invariance of `deformedHamiltonian`
-(`2209.06296v1.tex:59`). -/
+(`2209.06296v2.tex:59`). -/
 theorem deformedHamiltonian_so2Rot (γ θ : ℝ) (q p : Vec2) :
     deformedHamiltonian γ (so2Rot θ q) (so2Rot θ p) = deformedHamiltonian γ q p := by
   simp only [deformedHamiltonian_apply, dualityCharge_so2Rot, rotCharge_so2Rot]
@@ -557,7 +557,7 @@ private lemma coeffC2_eq_deformedAngMom_div_flowOp (γ : ℝ) {q v : Vec2}
   ring
 
 /-- Direct Lagrangian-formalism conservation of `coeffC1` along Euler–Lagrange curves
-(`2209.06296v1.tex:506`). -/
+(`2209.06296v2.tex:506`). -/
 theorem coeffC1_eq_of_eulerLagrange (γ : ℝ) {q v : ℝ → Vec2}
     (hpos : ∀ r, 0 < energy0 (q r) (v r) ^ 2 - angMom0 (q r) (v r) ^ 2)
     (hq : ∀ t, HasDerivAt q (v t) t)
@@ -576,7 +576,7 @@ theorem coeffC1_eq_of_eulerLagrange (γ : ℝ) {q v : ℝ → Vec2}
     coeffC1_eq_deformedEnergy_div_flowOp γ (hpos t), hE, hO]
 
 /-- Direct Lagrangian-formalism conservation of `coeffC2` along Euler–Lagrange curves
-(`2209.06296v1.tex:506`). -/
+(`2209.06296v2.tex:506`). -/
 theorem coeffC2_eq_of_eulerLagrange (γ : ℝ) {q v : ℝ → Vec2}
     (hpos : ∀ r, 0 < energy0 (q r) (v r) ^ 2 - angMom0 (q r) (v r) ^ 2)
     (hq : ∀ t, HasDerivAt q (v t) t)
@@ -603,7 +603,7 @@ theorem quadMomentum_def : quadMomentum = fun A B q v ↦ A⁻¹ • v - (B / A)
     quadMomentum A B q v = A⁻¹ • v - (B / A) • rot90 q := (rfl)
 
 /-- Linear inversion $A^{-1}(A p + B J_2 q) - (B / A) J_2 q = p$ when $A \ne 0$
-(`2209.06296v1.tex:467`). -/
+(`2209.06296v2.tex:467`). -/
 theorem quadMomentum_linear_inv (A B : ℝ) (hA : A ≠ 0) (q p : Vec2) :
     quadMomentum A B q (A • p + B • rot90 q) = p := by
   rw [quadMomentum_apply, smul_add, smul_smul, smul_smul, inv_mul_cancel₀ hA, one_smul,

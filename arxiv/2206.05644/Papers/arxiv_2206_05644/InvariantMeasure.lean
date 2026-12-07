@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ildebrando Magnani, "Monte Carlo with Soft
-   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v1),
+   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v4),
    https://arxiv.org/abs/2206.05644. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.Kernel.MeasurableIntegral
 Formalization of the target normalization, $L^2_\rho(\Omega)$ self-adjointness, reversibility, and
 stationarity of the Surface Augmented Sampler Markov kernel $R$ in Section 5 (Verifying the
 Invariant Measure) of Ildebrando Magnani's *Monte Carlo with Soft Constraints: the Surface
-Augmented Sampler* (`arXiv:2206.05644v1`).
+Augmented Sampler* (`arXiv:2206.05644v4`).
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -42,7 +42,7 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 
 ## Source correspondence
 
-* `arXiv:2206.05644v1`, Section 2 (Equation (2.1)) and Section 5 (Verifying the Invariant Measure,
+* `arXiv:2206.05644v4`, Section 2 (Equation (2.1)) and Section 5 (Verifying the Invariant Measure,
   Equations (5.1) and (5.11)–(5.13)).
 -/
 

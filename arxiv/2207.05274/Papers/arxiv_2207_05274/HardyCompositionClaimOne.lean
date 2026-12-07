@@ -14,7 +14,7 @@ import TauCeti.MeasureTheory.Function.Lp.Dual
 This module formalizes the bounded composition operators $C_\varphi$ on $H^p(\mathbb{D})$, the
 analytic vanishing subspace $X_0(w_0)$, and **Claim 1** (density of $X_0(w_0)$ in $H^p(\mathbb{D})$
 for $1 \le p < \infty$ and $w_0 \in \mathbb{T}$) from Zhen Rong,
-*Hypercyclic and mixing composition operators on $H^p$* (`arXiv:2207.05274v1`, Sections 1 and 2):
+*Hypercyclic and mixing composition operators on $H^p$* (`arXiv:2207.05274v2`, Sections 1 and 2):
 
 1. **Composition operators induced by disk automorphisms**: for every `1 ≤ p < ∞` and
    `φ : TauCeti.unitDiscAut`, `compOpOfUnitDiscAut p φ` is the bounded complex-linear composition

@@ -25,7 +25,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 This module formalizes the convergence-rate characterizations from the introduction and all
 operator, resolvent, norm-inequality, and series preliminaries of Hui Ouyang, *Linear Convergence of
-Generalized Proximal Point Algorithms for Monotone Inclusion Problems* (`arXiv:2203.10720v1`),
+Generalized Proximal Point Algorithms for Monotone Inclusion Problems* (`arXiv:2203.10720v2`),
 under standard Lean axioms:
 
 - **$R$-linear and $Q$-linear convergence rates** (`Optimization.ConvergesRLinearlyTo`,
@@ -83,7 +83,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2203.10720v1`):
+Anchored to `main.tex` (`arXiv:2203.10720v2`):
 -  (`main.tex:241–246`): `nearestPointProj_mem_of_isClosed_convex`,
   `norm_sub_nearestPointProj_eq_infDist`, `Optimization.ConvergesRLinearlyTo`,
   `convergesRLinearlyTo_iff_ereal_limsup`, `convergesRLinearlyTo_iff_real_limsup`,
@@ -127,7 +127,7 @@ Anchored to `main.tex` (`arXiv:2203.10720v1`):
 
 ## Formalization Notes
 
-Two statement discrepancies in Section 2 of `arXiv:2203.10720v1` are repaired with compiling
+Two statement discrepancies in Section 2 of `arXiv:2203.10720v2` are repaired with compiling
 counterexamples:
 1.  (`main.tex:350–352`, citing `[BC2017, Proposition 23.10]`):
    writes $D := \mathrm{ran}\, A$ instead of $D := \mathrm{ran}(\mathrm{Id} + A)$. For example,

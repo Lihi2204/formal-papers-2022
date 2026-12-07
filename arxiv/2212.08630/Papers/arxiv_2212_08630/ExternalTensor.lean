@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.LinearAlgebra.PiTensorProduct.Fin
 
 This module formalizes the general external tensor product representation and intertwining
 isomorphism from Section 8 (Eqs. (40) and (43)) of Edward Pearce-Crump, *"Brauer's Group
-Equivariant Neural Networks"* (`arXiv:2212.08630v1`), proving
+Equivariant Neural Networks"* (`arXiv:2212.08630v2`), proving
 `⨂_r Hom_{G r}(V r, W r) ≃ₗ[ℝ] Hom_{∀ r, G r}(⨂_r V r, ⨂_r W r)` for finite-dimensional real
 representations.
 
@@ -39,7 +39,7 @@ representations.
 
 ## Source correspondence
 
-* Section 8 (Eqs. (40)–(43)) of `arXiv:2212.08630v1`:
+* Section 8 (Eqs. (40)–(43)) of `arXiv:2212.08630v2`:
   `externalTensorRep`, `externalTensorIntertwiningMap`, `externalTensorIntertwiningEquiv`.
 -/
 

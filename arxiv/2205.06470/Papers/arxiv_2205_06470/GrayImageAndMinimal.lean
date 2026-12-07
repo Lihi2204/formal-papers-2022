@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pramod Kumar Kewat, Nilay Kumar Mondal, "A
    class of few-Lee weight $\mathbb{Z}_2[u]$-linear codes using simplicial complexes and minimal
-   codes via Gray map", arXiv:2205.06470 (v1), https://arxiv.org/abs/2205.06470. Original paper
+   codes via Gray map", arXiv:2205.06470 (v2), https://arxiv.org/abs/2205.06470. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Zify
 
 This module formalizes Section 4 (Proposition 4.1, Examples 1–2, Lemma 4.1, and Theorem 4.2) of
 Pramod Kumar Kewat and Nilay Kumar Mondal, *A class of few-Lee weight $\mathbb{Z}_2[u]$-linear
-codes using simplicial complexes and minimal codes via Gray map* (`arXiv:2205.06470v1`). See
+codes using simplicial complexes and minimal codes via Gray map* (`arXiv:2205.06470v2`). See
 `Papers/arxiv_2205_06470/MinimalCodeExamples.lean` for Section 4 Examples 3–4 and the joint
 intended-domain non-vacuity witness.
 

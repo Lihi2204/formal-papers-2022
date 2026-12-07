@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ Defines the $O(\epsilon)$ weakly nonlinear water-wave PDE systems, establishes $
 Taylor expansions of the Euler-surface kinematic and dynamic Bernoulli terms, proves the
 second-order Banach-space operator inverse identity `(1 + ε • T)⁻¹ - (1 - ε • T) = O(ε²)`, and
 bridges the $\epsilon = 0$ weakly nonlinear system to `SatisfiesLinearizedEvolution` for
-Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v1`).
+Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v2`).
 
 ## Main declarations
 

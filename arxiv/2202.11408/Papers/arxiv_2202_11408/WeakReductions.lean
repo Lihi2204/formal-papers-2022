@@ -40,7 +40,7 @@ Foundational regularity and weak-solution reduction results for `2m`-order ellip
 ## Source correspondence
 
 Corresponds to `main.tex` Section 3 (`arXiv:2202.11408v1`, lines
-783–923): Lemma 3.1 (`\label{lem_weak}`, lines 804–817), the strong-solution upgrade in Theorem
+783–923): Lemma 3.1 (lines 804–817), the strong-solution upgrade in Theorem
 3.2 (line 835), the divergence-to-non-divergence reduction in Theorem 3.3 (lines 888–892), and
 the polyharmonic divergence-form realization in Corollary 3.4 (lines 903–922).
 

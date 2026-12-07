@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2206.14323v1`: *A Wideband Generalization of the Near-Field Region for Extremely Large Phased-Arrays*
+# Formalization of `arXiv:2206.14323v2`: *A Wideband Generalization of the Near-Field Region for Extremely Large Phased-Arrays*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Two minor mathematical inaccuracies in `arXiv:2206.14323v1` were identified during formalization, repaired minimally where needed, and accompanied by formal counterexamples in `Errata.lean` (full details in [Formalization Notes](#formalization-notes)):
+Two minor mathematical inaccuracies in `arXiv:2206.14323v2` were identified during formalization, repaired minimally where needed, and accompanied by formal counterexamples in `Errata.lean` (full details in [Formalization Notes](#formalization-notes)):
 
 1. **Fixed-$d$ wording vs. fixed-aperture scaling in Lemma 2**: Lemma 2 (Equation (8)) writes "for large $N$ with fixed $d$", whereas its proof holds the normalized aperture $\bar{L} = N \bar{d}$ (and thus $\gamma_2$ in Equation (7)) constant as $\Delta_m = 1/N \to 0$. Under literally fixed spacing $\bar{d} = 1$ ($\bar{r} = 1/2, \theta = 0, \bar{f} = 0$), integer-cycle quadratic phase aliasing gives $\mu_{\mathrm{nf,wb}}^{\mathrm{approx}}(2k+1, 1, 1/2, 0, 0) = 1$ for every $k \in \mathbb{N}$ while $\mathcal{G}(0, 2k+1) \to 0$ (`not_tendsto_gainNfWbApprox_sub_fresnelGain_fixed_spacing`).
 2. **Unqualified minimum of $\mathsf{BAND}$ at $f_{\mathrm{c}}$**: The caption of Fig. 5 and Section VI state without angular qualification that $\mathsf{BAND}$ (Equation (15)) attains a minimum at $f_{\mathrm{c}}$ ($f = 0$). At broadside $\theta = 0$, $\sin 0 = 0$ eliminates beam squint for all frequencies while Equation (14) gives $\bar{r} \propto 1 + f / f_{\mathrm{c}}$, so $\mathsf{BAND}(f, f_{\mathrm{c}}, c, \tau, L, 0) = (1 + f / f_{\mathrm{c}}) \, \mathsf{BAND}(0, f_{\mathrm{c}}, c, \tau, L, 0)$ is strictly smaller on $f \in (-f_{\mathrm{c}}, 0)$ than at $f = 0$ (`bandDist_broadside_lt_at_neg_freq`). Moreover, for every non-endfire angle $\theta$ ($\cos \theta \ne 0$) and narrowband threshold $\tau = \mathcal{G}^{\mathrm{nb}}(\gamma_0)$ with $\gamma_0 \in (0, \sqrt{2})$ — including Fig. 5's $\theta = \pi / 3$ ($60^\circ$) and $\tau = 0.95$ — there exist negative baseband offsets $f \in (-f_{\mathrm{c}}, 0)$ where $\mathsf{BAND}(f, f_{\mathrm{c}}, c, \tau, L, \theta) < \mathsf{BAND}(0, f_{\mathrm{c}}, c, \tau, L, \theta)$ (`bandDist_neg_freq_eq`, `exists_neg_freq_bandDist_lt_of_fresnelGainNb`, `exists_neg_freq_bandDist_lt_erd`, `exists_neg_freq_bandDist_lt_erd_pi_div_three`).
@@ -10,11 +12,11 @@ Two minor mathematical inaccuracies in `arXiv:2206.14323v1` were identified duri
 This document records minor mathematical inaccuracies identified in the compiled source of
 Nitish Deshpande, Miguel R. Castellanos, Saeed R. Khosravirad, Jinfeng Du, Harish Viswanathan,
 and Robert W. Heath, *"A wideband generalization of the near-field region for extremely large
-phased-arrays"*, `arXiv:2206.14323v1` (2022), together with the minimal repairs adopted in Lean
+phased-arrays"*, `arXiv:2206.14323v2` (2022), together with the minimal repairs adopted in Lean
 and the self-contained counterexamples proved under standard Lean axioms in
 `Papers/arxiv_2206_14323/Errata.lean`.
 
-### 1. Fixed-$d$ vs. Fixed-Aperture Scaling in Lemma 2 (`arXiv:2206.14323v1`, Section III, Lemma 2, line 677)
+### 1. Fixed-$d$ vs. Fixed-Aperture Scaling in Lemma 2 (`arXiv:2206.14323v2`, Section III, Lemma 2, line 677)
 
 - **Source statement**: Lemma 2 (Equation (8)) states that
   $\mu_{\mathsf{nf,wb}}^{\mathsf{approx}}(\bar{f})$ in Equation (4) can be approximated "for large
@@ -42,7 +44,7 @@ and the self-contained counterexamples proved under standard Lean axioms in
   $\cos\theta = 0$ proved separately in `tendsto_gainNfWbApprox_of_cos_eq_zero` in
   `FresnelAsymptotics.lean`).
 
-### 2. Minimum of $\mathsf{BAND}$ at $f_{\mathsf{c}}$ (`arXiv:2206.14323v1`, Section V Fig. 5 caption line 831 & Section VI line 860)
+### 2. Minimum of $\mathsf{BAND}$ at $f_{\mathsf{c}}$ (`arXiv:2206.14323v2`, Section V Fig. 5 caption line 831 & Section VI line 860)
 
 - **Source statement**: The caption of Fig. 5 ("The $\mathsf{BAND}$ attains a global minima at
   $f_{\mathsf{c}}$", evaluated at $\theta = 60^\circ$ and $\tau = 0.95$) and the Conclusion ("We
@@ -88,14 +90,14 @@ and the self-contained counterexamples proved under standard Lean axioms in
 - **Title**: *A wideband generalization of the near-field region for extremely large phased-arrays*
 - **Author(s)**: Nitish Deshpande, Miguel R. Castellanos, Saeed R. Khosravirad, Jinfeng Du, Harish Viswanathan, Robert W. Heath
 - **Copyright**: Copyright © 2022 Nitish Deshpande, Miguel R. Castellanos, Saeed R. Khosravirad, Jinfeng Du, Harish Viswanathan, Robert W. Heath (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.14323 (`arXiv:2206.14323v1`); arXiv eess.SP (2022)
+- **Source**: https://arxiv.org/abs/2206.14323 (`arXiv:2206.14323v2`); arXiv eess.SP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2206.14323v1` inside `namespace Papers.arxiv_2206_14323` (exported via `Papers/arxiv_2206_14323.lean`). Every theorem is proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems and zero unproven conjecture hypotheses.
+This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2206.14323v2` inside `namespace Papers.arxiv_2206_14323` (exported via `Papers/arxiv_2206_14323.lean`). Every theorem is proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems and zero unproven conjecture hypotheses.
 
 The paper analyzes the joint effect of spherical wavefront curvature (near-field beamfocusing) and frequency-selective phase squint (wideband beamforming) for an $N$-element uniform linear phased-array (ULA). Starting from planar Euclidean geometry and Dirac time-domain impulse responses (Equations (1)–(3)), it approximates the discrete array factor via second-order Fresnel expansion (Lemma 1, Equations (4)–(5)) and continuum Fresnel integrals $\mathcal{C}, \mathcal{S}$ in two compressed variables $(\gamma_1, \gamma_2)$ (Equations (6)–(10), Lemma 2), then inverts $(\gamma_1, \gamma_2)$ to derive the maximum usable aperture-bandwidth product $B_{\max}$ (Section IV-A, Equations (11)–(13), Remark 1) and the bandwidth-aware near-field distance $\mathsf{BAND}$ generalizing the Fraunhofer and effective Rayleigh distances (Section IV-B, Equations (14)–(15)).
 
@@ -126,7 +128,7 @@ The paper analyzes the joint effect of spherical wavefront curvature (near-field
 
 ## Paper-to-Lean Correspondence
 
-| Source Item (`arXiv:2206.14323v1`) | Lean Declaration(s) |
+| Source Item (`arXiv:2206.14323v2`) | Lean Declaration(s) |
 |---|---|
 | Section II ULA geometry & Fresnel expansion of $r_n$ | `antennaCoord`, `txPos`, `rxPos`, `antennaDist`, `dist_txPos_rxPos`, `fresnelDist`, `abs_antennaDist_sub_fresnelDist_le`, `antennaDist_sub_fresnelDist_isBigO` |
 | Equations (1)–(3) passband/baseband Dirac impulse responses & Fourier channel | `passbandImpulse`, `basebandImpulse`, `integral_passbandImpulse_downconvert`, `fourier_basebandImpulse_eq_channelNfWb`, `channelNfWb` |

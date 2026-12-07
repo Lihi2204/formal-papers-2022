@@ -713,44 +713,36 @@ theorem range_galActionHom_eq_alternatingGroup_iff_isSquare_discr_of_cubic {p : 
   obtain ⟨⟨hdvd3, _⟩, _, halt_card, hsq_iff⟩ := cubic_gal_cards_and_sq_iff hdeg hirr; rw [hsq_iff]
   exact ⟨fun h ↦ h.le,
     fun hle ↦ Subgroup.eq_of_le_of_card_ge hle (halt_card ▸ Nat.le_of_dvd Nat.card_pos hdvd3)⟩
-section
-open AlgebraicGeometry
 /-- Faltings finiteness of affine rational points on `s^2 = (discriminantSextic δ).eval t`. -/
-theorem finite_affineHyperellipticPoints_discriminantSextic (hFM : HasFaltingsMordell ℚ)
-    (δ : Fin 2) :
+theorem finite_affineHyperellipticPoints_discriminantSextic (δ : Fin 2) :
     (AlgebraicGeometry.affineHyperellipticPoints (discriminantSextic δ)).Finite :=
-  have := hFM
-  AlgebraicGeometry.finite_affineHyperellipticPoints
-    two_ne_zero (squarefree_discriminantSextic δ) (by rw [natDegree_discriminantSextic]; decide)
+  AlgebraicGeometry.finite_affineHyperellipticPoints_of_numberField
+    (squarefree_discriminantSextic δ) (by rw [natDegree_discriminantSextic]; decide)
 /-- Pair-set Faltings finiteness for `{(t, s) : ℚ × ℚ | s^2 = (discriminantSextic δ).eval t}`. -/
-theorem finite_ratPoints_discriminantSextic (hFM : HasFaltingsMordell ℚ) (δ : Fin 2) :
+theorem finite_ratPoints_discriminantSextic (δ : Fin 2) :
     {p : ℚ × ℚ | p.2 ^ 2 = (discriminantSextic δ).eval p.1}.Finite :=
   AlgebraicGeometry.affineHyperellipticPoints_def (discriminantSextic δ) ▸
-    finite_affineHyperellipticPoints_discriminantSextic hFM δ
+    finite_affineHyperellipticPoints_discriminantSextic δ
 /-- Faltings finiteness of `t : ℚ` with `underlyingKrawtchouk 3 δ t` irreducible and non-`S_3`. -/
-theorem finite_irreducible_not_surjective_galActionHom_underlyingKrawtchouk_three
-    (hFM : HasFaltingsMordell ℚ) (δ : Fin 2) :
+theorem finite_irreducible_not_surjective_galActionHom_underlyingKrawtchouk_three (δ : Fin 2) :
     {t : ℚ | Irreducible (underlyingKrawtchouk 3 δ t) ∧
       ¬ Function.Surjective (Gal.galActionHom (underlyingKrawtchouk 3 δ t) ℂ)}.Finite := by
-  have := hFM
-  refine (AlgebraicGeometry.finite_isSquare_eval two_ne_zero (squarefree_discriminantSextic δ)
+  refine (AlgebraicGeometry.finite_isSquare_eval_of_numberField (squarefree_discriminantSextic δ)
     (by rw [natDegree_discriminantSextic]; decide)).subset fun t ⟨hirr, hnsurj⟩ ↦ ?_
   obtain ⟨s, hs⟩ := (isSquare_discr_underlyingKrawtchouk_three_iff_exists_sq δ t).mp
     (not_not.mp fun hnsq ↦ hnsurj ((surjective_galActionHom_iff_not_isSquare_discr_of_cubic
       (natDegree_underlyingKrawtchouk 3 δ t) hirr).mpr hnsq))
   exact ⟨s, by rw [← hs, sq]⟩
 /-- Faltings finiteness of `t : ℚ` with `underlyingKrawtchouk 3 δ t` irreducible and group `A_3`. -/
-theorem finite_irreducible_alternatingGroup_underlyingKrawtchouk_three
-    (hFM : HasFaltingsMordell ℚ) (δ : Fin 2) :
+theorem finite_irreducible_alternatingGroup_underlyingKrawtchouk_three (δ : Fin 2) :
     {t : ℚ | Irreducible (underlyingKrawtchouk 3 δ t) ∧
       (Gal.galActionHom (underlyingKrawtchouk 3 δ t) ℂ).range =
         alternatingGroup ((underlyingKrawtchouk 3 δ t).rootSet ℂ)}.Finite :=
-  (finite_irreducible_not_surjective_galActionHom_underlyingKrawtchouk_three hFM δ).subset
+  (finite_irreducible_not_surjective_galActionHom_underlyingKrawtchouk_three δ).subset
     fun t ⟨hirr, hrange⟩ ↦ ⟨hirr, (surjective_galActionHom_iff_not_isSquare_discr_of_cubic
       (natDegree_underlyingKrawtchouk 3 δ t) hirr).not.mpr (not_not.mpr
         ((range_galActionHom_eq_alternatingGroup_iff_isSquare_discr_of_cubic
           (natDegree_underlyingKrawtchouk 3 δ t) hirr).mp hrange))⟩
-end
 /-! ### 4. Source Discrepancy Counterexamples and Repaired Point Lists -/
 private theorem irred_scaled {δ : Fin 2} {t : ℚ} {a b : ℤ} (p : ℕ) [Fact p.Prime]
     (hscale : ∀ x : ℚ, 216 * (depressedCubic δ t).eval (6⁻¹ * x) = x ^ 3 + (a : ℚ) * x + (b : ℚ))

@@ -1,7 +1,9 @@
-# Formalization of *Baker domain for a transcendental skew-product* (`arXiv:2212.04426v1`)
+# Formalization of *Baker domain for a transcendental skew-product* (`arXiv:2212.04426v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of Ramanpreet Kaur, *Baker domain for a
-transcendental skew-product* (`arXiv:2212.04426v1`, 2022), compiled entirely under standard Lean
+transcendental skew-product* (`arXiv:2212.04426v2`, 2022), compiled entirely under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 ## Summary of Results
@@ -60,7 +62,7 @@ All declarations live in `namespace Papers.arxiv_2212_04426` and are re-exported
 ## Formalization Notes
 
 This section records mathematical discrepancies observed in the source paper of Ramanpreet
-Kaur, *Baker domain for a transcendental skew-product* (`arXiv:2212.04426v1`,
+Kaur, *Baker domain for a transcendental skew-product* (`arXiv:2212.04426v2`,
 `main.tex`), together with the corresponding counterexamples and
 repaired proofs formalized under standard Lean axioms in `namespace Papers.arxiv_2212_04426`. All
 headline results of the paper — existence of a Baker domain for $F$ (Theorem 1) and
@@ -163,7 +165,7 @@ below.
 - **Title**: *Baker Domain for a transcendental skew-product*
 - **Author(s)**: Ramanpreet Kaur
 - **Copyright**: Copyright © 2022 Ramanpreet Kaur (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.04426 (`arXiv:2212.04426v1`); arXiv math.CV (2022)
+- **Source**: https://arxiv.org/abs/2212.04426 (`arXiv:2212.04426v2`); arXiv math.CV (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

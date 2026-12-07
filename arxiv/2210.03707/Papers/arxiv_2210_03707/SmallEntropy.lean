@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Man Shun Ma, Yuan Shyong Ooi, Juncheol
    Pyo, "Rigidity results for mean curvature flow graphical translators moving in non-graphical
-   direction", arXiv:2210.03707, https://arxiv.org/abs/2210.03707, DOI:
-   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2023 the author(s), licensed
+   direction", arXiv:2210.03707v1, https://arxiv.org/abs/2210.03707v1, DOI:
+   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -12,15 +12,15 @@ module
 -/
 
 public import PaperLib.Geometry.TranslatingSoliton.ParabolicEstimates
-public import Papers.arxiv_2210_03707.Preliminaries
 
 import PaperLib.Geometry.MeanCurvatureBernstein.MinimalGraphCalibration
+import Papers.arxiv_2210_03707.Preliminaries
 
 /-!
-# Section 4: Graphical Translators with Small Entropy (`arXiv:2210.03707`)
+# Section 4: Graphical Translators with Small Entropy (`arXiv:2210.03707v1`)
 
 Complete formalization of Section 4 of Ma–Ooi–Pyo
-(`arXiv:2210.03707`), all inside `namespace Papers.arxiv_2210_03707`:
+(`arXiv:2210.03707v1`), all inside `namespace Papers.arxiv_2210_03707`:
 
 1. **Connected-component and parabolically rescaled slice geometry**:
    - `isClosed_image_connectedComponentIn`: restricting an extrinsically closed continuous graph
@@ -34,11 +34,11 @@ Complete formalization of Section 4 of Ma–Ooi–Pyo
      segment-hit plus shrinking-sphere avoidance ruling out vertical cylinder blowdowns for
      non-vertical graphical translators (`main.tex:273-275`).
 2. **Main small-entropy rigidity theorem**:
-   - `theorem_1_2_small_entropy_rigidity` (,
-     `main.tex:106-108, 259-263`): every complete (`IsComplete`) graphical translating surface over
-     an open subset `Ω ⊆ ℝ²` moving in a non-vertical unit direction `T` with Colding–Minicozzi
-     entropy `λ(Σ) < 2` is an entire affine plane (`Ω = Set.univ ∧ IsAffineGraphFun u`), parallel to
-     `T` (`theorem_1_2_small_entropy_rigidity_closed` and
+   - `theorem_1_2_small_entropy_rigidity` (`main.tex:106-108, 259-263`): every complete
+     (`IsComplete`) graphical translating surface over an open subset `Ω ⊆ ℝ²` moving in a
+     non-vertical unit direction `T` with Colding–Minicozzi entropy `λ(Σ) < 2` is an entire affine
+     plane (`Ω = Set.univ ∧ IsAffineGraphFun u`), parallel to `T`
+     (`theorem_1_2_small_entropy_rigidity_closed` and
      `theorem_1_2_small_entropy_rigidity_proper` record the equivalent closed-graph and
      proper-immersion formulations).
 3. **Joint non-vacuity witness**:
@@ -46,13 +46,15 @@ Complete formalization of Section 4 of Ma–Ooi–Pyo
      satisfying all hypotheses of Theorem 1.2 simultaneously (`λ(Σ) = 1 < 2`).
 
 ## Source correspondence
-- `main.tex` (`arXiv:2210.03707`):
-  - Theorem 1.2 / 4.1 (,
-    `main.tex:106-108, 259-276`): `theorem_1_2_small_entropy_rigidity`,
+- `main.tex` (`arXiv:2210.03707v1`):
+  - Theorem 1.2 / 4.1 (`main.tex:106-108, 259-276`): `theorem_1_2_small_entropy_rigidity`,
     `theorem_1_2_small_entropy_rigidity_closed`, `theorem_1_2_small_entropy_rigidity_proper`.
 
 ## Formalization Notes
-None.
+- Completeness in Theorem 1.2 / 4.1 (`main.tex:106-108, 259-263`) is formalized as extrinsic
+  completeness `IsComplete (graphImmersion u '' Ω)` (equivalently `IsClosed` or `IsProperMap`,
+  i.e., proper embeddedness), matching the paper's proper-embeddedness convention (`main.tex:146`)
+  and blow-down argument; see `README.md#formalization-notes`.
 -/
 
 public section
@@ -739,8 +741,7 @@ end CylinderContradiction
 
 section MainTheorem
 
-/-- Closed-graph formulation of **Theorem 1.2 / Theorem 4.1**
-(, `main.tex:106-108, 259-263`):
+/-- Closed-graph formulation of **Theorem 1.2 / Theorem 4.1** (`main.tex:106-108, 259-263`):
 let `Ω ⊆ ℝ²` be open and let `u` define an extrinsically closed graphical translating soliton on
 `Ω` in a non-vertical unit direction `T` with `λ(X_u(Ω)) < 2`. Then `Ω = ℝ²` and `u` is affine
 (with graph hyperplane parallel to `T`). -/
@@ -775,10 +776,9 @@ theorem theorem_1_2_small_entropy_rigidity_closed
   · exact False.elim (not_normalGraphConvergingToVerticalCylinder_of_rescaledTranslator
       Ω₀.2 hT_nv hu₀ hclosed₀ hv hδ_pos hδ_lim hconv)
 
-/-- **Theorem 1.2 / Theorem 4.1** (,
-`main.tex:106-108, 259-263`): let `Ω ⊆ ℝ²` be open and let `Σ = X_u(Ω)` be a complete graphical
-translating soliton in a non-vertical unit direction `T`. If `λ(Σ) < 2`, then `Ω = ℝ²` and `Σ` is
-an affine hyperplane parallel to `T`. -/
+/-- **Theorem 1.2 / Theorem 4.1** (`main.tex:106-108, 259-263`): let `Ω ⊆ ℝ²` be open and let
+`Σ = X_u(Ω)` be a complete graphical translating soliton in a non-vertical unit direction `T`.
+If `λ(Σ) < 2`, then `Ω = ℝ²` and `Σ` is an affine hyperplane parallel to `T`. -/
 theorem theorem_1_2_small_entropy_rigidity
     {Ω : Set (EuclideanSpace ℝ (Fin 2))}
     {T : EuclideanSpace ℝ (Fin 3)} (hT_nv : IsNonVerticalDirection T)

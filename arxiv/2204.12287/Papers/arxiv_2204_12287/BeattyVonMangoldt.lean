@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Papers.arxiv_2204_12287.BeattyProgression
 
 This module formalizes the shifted Beatty von Mangoldt asymptotic estimates from Section 5 of
 Yong-Gao Chen and Yuchen Ding, *Quantitative results of the Romanov type representation functions*
-(`arXiv:2204.12287`), inside `Papers.arxiv_2204_12287.Beatty`:
+(`arXiv:2204.12287v4`), inside `Papers.arxiv_2204_12287.Beatty`:
 
 - **Uniform shifted Beatty von Mangoldt estimate**
   (`Beatty.exists_kappa_sum_shiftedSeq_modEq_vonMangoldt_sub_le_uniform`): for any positive
@@ -39,13 +39,13 @@ Yong-Gao Chen and Yuchen Ding, *Quantitative results of the Romanov type represe
   $$
 - **Fixed-shift Beatty von Mangoldt theorem**
   (`Beatty.exists_kappa_sum_shiftedSeq_modEq_vonMangoldt_sub_le`): the fixed-$\gamma \in \mathbb{R}$
-  version corresponding to Theorem `\ref{th5}`, proved for all $\beta > 0$ of finite type and
+  version corresponding to Theorem 5.15, proved for all $\beta > 0$ of finite type and
   arbitrary $a_1 \in \mathbb{Z}$, $0 \le a_2 \le q_2$ via modulo-$\beta$ shift reduction
   (`Beatty.shiftQuot`, `Beatty.shiftRem`).
 - **Banks--Shparlinski Beatty von Mangoldt specializations**
   (`Beatty.exists_kappa_sum_shiftedSeq_linear_vonMangoldt_sub_le` and
-  `Beatty.exists_kappa_sum_shiftedSeq_modEq_self_vonMangoldt_sub_le`): Lemmas `\ref{le5-2}` and
-  `\ref{le5-3}` obtained at $q_1 = 1, a_1 = 0$ and $q_2 = 1, a_2 = 0$.
+  `Beatty.exists_kappa_sum_shiftedSeq_modEq_self_vonMangoldt_sub_le`): Lemmas 5.13 and
+  5.14 obtained at $q_1 = 1, a_1 = 0$ and $q_2 = 1, a_2 = 0$.
 
 All results are proved unconditionally under standard Lean axioms.
 
@@ -62,11 +62,11 @@ All results are proved unconditionally under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (Lemma 5.4, `L1046–1050`):
+- `main.tex` (Lemma 5.13, `L1046–1050`):
   `Beatty.exists_kappa_sum_shiftedSeq_linear_vonMangoldt_sub_le`.
-- `main.tex` (Lemma 5.5, `L1051–1055`):
+- `main.tex` (Lemma 5.14, `L1051–1055`):
   `Beatty.exists_kappa_sum_shiftedSeq_modEq_self_vonMangoldt_sub_le`.
-- `main.tex` (Theorem 5.6, `L1061–1069`):
+- `main.tex` (Theorem 5.15, `L1061–1069`):
   `Beatty.exists_kappa_sum_shiftedSeq_modEq_vonMangoldt_sub_le_uniform`,
   `Beatty.exists_kappa_sum_shiftedSeq_modEq_vonMangoldt_sub_le`.
 

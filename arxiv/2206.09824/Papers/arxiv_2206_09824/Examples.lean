@@ -54,21 +54,20 @@ sides in Section 5 of `arXiv:2206.09824v1`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2206.09824v1`), Section 5
-(`\label{sec5}`, lines 1398–1672):
-* Algorithm 5.1 (`\label{alg}`, Step `\label{s5}`, line 1418) and Remark 2.2 (lines 391–394):
+Corresponds to `main.tex` (`arXiv:2206.09824v1`), Section 5 (`main.tex` lines 1398–1672):
+* Algorithm 1 (Step 5, line 1418) and Remark 2.2 (lines 391–394):
   `carlemanReconstructedSolution`, `reconstruction_interior_error_le`,
   `reconstruction_domain_error_le`.
-* Test 1 (`\eqref{test1}`, lines 1469–1498): `test1_classical_solution`,
+* Test 1 (Eq. (5.2), lines 1469–1498): `test1_classical_solution`,
   `test1_viscosity_solution`.
-* Test 2 (`\eqref{test2}`, lines 1499–1525): `test2_classical_solution`,
+* Test 2 (Eq. (5.3), lines 1499–1525): `test2_classical_solution`,
   `test2_viscosity_solution`.
-* Test 3 (`\eqref{5.3333}`, lines 1527–1564): `test3_not_contDiff`, `test3_viscosity_solution`.
-* Test 4 (`\eqref{test3}`, lines 1567–1599): `test4_classical_solution`,
+* Test 3 (Eq. (5.4), lines 1527–1564): `test3_not_contDiff`, `test3_viscosity_solution`.
+* Test 4 (Eq. (5.5), lines 1567–1599): `test4_classical_solution`,
   `test4_viscosity_solution`.
-* Test 5 (`\eqref{test4}`, lines 1601–1628): `test5_classical_solution`,
+* Test 5 (Eq. (5.6), lines 1601–1628): `test5_classical_solution`,
   `test5_viscosity_solution`.
-* Test 6 (`\eqref{test5}`, lines 1630–1667): `test6_not_contDiff`, `test6_viscosity_solution`.
+* Test 6 (Eq. (5.7), lines 1630–1667): `test6_not_contDiff`, `test6_viscosity_solution`.
 
 ## Formalization Notes
 
@@ -80,7 +79,7 @@ Corresponds to `main.tex` (`arXiv:2206.09824v1`), Section 5
   subsolution condition (`not_test3_viscosity_subsolution_sqrt5_at_zero`); the sharp upper
   semicontinuous value $g^*(0) = \sqrt{10}$ is used in `test3Rhs`.
 * **Test 4 (`main.tex` lines 1571–1583 of `arXiv:2206.09824v1`)**: The displayed right-hand side
-  in `\eqref{test3}` writes $x^2 - (y - 0.2)^2$ in place of $x^2 + (y - 0.2)^2$ for
+  in Eq. (5.5) writes $x^2 - (y - 0.2)^2$ in place of $x^2 + (y - 0.2)^2$ for
   $u^*(x, y) = \sin(\frac{\pi}{2}(x^2 + (y - 0.2)^2))$; `not_test4_viscosity_solution_unrepaired`
   refutes the unedited formula `test4UnrepairedRhs`, and `test4Rhs` repairs the sign.
 * **Test 6 (`main.tex` lines 1638–1652 of `arXiv:2206.09824v1`)**: For $x \ne 0$,

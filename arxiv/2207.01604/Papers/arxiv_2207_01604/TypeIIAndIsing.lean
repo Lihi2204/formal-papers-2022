@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jyong-Hao Chen, "Lower bounds for adiabatic
-   quantum algorithms by quantum speed limits", arXiv:2207.01604,
+   quantum algorithms by quantum speed limits", arXiv:2207.01604v1,
    https://arxiv.org/abs/2207.01604, DOI: https://doi.org/10.1103/physrevresearch.5.033175.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 This file formalizes Type-II diagonal cost Hamiltonians, adiabatic Grover search, and the
 periodic 1D Ising chain example from Jyong-Hao Chen, *Lower bounds for adiabatic quantum
-algorithms by quantum speed limits* (`arXiv:2207.01604`):
+algorithms by quantum speed limits* (`arXiv:2207.01604v1`):
 
 - Type-II diagonal cost Hamiltonian `H₁ = ∑_z h(z) |z⟩⟨z|` (`Final Hamiltonian of Type II`,
   `main.tex:500-578`), exact expectation values `⟨H₁⟩₀ = h̄ = 2⁻ⁿ Tr(H₁)`,
@@ -316,7 +316,7 @@ theorem frobeniusNormSq_eq_traceNorm_iff_moments_of_nonneg {n : ℕ} {h : (Fin n
   · intro heq
     exact mul_left_cancel₀ (inv_ne_zero h2pos.ne') heq
 
-/-- Case-1 counterexample for Footnote 3 (`main.tex:539-549`) when `h` takes negative values:
+/-- Counterexample for Footnote 3 (`main.tex:539-549`) when `h` takes negative values:
 for `n = 1` and `h(false) = -1, h(true) = 1`, we have `‖H₁‖_F² = 2 = ‖H₁‖_*`, whereas
 `h²̄ = 1 ≠ 0 = h̄`. -/
 theorem footnote_frobenius_traceNorm_signed_counterexample :
@@ -870,6 +870,59 @@ theorem ising_quantumUncertainty {n : ℕ} (hn : 3 ≤ n) :
     quantumUncertainty (isingHamiltonian n) (uniformSuperposition n) = Real.sqrt (n : ℝ) := by
   rw [quantumUncertainty_eq_sqrt_sub, ising_expectVal_sq hn, ising_expectVal (by omega)]
   simp
+
+/-- Counterexample showing `3 ≤ n` is necessary in `ising_expectVal_sq` and
+`ising_quantumUncertainty` (Supplemental Material Section S2, `main.tex:1001-1025`): on a periodic
+`n = 2` ring, the two bonds `Z_0 Z_1` and `Z_1 Z_0` coincide, so `H₁ = -2 Z_0 Z_1`, giving
+`⟨Φ₀ | H₁ | Φ₀⟩ = 0`, `⟨Φ₀ | H₁² | Φ₀⟩ = 4 ≠ 2`, and `δV_2 = 2 ≠ √2`. -/
+theorem ising_two_site_counterexample :
+    expectVal (isingHamiltonian 2) (uniformSuperposition 2) = 0 ∧
+      expectVal (isingHamiltonian 2 * isingHamiltonian 2) (uniformSuperposition 2) = 4 ∧
+      (4 : ℝ) ≠ 2 ∧
+      quantumUncertainty (isingHamiltonian 2) (uniformSuperposition 2) = 2 ∧
+      (2 : ℝ) ≠ Real.sqrt 2 := by
+  have hexp1 : expectVal (isingHamiltonian 2) (uniformSuperposition 2) = 0 :=
+    ising_expectVal (by norm_num)
+  have hexp2 :
+      expectVal (isingHamiltonian 2 * isingHamiltonian 2) (uniformSuperposition 2) = 4 := by
+    have hn2 : 2 ≤ (2 : ℕ) := le_rfl
+    have h2pos : (0 : ℝ) < ((2 ^ 2 : ℕ) : ℝ) := by positivity
+    rw [expectVal_mul_self (isSelfAdjoint_isingHamiltonian hn2), EuclideanSpace.norm_sq_eq]
+    have hterm : ∀ z : Fin 2 → Bool,
+        ‖(isingHamiltonian 2 (uniformSuperposition 2)).ofLp z‖ ^ 2 = 1 := by
+      intro z
+      unfold isingHamiltonian
+      simp only [neg_apply, FunLike.coe_sum, Finset.sum_apply,
+        PiLp.neg_apply, ofLp_sum, isingBond_ofLp hn2, uniformSuperposition_ofLp, norm_neg]
+      rw [← sum_mul, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (Real.sqrt_nonneg _), mul_pow, inv_pow, Real.sq_sqrt h2pos.le]
+      have hsum : ∑ i : Fin 2, ((signVal (z i) * signVal (z (nextSite i)) : ℝ) : ℂ) =
+          ((2 * (signVal (z 0) * signVal (z 1)) : ℝ) : ℂ) := by
+        have hnext0 : nextSite (0 : Fin 2) = 1 := rfl
+        have hnext1 : nextSite (1 : Fin 2) = 0 := rfl
+        rw [Fin.sum_univ_two, hnext0, hnext1]
+        push_cast
+        ring
+      rw [hsum, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+      have hsq : (2 * (signVal (z 0) * signVal (z 1))) ^ 2 = 4 := by
+        calc (2 * (signVal (z 0) * signVal (z 1))) ^ 2
+            = 4 * ((signVal (z 0) * signVal (z 0)) * (signVal (z 1) * signVal (z 1))) := by
+                ring
+          _ = 4 * (1 * 1) := by rw [signVal_mul_self, signVal_mul_self]
+          _ = 4 := by norm_num
+      rw [hsq]
+      norm_num
+    simp_rw [hterm]
+    simp
+  have hunc : quantumUncertainty (isingHamiltonian 2) (uniformSuperposition 2) = 2 := by
+    rw [quantumUncertainty_eq_sqrt_sub, hexp2, hexp1]
+    norm_num
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  refine ⟨hexp1, hexp2, by norm_num, hunc, ?_⟩
+  intro heq
+  have hsq := congrArg (· ^ 2) heq
+  rw [Real.sq_sqrt (by norm_num)] at hsq
+  norm_num at hsq
 
 /-- The inverse quantum uncertainty `1 / δV_n = 1 / √n → 0` as `n → ∞`, showing that the Ising
 final Hamiltonian does not satisfy the asymptotic lower-bound condition

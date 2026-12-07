@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -16,7 +16,7 @@ public import TauCeti.LowDimTopology.SolidTorusNeighborhood.Basic
 # The Smooth Trisection of $\mathbb{CP}^2$
 
 Formalization of Section 3 ("The Smooth Trisection: Complex Case") of Richard Evan Schwartz,
-*Trisecting the 9-vertex complex projective plane* (`arXiv:2205.00595v1`).
+*Trisecting the 9-vertex complex projective plane* (`arXiv:2205.00595v4`).
 
 We construct the trisection `beta 0`, `beta 1`, `beta 2` ($\beta_1, \beta_4, \beta_7$) of
 `TauCeti.ComplexProjectiveSpace 2`, prove they cover $\mathbb{CP}^2$ with pairwise disjoint

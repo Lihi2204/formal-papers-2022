@@ -35,8 +35,8 @@ Algebras* (`arXiv:2211.00979`), proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2211_00979.def6_1_isSpectralMatrix`,
-  `Papers.arxiv_2211_00979.def6_1_spectralMatrix`,
+* `Papers.arxiv_2211_00979.IsSpectralMatrix`,
+  `Papers.arxiv_2211_00979.spectralMatrix`,
   `Papers.arxiv_2211_00979.def6_1_isSpectralMatrix_transpose_rank`,
   `Papers.arxiv_2211_00979.def6_1_exists_isSpectralMatrix_of_isSolvable`,
   `Papers.arxiv_2211_00979.def6_1_isSpectralMatrix_spectralMatrix_of_isSolvable`,
@@ -74,7 +74,7 @@ Algebras* (`arXiv:2211.00979`), proved under standard Lean axioms.
 ## Source correspondence
 
 In `main.tex` (Section 6, lines 839–947):
-* Definition 6.1 (`respro`, lines 842–853): `def6_1_isSpectralMatrix`, `def6_1_spectralMatrix`,
+* Definition 6.1 (`respro`, lines 842–853): `IsSpectralMatrix`, `spectralMatrix`,
   `def6_1_isSpectralMatrix_transpose_rank`, `def6_1_exists_isSpectralMatrix_of_isSolvable`,
   `def6_1_isSpectralMatrix_spectralMatrix_of_isSolvable`,
   `def6_1_rank_eq_of_isSpectralMatrix`, `def6_1_rank_spectralMatrix_eq_of_isSpectralMatrix`,
@@ -113,56 +113,56 @@ section Def6_1
 
 /-- A matrix `M : Matrix ι ι ℂ` is a **spectral matrix** of a finite-dimensional complex Lie
 algebra `L` with respect to a basis `B : Module.Basis ι ℂ L` when its rows encode the linear
-factors of `def2_1_charPoly L L B`:
-`def2_1_charPoly L L B = ∏ i, MvPolynomial.monicLinearPoly (M i)`. -/
-def def6_1_isSpectralMatrix {L ι : Type*} [LieRing L] [LieAlgebra ℂ L] [FiniteDimensional ℂ L]
+factors of `charPoly L L B`:
+`charPoly L L B = ∏ i, MvPolynomial.monicLinearPoly (M i)`. -/
+def IsSpectralMatrix {L ι : Type*} [LieRing L] [LieAlgebra ℂ L] [FiniteDimensional ℂ L]
     [Fintype ι] (B : Module.Basis ι ℂ L) (M : Matrix ι ι ℂ) : Prop :=
   LieModule.IsSpectralMatrix B M
 
-/-- Definitional characterization of `def6_1_isSpectralMatrix`. -/
+/-- Definitional characterization of `IsSpectralMatrix`. -/
 theorem def6_1_isSpectralMatrix_def {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι] (B : Module.Basis ι ℂ L) :
-    def6_1_isSpectralMatrix B = LieModule.IsSpectralMatrix B :=
+    IsSpectralMatrix B = LieModule.IsSpectralMatrix B :=
   (rfl)
 
-/-- Unfolding characterization of `def6_1_isSpectralMatrix` in terms of `def2_1_charPoly`. -/
+/-- Unfolding characterization of `IsSpectralMatrix` in terms of `charPoly`. -/
 @[simp, grind =]
 theorem def6_1_isSpectralMatrix_iff {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι] (B : Module.Basis ι ℂ L) (M : Matrix ι ι ℂ) :
-    def6_1_isSpectralMatrix B M ↔
-      def2_1_charPoly L L B = ∏ i : ι, MvPolynomial.monicLinearPoly (M i) := by
+    IsSpectralMatrix B M ↔
+      charPoly L L B = ∏ i : ι, MvPolynomial.monicLinearPoly (M i) := by
   rw [def6_1_isSpectralMatrix_def, LieModule.isSpectralMatrix_iff, def2_1_charPoly_def]
 
 /-- Column-vs-row spectral-matrix equivalence: if the columns `fun i ↦ M i j` give the linear
-factors `def2_1_charPoly L L B = ∏ j, MvPolynomial.monicLinearPoly (fun i ↦ M i j)`, then `Mᵀ`
+factors `charPoly L L B = ∏ j, MvPolynomial.monicLinearPoly (fun i ↦ M i j)`, then `Mᵀ`
 is a spectral matrix for `B` and `M.rank = Mᵀ.rank`. -/
 theorem def6_1_isSpectralMatrix_transpose_rank {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι] (B : Module.Basis ι ℂ L) (M : Matrix ι ι ℂ)
-    (hM : def2_1_charPoly L L B =
+    (hM : charPoly L L B =
       ∏ j : ι, MvPolynomial.monicLinearPoly (fun i ↦ M i j)) :
-    def6_1_isSpectralMatrix B Mᵀ ∧ M.rank = Mᵀ.rank := by
+    IsSpectralMatrix B Mᵀ ∧ M.rank = Mᵀ.rank := by
   refine ⟨?_, (Matrix.rank_transpose M).symm⟩
   rw [def6_1_isSpectralMatrix_iff]
   exact hM
 
-/-- Column-convention characterization of `def6_1_isSpectralMatrix B Mᵀ`. -/
+/-- Column-convention characterization of `IsSpectralMatrix B Mᵀ`. -/
 theorem def6_1_isSpectralMatrix_transpose_iff {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι] (B : Module.Basis ι ℂ L) (M : Matrix ι ι ℂ) :
-    def6_1_isSpectralMatrix B Mᵀ ↔
-      def2_1_charPoly L L B = ∏ j : ι, MvPolynomial.monicLinearPoly (fun i ↦ M i j) := by
+    IsSpectralMatrix B Mᵀ ↔
+      charPoly L L B = ∏ j : ι, MvPolynomial.monicLinearPoly (fun i ↦ M i j) := by
   rw [def6_1_isSpectralMatrix_iff]
   rfl
 
 /-- Canonical choice of a spectral matrix for `L` with respect to a basis `B`, defaulting to `0`
 when the adjoint characteristic polynomial does not split linearly. -/
-noncomputable def def6_1_spectralMatrix {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
+noncomputable def spectralMatrix {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι] (B : Module.Basis ι ℂ L) : Matrix ι ι ℂ :=
   LieModule.spectralMatrix B
 
-/-- Definitional characterization of `def6_1_spectralMatrix`. -/
+/-- Definitional characterization of `spectralMatrix`. -/
 theorem def6_1_spectralMatrix_def {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι] (B : Module.Basis ι ℂ L) :
-    def6_1_spectralMatrix B = LieModule.spectralMatrix B :=
+    spectralMatrix B = LieModule.spectralMatrix B :=
   (rfl)
 
 /-- Every finite-dimensional solvable complex Lie algebra admits a spectral matrix with respect to
@@ -170,7 +170,7 @@ any basis `B`. -/
 theorem def6_1_exists_isSpectralMatrix_of_isSolvable {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [LieAlgebra.IsSolvable L] [Fintype ι]
     (B : Module.Basis ι ℂ L) :
-    ∃ M : Matrix ι ι ℂ, def6_1_isSpectralMatrix B M := by
+    ∃ M : Matrix ι ι ℂ, IsSpectralMatrix B M := by
   have hsplit : MvPolynomial.SplitsLinear (LieModule.charPoly ℂ L L B) :=
     LieModule.splitsLinear_charPoly_of_isSolvable_of_isAlgClosed B
   obtain ⟨M, hM⟩ :=
@@ -178,11 +178,11 @@ theorem def6_1_exists_isSpectralMatrix_of_isSolvable {L ι : Type*} [LieRing L] 
   exact ⟨M, by rwa [def6_1_isSpectralMatrix_def]⟩
 
 /-- For any finite-dimensional solvable complex Lie algebra `L` with basis `B`, the canonical
-matrix `def6_1_spectralMatrix B` is a spectral matrix for `B`. -/
+matrix `spectralMatrix B` is a spectral matrix for `B`. -/
 theorem def6_1_isSpectralMatrix_spectralMatrix_of_isSolvable {L ι : Type*} [LieRing L]
     [LieAlgebra ℂ L] [FiniteDimensional ℂ L] [LieAlgebra.IsSolvable L] [Fintype ι]
     (B : Module.Basis ι ℂ L) :
-    def6_1_isSpectralMatrix B (def6_1_spectralMatrix B) := by
+    IsSpectralMatrix B (spectralMatrix B) := by
   rw [def6_1_isSpectralMatrix_def, def6_1_spectralMatrix_def]
   exact LieModule.isSpectralMatrix_spectralMatrix
     (LieModule.splitsLinear_charPoly_of_isSolvable_of_isAlgClosed B)
@@ -192,26 +192,26 @@ the same matrix rank. -/
 theorem def6_1_rank_eq_of_isSpectralMatrix {L ι₁ ι₂ : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι₁] [Fintype ι₂] {B₁ : Module.Basis ι₁ ℂ L}
     {B₂ : Module.Basis ι₂ ℂ L} {M₁ : Matrix ι₁ ι₁ ℂ} {M₂ : Matrix ι₂ ι₂ ℂ}
-    (h₁ : def6_1_isSpectralMatrix B₁ M₁) (h₂ : def6_1_isSpectralMatrix B₂ M₂) :
+    (h₁ : IsSpectralMatrix B₁ M₁) (h₂ : IsSpectralMatrix B₂ M₂) :
     M₁.rank = M₂.rank := by
   rw [def6_1_isSpectralMatrix_def] at h₁ h₂
   exact LieModule.rank_eq_of_isSpectralMatrix h₁ h₂
 
 /-- Every spectral matrix `M` with respect to `B` has the same rank as
-`def6_1_spectralMatrix B`. -/
+`spectralMatrix B`. -/
 theorem def6_1_rank_spectralMatrix_eq_of_isSpectralMatrix {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι] {B : Module.Basis ι ℂ L} {M : Matrix ι ι ℂ}
-    (hM : def6_1_isSpectralMatrix B M) :
-    (def6_1_spectralMatrix B).rank = M.rank := by
+    (hM : IsSpectralMatrix B M) :
+    (spectralMatrix B).rank = M.rank := by
   rw [def6_1_spectralMatrix_def]
   rw [def6_1_isSpectralMatrix_def] at hM
   exact LieModule.rank_spectralMatrix_eq_of_isSpectralMatrix hM
 
-/-- Basis invariance of the canonical spectral-matrix rank `(def6_1_spectralMatrix B).rank`. -/
+/-- Basis invariance of the canonical spectral-matrix rank `(spectralMatrix B).rank`. -/
 theorem def6_1_rank_spectralMatrix_basisChange {L ι₁ ι₂ : Type*} [LieRing L] [LieAlgebra ℂ L]
     [FiniteDimensional ℂ L] [Fintype ι₁] [Fintype ι₂]
     (B₁ : Module.Basis ι₁ ℂ L) (B₂ : Module.Basis ι₂ ℂ L) :
-    (def6_1_spectralMatrix B₁).rank = (def6_1_spectralMatrix B₂).rank := by
+    (spectralMatrix B₁).rank = (spectralMatrix B₂).rank := by
   rw [def6_1_spectralMatrix_def, def6_1_spectralMatrix_def]
   exact LieModule.rank_spectralMatrix_basisChange B₁ B₂
 
@@ -229,7 +229,7 @@ theorem thm6_2_charPoly_borelSubalgebra {L ι : Type*} [LieRing L] [LieAlgebra �
     (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra]
     (b : (LieAlgebra.IsKilling.rootSystem H).Base)
     [Fintype ι] (B : Module.Basis ι ℂ (TauCeti.borelSubalgebra H b)) :
-    def2_1_charPoly (TauCeti.borelSubalgebra H b) (TauCeti.borelSubalgebra H b) B =
+    charPoly (TauCeti.borelSubalgebra H b) (TauCeti.borelSubalgebra H b) B =
       MvPolynomial.X none ^ Module.finrank ℂ H *
         ∏ α ∈ TauCeti.posRootsFinset (LieAlgebra.IsKilling.rootSystem H) b,
           MvPolynomial.monicLinearPoly
@@ -249,7 +249,7 @@ theorem thm6_2_charPoly_borelSubalgebra_adapted {L ιH ιN : Type*} [LieRing L] 
     (B : Module.Basis (ιH ⊕ ιN) ℂ (TauCeti.borelSubalgebra H b))
     (hB_cartan : ∀ i : ιH, (B (.inl i) : L) = (bH i : L))
     (hB_nil : ∀ j : ιN, (B (.inr j) : L) ∈ TauCeti.positiveNilradical H b) :
-    def2_1_charPoly (TauCeti.borelSubalgebra H b) (TauCeti.borelSubalgebra H b) B =
+    charPoly (TauCeti.borelSubalgebra H b) (TauCeti.borelSubalgebra H b) B =
       MvPolynomial.X none ^ Module.finrank ℂ H *
         ∏ α ∈ TauCeti.posRootsFinset (LieAlgebra.IsKilling.rootSystem H) b,
           MvPolynomial.monicLinearPoly
@@ -295,7 +295,7 @@ theorem thm6_2_rank_isSpectralMatrix_borelSubalgebra {L ι : Type*} [LieRing L] 
     (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra]
     (b : (LieAlgebra.IsKilling.rootSystem H).Base)
     [Fintype ι] {B : Module.Basis ι ℂ (TauCeti.borelSubalgebra H b)}
-    {M : Matrix ι ι ℂ} (hM : def6_1_isSpectralMatrix B M) :
+    {M : Matrix ι ι ℂ} (hM : IsSpectralMatrix B M) :
     M.rank = Module.finrank ℂ H := by
   rw [def6_1_isSpectralMatrix_def] at hM
   exact LieModule.rank_of_isSpectralMatrix_borelSubalgebra H b hM
@@ -307,13 +307,13 @@ theorem thm6_2_rank_isSpectralMatrix_transpose_borelSubalgebra {L ι : Type*} [L
     (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra]
     (b : (LieAlgebra.IsKilling.rootSystem H).Base)
     [Fintype ι] {B : Module.Basis ι ℂ (TauCeti.borelSubalgebra H b)}
-    {M : Matrix ι ι ℂ} (hM : def6_1_isSpectralMatrix B Mᵀ) :
+    {M : Matrix ι ι ℂ} (hM : IsSpectralMatrix B Mᵀ) :
     M.rank = Module.finrank ℂ H := by
   rw [← Matrix.rank_transpose]
   exact thm6_2_rank_isSpectralMatrix_borelSubalgebra H b hM
 
 /-- **Theorem 6.2 (column spectral-matrix convention)**: if the columns of `M` form the linear
-factors of `def2_1_charPoly` on `TauCeti.borelSubalgebra H b`, then `M.rank = Module.finrank ℂ H`.
+factors of `charPoly` on `TauCeti.borelSubalgebra H b`, then `M.rank = Module.finrank ℂ H`.
 -/
 theorem thm6_2_rank_isSpectralMatrix_column_borelSubalgebra {L ι : Type*} [LieRing L]
     [LieAlgebra ℂ L] [LieAlgebra.IsSimple ℂ L] [FiniteDimensional ℂ L]
@@ -321,20 +321,20 @@ theorem thm6_2_rank_isSpectralMatrix_column_borelSubalgebra {L ι : Type*} [LieR
     (b : (LieAlgebra.IsKilling.rootSystem H).Base)
     [Fintype ι] {B : Module.Basis ι ℂ (TauCeti.borelSubalgebra H b)}
     {M : Matrix ι ι ℂ}
-    (hM : def2_1_charPoly (TauCeti.borelSubalgebra H b) (TauCeti.borelSubalgebra H b) B =
+    (hM : charPoly (TauCeti.borelSubalgebra H b) (TauCeti.borelSubalgebra H b) B =
       ∏ j : ι, MvPolynomial.monicLinearPoly (fun i ↦ M i j)) :
     M.rank = Module.finrank ℂ H :=
   thm6_2_rank_isSpectralMatrix_transpose_borelSubalgebra H b
     ((def6_1_isSpectralMatrix_transpose_rank B M hM).1)
 
 /-- **Theorem 6.2 (canonical spectral matrix)**: for every basis `B` of
-`TauCeti.borelSubalgebra H b`, `(def6_1_spectralMatrix B).rank = Module.finrank ℂ H`. -/
+`TauCeti.borelSubalgebra H b`, `(spectralMatrix B).rank = Module.finrank ℂ H`. -/
 theorem thm6_2_rank_spectralMatrix_borelSubalgebra {L ι : Type*} [LieRing L] [LieAlgebra ℂ L]
     [LieAlgebra.IsSimple ℂ L] [FiniteDimensional ℂ L]
     (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra]
     (b : (LieAlgebra.IsKilling.rootSystem H).Base)
     [Fintype ι] (B : Module.Basis ι ℂ (TauCeti.borelSubalgebra H b)) :
-    (def6_1_spectralMatrix B).rank = Module.finrank ℂ H := by
+    (spectralMatrix B).rank = Module.finrank ℂ H := by
   rw [def6_1_spectralMatrix_def]
   exact (LieModule.rank_spectralMatrix_borelSubalgebra H b B).1
 
@@ -348,8 +348,8 @@ theorem thm6_2_rank_spectralMatrix_of_eq_sup_rootSpace {L ι : Type*} [LieRing L
       ⨆ α ∈ TauCeti.posRootsFinset (LieAlgebra.IsKilling.rootSystem H) b,
         (rootSpace H (α.1 : H → ℂ)).toSubmodule)
     [Fintype ι] (B : Module.Basis ι ℂ B_sub) :
-    B_sub.IsBorelSubalgebra ℂ ∧ (def6_1_spectralMatrix B).rank = Module.finrank ℂ H ∧
-      ∀ {M : Matrix ι ι ℂ}, def6_1_isSpectralMatrix B M → M.rank = Module.finrank ℂ H := by
+    B_sub.IsBorelSubalgebra ℂ ∧ (spectralMatrix B).rank = Module.finrank ℂ H ∧
+      ∀ {M : Matrix ι ι ℂ}, IsSpectralMatrix B M → M.rank = Module.finrank ℂ H := by
   have hnil : (⨆ α ∈ TauCeti.posRootsFinset (LieAlgebra.IsKilling.rootSystem H) b,
       (rootSpace H (α.1 : H → ℂ)).toSubmodule) =
       (TauCeti.positiveNilradical H b : Submodule ℂ L) := by
@@ -388,8 +388,8 @@ theorem thm6_2_rank_spectralMatrix_of_eq_sup_span_rootVectors {L ι : Type*} [Li
     (hB_eq : (B_sub : Submodule ℂ L) = (H : Submodule ℂ L) ⊔
       ⨆ α : TauCeti.posRoots (LieAlgebra.IsKilling.rootSystem H) b, Submodule.span ℂ {E α})
     [Fintype ι] (B : Module.Basis ι ℂ B_sub) :
-    B_sub.IsBorelSubalgebra ℂ ∧ (def6_1_spectralMatrix B).rank = Module.finrank ℂ H ∧
-      ∀ {M : Matrix ι ι ℂ}, def6_1_isSpectralMatrix B M → M.rank = Module.finrank ℂ H := by
+    B_sub.IsBorelSubalgebra ℂ ∧ (spectralMatrix B).rank = Module.finrank ℂ H ∧
+      ∀ {M : Matrix ι ι ℂ}, IsSpectralMatrix B M → M.rank = Module.finrank ℂ H := by
   have hspan : ∀ α : TauCeti.posRoots (LieAlgebra.IsKilling.rootSystem H) b,
       Submodule.span ℂ {E α} = (rootSpace H (α.1.1 : H → ℂ)).toSubmodule := fun α ↦ by
     refine Submodule.eq_of_le_of_finrank_eq
@@ -422,9 +422,9 @@ theorem thm6_2_exists_borelSubalgebra_rank_spectralMatrix.{u, v} (L : Type u) [L
       let B₀ := TauCeti.borelSubalgebra H b
       B₀.IsBorelSubalgebra ℂ ∧
         (∀ {ι : Type v} [Fintype ι] (B : Module.Basis ι ℂ B₀),
-          (def6_1_spectralMatrix B).rank = Module.finrank ℂ H) ∧
+          (spectralMatrix B).rank = Module.finrank ℂ H) ∧
         (∀ {ι : Type v} [Fintype ι] {B : Module.Basis ι ℂ B₀} {M : Matrix ι ι ℂ},
-          def6_1_isSpectralMatrix B M → M.rank = Module.finrank ℂ H) := by
+          IsSpectralMatrix B M → M.rank = Module.finrank ℂ H) := by
   obtain ⟨H, hH, ⟨b⟩⟩ := TauCeti.exists_isCartanSubalgebra_base ℂ L
   exact ⟨H, hH, b, thm6_2_isBorelSubalgebra H b,
     fun B ↦ thm6_2_rank_spectralMatrix_borelSubalgebra H b B,
@@ -444,10 +444,10 @@ theorem rem6_3_nilradical_borelSubalgebra {L ι : Type*} [LieRing L] [LieAlgebra
       (TauCeti.positiveNilradical H b).comap (TauCeti.borelSubalgebra H b).incl ∧
     Module.finrank ℂ (TauCeti.LieAlgebra.nilradical ℂ (TauCeti.borelSubalgebra H b)) =
       (TauCeti.posRoots (LieAlgebra.IsKilling.rootSystem H) b).ncard ∧
-    (def6_1_spectralMatrix B).rank =
+    (spectralMatrix B).rank =
       Module.finrank ℂ (TauCeti.borelSubalgebra H b) -
         Module.finrank ℂ (TauCeti.LieAlgebra.nilradical ℂ (TauCeti.borelSubalgebra H b)) ∧
-    (def6_1_spectralMatrix B).rank =
+    (spectralMatrix B).rank =
       Module.finrank ℂ
         (TauCeti.borelSubalgebra H b ⧸
           TauCeti.LieAlgebra.nilradical ℂ (TauCeti.borelSubalgebra H b)) := by
@@ -456,13 +456,13 @@ theorem rem6_3_nilradical_borelSubalgebra {L ι : Type*} [LieRing L] [LieAlgebra
   have hadd : Module.finrank ℂ (B₀ ⧸ N) + Module.finrank ℂ N.toSubmodule =
       Module.finrank ℂ B₀ :=
     Submodule.finrank_quotient_add_finrank N.toSubmodule
-  have hrank : (def6_1_spectralMatrix B).rank = Module.finrank ℂ B₀ - Module.finrank ℂ N := by
+  have hrank : (spectralMatrix B).rank = Module.finrank ℂ B₀ - Module.finrank ℂ N := by
     rw [def6_1_spectralMatrix_def]
     exact (LieModule.rank_spectralMatrix_borelSubalgebra H b B).2
   have hN : Module.finrank ℂ N.toSubmodule = Module.finrank ℂ N := rfl
   refine ⟨LieSubalgebra.nilradical_borelSubalgebra H b,
     LieSubalgebra.finrank_nilradical_borelSubalgebra H b, hrank, ?_⟩
-  change (def6_1_spectralMatrix B).rank = Module.finrank ℂ (B₀ ⧸ N)
+  change (spectralMatrix B).rank = Module.finrank ℂ (B₀ ⧸ N)
   omega
 
 /-- General spectral-matrix version of Remark 6.3: for any spectral matrix `M` of
@@ -472,7 +472,7 @@ theorem rem6_3_rank_isSpectralMatrix_nilradical_quotient {L ι : Type*} [LieRing
     (H : LieSubalgebra ℂ L) [H.IsCartanSubalgebra]
     (b : (LieAlgebra.IsKilling.rootSystem H).Base)
     [Fintype ι] {B : Module.Basis ι ℂ (TauCeti.borelSubalgebra H b)} {M : Matrix ι ι ℂ}
-    (hM : def6_1_isSpectralMatrix B M) :
+    (hM : IsSpectralMatrix B M) :
     M.rank = Module.finrank ℂ
         (TauCeti.borelSubalgebra H b ⧸
           TauCeti.LieAlgebra.nilradical ℂ (TauCeti.borelSubalgebra H b)) ∧
@@ -498,7 +498,7 @@ section Thm6_4
 
 /-- **Theorem 6.4 (universal representation-family form)**: a parabolic subalgebra `P` of a
 finite-dimensional complex Lie algebra `L` (in particular, a complex simple Lie algebra) is a
-Borel subalgebra if and only if the characteristic polynomial `def2_1_charPoly P V BP` of every
+Borel subalgebra if and only if the characteristic polynomial `charPoly P V BP` of every
 finite-dimensional `P`-representation `V` splits into linear factors over `ℂ`. -/
 theorem thm6_4_isBorelSubalgebra_iff_forall_splitsLinear.{u} {L : Type u} {ι : Type*}
     [LieRing L] [LieAlgebra ℂ L] [FiniteDimensional ℂ L]
@@ -507,14 +507,14 @@ theorem thm6_4_isBorelSubalgebra_iff_forall_splitsLinear.{u} {L : Type u} {ι : 
     P.IsBorelSubalgebra ℂ ↔
       ∀ (V : Type u) [AddCommGroup V] [Module ℂ V] [LieRingModule P V] [LieModule ℂ P V]
         [FiniteDimensional ℂ V],
-        MvPolynomial.SplitsLinear (def2_1_charPoly P V BP) := by
+        MvPolynomial.SplitsLinear (charPoly P V BP) := by
   simpa only [def2_1_charPoly_def, Algebra.algebraMap_self, MvPolynomial.map_id] using
     LieModule.isBorelSubalgebra_iff_forall_splitsLinear_of_isParabolicSubalgebra
       (E := ℂ) hP BP
 
 /-- **Theorem 6.4 (universe-polymorphic universal representation-family form)**: for any
 universes `u, v`, a parabolic subalgebra `P` of a finite-dimensional complex Lie algebra
-`L : Type u` is a Borel subalgebra if and only if `def2_1_charPoly P V BP` splits linearly over
+`L : Type u` is a Borel subalgebra if and only if `charPoly P V BP` splits linearly over
 `ℂ` for every finite-dimensional `P`-representation `V : Type v`. -/
 theorem thm6_4_isBorelSubalgebra_iff_forall_splitsLinear_univ.{u, v} {L : Type u} {ι : Type*}
     [LieRing L] [LieAlgebra ℂ L] [FiniteDimensional ℂ L]
@@ -523,7 +523,7 @@ theorem thm6_4_isBorelSubalgebra_iff_forall_splitsLinear_univ.{u, v} {L : Type u
     P.IsBorelSubalgebra ℂ ↔
       ∀ (V : Type v) [AddCommGroup V] [Module ℂ V] [LieRingModule P V] [LieModule ℂ P V]
         [FiniteDimensional ℂ V],
-        MvPolynomial.SplitsLinear (def2_1_charPoly P V BP) := by
+        MvPolynomial.SplitsLinear (charPoly P V BP) := by
   refine ⟨fun hB V _ _ _ _ _ ↦ ?_, fun h ↦ ?_⟩
   · have _ : LieAlgebra.IsSolvable P := hB.isSolvable
     rw [def2_1_charPoly_def]
@@ -553,7 +553,7 @@ theorem thm6_4_isBorelSubalgebra_iff_forall_splitsLinear_univ.{u, v} {L : Type u
         map_lie' := fun {x w} ↦ by
           change e (φ x w) = ⁅x, e w⁆
           simp [φ] }
-    have hcongr : def2_1_charPoly P V BP = def2_1_charPoly P P BP := by
+    have hcongr : charPoly P V BP = charPoly P P BP := by
       rw [def2_1_charPoly_def, def2_1_charPoly_def]
       exact LieModule.charPoly_congr BP eLie
     rw [← def2_1_charPoly_def, ← hcongr]
@@ -561,33 +561,33 @@ theorem thm6_4_isBorelSubalgebra_iff_forall_splitsLinear_univ.{u, v} {L : Type u
 
 /-- **Theorem 6.4 (adjoint representation form)**: a parabolic subalgebra `P` of a
 finite-dimensional complex Lie algebra `L` (in particular, a complex simple Lie algebra) is a
-Borel subalgebra if and only if its adjoint characteristic polynomial `def2_1_charPoly P P BP`
+Borel subalgebra if and only if its adjoint characteristic polynomial `charPoly P P BP`
 splits linearly over `ℂ`. -/
 theorem thm6_4_isBorelSubalgebra_iff_splitsLinear_adjoint {L ι : Type*}
     [LieRing L] [LieAlgebra ℂ L] [FiniteDimensional ℂ L]
     {P : LieSubalgebra ℂ L} (hP : P.IsParabolicSubalgebra ℂ)
     [Fintype ι] (BP : Module.Basis ι ℂ P) :
-    P.IsBorelSubalgebra ℂ ↔ MvPolynomial.SplitsLinear (def2_1_charPoly P P BP) := by
+    P.IsBorelSubalgebra ℂ ↔ MvPolynomial.SplitsLinear (charPoly P P BP) := by
   simpa only [def2_1_charPoly_def, Algebra.algebraMap_self, MvPolynomial.map_id] using
     LieModule.isBorelSubalgebra_iff_splitsLinear_map_charPoly_of_isParabolicSubalgebra
       (E := ℂ) hP BP
 
 /-- **Theorem 6.4 (ambient representation form)**: a parabolic subalgebra `P` of a
 finite-dimensional complex Lie algebra `L` (in particular, a complex simple Lie algebra) is a
-Borel subalgebra if and only if its ambient characteristic polynomial `def2_1_charPoly P L BP`
+Borel subalgebra if and only if its ambient characteristic polynomial `charPoly P L BP`
 splits linearly over `ℂ`. -/
 theorem thm6_4_isBorelSubalgebra_iff_splitsLinear_ambient {L ι : Type*}
     [LieRing L] [LieAlgebra ℂ L] [FiniteDimensional ℂ L]
     {P : LieSubalgebra ℂ L} (hP : P.IsParabolicSubalgebra ℂ)
     [Fintype ι] (BP : Module.Basis ι ℂ P) :
-    P.IsBorelSubalgebra ℂ ↔ MvPolynomial.SplitsLinear (def2_1_charPoly P L BP) := by
+    P.IsBorelSubalgebra ℂ ↔ MvPolynomial.SplitsLinear (charPoly P L BP) := by
   simpa only [def2_1_charPoly_def, Algebra.algebraMap_self, MvPolynomial.map_id] using
     LieModule.isBorelSubalgebra_iff_splitsLinear_ambient_of_isParabolicSubalgebra
       (E := ℂ) hP BP
 
 /-- **Theorem 6.4 (faithful representation form)**: a parabolic subalgebra `P` (with finite basis
 `BP`) of a complex Lie algebra `L` (in particular, a finite-dimensional complex simple Lie algebra)
-is a Borel subalgebra if and only if the characteristic polynomial `def2_1_charPoly P V BP` of any
+is a Borel subalgebra if and only if the characteristic polynomial `charPoly P V BP` of any
 fixed faithful finite-dimensional `P`-representation `V` splits linearly over `ℂ`. -/
 theorem thm6_4_isBorelSubalgebra_iff_splitsLinear_of_isFaithful {L V ι : Type*}
     [LieRing L] [LieAlgebra ℂ L]
@@ -595,7 +595,7 @@ theorem thm6_4_isBorelSubalgebra_iff_splitsLinear_of_isFaithful {L V ι : Type*}
     [AddCommGroup V] [Module ℂ V] [LieRingModule P V] [LieModule ℂ P V]
     [FiniteDimensional ℂ V] [LieModule.IsFaithful ℂ P V]
     [Fintype ι] (BP : Module.Basis ι ℂ P) :
-    P.IsBorelSubalgebra ℂ ↔ MvPolynomial.SplitsLinear (def2_1_charPoly P V BP) := by
+    P.IsBorelSubalgebra ℂ ↔ MvPolynomial.SplitsLinear (charPoly P V BP) := by
   rw [LieSubalgebra.isBorelSubalgebra_iff_isSolvable_of_isParabolicSubalgebra hP,
     def2_1_charPoly_def]
   exact LieModule.isSolvable_iff_splitsLinear_charPoly_of_isFaithful BP
@@ -646,10 +646,10 @@ theorem typeD4_borelSubalgebra_witness :
     let B₀ := TauCeti.borelSubalgebra H b
     let B := Module.finBasis ℂ B₀
     B₀ ≠ ⊥ ∧ B₀ ≠ ⊤ ∧ B₀.IsBorelSubalgebra ℂ ∧ B₀.IsParabolicSubalgebra ℂ ∧
-      MvPolynomial.SplitsLinear (def2_1_charPoly B₀ B₀ B) ∧
+      MvPolynomial.SplitsLinear (charPoly B₀ B₀ B) ∧
       Module.finrank ℂ H = 4 ∧
-      (def6_1_spectralMatrix B).rank = 4 ∧
-      (def6_1_spectralMatrix B).rank =
+      (spectralMatrix B).rank = 4 ∧
+      (spectralMatrix B).rank =
         Module.finrank ℂ (B₀ ⧸ TauCeti.LieAlgebra.nilradical ℂ B₀) := by
   let _ : LieAlgebra.IsSimple ℂ (typeD (Fin 4) ℂ) := isSimple_typeD 4 (by omega)
   let H := TauCeti.typeDDiagonalCartan ℂ (Fin 4)
@@ -677,12 +677,12 @@ theorem typeD4_borelSubalgebra_witness :
   have hBorel : B₀.IsBorelSubalgebra ℂ := thm6_2_isBorelSubalgebra H b
   have hPara : B₀.IsParabolicSubalgebra ℂ :=
     LieSubalgebra.isParabolicSubalgebra_of_isBorelSubalgebra hBorel
-  have hSplit : MvPolynomial.SplitsLinear (def2_1_charPoly B₀ B₀ B) := by
+  have hSplit : MvPolynomial.SplitsLinear (charPoly B₀ B₀ B) := by
     rw [def2_1_charPoly_def]
     exact LieModule.splitsLinear_charPoly_borelSubalgebra H b B
-  have hrank : (def6_1_spectralMatrix B).rank = 4 := by
+  have hrank : (spectralMatrix B).rank = 4 := by
     rw [thm6_2_rank_spectralMatrix_borelSubalgebra H b B, hdimH]
-  have hquot : (def6_1_spectralMatrix B).rank =
+  have hquot : (spectralMatrix B).rank =
       Module.finrank ℂ (B₀ ⧸ TauCeti.LieAlgebra.nilradical ℂ B₀) :=
     (rem6_3_nilradical_borelSubalgebra H b B).2.2.2
   exact ⟨hB₀_ne_bot, hB₀_ne_top, hBorel, hPara, hSplit, hdimH, hrank, hquot⟩
@@ -699,11 +699,11 @@ theorem typeD4_top_parabolic_nonBorel_witness :
     let P : LieSubalgebra ℂ (typeD (Fin 4) ℂ) := ⊤
     let BP := Module.finBasis ℂ P
     P.IsParabolicSubalgebra ℂ ∧ ¬ P.IsBorelSubalgebra ℂ ∧
-      ¬ MvPolynomial.SplitsLinear (def2_1_charPoly P P BP) ∧
-      ¬ MvPolynomial.SplitsLinear (def2_1_charPoly P (typeD (Fin 4) ℂ) BP) ∧
+      ¬ MvPolynomial.SplitsLinear (charPoly P P BP) ∧
+      ¬ MvPolynomial.SplitsLinear (charPoly P (typeD (Fin 4) ℂ) BP) ∧
       (∀ [LieRingModule P ℂ] [LieModule ℂ P ℂ] [LieModule.IsTrivial P ℂ],
-        def2_1_charPoly P ℂ BP = MvPolynomial.X none ∧
-          MvPolynomial.SplitsLinear (def2_1_charPoly P ℂ BP)) ∧
+        charPoly P ℂ BP = MvPolynomial.X none ∧
+          MvPolynomial.SplitsLinear (charPoly P ℂ BP)) ∧
       ∃ (_ : LieRingModule P ℂ) (_ : LieModule ℂ P ℂ),
         LieModule.IsTrivial P ℂ := by
   let _ : LieAlgebra.IsSimple ℂ (typeD (Fin 4) ℂ) := isSimple_typeD 4 (by omega)
@@ -718,15 +718,15 @@ theorem typeD4_top_parabolic_nonBorel_witness :
     have hsolvL : LieAlgebra.IsSolvable (typeD (Fin 4) ℂ) :=
       (LieAlgebra.solvable_iff_equiv_solvable LieSubalgebra.topEquiv (R := ℂ)).mp hB.isSolvable
     exact not_isSolvable_of_isSimple hsolvL
-  have hNotAdj : ¬ MvPolynomial.SplitsLinear (def2_1_charPoly P P BP) := by
+  have hNotAdj : ¬ MvPolynomial.SplitsLinear (charPoly P P BP) := by
     rwa [← thm6_4_isBorelSubalgebra_iff_splitsLinear_adjoint hPara BP]
-  have hNotAmb : ¬ MvPolynomial.SplitsLinear (def2_1_charPoly P (typeD (Fin 4) ℂ) BP) := by
+  have hNotAmb : ¬ MvPolynomial.SplitsLinear (charPoly P (typeD (Fin 4) ℂ) BP) := by
     rwa [← thm6_4_isBorelSubalgebra_iff_splitsLinear_ambient hPara BP]
   have hAllTriv : ∀ [LieRingModule P ℂ] [LieModule ℂ P ℂ] [LieModule.IsTrivial P ℂ],
-      def2_1_charPoly P ℂ BP = MvPolynomial.X none ∧
-        MvPolynomial.SplitsLinear (def2_1_charPoly P ℂ BP) := by
+      charPoly P ℂ BP = MvPolynomial.X none ∧
+        MvPolynomial.SplitsLinear (charPoly P ℂ BP) := by
     intro _ _ _
-    have htriv : def2_1_charPoly P ℂ BP = MvPolynomial.X none := by
+    have htriv : charPoly P ℂ BP = MvPolynomial.X none := by
       rw [def2_1_charPoly_def, LieModule.charPoly_of_isTrivial BP, Module.finrank_self, pow_one]
     exact ⟨htriv, htriv ▸ MvPolynomial.splitsLinear_X none⟩
   exact ⟨hPara, hNotBorel, hNotAdj, hNotAmb, hAllTriv, exists_isTrivial_complex P⟩
@@ -833,8 +833,8 @@ theorem coe_sl2BorelBasis_one :
 /-- **Witness 3 (`sl (Fin 2) ℂ` Borel subalgebra with explicit polynomial and spectral matrix)**:
 for the upper-triangular Borel subalgebra `B₀ = ℂ h₀ ⊕ ℂ e₀` of `sl (Fin 2) ℂ`:
 `dim H = 1`, `dim Nil(B₀) = 1`, `dim B₀ = 2`, `dim (B₀ / Nil(B₀)) = 1`,
-`def2_1_charPoly B₀ B₀ sl2BorelBasis = z₀ (z₀ + 2 z₁)`, `Matrix.of ![![0, 0], ![2, 0]]` is a
-spectral matrix of rank `1`, and `(def6_1_spectralMatrix sl2BorelBasis).rank = 1`. -/
+`charPoly B₀ B₀ sl2BorelBasis = z₀ (z₀ + 2 z₁)`, `Matrix.of ![![0, 0], ![2, 0]]` is a
+spectral matrix of rank `1`, and `(spectralMatrix sl2BorelBasis).rank = 1`. -/
 theorem sl2_borelSubalgebra_witness :
     let H := TauCeti.slTwoDiagonalCartan ℂ
     let b := TauCeti.slTwoPositiveBase ℂ
@@ -845,11 +845,11 @@ theorem sl2_borelSubalgebra_witness :
       Module.finrank ℂ (TauCeti.LieAlgebra.nilradical ℂ B₀) = 1 ∧
       Module.finrank ℂ B₀ = 2 ∧
       Module.finrank ℂ (B₀ ⧸ TauCeti.LieAlgebra.nilradical ℂ B₀) = 1 ∧
-      def2_1_charPoly B₀ B₀ sl2BorelBasis =
+      charPoly B₀ B₀ sl2BorelBasis =
         MvPolynomial.X none * MvPolynomial.monicLinearPoly ![(2 : ℂ), 0] ∧
-      def6_1_isSpectralMatrix sl2BorelBasis M ∧
+      IsSpectralMatrix sl2BorelBasis M ∧
       M.rank = 1 ∧
-      (def6_1_spectralMatrix sl2BorelBasis).rank = 1 := by
+      (spectralMatrix sl2BorelBasis).rank = 1 := by
   let H := TauCeti.slTwoDiagonalCartan ℂ
   let b := TauCeti.slTwoPositiveBase ℂ
   let B₀ := TauCeti.borelSubalgebra H b
@@ -876,7 +876,7 @@ theorem sl2_borelSubalgebra_witness :
       rw [htop] at hsolvB
       exact (LieAlgebra.solvable_iff_equiv_solvable LieSubalgebra.topEquiv (R := ℂ)).mp hsolvB
     exact @not_isSolvable_of_isSimple _ _ _ sl2_isSimple hsolvL
-  have hchar : def2_1_charPoly B₀ B₀ sl2BorelBasis =
+  have hchar : charPoly B₀ B₀ sl2BorelBasis =
       MvPolynomial.X none * MvPolynomial.monicLinearPoly ![(2 : ℂ), 0] := by
     rw [def2_1_charPoly_def, LieModule.charPoly_borelSubalgebra H b sl2BorelBasis, hdimH, pow_one,
       TauCeti.posRootsFinset_slTwoPositiveBase, Finset.prod_singleton]
@@ -908,7 +908,7 @@ theorem sl2_borelSubalgebra_witness :
           hmem_root
       exact TauCeti.borelCharacter_apply_of_mem_positiveNilradical H b _ hmem
     · omega
-  have hM : def6_1_isSpectralMatrix sl2BorelBasis M := by
+  have hM : IsSpectralMatrix sl2BorelBasis M := by
     rw [def6_1_isSpectralMatrix_iff, hchar, Fin.prod_univ_two]
     have hrow0 : M 0 = 0 := by ext i; fin_cases i <;> simp [M]
     have hrow1 : M 1 = ![2, 0] := by ext i; fin_cases i <;> simp [M]
@@ -916,7 +916,7 @@ theorem sl2_borelSubalgebra_witness :
   have hrankM : M.rank = 1 := by
     rw [def6_1_isSpectralMatrix_def] at hM
     rw [LieModule.rank_of_isSpectralMatrix_borelSubalgebra H b hM, hdimH]
-  have hrankCan : (def6_1_spectralMatrix sl2BorelBasis).rank = 1 := by
+  have hrankCan : (spectralMatrix sl2BorelBasis).rank = 1 := by
     rw [def6_1_spectralMatrix_def, (LieModule.rank_spectralMatrix_borelSubalgebra H b _).1, hdimH]
   have hquot : Module.finrank ℂ (B₀ ⧸ TauCeti.LieAlgebra.nilradical ℂ B₀) = 1 := by
     let N := TauCeti.LieAlgebra.nilradical ℂ B₀
@@ -931,7 +931,7 @@ theorem sl2_borelSubalgebra_witness :
     hrankCan⟩
 
 /-- **Witness 4 (`sl (Fin 2) ℂ` non-Borel parabolic and single-representation sharpness)**:
-on `sl (Fin 2) ℂ`, `P := ⊤` is parabolic and not Borel, so `def2_1_charPoly P P BP` fails to
+on `sl (Fin 2) ℂ`, `P := ⊤` is parabolic and not Borel, so `charPoly P P BP` fails to
 split linearly (`Theorem 6.4`), while the `1`-dimensional trivial `P`-representation `ℂ` splits
 linearly. -/
 theorem sl2_top_parabolic_nonBorel_witness :
@@ -939,10 +939,10 @@ theorem sl2_top_parabolic_nonBorel_witness :
     let P : LieSubalgebra ℂ (sl (Fin 2) ℂ) := ⊤
     let BP := Module.finBasis ℂ P
     P.IsParabolicSubalgebra ℂ ∧ ¬ P.IsBorelSubalgebra ℂ ∧
-      ¬ MvPolynomial.SplitsLinear (def2_1_charPoly P P BP) ∧
+      ¬ MvPolynomial.SplitsLinear (charPoly P P BP) ∧
       (∀ [LieRingModule P ℂ] [LieModule ℂ P ℂ] [LieModule.IsTrivial P ℂ],
-        def2_1_charPoly P ℂ BP = MvPolynomial.X none ∧
-          MvPolynomial.SplitsLinear (def2_1_charPoly P ℂ BP)) ∧
+        charPoly P ℂ BP = MvPolynomial.X none ∧
+          MvPolynomial.SplitsLinear (charPoly P ℂ BP)) ∧
       ∃ (_ : LieRingModule P ℂ) (_ : LieModule ℂ P ℂ),
         LieModule.IsTrivial P ℂ := by
   let _ : LieAlgebra.IsSimple ℂ (sl (Fin 2) ℂ) := sl2_isSimple
@@ -957,13 +957,13 @@ theorem sl2_top_parabolic_nonBorel_witness :
     have hsolvL : LieAlgebra.IsSolvable (sl (Fin 2) ℂ) :=
       (LieAlgebra.solvable_iff_equiv_solvable LieSubalgebra.topEquiv (R := ℂ)).mp hB.isSolvable
     exact not_isSolvable_of_isSimple hsolvL
-  have hNotAdj : ¬ MvPolynomial.SplitsLinear (def2_1_charPoly P P BP) := by
+  have hNotAdj : ¬ MvPolynomial.SplitsLinear (charPoly P P BP) := by
     rwa [← thm6_4_isBorelSubalgebra_iff_splitsLinear_adjoint hPara BP]
   have hAllTriv : ∀ [LieRingModule P ℂ] [LieModule ℂ P ℂ] [LieModule.IsTrivial P ℂ],
-      def2_1_charPoly P ℂ BP = MvPolynomial.X none ∧
-        MvPolynomial.SplitsLinear (def2_1_charPoly P ℂ BP) := by
+      charPoly P ℂ BP = MvPolynomial.X none ∧
+        MvPolynomial.SplitsLinear (charPoly P ℂ BP) := by
     intro _ _ _
-    have htriv : def2_1_charPoly P ℂ BP = MvPolynomial.X none := by
+    have htriv : charPoly P ℂ BP = MvPolynomial.X none := by
       rw [def2_1_charPoly_def, LieModule.charPoly_of_isTrivial BP, Module.finrank_self, pow_one]
     exact ⟨htriv, htriv ▸ MvPolynomial.splitsLinear_X none⟩
   exact ⟨hPara, hNotBorel, hNotAdj, hAllTriv, exists_isTrivial_complex P⟩

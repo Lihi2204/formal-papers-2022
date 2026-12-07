@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack Noonan, Anatoly Zhigljavsky,
    "Improving exploration strategies in large dimensions and rate of convergence of global
-   random search algorithms", arXiv:2208.11542 (v1), https://arxiv.org/abs/2208.11542. Original
+   random search algorithms", arXiv:2208.11542 (v2), https://arxiv.org/abs/2208.11542. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 This module formalizes Section 2.3 and Section 3.1 of Noonan and Zhigljavsky, *Improving
 exploration strategies in large dimensions and rate of convergence of global random search
-algorithms*, `arXiv:2208.11542v1`, under standard Lean axioms.
+algorithms*, `arXiv:2208.11542v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ algorithms*, `arXiv:2208.11542v1`, under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`):
+Corresponds to `global_random_search.tex` (`arXiv:2208.11542v2`):
 * Section 2.3 (`\label{eq:tends_to_zero}`, `\label{eq:n_g}`, `\label{eq:ball}`,
   `\label{eq:n_gAS}`, lines 470–598): PRS Bernoulli hit complexity, boundary volume loss, and
   adaptive GRS worst-case sample complexity.

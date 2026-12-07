@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfredo Braunstein, Louise Budzynski,
    Stefano Crotti, Federico Ricci-Tersenghi, "The closest vector problem and the
-   zero-temperature p-spin landscape for lossy compression", arXiv:2207.00504 (v1),
+   zero-temperature p-spin landscape for lossy compression", arXiv:2207.00504 (v2),
    https://arxiv.org/abs/2207.00504, DOI: https://doi.org/10.1103/PhysRevE.106.054101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes finite-temperature Belief Propagation (BP), the Bethe free energy, average
 BP internal energy, and exactness of BP fixed points, single-site marginals, and the Bethe free
-energy on acyclic / tree Tanner graphs (`arXiv:2207.00504v1`, Section II.C) under standard Lean
+energy on acyclic / tree Tanner graphs (`arXiv:2207.00504v2`, Section II.C) under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`). See `MaxSumLimit`, `BetheEnergy`, and
 `BetheEnergyExactness` for the `β → ∞` zero-temperature Max-Sum limit and Bethe minimal energy.
 

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2212.09021v2 — *Landau-Bloch type theorem for elliptic and $K$-quasiregular harmonic mappings*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Vasudevarao Allu and Rohit Kumar, *Landau-Bloch type theorem for elliptic and $K$-quasiregular harmonic mappings* ([arXiv:2212.09021v2](https://arxiv.org/abs/2212.09021), published in *J. Math. Anal. Appl.* **535** (2024), 128215)
 - **Source**: `main.tex` (`arXiv:2212.09021v2`)
 - **Lean modules**: `Papers/arxiv_2212_09021/CoefficientBounds.lean`, `Papers/arxiv_2212_09021/LandauRadii.lean`, and `Papers/arxiv_2212_09021/LandauBloch.lean` (`Papers.arxiv_2212_09021.*`)

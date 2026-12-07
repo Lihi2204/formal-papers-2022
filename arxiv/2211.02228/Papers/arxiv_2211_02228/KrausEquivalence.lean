@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Quanyan Zhu, "Quantum
    Man-in-the-middle Attacks: a Game-theoretic Approach with Applications to Radars",
-   arXiv:2211.02228 (v1), https://arxiv.org/abs/2211.02228. Original paper copyright (c) 2022
+   arXiv:2211.02228 (v2), https://arxiv.org/abs/2211.02228. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2211_02228.Defs
 This module formalizes the equivalence between the attacker's Kraus operator-sum strategies and
 pairs of distorted quantum density matrices in Section 2.1 and Appendix 5.1 of Yinan Hu and
 Quanyan Zhu, *Quantum Man-in-the-middle Attacks: a Game-theoretic Approach with Applications to
-Radars* (`arXiv:2211.02228v1`), proved under standard Lean axioms over any `RCLike` scalar field
+Radars* (`arXiv:2211.02228v2`), proved under standard Lean axioms over any `RCLike` scalar field
 `𝕜` (`ℝ` or `ℂ`) and finite orthonormal basis index type `n`:
 
 1. **Trace-preserving Kraus maps send density matrices to density matrices**: for any finite
@@ -41,35 +41,34 @@ Radars* (`arXiv:2211.02228v1`), proved under standard Lean axioms over any `RCLi
 
 ## Main declarations
 
-- `Papers.«arxiv-2211.02228».trace_krausChannel_of_isKrausFamily`,
-  `Papers.«arxiv-2211.02228».isHermitian_krausChannel`,
-  `Papers.«arxiv-2211.02228».posSemidef_krausChannel`,
-  `Papers.«arxiv-2211.02228».isDensityMatrix_krausChannel_of_isKrausFamily`
-- `Papers.«arxiv-2211.02228».replacementKrausFamily`,
-  `Papers.«arxiv-2211.02228».isKrausFamily_replacementKrausFamily`,
-  `Papers.«arxiv-2211.02228».krausChannel_replacementKrausFamily_eq`,
-  `Papers.«arxiv-2211.02228».krausChannel_replacementKrausFamily_of_isDensityMatrix`,
-  `Papers.«arxiv-2211.02228».exists_isKrausFamily_krausChannel_eq`
-- `Papers.«arxiv-2211.02228».exists_isAttackerKrausPair_eq`,
-  `Papers.«arxiv-2211.02228».exists_isAttackerKrausPair_spectralDensity`,
-  `Papers.«arxiv-2211.02228».attackerActionImage_eq_densityPairs`,
-  `Papers.«arxiv-2211.02228».image_attackerCostEReal_krausPair_eq`
-- `Papers.«arxiv-2211.02228».isUnitalKrausFamily_iff_isKrausFamily_of_isHermitian`,
-  `Papers.«arxiv-2211.02228».exists_unitalKrausFamily_not_isDensityMatrix`,
-  `Papers.«arxiv-2211.02228».exists_unitalKrausFamily_no_solution`,
-  `Papers.«arxiv-2211.02228».exists_hermitian_kraus_no_solution`
+- `Papers.arxiv_2211_02228.trace_krausChannel_of_isKrausFamily`,
+  `Papers.arxiv_2211_02228.isHermitian_krausChannel`,
+  `Papers.arxiv_2211_02228.posSemidef_krausChannel`,
+  `Papers.arxiv_2211_02228.isDensityMatrix_krausChannel_of_isKrausFamily`
+- `Papers.arxiv_2211_02228.replacementKrausFamily`,
+  `Papers.arxiv_2211_02228.isKrausFamily_replacementKrausFamily`,
+  `Papers.arxiv_2211_02228.krausChannel_replacementKrausFamily_eq`,
+  `Papers.arxiv_2211_02228.krausChannel_replacementKrausFamily_of_isDensityMatrix`,
+  `Papers.arxiv_2211_02228.exists_isKrausFamily_krausChannel_eq`
+- `Papers.arxiv_2211_02228.exists_isAttackerKrausPair_eq`,
+  `Papers.arxiv_2211_02228.exists_isAttackerKrausPair_spectralDensity`,
+  `Papers.arxiv_2211_02228.attackerActionImage_eq_densityPairs`,
+  `Papers.arxiv_2211_02228.image_attackerCostEReal_krausPair_eq`
+- `Papers.arxiv_2211_02228.isUnitalKrausFamily_iff_isKrausFamily_of_isHermitian`,
+  `Papers.arxiv_2211_02228.exists_unitalKrausFamily_not_isDensityMatrix`,
+  `Papers.arxiv_2211_02228.exists_unitalKrausFamily_no_solution`,
+  `Papers.arxiv_2211_02228.exists_hermitian_kraus_no_solution`
 
 ## Source correspondence
 
 - `MAIN_ICASSP_PAPER.tex`, Section 2.1 and Appendix 5.1:
-  - Equation `\label{rho1_to_rho1prime}` (lines 449–504, Claim 2):
+  - Claim 2 and Eq. (18) (lines 449–504):
     `trace_krausChannel_of_isKrausFamily`, `isHermitian_krausChannel`, `posSemidef_krausChannel`,
     `isDensityMatrix_krausChannel_of_isKrausFamily`.
-  - Equation `\label{rho1_prime}` (lines 413–446, Claim 1):
+  - Claim 1 and Eq. (14) (lines 413–446):
     `replacementKrausFamily`, `isKrausFamily_replacementKrausFamily`,
     `krausChannel_replacementKrausFamily_eq`, `exists_isKrausFamily_krausChannel_eq`.
-  - Lemma `\label{lemma:equiv_attacker_action}` / `\label{lemma:existence_density_op}`
-    (lines 253–257 and 505–506): `exists_isAttackerKrausPair_eq`,
+  - Lemma 1 (lines 253–257 and 505–506): `exists_isAttackerKrausPair_eq`,
     `exists_isAttackerKrausPair_spectralDensity`, `attackerActionImage_eq_densityPairs`,
     `image_attackerCostEReal_krausPair_eq`.
 -/

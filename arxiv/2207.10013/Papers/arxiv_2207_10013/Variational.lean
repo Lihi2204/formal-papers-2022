@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Tallman, Mike West, "On Entropic
-   Tilting and Predictive Conditioning", arXiv:2207.10013 (v1),
+   Tilting and Predictive Conditioning", arXiv:2207.10013 (v2),
    https://arxiv.org/abs/2207.10013. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,21 +20,26 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 # Variational Proofs of Entropic Tilting
 
 This module formalizes Section 2.1–2.4 (`ET.tex` lines 188–261) of Tallman and West, *On Entropic
-Tilting and Predictive Conditioning* (`arXiv:2207.10013v1`), on canonical `Mathlib`, `TauCeti`,
+Tilting and Predictive Conditioning* (`arXiv:2207.10013v2`), on canonical `Mathlib`, `TauCeti`,
 and `PaperLib` carriers:
 
 1. **Discrete Lagrange multipliers and positive-definite Hessian (§2.1)**: first and second
    partial derivatives of `discreteLagrangian`, diagonal positive-definite Hessian
    `Matrix.diagonal (fun i ↦ (f i)⁻¹)`, stationary-point characterization, strict global
    optimality via `klFun`, and equivalence with appending a normalization coordinate (`s₀ = 1`).
-2. **Partition discretization (§2.2)**: piecewise-constant score on a finite measurable
-   partition reduces `scoreTiltedMeasure` and `klDiv` to discrete tilting and `discreteKLDiv`.
+2. **Partition discretization and mesh-refinement limit (§2.2)**: piecewise-constant score on a
+   finite measurable partition reduces `scoreTiltedMeasure` and `klDiv` to discrete tilting
+   and `discreteKLDiv`, and under partition refinement as $n \to \infty$, discrete tilted sums,
+   normalizing constants, expected scores, setwise probabilities, and KL divergences converge to
+   their continuous limits.
 3. **First-principles functional calculus / Gâteaux variations (§2.3)**: first and second
    variations of expected score (including Dirac point-mass perturbations), negative entropy,
-   and the Lagrangian under dominated differentiation, yielding strict convexity and stationarity.
+   and the Lagrangian on general measures $\mu$ and positive densities $f > 0$ (including
+   vanishing-tail densities on $\mathbb{R}$) under relative perturbation bounds $|h| \le M f$.
 4. **Euler–Lagrange functional derivative (§2.4)**: general functional derivative for
-   `a(f) = ∫ y, H y (f y) ∂μ` specialized to the entropic tilting integrand, together with
-   its pointwise stationarity characterization `etEulerLagrange_stationary_iff`.
+   `a(f) = ∫ y, H y (f y) ∂μ` specialized to the entropic tilting integrand on general measures
+   $\mu$ and positive densities $f > 0$, together with its pointwise stationarity characterization
+   `etEulerLagrange_stationary_iff`.
 
 ## Source correspondence
 
@@ -117,21 +122,21 @@ private lemma discreteLagrangian_update_eq [DecidableEq α] (p : α → ℝ)
       t * Real.log (t / p i) - t * ⟪τ, score i⟫_ℝ +
         ((∑ k ∈ Finset.univ.erase i, f k * Real.log (f k / p k)) +
           ⟪τ, s - ∑ k ∈ Finset.univ.erase i, f k • score k⟫_ℝ) := by
-  rw [discreteLagrangian_eq_sum]
-  have hsum1 : ∑ k, Function.update f i t k * Real.log (Function.update f i t k / p k) =
-      t * Real.log (t / p i) + ∑ k ∈ Finset.univ.erase i, f k * Real.log (f k / p k) := by
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self]
-    congr 1
-    refine Finset.sum_congr rfl fun k hk ↦ ?_
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
-  have hsum2 : ∑ k, Function.update f i t k • score k =
-      t • score i + ∑ k ∈ Finset.univ.erase i, f k • score k := by
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self]
-    congr 1
-    refine Finset.sum_congr rfl fun k hk ↦ ?_
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
-  rw [hsum1, hsum2]
-  simp only [sub_add_eq_sub_sub, inner_sub_right, real_inner_smul_right]
+  rw [discreteLagrangian_eq_sum,
+    ← Finset.add_sum_erase Finset.univ
+      (fun k ↦ Function.update f i t k * Real.log (Function.update f i t k / p k))
+      (Finset.mem_univ i),
+    ← Finset.add_sum_erase Finset.univ
+      (fun k ↦ Function.update f i t k • score k) (Finset.mem_univ i),
+    Function.update_self]
+  have hs1 : ∑ k ∈ Finset.univ.erase i,
+      Function.update f i t k * Real.log (Function.update f i t k / p k) =
+      ∑ k ∈ Finset.univ.erase i, f k * Real.log (f k / p k) :=
+    Finset.sum_congr rfl fun k hk ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+  have hs2 : ∑ k ∈ Finset.univ.erase i, Function.update f i t k • score k =
+      ∑ k ∈ Finset.univ.erase i, f k • score k :=
+    Finset.sum_congr rfl fun k hk ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+  rw [hs1, hs2, inner_sub_right, inner_add_right, inner_sub_right, real_inner_smul_right]
   ring
 
 /-- First partial derivative of `discreteLagrangian` with respect to coordinate `f i`
@@ -210,8 +215,7 @@ lemma discreteLagrangianHessian_def [DecidableEq α] (p : α → ℝ)
     (τ : EuclideanSpace ℝ ι) :
     discreteLagrangianHessian p score s f τ = fun i k ↦ deriv (fun t ↦ deriv (fun u ↦
       discreteLagrangian p score s (Function.update (Function.update f k t) i u) τ)
-        (Function.update f k t i)) (f k) :=
-  rfl
+        (Function.update f k t i)) (f k) := by rfl
 
 /-- The Hessian of `discreteLagrangian` equals `Matrix.diagonal (fun i ↦ (f i)⁻¹)`. -/
 theorem discreteLagrangianHessian_eq_diagonal [DecidableEq α] {p : α → ℝ}
@@ -242,21 +246,14 @@ theorem posDef_discreteLagrangianHessian [DecidableEq α] {p : α → ℝ}
     (τ : EuclideanSpace ℝ ι) (hp : ∀ i, 0 < p i) (hf : ∀ i, 0 < f i) :
     (discreteLagrangianHessian p score s f τ).PosDef := by
   rw [discreteLagrangianHessian_eq_diagonal score s τ hp hf, Matrix.posDef_iff_dotProduct_mulVec]
-  refine ⟨?_, fun x hx ↦ ?_⟩
-  · ext i j
-    simp only [Matrix.conjTranspose_apply, Matrix.diagonal_apply, star_trivial]
-    by_cases hij : i = j
-    · subst hij; simp
-    · simp [hij, Ne.symm hij]
-  · simp only [dotProduct, Matrix.mulVec_diagonal, star_trivial]
-    obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 hx
-    refine Finset.sum_pos' (fun i _ ↦ ?_) ⟨i₀, Finset.mem_univ i₀, ?_⟩
-    · have : x i * ((f i)⁻¹ * x i) = (f i)⁻¹ * (x i) ^ 2 := by ring
-      rw [this]
-      exact mul_nonneg (inv_nonneg.2 (hf i).le) (sq_nonneg _)
-    · have : x i₀ * ((f i₀)⁻¹ * x i₀) = (f i₀)⁻¹ * (x i₀) ^ 2 := by ring
-      rw [this]
-      exact mul_pos (inv_pos.2 (hf i₀)) (sq_pos_of_ne_zero hi₀)
+  refine ⟨by ext i j; by_cases hij : i = j <;> simp [hij, Ne.symm], fun x hx ↦ ?_⟩
+  simp only [dotProduct, Matrix.mulVec_diagonal, star_trivial]
+  obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 hx
+  refine Finset.sum_pos' (fun i _ ↦ ?_) ⟨i₀, Finset.mem_univ i₀, ?_⟩
+  · rw [show x i * ((f i)⁻¹ * x i) = (f i)⁻¹ * (x i) ^ 2 by ring]
+    exact mul_nonneg (inv_nonneg.2 (hf i).le) (sq_nonneg _)
+  · rw [show x i₀ * ((f i₀)⁻¹ * x i₀) = (f i₀)⁻¹ * (x i₀) ^ 2 by ring]
+    exact mul_pos (inv_pos.2 (hf i₀)) (sq_pos_of_ne_zero hi₀)
 
 omit [Fintype α] in
 /-- Stationarity of `discreteLagrangian` (`ET.tex` §2.1, lines 197–200):
@@ -287,52 +284,43 @@ $R(\mathbf{f}, \boldsymbol{\tau}) = R(\mathbf{f}^*, \boldsymbol{\tau}) +
 \sum_i f^*_i \, \mathrm{klFun}(f_i / f^*_i) \ge R(\mathbf{f}^*, \boldsymbol{\tau})$. -/
 theorem discreteLagrangian_eq_stationary_add_klFun {p : α → ℝ}
     (score : α → EuclideanSpace ℝ ι) (s : EuclideanSpace ℝ ι) (f : α → ℝ)
-    (τ : EuclideanSpace ℝ ι) (hp : ∀ i, 0 < p i) :
+    (τ : EuclideanSpace ℝ ι) (hp : ∀ i, 0 < p i) (hf : ∀ i, 0 ≤ f i) :
     let fStar : α → ℝ := fun i ↦ p i * Real.exp (⟪τ, score i⟫_ℝ - 1)
     discreteLagrangian p score s f τ =
       discreteLagrangian p score s fStar τ + ∑ i, fStar i * klFun (f i / fStar i) := by
   intro fStar
   rw [discreteLagrangian_eq_sum, discreteLagrangian_eq_sum]
   have hstat : ∀ i, Real.log (fStar i / p i) - ⟪τ, score i⟫_ℝ = -1 := fun i ↦ by
-    have hdiv : fStar i / p i = Real.exp (⟪τ, score i⟫_ℝ - 1) :=
-      mul_div_cancel_left₀ _ (hp i).ne'
-    rw [hdiv, Real.log_exp]
-    ring
+    rw [show fStar i / p i = Real.exp (⟪τ, score i⟫_ℝ - 1) from
+      mul_div_cancel_left₀ _ (hp i).ne', Real.log_exp]; ring
   have hterm : ∀ i, f i * Real.log (f i / p i) - f i * ⟪τ, score i⟫_ℝ =
       (fStar i * Real.log (fStar i / p i) - fStar i * ⟪τ, score i⟫_ℝ) +
         fStar i * klFun (f i / fStar i) := fun i ↦ by
     have hfStar_pos : 0 < fStar i := mul_pos (hp i) (Real.exp_pos _)
-    have hfStar_ne : fStar i ≠ 0 := hfStar_pos.ne'
-    have hpi_ne : p i ≠ 0 := (hp i).ne'
+    have hfStar_ne := hfStar_pos.ne'
     rw [klFun_apply]
     by_cases hfi : f i = 0
     · simp only [hfi, zero_mul, zero_div, Real.log_zero, sub_zero]
-      have hs := hstat i
-      nlinarith
-    · have hlog_split : Real.log (f i / p i) =
+      have hs := hstat i; nlinarith
+    · have hfi_pos : 0 < f i := lt_of_le_of_ne (hf i) (Ne.symm hfi)
+      have hlog_split : Real.log (f i / p i) =
           Real.log (f i / fStar i) + Real.log (fStar i / p i) := by
-        rw [← Real.log_mul (div_ne_zero hfi hfStar_ne) (div_ne_zero hfStar_ne hpi_ne),
+        rw [← Real.log_mul (div_pos hfi_pos hfStar_pos).ne' (div_pos hfStar_pos (hp i)).ne',
           div_mul_div_cancel₀ hfStar_ne]
       have hmul : fStar i * (f i / fStar i) = f i := mul_div_cancel₀ _ hfStar_ne
       have h1 : fStar i * (f i / fStar i * Real.log (f i / fStar i)) =
           f i * Real.log (f i / fStar i) := by rw [← mul_assoc, hmul]
       have hfs1 : f i * Real.log (fStar i / p i) - f i * ⟪τ, score i⟫_ℝ = -f i := by
-        calc f i * Real.log (fStar i / p i) - f i * ⟪τ, score i⟫_ℝ
-            = f i * (Real.log (fStar i / p i) - ⟪τ, score i⟫_ℝ) := by ring
-          _ = -f i := by rw [hstat i]; ring
+        rw [← mul_sub, hstat i]; ring
       have hfs2 : fStar i * Real.log (fStar i / p i) - fStar i * ⟪τ, score i⟫_ℝ = -fStar i := by
-        calc fStar i * Real.log (fStar i / p i) - fStar i * ⟪τ, score i⟫_ℝ
-            = fStar i * (Real.log (fStar i / p i) - ⟪τ, score i⟫_ℝ) := by ring
-          _ = -fStar i := by rw [hstat i]; ring
-      rw [hlog_split, mul_add, mul_sub, mul_add, mul_one, h1, hmul]
-      linarith
+        rw [← mul_sub, hstat i]; ring
+      rw [hlog_split, mul_add, mul_sub, mul_add, mul_one, h1, hmul]; linarith
   have hinner : ∀ g : α → ℝ, ⟪τ, s - ∑ i, g i • score i⟫_ℝ =
       ⟪τ, s⟫_ℝ - ∑ i, g i * ⟪τ, score i⟫_ℝ := fun g ↦ by
     rw [inner_sub_right, inner_sum]; simp [real_inner_smul_right]
   rw [hinner f, hinner fStar]
   have hsum := Finset.sum_congr rfl fun i (_ : i ∈ Finset.univ) ↦ hterm i
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib] at hsum ⊢
-  linarith
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib] at hsum ⊢; linarith
 
 /-- Nonnegativity of the gap $R(\mathbf{f}, \boldsymbol{\tau}) -
 R(\mathbf{f}^*, \boldsymbol{\tau}) \ge 0$ for every nonnegative $\mathbf{f}$. -/
@@ -341,10 +329,9 @@ theorem discreteLagrangian_ge_stationary {p : α → ℝ} (score : α → Euclid
     (hp : ∀ i, 0 < p i) (hf : ∀ i, 0 ≤ f i) :
     discreteLagrangian p score s (fun i ↦ p i * Real.exp (⟪τ, score i⟫_ℝ - 1)) τ ≤
       discreteLagrangian p score s f τ := by
-  rw [discreteLagrangian_eq_stationary_add_klFun score s f τ hp]
+  rw [discreteLagrangian_eq_stationary_add_klFun score s f τ hp hf]
   refine le_add_of_nonneg_right (Finset.sum_nonneg fun i _ ↦ ?_)
-  have hfStar_pos : 0 < p i * Real.exp (⟪τ, score i⟫_ℝ - 1) :=
-    mul_pos (hp i) (Real.exp_pos _)
+  have hfStar_pos : 0 < p i * Real.exp (⟪τ, score i⟫_ℝ - 1) := mul_pos (hp i) (Real.exp_pos _)
   exact mul_nonneg hfStar_pos.le (klFun_nonneg (div_nonneg (hf i) hfStar_pos.le))
 
 /-- Normalized discrete entropic tilting density
@@ -374,8 +361,7 @@ lemma discreteTiltedDensity_apply (p : α → ℝ) (score : α → EuclideanSpac
 theorem discreteTiltedDensity_pos {p : α → ℝ} (score : α → EuclideanSpace ℝ ι)
     (τ : EuclideanSpace ℝ ι) (hp : ∀ i, 0 < p i) (i : α) :
     0 < discreteTiltedDensity p score τ i := by
-  rw [discreteTiltedDensity_apply]
-  have hne : Nonempty α := ⟨i⟩
+  have : Nonempty α := ⟨i⟩
   have hZ : 0 < ∑ l, p l * Real.exp ⟪τ, score l⟫_ℝ :=
     Finset.sum_pos (fun l _ ↦ mul_pos (hp l) (Real.exp_pos _)) Finset.univ_nonempty
   exact mul_pos (inv_pos.2 hZ) (mul_pos (hp i) (Real.exp_pos _))
@@ -385,9 +371,8 @@ theorem sum_discreteTiltedDensity_eq_one [Nonempty α] {p : α → ℝ}
     (score : α → EuclideanSpace ℝ ι) (τ : EuclideanSpace ℝ ι) (hp : ∀ i, 0 < p i) :
     ∑ i, discreteTiltedDensity p score τ i = 1 := by
   simp_rw [discreteTiltedDensity_apply, ← Finset.mul_sum]
-  have hZ : 0 < ∑ l, p l * Real.exp ⟪τ, score l⟫_ℝ :=
-    Finset.sum_pos (fun l _ ↦ mul_pos (hp l) (Real.exp_pos _)) Finset.univ_nonempty
-  exact inv_mul_cancel₀ hZ.ne'
+  exact inv_mul_cancel₀ (Finset.sum_pos (fun l _ ↦ mul_pos (hp l) (Real.exp_pos _))
+    Finset.univ_nonempty).ne'
 
 /-- Discrete Pythagorean decomposition for `discreteTiltedDensity`: for any probability vector `f`
 with the same expected score $\sum_i f_i \mathbf{s}(\mathbf{y}_i) = \sum_i f^*_i
@@ -407,21 +392,16 @@ theorem discreteKLDiv_eq_discreteKLDiv_tilted_add [Nonempty α] {p : α → ℝ}
   have hfStar_sum : ∑ i, fStar i = 1 := sum_discreteTiltedDensity_eq_one score τ hp
   have hlog_ratio : ∀ i, Real.log (fStar i / p i) = ⟪τ, score i⟫_ℝ - Real.log Z := fun i ↦ by
     have hdiv : fStar i / p i = Z⁻¹ * Real.exp ⟪τ, score i⟫_ℝ := by
-      dsimp only [fStar, Z]
-      rw [discreteTiltedDensity_apply]
-      have hZ_ne : ∑ l, p l * Real.exp ⟪τ, score l⟫_ℝ ≠ 0 := hZ_pos.ne'
-      field_simp [(hp i).ne', hZ_ne]
+      dsimp only [fStar, Z]; rw [discreteTiltedDensity_apply]; field_simp [(hp i).ne', hZ_pos.ne']
     rw [hdiv, Real.log_mul (inv_ne_zero hZ_pos.ne') (Real.exp_pos _).ne',
-      Real.log_inv, Real.log_exp]
-    ring
+      Real.log_inv, Real.log_exp]; ring
   rw [discreteKLDiv_eq_sum, discreteKLDiv_eq_sum, discreteKLDiv_eq_sum]
   have hsplit : ∑ i, f i * Real.log (f i / p i) =
       ∑ i, f i * Real.log (f i / fStar i) + ∑ i, f i * Real.log (fStar i / p i) := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun i _ ↦ ?_
     by_cases hfi : f i = 0
     · simp [hfi]
-    · have hfStar_ne : fStar i ≠ 0 := (discreteTiltedDensity_pos score τ hp i).ne'
+    · have hfStar_ne := (discreteTiltedDensity_pos score τ hp i).ne'
       rw [← mul_add, ← Real.log_mul (div_ne_zero hfi hfStar_ne) (div_ne_zero hfStar_ne (hp i).ne'),
         div_mul_div_cancel₀ hfStar_ne]
   have hcross : ∑ i, f i * Real.log (fStar i / p i) =
@@ -453,25 +433,21 @@ theorem discreteKLDiv_minimizer_eq_tilted [Nonempty α] {p : α → ℝ}
     discreteKLDiv_nonneg hf_nn (fun i ↦ (hfStar_pos i).le) hf_sum hfStar_sum
       fun i h0 ↦ absurd h0 (hfStar_pos i).ne'
   refine ⟨by linarith, ⟨fun heq ↦ ?_, fun h ↦ by rw [h]⟩⟩
-  have hzero : discreteKLDiv f fStar = 0 := by linarith
   have hklfun_sum : ∑ i, fStar i * klFun (f i / fStar i) = 0 := by
     have hrew : ∑ i, fStar i * klFun (f i / fStar i) = discreteKLDiv f fStar := by
       simp_rw [klFun_apply, mul_sub, mul_add, mul_one, ← mul_assoc,
         mul_div_cancel₀ _ (hfStar_pos _).ne']
       simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, hfStar_sum, hf_sum]
-      rw [discreteKLDiv_eq_sum]
-      ring
+      rw [discreteKLDiv_eq_sum]; ring
     linarith
   have hnonneg : ∀ i ∈ Finset.univ, 0 ≤ fStar i * klFun (f i / fStar i) := fun i _ ↦
     mul_nonneg (hfStar_pos i).le (klFun_nonneg (div_nonneg (hf_nn i) (hfStar_pos i).le))
   rw [Finset.sum_eq_zero_iff_of_nonneg hnonneg] at hklfun_sum
   ext i
-  have hi := hklfun_sum i (Finset.mem_univ i)
-  rw [mul_eq_zero] at hi
-  have hkl0 : klFun (f i / fStar i) = 0 := hi.resolve_left (hfStar_pos i).ne'
-  rw [klFun_eq_zero_iff (div_nonneg (hf_nn i) (hfStar_pos i).le),
+  have hkl0 : klFun (f i / fStar i) = 0 :=
+    (mul_eq_zero.1 (hklfun_sum i (Finset.mem_univ i))).resolve_left (hfStar_pos i).ne'
+  rwa [klFun_eq_zero_iff (div_nonneg (hf_nn i) (hfStar_pos i).le),
     div_eq_one_iff_eq (hfStar_pos i).ne'] at hkl0
-  exact hkl0
 
 /-- Appending the normalization score coordinate $s_0(\mathbf{y}_i) = 1$ with target $s_0 = 1$
 and multiplier $\tau_0$ (`ET.tex` §2.1, line 205) augments the Lagrangian by
@@ -508,24 +484,13 @@ private lemma measurable_of_partition {E : Type*} [MeasurableSpace E] {n : ℕ}
   classical
   intro U _
   have heq : score ⁻¹' U = ⋃ i : Fin n, if sVal i ∈ U then A i else ∅ := by
-    ext y
-    simp only [Set.mem_preimage, Set.mem_iUnion]
-    constructor
-    · intro hy
-      have hyu : y ∈ ⋃ i, A i := hAu.symm ▸ Set.mem_univ y
-      obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hyu
-      refine ⟨i, ?_⟩
-      rw [hscore i y hi] at hy
-      simp [hy, hi]
-    · rintro ⟨i, hi⟩
-      split_ifs at hi with hsU
-      · rwa [hscore i y hi]
-      · exact False.elim hi
+    ext y; simp only [Set.mem_preimage, Set.mem_iUnion]
+    refine ⟨fun hy ↦ ?_, fun ⟨i, hi⟩ ↦ by
+      split_ifs at hi with hsU <;> [rwa [hscore i y hi]; exact False.elim hi]⟩
+    obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hAu.symm ▸ Set.mem_univ y)
+    exact ⟨i, by simp [hscore i y hi ▸ hy, hi]⟩
   rw [heq]
-  refine MeasurableSet.iUnion fun i ↦ ?_
-  split_ifs
-  · exact hAm i
-  · exact MeasurableSet.empty
+  exact MeasurableSet.iUnion fun i ↦ by split_ifs; exacts [hAm i, MeasurableSet.empty]
 
 private lemma integrable_exp_inner_of_partition {ι : Type*} [Fintype ι] {p : Measure Ω}
     [IsFiniteMeasure p] {n : ℕ} {A : Fin n → Set Ω} (hAm : ∀ i, MeasurableSet (A i))
@@ -595,65 +560,68 @@ theorem scoreTiltedMeasure_partition_apply {ι : Type*} [Fintype ι] {p : Measur
     integral_exp_inner_partition hAm hAd hAu hscore τ]
   ring
 
-/-- Partition discretization reduces `klDiv (scoreTiltedMeasure p score τ) p` to
-`discreteKLDiv` on `Fin n` (`ET.tex` §2.2, lines 208–211). -/
-theorem klDiv_scoreTiltedMeasure_partition_eq_discreteKLDiv {ι : Type*} [Fintype ι]
-    {p : Measure Ω} [IsProbabilityMeasure p] {n : ℕ} {A : Fin n → Set Ω}
+private lemma integrable_score_of_partition {ι : Type*} [Fintype ι] {p : Measure Ω}
+    [IsProbabilityMeasure p] {n : ℕ} {A : Fin n → Set Ω}
+    (hAm : ∀ i, MeasurableSet (A i)) (hAu : ⋃ i, A i = Set.univ)
+    {score : Ω → EuclideanSpace ℝ ι} {sVal : Fin n → EuclideanSpace ℝ ι}
+    (hscore : ∀ i, ∀ y ∈ A i, score y = sVal i) (τ : EuclideanSpace ℝ ι) :
+    Integrable score (scoreTiltedMeasure p score τ) := by
+  have hτ := integrable_exp_inner_of_partition (p := p) hAm hAu hscore τ
+  have hτ' := (mem_tiltedIntegrableExpSet_iff p score τ).1 hτ
+  have hmeas := measurable_of_partition hAm hAu hscore
+  rw [scoreTiltedMeasure_def, integrable_tilted_iff hτ']
+  let M : ℝ := ∑ i : Fin n, ‖sVal i‖
+  refine (hτ'.mul_const M).mono'
+    (((measurable_exp.comp ((innerSL ℝ τ).continuous.measurable.comp hmeas)).smul
+      hmeas).aestronglyMeasurable) (ae_of_all _ fun y ↦ ?_)
+  rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
+  obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hAu.symm ▸ Set.mem_univ y)
+  have hnorm : ‖score y‖ ≤ M := by
+    rw [hscore i y hi]
+    exact Finset.single_le_sum (fun j _ ↦ norm_nonneg (sVal j)) (Finset.mem_univ i)
+  exact mul_le_mul_of_nonneg_left hnorm (Real.exp_pos _).le
+
+private lemma scoreMean_partition_eq {ι : Type*} [Fintype ι] {p : Measure Ω}
+    [IsProbabilityMeasure p] {n : ℕ} {A : Fin n → Set Ω}
     (hAm : ∀ i, MeasurableSet (A i)) (hAd : Pairwise fun i j ↦ Disjoint (A i) (A j))
     (hAu : ⋃ i, A i = Set.univ) {score : Ω → EuclideanSpace ℝ ι}
     {sVal : Fin n → EuclideanSpace ℝ ι} (hscore : ∀ i, ∀ y ∈ A i, score y = sVal i)
     (τ : EuclideanSpace ℝ ι) :
-    klDiv (scoreTiltedMeasure p score τ) p =
-      ENNReal.ofReal (discreteKLDiv
-        (fun i ↦ (scoreTiltedMeasure p score τ).real (A i))
-        (fun i ↦ p.real (A i))) := by
+    scoreMean p score τ = ∑ l : Fin n, (scoreTiltedMeasure p score τ).real (A l) • sVal l := by
+  have hint := integrable_score_of_partition (p := p) hAm hAu hscore τ
+  rw [scoreMean_def, ← setIntegral_univ, ← hAu,
+    integral_iUnion_fintype hAm hAd (fun l ↦ hint.integrableOn)]
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
+  have hcongr : ∫ y in A l, score y ∂(scoreTiltedMeasure p score τ) =
+      ∫ _ in A l, sVal l ∂(scoreTiltedMeasure p score τ) :=
+    setIntegral_congr_fun (hAm l) fun y hy ↦ hscore l y hy
+  rw [hcongr, setIntegral_const, Measure.real_def]
+
+private lemma discreteKLDiv_partition_eq {ι : Type*} [Fintype ι] {p : Measure Ω}
+    [IsProbabilityMeasure p] {n : ℕ} {A : Fin n → Set Ω}
+    (hAm : ∀ i, MeasurableSet (A i)) (hAd : Pairwise fun i j ↦ Disjoint (A i) (A j))
+    (hAu : ⋃ i, A i = Set.univ) {score : Ω → EuclideanSpace ℝ ι}
+    {sVal : Fin n → EuclideanSpace ℝ ι} (hscore : ∀ i, ∀ y ∈ A i, score y = sVal i)
+    (τ : EuclideanSpace ℝ ι) :
+    discreteKLDiv (fun i ↦ (scoreTiltedMeasure p score τ).real (A i)) (fun i ↦ p.real (A i)) =
+      ⟪τ, scoreMean p score τ⟫_ℝ - scoreCumulant p score τ := by
   have hτ := integrable_exp_inner_of_partition (p := p) hAm hAu hscore τ
-  have hmeas := measurable_of_partition hAm hAu hscore
-  have hint_score : Integrable score (scoreTiltedMeasure p score τ) := by
-    have hτ' := (mem_tiltedIntegrableExpSet_iff p score τ).1 hτ
-    rw [scoreTiltedMeasure_def, integrable_tilted_iff hτ']
-    let M : ℝ := ∑ i : Fin n, ‖sVal i‖
-    refine (hτ'.mul_const M).mono'
-      (((measurable_exp.comp ((innerSL ℝ τ).continuous.measurable.comp hmeas)).smul
-        hmeas).aestronglyMeasurable)
-      (ae_of_all _ fun y ↦ ?_)
-    rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
-    have hyu : y ∈ ⋃ i, A i := hAu.symm ▸ Set.mem_univ y
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hyu
-    have hnorm : ‖score y‖ ≤ M := by
-      rw [hscore i y hi]
-      exact Finset.single_le_sum (fun j _ ↦ norm_nonneg (sVal j)) (Finset.mem_univ i)
-    exact mul_le_mul_of_nonneg_left hnorm (Real.exp_pos _).le
   have _ : IsProbabilityMeasure (scoreTiltedMeasure p score τ) :=
     isProbabilityMeasure_scoreTiltedMeasure hτ
-  rw [klDiv_scoreTiltedMeasure hτ hint_score]
-  congr 1
   set f := scoreTiltedMeasure p score τ
   set Z : ℝ := ∑ l : Fin n, p.real (A l) * Real.exp ⟪τ, sVal l⟫_ℝ
   have hZ_pos : 0 < Z := by
-    have hsum_p := sum_measureReal_partition_eq_one p hAm hAd hAu
-    by_contra hle
-    push Not at hle
-    have hzero : ∀ l ∈ (Finset.univ : Finset (Fin n)),
-        p.real (A l) * Real.exp ⟪τ, sVal l⟫_ℝ = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun l _ ↦
-        mul_nonneg measureReal_nonneg (Real.exp_pos _).le).1
-        (le_antisymm hle (Finset.sum_nonneg fun l _ ↦
-          mul_nonneg measureReal_nonneg (Real.exp_pos _).le))
-    have hp0 : ∀ l : Fin n, p.real (A l) = 0 := fun l ↦
-      (mul_eq_zero.1 (hzero l (Finset.mem_univ l))).resolve_right (Real.exp_pos _).ne'
-    simp [hp0] at hsum_p
+    obtain ⟨l, _, hl⟩ := Finset.exists_ne_zero_of_sum_ne_zero
+      ((sum_measureReal_partition_eq_one p hAm hAd hAu).symm ▸ one_ne_zero)
+    exact lt_of_lt_of_le
+      (mul_pos (lt_of_le_of_ne measureReal_nonneg (Ne.symm hl)) (Real.exp_pos _))
+      (Finset.single_le_sum (fun j _ ↦ mul_nonneg measureReal_nonneg (Real.exp_pos _).le)
+        (Finset.mem_univ l))
   have hf_cell : ∀ i : Fin n, f.real (A i) = Z⁻¹ * p.real (A i) * Real.exp ⟪τ, sVal i⟫_ℝ :=
     fun i ↦ by
       rw [Measure.real, scoreTiltedMeasure_partition_apply hAm hAd hAu hscore τ i,
         ENNReal.toReal_ofReal (by positivity)]
-  have hmean : scoreMean p score τ = ∑ i : Fin n, f.real (A i) • sVal i := by
-    rw [scoreMean_def, ← setIntegral_univ, ← hAu,
-      integral_iUnion_fintype hAm hAd (fun l ↦ hint_score.integrableOn)]
-    refine Finset.sum_congr rfl fun l _ ↦ ?_
-    have hcongr : ∫ y in A l, score y ∂f = ∫ _ in A l, sVal l ∂f :=
-      setIntegral_congr_fun (hAm l) fun y hy ↦ by rw [hscore l y hy]
-    rw [hcongr, setIntegral_const, Measure.real_def]
+  have hmean := scoreMean_partition_eq (p := p) hAm hAd hAu hscore τ
   have hf_sum := sum_measureReal_partition_eq_one f hAm hAd hAu
   rw [discreteKLDiv_eq_sum, scoreCumulant_def,
     integral_exp_inner_partition hAm hAd hAu hscore τ, hmean, inner_sum]
@@ -669,7 +637,219 @@ theorem klDiv_scoreTiltedMeasure_partition_eq_discreteKLDiv {ι : Type*} [Fintyp
         Real.log_inv, Real.log_exp]
       ring
   rw [hsum_terms, Finset.sum_sub_distrib, ← Finset.sum_mul, hf_sum, one_mul]
-  simp [Z, real_inner_smul_right]
+  simp [f, Z, real_inner_smul_right]
+
+/-- Partition discretization reduces `klDiv (scoreTiltedMeasure p score τ) p` to
+`discreteKLDiv` on `Fin n` (`ET.tex` §2.2, lines 208–211). -/
+theorem klDiv_scoreTiltedMeasure_partition_eq_discreteKLDiv {ι : Type*} [Fintype ι]
+    {p : Measure Ω} [IsProbabilityMeasure p] {n : ℕ} {A : Fin n → Set Ω}
+    (hAm : ∀ i, MeasurableSet (A i)) (hAd : Pairwise fun i j ↦ Disjoint (A i) (A j))
+    (hAu : ⋃ i, A i = Set.univ) {score : Ω → EuclideanSpace ℝ ι}
+    {sVal : Fin n → EuclideanSpace ℝ ι} (hscore : ∀ i, ∀ y ∈ A i, score y = sVal i)
+    (τ : EuclideanSpace ℝ ι) :
+    klDiv (scoreTiltedMeasure p score τ) p =
+      ENNReal.ofReal (discreteKLDiv
+        (fun i ↦ (scoreTiltedMeasure p score τ).real (A i))
+        (fun i ↦ p.real (A i))) := by
+  have hτ := integrable_exp_inner_of_partition (p := p) hAm hAu hscore τ
+  have hint := integrable_score_of_partition (p := p) hAm hAu hscore τ
+  rw [klDiv_scoreTiltedMeasure hτ hint, discreteKLDiv_partition_eq hAm hAd hAu hscore τ]
+
+private lemma ae_exp_inner_partition_tendsto {ι : Type*} [Fintype ι] {p : Measure Ω}
+    {N : ℕ → ℕ} {A : (n : ℕ) → Fin (N n) → Set Ω}
+    (hAm : ∀ n i, MeasurableSet (A n i)) (hAu : ∀ n, ⋃ i, A n i = Set.univ)
+    {scoreSeq : ℕ → Ω → EuclideanSpace ℝ ι} {sVal : (n : ℕ) → Fin (N n) → EuclideanSpace ℝ ι}
+    (hscore : ∀ n i, ∀ y ∈ A n i, scoreSeq n y = sVal n i)
+    {score : Ω → EuclideanSpace ℝ ι} (τ : EuclideanSpace ℝ ι)
+    (hlim : ∀ᵐ y ∂p, Tendsto (fun n ↦ scoreSeq n y) atTop (𝓝 (score y))) :
+    (∀ n, AEStronglyMeasurable (fun y ↦ Real.exp ⟪τ, scoreSeq n y⟫_ℝ) p) ∧
+      (∀ᵐ y ∂p, Tendsto (fun n ↦ Real.exp ⟪τ, scoreSeq n y⟫_ℝ) atTop
+        (𝓝 (Real.exp ⟪τ, score y⟫_ℝ))) :=
+  ⟨fun n ↦ (measurable_exp.comp ((innerSL ℝ τ).continuous.measurable.comp
+      (measurable_of_partition (hAm n) (hAu n) (hscore n)))).aestronglyMeasurable,
+    hlim.mono fun _ hy ↦
+      ((Real.continuous_exp.comp (innerSL ℝ τ).continuous).continuousAt.tendsto.comp hy)⟩
+
+private lemma integrable_exp_limit_of_partition {ι : Type*} [Fintype ι] {p : Measure Ω}
+    {N : ℕ → ℕ} {A : (n : ℕ) → Fin (N n) → Set Ω}
+    (hAm : ∀ n i, MeasurableSet (A n i)) (hAu : ∀ n, ⋃ i, A n i = Set.univ)
+    {scoreSeq : ℕ → Ω → EuclideanSpace ℝ ι} {sVal : (n : ℕ) → Fin (N n) → EuclideanSpace ℝ ι}
+    (hscore : ∀ n i, ∀ y ∈ A n i, scoreSeq n y = sVal n i)
+    {score : Ω → EuclideanSpace ℝ ι} (τ : EuclideanSpace ℝ ι)
+    (hlim : ∀ᵐ y ∂p, Tendsto (fun n ↦ scoreSeq n y) atTop (𝓝 (score y)))
+    {B : Ω → ℝ} (hB_int : Integrable B p)
+    (hB_exp : ∀ n, ∀ᵐ y ∂p, Real.exp ⟪τ, scoreSeq n y⟫_ℝ ≤ B y) :
+    τ ∈ tiltedIntegrableExpSet p score := by
+  obtain ⟨hF_meas, hF_lim⟩ := ae_exp_inner_partition_tendsto hAm hAu hscore τ hlim
+  rw [mem_tiltedIntegrableExpSet_iff]
+  refine hB_int.mono' (aestronglyMeasurable_of_tendsto_ae atTop hF_meas hF_lim) ?_
+  filter_upwards [hF_lim, ae_all_iff.2 hB_exp] with y hy_lim hy_bnd
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  exact le_of_tendsto hy_lim (Eventually.of_forall hy_bnd)
+
+/-- Partition-refinement normalizing-sum and cumulant limit (`ET.tex` §2.2, lines 208–211):
+as $n \to \infty$ along a sequence of finite measurable partitions with piecewise-constant
+scores `scoreSeq n` converging $p$-a.e. to `score` under an integrable exponential bound `B`,
+the discrete normalizing sums $\sum_i p(A_{n,i}) \exp\langle \boldsymbol{\tau}, \mathbf{s}_{n,i}
+\rangle$ converge to $\int \exp\langle \boldsymbol{\tau}, \mathbf{s}(y) \rangle \, dp(y)$,
+and `scoreCumulant p (scoreSeq n) τ → scoreCumulant p score τ`. -/
+theorem tendsto_scoreCumulant_partition {ι : Type*} [Fintype ι] {p : Measure Ω}
+    [IsProbabilityMeasure p] {N : ℕ → ℕ} {A : (n : ℕ) → Fin (N n) → Set Ω}
+    (hAm : ∀ n i, MeasurableSet (A n i))
+    (hAd : ∀ n, Pairwise fun i j ↦ Disjoint (A n i) (A n j))
+    (hAu : ∀ n, ⋃ i, A n i = Set.univ)
+    {scoreSeq : ℕ → Ω → EuclideanSpace ℝ ι} {sVal : (n : ℕ) → Fin (N n) → EuclideanSpace ℝ ι}
+    (hscore : ∀ n i, ∀ y ∈ A n i, scoreSeq n y = sVal n i)
+    {score : Ω → EuclideanSpace ℝ ι} (τ : EuclideanSpace ℝ ι)
+    (hlim : ∀ᵐ y ∂p, Tendsto (fun n ↦ scoreSeq n y) atTop (𝓝 (score y)))
+    {B : Ω → ℝ} (hB_int : Integrable B p)
+    (hB_exp : ∀ n, ∀ᵐ y ∂p, Real.exp ⟪τ, scoreSeq n y⟫_ℝ ≤ B y) :
+    Tendsto (fun n ↦ ∑ l : Fin (N n), p.real (A n l) * Real.exp ⟪τ, sVal n l⟫_ℝ)
+        atTop (𝓝 (∫ y, Real.exp ⟪τ, score y⟫_ℝ ∂p)) ∧
+      Tendsto (fun n ↦ scoreCumulant p (scoreSeq n) τ) atTop (𝓝 (scoreCumulant p score τ)) := by
+  obtain ⟨hF_meas, hF_lim⟩ := ae_exp_inner_partition_tendsto hAm hAu hscore τ hlim
+  have hF_bnd : ∀ n, ∀ᵐ y ∂p, ‖Real.exp ⟪τ, scoreSeq n y⟫_ℝ‖ ≤ B y := fun n ↦
+    (hB_exp n).mono fun y hy ↦ by rwa [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  have hZ := tendsto_integral_of_dominated_convergence B hF_meas hB_int hF_bnd hF_lim
+  have hτ := integrable_exp_limit_of_partition hAm hAu hscore τ hlim hB_int hB_exp
+  have hZ_pos : 0 < ∫ y, Real.exp ⟪τ, score y⟫_ℝ ∂p :=
+    integral_exp_pos ((mem_tiltedIntegrableExpSet_iff p score τ).1 hτ)
+  refine ⟨hZ.congr fun n ↦ integral_exp_inner_partition (hAm n) (hAd n) (hAu n) (hscore n) τ, ?_⟩
+  simp only [scoreCumulant_def]
+  exact (Real.continuousAt_log hZ_pos.ne').tendsto.comp hZ
+
+/-- Partition-refinement expectation limit (`ET.tex` §2.2, lines 208–211):
+any discrete expectation with tilted partition weights converges as $n \to \infty$ to the
+continuous expectation under `scoreTiltedMeasure p score τ`. -/
+theorem tendsto_integral_scoreTiltedMeasure_partition {ι : Type*} [Fintype ι]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p : Measure Ω}
+    [IsProbabilityMeasure p] {N : ℕ → ℕ} {A : (n : ℕ) → Fin (N n) → Set Ω}
+    (hAm : ∀ n i, MeasurableSet (A n i))
+    (hAd : ∀ n, Pairwise fun i j ↦ Disjoint (A n i) (A n j))
+    (hAu : ∀ n, ⋃ i, A n i = Set.univ)
+    {scoreSeq : ℕ → Ω → EuclideanSpace ℝ ι} {sVal : (n : ℕ) → Fin (N n) → EuclideanSpace ℝ ι}
+    (hscore : ∀ n i, ∀ y ∈ A n i, scoreSeq n y = sVal n i)
+    {score : Ω → EuclideanSpace ℝ ι} (τ : EuclideanSpace ℝ ι)
+    (hlim : ∀ᵐ y ∂p, Tendsto (fun n ↦ scoreSeq n y) atTop (𝓝 (score y)))
+    {B : Ω → ℝ} (hB_int : Integrable B p)
+    (hB_exp : ∀ n, ∀ᵐ y ∂p, Real.exp ⟪τ, scoreSeq n y⟫_ℝ ≤ B y)
+    {φSeq : ℕ → Ω → E} {φ : Ω → E}
+    (hφ_meas : ∀ n, AEStronglyMeasurable (φSeq n) p)
+    (hφ_lim : ∀ᵐ y ∂p, Tendsto (fun n ↦ φSeq n y) atTop (𝓝 (φ y)))
+    {Bφ : Ω → ℝ} (hBφ_int : Integrable Bφ p)
+    (hBφ_bnd : ∀ n, ∀ᵐ y ∂p, Real.exp ⟪τ, scoreSeq n y⟫_ℝ * ‖φSeq n y‖ ≤ Bφ y) :
+    Tendsto (fun n ↦ ∫ y, φSeq n y ∂(scoreTiltedMeasure p (scoreSeq n) τ))
+      atTop (𝓝 (∫ y, φ y ∂(scoreTiltedMeasure p score τ))) := by
+  have hτ := integrable_exp_limit_of_partition hAm hAu hscore τ hlim hB_int hB_exp
+  have hZ_pos : 0 < ∫ y, Real.exp ⟪τ, score y⟫_ℝ ∂p :=
+    integral_exp_pos ((mem_tiltedIntegrableExpSet_iff p score τ).1 hτ)
+  obtain ⟨hF_meas, hF_lim⟩ := ae_exp_inner_partition_tendsto hAm hAu hscore τ hlim
+  have hZ := (tendsto_scoreCumulant_partition hAm hAd hAu hscore τ hlim hB_int hB_exp).1
+  have hinv := (hZ.congr fun n ↦
+    (integral_exp_inner_partition (hAm n) (hAd n) (hAu n) (hscore n) τ).symm).inv₀ hZ_pos.ne'
+  have hnum_bnd : ∀ n, ∀ᵐ y ∂p, ‖Real.exp ⟪τ, scoreSeq n y⟫_ℝ • φSeq n y‖ ≤ Bφ y := fun n ↦
+    (hBφ_bnd n).mono fun y hy ↦ by rwa [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  have hnum := tendsto_integral_of_dominated_convergence Bφ
+    (fun n ↦ (hF_meas n).smul (hφ_meas n)) hBφ_int hnum_bnd
+    (by filter_upwards [hF_lim, hφ_lim] with y hy1 hy2; exact hy1.smul hy2)
+  have heq : ∀ n, ∫ y, φSeq n y ∂(scoreTiltedMeasure p (scoreSeq n) τ) =
+      (∫ z, Real.exp ⟪τ, scoreSeq n z⟫_ℝ ∂p)⁻¹ •
+        ∫ y, Real.exp ⟪τ, scoreSeq n y⟫_ℝ • φSeq n y ∂p := fun n ↦ by
+    rw [scoreTiltedMeasure_def, integral_tilted, ← integral_smul]
+    congr 1 with y; rw [div_eq_inv_mul, smul_smul, mul_comm]
+  have heq_lim : ∫ y, φ y ∂(scoreTiltedMeasure p score τ) =
+      (∫ z, Real.exp ⟪τ, score z⟫_ℝ ∂p)⁻¹ • ∫ y, Real.exp ⟪τ, score y⟫_ℝ • φ y ∂p := by
+    rw [scoreTiltedMeasure_def, integral_tilted, ← integral_smul]
+    congr 1 with y; rw [div_eq_inv_mul, smul_smul, mul_comm]
+  rw [heq_lim]
+  exact (hinv.smul hnum).congr fun n ↦ (heq n).symm
+
+/-- Partition-refinement limit for the discrete score mean and discrete KL divergence
+(`ET.tex` §2.2, lines 208–211): as $n \to \infty$, the discrete tilted score expectations
+$\sum_i f_{n,i} \mathbf{s}_{n,i}$ converge to $E_{f_\tau}[\mathbf{s}(y)]$ and the discrete
+KL divergences converge to $\mathrm{KL}_{p \mid f_\tau}$. -/
+theorem tendsto_scoreMean_and_discreteKLDiv_partition {ι : Type*} [Fintype ι] {p : Measure Ω}
+    [IsProbabilityMeasure p] {N : ℕ → ℕ} {A : (n : ℕ) → Fin (N n) → Set Ω}
+    (hAm : ∀ n i, MeasurableSet (A n i))
+    (hAd : ∀ n, Pairwise fun i j ↦ Disjoint (A n i) (A n j))
+    (hAu : ∀ n, ⋃ i, A n i = Set.univ)
+    {scoreSeq : ℕ → Ω → EuclideanSpace ℝ ι} {sVal : (n : ℕ) → Fin (N n) → EuclideanSpace ℝ ι}
+    (hscore : ∀ n i, ∀ y ∈ A n i, scoreSeq n y = sVal n i)
+    {score : Ω → EuclideanSpace ℝ ι} (τ : EuclideanSpace ℝ ι)
+    (hlim : ∀ᵐ y ∂p, Tendsto (fun n ↦ scoreSeq n y) atTop (𝓝 (score y)))
+    {B Bmul : Ω → ℝ} (hB_int : Integrable B p) (hBmul_int : Integrable Bmul p)
+    (hB_exp : ∀ n, ∀ᵐ y ∂p, Real.exp ⟪τ, scoreSeq n y⟫_ℝ ≤ B y)
+    (hB_mul : ∀ n, ∀ᵐ y ∂p, Real.exp ⟪τ, scoreSeq n y⟫_ℝ * ‖scoreSeq n y‖ ≤ Bmul y) :
+    Tendsto (fun n ↦ ∑ l : Fin (N n), (scoreTiltedMeasure p (scoreSeq n) τ).real (A n l) • sVal n l)
+        atTop (𝓝 (scoreMean p score τ)) ∧
+      Tendsto (fun n ↦ discreteKLDiv
+          (fun l ↦ (scoreTiltedMeasure p (scoreSeq n) τ).real (A n l))
+          (fun l ↦ p.real (A n l)))
+        atTop (𝓝 (klDiv (scoreTiltedMeasure p score τ) p).toReal) := by
+  have hτ := integrable_exp_limit_of_partition hAm hAu hscore τ hlim hB_int hB_exp
+  have hmeas_seq : ∀ n, AEStronglyMeasurable (scoreSeq n) p := fun n ↦
+    (measurable_of_partition (hAm n) (hAu n) (hscore n)).aestronglyMeasurable
+  have hmean : Tendsto
+      (fun n ↦ ∑ l : Fin (N n), (scoreTiltedMeasure p (scoreSeq n) τ).real (A n l) • sVal n l)
+      atTop (𝓝 (scoreMean p score τ)) := by
+    rw [scoreMean_def]
+    exact (tendsto_integral_scoreTiltedMeasure_partition hAm hAd hAu hscore τ hlim
+      hB_int hB_exp hmeas_seq hlim hBmul_int hB_mul).congr fun n ↦ by
+        rw [← scoreMean_def, scoreMean_partition_eq (hAm n) (hAd n) (hAu n) (hscore n) τ]
+  have hint_score : Integrable score (scoreTiltedMeasure p score τ) := by
+    have hτ' := (mem_tiltedIntegrableExpSet_iff p score τ).1 hτ
+    rw [scoreTiltedMeasure_def, integrable_tilted_iff hτ']
+    obtain ⟨hF_meas, hF_lim⟩ := ae_exp_inner_partition_tendsto hAm hAu hscore τ hlim
+    have hmeas_lim := aestronglyMeasurable_of_tendsto_ae atTop hmeas_seq hlim
+    refine hBmul_int.mono'
+      ((aestronglyMeasurable_of_tendsto_ae atTop hF_meas hF_lim).smul hmeas_lim) ?_
+    have hmul_lim : ∀ᵐ y ∂p, Tendsto (fun n ↦ Real.exp ⟪τ, scoreSeq n y⟫_ℝ * ‖scoreSeq n y‖)
+        atTop (𝓝 (Real.exp ⟪τ, score y⟫_ℝ * ‖score y‖)) := by
+      filter_upwards [hF_lim, hlim] with y hy1 hy2; exact hy1.mul hy2.norm
+    filter_upwards [hmul_lim, ae_all_iff.2 hB_mul] with y hy_lim hy_bnd
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact le_of_tendsto hy_lim (Eventually.of_forall hy_bnd)
+  have hcum := (tendsto_scoreCumulant_partition hAm hAd hAu hscore τ hlim hB_int hB_exp).2
+  have hkl_n : ∀ n, discreteKLDiv
+      (fun l ↦ (scoreTiltedMeasure p (scoreSeq n) τ).real (A n l)) (fun l ↦ p.real (A n l)) =
+      ⟪τ, ∑ l : Fin (N n), (scoreTiltedMeasure p (scoreSeq n) τ).real (A n l) • sVal n l⟫_ℝ -
+        scoreCumulant p (scoreSeq n) τ := fun n ↦ by
+    rw [discreteKLDiv_partition_eq (hAm n) (hAd n) (hAu n) (hscore n) τ,
+      scoreMean_partition_eq (hAm n) (hAd n) (hAu n) (hscore n) τ]
+  rw [toReal_klDiv_scoreTiltedMeasure hτ hint_score]
+  exact ⟨hmean, (((innerSL ℝ τ).continuous.continuousAt.tendsto.comp hmean).sub hcum).congr
+    fun n ↦ (hkl_n n).symm⟩
+
+/-- Partition-refinement setwise convergence (`ET.tex` §2.2, lines 208–211): for every
+measurable set $S$,
+`(scoreTiltedMeasure p (scoreSeq n) τ S).toReal → (scoreTiltedMeasure p score τ S).toReal`. -/
+theorem tendsto_scoreTiltedMeasure_partition_apply {ι : Type*} [Fintype ι] {p : Measure Ω}
+    [IsProbabilityMeasure p] {N : ℕ → ℕ} {A : (n : ℕ) → Fin (N n) → Set Ω}
+    (hAm : ∀ n i, MeasurableSet (A n i))
+    (hAd : ∀ n, Pairwise fun i j ↦ Disjoint (A n i) (A n j))
+    (hAu : ∀ n, ⋃ i, A n i = Set.univ)
+    {scoreSeq : ℕ → Ω → EuclideanSpace ℝ ι} {sVal : (n : ℕ) → Fin (N n) → EuclideanSpace ℝ ι}
+    (hscore : ∀ n i, ∀ y ∈ A n i, scoreSeq n y = sVal n i)
+    {score : Ω → EuclideanSpace ℝ ι} (τ : EuclideanSpace ℝ ι)
+    (hlim : ∀ᵐ y ∂p, Tendsto (fun n ↦ scoreSeq n y) atTop (𝓝 (score y)))
+    {B : Ω → ℝ} (hB_int : Integrable B p)
+    (hB_exp : ∀ n, ∀ᵐ y ∂p, Real.exp ⟪τ, scoreSeq n y⟫_ℝ ≤ B y)
+    {S : Set Ω} (hS : MeasurableSet S) :
+    Tendsto (fun n ↦ (scoreTiltedMeasure p (scoreSeq n) τ S).toReal)
+      atTop (𝓝 ((scoreTiltedMeasure p score τ S).toReal)) := by
+  let φ : Ω → ℝ := S.indicator fun _ ↦ (1 : ℝ)
+  have hBφ_bnd : ∀ n, ∀ᵐ y ∂p, Real.exp ⟪τ, scoreSeq n y⟫_ℝ * ‖φ y‖ ≤ B y := fun n ↦
+    (hB_exp n).mono fun y hy ↦ by
+      have hnorm : ‖φ y‖ ≤ 1 := by dsimp only [φ]; by_cases hyS : y ∈ S <;> simp [hyS]
+      exact (mul_le_mul_of_nonneg_left hnorm (Real.exp_pos _).le).trans (by simpa using hy)
+  have heq_lim : ∫ y, φ y ∂(scoreTiltedMeasure p score τ) =
+      (scoreTiltedMeasure p score τ S).toReal := by
+    dsimp only [φ]; rw [integral_indicator hS]; simp [Measure.real_def]
+  rw [← heq_lim]
+  exact (tendsto_integral_scoreTiltedMeasure_partition hAm hAd hAu hscore τ hlim hB_int hB_exp
+    (fun _ ↦ (measurable_const.indicator hS).aestronglyMeasurable)
+    (ae_of_all _ fun _ ↦ tendsto_const_nhds) hB_int hBφ_bnd).congr fun n ↦ by
+      rw [integral_indicator hS]; simp [Measure.real_def]
 
 end PartitionDiscretization
 
@@ -686,18 +866,13 @@ d\mu(y) = \int s(y) h(y) \, d\mu(y)$. -/
 theorem hasDerivAt_expectedScore_add_smul {μ : Measure Ω} {s f h : Ω → ℝ}
     (hfs : Integrable (fun y ↦ s y * f y) μ) (hhs : Integrable (fun y ↦ s y * h y) μ) :
     HasDerivAt (fun ε : ℝ ↦ ∫ y, s y * (f y + ε * h y) ∂μ) (∫ y, s y * h y ∂μ) 0 := by
-  have heq : (fun ε : ℝ ↦ ∫ y, s y * (f y + ε * h y) ∂μ) =
-      fun ε ↦ (∫ y, s y * f y ∂μ) + ε * (∫ y, s y * h y ∂μ) := by
-    ext ε
-    have hadd : (fun y ↦ s y * (f y + ε * h y)) =
-        (fun y ↦ s y * f y + ε * (s y * h y)) := by
-      ext y; ring
-    rw [hadd, integral_add hfs (hhs.const_mul ε), integral_const_mul]
-  rw [heq]
-  convert (hasDerivAt_const (0 : ℝ) (∫ y, s y * f y ∂μ)).add
-    ((hasDerivAt_id (0 : ℝ)).mul_const (∫ y, s y * h y ∂μ)) using 1
-  · ext ε; simp
-  · ring
+  convert ((hasDerivAt_id (0 : ℝ)).mul_const (∫ y, s y * h y ∂μ)).const_add
+    (∫ y, s y * f y ∂μ) using 1
+  · ext ε
+    rw [show (fun y ↦ s y * (f y + ε * h y)) = fun y ↦ s y * f y + ε * (s y * h y)
+        from funext fun y ↦ by ring,
+      integral_add hfs (hhs.const_mul ε), integral_const_mul]; rfl
+  · simp
 
 /-- Point-mass Dirac perturbation specialization (`ET.tex` §2.3, lines 224–228): for an atom
 $\mu(\{y_0\}) = 1$ and $h = \mathbf{1}_{\{y_0\}}$, the directional derivative of the expected
@@ -720,209 +895,151 @@ theorem hasDerivAt_expectedScore_add_smul_singleton [MeasurableSingletonClass Ω
       hy₀, one_smul, integral_dirac]
   rwa [hint] at hd
 
-private lemma abs_log_div_perturbation_le {c u p0 w : ℝ} (hc : 0 < c) (hcu : c ≤ u)
-    (hp0 : 0 < p0) (hw : |w| ≤ c / 2) :
-    |Real.log ((u + w) / p0)| ≤
-      |Real.log (c / 2)| + Real.log 2 + c⁻¹ * |u * Real.log (u / p0)| + 2 * |Real.log p0| := by
-  have hlow : c / 2 ≤ u + w := by linarith [(abs_le.1 hw).1]
+private lemma abs_log_div_perturbation_le {u p0 w : ℝ} (hu : 0 < u) (hp0 : 0 < p0)
+    (hw : |w| ≤ u / 2) :
+    |Real.log ((u + w) / p0)| ≤ |Real.log (u / p0)| + Real.log 2 := by
+  have hlow : u / 2 ≤ u + w := by linarith [(abs_le.1 hw).1]
   have hhigh : u + w ≤ 2 * u := by linarith [(abs_le.1 hw).2]
-  have hpos : 0 < u + w := lt_of_lt_of_le (half_pos hc) hlow
-  have hu_pos : 0 < u := hc.trans_le hcu
-  have hlog_div_uw : Real.log ((u + w) / p0) = Real.log (u + w) - Real.log p0 :=
-    Real.log_div hpos.ne' hp0.ne'
-  have hlog_div_u : Real.log (u / p0) = Real.log u - Real.log p0 :=
-    Real.log_div hu_pos.ne' hp0.ne'
-  have hlog_ratio_le : Real.log (u / p0) ≤ c⁻¹ * |u * Real.log (u / p0)| := by
-    by_cases hlr : Real.log (u / p0) ≤ 0
-    · exact hlr.trans (by positivity)
-    · push Not at hlr
-      have hmul : c * Real.log (u / p0) ≤ u * Real.log (u / p0) :=
-        mul_le_mul_of_nonneg_right hcu hlr.le
-      have habs : u * Real.log (u / p0) ≤ |u * Real.log (u / p0)| := le_abs_self _
-      exact ((le_div_iff₀ hc).2 (by rw [mul_comm]; linarith)).trans_eq (div_eq_inv_mul _ _)
-  have habs_uw : |Real.log (u + w)| ≤
-      |Real.log (c / 2)| + Real.log 2 + c⁻¹ * |u * Real.log (u / p0)| + |Real.log p0| := by
-    by_cases huw1 : u + w ≤ 1
-    · have hlog_nonpos : Real.log (u + w) ≤ 0 := Real.log_nonpos hpos.le huw1
-      have hlog_ge : Real.log (c / 2) ≤ Real.log (u + w) := Real.log_le_log (half_pos hc) hlow
-      rw [abs_of_nonpos hlog_nonpos, abs_of_nonpos (hlog_ge.trans hlog_nonpos)]
-      have h1 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-      have h2 : 0 ≤ c⁻¹ * |u * Real.log (u / p0)| := by positivity
-      have h3 : 0 ≤ |Real.log p0| := abs_nonneg _
+  have hpos : 0 < u + w := lt_of_lt_of_le (half_pos hu) hlow
+  have hlog_sub : Real.log ((u + w) / p0) = Real.log (u / p0) + Real.log ((u + w) / u) := by
+    rw [← Real.log_mul (div_pos hu hp0).ne' (div_pos hpos hu).ne',
+      mul_comm (u / p0), div_mul_div_cancel₀ hu.ne']
+  have hratio_bnd : |Real.log ((u + w) / u)| ≤ Real.log 2 := by
+    have hge_half : (1 / 2 : ℝ) ≤ (u + w) / u := (le_div_iff₀ hu).2 (by linarith)
+    have hle_two : (u + w) / u ≤ 2 := (div_le_iff₀ hu).2 hhigh
+    by_cases hr1 : (u + w) / u ≤ 1
+    · rw [abs_of_nonpos (Real.log_nonpos (div_pos hpos hu).le hr1)]
+      have h1 : Real.log (1 / 2 : ℝ) ≤ Real.log ((u + w) / u) :=
+        Real.log_le_log (by norm_num) hge_half
+      rw [one_div, Real.log_inv] at h1
       linarith
-    · push Not at huw1
-      have hlog_pos : 0 < Real.log (u + w) := Real.log_pos huw1
-      rw [abs_of_pos hlog_pos]
-      have hlog_le : Real.log (u + w) ≤ Real.log 2 + Real.log u := by
-        rw [← Real.log_mul (by norm_num) hu_pos.ne']
-        exact Real.log_le_log hpos hhigh
-      have h0 : 0 ≤ |Real.log (c / 2)| := abs_nonneg _
-      have hp_abs : Real.log p0 ≤ |Real.log p0| := le_abs_self _
-      linarith
-  rw [hlog_div_uw]
-  calc |Real.log (u + w) - Real.log p0|
-      ≤ |Real.log (u + w)| + |Real.log p0| := abs_sub _ _
-    _ ≤ |Real.log (c / 2)| + Real.log 2 + c⁻¹ * |u * Real.log (u / p0)| + 2 * |Real.log p0| := by
-        linarith
+    · push Not at hr1
+      rw [abs_of_pos (Real.log_pos hr1)]
+      exact Real.log_le_log (div_pos hpos hu) hle_two
+  rw [hlog_sub]
+  exact (abs_add_le _ _).trans (by linarith)
 
-private lemma hasDerivAt_kl_perturbation_ball {μ : Measure Ω} [IsFiniteMeasure μ]
-    {p f h : Ω → ℝ} {c M : ℝ} (hc : 0 < c)
+/-- Any perturbation bounded by `M₀` and supported where `c ≤ f y` (`c > 0`) automatically
+satisfies the relative bound `|h y| ≤ (M₀ / c) * f y`. -/
+theorem ae_abs_le_mul_of_lower_bound {μ : Measure Ω} {f h : Ω → ℝ} {c M₀ : ℝ}
+    (hc : 0 < c) (hM₀ : 0 ≤ M₀)
+    (hsupp : ∀ᵐ y ∂μ, h y ≠ 0 → c ≤ f y)
+    (hf_nonneg : ∀ᵐ y ∂μ, 0 ≤ f y)
+    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M₀) :
+    ∀ᵐ y ∂μ, |h y| ≤ (M₀ / c) * f y := by
+  filter_upwards [hsupp, hf_nonneg, hh_bound] with y hcy hfy hhy
+  by_cases hy0 : h y = 0
+  · rw [hy0, abs_zero]
+    exact mul_nonneg (div_nonneg hM₀ hc.le) hfy
+  · calc |h y| ≤ M₀ := hhy
+      _ = (M₀ / c) * c := by field_simp [hc.ne']
+      _ ≤ (M₀ / c) * f y := mul_le_mul_of_nonneg_left (hcy hy0) (div_nonneg hM₀ hc.le)
+
+private lemma abs_smul_le_half_of_mem_ball {M ε f0 h0 : ℝ}
+    (hε : ε ∈ Metric.ball (0 : ℝ) (2 * max M 1)⁻¹) (hf0 : 0 < f0) (hh0 : |h0| ≤ M * f0) :
+    |ε * h0| ≤ f0 / 2 := by
+  have hM'_pos : 0 < max M 1 := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
+  rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hε
+  rw [abs_mul]
+  calc |ε| * |h0|
+      ≤ (2 * max M 1)⁻¹ * (M * f0) :=
+        mul_le_mul hε.le hh0 (abs_nonneg _) (inv_pos.2 (by positivity)).le
+    _ ≤ (2 * max M 1)⁻¹ * (max M 1 * f0) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (le_max_left M 1) hf0.le)
+          (inv_pos.2 (by positivity)).le
+    _ = f0 / 2 := by field_simp [hM'_pos.ne']
+
+private lemma hasDerivAt_kl_perturbation_ball {μ : Measure Ω}
+    {p f h : Ω → ℝ} {M : ℝ}
     (hp_meas : AEStronglyMeasurable p μ) (hf_meas : AEStronglyMeasurable f μ)
     (hh_meas : AEStronglyMeasurable h μ)
-    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_lower : ∀ᵐ y ∂μ, c ≤ f y)
-    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M)
+    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_pos : ∀ᵐ y ∂μ, 0 < f y)
+    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M * f y)
     (hf_int : Integrable f μ)
-    (hfp_int : Integrable (fun y ↦ f y * Real.log (f y / p y)) μ)
-    (hlogp_int : Integrable (fun y ↦ Real.log (p y)) μ) :
+    (hfp_int : Integrable (fun y ↦ f y * Real.log (f y / p y)) μ) :
     let M' : ℝ := max M 1
-    let δ : ℝ := c / (2 * M')
+    let δ : ℝ := (2 * M')⁻¹
     ∀ ε ∈ Metric.ball (0 : ℝ) δ,
-      Integrable (fun y ↦ (1 + Real.log ((f y + ε * h y) / p y)) * h y) μ ∧
+      Integrable (fun y ↦ (f y + ε * h y) * Real.log ((f y + ε * h y) / p y)) μ ∧
+        Integrable (fun y ↦ (1 + Real.log ((f y + ε * h y) / p y)) * h y) μ ∧
         HasDerivAt (fun t : ℝ ↦ ∫ y, (f y + t * h y) * Real.log ((f y + t * h y) / p y) ∂μ)
           (∫ y, (1 + Real.log ((f y + ε * h y) / p y)) * h y ∂μ) ε := by
   intro M' δ ε hε
-  have hM'_pos : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
-  have hδ_pos : 0 < δ := div_pos hc (by positivity)
   let F : ℝ → Ω → ℝ := fun t y ↦ (f y + t * h y) * Real.log ((f y + t * h y) / p y)
   let F' : ℝ → Ω → ℝ := fun t y ↦ (1 + Real.log ((f y + t * h y) / p y)) * h y
-  let bound : Ω → ℝ := fun y ↦
-    M' * (|Real.log (c / 2)| + Real.log 2 + 1 +
-      c⁻¹ * |f y * Real.log (f y / p y)| + 2 * |Real.log (p y)|)
-  have hF_meas : ∀ᶠ t in 𝓝 ε, AEStronglyMeasurable (F t) μ := by
-    refine Eventually.of_forall fun t ↦ ?_
-    have hlin : AEStronglyMeasurable (fun y ↦ f y + t * h y) μ :=
-      hf_meas.add (hh_meas.const_mul t)
-    have hdiv : AEStronglyMeasurable (fun y ↦ (f y + t * h y) / p y) μ :=
-      (hlin.aemeasurable.div hp_meas.aemeasurable).aestronglyMeasurable
-    exact hlin.mul (Real.measurable_log.comp_aemeasurable hdiv.aemeasurable).aestronglyMeasurable
+  let bound : Ω → ℝ := fun y ↦ M' * ((1 + Real.log 2) * f y + |f y * Real.log (f y / p y)|)
+  have hF_meas : ∀ᶠ t in 𝓝 ε, AEStronglyMeasurable (F t) μ := Eventually.of_forall fun t ↦
+    (hf_meas.add (hh_meas.const_mul t)).mul (Real.measurable_log.comp_aemeasurable
+      ((hf_meas.add (hh_meas.const_mul t)).aemeasurable.div
+        hp_meas.aemeasurable)).aestronglyMeasurable
   have hbound_int : Integrable bound μ :=
-    (((integrable_const (|Real.log (c / 2)| + Real.log 2 + 1)).add
-      (hfp_int.abs.const_mul c⁻¹)).add (hlogp_int.abs.const_mul 2)).const_mul M'
+    ((hf_int.const_mul (1 + Real.log 2)).add hfp_int.abs).const_mul M'
   have h_all : ∀ᵐ y ∂μ, ∀ t ∈ Metric.ball (0 : ℝ) δ,
       ‖F' t y‖ ≤ bound y ∧ HasDerivAt (F · y) (F' t y) t := by
-    filter_upwards [hp_pos, hf_lower, hh_bound] with y hpy hfy hhy t ht
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero] at ht
-    have hhM' : |h y| ≤ M' := hhy.trans (le_max_left M 1)
-    have hth : |t * h y| ≤ c / 2 := by
-      rw [abs_mul]
-      calc |t| * |h y| ≤ δ * M' := mul_le_mul ht.le hhM' (abs_nonneg _) hδ_pos.le
-        _ = c / 2 := by dsimp only [δ]; field_simp [hM'_pos.ne']
-    have hlow : c / 2 ≤ f y + t * h y := by linarith [(abs_le.1 hth).1]
-    have hpos : 0 < f y + t * h y := lt_of_lt_of_le (half_pos hc) hlow
-    have hlog_bnd := abs_log_div_perturbation_le hc hfy hpy hth
+    filter_upwards [hp_pos, hf_pos, hh_bound] with y hpy hfy hhy t ht
+    have hth := abs_smul_le_half_of_mem_ball ht hfy hhy
+    have hpos : 0 < f y + t * h y := by linarith [(abs_le.1 hth).1]
+    have hlog_bnd := abs_log_div_perturbation_le hfy hpy hth
+    have hhM' : |h y| ≤ M' * f y :=
+      hhy.trans (mul_le_mul_of_nonneg_right (le_max_left M 1) hfy.le)
     refine ⟨?_, ?_⟩
     · rw [Real.norm_eq_abs, abs_mul, mul_comm]
-      refine mul_le_mul hhM' ?_ (abs_nonneg _) hM'_pos.le
-      calc |1 + Real.log ((f y + t * h y) / p y)|
-          ≤ |1| + |Real.log ((f y + t * h y) / p y)| := abs_add_le _ _
-        _ ≤ |Real.log (c / 2)| + Real.log 2 + 1 +
-              c⁻¹ * |f y * Real.log (f y / p y)| + 2 * |Real.log (p y)| := by
-            rw [abs_one]; linarith
+      calc |h y| * |1 + Real.log ((f y + t * h y) / p y)|
+          ≤ (M' * f y) * (1 + |Real.log ((f y + t * h y) / p y)|) :=
+            mul_le_mul hhM' (by simpa [abs_one] using abs_add_le (1 : ℝ) _)
+              (abs_nonneg _) (by positivity)
+        _ ≤ (M' * f y) * (1 + |Real.log (f y / p y)| + Real.log 2) :=
+            mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+        _ = bound y := by dsimp only [bound]; rw [abs_mul, abs_of_pos hfy]; ring
     · have hlin : HasDerivAt (fun u : ℝ ↦ f y + u * h y) (h y) t := by
-        convert (hasDerivAt_const t (f y)).add ((hasDerivAt_id t).mul_const (h y)) using 1
-        · ext u; simp
-        · ring
-      have hmul := (hasDerivAt_mul_log_div hpy.ne' hpos.ne').comp t hlin
-      convert hmul using 1
+        simpa using ((hasDerivAt_id t).mul_const (h y)).const_add (f y)
+      convert (hasDerivAt_mul_log_div hpy.ne' hpos.ne').comp t hlin using 1
       ext u; simp [F, div_eq_mul_inv]
-  have hF'_meas : AEStronglyMeasurable (F' ε) μ := by
-    have hlin : AEStronglyMeasurable (fun y ↦ f y + ε * h y) μ :=
-      hf_meas.add (hh_meas.const_mul ε)
-    have hdiv : AEStronglyMeasurable (fun y ↦ (f y + ε * h y) / p y) μ :=
-      (hlin.aemeasurable.div hp_meas.aemeasurable).aestronglyMeasurable
-    exact ((aestronglyMeasurable_const (b := (1 : ℝ))).add
-      (Real.measurable_log.comp_aemeasurable hdiv.aemeasurable).aestronglyMeasurable).mul hh_meas
+  have hF'_meas : AEStronglyMeasurable (F' ε) μ :=
+    ((aestronglyMeasurable_const (b := (1 : ℝ))).add (Real.measurable_log.comp_aemeasurable
+      ((hf_meas.add (hh_meas.const_mul ε)).aemeasurable.div
+        hp_meas.aemeasurable)).aestronglyMeasurable).mul hh_meas
   have hFε_int : Integrable (F ε) μ := by
     refine ((hfp_int.abs.const_mul (2 : ℝ)).add
       (hf_int.abs.const_mul (2 * Real.log 2))).mono' (hF_meas.self_of_nhds) ?_
-    filter_upwards [hp_pos, hf_lower, hh_bound] with y hpy hfy hhy
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hε
-    have hhM' : |h y| ≤ M' := hhy.trans (le_max_left M 1)
-    have hεh : |ε * h y| ≤ c / 2 := by
-      rw [abs_mul]
-      calc |ε| * |h y| ≤ δ * M' := mul_le_mul hε.le hhM' (abs_nonneg _) hδ_pos.le
-        _ = c / 2 := by dsimp only [δ]; field_simp [hM'_pos.ne']
-    have hlow : c / 2 ≤ f y + ε * h y := by linarith [(abs_le.1 hεh).1]
+    filter_upwards [hp_pos, hf_pos, hh_bound] with y hpy hfy hhy
+    have hεh := abs_smul_le_half_of_mem_ball hε hfy hhy
+    have hpos : 0 < f y + ε * h y := by linarith [(abs_le.1 hεh).1]
     have hhigh : f y + ε * h y ≤ 2 * f y := by linarith [(abs_le.1 hεh).2]
-    have hpos : 0 < f y + ε * h y := lt_of_lt_of_le (half_pos hc) hlow
-    have hfy_pos : 0 < f y := hc.trans_le hfy
-    have hlog_sub : Real.log ((f y + ε * h y) / p y) =
-        Real.log (f y / p y) + Real.log ((f y + ε * h y) / f y) := by
-      rw [← Real.log_mul (div_pos hfy_pos hpy).ne' (div_pos hpos hfy_pos).ne',
-        mul_comm (f y / p y), div_mul_div_cancel₀ hfy_pos.ne']
-    have hratio_bnd : |Real.log ((f y + ε * h y) / f y)| ≤ Real.log 2 := by
-      have hge_half : (1 / 2 : ℝ) ≤ (f y + ε * h y) / f y := by
-        rw [div_le_div_iff₀ (by norm_num) hfy_pos]
-        linarith [(abs_le.1 hεh).1]
-      have hle_two : (f y + ε * h y) / f y ≤ 2 := (div_le_iff₀ hfy_pos).2 hhigh
-      by_cases hr1 : (f y + ε * h y) / f y ≤ 1
-      · rw [abs_of_nonpos (Real.log_nonpos (div_pos hpos hfy_pos).le hr1)]
-        have h1 : Real.log (1 / 2 : ℝ) ≤ Real.log ((f y + ε * h y) / f y) :=
-          Real.log_le_log (by norm_num) hge_half
-        rw [one_div, Real.log_inv] at h1
-        linarith
-      · push Not at hr1
-        rw [abs_of_pos (Real.log_pos hr1)]
-        exact Real.log_le_log (div_pos hpos hfy_pos) hle_two
-    dsimp only [Pi.add_apply]
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos hpos, abs_of_pos hfy_pos]
+    have hlog_bnd := abs_log_div_perturbation_le hfy hpy hεh
+    dsimp only [F]
+    simp only [Pi.add_apply, Real.norm_eq_abs, abs_mul, abs_of_pos hpos, abs_of_pos hfy]
     calc (f y + ε * h y) * |Real.log ((f y + ε * h y) / p y)|
-        ≤ (2 * f y) * (|Real.log (f y / p y)| + Real.log 2) := by
-          refine mul_le_mul hhigh ?_ (abs_nonneg _) (by positivity)
-          rw [hlog_sub]
-          exact (abs_add_le _ _).trans (by linarith)
-      _ = 2 * |f y * Real.log (f y / p y)| + 2 * Real.log 2 * f y := by
-          rw [abs_mul, abs_of_pos hfy_pos]; ring
+        ≤ (2 * f y) * (|Real.log (f y / p y)| + Real.log 2) :=
+          mul_le_mul hhigh hlog_bnd (abs_nonneg _) (by positivity)
+      _ = 2 * (f y * |Real.log (f y / p y)|) + 2 * Real.log 2 * f y := by ring
   have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (Metric.isOpen_ball.mem_nhds hε) hF_meas hFε_int hF'_meas
     (h_all.mono fun y hy t ht ↦ (hy t ht).1) hbound_int
     (h_all.mono fun y hy t ht ↦ (hy t ht).2)
-  simpa [F, F'] using hmain
+  exact ⟨hFε_int, by simpa [F, F'] using hmain⟩
 
 /-- First-principles Gâteaux variation of negative Shannon/Boltzmann entropy
 $a(f) = \int f(y) \log f(y) \, d\mu(y)$ (`ET.tex` §2.3, lines 229–237):
 $\left.\frac{d}{d\varepsilon}\right|_{\varepsilon = 0} \int (f(y) + \varepsilon h(y))
-\log(f(y) + \varepsilon h(y)) \, d\mu(y) = \int (\log f(y) + 1) h(y) \, d\mu(y)$. -/
-theorem hasDerivAt_negEntropy_add_smul {μ : Measure Ω} [IsFiniteMeasure μ]
-    {f h : Ω → ℝ} {c M : ℝ} (hc : 0 < c)
+\log(f(y) + \varepsilon h(y)) \, d\mu(y) = \int (\log f(y) + 1) h(y) \, d\mu(y)$,
+for arbitrary measures $\mu$ and positive integrable densities $f$ (including vanishing-tail
+densities on $\mathbb{R}$) under relative perturbation bounds $|h(y)| \le M f(y)$. -/
+theorem hasDerivAt_negEntropy_add_smul {μ : Measure Ω}
+    {f h : Ω → ℝ} {M : ℝ}
     (hf_meas : AEStronglyMeasurable f μ) (hh_meas : AEStronglyMeasurable h μ)
-    (hf_lower : ∀ᵐ y ∂μ, c ≤ f y) (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M)
+    (hf_pos : ∀ᵐ y ∂μ, 0 < f y) (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M * f y)
+    (hf_int_f : Integrable f μ)
     (hf_int : Integrable (fun y ↦ f y * Real.log (f y)) μ) :
     HasDerivAt (fun ε : ℝ ↦ ∫ y, (f y + ε * h y) * Real.log (f y + ε * h y) ∂μ)
       (∫ y, (Real.log (f y) + 1) * h y ∂μ) 0 := by
-  have hf_int_f : Integrable f μ := by
-    refine ((integrable_const (2 : ℝ)).add (hf_int.abs.const_mul (Real.log 2)⁻¹)).mono'
-      hf_meas ?_
-    filter_upwards [hf_lower] with y hfy
-    have hfpos : 0 < f y := hc.trans_le hfy
-    dsimp only [Pi.add_apply]
-    rw [Real.norm_eq_abs, abs_of_pos hfpos]
-    by_cases hle2 : f y ≤ 2
-    · have hnn : 0 ≤ (Real.log 2)⁻¹ * |f y * Real.log (f y)| := by positivity
-      linarith
-    · push Not at hle2
-      have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-      have hmul : f y * Real.log 2 ≤ f y * Real.log (f y) :=
-        mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num) hle2.le) hfpos.le
-      have hdiv : f y ≤ (Real.log 2)⁻¹ * |f y * Real.log (f y)| := by
-        calc f y = (Real.log 2)⁻¹ * (f y * Real.log 2) := by field_simp [hlog2.ne']
-          _ ≤ (Real.log 2)⁻¹ * |f y * Real.log (f y)| :=
-              mul_le_mul_of_nonneg_left (hmul.trans (le_abs_self _)) (by positivity)
-      linarith
-  have hM'_pos : 0 < max M 1 := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
-  have hδ_pos : 0 < c / (2 * max M 1) := div_pos hc (by positivity)
-  have hd := (hasDerivAt_kl_perturbation_ball (p := fun _ : Ω ↦ (1 : ℝ)) hc
+  have hδ_pos : 0 < (2 * max M 1)⁻¹ := inv_pos.2 (by positivity)
+  have hd := (hasDerivAt_kl_perturbation_ball (p := fun _ : Ω ↦ (1 : ℝ))
     aestronglyMeasurable_const hf_meas hh_meas (Eventually.of_forall fun _ ↦ zero_lt_one)
-    hf_lower hh_bound hf_int_f (by simpa using hf_int)
-    (by simp) 0 (Metric.mem_ball_self hδ_pos)).2
-  have heq1 : (fun ε : ℝ ↦ ∫ y, (f y + ε * h y) * Real.log (f y + ε * h y) ∂μ) =
-      fun ε : ℝ ↦ ∫ y, (f y + ε * h y) * Real.log ((f y + ε * h y) / 1) ∂μ := by
-    ext ε; simp [div_one]
-  have heq2 : (∫ y, (Real.log (f y) + 1) * h y ∂μ) =
-      ∫ y, (1 + Real.log ((f y + 0 * h y) / 1)) * h y ∂μ := by
-    congr 1 with y; simp [div_one, add_comm]
-  rw [heq1, heq2]
-  exact hd
+    hf_pos hh_bound hf_int_f (by simpa using hf_int) 0 (Metric.mem_ball_self hδ_pos)).2.2
+  convert hd using 1
+  · ext ε; simp [div_one]
+  · congr 1 with y; simp [div_one, add_comm]
 
 /-- Continuous Entropic Tilting Lagrangian
 $R(f, \boldsymbol{\tau}) = \int f(y) \log(f(y)/p(y)) \, d\mu(y) +
@@ -941,123 +1058,132 @@ lemma continuousLagrangian_def (μ : Measure Ω) (p : Ω → ℝ)
       (∫ y, f y * Real.log (f y / p y) ∂μ) + ⟪τ, s - ∫ y, f y • score y ∂μ⟫_ℝ := by
   rfl
 
-private lemma hasDerivAt_lagrangian_perturbation_ball {μ : Measure Ω} [IsFiniteMeasure μ]
+private lemma aestronglyMeasurable_score_of_smul {μ : Measure Ω} {f : Ω → ℝ}
+    {score : Ω → EuclideanSpace ℝ ι} (hf_meas : AEStronglyMeasurable f μ)
+    (hf_pos : ∀ᵐ y ∂μ, 0 < f y)
+    (hf_score_int : Integrable (fun y ↦ f y • score y) μ) :
+    AEStronglyMeasurable score μ := by
+  refine AEStronglyMeasurable.congr
+    ((hf_meas.aemeasurable.inv).aestronglyMeasurable.smul hf_score_int.1) ?_
+  filter_upwards [hf_pos] with y hfy
+  change (f y)⁻¹ • (f y • score y) = score y
+  rw [smul_smul, inv_mul_cancel₀ hfy.ne', one_smul]
+
+private lemma integrable_smul_score_of_abs_le {μ : Measure Ω} {f h : Ω → ℝ}
+    {score : Ω → EuclideanSpace ℝ ι} {M : ℝ}
+    (hf_meas : AEStronglyMeasurable f μ) (hh_meas : AEStronglyMeasurable h μ)
+    (hf_pos : ∀ᵐ y ∂μ, 0 < f y) (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M * f y)
+    (hf_score_int : Integrable (fun y ↦ f y • score y) μ) :
+    Integrable (fun y ↦ h y • score y) μ := by
+  let M' : ℝ := max M 1
+  have hscore_meas := aestronglyMeasurable_score_of_smul hf_meas hf_pos hf_score_int
+  refine (hf_score_int.norm.const_mul M').mono' (hh_meas.smul hscore_meas) ?_
+  filter_upwards [hf_pos, hh_bound] with y hfy hhy
+  rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hfy, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right
+    (hhy.trans (mul_le_mul_of_nonneg_right (le_max_left M 1) hfy.le)) (norm_nonneg _)
+
+private lemma hasDerivAt_lagrangian_perturbation_ball {μ : Measure Ω}
     {p f h : Ω → ℝ} {score : Ω → EuclideanSpace ℝ ι} (s τ : EuclideanSpace ℝ ι)
-    {c M : ℝ} (hc : 0 < c)
+    {M : ℝ}
     (hp_meas : AEStronglyMeasurable p μ) (hf_meas : AEStronglyMeasurable f μ)
     (hh_meas : AEStronglyMeasurable h μ)
-    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_lower : ∀ᵐ y ∂μ, c ≤ f y)
-    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M)
+    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_pos : ∀ᵐ y ∂μ, 0 < f y)
+    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M * f y)
     (hf_int : Integrable f μ)
     (hfp_int : Integrable (fun y ↦ f y * Real.log (f y / p y)) μ)
-    (hlogp_int : Integrable (fun y ↦ Real.log (p y)) μ)
-    (hf_score_int : Integrable (fun y ↦ f y • score y) μ)
-    (hs_int : Integrable score μ) :
+    (hf_score_int : Integrable (fun y ↦ f y • score y) μ) :
     let M' : ℝ := max M 1
-    let δ : ℝ := c / (2 * M')
+    let δ : ℝ := (2 * M')⁻¹
     ∀ ε ∈ Metric.ball (0 : ℝ) δ,
       HasDerivAt
         (fun t : ℝ ↦ continuousLagrangian μ p score s (fun y ↦ f y + t * h y) τ)
         (∫ y, (1 + Real.log ((f y + ε * h y) / p y) - ⟪τ, score y⟫_ℝ) * h y ∂μ) ε := by
   intro M' δ ε hε
-  have hM'_pos : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
-  obtain ⟨hlog_h_int, hkl⟩ := hasDerivAt_kl_perturbation_ball hc hp_meas hf_meas hh_meas
-    hp_pos hf_lower hh_bound hf_int hfp_int hlogp_int ε hε
-  have hh_score_int : Integrable (fun y ↦ h y • score y) μ := by
-    refine (hs_int.norm.const_mul M').mono' (hh_meas.smul hs_int.1) ?_
-    filter_upwards [hh_bound] with y hhy
-    rw [norm_smul, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_right (hhy.trans (le_max_left M 1)) (norm_nonneg _)
+  obtain ⟨_, hlog_h_int, hkl⟩ := hasDerivAt_kl_perturbation_ball hp_meas hf_meas hh_meas
+    hp_pos hf_pos hh_bound hf_int hfp_int ε hε
+  have hh_score_int : Integrable (fun y ↦ h y • score y) μ :=
+    integrable_smul_score_of_abs_le hf_meas hh_meas hf_pos hh_bound hf_score_int
   have hscore_lin : (fun t : ℝ ↦ ⟪τ, s - ∫ y, (f y + t * h y) • score y ∂μ⟫_ℝ) =
       fun t ↦ ⟪τ, s - ∫ y, f y • score y ∂μ⟫_ℝ - t * ⟪τ, ∫ y, h y • score y ∂μ⟫_ℝ := by
     ext t
-    have hadd : (fun y ↦ (f y + t * h y) • score y) =
-        (fun y ↦ f y • score y + t • (h y • score y)) := by
-      ext y; rw [add_smul, smul_smul]
+    simp_rw [add_smul, mul_smul]
     have hsmul_int : Integrable (fun y ↦ t • (h y • score y)) μ := hh_score_int.smul t
-    rw [hadd, integral_add hf_score_int hsmul_int, integral_smul,
+    rw [integral_add hf_score_int hsmul_int, integral_smul,
       sub_add_eq_sub_sub, inner_sub_right, real_inner_smul_right]
   have hscore_deriv :
       HasDerivAt (fun t : ℝ ↦ ⟪τ, s - ∫ y, (f y + t * h y) • score y ∂μ⟫_ℝ)
         (-⟪τ, ∫ y, h y • score y ∂μ⟫_ℝ) ε := by
     rw [hscore_lin]
-    convert (hasDerivAt_const ε ⟪τ, s - ∫ y, f y • score y ∂μ⟫_ℝ).sub
-      ((hasDerivAt_id ε).mul_const ⟪τ, ∫ y, h y • score y ∂μ⟫_ℝ) using 1
-    · ext t; simp
-    · ring
-  have hsum := hkl.add hscore_deriv
+    simpa using ((hasDerivAt_id ε).mul_const ⟪τ, ∫ y, h y • score y ∂μ⟫_ℝ).const_sub
+      ⟪τ, s - ∫ y, f y • score y ∂μ⟫_ℝ
   have hinner_h : ⟪τ, ∫ y, h y • score y ∂μ⟫_ℝ = ∫ y, ⟪τ, score y⟫_ℝ * h y ∂μ := by
     rw [← innerSL_apply_apply ℝ τ, ← (innerSL ℝ τ).integral_comp_comm hh_score_int]
-    congr 1 with y
-    simp [innerSL_apply_apply, mul_comm]
-  have htau_h_int : Integrable (fun y ↦ ⟪τ, score y⟫_ℝ * h y) μ := by
-    refine (((innerSL ℝ τ).integrable_comp hs_int).abs.const_mul M').mono'
-      (((innerSL ℝ τ).continuous.measurable.comp_aemeasurable
-        hs_int.1.aemeasurable).aestronglyMeasurable.mul hh_meas) ?_
-    filter_upwards [hh_bound] with y hhy
-    rw [Real.norm_eq_abs, abs_mul, mul_comm]
-    exact mul_le_mul (hhy.trans (le_max_left M 1)) le_rfl (abs_nonneg _) hM'_pos.le
-  convert hsum using 1
+    congr 1 with y; simp [innerSL_apply_apply, mul_comm]
+  have htau_h_int : Integrable (fun y ↦ ⟪τ, score y⟫_ℝ * h y) μ :=
+    ((innerSL ℝ τ).integrable_comp hh_score_int).congr
+      (Eventually.of_forall fun y ↦ by simp [innerSL_apply_apply, mul_comm])
+  convert hkl.add hscore_deriv using 1
   · ext t; simp [continuousLagrangian_def]
   · rw [hinner_h, ← sub_eq_add_neg, ← integral_sub hlog_h_int htau_h_int]
-    congr 1 with y
-    ring
+    congr 1 with y; ring
 
 /-- First Gâteaux variation of `continuousLagrangian` (`ET.tex` §2.3, line 243):
 $\left.\frac{d}{d\varepsilon}\right|_{\varepsilon = 0} R(f + \varepsilon h, \boldsymbol{\tau}) =
-\int (1 + \log(f(y)/p(y)) - \langle \boldsymbol{\tau}, \mathbf{s}(y) \rangle) h(y) \, d\mu(y)$. -/
-theorem hasDerivAt_lagrangian_add_smul {μ : Measure Ω} [IsFiniteMeasure μ]
+\int (1 + \log(f(y)/p(y)) - \langle \boldsymbol{\tau}, \mathbf{s}(y) \rangle) h(y) \, d\mu(y)$,
+for arbitrary measures $\mu$ and positive densities $f, p$ (including vanishing-tail densities on
+$\mathbb{R}$) under relative perturbation bounds $|h(y)| \le M f(y)$. -/
+theorem hasDerivAt_lagrangian_add_smul {μ : Measure Ω}
     {p f h : Ω → ℝ} {score : Ω → EuclideanSpace ℝ ι} (s τ : EuclideanSpace ℝ ι)
-    {c M : ℝ} (hc : 0 < c)
+    {M : ℝ}
     (hp_meas : AEStronglyMeasurable p μ) (hf_meas : AEStronglyMeasurable f μ)
     (hh_meas : AEStronglyMeasurable h μ)
-    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_lower : ∀ᵐ y ∂μ, c ≤ f y)
-    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M)
+    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_pos : ∀ᵐ y ∂μ, 0 < f y)
+    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M * f y)
     (hf_int : Integrable f μ)
     (hfp_int : Integrable (fun y ↦ f y * Real.log (f y / p y)) μ)
-    (hlogp_int : Integrable (fun y ↦ Real.log (p y)) μ)
-    (hf_score_int : Integrable (fun y ↦ f y • score y) μ)
-    (hs_int : Integrable score μ) :
+    (hf_score_int : Integrable (fun y ↦ f y • score y) μ) :
     HasDerivAt
       (fun ε : ℝ ↦ continuousLagrangian μ p score s (fun y ↦ f y + ε * h y) τ)
       (∫ y, (1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ) * h y ∂μ) 0 := by
   have hM'_pos : 0 < max M 1 := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
-  have hδ_pos : 0 < c / (2 * max M 1) := div_pos hc (by positivity)
-  simpa using hasDerivAt_lagrangian_perturbation_ball s τ hc hp_meas hf_meas hh_meas
-    hp_pos hf_lower hh_bound hf_int hfp_int hlogp_int hf_score_int hs_int 0
-    (Metric.mem_ball_self hδ_pos)
+  have hδ_pos : 0 < (2 * max M 1)⁻¹ := inv_pos.2 (by positivity)
+  simpa using hasDerivAt_lagrangian_perturbation_ball s τ hp_meas hf_meas hh_meas
+    hp_pos hf_pos hh_bound hf_int hfp_int hf_score_int 0 (Metric.mem_ball_self hδ_pos)
 
 /-- Second Gâteaux variation of `continuousLagrangian` (`ET.tex` §2.3, lines 246–247):
 $\left.\frac{d^2}{d\varepsilon^2}\right|_{\varepsilon = 0} R(f + \varepsilon h, \boldsymbol{\tau})
-= \int \frac{h(y)^2}{f(y)} \, d\mu(y)$. -/
-theorem hasSecondDerivAt_lagrangian_add_smul {μ : Measure Ω} [IsFiniteMeasure μ]
+= \int \frac{h(y)^2}{f(y)} \, d\mu(y)$, for arbitrary measures $\mu$ and positive densities
+$f, p$ under relative perturbation bounds $|h(y)| \le M f(y)$. -/
+theorem hasSecondDerivAt_lagrangian_add_smul {μ : Measure Ω}
     {p f h : Ω → ℝ} {score : Ω → EuclideanSpace ℝ ι} (s τ : EuclideanSpace ℝ ι)
-    {c M : ℝ} (hc : 0 < c)
+    {M : ℝ}
     (hp_meas : AEStronglyMeasurable p μ) (hf_meas : AEStronglyMeasurable f μ)
     (hh_meas : AEStronglyMeasurable h μ)
-    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_lower : ∀ᵐ y ∂μ, c ≤ f y)
-    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M)
+    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_pos : ∀ᵐ y ∂μ, 0 < f y)
+    (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M * f y)
     (hf_int : Integrable f μ)
     (hfp_int : Integrable (fun y ↦ f y * Real.log (f y / p y)) μ)
-    (hlogp_int : Integrable (fun y ↦ Real.log (p y)) μ)
-    (hf_score_int : Integrable (fun y ↦ f y • score y) μ)
-    (hs_int : Integrable score μ) :
+    (hf_score_int : Integrable (fun y ↦ f y • score y) μ) :
     HasDerivAt
       (fun ε : ℝ ↦
         deriv (fun t : ℝ ↦ continuousLagrangian μ p score s (fun y ↦ f y + t * h y) τ) ε)
       (∫ y, h y ^ 2 / f y ∂μ) 0 := by
   let M' : ℝ := max M 1
   have hM'_pos : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
-  let δ : ℝ := c / (2 * M')
-  have hδ_pos : 0 < δ := div_pos hc (by positivity)
+  let δ : ℝ := (2 * M')⁻¹
+  have hδ_pos : 0 < δ := inv_pos.2 (by positivity)
+  have hscore_meas := aestronglyMeasurable_score_of_smul hf_meas hf_pos hf_score_int
+  have hh_score_int : Integrable (fun y ↦ h y • score y) μ :=
+    integrable_smul_score_of_abs_le hf_meas hh_meas hf_pos hh_bound hf_score_int
   let G : ℝ → Ω → ℝ := fun ε y ↦ (1 + Real.log ((f y + ε * h y) / p y) - ⟪τ, score y⟫_ℝ) * h y
   let G' : ℝ → Ω → ℝ := fun ε y ↦ h y ^ 2 / (f y + ε * h y)
   have hev : (fun ε : ℝ ↦
       deriv (fun t : ℝ ↦ continuousLagrangian μ p score s (fun y ↦ f y + t * h y) τ) ε) =ᶠ[
       𝓝 (0 : ℝ)] fun ε ↦ ∫ y, G ε y ∂μ := by
     filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hδ_pos] with ε hε
-    exact (hasDerivAt_lagrangian_perturbation_ball s τ hc hp_meas hf_meas hh_meas
-      hp_pos hf_lower hh_bound hf_int hfp_int hlogp_int hf_score_int hs_int ε hε).deriv
+    exact (hasDerivAt_lagrangian_perturbation_ball s τ hp_meas hf_meas hh_meas
+      hp_pos hf_pos hh_bound hf_int hfp_int hf_score_int ε hε).deriv
   refine HasDerivAt.congr_of_eventuallyEq ?_ hev
   have hG_meas : ∀ᶠ ε in 𝓝 (0 : ℝ), AEStronglyMeasurable (G ε) μ := by
     refine Eventually.of_forall fun ε ↦ ?_
@@ -1067,109 +1193,89 @@ theorem hasSecondDerivAt_lagrangian_add_smul {μ : Measure Ω} [IsFiniteMeasure 
     exact (((aestronglyMeasurable_const (b := (1 : ℝ))).add
       (Real.measurable_log.comp_aemeasurable hdiv.aemeasurable).aestronglyMeasurable).sub
       ((innerSL ℝ τ).continuous.measurable.comp_aemeasurable
-        hs_int.1.aemeasurable).aestronglyMeasurable).mul hh_meas
+        hscore_meas.aemeasurable).aestronglyMeasurable).mul hh_meas
   have hG0_int : Integrable (G 0) μ := by
-    have h1 : Integrable (fun y ↦ (1 + Real.log (f y / p y)) * h y) μ := by
-      refine ((((integrable_const (|Real.log (c / 2)| + Real.log 2 + 1)).add
-        (hfp_int.abs.const_mul c⁻¹)).add (hlogp_int.abs.const_mul 2)).const_mul M').mono'
-        (by
-          have hdiv : AEStronglyMeasurable (fun y ↦ f y / p y) μ :=
-            (hf_meas.aemeasurable.div hp_meas.aemeasurable).aestronglyMeasurable
-          exact ((aestronglyMeasurable_const (b := (1 : ℝ))).add
-            (Real.measurable_log.comp_aemeasurable hdiv.aemeasurable).aestronglyMeasurable).mul
-            hh_meas) ?_
-      filter_upwards [hp_pos, hf_lower, hh_bound] with y hpy hfy hhy
-      have hlog_bnd := abs_log_div_perturbation_le hc hfy hpy
-        (show |(0 : ℝ)| ≤ c / 2 by rw [abs_zero]; exact (half_pos hc).le)
-      simp only [add_zero] at hlog_bnd
-      dsimp only [Pi.add_apply]
-      rw [Real.norm_eq_abs, abs_mul, mul_comm]
-      refine mul_le_mul (hhy.trans (le_max_left M 1)) ?_ (abs_nonneg _) hM'_pos.le
-      calc |1 + Real.log (f y / p y)| ≤ |1| + |Real.log (f y / p y)| := abs_add_le _ _
-        _ ≤ _ := by rw [abs_one]; linarith
-    have h2 : Integrable (fun y ↦ ⟪τ, score y⟫_ℝ * h y) μ := by
-      refine (((innerSL ℝ τ).integrable_comp hs_int).abs.const_mul M').mono'
-        (((innerSL ℝ τ).continuous.measurable.comp_aemeasurable
-          hs_int.1.aemeasurable).aestronglyMeasurable.mul hh_meas) ?_
-      filter_upwards [hh_bound] with y hhy
-      rw [Real.norm_eq_abs, abs_mul, mul_comm]
-      exact mul_le_mul (hhy.trans (le_max_left M 1)) le_rfl (abs_nonneg _) hM'_pos.le
-    have heq0 : G 0 = fun y ↦ (1 + Real.log (f y / p y)) * h y - ⟪τ, score y⟫_ℝ * h y := by
-      ext y; simp [G, sub_mul]
-    rw [heq0]
-    exact h1.sub h2
+    have h1 := (hasDerivAt_kl_perturbation_ball hp_meas hf_meas hh_meas hp_pos hf_pos
+      hh_bound hf_int hfp_int 0 (Metric.mem_ball_self hδ_pos)).2.1
+    have h2 : Integrable (fun y ↦ ⟪τ, score y⟫_ℝ * h y) μ :=
+      ((innerSL ℝ τ).integrable_comp hh_score_int).congr
+        (Eventually.of_forall fun y ↦ by simp [innerSL_apply_apply, mul_comm])
+    exact (h1.sub h2).congr (Eventually.of_forall fun y ↦ by simp [G, sub_mul])
   have hG'0_meas : AEStronglyMeasurable (G' 0) μ := by
-    have heq : G' 0 = fun y ↦ h y ^ 2 / f y := by ext y; simp [G']
-    rw [heq]
+    rw [show G' 0 = h ^ 2 / f from funext fun y ↦ by simp [G']]
     exact ((hh_meas.pow 2).aemeasurable.div hf_meas.aemeasurable).aestronglyMeasurable
   have h_all : ∀ᵐ y ∂μ, ∀ ε ∈ Metric.ball (0 : ℝ) δ,
-      ‖G' ε y‖ ≤ M' ^ 2 / (c / 2) ∧ HasDerivAt (G · y) (G' ε y) ε := by
-    filter_upwards [hp_pos, hf_lower, hh_bound] with y hpy hfy hhy ε hε
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hε
-    have hhM' : |h y| ≤ M' := hhy.trans (le_max_left M 1)
-    have hεh : |ε * h y| ≤ c / 2 := by
-      rw [abs_mul]
-      calc |ε| * |h y| ≤ δ * M' := mul_le_mul hε.le hhM' (abs_nonneg _) hδ_pos.le
-        _ = c / 2 := by dsimp only [δ]; field_simp [hM'_pos.ne']
-    have hlow : c / 2 ≤ f y + ε * h y := by linarith [(abs_le.1 hεh).1]
-    have hpos : 0 < f y + ε * h y := lt_of_lt_of_le (half_pos hc) hlow
+      ‖G' ε y‖ ≤ 2 * M' ^ 2 * f y ∧ HasDerivAt (G · y) (G' ε y) ε := by
+    filter_upwards [hp_pos, hf_pos, hh_bound] with y hpy hfy hhy ε hε
+    have hhM' : |h y| ≤ M' * f y :=
+      hhy.trans (mul_le_mul_of_nonneg_right (le_max_left M 1) hfy.le)
+    have hεh := abs_smul_le_half_of_mem_ball hε hfy hhy
+    have hlow : f y / 2 ≤ f y + ε * h y := by linarith [(abs_le.1 hεh).1]
+    have hpos : 0 < f y + ε * h y := lt_of_lt_of_le (half_pos hfy) hlow
     refine ⟨?_, ?_⟩
     · rw [Real.norm_eq_abs, abs_div, abs_of_pos hpos, abs_pow]
-      exact div_le_div₀ (sq_nonneg _) (pow_le_pow_left₀ (abs_nonneg _) hhM' 2) (half_pos hc) hlow
+      calc |h y| ^ 2 / (f y + ε * h y)
+          ≤ (M' * f y) ^ 2 / (f y / 2) :=
+            div_le_div₀ (sq_nonneg _) (pow_le_pow_left₀ (abs_nonneg _) hhM' 2) (half_pos hfy) hlow
+        _ = 2 * M' ^ 2 * f y := by field_simp [hfy.ne']
     · have hlin : HasDerivAt (fun t : ℝ ↦ f y + t * h y) (h y) ε := by
-        convert (hasDerivAt_const ε (f y)).add ((hasDerivAt_id ε).mul_const (h y)) using 1
-        · ext t; simp
-        · ring
+        simpa using ((hasDerivAt_id ε).mul_const (h y)).const_add (f y)
       have hdiv : HasDerivAt (fun t : ℝ ↦ (f y + t * h y) / p y) (h y / p y) ε := by
         simpa [div_eq_mul_inv] using hlin.mul_const (p y)⁻¹
-      have hlog : HasDerivAt (fun t : ℝ ↦ Real.log ((f y + t * h y) / p y))
-          ((h y / p y) / ((f y + ε * h y) / p y)) ε :=
-        hdiv.log (div_pos hpos hpy).ne'
-      have hsub := ((hasDerivAt_const ε (1 : ℝ)).add hlog).sub
-        (hasDerivAt_const ε ⟪τ, score y⟫_ℝ)
-      have hmul := hsub.mul_const (h y)
-      convert hmul using 1
+      have hlog := hdiv.log (div_pos hpos hpy).ne'
+      convert (((hasDerivAt_const ε (1 : ℝ)).add hlog).sub
+        (hasDerivAt_const ε ⟪τ, score y⟫_ℝ)).mul_const (h y) using 1
       dsimp only [G']; field_simp [hpos.ne', hpy.ne']; ring
   have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (Metric.ball_mem_nhds (0 : ℝ) hδ_pos) hG_meas hG0_int hG'0_meas
-    (h_all.mono fun y hy ε hε ↦ (hy ε hε).1) (integrable_const _)
+    (h_all.mono fun y hy ε hε ↦ (hy ε hε).1) (hf_int.const_mul (2 * M' ^ 2))
     (h_all.mono fun y hy ε hε ↦ (hy ε hε).2)
   simpa [G'] using hmain.2
 
 /-- Strict positivity of the second Gâteaux variation $\int h(y)^2 / f(y) \, d\mu(y) > 0$
-whenever $f(y) \ge c > 0$ a.e. and $h \ne 0$ in $L^2(\mu)$ (`ET.tex` §2.3, line 247). -/
-theorem secondVariation_lagrangian_pos {μ : Measure Ω} [IsFiniteMeasure μ]
-    {f h : Ω → ℝ} {c M : ℝ} (hc : 0 < c)
+whenever $f(y) > 0$ a.e., $|h(y)| \le M f(y)$ a.e., and $h \ne 0$ in $L^2(\mu)$
+(`ET.tex` §2.3, line 247). -/
+theorem secondVariation_lagrangian_pos {μ : Measure Ω}
+    {f h : Ω → ℝ} {M : ℝ}
     (hf_meas : AEStronglyMeasurable f μ) (hh_meas : AEStronglyMeasurable h μ)
-    (hf_lower : ∀ᵐ y ∂μ, c ≤ f y) (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M)
+    (hf_pos : ∀ᵐ y ∂μ, 0 < f y) (hh_bound : ∀ᵐ y ∂μ, |h y| ≤ M * f y)
+    (hf_int : Integrable f μ)
     (hh_ne : ¬ (h =ᵐ[μ] 0)) :
     0 < ∫ y, h y ^ 2 / f y ∂μ := by
   let M' : ℝ := max M 1
-  have hM'_pos : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
   have hint : Integrable (fun y ↦ h y ^ 2 / f y) μ := by
-    refine (integrable_const (M' ^ 2 / c)).mono'
+    refine (hf_int.const_mul (M' ^ 2)).mono'
       (((hh_meas.pow 2).aemeasurable.div hf_meas.aemeasurable).aestronglyMeasurable) ?_
-    filter_upwards [hf_lower, hh_bound] with y hfy hhy
-    have hpos : 0 < f y := hc.trans_le hfy
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos hpos, abs_pow]
-    exact div_le_div₀ (sq_nonneg _)
-      (pow_le_pow_left₀ (abs_nonneg _) (hhy.trans (le_max_left M 1)) 2) hc hfy
-  have hnonneg : 0 ≤ᵐ[μ] fun y ↦ h y ^ 2 / f y := by
-    filter_upwards [hf_lower] with y hfy
-    exact div_nonneg (sq_nonneg _) (hc.trans_le hfy).le
+    filter_upwards [hf_pos, hh_bound] with y hfy hhy
+    have hhM' : |h y| ≤ M' * f y :=
+      hhy.trans (mul_le_mul_of_nonneg_right (le_max_left M 1) hfy.le)
+    rw [Real.norm_eq_abs, abs_div, abs_of_pos hfy, abs_pow]
+    calc |h y| ^ 2 / f y ≤ (M' * f y) ^ 2 / f y :=
+          div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hhM' 2) hfy.le
+      _ = M' ^ 2 * f y := by field_simp [hfy.ne']
+  have hnonneg : 0 ≤ᵐ[μ] fun y ↦ h y ^ 2 / f y :=
+    hf_pos.mono fun y hfy ↦ div_nonneg (sq_nonneg _) hfy.le
   rw [integral_pos_iff_support_of_nonneg_ae hnonneg hint]
   by_contra hsupp
-  rw [not_lt, nonpos_iff_eq_zero] at hsupp
   apply hh_ne
   have hae0 : (fun y ↦ h y ^ 2 / f y) =ᵐ[μ] 0 := by
     change ∀ᵐ y ∂μ, h y ^ 2 / f y = 0
-    rw [ae_iff]
-    exact hsupp
-  filter_upwards [hae0, hf_lower] with y hy hfy
-  simp only [Pi.zero_apply, div_eq_zero_iff] at hy
-  rcases hy with hsq | hf0
+    rwa [ae_iff, ← nonpos_iff_eq_zero, ← not_lt]
+  filter_upwards [hae0, hf_pos] with y hy hfy
+  rcases div_eq_zero_iff.1 hy with hsq | hf0
   · exact sq_eq_zero_iff.1 hsq
-  · exact absurd hf0 (hc.trans_le hfy).ne'
+  · exact absurd hf0 hfy.ne'
+
+private lemma ae_eq_exp_tilted_of_ae_zero {μ : Measure Ω}
+    {p f : Ω → ℝ} {score : Ω → EuclideanSpace ℝ ι} {τ : EuclideanSpace ℝ ι}
+    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_pos : ∀ᵐ y ∂μ, 0 < f y)
+    (hae : (fun y ↦ 1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ) =ᵐ[μ] 0) :
+    ∀ᵐ y ∂μ, f y = p y * Real.exp (⟪τ, score y⟫_ℝ - 1) := by
+  filter_upwards [hp_pos, hf_pos, hae] with y hpy hfy hφ0
+  have hlog : Real.log (f y / p y) = ⟪τ, score y⟫_ℝ - 1 := by
+    linarith [show 1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ = 0 from hφ0]
+  exact ((div_eq_iff hpy.ne').1
+    (by rw [← hlog, Real.exp_log (div_pos hfy hpy)])).trans (mul_comm _ _)
 
 /-- Vanishing of the first Gâteaux variation for all bounded measurable perturbations forces
 $f(y) = p(y) \exp(\langle \boldsymbol{\tau}, \mathbf{s}(y) \rangle - 1)$ almost everywhere
@@ -1182,36 +1288,65 @@ theorem ae_eq_exp_tilted_of_firstVariation_eq_zero {μ : Measure Ω}
       ∫ y, (1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ) * h y ∂μ = 0) :
     ∀ᵐ y ∂μ, f y = p y * Real.exp (⟪τ, score y⟫_ℝ - 1) := by
   let φ : Ω → ℝ := fun y ↦ 1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ
-  have hφ_mk := hφ_int.aestronglyMeasurable.measurable_mk
-  have hφ_ae : φ =ᵐ[μ] hφ_int.aestronglyMeasurable.mk φ :=
-    hφ_int.aestronglyMeasurable.ae_eq_mk
-  let h : Ω → ℝ := fun y ↦ if 0 ≤ hφ_int.aestronglyMeasurable.mk φ y then 1 else -1
+  let ψ : Ω → ℝ := hφ_int.aestronglyMeasurable.mk φ
+  let h : Ω → ℝ := fun y ↦ if 0 ≤ ψ y then 1 else -1
   have hh_meas : Measurable h :=
-    Measurable.ite (measurableSet_Ici.preimage hφ_mk) measurable_const measurable_const
-  have hh_bnd : ∀ y, |h y| ≤ 1 := fun y ↦ by
-    dsimp only [h]; split_ifs <;> norm_num
+    Measurable.ite (measurableSet_Ici.preimage hφ_int.aestronglyMeasurable.measurable_mk)
+      measurable_const measurable_const
+  have hh_bnd : ∀ y, |h y| ≤ 1 := fun y ↦ by dsimp only [h]; split_ifs <;> norm_num
   have hprod_ae : (fun y ↦ φ y * h y) =ᵐ[μ] fun y ↦ |φ y| := by
-    filter_upwards [hφ_ae] with y hy
-    dsimp only [h]
-    rw [hy]
+    filter_upwards [hφ_int.aestronglyMeasurable.ae_eq_mk] with y hy
+    change φ y = ψ y at hy
+    dsimp only [h]; rw [← hy]
     split_ifs with hnonneg
     · rw [mul_one, abs_of_nonneg hnonneg]
-    · push Not at hnonneg
-      rw [mul_neg_one, abs_of_neg hnonneg]
-  have habs_zero : ∫ y, |φ y| ∂μ = 0 := by
-    rw [← integral_congr_ae hprod_ae]
-    exact hvar h hh_meas hh_bnd
-  have hae_zero : φ =ᵐ[μ] 0 := by
-    have habs_ae : (fun y ↦ |φ y|) =ᵐ[μ] 0 :=
-      (integral_eq_zero_iff_of_nonneg (fun _ ↦ abs_nonneg _) hφ_int.abs).1 habs_zero
-    filter_upwards [habs_ae] with y hy
-    exact abs_eq_zero.1 hy
-  filter_upwards [hp_pos, hf_pos, hae_zero] with y hpy hfy hφ0
-  simp only [Pi.zero_apply, φ] at hφ0
-  have hlog : Real.log (f y / p y) = ⟪τ, score y⟫_ℝ - 1 := by linarith
-  have hdiv : f y / p y = Real.exp (⟪τ, score y⟫_ℝ - 1) := by
-    rw [← hlog, Real.exp_log (div_pos hfy hpy)]
-  exact ((div_eq_iff hpy.ne').1 hdiv).trans (mul_comm _ _)
+    · rw [mul_neg_one, abs_of_neg (not_le.1 hnonneg)]
+  have habs_ae : (fun y ↦ |φ y|) =ᵐ[μ] 0 :=
+    (integral_eq_zero_iff_of_nonneg (fun _ ↦ abs_nonneg _) hφ_int.abs).1
+      (by rw [← integral_congr_ae hprod_ae]; exact hvar h hh_meas hh_bnd)
+  exact ae_eq_exp_tilted_of_ae_zero hp_pos hf_pos (habs_ae.mono fun y hy ↦ abs_eq_zero.1 hy)
+
+/-- Vanishing of the first Gâteaux variation for all relatively bounded perturbations
+$|h(y)| \le f(y)$ forces $f(y) = p(y) \exp(\langle \boldsymbol{\tau}, \mathbf{s}(y) \rangle - 1)$
+almost everywhere (`ET.tex` §2.3, lines 245–246), supporting arbitrary measures $\mu$ and
+vanishing-tail densities on $\mathbb{R}$. -/
+theorem ae_eq_exp_tilted_of_firstVariation_rel_eq_zero {μ : Measure Ω}
+    {p f : Ω → ℝ} {score : Ω → EuclideanSpace ℝ ι} {τ : EuclideanSpace ℝ ι}
+    (hf_meas : AEStronglyMeasurable f μ)
+    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_pos : ∀ᵐ y ∂μ, 0 < f y)
+    (hf_int : Integrable f μ)
+    (hfp_int : Integrable (fun y ↦ f y * Real.log (f y / p y)) μ)
+    (hf_score_int : Integrable (fun y ↦ f y • score y) μ)
+    (hvar : ∀ h : Ω → ℝ, AEStronglyMeasurable h μ → (∀ᵐ y ∂μ, |h y| ≤ f y) →
+      ∫ y, (1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ) * h y ∂μ = 0) :
+    ∀ᵐ y ∂μ, f y = p y * Real.exp (⟪τ, score y⟫_ℝ - 1) := by
+  classical
+  let φ : Ω → ℝ := fun y ↦ 1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ
+  have hprod_int : Integrable (fun y ↦ f y * φ y) μ :=
+    ((hf_int.add hfp_int).sub ((innerSL ℝ τ).integrable_comp hf_score_int)).congr
+      (Eventually.of_forall fun y ↦ by simp [φ, innerSL_apply_apply]; ring)
+  let ψ : Ω → ℝ := hprod_int.aestronglyMeasurable.mk (fun y ↦ f y * φ y)
+  have hψ_meas : Measurable ψ := hprod_int.aestronglyMeasurable.measurable_mk
+  let h : Ω → ℝ := (ψ ⁻¹' Set.Ici 0).indicator f - (ψ ⁻¹' Set.Iio 0).indicator f
+  have hh_meas : AEStronglyMeasurable h μ :=
+    (hf_meas.indicator (measurableSet_Ici.preimage hψ_meas)).sub
+      (hf_meas.indicator (measurableSet_Iio.preimage hψ_meas))
+  have hh_bnd : ∀ᵐ y ∂μ, |h y| ≤ f y := hf_pos.mono fun y hfy ↦ by
+    dsimp only [h]; rw [Pi.sub_apply, Set.indicator_apply, Set.indicator_apply]
+    by_cases hy : 0 ≤ ψ y <;> simp [hy, not_lt.2, not_le.1, abs_of_pos hfy]
+  have hprod_ae : (fun y ↦ φ y * h y) =ᵐ[μ] fun y ↦ |f y * φ y| := by
+    filter_upwards [hprod_int.aestronglyMeasurable.ae_eq_mk] with y hψ
+    change f y * φ y = ψ y at hψ
+    dsimp only [h]; rw [Pi.sub_apply, Set.indicator_apply, Set.indicator_apply]
+    by_cases hy : 0 ≤ ψ y
+    · simp [hy, not_lt.2 hy, mul_comm (φ y), abs_of_nonneg (hψ ▸ hy)]
+    · simp [hy, not_le.1 hy, mul_comm (φ y), abs_of_neg (hψ ▸ not_le.1 hy)]
+  have habs_ae : (fun y ↦ |f y * φ y|) =ᵐ[μ] 0 :=
+    (integral_eq_zero_iff_of_nonneg (fun _ ↦ abs_nonneg _) hprod_int.abs).1
+      (by rw [← integral_congr_ae hprod_ae]; exact hvar h hh_meas hh_bnd)
+  exact ae_eq_exp_tilted_of_ae_zero hp_pos hf_pos <| by
+    filter_upwards [hf_pos, habs_ae] with y hfy hy
+    exact (mul_eq_zero.1 (abs_eq_zero.1 hy)).resolve_left hfy.ne'
 
 end GateauxVariations
 
@@ -1237,23 +1372,16 @@ theorem hasDerivAt_integral_comp_add_smul {μ : Measure Ω}
         ‖H' y (f y + ε * η y) * η y‖ ≤ bound y) :
     HasDerivAt (fun ε : ℝ ↦ ∫ y, H y (f y + ε * η y) ∂μ)
       (∫ y, H' y (f y) * η y ∂μ) 0 := by
-  let F : ℝ → Ω → ℝ := fun ε y ↦ H y (f y + ε * η y)
-  let F' : ℝ → Ω → ℝ := fun ε y ↦ H' y (f y + ε * η y) * η y
-  have hF0_int : Integrable (F 0) μ := by simpa [F] using hF_int
-  have hF'0_meas : AEStronglyMeasurable (F' 0) μ := by simpa [F'] using hF'_meas
   have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (Metric.ball_mem_nhds (0 : ℝ) hδ) hF_meas hF0_int hF'0_meas
+    (Metric.ball_mem_nhds (0 : ℝ) hδ) hF_meas (by simpa using hF_int) (by simpa using hF'_meas)
     (hdiff.mono fun y hy ε hε ↦ (hy ε hε).2) hbound_int
-    (by
-      filter_upwards [hdiff] with y hy ε hε
+    (hdiff.mono fun y hy ε hε ↦ by
       have hlin : HasDerivAt (fun t : ℝ ↦ f y + t * η y) (η y) ε := by
         convert (hasDerivAt_const ε (f y)).add ((hasDerivAt_id ε).mul_const (η y)) using 1
         · ext t; simp
         · ring
-      have hcomp := (hy ε hε).1.comp ε hlin
-      convert hcomp using 1
-      ext t; rfl)
-  simpa [F, F'] using hmain.2
+      exact ((hy ε hε).1.comp ε hlin).congr_deriv rfl)
+  exact hmain.2.congr_deriv (by simp)
 
 /-- Euler–Lagrange integrand $H(y, z) = z \log(z / p(y)) - z \langle \boldsymbol{\tau},
 \mathbf{s}(y) \rangle$ (`ET.tex` §2.4, line 257, retaining $-\log p(y)$ and keeping the
@@ -1267,8 +1395,7 @@ omit [MeasurableSpace Ω] in
 lemma etEulerLagrangeIntegrand_def (p : Ω → ℝ) (score : Ω → EuclideanSpace ℝ ι)
     (τ : EuclideanSpace ℝ ι) (y : Ω) (z : ℝ) :
     etEulerLagrangeIntegrand p score τ y z =
-      z * Real.log (z / p y) - z * ⟪τ, score y⟫_ℝ := by
-  rfl
+      z * Real.log (z / p y) - z * ⟪τ, score y⟫_ℝ := by rfl
 
 omit [MeasurableSpace Ω] in
 /-- First $z$-derivative of `etEulerLagrangeIntegrand` for $z > 0$ and $p(y) > 0$:
@@ -1277,12 +1404,9 @@ theorem hasDerivAt_etEulerLagrangeIntegrand {p : Ω → ℝ} (score : Ω → Euc
     (τ : EuclideanSpace ℝ ι) {y : Ω} {z : ℝ} (hp : 0 < p y) (hz : 0 < z) :
     HasDerivAt (etEulerLagrangeIntegrand p score τ y)
       (1 + Real.log (z / p y) - ⟪τ, score y⟫_ℝ) z := by
-  have heq : etEulerLagrangeIntegrand p score τ y =
-      fun w ↦ w * Real.log (w / p y) - w * ⟪τ, score y⟫_ℝ := rfl
-  rw [heq]
-  have h1 := hasDerivAt_mul_log_div hp.ne' hz.ne'
-  have h2 := (hasDerivAt_id z).mul_const ⟪τ, score y⟫_ℝ
-  convert h1.sub h2 using 1
+  change HasDerivAt (fun w ↦ w * Real.log (w / p y) - w * ⟪τ, score y⟫_ℝ) _ z
+  convert (hasDerivAt_mul_log_div hp.ne' hz.ne').sub
+    ((hasDerivAt_id z).mul_const ⟪τ, score y⟫_ℝ) using 1
   · ext w; simp
   · ring
 
@@ -1295,86 +1419,51 @@ theorem hasDerivAt_etEulerLagrangeIntegrand_deriv {p : Ω → ℝ}
     HasDerivAt (fun w : ℝ ↦ 1 + Real.log (w / p y) - ⟪τ, score y⟫_ℝ) z⁻¹ z := by
   have hdiv : HasDerivAt (fun w : ℝ ↦ w / p y) (p y)⁻¹ z := by
     simpa [div_eq_mul_inv] using (hasDerivAt_id z).mul_const (p y)⁻¹
-  have hlog : HasDerivAt (fun w : ℝ ↦ Real.log (w / p y)) ((p y)⁻¹ / (z / p y)) z :=
-    hdiv.log (div_pos hz hp).ne'
-  convert ((hasDerivAt_const z (1 : ℝ)).add hlog).sub
+  convert ((hasDerivAt_const z (1 : ℝ)).add (hdiv.log (div_pos hz hp).ne')).sub
     (hasDerivAt_const z ⟪τ, score y⟫_ℝ) using 1
   field_simp [hz.ne', hp.ne']; ring
 
 /-- Euler–Lagrange functional derivative applied to `etEulerLagrangeIntegrand`
-(`ET.tex` §2.4, lines 257–260). -/
-theorem hasDerivAt_etEulerLagrange_functional {μ : Measure Ω} [IsFiniteMeasure μ]
+(`ET.tex` §2.4, lines 257–260), for arbitrary measures $\mu$ and positive densities $f, p$
+(including vanishing-tail densities on $\mathbb{R}$) under relative perturbation bounds
+$|\eta(y)| \le M f(y)$. -/
+theorem hasDerivAt_etEulerLagrange_functional {μ : Measure Ω}
     {p f η : Ω → ℝ} {score : Ω → EuclideanSpace ℝ ι} (τ : EuclideanSpace ℝ ι)
-    {c M : ℝ} (hc : 0 < c)
+    {M : ℝ}
     (hp_meas : AEStronglyMeasurable p μ) (hf_meas : AEStronglyMeasurable f μ)
     (hη_meas : AEStronglyMeasurable η μ)
-    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_lower : ∀ᵐ y ∂μ, c ≤ f y)
-    (hη_bound : ∀ᵐ y ∂μ, |η y| ≤ M)
+    (hp_pos : ∀ᵐ y ∂μ, 0 < p y) (hf_pos : ∀ᵐ y ∂μ, 0 < f y)
+    (hη_bound : ∀ᵐ y ∂μ, |η y| ≤ M * f y)
+    (hf_int : Integrable f μ)
     (hfp_int : Integrable (fun y ↦ f y * Real.log (f y / p y)) μ)
-    (hlogp_int : Integrable (fun y ↦ Real.log (p y)) μ)
-    (hf_score_int : Integrable (fun y ↦ f y • score y) μ)
-    (hs_int : Integrable score μ) :
+    (hf_score_int : Integrable (fun y ↦ f y • score y) μ) :
     HasDerivAt
       (fun ε : ℝ ↦ ∫ y, etEulerLagrangeIntegrand p score τ y (f y + ε * η y) ∂μ)
       (∫ y, (1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ) * η y ∂μ) 0 := by
-  let M' : ℝ := max M 1
-  have hM'_pos : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_right M 1)
-  let δ : ℝ := c / (2 * M')
-  have hδ_pos : 0 < δ := div_pos hc (by positivity)
-  let bound : Ω → ℝ := fun y ↦
-    M' * (|Real.log (c / 2)| + Real.log 2 + 1 +
-      c⁻¹ * |f y * Real.log (f y / p y)| + 2 * |Real.log (p y)| + |⟪τ, score y⟫_ℝ|)
-  have hF_meas : ∀ᶠ ε in 𝓝 (0 : ℝ),
-      AEStronglyMeasurable (fun y ↦ etEulerLagrangeIntegrand p score τ y (f y + ε * η y)) μ := by
-    refine Eventually.of_forall fun ε ↦ ?_
-    have hlin : AEStronglyMeasurable (fun y ↦ f y + ε * η y) μ :=
-      hf_meas.add (hη_meas.const_mul ε)
-    have hdiv : AEStronglyMeasurable (fun y ↦ (f y + ε * η y) / p y) μ :=
-      (hlin.aemeasurable.div hp_meas.aemeasurable).aestronglyMeasurable
-    have hlog := (Real.measurable_log.comp_aemeasurable hdiv.aemeasurable).aestronglyMeasurable
-    have hsc :=
-      ((innerSL ℝ τ).continuous.measurable.comp_aemeasurable
-        hs_int.1.aemeasurable).aestronglyMeasurable
-    exact (hlin.mul hlog).sub (hlin.mul hsc)
-  have hF_int : Integrable (fun y ↦ etEulerLagrangeIntegrand p score τ y (f y)) μ := by
-    have hfs_real : Integrable (fun y ↦ f y * ⟪τ, score y⟫_ℝ) μ := by
-      have hcomm : (fun y ↦ f y * ⟪τ, score y⟫_ℝ) = fun y ↦ ⟪τ, f y • score y⟫_ℝ := by
-        ext y; rw [real_inner_smul_right]
-      rw [hcomm]
-      exact (innerSL ℝ τ).integrable_comp hf_score_int
-    exact hfp_int.sub hfs_real
-  have hF'_meas : AEStronglyMeasurable
-      (fun y ↦ (1 + Real.log (f y / p y) - ⟪τ, score y⟫_ℝ) * η y) μ := by
-    have hdiv : AEStronglyMeasurable (fun y ↦ f y / p y) μ :=
-      (hf_meas.aemeasurable.div hp_meas.aemeasurable).aestronglyMeasurable
-    exact (((aestronglyMeasurable_const (b := (1 : ℝ))).add
-      (Real.measurable_log.comp_aemeasurable hdiv.aemeasurable).aestronglyMeasurable).sub
-      ((innerSL ℝ τ).continuous.measurable.comp_aemeasurable
-        hs_int.1.aemeasurable).aestronglyMeasurable).mul hη_meas
-  have hbound_int : Integrable bound μ :=
-    ((((integrable_const (|Real.log (c / 2)| + Real.log 2 + 1)).add
-      (hfp_int.abs.const_mul c⁻¹)).add (hlogp_int.abs.const_mul 2)).add
-      ((innerSL ℝ τ).integrable_comp hs_int).abs).const_mul M'
-  refine hasDerivAt_integral_comp_add_smul
-    (H' := fun y z ↦ 1 + Real.log (z / p y) - ⟪τ, score y⟫_ℝ)
-    hδ_pos hF_meas hF_int hF'_meas hbound_int ?_
-  filter_upwards [hp_pos, hf_lower, hη_bound] with y hpy hfy hηy ε hε
-  rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hε
-  have hηM' : |η y| ≤ M' := hηy.trans (le_max_left M 1)
-  have hεη : |ε * η y| ≤ c / 2 := by
-    rw [abs_mul]
-    calc |ε| * |η y| ≤ δ * M' := mul_le_mul hε.le hηM' (abs_nonneg _) hδ_pos.le
-      _ = c / 2 := by dsimp only [δ]; field_simp [hM'_pos.ne']
-  have hpos : 0 < f y + ε * η y := lt_of_lt_of_le (half_pos hc) (by linarith [(abs_le.1 hεη).1])
-  have hlog_bnd := abs_log_div_perturbation_le hc hfy hpy hεη
-  refine ⟨hasDerivAt_etEulerLagrangeIntegrand score τ hpy hpos, ?_⟩
-  rw [Real.norm_eq_abs, abs_mul, mul_comm]
-  refine mul_le_mul hηM' ?_ (abs_nonneg _) hM'_pos.le
-  calc |1 + Real.log ((f y + ε * η y) / p y) - ⟪τ, score y⟫_ℝ|
-      ≤ |1 + Real.log ((f y + ε * η y) / p y)| + |⟪τ, score y⟫_ℝ| := abs_sub _ _
-    _ ≤ |1| + |Real.log ((f y + ε * η y) / p y)| + |⟪τ, score y⟫_ℝ| :=
-        add_le_add_left (abs_add_le _ _) _
-    _ ≤ _ := by rw [abs_one]; linarith
+  let δ : ℝ := (2 * max M 1)⁻¹
+  have hδ_pos : 0 < δ := inv_pos.2 (by positivity)
+  have hη_score_int : Integrable (fun y ↦ η y • score y) μ :=
+    integrable_smul_score_of_abs_le hf_meas hη_meas hf_pos hη_bound hf_score_int
+  have hlag := hasDerivAt_lagrangian_add_smul (0 : EuclideanSpace ℝ ι) τ hp_meas hf_meas hη_meas
+    hp_pos hf_pos hη_bound hf_int hfp_int hf_score_int
+  refine hlag.congr_of_eventuallyEq ?_
+  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hδ_pos] with ε hε
+  have hkl_int := (hasDerivAt_kl_perturbation_ball hp_meas hf_meas hη_meas hp_pos hf_pos
+    hη_bound hf_int hfp_int ε hε).1
+  have hsc_int : Integrable (fun y ↦ (f y + ε * η y) • score y) μ :=
+    (hf_score_int.add (hη_score_int.smul ε)).congr
+      (Eventually.of_forall fun y ↦ by simp [add_smul, smul_smul])
+  have hinner_int : Integrable (fun y ↦ (f y + ε * η y) * ⟪τ, score y⟫_ℝ) μ :=
+    ((innerSL ℝ τ).integrable_comp hsc_int).congr
+      (Eventually.of_forall fun y ↦ by simp [innerSL_apply_apply])
+  have hcomm : ∫ y, (f y + ε * η y) * ⟪τ, score y⟫_ℝ ∂μ =
+      ⟪τ, ∫ y, (f y + ε * η y) • score y ∂μ⟫_ℝ := by
+    rw [show (fun y ↦ (f y + ε * η y) * ⟪τ, score y⟫_ℝ) =
+        fun y ↦ (innerSL ℝ τ) ((f y + ε * η y) • score y) from
+      funext fun y ↦ by simp [innerSL_apply_apply],
+      (innerSL ℝ τ).integral_comp_comm hsc_int, innerSL_apply_apply]
+  simp only [etEulerLagrangeIntegrand_def, continuousLagrangian_def, zero_sub, inner_neg_right]
+  rw [integral_sub hkl_int hinner_int, hcomm, sub_eq_add_neg]
 
 omit [MeasurableSpace Ω] in
 /-- Pointwise stationarity of `etEulerLagrangeIntegrand` (`ET.tex` §2.4, lines 257–260):
@@ -1399,5 +1488,3 @@ theorem etEulerLagrange_stationary_iff {p f : Ω → ℝ} (score : Ω → Euclid
 end EulerLagrange
 
 end Papers.arxiv_2207_10013
-
-

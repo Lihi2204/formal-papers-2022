@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangfang Liu, Wanjie Tong, Yang Yang,
    Zhengfen Sun, Caili Guo, "Task-Oriented Image Semantic Communication Based on Rate-Distortion
-   Theory", arXiv:2201.10929 (v1), https://arxiv.org/abs/2201.10929. Original paper copyright
+   Theory", arXiv:2201.10929 (v3), https://arxiv.org/abs/2201.10929. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2201_10929.Defs
 Formalization of the TOSC-SR pipeline Markov chains (both noiseless and over an independent
 Rayleigh fading channel), data-processing inequalities, and Lemma 1 (Section III-B, Eq. (15),
 `main.tex:337–343`; Appendix A, Eqs. (45)–(50), `main.tex:968–1015`) for *Task-Oriented Image
-Semantic Communication Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`).
+Semantic Communication Based on Rate-Distortion Theory* (`arXiv:2201.10929v3`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Semantic Communication Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`).
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2201.10929v1`):
+In `main.tex` (`arXiv:2201.10929v3`):
 - Section III-A (Eqs. (1)–(9), `main.tex:244–289`): deterministic pipeline `Z = c.encoder ∘ X`,
   `XHat = c.reconstruct ∘ X`, `YHat = c.predict ∘ X`, and noisy transmission through
   `rayleighChannelOutput` under fading/noise independent of `(Y, X)`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Tran, Sansen Wei, Claire Donnat, "The
    Generalized Elastic Net for least squares regression with network-aligned signal and
-   correlated design", arXiv:2211.00292 (v1), https://arxiv.org/abs/2211.00292, DOI:
+   correlated design", arXiv:2211.00292 (v2), https://arxiv.org/abs/2211.00292, DOI:
    https://doi.org/10.1109/TSIPN.2025.3617171. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ network alignment predicates on `EuclideanSpace.l0Norm`/`EuclideanSpace.l1Norm` 
 `PaperLib.Optimization.SparseSphere.Basic`), totalized extremal eigenvalue functionals
 `gammaMax` and `gammaMin` delegating to `Matrix.IsHermitian.maxEigenvalue`/`minEigenvalue` from
 `PaperLib.Analysis.Matrix.HermitianInverse`, Rayleigh and Loewner projector bounds, and the
-covariance square-root quadratic-form identity from `arXiv:2211.00292v1`.
+covariance square-root quadratic-form identity from `arXiv:2211.00292v2`.
 
 ## Main declarations
 
@@ -41,8 +41,8 @@ covariance square-root quadratic-form identity from `arXiv:2211.00292v1`.
 
 ## Source correspondence
 
-- `arXiv:2211.00292v1`, Section 1.1 `\label{eq:2}`, `\label{eq:3}`: `IsJumpSparse`, `IsLqAligned`.
-- `arXiv:2211.00292v1`, Section 1.5 `\label{subsection:def}`: `linftyNorm`, `lqSum`,
+- `arXiv:2211.00292v2`, Section 1.1 `\label{eq:2}`, `\label{eq:3}`: `IsJumpSparse`, `IsLqAligned`.
+- `arXiv:2211.00292v2`, Section 1.5 `\label{subsection:def}`: `linftyNorm`, `lqSum`,
   `vecRestrict`, `vecRestrictCompl`, `gammaMax`, `gammaMin`, `norm_cfcSqrt_toEuclideanLin_sq`.
 
 ## Formalization Notes

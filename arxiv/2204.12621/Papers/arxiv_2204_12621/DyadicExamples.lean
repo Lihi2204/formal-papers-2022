@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Dyadic Examples Showing Sharpness of $L^2$ Sampling Bounds
 Formalization of Section 7 (`Example \ref{ex1}`, L1652--1725, and `Example \ref{ex2}`,
-L1730--1783) of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`), constructing dyadic
+L1730--1783) of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`), constructing dyadic
 step-function classes on `[0, 1)` showing sharpness of the $\alpha = 1/2$, $\beta > 1$ logarithmic
 gap and the $p = 2$ / $s = 1/2$ boundary obstruction.
 ## Main declarations

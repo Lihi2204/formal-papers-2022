@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Backes, Davor Dragičević, "Multiscale
-   linearization of nonautonomous systems", arXiv:2203.03694, https://arxiv.org/abs/2203.03694,
+   linearization of nonautonomous systems", arXiv:2203.03694v1, https://arxiv.org/abs/2203.03694,
    DOI: https://doi.org/10.1017/prm.2022.63. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,24 +21,24 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Section 3 Counterexamples: Center Non-Uniqueness and Measurable Projections
 
-Formalized counterexamples demonstrating the exact boundaries of Theorem 2 (`\label{THM2}`,
-`main.tex`, lines 609–635) under all Section 3 standing hypotheses:
+Formalized counterexamples demonstrating the exact boundaries of Theorem 2 (`main.tex:609–635`)
+under all Section 3 standing hypotheses:
 
 1. **Center non-uniqueness (`K^c ≠ ∅`)**: On `EuclideanSpace ℝ (Fin 2)` with `Ks = ∅`,
    `Ku = {0}`, `Kc = {1}`, `A(t)(x₁, x₂) = (x₁, 0)`, and a Peano-type nonlinearity `f`, all
    standing hypotheses hold, yet no boundedly deviating `\bar H` can map every classical solution
-   of `\eqref{sde}` to an integral or classical solution of `\eqref{sde2}`.
+   of Eq. (22) to an integral or classical solution of Eq. (31).
 2. **Measurable projections**: On `ℝ` with `A(t) = -id`, `f(t, x) = 1`, `Ks = {0}`, `Ku = ∅`,
    `Kc = {1}`, `P^0(t) = 1_{[0, 1)}(t) · id`, `P^1(t) = 1_{[1, ∞)}(t) · id`, all standing
-   hypotheses hold, yet neither a continuous `H` solving `\eqref{sde1}` classically nor a
-   continuous `\bar H` solving `\eqref{sde2}` classically can exist.
+   hypotheses hold, yet neither a continuous `H` solving Eq. (30) classically nor a
+   continuous `\bar H` solving Eq. (31) classically can exist.
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.03694».counterexample_barH_center_nonunique`,
-  `Papers.«arxiv-2203.03694».counterexample_barH_center_nonunique_classical`
-- `Papers.«arxiv-2203.03694».counterexample_sde1_not_classical`,
-  `Papers.«arxiv-2203.03694».counterexample_sde2_not_classical`
+- `Papers.arxiv_2203_03694.counterexample_barH_center_nonunique`,
+  `Papers.arxiv_2203_03694.counterexample_barH_center_nonunique_classical`
+- `Papers.arxiv_2203_03694.counterexample_sde1_not_classical`,
+  `Papers.arxiv_2203_03694.counterexample_sde2_not_classical`
 -/
 
 public section
@@ -213,7 +213,7 @@ private lemma ce1_norm_evol_proj0 {t s : ℝ} (ht : 0 ≤ t) (hs : 0 ≤ s) :
     rw [hc00, hc10, add_zero]; simp
   rw [hcomp, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, norm_ce1Proj_eq_one, mul_one]
 
-/-- Standing Green-integral assumptions `\eqref{c1}`–`\eqref{c4}` hold for Counterexample 1. -/
+/-- Standing Green-integral assumptions Eq. (24)–Eq. (27) hold for Counterexample 1. -/
 theorem ce1_hasContinuousStandingAssumptions :
     HasContinuousStandingAssumptions ce1A ce1Ks ce1Ku ce1P ce1Lam ce1Mu ce1Nu := by
   rw [hasContinuousStandingAssumptions_iff]
@@ -423,9 +423,9 @@ private lemma ce1_integralSol_coord0_evol {y z : ℝ → EuclideanSpace ℝ (Fin
   simpa [q] using (convex_Ici (0 : ℝ)).is_const_of_fderivWithin_eq_zero
     (fun r hr ↦ (hq_deriv r hr).differentiableWithinAt) hq_fderiv ht le_rfl
 
-/-- Counterexample 1: All standing hypotheses of Theorem 2 (`\label{THM2}`) hold on
+/-- Counterexample 1: All standing hypotheses of Theorem 2 hold on
 `EuclideanSpace ℝ (Fin 2)` with `Kc = {1}`, yet no boundedly deviating map `\bar H` can send
-every classical solution `y` of `\eqref{sde}` to an integral solution of `\eqref{sde2}`. -/
+every classical solution `y` of Eq. (22) to an integral solution of Eq. (31). -/
 theorem counterexample_barH_center_nonunique :
     ContinuousOn ce1A (Ici 0) ∧
     ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin 2) ↦ ce1F p.1 p.2) (Ici 0 ×ˢ univ) ∧
@@ -473,7 +473,7 @@ theorem counterexample_barH_center_nonunique :
   linarith
 
 /-- Classical-solution corollary of Counterexample 1: no boundedly deviating map `\bar H` can
-send every classical solution `y` of `\eqref{sde}` to a classical solution of `\eqref{sde2}`. -/
+send every classical solution `y` of Eq. (22) to a classical solution of Eq. (31). -/
 theorem counterexample_barH_center_nonunique_classical :
     ContinuousOn ce1A (Ici 0) ∧
     ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin 2) ↦ ce1F p.1 p.2) (Ici 0 ×ˢ univ) ∧
@@ -621,7 +621,7 @@ private lemma ce2_norm_evol_proj0 {t s : ℝ} (ht : 0 ≤ t) (hs : 0 ≤ s) :
       ext; simp [ce2P_apply, hs1]
     rw [hcomp, norm_zero]
 
-/-- Standing Green-integral assumptions `\eqref{c1}`–`\eqref{c4}` hold for Counterexample 2. -/
+/-- Standing Green-integral assumptions Eq. (24)–Eq. (27) hold for Counterexample 2. -/
 theorem ce2_hasContinuousStandingAssumptions :
     HasContinuousStandingAssumptions ce2A ce2Ks ce2Ku ce2P ce2Lam ce2Mu ce2Nu := by
   rw [hasContinuousStandingAssumptions_iff]
@@ -709,9 +709,9 @@ private lemma false_of_deriv_jump {z : ℝ → ℝ} {a b : ℝ} (hab : a ≠ b)
   have htri := abs_add_le ((-z c + a) - (-z 1 + b)) (z c - z 1)
   rw [show (-z c + a) - (-z 1 + b) + (z c - z 1) = a - b by ring] at htri; linarith
 
-/-- Counterexample 2 (`\eqref{sde1}`): All standing hypotheses of Theorem 2 (`\label{THM2}`) hold
+/-- Counterexample 2 (Eq. (30)): All standing hypotheses of Theorem 2 hold
 with measurable discontinuous projections `ce2P`, yet no continuous `H` can send every classical
-linear solution `x` to a classical everywhere-differentiable solution of `\eqref{sde1}`. -/
+linear solution `x` to a classical everywhere-differentiable solution of Eq. (30). -/
 theorem counterexample_sde1_not_classical :
     ContinuousOn ce2A (Ici 0) ∧
     ContinuousOn (fun p : ℝ × ℝ ↦ ce2F p.1 p.2) (Ici 0 ×ˢ univ) ∧
@@ -749,10 +749,10 @@ theorem counterexample_sde1_not_classical :
     (by have hd := (hz_sol 1 zero_le_one).hasDerivAt (Ici_mem_nhds one_pos)
         rw [hsum_eq 1] at hd; simpa [z, ce2A_apply] using hd)
 
-/-- Counterexample 2 (`\eqref{sde2}`): All standing hypotheses of Theorem 2 (`\label{THM2}`) hold
+/-- Counterexample 2 (Eq. (31)): All standing hypotheses of Theorem 2 hold
 with measurable discontinuous projections `ce2P`, yet no continuous `\bar H` can send every
 classical nonlinear solution `y` to a classical everywhere-differentiable solution of
-`\eqref{sde2}`. -/
+Eq. (31). -/
 theorem counterexample_sde2_not_classical :
     ContinuousOn ce2A (Ici 0) ∧
     ContinuousOn (fun p : ℝ × ℝ ↦ ce2F p.1 p.2) (Ici 0 ×ˢ univ) ∧

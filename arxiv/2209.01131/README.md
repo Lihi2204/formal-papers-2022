@@ -1,5 +1,7 @@
 # A Generalization of Iseki's Formula and the Transformation of $\theta_1(z, \tau)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Maher Me'meh and Ali Saraeb, *"A generalization of Iseki Formula and the transformation of $\theta_1(z, \tau)$"*, *Hardy-Ramanujan Journal* 45 (2022) 10912 (`arXiv:2209.01131v1`).
 
 ## Scope

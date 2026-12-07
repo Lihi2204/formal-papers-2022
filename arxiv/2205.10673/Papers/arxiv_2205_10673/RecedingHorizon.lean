@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A M Ishtiaque Mahbub, Viet-Anh Le, Andreas
    A. Malikopoulos, "A Safety-Prioritized Receding Horizon Control Framework for Platoon
-   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v1),
+   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v2),
    https://arxiv.org/abs/2205.10673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Receding-Horizon Quadratic Program, Strict Convexity, and Unique Optimal Control
 
 This module formalizes, under standard Lean axioms, the finite-horizon receding-horizon control
-(RHC) optimization problem of `arXiv:2205.10673v1` for ego CAV platoon formation under CTH-RV
+(RHC) optimization problem of `arXiv:2205.10673v2` for ego CAV platoon formation under CTH-RV
 follower predictions and worst-case preceding-vehicle safety constraints.
 
 ## Main declarations

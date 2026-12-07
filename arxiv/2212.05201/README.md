@@ -1,5 +1,7 @@
 # Preference-Aware Inverse Optimization (`arXiv:2212.05201`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, under standard Lean axioms `[propext, Classical.choice, Quot.sound]`) of the mathematical framework, optimization formulations, and algorithmic convergence results in Farzin Ahmadi, Tinglong Dai, and Kimia Ghobadi, *"You Are What You Eat: A Preference-Aware Inverse Optimization Approach"*.
 
 ## Formalization Notes
@@ -62,7 +64,7 @@ Source: Farzin Ahmadi, Tinglong Dai, Kimia Ghobadi, *"You Are What You Eat: A Pr
 - **Title**: *You Are What You Eat: A Preference-Aware Inverse Optimization Approach*
 - **Author(s)**: Farzin Ahmadi, Tinglong Dai, Kimia Ghobadi
 - **Copyright**: Copyright © 2022 Farzin Ahmadi, Tinglong Dai, Kimia Ghobadi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.05201 (`arXiv:2212.05201`, 2022-12-09); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2212.05201 (`arXiv:2212.05201v1`, 2022-12-09); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Code License**: Apache-2.0
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

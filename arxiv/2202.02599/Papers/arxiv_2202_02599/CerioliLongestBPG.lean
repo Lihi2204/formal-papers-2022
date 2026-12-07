@@ -9,6 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2202_02599.Defs
 public import Papers.arxiv_2202_02599.StrongOrdering
 import Mathlib.Data.Finset.Sort
 

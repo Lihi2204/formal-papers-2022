@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Rybczyński, Zbigniew Włodarczyk,
-   "Non-exponential decay in classical stochastic processes with memory", arXiv:2205.13889 (v1),
+   "Non-exponential decay in classical stochastic processes with memory", arXiv:2205.13889 (v3),
    https://arxiv.org/abs/2205.13889, DOI: https://doi.org/10.5506/APhysPolB.54.2-A2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Contour.Winding.Number.Rectangle
 # Residue Summation and Bromwich Contour Inversion (Appendix A, Part 2)
 
 Formalizes the residue computation and Bromwich contour inversion in Appendix A (`sec:Appendix`,
-Eq. (A2) and L267–268) of Rybczyński and Włodarczyk (`arXiv:2205.13889v1`), deriving the
+Eq. (A2) and L267–268) of Rybczyński and Włodarczyk (`arXiv:2205.13889v3`), deriving the
 analytical survival formulas of Sections 3–4 (`survivalOverdamped`, `survivalCritical`,
 `survivalUnderdamped`, `survivalUnified`) directly from `meanLaplaceRatio P₀ γ τ`:
 

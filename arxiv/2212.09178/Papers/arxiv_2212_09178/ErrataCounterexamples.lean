@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,11 +23,11 @@ import TauCeti.Probability.Quantile
 # Errata Counterexamples for Support Vector Regression in the Risk Quadrangle Framework
 
 Formalizes four verified counterexamples to printed statements in Anton Malandii and Stan Uryasev,
-*Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Lean
+*Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v6`), under standard Lean
 axioms:
 
 * `Papers.arxiv_2212_09178.errata_remark3_ac_plateau_counterexample`: refutes Remark 3
-  (`\label{singleton remark}`, `main.tex:699–701`) using an absolutely continuous plateau measure on
+  (`main.tex:699–701`) using an absolutely continuous plateau measure on
   `[0, 1] ∪ [2, 3]` where `cdf μ` is continuous yet `q_{1/2}(id) = [1, 2]` and
   `1 ∈ cvarNormStatistic μ 0 id \ vapnikStatistic μ (1 / 4) id`.
 * `Papers.arxiv_2212_09178.errata_remark5_eq4_6_counterexample`: refutes the strict residual-span
@@ -42,10 +42,9 @@ axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.09178v1`):
-* Section 3.2 (`\label{singleton remark}`, Remark 3).
-* Section 4.2 (Remark 5, `\label{selection of eps}` / `\label{selection of eps fin}`,
-  Eqs. `(4.6)`–`(4.7)`).
+Corresponds to `main.tex` (`arXiv:2212.09178v6`):
+* Section 3.2 (Remark 3).
+* Section 4.2 (Remark 5, Eqs. `(4.6)`–`(4.7)`).
 * Section 4.4 (Step 4, `main.tex:1068`).
 * Section 5.2 (`main.tex:1213, 1225`).
 
@@ -148,7 +147,7 @@ private lemma mem_rvQuantileInterval_uniformOn_fin {k : ℕ} [NeZero k] (f : Fin
 
 end InternalHelpers
 
-/-- **Errata Counterexample for Remark 3 (`\label{singleton remark}`, `main.tex:699–701`)**:
+/-- **Errata Counterexample for Remark 3 (`main.tex:699–701`)**:
 the absolutely continuous probability measure
 `μ = (1 / 2) volume|_{[0, 1]} + (1 / 2) volume|_{[2, 3]}` has a continuous CDF on `ℝ` with a
 flat `1 / 2`-plateau on `[1, 2]`, so `q_{1/2}(id) = [1, 2]` is non-singleton, `0 ∈ A_{1/4}(id)`,

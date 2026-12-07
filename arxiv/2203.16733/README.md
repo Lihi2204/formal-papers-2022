@@ -1,5 +1,7 @@
 # Neuron Growth Output-Feedback Control by PDE Backstepping
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Cenk Demir, Shumon Koga, and Miroslav Krstic, *"Neuron Growth Output-Feedback Control by PDE Backstepping"*, `arXiv:2203.16733v1` (`BIB_CDC21.tex`).
 
 All definitions, backstepping kernel constructions, Volterra resolvents, Lyapunov functionals, stability theorems, and source-discrepancy counterexamples in `Papers.arxiv_2203_16733` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero new `megatheorem`s. Where `BIB_CDC21.tex` contains minor typographical or sign discrepancies, the formalization proves the repaired statements and all downstream stability results alongside concrete counterexamples in [`Errata.lean`](Papers/arxiv_2203_16733/Errata.lean), documented below under `## Formalization Notes`.

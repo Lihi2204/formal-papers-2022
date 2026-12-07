@@ -15,7 +15,7 @@ public import Papers.arxiv_2209_04647.RainbowFramework
 /-!
 # Existing Coded Caching Schemes under the Generalized Rainbow Framework
 
-This module formalizes Section IV (`\label{existingscheme}`) of Min Xu, Zixiang Xu, Gennian Ge,
+This module formalizes Section IV of Min Xu, Zixiang Xu, Gennian Ge,
 and Min-Qian Liu, *"A generic framework for coded caching and distributed computation schemes"*
 (`arXiv:2209.04647v1`), under standard Lean axioms:
 
@@ -24,7 +24,7 @@ and Min-Qian Liu, *"A generic framework for coded caching and distributed comput
    - Strong edge coloring of a bipartite graph (`IsBipartiteStrongEdgeColoring E φ`) and the two
      rainbow conditions on edge subsets `Ĉ = E ⊆ 𝒜 × ℬ` (`IsPDARainbowEdgeColoring E φ`,
      lines 287--288);
-   - **Theorem IV.1 (`\cite{2018SEC}`, lines 273--279)**: An $F \times K$ array $P$ is a PDA if
+   - **Theorem IV.1 (Yan et al. 2018, lines 273--279)**: An $F \times K$ array $P$ is a PDA if
      and only if every user vertex in $\mathcal{K}$ has constant degree $F - Z$ and the induced
      edge coloring is a strong edge coloring;
    - **Theorem IV.2 (lines 292--294) & Remark IV.1 (lines 296--298)**: Every PDA scheme is
@@ -46,13 +46,16 @@ and Min-Qian Liu, *"A generic framework for coded caching and distributed comput
      the Maddah-Ali--Niesen rainbow scheme (`aliNiesenScheme n t Φ`), and the trivial coloring
      attains rate $\binom{n}{t+1} / \binom{n}{t} = (n - t) / (t + 1)$.
 4. **Tang--Ramamoorthy linear block code scheme** (Section IV.D, lines 357--406):
-   - **Definition IV.2 (lines 367--371)** and the $n = k + 1$ non-codeword coloring construction
-     (lines 373--380), proving unique codeword completion off any single coordinate, pairwise
-     intersection cardinality $|C_i \cap C_j| = n$ (`\label{rainbow_pro}`, line 375), and
-     `IsRainbowColoring`;
+   - **Definition IV.2 (lines 367--371) and Equation (1) (line 375)**: pair-set cardinality
+     `card_insert_codewordPairSet` for any codeword and pairwise intersection cardinality
+     `|C_i ∩ C_j| = n` (`card_inter_tangRamamoorthyMemberSet`) given codewords agreeing with `s`
+     off coordinates `i` and `j`;
    - **Example IV.1 (lines 381--406)**: concrete verification of the $(q = 2, k = 2, n = 3)$ scheme
      with generator matrix $G = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{pmatrix}$ over
-     `ZMod 2`, achieving $(K, F, M/N, R) = (6, 4, 1/2, 1)$ with 4 color classes of size 3.
+     `ZMod 2`, proving unique codeword completion off any single coordinate
+     (`example41_codewords_eq_vecMul`), `IsRainbowColoring` and pairwise intersection size `n = 3`
+     (`isRainbowColoring_example41Scheme`), and $(K, F, M/N, R) = (6, 4, 1/2, 1)$ with 4 color
+     classes of size 3 (`example41_parameters`).
 
 ## Main declarations
 
@@ -71,7 +74,8 @@ and Min-Qian Liu, *"A generic framework for coded caching and distributed comput
 - `Papers.«arxiv-2209.04647».aliNiesenScheme`,
   `Papers.«arxiv-2209.04647».IsAliNiesenProperColoring`,
   `Papers.«arxiv-2209.04647».isRainbowColoring_aliNiesenScheme`,
-  `Papers.«arxiv-2209.04647».aliNiesen_trivial_rate_eq`
+  `Papers.«arxiv-2209.04647».aliNiesen_trivial_rate_eq`,
+  `Papers.«arxiv-2209.04647».isAliNiesenProperColoring_const_zero_not_isRainbowColoring`
 - `Papers.«arxiv-2209.04647».codewordPairSet`,
   `Papers.«arxiv-2209.04647».tangRamamoorthyMemberSet`,
   `Papers.«arxiv-2209.04647».card_inter_tangRamamoorthyMemberSet`,
@@ -83,7 +87,7 @@ and Min-Qian Liu, *"A generic framework for coded caching and distributed comput
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.04647v1`):
-  - Theorem IV.1 (`\cite{2018SEC}`, lines 273--279):
+  - Theorem IV.1 (Yan et al. 2018, lines 273--279):
     `isPlacementDeliveryArray_iff_strongEdgeColoring`.
   - Lines 285--291 & Theorem IV.2 (lines 292--294) & Remark IV.1 (lines 296--298):
     `isBipartiteStrongEdgeColoring_iff_isPDARainbowEdgeColoring`, `pdaToRainbowScheme`,
@@ -92,14 +96,15 @@ and Min-Qian Liu, *"A generic framework for coded caching and distributed comput
     `disjointSubsetScheme`, `IsDisjointSubsetProperColoring`,
     `isRainbowColoring_disjointSubsetScheme`, `isDisjointSubsetProperColoring_id`.
   - Lemma IV.2 (lines 346--353): `aliNiesenScheme`, `IsAliNiesenProperColoring`,
-    `isRainbowColoring_aliNiesenScheme`, `aliNiesen_trivial_rate_eq`.
-  - Definition IV.2 (lines 369--371), Equation (`\label{rainbow_pro}`, line 375), & Example IV.1
+    `isRainbowColoring_aliNiesenScheme`, `aliNiesen_trivial_rate_eq`,
+    `isAliNiesenProperColoring_const_zero_not_isRainbowColoring`.
+  - Definition IV.2 (lines 369--371), Equation (1) (line 375), & Example IV.1
     (lines 381--406): `codewordPairSet`, `tangRamamoorthyMemberSet`,
     `card_inter_tangRamamoorthyMemberSet`, `example41Generator`, `example41Scheme`,
     `isRainbowColoring_example41Scheme`, `example41_parameters`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_04647
 
@@ -116,7 +121,8 @@ Section IV.A, lines 270--279) if:
 2. whenever two distinct entries `(f₁, k₁) ≠ (f₂, k₂)` share the same non-star color
    `P f₁ k₁ = some c` and `P f₂ k₂ = some c`, we have `f₁ ≠ f₂`, `k₁ ≠ k₂`, `P f₁ k₂ = none`, and
    `P f₂ k₁ = none`. -/
-def IsPlacementDeliveryArray {𝒦 ℱ κ : Type*} [Fintype ℱ] (Z : ℕ) (P : ℱ → 𝒦 → Option κ) : Prop :=
+@[expose] def IsPlacementDeliveryArray {𝒦 ℱ κ : Type*} [Fintype ℱ] (Z : ℕ)
+    (P : ℱ → 𝒦 → Option κ) : Prop :=
   (∀ k : 𝒦, (Finset.univ.filter (fun f : ℱ ↦ P f k = none)).card = Z) ∧
     ∀ ⦃f₁ f₂ : ℱ⦄ ⦃k₁ k₂ : 𝒦⦄ ⦃c : κ⦄,
       P f₁ k₁ = some c → P f₂ k₂ = some c → (f₁, k₁) ≠ (f₂, k₂) →
@@ -131,7 +137,8 @@ lemma isPlacementDeliveryArray_def {𝒦 ℱ κ : Type*} [Fintype ℱ] (Z : ℕ)
 
 /-- The set of non-star edges `ℰ = {(k, f) ∈ 𝒦 × ℱ | P f k ≠ none}` of the bipartite graph
 associated to an array `P : ℱ → 𝒦 → Option κ` (Section IV.A, line 281). -/
-def pdaEdges {𝒦 ℱ κ : Type*} [Fintype 𝒦] [Fintype ℱ] (P : ℱ → 𝒦 → Option κ) : Finset (𝒦 × ℱ) :=
+@[expose] def pdaEdges {𝒦 ℱ κ : Type*} [Fintype 𝒦] [Fintype ℱ]
+    (P : ℱ → 𝒦 → Option κ) : Finset (𝒦 × ℱ) :=
   (Finset.univ ×ˢ Finset.univ).filter (fun e : 𝒦 × ℱ ↦ (P e.2 e.1).isSome)
 
 lemma pdaEdges_def {𝒦 ℱ κ : Type*} [Fintype 𝒦] [Fintype ℱ] (P : ℱ → 𝒦 → Option κ) :
@@ -147,7 +154,8 @@ lemma mem_pdaEdges_iff {𝒦 ℱ κ : Type*} [Fintype 𝒦] [Fintype ℱ]
 (Section IV.A, line 271) if any two distinct edges `e₁ ≠ e₂ ∈ ℰ` with `φ e₁ = φ e₂` are neither
 adjacent (`e₁.1 ≠ e₂.1` and `e₁.2 ≠ e₂.2`) nor connected by another edge in `ℰ`
 (`(e₁.1, e₂.2) ∉ ℰ` and `(e₂.1, e₁.2) ∉ ℰ`). -/
-def IsBipartiteStrongEdgeColoring {𝒦 ℱ κ : Type*} (ℰ : Finset (𝒦 × ℱ)) (φ : 𝒦 × ℱ → κ) : Prop :=
+@[expose] def IsBipartiteStrongEdgeColoring {𝒦 ℱ κ : Type*} (ℰ : Finset (𝒦 × ℱ))
+    (φ : 𝒦 × ℱ → κ) : Prop :=
   ∀ ⦃e₁ e₂ : 𝒦 × ℱ⦄, e₁ ∈ ℰ → e₂ ∈ ℰ → φ e₁ = φ e₂ → e₁ ≠ e₂ →
     e₁.1 ≠ e₂.1 ∧ e₁.2 ≠ e₂.2 ∧ (e₁.1, e₂.2) ∉ ℰ ∧ (e₂.1, e₁.2) ∉ ℰ
 
@@ -253,7 +261,7 @@ theorem isBipartiteStrongEdgeColoring_iff_isPDARainbowEdgeColoring
         rw [hset]; exact card_le_two
       exact (h2 he₁ he₂ he₃ hne h23 h13 hA hB).1 hcol
 
-/-- **Theorem IV.1 (`\cite{2018SEC}`, lines 273--279)**:
+/-- **Theorem IV.1 (Yan et al. 2018, lines 273--279)**:
 An `ℱ × 𝒦` array `P : ℱ → 𝒦 → Option κ` (whose non-star entries `(k, f) ∈ pdaEdges P` are
 colored by `φ(k, f)`) is a `(K, F, Z)` Placement Delivery Array if and only if:
 1. every user vertex `k ∈ 𝒦` has constant degree `Fintype.card ℱ - Z` in `pdaEdges P` (with
@@ -347,7 +355,7 @@ section DisjointSubsets
 
 /-- The collection `binom([n], k) = (Icc 1 n).powersetCard k` of all `k`-element subsets of
 `[n] = Icc 1 n`. -/
-def nSubsets (n k : ℕ) : Finset (Finset ℕ) :=
+@[expose] def nSubsets (n k : ℕ) : Finset (Finset ℕ) :=
   (Icc 1 n).powersetCard k
 
 lemma nSubsets_def (n k : ℕ) :
@@ -494,7 +502,7 @@ def aliNiesenScheme {κ : Type*} (n t : ℕ) (Φ : Finset ℕ → κ) :
 1. if `C₁ ≠ C₂ ∈ Ĉ` and `(C₁ ∩ C₂).Nonempty`, then `Φ C₁ ≠ Φ C₂`;
 2. if `C₁, C₂, C₃ ∈ Ĉ` are pairwise distinct and `C₁ ⊆ C₂ ∪ C₃`, then `C₁, C₂, C₃` receive
    pairwise distinct colors under `Φ`. -/
-def IsAliNiesenProperColoring {κ : Type*} (n t : ℕ) (Φ : Finset ℕ → κ) : Prop :=
+@[expose] def IsAliNiesenProperColoring {κ : Type*} (n t : ℕ) (Φ : Finset ℕ → κ) : Prop :=
   (∀ ⦃C₁ C₂ : Finset ℕ⦄, C₁ ∈ nSubsets n (t + 1) → C₂ ∈ nSubsets n (t + 1) →
     C₁ ≠ C₂ → (C₁ ∩ C₂).Nonempty → Φ C₁ ≠ Φ C₂) ∧
   (∀ ⦃C₁ C₂ C₃ : Finset ℕ⦄,
@@ -582,6 +590,54 @@ theorem aliNiesen_trivial_rate_eq {K t : ℕ} (ht : t ≤ K) :
   rw [← Nat.cast_sub ht]
   exact_mod_cast Nat.choose_succ_right_eq K t
 
+/-- Sharpness of `1 ≤ t` in **Lemma IV.2 (`main.tex:346--353`)**: when `t = 0` and `2 ≤ n`, the
+constant coloring `fun _ ↦ (0 : Fin 1)` satisfies `IsAliNiesenProperColoring n 0` (distinct
+singletons in `binom([n], 1)` are disjoint and no singleton is covered by two other distinct
+singletons), yet `aliNiesenScheme n 0` fails `IsRainbowColoring`. -/
+theorem isAliNiesenProperColoring_const_zero_not_isRainbowColoring {n : ℕ} (hn : 2 ≤ n) :
+    IsAliNiesenProperColoring n 0 (fun _ ↦ (0 : Fin 1)) ∧
+      ¬ (aliNiesenScheme n 0 (fun _ ↦ (0 : Fin 1))).IsRainbowColoring := by
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · intro C₁ C₂ hC₁ hC₂ hne ⟨x, hx⟩
+    rw [mem_nSubsets_iff] at hC₁ hC₂
+    rw [mem_inter] at hx
+    rw [card_eq_one] at hC₁ hC₂
+    rcases hC₁.2 with ⟨a, rfl⟩
+    rcases hC₂.2 with ⟨b, rfl⟩
+    simp only [mem_singleton] at hx
+    exact False.elim (hne (by rw [← hx.1, ← hx.2]))
+  · intro C₁ C₂ C₃ hC₁ hC₂ hC₃ h12 _ h13 hsub
+    rw [mem_nSubsets_iff] at hC₁ hC₂ hC₃
+    rw [card_eq_one] at hC₁ hC₂ hC₃
+    rcases hC₁.2 with ⟨a, rfl⟩
+    rcases hC₂.2 with ⟨b, rfl⟩
+    rcases hC₃.2 with ⟨c, rfl⟩
+    have ha : a ∈ ({b} : Finset ℕ) ∪ {c} := hsub (mem_singleton_self a)
+    simp only [mem_union, mem_singleton] at ha
+    rcases ha with rfl | rfl
+    · exact False.elim (h12 rfl)
+    · exact False.elim (h13 rfl)
+  · intro hrain
+    let a₁ : {a : ℕ // a ∈ Icc 1 n} := ⟨1, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+    let a₂ : {a : ℕ // a ∈ Icc 1 n} := ⟨2, mem_Icc.mpr ⟨by omega, by omega⟩⟩
+    let B : {B : Finset ℕ // B ∈ nSubsets n 0} := ⟨∅, by simp [nSubsets_def]⟩
+    have h₁ : (aliNiesenScheme n 0 (fun _ ↦ (0 : Fin 1))).op a₁ B ∈
+        (aliNiesenScheme n 0 (fun _ ↦ (0 : Fin 1))).coloredSet := by
+      change ({1} : Finset ℕ) ∈ nSubsets n 1
+      rw [mem_nSubsets_iff]
+      exact ⟨singleton_subset_iff.mpr (mem_Icc.mpr ⟨by omega, by omega⟩), card_singleton 1⟩
+    have h₂ : (aliNiesenScheme n 0 (fun _ ↦ (0 : Fin 1))).op a₂ B ∈
+        (aliNiesenScheme n 0 (fun _ ↦ (0 : Fin 1))).coloredSet := by
+      change ({2} : Finset ℕ) ∈ nSubsets n 1
+      rw [mem_nSubsets_iff]
+      exact ⟨singleton_subset_iff.mpr (mem_Icc.mpr ⟨by omega, by omega⟩), card_singleton 2⟩
+    have hne : (a₁, B) ≠ (a₂, B) := by
+      intro hEq
+      have : a₁.1 = a₂.1 := congrArg (fun p ↦ p.1.1) hEq
+      dsimp [a₁, a₂] at this
+      omega
+    exact hrain (p₁ := (a₁, B)) (p₂ := (a₂, B)) h₁ h₂ rfl hne h₁
+
 end AliNiesen
 
 /-! ### 4. Tang--Ramamoorthy Linear Block Code Scheme (Section IV.D, Definition IV.2) -/
@@ -593,7 +649,7 @@ variable {q : Type*} [DecidableEq q]
 /-- For a codeword `b : Fin n → q` of length `n`, its corresponding pair set
 `{(0, b₀), (1, b₁), ..., (n - 1, b_{n-1})} ⊆ Fin n × q` of cardinality `n`
 (Section IV.D, line 368). -/
-def codewordPairSet {n : ℕ} (b : Fin n → q) : Finset (Fin n × q) :=
+@[expose] def codewordPairSet {n : ℕ} (b : Fin n → q) : Finset (Fin n × q) :=
   Finset.univ.image (fun i : Fin n ↦ (i, b i))
 
 lemma codewordPairSet_def {n : ℕ} (b : Fin n → q) :
@@ -632,7 +688,7 @@ on all coordinates `i ≠ j` (`b i = s i` for `i ≠ j`) while `b j ≠ s j`, th
 def tangRamamoorthyMemberSet {n : ℕ} (s b : Fin n → q) (j : Fin n) : Finset (Fin n × q) :=
   insert (j, s j) (codewordPairSet b)
 
-/-- **Equation (`\label{rainbow_pro}`, line 375)**: For any sequence `s : Fin n → q`, any two
+/-- **Equation (1) (line 375)**: For any sequence `s : Fin n → q`, any two
 distinct coordinates `i ≠ j ∈ Fin n`, and codewords `b_i, b_j : Fin n → q` such that `b_i` agrees
 with `s` outside `{i}` (`b_i i ≠ s i`) and `b_j` agrees with `s` outside `{j}` (`b_j j ≠ s j`),
 the sets `C_i(s)` and `C_j(s)` have cardinality `n + 1` and their intersection `C_i(s) ∩ C_j(s)`
@@ -730,8 +786,7 @@ def example41Scheme :
   pairColor := example41PairColor
 
 /-- `example41Scheme` satisfies `IsRainbowColoring`, and in each of the 4 color classes, any two
-distinct 4-element sets intersect in a set of cardinality `n = 3`
-(Equation `\label{rainbow_pro}`). -/
+distinct 4-element sets intersect in a set of cardinality `n = 3` (Equation (1)). -/
 theorem isRainbowColoring_example41Scheme :
     example41Scheme.IsRainbowColoring ∧
       ∀ p₁ ∈ example41Scheme.uncachedPairs, ∀ p₂ ∈ example41Scheme.uncachedPairs,

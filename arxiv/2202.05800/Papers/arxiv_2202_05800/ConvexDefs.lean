@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 Formalization of the Armijo–Goldstein sufficient-decrease condition, terminating geometric
 backtracking line search, and twice continuously differentiable smooth strongly convex
-Hessian-Lipschitz local and federated objectives (`arXiv:2202.05800v1`).
+Hessian-Lipschitz local and federated objectives (`arXiv:2202.05800v2`).
 
 ## Main declarations
 
@@ -56,16 +56,16 @@ Hessian-Lipschitz local and federated objectives (`arXiv:2202.05800v1`).
 
 ## Source correspondence
 
-Corresponds to `JMLR/section_2.tex`, `section_4.tex`, and
-`section_5.tex` (`arXiv:2202.05800v1`):
-* , : `armijoCond`, `armijoBacktrackingStep`.
-* , : `fedCost`,
+Corresponds to `JMLR/section_2.tex`, `JMLR/section_4.tex`, and
+`JMLR/section_5.tex` (`arXiv:2202.05800v2`):
+* Eq. (18) and Algorithm 2 (`section_4.tex:5–21`): `armijoCond`, `armijoBacktrackingStep`.
+* Eq. (1), Assumption 1 (`section_2.tex:11–46`), and Theorem 10 (`section_5.tex:117`): `fedCost`,
   `IsLocalSmoothStronglyConvex`, `IsFedSmoothStronglyConvex`, `avgKappa`, `avgSmooth`, `avgLip`,
   `gradient_fedCost`, `hessianMat_fedCost`,
   `IsFedSmoothStronglyConvex.isLocalSmoothStronglyConvex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -78,6 +78,7 @@ section ArmijoLineSearch
 
 /-- The Armijo–Goldstein sufficient-decrease condition
 $f(\theta - \eta p) \leq f(\theta) - \alpha \eta \langle p, g \rangle$. -/
+@[expose]
 def armijoCond {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (θ p g : EuclideanSpace ℝ (Fin n)) (α η : ℝ) : Prop :=
   f (θ - η • p) ≤ f θ - α * η * ⟪p, g⟫_ℝ
@@ -718,6 +719,7 @@ theorem tendsto_sub_minimizerOfStrongConvex_of_tendsto_gradient {n : ℕ}
 
 /-- Global federated learning empirical objective
 $f(\theta) = \frac{1}{M} \sum_{i=1}^M f_i(\theta)$. -/
+@[expose]
 noncomputable def fedCost {M n : ℕ} (f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (M : ℝ)⁻¹ * ∑ i : Fin M, f i θ
@@ -728,6 +730,7 @@ theorem fedCost_def {M n : ℕ} (f : Fin M → EuclideanSpace ℝ (Fin n) → �
 
 /-- Federated smoothness, strong convexity, and Hessian Lipschitz assumption across all `M`
 agents. -/
+@[expose]
 def IsFedSmoothStronglyConvex {M n : ℕ} (f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ)
     (κ K L : Fin M → ℝ) : Prop :=
   ∀ i : Fin M, IsLocalSmoothStronglyConvex (f i) (κ i) (K i) (L i)
@@ -746,6 +749,7 @@ theorem isFedSmoothStronglyConvex_iff {M n : ℕ} (f : Fin M → EuclideanSpace 
 
 /-- Arithmetic average $\bar{\kappa} = \frac{1}{M} \sum_{i=1}^M \kappa_i$ of local
 strong-convexity constants. -/
+@[expose]
 noncomputable def avgKappa {M : ℕ} (κ : Fin M → ℝ) : ℝ := (M : ℝ)⁻¹ * ∑ i : Fin M, κ i
 
 /-- Definitional expansion of `avgKappa`. -/
@@ -760,6 +764,7 @@ theorem avgKappa_pos {M n : ℕ} [NeZero M] {f : Fin M → EuclideanSpace ℝ (F
     (Finset.sum_pos (fun i _ ↦ (hf i).κ_pos) Finset.univ_nonempty)
 
 /-- Arithmetic average $\bar{K} = \frac{1}{M} \sum_{i=1}^M K_i$ of local smoothness constants. -/
+@[expose]
 noncomputable def avgSmooth {M : ℕ} (K : Fin M → ℝ) : ℝ := (M : ℝ)⁻¹ * ∑ i : Fin M, K i
 
 /-- Definitional expansion of `avgSmooth`. -/
@@ -775,6 +780,7 @@ theorem avgSmooth_pos {M n : ℕ} [NeZero M] [NeZero n]
 
 /-- Arithmetic average $\bar{L} = \frac{1}{M} \sum_{i=1}^M L_i$ of local Hessian Lipschitz
 constants. -/
+@[expose]
 noncomputable def avgLip {M : ℕ} (L : Fin M → ℝ) : ℝ := (M : ℝ)⁻¹ * ∑ i : Fin M, L i
 
 /-- Definitional expansion of `avgLip`. -/

@@ -17,44 +17,44 @@ import TauCeti.Analysis.Matrix.Sqrt
 /-!
 # Exact Covariance Steering, Loose-Relaxation Counterexample, and State-Only Multiplicative Noise
 
-This module formalizes Section III-B (`arXiv:2210.01743`, Subsection `ss:exactCS`) and the UAV
-double-integrator benchmark in Section IV (`s:numerical-experiments`) on the exact covariance
-steering problem (`problem:exact-problem-definition`), where $\Sigma_N = \Sigma_{\mathrm{d}}$:
+This module formalizes Section III-B (`arXiv:2210.01743v1`) and the UAV double-integrator
+benchmark in Section IV on the exact covariance steering problem (Problem 1), where
+$\Sigma_N = \Sigma_{\mathrm{d}}$:
 
-1. The stage-2 semidefinite program (`eq:covariance-relaxed-problem`) obtained after fixing the
-   feedforward controls $\bar{u}_k^\star$ and state means $\mu_k^\star$ from the relaxed problem.
+1. The stage-2 semidefinite program (Eqs. (16a)–(16d)) obtained after fixing the feedforward
+   controls $\bar{u}_k^\star$ and state means $\mu_k^\star$ from the relaxed problem.
 2. Exact moment realization of any feasible stage-2 SDP solution via randomized affine
-   state-feedback policies (`eq:randomized-state-feedback`) with auxiliary perturbation covariance
+   state-feedback policies (Eq. (18)) with auxiliary perturbation covariance
    $P_k = \mathbf{M}_k - L_k \Sigma_k^{-1} L_k^{\mathrm{T}} \succeq 0$.
-3. Example 1 (`example:loose-inequality`): an explicit $N = 1$, $n = 2$, $m = 1$, $M = 1$ instance
-   with both state and control multiplicative noise where the stage-2 SDP is feasible and its
-   unique feasible (hence optimal) solution satisfies $\mathbf{M}_0 - L_0 \Sigma_0^{-1}
-   L_0^{\mathrm{T}} > 0$, proving that no deterministic affine state-feedback policy can steer
-   $\Sigma_0$ to $\Sigma_{\mathrm{d}}$.
+3. Example 1: an explicit $N = 1$, $n = 2$, $m = 1$, $M = 1$ instance with both state and control
+   multiplicative noise where the stage-2 SDP is feasible and its unique feasible (hence optimal)
+   solution satisfies $\mathbf{M}_0 - L_0 \Sigma_0^{-1} L_0^{\mathrm{T}} > 0$, proving that no
+   deterministic affine state-feedback policy can steer $\Sigma_0$ to $\Sigma_{\mathrm{d}}$, and
+   showing that the paper's rounded MOSEK values violate $\Sigma_1 = \Sigma_{\mathrm{d}}$.
 4. Strict one-step Schur-complement slack elimination for the covariance equation
    $Z = L^{\mathrm{T}} Y^{\mathrm{T}} + Y L + Y \mathbf{M} Y^{\mathrm{T}}$
-   (`\cite[Theorem 3]{p:balci2022exactcovariancewasserstein}`,
-   `eq:prop2helpersdp`–`eq:prop2helpersdp2`), proved under standard Lean axioms via whitening,
-   singular-value decomposition, and spectral trace maximization.
-5. Proposition 2 (`prop:proposition2`): when control multiplicative noise vanishes
-   ($\bar{B}_{k,\ell} = 0$) and $A_k$ is invertible for all $k$, every optimal stage-2 SDP
-   solution satisfies $\mathbf{M}_k^\star = L_k^\star (\Sigma_k^\star)^{-1}
-   (L_k^\star)^{\mathrm{T}}$ for all $k$, recovering an admissible deterministic affine policy for
-   Problem 1, accompanied by an unconditional non-degenerate joint-hypothesis witness.
+   (Eqs. (19a)–(19e)), proved under standard Lean axioms via whitening, singular-value
+   decomposition, and spectral trace maximization.
+5. Proposition 2: when control multiplicative noise vanishes ($\bar{B}_{k,\ell} = 0$) and $A_k$ is
+   invertible for all $k$, every optimal stage-2 SDP solution satisfies
+   $\mathbf{M}_k^\star = L_k^\star (\Sigma_k^\star)^{-1} (L_k^\star)^{\mathrm{T}}$ for all $k$,
+   recovering an admissible deterministic affine policy for Problem 1, accompanied by an
+   unconditional non-degenerate joint-hypothesis witness.
 6. Intended-domain verification on the 4-state, 2-input UAV double-integrator model of Section IV.
 
 ## Main declarations
 
 - `StepTwoDecision`, `stepTwoDisturbance`, `stepTwoCost`, `IsStepTwoSDPFeasible`,
   `IsStepTwoSDPOptimal`: formalization of the stage-2 exact covariance steering SDP
-  (`eq:covariance-relaxed-problem`).
+  (Eqs. (16a)–(16d)).
 - `stepTwoToRandomizedPolicy`, `randomizedCovTraj_stepTwoToRandomizedPolicy_eq`: realization of
-  any stage-2 SDP solution by a randomized affine policy (`eq:randomized-state-feedback`).
-- `exampleLoosePlant`, `exampleLooseBoundary`, `exampleLoose_unique_stepTwo_feasible`,
-  `exampleLoose_stepTwo_feasible_and_strict_slack`: exact rational verification of Example 1
-  (`example:loose-inequality`).
+  any stage-2 SDP solution by a randomized affine policy (Eq. (18)).
+- `exampleLoosePlant`, `exampleLooseWeights`, `exampleLooseBoundary`,
+  `exampleLoose_unique_stepTwo_feasible`, `exampleLoose_stepTwo_optimal`,
+  `exampleLoose_stepTwo_feasible_and_strict_slack`, `exampleLoose_printed_values_infeasible`:
+  exact rational verification of Example 1.
 - `oneStep_sdp_strict_cost_reduction`, `oneStep_sdp_slack_reduction`: strict and weak one-step
-  slack elimination lemmas for the one-step SDP (`eq:prop2helpersdp2`).
+  slack elimination lemmas for the one-step SDP (Eqs. (19a)–(19e)).
 - `proposition2_tight_when_no_control_mult_noise`: universal tightness of every optimal stage-2
   SDP solution and recovery of a deterministic affine policy when $\bar{B}_{k,\ell} = 0$ and
   $A_k$ is invertible (Proposition 2).
@@ -65,25 +65,30 @@ steering problem (`problem:exact-problem-definition`), where $\Sigma_N = \Sigma_
 
 ## Source correspondence
 
-- `\label{eq:covariance-relaxed-problem}`, `\label{eq:covariance-relaxed-problem-Mk-constr}`:
-  `StepTwoDecision`, `stepTwoDisturbance`, `stepTwoCost`, `IsStepTwoSDPFeasible`,
-  `IsStepTwoSDPOptimal`.
-- `\label{example:loose-inequality}`: `exampleLoosePlant`, `exampleLooseBoundary`,
-  `exampleLoose_unique_stepTwo_feasible`, `exampleLoose_stepTwo_feasible_and_strict_slack`.
-- `\label{eq:randomized-state-feedback}`: `stepTwoToRandomizedPolicy`,
-  `randomizedCovTraj_stepTwoToRandomizedPolicy_eq`.
-- `\label{prop:proposition2}`, `\label{eq:prop2helpersdp}`, `\label{eq:prop2helpersdp2}`:
-  `oneStep_sdp_strict_cost_reduction`, `oneStep_sdp_slack_reduction`,
-  `proposition2_tight_when_no_control_mult_noise`, `proposition2_nonvacuous`.
-- `\label{s:numerical-experiments}`: `uavDoubleIntegratorPlant`, `uavBoundary`,
-  `uavA_isUnit`.
+- Eqs. (16a)–(16d): `StepTwoDecision`, `stepTwoDisturbance`, `stepTwoCost`,
+  `IsStepTwoSDPFeasible`, `IsStepTwoSDPOptimal`.
+- Example 1: `exampleLoosePlant`, `exampleLooseWeights`, `exampleLooseBoundary`,
+  `exampleLoose_unique_stepTwo_feasible`, `exampleLoose_stepTwo_optimal`,
+  `exampleLoose_stepTwo_feasible_and_strict_slack`, `exampleLoose_printed_values_infeasible`.
+- Eq. (18): `stepTwoToRandomizedPolicy`, `randomizedCovTraj_stepTwoToRandomizedPolicy_eq`.
+- Proposition 2 and Eqs. (19a)–(19e): `oneStep_sdp_strict_cost_reduction`,
+  `oneStep_sdp_slack_reduction`, `proposition2_tight_when_no_control_mult_noise`,
+  `proposition2_nonvacuous`.
+- Section IV: `uavDoubleIntegratorPlant`, `uavBoundary`, `uavA_isUnit`.
 
 ## Formalization Notes
 
-None.
+- `IsStepTwoSDPFeasible` requires `(dec.cov k.castSucc).PosDef` only for $k \in \{0, \dots, N-1\}$
+  (where $\Sigma_k^{-1}$ appears in $K_k = L_k \Sigma_k^{-1}$), matching the manuscript; terminal
+  covariance $\Sigma_N = \Sigma_{\mathrm{d}}$ is positive definite by `bdry.hCovd`.
+- In Example 1, the paper's printed MOSEK output
+  ($\mathbf{M}_0 = 0.149$, $L_0 = [-0.0181, -0.008]$) is not an exact solution to
+  $\Sigma_1 = \Sigma_{\mathrm{d}}$ (`exampleLoose_printed_values_infeasible`). We formalize the
+  unique exact rational solution (`exampleLooseOptimalL0`, `exampleLooseOptimalM0`) and prove its
+  uniqueness, optimality under $R_0 = 10, Q_0 = 0.1 I_2$, and strict Schur-complement slack.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,7 +104,7 @@ section StageTwoSDP
 variable {n m M N : ℕ}
 
 /-- Decision variables $(L_k, \Sigma_k, \mathbf{M}_k)$ of the stage-2 semidefinite program
-(`eq:covariance-relaxed-problem`) with fixed feedforward controls $\bar{u}_k^\star$ and state
+(Eqs. (16a)–(16d)) with fixed feedforward controls $\bar{u}_k^\star$ and state
 means $\mu_k^\star$. -/
 @[ext]
 structure StepTwoDecision (n m N : ℕ) where
@@ -113,7 +118,8 @@ structure StepTwoDecision (n m N : ℕ) where
 /-- Constant disturbance matrix $\mathbf{H}_k = W_k + \sum_{\ell=1}^M
 (\bar{A}_{k,\ell} \mu_k^\star \mu_k^{\star\mathrm{T}} \bar{A}_{k,\ell}^{\mathrm{T}} +
 \bar{B}_{k,\ell} \bar{u}_k^\star \bar{u}_k^{\star\mathrm{T}} \bar{B}_{k,\ell}^{\mathrm{T}})$
-in (`eq:covariance-relaxed-problem`). -/
+in Eqs. (16a)–(16d). -/
+@[expose]
 def stepTwoDisturbance (dyn : LinearStochasticDynamics n m M N)
     (μStar : Fin (N + 1) → EuclideanSpace ℝ (Fin n))
     (uStar : Fin N → EuclideanSpace ℝ (Fin m)) (k : Fin N) :
@@ -126,19 +132,20 @@ def stepTwoDisturbance (dyn : LinearStochasticDynamics n m M N)
 /-- Stage-2 objective function
 $\tilde{\mathcal{J}}(\{\mathbf{M}_k, \Sigma_k\}) = \sum_{k=0}^{N-1} \mathrm{tr}(R_k \mathbf{M}_k +
 Q_k \Sigma_k)$. -/
+@[expose]
 def stepTwoCost (weights : QuadraticCostWeights n m N)
     (dec : StepTwoDecision n m N) : ℝ :=
   ∑ k : Fin N, ((weights.R k * dec.M k).trace + (weights.Q k * dec.cov k.castSucc).trace)
 
-/-- Feasibility predicate for the stage-2 exact covariance steering SDP
-(`eq:covariance-relaxed-problem`). -/
+/-- Feasibility predicate for the stage-2 exact covariance steering SDP (Eqs. (16a)–(16d)). -/
+@[expose]
 def IsStepTwoSDPFeasible (dyn : LinearStochasticDynamics n m M N)
     (bdry : CovarianceBoundary n)
     (μStar : Fin (N + 1) → EuclideanSpace ℝ (Fin n))
     (uStar : Fin N → EuclideanSpace ℝ (Fin m))
     (dec : StepTwoDecision n m N) : Prop :=
   dec.cov 0 = bdry.cov₀ ∧
-    (∀ t : Fin (N + 1), (dec.cov t).PosDef) ∧
+    (∀ k : Fin N, (dec.cov k.castSucc).PosDef) ∧
     (∀ k : Fin N, dec.cov k.succ =
       liftedCovStep dyn k (dec.L k) (dec.cov k.castSucc) (dec.M k)
         (vecOuter (μStar k.castSucc)) (vecOuter (uStar k))) ∧
@@ -146,8 +153,8 @@ def IsStepTwoSDPFeasible (dyn : LinearStochasticDynamics n m M N)
       (Matrix.fromBlocks (dec.cov k.castSucc) (dec.L k)ᵀ (dec.L k) (dec.M k)).PosSemidef) ∧
     dec.cov (Fin.last N) = bdry.covd
 
-/-- Optimality predicate for the stage-2 exact covariance steering SDP
-(`eq:covariance-relaxed-problem`). -/
+/-- Optimality predicate for the stage-2 exact covariance steering SDP (Eqs. (16a)–(16d)). -/
+@[expose]
 def IsStepTwoSDPOptimal (dyn : LinearStochasticDynamics n m M N)
     (weights : QuadraticCostWeights n m N) (bdry : CovarianceBoundary n)
     (μStar : Fin (N + 1) → EuclideanSpace ℝ (Fin n))
@@ -157,9 +164,10 @@ def IsStepTwoSDPOptimal (dyn : LinearStochasticDynamics n m M N)
     ∀ dec' : StepTwoDecision n m N, IsStepTwoSDPFeasible dyn bdry μStar uStar dec' →
       stepTwoCost weights dec ≤ stepTwoCost weights dec'
 
-/-- Construct a randomized affine state-feedback policy (`eq:randomized-state-feedback`) from any
-feasible stage-2 SDP decision via $K_k = L_k \Sigma_k^{-1}$ and
+/-- Construct a randomized affine state-feedback policy (Eq. (18)) from any feasible stage-2 SDP
+decision via $K_k = L_k \Sigma_k^{-1}$ and
 $P_k = \mathbf{M}_k - L_k \Sigma_k^{-1} L_k^{\mathrm{T}} \succeq 0$. -/
+@[expose]
 def stepTwoToRandomizedPolicy
     {dyn : LinearStochasticDynamics n m M N} {bdry : CovarianceBoundary n}
     {μStar : Fin (N + 1) → EuclideanSpace ℝ (Fin n)}
@@ -171,7 +179,7 @@ def stepTwoToRandomizedPolicy
   K k := dec.L k * (dec.cov k.castSucc)⁻¹
   P k := dec.M k - Matrix.quadOverLin (dec.L k)ᵀ (dec.cov k.castSucc)
   hP k := by
-    rw [← Matrix.le_iff, ← fromBlocks_M_L_cov_posSemidef_iff (hfeas.2.1 k.castSucc)]
+    rw [← Matrix.le_iff, ← fromBlocks_M_L_cov_posSemidef_iff (hfeas.2.1 k)]
     exact hfeas.2.2.2.1 k
 
 /-- Realization of stage-2 SDP covariance trajectory by `stepTwoToRandomizedPolicy`: when
@@ -201,18 +209,18 @@ theorem randomizedCovTraj_stepTwoToRandomizedPolicy_eq
             randomizedCovTraj dyn bdry
               (stepTwoToRandomizedPolicy ⟨hcov0, hcovpos, hcovdyn, hLMI, hcovN⟩)
               idx.castSucc = dec.cov idx.castSucc := ih (Nat.lt_of_succ_lt ht)
-        have hsymm : (dec.cov idx.castSucc).IsSymm := (hcovpos idx.castSucc).isHermitian
+        have hsymm : (dec.cov idx.castSucc).IsSymm := (hcovpos idx).isHermitian
         let Kk := dec.L idx * (dec.cov idx.castSucc)⁻¹
         let Pk := dec.M idx - Matrix.quadOverLin (dec.L idx)ᵀ (dec.cov idx.castSucc)
         have hL_eq : Kk * dec.cov idx.castSucc = dec.L idx :=
-          mul_inv_mul_of_posDef (hcovpos idx.castSucc) (dec.L idx)
+          mul_inv_mul_of_posDef (hcovpos idx) (dec.L idx)
         have hMP : Kk * dec.cov idx.castSucc * Kkᵀ + Pk = dec.M idx := by
           have hq : Kk * dec.cov idx.castSucc * Kkᵀ =
               Matrix.quadOverLin (dec.L idx)ᵀ (dec.cov idx.castSucc) := by
             calc
               Kk * dec.cov idx.castSucc * Kkᵀ =
                 Matrix.quadOverLin (Kk * dec.cov idx.castSucc)ᵀ (dec.cov idx.castSucc) :=
-                  (quadOverLin_mul_posDef (hcovpos idx.castSucc) Kk).symm
+                  (quadOverLin_mul_posDef (hcovpos idx) Kk).symm
               _ = Matrix.quadOverLin (dec.L idx)ᵀ (dec.cov idx.castSucc) := by rw [hL_eq]
           dsimp [Pk]
           rw [hq, add_sub_cancel]
@@ -249,7 +257,7 @@ end StageTwoSDP
 section LooseExample
 
 /-- System matrix $A_0 = \begin{bmatrix} 1.04 & -0.22 \\ -0.07 & 1.341 \end{bmatrix}$ in
-Example 1 (`example:loose-inequality`). -/
+Example 1. -/
 def exampleLooseA0 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 104 / 100
@@ -315,7 +323,8 @@ lemma exampleLooseCovd_posDef : exampleLooseCovd.PosDef := by
     · have : 0 < (x 1) ^ 2 := sq_pos_of_ne_zero h1
       nlinarith [sq_nonneg (x 0 - (36 / 126 : ℝ) * x 1)]
 
-/-- Linear stochastic plant of Example 1 (`example:loose-inequality`, $n=2, m=1, M=1, N=1$). -/
+/-- Linear stochastic plant of Example 1 ($n=2, m=1, M=1, N=1$). -/
+@[expose]
 def exampleLoosePlant : LinearStochasticDynamics 2 1 1 1 where
   A _ := exampleLooseA0
   B _ := exampleLooseB0
@@ -325,7 +334,16 @@ def exampleLoosePlant : LinearStochasticDynamics 2 1 1 1 where
   bMult _ _ := exampleLooseBMult0
   hW _ := Matrix.PosSemidef.zero
 
+/-- Quadratic cost weights of Example 1 ($R_0 = 10.0$, $Q_0 = 0.1 I_2$). -/
+@[expose]
+def exampleLooseWeights : QuadraticCostWeights 2 1 1 where
+  Q _ := (1 / 10 : ℝ) • 1
+  R _ := (10 : ℝ) • 1
+  hQ _ := Matrix.PosDef.one.posSemidef.smul (by norm_num)
+  hR _ := Matrix.PosDef.one.smul (by norm_num)
+
 /-- Boundary conditions of Example 1 ($\mu_0 = \mu_{\mathrm{d}} = 0$, $\Sigma_0 = I_2$). -/
+@[expose]
 def exampleLooseBoundary : CovarianceBoundary 2 where
   μ₀ := 0
   μd := 0
@@ -335,16 +353,19 @@ def exampleLooseBoundary : CovarianceBoundary 2 where
   hCovd := exampleLooseCovd_posDef
 
 /-- Exact rational optimal feedback matrix $L_0^\star$ for Example 1. -/
+@[expose]
 def exampleLooseOptimalL0 : Matrix (Fin 1) (Fin 2) ℝ :=
   Matrix.of fun _ j ↦ match j with
     | 0 => -28310145497 / 1102338260640
     | 1 => -1746984461 / 183723043440
 
 /-- Exact rational optimal control second-moment matrix $\mathbf{M}_0^\star$ for Example 1. -/
+@[expose]
 def exampleLooseOptimalM0 : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ 400451 / 3196944
 
 /-- Explicit stage-2 decision for Example 1. -/
+@[expose]
 def exampleLooseOptimalDecision : StepTwoDecision 2 1 1 where
   L _ := exampleLooseOptimalL0
   cov t := match t with
@@ -377,13 +398,41 @@ theorem exampleLoose_unique_stepTwo_feasible (dec : StepTwoDecision 2 1 1)
   · ext i j; fin_cases i; fin_cases j <;> simp [exampleLooseOptimalL0, hl0, hl1]
   · ext i j; fin_cases i; fin_cases j; simp [exampleLooseOptimalM0, hm0]
 
-/-- **Example 1 (`example:loose-inequality`)**:
-`exampleLooseOptimalDecision` is feasible (and uniquely optimal) for the stage-2 SDP
-(`eq:covariance-relaxed-problem`), yet the Schur-complement LMI
-(`eq:covariance-relaxed-problem-Mk-constr`)
-is strictly loose: $\mathbf{M}_0 - L_0 \Sigma_0^{-1} L_0^{\mathrm{T}} > 0$. Consequently, no
-deterministic affine state-feedback policy can steer $(\mu_0, \Sigma_0)$ to
-$(\mu_{\mathrm{d}}, \Sigma_{\mathrm{d}})$. -/
+/-- **Printed MOSEK values in Example 1 violate exact covariance assignment**: the manuscript's
+reported solver values $\mathbf{M}_0 = 0.149$ and $L_0 = [-0.0181, -0.008]$ fail
+$\Sigma_1 = \Sigma_{\mathrm{d}}$ with residual $72534 / 25000000 = 0.00290136$ in entry `(1, 1)`,
+so no feasible stage-2 SDP decision realizes them. -/
+theorem exampleLoose_printed_values_infeasible :
+    let printedL0 : Matrix (Fin 1) (Fin 2) ℝ :=
+      Matrix.of fun _ j ↦ match j with | 0 => -181 / 10000 | 1 => -8 / 1000
+    let printedM0 : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 149 / 1000
+    liftedCovStep exampleLoosePlant 0 printedL0 1 printedM0 0 0 1 1 - exampleLooseCovd 1 1 =
+        72534 / 25000000 ∧
+      ¬ ∃ dec : StepTwoDecision 2 1 1,
+        IsStepTwoSDPFeasible exampleLoosePlant exampleLooseBoundary (fun _ ↦ 0) (fun _ ↦ 0) dec ∧
+          dec.L 0 = printedL0 ∧ dec.M 0 = printedM0 := by
+  intro printedL0 printedM0
+  have hres :
+      liftedCovStep exampleLoosePlant 0 printedL0 1 printedM0 0 0 1 1 - exampleLooseCovd 1 1 =
+        72534 / 25000000 := by
+    simp only [liftedCovStep_def, exampleLoosePlant, exampleLooseA0, exampleLooseB0,
+      exampleLooseAMult0, exampleLooseBMult0, exampleLooseCovd, printedL0, printedM0,
+      Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply,
+      Matrix.zero_apply, Matrix.of_apply, Fin.sum_univ_one, Fin.sum_univ_two]
+    norm_num
+  refine ⟨hres, ?_⟩
+  rintro ⟨dec, ⟨hcov0, _, hcovdyn, _, hcovd⟩, hL, hM⟩
+  have h1 : dec.cov 1 = liftedCovStep exampleLoosePlant 0 (dec.L 0) (dec.cov 0) (dec.M 0) 0 0 := by
+    simpa [Fin.succ] using hcovdyn 0
+  obtain ⟨_, hM_eq⟩ := exampleLoose_unique_stepTwo_feasible dec hcov0 h1 hcovd
+  have h00 := congr_fun (congr_fun (hM.symm.trans hM_eq) 0) 0
+  simp only [printedM0, exampleLooseOptimalM0, Matrix.of_apply] at h00
+  norm_num at h00
+
+/-- **Example 1**: `exampleLooseOptimalDecision` is feasible (and uniquely optimal) for the stage-2
+SDP (Eqs. (16a)–(16d)), yet the Schur-complement LMI (Eq. (16d)) is strictly loose:
+$\mathbf{M}_0 - L_0 \Sigma_0^{-1} L_0^{\mathrm{T}} > 0$. Consequently, no deterministic affine
+state-feedback policy can steer $(\mu_0, \Sigma_0)$ to $(\mu_{\mathrm{d}}, \Sigma_{\mathrm{d}})$. -/
 theorem exampleLoose_stepTwo_feasible_and_strict_slack :
     IsStepTwoSDPFeasible exampleLoosePlant exampleLooseBoundary (fun _ ↦ 0) (fun _ ↦ 0)
       exampleLooseOptimalDecision ∧
@@ -422,9 +471,8 @@ theorem exampleLoose_stepTwo_feasible_and_strict_slack :
         le_of_lt hslack_pos
       nlinarith [sq_nonneg (x 0)]
   refine ⟨⟨rfl, ?_, ?_, ?_, rfl⟩, hslack_pos, ?_⟩
-  · intro t; fin_cases t
-    · exact Matrix.PosDef.one
-    · exact exampleLooseCovd_posDef
+  · intro k; fin_cases k
+    exact Matrix.PosDef.one
   · intro k; fin_cases k
     simpa [exampleLooseOptimalDecision] using hcov_eq.symm
   · intro k; fin_cases k
@@ -466,6 +514,21 @@ theorem exampleLoose_stepTwo_feasible_and_strict_slack :
       simp [Matrix.quadOverLin_def]
     rw [hL_eq, hM_eq] at hzero_slack
     exact absurd hzero_slack (ne_of_gt hslack_pos)
+
+/-- `exampleLooseOptimalDecision` is uniquely optimal for the stage-2 SDP
+(Eqs. (16a)–(16d)) of Example 1 with $R_0 = 10$ and $Q_0 = 0.1 I_2$. -/
+theorem exampleLoose_stepTwo_optimal :
+    IsStepTwoSDPOptimal exampleLoosePlant exampleLooseWeights exampleLooseBoundary
+      (fun _ ↦ 0) (fun _ ↦ 0) exampleLooseOptimalDecision := by
+  refine ⟨exampleLoose_stepTwo_feasible_and_strict_slack.1, fun dec' hfeas' ↦ ?_⟩
+  rcases hfeas' with ⟨hcov0', _, hcovdyn', _, hcovd'⟩
+  have h1' : dec'.cov 1 =
+      liftedCovStep exampleLoosePlant 0 (dec'.L 0) (dec'.cov 0) (dec'.M 0) 0 0 := by
+    simpa [Fin.succ] using hcovdyn' 0
+  obtain ⟨_, hM'⟩ := exampleLoose_unique_stepTwo_feasible dec' hcov0' h1' hcovd'
+  simp only [stepTwoCost, Fin.sum_univ_one, Fin.castSucc_zero, exampleLooseOptimalDecision,
+    hcov0', hM', exampleLooseBoundary]
+  exact le_rfl
 
 end LooseExample
 
@@ -907,9 +970,8 @@ private lemma whitened_oneStep_strict_reduction {n m : ℕ}
       rw [Matrix.trace_mul_cycle Vᵀ Δt V, hVVT, Matrix.one_mul]
     rw [hK1_tr, ← hKt_tr, ← hΔ_tr]; exact hhat_lt
 
-/-- **Strict One-Step SDP Cost Reduction**
-(`\cite[Theorem 3]{p:balci2022exactcovariancewasserstein}`,
-`eq:prop2helpersdp`–`eq:prop2helpersdp2`): given any feasible pair $(L_0, \mathbf{M}_0)$ for
+/-- **Strict One-Step SDP Cost Reduction** (Eqs. (19a)–(19e)): given any feasible pair
+$(L_0, \mathbf{M}_0)$ for
 $Z = L^{\mathrm{T}} Y^{\mathrm{T}} + Y L + Y \mathbf{M} Y^{\mathrm{T}}$ and
 $\begin{bmatrix} \Sigma & L^{\mathrm{T}} \\ L & \mathbf{M} \end{bmatrix} \succeq 0$ with
 $\Sigma \succ 0$, $R \succ 0$, and strict Schur-complement slack
@@ -1018,10 +1080,9 @@ theorem oneStep_sdp_strict_cost_reduction {n m : ℕ}
     rw [← hSR_sq, Matrix.mul_assoc, Matrix.trace_mul_comm SR]
   exact ⟨L₁, M₁, hZ₁, rfl, by rw [hRM1_tr, hRM0_tr]; exact hTr⟩
 
-/-- **One-Step SDP Slack Elimination** (`\cite[Theorem 3]{p:balci2022exactcovariancewasserstein}`,
-`eq:prop2helpersdp`–`eq:prop2helpersdp2`): given any feasible pair $(L_0, \mathbf{M}_0)$ for
-$Z = L^{\mathrm{T}} Y^{\mathrm{T}} + Y L + Y \mathbf{M} Y^{\mathrm{T}}$ and
-$\begin{bmatrix} \Sigma & L^{\mathrm{T}} \\ L & \mathbf{M} \end{bmatrix} \succeq 0$ with
+/-- **One-Step SDP Slack Elimination** (Eqs. (19a)–(19e)): given any feasible pair
+$(L_0, \mathbf{M}_0)$ for $Z = L^{\mathrm{T}} Y^{\mathrm{T}} + Y L + Y \mathbf{M} Y^{\mathrm{T}}$
+and $\begin{bmatrix} \Sigma & L^{\mathrm{T}} \\ L & \mathbf{M} \end{bmatrix} \succeq 0$ with
 $\Sigma \succ 0$ and $R \succ 0$, there exists a feasible pair $(L_1, \mathbf{M}_1)$ achieving
 equality $\mathbf{M}_1 = L_1 \Sigma^{-1} L_1^{\mathrm{T}}$ and no larger objective
 $\mathrm{tr}(R \mathbf{M}_1) \le \mathrm{tr}(R \mathbf{M}_0)$. -/
@@ -1042,16 +1103,16 @@ theorem oneStep_sdp_slack_reduction {n m : ℕ}
       oneStep_sdp_strict_cost_reduction hcov hR Y Z L₀ M₀ hZ hLMI hne
     exact ⟨L₁, M₁, hZ₁, hM₁, le_of_lt hlt⟩
 
-/-- **Proposition 2** (`prop:proposition2`):
+/-- **Proposition 2**:
 Suppose control multiplicative noise vanishes ($\bar{B}_{k,\ell} = 0$ for all $k, \ell$) and
 $A_k$ is invertible for all $k \in \{0, \dots, N-1\}$. Then every optimal solution `dec` of the
-stage-2 exact covariance steering SDP (`eq:covariance-relaxed-problem`) satisfies:
+stage-2 exact covariance steering SDP (Eqs. (16a)–(16d)) satisfies:
 1. Tightness $\mathbf{M}_k^\star = L_k^\star (\Sigma_k^\star)^{-1} (L_k^\star)^{\mathrm{T}}$ at
    every stage $k \in \{0, \dots, N-1\}$.
 2. Whenever `μStar` is the state mean trajectory of `uStar` with $\mu_N^\star = \mu_{\mathrm{d}}$,
    the recovered deterministic affine state-feedback policy
    $K_k^\star = L_k^\star (\Sigma_k^\star)^{-1}$ is admissible for the exact covariance steering
-   problem (`problem:exact-problem-definition`), steering $(\mu_0, \Sigma_0)$ to
+   problem (Problem 1), steering $(\mu_0, \Sigma_0)$ to
    $(\mu_{\mathrm{d}}, \Sigma_{\mathrm{d}})$. -/
 theorem proposition2_tight_when_no_control_mult_noise {n m M N : ℕ}
     (dyn : LinearStochasticDynamics n m M N)
@@ -1118,7 +1179,7 @@ theorem proposition2_tight_when_no_control_mult_noise {n m M N : ℕ}
           _ = At * Lᵀ * Btᵀ + Bt * L * Atᵀ + Bt * Mmat * Btᵀ + Ht := by
             rw [hAY, hYTAT, Matrix.mul_assoc]
     obtain ⟨Lt', Mt', hZ', hM', hcost_lt⟩ :=
-      oneStep_sdp_strict_cost_reduction (hcovpos t.castSucc) (weights.hR t) Y Z (dec.L t) (dec.M t)
+      oneStep_sdp_strict_cost_reduction (hcovpos t) (weights.hR t) Y Z (dec.L t) (dec.M t)
         ((hcov_eq_Z (dec.L t) (dec.M t)).mp (hcovdyn t)) (hLMI t) hne
     let dec' : StepTwoDecision n m N :=
       { L := Function.update dec.L t Lt', cov := dec.cov, M := Function.update dec.M t Mt' }
@@ -1129,7 +1190,7 @@ theorem proposition2_tight_when_no_control_mult_noise {n m M N : ℕ}
         · simpa [dec', hk] using hcovdyn k
       · by_cases hk : k = t
         · subst hk; simp only [dec', Function.update_self]
-          rw [fromBlocks_M_L_cov_posSemidef_iff (hcovpos k.castSucc)]; exact le_of_eq hM'.symm
+          rw [fromBlocks_M_L_cov_posSemidef_iff (hcovpos k)]; exact le_of_eq hM'.symm
         · simpa [dec', hk] using hLMI k
     exact not_lt_of_ge (hmin dec' hdec'_feas) <|
       Finset.sum_lt_sum (fun k _ ↦ by
@@ -1147,11 +1208,11 @@ theorem proposition2_tight_when_no_control_mult_noise {n m M N : ℕ}
         let idx : Fin N := ⟨t, Nat.lt_of_succ_lt_succ ht⟩
         have hprev : covTraj dyn bdry pol idx.castSucc = dec.cov idx.castSucc :=
           ih (Nat.lt_of_succ_lt ht)
-        have hsymm : (dec.cov idx.castSucc).IsSymm := (hcovpos idx.castSucc).isHermitian
+        have hsymm : (dec.cov idx.castSucc).IsSymm := (hcovpos idx).isHermitian
         have hL_eq : pol.K idx * dec.cov idx.castSucc = dec.L idx :=
-          mul_inv_mul_of_posDef (hcovpos idx.castSucc) (dec.L idx)
+          mul_inv_mul_of_posDef (hcovpos idx) (dec.L idx)
         have hM_eq : pol.K idx * dec.cov idx.castSucc * (pol.K idx)ᵀ = dec.M idx := by
-          rw [← quadOverLin_mul_posDef (hcovpos idx.castSucc), hL_eq, ← htight idx]
+          rw [← quadOverLin_mul_posDef (hcovpos idx), hL_eq, ← htight idx]
         change covStep dyn idx (meanTraj dyn bdry.μ₀ uStar idx.castSucc)
           (covTraj dyn bdry pol idx.castSucc) (uStar idx) (pol.K idx) = dec.cov idx.succ
         rw [← hμ_traj, hprev, ← liftedCovStep_eq_covStep dyn idx (μStar idx.castSucc)
@@ -1190,10 +1251,9 @@ theorem proposition2_nonvacuous :
   refine ⟨dyn, weights, bdry, μStar, uStar, dec, fun _ _ ↦ rfl, fun _ ↦ isUnit_one, ?_, rfl,
     ⟨?_, ?_⟩⟩
   · ext t i; fin_cases t <;> simp [μStar, uStar, dyn, bdry, meanTraj, meanTrajAux, meanStep_def]
-  · refine ⟨by simp [dec, bdry], fun t ↦ ?_, fun k ↦ ?_, fun k ↦ ?_, by simp [dec, bdry]⟩
-    · fin_cases t
-      · simpa [dec] using Matrix.PosDef.one
-      · simpa [dec] using h52
+  · refine ⟨by simp [dec, bdry], fun k ↦ ?_, fun k ↦ ?_, fun k ↦ ?_, by simp [dec, bdry]⟩
+    · fin_cases k
+      simpa [dec] using Matrix.PosDef.one
     · obtain rfl := Fin.eq_zero k
       have hv0 : vecOuter (μStar 0) = 0 := by ext i j; simp [μStar]
       have hu0 : vecOuter (uStar 0) = 0 := by ext i j; simp [uStar]
@@ -1229,8 +1289,7 @@ end Proposition2
 
 section UAVBenchmark
 
-/-- Sampling interval $\Delta t = 0.01$ ($\sqrt{\Delta t} = 0.1$) in Section IV
-(`s:numerical-experiments`). -/
+/-- Sampling interval $\Delta t = 0.01$ ($\sqrt{\Delta t} = 0.1$) in Section IV. -/
 def uavDt : ℝ := 1 / 100
 
 /-- 4-state double-integrator state transition matrix $A_k$ in Section IV. -/
@@ -1305,6 +1364,7 @@ theorem uavCov₀_and_uavCovd_posDef : uavCov₀.PosDef ∧ uavCovd.PosDef := by
         sq_nonneg (x 2), sq_nonneg (x 3)]
 
 /-- 4-state, 2-input, 2-channel, 60-step UAV double-integrator plant of Section IV. -/
+@[expose]
 def uavDoubleIntegratorPlant : LinearStochasticDynamics 4 2 2 60 where
   A _ := uavA
   B _ := uavB
@@ -1325,6 +1385,7 @@ def uavDoubleIntegratorPlant : LinearStochasticDynamics 4 2 2 60 where
   hW _ := uavW_posSemidef
 
 /-- Boundary specification for the Section IV UAV path-planning problem. -/
+@[expose]
 def uavBoundary : CovarianceBoundary 4 where
   μ₀ := 0
   μd := WithLp.toLp 2 fun i ↦ match i with

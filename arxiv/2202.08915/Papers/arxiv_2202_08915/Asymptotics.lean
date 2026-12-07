@@ -62,12 +62,12 @@ Formalizes the asymptotic limits from Sections 2.2 and 2.3 of `McCue__arXiv2020.
 ## Source correspondence
 
 * `McCue__arXiv2020.tex` (`arXiv:2202.08915v1`):
-  Section 2.2 (, line 143) and Section 2.3 (,
-  lines 157–170), plus the late-time decay form `\eqref{eq:latetime}` (line 204).
+  Section 2.2 (line 143) and Section 2.3 (lines 157–170), plus the late-time decay form `(19)`
+  (line 204).
 
 ## Formalization Notes
 
-* In Section 2.3 (, line 162 of `arXiv:2202.08915v1`), the large-`β`
+* In Section 2.3 (line 162 of `arXiv:2202.08915v1`), the large-`β`
   expansion of `R(u)` is printed as `R(u) ~ u(1 - u) + u^2(1 - u)/(2β)`. Because
   `ln(1 + u/β) = u/β - u^2/(2β^2) + O(1/β^3)`, the second-order term has the opposite sign:
   `R(u) = u(1 - u) - u^2(1 - u)/(2β) + O(1/β^2)` (`tendsto_nonlinReaction_second_order_atTop`,

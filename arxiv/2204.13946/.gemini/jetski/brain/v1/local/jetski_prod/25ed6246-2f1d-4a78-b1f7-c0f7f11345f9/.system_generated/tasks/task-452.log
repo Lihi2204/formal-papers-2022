@@ -1,5 +1,0 @@
-Build completed successfully (11970 jobs).
-duplicate-declarations: checked 11 local modules and 8389 dependency modules; no duplicate declarations.
-axioms: audited 1037 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.SimpleGraph.GraphProduct.diekertLohrey_computablePred_exists_solution_recognisable","TauCeti.IsWordHyperbolicGroup.computablePred_eqConstraintSatisfiable_qiRational"]
-OK   /work/paper/formalization.yaml

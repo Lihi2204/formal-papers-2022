@@ -1,5 +1,7 @@
 # Box-Counting Dimension and Differentiability of Box-Like Statistically Self-Affine Functions (`arXiv:2208.00035`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Box-counting dimension and differentiability of box-like statistically
 self-affine functions* by Pieter Allaart and Taylor Jones (`arXiv:2208.00035`), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

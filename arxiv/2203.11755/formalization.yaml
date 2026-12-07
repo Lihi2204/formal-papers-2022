@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2203.11755"
-  description: "Lean 4 formalization of \"A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas numbers and Integer Points on Elliptic Curves\" (arXiv:2203.11755v1)."
+  description: "Lean 4 formalization of \"A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas numbers and Integer Points on Elliptic Curves\" (arXiv:2203.11755v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -15,18 +15,19 @@ sources:
       - "Gérsica Freitas"
       - "Jean Lelis"
       - "Elaine Silva"
-    id: "https://arxiv.org/abs/2203.11755v1"
+    id: "https://arxiv.org/abs/2203.11755v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2203.11755v1"
+    url: "https://arxiv.org/abs/2203.11755v2"
     source_category: "arxiv"
-    arxiv: "2203.11755v1"
+    arxiv: "2203.11755"
+    arxiv_version: "v2"
     submitted_date: "2022-03-22"
-    updated_date: "2022-03-22"
+    updated_date: "2022-08-14"
 
 classification:
   arxiv:

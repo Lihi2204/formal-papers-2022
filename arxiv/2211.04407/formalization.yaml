@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2211.04407"
     source_category: "arxiv"
     arxiv: "2211.04407"
+    arxiv_version: "v2"
     submitted_date: "2023-07-01"
     doi: "10.1109/tit.2023.3260950"
     venue: "IEEE Transactions on Information Theory (Rank #113)"

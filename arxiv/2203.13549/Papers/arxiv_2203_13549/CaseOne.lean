@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikolai Karol, "An existence criterion for a cycle such that the vertex set beyond this cycle is
-independent", arXiv:2203.13549 (v2), https://arxiv.org/abs/2203.13549. Original paper copyright (c)
+independent", arXiv:2203.13549 (v3), https://arxiv.org/abs/2203.13549. Original paper copyright (c)
 2020 Nikolai Karol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Papers.arxiv_2203_13549.WalkSurgery
 
 This module formalizes Case 1 (including Subcases 1.1 and 1.2) of the proof of the main degree
 criterion in Nikolai Karol, *An existence criterion for a cycle such that the vertex set beyond this
-cycle is independent* (`arXiv:2203.13549v2`, `publicationeng21.11.tex`).
+cycle is independent* (`arXiv:2203.13549v3`, `publicationeng21.11.tex`).
 
 Given a finite graph `G` of order `n` with `n + 2 ≤ 3 * G.minDegree`, no cycle with independent
 complement, and a maximum-length cycle `c` in a cycle–path partition `(c, h)` of `V`, Case 1 rules

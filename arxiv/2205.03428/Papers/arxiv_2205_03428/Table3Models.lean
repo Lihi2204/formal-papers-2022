@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Papers.arxiv_2205_03428.GeneralQuality
 
 Constructs genuine `𝔰𝔲(3)` and `𝔰𝔲(5)` unitary-representation realizations and maximal-quality
 chiral `U(1)` charge assignments for all 7 three-flavor composite QCD axion models in Table 3
-(`\label{tab:nf3}`, lines 663–680) of Podo and Revello (`arXiv:2205.03428v1`), under standard
+(`\label{tab:nf3}`, lines 663–680) of Podo and Revello (`arXiv:2205.03428v3`), under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `Papers.arxiv_2205_03428.table3_concrete_chiral_multiplets`: for every row in `table3Entries`,

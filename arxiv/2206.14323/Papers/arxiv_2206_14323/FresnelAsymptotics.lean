@@ -22,7 +22,7 @@ import PaperLib.Analysis.SpecialFunctions.Sinc
 This module formalizes the asymptotic and decay properties of the continuum Fresnel beamforming
 gain $\mathcal{G}(\gamma_1, \gamma_2)$ from Section III and Section IV of Deshpande et al.,
 *A wideband generalization of the near-field region for extremely large phased-arrays*
-(`arXiv:2206.14323v1`), including the far-field sinc limit along constant beam-squint hyperbolas,
+(`arXiv:2206.14323v2`), including the far-field sinc limit along constant beam-squint hyperbolas,
 the endfire ($\cos \theta = 0$) fixed-aperture continuum limit, van der Corput /
 integration-by-parts stationary-phase bounds, narrowband decay at infinity, and hyperbolic
 confinement of $|\gamma_1 \gamma_2|$ on positive gain superlevel sets.
@@ -43,7 +43,7 @@ confinement of $|\gamma_1 \gamma_2|$ on positive gain superlevel sets.
 
 ## Source correspondence
 
-* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v1`):
+* `main_Nitish_ieee_wcl_v10_sc.tex` (`arXiv:2206.14323v2`):
   - Section III (`Beamforming gain analysis`, Figs. 1–2 decay and narrowband monotonicity,
     `L697-742`): `tendsto_fresnelGain_div_zero_punctured`, `tendsto_fresnelGain_zero_right`,
     `tendsto_gainNfWbApprox_of_cos_eq_zero`, `norm_integral_cexp_pi_div_two_sq_le`,

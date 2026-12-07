@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Man Shun Ma, Yuan Shyong Ooi, Juncheol
    Pyo, "Rigidity results for mean curvature flow graphical translators moving in non-graphical
-   direction", arXiv:2210.03707, https://arxiv.org/abs/2210.03707, DOI:
-   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2023 the author(s), licensed
+   direction", arXiv:2210.03707v1, https://arxiv.org/abs/2210.03707v1, DOI:
+   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,10 +16,10 @@ public import PaperLib.Geometry.TranslatingSoliton.Examples
 public import PaperLib.Geometry.TranslatingSoliton.StructuralPDE
 
 /-!
-# Section 1 Examples and Section 2 Preliminaries for `arXiv:2210.03707`
+# Section 1 Examples and Section 2 Preliminaries for `arXiv:2210.03707v1`
 
 Formalization under standard Lean axioms of the introductory examples and Section 2 preliminaries
-from Ma–Ooi–Pyo (`arXiv:2210.03707`), all placed inside `namespace Papers.arxiv_2210_03707`:
+from Ma–Ooi–Pyo (`arXiv:2210.03707v1`), all placed inside `namespace Papers.arxiv_2210_03707`:
 
 1. **Introductory graphical translator examples**:
    - `section_1_vertical_translator_strictly_meanConvex`: strict mean-convexity of upward vertical

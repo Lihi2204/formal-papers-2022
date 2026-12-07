@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gustaaf B. Jacobs, Hareshram Natarajan,
 Pavel Popov, and David A. Kopriva, "Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
-Method", arXiv:2212.11407 (v1), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
+Method", arXiv:2212.11407 (v2), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ This module formalizes in Lean with standard Lean axioms the Section 3.3.3 ($P =
 zero-neighbor amplification eigenvalue theory, Figure 5 (`Lambda1.pdf`–`Lambda4.pdf`) regime
 analysis, and related errata resolutions from Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov,
 and David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Method*
-(`arXiv:2212.11407v1`).
+(`arXiv:2212.11407v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ and David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
 
 ## Source correspondence
 
-- `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v1`, Sec. 3.3.3,
+- `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v2`, Sec. 3.3.3,
   lines 704–736, and Figure 5 `Lambda1.pdf`–`Lambda4.pdf`): $P = 2$ periodic and zero-neighbor
   amplification spectra and uniform vs. Chebyshev branch merging.
 

@@ -1,5 +1,7 @@
 # Rotational $K^\alpha$-Translators in Minkowski Space (`arXiv:2202.06131`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the classification of spacelike and timelike rotational $K^\alpha$-translators in three-dimensional Lorentz–Minkowski space $\mathbb{R}_1^3 = (\mathbb{R}^3, dx^2 + dy^2 - dz^2)$. All definitions, theorems, propositions, corollaries, gluing properties, and formalization notes repairs are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -80,7 +82,7 @@ During formalization of Muhittin Evren Aydin and Rafael López, *Rotational $K^\
 - **Title**: *Rotational $K^\alpha$-translators in Minkowski space*
 - **Author(s)**: Muhittin Evren Aydin, Rafael López
 - **Copyright**: Copyright © 2022 Muhittin Evren Aydin, Rafael López (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.06131 (`arXiv:2202.06131`); arXiv math.DG (2022)
+- **Source**: https://arxiv.org/abs/2202.06131 (`arXiv:2202.06131v1`); arXiv math.DG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

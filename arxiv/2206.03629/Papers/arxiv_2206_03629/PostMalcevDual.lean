@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_03629.PostMalcevSemidirect
 Formalization under standard Lean axioms of the sub-adjacent Malcev algebra,
 left-multiplication module Malcev algebra, double-bracket Malcev algebra, and dual post-Malcev
 algebra constructions from Section 4.2 of Harrathi, Mabrouk, Ncib, and Silvestrov
-(`arXiv:2206.03629`):
+(`arXiv:2206.03629v1`):
 
 - **Sub-adjacent Malcev algebra**: `SubAdjacentMalcev.instMalcevRing`,
   `SubAdjacentMalcev.satisfiesSagle`, `SubAdjacentMalcev.instMalcevAlgebra`,
@@ -36,14 +36,14 @@ algebra constructions from Section 4.2 of Harrathi, Mabrouk, Ncib, and Silvestro
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.2, Proposition 4.6 (`\label{postmalcev==>malcev}`), Remark 4.1 —
+  - Section 4.2, Proposition 4.6 (Eq. (4.12)), Remark 4.1 —
     `SubAdjacentMalcev.instMalcevRing`, `PostMalcevRing.commSubAdj_eq`
   - Section 4.2, Proposition 4.7 — `subAdjacentLeftTriRep`, `subAdjacent_isMalcevModuleAlgebra`
-  - Section 4.2, Theorem 4.1 (`\label{DoubleBarcket}`) — `DoubleBracketMalcev`
+  - Section 4.2, Theorem 4.1 (Eq. (4.15)) — `DoubleBracketMalcev`
   - Section 4.2, Proposition 4.8 — `DualPostMalcev`, `DualPostMalcev.subAdj_eq`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03629
 
@@ -249,7 +249,7 @@ instance instMalcevAlgebra {R : Type u} [CommRing R] [PostMalcevAlgebra R A] :
 
 /-- Every `PostMalcevHom R A B` induces a Malcev homomorphism between sub-adjacent Malcev
 algebras `SubAdjacentMalcev A →ₗ⁅R⁆ SubAdjacentMalcev B`. -/
-def postMalcevHom {R : Type u} {B : Type*} [CommRing R] [PostMalcevRing B]
+@[expose] def postMalcevHom {R : Type u} {B : Type*} [CommRing R] [PostMalcevRing B]
     [PostMalcevAlgebra R A] [PostMalcevAlgebra R B] (f : PostMalcevHom R A B) :
     MalcevHom R (SubAdjacentMalcev A) (SubAdjacentMalcev B) where
   toFun x := of (f x.toPost)
@@ -264,7 +264,7 @@ def postMalcevHom {R : Type u} {B : Type*} [CommRing R] [PostMalcevRing B]
 
 /-- Every `PostMalcevEquiv R A B` induces a Malcev equivalence between sub-adjacent Malcev
 algebras. -/
-def postMalcevEquiv {R : Type u} {B : Type*} [CommRing R] [PostMalcevRing B]
+@[expose] def postMalcevEquiv {R : Type u} {B : Type*} [CommRing R] [PostMalcevRing B]
     [PostMalcevAlgebra R A] [PostMalcevAlgebra R B] (e : PostMalcevEquiv R A B) :
     MalcevEquiv R (SubAdjacentMalcev A) (SubAdjacentMalcev B) where
   toFun x := of (e x.toPost)
@@ -305,7 +305,7 @@ section LeftTriRep
 
 /-- Left post-Malcev multiplication `x ↦ (y ↦ PostMalcevRing.tri x y)` viewed as an action of the
 sub-adjacent Malcev algebra `SubAdjacentMalcev A` on `A`. -/
-def subAdjacentLeftTriRep (R : Type u) (A : Type v) [CommRing R] [PostMalcevRing A]
+@[expose] def subAdjacentLeftTriRep (R : Type u) (A : Type v) [CommRing R] [PostMalcevRing A]
     [PostMalcevAlgebra R A] : SubAdjacentMalcev A →ₗ[R] Module.End R A where
   toFun x := leftTriRep R A x.toPost
   map_add' x y := LinearMap.ext fun z ↦ PostMalcevRing.add_tri x.toPost y.toPost z
@@ -357,16 +357,16 @@ section DoubleBracket
 
 /-- Double-bracket Malcev algebra `A ⋈ A` with bracket
 `⁅(a, x), (b, y)⁆ = ({a, b}, a ▷ y - b ▷ x + ⁅x, y⁆)`. -/
-def DoubleBracketMalcev (A : Type v) : Type v := A × A
+@[expose] def DoubleBracketMalcev (A : Type v) : Type v := A × A
 
 namespace DoubleBracketMalcev
 
 /-- Pairs `(fst, snd)` into `DoubleBracketMalcev A`. -/
-def mk {A : Type v} (fst snd : A) : DoubleBracketMalcev A := (fst, snd)
+@[expose] def mk {A : Type v} (fst snd : A) : DoubleBracketMalcev A := (fst, snd)
 /-- First component of `DoubleBracketMalcev A`. -/
-def fst {A : Type v} (p : DoubleBracketMalcev A) : A := p.1
+@[expose] def fst {A : Type v} (p : DoubleBracketMalcev A) : A := p.1
 /-- Second component of `DoubleBracketMalcev A`. -/
-def snd {A : Type v} (p : DoubleBracketMalcev A) : A := p.2
+@[expose] def snd {A : Type v} (p : DoubleBracketMalcev A) : A := p.2
 
 @[ext] theorem ext {A : Type v} {p q : DoubleBracketMalcev A}
     (h1 : p.fst = q.fst) (h2 : p.snd = q.snd) : p = q := Prod.ext h1 h2
@@ -499,14 +499,14 @@ section DualPost
 
 /-- Dual post-Malcev algebra wrapper on `A` with bracket `-⁅x, y⁆` and product
 `x ▷' y = x ▷ y + ⁅x, y⁆`. -/
-def DualPostMalcev (A : Type v) : Type v := A
+@[expose] def DualPostMalcev (A : Type v) : Type v := A
 
 namespace DualPostMalcev
 
 /-- Wraps `x : A` into `DualPostMalcev A`. -/
-def of {A : Type v} (x : A) : DualPostMalcev A := x
+@[expose] def of {A : Type v} (x : A) : DualPostMalcev A := x
 /-- Extracts the underlying element of `A` from `DualPostMalcev A`. -/
-def toPost {A : Type v} (x : DualPostMalcev A) : A := x
+@[expose] def toPost {A : Type v} (x : DualPostMalcev A) : A := x
 
 @[simp] theorem toPost_of {A : Type v} (x : A) : toPost (of x) = x := rfl
 @[simp] theorem of_toPost {A : Type v} (x : DualPostMalcev A) : of (toPost x) = x := rfl
@@ -696,7 +696,7 @@ private lemma dual_postMalcev_axioms {A : Type v} [PostMalcevRing A] (hA : Satis
     exact eq_of_sub_eq_zero (Eq.trans (by abel) (sub_eq_zero.mpr h'))
 
 /-- Given `SatisfiesSagle A`, `(DualPostMalcev A, -⁅·, ·⁆, tri + ⁅·, ·⁆)` is a post-Malcev ring. -/
-@[instance_reducible] def postMalcevRingOfSagle {A : Type v} [PostMalcevRing A]
+@[expose, instance_reducible] def postMalcevRingOfSagle {A : Type v} [PostMalcevRing A]
     (hA : SatisfiesSagle A) : PostMalcevRing (DualPostMalcev A) where
   toAddCommGroup := instAddCommGroup
   add_lie x y z := by
@@ -743,17 +743,18 @@ private lemma dual_postMalcev_axioms {A : Type v} [PostMalcevRing A] (hA : Satis
       of (PostMalcevRing.tri x.toPost y.toPost + ⁅x.toPost, y.toPost⁆) := rfl
 
 /-- Dual post-Malcev ring instance when `2` is invertible in `R`. -/
-@[instance_reducible] def postMalcevRing {R : Type u} {A : Type v} [CommRing R] [Invertible (2 : R)]
+@[expose, instance_reducible]
+def postMalcevRing {R : Type u} {A : Type v} [CommRing R] [Invertible (2 : R)]
     [PostMalcevRing A] [PostMalcevAlgebra R A] : PostMalcevRing (DualPostMalcev A) :=
   postMalcevRingOfSagle (MalcevAlgebra.satisfiesSagle_of_invertible_two R)
 
 /-- Dual post-Malcev ring instance when `A` has no additive torsion. -/
-@[instance_reducible] def postMalcevRingOfIsAddTorsionFree {A : Type v} [PostMalcevRing A]
+@[expose, instance_reducible] def postMalcevRingOfIsAddTorsionFree {A : Type v} [PostMalcevRing A]
     [IsAddTorsionFree A] : PostMalcevRing (DualPostMalcev A) :=
   postMalcevRingOfSagle MalcevRing.satisfiesSagle_of_isAddTorsionFree
 
 /-- Dual post-Malcev `R`-algebra instance given `SatisfiesSagle A`. -/
-@[instance_reducible] def postMalcevAlgebraOfSagle {R : Type u} {A : Type v} [CommRing R]
+@[expose, instance_reducible] def postMalcevAlgebraOfSagle {R : Type u} {A : Type v} [CommRing R]
     [PostMalcevRing A] [PostMalcevAlgebra R A] (hA : SatisfiesSagle A) :
     @PostMalcevAlgebra R (DualPostMalcev A) _ (postMalcevRingOfSagle hA) :=
   let _ := postMalcevRingOfSagle hA

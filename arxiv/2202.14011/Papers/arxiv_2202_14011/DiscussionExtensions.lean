@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Måns Karlsson, Ola Hössjer, "Classification
-   Under Partial Reject Options", arXiv:2202.14011, https://arxiv.org/abs/2202.14011. Original
+   Under Partial Reject Options", arXiv:2202.14011v1, https://arxiv.org/abs/2202.14011. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,14 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2202_14011.IndifferenceZones
-public import Papers.arxiv_2202_14011.OneBlock
 
 /-!
-# Discussion Extensions and Indifference-Zone Penalty Erratum Repair
+# Discussion Extensions and Indifference-Zone Penalty Repair
 
 Formalization of Section 6 of Karlsson and Hössjer, *Classification Under
-Partial Reject Options* (`arXiv:2202.14011`), covering covariate-dependent quantile-regression cost
-thresholds, wrong-category-count reward functions, the exact indifference-zone representation
+Partial Reject Options* (`arXiv:2202.14011v1`), covering covariate-dependent quantile-regression
+cost thresholds, wrong-category-count reward functions, the exact indifference-zone representation
 together with a compiling counterexample disproving the compiled `g₂` formula on line 822 of
 `Class_part_reject_6.tex`, multi-label set-valued classification rewards and their Bayes optimality,
 and a non-degenerate witness tying together all Section 6 constructions.
@@ -51,10 +50,10 @@ and a non-degenerate witness tying together all Section 6 constructions.
 
 ## Source correspondence
 
-From `Class_part_reject_6.tex`, Section 6:
+From `Class_part_reject_6.tex`, Section 6 (lines 805--828):
 
 * Heteroscedastic quantile regression link: `quantileLinkCost`, `monotone_quantileLinkCost`.
-* Equation `(\ref{RSeveral})` and indifference-zone penalty terms `g₁, g₂`: `wrongCountReward`,
+* Equation (59) and indifference-zone penalty terms `g₁, g₂`: `wrongCountReward`,
   `indiffPenaltyOne`, `indiffPenaltyTwo`, `indiffPenaltyPair`, `wrongCountReward_eq_indiffReward`,
   `isBayesOptimalAt_wrongCountReward_indiffOptClassifier`.
 * Multi-label MAP and size-penalized inclusion rewards: `multiLabelMapReward`,
@@ -72,7 +71,7 @@ From `Class_part_reject_6.tex`, Section 6:
   equality with `indiffReward N r` (`wrongCountReward_eq_indiffReward`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 
@@ -88,12 +87,12 @@ def quantileLinkCost {p : ℕ} (gInv : ℝ → ℝ) (β : ℝ → Fin p → ℝ)
   gInv (∑ k : Fin p, x k * β δ k)
 
 lemma quantileLinkCost_def {p : ℕ} (gInv : ℝ → ℝ) (β : ℝ → Fin p → ℝ) :
-    quantileLinkCost gInv β = fun δ x ↦ gInv (∑ k : Fin p, x k * β δ k) := rfl
+    quantileLinkCost gInv β = fun δ x ↦ gInv (∑ k : Fin p, x k * β δ k) := by rfl
 
 @[simp, grind =]
 lemma quantileLinkCost_apply {p : ℕ} (gInv : ℝ → ℝ) (β : ℝ → Fin p → ℝ) (δ : ℝ)
     (x : Fin p → ℝ) :
-    quantileLinkCost gInv β δ x = gInv (∑ k : Fin p, x k * β δ k) := rfl
+    quantileLinkCost gInv β δ x = gInv (∑ k : Fin p, x k * β δ k) := by rfl
 
 /-- Monotonicity in $\delta$ of `quantileLinkCost` when `gInv` is monotone, covariates `x` are
 nonnegative, and quantile regression slopes `β · k` are monotone in $\delta$. -/
@@ -117,19 +116,28 @@ lemma wrongCountReward_def {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf : κ
     (g : Fin K → ℕ → ℕ → ℕ → ℝ) (I : Finset κ) :
     wrongCountReward blockOf g I = fun i ↦ (if i ∈ I then 1 else 0) -
       g (blockOf i) (blockSlice blockOf I (blockOf i) \ {i}).card
-        (I.card - (blockSlice blockOf I (blockOf i)).card) I.card := rfl
+        (I.card - (blockSlice blockOf I (blockOf i)).card) I.card := by rfl
 
 @[simp, grind =]
 lemma wrongCountReward_apply {K : ℕ} {κ : Type*} [DecidableEq κ] (blockOf : κ → Fin K)
     (g : Fin K → ℕ → ℕ → ℕ → ℝ) (I : Finset κ) (i : κ) :
     wrongCountReward blockOf g I i = (if i ∈ I then 1 else 0) -
       g (blockOf i) (blockSlice blockOf I (blockOf i) \ {i}).card
-        (I.card - (blockSlice blockOf I (blockOf i)).card) I.card := rfl
+        (I.card - (blockSlice blockOf I (blockOf i)).card) I.card := by rfl
 
 /-- Penalty term $g_1(m_1, m_2, m) = 1(m = m_1 + m_2 + 1 \wedge (m_1, m_2) \ne (0, 0))$ for true
 category in block 1 (`0 : Fin 2`). -/
 def indiffPenaltyOne (m₁ m₂ m : ℕ) : ℝ :=
   if m = m₁ + m₂ + 1 ∧ (m₁, m₂) ≠ (0, 0) then 1 else 0
+
+lemma indiffPenaltyOne_def :
+    indiffPenaltyOne = fun m₁ m₂ m ↦
+      if m = m₁ + m₂ + 1 ∧ (m₁, m₂) ≠ (0, 0) then 1 else 0 := by rfl
+
+@[grind =]
+lemma indiffPenaltyOne_apply (m₁ m₂ m : ℕ) :
+    indiffPenaltyOne m₁ m₂ m =
+      if m = m₁ + m₂ + 1 ∧ (m₁, m₂) ≠ (0, 0) then 1 else 0 := by rfl
 
 /-- Repaired penalty term $g_2(m_2, m_1, m) = 1(m = m_2 + m_1 + 1) - r \cdot 1(m = 0 \wedge
 m_1 = 0 \wedge m_2 = 0)$ for true category in block 2 (`1 : Fin 2`, where `Fin.last N` is the sole
@@ -138,15 +146,40 @@ m_1$). -/
 def indiffPenaltyTwo (r : ℝ) (m₂ m₁ m : ℕ) : ℝ :=
   (if m = m₂ + m₁ + 1 then 1 else 0) - if m = 0 ∧ m₁ = 0 ∧ m₂ = 0 then r else 0
 
+lemma indiffPenaltyTwo_def (r : ℝ) :
+    indiffPenaltyTwo r = fun m₂ m₁ m ↦
+      (if m = m₂ + m₁ + 1 then 1 else 0) - if m = 0 ∧ m₁ = 0 ∧ m₂ = 0 then r else 0 := by rfl
+
+@[grind =]
+lemma indiffPenaltyTwo_apply (r : ℝ) (m₂ m₁ m : ℕ) :
+    indiffPenaltyTwo r m₂ m₁ m =
+      (if m = m₂ + m₁ + 1 then 1 else 0) - if m = 0 ∧ m₁ = 0 ∧ m₂ = 0 then r else 0 := by rfl
+
 /-- Literal penalty formula $g_2(0, m_1, m) = 1(m = m_1 + 1) - r \cdot 1(m = m_1 \wedge m_2 = 0)$
 taking `(m₂, m₁, m) = (|I_{2,(-i)}|, |I| - |I₂|, |I|)` from the wrong-category-count argument
 convention. -/
 def indiffPenaltyTwoCompiled (r : ℝ) (m₂ m₁ m : ℕ) : ℝ :=
   (if m = m₁ + 1 then 1 else 0) - if m = m₁ ∧ m₂ = 0 then r else 0
 
+lemma indiffPenaltyTwoCompiled_def (r : ℝ) :
+    indiffPenaltyTwoCompiled r = fun m₂ m₁ m ↦
+      (if m = m₁ + 1 then 1 else 0) - if m = m₁ ∧ m₂ = 0 then r else 0 := by rfl
+
+@[grind =]
+lemma indiffPenaltyTwoCompiled_apply (r : ℝ) (m₂ m₁ m : ℕ) :
+    indiffPenaltyTwoCompiled r m₂ m₁ m =
+      (if m = m₁ + 1 then 1 else 0) - if m = m₁ ∧ m₂ = 0 then r else 0 := by rfl
+
 /-- Dispatch function combining `indiffPenaltyOne` on block `0` and `g₂` on block `1`. -/
 def indiffPenaltyPair (g₂ : ℕ → ℕ → ℕ → ℝ) (k : Fin 2) : ℕ → ℕ → ℕ → ℝ :=
   if k = 0 then indiffPenaltyOne else g₂
+
+lemma indiffPenaltyPair_def (g₂ : ℕ → ℕ → ℕ → ℝ) :
+    indiffPenaltyPair g₂ = fun k ↦ if k = 0 then indiffPenaltyOne else g₂ := by rfl
+
+@[grind =]
+lemma indiffPenaltyPair_apply (g₂ : ℕ → ℕ → ℕ → ℝ) (k : Fin 2) :
+    indiffPenaltyPair g₂ k = if k = 0 then indiffPenaltyOne else g₂ := by rfl
 
 /-- Exact representation of `indiffReward N r` as a `wrongCountReward` with the repaired penalty
 functions `indiffPenaltyOne` and `indiffPenaltyTwo`. -/
@@ -295,11 +328,11 @@ def multiLabelMapReward {κ : Type*} [DecidableEq κ] (I J : Finset κ) : ℝ :=
   if I = J then 1 else 0
 
 lemma multiLabelMapReward_def {κ : Type*} [DecidableEq κ] (I J : Finset κ) :
-    multiLabelMapReward I J = if I = J then 1 else 0 := rfl
+    multiLabelMapReward I J = if I = J then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma multiLabelMapReward_apply {κ : Type*} [DecidableEq κ] (I J : Finset κ) :
-    multiLabelMapReward I J = if I = J then 1 else 0 := rfl
+    multiLabelMapReward I J = if I = J then 1 else 0 := by rfl
 
 /-- Multi-label size-penalized inclusion reward
 $R(\mathcal{I}, \mathcal{J}) = 1(\mathcal{J} \subseteq \mathcal{I}) - g(|\mathcal{I}|)$. -/
@@ -307,16 +340,25 @@ def multiLabelInclReward {κ : Type*} [DecidableEq κ] (g : ℕ → ℝ) (I J : 
   (if J ⊆ I then 1 else 0) - g I.card
 
 lemma multiLabelInclReward_def {κ : Type*} [DecidableEq κ] (g : ℕ → ℝ) (I J : Finset κ) :
-    multiLabelInclReward g I J = (if J ⊆ I then 1 else 0) - g I.card := rfl
+    multiLabelInclReward g I J = (if J ⊆ I then 1 else 0) - g I.card := by rfl
 
 @[simp, grind =]
 lemma multiLabelInclReward_apply {κ : Type*} [DecidableEq κ] (g : ℕ → ℝ) (I J : Finset κ) :
-    multiLabelInclReward g I J = (if J ⊆ I then 1 else 0) - g I.card := rfl
+    multiLabelInclReward g I J = (if J ⊆ I then 1 else 0) - g I.card := by rfl
 
 /-- Conditional value function for multi-label rewards over a posterior `P` on `Finset (Fin N)`. -/
 def multiLabelCondValue {N : ℕ} (R : Finset (Fin N) → Finset (Fin N) → ℝ)
     (P : Finset (Fin N) → ℝ) (I : Finset (Fin N)) : ℝ :=
   ∑ J : Finset (Fin N), R I J * P J
+
+lemma multiLabelCondValue_def {N : ℕ} (R : Finset (Fin N) → Finset (Fin N) → ℝ)
+    (P : Finset (Fin N) → ℝ) :
+    multiLabelCondValue R P = fun I ↦ ∑ J : Finset (Fin N), R I J * P J := by rfl
+
+@[grind =]
+lemma multiLabelCondValue_apply {N : ℕ} (R : Finset (Fin N) → Finset (Fin N) → ℝ)
+    (P : Finset (Fin N) → ℝ) (I : Finset (Fin N)) :
+    multiLabelCondValue R P I = ∑ J : Finset (Fin N), R I J * P J := by rfl
 
 lemma multiLabelCondValue_mapReward {N : ℕ} (P : Finset (Fin N) → ℝ) (I : Finset (Fin N)) :
     multiLabelCondValue multiLabelMapReward P I = P I := by
@@ -410,7 +452,7 @@ theorem exists_nondegenerate_discussion_witness :
       ext x
       simp only [mem_blockSlice_iff, Finset.mem_singleton, Finset.notMem_empty, iff_false, not_and]
       rintro rfl
-      decide
+      rw [indiffBlockOf_apply]; decide
     have hlast2 : (2 : Fin 3) = Fin.last 2 := rfl
     rw [wrongCountReward_apply, indiffReward_apply, hlast2, indiffBlockOf_last, indiffPenaltyPair,
       ite_eq_right (by decide : (1 : Fin 2) ≠ 0), hslice, Finset.empty_sdiff, Finset.card_empty,

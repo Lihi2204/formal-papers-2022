@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_12783.QuadraticCongruence
 
 Formalizes under standard Lean axioms the global $4\sqrt{m}$ complete-residue bound and the
 $O(y^{2/3})$ short-interval bound for integer square congruences $z^2 \equiv a \pmod{m}$ from
-Section 2 of Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12783v1`,
+Section 2 of Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12783v3`,
 `main.tex`).
 
 Combining the Chinese remainder factorization `sqModRootCount_eq_prod_primeFactors` with the
@@ -44,7 +44,7 @@ interval bounds on $\{1, \dots, N\}$ and $\{0, \dots, N\}$, and the short-interv
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2201.12783v1`, Section 2):
+Supports `main.tex` (`arXiv:2201.12783v3`, Section 2):
 - Proposition 2.1 (, lines 130–133, 164–170) and Section 3:
   `sqModRootCount_lt_four_mul_sqrt`, `sqModRootCount_le_four_mul_sqrt`,
   `not_sqModRootCount_le_four_mul_sqrt_zero`, `card_Icc_sq_modEq_le`, `card_Iic_sq_modEq_le`.

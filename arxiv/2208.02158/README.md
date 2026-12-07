@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2208.02158v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Nobutaka Boumuki, *An example of a domain in a complex flag manifold* (`arXiv:2208.02158v1`), constructing an open flag domain $D = Sp(1, 1) \cdot o$ in the compact complex flag manifold $X = Sp(2, \mathbb{C}) / B$ containing a compact connected $1$-dimensional complex submanifold $Z = S \cdot o$ inside a fiber of the natural holomorphic projection $\Pr : Sp(2, \mathbb{C}) / B \to Sp(2, \mathbb{C}) / Q$, while admitting only constant holomorphic functions ($\mathcal{O}(D) \cong \mathbb{C}$).
 
 ## Formalization Notes

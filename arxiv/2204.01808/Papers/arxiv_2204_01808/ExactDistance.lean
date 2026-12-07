@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pengyu Liu and Jingzhou Na,
-   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v1),
+   "A Generalized Hamming Distance of Sequence Patterns", arXiv:2204.01808 (v2),
    https://arxiv.org/abs/2204.01808. Original paper copyright (c) 2022 Pengyu Liu and
    Jingzhou Na, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2204_01808.CrossSections
 # Exact Generalized Hamming Distance via Maximal Connected Subsets and Assignment
 
 Formalizes Section 3.4 (lines 467–499) of Pengyu Liu and Jingzhou Na, *"A Generalized Hamming
-Distance of Sequence Patterns"*, `arXiv:2204.01808v1`: maximal pairwise-connected cross-section
+Distance of Sequence Patterns"*, `arXiv:2204.01808v2`: maximal pairwise-connected cross-section
 index subsets $\mathcal{X}_i(Q)$, the repaired distance formula via $v(\mathcal{X}_i(Q))$,
 counterexamples showing the necessity of repairing the literal wording of the maximal-connected
 definition, the pair-count matrix $A_Q$ and permutation matrix $P_\Phi$, the pairwise trace formula,
@@ -52,7 +52,7 @@ $k \ge 1$.
   `Papers.arxiv_2204_01808.errataCounterexQ_litDom_sup`,
   `Papers.arxiv_2204_01808.errataCounterexQ_dist`,
   `Papers.arxiv_2204_01808.errataCounterexQ_dist_ne_litDom`:
-  the literal dominating-clique reading from `arXiv:2204.01808v1`, a 2-sequence length-2
+  the literal dominating-clique reading from `arXiv:2204.01808v2`, a 2-sequence length-2
   counterexample with empty $\mathcal{X}_i$, and a 5-sequence length-8 level-7 counterexample with
   distinct cross sections, distinct patterns, and nonempty $\mathcal{X}_i$ for all indices.
 - `Papers.arxiv_2204_01808.pairCountMatrix`,
@@ -82,7 +82,7 @@ $k \ge 1$.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2204.01808v1`):
+Anchored to `main.tex` (`arXiv:2204.01808v2`):
 
 - Section 3.4, maximal connected subsets, Lemma , and Formula `\eqref{eqxiq}`
   (lines 469–481): `Papers.arxiv_2204_01808.IsPairwiseConnectedIdxSubset`,
@@ -127,7 +127,7 @@ Anchored to `main.tex` (`arXiv:2204.01808v1`):
 
 ## Formalization Notes
 
-In `arXiv:2204.01808v1` (`main.tex` line 470), the prose defines a subset $X(Q) \subset C(Q)$ to
+In `arXiv:2204.01808v2` (`main.tex` line 470), the prose defines a subset $X(Q) \subset C(Q)$ to
 be maximally connected if its cross sections are pairwise connected and *"any cross section in
 $C(Q) - X(Q)$ is connected to some cross section in $X(Q)$"* (a clique dominating set), omitting
 the negation (*"not connected to some cross section in $X(Q)$"*). Because cross-section
@@ -402,7 +402,7 @@ theorem seqPatternTupleDist_eq_sub_max_maxConnectedMaxCard {k n ℓ : ℕ} (hn :
 
 /-! ### Literal line-470 dominating-clique definition and counterexamples -/
 
-/-- The literal wording of the maximal-connected condition in `arXiv:2204.01808v1` (line 470),
+/-- The literal wording of the maximal-connected condition in `arXiv:2204.01808v2` (line 470),
 requiring `S` to be pairwise connected and every `j ∉ S` to be connected to *some* `i ∈ S`. -/
 def IsLitDomConnectedIdxSubset {k n ℓ : ℕ} (Q : Fin k → Fin n → Fin ℓ)
     (S : Finset (Fin n)) : Prop :=

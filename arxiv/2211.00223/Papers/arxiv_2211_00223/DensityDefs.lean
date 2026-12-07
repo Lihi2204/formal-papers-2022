@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Liang, Venugopal V. Veeravalli,
-   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v1),
+   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v2),
    https://arxiv.org/abs/2211.00223. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 This module provides the core definitions and canonical library bridges for Section II of Yuchen
 Liang and Venugopal V. Veeravalli,
-*"Quickest Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v1`):
+*"Quickest Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v2`):
 
 1. Probability densities `IsDensityWithRespectTo`, density support `densitySupport`, KL divergence
    `densityKL` bridged to Mathlib's `InformationTheory.klDiv`
@@ -286,7 +286,7 @@ theorem totalLogRatioVariance_nonneg [MeasurableSpace Ω] (P : Measure Ω) (X : 
     0 ≤ totalLogRatioVariance P X p pHat n k :=
   variance_nonneg _ P
 
-/-- Polynomial total log-ratio variance bound `\eqref{eq:converg_m2_bound}`:
+/-- Polynomial total log-ratio variance bound (Eq. (2), `main.tex:151–154`):
 `totalLogRatioVariance P X p (pHat n k) n k ≤ C₂ * (n - k + 1)^β₂`. -/
 def SatisfiesTotalVarianceRate [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → α) (p : α → ℝ)
     (pHat : ℕ → ℕ → ℕ → Ω → α → ℝ) (C₂ β₂ : ℝ) (n k : ℕ) : Prop :=
@@ -298,7 +298,7 @@ lemma satisfiesTotalVarianceRate_def [MeasurableSpace Ω] (P : Measure Ω) (X : 
     SatisfiesTotalVarianceRate P X p pHat C₂ β₂ n k =
       (totalLogRatioVariance P X p (pHat n k) n k ≤ C₂ * ((n - k + 1 : ℕ) : ℝ) ^ β₂) := by rfl
 
-/-- Bounded density hypothesis `\eqref{eq:compact_support}` from Lemma II.1:
+/-- Bounded density hypothesis (Eq. (4), `main.tex:168–170`) from Lemma II.1:
 `0 < ζ_low ≤ p(x), p̂(ω, x) ≤ ζ_high` for all `x ∈ densitySupport p` and `ω`, with `p` and
 `p̂(ω, ·)` probability densities supported on `densitySupport p`. -/
 def SatisfiesBoundedSupportDensity [MeasurableSpace α] (μ : Measure α) (p : α → ℝ)
@@ -342,7 +342,7 @@ theorem mise_nonneg (P : Measure Ω) (μ : Measure α) (p : α → ℝ) (pHat : 
     0 ≤ mise P μ p pHat :=
   integral_nonneg fun ω ↦ integratedSqError_nonneg μ p (pHat ω)
 
-/-- Polynomial KL-loss decay condition `\eqref{eq:converg_m1_upper_bound}`:
+/-- Polynomial KL-loss decay condition (Eq. (1), `main.tex:139–142`):
 `klLoss P μ p (pHat n k i) ≤ C₁ / (n - k)^β₁`. -/
 def SatisfiesKLLossRate (P : Measure Ω) (μ : Measure α) (p : α → ℝ)
     (pHat : ℕ → ℕ → ℕ → Ω → α → ℝ) (C₁ β₁ : ℝ) (n k : ℕ) : Prop :=
@@ -395,7 +395,7 @@ theorem integral_comp_indepFun_withDensity {Γ : Type*} [MeasurableSpace Γ] {P 
         integral_congr_ae (ae_of_all _ fun ω ↦ hslice_eq (Y ω))
 
 /-- **Leave-one-out expected log-likelihood ratio identity** (lines 187–188 and 600 of
-`arXiv:2211.00223v1`): if `p̂(ω, x) = Φ(Y(ω), x)` where `Y` is independent of `X_i` and `X_i` has
+`arXiv:2211.00223v2`): if `p̂(ω, x) = Φ(Y(ω), x)` where `Y` is independent of `X_i` and `X_i` has
 density `p` with respect to `μ`, then
 `𝔼_p[log(p(X_i) / p̂(X_i))] = klLoss P μ p p̂`. -/
 theorem integral_log_ratio_eq_klLoss {Γ : Type*} [MeasurableSpace Γ] {P : Measure Ω}
@@ -417,8 +417,8 @@ end StochasticDefs
 
 section LooKDE
 
-/-- The leave-one-out kernel density estimator (, line 213 of
-`arXiv:2211.00223v1`):
+/-- The leave-one-out kernel density estimator (Eq. (6), `main.tex:211–214` of
+`arXiv:2211.00223v2`):
 `p̂^{n,k}_{-i}(x)(y) = ((n - k) * h)⁻¹ * ∑_{j ∈ Icc k n \ {i}} K((y - x_j) / h)`. -/
 def looKDE (K : ℝ → ℝ) (h : ℝ) (n k i : ℕ) (x : ℕ → ℝ) (y : ℝ) : ℝ :=
   (((n - k : ℕ) : ℝ) * h)⁻¹ *

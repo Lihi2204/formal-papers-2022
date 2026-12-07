@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Computability.SingleOracle.Primrec
 # Uniform `{0, 1}`-Valued Stage Approximations for $\Delta^0_3$ Sets
 
 This module constructs the uniform `{0, 1}`-valued double-limit stage approximation family for
-$\Delta^0_3$ subsets of `ℕ` established in Section 2 of Yuke Liao's paper (`arXiv:2206.06859v1`),
+$\Delta^0_3$ subsets of `ℕ` established in Section 2 of Yuke Liao's paper (`arXiv:2206.06859v6`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `delta03Approx` evaluates the `i`-th single-oracle program against a primitive-recursive
@@ -49,7 +49,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- `\label{prop:limit1}` (`mypaper_test.tex:277–290`, `arXiv:2206.06859v1`): `delta03Approx`,
+- Lemma 2.4 (`mypaper_test.tex:277–290`, `arXiv:2206.06859v6`): `delta03Approx`,
   `RepresentsDelta03`, `prop_limit1`, `RepresentsDelta03.isDelta_three`,
   `RepresentsDelta03.eventually_finset`.
 

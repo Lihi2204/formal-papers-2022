@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Blas, M. Cerna Maguiña, L. F. dos
    Santos, "Modified AKNS model, Riccati-type pseudo-potential approach and infinite towers of
-   quasi-conservation laws", arXiv:2203.14745 (v1), https://arxiv.org/abs/2203.14745, DOI:
+   quasi-conservation laws", arXiv:2203.14745 (v2), https://arxiv.org/abs/2203.14745, DOI:
    https://doi.org/10.1142/S0217979222500709. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module establishes the foundational definitions, partial-derivative calculus, Riccati-type
 pseudo-potential systems, dual Riccati systems, shifted parity / delayed time-reversal symmetries,
-and modified nonlinear Schrödinger (MNLS) reductions for `arXiv:2203.14745v1`
+and modified nonlinear Schrödinger (MNLS) reductions for `arXiv:2203.14745v2`
 (*Modified AKNS model, Riccati-type pseudo-potential approach and infinite towers of
 quasi-conservation laws* by H. Blas, M. Cerna Maguiña, and L. F. dos Santos).
 

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v1),
+Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v4),
 https://arxiv.org/abs/2202.01815. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Mathlib.Tactic
 # Planar Centroid Coordinates, Affine-Regular Hexagons, and Star Over-Approximation
 
 This module formalizes the planar geometric setup of Marek Lassak, *Position of the centroid of a
-planar convex body* (`arXiv:2202.01815v1`, Section 1 Eq. (1) and Section 2):
+planar convex body* (`arXiv:2202.01815v4`, Section 1 Eq. (1) and Section 2):
 
 - Coordinate centroid functions `cenX`, `cenY` and finite union decomposition formulas (Eq. (1)).
 - Planar Steiner symmetrization convexity (Lemma) and vertical centroid preservation across `x = 0`.
@@ -58,7 +58,7 @@ planar convex body* (`arXiv:2202.01815v1`, Section 1 Eq. (1) and Section 2):
 
 ## Source correspondence
 
-- `arXivCentroid.tex` (`arXiv:2202.01815v1`, Section 1 Eq. (1),
+- `arXivCentroid.tex` (`arXiv:2202.01815v4`, Section 1 Eq. (1),
   Section 2 Lemma, and Section 2 preliminary reductions).
 -/
 

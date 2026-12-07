@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Liang, Venugopal V. Veeravalli,
-   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v1),
+   "Quickest Change Detection with Leave-one-out Density Estimation", arXiv:2211.00223 (v2),
    https://arxiv.org/abs/2211.00223. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,17 +21,17 @@ import TauCeti.Probability.Moments.SubGaussian
 /-!
 # First-Order Asymptotic Optimality (Theorem III.3) and Gaussian Mean-Shift Benchmark
 
-This module formalizes the main optimality theorem (, Section III-B) and the
+This module formalizes the main optimality theorem (Theorem III.3, `main.tex:675–685`) and the
 Section IV Gaussian mean-shift benchmark of
 Yuchen Liang and Venugopal V. Veeravalli,
-*"Quickest Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v1`),
+*"Quickest Change Detection with Leave-one-out Density Estimation"* (`arXiv:2211.00223v2`),
 together with a complete intended-domain joint non-vacuity witness on `ℕ → ℝ`:
 
 1. **First-Order Asymptotic Optimality — Theorem III.3**:
    - `eventually_one_le_and_mul_le_two_of_isValidWindowSchedule`: proves that any window schedule
-     satisfying `\eqref{eq:malpha}` automatically satisfies `1 ≤ m α`, `0 ≤ looThreshold α (m α)`,
-     and `α * m α ≤ 2` for all sufficiently small `α > 0`.
-   - `theorem_opt` (lines 675–685): combines `looCusumStoppingTime_mem_falseAlarmClass`
+     satisfying Eq. (18) (`main.tex:338`) automatically satisfies `1 ≤ m α`,
+     `0 ≤ looThreshold α (m α)`, and `α * m α ≤ 2` for all sufficiently small `α > 0`.
+   - `theorem_opt` (`main.tex:675–685`): combines `looCusumStoppingTime_mem_falseAlarmClass`
      (repaired Lemma III.1), `lemma_delay_looThreshold` (unconditional Lemma III.2), and
      `lai_inf_waddENNReal_lower_bound` (Lai 1998 Theorem 1) with zero callback hypotheses to prove:
      - eventually `τ̂(b_α) ∈ falseAlarmClass (obsFiltration X hX) P_inf α` and `FAR ≤ α`,
@@ -70,10 +70,10 @@ together with a complete intended-domain joint non-vacuity witness on `ℕ → �
 
 ## Source correspondence
 
--  (`main.tex`, lines 675–685):
+- Theorem III.3 (`main.tex:675–685`):
   `eventually_one_le_and_mul_le_two_of_isValidWindowSchedule`, `theorem_opt`,
   `exists_theorem_opt_joint_witness`.
--  and  (lines 812–830):
+- Section IV and Fig. 1 (`main.tex:812–830`):
   `isDensityWithRespectTo_gaussianPDFReal`, `gaussianMeanShiftLLR_eq`,
   `densityKL_gaussianPDFReal_unit`, `densityKL_gaussianMeanShift`, `wlGlrWindowStat`,
   `wlGlrWindowStat_ge`, `wlGlrWindowStat_attained_of_pos`, `fig1Bandwidth`,
@@ -95,9 +95,9 @@ section TheoremOptimality
 
 variable {Ω α : Type*}
 
-/-- Any window schedule `m : ℝ → ℕ` satisfying `\eqref{eq:malpha}` (`IsValidWindowSchedule m f I`)
-automatically satisfies `1 ≤ m α`, `0 ≤ looThreshold α (m α)`, and `α * m α ≤ 2` for all
-sufficiently small `α > 0`. -/
+/-- Any window schedule `m : ℝ → ℕ` satisfying Eq. (18) (`main.tex:338`,
+`IsValidWindowSchedule m f I`) automatically satisfies `1 ≤ m α`, `0 ≤ looThreshold α (m α)`, and
+`α * m α ≤ 2` for all sufficiently small `α > 0`. -/
 theorem eventually_one_le_and_mul_le_two_of_isValidWindowSchedule {m : ℝ → ℕ} {f I : ℝ}
     (hm : IsValidWindowSchedule m f I) :
     ∀ᶠ α in 𝓝[>] (0 : ℝ),
@@ -142,16 +142,17 @@ theorem eventually_one_le_and_mul_le_two_of_isValidWindowSchedule {m : ℝ → �
     linarith
   exact ⟨hm_ge_one, hthresh_nn, hαm_le⟩
 
-/-- **Theorem III.3 (, lines 675–685 of `arXiv:2211.00223v1`) — First-Order
+/-- **Theorem III.3 (`main.tex:675–685` of `arXiv:2211.00223v2`) — First-Order
 Asymptotic Optimality of the Leave-One-Out CuSum Test**:
 Under the paper's pre- and post-change density model (`p₀, p₁` densities w.r.t. `μ` satisfying
 support containment `0 < p₁ x → 0 < p₀ x` and `I = D(p₁ ‖ p₀) > 0`), a window leave-one-out
 density estimator `pHat` (`IsWindowLOOEstimator X pHat`) positive on `densitySupport p₀`
 satisfying the repaired window e-variable bound of Lemma III.1 (`hprod`), the KL-loss and total
-variance decay rates `\eqref{eq:converg_m1_upper_bound}` and `\eqref{eq:converg_m2_bound}`
-(`C₁ > 0, β₁ > 0, C₂ > 0, β₂ < 2`), a valid window schedule `m` (`\eqref{eq:malpha}`), and Lai's
-tail conditions `\eqref{eq:lai_upper}` and `\eqref{eq:lai_lower}`, the LOO-CuSum rule `τ̂(b_α)`
-with `b_α = looThreshold α (m α) = |log α| + log(8 * m_α)` satisfies as `α → 0^+`:
+variance decay rates Eq. (1) (`main.tex:139`) and Eq. (2) (`main.tex:151`)
+(`C₁ > 0, β₁ > 0, C₂ > 0, β₂ < 2`) eventually as `n_b → ∞` (`main.tex:138`),
+a valid window schedule `m` (Eq. (18), `main.tex:338`), and Lai's
+tail conditions Eq. (12) (`main.tex:300`) and Eq. (13) (`main.tex:305`), the LOO-CuSum rule
+`τ̂(b_α)` with `b_α = looThreshold α (m α) = |log α| + log(8 * m_α)` satisfies as `α → 0^+`:
 - (a) `τ̂(b_α) ∈ falseAlarmClass (obsFiltration X hX) P_inf α` and
       `falseAlarmRate P_inf (τ̂(b_α)) ≤ α` eventually,
 - (b) `wadd P (obsFiltration X hX) (τ̂(b_α)) / (|log α| / D(p₁ ‖ p₀)) → 1`,
@@ -177,10 +178,10 @@ theorem theorem_opt {m0 : MeasurableSpace Ω} [MeasurableSpace α]
       ∫⁻ ω, (∏ i ∈ Finset.Icc k n,
         ENNReal.ofReal (pHat n k i ω (X i ω) / p₀ (X i ω))) ∂P_inf ≤ 1)
     {C₁ β₁ C₂ β₂ : ℝ} (hβ₁ : 0 < β₁) (hC₂ : 0 < C₂) (hβ₂ : β₂ < 2)
-    (hlog_memLp : ∀ n_b, 2 ≤ n_b → ∀ i ∈ Finset.Icc 1 n_b,
+    (hlog_memLp : ∀ᶠ n_b in atTop, ∀ i ∈ Finset.Icc 1 n_b,
       MemLp (fun ω ↦ Real.log (p₁ (X i ω) / pHat n_b 1 i ω (X i ω))) 2 (P 1))
-    (hm1 : ∀ n_b, 2 ≤ n_b → SatisfiesKLLossRate (P 1) μ p₁ pHat C₁ β₁ n_b 1)
-    (hm2 : ∀ n_b, 2 ≤ n_b → SatisfiesTotalVarianceRate (P 1) X p₁ pHat C₂ β₂ n_b 1)
+    (hm1 : ∀ᶠ n_b in atTop, SatisfiesKLLossRate (P 1) μ p₁ pHat C₁ β₁ n_b 1)
+    (hm2 : ∀ᶠ n_b in atTop, SatisfiesTotalVarianceRate (P 1) X p₁ pHat C₂ β₂ n_b 1)
     {m : ℝ → ℕ} {f : ℝ} (hm : IsValidWindowSchedule m f (densityKL μ p₁ p₀))
     (hlai_upper : SatisfiesLaiUpper P (trueLLR p₀ p₁ X) (densityKL μ p₁ p₀))
     (hlai_lower : SatisfiesLaiLower P (trueLLR p₀ p₁ X) (densityKL μ p₁ p₀)) :
@@ -351,7 +352,7 @@ theorem isDensityWithRespectTo_gaussianPDFReal (μ : ℝ) {v : ℝ≥0} (hv : v 
     integral_gaussianPDFReal_eq_one μ hv⟩
 
 /-- **Pointwise log-likelihood ratio of unit-variance Gaussian mean shift**
-(, lines 815–819 of `arXiv:2211.00223v1`):
+(Section IV, `main.tex:815–819` of `arXiv:2211.00223v2`):
 for pre-change density `p₀ = gaussianPDFReal 0 1` (`𝒩(0, 1)`) and post-change density
 `p_θ = gaussianPDFReal θ 1` (`𝒩(θ, 1)`),
 `log(p_θ(x) / p₀(x)) = θ * x - θ ^ 2 / 2`. -/
@@ -380,8 +381,8 @@ theorem densityKL_gaussianPDFReal_unit (θ : ℝ) :
     integral_const_mul, integral_id_gaussianReal, integral_const, probReal_univ, smul_eq_mul]
   ring
 
-/-- **Section IV Gaussian mean-shift KL divergence (, line 815 of
-`arXiv:2211.00223v1`)**: for pre-change distribution `𝒩(0, 1)` and post-change distribution
+/-- **Section IV Gaussian mean-shift KL divergence (`main.tex:815` of
+`arXiv:2211.00223v2`)**: for pre-change distribution `𝒩(0, 1)` and post-change distribution
 `𝒩(0.5, 1) = 𝒩(1 / 2, 1)`, `D(p₁ ‖ p₀) = 1 / 8`. -/
 theorem densityKL_gaussianMeanShift :
     densityKL (volume : Measure ℝ) (gaussianPDFReal (1 / 2) 1) (gaussianPDFReal 0 1) = 1 / 8 := by
@@ -391,7 +392,7 @@ theorem densityKL_gaussianMeanShift :
 /-- The closed-form Window-Limited Generalized Likelihood Ratio (WL-GLR) window statistic
 `sup_{θ > 0} ∑_{i=k}^n log(p_θ(X_i) / p₀(X_i)) = (max 0 S_{k,n})^2 / (2 * N)` for the Gaussian
 mean-shift family `{𝒩(θ, 1)}_{θ > 0}` with window sum `S = ∑_{i=k}^n X_i` and window sample size
-`N = n - k + 1` (line 316 and Section IV item 2, line 818 of `arXiv:2211.00223v1`). -/
+`N = n - k + 1` (`main.tex:316` and Section IV item 2, `main.tex:818` of `arXiv:2211.00223v2`). -/
 def wlGlrWindowStat (S : ℝ) (N : ℕ) : ℝ :=
   (max 0 S) ^ 2 / (2 * (N : ℝ))
 
@@ -400,8 +401,8 @@ lemma wlGlrWindowStat_def (S : ℝ) (N : ℕ) :
     wlGlrWindowStat S N = (max 0 S) ^ 2 / (2 * (N : ℝ)) := by rfl
 
 /-- **Exact maximization of the Gaussian WL-GLR window log-likelihood ratio over `{θ > 0}`**
-(lines 316 & 818 of `arXiv:2211.00223v1`): for any window sample size `N ≥ 1`, window sum `S`, and
-post-change mean parameter `θ > 0`,
+(`main.tex:316` & `818` of `arXiv:2211.00223v2`): for any window sample size `N ≥ 1`, window sum
+`S`, and post-change mean parameter `θ > 0`,
 `θ * S - N * θ^2 / 2 ≤ wlGlrWindowStat S N`. -/
 theorem wlGlrWindowStat_ge {S θ : ℝ} {N : ℕ} (hN : 1 ≤ N) (hθ : 0 < θ) :
     θ * S - (N : ℝ) * θ ^ 2 / 2 ≤ wlGlrWindowStat S N := by
@@ -428,7 +429,7 @@ theorem wlGlrWindowStat_attained_of_pos {S : ℝ} {N : ℕ} (hN : 1 ≤ N) (hS :
   ring
 
 /-- The kernel bandwidth schedule `h(m, n) = (min(n, m) - 1)^{-1/5}` from Figure 1
-(, line 827 of `arXiv:2211.00223v1`). -/
+(Fig. 1, `main.tex:827` of `arXiv:2211.00223v2`). -/
 def fig1Bandwidth (m n : ℕ) : ℝ :=
   (((min n m : ℕ) : ℝ) - 1) ^ (-(1 : ℝ) / 5)
 
@@ -1259,7 +1260,9 @@ theorem exists_theorem_opt_joint_witness :
     hlog_memLp, hm1, hm2, hm_sched, hlai_upper, hlai_lower, fun hX' ↦ ?_⟩
   exact theorem_opt hp₀ hp₁ (fun x _ ↦ hp₀_pos x) hX' hind_inf hind_P hinf_law hpre_law hpost_law
     hwin (fun n k i ω x hk hki hin _ ↦ hpHat_pos n k i ω x hk hki hin) hprod (by norm_num)
-    (by norm_num) (by norm_num) hlog_memLp hm1 hm2 hm_sched hlai_upper hlai_lower
+    (by norm_num) (by norm_num) (eventually_atTop.2 ⟨2, hlog_memLp⟩)
+    (eventually_atTop.2 ⟨2, hm1⟩) (eventually_atTop.2 ⟨2, hm2⟩)
+    hm_sched hlai_upper hlai_lower
 
 end JointNonVacuityWitness
 

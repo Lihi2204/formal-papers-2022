@@ -628,12 +628,12 @@ theorem theorem_5_2 {n : ℕ} {ι : Type*} [Fintype ι]
 /-! ### Theorem 4 (Repaired) & Literal Counterexample -/
 
 /-- **Theorem 4 (Repaired)**: Every system `F` over `𝔽₂` with `0` as a common solution, cumulative
-degree `D < n`, and nonlinear degree `Δ` admits a nonzero common solution of Hamming weight at most
-`24 * Δ + 2 * D / log₂(n / D) + 2`. The `+ 2` additive offset is necessary (see
+degree `1 ≤ D < n`, and nonlinear degree `Δ` admits a nonzero common solution of Hamming weight at
+most `24 * Δ + 2 * D / log₂(n / D) + 2`. The `+ 2` additive offset is necessary (see
 `theorem_4_counterexample`). -/
 theorem theorem_4_repaired {n : ℕ} (hn : 1 ≤ n) {ι : Type*} [Fintype ι]
     (F : ι → MvPolynomial (Fin n) (ZMod 2)) (h0 : IsCommonSolution F 0)
-    (hdeg : cumulativeDegree F < n) :
+    (hdeg : cumulativeDegree F < n) (hD : 1 ≤ cumulativeDegree F) :
     ∃ x : BitString n, x ≠ 0 ∧ IsCommonSolution F x ∧
       (hammingWeight x : ℝ) ≤
         24 * (nonlinearDegree F : ℝ) +
@@ -641,32 +641,7 @@ theorem theorem_4_repaired {n : ℕ} (hn : 1 ≤ n) {ι : Type*} [Fintype ι]
   classical
   let D : ℕ := cumulativeDegree F
   let Δ : ℕ := nonlinearDegree F
-  by_cases hD0 : D = 0
-  · let x : BitString n := fun j => j == ⟨0, hn⟩
-    refine ⟨x, ?_, fun i => ?_, ?_⟩
-    · intro h
-      have := congrFun h ⟨0, hn⟩
-      simp [x] at this
-    · have hFi0 : (F i).totalDegree = 0 := by
-        have hle := Finset.single_le_sum (f := fun j => (F j).totalDegree)
-          (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-        change (F i).totalDegree ≤ D at hle
-        omega
-      have hc := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hFi0
-      have hc0 : (F i).coeff 0 = 0 := by
-        have := h0 i
-        rwa [evalZMod_eq_eval, hc, MvPolynomial.eval_C] at this
-      rw [evalZMod_eq_eval, hc, MvPolynomial.eval_C, hc0]
-    · have hfilt : (Finset.univ.filter fun j : Fin n => (j == ⟨0, hn⟩) = true) = {⟨0, hn⟩} := by
-        ext j
-        rw [Finset.mem_filter, Finset.mem_singleton, and_iff_right (Finset.mem_univ _), beq_iff_eq]
-      have hw1 : hammingWeight x = 1 := by
-        rw [hammingWeight_eq_card, hfilt, Finset.card_singleton]
-      dsimp only [D] at hD0
-      rw [hw1, Nat.cast_one, hD0]
-      simp only [Nat.cast_zero, mul_zero, zero_div, add_zero]
-      linarith [show (0 : ℝ) ≤ 24 * (nonlinearDegree F : ℝ) by positivity]
-  have hD1 : 1 ≤ D := Nat.one_le_iff_ne_zero.mpr hD0
+  have hD1 : 1 ≤ D := hD
   let w_real : ℝ :=
     24 * (Δ : ℝ) + 2 * (D : ℝ) / Real.logb 2 ((n : ℝ) / D) + 2
   have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
@@ -733,45 +708,39 @@ theorem theorem_4_repaired {n : ℕ} (hn : 1 ≤ n) {ι : Type*} [Fintype ι]
 `24 * Δ + 2 * D / log₂(n / D) < 1`. -/
 theorem theorem_4_counterexample :
     ∃ (n : ℕ) (F : Fin 1 → MvPolynomial (Fin n) (ZMod 2)),
-      1 ≤ n ∧ cumulativeDegree F < n ∧ IsCommonSolution F 0 ∧
+      1 ≤ n ∧ 1 ≤ cumulativeDegree F ∧ cumulativeDegree F < n ∧ IsCommonSolution F 0 ∧
       ∀ x : BitString n, x ≠ 0 → IsCommonSolution F x →
         24 * (nonlinearDegree F : ℝ) +
           2 * (cumulativeDegree F : ℝ) / Real.logb 2 ((n : ℝ) / cumulativeDegree F) <
           hammingWeight x := by
-  refine ⟨5, fun _ => ∑ i : Fin 5, MvPolynomial.X i, by norm_num, ?_, ?_, ?_⟩
-  · have hdeg : (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).totalDegree ≤ 1 :=
-      (MvPolynomial.totalDegree_finsetSum _ _).trans
-        (Finset.sup_le fun i _ => (MvPolynomial.totalDegree_X i).le)
+  have hle_sum :
+      (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).totalDegree ≤ 1 :=
+    (MvPolynomial.totalDegree_finsetSum _ _).trans
+      (Finset.sup_le fun i _ => (MvPolynomial.totalDegree_X i).le)
+  have hD1 : cumulativeDegree (fun _ : Fin 1 => ∑ i : Fin 5, MvPolynomial.X i) = 1 := by
+    have hge :
+        1 ≤ (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).totalDegree := by
+      have hcoeff : (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).coeff
+          (Finsupp.single 0 1) = 1 := by
+        rw [MvPolynomial.coeff_sum, Finset.sum_eq_single (0 : Fin 5)]
+        · simp [MvPolynomial.coeff_X]
+        · intro i _ hi
+          have hne : Finsupp.single i 1 ≠ Finsupp.single (0 : Fin 5) 1 :=
+            fun h => hi (Finsupp.single_left_injective one_ne_zero h)
+          simp [MvPolynomial.coeff_X, hne]
+        · intro h0; exact False.elim (h0 (Finset.mem_univ _))
+      have hmem : Finsupp.single (0 : Fin 5) 1 ∈
+          (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).support :=
+        MvPolynomial.mem_support_iff.mpr (by rw [hcoeff]; exact one_ne_zero)
+      have hle' := MvPolynomial.le_totalDegree hmem
+      simpa using hle'
     simp only [cumulativeDegree_eq_sum, Finset.univ_unique, Fin.default_eq_zero,
       Finset.sum_singleton]
     omega
+  refine ⟨5, fun _ => ∑ i : Fin 5, MvPolynomial.X i, by norm_num, by omega, by omega, ?_, ?_⟩
   · intro _
     simp [evalZMod_eq_eval, bitVal]
   · intro x hx_ne hx_sol
-    have hle_sum :
-        (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).totalDegree ≤ 1 :=
-      (MvPolynomial.totalDegree_finsetSum _ _).trans
-        (Finset.sup_le fun i _ => (MvPolynomial.totalDegree_X i).le)
-    have hD1 : cumulativeDegree (fun _ : Fin 1 => ∑ i : Fin 5, MvPolynomial.X i) = 1 := by
-      have hge :
-          1 ≤ (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).totalDegree := by
-        have hcoeff : (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).coeff
-            (Finsupp.single 0 1) = 1 := by
-          rw [MvPolynomial.coeff_sum, Finset.sum_eq_single (0 : Fin 5)]
-          · simp [MvPolynomial.coeff_X]
-          · intro i _ hi
-            have hne : Finsupp.single i 1 ≠ Finsupp.single (0 : Fin 5) 1 :=
-              fun h => hi (Finsupp.single_left_injective one_ne_zero h)
-            simp [MvPolynomial.coeff_X, hne]
-          · intro h0; exact False.elim (h0 (Finset.mem_univ _))
-        have hmem : Finsupp.single (0 : Fin 5) 1 ∈
-            (∑ i : Fin 5, (MvPolynomial.X i : MvPolynomial (Fin 5) (ZMod 2))).support :=
-          MvPolynomial.mem_support_iff.mpr (by rw [hcoeff]; exact one_ne_zero)
-        have hle' := MvPolynomial.le_totalDegree hmem
-        simpa using hle'
-      simp only [cumulativeDegree_eq_sum, Finset.univ_unique, Fin.default_eq_zero,
-        Finset.sum_singleton]
-      omega
     have hΔ0 : nonlinearDegree (fun _ : Fin 1 => ∑ i : Fin 5, MvPolynomial.X i) = 0 := by
       simp [nonlinearDegree_eq_sum, hle_sum]
     have hsum_x : (∑ i : Fin 5, bitVal (ZMod 2) (x i)) = 0 := by

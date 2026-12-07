@@ -1,5 +1,7 @@
 # Yang-Baxter Maps and Independence Preserving Property (`arXiv:2212.00963`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Makiko Sasada and Ryosuke Uozumi, *"Yang-Baxter maps and independence preserving property"* (`Yang-Baxter_submit_ver2.tex`), proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes
@@ -38,7 +40,7 @@ Formal verification revealed two minor typographical statement discrepancies in 
 - **Title**: *Yang-Baxter maps and independence preserving property*
 - **Author(s)**: Makiko Sasada, Ryosuke Uozumi
 - **Copyright**: Copyright © 2024 Makiko Sasada, Ryosuke Uozumi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.00963 (`arXiv:2212.00963`); DOI: https://doi.org/10.1214/24-ejp1107; Electronic Journal of Probability
+- **Source**: https://arxiv.org/abs/2212.00963 (`arXiv:2212.00963v2`); DOI: https://doi.org/10.1214/24-ejp1107; Electronic Journal of Probability
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

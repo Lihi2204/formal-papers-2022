@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John T. Griesmer, Anh N. Le, Thái Hoàng Lê,
-   "Bohr sets in sumsets II: countable abelian groups", arXiv:2207.04150 (v1),
+   "Bohr sets in sumsets II: countable abelian groups", arXiv:2207.04150 (v3),
    https://arxiv.org/abs/2207.04150, DOI: https://doi.org/10.1017/fms.2023.49. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ public import Papers.arxiv_2207_04150.PartitionSumsets
 
 Formalization of Question 1.1 and all open problems and conjectures in Section 11
 (`\label{sec:open_question}`, `main.tex` lines 2635–2720) of Griesmer–Le–Lê, *Bohr sets in sumsets
-II: countable abelian groups* (`arXiv:2207.04150v1`):
+II: countable abelian groups* (`arXiv:2207.04150v3`):
 
 1. **Question 1.1**: Katznelson–Ruzsa question (`katznelsonRuzsaQuestion`,
    `katznelsonRuzsaGroupQuestion`, and unconditional `r = 1` and `ZMod n` resolutions).

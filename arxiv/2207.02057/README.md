@@ -1,5 +1,7 @@
 # Online 2-stage Stable Matching (`arXiv:2207.02057`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Evripidis Bampis, Bruno Escoffier, and Paul Youssef,
 *Online 2-stage Stable Matching* (`arXiv:2207.02057`, 2022). Every compiled definition,
 structural property, lemma, theorem, corollary, quantitative remark, and polynomial-time
@@ -12,7 +14,7 @@ algorithmic construction of the paper is proved unconditionally under standard L
 - **Author(s)**: Evripidis Bampis, Bruno Escoffier, Paul Youssef
 - **Copyright**: Copyright © 2022 Evripidis Bampis, Bruno Escoffier, Paul Youssef (source preprint
   contains an unfilled `\Copyright{$ $}` template macro; rights retained by the authors under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2207.02057 (`arXiv:2207.02057`)
+- **Source**: https://arxiv.org/abs/2207.02057 (`arXiv:2207.02057v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

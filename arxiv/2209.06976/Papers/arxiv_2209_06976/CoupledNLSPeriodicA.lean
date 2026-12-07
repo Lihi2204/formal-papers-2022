@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.EllipticCalculus
 public import Papers.arxiv_2209_06976.HyperbolicCalculus
 public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
-public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
+
+import Papers.arxiv_2209_06976.EllipticCalculus
+import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
 
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
@@ -55,7 +56,8 @@ with their rationalized sum-and-difference superposition rewrites and their hype
   `Papers.arxiv_2209_06976.tendsto_ellDnProfile_nhdsLT_one`,
   `Papers.arxiv_2209_06976.tendsto_ellSnDnProfile_nhdsLT_one`,
   `Papers.arxiv_2209_06976.tendsto_ellSnCnProfile_nhdsLT_one`,
-  `Papers.arxiv_2209_06976.solutionsVIII_to_XI_hyperbolic_params`:
+  `Papers.arxiv_2209_06976.solutionsVIII_to_XI_hyperbolic_params`,
+  `Papers.arxiv_2209_06976.solutionsVIII_to_XI_hyperbolic_params_tendsto`:
   hyperbolic limit `k → 1⁻` of Solutions VIII–XI to Hyperbolic Solution VI.
 * `Papers.arxiv_2209_06976.solutionXII_isCoupledNonlocalNLS`,
   `Papers.arxiv_2209_06976.solutionXII_superposition`,
@@ -64,7 +66,8 @@ with their rationalized sum-and-difference superposition rewrites and their hype
   `Papers.arxiv_2209_06976.solutionXIII_superposition`,
   `Papers.arxiv_2209_06976.solutionXIII_nonempty`: Solution XIII (`(2.36)`–`(2.38a)`).
 * `Papers.arxiv_2209_06976.tendsto_ellSnProfile_nhdsLT_one`,
-  `Papers.arxiv_2209_06976.solutionsXII_to_XIII_hyperbolic_params`:
+  `Papers.arxiv_2209_06976.solutionsXII_to_XIII_hyperbolic_params`,
+  `Papers.arxiv_2209_06976.solutionsXII_to_XIII_hyperbolic_params_tendsto`:
   hyperbolic limit `k → 1⁻` of Solutions XII–XIII to Hyperbolic Solution V.
 * `Papers.arxiv_2209_06976.solutionXIV_isCoupledNonlocalNLS`,
   `Papers.arxiv_2209_06976.solutionXIV_superposition`,
@@ -78,29 +81,29 @@ with their rationalized sum-and-difference superposition rewrites and their hype
 ## Source correspondence
 
 * `main.tex` (v1), Section 2.2 (with `m = k²`):
-  - Eqs. –: Solution VIII.
-  - Eqs. –: Solution IX.
-  - Eqs. –: Solution X.
-  - Eqs. –: Solution XI.
-  - Eqs. –: Solution XII.
-  - Eqs. –: Solution XIII.
-  - Eqs. –: Solution XIV.
+  - Eqs. `(2.22)`–`(2.24)`: Solution VIII.
+  - Eqs. `(2.54)`–`(2.56)`: Solution IX.
+  - Eqs. `(2.16)`–`(2.18a)`: Solution X.
+  - Eqs. `(2.29)`–`(2.31a)`: Solution XI.
+  - Eqs. `(2.32)`–`(2.33a)`: Solution XII.
+  - Eqs. `(2.36)`–`(2.38a)`: Solution XIII.
+  - Eqs. `(2.33)`–`(2.36a)`: Solution XIV.
 
 ## Formalization Notes
 
-* Eq.  (Solution VIII): swaps `g₂₁ ↔ g₁₁` and `|g₁₂| ↔ |g₂₂|` in the square-root
+* Eq. `(2.24)` (Solution VIII): swaps `g₂₁ ↔ g₁₁` and `|g₁₂| ↔ |g₂₂|` in the square-root
   prefactors; from `(2.23)` and `B = m sn²(Δ)/dn²(Δ)`, exact prefactors use `√(2 g₁₁)` and
   `√(2 |g₂₂|)`.
-* Eq.  (Solution IX): prints `g₂₁ D²` instead of `g₁₂ D²`.
-* Eq.  (Solution XI): omits `β²` in `g₁₁ A²`, includes an extraneous factor `m` on
+* Eq. `(2.55)` (Solution IX): prints `g₂₁ D²` instead of `g₁₂ D²`.
+* Eq. `(2.30)` (Solution XI): omits `β²` in `g₁₁ A²`, includes an extraneous factor `m` on
   the left-hand sides of `g₁₂ D²` and `g₂₂ D²`, and misprints the polynomials for `g₂₁ A²` and
   `g₂₂ D²` (exact relations `[m - (1 - m)B] g₂₁ A² = 6(B + 1)[m + (1 - m)B²] β²` and
   `[m - (1 - m)B] g₂₂ D² = -2 B[m - 4(1 - m)B - 3(1 - m)B²] β²`).
-* Eq.  (Solution XII): omits `β²` in `g₁₁ A²` and `g₂₁ A²` and prints `(1 - m) B`
+* Eq. `(2.33a)` (Solution XII): omits `β²` in `g₁₁ A²` and `g₂₁ A²` and prints `(1 - m) B`
   instead of `(1 - m) B²` in `B g₁₂ D² = -6[m + (1 - m) B²] β²`.
-* Eq.  (Solution XIII): prints `[(5m - 4)B + 6] β²` instead of `[(5m - 4)B + 6m] β²`
+* Eq. `(2.37)` (Solution XIII): prints `[(5m - 4)B + 6] β²` instead of `[(5m - 4)B + 6m] β²`
   in `B ω₁`, and omits `B³ β²` in the trailing term of `B g₂₂ D²`.
-* Eq.  (Solution XIV): swaps `g₂₁ A² ↔ g₂₂ D²` (with an extraneous `B` and `2`
+* Eq. `(2.34)` (Solution XIV): swaps `g₂₁ A² ↔ g₂₂ D²` (with an extraneous `B` and `2`
   instead of `6` in `g₂₁ A²`), flips `m + (1 - m) B²` to `m - (1 - m) B²` in `m g₁₂ D²`, omits
   `β²` in `m g₁₁ A²`, and reverses the sign of the `B³` term in `m g₁₁ A²`.
 -/
@@ -806,6 +809,86 @@ theorem solutionsVIII_to_XI_hyperbolic_params (B β : ℝ) :
     -6 * (1 + (1 - 1) * B ^ 2) * B * β ^ 2 = -6 * B * β ^ 2 := by
   refine ⟨by ring, by ring, by ring, by ring, by ring, by ring, by ring, by ring⟩
 
+private lemma tendsto_nhdsLT_one_of_eq {f : ℝ → ℝ} (hf : Continuous f) {L : ℝ}
+    (hL : f 1 = L) : Tendsto f (𝓝[<] 1) (𝓝 L) :=
+  hL ▸ hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+
+private lemma tendsto_nhdsLT_one_div_of_eq {f g : ℝ → ℝ} (hf : Continuous f)
+    (hg : Continuous g) {L : ℝ} (hL : f 1 = L) (hg1 : g 1 = 1) :
+    Tendsto (fun k ↦ f k / g k) (𝓝[<] 1) (𝓝 L) := by
+  have hdiv := (tendsto_nhdsLT_one_of_eq hf hL).div (tendsto_nhdsLT_one_of_eq hg hg1) one_ne_zero
+  simpa only [div_one] using (show Tendsto (fun k ↦ f k / g k) (𝓝[<] 1) (𝓝 (L / 1)) from hdiv)
+
+/-- Full `k → 1⁻` parameter convergence for Solutions VIII–XI (all 6 parameters of each
+solution, including Solution XI's `k² - (1 - k²) B → 1` denominator) to Hyperbolic Solution VI. -/
+theorem solutionsVIII_to_XI_hyperbolic_params_tendsto (B β : ℝ) :
+    Tendsto (fun k ↦ (2 * k ^ 2 - 1) * β ^ 2) (𝓝[<] 1) (𝓝 (β ^ 2)) ∧
+    Tendsto (fun k ↦ (2 - k ^ 2) * β ^ 2) (𝓝[<] 1) (𝓝 (β ^ 2)) ∧
+    Tendsto (fun k ↦ 2 * (B + 1) * (k ^ 2 - (1 - k ^ 2) * B) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (2 * (B + 1) * β ^ 2)) ∧
+    Tendsto (fun _ : ℝ ↦ -6 * B * β ^ 2) (𝓝[<] 1) (𝓝 (-6 * B * β ^ 2)) ∧
+    Tendsto (fun k ↦ 6 * (B + 1) * (k ^ 2 - (1 - k ^ 2) * B) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (6 * (B + 1) * β ^ 2)) ∧
+    Tendsto (fun _ : ℝ ↦ -2 * B * β ^ 2) (𝓝[<] 1) (𝓝 (-2 * B * β ^ 2)) ∧
+    Tendsto (fun _ : ℝ ↦ 2 * (1 + B) * β ^ 2) (𝓝[<] 1) (𝓝 (2 * (B + 1) * β ^ 2)) ∧
+    Tendsto (fun k ↦ -6 * B * (k ^ 2 - (1 - k ^ 2) * B) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (-6 * B * β ^ 2)) ∧
+    Tendsto (fun _ : ℝ ↦ 6 * (1 + B) * β ^ 2) (𝓝[<] 1) (𝓝 (6 * (B + 1) * β ^ 2)) ∧
+    Tendsto (fun k ↦ -2 * B * (k ^ 2 - (1 - k ^ 2) * B) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (-2 * B * β ^ 2)) ∧
+    Tendsto (fun k ↦ ((2 * k ^ 2 - 1) - 6 * (1 - k ^ 2) * B) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (β ^ 2)) ∧
+    Tendsto (fun k ↦ ((5 * k ^ 2 - 4) - 6 * (1 - k ^ 2) * B) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (β ^ 2)) ∧
+    Tendsto (fun k ↦ -2 * (3 * (1 - k ^ 2) * B ^ 3 + 7 * (1 - k ^ 2) * B ^ 2 +
+        (4 - 5 * k ^ 2) * B - k ^ 2) * β ^ 2) (𝓝[<] 1) (𝓝 (2 * (B + 1) * β ^ 2)) ∧
+    Tendsto (fun k ↦ -6 * (k ^ 2 + (1 - k ^ 2) * B ^ 2) * B * β ^ 2)
+      (𝓝[<] 1) (𝓝 (-6 * B * β ^ 2)) ∧
+    Tendsto (fun k ↦ -6 * ((1 - k ^ 2) * B ^ 3 + 3 * (1 - k ^ 2) * B ^ 2 +
+        (2 - 3 * k ^ 2) * B - k ^ 2) * β ^ 2) (𝓝[<] 1) (𝓝 (6 * (B + 1) * β ^ 2)) ∧
+    Tendsto (fun k ↦ -2 * (3 * (1 - k ^ 2) * B ^ 2 + 2 * (1 - k ^ 2) * B + k ^ 2) *
+        B * β ^ 2) (𝓝[<] 1) (𝓝 (-2 * B * β ^ 2)) ∧
+    Tendsto (fun k ↦ k ^ 2 - (1 - k ^ 2) * B) (𝓝[<] 1) (𝓝 1) ∧
+    Tendsto (fun k ↦ (((1 - k ^ 2) * (4 + k ^ 2) * B + k ^ 2 * (2 - k ^ 2)) * β ^ 2) /
+        (k ^ 2 - (1 - k ^ 2) * B)) (𝓝[<] 1) (𝓝 (β ^ 2)) ∧
+    Tendsto (fun k ↦ (((1 - k ^ 2) * (4 * k ^ 2 + 1) * B +
+        k ^ 2 * (5 - 4 * k ^ 2)) * β ^ 2) / (k ^ 2 - (1 - k ^ 2) * B))
+      (𝓝[<] 1) (𝓝 (β ^ 2)) ∧
+    Tendsto (fun k ↦ (2 * (B + 1) * (3 * (1 - k ^ 2) * B ^ 2 + 2 * (1 - k ^ 2) * B +
+        k ^ 2) * β ^ 2) / (k ^ 2 - (1 - k ^ 2) * B))
+      (𝓝[<] 1) (𝓝 (2 * (B + 1) * β ^ 2)) ∧
+    Tendsto (fun k ↦ (-6 * B * (k ^ 2 - 2 * (1 - k ^ 2) * B -
+        (1 - k ^ 2) * B ^ 2) * β ^ 2) / (k ^ 2 - (1 - k ^ 2) * B))
+      (𝓝[<] 1) (𝓝 (-6 * B * β ^ 2)) ∧
+    Tendsto (fun k ↦ (6 * (B + 1) * (k ^ 2 + (1 - k ^ 2) * B ^ 2) * β ^ 2) /
+        (k ^ 2 - (1 - k ^ 2) * B)) (𝓝[<] 1) (𝓝 (6 * (B + 1) * β ^ 2)) ∧
+    Tendsto (fun k ↦ (-2 * B * (k ^ 2 - 4 * (1 - k ^ 2) * B -
+        3 * (1 - k ^ 2) * B ^ 2) * β ^ 2) / (k ^ 2 - (1 - k ^ 2) * B))
+      (𝓝[<] 1) (𝓝 (-2 * B * β ^ 2)) :=
+  ⟨tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_div_of_eq (by fun_prop) (by fun_prop) (by ring) (by ring),
+   tendsto_nhdsLT_one_div_of_eq (by fun_prop) (by fun_prop) (by ring) (by ring),
+   tendsto_nhdsLT_one_div_of_eq (by fun_prop) (by fun_prop) (by ring) (by ring),
+   tendsto_nhdsLT_one_div_of_eq (by fun_prop) (by fun_prop) (by ring) (by ring),
+   tendsto_nhdsLT_one_div_of_eq (by fun_prop) (by fun_prop) (by ring) (by ring),
+   tendsto_nhdsLT_one_div_of_eq (by fun_prop) (by fun_prop) (by ring) (by ring)⟩
+
 /-! ### Solution XII (`(2.32)`–`(2.32b)`) -/
 
 /-- Solution XII (Eqs. `(2.32)`–`(2.33a)` with exact coupling polynomials): coupled `cn` and `sn`
@@ -971,6 +1054,38 @@ theorem solutionsXII_to_XIII_hyperbolic_params (B β : ℝ) :
       6 * (B + 1) * (2 * B + 1) * β ^ 2 ∧
     -2 * (3 * (1 : ℝ) + 2 * 1 * B + (1 - 1) * B ^ 2) * β ^ 2 = -2 * (3 + 2 * B) * β ^ 2 := by
   refine ⟨by ring, by ring, by ring, by ring, by ring, by ring, by ring, by ring⟩
+
+/-- Full `k → 1⁻` parameter convergence for Solutions XII and XIII (covering all six `B ωᵢ` and
+`B gᵢⱼ A² / D²` relations of each solution) to Hyperbolic Solution V. -/
+theorem solutionsXII_to_XIII_hyperbolic_params_tendsto (B β : ℝ) :
+    Tendsto (fun k ↦ ((2 * k ^ 2 - 1) * B + 6 * k ^ 2) * β ^ 2) (𝓝[<] 1) (𝓝 ((6 + B) * β ^ 2)) ∧
+    Tendsto (fun k ↦ ((5 * k ^ 2 - 1) * B + 6 * k ^ 2) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (2 * (2 * B + 3) * β ^ 2)) ∧
+    Tendsto (fun k ↦ 2 * (B + 1) * (3 * k ^ 2 + 4 * k ^ 2 * B - (1 - k ^ 2) * B ^ 2) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (2 * (B + 1) * (4 * B + 3) * β ^ 2)) ∧
+    Tendsto (fun k ↦ -6 * (k ^ 2 + (1 - k ^ 2) * B ^ 2) * β ^ 2) (𝓝[<] 1) (𝓝 (-6 * β ^ 2)) ∧
+    Tendsto (fun k ↦ 6 * (B + 1) * (k ^ 2 + 2 * k ^ 2 * B - (1 - k ^ 2) * B ^ 2) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (6 * (B + 1) * (2 * B + 1) * β ^ 2)) ∧
+    Tendsto (fun k ↦ -2 * (3 * k ^ 2 + 2 * k ^ 2 * B + (1 - k ^ 2) * B ^ 2) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (-2 * (3 + 2 * B) * β ^ 2)) ∧
+    Tendsto (fun k ↦ ((5 * k ^ 2 - 4) * B + 6 * k ^ 2) * β ^ 2) (𝓝[<] 1) (𝓝 ((6 + B) * β ^ 2)) ∧
+    Tendsto (fun k ↦ 2 * (B + 1) * (3 * k ^ 2 + 2 * (3 * k ^ 2 - 1) * B -
+        3 * (1 - k ^ 2) * B ^ 2) * β ^ 2) (𝓝[<] 1) (𝓝 (2 * (B + 1) * (4 * B + 3) * β ^ 2)) ∧
+    Tendsto (fun k ↦ -6 * ((1 - k ^ 2) ^ 2 * B ^ 3 + (1 - k ^ 2) * (2 - 3 * k ^ 2) * B ^ 2 -
+        3 * k ^ 2 * (1 - k ^ 2) * B + k ^ 4) * β ^ 2) (𝓝[<] 1) (𝓝 (-6 * β ^ 2)) ∧
+    Tendsto (fun k ↦ -2 * (3 * k ^ 4 + k ^ 2 * (9 * k ^ 2 - 7) * B +
+        (4 - 9 * k ^ 2) * (1 - k ^ 2) * B ^ 2 + 3 * (1 - k ^ 2) ^ 2 * B ^ 3) * β ^ 2)
+      (𝓝[<] 1) (𝓝 (-2 * (3 + 2 * B) * β ^ 2)) :=
+  ⟨tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring),
+   tendsto_nhdsLT_one_of_eq (by fun_prop) (by ring)⟩
 
 /-! ### Solution XIV (`(2.33)`–`(2.36a)`) -/
 

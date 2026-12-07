@@ -1,5 +1,7 @@
 # Phase Transitions for the Minimizers of the $p^{th}$ Frame Potentials in $\mathbb{R}^2$ (`arXiv:2212.04444v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Radel Ben Av, Xuemei Chen, Assaf Goldberger, Shujie Kang, and Kasso A. Okoudjou's paper *Phase transitions for the minimizers of the $p^{th}$ frame potentials in $\mathbb{R}^2$*, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2212_04444` on top of the reusable frame-potential API `FiniteFrame` in `PaperLib.Analysis.InnerProductSpace.FramePotential`.
 
 ## Source & Attribution

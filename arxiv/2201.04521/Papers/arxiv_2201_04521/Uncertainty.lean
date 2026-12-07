@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mallory E. Gaspard, Alexander Vladimirsky,
-   "Optimal Driving Under Traffic Signal Uncertainty", arXiv:2201.04521,
+   "Optimal Driving Under Traffic Signal Uncertainty", arXiv:2201.04521v1,
    https://arxiv.org/abs/2201.04521. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Optimal Driving Under Traffic Signal Uncertainty: Initial Green Phase $I$ & Uncertain DP
 
 Formalizes Section 3 (`opt_driving_under_uncert.tex:1–76`) of Mallory E. Gaspard and Alexander
-Vladimirsky, *"Optimal Driving Under Traffic Signal Uncertainty"* (`arXiv:2201.04521`, CC BY 4.0):
+Vladimirsky, *"Optimal Driving Under Traffic Signal Uncertainty"* (`arXiv:2201.04521v1`, CC BY 4.0):
 the yellow-transition terminal cost $\delta(\x) = u(\x, T_Y)$, deterministic initial green phase
 $I$, the two-outcome algebraic expectation decomposition (`n = 2`), general $n$-outcome conditional
 probabilities $\hat{p}_i$, the sequential backward value functions $w^i(\x, t)$ satisfying terminal
@@ -90,7 +90,7 @@ transition time $T_Y = 0$ (`opt_driving_under_uncert.tex:7–8`). -/
 def deltaCost (S : TrafficSignal) (x : StateVec) : ℝ := phaseYRValue S 0 x 0
 
 lemma deltaCost_def (S : TrafficSignal) (x : StateVec) :
-    deltaCost S x = phaseYRValue S 0 x 0 := by rw [deltaCost]
+    deltaCost S x = phaseYRValue S 0 x 0 := by have _ := S; rw [deltaCost]
 @[simp, grind =] lemma deltaCost_apply (S : TrafficSignal) (x : StateVec) :
     deltaCost S x = phaseYRValue S 0 x 0 := by rw [deltaCost]
 
@@ -161,8 +161,9 @@ lemma isAdmissiblePhaseI_def (S : TrafficSignal) (T t : ℝ) (x : StateVec) (a :
       (Measurable a ∧ (∀ s, a s ∈ controlSet S) ∧ t ≤ exitT ∧ exitT ≤ T ∧
         (exitT = T ∨ dCoord (odeTraj t x a exitT) = S.dStar) ∧
         (∀ r ∈ Set.Ico t exitT, S.dStar < dCoord (odeTraj t x a r)) ∧
-        (∀ r ∈ Set.Icc t exitT, odeTraj t x a r ∈ spatialDomain S)) := by rw [IsAdmissiblePhaseI]
-@[simp, grind =] lemma isAdmissiblePhaseI_iff {S : TrafficSignal} {T t : ℝ} {x : StateVec}
+        (∀ r ∈ Set.Icc t exitT, odeTraj t x a r ∈ spatialDomain S)) := by
+  have _ := S; rw [IsAdmissiblePhaseI]
+@[grind =] lemma isAdmissiblePhaseI_iff {S : TrafficSignal} {T t : ℝ} {x : StateVec}
     {a : ℝ → ℝ} {exitT : ℝ} :
     IsAdmissiblePhaseI S T t x a exitT ↔
       Measurable a ∧ (∀ s, a s ∈ controlSet S) ∧ t ≤ exitT ∧ exitT ≤ T ∧
@@ -180,7 +181,7 @@ lemma isAdmissiblePhaseI_mk {S : TrafficSignal} {T t : ℝ} {x : StateVec}
 lemma phaseICost_def (S : TrafficSignal) (g : StateVec → ℝ) (x : StateVec) (t exitT : ℝ)
     (a : ℝ → ℝ) : phaseICost S g x t exitT a =
       (∫ r in t..exitT, runningCost S (odeTraj t x a r) (a r)) + g (odeTraj t x a exitT) := by
-  rw [phaseICost]
+  have _ := S; rw [phaseICost]
 @[simp, grind =] lemma phaseICost_apply (S : TrafficSignal) (g : StateVec → ℝ) (x : StateVec)
     (t exitT : ℝ) (a : ℝ → ℝ) : phaseICost S g x t exitT a =
       (∫ r in t..exitT, runningCost S (odeTraj t x a r) (a r)) + g (odeTraj t x a exitT) := by
@@ -188,7 +189,8 @@ lemma phaseICost_def (S : TrafficSignal) (g : StateVec → ℝ) (x : StateVec) (
 lemma phaseIValue_def (S : TrafficSignal) (T : ℝ) (g : StateVec → ℝ) (x : StateVec) (t : ℝ) :
     phaseIValue S T g x t =
       sInf {c : ℝ | ∃ a exitT, IsAdmissiblePhaseI S T t x a exitT ∧
-        c = phaseICost S g x t exitT a} := by rw [phaseIValue]
+        c = phaseICost S g x t exitT a} := by
+  have _ := S; rw [phaseIValue]
 
 theorem phaseICost_nonneg {S : TrafficSignal} {T t exitT : ℝ} {x : StateVec}
     {g : StateVec → ℝ} {a : ℝ → ℝ} (hadm : IsAdmissiblePhaseI S T t x a exitT)
@@ -442,7 +444,8 @@ def detPhaseIGreenValue (S : TrafficSignal) (T : ℝ) (x : StateVec) (t : ℝ) :
   phaseIValue S T (deltaCost S) x t
 
 lemma detPhaseIGreenValue_def (S : TrafficSignal) (T : ℝ) (x : StateVec) (t : ℝ) :
-    detPhaseIGreenValue S T x t = phaseIValue S T (deltaCost S) x t := by rw [detPhaseIGreenValue]
+    detPhaseIGreenValue S T x t = phaseIValue S T (deltaCost S) x t := by
+  have _ := S; rw [detPhaseIGreenValue]
 @[simp, grind =] lemma detPhaseIGreenValue_apply (S : TrafficSignal) (T : ℝ) (x : StateVec)
     (t : ℝ) : detPhaseIGreenValue S T x t = phaseIValue S T (deltaCost S) x t := by
   rw [detPhaseIGreenValue]
@@ -537,6 +540,11 @@ theorem tailProbSum_zero_eq_one {n : ℕ} [NeZero n] (pmf : PMF (Fin n)) :
     ext l; simp
   rw [hfilt, PMF.sum_toReal_eq_one pmf]
 
+theorem tailProbSum_nonneg {n : ℕ} (pmf : PMF (Fin n)) (i : Fin n) :
+    0 ≤ tailProbSum pmf i := by
+  rw [tailProbSum_def]
+  exact Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
+
 theorem tailProbSum_pos {n : ℕ} [NeZero n] (pmf : PMF (Fin n))
     (hlast : 0 < (pmf ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩).toReal) (i : Fin n) :
     0 < tailProbSum pmf i := by
@@ -630,7 +638,7 @@ theorem uncertainPhaseIValue_last (S : TrafficSignal) {n : ℕ} [NeZero n] (T : 
     (pmf : PMF (Fin n)) (x : StateVec) (t : ℝ) :
     uncertainPhaseIValue S T pmf ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ x t =
       phaseIValue S (T ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩) (deltaCost S) x t := by
-  rw [uncertainPhaseIValue]; dsimp only; rw [Nat.sub_self]; rfl
+  have _ := S; rw [uncertainPhaseIValue]; dsimp only; rw [Nat.sub_self]; rfl
 
 theorem uncertainPhaseIValue_succ (S : TrafficSignal) {n : ℕ} [NeZero n] (T : Fin n → ℝ)
     (pmf : PMF (Fin n)) {i : Fin n} (h : i.val + 1 < n) (x : StateVec) (t : ℝ) :
@@ -869,9 +877,9 @@ lemma isAdmissibleNonAnticipative_def (S : TrafficSignal) {n : ℕ} (T : Fin n �
     IsAdmissibleNonAnticipative S T i t x a exitT =
       ((∀ ω, i ≤ ω → IsAdmissiblePhaseI S (T ω) t x (a ω) (exitT ω)) ∧
         ∀ k ω₁ ω₂, i ≤ k → k ≤ ω₁ → k ≤ ω₂ → ∀ r ∈ Set.Ico t (T k), a ω₁ r = a ω₂ r) := by
-  rw [IsAdmissibleNonAnticipative]
+  have _ := S; rw [IsAdmissibleNonAnticipative]
 
-@[simp, grind =] lemma isAdmissibleNonAnticipative_iff {S : TrafficSignal} {n : ℕ}
+@[grind =] lemma isAdmissibleNonAnticipative_iff {S : TrafficSignal} {n : ℕ}
     {T : Fin n → ℝ} {i : Fin n} {t : ℝ} {x : StateVec} {a : Fin n → ℝ → ℝ}
     {exitT : Fin n → ℝ} :
     IsAdmissibleNonAnticipative S T i t x a exitT ↔
@@ -929,25 +937,38 @@ def condExpectedCost (S : TrafficSignal) {n : ℕ} (pmf : PMF (Fin n)) (i : Fin 
 lemma scenarioCost_def (S : TrafficSignal) {n : ℕ} (x : StateVec) (t : ℝ)
     (a : Fin n → ℝ → ℝ) (exitT : Fin n → ℝ) (ω : Fin n) :
     scenarioCost S x t a exitT ω = phaseICost S (deltaCost S) x t (exitT ω) (a ω) := by
-  rw [scenarioCost]
+  have _ := S; rw [scenarioCost]
 
 @[simp, grind =] lemma scenarioCost_apply (S : TrafficSignal) {n : ℕ} (x : StateVec) (t : ℝ)
     (a : Fin n → ℝ → ℝ) (exitT : Fin n → ℝ) (ω : Fin n) :
     scenarioCost S x t a exitT ω = phaseICost S (deltaCost S) x t (exitT ω) (a ω) := by
   rw [scenarioCost]
 
+lemma uncertainExpectedCost_def (S : TrafficSignal) {n : ℕ} (pmf : PMF (Fin n)) (x : StateVec)
+    (t : ℝ) (a : Fin n → ℝ → ℝ) (exitT : Fin n → ℝ) :
+    uncertainExpectedCost S pmf x t a exitT =
+      ∫ ω, scenarioCost S x t a exitT ω ∂pmf.toMeasure := by
+  have _ := S; rw [uncertainExpectedCost]
+
+lemma condExpectedCost_def (S : TrafficSignal) {n : ℕ} (pmf : PMF (Fin n)) (i : Fin n)
+    (x : StateVec) (t : ℝ) (a : Fin n → ℝ → ℝ) (exitT : Fin n → ℝ) :
+    condExpectedCost S pmf i x t a exitT =
+      (∑ ω : Fin n with i ≤ ω, (pmf ω).toReal * scenarioCost S x t a exitT ω) /
+        tailProbSum pmf i := by
+  have _ := S; rw [condExpectedCost]
+
 theorem uncertainExpectedCost_eq_sum (S : TrafficSignal) {n : ℕ} (pmf : PMF (Fin n))
     (x : StateVec) (t : ℝ) (a : Fin n → ℝ → ℝ) (exitT : Fin n → ℝ) :
     uncertainExpectedCost S pmf x t a exitT =
       ∑ ω : Fin n, (pmf ω).toReal * scenarioCost S x t a exitT ω := by
-  rw [uncertainExpectedCost, MeasureTheory.integral_fintype Integrable.of_finite]
+  rw [uncertainExpectedCost_def S, MeasureTheory.integral_fintype Integrable.of_finite]
   refine Finset.sum_congr rfl fun ω _ ↦ ?_
   rw [Measure.real_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton ω), smul_eq_mul]
 
 theorem condExpectedCost_zero_eq_uncertainExpectedCost (S : TrafficSignal) {n : ℕ} [NeZero n]
     (pmf : PMF (Fin n)) (x : StateVec) (t : ℝ) (a : Fin n → ℝ → ℝ) (exitT : Fin n → ℝ) :
     condExpectedCost S pmf 0 x t a exitT = uncertainExpectedCost S pmf x t a exitT := by
-  rw [condExpectedCost, tailProbSum_zero_eq_one, div_one, uncertainExpectedCost_eq_sum]
+  rw [condExpectedCost_def S, tailProbSum_zero_eq_one, div_one, uncertainExpectedCost_eq_sum S]
   have hfilt : (Finset.univ.filter fun ω : Fin n ↦ (0 : Fin n) ≤ ω) = Finset.univ := by
     ext ω; simp
   rw [hfilt]
@@ -964,15 +985,13 @@ theorem condExpectedCost_nonneg {S : TrafficSignal} {n : ℕ} {T : Fin n → ℝ
 
 private lemma condExpectedCost_eq_split {S : TrafficSignal} {n : ℕ} (pmf : PMF (Fin n))
     {i : Fin n} (h : i.val + 1 < n) (x : StateVec) (t : ℝ) (a : Fin n → ℝ → ℝ)
-    (exitT : Fin n → ℝ) (hlast : 0 < (pmf ⟨n - 1, by omega⟩).toReal) :
+    (exitT : Fin n → ℝ) (hpos_i : 0 < tailProbSum pmf i)
+    (hpos_n : 0 < tailProbSum pmf ⟨i.val + 1, h⟩) :
     let iNext : Fin n := ⟨i.val + 1, h⟩
     condExpectedCost S pmf i x t a exitT =
       stage3CondProb pmf i * scenarioCost S x t a exitT i +
         (1 - stage3CondProb pmf i) * condExpectedCost S pmf iNext x t a exitT := by
   intro iNext
-  have : NeZero n := ⟨by omega⟩
-  have hpos_i : 0 < tailProbSum pmf i := tailProbSum_pos pmf hlast i
-  have hpos_n : 0 < tailProbSum pmf iNext := tailProbSum_pos pmf hlast iNext
   have htail : tailProbSum pmf i = (pmf i).toReal + tailProbSum pmf iNext :=
     tailProbSum_eq_add_succ pmf h
   have hsplit : (Finset.univ.filter fun ω : Fin n ↦ i ≤ ω) =
@@ -990,16 +1009,16 @@ private lemma condExpectedCost_eq_split {S : TrafficSignal} {n : ℕ} (pmf : PMF
       (1 - (pmf i).toReal / tailProbSum pmf i) *
         ((∑ ω ∈ Finset.univ.filter (fun ω : Fin n ↦ iNext ≤ ω),
           (pmf ω).toReal * scenarioCost S x t a exitT ω) / tailProbSum pmf iNext)
+  have hpos_next : tailProbSum pmf iNext ≠ 0 := hpos_n.ne'
   rw [htail] at hpos_i ⊢
-  field_simp [hpos_i.ne', hpos_n.ne']
+  field_simp [hpos_i.ne', hpos_next]
   ring
 
-private lemma condExpectedCost_const_eq {S : TrafficSignal} {n : ℕ} [NeZero n]
-    (pmf : PMF (Fin n)) (hlast : 0 < (pmf ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩).toReal)
-    (i : Fin n) (x : StateVec) (t c : ℝ) {a : Fin n → ℝ → ℝ} {exitT : Fin n → ℝ}
+private lemma condExpectedCost_const_eq {S : TrafficSignal} {n : ℕ}
+    (pmf : PMF (Fin n)) (i : Fin n) (hpos : 0 < tailProbSum pmf i) (x : StateVec) (t c : ℝ)
+    {a : Fin n → ℝ → ℝ} {exitT : Fin n → ℝ}
     (hc : ∀ ω, i ≤ ω → scenarioCost S x t a exitT ω = c) :
     condExpectedCost S pmf i x t a exitT = c := by
-  have hpos := tailProbSum_pos pmf hlast i
   rw [condExpectedCost]
   have hsum : (∑ ω : Fin n with i ≤ ω, (pmf ω).toReal * scenarioCost S x t a exitT ω) =
       tailProbSum pmf i * c := by
@@ -1008,17 +1027,53 @@ private lemma condExpectedCost_const_eq {S : TrafficSignal} {n : ℕ} [NeZero n]
     rw [hc ω (Finset.mem_filter.mp hω).2]
   rw [hsum, mul_div_cancel_left₀ _ hpos.ne']
 
+private lemma stage3CondProb_eq_one_of_succ_zero {n : ℕ} (pmf : PMF (Fin n)) {i : Fin n}
+    (h : i.val + 1 < n) (hpos : 0 < tailProbSum pmf i)
+    (hzero : tailProbSum pmf ⟨i.val + 1, h⟩ = 0) :
+    stage3CondProb pmf i = 1 := by
+  rw [stage3CondProb_def, ← tailProbSum_def, tailProbSum_eq_add_succ pmf h, hzero, add_zero]
+  rw [tailProbSum_eq_add_succ pmf h, hzero, add_zero] at hpos
+  exact div_self hpos.ne'
+
+private lemma condExpectedCost_eq_scenarioCost_of_succ_zero {S : TrafficSignal} {n : ℕ}
+    (pmf : PMF (Fin n)) {i : Fin n} (h : i.val + 1 < n) (x : StateVec) (t : ℝ)
+    (a : Fin n → ℝ → ℝ) (exitT : Fin n → ℝ) (hpos : 0 < tailProbSum pmf i)
+    (hzero : tailProbSum pmf ⟨i.val + 1, h⟩ = 0) :
+    condExpectedCost S pmf i x t a exitT = scenarioCost S x t a exitT i := by
+  let iNext : Fin n := ⟨i.val + 1, h⟩
+  have hsplit : (Finset.univ.filter fun ω : Fin n ↦ i ≤ ω) =
+      insert i (Finset.univ.filter fun ω : Fin n ↦ iNext ≤ ω) := by
+    ext ω; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Fin.ext_iff, Fin.le_iff_val_le_val, iNext]
+    omega
+  have hnot : i ∉ Finset.univ.filter fun ω : Fin n ↦ iNext ≤ ω := by
+    simp [iNext, Fin.le_iff_val_le_val]
+  have hpmf_zero : ∀ ω ∈ Finset.univ.filter fun ω : Fin n ↦ iNext ≤ ω,
+      (pmf ω).toReal = 0 := by
+    intro ω hω
+    have hsum_zero : ∑ l : Fin n with iNext ≤ l, (pmf l).toReal = 0 := by
+      simpa [tailProbSum_def] using hzero
+    exact (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ ENNReal.toReal_nonneg).mp hsum_zero ω hω
+  have htail : tailProbSum pmf i = (pmf i).toReal := by
+    rw [tailProbSum_eq_add_succ pmf h, hzero, add_zero]
+  have hpos_i : 0 < (pmf i).toReal := htail ▸ hpos
+  rw [condExpectedCost, hsplit, Finset.sum_insert hnot, htail]
+  have hsum_tail : ∑ ω ∈ Finset.univ.filter (fun ω : Fin n ↦ iNext ≤ ω),
+      (pmf ω).toReal * scenarioCost S x t a exitT ω = 0 :=
+    Finset.sum_eq_zero fun ω hω ↦ by rw [hpmf_zero ω hω, zero_mul]
+  rw [hsum_tail, add_zero, mul_div_cancel_left₀ _ hpos_i.ne']
+
 /-- **General $n$-Outcome Dynamic Programming Equivalence (`opt_driving_under_uncert.tex:56–75`)**:
-assuming `StrictMono T`, `0 < (pmf ⟨n - 1, _⟩).toReal`, and `v̄ / (2α) < D_Y`, for every
-stage `i : Fin n`, time `t ≤ T i`, and state `x ∈ spatialDomain S`, the backward HJB value
-$w^i(\x, t)$ equals the infimum of conditional expected costs over all non-anticipative adaptive
-control strategies. -/
+assuming `StrictMono T`, `0 < tailProbSum pmf i` ($\mathbb{P}(\widetilde{T}_Y \ge T_i) > 0$), and
+`v̄ / (2α) < D_Y`, for every stage `i : Fin n`, time `t ≤ T i`, and state `x ∈ spatialDomain S`,
+the backward HJB value $w^i(\x, t)$ equals the infimum of conditional expected costs over all
+non-anticipative adaptive control strategies. -/
 theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
     (hDY : S.vBar / (2 * S.alpha) < S.DY) {n : ℕ} [NeZero n] {T : Fin n → ℝ} (hT : StrictMono T)
-    (pmf : PMF (Fin n))
-    (hlast : 0 < (pmf ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩).toReal) :
+    (pmf : PMF (Fin n)) :
     ∀ (rem : ℕ) (hrem : rem < n),
       let i : Fin n := ⟨n - 1 - rem, by omega⟩
+      0 < tailProbSum pmf i →
       ∀ (t : ℝ), t ≤ T i → ∀ x ∈ spatialDomain S,
         (uncertainPhaseIValue S T pmf i x t =
           sInf {c : ℝ | ∃ a exitT, IsAdmissibleNonAnticipative S T i t x a exitT ∧
@@ -1027,8 +1082,10 @@ theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
           condExpectedCost S pmf i x t a exitT < uncertainPhaseIValue S T pmf i x t + ε) := by
   intro rem; induction rem with
   | zero =>
-    intro hrem i t ht x hx
+    intro hrem i hpos_i t ht x hx
     have hi_last : i = ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ := Fin.ext (by dsimp [i])
+    have hpos_last : 0 < tailProbSum pmf ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ :=
+      hi_last ▸ hpos_i
     rw [hi_last] at ht ⊢
     have hset : {c : ℝ | ∃ a exitT,
         IsAdmissiblePhaseI S (T ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩) t x a exitT ∧
@@ -1044,10 +1101,10 @@ theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
         · have hle : ω = ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ :=
             Fin.ext (le_antisymm (Nat.le_sub_one_of_lt ω.isLt) (Fin.le_iff_val_le_val.mp hω))
           rwa [hle]
-        · exact (condExpectedCost_const_eq pmf hlast _ x t _ fun _ _ ↦ rfl).symm
+        · exact (condExpectedCost_const_eq pmf _ hpos_last x t _ fun _ _ ↦ rfl).symm
       · rintro ⟨a, exitT, hadm, rfl⟩
         refine ⟨a _, exitT _, hadm.1 _ le_rfl, ?_⟩
-        exact condExpectedCost_const_eq pmf hlast _ x t
+        exact condExpectedCost_const_eq pmf _ hpos_last x t
           (phaseICost S (deltaCost S) x t (exitT _) (a _)) fun ω hω ↦ by
             have hle : ω = ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ :=
               Fin.ext (le_antisymm (Nat.le_sub_one_of_lt ω.isLt) (Fin.le_iff_val_le_val.mp hω))
@@ -1080,9 +1137,9 @@ theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
     · have hle : ω = ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩ :=
         Fin.ext (le_antisymm (Nat.le_sub_one_of_lt ω.isLt) (Fin.le_iff_val_le_val.mp hω))
       rwa [hle]
-    · rwa [condExpectedCost_const_eq pmf hlast _ x t _ fun _ _ ↦ rfl]
+    · rwa [condExpectedCost_const_eq pmf _ hpos_last x t _ fun _ _ ↦ rfl]
   | succ r ih =>
-    intro hr1 i t ht x hx
+    intro hr1 i hpos_i t ht x hx
     have hlt_n : i.val + 1 < n := by dsimp [i]; omega
     let iNext : Fin n := ⟨i.val + 1, hlt_n⟩
     have hiNext_eq : iNext = ⟨n - 1 - r, by omega⟩ := Fin.ext (by dsimp [i, iNext]; omega)
@@ -1114,10 +1171,27 @@ theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
       · subst hex_eq
         let y_i := odeTraj t x a₀ (T i)
         have hy_sp : y_i ∈ spatialDomain S := hsp₀ (T i) ⟨ht_ex₀, le_rfl⟩
-        have hih := (ih (Nat.lt_of_succ_lt hr1) (T i) (hiNext_eq ▸ hTi_le) y_i hy_sp).2
-          (ε / 2) (half_pos hε)
-        rw [← hiNext_eq] at hih
-        obtain ⟨a₁, exit₁, hadm₁, hcost₁⟩ := hih
+        have hex_tail : ∃ a₁ exit₁, IsAdmissibleNonAnticipative S T iNext (T i) y_i a₁ exit₁ ∧
+            (0 < tailProbSum pmf iNext →
+              condExpectedCost S pmf iNext y_i (T i) a₁ exit₁ <
+                uncertainPhaseIValue S T pmf iNext y_i (T i) + ε / 2) := by
+          rcases eq_or_lt_of_le (tailProbSum_nonneg pmf iNext) with hzero_eq | hpos_next
+          · have hex_const : ∀ ω, iNext ≤ ω →
+                ∃ ex₁, IsAdmissiblePhaseI S (T ω) (T i) y_i (fun _ ↦ 0) ex₁ := fun ω hω ↦
+              admissiblePhaseI_const_zero
+                (hT.monotone (le_trans (Fin.le_def.mpr (by dsimp [iNext]; omega)) hω)) hy_sp
+            refine ⟨fun _ _ ↦ 0,
+              fun ω ↦ if hω : iNext ≤ ω then Classical.choose (hex_const ω hω) else T i,
+              isAdmissibleNonAnticipative_iff.mpr ⟨fun ω hω ↦ ?_, fun _ _ _ _ _ _ _ _ ↦ rfl⟩,
+              fun hpos ↦ absurd hpos (not_lt.mpr hzero_eq.symm.le)⟩
+            rw [dite_eq_left hω]
+            exact Classical.choose_spec (hex_const ω hω)
+          · obtain ⟨a₁, exit₁, hadm₁, hcost₁⟩ :=
+              (ih (Nat.lt_of_succ_lt hr1) (hiNext_eq ▸ hpos_next)
+                (T i) (hiNext_eq ▸ hTi_le) y_i hy_sp).2 (ε / 2) (half_pos hε)
+            rw [← hiNext_eq] at hcost₁
+            exact ⟨a₁, exit₁, hiNext_eq ▸ hadm₁, fun _ ↦ hcost₁⟩
+        obtain ⟨a₁, exit₁, hadm₁, hcost_tail⟩ := hex_tail
         let a : Fin n → ℝ → ℝ := fun ω s ↦
           if ω = i then a₀ s else if s < T i then a₀ s else a₁ ω s
         let exitT : Fin n → ℝ := fun ω ↦ if ω = i then T i else exit₁ ω
@@ -1177,56 +1251,68 @@ theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
               · rw [hs_1 r ⟨hr.1, hrTi⟩]; exact hsp₀ r ⟨hr.1, hrTi⟩
               · rw [hs_2 r (le_of_not_ge hrTi)]
                 exact hadm_ω.2.2.2.2.2.2 r ⟨le_of_not_ge hrTi, hr.2⟩
-        let I₀ := ∫ r in t..(T i), runningCost S (odeTraj t x a₀ r) (a₀ r)
-        have hsc_i : scenarioCost S x t a exitT i = I₀ + deltaCost S y_i := by
-          have hexi : exitT i = T i := ite_eq_left rfl
-          rw [scenarioCost_apply, phaseICost_apply, hai, hexi]
-        have hsc_next : ∀ ω, iNext ≤ ω →
-            scenarioCost S x t a exitT ω = I₀ + scenarioCost S y_i (T i) a₁ exit₁ ω := by
-          intro ω hω
-          have hω_ne : ω ≠ i := by
-            intro heq; subst heq
-            exact absurd hω (not_le.mpr (Fin.lt_def.mpr (by dsimp [iNext]; omega)))
-          have hadm_ω := isAdmissiblePhaseI_iff.mp (hadm₁.1 ω hω)
-          obtain ⟨_, _, _, hs_2⟩ := odeTraj_splice ht_ex₀ ha₀_m hadm_ω.1 ha₀_c hadm_ω.2.1 (x := x)
-          have hexω : exitT ω = exit₁ ω := ite_eq_right hω_ne
-          rw [scenarioCost_apply, phaseICost_apply, scenarioCost_apply, phaseICost_apply,
-            ha_ne hω_ne, hexω, hs_2 (exit₁ ω) hadm_ω.2.2.1,
-            integral_runningCost_splice ht_ex₀ hadm_ω.2.2.1 x y_i ha₀_m hadm_ω.1 ha₀_c hadm_ω.2.1]
-          dsimp only [I₀]; ring
-        have hce_next : condExpectedCost S pmf iNext x t a exitT =
-            I₀ + condExpectedCost S pmf iNext y_i (T i) a₁ exit₁ := by
-          have hpos_n := tailProbSum_pos pmf hlast iNext
-          rw [condExpectedCost, condExpectedCost]
-          have hsum : (∑ ω : Fin n with iNext ≤ ω,
-              (pmf ω).toReal * scenarioCost S x t a exitT ω) =
-              tailProbSum pmf iNext * I₀ +
-                ∑ ω : Fin n with iNext ≤ ω,
-                  (pmf ω).toReal * scenarioCost S y_i (T i) a₁ exit₁ ω := by
-            rw [tailProbSum_def, Finset.sum_mul, ← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun ω hω ↦ ?_
-            rw [hsc_next ω (Finset.mem_filter.mp hω).2]; ring
-          rw [hsum, add_div, mul_div_cancel_left₀ _ hpos_n.ne']
-        have hsplit := condExpectedCost_eq_split (S := S) pmf hlt_n x t a exitT hlast
-        change condExpectedCost S pmf i x t a exitT =
-          stage3CondProb pmf i * scenarioCost S x t a exitT i +
-            (1 - stage3CondProb pmf i) * condExpectedCost S pmf iNext x t a exitT at hsplit
-        rw [hsc_i, hce_next] at hsplit
-        have hcomb : condExpectedCost S pmf i x t a exitT ≤
-            I₀ + stage3CondProb pmf i * deltaCost S y_i +
-              (1 - stage3CondProb pmf i) *
-                (uncertainPhaseIValue S T pmf iNext y_i (T i) + ε / 2) := by
-          rw [hsplit]
-          have hle := mul_le_mul_of_nonneg_left hcost₁.le (sub_nonneg.mpr hpHat.2)
-          linarith
-        have hmul_eps : (1 - stage3CondProb pmf i) * (ε / 2) ≤ ε / 2 := by
-          nlinarith [hpHat.1, hε]
-        have hgoal_rhs : I₀ + stage3CondProb pmf i * deltaCost S y_i +
-            (1 - stage3CondProb pmf i) * uncertainPhaseIValue S T pmf iNext y_i (T i) =
-            phaseICost S (uncertainTerminalCost S T pmf i) x t (T i) a₀ := by
-          rw [phaseICost_apply, uncertainTerminalCost, dite_eq_left hlt_n]
-          dsimp only [I₀, y_i, iNext]; ring
-        exact ⟨a, exitT, hadm_comb, by linarith⟩
+        rcases eq_or_lt_of_le (tailProbSum_nonneg pmf iNext) with hzero_eq | hpos_next
+        · have hzero : tailProbSum pmf iNext = 0 := hzero_eq.symm
+          have hp1 : stage3CondProb pmf i = 1 :=
+            stage3CondProb_eq_one_of_succ_zero pmf hlt_n hpos_i hzero
+          have hce_eq : condExpectedCost S pmf i x t a exitT =
+              phaseICost S (uncertainTerminalCost S T pmf i) x t (T i) a₀ := by
+            rw [condExpectedCost_eq_scenarioCost_of_succ_zero pmf hlt_n x t a exitT hpos_i hzero,
+              scenarioCost_apply, phaseICost_apply, phaseICost_apply, hai,
+              show exitT i = T i from ite_eq_left rfl, uncertainTerminalCost, dite_eq_left hlt_n,
+              hp1]
+            ring
+          exact ⟨a, exitT, hadm_comb, by linarith [half_pos hε]⟩
+        · have hcost₁ := hcost_tail hpos_next
+          let I₀ := ∫ r in t..(T i), runningCost S (odeTraj t x a₀ r) (a₀ r)
+          have hsc_i : scenarioCost S x t a exitT i = I₀ + deltaCost S y_i := by
+            have hexi : exitT i = T i := ite_eq_left rfl
+            rw [scenarioCost_apply, phaseICost_apply, hai, hexi]
+          have hsc_next : ∀ ω, iNext ≤ ω →
+              scenarioCost S x t a exitT ω = I₀ + scenarioCost S y_i (T i) a₁ exit₁ ω := by
+            intro ω hω
+            have hω_ne : ω ≠ i := by
+              intro heq; subst heq
+              exact absurd hω (not_le.mpr (Fin.lt_def.mpr (by dsimp [iNext]; omega)))
+            have hadm_ω := isAdmissiblePhaseI_iff.mp (hadm₁.1 ω hω)
+            obtain ⟨_, _, _, hs_2⟩ := odeTraj_splice ht_ex₀ ha₀_m hadm_ω.1 ha₀_c hadm_ω.2.1 (x := x)
+            have hexω : exitT ω = exit₁ ω := ite_eq_right hω_ne
+            rw [scenarioCost_apply, phaseICost_apply, scenarioCost_apply, phaseICost_apply,
+              ha_ne hω_ne, hexω, hs_2 (exit₁ ω) hadm_ω.2.2.1,
+              integral_runningCost_splice ht_ex₀ hadm_ω.2.2.1 x y_i ha₀_m hadm_ω.1 ha₀_c hadm_ω.2.1]
+            dsimp only [I₀]; ring
+          have hce_next : condExpectedCost S pmf iNext x t a exitT =
+              I₀ + condExpectedCost S pmf iNext y_i (T i) a₁ exit₁ := by
+            rw [condExpectedCost, condExpectedCost]
+            have hsum : (∑ ω : Fin n with iNext ≤ ω,
+                (pmf ω).toReal * scenarioCost S x t a exitT ω) =
+                tailProbSum pmf iNext * I₀ +
+                  ∑ ω : Fin n with iNext ≤ ω,
+                    (pmf ω).toReal * scenarioCost S y_i (T i) a₁ exit₁ ω := by
+              rw [tailProbSum_def, Finset.sum_mul, ← Finset.sum_add_distrib]
+              refine Finset.sum_congr rfl fun ω hω ↦ ?_
+              rw [hsc_next ω (Finset.mem_filter.mp hω).2]; ring
+            rw [hsum, add_div, mul_div_cancel_left₀ _ hpos_next.ne']
+          have hsplit := condExpectedCost_eq_split (S := S) pmf hlt_n x t a exitT hpos_i hpos_next
+          change condExpectedCost S pmf i x t a exitT =
+            stage3CondProb pmf i * scenarioCost S x t a exitT i +
+              (1 - stage3CondProb pmf i) * condExpectedCost S pmf iNext x t a exitT at hsplit
+          rw [hsc_i, hce_next] at hsplit
+          have hcomb : condExpectedCost S pmf i x t a exitT ≤
+              I₀ + stage3CondProb pmf i * deltaCost S y_i +
+                (1 - stage3CondProb pmf i) *
+                  (uncertainPhaseIValue S T pmf iNext y_i (T i) + ε / 2) := by
+            rw [hsplit]
+            have hle := mul_le_mul_of_nonneg_left hcost₁.le (sub_nonneg.mpr hpHat.2)
+            linarith
+          have hmul_eps : (1 - stage3CondProb pmf i) * (ε / 2) ≤ ε / 2 := by
+            nlinarith [hpHat.1, hε]
+          have hgoal_rhs : I₀ + stage3CondProb pmf i * deltaCost S y_i +
+              (1 - stage3CondProb pmf i) * uncertainPhaseIValue S T pmf iNext y_i (T i) =
+              phaseICost S (uncertainTerminalCost S T pmf i) x t (T i) a₀ := by
+            rw [phaseICost_apply, uncertainTerminalCost, dite_eq_left hlt_n]
+            dsimp only [I₀, y_i, iNext]; ring
+          exact ⟨a, exitT, hadm_comb, by linarith⟩
       · have hex₀_lt : ex₀ < T i := lt_of_le_of_ne hex₀_Ti hex_eq
         have hadm_comb : IsAdmissibleNonAnticipative S T i t x (fun _ ↦ a₀) (fun _ ↦ ex₀) :=
           isAdmissibleNonAnticipative_iff.mpr ⟨fun ω hω ↦
@@ -1243,7 +1329,7 @@ theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
           ring
         have hce_eq : condExpectedCost S pmf i x t (fun _ ↦ a₀) (fun _ ↦ ex₀) =
             phaseICost S (uncertainTerminalCost S T pmf i) x t ex₀ a₀ := by
-          rw [condExpectedCost_const_eq pmf hlast i x t _ fun _ _ ↦ rfl,
+          rw [condExpectedCost_const_eq pmf i hpos_i x t _ fun _ _ ↦ rfl,
             phaseICost_apply, hut_zero]
           rfl
         exact ⟨fun _ ↦ a₀, fun _ ↦ ex₀, hadm_comb, by rw [hce_eq]; linarith [half_pos hε]⟩
@@ -1263,83 +1349,93 @@ theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
       rcases isAdmissiblePhaseI_iff.mp hadm₀ with
         ⟨ha₀_m, ha₀_c, ht_ex₀, hex₀_Ti, hexit₀, hpre₀, hsp₀⟩
       by_cases hex_eq : ex₀ = T i
-      · let y_i := odeTraj t x a₀ (T i)
-        have hy_sp : y_i ∈ spatialDomain S := hsp₀ (T i) ⟨ht, hex_eq ▸ le_rfl⟩
-        have hadm_next : IsAdmissibleNonAnticipative S T iNext (T i) y_i a exitT := by
-          refine isAdmissibleNonAnticipative_iff.mpr
-            ⟨fun ω hω ↦ ?_, fun k ω₁ ω₂ hik hk₁ hk₂ s hs ↦ ?_⟩
-          · have hi_ω : i ≤ ω := le_trans (Fin.le_def.mpr (by dsimp [iNext]; omega)) hω
+      · rcases eq_or_lt_of_le (tailProbSum_nonneg pmf iNext) with hzero_eq | hpos_next
+        · have hzero : tailProbSum pmf iNext = 0 := hzero_eq.symm
+          have hp1 : stage3CondProb pmf i = 1 :=
+            stage3CondProb_eq_one_of_succ_zero pmf hlt_n hpos_i hzero
+          rw [condExpectedCost_eq_scenarioCost_of_succ_zero pmf hlt_n x t a exitT hpos_i hzero,
+            scenarioCost_apply, phaseICost_apply]
+          have hval := phaseIValue_le_of_admissible hut_nn hadm₀
+          rw [← uncertainPhaseIValue_eq_phaseIValue, phaseICost_apply,
+            uncertainTerminalCost, dite_eq_left hlt_n, hp1] at hval
+          linarith
+        · let y_i := odeTraj t x a₀ (T i)
+          have hy_sp : y_i ∈ spatialDomain S := hsp₀ (T i) ⟨ht, hex_eq ▸ le_rfl⟩
+          have hadm_next : IsAdmissibleNonAnticipative S T iNext (T i) y_i a exitT := by
+            refine isAdmissibleNonAnticipative_iff.mpr
+              ⟨fun ω hω ↦ ?_, fun k ω₁ ω₂ hik hk₁ hk₂ s hs ↦ ?_⟩
+            · have hi_ω : i ≤ ω := le_trans (Fin.le_def.mpr (by dsimp [iNext]; omega)) hω
+              have hadm_ω := isAdmissiblePhaseI_iff.mp (hadm.1 ω hi_ω)
+              have hTi_exω : T i ≤ exitT ω := by
+                by_contra hlt_ex; push Not at hlt_ex
+                have heq_ex := hadm.exitT_eq_of_lt hT le_rfl hi_ω le_rfl hlt_ex
+                rw [heq_ex] at hlt_ex; exact hlt_ex.ne hex_eq
+              have htraj_Ti : odeTraj t x (a ω) (T i) = y_i :=
+                odeTraj_congr_Ico (fun s hs ↦ hadm.2 i ω i le_rfl hi_ω le_rfl s hs) (T i)
+                  ⟨ht, le_rfl⟩
+              have hcat : ∀ r, odeTraj (T i) y_i (a ω) r = odeTraj t x (a ω) r := fun r ↦ by
+                rw [← htraj_Ti]; exact odeTraj_concat hadm_ω.1 hadm_ω.2.1
+              refine isAdmissiblePhaseI_mk hadm_ω.1 hadm_ω.2.1 hTi_exω hadm_ω.2.2.2.1 ?_ ?_ ?_
+              · rw [hcat]; exact hadm_ω.2.2.2.2.1
+              · intro r hr; rw [hcat]; exact hadm_ω.2.2.2.2.2.1 r ⟨ht.trans hr.1, hr.2⟩
+              · intro r hr; rw [hcat]; exact hadm_ω.2.2.2.2.2.2 r ⟨ht.trans hr.1, hr.2⟩
+            · have hik_i : i ≤ k := le_trans (Fin.le_def.mpr (by dsimp [iNext]; omega)) hik
+              exact hadm.2 k ω₁ ω₂ hik_i hk₁ hk₂ s ⟨ht.trans hs.1, hs.2⟩
+          let I₀ := ∫ r in t..(T i), runningCost S (odeTraj t x a₀ r) (a₀ r)
+          have hsc_i : scenarioCost S x t a exitT i = I₀ + deltaCost S y_i := by
+            rw [scenarioCost_apply, phaseICost_apply, show exitT i = T i from hex_eq]
+          have hsc_next : ∀ ω, iNext ≤ ω →
+              scenarioCost S x t a exitT ω = I₀ + scenarioCost S y_i (T i) a exitT ω := by
+            intro ω hω
+            have hi_ω : i ≤ ω := le_trans (Fin.le_def.mpr (by dsimp [iNext]; omega)) hω
             have hadm_ω := isAdmissiblePhaseI_iff.mp (hadm.1 ω hi_ω)
-            have hTi_exω : T i ≤ exitT ω := by
-              by_contra hlt_ex; push Not at hlt_ex
-              have heq_ex := hadm.exitT_eq_of_lt hT le_rfl hi_ω le_rfl hlt_ex
-              rw [heq_ex] at hlt_ex; exact hlt_ex.ne hex_eq
+            have hTi_exω : T i ≤ exitT ω := (hadm_next.1 ω hω).2.2.1
             have htraj_Ti : odeTraj t x (a ω) (T i) = y_i :=
-              odeTraj_congr_Ico (fun s hs ↦ hadm.2 i ω i le_rfl hi_ω le_rfl s hs) (T i)
-                ⟨ht, le_rfl⟩
+              odeTraj_congr_Ico (fun s hs ↦ hadm.2 i ω i le_rfl hi_ω le_rfl s hs) (T i) ⟨ht, le_rfl⟩
             have hcat : ∀ r, odeTraj (T i) y_i (a ω) r = odeTraj t x (a ω) r := fun r ↦ by
               rw [← htraj_Ti]; exact odeTraj_concat hadm_ω.1 hadm_ω.2.1
-            refine isAdmissiblePhaseI_mk hadm_ω.1 hadm_ω.2.1 hTi_exω hadm_ω.2.2.2.1 ?_ ?_ ?_
-            · rw [hcat]; exact hadm_ω.2.2.2.2.1
-            · intro r hr; rw [hcat]; exact hadm_ω.2.2.2.2.2.1 r ⟨ht.trans hr.1, hr.2⟩
-            · intro r hr; rw [hcat]; exact hadm_ω.2.2.2.2.2.2 r ⟨ht.trans hr.1, hr.2⟩
-          · have hik_i : i ≤ k := le_trans (Fin.le_def.mpr (by dsimp [iNext]; omega)) hik
-            exact hadm.2 k ω₁ ω₂ hik_i hk₁ hk₂ s ⟨ht.trans hs.1, hs.2⟩
-        let I₀ := ∫ r in t..(T i), runningCost S (odeTraj t x a₀ r) (a₀ r)
-        have hsc_i : scenarioCost S x t a exitT i = I₀ + deltaCost S y_i := by
-          rw [scenarioCost_apply, phaseICost_apply, show exitT i = T i from hex_eq]
-        have hsc_next : ∀ ω, iNext ≤ ω →
-            scenarioCost S x t a exitT ω = I₀ + scenarioCost S y_i (T i) a exitT ω := by
-          intro ω hω
-          have hi_ω : i ≤ ω := le_trans (Fin.le_def.mpr (by dsimp [iNext]; omega)) hω
-          have hadm_ω := isAdmissiblePhaseI_iff.mp (hadm.1 ω hi_ω)
-          have hTi_exω : T i ≤ exitT ω := (hadm_next.1 ω hω).2.2.1
-          have htraj_Ti : odeTraj t x (a ω) (T i) = y_i :=
-            odeTraj_congr_Ico (fun s hs ↦ hadm.2 i ω i le_rfl hi_ω le_rfl s hs) (T i) ⟨ht, le_rfl⟩
-          have hcat : ∀ r, odeTraj (T i) y_i (a ω) r = odeTraj t x (a ω) r := fun r ↦ by
-            rw [← htraj_Ti]; exact odeTraj_concat hadm_ω.1 hadm_ω.2.1
-          have hint_eq : ∫ r in t..(T i), runningCost S (odeTraj t x (a ω) r) (a ω r) = I₀ := by
-            refine intervalIntegral.integral_congr_ae ?_
-            filter_upwards [compl_mem_ae_iff.mpr (measure_singleton (T i))] with s hsTi hs
-            rw [Set.uIoc_of_le ht] at hs
-            have hsa := hadm.2 i ω i le_rfl hi_ω le_rfl s ⟨hs.1.le, hs.2.lt_of_ne hsTi⟩
-            simp only [runningCost_apply, hsa]; rfl
-          rw [scenarioCost_apply, phaseICost_apply, scenarioCost_apply, phaseICost_apply,
-            ← intervalIntegral.integral_add_adjacent_intervals
-              (intervalIntegrable_runningCost hadm_ω.1 hadm_ω.2.1 t (T i))
-              (intervalIntegrable_runningCost hadm_ω.1 hadm_ω.2.1 (T i) (exitT ω)),
-            hint_eq, hcat (exitT ω)]
-          simp only [runningCost_apply]; ring
-        have hce_next : condExpectedCost S pmf iNext x t a exitT =
-            I₀ + condExpectedCost S pmf iNext y_i (T i) a exitT := by
-          have hpos_n := tailProbSum_pos pmf hlast iNext
-          rw [condExpectedCost, condExpectedCost]
-          have hsum : (∑ ω : Fin n with iNext ≤ ω,
-              (pmf ω).toReal * scenarioCost S x t a exitT ω) =
-              tailProbSum pmf iNext * I₀ +
-                ∑ ω : Fin n with iNext ≤ ω,
-                  (pmf ω).toReal * scenarioCost S y_i (T i) a exitT ω := by
-            rw [tailProbSum_def, Finset.sum_mul, ← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun ω hω ↦ ?_
-            rw [hsc_next ω (Finset.mem_filter.mp hω).2]; ring
-          rw [hsum, add_div, mul_div_cancel_left₀ _ hpos_n.ne']
-        have hih_val : uncertainPhaseIValue S T pmf iNext y_i (T i) ≤
-            condExpectedCost S pmf iNext y_i (T i) a exitT := by
-          have h1 := (ih (Nat.lt_of_succ_lt hr1) (T i) (hiNext_eq ▸ hTi_le) y_i hy_sp).1
-          rw [← hiNext_eq] at h1
-          rw [h1]
-          refine csInf_le ⟨0, fun _ ⟨_, _, hb, hc⟩ ↦ hc ▸ condExpectedCost_nonneg pmf hb⟩
-            ⟨a, exitT, hadm_next, rfl⟩
-        have hsplit := condExpectedCost_eq_split (S := S) pmf hlt_n x t a exitT hlast
-        change condExpectedCost S pmf i x t a exitT =
-          stage3CondProb pmf i * scenarioCost S x t a exitT i +
-            (1 - stage3CondProb pmf i) * condExpectedCost S pmf iNext x t a exitT at hsplit
-        rw [hsc_i, hce_next] at hsplit
-        have hadm₀_Ti : IsAdmissiblePhaseI S (T i) t x a₀ (T i) := hex_eq ▸ hadm₀
-        have hval := phaseIValue_le_of_admissible hut_nn hadm₀_Ti
-        rw [← uncertainPhaseIValue_eq_phaseIValue, phaseICost_apply, uncertainTerminalCost,
-          dite_eq_left hlt_n] at hval
-        nlinarith [hpHat.1, hpHat.2]
+            have hint_eq : ∫ r in t..(T i), runningCost S (odeTraj t x (a ω) r) (a ω r) = I₀ := by
+              refine intervalIntegral.integral_congr_ae ?_
+              filter_upwards [compl_mem_ae_iff.mpr (measure_singleton (T i))] with s hsTi hs
+              rw [Set.uIoc_of_le ht] at hs
+              have hsa := hadm.2 i ω i le_rfl hi_ω le_rfl s ⟨hs.1.le, hs.2.lt_of_ne hsTi⟩
+              simp only [runningCost_apply, hsa]; rfl
+            rw [scenarioCost_apply, phaseICost_apply, scenarioCost_apply, phaseICost_apply,
+              ← intervalIntegral.integral_add_adjacent_intervals
+                (intervalIntegrable_runningCost hadm_ω.1 hadm_ω.2.1 t (T i))
+                (intervalIntegrable_runningCost hadm_ω.1 hadm_ω.2.1 (T i) (exitT ω)),
+              hint_eq, hcat (exitT ω)]
+            simp only [runningCost_apply]; ring
+          have hce_next : condExpectedCost S pmf iNext x t a exitT =
+              I₀ + condExpectedCost S pmf iNext y_i (T i) a exitT := by
+            rw [condExpectedCost, condExpectedCost]
+            have hsum : (∑ ω : Fin n with iNext ≤ ω,
+                (pmf ω).toReal * scenarioCost S x t a exitT ω) =
+                tailProbSum pmf iNext * I₀ +
+                  ∑ ω : Fin n with iNext ≤ ω,
+                    (pmf ω).toReal * scenarioCost S y_i (T i) a exitT ω := by
+              rw [tailProbSum_def, Finset.sum_mul, ← Finset.sum_add_distrib]
+              refine Finset.sum_congr rfl fun ω hω ↦ ?_
+              rw [hsc_next ω (Finset.mem_filter.mp hω).2]; ring
+            rw [hsum, add_div, mul_div_cancel_left₀ _ hpos_next.ne']
+          have hih_val : uncertainPhaseIValue S T pmf iNext y_i (T i) ≤
+              condExpectedCost S pmf iNext y_i (T i) a exitT := by
+            have h1 := (ih (Nat.lt_of_succ_lt hr1) (hiNext_eq ▸ hpos_next)
+              (T i) (hiNext_eq ▸ hTi_le) y_i hy_sp).1
+            rw [← hiNext_eq] at h1
+            rw [h1]
+            refine csInf_le ⟨0, fun _ ⟨_, _, hb, hc⟩ ↦ hc ▸ condExpectedCost_nonneg pmf hb⟩
+              ⟨a, exitT, hadm_next, rfl⟩
+          have hsplit := condExpectedCost_eq_split (S := S) pmf hlt_n x t a exitT hpos_i hpos_next
+          change condExpectedCost S pmf i x t a exitT =
+            stage3CondProb pmf i * scenarioCost S x t a exitT i +
+              (1 - stage3CondProb pmf i) * condExpectedCost S pmf iNext x t a exitT at hsplit
+          rw [hsc_i, hce_next] at hsplit
+          have hadm₀_Ti : IsAdmissiblePhaseI S (T i) t x a₀ (T i) := hex_eq ▸ hadm₀
+          have hval := phaseIValue_le_of_admissible hut_nn hadm₀_Ti
+          rw [← uncertainPhaseIValue_eq_phaseIValue, phaseICost_apply, uncertainTerminalCost,
+            dite_eq_left hlt_n] at hval
+          nlinarith [hpHat.1, hpHat.2]
       · have hex₀_lt : ex₀ < T i := lt_of_le_of_ne hex₀_Ti hex_eq
         have hconst : ∀ ω, i ≤ ω →
             scenarioCost S x t a exitT ω = phaseICost S (deltaCost S) x t ex₀ a₀ := by
@@ -1358,7 +1454,7 @@ theorem uncertainPhaseIValue_eq_sInf_condExpectedCost {S : TrafficSignal}
               ⟨hs.1.le, (hs.2.lt_of_ne hs0).trans hex₀_lt⟩
             simp only [runningCost_apply, hsa]; rfl
           rw [scenarioCost_apply, phaseICost_apply, hex_eq_ω, htr, hint, phaseICost_apply]
-        rw [condExpectedCost_const_eq pmf hlast i x t _ hconst]
+        rw [condExpectedCost_const_eq pmf i hpos_i x t _ hconst]
         have hhit_ex : dCoord (odeTraj t x a₀ ex₀) = S.dStar := hexit₀.resolve_left hex_eq
         have hz_sp : odeTraj t x a₀ ex₀ ∈ spatialDomain S := hsp₀ ex₀ ⟨ht_ex₀, le_rfl⟩
         have hut_zero : uncertainTerminalCost S T pmf i (odeTraj t x a₀ ex₀) =
@@ -1381,16 +1477,16 @@ HJB value function $w^0(\x, t_0)$ equals the infimum of the global expected cost
 $\mathcal{C}(\x, t_0, a(\cdot))$ over all non-anticipative adaptive control strategies. -/
 theorem uncertainPhaseIValue_zero_eq_sInf_expectedCost {S : TrafficSignal}
     (hDY : S.vBar / (2 * S.alpha) < S.DY) {n : ℕ} [NeZero n] {T : Fin n → ℝ} (hT : StrictMono T)
-    (pmf : PMF (Fin n))
-    (hlast : 0 < (pmf ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩).toReal)
-    {t₀ : ℝ} (ht₀ : t₀ ≤ T 0) {x : StateVec} (hx : x ∈ spatialDomain S) :
+    (pmf : PMF (Fin n)) {t₀ : ℝ} (ht₀ : t₀ ≤ T 0) {x : StateVec} (hx : x ∈ spatialDomain S) :
     uncertainPhaseIValue S T pmf 0 x t₀ =
       sInf {c : ℝ | ∃ a exitT, IsAdmissibleNonAnticipative S T 0 t₀ x a exitT ∧
         c = uncertainExpectedCost S pmf x t₀ a exitT} := by
-  have h1 := (uncertainPhaseIValue_eq_sInf_condExpectedCost hDY hT pmf hlast (n - 1)
-    (Nat.sub_lt (NeZero.pos n) Nat.one_pos) t₀ (by simp [ht₀]) x hx).1
   have h0_eq : (⟨n - 1 - (n - 1), Nat.sub_self (n - 1) ▸ NeZero.pos n⟩ : Fin n) = 0 :=
     Fin.ext (Nat.sub_self (n - 1))
+  have hpos0 : 0 < tailProbSum pmf ⟨n - 1 - (n - 1), Nat.sub_self (n - 1) ▸ NeZero.pos n⟩ := by
+    rw [h0_eq, tailProbSum_zero_eq_one]; exact zero_lt_one
+  have h1 := (uncertainPhaseIValue_eq_sInf_condExpectedCost hDY hT pmf (n - 1)
+    (Nat.sub_lt (NeZero.pos n) Nat.one_pos) hpos0 t₀ (by simp [ht₀]) x hx).1
   simp only [h0_eq] at h1
   rw [h1]
   congr 1; ext c
@@ -1399,5 +1495,3 @@ theorem uncertainPhaseIValue_zero_eq_sInf_expectedCost {S : TrafficSignal}
 end NonAnticipativeDP
 
 end Papers.arxiv_2201_04521
-
-

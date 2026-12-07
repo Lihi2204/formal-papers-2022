@@ -1,5 +1,7 @@
 # Counting Rotational Subsets of the Circle $\mathbb{R}/\mathbb{Z}$ under the Angle-Multiplying Map $t \mapsto dt$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yee Ern Tan, *Counting rotational subsets of the circle $\mathbb{R}/\mathbb{Z}$ under the angle-multiplying map $t \mapsto dt$* (`arXiv:2207.03594`, compiled manuscript `main.tex`, `\date{June 24, 2023}`).
 
 ## Formalization Notes
@@ -34,7 +36,7 @@ All three items below are minor, repairable discrepancies in the source text; al
 - **Title**: *Counting rotational subsets of the circle $\mathbb{R}/\mathbb{Z}$ under the angle multiplying map $t\mapsto dt$*
 - **Author(s)**: Yee Ern Tan
 - **Copyright**: Copyright © 2022 Yee Ern Tan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.03594 (`arXiv:2207.03594`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2207.03594 (`arXiv:2207.03594v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

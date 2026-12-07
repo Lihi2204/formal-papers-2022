@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -72,20 +72,20 @@ literal ultrapower independence claim over $\mathcal{H}$.
   `Papers.arxiv_2210_08688.prop_wallace_three_seq_strong`: finite-tuple and three-sequence
   affine representations with non-negative constant terms over $\mathcal{H}$ and $\mathcal{H}^*$.
 - `Papers.arxiv_2210_08688.counterexample_lemaW3_literal_H`: explicit pair in $\mathcal{H}$
-  witnessing that literal membership in $\mathcal{H}$ does not suffice in Lemma.
+  witnessing that literal membership in $\mathcal{H}$ does not suffice in Lemma 5.2.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 5:
+- `main.tex` (`arXiv:2210.08688v2`), Section 5:
   - Definition of $\mathcal{H}$ -> `Papers.arxiv_2210_08688.wallaceMonotoneFamily`,
     repaired strong family $\mathcal{H}^*$ -> `Papers.arxiv_2210_08688.wallaceStronglyIndepFamily`
-  - Proposition -> `Papers.arxiv_2210_08688.prop_wallace_three_seq`,
+  - Proposition 5.1 -> `Papers.arxiv_2210_08688.prop_wallace_three_seq`,
     `Papers.arxiv_2210_08688.prop_wallace_three_seq_strong`
 
 ## Formalization Notes
 
-- In Section 5 (`arXiv:2210.08688v1`), $\mathcal{H}$ is defined by requiring $F \cup \{\vec{1}\}$
-  to be $\mathbb{Q}$-linearly independent in $\mathbb{Q}^{\omega}$, and Lemma
+- In Section 5 (`arXiv:2210.08688v2`), $\mathcal{H}$ is defined by requiring $F \cup \{\vec{1}\}$
+  to be $\mathbb{Q}$-linearly independent in $\mathbb{Q}^{\omega}$, and Lemma 5.2
   asserts that for every $F_\xi \in \mathcal{H}$ and selective ultrafilter $p_\xi$, the classes
   $\{[f \cdot \chi_0]_{p_\xi} \mid f \in F_\xi\} \cup \{[\chi_\mu]_{p_\xi} \mid \mu \in
   \mathfrak{c}\}$ are linearly independent in $\mathrm{Ult}_{p_\xi}(\mathbb{Q}^{(\mathfrak{c})})$
@@ -97,12 +97,12 @@ literal ultrapower independence claim over $\mathcal{H}$.
   simultaneous convergence into $\mathbb{Q}^{(\kappa \setminus \{a_0\})}$ along any free
   ultrafilter impossible in any Hausdorff group topology (`counterexample_lemaW3_literal_H`).
   Restricting to `wallaceStronglyIndepFamily` (every nonzero $\mathbb{Q}$-linear combination of
-  $F \cup \{\vec{1}\}$ has finite zero set) repairs Lemma while preserving
-  cardinality $\mathfrak{c}$ (`mk_wallaceStronglyIndepFamily`) and Proposition
+  $F \cup \{\vec{1}\}$ has finite zero set) repairs Lemma 5.2 while preserving
+  cardinality $\mathfrak{c}$ (`mk_wallaceStronglyIndepFamily`) and Proposition 5.1
   (`prop_wallace_three_seq_strong`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Cardinal
 
@@ -113,7 +113,7 @@ attribute [local instance 10] Classical.propDecidable
 /-- The family $\mathcal{H}$ of finite sets `F` of strictly monotone rational sequences
 not containing the constant sequence `1` such that `F ∪ {1}` is $\mathbb{Q}$-linearly
 independent in `ℕ → ℚ`. -/
-def wallaceMonotoneFamily : Set (Finset (ℕ → ℚ)) :=
+@[expose] def wallaceMonotoneFamily : Set (Finset (ℕ → ℚ)) :=
   {F | (∀ f ∈ F, StrictMono f ∨ StrictAnti f) ∧ (fun _ : ℕ ↦ (1 : ℚ)) ∉ F ∧
     LinearIndependent ℚ
       (fun x : (insert (fun _ : ℕ ↦ (1 : ℚ)) F : Finset (ℕ → ℚ)) ↦ x.1)}
@@ -125,7 +125,6 @@ lemma wallaceMonotoneFamily_def :
           (fun x : (insert (fun _ : ℕ ↦ (1 : ℚ)) F : Finset (ℕ → ℚ)) ↦ x.1)} :=
   rfl
 
-@[simp]
 lemma mem_wallaceMonotoneFamily_iff {F : Finset (ℕ → ℚ)} :
     F ∈ wallaceMonotoneFamily ↔
       (∀ f ∈ F, StrictMono f ∨ StrictAnti f) ∧ (fun _ : ℕ ↦ (1 : ℚ)) ∉ F ∧
@@ -633,7 +632,7 @@ theorem prop_wallace_three_seq (r₁ r₂ r₃ : ℕ → ℚ)
 /-- The strong Wallace monotone family $\mathcal{H}^*$: the subset of `wallaceMonotoneFamily`
 consisting of finite sets `F` of strictly monotone rational sequences not containing `1` such that
 every nonzero $\mathbb{Q}$-linear combination of `F ∪ {1}` has finite zero set in `ℕ`. -/
-def wallaceStronglyIndepFamily : Set (Finset (ℕ → ℚ)) :=
+@[expose] def wallaceStronglyIndepFamily : Set (Finset (ℕ → ℚ)) :=
   {F ∈ wallaceMonotoneFamily |
     ∀ c : (insert (fun _ : ℕ ↦ (1 : ℚ)) F : Finset (ℕ → ℚ)) → ℚ,
       {n : ℕ | ∑ x, c x * x.1 n = 0}.Infinite → c = 0}
@@ -645,7 +644,6 @@ lemma wallaceStronglyIndepFamily_def :
           {n : ℕ | ∑ x, c x * x.1 n = 0}.Infinite → c = 0} :=
   rfl
 
-@[simp]
 lemma mem_wallaceStronglyIndepFamily_iff {F : Finset (ℕ → ℚ)} :
     F ∈ wallaceStronglyIndepFamily ↔
       F ∈ wallaceMonotoneFamily ∧

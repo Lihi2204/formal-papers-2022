@@ -1,5 +1,7 @@
 # Stronger 3SUM-Indexing Lower Bounds (`arXiv:2203.09334`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Eldon Chung and Kasper Green Larsen**, *"Stronger 3SUM-Indexing Lower Bounds"* (`arXiv:2203.09334`, SODA 2023, DOI: `10.1137/1.9781611977554.ch19`), exported via `Papers/arxiv_2203_09334.lean` in `namespace Papers.arxiv_2203_09334`. Every compiled definition, conjecture, implication, lemma, and theorem of `arXiv:2203.09334` is formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on `Cslib.Communication.Protocol` from `CslibFrontier`, `Mathlib` probability and graph theory, and shared `PaperLib` modules in cell-probe complexity, asymmetric communication complexity, and extremal graph girth.
 
 ## Source & Attribution

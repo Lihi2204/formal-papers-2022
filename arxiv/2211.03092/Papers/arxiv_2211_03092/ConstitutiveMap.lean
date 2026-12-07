@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.Matrix.Symmetric
 /-!
 # Prescribed-Volume Expansions, Constitutive Maps, and Hodge-Type Operators
 
-This module formalizes Equation `\label{base-express1}` (`main.tex` lines 168–171) and Section 2.2
+This module formalizes Eq. (15) (`main.tex` lines 168–171) and Section 2.2
 ("Constitutive map", `main.tex` lines 197–243) of Yakov Itin, *Hilbert's energy-momentum tensor
 extended* (`arXiv:2211.03092v1`):
 
@@ -57,20 +57,20 @@ extended* (`arXiv:2211.03092v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.03092v1`):
-  - `\label{base-express1}` (lines 168–171): `SmoothCoframe.volumeContractionExpansion`.
-  - Definition 1, `\label{2.3--2}` (lines 203–213): `ConstitutiveMap`,
+  - Eq. (15) (lines 168–171): `SmoothCoframe.volumeContractionExpansion`.
+  - Definition 1, Eq. (21) (lines 203–213): `ConstitutiveMap`,
     `constitutiveMap_add`, `constitutiveMap_smul_fun`.
   - Coframe Hodge dual identities (lines 215–229): `SmoothCoframe.coframeHodgeDual`,
     `SmoothCoframe.coframeHodgeDual_one`, `SmoothCoframe.coframeHodgeDual_coframe`,
     `SmoothCoframe.coframeHodgeDual_wedge_coframe`,
     `SmoothCoframe.coframe_wedge_coframeHodgeDual`,
     `SmoothCoframe.vol_eq_sum_coframe_wedge_coframeHodgeDual`.
-  - Definition 2, `\label{3.1--1}` (lines 232–242): `HodgeTypeMap`,
+  - Definition 2, Eq. (27) (lines 232–242): `HodgeTypeMap`,
     `HodgeTypeMap.wedge_selfAdjoint`, `SmoothCoframe.coframeHodgeTypeMap`.
 
 ## Formalization Notes
 
-In `\label{base-express1}` (`main.tex` line 169), a twisted `k`-form is printed with `k` rather
+In Eq. (15) (`main.tex` line 169), a twisted `k`-form is printed with `k` rather
 than `m = n - k` interior contractions of `vol` (matching `k = m` for `2`-forms in `4` dimensions,
 while Sections 2.2 and 3.2 use `m = n - k` contractions).
 -/
@@ -97,13 +97,11 @@ def revBasisForm (C : SmoothCoframe I M n) : ∀ {m : ℕ}, (Fin m → Fin n) �
 
 @[simp]
 theorem revBasisForm_zero (C : SmoothCoframe I M n) (μ : Fin 0 → Fin n) :
-    C.revBasisForm μ = SmoothForm.ofFunction 1 := by
-  rfl
+    C.revBasisForm μ = SmoothForm.ofFunction 1 := by rfl
 
 @[simp]
 theorem revBasisForm_succ (C : SmoothCoframe I M n) {m : ℕ} (μ : Fin (m + 1) → Fin n) :
-    C.revBasisForm μ = SmoothForm.wedge (C.revBasisForm (μ ∘ Fin.succ)) (C.coframe (μ 0)) := by
-  rfl
+    C.revBasisForm μ = SmoothForm.wedge (C.revBasisForm (μ ∘ Fin.succ)) (C.coframe (μ 0)) := by rfl
 
 /-- Right-wedging `C.basisForm γ` with `C.coframe a` appends `a` via `Fin.snoc`. -/
 theorem basisForm_snoc (C : SmoothCoframe I M n) :
@@ -134,10 +132,15 @@ theorem basisForm_snoc (C : SmoothCoframe I M n) :
 
 /-- `C.revBasisForm μ` agrees with `C.basisForm (μ ∘ Fin.rev)`. -/
 theorem revBasisForm_eq_basisForm_rev (C : SmoothCoframe I M n) :
-    ∀ {m : ℕ} (μ : Fin m → Fin n), C.revBasisForm μ = C.basisForm (μ ∘ Fin.rev)
-  | 0, μ => by rw [revBasisForm_zero, basisForm_zero]
-  | m + 1, μ => by
-    rw [revBasisForm_succ, C.revBasisForm_eq_basisForm_rev (μ ∘ Fin.succ), C.basisForm_snoc]
+    ∀ {m : ℕ} (μ : Fin m → Fin n), C.revBasisForm μ = C.basisForm (μ ∘ Fin.rev) := by
+  intro m
+  induction m with
+  | zero =>
+    intro μ
+    rw [revBasisForm_zero, basisForm_zero]
+  | succ m ih =>
+    intro μ
+    rw [revBasisForm_succ, ih (μ ∘ Fin.succ), C.basisForm_snoc]
     congr 1; funext j
     rcases j with ⟨j, hj⟩
     by_cases hjm : j < m
@@ -195,7 +198,7 @@ def iteratedInterior (C : SmoothCoframe I M n) :
 theorem iteratedInterior_zero (C : SmoothCoframe I M n) {k : ℕ}
     (η : TwistedForm I M ℝ k) (idx : Fin 0 → Fin n) :
     C.iteratedInterior (m := 0) η idx = η := by
-  rfl
+  exact Eq.refl (C.iteratedInterior (m := 0) η idx)
 
 @[simp]
 theorem iteratedInterior_succ (C : SmoothCoframe I M n) {k m : ℕ}
@@ -381,7 +384,7 @@ theorem eq_zero_of_forall_wedgeLeft_revBasisForm (C : SmoothCoframe I M n) :
 
 /-- Untwisted tensor component `A^{idx} : C^∞⟮I, M; ℝ⟯` of a twisted `k`-form `η` (`k + m = n`)
 with respect to a volume element `vol`, extracted via `(ϑ^{idx (m - 1)} ∧ ⋯ ∧ ϑ^{idx 0}) ∧ η =
-A^{idx} • vol` (`main.tex` `\label{base-express1}`). -/
+A^{idx} • vol` (`main.tex` Eq. (15)). -/
 def volumeDualComponent (C : SmoothCoframe I M n) {k m : ℕ} (hkm : k + m = n)
     (vol : TwistedForm I M ℝ n) (hvol : IsVolumeElement vol) (η : TwistedForm I M ℝ k)
     (idx : Fin m → Fin n) : C^∞⟮I, M; ℝ⟯ :=
@@ -408,7 +411,7 @@ private theorem volumeDualComponent_perm (C : SmoothCoframe I M n) {k m : ℕ}
     C.revBasisForm_perm μ σ, ← Int.cast_smul_eq_zsmul ℝ, LinearMap.map_smul,
     LinearMap.smul_apply, LinearEquiv.map_smul]
 
-/-- **Prescribed-volume contraction expansion (`main.tex` `\label{base-express1}`).**
+/-- **Prescribed-volume contraction expansion (`main.tex` Eq. (15)).**
 For any nowhere-vanishing twisted volume element `vol` and `k + m = n`, every twisted `k`-form `η`
 expands with ordinary smooth tensor components `A^{idx} = C.volumeDualComponent hkm vol hvol η idx`
 as `η = (1 / m!) ∑_{idx : Fin m → Fin n} A^{idx} • (e_{idx 0} ⌋ ⋯ ⌋ e_{idx (m - 1)} ⌋ vol)`. -/
@@ -507,7 +510,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   (M : Type*) [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
-/-- **Definition 1 (`main.tex` `\label{2.3--1}`).** A *constitutive map* `⋄`
+/-- **Definition 1 (`main.tex` Eq. (20)).** A *constitutive map* `⋄`
 between smooth differential-form modules `Ω₁` and `Ω₂` over `C^∞(M, ℝ)` is a `C^∞(M, ℝ)`-linear
 map `Ω₁ →ₗ[C^∞⟮I, M; ℝ⟯] Ω₂`. -/
 abbrev ConstitutiveMap (Ω₁ Ω₂ : Type*) [AddCommGroup Ω₁] [Module C^∞⟮I, M; ℝ⟯ Ω₁]
@@ -523,7 +526,7 @@ abbrev TwistedConstitutiveMap [FiniteDimensional ℝ E] (p q : ℕ) :=
   SmoothForm I M ℝ p →ₗ[C^∞⟮I, M; ℝ⟯] TwistedForm I M ℝ q
 
 omit [IsManifold I ∞ M] in
-/-- Additivity `⋄(A + B) = ⋄A + ⋄B` of a constitutive map (`main.tex` `\label{2.3--2}`). -/
+/-- Additivity `⋄(A + B) = ⋄A + ⋄B` of a constitutive map (`main.tex` Eq. (21)). -/
 theorem constitutiveMap_add {Ω₁ Ω₂ : Type*} [AddCommGroup Ω₁] [Module C^∞⟮I, M; ℝ⟯ Ω₁]
     [AddCommGroup Ω₂] [Module C^∞⟮I, M; ℝ⟯ Ω₂] (D : ConstitutiveMap I M Ω₁ Ω₂) (A B : Ω₁) :
     D (A + B) = D A + D B :=
@@ -531,7 +534,7 @@ theorem constitutiveMap_add {Ω₁ Ω₂ : Type*} [AddCommGroup Ω₁] [Module C
 
 omit [IsManifold I ∞ M] in
 /-- `C^∞(M, ℝ)`-homogeneity `⋄(f • A) = f • ⋄A` of a constitutive map
-(`main.tex` `\label{2.3--2}`). -/
+(`main.tex` Eq. (21)). -/
 theorem constitutiveMap_smul_fun {Ω₁ Ω₂ : Type*} [AddCommGroup Ω₁] [Module C^∞⟮I, M; ℝ⟯ Ω₁]
     [AddCommGroup Ω₂] [Module C^∞⟮I, M; ℝ⟯ Ω₂] (D : ConstitutiveMap I M Ω₁ Ω₂)
     (f : C^∞⟮I, M; ℝ⟯) (A : Ω₁) :
@@ -581,8 +584,7 @@ instance instCoeFun : CoeFun (HodgeTypeMap I M n p q)
 
 @[simp]
 theorem coe_toLinearMap (D : HodgeTypeMap I M n p q) (F : SmoothForm I M ℝ p) :
-    D.toLinearMap F = D F := by
-  rfl
+    D.toLinearMap F = D F := by rfl
 
 @[simp]
 theorem map_add (D : HodgeTypeMap I M n p q) (F₁ F₂ : SmoothForm I M ℝ p) :
@@ -741,7 +743,7 @@ theorem coframeHodgeBasis_def (C : SmoothCoframe I M n) (ηInv : Matrix (Fin n) 
       ∑ μ : Fin p → Fin n,
         (∏ r : Fin p, ηInv (α r) (μ r)) •
           C.iteratedInterior (TwistedForm.cast (show n = q + p by omega) vol) (μ ∘ Fin.rev) := by
-  rfl
+  exact Eq.refl (C.coframeHodgeBasis ηInv vol hpq α)
 
 theorem coframeHodgeDual_apply (C : SmoothCoframe I M n) (ηInv : Matrix (Fin n) (Fin n) ℝ)
     (vol : TwistedForm I M ℝ n) {p q : ℕ} (hpq : p + q = n) (A : SmoothForm I M ℝ p) :
@@ -749,7 +751,7 @@ theorem coframeHodgeDual_apply (C : SmoothCoframe I M n) (ηInv : Matrix (Fin n)
       (p.factorial : ℝ)⁻¹ •
         ∑ α : Fin p → Fin n,
           C.untwistedComponent A α • C.coframeHodgeBasis ηInv vol hpq α := by
-  rfl
+  exact Eq.refl (C.coframeHodgeDual ηInv vol hpq A)
 
 /-- `*1 = vol` (`main.tex` line 217). -/
 theorem coframeHodgeDual_one (C : SmoothCoframe I M n) (ηInv : Matrix (Fin n) (Fin n) ℝ)

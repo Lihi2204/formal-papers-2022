@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Edelman, Avigayil Helman,
    "Asymptotically periodic points, bifurcations, and transition to chaos in fractional
-   difference maps", arXiv:2209.15462 (v1), https://arxiv.org/abs/2209.15462. Original paper
+   difference maps", arXiv:2209.15462 (v2), https://arxiv.org/abs/2209.15462. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module formalizes the limiting period-$l$ equations, the cycle coefficients
 vanishing sum
 identity $\sum_{p=1}^l S_p = 0$, and the rigorous derivation of the limiting
 cycle equations from asymptotic periodicity of generalized universal $\alpha$-orbits in Section 2
-of Edelman and Helman (`arXiv:2209.15462v1`).
+of Edelman and Helman (`arXiv:2209.15462v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ of Edelman and Helman (`arXiv:2209.15462v1`).
 
 ## Source correspondence
 
-* `PerPointLetCorr.tex` (`arXiv:2209.15462v1`, Section 2):
+* `PerPointLetCorr.tex` (`arXiv:2209.15462v2`, Section 2):
   - Eqs.:
     `coeffS`, `caputoS`, `IsAsympPeriodCycleEq`,
     `isAsympPeriodCycleEq_of_tendsto_univAlphaOrbit`.

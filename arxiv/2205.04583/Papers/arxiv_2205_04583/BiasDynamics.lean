@@ -77,7 +77,7 @@ constants formula, 1D quadratic bias convergence rate, and Gamma-weighted varian
    (Variation of constants),
    (1D quadratic bias convergence rate), and
    (Asymptotic vanishing of the SPS bias in 1D quadratics) in
-  `neurips_2022.tex` (`arXiv:2205.04583v1`).
+  `neurips_2022.tex` (`arXiv:2205.04583v5`).
 
 ## Formalization Notes
 

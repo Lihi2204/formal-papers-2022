@@ -25,7 +25,7 @@ import TauCeti.NumberTheory.ModularForms.DedekindEta.Basic
 # The Case $m = 1$: Theta Quotient Identities (Section 11, Lemmas 11.1--11.2 and Prop. 11.1)
 
 This module completes the formalization of Section 11 of Minoru Wakimoto, *Mock theta functions
-and indefinite modular forms II* (`arXiv:2210.02280v1`):
+and indefinite modular forms II* (`arXiv:2210.02280v2`):
 
 - **Equations `(11.3)` and `(11.4)`**: `fM1` ($f_0, f_1, f_2, f_3$) and
   `hM1` ($h_0, h_1, h_2, h_3$).
@@ -41,7 +41,7 @@ and indefinite modular forms II* (`arXiv:2210.02280v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 11,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 11,
 lines 5756--6015.
 
 ## Formalization Notes

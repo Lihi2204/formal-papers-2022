@@ -18,7 +18,7 @@ public import TauCeti.Analysis.Matrix.SchurComplement
 
 This module formalizes the mathematical optimization problem of minimizing the weight of a
 linear-elastic bending-resistant frame structure subject to compliance bounds across multiple
-loading scenarios, following Section 3.1 of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v1`)
+loading scenarios, following Section 3.1 of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v2`)
 under standard Lean axioms.
 
 For a structural frame with `ne` design elements and `nlc` load cases, each load case `j` has a

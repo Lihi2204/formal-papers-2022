@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liang Hong, "On several properties of
-   uniformly optimal search plans", arXiv:2206.06450 (v1), https://arxiv.org/abs/2206.06450.
+   uniformly optimal search plans", arXiv:2206.06450 (v2), https://arxiv.org/abs/2206.06450.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Setup and Circular Normal Baseline for Uniformly Optimal Search Plans
 
 Model setup and closed-form circular normal calculations for Liang Hong's
-*"On several properties of uniformly optimal search plans"* (`arXiv:2206.06450v1`):
+*"On several properties of uniformly optimal search plans"* (`arXiv:2206.06450v2`):
 
 1. **Euclidean coordinate equivalences**: measure-preserving measurable equivalences
    `euclideanFin1Equiv : EuclideanSpace ℝ (Fin 1) ≃ᵐ ℝ` and

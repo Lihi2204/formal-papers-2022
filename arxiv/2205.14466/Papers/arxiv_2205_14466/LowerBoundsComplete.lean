@@ -33,13 +33,13 @@ standard Lean axioms for the formalization of Chiba–Furuya (`arXiv:2205.14466v
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2205.14466v2`):
-* `\label{lem-nec-complete/star}`: `inspc_complete`, `inspc_subdividedStarOneGraph`,
+* Lemma 4.1: `inspc_complete`, `inspc_subdividedStarOneGraph`,
   `inspp_triangleStarGraph`, `inpc_optionStarGraph`, `insc_pathGraph`, and their `FinGraph`
   bridges `inspc_finGraph_complete`, `inspc_finGraph_subdividedStarOne`,
   `inspp_finGraph_triangleStar`, `inpc_finGraph_star`, `insc_finGraph_path`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 

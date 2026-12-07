@@ -1,5 +1,15 @@
 module
 
+/-
+Source paper attribution (adapted work):
+  Adapted (AI-generated Lean 4 formalization) from: Yuusuke Sugiyama, "Formation of
+  singularities for a family of 1D quasilinear wave equations", arXiv:2203.04807 (v1),
+  https://arxiv.org/abs/2203.04807. Public domain dedication under CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+  Lean 4; no endorsement by the original authors is implied.
+-/
+
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -58,23 +68,23 @@ $u_{tt} - c(u)^2 u_{xx} = \lambda c(u) c'(u) u_x^2$.
 Formalizes the algebraic identities, pointwise inequalities, and counterexample from
 Yuusuke Sugiyama, *Formation of singularities for a family of 1D quasilinear wave equations*
 (arXiv:2203.04807):
--  and the proof of  (Section 2.2): `abs_rpow_sum_identity`,
+- Eqs. (2.11)–(2.13) and Lemma 2.2 proof (Section 2.2): `abs_rpow_sum_identity`,
   `flux_sum_rhs_identity`, `flux_sum_direct_identity`, `abs_mul_sub_abs_rpow_sub_le`.
-- Remark following  (Section 2.2): `exists_not_abs_mul_sub_rpow_sub_le_of_lt_two`.
+- Remark 2.3 following Lemma 2.2 (Section 2.2): `exists_not_abs_mul_sub_rpow_sub_le_of_lt_two`.
 - Section 3.1 pointwise estimate: `abs_mul_mul_sub_abs_rpow_sub_le`.
-- Section 4.1 ( derivation): `abs_rpow_diff_identity`, `flux_diff_rhs_identity`,
+- Section 4.1 (eq. (4.1) derivation): `abs_rpow_diff_identity`, `flux_diff_rhs_identity`,
   `flux_diff_direct_identity`, `abs_mul_sub_abs_rpow_add_le`, `abs_mul_mul_sub_abs_rpow_add_le`.
 
 ## Formalization Notes
 
-- In Section 2.2 (line 424 of `main.tex`), the proof of  writes "$p \ge 2$ for
+- In Section 2.2 (line 424 of `main.tex`), the proof of Lemma 2.2 writes "$p \ge 2$ for
   $0 < \lambda \le 2$"; in fact $p = 2/\lambda \ge 2$ holds for $0 < \lambda \le 1$ (which is
-  the hypothesis of ), whereas for $\lambda \in (1, 2]$ one has $1 \le p < 2$.
+  the hypothesis of Lemma 2.2), whereas for $\lambda \in (1, 2]$ one has $1 \le p < 2$.
 - In Section 3.1 (line 556 of `main.tex`), the inline pointwise inequality omits the factor $|R|$
   on the right-hand side (`4(|R|^p + |S|^p)` instead of `4|R|(|R|^p + |S|^p)`), although the
   displayed integral bound immediately above correctly includes $\sup \|R(t)\|_{L^\infty}$.
-- In Section 4.1 (line 660 of `main.tex`), the prose states "subtracting `\eqref{zz2es4}` from
-  `\eqref{zz2es3}`", whereas the displayed identity is `\eqref{zz2es4} - \eqref{zz2es3}`
+- In Section 4.1 (line 660 of `main.tex`), the prose states "subtracting eq. (2.12) from
+  eq. (2.11)", whereas the displayed identity is `(2.12) - (2.11)`
   (yielding $\frac{1}{p}(\partial_t(|S|^p - |R|^p) + \partial_x(c(u)(|S|^p + |R|^p)))$);
   `flux_diff_direct_identity` formalizes this exact subtraction.
 -/

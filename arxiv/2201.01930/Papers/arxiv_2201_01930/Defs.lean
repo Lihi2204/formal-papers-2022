@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Mrinmoy Datta, Trygve Johnsen, "Codes from symmetric
-polynomials", arXiv:2201.01930 (v1), https://arxiv.org/abs/2201.01930. Original
+polynomials", arXiv:2201.01930 (v3), https://arxiv.org/abs/2201.01930. Original
 paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.RingTheory.Polynomial.Vieta
 # Symmetric Polynomials and Their Distinguished Zeros
 
 This module formalizes the foundational definitions and results of Section 2 (first half) of
-Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials* (`arXiv:2201.01930v1`):
+Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials* (`arXiv:2201.01930v3`):
 
 1. Arrangement counts $\mathcal{P}(n, r) = n(n - 1)\cdots(n - r + 1)$ (`arrangements`) and their
    combinatorial identities.

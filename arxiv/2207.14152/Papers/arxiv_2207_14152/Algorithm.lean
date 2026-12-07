@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,8 +18,8 @@ public import Papers.arxiv_2207_14152.HarmonicSequence
 # Reconstruction, Local-Descent Algorithm, and Small Examples (`n = 5, 6, 9`)
 
 This module formalizes Remark 4.8, the local-descent algorithm `(i)–(iv)` of
-Subsection 4.1 (`algoCost`, `algoStep`, `algoRun`), its general termination and local-optimality
-theorems for all $n \ge 4$, and the concrete Subsection 4.1 verifications for `n = 5`, `n = 6`, and
+Subsection 4.9 (`algoCost`, `algoStep`, `algoRun`), its general termination and local-optimality
+theorems for all $n \ge 4$, and the concrete Subsection 4.9 verifications for `n = 5`, `n = 6`, and
 `n = 9` (including exact rational construction and uniqueness of `optimalSymmetricNineCodebook`).
 
 ## Main declarations
@@ -31,22 +31,22 @@ theorems for all $n \ge 4$, and the concrete Subsection 4.1 verifications for `n
 - `algoCost`, `algoStep`, `algoRun`, `algoStep_algoRun_eq`, `algoRun_local_min`: local-descent
   algorithm `(i)–(iv)` with termination in $\le \lfloor n / 2 \rfloor$ steps and local minimality.
 - `algoRun_five`, `algoRun_six`, `algoRun_nine`, `optimalSymmetricNineCodebook`,
-  `example_nine_means_symmetric`, `example_nine_left_card`: Subsection 4.1 results for
+  `example_nine_means_symmetric`, `example_nine_left_card`: Subsection 4.9 results for
   `n = 5, 6, 9`.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Section 4: `FEven_one_one`, `FOdd_one_one`,
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Section 4 (Remark 4.8, lines 890–892): `FEven_one_one`, `FOdd_one_one`,
     `rem90_reconstruction_even`, `rem90_reconstruction_odd`.
-  - Subsection 4.1 (`Algorithm`, `(i)–(iv)` and `n = 5, 6, 9`): `algoCost`, `algoStep`, `algoRun`,
-    `algoStep_algoRun_eq`, `algoRun_local_min`, `algoRun_five`, `algoRun_six`, `algoRun_nine`,
-    `optimalSymmetricNineCodebook`, `example_nine_means_symmetric`.
+  - Subsection 4.9 (`Algorithm`, `(i)–(iv)` and `n = 5, 6, 9`, lines 894–908): `algoCost`,
+    `algoStep`, `algoRun`, `algoStep_algoRun_eq`, `algoRun_local_min`, `algoRun_five`,
+    `algoRun_six`, `algoRun_nine`, `optimalSymmetricNineCodebook`, `example_nine_means_symmetric`.
 
 ## Formalization Notes
 
 - Definition 4.6 excludes `(1, 1)` from the domain of $F(k, m)$, even though
-  Subsection 4.1 invokes $F(1, 1)$ at `n = 5`; `FEven_one_one` and `FOdd_one_one` verify $F(1, 1)$
+  Subsection 4.9 invokes $F(1, 1)$ at `n = 5`; `FEven_one_one` and `FOdd_one_one` verify $F(1, 1)$
   is well-defined and equals $V_4$ and $V_5$.
 - Algorithm `(ii)–(iii)` states `"replace k by k - 1 and return"` /
   `"replace k by k + 1 and return"`, which loops back to step `(ii)` (implemented iteratively by
@@ -104,14 +104,14 @@ theorem optimalFour_symm :
     IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 4 optimalFourCodebook :=
   ⟨isSymmetricCodebook_optimalFour,
     by rw [optimalFourCodebook_card]; norm_num, by rw [optimalFourCodebook_card],
-    fun _ _ h1 hn ↦ prop3_four_means.1.le_distortionError h1 hn⟩
+    fun _ _ h1 hn ↦ prop3_four_means.1.distortionError_le (Finset.card_pos.mp h1) hn⟩
 
 /-- `optimalFiveCodebook` is an optimal symmetric $5$-means for `overlapUniformMeasure (1 / 2)`. -/
 theorem optimalFive_symm :
     IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 5 optimalFiveCodebook :=
   ⟨isSymmetricCodebook_optimalFive,
     by rw [optimalFiveCodebook_card]; norm_num, by rw [optimalFiveCodebook_card],
-    fun _ _ h1 hn ↦ prop4_five_means.1.le_distortionError h1 hn⟩
+    fun _ _ h1 hn ↦ prop4_five_means.1.distortionError_le (Finset.card_pos.mp h1) hn⟩
 
 private lemma optimalFour_left_card :
     (optimalFourCodebook.filter (fun x ↦ 0 ≤ x ∧ x ≤ 1 / 2)).card = 1 ∧
@@ -186,7 +186,7 @@ theorem FEven_one_one :
   have h := isSymmSplitEven_and_centroidal_of_optimal (N := 2) le_rfl optimalFour_symm
   obtain ⟨hk, hm, -, -, hF⟩ := h
   rw [optimalFour_left_card.1, optimalFour_left_card.2] at hF
-  rw [hF, prop3_four_means.1.2.2, prop3_four_means.2.1]
+  rw [hF, prop3_four_means.1.distortionError_eq_quantizationError, prop3_four_means.2.1]
 
 /-- Exact evaluation at `(1, 1)` for odd $n = 5$: `FOdd 1 1 = V_5`. -/
 theorem FOdd_one_one :
@@ -194,12 +194,12 @@ theorem FOdd_one_one :
   have h := isSymmSplitOdd_and_centroidal_of_optimal (N := 2) le_rfl optimalFive_symm
   obtain ⟨hk, hm, -, -, hF⟩ := h
   rw [optimalFive_left_card.1, optimalFive_left_card.2] at hF
-  rw [hF, prop4_five_means.1.2.2, prop4_five_means.2.1]
+  rw [hF, prop4_five_means.1.distortionError_eq_quantizationError, prop4_five_means.2.1]
 
-/-- **Remark 4.8 (`\label{rem90}`, even $n = 2N \ge 4$)**: Given an optimal symmetric $2N$-means
-`α` with known counts `(k, m)` (`m = N - k`), `α` reconstructs by reflection from `a : Fin k → ℝ`
-and `b : Fin m → ℝ`, satisfies the exact formulas of Propositions 4.1–4.3 (or `(k, m) = (1, 1)`),
-and achieves distortion `FEven k m`. -/
+/-- **Remark 4.8 (`08.02.2025.Overlap_mixed_distribution.tex:890-892`, even $n = 2N \ge 4$)**:
+Given an optimal symmetric $2N$-means `α` with known counts `(k, m)` (`m = N - k`), `α` reconstructs
+by reflection from `a : Fin k → ℝ` and `b : Fin m → ℝ`, satisfies the exact formulas of
+Propositions 4.1–4.3 (or `(k, m) = (1, 1)`), and achieves distortion `FEven k m`. -/
 theorem rem90_reconstruction_even {N : ℕ} (hN : 2 ≤ N) {α : Finset ℝ}
     (hopt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) (2 * N) α) :
     let k := (α.filter (fun x ↦ 0 ≤ x ∧ x ≤ 1 / 2)).card
@@ -406,18 +406,20 @@ theorem rem90_reconstruction_even {N : ℕ} (hN : 2 ≤ N) {α : Finset ℝ}
       have hN2 : N = 2 := by omega
       subst hN2
       have hα_eq : α = optimalFourCodebook := by
-        refine prop3_four_means.2.2 α ⟨hopt.2.1, hopt.2.2.1, le_antisymm ?_
-          (quantizationError_le_distortionError _ hopt.2.1 hopt.2.2.1)⟩
+        refine prop3_four_means.2.2 α (isOptimalNMeans_iff_distortionError_eq_quantizationError.mpr
+          ⟨Finset.card_pos.mp hopt.2.1, hopt.2.2.1, le_antisymm ?_
+            (quantizationError_le_distortionError (Finset.card_pos.mp hopt.2.1) hopt.2.2.1)⟩)
         have hle4 := hopt.2.2.2 optimalFourCodebook isSymmetricCodebook_optimalFour
           (by rw [optimalFourCodebook_card]; norm_num) (by rw [optimalFourCodebook_card])
-        exact hle4.trans_eq prop3_four_means.1.2.2
-      exact ⟨hα_eq, by rw [hα_eq, prop3_four_means.1.2.2, prop3_four_means.2.1]⟩
+        exact hle4.trans_eq prop3_four_means.1.distortionError_eq_quantizationError
+      exact ⟨hα_eq, by rw [hα_eq, prop3_four_means.1.distortionError_eq_quantizationError,
+        prop3_four_means.2.1]⟩
   exact hmain hm_eq hm1 b hsplit hkm hFEven
 
-/-- **Remark 4.8 (`\label{rem90}`, odd $n = 2N + 1 \ge 5$)**: Given an optimal symmetric
-$(2N + 1)$-means `α` with known counts `(k, m)` (`m = N - k`), `α` reconstructs by reflection from
-`a : Fin k → ℝ`, `b : Fin m → ℝ`, and `3 / 4`, satisfies Propositions 4.1–4.3 (or
-`(k, m) = (1, 1)`), and achieves distortion `FOdd k m`. -/
+/-- **Remark 4.8 (`08.02.2025.Overlap_mixed_distribution.tex:890-892`, odd $n = 2N + 1 \ge 5$)**:
+Given an optimal symmetric $(2N + 1)$-means `α` with known counts `(k, m)` (`m = N - k`), `α`
+reconstructs by reflection from `a : Fin k → ℝ`, `b : Fin m → ℝ`, and `3 / 4`, satisfies
+Propositions 4.1–4.3 (or `(k, m) = (1, 1)`), and achieves distortion `FOdd k m`. -/
 theorem rem90_reconstruction_odd {N : ℕ} (hN : 2 ≤ N) {α : Finset ℝ}
     (hopt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) (2 * N + 1) α) :
     let k := (α.filter (fun x ↦ 0 ≤ x ∧ x ≤ 1 / 2)).card
@@ -640,12 +642,14 @@ theorem rem90_reconstruction_odd {N : ℕ} (hN : 2 ≤ N) {α : Finset ℝ}
       have hN2 : N = 2 := by omega
       subst hN2
       have hα_eq : α = optimalFiveCodebook := by
-        refine prop4_five_means.2.2 α ⟨hopt.2.1, hopt.2.2.1, le_antisymm ?_
-          (quantizationError_le_distortionError _ hopt.2.1 hopt.2.2.1)⟩
+        refine prop4_five_means.2.2 α (isOptimalNMeans_iff_distortionError_eq_quantizationError.mpr
+          ⟨Finset.card_pos.mp hopt.2.1, hopt.2.2.1, le_antisymm ?_
+            (quantizationError_le_distortionError (Finset.card_pos.mp hopt.2.1) hopt.2.2.1)⟩)
         have hle5 := hopt.2.2.2 optimalFiveCodebook isSymmetricCodebook_optimalFive
           (by rw [optimalFiveCodebook_card]; norm_num) (by rw [optimalFiveCodebook_card])
-        exact hle5.trans_eq prop4_five_means.1.2.2
-      exact ⟨hα_eq, by rw [hα_eq, prop4_five_means.1.2.2, prop4_five_means.2.1]⟩
+        exact hle5.trans_eq prop4_five_means.1.distortionError_eq_quantizationError
+      exact ⟨hα_eq, by rw [hα_eq, prop4_five_means.1.distortionError_eq_quantizationError,
+        prop4_five_means.2.1]⟩
   exact hmain hm_eq hm1 b hsplit hkm hFOdd
 
 /-! ### Local-Descent Algorithm `(i)–(iv)` (`algoCost`, `algoStep`, `algoRun`) -/
@@ -682,7 +686,7 @@ theorem algoCost_eq_top_of_not_mem {n k : ℕ} (h : ¬ (1 ≤ k ∧ k < n / 2)) 
     algoCost n k = ⊤ := by
   rw [algoCost_def, ite_eq_right_iff.mpr fun hk ↦ absurd hk h]
 
-/-- Single iteration of steps `(ii)–(iii)` of the Subsection 4.1 local-descent algorithm. -/
+/-- Single iteration of steps `(ii)–(iii)` of the Subsection 4.9 local-descent algorithm. -/
 @[expose] noncomputable def algoStep (n k : ℕ) : ℕ :=
   @ite ℕ (algoCost n (k - 1) < algoCost n k) (Classical.propDecidable _) (k - 1)
     (@ite ℕ (algoCost n (k + 1) < algoCost n k) (Classical.propDecidable _) (k + 1) k)
@@ -694,7 +698,7 @@ theorem algoStep_def (n k : ℕ) :
         (@ite ℕ (algoCost n (k + 1) < algoCost n k) (Classical.propDecidable _) (k + 1) k) :=
   rfl
 
-/-- Full execution of Subsection 4.1 Algorithm `(i)–(iv)`: start at $k = a(n)$ and iterate
+/-- Full execution of Subsection 4.9 Algorithm `(i)–(iv)`: start at $k = a(n)$ and iterate
 `algoStep n` for $\lfloor n/2 \rfloor$ steps until termination. -/
 @[expose] noncomputable def algoRun (n : ℕ) : ℕ :=
   (algoStep n)^[n / 2] (aSeq n)
@@ -833,7 +837,7 @@ theorem algoRun_local_min {n : ℕ} (hn : 4 ≤ n) :
     | succ t ih => rw [Function.iterate_succ_apply']; exact (algoCost_algoStep_le n _).trans ih
   exact ⟨hm.1, hm.2, not_lt.mp hfix.1, not_lt.mp hfix.2, hmono (n / 2)⟩
 
-/-! ### Subsection 4.1 Small Examples: `n = 5`, `n = 6`, and `n = 9` -/
+/-! ### Subsection 4.9 Small Examples: `n = 5`, `n = 6`, and `n = 9` -/
 
 private lemma aSeq_five : aSeq 5 = 1 := by
   have h := congrArg (fun L ↦ L[4]?) aSeq_values_one_to_fifty
@@ -847,7 +851,7 @@ private lemma aSeq_nine : aSeq 9 = 2 := by
   have h := congrArg (fun L ↦ L[8]?) aSeq_values_one_to_fifty
   simpa using h
 
-/-- Subsection 4.1 (`n = 5`): `aSeq 5 = 1`, `algoRun 5 = 1`, matching `optimalFiveCodebook`. -/
+/-- Subsection 4.9 (`n = 5`): `aSeq 5 = 1`, `algoRun 5 = 1`, matching `optimalFiveCodebook`. -/
 theorem algoRun_five : algoRun 5 = 1 := by
   refine algoRun_eq_of_iterate (t := 0) (by norm_num) (by simpa using aSeq_five) ?_
   rw [algoStep_eq_self_iff]
@@ -889,7 +893,7 @@ theorem FEven_two_one_eq : FEven 2 1 = ((1 / 192 : ℝ) : WithTop ℝ) := by
   rw [hc1, hc2] at hF
   rw [hF, prop6_six_means_symmetric.2.1]
 
-/-- Subsection 4.1 (`n = 6`): `aSeq 6 = 2` and `algoRun 6 = 2` (optimal symmetric 6-means). -/
+/-- Subsection 4.9 (`n = 6`): `aSeq 6 = 2` and `algoRun 6 = 2` (optimal symmetric 6-means). -/
 theorem algoRun_six : algoRun 6 = 2 := by
   refine algoRun_eq_of_iterate (t := 0) (by norm_num) (by simpa using aSeq_six) ?_
   rw [algoStep_eq_self_iff]
@@ -984,7 +988,7 @@ theorem FOdd_three_one_eq : FOdd 3 1 = ((409 / 178608 : ℝ) : WithTop ℝ) := b
       rw [V1OddSet_three_one_subset d hd]; norm_num
   rw [FOdd_def, hV2, min_eq_right hV1]
 
-/-- Subsection 4.1 (`n = 9`): starting from `aSeq 9 = 2`, Algorithm `(i)–(iv)` steps `2 → 3` and
+/-- Subsection 4.9 (`n = 9`): starting from `aSeq 9 = 2`, Algorithm `(i)–(iv)` steps `2 → 3` and
 terminates at `algoRun 9 = 3`. -/
 theorem algoRun_nine : algoRun 9 = 3 := by
   have hstep1 : algoStep 9 2 = 3 := by
@@ -1137,7 +1141,7 @@ theorem example_nine_left_card {α : Finset ℝ}
   · rw [FOdd_three_one_eq, FOdd_one_three_eq_top]; exact WithTop.coe_lt_top _
   · rw [FOdd_three_one_eq, FOdd_two_two_eq_top]; exact WithTop.coe_lt_top _
 
-/-- Subsection 4.1 (`n = 9`): `optimalSymmetricNineCodebook` is the unique optimal symmetric
+/-- Subsection 4.9 (`n = 9`): `optimalSymmetricNineCodebook` is the unique optimal symmetric
 $9$-means for `overlapUniformMeasure (1 / 2)`, with exact distortion `409 / 178608`. -/
 theorem example_nine_means_symmetric :
     IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 9 optimalSymmetricNineCodebook ∧

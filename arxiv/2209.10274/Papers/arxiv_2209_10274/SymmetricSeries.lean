@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 Order-stratified bijection, fixed-order series, formal and analytic series for $g$, $g_e$, and
 $g_o$, series proof of Theorem 3.1, and `(2, 1)`-symmetric partitions of `10` for Nyirenda and
 Rapudi, *Some consequences of Glaisher's map and a generalization of Sylvester's theorem*
-(`arXiv:2209.10274v1`). All declarations hold under standard Lean axioms.
+(`arXiv:2209.10274v3`). All declarations hold under standard Lean axioms.
 
 ## Source correspondence
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Thomas O'Leary-Roseberry, Peng Chen,
 Umberto Villa, and Omar Ghattas, "Derivative-Informed Neural Operator: An Efficient Framework
-for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v2),
+for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v4),
 https://arxiv.org/abs/2206.10745. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module develops the foundational parametric derivative calculus, discrete B
 spaces $L^2_\nu$ and $H^1_\nu$, derivative-informed expected and empirical risk functionals, and
 state-constrained implicit Jacobian identities for Thomas O'Leary-Roseberry, Peng Chen, Umberto
 Villa, and Omar Ghattas, *Derivative-Informed Neural Operator: An Efficient Framework for
-High-Dimensional Parametric Derivative Learning* (`arXiv:2206.10745v2`).
+High-Dimensional Parametric Derivative Learning* (`arXiv:2206.10745v4`).
 
 Given finite-dimensional discretized parameter, state, and quantity-of-interest spaces modeled on
 canonical Euclidean spaces `EuclideanSpace ℝ (Fin d_M)`, `EuclideanSpace ℝ (Fin d_U)`, and

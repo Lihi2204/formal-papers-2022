@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 This module defines the `ℓ_0`-sparsity and thresholding primitives, the piecewise-constant
 high-dimensional linear regression changepoint model, complementary sketching operators, the
 measurable canonical complementary sketch, sketched design and response arrays, and partial Gram
-matrices from Sections 1–2 and Section 6 of Gao and Wang (`arXiv:2208.06326v1`).
+matrices from Sections 1–2 and Section 6 of Gao and Wang (`arXiv:2208.06326v2`).
 
 ## Main declarations
 

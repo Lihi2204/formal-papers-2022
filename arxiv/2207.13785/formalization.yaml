@@ -28,7 +28,7 @@ sources:
     url: "https://arxiv.org/abs/2207.13785"
     source_category: "arxiv"
     arxiv: "2207.13785"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1103/PhysRevResearch.5.013159"
     venue: "Published (math.DS, DOI 10.1103/PhysRevResearch.5.013159)"
 

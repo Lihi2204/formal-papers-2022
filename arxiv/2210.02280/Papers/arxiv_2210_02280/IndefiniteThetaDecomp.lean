@@ -18,7 +18,7 @@ import Papers.arxiv_2210_02280.MockThetaProp71
 # Theta Decomposition of $G^{(i)[m,p]\,\ast}(\tau, z)$ (Section 9.1)
 
 This module proves equation `(9.1b)` of Minoru Wakimoto, *Mock theta
-functions and indefinite modular forms II* (`arXiv:2210.02280v1`): expanding
+functions and indefinite modular forms II* (`arXiv:2210.02280v2`): expanding
 $G^{(i)[m,p]\,\ast}(\tau, z)$ ($i \in \{1, 2\}$) in the basis
 $\{[\theta_{k,m} + \theta_{-k,m}](\tau, z)\}_{0 \le k \le m}$ with coefficients
 $g_k^{(i)[m,p]\,\ast}(\tau)$.
@@ -30,7 +30,7 @@ $g_k^{(i)[m,p]\,\ast}(\tau)$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`), Section 9.1,
+Corresponds to `main.tex` (`arXiv:2210.02280v2`), Section 9.1,
 lines 4418--4465, derived from Proposition 7.1.
 
 ## Formalization Notes

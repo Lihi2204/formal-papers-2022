@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, Qing Zhao,
 "Co-Optimizing Distributed Energy Resources in Linear Complexity under Net Energy Metering",
-arXiv:2208.09781 (v1), https://arxiv.org/abs/2208.09781 (DOI: 10.1109/TSTE.2024.3417249).
+arXiv:2208.09781 (v5), https://arxiv.org/abs/2208.09781 (DOI: 10.1109/TSTE.2024.3417249).
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -30,13 +30,13 @@ Lean 4 formalization of the mathematical theory, theorems, propositions, and alg
 - **Authors**: Ahmed S. Alahmed, Lang Tong, and Qing Zhao
 - **Title**: *Co-Optimizing Distributed Energy Resources in Linear Complexity under Net Energy
   Metering*
-- **Source**: `arXiv:2208.09781v1` (<https://arxiv.org/abs/2208.09781>); DOI:
+- **Source**: `arXiv:2208.09781v5` (<https://arxiv.org/abs/2208.09781>); DOI:
   `10.1109/TSTE.2024.3417249` (*IEEE Transactions on Sustainable Energy*, 2024)
 
 ## Scope
 
 All analytical definitions, intermediate propositions, main theorems, algorithmic guarantees, and
-appendix extensions of `arXiv:2208.09781v1` are formalized under standard Lean axioms (`propext`,
+appendix extensions of `arXiv:2208.09781v5` are formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Empirical Monte Carlo simulations and historical utility-dataset
 plots in Section V and Appendix D are represented through their analytical models: the saturating
 quadratic concave utility, the non-causal clairvoyant upper bound and percentage gap analysis,

@@ -26,31 +26,32 @@ Cothren, Bianchin, Dean, and Dall'Anese,
 ## Main declarations
 
 - `Papers.arxiv_2211_10020.erratum_thm1_literal_k_zero_counterexample`: Note 1
-  (`main-corrected-2.tex:567, 889`) — homogeneous exponent `c_{M_1}^{k+1}` vs. `c_{M_1}^k` on a
-  genuine sampled closed-loop plant satisfying Assumptions 1–5, Eq. (10), and
+  (`main-corrected-2.tex:616, 942`) — homogeneous exponent `c_{M_1}^{k+1}` vs. `c_{M_1}^k` on a
+  genuine sampled closed-loop plant satisfying Assumptions 1–5, Eq. (13), and
   `∀ j, ‖M_1^j‖₂ ≤ r_{M_1} c_{M_1}^j`.
 - `Papers.arxiv_2211_10020.erratum_geometric_series_factor_counterexample`: Note 2
-  (`main-corrected-2.tex:575, 865, 892–898`) — finite geometric-series factor
+  (`main-corrected-2.tex:624, 918, 946–950`) — finite geometric-series factor
   `c_{M_1} / (1 + c_{M_1})` vs. `1 / (1 - c_{M_1})`.
 - `Papers.arxiv_2211_10020.erratum_m1m2Bounds_unshifted_counterexample`: Note 3
-  (`main-corrected-2.tex:870–882`) — unshifted Lyapunov comparability Eq. (28) on
+  (`main-corrected-2.tex:923–935`) — unshifted Lyapunov comparability Eq. (40) on
   a genuine plant satisfying Assumptions 1 and 3.
 - `Papers.arxiv_2211_10020.erratum_M1_schur_large_coupling_counterexample`: Note 4
-  (`main-corrected-2.tex:827–831`) — Schur stability of `M_1` failing under Assumptions 1–5,
-  `d_1 \le d_2`, `\tau > 0`, and Eq. (10) on a genuine linear plant.
+  (`main-corrected-2.tex:880–883`) — Schur stability of `M_1` failing under Assumptions 1–5,
+  `d_1 \le d_2`, `\tau > 0`, and Eq. (13) on a genuine linear plant.
 - `Papers.arxiv_2211_10020.erratum_part1a_postUpdate_counterexample`: Note 5
-  (`main-corrected-2.tex:709–713`) — post-update control-jump factor `c_w \ell_{h_u} \sqrt{d_1}` in
-  Appendix A Part 1.a on a genuine linear plant satisfying Assumptions 1 and 3.
+  (`main-corrected-2.tex:770–774`) — post-update control-jump factor
+  `c_w \ell_{h_u} \sqrt{d_1}` in Appendix A Part 1.a on a genuine linear plant satisfying
+  Assumptions 1 and 3.
 - `Papers.arxiv_2211_10020.erratum_compositeGrad_lipschitz_nonlinear_counterexample`: Note 6
-  (`main-corrected-2.tex:408`) — composite gradient Lipschitz constant
+  (`main-corrected-2.tex:450`) — composite gradient Lipschitz constant
   `\ell = \ell_u + \ell_{h_u}^2 \ell_x` failing for nonlinear `h_u(u) = \sin u` under Assumptions 1
   and 5.
 - `Papers.arxiv_2211_10020.erratum_sigma_w_sqrt_dropped_counterexample`: Note 7
-  (`main-corrected-2.tex:300, 567, 711, 814, 899`) — dropped square root in `\sigma_w(\bar w)` vs.
-  `\sqrt{\sigma_w(\bar w)}` on a disturbed linear plant with quadratic `\sigma_w(r) = r^2`.
+  (`main-corrected-2.tex:322, 616, 774, 866, 952`) — dropped square root in `\sigma_w(\bar w)`
+  vs. `\sqrt{\sigma_w(\bar w)}` on a disturbed linear plant with quadratic `\sigma_w(r) = r^2`.
 - `Papers.arxiv_2211_10020.erratum_M3_paper_vanishes_counterexample`: Note 8
-  (`main-corrected-2.tex:544–547`) — printed `M_3` (`stabilityVectorM3Paper`) vanishing identically
-  when `\ell_x = 0` or `\ell_{h_u} = 0` on a genuinely disturbed plant.
+  (`main-corrected-2.tex:593–596`) — printed `M_3` (`stabilityVectorM3Paper`) vanishing
+  identically when `\ell_x = 0` or `\ell_{h_u} = 0` on a genuinely disturbed plant.
 -/
 
 public section
@@ -87,14 +88,14 @@ private theorem l2OpNorm_pow_diag_zero_half_le (j : ℕ) :
     rw [pow_diag_zero_half, Matrix.l2OpNorm_single, one_mul, Real.norm_eq_abs,
       abs_of_nonneg (by positivity)]
 
-/-- **Discrepancy witness 1**: in Theorem 1 (`\eqref{eq:transient_sampled}`,
-`main-corrected-2.tex:567, 889`), on the genuine scalar linear plant `f(x, u, w) = -x` with
+/-- **Discrepancy witness 1**: in Theorem 1 (Eq. (15),
+`main-corrected-2.tex:616, 942`), on the genuine scalar linear plant `f(x, u, w) = -x` with
 `h(u, w) = 0` (`\ell_{h_u} = \ell_{h_w} = 0`), `V(\tilde x, u, w) = \|\tilde x\|^2`
 (`d_1 = d_2 = 1, d_3 = 2`), `\nabla\phi(u) = u`, `\nabla\psi(x) = 0`
-(`\ell_u = 1, \ell_x = 0, \mu = 1, \ell = 1`), `U_c = [-1, 1]`, `W_c = \{0\}`,
+(`ℓ_u = 1, ℓ_x = 0, \mu = 1, \ell = 1`), `U_c = [-1, 1]`, `W_c = \{0\}`,
 `q = p = \hat p = \mathrm{id}` (`\bar\varepsilon = 0`), `\tau = \log 2` (`c_w = 1/2`),
 `\eta = 1` (`c_P = 0`), `x_k = (1/2)^k`, `u_k = u_k^* = x_k^* = 0`, all of Assumptions 1–5,
-`\eqref{eq:conditions_thm1}`, `IsSampledClosedLoopSequence`, and the Schur decay bound
+Eq. (13), `IsSampledClosedLoopSequence`, and the Schur decay bound
 `\|M_1^j\|_2 \le r_{M_1} c_{M_1}^j` (`r_{M_1} = 1 \ge 1`, `c_{M_1} = 1/2`) hold, yet at `k = 0`
 the literal `c_{M_1}^{k+1}` bound fails (`1 \le 1/2`), whereas the repaired `c_{M_1}^k` bound
 holds (`1 \le 1`). -/
@@ -235,10 +236,11 @@ theorem erratum_thm1_literal_k_zero_counterexample :
     dsimp [r_M1, c_M1, m₁, m₂]
     norm_num
 
-/-- **Discrepancy witness 2**: in Appendix Part 2 (`\eqref{eq:MIN_5}`, line 844) and Theorem 1
-(line 558), the printed geometric-series coefficient `c_{M_1} / (1 + c_{M_1})` is strictly smaller
-than the finite geometric sum `\sum_{s=0}^{k-1} c_{M_1}^s` for every `c_{M_1} \in [0, 1)` and
-`k \ge 1`, whereas `1 / (1 - c_{M_1})` is a valid upper bound. -/
+/-- **Discrepancy witness 2**: in Appendix Part 2 (Eq. (38), `main-corrected-2.tex:918`) and
+Theorem 1 (`main-corrected-2.tex:624`), the printed geometric-series coefficient
+`c_{M_1} / (1 + c_{M_1})` is strictly smaller than the finite geometric sum
+`\sum_{s=0}^{k-1} c_{M_1}^s` for every `c_{M_1} \in [0, 1)` and `k \ge 1`, whereas
+`1 / (1 - c_{M_1})` is a valid upper bound. -/
 theorem erratum_geometric_series_factor_counterexample {c_M1 : ℝ} (hc : c_M1 ∈ Ico 0 1) :
     ∀ k : ℕ, 1 ≤ k → ¬ (∑ j ∈ Finset.range k, c_M1 ^ j ≤ c_M1 / (1 + c_M1)) := by
   intro k hk hle
@@ -294,7 +296,7 @@ private theorem isPlantLyapunov_linear_sub_u :
       · simp only [id_eq]
         linarith [norm_nonneg (w' t)]
 
-/-- **Discrepancy witness 3**: in `\eqref{eq:m1m2Bounds}` (`main-corrected-2.tex:870–882`), on the
+/-- **Discrepancy witness 3**: in Eq. (40) (`main-corrected-2.tex:923–935`), on the
 genuine linear plant `f(x, u, w) = -(x - u)` with `h(u, w) = u` (`\ell_{h_u} = 1, \ell_{h_w} = 0`),
 `V(\tilde x, u, w) = \|\tilde x\|^2` (`d_1 = d_2 = 1, d_3 = 2`), `x_k = u_k = 1`, `w_k = 0`, and
 `u_k^* = x_k^* = 0`, Assumptions 1 and 3 hold and `W_k = 0`, yet
@@ -334,15 +336,15 @@ theorem erratum_m1m2Bounds_unshifted_counterexample :
       pow_le_pow_left₀ (norm_nonneg _) hle 2
     linarith
 
-/-- **Discrepancy witness 4**: in Appendix Part 2 (`main-corrected-2.tex:827–831`), the conditions
-`\eqref{eq:conditions_thm1}` (`\tau > \frac{1}{d_3}\log(d_2 / d_1)` and
+/-- **Discrepancy witness 4**: in Appendix Part 2 (`main-corrected-2.tex:880–883`), the conditions
+Eq. (13) (`\tau > \frac{1}{d_3}\log(d_2 / d_1)` and
 `\eta \in (0, 2\mu / \ell^2)`) together with Assumptions 1–5, `d_1 \le d_2`, and `\tau > 0` do
 not by themselves imply Schur stability of `M_1`: on the genuine linear plant
 `f(x, u, w) = -(x - u)` with `h(u, w) = u` (`\ell_{h_u} = 1, \ell_{h_w} = 0`),
 `V(\tilde x, u, w) = \|\tilde x\|^2` (`d_1 = d_2 = 1, d_3 = 2`), `\nabla\phi = 0`,
 `\nabla\psi(x) = x` (`\ell_u = 0, \ell_x = 1, \mu = \ell = 1`), `\tau = \log(10 / 9) > 0`
 (`c_w = 9 / 10`), and `\eta = 1` (`c_P = 0`), all of Assumptions 1–5, `d_1 \le d_2`, `\tau > 0`,
-and `\eqref{eq:conditions_thm1}` hold, yet
+and Eq. (13) hold, yet
 `1 + \det(M_1) = 19 / 100 < 171 / 100 = \mathrm{tr}(M_1)`. -/
 theorem erratum_M1_schur_large_coupling_counterexample :
     let f : ℝ → ℝ → ℝ → ℝ := fun x u _ ↦ -(x - u)
@@ -426,7 +428,7 @@ theorem erratum_M1_schur_large_coupling_counterexample :
     dsimp [η, ℓ_x, ℓ_hu]
     norm_num
 
-/-- **Discrepancy witness 5**: in Appendix Part 1.a (`main-corrected-2.tex`, lines 709–713), for the
+/-- **Discrepancy witness 5**: in Appendix Part 1.a (`main-corrected-2.tex`, lines 770–774), for the
 post-update Lyapunov value `W_k := \sqrt{V(x_k - h(u_k, w_k), u_k, w_k)}` along the linear plant
 `f(x, u, w) = -(x - u)` with `h(u, w) = u` (`\ell_{h_u} = 1`), `V(\tilde x, u, w) = \|\tilde x\|^2`
 (`d_1 = d_2 = 1, d_3 = 2`), `\tau = \log 2` (`c_w = 1/2`), `w \equiv 0`, `x_0 = u_0 = 0`,
@@ -467,7 +469,7 @@ private theorem adjoint_smul_id_apply (c y : ℝ) :
   have h := ContinuousLinearMap.adjoint_inner_left (c • ContinuousLinearMap.id ℝ ℝ) (1 : ℝ) y
   simpa [mul_comm] using h
 
-/-- **Discrepancy witness 6**: at `main-corrected-2.tex:408`, the paper asserts that Assumptions 1
+/-- **Discrepancy witness 6**: at `main-corrected-2.tex:450`, the paper asserts that Assumptions 1
 and 5 alone imply `u \mapsto \nabla\phi(u, t) + \partial_u h(u, w)^\top \nabla\psi(h(u, w), t)` is
 `\ell`-Lipschitz with `\ell := \ell_u + \ell_{h_u}^2 \ell_x`. On the nonlinear plant
 `f(x, u, w) = -(x - \sin u)` with `h(u, w) = \sin u` (`\ell_{h_u} = 1, \ell_{h_w} = 0`), exact
@@ -578,8 +580,8 @@ private theorem isPlantLyapunov_disturbed_quadratic :
       · simp only [V, h, Real.norm_eq_abs, sq_abs]
         nlinarith [sq_nonneg ((x t - w t) + w' t)]
 
-/-- **Discrepancy witness 7**: in Section 2.1 (`main-corrected-2.tex:300`) and Theorem 1
-(`\eqref{eq:transient_sampled}`, `main-corrected-2.tex:567, 899`), the disturbance term is printed
+/-- **Discrepancy witness 7**: in Subsection 2.1 (`main-corrected-2.tex:322`) and Theorem 1
+(Eq. (15), `main-corrected-2.tex:616, 952`), the disturbance term is printed
 with `\sigma_w(\bar w)` rather than `\sigma_w'(\bar w) = \sqrt{\sigma_w(\bar w)}`. On the
 disturbed linear plant `f(x, u, w) = -(x - w)` with `h(u, w) = w`
 (`\ell_{h_u} = 0, \ell_{h_w} = 1`),
@@ -672,7 +674,7 @@ theorem erratum_sigma_w_sqrt_dropped_counterexample :
       have hmul : γ * ε ^ 2 ≤ (1 / 4) * ε := by nlinarith
       nlinarith
 
-/-- **Discrepancy witness 8**: in Section 4 (`main-corrected-2.tex:544–547`), the printed
+/-- **Discrepancy witness 8**: in Section 4 (`main-corrected-2.tex:593–596`), the printed
 disturbance
 sensitivity vector `M_3` (`stabilityVectorM3Paper`) vanishes identically whenever `\ell_x = 0` or
 `\ell_{h_u} = 0`. On the disturbed linear plant `f(x, u, w) = -(x - w)` with `h(u, w) = w`
@@ -681,7 +683,7 @@ sensitivity vector `M_3` (`stabilityVectorM3Paper`) vanishes identically wheneve
 \ell = 1`), `U_c = [-1, 1]`, `W_c = [0, 1]`, `w(s) = \min(\max(s, 0), 1)`,
 `q = p = \hat p = \mathrm{id}`
 (`\bar\varepsilon = 0`), `\tau = 1`, `\eta = 1`, `x_0 = 0`, `x_1 = e^{-1}`, and
-`u_0 = u_1 = u_0^* = u_1^* = 0`, all of Assumptions 1–5, `\eqref{eq:conditions_thm1}`, and
+`u_0 = u_1 = u_0^* = u_1^* = 0`, all of Assumptions 1–5, Eq. (13), and
 `IsIntervalPlantFlow` hold with `\|z_0\| = 0`, `\Delta u^* = 0`, and `M_3^{\mathrm{paper}} = 0`,
 yet `\|z_1\| = 1 - e^{-1} > 0`, refuting Theorem 1 with printed `M_3` for every `b \in \mathbb{R}`
 (with or without `\sqrt{\cdot}` on `\sigma_w`). -/

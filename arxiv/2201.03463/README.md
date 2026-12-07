@@ -1,5 +1,7 @@
 # Universality of Cutoff for Exclusion with Reservoirs (`arXiv:2201.03463`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Justin Salez's paper establishing universal mixing-time bounds,
 Peres' product characterization of cutoff, Perron delocalization criteria, five-metric cutoff
 equivalences, and high-dimensional box asymptotics for the symmetric exclusion process in contact
@@ -8,7 +10,7 @@ with external particle reservoirs.
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `draft.tex` of
-Justin Salez, *Universality of cutoff for exclusion with reservoirs* (`arXiv:2201.03463v1`,
+Justin Salez, *Universality of cutoff for exclusion with reservoirs* (`arXiv:2201.03463v2`,
 DOI: `https://doi.org/10.1214/22-aop1600`), verified against standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -78,14 +80,14 @@ DOI: `https://doi.org/10.1214/22-aop1600`), verified against standard Lean axiom
 - **Title**: *Universality of cutoff for exclusion with reservoirs*
 - **Author(s)**: Justin Salez
 - **Copyright**: Copyright © 2022 Justin Salez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.03463 (`arXiv:2201.03463v1`); published in *Annals of Probability* (2023), DOI: https://doi.org/10.1214/22-aop1600
+- **Source**: https://arxiv.org/abs/2201.03463 (`arXiv:2201.03463v2`); published in *Annals of Probability* (2023), DOI: https://doi.org/10.1214/22-aop1600
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every definition, remark, lemma, theorem, and corollary of `arXiv:2201.03463v1` (Sections 1–3,
+Every definition, remark, lemma, theorem, and corollary of `arXiv:2201.03463v2` (Sections 1–3,
 including all stronger-metric extensions and high-dimensional box examples) is formalized and
 machine-checked using only the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 without incomplete proofs or custom axioms. Two minor statement adjustments uncovered during kernel

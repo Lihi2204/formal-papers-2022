@@ -23,7 +23,7 @@ This module formalizes Section 2.3 ("Variation operator on differential forms", 
 244–308) of Yakov Itin, *Hilbert's energy-momentum tensor extended* (`arXiv:2211.03092v1`):
 
 1. **First-order variational calculus on smooth `1`-parameter families (`Definition 3`,
-   `\label{2.2--1}`–`\label{2.2--5}`)**:
+   Eqs. (28)–(32))**:
    - `HasFunVariation`, `HasUntwistedVariation`, and `HasTwistedVariation` defined via pointwise
      derivatives `HasDerivAt · · 0` of smooth `1`-parameter families of scalar functions, untwisted
      `k`-forms, and twisted `k`-forms (allowing completely independent variations of physical fields
@@ -51,13 +51,13 @@ This module formalizes Section 2.3 ("Variation operator on differential forms", 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.03092v1`):
-  - `\label{2.2--1}`–`\label{2.2--5}` (lines 258–284):
+  - Eqs. (28)–(32) (lines 258–284):
     `HasUntwistedVariation.linearComb`, `HasTwistedVariation.linearComb`,
     `HasUntwistedVariation.wedge`, `HasTwistedVariation.wedgeLeft`,
     `HasTwistedVariation.wedgeRight`, `hasUntwistedVariation_extDeriv_affine`,
     `hasTwistedVariation_extDeriv_affine`, `SmoothCoframe.oneForm_variation_expansion`,
     `SmoothCoframe.oneForm_variation_interior_expansion`.
-  - `\label{2.2--6}` (lines 286–307): `SmoothCoframe.untwisted_variation_expansion`,
+  - Eq. (33) (lines 286–307): `SmoothCoframe.untwisted_variation_expansion`,
     `SmoothCoframe.exists_untwistedComponent_variation`.
 
 ## Formalization Notes
@@ -399,7 +399,7 @@ theorem HasUntwistedVariation.smul_const_fun {k : ℕ} (α : C^∞⟮I, M; ℝ�
   intro x v
   simpa [SmoothForm.smul_contMDiffMap_apply, smul_eq_mul] using (hA x v).const_mul (α x)
 
-/-- **Linearity over non-dynamical scalar fields (`main.tex` `\label{2.2--1}`, untwisted).** -/
+/-- **Linearity over non-dynamical scalar fields (`main.tex` Eq. (28), untwisted).** -/
 theorem HasUntwistedVariation.linearComb {k : ℕ} (α β : C^∞⟮I, M; ℝ⟯)
     {A B : ℝ → SmoothForm I M ℝ k} {δA δB : SmoothForm I M ℝ k}
     (hA : HasUntwistedVariation A δA) (hB : HasUntwistedVariation B δB) :
@@ -444,7 +444,7 @@ theorem HasUntwistedVariation.smul_fun {k : ℕ} {f : ℝ → C^∞⟮I, M; ℝ�
   · simp [smul_eq_mul]
   · simp [smul_eq_mul]
 
-/-- **Exterior-product Leibniz rule (`main.tex` `\label{2.2--2}`, untwisted).**
+/-- **Exterior-product Leibniz rule (`main.tex` Eq. (29), untwisted).**
 `δ(A ∧ B) = (δA) ∧ B₀ + A₀ ∧ (δB)`. -/
 theorem HasUntwistedVariation.wedge {k l : ℕ} {A : ℝ → SmoothForm I M ℝ k}
     {δA : SmoothForm I M ℝ k} {B : ℝ → SmoothForm I M ℝ l} {δB : SmoothForm I M ℝ l}
@@ -480,7 +480,7 @@ theorem HasUntwistedVariation.wedge {k l : ℕ} {A : ℝ → SmoothForm I M ℝ 
     SmoothForm.wedge_apply, smul_eq_mul, Units.smul_def, zsmul_eq_mul, mul_add,
     Finset.sum_add_distrib]
 
-/-- **Commutation of `δ` with exterior derivative `d` (`main.tex` `\label{2.2--3}`, untwisted).**
+/-- **Commutation of `δ` with exterior derivative `d` (`main.tex` Eq. (30), untwisted).**
 For any finite smooth-parameter family `A s = ∑ i, c_i(s) • B_i`, `δ(dA) = d(δA)`. -/
 theorem hasUntwistedVariation_extDeriv_sum {ι : Type*} (u : Finset ι) {k : ℕ}
     (c : ι → ℝ → ℝ) (c' : ι → ℝ) (hc : ∀ i ∈ u, HasDerivAt (c i) (c' i) 0)
@@ -544,7 +544,7 @@ theorem HasTwistedVariation.smul_const_fun {k : ℕ} (α : C^∞⟮I, M; ℝ⟯)
   simpa [TwistedForm.toCoverForm_smul_contMDiffMap] using
     (HasUntwistedVariation.smul_const_fun (TwistedForm.liftSmoothFun α) h) p v
 
-/-- **Linearity over non-dynamical scalar fields (`main.tex` `\label{2.2--1}`, twisted).** -/
+/-- **Linearity over non-dynamical scalar fields (`main.tex` Eq. (28), twisted).** -/
 theorem HasTwistedVariation.linearComb {k : ℕ} (α β : C^∞⟮I, M; ℝ⟯)
     {η₁ η₂ : ℝ → TwistedForm I M ℝ k} {δη₁ δη₂ : TwistedForm I M ℝ k}
     (h₁ : HasTwistedVariation η₁ δη₁) (h₂ : HasTwistedVariation η₂ δη₂) :
@@ -588,7 +588,7 @@ theorem HasTwistedVariation.smul_fun {k : ℕ} {f : ℝ → C^∞⟮I, M; ℝ⟯
   · simp [TwistedForm.toCoverForm_smul_contMDiffMap, TwistedForm.liftSmoothFun_apply, smul_eq_mul]
   · simp [TwistedForm.toCoverForm_smul_contMDiffMap, TwistedForm.liftSmoothFun_apply, smul_eq_mul]
 
-/-- **Exterior-product Leibniz rule (`main.tex` `\label{2.2--2}`, untwisted ∧ twisted).** -/
+/-- **Exterior-product Leibniz rule (`main.tex` Eq. (29), untwisted ∧ twisted).** -/
 theorem HasTwistedVariation.wedgeLeft {k l : ℕ} {A : ℝ → SmoothForm I M ℝ k}
     {δA : SmoothForm I M ℝ k} {η : ℝ → TwistedForm I M ℝ l} {δη : TwistedForm I M ℝ l}
     (hA : HasUntwistedVariation A δA) (hη : HasTwistedVariation η δη) :
@@ -597,7 +597,7 @@ theorem HasTwistedVariation.wedgeLeft {k l : ℕ} {A : ℝ → SmoothForm I M �
   intro p v
   simpa [TwistedForm.toCoverForm_wedgeLeft] using (hA.liftUntwisted.wedge hη) p v
 
-/-- **Exterior-product Leibniz rule (`main.tex` `\label{2.2--2}`, twisted ∧ untwisted).** -/
+/-- **Exterior-product Leibniz rule (`main.tex` Eq. (29), twisted ∧ untwisted).** -/
 theorem HasTwistedVariation.wedgeRight {k l : ℕ} {η : ℝ → TwistedForm I M ℝ k}
     {δη : TwistedForm I M ℝ k} {B : ℝ → SmoothForm I M ℝ l} {δB : SmoothForm I M ℝ l}
     (hη : HasTwistedVariation η δη) (hB : HasUntwistedVariation B δB) :
@@ -647,7 +647,7 @@ private theorem wedge_one_one_swap_untwisted {m : ℕ} (θ₁ θ₂ : SmoothForm
 
 /-- Variation of a coframe basis `p`-form:
 `δ(ϑ^{idx 0} ∧ ⋯ ∧ ϑ^{idx (p - 1)}) = ∑ α, δϑ^α ∧ (e_α ⌋ (ϑ^{idx 0} ∧ ⋯ ∧ ϑ^{idx (p - 1)}))`
-(`main.tex` `\label{2.3--4}` for the identity map). -/
+(`main.tex` Eq. (38) for the identity map). -/
 theorem hasUntwistedVariation_basisForm (C : ℝ → SmoothCoframe I M n)
     {δϑ : Fin n → SmoothForm I M ℝ 1}
     (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α)) :
@@ -924,7 +924,7 @@ theorem exists_untwistedComponent_variation (C : ℝ → SmoothCoframe I M n)
     exact (wedgeInteriorUntwisted_smul_contMDiffMap_right _ _ _ _).symm
   rw [hpull, ← (C 0).untwistedExpansion (A 0)]
 
-/-- **Coframe expansion of `p`-form variations (`main.tex` `\label{2.2--6}`).**
+/-- **Coframe expansion of `p`-form variations (`main.tex` Eq. (33)).**
 For any `1`-parameter smooth coframe family `C` and untwisted `p`-form family `A`,
 `δA = (1 / p!) ∑_{idx} (δA_{idx}) ϑ^{idx 0} ∧ ⋯ ∧ ϑ^{idx (p - 1)} + ∑_α δϑ^α ∧ (e_α ⌋ A₀)`. -/
 theorem untwisted_variation_expansion (C : ℝ → SmoothCoframe I M n)
@@ -942,7 +942,7 @@ theorem untwisted_variation_expansion (C : ℝ → SmoothCoframe I M n)
   simp_rw [hsame] at heq
   exact heq
 
-/-- **`1`-form coframe variation rule (`main.tex` `\label{2.2--4}`).**
+/-- **`1`-form coframe variation rule (`main.tex` Eq. (31)).**
 For a `1`-form `A = ∑_α A_α ϑ^α`, `δA = ∑_α (δA_α) ϑ^α + ∑_α A_α (δϑ^α)`. -/
 theorem oneForm_variation_expansion (C : ℝ → SmoothCoframe I M n)
     {δϑ : Fin n → SmoothForm I M ℝ 1}
@@ -980,7 +980,7 @@ theorem oneForm_variation_expansion (C : ℝ → SmoothCoframe I M n)
   simp_rw [← hexp] at hvar
   rw [hA.unique hvar, Finset.sum_add_distrib]
 
-/-- **Interior-product form of the `1`-form variation rule (`main.tex` `\label{2.2--5}`).** -/
+/-- **Interior-product form of the `1`-form variation rule (`main.tex` Eq. (32)).** -/
 theorem oneForm_variation_interior_expansion (C : ℝ → SmoothCoframe I M n)
     {δϑ : Fin n → SmoothForm I M ℝ 1}
     (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))

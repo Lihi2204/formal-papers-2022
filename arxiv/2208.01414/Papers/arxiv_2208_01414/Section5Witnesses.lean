@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianliang Zhang, Feiqi Deng, Peng Shi,
    "Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems",
-   arXiv:2208.01414v1 (2022-08-02), https://arxiv.org/abs/2208.01414. Original paper copyright
+   arXiv:2208.01414v3 (2022-08-02), https://arxiv.org/abs/2208.01414. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2208_01414.LyapunovLMI
 
 Formalizes Section 5 and concrete intended-domain witnesses for
 Tianliang Zhang, Feiqi Deng, and Peng Shi, *Non-fragile Finite-time Stabilization for Discrete
-Mean-field Stochastic Systems* (`ss.tex`, `arXiv:2208.01414v1`):
+Mean-field Stochastic Systems* (`ss.tex`, `arXiv:2208.01414v3`):
 
 1. **Stock-market control example (`\label{2019finite-eee1}`, `ss.tex:964–980`)**: constructs
    `stockMarketPlant`, `stockMarketController`, and exponentially decaying weights

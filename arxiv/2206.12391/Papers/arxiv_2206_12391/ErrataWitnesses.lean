@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 
 This module formalizes compiling counterexamples and sharp repairs for three
 discrete-time statement discrepancies in Stefan Bilbao, Michele Ducceschi, and Fabiana Zama,
-*Explicit Exactly Energy-conserving Methods for Hamiltonian Systems* (`arXiv:2206.12391v1`,
+*Explicit Exactly Energy-conserving Methods for Hamiltonian Systems* (`arXiv:2206.12391v2`,
 `bilbao_submission_arxiv.tex`):
 
 1. **Missing square root in the split-scheme stability condition eq. (40) (Section 3.4,

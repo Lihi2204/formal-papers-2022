@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack Noonan, Anatoly Zhigljavsky,
    "Improving exploration strategies in large dimensions and rate of convergence of global
-   random search algorithms", arXiv:2208.11542 (v1), https://arxiv.org/abs/2208.11542. Original
+   random search algorithms", arXiv:2208.11542 (v2), https://arxiv.org/abs/2208.11542. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ derives the uniform `O(d^{-1})` error rate of the one-term Petrov ball–cube in
 approximation across `U ∈ EuclideanSpace.unitCube d` and `0 ≤ r`, and proves the matching
 `Ω(d^{-1 / 2})` normal CLT lower bound along `constVec d a` (`a : ℝ`) in Section 5 of Noonan
 and Zhigljavsky, *Improving exploration strategies in large dimensions and rate of convergence of
-global random search algorithms*, `arXiv:2208.11542v1`, under standard Lean axioms.
+global random search algorithms*, `arXiv:2208.11542v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ global random search algorithms*, `arXiv:2208.11542v1`, under standard Lean axio
 
 ## Source correspondence
 
-Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`),
+Corresponds to `global_random_search.tex` (`arXiv:2208.11542v2`),
 Section 5 (`\label{Petrov_section}`, lines 1208–1284): `\label{petrov_approx}` (lines 1211–1237).
 -/
 

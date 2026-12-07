@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Boundedness characterizations for the Volterra-type operators $I_g$ and $J_g$ an
 operator $M_g$ from $H^\infty(\mathbb{D})$ into non-trivial Möbius-invariant spaces
 $F(p, p-2, s)$, together with the $s$-Carleson zero-sequence characterization of boundedness of
 $J_B$ for Blaschke products $B$, under standard Lean axioms for Guanlong Bao and Fangqin Ye, *"A
-Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v1`).
+Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v2`).
 
 ## Main declarations
 - **Seminorm boundedness helpers**: `isBoundedHInftyToFSpace_volterraI_iff_seminorm`,
@@ -50,7 +50,7 @@ Carleson type measure and a family of Möbius invariant function spaces"* (`arXi
   `isBoundedHInftyToFSpace_volterraJ_dyadicBlaschkeSeq`.
 
 ## Source correspondence
-`main.tex` (`arXiv:2208.03706v1`), Section 2:
+`main.tex` (`arXiv:2208.03706v2`), Section 2:
 - Theorem 2.1 (`\label{intergral operat}`, lines 205–303):
   `isBoundedHInftyToFSpace_volterraI_iff_memDiskHInfty`,
   `isBoundedHInftyToFSpace_volterraI_iff_eqOn_zero`,

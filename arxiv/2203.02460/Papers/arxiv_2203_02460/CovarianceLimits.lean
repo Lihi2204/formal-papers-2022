@@ -61,7 +61,7 @@ corresponding quadratic covariation brackets `itoCovariation`.
 
 ## Source correspondence & errata
 
-* `main.tex` (`arXiv:2203.02460v1`), Section 4.3 (`L565–635`).
+* `main.tex` (`arXiv:2203.02460v2`), Section 4.3 (`L565–635`).
 * Erratum (`main.tex:593, 598, 606`): the indicator inside the `ds`-integrals of `(C1)` and
   `(C2)` is written as $\mathbf{1}_{[0, t_i]}(\tau)$ in the source; the variable of
   integration is $s$, so it should be $\mathbf{1}_{[0, t_i]}(s)$ (matching `(C3)` and `(C4)`

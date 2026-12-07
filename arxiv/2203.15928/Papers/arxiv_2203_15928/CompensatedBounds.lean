@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric Hallman, Ilse C. F. Ipsen,
    "Precision-aware deterministic and probabilistic error bounds for floating point summation",
-   arXiv:2203.15928v3, https://arxiv.org/abs/2203.15928, DOI:
+   arXiv:2203.15928v1, https://arxiv.org/abs/2203.15928, DOI:
    https://doi.org/10.1007/s00211-023-01370-y. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

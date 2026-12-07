@@ -59,7 +59,7 @@ inequalities of Section 4 of `arXiv:2206.00414v2`:
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{sec:energy}`, `\label{ee2b}`.
+  * Section 4, Eq. (4.6).
 
 ## Formalization Notes
 
@@ -132,8 +132,8 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_zero {d : ℕ} {P : Dimensio
     {p : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hsol : IsPeriodicITTSolutionOn d P U u p) {t : ℝ} (ht : t ∈ U) :
     HasDerivAt (fun τ ↦ sobolevH 0 (u τ))
-      (2 * (P.α₀ * sobolevH 0 (u t) - P.Re_ν⁻¹ * sobolevH 1 (u t) -
-        P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) t := by
+      (2 * (P.α₀ * sobolevH 0 (u t) - P.Reν⁻¹ * sobolevH 1 (u t) -
+        P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ))) t := by
   have hd0 := hsol.hasDerivAt_unitSobolevEnergy hU ht 0
   rw [Fintype.sum_unique] at hd0
   simp only [sobolevH_def]
@@ -157,19 +157,19 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_zero {d : ℕ} {P : Dimensio
     rw [periodicBox_one, periodicSobolevEnergy_one] at h
     linarith
   have hpt : ∀ x, ⟪u t x, timeDerivVec u t x⟫_ℝ =
-      P.α₀ * ‖u t x‖ ^ 2 + P.Re_ν⁻¹ * ⟪u t x, Δ (u t) x⟫_ℝ -
-        P.Re_β * ‖u t x‖ ^ (4 : ℝ) -
+      P.α₀ * ‖u t x‖ ^ 2 + P.Reν⁻¹ * ⟪u t x, Δ (u t) x⟫_ℝ -
+        P.Reβ * ‖u t x‖ ^ (4 : ℝ) -
         ⟪u t x, TauCeti.PDE.directionalConvection (u t) (u t) x⟫_ℝ -
         ⟪u t x, ∇ (p t) x⟫_ℝ := by
     intro x
     have hpde := hsol.pde t ht x
     have hdt : timeDerivVec u t x =
-        P.α₀ • u t x + P.Re_ν⁻¹ • Δ (u t) x - P.Re_β • (‖u t x‖ ^ 2 • u t x) -
+        P.α₀ • u t x + P.Reν⁻¹ • Δ (u t) x - P.Reβ • (‖u t x‖ ^ 2 • u t x) -
           TauCeti.PDE.directionalConvection (u t) (u t) x - ∇ (p t) x := by
       calc timeDerivVec u t x
           = (timeDerivVec u t x + TauCeti.PDE.directionalConvection (u t) (u t) x + ∇ (p t) x) -
               TauCeti.PDE.directionalConvection (u t) (u t) x - ∇ (p t) x := by abel
-        _ = (P.α₀ • u t x + P.Re_ν⁻¹ • Δ (u t) x - P.Re_β • (‖u t x‖ ^ 2 • u t x)) -
+        _ = (P.α₀ • u t x + P.Reν⁻¹ • Δ (u t) x - P.Reβ • (‖u t x‖ ^ 2 • u t x)) -
               TauCeti.PDE.directionalConvection (u t) (u t) x - ∇ (p t) x := by rw [hpde]
     rw [hdt, inner_sub_right, inner_sub_right, inner_sub_right, inner_add_right,
       inner_smul_right, inner_smul_right, inner_smul_right, inner_smul_right,
@@ -183,7 +183,7 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_zero {d : ℕ} {P : Dimensio
   have hint1 : IntegrableOn (fun x ↦ P.α₀ * ‖u t x‖ ^ 2) (unitPeriodicBox d) volume :=
     ((hcont_u.norm.pow 2).const_mul P.α₀).continuousOn.integrableOn_compact
       (isCompact_unitPeriodicBox d)
-  have hint2 : IntegrableOn (fun x ↦ P.Re_ν⁻¹ * ⟪u t x, Δ (u t) x⟫_ℝ)
+  have hint2 : IntegrableOn (fun x ↦ P.Reν⁻¹ * ⟪u t x, Δ (u t) x⟫_ℝ)
       (unitPeriodicBox d) volume := by
     have hlap_cont : Continuous (Δ (u t)) := by
       have hfun : Δ (u t) = fun x ↦ ∑ j : Fin d, coordPartial j (coordPartial j (u t)) x :=
@@ -201,11 +201,11 @@ theorem IsPeriodicITTSolutionOn.hasDerivAt_sobolevH_zero {d : ℕ} {P : Dimensio
           simp_rw [Finset.sum_insert ha]
           exact (hterm a).add ih
       exact hsum Finset.univ
-    exact ((hcont_u.inner hlap_cont).const_mul P.Re_ν⁻¹).continuousOn.integrableOn_compact
+    exact ((hcont_u.inner hlap_cont).const_mul P.Reν⁻¹).continuousOn.integrableOn_compact
       (isCompact_unitPeriodicBox d)
-  have hint3 : IntegrableOn (fun x ↦ P.Re_β * ‖u t x‖ ^ (4 : ℝ)) (unitPeriodicBox d) volume :=
+  have hint3 : IntegrableOn (fun x ↦ P.Reβ * ‖u t x‖ ^ (4 : ℝ)) (unitPeriodicBox d) volume :=
     ((hcont_u.norm.rpow_const fun _ ↦ Or.inr (by norm_num)).const_mul
-      P.Re_β).continuousOn.integrableOn_compact (isCompact_unitPeriodicBox d)
+      P.Reβ).continuousOn.integrableOn_compact (isCompact_unitPeriodicBox d)
   have hint4 : IntegrableOn (fun x ↦ ⟪u t x, TauCeti.PDE.directionalConvection (u t) (u t) x⟫_ℝ)
       (unitPeriodicBox d) volume := by
     have hc_conv : Continuous (TauCeti.PDE.directionalConvection (u t) (u t)) := by
@@ -253,8 +253,8 @@ theorem IsPeriodicITTSolutionOn.sobolevH_zero_energy_identity {d : ℕ} {P : Dim
     {p : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hsol : IsPeriodicITTSolutionOn d P U u p) {t : ℝ} (ht : t ∈ U) :
     (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 0 (u τ)) t +
-        P.Re_ν⁻¹ * sobolevH 1 (u t) +
-        P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) =
+        P.Reν⁻¹ * sobolevH 1 (u t) +
+        P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) =
       P.α₀ * sobolevH 0 (u t) := by
   rw [(hsol.hasDerivAt_sobolevH_zero hU ht).deriv]
   ring
@@ -266,8 +266,8 @@ theorem IsPeriodicITTSolutionOn.leray_energy_inequality {d : ℕ} {P : Dimension
     {p : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hsol : IsPeriodicITTSolutionOn d P U u p) {t : ℝ} (ht : t ∈ U) :
     (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 0 (u τ)) t +
-        P.Re_ν⁻¹ * sobolevH 1 (u t) +
-        P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) ≤
+        P.Reν⁻¹ * sobolevH 1 (u t) +
+        P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) ≤
       P.α₀ * sobolevH 0 (u t) :=
   (hsol.sobolevH_zero_energy_identity hU ht).le
 
@@ -300,15 +300,15 @@ theorem IsPeriodicITTSolutionOn.logistic_energy_deriv_inequality {d : ℕ} {P : 
     {p : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hsol : IsPeriodicITTSolutionOn d P U u p) {t : ℝ} (ht : t ∈ U) :
     (1 / 2 : ℝ) * deriv (fun τ ↦ sobolevH 0 (u τ)) t ≤
-      P.α₀ * sobolevH 0 (u t) - P.Re_β * sobolevH 0 (u t) ^ 2 := by
+      P.α₀ * sobolevH 0 (u t) - P.Reβ * sobolevH 0 (u t) ^ 2 := by
   have hid := hsol.sobolevH_zero_energy_identity hU ht
-  have h1_nn : 0 ≤ P.Re_ν⁻¹ * sobolevH 1 (u t) :=
-    mul_nonneg (inv_nonneg.mpr P.Re_ν_pos.le) (sobolevH_nonneg 1 (u t))
-  have hl4 : P.Re_β * sobolevH 0 (u t) ^ 2 ≤
-      P.Re_β * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) :=
+  have h1_nn : 0 ≤ P.Reν⁻¹ * sobolevH 1 (u t) :=
+    mul_nonneg (inv_nonneg.mpr P.Reν_pos.le) (sobolevH_nonneg 1 (u t))
+  have hl4 : P.Reβ * sobolevH 0 (u t) ^ 2 ≤
+      P.Reβ * ∫ x in unitPeriodicBox d, ‖u t x‖ ^ (4 : ℝ) :=
     mul_le_mul_of_nonneg_left
       (sobolevH_zero_sq_le_integral_norm_pow_four (hsol.u_spatial_smooth t ht).continuous)
-      P.Re_β_pos.le
+      P.Reβ_pos.le
   linarith
 
 /-! ### 4. Initial-Data Dynamics and Invariant Energy Region `{H_0 \le \mathcal{A}_0}` -/
@@ -324,13 +324,13 @@ theorem IsPeriodicITTSolutionOn.deriv_sobolevH_zero_neg_of_gt_activityParam {d :
   have hlog := hsol.logistic_energy_deriv_inequality hU ht
   have hE0 : 0 < sobolevH 0 (u t) := P.activityParam_pos.trans hgt
   have hsub : 0 < sobolevH 0 (u t) - P.activityParam := sub_pos.mpr hgt
-  have hneg : P.α₀ * sobolevH 0 (u t) - P.Re_β * sobolevH 0 (u t) ^ 2 < 0 := by
-    have hA : P.α₀ = P.Re_β * P.activityParam := P.reBeta_mul_activityParam.symm
+  have hneg : P.α₀ * sobolevH 0 (u t) - P.Reβ * sobolevH 0 (u t) ^ 2 < 0 := by
+    have hA : P.α₀ = P.Reβ * P.activityParam := P.reBeta_mul_activityParam.symm
     rw [hA]
-    have hfac : P.Re_β * P.activityParam * sobolevH 0 (u t) - P.Re_β * sobolevH 0 (u t) ^ 2 =
-        -(P.Re_β * sobolevH 0 (u t) * (sobolevH 0 (u t) - P.activityParam)) := by ring
+    have hfac : P.Reβ * P.activityParam * sobolevH 0 (u t) - P.Reβ * sobolevH 0 (u t) ^ 2 =
+        -(P.Reβ * sobolevH 0 (u t) * (sobolevH 0 (u t) - P.activityParam)) := by ring
     rw [hfac]
-    exact neg_lt_zero.mpr (mul_pos (mul_pos P.Re_β_pos hE0) hsub)
+    exact neg_lt_zero.mpr (mul_pos (mul_pos P.Reβ_pos hE0) hsub)
   linarith
 
 private lemma hasDerivAt_max_sub_sq {f g : ℝ → ℝ} {f' g' t : ℝ}
@@ -404,7 +404,7 @@ theorem IsPeriodicITTSolutionOn.sobolevH_zero_le_bernoulli_bound {d : ℕ} {P : 
     dsimp only [B]
     exact (lt_div_iff₀ hden_pos).mpr (by nlinarith [P.activityParam_pos])
   have hB_deriv : ∀ τ ∈ Set.Icc 0 t,
-      HasDerivAt B (2 * (P.α₀ * B τ - P.Re_β * B τ ^ 2)) τ := by
+      HasDerivAt B (2 * (P.α₀ * B τ - P.Reβ * B τ ^ 2)) τ := by
     intro τ hτ
     have hden_pos : 0 < bernoulliDenom P E₀ τ :=
       mem_bernoulliDomain_iff.mp (Ici_subset_bernoulliDomain hE₀_pos hτ.1)
@@ -426,22 +426,22 @@ theorem IsPeriodicITTSolutionOn.sobolevH_zero_le_bernoulli_bound {d : ℕ} {P : 
       rw [bernoulliDenom_apply]
       ring
     have hden_ne := hden_pos.ne'
-    have hA : P.α₀ = P.Re_β * P.activityParam := P.reBeta_mul_activityParam.symm
+    have hA : P.α₀ = P.Reβ * P.activityParam := P.reBeta_mul_activityParam.symm
     change (0 * bernoulliDenom P E₀ τ - P.activityParam * ((P.activityParam / E₀ - 1) *
         (-2 * P.α₀ * Real.exp (-2 * P.α₀ * τ)))) / bernoulliDenom P E₀ τ ^ 2 = _
     rw [zero_mul, zero_sub, hnum]
     calc 2 * P.α₀ * P.activityParam * (bernoulliDenom P E₀ τ - 1) / bernoulliDenom P E₀ τ ^ 2
         = 2 * (P.α₀ * (P.activityParam / bernoulliDenom P E₀ τ) -
-            (P.Re_β * P.activityParam) * P.activityParam / bernoulliDenom P E₀ τ ^ 2) := by
+            (P.Reβ * P.activityParam) * P.activityParam / bernoulliDenom P E₀ τ ^ 2) := by
           rw [← hA]
           field_simp
       _ = 2 * (P.α₀ * (P.activityParam / bernoulliDenom P E₀ τ) -
-            P.Re_β * (P.activityParam / bernoulliDenom P E₀ τ) ^ 2) := by ring
+            P.Reβ * (P.activityParam / bernoulliDenom P E₀ τ) ^ 2) := by ring
   let Φ : ℝ → ℝ := fun τ ↦ max (sobolevH 0 (u τ) - B τ) 0 ^ 2
   have hΦ_deriv : ∀ τ ∈ Set.Icc 0 t,
       HasDerivWithinAt Φ
         (2 * max (sobolevH 0 (u τ) - B τ) 0 *
-          (deriv (fun s ↦ sobolevH 0 (u s)) τ - 2 * (P.α₀ * B τ - P.Re_β * B τ ^ 2)))
+          (deriv (fun s ↦ sobolevH 0 (u s)) τ - 2 * (P.α₀ * B τ - P.Reβ * B τ ^ 2)))
         (Set.Icc 0 t) τ := by
     intro τ hτ
     have hEd := hsol.hasDerivAt_sobolevH_zero hU (hsub hτ)
@@ -452,31 +452,31 @@ theorem IsPeriodicITTSolutionOn.sobolevH_zero_le_bernoulli_bound {d : ℕ} {P : 
     exact (hasDerivAt_max_sub_sq hEd' (hB_deriv τ hτ)).hasDerivWithinAt
   have hΦ_nonpos : ∀ τ ∈ Set.Icc 0 t,
       2 * max (sobolevH 0 (u τ) - B τ) 0 *
-        (deriv (fun s ↦ sobolevH 0 (u s)) τ - 2 * (P.α₀ * B τ - P.Re_β * B τ ^ 2)) ≤ 0 := by
+        (deriv (fun s ↦ sobolevH 0 (u s)) τ - 2 * (P.α₀ * B τ - P.Reβ * B τ ^ 2)) ≤ 0 := by
     intro τ hτ
     rcases le_or_gt (sobolevH 0 (u τ)) (B τ) with hle | hgtτ
     · rw [max_eq_right (sub_nonpos.mpr hle)]
       simp
     · rw [max_eq_left (sub_nonneg.mpr hgtτ.le)]
       have hlog := hsol.logistic_energy_deriv_inequality hU (hsub hτ)
-      have hA : P.α₀ = P.Re_β * P.activityParam := P.reBeta_mul_activityParam.symm
+      have hA : P.α₀ = P.Reβ * P.activityParam := P.reBeta_mul_activityParam.symm
       have hBgt := hB_pos τ hτ
       have hsub_pos : 0 < sobolevH 0 (u τ) - B τ := sub_pos.mpr hgtτ
       have hd_le : deriv (fun s ↦ sobolevH 0 (u s)) τ -
-          2 * (P.α₀ * B τ - P.Re_β * B τ ^ 2) ≤ 0 := by
+          2 * (P.α₀ * B τ - P.Reβ * B τ ^ 2) ≤ 0 := by
         have h1 : deriv (fun s ↦ sobolevH 0 (u s)) τ -
-            2 * (P.α₀ * B τ - P.Re_β * B τ ^ 2) ≤
-            2 * ((P.α₀ * sobolevH 0 (u τ) - P.Re_β * sobolevH 0 (u τ) ^ 2) -
-              (P.α₀ * B τ - P.Re_β * B τ ^ 2)) := by linarith
-        have h2 : (P.α₀ * sobolevH 0 (u τ) - P.Re_β * sobolevH 0 (u τ) ^ 2) -
-            (P.α₀ * B τ - P.Re_β * B τ ^ 2) =
-            -(P.Re_β * (sobolevH 0 (u τ) - B τ) *
+            2 * (P.α₀ * B τ - P.Reβ * B τ ^ 2) ≤
+            2 * ((P.α₀ * sobolevH 0 (u τ) - P.Reβ * sobolevH 0 (u τ) ^ 2) -
+              (P.α₀ * B τ - P.Reβ * B τ ^ 2)) := by linarith
+        have h2 : (P.α₀ * sobolevH 0 (u τ) - P.Reβ * sobolevH 0 (u τ) ^ 2) -
+            (P.α₀ * B τ - P.Reβ * B τ ^ 2) =
+            -(P.Reβ * (sobolevH 0 (u τ) - B τ) *
               (sobolevH 0 (u τ) + B τ - P.activityParam)) := by
           rw [hA]
           ring
-        have hneg2 : -(P.Re_β * (sobolevH 0 (u τ) - B τ) *
+        have hneg2 : -(P.Reβ * (sobolevH 0 (u τ) - B τ) *
             (sobolevH 0 (u τ) + B τ - P.activityParam)) ≤ 0 :=
-          neg_nonpos.mpr (mul_nonneg (mul_nonneg P.Re_β_pos.le hsub_pos.le)
+          neg_nonpos.mpr (mul_nonneg (mul_nonneg P.Reβ_pos.le hsub_pos.le)
             (by linarith [P.activityParam_pos]))
         linarith
       exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg zero_le_two hsub_pos.le) hd_le
@@ -599,10 +599,10 @@ theorem uniformBernoulliVelocity_initial_energy_lt_and_deriv_pos {d : ℕ} (P : 
       0 < deriv (fun t ↦ sobolevH 0 (uniformBernoulliVelocity d P E₀ e₀ t)) 0 := by
   have h0_mem : (0 : ℝ) ∈ bernoulliDomain P E₀ := Ici_subset_bernoulliDomain hE₀_pos le_rfl
   have hH0 : sobolevH 0 (uniformBernoulliVelocity d P E₀ e₀ 0) = E₀ := by
-    rw [sobolevH_apply, unitSobolevEnergy_zero_uniformBernoulliVelocity P he₀ h0_mem,
+    rw [sobolevH_apply, unitSobolevEnergy_zero_uniformBernoulliVelocity P hE₀_pos he₀ h0_mem,
       bernoulliDenom_apply]
     simp [div_div_cancel₀ P.activityParam_pos.ne']
-  have hsol := isPeriodicITTSolutionOn_uniformBernoulliVelocity (d := d) P (E₀ := E₀) he₀
+  have hsol := isPeriodicITTSolutionOn_uniformBernoulliVelocity (d := d) P hE₀_pos he₀
   have hid := hsol.sobolevH_zero_energy_identity (isOpen_bernoulliDomain P E₀) h0_mem
   have h1 : sobolevH 1 (uniformBernoulliVelocity d P E₀ e₀ 0) = 0 := by
     have hfun : uniformBernoulliVelocity d P E₀ e₀ 0 =
@@ -634,19 +634,19 @@ theorem uniformBernoulliVelocity_initial_energy_lt_and_deriv_pos {d : ℕ} (P : 
     simp only [hpt, setIntegral_const, Measure.real, volume_unitPeriodicBox_eq d,
       ENNReal.toReal_one, one_smul]
   rw [hH0, h1, hl4, mul_zero, add_zero] at hid
-  have hpos_rhs : 0 < P.α₀ * E₀ - P.Re_β * E₀ ^ 2 := by
-    have hA : P.α₀ = P.Re_β * P.activityParam := P.reBeta_mul_activityParam.symm
+  have hpos_rhs : 0 < P.α₀ * E₀ - P.Reβ * E₀ ^ 2 := by
+    have hA : P.α₀ = P.Reβ * P.activityParam := P.reBeta_mul_activityParam.symm
     rw [hA]
-    have hfac : P.Re_β * P.activityParam * E₀ - P.Re_β * E₀ ^ 2 =
-        P.Re_β * E₀ * (P.activityParam - E₀) := by ring
+    have hfac : P.Reβ * P.activityParam * E₀ - P.Reβ * E₀ ^ 2 =
+        P.Reβ * E₀ * (P.activityParam - E₀) := by ring
     rw [hfac]
-    exact mul_pos (mul_pos P.Re_β_pos hE₀_pos) (sub_pos.mpr hE₀_lt)
+    exact mul_pos (mul_pos P.Reβ_pos hE₀_pos) (sub_pos.mpr hE₀_lt)
   exact ⟨by rwa [hH0], by rwa [hH0], by linarith⟩
 
 /-- Sub-activity decaying branch (`0 < H_0(0) < \mathcal{A}_0` and `\dot{H}_0(0) < 0`) witnessed by
 `decayingHelicalVelocity` in dimension `d = 3`. -/
 theorem decayingHelicalVelocity_initial_energy_lt_and_deriv_neg (P : DimensionlessITT) (k : ℤ)
-    {a₀ : ℝ} (hk : P.α₀ < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν)
+    {a₀ : ℝ} (hk : P.α₀ < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν)
     (ha₀_pos : 0 < a₀) (ha₀_sq_lt : a₀ ^ 2 < P.activityParam) :
     0 < sobolevH 0 (decayingHelicalVelocity P k a₀ 0) ∧
       sobolevH 0 (decayingHelicalVelocity P k a₀ 0) < P.activityParam ∧
@@ -669,17 +669,17 @@ theorem decayingHelicalVelocity_initial_energy_lt_and_deriv_neg (P : Dimensionle
       have := hH0
       rwa [sobolevH_apply, unitSobolevEnergy_zero_decayingHelicalVelocity] at this
     rw [hamp2]
-  have hl4_nn : 0 ≤ P.Re_β * ∫ x in unitPeriodicBox 3,
+  have hl4_nn : 0 ≤ P.Reβ * ∫ x in unitPeriodicBox 3,
       ‖decayingHelicalVelocity P k a₀ 0 x‖ ^ (4 : ℝ) :=
-    mul_nonneg P.Re_β_pos.le (setIntegral_nonneg (measurableSet_unitPeriodicBox 3)
+    mul_nonneg P.Reβ_pos.le (setIntegral_nonneg (measurableSet_unitPeriodicBox 3)
       fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
   rw [hH0, h1] at hid
-  have hneg_rhs : P.α₀ * a₀ ^ 2 - P.Re_ν⁻¹ * (a₀ ^ 2 * (2 * Real.pi * (k : ℝ)) ^ 2) < 0 := by
-    have hk' : P.α₀ * P.Re_ν < (2 * Real.pi * (k : ℝ)) ^ 2 := (lt_div_iff₀ P.Re_ν_pos).mp hk
-    have hmul : P.α₀ * a₀ ^ 2 * P.Re_ν < a₀ ^ 2 * (2 * Real.pi * (k : ℝ)) ^ 2 := by
+  have hneg_rhs : P.α₀ * a₀ ^ 2 - P.Reν⁻¹ * (a₀ ^ 2 * (2 * Real.pi * (k : ℝ)) ^ 2) < 0 := by
+    have hk' : P.α₀ * P.Reν < (2 * Real.pi * (k : ℝ)) ^ 2 := (lt_div_iff₀ P.Reν_pos).mp hk
+    have hmul : P.α₀ * a₀ ^ 2 * P.Reν < a₀ ^ 2 * (2 * Real.pi * (k : ℝ)) ^ 2 := by
       nlinarith [sq_pos_of_pos ha₀_pos]
-    have hdiv : P.α₀ * a₀ ^ 2 < P.Re_ν⁻¹ * (a₀ ^ 2 * (2 * Real.pi * (k : ℝ)) ^ 2) := by
-      rw [inv_mul_eq_div, lt_div_iff₀ P.Re_ν_pos]
+    have hdiv : P.α₀ * a₀ ^ 2 < P.Reν⁻¹ * (a₀ ^ 2 * (2 * Real.pi * (k : ℝ)) ^ 2) := by
+      rw [inv_mul_eq_div, lt_div_iff₀ P.Reν_pos]
       linarith
     linarith
   exact ⟨hH0 ▸ sq_pos_of_pos ha₀_pos, hH0 ▸ ha₀_sq_lt, by linarith⟩

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mallory E. Gaspard, Alexander Vladimirsky,
-   "Optimal Driving Under Traffic Signal Uncertainty", arXiv:2201.04521,
+   "Optimal Driving Under Traffic Signal Uncertainty", arXiv:2201.04521v1,
    https://arxiv.org/abs/2201.04521. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 Formalizes the concrete analytical feasibility, crossing-separation, and conditional-probability
 identities for Examples 2, 4, and 5 in Section 5 (`examples.tex:35–50`, `83–149`) of Mallory E.
 Gaspard and Alexander Vladimirsky, *"Optimal Driving Under Traffic Signal Uncertainty"*
-(`arXiv:2201.04521`, CC BY 4.0), complementing the Example 1 and Example 3 theorems in
+(`arXiv:2201.04521v1`, CC BY 4.0), complementing the Example 1 and Example 3 theorems in
 `ParetoAndCharacteristics.lean` and `PhaseYRHJB.lean`.
 
 ## Main declarations

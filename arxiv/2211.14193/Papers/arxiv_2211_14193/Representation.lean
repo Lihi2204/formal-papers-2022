@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luiz Renato Fontes, Fabio P. Machado,
    Rinaldo B. Schinazi, "Null recurrence and transience for a binomial catastrophe model in
-   random environment", arXiv:2211.14193v1, https://arxiv.org/abs/2211.14193. Original paper
+   random environment", arXiv:2211.14193v2, https://arxiv.org/abs/2211.14193. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes Lemma 1 (`\label{lem:rep}`, `main.tex:168-205`), the bino
 identity (`main.tex:201-204`), the probability generating function iteration of Section 4.3
 (`main.tex:491-514`), the time-reversal / exchangeability identity (`main.tex:215-225`),
 Equation (4) (`\label{eq:I}`, `main.tex:228-234`), and the Markov chain recurrence criterion
-bridge (`main.tex:207-208`) of Fontes, Machado, and Schinazi (`arXiv:2211.14193v1`).
+bridge (`main.tex:207-208`) of Fontes, Machado, and Schinazi (`arXiv:2211.14193v2`).
 -/
 
 public section

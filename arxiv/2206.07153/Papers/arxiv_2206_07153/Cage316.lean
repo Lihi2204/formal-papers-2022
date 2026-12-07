@@ -21,7 +21,7 @@ import Papers.arxiv_2206_07153.PrismExistence
 # Mixed Girth Six, Cage Optimality `f(3, 1, 6) = 30`, and Source Discrepancy Witnesses
 
 This module completes the proof of Theorem 2 from Geoffrey Exoo, *"A Mixed Graph Achieving a
-Moore-like Bound"* (`arXiv:2206.07153v1`), proving that `exooGraph` has mixed girth `6` and hence
+Moore-like Bound"* (`arXiv:2206.07153v2`), proving that `exooGraph` has mixed girth `6` and hence
 attains equality in the AHM lower bound `f(3, 1, 6) = 30`, constructs formal witnesses for the
 compiled source discrepancies, and records unconditional non-vacuity witnesses for `g = 1` and
 `g = 2` general mixed graphs.
@@ -53,7 +53,7 @@ compiled source discrepancies, and records unconditional non-vacuity witnesses f
 
 ## Source correspondence
 
-- `note.tex` (`arXiv:2206.07153v1`):
+- `note.tex` (`arXiv:2206.07153v2`):
   - Theorem 2 (`f(3, 1, 6) = 30`, lines 116–124): `mixedCageOrder_three_one_six`,
     `exooGraph_isMixedCage`.
   - Equation (1) (`note.tex`, lines 83–87): `k33_diameter_two_lt_mooreBoundOdd`,

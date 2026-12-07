@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. N. N. Namboodiri, "Regularity Of The
    Semi-group Of Regular Probability Measures On Compact Hausdorff Topological Groups",
-   arXiv:2204.09478 (v1), https://arxiv.org/abs/2204.09478v1. Original paper copyright (c) 2022 the
+   arXiv:2204.09478 (v3), https://arxiv.org/abs/2204.09478v3. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.RepresentationTheory.Continuous.Representative
 
 This module formalizes Section 5 of M. N. N. Namboodiri,
 *Regularity Of The Semi-group Of Regular Probability Measures On Compact Hausdorff Topological
-Groups* (`arXiv:2204.09478v1`, 2022-04-20), proving the repaired Lo–Ng criterion under standard Lean
+Groups* (`arXiv:2204.09478v3`, 2022-04-20), proving the repaired Lo–Ng criterion under standard Lean
 axioms without any external axioms, together with the sequential approximate-identity sufficiency
 step (completed by the existence theorem in `Papers.arxiv_2204_09478.ApproxIdentity`), the
 Moore–Penrose regularity criterion, and explicit counterexamples refuting literal Theorem 5.2 when

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Analytical Benchmark Problems, Rigid-Scattering BIE, and Sphere Chord-Normal Analysis
 
 This module formalizes the analytical benchmark problems, error functionals, rigid-scattering
-boundary integral equation, and sphere chord-normal geometry of Section 5 of `arXiv:2204.03940v1`
+boundary integral equation, and sphere chord-normal geometry of Section 5 of `arXiv:2204.03940v2`
 under standard Lean axioms:
 
 1. **Error functionals**: on-surface $L^2(\Gamma)$ relative error (`relL2Error`) with respect to
@@ -64,7 +64,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`), Section 5
+`Main_rev_all.tex` (`arXiv:2204.03940v2`), Section 5
 (, lines 659–858):
 * On-surface $L^2(\Gamma)$ relative error $e_{L^2}$ (line 688): `relL2Error`.
 * Section 5.1 pulsating unit sphere benchmark (lines 699–703): `pulsatingSphereSol`,
@@ -79,7 +79,7 @@ under standard Lean axioms:
 
 ## Formalization notes
 
-* Section 5.2, lines 790–793 (`arXiv:2204.03940v1`): with $\mathbf{r} = \mathbf{x} - \mathbf{y}$
+* Section 5.2, lines 790–793 (`arXiv:2204.03940v2`): with $\mathbf{r} = \mathbf{x} - \mathbf{y}$
   (line 226) on a sphere of radius $R > 0$ centered at $\mathbf{O}$, the identity
   $(\mathbf{r} \cdot \mathbf{n}_{\mathbf{y}}) / r^2 = -1 / (2R)$ holds for the outward unit normal
   $\mathbf{n}_{\mathbf{y}} = R^{-1}(\mathbf{y} - \mathbf{O})$ (`sphere_chord_normal_outward`),

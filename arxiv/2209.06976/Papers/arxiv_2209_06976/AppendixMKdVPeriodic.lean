@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.EllipticCalculus
-public import Papers.arxiv_2209_06976.HyperbolicCalculus
 public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
-public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
+
+import Papers.arxiv_2209_06976.EllipticCalculus
+import Papers.arxiv_2209_06976.HyperbolicCalculus
+import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -23,6 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -57,14 +59,14 @@ under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (v1), Appendix B (with `m = k²`):
-  - Eqs. –: `appendixB_proportional_lift`.
-  - Eqs. –: Solutions I–X.
+  - Eqs. `(4.3)`–`(4.4)`: `appendixB_proportional_lift`.
+  - Eqs. `(4.5)`–`(4.25)`: Solutions I–X.
 
 ## Formalization Notes
 
-* Eqs.  and  print `g > 1` instead of `g > 0`, and Eq.
-  prints `v = β²` for the wave speed `c = β²`.
-* Eq.  includes an extraneous `e^{i ω t}` factor for a real mKdV field.
+* Eqs. `(4.8)` and `(4.12)` print `g > 1` instead of `g > 0`, and Eqs. `(4.12)` and `(4.25)`
+  print `v` for the wave speed `c`.
+* Eq. `(4.24)` includes an extraneous `e^{i ω t}` factor for a real mKdV field.
 -/
 
 public section
@@ -140,13 +142,12 @@ theorem isUncoupledNonlocalMKdV_of_traveling_wave {g β c ε : ℝ} {F : ℝ →
       -c * deriv F ξ + β ^ 2 * deriv (deriv (deriv F)) ξ +
         6 * g * ε * F ξ ^ 2 * deriv F ξ = 0) :
     IsUncoupledNonlocalMKdV g (fun x t ↦ F (β * (x - c * t))) := by
-  rw [isUncoupledNonlocalMKdV_apply]; intro x t
   have h := isCoupledNonlocalMKdV_of_traveling_wave (g₁₁ := g) (g₁₂ := 0) (g₂₁ := 0) (g₂₂ := 0)
     (β := β) (c := c) (F := F) (H := fun _ ↦ (0 : ℝ)) (ε₁ := ε) (ε₂ := 1) hF0 hF1 hF2
     (differentiable_const (0 : ℝ)) (by rw [deriv_const_fn]; exact differentiable_const 0)
     (by rw [deriv_const_fn, deriv_const_fn]; exact differentiable_const 0)
     hF_par (fun _ ↦ by ring) (fun ξ ↦ ⟨by linarith [hode ξ], by simp [deriv_const]⟩)
-  rw [isCoupledNonlocalMKdV_apply] at h; linarith [(h x t).1]
+  exact ⟨h.u_diff_t, h.u_diff_x, h.u_diff_xx, h.u_diff_xxx, fun x t ↦ by linarith [(h.pde x t).1]⟩
 
 /-- Linear-combination traveling-wave ODE reduction for `IsUncoupledNonlocalMKdV`. -/
 theorem isUncoupledNonlocalMKdV_of_linComb_traveling_wave

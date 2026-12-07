@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,10 +12,10 @@ module
 
 public import PaperLib.NumericalAnalysis.Approximation.Kernel
 public import PaperLib.NumericalAnalysis.ScatteredData.PowerFunctionBound
-public import Papers.arxiv_2210_00462.Defs
 public import Papers.arxiv_2210_00462.GaussianRBF1D
 public import Papers.arxiv_2210_00462.GaussianWitnesses
 
+import Papers.arxiv_2210_00462.Defs
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -28,25 +28,25 @@ import Papers.arxiv_2210_00462.TruncatedSteinIBP
 /-!
 # Counterexamples for Discrete-Time $\beta > 0$ Descent and Asymptotics
 
-Compiling counterexamples refuting the $\beta > 0$ claim for `\label{eq:descentlemma}` and the
-un-repaired $\beta > 0$ asymptotic statement `\label{eq:main}` of *Improved Stein Variational
-Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik),
-proved under standard Lean axioms.
+Compiling counterexamples refuting the $\beta > 0$ claim for Eq. (25) and the un-repaired
+$\beta > 0$ asymptotic statement Eq. (53) of *Improved Stein Variational Gradient Descent with
+Importance Weights* (`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik), proved under
+standard Lean axioms.
 
 ## Main declarations
 
 * `errata_descentlemma_beta_pos`: compiling counterexample refuting the claim at
-  `iclr2023_conference.tex:442` that `\Cref{eq:descentlemma}` holds for $\beta > 0$.
-* `errata_asymptotic_eq_and_missing_delta`: compiling counterexample refuting `\label{eq:main}`
+  `iclr2023_conference.tex:442` that Eq. (25) holds for $\beta > 0$.
+* `errata_asymptotic_eq_and_missing_delta`: compiling counterexample refuting Eq. (53)
   (`iclr2023_conference.tex:864`) under both `=` and `≤` due to omitting the Assumption 4
   truncation error $-\delta$.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:424-442` (`\label{thm:main1}`, `\label{eq:descentlemma}`): $\beta > 0$
-  Proposition 1 counterexample.
-* `iclr2023_conference.tex:854-941` (`\label{thm:main}`, `\label{eq:main}`): equality and
-  missing-$\delta$ counterexample for $\beta > 0$.
+* `iclr2023_conference.tex:424-442` (Proposition 1, Eq. (25)): $\beta > 0$ Proposition 1
+  counterexample.
+* `iclr2023_conference.tex:854-941` (Proposition 2, Eq. (53)): equality and missing-$\delta$
+  counterexample for $\beta > 0$.
 -/
 
 public section
@@ -223,12 +223,11 @@ end ErrataHelpers
 
 section BetaPosAndAsymptoticErrata
 
-/-- **Errata counterexample (`iclr2023_conference.tex:442`, `\Cref{eq:descentlemma}` for
-$\beta > 0$)**: refutes the printed claim that Proposition 1's lower bound
-`\Cref{eq:descentlemma}` also holds when $\beta > 0$ under the same assumptions and step-size
-conditions (428)–(430). For `β = 1`, `ρ = gaussian1D 1 1`, `π = stdGaussian1D`,
-`potentialQuad1D x = (x 0)^2 / 2`, `δ = I_S / 4`, and sufficiently small `γ > 0`, all
-assumptions and (428)–(430) hold, yet the change
+/-- **Errata counterexample (`iclr2023_conference.tex:442`, Eq. (25) for $\beta > 0$)**: refutes
+the printed claim that Proposition 1's lower bound Eq. (25) also holds when $\beta > 0$ under the
+same assumptions and step-size conditions (428)–(430). For `β = 1`, `ρ = gaussian1D 1 1`,
+`π = stdGaussian1D`, `potentialQuad1D x = (x 0)^2 / 2`, `δ = I_S / 4`, and sufficiently small
+`γ > 0`, all assumptions and (428)–(430) hold, yet the change
 $e^{\beta D_{\beta+1}(\rho_{n+1}\mid\pi)} - e^{\beta D_{\beta+1}(\rho_n\mid\pi)}$ is strictly
 less than $-\beta(\beta+1)\gamma(\frac{1}{2} I_{\mathrm{Stein}}(\rho_n\mid\pi) - \delta)$. -/
 theorem errata_descentlemma_beta_pos :
@@ -363,7 +362,7 @@ theorem errata_descentlemma_beta_pos :
     isPotentialLSmooth_potentialQuad1D, stdGaussian1D_eq_potential, hρ, hπ, hH, htrunc, hw, hlog,
     hint_wV, hγ1, hγ2, hγ3, hprop2.trans_lt hstrict⟩
 
-/-- **Errata counterexample (`iclr2023_conference.tex:864`, `\label{eq:main}`)** refuting both
+/-- **Errata counterexample (`iclr2023_conference.tex:864`, Eq. (53))** refuting both
 the printed equality `=` and the omission of the Assumption 4 truncation error $-\delta$: on
 `EuclideanSpace ℝ (Fin 1)` with Gaussian RBF kernel (`t = 1/2, B = 1`), `π = stdGaussian1D`,
 `ρ = gaussian1D 1 1`, `β = 1`, `M = 1`, `C5 = 1`, and `δ = I_S - I_M ∈ (0, I_S)`, for every

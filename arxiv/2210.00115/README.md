@@ -1,5 +1,7 @@
 # A Geometric Framework for Asymptoticity and Expansivity in Topological Dynamics
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sebastián Donoso, Alejandro Maass, and Samuel Petite,
 *A geometric framework for asymptoticity and expansivity in topological dynamics*
 (`arXiv:2210.00115`, published in *Transactions of the American Mathematical Society*,
@@ -123,7 +125,7 @@ Samuel Petite), together with compiling Lean 4 counterexamples in
 
 - **Title**: *A geometric framework for asymptoticity and expansivity in topological dynamics*
 - **Authors**: Sebastián Donoso, Alejandro Maass, and Samuel Petite
-- **Source**: `arXiv:2210.00115v2` (https://arxiv.org/abs/2210.00115v2); published in *Transactions
+- **Source**: `arXiv:2210.00115v3` (https://arxiv.org/abs/2210.00115v3); published in *Transactions
   of the American Mathematical Society*, 2024, DOI https://doi.org/10.1090/tran/9269
 - **Copyright**: Copyright © 2022–2024 Sebastián Donoso, Alejandro Maass, and Samuel Petite
   (retained under the CC BY 4.0 license)

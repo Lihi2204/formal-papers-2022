@@ -1,5 +1,7 @@
 # Approximating the $\lambda$-Low-Density Value (`arXiv:2211.07039`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all compiled mathematical definitions, lemmas, observations, corollaries, algorithms, and theorems in *Approximating the lambda-low-density value* by Joachim Gudmundsson, Zijin Huang, and Sampson Wong (`arXiv:2211.07039`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ A complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all compiled mathem
 - **Title**: *Approximating the lambda-low-density value*
 - **Author(s)**: Joachim Gudmundsson, Zijin Huang, Sampson Wong
 - **Copyright**: \Copyright{Joachim Gudmundsson, Zijin Huang and Sampson Wong}
-- **Source**: https://arxiv.org/abs/2211.07039 (`arXiv:2211.07039`)
+- **Source**: https://arxiv.org/abs/2211.07039 (`arXiv:2211.07039v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

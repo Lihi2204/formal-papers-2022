@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darshan Gadginmath, Vishaal Krishnan,
    Fabio Pasqualetti, "Data-Driven Feedback Linearization using the Koopman Generator",
-   arXiv:2210.05046 (v1), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
+   arXiv:2210.05046 (v2), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,50 +22,49 @@ import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
 
 This module formalizes the probabilist's Hermite polynomial dictionary basis identities and the two
 nonlinear control-affine analytical testbeds (the modified Van der Pol oscillator and the
-six-dimensional nonlinear system) for `arXiv:2210.05046v1` under standard Lean axioms.
+six-dimensional nonlinear system) for `arXiv:2210.05046v2` under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.05046».hermite_eval_eq_rodrigues`,
-  `Papers.«arxiv-2210.05046».hermite_zero_to_four`,
-  `Papers.«arxiv-2210.05046».hermite_eval_zero_to_four`: Rodrigues differential representation and
+* `Papers.arxiv_2210_05046.hermite_eval_eq_rodrigues`,
+  `Papers.arxiv_2210_05046.hermite_zero_to_four`,
+  `Papers.arxiv_2210_05046.hermite_eval_zero_to_four`: Rodrigues differential representation and
   explicit polynomial and evaluation formulas for the probabilist's Hermite polynomials `H_0`
   through `H_4` over `ℝ`.
-* `Papers.«arxiv-2210.05046».vanderPolF`, `Papers.«arxiv-2210.05046».vanderPolG`,
-  `Papers.«arxiv-2210.05046».vanderPolDomain`,
-  `Papers.«arxiv-2210.05046».vanderPol_hasRelativeDegreeOn_fst`,
-  `Papers.«arxiv-2210.05046».vanderPol_linearizingAlpha_fst`,
-  `Papers.«arxiv-2210.05046».vanderPol_linearizingBeta_fst`,
-  `Papers.«arxiv-2210.05046».vanderPol_normalForm_fst`,
-  `Papers.«arxiv-2210.05046».vanderPolUnscaledAlpha`,
-  `Papers.«arxiv-2210.05046».vanderPol_unscaled_alpha_not_normalForm`,
-  `Papers.«arxiv-2210.05046».vanderPol_hasRelativeDegreeOn_half_sq`: full-state and output
+* `Papers.arxiv_2210_05046.vanderPolF`, `Papers.arxiv_2210_05046.vanderPolG`,
+  `Papers.arxiv_2210_05046.vanderPolDomain`,
+  `Papers.arxiv_2210_05046.vanderPol_hasRelativeDegreeOn_fst`,
+  `Papers.arxiv_2210_05046.vanderPol_linearizingAlpha_fst`,
+  `Papers.arxiv_2210_05046.vanderPol_linearizingBeta_fst`,
+  `Papers.arxiv_2210_05046.vanderPol_normalForm_fst`,
+  `Papers.arxiv_2210_05046.vanderPolUnscaledAlpha`,
+  `Papers.arxiv_2210_05046.vanderPol_unscaled_alpha_not_normalForm`,
+  `Papers.arxiv_2210_05046.vanderPol_hasRelativeDegreeOn_half_sq`: full-state and output
   feedback linearization of the modified Van der Pol oscillator.
-* `Papers.«arxiv-2210.05046».sixDimTestbedF`, `Papers.«arxiv-2210.05046».sixDimTestbedG`,
-  `Papers.«arxiv-2210.05046».sixDimTestbed_stateTransform`,
-  `Papers.«arxiv-2210.05046».sixDimTestbed_hasRelativeDegreeOn`: drift and input vector fields,
+* `Papers.arxiv_2210_05046.sixDimTestbedF`, `Papers.arxiv_2210_05046.sixDimTestbedG`,
+  `Papers.arxiv_2210_05046.sixDimTestbed_stateTransform`,
+  `Papers.arxiv_2210_05046.sixDimTestbed_hasRelativeDegreeOn`: drift and input vector fields,
   iterated Lie-derivative state coordinates, and full-state relative degree `6` of the
   six-dimensional nonlinear testbed system.
 
 ## Source correspondence
 
-* `main_2.tex` (`arXiv:2210.05046v1`):
+* `main_2.tex` (`arXiv:2210.05046v2`):
   - Section IV dictionary setup (lines 1088–1095): `hermite_eval_eq_rodrigues`,
     `hermite_zero_to_four`, `hermite_eval_zero_to_four`.
-  - Subsection IV-A (`\label{sec:vanderpol}`, `\label{eqn:vanderpol}`, lines 1096–1108,
-    1119–1160): `vanderPolF`, `vanderPolG`, `vanderPolDomain`, `vanderPol_hasRelativeDegreeOn_fst`,
-    `vanderPol_linearizingAlpha_fst`, `vanderPol_linearizingBeta_fst`, `vanderPol_normalForm_fst`,
-    `vanderPolUnscaledAlpha`, `vanderPol_unscaled_alpha_not_normalForm`,
-    `vanderPol_hasRelativeDegreeOn_half_sq`.
-  - Subsection IV-A (`\label{eqn:complex-sys}`, lines 1109–1118): `sixDimTestbedF`,
-    `sixDimTestbedG`, `sixDimTestbed_stateTransform`, `sixDimTestbed_hasRelativeDegreeOn`.
+  - Subsection IV-A (Eq. (8), lines 1096–1108, 1119–1160): `vanderPolF`, `vanderPolG`,
+    `vanderPolDomain`, `vanderPol_hasRelativeDegreeOn_fst`, `vanderPol_linearizingAlpha_fst`,
+    `vanderPol_linearizingBeta_fst`, `vanderPol_normalForm_fst`, `vanderPolUnscaledAlpha`,
+    `vanderPol_unscaled_alpha_not_normalForm`, `vanderPol_hasRelativeDegreeOn_half_sq`.
+  - Subsection IV-A (Eq. (9), lines 1109–1118): `sixDimTestbedF`, `sixDimTestbedG`,
+    `sixDimTestbed_stateTransform`, `sixDimTestbed_hasRelativeDegreeOn`.
 
 ## Formalization notes
 
-* Subsection IV-A.1 prose (line 1122): the drift-cancelling feedback term for the modified
-  Van der Pol oscillator requires the input-gain factor `(1 - x_2^2)⁻¹`; see
-  `vanderPol_linearizingAlpha_fst`, `vanderPol_unscaled_alpha_not_normalForm`, and
-  `README.md#formalization-notes`.
+* Subsection IV-A (Full state feedback linearization, `main_2.tex:1119-1123`): the
+  drift-cancelling feedback term for the modified Van der Pol oscillator requires the input-gain
+  factor `(1 - x_2^2)⁻¹`; see `vanderPol_linearizingAlpha_fst`,
+  `vanderPol_unscaled_alpha_not_normalForm`, and `README.md#formalization-notes`.
 -/
 
 public section

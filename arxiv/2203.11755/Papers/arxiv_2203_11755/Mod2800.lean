@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gérsica Freitas, Jean Lelis, Elaine Silva,
    "A Jacobi Symbol Criterion Involving k-Fibonacci and k-Lucas numbers and Integer Points on
-   Elliptic Curves", arXiv:2203.11755 (v1), https://arxiv.org/abs/2203.11755v1.
+   Elliptic Curves", arXiv:2203.11755 (v2), https://arxiv.org/abs/2203.11755v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum.LegendreSymbol
 
 This module formalizes the Fibonacci–Lucas modular arithmetic and `7`-adic valuation results from
 Section 3 of Gérsica Freitas, Jean Lelis, and Elaine Silva, *"A Jacobi Symbol Criterion Involving
-k-Fibonacci and k-Lucas numbers and Integer Points on Elliptic Curves"* (`arXiv:2203.11755v1`).
+k-Fibonacci and k-Lucas numbers and Integer Points on Elliptic Curves"* (`arXiv:2203.11755v2`).
 
 Starting from McDaniel's bilateral congruence modulo `L_{2k}` (established upstream in
 `PaperLib.Data.Int.Lucas`), we derive the Jacobi symbol reduction modulo `Nat.lucas (2 * k)` for

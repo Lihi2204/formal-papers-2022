@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Long Physical Chords and Quadrant Subarc Approximation
 
 Formalization of the first part of Section 3 (`main.tex`,
-lines 468–608) of Martin Klazar, "Bertrand's paradox on a monitor" (`arXiv:2211.06749v1`), in
+lines 468–608) of Martin Klazar, "Bertrand's paradox on a monitor" (`arXiv:2211.06749v2`), in
 Lean under standard Lean axioms: the long physical chords $\mathrm{Ch}(n)$, their four-quadrant
 symmetry $|\mathrm{Ch}(n)| = 4 |\mathrm{Ch}_{1\mathrm{q}}(n)|$ (`\eqref{DnaD1qn}`), and Step 1
 approximating $|\mathrm{Ch}_{1\mathrm{q}}(n)|$ by subarc box-count products (`\eqref{intervals}`).
@@ -37,7 +37,7 @@ approximating $|\mathrm{Ch}_{1\mathrm{q}}(n)|$ by subarc box-count products (`\e
 
 ## Source correspondence
 
-* `main.tex`, Section 3 (`arXiv:2211.06749v1`):
+* `main.tex`, Section 3 (`arXiv:2211.06749v2`):
   * Lines 469–475: `IsLongPhysicalChord`, `longChords`, `longChords_subset_discreteChords`.
   * Lines 513–522: `longChordsQuadrant`, `card_longChordsQuadrant_eq`,
     `card_longChords_eq_four_mul`.

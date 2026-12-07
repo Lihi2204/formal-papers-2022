@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,9 +27,9 @@ import TauCeti.Analysis.Calculus.FDeriv.Prod
 Formalization of the Buckley–Leverett saturation inflection locus, implicit-function $C^n$
 smoothness of the codimension-1 inflection hypersurface, constant-saturation hyperplane reduction,
 exact chemical characteristic speed gradient, lifted chemical inflection weight, and fixed-point
-barrier theorem from Section 4.2 (`\subsection{Inflection loci}`, `Surfacecomplexx1.tex`,
+barrier theorem from Section 4.2 ("Inflection loci", `Surfacecomplexx1.tex`,
 lines 629–676) of A. C. Alvarez, J. Bruining, and D. Marchesin, *Nonlinear wave interactions in
-geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
+geochemical modeling* (`arXiv:2207.05625v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `\eqref{is}`, IFT smoothness, and hyperplane reduction (`Surfacecomplexx1.tex`, lines 634–643):
+- Eq. (53), IFT smoothness, and hyperplane reduction (`Surfacecomplexx1.tex`, lines 634–643):
   `saturationInflectionLocus`, `hasDerivAt_saturationSpeed`, `deriv_saturationSpeed`,
   `stateVec_one_zero_zero`, `fderiv_saturationSpeed_stateTangent`,
   `saturationInflectionLocus_inter_Ioo_eq_graph`,
@@ -61,7 +61,7 @@ geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
   `saturationInflectionLocus_inter_Ioo_eq_hyperplane_of_y_indep`,
   `contDiffAt_sStar_of_deriv3_ne_zero`, `contDiffAt_sStar_graph_of_deriv3_ne_zero`,
   `contDiff_sStar_of_deriv3_ne_zero`, `contDiff_sStar_graph_of_deriv3_ne_zero`.
-- Proposition , `\eqref{fint}`, `\eqref{wee}`, and $\mathcal{C}_s$
+- Proposition 6, Eqs. (54), (57), and $\mathcal{C}_s$
   (`Surfacecomplexx1.tex`, lines 645–676): `stateVecCLM`, `chemicalSpeedGrad`,
   `chemicalSpeedGrad_last_eq_div`, `hasFDerivAt_chemicalSpeed`, `fderiv_chemicalSpeed_apply`,
   `chemInflectionWeight`, `fderiv_chemicalSpeed_rightLiftMatrix`,
@@ -72,9 +72,9 @@ geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
 - `Surfacecomplexx1.tex`, line 634 writes $\nabla \lambda_s \cdot \vec{r}_s =
   (1 / \varphi) \partial_s^2 f$, omitting the Darcy velocity factor $u$; `deriv_saturationSpeed`
   and `fderiv_saturationSpeed_stateTangent` restore $(u / \varphi) \partial_s^2 f$.
-- Proposition  (`\eqref{fint}`, `\eqref{wee}`, lines 645–675) claims
+- Proposition 6 (Eqs. (54), (57), lines 645–675) claims
   $(\lambda_s - \lambda_{\Lambda_i})$ factors unconditionally out of
-  $\nabla \lambda_{\Lambda_i} \cdot \vec{r}_{\Lambda_i}$, omits $u$ in $\varpi_j$ and `\eqref{wee}`,
+  $\nabla \lambda_{\Lambda_i} \cdot \vec{r}_{\Lambda_i}$, omits $u$ in $\varpi_j$ and Eq. (57),
   duplicates $1 / \varphi$, and swaps $a_j$ and $b_j$ (counterexample on $\Gamma_\Lambda$ when
   $\partial_y f \neq 0$ in `BifurcationWitnesses.lean`). Here `chemicalSpeedGrad`,
   `chemInflectionWeight`, and `fderiv_chemicalSpeed_rightLiftMatrix` provide the exact gradient and

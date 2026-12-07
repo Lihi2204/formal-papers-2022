@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 Formalization in Lean with standard axioms of the relaxation coupling quadratic, the perspective
 of the negative logarithm, the log-barrier penalty, and level-compactness / 1-coercivity
 properties from Sections 3 and 5.2 of Aravkin, Burke, Sholokhov, and Zheng, *Analysis of
-Relaxation Methods for Feature Selection in Mixed Effects Models* (`arXiv:2209.10575v1`).
+Relaxation Methods for Feature Selection in Mixed Effects Models* (`arXiv:2209.10575v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Relaxation Methods for Feature Selection in Mixed Effects Models* (`arXiv:2209.1
 
 ## Source correspondence
 
-Read against `FS-Theory.tex` (`arXiv:2209.10575v1`):
+Read against `FS-Theory.tex` (`arXiv:2209.10575v2`):
 
 - Section 3 (`\label{sec:relax}`, `\eqref{eq:kappa}`): `couplingQuad`, `negLogPerspective`,
   `logBarrier`, `convex_epigraph_negLogPerspective`, `lowerSemicontinuous_negLogPerspective`,

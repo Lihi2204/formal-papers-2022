@@ -1,5 +1,7 @@
 # Rough Convergence of Sequences in an $S$-Metric Space (`arXiv:2204.04696v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rahul Mondal and Sukila Khatun, *Rough convergence of sequences in a $S$-metric space* (`arXiv:2204.04696v2`), developing the theory of rough convergence, rough limit sets, boundedness, stability, and cluster points in Sedghi–Shobe–Aliouche $S$-metric spaces. Every compiled definition, example, remark, lemma, and theorem in Sections 2–3 of `main.tex` is formalized and proved in full under standard Lean axioms.
 
 ## Source & Attribution

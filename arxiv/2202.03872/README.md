@@ -1,5 +1,7 @@
 # A Parallel Algorithm for Minimum Weight Set Cover with Small Neighborhood Property
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Yingli Ran, Yaoyao Zhang, and Zhao Zhang, *"A parallel algorithm for minimum weight set cover with small neighborhood property"* (`arXiv:2202.03872v1`), including the $\tau$-SNC layer decomposition, the primal-dual parallel set cover algorithms (Algorithms 1–3), the randomized deletion analysis, and Theorem 3.4 (`thm2`) both with canonical layered MIS and end-to-end with parallel Luby MIS.
 
 ## Source & Attribution

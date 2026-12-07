@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yasaman Omid, S. M. Mahdi Shahabi, Cunhua
    Pan, Yansha Deng, Arumugam Nallanathan, "Low-Complexity Beamforming Design for IRS-Aided NOMA
-   Communication System with Imperfect CSI", arXiv:2203.03004 (v1),
+   Communication System with Imperfect CSI", arXiv:2203.03004 (v2),
    https://arxiv.org/abs/2203.03004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # IRS-Aided OMA Power Allocation, TDMA Mode, and TDMA-over-FDMA Dominance
 
 Formalization of Sections V.A (power allocation) and V.B
-(`main.tex:805-895`) of `arXiv:2203.03004v1`: strict concavity of
+(`main.tex:805-895`) of `arXiv:2203.03004v2`: strict concavity of
 power allocation (`fdmaPowerObj_strictConcaveOn`),
 repaired Citardauq closed-form optimum (`fdmaPowerP1Opt_isMax`) and eq. (61) erratum
 (`fdmaPowerP1_literal_counterexample`), TDMA achievable sum rates and slot-wise phase updates, and

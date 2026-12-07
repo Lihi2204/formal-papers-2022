@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Two-Stage Linear Decision Rule Approximation (`P^L`, `Section 3.2`)
 
 This module formalizes Section 3.2 (including Table 2) of Castro, Bodur, and Song
-(`arXiv:2207.14779v1`) under standard Lean axioms: stage random realizations (`StageRandomData`,
+(`arXiv:2207.14779v2`) under standard Lean axioms: stage random realizations (`StageRandomData`,
 `lHist`, `HistIdx`, `xiHistory`), Table 2 linear decision rules (`LDRRule`, `evalBasisLDR`,
 `evalLDRTH`, `evalLDRT`, `evalLDRM`), the two-stage LDR model `(P^L)` (`ldrRootVal`,
 `ldrExtensiveVal`, `ldrRootVal_eq_ldrExtensiveVal`, `aggRootVal_le_ldrRootVal`), the Table 2
@@ -46,11 +46,11 @@ pairwise incomparability between `LDR-M` and `LDR-TH` (`exists_ldrM_lt_ldrTH`,
 
 * `\label{sec:ldr}`,
   `\label{eq:ldr-constr0}`–`\label{eq:ldr-constr2}` (`sec-methodology.tex`, Section 3.2 of
-  `arXiv:2207.14779v1`).
+  `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 
-* `\label{eq:ldr-constr2}` (`sec-methodology.tex` line 231, `arXiv:2207.14779v1`) omits $+ f_n$
+* `\label{eq:ldr-constr2}` (`sec-methodology.tex` line 231, `arXiv:2207.14779v2`) omits $+ f_n$
   from `\eqref{eq:st_onlyx}`, allowing infeasible `(P^A)` solutions and underestimation of
   $Q^A_{\mathsf{r}}$ (`exists_printedLDR_infeasible_for_aggMSILP`).
 -/

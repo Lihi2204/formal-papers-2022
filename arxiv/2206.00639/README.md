@@ -1,14 +1,14 @@
 # Essential Fierz Identities for a Fermionic Field (`arXiv:2206.00639v1`)
 
-Formalization in Lean 4 of Roberto Dale, Alicia Herrero, and Juan Antonio Morales-Lladosa, *"Essential Fierz identities for a fermionic field"* (`arXiv:2206.00639v1`). All sound sections (Sections 2, 3, 4(a)–(b), 5, and 6) are proved under standard Lean axioms, five sign and cross-reference discrepancies are repaired with explicit counterexamples, and the zero-spin-two-form (`S = 0`) claims in the Abstract, Section 4 Statement (c), and Subsection 4.3 are formally refuted below.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Roberto Dale, Alicia Herrero, and Juan Antonio Morales-Lladosa, *"Essential Fierz identities for a fermionic field"* (`arXiv:2206.00639v1`). All sound sections (Sections 2, 3, 4(a)–(b), 5, and 6) are proved under standard Lean axioms, five sign and cross-reference discrepancies are repaired with explicit counterexamples, and the zero-spin-two-form (`S = 0`) claims in the Abstract, Section 4 Statement (c), and Subsection 4.3 are formally disproved below.
 
 ## Formalization Notes
 
 This document records the discrepancies observed between the compiled source `main.tex` (`arXiv:2206.00639v1`, *"Essential Fierz identities for a fermionic field"* by Roberto Dale, Alicia Herrero, and Juan Antonio Morales-Lladosa) and the Lean 4 formalization under signature `(-,+,+,+)`, volume element `\eta_{0123} = -1`, and `\gamma^5 = -\mathrm{i}\,\gamma^0\gamma^1\gamma^2\gamma^3`. All counterexamples and disproofs below are formalized without `sorry` and solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
-
-### Refuted Key Claims (No Routine Repair Saves the Literal Statement)
 
 ### 1. Zero spin 2-form (`S = 0`) claims in Abstract, Statement (c), and Subsection 4.3
 
@@ -25,7 +25,7 @@ This document records the discrepancies observed between the compiled source `ma
     - `Papers.arxiv_2206_00639.not_timelike_vectorCurrent_when_spinTwoForm_eq_zero` (`EssentialFierz.lean`),
     - `Papers.arxiv_2206_00639.not_noncollinear_spinor_currents_when_spinTwoForm_eq_zero` (`EssentialFierz.lean`),
     - `Papers.arxiv_2206_00639.not_exists_null_pair_in_currentSpan_when_spinTwoForm_eq_zero` (`EssentialFierz.lean`).
-- **Downstream impact**: Sections 5 and 6 do not rely on Statement (c) (Type (vi) in Section 6 simply characterizes `S = 0, J \neq 0, K \neq 0`, which holds cleanly for Weyl spinors); therefore no downstream theorem needed to be omitted.
+- **Downstream impact**: Sections 5 and 6 do not rely on Statement (c) (Type (vi) in Section 6 simply characterizes `S = 0, J \neq 0, K \neq 0`, which holds cleanly for Weyl spinors); therefore no downstream theorem needed to be omitted, and Sections 5 and 6 remain sound and are formalized in full in `MinoginComparison.lean` and `LounestoClassification.lean` (while Section 7 is prose Conclusions).
 
 ---
 
@@ -96,17 +96,9 @@ This document records the discrepancies observed between the compiled source `ma
 
 ## Scope
 
-All definitions, proofs, counterexamples, and formal refutations live in `namespace Papers.arxiv_2206_00639` and compile with zero `sorry` solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom pillars (`megatheorem`s).
+All definitions, proofs, counterexamples, and formal disproofs live in `namespace Papers.arxiv_2206_00639` and compile with zero `sorry` solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom pillars (`megatheorem`s).
 
 The definitions, constructions, and sections of the paper (Sections 2, 3, 4(a)–(b), 5, and 6) are formalized faithfully on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (the Lorentzian bilinear form `lorentzForm`, exterior powers and Hodge star `exteriorPower.hodgeStar`, `TauCeti.koszulDifferential`, `TauCeti.diracGamma`, `TauCeti.pauli`, and `Fin 3` cross products). Five sign and cross-reference discrepancies (see [Formalization Notes](#formalization-notes) and `ErrataCounterexamples.lean`) are amended alongside explicit counterexamples, and the zero-spin-two-form (`S = 0`) claims in Statement (c), Subsection 4.3, and the Abstract that do not hold as written are paired with formal disproofs alongside the exact characterization `spinTwoForm_eq_zero_imp`.
-
-## Refuted Key Results
-
-The source paper asserts that when the spin 2-form vanishes (`S = 0`), the Fierz identities reduce to three constraints making the vector current `J` timelike, the axial current `K` spacelike, `J^2 = -K^2 < 0`, `J \cdot K = 0`, and yielding two non-collinear null currents `l, n` with `l \cdot n = -1`. In fact, for any Dirac gamma-matrix representation and any spinor `\Psi` with `S = 0`, the Crawford identity `\Omega_2 S - \Omega_1 *S = J \wedge K` forces `J \wedge K = 0`, which with `-J^2 = K^2 = \Omega_1^2 + \Omega_2^2` and `J \cdot K = 0` implies `\Omega_1 = \Omega_2 = 0`, `J^2 = K^2 = 0`, and `K = \pm J` (collinear null currents):
-
-- **Section 4, Statement (c)** (`main.tex:459–461`; see also Abstract at `main.tex:57` and Subsection 4.3 at `main.tex:558–563`, `arXiv:2206.00639v1`): formally disproved by `Papers.arxiv_2206_00639.not_timelike_vectorCurrent_when_spinTwoForm_eq_zero`, `Papers.arxiv_2206_00639.not_noncollinear_spinor_currents_when_spinTwoForm_eq_zero`, and `Papers.arxiv_2206_00639.not_exists_null_pair_in_currentSpan_when_spinTwoForm_eq_zero` (`EssentialFierz.lean`); see [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Statement (c)): none — Sections 5 and 6 remain sound and are formalized in full in `MinoginComparison.lean` and `LounestoClassification.lean` (while Section 7 is prose Conclusions).
 
 ## Non-Vacuity Witness and Characterization
 
@@ -123,7 +115,7 @@ Downstream results not formalized (depend on refuted Statement (c)): none — Se
 - `Papers/arxiv_2206_00639/DiracClifford.lean` — Section 2(i)–(ii) and Footnotes 1–2: abstract `DiracGammaRep`, concrete `diracGammaRep` and `weylGammaRep`, general frame `frameGamma`, Derrick symmetric frame witness, `\gamma^5`, Dirac adjoint, real-valued bilinear covariants (`\Omega_1, J, S, K, \Omega_2`), and `U(1)` phase invariance.
 - `Papers/arxiv_2206_00639/DiracOuterProduct.lean` — Clifford trace orthogonality and representation-independent matrix expansion `Z = 4 \Psi \bar\Psi` (`spinorOuterProd_eq`, repairing Footnote 5).
 - `Papers/arxiv_2206_00639/DiracSpinorFierz.lean` — Quadratic outer-product identities and representation-independent Fierz identities (`\tr(S^2)`, repaired `\tr(S \times *S)`, Pauli identities, Crawford identities Eqs. (4.1)–(4.4), and `spinTwoForm_eq_zero_imp`).
-- `Papers/arxiv_2206_00639/EssentialFierz.lean` — Section 4: spinor satisfaction of all Fierz systems, boost family `(J_\xi, K_\xi)` and chiral spinor family `\Psi_\xi` with parity/time-reversal covariance, Statement (a) equivalence, Statement (b) singular limits `(b1)`/`(b2)` and spinor characterization, and formal refutation of Statement (c).
+- `Papers/arxiv_2206_00639/EssentialFierz.lean` — Section 4: spinor satisfaction of all Fierz systems, boost family `(J_\xi, K_\xi)` and chiral spinor family `\Psi_\xi` with parity/time-reversal covariance, Statement (a) equivalence, Statement (b) singular limits `(b1)`/`(b2)` and spinor characterization, and formal disproof of Statement (c).
 - `Papers/arxiv_2206_00639/LounestoClassification.lean` — Section 6: six-class Lounesto spinor classification, exhaustiveness/uniqueness, explicit `weylGammaRep` witnesses for Types (i)–(vi), 2-form duality rotations `dualityRotate` (repaired Eq. (6.3)), and chiral spinor duality lift `chiralDualitySpinor`.
 - `Papers/arxiv_2206_00639/ErrataCounterexamples.lean` — Genuine-carrier counterexamples for all amended sign and cross-reference discrepancies.
-- [Formalization Notes](#formalization-notes) — Detailed summary of the formal refutations and sign/cross-reference repairs.
+- [Formalization Notes](#formalization-notes) — Detailed summary of the formal disproofs and sign/cross-reference repairs.

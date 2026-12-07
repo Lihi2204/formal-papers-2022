@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 Defines the initial-data bound `nonZeroDataBound`, global Picard iteration sequences
 `(uSeq, wSeq, uxSeq, wxSeq)` on `ℝ × ℝ`, weighted norm algebra and `duhamelDx` estimates,
 difference bounds for `signedPow`, and geometric-series uniform convergence tools for
-Section 3 of `arXiv:2205.07198v3`, under standard Lean axioms.
+Section 3 of `arXiv:2205.07198v4`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Section 3 of `arXiv:2205.07198v3`, under standard Lean axioms.
 ## Source correspondence
 
 - Section 3 (`Proof of Theorem \ref{thm:lower-bound_non-zero}`, lines 671–958) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

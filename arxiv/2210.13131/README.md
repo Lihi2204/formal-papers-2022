@@ -1,5 +1,7 @@
 # Boundary and Interface Methods for Energy-Stable Finite Difference Discretizations of the Dynamic Beam Equation (`arXiv:2210.13131v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Gustav Eriksson, Jonatan Werpers, David Niemelä, Niklas Wik, Valter Zethrin, and Ken Mattsson**, *"Boundary and interface methods for energy stable finite difference discretizations of the dynamic beam equation"*, `arXiv:2210.13131v1` (`2022-10-24`; published in *Journal of Computational Physics*, DOI: `10.1016/j.jcp.2023.111907`).
 
 ## Scope

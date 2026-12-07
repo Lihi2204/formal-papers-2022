@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anand Rangarajan, Pan He, Jaemoon Lee,
    Tania Banerjee, Sanjay Ranka, "Expressing linear equality constraints in feedforward neural
-   networks", arXiv:2211.04395 (v1), https://arxiv.org/abs/2211.04395. Original paper copyright
+   networks", arXiv:2211.04395 (v2), https://arxiv.org/abs/2211.04395. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Generalized Sigmoids, Negative Entropy, and Bregman Divergences
 
 This module formalizes the scalar and vector generalized sigmoid calculus, Legendre-conjugate
-generalized negative entropy, and induced Bregman divergences for `arXiv:2211.04395v1`:
+generalized negative entropy, and induced Bregman divergences for `arXiv:2211.04395v2`:
 
 1. **Generalized sigmoids and antiderivative potentials**:
    `IsGeneralizedSigmoid` ($\sigma : \mathbb{R} \to \mathbb{R}$ differentiable with
@@ -64,7 +64,7 @@ generalized negative entropy, and induced Bregman divergences for `arXiv:2211.04
 
 ## Source correspondence
 
-- `arXiv:2211.04395v1`, Section 3.3:
+- `arXiv:2211.04395v2`, Section 3.3:
   - Definition 1: `IsGeneralizedSigmoid`, `sigVec`.
   - Definition 2: `IsSigmoidIntegral`, `sigmoidIntegral` (using the
     antiderivative $\phi'(u) = \sigma(u)$ rather than $\int_{-\infty}^u \sigma(t)\,dt$; see

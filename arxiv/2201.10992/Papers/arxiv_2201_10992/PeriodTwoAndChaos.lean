@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakub Bielawski, Thiparat Chotibut,
    Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras, "Unpredictable dynamics in
-   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v1),
+   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v2),
    https://arxiv.org/abs/2201.10992. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Dynamics.Interval.Sharkovskii.Coppel
 # Attracting Period-Two Orbits, Li--Yorke Chaos, and Entropy Bounds for EWA Dynamics
 
 This module formalizes the remaining main results of Section 4.5 of Bielawski, Chotibut,
-Falniowski, Misiurewicz, and Piliouras (`arXiv:2201.10992v1`) for the Experience-Weighted
+Falniowski, Misiurewicz, and Piliouras (`arXiv:2201.10992v2`) for the Experience-Weighted
 Attraction (EWA) map $f_{a,b,\sigma}$ on $[0, 1]$:
 
 1. **Attracting period-two regime**: for $\sigma \in [0, 1)$ and $b \in (\frac{1-\sigma}{2-\sigma},
@@ -52,7 +52,7 @@ Attraction (EWA) map $f_{a,b,\sigma}$ on $[0, 1]$:
 
 ## Source correspondence
 
-- `sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`):
+- `sigma-jet-arxiv.tex` (`arXiv:2201.10992v2`):
   - Theorem 4.13 (`sigma-jet-arxiv.tex:977-982`):
     `exists_threshold_attracting_period_two_ewaMap`.
   - Corollary 4.14 (`sigma-jet-arxiv.tex:984-986`):

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, "On a conjecture on shifted
-   primes with large prime factors", arXiv:2208.11316, https://arxiv.org/abs/2208.11316.
+   primes with large prime factors", arXiv:2208.11316v2, https://arxiv.org/abs/2208.11316v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,17 +70,17 @@ and the refutation of the Chen–Chen conjecture at $k = 1$.
 ## Source correspondence
 
 `main.tex`:
-- Section 2, lines 202–218 (`\label{inequality}`):
+- Section 2, lines 202–218 (Equation `(2.5)`):
   `Papers.arxiv_2208_11316.exists_quarter_le_sum_dyadicModuli_vonMangoldt_div_totient`,
   `Papers.arxiv_2208_11316.sum_vonMangoldt_div_totient_le_of_subset_dyadicModuli`,
   `Papers.arxiv_2208_11316.exists_one_fifth_le_sum_dyadicModuli_sdiff_vonMangoldt_div_totient`.
-- Section 2, lines 192–201 (`\label{eq2-3}`, `\label{eq2-4}`):
+- Section 2, lines 192–201 (Equations `(2.3)` and `(2.4)`):
   `Papers.arxiv_2208_11316.exists_pos_mul_le_goldfeldSum_rpow_half_thirtyThreeSixtyFourths`.
-- Section 2, lines 219–238 (`\label{eq2-5}`, `\label{eq2-8}`, and line 238):
+- Section 2, lines 219–238 (Equations `(2.6)`, `(2.9)`, and line 238):
   `Papers.arxiv_2208_11316.exists_goldfeldSum_rpow_self_le_half_sub`,
   `Papers.arxiv_2208_11316.exists_sum_primesLE_primeCountingMod_mul_log_le_half_sub`,
   `Papers.arxiv_2208_11316.exists_shiftedPrimeLargeFactorCount_le_inv_mul_half_sub`.
-- Section 1 (`\label{thm1}`, lines 138–140; `\label{conje1}`, lines 118–120, 137) and Section 2
+- Section 1 (Theorem 1.1, lines 138–140; Conjecture 1.1, lines 118–120, 137) and Section 2
   (line 239), in `Papers.arxiv_2208_11316`:
   `exists_mem_Ico_four_fifths_limsup_shiftedPrimeLargeFactorCount_div_primeCounting_lt_half`,
   `exists_mem_Ioo_limsup_shiftedPrimeLargeFactorCount_div_primeCounting_lt_half`,

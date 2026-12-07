@@ -42,7 +42,7 @@ optimization Lagrangians.
 ## Source correspondence
 
 Corresponds to Section II (`sec:SM`, equations `eq:y_k`–`eq:R`) and Section III (`sec:problem`,
-equations `eq:probForHi`–`eq:lagbsmse`) of `arXiv:2211.07172v1` (`JournalSC.tex`).
+equations `eq:probForHi`–`eq:lagbsmse`) of `arXiv:2211.07172v2` (`JournalSC.tex`).
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # Mesh Neural Networks for SE(3)-Equivariant Hemodynamics Estimation on the Artery Wall
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Local Gauge Transformation Direction in `appendix/proof.tex:10`
@@ -34,7 +36,7 @@
   $\mathrm{SO}(2)$-equivariant.
 - **Formal counterexample**:
   `Papers.arxiv_2212_05023.erratum_reversed_gauge_not_equivariant` in
-  `Papers/arxiv-2212.05023/Equivariance.lean` constructs an explicit single-vertex mesh `M`
+  `Papers/arxiv_2212_05023/Equivariance.lean` constructs an explicit single-vertex mesh `M`
   with unit normal `e₁ = (1, 0, 0)`, an $\mathrm{SO}(2)$-equivariant pointwise scaling operator
   `D(v) = (v₀, v₁, 2v₂)` realized as a `MeshNet`, the local-to-global rotation
   `w₀(e₃) = e₁`, the `90°` z-axis rotation `r₀`, the rotated Sentence-1 gauge `w'_rev = r₀ w₀`,
@@ -86,18 +88,23 @@ counterexample to the literal Sentence-1 direction; see `## Formalization Notes`
 
 | Module | Contents | Source sections |
 |:--- |:--- |:--- |
-| [GroupsAndFeatures.lean](Papers/arxiv_2212_05023/GroupsAndFeatures.lean) | `SO(2)`, `SO(3)`, `SE(3)`, representations, WSS equivariance, Navier–Stokes | `content/datasets.tex`, `content/method.tex`, `appendix/proof.tex` |
-| [MeshAndGauges.lean](Papers/arxiv_2212_05023/MeshAndGauges.lean) | `SurfaceMesh3D`, `ballNbr`, `latentGraph`, `MeshGauge`, `MeshTransport`, `normalRotTransport` | `content/method.tex`, `appendix/proof.tex` |
+| [GroupsAndFeatures.lean](Papers/arxiv_2212_05023/GroupsAndFeatures.lean) | `SO(2)`, `SO(3)`, `SE(3)`, representations, WSS equivariance, Navier–Stokes (`IsIncompressibleNavierStokes`, Poiseuille witness) | `content/datasets.tex`, `content/method.tex`, `appendix/proof.tex` |
+| [MeshAndGauges.lean](Papers/arxiv_2212_05023/MeshAndGauges.lean) | `SurfaceMesh3D`, `ballNbr`, `latentGraph`, `MeshGauge`, `MeshTransport`, `NonAntipodalConnected`, `normalRotTransport` | `content/method.tex`, `appendix/proof.tex` |
 | [ConvAndBaselines.lean](Papers/arxiv_2212_05023/ConvAndBaselines.lean) | `convMsg`, Definition 1 (`IsIsotropicOn`/`IsAnisotropicOn`), `IsoGCN`, `AttGCN`, `PointNet++`, `GEMKernel`, `gemConvMsg` | `content/method.tex` (`sec:method`, `subsec:baselines`) |
 | [PoolingAndNet.lean](Papers/arxiv_2212_05023/PoolingAndNet.lean) | `normReLU`, `scalarBatchNorm`, `ClusterPartition`, `nearestCoarsePartition`, `poolSignal`, `unpoolSignal`, `MeshNet`, gauge equivariance & rotated-gauge `SE(3)` invariance | `content/method.tex` (`sec:architecture`, `subsec:pooling`), `appendix/proof.tex` |
-| [Equivariance.lean](Papers/arxiv_2212_05023/Equivariance.lean) | Outer-product features `featMatSum`/`featMatAvg`, 27D-to-21D compression, `proposition_se3_equivariance_rotatedGauge`, `remark_gauge_independence`, `corollary_gemGCN_se3_equivariant`, metrics (`nmae`, `approxError`, `maxError`, `meanError`), `tetraMesh` witness, formalization note counterexample | `content/method.tex` (`subsec:features`, `subsec:output`, `prop:equivariance`, Quantitative evaluation), `appendix/proof.tex` |
-| [../arxiv-2212.05023.lean](Papers/arxiv_2212_05023/) | Root export umbrella importing all five modules | — |
+| [Equivariance.lean](Papers/arxiv_2212_05023/Equivariance.lean) | Outer-product features `featMatSum`/`featMatAvg`, 27D-to-21D compression, intrinsic `surfaceGeodesicDist`, `proposition_se3_equivariance_rotatedGauge`, `remark_gauge_independence`, `corollary_gemGCN_se3_equivariant`, metrics (`nmae`, `approxError`, `maxError`, `meanError`), `tetraMesh` & `cylinderMesh` witnesses, formalization note counterexample | `content/method.tex` (`subsec:features`, `subsec:output`, `prop:equivariance`, Quantitative evaluation), `appendix/proof.tex` |
 
 ## Key Formalized Results
 
-- **Wall shear stress equivariance**: `wallShearStress_orthogonal` and
+- **Incompressible Navier–Stokes & wall shear stress equivariance**: `IsIncompressibleNavierStokes`
+  imposes the no-slip condition strictly on the rigid arterial wall `Γ_wall ⊆ frontier Ω`
+  (leaving inflow/outflow segments free, witnessed by nontrivial 3D Poiseuille pipe flow in
+  `poiseuille_isIncompressibleNavierStokes`), while `wallShearStress_orthogonal` and
   `wallShearStress_se3_equivariant` prove that `τ(x) = μ (J_u(x) n(x))|_{⊥ n(x)}` is
   tangential and transforms `SE(3)`-equivariantly under rigid motions (`GroupsAndFeatures.lean`).
+- **Chain-connected Householder parallel transport**: `normalRotTransport` constructs concrete
+  `MeshTransport V NonAntipodalConnected` via Householder reflection chains, accommodating
+  cylindrical meshes with diametrically opposite vertex normals (`MeshAndGauges.lean`).
 - **Anisotropy & baseline characterizations**: `not_convLayerIsAnisotropic_iso`,
   `attConvMsg_anisotropic_of_diff`, `pointNetPPMessage_translation`, and
   `pointNetPP_not_rotation_invariant` establish the isotropic/anisotropic separation and
@@ -111,9 +118,12 @@ counterexample to the literal Sentence-1 direction; see `## Formalization Notes`
   `proposition_se3_equivariance_rotatedGauge`, `remark_gauge_independence`,
   `meshNet_se3_equivariance_arbitraryGauge`, `corollary_gemGCN_se3_equivariant`,
   `corollary_gemGCN_avg_se3_equivariant`, and `corollary_gemGCN_extended_se3_equivariant`
-  prove Proposition 2, Remark 1, and Corollary 1 of `appendix/proof.tex` and Proposition 1 (`prop:equivariance`)
-  for arbitrary independent mesh gauges (`Equivariance.lean`).
+  (using intrinsic polyhedral geodesic distance `surfaceGeodesicDist` proved `SE(3)`-invariant
+  in `surfaceGeodesicDist_se3`) prove Proposition 2, Remark 1, and Corollary 1 of
+  `appendix/proof.tex` and Proposition 1 (`prop:equivariance`) for arbitrary independent mesh
+  gauges (`Equivariance.lean`).
 - **Metric invariance & non-vacuity**: `approxError_se3`, `meanError_se3`, `maxError_se3`, and
-  `nmae_se3` prove `SE(3)` invariance of all evaluation metrics, and `tetraMesh_equivariance_witness`
-  verifies all end-to-end equivariance hypotheses jointly on a non-degenerate regular tetrahedron
-  mesh (`Equivariance.lean`).
+  `nmae_se3` prove `SE(3)` invariance of all evaluation metrics; `tetraMesh_equivariance_witness`
+  verifies all multi-scale U-Net equivariance hypotheses jointly on a regular tetrahedron mesh,
+  and `cylinderMesh_extended_equivariance_witness` verifies extended-feature equivariance on a
+  symmetric cylindrical mesh with antipodal normals (`Equivariance.lean`).

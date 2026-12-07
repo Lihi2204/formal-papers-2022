@@ -13,22 +13,23 @@ public import Papers.arxiv_2205_05864.Linear2D
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
-# Section 2 (Local Truncation Error): 2D Linear Schemes `\eqref{2Deqn4}` and `\eqref{Local_err}`
+# Section 2 (Local Truncation Error): 2D Linear Schemes Eqs. (2.3) and (2.5)
 
 Formalizes the local truncation error analysis of Section 2 (`arXiv:2205.05864v1`) under standard
-Lean axioms: the truncation error expansion `\eqref{2Deqn4}`, fourth-order convergence rate
-`O(τ^2 + h_x^4 + h_y^4)` when `r_x = r_y = 1/6` (`\eqref{Local_erra}`), second-order rate
-`O(τ^2 + h_x^2 + h_y^2)` for bounded mesh ratios (`\eqref{Local_errd}`), constant-convection
-specializations for `\eqref{2Deqn7a}`, and Note 2 (`erratum2_counterexample`, line 229).
+Lean axioms: the truncation error expansion Eq. (2.3), fourth-order convergence rate
+`O(τ^2 + h_x^4 + h_y^4)` when `r_x = r_y = 1/6` (Eq. (2.5a)), second-order rate
+`O(τ^2 + h_x^2 + h_y^2)` for bounded mesh ratios (Eq. (2.5b)), constant-convection
+specializations for Eq. (2.8a), and Note 2 (`erratum2_counterexample`, line 229).
 
 ## Source correspondence
 
-* `Optimal_convergence_rate_high_dimension.tex`, Section 2 (lines 221--260 and `\eqref{2Deqn4}`,
-  `\eqref{Local_err}`), `arXiv:2205.05864v1`.
+* `Optimal_convergence_rate_high_dimension.tex`, Section 2 (lines 221--260 and Eq. (2.3),
+  Eq. (2.5)), `arXiv:2205.05864v1`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2205_05864/README.md` (`## Formalization Notes`, Note 2, line 229).
+See `README.md` (`## Formalization Notes`, Note 2 at line 229, source smoothness, and bounded
+step-ratios).
 -/
 
 public section
@@ -39,7 +40,7 @@ open Set
 
 /-! ### Local Truncation Error Definitions and Private Helpers -/
 
-/-- Local truncation error of `\eqref{2Deqn1a}` on $U_{ij}^k = u(\mathbf{x}_{ij}, t_k)$. -/
+/-- Local truncation error of Eq. (2.4a) on $U_{ij}^k = u(\mathbf{x}_{ij}, t_k)$. -/
 noncomputable def localTruncErr2D (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × ℝ) → ℝ)
     (f u : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
   δtFwd (tauStep T n) (sampleGrid2D L₁ R₁ L₂ R₂ T m₁ m₂ n u) k ij -
@@ -53,7 +54,7 @@ theorem localTruncErr2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (c d : (ℝ × ℝ
         correctedScheme2D L₁ R₁ L₂ R₂ T a b c d f m₁ m₂ n k
           (sampleGrid2D L₁ R₁ L₂ R₂ T m₁ m₂ n u k) ij := by rfl
 
-/-- Local truncation error of the constant-convection scheme `\eqref{2Deqn7a}`. -/
+/-- Local truncation error of the constant-convection scheme Eq. (2.8a). -/
 noncomputable def constLocalTruncErr2D (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ)
     (f u : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
   δtFwd (tauStep T n) (sampleGrid2D L₁ R₁ L₂ R₂ T m₁ m₂ n u) k ij -
@@ -196,9 +197,9 @@ private lemma sampleGrid2D_1d_bounds {L₁ R₁ L₂ R₂ T : ℝ} {u : (ℝ × 
     hdx12.trans (mul_le_mul_of_nonneg_right (hM_nn _ (by simp)) (by positivity)),
     hdy12.trans (mul_le_mul_of_nonneg_right (hM_nn _ (by simp)) (by positivity))⟩
 
-/-! ### Truncation Error Expansion `\eqref{2Deqn4}`, Orders `\eqref{Local_err}`, and Erratum 2 -/
+/-! ### Truncation Error Expansion Eq. (2.3), Orders Eq. (2.5), and Erratum 2 -/
 
-/-- Local truncation error expansion `\eqref{2Deqn4}` for `\eqref{2Deqn1a}`. -/
+/-- Local truncation error expansion Eq. (2.3) for Eq. (2.4a). -/
 theorem localTruncErr2D_expansion {L₁ R₁ L₂ R₂ T a b : ℝ} {c d : (ℝ × ℝ) → ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (hu : MemC664 L₁ R₁ L₂ R₂ T u)
@@ -433,7 +434,7 @@ theorem localTruncErr2D_expansion {L₁ R₁ L₂ R₂ T a b : ℝ} {c d : (ℝ 
   have hs5 := mul_le_mul_of_nonneg_right h_bb (pow_nonneg hhy.le 4)
   dsimp only; rw [hid]; linarith only [htri, hrem, hs1, hs2, hs3, hs4, hs5]
 
-/-- Fourth-order local truncation error `\eqref{Local_erra}` when $r_x = r_y = 1/6$. -/
+/-- Fourth-order local truncation error Eq. (2.5a) when $r_x = r_y = 1/6$. -/
 theorem localTruncErr2D_order4 {L₁ R₁ L₂ R₂ T a b : ℝ} {c d : (ℝ × ℝ) → ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (hu : MemC664 L₁ R₁ L₂ R₂ T u)
@@ -462,7 +463,7 @@ theorem localTruncErr2D_order4 {L₁ R₁ L₂ R₂ T a b : ℝ} {c d : (ℝ × 
     linarith only [h1, h2, p1, p2]
   exact (h.trans (mul_le_mul_of_nonneg_left h3 hC0)).trans_eq (by ring)
 
-/-- Second-order local truncation error `\eqref{Local_errd}` for $r_x, r_y \le R_{\max}$. -/
+/-- Second-order local truncation error Eq. (2.5b) for $r_x, r_y \le R_{\max}$. -/
 theorem localTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b Rmax : ℝ} {c d : (ℝ × ℝ) → ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (ha : 0 < a) (hb : 0 < b) (hu : MemC664 L₁ R₁ L₂ R₂ T u)
@@ -557,7 +558,7 @@ theorem localTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b Rmax : ℝ} {c d : (�
       C * (τ ^ 2 + hx ^ 2 + hy ^ 2) := by dsimp only [C]; ring
   linarith only [htri, h, hC0p, h1, h2, h3, h4, hlead_le, hfin]
 
-/-- Fourth-order local truncation error for `\eqref{2Deqn7a}`. -/
+/-- Fourth-order local truncation error for Eq. (2.8a). -/
 theorem constLocalTruncErr2D_order4 {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (hu : MemC664 L₁ R₁ L₂ R₂ T u) (hf : MemSmooth2D L₁ R₁ L₂ R₂ T 2 2 1 f)
@@ -577,7 +578,7 @@ theorem constLocalTruncErr2D_order4 {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ}
       (omega2D_subset_barOmega2D m₁ m₂ hij)]
     exact hexp m₁ m₂ n hm₁ hm₂ hn hrx hry k hk ij hij⟩
 
-/-- Second-order local truncation error for `\eqref{2Deqn7a}`. -/
+/-- Second-order local truncation error for Eq. (2.8a). -/
 theorem constLocalTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b c₀ d₀ Rmax : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (ha : 0 < a) (hb : 0 < b) (hu : MemC664 L₁ R₁ L₂ R₂ T u)
@@ -604,7 +605,7 @@ private lemma dw01 {g : ℝ → ℝ} {v x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (h
 
 /-- Counterexample witnessing Erratum 2 (`Optimal_convergence_rate_high_dimension.tex`, line 229):
 on $(0, 1)^2 \times (0, 1]$ with $a = b = 1$, $c = 0$, $d = 1$, $f(x, y, t) = -2y - x^2$, and
-exact polynomial solution $u(x, y, t) = x^2 y$, the repaired `\eqref{2Deqn1a}` has zero local
+exact polynomial solution $u(x, y, t) = x^2 y$, the repaired Eq. (2.4a) has zero local
 truncation error everywhere, whereas the verbatim line 229 formula gives $2 \tau (1 - \tau)$. -/
 theorem erratum2_counterexample :
     let u : (ℝ × ℝ) → ℝ → ℝ := fun xy _ ↦ xy.1 ^ 2 * xy.2

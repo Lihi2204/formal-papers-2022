@@ -23,9 +23,9 @@ sources:
     url: "https://arxiv.org/abs/2203.15146"
     source_category: "arxiv"
     arxiv: "2203.15146"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-03-28"
-    updated_date: "2022-03-28"
+    updated_date: "2022-10-21"
 
 classification:
   arxiv:

@@ -18,9 +18,9 @@ public import Papers.arxiv_2205_07572.QuadtreeMesh
 # Berger–Colella Conservative Fix and Global AMR Mass Conservation (Section 3.2)
 
 Formalization of the Berger–Colella conservative fix and global composite-mesh discrete mass
-conservation (with and without 2:1 temporal subcycling) from Section 3.2 (`\label{sec:3}`,
+conservation (with and without 2:1 temporal subcycling) from Section 3.2 (Section 3,
 `constantstateAMR`) of Donna Calhoun, Erik Chudzik, and Christiane Helzel, "The Cartesian Grid
-Active Flux Method with Adaptive Mesh Refinement" (`arXiv:2205.07572`, CC BY 4.0). Re-exports
+Active Flux Method with Adaptive Mesh Refinement" (`arXiv:2205.07572v2`, CC BY 4.0). Re-exports
 `Papers.arxiv_2205_07572.QuadtreeMesh` via `public import`.
 
 ## Main declarations
@@ -45,7 +45,7 @@ Active Flux Method with Adaptive Mesh Refinement" (`arXiv:2205.07572`, CC BY 4.0
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
@@ -61,7 +61,7 @@ noncomputable def conservativeFixFlux (f₀ f₁ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (f₀ + f₁)
 
 theorem conservativeFixFlux_def (f₀ f₁ : ℝ) :
-    conservativeFixFlux f₀ f₁ = (1 / 2 : ℝ) * (f₀ + f₁) := rfl
+    conservativeFixFlux f₀ f₁ = (1 / 2 : ℝ) * (f₀ + f₁) := by rfl
 
 /-- Berger–Colella conservative fix flux at a coarse-fine interface under 2:1 temporal
 subcycling: space-time average of the fine-cell fluxes `(f₀₀, f₁₀)` on the first half-step and
@@ -71,7 +71,7 @@ noncomputable def conservativeFixFluxSubcycled (f₀₀ f₁₀ f₀₁ f₁₁ 
 
 theorem conservativeFixFluxSubcycled_def (f₀₀ f₁₀ f₀₁ f₁₁ : ℝ) :
     conservativeFixFluxSubcycled f₀₀ f₁₀ f₀₁ f₁₁ =
-      (1 / 2 : ℝ) * (conservativeFixFlux f₀₀ f₁₀ + conservativeFixFlux f₀₁ f₁₁) := rfl
+      (1 / 2 : ℝ) * (conservativeFixFlux f₀₀ f₁₀ + conservativeFixFlux f₀₁ f₁₁) := by rfl
 
 theorem conservativeFixFluxSubcycled_eq (f₀₀ f₁₀ f₀₁ f₁₁ : ℝ) :
     conservativeFixFluxSubcycled f₀₀ f₁₀ f₀₁ f₁₁ =
@@ -89,7 +89,7 @@ noncomputable def subcycleCellUpdate :
 
 theorem subcycleCellUpdate_one (dtq dxq dyq Q₀ : ℝ) (fL fR gB gT : ℕ → ℝ) :
     subcycleCellUpdate 1 dtq dxq dyq Q₀ fL fR gB gT =
-      Q₀ - (dtq / dxq) * (fR 0 - fL 0) - (dtq / dyq) * (gT 0 - gB 0) := rfl
+      Q₀ - (dtq / dxq) * (fR 0 - fL 0) - (dtq / dyq) * (gT 0 - gB 0) := by rfl
 
 theorem subcycleCellUpdate_eq_fvUpdate2D (dtq dxq dyq Q₀ : ℝ) (fL fR gB gT : ℝ) :
     subcycleCellUpdate 1 dtq dxq dyq Q₀ (fun _ ↦ fL) (fun _ ↦ fR) (fun _ ↦ gB) (fun _ ↦ gT) =
@@ -158,19 +158,20 @@ theorem constantstateAMR_constant_state_preserved (dt dx dy q₀ fx gy : ℝ) :
     simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
 
 /-- Left outer boundary predicate for a quadrant `q` relative to a root domain quadrant `root`. -/
-def isLeftBoundary (root q : Quadrant) : Prop := q.ix = root.ix * (2 : ℤ) ^ (q.level - root.level)
+@[expose] def isLeftBoundary (root q : Quadrant) : Prop :=
+  q.ix = root.ix * (2 : ℤ) ^ (q.level - root.level)
 
 /-- Right outer boundary predicate for a quadrant `q` relative to a root domain quadrant `root`. -/
-def isRightBoundary (root q : Quadrant) : Prop :=
+@[expose] def isRightBoundary (root q : Quadrant) : Prop :=
   q.ix + 1 = (root.ix + 1) * (2 : ℤ) ^ (q.level - root.level)
 
 /-- Bottom outer boundary predicate for a quadrant `q` relative to a root domain quadrant `root`.
 -/
-def isBottomBoundary (root q : Quadrant) : Prop :=
+@[expose] def isBottomBoundary (root q : Quadrant) : Prop :=
   q.iy = root.iy * (2 : ℤ) ^ (q.level - root.level)
 
 /-- Top outer boundary predicate for a quadrant `q` relative to a root domain quadrant `root`. -/
-def isTopBoundary (root q : Quadrant) : Prop :=
+@[expose] def isTopBoundary (root q : Quadrant) : Prop :=
   q.iy + 1 = (root.iy + 1) * (2 : ℤ) ^ (q.level - root.level)
 
 instance (root q : Quadrant) : Decidable (isLeftBoundary root q) :=
@@ -183,7 +184,7 @@ instance (root q : Quadrant) : Decidable (isTopBoundary root q) :=
   inferInstanceAs (Decidable (_ = _))
 
 /-- Vertical-face flux consistency and Berger–Colella conservative fix matching on `cells`. -/
-def IsVerticalConservativeFlux (cells : Finset Quadrant) (fL fR : Quadrant → ℝ) : Prop :=
+@[expose] def IsVerticalConservativeFlux (cells : Finset Quadrant) (fL fR : Quadrant → ℝ) : Prop :=
   (∀ q ∈ cells, ⟨q.level, q.ix + 1, q.iy⟩ ∈ cells → fR q = fL ⟨q.level, q.ix + 1, q.iy⟩) ∧
   (∀ q ∈ cells,
     ⟨q.level + 1, 2 * (q.ix + 1), 2 * q.iy⟩ ∈ cells →
@@ -199,7 +200,8 @@ def IsVerticalConservativeFlux (cells : Finset Quadrant) (fL fR : Quadrant → �
       (fR ⟨q.level + 1, 2 * q.ix - 1, 2 * q.iy + 1⟩))
 
 /-- Horizontal-face flux consistency and Berger–Colella conservative fix matching on `cells`. -/
-def IsHorizontalConservativeFlux (cells : Finset Quadrant) (gB gT : Quadrant → ℝ) : Prop :=
+@[expose] def IsHorizontalConservativeFlux (cells : Finset Quadrant)
+    (gB gT : Quadrant → ℝ) : Prop :=
   (∀ q ∈ cells, ⟨q.level, q.ix, q.iy + 1⟩ ∈ cells → gT q = gB ⟨q.level, q.ix, q.iy + 1⟩) ∧
   (∀ q ∈ cells,
     ⟨q.level + 1, 2 * q.ix, 2 * (q.iy + 1)⟩ ∈ cells →
@@ -215,11 +217,12 @@ def IsHorizontalConservativeFlux (cells : Finset Quadrant) (gB gT : Quadrant →
       (gT ⟨q.level + 1, 2 * q.ix + 1, 2 * q.iy - 1⟩))
 
 /-- Full 2D Berger–Colella interface flux matching on a composite AMR mesh `cells`. -/
-def IsConservativeFixFluxes (cells : Finset Quadrant) (fL fR gB gT : Quadrant → ℝ) : Prop :=
+@[expose] def IsConservativeFixFluxes (cells : Finset Quadrant)
+    (fL fR gB gT : Quadrant → ℝ) : Prop :=
   IsVerticalConservativeFlux cells fL fR ∧ IsHorizontalConservativeFlux cells gB gT
 
 /-- Net outward boundary flux over the perimeter of `root` on scale `L`. -/
-noncomputable def amrOuterBoundaryFlux (L : ℝ) (root : Quadrant) (cells : Finset Quadrant)
+@[expose] noncomputable def amrOuterBoundaryFlux (L : ℝ) (root : Quadrant) (cells : Finset Quadrant)
     (fL fR gB gT : Quadrant → ℝ) : ℝ :=
   (∑ q ∈ cells with isRightBoundary root q, quadrantWidth L q * fR q) -
     (∑ q ∈ cells with isLeftBoundary root q, quadrantWidth L q * fL q) +
@@ -1337,17 +1340,24 @@ theorem twoLevelBalancedMesh_conservation_witness :
       ∑ q ∈ twoLevelBalancedMesh, quadrantArea 1 q * Q q := by
   intro Q fL fR gB gT
   have hflux : IsConservativeFixFluxes twoLevelBalancedMesh fL fR gB gT := by
-    refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩ <;> intro q hq
-    · intro hR; fin_cases hq <;> simp [twoLevelBalancedMesh_def] at hR <;>
+    refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩ <;> intro q hq <;>
+      simp only [twoLevelBalancedMesh_def, Finset.mem_insert, Finset.mem_singleton] at hq
+    · intro hR; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simp [twoLevelBalancedMesh_def] at hR <;>
         simp [fL, fR, isLeftBoundary, isRightBoundary]
-    · intro h0 h1; fin_cases hq <;> simp [twoLevelBalancedMesh_def] at h0 h1
+    · intro h0 h1; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simp [twoLevelBalancedMesh_def] at h0 h1
       simp [fL, fR, isLeftBoundary, isRightBoundary, conservativeFixFlux]
-    · intro h0 h1; fin_cases hq <;> simp [twoLevelBalancedMesh_def] at h0 h1
-    · intro hT; fin_cases hq <;> simp [twoLevelBalancedMesh_def] at hT <;>
+    · intro h0 h1; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simp [twoLevelBalancedMesh_def] at h0 h1
+    · intro hT; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simp [twoLevelBalancedMesh_def] at hT <;>
         simp [gB, gT, isBottomBoundary, isTopBoundary]
-    · intro h0 h1; fin_cases hq <;> simp [twoLevelBalancedMesh_def] at h0 h1
+    · intro h0 h1; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simp [twoLevelBalancedMesh_def] at h0 h1
       simp [gB, gT, isBottomBoundary, isTopBoundary, conservativeFixFlux]
-    · intro h0 h1; fin_cases hq <;> simp [twoLevelBalancedMesh_def] at h0 h1
+    · intro h0 h1; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simp [twoLevelBalancedMesh_def] at h0 h1
   have hmass := amr_conservative_fix_total_mass (L := 1) (dt := 1 / 4) one_pos
     (twoLevelBalancedMesh_partition one_pos) twoLevelBalancedMesh_wellBalanced Q hflux
   have hbdry : amrOuterBoundaryFlux 1 ⟨0, 0, 0⟩ twoLevelBalancedMesh fL fR gB gT = 0 := by

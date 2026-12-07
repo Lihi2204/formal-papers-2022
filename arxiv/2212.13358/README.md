@@ -1,15 +1,17 @@
-# On Radicals of Novikov Algebras (`arXiv:2212.13358v1`)
+# On Radicals of Novikov Algebras (`arXiv:2212.13358v2`)
 
-Lean 4 formalization of A. S. Panasenko, *"On radicals of Novikov algebras"*, `arXiv:2212.13358v1`
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of A. S. Panasenko, *"On radicals of Novikov algebras"*, `arXiv:2212.13358v2`
 (*Communications in Algebra*, Vol. 52, Issue 1, 2024, 140–147).
 
 ## Formalization Notes
 
-All core lemmas, propositions, theorems, corollaries, and examples of A. S. Panasenko, *"On radicals of Novikov algebras"* (`arXiv:2212.13358v1`), are formalized faithfully under the paper's standing assumptions. One secondary classification claim cited inside Section 4 requires a formalization note and counterexample:
+All core lemmas, propositions, theorems, corollaries, and examples of A. S. Panasenko, *"On radicals of Novikov algebras"* (`arXiv:2212.13358v2`), are formalized faithfully under the paper's standing assumptions. One secondary classification claim cited inside Section 4 requires a formalization note and counterexample:
 
 ### 1. Univariate `A_{p^n}(a, b)` Classification Claim in Odd Prime Characteristic
 
-- **Compiled location**: `main.tex`, Section 4 (*Quasiregular radical*), lines 296 and 304 (`arXiv:2212.13358v1`).
+- **Compiled location**: `main.tex`, Section 4 (*Quasiregular radical*), lines 296 and 304 (`arXiv:2212.13358v2`).
 - **Original text**:
   - Line 296 states: *"In \cite{Xu} it is proved that over an algebraically closed field of characteristic $p>2$ every simple Novikov algebra is isomorphic to some $A_{p^n}(a,b)$."*
   - Line 304 (inside the proof of **Theorem 4**) states: *"If $F$ is an algebraically closed field of characteristic $p>2$, then $A\simeq A_{p^n}(a,b)$ for some $n\in\mathbb{N}$, $a, b\in A$."*
@@ -27,7 +29,7 @@ All core lemmas, propositions, theorems, corollaries, and examples of A. S. Pana
 - **Title**: *On radicals of Novikov algebras*
 - **Author(s)**: A. S. Panasenko
 - **Copyright**: Copyright © 2023 Panasenko A.S (`\copyright \ 2023 Panasenko A.S`)
-- **Source**: https://arxiv.org/abs/2212.13358 (`arXiv:2212.13358v1`); DOI: https://doi.org/10.1080/00927872.2023.2235420; *Communications in Algebra*, Vol. 52, Issue 1, 2024, 140–147
+- **Source**: https://arxiv.org/abs/2212.13358 (`arXiv:2212.13358v2`); DOI: https://doi.org/10.1080/00927872.2023.2235420; *Communications in Algebra*, Vol. 52, Issue 1, 2024, 140–147
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -36,7 +38,7 @@ All core lemmas, propositions, theorems, corollaries, and examples of A. S. Pana
 
 All definitions, intermediate propositions, lemmas, theorems, corollaries, examples, and supporting background theories—including the cited theorems of Zel'manov (1987), Shestakov–Zhang (2020), Panasenko (2022), Kurosh–Amitsur, and Zhevlakov et al. (Theorem 8.3)—are **fully formalized under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **no** extra axioms or custom pillar postulates.
 
-Every result of Sections 1–4 in `main.tex` (`arXiv:2212.13358v1`) is verified under the paper's standing assumption $\mathrm{char}\,F \neq 2$ where used (with characteristic-free statements where the hypotheses allow). As documented in `## Formalization Notes`, the secondary classification statement in Section 4 (`main.tex:296, 304`) claiming that every simple finite-dimensional Novikov algebra over an algebraically closed field of odd characteristic $p > 2$ is isomorphic to $A_{p^n}(a, b)$ does not hold as stated, as witnessed by our 9-dimensional simple Gel'fand–Dorfman counterexample over $\overline{\mathbb{F}_3}$; Theorem 4 itself remains true and is proved directly via the Fitting decomposition on right-multiplication operators without invoking that isomorphism reduction.
+Every result of Sections 1–4 in `main.tex` (`arXiv:2212.13358v2`) is verified under the paper's standing assumption $\mathrm{char}\,F \neq 2$ where used (with characteristic-free statements where the hypotheses allow). As documented in `## Formalization Notes`, the secondary classification statement in Section 4 (`main.tex:296, 304`) claiming that every simple finite-dimensional Novikov algebra over an algebraically closed field of odd characteristic $p > 2$ is isomorphic to $A_{p^n}(a, b)$ does not hold as stated, as witnessed by our 9-dimensional simple Gel'fand–Dorfman counterexample over $\overline{\mathbb{F}_3}$; Theorem 4 itself remains true and is proved directly via the Fitting decomposition on right-multiplication operators without invoking that isomorphism reduction.
 
 ## Module Architecture
 

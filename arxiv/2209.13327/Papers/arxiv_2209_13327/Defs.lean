@@ -53,7 +53,7 @@ Corresponds to `sy1019.tex` (`arXiv:2209.13327`):
 
 ## Formalization notes
 
-In `sy1019.tex` (`arXiv:2209.13327v1`, lines 182–188, 226–254,
+In `sy1019.tex` (`arXiv:2209.13327v4`, lines 182–188, 226–254,
 584–590), solutions are required to be continuous up to `t = 0` on `\bar{Ω}_T` while satisfying
 the boundary condition `B_k u_k = g_k` on `\partial Ω × [0, T]` (so `B_k φ_k = g_k(\cdot, 0)` on
 `\partial Ω` is necessary); `IsBoundaryCompatible` captures this compatibility predicate, and

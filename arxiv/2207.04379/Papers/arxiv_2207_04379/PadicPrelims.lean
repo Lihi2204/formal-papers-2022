@@ -59,7 +59,7 @@ This module formalizes §2.1 and §2.2 of `arXiv:2207.04379v1`:
     `eq_zpow_valuation_mul_tsum_canonicalDigit`, `IsBigO`, `IsLittleO`, `isBigO_comm`,
     `isBigO_one_sub_p_add_sq`, `isLittleO_one_sub_p_add_sq_sub_one`,
     `isLittleO_one_sub_p_add_sq_sub_one_add_p`.
-  - §2.2, `\label{SL}` and Lemma 1 (`\label{lemmax2=a}`, lines 186–206):
+  - §2.2, eq. (2.1) and Lemma 1 (lines 186–206):
     `legendreSym_canonicalDigit_zero_eq_one_or_neg_one`, `exists_sq_eq_iff`,
     `exists_sq_eq_iff_legendreSym`, `exists_sq_eq_two_iff`, `natCard_sq_eq`.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ This module formalizes the core definitions and lattice/order theory of Section 
 and Zeuner, *Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure
 theory*, defining pre-measure spaces with either `(PMS_2^*)` or `(PMS_2)`, the induced index order
 `indexLE`, lattice laws, non-absorption, and the repaired order characterization + disproofs for
-`cor: premeasure1(ii)`.
+Corollary 6.4(ii).
 
 ## Main declarations
 
@@ -54,26 +54,27 @@ theory*, defining pre-measure spaces with either `(PMS_2^*)` or `(PMS_2)`, the i
 
 ## Source correspondence
 
-`main.tex` (Section 6, lines 2397–2619):
-- `\label{def: premeasurespace}` (lines 2527–2572): `iterBinOp`, `PreMeasureSpaceStar`,
-  `PreMeasureSpace`, `oneComplFamily`, `PreMeasureSpace.toStar`,
+`PetrakisZeuner.tex` (Section 6, lines 1860–2017):
+- Definition 6.2 (lines 1945–1980) and Remark 6.3 (lines 1982–1986): `iterBinOp`,
+  `PreMeasureSpaceStar`, `PreMeasureSpace`, `oneComplFamily`, `PreMeasureSpace.toStar`,
   `PreMeasureSpaceStar.indexLE`.
-- `\label{cor: premeasure1}` (lines 2583–2619): `(i)` congruence and distributive lattice
-  laws (`orOp_*`, `andOp_*`, `diffOp_congr`, `not_preMeasure_absorption`); `(ii)` disproofs
+- Corollary 6.4 (lines 1991–2017): `(i)` congruence and distributive lattice laws (`orOp_*`,
+  `andOp_*`, `diffOp_congr`, `not_preMeasure_absorption`); `(ii)` (lines 1997–1998) disproofs
   `not_indexLE_imp_complSubsetLE` and `not_complSubsetLE_imp_indexLE`, plus repaired
   characterizations `indexLE_iff_pos_le_and_neg_le_dom`,
   `indexLE_iff_complSubset_le_of_dom_equiv`, `indexLE_iff_complSubset_le_of_isTotal`.
 
 ## Formalization Notes
 
-In `cor: premeasure1(ii)`, the bidirectional claim `i ≤ j ↔ λ₀(i) ⊆ λ₀(j)` is false in both
-directions for general partial complemented subsets: `i ∧ j = i` is equivalent to
-`λ₀¹(i) ⊆ λ₀¹(j)` and `λ₀⁰(i) ⊆ dom(λ₀(j))` (`indexLE_iff_pos_le_and_neg_le_dom`), which agrees
-with `λ₀(i) ⊆ λ₀(j)` when `dom(λ₀(i))` and `dom(λ₀(j))` are equivalent (in particular when
-both are total). Both directions are refuted on a 4-element `Fin 2` pre-measure space.
+In Corollary 6.4(ii) (`PetrakisZeuner.tex:1997-1998`), the bidirectional claim
+`i ≤ j ↔ λ₀(i) ⊆ λ₀(j)` is false in both directions for general partial complemented subsets:
+`i ∧ j = i` is equivalent to `λ₀¹(i) ⊆ λ₀¹(j)` and `λ₀⁰(i) ⊆ dom(λ₀(j))`
+(`indexLE_iff_pos_le_and_neg_le_dom`), which agrees with `λ₀(i) ⊆ λ₀(j)` when `dom(λ₀(i))` and
+`dom(λ₀(j))` are equivalent (in particular when both are total). Both directions are refuted on
+a 4-element `Fin 2` pre-measure space.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -84,7 +85,7 @@ universe uᵢ u v v₁ v₂
 /-! ### 1. Iterated Binary Operations and Pre-Measure Spaces -/
 
 /-- Iterate a binary operation `op` over the 0-indexed prefix `0, ..., m` of `f`. -/
-def iterBinOp {α : Type*} (op : α → α → α) (f : ℕ → α) : ℕ → α
+@[expose] def iterBinOp {α : Type*} (op : α → α → α) (f : ℕ → α) : ℕ → α
   | 0 => f 0
   | n + 1 => op (iterBinOp op f n) (f (n + 1))
 
@@ -144,7 +145,7 @@ section Helpers
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
 /-- The complemented subset `λ₀(i)` associated to `i : I` in `M`. -/
-def complSubset (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (i : I) :
+@[expose] def complSubset (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (i : I) :
     ComplementedSubset.{u, v} X :=
   M.family.complSubset i
 
@@ -191,7 +192,7 @@ lemma complSubset_diffOp (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (i j : I) :
   ComplementedSubset.equiv_symm (M.pms1_diff i j)
 
 /-- The index preorder `i ≤ j` defined by `M.andOp i j ≈ i`. -/
-def indexLE (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (i j : I) : Prop :=
+@[expose] def indexLE (M : PreMeasureSpaceStar.{uᵢ, u, v} X I) (i j : I) : Prop :=
   M.andOp i j ≈ i
 
 /-- Definitional unfolding of `PreMeasureSpaceStar.indexLE`. -/
@@ -203,6 +204,7 @@ end Helpers
 end PreMeasureSpaceStar
 
 /-- Wrap a single complemented subset `B` of `X` as a `PUnit`-indexed `ComplementedFamily`. -/
+@[expose]
 def oneComplFamily {X : Type u} [Setoid X] [Inequality X] (B : ComplementedSubset.{u, v} X) :
     @ComplementedFamily.{0, u, v} PUnit X (eqSetoid PUnit) _ _ :=
   @ComplementedFamily.mk PUnit X (eqSetoid PUnit) _ _
@@ -286,7 +288,7 @@ section ToStar
 variable {X : Type u} {I : Type uᵢ} [Setoid X] [Inequality X] [Setoid I] [Nonempty X]
 
 /-- Forget `(PMS_2)` to `(PMS_2^*)`, viewing any `PreMeasureSpace` as a `PreMeasureSpaceStar`. -/
-def toStar (M : PreMeasureSpace.{uᵢ, u, v} X I) : PreMeasureSpaceStar.{uᵢ, u, v} X I where
+@[expose] def toStar (M : PreMeasureSpace.{uᵢ, u, v} X I) : PreMeasureSpaceStar.{uᵢ, u, v} X I where
   family := M.family
   isSet := M.isSet
   orOp := M.orOp
@@ -332,7 +334,7 @@ end ToStar
 
 end PreMeasureSpace
 
-/-! ### 2. Distributive Lattice Properties, Order Characterization, and Erratum -/
+/-! ### 2. Distributive Lattice Properties, Order Characterization, and Source Discrepancies -/
 
 private lemma subsetLE_iff_inSub {X : Type u} [Setoid X]
     {S₁ : BishopSubset.{u, v₁} X} {S₂ : BishopSubset.{u, v₂} X} :
@@ -538,7 +540,7 @@ theorem indexLE_iff_pos_le_and_neg_le_dom (i j : I) :
       · exact Or.inl (Or.inr ⟨hx, hb_pos⟩)
       · exact Or.inr ⟨hx, hb_neg⟩
 
-/-- Equal-domain repair of `cor: premeasure1(ii)`: when `dom(λ₀(i))` and `dom(λ₀(j))` are
+/-- Equal-domain repair of Corollary 6.4(ii): when `dom(λ₀(i))` and `dom(λ₀(j))` are
 equivalent, `M.indexLE i j` coincides with `(M.complSubset i).LE (M.complSubset j)`. -/
 theorem indexLE_iff_complSubset_le_of_dom_equiv {i j : I}
     (hdom : SubsetEquiv (M.complSubset i).dom (M.complSubset j).dom) :
@@ -559,7 +561,7 @@ theorem indexLE_iff_complSubset_le_of_dom_equiv {i j : I}
     refine ⟨hpos, subsetLE_trans ?_ hdom.1⟩
     rw [ComplementedSubset.dom_def]; exact subsetLE_union_right
 
-/-- Total-domain repair of `cor: premeasure1(ii)`: when `λ₀(i)` and `λ₀(j)` are both total,
+/-- Total-domain repair of Corollary 6.4(ii): when `λ₀(i)` and `λ₀(j)` are both total,
 `M.indexLE i j` coincides with `(M.complSubset i).LE (M.complSubset j)`. -/
 theorem indexLE_iff_complSubset_le_of_isTotal {i j : I}
     (hi : (M.complSubset i).IsTotal) (hj : (M.complSubset j).IsTotal) :
@@ -572,10 +574,10 @@ end PreMeasureSpaceStar
 
 section Fin4Counterexample
 
-private local instance : Setoid (Fin 2) := eqSetoid (Fin 2)
-private local instance : Inequality (Fin 2) := neInequality (Fin 2)
-private local instance : Setoid (Fin 4) := eqSetoid (Fin 4)
-private local instance : Setoid PUnit := eqSetoid PUnit
+private local instance instSetoidFin2Fin4 : Setoid (Fin 2) := eqSetoid (Fin 2)
+private local instance instInequalityFin2Fin4 : Inequality (Fin 2) := neInequality (Fin 2)
+private local instance instSetoidFin4Fin4 : Setoid (Fin 4) := eqSetoid (Fin 4)
+private local instance instSetoidPUnitFin4 : Setoid PUnit := eqSetoid PUnit
 
 private def fin4Val0 (i : Fin 4) : Bool := decide (i.1 < 2)
 private def fin4Def1 (i : Fin 4) : Bool := decide (i.1 % 2 = 1)
@@ -953,7 +955,7 @@ theorem not_preMeasure_absorption :
               (eqSetoid (Fin 4)) ⟨0⟩ M i j) i) i :=
   fin4_not_absorption
 
-/-- Counterexample to the forward implication of `cor: premeasure1(ii)`:
+/-- Counterexample to the forward implication of Corollary 6.4(ii):
 `M.toStar.indexLE i j` holds for `({0}, ∅)` and `({0}, {1})`, yet `({0}, ∅) ⊆ ({0}, {1})` fails. -/
 theorem not_indexLE_imp_complSubsetLE :
     ∃ (M : @PreMeasureSpace.{0, 0, 0} (Fin 2) (Fin 4)
@@ -974,7 +976,7 @@ theorem not_indexLE_imp_complSubsetLE :
               (eqSetoid (Fin 2)) (neInequality (Fin 2)) (eqSetoid (Fin 4)) ⟨0⟩ M) j) :=
   fin4_not_indexLE_imp_complSubsetLE
 
-/-- Counterexample to the converse implication of `cor: premeasure1(ii)`:
+/-- Counterexample to the converse implication of Corollary 6.4(ii):
 `({0}, {1}) ⊆ ({0}, ∅)` holds as complemented subsets, yet `M.toStar.indexLE 1 0` fails. -/
 theorem not_complSubsetLE_imp_indexLE :
     ∃ (M : @PreMeasureSpace.{0, 0, 0} (Fin 2) (Fin 4)

@@ -1,8 +1,10 @@
 # From Generalisation Error to Transportation-cost Inequalities and Back
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record mathematical inaccuracies identified in the compiled LaTeX source `conference_041818.tex` of Amedeo Roberto Esposito and Michael Gastpar, *From Generalisation Error to Transportation-cost Inequalities and Back* (`arXiv:2202.03956v1`). For each item below, [`Errata.lean`](Papers/arxiv_2202_03956/Errata.lean) provides a compiling Lean 4 counterexample on canonical carriers, while [`Duality.lean`](Papers/arxiv_2202_03956/Duality.lean), [`Transport.lean`](Papers/arxiv_2202_03956/Transport.lean), and [`HellingerTransport.lean`](Papers/arxiv_2202_03956/HellingerTransport.lean) prove the amended statements under their sharpened hypotheses.
+The notes below record mathematical inaccuracies identified in the compiled LaTeX source `conference_041818.tex` of Amedeo Roberto Esposito and Michael Gastpar, *From Generalisation Error to Transportation-cost Inequalities and Back* (`arXiv:2202.03956v3`). For each item below, [`Errata.lean`](Papers/arxiv_2202_03956/Errata.lean) provides a compiling Lean 4 counterexample on canonical carriers, while [`Duality.lean`](Papers/arxiv_2202_03956/Duality.lean), [`Transport.lean`](Papers/arxiv_2202_03956/Transport.lean), and [`HellingerTransport.lean`](Papers/arxiv_2202_03956/HellingerTransport.lean) prove the amended statements under their sharpened hypotheses.
 
 ### 1. Theorem 1 (, line 235): Primal vs. Conjugate Generalized Inverse
 
@@ -59,14 +61,14 @@ The notes below record mathematical inaccuracies identified in the compiled LaTe
 - **Title**: *From Generalisation Error to Transportation-cost Inequalities and Back*
 - **Author(s)**: Amedeo Roberto Esposito, Michael Gastpar
 - **Copyright**: Copyright © 2022 Amedeo Roberto Esposito, Michael Gastpar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.03956 (`arXiv:2202.03956v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2202.03956 (`arXiv:2202.03956v3`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical definition, theorem, corollary, remark, and example in Amedeo Roberto Esposito and Michael Gastpar, *From Generalisation Error to Transportation-cost Inequalities and Back* (`arXiv:2202.03956v1`, compiled source `conference_041818.tex`).
+This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical definition, theorem, corollary, remark, and example in Amedeo Roberto Esposito and Michael Gastpar, *From Generalisation Error to Transportation-cost Inequalities and Back* (`arXiv:2202.03956v3`, compiled source `conference_041818.tex`).
 
 All declarations live inside `namespace Papers.arxiv_2202_03956` and are verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
 
@@ -79,9 +81,9 @@ All declarations live inside `namespace Papers.arxiv_2202_03956` and are verifie
 | [`Transport.lean`](Papers/arxiv_2202_03956/Transport.lean) | Section II-A Definition 1 (`W_p`), Definition 2 (, `T_p(c)`), Theorem$^\diamond$ (Bobkov–Götze), Example 1 (discrete Hamming metric) | `wassersteinDist`, `wassersteinEDist_eq_iInf_lintegral_rpow`, `HasLpTransportEntropy`, `hasLpTransportEntropy_one_iff_hasTransportEntropy`, `bobkovGotze_equivalence`, `bobkovGotze_integral_exp_equivalence`, `two_mul_wassersteinEDist_one_eq_etvDist_of_discrete`, `hasTransportEntropy_hamming_unit_quarter`, `hasTransportEntropy_hamming_bool_quarter`. |
 | [`HellingerTransport.lean`](Papers/arxiv_2202_03956/HellingerTransport.lean) | Section V-A Theorem 3 (, , Eqs. `(25)`–`(27)`) | `scaledHellingerIntegral`, `scaledHellingerIntegral_eq_fDiv`, `wassersteinEDist_one_le_of_forall_lipschitzWith_integral_rpow`, `integral_rpow_le_two_mul_of_forall_wassersteinEDist_le`, `exists_lipschitzWith_integral_rpow_iff_exists_wassersteinEDist_le`, `wassersteinEDist_one_le_sqrt_chiSqDiv`, `wassersteinEDist_one_le_sqrt_two_mul_chiSqDiv`, `exists_lipschitzWith_integral_sq_iff_exists_wassersteinEDist_le_chiSqDiv`, `exists_rademacherMeasure_chiSqDiv_sharp_witness`. |
 | [`Generalization.lean`](Papers/arxiv_2202_03956/Generalization.lean) | Section II-B Definition 3; Section IV Corollaries 2–4 & Remark 3; Section IV-A (`\cite{ismi}`, `\cite{conditionalMI}`) | `populationRisk`, `empiricalRisk`, `genError`, `expectedGenError`, `algorithmJointMeasure`, `halfLineGenInv_div_nat`, `expectedGenError_le_halfLineGenInv_fDiv`, `hasSubgaussianMGF_empiricalRisk_sub_populationRisk`, `expectedGenError_le_sqrt_two_mul_mutualInfo_div`, `integral_sq_empiricalRisk_sub_populationRisk_le`, `expectedGenError_le_sqrt_two_mul_chiSqDiv_div`, `integral_sq_le_two_mul_exp_of_hasSubgaussianMGF`, `expectedGenError_le_average_sqrt_mutualInfo`, `expectedGenError_le_average_sqrt_chiSqDiv`, `supersampleGenError_le_integral_sqrt_cmi`, `supersampleGenError_le_integral_sqrt_condChiSq`, `exists_generalization_bound_witness`. |
-| [`Errata.lean`](Papers/arxiv_2202_03956/Errata.lean) | Formalization notes verification (`arXiv:2202.03956v1`) | Formal counterexamples on canonical carriers for all five unamended statements documented in `## Formalization Notes`. |
+| [`Errata.lean`](Papers/arxiv_2202_03956/Errata.lean) | Formalization notes verification (`arXiv:2202.03956v3`) | Formal counterexamples on canonical carriers for all five unamended statements documented in `## Formalization Notes`. |
 
 ## Scope & Mathematical Notes
 
 - **Axiomatic foundation**: Every theorem and lemma in `Papers.arxiv_2202_03956` is proved from the foundational axioms of Lean 4 (`propext`, `Classical.choice`, `Quot.sound`) on top of `Mathlib`, `TauCeti`, and `PaperLib`.
-- **Formalization notes & repairs**: Five statements in `arXiv:2202.03956v1` omit standard normalization/centering conditions or invert a primal rather than dual function as printed. Each unamended statement is refuted by an explicit, compiling counterexample in [`Errata.lean`](Papers/arxiv_2202_03956/Errata.lean), and the sharpened hypotheses under which the results hold are proved in [`Duality.lean`](Papers/arxiv_2202_03956/Duality.lean), [`Transport.lean`](Papers/arxiv_2202_03956/Transport.lean), and [`HellingerTransport.lean`](Papers/arxiv_2202_03956/HellingerTransport.lean); see `## Formalization Notes` for full details.
+- **Formalization notes & repairs**: Five statements in `arXiv:2202.03956v3` omit standard normalization/centering conditions or invert a primal rather than dual function as printed. Each unamended statement is refuted by an explicit, compiling counterexample in [`Errata.lean`](Papers/arxiv_2202_03956/Errata.lean), and the sharpened hypotheses under which the results hold are proved in [`Duality.lean`](Papers/arxiv_2202_03956/Duality.lean), [`Transport.lean`](Papers/arxiv_2202_03956/Transport.lean), and [`HellingerTransport.lean`](Papers/arxiv_2202_03956/HellingerTransport.lean); see `## Formalization Notes` for full details.

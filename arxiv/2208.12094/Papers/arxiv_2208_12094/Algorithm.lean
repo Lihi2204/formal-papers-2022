@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -36,7 +36,7 @@ import Mathlib.Topology.Sequences
 Formalization of the algorithmic parameters, standing assumptions, Criticality Routine, trust-region
 filter algorithm, and core loop invariants from Manuel Berkemeier and Sebastian Peitz,
 *Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using Inexact Gradients*
-(`arXiv:2208.12094v1`).
+(`arXiv:2208.12094v2`).
 
 ## Main declarations
 
@@ -58,17 +58,19 @@ filter algorithm, and core loop invariants from Manuel Berkemeier and Sebastian 
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- `\label{ass:normal_step_exists_bounded}`: `AssNormalStepExistsBounded`,
+- Assumption 5 (`.tex:1092-1100`): `AssNormalStepExistsBounded`,
   `TrustRegionFilterRun.NormalStepsBounded`.
-- `\label{ass:hess_norm_bounded}`: `AssHessNormBounded`, `assHessNormBounded_of_fderiv_gradient_le`.
-- `\label{ass:sufficient_decrease}`, `\label{eqn:sufficient_decrease_critMin}`:
+- Assumption 7 (`.tex:1252-1264`): `AssHessNormBounded`, `assHessNormBounded_of_fderiv_gradient_le`.
+- Assumption 8 and Corollary 1 (`.tex:1270-1332`):
   `AssSufficientDecrease`, `AssSufficientDecrease.modCrit_bound`.
-- `\label{ass:closed_and_bounded}`: `AssClosedBoundedSmooth`.
-- Parameter table, initialization, compatibility, restoration, descent, criticality, acceptance,
-  filter test, iterate updates, and model updates: `AlgorithmConstants`, `TrustRegionFilterRun`.
-- `\label{section:crit_routine}`, `\label{eqn:crit_test_final_radius}`:
+- Assumption 9 (`.tex:1632-1635`): `AssClosedBoundedSmooth`.
+- Section 3 parameter table, initialization, compatibility, restoration, descent, criticality,
+  acceptance, filter test, iterate updates, and model updates (`.tex:1379-1456`):
+  `AlgorithmConstants`, `TrustRegionFilterRun`.
+- Criticality Routine and Eq. `(3.2)` (`.tex:1477-1562`, `.tex:1514`):
   `CriticalityRoutineFinite`, `CriticalityRoutineInfinite`.
 
 ## Formalization Notes
@@ -76,15 +78,15 @@ Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
 1. **Criticality-test infeasibility threshold**: The parameter table writes `0 ≤ ε_θ ≤ δ_n`, while
    the criticality test requires strict inequality `θ_k < ε_θ` and the convergence analysis
    deduces `θ_k < ε_θ` from `θ_k → 0`; we require `0 < εθ ≤ δn`.
-2. **Trust-region radius growth cap**: On very successful steps the iterate update writes
-   `ΔBar_{k+1} ∈ [Δ_k, max {γ_2 Δ_k, Δ_max}]`, which would allow `ΔBar_{k+1} > Δ_max`; we use
-   `min (γ_2 * Δ_k) Δ_max`.
+2. **Trust-region radius growth cap**: On very successful steps (Step 7, `.tex:1442-1450`), the
+   iterate update writes `ΔBar_{k+1} ∈ [Δ_k, max {γ_2 Δ_k, Δ_max}]`, which would allow
+   `ΔBar_{k+1} > Δ_max`; we use `min (γ_2 * Δ_k) Δ_max`.
 3. **Surrogate Hessian bound domain**: The source restricts the
    Hessian bound to `L̂_k(x^k) ∩ B_k`, whereas the normal-step objective bound applies Taylor's
    theorem on `[x^k, x_n^k]`, which leaves `L̂_k(x^k)` when `x^k` is infeasible.
    `AssHessNormBounded` requires differentiability and `H`-Lipschitz gradient on all of
    `trustRegionBall (νTr k) (xSeq k) (ΔSeq k)`.
-4. **Tangential step-size positivity (`\label{ass:sufficient_decrease}` vs. acceptance test)**:
+4. **Tangential step-size positivity (Assumption 8 vs. Step 5 acceptance test)**:
    The sufficient-decrease assumption writes `σ_k ≥ 0`, whereas the acceptance test requires
    `σ_k > 0`; `TrustRegionFilterRun` enforces `0 < σSeq k`.
 -/
@@ -98,7 +100,7 @@ namespace Papers.arxiv_2208_12094
 
 /-! ### 1. Algorithmic Parameters -/
 
-/-- Algorithmic constants from Berkemeier–Peitz (`arXiv:2208.12094v1`). The source parameter table
+/-- Algorithmic constants from Berkemeier–Peitz (`arXiv:2208.12094v2`). The source parameter table
 writes `0 ≤ εθ ≤ δn`, whereas the criticality test checks `θ_k < εθ` and the convergence analysis
 deduces `θ_k < εθ` from `θ_k → 0`, so we require `0 < εθ ≤ δn`. -/
 structure AlgorithmConstants where
@@ -248,12 +250,13 @@ lemma assNormalStepExistsBounded_def (prob : MultiobjectiveProblem n K M P) (δn
     AssNormalStepExistsBounded prob δn cUbn x νTr mh mg = (prob.infeasibility x ≤ δn →
       ∃ nStep, IsNormalStep mh mg x nStep ∧ νTr nStep ≤ cUbn * prob.infeasibility x) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma assNormalStepExistsBounded_iff (prob : MultiobjectiveProblem n K M P) (δn cUbn : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (νTr : Seminorm ℝ (EuclideanSpace ℝ (Fin n)))
     (mh : Fin M → EuclideanSpace ℝ (Fin n) → ℝ) (mg : Fin P → EuclideanSpace ℝ (Fin n) → ℝ) :
     AssNormalStepExistsBounded prob δn cUbn x νTr mh mg ↔ (prob.infeasibility x ≤ δn →
-      ∃ nStep, IsNormalStep mh mg x nStep ∧ νTr nStep ≤ cUbn * prob.infeasibility x) := Iff.rfl
+      ∃ nStep, IsNormalStep mh mg x nStep ∧ νTr nStep ≤ cUbn * prob.infeasibility x) := by
+  rw [assNormalStepExistsBounded_def prob δn cUbn x νTr mh mg]
 
 /-- At a feasible point (`prob.infeasibility x = 0`), under `AssNormalStepExistsBounded` with
 `0 ≤ δn` and an equivalent seminorm `νTr`, every normal step at `x` vanishes. -/
@@ -288,7 +291,7 @@ lemma assHessNormBounded_def (mf : ℕ → Fin K → EuclideanSpace ℝ (Fin n) 
       LipschitzOnWith (Real.toNNReal H) (gradient (mf k l))
         (trustRegionBall (νTr k) (xSeq k) (ΔSeq k))) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma assHessNormBounded_iff (mf : ℕ → Fin K → EuclideanSpace ℝ (Fin n) → ℝ)
     (xSeq : ℕ → EuclideanSpace ℝ (Fin n)) (ΔSeq : ℕ → ℝ)
     (νTr : ℕ → Seminorm ℝ (EuclideanSpace ℝ (Fin n))) (H : ℝ) :
@@ -363,7 +366,7 @@ lemma assSufficientDecrease_def [NeZero K]
         cSd * ω₂ * min (ω₂ / W) (min (ΔSeq k) 1) ≤
           maxScalar (mf k) xN - maxScalar (mf k) (xN + σSeq k • dSeq k)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma assSufficientDecrease_iff [NeZero K]
     (mf : ℕ → Fin K → EuclideanSpace ℝ (Fin n) → ℝ)
     (mg : ℕ → Fin P → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -395,7 +398,7 @@ theorem AssSufficientDecrease.modCrit_bound [NeZero K]
       (normTwoSeminorm n))
     cSd * χ₂ * min (χ₂ / W) (ΔSeq k) ≤
       maxScalar (mf k) xN - maxScalar (mf k) (xN + σSeq k • dSeq k) :=
-  sufficient_decrease_modCrit hW hcSd (critVal_nonneg hxN (normTwoSeminorm n)) hΔ
+  sufficient_decrease_modCrit hW hcSd (critVal_nonneg hxN (isEquivNorm_normTwoSeminorm n)) hΔ
     ((assSufficientDecrease_iff ..).mp hsd k hk)
 
 /-- Combined compactness, covering, and Lipschitz-gradient smoothness assumption: `S` is
@@ -412,11 +415,12 @@ lemma assClosedBoundedSmooth_def (prob : MultiobjectiveProblem n K M P)
     AssClosedBoundedSmooth prob S Lf Lg Lh = (∃ Kset, IsCompact Kset ∧ S ⊆ Kset ∧
       IsProblemSmoothOn prob.obj prob.ineqCon prob.eqCon Kset Lf Lg Lh) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma assClosedBoundedSmooth_iff (prob : MultiobjectiveProblem n K M P)
     (S : Set (EuclideanSpace ℝ (Fin n))) (Lf Lg Lh : ℝ) :
     AssClosedBoundedSmooth prob S Lf Lg Lh ↔ ∃ Kset, IsCompact Kset ∧ S ⊆ Kset ∧
-      IsProblemSmoothOn prob.obj prob.ineqCon prob.eqCon Kset Lf Lg Lh := Iff.rfl
+      IsProblemSmoothOn prob.obj prob.ineqCon prob.eqCon Kset Lf Lg Lh := by
+  rw [assClosedBoundedSmooth_def prob S Lf Lg Lh]
 
 private lemma continuousOn_finset_sup' {ι : Type*}
     {T : Set (EuclideanSpace ℝ (Fin n))} {s : Finset ι} (hs : s.Nonempty)
@@ -438,6 +442,7 @@ private lemma continuousOn_maxScalar_of_smooth [NeZero K] {prob : Multiobjective
       fun x ↦ Finset.univ.sup' Finset.univ_nonempty (fun l ↦ prob.obj l x) :=
     funext fun x ↦ prob.maxScalar_def x
   rw [hEq]
+  rw [isSmoothLipGradFamilyOn_def] at hf
   exact continuousOn_finset_sup' Finset.univ_nonempty
     fun l _ ↦ (hf.2 l).differentiableOn.continuousOn
 
@@ -462,6 +467,7 @@ private lemma continuousOn_infeasibility_of_smooth {prob : MultiobjectiveProblem
       max (finMaxZero fun i ↦ |prob.eqCon i x|) (finMaxZero fun j ↦ prob.ineqCon j x) :=
     funext fun x ↦ prob.infeasibility_def x
   rw [hEq]
+  rw [isSmoothLipGradFamilyOn_def] at hg hh
   exact fun x hx ↦
     (continuousOn_finMaxZero (fun i ↦ (hh.2 i).differentiableOn.continuousOn.abs) x hx).max
       (continuousOn_finMaxZero (fun j ↦ (hg.2 j).differentiableOn.continuousOn) x hx)
@@ -474,10 +480,12 @@ private lemma exists_open_contDiffOn_of_smooth {prob : MultiobjectiveProblem n K
       (∀ l, ContDiffOn ℝ 2 (prob.obj l) U) ∧
       (∀ i, ContDiffOn ℝ 2 (prob.eqCon i) U) ∧
       (∀ j, ContDiffOn ℝ 2 (prob.ineqCon j) U) := by
+  rw [isProblemSmoothOn_def, isSmoothLipGradFamilyOn_def, isSmoothLipGradFamilyOn_def,
+    isSmoothLipGradFamilyOn_def] at hsmooth
   rcases hsmooth with ⟨hf, hg, hh⟩
-  choose Uf hUf_open hKUf hUf_C2 _ using fun l ↦ (hf.2 l).2
-  choose Ug hUg_open hKUg hUg_C2 _ using fun j ↦ (hg.2 j).2
-  choose Uh hUh_open hKUh hUh_C2 _ using fun i ↦ (hh.2 i).2
+  choose Uf hUf_open hKUf hUf_C2 _ using fun l ↦ ((isSmoothLipGradOn_def ..).mp (hf.2 l)).2
+  choose Ug hUg_open hKUg hUg_C2 _ using fun j ↦ ((isSmoothLipGradOn_def ..).mp (hg.2 j)).2
+  choose Uh hUh_open hKUh hUh_C2 _ using fun i ↦ ((isSmoothLipGradOn_def ..).mp (hh.2 i)).2
   let U : Set (EuclideanSpace ℝ (Fin n)) := (⋂ l, Uf l) ∩ (⋂ j, Ug j) ∩ (⋂ i, Uh i)
   have hU_open : IsOpen U :=
     ((isOpen_iInter_of_finite hUf_open).inter (isOpen_iInter_of_finite hUg_open)).inter
@@ -497,7 +505,10 @@ theorem isProblemSmoothOn {prob : MultiobjectiveProblem n K M P}
     {S : Set (EuclideanSpace ℝ (Fin n))} {Lf Lg Lh : ℝ}
     (h : AssClosedBoundedSmooth prob S Lf Lg Lh) :
     IsProblemSmoothOn prob.obj prob.ineqCon prob.eqCon S Lf Lg Lh := by
-  obtain ⟨_, _, hSK, hf, hg, hh⟩ := (assClosedBoundedSmooth_iff ..).mp h
+  obtain ⟨_, _, hSK, hsm⟩ := (assClosedBoundedSmooth_iff ..).mp h
+  rw [isProblemSmoothOn_def, isSmoothLipGradFamilyOn_def, isSmoothLipGradFamilyOn_def,
+    isSmoothLipGradFamilyOn_def] at hsm ⊢
+  rcases hsm with ⟨hf, hg, hh⟩
   exact ⟨⟨hf.1, fun l ↦ (hf.2 l).mono hSK⟩, ⟨hg.1, fun j ↦ (hg.2 j).mono hSK⟩,
     ⟨hh.1, fun i ↦ (hh.2 i).mono hSK⟩⟩
 
@@ -505,13 +516,15 @@ theorem isProblemSmoothOn {prob : MultiobjectiveProblem n K M P}
 theorem continuousOn_maxScalar [NeZero K] {prob : MultiobjectiveProblem n K M P}
     {S : Set (EuclideanSpace ℝ (Fin n))} {Lf Lg Lh : ℝ}
     (h : AssClosedBoundedSmooth prob S Lf Lg Lh) : ContinuousOn prob.maxScalar S :=
-  continuousOn_maxScalar_of_smooth h.isProblemSmoothOn.1
+  continuousOn_maxScalar_of_smooth ((isProblemSmoothOn_def ..).mp h.isProblemSmoothOn).1
 
 /-- Continuity of `prob.infeasibility` on `S` under `AssClosedBoundedSmooth`. -/
 theorem continuousOn_infeasibility {prob : MultiobjectiveProblem n K M P}
     {S : Set (EuclideanSpace ℝ (Fin n))} {Lf Lg Lh : ℝ}
     (h : AssClosedBoundedSmooth prob S Lf Lg Lh) : ContinuousOn prob.infeasibility S :=
-  continuousOn_infeasibility_of_smooth h.isProblemSmoothOn.2.1 h.isProblemSmoothOn.2.2
+  continuousOn_infeasibility_of_smooth
+    ((isProblemSmoothOn_def ..).mp h.isProblemSmoothOn).2.1
+    ((isProblemSmoothOn_def ..).mp h.isProblemSmoothOn).2.2
 
 /-- Any sequence in `S` has uniformly bounded objective scalarization `prob.maxScalar`. -/
 theorem exists_bounds_maxScalar [NeZero K] {prob : MultiobjectiveProblem n K M P}
@@ -520,6 +533,7 @@ theorem exists_bounds_maxScalar [NeZero K] {prob : MultiobjectiveProblem n K M P
     {xSeq : ℕ → EuclideanSpace ℝ (Fin n)} (hx : ∀ k, xSeq k ∈ S) :
     ∃ fmin fmax : ℝ, ∀ k, fmin ≤ prob.maxScalar (xSeq k) ∧ prob.maxScalar (xSeq k) ≤ fmax := by
   obtain ⟨Kset, hK_comp, hSK, hsmooth⟩ := (assClosedBoundedSmooth_iff ..).mp h
+  rw [isProblemSmoothOn_def] at hsmooth
   have hK_ne : Kset.Nonempty := ⟨xSeq 0, hSK (hx 0)⟩
   have hcont := continuousOn_maxScalar_of_smooth hsmooth.1
   obtain ⟨xMin, _, hmin⟩ := hK_comp.exists_isMinOn hK_ne hcont
@@ -534,6 +548,7 @@ theorem exists_bound_infeasibility {prob : MultiobjectiveProblem n K M P}
     {xSeq : ℕ → EuclideanSpace ℝ (Fin n)} (hx : ∀ k, xSeq k ∈ S) :
     ∃ θmax : ℝ, ∀ k, prob.infeasibility (xSeq k) ≤ θmax := by
   obtain ⟨Kset, hK_comp, hSK, hsmooth⟩ := (assClosedBoundedSmooth_iff ..).mp h
+  rw [isProblemSmoothOn_def] at hsmooth
   have hK_ne : Kset.Nonempty := ⟨xSeq 0, hSK (hx 0)⟩
   have hcont := continuousOn_infeasibility_of_smooth hsmooth.2.1 hsmooth.2.2
   obtain ⟨xMax, _, hmax⟩ := hK_comp.exists_isMaxOn hK_ne hcont
@@ -637,17 +652,18 @@ lemma chi_def (j : Fin (crit.J + 1)) :
     crit.chi j = modCrit (critVal (crit.mf j) (x + crit.nStep j)
       (approxLinearizedFeasibleSet (crit.mh j) (crit.mg j) x) νProb) := by rfl
 
-/-- Nonnegativity of `crit.chi j` at every loop step `j`. -/
-theorem chi_nonneg (j : Fin (crit.J + 1)) : 0 ≤ crit.chi j :=
-  modCrit_nonneg (critVal_nonneg (crit.hnorm j).mem νProb)
+/-- Nonnegativity of `crit.chi j` at every loop step `j` when `νProb` is norm-equivalent. -/
+theorem chi_nonneg {c : ℝ} (hν : IsEquivNorm c νProb) (j : Fin (crit.J + 1)) : 0 ≤ crit.chi j :=
+  modCrit_nonneg (critVal_nonneg (crit.hnorm j).mem hν)
 
 /-- Final modified criticality value `χ_J` returned by the Criticality Routine. -/
 noncomputable def finalChi : ℝ := crit.chi (Fin.last crit.J)
 lemma finalChi_def : crit.finalChi = crit.chi (Fin.last crit.J) := by rfl
 @[simp, grind =] lemma finalChi_eq : crit.finalChi = crit.chi (Fin.last crit.J) := by rfl
 
-/-- Nonnegativity of `crit.finalChi`. -/
-theorem finalChi_nonneg : 0 ≤ crit.finalChi := crit.chi_nonneg (Fin.last crit.J)
+/-- Nonnegativity of `crit.finalChi` when `νProb` is norm-equivalent. -/
+theorem finalChi_nonneg {c : ℝ} (hν : IsEquivNorm c νProb) : 0 ≤ crit.finalChi :=
+  crit.chi_nonneg hν (Fin.last crit.J)
 
 /-- Final radius `min (max (δ_J) (B * χ_J)) ΔBar` returned by the Criticality Routine. -/
 noncomputable def finalDelta : ℝ := min (max (crit.δ (Fin.last crit.J)) (C.B * crit.finalChi)) ΔBar
@@ -689,43 +705,46 @@ theorem finalNormalStep_compatible :
   (crit.hcomp (Fin.last crit.J)).of_le C.hcDelta_pos.le C.hcMu_pos.le C.hμ_pos.le
     (crit.δ_pos (Fin.last crit.J)).le crit.δ_last_le_finalDelta
 
-/-- Lower bound `min (B * χ_J) ΔBar ≤ finalDelta` from `\label{eqn:crit_test_final_radius}`. -/
+/-- Lower bound `min (B * χ_J) ΔBar ≤ finalDelta` from Eq. `(3.2)` (`.tex:1514`). -/
 theorem min_B_chi_le_finalDelta : min (C.B * crit.finalChi) ΔBar ≤ crit.finalDelta :=
   min_le_min_right ΔBar (le_max_right _ _)
 
 /-- When the routine exits via `δ_J ≤ M χ_J` (not `BREAK`), `finalDelta / M ≤ finalChi`. -/
-theorem finalDelta_div_M_le_finalChi (hnot : crit.exitedByBreak = false) :
+theorem finalDelta_div_M_le_finalChi {c : ℝ} (hν : IsEquivNorm c νProb)
+    (hnot : crit.exitedByBreak = false) :
     crit.finalDelta / C.M ≤ crit.finalChi := by
   have hδM : crit.δ (Fin.last crit.J) ≤ C.M * crit.finalChi := by
     rcases crit.hexit with ⟨_, h⟩ | ⟨hbrk, _⟩
     · exact h
     · rw [hnot] at hbrk; exact absurd hbrk (by decide)
   have hBM : C.B * crit.finalChi ≤ C.M * crit.finalChi :=
-    mul_le_mul_of_nonneg_right C.hB_lt_M.le crit.finalChi_nonneg
+    mul_le_mul_of_nonneg_right C.hB_lt_M.le (crit.finalChi_nonneg hν)
   have hle : crit.finalDelta ≤ C.M * crit.finalChi :=
     (min_le_left _ _).trans (max_le hδM hBM)
   exact (div_le_iff₀ C.hM_pos).mpr (by linarith)
 
 /-- When the routine exits via `BREAK`, `finalDelta = δ_J`. -/
-theorem finalDelta_eq_δ_last_of_break (hbrk : crit.exitedByBreak = true) :
+theorem finalDelta_eq_δ_last_of_break {c : ℝ} (hν : IsEquivNorm c νProb)
+    (hbrk : crit.exitedByBreak = true) :
     crit.finalDelta = crit.δ (Fin.last crit.J) := by
   have hMlt : C.M * crit.finalChi < crit.δ (Fin.last crit.J) := by
     rcases crit.hexit with ⟨hnot, _⟩ | ⟨_, hlt, _⟩
     · rw [hbrk] at hnot; exact absurd hnot (by decide)
     · exact hlt
   have hBle : C.B * crit.finalChi ≤ crit.δ (Fin.last crit.J) :=
-    (mul_le_mul_of_nonneg_right C.hB_lt_M.le crit.finalChi_nonneg).trans hMlt.le
+    (mul_le_mul_of_nonneg_right C.hB_lt_M.le (crit.finalChi_nonneg hν)).trans hMlt.le
   rw [crit.finalDelta_def, max_eq_left hBle, min_eq_left (crit.δ_le_ΔBar (Fin.last crit.J))]
 
 /-- When constraint violation is small relative to `α * finalDelta`, the routine cannot `BREAK`. -/
-theorem not_exitedByBreak_of_infeasibility_small
+theorem not_exitedByBreak_of_infeasibility_small {c : ℝ} (hν : IsEquivNorm c νProb)
     (hθ_le : prob.infeasibility x ≤ C.δn)
     (hsmall : C.cUbn * prob.infeasibility x ≤
       C.cDelta * (C.α * crit.finalDelta) * min 1 (C.cMu * (C.α * crit.finalDelta) ^ C.μ)) :
     crit.exitedByBreak = false := by
   by_contra hne
   have hbrk : crit.exitedByBreak = true := Bool.eq_true_of_not_eq_false hne
-  have hEq : crit.finalDelta = crit.δ (Fin.last crit.J) := crit.finalDelta_eq_δ_last_of_break hbrk
+  have hEq : crit.finalDelta = crit.δ (Fin.last crit.J) :=
+    crit.finalDelta_eq_δ_last_of_break hν hbrk
   rcases crit.hexit with ⟨hnot, _⟩ | ⟨_, _, mhNext, mgNext, hno, hex⟩
   · exact hne hnot
   · obtain ⟨nNext, hnNext, hbd⟩ := (assNormalStepExistsBounded_iff ..).mp hex hθ_le
@@ -776,9 +795,9 @@ lemma chi_def (j : ℕ) :
     crit.chi j = modCrit (critVal (crit.mf j) (x + crit.nStep j)
       (approxLinearizedFeasibleSet (crit.mh j) (crit.mg j) x) νProb) := by rfl
 
-/-- Nonnegativity of `crit.chi j`. -/
-theorem chi_nonneg (j : ℕ) : 0 ≤ crit.chi j :=
-  modCrit_nonneg (critVal_nonneg (crit.hnorm j).mem νProb)
+/-- Nonnegativity of `crit.chi j` when `νProb` is norm-equivalent. -/
+theorem chi_nonneg {c : ℝ} (hν : IsEquivNorm c νProb) (j : ℕ) : 0 ≤ crit.chi j :=
+  modCrit_nonneg (critVal_nonneg (crit.hnorm j).mem hν)
 
 /-- Closed-form geometric formula `δ_j = α^j * ΔBar`. -/
 theorem δ_eq_pow (j : ℕ) : crit.δ j = C.α ^ j * ΔBar := by
@@ -801,9 +820,9 @@ theorem tendsto_δ_zero : Tendsto crit.δ atTop (𝓝 0) := by
   rw [hEq]
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one C.hα_pos.le C.hα_lt_one).mul_const ΔBar
 
-/-- In an infinite Criticality Routine run, `χ_j → 0`. -/
-theorem tendsto_chi_zero : Tendsto crit.chi atTop (𝓝 0) := by
-  refine squeeze_zero crit.chi_nonneg (fun j ↦ ?_)
+/-- In an infinite Criticality Routine run, `χ_j → 0` when `νProb` is norm-equivalent. -/
+theorem tendsto_chi_zero {c : ℝ} (hν : IsEquivNorm c νProb) : Tendsto crit.chi atTop (𝓝 0) := by
+  refine squeeze_zero (crit.chi_nonneg hν) (fun j ↦ ?_)
     (by simpa using crit.tendsto_δ_zero.div_const C.M)
   have hlt := crit.hloop_cond j
   rw [← crit.chi_def j] at hlt
@@ -973,7 +992,7 @@ def linFeas (k : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   approxLinearizedFeasibleSet (run.mh k) (run.mg k) (run.xSeq k)
 lemma linFeas_def (k : ℕ) :
     run.linFeas k = approxLinearizedFeasibleSet (run.mh k) (run.mg k) (run.xSeq k) := by rfl
-@[simp, grind =] lemma mem_linFeas_iff (k : ℕ) (y : EuclideanSpace ℝ (Fin n)) :
+@[grind =] lemma mem_linFeas_iff (k : ℕ) (y : EuclideanSpace ℝ (Fin n)) :
     y ∈ run.linFeas k ↔
       (∀ i, run.mh k i (run.xSeq k) + ⟪gradient (run.mh k i) (run.xSeq k), y - run.xSeq k⟫_ℝ = 0) ∧
       (∀ j, run.mg k j (run.xSeq k) + ⟪gradient (run.mg k j) (run.xSeq k), y - run.xSeq k⟫_ℝ ≤ 0) :=
@@ -1035,7 +1054,7 @@ lemma ρ_def (k : ℕ) :
 /-- A posteriori covering set `⋃ k, B_{νTr k}(x^k; ΔBar_k)` of `run`. -/
 def covering : Set (EuclideanSpace ℝ (Fin n)) := coveringSet run.xSeq run.νTr run.ΔBarSeq
 lemma covering_def : run.covering = coveringSet run.xSeq run.νTr run.ΔBarSeq := by rfl
-@[simp, grind =] lemma mem_covering_iff (y : EuclideanSpace ℝ (Fin n)) :
+@[grind =] lemma mem_covering_iff (y : EuclideanSpace ℝ (Fin n)) :
     y ∈ run.covering ↔ ∃ k : ℕ, run.νTr k (y - run.xSeq k) ≤ run.ΔBarSeq k :=
   mem_coveringSet_iff run.xSeq run.νTr run.ΔBarSeq y
 
@@ -1061,7 +1080,7 @@ lemma normalStepsBounded_def :
         (run.critExitedByBreak k →
           AssNormalStepExistsBounded prob C.δn C.cUbn (run.xSeq k) (run.νTr k)
             (run.critBreakMh k) (run.critBreakMg k))) := by rfl
-@[simp, grind =] lemma normalStepsBounded_iff :
+@[grind =] lemma normalStepsBounded_iff :
     run.NormalStepsBounded ↔
       ∀ k, AssNormalStepExistsBounded prob C.δn C.cUbn (run.xSeq k) (run.νTr k)
           (run.mh k) (run.mg k) ∧
@@ -1197,7 +1216,8 @@ theorem infeasibility_pos_of_mem_filterIndices {c : ℝ}
         (hnorms.tr k) (run.hnonrestore_normal k hkR).1
     have hdec := (assSufficientDecrease_iff ..).mp hsd k hkR
     dsimp only at hdec
-    have hω_nn : 0 ≤ run.ωTwo k := critVal_nonneg (run.hnonrestore_normal k hkR).1.mem _
+    have hω_nn : 0 ≤ run.ωTwo k :=
+      critVal_nonneg (run.hnonrestore_normal k hkR).1.mem (isEquivNorm_normTwoSeminorm n)
     have hlhs_nn : 0 ≤ C.cSd * run.ωTwo k * min (run.ωTwo k / C.W) (min (run.ΔSeq k) 1) :=
       mul_nonneg (mul_nonneg C.hcSd_pos.le hω_nn)
         (le_min (div_nonneg hω_nn C.hW_pos.le) (le_min (run.hΔ_pos k).le zero_le_one))
@@ -1308,12 +1328,15 @@ theorem chiTwo_equiv_chi {c : ℝ} (hnorms : IsUniformlyEquivNorms c run.νTr ru
 /-- Nonnegativity of `run.χTwo k` on non-restoration iterations. -/
 theorem chiTwo_nonneg {k : ℕ} (hkR : k ∉ run.restoreIndices) : 0 ≤ run.χTwo k := by
   rw [run.χTwo_def, run.ωTwo_def, run.xN_def, run.linFeas_def]
-  exact modCrit_nonneg (critVal_nonneg (run.hnonrestore_normal k hkR).1.mem _)
+  exact modCrit_nonneg
+    (critVal_nonneg (run.hnonrestore_normal k hkR).1.mem (isEquivNorm_normTwoSeminorm n))
 
-/-- Nonnegativity of `run.χ k` on non-restoration iterations. -/
-theorem chi_nonneg {k : ℕ} (hkR : k ∉ run.restoreIndices) : 0 ≤ run.χ k := by
+/-- Nonnegativity of `run.χ k` on non-restoration iterations when `run.νProb k` is
+norm-equivalent. -/
+theorem chi_nonneg {k : ℕ} {c : ℝ} (hν : IsEquivNorm c (run.νProb k))
+    (hkR : k ∉ run.restoreIndices) : 0 ≤ run.χ k := by
   rw [run.χ_def, run.ω_def, run.xN_def, run.linFeas_def]
-  exact modCrit_nonneg (critVal_nonneg (run.hnonrestore_normal k hkR).1.mem _)
+  exact modCrit_nonneg (critVal_nonneg (run.hnonrestore_normal k hkR).1.mem hν)
 
 end TrustRegionFilterRun
 

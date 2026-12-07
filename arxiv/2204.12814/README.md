@@ -1,5 +1,7 @@
 # Bounds for Synchronizing Markov Decision Processes (`arXiv:2204.12814`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Laurent Doyen and Marie van den Bogaard,
 *Bounds for Synchronizing Markov Decision Processes* (`arXiv:2204.12814`), proved unconditionally
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) across 17 Lean modules
@@ -10,7 +12,7 @@ in `namespace Papers.arxiv_2204_12814`.
 - **Title**: *Bounds for Synchronizing Markov Decision Processes*
 - **Author(s)**: Laurent Doyen, Marie van den Bogaard
 - **Copyright**: Copyright © 2022 Laurent Doyen, Marie van den Bogaard (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.12814 (`arXiv:2204.12814`); arXiv:2204.12814
+- **Source**: https://arxiv.org/abs/2204.12814 (`arXiv:2204.12814v1`); arXiv:2204.12814
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otfried Cheong, Xavier Goaoc, Andreas F.
-   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v12),
+   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v3),
    https://arxiv.org/abs/2202.02719, DOI: https://doi.org/10.1007/s00454-023-00573-2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Topology.MetricSpace.Sequences
 # Planar Ray Geometry and Claim 4.i
 
 Formalization of planar ray geometry and Claim 4.i from Section 6 of Cheong--Goaoc--Holmsen
-(`arXiv:2202.02719v12`, *No weak $\varepsilon$-nets for lines and convex sets in space*) over a
+(`arXiv:2202.02719v3`, *No weak $\varepsilon$-nets for lines and convex sets in space*) over a
 $2$-dimensional real inner product space $E$.
 
 ## Main declarations

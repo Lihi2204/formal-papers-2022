@@ -1,5 +1,7 @@
 # Formalization of Discontinuous Systems with Sliding Modes (`arXiv:2204.11266v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Alexander Fominyh's paper *"On differential inclusions arising from some discontinuous systems"* (`arXiv:2204.11266v2`, `sl_m.tex`, submitted `2022-04-24`, updated `2023-05-04`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no extra or megatheorem axioms.
 
 ## Formalization Notes

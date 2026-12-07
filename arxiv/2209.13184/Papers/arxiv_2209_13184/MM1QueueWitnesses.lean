@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Jie, Michael C Fu, "Using Importance
-   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v1),
+   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v3),
    https://arxiv.org/abs/2209.13184. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 
 Provides closed-form $N = 2$ verification, unconditional joint-hypothesis non-vacuity witnesses,
 and the canonical `ProbabilityTheory.IsMM1Queue` bridge for Section 3.3 of Cheng Jie and
-Michael C. Fu, *Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v1`).
+Michael C. Fu, *Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v3`).
 -/
 
 public section

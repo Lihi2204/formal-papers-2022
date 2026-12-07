@@ -20,17 +20,18 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 /-!
 # Proportional-Integral Robust NDAE Observer for Unknown Control Inputs
 
-Formalization of Section III-B (`\label{section:robust_B}`) of `arXiv:2206.07623v1`:
+Formalization of Section III-B (`arxiv_final.tex:500-552`) of `arXiv:2206.07623v1`:
 
-1. Augmented PI-NDAE plant `(eq:NDAE_with_UI_noise)`–`(eq:NDAE_PI)`: augments the state
+1. Augmented PI-NDAE plant Eqs. `(26)`–`(27)` (`arxiv_final.tex:503-528`): augments the state
    `x : n → ℝ` with unknown control input deviations `Δu : n_u → ℝ` (`Δu̇ = 0`, i.e., `ψ = 0`),
    forming `ϱ = Sum.elim x Δu` and augmented matrices `piZ`, `piA`, `piF`, `piBu`, `piBq`,
    `piBw`, `piH`, `piC`, and `piLipschitzMatrix`.
-2. Proportional-Integral NDAE observer `(eq:obsrDyn_PI)`: uses proportional gain `L_P` on the
-   state channels and integral gain `L_I` on the unknown-input channels (`piObserverGain L_P L_I`).
-3. Augmented error dynamics `(eq:errorDyn_PI)` and `H_∞` / `(P₂)` synthesis: reduces `H_∞`
-   stability (`IsHInftyStable`) and exponential convergence of `(x - xHat, Δu - ΔuHat)` to
-   `HInftyObserver.lean` via the state-reordering equivalence
+2. Proportional-Integral NDAE observer Eq. `(28)` (`arxiv_final.tex:539-545`): uses proportional
+   gain `L_P` on the state channels and integral gain `L_I` on the unknown-input channels
+   (`piObserverGain L_P L_I`).
+3. Augmented error dynamics Eq. `(30)` (`arxiv_final.tex:548`) and `H_∞` / `(P₂)` synthesis:
+   reduces `H_∞` stability (`IsHInftyStable`) and exponential convergence of
+   `(x - xHat, Δu - ΔuHat)` to `HInftyObserver.lean` via the state-reordering equivalence
    `piStatePerm : ((n_d ⊕ n_a) ⊕ n_u) ≃ ((n_d ⊕ n_u) ⊕ n_a)`.
 
 ## Main declarations
@@ -47,8 +48,7 @@ Formalization of Section III-B (`\label{section:robust_B}`) of `arXiv:2206.07623
 
 ## Source correspondence
 
-Corresponds to Section III-B (`\label{section:robust_B}`, `arxiv_final.tex` lines 500–552) of
-`arXiv:2206.07623v1`.
+Corresponds to Section III-B (`arxiv_final.tex:500-552`) of `arXiv:2206.07623v1`.
 -/
 
 public section

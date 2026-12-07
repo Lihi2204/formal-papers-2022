@@ -29,7 +29,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes the deterministic matrix-analytic ingredients underlying the proof of
 Theorem  (`main.tex`, lines 583–604) in Florent Benaych-Georges,
-*A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v1`,
+*A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v5`,
 under standard Lean axioms:
 
 1. **Positive-semidefinite trace inequality (`[FloRomain1, Lem. B.2]`)**:
@@ -48,7 +48,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.05690v1`):
+* `main.tex` (`arXiv:2201.05690v5`):
   * `[FloRomain1, Lem. B.2]` (`line 601`): `norm_trace_mul_posSemidef_le`,
     `norm_trace_posSemidef_mul_le`.
   * `H := T⁻¹ \mathrm{Tr}(G E)` (`line 584`) and `H = z G - q` (`line 604`):

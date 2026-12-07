@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Constantin Octavian Puiu, "Brand New
-   K-FACs: Speeding up K-FAC with Online Decomposition Updates", arXiv:2210.08494 (v1),
+   K-FACs: Speeding up K-FAC with Online Decomposition Updates", arXiv:2210.08494 (v2),
    https://arxiv.org/abs/2210.08494. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.NumericalAnalysis.LinearAlgebra.IncrementalSVD
 # Light Correction (B-KFAC-C) and Linear-Time Factored Inverse Application
 
 Formalizes Sections 3.4 and 5 of Constantin Octavian Puiu's *Brand New K-FACs: Speeding up K-FAC
-with Online Decomposition Updates* (`arXiv:2210.08494v1`):
+with Online Decomposition Updates* (`arXiv:2210.08494v2`):
 
 1. **Column-selection partial inverse (`colIdxInv`)**: partial inverse of an injective index
    selection `colIdx : Fin n_crc ↪ Fin r` without replacement.

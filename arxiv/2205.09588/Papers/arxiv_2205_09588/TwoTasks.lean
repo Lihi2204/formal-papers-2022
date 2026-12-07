@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Itay Evron, Edward Moroshko, Rachel Ward,
    Nati Srebro, Daniel Soudry, "How catastrophic can catastrophic forgetting be in linear
-   regression?", arXiv:2205.09588 (v1), https://arxiv.org/abs/2205.09588. Original paper
+   regression?", arXiv:2205.09588 (v2), https://arxiv.org/abs/2205.09588. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Cyclic Two-Task Forgetting Bounds, Exact Worst Case, and Asymptotic Rate
 
 This module formalizes Section 5.1 (`05_alternating.tex`) and Appendix C.1 (`93_sec5.tex`) of
-`arXiv:2205.09588v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
+`arXiv:2205.09588v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 building on `Papers.arxiv_2205_09588.TwoTasksNoForgetting`:
 - exact residual cyclic two-task forgetting identity, principal-angle upper bound, and
   singular-value saturation (`lem:2_tasks_forgetting`);

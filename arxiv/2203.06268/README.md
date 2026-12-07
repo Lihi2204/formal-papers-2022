@@ -1,6 +1,8 @@
-# Enumerating Coprime Permutations (`arXiv:2203.06268v1`)
+# Enumerating Coprime Permutations (`arXiv:2203.06268v2`)
 
-Lean 4 formalization of Ashwin Sah and Mehtaab Sawhney, *"Enumerating coprime permutations"* (`arXiv:2203.06268v1`, DOI `10.1112/mtk.12159`, *Mathematika*, 2022), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ashwin Sah and Mehtaab Sawhney, *"Enumerating coprime permutations"* (`arXiv:2203.06268v2`, DOI `10.1112/mtk.12159`, *Mathematika*, 2022), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main Results
 
@@ -37,5 +39,5 @@ $$c = \frac{1}{2}\prod_{p > 2} \frac{(p-1)^{2(1-1/p)}}{p(p-2)^{1-2/p}}$$
 
 ## Source & Attribution
 
-- **Source paper**: Ashwin Sah, Mehtaab Sawhney, *"Enumerating coprime permutations"*, `arXiv:2203.06268v1` (`https://arxiv.org/abs/2203.06268`), DOI `https://doi.org/10.1112/mtk.12159`, *Mathematika* 68 (2022), no. 4, 1085–1104.
+- **Source paper**: Ashwin Sah, Mehtaab Sawhney, *"Enumerating coprime permutations"*, `arXiv:2203.06268v2` (`https://arxiv.org/abs/2203.06268`), DOI `https://doi.org/10.1112/mtk.12159`, *Mathematika* 68 (2022), no. 4, 1085–1104.
 - **License & provenance**: The arXiv source submission (the source archive) is dedicated to the public domain under CC0 1.0 (`https://creativecommons.org/publicdomain/zero/1.0/`, legal code `https://creativecommons.org/publicdomain/zero/1.0/legalcode`) and provided without warranties. This AI-generated Lean 4 formalization is an adapted work; no endorsement by the original authors is implied.

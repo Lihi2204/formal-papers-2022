@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2202.03858"
     source_category: "arxiv"
     arxiv: "2202.03858"
+    arxiv_version: "v1"
     submitted_date: "2022-02-08"
     doi: "10.1016/j.ejor.2023.09.040"
     venue: "European Journal of Operational Research, 2023"

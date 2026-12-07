@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guanlong Bao, Fangqin Ye, "A Carleson type
-   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v1,
+   measure and a family of M\"obius invariant function spaces", arXiv:2208.03706v2,
    https://arxiv.org/abs/2208.03706. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Complex.Conformal.Area
 Formalizes the Möbius-invariant reciprocal-defect characterization of $s$-Carleson zero sequences
 for Blaschke products in $F(p, p-2, s)$ under standard Lean axioms for Guanlong Bao and Fangqin
 Ye, *"A Carleson type measure and a family of Möbius invariant function spaces"*
-(`arXiv:2208.03706v1`).
+(`arXiv:2208.03706v2`).
 
 ## Main declarations
 - **Guarded reciprocal-defect energy, conformal change of variables, and Nolder equivalence**:
@@ -62,7 +62,7 @@ Ye, *"A Carleson type measure and a family of Möbius invariant function spaces"
   `dyadicRadialSeq_blaschkeReciprocal_benchmark`.
 
 ## Source correspondence
-`main.tex` (`arXiv:2208.03706v1`), Section 3 (lines 344–510):
+`main.tex` (`arXiv:2208.03706v2`), Section 3 (lines 344–510):
 - Equations `\label{N condition1}` and `\label{N condition}` (lines 350–356):
   `iSup_lintegral_inv_norm_rpow_lt_top_iff_sub_one`,
   `iSup_lintegral_inv_norm_blaschke_rpow_lt_top_iff_sub_one`.

@@ -6,7 +6,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.PivotedQR
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Farazmand, Arvind K. Saibaba,
    "Tensor-based flow reconstruction from optimally located sensor measurements",
-   arXiv:2208.09875 (v1), https://arxiv.org/abs/2208.09875, DOI:
+   arXiv:2208.09875 (v2), https://arxiv.org/abs/2208.09875, DOI:
    https://doi.org/10.1017/jfm.2023.269. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.PivotedQR
 # Vectorized POD-DEIM Sensor Placement and Error Bounds
 
 Formalization of Section 2.2 (Eqs. (2.2)–(2.3)) and Section 3.2 (Eq. (3.2)) of
-`arXiv:2208.09875v1`:
+`arXiv:2208.09875v2`:
 - CPQR sensor selection (`Matrix.IsColPivotedQR`, `Matrix.pivotedRowEmbed`), block factorization
   $U_r^\top [P_1\ P_2] = Q_1 [R_{11}\ R_{12}]$, unweighted orthonormality/projector bridges
   (`isQOrthonormal_one_iff`, `qOrthProj_one_eq`), and invertibility of $S^\top U_r$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul A Cummings, Brian Ortega, "On a
-   reformulation of the commutator subgroup", arXiv:2211.00187 (v1),
+   reformulation of the commutator subgroup", arXiv:2211.00187 (v3),
    https://arxiv.org/abs/2211.00187. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -73,14 +73,14 @@ cardinality `2`.
 ## Source correspondence
 
 *  (Section 2 commutator-subgroup preliminaries and inductive equation steps,
-  lines 142–153 of `arXiv:2211.00187v1`): `commutator_leftRel_iff_mul_inv_mem`,
+  lines 142–153 of `arXiv:2211.00187v3`): `commutator_leftRel_iff_mul_inv_mem`,
   `commutator_mul_inv_mem_comm`, `mem_commutator_iff_exists_nonempty_list_commutators`,
   `commutatorElement_mem_orientable`, `mem_orientable_of_mul_commutatorElement_mem`.
-*  (Section 2 first main theorem, lines 146–153 of `arXiv:2211.00187v1`):
+*  (Section 2 first main theorem, lines 146–153 of `arXiv:2211.00187v3`):
   `orientable_subset_commutator`, `commutator_subset_orientable`, `orientable_eq_commutator`,
   `mem_orientable_group_iff`, `orientableSubsemigroup_eq_commutator_toSubsemigroup`,
   `orientableSubgroup`, `orientableSubgroup_eq_commutator`.
-* Section 2 second main theorem (unlabelled theorem on lines 155–159 of `arXiv:2211.00187v1`):
+* Section 2 second main theorem (unlabelled theorem on lines 155–159 of `arXiv:2211.00187v3`):
   `orientablyEquivalent_of_mul_inv_mem_orientable`,
   `mul_inv_mem_commutator_of_orientablyEquivalent`, `orientablyEquivalent_group_iff`,
   `orientablyEquivalent_group_iff_leftRel`, `orientableEquivClass_eq_commutatorClass`,

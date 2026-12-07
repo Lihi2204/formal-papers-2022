@@ -44,7 +44,7 @@ and `pathWalkCount`, automatic vanishing of the deleted Laplacian minor and `com
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`), Section 3: `eq:SCGF`, `eq:moment_trajectories`,
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`), Section 3: `eq:SCGF`, `eq:moment_trajectories`,
   `eq:ThetaFin`, `eq:permutationperformed`, and lines 332–361.
 
 ## Formalization Notes

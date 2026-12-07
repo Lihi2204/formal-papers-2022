@@ -27,8 +27,8 @@ Lean axioms:
    $\mathbf{z}_0 = \mathbf{0}$, $\mathbf{p}_0 = \mathbf{1}$, $\mathbf{y}_0 = \mathbf{0}$, and single
    modified iteration `Papers.«arxiv-2203.00250».mnwatvStep` combining `sigmaUpdate`, interior
    characteristic blocking `interiorBlock` on the perturbation iterate $\delta\bm{\sigma}_{n+1}$
-   (preserving the reference background $\sigma_0$ outside $\widetilde\Omega$ in `\eqref{a51}` and
-   `\eqref{modify_result}`), `zUpdate`, regularized stacked edge weights, and `yUpdate`, together
+   (preserving the reference background $\sigma_0$ outside $\widetilde\Omega$ in Eq. (9) and
+   Eq. (12)), `zUpdate`, regularized stacked edge weights, and `yUpdate`, together
    with specialization to `nwatvStep` on `Set.univ`, exterior vanishing, Pythagorean $\ell_2$
    decomposition, norm contraction, weight bounds, and $(\lambda, \rho, \mathbf{y})$ scaling
    invariance.
@@ -76,9 +76,8 @@ Lean axioms:
 
 ## Source correspondence
 
-- Section IV-B, `\label{The proposed algorithm}` (Algorithm 1, lines 314–329), `\eqref{a51}`,
-  `\eqref{modify_result}`, `\eqref{a62}`, `\eqref{a7}`, `\eqref{a8}`, and Section VI
-  (`\label{section:discussion}`, line 587): `Papers.«arxiv-2203.00250».admmInitState`,
+- Section IV-B, Algorithm 1 (lines 314–329), Eq. (9), Eq. (12), Eq. (10), Eq. (8c), Eq. (8d),
+  and Section VI (line 587): `Papers.«arxiv-2203.00250».admmInitState`,
   `Papers.«arxiv-2203.00250».mnwatvStep`, `Papers.«arxiv-2203.00250».mnwatvStep_univ_eq_nwatvStep`,
   `Papers.«arxiv-2203.00250».mnwatvStep_z_scale_invariant`,
   `Papers.«arxiv-2203.00250».mnwatvStep_z_eq_ratio`, `Papers.«arxiv-2203.00250».stepChangeNorm`,

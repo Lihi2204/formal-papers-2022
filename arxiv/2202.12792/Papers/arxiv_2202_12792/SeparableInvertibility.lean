@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changqing Xu, "Separable symmetric tensors
-   and separable anti-symmetric tensors", arXiv:2202.12792 (v1),
+   and separable anti-symmetric tensors", arXiv:2202.12792 (v3),
    https://arxiv.org/abs/2202.12792. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Invertibility of Separable Tensors and Separability of Anti-Symmetric Tensors
 
 Formalizes Section 4 of Changqing Xu, *Separable symmetric tensors and separable anti-symmetric
-tensors* (`arXiv:2202.12792v1`), under standard Lean axioms.
+tensors* (`arXiv:2202.12792v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ tensors* (`arXiv:2202.12792v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2202.12792v1`), Section 4 (lines 521–626):
+* `main.tex` (`arXiv:2202.12792v3`), Section 4 (lines 521–626):
   - Opening spectral discussion on anti-symmetric tensors (lines 524–525) ->
     `homogForm_eq_zero_of_isAntiSymmetric`, `vecContract_eq_zero_of_isAntiSymmetric`,
     `eq_zero_of_isRealEigenvalue_of_isAntiSymmetric`
@@ -84,7 +84,7 @@ tensors* (`arXiv:2202.12792v1`), under standard Lean axioms.
 
 ## Formalization notes
 
-* Section 4, Lemma 4.1 (`\label{le4-1}`, lines 536–547, `arXiv:2202.12792v1`): For `m = 2k ≥ 4`,
+* Section 4, Lemma 4.1 (`\label{le4-1}`, lines 536–547, `arXiv:2202.12792v3`): For `m = 2k ≥ 4`,
   even-order tensor multiplication contracts `k` modes rather than `m - 1` modes, so
   `(\mathcal{B}\mathcal{A}) x^{m-1}` does not associate as `\mathcal{B}(\mathcal{A} x^{m-1})`. On
   `m = 4` (`k = 2`) and `n = 5` (`1 ≤ m < n`), `lemma41Counterexample` is even-order invertible
@@ -94,12 +94,12 @@ tensors* (`arXiv:2202.12792v1`), under standard Lean axioms.
   `not_isComplexEigenvalue_zero_of_isEvenInvertible_two`) and for all even orders via the
   half-mode contraction `halfContract A x ≠ 0` (`halfContract_ne_zero_of_isEvenInvertible`), which
   suffices to establish Theorem 4.2 (`\label{th4-2}`) unconditionally.
-* Section 4, lines 565–572 (`\mathcal{Q}_n`, `arXiv:2202.12792v1`): Under the Section 3
+* Section 4, lines 565–572 (`\mathcal{Q}_n`, `arXiv:2202.12792v3`): Under the Section 3
   normalization `\mathcal{L} = (n!)^{-1/2} \sum_{\sigma} (-1)^{\tau(\sigma)} \sigma`, the nonzero
   entries of `\mathcal{Q}_n = \mathcal{L}(e_1 \times \cdots \times e_n)` equal `\pm (n!)^{-1/2}`
   (`stdSAS_apply_of_bijective`), while `\mathcal{L}(A_1 \times \cdots \times A_n) = \det(A)
   \mathcal{Q}_n` (`extWedge_eq_det_smul_stdSAS`) holds with the exact scalar `\det(A)`.
-* Section 4, Example 4.5 (`\label{ex4-5}`, lines 611–625, `arXiv:2202.12792v1`): Every
+* Section 4, Example 4.5 (`\label{ex4-5}`, lines 611–625, `arXiv:2202.12792v3`): Every
   anti-symmetric tensor in `\mathcal{T}_{3;4}` is separable anti-symmetric
   (`isSeparableAntiSymm_of_isAntiSymmetric_three_four`), corresponding geometrically to
   `\dim \Lambda^3 \mathbb{R}^4 = 4`; in particular, the tensor defined by

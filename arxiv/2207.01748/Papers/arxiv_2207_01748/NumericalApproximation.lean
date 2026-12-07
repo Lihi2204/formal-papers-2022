@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2207_01748.Basic
@@ -20,30 +21,32 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Numerical Approximation of the Mean-Field Flow and Source Discrepancy Witnesses
 
-Formalization of Section 3.4 (`sec:org03172c0`, Eqs. (32)–(38)) of Della Noce and Cournède
-(`arXiv:2207.01748`), together with compiling mathematical counterexamples for the three source
-formula discrepancies documented in `README.md#formalization-notes`.
+Formalization of Section 3.4 (`schneider_article.tex`, lines 1032–1255, Eqs. (57)–(70)) of Della
+Noce and Cournède (`arXiv:2207.01748`), together with compiling mathematical counterexamples for
+the source formula and proof discrepancies documented in `README.md#formalization-notes`.
 
 ## Main declarations
 
 * `Papers.arxiv_2207_01748.piecewiseCompetitionIntegral` and
-  `Papers.arxiv_2207_01748.piecewiseCompetitionIntegral_eq` — exact evaluation (Eq. (38)) of the
-  exponentially weighted piecewise-constant competition potential integral (Eq. (32)), together
+  `Papers.arxiv_2207_01748.piecewiseCompetitionIntegral_eq` — exact evaluation (Eq. (70)) of the
+  exponentially weighted piecewise-constant competition potential integral (Eq. (57)), together
   with Gompertz comparison bounds `approxMeanFieldFlow_gompertz_bounds`.
 * `Papers.arxiv_2207_01748.multiIndexSet`, `Papers.arxiv_2207_01748.card_multiIndexSet`, and
-  `Papers.arxiv_2207_01748.card_multiIndexSet_eq_sum` — the multi-index set `A^k_d` (Eq. (34))
-  and its cardinality `n(k, d) = ∑_{ℓ=0}^d (k + ℓ - 1 choose k - 1) = (k + d choose d)` (Eq. (35)).
+  `Papers.arxiv_2207_01748.card_multiIndexSet_eq_sum` — the multi-index set `A^k_d` (Eq. (62))
+  and its cardinality `n(k, d) = ∑_{ℓ=0}^d (k + ℓ - 1 choose k - 1) = (k + d choose d)` (Eq. (63)).
 * `Papers.arxiv_2207_01748.polyFeature`, `Papers.arxiv_2207_01748.initialSpatialFeature`,
   `Papers.arxiv_2207_01748.stepSpatialFeature`, and
   `Papers.arxiv_2207_01748.clampedPotentialPredictor` — polynomial feature families `q^k_d`,
-  `f^3_d` (Eq. (33)), `f^5_d` (Eq. (37)), and clamped `[0, 1]` predictors (Eq. (37)).
+  `f^3_d` (Eq. (60)), `f^5_d` (Eq. (69)), and clamped `[0, 1]` predictors (Eq. (66)).
 * `Papers.arxiv_2207_01748.erratum_eq2_counterexample`,
-  `Papers.arxiv_2207_01748.erratum_kx_counterexample`, and
-  `Papers.arxiv_2207_01748.erratum_alphaS_counterexample` — explicit counterexamples on genuine
-  model parameters to the three typographical formulas in `arXiv:2207.01748v1`.
+  `Papers.arxiv_2207_01748.erratum_kx_counterexample`,
+  `Papers.arxiv_2207_01748.erratum_alphaS_counterexample`,
+  `Papers.arxiv_2207_01748.erratum_eq71_prefactor_counterexample`, and
+  `Papers.arxiv_2207_01748.erratum_product_coupling_counterexample` — explicit counterexamples on
+  genuine model parameters to the source formula and proof discrepancies in `arXiv:2207.01748v1`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set intervalIntegral
 open scoped Topology
@@ -55,7 +58,8 @@ noncomputable section
 /-! ### Section 3.4: Piecewise-constant competition potential and flow approximation -/
 
 /-- Piecewise-constant integrated competition potential `Ĉ_∞(t, s, θ)` over a time grid
-`t₀ ≤ t₁ ≤ ... ≤ t_M` (`schneider_article.tex`, Eq. (32)). -/
+`t₀ ≤ t₁ ≤ ... ≤ t_M` (`schneider_article.tex`, Eq. (57)). -/
+@[nolint defsWithUnderscore]
 noncomputable def piecewiseCompetitionIntegral {M : ℕ} (tGrid : Fin (M + 1) → ℝ)
     (cCoeff : Fin M → ℝ) (γ t : ℝ) : ℝ :=
   γ * ∑ k : Fin M, ∫ τ in (0 : ℝ)..t,
@@ -63,7 +67,8 @@ noncomputable def piecewiseCompetitionIntegral {M : ℕ} (tGrid : Fin (M + 1) �
       Real.exp (γ * (τ - t))
 
 /-- Approximated mean-field characteristic flow `ŝ_∞(t, s, θ)` associated with a piecewise-constant
-competition potential (`schneider_article.tex`, Eq. (32)). -/
+competition potential (`schneider_article.tex`, Eq. (57)). -/
+@[nolint defsWithUnderscore]
 noncomputable def approxMeanFieldFlow {M : ℕ} (sₘ S γ s : ℝ) (tGrid : Fin (M + 1) → ℝ)
     (cCoeff : Fin M → ℝ) (t : ℝ) : ℝ :=
   sₘ * (s / sₘ) ^ Real.exp (-γ * t) *
@@ -143,7 +148,7 @@ private lemma integral_indicator_Ico_exp {a b t γ : ℝ} (hab : a ≤ b) (ha : 
         hint_ftc a b]
       simp [htb, not_lt_of_ge htb]
 
-/-- **Equation (38) (`schneider_article.tex:1249-1252`)**: closed-form evaluation of the
+/-- **Equation (70) (`schneider_article.tex:1249-1252`)**: closed-form evaluation of the
 piecewise-constant competition integral `Ĉ_∞(t, s, θ)` over a grid `0 = t₀ ≤ t₁ ≤ ... ≤ t_M`. -/
 theorem piecewiseCompetitionIntegral_eq {M : ℕ} {tGrid : Fin (M + 1) → ℝ}
     (ht0 : tGrid 0 = 0) (hmono : Monotone tGrid) (cCoeff : Fin M → ℝ)
@@ -316,7 +321,8 @@ theorem approxMeanFieldFlow_gompertz_bounds {M : ℕ} {sₘ S γ s : ℝ}
 
 /-! ### Multi-index sets `A^k_d`, polynomial feature maps, and clamped predictors -/
 
-/-- Multi-index set `A^k_d = {α ∈ ℕ^k | α₁ + ... + α_k ≤ d}` (`schneider_article.tex`, Eq. (34)). -/
+/-- Multi-index set `A^k_d = {α ∈ ℕ^k | α₁ + ... + α_k ≤ d}` (`schneider_article.tex`, Eq. (62)). -/
+@[nolint defsWithUnderscore]
 def multiIndexSet (k d : ℕ) : Finset (Fin k → ℕ) :=
   (Fintype.piFinset fun _ : Fin k ↦ Finset.range (d + 1)).filter (fun α ↦ ∑ i : Fin k, α i ≤ d)
 
@@ -403,7 +409,7 @@ theorem card_multiIndexSet (k d : ℕ) :
       · intro _ _; rfl
     rw [hrev, sum_range_choose_diag]
 
-/-- **Equation (35) (`schneider_article.tex:1136`)**: for `k ≥ 1`,
+/-- **Equation (63) (`schneider_article.tex:1136`)**: for `k ≥ 1`,
 `Card(A^k_d) = ∑_{ℓ=0}^d (k + ℓ - 1 choose k - 1) = n(k, d)`. -/
 theorem card_multiIndexSet_eq_sum {k : ℕ} (hk : 1 ≤ k) (d : ℕ) :
     (multiIndexSet k d).card =
@@ -424,17 +430,20 @@ theorem card_multiIndexSet_eq_sum {k : ℕ} (hk : 1 ≤ k) (d : ℕ) :
     have h4 : m + d + 1 = m + 1 + d := by omega
     rw [h1, h2, Nat.choose_succ_succ (m + d + 1) d, hsymm, h4]
 
-/-- Polynomial feature vector `q^k_d(x) = (x₁^{α₁} ... x_k^{α_k})_{α ∈ A^k_d}` (`Eq. (34)`). -/
+/-- Polynomial feature vector `q^k_d(x) = (x₁^{α₁} ... x_k^{α_k})_{α ∈ A^k_d}` (`Eq. (62)`). -/
+@[nolint defsWithUnderscore]
 def polyFeature (k d : ℕ) (x : Fin k → ℝ) (α : multiIndexSet k d) : ℝ :=
   ∏ i : Fin k, x i ^ (α.1 i)
 
-/-- Spatial-size feature map `f^3_d(s, x, y)` for the initial competition potential (`Eq. (33)`). -/
+/-- Spatial-size feature map `f^3_d(s, x, y)` for the initial competition potential (`Eq. (60)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def initialSpatialFeature (sₘ σₓ μₓ μᵧ Lₓ Lᵧ : ℝ) (d : ℕ)
     (s x y : ℝ) (α : multiIndexSet 3 d) : ℝ :=
   polyFeature 3 d ![Real.log (s / sₘ), Real.arctan ((x - μₓ) / Lₓ), Real.arctan ((y - μᵧ) / Lᵧ)] α /
     (1 + ((x - μₓ) ^ 2 + (y - μᵧ) ^ 2) / σₓ ^ 2)
 
-/-- Full trait feature map `f^5_d(s, x, y, S, γ)` for subsequent time steps (`Eq. (37)`). -/
+/-- Full trait feature map `f^5_d(s, x, y, S, γ)` for subsequent time steps (`Eq. (69)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepSpatialFeature (sₘ σₓ μₓ μᵧ Lₓ Lᵧ Δt : ℝ) (d : ℕ)
     (s x y S γ : ℝ) (α : multiIndexSet 5 d) : ℝ :=
   polyFeature 5 d
@@ -442,11 +451,13 @@ noncomputable def stepSpatialFeature (sₘ σₓ μₓ μᵧ Lₓ Lᵧ Δt : ℝ
       Real.log (S / sₘ), Real.exp (-γ * Δt)] α /
     (1 + ((x - μₓ) ^ 2 + (y - μᵧ) ^ 2) / σₓ ^ 2)
 
-/-- Projection `p_{[0, 1]}(x) = max(min(1, x), 0)` onto `[0, 1]` (`Eq. (37)`). -/
+/-- Projection `p_{[0, 1]}(x) = max(min(1, x), 0)` onto `[0, 1]` (`Eq. (66)`). -/
+@[nolint defsWithUnderscore]
 def clampUnit (x : ℝ) : ℝ :=
   max (min 1 x) 0
 
-/-- Clamped polynomial competition predictor `Ĉ = p_{[0, 1]}(β · f)` (`Eq. (37)`). -/
+/-- Clamped polynomial competition predictor `Ĉ = p_{[0, 1]}(β · f)` (`Eq. (66)`). -/
+@[nolint defsWithUnderscore]
 def clampedPotentialPredictor {ι : Type*} [Fintype ι] (β f : ι → ℝ) : ℝ :=
   clampUnit (∑ i : ι, β i * f i)
 
@@ -470,7 +481,7 @@ theorem erratum_eq2_counterexample :
   · exact gompertzSol_zero zero_lt_one (by norm_num) (by norm_num)
 
 /-- **Erratum 2 counterexample (`arXiv:2207.01748v1`, Section 3.3 lines 954–956 and Appendix A.1
-Eq. (`eq:kx`), lines 1626–1629)**: for `μ₁ = μ₂ = δ_{(1, 0)}` and `x₁ = (1, 0)`, the left-hand
+Eq. (87), lines 1626–1629)**: for `μ₁ = μ₂ = δ_{(1, 0)}` and `x₁ = (1, 0)`, the left-hand
 side `∫ ‖x'₁ + x'₂ - 2 x₁‖² dπ₀ˣ` equals `0`, while the printed right-hand side without `+ 4 ‖x₁‖²`
 equals `-4 < 0` (and cannot equal `kˣ(...)² ≥ 0`). Including `+ 4 ‖x₁‖²` restores validity. -/
 theorem erratum_kx_counterexample :
@@ -493,7 +504,7 @@ theorem erratum_kx_counterexample :
   · linarith
   · simp [hzero]; linarith
 
-/-- **Erratum 3 counterexample (`arXiv:2207.01748v1`, Section 3.3 Eq. (27), line 963 and
+/-- **Erratum 3 counterexample (`arXiv:2207.01748v1`, Section 3.3 Eq. (51), line 963 and
 Appendix A.1 line 1640)**: with `sₘ = 1, Rₘ = 3, s₀ᵐᵃˣ = 2, Sₘ = 5 ∈ (sₘ, sₘ e^{Rₘ})` at
 `t = 0, s = 2, S = 5, C = 1/2`, the partial derivative `|∂𝒮/∂S| = 1 / √5` strictly exceeds the
 printed constant `α_S = s₀ᵐᵃˣ / Sₘ = 2 / 5`, whereas `1 / √5 ≤ 2 = s₀ᵐᵃˣ / sₘ` holds. -/
@@ -521,6 +532,240 @@ theorem erratum_alphaS_counterexample :
   constructor
   · nlinarith [hdS_sq]
   · nlinarith [hdS_sq]
+
+/-- **Erratum 4 counterexample (`arXiv:2207.01748v1`, Appendix A.1, Eqs. (71) and (73), lines
+1413–1419 and 1441–1444)**: for `N = 2`, `sₘ = 1`, `Rₘ = 2`, `S = e`, `γ = 1` (so
+`γ_N = 1 - 1 / (2 · 1 · 2) = 3 / 4`) and zero competition (`c = 0`), Proposition 2's ODE
+`u'(t) = γ log(S/sₘ) - γ_N u(t)` has variation-of-constants competition exponent
+`C_N(t) = γ ∫_0^t exp(γ_N (τ - t)) dτ = (4 / 3) (1 - exp(-3 t / 4))`, which strictly exceeds
+`1` at `t = 2` (violating `C_N ∈ [-1, 1]` in Eq. (72)), whereas the paper's misprinted `γ_N`
+prefactor gives `1 - exp(-3 t / 4) < 1` and fails Proposition 2's ODE. -/
+theorem erratum_eq71_prefactor_counterexample :
+    let γ : ℝ := 1
+    let γN : ℝ := γ * (1 - Real.log (Real.exp 1 / 1) / (2 * ((2 : ℝ) - 1) * 2))
+    let t : ℝ := 2
+    let CN_printed : ℝ := γN * ∫ τ in (0 : ℝ)..t, Real.exp (γN * (τ - t))
+    let CN_true : ℝ := γ * ∫ τ in (0 : ℝ)..t, Real.exp (γN * (τ - t))
+    γN = 3 / 4 ∧ CN_printed < 1 ∧ 1 < CN_true := by
+  intro γ γN t CN_printed CN_true
+  have hγN : γN = 3 / 4 := by
+    dsimp [γ, γN]
+    rw [div_one, Real.log_exp]
+    norm_num
+  have hint : ∫ τ in (0 : ℝ)..t, Real.exp (γN * (τ - t)) =
+      (1 - Real.exp (-γN * t)) / γN := by
+    have hd : ∀ τ ∈ uIcc (0 : ℝ) t,
+        HasDerivAt (fun x ↦ Real.exp (γN * (x - t)) / γN) (Real.exp (γN * (τ - t))) τ := by
+      intro τ _
+      have hlin : HasDerivAt (fun x ↦ γN * (x - t)) γN τ := by
+        simpa using ((hasDerivAt_id τ).sub_const t).const_mul γN
+      have hexp := (Real.hasDerivAt_exp (γN * (τ - t))).comp τ hlin
+      have hdiv := hexp.div_const γN
+      have hne : γN ≠ 0 := by rw [hγN]; norm_num
+      rwa [mul_div_cancel_right₀ _ hne] at hdiv
+    have hres := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+      ((by fun_prop : Continuous fun τ ↦ Real.exp (γN * (τ - t))).intervalIntegrable 0 t)
+    rw [hres, sub_self, mul_zero, Real.exp_zero, zero_sub, mul_neg, sub_div, neg_mul]
+  have hprint_eq : CN_printed = 1 - Real.exp (-γN * t) := by
+    dsimp [CN_printed]
+    rw [hint]
+    have hne : γN ≠ 0 := by rw [hγN]; norm_num
+    field_simp [hne]
+  have htrue_eq : CN_true = (4 / 3 : ℝ) * (1 - Real.exp (-(3 / 2 : ℝ))) := by
+    dsimp [CN_true]
+    rw [hint, hγN]
+    dsimp [γ, t]
+    ring_nf
+  have hexp_bound : Real.exp (-(3 / 2 : ℝ)) < 1 / 4 := by
+    have hsum := Real.sum_le_exp_of_nonneg (x := (3 / 2 : ℝ)) (by norm_num) 4
+    have hpoly : ∑ i ∈ Finset.range 4, (3 / 2 : ℝ) ^ i / (Nat.factorial i : ℝ) = 67 / 16 := by
+      simp [Finset.sum_range_succ, Nat.factorial]
+      norm_num
+    have h4 : (4 : ℝ) < Real.exp (3 / 2 : ℝ) := by linarith
+    rw [Real.exp_neg]
+    exact (inv_lt_iff_one_lt_mul₀ (Real.exp_pos _)).mpr (by linarith)
+  refine ⟨hγN, ?_, ?_⟩
+  · rw [hprint_eq]
+    linarith [Real.exp_pos (-γN * t)]
+  · rw [htrue_eq]
+    linarith
+
+/-- **Erratum 5 counterexample (`arXiv:2207.01748v1`, Section 3.3, lines 867–875)**: for a
+correlated initial distribution `μ₀ = (1/2) δ_{(1, 0, 4, 1)} + (1/2) δ_{(2, 0, 5, 1)}` on
+`ℝ × ℝ² × ℝ × ℝ` (satisfying Eq. (42) with `sₘ = 1/2, s₀ᵐⁱⁿ = 3/4, s₀ᵐᵃˣ = 5/2, Sₘ = 3,
+Rₘ = 3, γₘ = 2`), taking self-couplings `π_s, π_x, π_S, π_γ` of the four marginals and forming
+their product `π₀ = π_s ⊗ π_x ⊗ π_S ⊗ π_γ` yields second marginal `μ₀ˢ ⊗ μ₀ˣ ⊗ μ₀ˢ ⊗ μ₀ᵞ ≠ μ₀`,
+since `π₀.snd {(1, 0, 5, 1)} = 1 / 4 ≠ 0 = μ₀ {(1, 0, 5, 1)}`. -/
+theorem erratum_product_coupling_counterexample :
+    let z₁ : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ := (1, 0, 4, 1)
+    let z₂ : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ := (2, 0, 5, 1)
+    let z_bad : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ := (1, 0, 5, 1)
+    let μ₀ : Measure (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) :=
+      (1 / 2 : ENNReal) • Measure.dirac z₁ + (1 / 2 : ENNReal) • Measure.dirac z₂
+    let πs : Measure (ℝ × ℝ) :=
+      (1 / 2 : ENNReal) • Measure.dirac (1, 1) + (1 / 2 : ENNReal) • Measure.dirac (2, 2)
+    let πx : Measure (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) :=
+      Measure.dirac (0, 0)
+    let πS : Measure (ℝ × ℝ) :=
+      (1 / 2 : ENNReal) • Measure.dirac (4, 4) + (1 / 2 : ENNReal) • Measure.dirac (5, 5)
+    let πγ : Measure (ℝ × ℝ) := Measure.dirac (1, 1)
+    let π₀ : Measure ((ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) ×
+        (ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ)) :=
+      (πs.prod (πx.prod (πS.prod πγ))).map (fun p : (ℝ × ℝ) ×
+          ((EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) × (ℝ × ℝ) × (ℝ × ℝ)) ↦
+        ((p.1.1, p.2.1.1, p.2.2.1.1, p.2.2.2.1),
+         (p.1.2, p.2.1.2, p.2.2.1.2, p.2.2.2.2)))
+    πs.fst = μ₀.map (fun z ↦ z.1) ∧
+      πs.snd = μ₀.map (fun z ↦ z.1) ∧
+      πx.fst = μ₀.map (fun z ↦ z.2.1) ∧
+      πx.snd = μ₀.map (fun z ↦ z.2.1) ∧
+      πS.fst = μ₀.map (fun z ↦ z.2.2.1) ∧
+      πS.snd = μ₀.map (fun z ↦ z.2.2.1) ∧
+      πγ.fst = μ₀.map (fun z ↦ z.2.2.2) ∧
+      πγ.snd = μ₀.map (fun z ↦ z.2.2.2) ∧
+      π₀.snd {z_bad} = (1 / 4 : ENNReal) ∧
+      μ₀ {z_bad} = 0 ∧
+      π₀.snd ≠ μ₀ := by
+  intro z₁ z₂ z_bad μ₀ πs πx πS πγ π₀
+  have h12 : (1 : ℝ) ≠ 2 := by norm_num
+  have hbad1 : z_bad ≠ z₁ := by
+    intro h
+    have := congrArg (fun z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ ↦ z.2.2.1) h
+    norm_num [z_bad, z₁] at this
+  have hbad2 : z_bad ≠ z₂ := by
+    intro h
+    have := congrArg (fun z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ ↦ z.1) h
+    norm_num [z_bad, z₂] at this
+  have hm_s : Measurable (fun z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ ↦ z.1) := by fun_prop
+  have hm_x : Measurable (fun z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ ↦ z.2.1) := by fun_prop
+  have hm_S : Measurable (fun z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ ↦ z.2.2.1) := by
+    fun_prop
+  have hm_g : Measurable (fun z : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ × ℝ ↦ z.2.2.2) := by
+    fun_prop
+  have hs_fst : πs.fst = μ₀.map (fun z ↦ z.1) := by
+    dsimp [πs, μ₀]
+    rw [Measure.fst, Measure.map_add _ _ measurable_fst,
+      Measure.map_smul _ measurable_fst.aemeasurable,
+      Measure.map_smul _ measurable_fst.aemeasurable,
+      Measure.map_dirac' measurable_fst, Measure.map_dirac' measurable_fst,
+      Measure.map_add _ _ hm_s,
+      Measure.map_smul _ hm_s.aemeasurable,
+      Measure.map_smul _ hm_s.aemeasurable,
+      Measure.map_dirac' hm_s, Measure.map_dirac' hm_s]
+  have hs_snd : πs.snd = μ₀.map (fun z ↦ z.1) := by
+    dsimp [πs, μ₀]
+    rw [Measure.snd, Measure.map_add _ _ measurable_snd,
+      Measure.map_smul _ measurable_snd.aemeasurable,
+      Measure.map_smul _ measurable_snd.aemeasurable,
+      Measure.map_dirac' measurable_snd, Measure.map_dirac' measurable_snd,
+      Measure.map_add _ _ hm_s,
+      Measure.map_smul _ hm_s.aemeasurable,
+      Measure.map_smul _ hm_s.aemeasurable,
+      Measure.map_dirac' hm_s, Measure.map_dirac' hm_s]
+  have hx_fst : πx.fst = μ₀.map (fun z ↦ z.2.1) := by
+    dsimp [πx, μ₀]
+    rw [Measure.fst, Measure.map_dirac' measurable_fst,
+      Measure.map_add _ _ hm_x,
+      Measure.map_smul _ hm_x.aemeasurable,
+      Measure.map_smul _ hm_x.aemeasurable,
+      Measure.map_dirac' hm_x, Measure.map_dirac' hm_x]
+    dsimp [z₁, z₂]
+    rw [← add_smul, one_div, ENNReal.inv_two_add_inv_two, one_smul]
+  have hx_snd : πx.snd = μ₀.map (fun z ↦ z.2.1) := by
+    dsimp [πx, μ₀]
+    rw [Measure.snd, Measure.map_dirac' measurable_snd,
+      Measure.map_add _ _ hm_x,
+      Measure.map_smul _ hm_x.aemeasurable,
+      Measure.map_smul _ hm_x.aemeasurable,
+      Measure.map_dirac' hm_x, Measure.map_dirac' hm_x]
+    dsimp [z₁, z₂]
+    rw [← add_smul, one_div, ENNReal.inv_two_add_inv_two, one_smul]
+  have hS_fst : πS.fst = μ₀.map (fun z ↦ z.2.2.1) := by
+    dsimp [πS, μ₀]
+    rw [Measure.fst, Measure.map_add _ _ measurable_fst,
+      Measure.map_smul _ measurable_fst.aemeasurable,
+      Measure.map_smul _ measurable_fst.aemeasurable,
+      Measure.map_dirac' measurable_fst, Measure.map_dirac' measurable_fst,
+      Measure.map_add _ _ hm_S,
+      Measure.map_smul _ hm_S.aemeasurable,
+      Measure.map_smul _ hm_S.aemeasurable,
+      Measure.map_dirac' hm_S, Measure.map_dirac' hm_S]
+  have hS_snd : πS.snd = μ₀.map (fun z ↦ z.2.2.1) := by
+    dsimp [πS, μ₀]
+    rw [Measure.snd, Measure.map_add _ _ measurable_snd,
+      Measure.map_smul _ measurable_snd.aemeasurable,
+      Measure.map_smul _ measurable_snd.aemeasurable,
+      Measure.map_dirac' measurable_snd, Measure.map_dirac' measurable_snd,
+      Measure.map_add _ _ hm_S,
+      Measure.map_smul _ hm_S.aemeasurable,
+      Measure.map_smul _ hm_S.aemeasurable,
+      Measure.map_dirac' hm_S, Measure.map_dirac' hm_S]
+  have hγ_fst : πγ.fst = μ₀.map (fun z ↦ z.2.2.2) := by
+    dsimp [πγ, μ₀]
+    rw [Measure.fst, Measure.map_dirac' measurable_fst,
+      Measure.map_add _ _ hm_g,
+      Measure.map_smul _ hm_g.aemeasurable,
+      Measure.map_smul _ hm_g.aemeasurable,
+      Measure.map_dirac' hm_g, Measure.map_dirac' hm_g]
+    dsimp [z₁, z₂]
+    rw [← add_smul, one_div, ENNReal.inv_two_add_inv_two, one_smul]
+  have hγ_snd : πγ.snd = μ₀.map (fun z ↦ z.2.2.2) := by
+    dsimp [πγ, μ₀]
+    rw [Measure.snd, Measure.map_dirac' measurable_snd,
+      Measure.map_add _ _ hm_g,
+      Measure.map_smul _ hm_g.aemeasurable,
+      Measure.map_smul _ hm_g.aemeasurable,
+      Measure.map_dirac' hm_g, Measure.map_dirac' hm_g]
+    dsimp [z₁, z₂]
+    rw [← add_smul, one_div, ENNReal.inv_two_add_inv_two, one_smul]
+  have : IsFiniteMeasure πs := ⟨by simp [πs]⟩
+  have hπs_finite : SigmaFinite πs := inferInstance
+  have hπx_finite : SigmaFinite πx := inferInstance
+  have : IsFiniteMeasure πS := ⟨by simp [πS]⟩
+  have hπS_finite : SigmaFinite πS := inferInstance
+  have hπγ_finite : SigmaFinite πγ := inferInstance
+  have hπSγ_finite : SigmaFinite (πS.prod πγ) := inferInstance
+  have hπxSγ_finite : SigmaFinite (πx.prod (πS.prod πγ)) := inferInstance
+  have hbad_meas : π₀.snd {z_bad} = (1 / 4 : ENNReal) := by
+    have hm_map : Measurable (fun p : (ℝ × ℝ) ×
+        ((EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) × (ℝ × ℝ) × (ℝ × ℝ)) ↦
+        ((p.1.1, p.2.1.1, p.2.2.1.1, p.2.2.2.1),
+         (p.1.2, p.2.1.2, p.2.2.1.2, p.2.2.2.2))) := by fun_prop
+    rw [Measure.snd, Measure.map_map measurable_snd hm_map,
+      Measure.map_apply (measurable_snd.comp hm_map) (MeasurableSet.singleton z_bad)]
+    have hpre : (Prod.snd ∘ fun p : (ℝ × ℝ) ×
+        ((EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) × (ℝ × ℝ) × (ℝ × ℝ)) ↦
+        ((p.1.1, p.2.1.1, p.2.2.1.1, p.2.2.2.1),
+         (p.1.2, p.2.1.2, p.2.2.1.2, p.2.2.2.2))) ⁻¹' {z_bad} =
+        ((univ ×ˢ ({1} : Set ℝ)) ×ˢ ((univ ×ˢ ({0} : Set (EuclideanSpace ℝ (Fin 2)))) ×ˢ
+          ((univ ×ˢ ({5} : Set ℝ)) ×ˢ (univ ×ˢ ({1} : Set ℝ))))) := by
+      ext ⟨⟨s1, s2⟩, ⟨x1, x2⟩, ⟨S1, S2⟩, ⟨g1, g2⟩⟩
+      simp [z_bad]
+    rw [hpre, Measure.prod_prod, Measure.prod_prod, Measure.prod_prod]
+    have hps : πs (univ ×ˢ ({1} : Set ℝ)) = (1 / 2 : ENNReal) := by
+      dsimp [πs]
+      simp [Measure.dirac_apply' _ (MeasurableSet.univ.prod (MeasurableSet.singleton _)), h12.symm]
+    have hpx : πx (univ ×ˢ ({0} : Set (EuclideanSpace ℝ (Fin 2)))) = 1 := by
+      dsimp [πx]
+      simp [Measure.dirac_apply' _ (MeasurableSet.univ.prod (MeasurableSet.singleton _))]
+    have hpS : πS (univ ×ˢ ({5} : Set ℝ)) = (1 / 2 : ENNReal) := by
+      dsimp [πS]
+      simp [Measure.dirac_apply' _ (MeasurableSet.univ.prod (MeasurableSet.singleton _))]
+    have hpγ : πγ (univ ×ˢ ({1} : Set ℝ)) = 1 := by
+      dsimp [πγ]
+      simp [Measure.dirac_apply' _ (MeasurableSet.univ.prod (MeasurableSet.singleton _))]
+    rw [hps, hpx, hpS, hpγ]
+    simp only [one_div, mul_one, one_mul]
+    rw [← ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inl (by norm_num))]
+    norm_num
+  have hμ₀_bad : μ₀ {z_bad} = 0 := by
+    dsimp [μ₀]
+    simp [Measure.dirac_apply' _ (MeasurableSet.singleton z_bad), hbad1, hbad2]
+  refine ⟨hs_fst, hs_snd, hx_fst, hx_snd, hS_fst, hS_snd, hγ_fst, hγ_snd, hbad_meas, hμ₀_bad, ?_⟩
+  intro heq
+  rw [heq, hμ₀_bad] at hbad_meas
+  have hreal := congrArg ENNReal.toReal hbad_meas
+  norm_num at hreal
 
 end
 

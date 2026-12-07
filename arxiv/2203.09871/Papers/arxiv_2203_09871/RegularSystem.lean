@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lassi Paunonen, Jukka-Pekka Humaloja, "On
-   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v1),
-   https://arxiv.org/abs/2203.09871v1, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
+   Robust Regulation of PDEs: from Abstract Methods to PDE Controllers", arXiv:2203.09871 (v2),
+   https://arxiv.org/abs/2203.09871v2, DOI: https://doi.org/10.1109/CDC51059.2022.9993119.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,11 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TauCeti.Analysis.Semigroups.Generator.ComplexLinear
 public import TauCeti.Analysis.Semigroups.Resolvent.Complex
 public import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.Basic
@@ -23,26 +20,25 @@ public import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Regular Linear Systems and the Robust Output Regulation Problem
 
 Foundational definitions and properties for Section 2 of Paunonen and Humaloja (2022),
-*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v1`):
-- Sinusoidal reference and disturbance signals (`\eqref{eq:yrefwdist}`) over ordered frequencies
+*On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers* (`arXiv:2203.09871v2`):
+- Sinusoidal reference and disturbance signals (Eq. (1)) over ordered frequencies
   $0 = \omega_0 < \omega_1 < \dots < \omega_q$.
 - Locally square-integrable trajectories (`MemL2Loc`), exponentially weighted $L^2$ integrability
   (`MemExpWeightedL2`), and exponential stability of complex-linear $C_0$-semigroups.
 - Admissible control operators (`AdmissibleControlOperator`) and regular linear systems
-  `(A, B, C, D)` and `(A, [B, B_d], C, [D, D_d])` (`\eqref{eq:plant}`) on complex Hilbert spaces,
+  `(A, B, C, D)` and `(A, [B, B_d], C, [D, D_d])` (Eq. (2)) on complex Hilbert spaces,
   built on `TauCeti.Semigroups.StronglyContinuousSemigroup` and `LinearPMap`, together with
-  input-to-state maps, weak solutions (`\eqref{eq:plantweaksol}`), the $\Lambda$-extension
+  input-to-state maps, weak solutions (Eq. (3)), the $\Lambda$-extension
   $C_\Lambda$, and transfer functions $P(\lambda)$.
 - Stabilizability by bounded state feedback $K_0 \in \mathcal{L}(X, U)$ and bounded output
-  injection $L \in \mathcal{L}(Y, X)$ (`Assumption 2.1`, `\label{ass:StabAss}` and `Remark 2.2`),
-  stabilized transfer functions $P_K(\lambda)$ and $P_{KI}(\lambda)$, and the transmission-zero
-  assumption (`Assumption 2.3`).
-- The Robust Output Regulation Problem (`The Robust Output Regulation Problem`).
+  injection $L \in \mathcal{L}(Y, X)$ (`Assumption 2.1` and `Remark 2.2`).
+- The Robust Output Regulation Problem.
 
 ## Main declarations
 
@@ -51,26 +47,23 @@ Foundational definitions and properties for Section 2 of Paunonen and Humaloja (
 - `AdmissibleControlOperator`, `RegularLinearSystem`, `RegularLinearSystem.generator`,
   `RegularLinearSystem.transferFun`, `RegularLinearSystem.IsMildTrajectory`.
 - `PlantWithDisturbance`, `PlantWithDisturbance.IsPlantTrajectory`.
-- `FeedbackStabilizable`, `FeedbackStabilizable.transferFunPK`,
-  `FeedbackStabilizable.transferFunPKI`, `FeedbackStabilizable.transferFunPKI_smul_sub`.
-- `NoTransmissionZeros`, `AbstractController`, `ClosedLoopRegulationSystem`, `SolvesRORP`.
+- `FeedbackStabilizable`, `AbstractController`, `ClosedLoopRegulationSystem`, `SolvesRORP`.
 
 ## Source correspondence
 
-Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v1`):
-- Section 2.1 (`\eqref{eq:yrefwdist}`, `\begin{RORP}`): `ExosystemFrequencies`,
+Compiled source `PauHumCDC22-arXiv-ver2.tex` (`arXiv:2203.09871v2`):
+- Section 2.1 (Eq. (1), Problem RORP): `ExosystemFrequencies`,
   `sinusoidalSignal`, `MemExpWeightedL2`, `SolvesRORP`.
-- Section 2.2 (`\label{sec:plant}`, `\eqref{eq:plant}`, `\eqref{eq:plantweaksol}`):
+- Section 2.2 (Eqs. (2)–(3)):
   `AdmissibleControlOperator`, `RegularLinearSystem`, `PlantWithDisturbance`.
 - Assumption 2.1 and Remark 2.2: `FeedbackStabilizable`.
-- Assumption 2.3: `NoTransmissionZeros`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,7 +75,7 @@ namespace Papers.arxiv_2203_09871
 /-! ### 1. Exosystem Frequencies, Sinusoidal Signals, and Function Spaces -/
 
 /-- Ordered exosystem frequencies $0 = \omega_0 < \omega_1 < \dots < \omega_q$
-(`\eqref{eq:yrefwdist}`). -/
+(Eq. (1)). -/
 structure ExosystemFrequencies (q : ℕ) where
   /-- Frequency values $\omega_0, \dots, \omega_q \in \mathbb{R}$. -/
   freq : Fin (q + 1) → ℝ
@@ -119,7 +112,7 @@ theorem freq_add_freq_ne_zero {j k : Fin (q + 1)} (hjk : j ≠ k) : ω.freq j + 
 
 end ExosystemFrequencies
 
-/-- Sinusoidal signal $\sum_{k=0}^q c_k \cos(\omega_k t + \theta_k)$ (`\eqref{eq:yrefwdist}`). -/
+/-- Sinusoidal signal $\sum_{k=0}^q c_k \cos(\omega_k t + \theta_k)$ (Eq. (1)). -/
 def sinusoidalSignal {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {q : ℕ}
     (ω : ExosystemFrequencies q) (amp : Fin (q + 1) → E) (phase : Fin (q + 1) → ℝ)
     (t : ℝ) : E :=
@@ -129,8 +122,8 @@ theorem sinusoidalSignal_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ
     (ω : ExosystemFrequencies q) (amp : Fin (q + 1) → E) (phase : Fin (q + 1) → ℝ)
     (t : ℝ) :
     sinusoidalSignal ω amp phase t =
-      ∑ k : Fin (q + 1), (Real.cos (ω.freq k * t + phase k) : ℂ) • amp k :=
-  rfl
+      ∑ k : Fin (q + 1), (Real.cos (ω.freq k * t + phase k) : ℂ) • amp k := by
+  unfold sinusoidalSignal; rfl
 
 @[simp]
 theorem sinusoidalSignal_zero_amp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {q : ℕ}
@@ -189,7 +182,7 @@ theorem real_cos_smul_eq_half_exp {E : Type*} [NormedAddCommGroup E] [NormedSpac
   module
 
 /-- Locally square-integrable functions $L^2_{\mathrm{loc}}(0, \infty; E)$. -/
-def MemL2Loc {E : Type*} [NormedAddCommGroup E] (f : ℝ → E) : Prop :=
+@[expose] def MemL2Loc {E : Type*} [NormedAddCommGroup E] (f : ℝ → E) : Prop :=
   AEStronglyMeasurable f (volume.restrict (Ioi 0)) ∧
     ∀ T : ℝ, 0 < T → IntegrableOn (fun t ↦ ‖f t‖ ^ 2) (Ioc 0 T) volume
 
@@ -310,7 +303,7 @@ theorem MemL2Loc.shift {E : Type*} [NormedAddCommGroup E] {f : ℝ → E}
 
 /-- Exponentially weighted $L^2$-integrability
 $\int_0^\infty e^{2\alpha t} \|f(t)\|^2 dt < \infty$. -/
-def MemExpWeightedL2 {E : Type*} [NormedAddCommGroup E] (α : ℝ) (f : ℝ → E) : Prop :=
+@[expose] def MemExpWeightedL2 {E : Type*} [NormedAddCommGroup E] (α : ℝ) (f : ℝ → E) : Prop :=
   IntegrableOn (fun t ↦ Real.exp (2 * α * t) * ‖f t‖ ^ 2) (Ioi 0) volume
 
 theorem memExpWeightedL2_iff {E : Type*} [NormedAddCommGroup E] (α : ℝ) (f : ℝ → E) :
@@ -329,7 +322,7 @@ theorem MemExpWeightedL2.congr_ae {E : Type*} [NormedAddCommGroup E] {α : ℝ} 
 
 /-- A $C_0$-semigroup $T(t)$ is exponentially stable if $\|T(t)\| \le M e^{\omega t}$ for some
 $M \ge 1$ and $\omega < 0$. -/
-def IsExponentiallyStable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+@[expose] def IsExponentiallyStable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (T : TauCeti.Semigroups.StronglyContinuousSemigroup X) : Prop :=
   ∃ M ω : ℝ, 1 ≤ M ∧ ω < 0 ∧ T.HasGrowthBound ω M
 
@@ -395,7 +388,7 @@ structure AdmissibleControlOperator {X : Type*}
   inputMap_bound_unit : ∃ C_in : ℝ, 0 ≤ C_in ∧ ∀ {t : ℝ} {u : ℝ → U},
     0 ≤ t → t ≤ 1 → MemL2Loc u →
     ‖inputMap t u‖ ^ 2 ≤ C_in ^ 2 * ∫ s in Ioc 0 t, ‖u s‖ ^ 2
-  /-- Weak integral identity against $D(A^*)$ (`\eqref{eq:plantweaksol}`,
+  /-- Weak integral identity against $D(A^*)$ (Eq. (3),
   Tucsnak–Weiss 2009, Rem. 4.2.6). -/
   inputMap_weak : ∀ {u : ℝ → U}, MemL2Loc u →
     ∀ (t : ℝ) (phi : (semigroup.complexGenerator isComplexLinear).adjoint.domain), 0 ≤ t →
@@ -584,7 +577,7 @@ end AdmissibleControlOperator
 complex generator $A$, dual control operator $B^* : D(A^*) \to U$, admissible input-to-state
 channel $\Phi_t$, $\Lambda$-extension $C_\Lambda : D(C_\Lambda) \subset X \to Y$, feedthrough
 $D \in \mathcal{L}(U, Y)$, and well-posed mild/weak trajectories
-(`\eqref{eq:plant}`, `\eqref{eq:plantweaksol}`). -/
+(Eq. (2), Eq. (3)). -/
 structure RegularLinearSystem (X U Y : Type*)
     [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
     [NormedAddCommGroup U] [InnerProductSpace ℂ U] [CompleteSpace U]
@@ -694,7 +687,7 @@ variable {X U Y : Type*}
   (sys : RegularLinearSystem X U Y)
 
 /-- The infinitesimal generator $A : D(A) \subset X \to X$ as a complex partial linear map. -/
-def generator : X →ₗ.[ℂ] X :=
+@[expose] def generator : X →ₗ.[ℂ] X :=
   sys.semigroup.complexGenerator sys.isComplexLinear
 
 theorem generator_def : sys.generator = sys.semigroup.complexGenerator sys.isComplexLinear :=
@@ -711,21 +704,21 @@ theorem isClosed_generator : sys.generator.IsClosed :=
 
 /-- The transfer function $P(\lambda) = C_\Lambda R(\lambda, A_{-1}) B + D \in \mathcal{L}(U, Y)$
 for $\lambda \in \rho(A)$. -/
-def transferFun (lambda : ℂ) : U →L[ℂ] Y :=
+@[expose] def transferFun (lambda : ℂ) : U →L[ℂ] Y :=
   sys.transferOp lambda
 
 theorem transferFun_def (lambda : ℂ) : sys.transferFun lambda = sys.transferOp lambda :=
   rfl
 
 /-- Mild state trajectory $x(t) = T(t) x_0 + \Phi_t u$ (`lines 310–312`). -/
-def mildState (x0 : X) (u : ℝ → U) (t : ℝ) : X :=
+@[expose] def mildState (x0 : X) (u : ℝ → U) (t : ℝ) : X :=
   sys.semigroup.realOperator t x0 + sys.controlChannel.inputMap t u
 
-/-- Weak/mild trajectory predicate for `(A, B, C, D)` (`\eqref{eq:plantweaksol}`,
+/-- Weak/mild trajectory predicate for `(A, B, C, D)` (Eq. (3),
 Tucsnak–Weiss 2009, Rem. 4.2.6): $x \in C([0, \infty); X)$ satisfies the weak integral equation
 against all $\phi \in D(A^*)$, $x(t) \in D(C_\Lambda)$ a.e., and
 $y(t) = C_\Lambda x(t) + D u(t) \in L^2_{\mathrm{loc}}(0, \infty; Y)$. -/
-def IsMildTrajectory (x0 : X) (u : ℝ → U) (x : ℝ → X) (y : ℝ → Y) : Prop :=
+@[expose] def IsMildTrajectory (x0 : X) (u : ℝ → U) (x : ℝ → X) (y : ℝ → Y) : Prop :=
   MemL2Loc u ∧ ContinuousOn x (Ici 0) ∧ x 0 = x0 ∧
     (∀ (t : ℝ) (phi : sys.generator.adjoint.domain), 0 ≤ t →
       ⟪x t - x0, (phi : X)⟫_ℂ =
@@ -737,11 +730,11 @@ def IsMildTrajectory (x0 : X) (u : ℝ → U) (x : ℝ → X) (y : ℝ → Y) : 
 
 end RegularLinearSystem
 
-/-! ### 4. Controlled Plant with External Disturbance (`\eqref{eq:plant}`) -/
+/-! ### 4. Controlled Plant with External Disturbance (Eq. (2)) -/
 
 /-- A regular linear system `(A, [B, B_d], C, [D, D_d])` with control input $u(t) \in U$,
 disturbance input $w_{\mathrm{dist}}(t) \in U_d$, and measured output $y(t) \in Y$
-(`\eqref{eq:plant}`, Section 2.2). -/
+(Eq. (2), Section 2.2). -/
 structure PlantWithDisturbance (X U U_d Y : Type*)
     [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
     [NormedAddCommGroup U] [InnerProductSpace ℂ U] [CompleteSpace U]
@@ -769,8 +762,8 @@ variable {X U U_d Y : Type*}
   (plant : PlantWithDisturbance X U U_d Y)
 
 /-- Mild state trajectory $x(t) = T(t) x_0 + \Phi_t u + \Phi_{d, t} w_{\mathrm{dist}}$ of
-`\eqref{eq:plantstate}` (`lines 310–312`). -/
-def plantState (x0 : X) (u : ℝ → U) (w_dist : ℝ → U_d) (t : ℝ) : X :=
+Eq. (2a) (`lines 310–312`). -/
+@[expose] def plantState (x0 : X) (u : ℝ → U) (w_dist : ℝ → U_d) (t : ℝ) : X :=
   plant.semigroup.realOperator t x0 +
     plant.controlChannel.inputMap t u +
     plant.distChannel.inputMap t w_dist
@@ -779,11 +772,11 @@ theorem plantState_def (x0 : X) (u : ℝ → U) (w_dist : ℝ → U_d) (t : ℝ)
     plant.plantState x0 u w_dist t =
       plant.semigroup.realOperator t x0 +
         plant.controlChannel.inputMap t u +
-        plant.distChannel.inputMap t w_dist := rfl
+        plant.distChannel.inputMap t w_dist := by unfold plantState; rfl
 
-/-- Weak/mild plant trajectory for `(A, [B, B_d], C, [D, D_d])` (`\eqref{eq:plantweaksol}`,
+/-- Weak/mild plant trajectory for `(A, [B, B_d], C, [D, D_d])` (Eq. (3),
 lines 315–323). -/
-def IsPlantTrajectory (x0 : X) (u : ℝ → U) (w_dist : ℝ → U_d)
+@[expose] def IsPlantTrajectory (x0 : X) (u : ℝ → U) (w_dist : ℝ → U_d)
     (x : ℝ → X) (y : ℝ → Y) : Prop :=
   MemL2Loc u ∧ MemL2Loc w_dist ∧ ContinuousOn x (Ici 0) ∧ x 0 = x0 ∧
     (∀ (t : ℝ) (phi : plant.generator.adjoint.domain), 0 ≤ t →
@@ -816,14 +809,17 @@ theorem isPlantTrajectory_zero_dist_iff {x0 : X} {u : ℝ → U} {x : ℝ → X}
 
 end PlantWithDisturbance
 
-/-! ### 5. Stabilizability (`Assumption 2.1`) and Transmission Zeros (`Assumption 2.3`) -/
+/-! ### 5. Stabilizability (`Assumption 2.1`) -/
 
-/-- Bounded state-feedback and output-injection stabilization (`Assumption 2.1`,
-`\label{ass:StabAss}` and `Remark 2.2`, lines 330–343): there exist $K_0 \in \mathcal{L}(X, U)$
-and $L \in \mathcal{L}(Y, X)$ such that $A + B K_0$ and $A + L C_\Lambda$ generate exponentially
-stable $C_0$-semigroups $T_K$ and $T_L$, together with the stabilized regular linear systems
-`(A + B K_0, [B, I], C + D K_0, [D, 0])` (`lines 606–611`) and `(A + L C, B + L D, C, D)`
-(`line 557`). -/
+/-- Bounded state-feedback and output-injection stabilization (`Assumption 2.1` and `Remark 2.2`,
+lines 330–343): there exist $K_0 \in \mathcal{L}(X, U)$ and $L \in \mathcal{L}(Y, X)$ such that
+$A + B K_0$ and $A + L C_\Lambda$ generate exponentially stable $C_0$-semigroups $T_K$ and $T_L$,
+with $D(A_L) \subseteq D(A)$, $A_L x = A x + L C_\Lambda x$ on $D(A)$, and
+$\langle A_K x, \phi \rangle = \langle x, A^* \phi \rangle + \langle K_0 x, B^* \phi \rangle$
+for $x \in D(A_K)$, $\phi \in D(A^*)$.
+All stabilized transfer functions ($P_K$, $P_{KI}$, $P_L$) and output-injection regularity
+properties are derived from these bare hypotheses in `FeedbackStateDerived` and
+`FeedbackOutputDerived`. -/
 structure FeedbackStabilizable {X U Y : Type*}
     [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
     [NormedAddCommGroup U] [InnerProductSpace ℂ U] [CompleteSpace U]
@@ -839,10 +835,6 @@ structure FeedbackStabilizable {X U Y : Type*}
   stateFeedback_isComplexLinear : stateFeedbackSemigroup.IsComplexLinear
   /-- Exponential stability of $T_K$. -/
   stateFeedback_stable : IsExponentiallyStable stateFeedbackSemigroup
-  /-- Domain characterization $D(A_K) \subseteq D(C_\Lambda)$ (`Remark 2.2`). -/
-  stateFeedback_domain_le_obsLambda :
-    (stateFeedbackSemigroup.complexGenerator stateFeedback_isComplexLinear).domain ≤
-      sys.obsLambda.domain
   /-- Weak generator characterization of $A_K = A + B K_0$: for all $x \in D(A_K)$ and
   $\phi \in D(A^*)$, $\langle A_K x, \phi \rangle = \langle x, A^* \phi \rangle +
   \langle K_0 x, B^* \phi \rangle$. -/
@@ -851,38 +843,6 @@ structure FeedbackStabilizable {X U Y : Type*}
       (phi : sys.generator.adjoint.domain),
       ⟪stateFeedbackSemigroup.complexGenerator stateFeedback_isComplexLinear x, (phi : X)⟫_ℂ =
         ⟪(x : X), sys.generator.adjoint phi⟫_ℂ + ⟪K0 (x : X), sys.controlAdj phi⟫_ℂ
-  /-- Stabilized transfer function $P_K(\lambda) = (C_\Lambda + D K_0) R(\lambda, A + B K_0) B + D$
-  for $\lambda \in \rho(A + B K_0)$ (`lines 380, 606`). -/
-  transferFunPK : ℂ → U →L[ℂ] Y
-  /-- Weak characterization of $P_K(\lambda)$ via the unique weak solution
-  $x_\lambda \in D(C_\Lambda)$ to $(\lambda - A - B K_0) x_\lambda = B u_0$:
-  $P_K(\lambda) u_0 = (C_\Lambda + D K_0) x_\lambda + D u_0$. -/
-  transferFunPK_spec : ∀ {lambda : ℂ},
-    lambda ∈ LinearPMap.resolventSet
-      (stateFeedbackSemigroup.complexGenerator stateFeedback_isComplexLinear) →
-    ∀ (u0 : U) (x_lam : X),
-    (∀ phi : sys.generator.adjoint.domain,
-      starRingEnd ℂ lambda * ⟪x_lam, (phi : X)⟫_ℂ =
-        ⟪x_lam, sys.generator.adjoint phi⟫_ℂ + ⟪u0 + K0 x_lam, sys.controlAdj phi⟫_ℂ) →
-    ∃ hx : x_lam ∈ sys.obsLambda.domain,
-      transferFunPK lambda u0 =
-        sys.obsLambda ⟨x_lam, hx⟩ + sys.feedthrough (K0 x_lam + u0)
-  /-- Stabilized resolvent-to-output operator
-  $P_{KI}(\lambda) = (C_\Lambda + D K_0) R(\lambda, A + B K_0) \in \mathcal{L}(X, Y)$
-  for $\lambda \in \rho(A + B K_0)$ (`lines 382, 607`). -/
-  transferFunPKI : ℂ → X →L[ℂ] Y
-  /-- Action of $P_{KI}(\lambda)$ on $\lambda \in \rho(A + B K_0)$:
-  $P_{KI}(\lambda) x = (C_\Lambda + D K_0) R(\lambda, A + B K_0) x$. -/
-  transferFunPKI_spec : ∀ {lambda : ℂ}
-    (hlambda : lambda ∈ LinearPMap.resolventSet
-      (stateFeedbackSemigroup.complexGenerator stateFeedback_isComplexLinear))
-    (x : X),
-    transferFunPKI lambda x =
-      sys.obsLambda ⟨LinearPMap.resolvent
-        (stateFeedbackSemigroup.complexGenerator stateFeedback_isComplexLinear) lambda x,
-        stateFeedback_domain_le_obsLambda (LinearPMap.resolvent_mem_domain hlambda x)⟩ +
-      sys.feedthrough (K0 (LinearPMap.resolvent
-        (stateFeedbackSemigroup.complexGenerator stateFeedback_isComplexLinear) lambda x))
   /-- Exponentially stable semigroup $T_L$ generated by $A_L = A + L C_\Lambda$. -/
   outputInjectionSemigroup : TauCeti.Semigroups.StronglyContinuousSemigroup X
   /-- Complex linearity of $T_L$. -/
@@ -893,10 +853,6 @@ structure FeedbackStabilizable {X U Y : Type*}
   outputInjection_domain_le_generator :
     (outputInjectionSemigroup.complexGenerator outputInjection_isComplexLinear).domain ≤
       sys.generator.domain
-  /-- Domain characterization $D(A_L) \subseteq D(C_\Lambda)$ (`Remark 2.2`). -/
-  outputInjection_domain_le_obsLambda :
-    (outputInjectionSemigroup.complexGenerator outputInjection_isComplexLinear).domain ≤
-      sys.obsLambda.domain
   /-- Generator formula $A_L x = A x + L C_\Lambda x$ on $D(A)$ (`Remark 2.2`). -/
   outputInjection_generator_apply :
     ∀ x : sys.generator.domain,
@@ -904,96 +860,6 @@ structure FeedbackStabilizable {X U Y : Type*}
         (outputInjectionSemigroup.complexGenerator outputInjection_isComplexLinear).domain,
       outputInjectionSemigroup.complexGenerator outputInjection_isComplexLinear ⟨(x : X), hxL⟩ =
         sys.generator x + L (sys.obsLambda ⟨(x : X), sys.domain_le_obsLambda x.property⟩)
-  /-- Unforced observation $L^2_{\mathrm{loc}}$ regularity and unit-interval $L^2$ admissibility
-  for $T_L(t)$ (`line 557`). -/
-  outputInjection_unforced_obs_l2 : ∃ C_Lobs : ℝ, 0 ≤ C_Lobs ∧ ∀ x0 : X,
-    ∃ y : ℝ → Y, MemL2Loc y ∧
-      (∀ᵐ t ∂(volume.restrict (Ioi 0)),
-        ∃ hx : outputInjectionSemigroup.realOperator t x0 ∈ sys.obsLambda.domain,
-          y t = sys.obsLambda ⟨outputInjectionSemigroup.realOperator t x0, hx⟩) ∧
-      ∫ t in Ioc 0 1, ‖y t‖ ^ 2 ≤ C_Lobs ^ 2 * ‖x0‖ ^ 2
-  /-- Bounded-state-input observation $L^2_{\mathrm{loc}}$ regularity and unit-interval $L^2$
-  admissibility for $\int_0^t T_L(t - s) f(s)\,ds$ (`[Wei94, Thm. 5.5]`, `line 557`). -/
-  outputInjection_stateInput_obs_l2 : ∃ C_Lsio : ℝ, 0 ≤ C_Lsio ∧ ∀ {f : ℝ → X}, MemL2Loc f →
-    ∃ yf : ℝ → Y, MemL2Loc yf ∧
-      (∀ᵐ t ∂(volume.restrict (Ioi 0)),
-        ∃ hx : (∫ s in Ioc 0 t, outputInjectionSemigroup.realOperator (t - s) (f s)) ∈
-          sys.obsLambda.domain,
-          yf t = sys.obsLambda
-            ⟨∫ s in Ioc 0 t, outputInjectionSemigroup.realOperator (t - s) (f s), hx⟩) ∧
-      ∫ t in Ioc 0 1, ‖yf t‖ ^ 2 ≤ C_Lsio ^ 2 * ∫ t in Ioc 0 1, ‖f t‖ ^ 2
-  /-- Input-to-state map $\Phi_{L, t} u$ of the regular output-injection system
-  `(A + L C, B + L D, C, D)` (`line 557`). -/
-  outputInjectionInputMap : ℝ → (ℝ → U) → X
-  /-- $\Phi_{L, t} u = 0$ for $t \le 0$. -/
-  outputInjectionInputMap_nonpos : ∀ {t : ℝ} (u : ℝ → U), t ≤ 0 → outputInjectionInputMap t u = 0
-  /-- Causality of $\Phi_{L, t} u$ on $(0, t]$. -/
-  outputInjectionInputMap_congr : ∀ {t : ℝ} {u1 u2 : ℝ → U}, 0 ≤ t →
-    (∀ᵐ s ∂(volume.restrict (Ioc 0 t)), u1 s = u2 s) →
-    outputInjectionInputMap t u1 = outputInjectionInputMap t u2
-  /-- Additivity of $\Phi_{L, t}$ on $L^2_{\mathrm{loc}}(0, \infty; U)$. -/
-  outputInjectionInputMap_add : ∀ (t : ℝ) {u1 u2 : ℝ → U}, MemL2Loc u1 → MemL2Loc u2 →
-    outputInjectionInputMap t (fun s ↦ u1 s + u2 s) =
-      outputInjectionInputMap t u1 + outputInjectionInputMap t u2
-  /-- Complex homogeneity of $\Phi_{L, t}$ on $L^2_{\mathrm{loc}}(0, \infty; U)$. -/
-  outputInjectionInputMap_smul : ∀ (t : ℝ) (c : ℂ) {u : ℝ → U}, MemL2Loc u →
-    outputInjectionInputMap t (fun s ↦ c • u s) = c • outputInjectionInputMap t u
-  /-- Cocycle law $\Phi_{L, s+t} u = T_L(s) \Phi_{L, t} u + \Phi_{L, s}(u(\cdot + t))$. -/
-  outputInjectionInputMap_cocycle : ∀ {s t : ℝ} {u : ℝ → U}, 0 ≤ s → 0 ≤ t → MemL2Loc u →
-    outputInjectionInputMap (s + t) u =
-      outputInjectionSemigroup.realOperator s (outputInjectionInputMap t u) +
-        outputInjectionInputMap s (fun r ↦ u (r + t))
-  /-- Unit-interval $L^2$ admissibility bound for $\Phi_{L, t}$. -/
-  outputInjectionInputMap_bound_unit : ∃ C_Lin : ℝ, 0 ≤ C_Lin ∧ ∀ {t : ℝ} {u : ℝ → U},
-    0 ≤ t → t ≤ 1 → MemL2Loc u →
-    ‖outputInjectionInputMap t u‖ ^ 2 ≤ C_Lin ^ 2 * ∫ s in Ioc 0 t, ‖u s‖ ^ 2
-  /-- Output $L^2_{\mathrm{loc}}$ regularity and weak PDE identity of $\Phi_{L, t} u$ against
-  $\phi \in D(A^*)$ (`line 557`). -/
-  outputInjectionInputMap_obs_weak : ∃ C_Lio : ℝ, 0 ≤ C_Lio ∧ ∀ {u : ℝ → U}, MemL2Loc u →
-    ∃ yL : ℝ → Y, MemL2Loc yL ∧
-      (∀ᵐ t ∂(volume.restrict (Ioi 0)),
-        ∃ hx : outputInjectionInputMap t u ∈ sys.obsLambda.domain,
-          yL t = sys.obsLambda ⟨outputInjectionInputMap t u, hx⟩ + sys.feedthrough (u t)) ∧
-      ∫ t in Ioc 0 1, ‖yL t‖ ^ 2 ≤ C_Lio ^ 2 * ∫ t in Ioc 0 1, ‖u t‖ ^ 2 ∧
-      ∀ (t : ℝ) (phi : sys.generator.adjoint.domain), 0 ≤ t →
-        ⟪outputInjectionInputMap t u, (phi : X)⟫_ℂ =
-          ∫ s in Ioc 0 t,
-            (⟪outputInjectionInputMap s u, sys.generator.adjoint phi⟫_ℂ +
-              ⟪u s, sys.controlAdj phi⟫_ℂ +
-              ⟪L (yL s), (phi : X)⟫_ℂ)
-  /-- $\Lambda$-extension limit $\lim_{r \to +\infty} C_\Lambda(r R(r, A_L) x) = C_\Lambda x$ on
-  $D(C_\Lambda)$ (`line 565`). -/
-  outputInjection_obsLambda_tendsto : ∀ x : sys.obsLambda.domain,
-    ∀ {ε : ℝ}, 0 < ε → ∃ R0 : ℝ, ∀ r : ℝ, R0 ≤ r →
-      ∀ hr : (r : ℂ) ∈ LinearPMap.resolventSet
-        (outputInjectionSemigroup.complexGenerator outputInjection_isComplexLinear),
-      ‖sys.obsLambda ⟨(r : ℂ) • LinearPMap.resolvent
-          (outputInjectionSemigroup.complexGenerator outputInjection_isComplexLinear)
-          (r : ℂ) (x : X),
-          sys.obsLambda.domain.smul_mem _
-            (outputInjection_domain_le_obsLambda (LinearPMap.resolvent_mem_domain hr (x : X)))⟩ -
-        sys.obsLambda x‖ < ε
-  /-- Transfer function $P_L(\lambda) = C_\Lambda R(\lambda, A + L C)(B + L D) + D$ of the regular
-  output-injection system `(A + L C, B + L D, C, D)` (`line 557`). -/
-  transferFunPL : ℂ → U →L[ℂ] Y
-  /-- Weak Laplace characterization of `transferFunPL` on $\rho(A_L)$. -/
-  transferFunPL_spec : ∀ {lambda : ℂ},
-    lambda ∈ LinearPMap.resolventSet
-      (outputInjectionSemigroup.complexGenerator outputInjection_isComplexLinear) →
-    ∀ (u0 : U) (x_lam : X) (hx : x_lam ∈ sys.obsLambda.domain),
-    (∀ phi : sys.generator.adjoint.domain,
-      starRingEnd ℂ lambda * ⟪x_lam, (phi : X)⟫_ℂ =
-        ⟪x_lam, sys.generator.adjoint phi⟫_ℂ + ⟪u0, sys.controlAdj phi⟫_ℂ +
-          ⟪L (sys.obsLambda ⟨x_lam, hx⟩ + sys.feedthrough u0), (phi : X)⟫_ℂ) →
-    transferFunPL lambda u0 = sys.obsLambda ⟨x_lam, hx⟩ + sys.feedthrough u0
-  /-- Regularity limit $\lim_{r \to +\infty} P_L(r) u_0 = D u_0$ (`[TucWei14, Thm. 5.17]`,
-  line 560). -/
-  transferFunPL_tendsto : ∀ u0 : U,
-    Tendsto (fun r : ℝ ↦ transferFunPL (r : ℂ) u0) atTop (nhds (sys.feedthrough u0))
-  /-- Uniform operator-norm bound of `transferFunPL` on a right half-ray
-  (`[TucWei14, Thm. 5.17]`). -/
-  transferFunPL_bound_atTop : ∃ R0 M : ℝ, 0 ≤ M ∧ ∀ r : ℝ, R0 ≤ r →
-    ‖transferFunPL (r : ℂ)‖ ≤ M
 
 namespace FeedbackStabilizable
 
@@ -1004,7 +870,7 @@ variable {X U Y : Type*}
   {sys : RegularLinearSystem X U Y} (stab : FeedbackStabilizable sys)
 
 /-- The stabilized state-feedback generator $A_K = A + B K_0$. -/
-def stateFeedbackGenerator : X →ₗ.[ℂ] X :=
+@[expose] def stateFeedbackGenerator : X →ₗ.[ℂ] X :=
   stab.stateFeedbackSemigroup.complexGenerator stab.stateFeedback_isComplexLinear
 
 theorem stateFeedbackGenerator_def :
@@ -1013,39 +879,13 @@ theorem stateFeedbackGenerator_def :
   rfl
 
 /-- The stabilized output-injection generator $A_L = A + L C_\Lambda$. -/
-def outputInjectionGenerator : X →ₗ.[ℂ] X :=
+@[expose] def outputInjectionGenerator : X →ₗ.[ℂ] X :=
   stab.outputInjectionSemigroup.complexGenerator stab.outputInjection_isComplexLinear
 
 theorem outputInjectionGenerator_def :
     stab.outputInjectionGenerator =
       stab.outputInjectionSemigroup.complexGenerator stab.outputInjection_isComplexLinear :=
   rfl
-
-/-- Weak generator characterization of $A_L = A + L C_\Lambda$: for all $x \in D(A_L)$ and
-$\phi \in D(A^*)$, $\langle A_L x, \phi \rangle = \langle x, A^* \phi \rangle +
-\langle L (C_\Lambda x), \phi \rangle$. -/
-theorem outputInjection_generator_weak (x : stab.outputInjectionGenerator.domain)
-    (phi : sys.generator.adjoint.domain) :
-    ⟪stab.outputInjectionGenerator x, (phi : X)⟫_ℂ =
-      ⟪(x : X), sys.generator.adjoint phi⟫_ℂ +
-        ⟪stab.L (sys.obsLambda ⟨(x : X), stab.outputInjection_domain_le_obsLambda x.property⟩),
-          (phi : X)⟫_ℂ := by
-  dsimp only [outputInjectionGenerator] at x ⊢
-  have hxA : (x : X) ∈ sys.generator.domain := stab.outputInjection_domain_le_generator x.property
-  obtain ⟨hxL, happly⟩ := stab.outputInjection_generator_apply ⟨(x : X), hxA⟩
-  have hsub : (⟨(x : X), hxL⟩ :
-      (stab.outputInjectionSemigroup.complexGenerator
-        stab.outputInjection_isComplexLinear).domain) = x := Subtype.ext rfl
-  rw [← hsub, happly, inner_add_left]
-  congr 1
-  have hadj := LinearPMap.adjoint_isFormalAdjoint sys.dense_domain phi ⟨(x : X), hxA⟩
-  have hconj := congrArg (starRingEnd ℂ) hadj
-  simpa only [inner_conj_symm] using hconj.symm
-
-/-- The closed-loop observation operator $C_K = C_\Lambda + D K_0$ on $D(A_K)$. -/
-def stabilizedObs (x : stab.stateFeedbackGenerator.domain) : Y :=
-  sys.obsLambda ⟨(x : X), stab.stateFeedback_domain_le_obsLambda x.property⟩ +
-    sys.feedthrough (stab.K0 (x : X))
 
 /-- Every imaginary frequency $\pm i \omega_0$ lies in $\rho(A + B K_0)$ by exponential
 stability. -/
@@ -1059,58 +899,11 @@ theorem imaginary_mem_resolventSet_outputInjection (ω₀ : ℝ) :
     (ω₀ : ℂ) * Complex.I ∈ LinearPMap.resolventSet stab.outputInjectionGenerator :=
   stab.outputInjection_stable.imaginary_mem_resolventSet stab.outputInjection_isComplexLinear ω₀
 
-/-- Resolvent cancellation identity for $P_{KI}(\lambda)$ on $D(A_K)$:
-$P_{KI}(\lambda) (\lambda x - A_K x) = (C_\Lambda + D K_0) x$ for all $\lambda \in \rho(A_K)$
-and $x \in D(A_K)$. -/
-theorem transferFunPKI_smul_sub {lambda : ℂ}
-    (hlambda : lambda ∈ LinearPMap.resolventSet stab.stateFeedbackGenerator)
-    (x : stab.stateFeedbackGenerator.domain) :
-    stab.transferFunPKI lambda (lambda • (x : X) - stab.stateFeedbackGenerator x) =
-      stab.stabilizedObs x := by
-  have hres : LinearPMap.resolvent stab.stateFeedbackGenerator lambda
-      (lambda • (x : X) - stab.stateFeedbackGenerator x) = (x : X) :=
-    LinearPMap.resolvent_smul_sub_apply hlambda x
-  rw [stab.transferFunPKI_spec hlambda]
-  simp only [stabilizedObs, ← stab.stateFeedbackGenerator_def]
-  congr 1
-  · congr 1
-    exact Subtype.ext hres
-  · rw [hres]
-
-/-- Equivalent operator-application identity $P_{KI}(\lambda) (A_K x) = \lambda P_{KI}(\lambda) x -
-(C_\Lambda + D K_0) x$ for $\lambda \in \rho(A_K)$ and $x \in D(A_K)$. -/
-theorem transferFunPKI_apply_generator {lambda : ℂ}
-    (hlambda : lambda ∈ LinearPMap.resolventSet stab.stateFeedbackGenerator)
-    (x : stab.stateFeedbackGenerator.domain) :
-    stab.transferFunPKI lambda (stab.stateFeedbackGenerator x) =
-      lambda • stab.transferFunPKI lambda (x : X) - stab.stabilizedObs x := by
-  have h := stab.transferFunPKI_smul_sub hlambda x
-  rw [map_sub, map_smul] at h
-  exact eq_sub_of_add_eq (sub_eq_iff_eq_add'.mp h).symm
-
 end FeedbackStabilizable
-
-/-- Absence of transmission zeros at $\{\pm i\omega_k\}_{k=0}^q$ and $m \ge p$
-(`Assumption 2.3`, lines 348–357): for finite-dimensional input and output
-spaces $U = \mathbb{C}^m$ and $Y = \mathbb{C}^p$, $p \le m$ and the stabilized transfer function
-$P_K(\pm i\omega_k) \in \mathcal{L}(U, Y)$ is surjective (has full row rank $p$) for every
-$k \in \{0, \dots, q\}$. -/
-structure NoTransmissionZeros {X : Type*} {m p q : ℕ}
-    [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
-    {sys : RegularLinearSystem X (EuclideanSpace ℂ (Fin m)) (EuclideanSpace ℂ (Fin p))}
-    (stab : FeedbackStabilizable sys) (ω : ExosystemFrequencies q) : Prop where
-  /-- At least as many inputs as outputs: $p \le m$. -/
-  outputs_le_inputs : p ≤ m
-  /-- $P_K(i\omega_k)$ is surjective (has full row rank $p$) for every $k \in \{0, \dots, q\}$. -/
-  surjective_pos : ∀ k : Fin (q + 1),
-    Function.Surjective (stab.transferFunPK ((ω.freq k : ℂ) * Complex.I))
-  /-- $P_K(-i\omega_k)$ is surjective (has full row rank $p$) for every $k \in \{0, \dots, q\}$. -/
-  surjective_neg : ∀ k : Fin (q + 1),
-    Function.Surjective (stab.transferFunPK (-((ω.freq k : ℂ) * Complex.I)))
 
 /-! ### 6. Abstract Dynamic Error Feedback Controllers and the RORP -/
 
-/-- General dynamic error feedback controller `\eqref{eq:controller}` on a complex Hilbert state
+/-- General dynamic error feedback controller Eq. (5) on a complex Hilbert state
 space $Z$: $\dot{z}(t) = \mathcal{G}_1 z(t) + \mathcal{G}_2 e(t)$, $u(t) = K z(t)$
 (`lines 464–473`). -/
 structure AbstractController (Z U Y : Type*)
@@ -1135,26 +928,27 @@ variable {Z U Y : Type*}
   (ctrl : AbstractController Z U Y)
 
 /-- Infinitesimal generator $\mathcal{G}_1 : D(\mathcal{G}_1) \subset Z \to Z$. -/
-def generator : Z →ₗ.[ℂ] Z :=
+@[expose] def generator : Z →ₗ.[ℂ] Z :=
   ctrl.semigroup.complexGenerator ctrl.isComplexLinear
 
 theorem generator_def : ctrl.generator = ctrl.semigroup.complexGenerator ctrl.isComplexLinear :=
   rfl
 
 /-- Mild Duhamel trajectory $z(t) = S_{\mathcal{G}_1}(t) z_0 +
-\int_0^t S_{\mathcal{G}_1}(t - s) \mathcal{G}_2 e(s) \, ds$ of `\eqref{eq:controllerstate}`. -/
-def mildState (z0 : Z) (e : ℝ → Y) (t : ℝ) : Z :=
+\int_0^t S_{\mathcal{G}_1}(t - s) \mathcal{G}_2 e(s) \, ds$ of Eq. (5a). -/
+@[expose] def mildState (z0 : Z) (e : ℝ → Y) (t : ℝ) : Z :=
   ctrl.semigroup.realOperator t z0 +
     ∫ s in Ioc 0 t, ctrl.semigroup.realOperator (t - s) (ctrl.inputOp (e s))
 
 theorem mildState_def (z0 : Z) (e : ℝ → Y) (t : ℝ) :
     ctrl.mildState z0 e t =
       ctrl.semigroup.realOperator t z0 +
-        ∫ s in Ioc 0 t, ctrl.semigroup.realOperator (t - s) (ctrl.inputOp (e s)) := rfl
+        ∫ s in Ioc 0 t, ctrl.semigroup.realOperator (t - s) (ctrl.inputOp (e s)) := by
+  unfold mildState; rfl
 
 /-- Mild/weak solution of the controller equation $\dot{z} = \mathcal{G}_1 z + \mathcal{G}_2 e$,
-$z(0) = z_0$ (`\eqref{eq:controllerstate}`). -/
-def IsControllerTrajectory (z0 : Z) (e : ℝ → Y) (z : ℝ → Z) : Prop :=
+$z(0) = z_0$ (Eq. (5a)). -/
+@[expose] def IsControllerTrajectory (z0 : Z) (e : ℝ → Y) (z : ℝ → Z) : Prop :=
   MemL2Loc e ∧ ContinuousOn z (Ici 0) ∧ z 0 = z0 ∧
     ∀ (t : ℝ) (psi : ctrl.generator.adjoint.domain), 0 ≤ t →
       ⟪z t - z0, (psi : Z)⟫_ℂ =
@@ -1163,7 +957,7 @@ def IsControllerTrajectory (z0 : Z) (e : ℝ → Y) (z : ℝ → Z) : Prop :=
 
 end AbstractController
 
-/-- Closed-loop system `(A_e, B_e, C_e, D_e)` (`\eqref{eq:CLsys}`, lines 478–490) formed by
+/-- Closed-loop system `(A_e, B_e, C_e, D_e)` (Eq. (6), lines 478–490) formed by
 coupling a plant `(A, [B, B_d], C, [D, D_d])` with a dynamic error feedback controller
 `(\mathcal{G}_1, \mathcal{G}_2, K)` via $e(t) = y(t) - y_{\mathrm{ref}}(t)$ and $u(t) = K z(t)$. -/
 structure ClosedLoopRegulationSystem {X U U_d Y Z : Type*}
@@ -1180,8 +974,8 @@ structure ClosedLoopRegulationSystem {X U U_d Y Z : Type*}
   isComplexLinear : semigroup.IsComplexLinear
   /-- Existence of closed-loop trajectories $(x(t), z(t), y(t))$ for initial state $(x_0, z_0)$ and
   exogenous signals $(w_{\mathrm{dist}}, y_{\mathrm{ref}}) \in L^2_{\mathrm{loc}}$:
-  $x_e = (x, z)$ is continuous on $[0, \infty)$, $(x, y)$ solves the plant `\eqref{eq:plant}` with
-  $u(t) = K z(t)$, $z$ solves the controller `\eqref{eq:controller}` with
+  $x_e = (x, z)$ is continuous on $[0, \infty)$, $(x, y)$ solves the plant Eq. (2) with
+  $u(t) = K z(t)$, $z$ solves the controller Eq. (5) with
   $e(t) = y(t) - y_{\mathrm{ref}}(t)$, $e \in L^2_{\mathrm{loc}}(0, \infty; Y)$, and when
   $w_{\mathrm{dist}} = 0$ and $y_{\mathrm{ref}} = 0$ the state agrees with $T_e(t)(x_0, z_0)$. -/
   closedLoop_wellPosed :
@@ -1205,17 +999,17 @@ structure ClosedLoopRegulationSystem {X U U_d Y Z : Type*}
       ctrl.IsControllerTrajectory z0 (fun t ↦ y2 t - y_ref t) z2 →
       EqOn x1 x2 (Ici 0) ∧ EqOn z1 z2 (Ici 0) ∧ (y1 =ᵐ[volume.restrict (Ioi 0)] y2)
 
-/-- Solution criterion for **The Robust Output Regulation Problem** (`\begin{RORP}`,
+/-- Solution criterion for **The Robust Output Regulation Problem** (Problem RORP,
 lines 272–286):
 (a) Closed-loop exponential stability when $w_{\mathrm{dist}} \equiv 0$ and
     $y_{\mathrm{ref}} \equiv 0$;
 (b) Uniform exponential $L^2$ convergence
     $\int_0^\infty e^{2\alpha t} \|y(t) - y_{\mathrm{ref}}(t)\|^2 dt < \infty$
-    for all initial states and all sinusoidal signals `\eqref{eq:yrefwdist}`;
+    for all initial states and all sinusoidal signals Eq. (1);
 (c) Structural robustness: for any perturbed plant `(A', [B', B_d'], C', [D', D_d'])` for which
     the closed-loop semigroup with the same controller remains exponentially stable, condition (b)
     continues to hold with some $\tilde{\alpha} > 0$. -/
-def SolvesRORP {X U U_d Y Z : Type*} {q : ℕ}
+@[expose] def SolvesRORP {X U U_d Y Z : Type*} {q : ℕ}
     [NormedAddCommGroup X] [InnerProductSpace ℂ X] [CompleteSpace X]
     [NormedAddCommGroup U] [InnerProductSpace ℂ U] [CompleteSpace U]
     [NormedAddCommGroup U_d] [InnerProductSpace ℂ U_d] [CompleteSpace U_d]

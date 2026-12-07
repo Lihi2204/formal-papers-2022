@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Giovanni Domenico Di Salvo (Giovanni D. Di Salvo), "Extended explanation of
    Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in C^2 and a
-   discussion of their measure", arXiv:2211.05046 (v2), https://arxiv.org/abs/2211.05046
+   discussion of their measure", arXiv:2211.05046 (v3), https://arxiv.org/abs/2211.05046
    (DOI: 10.48550/arXiv.2211.05046v2). Copyright (c) 2022 Giovanni Domenico Di Salvo, retained
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode); provided without warranties (Section 5).
@@ -18,7 +18,7 @@ public import «Papers».arxiv_2211_05046.SphericalCantor
 # Vertical and Horizontal Curve Components, Disk Decompositions, and Pair-of-Pants Splitting
 
 Publicly re-exports `Papers.arxiv_2211_05046.ShearCurves` and completes Sections 2.3
-(spherical-diameter Lemma 2.2), 3.1, 3.2, and 3.3 of `arXiv:2211.05046v2`.
+(spherical-diameter Lemma 2.2), 3.1, 3.2, and 3.3 of `arXiv:2211.05046v3`.
 
 ## Main declarations
 

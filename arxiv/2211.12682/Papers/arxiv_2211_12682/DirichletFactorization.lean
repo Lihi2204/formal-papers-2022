@@ -49,14 +49,14 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3, Eq. (3.2) (`\label{eq-k=2}`, `main.tex:158-161`): `isBigO_sum_twoSqReprCount_sq_sub`,
+* Section 3, Eq. (3.2) (`main.tex:158-161`): `isBigO_sum_twoSqReprCount_sq_sub`,
   `sum_twoSqReprCount_sq_isEquivalent`.
-* Section 3, Lemma 3.2 (`\label{lem-Wilson}`, `main.tex:163-167`):
+* Section 3, Lemma 3.2 (`main.tex:163-167`):
   `wilson_twoSqReprCount_pow_lseries`, `not_exists_prime_independent_wilson_coeffs`.
 
 ## Formalization Notes
 
-* Lemma 3.2 (`\label{lem-Wilson}`, `main.tex:166`) writes $\phi(s) = \prod_p (1 +
+* Lemma 3.2 (`main.tex:166`) writes $\phi(s) = \prod_p (1 +
   \sum_{\nu=2}^{\infty} a_\nu p^{-\nu s})$ with prime-independent coefficients $a_\nu$. Because
   the local Euler factor depends on $p \bmod 4$, already at $k = 2$ comparing coefficients at
   $n = 4 = 2^2$ ($g_2(4) = 0$) and $n = 9 = 3^2$ ($g_2(9) = -1$) refutes prime-independent

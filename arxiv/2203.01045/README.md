@@ -1,5 +1,7 @@
 # A Bayesian Approach to CT Reconstruction with Uncertain Geometry
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical model, conditional posterior distributions, randomize-then-optimize (RTO) and FISTA reconstruction algorithms, and hierarchical Metropolis-within-Gibbs Markov kernel theory from Pedersen, Jørgensen, and Andersen (`arXiv:2203.01045v1`).
 
 ## Formalization Notes

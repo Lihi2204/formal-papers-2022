@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v1),
+Marek Lassak, "Position of the centroid of a planar convex body", arXiv:2202.01815 (v4),
 https://arxiv.org/abs/2202.01815. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -51,7 +51,7 @@ truncated wings and complement regions.
 
 ## Source correspondence
 
-- `arXivCentroid.tex` (`arXiv:2202.01815v1`, Section 2, Parts 5, 7,
+- `arXivCentroid.tex` (`arXiv:2202.01815v4`, Section 2, Parts 5, 7,
   and 8): ray-from-vertex segment monotonicity on planar triangles.
 -/
 

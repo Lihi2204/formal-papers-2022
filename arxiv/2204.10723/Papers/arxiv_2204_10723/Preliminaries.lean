@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
 Authors: Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn.
-Title: Matrix-Scaled Consensus (arXiv:2204.10723v1, 2022-04-22).
+Title: Matrix-Scaled Consensus (arXiv:2204.10723v3, 2022-04-22).
 Source: https://arxiv.org/abs/2204.10723.
 Copyright © 2022 Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn.
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ and
@@ -25,7 +25,7 @@ import Mathlib.Data.Matrix.Block
 /-!
 # Matrix-Scaled Consensus: Preliminaries, Definiteness, Kronecker Blocks, and Consensus Subspaces
 
-This module develops the Section 2 foundations for matrix-scaled consensus (`arXiv:2204.10723v1`)
+This module develops the Section 2 foundations for matrix-scaled consensus (`arXiv:2204.10723v3`)
 on canonical `Mathlib` and `PaperLib` carriers inside `namespace Papers.arxiv_2204_10723`:
 
 1. **Possibly asymmetric positive and negative definite matrices**: models real matrices
@@ -67,7 +67,7 @@ on canonical `Mathlib` and `PaperLib` carriers inside `namespace Papers.arxiv_22
 ## Source correspondence
 
 * Section 2 of `generic-color.tex`
-  (`arXiv:2204.10723v1`):
+  (`arXiv:2204.10723v3`):
   * Section 2.1: `isStrictlyAccretive_iff_dotProduct_real`,
     `neg_isStrictlyAccretive_iff_dotProduct_real`.
   * Section 2.2, Lemma 1 (, repaired):
@@ -85,7 +85,7 @@ on canonical `Mathlib` and `PaperLib` carriers inside `namespace Papers.arxiv_22
 ## Formalization Notes
 
 Lemma 1 (, `generic-color.tex`, line 115,
-`arXiv:2204.10723v1`) omits the trace positivity hypothesis `0 < a` in its statement;
+`arXiv:2204.10723v3`) omits the trace positivity hypothesis `0 < a` in its statement;
 `complexQuadratic_hurwitz_iff` records the sharp repaired equivalence
 `0 < a ∧ 0 < a * b * d + a ^ 2 * c - d ^ 2` (see `README.md#formalization-notes`).
 -/
@@ -405,7 +405,7 @@ end Definiteness
 
 /-! ### 2. Repaired Complex Quadratic Hurwitz Criterion (Section 2.2, Lemma 1) -/
 
-/-- **Repaired Bilharz–Frank criterion (Lemma 1 of `arXiv:2204.10723v1`, Section 2.2)**:
+/-- **Repaired Bilharz–Frank criterion (Lemma 1 of `arXiv:2204.10723v3`, Section 2.2)**:
 `Polynomial.complexQuadratic a b c d = s ^ 2 + (a + b * I) * s + (c + d * I)` is complex Hurwitz
 stable (all roots have strictly negative real part) if and only if
 `0 < a ∧ 0 < a * b * d + a ^ 2 * c - d ^ 2`. -/
@@ -860,7 +860,7 @@ theorem mem_mscConsensusSet_iff (S : V → Matrix (Fin d) (Fin d) ℝ) (x : V ×
   rfl
 
 /-- Equivalent inverse-scaling characterization of `mscConsensusSet` when each `S i` is a
-unit (`eq. (3)` of `arXiv:2204.10723v1`). -/
+unit (`eq. (3)` of `arXiv:2204.10723v3`). -/
 theorem mem_mscConsensusSet_iff_inv {S : V → Matrix (Fin d) (Fin d) ℝ}
     (hS : ∀ i, IsUnit (S i)) (x : V × Fin d → ℝ) :
     x ∈ mscConsensusSet S ↔ ∃ xa : Fin d → ℝ, ∀ i : V, (fun a ↦ x (i, a)) = (S i)⁻¹ *ᵥ xa := by
@@ -990,7 +990,7 @@ theorem sum_mul_mscNormMatrixP [Nonempty V] {S : V → Matrix (Fin d) (Fin d) �
   exact Matrix.mul_nonsing_inv _
     ((Matrix.isUnit_iff_isUnit_det _).mp (isUnit_sum_absMatrix_inv hS))
 
-/-- The virtual consensus point (`eq. (11)`,  of `arXiv:2204.10723v1`):
+/-- The virtual consensus point (`eq. (11)`,  of `arXiv:2204.10723v3`):
 `xᵃ(x) := P *ᵥ ∑ i, sign(S_i) • x_i`. -/
 noncomputable def virtualConsensusPoint (S : V → Matrix (Fin d) (Fin d) ℝ)
     (x : V × Fin d → ℝ) : Fin d → ℝ :=

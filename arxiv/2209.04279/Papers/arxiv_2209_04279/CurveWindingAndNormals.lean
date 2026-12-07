@@ -10,14 +10,15 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2209_04279.FiniteCriticalPoints
-public import Papers.arxiv_2209_04279.PoleIndices
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Papers.arxiv_2209_04279.PoleIndices
+import Papers.arxiv_2209_04279.Preliminaries
 
 /-!
 # Section 3.4 & Section 5: Normal Segments, Signed-Curvature Winding Formula, and Theorem 4
 
-Formalization of the curve winding index formula in Section 3.4 (Theorem 4, Equation `\eqref{wap}`)
+Formalization of the curve winding index formula in Section 3.4 (Theorem 4, Equation (5))
 and its Section 5 signed-curvature generalization (line 176) of *The normal map as a vector field*
 (`arXiv:2209.04279`):
 
@@ -28,7 +29,7 @@ and its Section 5 signed-curvature generalization (line 176) of *The normal map 
   `ballDegree_eq_sum_planarPoincareIndex` on a small disk around the south pole, Theorem 2
   (`i_S = 1 - r^α`), and the southern-hemisphere Lemma 1 (`lemma_one_relCircleDegree_proj_south`)
   to prove `w^α_p = r^α - (m⁺_p - m⁻_p)`.
-* **Theorem 4 (`theorem_four_curve_winding`, `\eqref{wap}`)**: specializes the signed-curvature
+* **Theorem 4 (`theorem_four_curve_winding`, Equation (5))**: specializes the signed-curvature
   formula to positively curved curves (`0 < κ(s)`), where `m⁻_p = 0` and `m⁺_p = m_p`, yielding
   `w^α_p = r^α - m_p`.
 
@@ -44,14 +45,14 @@ and its Section 5 signed-curvature generalization (line 176) of *The normal map 
 ## Source correspondence
 
 * `normal_map_vector_field.tex` (`arXiv:2209.04279`, Section 3
-  line 113, Theorem 4, Equation `\eqref{wap}`, and Section 5 line 176).
+  line 113, Theorem 4, Equation (5), and Section 5 line 176).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -62,14 +63,14 @@ namespace Papers.arxiv_2209_04279
 
 /-! ### Section 3.4 & Section 5: Normal Segments and Curve Winding Index -/
 
-@[expose] section NormalSegmentsAndTheoremFour
+section NormalSegmentsAndTheoremFour
 
 /-- A point `(s, ρ)` lies on a **normal segment** of `α` when `ρ < 1 / κ(s)`. -/
 def isNormalSegment (α : ℝ → EuclideanSpace ℝ (Fin 2)) (s ρ : ℝ) : Prop :=
   ρ < (planarSignedCurvature α s)⁻¹
 
 theorem isNormalSegment_def (α : ℝ → EuclideanSpace ℝ (Fin 2)) (s ρ : ℝ) :
-    isNormalSegment α s ρ ↔ ρ < (planarSignedCurvature α s)⁻¹ := Iff.rfl
+    isNormalSegment α s ρ ↔ ρ < (planarSignedCurvature α s)⁻¹ := by exact Iff.rfl
 
 /-- Normal segments with `ρ < 0` through `p` on `[0, L) × ℝ`. -/
 def negNormalSegmentSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
@@ -78,7 +79,7 @@ def negNormalSegmentSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
 
 theorem negNormalSegmentSet_def (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) :
-    negNormalSegmentSet L α p = {q ∈ normalCentreSet L α p | q 1 < 0} := rfl
+    negNormalSegmentSet L α p = {q ∈ normalCentreSet L α p | q 1 < 0} := by rfl
 
 /-- Normal segments with `ρ < 0` through `p` originating at local minima of `D²_p`
 (`0 < 1 - ρ κ(s)`). -/
@@ -88,7 +89,7 @@ def negRhoCritMinSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
 
 theorem negRhoCritMinSet_def (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) :
-    negRhoCritMinSet L α p = {q ∈ normalCritMinSet L α p | q 1 < 0} := rfl
+    negRhoCritMinSet L α p = {q ∈ normalCritMinSet L α p | q 1 < 0} := by rfl
 
 /-- Normal segments with `ρ < 0` through `p` originating at local maxima of `D²_p`
 (`1 - ρ κ(s) < 0`). -/
@@ -98,7 +99,7 @@ def negRhoCritMaxSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
 
 theorem negRhoCritMaxSet_def (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) :
-    negRhoCritMaxSet L α p = {q ∈ normalCritMaxSet L α p | q 1 < 0} := rfl
+    negRhoCritMaxSet L α p = {q ∈ normalCritMaxSet L α p | q 1 < 0} := by rfl
 
 theorem negRhoCritMaxSet_eq_empty_of_pos {L : ℝ} {α : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hκ : ∀ s, 0 < planarSignedCurvature α s) (p : EuclideanSpace ℝ (Fin 2)) :

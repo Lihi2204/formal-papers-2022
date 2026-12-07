@@ -24,28 +24,28 @@ Pillichshammer (`arXiv:2212.05747v1`), re-exporting `WalshKernel`, `WalshAntider
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».kernel1D_eq_tsum_walsh2`: pointwise Walsh--Fourier series expansion
+- `Papers.arxiv_2212_05747.kernel1D_eq_tsum_walsh2`: pointwise Walsh--Fourier series expansion
   of the 1D periodic discrepancy kernel $K_1(x, y)$ on $[0, 1)^2$.
 - `summable_rhoMulti_mul_walsh2_sums`: summability of the multivariate Walsh series.
 - `l2PeriodicDiscrepancySq_eq_tsum_walsh2`, `periodicL2Discrepancy_sq_eq_tsum_walsh2`:
-  exact Walsh-series formula for the squared periodic $L_2$-discrepancy (`\label{fo:perL2wal}`).
+  exact Walsh-series formula for the squared periodic $L_2$-discrepancy (Eq. (9),
+  `main.tex:373–375`).
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2212.05747v1`):
-  - Section 3 (lines 335--378, `\label{lem_r}`, `\label{fo:perL2wal}`):
+  - Section 3 (lines 335--378, Lemma 11, Eq. (9)):
     `kernel1D_eq_tsum_walsh2`, `summable_rhoMulti_mul_walsh2_sums`,
     `l2PeriodicDiscrepancySq_eq_tsum_walsh2`, `periodicL2Discrepancy_sq_eq_tsum_walsh2`.
 
 ## Formalization notes
 
-No discrepancies in Lemma 11 (`lem_r`) itself (with $\rho(k, l)$ given by `rho1D` / `rho1D_eq`; see
-`WalshCoefficients` and `README.md#formalization-notes` for the constant-factor corrections in
-Lemma 10 (`le:rho`) and
-line 484, proved under standard Lean axioms).
+No discrepancies in Lemma 11 (`main.tex:371–378`) itself (with $\rho(k, l)$ given by `rho1D` /
+`rho1D_eq`; see `WalshCoefficients` and `README.md#formalization-notes` for the constant-factor
+corrections in Lemma 10 (`main.tex:352–363`) and line 484, proved under standard Lean axioms).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open MeasureTheory Set

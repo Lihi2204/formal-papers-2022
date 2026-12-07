@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei N. Soklakov, "Information Geometry
-   of Risks and Returns", arXiv:2206.08753 (v1), https://arxiv.org/abs/2206.08753. Original
+   of Risks and Returns", arXiv:2206.08753 (v3), https://arxiv.org/abs/2206.08753. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
 # Information Geometry of Risks, Dual Geodesics, and Iso-Risk Foliations
 
 Formalization in Lean 4 under standard Lean axioms of the information-geometric structures in
-Andrei N. Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v1`): the
+Andrei N. Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v3`): the
 three-divergence Pythagorean risk identity and risk trigonometry, dual mixture (`m`) and
 exponential (`e`) geodesics with their financial interpretations (proportional portfolio
 liquidation and risk-aversion scaling), dual tangent vectors and scalar product, integrated

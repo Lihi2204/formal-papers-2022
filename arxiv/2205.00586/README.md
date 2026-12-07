@@ -1,13 +1,15 @@
 # Fitting Generalized Tempered Stable Distribution: Fractional Fourier Transform (FRFT) Approach
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, statistical inference framework, numerical Fourier
-inversion scheme, and goodness-of-fit analysis in `arXiv:2205.00586v1`.
+inversion scheme, and goodness-of-fit analysis in `arXiv:2205.00586v2`.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and boundary conditions identified while
 formalizing A. H. Nzokem and V. T. Montshiwa, *Fitting Generalized Tempered Stable distribution:
-Fractional Fourier Transform (FRFT) Approach*, `arXiv:2205.00586v1` (`fmodelArxiv.tex`),
+Fractional Fourier Transform (FRFT) Approach*, `arXiv:2205.00586v2` (`fmodelArxiv.tex`),
 together with their compiling counterexamples and amended statements in
 `namespace Papers.arxiv_2205_00586`.
 
@@ -98,7 +100,7 @@ together with their compiling counterexamples and amended statements in
 - **Title**: *Fitting Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach*
 - **Author(s)**: A. H. Nzokem, V. T. Montshiwa
 - **Copyright**: Copyright © 2022 A. H. Nzokem, V. T. Montshiwa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.00586 (`arXiv:2205.00586v1`); arXiv q-fin.ST (2022)
+- **Source**: https://arxiv.org/abs/2205.00586 (`arXiv:2205.00586v2`); arXiv q-fin.ST (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -110,7 +112,7 @@ Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom ax
 megatheorems, and zero unproved hypotheses.
 
 - **Formalized mathematical scope**: Every definition, analytical equation, intermediate proof
-  identity, theorem, and corollary in Sections 1--5 of `arXiv:2205.00586v1` is formalized on
+  identity, theorem, and corollary in Sections 1--5 of `arXiv:2205.00586v2` is formalized on
   canonical `Mathlib`, `TauCeti`, and `PaperLib` probability, measure-theoretic, Fourier, and
   quadrature carriers, including:
   - Sections 1 & 2 (`Eq. 1.1`, `Eq. 2.1`--`Eq. 2.6`): 7-parameter GTS Lévy measure $V(dx)$,
@@ -150,7 +152,7 @@ megatheorems, and zero unproved hypotheses.
   are empirical numerical outputs rather than mathematical theorems; the fitted parameter vectors
   from Table 2 are instantiated as `GTSParams` values (`sp500Fit`, `spyFit`, `btcFit`) and verified
   against all analytical theorems. Statement discrepancies and boundary conditions in
-  `arXiv:2205.00586v1` are documented in `## Formalization Notes`.
+  `arXiv:2205.00586v2` are documented in `## Formalization Notes`.
 
 ## Module Structure
 

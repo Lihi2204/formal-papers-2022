@@ -1,5 +1,7 @@
 # Box Dimension of the Graphs of Generalized Weierstrass-Type Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Haojie Ren, *Box dimension of the graphs of the generalized Weierstrass-type
 functions* (`arXiv:2210.12434v1`, `main.tex`; published in
 *Discrete and Continuous Dynamical Systems*, 2023, DOI `10.3934/dcds.2023068`).

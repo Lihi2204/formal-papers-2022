@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Mrinmoy Datta, Trygve Johnsen, "Codes from symmetric
-polynomials", arXiv:2201.01930 (v1), https://arxiv.org/abs/2201.01930. Original
+polynomials", arXiv:2201.01930 (v3), https://arxiv.org/abs/2201.01930. Original
 paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.RingTheory.Polynomial.UniqueFactorization
 
 This module formalizes the geometric and algebraic remarks of Section 2 (, lines
 213–221) of Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials*
-(`arXiv:2201.01930v1`):
+(`arXiv:2201.01930v3`):
 
 1. **Absolute irreducibility of Type II symmetric polynomials** (`main.tex`, line 219): for every
    coefficient tuple $a : \mathrm{Fin}(m + 2) \to k$ of Type II (`IsTypeIIPoly a`, meaning

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mátyás Domokos, Botond Miklósi, "Symmetric
-   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v1. Original
+   polynomials over finite fields", arXiv:2211.08124, https://arxiv.org/abs/2211.08124v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.RingTheory.Polynomial.Vieta
 # Core Definitions for Symmetric Polynomials over Finite Fields
 
 This module defines the paper-specific objects from Domokos and Miklósi,
-*Symmetric polynomials over finite fields* (`arXiv:2211.08124v1`):
+*Symmetric polynomials over finite fields* (`arXiv:2211.08124v2`):
 
 * Prime-power parameters `cardPrime` (`p`) and `cardExponentPred` (`e` with `q = p ^ (e + 1)`),
   and the index set `sepEsymmIndices F n` (`[n]_q`).
@@ -36,7 +36,7 @@ This module defines the paper-specific objects from Domokos and Miklósi,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.08124v1`):
+* `main.tex` (`arXiv:2211.08124v2`):
   * Section 1 (`sec:intro`): `sepEsymmIndices` (`[n]_q`).
   * Section 3 (`sec:a separating set`): `OrbitWeight` (`\Pi_{q,n}`), `orbitEsymm`
     (`s_k(\mathcal{O})`), `truncDigits`, `remDigits`, `shiftRemDigits`,

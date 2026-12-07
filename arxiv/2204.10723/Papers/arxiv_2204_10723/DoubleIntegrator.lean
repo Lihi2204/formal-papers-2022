@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
 Authors: Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn.
-Title: Matrix-Scaled Consensus (arXiv:2204.10723v1, 2022-04-22).
+Title: Matrix-Scaled Consensus (arXiv:2204.10723v3, 2022-04-22).
 Source: https://arxiv.org/abs/2204.10723.
 Copyright © 2022 Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn.
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ and
@@ -26,7 +26,7 @@ import Mathlib.Data.Matrix.Block
 # Matrix-Scaled Consensus of Double-Integrator Agents
 
 This module formalizes the compiled Section 4 (, excluding `%`-commented draft
-subsections) of *Matrix-Scaled Consensus* (`arXiv:2204.10723v1`) in
+subsections) of *Matrix-Scaled Consensus* (`arXiv:2204.10723v3`) in
 `namespace Papers.arxiv_2204_10723` on canonical `Mathlib` and `PaperLib` carriers:
 
 1. **Double-integrator consensus law and transformed dynamics (`eqs. (12)–(15)`)**: defines
@@ -67,7 +67,7 @@ subsections) of *Matrix-Scaled Consensus* (`arXiv:2204.10723v1`) in
 ## Source correspondence
 
 * Section 4 (, compiled lines 242–326) of
-  `generic-color.tex` (`arXiv:2204.10723v1`):
+  `generic-color.tex` (`arXiv:2204.10723v3`):
   * Equations `(12)`–`(15)`:
     `mscDoubleRHS`, `mscDoubleRHS_eq_mscSingleRHS_sub`, `uncurry_mscDoubleRHS_eq_mulVec`,
     `mscDoubleMatrix`, `hasDerivAt_mscDoubleMatrix_of_hasDerivAt_double`,
@@ -87,7 +87,7 @@ subsections) of *Matrix-Scaled Consensus* (`arXiv:2204.10723v1`) in
 
 ## Formalization Notes
 
-Theorem 2 (`generic-color.tex`, line 275, `arXiv:2204.10723v1`) omits both `0 < \alpha` (stated in
+Theorem 2 (`generic-color.tex`, line 275, `arXiv:2204.10723v3`) omits both `0 < \alpha` (stated in
 surrounding prose at line 263) and the spectral damping hypothesis
 `\mu.im ^ 2 < \alpha ^ 2 * \mu.re` for nonzero eigenvalues `\mu` of `\Theta` (imposed inside its
 proof via `(17)` at lines 300–303). `mscDouble_tendsto` and
@@ -649,7 +649,7 @@ section DoubleProjection
 variable {V : Type*} [Fintype V] {d : ℕ}
 
 /-- Zero-eigenspace projection `P₂ := fromBlocks P_Θ (α⁻¹ • P_Θ) 0 0` associated with the
-double-integrator matrix `mscDoubleMatrix G S α` (lines 305–311 of `arXiv:2204.10723v1`). -/
+double-integrator matrix `mscDoubleMatrix G S α` (lines 305–311 of `arXiv:2204.10723v3`). -/
 noncomputable def mscDoubleProj (S : V → Matrix (Fin d) (Fin d) ℝ) (α : ℝ) :
     Matrix ((V × Fin d) ⊕ (V × Fin d)) ((V × Fin d) ⊕ (V × Fin d)) ℝ :=
   Matrix.fromBlocks (mscProj S) (α⁻¹ • mscProj S) 0 0

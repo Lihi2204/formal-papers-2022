@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Authors: Ting Wang, Jaroslaw Knap
 Title: Stochastic Deep-Ritz for Parametric Uncertainty Quantification
-Source: arXiv:2206.00867 (v1), https://arxiv.org/abs/2206.00867
+Source: arXiv:2206.00867 (v3), https://arxiv.org/abs/2206.00867
 Copyright © 2022 Ting Wang, Jaroslaw Knap. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
@@ -34,7 +34,7 @@ import TauCeti.Probability.Moments.SampleMean
 
 Formalization of the stochastic variational problem, per-layer activated deep neural network (DNN)
 surrogate spaces, probabilistic Deep-Ritz reformulation with soft boundary penalty, relative $L^2$
-error metric, and minibatch stochastic gradient descent (SGD) theory from `arXiv:2206.00867v1`.
+error metric, and minibatch stochastic gradient descent (SGD) theory from `arXiv:2206.00867v3`.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ error metric, and minibatch stochastic gradient descent (SGD) theory from `arXiv
 
 ## Source correspondence
 
-From `arXiv:2206.00867v1` (`stochastic_deep_Ritz_final.tex`):
+From `arXiv:2206.00867v3` (`stochastic_deep_Ritz_final.tex`):
 - `\label{sec:model}`, `\label{eqn:stochastic-var-form}`: Section 2.
 - `\label{sec:stochastic-deep-Ritz}`, `\label{alg:stochastic-deep-Ritz}`: Section 3.
 - Section 4 relative $L^2$ mean error: `stochasticRelL2Error`.

@@ -18,7 +18,7 @@ public import Papers.arxiv_2206_05525.PeriodicExamples
 # Section 6 Open Problem: Quadratic `2`-Periodic Series and Zero Convergence Radius
 
 Formalizes Section 6 (`An open problem`, `lines 532–543`) of
-`main.tex` (`arXiv:2206.05525v1`) under standard Lean axioms. All
+`main.tex` (`arXiv:2206.05525v2`) under standard Lean axioms. All
 declarations live in `namespace Papers.arxiv_2206_05525`:
 
 1. **The quadratic `2`-periodic family `f_a(x)`**: `Papers.arxiv_2206_05525.twoPeriodicQuadSeq`,
@@ -60,7 +60,7 @@ declarations live in `namespace Papers.arxiv_2206_05525`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.05525v1`): Section 6 (`lines 532–543`).
+* `main.tex` (`arXiv:2206.05525v2`): Section 6 (`lines 532–543`).
 
 ## Formalization notes
 

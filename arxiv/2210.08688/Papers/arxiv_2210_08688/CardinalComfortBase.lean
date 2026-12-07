@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -85,18 +85,17 @@ $\mathbb{T}^{2^{\mathfrak{c}}}$ answering Comfort's question on powers:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 4:
+- `main.tex` (`arXiv:2210.08688v2`), Section 4:
   - Standing cardinal hypothesis $2^{< 2^{\mathfrak{c}}} = 2^{\mathfrak{c}}$, regularity of
-    $2^{\mathfrak{c}}$, and transfinite support boundedness in `\label{Prop2c}`,
-    `\label{Lemaalpha}` ->
+    $2^{\mathfrak{c}}$, and transfinite support boundedness in Propositions 4.2 and 4.5 and
+    Lemma 4.6 ->
     `Papers.arxiv_2210_08688.isRegular_two_pow_continuum_of_two_powerlt`,
     `Papers.arxiv_2210_08688.powerlt_self_two_pow_continuum_of_two_powerlt`,
     `Papers.arxiv_2210_08688.exists_strict_upper_bound_ord_ge`,
     `Papers.arxiv_2210_08688.card_iUnion_lt_ord_of_isRegular`,
     `Papers.arxiv_2210_08688.exists_two_pow_c_repeated_enumeration`
   - Torus element $[\pi] \in \mathbb{T}$ separation and power countable-compactness reductions in
-    `\label{Prop2c}`, and the final
-    theorem of Section 4.2 ->
+    Propositions 4.2 and 4.5 and Theorems 4.4 and 4.7 ->
     `Papers.arxiv_2210_08688.pi_coe_unitAddCircle_ne_zero`,
     `Papers.arxiv_2210_08688.not_mapClusterPt_of_eventually_coord_ne`,
     `Papers.arxiv_2210_08688.countablyCompactSpace_of_injective_seq_clusterPt`,
@@ -104,13 +103,13 @@ $\mathbb{T}^{2^{\mathfrak{c}}}$ answering Comfort's question on powers:
 
 ## Formalization Notes
 
-- In `main.tex` (`arXiv:2210.08688v1`), Section 4.2, Proposition and Lemma are stated for every
-  infinite cardinal
+- In `main.tex` (`arXiv:2210.08688v2`), Section 4.2, Proposition 4.5 and Lemma 4.6 are stated for
+  every infinite cardinal
   $\alpha < 2^{\mathfrak{c}}$, indexing tuple lengths over $\gamma \in [\omega, \alpha)$ and
-  defining $P_\xi$ in item (i) of `\label{Lemaalpha}` via pairs of distinct limit ordinals
+  defining $P_\xi$ in item (i) of Lemma 4.6 via pairs of distinct limit ordinals
   $\beta_1 < \beta_2 < \alpha$. When $\alpha = \aleph_0$ ($\alpha.\mathrm{ord} = \omega$), the
   interval $[\omega, \omega)$ is empty (leaving no non-repeating sequence choices for item (iii) of
-  `\label{Lemaalpha}`) and there do not exist two limit ordinals (nor even two prelimit ordinals)
+  Lemma 4.6) and there do not exist two limit ordinals (nor even two prelimit ordinals)
   $\beta_1 < \beta_2 < \omega$, forcing the literal formula for $P_\xi$ to be empty at every stage;
   see `Papers.arxiv_2210_08688.counterexample_lemaalpha_aleph0`. Allowing positive tuple lengths
   $1 \le \gamma < \alpha.\mathrm{ord}$ in `BoundedTupleSeq` (`1 ∈ Γ`) covers finite powers at

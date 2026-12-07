@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Multiple-Changepoint Consistency and Localization Rate (Corollary 7)
 
 This module formalizes Corollary 7 (`\label{Cor:Multiple}`, `cpreg.tex:531-537, 1170-1180`) of
-Gao and Wang (`arXiv:2208.06326v1`): under Conditions 1 and 3 (`IsMultipleChangepointRegime`) with
+Gao and Wang (`arXiv:2208.06326v2`): under Conditions 1 and 3 (`IsMultipleChangepointRegime`) with
 `α < 1 / 6`, `Δτ > 3 * (1 - η)`, `k log p / n → 0`, sparsity `‖θ^{(i)}‖_0 ≤ k`, bounded jump
 norm `‖θ^{(i)}‖_2 ≤ 1`, and SNR `c' √k log p / √n ≤ ‖θ^{(i)}‖_2`, `narrowestOverThreshold` using
 the continuous unit-triangle interval coupling returns strictly increasing estimates of exact count

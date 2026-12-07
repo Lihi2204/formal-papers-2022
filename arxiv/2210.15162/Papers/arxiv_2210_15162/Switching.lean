@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucas Blakeslee,
-"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v1),
+"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v2),
 https://arxiv.org/abs/2210.15162. Original paper copyright (c) 2022 Lucas Blakeslee,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
@@ -55,7 +55,7 @@ random regular graphs:
 
 ## Source correspondence
 
-`arXiv:2210.15162v1`, Section 2 ("Results"):
+`arXiv:2210.15162v2`, Section 2 ("Results"):
 - `\label{thm:one}` (cycle-presence probability bound `< (d / n) ^ t` via residual half-edge
   conditioning): `uniformPrescribedDegreeMeasure_real_cycle_lt_div_pow`.
 - `\label{thm:two}` (connectedness of random $d$-regular graphs for $d \ge 3$ supporting the

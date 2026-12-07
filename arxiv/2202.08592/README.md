@@ -1,5 +1,7 @@
 # The Hausdorff Dimension of Spectrum of a Class of Generalized Thue–Morse Hamiltonians
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Qinghui Liu and Zhiyi Tang, *"The Hausdorff dimension of spectrum of a class of gerneralized Thue-Morse Hamiltonians"* (`arXiv:2202.08592v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

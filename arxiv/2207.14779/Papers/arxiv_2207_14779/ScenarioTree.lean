@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Scenario Trees and Multi-Stage Stochastic Integer Linear Programs
 
-This module formalizes Sections 2.1 and 2.3 of Castro, Bodur, and Song (`arXiv:2207.14779v1`)
+This module formalizes Sections 2.1 and 2.3 of Castro, Bodur, and Song (`arXiv:2207.14779v2`)
 under standard Lean axioms:
 
 1. **Finite scenario trees** (`ScenarioTree`), stage partitions (`stageNodes`), children sets
@@ -47,10 +47,10 @@ under standard Lean axioms:
 ## Source correspondence
 
 * `\label{mod:scenarioTree}`,
-  `\label{eq:st_all}` (`sec-modeling.tex`, Section 2.1 of `arXiv:2207.14779v1`): `ScenarioTree`,
+  `\label{eq:st_all}` (`sec-modeling.tex`, Section 2.1 of `arXiv:2207.14779v2`): `ScenarioTree`,
   `MSILP`, `MSILP.IsRootFeasible`, `MSILP.IsNodeFeasible`, `MSILP.nestedCostToGo`,
   `MSILP.nestedRootVal`, `MSILP.extensiveVal`, and `MSILP.nestedRootVal_eq_extensiveVal`.
-* `\label{mod:reformulation}` (`sec-modeling.tex`, Section 2.3 of `arXiv:2207.14779v1`):
+* `\label{mod:reformulation}` (`sec-modeling.tex`, Section 2.3 of `arXiv:2207.14779v2`):
   `MSILP.partiallyExtendedCostToGo`, `MSILP.partiallyExtendedRootVal`,
   `MSILP.partiallyExtendedRootVal_eq_nestedRootVal`, `MSILP.partiallyExtendedCostToGo_jensen`, and
   `MSILP.convexOn_partiallyExtendedCostToGo`.

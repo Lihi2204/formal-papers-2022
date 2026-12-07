@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Litan Kumar Das, Kumar Sankar Ray, Prakash
-   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387v1,
+   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387v2,
    https://arxiv.org/abs/2205.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2205_13387.FuzzyTopology
 # Coalgebraic Fuzzy Geometric Logic
 
 This module formalizes Section 3 (Coalgebraic logic) of Litan Kumar Das, Kumar Sankar Ray, and
-Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic* (`arXiv:2205.13387v1`, `main.tex`
+Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic* (`arXiv:2205.13387v2`, `main.tex`
 lines 365–476), together with the corresponding notions for endofunctors on **SFuzzy-Top**
 used in Section 4.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. J. Kronenburg, "Distinct Partitions and
-   Some q-Binomial Summation Identities", arXiv:2206.05062 (v1),
+   Some q-Binomial Summation Identities", arXiv:2206.05062 (v4),
    https://arxiv.org/abs/2206.05062. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.RingTheory.PowerSeries.Expand
 
 /-!
-# Bivariate Generating Functions and Distinct Partition Identities (`arXiv:2206.05062v1`)
+# Bivariate Generating Functions and Distinct Partition Identities (`arXiv:2206.05062v4`)
 
 Constructs the bivariate generating functions in `PowerSeries (R⟦X⟧)` for $P(n, m, p)$ and
-$Q(n, m, p)$ and proves all Section 3 summation identities of `arXiv:2206.05062v1`.
+$Q(n, m, p)$ and proves all Section 3 summation identities of `arXiv:2206.05062v4`.
 
 ## Main declarations
 - `Papers.«arxiv-2206.05062».partGenSeries`: bivariate generating series of $P(n, m, p)$.
@@ -54,7 +54,7 @@ $Q(n, m, p)$ and proves all Section 3 summation identities of `arXiv:2206.05062v
   alternating orthogonality of $P$ and $Q$.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2206.05062v1`): Section 3, Equations
+- `main.tex` (`arXiv:2206.05062v4`): Section 3, Equations
   (3.2)–(3.3) (`\label{gen1}`, `\label{gen2}`), Theorem 3.1 (`\label{theorem1}`, Eq. (3.4)),
   Theorem 3.2 (`\label{theorem2}`, Eq. (3.9)), Equations (3.12)–(3.13), Theorem 3.3
   (`\label{theorem3}`, Eq. (3.14)), Equations (3.18)–(3.19), Theorem 3.4 (`\label{theorem6}`,

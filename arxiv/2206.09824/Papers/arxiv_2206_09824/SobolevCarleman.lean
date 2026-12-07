@@ -11,9 +11,11 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2206_09824.LaplacianCarleman
+public import Papers.arxiv_2206_09824.Basic
+public import Papers.arxiv_2206_09824.SmoothDomainBridge
 public import PaperLib.Analysis.Sobolev.HilbertSpace.SupercriticalJet
 
+import Papers.arxiv_2206_09824.LaplacianCarleman
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
@@ -33,7 +35,7 @@ embeddings (`valBCFCLM`, `gradBCFCLM`, `laplacianBCFCLM`).
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`):
-* Section 4: $H^p(\Omega)$ Laplacian Carleman estimate `\eqref{4.12}`
+* Section 4: $H^p(\Omega)$ Laplacian Carleman estimate (`main.tex` lines 1263–1272)
   for all $\beta > 1$ (proved here for every $\beta > 0$).
 
 ## Formalization Notes
@@ -212,7 +214,7 @@ theorem corollary_3_2_sobolev_laplacian (hd : 1 ≤ d)
     {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : TauCeti.PDE.IsSmoothBoundedDomain Ω) (hΩ_ne : Ω.Nonempty)
     {x₀ : EuclideanSpace ℝ (Fin d)} (hx₀ : x₀ ∉ closure Ω) :
-    let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ
+    (let hΩ_lip := isBoundedLipschitzDomain_of_isSmoothBoundedDomain hd hΩ;
     ∀ {β : ℝ}, 0 < β →
       ∃ lam₀ > 0, ∃ C_vol > 0, ∃ C_bdry > 0,
       ∀ {lam : ℝ}, lam₀ ≤ lam →
@@ -228,7 +230,7 @@ theorem corollary_3_2_sobolev_laplacian (hd : 1 ≤ d)
         C_bdry * (∫ x, carlemanWeight lam β x₀ x *
           (lam ^ 3 * |Sobolev.SobolevHk.evalOnClosure (sc_hp_d_lt_two hp) hΩ_lip h x| ^ 2 +
             lam * ‖Sobolev.SobolevHk.gradOnClosure (sc_hp_one_le hp) (sc_hp_d_lt_two_sub_one hp)
-              hΩ_lip h x‖ ^ 2) ∂(TauCeti.PDE.surfaceMeasure Ω)) := by
+              hΩ_lip h x‖ ^ 2) ∂(TauCeti.PDE.surfaceMeasure Ω))) := by
   intro hΩ_lip β hβ
   obtain ⟨lam₀, hlam₀, C_vol, hC_vol, C_bdry, hC_bdry, hint⟩ :=
     integral_carleman_laplacian_all_beta hd hΩ hΩ_ne hx₀ (β := β) hβ

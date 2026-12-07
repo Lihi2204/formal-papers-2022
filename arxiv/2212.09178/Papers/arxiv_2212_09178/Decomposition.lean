@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,11 +20,11 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 # The `ε`-SVR and `ν`-SVR Error-Shaping Decompositions
 
 Formalizes Section 4.2 of Anton Malandii and Stan Uryasev, *Support Vector Regression: Risk
-Quadrangle Framework* (`arXiv:2212.09178v1`), under standard Lean axioms: Problem 4.2
-(`\label{Generalized Regression Problem}`, Eq. `(4.3)`), error-shaping and linear regression
-decompositions (Theorem 4.3 `\label{error shaping th}` Eq. `(4.4)`, Corollary 4.4 Eq. `(4.5)`),
+Quadrangle Framework* (`arXiv:2212.09178v6`), under standard Lean axioms: Problem 4.2
+(Eq. `(4.3)`), error-shaping and linear regression
+decompositions (Theorem 4.3 Eq. `(4.4)`, Corollary 4.4 Eq. `(4.5)`),
 choice-of-`ε` degeneracy and strict-positivity results (Remark 5, Eqs. `(4.6)–(4.7)`),
-`ν`-SVR and `ε`-SVR decompositions (Corollary 4.5 `\label{error shap coroll}`, Eqs. `(4.8)–(4.9)`,
+`ν`-SVR and `ε`-SVR decompositions (Corollary 4.5, Eqs. `(4.8)–(4.9)`,
 using `vapnikDeviation`/`vapnikStatistic` directly since `vapnikError` fails `(E4)` for `ε > 0`),
 and a non-trivial `Fin 3` witness (`w* ≠ 0`).
 
@@ -53,11 +53,10 @@ and a non-trivial `Fin 3` witness (`w* ≠ 0`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.09178v1`):
-* Section 4.2 (Problem 4.2 `\label{Generalized Regression Problem}` Eq. `(4.3)`, Theorem 4.3
-  `\label{error shaping th}` Eq. `(4.4)`, Corollary 4.4 Eq. `(4.5)`, Remark 5
-  `\label{selection of eps}`–`\label{selection of eps fin}` Eqs. `(4.6)–(4.7)`, Corollary 4.5
-  `\label{error shap coroll}` Eqs. `(4.8)–(4.9)`).
+Corresponds to `main.tex` (`arXiv:2212.09178v6`):
+* Section 4.2 (Problem 4.2 Eq. `(4.3)`, Theorem 4.3
+  Eq. `(4.4)`, Corollary 4.4 Eq. `(4.5)`, Remark 5
+  Eqs. `(4.6)–(4.7)`, Corollary 4.5 Eqs. `(4.8)–(4.9)`).
 
 ## Formalization notes
 
@@ -221,7 +220,7 @@ end InternalHelpers
 section ErrorShapingAndLinearRegression
 variable {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
 
-/-- **Theorem 4.3 (`\label{error shaping th}`, Eq. `(4.4)` — Error Shaping Decomposition of
+/-- **Theorem 4.3 (Eq. `(4.4)` — Error Shaping Decomposition of
 Problem 4.2, Eq. `(4.3)`)**: for regular `E` and
 shift-invariant `L²`-measurable `F` with a finite-error member, gives optimal values
 (`F₀ = {f ∈ F | 0 ∈ S(Y - f(X))}`) and unshifted/shifted `(f*, c*)` argmin equivalences. -/
@@ -543,7 +542,7 @@ end ChoiceOfEpsilonRemark
 section DecompositionOfSVR
 variable {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
 
-/-- **Corollary 4.5 (`\label{error shap coroll}`(i), Eq. `(4.8)` — `ν`-SVR Decomposition)**:
+/-- **Corollary 4.5(i) (Eq. `(4.8)` — `ν`-SVR Decomposition)**:
 for `α ∈ [0, 1)`, `0 ≤ lam`, `X, Y ∈ L²(P)`, `(w*, b*)` minimizes `stochNuSVRObj` iff `w*`
 minimizes `cvarNormDeviationReal P α (Z̄ w) + (lam / 2) * ‖w‖^2` and `b* ∈ cvarNormStatistic`,
 equivalently via `quadrangleDeviationOfError`/`quadrangleStatistic`, with equal optimal values. -/
@@ -655,7 +654,7 @@ private lemma vapnikStatistic_eq_iUnion_of_nonempty {P : Measure Ω} [IsProbabil
   exact ⟨fun hc ↦ ⟨α₀, hα₀, (vapnikQuadrangle_of_mem_alphaSet P hε Z hα₀).2.2 ▸ hc⟩,
     fun ⟨α, hα, hc⟩ ↦ (vapnikQuadrangle_of_mem_alphaSet P hε Z hα).2.2.symm ▸ hc⟩
 
-/-- **Corollary 4.5 (`\label{error shap coroll}`(ii), Eq. `(4.9)` — `ε`-SVR Decomposition,
+/-- **Corollary 4.5(ii) (Eq. `(4.9)` — `ε`-SVR Decomposition,
 unconditional `0 ≤ ε`)**: since `vapnikError P ε` fails `(E4)` for `ε > 0`, this decomposition
 uses `vapnikDeviation P ε` and `vapnikStatistic P ε` directly for all `0 ≤ ε` and `0 ≤ lam`. -/
 theorem epsSVR_decomposition {P : Measure Ω} [IsProbabilityMeasure P]
@@ -724,7 +723,7 @@ theorem epsSVR_decomposition {P : Measure Ω} [IsProbabilityMeasure P]
       rw [← EReal.coe_eq_coe_iff, hE_eq w b, regressionResidualLp_add_const (memLp_inner hX w) b,
         hb, EReal.coe_add, hdev_coe]⟩)⟩
 
-/-- **Corollary 4.5 (`\label{error shap coroll}`(ii), Eq. `(4.9)` — Quantile Symmetric Average
+/-- **Corollary 4.5(ii) (Eq. `(4.9)` — Quantile Symmetric Average
 Quadrangle at `α ∈ vapnikAlphaSet P ε (Z̄(w*))`)**: connects `vapnikDeviation`/`vapnikStatistic`
 to `cvarNormDeviationReal P α (Z̄(w*)) - (1 - α) * ε` and `vapnikShiftedQuantileStatistic`. -/
 theorem epsSVR_decomposition_of_mem_alphaSet {P : Measure Ω} [IsProbabilityMeasure P]
@@ -756,7 +755,7 @@ theorem epsSVR_decomposition_of_mem_alphaSet {P : Measure Ω} [IsProbabilityMeas
   refine ⟨hdev, by rw [hdev, EReal.toReal_coe], hstat, ?_⟩
   rw [(epsSVR_decomposition hX hY hε hlam).1 wStar bStar, hstat]
 
-/-- **Corollary 4.5 (`\label{error shap coroll}`(ii), Eq. `(4.9)` — Range-Condition
+/-- **Corollary 4.5(ii) (Eq. `(4.9)` — Range-Condition
 Characterization)**: for `0 < lam`, `0 ≤ ε`, and `2 * ε < essSup Y - essInf Y`, `(w*, b*)`
 minimizes `stochEpsSVRObj` iff `w*` minimizes `(vapnikDeviation P ε (Z̄_Lp w)).toReal + (lam / 2) *
 ‖w‖^2` and `b* ∈ ⋃ α ∈ vapnikAlphaSet P ε (Z̄(w*)), vapnikShiftedQuantileStatistic P ε α (Z̄(w*))`;
@@ -866,8 +865,8 @@ open scoped RealInnerProductSpace
 /-- **Concrete `Fin 3` non-trivial SVR decomposition witness**: on `uniformOn univ` with
 `X = ![0, 1, 3] • e₀`, `Y = ![0, 3, 8]`, `α = 1 / 3`, `ε = 1 / 2`, `lam = 1 / 2`,
 `(w*, b*) = (2 • e₀, 1)` satisfies `w* ≠ 0`, `2 * ε < essSup Y - essInf Y`,
-`2 * ε < essSup Z̄(w*) - essInf Z̄(w*)`, both parts of Corollary 4.5 (`\label{error shap coroll}`,
-Eqs. `(4.8)–(4.9)`), `α ∈ vapnikAlphaSet`, and `b* ∈ vapnikShiftedQuantileStatistic`. -/
+`2 * ε < essSup Z̄(w*) - essInf Z̄(w*)`, both parts of Corollary 4.5
+(Eqs. `(4.8)–(4.9)`), `α ∈ vapnikAlphaSet`, and `b* ∈ vapnikShiftedQuantileStatistic`. -/
 theorem exists_nontrivial_svr_decomposition_witness :
     let P : Measure (Fin 3) := uniformOn (univ : Set (Fin 3))
     let e₀ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ ↦ 1)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neethu P. K., Ullas Chandran S. V.,
    Julliano R. Nascimento, "On the monophonic convexity in complementary prisms",
-   arXiv:2208.10215 (v1), https://arxiv.org/abs/2208.10215. Original paper copyright (c) 2022 the
+   arXiv:2208.10215 (v2), https://arxiv.org/abs/2208.10215. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.IntervalCases
 # Preliminaries on Monophonic Intervals and Complementary Prisms
 
 This module formalizes Section 2 of *On the monophonic convexity in
-complementary prisms* (`arXiv:2208.10215v1`) by Neethu P. K., Ullas Chandran S. V., and
+complementary prisms* (`arXiv:2208.10215v2`) by Neethu P. K., Ullas Chandran S. V., and
 Julliano R. Nascimento under standard Lean axioms, together with shared vertex-projection and
 induced-path helpers on `SimpleGraph.complementaryPrism`.
 
@@ -46,7 +46,7 @@ induced-path helpers on `SimpleGraph.complementaryPrism`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.10215v1`,
+- `main.tex` (`arXiv:2208.10215v2`,
   Section `\label{sec:preliminary}`):
   - `\label{rmk:simplicial_convexity}`:
     `Papers.arxiv_2208_10215.simplicial_monophonicConvexityNum`

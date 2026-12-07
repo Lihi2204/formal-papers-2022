@@ -1,5 +1,7 @@
 # The Composition Complexity of Majority
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.CCC.2022.19`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of **The Composition Complexity of Majority** by Victor Lecomte, Prasanna Ramakrishnan, and Li-Yang Tan (LIPIcs CCC 2022), establishing the optimal $\Omega(\frac{n}{k}\log k)$ lower bound on the $k$-composition complexity of the majority function $\mathrm{MAJ}_n$ and its $\Omega(n \log n)$ corollary for bounded-width branching programs. All proofs are completely verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems.
 
 ## Source & Attribution

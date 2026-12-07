@@ -1,5 +1,7 @@
 # Online Learning for Traffic Routing under Unknown Preferences (`arXiv:2203.17150v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Online Learning for Traffic Routing under Unknown Preferences* by Devansh
 Jalota, Karthik Gopalakrishnan, Navid Azizan, Ramesh Johari, and Marco Pavone
 (`arXiv:2203.17150v1`, compiled source `Arxiv_March_2022.tex`).
@@ -11,7 +13,7 @@ Jalota, Karthik Gopalakrishnan, Navid Azizan, Ramesh Johari, and Marco Pavone
   Figure 9 in `countereg.png`). Section 5 reports empirical numerical experiments on the Sioux
   Falls transportation dataset and contains no mathematical propositions, lemmas, or theorems.
 - **Namespace**: Every declaration in `Papers/arxiv_2203_17150/` resides inside
-  `namespace Papers.arxiv_2203_17150`, exported via `Papers/arxiv_2203_17150.lean`.
+  `namespace Papers.arxiv_2203_17150`.
 - **Amended statements**: Two compiled statements in `arXiv:2203.17150v1` (Theorem 3 in Section
   4.3 and Lemma 5 in Appendix B.2) require mathematical repairs relative to their literal printed
   text; both compiling counterexamples on genuine road networks and the corresponding sharp
@@ -42,7 +44,7 @@ Jalota, Karthik Gopalakrishnan, Navid Azizan, Ramesh Johari, and Marco Pavone
 | `Papers/arxiv_2203_17150/StrongDuality.lean` | Sections 4.1–4.2 (pp. 8–10) | `exists_lpOptimal_and_dualLPOptimal`, `exists_lpOptimal_and_tollDualOptimal`, `isNonAtomicEquilibrium_of_lpOptimal_and_dualOptimal`, `tollDualObj_subgradient` |
 | `Papers/arxiv_2203_17150/OnlineModel.lean` | Sections 3.3 & 4.2 (Algorithm 1) | `TollingPolicy`, `algGradientDescent` (**Algorithm 1**), `canonicalEqChoice`, `policyToll`, `offlineOptCost`, `pathwiseRegret`, `pathwiseViolation`, `expectedRegret`, `expectedViolation` |
 | `Papers/arxiv_2203_17150/SamplePathBounds.lean` | Section 4.3 & Appendix A | Sample-path **Lemmas 1–4** (`pathwiseRegret_le_of_nonneg_tolls`, `algGradientDescent_pathwiseRegret_le`, `algGradientDescent_pathwiseViolation_le`, `algGradientDescent_toll_le`) and **Theorem 2** (`algGradientDescent_pathwise_sqrt_bounds`) |
-| `Papers/arxiv_2203_17150/StochasticBounds.lean` | Section 4.3 & Appendix A | Stochastic i.i.d. **Lemmas 1–3** (`expectedRegret_le_of_nonneg_tolls`, `algGradientDescent_expectedRegret_le`, `algGradientDescent_expectedViolation_le`) and **Theorem 2** (`algGradientDescent_sqrt_regret_and_violation`) |
+| `Papers/arxiv_2203_17150/StochasticBounds.lean` | Section 4.3 & Appendix A | Stochastic i.i.d. **Lemmas 1–3** (`expectedRegret_le_of_nonneg_tolls`, `algGradientDescent_expectedRegret_le`, `algGradientDescent_expectedViolation_le`), **Theorem 2** (`algGradientDescent_sqrt_regret_and_violation`), and `aemeasurable_algGradientDescent_of_measurable_selector` |
 | `Papers/arxiv_2203_17150/RegretLowerBound.lean` | Section 4.3 (**Theorem 3**) | Concrete i.i.d. witness for Theorem 2 (`exists_iid_witness_algGradientDescent_sqrt_bounds`), formalization notes counterexamples (`algZeroToll_expectedRegret_le_zero`, `algCapacityPool_expectedRegret_le_zero`), ex-ante fluid benchmark (`exAnteFluidOptCost`, `fluidRegret`), and sharp repaired **Theorem 3** (`lb_fluidRegret_add_expectedViolation_ge`, `lb_fluidRegret_ge_of_zero_violation`, `exists_iid_fluidRegret_lower_bound`) |
 | `Papers/arxiv_2203_17150/VCGMechanism.lean` | Appendix B & B.2 (**Lemma 5**) | `IsNoOutsideFeasible`, `IsNoOutsideOptimal`, `IsNoOutsideMarketClearing`, `vcgPayment`, `vcgPayment_nonneg`, `vcg_dominant_strategy_truthful`, sign counterexample (`exists_counterexample_printed_vcgPayment_sign`), and sharp repaired **Lemma 5** (`vcgPayment_eq_sum_latency_diff`) |
 | `Papers/arxiv_2203_17150/VCGParallel.lean` | Appendix B.1 (**Theorem 4**) | `IsParallelGraph`, `parallelVCGFlow`, `parallelVCGTolls`, `parallelVCG_isNoOutsideMarketClearing`, `parallelVCG_isNoOutsideOptimal`, `parallelVCGTolls_eq_vcgPayment`, `parallelVCG_truthful_marketClearing_exists` (**Theorem 4**), `exists_parallel_threeUser_twoEdge_vcg_witness` |
@@ -86,21 +88,22 @@ compiling Lean 4 counterexamples and amended statements proved in `namespace Pap
     `Papers.arxiv_2203_17150.algZeroToll_expectedRegret_le_zero` prove that on every finite
     `RoadNetwork` and every i.i.d. distribution with nonnegative values of time and outside-option
     costs, the zero-toll policy `algZeroToll` achieves nonpositive cumulative regret
-    `expectedRegret ≤ 0` for all $T \in \mathbb{N}$.
+    `expectedRegret ≤ 0` for all $T \in \mathbb{N}$ and arbitrary equilibrium tie-breaking.
   - `Papers.arxiv_2203_17150.algCapacityPool_expectedViolation_eq_zero` and
     `Papers.arxiv_2203_17150.algCapacityPool_expectedRegret_le_zero` prove on the 1-edge
     ($c = 1, l = 1$), 2-user ($\lambda = 2$, i.i.d. $v \in \{1, 3\}$ under `fairCoinSeq`) road
     network `lbNetwork` that the privacy-preserving policy `algCapacityPool T` achieves both
     `expectedViolation = 0` (`pathwiseViolation = 0` everywhere) and `expectedRegret ≤ 0` for all
-    $T \ge 2$.
+    $T \ge 2$ and arbitrary equilibrium tie-breaking.
 - **Amended theorem** (`Papers/arxiv_2203_17150/RegretLowerBound.lean`): Defining the ex-ante
   fluid benchmark `exAnteFluidOptCost` ($\sup_{\tau \ge 0} \mathbb{E}[L(\mathbf{w}^0, \mathbf{v}^0; \tau)]$)
   and `fluidRegret`, theorems `Papers.arxiv_2203_17150.lb_fluidRegret_add_expectedViolation_ge`,
   `Papers.arxiv_2203_17150.lb_max_fluidRegret_expectedViolation_ge`,
   `Papers.arxiv_2203_17150.lb_fluidRegret_ge_of_zero_violation`, and
   `Papers.arxiv_2203_17150.exists_iid_fluidRegret_lower_bound` prove on `(lbNetwork, lbLam,
-  fairCoinSeq, lbOD, lbVoT)` that for **every** tolling policy $\boldsymbol{\pi}$ and every horizon
-  $T \in \mathbb{N}$,
+  fairCoinSeq, lbOD, lbVoT)` that for **every** tolling policy $\boldsymbol{\pi}$, every horizon
+  $T \in \mathbb{N}$, and every measurable equilibrium selector (with `canonicalEqChoice` as an
+  explicit witness),
   $$\mathrm{fluidRegret}(\boldsymbol{\pi}, T) + \mathrm{expectedViolation}(\boldsymbol{\pi}, T) \ge \frac{\sqrt{T}}{2\sqrt{3}},$$
   so $\max(\mathrm{fluidRegret}(\boldsymbol{\pi}, T), \mathrm{expectedViolation}(\boldsymbol{\pi}, T)) \ge \frac{\sqrt{T}}{4\sqrt{3}}$, and any policy with zero expected cumulative violation satisfies $\mathrm{fluidRegret}(\boldsymbol{\pi}, T) \ge \frac{\sqrt{T}}{2\sqrt{3}}$.
 

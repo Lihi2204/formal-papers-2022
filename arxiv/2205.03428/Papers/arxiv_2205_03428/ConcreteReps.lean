@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alessandro Podo and Filippo Revello, "Integer solutions to the anomaly equations for a class of
-chiral gauge theories", arXiv:2205.03428 (v1), https://arxiv.org/abs/2205.03428. Original paper
+chiral gauge theories", arXiv:2205.03428 (v3), https://arxiv.org/abs/2205.03428. Original paper
 copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ Constructs the exterior-square (`Λ²(N)`), symmetric-square (`Sym²(N)`), and a
 unitary representations of `𝔰𝔲(N)` and proves their complex dimensions (`N(N-1)/2`, `N(N+1)/2`,
 `N² - 1`) and normalized Dynkin indices (`N - 2`, `N + 2`, `2N`) relative to `suFundTraceForm N`,
 covering every representation appearing in Tables 2 and 3 and Appendix A of
-`arXiv:2205.03428v1` (`SU(3)`: `1, 3, 3̄, 6, 8`; `SU(4)`: `1, 4, 6`; `SU(5)`:
+`arXiv:2205.03428v3` (`SU(3)`: `1, 3, 3̄, 6, 8`; `SU(4)`: `1, 4, 6`; `SU(5)`:
 `1, 5, 5̄, 10, 15, 24`).
 
 ## Main declarations

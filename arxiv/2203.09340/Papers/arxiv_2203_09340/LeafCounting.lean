@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nathan Fox, "Connecting Slow Solutions to
-Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v1),
+Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v2),
 https://arxiv.org/abs/2203.09340. Original paper copyright (c) 2022 Nathan Fox, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 
 Lean 4 formalization of Subsection 4.2 (`TreeStuff.tex`, lines 756–1100) of Nathan Fox,
 *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences*
-(`arXiv:2203.09340v1`), under standard Lean axioms.
+(`arXiv:2203.09340v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Lean 4 formalization of Subsection 4.2 (`TreeStuff.tex`, lines 756–1100) of Na
 
 ## Formalization Notes
 
-*  (`TreeStuff.tex`, line 1016, `arXiv:2203.09340v1`): prints `0 ≤ j ≤ t`
+*  (`TreeStuff.tex`, line 1016, `arXiv:2203.09340v2`): prints `0 ≤ j ≤ t`
   instead of `0 ≤ t ≤ j` (`erratum_corNsatrec_counterexample`); repaired to `t ≤ j`.
 -/
 

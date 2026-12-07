@@ -36,7 +36,7 @@ $\partial\Omega_{\nabla u}$ prescription remark (line 307).
 
 ## Source correspondence
 
-* `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 5
+* `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 5
   (`\label{sec:nonlin_bc}`, lines 284–388):
   - Empty $\partial\Omega_{\nabla u}$ prescription remark (line 307):
     `isIbvpGradCondition_empty`, `isIbvpAdmissibleVariation_empty_grad_iff`.

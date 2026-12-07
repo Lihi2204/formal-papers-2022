@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luiz Renato Fontes, Fabio P. Machado,
    Rinaldo B. Schinazi, "Null recurrence and transience for a binomial catastrophe model in
-   random environment", arXiv:2211.14193v1, https://arxiv.org/abs/2211.14193. Original paper
+   random environment", arXiv:2211.14193v2, https://arxiv.org/abs/2211.14193. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module characterizes the compound geometric influx law
 `ProbabilityTheory.compoundRandomSumMeasure (ProbabilityTheory.geometricMeasure q) μZ` and
 defines the homogeneous Markov transition kernel `neutsKernel` of Neuts' catastrophe chain `(Y_n)`
 (Section 3, `main.tex:144-150`, and Section 5, `main.tex:584-615`) of Fontes, Machado, and Schinazi
-(`arXiv:2211.14193v1`), proves mutual communication on `ℕ`, and establishes the exact PGF and
+(`arXiv:2211.14193v2`), proves mutual communication on `ℕ`, and establishes the exact PGF and
 invariant-measure equivalences `invariant_neutsKernel_pCat_iff_catastropheKernel` and
 `invariant_neutsKernel_iff_catastropheKernel` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Obmann, Markus Haltmeier,
    "Convergence analysis of critical point regularization with non-convex regularizers",
-   arXiv:2207.14480 (v1), https://arxiv.org/abs/2207.14480, DOI:
+   arXiv:2207.14480 (v2), https://arxiv.org/abs/2207.14480, DOI:
    https://doi.org/10.1088/1361-6420/acdd8d. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,11 +25,11 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Regularizing Properties of Relative Critical Points (`arxiv-2207.14480`)
 
-Formalization of Section 3 (`\label{sec:theory}`, core relative critical point theory) of
+Formalization of Section 3 (`main.tex:490`, core relative critical point theory) of
 Obmann–Haltmeier, *Convergence analysis of critical point regularization with non-convex
 regularizers* (`arXiv:2207.14480`): concrete similarity measures, existence, stability,
 convergence, normality, and the convex
-approximate-minimizer stopping remark (Remark 3.5).
+approximate-minimizer stopping remark (Remark 3.7).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ approximate-minimizer stopping remark (Remark 3.5).
 
 ## Source correspondence
 
-`main.tex`, Section 3: line 524, and Remark 3.5 (lines 646–652).
+`main.tex`, Section 3: `main.tex:524`, and Remark 3.7 (`main.tex:646-652`).
 -/
 
 public section
@@ -265,8 +265,8 @@ section ExistenceAndStability
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [MetricSpace Y]
   {S : X → Y → ℝ} {R φ : X → ℝ} {p : ℝ}
 
-/-- **Existence (`\label{thm:existence}`, minimizer form).** Under `CriticalPointRegCond`, for
-every `α > 0` and `yδ : Y`, `tikhonovObj S R α yδ` attains a global minimizer on `X`. -/
+/-- **Existence (Theorem 3.2, `main.tex:530-532`, minimizer form).** Under `CriticalPointRegCond`,
+for every `α > 0` and `yδ : Y`, `tikhonovObj S R α yδ` attains a global minimizer on `X`. -/
 theorem exists_isMinOn_tikhonovObj
     (hcond : CriticalPointRegCond X Y S R φ p) {α : ℝ} (hα : 0 < α) (yδ : Y) :
     ∃ x₀ : X, IsMinOn (tikhonovObj S R α yδ) Set.univ x₀ := by
@@ -622,7 +622,7 @@ theorem normality_relCritPoint (hcond : CriticalPointRegCond X Y S R φ p)
 
 end ConvergenceAndNormality
 
-/-! ### Convex regularizers and approximate minimizers (Remark 3.5) -/
+/-! ### Convex regularizers and approximate minimizers (Remark 3.7) -/
 
 section RemarkConvex
 

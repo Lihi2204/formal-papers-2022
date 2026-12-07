@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Małgorzata Łazęcka, Bartosz Kołodziejek,
    Jan Mielniczuk, "Analysis of Conditional Randomisation and Permutation schemes with
-   application to conditional independence testing", arXiv:2210.01516 (v1),
+   application to conditional independence testing", arXiv:2210.01516 (v2),
    https://arxiv.org/abs/2210.01516. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 /-!
 # CMI Taylor Expansion, Hessian-Covariance Matrix Equality, and Chi-Squared Quadratic Forms
 
-Formalizes, under standard Lean axioms, three results used in Theorem 6 of `arXiv:2210.01516v1`:
+Formalizes, under standard Lean axioms, three results used in Theorem 6 of `arXiv:2210.01516v2`:
 1. CMI gradient `cmiGrad`, Hessian `cmiHessian`, Fréchet derivatives on `posOrthant`, exact
    second-order Taylor integral `\eqref{expandCMI}`, and ball remainder bounds.
 2. Lemma 9: `H * (crCovMatrix p - cpCovMatrix p) = 0`, equality,
@@ -49,7 +49,7 @@ Formalizes, under standard Lean axioms, three results used in Theorem 6 of `arXi
 
 ## Source correspondence
 
-In `arXiv.tex` (`arXiv:2210.01516v1`):
+In `arXiv.tex` (`arXiv:2210.01516v2`):
 * Section 4, Theorem 6 proof (lines 348–385, `\eqref{eq_bootstrap_cmi_distribution_d}`,
   `\eqref{eq_bootstrap_cmi_distribution_h}`, `\eqref{expandCMI}`,
   `\eqref{equation_cmi_bootstrap_distribution}`).

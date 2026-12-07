@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A M Ishtiaque Mahbub, Viet-Anh Le, Andreas
    A. Malikopoulos, "A Safety-Prioritized Receding Horizon Control Framework for Platoon
-   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v1),
+   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v2),
    https://arxiv.org/abs/2205.10673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Online RLS-RHC Closed-Loop Safety, Heterogeneous Platoon Equilibrium, and Multi-Vehicle Benchmark
 
 This module formalizes, under standard Lean axioms, the coupled online recursive least-squares
-(RLS) and receding-horizon control (RHC) closed-loop feedback architecture of `arXiv:2205.10673v1`
+(RLS) and receding-horizon control (RHC) closed-loop feedback architecture of `arXiv:2205.10673v2`
 for safe platoon formation in mixed traffic, together with heterogeneous equilibrium fixed-point
 invariance and multi-vehicle benchmark non-vacuity.
 

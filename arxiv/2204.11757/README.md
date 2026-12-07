@@ -1,5 +1,7 @@
 # Parallel Coarsening of Graph Data with Spectral Guarantees (`arXiv:2204.11757v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, spectral lifting properties,
 discrepancy analysis, counterexamples to the literal `O(ε)` bounds, and sharp repaired `O(√ε)`
 spectral bounds for Christopher Brissette, Andy Huang, and George Slota, *"Parallel coarsening

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jixiang Qing, Henry B. Moss, Tom Dhaene,
    Ivo Couckuyt, "$\{\text{PF}\}^2$ES: Parallel Feasible Pareto Frontier Entropy Search for
-   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v1),
+   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v2),
    https://arxiv.org/abs/2204.05411. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Probability.Kernel.Disintegration.Unique
 # Variational Mutual-Information Lower Bounds for `arxiv-2204.05411` ($\{\text{PF}\}^2$ES)
 
 Formalizes the information-theoretic foundations and Gaussian-process posterior covariance
-structure of $\{\text{PF}\}^2$ES (`arXiv:2204.05411v1`) under standard Lean axioms, built on
+structure of $\{\text{PF}\}^2$ES (`arXiv:2204.05411v2`) under standard Lean axioms, built on
 `InformationTheory.mutualInfo`, `TauCeti.klDiv_compProd_right`,
 `TauCeti.klDiv_eq_klDiv_fst_add_lintegral_condKernel`,
 `Matrix.posSemidef_schurComplement_of_fromBlocks`, `Matrix.posDef_schurComplement_of_fromBlocks`,
@@ -45,7 +45,7 @@ structure of $\{\text{PF}\}^2$ES (`arXiv:2204.05411v1`) under standard Lean axio
 
 ## Source correspondence
 
-Formalized from `sample_paper.tex` (`arXiv:2204.05411v1`):
+Formalized from `sample_paper.tex` (`arXiv:2204.05411v2`):
 - Section 2.2 Eq. (2): GP posterior variance and covariance Schur complements.
 - Section 3.1 Eq. (4): variational lower bound of
   mutual information with exact KL gap.

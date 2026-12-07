@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gábor Péter Nagy, "Thin Sidon sets and the
-   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v1,
+   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v2,
    https://arxiv.org/abs/2212.05887. Copyright © 2022 Gábor Péter Nagy, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 # Conic Applications: Carlet–Mesnager Norm-1 Sets, Standard Conics, and Binary Goppa Sidon Sets
 
 Formalizes conic applications from Sections 3, 5, 6, and 7 of Gábor Péter Nagy,
-*Thin Sidon sets and the nonlinearity of vectorial Boolean functions* (`arXiv:2212.05887v1`):
+*Thin Sidon sets and the nonlinearity of vectorial Boolean functions* (`arXiv:2212.05887v2`):
 Carlet–Mesnager norm-$1$ sets (`rem:ellipse` (a)), standard conic normal forms and projective
 points at infinity (`stdConic_points_at_infinity`, `stdParabola_tangent_at_point_and_infinity`),
 bridge to `PaperLib`'s `Set.parabolaSidon` (`parabolaSet_eq_parabolaSidon`), non-affine map
@@ -90,17 +90,17 @@ Goppa code / Sidon extension results (`(C4)`, `rem:goppa`, `rem:ellipse` (c)).
 
 ## Formalization Notes
 
-* **Remark `rem:ellipse` (c) at $m = 5$ (`apn_sidon_dist5.tex:403`, `arXiv:2212.05887v1`):**
+* **Remark `rem:ellipse` (c) at $m = 5$ (`apn_sidon_dist5.tex:403`, `arXiv:2212.05887v2`):**
   For even $m \in \{4, 6\}$, `(C4)` extends uniquely by the nucleus
   (`goppaSidon_unique_extension_of_even`, `exists_goppaSidon_unique_extension_fin16`,
   `exists_goppaSidon_unique_extension_fin64`), whereas for odd $m = 5$ ($q = 32$), $3 \mid 33$,
   so `(C4)` is already complete and admits no one-point Sidon extension
   (`isCompleteSidonSet_goppaSidon_of_odd`, `exists_complete_goppaSidon_fin32`).
-* **Parabola tangents at infinity (`apn_sidon_dist5.tex:351`, `arXiv:2212.05887v1`):** For
+* **Parabola tangents at infinity (`apn_sidon_dist5.tex:351`, `arXiv:2212.05887v2`):** For
   $P : Y = X^2$, all affine tangents $Y = a^2$ have gradient $(0, 1)$ and meet $X_2 = 0$ at
   $(1 : 0 : 0)$ (the $x$-axis point at infinity), whereas $(0 : 1 : 0)$ is the point at infinity
   of $P$ itself (`stdParabola_tangent_at_point_and_infinity`).
-* **Lemma `lm:groups` (i) at $q = 2$ (`apn_sidon_dist5.tex:355-360`, `arXiv:2212.05887v1`):**
+* **Lemma `lm:groups` (i) at $q = 2$ (`apn_sidon_dist5.tex:355-360`, `arXiv:2212.05887v2`):**
   Over $\mathbb{F}_2$, $H : XY = 1$ consists solely of $(1, 1)$, so every affine subgroup
   $G \le \mathrm{AGL}_2(\mathbb{F}_2)$ preserving $H$ fixes $(1, 1) \neq N = (0, 0)$
   (`not_exists_subgroup_unique_fixedPoint_stdHyperbola_zmod2`).

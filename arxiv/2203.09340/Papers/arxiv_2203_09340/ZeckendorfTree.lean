@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nathan Fox, "Connecting Slow Solutions to
-Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v1),
+Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v2),
 https://arxiv.org/abs/2203.09340. Original paper copyright (c) 2022 Nathan Fox, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Data.Finset.Card
 # Tree-Zeckendorf Bijection, Subtree Leaf Counts, and Leaf-Counting Frequencies
 
 Subsection 4.1 (`prop:ztree`, `fig:conbij`, `cor:ztree`, `prop:ztreecount`, `TreeStuff.tex`,
-lines 669–755, and `contree_diagram.tex`) of Nathan Fox (`arXiv:2203.09340v1`).
+lines 669–755, and `contree_diagram.tex`) of Nathan Fox (`arXiv:2203.09340v2`).
 
 ## Main declarations
 * `walkChildren`, `erratum_propZtree_counterexample`, `digitsToLeaf?`, `digitsToLeaf`,
@@ -30,7 +30,7 @@ lines 669–755, and `contree_diagram.tex`) of Nathan Fox (`arXiv:2203.09340v1`)
   `mem_fiber_leafCount_iff`.
 
 ## Formalization Notes
-*  (`TreeStuff.tex`, line 675, `arXiv:2203.09340v1`): starting at the `M`-th
+*  (`TreeStuff.tex`, line 675, `arXiv:2203.09340v2`): starting at the `M`-th
   supernode fails at `M = 0, 1` (`erratum_propZtree_counterexample`); repaired via
   `special a d.length`.
 -/

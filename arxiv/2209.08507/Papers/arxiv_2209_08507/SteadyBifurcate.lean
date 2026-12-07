@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Dębski, Jarosław Grytczuk,
-   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507,
-   https://arxiv.org/abs/2209.08507, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507v1,
+   https://arxiv.org/abs/2209.08507v1, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 # Steady Words Are Bifurcate (Section 2.3)
 
 This module formalizes Section 2.3 of Michał Dębski, Jarosław Grytczuk, and Bartłomiej Pawlik,
-*"Extensions and reductions of square-free words"* (`arXiv:2209.08507`), under standard Lean
+*"Extensions and reductions of square-free words"* (`arXiv:2209.08507v1`), under standard Lean
 axioms: every steady word over an alphabet of cardinality at least `3` is bifurcate.
 
 ## Main declarations
@@ -42,10 +42,10 @@ axioms: every steady word over an alphabet of cardinality at least `3` is bifurc
 
 ## Source correspondence
 
-Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507`,
+Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507v1`,
 lines 218–291):
 * Line 219: `IsSteady.not_isBifurcate_iff` (sharp classification of steady non-bifurcate words).
-* `\label{Theorem Steady-Bifurcate}`: `IsSteady.isBifurcate`, `IsSteady.isBifurcateOver`.
+* Theorem 3 (Section 2.3): `IsSteady.isBifurcate`, `IsSteady.isBifurcateOver`.
 
 ## Formalization notes
 
@@ -1029,7 +1029,7 @@ section TheoremThree
 
 variable {α : Type*}
 
-/-- **Theorem 3 (`\label{Theorem Steady-Bifurcate}`, L221–223)**: every steady word `w` over
+/-- **Theorem 3 (Section 2.3, L221–223)**: every steady word `w` over
 an alphabet `α` with at least three letters (`3 ≤ ENat.card α`) is bifurcate. -/
 theorem IsSteady.isBifurcate (hα : 3 ≤ ENat.card α) {w : List α} (hw : IsSteady w) :
     IsBifurcate w := by

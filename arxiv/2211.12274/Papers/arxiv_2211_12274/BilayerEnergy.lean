@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Sections 2.3, 2.4, and 2.5 (energy functional and interlayer symmetry reduction)
 of Cazeaux, Clark, Engelke, Kim, and Luskin, "Relaxation and domain wall structure of bilayer
-moiré systems" (`arXiv:2211.12274v1`), under standard Lean axioms. The Gateaux derivatives, weak
+moiré systems" (`arXiv:2211.12274v2`), under standard Lean axioms. The Gateaux derivatives, weak
 Euler--Lagrange variational identities, and linear-elasticity uniqueness $\mathbf{u}_1 =
 -\mathbf{u}_2$ are formalized in `Papers.arxiv_2211_12274.BilayerEulerLagrange`.
 
@@ -67,7 +67,7 @@ Euler--Lagrange variational identities, and linear-elasticity uniqueness $\mathb
   `bilayerTotalEnergy_parallelogram_split`, `symmBilayerEnergy_le_bilayerTotalEnergy`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,7 @@ open MeasureTheory
 /-! ### 1. Planar Continuum Strain, Divergence, and Frobenius Inner Product -/
 
 /-- Frobenius inner product $M : N = \sum_{i,j=0}^1 M_{ij} N_{ij}$ on $2 \times 2$ matrices. -/
-def frobInner2D (M N : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+@[expose] def frobInner2D (M N : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   ∑ i : Fin 2, ∑ j : Fin 2, M i j * N i j
 
 /-- Definitional unfolding of `frobInner2D`. -/
@@ -140,7 +140,7 @@ theorem frobInner2D_parallelogram (M N : Matrix (Fin 2) (Fin 2) ℝ) :
   simp only [frobInner2D_explicit, Matrix.sub_apply, Matrix.add_apply]; ring
 
 /-- Symmetric part $\frac{1}{2}(M + M^{\mathsf{T}})$ of a $2 \times 2$ real matrix $M$. -/
-def symmStrainMat (M : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def symmStrainMat (M : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   (1 / 2 : ℝ) • (M + M.transpose)
 
 /-- Definitional unfolding of `symmStrainMat`. -/
@@ -180,7 +180,7 @@ theorem frobInner2D_symmStrainMat_right {S : Matrix (Fin 2) (Fin 2) ℝ} (hS : S
 
 /-- Spatial Jacobian matrix $(\nabla \mathbf{u}(\mathbf{x}))_{ij} = \partial_j u_i(\mathbf{x})$
 of $\mathbf{u} : \mathbb{R}^2 \to \mathbb{R}^2$. -/
-def jacobianMatrix2D (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) :
+@[expose] def jacobianMatrix2D (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ fderiv ℝ (fun y ↦ u y i) x (Pi.single j 1)
 
@@ -196,7 +196,7 @@ theorem jacobianMatrix2D_def (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 
 
 /-- Planar divergence
 $\mathrm{div}\, \mathbf{u}(\mathbf{x}) = \mathrm{tr}(\nabla \mathbf{u}(\mathbf{x}))$. -/
-def div2D (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) : ℝ :=
+@[expose] def div2D (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) : ℝ :=
   (jacobianMatrix2D u x).trace
 
 /-- Definitional unfolding of `div2D`. -/
@@ -207,7 +207,7 @@ theorem div2D_def (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) 
 /-- Linearized Cauchy strain tensor
 $\varepsilon(\mathbf{u})(\mathbf{x}) = \frac{1}{2}(\nabla \mathbf{u}(\mathbf{x}) +
 \nabla \mathbf{u}(\mathbf{x})^{\mathsf{T}})$. -/
-def linearStrain2D (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) :
+@[expose] def linearStrain2D (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   symmStrainMat (jacobianMatrix2D u x)
 
@@ -351,7 +351,7 @@ private theorem measurable_frobInner2D_linearStrain2D (u₁ u₂ : (Fin 2 → �
 /-- Isotropic planar linear-elastic intralayer energy density
 $\frac{\lambda}{2} (\mathrm{div}\, \mathbf{u}(\mathbf{x}))^2 +
 \mu \, \varepsilon(\mathbf{u})(\mathbf{x}) : \varepsilon(\mathbf{u})(\mathbf{x})$. -/
-def intralayerDensity (lam mu : ℝ) (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) : ℝ :=
+@[expose] def intralayerDensity (lam mu : ℝ) (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) : ℝ :=
   (lam / 2) * (div2D u x) ^ 2 + mu * frobInner2D (linearStrain2D u x) (linearStrain2D u x)
 
 /-- Definitional unfolding of `intralayerDensity`. -/
@@ -397,7 +397,7 @@ theorem intralayerDensity_nonneg {lam mu : ℝ} (hbulk : 0 ≤ lam + mu) (hshear
 /-- Intralayer elastic strain energy $\mathcal{E}_{\mathrm{intra}}[\mathbf{u}] =
 \int_{\Gamma_{\mathcal{M}}} \left( \frac{\lambda}{2} (\mathrm{div}\, \mathbf{u})^2 +
 \mu \, \varepsilon(\mathbf{u}) : \varepsilon(\mathbf{u}) \right) d\mathbf{x}$. -/
-def intralayerEnergy (A_M : Matrix (Fin 2) (Fin 2) ℝ) (lam mu : ℝ)
+@[expose] def intralayerEnergy (A_M : Matrix (Fin 2) (Fin 2) ℝ) (lam mu : ℝ)
     (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) : ℝ :=
   ∫ x in unitCell A_M, intralayerDensity lam mu u x
 
@@ -416,7 +416,7 @@ theorem intralayerEnergy_nonneg (A_M : Matrix (Fin 2) (Fin 2) ℝ) {lam mu : ℝ
 /-- Unrelaxed pointwise interlayer generalized stacking fault energy (GSFE) density
 $\frac{1}{2} \left( \Phi_1(\mathbf{b}_{1 \to 2}^{\mathrm{lin}}(\mathbf{x})) +
 \Phi_2(\mathbf{b}_{2 \to 1}^{\mathrm{lin}}(\mathbf{x})) \right)$. -/
-def unrelaxedMisfitDensity (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (Φ₁ Φ₂ : (Fin 2 → ℝ) → ℝ)
+@[expose] def unrelaxedMisfitDensity (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (Φ₁ Φ₂ : (Fin 2 → ℝ) → ℝ)
     (x : Fin 2 → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (Φ₁ (disregistryLin12 A₁ A₂ x) + Φ₂ (disregistryLin21 A₁ A₂ x))
 
@@ -432,7 +432,7 @@ theorem unrelaxedMisfitDensity_def (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (Φ�
 \Phi_1(\mathbf{b}_{1 \to 2}^{\mathrm{lin}}(\mathbf{x}) + \mathbf{v}(\mathbf{x})) +
 \Phi_2(\mathbf{b}_{2 \to 1}^{\mathrm{lin}}(\mathbf{x}) - \mathbf{v}(\mathbf{x}))
 \right) d\mathbf{x}$ for relative displacement $\mathbf{v} = \mathbf{u}_1 - \mathbf{u}_2$. -/
-def interlayerMisfitEnergy (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (Φ₁ Φ₂ : (Fin 2 → ℝ) → ℝ)
+@[expose] def interlayerMisfitEnergy (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (Φ₁ Φ₂ : (Fin 2 → ℝ) → ℝ)
     (v : (Fin 2 → ℝ) → (Fin 2 → ℝ)) : ℝ :=
   ∫ x in unitCell (moireMatrix A₁ A₂),
     (1 / 2 : ℝ) * (Φ₁ (disregistryLin12 A₁ A₂ x + v x) + Φ₂ (disregistryLin21 A₁ A₂ x - v x))
@@ -469,7 +469,7 @@ theorem isLatticePeriodic_unrelaxedMisfitDensity {A₁ A₂ : Matrix (Fin 2) (Fi
 /-- Total continuum bilayer elastic energy $\mathcal{E}[\mathbf{u}_1, \mathbf{u}_2] =
 \mathcal{E}^1_{\mathrm{intra}}[\mathbf{u}_1] + \mathcal{E}^2_{\mathrm{intra}}[\mathbf{u}_2] +
 \mathcal{E}_{\mathrm{inter}}[\mathbf{u}_1 - \mathbf{u}_2]$. -/
-def bilayerTotalEnergy (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (lam₁ mu₁ lam₂ mu₂ : ℝ)
+@[expose] def bilayerTotalEnergy (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (lam₁ mu₁ lam₂ mu₂ : ℝ)
     (Φ₁ Φ₂ : (Fin 2 → ℝ) → ℝ) (u₁ u₂ : (Fin 2 → ℝ) → (Fin 2 → ℝ)) : ℝ :=
   intralayerEnergy (moireMatrix A₁ A₂) lam₁ mu₁ u₁ +
     intralayerEnergy (moireMatrix A₁ A₂) lam₂ mu₂ u₂ +
@@ -580,7 +580,7 @@ theorem intralayerEnergy_add_parallelogram (A_M : Matrix (Fin 2) (Fin 2) ℝ)
 /-- Symmetry-reduced single-displacement bilayer energy
 $\mathcal{E}[\mathbf{u}] = 2\mathcal{E}_{\mathrm{intra}}[\mathbf{u}] +
 \mathcal{E}_{\mathrm{inter}}[2\mathbf{u}]$. -/
-def symmBilayerEnergy (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (lam mu : ℝ)
+@[expose] def symmBilayerEnergy (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℝ) (lam mu : ℝ)
     (Φ₁ Φ₂ : (Fin 2 → ℝ) → ℝ) (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) : ℝ :=
   2 * intralayerEnergy (moireMatrix A₁ A₂) lam mu u +
     interlayerMisfitEnergy A₁ A₂ Φ₁ Φ₂ ((2 : ℝ) • u)

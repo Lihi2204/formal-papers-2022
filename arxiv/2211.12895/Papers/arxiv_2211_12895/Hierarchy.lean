@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -36,7 +36,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalizes the involution identities (`q = \sigma p^\ast`), reality and conjugation constraints on
 the stationary Novikov constants, the linear-dependence counterexample for stationary constants,
 zero-curvature Lax compatibility for `(U, W_k)`, and explicit compatibility potentials for
-`arXiv:2211.12895v1` under standard Lean axioms.
+`arXiv:2211.12895v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ zero-curvature Lax compatibility for `(U, W_k)`, and explicit compatibility pote
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Section 2 (lines 318–326): `f_one_conjTranspose`, `involution_recurrence_identities`,
     `stationaryEquation_conj_eq`, `isStationaryEquation_involution_iff`,
     `stationary_constants_of_involution_of_two_times`, `stationary_constants_of_involution`,

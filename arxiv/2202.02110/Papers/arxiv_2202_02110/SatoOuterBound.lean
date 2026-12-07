@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Mross, Pin-Hsun Lin, Eduard A.
    Jorswieck, "New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-   Blocklength Constraints", arXiv:2202.02110 (v1), https://arxiv.org/abs/2202.02110. Original
+   Blocklength Constraints", arXiv:2202.02110 (v2), https://arxiv.org/abs/2202.02110. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module proves the heterogeneous-blocklength Sato-type finite-blocklength ou
 `\eqref{eq:sum_rate_ub}`) and its homogeneous-blocklength specialization (**Corollary 1**,
 , `\eqref{eq:sum_rate_ub_hom}`) from Section 3.2 and
 Appendix B of Marcel Mross, Pin-Hsun Lin, and Eduard A. Jorswieck, *New Inner and Outer Bounds for
-Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints* (`arXiv:2202.02110v1`).
+Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints* (`arXiv:2202.02110v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Gaussian Broadcast Channels with Heterogeneous Blocklength Constraints* (`arXiv:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.02110v1`):
+`main.tex` (`arXiv:2202.02110v2`):
 - Section 3.2 (, `\eqref{eq:m1_ub}`,
   `\eqref{eq:sum_rate_ub}`, lines 180–196): `heterogeneous_sato_outer_bound`.
 - Section 3.2 (, `\eqref{eq:sum_rate_ub_hom}`,

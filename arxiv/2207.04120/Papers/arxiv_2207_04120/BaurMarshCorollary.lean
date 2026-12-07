@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan Pablo Maldonado, "Frieze matrices and
-   infinite frieze patterns with coefficients", arXiv:2207.04120 (v1),
+   infinite frieze patterns with coefficients", arXiv:2207.04120 (v3),
    https://arxiv.org/abs/2207.04120. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Baur–Marsh `2 × n` Minor Matrices and Determinant Formulas
 
 Formalization of Corollary 2.7 of Juan Pablo Maldonado,
-*"Frieze matrices and infinite frieze patterns with coefficients"* (`arXiv:2207.04120v1`),
+*"Frieze matrices and infinite frieze patterns with coefficients"* (`arXiv:2207.04120v3`),
 relating the determinant of the symmetric matrix of `2 × 2` column minors of a `2 × n` matrix to
 its border and adjacent minors (Baur–Marsh `[BM, Theorem 1.1]`), proved under standard Lean axioms.
 

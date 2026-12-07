@@ -52,7 +52,7 @@ section BoundaryFormulaLinks
 
 theorem redBoundaryFormula_phaseGValue_eq_cAlpha (S : TrafficSignal) (tY v t : ℝ) :
     redBoundaryFormula S tY (phaseGValue S) v t = cAlpha S tY v t := by
-  rw [redBoundaryFormula_def, cAlpha_apply, sHatAlpha_apply, sAlpha_apply, sG_apply]
+  rw [redBoundaryFormula_def S, cAlpha_apply S, sHatAlpha_apply, sAlpha_apply, sG_apply]
 
 theorem redBoundaryFormula_eq_phaseYRValue {S : TrafficSignal} {tY t v : ℝ}
     (ht : t ∈ Set.Ico (tR S tY) (tG S tY)) (hv : v ∈ Set.Icc 0 S.vBar)
@@ -87,7 +87,7 @@ theorem abs_redBoundaryFormula_sub_le (S : TrafficSignal) (tY v t : ℝ) {C : �
 theorem yellowBoundaryFormula_phaseYRValue_eq_cBeta (S : TrafficSignal) (tY v t : ℝ) :
     yellowBoundaryFormula S tY (fun x ↦ phaseYRValue S tY x (tR S tY)) v t =
       cBeta S tY v t := by
-  rw [yellowBoundaryFormula_def, cBeta_apply]
+  rw [yellowBoundaryFormula_def S, cBeta_apply S]
 
 theorem yellowBoundaryFormula_eq_phaseYRValue {S : TrafficSignal} {tY t v : ℝ}
     (ht : t ∈ Set.Ico tY (tR S tY)) (hv : v ∈ Set.Icc 0 S.vBar)
@@ -210,9 +210,11 @@ def dAlphaInv (S : TrafficSignal) (d : ℝ) : ℝ :=
   Real.sqrt (2 * S.alpha * (d - S.dEll))
 
 lemma dAlphaInv_def (S : TrafficSignal) (d : ℝ) :
-    dAlphaInv S d = Real.sqrt (2 * S.alpha * (d - S.dEll)) := by rw [dAlphaInv]
+    dAlphaInv S d = Real.sqrt (2 * S.alpha * (d - S.dEll)) := by
+  have _ := S; rw [dAlphaInv]
 
-lemma dAlphaInv_nonneg (S : TrafficSignal) (d : ℝ) : 0 ≤ dAlphaInv S d := Real.sqrt_nonneg _
+lemma dAlphaInv_nonneg (S : TrafficSignal) (d : ℝ) : 0 ≤ dAlphaInv S d := by
+  rw [dAlphaInv_def S]; exact Real.sqrt_nonneg _
 
 theorem dAlpha_mono {S : TrafficSignal} {v₁ v₂ : ℝ} (hv₁ : 0 ≤ v₁) (hv : v₁ ≤ v₂) :
     dAlpha S v₁ ≤ dAlpha S v₂ := by
@@ -670,11 +672,11 @@ def SLGrid.cellIdxV {S : TrafficSignal} (G : SLGrid S) (v : ℝ) : ℕ :=
 
 lemma SLGrid.cellIdxD_def {S : TrafficSignal} (G : SLGrid S) (d : ℝ) :
     G.cellIdxD d = min (Int.toNat (gridCellIndex G.dd (d - S.dStar))) (G.Nd - 1) := by
-  rw [SLGrid.cellIdxD]
+  have _ := G; rw [SLGrid.cellIdxD]
 
 lemma SLGrid.cellIdxV_def {S : TrafficSignal} (G : SLGrid S) (v : ℝ) :
     G.cellIdxV v = min (Int.toNat (gridCellIndex G.dv v)) (G.Nv - 1) := by
-  rw [SLGrid.cellIdxV]
+  have _ := G; rw [SLGrid.cellIdxV]
 
 lemma SLGrid.cellIdxD_add_one_le {S : TrafficSignal} (G : SLGrid S) (d : ℝ) :
     G.cellIdxD d + 1 ≤ G.Nd := by

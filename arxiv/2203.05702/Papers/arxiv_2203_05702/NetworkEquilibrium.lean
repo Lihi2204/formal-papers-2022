@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yue Yu, Mengyuan Wang, Mehran Mesbahi, Ufuk
    Topcu, "Vertiport Selection in Hybrid Air-Ground Transportation Networks via Mathematical
-   Programs with Equilibrium Constraints", arXiv:2203.05702 (v1),
+   Programs with Equilibrium Constraints", arXiv:2203.05702 (v2),
    https://arxiv.org/abs/2203.05702. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -58,7 +58,7 @@ untransposed vertiport delay term under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Section III (`nesterov/nesterov.tex`, `nesterov/network.tex`) and Appendices A--B
-(`appendix/appendix.tex`) of `arXiv:2203.05702v1`:
+(`appendix/appendix.tex`) of `arXiv:2203.05702v2`:
 - Section III-A.1--2, Eqs. (1)--(2): `HybridNetwork`, `IsWellFormedNetwork`,
   `HybridNetwork.incidenceMatrix`, `HybridNetwork.vertiportIncidenceMatrix`.
 - Section III-A.3--4, Eq. (3), Example 1, Fig. 1: `IsDemandMatrix`, `IsFlowConserving`,
@@ -76,7 +76,7 @@ Formalizes Section III (`nesterov/nesterov.tex`, `nesterov/network.tex`) and App
 
 ## Formalization Notes
 
-1. **Missing transpose on `D` in `c + p + D^\top q` (`arXiv:2203.05702v1`, Corollary 1, Appendix A
+1. **Missing transpose on `D` in `c + p + D^\top q` (`arXiv:2203.05702v2`, Corollary 1, Appendix A
    Eq. (28) , and Section IV-A.2 Eq. (15))**: Proposition 1 Eq. (9b) and the final MILP Eq. (23)
    correctly write the
    dual link travel-time vector as `c + p + D^\top q ∈ ℝ^{n_l}` (since `D ∈ ℝ^{n_v × n_l}` and

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 Operator preliminaries, Hilbert-space norm identities, self-adaptive step-size analysis, viscosity
 target fixed points, and shared one-step forward-reflected-backward (FRB) variational estimates
 under standard Lean axioms for the monotone inclusion problem $0 \in (S + T)(w)$ studied in
-Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`,
+Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v1`,
 `IRST.tex`):
 
 1. **Operator preliminaries, norm identities, sum maximality, and viscosity projections**:
@@ -92,7 +92,7 @@ Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`,
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`):
 - Section 2 (`IRST.tex:151-156`, resolvent and forward-backward single-valuedness):
   `existsUnique_mem_resolvent_iff`, `existsUnique_forwardBackward_step`.
 - Lemma 2.1 (`IRST.tex:159-164`, parts (i) and (ii)):

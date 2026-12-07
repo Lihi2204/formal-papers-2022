@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2202.07110`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nilay Duruk Mutlubas and Igor Leite Freire, *"The Cauchy problem and continuation of periodic solutions for a generalized Camassa-Holm equation"*, `arXiv:2202.07110v1` (DOI: [10.1080/00036811.2022.2057304](https://doi.org/10.1080/00036811.2022.2057304), *Applicable Analysis*, 2022).
 
 ## Overview

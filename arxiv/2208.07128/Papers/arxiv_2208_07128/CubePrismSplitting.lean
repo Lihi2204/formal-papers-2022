@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aman Timalsina, Matthew G. Knepley,
-   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v1),
+   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v2),
    https://arxiv.org/abs/2208.07128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Cube Prism Splitting and 6-Tetrahedron Decomposition
 
 This module formalizes Section 3.1 of Timalsina and Knepley, *Tetrahedralization of a Hexahedral
-Mesh* (`arXiv:2208.07128v1`), under standard Lean axioms, establishing the exact geometric and
+Mesh* (`arXiv:2208.07128v2`), under standard Lean axioms, establishing the exact geometric and
 combinatorial characterization of when a hexahedral face-cut configuration `c : CubeCutConfig`
 admits a 6-tetrahedron decomposition `CubePrismDecomposition c` obtained by splitting the unit
 cube into two congruent triangular prisms:

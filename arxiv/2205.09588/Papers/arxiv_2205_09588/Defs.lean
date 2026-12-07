@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Itay Evron, Edward Moroshko, Rachel Ward,
    Nati Srebro, Daniel Soudry, "How catastrophic can catastrophic forgetting be in linear
-   regression?", arXiv:2205.09588 (v1), https://arxiv.org/abs/2205.09588. Original paper
+   regression?", arXiv:2205.09588 (v2), https://arxiv.org/abs/2205.09588. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import TauCeti.Analysis.Matrix.L2OpNorm
 # Problem Setting for Continual Linear Regression and Catastrophic Forgetting
 
 This module formalizes the problem setting of sequential continual learning in linear regression
-from `arXiv:2205.09588v1`. A learner sequentially fits linear predictors in
+from `arXiv:2205.09588v2`. A learner sequentially fits linear predictors in
 `EuclideanSpace ℝ (Fin d)` across a collection of `T` regression tasks presented according to a
 task ordering `τ : ℕ → Fin T`, starting from `w₀ = 0` and updating at each step to the unique
 predictor fitting the active task with minimal Euclidean distance to the previous iterate.

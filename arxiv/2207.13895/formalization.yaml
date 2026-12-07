@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2207.13895"
-  description: "Lean 4 formalization of \"Generative Hypergraph Models and Spectral Embedding\" (arXiv:2207.13895v1)."
+  description: "Lean 4 formalization of \"Generative Hypergraph Models and Spectral Embedding\" (arXiv:2207.13895v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2207.13895"
     source_category: "arxiv"
     arxiv: "2207.13895"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-07-28"
     updated_date: "2023-01-05"
 

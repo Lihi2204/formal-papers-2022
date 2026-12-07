@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 Tensorized singular values `σH1MixSq`/`σH2MixSq` (`σH1MixSq_def`, `σH1MixSq_pos`, `σH2MixSq_def`,
 `σH2MixSq_pos`), `L₂((0, 1)^d)` bases `etaH1MixHilbertBasisL2`/`etaH2MixHilbertBasisL2`, BOS
 bounds, coordinate splits `piSplitMul`, tensor test functions `tensorTest`, and slice adjoints
-`sliceOp` (*arXiv:2204.04436v1*, Subsec. 4.4, lines 961–984), under standard Lean axioms.
+`sliceOp` (*arXiv:2204.04436v3*, Subsec. 4.4, lines 961–984), under standard Lean axioms.
 -/
 
 public section

@@ -1,19 +1,33 @@
 # Galilean and Carrollian Hodge Star Operators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marián Fecko, *Galilean and Carrollian Hodge star operators*, `arXiv:2206.09788v1` (*Reports on Mathematical Physics*, Vol. 93, No. 1 (2024), 1–19).
 
 ## Formalization Notes
 
-### 1. Sign in Appendix A.3, Eq. `\eqref{*GalOmega4}` (`arXiv:2206.09788v1`, `main.tex:1663–1664`)
+### 1. Sign in Appendix A.3, Eq. (140) (`arXiv:2206.09788v1`, `main.tex:1662–1664`)
 
-- **Source location**: `arXiv:2206.09788v1`, Appendix A.3 (*Explicit formulas for $1+3$*), `\eqref{*GalOmega4}` (`main.tex:1663–1664`).
-- **Note**: In the `(1 + 3)`-dimensional Galilei Hodge star table, `\eqref{*GalOmega4}` prints
+- **Source location**: `arXiv:2206.09788v1`, Appendix A.3 (*Explicit formulas for $1+3$*), Eq. (140) (`main.tex:1662–1664`).
+- **Note**: In the `(1 + 3)`-dimensional Galilei Hodge star table, Eq. (140) prints
   $$*(f\,dt \wedge dV) = -f,$$
-  whereas the paper's general rank-1 formula `\eqref{*Galkabp=n+1}` / `\eqref{*Galkabp=n+1_2}` (Section 3.1 and Appendix A.2.2) defines the top-degree Galilei Hodge star by $*(e^0 \wedge \hat{\omega}) = +1$ (so that $*_G *_G = +\mathrm{id}$ on $0$- and $4$-forms, as noted in Section 3.2), which gives
+  whereas the paper's general rank-1 formula Eq. (21) / Eq. (108) (Section 3.1, `main.tex:413–414`, and Appendix A.2.2, `main.tex:1427–1431, 1472–1473`) defines the top-degree Galilei Hodge star by $*(e^0 \wedge \hat{\omega}) = +1$ irrespective of any scaling parameter (so that $*_G *_G = +\mathrm{id}$ on $0$- and $4$-forms, Section 3.2 footnote 2, `main.tex:446–451`), which gives
   $$*(f\,dt \wedge dV) = +f.$$
-  (The minus sign in `\eqref{*GalOmega4}` mirrors the Minkowski and Carrollian top-degree formulas `\eqref{*MinkOmega4}` and `\eqref{*CarOmega4}`, where $*(f\,dt \wedge dV) = -f$ does hold.)
+  (The minus sign in Eq. (140) mirrors the Minkowski and Carrollian top-degree formulas Eq. (135) at `main.tex:1642–1644` and Eq. (145) at `main.tex:1683–1685`, where $*(f\,dt \wedge dV) = -f$ holds.)
 - **Counterexample**: [`galileanHodgeStar_deg4_source_sign_counterexample`](Papers/arxiv_2206_09788/Electrodynamics.lean) instantiates `flatGalilean4` on $\mathbb{R}^{1,3}$ with $f = 1$ and $\alpha = dt \wedge dV = \omega$ at $x = 0$, proving $(*_G \omega)_0 \neq -1$.
-- **Formalized statement**: [`galileanHodgeStar_deg4`](Papers/arxiv_2206_09788/ElectrodynamicsTables.lean) proves the sharp result $(*_G(f\,dt \wedge dV))_x = +f$ for every $(1 + 3)$-dimensional Galilean manifold $(M, \xi, h, o)$ and adapted coframe.
+- **Formalized statement**: [`galileanHodgeStar_deg4`](Papers/arxiv_2206_09788/ElectrodynamicsTables.lean) proves the sharp result $(*_G(f\,dt \wedge dV))_x = +f$ for every $(1 + 3)$-dimensional oriented Galilean manifold $(M, \xi, h, o)$ and adapted coframe.
+
+### 2. Orientation Preservation in Pullback Naturality (Section 3.3, Eq. (30) and Eq. (36)–(41), `main.tex:516–595`)
+
+- **Source location**: `arXiv:2206.09788v1`, Section 3.3 (*Behaviour with respect to pull-back*), Eq. (30) (`main.tex:522–527`) and Eq. (36)–(41) (`main.tex:563–595`).
+- **Note**: In Section 3.3, the source states pullback compatibility $f^*\omega_{h,\xi} = \omega_{f^*h,f^*\xi}$ (Eq. (36)) and naturality $f^* \circ *_{h,\xi} = *_{f^*h,f^*\xi} \circ f^*$ (Eq. (37), Eq. (41)) for a diffeomorphism $f : M \to M$, implicitly assuming $f$ preserves orientation (otherwise $f^*\omega$ and $f^* \circ *$ flip sign under orientation-reversing diffeomorphisms such as spatial reflections).
+- **Formalized statements**: [`GalileanManifold.mpullback_hodgeStar`](Papers/arxiv_2206_09788/SymmetryInvariance.lean), [`CarrollianManifold.mpullback_hodgeStar`](Papers/arxiv_2206_09788/SymmetryInvariance.lean), and the structure pullback theorems in [`PullbackInvariance.lean`](Papers/arxiv_2206_09788/PullbackInvariance.lean) state the orientation-preservation hypothesis explicitly via `IsOrPresBetween` / `IsOrPres` (and `IsGalileanStructurePreserving` bundles `IsOrPres`), while [`SmoothForm.mpullback_hodgeRaise`](Papers/arxiv_2206_09788/PullbackInvariance.lean) and [`SmoothForm.mpullback_hodgeLower`](Papers/arxiv_2206_09788/PullbackInvariance.lean) prove general naturality without orientation assumptions when the volume form or top-degree polyvector itself is pulled back.
+
+### 3. Nonemptiness and Hausdorff Hypotheses for Global Kernel Witnesses (Section 3.2, Eq. (26)–(27), `main.tex:468–483`)
+
+- **Source location**: `arXiv:2206.09788v1`, Section 3.2 (*Basic properties*), `main.tex:468–483`.
+- **Note**: In proving that $*_G$ and $*_C$ fail to be injective on global smooth $p$-forms for intermediate degrees $0 < p < 1 + n$, nonemptiness of $M$ is necessary (on the empty manifold every $p$-form is zero and every linear map is injective) and Hausdorffness (`T2Space M`) is the standard differential-geometric standing assumption ensuring the existence of global smooth bump functions supported in coordinate charts.
+- **Formalized statements**: [`GalileanManifold.exists_ne_zero_hodgeStar_eq_zero`](Papers/arxiv_2206_09788/NilpotencyAndKernels.lean), [`GalileanManifold.not_injective_hodgeStar`](Papers/arxiv_2206_09788/NilpotencyAndKernels.lean), [`CarrollianManifold.exists_ne_zero_hodgeStar_eq_zero`](Papers/arxiv_2206_09788/NilpotencyAndKernels.lean), and [`CarrollianManifold.not_injective_hodgeStar`](Papers/arxiv_2206_09788/NilpotencyAndKernels.lean) record `[Nonempty M] [T2Space M]` explicitly (while degree-1 Galilean non-injectivity [`GalileanManifold.not_injective_hodgeStar_one`](Papers/arxiv_2206_09788/NilpotencyAndKernels.lean) uses only `[Nonempty M]` and `1 ≤ n`).
 
 ## Source & Attribution
 
@@ -27,11 +41,10 @@ Lean 4 formalization of Marián Fecko, *Galilean and Carrollian Hodge star opera
 
 ## Scope
 
-This formalization covers all definitions, constructions, explicit `(1 + n)`-decomposed formulas, nilpotency and kernel properties, pullback naturality and invariance theorems, explicit `(1 + 3)`-dimensional tables, and Galilean/Carrollian Maxwell equation derivations of `arXiv:2206.09788v1` (including the sharp `+f` top-degree Galilean formula repairing a typographical `-f` sign in Appendix A.3, `\eqref{*GalOmega4}`; see `## Formalization Notes`). All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
+This formalization covers all definitions, constructions, explicit `(1 + n)`-decomposed formulas, nilpotency and kernel properties, pullback naturality and invariance theorems, explicit `(1 + 3)`-dimensional tables, and Galilean/Carrollian Maxwell equation derivations of `arXiv:2206.09788v1` (including the sharp `+f` top-degree Galilean formula repairing a typographical `-f` sign in Appendix A.3, Eq. (140), and explicit orientation-preservation and nonempty-Hausdorff hypotheses; see `## Formalization Notes`). All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 ## Module Overview
 
-- [`Papers/arxiv_2206_09788.lean`](Papers/arxiv_2206_09788/): public umbrella module re-exporting all seventeen component modules.
 - [`Manifolds.lean`](Papers/arxiv_2206_09788/Manifolds.lean) (Appendix A.1): oriented `(1 + n)`-dimensional Galilean manifolds `(M, ξ, h, o)`, right-handed adapted frames `(e₀, e₁, …, eₙ)`, homogeneous Galilei and Carroll transformation groups (`det A = 1`), frame-invariant global volume form `ω`, and derived rank-1 tensor `k = ξ ⊗ ξ`, recalling canonical infrastructure from `PaperLib.Geometry.Manifold.{FrameVolume,GalileanStructure,CarrollianStructure}`.
 - [`CarrollianManifolds.lean`](Papers/arxiv_2206_09788/CarrollianManifolds.lean) (Appendix A.1): oriented `(1 + n)`-dimensional Carrollian manifolds `(M, ξ̃, h̃, o)`, right-handed adapted frames, frame-invariant global volume form `ω` and top-degree polyvector `ω̃`, and derived rank-1 tensor `k̃ = ξ̃ ⊗ ξ̃`.
 - [`HodgeConstructions.lean`](Papers/arxiv_2206_09788/HodgeConstructions.lean) (Section 2, Appendix A.2): frame-independent pointwise Hodge index-raising (`*_{H, Ω}`) and index-lowering (`*_{h̃, Ω̃}`) operators on finite-dimensional real vector spaces, plus pointwise Minkowski cometric and Hodge star.

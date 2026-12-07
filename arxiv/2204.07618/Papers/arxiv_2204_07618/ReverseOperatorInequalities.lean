@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ibrahim Halil Gümüş, Hamid Reza Moradi, and
-   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v1),
+   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v2),
    https://arxiv.org/abs/2204.07618. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 # Operator Inequalities via Accretive Transforms (Part 2)
 
 This module formalizes the second half of Section 2 of Gümüş, Moradi, and Sababheh,
-*Operator inequalities via accretive transforms* (`arXiv:2204.07618v1`):
+*Operator inequalities via accretive transforms* (`arXiv:2204.07618v2`):
 Lemma 2.1, Corollary 2.2(i)–(ii), Bhatia–Kittaneh's inequality (1.9) and the valid portions of
 the ensuing Remark, Lemma 2.2, Theorem 2.5(i)–(iii), and the repaired
 Corollary 2.3(i)–(ii).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Mrinmoy Datta, Trygve Johnsen, "Codes from symmetric
-polynomials", arXiv:2201.01930 (v1), https://arxiv.org/abs/2201.01930. Original
+polynomials", arXiv:2201.01930 (v3), https://arxiv.org/abs/2201.01930. Original
 paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_01930.SymmetricCodes
 
 This module formalizes the first part of Section 6 (, lines 713–755 and
 787–790) of Mrinmoy Datta and Trygve Johnsen, *Codes from symmetric polynomials*
-(`arXiv:2201.01930v1`) — with the projective line intersection proof of $d_2 = 42$ and the
+(`arXiv:2201.01930v3`) — with the projective line intersection proof of $d_2 = 42$ and the
 $\binom{5}{2} = 10$ four-zero planes formalized in `Papers.arxiv_2201_01930.TrivariateExample`:
 
 1. General parameters and known generalized Hamming weights of the trivariate symmetric evaluation

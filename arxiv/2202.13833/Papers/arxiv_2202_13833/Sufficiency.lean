@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohit Tekriwal, Avi Tachna-Fram,
    Jean-Baptiste Jeannin, Manos Kapritsos, Dimitra Panagou, "Formally verified asymptotic
-   consensus in robust networks", arXiv:2202.13833 (v1), https://arxiv.org/abs/2202.13833.
+   consensus in robust networks", arXiv:2202.13833 (v3), https://arxiv.org/abs/2202.13833.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2202_13833.WmsrDynamics
 
 This module formalizes the proof of sufficiency (Lemma 2 / `strong_sufficiency`) from
 Tekriwal, Tachna-Fram, Jeannin, Kapritsos, and Panagou,
-*Formally verified asymptotic consensus in robust networks* (`arXiv:2202.13833v1`).
+*Formally verified asymptotic consensus in robust networks* (`arXiv:2202.13833v3`).
 
 ## Main declarations
 

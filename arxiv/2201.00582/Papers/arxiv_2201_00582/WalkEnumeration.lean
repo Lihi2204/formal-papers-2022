@@ -34,7 +34,7 @@ when every vertex has positive degree.
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`), Section 3.2: `eq:Best`, `eq:matrixtreetheorem`,
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`), Section 3.2: `eq:Best`, `eq:matrixtreetheorem`,
   `eq:connectionGTMT`, and `eq:ThetaFin` (lines 287–324).
 -/
 

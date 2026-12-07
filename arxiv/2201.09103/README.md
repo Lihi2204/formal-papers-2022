@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2201.09103v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies observed in the compiled LaTeX source `Nasir_Katheejah_21.tex` (`arXiv:2201.09103v1`, H. M. Nasir and Khadija Al Hasani, *Analysis of a new type of fractional linear multistep method of order two with improved stability*, 2022), together with Lean counterexamples and the amended statements formalized in `Papers/arxiv_2201_09103/`.

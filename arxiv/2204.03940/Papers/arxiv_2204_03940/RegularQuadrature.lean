@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Regular B-Spline Quadrature Rules, Convergence Orders, and min-vs-max Analysis
 
-This module formalizes Section 4.3 of `arXiv:2204.03940v1` under
+This module formalizes Section 4.3 of `arXiv:2204.03940v2` under
 standard Lean axioms:
 
 1. **B-spline quadrature rules for regular integrals**: exact support integral
@@ -53,7 +53,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`):
+`Main_rev_all.tex` (`arXiv:2204.03940v2`):
 * Section 4.3 (, lines 541–574): , ,
   local product spline evaluation and support integral (lines 558–567), and .
 

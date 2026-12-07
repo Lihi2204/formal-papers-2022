@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Wielandt $k$-Closures, $2$-Closures, Permutation Isomorphisms, and Initial Preliminaries
 
 Foundational definitions and initial preliminary results for the formalization of Gang Chen and
-Qing Ren, *Notes on finite totally $2$-closed permutation groups* (`arXiv:2202.09765v1`), proved in
+Qing Ren, *Notes on finite totally $2$-closed permutation groups* (`arXiv:2202.09765v2`), proved in
 standard Lean axioms.
 
 Given a group $G$ acting on a set $\Omega$, Wielandt's $k$-closure $G^{(k),\Omega}$ is defined as

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vadym Koval, Patryk Pagacz, "Matrix pencils
-   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v1),
+   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v3),
    https://arxiv.org/abs/2205.05051, DOI: https://doi.org/10.1016/j.laa.2022.10.021. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -52,7 +52,7 @@ matrices.
 
 ## Source correspondence
 
-- `numericalRange.tex` (`arXiv:2205.05051v1`):
+- `numericalRange.tex` (`arXiv:2205.05051v3`):
   - Section 1, lines 76--80 (matrix polynomial, linear pencil, numerical range $W(P(\lambda))$,
     and observation $W(\lambda I - A) = W(A)$): `evalMatrixPoly`, `matrixPolyNumericalRange`,
     `matrixPolyNumericalRange_X_sub_C`, `pencilNumericalRange`, `pencilNumericalRange_one_neg`.

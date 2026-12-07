@@ -1,5 +1,7 @@
 # A Posteriori Error Analysis for Variable-Coefficient Multiterm Time-Fractional Subdiffusion Equations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Natalia Kopteva and Martin Stynes, *"A Posteriori Error Analysis for Variable-Coefficient Multiterm Time-Fractional Subdiffusion Equations"* ([`arXiv:2202.13357v2`](https://arxiv.org/abs/2202.13357v2), DOI [`10.1007/s10915-022-01936-2`](https://doi.org/10.1007/s10915-022-01936-2), *Journal of Scientific Computing*, 2022), from `MultitermL1_apostR3.tex`.
 
 ## Formalization Notes

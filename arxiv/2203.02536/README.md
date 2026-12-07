@@ -1,5 +1,7 @@
 # Beyond Time Complexity: Data Movement Complexity Analysis for Matrix Multiplication (`arXiv:2203.02536`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wesley Smith, Aidan Goldfarb, and Chen Ding,
 *Beyond Time Complexity: Data Movement Complexity Analysis for Matrix Multiplication*
 (`arXiv:2203.02536`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`,
@@ -10,8 +12,7 @@ All compiled definitions, lemmas, theorems, algorithms, and summary asymptotic c
 literal constant bounds in Theorem 4 (`12.82 N^{3.5} < ~(D_{RMM}(N))`) and Theorem 6
 (`< 6.51 N^{2 + \log_2(7)/2}`) do not hold on the algorithm's access trace, this formalization
 provides public refutation theorems under standard Lean axioms together with verified symbolic
-constants and sound repaired asymptotic bounds (see `## Refuted Key Results` and
-`## Formalization Notes`).
+constants and sound repaired asymptotic bounds (see `## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -58,29 +59,6 @@ All declarations live inside `namespace Papers.arxiv_2203_02536` and are re-expo
 | §5.4 Theorem 7: Strassen with temp reuse (L823–856) | `StrassenReuse` | `strassenReuseTrace`, `strassenReuseTrace_temp_card`, `strassenReuseTrace_dmd_le`, `theorem7_strassen_reuse_dmd_upper_bound`, `theorem7_paper_crossover_gt_323` |
 | §5.6 Summary asymptotic comparisons (L857–865) | `StrassenReuse` | `rmm_dmd_isLittleO_naive`, `rmmReuse_dmd_isLittleO_rmm`, `strassen_dmd_isLittleO_rmm`, `strassenReuse_dmd_isLittleO_strassen`, `strassen_rmm_dmd_gap_lt_time_gap` |
 
-## Refuted Key Results
-
-- **Theorem 4 literal lower bound (`main.tex:738`, `arXiv:2203.02536`)** — refuted by
-  `Papers.arxiv_2203_02536.theorem4_rmm_dmd_lower_bound_false` (proved under standard Lean
-  axioms). On the explicit RMM access trace `rmmTrace k`, the exact leading asymptotic constant
-  satisfies `traceDmd (rmmTrace k) ~ rmmDmdConst * (2^k)^{7/2}` with `8.27 < rmmDmdConst < 8.28`
-  (`rmmDmdConst_bounds`, `rmm_traceDmd_isEquivalent`), so
-  `traceDmd (rmmTrace k) < 12.82 * (2^k)^{7/2}` eventually
-  (`theorem4_rmm_dmd_eventually_lt_12_82`), refuting `12.82 * N^{3.5} < ~(D_{RMM}(N))`. The stated
-  upper bound `< 13.46 * N^{3.5}` holds (`theorem4_rmm_dmd_upper_bound`).
-  Downstream results not formalized (depend on refuted Theorem 4 lower bound): None (all Section
-  5.6 comparisons hold directly using `rmm_traceDmd_isEquivalent` and `rmmDmdConst_bounds`).
-- **Theorem 6 literal `< 6.51` upper bound (`main.tex:816`, `arXiv:2203.02536`)** — refuted by
-  `Papers.arxiv_2203_02536.theorem6_strassen_literal_6_51_false` (proved under standard Lean
-  axioms). On the explicit Strassen trace `strassenTrace k` without temporary reuse, the post-call
-  reads of `M₁..M₆` alone contribute at least `strassenM16LowerConst * N^{2 + log₂(7)/2}` with
-  `6.51 < strassenM16LowerConst ≈ 7.1964` (`strassenM16LowerConst_gt_6_51`,
-  `theorem6_strassen_eventually_gt_6_51`), refuting `< 6.51 * N^{2 + log₂(7)/2}`. The repaired
-  `O(N^{2 + log₂(7)/2})` upper bound is proved in `strassenTrace_dmd_le`.
-  Downstream results not formalized (depend on refuted Theorem 6 `< 6.51` constant): None (all
-  Section 5.6 comparisons hold directly using `strassenTrace_dmd_le` and
-  `theorem6_strassen_eventually_gt_6_51`).
-
 ## Formalization Notes
 
 The following discrepancies in the compiled source `main.tex`
@@ -112,25 +90,37 @@ under standard Lean axioms:
    `Papers.arxiv_2203_02536.theorem2_top_level_arithmetic_discrepancy`; Theorem 2 and Algorithm 1
    hold identically over strict sub-levels `m < k` (`rmm_reuseDistMultiset_eq`,
    `computeRmmRdd_eq_trace_count`).
-6. **Theorem 4 leading constant (`main.tex:647-741`)**: In the symbolic derivation at
-   `main.tex:697-733`, omitting the factor `1/2` from `#Ll / 2` and summing `i = 0..k` instead of
-   `i = 0..k-1` yields the symbolic constants `(12.8278, 13.4523)` verified in
-   `Papers.arxiv_2203_02536.theorem4_paper_symbolic_bounds`. On `rmmTrace k`, the exact
-   asymptotic constant is `rmmDmdConst ∈ (8.27, 8.28)` (`rmmDmdConst_bounds`,
-   `rmm_traceDmd_isEquivalent`), refuting the `12.82 * N^{3.5}` lower bound
-   (`theorem4_rmm_dmd_lower_bound_false`) while preserving the `< 13.46 * N^{3.5}` upper bound
-   (`theorem4_rmm_dmd_upper_bound`).
+6. **Theorem 4 leading constant and literal lower bound (`main.tex:647-741`, `main.tex:738`, `arXiv:2203.02536`)**:
+   In the symbolic derivation at `main.tex:697-733`, omitting the factor `1/2` from `#Ll / 2` and
+   summing `i = 0..k` instead of `i = 0..k-1` yields the symbolic constants `(12.8278, 13.4523)`
+   verified in `Papers.arxiv_2203_02536.theorem4_paper_symbolic_bounds`. On the explicit RMM access
+   trace `rmmTrace k`, the exact leading asymptotic constant satisfies
+   `traceDmd (rmmTrace k) ~ rmmDmdConst * (2^k)^{7/2}` with `8.27 < rmmDmdConst < 8.28`
+   (`rmmDmdConst_bounds`, `rmm_traceDmd_isEquivalent`), so
+   `traceDmd (rmmTrace k) < 12.82 * (2^k)^{7/2}` eventually
+   (`theorem4_rmm_dmd_eventually_lt_12_82`), refuting `12.82 * N^{3.5} < ~(D_{RMM}(N))` in
+   `Papers.arxiv_2203_02536.theorem4_rmm_dmd_lower_bound_false` (proved under standard Lean
+   axioms). The stated upper bound `< 13.46 * N^{3.5}` holds (`theorem4_rmm_dmd_upper_bound`).
+   Downstream results not formalized (depend on Theorem 4's literal lower bound): None (all Section
+   5.6 comparisons hold directly using `rmm_traceDmd_isEquivalent` and `rmmDmdConst_bounds`).
 7. **Theorem 5 intermediate temporary count (`main.tex:747`)**: The middle equality omits the
    top-level `+ N^2` output matrix (`(5 N^2 - 2)/3` versus `(2/3)(N^2 - 1)`), witnessed by
    `Papers.arxiv_2203_02536.line747_missing_n_sq_discrepancy`. Both the `< 2 N^2` temporary
    bound (`rmmReuseTrace_temp_card`) and Theorem 5's `< 11.85 * N^{10/3}` DMD upper bound
    (`theorem5_rmm_reuse_dmd_upper_bound`) hold on `rmmReuseTrace k`.
-8. **Theorem 6 `< 6.51` constant (`main.tex:805-821`)**: Line 807 prints `78` where line 811
-   evaluates `96`, yielding `paperStrassenConst = 4√34 / (4√7 - 7) < 6.51`
-   (`paperStrassenConst_lt_6_51`). Moreover, combining all 31 reuse intervals inside a single
-   square root underestimates the sum of square roots, so `< 6.51 * N^{2 + log₂(7)/2}` is refuted
-   on `strassenTrace k` (`theorem6_strassen_literal_6_51_false`); the sound repaired
-   `O(N^{2 + log₂(7)/2})` bound is proved in `strassenTrace_dmd_le`.
+8. **Theorem 6 `< 6.51` constant (`main.tex:805-821`, `main.tex:816`, `arXiv:2203.02536`)**:
+   Line 807 prints `78` where line 811 evaluates `96`, yielding
+   `paperStrassenConst = 4√34 / (4√7 - 7) < 6.51` (`paperStrassenConst_lt_6_51`). Moreover,
+   combining all 31 reuse intervals inside a single square root underestimates the sum of square
+   roots: on the explicit Strassen trace `strassenTrace k` without temporary reuse, the post-call
+   reads of `M₁..M₆` alone contribute at least `strassenM16LowerConst * N^{2 + log₂(7)/2}` with
+   `6.51 < strassenM16LowerConst ≈ 7.1964` (`strassenM16LowerConst_gt_6_51`,
+   `theorem6_strassen_eventually_gt_6_51`), refuting `< 6.51 * N^{2 + log₂(7)/2}` in
+   `Papers.arxiv_2203_02536.theorem6_strassen_literal_6_51_false` (proved under standard Lean
+   axioms). The sound repaired `O(N^{2 + log₂(7)/2})` upper bound is proved in
+   `strassenTrace_dmd_le`. Downstream results not formalized (depend on Theorem 6's literal
+   `< 6.51` constant): None (all Section 5.6 comparisons hold directly using `strassenTrace_dmd_le`
+   and `theorem6_strassen_eventually_gt_6_51`).
 9. **Theorem 7 symbolic crossover exponent (`main.tex:829-856`)**: The capped symbolic sum at
    `main.tex:829` has crossover exponent `ω + 4/ω - 1 ≈ 3.232184 > 3.23` (`ω = log₂ 7`), verified
    in `Papers.arxiv_2203_02536.theorem7_paper_crossover_gt_323`. On the explicit Huss-Lederman

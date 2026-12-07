@@ -1,8 +1,10 @@
 # `arxiv-2210.00520`: Periodic Orbits in Deterministic Discrete-Time Evolutionary Game Dynamics
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sayak Bhattacharjee, Vikash Kumar Dubey, Archan Mukhopadhyay, and Sagar
 Chakraborty, *"Periodic orbits in deterministic discrete-time evolutionary game dynamics: An
-information-theoretic perspective"* (`arXiv:2210.00520v1`, Phys. Rev. E **107**, 064405, 2023).
+information-theoretic perspective"* (`arXiv:2210.00520v3`, Phys. Rev. E **107**, 064405, 2023).
 
 All declarations live inside `namespace Papers.arxiv_2210_00520`, are built on canonical shared
 carriers (`ProbabilityTheory.IsProbDist`, `ProbabilityTheory.binaryPrior`,
@@ -16,7 +18,7 @@ standard Lean axioms.
 - **Title**: *Periodic orbits in deterministic discrete-time evolutionary game dynamics: An information-theoretic perspective*
 - **Author(s)**: Sayak Bhattacharjee, Vikash Kumar Dubey, Archan Mukhopadhyay, Sagar Chakraborty
 - **Copyright**: Copyright © 2022 Sayak Bhattacharjee, Vikash Kumar Dubey, Archan Mukhopadhyay, Sagar Chakraborty (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.00520 (`arXiv:2210.00520v1`); DOI: https://doi.org/10.1103/PhysRevE.107.064405; arXiv nlin.AO (2022)
+- **Source**: https://arxiv.org/abs/2210.00520 (`arXiv:2210.00520v3`); DOI: https://doi.org/10.1103/PhysRevE.107.064405; arXiv nlin.AO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -25,7 +27,7 @@ standard Lean axioms.
 
 - Every analytical definition, dynamical reduction, information-theoretic divergence bound,
   game-theoretic stability implication, and proposition in Sections II–III and Appendices A–D of
-  `pre_resub2.tex` (`arXiv:2210.00520v1`) is formalized under
+  `pre_resub2.tex` (`arXiv:2210.00520v3`) is formalized under
   standard Lean axioms.
 - Section III.D (, Figs. 1–3) consists of numerical bifurcation
   diagrams and floating-point verification plots; its analytical definitions (`isoResidual`,
@@ -69,7 +71,7 @@ standard Lean axioms.
 ## Formalization Notes
 
 This note documents a minor, locally repairable discrepancy identified in the compiled LaTeX
-source `pre_resub2.tex` (`arXiv:2210.00520v1`) during
+source `pre_resub2.tex` (`arXiv:2210.00520v3`) during
 formalization.
 
 ### 1. Sign Condition for the Fixed-Index-2 Escort Correction Term (Appendices A and C)

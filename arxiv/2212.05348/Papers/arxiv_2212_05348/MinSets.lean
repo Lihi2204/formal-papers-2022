@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Veliz-Cuba, Vanessa Newsome-Slade,
    Elena S. Dimitrova, "A unified approach to reverse engineering and data selection for unique
-   network identification", arXiv:2212.05348 (v1), https://arxiv.org/abs/2212.05348, DOI:
+   network identification", arXiv:2212.05348 (v2), https://arxiv.org/abs/2212.05348, DOI:
    https://doi.org/10.1137/22m1540570. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 Formalization of unsigned and signed model spaces, disposable and feasible variable sets, minimal
 wiring diagrams (min-sets), constructive hitting-set characterizations, sign-dropping min-set
 containment, and the 3-point Boolean dataset benchmark from Sections 2.1–2.2 and Section 3.2 of
-`arXiv:2212.05348v1` (`main.tex`).
+`arXiv:2212.05348v2` (`main.tex`).
 
 ## Main declarations
 

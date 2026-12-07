@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -40,7 +40,7 @@ $\|f - f_J\|_{L_2(\Omega)}^2 \le C_f M (\max_{\boldsymbol{\alpha}}
 continuous restoration error bounds, the dense-mesh remark, and a joint intended-domain
 non-vacuity witness
 for Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang, *Approximation Theory of Wavelet Frame Based
-Image Restoration* (`arXiv:2208.10416`), proved under standard Lean axioms.
+Image Restoration* (`arXiv:2208.10416v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,6 +58,23 @@ Image Restoration* (`arXiv:2208.10416`), proved under standard Lean axioms.
 * `remark_theorem3_dense_mesh`: dense-mesh simplification ($J \ge -2 \log_2 \eta / (\beta + 1)$).
 * `theorem3_nonvacuous_witness`: joint intended-domain non-vacuity witness verifying all hypotheses
   of `theorem3_asymptotic_approx` on a non-constant bounded $L_2([0, 1)^2)$ function.
+* `waveletDecayNorm_restricted_counterexample`: explicit Haar ($n=1, J=2, L=1, \beta=0$) witness
+  showing that restricting the shift sum at scales $l > J$ to $\mathrm{Grid}(2^J)$ can make the
+  restricted decay sum vanish while $\|f - f_J\|_{L_2(\Omega)}^2 = 1 / 64 > 0$.
+
+## Source correspondence
+
+* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416v1`): Section 2.3 and `Theorem 2.5`
+  (lines 945–1095).
+
+## Formalization Notes
+
+* For scales $l > J$, the $1$-periodized framelet is $2^{\max\{l, J\}}$-periodic in $\mathbf{k}$,
+  so `waveletDecayNorm` and `mra_approx_error_le_tail_sq` sum $\mathbf{k}$ over
+  $\mathrm{Grid}(2^{\max\{l, J\}})$ rather than $\mathrm{Grid}(2^J)$
+  (`waveletDecayNorm_restricted_counterexample`).
+* In `Theorem 2.5`, `1 ≤ L ≤ J` is stated explicitly for `AssumptionA2`, and `(2J)^{3/2}` yields
+  the exact constant `2 * √2` in `theorem3DiscreteConst`. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -834,13 +851,10 @@ theorem mra_approx_error_le_decay {n J L : ℕ} (hn : 1 ≤ n) {β M : ℝ}
       _ = C * ((2 : ℝ) ^ (β * ((J + j : ℕ) : ℝ)) * _) := by ring
   have ha_summable : Summable a := (waveletDecaySummable_iff n J L β f).mp hf_dec
   have hsum_shift : Summable fun j : ℕ ↦ a (L + j) := by
-    have hcomp := (summable_nat_add_iff L).mpr ha_summable
-    simpa only [add_comm] using hcomp
+    simpa only [add_comm] using (summable_nat_add_iff L).mpr ha_summable
   have htsum_shift_le : (∑' j : ℕ, a (L + j)) ≤ ∑' m : ℕ, a m := by
     have hsplit := ha_summable.sum_add_tsum_nat_add L
-    have hrem : (∑' j : ℕ, a (L + j)) = ∑' j : ℕ, a (j + L) :=
-      tsum_congr fun j ↦ by rw [add_comm]
-    rw [hrem]
+    rw [show (∑' j : ℕ, a (L + j)) = ∑' j : ℕ, a (j + L) from tsum_congr fun j ↦ by rw [add_comm]]
     linarith [Finset.sum_nonneg fun m (_ : m ∈ Finset.range L) ↦ ha_nonneg m]
   calc unitSquareL2NormSq (fun x ↦ f x - interpFunction n J (sampledImage n J f) x)
       ≤ ∑' j : ℕ, ∑ k : Grid (2 ^ (J + j)), ∑ α : BandIdx n with α ≠ (0, 0),
@@ -864,9 +878,8 @@ noncomputable def theorem3DiscreteConst (n : ℕ) (β Cf M σMin CInf : ℝ) : �
     theorem2Const (theorem2MinExponent M) β (bsplineTVConst n) Cf M σMin CInf
 
 theorem theorem3DiscreteConst_def (n : ℕ) (β Cf M σMin CInf : ℝ) :
-    theorem3DiscreteConst n β Cf M σMin CInf =
-      2 * Real.sqrt 2 *
-        theorem2Const (theorem2MinExponent M) β (bsplineTVConst n) Cf M σMin CInf := by rfl
+    theorem3DiscreteConst n β Cf M σMin CInf = 2 * Real.sqrt 2 *
+      theorem2Const (theorem2MinExponent M) β (bsplineTVConst n) Cf M σMin CInf := by rfl
 
 /-- Resolution-, $L$-, $\rho$-, and $\eta$-independent constant $C_1 = 2 n^2 \widetilde{c}$
 in the continuous $L_2([0, 1)^2)$ restoration error bound. -/
@@ -888,8 +901,7 @@ theorem theorem3Const2_def (n : ℕ) (σMin : ℝ) :
 /-- Resolution-, $L$-, $\rho$-, and $\eta$-independent MRA approximation prefactor
 $C_3 = 2 C_f M \max_{\boldsymbol{\alpha} \in \mathbb{B}} \|\psi_{\boldsymbol{\alpha}}
 \|_{L_1(\mathbb{R}^2)}$. -/
-noncomputable def theorem3Const3 (n : ℕ) (Cf M : ℝ) : ℝ :=
-  2 * Cf * M * maxHighPassFrameletL1Norm n
+noncomputable def theorem3Const3 (n : ℕ) (Cf M : ℝ) : ℝ := 2 * Cf * M * maxHighPassFrameletL1Norm n
 
 theorem theorem3Const3_def (n : ℕ) (Cf M : ℝ) :
     theorem3Const3 n Cf M = 2 * Cf * M * maxHighPassFrameletL1Norm n := by rfl
@@ -898,24 +910,21 @@ theorem theorem3DiscreteConst_pos (n : ℕ) (β Cf : ℝ) {M σMin CInf : ℝ}
     (hM : 0 < M) (hσ : 0 < σMin) (hCInf : 0 < CInf) :
     0 < theorem3DiscreteConst n β Cf M σMin CInf := by
   rw [theorem3DiscreteConst_def, theorem2Const_def]
-  have hsqrt_nonneg : 0 ≤ Real.sqrt (5 * (4 * theorem2MinExponent M + max (1 - β) 1) *
+  have _ : 0 ≤ Real.sqrt (5 * (4 * theorem2MinExponent M + max (1 - β) 1) *
       max (bsplineTVConst n * Cf) 1 * (1 + max (bsplineTVConst n * Cf) 1)) := Real.sqrt_nonneg _
   positivity
 
 theorem theorem3Const1_pos {n : ℕ} (hn : 1 ≤ n) (β Cf : ℝ) {M σMin CInf : ℝ}
     (hM : 0 < M) (hσ : 0 < σMin) (hCInf : 0 < CInf) :
     0 < theorem3Const1 n β Cf M σMin CInf := by
-  rw [theorem3Const1_def]
-  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+  rw [theorem3Const1_def]; have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
   exact mul_pos (mul_pos zero_lt_two (sq_pos_of_pos hn_pos))
     (theorem3DiscreteConst_pos n β Cf hM hσ hCInf)
 
 theorem theorem3Const2_pos {n : ℕ} (hn : 1 ≤ n) {σMin : ℝ} (hσ : 0 < σMin) :
     0 < theorem3Const2 n σMin := by
-  rw [theorem3Const2_def]
-  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hzp : (0 : ℝ) < σMin ^ (-2 : ℤ) := zpow_pos hσ _
-  positivity
+  rw [theorem3Const2_def]; have _ : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+  have _ : (0 : ℝ) < σMin ^ (-2 : ℤ) := zpow_pos hσ _; positivity
 
 theorem theorem3Const3_nonneg (n : ℕ) {Cf M : ℝ} (hCf : 0 ≤ Cf) (hM : 0 ≤ M) :
     0 ≤ theorem3Const3 n Cf M := by
@@ -928,13 +937,10 @@ private lemma unitSquareL2NormSq_add_le_two_mul {u v : ℝ × ℝ → ℝ}
     unitSquareL2NormSq (fun x ↦ u x + v x) ≤
       2 * unitSquareL2NormSq u + 2 * unitSquareL2NormSq v := by
   rw [unitSquareL2NormSq_def, unitSquareL2NormSq_def, unitSquareL2NormSq_def]
-  have h1 : Integrable (fun x ↦ (u x + v x) ^ 2) (volume.restrict unitSquare) :=
-    (hu.add hv).integrable_sq
-  have h2 : Integrable (fun x ↦ 2 * u x ^ 2 + 2 * v x ^ 2) (volume.restrict unitSquare) :=
-    (hu.integrable_sq.const_mul 2).add (hv.integrable_sq.const_mul 2)
   calc ∫ x in unitSquare, (u x + v x) ^ 2
-      ≤ ∫ x in unitSquare, 2 * u x ^ 2 + 2 * v x ^ 2 :=
-        integral_mono h1 h2 fun x ↦ by nlinarith [sq_nonneg (u x - v x)]
+      ≤ ∫ x in unitSquare, 2 * u x ^ 2 + 2 * v x ^ 2 := integral_mono (hu.add hv).integrable_sq
+        ((hu.integrable_sq.const_mul 2).add (hv.integrable_sq.const_mul 2)) fun x ↦ by
+          nlinarith [sq_nonneg (u x - v x)]
     _ = 2 * (∫ x in unitSquare, u x ^ 2) + 2 * (∫ x in unitSquare, v x ^ 2) := by
         rw [integral_add (hu.integrable_sq.const_mul 2) (hv.integrable_sq.const_mul 2),
           integral_const_mul, integral_const_mul]
@@ -974,9 +980,7 @@ theorem theorem3_asymptotic_approx {n J m L : ℕ} (hn : 1 ≤ n) (hJ : 1 ≤ J)
           (J : ℝ) ^ (3 / 2 : ℝ) * (2 : ℝ) ^ (-(J : ℝ) * min ((1 + β) / 2) (1 / 2)) +
         theorem3Const2 n σMin * η ^ 2 +
         theorem3Const3 n Cf M * (2 : ℝ) ^ (-(β + 1) * (J : ℝ)))) := by
-  have hN : 2 ≤ 2 ^ J := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ J := Nat.pow_le_pow_right (by norm_num) hJ
+  have hN : 2 ≤ 2 ^ J := (by norm_num : 2 = 2 ^ 1) ▸ Nat.pow_le_pow_right (by norm_num) hJ
   have hCf_nonneg : 0 ≤ Cf := (waveletDecayNorm_nonneg n J L β f).trans hCf_le
   have hA2 : AssumptionA2 L β (decayWeightLambda (n := n) J β) (fun l _ _ ↦ J - 1 - l) :=
     assumptionA2_decayWeightLambda hLJ β
@@ -1010,10 +1014,7 @@ theorem theorem3_asymptotic_approx {n J m L : ℕ} (hn : 1 ≤ n) (hJ : 1 ≤ J)
     have hexp : ((2 : ℝ) ^ (2 * J)) ^ (-min (1 + β) 1 / 4) =
         (2 : ℝ) ^ (-(J : ℝ) * min ((1 + β) / 2) (1 / 2)) := by
       rw [← Real.rpow_natCast 2 (2 * J), ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
-      congr 1
-      have hmin : min ((1 + β) / 2) (1 / 2) = min (1 + β) 1 / 2 :=
-        min_div_div_right (by norm_num : (0 : ℝ) ≤ 2) (1 + β) 1
-      rw [hmin]; push_cast; ring
+      congr 1; rw [min_div_div_right (by norm_num : (0 : ℝ) ≤ 2) (1 + β) 1]; push_cast; ring
     rw [hlog, hlog_rpow, hexp, theorem3DiscreteConst_def]; ring
   have hpart1 : 1 - ((2 : ℝ) ^ (2 * J))⁻¹ ≤ uniformSubsetProb (2 ^ J) m (fun Λ ↦
       gridL2NormSq (uStar Λ - sampledImage n J f) / (2 : ℝ) ^ (2 * J) ≤
@@ -1022,14 +1023,12 @@ theorem theorem3_asymptotic_approx {n J m L : ℕ} (hn : 1 ≤ n) (hJ : 1 ≤ J)
           (J : ℝ) ^ (3 / 2 : ℝ) * (2 : ℝ) ^ (-(J : ℝ) * min ((1 + β) / 2) (1 / 2)) +
         (16 / 3 : ℝ) * σMin ^ (-2 : ℤ) * η ^ 2) := by
     rw [hpow2] at hth2
-    refine hth2.trans (uniformSubsetProb_mono fun Λ _ hΛ ↦ ?_)
-    rwa [← hpow2, hrate_eq, hpow2] at hΛ
+    refine hth2.trans (uniformSubsetProb_mono fun Λ _ hΛ ↦ ?_); rwa [← hpow2, hrate_eq, hpow2] at hΛ
   refine ⟨hpart1, hpart1.trans (uniformSubsetProb_mono fun Λ _ hΛ ↦ ?_)⟩
   have hinterp_sub : (fun x ↦ interpFunction n J (uStar Λ) x -
       interpFunction n J (sampledImage n J f) x) =
       interpFunction n J (uStar Λ - sampledImage n J f) := by
-    ext x
-    simp only [interpFunction_def, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
+    ext x; simp only [interpFunction_def, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
   have hsplit_L2 : unitSquareL2NormSq (fun x ↦ interpFunction n J (uStar Λ) x - f x) ≤
       2 * unitSquareL2NormSq (interpFunction n J (uStar Λ - sampledImage n J f)) +
       2 * unitSquareL2NormSq (fun x ↦ f x - interpFunction n J (sampledImage n J f) x) := by
@@ -1053,21 +1052,14 @@ theorem theorem3_asymptotic_approx {n J m L : ℕ} (hn : 1 ≤ n) (hJ : 1 ≤ J)
           ((2 : ℝ) ^ J * y.1 - (k.1.val : ℝ), (2 : ℝ) ^ J * y.2 - (k.2.val : ℝ))) x) =
         interpFunction n J (uStar Λ - sampledImage n J f) :=
       (funext (interpFunction_def n J _)).symm
-    rw [heq] at h
-    calc unitSquareL2NormSq (interpFunction n J (uStar Λ - sampledImage n J f))
-        ≤ (n : ℝ) ^ 2 / (2 : ℝ) ^ (2 * J) * gridL2NormSq (uStar Λ - sampledImage n J f) := h
-      _ = (n : ℝ) ^ 2 * (gridL2NormSq (uStar Λ - sampledImage n J f) / (2 : ℝ) ^ (2 * J)) := by
-          ring
+    rw [heq] at h; exact h.trans_eq (by ring)
   have hdec : unitSquareL2NormSq (fun x ↦ f x - interpFunction n J (sampledImage n J f) x) ≤
       Cf * M * maxHighPassFrameletL1Norm n * (2 : ℝ) ^ (-(β + 1) * (J : ℝ)) :=
     (mra_approx_error_le_decay hn hβ hM.le hf hf_bdd hf_dec).trans
-      (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCf_le hM.le)
-          maxHighPassFrameletL1Norm_nonneg)
-        (by positivity))
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCf_le
+        hM.le) maxHighPassFrameletL1Norm_nonneg) (by positivity))
   have h1 := mul_le_mul_of_nonneg_left hΛ (by positivity : (0 : ℝ) ≤ 2 * (n : ℝ) ^ 2)
-  rw [theorem3Const1_def, theorem3Const2_def, theorem3Const3_def]
-  linarith
+  rw [theorem3Const1_def, theorem3Const2_def, theorem3Const3_def]; linarith
 
 /-- Dense-mesh simplification of the continuous $L_2([0, 1)^2)$ restoration error bound: when
 $-1 < \beta$, $0 < \eta$, and $J \ge -\frac{2 \log_2 \eta}{\beta + 1}$, we have
@@ -1095,13 +1087,10 @@ theorem remark_theorem3_dense_mesh {n J m L : ℕ} (hn : 1 ≤ n) (hJ : 1 ≤ J)
           ((m : ℝ) / (2 : ℝ) ^ (2 * J)) ^ (-(1 / 2 : ℝ)) *
           (J : ℝ) ^ (3 / 2 : ℝ) * (2 : ℝ) ^ (-(J : ℝ) * min ((1 + β) / 2) (1 / 2)) +
         (theorem3Const2 n σMin + theorem3Const3 n Cf M) * η ^ 2) := by
-  have hβ1 : 0 < β + 1 := by linarith
   have hexp_le : -(β + 1) * (J : ℝ) ≤ 2 * Real.logb 2 η := by
-    have hmul := (div_le_iff₀ hβ1).mp hJ_dense
-    linarith
+    have hmul := (div_le_iff₀ (by linarith : 0 < β + 1)).mp hJ_dense; linarith
   have hpow_le : (2 : ℝ) ^ (-(β + 1) * (J : ℝ)) ≤ η ^ 2 := by
-    calc (2 : ℝ) ^ (-(β + 1) * (J : ℝ))
-        ≤ (2 : ℝ) ^ (2 * Real.logb 2 η) :=
+    calc (2 : ℝ) ^ (-(β + 1) * (J : ℝ)) ≤ (2 : ℝ) ^ (2 * Real.logb 2 η) :=
           Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp_le
       _ = ((2 : ℝ) ^ Real.logb 2 η) ^ 2 := by
           rw [mul_comm, Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
@@ -1112,35 +1101,25 @@ theorem remark_theorem3_dense_mesh {n J m L : ℕ} (hn : 1 ≤ n) (hJ : 1 ≤ J)
   have hth3 := (theorem3_asymptotic_approx hn hJ hL1 hLJ hm1 hm2 hβ.le hM hA1 hf hf_bdd hf_dec
     hCf_le hf_feas huStar).2
   refine hth3.trans (uniformSubsetProb_mono fun Λ _ hΛ ↦ ?_)
-  have hmul := mul_le_mul_of_nonneg_left hpow_le hC3_nonneg
-  linarith
+  have hmul := mul_le_mul_of_nonneg_left hpow_le hC3_nonneg; linarith
 
 /-! ### 4. Joint Non-Vacuity Witness for Continuous Asymptotic Restoration -/
 
 private lemma cardinalBSpline1D_one_apply (x : ℝ) :
     cardinalBSpline1D 1 x = if 0 ≤ x ∧ x < 1 then 1 else 0 := by
-  rw [cardinalBSpline1D_apply]
-  simp [BSpline.zBasis_zero]
+  rw [cardinalBSpline1D_apply]; simp [BSpline.zBasis_zero]
 
 private lemma bsplinePer1D_one_two_zero {t : ℝ} (ht : t ∈ Set.Ico (0 : ℝ) 1) :
     bsplinePer1D 1 2 0 t = if t < (1 / 2 : ℝ) then 1 else 0 := by
   rw [bsplinePer1D_def]
   have hzero : ∀ m : ℤ, m ≠ 0 → cardinalBSpline1D 1 (2 * (t + (m : ℝ)) - 0) = 0 := by
-    intro m hm
-    rw [cardinalBSpline1D_one_apply, ite_eq_right]
-    intro ⟨h1, h2⟩
+    intro m hm; rw [cardinalBSpline1D_one_apply, ite_eq_right]; intro ⟨h1, h2⟩
     rcases lt_or_gt_of_ne hm with hlt | hgt
-    · have : (m : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_of_lt hlt
-      linarith [ht.1, ht.2]
-    · have : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hgt
-      linarith [ht.1, ht.2]
+    · linarith [ht.1, ht.2, (by exact_mod_cast Int.le_sub_one_of_lt hlt : (m : ℝ) ≤ -1)]
+    · linarith [ht.1, ht.2, (by exact_mod_cast hgt : (1 : ℝ) ≤ (m : ℝ))]
   rw [tsum_eq_single (0 : ℤ) hzero]
   simp only [Int.cast_zero, add_zero, sub_zero, cardinalBSpline1D_one_apply]
-  split_ifs with h1 h2 h2
-  · rfl
-  · linarith
-  · exfalso; exact h1 ⟨by linarith [ht.1], by linarith⟩
-  · rfl
+  split_ifs with h1 <;> [rfl; linarith; exact absurd ⟨by linarith [ht.1], by linarith⟩ h1; rfl]
 
 /-- Joint intended-domain non-vacuity witness for `theorem3_asymptotic_approx`: constructs a
 non-constant bounded function $f \in L_2([0, 1)^2)$ with $f(\mathbf{x}) \in [0, 1]$, Haar B-spline
@@ -1164,32 +1143,26 @@ theorem theorem3_nonvacuous_witness :
   let f : ℝ × ℝ → ℝ := fun x ↦ periodizeUnit (fun y ↦ cardinalBSpline2D 1
     ((2 : ℝ) ^ 1 * y.1 - ((0 : Fin (2 ^ 1)).val : ℝ),
      (2 : ℝ) ^ 1 * y.2 - ((0 : Fin (2 ^ 1)).val : ℝ))) x
-  have hf_eq : ∀ x ∈ unitSquare, f x = if x.1 < (1 / 2 : ℝ) ∧ x.2 < (1 / 2 : ℝ) then 1 else 0 := by
-    intro x hx
-    rw [unitSquare_def, Set.mem_prod] at hx
-    dsimp only [f]
-    simp only [Fin.val_zero, Nat.cast_zero]
-    rw [periodizeUnit_cardinalBSpline2D_scale (n := 1) le_rfl (a := (2 : ℝ) ^ 1)
-      (by positivity) (0, 0) x]
-    simp only [pow_one, bsplinePer1D_one_two_zero hx.1, bsplinePer1D_one_two_zero hx.2]
-    by_cases h1 : x.1 < (1 / 2 : ℝ) <;> by_cases h2 : x.2 < (1 / 2 : ℝ)
-    · simp only [h1, h2, and_self, ↓reduceIte, mul_one]
-    · simp only [h1, h2, and_false, ↓reduceIte, mul_zero]
-    · simp only [h1, h2, false_and, ↓reduceIte, zero_mul]
-    · simp only [h1, h2, and_self, ↓reduceIte, mul_zero]
+  have hf_eq : ∀ x ∈ unitSquare, f x = if x.1 < (1 / 2 : ℝ) ∧ x.2 < (1 / 2 : ℝ) then 1 else 0 :=
+    fun x hx ↦ by
+      rw [unitSquare_def, Set.mem_prod] at hx; dsimp only [f]
+      simp only [Fin.val_zero, Nat.cast_zero]
+      rw [periodizeUnit_cardinalBSpline2D_scale (n := 1) le_rfl (a := (2 : ℝ) ^ 1)
+        (by positivity) (0, 0) x]
+      simp only [pow_one, bsplinePer1D_one_two_zero hx.1, bsplinePer1D_one_two_zero hx.2]
+      by_cases h1 : x.1 < (1 / 2 : ℝ) <;> by_cases h2 : x.2 < (1 / 2 : ℝ)
+      · simp only [h1, h2, ↓reduceIte, and_self, mul_one]
+      · simp only [h1, h2, ↓reduceIte, and_false, mul_zero]
+      · simp only [h1, h2, ↓reduceIte, false_and, zero_mul]
+      · simp only [h1, h2, ↓reduceIte, and_self, zero_mul]
   have hne : f (3 / 4, 3 / 4) ≠ f (1 / 4, 1 / 4) := by
-    have h1 : ((3 / 4 : ℝ), (3 / 4 : ℝ)) ∈ unitSquare := by
-      rw [unitSquare_def]; exact ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩⟩
-    have h2 : ((1 / 4 : ℝ), (1 / 4 : ℝ)) ∈ unitSquare := by
-      rw [unitSquare_def]; exact ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩⟩
-    rw [hf_eq _ h1, hf_eq _ h2]; norm_num
-  have hf_mem : MemLp f 2 (volume.restrict unitSquare) := by
-    refine MemLp.of_bound
-      (measurable_periodizeUnit_cardinalBSpline2D (n := 1) (J := 1) le_rfl
-        (0, 0)).aestronglyMeasurable
-      1 (Filter.Eventually.of_forall fun x ↦ ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (periodizeUnit_cardinalBSpline2D_nonneg le_rfl (0, 0) x)]
-    exact periodizeUnit_cardinalBSpline2D_le_one le_rfl (0, 0) x
+    rw [hf_eq _ (by rw [unitSquare_def]; norm_num), hf_eq _ (by rw [unitSquare_def]; norm_num)]
+    norm_num
+  have hf_mem : MemLp f 2 (volume.restrict unitSquare) := MemLp.of_bound
+    (measurable_periodizeUnit_cardinalBSpline2D le_rfl (0, 0)).aestronglyMeasurable
+    1 (Filter.Eventually.of_forall fun x ↦ by
+      rw [Real.norm_eq_abs, abs_of_nonneg (periodizeUnit_cardinalBSpline2D_nonneg le_rfl (0, 0) x)]
+      exact periodizeUnit_cardinalBSpline2D_le_one le_rfl (0, 0) x)
   have hf_bdd : ∀ᵐ x ∂(volume.restrict unitSquare), f x ∈ Set.Icc (0 : ℝ) 1 :=
     Filter.Eventually.of_forall fun x ↦
       ⟨periodizeUnit_cardinalBSpline2D_nonneg le_rfl (0, 0) x,
@@ -1197,53 +1170,41 @@ theorem theorem3_nonvacuous_witness :
   have hf_sq : ∀ x ∈ unitSquare, f x ^ 2 = f x := fun x hx ↦ by
     rw [hf_eq x hx]; split_ifs <;> norm_num
   have hint : ∫ x in unitSquare, f x = 1 / 4 := by
-    dsimp only [f]
-    rw [integral_unitSquare_periodizeUnit_cardinalBSpline2D (n := 1) (J := 1) le_rfl (0, 0)]
-    norm_num
-  have hnormSq : unitSquareL2NormSq f = 1 / 4 := by
-    rw [unitSquareL2NormSq_def, setIntegral_congr_fun measurableSet_unitSquare_cb hf_sq, hint]
-  have hinner0 : unitSquareL2Inner f (scalingPer 1 1 (0, 0)) = 1 / 2 := by
-    rw [unitSquareL2Inner_def]
-    have hfun : ∀ x ∈ unitSquare, f x * scalingPer 1 1 (0, 0) x = 2 * f x := fun x hx ↦ by
-      rw [scalingPer_eq_pow_mul_periodizeUnit le_rfl (0, 0) x]
-      have hsq := hf_sq x hx
-      dsimp only [f] at hsq ⊢
-      have h2 : (2 : ℝ) ^ 1 = 2 := pow_one 2
-      nlinarith
-    rw [setIntegral_congr_fun measurableSet_unitSquare_cb hfun, integral_const_mul, hint]
-    norm_num
+    dsimp only [f]; rw [integral_unitSquare_periodizeUnit_cardinalBSpline2D le_rfl (0, 0)]; norm_num
   have hS1_ge : unitSquareL2NormSq f ≤
       ∑ k : Grid (2 ^ 1), unitSquareL2Inner f (scalingPer 1 1 k) ^ 2 := by
-    have hle : unitSquareL2Inner f (scalingPer 1 1 (0, 0)) ^ 2 ≤
-        ∑ k : Grid (2 ^ 1), unitSquareL2Inner f (scalingPer 1 1 k) ^ 2 :=
-      Finset.single_le_sum
-        (f := fun k : Grid (2 ^ 1) ↦ unitSquareL2Inner f (scalingPer 1 1 k) ^ 2)
-        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ ((0, 0) : Grid (2 ^ 1)))
+    have hnormSq : unitSquareL2NormSq f = 1 / 4 := by
+      rw [unitSquareL2NormSq_def, setIntegral_congr_fun measurableSet_unitSquare_cb hf_sq, hint]
+    have hinner0 : unitSquareL2Inner f (scalingPer 1 1 (0, 0)) = 1 / 2 := by
+      rw [unitSquareL2Inner_def]
+      have hfun : ∀ x ∈ unitSquare, f x * scalingPer 1 1 (0, 0) x = 2 * f x := fun x hx ↦ by
+        rw [scalingPer_eq_pow_mul_periodizeUnit le_rfl (0, 0) x]
+        have hsq := hf_sq x hx; dsimp only [f] at hsq ⊢; have h2 : (2 : ℝ) ^ 1 = 2 := pow_one 2
+        nlinarith
+      rw [setIntegral_congr_fun measurableSet_unitSquare_cb hfun, integral_const_mul, hint]
+      norm_num
+    have hle := Finset.single_le_sum (fun _ _ ↦ sq_nonneg _)
+      (Finset.mem_univ ((0, 0) : Grid (2 ^ 1)))
+      (f := fun k : Grid (2 ^ 1) ↦ unitSquareL2Inner f (scalingPer 1 1 k) ^ 2)
     rw [hinner0] at hle; rw [hnormSq]; linarith
   have htail_zero : ∀ j : ℕ,
       (∑ k : Grid (2 ^ (1 + j)), ∑ α : BandIdx 1 with α ≠ (0, 0),
-        |unitSquareL2Inner f (qaFrameletPer 1 1 α ((1 + j : ℕ) : ℤ) (k.1.val, k.2.val))|) = 0 := by
-    intro j
+        |unitSquareL2Inner f (qaFrameletPer 1 1 α ((1 + j : ℕ) : ℤ) (k.1.val, k.2.val))|) = 0 :=
+    fun j ↦ by
     have htel := mra_telescoping_range (n := 1) (J := 1) le_rfl (j + 1) hf_mem hf_mem
     simp_rw [← sq] at htel
     have hle0 : ∑ i ∈ Finset.range (j + 1), ∑ k : Grid (2 ^ (1 + i)),
         ∑ α : BandIdx 1 with α ≠ (0, 0),
           unitSquareL2Inner f
             (qaFrameletPer 1 1 α ((1 + i : ℕ) : ℤ) (k.1.val, k.2.val)) ^ 2 ≤ 0 := by
-      rw [htel]
-      linarith [sum_sq_scalingPer_le_normSq (n := 1) (m := 1 + (j + 1)) le_rfl hf_mem]
+      rw [htel]; linarith [sum_sq_scalingPer_le_normSq (n := 1) (m := 1 + (j + 1)) le_rfl hf_mem]
     have hterm0 : (∑ k : Grid (2 ^ (1 + j)), ∑ α : BandIdx 1 with α ≠ (0, 0),
-        unitSquareL2Inner f
-          (qaFrameletPer 1 1 α ((1 + j : ℕ) : ℤ) (k.1.val, k.2.val)) ^ 2) = 0 := by
-      have hge := Finset.single_le_sum
-        (f := fun i ↦ ∑ k : Grid (2 ^ (1 + i)), ∑ α : BandIdx 1 with α ≠ (0, 0),
-          unitSquareL2Inner f (qaFrameletPer 1 1 α ((1 + i : ℕ) : ℤ) (k.1.val, k.2.val)) ^ 2)
-        (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-        (Finset.mem_range.mpr (Nat.lt_succ_self j))
-      exact le_antisymm (hge.trans hle0)
-        (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-    rw [Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦
-      Finset.sum_nonneg fun _ _ ↦ sq_nonneg _] at hterm0
+        unitSquareL2Inner f (qaFrameletPer 1 1 α ((1 + j : ℕ) : ℤ) (k.1.val, k.2.val)) ^ 2) = 0 :=
+      le_antisymm ((Finset.single_le_sum (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+        Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_range.mpr (Nat.lt_succ_self j))).trans
+        hle0) (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+    rw [Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _]
+      at hterm0
     refine Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun α hα ↦ ?_
     have hk0 := hterm0 k (Finset.mem_univ k)
     rw [Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _] at hk0
@@ -1254,19 +1215,16 @@ theorem theorem3_nonvacuous_witness :
     have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr (by simpa using hm)
     obtain ⟨j, rfl⟩ : ∃ j : ℕ, m = 1 + j := ⟨m - 1, by omega⟩
     have hzero : ∀ (z : ℤ), z = ((1 + j : ℕ) : ℤ) →
-        (2 : ℝ) ^ ((0 : ℝ) * (z : ℝ)) *
-          ∑ k : Grid (2 ^ (max z (1 : ℤ)).toNat), ∑ α : BandIdx 1 with α ≠ (0, 0),
+        (2 : ℝ) ^ ((0 : ℝ) * (z : ℝ)) * ∑ k : Grid (2 ^ (max z (1 : ℤ)).toNat),
+          ∑ α : BandIdx 1 with α ≠ (0, 0),
             |unitSquareL2Inner f (qaFrameletPer 1 1 α z (k.1.val, k.2.val))| = 0 := by
       rintro _ rfl
       have hmax : (max (((1 + j : ℕ) : ℤ)) (1 : ℤ)).toNat = 1 + j := by
         rw [max_eq_left (by omega : (1 : ℤ) ≤ ((1 + j : ℕ) : ℤ))]; exact Int.toNat_natCast _
-      have hsum_cast : ∀ (K : ℕ), K = 1 + j →
-          (∑ k : Grid (2 ^ K), ∑ α : BandIdx 1 with α ≠ (0, 0),
-            |unitSquareL2Inner f
-              (qaFrameletPer 1 1 α ((1 + j : ℕ) : ℤ) (k.1.val, k.2.val))|) =
+      have hsum_cast : ∀ K : ℕ, K = 1 + j → (∑ k : Grid (2 ^ K), ∑ α : BandIdx 1 with α ≠ (0, 0),
+          |unitSquareL2Inner f (qaFrameletPer 1 1 α ((1 + j : ℕ) : ℤ) (k.1.val, k.2.val))|) =
           ∑ k : Grid (2 ^ (1 + j)), ∑ α : BandIdx 1 with α ≠ (0, 0),
-            |unitSquareL2Inner f
-              (qaFrameletPer 1 1 α ((1 + j : ℕ) : ℤ) (k.1.val, k.2.val))| := by
+            |unitSquareL2Inner f (qaFrameletPer 1 1 α ((1 + j : ℕ) : ℤ) (k.1.val, k.2.val))| := by
         rintro K rfl; rfl
       rw [hsum_cast _ hmax, htail_zero j, mul_zero]
     exact hzero _ (by omega)
@@ -1278,11 +1236,10 @@ theorem theorem3_nonvacuous_witness :
       sampledImage 1 1 f ∈ FeasibleSet (1 : Matrix (Grid (2 ^ 1)) (Grid (2 ^ 1)) ℝ) Λ (g Λ) 1 0 :=
     fun Λ _ ↦ mem_feasibleSet_iff.mpr
       ⟨fun k ↦ sampledImage_mem_Icc le_rfl hf_mem hf_bdd k, by simp [g]⟩
-  have hex : ∀ Λ : Finset (Grid (2 ^ 1)),
-      ∃ u : Grid (2 ^ 1) → ℝ,
-        Λ ∈ (Finset.univ : Finset (Grid (2 ^ 1))).powersetCard 2 →
-        IsWaveletFrameMinimizer (bsplineMask2D 1) 1 (decayWeightLambda (n := 1) 1 0)
-          (1 : Matrix (Grid (2 ^ 1)) (Grid (2 ^ 1)) ℝ) Λ (g Λ) 1 0 u := fun Λ ↦ by
+  have hex : ∀ Λ : Finset (Grid (2 ^ 1)), ∃ u : Grid (2 ^ 1) → ℝ,
+      Λ ∈ (Finset.univ : Finset (Grid (2 ^ 1))).powersetCard 2 →
+      IsWaveletFrameMinimizer (bsplineMask2D 1) 1 (decayWeightLambda (n := 1) 1 0)
+        (1 : Matrix (Grid (2 ^ 1)) (Grid (2 ^ 1)) ℝ) Λ (g Λ) 1 0 u := fun Λ ↦ by
     by_cases hΛ : Λ ∈ (Finset.univ : Finset (Grid (2 ^ 1))).powersetCard 2
     · obtain ⟨u, hu⟩ := exists_waveletFrameMinimizer (bsplineMask2D 1) 1
         (decayWeightLambda (n := 1) 1 0) (1 : Matrix (Grid (2 ^ 1)) (Grid (2 ^ 1)) ℝ)
@@ -1292,5 +1249,249 @@ theorem theorem3_nonvacuous_witness :
   choose uStar huStar using hex
   exact ⟨f, waveletDecayNorm 1 1 1 0 f, g, uStar, hne, hf_mem, hf_bdd, hf_dec, le_rfl, hA1,
     hf_feas, huStar⟩
+
+/-! ### 5. Shift-Range Counterexample for Scales `l > J` -/
+
+private lemma bsplineMask1D_one_apply (i : Fin 2) (k : ℤ) :
+    bsplineMask1D 1 i k = if k = 0 then (1 / 2 : ℝ) else
+      if k = 1 then (if i = 0 then (1 / 2 : ℝ) else -(1 / 2 : ℝ)) else 0 := by
+  by_cases hi : i = 0
+  · subst hi; rw [bsplineMask1D_zero_apply]
+    simp only [Nat.reduceDiv, Nat.cast_zero, add_zero, zpow_neg, iterConv1D_succ, iterConv1D_zero,
+      conv1D_dirac1D_right, avgFilter1D_apply]
+    split_ifs <;> norm_num at * <;> tauto
+  · have h1 : i = 1 := by omega
+    subst h1; rw [bsplineMask1D_ne_zero_apply 1 (by decide)]
+    simp only [Fin.val_one, Nat.reduceDiv, Nat.cast_zero, add_zero, Nat.sub_self, iterConv1D_zero,
+      iterConv1D_succ, conv1D_dirac1D_left, conv1D_dirac1D_right, Nat.choose_self, Nat.cast_one,
+      Real.sqrt_one, mul_one, zpow_neg, diffFilter1D_apply]
+    split_ifs <;> norm_num at *
+
+private lemma bsplineMask2D_one_support_subset (α : BandIdx 1) :
+    (bsplineMask2D 1 α).support ⊆ ({0, 1} : Finset ℤ) ×ˢ ({0, 1} : Finset ℤ) := by
+  intro r hr; rw [Finsupp.mem_support_iff, bsplineMask2D_apply] at hr
+  rcases mul_ne_zero_iff.mp hr with ⟨h1, h2⟩; rw [bsplineMask1D_one_apply] at h1 h2
+  refine Finset.mem_product.mpr ⟨?_, ?_⟩ <;>
+    simp only [Finset.mem_insert, Finset.mem_singleton] <;> split_ifs at * <;> tauto
+
+private lemma bsplineMask2D_one_sum_zero {α : BandIdx 1} (hα : α ≠ (0, 0)) :
+    ∑ r ∈ (bsplineMask2D 1 α).support, bsplineMask2D 1 α r = 0 := by
+  rw [Finset.sum_subset (bsplineMask2D_one_support_subset α) fun r _ hr ↦
+    Finsupp.notMem_support_iff.mp hr, Finset.sum_product]
+  simp only [bsplineMask2D_apply, Finset.mem_singleton, zero_ne_one, not_false_eq_true,
+    Finset.sum_insert, Finset.sum_singleton, bsplineMask1D_one_apply]
+  rcases α with ⟨a₁, a₂⟩
+  fin_cases a₁ <;> fin_cases a₂ <;> [exact absurd rfl hα; norm_num; norm_num; norm_num]
+
+private lemma bsplinePer1D_one_qa_const (m : ℕ) {k : ℤ} (hk0 : 0 ≤ k) (hk3 : k ≤ 3)
+    {r : ℤ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) {t : ℝ} (ht : t ∈ Set.Ico (1 / 2 : ℝ) (5 / 8)) :
+    bsplinePer1D 1 ((2 : ℝ) ^ (((m : ℤ) + 1) + 1))
+      (qaShiftScale 2 ((m : ℤ) + 1) * (k : ℝ) + (r : ℝ)) t =
+    bsplinePer1D 1 ((2 : ℝ) ^ (((m : ℤ) + 1) + 1))
+      (qaShiftScale 2 ((m : ℤ) + 1) * (k : ℝ) + (r : ℝ)) (1 / 2) := by
+  have heven : ∀ {k₀ : ℤ} (c : ℤ) {s : ℝ},
+      (k₀ : ℝ) ≤ 2 * (k₀ : ℝ) * s → 2 * (k₀ : ℝ) * s < (k₀ : ℝ) + 1 →
+      bsplinePer1D 1 (2 * (k₀ : ℝ)) (c : ℝ) s = bsplinePer1D 1 (2 * (k₀ : ℝ)) (c : ℝ) (1 / 2) := by
+    intro k₀ c s hs1 hs2
+    have hiff : ∀ {q : ℤ} {u : ℝ}, (k₀ : ℝ) ≤ 2 * (k₀ : ℝ) * u → 2 * (k₀ : ℝ) * u < (k₀ : ℝ) + 1 →
+        ((0 : ℝ) ≤ 2 * (k₀ : ℝ) * (u + (q : ℝ)) - (c : ℝ) ∧
+          2 * (k₀ : ℝ) * (u + (q : ℝ)) - (c : ℝ) < 1 ↔ c - 2 * k₀ * q = k₀) := by
+      intro q u hu1 hu2; constructor
+      · rintro ⟨ha, hb⟩; by_contra hne; rcases lt_or_gt_of_ne hne with hlt | hgt
+        · have : (c : ℝ) - 2 * k₀ * q ≤ k₀ - 1 := by exact_mod_cast Int.le_sub_one_of_lt hlt
+          linarith
+        · have : (k₀ : ℝ) + 1 ≤ c - 2 * k₀ * q := by exact_mod_cast hgt
+          linarith
+      · intro hq
+        have hcq : (c : ℝ) = k₀ + 2 * k₀ * q := by exact_mod_cast (by omega : c = k₀ + 2 * k₀ * q)
+        rw [hcq]; exact ⟨by linarith, by linarith⟩
+    rw [bsplinePer1D_def, bsplinePer1D_def]; congr 1; ext q
+    simp only [cardinalBSpline1D_one_apply, hiff hs1 hs2,
+      hiff (u := 1 / 2) (by ring_nf; linarith) (by ring_nf; linarith)]
+  rcases m with _ | _ | m
+  · rw [qaShiftScale_def, ite_eq_right_iff.mpr (by intro h; omega)]
+    have hpow : (2 : ℝ) ^ ((((0 : ℕ) : ℤ) + 1) + 1) = 2 * ((2 : ℤ) : ℝ) := by norm_num
+    have hshift : (2 : ℝ) ^ ((((0 : ℕ) : ℤ) + 1) + 1 - ((2 : ℕ) : ℤ)) * (k : ℝ) + (r : ℝ) =
+        ((k + r : ℤ) : ℝ) := by norm_num
+    rw [hpow, hshift]
+    exact heven (k + r) (by norm_num; linarith [ht.1]) (by norm_num; linarith [ht.2])
+  · rw [qaShiftScale_def, ite_eq_left_iff.mpr (by intro h; omega)]
+    have hpow : (2 : ℝ) ^ ((((1 : ℕ) : ℤ) + 1) + 1) = 2 * ((4 : ℤ) : ℝ) := by norm_num
+    have hshift : (2 : ℝ) * (k : ℝ) + (r : ℝ) = ((2 * k + r : ℤ) : ℝ) := by push_cast; ring
+    rw [hpow, hshift]
+    exact heven (2 * k + r) (by norm_num; linarith [ht.1]) (by norm_num; linarith [ht.2])
+  · rw [qaShiftScale_def, ite_eq_left_iff.mpr (by intro h; omega)]
+    have hexp : (4 : ℤ) ≤ (((m + 2 : ℕ) : ℤ) + 1) + 1 := by omega
+    have hpow16 : (16 : ℝ) ≤ (2 : ℝ) ^ ((((m + 2 : ℕ) : ℤ) + 1) + 1) := by
+      linarith [zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 2) hexp,
+        show (2 : ℝ) ^ (4 : ℤ) = 16 by norm_num]
+    have hzero : ∀ s ∈ Set.Ico (1 / 2 : ℝ) (5 / 8), bsplinePer1D 1
+        ((2 : ℝ) ^ ((((m + 2 : ℕ) : ℤ) + 1) + 1)) (2 * (k : ℝ) + (r : ℝ)) s = 0 := fun s hs ↦ by
+      rw [bsplinePer1D_def]; refine (tsum_congr fun q ↦ ?_).trans tsum_zero
+      rw [cardinalBSpline1D_one_apply, ite_eq_right]; rintro ⟨h1, h2⟩
+      have hc0 : (0 : ℝ) ≤ 2 * (k : ℝ) + (r : ℝ) := by exact_mod_cast (by omega : 0 ≤ 2 * k + r)
+      have hc7 : 2 * (k : ℝ) + (r : ℝ) ≤ 7 := by exact_mod_cast (by omega : 2 * k + r ≤ 7)
+      rcases le_or_gt q (-1) with hq | hq
+      · have : s + (q : ℝ) ≤ -3 / 8 := by linarith [hs.2, (show (q : ℝ) ≤ -1 by exact_mod_cast hq)]
+        nlinarith [hs.1]
+      · have : (1 / 2 : ℝ) ≤ s + (q : ℝ) := by
+          linarith [hs.1, (show (0 : ℝ) ≤ (q : ℝ) by exact_mod_cast (by omega : 0 ≤ q))]
+        nlinarith
+    rw [hzero t ht, hzero (1 / 2) ⟨le_rfl, by norm_num⟩]
+
+/-- Counterexample showing why `waveletDecayNorm` and `mra_approx_error_le_tail_sq` sum shifts
+$\mathbf{k}$ over $\mathrm{Grid}(2^{\max\{l, J\}})$ rather than $\mathrm{Grid}(2^J)$ at scales
+$l > J$: on the Haar system ($n = 1, J = 2, L = 1, \beta = 0$), a bounded $L_2([0, 1)^2)$
+function supported inside $[1/2, 5/8) \times [1/2, 1)$ has zero inner product against every
+periodized framelet shifted by $\mathrm{Grid}(2^J)$, yet has non-zero quasi-interpolant error
+$\|f - f_J\|_{L_2(\Omega)}^2 = 1 / 64$. -/
+theorem waveletDecayNorm_restricted_counterexample :
+    ∃ (f : ℝ × ℝ → ℝ),
+      MemLp f 2 (volume.restrict unitSquare) ∧ (∀ x : ℝ × ℝ, f x ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∑' m : ℕ, (2 : ℝ) ^ ((0 : ℝ) * (((m : ℤ) + 2 - 1 : ℤ) : ℝ)) *
+        ∑ k : Grid (2 ^ 2), ∑ α : BandIdx 1 with α ≠ (0, 0),
+          |unitSquareL2Inner f
+            (qaFrameletPer 1 2 α ((m : ℤ) + 2 - 1) (k.1.val, k.2.val))|) = 0 ∧
+      unitSquareL2NormSq (fun x ↦ f x - interpFunction 1 2 (sampledImage 1 2 f) x) = 1 / 64 := by
+  let _ := isFiniteMeasure_restrict_unitSquare
+  let I₁ : Set ℝ := Set.Ico (1 / 2 : ℝ) (9 / 16)
+  let I₂ : Set ℝ := Set.Ico (9 / 16 : ℝ) (5 / 8)
+  let J₂ : Set ℝ := Set.Ico (1 / 2 : ℝ) 1
+  let s₁ : Set (ℝ × ℝ) := I₁ ×ˢ J₂; let s₂ : Set (ℝ × ℝ) := I₂ ×ˢ J₂
+  let d : ℝ × ℝ → ℝ := fun x ↦ if x ∈ s₁ then 1 / 2 else if x ∈ s₂ then -(1 / 2) else 0
+  let f : ℝ × ℝ → ℝ := fun x ↦ 1 / 2 + d x
+  have hs₁m : MeasurableSet s₁ := measurableSet_Ico.prod measurableSet_Ico
+  have hs₂m : MeasurableSet s₂ := measurableSet_Ico.prod measurableSet_Ico
+  have hdisj : Disjoint s₁ s₂ := Set.disjoint_iff.mpr fun _ ⟨h1, h2⟩ ↦ by linarith [h1.1.2, h2.1.1]
+  have hs_sub : ∀ {I : Set ℝ}, I ⊆ Set.Ico 0 1 → I ×ˢ J₂ ⊆ unitSquare := fun hI _ ⟨h1, h2⟩ ↦ by
+    rw [unitSquare_def]; exact ⟨hI h1, ⟨by linarith [h2.1], h2.2⟩⟩
+  have hs₁_sub : s₁ ⊆ unitSquare := hs_sub fun _ h ↦ ⟨by linarith [h.1], by linarith [h.2]⟩
+  have hs₂_sub : s₂ ⊆ unitSquare := hs_sub fun _ h ↦ ⟨by linarith [h.1], by linarith [h.2]⟩
+  have hd_meas : Measurable d :=
+    Measurable.ite hs₁m measurable_const (Measurable.ite hs₂m measurable_const measurable_const)
+  have hf_icc : ∀ x : ℝ × ℝ, f x ∈ Set.Icc (0 : ℝ) 1 := fun x ↦ by
+    dsimp [f, d]; split_ifs <;> constructor <;> norm_num
+  have hd_mem : MemLp d 2 (volume.restrict unitSquare) :=
+    MemLp.of_bound hd_meas.aestronglyMeasurable 1 (Filter.Eventually.of_forall fun x ↦ by
+      dsimp [d]; split_ifs <;> norm_num)
+  have hf_mem : MemLp f 2 (volume.restrict unitSquare) := MemLp.of_bound
+    (measurable_const.add hd_meas).aestronglyMeasurable 1 (Filter.Eventually.of_forall fun x ↦ by
+      rw [Real.norm_eq_abs, abs_of_nonneg (hf_icc x).1]; exact (hf_icc x).2)
+  have hc_mem : MemLp (fun _ : ℝ × ℝ ↦ (1 / 2 : ℝ)) 2 (volume.restrict unitSquare) := memLp_const _
+  have hsplit : ∀ g, MemLp g 2 (volume.restrict unitSquare) → unitSquareL2Inner f g =
+      unitSquareL2Inner (fun _ ↦ (1 / 2 : ℝ)) g + unitSquareL2Inner d g := fun g hg ↦ by
+    rw [unitSquareL2Inner_def, unitSquareL2Inner_def, unitSquareL2Inner_def, ← integral_add
+      (by simpa only [Pi.mul_def] using hc_mem.integrable_mul hg)
+      (by simpa only [Pi.mul_def] using hd_mem.integrable_mul hg)]
+    congr 1; ext x; dsimp [f]; ring
+  have hd_qa : ∀ (m : ℕ) (α : BandIdx 1) (k : Grid 4),
+      unitSquareL2Inner d (qaFrameletPer 1 2 α ((m : ℤ) + 1) (k.1.val, k.2.val)) = 0 := by
+    intro m α k; set g := qaFrameletPer 1 2 α ((m : ℤ) + 1) (k.1.val, k.2.val)
+    obtain ⟨B, _, hB⟩ := exists_bound_unitSquare_qaFrameletPer (n := 1) (J := 2) le_rfl α
+      ((m : ℤ) + 1) (k.1.val, k.2.val)
+    have hg_const : ∀ x₁ ∈ Set.Ico (1 / 2 : ℝ) (5 / 8), ∀ x₂ : ℝ, g (x₁, x₂) = g (1 / 2, x₂) :=
+      fun x₁ hx₁ x₂ ↦ by
+        dsimp [g]; simp_rw [qaFrameletPer_eq_sum_bsplinePer1D (n := 1) (J := 2) le_rfl]
+        refine congr_arg _ (Finset.sum_congr rfl fun r hr ↦ ?_)
+        have hr1 : 0 ≤ r.1 ∧ r.1 ≤ 1 := by
+          rcases Finset.mem_insert.mp (Finset.mem_product.mp
+            (bsplineMask2D_one_support_subset α hr)).1 with h | h
+          · rw [h]; exact ⟨le_rfl, zero_le_one⟩
+          · rw [Finset.mem_singleton] at h; rw [h]; exact ⟨zero_le_one, le_rfl⟩
+        rw [bsplinePer1D_one_qa_const m (Nat.cast_nonneg _) (by omega) hr1.1 hr1.2 hx₁]
+    have hg_int : Integrable g (volume.restrict unitSquare) := (integrable_const B).mono'
+      (measurable_qaFrameletPer le_rfl α _ _).aestronglyMeasurable
+      ((ae_restrict_iff' measurableSet_unitSquare_cb).mpr (Filter.Eventually.of_forall hB))
+    have hprod_eq : ∀ x, d x * g x = s₁.indicator (fun y ↦ (1 / 2 : ℝ) * g y) x +
+        s₂.indicator (fun y ↦ -(1 / 2 : ℝ) * g y) x := fun x ↦ by
+      by_cases h1 : x ∈ s₁
+      · simp [d, h1, Set.disjoint_left.mp hdisj h1]
+      · by_cases h2 : x ∈ s₂ <;> simp [d, h1, h2]
+    rw [unitSquareL2Inner_def]; simp_rw [hprod_eq]
+    rw [integral_add ((hg_int.const_mul _).indicator hs₁m) ((hg_int.const_mul _).indicator hs₂m),
+      MeasureTheory.setIntegral_indicator hs₁m, MeasureTheory.setIntegral_indicator hs₂m,
+      Set.inter_eq_self_of_subset_right hs₁_sub, Set.inter_eq_self_of_subset_right hs₂_sub,
+      integral_const_mul, integral_const_mul,
+      setIntegral_congr_fun hs₁m (fun x hx ↦ hg_const x.1 ⟨hx.1.1, by linarith [hx.1.2]⟩ x.2),
+      setIntegral_congr_fun hs₂m (fun x hx ↦ hg_const x.1 ⟨by linarith [hx.1.1], hx.1.2⟩ x.2)]
+    simp only [s₁, s₂, show (volume : Measure (ℝ × ℝ)) = volume.prod volume from rfl,
+      ← Measure.prod_restrict]
+    rw [show (fun x : ℝ × ℝ ↦ g (1 / 2, x.2)) = fun x ↦ (1 : ℝ) * g (1 / 2, x.2) from
+        funext fun _ ↦ (one_mul _).symm,
+      integral_prod_mul (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun x₂ : ℝ ↦ g (1 / 2, x₂)),
+      integral_prod_mul (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun x₂ : ℝ ↦ g (1 / 2, x₂))]
+    simp only [MeasureTheory.setIntegral_const, smul_eq_mul, mul_one, I₁, I₂, Real.volume_real_Ico]
+    norm_num
+  have hc_qa : ∀ (α : BandIdx 1), α ≠ (0, 0) → ∀ (l : ℤ) (k : ℤ × ℤ),
+      unitSquareL2Inner (fun _ ↦ (1 / 2 : ℝ)) (qaFrameletPer 1 2 α l k) = 0 := by
+    intro α hα l k; rw [unitSquareL2Inner_def, integral_const_mul]
+    simp_rw [qaFrameletPer_eq_sum_bsplinePer1D (n := 1) (J := 2) le_rfl α l k, integral_const_mul]
+    have ha : (0 : ℝ) < (2 : ℝ) ^ (l + 1) := zpow_pos zero_lt_two _
+    let p : ℤ × ℤ → ℝ × ℝ → ℝ := fun r x ↦
+      bsplinePer1D 1 ((2 : ℝ) ^ (l + 1)) (qaShiftScale 2 l * (k.1 : ℝ) + (r.1 : ℝ)) x.1 *
+      bsplinePer1D 1 ((2 : ℝ) ^ (l + 1)) (qaShiftScale 2 l * (k.2 : ℝ) + (r.2 : ℝ)) x.2
+    have hterm_int : ∀ r ∈ (bsplineMask2D 1 α).support, Integrable (fun x : ℝ × ℝ ↦
+        bsplineMask2D 1 α r * p r x) (volume.restrict unitSquare) := fun r _ ↦ by
+      obtain ⟨B₁, _, hB₁⟩ := bsplinePer1D_bdd_Ico (n := 1) le_rfl ha (qaShiftScale 2 l * k.1 + r.1)
+      obtain ⟨B₂, _, hB₂⟩ := bsplinePer1D_bdd_Ico (n := 1) le_rfl ha (qaShiftScale 2 l * k.2 + r.2)
+      refine (integrable_const (|bsplineMask2D 1 α r| * (B₁ * B₂))).mono'
+        ((((measurable_bsplinePer1D 1 _ _).comp measurable_fst).mul
+          ((measurable_bsplinePer1D 1 _ _).comp measurable_snd)).const_mul _).aestronglyMeasurable
+        ((ae_restrict_iff' measurableSet_unitSquare_cb).mpr (Filter.Eventually.of_forall
+          fun x hx ↦ ?_))
+      rw [unitSquare_def, Set.mem_prod] at hx
+      simp only [p, Real.norm_eq_abs, abs_mul, abs_of_nonneg (bsplinePer1D_nonneg le_rfl ha _ _)]
+      exact mul_le_mul_of_nonneg_left (mul_le_mul (hB₁ x.1 hx.1) (hB₂ x.2 hx.2)
+        (bsplinePer1D_nonneg le_rfl ha _ _)
+        ((bsplinePer1D_nonneg le_rfl ha _ _).trans (hB₁ x.1 hx.1))) (abs_nonneg _)
+    rw [integral_finset_sum_cb _ hterm_int]
+    have hsum : ∑ r ∈ (bsplineMask2D 1 α).support, ∫ x in unitSquare, bsplineMask2D 1 α r * p r x =
+        ((1 / (2 : ℝ) ^ (l + 1)) * (1 / (2 : ℝ) ^ (l + 1))) *
+          ∑ r ∈ (bsplineMask2D 1 α).support, bsplineMask2D 1 α r := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r _ ↦ ?_
+      rw [integral_const_mul, unitSquare_def,
+        show (volume : Measure (ℝ × ℝ)) = volume.prod volume from rfl, ← Measure.prod_restrict,
+        integral_prod_mul, integral_Ico_bsplinePer1D le_rfl ha,
+        integral_Ico_bsplinePer1D le_rfl ha]; ring
+    rw [hsum, bsplineMask2D_one_sum_zero hα, mul_zero, mul_zero, mul_zero]
+  have hqa_mem : ∀ α l k, MemLp (qaFrameletPer 1 2 α l k) 2 (volume.restrict unitSquare) :=
+    fun α l k ↦ by
+      obtain ⟨B, _, hB⟩ := exists_bound_unitSquare_qaFrameletPer (n := 1) (J := 2) le_rfl α l k
+      exact MemLp.of_bound (measurable_qaFrameletPer le_rfl α l k).aestronglyMeasurable B
+        ((ae_restrict_iff' measurableSet_unitSquare_cb).mpr (Filter.Eventually.of_forall fun x hx ↦
+          by rw [Real.norm_eq_abs]; exact hB x hx))
+  have hzero_sum : (∑' m : ℕ, (2 : ℝ) ^ ((0 : ℝ) * (((m : ℤ) + 2 - 1 : ℤ) : ℝ)) *
+      ∑ k : Grid (2 ^ 2), ∑ α : BandIdx 1 with α ≠ (0, 0),
+        |unitSquareL2Inner f (qaFrameletPer 1 2 α ((m : ℤ) + 2 - 1) (k.1.val, k.2.val))|) = 0 :=
+    (tsum_congr fun m ↦ by
+      rw [Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun α hα ↦ ?_, mul_zero]
+      rw [show ((m : ℤ) + 2 - 1 : ℤ) = (m : ℤ) + 1 by omega, hsplit _ (hqa_mem _ _ _),
+        hc_qa α (Finset.mem_filter.mp hα).2 _ _, hd_qa m α k, add_zero, abs_zero]).trans tsum_zero
+  have hsamp : ∀ k : Grid (2 ^ 2), sampledImage 1 2 f k = 1 / 2 := fun k ↦ by
+    have h0 := hd_qa 1 (0, 0) k
+    rw [show ((1 : ℕ) : ℤ) + 1 = ((2 : ℕ) : ℤ) by rfl] at h0
+    rw [sampledImage_def, hsplit _ (by rw [scalingPer_def]; exact hqa_mem _ _ _),
+      scalingPer_def, h0, add_zero, ← scalingPer_def, unitSquareL2Inner_def]
+    simp_rw [scalingPer_eq_pow_mul_periodizeUnit (n := 1) (J := 2) le_rfl k, ← mul_assoc]
+    rw [integral_const_mul, integral_unitSquare_periodizeUnit_cardinalBSpline2D (n := 1) (J := 2)
+      le_rfl k]; norm_num
+  have hnorm : unitSquareL2NormSq (fun x ↦ f x - interpFunction 1 2 (sampledImage 1 2 f) x) =
+      1 / 64 := by
+    have hinterp : ∀ x : ℝ × ℝ, interpFunction 1 2 (sampledImage 1 2 f) x = 1 / 2 := fun x ↦ by
+      rw [interpFunction_def]; simp_rw [hsamp, ← Finset.mul_sum]
+      rw [sum_periodizeUnit_cardinalBSpline2D_eq_one (n := 1) le_rfl x, mul_one]
+    have hd2 : ∀ x, d x ^ 2 = s₁.indicator (fun _ ↦ (1 / 4 : ℝ)) x +
+        s₂.indicator (fun _ ↦ (1 / 4 : ℝ)) x := fun x ↦ by
+      by_cases h1 : x ∈ s₁
+      · simp [d, h1, Set.disjoint_left.mp hdisj h1]; norm_num
+      · by_cases h2 : x ∈ s₂ <;> simp [d, h1, h2]; norm_num
+    rw [show (fun x ↦ f x - interpFunction 1 2 (sampledImage 1 2 f) x) = d by
+        ext x; rw [hinterp x]; dsimp [f]; ring, unitSquareL2NormSq_def]
+    simp_rw [hd2]
+    rw [integral_add ((integrable_const _).indicator hs₁m) ((integrable_const _).indicator hs₂m),
+      MeasureTheory.setIntegral_indicator hs₁m, MeasureTheory.setIntegral_indicator hs₂m,
+      Set.inter_eq_self_of_subset_right hs₁_sub, Set.inter_eq_self_of_subset_right hs₂_sub]
+    simp [s₁, s₂, I₁, I₂, J₂, Measure.volume_eq_prod, Measure.real_def, Measure.prod_prod]; norm_num
+  exact ⟨f, hf_mem, hf_icc, hzero_sum, hnorm⟩
 
 end Papers.arxiv_2208_10416

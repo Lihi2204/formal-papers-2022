@@ -1,16 +1,18 @@
-# Elements of Higher Homotopy Groups Undetectable by Polyhedral Approximation (`arXiv:2208.06645v1`)
+# Elements of Higher Homotopy Groups Undetectable by Polyhedral Approximation (`arXiv:2208.06645v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record two minor statement-level discrepancies in the compiled source
-`Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`),
+`Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`),
 together with their Lean counterexamples on path-connected compact Hausdorff $LC^\infty$ spaces and
 the corresponding amended statements proved in `Papers/arxiv_2208_06645/`.
 
-### 1. Domain of test maps in Definition 3.7(2) (, line 329 of `arXiv:2208.06645v1`)
+### 1. Domain of test maps in Definition 3.7(2) (, line 329 of `arXiv:2208.06645v2`)
 
 - **Source location**: Section 3, Definition 3.7, item 2, line 329 of
-  `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`).
+  `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`).
 - **Note**: Item 1 (line 328) defines a space $X$ to be semilocally $\pi_n$-trivial at $x$ if
   there exists an open neighborhood $U$ of $x$ in $X$ such that every map $S^n \to U$ is
   null-homotopic in $X$. Item 2 (line 329) defines $X$ to be semilocally $n$-connected at $x$ by
@@ -33,11 +35,11 @@ the corresponding amended statements proved in `Papers/arxiv_2208_06645/`.
   characterization `Papers.arxiv_2208_06645.isSemilocallyNConnected_iff_exists_forall_relSpanierGroup_eq_bot`
   (`Papers/arxiv_2208_06645/SpanierGroup.lean`).
 
-### 2. Purity of $K$ in Lemmas 4.6 and 4.7 (, , lines 418–440 of `arXiv:2208.06645v1`)
+### 2. Purity of $K$ in Lemmas 4.6 and 4.7 (, , lines 418–440 of `arXiv:2208.06645v2`)
 
 - **Source location**: Section 4, standing setup on line 418, Lemma 4.6 (,
   lines 420–432), and Lemma 4.7 (, lines 436–440) of
-  `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`).
+  `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`).
 - **Note**: Line 418 assumes $K$ is a simplicial complex of dimension $n + 1$ with subcomplex
   $L \subseteq K$ and $M[k] = L \cup K_k$. In the proof of Lemma 4.6 (line 425), for an arbitrary
   $k$-simplex $\tau$ of $K$ not in $M[k - 1]$, the argument sets $S_\tau$ to be the collection of
@@ -73,7 +75,7 @@ the corresponding amended statements proved in `Papers/arxiv_2208_06645/`.
 - **Title**: *Elements of higher homotopy groups undetectable by polyhedral approximation*
 - **Author(s)**: John K. Aceti, Jeremy Brazas
 - **Copyright**: Copyright © 2022 John K. Aceti, Jeremy Brazas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06645 (`arXiv:2208.06645v1`); DOI: https://doi.org/10.2140/pjm.2023.322.221; Pacific J. Math. 322 (2023) 221-242
+- **Source**: https://arxiv.org/abs/2208.06645 (`arXiv:2208.06645v2`); DOI: https://doi.org/10.2140/pjm.2023.322.221; Pacific J. Math. 322 (2023) 221-242
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -81,7 +83,7 @@ the corresponding amended statements proved in `Papers/arxiv_2208_06645/`.
 ## Mathematical Scope
 
 This directory formalizes the mathematical definitions, lemmas, theorems, corollaries, remarks, and
-self-contained example proofs of `arXiv:2208.06645v1` in Lean 4 inside
+self-contained example proofs of `arXiv:2208.06645v2` in Lean 4 inside
 `namespace Papers.arxiv_2208_06645` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero external megatheorems or conditional hypotheses. Prose literature
 illustrations that cite external homotopy/shape computations without standalone proofs in the

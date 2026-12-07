@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 
 This module formalizes the complex cotangent residue analysis and **Lemma 2.4** of Section 2 of
 Maali Alkadhem and Misha Feigin, *Commutativity equations and their trigonometric solutions*
-(`arXiv:2210.03111v2`), under standard Lean axioms:
+(`arXiv:2210.03111v1`), under standard Lean axioms:
 
 1. Complex cotangent periodicity, simple-pole residue $\lim_{\varepsilon \to 0} \varepsilon
    \cot(k \varepsilon) = k^{-1}$, and asymptotic ray limits $\cot(z_0 - i t w) \to \pm i$ as

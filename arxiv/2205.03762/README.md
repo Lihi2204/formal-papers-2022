@@ -1,5 +1,7 @@
 # Kupershmidt Operators on Hom-Malcev Algebras and Their Deformation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Fattoum Harrathi, Sami Mabrouk, Othmen Ncib, and Sergei Silvestrov,
 *Kupershmidt operators on Hom-Malcev algebras and their deformation*, `arXiv:2205.03762v1`
 (2022-05-07; DOI: `10.1142/S0219887823500469`).

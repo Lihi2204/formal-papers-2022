@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2211.16096v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical definitions, sound theorems,
 adjusted formulations, and formal refutations of Siddhartha Siddhiprada Bhoi, Paramapalli Udaya, and Abhay
 Kumar Singh, *"Construction of Multiple Constrained DNA Codes"* (`arXiv:2211.16096v1`), proved under
@@ -90,8 +92,9 @@ thresholds, and both global and run-relative doubly-even indexing).
 
 1. **Lemma 6 (`DNA_Constraint_code.tex:196-198`) — Stem length `≤ 2` under `f`**
    - **Claim**: For every `x ∈ S^n`, `f(x)` cannot have a secondary structure of stem length `> 2`.
-   - **Lean 4 counterexample and formalization**: `Papers.arxiv_2211_16096.lemma6_literal_refuted` and
-     `Papers.arxiv_2211_16096.lemma6_refuted_all_variants` exhibit
+   - **Lean 4 counterexample and formalization**: `Papers.arxiv_2211_16096.lemma6_literal_refuted`,
+     `Papers.arxiv_2211_16096.lemma6_refuted_all_variants`, and
+     `Papers.arxiv_2211_16096.lemma6_refuted_homopolymerDelete` exhibit
      `x = φ(![7, 7, 7, 10]) = AAAAAAAAATCA ∈ S^4`, whose image under every variant `f` is
      `AAATAAATATCA`, containing the length-`3` nested stem `(2, 9), (3, 8), (4, 7)` (created by
      newly inserted `T`s pairing with surrounding `A`s). Moreover,
@@ -161,6 +164,8 @@ thresholds, and both global and run-relative doubly-even indexing).
      `¬ HasHomopolymerRun (f x) 5`, whereas `f x ++ f x` ends with `CC` and begins with `CCC`,
      forming the length-`5` run `CCCCC`.
 
+Downstream results not formalized (depend on refuted Lemma 6, Theorem 2, Theorem 3, Lemma 8, and Lemma 9): the comparative `P₁`/`P₂`/`P₃` property summary rows in Table 1 (`DNA_Constraint_code.tex:247-308`) for `f(φ(H_5))`, `f(φ(H_2))`, `f(φ(H_2)) ∪ (f(φ(H_2)))^c`, `f(φ(C_2))`, and `f(φ((10, 8, 3) RS))` (alongside external literature comparison rows cited in Table 1).
+
 ## Source & Attribution
 
 - **Title**: *Construction of Multiple Constrained DNA Codes*
@@ -170,21 +175,6 @@ thresholds, and both global and run-relative doubly-even indexing).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The following compiled results from `DNA_Constraint_code.tex` (`arXiv:2211.16096v1`) do not hold as stated under all standing assumptions and are formally refuted under standard Lean axioms (see [Formalization Notes](#formalization-notes) for counterexamples and local repairs):
-
-- **Lemma 6** (`DNA_Constraint_code.tex:196-198`, `arXiv:2211.16096v1`): `f(x)` can acquire stems of length `3` and `4` — refuted by `Papers.arxiv_2211_16096.lemma6_literal_refuted`, `Papers.arxiv_2211_16096.lemma6_refuted_all_variants`, `Papers.arxiv_2211_16096.lemma6_refuted_homopolymerDelete`, and `Papers.arxiv_2211_16096.lemma6_refuted_stem_four`.
-- **Theorem 2** (`DNA_Constraint_code.tex:199-201`, `arXiv:2211.16096v1`): cardinality preservation, lower/upper Hamming distance bounds, stem length `≤ 2`, and reverse-complement constraint all fail across all `IsHomopolymerDeletionVariant` — refuted by `Papers.arxiv_2211_16096.theorem2_refuted_card_collapse`, `Papers.arxiv_2211_16096.theorem2_refuted_lower_bound`, `Papers.arxiv_2211_16096.theorem2_refuted_upper_bound`, and `Papers.arxiv_2211_16096.theorem2_refuted_revComp`, with standing-hypothesis non-vacuity `Papers.arxiv_2211_16096.theorem2_standing_hypotheses_inhabited`.
-- **Theorem 3** (`DNA_Constraint_code.tex:219-220`, `arXiv:2211.16096v1`): `f(φ(C_2))` has block length `12 ≠ 8`, cardinality `121 ≠ 25`, `revMinDist = 1 ≠ 2`, and under `homopolymerDelete` distance `2 ≠ 3` — refuted by `Papers.arxiv_2211_16096.theorem3_refuted`.
-- **Lemma 8** (`DNA_Constraint_code.tex:225-226`, `arXiv:2211.16096v1`): for `r = 2`, `f(φ(H_2))` has minimum distance `≤ 2 < 3` across all `f` variants — refuted by `Papers.arxiv_2211_16096.lemma8_literal_refuted` and `Papers.arxiv_2211_16096.lemma8_refuted`.
-- **Lemma 9** (`DNA_Constraint_code.tex:234-235`, `arXiv:2211.16096v1`): printed witness `0020010001 ∉ rsCode11 α a 3` (`Papers.arxiv_2211_16096.lemma9_witness_not_in_rsCode11`) and for every primitive `α : ZMod 11` and offset `a : ℕ`, the full mapped code `f(φ(rsCode11 α a 3))` has cardinality `≠ 8` (`≥ 11`) and distance `< 3` across all `f` variants — refuted by `Papers.arxiv_2211_16096.lemma9_refuted_full_code` (see `Papers.arxiv_2211_16096.lemma9_exists_eight_word_subcode` for an explicit `8`-word `(30, 8, ≥ 3)` subcode at `α = 2, a = 0`).
-- **Section 5 Concatenation Remark** (`DNA_Constraint_code.tex:239`, `arXiv:2211.16096v1`): self-concatenation of `f(φ(0_{10}))` creates a homopolymer run of length `5` (`CCCCC`) — refuted across all `f` variants by `Papers.arxiv_2211_16096.remark_concat_homopolymer_refuted`.
-- **Lemma 2 (Part 2) and Theorem 1 stem-length `≤ 1` bound** (`DNA_Constraint_code.tex:168-169`, `186-187`, `arXiv:2211.16096v1`): literal `≤ 1` stem bound fails — refuted by `Papers.arxiv_2211_16096.lemma2_stem_le_one_literal_refuted`, `Papers.arxiv_2211_16096.not_SCode_stem_le_one`, and `Papers.arxiv_2211_16096.theorem1_stem_le_one_refuted`, and amended to `≤ 2` (`Papers.arxiv_2211_16096.SCode_no_stem_gt_two`, `Papers.arxiv_2211_16096.phi_code_parameters`).
-- **Theorem 5 literal `(30, 11 - δ, δ)` parameters** (`DNA_Constraint_code.tex:231-233`, `arXiv:2211.16096v1`): cardinality `11 - δ` and exact `δ = 9` distance fail — refuted by `Papers.arxiv_2211_16096.theorem5_card_refuted` and `Papers.arxiv_2211_16096.theorem5_dist_nine_refuted`, and amended (`Papers.arxiv_2211_16096.theorem5_repaired`, exact for `δ ∈ {2..6, 10}`).
-
-Downstream results not formalized (depend on refuted Lemma 6, Theorem 2, Theorem 3, Lemma 8, and Lemma 9): the comparative `P₁`/`P₂`/`P₃` property summary rows in Table 1 (`DNA_Constraint_code.tex:247-308`) for `f(φ(H_5))`, `f(φ(H_2))`, `f(φ(H_2)) ∪ (f(φ(H_2)))^c`, `f(φ(C_2))`, and `f(φ((10, 8, 3) RS))` (alongside external literature comparison rows cited in Table 1).
 
 ## Module Map
 

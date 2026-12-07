@@ -19,11 +19,11 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 /-!
 # TV Image Deblurring Convergence, Scalar-Metric Steps, and ISNR Metric
 
-Formalization of Section 6 (TV image deblurring problem (25), Problem 2 reformulation, automatic
-Attouch–Brezis qualification, variable-metric and scalar-metric convergence with $\beta =
-2\lambda + \sqrt{\|A\|^2 + 8} \le 2\lambda + 3$, closed-form scalar-metric updates, guarded ISNR
-quality metric, and a concrete $2 \times 2$ deblurring witness) of Buris Tongnoi, *Tseng's
-Algorithm with Extrapolation from the Past Endowed with Variable Metrics and Error Terms*
+Formalization of Section 6 (TV image deblurring problem Eq. (85), Problem 2 reformulation,
+automatic Attouch–Brezis qualification, variable-metric and scalar-metric convergence with
+$\beta = 2\lambda + \sqrt{\|A\|^2 + 8} \le 2\lambda + 3$, closed-form scalar-metric updates,
+guarded ISNR quality metric, and a concrete $2 \times 2$ deblurring witness) of Buris Tongnoi,
+*Tseng's Algorithm with Extrapolation from the Past Endowed with Variable Metrics and Error Terms*
 (`arXiv:2207.11107v1`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ Algorithm with Extrapolation from the Past Endowed with Variable Metrics and Err
 
 Anchored to `arXiv_Upload_var_metric_Tseng.tex` (Section 6,
 lines 1105–1773):
-- Display (25) and Problem 2 packaging (lines 1110–1160): `DeblurDualSpace`, `deblurLinOp`,
+- Eq. (85) and Problem 2 packaging (lines 1110–1160): `DeblurDualSpace`, `deblurLinOp`,
   `deblurG`, `deblurTVObj`, `isPrimalConvexSolUnshifted_deblur_iff`, `existsUnique_deblurTV_sol`,
   `deblurTV_mem_operatorRange`.
 - Step-size bound with $\beta \le 2\lambda + \sqrt{9}$ and scalar-metric scheme (lines 1184–1201,
@@ -154,7 +154,7 @@ theorem deblurG_def (M N : ℕ) (lam : ℝ) (b : ImageSpace M N) :
 @[simp, grind =] theorem deblurG_one (M N : ℕ) (lam : ℝ) (b : ImageSpace M N) :
     deblurG M N lam b 1 = deblurG2 M N lam := by rfl
 
-/-- Real-valued objective of the TV image deblurring problem (display (25)):
+/-- Real-valued objective of the TV image deblurring problem (Eq. (85)):
 $\|A x - b\|_1 + \lambda (\mathrm{TV}_{\mathrm{iso}}(x) + \|x\|^2)$. -/
 noncomputable def deblurTVObj (M N : ℕ) (lam : ℝ)
     (blurOp : ImageSpace M N →L[ℝ] ImageSpace M N) (b x : ImageSpace M N) : ℝ :=
@@ -243,7 +243,9 @@ end DeblurProblemPackaging
 section ExistenceUniquenessAndQualification
 
 private lemma convex_unitBox (M N : ℕ) : Convex ℝ (unitBox M N) := by
-  intro x hx y hy a b ha hb hab ij
+  intro x hx y hy a b ha hb hab
+  rw [mem_unitBox_iff] at hx hy ⊢
+  intro ij
   have hx' := hx ij
   have hy' := hy ij
   change a * x ij + b * y ij ∈ Set.Icc (0 : ℝ) 1
@@ -254,8 +256,10 @@ private lemma inGamma0_deblurG {M N : ℕ} {lam : ℝ} (hlam : 0 < lam) (b : Ima
   Fin.forall_fin_two.mpr ⟨inGamma0_deblurG1 M N b, inGamma0_deblurG2 M N hlam⟩
 
 private lemma deblurG_ne_top (M N : ℕ) (lam : ℝ) (b : ImageSpace M N) :
-    ∀ (i : Fin 2) (y : DeblurDualSpace M N i), deblurG M N lam b i y ≠ ⊤ :=
-  Fin.forall_fin_two.mpr ⟨fun _ ↦ EReal.coe_ne_top _, fun _ ↦ EReal.coe_ne_top _⟩
+    ∀ (i : Fin 2) (y : DeblurDualSpace M N i), deblurG M N lam b i y ≠ ⊤ := by
+  refine Fin.forall_fin_two.mpr ⟨fun y ↦ ?_, fun yz ↦ ?_⟩
+  · rw [deblurG_zero, deblurG1_apply]; exact EReal.coe_ne_top _
+  · rw [deblurG_one, deblurG2_apply]; exact EReal.coe_ne_top _
 
 private lemma continuous_sum_finset_tv {α ι : Type*} [TopologicalSpace α] (s : Finset ι)
     (f : ι → α → ℝ) (hf : ∀ i ∈ s, Continuous (f i)) :
@@ -376,7 +380,7 @@ theorem existsUnique_deblurTV_sol {M N : ℕ} (hM : 1 ≤ M) (hN : 1 ≤ N) {lam
     ∃! x_star : ImageSpace M N,
       IsPrimalConvexSolUnshifted (deblurF M N) (deblurG M N lam b)
         (deblurLinOp M N blurOp) (deblurH M N lam) x_star := by
-  have hne : (unitBox M N).Nonempty := ⟨0, fun _ ↦ ⟨le_rfl, zero_le_one⟩⟩
+  have hne : (unitBox M N).Nonempty := ⟨0, mem_unitBox_iff.mpr fun _ ↦ ⟨le_rfl, zero_le_one⟩⟩
   obtain ⟨x_star, hx_mem, hx_min⟩ := (isCompact_unitBox M N).exists_isMinOn hne
     (continuous_deblurTVObj hM hN lam blurOp b).continuousOn
   refine ⟨x_star, (isPrimalConvexSolUnshifted_deblur_iff hM hN lam blurOp b x_star).mpr
@@ -450,7 +454,7 @@ private lemma deblur_lam_lt_beta {M N : ℕ} {lam μ lam_step : ℝ} (hlam : 0 <
     mul_le_mul_of_nonneg_left (primalDualBeta_deblur_le M N lam blurOp) (by positivity)
   exact lt_of_lt_of_le hstep (one_div_le_one_div_of_le (by positivity) hle)
 
-/-- End-to-end variable-metric primal-dual convergence for TV image deblurring (display (25)):
+/-- End-to-end variable-metric primal-dual convergence for TV image deblurring (Eq. (85)):
 for any `1 ≤ M`, `1 ≤ N`, `λ > 0`, blur operator `blurOp`, blurred image `b`, bounded positive
 self-adjoint metrics `U`, `U_dual`, summable errors, and step sizes below
 `(√10 μ (2λ + √(‖A‖² + 8)))⁻¹`, the step residuals are square-summable and both primal iterates

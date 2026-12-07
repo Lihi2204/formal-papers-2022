@@ -1,26 +1,28 @@
 # Semi-Primitive Roots and the Discrete Logarithm Modulo $2^{k}$
 
-Lean 4 formalization of Bianca Sosnovski, *"Semi-Primitive Roots and the Discrete Logarithm Modulo $2^{k}$"* (`arXiv:2211.09163v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Bianca Sosnovski, *"Semi-Primitive Roots and the Discrete Logarithm Modulo $2^{k}$"* (`arXiv:2211.09163v2`).
 
 ## Source & Attribution
 
 - **Title**: *Semi-Primitive Roots and the Discrete Logarithm Modulo $2^{k}$* (indexed in arXiv metadata as *"Semi-primitive roots and the discrete logarithm module $2^k$"*)
 - **Author**: Bianca Sosnovski (Department of Mathematics and Computer Science, Queensborough Community College, City University of New York)
-- **Source**: [https://arxiv.org/abs/2211.09163](https://arxiv.org/abs/2211.09163) — formalized version: `arXiv:2211.09163v1` (2022-11-16)
+- **Source**: [https://arxiv.org/abs/2211.09163](https://arxiv.org/abs/2211.09163) — formalized version: `arXiv:2211.09163v2` (2022-11-16)
 - **Copyright**: Copyright © 2022 Bianca Sosnovski (retained under the source paper license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original paper is provided without warranties or representations of any kind, as set forth in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2211_09163.lean` and `Papers/arxiv_2211_09163/*.lean`) and companion documentation (`README.md`, including `## Formalization Notes`) are an AI-generated formalization adapted from `arXiv:2211.09163v1`, translating the paper's mathematical definitions, theorems, proofs, and digit-serial algorithm into machine-checked Lean 4 code. No endorsement by or affiliation with Bianca Sosnovski is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2211_09163.lean` and `Papers/arxiv_2211_09163/*.lean`) and companion documentation (`README.md`, including `## Formalization Notes`) are an AI-generated formalization adapted from `arXiv:2211.09163v2`, translating the paper's mathematical definitions, theorems, proofs, and digit-serial algorithm into machine-checked Lean 4 code. No endorsement by or affiliation with Bianca Sosnovski is implied.
 
 ## Mathematical Scope & Verification
 
-Every definition, theorem, lemma, corollary, observation, and algorithm in the compiled source of `arXiv:2211.09163v1` is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, and `Quot.sound`), with zero `sorry`s, zero external `megatheorem` axioms, and zero unproved conjecture hypotheses. All paper-level declarations are scoped strictly inside `namespace Papers.arxiv_2211_09163`.
+Every definition, theorem, lemma, corollary, observation, and algorithm in the compiled source of `arXiv:2211.09163v2` is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, and `Quot.sound`), with zero `sorry`s, zero external `megatheorem` axioms, and zero unproved conjecture hypotheses. All paper-level declarations are scoped strictly inside `namespace Papers.arxiv_2211_09163`.
 
 The paper extends the base-$3$ digit-serial discrete logarithm algorithm modulo $2^{k}$ of Fit-Florea and Matula (2004) to an arbitrary semi-primitive root $h$ modulo $2^{k}$, avoiding a post-hoc change of base while preserving an $O(k)$ bound on dependent multiplications modulo $2^{k}$. Two minor boundary refinements arising during formalization are documented with machine-checked counterexamples and sharp statements under `## Formalization Notes` below.
 
 ## Module Structure & Source Correspondence
 
-| Module | Contents & Source Correspondence (`arXiv:2211.09163v1`) |
+| Module | Contents & Source Correspondence (`arXiv:2211.09163v2`) |
 | :--- | :--- |
 | `PaperLib/NumberTheory/SemiPrimitiveRoot/{Basic,TwoPow}.lean` | Reusable algebraic infrastructure on `(ZMod n)ˣ` and `(ZMod (2 ^ k))ˣ`: `ZMod.IsSemiPrimitiveRoot`, `ZMod.IsSemiPrimitiveRootMod`, the Lee–Kwon–Shin theorem (`ZMod.exists_isSemiPrimitiveRoot_of_mulEquiv`), semi-primitive roots $5$ and $3$ modulo $2^{k}$, odd-power characterization `± 3 ^ (2 * i + 1)`, automatic `h ≠ -1` for $k > 3$ (`ZMod.IsSemiPrimitiveRoot.ne_neg_one_of_three_lt`), half-period residue $2^{k-1} + 1$, and canonical equivalence `ZMod.unitsTwoPowSemiPrimitiveEquiv`. |
 | `Papers/arxiv_2211_09163/Defs.lean` | Core paper-scoped definitions (`namespace Papers.arxiv_2211_09163`): low-order $k$-bit residue `modTwoPow`, odd multiplicative inverse residue `invModTwoPow`, binary digit extraction `modTwoPowBit`, Digit Inheritance predicates (`HasBinaryDigitInheritanceNat`, `HasUnaryDigitInheritanceNat`, `HasBinaryDigitInheritanceInt`, `HasUnaryDigitInheritanceInt`), exponential triple predicate `IsDlgTriple`, discrete logarithm `dlg`, signed-power predicates (`IsPosPowerModTwoPow`, `IsNegPowerModTwoPow`), sign-bit test `isNegPowerBitTest`, algorithm state `DlgSerialState`, and digit-serial algorithm definitions (`dlgDigitSerial`, `dlgDigitSerialMulCount`). |
@@ -35,11 +37,11 @@ The paper extends the base-$3$ digit-serial discrete logarithm algorithm modulo 
 
 ## Formalization Notes
 
-Three mathematical refinements were identified while formalizing `arXiv:2211.09163v1` (`main.tex`). The first two arise only at degenerate boundary parameters ($k = 3$ with $h \equiv -1 \pmod{8}$, and the identity residue $\lvert A \rvert_{2^{k}} = 1$), and the third clarifies the distinction between minimal-exponent `dlg` and canonical odd-part exponents on even $k$-bit integers; for every word width $k > 3$ (including all hardware word widths $k \in \{64, 128, 256, 512, 1024\}$ motivating the paper) and every nontrivial odd residue, the paper's statements hold verbatim.
+Three mathematical refinements were identified while formalizing `arXiv:2211.09163v2` (`main.tex`). The first two arise only at degenerate boundary parameters ($k = 3$ with $h \equiv -1 \pmod{8}$, and the identity residue $\lvert A \rvert_{2^{k}} = 1$), and the third clarifies the distinction between minimal-exponent `dlg` and canonical odd-part exponents on even $k$-bit integers; for every word width $k > 3$ (including all hardware word widths $k \in \{64, 128, 256, 512, 1024\}$ motivating the paper) and every nontrivial odd residue, the paper's statements hold verbatim.
 
 ### 1. Boundary Base $h \equiv -1 \pmod{8}$ at $k = 3$
 
-- **Source locations (`arXiv:2211.09163v1`, `main.tex`)**: Section 2 (line 119) and Corollary 2 (, `main.tex:123`–`125`); Section 4, Lemma 3 (`main.tex:187`–`189`); Section 5, Theorem 10(ii) (, `main.tex:331`–`337`), Observation (`main.tex:348`–`353`), negative-power bit criterion and modulo-$8$ base dichotomy (`main.tex:360`–`375`), and Algorithm 1 (, `main.tex:378`–`409`).
+- **Source locations (`arXiv:2211.09163v2`, `main.tex`)**: Section 2 (line 119) and Corollary 2 (, `main.tex:123`–`125`); Section 4, Lemma 3 (`main.tex:187`–`189`); Section 5, Theorem 10(ii) (, `main.tex:331`–`337`), Observation (`main.tex:348`–`353`), negative-power bit criterion and modulo-$8$ base dichotomy (`main.tex:360`–`375`), and Algorithm 1 (, `main.tex:378`–`409`).
 - **Mathematical context**: Under the order definition in Section 2 (`main.tex:112`, following Lee, Kwon, and Shin), an integer $h$ is a semi-primitive root modulo $n$ if $\mathrm{ord}_{\mathbb{Z}_{n}^{*}}(h) = \varphi(n)/2$. For every $k > 3$, $\varphi(2^{k})/2 = 2^{k-2} \geq 4$ while $-1$ has order $2$ and is not a square in $\mathbb{Z}_{2^{k}}^{*}$, so every semi-primitive root $h$ automatically satisfies $h \not\equiv -1 \pmod{2^{k}}$, $\lvert h \rvert_{8} \in \{3, 5\}$, and $\mathbb{Z}_{2^{k}}^{*} = \langle -1 \rangle \times \langle h \rangle$. At the single boundary exponent $k = 3$ ($2^{3} = 8$), however, $\varphi(8)/2 = 2$ and $h = 7 \equiv -1 \pmod{8}$ also has order $2$ while satisfying $-1 \in \langle 7 \rangle$: $\{\pm 7^{i} \bmod 8 : i \in \{0, 1\}\} = \{1, 7\}$ omits $3$ and $5$; $7 = 7^{1}$ is a positive power with $7 \equiv 3 \pmod{4}$ yet bit $a_{2} = 1 \neq 0$; and on $(k, h, A) = (3, 7, 3)$ Algorithm 1 outputs $(0, 0)$ with $\lvert (-1)^{0} \cdot 7^{0} \rvert_{8} = 1 \neq 3$.
 - **Machine-checked counterexamples and negated-universal disproofs** (standard Lean axioms):
   - `Papers.arxiv_2211_09163.counterexample_cor2_k3_h7`, `Papers.arxiv_2211_09163.not_cor2_at_three`, `Papers.arxiv_2211_09163.counterexample_cor2_units_k3_h7`, and `Papers.arxiv_2211_09163.not_cor2_units_at_three` (`SignCriterionTest.lean`)
@@ -52,7 +54,7 @@ Three mathematical refinements were identified while formalizing `arXiv:2211.091
 
 ### 2. Identity Residue $\lvert A \rvert_{2^{k}} = 1$ in Lemma 4
 
-- **Source location (`arXiv:2211.09163v1`, `main.tex`)**: Section 4, Lemma 4 (, `main.tex:196`–`206`).
+- **Source location (`arXiv:2211.09163v2`, `main.tex`)**: Section 4, Lemma 4 (, `main.tex:196`–`206`).
 - **Mathematical context**: Because $\mathrm{dlg}_{(h,k)}(x) \in \{0, \ldots, 2^{k-2} - 1\}$ (`main.tex:97`, `138`), setting $a = \mathrm{dlg}_{(h,k)}(A)$ and $b = \mathrm{dlg}_{(h,k)}(\lvert A^{-1} \rvert_{2^{k}})$ gives $a + b \equiv 0 \pmod{2^{k-2}}$ with $a + b \in \{0, 2^{k-2}\}$. For every nontrivial positive power $\lvert A \rvert_{2^{k}} \neq 1$ (including the application inside Lemma 5 at $A = 2^{k-1} + 1$ for $k > 3$, `main.tex:215`–`218`), $a, b \geq 1$ and the integer equality $a + b = 2^{k-2}$ holds. At the identity residue $\lvert A \rvert_{2^{k}} = 1 = \lvert h^{0} \rvert_{2^{k}}$, however, $a = b = 0$ so $a + b = 0 \neq 2^{k-2}$; line 22 of Algorithm 1 (`main.tex:405`) already uses the modular form $e = \lvert 2^{k-2} - b \rvert_{2^{k-2}}$, which handles $A = 1$ uniformly.
 - **Machine-checked counterexample and disproof** (standard Lean axioms): `Papers.arxiv_2211_09163.counterexample_lemma4_at_one` and `Papers.arxiv_2211_09163.not_lemma4_unrestricted` (`DiscreteLogProps.lean`) at $k = 4 > 3$, $h = 5$, $A = 1$.
 - **Sharp formalized statements** (`DiscreteLogProps.lean`):
@@ -61,5 +63,5 @@ Three mathematical refinements were identified while formalizing `arXiv:2211.091
 
 ### 3. Minimal-Exponent `dlg` vs. Canonical Odd-Part Factorization on Even Inputs
 
-- **Source locations (`arXiv:2211.09163v1`, `main.tex`)**: Section 1 (`main.tex:97`, `99`) and Section 2 (`main.tex:130`, `138`, `140`).
+- **Source locations (`arXiv:2211.09163v2`, `main.tex`)**: Section 1 (`main.tex:97`, `99`) and Section 2 (`main.tex:130`, `138`, `140`).
 - **Mathematical context**: When $0 < x < 2^{k}$ has $p = v_{2}(x) \geq 1$ and odd part $u = x / 2^{p}$, multiplying by $2^{p}$ modulo $2^{k}$ reduces the modulus on the odd factor to $2^{k - p}$, so multiple exponents $e \in \{0, \ldots, 2^{k-2} - 1\}$ satisfy $x \equiv (-1)^{s} 2^{p} h^{e} \pmod{2^{k}}$ (`Papers.arxiv_2211_09163.counterexample_isDlgTriple_nonunique_even`). Under the minimal-exponent definition (`main.tex:97`), $\mathrm{dlg}_{(h,k)}(x) = \mathrm{dlg}_{(h,k)}(u) \bmod 2^{\max(0, k - 2 - p)}$ (`Papers.arxiv_2211_09163.dlg_eq_dlg_div_two_pow_mod_of_pos_of_lt`, `Papers.arxiv_2211_09163.counterexample_dlg_eq_dlg_div_two_pow`, `Papers.arxiv_2211_09163.counterexample_dlg_cast_eq_div_dlg_three_even`), whereas factoring out $2^{p}$ and applying `dlgDigitSerial` to the odd part $u$ (`main.tex:99, 140`) yields the unique canonical odd-part triple $(s, p, \mathrm{dlg}_{(h,k)}(u))$ (`Papers.arxiv_2211_09163.exists_even_odd_isDlgTriple_of_pos_of_lt`, `Papers.arxiv_2211_09163.dlgDigitSerial_even_odd_factorization`, `Papers.arxiv_2211_09163.dlg_cast_div_two_pow_eq_div_dlg_three_of_pos_of_lt`, and `Papers.arxiv_2211_09163.dlg_cast_eq_div_dlg_three_mod_of_pos_of_lt`).

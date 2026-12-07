@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,10 +18,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Step-Size Schedule and Lyapunov Parameter Identities (`arXiv:2212.02376v1`)
+# Step-Size Schedule and Lyapunov Parameter Identities (`arXiv:2212.02376v4`)
 
 Algebraic and asymptotic estimates for the decreasing step-size sequence `α_t = (ω + t)^{-1/3}`
-and Lyapunov parameter identities and step-size ceiling bounds for `arXiv:2212.02376v1`, proved
+and Lyapunov parameter identities and step-size ceiling bounds for `arXiv:2212.02376v4`, proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
 * `Sec5_ConvergenceAnalysis.tex:140-162`: Lyapunov parameter definitions and
   step-size ceiling bounds (`cBarY_mul_cBeta`, `cEta_identity`, `cGamma_ge_bound`,
@@ -362,37 +362,37 @@ theorem eight_cBarY_L_y_sq_m_div_le_tenth {g : ι → E → F → ℝ} {pm : Bil
 /-- First component lower bound `32 L_K² ≤ cBarEta`. -/
 theorem cBarEta_ge_32 (pm : BilevelParams) (m K : ℕ) :
     32 * pm.L_K_sq K ≤ pm.cBarEta m K := by
-  rw [BilevelParams.cBarEta_def]
+  rw [BilevelParams.cBarEta_def pm m K]
   exact le_max_left _ _
 
 /-- Second component lower bound `160 L_K² m ≤ cBarEta`. -/
 theorem cBarEta_ge_160 (pm : BilevelParams) (m K : ℕ) :
     160 * pm.L_K_sq K * (m : ℝ) ≤ pm.cBarEta m K := by
-  rw [BilevelParams.cBarEta_def]
+  rw [BilevelParams.cBarEta_def pm m K]
   exact (le_max_left _ _).trans (le_max_right _ _)
 
 /-- Third component lower bound `24 (μ_g + L_g) L_K² cBeta / cBarY ≤ cBarEta`. -/
 theorem cBarEta_ge_24 (pm : BilevelParams) (m K : ℕ) :
     24 * (pm.μ_g + pm.L_g) * pm.L_K_sq K * pm.cBeta m / pm.cBarY m ≤ pm.cBarEta m K := by
-  rw [BilevelParams.cBarEta_def]
+  rw [BilevelParams.cBarEta_def pm m K]
   exact (le_max_right _ _).trans (le_max_right _ _)
 
 /-- First component lower bound `32 L_g² ≤ cBarGamma`. -/
 theorem cBarGamma_ge_32 (pm : BilevelParams) (m : ℕ) :
     32 * pm.L_g ^ 2 ≤ pm.cBarGamma m := by
-  rw [BilevelParams.cBarGamma_def]
+  rw [BilevelParams.cBarGamma_def pm m]
   exact le_max_left _ _
 
 /-- Second component lower bound `160 L_g² m ≤ cBarGamma`. -/
 theorem cBarGamma_ge_160 (pm : BilevelParams) (m : ℕ) :
     160 * pm.L_g ^ 2 * (m : ℝ) ≤ pm.cBarGamma m := by
-  rw [BilevelParams.cBarGamma_def]
+  rw [BilevelParams.cBarGamma_def pm m]
   exact (le_max_left _ _).trans (le_max_right _ _)
 
 /-- Third component lower bound `24 (μ_g + L_g) L_g² cBeta / cBarY ≤ cBarGamma`. -/
 theorem cBarGamma_ge_24 (pm : BilevelParams) (m : ℕ) :
     24 * (pm.μ_g + pm.L_g) * pm.L_g ^ 2 * pm.cBeta m / pm.cBarY m ≤ pm.cBarGamma m := by
-  rw [BilevelParams.cBarGamma_def]
+  rw [BilevelParams.cBarGamma_def pm m]
   exact (le_max_right _ _).trans (le_max_right _ _)
 
 /-- Upper bound `48 cBarU L_K² ≤ 1`. -/
@@ -449,58 +449,58 @@ theorem cGamma_ge_bound {f : ι → E → F → ℝ} {g : ι → E → F → ℝ
 /-- Projection onto the 1st ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b1 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ Real.sqrt ((m : ℝ) / (2 * pm.L_l ^ 2)) := by
-  rw [BilevelParams.alphaMax_def]; exact min_le_left _ _
+  rw [BilevelParams.alphaMax_def pm m K lam]; exact min_le_left _ _
 
 /-- Projection onto the 2nd ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b2 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ pm.cBarU m K * (1 - lam) ^ 3 / 40 := by
-  rw [BilevelParams.alphaMax_def]; exact min_le_of_right_le (min_le_left _ _)
+  rw [BilevelParams.alphaMax_def pm m K lam]; exact min_le_of_right_le (min_le_left _ _)
 
 /-- Projection onto the 3rd ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b3 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤
       pm.cBarU m K * (1 - lam) * pm.L_mu_g * pm.cBeta m / (40 * pm.L_y ^ 2 * pm.cBarY m) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_left _ _))
 
 /-- Projection onto the 4th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b4 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ pm.cBarU m K * (1 - lam) * pm.cBarEta m K / (80 * pm.L_K_sq K) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_left _ _)))
 
 /-- Projection onto the 5th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b5 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ pm.cBarU m K * (1 - lam) * pm.cBarGamma m / (80 * pm.L_g ^ 2) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_left _ _))))
 
 /-- Projection onto the 6th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b6 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ 1 / (5 * pm.L_l) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_left _ _)))))
 
 /-- Projection onto the 7th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b7 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ 1 / (3 * pm.L_f) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_of_right_le (min_le_left _ _))))))
 
 /-- Projection onto the 8th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b8 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ Real.sqrt ((1 - lam) ^ 2 / (120 * pm.L_K_sq K)) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_left _ _)))))))
 
 /-- Projection onto the 9th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b9 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ (1 - lam) / (240 * pm.cBarU m K * pm.L_K_sq K * (m : ℝ)) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
       (min_le_left _ _))))))))
@@ -510,7 +510,7 @@ theorem alphaMax_le_b10 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤
       pm.cBarY m * (1 - lam) / (36 * (pm.μ_g + pm.L_g) * pm.cBarU m K * pm.L_K_sq K *
         pm.cBeta m) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
       (min_le_of_right_le (min_le_left _ _)))))))))
@@ -518,7 +518,7 @@ theorem alphaMax_le_b10 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
 /-- Projection onto the 11th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b11 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ (1 - lam) / 2 := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
       (min_le_of_right_le (min_le_of_right_le (min_le_left _ _))))))))))
@@ -526,7 +526,7 @@ theorem alphaMax_le_b11 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
 /-- Projection onto the 12th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b12 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ 1 / Real.sqrt (pm.cEta m K) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
       (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_left _ _)))))))))))
@@ -534,7 +534,7 @@ theorem alphaMax_le_b12 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
 /-- Projection onto the 13th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b13 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ 1 / Real.sqrt (pm.cGamma m K) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
       (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
@@ -543,7 +543,7 @@ theorem alphaMax_le_b13 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
 /-- Projection onto the 14th ceiling component of `alphaMax`. -/
 theorem alphaMax_le_b14 (pm : BilevelParams) (m K : ℕ) (lam : ℝ) :
     pm.alphaMax m K lam ≤ 1 / (pm.cBeta m * (pm.μ_g + pm.L_g)) := by
-  rw [BilevelParams.alphaMax_def]
+  rw [BilevelParams.alphaMax_def pm m K lam]
   exact min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
     (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le
       (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le (min_le_of_right_le

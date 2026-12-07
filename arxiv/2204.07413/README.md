@@ -1,5 +1,7 @@
 # Super Resolution for Turbulent Flows in 2D: Stabilized Physics Informed Neural Networks (`arXiv:2204.07413v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - **Conditional operator-level convergence estimates**: Because `arXiv:2204.07413v1` cites continuous-time Luenberger observer convergence results from the literature (Zhuk et al. 2021; Foias, Mondaini, and Titi 2016) in prose without stating or proving a standalone PDE regularity theorem, continuous-time observer synchronization (`norm_sq_le_of_spatialAvg_luenberger_nudging`, `tendsto_zero_of_spatialAvg_luenberger_nudging`, `norm_sq_le_of_spatialAvg_luenberger_nudging_noisy`) and discrete SPINN feedback contraction (`norm_luenbergerSpinnRollout_error_le`, `norm_luenbergerSpinnRollout_error_le_of_observability`) are formalized conditionally at the operator level under explicit Azouani–Olson–Titi Type-I interpolant / $L^2(\Omega)$ energy-dissipation and Hilbert-space Lipschitz / damped-coercivity hypotheses, respectively, rather than deriving global 2D Navier–Stokes Sobolev regularity estimates internally.

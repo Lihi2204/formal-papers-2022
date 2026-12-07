@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakub Bielawski, Thiparat Chotibut,
    Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras, "Unpredictable dynamics in
-   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v1),
+   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v2),
    https://arxiv.org/abs/2201.10992. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 # Experience-Weighted Attraction Congestion Game Model and Discounted MWU Derivation
 
 This module formalizes Section 3.1--3.3 and Section 3.5 of Bielawski, Chotibut, Falniowski,
-Misiurewicz, and Piliouras (`arXiv:2201.10992v1`):
+Misiurewicz, and Piliouras (`arXiv:2201.10992v2`):
 
 1. **Two-strategy linear congestion game and convex potential**: linear resource costs
    $c_1(x) = \alpha N x$ and $c_2(1 - x) = \beta N (1 - x)$, Nash equilibria and the unique
@@ -65,7 +65,7 @@ Misiurewicz, and Piliouras (`arXiv:2201.10992v1`):
 
 ## Source correspondence
 
-- `sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`):
+- `sigma-jet-arxiv.tex` (`arXiv:2201.10992v2`):
   - Figure 2 caption (`sigma-jet-arxiv.tex:228-231`): `ewaPotential`,
     `ewaPotential_sub_min`, `deriv_ewaPotential`, `isMinOn_ewaPotential`,
     `ewaPotential_eq_load_potential`.

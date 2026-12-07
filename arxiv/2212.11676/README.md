@@ -1,5 +1,7 @@
 # Weighted Projections of Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Cian O'Brien, *Weighted projections of alternating sign matrices: Latin-like squares and the ASM polytope* (`arXiv:2212.11676v2`, published in *The Electronic Journal of Combinatorics*, DOI `10.37236/11741`, 2024).
 
 ## Formalization Notes

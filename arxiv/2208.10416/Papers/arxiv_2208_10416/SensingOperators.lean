@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -24,16 +24,19 @@ import TauCeti.Analysis.SpecialFunctions.Exp.LatticeSum
 Operator-norm and minimum-singular-value bounds independent of grid size $|\boldsymbol{\Omega}|$
 for the three canonical imaging operators in Section 2.2 (`Example 2.1`, lines 759–777) of
 Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang,
-*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416`), proved under
+*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416v1`), proved under
 standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2208_10416.matMinSingularValue_of_transpose_mul_self`,
+* `Papers.arxiv_2208_10416.matMaxSingularValue`,
+  `Papers.arxiv_2208_10416.matMinSingularValue_of_transpose_mul_self`,
+  `Papers.arxiv_2208_10416.matMaxSingularValue_of_transpose_mul_self`,
   `Papers.arxiv_2208_10416.matLinfOpNorm_one`,
   `Papers.arxiv_2208_10416.matMinSingularValue_one`,
-  `Papers.arxiv_2208_10416.assumptionA1_identity`: singular value of orthogonal matrices and
-  verification of `AssumptionA1` for the identity inpainting operator (`Example 2.1(1)`).
+  `Papers.arxiv_2208_10416.matMaxSingularValue_one`,
+  `Papers.arxiv_2208_10416.assumptionA1_identity`: extreme singular values of orthogonal matrices
+  and verification of `AssumptionA1` for the identity inpainting operator (`Example 2.1(1)`).
 * `Papers.arxiv_2208_10416.gaussianKernel2D`, `Papers.arxiv_2208_10416.gaussianBlurMatrix`,
   `Papers.arxiv_2208_10416.exists_gaussianBlur_normConst`,
   `Papers.arxiv_2208_10416.matLinfOpNorm_gaussianBlurMatrix`,
@@ -44,15 +47,16 @@ standard Lean axioms.
   `Papers.arxiv_2208_10416.cmfBank2D`, `Papers.arxiv_2208_10416.cmfWaveletMatrix`,
   `Papers.arxiv_2208_10416.matLinfOpNorm_cmfWaveletMatrix_le`,
   `Papers.arxiv_2208_10416.matLinfOpNorm_cmfWaveletMatrix_eq_of_injOn`,
+  `Papers.arxiv_2208_10416.cmfWaveletMatrix_singularValues`,
   `Papers.arxiv_2208_10416.assumptionA1_cmfWavelet`,
   `Papers.arxiv_2208_10416.haarFilter1D`,
   `Papers.arxiv_2208_10416.assumptionA1_haarWavelet_grid2`: 2D conjugate mirror filter wavelet
-  transform matrix, $\ell_\infty$ operator norm bounds, `AssumptionA1` verification, and concrete
-  Haar wavelet witness (`Example 2.1(3)`).
+  transform matrix, extreme singular value identities, $\ell_\infty$ operator norm bounds,
+  `AssumptionA1` verification, and concrete Haar wavelet witness (`Example 2.1(3)`).
 
 ## Source correspondence
 
-* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416`):
+* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416v1`):
   - `Example 2.1` (1)–(3) (Section 2.2, lines 759–777).
 
 ## Formalization Notes
@@ -72,6 +76,24 @@ open scoped Matrix NNReal
 namespace Papers.arxiv_2208_10416
 
 /-! ### 1. Orthogonal Matrices and Identity Inpainting (`Example 2.1(1)`) -/
+
+/-- Maximum singular value $\sigma_{\max}(\mathbf{A}) = \sigma_0(\mathbf{A})$ of a matrix on
+`Grid N`. -/
+noncomputable def matMaxSingularValue {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) : ℝ :=
+  (A.toEuclideanLin).singularValues 0
+
+theorem matMaxSingularValue_def {N : ℕ} (A : Matrix (Grid N) (Grid N) ℝ) :
+    matMaxSingularValue A = (A.toEuclideanLin).singularValues 0 := by rfl
+
+private lemma gridL2Norm_mulVec_eq_of_transpose_mul_self {N : ℕ} {A : Matrix (Grid N) (Grid N) ℝ}
+    (hA : Aᵀ * A = 1) (u : Grid N → ℝ) : gridL2Norm (A *ᵥ u) = gridL2Norm u := by
+  have hsq : gridL2NormSq (A *ᵥ u) = gridL2NormSq u := by
+    calc gridL2NormSq (A *ᵥ u) = (A *ᵥ u) ⬝ᵥ (A *ᵥ u) := by
+            rw [gridL2NormSq_def]; simp [dotProduct, sq]
+      _ = (u ᵥ* (Aᵀ * A)) ⬝ᵥ u := by
+            rw [Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul]
+      _ = gridL2NormSq u := by rw [hA, Matrix.vecMul_one, gridL2NormSq_def]; simp [dotProduct, sq]
+  rw [gridL2Norm_def, gridL2Norm_def, hsq]
 
 private lemma le_matMinSingularValue_of_le_mulVec {N : ℕ} (hN : 1 ≤ N)
     {A : Matrix (Grid N) (Grid N) ℝ} {c : ℝ}
@@ -100,14 +122,8 @@ private lemma le_matMinSingularValue_of_le_mulVec {N : ℕ} (hN : 1 ≤ N)
 minimum singular value $\sigma_{\min}(\mathbf{A}) = 1$. -/
 theorem matMinSingularValue_of_transpose_mul_self {N : ℕ} (hN : 1 ≤ N)
     {A : Matrix (Grid N) (Grid N) ℝ} (hA : Aᵀ * A = 1) : matMinSingularValue A = 1 := by
-  have hiso : ∀ u : Grid N → ℝ, gridL2Norm (A *ᵥ u) = gridL2Norm u := fun u ↦ by
-    have hsq : gridL2NormSq (A *ᵥ u) = gridL2NormSq u := by
-      calc gridL2NormSq (A *ᵥ u) = (A *ᵥ u) ⬝ᵥ (A *ᵥ u) := by
-              rw [gridL2NormSq_def]; simp [dotProduct, sq]
-        _ = (u ᵥ* (Aᵀ * A)) ⬝ᵥ u := by
-              rw [Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul]
-        _ = gridL2NormSq u := by rw [hA, Matrix.vecMul_one, gridL2NormSq_def]; simp [dotProduct, sq]
-    rw [gridL2Norm_def, gridL2Norm_def, hsq]
+  have hiso : ∀ u : Grid N → ℝ, gridL2Norm (A *ᵥ u) = gridL2Norm u :=
+    gridL2Norm_mulVec_eq_of_transpose_mul_self hA
   refine le_antisymm ?_ (le_matMinSingularValue_of_le_mulVec hN fun u ↦ by rw [hiso u, one_mul])
   let k₀ : Grid N := (⟨0, by omega⟩, ⟨0, by omega⟩); let u₀ : Grid N → ℝ := Pi.single k₀ 1
   have hu₀ : gridL2NormSq u₀ = 1 := by
@@ -116,6 +132,28 @@ theorem matMinSingularValue_of_transpose_mul_self {N : ℕ} (hN : 1 ≤ N)
   have h := sq_matMinSingularValue_mul_gridL2NormSq_le A u₀
   have hAu₀ : gridL2NormSq (A *ᵥ u₀) = 1 := by rw [← gridL2Norm_sq, hiso u₀, gridL2Norm_sq, hu₀]
   rw [hu₀, hAu₀, mul_one] at h; nlinarith [matMinSingularValue_nonneg A]
+
+/-- Every orthogonal matrix $\mathbf{A}^T\mathbf{A} = \mathbf{I}$ on `Grid N` ($N \ge 1$) has
+maximum singular value $\sigma_{\max}(\mathbf{A}) = 1$. -/
+theorem matMaxSingularValue_of_transpose_mul_self {N : ℕ} (hN : 1 ≤ N)
+    {A : Matrix (Grid N) (Grid N) ℝ} (hA : Aᵀ * A = 1) : matMaxSingularValue A = 1 := by
+  let T : EuclideanSpace ℝ (Grid N) →ₗ[ℝ] EuclideanSpace ℝ (Grid N) :=
+    (A.toEuclideanLin : EuclideanSpace ℝ (Grid N) →ₗ[ℝ] EuclideanSpace ℝ (Grid N))
+  have hcard : 1 ≤ Fintype.card (Grid N) := by rw [card_grid]; nlinarith
+  have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Grid N)) = Fintype.card (Grid N) :=
+    finrank_euclideanSpace
+  let idx : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Grid N))) := ⟨0, by omega⟩
+  let v : EuclideanSpace ℝ (Grid N) := T.rightSingularBasis idx
+  have hv_norm : gridL2Norm v.ofLp = 1 := by
+    rw [gridL2Norm_def, show gridL2NormSq v.ofLp = ‖v‖ ^ 2 by
+      simp [EuclideanSpace.norm_sq_eq, gridL2NormSq_def],
+      T.rightSingularBasis.orthonormal.1 idx, one_pow, Real.sqrt_one]
+  have hAv_norm : gridL2Norm (A *ᵥ v.ofLp) = matMaxSingularValue A := by
+    rw [gridL2Norm_def, show gridL2NormSq (A *ᵥ v.ofLp) = ‖T v‖ ^ 2 by
+      simp [T, EuclideanSpace.norm_sq_eq, Matrix.toLpLin_apply, gridL2NormSq_def],
+      Real.sqrt_sq (norm_nonneg _), LinearMap.norm_apply_rightSingularBasis]
+    rfl
+  rw [← hAv_norm, gridL2Norm_mulVec_eq_of_transpose_mul_self hA, hv_norm]
 
 /-- The identity matrix on `Grid N` ($N \ge 1$) has $\ell_\infty$ operator norm $1$. -/
 @[simp, grind =]
@@ -134,6 +172,12 @@ theorem matLinfOpNorm_one {N : ℕ} (hN : 1 ≤ N) :
 theorem matMinSingularValue_one {N : ℕ} (hN : 1 ≤ N) :
     matMinSingularValue (1 : Matrix (Grid N) (Grid N) ℝ) = 1 :=
   matMinSingularValue_of_transpose_mul_self hN (by simp)
+
+/-- The identity matrix on `Grid N` ($N \ge 1$) has maximum singular value $1$. -/
+@[simp, grind =]
+theorem matMaxSingularValue_one {N : ℕ} (hN : 1 ≤ N) :
+    matMaxSingularValue (1 : Matrix (Grid N) (Grid N) ℝ) = 1 :=
+  matMaxSingularValue_of_transpose_mul_self hN (by simp)
 
 /-- Standing coercivity and $\ell_\infty$-norm bounds hold for the identity inpainting operator
 $\mathbf{A} = \mathbf{I}$ with $\sigma_{\min} = C_\infty = 1$. -/
@@ -697,6 +741,15 @@ theorem matLinfOpNorm_cmfWaveletMatrix_eq_of_injOn {N : ℕ} (hN : 1 ≤ N) (h :
   have hle := NNReal.coe_le_coe.mpr <|
     Finset.le_sup (f := fun i ↦ ∑ n : Grid N, ‖cmfWaveletMatrix N h i n‖₊) (Finset.mem_univ i₀)
   push_cast at hle; exact hle
+
+/-- Every orthogonal 2D conjugate mirror filter wavelet transform matrix on `Grid N` ($N \ge 1$)
+has $\sigma_{\min}(\mathbf{A}) = 1$ and $\sigma_{\max}(\mathbf{A}) = 1$ (`Example 2.1(3)`). -/
+theorem cmfWaveletMatrix_singularValues {N : ℕ} (hN : 1 ≤ N) (h : Filter1D)
+    (horth : (cmfWaveletMatrix N h)ᵀ * cmfWaveletMatrix N h = 1) :
+    matMinSingularValue (cmfWaveletMatrix N h) = 1 ∧
+      matMaxSingularValue (cmfWaveletMatrix N h) = 1 :=
+  ⟨matMinSingularValue_of_transpose_mul_self hN horth,
+   matMaxSingularValue_of_transpose_mul_self hN horth⟩
 
 /-- Standing coercivity and $\ell_\infty$-norm bounds hold for any orthogonal 2D conjugate mirror
 filter wavelet transform matrix on `Grid N` ($N \ge 1$). -/

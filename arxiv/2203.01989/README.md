@@ -1,6 +1,8 @@
 # Lean 4 Formalization of `arXiv:2203.01989`
 
-This directory contains the Lean 4 formalization of Xh. Z. Krasniqi, P. Kórus, and B. Szal, *Approximation by double second type delayed arithmetic mean of periodic functions in $H_{p}^{(\omega, \omega)}$ space* (`arXiv:2203.01989`, `main.tex`). All definitions, sound theorems, isotropic/unweighted repairs, and counterexamples live in `namespace Papers.arxiv_2203_01989` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms or megatheorems. **Refutation notice**: three key claims in the source preprint—anisotropic Corollary 4.1 (`main.tex:1859–1872`), anisotropic Corollary 4.2 (`main.tex:1876–1889`), and weighted Theorem 5.1 (`main.tex:1938–1951`) for positive weights $\beta_1, \beta_2 > 0$—are false as stated under their standing hypotheses and are formally refuted alongside proved isotropic and unweighted repairs (see [`## Refuted Key Results`](#refuted-key-results) and [Formalization Notes](#formalization-notes), which also documents the `main.tex:1895` outer-exponent typo).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains the Lean 4 formalization of Xh. Z. Krasniqi, P. Kórus, and B. Szal, *Approximation by double second type delayed arithmetic mean of periodic functions in $H_{p}^{(\omega, \omega)}$ space* (`arXiv:2203.01989`, `main.tex`). All definitions, sound theorems, isotropic/unweighted repairs, and counterexamples live in `namespace Papers.arxiv_2203_01989` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms or megatheorems. **Refutation notice**: three key claims in the source preprint—anisotropic Corollary 4.1 (`main.tex:1859–1872`), anisotropic Corollary 4.2 (`main.tex:1876–1889`), and weighted Theorem 5.1 (`main.tex:1938–1951`) for positive weights $\beta_1, \beta_2 > 0$—are false as stated under their standing hypotheses and are formally refuted alongside proved isotropic and unweighted repairs (see [Formalization Notes](#formalization-notes), which also documents the `main.tex:1895` outer-exponent typo).
 
 ## Source & Attribution
 
@@ -20,16 +22,6 @@ The formalization covers all definitions, algebraic/integral kernel identities, 
 - **Sections 3–4 (Auxiliary results & Theorem 4.1)**: Generalized Minkowski inequality on $\mathbb{T}^2$ (Lemma 3.1), second-order difference and shifted-difference bounds (Lemma 3.2 (i)–(iv)), the full $J_1$–$J_4$ and $36$-rectangle decomposition, and Theorem 4.1 proved unconditionally in sharp explicit-constant and asymptotic forms (`holderModulusNorm_approxErr_le`, `the01`, with non-vacuity `the01_nonvacuous`).
 - **Corollaries 4.1 & 4.2 (Refuted & Repaired, Section 4)**: The stated anisotropic Corollaries 4.1 and 4.2 ($0 \le \beta < \alpha \le 1$) are false as stated and are formally refuted (`not_corollary1`, `not_corollary2`, `not_corollary2_literal`, `not_corollary2_iso`); their sharp isotropic versions ($0 < \gamma \le \alpha \le 1$) are proved (`corollary1_repaired`, `corollary2_repaired`).
 - **Section 5 (Weighted Theorem 5.1, Refuted for $\beta_1, \beta_2 > 0$, Proved for $\beta_1 = \beta_2 = 0$)**: The weighted generalization Theorem 5.1 is proved unconditionally when $\beta_1 = \beta_2 = 0$ uniformly over all positive even $r, q \in \{2, 4, 6, \dots\}$ (`the05_unweighted_uniform`, `the05_unweighted`, and `remark_the05_eq_the01`), and is formally refuted for positive weights $\beta_1, \beta_2 > 0$ (`weightedLpNorm2D_not_shift_invariant`, `not_the05_weighted_pos`, `not_the05_weighted`).
-
-## Refuted Key Results
-
-Three key claims in `arXiv:2203.01989` are false as stated under their full standing hypotheses (plus one outer-exponent typo at `main.tex:1895`, refuted in `Papers.arxiv_2203_01989.weightedLpNorm_literal_not_homogeneous` and repaired in `Papers.arxiv_2203_01989.weightedLpNorm2D`); see [Formalization Notes](#formalization-notes) for full details:
-
-1. **Corollary 4.1** (`main.tex:1859–1872`, `arXiv:2203.01989`): Refuted in `Papers.arxiv_2203_01989.exists_counterexample_corollary1` and `Papers.arxiv_2203_01989.not_corollary1` (joint non-vacuity: `Papers.arxiv_2203_01989.corollary_counterexamples_nonvacuous`); isotropic repair proved in `Papers.arxiv_2203_01989.corollary1_repaired`.
-2. **Corollary 4.2** (`main.tex:1876–1889`, `arXiv:2203.01989`): Refuted in `Papers.arxiv_2203_01989.exists_counterexample_corollary2`, `Papers.arxiv_2203_01989.not_corollary2`, `Papers.arxiv_2203_01989.not_corollary2_literal`, and `Papers.arxiv_2203_01989.not_corollary2_iso` (joint non-vacuity: `Papers.arxiv_2203_01989.corollary_counterexamples_nonvacuous`); isotropic repair proved in `Papers.arxiv_2203_01989.corollary2_repaired`.
-3. **Weighted Theorem 5.1** (`main.tex:1938–1951`, `arXiv:2203.01989`): Refuted for $\beta_1, \beta_2 > 0$ (and $\beta_1, \beta_2 \ge 0$) in `Papers.arxiv_2203_01989.weightedLpNorm2D_not_shift_invariant`, `Papers.arxiv_2203_01989.the05_counterexample_witness`, `Papers.arxiv_2203_01989.not_the05_weighted_pos`, and `Papers.arxiv_2203_01989.not_the05_weighted` (joint non-vacuity: `Papers.arxiv_2203_01989.the05_counterexample_nonvacuous`); unweighted case ($\beta_1 = \beta_2 = 0$) and Remark 5.1 proved in `Papers.arxiv_2203_01989.the05_unweighted_uniform`, `Papers.arxiv_2203_01989.the05_unweighted`, and `Papers.arxiv_2203_01989.remark_the05_eq_the01`.
-
-Downstream results not formalized (depend on refuted Corollary 4.1, Corollary 4.2, or weighted Theorem 5.1): None — no further theorems in `arXiv:2203.01989` depend on the refuted anisotropic Corollaries 4.1–4.2 or weighted Theorem 5.1 with positive weights, and Remark 5.1 (`main.tex:1957–1959`) specializes Theorem 5.1 to $\beta_1 = \beta_2 = 0, r = q = 2$, which is proved unconditionally in `Papers.arxiv_2203_01989.remark_the05_eq_the01`.
 
 ## Module Map
 
@@ -56,6 +48,8 @@ Downstream results not formalized (depend on refuted Corollary 4.1, Corollary 4.
 Source: Xh. Z. Krasniqi, P. Kórus, B. Szal, *Approximation by double second type delayed arithmetic mean of periodic functions in $H_{p}^{(\omega, \omega)}$ space*, `arXiv:2203.01989` (`main.tex`).
 
 All refutation and non-vacuity theorems below are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2203_01989`.
+
+No further theorems in `arXiv:2203.01989` depend on the anisotropic Corollaries 4.1–4.2 or weighted Theorem 5.1 with positive weights, and Remark 5.1 (`main.tex:1957–1959`) specializes Theorem 5.1 to $\beta_1 = \beta_2 = 0, r = q = 2$, which is proved unconditionally in `Papers.arxiv_2203_01989.remark_the05_eq_the01`.
 
 ### 1. Weighted $L^p$ Norm Outer-Exponent Typo (`main.tex:1895`)
 

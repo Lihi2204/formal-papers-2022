@@ -1,21 +1,23 @@
-# Formalization of `arXiv:2208.05765v1` (*On Complex Intuitionistic Fuzzy Lie Sub-superalgebras*)
+# Formalization of `arXiv:2208.05765v2` (*On Complex Intuitionistic Fuzzy Lie Sub-superalgebras*)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete, `sorry`-free Lean 4 formalization of Ameer Jaber, *On Complex Intuitionistic Fuzzy Lie
-Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`), proved under standard Lean axioms
+Sub-superalgebras* (`arXiv:2208.05765v2`, `main.tex`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
 
 ## Formalization Notes
 
 The notes below record statement discrepancies and formalization conventions encountered while
 formalizing Ameer Jaber, *On Complex Intuitionistic Fuzzy Lie Sub-superalgebras*
-(`arXiv:2208.05765v1`, `main.tex`), together with the repaired Lean 4 formulations and
+(`arXiv:2208.05765v2`, `main.tex`), together with the repaired Lean 4 formulations and
 compiling counterexamples.
 
 ### Statement Clarifications and Repairs
 
 #### 1. Omitted Linearity Hypothesis in Lemmas 2.9 and 2.10 (`main.tex:160, 162`)
 
-- **Source statement (`arXiv:2208.05765v1`, `main.tex:160, 162`, cited as Lemmas 2.3 and 2.4 in
+- **Source statement (`arXiv:2208.05765v2`, `main.tex:160, 162`, cited as Lemmas 2.3 and 2.4 in
   `main.tex:529, 600`)**: Lemmas 2.9 and 2.10 state *"Let `A` and `B` be two complex intuitionistic
   fuzzy vector subspaces of `V` and `V'`, respectively, and let `f : V → V'` be any map. Then
   `f⁻¹(B)` is a complex intuitionistic fuzzy vector subspace of `V`"* and *"Then `f(A)` is a
@@ -35,7 +37,7 @@ compiling counterexamples.
 
 #### 2. Omitted Cross-Bracket Closure Hypothesis in Theorem 3.11(2) (`main.tex:362, 424–436`)
 
-- **Source statement (`arXiv:2208.05765v1`, `main.tex:362`)**: Theorem 3.11(2) asserts without
+- **Source statement (`arXiv:2208.05765v2`, `main.tex:362`)**: Theorem 3.11(2) asserts without
   additional hypotheses that if `A` and `B` are complex intuitionistic fuzzy Lie sub-superalgebras
   of a Lie superalgebra `L`, then `A + B` is a complex intuitionistic fuzzy Lie sub-superalgebra
   of `L`.
@@ -83,15 +85,15 @@ compiling counterexamples.
 - **Title**: *On Complex Intuitionistic Fuzzy Lie Sub-superalgebras*
 - **Author(s)**: Ameer Jaber
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2208.05765 (`arXiv:2208.05765v1`); arXiv math.GM (2022)
+- **Source**: https://arxiv.org/abs/2208.05765 (`arXiv:2208.05765v2`); arXiv math.GM (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Architecture & Module Map
 
-All declarations live inside `namespace Papers.arxiv_2208_05765` and are re-exported by
-[`Papers/arxiv_2208_05765.lean`](Papers/arxiv_2208_05765/):
+All declarations live inside `namespace Papers.arxiv_2208_05765` across the modules in
+[`Papers/arxiv_2208_05765/`](Papers/arxiv_2208_05765/):
 
 - [`ComplexFuzzySets.lean`](Papers/arxiv_2208_05765/ComplexFuzzySets.lean) (Section 2):
   - `ComplexFuzzyGrade`: polar complex fuzzy truth grades `(r, ω) ∈ [0, 1] × [0, 1]` representing
@@ -103,11 +105,12 @@ All declarations live inside `namespace Papers.arxiv_2208_05765` and are re-expo
     lattice structure (`⊓`, `⊔`, `⊥`, `⊤`), complements `memCompl` (`A^c`) and `nonMemCompl` (`A^L`),
     and homogeneous CIF sets (`IsHomogeneousCIF`, `IsHomogeneousWith`, `isHomogeneousWith_self_iff`).
   - `IsCIFVectorSubspace`, `CIFSet.add`, `IsCIFDirectSum`, `CIFSet.smul`, `CIFSet.comap`,
-    `CIFSet.map`: CIF vector subspaces and closure under sum (`IsCIFVectorSubspace.add`), scalar
-    multiplication (`IsCIFVectorSubspace.smul`, Lemma 2.8), linear preimage (`IsCIFVectorSubspace.comap`,
-    Lemma 2.9), linear image (`IsCIFVectorSubspace.map`, Lemma 2.10), and intersection
-    (`IsCIFVectorSubspace.inf`), together with the counterexample
-    `not_forall_isCIFVectorSubspace_comap_and_map` for nonlinear maps.
+    `CIFSet.map`: CIF vector subspaces, complex intuitionistic sum and direct sum
+    (`(A ⊓ B)(0) = (1, 0)` and `(A ⊓ B)(x) = (0, 1)` for `x ≠ 0`), closure under sum
+    (`IsCIFVectorSubspace.add`), scalar multiplication (`IsCIFVectorSubspace.smul`, Lemma 2.8),
+    linear preimage (`IsCIFVectorSubspace.comap`, Lemma 2.9), linear image
+    (`IsCIFVectorSubspace.map`, Lemma 2.10), and intersection (`IsCIFVectorSubspace.inf`), together
+    with the counterexample `not_forall_isCIFVectorSubspace_comap_and_map` for nonlinear maps.
 - [`GradedCIFSubalgebras.lean`](Papers/arxiv_2208_05765/GradedCIFSubalgebras.lean) (Section 3.1):
   - `cifExtendEven`, `cifExtendOdd`, `isCIFVectorSubspace_cifExtendEven`,
     `isCIFVectorSubspace_cifExtendOdd`, `isCIFDirectSum_cifExtend`, `cifExtend_add_mem_apply`,
@@ -152,6 +155,6 @@ All declarations live inside `namespace Papers.arxiv_2208_05765` and are re-expo
 
 Every compiled definition, remark, lemma, proposition, theorem, and example in
 `main.tex` is formalized. Two minor statement discrepancies in
-`arXiv:2208.05765v1` (omitted linearity on `f` in Lemmas 2.9–2.10 and omitted cross-bracket closure
+`arXiv:2208.05765v2` (omitted linearity on `f` in Lemmas 2.9–2.10 and omitted cross-bracket closure
 for `A + B` in Theorem 3.11(2)) are documented in `## Formalization Notes` alongside compiling
 counterexamples.

@@ -27,7 +27,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 In Lean with standard axioms, this module formalizes Section 1 ("Introduction and preliminaries") of
 Yunru Bai, Nicușor Costea, and Shengda Zeng, *Existence results for
 variational-quasi-hemivariational inequality systems with nonlinear couplings*
-(`arXiv:2207.07076v2`, `ERVHIS.tex`, lines 153–436).
+(`arXiv:2207.07076v3`, `ERVHIS.tex`, lines 153–436).
 
 ## Main declarations
 * `Papers.arxiv_2207_07076.IsCoupledVHVISolution`,
@@ -90,7 +90,7 @@ variational-quasi-hemivariational inequality systems with nonlinear couplings*
   `Papers.arxiv_2207_07076.not_mosco_alternative_unrestricted_global`.
 
 ## Source correspondence
-`ERVHIS.tex` (`arXiv:2207.07076v2`, Section 1, lines 153–436):
+`ERVHIS.tex` (`arXiv:2207.07076v3`, Section 1, lines 153–436):
 * `\label{eqn1}` (156–166), `\label{eqn3}` (185–194):
   `Papers.arxiv_2207_07076.IsCoupledVHVISolution`,
   `Papers.arxiv_2207_07076.isCoupledVHVISolution_iff_toReal`,
@@ -124,7 +124,7 @@ variational-quasi-hemivariational inequality systems with nonlinear couplings*
   `Papers.arxiv_2207_07076.not_mosco_alternative_unrestricted_global`.
 
 ## Formalization Notes
-1. **Theorem 1.1 (`\label{Mosco}`, `ERVHIS.tex` lines 414–435, `arXiv:2207.07076v2`)**:
+1. **Theorem 1.1 (`\label{Mosco}`, `ERVHIS.tex` lines 414–435, `arXiv:2207.07076v3`)**:
    In the printed statement of Mosco's equilibrium alternative, the first branch quantifies over all
    $y \in E$ ($g(x_0, y) + \varphi(y) - \varphi(x_0) \ge a$ for all $y \in E$) under only
    $D(\varphi) \cap \mathcal{K} \neq \emptyset$ rather than $D(\varphi) \subseteq \mathcal{K}$

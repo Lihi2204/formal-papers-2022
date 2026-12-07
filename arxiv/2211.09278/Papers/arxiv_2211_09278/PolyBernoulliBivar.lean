@@ -21,7 +21,7 @@ public import Papers.arxiv_2211_09278.GenStirling
 This module formalizes univariate, bi-variate, $3$-variable, and $n$-variable poly-Bernoulli
 polynomials over arbitrary commutative $\mathbb{Q}$-algebras $R$, following Section 2 and the
 multivariate polynomial definitions in Section 4 of Claudio Pita-Ruiz,
-*On bi-variate poly-Bernoulli polynomials* (`arXiv:2211.09278v1`).
+*On bi-variate poly-Bernoulli polynomials* (`arXiv:2211.09278v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ multivariate polynomial definitions in Section 4 of Claudio Pita-Ruiz,
 
 ## Source correspondence
 
-Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v1`):
+Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v2`):
 
 - Section 1, `\eqref{A}`: `polyBernoulliUni_eq_sum_binom_pow`.
 - Section 2, `\eqref{2.01}`–`\eqref{2.02}`: `polyBernoulliNum_one_left`,

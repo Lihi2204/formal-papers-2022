@@ -15,7 +15,7 @@ public import Papers.arxiv_2201_11505.Growing
 # Counterexamples to Discrepancies in the Source Text
 
 Compiling Lean 4 counterexamples documenting two compiled-source discrepancies in Maria Chudnovsky
-and Paul Seymour, *Proof of a conjecture of Plummer and Zha* (`arXiv:2201.11505v1`), corresponding
+and Paul Seymour, *Proof of a conjecture of Plummer and Zha* (`arXiv:2201.11505v2`), corresponding
 to `README.md#formalization-notes`:
 
 1. **Theorem 2.1 (`main.tex`, lines 231 & 234)**: the first two bullets print $v \in V(G) \setminus

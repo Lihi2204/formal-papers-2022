@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2204.09474"
     source_category: "arxiv"
     arxiv: "2204.09474"
+    arxiv_version: "v2"
     submitted_date: "2023-01-01"
     doi: "10.1016/j.jalgebra.2022.10.002"
     venue: "Journal of Algebra (Rank #77)"

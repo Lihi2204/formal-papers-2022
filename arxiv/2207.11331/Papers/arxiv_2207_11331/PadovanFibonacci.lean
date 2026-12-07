@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pagdame Tiebekabe, Serge Adonsou, "On
    Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci",
-   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v1, DOI:
+   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v2, DOI:
    https://doi.org/10.26637/mjm1003/003. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 This module formalizes the recurrence definitions, Cardano root formulas, Binet representations,
 minimal-polynomial identities, numerical enclosures, and exponential growth bounds for the Padovan
 and Fibonacci sequences under standard Lean axioms, establishing the auxiliary results for
-`arXiv:2207.11331v1`.
+`arXiv:2207.11331v2`.
 
 ## Main declarations
 
@@ -59,21 +59,21 @@ and Fibonacci sequences under standard Lean axioms, establishing the auxiliary r
 
 ## Source correspondence
 
-* Section 1 (`ppsec1`, lines 93–108): `padovan`, `padovan_initial_values`, `fib_initial_values`,
+* Section 1 (lines 93–108): `padovan`, `padovan_initial_values`, `fib_initial_values`,
   `padovan_pos`, `padovan_mono`, `padovan_strictMonoOn`, `padovan_add_five`,
   `padovan_sub_ge_padovan_sub_five`, `fib_strictMonoOn`, `fib_sub_ge_fib_sub_two`.
-* Section 2.1 (`ppsec2`, lines 137–161) and Section 3.1 (lines 284, 349): `padovanR1`, `padovanR2`,
+* Section 2.1 (lines 137–161) and Section 3.1 (lines 284, 349): `padovanR1`, `padovanR2`,
   `padovanR1_radicand_pos`, `padovanR2_radicand_pos`, `padovanAlpha`, `padovanBeta`, `padovanGamma`,
-  `\eqref{ppeq:Binet_Padovan}` (`padovan_binet`), `\eqref{ppeq:Formula_a_b_c}` (`padovanCoeffA`,
+  Eq. (3) (`padovan_binet`), Eq. (4) (`padovanCoeffA`,
   `padovanCoeffB`, `padovanCoeffC`, `padovanCoeffA_lagrange`, `padovanCoeffB_lagrange`,
   `padovanCoeffC_lagrange`, `padovanCoeffC_eq_conj`), `padovanCoeffA_cubic`,
   `sqrt5_mul_padovanCoeffA_sextic`.
-* Section 2.1 (`ppsec2`, lines 162–186): `\eqref{ppeq:Numericle_alpha_beta_a_b}`
+* Section 2.1 (lines 162–186): Eq. (5)
   (`padovanAlpha_bounds`, `norm_padovanBeta_eq_norm_padovanGamma`, `norm_padovanBeta_eq_rpow`,
   `norm_padovanBeta_bounds`, `padovanCoeffA_bounds`, `norm_padovanCoeffB_eq_norm_padovanCoeffC`,
-  `norm_padovanCoeffB_bounds`), `\eqref{ppeq:estimate_Padovan}` (`padovan_pow_bounds`,
-  `padovan_exp_bounds`), `\eqref{ppeq:Binet-Fibonacci}` (`fib_binet`), and
-  `\eqref{ppeq:enca-Fibonacci}` (`fib_exp_bounds`).
+  `norm_padovanCoeffB_bounds`), Eq. (6) (`padovan_pow_bounds`,
+  `padovan_exp_bounds`), Eq. (7) (`fib_binet`), and
+  Eq. (8) (`fib_exp_bounds`).
 
 ## Formalization Notes
 

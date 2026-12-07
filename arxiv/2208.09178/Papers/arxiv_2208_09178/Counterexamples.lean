@@ -891,29 +891,30 @@ private theorem ceRankTwoChannel_hasRelEntropyContraction :
   rw [hhigh]
   exact (binKL_contraction_quarter x hx0 hx1).trans (by linarith)
 
+private def ceTwoBoolPOVM : POVM (Fin 2) (Fin 1 → Fin 2 → Bool) where
+  effect k := diagonal fun f =>
+    if (k.1 = 0 ∧ f 0 = b01) ∨ (k.1 = 1 ∧ f 0 ≠ b01) then 1 else 0
+  posSemidef k := Matrix.posSemidef_diagonal_iff.mpr fun f => by split_ifs <;> norm_num
+  sum_effect := by
+    rw [Fin.sum_univ_two]
+    ext f g
+    by_cases hfg : f = g
+    · subst hfg; by_cases h : f 0 = b01 <;> simp [h]
+    · simp [Matrix.diagonal_apply_ne _ hfg, Matrix.one_apply_ne hfg]
+
+private def ceTwoBoolReadout (k : Fin 2) : ℝ := if k.1 = 0 then 1 else 0
+
 private def ceTwoBoolProcess : TrailingProcess (Fin 2 → Bool) 1 :=
-  { numOutcomes := 2
-    povm :=
-      { effect := fun k => diagonal fun f =>
-          if (k.1 = 0 ∧ f 0 = b01) ∨ (k.1 = 1 ∧ f 0 ≠ b01) then 1 else 0
-        posSemidef := fun k => Matrix.posSemidef_diagonal_iff.mpr fun f => by
-          split_ifs <;> norm_num
-        sum_effect := by
-          rw [Fin.sum_univ_two]
-          ext f g
-          by_cases hfg : f = g
-          · subst hfg; by_cases h : f 0 = b01 <;> simp [h]
-          · simp [Matrix.diagonal_apply_ne _ hfg, Matrix.one_apply_ne hfg] }
-    readout := fun k => if k.1 = 0 then 1 else 0 }
+  TrailingProcess.ofFinitePOVM ceTwoBoolPOVM ceTwoBoolReadout
 
-private def ceTwoBoolIdx0 : Fin ceTwoBoolProcess.numOutcomes := ⟨0, by simp [ceTwoBoolProcess]⟩
-private def ceTwoBoolIdx1 : Fin ceTwoBoolProcess.numOutcomes := ⟨1, by simp [ceTwoBoolProcess]⟩
+private def ceTwoBoolIdx0 : Fin 2 := 0
+private def ceTwoBoolIdx1 : Fin 2 := 1
 
-private theorem ceTwoBoolProcess_prob0 (M : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) :
-    ceTwoBoolProcess.prob (tensorProdMatrix fun _ : Fin 1 => M) ceTwoBoolIdx0 = (M b01 b01).re := by
-  rw [TrailingProcess.prob_eq_densityProb]
+private theorem ceTwoBoolPOVM_prob0 (M : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) :
+    ceTwoBoolPOVM.densityProb (tensorProdMatrix fun _ : Fin 1 => M) ceTwoBoolIdx0 =
+      (M b01 b01).re := by
   unfold POVM.densityProb
-  simp only [ceTwoBoolProcess, ceTwoBoolIdx0, Matrix.trace, Matrix.diag, Matrix.diagonal_mul,
+  simp only [ceTwoBoolPOVM, ceTwoBoolIdx0, Matrix.trace, Matrix.diag, Matrix.diagonal_mul,
     tensorProdMatrix_apply, Fin.prod_univ_one]
   let e1 : (Fin 1 → Fin 2 → Bool) ≃ (Fin 2 → Bool) := Equiv.funUnique (Fin 1) (Fin 2 → Bool)
   rw [← e1.symm.sum_comp, Complex.re_sum]
@@ -922,22 +923,13 @@ private theorem ceTwoBoolProcess_prob0 (M : Matrix (Fin 2 → Bool) (Fin 2 → B
   · intro b _ hb; simp [e1, hb]
   · intro h; exact absurd (Finset.mem_univ b01) h
 
-private theorem ceTwoBoolProcess_sum_prob
+private theorem ceTwoBoolPOVM_sum_prob
     {τ : Matrix (Fin 1 → Fin 2 → Bool) (Fin 1 → Fin 2 → Bool) ℂ}
     (hτ : IsDensityMatrix τ) :
-    ceTwoBoolProcess.prob τ ceTwoBoolIdx0 + ceTwoBoolProcess.prob τ ceTwoBoolIdx1 = 1 := by
-  have h := ceTwoBoolProcess.sum_prob hτ
-  have hcard : (Finset.univ : Finset (Fin ceTwoBoolProcess.numOutcomes)) =
-      {ceTwoBoolIdx0, ceTwoBoolIdx1} := by
-    ext k
-    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff,
-      Fin.ext_iff, ceTwoBoolIdx0, ceTwoBoolIdx1]
-    have hk : k.1 < 2 := k.2
-    omega
-  have hne : ceTwoBoolIdx0 ≠ ceTwoBoolIdx1 := by
-    intro heq; have := congrArg Fin.val heq; simp [ceTwoBoolIdx0, ceTwoBoolIdx1] at this
-  rw [hcard, Finset.sum_pair hne] at h
-  exact h
+    ceTwoBoolPOVM.densityProb τ ceTwoBoolIdx0 + ceTwoBoolPOVM.densityProb τ ceTwoBoolIdx1 = 1 := by
+  have h := ceTwoBoolPOVM.sum_densityProb τ
+  rw [hτ.trace_eq_one, Complex.one_re] at h
+  rwa [Fin.sum_univ_two] at h
 
 /-- **Counterexample for the `M` denominator in Theorem 6 (`main.tex:958`) with a non-unital fixed
 point**: on `M = 2` qubits with `L = 1`, `U_1 = I` (which preserves `ceSigma`), `Λ = Ξ = id`,
@@ -1002,19 +994,19 @@ theorem counterexample_thm6_nonunital_M_denominator :
       rw [hdist]
       change 1 - 1 / 100 ≤ ceTwoBoolProcess.probWithin
         (tensorProdMatrix fun _ : Fin 1 => ceRankTwoChannel.apply ρ) 1 (1 / 4)
-      rw [TrailingProcess.probWithin_eq_sum]
+      rw [show ceTwoBoolProcess = TrailingProcess.ofFinitePOVM ceTwoBoolPOVM ceTwoBoolReadout
+        from rfl, TrailingProcess.probWithin_ofFinitePOVM]
       have h0mem : ceTwoBoolIdx0 ∈ Finset.univ.filter
-          (fun k : Fin ceTwoBoolProcess.numOutcomes =>
-            |1 - ceTwoBoolProcess.readout k| ≤ 1 / 4) :=
+          (fun k : Fin 2 => |1 - ceTwoBoolReadout k| ≤ 1 / 4) :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          simp only [ceTwoBoolProcess, ceTwoBoolIdx0]; norm_num⟩
+          simp only [ceTwoBoolReadout, ceTwoBoolIdx0]; norm_num⟩
       have hdm := isDensityMatrix_tensorProdMatrix fun _ : Fin 1 =>
         ceRankTwoChannel.apply_isDensityMatrix hρ
-      have hge := Finset.single_le_sum (fun k _ => ceTwoBoolProcess.prob_nonneg hdm.posSemidef k)
-        h0mem
-      have hval : ceTwoBoolProcess.prob
+      have hge := Finset.single_le_sum
+        (fun k _ => ceTwoBoolPOVM.densityProb_nonneg hdm.posSemidef k) h0mem
+      have hval : ceTwoBoolPOVM.densityProb
           (tensorProdMatrix fun _ : Fin 1 => ceRankTwoChannel.apply ρ) ceTwoBoolIdx0 = 1 := by
-        rw [ceTwoBoolProcess_prob0, ceRankTwoChannel_apply_of_density hρ]; simp [ρ]
+        rw [ceTwoBoolPOVM_prob0, ceRankTwoChannel_apply_of_density hρ]; simp [ρ]
       linarith
     · rw [hAτ]
       have hdist : S.distortedState τ =
@@ -1023,22 +1015,22 @@ theorem counterexample_thm6_nonunital_M_denominator :
       rw [hdist]
       change 1 - 1 / 100 ≤ ceTwoBoolProcess.probWithin
         (tensorProdMatrix fun _ : Fin 1 => ceRankTwoChannel.apply τ) 0 (1 / 4)
-      rw [TrailingProcess.probWithin_eq_sum]
+      rw [show ceTwoBoolProcess = TrailingProcess.ofFinitePOVM ceTwoBoolPOVM ceTwoBoolReadout
+        from rfl, TrailingProcess.probWithin_ofFinitePOVM]
       have h1mem : ceTwoBoolIdx1 ∈ Finset.univ.filter
-          (fun k : Fin ceTwoBoolProcess.numOutcomes =>
-            |0 - ceTwoBoolProcess.readout k| ≤ 1 / 4) :=
+          (fun k : Fin 2 => |0 - ceTwoBoolReadout k| ≤ 1 / 4) :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          simp only [ceTwoBoolProcess, ceTwoBoolIdx1]; norm_num⟩
+          simp only [ceTwoBoolReadout, ceTwoBoolIdx1]; norm_num⟩
       have hdm := isDensityMatrix_tensorProdMatrix fun _ : Fin 1 =>
         ceRankTwoChannel.apply_isDensityMatrix hτ
-      have hge := Finset.single_le_sum (fun k _ => ceTwoBoolProcess.prob_nonneg hdm.posSemidef k)
-        h1mem
-      have hsum1 := ceTwoBoolProcess_sum_prob hdm
+      have hge := Finset.single_le_sum
+        (fun k _ => ceTwoBoolPOVM.densityProb_nonneg hdm.posSemidef k) h1mem
+      have hsum1 := ceTwoBoolPOVM_sum_prob hdm
       have hne : b10 ≠ b00 := fun h => by have := congrFun h 0; simp [b10, b00] at this
-      have hval0 : ceTwoBoolProcess.prob
+      have hval0 : ceTwoBoolPOVM.densityProb
           (tensorProdMatrix fun _ : Fin 1 => ceRankTwoChannel.apply τ) ceTwoBoolIdx0 =
           ceWeight' b01 := by
-        rw [ceTwoBoolProcess_prob0, ceRankTwoChannel_apply_of_density hτ]; simp [τ, hne]
+        rw [ceTwoBoolPOVM_prob0, ceRankTwoChannel_apply_of_density hτ]; simp [τ, hne]
       have hw'_le : ceWeight' b01 ≤ 1 / 100 := by
         unfold ceWeight' ceWeight ceW1 ceW2; simp [b01]; norm_num
       linarith
@@ -1297,33 +1289,33 @@ theorem counterexample_thm6_nonunital_noncommuting_unitary :
       rw [hdist]
       change 1 - 1 / 100 ≤ ceTwoBoolProcess.probWithin (tensorProdMatrix fun _ : Fin 1 => ρ)
         1 (1 / 4)
-      rw [TrailingProcess.probWithin_eq_sum]
+      rw [show ceTwoBoolProcess = TrailingProcess.ofFinitePOVM ceTwoBoolPOVM ceTwoBoolReadout
+        from rfl, TrailingProcess.probWithin_ofFinitePOVM]
       have h0mem : ceTwoBoolIdx0 ∈ Finset.univ.filter
-          (fun k : Fin ceTwoBoolProcess.numOutcomes =>
-            |1 - ceTwoBoolProcess.readout k| ≤ 1 / 4) :=
+          (fun k : Fin 2 => |1 - ceTwoBoolReadout k| ≤ 1 / 4) :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          simp only [ceTwoBoolProcess, ceTwoBoolIdx0]; norm_num⟩
-      have hge := Finset.single_le_sum (fun k _ => ceTwoBoolProcess.prob_nonneg
+          simp only [ceTwoBoolReadout, ceTwoBoolIdx0]; norm_num⟩
+      have hge := Finset.single_le_sum (fun k _ => ceTwoBoolPOVM.densityProb_nonneg
         (isDensityMatrix_tensorProdMatrix fun _ => hρ).posSemidef k) h0mem
-      have hval : ceTwoBoolProcess.prob (tensorProdMatrix fun _ : Fin 1 => ρ)
+      have hval : ceTwoBoolPOVM.densityProb (tensorProdMatrix fun _ : Fin 1 => ρ)
           ceTwoBoolIdx0 = 1 := by
-        rw [ceTwoBoolProcess_prob0]; simp [ρ]
+        rw [ceTwoBoolPOVM_prob0]; simp [ρ]
       linarith
     · rw [hAτ]
       have hdm := S.isDensityMatrix_distortedState hτ
       change 1 - 1 / 100 ≤ ceTwoBoolProcess.probWithin (S.distortedState τ) 0 (1 / 4)
-      rw [TrailingProcess.probWithin_eq_sum]
+      rw [show ceTwoBoolProcess = TrailingProcess.ofFinitePOVM ceTwoBoolPOVM ceTwoBoolReadout
+        from rfl, TrailingProcess.probWithin_ofFinitePOVM]
       have h1mem : ceTwoBoolIdx1 ∈ Finset.univ.filter
-          (fun k : Fin ceTwoBoolProcess.numOutcomes =>
-            |0 - ceTwoBoolProcess.readout k| ≤ 1 / 4) :=
+          (fun k : Fin 2 => |0 - ceTwoBoolReadout k| ≤ 1 / 4) :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          simp only [ceTwoBoolProcess, ceTwoBoolIdx1]; norm_num⟩
-      have hge := Finset.single_le_sum (fun k _ => ceTwoBoolProcess.prob_nonneg hdm.posSemidef k)
-        h1mem
-      have hsum1 := ceTwoBoolProcess_sum_prob hdm
-      change ceTwoBoolProcess.prob (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply τ)
-          ceTwoBoolIdx0 + ceTwoBoolProcess.prob (S.distortedState τ) ceTwoBoolIdx1 = 1 at hsum1
-      rw [ceTwoBoolProcess_prob0] at hsum1
+          simp only [ceTwoBoolReadout, ceTwoBoolIdx1]; norm_num⟩
+      have hge := Finset.single_le_sum
+        (fun k _ => ceTwoBoolPOVM.densityProb_nonneg hdm.posSemidef k) h1mem
+      have hsum1 := ceTwoBoolPOVM_sum_prob hdm
+      change ceTwoBoolPOVM.densityProb (tensorProdMatrix fun _ : Fin 1 => C.effectiveNoise.apply τ)
+          ceTwoBoolIdx0 + ceTwoBoolPOVM.densityProb (S.distortedState τ) ceTwoBoolIdx1 = 1 at hsum1
+      rw [ceTwoBoolPOVM_prob0] at hsum1
       have h10w : 10 * ceWeight' b01 ≤ 1 / 100 := by
         unfold ceWeight' ceWeight ceW1 ceW2; simp [b01]; norm_num
       linarith

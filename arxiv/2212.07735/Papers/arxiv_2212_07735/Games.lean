@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v1),
+Martín Escardó and Paulo Oliva, "Higher-order Games with Dependent Types", arXiv:2212.07735 (v2),
 https://arxiv.org/abs/2212.07735. Original paper copyright (c) 2022–2023 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2212_07735.TypeTrees
 
 This module formalizes Section 3 (`\label{sec:games-standard}`) and the first part of
 Section 4 (`\label{sec:strategies-standard}`) of Martín Escardó and Paulo Oliva,
-*"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v1`), up to the Optimality
+*"Higher-order Games with Dependent Types"* (`arXiv:2212.07735v2`), up to the Optimality
 Theorem.
 
 ## Main declarations
@@ -69,16 +69,16 @@ namespace Papers.arxiv_2212_07735
 universe u v r
 
 /-- Generalized quantifiers over a move type `X : Type u` with outcomes in `R : Type r`
-(`K X = (X → R) → R` in `arXiv:2212.07735v1`). -/
+(`K X = (X → R) → R` in `arXiv:2212.07735v2`). -/
 abbrev Quantifier (R : Type r) (X : Type u) : Type (max u r) :=
   (X → R) → R
 
 /-- Quantifier trees over a dependent type tree `Xt : TypeTree.{u}` (`𝒦 Xt` in
-`arXiv:2212.07735v1`). -/
+`arXiv:2212.07735v2`). -/
 abbrev QuantifierTree (R : Type r) (Xt : TypeTree.{u}) : Type (max u r) :=
   Structure (Quantifier R) Xt
 
-/-- Binary dependent product of quantifiers (`φ ⊗^K γ` in `arXiv:2212.07735v1`): given
+/-- Binary dependent product of quantifiers (`φ ⊗^K γ` in `arXiv:2212.07735v2`): given
 `φ : Quantifier R X` and `γ : ∀ x : X, Quantifier R (Y x)`, combines them into a quantifier
 on `Σ x : X, Y x`. -/
 def quantProd {R : Type r} {X : Type u} {Y : X → Type v}
@@ -94,7 +94,7 @@ theorem quantProd_apply {R : Type r} {X : Type u} {Y : X → Type v}
   rfl
 
 /-- Iterated product of quantifiers along a quantifier tree (`K-sequence` in
-`arXiv:2212.07735v1`), producing a single quantifier on `Path Xt`. -/
+`arXiv:2212.07735v2`), producing a single quantifier on `Path Xt`. -/
 def kSequence {R : Type r} :
     ∀ {Xt : TypeTree.{u}}, QuantifierTree R Xt → Quantifier R (Path Xt)
   | .empty, _ => fun q ↦ q Path.empty
@@ -177,7 +177,7 @@ theorem optimalOutcome_mk {Xt : TypeTree.{u}} {R : Type r}
 end Game
 
 /-- The type of strategies over a type tree `Xt : TypeTree.{u}` (`Strategy Xt = structure id Xt`
-in `arXiv:2212.07735v1`). -/
+in `arXiv:2212.07735v2`). -/
 abbrev Strategy (Xt : TypeTree.{u}) : Type u :=
   Structure (fun X ↦ X) Xt
 
@@ -216,7 +216,7 @@ theorem spath_cons {X : Type u} {Xf : X → TypeTree.{u}}
 end Strategy
 
 /-- Generalized subgame perfect equilibrium predicate (`Optimal` strategy in
-`arXiv:2212.07735v1`): a strategy `σ` on `Xt` is optimal with respect to outcome function `q`
+`arXiv:2212.07735v2`): a strategy `σ` on `Xt` is optimal with respect to outcome function `q`
 and quantifier tree `φt` if at every branching node `x₀ :: σf`, `x₀` matches `φ` on the outcomes
 of playing `σf x` from every response `x`, and every subtree strategy `σf x` is optimal in the
 corresponding subgame. -/
@@ -278,7 +278,7 @@ theorem IsOptimal.subgame {X : Type u} {Xf : X → TypeTree.{u}} {R : Type r}
 
 end Game
 
-/-- **Optimality Theorem** (`arXiv:2212.07735v1`, Section 4): if `σ : Strategy Xt` is an
+/-- **Optimality Theorem** (`arXiv:2212.07735v2`, Section 4): if `σ : Strategy Xt` is an
 optimal strategy for `(Xt, R, q, φt)`, then the outcome along the strategic path `spath σ`
 equals the optimal outcome `kSequence φt q`. -/
 theorem outcome_spath_eq_kSequence {R : Type r} :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ Formalization in Lean with standard Lean axioms (`propext`, `Classical.choice`, 
 of the small-amplitude late-time decay regime of symmetric `N = 2` mech-oscillons and the
 multi-cluster decompositions of `N ≥ 3` mech-fields into topological kinks, anti-kinks, and
 mech-oscillons from Sections IV.A–IV.B and Section V of Filip Blaschke and Ondřej Nicolas
-Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
+Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v2`):
 
 1. **Asymptotic decay regime of `N = 2` mech-oscillons (`MechOscillonAsymptoticODE`)**:
    effective Lagrangian `mechOscillonAsymptoticLag`, conserved `mechOscillonAsymptoticEnergy`,
@@ -54,7 +54,7 @@ Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2
    `N = 3` (`K K̄` pair, boosted `x`-EOMs, single-segment plateau normal force), `N = 4`
    (`K` + oscillon + `K̄`), `N = 6` (twin oscillons), and `N = 7` (`2 K K̄`).
 ## Source correspondence
-- `master2.tex` (`arXiv:2202.05675v1`), lines 714–828.
+- `master2.tex` (`arXiv:2202.05675v2`), lines 714–828.
 
 ## Formalization Notes
 - For `N = 3` (`v_L = v_R = -1`, `φ = ![1, 1]`), fixing `φ_1 = φ_2 = 1` decouples the Lagrangian,

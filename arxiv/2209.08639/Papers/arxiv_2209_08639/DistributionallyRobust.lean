@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Pinson, "Distributionally Robust
-   Trading Strategies for Renewable Energy Producers", arXiv:2209.08639 (v1),
+   Trading Strategies for Renewable Energy Producers", arXiv:2209.08639 (v3),
    https://arxiv.org/abs/2209.08639. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ with the forward-revenue counterexample for Remark 2, re-exporting `FsdRobust` a
 ## Source correspondence
 
 * Section 3.2 (`fig:DRnewsvendor-example`, Fig. 2) and Section 4 (`Beta(2, 6)` benchmark) of
-  `arXiv:2209.08639v1` (`main.tex`, lines 459, 480, 499):
+  `arXiv:2209.08639v3` (`main.tex`, lines 459, 480, 499):
   `Papers.arxiv_2209_08639.cdf_betaTwoSix_of_mem_Icc`,
   `Papers.arxiv_2209_08639.cdf_betaTwoSix_quarter`,
   `Papers.arxiv_2209_08639.betaTwoSix_prop1_witness`,
@@ -61,7 +61,7 @@ with the forward-revenue counterexample for Remark 2, re-exporting `FsdRobust` a
   `Papers.arxiv_2209_08639.betaTwoSix_theo2_uniform_panelB_witness`,
   `Papers.arxiv_2209_08639.betaTwoSix_theo2_uniform_panelC_witness`,
   `Papers.arxiv_2209_08639.betaTwoSix_theo2_levelAdjusted_witness`.
-* Section 3.1 (Remark 2) of `arXiv:2209.08639v1` (`main.tex`,
+* Section 3.1 (Remark 2) of `arXiv:2209.08639v3` (`main.tex`,
   lines 394–395): `Papers.arxiv_2209_08639.integral_id_le_of_cdf_le`,
   `Papers.arxiv_2209_08639.worstCaseMeasure_not_max_neg_revenue`.
 

@@ -1,5 +1,7 @@
 # Synthesizing Attack-Aware Control and Active Sensing Strategies under Reactive Sensor Attacks
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theorems, algorithm, correctness proofs, and
 worked example from `arXiv:2204.01584v2`. All results live in `namespace Papers.arxiv_2204_01584`
 and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

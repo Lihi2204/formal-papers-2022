@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando H. C. Dias, Lucia Williams,
    Brendan Mumey, Alexandru I. Tomescu, "Minimum Flow Decomposition in Graphs with Cycles using
-   Integer Linear Programming", arXiv:2209.00042 (v1), https://arxiv.org/abs/2209.00042.
+   Integer Linear Programming", arXiv:2209.00042 (v4), https://arxiv.org/abs/2209.00042.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,12 +22,12 @@ import Papers.arxiv_2209_00042.WalkDecomposition
 Formalizes computable finite-digraph walk helpers (`mkFinWalk_vertices`, `mkFinWalk_map_pairs`,
 `walkAssignment_mkFinWalk`, `walkAssignment_natCast`, `not_hasFDW_one_of_two_out_source`) and the
 primary 8-vertex running example from Figure 1 of Dias, Williams, Mumey, and Tomescu
-(`arXiv:2209.00042v1`), proving the strict minimum-decomposition separation
+(`arXiv:2209.00042v4`), proving the strict minimum-decomposition separation
 `minFDW fig1Net = 2 < minFDT fig1Net = 3 < minFDPC fig1Net = 4`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): Figure 1.
+- `main.tex` (`arXiv:2209.00042v4`): Figure 1.
 -/
 
 public section

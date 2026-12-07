@@ -1,5 +1,7 @@
 # Some realcompact spaces
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alan Dow, Klaas Pieter Hart, Jan van Mill, and Hans Vermeer,
 *"Some realcompact spaces"* ([`arXiv:2211.16545`](https://arxiv.org/abs/2211.16545);
 *Topology Proceedings* 62 (2023), 205–216), proved under standard Lean axioms
@@ -10,7 +12,7 @@ Lean 4 formalization of Alan Dow, Klaas Pieter Hart, Jan van Mill, and Hans Verm
 - **Title**: *Some realcompact spaces*
 - **Author(s)**: Alan Dow, Klaas Pieter Hart, Jan van Mill, Hans Vermeer
 - **Copyright**: Copyright © 2022 Alan Dow, Jan van Mill, Klaas Pieter Hart, Hans Vermeer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.16545 (`arXiv:2211.16545`); Topology Proceedings 62 (2023), 205-216 (e-published on 25-08-2023)
+- **Source**: https://arxiv.org/abs/2211.16545 (`arXiv:2211.16545v3`); Topology Proceedings 62 (2023), 205-216 (e-published on 25-08-2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

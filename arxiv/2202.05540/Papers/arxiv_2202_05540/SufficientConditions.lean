@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan van Waaij, "Necessary and sufficient
-   conditions for identifiability in the admixture model", arXiv:2202.05540 (v1),
+   conditions for identifiability in the admixture model", arXiv:2202.05540 (v2),
    https://arxiv.org/abs/2202.05540. Original paper copyright (c) 2022 Jan van Waaij, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2202_05540.ConvexSets
 
 This module formalizes Sections 2.1 and 2.2 together with the introductory maximality discussion in
 Section 3 of Jan van Waaij, *Necessary and sufficient conditions for identifiability in the
-admixture model* (`arXiv:2202.05540v1`).
+admixture model* (`arXiv:2202.05540v2`).
 
 We establish identifiability of `Papers.arxiv_2202_05540.anchorQModel` (`𝓜'`) via column convex
 hulls and extreme-point uniqueness, and of `Papers.arxiv_2202_05540.anchorFModel` (`𝓜''`) via

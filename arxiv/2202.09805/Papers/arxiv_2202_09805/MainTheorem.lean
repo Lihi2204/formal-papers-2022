@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -49,9 +49,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2202.09805v1`, `sec:introduction`): `thm:main`, `eq:mahler-reduction`.
-* Section 4.3 (`arXiv:2202.09805v1`, `sec:proof`): `prop:tree-residues` and proof of `thm:main`.
-* Section 4.4 (`arXiv:2202.09805v1`, `sec:reduction`): `mahlerCert`, `mahlerRem`,
+* Section 1 (`arXiv:2202.09805v5`, `sec:introduction`): `thm:main`, `eq:mahler-reduction`.
+* Section 4.3 (`arXiv:2202.09805v5`, `sec:proof`): `prop:tree-residues` and proof of `thm:main`.
+* Section 4.4 (`arXiv:2202.09805v5`, `sec:reduction`): `mahlerCert`, `mahlerRem`,
   `mahlerRem_eq_zero_iff_isMahlerSummable`, `mahlerRem_smul`, `mahlerReduction_not_additive`.
 -/
 
@@ -113,7 +113,7 @@ lemma treeResidue_eq_zero_of_notMem_mahlerSupp {p : ℕ}
   · exact torsionResidue_eq_zero_of_notMem_mahlerSupp sys hp f hsupp k
   · exact nonTorsionResidue_eq_zero_of_notMem_mahlerSupp sys hp f hsupp k
 
-/-- **Proposition `prop:tree-residues` (`arXiv:2202.09805v1`)**: for any `f ∈ K(x)` and any
+/-- **Proposition `prop:tree-residues` (`arXiv:2202.09805v5`)**: for any `f ∈ K(x)` and any
 Mahler tree `τ ∈ 𝒯_M`, the `τ`-component `f_τ` is Mahler summable if and only if
 `dres(f, τ, k) = 0` for every `k : ℕ`. -/
 theorem isMahlerSummable_treeProj_iff {p : ℕ}
@@ -127,7 +127,7 @@ theorem isMahlerSummable_treeProj_iff {p : ℕ}
   · simp_rw [treeResidue_of_not_isTorsionTree sys hp f htor]
     exact isMahlerSummable_treeProj_iff_of_not_isTorsionTree sys hp f htor
 
-/-- **Main Theorem `thm:main` (`arXiv:2202.09805v1`)**: a rational function `f ∈ K(x)` over an
+/-- **Main Theorem `thm:main` (`arXiv:2202.09805v5`)**: a rational function `f ∈ K(x)` over an
 algebraically closed field `K` of characteristic zero (`2 ≤ p`) is Mahler summable if and only if
 all of its Mahler discrete residues vanish: `dres(f, ∞) = 0` and `dres(f, τ, k) = 0` for every
 `τ ∈ 𝒯_M` and `k : ℕ`. -/

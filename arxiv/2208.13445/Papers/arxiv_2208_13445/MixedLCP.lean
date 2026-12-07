@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Biefel and Martin Schmidt,
    "On the Relation Between Affinely Adjustable Robust Linear Complementarity and Mixed-Integer
-   Linear Feasibility Problems", arXiv:2208.13445 (v2), https://arxiv.org/abs/2208.13445.
+   Linear Feasibility Problems", arXiv:2208.13445 (v3), https://arxiv.org/abs/2208.13445.
    Original paper copyright (c) 2022 Christian Biefel and Martin Schmidt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2208_13445.MainResults
 This module formalizes Subsections 4.3 (*Decision-Dependent Uncertainty Sets*) and 4.4
 (*Mixed LCPs*) of Christian Biefel and Martin Schmidt, *"On the Relation Between Affinely
 Adjustable Robust Linear Complementarity and Mixed-Integer Linear Feasibility Problems"*
-(`arXiv:2208.13445v2`).
+(`arXiv:2208.13445v3`).
 
 In Subsection 4.3, the polyhedral uncertainty set depends affinely on the nominal decision $r$ via
 $\mathcal{U}(r) = \{u \in \mathbb{R}^k \mid \Theta u \ge \zeta + \Psi r\}$. Under linear-hull
@@ -62,11 +62,11 @@ characterizations, and big-$M$ equivalences for the adapted MILP formulations.
 
 ## Source correspondence
 
-- `arXiv:2208.13445v2`, Subsection 4.3 (`remarks.tex`, lines 111–129): decision-dependent
+- `arXiv:2208.13445v3`, Subsection 4.3 (`remarks.tex`, lines 111–129): decision-dependent
   uncertainty $\mathcal{U}(r) = \{u \in \mathbb{R}^k : \Theta u \ge \zeta + \Psi r\}$, quadratic
   extension of `\eqref{eq:MIP-A1}` and `\eqref{eq:MIP-C1}`, and small-deviation linear-hull
   invariance.
-- `arXiv:2208.13445v2`, Subsection 4.4 (`\label{sec:mixedlcp}`, `mixedlcp.tex`, lines 1–55):
+- `arXiv:2208.13445v3`, Subsection 4.4 (`\label{sec:mixedlcp}`, `mixedlcp.tex`, lines 1–55):
   deterministic mixed LCP `\eqref{eq:mixedlcp}` and `\eqref{eq:mixedlcp-equality}`, uncertain mixed
   LCPs with static and adjustable $y$, equality basis constraints, and adapted MILPs.
 

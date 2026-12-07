@@ -57,13 +57,13 @@ function of a random scalar field evolving with a rapidly fluctuating Gaussian p
 - Section 6.1 (`MomentClosure.tex` lines 508–512, Equation (38)): `twoScaleEval`,
   `partialDeriv_twoScale`, `spatialGrad_twoScale`, `laplacian_twoScale`, `deriv_twoScale`,
   `advectionOp_self_twoScale`.
-- Section 6.1 (`MomentClosure.tex` lines 513–535, Equations (39)–(41), ):
+- Section 6.1 (`MomentClosure.tex` lines 513–535, Equations (39)–(41)):
   `homogCellOp`, `spaceTimeCellAvg_homogCellOp_eq_zero`, `homogCellOp_rigidity_periodic`,
   `homogCellOp_rigidity_initial`, `SolvesCellProblem`,
   `spaceTimeCellAvg_eq_zero_of_solvesCellProblem_zero_init`, `firstOrderCorrectorAnsatz`,
   `homogCellOp_firstOrderCorrectorAnsatz`.
-- Section 6.1 (`MomentClosure.tex` lines 536–550, Equations (42)–(43),
-  ): `orderTwoRhs`, `effectiveDiffusivityMatrix`,
+- Section 6.1 (`MomentClosure.tex` lines 536–550, Equations (42)–(43)):
+  `orderTwoRhs`, `effectiveDiffusivityMatrix`,
   `anisotropicDiffusionOp`, `solvability_orderZero_iff_effectiveDiffusion`.
   Note: in Equation (43), `MomentClosure.tex` line 546 writes $\mathrm{Pe}$ in the component
   formula for $(\Lambda_d)_{i, j}$ whereas line 547 writes the consistent $\mathrm{Pe}^2$ in the
@@ -943,7 +943,7 @@ theorem homogCellOp_rigidity_initial {d : ℕ} {L_y : ℝ} (hLy : 0 < L_y) (Pe :
   have hΨ0 : Ψ y τ = 0 := sq_eq_zero_iff.mp hsq0
   dsimp only [Ψ] at hΨ0; linarith
 
-/-- **$O(\epsilon^{-1})$ Cell Problem (Section 6.1, Equation (41), )**:
+/-- **$O(\epsilon^{-1})$ Cell Problem (Section 6.1, Equation (41))**:
 a vector field $\boldsymbol{\theta} : \mathrm{Fin}\,d \to \mathbb{R}^d \to \mathbb{R} \to
 \mathbb{R}$ solves the cell problem for `(Pe, v)` if for each $i \in \mathrm{Fin}\,d$,
 $\mathcal{L}\theta_i(\mathbf{y}, \tau) = \mathrm{Pe}^2 (\mathbf{v}(\mathbf{y}, \tau) \cdot

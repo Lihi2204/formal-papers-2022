@@ -1,6 +1,8 @@
-# Extremal sequences related to the Jacobi symbol (`arXiv:2201.00127v1`)
+# Extremal sequences related to the Jacobi symbol (`arXiv:2201.00127v2`)
 
-Lean 4 formalization of *Extremal sequences related to the Jacobi symbol* (`arXiv:2201.00127v1`) by
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Extremal sequences related to the Jacobi symbol* (`arXiv:2201.00127v2`) by
 Santanu Mondal, Krishnendu Paul, and Shameek Paul.
 
 ## Formalization Notes
@@ -19,7 +21,7 @@ Lean counterexamples, and replaced with sharp characterizations below:
    at least $7$.
 
 All references below are to the compiled LaTeX source `main.tex`
-(`arXiv:2201.00127v1`, Santanu Mondal, Krishnendu Paul, Shameek Paul, *Extremal sequences related to
+(`arXiv:2201.00127v2`, Santanu Mondal, Krishnendu Paul, Shameek Paul, *Extremal sequences related to
 the Jacobi symbol*). Each item records a statement discrepancy observed during formalization,
 together with a verified Lean 4 counterexample and the repaired formal statement proved under
 standard Lean axioms.
@@ -96,7 +98,7 @@ standard Lean axioms.
 - **Title**: *Extremal sequences related to the Jacobi symbol*
 - **Author(s)**: Santanu Mondal, Krishnendu Paul, Shameek Paul
 - **Copyright**: Copyright © 2022 Santanu Mondal, Krishnendu Paul, Shameek Paul (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.00127 (`arXiv:2201.00127v1`); arXiv math.NT (2022)
+- **Source**: https://arxiv.org/abs/2201.00127 (`arXiv:2201.00127v2`); arXiv math.NT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

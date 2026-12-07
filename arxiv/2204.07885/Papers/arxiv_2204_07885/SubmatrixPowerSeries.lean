@@ -21,7 +21,7 @@ import Mathlib.RingTheory.PowerSeries.Inverse
 
 This module develops the submatrix, determinantal-perturbation, algebraic-substructure, and formal
 power series foundations used in Darij Grinberg's *On the principal minors of the powers of a
-matrix* (`arXiv:2204.07885v1`):
+matrix* (`arXiv:2204.07885v2`):
 
 1. **Ordered submatrices and deleted-row/column bridges**:
    `orderedSubmatrix` ($\mathrm{sub}_I^J B$) and `orderedSquareSubmatrix` on `Fin`-indexed

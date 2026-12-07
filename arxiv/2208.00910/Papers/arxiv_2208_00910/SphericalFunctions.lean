@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 /-!
 # Closed-Form Spherical Functions on Semi-Homogeneous Trees
 
-Formalization of Section 10 of Casadio Tarabusi and Picardello (`arXiv:2208.00910v1`) under
+Formalization of Section 10 of Casadio Tarabusi and Picardello (`arXiv:2208.00910v2`) under
 standard Lean axioms:
 
 1. **Step-2 order-4 difference equations (`Sec:spherical_functions_via_difference_equations`)**:
@@ -34,7 +34,7 @@ standard Lean axioms:
    `z`-parametrization (`semihomEigenvalueSq`), homogeneous reduction (`homSphericalCoeff`), and
    degenerate expansions at `γ = ±bandOuter` and `γ = ±bandInner` (true `genHitMinus` signs).
 
-Source correspondence: `ArxiV-Semihomogeneous_spectra_2022-12-18.tex` (`arXiv:2208.00910v1`,
+Source correspondence: `ArxiV-Semihomogeneous_spectra_2022-12-18.tex` (`arXiv:2208.00910v2`,
 Section 10).
 -/
 

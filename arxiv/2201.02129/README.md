@@ -1,5 +1,7 @@
 # Spectral and Energy Efficient User Pairing for RIS-assisted Uplink NOMA Systems with Imperfect Phase Compensation (`arXiv:2201.02129v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the system model, asymptotic phase-error analysis, power-allocation bounds, global optimality results, and adaptive user pairing algorithms from Kusuma Priya P., Pavan Reddy M., and Abhinav Kumar, *"Spectral and Energy Efficient User Pairing for RIS-assisted Uplink NOMA Systems with Imperfect Phase Compensation"* (`arXiv:2201.02129v1`, `main.tex`).
 
 ## Formalization Notes

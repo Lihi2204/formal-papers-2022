@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Wentu Song, Kui Cai, and Tuan Thanh Nguyen, "List-decodable Codes for Single-deletion
-Single-substitution with List-size Two", arXiv:2201.02013 (v1), https://arxiv.org/abs/2201.02013.
+Single-substitution with List-size Two", arXiv:2201.02013 (v2), https://arxiv.org/abs/2201.02013.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 This module completes the formalization of Wentu Song, Kui Cai, and Tuan Thanh Nguyen,
 *List-decodable Codes for Single-deletion Single-substitution with List-size Two*
-(`arXiv:2201.02013v1`), establishing list-decodability with list size $2$, the pigeonhole
+(`arXiv:2201.02013v2`), establishing list-decodability with list size $2$, the pigeonhole
 cardinality bound, Theorem 1, and an explicit $n = 7$ Case (iv) collision witness.
 
 ## Main declarations
@@ -43,7 +43,7 @@ cardinality bound, Theorem 1, and an explicit $n = 7$ Case (iv) collision witnes
 
 ## Source correspondence
 
-* Compiled TeX source of `arXiv:2201.02013v1`
+* Compiled TeX source of `arXiv:2201.02013v2`
   (`List-decodable_Codes_for_Single-deletion_Single-substitution_with_List-size_Two_-_Full.tex`):
   * Section III, Theorem 1 (lines 271–357):
     `Papers.arxiv_2201_02013.songCaiNguyenCode_listDecodable`,
@@ -237,7 +237,7 @@ theorem exists_songCaiNguyenCode_card_lower_bound {n : ℕ} (hn : 2 ≤ n) :
   obtain ⟨hpos, hpow⟩ := pow_two_le_mul_of_sub_two_le hn hfib
   exact ⟨c₀, c₁, c₂, hfib, hpos, hpow⟩
 
-/-- **Theorem 1 (`\label{main-thm}`, `arXiv:2201.02013v1`, lines 271–277)**:
+/-- **Theorem 1 (`\label{main-thm}`, `arXiv:2201.02013v2`, lines 271–277)**:
 For every block length $n \ge 2$, there exists $(c_0, c_1, c_2) \in \mathbb{Z}_4 \times
 \mathbb{Z}_{2n} \times \mathbb{Z}_{2n^2}$ such that the code $\mathscr{C}_n(c_0, c_1, c_2)$ is
 nonempty, has redundancy $n - \log_2 \lvert \mathscr{C}_n(c_0, c_1, c_2) \rvert \le

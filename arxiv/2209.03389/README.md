@@ -1,23 +1,25 @@
 # On Explicit Computation of Curtis Homomorphisms for $\mathrm{GL}(n, \mathbb{F}_q)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xuantong Qu, *On explicit computation of Curtis homomorphisms for
 $GL(n,\mathbb{F}_q)$*, `arXiv:2209.03389v1` (2022), inside `namespace Papers.arxiv_2209_03389`.
 While all sound maximal-parabolic, minor/Cauchy–Binet, Gelfand–Graev/Bessel/Hecke, and $n = 2$
 minimal-parabolic results are formalized and verified under standard Lean axioms, the
 minimal-parabolic statements for $n \ge 3$ (**Theorem 4.1**, `main.tex:861`, and **Theorem 2.3**
 for $n \ge 3$, `main.tex:668`) do not hold as stated under the paper's standing hypotheses and
-are formally refuted under standard Lean axioms (see `## Refuted Key Results` and
-[Formalization Notes](#formalization-notes)), alongside proved Gelfand–Tsetlin-locus and Bruhat-fiber formulations.
+are formally refuted under standard Lean axioms (see [Formalization Notes](#formalization-notes)),
+alongside proved Gelfand–Tsetlin-locus and Bruhat-fiber formulations.
 
 ## Formalization Notes
 
 This file records four statement discrepancies and refutations encountered while formalizing
 Xuantong Qu, *On explicit computation of Curtis homomorphisms for $GL(n,\mathbb{F}_q)$*,
 `arXiv:2209.03389v1` (`main.tex`). Every counterexample and
-refutation below is formalized in `Papers/arxiv_2209_03389/BoundaryStrata.lean` over the finite
-field $\mathbb{F}_3$ (`ZMod 3`, an odd prime power $q = 3$) with a nontrivial additive character
-$\psi \neq 1$ (`zmod3NontrivialAddChar`), satisfying all standing assumptions of
-`arXiv:2209.03389v1` (jointly witnessed by
+refutation below is formalized in `Papers/arxiv_2209_03389/BoundaryStrata.lean` under **standard
+Lean axioms** over the finite field $\mathbb{F}_3$ (`ZMod 3`, an odd prime power $q = 3$) with a
+nontrivial additive character $\psi \neq 1$ (`zmod3NontrivialAddChar`), satisfying all standing
+assumptions of `arXiv:2209.03389v1` (jointly witnessed by
 `Papers.arxiv_2209_03389.standing_hypotheses_nonvacuous`).
 
 ---
@@ -112,19 +114,21 @@ $\psi \neq 1$ (`zmod3NontrivialAddChar`), satisfying all standing assumptions of
   cannot be saved as a Gelfand–Tsetlin recursion for the full Whittaker function
   $\Psi_{\underline{\chi}_n}^{\mathrm{GL}_n}(a w_0)$ when $n \ge 3$, and its downstream $n \ge 3$
   Gelfand–Tsetlin diagram formula (Theorem 2.3, eq. (2.17)) is likewise not holding as written.
-- **Refutation and counterexample**: `Papers.arxiv_2209_03389.theorem4_1_refuted` and
+- **Literal statement status and counterexample**: The literal statement of Theorem 4.1 is negated in
+  `Papers.arxiv_2209_03389.theorem4_1_refuted` and witnessed by
   `Papers.arxiv_2209_03389.counterexample_whittaker_gAntiDiag_recursion_finThree_zmodThree`
   (`BoundaryStrata.lean`). Over $\mathbb{F}_3$ for $n = 3$, trivial Borel characters
   $\underline{\chi}_3 = 1$, $\underline{\chi}_2 = 1$, and $a = (1, 1, 1)$, the Whittaker value
   $\Psi_1^{\mathrm{GL}_3}(w_0)$ equals $5/52$, whereas the right-hand side of equation (4.1)
-  evaluates to $1/26$.
+  evaluates to $1/26$. Downstream results not formalized (depend on Theorem 4.1 as stated): the
+  $n \ge 3$ Gelfand–Tsetlin diagram formula of Theorem 2.3 (eq. (2.17)).
 - **Sound GT-locus formulations**: In `MinimalParabolics.lean`, `gtWhittakerFunction` defines the
   normalized Whittaker sum over the injective unit-parameterized Gelfand–Tsetlin locus `gtUnitWord`
   (`gtUnitWord_injective`), `whittakerFunction_gAntiDiag_eq_gt_add_boundary` decomposes
   $\Psi_{\underline{\chi}_n}^{\mathrm{GL}_n}(a w_0) = \mathrm{gtWhittakerFunction} +
   \mathrm{gtBoundaryWhittakerSum}$ (with `gtBoundaryWhittakerSum` $= 0$ for $n = 2$ by
-  `gtWhittakerFunction_finTwo_eq`), and `gtWhittakerFunction_succ_eq` proves that the recursion
-  (4.1) holds identically on `gtWhittakerFunction` for all $n \ge 2$.
+  `gtWhittakerFunction_finTwo_eq`), and `Papers.arxiv_2209_03389.gtWhittakerFunction_succ_eq`
+  proves that the recursion (4.1) holds identically on `gtWhittakerFunction` for all $n \ge 2$.
 
 ---
 
@@ -155,8 +159,9 @@ $\psi \neq 1$ (`zmod3NontrivialAddChar`), satisfying all standing assumptions of
      distinct arrow sums, so collecting the coefficient of $\underline{\chi}_n(t)$ between equations
      (2.19) and (2.20) yields a sum over the fiber of diagrams over $t$ rather than a single phase
      term $|U_n|^{-1} \psi(\cdots)$.
-- **Refutation and counterexample**: `Papers.arxiv_2209_03389.theorem2_3_refuted` and
-  `Papers.arxiv_2209_03389.counterexample_curtis_gAntiDiag_finThree_zmodThree`
+- **Literal statement status and counterexample**: The universal single-diagram Gelfand–Tsetlin
+  formula (eq. (2.17)) for $n \ge 3$ is negated in `Papers.arxiv_2209_03389.theorem2_3_refuted` and
+  witnessed by `Papers.arxiv_2209_03389.counterexample_curtis_gAntiDiag_finThree_zmodThree`
   (`BoundaryStrata.lean`). Over $\mathbb{F}_3$ for $n = 3$ and $a = (1, 1, 1)$, both
   $t_1 = \mathrm{diag}(1, 1, 2)$ and $t_2 = \mathrm{diag}(1, 2, 1)$ satisfy
   $\det(t_i) = 2 = (-1)^3 \cdot 1 \in \mathbb{F}_3$, and the true split-torus Curtis coefficient at
@@ -164,11 +169,12 @@ $\psi \neq 1$ (`zmod3NontrivialAddChar`), satisfying all standing assumptions of
   - At $t_2 = \mathrm{diag}(1, 2, 1)$, the modulus $|2/27| = 2/27$ strictly exceeds
     $|U_3(\mathbb{F}_3)|^{-1} = 1/27$, so the coefficient cannot equal $|U_3|^{-1} \psi(x)$ for any
     $x \in \mathbb{F}_3$; in particular, any interior diagram in the fiber over $t_2$ (such as
-    $y_{1,1} = 1, y_{2,1} = 2, y_{2,2} = 2$) refutes eq. (2.17).
+    $y_{1,1} = 1, y_{2,1} = 2, y_{2,2} = 2$) falsifies eq. (2.17).
   - At $t_1 = \mathrm{diag}(1, 1, 2)$, the two interior diagrams $(y_{1,1}; y_{2,1}, y_{2,2}) \in
     \{(1; 1, 2), (1; 2, 1)\}$ in the Gelfand–Tsetlin fiber give distinct phases $|U_3|^{-1} \psi(2)$
     and $|U_3|^{-1} \psi(1)$ whose fiber sum is $-1/27 \neq 2/27$ (the difference $3/27 = 1/9$ comes
     from the big-cell boundary strata).
+  Downstream results not formalized (depend on Theorem 2.3 for $n \ge 3$): none.
 - **Sound formulations and $n = 2$ case**:
   - Universal Bruhat-fiber formula and determinant support necessity for all $n$:
     `Papers.arxiv_2209_03389.curtisHomSplitTorus_gAntiDiag_coeff` and
@@ -219,8 +225,8 @@ unconditionally by finite-torus Fourier inversion under standard Lean axioms.
 
 Two minimal-parabolic statements for $n \ge 3$ (**Theorem 4.1** and **Theorem 2.3** for $n \ge 3$)
 do not hold as stated under the paper's standing assumptions (odd prime power $q$ and nontrivial
-$\psi \neq 1$) and are formally refuted under standard Lean axioms (see `## Refuted Key Results`
-and [Formalization Notes](#formalization-notes)), alongside repaired Gelfand–Tsetlin-locus and universal Bruhat-fiber
+$\psi \neq 1$) and are formally refuted under standard Lean axioms (see
+[Formalization Notes](#formalization-notes)), alongside repaired Gelfand–Tsetlin-locus and universal Bruhat-fiber
 theorems. Two additional local equation discrepancies in `arXiv:2209.03389v1` are repaired with
 $\mathbb{F}_3$ counterexamples in `BoundaryStrata.lean` and [Formalization Notes](#formalization-notes):
 
@@ -235,40 +241,6 @@ $\mathbb{F}_3$ counterexamples in `BoundaryStrata.lean` and [Formalization Notes
 While `arXiv:2209.03389v1` states a standing assumption that $q$ is a power of an odd prime, the
 sound and amended results formalized here hold over arbitrary finite fields (and the algebraic
 Bruhat and minor identities hold over arbitrary fields or commutative rings).
-
-## Refuted Key Results
-
-Under all standing assumptions of `arXiv:2209.03389v1` (finite field $\mathbb{F}_q$ of odd
-prime-power order and nontrivial additive character $\psi \neq 1$, jointly witnessed by
-`Papers.arxiv_2209_03389.standing_hypotheses_nonvacuous`), two minimal-parabolic statements for
-$n \ge 3$ are refuted under **standard Lean axioms**:
-
-- **Theorem 4.1** (`main.tex:861`, `arXiv:2209.03389v1`): refuted by
-  `Papers.arxiv_2209_03389.theorem4_1_refuted` and
-  `Papers.arxiv_2209_03389.counterexample_whittaker_gAntiDiag_recursion_finThree_zmodThree`
-  (see [Formalization Notes](#formalization-notes)). Because the unit-parameterized word map omits big-cell boundary
-  strata in $U_n(\mathbb{F}_q)$ for $n \ge 3$, the Gelfand–Tsetlin recursion holds on the
-  restricted locus `gtWhittakerFunction` (`Papers.arxiv_2209_03389.gtWhittakerFunction_succ_eq`,
-  with full decomposition `whittakerFunction_gAntiDiag_eq_gt_add_boundary` whose boundary term
-  vanishes for $n = 2$ by `gtWhittakerFunction_finTwo_eq`) rather than for the full Whittaker
-  function $\Psi_{\underline{\chi}_n}^{\mathrm{GL}_n}(a w_0)$. Downstream results not formalized
-  (depend on refuted Theorem 4.1): the $n \ge 3$ Gelfand–Tsetlin diagram formula of Theorem 2.3
-  (eq. (2.17)).
-- **Theorem 2.3 for $n \ge 3$** (`main.tex:668`, `arXiv:2209.03389v1`): the universal
-  single-diagram Gelfand–Tsetlin formula (eq. (2.17)) is refuted by
-  `Papers.arxiv_2209_03389.theorem2_3_refuted` and
-  `Papers.arxiv_2209_03389.counterexample_curtis_gAntiDiag_finThree_zmodThree` (see
-  [Formalization Notes](#formalization-notes)). Downstream results not formalized (depend on refuted Theorem 2.3 for
-  $n \ge 3$): none (the $n = 2$ case holds and is formalized unconditionally as
-  `Papers.arxiv_2209_03389.curtisHomSplitTorus_gAntiDiag_finTwo` and
-  `Papers.arxiv_2209_03389.curtisHomSplitTorus_gAntiDiag_finTwo_ne_zero_iff`; the universal
-  Bruhat-fiber formula and determinant support law for all $n$ are formalized as
-  `Papers.arxiv_2209_03389.curtisHomSplitTorus_gAntiDiag_coeff` and
-  `Papers.arxiv_2209_03389.curtisHomSplitTorus_gAntiDiag_coeff_eq_zero_of_det_ne`; the
-  resolved Gelfand–Tsetlin fiber-summed coefficient `gtCurtisCoeff` and uniform fiber cardinality
-  $(q - 1)^{(n-1)(n-2)/2}$ are formalized in `MinimalParabolics.lean`; and Remark 2.2's
-  double-coset index identity $\mathrm{ind}(g_{1,\dots,1}(a)) = |U_n|$ is independent and proved
-  unconditionally as `Papers.arxiv_2209_03389.doubleCosetIndex_gAntiDiag_eq_pow`).
 
 ## Module Map
 

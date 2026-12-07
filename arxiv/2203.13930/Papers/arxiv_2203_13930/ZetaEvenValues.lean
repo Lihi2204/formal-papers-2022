@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Moshaiov, "An elementary proof of the
-   rationality of $\zeta(2n)/\pi^{2n}$", arXiv:2203.13930 (v1),
-   https://arxiv.org/abs/2203.13930v1. Original paper copyright (c) 2022 the author(s), licensed
+   rationality of $\zeta(2n)/\pi^{2n}$", arXiv:2203.13930 (v2),
+   https://arxiv.org/abs/2203.13930v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 /-!
 # Euler's Formula and Rationality for Even Riemann Zeta Values
 
-This module completes Tom Moshaiov's elementary proof (`arXiv:2203.13930v1`) of Euler's formula
+This module completes Tom Moshaiov's elementary proof (`arXiv:2203.13930v2`) of Euler's formula
 for $\zeta(2k)$ and the rationality of $\zeta(2k) / \pi^{2k}$:
 
 * From $0 < \sin x < x < \tan x$ on $(0, \pi / 2)$, summing over $x_\ell = \frac{2\ell - 1}{4n}\pi$

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Goswami, Kuldip Singh Patel,
    Pradeep Kumar Sahu, "A novel difference equation approach for the stability and robustness of
-   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v1),
+   compact schemes for variable coefficient PDEs", arXiv:2209.02873 (v3),
    https://arxiv.org/abs/2209.02873. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2209_02873.CharacteristicPoly
 /-!
 # Numerical Tables 1, 2, and 4 Verification and `D_7^1` Erratum
 
-Verified numerical bounds for Section 5 of `arXiv:2209.02873v1`:
+Verified numerical bounds for Section 5 of `arXiv:2209.02873v3`:
 
 1. **Table 1 (`N = 2..8`, `dv = 1 / 10`)**: existence and spectral
    completeness of all 28 roots within `1 / 10000` of the printed entries (`μ.im = 0`, `2 < μ.re`),
@@ -43,7 +43,7 @@ Verified numerical bounds for Section 5 of `arXiv:2209.02873v1`:
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`), Section 5:
+* `revision_1.tex` (`arXiv:2209.02873v3`), Section 5:
   - Table 1 -> `paperBenchmarkPDE_table1_roots`,
     `table1_D7_duplicate_terms_counterexample`
   - Table 2 and Table 4 ->

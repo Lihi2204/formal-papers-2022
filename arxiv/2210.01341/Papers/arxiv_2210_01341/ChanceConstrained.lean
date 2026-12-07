@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov,
    "Safe and Stable Control Synthesis for Uncertain System Models via Distributionally Robust
-   Optimization", arXiv:2210.01341 (v1), https://arxiv.org/abs/2210.01341v1.
+   Optimization", arXiv:2210.01341 (v2), https://arxiv.org/abs/2210.01341v2.
    Copyright (c) 2022 Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -19,7 +19,7 @@ public import PaperLib.Optimization.DistributionallyRobust.WassersteinTailRisk
 Formalization of Section II-B (`tex/Background.tex`, lines 126–292) of Kehan Long, Yinzhuang Yi,
 Jorge Cortés, and Nikolay
 Atanasov, *Safe and Stable Control Synthesis for Uncertain System Models via Distributionally
-Robust Optimization* (`arXiv:2210.01341v1`):
+Robust Optimization* (`arXiv:2210.01341v2`):
 
 1. **Chance-constrained program (CCP) and CVaR approximation**:
    `Papers.arxiv_2210_01341.IsCCPFeasible`, `Papers.arxiv_2210_01341.IsCCPOptimal`,
@@ -41,7 +41,7 @@ Robust Optimization* (`arXiv:2210.01341v1`):
 
 ## Formalization Notes
 
-- **Complement violation boundary in `tex/Background.tex` (lines 281–282, `arXiv:2210.01341v1`)**:
+- **Complement violation boundary in `tex/Background.tex` (lines 281–282, `arXiv:2210.01341v2`)**:
   The prose states that
   $\inf_{\mathbb{P} \in \mathcal{M}_N^r} \mathbb{P}(G(z, \xi) \le 0) \ge 1 - \varepsilon$ is
   equivalent to

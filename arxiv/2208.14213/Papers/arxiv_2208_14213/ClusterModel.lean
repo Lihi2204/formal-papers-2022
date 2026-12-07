@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Harpreet
    S. Dhillon, Leandros Tassiulas, "Fundamentals of Clustered Molecular Nanonetworks",
-   arXiv:2208.14213 (v1), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
+   arXiv:2208.14213 (v2), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -30,7 +30,7 @@ import TauCeti.Probability.PointProcess.Poisson.IntegerValued
 This module formalizes the three-dimensional Poisson cluster process (PCP) and Thomas cluster
 process (TCP) spatial law, Slivnyak conditioning at the reference fusion center (FC), and the
 slotted Poisson molecular reception model of Azimi-Abarghouyi, Dhillon, and Tassiulas
-(`arXiv:2208.14213v1`, Sections II.A, II.C, and IV), proved under standard Lean axioms.
+(`arXiv:2208.14213v2`, Sections II.A, II.C, and IV), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ slotted Poisson molecular reception model of Azimi-Abarghouyi, Dhillon, and Tass
 
 ## Source correspondence
 
-- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v1`):
+- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v2`):
   - Section II.A (lines 197–207): `parentClusterIntensity`, `excludedParentIntensity`,
     `offspringSpatialMeasure`, `tcpOffspringSpatialMeasure`, `tcpClusterIntensity`,
     `pcpSpatialLaw`, `pcpSpatialProcess`, `isPoissonRandomMeasure_pcpSpatialLaw`,

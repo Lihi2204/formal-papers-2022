@@ -1,13 +1,15 @@
 # Duality Theory and Characterizations of Optimal Solutions for a Class of Conic Linear Problems
 
-Lean 4 formalization of `arXiv:2211.02522v1` by Nick Dimou, verified under standard Lean axioms
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2211.02522v2` by Nick Dimou, verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2211_02522`.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing Nick Dimou,
 *Duality theory and characterizations of optimal solutions for a class of conic linear problems*,
-`arXiv:2211.02522v1` (`main.tex`), together with the corresponding
+`arXiv:2211.02522v2` (`main.tex`), together with the corresponding
 compiling counterexamples and amended theorems in `namespace Papers.arxiv_2211_02522`.
 
 ### 1. Section 1 Cone Restriction in `(D^*)` and Dual Slater Attainment (`main.tex`, lines 99–118)
@@ -176,7 +178,7 @@ compiling counterexamples and amended theorems in `namespace Papers.arxiv_2211_0
 - **Title**: *Duality theory and characterizations of optimal solutions for a class of conic linear problems*
 - **Author(s)**: Nick Dimou
 - **Copyright**: Copyright © 2022 Nick Dimou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.02522 (`arXiv:2211.02522v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2211.02522 (`arXiv:2211.02522v2`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -184,7 +186,7 @@ compiling counterexamples and amended theorems in `namespace Papers.arxiv_2211_0
 ## Mathematical Scope
 
 All mathematical definitions, lemmas, propositions, theorems, corollaries, and examples in Sections
-1–5 of `arXiv:2211.02522v1` are formalized under standard Lean axioms without external axiom
+1–5 of `arXiv:2211.02522v2` are formalized under standard Lean axioms without external axiom
 extensions or open-conjecture hypotheses:
 
 - **Section 1 & Section 2 (`ConicSetup.lean`, `MainDuality.lean`)**: Conic linear primal–dual pair

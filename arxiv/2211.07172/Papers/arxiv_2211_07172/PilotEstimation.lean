@@ -36,7 +36,7 @@ and the effective sum-group rate.
 
 ## Source correspondence & errata
 Sections II-A, III-C, V (`eq:Disultx3`–`eq:bfgdstep`, Algorithms 1–4, Remark lines 901–903, Table I
-`tab:pilots`), and VI (line 1000) of `arXiv:2211.07172v1` (`JournalSC.tex`). Fixes `eq:cr_re`
+`tab:pilots`), and VI (line 1000) of `arXiv:2211.07172v2` (`JournalSC.tex`). Fixes `eq:cr_re`
 (`fullNetworkTerm` vs `crossTerms`, `Z_b^{UL-3}`, `√β^{UL-3}`), `(p_g^{DL})ᴴ → p_g^{DL}` in
 `eq:bsbflocal`/`eq:bsbflocalgs`, and `τ^{UL-1} = K` for non-uniform `Ω`.
 -/

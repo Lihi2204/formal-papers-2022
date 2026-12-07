@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Ferber, Taoan Huang, Daochen Zha,
    Martin Schubert, Benoit Steiner, Bistra Dilkina, Yuandong Tian, "SurCo: Learning Linear
-   Surrogates For Combinatorial Nonlinear Optimization Problems", arXiv:2210.12547 (v1),
+   Surrogates For Combinatorial Nonlinear Optimization Problems", arXiv:2210.12547 (v2),
    https://arxiv.org/abs/2210.12547. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.Compact
 This module formalizes the mathematical problem specification (Section 2) and the three linear
 surrogate optimization methods (`SurCo-zero`, `SurCo-prior`, and `SurCo-hybrid`, Section 3 and
 Appendix C) from Ferber et al., *SurCo: Learning Linear Surrogates For Combinatorial Nonlinear
-Optimization Problems* (`arXiv:2210.12547v1`).
+Optimization Problems* (`arXiv:2210.12547v2`).
 
 ## Main declarations
 

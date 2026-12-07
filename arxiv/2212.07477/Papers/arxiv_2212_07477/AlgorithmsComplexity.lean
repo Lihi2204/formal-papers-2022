@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadim Saad, Gaurav Gupta, Shima Alizadeh,
    Danielle C. Maddix, "Guiding continuous operator learning through Physics-based boundary
-   constraints", arXiv:2212.07477 (v1), https://arxiv.org/abs/2212.07477. Original paper
+   constraints", arXiv:2212.07477 (v2), https://arxiv.org/abs/2212.07477. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization under standard Lean axioms of the matrix-free Boundary enforcing Operator Network
 (BOON) algorithms, complexity bounds, and multi-layer nonlinear architecture from Saad, Gupta,
 Alizadeh, and Maddix, *Guiding continuous operator learning through Physics-based boundary
-constraints* (`arXiv:2212.07477v1`).
+constraints* (`arXiv:2212.07477v2`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ constraints* (`arXiv:2212.07477v1`).
 
 ## Formalization notes
 
-- In `arXiv:2212.07477v1` (Appendix C.2.2, `src/appendix.tex:401`), the final display in the
+- In `arXiv:2212.07477v2` (Appendix C.2.2, `src/appendix.tex:401`), the final display in the
   Neumann algorithm derivation retains an extraneous `\hat{\mathbf{y}}[0]` factor in
   `(\alpha_N(x_0,t)/c_0)\hat{\mathbf{y}}[0] - \sum_{k>0} (c_k/c_0)\hat{\mathbf{y}}[k]`, whereas
   Algorithm 2 (`src/methods.tex:84`) gives

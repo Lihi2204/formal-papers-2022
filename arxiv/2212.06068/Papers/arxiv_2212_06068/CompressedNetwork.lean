@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Borong Zhang, Leonardo Zepeda-Núñez, Qin
    Li, "Solving the Wide-band Inverse Scattering Problem via Equivariant Neural Networks",
-   arXiv:2212.06068 (v2), https://arxiv.org/abs/2212.06068, DOI:
+   arXiv:2212.06068 (v3), https://arxiv.org/abs/2212.06068, DOI:
    https://doi.org/10.1016/j.cam.2024.116050. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ compressed equivariant neural networks (Algorithms 1, 2, 4 & Figure 4), Table 1 
 inference FLOP `Asymptotics.IsBigO` bounds and sub-linear input-dimension `IsLittleO` scaling
 (Abstract & Section 3.2), empirical MSE / guarded relative RMSE rotational invariance under discrete
 $90^\circ$ rotations (Sections 4.1 & 4.4), and `Fin 64` (Figure 3) / `Fin 80` (Section 3.2, 4.5,
-Table 4) benchmarks from Borong Zhang, Leonardo Zepeda-Núñez, and Qin Li (`arXiv:2212.06068v2`,
+Table 4) benchmarks from Borong Zhang, Leonardo Zepeda-Núñez, and Qin Li (`arXiv:2212.06068v3`,
 `revision_clean.tex`).
 
 ## Main declarations (`namespace Papers.arxiv_2212_06068`)

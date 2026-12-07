@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicklas Sindlev Andersen, Marco Chiarandini,
    and Kristian Debrabant, "A Comparison of Different Approaches to Dynamic Origin-Destination
-   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v1), https://arxiv.org/abs/2202.00099.
+   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v2), https://arxiv.org/abs/2202.00099.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -32,7 +32,7 @@ This module formalizes the combinatorial network specification, demand box bound
 low-demand (LD) and high-demand (HD) seed scenarios, congestion delay ratio arithmetic,
 hyperparameter search grids, and dynamic traffic assignment (DTA) evaluation budgets from
 Andersen, Chiarandini, and Debrabant, *A Comparison of Different Approaches to Dynamic
-Origin-Destination Matrix Estimation in Urban Traffic* (`arXiv:2202.00099v1`).
+Origin-Destination Matrix Estimation in Urban Traffic* (`arXiv:2202.00099v2`).
 
 ## Main declarations
 
@@ -81,7 +81,7 @@ Origin-Destination Matrix Estimation in Urban Traffic* (`arXiv:2202.00099v1`).
 
 ## Formalization notes
 
-- In Section 5 (Experimental Setup, `arXiv:2202.00099v1`), the congestion delay proportion
+- In Section 5 (Experimental Setup, `arXiv:2202.00099v2`), the congestion delay proportion
   is written as $52\text{ seconds} / 338\text{ seconds} = 0.15\%$, omitting the factor of $100$
   needed to convert a decimal proportion to a percentage. The exact ratio is
   $52 / 338 = 2 / 13 \approx 0.1538 = 15.38\%$, strictly between $15\%$ and $16\%$ and distinct

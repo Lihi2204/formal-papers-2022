@@ -17,7 +17,10 @@ public import PaperLib.RingTheory.Spectrum.ZariskiLattice.Universal
 public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.Algebra.Category.Ring.Under.Basic
 public import Mathlib.CategoryTheory.Limits.Over
-public import Papers.arxiv_2212_02902.ZariskiSpectrum
+public import Mathlib.RingTheory.Localization.Away.Basic
+
+import Papers.arxiv_2212_02902.Localizations
+import Papers.arxiv_2212_02902.ZariskiSpectrum
 
 /-!
 # Universal Algebra Presheaves, Basic Sections, and Global Sections
@@ -42,35 +45,43 @@ isomorphisms to every witness `F x`, and ring/algebra paths in the source corres
   `Papers.arxiv_2212_02902.recPTtoCommAlgebraObj`,
   `Papers.arxiv_2212_02902.recPTtoCommAlgebraIso`,
   `Papers.arxiv_2212_02902.recPTtoCommAlgebraIso_trans`: `recPTtoCommAlgebra`
-  (`structuresheaf.tex`, ).
+  (`structuresheaf.tex`, Lemma 5).
 - `Papers.arxiv_2212_02902.universalPShf`,
   `Papers.arxiv_2212_02902.universalPShf_hom_unique`,
   `Papers.arxiv_2212_02902.universalPShfObjIso`,
   `Papers.arxiv_2212_02902.universalPShf_map_eq_unique`: `universalPShf`
-  (`structuresheaf.tex`, ).
+  (`structuresheaf.tex`, Lemma 6).
 - `Papers.arxiv_2212_02902.structureBasisPresheafUnder`,
   `Papers.arxiv_2212_02902.structureBasisPresheaf`,
   `Papers.arxiv_2212_02902.structureSheaf`: $\mathcal{P}_u$, $\mathcal{O}^B$, and
   $\mathcal{O}$ on `RingTheory.ZariskiLattice R`.
 - `Papers.arxiv_2212_02902.baseSections`,
   `Papers.arxiv_2212_02902.baseSectionsRingEquiv`: `baseSections`
-  (`structuresheaf.tex`, ), $\mathcal{O}(D(f)) \cong R_f$.
+  (`structuresheaf.tex`, Proposition 1), $\mathcal{O}(D(f)) \cong R_f$.
 - `Papers.arxiv_2212_02902.globalSections`,
   `Papers.arxiv_2212_02902.globalSectionsRingEquiv`: `globalSections`
-  (`structuresheaf.tex`, ), $\mathcal{O}(\top) \cong R$.
+  (`structuresheaf.tex`, Corollary 1), $\mathcal{O}(\top) \cong R$.
 
 ## Source correspondence
 
 - `structuresheaf.tex`, Section 5:
-  -  (lines 46–72).
-  -  (lines 76–125).
+  - Lemma 5 (`recPTtoCommAlgebra`, lines 46–72).
+  - Lemma 6 (`universalPShf`, lines 76–125).
   - $\mathcal{P}_u$, $\mathcal{O}^B$, $\mathcal{O}$ (lines 126–144).
-  -  (lines 146–157).
-  -  (lines 159–167).
+  - Proposition 1 (`baseSections`, lines 146–157).
+  - Corollary 1 (`globalSections`, lines 159–167).
 
 ## Formalization Notes
 
-None.
+- In Lean 4's non-univalent classical type theory (lacking HIT propositional truncation,
+  univalence/SIP, and Kraus's Prop. 2.3), Lemma 5 (`recPTtoCommAlgebra`) and Lemma 6
+  (`universalPShf`) eliminate out of `Nonempty` using `Classical.choice` (`recPTtoCommAlgebraObj`)
+  together with coherent canonical `Under (CommRingCat.of R)` isomorphisms
+  (`recPTtoCommAlgebraIso`, `universalPShfObjIso`, `universalPShf_map_eq_unique`) and universal
+  uniqueness (`recPTtoCommAlgebra`).
+- Univalent equality paths between commutative rings in Proposition 1 (`baseSections`) and
+  Corollary 1 (`globalSections`) are formalized as canonical `CommRingCat` isomorphisms and
+  `RingEquiv` equivalences (`≃+*`).
 -/
 
 public section
@@ -109,7 +120,7 @@ lemma recPTtoCommAlgebraIso_trans {X : Type*}
       recPTtoCommAlgebraIso F φ h x ≪≫ φ x y :=
   hcoh (Classical.choice h) x y
 
-/-- `recPTtoCommAlgebra` (`structuresheaf.tex`, ): given a family
+/-- `recPTtoCommAlgebra` (`structuresheaf.tex`, Lemma 5): given a family
 `F : X → Under (CommRingCat.of R)` equipped with coherent isomorphisms `φ x y : F x ≅ F y`
 satisfying `φ x z = φ x y ≪≫ φ y z`, there exists a descent map
 `G : Nonempty X → Under (CommRingCat.of R)` equipped with coherent isomorphisms `e h x : G h ≅ F x`
@@ -158,7 +169,7 @@ noncomputable def uniqueIsoOfContractible {C : Type*} [Category* C]
     hom_inv_id := @Subsingleton.elim _ hss1 _ _
     inv_hom_id := @Subsingleton.elim _ hss2 _ _ }
 
-/-- `universalPShf` (`structuresheaf.tex`, ): universal `R`-algebra
+/-- `universalPShf` (`structuresheaf.tex`, Lemma 6): universal `R`-algebra
 presheaf on the full subcategory `{ x : C // Nonempty (P x) }` induced by any family
 `F : (x : C) → P x → Under (CommRingCat.of R)` with contractible morphism types along `C`. -/
 noncomputable def universalPShf {C : Type*} [Category* C]
@@ -285,7 +296,7 @@ noncomputable def structureBasisPresheafUnderIso (f : R) :
       exact basicOpen_le_iff_unique_under_hom.mp hle)
     (ZariskiLattice.basicOpen f) ⟨f, rfl⟩
 
-/-- `baseSections` (`structuresheaf.tex`, ): canonical isomorphism
+/-- `baseSections` (`structuresheaf.tex`, Proposition 1): canonical isomorphism
 `𝓞(D(f)) ≅ R_f` in `CommRingCat`. -/
 noncomputable def baseSections (f : R) :
     (structureSheaf R).obj (op (ZariskiLattice.basicOpen f)) ≅
@@ -301,7 +312,7 @@ noncomputable def baseSectionsRingEquiv (f : R) :
     ((structureSheaf R).obj (op (ZariskiLattice.basicOpen f))) ≃+* Localization.Away f :=
   (baseSections f).commRingCatIsoToRingEquiv
 
-/-- `globalSections` (`structuresheaf.tex`, ): canonical isomorphism
+/-- `globalSections` (`structuresheaf.tex`, Corollary 1): canonical isomorphism
 `𝓞(⊤) ≅ R` in `CommRingCat`. -/
 noncomputable def globalSections :
     (structureSheaf R).obj (op (⊤ : ZariskiLattice R)) ≅ CommRingCat.of R :=

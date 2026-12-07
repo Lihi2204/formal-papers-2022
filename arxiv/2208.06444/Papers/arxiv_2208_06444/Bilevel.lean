@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Grübel, Richard Krug, Martin Schmidt,
    Winnifried Wollner, "A Successive Linear Relaxation Method for MINLPs with Multivariate
-   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v1), https://arxiv.org/abs/2208.06444.
+   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v2), https://arxiv.org/abs/2208.06444.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Algebra.Order.Star.Real
 # Nonlinear Bilevel Quadratic Problems and Hoffman-Based Lipschitz Bounds
 
 Formalization under standard Lean axioms of the nonlinear optimistic bilevel quadratic program
-application and implementation theory from `arXiv:2208.06444v1`: convex-quadratic upper levels
+application and implementation theory from `arXiv:2208.06444v2`: convex-quadratic upper levels
 coupled with parameterized possibly indefinite quadratic lower levels, optimal-value function
 reformulations, tight gradient-norm Lipschitz constants on compact boxes, the parameterized
 Hoffman error bound for lower-level polyhedra, global Lipschitz continuity of $\varphi$, slow

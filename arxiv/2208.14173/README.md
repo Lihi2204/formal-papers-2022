@@ -1,5 +1,7 @@
 # Consecutive $k$-out-of-$n$:$F$ Systems Have Unbounded Roots
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four minor mathematical discrepancies identified in the compiled source of Marilena Jianu, Leonard Dăuș, Vlad-Florin Drăgoi, and Valeriu Beiu, *Consecutive $k$-out-of-$n$:$F$ Systems Have Unbounded Roots* (`arXiv:2208.14173v1`), together with their Lean 4 counterexamples and amended statements in `namespace Papers.arxiv_2208_14173`.

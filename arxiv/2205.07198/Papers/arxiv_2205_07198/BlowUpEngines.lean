@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Measure.Haar.OfBasis
 /-!
 # Blow-Up Engines for One-Dimensional Nonlinear Wave Inequalities
 
-Provides the three finite-time blow-up engines used in Section 8 of `arXiv:2205.07198v3` under
+Provides the three finite-time blow-up engines used in Section 8 of `arXiv:2205.07198v4` under
 standard Lean axioms:
 
 1. `ode_riccati_blowup`: Riccati comparison blow-up for continuous functions satisfying
@@ -58,7 +58,7 @@ standard Lean axioms:
 ## Source correspondence
 
 - Section 8 (lines 2243–2555) in `MST_arXiv3.tex`
-  (`arXiv:2205.07198v3`).
+  (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

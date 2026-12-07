@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -10,8 +10,10 @@ https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC B
 Modifications: AI-generated Lean 4 formalization adapted from the source preprint.
 No endorsement by the authors or licensor is implied. -/
 
-public import Papers.arxiv_2208_12094.FiniteFilter
-public import Papers.arxiv_2208_12094.InfiniteFilter
+public import Papers.arxiv_2208_12094.Algorithm
+import Papers.arxiv_2208_12094.FiniteFilter
+import Papers.arxiv_2208_12094.InfiniteFilter
+import Papers.arxiv_2208_12094.KKTConvergence
 
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -23,9 +25,9 @@ Formalization of the successful-restoration convergence analysis and end-to-end 
 uniting both Criticality Routine outcomes (infinite Criticality Routine loop and finite Criticality
 Routine runs with infinite or finite filter updates) from Manuel Berkemeier and Sebastian Peitz,
 *Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using Inexact Gradients*
-(`arXiv:2208.12094v1`):
+(`arXiv:2208.12094v2`):
 
-- `convergence1` (`\label{thm:convergence1}`, finite-CR successful-restoration branch): existence
+- `convergence1` (Theorem 3, `.tex:3565-3607`, finite-CR successful-restoration branch): existence
   of a subsequence `{x_{φ r}}` converging to a feasible quasi-stationary limit point `xBar`, with
   `θ_{φ r} → 0`, `χ_{φ r} → 0`, `χ_{2, φ r} → 0`, `Δ_{φ r} → 0`, `n_{φ r} → 0`, and `C^2`
   problem data on an open neighborhood of `xBar`;
@@ -38,12 +40,13 @@ Routine runs with infinite or finite filter updates) from Manuel Berkemeier and 
 - `isMultiobjectiveKKT_of_convergence1_subseq`, `convergence_to_kkt_of_hasMFCQ`, and
   `convergence_to_kkt_of_global_hasMFCQ`: end-to-end KKT convergence under `HasMFCQ`.
 
-## Scope note
+## Formalization Notes
 
-The source theorem also mentions the alternative in which an external
-restoration procedure `(R)` fails by converging to an infeasible first-order critical point of `θ`.
-Because the source does not specify a concrete restoration algorithm or criticality definition for
-`(R)` and restricts its proof to the case where restoration succeeds, the formalization covers the
+The source theorem (Theorem 3, `.tex:3565-3607`) also mentions the alternative in which an external
+restoration procedure `(R)` (`.tex:1461-1465`) fails by converging to an infeasible first-order
+critical point of `θ`. Because the source leaves `(R)` and nonsmooth first-order criticality of
+`θ` unspecified, assumes at `.tex:1471` that restoration always succeeds, and restricts its proof
+(`.tex:3598-3607`) to the successful-restoration case, the formalization covers the
 successful-restoration branch (both infinite Criticality Routine looping and outer
 `TrustRegionFilterRun` traces).
 -/
@@ -114,16 +117,16 @@ private lemma exists_quasiStationary_subseq
     obtain ⟨⟨hχ_liminf, _⟩, hΔ_of_χ⟩ :=
       finite_filter_iterations_crit_min_convergence run hcb hnorms hfl hhess hsd hnorm hZ_fin
     have hχ_nn : ∀ᶠ k in atTop, 0 ≤ run.χ k :=
-      (eventually_ge_atTop k₀).mono fun k hk ↦ run.chi_nonneg (hk₀ k hk).2.1
+      (eventually_ge_atTop k₀).mono fun k hk ↦ run.chi_nonneg (hnorms.prob k) (hk₀ k hk).2.1
     have hχ_ub : ∃ B, ∀ᶠ k in atTop, run.χ k ≤ B :=
-      ⟨1, Eventually.of_forall fun k ↦ by rw [run.χ_def]; exact min_le_left 1 _⟩
+      ⟨1, Eventually.of_forall fun k ↦ by rw [run.χ_def, modCrit_apply]; exact min_le_left 1 _⟩
     have hfreq : ∀ δ > 0, ∀ N : ℕ, ∃ k ≥ N, k ≥ k₀ ∧ run.χ k < δ := by
       intro δ hδ N
       obtain ⟨k, hk_ge, hk_lt⟩ :=
         (liminf_eq_zero_iff_frequently_lt hχ_nn hχ_ub).mp hχ_liminf δ hδ (max N k₀)
       exact ⟨k, by omega, by omega, hk_lt⟩
     obtain ⟨φ, hφ_mono, hφ_ge, hφ_χ⟩ := exists_strictMono_tendsto_zero_of_frequently_lt_on
-      (fun k hk ↦ run.chi_nonneg (hk₀ k hk).2.1) hfreq
+      (fun k hk ↦ run.chi_nonneg (hnorms.prob k) (hk₀ k hk).2.1) hfreq
     have hφ_nonR : ∀ r, φ r ∉ run.restoreIndices := fun r ↦ (hk₀ (φ r) (hφ_ge r)).2.1
     have hc_pos : 0 < c := lt_of_lt_of_le zero_lt_one hnorms.one_le
     have hφ_χTwo : Tendsto (run.χTwo ∘ φ) atTop (𝓝 0) :=
@@ -232,9 +235,10 @@ theorem isMultiobjectiveKKT_of_convergence1_subseq
       (approxLinearizedFeasibleSet (run.mh (σ r)) (run.mg (σ r)) (run.xSeq (σ r)))
       (normTwoSeminorm n)) atTop (𝓝 0) :=
     (tendsto_modCrit_zero_iff _).mpr (hχTwo_eq.symm ▸ hχTwo_lim)
+  have hflσ := fun r ↦ (((isFullyLinearProblemModels_def ..).mp hfl).2.2.2 (σ r))
   exact kkt_of_inexact_quasiStationary_limit hSmooth (fun r ↦ run.iterate_mem_covering (σ r))
-    hxN_ball (fun r ↦ (hfl.2.2.2 (σ r)).1) (fun r ↦ (hfl.2.2.2 (σ r)).2.1)
-    (fun r ↦ (hfl.2.2.2 (σ r)).2.2.1) (fun r ↦ (run.hnonrestore_normal (σ r) (hσ_nonR r)).1.mem)
+    hxN_ball (fun r ↦ (hflσ r).1) (fun r ↦ (hflσ r).2.1)
+    (fun r ↦ (hflσ r).2.2.1) (fun r ↦ (run.hnonrestore_normal (σ r) (hσ_nonR r)).1.mem)
     hx_lim hn_lim hΔ_lim hfeas hω_lim hmfcq
 
 /-- **End-to-end KKT convergence on finite-CR runs**: under all standing assumptions, `run` has a
@@ -318,7 +322,7 @@ theorem quasiStationary_of_infiniteCrit
         (∀ j, ContDiffOn ℝ 2 (prob.ineqCon j) U)) ∧
       (prob.HasMFCQ x → prob.IsMultiobjectiveKKT x) := by
   have hxS : x ∈ S := hball (self_mem_trustRegionBall νTr x crit.hΔBar_pos.le)
-  have hinf := infinite_crit_routine crit hνTr hxS hfl_g hfl_h hint_g hint_h
+  have hinf := infinite_crit_routine crit hνTr hνProb hxS hfl_g hfl_h hint_g hint_h
   have hfeas : prob.IsFeasible x := (prob.infeasibility_eq_zero_iff x).mp hinf.1
   have hSmooth := hcb.exists_open_contDiffOn hxS
   exact ⟨hfeas, hinf.1, hinf.2.1, hinf.2.2, hSmooth, fun hmfcq ↦

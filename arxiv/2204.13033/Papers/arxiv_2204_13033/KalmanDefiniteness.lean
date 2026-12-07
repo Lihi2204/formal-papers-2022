@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 Core discrete-time stability, singular-value, (semi-)contractivity, and (scaled) hypocontractivity
 definitions together with the universal Kalman rank / finite-horizon Gramian /
-Popov-Belevitch-Hautus (PBH) definiteness engine for `arXiv:2204.13033v2`
+Popov-Belevitch-Hautus (PBH) definiteness engine for `arXiv:2204.13033v3`
 (`AAM-2022-HCIndex_rev.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ Popov-Belevitch-Hautus (PBH) definiteness engine for `arXiv:2204.13033v2`
 
 ## Source correspondence
 
-- `arXiv:2204.13033v2`, `\eqref{DDE:B}`, `\eqref{DS:A}`, `\eqref{Dm:A}`, `\eqref{mA:scale}`,
+- `arXiv:2204.13033v3`, `\eqref{DDE:B}`, `\eqref{DS:A}`, `\eqref{Dm:A}`, `\eqref{mA:scale}`,
   `\label{def-SdHC-index}`:
   `IsLyapunovStableDDE`, `IsAsymptoticallyStableDDE`, `maxSingularValue`, `minSingularValue`,
   `l2_opNorm_eq_sqrt_l2_opNorm_conjTranspose_mul_self`, `IsContractive`, `IsSemiContractive`,

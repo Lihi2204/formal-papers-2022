@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Colcombet, Nathanaël Fijalkow,
-   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024,
+   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024v4,
    https://arxiv.org/abs/2212.12024, DOI: https://doi.org/10.46298/lmcs-20(1:10)2024. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2212_12024.Defs
-public import Papers.arxiv_2212_12024.UpperBounds
+import Papers.arxiv_2212_12024.UpperBounds
 import Cslib.Foundations.Data.OmegaSequence.Init
 import Mathlib.Data.ENat.Lattice
 import Mathlib.Data.Set.Finite.Basic
@@ -22,7 +22,7 @@ import Mathlib.Order.WellFounded
 # Counterexample Without Uncolored / Neutral Transitions
 
 Under the literal arena definition in Section 2 of Thomas Colcombet, Nathanaël Fijalkow, and
-Florian Horn, *"Playing Safe, Ten Years Later"* (`arXiv:2212.12024`, LMCS 20(1:10), 2024),
+Florian Horn, *"Playing Safe, Ten Years Later"* (`arXiv:2212.12024v4`, LMCS 20(1:10), 2024),
 every edge carries a color `c : E → A` with no uncolored (`ε`) transitions. In Figure 2
 (`main.tex:613-615`), however, the lower-bound construction relies on uncolored transitions from
 `v'_0` to `v_1, ..., v_K`.

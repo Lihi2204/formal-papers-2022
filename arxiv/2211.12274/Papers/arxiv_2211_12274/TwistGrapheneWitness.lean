@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ This module formalizes:
    (`twistedGrapheneMoireMatrix_col_norm_sq`, `twistedGrapheneMoireMatrix_col_norm`) and a
    concrete twisted bilayer graphene witness (`grapheneTwistedBilayer_witness`) for Section 4.1
    (`Revision.tex`, $\theta = \pi / 180$, $\lambda = 37950$, $\mu = 47352$), establishing joint
-   non-vacuity of all hypotheses of Theorem `\ref{thm:est}` and strict non-trivial relaxation
+   non-vacuity of all hypotheses of Theorem 4.1 and strict non-trivial relaxation
    $\mathbf{u}^* \neq \mathbf{0}$.
 2. The negative-sine counterexample (`twistedBilayer_unabs_bound_counterexample`) showing that at
    $\theta = -\pi / 180$ ($\theta \notin \pi\mathbb{Z}$ with $\sin(\theta/2) < 0$), the literal
@@ -72,12 +72,12 @@ This module formalizes:
 ## Source correspondence
 
 * `Revision.tex`, Section 1 (`Revision.tex:103`) & Section 4.1
-  (`\label{sec:4types}`, Theorem `\ref{thm:est}`): `twistedGrapheneMoireMatrix_col_norm_sq`,
+  (Theorem 4.1): `twistedGrapheneMoireMatrix_col_norm_sq`,
   `twistedGrapheneMoireMatrix_col_norm`, `grapheneTestPotential`, `grapheneTwistedBilayer_witness`,
   `exists_twistedBilayerMinimizer_and_norm_le_of_not_int_mul_pi`,
   `twistedBilayer_unabs_bound_counterexample`.
-* `Revision.tex`, Section 5.1 (`\label{sec:numerical}`,
-  `Revision.tex:757--830`): `grapheneNumericalBasis`, `grapheneGSFEKernel`, `grapheneLayerGSFE`,
+* `Revision.tex`, Section 5.1 (`Revision.tex:757--830`): `grapheneNumericalBasis`,
+  `grapheneGSFEKernel`, `grapheneLayerGSFE`,
   `grapheneLayerGSFE_disregistry_symm`, `gridNode`, `dftCoeff2D` (using the plane-wave wavenumber
   set $\mathbf{k} \in \mathcal{G}_N^*$ rather than the printed index typo
   $\mathbf{k} \in \mathcal{G}_N$ at `Revision.tex:818`), `fourierInterp2D`,
@@ -90,7 +90,7 @@ This module formalizes:
 
 ## Formalization Notes
 
-* In `Revision.tex` Section 4.1 Theorem `\ref{thm:est}` (`Revision.tex:546`), the prefactor on
+* In `Revision.tex` Section 4.1 Theorem 4.1 (`Revision.tex:546`), the prefactor on
   the right-hand side of the Sobolev norm estimate is written $(2\sin(\theta/2))^{-1}$ for any
   angle $\theta$ not an integer multiple of $\pi$. At $\theta = -\pi / 180$ (which satisfies
   $\theta \notin \pi\mathbb{Z}$), $\sin(\theta/2) < 0$, so the literal right-hand side
@@ -98,8 +98,8 @@ This module formalizes:
   (`twistedBilayer_unabs_bound_counterexample`). Replacing $2\sin(\theta/2)$ by
   $2|\sin(\theta/2)|$ yields the valid bound for all $\theta \notin \pi\mathbb{Z}$
   (`exists_twistedBilayerMinimizer_and_norm_le_of_not_int_mul_pi`).
-* In `Revision.tex` Section 5.1 (`Revision.tex:825--828`) vs. Eq. `\eqref{eq:misfitEnergy}`
-  (`Revision.tex:287--289`, `arXiv:2211.12274v1`), the uniform $N \times N$ misfit quadrature
+* In `Revision.tex` Section 5.1 (`Revision.tex:825--828`) vs. Eq. (7)
+  (`Revision.tex:287--289`, `arXiv:2211.12274v2`), the uniform $N \times N$ misfit quadrature
   prints plus signs $\phi(2\pi(\boldsymbol{\xi} + A_2^{-1}(\mathbf{u}_1^N - \mathbf{u}_2^N))) +
   \phi(2\pi(\boldsymbol{\xi} + A_1^{-1}(\mathbf{u}_1^N - \mathbf{u}_2^N)))$, which evaluates the
   continuum integrand at $-\mathbf{v} = \mathbf{u}_2^N - \mathbf{u}_1^N$ rather than
@@ -1283,7 +1283,7 @@ private lemma inv_twistedLayer1_mul_twistedLayer2_graphene_pi_div_three :
 
 /-- Concrete twisted bilayer graphene counterexample to the printed `+` signs in the §5.1
 uniform misfit quadrature (`Revision.tex:825--828` vs. `Revision.tex:287--289`,
-`arXiv:2211.12274v1`): using `grapheneNumericalBasis 1`, twist angle $\theta = \pi / 3$,
+`arXiv:2211.12274v2`): using `grapheneNumericalBasis 1`, twist angle $\theta = \pi / 3$,
 Table 1 GSFE parameters ($c_0 = 7.076$, $c_1 = 4.064$, $c_2 = -0.374$, $c_3 = -0.095$),
 $N = 4$, and nodal displacement
 $\mathbf{v}(\boldsymbol{\xi}) = \mathbf{1}_{\boldsymbol{\xi}=(1,0)}\, A_2 (1/4, 0)^T$, the printed

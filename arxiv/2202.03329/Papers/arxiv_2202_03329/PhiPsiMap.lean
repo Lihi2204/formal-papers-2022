@@ -17,7 +17,7 @@ public import Papers.arxiv_2202_03329.PhiAuxSeries
 # The 2-to-1 Map $\psi : A(n) \to U(n)$ and Exceptional Image Classification
 
 This module formalizes in Lean under standard Lean axioms the two-step map `phiPsi` from
-Section 5.2 of `arXiv:2202.03329v1`, its fiber bound `card_filter_phiPsi_eq_le_two`, and the
+Section 5.2 of `arXiv:2202.03329v2`, its fiber bound `card_filter_phiPsi_eq_le_two`, and the
 classification `bad_classification` of image elements outside $B(n)$.
 
 ## Formalization Notes

@@ -36,7 +36,7 @@ Lemma 2.5).
 
 ## Main declarations
 
-* `Papers.«arxiv-2204.04613».exists_norm_moebiusCharSum_le_zeroDensityFinset`: uniform
+* `Papers.arxiv_2204_04613.exists_norm_moebiusCharSum_le_zeroDensityFinset`: uniform
   stepped-contour bound on `‖moebiusCharSum (N : ℝ) ψ‖` for all `1 ≤ N ≤ ⌊y_max⌋₊` (`y_max ≥ 8`),
   with an `N`-independent right-hand side controlled by `DirichletCharacter.zeroDensityFinset ψ θ H`
   at height `H = (⌊y_max ^ 3 / 4⌋₊ : ℝ) + 6`.

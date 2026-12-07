@@ -51,7 +51,7 @@ $\mathcal{P}_n^{(k)}(b; x)$ for $b = \lambda + i\eta$ ($\lambda \ge 1$, $\eta \i
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 3, Theorem 3.3: `crrZeroSet`,
     `exists_many_zeros_crrPoly_in_Ioo`, `dense_crrZeroSet`.
   - Section 3, Corollary 3.3.1: `assocCrrZeroSet`,

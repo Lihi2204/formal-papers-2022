@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of the WKB/SVE ansatz, phase-averaged Hamilton's principle, variational equations,
 dispersion relation, wave-action conservation, and reduced Euler–Poincaré equation from Section 2.4
-of Holm–Hu–Street (`arXiv:2202.04446v1`).
+of Holm–Hu–Street (`arXiv:2202.04446v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ of Holm–Hu–Street (`arXiv:2202.04446v1`).
 ## Source correspondence
 
 * Section 2.4 (`\eqref{SVE-ansatz}`--`\eqref{EPeqn-SVE}`, lines 680--798 and 829--841) of
-  `main.tex` (`arXiv:2202.04446v1`).
+  `main.tex` (`arXiv:2202.04446v2`).
 -/
 
 public section

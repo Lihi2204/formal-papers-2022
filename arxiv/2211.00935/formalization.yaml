@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2211.00935"
     source_category: "arxiv"
     arxiv: "2211.00935"
+    arxiv_version: "v1"
     submitted_date: "2023-04-13"
     doi: "10.1090/proc/16230"
     venue: "Proceedings of the American Mathematical Society (Rank #83)"

@@ -40,7 +40,7 @@ coefficientwise partial non-negativity relation $\succeq_S 0$.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.03329v1`):
+Source file: `main.tex` (`arXiv:2202.03329v2`):
 
 - Section 1 (, lines 118--160): `mockThetaOmega`, `mockThetaNu`,
   `mockThetaPhi`.

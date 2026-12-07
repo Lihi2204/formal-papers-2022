@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qi Cai, Zhuoran Yang, Zhaoran Wang,
    "Reinforcement Learning from Partial Observation: Linear Function Approximation with Provable
-   Sample Efficiency", arXiv:2204.09787 (v1), https://arxiv.org/abs/2204.09787. Original paper
+   Sample Efficiency", arXiv:2204.09787 (v2), https://arxiv.org/abs/2204.09787. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the two-step observation density, bridge-weighted kernel
 $\mathcal{B}^\theta_{h, a}$, and minimax integral operators $\mathbb{F}^\theta_{h, a}$ and
 $\mathbb{V}^\theta_{h, a}$ on $\mathcal{O}^3$, together with their $L^\infty \to L^\infty$
 sup-norm bound, $L^1 \to L^1$ operator-norm bound, and duality relation from Cai, Yang, and Wang
-(`arXiv:2204.09787v1`). See `Papers/arxiv_2204_09787/EstEq.lean` for Lemmas C.1, 3.3, and E.3.
+(`arXiv:2204.09787v2`). See `Papers/arxiv_2204_09787/EstEq.lean` for Lemmas C.1, 3.3, and E.3.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Multi-Step Hermitization of Crypto-Hermitian Quantum Hamiltonians (`arXiv:2203.02674v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Miloslav Znojil, *"Feasibility and method of multi-step Hermitization
 of crypto-Hermitian quantum Hamiltonians"* (`arXiv:2203.02674v1`, *Eur. Phys. J. Plus* 137 (2022)
 335), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

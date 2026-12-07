@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saeed Salehi, "A Reunion of Gödel,
-   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v1), https://arxiv.org/abs/2210.04502.
+   Tarski, Carnap, and Rosser", arXiv:2210.04502 (v2), https://arxiv.org/abs/2210.04502.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ Chaitin-style complexity proofs over strict Robinson arithmetic $\mathsf{Q}_<$
 (`FirstOrder.StrictArithmetic.robinsonQLt` in `FirstOrder.Language.strictArithmetic`
 $= \{0, 1, <, +, \times\}$) for Gödel–Tarski's Truth-Undefinability Theorem and Gödel–Carnap's
 Weak Syntactic Diagonal Lemma from Section 3 of Saeed Salehi,
-*A Reunion of Gödel, Tarski, Carnap, and Rosser* (`arXiv:2210.04502v1`).
+*A Reunion of Gödel, Tarski, Carnap, and Rosser* (`arXiv:2210.04502v2`).
 
 Oracle computations relative to any unary formula $\Upsilon(x)$ are modeled on single-oracle
 programs (`TauCeti.Oracle.Single.Code`) via stage-bounded finite oracle strings

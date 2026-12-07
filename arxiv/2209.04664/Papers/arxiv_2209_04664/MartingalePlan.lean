@@ -19,7 +19,7 @@ public import PaperLib.MeasureTheory.OptimalTransport.MomentConvergence
 # Backward Martingale Transport Plans, Weak Duality, and $\mathcal{W}_2$-Compactness (Section 2)
 
 This module formalizes the foundational transport-plan identities and Lemmas 1–2 from
-Section 2 (`\label{sec:3}`) of Kramkov and Sîrbu (`arXiv:2209.04664v1`):
+Section 2 (`\label{sec:3}`) of Kramkov and Sîrbu (`arXiv:2209.04664v3`):
 
 - **Quadratic-growth integrability**: Every Borel probability measure with finite second moment
   integrates continuous functions of quadratic growth, including $S(x, y)$, $S(x, x)$, and

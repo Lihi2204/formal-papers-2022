@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noble Mushtak, Daniel Lemire, "Fast Number
-   Parsing Without Fallback", arXiv:2212.06644 (v1), https://arxiv.org/abs/2212.06644, DOI:
+   Parsing Without Fallback", arXiv:2212.06644 (v2), https://arxiv.org/abs/2212.06644, DOI:
    https://doi.org/10.1002/spe.3198. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_06644.ConvergentRescale
 
 Lean 4 formalization of the main no-fallback verification and Section 4 elimination theorems from
 Noble Mushtak and Daniel Lemire, *Fast Number Parsing Without Fallback*
-(`arXiv:2212.06644v1`, `shortfastfloat.tex`).
+(`arXiv:2212.06644v2`, `shortfastfloat.tex`).
 
 All declarations live in `namespace Papers.arxiv_2212_06644`. Using fuel-bounded binary
 exponentiation and 16-bit-strided binary logarithm helpers, we certify under standard Lean axioms

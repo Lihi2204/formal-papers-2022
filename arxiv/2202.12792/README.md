@@ -1,42 +1,44 @@
-# Separable Symmetric Tensors and Separable Anti-Symmetric Tensors (`arXiv:2202.12792v1`)
+# Separable Symmetric Tensors and Separable Anti-Symmetric Tensors (`arXiv:2202.12792v3`)
 
-Lean 4 formalization of Changqing Xu, *Separable symmetric tensors and separable anti-symmetric tensors* (`arXiv:2202.12792v1`, 2022). Every definition, lemma, proposition, theorem, corollary, example, and the closing conjecture of the preprint is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external axioms.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Changqing Xu, *Separable symmetric tensors and separable anti-symmetric tensors* (`arXiv:2202.12792v3`, 2022). Every definition, lemma, proposition, theorem, corollary, example, and the closing conjecture of the preprint is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external axioms.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing `main.tex` (`arXiv:2202.12792v1`), together with the corresponding Lean counterexamples and amended statements in `namespace Papers.arxiv_2202_12792`.
+The notes below record statement discrepancies identified while formalizing `main.tex` (`arXiv:2202.12792v3`), together with the corresponding Lean counterexamples and amended statements in `namespace Papers.arxiv_2202_12792`.
 
-### 1. Symmetrization Prefactor on Symmetric Tensors (`main.tex`, Section 3, lines 367–375, `arXiv:2202.12792v1`)
+### 1. Symmetrization Prefactor on Symmetric Tensors (`main.tex`, Section 3, lines 367–375, `arXiv:2202.12792v3`)
 
 - **Source text**: Equation (3.2) defines the symmetrization operator with prefactor $(m!)^{-1/2}$,
   $$\mathcal{S} = \frac{1}{\sqrt{m!}} \sum_{\sigma \in \mathcal{P}_m} \sigma,$$
   so that Theorem 3.1 (`\langle \mathcal{S}(U), \mathcal{S}(V) \rangle = \mathrm{perm}(A)`) holds without an extra combinatorial factor. Immediately below Equation (3.3) (lines 374–375), the prose states that $\mathcal{A}$ is symmetric if and only if $\mathcal{A} = \mathcal{S}(\mathcal{A})$ and has the same associated homogeneous polynomial as $\mathcal{S}(\mathcal{A})$ (properties of the unnormalized projection $\frac{1}{m!} \sum_{\sigma} \sigma$).
 - **Counterexample and repaired characterization**: For $m \ge 2$ and any nonzero symmetric tensor $\mathcal{A}$, summing over all $m!$ permutations scales $\mathcal{A}$ by $m! / \sqrt{m!} = \sqrt{m!} \neq 1$. In `SymmAntisymm.lean`, `symmOp_ne_self_witness` verifies `symmOp (CubicTensor.identity 2 2) ≠ CubicTensor.identity 2 2`, while `isSymmetric_iff_symmOp_eq_sqrt_smul` and `homogForm_symmOp` prove the exact identities `A.IsSymmetric ↔ symmOp A = (algebraMap ℝ 𝕜 (Real.sqrt m.factorial)) • A` and `(symmOp A).homogForm x = Real.sqrt m.factorial * A.homogForm x`. (Similarly, in Section 4 lines 565–571, $\mathcal{Q}_n := \mathcal{L}(\mathbf{e}_1 \times \cdots \times \mathbf{e}_n)$ has nonzero entries $\pm (n!)^{-1/2}$ as proved in `stdSAS_apply_of_bijective`, with $\mathcal{L}(A_1 \times \cdots \times A_n) = \det(A)\, \mathcal{Q}_n$ holding with the exact scalar $\det(A)$ in `extWedge_eq_det_smul_stdSAS`.)
 
-### 2. Recursive Bowtie Formula for Exterior Wedges (`main.tex`, Section 3, Theorem 3.6, lines 484–498, `arXiv:2202.12792v1`)
+### 2. Recursive Bowtie Formula for Exterior Wedges (`main.tex`, Section 3, Theorem 3.6, lines 484–498, `arXiv:2202.12792v3`)
 
 - **Source statement**: Equation (3.10) defines for $\mathcal{A} \in \mathcal{T}_{p-1;n}$ and $\mathbf{u} \in \mathbb{R}^n$ the unsigned average $\mathcal{A} \bowtie \mathbf{u} = \frac{1}{p} \sum_{j=1}^p \mathcal{A} \boxtimes_j \mathbf{u}$, and Theorem 3.6 states that $\mathcal{A}^{(k)} := \mathbf{v}_1 \wedge \cdots \wedge \mathbf{v}_k$ satisfies $\mathcal{A}^{(p+1)} = \mathcal{A}^{(p)} \bowtie \mathbf{v}_{p+1}$ for $p = 2, \ldots, m - 1$.
 - **Note**: Inserting $\mathbf{v}_{p+1}$ into mode $j$ of an exterior wedge requires the Laplace sign $(-1)^{(p+1)-j}$, and under the $(k!)^{-1/2}$ normalization of $\mathcal{L}$ the prefactor stepping from order $p$ to order $p + 1$ is $(p + 1)^{-1/2}$ rather than $(p + 1)^{-1}$. Without the alternating signs, $\mathcal{A}^{(p)} \bowtie \mathbf{v}_{p+1}$ is not anti-symmetric.
 - **Counterexample and amended theorem**: In `SymmAntisymm.lean`, `bowtieProd_extWedge_ne_witness` proves on the standard basis $\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3 \in \mathbb{R}^3$ ($p = 2, n = 3$) that `bowtieProd (extWedge ![e₁, e₂]) e₃ ≠ extWedge ![e₁, e₂, e₃]` and is not anti-symmetric. With the signed exterior bowtie `signedBowtieProd` (carrying $(-1)^{p-j} / \sqrt{p + 1}$) and unsigned symmetric bowtie `symmBowtieProd` (carrying $1 / \sqrt{p + 1}$), `signedBowtieProd_extWedge` and `symmBowtieProd_symmWedge` establish both recurrences for all $p \ge 0$.
 
-### 3. Transposition Subspace Dimension in Example 3.8 (`main.tex`, Section 3, Example 3.8, lines 509–517, `arXiv:2202.12792v1`)
+### 3. Transposition Subspace Dimension in Example 3.8 (`main.tex`, Section 3, Example 3.8, lines 509–517, `arXiv:2202.12792v3`)
 
 - **Source statement**: On $\mathcal{T}_{4;2}$, Example 3.8 considers the 4-cycle $\sigma = (2341)$ and transposition $\beta = (12)$, stating $\dim(\Gamma(\sigma)) = 6$ and $\dim(\Psi_\beta) = 4$ where $\Psi_\beta$ is described in text as the subspace of $\beta$-symmetric tensors.
 - **Clarification and formalized dimensions**: For $\sigma = (2341)$, the $\sigma$-symmetric subspace $\Gamma(\sigma)$ indeed has dimension $6$ (`finrank_sigmaSymmSubspace_example38`). For $\beta = (12)$ on $[2]^4$, modes $3$ and $4$ vary freely over $4$ index pairs: the $\beta$-sign-symmetric ($\beta(\mathcal{A}) = -\mathcal{A}$) subspace has dimension $1 \times 4 = 4$ (`finrank_betaSignSymmSubspace_example38`), whereas the $\beta$-symmetric ($\beta(\mathcal{A}) = \mathcal{A}$) subspace has dimension $3 \times 4 = 12$ (`finrank_betaSymmSubspace_example38`).
 
-### 4. Zero Eigenvalues of Higher Even-Order Invertible Tensors (`main.tex`, Section 4, Lemma 4.1, lines 536–547, `arXiv:2202.12792v1`)
+### 4. Zero Eigenvalues of Higher Even-Order Invertible Tensors (`main.tex`, Section 4, Lemma 4.1, lines 536–547, `arXiv:2202.12792v3`)
 
 - **Source statement**: Lemma 4.1 states that if $1 \le m < n$, $m = 2k$ is even, and $\mathcal{A} \in \mathcal{T}_{m;n}$ is invertible, then $0 \notin \pi(\mathcal{A})$. Its proof writes $\mathbf{x}^{[m-1]} = (\mathcal{B}\mathcal{A})\mathbf{x}^{m-1} = \mathcal{B}(\mathcal{A}\mathbf{x}^{m-1})$ for $\mathcal{B} = \mathcal{A}^{-1}$.
 - **Note**: Even-order multiplication $\mathcal{B}\mathcal{A}$ contracts $k$ modes, whereas $\mathcal{A}\mathbf{x}^{m-1}$ contracts $m - 1 = 2k - 1$ modes; these two contractions coincide for $k = 1$ ($m = 2$, matrices) but do not associate as $\mathcal{B}(\mathcal{A}\mathbf{x}^{m-1})$ when $k \ge 2$.
 - **Counterexample and amended theorems**: In `SeparableInvertibility.lean`, `lemma41Counterexample` constructs an explicit invertible tensor in $\mathcal{T}_{4;5}$ ($m = 4, k = 2, n = 5$, satisfying $1 \le m < n$) whose NS matrix is a permutation matrix swapping $(1, 1)$ and $(1, 2)$, and proves `isEvenInvertible_lemma41Counterexample`, `isRealEigenpair_zero_lemma41Counterexample` (with eigenvector $\mathbf{e}_1 \in \mathbb{R}^5 \setminus \{0\}$), and `isComplexEigenvalue_zero_lemma41Counterexample`. For $m = 2$ ($k = 1$), `not_isRealEigenvalue_zero_of_isEvenInvertible_two` and `not_isComplexEigenvalue_zero_of_isEvenInvertible_two` prove $0 \notin \pi(\mathcal{A})$; for arbitrary even order $m = 2k$, `halfContract_ne_zero_of_isEvenInvertible` proves that the $k$-mode contraction satisfies $\mathcal{A}\mathbf{x}^k \neq 0$ for all $\mathbf{x} \neq 0$, which yields Theorem 4.2 (`not_isEvenInvertible_of_isSeparable`) in its full unmodified generality.
 
-### 5. Separability of Third-Order Anti-Symmetric Tensors in Dimension 4 vs. $n \ge 5$ (`main.tex`, Section 4, Example 4.5, lines 611–625, `arXiv:2202.12792v1`)
+### 5. Separability of Third-Order Anti-Symmetric Tensors in Dimension 4 vs. $n \ge 5$ (`main.tex`, Section 4, Example 4.5, lines 611–625, `arXiv:2202.12792v3`)
 
 - **Source statement**: Example 4.5 defines an explicit anti-symmetric tensor $\mathcal{A} \in \mathcal{T}_{3;4}$ (Equations (4.7)–(4.10)) and argues that $\mathcal{A}$ is not separable by inferring $A[2:4, :] = I_3$ and $A[1:3, :] = I_3$ from its principal $3 \times 3 \times 3$ subtensors.
 - **Note**: Theorem 4.3 constrains only the determinants $\det(A[I, :])$ of the $3 \times 3$ submatrices rather than forcing them to equal $I_3$. Because $\dim \Lambda^3 \mathbb{R}^4 = 4$ (every $3$-vector in $\mathbb{R}^4$ is dual to a linear functional and spans its $3$-dimensional kernel), every anti-symmetric tensor in $\mathcal{T}_{3;4}$ is separable.
 - **Counterexample and sharp threshold**: In `SeparableInvertibility.lean`, `isSeparableAntiSymm_of_isAntiSymmetric_three_four` proves that every anti-symmetric tensor in $\mathcal{T}_{3;4}$ is separable anti-symmetric, and `isAntiSymmetric_and_isSeparableAntiSymm_example45Tensor` exhibits the explicit factorization $\mathcal{A} = (\sqrt{6}(1,0,0,1)^\top) \wedge (0,1,0,-3)^\top \wedge (0,0,1,2)^\top$ matching all entries of Equations (4.7)–(4.10). Non-separable anti-symmetric third-order tensors arise if and only if $n \ge 5$, proved via the Grassmann–Plücker quadric in `nonSeparableAntiSymm35` ($\mathbf{e}_1 \wedge \mathbf{e}_2 \wedge \mathbf{e}_5 + \mathbf{e}_3 \wedge \mathbf{e}_4 \wedge \mathbf{e}_5 \in \mathcal{T}_{3;5}$), `exists_isAntiSymmetric_not_isSeparable_three`, and `forall_isAntiSymmetric_isSeparable_three_iff`.
 
-### 6. CP Rank of Third-Order Exterior Wedges (`main.tex`, Section 5, Corollary 5.4, lines 718–725, `arXiv:2202.12792v1`)
+### 6. CP Rank of Third-Order Exterior Wedges (`main.tex`, Section 5, Corollary 5.4, lines 718–725, `arXiv:2202.12792v3`)
 
 - **Source statement**: Corollary 5.4 deduces from Theorem 5.3 that for $\mathcal{A} = \alpha_1 \wedge \cdots \wedge \alpha_m$ ($\alpha_j \in \mathbb{R}^n$), $\mathrm{rank}(\mathcal{A}) \le m!$, with $\mathrm{rank}(\mathcal{A}) = m!$ whenever $\alpha_1, \ldots, \alpha_m$ are linearly independent (and remarks in lines 724–725 that a $4$-order $3$-dimensional nonzero separable tensor can attain rank $4! = 24$, and in the abstract/introduction that this achieves $\mathrm{rank}(\mathcal{A}) = 6$ in $\mathbb{R}^{3 \times 3 \times 3}$).
 - **Note**: Linear independence of the $m!$ summands $\{\alpha_{\sigma(1)} \times \cdots \times \alpha_{\sigma(m)} : \sigma \in S_m\}$ in $\mathcal{T}_{m;n}$ (Theorem 5.3) does not prevent $\mathcal{A}$ from admitting a shorter decomposition using other rank-1 tensors outside that $m!$-element set when $m \ge 3$ (and over $\mathbb{R}$, Lavrauw–Pavan–Zanella 2013 shows the maximum real CP rank in $\mathbb{R}^{3 \times 3 \times 3}$ is $5$).
@@ -47,7 +49,7 @@ The notes below record statement discrepancies identified while formalizing `mai
 - **Title**: *Separable symmetric tensors and separable anti-symmetric tensors*
 - **Author(s)**: Changqing Xu
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2202.12792 (`arXiv:2202.12792v1`); arXiv math.AG (2022)
+- **Source**: https://arxiv.org/abs/2202.12792 (`arXiv:2202.12792v3`); arXiv math.AG (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -72,7 +74,7 @@ All declarations are organized under `namespace Papers.arxiv_2202_12792` on cano
 
 ## Module Mapping
 
-| Source section (`arXiv:2202.12792v1`) | Lean module | Contents |
+| Source section (`arXiv:2202.12792v3`) | Lean module | Contents |
 |:--- |:--- |:--- |
 | Sections 1–2 (`main.tex` lines 204–355) | `Papers/arxiv_2202_12792/EvenOrderInvertibility.lean` | Odd-order symmetric PSD vanishing, mode-`k` product, `t`-product, `S`-product, even-order identity tensor (Lemma 2.1), NS unfolding, invertibility criteria (Theorem 2.2, Corollaries 2.3–2.4), complex and real eigenpairs |
 | Section 1 (Equation (1.1)) & Section 3 (`main.tex` lines 357–518) | `Papers/arxiv_2202_12792/SymmAntisymm.lean` | Rank-1 outer product, CP rank, mode permutations, inversion parity, $\mathcal{S}$ and $\mathcal{L}$, Gram determinant/permanent (Theorem 3.1), singular-value norm (Corollaries 3.2–3.3), multilinearity & anti-symmetry (Lemma 3.4, Theorem 3.5), bowtie recursion (Theorem 3.6), Examples 3.7–3.8 |

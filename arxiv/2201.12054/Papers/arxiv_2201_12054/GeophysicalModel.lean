@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 Formalization of Section 6 (`sec:case study`) of *Regularized minimal-norm solution of an
 overdetermined system of first kind integral equations* (P. Díaz de Alba, L. Fermo, F. Pes,
-G. Rodriguez, `arXiv:2201.12054v1`).
+G. Rodriguez, `arXiv:2201.12054v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ G. Rodriguez, `arXiv:2201.12054v1`).
 
 ## Source correspondence
 
-From `paperarxiv2.tex` (`arXiv:2201.12054v1`,
+From `paperarxiv2.tex` (`arXiv:2201.12054v2`,
 ):
 * `\eqref{linmodel}`–`\eqref{theta}` (lines 1447–1514): FDEM kernels, primitives, tail integrals,
   and half-line truncation.
@@ -60,7 +60,7 @@ From `paperarxiv2.tex` (`arXiv:2201.12054v1`,
 
 ## Formalization Notes
 
-In the closed-form display for $\psi_2(h_i)$ (`paperarxiv2.tex`, line 1553, `arXiv:2201.12054v1`),
+In the closed-form display for $\psi_2(h_i)$ (`paperarxiv2.tex`, line 1553, `arXiv:2201.12054v2`),
 the coefficient multiplying $\mathrm{arsinh}(2 h_i) - \mathrm{arsinh}(2(z_0 + h_i))$ is printed as
 $\frac{a - b}{4 z_0}$ in place of $\frac{\alpha - \beta}{4 z_0}$. On $[a, b] = [0, 4]$ with
 $z_0 = 4, \alpha = \beta = 1/5, h_1 = 1/10$, `fdemPsi2_ne_fdemPsi2Printed` shows that the printed

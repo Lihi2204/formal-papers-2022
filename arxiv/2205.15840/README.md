@@ -1,18 +1,20 @@
-# On the $k$-independence number of graph products (`arXiv:2205.15840v1`)
+# On the $k$-independence number of graph products (`arXiv:2205.15840v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On the $k$-independence number of graph products*
 - **Author(s)**: Aida Abiad, Hidde Koerts
 - **Copyright**: Copyright © 2022 Aida Abiad and Hidde Koerts (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2205.15840](https://arxiv.org/abs/2205.15840) (`arXiv:2205.15840v1`; arXiv math.CO, `2022-05-31`)
+- **Source**: [https://arxiv.org/abs/2205.15840](https://arxiv.org/abs/2205.15840) (`arXiv:2205.15840v2`; arXiv math.CO, `2022-05-31`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2205_15840.lean`, `Papers/arxiv_2205_15840/*.lean`) and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Fidelity Notes
 
-This formalization covers all mathematical statements (definitions, propositions, lemmas, theorems, corollaries, remarks, and concrete counterexamples/tightness witnesses) in Sections 1–6 of `On_the_k-independence_number_of_graph_products.tex` (`arXiv:2205.15840v1`).
+This formalization covers all mathematical statements (definitions, propositions, lemmas, theorems, corollaries, remarks, and concrete counterexamples/tightness witnesses) in Sections 1–6 of `On_the_k-independence_number_of_graph_products.tex` (`arXiv:2205.15840v2`).
 
 - **Canonical carriers**: Graph powers (`SimpleGraph.graphPower`), $k$-independence numbers (`SimpleGraph.distIndepNum`), distance-$k$ chromatic numbers (`SimpleGraph.distChromaticNum`), and graph products (`boxProd`, `strongProd`, `tensorProd`, `lexProd`) reuse canonical `Mathlib` and `PaperLib` definitions; isolated vertex count (`Papers.arxiv_2205_15840.isolatedCount`) is defined locally in `LexicographicProduct.lean` because `PaperLib.Combinatorics.SimpleGraph.DegreeTwoSmoothing` (which defines `SimpleGraph.isolatedCount`) cannot be co-imported with `PaperLib.Combinatorics.FailedZeroForcing.Products` (`SimpleGraph.lexProd`) due to an upstream `SimpleGraph.wheelGraph` collision.
 - **Routine finiteness / nonemptiness hypotheses**: Graph-size invariants (`SimpleGraph.indepNum`, `SimpleGraph.distIndepNum`, `Papers.arxiv_2205_15840.isolatedCount`, and `SimpleGraph.distChromaticNum` cardinality bounds) carry standard finiteness hypotheses (`[Finite V]` / `[Fintype V]`). Theorem 5.4 (`Papers.arxiv_2205_15840.distIndepNum_lexProd`) explicitly includes `[Nonempty V₂]`, matching the standard nonempty-graph assumption used in the paper's proof ($v \in V(G_2)$). Natural-number `.dist` specializations for non-connected products carry explicit `Reachable` hypotheses alongside unguarded extended-distance (`edist` in `ℕ∞`) characterizations.

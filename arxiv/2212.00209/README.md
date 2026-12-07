@@ -1,14 +1,16 @@
-# Risk-Averse Self-Scheduling of Storage in Decentralized Markets (`arXiv:2212.00209v1`)
+# Risk-Averse Self-Scheduling of Storage in Decentralized Markets (`arXiv:2212.00209v3`)
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the analytical optimization framework, Conditional Value-at-Risk ($\mathrm{CVaR}$) linear-programming equivalence, shrinking-horizon rolling-window execution, comparative statics, and case-study benchmark theorems from `arXiv:2212.00209v1`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the analytical optimization framework, Conditional Value-at-Risk ($\mathrm{CVaR}$) linear-programming equivalence, shrinking-horizon rolling-window execution, comparative statics, and case-study benchmark theorems from `arXiv:2212.00209v3`.
 
 ## Formalization Notes
 
-The notes below record one minor typographical discrepancy observed in the compiled LaTeX source of Ogun Yurdakul and Farhad Billimoria, *"Risk-Averse Self-Scheduling of Storage in Decentralized Markets"*, `arXiv:2212.00209v1` (`arXiv:2212.00209`, submitted November 30, 2022).
+The notes below record one minor typographical discrepancy observed in the compiled LaTeX source of Ogun Yurdakul and Farhad Billimoria, *"Risk-Averse Self-Scheduling of Storage in Decentralized Markets"*, `arXiv:2212.00209v3` (`arXiv:2212.00209`, submitted November 30, 2022).
 
 ### 1. Typographical Repetition in the Nonnegativity Constraint (`ms.tex`, line 58, Equation (2))
 
-- **Source location**: `ms.tex`, Section II, lines 55–59, Equation (2), in `arXiv:2212.00209v1`.
+- **Source location**: `ms.tex`, Section II, lines 55–59, Equation (2), in `arXiv:2212.00209v3`.
 - **Printed statement**: Following Chen and Baldick (2022), Equations (1)–(2) introduce a single binary mode variable $u_k \in \{0, 1\}$ per period $k \in \mathscr{K}$ to enforce mutual exclusivity of charging and discharging:
   $$p^d_k - p^d_M u_k \le 0, \qquad p^c_k - p^c_M (1 - u_k) \le 0 \qquad \forall k \in \mathscr{K},$$
   $$u_k \in \{0, 1\}, \qquad p^c_k, p^c_k \ge 0 \qquad \forall k \in \mathscr{K}.$$
@@ -21,7 +23,7 @@ The notes below record one minor typographical discrepancy observed in the compi
 - **Title**: *Risk-Averse Self-Scheduling of Storage in Decentralized Markets*
 - **Author(s)**: Ogun Yurdakul, Farhad Billimoria
 - **Copyright**: Copyright © 2022 Ogun Yurdakul, Farhad Billimoria (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.00209 (`arXiv:2212.00209v1` / `arXiv:2212.00209`, submitted November 30, 2022); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2212.00209 (`arXiv:2212.00209v3` / `arXiv:2212.00209`, submitted November 30, 2022); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

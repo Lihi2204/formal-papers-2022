@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Bailleul, H. Eulry, T. Robert,
-   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v1,
+   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v2,
    https://arxiv.org/abs/2202.09628. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
-# Non-Variational Singular Choquard–Pekar Equations on $\mathbb{T}^2$ (`arXiv:2202.09628v1`)
+# Non-Variational Singular Choquard–Pekar Equations on $\mathbb{T}^2$ (`arXiv:2202.09628v2`)
 
 Formalization of Section 4 (, `main.tex:1148-1267`) of
 I. Bailleul, H. Eulry, and T. Robert, *Variational methods for some singular stochastic elliptic
-PDEs* (`arXiv:2202.09628v1`), establishing Ghoussoub's self-dual variational principle on real
+PDEs* (`arXiv:2202.09628v2`), establishing Ghoussoub's self-dual variational principle on real
 Hilbert spaces, Young's $L^1 * L^2 \to L^2$ convolution inequality on the flat 2-torus
 $\mathbb{T}^2$, and existence of weak solutions to the non-variational singular Choquard–Pekar
 equation $(-H_c + a) u = (w \star |u|^p) |u|^{q - 2} u$ and its general extension

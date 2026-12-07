@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2202.01806v1`
+# Formalization of `arXiv:2202.01806v2`
 
-Lean 4 formalization of Bo Jiang, Mohamed Seif, Ravi Tandon, and Ming Li, *Answering Count Queries for Genomic Data with Perfect Privacy*, `arXiv:2202.01806v1` (IEEE Transactions on Information Forensics and Security, `10.1109/TIFS.2023.3288812`), verified against `main.tex` and the figures `geno_sys1.ps`, `example.eps`, and `HMM1.ps` (§V-E HMM generation diagram).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Bo Jiang, Mohamed Seif, Ravi Tandon, and Ming Li, *Answering Count Queries for Genomic Data with Perfect Privacy*, `arXiv:2202.01806v2` (IEEE Transactions on Information Forensics and Security, `10.1109/TIFS.2023.3288812`), verified against `main.tex` and the figures `geno_sys1.ps`, `example.eps`, and `HMM1.ps` (§V-E HMM generation diagram).
 
 ## Source & Attribution
 
 - **Title**: *Answering Count Queries for Genomic Data with Perfect Privacy*
 - **Author(s)**: Bo Jiang, Mohamed Seif, Ravi Tandon, Ming Li
 - **Copyright**: Copyright © 2022 Bo Jiang, Mohamed Seif, Ravi Tandon, Ming Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.01806 (`arXiv:2202.01806v1`); DOI: https://doi.org/10.1109/TIFS.2023.3288812; TIFS.2023.3288812
+- **Source**: https://arxiv.org/abs/2202.01806 (`arXiv:2202.01806v2`); DOI: https://doi.org/10.1109/TIFS.2023.3288812; TIFS.2023.3288812
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ Lean 4 formalization of Bo Jiang, Mohamed Seif, Ravi Tandon, and Ming Li, *Answe
 - **Namespace**: All declarations are isolated inside `namespace Papers.arxiv_2202_01806` and exported via `Papers/arxiv_2202_01806.lean`.
 - **Mathematical Scope & Errata**:
   - **Theorems 1–5** and **Remark 1** hold faithfully as stated.
-  - **Corollary 1**, **Remark 2**, **Proposition 1**, **Corollary 2**, and intermediate steps in **Appendices B, C, D, and E** contain localized statement or formula discrepancies in `arXiv:2202.01806v1`. Exact counterexamples (under standard Lean axioms) and sharp repaired statements are proved in Lean and documented in [Formalization Notes](#formalization-notes).
+  - **Corollary 1**, **Remark 2**, **Proposition 1**, **Corollary 2**, and intermediate steps in **Appendices B, C, D, and E** contain localized statement or formula discrepancies in `arXiv:2202.01806v2`. Exact counterexamples (under standard Lean axioms) and sharp repaired statements are proved in Lean and documented in [Formalization Notes](#formalization-notes).
   - Section V's Monte Carlo / Hidden Markov Model empirical plots and differential-privacy comparison simulations (§V-A, §V-C–E) are numerical experiments rather than mathematical theorems; the mathematical symmetric first-order Markov prior model (`genomicMarkovTransition`, `genomicMarkovPrior`) and all analytical comparison setups from §IV–V are formalized with joint non-vacuity witnesses (`LocalExamples.lean`, `ErrataWitnesses.lean`).
 
 ## Module Map
@@ -42,11 +44,11 @@ Lean 4 formalization of Bo Jiang, Mohamed Seif, Ravi Tandon, and Ming Li, *Answe
 
 ## Formalization Notes
 
-### Formalization Errata and Statement Discrepancies (`arXiv:2202.01806v1`)
+### Formalization Errata and Statement Discrepancies (`arXiv:2202.01806v2`)
 
-Source: Bo Jiang, Mohamed Seif, Ravi Tandon, Ming Li, *Answering Count Queries for Genomic Data with Perfect Privacy*, `arXiv:2202.01806v1` (`main.tex`).
+Source: Bo Jiang, Mohamed Seif, Ravi Tandon, Ming Li, *Answering Count Queries for Genomic Data with Perfect Privacy*, `arXiv:2202.01806v2` (`main.tex`).
 
-All five main theorems (**Theorems 1–5**) in `arXiv:2202.01806v1` hold under their stated definitions and are formalized without modification. Below we record the mathematical discrepancies encountered in corollaries, remarks, propositions, and appendix calculations, together with compiling counterexamples (proved under standard Lean axioms) and the corresponding sharp/repaired statements formalized in `Papers.arxiv_2202_01806`.
+All five main theorems (**Theorems 1–5**) in `arXiv:2202.01806v2` hold under their stated definitions and are formalized without modification. Below we record the mathematical discrepancies encountered in corollaries, remarks, propositions, and appendix calculations, together with compiling counterexamples (proved under standard Lean axioms) and the corresponding sharp/repaired statements formalized in `Papers.arxiv_2202_01806`.
 
 ### 1. Corollary 1 (`main.tex:371-373`) — Boundary Case $|\mathcal{X}| = 2, \mathcal{E} = 1/2$
 

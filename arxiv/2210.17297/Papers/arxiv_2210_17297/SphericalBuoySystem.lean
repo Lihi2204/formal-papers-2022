@@ -26,7 +26,7 @@ Connects the continuum shell energy integrals (`ShellEnergies`), panel hydrodyna
 (`Hydrodynamics`), variational and Cummins equations of motion (`LagrangianMechanics`), and
 continuous-time Reynolds-averaged one-way FSI formulation (`ReynoldsAveraging`) of Mohamed A.
 Shabara and Ossama Abdelkhalik, *Dynamic modeling of the motions of variable-shape wave energy
-converters*, `arXiv:2210.17297v1`, under standard Lean axioms.
+converters*, `arXiv:2210.17297v3`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ converters*, `arXiv:2210.17297v1`, under standard Lean axioms.
 
 ## Source correspondence
 
-* `Main_File.tex` (`arXiv:2210.17297v1`):
+* `Main_File.tex` (`arXiv:2210.17297v3`):
   - Sections 2.3, 2.4, & 3: `discreteLagrangian_sphericalDeformationBasis_eq_energy_diff`,
     `satisfiesDiscreteEulerLagrange_spherical_iff`, `sphericalHeaveModalMass`.
   - Sections 4.3, 5, 6, & 8.2 (`\label{eq:99_3}`,

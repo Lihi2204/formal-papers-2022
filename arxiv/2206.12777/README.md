@@ -1,5 +1,7 @@
 # Hermitian Adjacency Matrices of Mixed Multigraphs (`arXiv:2206.12777v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bo-Jun Yuan, Shaowei Sun, and Dijian Wang,
 *Hermitian adjacency matrices of mixed multigraphs* (`arXiv:2206.12777v1`),
 carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)

@@ -34,7 +34,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 # Section 2 Lemmas: Beta Weights, Carleson Moment Decay, and Schur Domination
 
 Formalization of Section 2 (Lemmas 2.1, 2.2, and 2.3) of Jianjun Jin, Shuan Tang, and Xiaogao
-Feng, *Hilbert-type operators acting between weighted Fock spaces* (`arXiv:2205.05210v1`,
+Feng, *Hilbert-type operators acting between weighted Fock spaces* (`arXiv:2205.05210v5`,
 *Complex Anal. Oper. Theory* **16**, 103 (2022)), proved under standard Lean axioms.
 
 ## Main declarations

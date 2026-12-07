@@ -9,20 +9,22 @@ module
    authors is implied. See README.md. -/
 
 public import Papers.arxiv_2208_02156.AppendixBayesianInference
+public import Papers.arxiv_2208_02156.ObservableMeasurement
 public import Papers.arxiv_2208_02156.OntologicalEvasion
 public import Papers.arxiv_2208_02156.PositionAmplification
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
-# Intended-Domain Non-Vacuity Witnesses (`arXiv:2208.02156`)
+# Concrete Model Instantiations (`arXiv:2208.02156`)
 
 This module instantiates the main mathematical structures and theorems of `arXiv:2208.02156v1` on
-concrete, non-degenerate objects from the paper's intended physical and probabilistic domains:
+concrete, non-degenerate objects from the paper's physical and probabilistic models:
 
 1. **Two-particle ($N = 2$) anisotropic harmonic oscillator ground state in `ConfigSpace 2`**:
    `twoParticleHarmonicGroundStateWitness` constructs a genuine normalized $L^2((\mathbb{R}^3)^2,
@@ -46,19 +48,25 @@ concrete, non-degenerate objects from the paper's intended physical and probabil
    $\lim_{\sigma_\pi \to 0^+} p(\alpha_2 \mid \mathcal{M}, \mathcal{P}, \hat{u}) = 1$.
 4. **Constructive $\psi$-epistemic $L^2(\mathbb{R}, \mathbb{C})$ channel witness
    (`entropicDynamicsEvasionWitness`)**:
-   combines `psiEpistemic_orthogonal_overlap_witness` and `integral_inner_psiEpistemicPair`.
+   combines `psiEpistemic_orthogonal_overlap_witness` and `integral_inner_psiEpistemicPair` with
+   the `Wave`-factored `entropicDynamicsChannel`.
+5. **Unbounded self-adjoint inferable operator witness (`unboundedInferableOpWitness`)**:
+   instantiates `inferableOp` on $\ell^2(\mathbb{N}, \mathbb{C})$ with unbounded eigenvalues
+   $\alpha_n = n + 1$, proving dense domain, self-adjointness (`M.adjoint = M`), unbounded
+   point spectrum, and an explicit $\ell^2$ state $\psi_n = (n + 1)^{-1}$ outside `M.domain`
+   (`M.domain ≠ ⊤`).
 
 ## Source correspondence
 
-Cross-cutting non-vacuity and intended-domain verification for Sections 2–5 and the Appendix of
-`main.tex` (`arXiv:2208.02156v1`).
+Cross-cutting concrete physical and probabilistic instantiations for Sections 2–5 and the Appendix
+of `main.tex` (`arXiv:2208.02156v1`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped InnerProductSpace Real ENNReal
@@ -69,19 +77,23 @@ section TwoParticleConfigurationWitness
 
 /-- Distinct positive particle masses $m_0 = 1$, $m_1 = 2$ for a $2$-particle system in
 $\mathbb{R}^3$. -/
+@[expose]
 def twoParticleMass : Fin 2 → ℝ := ![1, 2]
 
 /-- Anisotropic harmonic oscillator potential
 $V(x) = \frac{1}{2}\|x_0\|^2 + \frac{1}{4}\|x_1\|^2$ on `ConfigSpace 2`. -/
+@[expose]
 noncomputable def twoParticleHarmonicPotential (x : ConfigSpace 2) : ℝ :=
   (1 / 2 : ℝ) * ‖x 0‖ ^ 2 + (1 / 4 : ℝ) * ‖x 1‖ ^ 2
 
 /-- Normalized $6$-dimensional Gaussian ground-state density
 $\rho(x) = \pi^{-3} \exp(-\|x\|^2)$ on `ConfigSpace 2`. -/
+@[expose]
 noncomputable def twoParticleGaussianDensity (x : ConfigSpace 2) : ℝ :=
   Real.pi ^ (-3 : ℝ) * Real.exp (-‖x‖ ^ 2)
 
 /-- Stationary eigenstate phase $\varphi(t, x) = -(9/4) t$ on `ConfigSpace 2`. -/
+@[expose]
 noncomputable def twoParticleStationaryPhase (t : ℝ) (_x : ConfigSpace 2) : ℝ :=
   -(9 / 4 : ℝ) * t
 
@@ -367,19 +379,21 @@ private lemma noisyBinaryAmplifier_apply (x a : Bool) :
     noisyBinaryAmplifier x a = ENNReal.ofReal (if a = x then 3 / 4 else 1 / 4) :=
   rfl
 
+lemma binaryAsymmetricPrior_false_ne_zero :
+    (binaryAsymmetricPrior.bind noisyBinaryAmplifier) false ≠ 0 := by
+  rw [PMF.bind_apply, tsum_fintype, Fintype.sum_bool, binaryAsymmetricPrior_true,
+    binaryAsymmetricPrior_false, noisyBinaryAmplifier_apply, noisyBinaryAmplifier_apply]
+  norm_num
+
 /-- **Bayesian position-amplification witness (`Eq. (8)`)**:
 with asymmetric prior $P(\mathrm{false}) = 1/3$, $P(\mathrm{true}) = 2/3$ and symmetric amplifier
 noise $\varepsilon = 1/4$, observing pointer outcome `false` updates the position posterior via
 `bayesPosteriorPMF` to $(3/5, 2/5)$. -/
 theorem bayesianAmplifierWitness :
-    have ha : (binaryAsymmetricPrior.bind noisyBinaryAmplifier) false ≠ 0 := by
-      rw [PMF.bind_apply, tsum_fintype, Fintype.sum_bool, binaryAsymmetricPrior_true,
-        binaryAsymmetricPrior_false, noisyBinaryAmplifier_apply, noisyBinaryAmplifier_apply]
-      norm_num
-    bayesPosteriorPMF binaryAsymmetricPrior noisyBinaryAmplifier false ha false = (3 / 5 : ℝ≥0∞) ∧
-      bayesPosteriorPMF binaryAsymmetricPrior noisyBinaryAmplifier false ha true =
-        (2 / 5 : ℝ≥0∞) := by
-  intro ha
+    bayesPosteriorPMF binaryAsymmetricPrior noisyBinaryAmplifier false
+        binaryAsymmetricPrior_false_ne_zero false = (3 / 5 : ℝ≥0∞) ∧
+      bayesPosteriorPMF binaryAsymmetricPrior noisyBinaryAmplifier false
+        binaryAsymmetricPrior_false_ne_zero true = (2 / 5 : ℝ≥0∞) := by
   have hden : (binaryAsymmetricPrior.bind noisyBinaryAmplifier) false =
       ENNReal.ofReal (5 / 12) := by
     rw [PMF.bind_apply, tsum_fintype, Fintype.sum_bool, binaryAsymmetricPrior_true,
@@ -442,7 +456,7 @@ system amplitudes $c = (1/\sqrt{2}, 1/2, 1/2)$, and eigenvalues $\alpha = (-1, 0
    $k \in \mathrm{Fin}\,3$ and converges to $1$ for $k = 2$ ($\alpha_2 = 1$) as
    $\sigma_\pi \to 0^+$. -/
 theorem vonNeumannThreeLevel3dWitness :
-    let hσ : (0 : ℝ) < 1 / 2 := by norm_num
+    let hσ : (0 : ℝ) < 1 / 2 := one_half_pos
     let ready := gaussianReadyState 3 (1 / 2) hσ
     QuantumInformation.IsNormalizedState ready ∧
       (∫ X_f : PointerSpace 3,
@@ -527,10 +541,10 @@ section EntropicDynamicsEvasionWitness
 
 /-- **Constructive $\psi$-epistemic $L^2(\mathbb{R}, \mathbb{C})$ channel witness (`Section 5`)**:
 combines $L^2(\mathbb{R})$ orthogonality ($\langle \psi_0, \psi_1 \rangle = 0$) with
-`psiEpistemic_orthogonal_overlap_witness` on binary measurement settings `Meas := Bool`,
-establishing non-vacuous Bell causality, projective contrast at setting `false`, a distinct
-unbiased marginal at setting `true`, overlapping ontic priors, and failure of
-`IsOntologicalResponse`. -/
+`psiEpistemic_orthogonal_overlap_witness` on binary measurement settings `Meas := Bool` and
+`Wave := Bool` (`epistemicWave := id`), establishing non-vacuous Bell causality, projective
+contrast at setting `false`, a distinct unbiased marginal at setting `true`, overlapping ontic
+priors, and failure of `IsOntologicalResponse`. -/
 theorem entropicDynamicsEvasionWitness :
     (∫ x : ℝ, starRingEnd ℂ (psiEpistemicPair false x) * psiEpistemicPair true x = 0) ∧
       let bornKernel : Kernel (Bool × Bool) Bool :=
@@ -539,8 +553,9 @@ theorem entropicDynamicsEvasionWitness :
           (Kernel.deterministic Prod.snd measurable_snd)
           (Kernel.const (Bool × Bool)
             (bernoulliMeasure false true ⟨1 / 2, by norm_num, by norm_num⟩))
-      let ch := entropicDynamicsChannel (volume : Measure ℝ) psiEpistemicPair
-        measurable_uncurry_psiEpistemicPair lintegral_norm_sq_psiEpistemicPair bornKernel
+      let ch := entropicDynamicsChannel (volume : Measure ℝ) (id : Bool → Bool) measurable_id
+        psiEpistemicPair measurable_uncurry_psiEpistemicPair lintegral_norm_sq_psiEpistemicPair
+        bornKernel
       ch.IsBellCausal ∧
         ch.outcomeMarginal (false, false) {false} = 1 ∧
         ch.outcomeMarginal (true, false) {false} = 0 ∧
@@ -550,5 +565,103 @@ theorem entropicDynamicsEvasionWitness :
   ⟨integral_inner_psiEpistemicPair, psiEpistemic_orthogonal_overlap_witness⟩
 
 end EntropicDynamicsEvasionWitness
+
+section UnboundedInferableOpWitness
+
+/-- Underlying $\ell^2(\mathbb{N}, \mathbb{C})$ Hilbert space for the unbounded inferable
+operator witness. -/
+abbrev UnboundedWitnessHilbert : Type := lp (fun _ : ℕ ↦ ℂ) 2
+
+/-- Standard orthonormal basis on `UnboundedWitnessHilbert`. -/
+@[expose]
+noncomputable def unboundedWitnessBasis : HilbertBasis ℕ ℂ UnboundedWitnessHilbert :=
+  HilbertBasis.ofRepr (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+
+/-- Unbounded real eigenvalue sequence $\alpha_n = n + 1$ coerced to $\mathbb{C}$. -/
+@[expose]
+def unboundedWitnessEigenvalues : ℕ → ℂ :=
+  fun n ↦ ((n + 1 : ℝ) : ℂ)
+
+/-- Explicit square-integrable state $\psi_n = (n + 1)^{-1}$ in $\ell^2(\mathbb{N}, \mathbb{C})$. -/
+noncomputable def harmonicInvState : UnboundedWitnessHilbert :=
+  ⟨fun n : ℕ ↦ (((n + 1 : ℕ) : ℂ)⁻¹), by
+    change Memℓp (fun n : ℕ ↦ (((n + 1 : ℕ) : ℂ)⁻¹)) 2
+    rw [memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)]
+    simp only [ENNReal.toReal_ofNat, Real.rpow_two, norm_inv, Complex.norm_natCast]
+    have hs : Summable (fun n : ℕ ↦ ((n : ℝ) ^ 2)⁻¹) := by
+      simp [Real.summable_nat_pow_inv]
+    have hshift : Summable (fun n : ℕ ↦ (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) :=
+      (summable_nat_add_iff 1).mpr hs
+    refine hshift.congr fun n ↦ ?_
+    rw [inv_pow]⟩
+
+/-- **Unbounded self-adjoint inferable operator witness (`Eq. (17)`)**:
+on $H = \ell^2(\mathbb{N}, \mathbb{C})$ with standard Hilbert basis `unboundedWitnessBasis`,
+identity measurement unitary `LinearIsometryEquiv.refl ℂ _`, and unbounded real eigenvalues
+$\alpha_n = n + 1$, the `LinearPMap`
+`M := inferableOp (LinearIsometryEquiv.refl ℂ _) unboundedWitnessBasis unboundedWitnessEigenvalues`:
+1. is densely defined on $\ell^2(\mathbb{N}, \mathbb{C})$,
+2. is genuinely self-adjoint (`M.adjoint = M`),
+3. satisfies $\hat{M}|s_n\rangle = (n + 1)|s_n\rangle$ for all $n \in \mathbb{N}$,
+4. contains $|s_0\rangle$ in `M.domain`, and
+5. excludes `harmonicInvState` ($\psi_n = (n + 1)^{-1} \in \ell^2$) from `M.domain`, proving
+   `M.domain ≠ ⊤`. -/
+theorem unboundedInferableOpWitness :
+    Dense ((inferableOp (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+        unboundedWitnessBasis unboundedWitnessEigenvalues).domain :
+      Set UnboundedWitnessHilbert) ∧
+      (inferableOp (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+        unboundedWitnessBasis unboundedWitnessEigenvalues).adjoint =
+        inferableOp (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+          unboundedWitnessBasis unboundedWitnessEigenvalues ∧
+      (∀ n : ℕ,
+        (inferableOp (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+            unboundedWitnessBasis unboundedWitnessEigenvalues)
+          ⟨preMeasBasis (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+              unboundedWitnessBasis n,
+            mem_inferableOp_domain_basis
+              (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+              unboundedWitnessBasis unboundedWitnessEigenvalues n⟩ =
+          unboundedWitnessEigenvalues n •
+            preMeasBasis (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+              unboundedWitnessBasis n) ∧
+      harmonicInvState ∉
+        (inferableOp (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+          unboundedWitnessBasis unboundedWitnessEigenvalues).domain ∧
+      (inferableOp (LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert)
+        unboundedWitnessBasis unboundedWitnessEigenvalues).domain ≠ ⊤ := by
+  let U_M : UnboundedWitnessHilbert ≃ₗᵢ[ℂ] UnboundedWitnessHilbert :=
+    LinearIsometryEquiv.refl ℂ UnboundedWitnessHilbert
+  let M := inferableOp U_M unboundedWitnessBasis unboundedWitnessEigenvalues
+  have hnot : harmonicInvState ∉ M.domain := by
+    intro hmem
+    rw [mem_inferableOp_domain_iff] at hmem
+    have hconst : (fun k : ℕ ↦
+        unboundedWitnessEigenvalues k *
+          ⟪preMeasBasis U_M unboundedWitnessBasis k, harmonicInvState⟫_ℂ) =
+        fun _ : ℕ ↦ (1 : ℂ) := by
+      ext k
+      have hpre : preMeasBasis U_M unboundedWitnessBasis k = unboundedWitnessBasis k := by
+        rw [preMeasBasis_apply]
+        rfl
+      rw [hpre, ← unboundedWitnessBasis.repr_apply_apply harmonicInvState k]
+      have hval : (unboundedWitnessBasis.repr harmonicInvState) k = (((k + 1 : ℕ) : ℂ)⁻¹) := rfl
+      rw [hval]
+      have hne : ((k + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
+      have ha : unboundedWitnessEigenvalues k = ((k + 1 : ℕ) : ℂ) := by
+        simp [unboundedWitnessEigenvalues]
+      rw [ha, mul_inv_cancel₀ hne]
+    rw [hconst, memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)] at hmem
+    simp only [ENNReal.toReal_ofNat, Real.rpow_two, norm_one, one_pow] at hmem
+    have htend : Tendsto (fun _ : ℕ ↦ (1 : ℝ)) atTop (𝓝 0) := hmem.tendsto_atTop_zero
+    have hcontra : (1 : ℝ) = 0 := tendsto_nhds_unique tendsto_const_nhds htend
+    norm_num at hcontra
+  refine ⟨dense_inferableOp_domain U_M unboundedWitnessBasis _,
+    adjoint_inferableOp_eq_self U_M unboundedWitnessBasis (fun n ↦ (n + 1 : ℝ)),
+    fun n ↦ inferableOp_apply_basis U_M unboundedWitnessBasis _ n, hnot, ?_⟩
+  intro htop
+  exact hnot (by rw [htop]; trivial)
+
+end UnboundedInferableOpWitness
 
 end Papers.arxiv_2208_02156

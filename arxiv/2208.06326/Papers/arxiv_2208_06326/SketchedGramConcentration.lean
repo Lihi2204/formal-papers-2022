@@ -24,7 +24,7 @@ import TauCeti.RepresentationTheory.Compact.Haar
 
 This module proves non-asymptotic concentration of `(4 n)⁻¹ W_z^\top W_z` around `κ₁ I_p` for single
 deterministic unit vectors and polarized `ℓ`-sparse bilinear forms uniformly over `B_0(ℓ)`
-(`cpreg.tex:906-914` in Gao and Wang, `arXiv:2208.06326v1`) under standard Lean axioms.
+(`cpreg.tex:906-914` in Gao and Wang, `arXiv:2208.06326v2`) under standard Lean axioms.
 
 ## Main declarations
 

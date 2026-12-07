@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Scott Dahlgren, Zachary Gershkoff,
    Leslie Hogben, Sara Motlaghian, Derek Young, "Inverse eigenvalue and related problems for
-   hollow matrices described by graphs", arXiv:2202.02633 (v1),
+   hollow matrices described by graphs", arXiv:2202.02633 (v2),
    https://arxiv.org/abs/2202.02633, DOI: https://doi.org/10.13001/ela.2022.6941. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.Roots
 # Hollow Symmetric Matrices, Real Spectra, and Ordered Multiplicity Lists
 
 This module develops the matrix-level spectral definitions and structural API for
-`arXiv:2202.02633v1`, connecting hollow real symmetric matrices to ascending Hermitian eigenvalues
+`arXiv:2202.02633v2`, connecting hollow real symmetric matrices to ascending Hermitian eigenvalues
 from `PaperLib.Analysis.Matrix.Interlacing`.
 
 ## Main declarations
@@ -40,7 +40,7 @@ from `PaperLib.Analysis.Matrix.Interlacing`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.02633v1`), Section 1
+Corresponds to `main.tex` (`arXiv:2202.02633v2`), Section 1
 (lines 196--231, including equation `\label{trace-eq}` (1)).
 
 ## Formalization notes

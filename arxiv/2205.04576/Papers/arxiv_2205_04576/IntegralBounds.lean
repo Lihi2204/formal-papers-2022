@@ -23,11 +23,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Oscillatory Integral Bounds and Operator Decay Estimates (Lemmas 3.1–3.2)
 
-This module formalizes Lemmas 3.1 and 3.2 of Section 3 (`\label{sec:integralbounds}`) of
+This module formalizes Lemmas 3.1 and 3.2 of Section 3 of
 Banks (`arXiv:2205.04576`):
-- **Lemma 3.1** (`\label{lem:mandalorian}`): $O_{\xi, B}(X^{-1})$ bound for the explicit-formula
+- **Lemma 3.1**: $O_{\xi, B}(X^{-1})$ bound for the explicit-formula
   background integral via twofold integration by parts.
-- **Lemma 3.2** (`\label{lem:technical}`): smoothness, topological support containment, and
+- **Lemma 3.2**: smoothness, topological support containment, and
   pointwise decay bounds for the iterated differential-multiplication operators
   $[\mathcal{D}\mathcal{L}]^k$ and $\mathcal{L}[\mathcal{D}\mathcal{L}]^k$ via the finite-sum
   function classes $\mathcal{V}(A, B, C)$, uniformly over all $u_0 \in \mathbb{R}$.
@@ -42,7 +42,7 @@ Banks (`arXiv:2205.04576`):
 ## Source correspondence
 
 - `RH_versus_GRH_v02-uncommented.tex` (`arXiv:2205.04576`),
-  Section 3 (`\label{sec:integralbounds}`, lines 271–406).
+  Section 3 (lines 271–406).
 
 ## Formalization notes
 
@@ -56,7 +56,7 @@ namespace Papers.arxiv_2205_04576
 open Complex Filter MeasureTheory Set Topology
 open scoped ComplexConjugate ContDiff Distributions
 
-/-! ### 1. Lemma 3.1 (`lem:mandalorian`) -/
+/-! ### 1. Lemma 3.1 -/
 
 private noncomputable def kernelMandalorian (u : ℝ) : ℂ :=
   1 - ((u : ℂ) ^ 3 - (u : ℂ))⁻¹
@@ -450,7 +450,7 @@ theorem exists_norm_integral_one_sub_inv_cube_sub_le (ξ : ℝ) (hξ : 0 < ξ)
         dsimp only [C]
         field_simp [hX_pos.ne', hξ.ne', Real.pi_ne_zero]
 
-/-! ### 2. Lemma 3.2 (`lem:technical`) -/
+/-! ### 2. Lemma 3.2 -/
 
 /-- Multiplication-division operator $\mathcal{L}_{u_0} F(u) = u F(u) / (u_0 - u)$. -/
 noncomputable def opL (u₀ : ℝ) (F : ℝ → ℂ) (u : ℝ) : ℂ :=

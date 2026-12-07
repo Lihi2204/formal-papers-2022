@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2205.13889"
     source_category: "arxiv"
     arxiv: "2205.13889"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2022-05-27"
     updated_date: "2023-03-07"
     doi: "10.5506/APhysPolB.54.2-A2"

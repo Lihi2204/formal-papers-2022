@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,12 +20,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Upper/Lower Descent, Nesterov Co-coercivity, and Consensus Iterate Bounds (`arXiv:2212.02376v1`)
+# Upper/Lower Descent, Nesterov Co-coercivity, and Consensus Iterate Bounds (`arXiv:2212.02376v4`)
 
 Consensus-mean and gradient-tracking conservation identities, Nesterov strong-convexity
 co-coercivity for the lower-level gradient, pointwise upper-level descent (Lemma 4), pointwise and
 summed lower-level tracking error recursion (Lemma 5), and deterministic consensus/tracking
-iterate contractions (Lemma 8 parts 1–3) for `arXiv:2212.02376v1`, proved under standard Lean
+iterate contractions (Lemma 8 parts 1–3) for `arXiv:2212.02376v4`, proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -44,15 +44,15 @@ axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
 * `Sec4_Algorithm.tex:90-105`:
   `consensusMean_x_succ`, `consensusMean_u_eq_consensusMean_p`.
-* `Sec5_ConvergenceAnalysis.tex:182-193` (`\label{lem_upper_level}`, Lemma 4):
+* `Sec5_ConvergenceAnalysis.tex:182-193` (Lemma 4):
   `lemma_upper_level_pointwise`.
-* `Sec5_ConvergenceAnalysis.tex:206-215` (`\label{lem_err_y}`, Lemma 5) and `295`:
+* `Sec5_ConvergenceAnalysis.tex:206-215` (Lemma 5) and `295`:
   `inner_partialGradY_ge_nesterov`, `lemma_err_y_pointwise`, `lemma_err_y_sum_specialized`.
-* `Sec5_ConvergenceAnalysis.tex:258-277` (`\label{lemma:iterates}`, Lemma 8 parts 1–3):
+* `Sec5_ConvergenceAnalysis.tex:258-277` (Lemma 8 parts 1–3):
   `lemma_iterates_x_pointwise`, `lemma_iterates_x_contract`, `lemma_iterates_u_pointwise`,
   `lemma_iterates_u_contract`, `lemma_iterates_xdiff_pointwise`.
 
@@ -193,8 +193,8 @@ theorem consensusMean_x_succ (net : ConsensusNetwork ι)
       Matrix.consensusMean (diamondIter net fStoch gStoch L_g K sched init ω t).x -
         sched.α t •
           Matrix.consensusMean (diamondIter net fStoch gStoch L_g K sched init ω t).u := by
-  rw [diamondIter_x_succ, consensusMean_sub, consensusMean_smul,
-    Matrix.consensusMean_kronIdMap net.doubly_stochastic]
+  rw [diamondIter_x_succ net fStoch gStoch L_g K sched init, consensusMean_sub,
+    consensusMean_smul, Matrix.consensusMean_kronIdMap net.doubly_stochastic]
 
 /-- Exact gradient-tracking mean conservation `ū_t = p̄_t` for all `t : ℕ`. -/
 theorem consensusMean_u_eq_consensusMean_p (net : ConsensusNetwork ι)

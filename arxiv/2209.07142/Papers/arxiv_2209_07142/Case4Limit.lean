@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Case 4 (`u_a > 0`, `u_b < 0`, `u_a + u_b < 0`) Vanishing-Viscosity Limits
 
 This module establishes the Case 4 (`u_a > 0`, `u_b < 0`, `u_a + u_b < 0`) vanishing-viscosity
-limits as `ε → 0⁺` for Abhishek Das's paper `arXiv:2209.07142v1` under standard Lean axioms across
+limits as `ε → 0⁺` for Abhishek Das's paper `arXiv:2209.07142v2` under standard Lean axioms across
 all five spatial regions and all three subcases `c < x*`, `c = x*`, and `c > x*`.
 
 ## Main declarations
@@ -35,7 +35,7 @@ all five spatial regions and all three subcases `c < x*`, `c = x*`, and `c > x*`
 
 ## Source correspondence
 
-* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v1`):
+* `Interaction_between_two_delta_waves.tex` (`arXiv:2209.07142v2`):
   Case 4 curves and theorem statement (lines 561–663) and five-region limit proof (lines
   2006–2328).
 

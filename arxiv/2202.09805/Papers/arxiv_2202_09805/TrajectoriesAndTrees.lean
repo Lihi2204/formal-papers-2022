@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -42,7 +42,7 @@ $\mathcal{C}(\tau)$, and cycle lengths $e(\tau)$ over a field `K` under standard
 
 ## Source correspondence
 
-* Section 2.1 (`sec:trajectories-trees-cycles`, `arXiv:2202.09805v1`):
+* Section 2.1 (`sec:trajectories-trees-cycles`, `arXiv:2202.09805v5`):
   `defn:trajectory-projection`, `eq:trajectory-subspace`, `lem:trajectory-projection`,
   `defn:trees`, `defn:cycles`, `eg:trees`, and `rem:cycle-facts`.
 -/

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sam Armon, "A proof of the $\frac{n!}{2}$
-   conjecture for hook shapes", arXiv:2203.15146 (v1), https://arxiv.org/abs/2203.15146.
+   conjecture for hook shapes", arXiv:2203.15146 (v2), https://arxiv.org/abs/2203.15146.
    Original paper copyright (c) 2022 Sam Armon, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,13 +70,13 @@ for hook-shaped partitions $\mu = (a, 1^\ell)$:
 
 ## Source correspondence
 
-* Section 2 (lines 94–145 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v1`): hook partitions
+* Section 2 (lines 94–145 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v2`): hook partitions
   $(a, 1^\ell)$, French coordinates, removable cells, and standard fillings.
-* Section 3 (lines 206–267 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v1`): `rowInv` and
+* Section 3 (lines 206–267 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v2`): `rowInv` and
   `colInv` (Definition 3.2), $\varphi_S(X, Y)$ (Definition 3.3), Example 3.1, and orbit-harmonics
   interpolation polynomials $\psi_S$, orbit points $p_T$, triangularity, and reversal symmetry
   $\widetilde{S}$ (Remark 3.1).
-* Section 4 preamble (lines 90, 305 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v1`): two
+* Section 4 preamble (lines 90, 305 of `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v2`): two
   removable cells of $(a, 1^\ell)$ for $a \ge 2, \ell \ge 1$ yielding $\mu = (a, 1^{\ell - 1})$ and
   $\rho = (a - 1, 1^\ell)$.
 

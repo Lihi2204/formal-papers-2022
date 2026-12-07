@@ -37,11 +37,13 @@ quadrature symmetrization.
   measurable function classes, permanence rules (`of_continuous_param`, `add`, `finsetSum`, `smul`,
   `comp_continuous`, `sq`, `mul`, `union`, `comp_kernel`, `pointwise_mul_measurable`), and
   countable-indicator skeleton bridges.
-- `Papers.arxiv_2206_07474.popRademacher_add_le`, `popRademacher_finsetSum_le`,
-  `popRademacher_smul`, `popRademacher_singleton_le`, `popRademacher_const_ball_le`,
-  `popRademacher_comp_lipschitz_le`, `popRademacher_coord_lipschitz_le`,
-  `popRademacher_mul_bounded_fn_le`, `popRademacher_sq_le`, `popRademacher_sq_le_supNormOn`,
-  `popRademacher_mul_le`, `popRademacher_mul_le_supNormOn`: Rademacher calculation rules.
+- `Papers.arxiv_2206_07474.absPopulationRademacherComplexity_zero_set`,
+  `absEmpiricalRademacherComplexity_pointwise_smul`, `popRademacher_add_le`,
+  `popRademacher_finsetSum_le`, `popRademacher_smul`, `popRademacher_singleton_le`,
+  `popRademacher_const_ball_le`, `popRademacher_comp_lipschitz_le`,
+  `popRademacher_coord_lipschitz_le`, `popRademacher_mul_bounded_fn_le`, `popRademacher_sq_le`,
+  `popRademacher_sq_le_supNormOn`, `popRademacher_mul_le`, `popRademacher_mul_le_supNormOn`:
+  Rademacher calculation rules.
 - `Papers.arxiv_2206_07474.linearHomogBallClass`, `linearTransBallClass`,
   `linearTransSphereClass`, `popRademacher_linearHomogBallClass_le`,
   `popRademacher_linearTransBallClass_le`, `popRademacher_linearTransSphereClass_le`,
@@ -54,25 +56,25 @@ quadrature symmetrization.
 ## Source correspondence
 
 Corresponds to `Error_MRM_SINUMv0.tex` (`arXiv:2206.07474v1`):
-- `\label{sec:rc_complexity}` (Definition 4.3): `empiricalRademacher`, `popRademacher`.
-- `\label{lem::computing_rules}` and `\label{app_CR}` (Lemma 4.4, Appendix B): `classComp`,
+- Section 4.2 (Definition 4.3): `empiricalRademacher`, `popRademacher`.
+- Lemma 4.4 and Appendix B: `classComp`,
   `classSq`, `constBallClass`, `supNormOn`, `classSupNormOn`, `popRademacher_add_le`,
   `popRademacher_finsetSum_le`, `popRademacher_smul`, `popRademacher_singleton_le`,
   `popRademacher_const_ball_le`, `popRademacher_comp_lipschitz_le`,
   `popRademacher_coord_lipschitz_le`, `popRademacher_mul_bounded_fn_le`, `popRademacher_sq_le`,
   `popRademacher_sq_le_supNormOn`, `popRademacher_mul_le`, `popRademacher_mul_le_supNormOn`.
-- `\label{lem::linear_trans}` and `\label{lem::massart}` (Lemma 4.5): `linearHomogBallClass`,
+- Lemma 4.5 (and Eq. (4.2)): `linearHomogBallClass`,
   `linearTransBallClass`, `linearTransSphereClass`, `popRademacher_linearHomogBallClass_le`,
   `popRademacher_linearTransBallClass_le`, `popRademacher_linearTransSphereClass_le`.
-- `\label{lemma:quadrature_error}` (Lemma 4.8): `quadrature_error_le`,
+- Lemma 4.8: `quadrature_error_le`,
   `quadrature_error_comp_loss_le`, `quadrature_error_image_le`.
 
 ## Formalization Notes
 
 In `Error_MRM_SINUMv0.tex` (`arXiv:2206.07474v1`), the displayed
-statement of `\label{lem::linear_trans}` (line 602) writes $(\sqrt{2d\log d} + 1)/\sqrt{n}$,
+statement of Lemma 4.5 (line 602) writes $(\sqrt{2d\log d} + 1)/\sqrt{n}$,
 omitting the factor $2$ inside $\log(2d)$ derived in its proof (line 639) and used in
-`\label{lem::RC_NN}` (line 683). At $d = 1, n = 1$ under uniform Lebesgue measure on $[0, 1]^1$,
+Lemma 4.6 (line 683). At $d = 1, n = 1$ under uniform Lebesgue measure on $[0, 1]^1$,
 $R_1(\mathcal{G}_{\mathrm{sphere}}) > 1 = (\sqrt{2 \cdot 1 \cdot \log 1} + 1)/\sqrt{1}$
 (`gt_unadjusted_log_bound_linearTransSphereClass_dim_one`).
 -/
@@ -156,7 +158,7 @@ def IsUniformlyBoundedOn {α : Type*} (S : Set α) (M : ℝ) (ℱ : Set (α → 
 lemma isUniformlyBoundedOn_def {α : Type*} (S : Set α) (M : ℝ) (ℱ : Set (α → ℝ)) :
     IsUniformlyBoundedOn S M ℱ = (0 ≤ M ∧ ∀ f ∈ ℱ, ∀ a ∈ S, |f a| ≤ M) := by rfl
 /-- Equivalence form of `IsUniformlyBoundedOn`. -/
-@[simp] theorem isUniformlyBoundedOn_iff {α : Type*} {S : Set α} {M : ℝ} {ℱ : Set (α → ℝ)} :
+theorem isUniformlyBoundedOn_iff {α : Type*} {S : Set α} {M : ℝ} {ℱ : Set (α → ℝ)} :
     IsUniformlyBoundedOn S M ℱ ↔ 0 ≤ M ∧ ∀ f ∈ ℱ, ∀ a ∈ S, |f a| ≤ M := by exact Iff.rfl
 /-- `supNormOn S f` is unconditionally nonnegative. -/
 theorem supNormOn_nonneg {α : Type*} (S : Set α) (f : α → ℝ) : 0 ≤ supNormOn S f :=

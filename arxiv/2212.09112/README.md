@@ -1,7 +1,9 @@
-# Formalization of Neretin's Complex Twin of the Selberg Integral (`arXiv:2212.09112v1`)
+# Formalization of Neretin's Complex Twin of the Selberg Integral (`arXiv:2212.09112v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of Yury A. Neretin, *On the Dotsenko-Fateev complex
-twin of the Selberg integral and its extensions* (`arXiv:2212.09112v1`), verified under standard
+twin of the Selberg integral and its extensions* (`arXiv:2212.09112v2`), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized theorems or
 unproved conjecture hypotheses.
 
@@ -9,7 +11,7 @@ unproved conjecture hypotheses.
 
 The notes below record minor sign, index, and typographic discrepancies encountered while formalizing
 Yury A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its extensions*
-(`arXiv:2212.09112v1`, `main.tex`). None of these items affect the
+(`arXiv:2212.09112v2`, `main.tex`). None of these items affect the
 validity of Neretin's main structural arguments once the corresponding sign or index conventions are
 written out explicitly; each item is accompanied by a verified counterexample to the printed
 expression under the paper's standing assumptions together with the amended identity proved in
@@ -112,7 +114,7 @@ expression under the paper's standing assumptions together with the amended iden
 - **Title**: *On the Dotsenko-Fateev complex twin of the Selberg integral and its extensions*
 - **Author(s)**: Yury A. Neretin
 - **Copyright**: Copyright © 2022 Yury A. Neretin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.09112 (`arXiv:2212.09112v1`); DOI: https://doi.org/10.1007/s11139-023-00804-3; *Ramanujan Journal*, 2023
+- **Source**: https://arxiv.org/abs/2212.09112 (`arXiv:2212.09112v2`); DOI: https://doi.org/10.1007/s11139-023-00804-3; *Ramanujan Journal*, 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -120,7 +122,7 @@ expression under the paper's standing assumptions together with the amended iden
 ## Mathematical Scope
 
 Every theorem, proposition, lemma, corollary, and proof calculation in Sections 1 and 2 of
-`arXiv:2212.09112v1` is formalized inside `namespace Papers.arxiv_2212_09112` on top of canonical
+`arXiv:2212.09112v2` is formalized inside `namespace Papers.arxiv_2212_09112` on top of canonical
 complex-analysis, measure-theory, and special-function foundations:
 
 - **Complex-field power, Gamma, Beta, and Dirichlet integrals (Eq. (1.6), Eq. (1.7),
@@ -168,7 +170,7 @@ complex-analysis, measure-theory, and special-function foundations:
 Informal open questions and literature survey remarks in Section 1.4 (such as prospective complex
 twins of Heckman–Opdam / Jack functions and Sekiguchi operators) are motivational prose rather than
 theorem statements and are outside formal theorem scope. Minor sign, index, and typographic
-discrepancies in compiled formulas of `arXiv:2212.09112v1` are documented with verified
+discrepancies in compiled formulas of `arXiv:2212.09112v2` are documented with verified
 counterexamples in `## Formalization Notes`.
 
 ## Module Map

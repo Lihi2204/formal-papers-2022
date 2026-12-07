@@ -1,5 +1,7 @@
 # Multivariate Nonparametric Regression by Least Squares Jacobi Polynomials Approximations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Asma BenSaber, Sophie Dabo-Niang, and Abderrazek Karoui, *Multivariate nonparametric regression by least squares Jacobi polynomials approximations*, `arXiv:2202.01283v1` (2022-02-02), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

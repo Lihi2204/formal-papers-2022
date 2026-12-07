@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2212.14804v1`
+# Formalization of `arXiv:2212.14804v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Milan Šindelka, Pavel Stránský, and Pavel Cejnar, *Equations of motion
 governing the dynamics of the exceptional points of parameterically dependent nonhermitian
-Hamiltonians*, `arXiv:2212.14804v1` (`doi:10.1088/1751-8121/acc0ea`).
+Hamiltonians*, `arXiv:2212.14804v2` (`doi:10.1088/1751-8121/acc0ea`).
 
 ## Overview & Scope
 
 This package formalizes all analytical definitions, derivations, algebraic symmetries, initial
-conditions, and exact crossing locations of `arXiv:2212.14804v1` inside
+conditions, and exact crossing locations of `arXiv:2212.14804v2` inside
 `namespace Papers.arxiv_2212_14804`:
 
 - **Sections 1–2.1 (`Papers/arxiv_2212_14804/Defs.lean`)**: the switching-parameter Hamiltonian
@@ -68,7 +70,7 @@ conditions, and exact crossing locations of `arXiv:2212.14804v1` inside
 ## Formalization Notes
 
 1. **Left-hand-side subscript shift for excluded doubly degenerate ordinary states (Appendix A)**:
-   - **Location**: Appendix A (*Initial conditions for the EOM*), `arXiv:2212.14804v1` — the
+   - **Location**: Appendix A (*Initial conditions for the EOM*), `arXiv:2212.14804v2` — the
      initial-condition equations defining the excluded doubly degenerate ordinary-state energies
      $E^{\delta_{\mathrm{in}}}_j$, listed ket pairs, linear-combination ansatz, and decoupled basis
      vectors $|c^{\delta_{\mathrm{in}}}_j)$.
@@ -110,7 +112,7 @@ conditions, and exact crossing locations of `arXiv:2212.14804v1` inside
 - **Title**: *Equations of motion governing the dynamics of the exceptional points of parameterically dependent nonhermitian Hamiltonians*
 - **Author(s)**: Milan Šindelka, Pavel Stránský, Pavel Cejnar
 - **Copyright**: Copyright © 2022 Milan Šindelka, Pavel Stránský, Pavel Cejnar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.14804 (`arXiv:2212.14804v1`); DOI: https://doi.org/10.1088/1751-8121/acc0ea; arXiv quant-ph (2022)
+- **Source**: https://arxiv.org/abs/2212.14804 (`arXiv:2212.14804v2`); DOI: https://doi.org/10.1088/1751-8121/acc0ea; arXiv quant-ph (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

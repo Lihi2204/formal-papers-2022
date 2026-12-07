@@ -22,14 +22,14 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Equality-Constrained Trust-Region Subproblem (TRSe): GPG, Lifted (PGe2), and KKT Characterization
 
-Formalization of Section 4 (`\label{sec:eq}`, Proposition 4.1, Lemma 4.1, and `(TRSe)` KKT
-optimality and recovery) of Song, Xia, and Zheng (`arXiv:2207.05597`):
+Formalization of Section 4 (lines 665–813, Proposition 4.1, Lemma 4.2, and `(TRSe)` KKT
+optimality and recovery) of Song, Xia, and Zheng (`arXiv:2207.05597v1`):
 
 1. **Generalized Projected Gradient `(GPG)` (Proposition 4.1)**: sufficient
    decrease along `(GPG)` iterations on compact LICQ constraint manifolds `{x | g(x) = 0}` and
    first-order KKT stationarity of every accumulation point (`gpgStep_descent`,
-   `gpgSeq_clusterPt_stationary`).
-2. **Lifted `(PGe2)` Convergence to Stationary Points (Lemma 4.1)**:
+   `gpgStep_descent_printed_const_false`, `gpgSeq_clusterPt_stationary`).
+2. **Lifted `(PGe2)` Convergence to Stationary Points (Lemma 4.2)**:
    finite termination or global sequence convergence of `(PGe2)` on `∂B_{2n}` to a KKT stationary
    point of `(De)` (`pgeStep_descent`, `tendsto_liftedPgeSeq_stationary`).
 3. **KKT Characterization & Solution Recovery for `(TRSe)` and `(De)`**: necessary and sufficient
@@ -38,26 +38,36 @@ optimality and recovery) of Song, Xia, and Zheng (`arXiv:2207.05597`):
 
 ## Main declarations
 
-- **Proposition 4.1**: `gpgStep_descent`, `gpgSeq_clusterPt_stationary`.
-- **Lemma 4.1**: `pgeStep_descent`, `tendsto_liftedPgeSeq_stationary`.
+- **Proposition 4.1**: `gpgStep_descent`, `gpgStep_descent_printed_const_false`,
+  `gpgSeq_clusterPt_stationary`.
+- **Lemma 4.2**: `pgeStep_descent`, `tendsto_liftedPgeSeq_stationary`.
 - **`(TRSe)` KKT & Recovery**: `isTrseGlobalMin_iff_existsUnique_kkt`,
   `isTrseGlobalMin_recoverTrsSol_sphere`.
 
 ## Source correspondence
 
-- `TRS_Solving_0711.tex` (`arXiv:2207.05597`, Section 4):
-  - `\label{eq:fg}`, `\label{th:eTRS}`: `gpgStep_descent`,
-    `gpgSeq_clusterPt_stationary`.
-  - `\label{eq:ze}`, `\label{le:decrease}`: `pgeStep_descent`,
+- `TRS_Solving_0711.tex` (`arXiv:2207.05597v1`, Section 4):
+  - Proposition 4.1 (lines 670–723): `gpgStep_descent`,
+    `gpgStep_descent_printed_const_false`, `gpgSeq_clusterPt_stationary`.
+  - Lemma 4.2 (lines 729–813): `pgeStep_descent`,
     `tendsto_liftedPgeSeq_stationary`.
-  - `\label{th:conv_e}` (KKT & recovery prerequisites): `isTrseGlobalMin_iff_existsUnique_kkt`,
+  - Theorem 4.3 prerequisites (lines 816–841): `isTrseGlobalMin_iff_existsUnique_kkt`,
     `isTrseGlobalMin_recoverTrsSol_sphere`.
 
 ## Formalization Notes
 
-None.
+- In Proposition 4.1(i) (`TRS_Solving_0711.tex:687-689`), the display prints the factor
+  `1 / η_e` instead of `1 / (2 * η_e)`. Because `‖x^{k+1} - s^k‖² - ‖x^k - s^k‖² ≤ 0`, the
+  factor `1 / η_e` yields a strictly smaller (invalid) upper bound, whereas the paper's own proof
+  (`TRS_Solving_0711.tex:700`) derives the valid constant `1 / (2 * η_e)`. `gpgStep_descent`
+  formalizes the valid bound with `1 / (2 * η_e)`, and `gpgStep_descent_printed_const_false`
+  exhibits a concrete 1D counterexample refuting the printed `1 / η_e` bound.
+- In Lemma 4.2 (`TRS_Solving_0711.tex:761`), the statement prints `z⁰ ∈ B_{2n}`, whereas `(De)`
+  minimizes over `∂B_{2n}` and the descent/feasibility argument requires `z⁰ ∈ ∂B_{2n}` (matching
+  line 803 of the proof and Theorem 4.3 at line 817). `tendsto_liftedPgeSeq_stationary` takes
+  `hz₀ : z₀ ∈ unitSphere (ι ⊕ ι)`.
 -/
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Set
 open scoped Matrix.Norms.L2Operator Topology
@@ -135,6 +145,84 @@ theorem gpgStep_descent {Q : Set E} {h : E → ℝ} {gradH : E → E} {L ηe : �
     rw [hgrad_eq, real_inner_smul_left, hnorm_id]
     ring
   exact ⟨by linarith, hsq_nonpos⟩
+
+/-- Counterexample refuting the printed descent constant `1 / η_e` in Proposition 4.1(i)
+(`TRS_Solving_0711.tex:687-689`): on `Q = {x : ℝ | x ^ 2 - 1 = 0} = {-1, 1}` with
+`h x = (1 / 2) * (x - 1) ^ 2`, `L = 1`, `η_e = 1`, and `(GPG)` step `-1 ↦ 1`, all
+compactness/LICQ/smoothness hypotheses hold, yet
+`h 1 - h (-1) = -2 > -4 = (1 / η_e) * (‖1 - s‖ ^ 2 - ‖-1 - s‖ ^ 2)`. -/
+theorem gpgStep_descent_printed_const_false :
+    let g : ℝ → ℝ := fun x ↦ x ^ 2 - 1
+    let gradG : ℝ → ℝ := fun x ↦ 2 * x
+    let Q : Set ℝ := {x | g x = 0}
+    let h : ℝ → ℝ := fun x ↦ (1 / 2) * (x - 1) ^ 2
+    let gradH : ℝ → ℝ := fun x ↦ x - 1
+    let L : ℝ := 1
+    let ηe : ℝ := 1
+    let x : ℝ := -1
+    let x' : ℝ := 1
+    let s : ℝ := x - ηe • gradH x
+    IsCompact Q ∧ (∀ z, HasFDerivAt g (innerSL ℝ (gradG z)) z) ∧
+      (∀ z ∈ Q, gradG z ≠ 0) ∧ 0 < L ∧ 0 < ηe ∧ ηe ≤ 1 / L ∧
+      (∀ u ∈ Q, ∀ v ∈ Q, h v - h u ≤ inner ℝ (gradH u) (v - u) + (L / 2) * ‖v - u‖ ^ 2) ∧
+      x ∈ Q ∧ IsGpgStep gradH Q ηe x x' ∧
+      ¬ (h x' - h x ≤ (1 / ηe) * (‖x' - s‖ ^ 2 - ‖x - s‖ ^ 2)) := by
+  intro g gradG Q h gradH L ηe x x' s
+  have hQ_eq : Q = ({(-1 : ℝ), 1} : Set ℝ) := by
+    ext z
+    simp only [Q, g, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · intro hz
+      have hfac : (z + 1) * (z - 1) = 0 := by linarith
+      rcases mul_eq_zero.mp hfac with hz1 | hz2 <;> [left; right] <;> linarith
+    · rintro (rfl | rfl) <;> norm_num
+  have hQ_comp : IsCompact Q := by
+    rw [hQ_eq]; exact (Set.toFinite ({(-1 : ℝ), 1} : Set ℝ)).isCompact
+  have hg_diff : ∀ z, HasFDerivAt g (innerSL ℝ (gradG z)) z := by
+    intro z
+    have h1 : HasFDerivAt (fun w : ℝ ↦ w * w - 1)
+        (z • ContinuousLinearMap.id ℝ ℝ + z • ContinuousLinearMap.id ℝ ℝ) z :=
+      ((hasFDerivAt_id z).mul (hasFDerivAt_id z)).sub_const (1 : ℝ)
+    have hg_fun : g = fun w : ℝ ↦ w * w - 1 := funext fun w ↦ by simp [g, sq]
+    rw [hg_fun]
+    refine h1.congr_fderiv ?_
+    ext1
+    simp only [add_apply, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul,
+      innerSL_apply_apply, RCLike.inner_apply, conj_trivial, gradG]
+    ring
+  have hlicq : ∀ z ∈ Q, gradG z ≠ 0 := by
+    intro z hz
+    rw [hQ_eq] at hz
+    rcases hz with rfl | rfl <;> norm_num [gradG]
+  have hh_smooth :
+      ∀ u ∈ Q, ∀ v ∈ Q, h v - h u ≤ inner ℝ (gradH u) (v - u) + (L / 2) * ‖v - u‖ ^ 2 := by
+    intro u _ v _
+    simp only [h, gradH, L, RCLike.inner_apply, conj_trivial, Real.norm_eq_abs, sq_abs]
+    linarith [show (1 / 2 : ℝ) * (v - 1) ^ 2 - (1 / 2) * (u - 1) ^ 2 =
+      (v - u) * (u - 1) + (1 / 2) * (v - u) ^ 2 by ring]
+  have hx_mem : x ∈ Q := by rw [hQ_eq]; left; rfl
+  have hx'_mem : x' ∈ Q := by rw [hQ_eq]; right; rfl
+  have hs_eq : s = 1 := by simp [s, x, ηe, gradH]
+  have hstep : IsGpgStep gradH Q ηe x x' := by
+    rw [isGpgStep_def]
+    dsimp only
+    change x' ∈ metricProjSet Q s ∧ ∀ z ∈ metricProjSet Q s, dist x' x ≤ dist z x
+    rw [hs_eq]
+    have hx'_proj : x' ∈ metricProjSet Q 1 := by
+      rw [metricProjSet_def]
+      refine ⟨hx'_mem, fun z _ ↦ ?_⟩
+      simp [x', dist_nonneg]
+    refine ⟨hx'_proj, fun z hz ↦ ?_⟩
+    rw [metricProjSet_def] at hz
+    have hzd := hz.2 x' hx'_mem
+    have hz1 : z = 1 := by
+      have : dist z 1 ≤ 0 := by simpa [x'] using hzd
+      exact dist_le_zero.mp this
+    simp [x', hz1]
+  refine ⟨hQ_comp, hg_diff, hlicq, zero_lt_one, zero_lt_one, by norm_num [L, ηe],
+    hh_smooth, hx_mem, hstep, ?_⟩
+  simp only [h, x, x', s, ηe, gradH, smul_eq_mul, Real.norm_eq_abs, sq_abs]
+  norm_num
 
 private noncomputable def distSqToSet (Q : Set E) (y : E) : ℝ :=
   sInf ((fun z ↦ ‖z - y‖ ^ 2) '' Q)
@@ -490,7 +578,7 @@ theorem gpgSeq_clusterPt_stationary {Q : Set E} (hQ_ne : Q.Nonempty) (hQ_comp : 
 
 end GeneralizedProjectedGradient
 
-/-! ### Lemma 4.1: Convergence of `(PGe2)` to a Stationary Point -/
+/-! ### Lemma 4.2: Convergence of `(PGe2)` to a Stationary Point -/
 
 section LiftedPgeConvergence
 
@@ -617,7 +705,7 @@ private lemma isTrseStationary_of_step_eq_zero {H : Matrix ι ι ℝ} (c : ι �
   have hdiv : (-1 / ηe) * ηe = -1 := by rw [neg_div, neg_mul, one_div_mul_cancel hηe0.ne']
   linear_combination -(1 / ηe) * hi + (H.mulVec x.ofLp i + c i) * hdiv
 
-/-- **Lemma 4.1**: for `0 < L`, `opNormMat H ≤ L`, `0 < ηe ≤ 1 / L`, and
+/-- **Lemma 4.2**: for `0 < L`, `opNormMat H ≤ L`, `0 < ηe ≤ 1 / L`, and
 `z₀ ∈ ∂B_{2n}`, the `(PGe2)` sequence `{z^k}` either terminates at a KKT stationary point `z^K`
 of `(De)` (`z^K - ηe ∇f(z^K) = 0`) or converges to a KKT stationary point `zBar` of `(De)`. -/
 theorem tendsto_liftedPgeSeq_stationary {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
@@ -919,7 +1007,7 @@ theorem tendsto_liftedPgeSeq_stationary {H : Matrix ι ι ℝ} (hH : H.IsHermiti
 
 end LiftedPgeConvergence
 
-/-! ### Theorem 4.1: Almost-Sure Global Convergence of `(PGe2)` -/
+/-! ### Theorem 4.3: Almost-Sure Global Convergence of `(PGe2)` -/
 
 section EqualityGlobalConvergence
 

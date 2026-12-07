@@ -2,13 +2,14 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
+public import Mathlib.SetTheory.Cardinal.Continuum
 public import Papers.arxiv_2210_08688.ArchimedeanLayers
 public import Papers.arxiv_2210_08688.ArcReduction
 
@@ -16,6 +17,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Analysis.Real.Cardinality
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Finset.Lattice.Fold
@@ -30,6 +32,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.SetTheory.Cardinal.Arithmetic
 import Mathlib.Topology.MetricSpace.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -42,38 +45,44 @@ import Mathlib.Tactic.Ring
 
 This module completes the construction of rational stacks (`RationalStack`) from selective
 ultrafilters and finite $\mathbb{Q}$-linearly independent families in
-$\mathrm{Ult}_p(\mathbb{Q}^{(\kappa)})$, proving `prop_exists_rationalStack`, together with a
-genuine-carrier counterexample (`counterexample_lema3_1_strictConstCoord`) refuting literal
-unconditional constancy on all of $A$ (`RationalStack.HasStrictConstCoord`) in favor of eventual
-constancy (`RationalStack.prop_xi`).
+$\mathrm{Ult}_p(\mathbb{Q}^{(\kappa)})$, proving `prop_exists_rationalStack`, together with
+genuine-carrier counterexamples (`counterexample_lema3_1_strictConstCoord_of_infinite`,
+`counterexample_lema3_1_strictConstCoord_real`, and `counterexample_lema3_1_strictConstCoord`)
+refuting literal unconditional constancy on all of $A$ (`RationalStack.HasStrictConstCoord`) in
+favor of eventual constancy (`RationalStack.prop_xi`), including under $\kappa^{\omega} = \kappa$.
 
 ## Main declarations
 
 - `Papers.arxiv_2210_08688.prop_exists_rationalStack`: existence of a rational stack $S$ with
   $S.A \subseteq B$, $S.A \in p$, scaled rational layer family $\mathcal{C}$, and integer transition
   matrices $\mathcal{M}, \mathcal{N}$ satisfying properties `(a)`–`(d)`.
-- `Papers.arxiv_2210_08688.counterexample_lema3_1_strictConstCoord`: counterexample showing that
-  for $f(n) = \sum_{k \le n} \chi_k \in \mathbb{Q}^{(\mathbb{N})}$, $\{[f]_p\} \cup
-  \{[\chi_\alpha]_p \mid \alpha \in \mathbb{N}\}$ is $\mathbb{Q}$-linearly independent in
-  $\mathrm{Ult}_p(\mathbb{Q}^{(\mathbb{N})})$ for every free ultrafilter $p$, yet no rational stack
-  satisfying `(a)`–`(d)` satisfies `RationalStack.HasStrictConstCoord`.
+- `Papers.arxiv_2210_08688.counterexample_lema3_1_strictConstCoord_of_infinite`: polymorphic
+  counterexample for every `[Infinite κ]` (hence every $\kappa$ with $\kappa^{\omega} = \kappa$),
+  using $f(n) = \sum_{k \le n} \chi_{e(k)}$.
+- `Papers.arxiv_2210_08688.counterexample_lema3_1_strictConstCoord_real`: explicit instantiation at
+  $\kappa = \mathbb{R}$ verifying $\#\mathbb{R}^{\aleph_0} = \#\mathbb{R}$ together with the
+  refutation of `RationalStack.HasStrictConstCoord`.
+- `Papers.arxiv_2210_08688.counterexample_lema3_1_strictConstCoord`: specialization to
+  $\kappa = \mathbb{N}$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 3:
-  - Proposition -> `Papers.arxiv_2210_08688.prop_exists_rationalStack`
+- `main.tex` (`arXiv:2210.08688v2`), Section 3:
+  - Proposition 3.5 -> `Papers.arxiv_2210_08688.prop_exists_rationalStack`
 
 ## Formalization Notes
 
-- In Definition 3.4(xi) (`main.tex` line 217) as invoked by Proposition,
-  when $\{n \in A : \mu \in \mathrm{supp}\,g(n)\}$ is infinite for $k_0 \le i < k_1$, the sequence
+- In Definition 3.4(xi) (`main.tex` line 217) as invoked by Proposition 3.5 under the standing
+  hypothesis $\kappa^{\omega} = \kappa$ (`main.tex` line 115), when
+  $\{n \in A : \mu \in \mathrm{supp}\,g(n)\}$ is infinite for $k_0 \le i < k_1$, the sequence
   $(g(n)(\mu) / K_n)_{n \in A}$ is eventually constant on $A$ (`RationalStack.prop_xi`), rather than
-  constant on all of $A$ (`RationalStack.HasStrictConstCoord`): for $f(n) = \sum_{k \le n} \chi_k$,
-  any moving-pivot sequence $g$ involving $f$ vanishes at $\mu$ for $n_0 \in A$ with $n_0 < \mu$ and
-  equals a nonzero constant for $n \in A$ with $n \ge \mu$
-  (`counterexample_lema3_1_strictConstCoord`). Also in Proposition(d)
-  (`main.tex` line 229), the summation index written $\sum_{h \in \mathcal{C}} \mathcal{N}_{h, f}
-  f_n$ is a typographical slip for $\sum_{f \in \mathcal{A}} \mathcal{N}_{h, f} f_n$.
+  constant on all of $A$ (`RationalStack.HasStrictConstCoord`): for any infinite $\kappa$ (in
+  particular $\kappa = \mathbb{R}$ with $\#\mathbb{R}^{\aleph_0} = \#\mathbb{R}$) and embedding
+  $e : \mathbb{N} \hookrightarrow \kappa$, $f(n) = \sum_{k \le n} \chi_{e(k)}$ refutes
+  `HasStrictConstCoord` (`counterexample_lema3_1_strictConstCoord_of_infinite`,
+  `counterexample_lema3_1_strictConstCoord_real`, `counterexample_lema3_1_strictConstCoord`). Also
+  in Proposition 3.5(d) (`main.tex` line 229), $\sum_{h \in \mathcal{C}} \mathcal{N}_{h, f} f_n$ is
+  a typographical slip for $\sum_{f \in \mathcal{A}} \mathcal{N}_{h, f} f_n$.
 -/
 
 public section
@@ -266,69 +275,49 @@ private lemma exists_transition_matrices_scaled {A_fam C_raw : Finset (ℕ → (
   have hT_ne : (T : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hT_pos.ne'
   have hscale_inj : Function.Injective (fun u : ℕ → (κ →₀ ℚ) ↦ (1 / (T : ℚ)) • u) :=
     smul_right_injective _ (one_div_ne_zero hT_ne)
+  have hmul_den : ∀ (q : ℚ) (D : ℕ), q.den ∣ D →
+      ((q.num * ((D / q.den : ℕ) : ℤ) : ℤ) : ℚ) = (D : ℚ) * q := fun q D hdvd ↦ by
+    have hdiv : ((D / q.den : ℕ) : ℚ) = (D : ℚ) / (q.den : ℚ) :=
+      (eq_div_iff (Nat.cast_ne_zero.mpr q.den_nz)).mpr (by exact_mod_cast Nat.div_mul_cancel hdvd)
+    rw [Int.cast_mul, Int.cast_natCast, hdiv]
+    conv_rhs => rw [← Rat.num_div_den q]
+    ring
   let M₀ : (ℕ → (κ →₀ ℚ)) → (ℕ → (κ →₀ ℚ)) → ℤ := fun f u ↦
     (qM f u).num * ((T₁ / (qM f u).den : ℕ) : ℤ)
-  have hM₀_eq : ∀ f ∈ A_fam, ∀ u ∈ C_raw, (M₀ f u : ℚ) = (T₁ : ℚ) * qM f u := fun f hf u hu ↦ by
-    have hdvd : (qM f u).den ∣ T₁ :=
-      dvd_trans (Finset.dvd_prod_of_mem (fun v ↦ (qM f v).den) hu)
-        (Finset.dvd_prod_of_mem (fun g ↦ ∏ v ∈ C_raw, (qM g v).den) hf)
-    have hden_ne : ((qM f u).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (qM f u).den_nz
-    have hmul : ((T₁ / (qM f u).den : ℕ) : ℚ) * ((qM f u).den : ℚ) = (T₁ : ℚ) := by
-      exact_mod_cast Nat.div_mul_cancel hdvd
-    have hdiv : ((T₁ / (qM f u).den : ℕ) : ℚ) = (T₁ : ℚ) / ((qM f u).den : ℚ) :=
-      (eq_div_iff hden_ne).mpr hmul
-    dsimp only [M₀]; rw [Int.cast_mul, Int.cast_natCast, hdiv]
-    calc ((qM f u).num : ℚ) * ((T₁ : ℚ) / ((qM f u).den : ℚ))
-        = (T₁ : ℚ) * (((qM f u).num : ℚ) / ((qM f u).den : ℚ)) := by ring
-      _ = (T₁ : ℚ) * qM f u := by rw [Rat.num_div_den]
+  have hM₀_eq : ∀ f ∈ A_fam, ∀ u ∈ C_raw, (M₀ f u : ℚ) = (T₁ : ℚ) * qM f u := fun f hf u hu ↦
+    hmul_den (qM f u) T₁ <| dvd_trans (Finset.dvd_prod_of_mem (fun v ↦ (qM f v).den) hu)
+      (Finset.dvd_prod_of_mem (fun g ↦ ∏ v ∈ C_raw, (qM g v).den) hf)
   let N₀ : (ℕ → (κ →₀ ℚ)) → (ℕ → (κ →₀ ℚ)) → ℤ := fun u f ↦
     (qN u f).num * ((T₂ / (qN u f).den : ℕ) : ℤ)
-  have hN₀_eq : ∀ u ∈ C_raw, ∀ f ∈ A_fam, (N₀ u f : ℚ) = (T₂ : ℚ) * qN u f := fun u hu f hf ↦ by
-    have hdvd : (qN u f).den ∣ T₂ :=
-      dvd_trans (Finset.dvd_prod_of_mem (fun g ↦ (qN u g).den) hf)
-        (Finset.dvd_prod_of_mem (fun v ↦ ∏ g ∈ A_fam, (qN v g).den) hu)
-    have hden_ne : ((qN u f).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (qN u f).den_nz
-    have hmul : ((T₂ / (qN u f).den : ℕ) : ℚ) * ((qN u f).den : ℚ) = (T₂ : ℚ) := by
-      exact_mod_cast Nat.div_mul_cancel hdvd
-    have hdiv : ((T₂ / (qN u f).den : ℕ) : ℚ) = (T₂ : ℚ) / ((qN u f).den : ℚ) :=
-      (eq_div_iff hden_ne).mpr hmul
-    dsimp only [N₀]; rw [Int.cast_mul, Int.cast_natCast, hdiv]
-    calc ((qN u f).num : ℚ) * ((T₂ : ℚ) / ((qN u f).den : ℚ))
-        = (T₂ : ℚ) * (((qN u f).num : ℚ) / ((qN u f).den : ℚ)) := by ring
-      _ = (T₂ : ℚ) * qN u f := by rw [Rat.num_div_den]
-  let M : (ℕ → (κ →₀ ℚ)) → (ℕ → (κ →₀ ℚ)) → ℤ := fun f h ↦
-    (T₂ : ℤ) * M₀ f ((T : ℚ) • h)
-  let N : (ℕ → (κ →₀ ℚ)) → (ℕ → (κ →₀ ℚ)) → ℤ := fun h f ↦
-    (T₁ : ℤ) * N₀ ((T : ℚ) • h) f
+  have hN₀_eq : ∀ u ∈ C_raw, ∀ f ∈ A_fam, (N₀ u f : ℚ) = (T₂ : ℚ) * qN u f := fun u hu f hf ↦
+    hmul_den (qN u f) T₂ <| dvd_trans (Finset.dvd_prod_of_mem (fun g ↦ (qN u g).den) hf)
+      (Finset.dvd_prod_of_mem (fun v ↦ ∏ g ∈ A_fam, (qN v g).den) hu)
+  let M : (ℕ → (κ →₀ ℚ)) → (ℕ → (κ →₀ ℚ)) → ℤ := fun f h ↦ (T₂ : ℤ) * M₀ f ((T : ℚ) • h)
+  let N : (ℕ → (κ →₀ ℚ)) → (ℕ → (κ →₀ ℚ)) → ℤ := fun h f ↦ (T₁ : ℤ) * N₀ ((T : ℚ) • h) f
+  have hT_cast : (T : ℚ) = (T₁ : ℚ) * (T₂ : ℚ) := by push_cast [T]; rfl
+  have hinv_T : ∀ u : ℕ → (κ →₀ ℚ), (T : ℚ) • ((1 / (T : ℚ)) • u) = u := fun u ↦ by
+    rw [smul_smul, mul_one_div_cancel hT_ne, one_smul]
   refine ⟨T, M, N, hT_pos, ?_, ?_⟩
   · intro f hf
     rw [Finset.sum_image fun u₁ _ u₂ _ hEq ↦ hscale_inj hEq]
     conv_lhs => rw [show f = (⟨f, hf⟩ : A_fam).1 from rfl, hqM_mem ⟨f, hf⟩]
     refine Finset.sum_congr rfl fun u hu ↦ ?_
-    have hinv : (T : ℚ) • ((1 / (T : ℚ)) • u) = u := by
-      rw [smul_smul, mul_one_div_cancel hT_ne, one_smul]
     have hM_val : (M f ((1 / (T : ℚ)) • u) : ℚ) = (T₂ : ℚ) * ((T₁ : ℚ) * qM f u) := by
-      dsimp only [M]; rw [hinv]; push_cast; rw [hM₀_eq f hf u hu]
-    rw [hM_val, smul_smul]
-    have hq_eq : qM_mem ⟨f, hf⟩ u = qM f u := by dsimp only [qM]; rw [dite_eq_left hf]
-    rw [hq_eq]; congr 1
-    have hT_cast : (T : ℚ) = (T₁ : ℚ) * (T₂ : ℚ) := by push_cast [T]; rfl
-    rw [hT_cast]
+      dsimp only [M]; rw [hinv_T]; push_cast; rw [hM₀_eq f hf u hu]
+    rw [hM_val, smul_smul,
+      show qM_mem ⟨f, hf⟩ u = qM f u from by dsimp only [qM]; rw [dite_eq_left hf]]
+    congr 1; rw [hT_cast]
     field_simp [Nat.cast_ne_zero.mpr hT₁_pos.ne', Nat.cast_ne_zero.mpr hT₂_pos.ne']
   · intro h hh
     rcases Finset.mem_image.mp hh with ⟨u, hu, rfl⟩
-    have hinv : (T : ℚ) • ((1 / (T : ℚ)) • u) = u := by
-      rw [smul_smul, mul_one_div_cancel hT_ne, one_smul]
     conv_lhs => rw [show u = (⟨u, hu⟩ : C_raw).1 from rfl, hqN_mem ⟨u, hu⟩]
     rw [Finset.smul_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun f hf ↦ ?_
     have hN_val : (N ((1 / (T : ℚ)) • u) f : ℚ) = (T₁ : ℚ) * ((T₂ : ℚ) * qN u f) := by
-      dsimp only [N]; rw [hinv]; push_cast; rw [hN₀_eq u hu f hf]
-    rw [smul_smul, smul_smul, hN_val]
-    have hq_eq : qN_mem ⟨u, hu⟩ f = qN u f := by dsimp only [qN]; rw [dite_eq_left hu]
-    rw [hq_eq]; congr 1
-    have hT_cast : (T : ℚ) = (T₁ : ℚ) * (T₂ : ℚ) := by push_cast [T]; rfl
-    rw [hT_cast]
+      dsimp only [N]; rw [hinv_T]; push_cast; rw [hN₀_eq u hu f hf]
+    rw [smul_smul, smul_smul, hN_val,
+      show qN_mem ⟨u, hu⟩ f = qN u f from by dsimp only [qN]; rw [dite_eq_left hu]]
+    congr 1; rw [hT_cast]
     field_simp [Nat.cast_ne_zero.mpr hT₁_pos.ne', Nat.cast_ne_zero.mpr hT₂_pos.ne']
 
 private lemma exists_scaling_seq {k1 : ℕ} (T : ℕ) (hT : 0 < T)
@@ -345,33 +334,26 @@ private lemma exists_scaling_seq {k1 : ℕ} (T : ℕ) (hT : 0 < T)
   let baseK : ℕ → ℕ := fun n ↦
     2 * (Nat.factorial n * T) *
       (∏ f ∈ A_fam, ratCommonDenom (f n)) * (∏ h ∈ C_fam, ratCommonDenom (h n))
-  have hbase_pos : ∀ n : ℕ, 0 < baseK n := fun n ↦ by
-    have h1 : 0 < Nat.factorial n * T := Nat.mul_pos (Nat.factorial_pos n) hT
-    have h2 : 0 < ∏ f ∈ A_fam, ratCommonDenom (f n) :=
-      Finset.prod_pos fun f _ ↦ ratCommonDenom_pos (f n)
-    have h3 : 0 < ∏ h ∈ C_fam, ratCommonDenom (h n) :=
-      Finset.prod_pos fun h _ ↦ ratCommonDenom_pos (h n)
-    dsimp only [baseK]
-    exact Nat.mul_pos (Nat.mul_pos (Nat.mul_pos Nat.zero_lt_two h1) h2) h3
+  have hbase_pos : ∀ n : ℕ, 0 < baseK n := fun n ↦
+    Nat.mul_pos (Nat.mul_pos (Nat.mul_pos Nat.zero_lt_two (Nat.mul_pos (Nat.factorial_pos n) hT))
+      (Finset.prod_pos fun f _ ↦ ratCommonDenom_pos (f n)))
+      (Finset.prod_pos fun h _ ↦ ratCommonDenom_pos (h n))
   let numBound : ℕ → ℕ := fun m ↦
     C_fam.sup fun h ↦ Finset.univ.sup fun i : Fin k1 ↦ (h m (ζ_all i m)).num.natAbs
-  let pairK : ℕ → ℕ × ℕ := Nat.rec
-    (baseK 0, baseK 0 * numBound 0)
-    fun n prev ↦
-      let k_next := (prev.2 + 1) * baseK (n + 1)
-      (k_next, max prev.2 (k_next * numBound (n + 1)))
+  let pairK : ℕ → ℕ × ℕ := Nat.rec (baseK 0, baseK 0 * numBound 0) fun n prev ↦
+    let k_next := (prev.2 + 1) * baseK (n + 1)
+    (k_next, max prev.2 (k_next * numBound (n + 1)))
   let K : ℕ → ℕ := fun n ↦ (pairK n).1
   have hmult : ∀ n : ℕ, ∃ mult : ℕ, 0 < mult ∧ K n = mult * baseK n := fun n ↦ by
     cases n with
     | zero => exact ⟨1, Nat.one_pos, (one_mul _).symm⟩
     | succ m => exact ⟨(pairK m).2 + 1, Nat.succ_pos _, rfl⟩
-  have hprev_bound : ∀ m n : ℕ, m < n → K m * numBound m ≤ (pairK (n - 1)).2 := by
-    intro m n hmn
+  have hprev_bound : ∀ m n : ℕ, m < n → K m * numBound m ≤ (pairK (n - 1)).2 := fun m n hmn ↦ by
     have hstep : ∀ r : ℕ, m ≤ r → K m * numBound m ≤ (pairK r).2 := fun r hmr ↦ by
       induction r with
       | zero =>
-        have hm0 : m = 0 := by omega
-        subst hm0; exact le_rfl
+        obtain rfl : m = 0 := by omega
+        exact le_rfl
       | succ s ih =>
         rcases eq_or_lt_of_le hmr with rfl | hlt
         · exact le_max_right _ _
@@ -379,42 +361,26 @@ private lemma exists_scaling_seq {k1 : ℕ} (T : ℕ) (hT : 0 < T)
     exact hstep (n - 1) (by omega)
   have hK_ge : ∀ n : ℕ, 2 ≤ K n := fun n ↦ by
     obtain ⟨mult, hmult_pos, hEq⟩ := hmult n
-    have hb2 : 2 ≤ baseK n := by
-      have hpos := hbase_pos n
-      dsimp only [baseK]
-      calc 2 = 2 * 1 := (mul_one 2).symm
-        _ ≤ 2 * ((Nat.factorial n * T) * (∏ f ∈ A_fam, ratCommonDenom (f n)) *
-              (∏ h ∈ C_fam, ratCommonDenom (h n))) := by
-            refine Nat.mul_le_mul_left 2 (Nat.pos_of_ne_zero fun h0 ↦ ?_)
-            have : baseK n = 0 := by dsimp only [baseK]; linarith
-            omega
-        _ = baseK n := by ring
-    rw [hEq]
-    calc 2 = 1 * 2 := (one_mul 2).symm
-      _ ≤ mult * baseK n := Nat.mul_le_mul hmult_pos hb2
+    have hb2 : 2 ≤ baseK n := Nat.le_of_dvd (hbase_pos n)
+      ⟨(Nat.factorial n * T) * (∏ f ∈ A_fam, ratCommonDenom (f n)) *
+        (∏ h ∈ C_fam, ratCommonDenom (h n)), by dsimp only [baseK]; ring⟩
+    rw [hEq]; exact le_trans hb2 (Nat.le_mul_of_pos_left _ hmult_pos)
   have hK_dvd_fac : ∀ n : ℕ, Nat.factorial n * T ∣ K n := fun n ↦ by
-    obtain ⟨mult, _, hEq⟩ := hmult n
-    rw [hEq]
-    refine dvd_trans ?_ (dvd_mul_left (baseK n) mult)
-    dsimp only [baseK]
-    exact ⟨2 * (∏ f ∈ A_fam, ratCommonDenom (f n)) * (∏ h ∈ C_fam, ratCommonDenom (h n)), by ring⟩
+    obtain ⟨mult, _, hEq⟩ := hmult n; rw [hEq]
+    exact ⟨2 * (∏ f ∈ A_fam, ratCommonDenom (f n)) * (∏ h ∈ C_fam, ratCommonDenom (h n)) * mult,
+      by dsimp only [baseK]; ring⟩
   have hK_dvd_A : ∀ n : ℕ, ∀ f ∈ A_fam, ratCommonDenom (f n) ∣ K n := fun n f hf ↦ by
-    obtain ⟨mult, _, hEq⟩ := hmult n
-    rw [hEq]
-    refine dvd_trans (Finset.dvd_prod_of_mem (fun g ↦ ratCommonDenom (g n)) hf) ?_
-    refine dvd_trans ?_ (dvd_mul_left (baseK n) mult)
-    dsimp only [baseK]
-    exact ⟨2 * (Nat.factorial n * T) * (∏ h ∈ C_fam, ratCommonDenom (h n)), by ring⟩
+    obtain ⟨mult, _, hEq⟩ := hmult n; rw [hEq]
+    exact dvd_trans (Finset.dvd_prod_of_mem (fun g ↦ ratCommonDenom (g n)) hf)
+      ⟨2 * (Nat.factorial n * T) * (∏ h ∈ C_fam, ratCommonDenom (h n)) * mult,
+        by dsimp only [baseK]; ring⟩
   have hK_dvd_C : ∀ n : ℕ, ∀ h ∈ C_fam, ratCommonDenom (h n) ∣ K n := fun n h hh ↦ by
-    obtain ⟨mult, _, hEq⟩ := hmult n
-    rw [hEq]
-    refine dvd_trans (Finset.dvd_prod_of_mem (fun g ↦ ratCommonDenom (g n)) hh) ?_
-    refine dvd_trans ?_ (dvd_mul_left (baseK n) mult)
-    dsimp only [baseK]
-    exact ⟨2 * (Nat.factorial n * T) * (∏ f ∈ A_fam, ratCommonDenom (f n)), by ring⟩
+    obtain ⟨mult, _, hEq⟩ := hmult n; rw [hEq]
+    exact dvd_trans (Finset.dvd_prod_of_mem (fun g ↦ ratCommonDenom (g n)) hh)
+      ⟨2 * (Nat.factorial n * T) * (∏ f ∈ A_fam, ratCommonDenom (f n)) * mult,
+        by dsimp only [baseK]; ring⟩
   refine ⟨K, hK_ge, hK_dvd_fac, hK_dvd_A, hK_dvd_C, ?_⟩
-  intro i h hh h_nz_i m hmA n hnA hmn
-  dsimp only
+  intro i h hh h_nz_i m hmA n hnA hmn; dsimp only
   obtain ⟨gm, hgm⟩ := intToRatFinsupp_of_ratCommonDenom_dvd (hK_dvd_C m h hh)
   obtain ⟨gn, hgn⟩ := intToRatFinsupp_of_ratCommonDenom_dvd (hK_dvd_C n h hh)
   rw [arcSolverIntScale_eq_of_intToRatFinsupp hgm, arcSolverIntScale_eq_of_intToRatFinsupp hgn]
@@ -424,70 +390,48 @@ private lemma exists_scaling_seq {k1 : ℕ} (T : ℕ) (hT : 0 < T)
     simpa [Finsupp.smul_apply, smul_eq_mul] using DFunLike.congr_fun hgn (ζ_all i n)
   have hup_m : |gm (ζ_all i m)| ≤ ((K m * numBound m : ℕ) : ℤ) := by
     let q := h m (ζ_all i m)
-    have hq_den_ne : (q.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr q.den_nz
-    have hmul_q : ((gm (ζ_all i m) * (q.den : ℤ) : ℤ) : ℚ) =
-        (((K m : ℤ) * q.num : ℤ) : ℚ) := by
-      push_cast
-      calc (gm (ζ_all i m) : ℚ) * (q.den : ℚ)
-          = (K m : ℚ) * (q * (q.den : ℚ)) := by rw [hgm_q, mul_assoc]
-        _ = (K m : ℚ) * (((q.num : ℚ) / (q.den : ℚ)) * (q.den : ℚ)) := by
-            congr 2; exact (Rat.num_div_den q).symm
-        _ = (K m : ℚ) * (q.num : ℚ) := by rw [div_mul_cancel₀ _ hq_den_ne]
     have hmul_z : gm (ζ_all i m) * (q.den : ℤ) = (K m : ℤ) * q.num :=
-      Int.cast_injective hmul_q
+      Int.cast_injective (α := ℚ) <| by
+        push_cast; rw [hgm_q, mul_assoc]
+        have hqd : q * (q.den : ℚ) = (q.num : ℚ) := by
+          conv_lhs => arg 1; rw [← Rat.num_div_den q]
+          exact div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr q.den_nz)
+        rw [hqd]
     have hnat_eq : (gm (ζ_all i m)).natAbs * q.den = K m * q.num.natAbs := by
-      have h1 := congrArg Int.natAbs hmul_z
-      simpa only [Int.natAbs_mul, Int.natAbs_natCast] using h1
-    have hnb : q.num.natAbs ≤ numBound m := by
-      have h1 : q.num.natAbs ≤
-          Finset.univ.sup fun i' : Fin k1 ↦ (h m (ζ_all i' m)).num.natAbs :=
-        Finset.le_sup (f := fun i' : Fin k1 ↦ (h m (ζ_all i' m)).num.natAbs) (Finset.mem_univ i)
-      exact h1.trans (Finset.le_sup
-        (f := fun h' ↦ Finset.univ.sup fun i' : Fin k1 ↦ (h' m (ζ_all i' m)).num.natAbs) hh)
-    have hnat_le : (gm (ζ_all i m)).natAbs ≤ K m * numBound m := by
-      calc (gm (ζ_all i m)).natAbs
-          = (gm (ζ_all i m)).natAbs * 1 := (mul_one _).symm
-        _ ≤ (gm (ζ_all i m)).natAbs * q.den := Nat.mul_le_mul_left _ q.pos
-        _ = K m * q.num.natAbs := hnat_eq
-        _ ≤ K m * numBound m := Nat.mul_le_mul_left _ hnb
+      simpa only [Int.natAbs_mul, Int.natAbs_natCast] using congrArg Int.natAbs hmul_z
+    have hnb : q.num.natAbs ≤ numBound m :=
+      (Finset.le_sup (f := fun i' : Fin k1 ↦ (h m (ζ_all i' m)).num.natAbs)
+        (Finset.mem_univ i)).trans (Finset.le_sup
+          (f := fun h' ↦ Finset.univ.sup fun i' : Fin k1 ↦ (h' m (ζ_all i' m)).num.natAbs) hh)
     rw [Int.abs_eq_natAbs]
-    exact Int.ofNat_le.mpr hnat_le
+    exact Int.ofNat_le.mpr <| le_trans (Nat.le_mul_of_pos_right _ q.pos)
+      (hnat_eq ▸ Nat.mul_le_mul_left _ hnb)
   have hn_succ : n = (n - 1) + 1 := by omega
-  have hbase_dvd_n : ratCommonDenom (h n) ∣ baseK n := by
-    refine dvd_trans (Finset.dvd_prod_of_mem (fun g ↦ ratCommonDenom (g n)) hh) ?_
-    dsimp only [baseK]
-    exact ⟨2 * (Nat.factorial n * T) * (∏ f ∈ A_fam, ratCommonDenom (f n)), by ring⟩
+  have hbase_dvd_n : ratCommonDenom (h n) ∣ baseK n :=
+    dvd_trans (Finset.dvd_prod_of_mem (fun g ↦ ratCommonDenom (g n)) hh)
+      ⟨2 * (Nat.factorial n * T) * (∏ f ∈ A_fam, ratCommonDenom (f n)), by
+        dsimp only [baseK]; ring⟩
   obtain ⟨gb_n, hgb_n⟩ := intToRatFinsupp_of_ratCommonDenom_dvd hbase_dvd_n
-  have hgb_nz : gb_n (ζ_all i n) ≠ 0 := by
-    intro h0
-    have hq0 : (gb_n (ζ_all i n) : ℚ) = (baseK n : ℚ) * h n (ζ_all i n) := by
-      simpa [Finsupp.smul_apply, smul_eq_mul] using DFunLike.congr_fun hgb_n (ζ_all i n)
-    rw [h0, Int.cast_zero] at hq0
-    rcases mul_eq_zero.mp hq0.symm with hb0 | hh0
+  have hgb_q : (gb_n (ζ_all i n) : ℚ) = (baseK n : ℚ) * h n (ζ_all i n) := by
+    simpa [Finsupp.smul_apply, smul_eq_mul] using DFunLike.congr_fun hgb_n (ζ_all i n)
+  have hgb_nz : gb_n (ζ_all i n) ≠ 0 := fun h0 ↦ by
+    rw [h0, Int.cast_zero] at hgb_q
+    rcases mul_eq_zero.mp hgb_q.symm with hb0 | hh0
     · exact (Nat.cast_ne_zero.mpr (hbase_pos n).ne') hb0
     · exact h_nz_i n hnA hh0
-  have hgb_ge1 : (1 : ℤ) ≤ |gb_n (ζ_all i n)| := Int.one_le_abs hgb_nz
   have hKn_eq : K n = ((pairK (n - 1)).2 + 1) * baseK n := by
     conv_lhs => rw [hn_succ]
-    change ((pairK (n - 1)).2 + 1) * baseK ((n - 1) + 1) = _
-    rw [← hn_succ]
+    change ((pairK (n - 1)).2 + 1) * baseK ((n - 1) + 1) = _; rw [← hn_succ]
   have hgn_mul : gn (ζ_all i n) = (((pairK (n - 1)).2 + 1 : ℕ) : ℤ) * gb_n (ζ_all i n) := by
-    have hgb_q : (gb_n (ζ_all i n) : ℚ) = (baseK n : ℚ) * h n (ζ_all i n) := by
-      simpa [Finsupp.smul_apply, smul_eq_mul] using DFunLike.congr_fun hgb_n (ζ_all i n)
     have hcast : (gn (ζ_all i n) : ℚ) =
         ((((pairK (n - 1)).2 + 1 : ℕ) : ℤ) * gb_n (ζ_all i n) : ℤ) := by
       push_cast; rw [hgn_q, hgb_q, hKn_eq]; push_cast; ring
     exact_mod_cast hcast
   have hlow_n : (((pairK (n - 1)).2 + 1 : ℕ) : ℤ) ≤ |gn (ζ_all i n)| := by
     rw [hgn_mul, abs_mul, abs_of_nonneg (Int.natCast_nonneg _)]
-    calc (((pairK (n - 1)).2 + 1 : ℕ) : ℤ)
-        = (((pairK (n - 1)).2 + 1 : ℕ) : ℤ) * 1 := (mul_one _).symm
-      _ ≤ (((pairK (n - 1)).2 + 1 : ℕ) : ℤ) * |gb_n (ζ_all i n)| :=
-          mul_le_mul_of_nonneg_left hgb_ge1 (Int.natCast_nonneg _)
-  have hprev := hprev_bound m n hmn
-  have hlt_mid : ((K m * numBound m : ℕ) : ℤ) < (((pairK (n - 1)).2 + 1 : ℕ) : ℤ) := by
-    exact_mod_cast Nat.lt_succ_of_le hprev
-  exact lt_of_le_of_lt hup_m (lt_of_lt_of_le hlt_mid hlow_n)
+    exact le_mul_of_one_le_right (Int.natCast_nonneg _) (Int.one_le_abs hgb_nz)
+  exact lt_of_le_of_lt hup_m <| lt_of_lt_of_le
+    (by exact_mod_cast Nat.lt_succ_of_le (hprev_bound m n hmn)) hlow_n
 
 private lemma linearIndependent_sigma_layers {k1 : ℕ}
     {U_all : Fin k1 → Submodule ℚ (ℕ → (κ →₀ ℚ))}
@@ -1193,19 +1137,317 @@ end RationalStackAssembly
 
 section StrictConstCoordCounterexample
 
-private lemma f_ce_apply (n μ : ℕ) :
-    (∑ k ∈ Finset.range (n + 1), chi k) μ = if μ ≤ n then 1 else 0 := by
+private lemma f_ce_emb_apply {κ : Type*} (e : ℕ ↪ κ) (n m : ℕ) :
+    (∑ k ∈ Finset.range (n + 1), chi (e k)) (e m) = if m ≤ n then 1 else 0 := by
   simp only [Finset.sum_apply']
-  by_cases hμ : μ ≤ n
-  · have hmem : μ ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hμ)
-    rw [ite_eq_left hμ, Finset.sum_eq_single μ]
-    · exact chi_self_eq μ
-    · intro k _ hk; exact chi_ne_eq hk
-    · exact fun habs ↦ absurd hmem habs
-  · rw [ite_eq_right hμ]
-    refine Finset.sum_eq_zero fun k hk ↦ ?_
-    have hlt : k < n + 1 := Finset.mem_range.mp hk
-    exact chi_ne_eq (by omega)
+  by_cases hm : m ≤ n
+  · rw [ite_eq_left hm, Finset.sum_eq_single m]
+    · exact chi_self_eq (e m)
+    · intro k _ hk; exact chi_ne_eq (e.injective.ne hk)
+    · exact fun habs ↦ absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hm)) habs
+  · rw [ite_eq_right hm]
+    refine Finset.sum_eq_zero fun k hk ↦ chi_ne_eq (e.injective.ne ?_)
+    have hlt : k < n + 1 := Finset.mem_range.mp hk; omega
+
+private lemma f_ce_emb_apply_notMem_range {κ : Type*} (e : ℕ ↪ κ) (n : ℕ) {μ : κ}
+    (hμ : μ ∉ Set.range e) : (∑ k ∈ Finset.range (n + 1), chi (e k)) μ = 0 := by
+  simp only [Finset.sum_apply']
+  exact Finset.sum_eq_zero fun k _ ↦ chi_ne_eq fun hEq ↦ hμ ⟨k, hEq⟩
+
+private lemma counterexample_lema3_1_strictConstCoord_of_emb {κ : Type*} (e : ℕ ↪ κ) :
+    let f_ce : ℕ → (κ →₀ ℚ) := fun n ↦ ∑ k ∈ Finset.range (n + 1), chi (e k)
+    (∀ (p : Ultrafilter ℕ), p.IsFree →
+      LinearIndependent ℚ
+        (Sum.elim (fun f : ({f_ce} : Finset (ℕ → (κ →₀ ℚ))) ↦
+            (f.1 : Filter.Germ (p : Filter ℕ) (κ →₀ ℚ)))
+          (fun α : κ ↦ (constSeq (chi α) : Filter.Germ (p : Filter ℕ) (κ →₀ ℚ))))) ∧
+    ¬ ∃ (S : RationalStack κ) (A_fam C_fam : Finset (ℕ → (κ →₀ ℚ)))
+        (M N : (ℕ → (κ →₀ ℚ)) → (ℕ → (κ →₀ ℚ)) → ℤ),
+        (∀ f, f ∈ A_fam ↔ f = f_ce ∨ ∃ i : Fin S.k0, f = constSeq (chi (S.nu i))) ∧
+        S.HasStrictConstCoord ∧
+        (∀ n ∈ S.A, ∀ h ∈ C_fam, ∃ g : κ →₀ ℤ, intToRatFinsupp g = (S.K n : ℚ) • h n) ∧
+        (∀ h ∈ C_fam, ∃ g ∈ stackLayerUnion S, ∀ n ∈ S.A, arcSolverIntScale S.K h n = g n) ∧
+        (∀ g ∈ stackLayerUnion S, ∃ h ∈ C_fam, ∀ n ∈ S.A, arcSolverIntScale S.K h n = g n) ∧
+        (∀ n ∈ S.A, ∀ f ∈ A_fam, f n = ∑ h ∈ C_fam, (M f h : ℚ) • h n) ∧
+        (∀ n ∈ S.A, ∀ h ∈ C_fam,
+          h n = (1 / (S.T : ℚ) ^ 2) • ∑ f ∈ A_fam, (N h f : ℚ) • f n) := by
+  classical
+  dsimp only
+  let f_ce : ℕ → (κ →₀ ℚ) := fun n ↦ ∑ k ∈ Finset.range (n + 1), chi (e k)
+  refine ⟨fun p hp ↦ ?_, ?_⟩
+  · rw [linearIndependent_iff']; intro s c hc idx hidx
+    let sR : Finset κ := s.biUnion fun x ↦ Sum.elim (fun _ ↦ ∅) (fun α ↦ {α}) x
+    obtain ⟨_, ⟨k₀, rfl⟩, hk₀_not⟩ :=
+      ((Set.infinite_range_of_injective e.injective).sdiff sR.finite_toSet).nonempty
+    have h_ev_at : ∀ γ : κ, {n : ℕ | (∑ x ∈ s, c x • Sum.elim (fun f : ({f_ce} : Finset _) ↦ f.1)
+        (fun α : κ ↦ constSeq (chi α)) x) n γ = 0} ∈ p := fun γ ↦ by
+      have hmk : (((∑ x ∈ s, c x • Sum.elim (fun f : ({f_ce} : Finset _) ↦ f.1)
+          (fun α : κ ↦ constSeq (chi α)) x : ℕ → (κ →₀ ℚ)) :
+          Filter.Germ (p : Filter ℕ) (κ →₀ ℚ))) = 0 := by
+        rw [← Filter.Germ.coe_coeAddHom (l := (p : Filter ℕ)), map_sum]
+        exact (Finset.sum_congr rfl fun x _ ↦ by
+          rw [Filter.Germ.coe_coeAddHom, Filter.Germ.coe_smul]; cases x <;> rfl).trans hc
+      exact Filter.mem_of_superset
+        (Filter.Germ.coe_eq.mp (hmk.trans (Filter.Germ.coe_zero (l := (p : Filter ℕ))).symm))
+        fun n hn ↦ DFunLike.congr_fun hn γ
+    have hc_inl : ∀ f : ({f_ce} : Finset _), Sum.inl f ∈ s → c (Sum.inl f) = 0 := fun f hf ↦ by
+      have hf_eq : f = ⟨f_ce, Finset.mem_singleton_self f_ce⟩ := Subsingleton.elim _ _
+      subst hf_eq
+      obtain ⟨n, hn_ge, hn_z⟩ := Filter.nonempty_of_mem
+        (Filter.inter_mem (hp.le_atTop (Filter.Ici_mem_atTop k₀)) (h_ev_at (e k₀)))
+      change k₀ ≤ n at hn_ge
+      change (∑ x ∈ s, c x • Sum.elim (fun f : ({f_ce} : Finset _) ↦ f.1)
+        (fun α : κ ↦ constSeq (chi α)) x) n (e k₀) = 0 at hn_z
+      simp only [Finset.sum_apply, Finset.sum_apply', Pi.smul_apply, Finsupp.smul_apply,
+        smul_eq_mul] at hn_z
+      rw [Finset.sum_eq_single (Sum.inl ⟨f_ce, Finset.mem_singleton_self f_ce⟩)] at hn_z
+      · dsimp only [Sum.elim_inl, f_ce] at hn_z
+        rw [f_ce_emb_apply, ite_eq_left hn_ge, mul_one] at hn_z; exact hn_z
+      · rintro (g | α) hmem hne
+        · exact absurd (congrArg Sum.inl (Subsingleton.elim g _)) hne
+        · have hα_ne : α ≠ e k₀ := fun hEq ↦ hk₀_not
+            (hEq ▸ Finset.mem_biUnion.mpr ⟨Sum.inr α, hmem, Finset.mem_singleton_self α⟩)
+          dsimp only [Sum.elim_inr]; rw [constSeq_apply, chi_ne_eq hα_ne, mul_zero]
+      · exact fun habs ↦ absurd hf habs
+    cases idx with
+    | inl f => exact hc_inl f hidx
+    | inr β =>
+      obtain ⟨n, hn_z⟩ := Filter.nonempty_of_mem (h_ev_at β)
+      change (∑ x ∈ s, c x • Sum.elim (fun f : ({f_ce} : Finset _) ↦ f.1)
+        (fun α : κ ↦ constSeq (chi α)) x) n β = 0 at hn_z
+      simp only [Finset.sum_apply, Finset.sum_apply', Pi.smul_apply, Finsupp.smul_apply,
+        smul_eq_mul] at hn_z
+      rw [Finset.sum_eq_single (Sum.inr β)] at hn_z
+      · dsimp only [Sum.elim_inr] at hn_z
+        rw [constSeq_apply, chi_self_eq, mul_one] at hn_z; exact hn_z
+      · rintro (g | α) hmem hne
+        · rw [hc_inl g hmem, zero_mul]
+        · dsimp only [Sum.elim_inr]
+          rw [constSeq_apply, chi_ne_eq (fun hEq ↦ hne (congrArg Sum.inr hEq)), mul_zero]
+      · exact fun habs ↦ absurd hidx habs
+  · rintro ⟨S, A_fam, C_fam, M, N, hA_mem, hStrict, hC_int, hC_in_B, hB_in_C, hM, hN⟩
+    have hK_pos : ∀ n : ℕ, 0 < S.K n := fun n ↦ lt_of_lt_of_le Nat.zero_lt_two (S.hK_ge n)
+    have hg_div : ∀ h ∈ C_fam, ∀ n ∈ S.A, ∀ μ : κ,
+        ((arcSolverIntScale S.K h n μ : ℚ) / (S.K n : ℚ)) = h n μ := fun h hh n hn μ ↦ by
+      obtain ⟨g, hg⟩ := hC_int n hn h hh
+      rw [arcSolverIntScale_eq_of_intToRatFinsupp hg]
+      have hv := DFunLike.congr_fun hg μ
+      simp only [intToRatFinsupp_apply, Finsupp.smul_apply, smul_eq_mul] at hv
+      rw [hv, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (hK_pos n).ne')]
+    have hh_ev_const : ∀ μ : κ, ∃ Nμ : ℕ, ∀ h ∈ C_fam, ∀ n₁ ∈ S.A, ∀ n₂ ∈ S.A,
+        Nμ ≤ n₁ → Nμ ≤ n₂ → h n₁ μ = h n₂ μ := fun μ ↦ by
+      have hf_ev : ∃ Nμ : ℕ, ∀ n₁ n₂ : ℕ, Nμ ≤ n₁ → Nμ ≤ n₂ → f_ce n₁ μ = f_ce n₂ μ := by
+        by_cases hμ : μ ∈ Set.range e
+        · rcases hμ with ⟨m, rfl⟩
+          exact ⟨m, fun n₁ n₂ h1 h2 ↦ by
+            simp only [f_ce, f_ce_emb_apply, ite_eq_left h1, ite_eq_left h2]⟩
+        · exact ⟨0, fun n₁ n₂ _ _ ↦ by simp only [f_ce, f_ce_emb_apply_notMem_range e _ hμ]⟩
+      obtain ⟨Nμ, hNμ⟩ := hf_ev
+      refine ⟨Nμ, fun h hh n₁ hn₁ n₂ hn₂ h1 h2 ↦ ?_⟩
+      have hf_eq : ∀ f ∈ A_fam, f n₁ μ = f n₂ μ := fun f hf ↦ by
+        rcases (hA_mem f).mp hf with rfl | ⟨i, rfl⟩
+        · exact hNμ n₁ n₂ h1 h2
+        · rfl
+      have hN1 := DFunLike.congr_fun (hN n₁ hn₁ h hh) μ
+      have hN2 := DFunLike.congr_fun (hN n₂ hn₂ h hh) μ
+      simp only [Finsupp.smul_apply, Finset.sum_apply', smul_eq_mul] at hN1 hN2
+      rw [hN1, hN2]; congr 1; exact Finset.sum_congr rfl fun f hf ↦ by rw [hf_eq f hf]
+    have hneBot_A : Filter.NeBot (Filter.atTop ⊓ Filter.principal S.A) := by
+      rw [Filter.neBot_iff]; intro hbot
+      have hemp : (∅ : Set ℕ) ∈ Filter.atTop ⊓ Filter.principal S.A := by rw [hbot]; trivial
+      rcases Filter.eventually_atTop.mp (Filter.mem_inf_principal.mp hemp) with ⟨N₀, hN₀⟩
+      obtain ⟨m, hmA, hm_gt⟩ := S.hA.exists_gt N₀; exact hN₀ m hm_gt.le hmA
+    have hconst_layer_eq : ∀ (i : Fin S.k0) (j : Fin (S.l ⟨i.1, lt_of_lt_of_le i.2 S.hk01⟩))
+        (g : ℕ → (κ →₀ ℤ)), g ∈ S.B ⟨i.1, lt_of_lt_of_le i.2 S.hk01⟩ j →
+        g = fun n : ℕ ↦ ((S.K n / S.T : ℕ) : ℤ) • chiInt (S.nu i) := by
+      intro i j g hg
+      let i' : Fin S.k1 := ⟨i.1, lt_of_lt_of_le i.2 S.hk01⟩
+      let g_nu : ℕ → (κ →₀ ℤ) := fun n ↦ ((S.K n / S.T : ℕ) : ℤ) • chiInt (S.nu i)
+      obtain ⟨j_s, hj_s⟩ := S.prop_viii i
+      obtain ⟨h, hhC, hh_eq⟩ := hB_in_C g ((mem_stackLayerUnion_iff S g).mpr ⟨i', j, hg⟩)
+      obtain ⟨N_nu, hN_nu⟩ := hh_ev_const (S.nu i)
+      obtain ⟨n_ref, hn_refA, hn_ref_gt⟩ := S.hA.exists_gt N_nu
+      let q : ℚ := h n_ref (S.nu i)
+      have hq_ne : q ≠ 0 := fun hq0 ↦ by
+        have hsupp := S.prop_iii i' j g hg n_ref hn_refA
+        rw [S.prop_i i n_ref hn_refA, ← hh_eq n_ref hn_refA, Finsupp.mem_support_iff] at hsupp
+        have hv := hg_div h hhC n_ref hn_refA (S.nu i)
+        rw [show h n_ref (S.nu i) = 0 from hq0] at hv
+        have hz0 : (arcSolverIntScale S.K h n_ref (S.nu i) : ℚ) = 0 :=
+          (div_eq_zero_iff.mp hv).resolve_right (Nat.cast_ne_zero.mpr (hK_pos n_ref).ne')
+        exact hsupp (by exact_mod_cast hz0)
+      let r : ℚ := q * (S.T : ℚ)
+      have hr_ne : r ≠ 0 := mul_ne_zero hq_ne (Nat.cast_ne_zero.mpr S.hT.ne')
+      have hrat_ev : (fun n ↦ (g n (S.zeta i' n) : ℝ) / (g_nu n (S.zeta i' n) : ℝ))
+          =ᶠ[Filter.atTop ⊓ Filter.principal S.A] fun _ ↦ (r : ℝ) := by
+        refine Filter.mem_inf_principal.mpr
+          (Filter.eventually_atTop.mpr ⟨n_ref, fun n hn_ge hnA ↦ ?_⟩)
+        change (g n (S.zeta i' n) : ℝ) / (g_nu n (S.zeta i' n) : ℝ) = (r : ℝ)
+        rw [S.prop_i i n hnA, ← hh_eq n hnA]
+        have hg_q : (arcSolverIntScale S.K h n (S.nu i) : ℚ) = (S.K n : ℚ) * q := by
+          have hv := hg_div h hhC n hnA (S.nu i)
+          rw [hN_nu h hhC n hnA n_ref hn_refA (le_trans hn_ref_gt.le hn_ge) hn_ref_gt.le] at hv
+          rw [mul_comm]; exact (div_eq_iff (Nat.cast_ne_zero.mpr (hK_pos n).ne')).mp hv
+        have hg_r : (arcSolverIntScale S.K h n (S.nu i) : ℝ) = (S.K n : ℝ) * (q : ℝ) := by
+          exact_mod_cast hg_q
+        have hgnu_r : (g_nu n (S.nu i) : ℝ) = (S.K n : ℝ) / (S.T : ℝ) := by
+          dsimp only [g_nu]; rw [Finsupp.smul_apply, chiInt_self_eq, smul_eq_mul, mul_one,
+            Int.cast_natCast]
+          exact (eq_div_iff (Nat.cast_ne_zero.mpr S.hT.ne')).mpr
+            (by exact_mod_cast Nat.div_mul_cancel (dvd_of_mul_left_dvd (S.hK_dvd n hnA)))
+        have hKn_ne : (S.K n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hK_pos n).ne'
+        have hST_ne : (S.T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr S.hT.ne'
+        rw [hg_r, hgnu_r]; dsimp only [r]; push_cast; field_simp [hKn_ne, hST_ne]
+      have hlim_r : Filter.Tendsto
+          (fun n ↦ (g n (S.zeta i' n) : ℝ) / (g_nu n (S.zeta i' n) : ℝ))
+          (Filter.atTop ⊓ Filter.principal S.A) (nhds (r : ℝ)) :=
+        tendsto_const_nhds.congr' hrat_ev.symm
+      have hj_eq : j = j_s := by
+        rcases lt_trichotomy j.1 j_s.1 with hlt | heq | hgt
+        · exfalso
+          have h0 := (S.prop_vii i' j j_s hlt g_nu hj_s g hg).2
+          have hinv : Filter.Tendsto
+              (fun n ↦ (g_nu n (S.zeta i' n) : ℝ) / (g n (S.zeta i' n) : ℝ))
+              (Filter.atTop ⊓ Filter.principal S.A) (nhds ((r : ℝ)⁻¹)) :=
+            (hlim_r.inv₀ (Rat.cast_ne_zero.mpr hr_ne)).congr fun _ ↦ inv_div _ _
+          exact inv_ne_zero (Rat.cast_ne_zero.mpr hr_ne) (tendsto_nhds_unique hinv h0)
+        · exact Fin.ext heq
+        · exact absurd (tendsto_nhds_unique hlim_r (S.prop_vii i' j_s j hgt g hg g_nu hj_s).2)
+            (Rat.cast_ne_zero.mpr hr_ne)
+      subst hj_eq
+      obtain ⟨h_star, hh_star, θ, hθ_lim, hθ_li⟩ := S.prop_vi i' j
+      have hmul_ev : (fun n ↦ (g n (S.zeta i' n) : ℝ) / (h_star n (S.zeta i' n) : ℝ))
+          =ᶠ[Filter.atTop ⊓ Filter.principal S.A]
+            fun n ↦ (r : ℝ) * ((g_nu n (S.zeta i' n) : ℝ) / (h_star n (S.zeta i' n) : ℝ)) := by
+        filter_upwards [hrat_ev,
+          Filter.mem_inf_principal.mpr (Filter.Eventually.of_forall fun _ hn ↦ hn)] with n hr_n hnA
+        have hgnu_nz : (g_nu n (S.zeta i' n) : ℝ) ≠ 0 :=
+          Int.cast_ne_zero.mpr (Finsupp.mem_support_iff.mp (S.prop_iii i' j g_nu hj_s n hnA))
+        rw [← hr_n, div_mul_div_cancel₀ hgnu_nz]
+      have hθ_eq : θ ⟨g, hg⟩ = r • θ ⟨g_nu, hj_s⟩ := by
+        have hlim2 : Filter.Tendsto
+            (fun n ↦ (g n (S.zeta i' n) : ℝ) / (h_star n (S.zeta i' n) : ℝ))
+            (Filter.atTop ⊓ Filter.principal S.A) (nhds ((r : ℝ) * θ ⟨g_nu, hj_s⟩)) :=
+          ((hθ_lim ⟨g_nu, hj_s⟩).const_mul (r : ℝ)).congr' hmul_ev.symm
+        simpa only [Rat.smul_def] using tendsto_nhds_unique (hθ_lim ⟨g, hg⟩) hlim2
+      by_contra hne_g
+      have hne_sub : (⟨g, hg⟩ : S.B i' j) ≠ ⟨g_nu, hj_s⟩ :=
+        fun hEq ↦ hne_g (congrArg Subtype.val hEq)
+      let c_θ : S.B i' j → ℚ := fun x ↦
+        if x = ⟨g, hg⟩ then 1 else if x = ⟨g_nu, hj_s⟩ then -r else 0
+      have hc_sum : ∑ x : S.B i' j, c_θ x • θ x = 0 := by
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨g, hg⟩),
+          ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hne_sub.symm, Finset.mem_univ _⟩)]
+        have hrest : ∑ x ∈ (Finset.univ.erase ⟨g, hg⟩).erase ⟨g_nu, hj_s⟩, c_θ x • θ x = 0 :=
+          Finset.sum_eq_zero fun x hx ↦ by
+            simp [c_θ, (Finset.mem_erase.mp hx).1,
+              (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1]
+        rw [hrest, add_zero, show c_θ ⟨g, hg⟩ = 1 from ite_eq_left rfl,
+          show c_θ ⟨g_nu, hj_s⟩ = -r from by simp [c_θ, hne_sub.symm],
+          one_smul, neg_smul, hθ_eq, add_neg_cancel]
+      exact one_ne_zero (by
+        simpa [c_θ] using Fintype.linearIndependent_iff.mp hθ_li c_θ hc_sum ⟨g, hg⟩ : (1 : ℚ) = 0)
+    obtain ⟨n₀, hn₀A⟩ := S.hA.nonempty
+    have hfin_pre : (e ⁻¹' Set.range S.nu).Finite :=
+      (Set.finite_range S.nu).preimage e.injective.injOn
+    obtain ⟨k₁, hk₁_not, hk₁_gt⟩ := ((Set.infinite_univ (α := ℕ)).sdiff hfin_pre).exists_gt n₀
+    have hμ₁_not_nu : ∀ i : Fin S.k0, S.nu i ≠ e k₁ := fun i hEq ↦ hk₁_not.2 ⟨i, hEq⟩
+    have hex_inf_h : ∃ h₀ ∈ C_fam, {n : ℕ | n ∈ S.A ∧ h₀ n (e k₁) ≠ 0}.Infinite := by
+      by_contra hall_fin; push Not at hall_fin
+      have hcov : S.A \ Finset.range k₁ ⊆ ⋃ h ∈ C_fam, {n : ℕ | n ∈ S.A ∧ h n (e k₁) ≠ 0} := by
+        intro n ⟨hnA, hn_not_lt⟩
+        have hn_ge : k₁ ≤ n := Nat.le_of_not_lt (Finset.mem_range.not.mp hn_not_lt)
+        by_contra hnone
+        have hf_eq := DFunLike.congr_fun
+          (hM n hnA f_ce ((hA_mem f_ce).mpr (Or.inl rfl))) (e k₁)
+        dsimp only [f_ce] at hf_eq; rw [f_ce_emb_apply, ite_eq_left hn_ge] at hf_eq
+        simp only [Finset.sum_apply', Finsupp.smul_apply, smul_eq_mul] at hf_eq
+        have hsum0 : ∑ x ∈ C_fam, (M f_ce x : ℚ) * x n (e k₁) = 0 :=
+          Finset.sum_eq_zero fun x hx ↦ by
+            have hx0 : x n (e k₁) = 0 := by
+              by_contra hx_nz; exact hnone (Set.mem_iUnion₂.mpr ⟨x, hx, hnA, hx_nz⟩)
+            rw [hx0, mul_zero]
+        rw [hsum0] at hf_eq; exact one_ne_zero hf_eq
+      exact (S.hA.sdiff (Finset.finite_toSet _))
+        ((C_fam.finite_toSet.biUnion fun h hh ↦ hall_fin h hh).subset hcov)
+    obtain ⟨h₀, hh₀C, hh₀_inf⟩ := hex_inf_h
+    obtain ⟨g₀, hg₀_mem, hg₀_eq⟩ := hC_in_B h₀ hh₀C
+    obtain ⟨i₀, j₀, hg₀_B⟩ := (mem_stackLayerUnion_iff S g₀).mp hg₀_mem
+    have hg₀_supp_inf : {n : ℕ | n ∈ S.A ∧ e k₁ ∈ (g₀ n).support}.Infinite := by
+      refine hh₀_inf.mono ?_; rintro n ⟨hnA, hnz⟩
+      exact ⟨hnA, Finsupp.mem_support_iff.mpr fun h0 ↦ hnz <| by
+        have hv := hg_div h₀ hh₀C n hnA (e k₁)
+        rw [hg₀_eq n hnA, h0, Int.cast_zero, zero_div] at hv; exact hv.symm⟩
+    have hi₀_ge : S.k0 ≤ i₀.1 := by
+      by_contra hlt; push Not at hlt
+      have hg₀_nu := hconst_layer_eq ⟨i₀.1, hlt⟩ j₀ g₀ hg₀_B
+      obtain ⟨n, _, hsupp⟩ := hg₀_supp_inf.nonempty
+      rw [hg₀_nu, Finsupp.mem_support_iff, Finsupp.smul_apply,
+        chiInt_ne_eq (hμ₁_not_nu ⟨i₀.1, hlt⟩), smul_zero] at hsupp
+      exact hsupp rfl
+    obtain ⟨c, hc_all⟩ := hStrict (e k₁) i₀ hi₀_ge j₀ g₀ hg₀_B hg₀_supp_inf
+    have hc0 : c = 0 := by
+      have hc_n₀ := hc_all n₀ hn₀A
+      rw [← hg₀_eq n₀ hn₀A, hg_div h₀ hh₀C n₀ hn₀A (e k₁)] at hc_n₀
+      have hN0 := DFunLike.congr_fun (hN n₀ hn₀A h₀ hh₀C) (e k₁)
+      simp only [Finsupp.smul_apply, Finset.sum_apply', smul_eq_mul] at hN0
+      have hsum0 : ∑ f ∈ A_fam, (N h₀ f : ℚ) * f n₀ (e k₁) = 0 :=
+        Finset.sum_eq_zero fun f hf ↦ by
+          rcases (hA_mem f).mp hf with rfl | ⟨i, rfl⟩
+          · simp [f_ce_emb_apply, not_le.mpr hk₁_gt]
+          · rw [constSeq_apply, chi_ne_eq (hμ₁_not_nu i), mul_zero]
+      rw [hsum0, mul_zero] at hN0; exact hc_n₀.symm.trans hN0
+    obtain ⟨n₁, hn₁A, hn₁_nz⟩ := hh₀_inf.nonempty
+    have hc_n₁ := hc_all n₁ hn₁A
+    rw [← hg₀_eq n₁ hn₁A, hg_div h₀ hh₀C n₁ hn₁A (e k₁), hc0] at hc_n₁
+    exact hn₁_nz hc_n₁
+
+/-- Polymorphic counterexample refuting unconditional `RationalStack.HasStrictConstCoord` for
+every infinite coordinate type `κ` (and in particular every cardinal satisfying the standing
+hypothesis $\kappa^{\omega} = \kappa$ of `main.tex:115`). -/
+theorem counterexample_lema3_1_strictConstCoord_of_infinite {κ : Type*} [Infinite κ] :
+    ∃ f_ce : ℕ → (κ →₀ ℚ),
+      (∀ (p : Ultrafilter ℕ), p.IsFree →
+        LinearIndependent ℚ
+          (Sum.elim (fun f : ({f_ce} : Finset (ℕ → (κ →₀ ℚ))) ↦
+              (f.1 : Filter.Germ (p : Filter ℕ) (κ →₀ ℚ)))
+            (fun α : κ ↦ (constSeq (chi α) : Filter.Germ (p : Filter ℕ) (κ →₀ ℚ))))) ∧
+      ¬ ∃ (S : RationalStack κ) (A_fam C_fam : Finset (ℕ → (κ →₀ ℚ)))
+          (M N : (ℕ → (κ →₀ ℚ)) → (ℕ → (κ →₀ ℚ)) → ℤ),
+          (∀ f, f ∈ A_fam ↔ f = f_ce ∨ ∃ i : Fin S.k0, f = constSeq (chi (S.nu i))) ∧
+          S.HasStrictConstCoord ∧
+          (∀ n ∈ S.A, ∀ h ∈ C_fam, ∃ g : κ →₀ ℤ, intToRatFinsupp g = (S.K n : ℚ) • h n) ∧
+          (∀ h ∈ C_fam, ∃ g ∈ stackLayerUnion S, ∀ n ∈ S.A, arcSolverIntScale S.K h n = g n) ∧
+          (∀ g ∈ stackLayerUnion S, ∃ h ∈ C_fam, ∀ n ∈ S.A, arcSolverIntScale S.K h n = g n) ∧
+          (∀ n ∈ S.A, ∀ f ∈ A_fam, f n = ∑ h ∈ C_fam, (M f h : ℚ) • h n) ∧
+          (∀ n ∈ S.A, ∀ h ∈ C_fam,
+            h n = (1 / (S.T : ℚ) ^ 2) • ∑ f ∈ A_fam, (N h f : ℚ) • f n) :=
+  ⟨_, counterexample_lema3_1_strictConstCoord_of_emb (Infinite.natEmbedding κ)⟩
+
+/-- Explicit instantiation of `counterexample_lema3_1_strictConstCoord_of_infinite` at `κ = ℝ`,
+verifying the paper's standing cardinal hypothesis $\kappa^{\omega} = \kappa$
+(`Cardinal.mk ℝ ^ Cardinal.aleph0 = Cardinal.mk ℝ`) together with the refutation of
+`RationalStack.HasStrictConstCoord`. -/
+theorem counterexample_lema3_1_strictConstCoord_real :
+    Cardinal.mk ℝ ^ Cardinal.aleph0 = Cardinal.mk ℝ ∧
+    ∃ f_ce : ℕ → (ℝ →₀ ℚ),
+      (∀ (p : Ultrafilter ℕ), p.IsFree →
+        LinearIndependent ℚ
+          (Sum.elim (fun f : ({f_ce} : Finset (ℕ → (ℝ →₀ ℚ))) ↦
+              (f.1 : Filter.Germ (p : Filter ℕ) (ℝ →₀ ℚ)))
+            (fun α : ℝ ↦ (constSeq (chi α) : Filter.Germ (p : Filter ℕ) (ℝ →₀ ℚ))))) ∧
+      ¬ ∃ (S : RationalStack ℝ) (A_fam C_fam : Finset (ℕ → (ℝ →₀ ℚ)))
+          (M N : (ℕ → (ℝ →₀ ℚ)) → (ℕ → (ℝ →₀ ℚ)) → ℤ),
+          (∀ f, f ∈ A_fam ↔ f = f_ce ∨ ∃ i : Fin S.k0, f = constSeq (chi (S.nu i))) ∧
+          S.HasStrictConstCoord ∧
+          (∀ n ∈ S.A, ∀ h ∈ C_fam, ∃ g : ℝ →₀ ℤ, intToRatFinsupp g = (S.K n : ℚ) • h n) ∧
+          (∀ h ∈ C_fam, ∃ g ∈ stackLayerUnion S, ∀ n ∈ S.A, arcSolverIntScale S.K h n = g n) ∧
+          (∀ g ∈ stackLayerUnion S, ∃ h ∈ C_fam, ∀ n ∈ S.A, arcSolverIntScale S.K h n = g n) ∧
+          (∀ n ∈ S.A, ∀ f ∈ A_fam, f n = ∑ h ∈ C_fam, (M f h : ℚ) • h n) ∧
+          (∀ n ∈ S.A, ∀ h ∈ C_fam,
+            h n = (1 / (S.T : ℚ) ^ 2) • ∑ f ∈ A_fam, (N h f : ℚ) • f n) :=
+  ⟨by rw [Cardinal.mk_real, Cardinal.continuum_power_aleph0],
+    counterexample_lema3_1_strictConstCoord_of_infinite⟩
 
 /-- Counterexample refuting unconditional `RationalStack.HasStrictConstCoord` in the setting of
 `prop_exists_rationalStack`: for `f_ce n = ∑ k ∈ Finset.range (n + 1), chi k` in `ℕ →₀ ℚ`,
@@ -1231,257 +1473,14 @@ theorem counterexample_lema3_1_strictConstCoord :
         (∀ n ∈ S.A, ∀ f ∈ A_fam, f n = ∑ h ∈ C_fam, (M f h : ℚ) • h n) ∧
         (∀ n ∈ S.A, ∀ h ∈ C_fam,
           h n = (1 / (S.T : ℚ) ^ 2) • ∑ f ∈ A_fam, (N h f : ℚ) • f n) := by
+  obtain ⟨hLI, hno⟩ := counterexample_lema3_1_strictConstCoord_of_emb (Function.Embedding.refl ℕ)
+  refine ⟨hLI, fun ⟨S, C_fam, M, N, hStrict, hC_int, hC_in_B, hB_in_C, hM, hN⟩ ↦ ?_⟩
   classical
-  dsimp only
-  let f_ce : ℕ → (ℕ →₀ ℚ) := fun n ↦ ∑ k ∈ Finset.range (n + 1), chi k
-  refine ⟨fun p hp ↦ ?_, ?_⟩
-  · rw [linearIndependent_iff']
-    intro s c hc idx hidx
-    let sR : Finset ℕ := s.biUnion fun x ↦ Sum.elim (fun _ ↦ ∅) (fun α ↦ {α}) x
-    let μ₀ : ℕ := sR.sup id + 1
-    have h_ev_at : ∀ γ : ℕ, {n : ℕ | (∑ x ∈ s, c x • Sum.elim (fun f : ({f_ce} : Finset _) ↦ f.1)
-        (fun α : ℕ ↦ constSeq (chi α)) x) n γ = 0} ∈ p := fun γ ↦ by
-      have hmk : (((∑ x ∈ s, c x • Sum.elim (fun f : ({f_ce} : Finset _) ↦ f.1)
-          (fun α : ℕ ↦ constSeq (chi α)) x : ℕ → (ℕ →₀ ℚ)) :
-          Filter.Germ (p : Filter ℕ) (ℕ →₀ ℚ))) = 0 := by
-        rw [← Filter.Germ.coe_coeAddHom (l := (p : Filter ℕ)), map_sum]
-        exact (Finset.sum_congr rfl fun x _ ↦ by
-          rw [Filter.Germ.coe_coeAddHom, Filter.Germ.coe_smul]; cases x <;> rfl).trans hc
-      have hev :=
-        Filter.Germ.coe_eq.mp (hmk.trans (Filter.Germ.coe_zero (l := (p : Filter ℕ))).symm)
-      exact Filter.mem_of_superset hev fun n hn ↦ DFunLike.congr_fun hn γ
-    have hc_inl : ∀ f : ({f_ce} : Finset _), Sum.inl f ∈ s → c (Sum.inl f) = 0 := fun f hf ↦ by
-      have hf_eq : f = ⟨f_ce, Finset.mem_singleton_self f_ce⟩ := Subsingleton.elim _ _
-      subst hf_eq
-      obtain ⟨n, hn_ge, hn_z⟩ := Filter.nonempty_of_mem
-        (Filter.inter_mem (hp.le_atTop (Filter.Ici_mem_atTop μ₀)) (h_ev_at μ₀))
-      change μ₀ ≤ n at hn_ge
-      change (∑ x ∈ s, c x • Sum.elim (fun f : ({f_ce} : Finset _) ↦ f.1)
-        (fun α : ℕ ↦ constSeq (chi α)) x) n μ₀ = 0 at hn_z
-      simp only [Finset.sum_apply, Finset.sum_apply', Pi.smul_apply, Finsupp.smul_apply,
-        smul_eq_mul] at hn_z
-      rw [Finset.sum_eq_single (Sum.inl ⟨f_ce, Finset.mem_singleton_self f_ce⟩)] at hn_z
-      · dsimp only [Sum.elim_inl, f_ce] at hn_z
-        rw [f_ce_apply, ite_eq_left hn_ge, mul_one] at hn_z; exact hn_z
-      · rintro (g | α) hmem hne
-        · exact absurd (congrArg Sum.inl (Subsingleton.elim g _)) hne
-        · have hα_sR : α ∈ sR :=
-            Finset.mem_biUnion.mpr ⟨Sum.inr α, hmem, Finset.mem_singleton_self α⟩
-          have hα_le : α ≤ sR.sup id := Finset.le_sup (f := id) hα_sR
-          dsimp only [Sum.elim_inr]; rw [constSeq_apply, chi_ne_eq (by omega), mul_zero]
-      · exact fun habs ↦ absurd hf habs
-    cases idx with
-    | inl f => exact hc_inl f hidx
-    | inr β =>
-      obtain ⟨n, hn_z⟩ := Filter.nonempty_of_mem (h_ev_at β)
-      change (∑ x ∈ s, c x • Sum.elim (fun f : ({f_ce} : Finset _) ↦ f.1)
-        (fun α : ℕ ↦ constSeq (chi α)) x) n β = 0 at hn_z
-      simp only [Finset.sum_apply, Finset.sum_apply', Pi.smul_apply, Finsupp.smul_apply,
-        smul_eq_mul] at hn_z
-      rw [Finset.sum_eq_single (Sum.inr β)] at hn_z
-      · dsimp only [Sum.elim_inr] at hn_z
-        rw [constSeq_apply, chi_self_eq, mul_one] at hn_z; exact hn_z
-      · rintro (g | α) hmem hne
-        · rw [hc_inl g hmem, zero_mul]
-        · have hαβ : α ≠ β := fun hEq ↦ hne (congrArg Sum.inr hEq)
-          dsimp only [Sum.elim_inr]; rw [constSeq_apply, chi_ne_eq hαβ, mul_zero]
-      · exact fun habs ↦ absurd hidx habs
-  · rintro ⟨S, C_fam, M, N, hStrict, hC_int, hC_in_B, hB_in_C, hM, hN⟩
-    let A_fam : Finset (ℕ → (ℕ →₀ ℚ)) :=
-      {f_ce} ∪ Finset.univ.image (fun i : Fin S.k0 ↦ constSeq (chi (S.nu i)))
-    have hK_pos : ∀ n : ℕ, 0 < S.K n := fun n ↦ lt_of_lt_of_le Nat.zero_lt_two (S.hK_ge n)
-    have hg_div : ∀ h ∈ C_fam, ∀ n ∈ S.A, ∀ μ : ℕ,
-        ((arcSolverIntScale S.K h n μ : ℚ) / (S.K n : ℚ)) = h n μ := fun h hh n hn μ ↦ by
-      obtain ⟨g, hg⟩ := hC_int n hn h hh
-      rw [arcSolverIntScale_eq_of_intToRatFinsupp hg]
-      have hv := DFunLike.congr_fun hg μ
-      simp only [intToRatFinsupp_apply, Finsupp.smul_apply, smul_eq_mul] at hv
-      have hKn_ne : (S.K n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (hK_pos n).ne'
-      rw [hv, mul_div_cancel_left₀ _ hKn_ne]
-    have hh_ev_const : ∀ h ∈ C_fam, ∀ (μ : ℕ), ∀ n₁ ∈ S.A, ∀ n₂ ∈ S.A,
-        μ ≤ n₁ → μ ≤ n₂ → h n₁ μ = h n₂ μ := fun h hh μ n₁ hn₁ n₂ hn₂ h1 h2 ↦ by
-      have hf_eq : ∀ f ∈ A_fam, f n₁ μ = f n₂ μ := fun f hf ↦ by
-        rcases Finset.mem_union.mp hf with hf_ce | hf_nu
-        · rw [Finset.mem_singleton.mp hf_ce]
-          simp only [f_ce, f_ce_apply, ite_eq_left h1, ite_eq_left h2]
-        · rcases Finset.mem_image.mp hf_nu with ⟨i, _, rfl⟩; simp [constSeq_apply]
-      have hN1 := DFunLike.congr_fun (hN n₁ hn₁ h hh) μ
-      have hN2 := DFunLike.congr_fun (hN n₂ hn₂ h hh) μ
-      simp only [Finsupp.smul_apply, Finset.sum_apply', smul_eq_mul] at hN1 hN2
-      rw [hN1, hN2]; congr 1; exact Finset.sum_congr rfl fun f hf ↦ by rw [hf_eq f hf]
-    have hneBot_A : Filter.NeBot (Filter.atTop ⊓ Filter.principal S.A) := by
-      rw [Filter.neBot_iff]; intro hbot
-      have hemp : (∅ : Set ℕ) ∈ Filter.atTop ⊓ Filter.principal S.A := by rw [hbot]; trivial
-      rcases Filter.eventually_atTop.mp (Filter.mem_inf_principal.mp hemp) with ⟨N₀, hN₀⟩
-      obtain ⟨m, hmA, hm_gt⟩ := S.hA.exists_gt N₀
-      exact hN₀ m hm_gt.le hmA
-    have hconst_layer_eq : ∀ (i : Fin S.k0) (j : Fin (S.l ⟨i.1, lt_of_lt_of_le i.2 S.hk01⟩))
-        (g : ℕ → (ℕ →₀ ℤ)), g ∈ S.B ⟨i.1, lt_of_lt_of_le i.2 S.hk01⟩ j →
-        g = fun n : ℕ ↦ ((S.K n / S.T : ℕ) : ℤ) • chiInt (S.nu i) := by
-      intro i j g hg
-      let i' : Fin S.k1 := ⟨i.1, lt_of_lt_of_le i.2 S.hk01⟩
-      let g_nu : ℕ → (ℕ →₀ ℤ) := fun n ↦ ((S.K n / S.T : ℕ) : ℤ) • chiInt (S.nu i)
-      obtain ⟨j_s, hj_s⟩ := S.prop_viii i
-      obtain ⟨h, hhC, hh_eq⟩ := hB_in_C g ((mem_stackLayerUnion_iff S g).mpr ⟨i', j, hg⟩)
-      obtain ⟨n_ref, hn_refA, hn_ref_gt⟩ := S.hA.exists_gt (S.nu i)
-      let q : ℚ := h n_ref (S.nu i)
-      have hq_ne : q ≠ 0 := by
-        intro hq0
-        have hsupp := S.prop_iii i' j g hg n_ref hn_refA
-        rw [S.prop_i i n_ref hn_refA, ← hh_eq n_ref hn_refA, Finsupp.mem_support_iff] at hsupp
-        have hv : (arcSolverIntScale S.K h n_ref (S.nu i) : ℚ) / (S.K n_ref : ℚ) = q :=
-          hg_div h hhC n_ref hn_refA (S.nu i)
-        rw [hq0] at hv
-        have hz0 : (arcSolverIntScale S.K h n_ref (S.nu i) : ℚ) = 0 :=
-          (div_eq_zero_iff.mp hv).resolve_right (Nat.cast_ne_zero.mpr (hK_pos n_ref).ne')
-        exact hsupp (by exact_mod_cast hz0)
-      let r : ℚ := q * (S.T : ℚ)
-      have hr_ne : r ≠ 0 := mul_ne_zero hq_ne (Nat.cast_ne_zero.mpr S.hT.ne')
-      have hrat_ev : (fun n ↦ (g n (S.zeta i' n) : ℝ) / (g_nu n (S.zeta i' n) : ℝ))
-          =ᶠ[Filter.atTop ⊓ Filter.principal S.A] fun _ ↦ (r : ℝ) := by
-        refine Filter.mem_inf_principal.mpr
-          (Filter.eventually_atTop.mpr ⟨n_ref, fun n hn_ge hnA ↦ ?_⟩)
-        change (g n (S.zeta i' n) : ℝ) / (g_nu n (S.zeta i' n) : ℝ) = (r : ℝ)
-        have hzeta : S.zeta i' n = S.nu i := S.prop_i i n hnA
-        rw [hzeta, ← hh_eq n hnA]
-        have hg_q : (arcSolverIntScale S.K h n (S.nu i) : ℚ) = (S.K n : ℚ) * q := by
-          have hv := hg_div h hhC n hnA (S.nu i)
-          have hq_eq : h n (S.nu i) = q :=
-            hh_ev_const h hhC (S.nu i) n hnA n_ref hn_refA
-              (le_trans hn_ref_gt.le hn_ge) hn_ref_gt.le
-          rw [hq_eq] at hv
-          rw [mul_comm]
-          exact (div_eq_iff (Nat.cast_ne_zero.mpr (hK_pos n).ne')).mp hv
-        have hg_r : (arcSolverIntScale S.K h n (S.nu i) : ℝ) = (S.K n : ℝ) * (q : ℝ) := by
-          exact_mod_cast hg_q
-        have hdvd : S.T ∣ S.K n := dvd_of_mul_left_dvd (S.hK_dvd n hnA)
-        have hgnu_r : (g_nu n (S.nu i) : ℝ) = (S.K n : ℝ) / (S.T : ℝ) := by
-          dsimp only [g_nu]; rw [Finsupp.smul_apply, chiInt_self_eq, smul_eq_mul, mul_one,
-            Int.cast_natCast]
-          exact (eq_div_iff (Nat.cast_ne_zero.mpr S.hT.ne')).mpr
-            (by exact_mod_cast Nat.div_mul_cancel hdvd)
-        rw [hg_r, hgnu_r]
-        have hKn_ne : (S.K n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hK_pos n).ne'
-        have hST_ne : (S.T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr S.hT.ne'
-        dsimp only [r]; push_cast; field_simp [hKn_ne, hST_ne]
-      have hlim_r : Filter.Tendsto
-          (fun n ↦ (g n (S.zeta i' n) : ℝ) / (g_nu n (S.zeta i' n) : ℝ))
-          (Filter.atTop ⊓ Filter.principal S.A) (nhds (r : ℝ)) :=
-        tendsto_const_nhds.congr' hrat_ev.symm
-      have hj_eq : j = j_s := by
-        rcases lt_trichotomy j.1 j_s.1 with hlt | heq | hgt
-        · exfalso
-          have h0 := (S.prop_vii i' j j_s hlt g_nu hj_s g hg).2
-          have hinv : Filter.Tendsto
-              (fun n ↦ (g_nu n (S.zeta i' n) : ℝ) / (g n (S.zeta i' n) : ℝ))
-              (Filter.atTop ⊓ Filter.principal S.A) (nhds ((r : ℝ)⁻¹)) :=
-            (hlim_r.inv₀ (Rat.cast_ne_zero.mpr hr_ne)).congr fun _ ↦ inv_div _ _
-          exact inv_ne_zero (Rat.cast_ne_zero.mpr hr_ne) (tendsto_nhds_unique hinv h0)
-        · exact Fin.ext heq
-        · exfalso
-          have h0 := (S.prop_vii i' j_s j hgt g hg g_nu hj_s).2
-          exact Rat.cast_ne_zero.mpr hr_ne (tendsto_nhds_unique hlim_r h0)
-      subst hj_eq
-      obtain ⟨h_star, hh_star, θ, hθ_lim, hθ_li⟩ := S.prop_vi i' j
-      have hA_ev : ∀ᶠ n in Filter.atTop ⊓ Filter.principal S.A, n ∈ S.A :=
-        Filter.mem_inf_principal.mpr (Filter.Eventually.of_forall fun _ hn ↦ hn)
-      have hmul_ev : (fun n ↦ (g n (S.zeta i' n) : ℝ) / (h_star n (S.zeta i' n) : ℝ))
-          =ᶠ[Filter.atTop ⊓ Filter.principal S.A]
-            fun n ↦ (r : ℝ) * ((g_nu n (S.zeta i' n) : ℝ) / (h_star n (S.zeta i' n) : ℝ)) := by
-        filter_upwards [hrat_ev, hA_ev] with n hr_n hnA
-        have hgnu_nz : (g_nu n (S.zeta i' n) : ℝ) ≠ 0 :=
-          Int.cast_ne_zero.mpr (Finsupp.mem_support_iff.mp (S.prop_iii i' j g_nu hj_s n hnA))
-        rw [← hr_n, div_mul_div_cancel₀ hgnu_nz]
-      have hθ_eq : θ ⟨g, hg⟩ = r • θ ⟨g_nu, hj_s⟩ := by
-        have hlim2 : Filter.Tendsto
-            (fun n ↦ (g n (S.zeta i' n) : ℝ) / (h_star n (S.zeta i' n) : ℝ))
-            (Filter.atTop ⊓ Filter.principal S.A) (nhds ((r : ℝ) * θ ⟨g_nu, hj_s⟩)) :=
-          ((hθ_lim ⟨g_nu, hj_s⟩).const_mul (r : ℝ)).congr' hmul_ev.symm
-        simpa only [Rat.smul_def] using tendsto_nhds_unique (hθ_lim ⟨g, hg⟩) hlim2
-      by_contra hne_g
-      have hne_sub : (⟨g, hg⟩ : S.B i' j) ≠ ⟨g_nu, hj_s⟩ :=
-        fun hEq ↦ hne_g (congrArg Subtype.val hEq)
-      let c_θ : S.B i' j → ℚ := fun x ↦
-        if x = ⟨g, hg⟩ then 1 else if x = ⟨g_nu, hj_s⟩ then -r else 0
-      have hc_sum : ∑ x : S.B i' j, c_θ x • θ x = 0 := by
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨g, hg⟩),
-          ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hne_sub.symm, Finset.mem_univ _⟩)]
-        have hrest : ∑ x ∈ (Finset.univ.erase ⟨g, hg⟩).erase ⟨g_nu, hj_s⟩, c_θ x • θ x = 0 := by
-          refine Finset.sum_eq_zero fun x hx ↦ ?_
-          have hx2 : x ≠ ⟨g_nu, hj_s⟩ := (Finset.mem_erase.mp hx).1
-          have hx1 : x ≠ ⟨g, hg⟩ := (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1
-          simp [c_θ, hx1, hx2]
-        rw [hrest, add_zero]
-        have hc1 : c_θ ⟨g, hg⟩ = 1 := ite_eq_left rfl
-        have hc2 : c_θ ⟨g_nu, hj_s⟩ = -r := by simp [c_θ, hne_sub.symm]
-        rw [hc1, hc2, one_smul, neg_smul, hθ_eq, add_neg_cancel]
-      have h10 : (1 : ℚ) = 0 := by
-        simpa [c_θ] using Fintype.linearIndependent_iff.mp hθ_li c_θ hc_sum ⟨g, hg⟩
-      exact one_ne_zero h10
-    obtain ⟨n₀, hn₀A⟩ := S.hA.nonempty
-    let E_nu : Finset ℕ := Finset.univ.image S.nu
-    let μ₁ : ℕ := max (n₀ + 1) (E_nu.sup id + 1)
-    have hμ₁_not_nu : ∀ i : Fin S.k0, S.nu i ≠ μ₁ := fun i hEq ↦ by
-      have hle : S.nu i ≤ E_nu.sup id :=
-        Finset.le_sup (f := id) (Finset.mem_image_of_mem S.nu (Finset.mem_univ i))
-      omega
-    have hinf_tail : (S.A \ Finset.range μ₁).Infinite := S.hA.sdiff (Finset.finite_toSet _)
-    have hex_inf_h : ∃ h₀ ∈ C_fam, {n : ℕ | n ∈ S.A ∧ h₀ n μ₁ ≠ 0}.Infinite := by
-      by_contra hall_fin; push Not at hall_fin
-      have hcov : S.A \ Finset.range μ₁ ⊆ ⋃ h ∈ C_fam, {n : ℕ | n ∈ S.A ∧ h n μ₁ ≠ 0} := by
-        intro n ⟨hnA, hn_not_lt⟩
-        have hn_ge : μ₁ ≤ n := Nat.le_of_not_lt (Finset.mem_range.not.mp hn_not_lt)
-        by_contra hnone
-        have hf_eq := DFunLike.congr_fun
-          (hM n hnA f_ce (Finset.mem_union_left _ (Finset.mem_singleton_self f_ce))) μ₁
-        dsimp only [f_ce] at hf_eq
-        rw [f_ce_apply, ite_eq_left hn_ge] at hf_eq
-        simp only [Finset.sum_apply', Finsupp.smul_apply, smul_eq_mul] at hf_eq
-        have hsum0 : ∑ x ∈ C_fam, (M f_ce x : ℚ) * x n μ₁ = 0 := by
-          refine Finset.sum_eq_zero fun x hx ↦ ?_
-          have hx0 : x n μ₁ = 0 := by
-            by_contra hx_nz
-            exact hnone (Set.mem_iUnion₂.mpr ⟨x, hx, hnA, hx_nz⟩)
-          rw [hx0, mul_zero]
-        rw [hsum0] at hf_eq; exact one_ne_zero hf_eq
-      exact hinf_tail ((C_fam.finite_toSet.biUnion fun h hh ↦ hall_fin h hh).subset hcov)
-    obtain ⟨h₀, hh₀C, hh₀_inf⟩ := hex_inf_h
-    obtain ⟨g₀, hg₀_mem, hg₀_eq⟩ := hC_in_B h₀ hh₀C
-    obtain ⟨i₀, j₀, hg₀_B⟩ := (mem_stackLayerUnion_iff S g₀).mp hg₀_mem
-    have hg₀_supp_inf : {n : ℕ | n ∈ S.A ∧ μ₁ ∈ (g₀ n).support}.Infinite := by
-      refine hh₀_inf.mono ?_
-      rintro n ⟨hnA, hnz⟩
-      refine ⟨hnA, Finsupp.mem_support_iff.mpr fun h0 ↦ hnz ?_⟩
-      have hv := hg_div h₀ hh₀C n hnA μ₁
-      rw [hg₀_eq n hnA, h0, Int.cast_zero, zero_div] at hv
-      exact hv.symm
-    have hi₀_ge : S.k0 ≤ i₀.1 := by
-      by_contra hlt; push Not at hlt
-      have hg₀_nu := hconst_layer_eq ⟨i₀.1, hlt⟩ j₀ g₀ hg₀_B
-      obtain ⟨n, _, hsupp⟩ := hg₀_supp_inf.nonempty
-      rw [hg₀_nu, Finsupp.mem_support_iff, Finsupp.smul_apply,
-        chiInt_ne_eq (hμ₁_not_nu ⟨i₀.1, hlt⟩), smul_zero] at hsupp
-      exact hsupp rfl
-    obtain ⟨c, hc_all⟩ := hStrict μ₁ i₀ hi₀_ge j₀ g₀ hg₀_B hg₀_supp_inf
-    have hc0 : c = 0 := by
-      have hc_n₀ := hc_all n₀ hn₀A
-      rw [← hg₀_eq n₀ hn₀A, hg_div h₀ hh₀C n₀ hn₀A μ₁] at hc_n₀
-      have hN0 := DFunLike.congr_fun (hN n₀ hn₀A h₀ hh₀C) μ₁
-      simp only [Finsupp.smul_apply, Finset.sum_apply', smul_eq_mul] at hN0
-      have hsum0 : ∑ f ∈ A_fam, (N h₀ f : ℚ) * f n₀ μ₁ = 0 := by
-        refine Finset.sum_eq_zero fun f hf ↦ ?_
-        rcases Finset.mem_union.mp hf with hf_ce | hf_nu
-        · rw [Finset.mem_singleton.mp hf_ce]
-          have hnot_le : ¬(μ₁ ≤ n₀) := by omega
-          simp [f_ce, f_ce_apply, hnot_le]
-        · rcases Finset.mem_image.mp hf_nu with ⟨i, _, rfl⟩
-          rw [constSeq_apply, chi_ne_eq (hμ₁_not_nu i), mul_zero]
-      rw [hsum0, mul_zero] at hN0
-      exact hc_n₀.symm.trans hN0
-    obtain ⟨n₁, hn₁A, hn₁_nz⟩ := hh₀_inf.nonempty
-    have hc_n₁ := hc_all n₁ hn₁A
-    rw [← hg₀_eq n₁ hn₁A, hg_div h₀ hh₀C n₁ hn₁A μ₁, hc0] at hc_n₁
-    exact hn₁_nz hc_n₁
+  refine hno ⟨S, {fun n ↦ ∑ k ∈ Finset.range (n + 1), chi k} ∪
+      Finset.univ.image (fun i : Fin S.k0 ↦ constSeq (chi (S.nu i))),
+    C_fam, M, N, fun f ↦ ?_, hStrict, hC_int, hC_in_B, hB_in_C, hM, hN⟩
+  simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_image, Finset.mem_univ, true_and]
+  exact or_congr_right (exists_congr fun _ ↦ eq_comm)
 
 end StrictConstCoordCounterexample
 

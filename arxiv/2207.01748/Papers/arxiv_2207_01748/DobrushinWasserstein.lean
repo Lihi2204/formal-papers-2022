@@ -15,9 +15,9 @@ public import Papers.arxiv_2207_01748.DobrushinGronwall
 public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic
 
 /-!
-# Dobrushin Wasserstein Stability Inequality (`W₁` Bound, Eq. (27))
+# Dobrushin Wasserstein Stability Inequality (`W₁` Bound, Eq. (53))
 
-Formalization of Section 3.3, Eq. (27) (`schneider_article.tex`, lines 920–970) of Della Noce and
+Formalization of Section 3.3, Eq. (53) (`schneider_article.tex`, lines 985–999) of Della Noce and
 Cournède (`arXiv:2207.01748`):
 
 * `Papers.arxiv_2207_01748.dobrushin_coupling_wasserstein_bound` — `W₁(μ̂_N(t), μ_∞(t))` bound
@@ -26,7 +26,7 @@ Cournède (`arXiv:2207.01748`):
   bound in terms of the `2`-Wasserstein distance `W₂(μ̂_N(0), μ₀)` on `ℝ₊* × Θ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -35,7 +35,7 @@ namespace Papers.arxiv_2207_01748
 
 noncomputable section
 
-/-- **Section 3.3 (`schneider_article.tex`, Eq. (27))**: Dobrushin `W₁` stability inequality
+/-- **Section 3.3 (`schneider_article.tex`, Eq. (53))**: Dobrushin `W₁` stability inequality
 along any initial coupling `π₀ ∈ Π(μ̂_N(0), μ₀)`. -/
 theorem dobrushin_coupling_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
     {sₘ Rₘ σᵣ σₓ ℓ τᵣ s₀Max γM : ℝ}
@@ -104,10 +104,10 @@ theorem dobrushin_coupling_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
           hs₀_low hs₀_high hS_high hγ t)
         μ_inf_t ≤
       ENNReal.ofReal (dobrushinStabilityRhs N sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
-        (dobrushinFunctionalA sₘ Rₘ s₀Max γM
+        (dobrushinFunctionalA sₘ Rₘ s₀Max
           (populationEmpiricalMeasure hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
             hs₀_low hs₀_high hS_high hγ 0 : Measure PhasePt))
-        (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+        (dobrushinFunctionalB Rₘ σₓ s₀Max γM
           ((populationEmpiricalMeasure hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
             hs₀_low hs₀_high hS_high hγ 0 : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1))
           ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))
@@ -330,8 +330,8 @@ theorem dobrushin_coupling_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
         Real.exp (2 * Rₘ) * ∫ w, |w.1.1 - w.2.1| ∂π₀ +
         dobrushinAlphaS sₘ s₀Max * ∫ w, |w.1.2.2.1 - w.2.2.2.1| ∂π₀) *
         Real.exp (dobrushinBetaN N sₘ Rₘ σᵣ s₀Max γM * t) / sₘ +
-      ((dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0 / ((N : ℝ) - 1) +
-        3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+      ((dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0 / ((N : ℝ) - 1) +
+        dobrushinFunctionalB Rₘ σₓ s₀Max γM
           (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
           ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)) *
           Real.sqrt (∫ w, ‖w.1.2.1 - w.2.2.1‖ ^ 2 ∂π₀) +
@@ -343,7 +343,7 @@ theorem dobrushin_coupling_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
       τᵣ * ∫ w, |w.1.2.2.2 - w.2.2.2.2| ∂π₀ =
       (Real.exp (2 * Rₘ) / sₘ) * (∫ w, |w.1.1 - w.2.1| ∂π₀) *
         Real.exp (dobrushinBetaN N sₘ Rₘ σᵣ s₀Max γM * t) +
-      (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+      (dobrushinFunctionalB Rₘ σₓ s₀Max γM
           (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
           ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)) /
           (sₘ * dobrushinBetaN N sₘ Rₘ σᵣ s₀Max γM) *
@@ -357,7 +357,7 @@ theorem dobrushin_coupling_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
           (Real.exp (dobrushinBetaN N sₘ Rₘ σᵣ s₀Max γM * t) - 1) + τᵣ) *
         (∫ w, |w.1.2.2.2 - w.2.2.2.2| ∂π₀) +
       (1 / (sₘ * ((N : ℝ) - 1))) *
-        ((dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0 /
+        ((dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0 /
             dobrushinBetaN N sₘ Rₘ σᵣ s₀Max γM) *
             (Real.exp (dobrushinBetaN N sₘ Rₘ σᵣ s₀Max γM * t) - 1) +
           2 * s₀Max * Real.exp (2 * Rₘ) * Rₘ *
@@ -368,7 +368,7 @@ theorem dobrushin_coupling_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
   rw [add_div] at h_gap_div
   linarith [h_gap_div, hx_cs, h_alg]
 
-/-- **Section 3.3 (`schneider_article.tex`, Eq. (27))**: Intrinsic Dobrushin `W₁` stability
+/-- **Section 3.3 (`schneider_article.tex`, Eq. (53))**: Intrinsic Dobrushin `W₁` stability
 bound in terms of the `2`-Wasserstein distance `W₂(μ̂_N(0), μ₀)` on `ℝ₊* × Θ`. -/
 theorem dobrushin_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
     {sₘ Rₘ σᵣ σₓ ℓ τᵣ s₀Max γM : ℝ}
@@ -434,8 +434,8 @@ theorem dobrushin_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
           hs₀_low hs₀_high hS_high hγ t)
         μ_inf_t ≤
       ENNReal.ofReal (dobrushinStabilityRhs N sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
-        (dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0)
-        (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+        (dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0)
+        (dobrushinFunctionalB Rₘ σₓ s₀Max γM
           (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
           ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))
         W₂ (W₂ ^ 2) W₂ W₂) := by
@@ -524,9 +524,9 @@ theorem dobrushin_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
           (populationEmpiricalMeasure hN sₘ Rₘ σᵣ σₓ hsₘ hRₘ hσᵣ x s₀ S γ
             hs₀_low hs₀_high hS_high hγ t)
           μ_inf_t ≤
-        ENNReal.ofReal (dobrushinStabilityRhs N sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
-          (dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0)
-          (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+      ENNReal.ofReal (dobrushinStabilityRhs N sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
+          (dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0)
+          (dobrushinFunctionalB Rₘ σₓ s₀Max γM
             (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
             ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))
           (W₂ + ε) ((W₂ + ε) ^ 2) (W₂ + ε) (W₂ + ε)) := by
@@ -638,7 +638,7 @@ theorem dobrushin_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
     have hβN_pos := dobrushinBetaN_pos (N := N) hsₘ hRₘ hσᵣ hs₀Max_pos hγM
     have hexp_ge1 : 1 ≤ Real.exp (dobrushinBetaN N sₘ Rₘ σᵣ s₀Max γM * t) :=
       Real.one_le_exp (mul_nonneg hβN_pos.le ht)
-    have hB_nn : 0 ≤ 3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+    have hB_nn : 0 ≤ dobrushinFunctionalB Rₘ σₓ s₀Max γM
         (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
         ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)) := by
       rw [dobrushinFunctionalB_def]
@@ -666,15 +666,15 @@ theorem dobrushin_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
   -- Pass to the limit `ε = 1 / (k + 1) → 0`
   have ht_rhs : Tendsto (fun k : ℕ ↦
       ENNReal.ofReal (dobrushinStabilityRhs N sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
-        (dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0)
-        (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+        (dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0)
+        (dobrushinFunctionalB Rₘ σₓ s₀Max γM
           (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
           ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))
         (W₂ + 1 / ((k : ℝ) + 1)) ((W₂ + 1 / ((k : ℝ) + 1)) ^ 2)
         (W₂ + 1 / ((k : ℝ) + 1)) (W₂ + 1 / ((k : ℝ) + 1)))) atTop
       (𝓝 (ENNReal.ofReal (dobrushinStabilityRhs N sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
-        (dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0)
-        (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+        (dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0)
+        (dobrushinFunctionalB Rₘ σₓ s₀Max γM
           (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
           ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))
         W₂ (W₂ ^ 2) W₂ W₂))) := by
@@ -689,15 +689,15 @@ theorem dobrushin_wasserstein_bound {N : ℕ} (hN : 2 ≤ N)
       (Real.continuous_sqrt.tendsto _).comp h_w2
     have h_real : Tendsto (fun k : ℕ ↦
         dobrushinStabilityRhs N sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
-          (dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0)
-          (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+          (dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0)
+          (dobrushinFunctionalB Rₘ σₓ s₀Max γM
             (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
             ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))
           (W₂ + 1 / ((k : ℝ) + 1)) ((W₂ + 1 / ((k : ℝ) + 1)) ^ 2)
           (W₂ + 1 / ((k : ℝ) + 1)) (W₂ + 1 / ((k : ℝ) + 1))) atTop
         (𝓝 (dobrushinStabilityRhs N sₘ Rₘ σᵣ ℓ τᵣ s₀Max γM t
-          (dobrushinFunctionalA sₘ Rₘ s₀Max γM μ_emp0)
-          (3 * dobrushinFunctionalB Rₘ σₓ s₀Max γM
+          (dobrushinFunctionalA sₘ Rₘ s₀Max μ_emp0)
+          (dobrushinFunctionalB Rₘ σₓ s₀Max γM
             (μ_emp0.map (fun z : PhasePt ↦ z.2.1))
             ((μ₀ : Measure PhasePt).map (fun z : PhasePt ↦ z.2.1)))
           W₂ (W₂ ^ 2) W₂ W₂)) := by

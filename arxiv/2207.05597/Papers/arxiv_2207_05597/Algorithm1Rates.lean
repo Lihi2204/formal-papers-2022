@@ -37,9 +37,17 @@ Algorithm 1 under uniform random initialization on $B_{2n}$ (Corollary 3.7).
 - `TRS_Solving_0711.tex` (`arXiv:2207.05597v1`):
   - Lemma 3.6 (lines 620–646): `isIllCase_lifted_iff`, `isWellCase_lifted_iff`.
   - Corollary 3.7 (lines 649–652): `algorithm1_ae_convergence_and_rate`.
+
+## Formalization Notes
+
+- `algorithm1_convergence_and_rate_of_tendsto_liftedGlobalMin` and
+  `algorithm1_ae_convergence_and_rate` (Corollary 3.7) inherit from Lemma 2.2
+  (`jiang_li_local_convergence_rate`) the corrected well-case exponent `k - K` (refuting the
+  printed `k` at `TRS_Solving_0711.tex:229`) and the uniform problem-and-stepsize quantification
+  of the rate constant `M > 0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Set
 open scoped Matrix.Norms.L2Operator Topology
@@ -282,42 +290,46 @@ theorem tendsto_recoverTrsSol_of_tendsto_of_snd_ne_zero {z : ℕ → EuclideanSp
   rw [recoverTrsSol_of_ne_zero hk]
 
 private lemma lifted_rate_helper [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian) (c : ι → ℝ)
-    {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L)
-    {seq : ℕ → EuclideanSpace ℝ (ι ⊕ ι)} (hseq0 : seq 0 ∈ unitBall (ι ⊕ ι))
-    (hstep : ∀ k : ℕ, seq (k + 1) = pgStep (liftMat H) (liftVec c) η (seq k))
-    {zStar : EuclideanSpace ℝ (ι ⊕ ι)} (hzStar : IsLiftedGlobalMin H c zStar)
-    (hlim : Tendsto seq atTop (𝓝 zStar)) {ε : ℝ} (hε : 0 < ε) :
-    IsTrsGlobalMin H c (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)) ∧
-      (liftedSnd zStar ≠ 0 →
-        Tendsto (fun k ↦ recoverTrsSol (liftedFst (seq k)) (liftedSnd (seq k))) atTop
-          (𝓝 (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)))) ∧
-      ∃ (K : ℕ) (M : ℝ), 0 < M ∧
-        (∀ k ≥ K, seq k ∈ Metric.closedBall zStar ε) ∧
-        (IsIllCase H c → ∀ k ≥ K,
-          liftedObj H c (seq k) - trsOptVal H c ≤
-            1 / (((k - K : ℕ) : ℝ) /
-              (2 * M ^ 2 + (3 / 2) *
-                Real.sqrt (liftedObj H c (seq K) - trsOptVal H c)) +
-              1 / Real.sqrt (liftedObj H c (seq K) - trsOptVal H c)) ^ 2) ∧
-        (IsWellCase H c → ∀ k ≥ K,
-          liftedObj H c (seq k) - trsOptVal H c ≤
-            (M ^ 2 / (M ^ 2 + 1)) ^ (k - K) *
-              (liftedObj H c (seq K) - trsOptVal H c)) := by
+    {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L) :
+    ∃ M : ℝ, 0 < M ∧
+      ∀ {seq : ℕ → EuclideanSpace ℝ (ι ⊕ ι)}, seq 0 ∈ unitBall (ι ⊕ ι) →
+        (∀ k : ℕ, seq (k + 1) = pgStep (liftMat H) (liftVec c) η (seq k)) →
+        ∀ {zStar : EuclideanSpace ℝ (ι ⊕ ι)}, IsLiftedGlobalMin H c zStar →
+          Tendsto seq atTop (𝓝 zStar) →
+          IsTrsGlobalMin H c (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)) ∧
+            (liftedSnd zStar ≠ 0 →
+              Tendsto (fun k ↦ recoverTrsSol (liftedFst (seq k)) (liftedSnd (seq k))) atTop
+                (𝓝 (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)))) ∧
+            ∀ {ε : ℝ}, 0 < ε →
+              ∃ K : ℕ,
+                (∀ k ≥ K, seq k ∈ Metric.closedBall zStar ε) ∧
+                (IsIllCase H c → ∀ k ≥ K,
+                  liftedObj H c (seq k) - trsOptVal H c ≤
+                    1 / (((k - K : ℕ) : ℝ) /
+                      (2 * M ^ 2 + (3 / 2) *
+                        Real.sqrt (liftedObj H c (seq K) - trsOptVal H c)) +
+                      1 / Real.sqrt (liftedObj H c (seq K) - trsOptVal H c)) ^ 2) ∧
+                (IsWellCase H c → ∀ k ≥ K,
+                  liftedObj H c (seq k) - trsOptVal H c ≤
+                    (M ^ 2 / (M ^ 2 + 1)) ^ (k - K) *
+                      (liftedObj H c (seq K) - trsOptVal H c)) := by
+  have hA := liftMat_isHermitian hH
+  have hAL : opNormMat (liftMat H) ≤ L := (opNormMat_liftMat H).le.trans hHL
+  obtain ⟨M, hM_pos, hrate⟩ :=
+    jiang_li_local_convergence_rate hA (liftVec c) hL hAL hη0 hηL
+  have hopt_lift : trsOptVal (liftMat H) (liftVec c) = trsOptVal H c :=
+    (trsOptVal_eq_liftedOptVal hH c).symm
+  refine ⟨M, hM_pos, fun {seq} hseq0 hstep {zStar} hzStar hlim ↦ ?_⟩
   have hzStar_pair : zStar = pairToLifted (liftedFst zStar) (liftedSnd zStar) :=
     (pairToLifted_liftedFst_liftedSnd zStar).symm
   have hzStar' : IsLiftedGlobalMin H c (pairToLifted (liftedFst zStar) (liftedSnd zStar)) := by
     rwa [← hzStar_pair]
   obtain ⟨hrec_min, _⟩ := isTrsGlobalMin_recoverTrsSol hH hzStar'
-  have hA := liftMat_isHermitian hH
-  have hAL : opNormMat (liftMat H) ≤ L := (opNormMat_liftMat H).le.trans hHL
   have hzStar_trs : IsTrsGlobalMin (liftMat H) (liftVec c) zStar := hzStar
-  obtain ⟨K, M, hM_pos, hball_K, hill_rate, hwell_rate⟩ :=
-    jiang_li_local_convergence_rate (c := liftVec c) (seq := seq)
-      hA hL hAL hη0 hηL hseq0 hstep hzStar_trs hlim hε
-  have hopt_lift : trsOptVal (liftMat H) (liftVec c) = trsOptVal H c :=
-    (trsOptVal_eq_liftedOptVal hH c).symm
-  refine ⟨hrec_min, fun hy0 ↦ tendsto_recoverTrsSol_of_tendsto_of_snd_ne_zero hlim hy0, ?_⟩
-  refine ⟨K, M, hM_pos, hball_K, ?_, ?_⟩
+  refine ⟨hrec_min, fun hy0 ↦ tendsto_recoverTrsSol_of_tendsto_of_snd_ne_zero hlim hy0,
+    fun {ε} hε ↦ ?_⟩
+  obtain ⟨K, hball_K, hill_rate, hwell_rate⟩ := hrate hseq0 hstep hzStar_trs hlim hε
+  refine ⟨K, hball_K, ?_, ?_⟩
   · intro hill k hk
     have h1 := hill_rate ((isIllCase_lifted_iff hH c).mpr hill) k hk
     rw [liftedObj_def, ← hopt_lift]
@@ -339,67 +351,74 @@ private lemma algorithm1Seq_succ (H : Matrix ι ι ℝ) (c : ι → ℝ)
       pgStep (liftMat H) (liftVec c) η (algorithm1Seq H c η z₀ k) := rfl
 
 /-- Deterministic global optimality, recovery convergence, and local linear/sublinear rates for
-Algorithm 1 whenever `(PG2)` converges to a global minimizer `zStar` of `(D')`. -/
+Algorithm 1 whenever `(PG2)` converges to a global minimizer `zStar` of `(D')`, with a rate
+constant `M > 0` depending only on the `(TRS)` problem data and stepsize `η`. -/
 theorem algorithm1_convergence_and_rate_of_tendsto_liftedGlobalMin [Nonempty ι]
     {H : Matrix ι ι ℝ} (hH : H.IsHermitian) (c : ι → ℝ)
-    {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L)
-    {z₀ : EuclideanSpace ℝ (ι ⊕ ι)} (hz₀ : z₀ ∈ unitBall (ι ⊕ ι))
-    {zStar : EuclideanSpace ℝ (ι ⊕ ι)} (hzStar : IsLiftedGlobalMin H c zStar)
-    (hlim : Tendsto (algorithm1Seq H c η z₀) atTop (𝓝 zStar)) {ε : ℝ} (hε : 0 < ε) :
-    IsTrsGlobalMin H c (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)) ∧
-      (liftedSnd zStar ≠ 0 → Tendsto (algorithm1Out H c η z₀) atTop
-        (𝓝 (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)))) ∧
-      ∃ (K : ℕ) (M : ℝ), 0 < M ∧
-        (∀ k ≥ K, algorithm1Seq H c η z₀ k ∈ Metric.closedBall zStar ε) ∧
-        (IsIllCase H c → ∀ k ≥ K,
-          liftedObj H c (algorithm1Seq H c η z₀ k) - trsOptVal H c ≤
-            1 / (((k - K : ℕ) : ℝ) /
-              (2 * M ^ 2 + (3 / 2) *
-                Real.sqrt (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) +
-              1 / Real.sqrt (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) ^ 2) ∧
-        (IsWellCase H c → ∀ k ≥ K,
-          liftedObj H c (algorithm1Seq H c η z₀ k) - trsOptVal H c ≤
-            (M ^ 2 / (M ^ 2 + 1)) ^ (k - K) *
-              (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) :=
-  lifted_rate_helper hH c hL hHL hη0 hηL
-    (by rw [algorithm1Seq_zero]; exact hz₀)
-    (algorithm1Seq_succ H c η z₀) hzStar hlim hε
+    {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L) :
+    ∃ M : ℝ, 0 < M ∧
+      ∀ {z₀ : EuclideanSpace ℝ (ι ⊕ ι)}, z₀ ∈ unitBall (ι ⊕ ι) →
+        ∀ {zStar : EuclideanSpace ℝ (ι ⊕ ι)}, IsLiftedGlobalMin H c zStar →
+          Tendsto (algorithm1Seq H c η z₀) atTop (𝓝 zStar) →
+          IsTrsGlobalMin H c (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)) ∧
+            (liftedSnd zStar ≠ 0 → Tendsto (algorithm1Out H c η z₀) atTop
+              (𝓝 (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)))) ∧
+            ∀ {ε : ℝ}, 0 < ε →
+              ∃ K : ℕ,
+                (∀ k ≥ K, algorithm1Seq H c η z₀ k ∈ Metric.closedBall zStar ε) ∧
+                (IsIllCase H c → ∀ k ≥ K,
+                  liftedObj H c (algorithm1Seq H c η z₀ k) - trsOptVal H c ≤
+                    1 / (((k - K : ℕ) : ℝ) /
+                      (2 * M ^ 2 + (3 / 2) *
+                        Real.sqrt (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) +
+                      1 / Real.sqrt
+                        (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) ^ 2) ∧
+                (IsWellCase H c → ∀ k ≥ K,
+                  liftedObj H c (algorithm1Seq H c η z₀ k) - trsOptVal H c ≤
+                    (M ^ 2 / (M ^ 2 + 1)) ^ (k - K) *
+                      (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) := by
+  obtain ⟨M, hM_pos, hhelper⟩ := lifted_rate_helper hH c hL hHL hη0 hηL
+  exact ⟨M, hM_pos, fun {z₀} hz₀ {zStar} hzStar hlim ↦
+    hhelper (by rw [algorithm1Seq_zero]; exact hz₀) (algorithm1Seq_succ H c η z₀) hzStar hlim⟩
 
-/-- **Corollary 3.7**: initialized with a point `z₀` uniformly and randomly
-selected from `B_{2n}`, the sequence generated by Algorithm 1 converges with probability one to a
-point `zStar` from which `recoverTrsSol (liftedFst zStar) (liftedSnd zStar)` recovers the global
-minimizer of `(TRS)`, with local linear convergence rate in the well case and local sublinear
-convergence rate in the ill case. -/
+/-- **Corollary 3.7**: there exists a problem-and-stepsize constant `M > 0` such that, initialized
+with a point `z₀` uniformly and randomly selected from `B_{2n}`, the sequence generated by
+Algorithm 1 converges with probability one to a point `zStar` from which
+`recoverTrsSol (liftedFst zStar) (liftedSnd zStar)` recovers the global minimizer of `(TRS)`, with
+local linear convergence rate in the well case and local sublinear convergence rate in the ill
+case. -/
 theorem algorithm1_ae_convergence_and_rate [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
-    (c : ι → ℝ) {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᵐ z₀ ∂(volume.restrict (unitBall (ι ⊕ ι))),
-      ∃ (zStar : EuclideanSpace ℝ (ι ⊕ ι)) (K : ℕ) (M : ℝ),
-        IsLiftedGlobalMin H c zStar ∧
-        IsTrsGlobalMin H c (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)) ∧
-        Tendsto (algorithm1Seq H c η z₀) atTop (𝓝 zStar) ∧
-        (liftedSnd zStar ≠ 0 → Tendsto (algorithm1Out H c η z₀) atTop
-          (𝓝 (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)))) ∧
-        0 < M ∧
-        (∀ k ≥ K, algorithm1Seq H c η z₀ k ∈ Metric.closedBall zStar ε) ∧
-        (IsIllCase H c → ∀ k ≥ K,
-          liftedObj H c (algorithm1Seq H c η z₀ k) - trsOptVal H c ≤
-            1 / (((k - K : ℕ) : ℝ) /
-              (2 * M ^ 2 + (3 / 2) *
-                Real.sqrt (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) +
-              1 / Real.sqrt (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) ^ 2) ∧
-        (IsWellCase H c → ∀ k ≥ K,
-          liftedObj H c (algorithm1Seq H c η z₀ k) - trsOptVal H c ≤
-            (M ^ 2 / (M ^ 2 + 1)) ^ (k - K) *
-              (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) := by
+    (c : ι → ℝ) {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L) :
+    ∃ M : ℝ, 0 < M ∧
+      ∀ᵐ z₀ ∂(volume.restrict (unitBall (ι ⊕ ι))),
+        ∃ zStar : EuclideanSpace ℝ (ι ⊕ ι),
+          IsLiftedGlobalMin H c zStar ∧
+          IsTrsGlobalMin H c (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)) ∧
+          Tendsto (algorithm1Seq H c η z₀) atTop (𝓝 zStar) ∧
+          (liftedSnd zStar ≠ 0 → Tendsto (algorithm1Out H c η z₀) atTop
+            (𝓝 (recoverTrsSol (liftedFst zStar) (liftedSnd zStar)))) ∧
+          ∀ {ε : ℝ}, 0 < ε →
+            ∃ K : ℕ,
+              (∀ k ≥ K, algorithm1Seq H c η z₀ k ∈ Metric.closedBall zStar ε) ∧
+              (IsIllCase H c → ∀ k ≥ K,
+                liftedObj H c (algorithm1Seq H c η z₀ k) - trsOptVal H c ≤
+                  1 / (((k - K : ℕ) : ℝ) /
+                    (2 * M ^ 2 + (3 / 2) *
+                      Real.sqrt (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) +
+                    1 / Real.sqrt (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) ^ 2) ∧
+              (IsWellCase H c → ∀ k ≥ K,
+                liftedObj H c (algorithm1Seq H c η z₀ k) - trsOptVal H c ≤
+                  (M ^ 2 / (M ^ 2 + 1)) ^ (k - K) *
+                    (liftedObj H c (algorithm1Seq H c η z₀ K) - trsOptVal H c)) := by
+  obtain ⟨M, hM_pos, hdet⟩ :=
+    algorithm1_convergence_and_rate_of_tendsto_liftedGlobalMin hH c hL hHL hη0 hηL
+  refine ⟨M, hM_pos, ?_⟩
   have hae_ball : ∀ᵐ z₀ ∂(volume.restrict (unitBall (ι ⊕ ι))), z₀ ∈ unitBall (ι ⊕ ι) :=
     ae_restrict_mem (isClosed_unitBall (ι ⊕ ι)).measurableSet
   filter_upwards [hae_ball, ae_tendsto_liftedGlobalMin hH c hL hHL hη0 hηL] with z₀ hz₀ hconv
   obtain ⟨zStar, hzStar, hlim⟩ := hconv
-  obtain ⟨hrec_min, hrec_lim, K, M, hM_pos, hball_K, hill_rate, hwell_rate⟩ :=
-    algorithm1_convergence_and_rate_of_tendsto_liftedGlobalMin hH c hL hHL hη0 hηL hz₀ hzStar
-      hlim hε
-  exact ⟨zStar, K, M, hzStar, hrec_min, hlim, hrec_lim, hM_pos, hball_K, hill_rate, hwell_rate⟩
+  obtain ⟨hrec_min, hrec_lim, hrate⟩ := hdet hz₀ hzStar hlim
+  exact ⟨zStar, hzStar, hrec_min, hlim, hrec_lim, hrate⟩
 
 end Algorithm1ConvergenceAndRates
 

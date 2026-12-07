@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Concrete Multi-Source Hierarchical Local Codes and Theorem 7 (, Section VI)
 
 Completes Section VI (, lines 799–801) of *Random Access in Distributed
-Source Coding* (`arXiv:2204.07518v1`) by instantiating the $k$-source hierarchical scheme on
+Source Coding* (`arXiv:2204.07518v2`) by instantiating the $k$-source hierarchical scheme on
 concrete `MultiSourceBlockCode` and `LocalMultiSourceCode` objects:
 - `sum_hierarchicalBitsNat_eq_multiProbedBitsNat`: relates per-source level-$\ell_d$ compressed bit
   counts `hierarchicalBitsNat` to `multiProbedBitsNat`.

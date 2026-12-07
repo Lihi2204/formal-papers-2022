@@ -1,8 +1,10 @@
 # Formalization of `arxiv-2205.05051`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title:** *Matrix pencils with the numerical range equal to the whole complex plane*  
 **Authors:** Vadym Koval and Patryk Pagacz  
-**Source:** `numericalRange.tex` (`arXiv:2205.05051v1`)  
+**Source:** `numericalRange.tex` (`arXiv:2205.05051v3`)  
 **Umbrella module:** `Papers.arxiv_2205_05051` (`Papers/arxiv_2205_05051.lean`)
 
 ## Source & Attribution
@@ -10,7 +12,7 @@
 - **Title**: *Matrix pencils with the numerical range equal to the whole complex plane*
 - **Author(s)**: Vadym Koval, Patryk Pagacz
 - **Copyright**: Copyright © 2022 Vadym Koval, Patryk Pagacz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.05051 (`arXiv:2205.05051v1`); DOI: https://doi.org/10.1016/j.laa.2022.10.021; arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2205.05051 (`arXiv:2205.05051v3`); DOI: https://doi.org/10.1016/j.laa.2022.10.021; arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -94,13 +96,13 @@ All declarations live strictly in `namespace Papers.arxiv_2205_05051`.
 ## Formalization Notes
 
 One mathematical statement erratum occurs in Section 3, Theorem 3.1 of
-`numericalRange.tex` (`arXiv:2205.05051v1`). It is repairable
+`numericalRange.tex` (`arXiv:2205.05051v3`). It is repairable
 (keeping all downstream conclusions valid) and is documented below with a compiling Lean
 counterexample and sharp repaired theorem in `Papers/arxiv_2205_05051/HermitianPencils.lean`.
 
 ### Spurious $k > 0$ Disjunction in Theorem 3.1(e)
 
-- **Source location**: `numericalRange.tex` (`arXiv:2205.05051v1`),
+- **Source location**: `numericalRange.tex` (`arXiv:2205.05051v3`),
   Section 3, Theorem 3.1(e), line 304, and Proof Case 1, line 315.
 - **Mathematical issue and counterexample**: Theorem 3.1(e) considers
   $P(\lambda) = A\lambda - B$ with $A = I_n \oplus (-I_m) \oplus 0_k$ ($n \ge m$, $A \neq 0$) and

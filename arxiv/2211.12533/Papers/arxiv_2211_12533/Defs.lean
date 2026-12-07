@@ -10,35 +10,30 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Analytic.StarShapedIntegral
 public import PaperLib.Analysis.Holder.DomainOperations
 public import PaperLib.Analysis.Holder.TwoBoundaryGluing
 public import PaperLib.Analysis.PDE.HarmonicLayerPotential.NonSingularAnalytic
 public import PaperLib.Analysis.PDE.HarmonicLayerPotential.SchauderTheory
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Normed.Operator.Compact.Basic
-public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 public import TauCeti.Analysis.InnerProductSpace.Harmonic.Analytic
-public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
-# Domain Setup, Classical Potential Theory, Standing Hypotheses, and Appendix
+# Domain Setup and Standing Hypotheses
 
-This module introduces the standing geometric and analytic framework of Sections 1, 2, 3, 5, 7,
-and 9 (Appendix) of Riccardo Molinarolo, *Existence of solutions for a singularly perturbed
-nonlinear non-autonomous transmission problem* (`arXiv:2211.12533v1`), on canonical `Mathlib`,
-`TauCeti`, and `PaperLib` carriers. Every declaration in this module—including the Section 3
-potential-theory exports built on `PaperLib.Analysis.PDE.HarmonicLayerPotential.SchauderTheory`,
-`outerDirichletSol`, and the Section 9 Appendix exports—is proved strictly under standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This module introduces the standing geometric and analytic framework of Sections 1, 2, 5, and 7
+of Riccardo Molinarolo, *Existence of solutions for a singularly perturbed nonlinear non-autonomous
+transmission problem* (`arXiv:2211.12533v1`), on canonical `Mathlib`, `TauCeti`, and `PaperLib`
+carriers. Every declaration in this module—including `outerDirichletSol` and the Nemytskii
+operator constructors—is proved strictly under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`). The Section 3 potential-theory exports and Section 9 Appendix
+exports live in `Papers.arxiv_2211_12533.ClassicalPotentialTheory`.
 
 ## Main declarations
 
@@ -53,19 +48,11 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 * `Papers.arxiv_2211_12533.HasZeroOrderMatch`, `Papers.arxiv_2211_12533.HasC2BoundaryData`,
   `Papers.arxiv_2211_12533.HasRealAnalyticNemytskii`: standing hypotheses and partial
   derivatives of `F` and `G`, together with Nemytskii operator constructors.
-* Section 3 potential-theory exports (`singleAndDoubleLayer_properties_*`,
-  `doubleLayerBoundary_isCompact`, `doubleLayerHalfAdd_ker_perforated_domain`,
-  `doubleLayerHalfSub_ker_connected`, `doubleLayerHalfId_isFredholm_index_zero`,
-  `adjointDoubleLayerPerturbCLE`) and Section 9 Appendix exports
-  (`realAnalytic_iff_multilinear_series`, `hasIntervalPettisIntegral_iff_dual`,
-  `pettisIntegral_starShaped_analytic`).
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2211.12533v1`): Section 1 (`princeq`),
-  Section 3 (`sdp`, `Schaudercompact`, `fredalt`, `frediso`),
-  Section 5 (`u^o`, `zetaicond`, `F1`), Section 7 (`\mathcal{N}_H`,
-  `realanalhp`), and Section 9 (`anal`, `Pettisint`, `Sf(w)A(tw)`).
+  Section 5 (`u^o`, `zetaicond`, `F1`), and Section 7 (`\mathcal{N}_H`, `realanalhp`).
 -/
 
 public section
@@ -329,7 +316,7 @@ theorem frontier_inner_subset_perforated {n : ℕ} {α : ℝ≥0}
   frontier_inner_subset hdom.hC1o (isC1Domain_smul hdom.hC1i hε0)
     (closure_smul_subset_Ωo hε0 hε1)
 
-/-- Nonlinear non-autonomous transmission problem `\eqref{princeq}` of Section 1 for
+/-- Nonlinear non-autonomous transmission problem (1) of Section 1 for
 `(uo, ui) ∈ C^{1,α}(\overline{Ω(ε)}) × C^{1,α}(\overline{ε Ωi})` (`ε ∈ (0, ε₀)`). -/
 def IsTransmissionSolution {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -466,7 +453,7 @@ theorem fderiv_outerDirichletSol_eq_gradHolder {n : ℕ} {α : ℝ≥0}
   exact ((outerDirichletSol hdom fo).toClosureC1Holder.hasFDerivAt_extZero
     (hdom.hΩo.isOpen.interior_eq.symm ▸ hx)).fderiv
 
-/-- Zero-order matching hypothesis `\eqref{zetaicond}` of Section 5 at `ζi ∈ ℝ`:
+/-- Zero-order matching hypothesis (11) of Section 5 at `ζi ∈ ℝ`:
 `F(0, t, ζi) = u^o(0)` for all `t ∈ ∂Ωi`, and `(∂_ζ F)(0, t, ζi)` equals a constant `λ > 0`
 on `∂Ωi`. -/
 def HasZeroOrderMatch {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))}
@@ -513,7 +500,7 @@ theorem deriv_zeroOrderMatch_eq {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (Euclide
     deriv (fun z ↦ F 0 t z) ζi = zeroOrderMatchConst hζ :=
   (hasDerivAt_zeroOrderMatch hζ ht).deriv
 
-/-- Hypothesis `\eqref{F1}` of Section 5: for every `t ∈ ∂Ωi`, `(ε, ζ) ↦ F(ε, t, ζ)` is of
+/-- Hypothesis (16) of Section 5: for every `t ∈ ∂Ωi`, `(ε, ζ) ↦ F(ε, t, ζ)` is of
 class `C²` on `(-ε₀, ε₀) × ℝ`. -/
 def HasC2BoundaryData {n : ℕ} (ε₀ : ℝ) (Ωi : Set (EuclideanSpace ℝ (Fin n)))
     (F : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
@@ -734,7 +721,7 @@ theorem nemytskiiHolderOp_apply {n : ℕ} {α : ℝ≥0} {ε₀ : ℝ}
     nemytskiiHolderOp hH (ε, v) t = H ε t.1 (v t) := by
   exact hH.choose_spec.2 ε hε v t
 
-/-- Hypothesis `\eqref{realanalhp}` of Section 7: `𝒩_F` is real analytic from
+/-- Hypothesis (30) of Section 7: `𝒩_F` is real analytic from
 `(-ε₀, ε₀) × C^{1,α}(∂Ωi)` to `C^{1,α}(∂Ωi)`, and `𝒩_G` is real analytic from
 `(-ε₀, ε₀) × C^{1,α}(∂Ωi)` to `C^{0,α}(∂Ωi)`. -/
 @[expose] def HasRealAnalyticNemytskii {n : ℕ} {α : ℝ≥0}
@@ -751,7 +738,7 @@ theorem hasRealAnalyticNemytskii_iff {n : ℕ} {α : ℝ≥0}
       HasHolderNemytskii α (criticalRadius Ωo Ωi) Ωi G := by
   rw [HasRealAnalyticNemytskii]
 
-/-- Canonical `C^{1,α}(∂Ωi)` Nemytskii operator `𝒩_F` under `\eqref{realanalhp}`. -/
+/-- Canonical `C^{1,α}(∂Ωi)` Nemytskii operator `𝒩_F` under (30). -/
 def nemytskiiOpF {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))}
     {hdom : IsTransmissionDomainPair α Ωo Ωi}
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
@@ -759,7 +746,7 @@ def nemytskiiOpF {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fi
     ℝ × BoundaryC1Holder α Ωi → BoundaryC1Holder α Ωi :=
   nemytskiiC1HolderOp hra.1
 
-/-- Canonical `C^{0,α}(∂Ωi)` Nemytskii operator `𝒩_G` under `\eqref{realanalhp}`. -/
+/-- Canonical `C^{0,α}(∂Ωi)` Nemytskii operator `𝒩_G` under (30). -/
 def nemytskiiOpG {n : ℕ} {α : ℝ≥0} {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))}
     {hdom : IsTransmissionDomainPair α Ωo Ωi}
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
@@ -804,398 +791,6 @@ theorem nemytskiiOpG_apply {n : ℕ} {α : ℝ≥0}
   exact nemytskiiHolderOp_apply hra.2 hε v t
 
 end NemytskiiOperators
-
-section ClassicalPotentialAndAppendix
-
-private lemma harmonicClosureC1Holder_eq_of_eqOn_open {n : ℕ} {α : ℝ≥0}
-    {Ω : Set (EuclideanSpace ℝ (Fin n))} {u v : HarmonicClosureC1Holder α Ω}
-    (h : ∀ x (hx : x ∈ Ω), u ⟨x, subset_closure hx⟩ = v ⟨x, subset_closure hx⟩) : u = v := by
-  apply HarmonicClosureC1Holder.ext; intro z
-  by_contra hne
-  have hdiff_cont : Continuous (fun w : closure Ω ↦
-      u.toClosureC1Holder.valHolder w - v.toClosureC1Holder.valHolder w) :=
-    u.toClosureC1Holder.valHolder.continuous.sub v.toClosureC1Holder.valHolder.continuous
-  obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.mp
-    (hdiff_cont.continuousAt : ContinuousAt _ z)
-    |u z - v z| (abs_pos.mpr (sub_ne_zero.mpr hne))
-  obtain ⟨y, hy_mem, hyd⟩ := Metric.mem_closure_iff.mp z.2 δ hδ
-  have hd := hball (x := ⟨y, subset_closure hy_mem⟩)
-    (by simpa [Subtype.dist_eq, dist_comm] using hyd)
-  simp only [ClosureC1Holder.valHolder_apply, HarmonicClosureC1Holder.toClosureC1Holder_apply,
-    h y hy_mem, sub_self, Real.dist_eq, zero_sub, abs_neg] at hd
-  exact lt_irrefl _ hd
-
-private lemma normalDerivCLM_constCLM_eq_zero {n : ℕ} {α : ℝ≥0}
-    {Ω : Set (EuclideanSpace ℝ (Fin n))}
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω) (c : ℝ) :
-    HarmonicClosureC1Holder.normalDerivCLM hΩ
-      (HarmonicClosureC1Holder.constCLM (α := α) (U := Ω) c) = 0 := by
-  ext z
-  rw [HarmonicClosureC1Holder.normalDerivCLM_apply, HarmonicClosureC1Holder.gradHolder_eq,
-    TauCeti.HolderSpace.zero_apply]
-  have hceq : (HarmonicClosureC1Holder.constCLM (α := α) (U := Ω) c).toClosureC1Holder =
-      ClosureC1Holder.constCLM c := by
-    apply ClosureC1Holder.ext; intro w; simp
-  rw [hceq, ClosureC1Holder.gradHolder_constCLM, TauCeti.HolderSpace.zero_apply,
-    _root_.zero_apply]
-
-private lemma singleLayerPotential_zero_of_closure {n : ℕ} {α : ℝ≥0}
-    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω)
-    {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ closure Ω) :
-    singleLayerPotential Ω
-      (extFrontierFun Ω fun w ↦ (0 : TauCeti.HolderSpace α (frontier Ω) ℝ) w) x = 0 := by
-  rw [← singleLayerPlusCLM_apply hn hα₀ hα₁ hΩ 0 ⟨x, hx⟩, map_zero,
-    HarmonicClosureC1Holder.zero_apply]
-
-private lemma singleLayerPotential_zero_of_compl {n : ℕ} {α : ℝ≥0}
-    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω)
-    {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ (closure Ω)ᶜ) :
-    singleLayerPotential Ω
-      (extFrontierFun Ω fun w ↦ (0 : TauCeti.HolderSpace α (frontier Ω) ℝ) w) x = 0 := by
-  obtain ⟨R₀, hR₀⟩ := hΩ.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin n))
-  let R : ℝ := max (max R₀ 0) ‖x‖ + 1
-  have hR : 0 < R := by dsimp only [R]; positivity
-  have hcl : closure Ω ⊆ Metric.ball 0 R :=
-    (closure_minimal hR₀ isClosed_closedBall).trans fun y hy ↦ mem_ball_zero_iff.mpr
-      ((mem_closedBall_zero_iff.mp hy).trans_lt (by
-        dsimp only [R]; linarith [le_max_left R₀ 0, le_max_left (max R₀ 0) ‖x‖]))
-  have hx_mem : x ∈ Metric.ball 0 R \ closure Ω :=
-    ⟨mem_ball_zero_iff.mpr (by dsimp only [R]; linarith [le_max_right (max R₀ 0) ‖x‖]), hx⟩
-  have h0 : singleLayerMinusShellCLM hn hα₀ hα₁ hΩ hR hcl 0 ⟨x, subset_closure hx_mem⟩ = 0 := by
-    rw [map_zero, HarmonicClosureC1Holder.zero_apply]
-  rwa [singleLayerMinusShellCLM_apply] at h0
-
-/-- **Theorem 3.4(i)–(iv)** (`\label{sdp}` of `arXiv:2211.12533v1`): single-layer harmonicity away
-from `∂Ω` and at infinity, `C^{1,α}` interior and exterior-shell continuity, interior and exterior
-normal-derivative jump relations, and `V_Ω : C^{0,α}(∂Ω) ≃L[ℝ] C^{1,α}(∂Ω)`. -/
-theorem singleAndDoubleLayer_properties_singleLayer {n : ℕ} {α : ℝ≥0}
-    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω) :
-    (∀ μ : TauCeti.HolderSpace α (frontier Ω) ℝ,
-      HarmonicOnNhd (singleLayerPotential Ω (extFrontierFun Ω fun w ↦ μ w)) (frontier Ω)ᶜ ∧
-      IsHarmonicAtInfinity (singleLayerPotential Ω (extFrontierFun Ω fun w ↦ μ w))) ∧
-    (∀ (μ : TauCeti.HolderSpace α (frontier Ω) ℝ) (z : closure Ω),
-      singleLayerPlusCLM hn hα₀ hα₁ hΩ μ z =
-        singleLayerPotential Ω (extFrontierFun Ω fun w ↦ μ w) z.1) ∧
-    (∀ {R : ℝ} (hR : 0 < R) (hcl : closure Ω ⊆ Metric.ball 0 R)
-        (μ : TauCeti.HolderSpace α (frontier Ω) ℝ)
-        (z : closure (Metric.ball 0 R \ closure Ω)),
-      singleLayerMinusShellCLM hn hα₀ hα₁ hΩ hR hcl μ z =
-        singleLayerPotential Ω (extFrontierFun Ω fun w ↦ μ w) z.1) ∧
-    (∀ (μ : TauCeti.HolderSpace α (frontier Ω) ℝ) (z : frontier Ω),
-      HarmonicClosureC1Holder.normalDerivCLM hΩ (singleLayerPlusCLM hn hα₀ hα₁ hΩ μ) z =
-        -(2 : ℝ)⁻¹ * μ z + adjointDoubleLayerCLM hn hα₀ hα₁ hΩ μ z) ∧
-    (∀ {R : ℝ} (hR : 0 < R) (hcl : closure Ω ⊆ Metric.ball 0 R)
-        (μ : TauCeti.HolderSpace α (frontier Ω) ℝ) (z : frontier Ω),
-      (singleLayerMinusShellCLM hn hα₀ hα₁ hΩ hR hcl μ).gradHolder
-          ⟨z.1, frontier_subset_closure
-            ((frontier_sdiff_closure_of_isC1Domain
-              (TauCeti.PDE.isC1Domain_ball (by omega) 0 hR)
-              (isC1Domain_of_isBoundedCkHolderDomain hΩ) hcl).symm ▸ Set.mem_union_right _ z.2)⟩
-          (TauCeti.PDE.c1OutwardNormal (by omega) Ω z.1) =
-        (2 : ℝ)⁻¹ * μ z + adjointDoubleLayerCLM hn hα₀ hα₁ hΩ μ z) ∧
-    (∀ (μ : TauCeti.HolderSpace α (frontier Ω) ℝ) (z : frontier Ω),
-      singleLayerBoundaryCLE hn hα₀ hα₁ hΩ μ z =
-        singleLayerBoundaryOp Ω (extFrontierFun Ω fun w ↦ μ w) z.1) := by
-  refine ⟨fun μ ↦ ⟨singleLayer_harmonicOnNhd hn hα₀ hα₁ hΩ μ,
-      singleLayer_isHarmonicAtInfinity hn hα₀ hα₁ hΩ μ⟩,
-    singleLayerPlusCLM_apply hn hα₀ hα₁ hΩ,
-    fun hR hcl μ z ↦ by rw [singleLayerMinusShellCLM_apply],
-    normalDeriv_singleLayerPlusCLM hn hα₀ hα₁ hΩ,
-    fun {R} hR hcl μ z ↦ ?_,
-    singleLayerBoundaryCLE_apply hn hα₀ hα₁ hΩ⟩
-  have hΩsh := isBoundedCkHolderDomain_sdiff_closure
-    (TauCeti.PDE.isBoundedCkHolderDomain_ball (by omega) le_rfl hα₀.le hα₁.le hR 0) hΩ hcl
-  have hnd := normalDeriv_singleLayerMinusShellCLM hn hα₀ hα₁ hΩ hR hcl hΩsh μ z
-  have hnorm_neg :
-      TauCeti.PDE.c1OutwardNormal (by omega : 0 < n) (Metric.ball 0 R \ closure Ω) z.1 =
-        -TauCeti.PDE.c1OutwardNormal (by omega : 0 < n) Ω z.1 :=
-    c1OutwardNormal_sdiff_closure_inner (TauCeti.PDE.isC1Domain_ball (by omega) 0 hR)
-      (isC1Domain_of_isBoundedCkHolderDomain hΩ) hcl z.2
-  rw [HarmonicClosureC1Holder.normalDerivCLM_apply, hnorm_neg, map_neg] at hnd
-  linarith
-
-/-- **Theorem 3.4(v)–(viii)** (`\label{sdp}` of `arXiv:2211.12533v1`): double-layer harmonicity,
-interior and exterior jump formulas, normal-derivative matching across `∂Ω`, and Green's
-representation formula. -/
-theorem singleAndDoubleLayer_properties_doubleLayerAndGreen {n : ℕ} {α : ℝ≥0}
-    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω) :
-    (∀ μ : BoundaryC1Holder α Ω,
-      HarmonicOnNhd (doubleLayerPotential (by omega) Ω (extFrontierFun Ω fun w ↦ μ w))
-        (frontier Ω)ᶜ ∧
-      IsHarmonicAtInfinity (doubleLayerPotential (by omega) Ω (extFrontierFun Ω fun w ↦ μ w))) ∧
-    (∀ μ : BoundaryC1Holder α Ω,
-      HarmonicClosureC1Holder.boundaryTraceCLM hΩ (doubleLayerPlusCLM hn hα₀ hα₁ hΩ μ) =
-        (2 : ℝ)⁻¹ • μ + doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ μ) ∧
-    (∀ {R : ℝ} (hR : 0 < R) (hcl : closure Ω ⊆ Metric.ball 0 R)
-        (hΩsh : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) (Metric.ball 0 R \ closure Ω))
-        (μ : BoundaryC1Holder α Ω),
-      (∀ z : closure (Metric.ball 0 R \ closure Ω), z.1 ∈ (closure Ω)ᶜ →
-        doubleLayerMinusShellCLM hn hα₀ hα₁ hΩ hR hcl hΩsh μ z =
-          doubleLayerPotential (by omega) Ω (extFrontierFun Ω fun w ↦ μ w) z.1) ∧
-      (∀ (z : closure (Metric.ball 0 R \ closure Ω)) (hz : z.1 ∈ frontier Ω),
-        doubleLayerMinusShellCLM hn hα₀ hα₁ hΩ hR hcl hΩsh μ z =
-          -(2 : ℝ)⁻¹ * μ ⟨z.1, hz⟩ + doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ μ ⟨z.1, hz⟩) ∧
-      (∀ z : frontier Ω,
-        (doubleLayerMinusShellCLM hn hα₀ hα₁ hΩ hR hcl hΩsh μ).gradHolder
-            ⟨z.1, frontier_subset_closure
-              ((frontier_sdiff_closure_of_isC1Domain
-                (TauCeti.PDE.isC1Domain_ball (by omega) 0 hR)
-                (isC1Domain_of_isBoundedCkHolderDomain hΩ) hcl).symm ▸ Set.mem_union_right _ z.2)⟩
-            (TauCeti.PDE.c1OutwardNormal (by omega) Ω z.1) =
-          HarmonicClosureC1Holder.normalDerivCLM hΩ (doubleLayerPlusCLM hn hα₀ hα₁ hΩ μ) z)) ∧
-    (∀ (u : HarmonicClosureC1Holder α Ω) (x : EuclideanSpace ℝ (Fin n)),
-      let wv := doubleLayerPotential (by omega) Ω
-          (extFrontierFun Ω fun z ↦ HarmonicClosureC1Holder.boundaryTraceCLM hΩ u z) x -
-        singleLayerPotential Ω
-          (extFrontierFun Ω fun z ↦ HarmonicClosureC1Holder.normalDerivCLM hΩ u z) x
-      (∀ hx : x ∈ Ω, wv = u ⟨x, subset_closure hx⟩) ∧
-      (∀ hx : x ∈ frontier Ω, wv = (2 : ℝ)⁻¹ * u ⟨x, frontier_subset_closure hx⟩) ∧
-      (x ∈ (closure Ω)ᶜ → wv = 0)) := by
-  refine ⟨fun μ ↦ ⟨doubleLayer_harmonicOnNhd hn hα₀ hα₁ hΩ μ,
-      doubleLayer_isHarmonicAtInfinity hn hα₀ hα₁ hΩ μ⟩,
-    boundaryTrace_doubleLayerPlusCLM hn hα₀ hα₁ hΩ,
-    fun {R} hR hcl hΩsh μ ↦ ⟨fun _ hz ↦
-        doubleLayerMinusShellCLM_apply_of_compl_closure hn hα₀ hα₁ hΩ hR hcl hΩsh μ hz,
-      fun _ hz ↦ doubleLayerMinusShellCLM_apply_of_frontier hn hα₀ hα₁ hΩ hR hcl hΩsh μ hz,
-      fun z ↦ ?_⟩,
-    fun u _x ↦ ⟨fun hx ↦ greenRepresentation_interior hn hα₀ hα₁ hΩ u hx,
-      fun hx ↦ greenRepresentation_frontier hn hα₀ hα₁ hΩ u hx,
-      fun hx ↦ greenRepresentation_exterior hn hα₀ hα₁ hΩ u hx⟩⟩
-  have hjump :=
-    normalDeriv_doubleLayerPlus_add_doubleLayerMinusShell hn hα₀ hα₁ hΩ hR hcl hΩsh μ z
-  have hnorm_neg :
-      TauCeti.PDE.c1OutwardNormal (by omega : 0 < n) (Metric.ball 0 R \ closure Ω) z.1 =
-        -TauCeti.PDE.c1OutwardNormal (by omega : 0 < n) Ω z.1 :=
-    c1OutwardNormal_sdiff_closure_inner (TauCeti.PDE.isC1Domain_ball (by omega) 0 hR)
-      (isC1Domain_of_isBoundedCkHolderDomain hΩ) hcl z.2
-  rw [HarmonicClosureC1Holder.normalDerivCLM_apply hΩsh, hnorm_neg, map_neg] at hjump
-  linarith
-
-/-- **Theorem 3.5** (`\label{Schaudercompact}` of `arXiv:2211.12533v1`): compactness of
-`W_{∂Ω} : C^{1,α}(∂Ω) →L[ℝ] C^{1,α}(∂Ω)`. -/
-theorem doubleLayerBoundary_isCompact {n : ℕ} {α : ℝ≥0} {Ω : Set (EuclideanSpace ℝ (Fin n))}
-    (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω) :
-    IsCompactOperator (doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ) :=
-  isCompactOperator_doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ
-
-/-- **Theorem 3.6(i)** (`\label{fredalt}` of `arXiv:2211.12533v1`) on single-hole perforated
-domains `Ωo \ closure Ωh`: `μ ∈ ker(1/2 I + W_{∂Ω})` if and only if `μ` vanishes on `∂Ωo` and is
-constant on `∂Ωh`. -/
-theorem doubleLayerHalfAdd_ker_perforated_domain {n : ℕ} {α : ℝ≥0}
-    {Ωo Ωh : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωh)
-    (hcl : closure Ωh ⊆ Ωo) (μ : BoundaryC1Holder α (Ωo \ closure Ωh)) :
-    ((2 : ℝ)⁻¹ • ContinuousLinearMap.id ℝ (BoundaryC1Holder α (Ωo \ closure Ωh)) +
-      doubleLayerBoundaryCLM hdom.hn hdom.hα₀ hdom.hα₁
-        (isBoundedCkHolderDomain_sdiff_closure hdom.hΩo hdom.hΩi hcl)) μ = 0 ↔
-    (∀ z : frontier (Ωo \ closure Ωh), z.1 ∈ frontier Ωo → μ z = 0) ∧
-      ∃ c : ℝ, ∀ z : frontier (Ωo \ closure Ωh), z.1 ∈ frontier Ωh → μ z = c := by
-  let hΩ := isBoundedCkHolderDomain_sdiff_closure hdom.hΩo hdom.hΩi hcl
-  refine ⟨doubleLayerHalfAdd_ker_perforated hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩo hdom.hΩi hcl
-      hdom.hΩo_ext_conn hdom.hΩi_conn, ?_⟩
-  rintro ⟨hμo, c, hμh⟩
-  have hw0 : doubleLayerPlusCLM hdom.hn hdom.hα₀ hdom.hα₁ hΩ μ = 0 := by
-    apply harmonicClosureC1Holder_eq_of_eqOn_open
-    intro x hx
-    rw [HarmonicClosureC1Holder.zero_apply,
-      doubleLayerPlusCLM_apply_of_mem hdom.hn hdom.hα₀ hdom.hα₁ hΩ μ hx,
-      doubleLayerPotential_def,
-      euclideanSurfaceMeasure_sdiff_closure hdom.hC1o hdom.hC1i hcl]
-    let f_int : EuclideanSpace ℝ (Fin n) → ℝ := fun y ↦
-      fderiv ℝ (laplaceFundamentalSolution n) (x - y)
-        (TauCeti.PDE.c1OutwardNormal hdom.hn_pos (Ωo \ closure Ωh) y) *
-        extFrontierFun (Ωo \ closure Ωh) (fun w ↦ μ w) y
-    have hae_o : f_int =ᵐ[TauCeti.PDE.euclideanSurfaceMeasure Ωo] fun _ ↦ (0 : ℝ) := by
-      rw [EventuallyEq, TauCeti.PDE.euclideanSurfaceMeasure_def,
-        ae_restrict_iff' isClosed_frontier.measurableSet]
-      refine Filter.Eventually.of_forall fun y hy ↦ ?_
-      have hy_fr := frontier_outer_subset hdom.hC1o hdom.hC1i hcl hy
-      dsimp only [f_int]
-      rw [extFrontierFun_of_mem _ hy_fr, hμo ⟨y, hy_fr⟩ hy, mul_zero]
-    have hf_o : Integrable f_int (TauCeti.PDE.euclideanSurfaceMeasure Ωo) :=
-      (integrable_zero _ _ _).congr hae_o.symm
-    let u_c : HarmonicClosureC1Holder α Ωh := HarmonicClosureC1Holder.constCLM c
-    let g_h : EuclideanSpace ℝ (Fin n) → ℝ := fun y ↦
-      fderiv ℝ (laplaceFundamentalSolution n) (x - y)
-        (TauCeti.PDE.c1OutwardNormal hdom.hn_pos Ωh y) *
-        extFrontierFun Ωh (fun w ↦ HarmonicClosureC1Holder.boundaryTraceCLM hdom.hΩi u_c w) y
-    have hae_h : f_int =ᵐ[TauCeti.PDE.euclideanSurfaceMeasure Ωh] fun y ↦ -g_h y := by
-      rw [EventuallyEq, TauCeti.PDE.euclideanSurfaceMeasure_def,
-        ae_restrict_iff' isClosed_frontier.measurableSet]
-      refine Filter.Eventually.of_forall fun y hy ↦ ?_
-      have hy_fr := frontier_inner_subset hdom.hC1o hdom.hC1i hcl hy
-      dsimp only [f_int, g_h]
-      rw [c1OutwardNormal_sdiff_closure_inner hdom.hC1o hdom.hC1i hcl hy, map_neg,
-        extFrontierFun_of_mem _ hy_fr, hμh ⟨y, hy_fr⟩ hy, extFrontierFun_of_mem _ hy,
-        HarmonicClosureC1Holder.boundaryTraceCLM_apply, HarmonicClosureC1Holder.constCLM_apply,
-        neg_mul]
-    have hf_h : Integrable f_int (TauCeti.PDE.euclideanSurfaceMeasure Ωh) := by
-      have : IsFiniteMeasure (TauCeti.PDE.euclideanSurfaceMeasure Ωh) := by
-        refine ⟨?_⟩
-        rw [TauCeti.PDE.euclideanSurfaceMeasure_univ]
-        have hf := hdom.hfin_i
-        rwa [TauCeti.PDE.euclideanSurfaceMeasure_apply Ωh isClosed_frontier.measurableSet,
-          inter_self] at hf
-      refine Integrable.congr ?_ hae_h.symm
-      have hcont_k : ContinuousOn (fun y ↦ fderiv ℝ (laplaceFundamentalSolution n) (x - y))
-          (frontier Ωh) := fun y hy ↦
-        ((analyticOnNhd_fderiv_laplaceFundamentalSolution n (x - y)
-          (mem_compl_singleton_iff.mpr (sub_ne_zero.mpr fun heq ↦
-            hx.2 (heq ▸ frontier_subset_closure hy)))).continuousAt.comp
-          (continuousAt_const.sub continuousAt_id)).continuousWithinAt
-      have hcomp_h : IsCompact (frontier Ωh) :=
-        hdom.hΩi.isBounded.isCompact_closure.of_isClosed_subset isClosed_frontier
-          frontier_subset_closure
-      obtain ⟨B, hB⟩ := hcomp_h.exists_bound_of_continuousOn hcont_k
-      have hmeas : AEStronglyMeasurable (fun y ↦ -g_h y)
-          (TauCeti.PDE.euclideanSurfaceMeasure Ωh) := by
-        rw [TauCeti.PDE.euclideanSurfaceMeasure_def]
-        refine ContinuousOn.aestronglyMeasurable (fun y hy ↦ ?_) isClosed_frontier.measurableSet
-        have hcont_n : ContinuousWithinAt (TauCeti.PDE.c1OutwardNormal hdom.hn_pos Ωh)
-            (frontier Ωh) y := by
-          have hc := continuousOn_iff_continuous_domRestrict.mpr
-            ((c1OutwardNormalHolder hdom.hα_le_one hdom.hΩi).continuous.congr
-              fun z ↦ c1OutwardNormalHolder_apply hdom.hα_le_one hdom.hΩi z)
-          exact hc y hy
-        have hcont_m : ContinuousWithinAt
-            (extFrontierFun Ωh fun w ↦ HarmonicClosureC1Holder.boundaryTraceCLM hdom.hΩi u_c w)
-            (frontier Ωh) y := by
-          have hc := continuousOn_iff_continuous_domRestrict.mpr
-            ((HarmonicClosureC1Holder.boundaryTraceCLM hdom.hΩi u_c).valHolder.continuous.congr
-              fun z ↦ (BoundaryC1Holder.valHolder_apply _ z).trans
-                (extFrontierFun_of_mem _ z.2).symm)
-          exact hc y hy
-        exact (((hcont_k y hy).clm_apply hcont_n).mul hcont_m).neg
-      refine Integrable.of_bound hmeas (B * |c|) ?_
-      rw [TauCeti.PDE.euclideanSurfaceMeasure_def, ae_restrict_iff' isClosed_frontier.measurableSet]
-      refine Filter.Eventually.of_forall fun y hy ↦ ?_
-      dsimp only [g_h]
-      rw [norm_neg, norm_mul, extFrontierFun_of_mem _ hy,
-        HarmonicClosureC1Holder.boundaryTraceCLM_apply, HarmonicClosureC1Holder.constCLM_apply,
-        Real.norm_eq_abs]
-      have h1 := (fderiv ℝ (laplaceFundamentalSolution n) (x - y)).le_opNorm
-        (TauCeti.PDE.c1OutwardNormal hdom.hn_pos Ωh y)
-      rw [TauCeti.PDE.norm_c1OutwardNormal hdom.hC1i hy, mul_one] at h1
-      exact mul_le_mul (h1.trans (hB y hy)) le_rfl (abs_nonneg c)
-        ((norm_nonneg _).trans (hB y hy))
-    change -∫ y, f_int y ∂(TauCeti.PDE.euclideanSurfaceMeasure Ωo +
-      TauCeti.PDE.euclideanSurfaceMeasure Ωh) = 0
-    rw [integral_add_measure hf_o hf_h,
-      (integral_congr_ae hae_o).trans (integral_zero (EuclideanSpace ℝ (Fin n)) ℝ), zero_add,
-      integral_congr_ae hae_h, integral_neg, neg_neg]
-    have hgr := greenRepresentation_exterior hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi u_c hx.2
-    rw [normalDerivCLM_constCLM_eq_zero hdom.hΩi c,
-      singleLayerPotential_zero_of_compl hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi hx.2,
-      sub_zero, doubleLayerPotential_def] at hgr
-    exact neg_eq_zero.mp hgr
-  have htr := congrArg (HarmonicClosureC1Holder.boundaryTraceCLM hΩ) hw0
-  rw [boundaryTrace_doubleLayerPlusCLM hdom.hn hdom.hα₀ hdom.hα₁ hΩ μ, map_zero] at htr
-  simpa only [_root_.add_apply, _root_.smul_apply, ContinuousLinearMap.id_apply] using htr
-
-/-- **Theorem 3.6(ii)** (`\label{fredalt}` of `arXiv:2211.12533v1`) on preconnected domains `Ω`:
-`μ ∈ ker(-1/2 I + W_{∂Ω})` if and only if `μ` is constant on `∂Ω`. -/
-theorem doubleLayerHalfSub_ker_connected {n : ℕ} {α : ℝ≥0} {Ω : Set (EuclideanSpace ℝ (Fin n))}
-    (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω) (hΩ_conn : IsPreconnected Ω)
-    (μ : BoundaryC1Holder α Ω) :
-    (-(2 : ℝ)⁻¹ • ContinuousLinearMap.id ℝ (BoundaryC1Holder α Ω) +
-      doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ) μ = 0 ↔
-    ∃ c : ℝ, ∀ z : frontier Ω, μ z = c := by
-  refine ⟨doubleLayerHalfSub_ker_eq_const_of_isPreconnected hn hα₀ hα₁ hΩ hΩ_conn, ?_⟩
-  rintro ⟨c, hc⟩
-  let u : HarmonicClosureC1Holder α Ω := HarmonicClosureC1Holder.constCLM c
-  have htr : HarmonicClosureC1Holder.boundaryTraceCLM hΩ u = μ := by
-    ext z
-    rw [HarmonicClosureC1Holder.boundaryTraceCLM_apply, HarmonicClosureC1Holder.constCLM_apply,
-      hc z]
-  have hnd0 : HarmonicClosureC1Holder.normalDerivCLM hΩ u = 0 :=
-    normalDerivCLM_constCLM_eq_zero hΩ c
-  have hw_eq : doubleLayerPlusCLM hn hα₀ hα₁ hΩ μ = u := by
-    apply harmonicClosureC1Holder_eq_of_eqOn_open
-    intro x hx
-    rw [doubleLayerPlusCLM_apply_of_mem hn hα₀ hα₁ hΩ μ hx]
-    have hgr := greenRepresentation_interior hn hα₀ hα₁ hΩ u hx
-    rw [htr, hnd0, singleLayerPotential_zero_of_closure hn hα₀ hα₁ hΩ (subset_closure hx),
-      sub_zero] at hgr
-    exact hgr
-  have hbdry := congrArg (HarmonicClosureC1Holder.boundaryTraceCLM hΩ) hw_eq
-  rw [boundaryTrace_doubleLayerPlusCLM hn hα₀ hα₁ hΩ μ, htr] at hbdry
-  ext z
-  have hz := congrArg (fun φ : BoundaryC1Holder α Ω ↦ φ z) hbdry
-  simp only [BoundaryC1Holder.add_apply, BoundaryC1Holder.smul_apply, smul_eq_mul] at hz
-  simp only [_root_.add_apply, _root_.smul_apply, ContinuousLinearMap.id_apply,
-    BoundaryC1Holder.add_apply, BoundaryC1Holder.smul_apply, BoundaryC1Holder.zero_apply,
-    smul_eq_mul]
-  linarith
-
-/-- **Theorem 3.7(i)** (`\label{frediso}` of `arXiv:2211.12533v1`): `± 1/2 I + W_{∂Ω}` are
-Fredholm operators of index `0` on `C^{1,α}(∂Ω)`. -/
-theorem doubleLayerHalfId_isFredholm_index_zero {n : ℕ} {α : ℝ≥0}
-    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω) :
-    (((2 : ℝ)⁻¹ • ContinuousLinearMap.id ℝ (BoundaryC1Holder α Ω) +
-        doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ).IsFredholm ∧
-      ((2 : ℝ)⁻¹ • ContinuousLinearMap.id ℝ (BoundaryC1Holder α Ω) +
-        doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ).index = 0) ∧
-    ((-(2 : ℝ)⁻¹ • ContinuousLinearMap.id ℝ (BoundaryC1Holder α Ω) +
-        doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ).IsFredholm ∧
-      (-(2 : ℝ)⁻¹ • ContinuousLinearMap.id ℝ (BoundaryC1Holder α Ω) +
-        doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ).index = 0) :=
-  ⟨⟨isFredholm_halfId_add_doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ,
-      index_halfId_add_doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ⟩,
-    ⟨isFredholm_negHalfId_add_doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ,
-      index_negHalfId_add_doubleLayerBoundaryCLM hn hα₀ hα₁ hΩ⟩⟩
-
-/-- **Theorem 3.7(ii)** (`\label{frediso}` of `arXiv:2211.12533v1`): for `τ ∈ (-1, 1)`,
-`1/2 I + τ W^*_{∂Ω}` is a continuous linear automorphism of `C^{0,α}(∂Ω)`. -/
-def adjointDoubleLayerPerturbCLE {n : ℕ} {α : ℝ≥0}
-    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
-    (hΩ : TauCeti.PDE.IsBoundedCkHolderDomain 1 (α : ℝ) Ω) (hΩ_conn : IsPreconnected Ω)
-    (hΩ_ext_conn : IsPreconnected (closure Ω)ᶜ) {τ : ℝ} (hτ : τ ∈ Set.Ioo (-1 : ℝ) 1) :
-    TauCeti.HolderSpace α (frontier Ω) ℝ ≃L[ℝ] TauCeti.HolderSpace α (frontier Ω) ℝ :=
-  adjointDoubleLayer_perturb_cle hn hα₀ hα₁ hΩ hΩ_conn hΩ_ext_conn (abs_lt.mpr hτ)
-
-/-- **Definition 9.1** (`\label{anal}` of `arXiv:2211.12533v1`): real analyticity on an open set
-`U ⊆ X` is equivalent to local convergence of Cauchy-bounded multilinear series. -/
-theorem realAnalytic_iff_multilinear_series {X Y : Type*}
-    [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
-    {f : X → Y} {U : Set X} :
-    AnalyticOnNhd ℝ f U ↔
-      ∀ x ∈ U, ∃ ρ > (0 : ℝ), ∃ M > (0 : ℝ),
-        ∃ a : (j : ℕ) → ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ X) Y,
-          (∀ j, ‖a j‖ ≤ M * ρ⁻¹ ^ j) ∧
-          ∀ y ∈ Metric.ball x ρ, HasSum (fun j ↦ a j (fun _ ↦ y - x)) (f y) :=
-  AnalyticOnNhd.iff_exists_multilinear_series_bound
-
-/-- **Definition 9.2** (`\label{Pettisint}` of `arXiv:2211.12533v1`): interval Pettis integral
-characterization via continuous linear functionals `L ∈ X'`. -/
-theorem hasIntervalPettisIntegral_iff_dual {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    {F : ℝ → X} {a b : ℝ} {x : X} :
-    MeasureTheory.HasIntervalPettisIntegral F a b x ↔
-      ∀ L : StrongDual ℝ X,
-        IntegrableOn (fun τ ↦ L (F τ)) (Set.Ioo a b) volume ∧ L x = ∫ τ in Set.Ioo a b, L (F τ) :=
-  MeasureTheory.hasIntervalPettisIntegral_iff
-
-/-- **Theorem 9.3** (`\label{Sf(w)A(tw)}` of `arXiv:2211.12533v1`): for a Banach-space map `A`
-real analytic on a star-shaped open set `U` and `f ∈ L¹(0, 1)`, the Pettis integral
-`∫_0^1 f(τ) A(τ w) dτ` exists for every `w ∈ U` and defines a real-analytic map on `U`. -/
-theorem pettisIntegral_starShaped_analytic {X Y : Type*}
-    [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
-    [CompleteSpace Y] {U : Set X} {A : X → Y} {f : ℝ → ℝ}
-    (hU_star : StarConvex ℝ 0 U) (hA : AnalyticOnNhd ℝ A U)
-    (hf : IntegrableOn f (Set.Ioo 0 1) volume) :
-    (∀ w ∈ U, MeasureTheory.IsIntervalPettisIntegrable (fun τ ↦ f τ • A (τ • w)) 0 1) ∧
-      AnalyticOnNhd ℝ
-        (fun w ↦ MeasureTheory.intervalPettisIntegral (fun τ ↦ f τ • A (τ • w)) 0 1) U :=
-  ⟨fun _ hw ↦ (hA.integrableOn_smul_comp_line
-      (fun _ hz _ hτ ↦ hU_star.smul_mem hz hτ.1 hτ.2) hf hw).isIntervalPettisIntegrable,
-    hA.intervalPettisIntegral_smul_of_starConvex hU_star hf⟩
-
-end ClassicalPotentialAndAppendix
 
 end Papers.arxiv_2211_12533
 

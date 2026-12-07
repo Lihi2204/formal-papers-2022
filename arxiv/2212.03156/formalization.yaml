@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2212.03156"
     source_category: "arxiv"
     arxiv: "2212.03156"
+    arxiv_version: "v1"
     submitted_date: "2022-12-06"
     doi: "10.1186/s13663-023-00755-w"
     venue: "Fixed Point Theory and Algorithms for Sciences and Engineering (2023) 2023:15, 1--45"

@@ -1,5 +1,7 @@
 # Generalized Weighted Composition Operators on Weighted Hardy Spaces (`arXiv:2204.10489v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Lian Hu, Songxiao Li, and Rong Yang, *"Generalized weighted composition operators on weighted Hardy spaces"* (`arXiv:2204.10489v1`, 2022-04-22), verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems.
 
 **Important note on refuted claim:** Theorem 1's converse necessity claim (`main.tex:174`, proof lines `268–296`, claiming $D_{m,\psi,\varphi}$ with symbols given by Eq. (1)–Eq. (2) is $J_w$-symmetric only if $a_0 = 0$ or $a_1 = 0$) is **false** and formally refuted in `Papers.arxiv_2204_10489.not_theorem1_converse_only_if` (witnessed by `Papers.arxiv_2204_10489.theorem1_converse_counterexample`). Lemma 1, Theorem 1's forward symbol characterization, Theorem 1's sufficiency Cases 1–3 ($a_0 = 0 \lor a_1 = 0$), and all downstream results (Theorems 2, 3, 4, and 5) depend only on the sound forward direction and are all formally proved.
@@ -13,12 +15,6 @@ This directory contains a Lean 4 formalization of Lian Hu, Songxiao Li, and Rong
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 1 converse necessity** (`main.tex:174`, proof `main.tex:268–296`, `arXiv:2204.10489v1`) — refuted by `Papers.arxiv_2204_10489.not_theorem1_converse_only_if` and witnessed by `Papers.arxiv_2204_10489.theorem1_converse_counterexample` (standard Lean axioms only; see [Formalization Notes](#formalization-notes)). Specifically, the claim that analytic symbols $\varphi, \psi$ satisfying Eq. (1)–Eq. (2) yield a $J_w$-symmetric operator $D_{m,\psi,\varphi}$ *only if* $a_0 = 0 \lor a_1 = 0$ fails on $H^2(1)$ ($w = 1$) for every $m \in \mathbb{N}$ at $a_0 = 1/4$, $a_1 = 1/16$, $a_2 = 1$, $\varphi(z) = (4 - z)^{-1}$, and $\psi(z) = (4^{m+1}/m!) z^m (4 - z)^{-(m+1)}$.
-
-All downstream results (Theorems 2, 3, 4, and 5 in `main.tex`) depend only on the sound forward direction of Theorem 1 (`Papers.arxiv_2204_10489.theorem1_forward`) and are formally proved in full, alongside Theorem 1's sound Cases 1–3 sufficiency (`Papers.arxiv_2204_10489.theorem1_converse_of_eq_zero`).
 
 ## Scope and Canonical Carriers
 

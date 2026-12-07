@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Core Definitions and Structural Identities for Semi-Discrete Wigner Theory
 
 This module formalizes the foundational definitions and Section I–II.A properties of
-*Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213
+*Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213
 (2022)) on canonical `Mathlib` and `PaperLib.Analysis.Fourier.BoxFourier` carriers under
 standard Lean axioms.
 
@@ -40,14 +40,14 @@ standard Lean axioms.
   two-dimensional continuous phase-space and integer frequency carriers.
 * `Papers.arxiv_2208_09208.weylWigner1D`, `Papers.arxiv_2208_09208.weylPotential1D`,
   `Papers.arxiv_2208_09208.wilsonLinePhase`, `Papers.arxiv_2208_09208.continuousWigner`:
-  electrostatic Weyl transforms (`\eqref{WT}`, `\eqref{WP}`) and continuous Weyl--Stratonovich
-  transform (`\eqref{WWS}`).
+  electrostatic Weyl transforms (Eq. (1), Eq. (2)) and continuous Weyl--Stratonovich
+  transform (Eq. (3)).
 * `Papers.arxiv_2208_09208.comToCoords`, `Papers.arxiv_2208_09208.coordsToCom`,
   `Papers.arxiv_2208_09208.com_bounds_of_domain_bounds`,
   `Papers.arxiv_2208_09208.discreteWaveStep`, `Papers.arxiv_2208_09208.discreteMomentumStep`,
   `Papers.arxiv_2208_09208.discreteMomentum`, `Papers.arxiv_2208_09208.discreteWigner`:
-  center-of-mass domain bounds (`\eqref{bounds}`), discrete momentum quantization
-  (`\eqref{complete}`), and the discrete-momentum Wigner function (`\eqref{WWSdis}`).
+  center-of-mass domain bounds (Eq. (4)), discrete momentum quantization
+  (Eq. (6)), and the discrete-momentum Wigner function (Eq. (7)).
 * `Papers.arxiv_2208_09208.discreteWigner_gauge_invariant`,
   `Papers.arxiv_2208_09208.im_discreteWigner_eq_zero_of_hermitian`,
   `Papers.arxiv_2208_09208.norm_discreteWigner_le`,
@@ -63,22 +63,22 @@ standard Lean axioms.
   `Papers.arxiv_2208_09208.linearMagneticScalar`,
   `Papers.arxiv_2208_09208.linearElectricField2D`,
   `Papers.arxiv_2208_09208.linearLorentzForce2D`: electromagnetic evolution kernels
-  (`\eqref{HF}`, `\eqref{IF}`, `\eqref{DF}`, `\eqref{calP}`) and 2D linear electromagnetic fields.
+  (Eq. (10), Eq. (11), Eq. (16), Eq. (13)) and 2D linear electromagnetic fields.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
-* Section I, `\eqref{WT}`, `\eqref{WP}`, `\eqref{WWS}`:
+In `main.tex` (`arXiv:2208.09208v3`):
+* Section I, Eq. (1), Eq. (2), Eq. (3):
   `weylWigner1D`, `weylPotential1D`, `wilsonLinePhase`, `continuousWigner`,
   `continuousWigner_gauge_invariant`.
-* Section II.A, `\eqref{bounds}`, `\eqref{FT}`, `\eqref{complete}`,
-  `\eqref{WWSdis}`: `comToCoords`, `coordsToCom`, `com_bounds_of_domain_bounds`,
+* Section II.A, Eq. (4), Eq. (5), Eq. (6),
+  Eq. (7): `comToCoords`, `coordsToCom`, `com_bounds_of_domain_bounds`,
   `discreteWaveStep`, `discreteMomentumStep`, `discreteMomentum`, `discreteWigner`,
   `discreteWigner_eq_boxFourierCoeff`, `discreteWigner_gauge_invariant`,
   `im_discreteWigner_eq_zero_of_hermitian`, `norm_discreteWigner_le`,
   `hasSum_discreteWigner_diagonal`, `boxVolume_mul_discreteWigner_eq_of_support_subset`,
   `exists_nontrivial_discreteWigner_witness`.
-* Section II.B (`\eqref{HF}`, `\eqref{IF}`, `\eqref{DF}`, `\eqref{calP}`) and Section III:
+* Section II.B (Eq. (10), Eq. (11), Eq. (16), Eq. (13)) and Section III:
   `kernelHF`, `kernelIF`, `kernelDF`, `unsignedKernelDF`,
   `discreteWignerPotential`, `linearMagneticScalar`, `linearMagneticField3D`,
   `linearElectricField2D`, `linearLorentzForce2D`, `discreteMomentumStep2D`,
@@ -87,8 +87,8 @@ In `main.tex` (`arXiv:2208.09208v1`):
 ## Formalization Notes
 
 None for the definitions in this module; see `README.md#formalization-notes` for sign and
-index discrepancies in downstream equations (`\eqref{taulin}` and `\eqref{tauend}`,
-`\eqref{eqdiscrete}` and Appendix C, `\eqref{IbyParts}`, and Section III.C.1 step (iv)).
+index discrepancies in downstream equations (Eq. (20) and Eq. (A1),
+Eq. (23) and Appendix C, Eq. (D2), and Section III.C.1 step (iv)).
 -/
 
 public noncomputable section
@@ -112,7 +112,7 @@ abbrev Mode2 := Fin 2 → ℤ
 
 section SectionOne
 
-/-- One-dimensional continuous Weyl transform `\eqref{WT}` of a density matrix `ρ`. -/
+/-- One-dimensional continuous Weyl transform Eq. (1) of a density matrix `ρ`. -/
 def weylWigner1D (C ℏ : ℝ) (ρ : ℝ → ℝ → ℂ) (p x : ℝ) : ℂ :=
   (C : ℂ) * ∫ s : ℝ, ρ (x + s / 2) (x - s / 2) *
     Complex.exp (-Complex.I * ((s * p / ℏ : ℝ) : ℂ))
@@ -123,7 +123,7 @@ theorem weylWigner1D_def (C ℏ : ℝ) (ρ : ℝ → ℝ → ℂ) (p x : ℝ) :
         Complex.exp (-Complex.I * ((s * p / ℏ : ℝ) : ℂ)) := by
   rw [weylWigner1D]
 
-/-- One-dimensional continuous Wigner potential `\eqref{WP}` for potential energy `V = e φ`. -/
+/-- One-dimensional continuous Wigner potential Eq. (2) for potential energy `V = e φ`. -/
 def weylPotential1D (C ℏ : ℝ) (V : ℝ → ℝ) (p x : ℝ) : ℂ :=
   ((C : ℂ) / (Complex.I * (ℏ : ℂ))) * ∫ s : ℝ,
     ((V (x - s / 2) - V (x + s / 2) : ℝ) : ℂ) *
@@ -137,8 +137,8 @@ theorem weylPotential1D_def (C ℏ : ℝ) (V : ℝ → ℝ) (p x : ℝ) :
   rw [weylPotential1D]
 
 /-- Straight-line Wilson-line phase factor
-`exp (-i e / (2 ℏ) s · ∫_{-1}^1 A(x + s τ / 2) dτ)` appearing in `\eqref{WWS}` and
-`\eqref{WWSdis}`. -/
+`exp (-i e / (2 ℏ) s · ∫_{-1}^1 A(x + s τ / 2) dτ)` appearing in Eq. (3) and
+Eq. (7). -/
 def wilsonLinePhase (ℏ e : ℝ) (A : Vec3 → Vec3) (x s : Vec3) : ℂ :=
   Complex.exp (-Complex.I *
     ((e / (2 * ℏ) * ∑ i : Fin 3, s i * ∫ τ in (-1 : ℝ)..1,
@@ -169,7 +169,7 @@ theorem wilsonLinePhase_def (ℏ e : ℝ) (A : Vec3 → Vec3) (x s : Vec3) :
     wilsonLinePhase ℏ e A x 0 = 1 := by
   simp [wilsonLinePhase_def]
 
-/-- Continuous 3D Weyl--Stratonovich transform `\eqref{WWS}` in kinetic momentum `P` and
+/-- Continuous 3D Weyl--Stratonovich transform Eq. (3) in kinetic momentum `P` and
 center-of-mass position `x`. -/
 def continuousWigner (ℏ e : ℝ) (A : Vec3 → Vec3) (ρ : Vec3 → Vec3 → ℂ) (P x : Vec3) : ℂ :=
   (((2 * Real.pi * ℏ) ^ 3 : ℝ) : ℂ)⁻¹ * ∫ s : Vec3,
@@ -206,7 +206,7 @@ def coordsToCom (r₁ r₂ : Vec3) : Vec3 × Vec3 :=
     coordsToCom (comToCoords x s).1 (comToCoords x s).2 = (x, s) := by
   ext i <;> simp only [comToCoords, coordsToCom] <;> ring
 
-/-- Domain bounds `\eqref{bounds}`: if `0 < r₁, r₂ < L / 2` componentwise, then the
+/-- Domain bounds Eq. (4): if `0 < r₁, r₂ < L / 2` componentwise, then the
 center-of-mass coordinates satisfy `0 < x < L / 2` and `-L / 2 < s < L / 2`. -/
 theorem com_bounds_of_domain_bounds {L r₁ r₂ : Vec3}
     (hr₁ : ∀ i, 0 < r₁ i ∧ r₁ i < L i / 2) (hr₂ : ∀ i, 0 < r₂ i ∧ r₂ i < L i / 2) (i : Fin 3) :
@@ -217,13 +217,13 @@ theorem com_bounds_of_domain_bounds {L r₁ r₂ : Vec3}
   dsimp only [coordsToCom]
   exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
-/-- Discrete wavevector step `Δ k_i = 2π / L_i` (`\eqref{complete}`). -/
+/-- Discrete wavevector step `Δ k_i = 2π / L_i` (Eq. (6)). -/
 def discreteWaveStep (L : Vec3) (i : Fin 3) : ℝ := 2 * Real.pi / L i
 
 theorem discreteWaveStep_def (L : Vec3) (i : Fin 3) :
     discreteWaveStep L i = 2 * Real.pi / L i := by rw [discreteWaveStep]
 
-/-- Discrete momentum step `Δ p_i = 2π ℏ / L_i` (`\eqref{complete}`). -/
+/-- Discrete momentum step `Δ p_i = 2π ℏ / L_i` (Eq. (6)). -/
 def discreteMomentumStep (ℏ : ℝ) (L : Vec3) (i : Fin 3) : ℝ := 2 * Real.pi * ℏ / L i
 
 theorem discreteMomentumStep_def (ℏ : ℝ) (L : Vec3) (i : Fin 3) :
@@ -235,7 +235,7 @@ theorem discreteMomentumStep_eq_hbar_mul_waveStep (ℏ : ℝ) (L : Vec3) (i : Fi
   rw [discreteMomentumStep_def, discreteWaveStep_def]; ring
 
 /-- Discrete kinetic momentum vector `P_m = (m_x Δ p_x, m_y Δ p_y, m_z Δ p_z)`
-(`\eqref{WWSdis}`). -/
+(Eq. (7)). -/
 def discreteMomentum (ℏ : ℝ) (L : Vec3) (m : Mode3) (i : Fin 3) : ℝ :=
   (m i : ℝ) * discreteMomentumStep ℏ L i
 
@@ -280,7 +280,7 @@ end CenterOfMassAndLattice
 
 section DiscreteWigner
 
-/-- Discrete-momentum gauge-invariant Wigner function `\eqref{WWSdis}` on the coherence box
+/-- Discrete-momentum gauge-invariant Wigner function Eq. (7) on the coherence box
 `(-L/2, L/2)`. -/
 def discreteWigner (ℏ e : ℝ) (L : Vec3) (A : Vec3 → Vec3) (ρ : Vec3 → Vec3 → ℂ)
     (m : Mode3) (x : Vec3) : ℂ :=
@@ -422,7 +422,7 @@ theorem wilsonLinePhase_mul_rho_gauge_invariant {ℏ : ℝ} (hℏ : ℏ ≠ 0) (
     _ = -Complex.I * ((e / (2 * ℏ) *
           ∑ i : Fin 3, s i * ∫ τ in (-1 : ℝ)..1, A (γ τ) i : ℝ) : ℂ) := by push_cast; ring
 
-/-- Electromagnetic gauge invariance of the discrete-momentum Wigner function `\eqref{WWSdis}`. -/
+/-- Electromagnetic gauge invariance of the discrete-momentum Wigner function Eq. (7). -/
 theorem discreteWigner_gauge_invariant {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ) (L : Vec3)
     {χ : Vec3 → ℝ} (hχ : ContDiff ℝ 1 χ) {A : Vec3 → Vec3}
     (hA : ∀ i, Continuous fun y ↦ A y i) (ρ : Vec3 → Vec3 → ℂ) (m : Mode3) (x : Vec3) :
@@ -435,7 +435,7 @@ theorem discreteWigner_gauge_invariant {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ) 
   rw [mul_assoc, wilsonLinePhase_mul_rho_gauge_invariant hℏ e hχ hA ρ x s, ← mul_assoc]
 
 /-- Electromagnetic gauge invariance of the continuous Weyl--Stratonovich Wigner function
-`\eqref{WWS}`. -/
+Eq. (3). -/
 theorem continuousWigner_gauge_invariant {ℏ : ℝ} (hℏ : ℏ ≠ 0) (e : ℝ)
     {χ : Vec3 → ℝ} (hχ : ContDiff ℝ 1 χ) {A : Vec3 → Vec3}
     (hA : ∀ i, Continuous fun y ↦ A y i) (ρ : Vec3 → Vec3 → ℂ) (P x : Vec3) :

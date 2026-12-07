@@ -1,5 +1,7 @@
 # Differentiation Identities for Hypergeometric Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Hayato Motohashi
 - **Publication**: *Expositiones Mathematicae* 40 (2022) 894–909 (`doi:10.1016/j.exmath.2022.07.005`)
 - **e-Print**: `arXiv:2212.04271v1` (staged author manuscript: `draft_arXiv.tex`, compiled through `\end{document}`)

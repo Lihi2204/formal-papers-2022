@@ -17,17 +17,17 @@ import Mathlib.Analysis.Calculus.Taylor
 
 Formalizes Section 2 Remark (I) and Section 3 of `arXiv:2205.05864v1` under standard Lean axioms:
 
-* Pure-diffusion local truncation error bounds for `\eqref{2Deqn5}` (`pureDiffLocalTruncErr2D`)
+* Pure-diffusion local truncation error bounds for Eq. (2.6) (`pureDiffLocalTruncErr2D`)
   and global second-order `O(τ + h_x^2 + h_y^2)` local truncation error bounds for the classical
-  explicit Euler schemes `\eqref{2Deqn6}` and `\eqref{2Deqn8}` (`classicalLocalTruncErr2D`,
+  explicit Euler schemes Eqs. (2.7) and (2.9) (`classicalLocalTruncErr2D`,
   `constConvClassicalLocalTruncErr2D`).
-* Section 3 CFL stability conditions (`CFL2DConstConv` for `\eqref{CFL_cond}`, `CFL2DPureDiff`
-  for `\eqref{CFL_cond1}`, and `ClassicalCFL2D`) and strict region improvement over
+* Section 3 CFL stability conditions (`CFL2DConstConv` for Eq. (3.2), `CFL2DPureDiff`
+  for Eq. (3.2a), and `ClassicalCFL2D`) and strict region improvement over
   `r_x + r_y ≤ 1/2`.
-* Nine-point stencil decomposition `\eqref{2Deqn7bb}` (`stencilWeights9`, `constConv_stencil9_eq`,
+* Nine-point stencil decomposition Eq. (3.3) (`stencilWeights9`, `constConv_stencil9_eq`,
   `stencilWeights9_sum`, `stencilWeights9_nonneg`) and `erratum3_counterexample` documenting the
   reciprocal-`r_x^2`/`r_y^2` typo in lines 349–351.
-* Discrete maximum-norm a priori estimate (`thm1_apriori_estimate_2D_constConv`, ),
+* Discrete maximum-norm a priori estimate (`thm1_apriori_estimate_2D_constConv`),
   optimal convergence rate `thm2_convergence_2D_constConv` with uniform constant
   `c₁`, and pure-diffusion specializations (`apriori_estimate_2D_pureDiff`,
   `convergence_2D_pureDiff`).
@@ -39,7 +39,7 @@ Formalizes Section 2 Remark (I) and Section 3 of `arXiv:2205.05864v1` under stan
 
 ## Formalization notes
 
-See `Papers/arxiv_2205_05864/README.md` (`## Formalization Notes`, Note 3, lines 349--351).
+See `README.md` (`## Formalization Notes`, Note 3 at lines 349--351 and source smoothness).
 -/
 
 public section
@@ -50,7 +50,7 @@ open Set
 
 /-! ### 1. Pure-Diffusion and Classical Explicit Euler Local Truncation Errors -/
 
-/-- Local truncation error of the pure-diffusion corrected scheme `\eqref{2Deqn5a}`. -/
+/-- Local truncation error of the pure-diffusion corrected scheme Eq. (2.6a). -/
 noncomputable def pureDiffLocalTruncErr2D (L₁ R₁ L₂ R₂ T a b : ℝ)
     (f u : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
   δtFwd (tauStep T n) (sampleGrid2D L₁ R₁ L₂ R₂ T m₁ m₂ n u) k ij -
@@ -77,7 +77,7 @@ theorem pureDiffLocalTruncErr2D_eq_const_zero (L₁ R₁ L₂ R₂ T a b : ℝ)
   dsimp only
   ring
 
-/-- Fourth-order local truncation error for the pure-diffusion scheme `\eqref{2Deqn5}` when
+/-- Fourth-order local truncation error for the pure-diffusion scheme Eq. (2.6) when
 $r_x = r_y = 1/6$. -/
 theorem pureDiffLocalTruncErr2D_order4 {L₁ R₁ L₂ R₂ T a b : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -94,7 +94,7 @@ theorem pureDiffLocalTruncErr2D_order4 {L₁ R₁ L₂ R₂ T a b : ℝ}
     rw [pureDiffLocalTruncErr2D_eq_const_zero]
     exact h m₁ m₂ n hm₁ hm₂ hn hrx hry k hk ij hij⟩
 
-/-- Second-order local truncation error for the pure-diffusion scheme `\eqref{2Deqn5}` when
+/-- Second-order local truncation error for the pure-diffusion scheme Eq. (2.6) when
 $r_x, r_y \le R_{\max}$. -/
 theorem pureDiffLocalTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b Rmax : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -113,7 +113,7 @@ theorem pureDiffLocalTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b Rmax : ℝ}
     exact h m₁ m₂ n hm₁ hm₂ hn hrx hry k hk ij hij⟩
 
 /-- Local truncation error of the classical pure-diffusion explicit Euler scheme
-`\eqref{2Deqn6a}`. -/
+Eq. (2.7a). -/
 noncomputable def classicalLocalTruncErr2D (L₁ R₁ L₂ R₂ T a b : ℝ)
     (f u : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
   δtFwd (tauStep T n) (sampleGrid2D L₁ R₁ L₂ R₂ T m₁ m₂ n u) k ij -
@@ -127,7 +127,7 @@ theorem classicalLocalTruncErr2D_def (L₁ R₁ L₂ R₂ T a b : ℝ)
         classicalEuler2D L₁ R₁ L₂ R₂ T a b f m₁ m₂ n k
           (sampleGrid2D L₁ R₁ L₂ R₂ T m₁ m₂ n u k) ij := by rfl
 
-/-- Local truncation error of the classical constant-convection Euler scheme `\eqref{2Deqn8a}`. -/
+/-- Local truncation error of the classical constant-convection Euler scheme Eq. (2.9a). -/
 noncomputable def constConvClassicalLocalTruncErr2D (L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ)
     (f u : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
   δtFwd (tauStep T n) (sampleGrid2D L₁ R₁ L₂ R₂ T m₁ m₂ n u) k ij -
@@ -152,7 +152,7 @@ private lemma abs_mul_le_of' {x y a b : ℝ} (hx : |x| ≤ a) (hy : |y| ≤ b) :
   rw [abs_mul]; exact mul_le_mul hx hy (abs_nonneg y) ((abs_nonneg x).trans hx)
 
 /-- Global first-order in time, second-order in space local truncation error
-$O(\tau + h_x^2 + h_y^2)$ for the classical explicit Euler scheme `\eqref{2Deqn8}`. -/
+$O(\tau + h_x^2 + h_y^2)$ for the classical explicit Euler scheme Eq. (2.9). -/
 theorem constConvClassicalLocalTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (hu : MemSmooth2D L₁ R₁ L₂ R₂ T 4 4 2 u)
@@ -301,7 +301,7 @@ theorem constConvClassicalLocalTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b c₀
 
 /-- Global first-order in time, second-order in space local truncation error
 $O(\tau + h_x^2 + h_y^2)$ for the classical pure-diffusion explicit Euler scheme
-`\eqref{2Deqn6}`. -/
+Eq. (2.7). -/
 theorem classicalLocalTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
     (hu : MemSmooth2D L₁ R₁ L₂ R₂ T 4 4 2 u)
@@ -324,8 +324,8 @@ theorem classicalLocalTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b : ℝ}
 
 /-! ### 2. Section 3 CFL Conditions and Stability Region Comparison -/
 
-/-- CFL stability condition `\eqref{CFL_cond}` for the constant-convection scheme
-`\eqref{2Deqn7}`. -/
+/-- CFL stability condition Eq. (3.2) for the constant-convection scheme
+Eq. (2.8). -/
 noncomputable def CFL2DConstConv (hx hy τ a b c₀ d₀ : ℝ) : Prop :=
   let rx := stepRatio a τ hx
   let ry := stepRatio b τ hy
@@ -340,8 +340,8 @@ theorem cfl2DConstConv_def (hx hy τ a b c₀ d₀ : ℝ) :
        max rx ry ≤ 1 / 2 ∧ |c₀| * hx ≤ a * min 2 (S / rx) ∧
          |d₀| * hy ≤ b * min 2 (S / ry)) := by rfl
 
-/-- CFL stability condition `\eqref{CFL_cond1}` for the pure-diffusion corrected scheme
-`\eqref{2Deqn5}`. -/
+/-- CFL stability condition Eq. (3.2a) for the pure-diffusion corrected scheme
+Eq. (2.6). -/
 def CFL2DPureDiff (rx ry : ℝ) : Prop :=
   max rx ry ≤ 1 / 2
 
@@ -353,7 +353,7 @@ theorem cfl2DPureDiff_iff {rx ry : ℝ} :
     CFL2DPureDiff rx ry ↔ max rx ry ≤ 1 / 2 := by rfl
 
 /-- Classical explicit Euler 2D CFL stability condition $r_x + r_y \le 1/2$ for
-`\eqref{2Deqn6}`. -/
+Eq. (2.7). -/
 def ClassicalCFL2D (rx ry : ℝ) : Prop :=
   rx + ry ≤ 1 / 2
 
@@ -391,9 +391,9 @@ theorem cfl2DPureDiff_not_classical_witness :
     CFL2DPureDiff (1 / 2) (1 / 2) ∧ ¬ ClassicalCFL2D (1 / 2) (1 / 2) := by
   norm_num [CFL2DPureDiff, ClassicalCFL2D]
 
-/-! ### 3. Nine-Point Stencil Decomposition `\eqref{2Deqn7bb}` and Erratum 3 -/
+/-! ### 3. Nine-Point Stencil Decomposition Eq. (3.3) and Erratum 3 -/
 
-/-- Purely spatial interior discrete operator of `\eqref{2Deqn7a}` (without source `r_{ij}^k`). -/
+/-- Purely spatial interior discrete operator of Eq. (2.8a) (without source `r_{ij}^k`). -/
 noncomputable def constConvCorrectedOp2D (hx hy τ a b c₀ d₀ : ℝ) (w : ℤ × ℤ → ℝ)
     (ij : ℤ × ℤ) : ℝ :=
   (a + (τ / 2) * c₀ ^ 2) * δxSq hx w ij + (b + (τ / 2) * d₀ ^ 2) * δySq hy w ij +
@@ -430,7 +430,7 @@ theorem constConvCorrectedOp2D_sub (hx hy τ a b c₀ d₀ : ℝ) (u v : ℤ × 
   simp only [constConvCorrectedOp2D_def, δxSq_sub, δySq_sub, ΔxCentered_sub, ΔyCentered_sub]
   ring
 
-/-- Repaired nine-point stencil weights `S₁..S₉` and offsets for `\eqref{2Deqn7bb}`
+/-- Repaired nine-point stencil weights `S₁..S₉` and offsets for Eq. (3.3)
 (with `r_x^2`, `r_y^2` in the numerators of `S₁..S₄`). -/
 noncomputable def stencilWeights9 (hx hy τ a b c₀ d₀ : ℝ) : List (ℝ × (ℤ × ℤ)) :=
   let rx := stepRatio a τ hx
@@ -467,7 +467,7 @@ theorem stencilWeights9_def (hx hy τ a b c₀ d₀ : ℝ) :
       , ((1 - sx) * (1 + sy) * rx * ry, (-1, 1))
       , ((1 - sx) * (1 - sy) * rx * ry, (-1, -1)) ] := by rfl
 
-/-- Exact nine-point stencil identity `\eqref{2Deqn7bb}` for the explicit Euler update. -/
+/-- Exact nine-point stencil identity Eq. (3.3) for the explicit Euler update. -/
 theorem constConv_stencil9_eq {hx hy τ a b c₀ d₀ : ℝ}
     (ha : a ≠ 0) (hb : b ≠ 0) (hhx : hx ≠ 0) (hhy : hy ≠ 0)
     (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) :
@@ -586,9 +586,9 @@ private lemma stencilWeights9_offsets_bound (hx hy τ a b c₀ d₀ : ℝ) :
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
 /-- Counterexample witnessing Erratum 3 (reciprocal $r_x^2, r_y^2$ in `S₁..S₄` of
-`\eqref{2Deqn7bb}`): on valid positive CFL parameters $a = b = c_0 = d_0 = h_x = h_y = 1$,
+Eq. (3.3)): on valid positive CFL parameters $a = b = c_0 = d_0 = h_x = h_y = 1$,
 $\tau = 1/4$ (`r_x = r_y = 1/4 ≤ 1/2`), `CFL2DConstConv` holds, yet the verbatim `S₁..S₄` weights
-with $r_x^2, r_y^2$ in the denominator sum to $263/8 \neq 1$ and fail `\eqref{2Deqn7bb}` on the
+with $r_x^2, r_y^2$ in the denominator sum to $263/8 \neq 1$ and fail Eq. (3.3) on the
 constant grid function $w \equiv 1$, whereas `stencilWeights9` satisfies both identities. -/
 theorem erratum3_counterexample :
     let hx : ℝ := 1; let hy : ℝ := 1; let τ : ℝ := 1 / 4
@@ -662,7 +662,7 @@ theorem erratum3_counterexample :
   rw [hlhs, hrhs]
   norm_num
 
-/-! ### 4. Theorem 1 (A Priori Estimate) and Theorem 2 (Optimal Convergence) -/
+/-! ### 4. Theorem 3.1 (A Priori Estimate) and Theorem 3.2 (Optimal Convergence) -/
 
 private lemma abs_list_sum_weighted_le {l : List (ℝ × (ℤ × ℤ))} {w : ℤ × ℤ → ℝ}
     {ij : ℤ × ℤ} {B : ℝ} (hw : ∀ p ∈ l, 0 ≤ p.1) (hB : ∀ p ∈ l, |w (ij + p.2)| ≤ B) :
@@ -680,7 +680,7 @@ private lemma abs_list_sum_weighted_le {l : List (ℝ × (ℤ × ℤ))} {w : ℤ
       exact mul_le_mul_of_nonneg_left hpB hp0
     exact (abs_add_le _ _).trans (add_le_add hhead hps)
 
-/-- Raw discrete maximum-norm a priori estimate for `\eqref{2Deqn7}` under `CFL2DConstConv`. -/
+/-- Raw discrete maximum-norm a priori estimate for Eq. (2.8) under `CFL2DConstConv`. -/
 theorem apriori_estimate_2D_constConv_raw {m₁ m₂ n : ℕ} {hx hy τ a b c₀ d₀ : ℝ}
     {φ : ℤ × ℤ → ℝ} {p v : ℕ → ℤ × ℤ → ℝ}
     (ha : 0 < a) (hb : 0 < b) (hhx : 0 < hx) (hhy : 0 < hy) (hτ : 0 < τ)
@@ -746,8 +746,8 @@ theorem apriori_estimate_2D_constConv_raw {m₁ m₂ n : ℕ} {hx hy τ a b c₀
           τ * ∑ l ∈ Finset.range (k + 1), gridSupNorm2D m₁ m₂ (p l) := by
         rw [Finset.sum_range_succ]; ring
 
-/-- Theorem 1: Discrete maximum-norm a priori estimate for the
-constant-convection corrected scheme `\eqref{2Deqn7}` with homogeneous Dirichlet boundary data
+/-- Theorem 3.1: Discrete maximum-norm a priori estimate for the
+constant-convection corrected scheme Eq. (2.8) with homogeneous Dirichlet boundary data
 $\alpha \equiv 0$. -/
 theorem thm1_apriori_estimate_2D_constConv {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ}
     {f : (ℝ × ℝ) → ℝ → ℝ} {φ : (ℝ × ℝ) → ℝ} {m₁ m₂ n : ℕ} {u_num : ℕ → ℤ × ℤ → ℝ}
@@ -766,7 +766,7 @@ theorem thm1_apriori_estimate_2D_constConv {L₁ R₁ L₂ R₂ T a b c₀ d₀ 
   rw [hsol.1 k hk ij hij, constConvCorrectedScheme2D_eq_op_add_source]
 
 /-- Pure-diffusion specialization of the discrete maximum-norm a priori estimate for
-`\eqref{2Deqn5}` under `CFL2DPureDiff`. -/
+Eq. (2.6) under `CFL2DPureDiff`. -/
 theorem apriori_estimate_2D_pureDiff {L₁ R₁ L₂ R₂ T a b : ℝ}
     {f : (ℝ × ℝ) → ℝ → ℝ} {φ : (ℝ × ℝ) → ℝ} {m₁ m₂ n : ℕ} {u_num : ℕ → ℤ × ℤ → ℝ}
     (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T) (ha : 0 < a) (hb : 0 < b)
@@ -795,8 +795,8 @@ theorem apriori_estimate_2D_pureDiff {L₁ R₁ L₂ R₂ T a b : ℝ}
     dsimp only; ring
   simpa only [hsrc] using h
 
-/-- Theorem 2: Optimal global $L^\infty$ convergence of the constant-convection
-corrected explicit Euler scheme `\eqref{2Deqn7}` under `CFL2DConstConv`, with uniform constant
+/-- Theorem 3.2: Optimal global $L^\infty$ convergence of the constant-convection
+corrected explicit Euler scheme Eq. (2.8) under `CFL2DConstConv`, with uniform constant
 $c_1$ independent of $(m_1, m_2, n, k, u_{\mathrm{num}})$. -/
 theorem thm2_convergence_2D_constConv {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} {φ : (ℝ × ℝ) → ℝ} {α : (ℝ × ℝ) → ℝ → ℝ}
@@ -923,8 +923,8 @@ theorem thm2_convergence_2D_constConv {L₁ R₁ L₂ R₂ T a b c₀ d₀ : ℝ
           mul_le_mul_of_nonneg_right hτk (mul_nonneg (le_max_of_le_right hC2_0) (by positivity))
       _ = T * max C4 C2 * (τ ^ 2 + hx ^ 2 + hy ^ 2) := by ring
 
-/-- Pure-diffusion specialization of Theorem 2: optimal $L^\infty$ convergence of
-`\eqref{2Deqn5}` under `CFL2DPureDiff`. -/
+/-- Pure-diffusion specialization of Theorem 3.2: optimal $L^\infty$ convergence of
+Eq. (2.6) under `CFL2DPureDiff`. -/
 theorem convergence_2D_pureDiff {L₁ R₁ L₂ R₂ T a b : ℝ}
     {f u : (ℝ × ℝ) → ℝ → ℝ} {φ : (ℝ × ℝ) → ℝ} {α : (ℝ × ℝ) → ℝ → ℝ}
     (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T) (ha : 0 < a) (hb : 0 < b)

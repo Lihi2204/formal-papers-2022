@@ -11,7 +11,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2207_04555.GloballyDualApproach
 public import Papers.arxiv_2207_04555.LocallyDualApproach
 
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -25,8 +24,8 @@ Regularized least-squares local objectives
 objective `F(\mathbf{x}) = \frac{1}{2}\|\mathbf{C}\mathbf{x} - \mathbf{d}\|_2^2 +`
 `\frac{\theta}{2}\|\mathbf{x}\|_2^2` (`arXiv:2207.04555`, Section 7, lines 401–409), together with a
 concrete 3-node connected path-network instance with nonzero rank-deficient affine constraint
-matrix `B` jointly satisfying Assumptions 1 and 2 and all hypotheses of the primal, globally dual,
-and locally dual convergence theorems.
+matrix `B` jointly satisfying Assumptions 3.1 and 3.2 and all hypotheses of the primal, globally
+dual, and locally dual convergence theorems.
 
 ## Main declarations
 
@@ -40,15 +39,15 @@ and locally dual convergence theorems.
 
 ## Source correspondence
 
-* `main.tex` (, lines 400–410; joint
-  satisfiability of Assumptions 1–2 and Sections 4–6).
+* `main.tex` (Section 7, lines 400–410; joint satisfiability of Assumptions 3.1–3.2 and
+  Sections 4–6).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix SimpleGraph Set
 open scoped InnerProductSpace
@@ -77,11 +76,20 @@ noncomputable def quadLocalObj {q d : ℕ} (C : Matrix (Fin q) (Fin d) ℝ)
     (b : EuclideanSpace ℝ (Fin q)) (θ : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2 : ℝ) * ‖C.toEuclideanLin x - b‖ ^ 2 + (θ / 2) * ‖x‖ ^ 2
 
+theorem quadLocalObj_def {q d : ℕ} (C : Matrix (Fin q) (Fin d) ℝ)
+    (b : EuclideanSpace ℝ (Fin q)) (θ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+    quadLocalObj C b θ x = (1 / 2 : ℝ) * ‖C.toEuclideanLin x - b‖ ^ 2 + (θ / 2) * ‖x‖ ^ 2 := by
+  rfl
+
 /-- Gradient `\nabla f_i(x) = C_i^\top (C_i x - d_i) + \theta x`. -/
 noncomputable def quadLocalGrad {q d : ℕ} (C : Matrix (Fin q) (Fin d) ℝ)
     (b : EuclideanSpace ℝ (Fin q)) (θ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   Cᵀ.toEuclideanLin (C.toEuclideanLin x - b) + θ • x
+
+theorem quadLocalGrad_def {q d : ℕ} (C : Matrix (Fin q) (Fin d) ℝ)
+    (b : EuclideanSpace ℝ (Fin q)) (θ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+    quadLocalGrad C b θ x = Cᵀ.toEuclideanLin (C.toEuclideanLin x - b) + θ • x := by rfl
 
 /-- Lifted global objective `F(\mathbf{x}) = \sum_{i=1}^m f_i(x_i)` decomposes into the block
 least-squares residual plus `\frac{\theta}{2}\|\mathbf{x}\|_2^2` (`main.tex:407`). -/
@@ -228,7 +236,7 @@ end QuadraticObjectives
 section NetworkWitness
 
 /-- Undirected 3-node path communication graph `0 — 1 — 2` (`SimpleGraph (Fin 3)`). -/
-def pathGraphThree : SimpleGraph (Fin 3) where
+@[expose] def pathGraphThree : SimpleGraph (Fin 3) where
   Adj i j := (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1)
   symm := ⟨fun i j h ↦ by
     rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp⟩
@@ -254,7 +262,7 @@ theorem pathGraphThree_connected : pathGraphThree.Connected where
   nonempty := ⟨0⟩
 
 /-- Rank-1 constraint matrix `B = [[1, 0]] ∈ ℝ^{1 × 2}` (`B x = 0 ↔ x_0 = 0`). -/
-def witnessConstraintMatrix : Matrix (Fin 1) (Fin 2) ℝ :=
+@[expose] def witnessConstraintMatrix : Matrix (Fin 1) (Fin 2) ℝ :=
   Matrix.of fun (_ : Fin 1) (j : Fin 2) ↦ if j = 0 then (1 : ℝ) else 0
 
 private lemma witnessConstraintMatrix_ne_zero : witnessConstraintMatrix ≠ 0 := by
@@ -279,10 +287,17 @@ noncomputable def witnessTargets : Fin 3 → EuclideanSpace ℝ (Fin 2)
   | 1 => WithLp.toLp 2 ![3, 4]
   | 2 => WithLp.toLp 2 ![5, 6]
 
+theorem witnessTargets_def (i : Fin 3) :
+    witnessTargets i = match i with
+      | 0 => WithLp.toLp 2 ![1, 2]
+      | 1 => WithLp.toLp 2 ![3, 4]
+      | 2 => WithLp.toLp 2 ![5, 6] := by
+  fin_cases i <;> rfl
+
 /-- **Intended-domain joint non-vacuity witness**: on the 3-node connected path graph
 `pathGraphThree` with Laplacian mixing matrix `W`, rank-1 constraint matrix `B = [[1, 0]]`, and
 heterogeneous regularized least-squares local objectives `f_i(x) = \frac{1}{2}\|x - d_i\|^2 +`
-`\frac{1}{2}\|x\|^2`, Assumptions 1 and 2 hold simultaneously with `W ≠ 0`, `\ker W ≠ {0}`,
+`\frac{1}{2}\|x\|^2`, Assumptions 3.1 and 3.2 hold simultaneously with `W ≠ 0`, `\ker W ≠ {0}`,
 `B ≠ 0`, `\ker B ≠ {0}`, `nullDim B = 1`, and a unique active feasible optimum
 `x^* = \mathrm{col}((0, 2), (0, 2), (0, 2))` where `\nabla f_i(x^*) \ne 0`. -/
 theorem decentralized_affinely_constrained_joint_witness :

@@ -56,7 +56,7 @@ the decoupled small-$\Delta t$ feasibility witness are formalized in
 
 ## Source correspondence
 
-- Section 6 (`arXiv:2203.00996v1`, –, lines
+- Section 6 (`arXiv:2203.00996v1`, Eqs. (6.1)–(6.5), lines
   390–438): standard and modified fully discrete matrix CQ systems, propagation delay indices
   $m_{ij} = \lfloor r_{ij} / \Delta t \rfloor$, generating function $\widetilde{V}(\zeta)$, and
   least-squares marching-on-in-time (MOT) iteration.
@@ -77,7 +77,7 @@ has $(\widetilde{\omega}_{m_{ij}})_{ij} \neq 0$
 `modSystemWeight_unitSphereOriginMFSConfig_two_eq`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,6 +90,7 @@ open scoped ComplexOrder ContDiff Matrix Real
 
 /-- Matrix-valued standard CQ weight $\omega_n(\Delta t) \in \mathbb{C}^{M \times K}$, defined
 entrywise via `cqWeight`. -/
+@[expose]
 def systemCQWeight {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (n : ℕ) : Matrix (Fin M) (Fin K) ℂ :=
   Matrix.of fun i j ↦ cqWeight δ dt (fun s ↦ V s i j) n
@@ -112,6 +113,7 @@ theorem systemCQWeight_zero {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ)
 
 /-- Standard discrete matrix-vector CQ operator
 $(V(\partial_t^{\Delta t}) \varphi)_n = \sum_{\ell = 0}^n \omega_{n - \ell} \varphi_\ell$. -/
+@[expose]
 def systemCQConv {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (φ : ℕ → Fin K → ℂ) (n : ℕ) : Fin M → ℂ :=
   ∑ l ∈ Finset.range (n + 1), systemCQWeight V δ dt (n - l) *ᵥ φ l
@@ -132,6 +134,7 @@ theorem systemCQConv_apply_eq_sum_cqDiscreteSeq {M K : ℕ} (V : ℂ → Matrix 
   exact Finset.sum_comm
 
 /-- Standard fully discrete CQ system $V(\partial_t^{\Delta t}) \varphi(t_n) = g_n$ ($n \le N$). -/
+@[expose]
 def SolvesStandardCQSystem {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (N : ℕ) (g : ℕ → Fin M → ℂ) (φ : ℕ → Fin K → ℂ) : Prop :=
   ∀ n ≤ N, systemCQConv V δ dt φ n = g n
@@ -142,6 +145,7 @@ theorem solvesStandardCQSystem_def {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin 
     SolvesStandardCQSystem V δ dt N g φ ↔ ∀ n ≤ N, systemCQConv V δ dt φ n = g n := Iff.rfl
 
 /-- Step-$n$ marching-on-in-time right-hand side for the standard matrix CQ system. -/
+@[expose]
 def standardMOTRhs {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (g : ℕ → Fin M → ℂ) (φ : ℕ → Fin K → ℂ) (n : ℕ) : Fin M → ℂ :=
   g n - ∑ l ∈ Finset.range n, systemCQWeight V δ dt (n - l) *ᵥ φ l
@@ -153,6 +157,7 @@ theorem standardMOTRhs_def {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) 
       g n - ∑ l ∈ Finset.range n, systemCQWeight V δ dt (n - l) *ᵥ φ l := rfl
 
 /-- Stepwise Euclidean least-squares formulation of the standard matrix CQ system ($n \le N$). -/
+@[expose]
 def SolvesStandardCQLeastSquares {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (N : ℕ) (g : ℕ → Fin M → ℂ) (φ : ℕ → Fin K → ℂ) : Prop :=
   ∀ n ≤ N, (systemCQWeight V δ dt 0).IsLeastSquaresSol
@@ -173,6 +178,7 @@ theorem solvesStandardCQLeastSquares_of_exact {M K : ℕ} {V : ℂ → Matrix (F
 /-! ### Entrywise Propagation Delay Indices and Optimality Characterization -/
 
 /-- Discrete propagation delay step $m_{ij} = \lfloor r_{ij} / \Delta t \rfloor_+$. -/
+@[expose]
 def delayStep (dt r_ij : ℝ) : ℕ := ⌊r_ij / dt⌋₊
 
 /-- Definitional unfolding of `delayStep`. -/
@@ -183,6 +189,7 @@ theorem delayStep_def (dt r_ij : ℝ) : delayStep dt r_ij = ⌊r_ij / dt⌋₊ :
 theorem delayStep_zero_right (dt : ℝ) : delayStep dt 0 = 0 := by simp [delayStep_def]
 
 /-- Discrete propagation delay grid time $t_{m_{ij}} = m_{ij} \Delta t$. -/
+@[expose]
 def delayTime (dt r_ij : ℝ) : ℝ := (delayStep dt r_ij : ℝ) * dt
 
 /-- Definitional unfolding of `delayTime`. -/
@@ -211,6 +218,7 @@ theorem delayStep_pos_of_le {dt r_ij : ℝ} (hdt : 0 < dt) (hle : dt ≤ r_ij) :
 /-- Modified generating matrix $\widetilde{V}(\zeta) \in \mathbb{C}^{M \times K}$ with $(i, j)$
 entry $\zeta^{m_{ij}} e^{m_{ij} \delta(\zeta)} V(\delta(\zeta) / \Delta t)_{ij}$, where
 $m_{ij} = \lfloor r_{ij} / \Delta t \rfloor_+$. -/
+@[expose]
 def modSystemGenMatrix {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (ζ : ℂ) : Matrix (Fin M) (Fin K) ℂ :=
   Matrix.of fun i j ↦ modCQGenFun δ (fun s ↦ V s i j) dt (delayStep dt (r i j)) ζ
@@ -254,6 +262,7 @@ theorem modSystemGenMatrix_zero_dist {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fi
 
 /-- Modified matrix CQ weights $\widetilde{\omega}_n \in \mathbb{C}^{M \times K}$, defined entrywise
 as the $n$-th Taylor coefficient of `modSystemGenMatrix` at $\zeta = 0$ via `modCQWeight`. -/
+@[expose]
 def modSystemWeight {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (n : ℕ) : Matrix (Fin M) (Fin K) ℂ :=
   Matrix.of fun i j ↦ modCQWeight δ (fun s ↦ V s i j) dt (delayStep dt (r i j)) n
@@ -460,6 +469,7 @@ theorem modSystemWeight_zero_apply_eq_zero_of_pos {M K : ℕ} (V : ℂ → Matri
 /-- Modified discrete matrix-vector CQ operator
 $(V(\widetilde{\partial}_t^{\Delta t}) \widetilde{\varphi})_n =
 \sum_{\ell = 0}^n \widetilde{\omega}_{n - \ell} \widetilde{\varphi}_\ell$. -/
+@[expose]
 def modSystemConv {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (φ : ℕ → Fin K → ℂ) (n : ℕ) : Fin M → ℂ :=
   ∑ l ∈ Finset.range (n + 1), modSystemWeight V δ dt r (n - l) *ᵥ φ l
@@ -480,6 +490,7 @@ theorem modSystemConv_zero_dist {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) 
 /-- Modified fully discrete CQ system $V(\widetilde{\partial}_t^{\Delta t}) \widetilde{\varphi}(t_n)
 = g_n$ for $n = 0, \dots, N$ (instantiated on `galerkinMatrix2D`/`galerkinMatrix3D` with
 `panelDist` or on `mfsMatrix2D`/`mfsMatrix3D` with `mfsDist`). -/
+@[expose]
 def SolvesModifiedCQSystem {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (N : ℕ) (g : ℕ → Fin M → ℂ) (φ : ℕ → Fin K → ℂ) : Prop :=
   ∀ n ≤ N, modSystemConv V δ dt r φ n = g n
@@ -494,6 +505,7 @@ theorem solvesModifiedCQSystem_def {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin 
 /-- Discrete time-sampled Galerkin right-hand side sequence
 $g_n = \mathbf{g}(n \Delta t) \in \mathbb{C}^M$ obtained by sampling `galerkinRHS P g` at the
 temporal grid points $t_n = n \Delta t$. -/
+@[expose]
 def galerkinSystemRHS {d M : ℕ} {Γ : Set (EuclideanSpace ℝ (Fin d))}
     (P : BoundaryPanelPartition d M Γ) (dt : ℝ) (g : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
     (n : ℕ) (i : Fin M) : ℂ :=
@@ -525,6 +537,7 @@ theorem conj_galerkinSystemRHS {d M : ℕ} {Γ : Set (EuclideanSpace ℝ (Fin d)
 /-- Discrete time-sampled MFS collocation right-hand side sequence
 $g_n = \mathbf{g}(n \Delta t) \in \mathbb{C}^M$ obtained by sampling `mfsRHS cfg g` at
 $t_n = n \Delta t$. -/
+@[expose]
 def mfsSystemRHS {d M K : ℕ} (cfg : MFSConfig d M K) (dt : ℝ)
     (g : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (n : ℕ) (i : Fin M) : ℂ :=
   (mfsRHS cfg g ((n : ℝ) * dt) i : ℂ)
@@ -596,6 +609,7 @@ theorem solvesModifiedCQSystem_mfs3D_iff {M K : ℕ} (cfg : MFSConfig 3 M K) (δ
 
 /-- Step-$n$ marching-on-in-time right-hand side
 $g_n - \sum_{\ell = 0}^{n - 1} \widetilde{\omega}_{n - \ell} \widetilde{\varphi}_\ell$. -/
+@[expose]
 def modMOTRhs {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (g : ℕ → Fin M → ℂ) (φ : ℕ → Fin K → ℂ) (n : ℕ) :
     Fin M → ℂ :=
@@ -640,6 +654,7 @@ theorem solvesModifiedCQSystem_iff_mot {M K : ℕ} (V : ℂ → Matrix (Fin M) (
 
 /-- **Modified MOT Euclidean least-squares iteration** over $n = 0, \dots, N$ via
 `Matrix.IsLeastSquaresSol` (used in particular for overdetermined MFS with $M \ge K$). -/
+@[expose]
 def SolvesModifiedMOTLeastSquares {M K : ℕ} (V : ℂ → Matrix (Fin M) (Fin K) ℂ) (δ : ℂ → ℂ)
     (dt : ℝ) (r : Fin M → Fin K → ℝ) (N : ℕ) (g : ℕ → Fin M → ℂ) (φ : ℕ → Fin K → ℂ) : Prop :=
   ∀ n ≤ N, (modSystemWeight V δ dt r 0).IsLeastSquaresSol
@@ -872,6 +887,7 @@ theorem modSystemWeight_mfs3D_unit_dist_two_eq {M K : ℕ} (cfg : MFSConfig 3 M 
 
 /-- Concrete unit-sphere 3D MFS configuration (`colloc 0 = e_0`, `source 0 = 0`) realizing
 `mfsDist = 1` at $\Delta t = 1/2$. -/
+@[expose]
 def unitSphereOriginMFSConfig : MFSConfig 3 1 1 where
   colloc _ := EuclideanSpace.single 0 1
   source _ := 0

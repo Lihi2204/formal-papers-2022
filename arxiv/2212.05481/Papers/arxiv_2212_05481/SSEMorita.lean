@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Aguyar Brix, Pete Gautam, "On strong
-   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481,
+   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481v1,
    https://arxiv.org/abs/2212.05481, DOI: https://doi.org/10.2140/involve.2024.17.293. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,8 +19,7 @@ public import Papers.arxiv_2212_05481.TripleMorita
 /-!
 # Triple Morita Equivalence Under Strong Shift Equivalence
 
-Formalizes Theorem 3.3 (`\label{thm:morita-equivalence-sse}`, lines 258–333) of
-`main.tex` (`arXiv:2212.05481`):
+Formalizes Theorem 3.4 (lines 258–333) of `main.tex` (`arXiv:2212.05481v1`):
 
 If row-finite graphs $E_1$ and $E_2$ are elementary strong shift equivalent via $E_3$, then the
 vertex-subset projections $P_1 = \sum_{v \in E_1^0} r_v$ and $P_2 = \sum_{v \in E_2^0} r_v$ in
@@ -39,12 +38,12 @@ are Morita equivalent.
 - `sseHomLeft`, `sseHomLeft_injective`, `sseHomLeft_mem_multiplierCorner`, `sseLeftEquiv`,
   `coe_sseLeftEquiv_p`, `coe_sseLeftEquiv_s`, `sseLeftEquiv_diagonal`: canonical
   diagonal-preserving corner isomorphism $\pi_1 : C^*(E_1) \simeq_{\star} P_1 C^*(E_3) P_1$.
-- `morita_equivalence_sse`, `IsElementarySSEVia.areTripleMoritaEquivalent`: Theorem 3.3.
+- `morita_equivalence_sse`, `IsElementarySSEVia.areTripleMoritaEquivalent`: Theorem 3.4.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05481`):
-  - Theorem 3.3 (`\label{thm:morita-equivalence-sse}`, lines 258–333): `morita_equivalence_sse`,
+- `main.tex` (`arXiv:2212.05481v1`):
+  - Theorem 3.4 (lines 258–333): `morita_equivalence_sse`,
     `IsElementarySSEVia.areTripleMoritaEquivalent`.
 
 ## Formalization Notes
@@ -52,7 +51,7 @@ are Morita equivalent.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05481
 
@@ -977,7 +976,7 @@ theorem sseLeftEquiv_diagonal :
 
 end OneSidedCorner
 
-/-- **Theorem 3.3**: if row-finite directed graphs $E_1$
+/-- **Theorem 3.4**: if row-finite directed graphs $E_1$
 and $E_2$ are elementary strong shift equivalent via $E_3$, then the vertex-subset multiplier
 projections $P_1 = \sum_{v \in E_1^0} r_v$ and $P_2 = \sum_{v \in E_2^0} r_v$ in $M(C^*(E_3))$ are
 complementary full $*$-projections, $C^*(E_3)$ carries a continuous circle action $\alpha$, and
@@ -1078,7 +1077,7 @@ theorem morita_equivalence_sse {E₁ E₂ E₃ : DirectedGraph.{u}}
     rw [hval₂, hdiag₂, E₃.vertexProj_fst_image_diagonal_eq_compressCLM hE₃]
     simp only [hr₁]
 
-/-- Corollary of Theorem 3.3: elementary strong shift equivalent row-finite graphs have Morita
+/-- Corollary of Theorem 3.4: elementary strong shift equivalent row-finite graphs have Morita
 equivalent triples $(C^*(E_1), \gamma^{E_1}, \mathcal{D}(E_1))$ and
 $(C^*(E_2), \gamma^{E_2}, \mathcal{D}(E_2))$. -/
 theorem IsElementarySSEVia.areTripleMoritaEquivalent {E₁ E₂ E₃ : DirectedGraph.{u}}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Sébastien Bubeck, Sinho
    Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang, "Learning threshold neurons via the "edge of
-   stability"", arXiv:2212.07469 (v1), https://arxiv.org/abs/2212.07469v1. Original paper
+   stability"", arXiv:2212.07469 (v2), https://arxiv.org/abs/2212.07469v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -97,7 +97,7 @@ loss assumptions `(A1)`, `(A2)`, `(A2+)`, and `(A3)` with their elementary conse
 
 ## Formalization Notes
 
-Two statements in `arXiv:2212.07469v1` are slightly stronger than `(A1)` alone implies without an
+Two statements in `arXiv:2212.07469v2` are slightly stronger than `(A1)` alone implies without an
 additional global bound away from the origin (such as `LipschitzWith 1 (deriv ℓ)` or direct
 bounds on `deriv ℓ s / s`):
 1. `main_neurips.tex` (Lemma 5, part 2, converse direction): `(A1)` and

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gábor Péter Nagy, "Thin Sidon sets and the
-   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v1,
+   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v2,
    https://arxiv.org/abs/2212.05887. Copyright © 2022 Gábor Péter Nagy, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Papers.arxiv_2212_05887.CurveLemmas
 /-!
 # Completeness of Non-Divisible Conic Sidon Sets Over $\mathbb{F}_{2^m}$
 
-Formalizes Sections 6 and 7 (`sec:completeness`, `sec:proof`) of `arXiv:2212.05887v1`
+Formalizes Sections 6 and 7 (`sec:completeness`, `sec:proof`) of `arXiv:2212.05887v2`
 (`apn_sidon_dist5.tex`, lines 474–547): Proposition `pr:completeness`, Theorem 2 (`thm:conics`)
 establishing that for `4 ≤ m` ($q = 2^m \ge 16$), hyperbolas (`Even m`) and ellipses (`Odd m`)
 are complete Sidon sets in $\mathbb{F}_q^2$, whereas hyperbolas with nucleus (`Odd m`) and

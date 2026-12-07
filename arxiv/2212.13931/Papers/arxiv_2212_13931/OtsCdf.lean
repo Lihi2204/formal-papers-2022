@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import TauCeti.Probability.Distributions.Relations
 # Optimal Transmitter Selection CDF, SOP, and NZSR (`OTS-BKU` and `OTS-BKA`)
 
 This module formalizes Sections III-E and III-F (`\label{sub_sec_ots_bku}` and
-`\label{sub_sec_ots_bka}`) of `arXiv:2212.13931v1`: the single-link SNR ratio CDF, the maximum
+`\label{sub_sec_ots_bka}`) of `arXiv:2212.13931v3`: the single-link SNR ratio CDF, the maximum
 SNR ratio CDF across $N$ independent transmitters, and the end-to-end SNR ratio CDF, secrecy
 outage probability (SOP), and non-zero secrecy rate (NZSR) for `OTS-BKU` and `OTS-BKA`.
 All results use standard Lean axioms.

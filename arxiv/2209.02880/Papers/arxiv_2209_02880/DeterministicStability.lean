@@ -39,55 +39,54 @@ import Mathlib.Tactic.Ring
 # Equilibrium and Stability Analysis of the Deterministic SAIVRD Model (`arXiv:2209.02880`)
 
 Formalization of the reduced five-dimensional SAIVRD vector field, Jacobian matrix and
-characteristic polynomial factorization (`\label{char}`), basic reproduction number `R_0`
-(`\label{r0}`), full disease-free equilibrium local asymptotic stability trichotomy
-(`\label{thm3.1}`), and unique endemic equilibrium existence and local asymptotic stability
-(`\label{thm3.3}`) from Section 2 of Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen, and Jann-Long
-Chern, *"Data Forecasts of the Epidemic COVID-19 by Deterministic and Stochastic Time-Dependent
-Models"* (`arXiv:2209.02880v1`, CC BY 4.0), proved under standard Lean axioms.
+characteristic polynomial factorization (Eq. (2)), basic reproduction number `R_0` (Eq. (3)),
+full disease-free equilibrium local asymptotic stability trichotomy (Theorem 2.2), and unique
+endemic equilibrium existence and local asymptotic stability (Theorem 2.3) from Section 2 of
+Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen, and Jann-Long Chern, *"Data Forecasts of the Epidemic
+COVID-19 by Deterministic and Stochastic Time-Dependent Models"* (`arXiv:2209.02880v1`,
+CC BY 4.0), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02880».saivrdR0` — basic reproduction number
-  `R_0 = B \beta / (N_0 (v + \mu) (w + \mu))` (`\label{r0}`).
-- `Papers.«arxiv-2209.02880».saivrdReducedField`,
-  `Papers.«arxiv-2209.02880».saivrdReducedFieldVec`, &
-  `Papers.«arxiv-2209.02880».exists_globalForwardODESol_saivrdReducedFieldVec_nonneg` —
+- `Papers.arxiv_2209_02880.saivrdR0` — basic reproduction number
+  `R_0 = B \beta / (N_0 (v + \mu) (w + \mu))` (Eq. (3)).
+- `Papers.arxiv_2209_02880.saivrdReducedField`,
+  `Papers.arxiv_2209_02880.saivrdReducedFieldVec`, &
+  `Papers.arxiv_2209_02880.exists_globalForwardODESol_saivrdReducedFieldVec_nonneg` —
   five-dimensional reduced SAIVRD vector field on `\mathbb{R}^5` and `Fin 5 → ℝ`, and global
   forward trajectory existence.
-- `Papers.«arxiv-2209.02880».saivrdReducedJacobian`,
-  `Papers.«arxiv-2209.02880».hasFDerivAt_saivrdReducedFieldVec`, &
-  `Papers.«arxiv-2209.02880».contDiff_saivrdReducedFieldVec` — reduced `5 \times 5` Jacobian
+- `Papers.arxiv_2209_02880.saivrdReducedJacobian`,
+  `Papers.arxiv_2209_02880.hasFDerivAt_saivrdReducedFieldVec`, &
+  `Papers.arxiv_2209_02880.contDiff_saivrdReducedFieldVec` — reduced `5 \times 5` Jacobian
   matrix and `C^1` Fréchet differentiability.
-- `Papers.«arxiv-2209.02880».saivrdReducedJacobian_charpoly` — explicit factorization of the
-  characteristic polynomial (`\label{char}`).
-- `Papers.«arxiv-2209.02880».dfePoint`, `Papers.«arxiv-2209.02880».dfePointVec`,
-  `Papers.«arxiv-2209.02880».dfe_spectral_stability_iff`,
-  `Papers.«arxiv-2209.02880».dfe_isHurwitzStable_iff`,
-  `Papers.«arxiv-2209.02880».dfe_isLocallyAsymptoticallyStable_of_lt`,
-  `Papers.«arxiv-2209.02880».dfe_not_isLocallyAsymptoticallyStable_of_gt`,
-  `Papers.«arxiv-2209.02880».dfe_not_isLocallyAsymptoticallyStable_of_eq`, &
-  `Papers.«arxiv-2209.02880».dfe_isLocallyAsymptoticallyStable_iff` — complete DFE stability
-  equivalence (`\label{thm3.1}`).
-- `Papers.«arxiv-2209.02880».endemicPoint`, `Papers.«arxiv-2209.02880».endemicPointVec`,
-  `Papers.«arxiv-2209.02880».endemicEquilibrium_iff`,
-  `Papers.«arxiv-2209.02880».endemicEquilibriumVec_iff`,
-  `Papers.«arxiv-2209.02880».endemicEquilibrium_spectral_stability`,
-  `Papers.«arxiv-2209.02880».endemicEquilibrium_isHurwitzStable`, &
-  `Papers.«arxiv-2209.02880».endemicEquilibrium_isLocallyAsymptoticallyStable` — endemic
-  equilibrium existence, uniqueness, and local asymptotic stability for `R_0 > 1`
-  (`\label{thm3.3}`).
-- `Papers.«arxiv-2209.02880».erratum_charpoly_sign_counterexample` &
-  `Papers.«arxiv-2209.02880».erratum_endemic_I_star_counterexample` — counterexamples refuting
-  the sign typo in `\label{char}` and the `I^*` denominator typo in `\label{thm3.3}`.
-- `Papers.«arxiv-2209.02880».deterministicStability_witness` — strictly positive parameter
+- `Papers.arxiv_2209_02880.saivrdReducedJacobian_charpoly` — explicit factorization of the
+  characteristic polynomial (Eq. (2)).
+- `Papers.arxiv_2209_02880.dfePoint`, `Papers.arxiv_2209_02880.dfePointVec`,
+  `Papers.arxiv_2209_02880.dfe_spectral_stability_iff`,
+  `Papers.arxiv_2209_02880.dfe_isHurwitzStable_iff`,
+  `Papers.arxiv_2209_02880.dfe_isLocallyAsymptoticallyStable_of_lt`,
+  `Papers.arxiv_2209_02880.dfe_not_isLocallyAsymptoticallyStable_of_gt`,
+  `Papers.arxiv_2209_02880.dfe_not_isLocallyAsymptoticallyStable_of_eq`, &
+  `Papers.arxiv_2209_02880.dfe_isLocallyAsymptoticallyStable_iff` — complete DFE stability
+  equivalence (Theorem 2.2).
+- `Papers.arxiv_2209_02880.endemicPoint`, `Papers.arxiv_2209_02880.endemicPointVec`,
+  `Papers.arxiv_2209_02880.endemicEquilibrium_iff`,
+  `Papers.arxiv_2209_02880.endemicEquilibriumVec_iff`,
+  `Papers.arxiv_2209_02880.endemicEquilibrium_spectral_stability`,
+  `Papers.arxiv_2209_02880.endemicEquilibrium_isHurwitzStable`, &
+  `Papers.arxiv_2209_02880.endemicEquilibrium_isLocallyAsymptoticallyStable` — endemic
+  equilibrium existence, uniqueness, and local asymptotic stability for `R_0 > 1` (Theorem 2.3).
+- `Papers.arxiv_2209_02880.erratum_charpoly_sign_counterexample` &
+  `Papers.arxiv_2209_02880.erratum_endemic_I_star_counterexample` — counterexamples refuting
+  the sign typo in Eq. (2) and the `I^*` denominator typo in Theorem 2.3.
+- `Papers.arxiv_2209_02880.deterministicStability_witness` — strictly positive parameter
   non-vacuity witnesses for both `R_0 < 1` and `1 < R_0`.
 
 ## Source correspondence
 
-- Section 2 (`\label{secder}`, `main.tex:171-224`): reduced Jacobian and characteristic polynomial
-  (`\label{char}`), basic reproduction number (`\label{r0}`), DFE stability (`\label{thm3.1}`),
-  and endemic equilibrium (`\label{thm3.3}`).
+- Section 2 (`main.tex:171-224`): reduced Jacobian and characteristic polynomial (Eq. (2)),
+  basic reproduction number (Eq. (3)), DFE stability (Theorem 2.2), and endemic equilibrium
+  (Theorem 2.3).
 -/
 
 public section
@@ -98,7 +97,7 @@ open Polynomial
 open scoped Topology
 
 /-- The basic reproduction number `R_0 = B \beta / (N_0 (v + \mu) (w + \mu))` of the deterministic
-SAIVRD model (`\label{r0}`). -/
+SAIVRD model (Eq. (3)). -/
 noncomputable def saivrdR0 (B μ β v w N₀ : ℝ) : ℝ :=
   (B * β) / (N₀ * (v + μ) * (w + μ))
 
@@ -301,7 +300,7 @@ theorem contDiff_saivrdReducedFieldVec (B μ β v w ρ γ N₀ : ℝ) :
   · exact (contDiff_const.mul (pr 2).contDiff).sub (contDiff_const.mul (pr 4).contDiff)
 
 /-- Explicit factorization of the monic characteristic polynomial `\det(\lambda I - J)` of the
-reduced `5 \times 5` SAIVRD Jacobian matrix at `(S, A)` (`\label{char}`). -/
+reduced `5 \times 5` SAIVRD Jacobian matrix at `(S, A)` (Eq. (2)). -/
 theorem saivrdReducedJacobian_charpoly (μ β v w ρ γ N₀ S A : ℝ) :
     (saivrdReducedJacobian μ β v w ρ γ N₀ S A).charpoly =
       (X + C (ρ + γ + μ)) * (X + C μ) ^ 2 *
@@ -371,17 +370,45 @@ theorem saivrdReducedJacobian_charpoly (μ β v w ρ γ N₀ S A : ℝ) :
   simp only [one_mul, map_add, map_sub, map_mul, map_neg, map_ofNat]
   ring
 
-/-- Counterexample refuting the minus sign in the linear `\lambda` term of `\label{char}`:
-at `(B, \mu, \beta, v, w, \rho, \gamma, N_0, S, A) = (1, 1, 1, 1, 1, 1, 1, 1, 0, 0)`, the actual
-characteristic polynomial evaluates to `112` at `\lambda = 1`, whereas the formula with
-`-(v + w + 2\mu + (\beta / N_0)(A - S))\lambda` evaluates to `-16`. -/
+/-- Counterexample refuting the minus sign in the linear `\lambda` term of Eq. (2):
+at the disease-free equilibrium `(S^*, A^*, I^*, V^*, R^*) = (1/2, 0, 0, 1/2, 0)` for
+`(B, \mu, \beta, v, w, \rho, \gamma, N_0) = (1, 1, 1, 1, 1, 1, 1, 1)`,
+`\det(J - \lambda I) = -(J.\mathrm{charpoly}).\mathrm{eval}(\lambda)` evaluates to `-120` at
+`\lambda = 1` (matching Eq. (2) with the corrected
+`+(v + w + 2\mu + (\beta / N_0)(A^* - S^*))\lambda` term), whereas Eq. (2) as printed with
+`-(v + w + 2\mu + (\beta / N_0)(A^* - S^*))\lambda` evaluates to `-8`. -/
 theorem erratum_charpoly_sign_counterexample :
-    ((saivrdReducedJacobian 1 1 1 1 1 1 1 0 0).charpoly).eval 1 ≠
-      (-(1 + 1 + 1) - 1) * (-1 - 1) ^ 2 *
-        ((1 + 1) * (1 + 1 - (1 / 1) * 0) + (1 / 1) * 0 * (1 + 1) -
-          (1 + 1 + 2 * 1 + (1 / 1) * (0 - 0)) * 1 + 1 ^ 2) := by
-  rw [saivrdReducedJacobian_charpoly]
-  norm_num
+    let J := saivrdReducedJacobian 1 1 1 1 1 1 1 (1 / 2) 0
+    saivrdReducedField 1 1 1 1 1 1 1 1 (1 / 2, 0, 0, 1 / 2, 0) = (0, 0, 0, 0, 0) ∧
+      (J - (1 : ℝ) • (1 : Matrix (Fin 5) (Fin 5) ℝ)).det = -(J.charpoly).eval 1 ∧
+      -(J.charpoly).eval 1 =
+        (-(1 + 1 + 1) - 1) * (-1 - 1) ^ 2 *
+          ((1 + 1) * (1 + 1 - (1 / 1) * (1 / 2)) + (1 / 1) * 0 * (1 + 1) +
+            (1 + 1 + 2 * 1 + (1 / 1) * (0 - 1 / 2)) * 1 + 1 ^ 2) ∧
+      -(J.charpoly).eval 1 ≠
+        (-(1 + 1 + 1) - 1) * (-1 - 1) ^ 2 *
+          ((1 + 1) * (1 + 1 - (1 / 1) * (1 / 2)) + (1 / 1) * 0 * (1 + 1) -
+            (1 + 1 + 2 * 1 + (1 / 1) * (0 - 1 / 2)) * 1 + 1 ^ 2) := by
+  intro J
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [saivrdReducedField]
+    norm_num
+  · have heval : (J.charpoly).eval 1 = ((1 : ℝ) • (1 : Matrix (Fin 5) (Fin 5) ℝ) - J).det := by
+      rw [Matrix.charpoly, ← Polynomial.coe_evalRingHom, RingHom.map_det]
+      congr 1
+      ext i j
+      by_cases hij : i = j <;> simp [Matrix.charmatrix, Matrix.scalar_apply, hij]
+    have hneg : J - (1 : ℝ) • (1 : Matrix (Fin 5) (Fin 5) ℝ) =
+        -((1 : ℝ) • (1 : Matrix (Fin 5) (Fin 5) ℝ) - J) := by
+      ext i j; simp
+    rw [heval, hneg, Matrix.det_neg, Fintype.card_fin]
+    norm_num
+  · dsimp only [J]
+    rw [saivrdReducedJacobian_charpoly]
+    norm_num
+  · dsimp only [J]
+    rw [saivrdReducedJacobian_charpoly]
+    norm_num
 
 /-- Every complex root of a real quadratic `X^2 + b X + c` with `b > 0` and `c > 0` has
 strictly negative real part. -/
@@ -551,7 +578,7 @@ theorem dfe_isHurwitzStable_iff {B μ β v w ρ γ N₀ : ℝ}
   simp only [Polynomial.aeval_def, ← Polynomial.eval_map]
   exact dfe_spectral_stability_iff hμ hv hw hρ hγ hN₀
 
-/-- Forward direction of Theorem 3.1 (`\label{thm3.1}`): if `R_0 < 1`, the disease-free
+/-- Forward direction of Theorem 2.2: if `R_0 < 1`, the disease-free
 equilibrium is locally asymptotically stable for the reduced SAIVRD ODE system. -/
 theorem dfe_isLocallyAsymptoticallyStable_of_lt {B μ β v w ρ γ N₀ : ℝ}
     (hμ : 0 < μ) (hv : 0 ≤ v) (hw : 0 ≤ w) (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ) (hN₀ : 0 < N₀)
@@ -567,7 +594,7 @@ theorem dfe_isLocallyAsymptoticallyStable_of_lt {B μ β v w ρ γ N₀ : ℝ}
   exact ODE.isLocallyAsymptoticallyStable_of_hasFDerivAt_matrix_hurwitzStable hf0
     (hasFDerivAt_saivrdReducedFieldVec B μ β v w ρ γ N₀ (dfePointVec B μ v)) hhurw
 
-/-- Supercritical instability (`R_0 > 1`) in Theorem 3.1 (`\label{thm3.1}`): if `1 < R_0`, the
+/-- Supercritical instability (`R_0 > 1`) in Theorem 2.2: if `1 < R_0`, the
 disease-free equilibrium is not locally asymptotically stable. -/
 theorem dfe_not_isLocallyAsymptoticallyStable_of_gt {B μ β v w ρ γ N₀ : ℝ}
     (hμ : 0 < μ) (hv : 0 ≤ v) (hw : 0 ≤ w) (hN₀ : 0 < N₀)
@@ -601,7 +628,7 @@ theorem dfe_not_isLocallyAsymptoticallyStable_of_gt {B μ β v w ρ γ N₀ : �
   exact ODE.not_isLocallyAsymptoticallyStable_of_contDiffAt_matrix_exists_re_pos hf0 hc1
     (hasFDerivAt_saivrdReducedFieldVec B μ β v w ρ γ N₀ (dfePointVec B μ v)) heig
 
-/-- Critical instability (`R_0 = 1`) in Theorem 3.1 (`\label{thm3.1}`): when `R_0 = 1` (and
+/-- Critical instability (`R_0 = 1`) in Theorem 2.2: when `R_0 = 1` (and
 `B \ge 0, \beta \ge 0`, forcing `B > 0, \beta > 0`), trajectories starting at
 `(B / (v + \mu), -\eta, 0, (v / \mu)(B / (v + \mu)), 0)` for small `\eta > 0` satisfy
 `S(t) \ge B / (v + \mu)` and `A(t) \le -\eta` for all `t \ge 0`, refuting local asymptotic
@@ -762,7 +789,7 @@ theorem dfe_not_isLocallyAsymptoticallyStable_of_eq {B μ β v w ρ γ N₀ : �
     le_of_tendsto htendA (Filter.eventually_atTop.mpr ⟨0, hA_le⟩)
   linarith
 
-/-- Theorem 3.1 (`\label{thm3.1}`): the disease-free equilibrium is locally asymptotically stable
+/-- Theorem 2.2: the disease-free equilibrium is locally asymptotically stable
 for the reduced SAIVRD ODE system if and only if `R_0 < 1`. -/
 theorem dfe_isLocallyAsymptoticallyStable_iff {B μ β v w ρ γ N₀ : ℝ}
     (hB : 0 ≤ B) (hμ : 0 < μ) (hβ : 0 ≤ β) (hv : 0 ≤ v) (hw : 0 ≤ w)
@@ -844,7 +871,7 @@ theorem endemicPointVec_apply_four (B μ β v w ρ γ N₀ : ℝ) :
   rw [endemicPointVec]; rfl
 
 /-- Existence and uniqueness of the endemic equilibrium `(S^*, A^*, I^*, V^*, R^*)` with
-`A^* > 0` and `I^* > 0` whenever `R_0 > 1` (`\label{thm3.3}`). -/
+`A^* > 0` and `I^* > 0` whenever `R_0 > 1` (Theorem 2.3). -/
 theorem endemicEquilibrium_iff {B μ β v w ρ γ N₀ : ℝ}
     (hμ : 0 < μ) (hβ : 0 ≤ β) (hv : 0 ≤ v) (hw : 0 < w)
     (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ) (hN₀ : 0 < N₀)
@@ -935,7 +962,7 @@ theorem endemicEquilibrium_iff {B μ β v w ρ γ N₀ : ℝ}
       ring
 
 /-- Vector form (`Fin 5 → ℝ`) of existence and uniqueness of the endemic equilibrium
-(`\label{thm3.3}`). -/
+(Theorem 2.3). -/
 theorem endemicEquilibriumVec_iff {B μ β v w ρ γ N₀ : ℝ}
     (hμ : 0 < μ) (hβ : 0 ≤ β) (hv : 0 ≤ v) (hw : 0 < w)
     (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ) (hN₀ : 0 < N₀)
@@ -969,10 +996,10 @@ theorem endemicEquilibriumVec_iff {B μ β v w ρ γ N₀ : ℝ}
   exact hiff
 
 /-- Counterexample refuting the endemic equilibrium formula for `I^*` in the proof of
-`\label{thm3.3}`: at `(B, \mu, \beta, v, w, \rho, \gamma, N_0) = (10, 1, 1, 1, 2, 1, 1, 1)` (where
+Theorem 2.3: at `(B, \mu, \beta, v, w, \rho, \gamma, N_0) = (10, 1, 1, 1, 2, 1, 1, 1)` (where
 `R_0 = 5/3 > 1`), the expression
 `(B - (v + \mu)(w + \mu)N_0 / \beta) / ((1 + 1/w)(w + \mu)(\rho + \gamma + \mu))`
-gives `2 / 9` instead of `2 / 3`, violating `w A^* - (\rho + \gamma + \mu) I^* = 0`. -/
+gives `8 / 27` instead of `8 / 9`, violating `w A^* - (\rho + \gamma + \mu) I^* = 0`. -/
 theorem erratum_endemic_I_star_counterexample :
     let B : ℝ := 10
     let μ : ℝ := 1
@@ -988,6 +1015,19 @@ theorem erratum_endemic_I_star_counterexample :
   dsimp only
   rw [saivrdR0_def]
   constructor <;> norm_num
+
+/-- Counterexample showing `0 < w` is necessary in `endemicEquilibrium_iff` and Theorem 2.3:
+at `(B, \mu, \beta, v, w, \rho, \gamma, N_0) = (4, 1, 4, 1, 0, 1, 1, 1)`, `R_0 = 8 > 1`, yet any
+equilibrium of the reduced system has `I^* = 0`, so no endemic equilibrium with `A^* > 0` and
+`I^* > 0` exists. -/
+theorem endemicEquilibrium_w_zero_counterexample :
+    1 < saivrdR0 4 1 4 1 0 1 ∧
+    ¬ ∃ x : ℝ × ℝ × ℝ × ℝ × ℝ,
+      saivrdReducedField 4 1 4 1 0 1 1 1 x = (0, 0, 0, 0, 0) ∧ 0 < x.2.1 ∧ 0 < x.2.2.1 := by
+  refine ⟨by rw [saivrdR0_def]; norm_num, ?_⟩
+  rintro ⟨⟨S, A, I, V, R⟩, hfield, _, hI⟩
+  simp only [saivrdReducedField_apply, Prod.mk.injEq] at hfield
+  linarith [hfield.2.2.1]
 
 /-- Whenever `R_0 > 1`, the unique endemic equilibrium is spectrally Hurwitz stable: every
 complex eigenvalue of its reduced Jacobian matrix has strictly negative real part. -/
@@ -1044,7 +1084,7 @@ theorem endemicEquilibrium_spectral_stability {B μ β v w ρ γ N₀ : ℝ}
   · exact re_lt_zero_of_quadratic_root hb_pos hc_pos (by simpa [sq] using hquad)
 
 /-- Hurwitz matrix characterization of endemic equilibrium stability for `R_0 > 1`
-(`\label{thm3.3}`). -/
+(Theorem 2.3). -/
 theorem endemicEquilibrium_isHurwitzStable {B μ β v w ρ γ N₀ : ℝ}
     (hμ : 0 < μ) (hβ : 0 ≤ β) (hv : 0 ≤ v) (hw : 0 < w)
     (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ) (hN₀ : 0 < N₀) (hR0 : 1 < saivrdR0 B μ β v w N₀) :
@@ -1055,7 +1095,7 @@ theorem endemicEquilibrium_isHurwitzStable {B μ β v w ρ γ N₀ : ℝ}
   simp only [Polynomial.aeval_def, ← Polynomial.eval_map]
   exact endemicEquilibrium_spectral_stability hμ hβ hv hw hρ hγ hN₀ hR0
 
-/-- Theorem 3.3 (`\label{thm3.3}`): whenever `R_0 > 1`, the unique endemic equilibrium
+/-- Theorem 2.3: whenever `R_0 > 1`, the unique endemic equilibrium
 `endemicPointVec B μ β v w ρ γ N₀` is locally asymptotically stable for the reduced SAIVRD
 ODE system. -/
 theorem endemicEquilibrium_isLocallyAsymptoticallyStable {B μ β v w ρ γ N₀ : ℝ}

@@ -1,5 +1,7 @@
 # Formalization of Bai–Costea–Zeng (`arXiv:2207.07076`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Existence results for variational-hemivariational inequality systems with nonlinear couplings* by Yunru Bai, Nicușor Costea, and Shengda Zeng (`arXiv:2207.07076v3`, `CNSNS_Revised.tex`).
 
 ## Formalization Notes

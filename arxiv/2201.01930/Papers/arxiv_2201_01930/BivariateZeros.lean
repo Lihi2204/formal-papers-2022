@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Mrinmoy Datta, Trygve Johnsen, "Codes from symmetric
-polynomials", arXiv:2201.01930 (v1), https://arxiv.org/abs/2201.01930. Original
+polynomials", arXiv:2201.01930 (v3), https://arxiv.org/abs/2201.01930. Original
 paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.RingTheory.MvPolynomial.Basic
 # Distinguished Zeros of Bivariate Symmetric Polynomials
 
 This module formalizes the second half of Section 2 (lines 296–446) of Mrinmoy Datta and Trygve
-Johnsen, *Codes from symmetric polynomials* (`arXiv:2201.01930v1`), giving the complete
+Johnsen, *Codes from symmetric polynomials* (`arXiv:2201.01930v3`), giving the complete
 classification of the number of distinguished zeros $|Z_{\mathbb{F}_q, D}(f)|$ for bivariate
 symmetric polynomials $f = a_0 + a_1(x_1 + x_2) + a_2 x_1 x_2 \in \Sigma_2$ over finite fields of
 odd and even characteristic, together with the exact enumeration of polynomials achieving each

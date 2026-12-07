@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2201.01642` (`arXiv:2201.01642v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dazhao Tang, *"A conjecture of Baruah and Begum on the smallest parts function of restricted overpartitions"* (`arXiv:2201.01642v1`, *The Ramanujan Journal* **59** (2022), 1169–1188, DOI `10.1007/s11139-022-00600-5`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

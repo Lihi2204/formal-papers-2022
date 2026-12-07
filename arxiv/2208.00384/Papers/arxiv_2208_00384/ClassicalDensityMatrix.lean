@@ -60,7 +60,7 @@ partition join (`π ∨ σ` in the source paper).
   `Papers.arxiv_2208_00384.sum_sq_sub_classicalLuders_eq_sub`:
   Theorem 2 (Set version of Measuring Measurement Theorem), equating the sum of squares of the
   zeroed coherence entries to `h(π ⊓ σ) - h(π) = h(σ | π)`.
-- `Papers.arxiv_2208_00384.rho4_abc_d`, `Papers.arxiv_2208_00384.rho4_ac_b_d`,
+- `Papers.arxiv_2208_00384.rho4AbcD`, `Papers.arxiv_2208_00384.rho4AcBD`,
   `Papers.arxiv_2208_00384.classicalLuders_part4_example`,
   `Papers.arxiv_2208_00384.zeroed_sq_sum_part4_example`:
   the worked equiprobable `Fin 4` example (`{ac, bd} ∨ {abc, d} = {ac, b, d}`) of Figure 6.
@@ -84,7 +84,7 @@ partition join (`π ∨ σ` in the source paper).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -101,8 +101,8 @@ def projMatrix {U : Type*} [DecidableEq U] (S : Finset U) : Matrix U U ℝ :=
 
 /-- Definitional unfolding of `projMatrix`. -/
 theorem projMatrix_def {U : Type*} [DecidableEq U] (S : Finset U) :
-    projMatrix S = Matrix.diagonal fun u ↦ if u ∈ S then (1 : ℝ) else 0 :=
-  rfl
+    projMatrix S = Matrix.diagonal fun u ↦ if u ∈ S then (1 : ℝ) else 0 := by
+  unfold projMatrix; rfl
 
 /-- Entry evaluation of `projMatrix S` at `(i, k)`. -/
 @[simp]
@@ -168,8 +168,8 @@ theorem blockDensityMatrix_def {U : Type*} [DecidableEq U] (p : U → ℝ) (B : 
     blockDensityMatrix p B = Matrix.of fun i k ↦
       if i ∈ B ∧ k ∈ B then
         if blockProb p B = 0 then 0 else Real.sqrt (p i * p k) / blockProb p B
-      else 0 :=
-  rfl
+      else 0 := by
+  unfold blockDensityMatrix; rfl
 
 /-- Entry evaluation of `blockDensityMatrix p B` at `(i, k)`. -/
 @[simp]
@@ -178,8 +178,8 @@ theorem blockDensityMatrix_apply {U : Type*} [DecidableEq U]
     blockDensityMatrix p B i k =
       if i ∈ B ∧ k ∈ B then
         if blockProb p B = 0 then 0 else Real.sqrt (p i * p k) / blockProb p B
-      else 0 :=
-  rfl
+      else 0 := by
+  unfold blockDensityMatrix; rfl
 
 /-- `blockDensityMatrix p B` is symmetric. -/
 theorem blockDensityMatrix_isSymm {U : Type*} [DecidableEq U] (p : U → ℝ) (B : Finset U) :
@@ -211,16 +211,16 @@ noncomputable def partitionDensityMatrix {U : Type*} [Fintype U] [DecidableEq U]
 theorem partitionDensityMatrix_def {U : Type*} [Fintype U] [DecidableEq U]
     (p : U → ℝ) (π : Finpartition (univ : Finset U)) :
     partitionDensityMatrix p π =
-      Matrix.of fun i k ↦ if (i, k) ∈ inditSet π then Real.sqrt (p i * p k) else 0 :=
-  rfl
+      Matrix.of fun i k ↦ if (i, k) ∈ inditSet π then Real.sqrt (p i * p k) else 0 := by
+  unfold partitionDensityMatrix; rfl
 
 /-- Entry evaluation of `partitionDensityMatrix p π` at `(i, k)`. -/
 @[simp]
 theorem partitionDensityMatrix_apply {U : Type*} [Fintype U] [DecidableEq U]
     (p : U → ℝ) (π : Finpartition (univ : Finset U)) (i k : U) :
     partitionDensityMatrix p π i k =
-      if (i, k) ∈ inditSet π then Real.sqrt (p i * p k) else 0 :=
-  rfl
+      if (i, k) ∈ inditSet π then Real.sqrt (p i * p k) else 0 := by
+  unfold partitionDensityMatrix; rfl
 
 /-- For nonnegative weights `p : U → ℝ`, the probability-weighted mixture
 `∑ B ∈ π.parts, blockProb p B • blockDensityMatrix p B` equals `partitionDensityMatrix p π`. -/
@@ -241,6 +241,7 @@ theorem sum_blockProb_smul_blockDensityMatrix {U : Type*} [Fintype U] [Decidable
     · simp only [hik]
       by_cases h0 : blockProb p B = 0
       · simp only [h0, ↓reduceIte, zero_mul]
+        rw [blockProb_def] at h0
         have hpi : p i = 0 :=
           (Finset.sum_eq_zero_iff_of_nonneg fun u _ ↦ hp u).1 h0 i hik.1
         simp [hpi]
@@ -350,8 +351,8 @@ def classicalLuders (σ : Finpartition (univ : Finset U)) (ρ : Matrix U U ℝ) 
 
 /-- Definitional unfolding of `classicalLuders`. -/
 theorem classicalLuders_def (σ : Finpartition (univ : Finset U)) (ρ : Matrix U U ℝ) :
-    classicalLuders σ ρ = ∑ C ∈ σ.parts, projMatrix C * ρ * projMatrix C :=
-  rfl
+    classicalLuders σ ρ = ∑ C ∈ σ.parts, projMatrix C * ρ * projMatrix C := by
+  unfold classicalLuders; rfl
 
 /-- **Classical Lüders Mixture Operation Theorem**: applying the Lüders mixture operation for a
 measurement partition `σ` to the density matrix `ρ(π)` produces the density matrix `ρ(π ⊓ σ)` of
@@ -455,32 +456,32 @@ section WorkedExampleFin4
 
 /-- Pre-measurement density matrix `ρ({abc, d})` on equiprobable `Fin 4` (`0 = a, 1 = b, 2 = c,
 3 = d`). -/
-noncomputable def rho4_abc_d : Matrix (Fin 4) (Fin 4) ℝ :=
-  partitionDensityMatrix (uniformProb (Fin 4)) part4_abc_d
+noncomputable def rho4AbcD : Matrix (Fin 4) (Fin 4) ℝ :=
+  partitionDensityMatrix (uniformProb (Fin 4)) part4AbcD
 
 /-- Post-measurement density matrix `ρ({ac, b, d})` on equiprobable `Fin 4`. -/
-noncomputable def rho4_ac_b_d : Matrix (Fin 4) (Fin 4) ℝ :=
-  partitionDensityMatrix (uniformProb (Fin 4)) part4_ac_b_d
+noncomputable def rho4AcBD : Matrix (Fin 4) (Fin 4) ℝ :=
+  partitionDensityMatrix (uniformProb (Fin 4)) part4AcBD
 
-/-- Explicit entries of `rho4_abc_d`: `1 / 4` on `{0, 1, 2} × {0, 1, 2}` and `(3, 3)`, and `0`
+/-- Explicit entries of `rho4AbcD`: `1 / 4` on `{0, 1, 2} × {0, 1, 2}` and `(3, 3)`, and `0`
 elsewhere. -/
 theorem rho4_abc_d_apply (i k : Fin 4) :
-    rho4_abc_d i k = if (i ≠ 3 ∧ k ≠ 3) ∨ (i = 3 ∧ k = 3) then (1 / 4 : ℝ) else 0 := by
-  simp only [rho4_abc_d, partitionDensityMatrix_apply, part4_abc_d_def, mem_inditSet_ker_iff,
+    rho4AbcD i k = if (i ≠ 3 ∧ k ≠ 3) ∨ (i = 3 ∧ k = 3) then (1 / 4 : ℝ) else 0 := by
+  simp only [rho4AbcD, partitionDensityMatrix_apply, part4_abc_d_def, mem_inditSet_ker_iff,
     uniformProb_apply, Fintype.card_fin]
   have hsqrt : Real.sqrt ((1 / (4 : ℕ) : ℝ) * (1 / (4 : ℕ) : ℝ)) = 1 / 4 := by
     rw [show (1 / (4 : ℕ) : ℝ) = 1 / 4 by norm_num, Real.sqrt_mul_self (by norm_num)]
   rw [hsqrt]
   fin_cases i <;> fin_cases k <;> simp
 
-/-- Explicit entries of `rho4_ac_b_d`: `1 / 4` on `{0, 2} × {0, 2}`, `(1, 1)`, and `(3, 3)`, and
+/-- Explicit entries of `rho4AcBD`: `1 / 4` on `{0, 2} × {0, 2}`, `(1, 1)`, and `(3, 3)`, and
 `0` elsewhere. -/
 theorem rho4_ac_b_d_apply (i k : Fin 4) :
-    rho4_ac_b_d i k =
+    rho4AcBD i k =
       if ((i = 0 ∨ i = 2) ∧ (k = 0 ∨ k = 2)) ∨ (i = 1 ∧ k = 1) ∨ (i = 3 ∧ k = 3) then
         (1 / 4 : ℝ)
       else 0 := by
-  simp only [rho4_ac_b_d, partitionDensityMatrix_apply, part4_ac_b_d_def, mem_inditSet_ker_iff,
+  simp only [rho4AcBD, partitionDensityMatrix_apply, part4_ac_b_d_def, mem_inditSet_ker_iff,
     uniformProb_apply, Fintype.card_fin]
   have hsqrt : Real.sqrt ((1 / (4 : ℕ) : ℝ) * (1 / (4 : ℕ) : ℝ)) = 1 / 4 := by
     rw [show (1 / (4 : ℕ) : ℝ) = 1 / 4 by norm_num, Real.sqrt_mul_self (by norm_num)]
@@ -488,9 +489,9 @@ theorem rho4_ac_b_d_apply (i k : Fin 4) :
   fin_cases i <;> fin_cases k <;> simp
 
 /-- Explicit two-projector decomposition of the classical Lüders mixture operation for
-`part4_ac_bd = {{0, 2}, {1, 3}}`. -/
+`part4AcBd = {{0, 2}, {1, 3}}`. -/
 theorem classicalLuders_part4_ac_bd_eq_add (ρ : Matrix (Fin 4) (Fin 4) ℝ) :
-    classicalLuders part4_ac_bd ρ =
+    classicalLuders part4AcBd ρ =
       projMatrix ({0, 2} : Finset (Fin 4)) * ρ * projMatrix ({0, 2} : Finset (Fin 4)) +
         projMatrix ({1, 3} : Finset (Fin 4)) * ρ * projMatrix ({1, 3} : Finset (Fin 4)) := by
   rw [classicalLuders_def, parts_part4_ac_bd, Finset.sum_pair (by decide)]
@@ -498,13 +499,13 @@ theorem classicalLuders_part4_ac_bd_eq_add (ρ : Matrix (Fin 4) (Fin 4) ℝ) :
 /-- In the worked `Fin 4` example of Figure 6, applying the classical Lüders mixture operation for
 `{ac, bd}` to `ρ({abc, d})` yields `ρ({ac, b, d})`. -/
 theorem classicalLuders_part4_example :
-    classicalLuders part4_ac_bd rho4_abc_d = rho4_ac_b_d := by
-  rw [rho4_abc_d, rho4_ac_b_d, classicalLuders_partitionDensityMatrix,
+    classicalLuders part4AcBd rho4AbcD = rho4AcBD := by
+  rw [rho4AbcD, rho4AcBD, classicalLuders_partitionDensityMatrix,
     inf_comm, part4_ac_bd_inf_abc_d]
 
 /-- The logical entropy of `{abc, d}` under the equiprobable distribution on `Fin 4` is `3 / 8`. -/
 theorem logicalEntropy_part4_abc_d :
-    logicalEntropy (uniformProb (Fin 4)) part4_abc_d = 3 / 8 := by
+    logicalEntropy (uniformProb (Fin 4)) part4AbcD = 3 / 8 := by
   rw [logicalEntropy_uniformProb_eq_one_sub_sum_sq, parts_part4_abc_d,
     Finset.sum_pair (by decide)]
   norm_num
@@ -512,32 +513,32 @@ theorem logicalEntropy_part4_abc_d :
 /-- The logical entropy of `{ac, b, d}` under the equiprobable distribution on `Fin 4` is
 `5 / 8`. -/
 theorem logicalEntropy_part4_ac_b_d :
-    logicalEntropy (uniformProb (Fin 4)) part4_ac_b_d = 5 / 8 := by
+    logicalEntropy (uniformProb (Fin 4)) part4AcBD = 5 / 8 := by
   rw [logicalEntropy_uniformProb_eq_one_sub_sum_sq, parts_part4_ac_b_d]
   have h1 : ({0, 2} : Finset (Fin 4)) ∉ ({{1}, {3}} : Finset (Finset (Fin 4))) := by decide
   have h2 : ({1} : Finset (Fin 4)) ∉ ({{3}} : Finset (Finset (Fin 4))) := by decide
   rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_singleton]
   norm_num
 
-/-- In the worked `Fin 4` example, the sum of squared differences between `rho4_abc_d` and
-`rho4_ac_b_d` equals `1 / 4 = 5 / 8 - 3 / 8` (the four zeroed entries of `1 / 4` each contribute
+/-- In the worked `Fin 4` example, the sum of squared differences between `rho4AbcD` and
+`rho4AcBD` equals `1 / 4 = 5 / 8 - 3 / 8` (the four zeroed entries of `1 / 4` each contribute
 `1 / 16`). -/
 theorem zeroed_sq_sum_part4_example :
-    ∑ i : Fin 4, ∑ k : Fin 4, ((rho4_abc_d i k) ^ 2 - (rho4_ac_b_d i k) ^ 2) = 1 / 4 := by
+    ∑ i : Fin 4, ∑ k : Fin 4, ((rho4AbcD i k) ^ 2 - (rho4AcBD i k) ^ 2) = 1 / 4 := by
   have hstep :
-      ∑ i : Fin 4, ∑ k : Fin 4, ((rho4_abc_d i k) ^ 2 - (rho4_ac_b_d i k) ^ 2) =
-        logicalEntropy (uniformProb (Fin 4)) part4_ac_b_d -
-          logicalEntropy (uniformProb (Fin 4)) part4_abc_d := by
+      ∑ i : Fin 4, ∑ k : Fin 4, ((rho4AbcD i k) ^ 2 - (rho4AcBD i k) ^ 2) =
+        logicalEntropy (uniformProb (Fin 4)) part4AcBD -
+          logicalEntropy (uniformProb (Fin 4)) part4AbcD := by
     calc
-      ∑ i : Fin 4, ∑ k : Fin 4, ((rho4_abc_d i k) ^ 2 - (rho4_ac_b_d i k) ^ 2) =
+      ∑ i : Fin 4, ∑ k : Fin 4, ((rho4AbcD i k) ^ 2 - (rho4AcBD i k) ^ 2) =
           ∑ i : Fin 4, ∑ k : Fin 4,
-            ((rho4_abc_d i k) ^ 2 - ((classicalLuders part4_ac_bd rho4_abc_d) i k) ^ 2) := by
+            ((rho4AbcD i k) ^ 2 - ((classicalLuders part4AcBd rho4AbcD) i k) ^ 2) := by
         rw [classicalLuders_part4_example]
-      _ = logicalEntropy (uniformProb (Fin 4)) (part4_abc_d ⊓ part4_ac_bd) -
-            logicalEntropy (uniformProb (Fin 4)) part4_abc_d :=
-        sum_sq_sub_classicalLuders_eq_sub (uniformProb_nonneg (Fin 4)) part4_abc_d part4_ac_bd
-      _ = logicalEntropy (uniformProb (Fin 4)) part4_ac_b_d -
-            logicalEntropy (uniformProb (Fin 4)) part4_abc_d := by
+      _ = logicalEntropy (uniformProb (Fin 4)) (part4AbcD ⊓ part4AcBd) -
+            logicalEntropy (uniformProb (Fin 4)) part4AbcD :=
+        sum_sq_sub_classicalLuders_eq_sub (uniformProb_nonneg (Fin 4)) part4AbcD part4AcBd
+      _ = logicalEntropy (uniformProb (Fin 4)) part4AcBD -
+            logicalEntropy (uniformProb (Fin 4)) part4AbcD := by
         rw [inf_comm, part4_ac_bd_inf_abc_d]
   rw [hstep, logicalEntropy_part4_ac_b_d, logicalEntropy_part4_abc_d]
   norm_num
@@ -558,8 +559,8 @@ def IsCompletePartitions (ℱ : Finset (Finpartition (univ : Finset U))) : Prop 
 
 /-- Definitional unfolding of `IsCompletePartitions`. -/
 theorem isCompletePartitions_def (ℱ : Finset (Finpartition (univ : Finset U))) :
-    IsCompletePartitions ℱ = (ℱ.inf id = ⊥) :=
-  rfl
+    IsCompletePartitions ℱ = (ℱ.inf id = ⊥) := by
+  unfold IsCompletePartitions; rfl
 
 /-- `IsCompletePartitions ℱ` holds iff `ℱ.inf id = ⊥`. -/
 @[simp, grind =]
@@ -588,10 +589,10 @@ theorem IsCompletePartitions.partitionDensityMatrix_inf_eq_diagonal
     partitionDensityMatrix p (ℱ.inf id) = Matrix.diagonal p := by
   rw [hℱ, partitionDensityMatrix_bot hp]
 
-/-- On `Fin 3`, `{part3_ab_c, part3_a_bc}` is a complete set of partitions. -/
+/-- On `Fin 3`, `{part3AbC, part3ABc}` is a complete set of partitions. -/
 theorem isCompletePartitions_part3_pair :
     IsCompletePartitions
-      ({part3_ab_c, part3_a_bc} : Finset (Finpartition (univ : Finset (Fin 3)))) := by
+      ({part3AbC, part3ABc} : Finset (Finpartition (univ : Finset (Fin 3)))) := by
   rw [isCompletePartitions_iff, Finset.inf_insert, Finset.inf_singleton, id_eq, id_eq]
   exact part3_ab_c_a_bc_relations.2.2.1
 

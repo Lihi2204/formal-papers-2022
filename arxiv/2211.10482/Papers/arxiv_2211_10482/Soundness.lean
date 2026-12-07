@@ -39,7 +39,7 @@ Figure 9 (`main.tex:702-758, 792`) together with their parts of the Main Soundne
   tight `exactImpl`, index-equivalence transport `ReductionSolution.reindex`, and the
   `Fin (m + n)` index-shift specialization.
 - **Rule 5 (Constant indicator box tensor, `main.tex:753-757`)**: unconditional tight soundness
-  for nonempty boxes (`∀ j, b j < c j ∧ c j ≤ dims j`), plus the empty-box exact-support
+  for nonempty boxes (`∀ j, b j < c j ∧ b j < dims j`), plus the empty-box exact-support
   counterexample.
 - **Default rule (`main.tex:792`)**: unconditional tight soundness.
 -/
@@ -53,13 +53,17 @@ open scoped Matrix Kronecker
 section Rule1SelfOuter
 
 /-- Literal unique-set formula from Figure 9 Rule 1 (`main.tex:711`). -/
-public noncomputable def literalRule1Unique {ι : Type*} [LinearOrder ι] (M_U : ι → ℝ) :
+@[expose] public noncomputable def literalRule1Unique {ι : Type*} [LinearOrder ι] (M_U : ι → ℝ) :
     ι × ι → ℝ :=
   fun p ↦ propInd (M_U p.1 = 1 ∧ M_U p.2 = 1 ∧ p.1 ≤ p.2)
 
+public theorem literalRule1Unique_apply {ι : Type*} [LinearOrder ι] (M_U : ι → ℝ) (y z : ι) :
+    literalRule1Unique M_U (y, z) = propInd (M_U y = 1 ∧ M_U z = 1 ∧ y ≤ z) := by
+  rfl
+
 /-- Literal redundancy-map formula from Figure 9 Rule 1 (`main.tex:712-715`), where the fourth
 disjunct literally writes `(y = y') * (z = z') * (y > z)`. -/
-public noncomputable def literalRule1Redundancy {ι : Type*} [LinearOrder ι]
+@[expose] public noncomputable def literalRule1Redundancy {ι : Type*} [LinearOrder ι]
     (M_U : ι → ℝ) (M_R : Matrix ι ι ℝ) : Matrix (ι × ι) (ι × ι) ℝ :=
   Matrix.of fun p q ↦
     propInd
@@ -68,9 +72,19 @@ public noncomputable def literalRule1Redundancy {ι : Type*} [LinearOrder ι]
        (M_R p.1 q.1 = 1 ∧ M_U p.2 = 1 ∧ p.2 = q.2) ∨
        (M_U p.1 = 1 ∧ p.1 = q.1 ∧ M_U p.2 = 1 ∧ p.2 = q.2 ∧ p.2 < p.1))
 
+public theorem literalRule1Redundancy_apply {ι : Type*} [LinearOrder ι]
+    (M_U : ι → ℝ) (M_R : Matrix ι ι ℝ) (y z y' z' : ι) :
+    literalRule1Redundancy M_U M_R (y, z) (y', z') =
+      propInd
+        ((M_R y y' = 1 ∧ M_R z z' = 1) ∨
+         (M_U y = 1 ∧ y = y' ∧ M_R z z' = 1) ∨
+         (M_R y y' = 1 ∧ M_U z = 1 ∧ z = z') ∨
+         (M_U y = 1 ∧ y = y' ∧ M_U z = 1 ∧ z = z' ∧ z < y)) := by
+  rfl
+
 /-- Variant of Figure 9 Rule 1 where only Term 4 is swapped to `(y' = z) * (z' = y)`, leaving
 Terms 1–3 uncanonicalized. -/
-public noncomputable def term4SwappedRule1Redundancy {ι : Type*} [LinearOrder ι]
+@[expose] public noncomputable def term4SwappedRule1Redundancy {ι : Type*} [LinearOrder ι]
     (M_U : ι → ℝ) (M_R : Matrix ι ι ℝ) : Matrix (ι × ι) (ι × ι) ℝ :=
   Matrix.of fun p q ↦
     propInd
@@ -78,6 +92,16 @@ public noncomputable def term4SwappedRule1Redundancy {ι : Type*} [LinearOrder �
        (M_U p.1 = 1 ∧ p.1 = q.1 ∧ M_R p.2 q.2 = 1) ∨
        (M_R p.1 q.1 = 1 ∧ M_U p.2 = 1 ∧ p.2 = q.2) ∨
        (M_U p.1 = 1 ∧ q.1 = p.2 ∧ M_U p.2 = 1 ∧ q.2 = p.1 ∧ p.2 < p.1))
+
+public theorem term4SwappedRule1Redundancy_apply {ι : Type*} [LinearOrder ι]
+    (M_U : ι → ℝ) (M_R : Matrix ι ι ℝ) (y z y' z' : ι) :
+    term4SwappedRule1Redundancy M_U M_R (y, z) (y', z') =
+      propInd
+        ((M_R y y' = 1 ∧ M_R z z' = 1) ∨
+         (M_U y = 1 ∧ y = y' ∧ M_R z z' = 1) ∨
+         (M_R y y' = 1 ∧ M_U z = 1 ∧ z = z') ∨
+         (M_U y = 1 ∧ y' = z ∧ M_U z = 1 ∧ z' = y ∧ z < y)) := by
+  rfl
 
 /-- Counterexample to literal Figure 9 Rule 1 (`main.tex:709-716`) and Example `main.tex:1028-1029`:
 for `M = (1, 1)` on `Fin 2` with the identity tight solution (`M_U = (1, 1)`, `M_R = 0`), the
@@ -221,14 +245,27 @@ public theorem literal_rule1_swapped_term4_still_fails_with_MR :
     norm_num at h12
 
 /-- Symmetrization coordinate projection `P_sym` keeping pairs `(y, z)` with `y ≤ z`. -/
-public def symmProj (ι : Type*) [LinearOrder ι] : Matrix (ι × ι) (ι × ι) ℝ :=
+@[expose] public def symmProj (ι : Type*) [LinearOrder ι] : Matrix (ι × ι) (ι × ι) ℝ :=
   Matrix.diagonal fun p : ι × ι ↦ if p.1 ≤ p.2 then 1 else 0
 
+public theorem symmProj_apply {ι : Type*} [LinearOrder ι] (p q : ι × ι) :
+    symmProj ι p q = if p = q then (if p.1 ≤ p.2 then 1 else 0) else 0 := by
+  by_cases h : p = q
+  · subst h
+    simp [symmProj]
+  · simp [symmProj, h]
+
 /-- Symmetrization partial injective relation `R_sym` mapping `(y, z)` to `(min y z, max y z)`. -/
-public def symmRecon (ι : Type*) [LinearOrder ι] : Matrix (ι × ι) (ι × ι) ℝ :=
+@[expose] public def symmRecon (ι : Type*) [LinearOrder ι] : Matrix (ι × ι) (ι × ι) ℝ :=
   Matrix.of fun p q : ι × ι ↦
     if p.1 ≤ p.2 then (if q = p then 1 else 0)
     else (if q = (p.2, p.1) then 1 else 0)
+
+public theorem symmRecon_apply {ι : Type*} [LinearOrder ι] (p q : ι × ι) :
+    symmRecon ι p q =
+      if p.1 ≤ p.2 then (if q = p then 1 else 0)
+      else (if q = (p.2, p.1) then 1 else 0) := by
+  rfl
 
 public theorem isCoordProj_symmProj (ι : Type*) [LinearOrder ι] :
     IsCoordProj (symmProj ι) :=
@@ -383,19 +420,93 @@ public def rule1SelfOuterSolution {ι : Type*} [Fintype ι] [LinearOrder ι]
           simp only [Matrix.mul_assoc]
       _ = (solM.R ⊗ₖ solM.R) * symmRecon ι := by rw [hRP]
 
-/-- Soundness Theorem for repaired Rule 1 (`main.tex:709-716, 1122-1126`): exact formulas for the
-unique set `T_U` and canonicalized redundancy map `T_R`, and specialization when `M_R = 0` giving
-`(y' = z) * (z' = y) * (y > z)`. -/
+private theorem mul_symmRecon_apply {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (B : Matrix (ι × ι) (ι × ι) ℝ) (y z y' z' : ι) :
+    (B * symmRecon ι) (y, z) (y', z') =
+      (if y' ≤ z' then B (y, z) (y', z') else 0) +
+      (if y' < z' then B (y, z) (z', y') else 0) := by
+  simp only [Matrix.mul_apply]
+  rcases lt_trichotomy y' z' with hlt | rfl | hgt
+  · have hle : y' ≤ z' := le_of_lt hlt
+    have hpt : ∀ p : ι × ι, B (y, z) p * symmRecon ι p (y', z') =
+        (if p = (y', z') then B (y, z) (y', z') else 0) +
+        (if p = (z', y') then B (y, z) (z', y') else 0) := by
+      intro ⟨a, b⟩
+      simp only [symmRecon, Matrix.of_apply]
+      by_cases hp1 : (a, b) = (y', z')
+      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp1
+        have hne : (a, b) ≠ (b, a) := fun h ↦ absurd (Prod.mk.inj h).1 (ne_of_lt hlt)
+        simp [hle, hne]
+      · by_cases hp2 : (a, b) = (z', y')
+        · obtain ⟨ha, hb⟩ := Prod.mk.inj hp2
+          rw [ha, hb]
+          have hnle : ¬ z' ≤ y' := not_le_of_gt hlt
+          have hne : (z', y') ≠ (y', z') := fun h ↦ absurd (Prod.mk.inj h).1 (ne_of_gt hlt)
+          simp [hnle, hne]
+        · by_cases hab : a ≤ b
+          · simp [hab, hp1, hp2, Ne.symm hp1]
+          · have hneq : (y', z') ≠ (b, a) := fun h ↦ hp2 (Prod.ext (Prod.mk.inj h).2.symm
+              (Prod.mk.inj h).1.symm)
+            simp [hab, hp1, hp2, hneq]
+    simp_rw [hpt, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ]
+    simp [hle, hlt]
+  · have hpt : ∀ p : ι × ι, B (y, z) p * symmRecon ι p (y', y') =
+        if p = (y', y') then B (y, z) (y', y') else 0 := by
+      intro ⟨a, b⟩
+      simp only [symmRecon, Matrix.of_apply]
+      by_cases hp : (a, b) = (y', y')
+      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
+        simp
+      · by_cases hab : a ≤ b
+        · simp [hab, hp, Ne.symm hp]
+        · have hba : b < a := lt_of_not_ge hab
+          have hneq : (y', y') ≠ (b, a) := fun h ↦
+            ne_of_lt hba ((Prod.mk.inj h).1.symm.trans (Prod.mk.inj h).2)
+          simp [hab, hp, hneq]
+    simp_rw [hpt, Finset.sum_ite_eq', Finset.mem_univ]
+    simp
+  · have hnle : ¬ y' ≤ z' := not_le_of_gt hgt
+    have hnlt : ¬ y' < z' := not_lt_of_gt hgt
+    have hzero : ∀ p : ι × ι, B (y, z) p * symmRecon ι p (y', z') = 0 := by
+      intro ⟨a, b⟩
+      simp only [symmRecon, Matrix.of_apply]
+      by_cases hab : a ≤ b
+      · have hne : (y', z') ≠ (a, b) := fun h ↦ by
+          obtain ⟨hy, hz⟩ := Prod.mk.inj h
+          rw [hy, hz] at hnle
+          exact hnle hab
+        simp [hab, hne]
+      · have hba : b < a := lt_of_not_ge hab
+        have hne : (y', z') ≠ (b, a) := fun h ↦ by
+          have hyb := (Prod.mk.inj h).1
+          have hza := (Prod.mk.inj h).2
+          rw [hyb, hza] at hgt
+          exact absurd hgt (lt_asymm hba)
+        simp [hab, hne]
+    simp [hzero, hnle, hnlt]
+
+/-- Soundness Theorem for repaired Rule 1 (`main.tex:709-716, 1122-1126`): exact entrywise
+formulas for both the unique set `T_U` and the canonicalized redundancy map `T_R` for any
+`solM : ReductionSolution M` (including `M_R ≠ 0`). -/
 public theorem soundness_rule1_selfOuter {ι : Type*} [Fintype ι] [LinearOrder ι]
     {M : ι → ℝ} (solM : ReductionSolution M) :
     (∀ y z : ι,
       (projImpl (rule1SelfOuterSolution solM)).U (y, z) =
         (projImpl solM).U y * (projImpl solM).U z * (if y ≤ z then 1 else 0)) ∧
-    ((projImpl solM).R = 0 →
-      ∀ y z y' z' : ι,
-        (projImpl (rule1SelfOuterSolution solM)).R (y, z) (y', z') =
-          (projImpl solM).U y * (projImpl solM).U z *
-            (if z < y ∧ y' = z ∧ z' = y then 1 else 0)) := by
+    (∀ y z y' z' : ι,
+      (projImpl (rule1SelfOuterSolution solM)).R (y, z) (y', z') =
+        (if y' ≤ z' then
+          (projImpl solM).R y y' * (projImpl solM).R z z' +
+            (if y = y' then (projImpl solM).U y else 0) * (projImpl solM).R z z' +
+            (projImpl solM).R y y' * (if z = z' then (projImpl solM).U z else 0)
+        else 0) +
+        (if y' < z' then
+          (projImpl solM).R y z' * (projImpl solM).R z y' +
+            (if y = z' then (projImpl solM).U y else 0) * (projImpl solM).R z y' +
+            (projImpl solM).R y z' * (if z = y' then (projImpl solM).U z else 0)
+        else 0) +
+        (projImpl solM).U y * (projImpl solM).U z *
+          (if z < y ∧ y' = z ∧ z' = y then 1 else 0)) := by
   have hPdiag := solM.isCoordProj_P.eq_diagonal_diag
   constructor
   · intro y z
@@ -406,38 +517,67 @@ public theorem soundness_rule1_selfOuter {ι : Type*} [Fintype ι] [LinearOrder 
         Matrix.diag_diagonal]
     dsimp only [Pi.mul_apply]
     ring
-  · intro hMR0 y z y' z'
-    have hReqP : solM.R = solM.P := by
-      rw [projImpl_R] at hMR0
-      exact sub_eq_zero.mp hMR0
-    rw [projImpl_R, projImpl_U]
+  · intro y z y' z'
+    have hRdecomp : solM.R = (projImpl solM).R + Matrix.diagonal (projImpl solM).U := by
+      rw [projImpl_R, projImpl_U, ← hPdiag]
+      abel
+    have hDiagPart :
+        (((Matrix.diagonal (projImpl solM).U ⊗ₖ Matrix.diagonal (projImpl solM).U) *
+            symmRecon ι) -
+          symmProj ι * (solM.P ⊗ₖ solM.P)) (y, z) (y', z') =
+        (projImpl solM).U y * (projImpl solM).U z *
+          (if z < y ∧ y' = z ∧ z' = y then 1 else 0) := by
+      have hPP : solM.P ⊗ₖ solM.P =
+          Matrix.diagonal (projImpl solM).U ⊗ₖ Matrix.diagonal (projImpl solM).U := by
+        rw [projImpl_U, ← hPdiag]
+      rw [Matrix.sub_apply, hPP, Matrix.diagonal_kronecker_diagonal, Matrix.diagonal_mul,
+        symmProj, Matrix.diagonal_mul_diagonal]
+      simp only [symmRecon, Matrix.of_apply, Matrix.diagonal_apply]
+      by_cases hle : y ≤ z
+      · have hlt : ¬ z < y := not_lt.mpr hle
+        by_cases hq : (y', z') = (y, z)
+        · rcases Prod.mk.inj hq with ⟨rfl, rfl⟩
+          simp [hle, hlt]
+        · have hne : (y, z) ≠ (y', z') := fun h ↦ hq h.symm
+          simp [hle, hlt, hq, hne]
+      · have hlt : z < y := lt_of_not_ge hle
+        by_cases hq : (y', z') = (z, y)
+        · have hne : (y, z) ≠ (y', z') := by
+            rw [hq]
+            intro h
+            have hyz := (Prod.mk.inj h).1
+            exact absurd hyz.le hle
+          rcases Prod.mk.inj hq with ⟨rfl, rfl⟩
+          simp [hle, hlt, hne]
+        · have hne : ¬ (z < y ∧ y' = z ∧ z' = y) := fun ⟨_, h1, h2⟩ ↦ hq (Prod.ext h1 h2)
+          by_cases hdiag : (y, z) = (y', z')
+          · simp [hle, hq, hne, hdiag]
+          · simp [hle, hq, hne, hdiag]
+    have hKron : solM.R ⊗ₖ solM.R =
+        ((projImpl solM).R ⊗ₖ (projImpl solM).R +
+          Matrix.diagonal (projImpl solM).U ⊗ₖ (projImpl solM).R +
+          (projImpl solM).R ⊗ₖ Matrix.diagonal (projImpl solM).U) +
+        (Matrix.diagonal (projImpl solM).U ⊗ₖ Matrix.diagonal (projImpl solM).U) := by
+      rw [hRdecomp, Matrix.add_kronecker, Matrix.kronecker_add, Matrix.kronecker_add]
+      abel
+    rw [projImpl_R]
     change (((solM.R ⊗ₖ solM.R) * symmRecon ι) - symmProj ι * (solM.P ⊗ₖ solM.P))
       (y, z) (y', z') = _
-    rw [Matrix.sub_apply, hReqP]
-    conv_lhs =>
-      rw [hPdiag, Matrix.diagonal_kronecker_diagonal, Matrix.diagonal_mul,
-        symmProj, Matrix.diagonal_mul_diagonal]
-    simp only [symmRecon, Matrix.of_apply, Matrix.diagonal_apply]
-    by_cases hle : y ≤ z
-    · have hlt : ¬ z < y := not_lt.mpr hle
-      by_cases hq : (y', z') = (y, z)
-      · rcases Prod.mk.inj hq with ⟨rfl, rfl⟩
-        simp [hle, hlt]
-      · have hne : (y, z) ≠ (y', z') := fun h ↦ hq h.symm
-        simp [hle, hlt, hq, hne]
-    · have hlt : z < y := lt_of_not_ge hle
-      by_cases hq : (y', z') = (z, y)
-      · have hne : (y, z) ≠ (y', z') := by
-          rw [hq]
-          intro h
-          have hyz := (Prod.mk.inj h).1
-          exact absurd hyz.le hle
-        rcases Prod.mk.inj hq with ⟨rfl, rfl⟩
-        simp [hle, hlt, hne]
-      · have hne : ¬ (z < y ∧ y' = z ∧ z' = y) := fun ⟨_, h1, h2⟩ ↦ hq (Prod.ext h1 h2)
-        by_cases hdiag : (y, z) = (y', z')
-        · simp [hle, hq, hne, hdiag]
-        · simp [hle, hq, hne, hdiag]
+    rw [hKron, Matrix.add_mul, add_sub_assoc, Matrix.add_apply, hDiagPart]
+    rw [mul_symmRecon_apply]
+    simp only [Matrix.add_apply, Matrix.kroneckerMap_apply, Matrix.diagonal_apply]
+
+/-- Specialization of `soundness_rule1_selfOuter` when `M_R = 0`, yielding
+`T_R((y, z), (y', z')) = M_U(y) * M_U(z) * (y > z) * (y' = z) * (z' = y)`. -/
+public theorem soundness_rule1_selfOuter_of_R_eq_zero {ι : Type*} [Fintype ι] [LinearOrder ι]
+    {M : ι → ℝ} (solM : ReductionSolution M) (hMR0 : (projImpl solM).R = 0) :
+    ∀ y z y' z' : ι,
+      (projImpl (rule1SelfOuterSolution solM)).R (y, z) (y', z') =
+        (projImpl solM).U y * (projImpl solM).U z *
+          (if z < y ∧ y' = z ∧ z' = y then 1 else 0) := by
+  intro y z y' z'
+  rw [(soundness_rule1_selfOuter solM).2 y z y' z', hMR0]
+  simp
 
 /-- Tightness of repaired Rule 1: if `solM` is tight (`M_U = ⌊M_C⌋`), then
 `rule1SelfOuterSolution solM` is also tight (`exactImpl = projImpl`). -/
@@ -631,7 +771,9 @@ public theorem soundness_rule3_addSame {ι : Type*} [Fintype ι] [DecidableEq ι
     (hR : (projImpl solM).R = (projImpl solV).R) :
     (projImpl (rule3AddSameSolution solM solV hU hR)).U = (projImpl solM).U ∧
     (projImpl (rule3AddSameSolution solM solV hU hR)).R = (projImpl solM).R := by
-  simp [projImpl_U, projImpl_R, rule3AddSameSolution]
+  have hP : (rule3AddSameSolution solM solV hU hR).P = solM.P := rfl
+  have hR' : (rule3AddSameSolution solM solV hU hR).R = solM.R := rfl
+  simp [projImpl_U, projImpl_R, hP, hR']
 
 /-- Tightness of Rule 3 under non-cancellation on the unique set. -/
 public theorem rule3AddSameSolution_isTight {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -640,9 +782,9 @@ public theorem rule3AddSameSolution_isTight {ι : Type*} [Fintype ι] [Decidable
     (hR : (projImpl solM).R = (projImpl solV).R)
     (hnc : ∀ i, (projImpl solM).U i = 1 → M i + V i ≠ 0) :
     (rule3AddSameSolution solM solV hU hR).IsTight := by
-  rw [ReductionSolution.isTight_iff]
+  have hP : (rule3AddSameSolution solM solV hU hR).P = solM.P := rfl
+  rw [ReductionSolution.isTight_iff, hP]
   ext i
-  change solM.P.diag i = forget (solM.P *ᵥ (M + V)) i
   rcases solM.isCoordProj_P.diag_eq_zero_or_one i with h0 | h1
   · rw [h0, forget_apply_of_eq_zero]
     rw [solM.isCoordProj_P.eq_diagonal_diag, Matrix.mulVec_diagonal, h0, zero_mul]
@@ -683,11 +825,13 @@ public theorem soundness_rule4_directSum {ι κ : Type*} [Fintype ι] [Fintype �
       tensorDirectSum (projImpl solM).U (projImpl solV).U ∧
     (projImpl (rule4DirectSumSolution solM solV)).R =
       Matrix.fromBlocks (projImpl solM).R 0 0 (projImpl solV).R := by
+  have hP : (rule4DirectSumSolution solM solV).P = Matrix.fromBlocks solM.P 0 0 solV.P := rfl
+  have hR : (rule4DirectSumSolution solM solV).R = Matrix.fromBlocks solM.R 0 0 solV.R := rfl
   constructor
   · ext x
-    cases x <;> simp [projImpl_U, rule4DirectSumSolution]
+    cases x <;> simp [projImpl_U, hP]
   · ext x y
-    cases x <;> cases y <;> simp [projImpl_R, rule4DirectSumSolution]
+    cases x <;> cases y <;> simp [projImpl_R, hP, hR]
 
 /-- Exact-support tightness for Figure 9 Rule 4: if `solM` and `solV` are tight, so is
 `rule4DirectSumSolution solM solV`. -/
@@ -711,8 +855,12 @@ public theorem rule4DirectSumSolution_isTight {ι κ : Type*} [Fintype ι] [Fint
 
 /-- Shifted-index form of Figure 9 Rule 4 on `Fin (m + n)` (`main.tex:742-746`):
 `T(x) = M(x)` for `x < m` and `T(x) = V(x - m)` for `x ≥ m`. -/
-public def tensorConcatFin {m n : ℕ} (M : Fin m → ℝ) (V : Fin n → ℝ) : Fin (m + n) → ℝ :=
+@[expose] public def tensorConcatFin {m n : ℕ} (M : Fin m → ℝ) (V : Fin n → ℝ) : Fin (m + n) → ℝ :=
   fun x ↦ tensorDirectSum M V (finSumFinEquiv.symm x)
+
+public theorem tensorConcatFin_apply {m n : ℕ} (M : Fin m → ℝ) (V : Fin n → ℝ) (x : Fin (m + n)) :
+    tensorConcatFin M V x = tensorDirectSum M V (finSumFinEquiv.symm x) := by
+  rfl
 
 /-- Transport of any `ReductionSolution` along an index equivalence `e : ι ≃ κ`. -/
 public def ReductionSolution.reindex {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -766,42 +914,52 @@ public def rule4ConcatFinSolution {m n : ℕ} {M : Fin m → ℝ} {V : Fin n →
 
 public theorem ReductionSolution.reindex_R {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (e : ι ≃ κ) {T : ι → ℝ} (sol : ReductionSolution T) :
-    (sol.reindex e).R = Matrix.reindex e e sol.R := by
-  rfl
+    (sol.reindex e).R = Matrix.reindex e e sol.R := by rfl
 
 public theorem ReductionSolution.reindex_P {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (e : ι ≃ κ) {T : ι → ℝ} (sol : ReductionSolution T) :
-    (sol.reindex e).P = Matrix.reindex e e sol.P := by
-  rfl
+    (sol.reindex e).P = Matrix.reindex e e sol.P := by rfl
 
 public theorem projImpl_reindex_U {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (e : ι ≃ κ) {T : ι → ℝ} (sol : ReductionSolution T) (k : κ) :
     (projImpl (sol.reindex e)).U k = (projImpl sol).U (e.symm k) := by
-  simp [projImpl_U, ReductionSolution.reindex_P]
+  rw [projImpl_U, projImpl_U, ReductionSolution.reindex_P e sol]
+  simp
 
 public theorem projImpl_reindex_R {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (e : ι ≃ κ) {T : ι → ℝ} (sol : ReductionSolution T)
     (i j : κ) :
     (projImpl (sol.reindex e)).R i j = (projImpl sol).R (e.symm i) (e.symm j) := by
-  simp [projImpl_R, ReductionSolution.reindex_R, ReductionSolution.reindex_P]
+  rw [projImpl_R, projImpl_R, ReductionSolution.reindex_R e sol,
+    ReductionSolution.reindex_P e sol]
+  simp
 
 end Rule4DirectSum
 
 section Rule5AndDefault
 
 /-- Box indicator tensor `T(x) = [b ≤ x < c]` (`main.tex:753`) on `MultiIdx dims`. -/
-public def boxTensor {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ) : MultiIdx dims → ℝ :=
+@[expose] public def boxTensor {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ) : MultiIdx dims → ℝ :=
   fun x ↦ if ∀ j : Fin k, b j ≤ (x j).val ∧ (x j).val < c j then 1 else 0
 
-/-- Lower-corner index `bIdx` inside a nonempty box `∀ j, b j < c j ∧ c j ≤ dims j`. -/
-public def boxCorner {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ)
-    (hbc : ∀ j : Fin k, b j < c j ∧ c j ≤ dims j) : MultiIdx dims :=
-  fun j ↦ ⟨b j, lt_of_lt_of_le (hbc j).1 (hbc j).2⟩
+public theorem boxTensor_apply {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ) (x : MultiIdx dims) :
+    boxTensor b c x = if ∀ j : Fin k, b j ≤ (x j).val ∧ (x j).val < c j then 1 else 0 := by
+  rfl
 
-/-- Figure 9 Rule 5 (`main.tex:753-757`): for a nonempty box `∀ j, b j < c j ∧ c j ≤ dims j`,
+/-- Lower-corner index `bIdx` inside a nonempty box `∀ j, b j < c j ∧ b j < dims j`. -/
+@[expose] public def boxCorner {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ)
+    (hbc : ∀ j : Fin k, b j < c j ∧ b j < dims j) : MultiIdx dims :=
+  fun j ↦ ⟨b j, (hbc j).2⟩
+
+public theorem boxCorner_apply {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ)
+    (hbc : ∀ j : Fin k, b j < c j ∧ b j < dims j) (j : Fin k) :
+    boxCorner b c hbc j = ⟨b j, (hbc j).2⟩ := by
+  rfl
+
+/-- Figure 9 Rule 5 (`main.tex:753-757`): for a nonempty box `∀ j, b j < c j ∧ b j < dims j`,
 the unique set is the singleton `x = b` and the redundancy map maps every other box point to `b`. -/
 public def rule5BoxSolution {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ)
-    (hbc : ∀ j : Fin k, b j < c j ∧ c j ≤ dims j) :
+    (hbc : ∀ j : Fin k, b j < c j ∧ b j < dims j) :
     ReductionSolution (boxTensor (dims := dims) b c) :=
   let bIdx := boxCorner b c hbc
   { R := Matrix.of fun x x' : MultiIdx dims ↦
@@ -865,7 +1023,7 @@ public def rule5BoxSolution {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → �
 /-- Soundness Theorem for Figure 9 Rule 5 (`main.tex:753-757`): `rule5BoxSolution` is tight and
 its `exactImpl = projImpl` matches Rule 5 verbatim. -/
 public theorem soundness_rule5_box {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ)
-    (hbc : ∀ j : Fin k, b j < c j ∧ c j ≤ dims j) :
+    (hbc : ∀ j : Fin k, b j < c j ∧ b j < dims j) :
     (rule5BoxSolution (dims := dims) b c hbc).IsTight ∧
     (∀ x : MultiIdx dims,
       (projImpl (rule5BoxSolution (dims := dims) b c hbc)).U x =

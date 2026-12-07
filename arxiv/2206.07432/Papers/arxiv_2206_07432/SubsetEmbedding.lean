@@ -44,14 +44,14 @@ $u \subset \mathbb{N}$ (`Finset ℕ`):
 ## Source correspondence
 
 * `CompactEmbedding3.tex` (`arXiv:2206.07432v1`):
-  - Section 2, `\label{InfDim}` and `\label{InfDimThm}` proof (lines 558–588, 601–636):
+  - Section 2 and Theorem 2.1 proof (lines 558–588, 601–636):
     `subsetEquivFinTensorProd`, `subsetToInfiniteL2CLM`, `norm_subsetToInfiniteL2CLM_le`,
     `isCompactOperator_subsetToInfiniteL2CLM`, `exists_norm_sq_subsetToInfiniteL2CLM_gt`,
     `inner_subsetToInfiniteL2CLM_eq_zero_of_ne`.
 
 ## Formalization notes
 
-* In Section 2 (`\label{InfDim}`), the ANOVA zero-mean condition
+* In Section 2, the ANOVA zero-mean condition
   $\int_\Omega k(s, t) \, d\mu(t) = 0$ was placed inside `\begin{comment}...\end{comment}` in the
   source TeX; it is stated explicitly as `IsAnovaKernel H μ` in
   `inner_subsetToInfiniteL2CLM_eq_zero_of_ne`.

@@ -1,5 +1,7 @@
 # Relativistic Non-Abelian Chern–Simons–Higgs Vortex Equations on Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Implicit physical hypothesis $\lambda > 0$ and constant-source boundary case $\lambda = \lambda_0$ in Theorem 1.1(i), Eq. (1.8), and Lemma 3.1 / Eq. (3.7) (`main.tex:82-85, 118-127, 297-302, 327-335`)**:
@@ -36,14 +38,14 @@
 - **Title**: *Existence of solutions to relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs*
 - **Author(s)**: Yuanyang Hu
 - **Copyright**: Copyright © 2022 Yuanyang Hu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.08747 (`arXiv:2203.08747v1`); arXiv math.AP (2022)
+- **Source**: https://arxiv.org/abs/2203.08747 (`arXiv:2203.08747v2`); arXiv math.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all compiled mathematical sections (Sections 1–4) and the main existence theorem (Theorem 1.1) of Yuanyang Hu, *Existence of solutions to relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs* (`arXiv:2203.08747v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all compiled mathematical sections (Sections 1–4) and the main existence theorem (Theorem 1.1) of Yuanyang Hu, *Existence of solutions to relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs* (`arXiv:2203.08747v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Graph calculus and discrete functional inequalities (Section 2)**: Weighted graph Laplacian $\Delta$, carré du champ $\Gamma(u,v)$, zero-mean subspace $H^0(V)$ and Poisson solver, discrete $W^{1,2}(V)$ compactness (Lemma 2.1), Poincaré inequality (Lemma 2.2), Trudinger–Moser inequality (Lemma 2.3), $L^r$ interpolation (Lemma 2.4), and the Abelian Chern–Simons–Higgs threshold, extremal solution, monotonicity, and $\lambda \to \infty$ asymptotics (Theorem 2.5 and Propositions 2.6–2.8).
 - **Cartan matrix decomposition and quadratic forms (Sections 1 & 3)**: Symmetrization $K^T = PS$, positivity of $R = (K^T)^{-1}\mathbf{1}$ and $Q^{-1}$, positive definiteness of $A = P^{-1}S^{-1}P^{-1}$ and $Q = R S R$, spectral coercivity $\gamma \sum_i x_i^2 \le x^T A x$, and concrete witnesses for rank-1 $A_1$ and non-symmetric rank-2 $B_2$.

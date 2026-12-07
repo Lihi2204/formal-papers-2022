@@ -1,6 +1,8 @@
 # A Mathematical Theory for Mass Lumping and Its Generalization with Applications to Isogeometric Analysis
 
-Complete, `sorry`-free Lean 4 formalization of the mathematical theory in `arXiv:2212.03614v1`
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 formalization of the mathematical theory in `arXiv:2212.03614v4`
 (*Computer Methods in Applied Mechanics and Engineering* 410C (2023), 116033), proved entirely
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external
 megatheorems.
@@ -10,7 +12,7 @@ megatheorems.
 None.
 
 All mathematical definitions, lemmas, propositions, theorems, corollaries, examples, and proof
-arguments compiled in `Article.tex` (`arXiv:2212.03614v1`, DOI
+arguments compiled in `Article.tex` (`arXiv:2212.03614v4`, DOI
 `10.1016/j.cma.2023.116033`) were formalized faithfully without requiring corrections or
 statement repairs.
 
@@ -19,7 +21,7 @@ statement repairs.
 - **Title**: A mathematical theory for mass lumping and its generalization with applications to
   isogeometric analysis
 - **Authors**: Yannis Voet, Espen Sande, Annalisa Buffa
-- **arXiv Identifier & Version**: `arXiv:2212.03614v1` (pinned to the single source version in
+- **arXiv Identifier & Version**: `arXiv:2212.03614v4` (pinned to the single source version in
   `Article.tex`, dated 2022-12-07),
   https://arxiv.org/abs/2212.03614
 - **Published Journal Version (DOI)**: *Computer Methods in Applied Mechanics and Engineering*

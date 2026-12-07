@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlo Janna, Andrea Franceschini,
    Jacob B. Schroder, and Luke Olson, "Parallel Energy-Minimization Prolongation for Algebraic
-   Multigrid", arXiv:2208.02995, https://arxiv.org/abs/2208.02995 (SIAM J. Sci. Comput.,
+   Multigrid", arXiv:2208.02995v1, https://arxiv.org/abs/2208.02995v1 (SIAM J. Sci. Comput.,
    2023-09-26, DOI: https://doi.org/10.1137/22m1513794). Original paper copyright (c) 2022-2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ public import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 This module formalizes the constrained energy-minimization prolongation framework of Section 3.0
 and the matrix-free sparse matrix-matrix (SpMM) product equivalence of Section 4 in Janna,
-Franceschini, Schroder, and Olson (`arXiv:2208.02995`).
+Franceschini, Schroder, and Olson (`arXiv:2208.02995v1`).
 
 ## Main declarations
 
@@ -61,20 +61,20 @@ Franceschini, Schroder, and Olson (`arXiv:2208.02995`).
 
 ## Source correspondence
 
-- `EMIN.tex`, Section 3.0 (`\label{sec:emin}`):
-  - `\eqref{inKern}`: `prolongationMat_mul_eq_nearKernelMat_iff`,
+- `EMIN.tex`, Section 3.0:
+  - Eq. (3.1): `prolongationMat_mul_eq_nearKernelMat_iff`,
     `range_nearKernelMat_le_range_prolongationMat_iff`.
-  - `\eqref{enlPatt}`: `patternUnitMatrix`, `StrongReach`, `expandedPattern`,
+  - Eq. (3.3): `patternUnitMatrix`, `StrongReach`, `expandedPattern`,
     `pow_mul_patternUnitMatrix_pos_iff`, `expandedPattern_mono`.
-  - `\eqref{TSP}`, `\eqref{TSP_cond}`, `\eqref{Constr}`, `\eqref{Constr_Mat}`:
+  - Eqs. (3.5), (3.6), (3.7), (3.8):
     `rowSupport`, `constraintMatrix`, `constraintRhs`, `localConstraintBlock`,
     `rowPartitionEquiv`, `constraintMatrix_transpose_submatrix_rowPartitionEquiv`,
     `nearKernel_constraints_tfae`.
-  - `\eqref{mincol}`, `\eqref{minblk}`, `\eqref{11blk}`: `colSupport`, `energyMatrix`,
+  - Eqs. (3.9), (3.10), (3.11): `colSupport`, `energyMatrix`,
     `energyRhs`, `localEnergyBlock`, `colPartitionEquiv`,
     `energyMatrix_submatrix_colPartitionEquiv`, `posDef_energyMatrix`, `energy_trace_eq`,
     `energyMatrix_mulVec_eq_energyRhs_iff`.
-  - `\eqref{sadsys}`: `constraintMatrix_mulVec_injective_iff`, `isUnit_schurConstraint`,
+  - Eq. (3.12): `constraintMatrix_mulVec_injective_iff`, `isUnit_schurConstraint`,
     `isUnit_saddlePointMatrix`, `saddlePoint_mulVec_iff`, `existsUnique_saddlePoint_mulVec`,
     `isLeast_energyTrace_of_saddlePoint`, `existsUnique_energyTrace_minimizer`.
 - `Implement.tex`, Section 4 (`Implement.tex:45-48`):
@@ -82,7 +82,7 @@ Franceschini, Schroder, and Olson (`arXiv:2208.02995`).
     `energyMatrix_mulVec_eq_fromBlocks_mul_fromRows_zero`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_02995
 
@@ -102,7 +102,7 @@ def rowSupport [DecidableEq F] [DecidableEq C] (pat : Finset (F × C)) (i : F) :
   (pat.filter (·.1 = i)).image Prod.snd
 
 theorem rowSupport_def [DecidableEq F] [DecidableEq C] (pat : Finset (F × C)) (i : F) :
-    rowSupport pat i = (pat.filter (·.1 = i)).image Prod.snd := rfl
+    rowSupport pat i = (pat.filter (·.1 = i)).image Prod.snd := by rfl
 
 @[simp, grind =] theorem mem_rowSupport_iff [DecidableEq F] [DecidableEq C]
     {pat : Finset (F × C)} {i : F} {c : C} :
@@ -115,7 +115,7 @@ def colSupport [DecidableEq F] [DecidableEq C] (pat : Finset (F × C)) (c : C) :
   (pat.filter (·.2 = c)).image Prod.fst
 
 theorem colSupport_def [DecidableEq F] [DecidableEq C] (pat : Finset (F × C)) (c : C) :
-    colSupport pat c = (pat.filter (·.2 = c)).image Prod.fst := rfl
+    colSupport pat c = (pat.filter (·.2 = c)).image Prod.fst := by rfl
 
 @[simp, grind =] theorem mem_colSupport_iff [DecidableEq F] [DecidableEq C]
     {pat : Finset (F × C)} {c : C} {i : F} :
@@ -134,7 +134,7 @@ def rowFiber [DecidableEq F] (pat : Finset (F × C)) (i : F) : Finset (PatternId
   Finset.univ.filter fun e : PatternIdx pat ↦ e.1.1 = i
 
 theorem rowFiber_def [DecidableEq F] (pat : Finset (F × C)) (i : F) :
-    rowFiber pat i = Finset.univ.filter fun e : PatternIdx pat ↦ e.1.1 = i := rfl
+    rowFiber pat i = Finset.univ.filter fun e : PatternIdx pat ↦ e.1.1 = i := by rfl
 
 @[simp, grind =] theorem mem_rowFiber_iff [DecidableEq F] {pat : Finset (F × C)} {i : F}
     {e : PatternIdx pat} : e ∈ rowFiber pat i ↔ e.1.1 = i := by simp [rowFiber]
@@ -144,7 +144,7 @@ def colFiber [DecidableEq C] (pat : Finset (F × C)) (c : C) : Finset (PatternId
   Finset.univ.filter fun e : PatternIdx pat ↦ e.1.2 = c
 
 theorem colFiber_def [DecidableEq C] (pat : Finset (F × C)) (c : C) :
-    colFiber pat c = Finset.univ.filter fun e : PatternIdx pat ↦ e.1.2 = c := rfl
+    colFiber pat c = Finset.univ.filter fun e : PatternIdx pat ↦ e.1.2 = c := by rfl
 
 @[simp, grind =] theorem mem_colFiber_iff [DecidableEq C] {pat : Finset (F × C)} {c : C}
     {e : PatternIdx pat} : e ∈ colFiber pat c ↔ e.1.2 = c := by simp [colFiber]
@@ -175,15 +175,16 @@ theorem card_colFiber_eq_card_colSupport [DecidableEq F] [DecidableEq C]
 
 /-- Indicator matrix $\overline{P}_0$ of a sparsity pattern `pat`, having `1` on `pat` and `0`
 elsewhere. -/
+@[expose]
 def patternUnitMatrix [DecidableEq F] [DecidableEq C] (pat : Finset (F × C)) : Matrix F C ℝ :=
   Matrix.of fun i c ↦ if (i, c) ∈ pat then 1 else 0
 
 theorem patternUnitMatrix_def [DecidableEq F] [DecidableEq C] (pat : Finset (F × C)) :
-    patternUnitMatrix pat = Matrix.of fun i c ↦ if (i, c) ∈ pat then 1 else 0 := rfl
+    patternUnitMatrix pat = Matrix.of fun i c ↦ if (i, c) ∈ pat then 1 else 0 := by rfl
 
 @[simp, grind =] theorem patternUnitMatrix_apply [DecidableEq F] [DecidableEq C]
     (pat : Finset (F × C)) (i : F) (c : C) :
-    patternUnitMatrix pat i c = if (i, c) ∈ pat then 1 else 0 := rfl
+    patternUnitMatrix pat i c = if (i, c) ∈ pat then 1 else 0 := by rfl
 
 /-- `patternUnitMatrix pat` lies in `Matrix.sparsitySubmodule ℝ (pat : Set (F × C))`. -/
 theorem patternUnitMatrix_mem_sparsitySubmodule [DecidableEq F] [DecidableEq C]
@@ -204,7 +205,7 @@ section SoCExpansion
 variable {F C : Type*}
 
 /-- Directed reachability in exactly `k` nonzero steps of a square matrix `S : Matrix F F ℝ`. -/
-def StrongReach (S : Matrix F F ℝ) : ℕ → F → F → Prop
+@[expose] def StrongReach (S : Matrix F F ℝ) : ℕ → F → F → Prop
   | 0, i, j => i = j
   | k + 1, i, j => ∃ l : F, S i l ≠ 0 ∧ StrongReach S k l j
 
@@ -340,7 +341,7 @@ theorem expandedPattern_def [Fintype F] [Fintype C] [DecidableEq F] [DecidableEq
     (pat : Finset (F × C)) (S : Matrix F F ℝ) (k : ℕ) :
     expandedPattern pat S k = by
       classical
-      exact Finset.univ.filter fun e : F × C ↦ 0 < (S ^ k * patternUnitMatrix pat) e.1 e.2 := rfl
+      exact Finset.univ.filter fun e : F × C ↦ 0 < (S ^ k * patternUnitMatrix pat) e.1 e.2 := by rfl
 
 @[simp, grind =] theorem mem_expandedPattern_iff [Fintype F] [Fintype C] [DecidableEq F]
     [DecidableEq C] {pat : Finset (F × C)} {S : Matrix F F ℝ} {k : ℕ} {e : F × C} :
@@ -383,29 +384,29 @@ variable {F C K : Type*}
 
 /-- Extracts the coordinate vector `PatternIdx pat → ℝ` of entries of `W : Matrix F C ℝ` on
 `pat`. -/
-def vecOfWeight (pat : Finset (F × C)) (W : Matrix F C ℝ) : PatternIdx pat → ℝ :=
+@[expose] def vecOfWeight (pat : Finset (F × C)) (W : Matrix F C ℝ) : PatternIdx pat → ℝ :=
   fun e ↦ W e.1.1 e.1.2
 
 theorem vecOfWeight_def (pat : Finset (F × C)) (W : Matrix F C ℝ) :
-    vecOfWeight pat W = fun e : PatternIdx pat ↦ W e.1.1 e.1.2 := rfl
+    vecOfWeight pat W = fun e : PatternIdx pat ↦ W e.1.1 e.1.2 := by rfl
 
 @[simp, grind =] theorem vecOfWeight_apply (pat : Finset (F × C)) (W : Matrix F C ℝ)
-    (e : PatternIdx pat) : vecOfWeight pat W e = W e.1.1 e.1.2 := rfl
+    (e : PatternIdx pat) : vecOfWeight pat W e = W e.1.1 e.1.2 := by rfl
 
 @[simp, grind =] theorem vecOfWeight_zero (pat : Finset (F × C)) :
-    vecOfWeight pat (0 : Matrix F C ℝ) = 0 := rfl
+    vecOfWeight pat (0 : Matrix F C ℝ) = 0 := by rfl
 
 @[simp, grind =] theorem vecOfWeight_add (pat : Finset (F × C)) (W₁ W₂ : Matrix F C ℝ) :
-    vecOfWeight pat (W₁ + W₂) = vecOfWeight pat W₁ + vecOfWeight pat W₂ := rfl
+    vecOfWeight pat (W₁ + W₂) = vecOfWeight pat W₁ + vecOfWeight pat W₂ := by rfl
 
 @[simp, grind =] theorem vecOfWeight_sub (pat : Finset (F × C)) (W₁ W₂ : Matrix F C ℝ) :
-    vecOfWeight pat (W₁ - W₂) = vecOfWeight pat W₁ - vecOfWeight pat W₂ := rfl
+    vecOfWeight pat (W₁ - W₂) = vecOfWeight pat W₁ - vecOfWeight pat W₂ := by rfl
 
 @[simp, grind =] theorem vecOfWeight_neg (pat : Finset (F × C)) (W : Matrix F C ℝ) :
-    vecOfWeight pat (-W) = -vecOfWeight pat W := rfl
+    vecOfWeight pat (-W) = -vecOfWeight pat W := by rfl
 
 @[simp, grind =] theorem vecOfWeight_smul (pat : Finset (F × C)) (a : ℝ) (W : Matrix F C ℝ) :
-    vecOfWeight pat (a • W) = a • vecOfWeight pat W := rfl
+    vecOfWeight pat (a • W) = a • vecOfWeight pat W := by rfl
 
 /-- Embeds a weight vector `w : PatternIdx pat → ℝ` into `Matrix F C ℝ` by zero-extension
 outside `pat`. -/
@@ -415,11 +416,11 @@ def weightOfVec [DecidableEq F] [DecidableEq C] (pat : Finset (F × C))
 
 theorem weightOfVec_def [DecidableEq F] [DecidableEq C] (pat : Finset (F × C))
     (w : PatternIdx pat → ℝ) :
-    weightOfVec pat w = Matrix.of fun i c ↦ if h : (i, c) ∈ pat then w ⟨(i, c), h⟩ else 0 := rfl
+    weightOfVec pat w = Matrix.of fun i c ↦ if h : (i, c) ∈ pat then w ⟨(i, c), h⟩ else 0 := by rfl
 
 @[simp, grind =] theorem weightOfVec_apply [DecidableEq F] [DecidableEq C]
     (pat : Finset (F × C)) (w : PatternIdx pat → ℝ) (i : F) (c : C) :
-    weightOfVec pat w i c = if h : (i, c) ∈ pat then w ⟨(i, c), h⟩ else 0 := rfl
+    weightOfVec pat w i c = if h : (i, c) ∈ pat then w ⟨(i, c), h⟩ else 0 := by rfl
 
 /-- Every `weightOfVec pat w` belongs to `Matrix.sparsitySubmodule ℝ (pat : Set (F × C))`. -/
 theorem weightOfVec_mem_sparsitySubmodule [DecidableEq F] [DecidableEq C]
@@ -448,22 +449,22 @@ weight vectors `PatternIdx pat → ℝ`. -/
 def weightSubmoduleEquiv [DecidableEq F] [DecidableEq C] (pat : Finset (F × C)) :
     Matrix.sparsitySubmodule ℝ (pat : Set (F × C)) ≃ₗ[ℝ] (PatternIdx pat → ℝ) where
   toFun W := vecOfWeight pat W.1
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+  map_add' _ _ := by rfl
+  map_smul' _ _ := by rfl
   invFun w := ⟨weightOfVec pat w, weightOfVec_mem_sparsitySubmodule pat w⟩
   left_inv W := Subtype.ext (weightOfVec_vecOfWeight_of_mem W.2)
   right_inv w := vecOfWeight_weightOfVec pat w
 
 @[simp, grind =] theorem weightSubmoduleEquiv_apply [DecidableEq F] [DecidableEq C]
     (pat : Finset (F × C)) (W : Matrix.sparsitySubmodule ℝ (pat : Set (F × C))) :
-    weightSubmoduleEquiv pat W = vecOfWeight pat W.1 := rfl
+    weightSubmoduleEquiv pat W = vecOfWeight pat W.1 := by rfl
 
 @[simp, grind =] theorem weightSubmoduleEquiv_symm_apply [DecidableEq F] [DecidableEq C]
     (pat : Finset (F × C)) (w : PatternIdx pat → ℝ) :
-    ((weightSubmoduleEquiv pat).symm w).1 = weightOfVec pat w := rfl
+    ((weightSubmoduleEquiv pat).symm w).1 = weightOfVec pat w := by rfl
 
 /-- Columnwise partition equivalence `PatternIdx pat ≃ Σ c : C, {i : F // (i, c) ∈ pat}`. -/
-def colPartitionEquiv (pat : Finset (F × C)) :
+@[expose] def colPartitionEquiv (pat : Finset (F × C)) :
     PatternIdx pat ≃ Σ c : C, {i : F // (i, c) ∈ pat} where
   toFun e := ⟨e.1.2, ⟨e.1.1, e.2⟩⟩
   invFun x := ⟨(x.2.1, x.1), x.2.2⟩
@@ -471,14 +472,14 @@ def colPartitionEquiv (pat : Finset (F × C)) :
   right_inv x := by rcases x with ⟨c, ⟨i, h⟩⟩; rfl
 
 @[simp, grind =] theorem colPartitionEquiv_apply (pat : Finset (F × C)) (e : PatternIdx pat) :
-    colPartitionEquiv pat e = ⟨e.1.2, ⟨e.1.1, e.2⟩⟩ := rfl
+    colPartitionEquiv pat e = ⟨e.1.2, ⟨e.1.1, e.2⟩⟩ := by rfl
 
 @[simp, grind =] theorem colPartitionEquiv_symm_apply (pat : Finset (F × C))
     (x : Σ c : C, {i : F // (i, c) ∈ pat}) :
-    (colPartitionEquiv pat).symm x = ⟨(x.2.1, x.1), x.2.2⟩ := rfl
+    (colPartitionEquiv pat).symm x = ⟨(x.2.1, x.1), x.2.2⟩ := by rfl
 
 /-- Rowwise partition equivalence `PatternIdx pat ≃ Σ i : F, {c : C // (i, c) ∈ pat}`. -/
-def rowPartitionEquiv (pat : Finset (F × C)) :
+@[expose] def rowPartitionEquiv (pat : Finset (F × C)) :
     PatternIdx pat ≃ Σ i : F, {c : C // (i, c) ∈ pat} where
   toFun e := ⟨e.1.1, ⟨e.1.2, e.2⟩⟩
   invFun x := ⟨(x.1, x.2.1), x.2.2⟩
@@ -486,11 +487,11 @@ def rowPartitionEquiv (pat : Finset (F × C)) :
   right_inv x := by rcases x with ⟨i, ⟨c, h⟩⟩; rfl
 
 @[simp, grind =] theorem rowPartitionEquiv_apply (pat : Finset (F × C)) (e : PatternIdx pat) :
-    rowPartitionEquiv pat e = ⟨e.1.1, ⟨e.1.2, e.2⟩⟩ := rfl
+    rowPartitionEquiv pat e = ⟨e.1.1, ⟨e.1.2, e.2⟩⟩ := by rfl
 
 @[simp, grind =] theorem rowPartitionEquiv_symm_apply (pat : Finset (F × C))
     (x : Σ i : F, {c : C // (i, c) ∈ pat}) :
-    (rowPartitionEquiv pat).symm x = ⟨(x.1, x.2.1), x.2.2⟩ := rfl
+    (rowPartitionEquiv pat).symm x = ⟨(x.1, x.2.1), x.2.2⟩ := by rfl
 
 /-- Reduced energy Hessian matrix `K` indexed by `PatternIdx pat`, coupling entries in the same
 coarse column `c`. -/
@@ -500,21 +501,21 @@ def energyMatrix [DecidableEq C] (A_ff : Matrix F F ℝ) (pat : Finset (F × C))
 
 theorem energyMatrix_def [DecidableEq C] (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) :
     energyMatrix A_ff pat =
-      Matrix.of fun e₁ e₂ ↦ if e₁.1.2 = e₂.1.2 then A_ff e₁.1.1 e₂.1.1 else 0 := rfl
+      Matrix.of fun e₁ e₂ ↦ if e₁.1.2 = e₂.1.2 then A_ff e₁.1.1 e₂.1.1 else 0 := by rfl
 
 @[simp, grind =] theorem energyMatrix_apply [DecidableEq C] (A_ff : Matrix F F ℝ)
     (pat : Finset (F × C)) (e₁ e₂ : PatternIdx pat) :
-    energyMatrix A_ff pat e₁ e₂ = if e₁.1.2 = e₂.1.2 then A_ff e₁.1.1 e₂.1.1 else 0 := rfl
+    energyMatrix A_ff pat e₁ e₂ = if e₁.1.2 = e₂.1.2 then A_ff e₁.1.1 e₂.1.1 else 0 := by rfl
 
 /-- Reduced energy right-hand-side vector `f`, collecting `-A_fc e.1.1 e.1.2`. -/
-def energyRhs (A_fc : Matrix F C ℝ) (pat : Finset (F × C)) : PatternIdx pat → ℝ :=
+@[expose] def energyRhs (A_fc : Matrix F C ℝ) (pat : Finset (F × C)) : PatternIdx pat → ℝ :=
   fun e ↦ -A_fc e.1.1 e.1.2
 
 theorem energyRhs_def (A_fc : Matrix F C ℝ) (pat : Finset (F × C)) :
-    energyRhs A_fc pat = fun e : PatternIdx pat ↦ -A_fc e.1.1 e.1.2 := rfl
+    energyRhs A_fc pat = fun e : PatternIdx pat ↦ -A_fc e.1.1 e.1.2 := by rfl
 
 @[simp, grind =] theorem energyRhs_apply (A_fc : Matrix F C ℝ) (pat : Finset (F × C))
-    (e : PatternIdx pat) : energyRhs A_fc pat e = -A_fc e.1.1 e.1.2 := rfl
+    (e : PatternIdx pat) : energyRhs A_fc pat e = -A_fc e.1.1 e.1.2 := by rfl
 
 /-- Near-kernel constraint matrix `B` indexed by `PatternIdx pat` and `F × K`, so `Bᵀ *ᵥ w = g`
 enforces `W * V_c = V_f`. -/
@@ -524,44 +525,44 @@ def constraintMatrix [DecidableEq F] (V_c : Matrix C K ℝ) (pat : Finset (F × 
 
 theorem constraintMatrix_def [DecidableEq F] (V_c : Matrix C K ℝ) (pat : Finset (F × C)) :
     constraintMatrix V_c pat =
-      Matrix.of fun e jk ↦ if e.1.1 = jk.1 then V_c e.1.2 jk.2 else 0 := rfl
+      Matrix.of fun e jk ↦ if e.1.1 = jk.1 then V_c e.1.2 jk.2 else 0 := by rfl
 
 @[simp, grind =] theorem constraintMatrix_apply [DecidableEq F] (V_c : Matrix C K ℝ)
     (pat : Finset (F × C)) (e : PatternIdx pat) (jk : F × K) :
-    constraintMatrix V_c pat e jk = if e.1.1 = jk.1 then V_c e.1.2 jk.2 else 0 := rfl
+    constraintMatrix V_c pat e jk = if e.1.1 = jk.1 then V_c e.1.2 jk.2 else 0 := by rfl
 
 /-- Flattened near-kernel right-hand-side vector `g : (F × K) → ℝ` collecting `V_f`. -/
 def constraintRhs (V_f : Matrix F K ℝ) : (F × K) → ℝ := fun ik ↦ V_f ik.1 ik.2
 
 theorem constraintRhs_def (V_f : Matrix F K ℝ) :
-    constraintRhs V_f = fun ik : F × K ↦ V_f ik.1 ik.2 := rfl
+    constraintRhs V_f = fun ik : F × K ↦ V_f ik.1 ik.2 := by rfl
 
 @[simp, grind =] theorem constraintRhs_apply (V_f : Matrix F K ℝ) (ik : F × K) :
-    constraintRhs V_f ik = V_f ik.1 ik.2 := rfl
+    constraintRhs V_f ik = V_f ik.1 ik.2 := by rfl
 
 /-- Coarse-column principal submatrix $A(\mathcal{I}_c, \mathcal{I}_c)$ of `A_ff`. -/
-def localEnergyBlock (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) (c : C) :
+@[expose] def localEnergyBlock (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) (c : C) :
     Matrix {i : F // (i, c) ∈ pat} {i : F // (i, c) ∈ pat} ℝ :=
   A_ff.submatrix Subtype.val Subtype.val
 
 theorem localEnergyBlock_def (A_ff : Matrix F F ℝ) (pat : Finset (F × C)) (c : C) :
-    localEnergyBlock A_ff pat c = A_ff.submatrix Subtype.val Subtype.val := rfl
+    localEnergyBlock A_ff pat c = A_ff.submatrix Subtype.val Subtype.val := by rfl
 
 @[simp, grind =] theorem localEnergyBlock_apply (A_ff : Matrix F F ℝ) (pat : Finset (F × C))
     (c : C) (i j : {i : F // (i, c) ∈ pat}) :
-    localEnergyBlock A_ff pat c i j = A_ff i.1 j.1 := rfl
+    localEnergyBlock A_ff pat c i j = A_ff i.1 j.1 := by rfl
 
 /-- Fine-row submatrix $V_c(\mathcal{J}_i, :)$ of `V_c`. -/
-def localConstraintBlock (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i : F) :
+@[expose] def localConstraintBlock (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i : F) :
     Matrix {c : C // (i, c) ∈ pat} K ℝ :=
   V_c.submatrix Subtype.val id
 
 theorem localConstraintBlock_def (V_c : Matrix C K ℝ) (pat : Finset (F × C)) (i : F) :
-    localConstraintBlock V_c pat i = V_c.submatrix Subtype.val id := rfl
+    localConstraintBlock V_c pat i = V_c.submatrix Subtype.val id := by rfl
 
 @[simp, grind =] theorem localConstraintBlock_apply (V_c : Matrix C K ℝ) (pat : Finset (F × C))
     (i : F) (c : {c : C // (i, c) ∈ pat}) (k : K) :
-    localConstraintBlock V_c pat i c k = V_c c.1 k := rfl
+    localConstraintBlock V_c pat i c k = V_c c.1 k := by rfl
 
 /-- Under `colPartitionEquiv pat`, `energyMatrix A_ff pat` is block-diagonal with diagonal blocks
 `localEnergyBlock A_ff pat c`. -/
@@ -605,26 +606,26 @@ def prolongationMat [DecidableEq C] (W : Matrix F C ℝ) : Matrix (F ⊕ C) C �
   Matrix.fromRows W (1 : Matrix C C ℝ)
 
 theorem prolongationMat_def [DecidableEq C] (W : Matrix F C ℝ) :
-    prolongationMat W = Matrix.fromRows W (1 : Matrix C C ℝ) := rfl
+    prolongationMat W = Matrix.fromRows W (1 : Matrix C C ℝ) := by rfl
 
 @[simp, grind =] theorem prolongationMat_apply_inl [DecidableEq C] (W : Matrix F C ℝ)
-    (i : F) (c : C) : prolongationMat W (Sum.inl i) c = W i c := rfl
+    (i : F) (c : C) : prolongationMat W (Sum.inl i) c = W i c := by rfl
 
 @[simp, grind =] theorem prolongationMat_apply_inr [DecidableEq C] (W : Matrix F C ℝ)
-    (c c' : C) : prolongationMat W (Sum.inr c) c' = (1 : Matrix C C ℝ) c c' := rfl
+    (c c' : C) : prolongationMat W (Sum.inr c) c' = (1 : Matrix C C ℝ) c c' := by rfl
 
 /-- Near-kernel matrix $V = [V_f;\; V_c]$ partitioned along `F ⊕ C`. -/
 def nearKernelMat (V_f : Matrix F K ℝ) (V_c : Matrix C K ℝ) : Matrix (F ⊕ C) K ℝ :=
   Matrix.fromRows V_f V_c
 
 theorem nearKernelMat_def (V_f : Matrix F K ℝ) (V_c : Matrix C K ℝ) :
-    nearKernelMat V_f V_c = Matrix.fromRows V_f V_c := rfl
+    nearKernelMat V_f V_c = Matrix.fromRows V_f V_c := by rfl
 
 @[simp, grind =] theorem nearKernelMat_apply_inl (V_f : Matrix F K ℝ) (V_c : Matrix C K ℝ)
-    (i : F) (k : K) : nearKernelMat V_f V_c (Sum.inl i) k = V_f i k := rfl
+    (i : F) (k : K) : nearKernelMat V_f V_c (Sum.inl i) k = V_f i k := by rfl
 
 @[simp, grind =] theorem nearKernelMat_apply_inr (V_f : Matrix F K ℝ) (V_c : Matrix C K ℝ)
-    (c : C) (k : K) : nearKernelMat V_f V_c (Sum.inr c) k = V_c c k := rfl
+    (c : C) (k : K) : nearKernelMat V_f V_c (Sum.inr c) k = V_c c k := by rfl
 
 /-- `prolongationMat W` always has injective `mulVec`. -/
 theorem prolongationMat_mulVec_injective [Fintype C] [DecidableEq C] (W : Matrix F C ℝ) :
@@ -1425,7 +1426,7 @@ theorem laplacian_fin_two_witness :
       simp [WStar, A_ff, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
     have h2' : energyRhs A_fc pat ⬝ᵥ vecOfWeight pat WStar = 5 / 4 := by
       have h2 : energyRhs A_fc pat ⬝ᵥ vecOfWeight pat WStar =
-          ∑ e : PatternIdx pat, (-A_fc e.1.1 e.1.2) * WStar e.1.1 e.1.2 := rfl
+          ∑ e : PatternIdx pat, (-A_fc e.1.1 e.1.2) * WStar e.1.1 e.1.2 := by rfl
       rw [h2, sum_rowPartition_of_mem (fun i c ↦ (-A_fc i c) * WStar i c) fun i c hc ↦ by
         exfalso; apply hc; rw [hpat_univ]; exact Finset.mem_univ _]
       simp [A_fc, WStar, Fin.sum_univ_two]; norm_num

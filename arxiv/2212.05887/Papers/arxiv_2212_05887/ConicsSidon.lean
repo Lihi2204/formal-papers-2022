@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gábor Péter Nagy, "Thin Sidon sets and the
-   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v1,
+   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v2,
    https://arxiv.org/abs/2212.05887. Copyright © 2022 Gábor Péter Nagy, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ public import Papers.arxiv_2212_05887.SidonNonlinearity
 # Affine Conics over $\mathbb{F}_{2^m}$ and Sidon Sets
 
 Formalizes Section 5 (`sec:conics`) of Gábor Péter Nagy, *Thin Sidon sets and the nonlinearity of
-vectorial Boolean functions* (`arXiv:2212.05887v1`).
+vectorial Boolean functions* (`arXiv:2212.05887v2`).
 
 ## Main declarations
 

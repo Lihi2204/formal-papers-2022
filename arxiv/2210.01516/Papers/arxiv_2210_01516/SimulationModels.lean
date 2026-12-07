@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Małgorzata Łazęcka, Bartosz Kołodziejek,
    Jan Mielniczuk, "Analysis of Conditional Randomisation and Permutation schemes with
-   application to conditional independence testing", arXiv:2210.01516 (v1),
+   application to conditional independence testing", arXiv:2210.01516 (v2),
    https://arxiv.org/abs/2210.01516. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 # Section 5 Simulation Models for Conditional Independence Testing
 
 This module formalizes, under standard Lean axioms, the four simulation models from Section 5 of
-`arXiv:2210.01516v1`, their Gaussian threshold representation, full-support positivity,
+`arXiv:2210.01516v2`, their Gaussian threshold representation, full-support positivity,
 conditional-independence properties, uniform `XOR` projection, default $s = 4$ models, positivity
 of `cmiFunctional`, and linear shrinkage invariance.
 
@@ -32,7 +32,7 @@ of `cmiFunctional`, and linear shrinkage invariance.
 * `modelYToXZ`, `modelXZToY`, `modelXYToZ`, `modelXOR`: parametric simulation PMFs on
   `Fin 2 × Fin 2 × (Fin s → Fin 2)`.
 * `modelYToXZDefault`, `modelXZToYDefault`, `modelXYToZDefault`, `modelXORDefault`: default
-  $s = 4$ models (`arXiv:2210.01516v1`, lines 450–454, 476) and shrinkage corollaries.
+  $s = 4$ models (`arXiv:2210.01516v2`, lines 450–454, 476) and shrinkage corollaries.
 
 ## Formalization Notes
 
@@ -223,7 +223,7 @@ private lemma sum_modelYToXZ_weights_eq_one (s : ℕ) (γ σ : ℝ) (hσ : 0 < �
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
   norm_num
 
-/-- Simulation model `'Y to XZ'` (`arXiv:2210.01516v1`, Section 5): $Y \sim \mathrm{Bern}(1/2)$,
+/-- Simulation model `'Y to XZ'` (`arXiv:2210.01516v2`, Section 5): $Y \sim \mathrm{Bern}(1/2)$,
 and conditionally on $Y = y$, $(\tilde{X}, \tilde{Z}_1, \dots, \tilde{Z}_s) \sim
 \mathcal{N}_{s+1}(y \gamma_s, \sigma^2 I_{s+1})$ thresholded at $1/2$ and $\gamma^i/2$, giving
 $X \mid Y = y \sim \mathrm{Bern}(\Phi((2y - 1)/(2\sigma)))$ and
@@ -331,7 +331,7 @@ private lemma sum_modelXZToY_weights_eq_one (s : ℕ) (σ : ℝ) (hσ : 0 < σ) 
       fun _ _ ↦ sum_bernWeight _,
     ENNReal.ofReal_one]
 
-/-- Simulation model `'XZ to Y'` (`arXiv:2210.01516v1`, Section 5): $X, Z_1, \dots, Z_s$ are
+/-- Simulation model `'XZ to Y'` (`arXiv:2210.01516v2`, Section 5): $X, Z_1, \dots, Z_s$ are
 independent $\mathrm{Bern}(1/2)$ and
 $Y \mid X = x, Z = z \sim \mathrm{Bern}(1 - \Phi(((x + \sum_i z_i)/(s + 1) - 1/2)/\sigma))$. -/
 def modelXZToY (s : ℕ) (σ : ℝ) (hσ : 0 < σ) : PMF (Fin 2 × Fin 2 × (Fin s → Fin 2)) :=
@@ -406,7 +406,7 @@ private lemma sum_modelXYToZ_weights_eq_one (s : ℕ) (α : ℝ) :
   simp_rw [Fintype.sum_prod_type, ← Finset.mul_sum, sum_prod_bernWeight, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]; norm_num
 
-/-- Simulation model `'XY to Z'` (`arXiv:2210.01516v1`, Section 5): $X, Y \sim \mathrm{Bern}(1/2)$
+/-- Simulation model `'XY to Z'` (`arXiv:2210.01516v2`, Section 5): $X, Y \sim \mathrm{Bern}(1/2)$
 are independent and $Z_1, \dots, Z_s$ are conditionally independent given $(X, Y)$ with
 $Z_i \mid X = x, Y = y \sim \mathrm{Bern}(1 - \Phi(\alpha (1/2 - (x + y)/2)))$. -/
 def modelXYToZ (s : ℕ) (α : ℝ) : PMF (Fin 2 × Fin 2 × (Fin s → Fin 2)) :=
@@ -501,7 +501,7 @@ private lemma sum_modelXOR_weights_eq_one (s : ℕ) (hs : 2 ≤ s) (β : ℝ) (h
       fun _ _ ↦ sum_fin2_xor_y _ β,
     ENNReal.ofReal_one]
 
-/-- Simulation model `'XOR'` (`arXiv:2210.01516v1`, Section 5): $X, Z_1, \dots, Z_s$ are
+/-- Simulation model `'XOR'` (`arXiv:2210.01516v2`, Section 5): $X, Z_1, \dots, Z_s$ are
 independent $\mathrm{Bern}(1/2)$, $P(Y = 1 \mid X + Z_1 + Z_2 \equiv_2 1) =
 P(Y = 0 \mid X + Z_1 + Z_2 \equiv_2 0) = \beta$, and $Z_3, \dots, Z_s$ are independent of
 $(X, Y, Z_1, Z_2)$. -/
@@ -551,7 +551,7 @@ private lemma marginalZ_modelXOR (s : ℕ) (hs : 2 ≤ s) (β : ℝ) (hβ0 : 0 <
   rw [← sum_marginalXZ_eq_marginalZ]; simp_rw [marginalXZ_modelXOR]; simp [pow_succ']
 
 /-- In Model `'XOR'`, all triples $(x, y, z)$ are equally likely under the
-conditional-independence projection $p_{ci}(x, y, z) = 2^{-(s + 2)}$ (`arXiv:2210.01516v1`,
+conditional-independence projection $p_{ci}(x, y, z) = 2^{-(s + 2)}$ (`arXiv:2210.01516v2`,
 line 476). -/
 theorem ciProjection_modelXOR (s : ℕ) (hs : 2 ≤ s) (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1)
     (w : Fin 2 × Fin 2 × (Fin s → Fin 2)) :

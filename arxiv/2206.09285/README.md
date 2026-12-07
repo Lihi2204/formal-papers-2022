@@ -1,5 +1,7 @@
 # Formalization of *Q-linear Convergence of Distributed Optimization with Barzilai-Borwein Step Sizes* (`arXiv:2206.09285`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`module` system) formalization of Iyanuoluwa Emiola, *"Q-linear Convergence of Distributed Optimization with Barzilai-Borwein Step Sizes"*, `arXiv:2206.09285v1` (submitted 2022-06-18).
 
 ## Formalization Notes

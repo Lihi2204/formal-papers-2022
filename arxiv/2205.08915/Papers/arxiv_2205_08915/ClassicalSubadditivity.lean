@@ -20,7 +20,7 @@ This module formalizes bipartite and multipartite marginals, classical mutual in
 inequality with exact equality characterization, bipartite and multipartite subadditivity of base-2
 Shannon entropy with independence equality characterization, and support-rank subadditivity from
 Henrik Wilming, *"Correlations in typicality and an affirmative solution to the exact catalytic
-entropy conjecture"*, `arXiv:2205.08915v1`.
+entropy conjecture"*, `arXiv:2205.08915v2`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ entropy conjecture"*, `arXiv:2205.08915v1`.
 
 ## Source correspondence
 
-Read against `exact_solution_cec.tex` (`arXiv:2205.08915v1`):
+Read against `exact_solution_cec.tex` (`arXiv:2205.08915v2`):
 
 * Lines 203–210 (`\label{thm:classical}` bipartite marginalization):
   `tensorVec`, `marginalLeft`, `marginalRight`, `piVec`, `piMarginal`.

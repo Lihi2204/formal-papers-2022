@@ -109,7 +109,7 @@ analysis from Chau–Leung (`arXiv:2212.12647v1`, Section 3.4):
   `hn : n = m * α` with `1 ≤ α`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_12647
 
@@ -122,7 +122,7 @@ section PrefixTrajectories
 
 /-- Order-preserving embedding of prefix column indices `Fin (z + 1)` into `Fin (n + 1)` for
 `z ≤ n`. -/
-def prefixColIdx {n z : ℕ} (hz : z ≤ n) (i : Fin (z + 1)) : Fin (n + 1) :=
+@[expose] def prefixColIdx {n z : ℕ} (hz : z ≤ n) (i : Fin (z + 1)) : Fin (n + 1) :=
   Fin.castLE (Nat.succ_le_succ hz) i
 
 lemma prefixColIdx_def {n z : ℕ} (hz : z ≤ n) :
@@ -150,7 +150,7 @@ theorem prefixColIdx_injective {n z : ℕ} (hz : z ≤ n) :
 /-- Intermediate prefix trajectory matrix
 $\mathbf{X}^z = (\mathbf{x}(t_0)\ \mathbf{x}(t_1)\ \dots\ \mathbf{x}(t_z)) \in
 \mathbb{R}^{d \times (z+1)}$ retaining the first `z + 1` columns of `X` for `z ≤ n`. -/
-def prefixMatrix {d n : ℕ} {z : ℕ} (hz : z ≤ n) (X : Matrix (Fin d) (Fin (n + 1)) ℝ) :
+@[expose] def prefixMatrix {d n : ℕ} {z : ℕ} (hz : z ≤ n) (X : Matrix (Fin d) (Fin (n + 1)) ℝ) :
     Matrix (Fin d) (Fin (z + 1)) ℝ :=
   Matrix.of fun row i ↦ X row (prefixColIdx hz i)
 
@@ -187,7 +187,7 @@ theorem trajectoryCol_prefixMatrix {d n z : ℕ} (hz : z ≤ n)
 /-- Family of intermediate prefix trajectory matrices $\{\mathbf{X}_j^z\}_{j=1}^M$ in
 $\mathbb{R}^{d \times (z+1)}$ obtained by restricting each sample trajectory `X j` to its first
 `z + 1` columns. -/
-def prefixFamily {M d n : ℕ} {z : ℕ} (hz : z ≤ n)
+@[expose] def prefixFamily {M d n : ℕ} {z : ℕ} (hz : z ≤ n)
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) :
     Fin M → Matrix (Fin d) (Fin (z + 1)) ℝ :=
   fun j ↦ prefixMatrix hz (X j)
@@ -274,7 +274,7 @@ private lemma frobenius_norm_sq_eq_sum {d m : ℕ} (A : Matrix (Fin d) (Fin m) �
 
 /-- Initial centroid matrices $\frac{1}{\mathrm{card}(C_l)} \sum_{\lambda_j = l} \mathbf{X}_j^z$ at
 prefix horizon `z ≤ n` induced by a cluster label vector `assign` from a previous stage. -/
-noncomputable def prefixInitMeans {M k d n z : ℕ} (hz : z ≤ n)
+@[expose] noncomputable def prefixInitMeans {M k d n z : ℕ} (hz : z ≤ n)
     (assign : Fin M → Fin k) (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) :
     Fin k → Matrix (Fin d) (Fin (z + 1)) ℝ :=
   lloydUpdateMeans (prefixFamily hz X) assign
@@ -325,7 +325,7 @@ theorem prefixInitMeans_restrict_assign_eq {M k d n z₁ z₂ : ℕ}
 /-- Incremental centroid initialization from horizon `z₁` to `z₂`: reuses `prevMeans` verbatim on
 existing columns `c ≤ z₁` and averages only the newly arrived trajectory columns `z₁ < c ≤ z₂`
 across `clusterSet assign l`. -/
-noncomputable def prefixInitMeansIncremental {M k d n z₁ z₂ : ℕ}
+@[expose] noncomputable def prefixInitMeansIncremental {M k d n z₁ z₂ : ℕ}
     (h₂ : z₂ ≤ n) (assign : Fin M → Fin k)
     (prevMeans : Fin k → Matrix (Fin d) (Fin (z₁ + 1)) ℝ)
     (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) (l : Fin k) :
@@ -495,7 +495,7 @@ theorem prefixWCSS_le_extend {M k d n z₁ z₂ : ℕ}
 `iters` iterations of `lloydStep` on `prefixFamily hz X` starting from the previous stage's
 assignment `assign` (whose first step uses the warm-start centroids `prefixInitMeans hz assign X`).
 -/
-noncomputable def onTheFlyStageStep {M k d n z : ℕ} [NeZero k]
+@[expose] noncomputable def onTheFlyStageStep {M k d n z : ℕ} [NeZero k]
     (hz : z ≤ n) (iters : ℕ) (X : Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ)
     (assign : Fin M → Fin k) : Fin M → Fin k :=
   (lloydStep (prefixFamily hz X))^[iters] assign
@@ -581,7 +581,7 @@ theorem onTheFlyStageStep_fixed_of_card_le {M k d n z : ℕ} [NeZero k]
 /-- Multi-stage *on-the-fly-$\alpha$* clustering schedule across checkpoints
 `z = α, 2 * α, ..., m * α` (`m * α ≤ n`), executing `iters` iterations of `onTheFlyStageStep` at
 each checkpoint starting from initial assignment `assign₀`. -/
-noncomputable def onTheFlySchedule {M k d n : ℕ} [NeZero k] (α : ℕ) :
+@[expose] noncomputable def onTheFlySchedule {M k d n : ℕ} [NeZero k] (α : ℕ) :
     (m : ℕ) → (iters : ℕ) → (m * α ≤ n) →
       (Fin M → Matrix (Fin d) (Fin (n + 1)) ℝ) → (Fin M → Fin k) → (Fin M → Fin k)
   | 0, _, _, _, assign₀ => assign₀
@@ -638,7 +638,7 @@ section ComplexityBounds
 /-- Cumulative per-iteration distance-evaluation cost
 $\sum_{i=1}^m M k d \alpha i$ across `m` re-classification checkpoints of *on-the-fly-$\alpha$*,
 where stage `i` processes $M$ trajectories against $k$ centroids of length $d \alpha i$. -/
-def onTheFlyOps (M k d α m : ℕ) : ℕ :=
+@[expose] def onTheFlyOps (M k d α m : ℕ) : ℕ :=
   ∑ i ∈ Finset.Icc 1 m, M * k * d * α * i
 
 lemma onTheFlyOps_def (M k d α : ℕ) :

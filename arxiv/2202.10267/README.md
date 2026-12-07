@@ -1,5 +1,7 @@
 # Greedy Approximation Algorithms for Sparse Collections (`arXiv:2202.10267`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Guillermo Rey, *Greedy approximation algorithms for sparse collections* (`arXiv:2202.10267`, Publicacions Matemàtiques, DOI `10.5565/publmat6812411`).
 
 All modules compile under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external axiomatic pillars. Every compiled definition, lemma, algorithm, theorem, corollary, remark, and counterexample in `snippet.tex` is proved; for the unlabelled dyadic-rectangle counterexample (Theorem 4.4 at `snippet.tex:780-784`), the formalization supplies both the amended theorem under the sharp dimension hypothesis `2 ≤ d` and formal disproofs at `d = 1` and `d = 0` (see `## Formalization Notes`).
@@ -41,7 +43,7 @@ Source checked: `snippet.tex` (`arXiv:2202.10267`, Guillermo Rey, *Greedy approx
 - **Title**: *Greedy approximation algorithms for sparse collections*
 - **Author(s)**: Guillermo Rey
 - **Copyright**: Copyright © 2024 Guillermo Rey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.10267 (`arXiv:2202.10267`); DOI: https://doi.org/10.5565/publmat6812411; Publicacions Matemàtiques
+- **Source**: https://arxiv.org/abs/2202.10267 (`arXiv:2202.10267v1`); DOI: https://doi.org/10.5565/publmat6812411; Publicacions Matemàtiques
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

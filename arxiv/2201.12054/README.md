@@ -1,8 +1,10 @@
 # Regularized Minimal-Norm Solution of an Overdetermined System of First Kind Integral Equations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Patricia Díaz de Alba, Luisa Fermo, Federica Pes, and Giuseppe Rodriguez,
 *"Regularized minimal-norm solution of an overdetermined system of first kind integral equations"*,
-[`arXiv:2201.12054v1`](https://arxiv.org/abs/2201.12054)
+[`arXiv:2201.12054v2`](https://arxiv.org/abs/2201.12054)
 (DOI: [`10.1007/s11075-022-01282-2`](https://doi.org/10.1007/s11075-022-01282-2),
 *Numerical Algorithms* 92, 471–502 (2023)), compiled from
 `paperarxiv2.tex`.
@@ -10,13 +12,13 @@ Lean 4 formalization of Patricia Díaz de Alba, Luisa Fermo, Federica Pes, and G
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies observed in the compiled source
-`paperarxiv2.tex` (`arXiv:2201.12054v1`, DOI:
+`paperarxiv2.tex` (`arXiv:2201.12054v2`, DOI:
 `10.1007/s11075-022-01282-2`) relative to the paper's standing assumptions, together with
 compiling counterexamples and amended statements formalized under standard Lean axioms.
 
 ### 1. Remark 4.2 (`paperarxiv2.tex`, lines 1159–1169): Truncation index $\kappa_{\mathrm{d}} = N_m$ as $\delta \to 0$
 
-- **Compiled statement (`arXiv:2201.12054v1`, Remark 4.2, lines 1166–1168)**:
+- **Compiled statement (`arXiv:2201.12054v2`, Remark 4.2, lines 1166–1168)**:
   > *"Indeed, from (4.7) and (4.8), $\kappa_{\mathrm{d}}=N_m$ when $\delta\to 0$, and $f^{(N_m)}$ coincides with the minimal-norm solution $f^\dagger$."*
 - **Note**: While Morozov discrepancy regularization $f^{(\kappa_{\mathrm{d}})}$ does
   converge unconditionally to $f^\dagger(\mathbf{g}_{\mathrm{exact}})$ as $\delta \to 0$ whenever
@@ -54,7 +56,7 @@ compiling counterexamples and amended statements formalized under standard Lean 
 
 ### 2. Section 6 (`paperarxiv2.tex`, line 1553): Printed coefficient in closed form for $\psi_2(h_i)$
 
-- **Compiled statement (`arXiv:2201.12054v1`, Section 6, lines 1548–1554)**:
+- **Compiled statement (`arXiv:2201.12054v2`, Section 6, lines 1548–1554)**:
   $$\psi_2(h_i) = g_2(h_i) - \left[\frac{(\alpha-\beta)h_i}{2z_0}+\alpha\right]\theta(0,h_i)
     + \frac{\alpha-\beta}{2}\left[\frac{h_i}{z_0}+1\right]\theta(z_0,h_i) + 2\beta h_i - z_0(\alpha-\beta)
     - \frac{a-b}{4z_0}\left[\operatorname{arsinh}(2h_i) - \operatorname{arsinh}(2(z_0+h_i))\right].$$
@@ -78,7 +80,7 @@ compiling counterexamples and amended statements formalized under standard Lean 
 - **Title**: *Regularized minimal-norm solution of an overdetermined system of first kind integral equations*
 - **Author(s)**: Patricia Díaz de Alba, Luisa Fermo, Federica Pes, Giuseppe Rodriguez
 - **Copyright**: Copyright © 2022 Patricia Díaz de Alba, Luisa Fermo, Federica Pes, Giuseppe Rodriguez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.12054 (`arXiv:2201.12054v1`); DOI: https://doi.org/10.1007/s11075-022-01282-2; Numerical Algorithms 92, 471-502 (2023)
+- **Source**: https://arxiv.org/abs/2201.12054 (`arXiv:2201.12054v2`); DOI: https://doi.org/10.1007/s11075-022-01282-2; Numerical Algorithms 92, 471-502 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -114,7 +116,7 @@ All theorems and lemmas in this formalization are verified under **standard Lean
   computed matrix condition numbers, Gaussian / adaptive Gauss–Kronrod quadrature approximations,
   the heuristic L-curve corner-detection algorithm (Hansen–Jensen–Rodriguez), empirical plots/tables
   (Figures 2–8, Table 1), and empirical comparisons with Galerkin/TGSVD or linear-spline discretizations.
-- **Source discrepancies**: Two statement discrepancies in `arXiv:2201.12054v1` (Remark 4.2 and
+- **Source discrepancies**: Two statement discrepancies in `arXiv:2201.12054v2` (Remark 4.2 and
   the printed `(a - b) / (4 z₀)` coefficient in `ψ₂` at line 1553) are documented with compiling
   counterexamples and adjusted formulations in `## Formalization Notes`.
 

@@ -1,14 +1,16 @@
-# *Some consequences of Glaisher's map and a generalization of Sylvester's theorem* (`arXiv:2209.10274v1`)
+# *Some consequences of Glaisher's map and a generalization of Sylvester's theorem* (`arXiv:2209.10274v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Formalization notes for Darlison Nyirenda and Molatelo Rapudi, *Some consequences of Glaisher's map and a generalization of Sylvester's theorem*, `arXiv:2209.10274v1` (`main.tex`).
+Formalization notes for Darlison Nyirenda and Molatelo Rapudi, *Some consequences of Glaisher's map and a generalization of Sylvester's theorem*, `arXiv:2209.10274v3` (`main.tex`).
 
-All stated definitions, propositions, theorems, corollaries, and numerical examples in `arXiv:2209.10274v1` hold verbatim as written. One intermediate display inside the proof of Corollary 2.1 omits a minus sign as recorded below.
+All stated definitions, propositions, theorems, corollaries, and numerical examples in `arXiv:2209.10274v3` hold verbatim as written. One intermediate display inside the proof of Corollary 2.1 omits a minus sign as recorded below.
 
 ### 1. Missing negation sign in the proof of Corollary 2.1 (`main.tex`, line 146)
 
-- **Source location**: `arXiv:2209.10274v1`, Section 2, proof of Corollary 2.1, displayed equation on line 146 of `main.tex`.
+- **Source location**: `arXiv:2209.10274v3`, Section 2, proof of Corollary 2.1, displayed equation on line 146 of `main.tex`.
 - **Printed display (`main.tex`, line 146)**: After establishing (line 137)
   $$\sum_{n=0}^{\infty} d(n) q^n = \sum_{n=0}^{\infty} d(n) q^n + 2 \sum_{n=0}^{\infty} \sum_{k=1}^{n} a_k d(n - k) q^n + 2 \sum_{n=0}^{\infty} f_o(n, 2, t) q^n$$
   where $a_k = (-1)^j$ for $k = 2 t j^2$ ($j \ge 1$) and $a_k = 0$ otherwise, solving for $\sum_{n=0}^{\infty} f_o(n, 2, t) q^n$ omits the minus sign and prints
@@ -22,14 +24,14 @@ All stated definitions, propositions, theorems, corollaries, and numerical examp
 - **Title**: *Some consequences of Glaisher's map and a generalization of Sylvester's theorem*
 - **Author(s)**: Darlison Nyirenda, Molatelo Rapudi
 - **Copyright**: Copyright © 2022 Darlison Nyirenda, Molatelo Rapudi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.10274 (`arXiv:2209.10274v1`, 2022-09-21); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2209.10274 (`arXiv:2209.10274v3`, 2022-09-21); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-This formalization covers all definitions, propositions, theorems, corollaries, explicit bijections, generating-series identities, parity congruences, and worked numerical examples in Sections 1–3 of `main.tex` (`arXiv:2209.10274v1`).
+This formalization covers all definitions, propositions, theorems, corollaries, explicit bijections, generating-series identities, parity congruences, and worked numerical examples in Sections 1–3 of `main.tex` (`arXiv:2209.10274v3`).
 
 One sign typo inside an intermediate display of the proof of Corollary 2.1 (`main.tex`, line 146) is documented with a compiling counterexample and sharp verified statement in `## Formalization Notes`.
 

@@ -1,5 +1,7 @@
 # Global Regular Solutions for the Multi-Dimensional Kuramoto–Sivashinsky Equation (`arXiv:2203.14739v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Global Regular Solutions for the Multi-dimensional Kuramoto-Sivashinsky Equation posed on Smooth Domains*

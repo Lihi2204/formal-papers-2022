@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Giovanni Domenico Di Salvo (Giovanni D. Di Salvo), "Extended explanation of
    Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in C^2 and a
-   discussion of their measure", arXiv:2211.05046 (v2), https://arxiv.org/abs/2211.05046
+   discussion of their measure", arXiv:2211.05046 (v3), https://arxiv.org/abs/2211.05046
    (DOI: 10.48550/arXiv.2211.05046v2). Copyright (c) 2022 Giovanni Domenico Di Salvo, retained
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode); provided without warranties (Section 5).
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Normed.Module.Connected
 # Punctured-Disk Pole Decomposition for Rational Maps
 
 This module formalizes Lemma 2.2 (`\label{analysis}`, lines 247–265) of Giovanni D. Di Salvo's
-exposition `arXiv:2211.05046v2` of S. Yu. Orevkov's construction, decomposing the superlevel set
+exposition `arXiv:2211.05046v3` of S. Yu. Orevkov's construction, decomposing the superlevel set
 $\Omega(r, T) = \{z \in \overline{\mathbb{C}} \setminus r^{-1}(\infty) : |r(z)| > T\}$ of a
 complex rational map with simple poles into pairwise disjoint punctured topological disks around the
 poles.

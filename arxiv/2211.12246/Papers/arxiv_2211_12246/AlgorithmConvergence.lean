@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,57 +17,57 @@ public import Papers.arxiv_2211_12246.NonStronglyConvex
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# Topological Gradient Descent Algorithm and Convergence (`arXiv:2211.12246v5`, Sections 6.3–6.4)
+# Topological Gradient Descent Algorithm and Convergence (`arXiv:2211.12246v7`, Sections 6.3–6.4)
 
 Reduced value-function expansion along descent sets (`lem_diff_J_reduced`), existence of Armijo
-step sizes (`lem_exist_tk`), the topological gradient descent algorithm (`alg_top`) formalized via
-`IsTopGradAlgTrace` and well-definedness existence theorems, summability of step-weighted
+step sizes (`lem_exist_tk`), the topological gradient descent algorithm (Algorithm 1) formalized
+via `IsTopGradAlgTrace` and well-definedness existence theorems, summability of step-weighted
 residuals (`lem_conv_basic`), and the main convergence and finite-termination theorems
 (`thm_convergence`).
 
 ## Main declarations
 
-- `Papers.arxiv_2211_12246.topResidual` (`eq_def_rhok`): optimality-violation residual
+- `Papers.arxiv_2211_12246.topResidual` (Eq. (6.1)): optimality-violation residual
   $\rho_A := (DJ(A))^- = \min(DJ(A), 0)$ and its $L^1$ equivalence with `defectDelta`.
 - `Papers.arxiv_2211_12246.lem_diff_J_reduced_of_expansion`,
   `Papers.arxiv_2211_12246.lem_diff_J_reduced`,
-  `Papers.arxiv_2211_12246.lem_diff_J_reduced_nsc` (`lem_diff_J_reduced`): reduced expansion of
+  `Papers.arxiv_2211_12246.lem_diff_J_reduced_nsc` (Lemma 6.4): reduced expansion of
   $J(A \triangle D) - J(A)$ along subsets $D \subseteq R_k$.
-- `Papers.arxiv_2211_12246.SatisfiesArmijoDescent` (`eq_ls_descent`),
+- `Papers.arxiv_2211_12246.SatisfiesArmijoDescent` (Eq. (6.5)),
   `Papers.arxiv_2211_12246.lem_exist_tk_of_reduced`,
   `Papers.arxiv_2211_12246.lem_exist_tk`,
-  `Papers.arxiv_2211_12246.lem_exist_tk_nsc` (`lem_exist_tk`): existence of Armijo step sizes
+  `Papers.arxiv_2211_12246.lem_exist_tk_nsc` (Lemma 6.5): existence of Armijo step sizes
   when $\|\rho_k\|_{L^1(\Omega)} > 0$.
 - `Papers.arxiv_2211_12246.IsTopGradAlgTrace`, `Papers.arxiv_2211_12246.exists_topGradAlgTrace`,
-  `Papers.arxiv_2211_12246.exists_topGradAlgTrace_nsc` (`alg_top`): Algorithm 1 trace
+  `Papers.arxiv_2211_12246.exists_topGradAlgTrace_nsc` (Algorithm 1): Algorithm 1 trace
   specification and deterministic realization.
-- `Papers.arxiv_2211_12246.lem_conv_basic` (`lem_conv_basic`): strict value decrease and
+- `Papers.arxiv_2211_12246.lem_conv_basic` (Lemma 6.6): strict value decrease and
   summability $\sum_{k=0}^\infty t_k \|\rho_k\|_{L^1(\Omega)} < \infty$.
 - `Papers.arxiv_2211_12246.thm_convergence`,
-  `Papers.arxiv_2211_12246.thm_convergence_nsc` (`thm_convergence`, `exit1`, `exit2`): exact
+  `Papers.arxiv_2211_12246.thm_convergence_nsc` (Theorem 6.7): exact
   dichotomy between finite termination at a $\delta_{\mathrm{tol}}$-solution and an infinite
   minimizing sequence with $\|\rho_k\|_{L^1(\Omega)} \to 0$, plus finite termination for
   $\delta_{\mathrm{tol}} > 0$.
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Sections 6.3–6.4:
-- `\label{eq_def_rhok}`: `topResidual`
-- `\label{eq_ls_descent}`: `SatisfiesArmijoDescent`
-- `\label{lem_diff_J_reduced}`: `lem_diff_J_reduced_of_expansion`, `lem_diff_J_reduced`,
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Sections 6.3–6.4:
+- Eq. (6.1) (`top.tex:1115–1117`): `topResidual`
+- Eq. (6.5) (`top.tex:1252–1254`): `SatisfiesArmijoDescent`
+- Lemma 6.4 (`top.tex:1282–1287`): `lem_diff_J_reduced_of_expansion`, `lem_diff_J_reduced`,
   `lem_diff_J_reduced_nsc`
-- `\label{lem_exist_tk}`: `lem_exist_tk_of_reduced`, `lem_exist_tk`, `lem_exist_tk_nsc`
-- `\label{alg_top}`: `IsTopGradAlgTrace`, `exists_topGradAlgTrace`, `exists_topGradAlgTrace_nsc`
-- `\label{lem_conv_basic}`: `lem_conv_basic`
-- `\label{thm_convergence}` (`\label{exit1}`, `\label{exit2}`): `thm_convergence`,
-  `thm_convergence_nsc`
+- Lemma 6.5 (`top.tex:1304–1310`): `lem_exist_tk_of_reduced`, `lem_exist_tk`, `lem_exist_tk_nsc`
+- Algorithm 1 (`top.tex:1336–1365`): `IsTopGradAlgTrace`, `exists_topGradAlgTrace`,
+  `exists_topGradAlgTrace_nsc`
+- Lemma 6.6 (`top.tex:1376–1386`): `lem_conv_basic`
+- Theorem 6.7 (`top.tex:1398–1407`): `thm_convergence`, `thm_convergence_nsc`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,7 @@ namespace Papers.arxiv_2211_12246
 
 section ResidualAndReducedExpansion
 
-/-- Topological optimality residual (`\label{eq_def_rhok}`, `top.tex:1116`):
+/-- Topological optimality residual (Eq. (6.1), `top.tex:1115–1117`):
 $\rho_A(x) := (DJ(A)(x))^- = \min(DJ(A)(x), 0)$. -/
 def topResidual {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
@@ -95,7 +95,7 @@ theorem topResidual_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (g : ℝ → EReal) (β : EuclideanSpace ℝ (Fin d) → ℝ)
     (A : Set (EuclideanSpace ℝ (Fin d))) (hA : NullMeasurableSet A (volume.restrict Ω))
     (x : EuclideanSpace ℝ (Fin d)) :
-    topResidual Ω S yd g β A hA x = min (topDeriv Ω S yd g β A hA x) 0 := rfl
+    topResidual Ω S yd g β A hA x = min (topDeriv Ω S yd g β A hA x) 0 := by rfl
 
 /-- Pointwise nonpositivity `topResidual ... x ≤ 0`. -/
 theorem topResidual_nonpos {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
@@ -165,7 +165,7 @@ theorem integral_abs_topResidual_eq_defectDelta {d : ℕ}
       defectDelta Ω S yd g β A hA uA :=
   (defectDelta_eq_neg_integral_min_topDeriv hβ hA hbarH_int htop_ae).2.symm
 
-/-- **Reduced expansion along descent sets (`\label{lem_diff_J_reduced}` — general form)**:
+/-- **Reduced expansion along descent sets** (Lemma 6.4 general form, `top.tex:1282–1287`):
 if `J(B) - J(A)` has an integral expansion against `f ∈ L¹(Ω)` with remainder `C |B ∆ A|^{1 + ν}`
 and `DJ(A) = σ(A) f` a.e., then for every null-measurable `D ⊆ descentSupport (topResidual ... A)`,
 `J(A ∆ D) - J(A) ≤ ∫ |χ_{A ∆ D} - χ_A| * ρ_A + C |(A ∆ D) ∆ A|^{1 + ν}`. -/
@@ -213,9 +213,9 @@ theorem lem_diff_J_reduced_of_expansion {d : ℕ} {Ω : Set (EuclideanSpace ℝ 
   dsimp only [μ_vol] at hint_eq
   linarith
 
-/-- **Reduced expansion along descent sets (`\label{lem_diff_J_reduced}`, strongly convex case)**:
-under `(A1)`–`(A6)` for $d \ge 1$, there exist explicit $C > 0, \nu > 0$ independent of $A, D$
-such that for every measurable $A$ and $D \subseteq R_A$,
+/-- **Reduced expansion along descent sets (Lemma 6.4, `top.tex:1282–1287`, strongly convex
+case)**: under `(A1)`–`(A6)` for $d \ge 1$, there exist explicit $C > 0, \nu > 0$ independent of
+$A, D$ such that for every measurable $A$ and $D \subseteq R_A$,
 $J(A \triangle D) - J(A) \le \int_\Omega |\chi_{A \triangle D} - \chi_A| \rho_A +
 C |D|^{1 + \nu}$. -/
 theorem lem_diff_J_reduced {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -262,7 +262,7 @@ theorem lem_diff_J_reduced {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (F
   rw [hexp_eq]
   linarith
 
-/-- **Reduced expansion along descent sets (`\label{lem_diff_J_reduced}`, non-strongly-convex
+/-- **Reduced expansion along descent sets (Lemma 6.4, `top.tex:1282–1287`, non-strongly-convex
 case)**: under `(A1)`–`(A3)`, `(A4')`, `(A5')`, `(A6)` for $d \ge 1$. -/
 theorem lem_diff_J_reduced_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
@@ -310,7 +310,7 @@ end ResidualAndReducedExpansion
 
 section ArmijoStepSize
 
-/-- Armijo line-search descent condition (`\label{eq_ls_descent}`, `top.tex:1252–1254`):
+/-- Armijo line-search descent condition (Eq. `(6.5)`, `top.tex:1252–1254`):
 $J(A \triangle D) \le J(A) + \sigma \int_\Omega |\chi_{A \triangle D} - \chi_A| \rho_A \, dx$. -/
 def SatisfiesArmijoDescent {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
@@ -345,11 +345,13 @@ private lemma armijo_excess_le_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace �
     {A : Set (EuclideanSpace ℝ (Fin d))} (hA : NullMeasurableSet A (volume.restrict Ω))
     {t : ℝ} (ht_nn : 0 ≤ t) {D : Set (EuclideanSpace ℝ (Fin d))}
     (hD : IsDescentDirection (volume.restrict Ω) (topResidual Ω S yd g β A hA) t D)
-    (hred : valueFunc Ω S yd g β (A ∆ D) (hA.symmDiff hD.2.1) - valueFunc Ω S yd g β A hA ≤
+    (hred : valueFunc Ω S yd g β (A ∆ D)
+        (hA.symmDiff (isDescentDirection_iff.mp hD).2.1) - valueFunc Ω S yd g β A hA ≤
       (∫ x, |charFun (A ∆ D) x - charFun A x| *
           topResidual Ω S yd g β A hA x ∂(volume.restrict Ω)) +
         C * ((volume.restrict Ω).real ((A ∆ D) ∆ A)) ^ (1 + ν)) :
-    valueFunc Ω S yd g β (A ∆ D) (hA.symmDiff hD.2.1) - valueFunc Ω S yd g β A hA -
+    valueFunc Ω S yd g β (A ∆ D) (hA.symmDiff (isDescentDirection_iff.mp hD).2.1) -
+      valueFunc Ω S yd g β A hA -
       σ * (∫ x, |charFun (A ∆ D) x - charFun A x| *
         topResidual Ω S yd g β A hA x ∂(volume.restrict Ω)) ≤
       -(1 - σ) * (∫ x, |topResidual Ω S yd g β A hA x| ∂(volume.restrict Ω)) * t +
@@ -366,7 +368,7 @@ private lemma armijo_excess_le_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace �
     have := mul_le_mul_of_nonneg_left hdesc h1σ
     linarith
   have hmeas_le : μ_vol.real ((A ∆ D) ∆ A) ≤ t * μ_vol.real (descentSupport ρ) := by
-    rw [hsymm]; exact hD.2.2.2
+    rw [hsymm]; exact (isDescentDirection_iff.mp hD).2.2.2
   have hrpow_le : (μ_vol.real ((A ∆ D) ∆ A)) ^ (1 + ν) ≤
       (μ_vol.real (descentSupport ρ)) ^ (1 + ν) * t ^ (1 + ν) := by
     calc (μ_vol.real ((A ∆ D) ∆ A)) ^ (1 + ν)
@@ -381,10 +383,10 @@ private lemma armijo_excess_le_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace �
     linarith
   linarith
 
-/-- **Existence of Armijo step sizes (`\label{lem_exist_tk}` — general form)**: whenever `C, ν > 0`
-give the reduced expansion at `A`, `σ ∈ (0, 1)`, and `0 < ∫ |ρ_A|`, there exists `t_tilde ∈ (0, 1]`
-such that every `t ∈ (0, t_tilde]` and every `D` satisfying `(6.2)` satisfies the Armijo descent
-condition `(6.4)`. -/
+/-- **Existence of Armijo step sizes (Lemma 6.5, `top.tex:1304–1310` — general form)**: whenever
+`C, ν > 0` give the reduced expansion at `A`, `σ ∈ (0, 1)`, and `0 < ∫ |ρ_A|`, there exists
+`t_tilde ∈ (0, 1]` such that every `t ∈ (0, t_tilde]` and every `D` satisfying `(6.2)` satisfies
+the Armijo descent condition `(6.5)`. -/
 theorem lem_exist_tk_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     {S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y} {yd : Y}
@@ -403,7 +405,7 @@ theorem lem_exist_tk_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))
       ∀ {t : ℝ}, t ∈ Set.Ioc (0 : ℝ) t_tilde →
         ∀ {D : Set (EuclideanSpace ℝ (Fin d))}
           (hD : IsDescentDirection (volume.restrict Ω) (topResidual Ω S yd g β A hA) t D),
-          SatisfiesArmijoDescent Ω S yd g β σ A hA D hD.2.1 := by
+          SatisfiesArmijoDescent Ω S yd g β σ A hA D (isDescentDirection_iff.mp hD).2.1 := by
   let μ_vol := volume.restrict Ω
   let ρ := topResidual Ω S yd g β A hA
   let R := μ_vol.real (descentSupport ρ)
@@ -417,7 +419,8 @@ theorem lem_exist_tk_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))
   let t₀ : ℝ := min 1 (((1 - σ) * N / denom) ^ ν⁻¹)
   have ht₀_pos : 0 < t₀ := lt_min zero_lt_one (Real.rpow_pos_of_pos (div_pos hnum_pos hdenom_pos) _)
   refine ⟨t₀, ht₀_pos, min_le_left _ _, fun {t} ht {D} hD ↦ ?_⟩
-  have hex := armijo_excess_le_of_reduced hσ hC hν hA ht.1.le hD (hred hD.1 hD.2.1)
+  obtain ⟨hD_sub, hD_nm, -, -⟩ := isDescentDirection_iff.mp hD
+  have hex := armijo_excess_le_of_reduced hσ hC hν hA ht.1.le hD (hred hD_sub hD_nm)
   have ht_le_pow : t ≤ ((1 - σ) * N / denom) ^ ν⁻¹ := ht.2.trans (min_le_right _ _)
   have ht_nu_le : t ^ ν ≤ (1 - σ) * N / denom := by
     calc t ^ ν ≤ (((1 - σ) * N / denom) ^ ν⁻¹) ^ ν := Real.rpow_le_rpow ht.1.le ht_le_pow hν.le
@@ -439,9 +442,9 @@ theorem lem_exist_tk_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))
   rw [satisfiesArmijoDescent_iff]
   linarith
 
-/-- **Existence of Armijo step sizes (`\label{lem_exist_tk}`, strongly convex case)**:
+/-- **Existence of Armijo step sizes (Lemma 6.5, `top.tex:1304–1310`, strongly convex case)**:
 under `(A1)`–`(A6)` for $d \ge 1$, if `0 < ∫ |ρ_A|`, there exists `t_tilde ∈ (0, 1]` such that
-Armijo descent `(6.4)` holds for every `t ∈ (0, t_tilde]` and feasible descent direction `D`. -/
+Armijo descent `(6.5)` holds for every `t ∈ (0, t_tilde]` and feasible descent direction `D`. -/
 theorem lem_exist_tk {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -456,12 +459,12 @@ theorem lem_exist_tk {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))
       ∀ {t : ℝ}, t ∈ Set.Ioc (0 : ℝ) t_tilde →
         ∀ {D : Set (EuclideanSpace ℝ (Fin d))}
           (hD : IsDescentDirection (volume.restrict Ω) (topResidual Ω S yd g β A hA) t D),
-          SatisfiesArmijoDescent Ω S yd g β σ A hA D hD.2.1 := by
+          SatisfiesArmijoDescent Ω S yd g β σ A hA D (isDescentDirection_iff.mp hD).2.1 := by
   obtain ⟨C, ν, hC, hν, hred⟩ := lem_diff_J_reduced hΩ hg hμ hS hβ
   exact lem_exist_tk_of_reduced hσ hC hν hA hρ_pos (fun hsub hnm ↦ hred hA hsub hnm)
 
-/-- **Existence of Armijo step sizes (`\label{lem_exist_tk}`, non-strongly-convex case)**:
-under `(A1)`–`(A3)`, `(A4')`, `(A5')`, `(A6)` for $d \ge 1$. -/
+/-- **Existence of Armijo step sizes (Lemma 6.5, `top.tex:1304–1310`, non-strongly-convex
+case)**: under `(A1)`–`(A3)`, `(A4')`, `(A5')`, `(A6)` for $d \ge 1$. -/
 theorem lem_exist_tk_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -476,7 +479,7 @@ theorem lem_exist_tk_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin
       ∀ {t : ℝ}, t ∈ Set.Ioc (0 : ℝ) t_tilde →
         ∀ {D : Set (EuclideanSpace ℝ (Fin d))}
           (hD : IsDescentDirection (volume.restrict Ω) (topResidual Ω S yd g β A hA) t D),
-          SatisfiesArmijoDescent Ω S yd g β σ A hA D hD.2.1 := by
+          SatisfiesArmijoDescent Ω S yd g β σ A hA D (isDescentDirection_iff.mp hD).2.1 := by
   obtain ⟨C, ν, hC, hν, hred⟩ := lem_diff_J_reduced_nsc hΩ hg hbdd hS hβ
   exact lem_exist_tk_of_reduced hσ hC hν hA hρ_pos (fun hsub hnm ↦ hred hA hsub hnm)
 
@@ -484,7 +487,7 @@ end ArmijoStepSize
 
 section AlgorithmAndConvergence
 
-/-- Trace specification for **Algorithm 1** (`\label{alg_top}`, `top.tex:1336–1365`).
+/-- Trace specification for **Algorithm 1** (`top.tex:1336–1365`).
 Captures any valid execution starting from `A₀` with backtracking ratio `τ ∈ (0, 1)`, Armijo
 parameter `σ ∈ (0, 1)`, and stopping tolerance `δ_tol ≥ 0`:
 - `stop = some m`: for `k < m`, `δ_tol < ‖ρ_k‖_{L¹}` and step `k` selects the smallest `j : ℕ`
@@ -525,9 +528,10 @@ structure IsTopGradAlgTrace {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
   hdesc : ∀ k, (∀ m, stop = some m → k < m) →
     IsDescentDirection (volume.restrict Ω) (topResidual Ω S yd g β (A k) (hA k))
       (τ ^ jStep k) (D k)
-  /-- Armijo acceptance `(6.4)` at every active step `k`. -/
+  /-- Armijo acceptance `(6.5)` at every active step `k`. -/
   harmijo : ∀ k (hk : ∀ m, stop = some m → k < m),
-    SatisfiesArmijoDescent Ω S yd g β σ (A k) (hA k) (D k) (hdesc k hk).2.1
+    SatisfiesArmijoDescent Ω S yd g β σ (A k) (hA k) (D k)
+      (isDescentDirection_iff.mp (hdesc k hk)).2.1
   /-- Backtracking minimality: whenever `0 < jStep k` at an active step `k`, the preceding trial
   step `τ ^ (jStep k - 1)` fails the Armijo descent condition for some maximal descent set `D'`. -/
   hmin_backtrack : ∀ k, (∀ m, stop = some m → k < m) → 0 < jStep k →
@@ -535,7 +539,7 @@ structure IsTopGradAlgTrace {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
       (topResidual Ω S yd g β (A k) (hA k)) (τ ^ (jStep k - 1)) D'),
       IsMaxDescentDirection (volume.restrict Ω)
         (topResidual Ω S yd g β (A k) (hA k)) (τ ^ (jStep k - 1)) D' ∧
-      ¬ SatisfiesArmijoDescent Ω S yd g β σ (A k) (hA k) D' hD'.2.1
+      ¬ SatisfiesArmijoDescent Ω S yd g β σ (A k) (hA k) D' (isDescentDirection_iff.mp hD').2.1
   /-- Symmetric-difference iterate update `A (k + 1) = A k ∆ D k` at every active step `k`. -/
   hupdate : ∀ k, (∀ m, stop = some m → k < m) → A (k + 1) = A k ∆ D k
 
@@ -581,7 +585,8 @@ theorem exists_topGradAlgTrace_of_reduced {d : ℕ} [NeZero d]
       IsDescentDirection μ_vol (topResidual Ω S yd g β X.1 X.2) (τ ^ j) (cand X j) :=
     maxDescentSet_isDescent (hρ_int X.1 X.2) (hpow_mem j)
   have hex_j (X : SSet) (hpos : 0 < ∫ x, |topResidual Ω S yd g β X.1 X.2 x| ∂μ_vol) :
-      ∃ j : ℕ, SatisfiesArmijoDescent Ω S yd g β σ X.1 X.2 (cand X j) (hcand_desc X j).2.1 := by
+      ∃ j : ℕ, SatisfiesArmijoDescent Ω S yd g β σ X.1 X.2 (cand X j)
+        (isDescentDirection_iff.mp (hcand_desc X j)).2.1 := by
     obtain ⟨t₀, ht₀_pos, -, ht₀⟩ := lem_exist_tk_of_reduced hσ hC hν X.2 hpos
       (fun hsub hnm ↦ hred X.2 hsub hnm)
     have hlim : Tendsto (fun j : ℕ ↦ τ ^ j) atTop (𝓝 0) :=
@@ -592,7 +597,7 @@ theorem exists_topGradAlgTrace_of_reduced {d : ℕ} [NeZero d]
     if h : 0 < ∫ x, |topResidual Ω S yd g β X.1 X.2 x| ∂μ_vol then
       let j := @Nat.find _ (fun _ ↦ Classical.propDecidable _) (hex_j X h)
       let D := cand X j
-      (⟨X.1 ∆ D, X.2.symmDiff (hcand_desc X j).2.1⟩, j, D)
+      (⟨X.1 ∆ D, X.2.symmDiff (isDescentDirection_iff.mp (hcand_desc X j)).2.1⟩, j, D)
     else (X, 0, ∅)
   let seq : ℕ → SSet := Nat.rec ⟨A₀, hA₀⟩ fun _ X ↦ (stepPair X).1
   let A : ℕ → Set (EuclideanSpace ℝ (Fin d)) := fun k ↦ (seq k).1
@@ -609,17 +614,19 @@ theorem exists_topGradAlgTrace_of_reduced {d : ℕ} [NeZero d]
       IsDescentDirection μ_vol (topResidual Ω S yd g β (A k) (hA k)) (τ ^ jStep k) (D k) ∧
       (∀ (hdesc_k : IsDescentDirection μ_vol (topResidual Ω S yd g β (A k) (hA k))
         (τ ^ jStep k) (D k)),
-        SatisfiesArmijoDescent Ω S yd g β σ (A k) (hA k) (D k) hdesc_k.2.1) ∧
+        SatisfiesArmijoDescent Ω S yd g β σ (A k) (hA k) (D k)
+          (isDescentDirection_iff.mp hdesc_k).2.1) ∧
       (0 < jStep k → ∃ D', ∃ (hD' : IsDescentDirection μ_vol
           (topResidual Ω S yd g β (A k) (hA k)) (τ ^ (jStep k - 1)) D'),
           IsMaxDescentDirection μ_vol
             (topResidual Ω S yd g β (A k) (hA k)) (τ ^ (jStep k - 1)) D' ∧
-          ¬ SatisfiesArmijoDescent Ω S yd g β σ (A k) (hA k) D' hD'.2.1) ∧
+          ¬ SatisfiesArmijoDescent Ω S yd g β σ (A k) (hA k) D'
+              (isDescentDirection_iff.mp hD').2.1) ∧
       A (k + 1) = A k ∆ D k := fun k hk_pos ↦ by
     let j₀ := @Nat.find _ (fun _ ↦ Classical.propDecidable _) (hex_j (seq k) hk_pos)
     have hsp : stepPair (seq k) =
         (⟨(seq k).1 ∆ cand (seq k) j₀,
-            (seq k).2.symmDiff (hcand_desc (seq k) j₀).2.1⟩,
+            (seq k).2.symmDiff (isDescentDirection_iff.mp (hcand_desc (seq k) j₀)).2.1⟩,
           j₀, cand (seq k) j₀) := by
       dsimp only [stepPair]
       exact dite_eq_left hk_pos
@@ -629,7 +636,7 @@ theorem exists_topGradAlgTrace_of_reduced {d : ℕ} [NeZero d]
       change (stepPair (seq k)).1.1 = (seq k).1 ∆ (stepPair (seq k)).2.2
       rw [hsp]
     have hspec : SatisfiesArmijoDescent Ω S yd g β σ (seq k).1 (seq k).2 (cand (seq k) j₀)
-        (hcand_desc (seq k) j₀).2.1 :=
+        (isDescentDirection_iff.mp (hcand_desc (seq k) j₀)).2.1 :=
       @Nat.find_spec _ (fun _ ↦ Classical.propDecidable _) (hex_j (seq k) hk_pos)
     refine ⟨?_, ?_, ?_, ?_, hA_eq⟩
     · rw [hj_eq, hD_eq]; exact hcand_max (seq k) j₀
@@ -716,7 +723,7 @@ theorem exists_topGradAlgTrace_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpac
     (hβ.add (integrable_minHamiltonian_of_hasBoundedDom hΩ (S := S) (yd := yd) hg hbdd hA uA))
     (topDeriv_ae_eq_nsc hΩ hg hbdd hS hβ hA hminA)
 
-/-- **Basic convergence lemma (`\label{lem_conv_basic}`, `top.tex:1376–1394`)**: for any infinite
+/-- **Basic convergence lemma (Lemma 6.6, `top.tex:1376–1394`)**: for any infinite
 execution (`stop = none`) of Algorithm 1 under `(A3)` and `(A6)`, the objective sequence is strictly
 decreasing (`J(A_{k+1}) < J(A_k)`) and the step-weighted residuals are summable:
 `Summable (fun k ↦ τ ^ jStep k * ∫ x, |topResidual ... (A k) x|)`. -/
@@ -741,9 +748,10 @@ theorem lem_conv_basic {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     have hdesc := htrace.hdesc k (hactive k)
     have harm := htrace.harmijo k (hactive k)
     have hupd := htrace.hupdate k (hactive k)
+    have hdesc_nm := (isDescentDirection_iff.mp hdesc).2.1
     have hval_eq : valueFunc Ω S yd g β (A (k + 1)) (hA (k + 1)) =
-        valueFunc Ω S yd g β (A k ∆ D k) ((hA k).symmDiff hdesc.2.1) :=
-      valueFunc_congr_ae S yd g β (hA (k + 1)) ((hA k).symmDiff hdesc.2.1)
+        valueFunc Ω S yd g β (A k ∆ D k) ((hA k).symmDiff hdesc_nm) :=
+      valueFunc_congr_ae S yd g β (hA (k + 1)) ((hA k).symmDiff hdesc_nm)
         (hupd ▸ ae_of_all _ fun _ ↦ Iff.rfl)
     have hchi := (lem_diffchi_rho
       (Eventually.of_forall (topResidual_nonpos Ω S yd g β (A k) (hA k))) (A k) hdesc).2
@@ -779,10 +787,10 @@ theorem lem_conv_basic {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     linarith [htele n]
   exact (le_div_iff₀' htrace.hσ.1).mpr hbound
 
-/-- **Abstract convergence theorem (`\label{thm_convergence}` core)**: given a uniform reduced
-expansion `(C, ν)` and optimality-defect error bound `J(A) - inf J ≤ ∫ |ρ_A|`, any execution trace
-of Algorithm 1 satisfies the exact `Xor` dichotomy between `exit1` (finite termination at a
-`δ_tol`-solution) and `exit2` (infinite sequence with `‖ρ_k‖_{L¹} → 0` and `J(A_k) → inf J`);
+/-- **Abstract convergence theorem (Theorem 6.7 core, `top.tex:1398–1407`)**: given a uniform
+reduced expansion `(C, ν)` and optimality-defect error bound `J(A) - inf J ≤ ∫ |ρ_A|`, any
+execution trace of Algorithm 1 satisfies the exact `Xor` dichotomy between finite termination at
+a `δ_tol`-solution and an infinite sequence with `‖ρ_k‖_{L¹} → 0` and `J(A_k) → inf J`;
 moreover `0 < δ_tol` forces finite termination. -/
 theorem thm_convergence_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
@@ -866,8 +874,9 @@ theorem thm_convergence_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin 
         rw [satisfiesArmijoDescent_iff, not_le] at hnot_arm
         let t_prev : ℝ := τ ^ (jStep k - 1)
         have ht_prev_pos : 0 < t_prev := pow_pos htrace.hτ.1 _
+        obtain ⟨hD'_sub, hD'_nm, -, -⟩ := isDescentDirection_iff.mp hD'
         have hex := armijo_excess_le_of_reduced htrace.hσ hC hν (hA k) ht_prev_pos.le hD'
-          (hred (hA k) hD'.1 hD'.2.1)
+          (hred (hA k) hD'_sub hD'_nm)
         have hR_le : μ_vol.real (descentSupport (topResidual Ω S yd g β (A k) (hA k))) ≤
             μ_vol.real Set.univ :=
           measureReal_mono (subset_univ _)
@@ -971,11 +980,11 @@ theorem thm_convergence_of_reduced {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin 
       rwa [Real.dist_eq, sub_zero, abs_of_nonneg (hN_nn K)] at h1
     linarith [htrace.hstop_cond K]
 
-/-- **Main convergence theorem (`\label{thm_convergence}`, strongly convex case `(A1)`–`(A6)`)**:
-for any trace of Algorithm 1 (`alg_top`) under `(A1)`–`(A6)` for $d \ge 1$, exactly one of
-`exit1` (finite termination at a $\delta_{\mathrm{tol}}$-solution) or `exit2` (infinite minimizing
-sequence with $\|\rho_k\|_{L^1(\Omega)} \to 0$) holds; in particular $\delta_{\mathrm{tol}} > 0$
-guarantees finite termination. -/
+/-- **Main convergence theorem (Theorem 6.7, `top.tex:1398–1407`, strongly convex case
+`(A1)`–`(A6)`)**: for any trace of Algorithm 1 under `(A1)`–`(A6)` for $d \ge 1$, exactly one of
+finite termination at a $\delta_{\mathrm{tol}}$-solution or an infinite minimizing sequence with
+$\|\rho_k\|_{L^1(\Omega)} \to 0$ holds; in particular $\delta_{\mathrm{tol}} > 0$ guarantees
+finite termination. -/
 theorem thm_convergence {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -1013,7 +1022,7 @@ theorem thm_convergence {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin 
     (topDeriv_ae_eq hΩ hg hμ hS hβ hB hminB)
   rwa [hdef]
 
-/-- **Main convergence theorem (`\label{thm_convergence}`, non-strongly-convex case
+/-- **Main convergence theorem (Theorem 6.7, `top.tex:1398–1407`, non-strongly-convex case
 `(A1)`–`(A3), (A4'), (A5'), (A6)`)**. -/
 theorem thm_convergence_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)

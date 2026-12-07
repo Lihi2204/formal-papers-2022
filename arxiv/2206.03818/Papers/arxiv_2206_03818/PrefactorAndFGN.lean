@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Krzysztof Burnecki,
    Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin, "Fractional Brownian motion with
    random Hurst exponent: accelerating diffusion and persistence transitions", arXiv:2206.03818
-   (v1), https://arxiv.org/abs/2206.03818v1, DOI: https://doi.org/10.1063/5.0101913. Original
+   (v1), https://arxiv.org/abs/2206.03818v2, DOI: https://doi.org/10.1063/5.0101913. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Probability.Moments.Covariance
 # Mandelbrot–van Ness Prefactor, Appendix A Derivation, and Fractional Gaussian Noise
 
 Formalization of Section 2 (ll. 159–199) and Appendix A (`\label{appA}`, ll. 858–904) of
-Balcerek et al. (`arXiv:2206.03818v1`):
+Balcerek et al. (`arXiv:2206.03818v2`):
 
 1. **Two-sided Brownian extension** (Eq. on ll. 168–173): evaluation, zero mean, variance
    `|t|`, covariance `twoSidedFbmCov (1 / 2) s t`, and `IsTwoSidedFBM (1 / 2)` for
@@ -70,14 +70,14 @@ Balcerek et al. (`arXiv:2206.03818v1`):
 
 ## Source correspondence
 
-Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
+Compiled source `Chaos_text.tex` (`arXiv:2206.03818v2`):
 * Section 2, ll. 163–178: two-sided Brownian extension, Mandelbrot–van Ness
   integral, self-similarity, and `H = 1 / 2` Brownian case.
 * Appendix A (`\label{appA}`, ll. 858–904): `\label{eq-msd-a1}`–`\label{eq-msd-a2}` and Eq. (A6).
 
 ## Formalization notes
 
-In `Chaos_text.tex` (`arXiv:2206.03818v1`), Appendix A
+In `Chaos_text.tex` (`arXiv:2206.03818v2`), Appendix A
 `\label{eq-dera3}` (ll. 884–886) writes a finite-`a` equality for `incompleteBetaTailIntegral a H`
 omitting `O(a ^ (2 * H - 2))` boundary terms (Note 1 in `Papers/arxiv_2206_03818/README.md`,
 `## Formalization Notes`); at `H = 1 / 2`, `a = 1`, the left side equals `1` while the right side

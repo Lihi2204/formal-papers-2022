@@ -67,7 +67,7 @@ Gutiérrez, *Path eccentricity of graphs* (`arXiv:2202.02599v1`), under standard
 None in the material formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_02599
 
@@ -81,7 +81,7 @@ variable {V W : Type*}
 
 /-- The $\mathbb{N}$-valued graph distance $d_G(u, S) = \min \{ d_G(u, v) : v \in S \}$ from a
 vertex `u` to a vertex subset `S` in `G`. -/
-noncomputable def distToSet (G : SimpleGraph V) (u : V) (S : Set V) : ℕ :=
+@[expose] noncomputable def distToSet (G : SimpleGraph V) (u : V) (S : Set V) : ℕ :=
   sInf ((G.dist u) '' S)
 
 /-- Definitional expansion of `distToSet`. -/
@@ -214,7 +214,7 @@ section WalkEccent
 variable {V W : Type*}
 
 /-- The set of vertices $V(P)$ visited by a walk `P`. -/
-def walkVertSet {G : SimpleGraph V} {u v : V} (P : G.Walk u v) : Set V :=
+@[expose] def walkVertSet {G : SimpleGraph V} {u v : V} (P : G.Walk u v) : Set V :=
   {x : V | x ∈ P.support}
 
 /-- Membership in `walkVertSet P` is membership in `P.support`. -/
@@ -280,7 +280,7 @@ theorem walkVertSet_map {G : SimpleGraph V} {H : SimpleGraph W} (f : G →g H) {
 
 /-- The **eccentricity** $\mathrm{ecc}_G(P) = \max \{ d_G(w, V(P)) : w \in V(G) \}$ of a walk
 `P` in `G`. -/
-noncomputable def walkEccent (G : SimpleGraph V) {u v : V} (P : G.Walk u v) : ℕ :=
+@[expose] noncomputable def walkEccent (G : SimpleGraph V) {u v : V} (P : G.Walk u v) : ℕ :=
   sSup ((fun w : V ↦ distToSet G w (walkVertSet P)) '' Set.univ)
 
 /-- Definitional expansion of `walkEccent`. -/
@@ -441,7 +441,7 @@ private theorem isPath_map_iff {G : SimpleGraph V} {H : SimpleGraph W} {f : G �
 
 /-- The **path eccentricity** $\mathrm{pe}(G) = \min \{ \mathrm{ecc}_G(P) : P \text{ is a path in }
 G \}$ of a simple graph `G`. -/
-noncomputable def pathEccent (G : SimpleGraph V) : ℕ :=
+@[expose] noncomputable def pathEccent (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | ∃ (u v : V) (P : G.Walk u v), P.IsPath ∧ walkEccent G P = k}
 
 /-- Definitional expansion of `pathEccent`. -/
@@ -524,7 +524,7 @@ theorem pathEccent_eq_zero_iff [Finite V] [DecidableEq V] {G : SimpleGraph V}
 
 /-- A walk `P` is an **$\ell$-dominating path** in `G` if `P` is a path and
 $\mathrm{ecc}_G(P) \le \ell$. -/
-def IsDominatingPath (G : SimpleGraph V) (ℓ : ℕ) {u v : V} (P : G.Walk u v) : Prop :=
+@[expose] def IsDominatingPath (G : SimpleGraph V) (ℓ : ℕ) {u v : V} (P : G.Walk u v) : Prop :=
   P.IsPath ∧ walkEccent G P ≤ ℓ
 
 /-- Definitional expansion of `IsDominatingPath`. -/
@@ -551,7 +551,7 @@ theorem iso_isDominatingPath_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G 
 
 /-- A walk `P` is a **central path** of `G` if `P` is a path attaining the minimum walk eccentricity
 `pathEccent G`. -/
-def IsCentralPath (G : SimpleGraph V) {u v : V} (P : G.Walk u v) : Prop :=
+@[expose] def IsCentralPath (G : SimpleGraph V) {u v : V} (P : G.Walk u v) : Prop :=
   P.IsPath ∧ walkEccent G P = pathEccent G
 
 /-- Definitional expansion of `IsCentralPath`. -/
@@ -594,7 +594,7 @@ theorem iso_isCentralPath_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃
 
 /-- A walk `P` is a **longest path** of `G` if `P` is a path of maximum length among all paths in
 `G`. -/
-def IsLongestPath (G : SimpleGraph V) {u v : V} (P : G.Walk u v) : Prop :=
+@[expose] def IsLongestPath (G : SimpleGraph V) {u v : V} (P : G.Walk u v) : Prop :=
   P.IsPath ∧ ∀ (u' v' : V) (Q : G.Walk u' v'), Q.IsPath → Q.length ≤ P.length
 
 /-- Definitional expansion of `IsLongestPath`. -/
@@ -660,7 +660,7 @@ theorem IsLongestPath.isHamiltonian_of_exists_isHamiltonian [Finite V] [Decidabl
     exact hP.2 a b H hHam.2.1
 
 /-- Structural property stating that every longest path of `G` is a central path of `G`. -/
-def HasCentralLongestPaths (G : SimpleGraph V) : Prop :=
+@[expose] def HasCentralLongestPaths (G : SimpleGraph V) : Prop :=
   ∀ ⦃u v : V⦄ (P : G.Walk u v), IsLongestPath G P → IsCentralPath G P
 
 /-- Definitional expansion of `HasCentralLongestPaths`. -/
@@ -728,7 +728,7 @@ variable {V : Type*}
 
 /-- Relative eccentricity $\mathrm{ecc}_G(S, C) = \max \{ d_G(u, S) : u \in V(C) \}$ of a vertex
 subset `S` with respect to a connected component `C` of `G - S` (modeled as `G.induce Sᶜ`). -/
-noncomputable def compEccent (G : SimpleGraph V) (S : Set V)
+@[expose] noncomputable def compEccent (G : SimpleGraph V) (S : Set V)
     (C : (G.induce Sᶜ).ConnectedComponent) : ℕ :=
   sSup ((fun u : ↑Sᶜ ↦ distToSet G u.1 S) '' C.supp)
 
@@ -780,7 +780,7 @@ theorem compEccent_le_iff [Finite V] {G : SimpleGraph V} {S : Set V}
     exact heq ▸ hall u hu
 
 /-- The set of connected components of `G - S` intersected by a walk `P`. -/
-def hitComponents {G : SimpleGraph V} (S : Set V) {u v : V} (P : G.Walk u v) :
+@[expose] def hitComponents {G : SimpleGraph V} (S : Set V) {u v : V} (P : G.Walk u v) :
     Set (G.induce Sᶜ).ConnectedComponent :=
   {C : (G.induce Sᶜ).ConnectedComponent | ∃ x : ↑Sᶜ, x ∈ C.supp ∧ x.1 ∈ P.support}
 

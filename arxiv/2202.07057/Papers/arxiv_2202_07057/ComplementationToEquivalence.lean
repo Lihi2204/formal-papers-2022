@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. G. Casazza, "Bases equivalent to the
-   unit vector basis of $c_0$ or $\ell_p$", arXiv:2202.07057, https://arxiv.org/abs/2202.07057.
+   unit vector basis of $c_0$ or $\ell_p$", arXiv:2202.07057v1, https://arxiv.org/abs/2202.07057.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,20 +17,20 @@ public import Papers.arxiv_2202_07057.Defs
 
 This module formalizes P. G. Casazza's disjoint-block complementation-to-equivalence argument
 for Theorem 2.3 `(3) ==> (2)` in *Bases equivalent to the unit vector basis of $c_0$ or $\ell_p$*
-(`arXiv:2202.07057`, `main.tex:211-228`), proved under standard Lean axioms:
+(`arXiv:2202.07057v1`, `main.tex:211-228`), proved under standard Lean axioms:
 1. **Disjoint-block complemented setup (`main.tex:212-218`)**: given unit vectors
    `v₀ = ∑ r ∈ range m₁, β r • b r` and `w₀ = ∑ r ∈ range m₂, γ r • b (m₁ + r)` on disjoint
    supports, the combined block basis `finBlockBasis b (m₁ + m₂) (disjointSumCoeff m₁ β γ)` has
    `1 ≤ uncondBound b * ‖u₀‖`, normalized generators `uNormCoeff`, biorthogonal coordinate
-   functionals `uCoord i : StrongDual 𝕜 X`, and diagonal projection coefficients `β_diag i` and
-   `γ_diag i` satisfying `β_diag i + γ_diag i = 1` for every `i : ℕ`.
+   functionals `uCoord i : StrongDual 𝕜 X`, and diagonal projection coefficients `betaDiag i` and
+   `gammaDiag i` satisfying `betaDiag i + gammaDiag i = 1` for every `i : ℕ`.
 2. **Rademacher diagonal projection bound (`main.tex:219`)**: using Rademacher sign averages over
    `Fin N → Bool`, block sign operators `J_ε` (`‖J_ε‖ ≤ 2 * uncondBound b + 1`), and block
    coordinate projections (`‖P_W‖, ‖P_V‖ ≤ uncondBound b`), we prove
    `rademacher_diagonal_domination` bounding diagonal-weighted block sums by
    `(2 * uncondBound b + 1) ^ 2 * uncondBound b * K`.
 3. **Uniform equivalence under non-degenerate diagonal bounds (`main.tex:220-228`)**: when
-   `‖β_diag i‖ ≥ c > 0` and `‖γ_diag i‖ ≥ c > 0`, `disjointBlocks_equiv_of_diag_lower` proves
+   `‖betaDiag i‖ ≥ c > 0` and `‖gammaDiag i‖ ≥ c > 0`, `disjointBlocks_equiv_of_diag_lower` proves
    two-sided uniform finite-sum norm equivalence between `{disjointLeftBlock b m₁ m₂ β i}` and
    `{disjointRightBlock b m₁ m₂ γ i}`, and `finBlockBasis_equiv_of_shift_diag_lower` specializes
    to `v₀ = ‖b 0‖⁻¹ • b 0` and shifted `w₀` (`main.tex:225`) as well as the dual basic sequence
@@ -41,8 +41,8 @@ for Theorem 2.3 `(3) ==> (2)` in *Bases equivalent to the unit vector basis of $
 - `Papers.arxiv_2202_07057.uncondBound`, `Papers.arxiv_2202_07057.disjointLeftBlock`,
   `Papers.arxiv_2202_07057.disjointRightBlock`, `Papers.arxiv_2202_07057.disjointSumCoeff`
 - `Papers.arxiv_2202_07057.norm_disjointSum_pos`, `Papers.arxiv_2202_07057.uNormCoeff`
-- `Papers.arxiv_2202_07057.uCoord`, `Papers.arxiv_2202_07057.β_diag`,
-  `Papers.arxiv_2202_07057.γ_diag`, `Papers.arxiv_2202_07057.β_diag_add_γ_diag`
+- `Papers.arxiv_2202_07057.uCoord`, `Papers.arxiv_2202_07057.betaDiag`,
+  `Papers.arxiv_2202_07057.gammaDiag`, `Papers.arxiv_2202_07057.β_diag_add_γ_diag`
 - `Papers.arxiv_2202_07057.radSign`, `Papers.arxiv_2202_07057.rademacher_diagonal_domination`
 - `Papers.arxiv_2202_07057.disjointRightBlock_norm_le_of_diag_lower`,
   `Papers.arxiv_2202_07057.disjointLeftBlock_norm_le_of_diag_lower`,
@@ -56,7 +56,7 @@ for Theorem 2.3 `(3) ==> (2)` in *Bases equivalent to the unit vector basis of $
 Corresponds to `main.tex`:
 - Disjoint-block setup and `b_{ii} + c_{ii} = 1` at `main.tex:212-218`:
   `disjointLeftBlock`, `disjointRightBlock`, `disjointSumCoeff`, `norm_disjointSum_pos`,
-  `uNormCoeff`, `uCoord`, `β_diag`, `γ_diag`, `β_diag_add_γ_diag`.
+  `uNormCoeff`, `uCoord`, `betaDiag`, `gammaDiag`, `β_diag_add_γ_diag`.
 - Diagonal projection bound at `main.tex:219`: `radSign`, `rademacher_diagonal_domination`.
 - Two-sided block equivalence and shift/dual specialization at `main.tex:220-228`:
   `disjointRightBlock_norm_le_of_diag_lower`, `disjointLeftBlock_norm_le_of_diag_lower`,
@@ -364,13 +364,13 @@ theorem uCoord_apply_finBlockBasis_disjointSumCoeff (b : UnconditionalSchauderBa
     uCoord_apply_disjointRightBlock, add_zero]
 
 /-- Diagonal projection coefficient `b_{ii} = u_i^*(Q v_i)` (`main.tex:217-218`). -/
-noncomputable def β_diag (b : UnconditionalSchauderBasis ℕ 𝕜 X)
+noncomputable def betaDiag (b : UnconditionalSchauderBasis ℕ 𝕜 X)
     (m₁ m₂ : ℕ) (β : ℕ → 𝕜) (hv₀ : ‖disjointLeftBlock b m₁ m₂ β 0‖ = 1)
     (Q : X →L[𝕜] X) (i : ℕ) : 𝕜 :=
   uCoord b m₁ m₂ β hv₀ i (Q (disjointLeftBlock b m₁ m₂ β i))
 
 /-- Diagonal projection coefficient `c_{ii} = u_i^*(Q w_i)` (`main.tex:217-218`). -/
-noncomputable def γ_diag (b : UnconditionalSchauderBasis ℕ 𝕜 X)
+noncomputable def gammaDiag (b : UnconditionalSchauderBasis ℕ 𝕜 X)
     (m₁ m₂ : ℕ) (β γ : ℕ → 𝕜) (hv₀ : ‖disjointLeftBlock b m₁ m₂ β 0‖ = 1)
     (Q : X →L[𝕜] X) (i : ℕ) : 𝕜 :=
   uCoord b m₁ m₂ β hv₀ i (Q (disjointRightBlock b m₁ m₂ γ i))
@@ -383,7 +383,7 @@ theorem β_diag_add_γ_diag [CompleteSpace X] (b : UnconditionalSchauderBasis �
       (Submodule.span 𝕜
         (Set.range (finBlockBasis b (m₁ + m₂) (uNormCoeff b m₁ m₂ β γ)))).topologicalClosure)
     (hQ_proj : Q.comp Q = Q) (i : ℕ) :
-    β_diag b m₁ m₂ β hv₀ Q i + γ_diag b m₁ m₂ β γ hv₀ Q i = 1 := by
+    betaDiag b m₁ m₂ β hv₀ Q i + gammaDiag b m₁ m₂ β γ hv₀ Q i = 1 := by
   have hu₀ : finBlockBasis b (m₁ + m₂) (disjointSumCoeff m₁ β γ) 0 ≠ 0 :=
     finBlockBasis_disjointSumCoeff_zero_ne_zero b hv₀
   have hnorm : ((‖finBlockBasis b (m₁ + m₂) (disjointSumCoeff m₁ β γ) 0‖ : ℝ) : 𝕜) ≠ 0 := by
@@ -404,7 +404,7 @@ theorem β_diag_add_γ_diag [CompleteSpace X] (b : UnconditionalSchauderBasis �
       finBlockBasis b (m₁ + m₂) (disjointSumCoeff m₁ β γ) i := by
     rw [← hx]
     exact DFunLike.congr_fun hQ_proj x
-  rw [β_diag, γ_diag, ← map_add, ← map_add, ← finBlockBasis_disjointSumCoeff_eq, hQu,
+  rw [betaDiag, gammaDiag, ← map_add, ← map_add, ← finBlockBasis_disjointSumCoeff_eq, hQu,
     uCoord_apply_finBlockBasis_disjointSumCoeff]
   simp
 
@@ -854,7 +854,7 @@ private lemma rademacher_cross_proj_bound (b : UnconditionalSchauderBasis ℕ �
 
 /-- **Rademacher diagonal projection bound (`main.tex:219`)**: if `Q : X →L[𝕜] X` (`‖Q‖ ≤ K`)
 projects onto the closed span of `finBlockBasis b (m₁ + m₂) (uNormCoeff b m₁ m₂ β γ)`, then
-the diagonal operators `v_i ↦ β_diag i • w_i` and `w_i ↦ γ_diag i • v_i` are bounded on finite
+the diagonal operators `v_i ↦ betaDiag i • w_i` and `w_i ↦ gammaDiag i • v_i` are bounded on finite
 linear combinations by `(2 * uncondBound b + 1) ^ 2 * uncondBound b * K`. -/
 theorem rademacher_diagonal_domination (b : UnconditionalSchauderBasis ℕ 𝕜 X)
     {m₁ m₂ : ℕ} {β γ : ℕ → 𝕜} (hv₀ : ‖disjointLeftBlock b m₁ m₂ β 0‖ = 1)
@@ -863,10 +863,10 @@ theorem rademacher_diagonal_domination (b : UnconditionalSchauderBasis ℕ 𝕜 
       (Submodule.span 𝕜
         (Set.range (finBlockBasis b (m₁ + m₂) (uNormCoeff b m₁ m₂ β γ)))).topologicalClosure)
     (hQ_norm : ‖Q‖ ≤ K) (A : Finset ℕ) (a : ℕ → 𝕜) :
-    ‖∑ i ∈ A, a i • (β_diag b m₁ m₂ β hv₀ Q i • disjointRightBlock b m₁ m₂ γ i)‖ ≤
+    ‖∑ i ∈ A, a i • (betaDiag b m₁ m₂ β hv₀ Q i • disjointRightBlock b m₁ m₂ γ i)‖ ≤
         (2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
           ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖ ∧
-      ‖∑ i ∈ A, a i • (γ_diag b m₁ m₂ β γ hv₀ Q i • disjointLeftBlock b m₁ m₂ β i)‖ ≤
+      ‖∑ i ∈ A, a i • (gammaDiag b m₁ m₂ β γ hv₀ Q i • disjointLeftBlock b m₁ m₂ β i)‖ ≤
         (2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
           ‖∑ i ∈ A, a i • disjointRightBlock b m₁ m₂ γ i‖ :=
   ⟨rademacher_cross_proj_bound b hv₀ hK hQ_range hQ_norm
@@ -970,7 +970,7 @@ private lemma unscale_shiftedBlock_sum_norm_le (b : UnconditionalSchauderBasis �
           hm_bound x
     _ = (4 * uncondBound b / c) * ‖x‖ := by ring
 
-/-- One-sided right-to-left block norm domination under uniform lower bound on `‖β_diag i‖`
+/-- One-sided right-to-left block norm domination under uniform lower bound on `‖betaDiag i‖`
 (`main.tex:220-221`). -/
 theorem disjointRightBlock_norm_le_of_diag_lower (b : UnconditionalSchauderBasis ℕ 𝕜 X)
     {m₁ m₂ : ℕ} {β γ : ℕ → 𝕜} (hv₀ : ‖disjointLeftBlock b m₁ m₂ β 0‖ = 1)
@@ -979,17 +979,17 @@ theorem disjointRightBlock_norm_le_of_diag_lower (b : UnconditionalSchauderBasis
       (Submodule.span 𝕜
         (Set.range (finBlockBasis b (m₁ + m₂) (uNormCoeff b m₁ m₂ β γ)))).topologicalClosure)
     (hQ_norm : ‖Q‖ ≤ K) {c : ℝ} (hc : 0 < c)
-    (hβ_diag : ∀ i, c ≤ ‖β_diag b m₁ m₂ β hv₀ Q i‖) (A : Finset ℕ) (a : ℕ → 𝕜) :
+    (hbetaDiag : ∀ i, c ≤ ‖betaDiag b m₁ m₂ β hv₀ Q i‖) (A : Finset ℕ) (a : ℕ → 𝕜) :
     ‖∑ i ∈ A, a i • disjointRightBlock b m₁ m₂ γ i‖ ≤
       (4 * uncondBound b / c) * (2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
         ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖ := by
-  have h1 := unscale_shiftedBlock_sum_norm_le b m₁ m₂ (m₁ + m₂) le_rfl γ hc hβ_diag A a
+  have h1 := unscale_shiftedBlock_sum_norm_le b m₁ m₂ (m₁ + m₂) le_rfl γ hc hbetaDiag A a
   have h2 := (rademacher_diagonal_domination b hv₀ hK hQ_range hQ_norm A a).1
   have hCu_pos : 0 < uncondBound b := uncondBound_pos b
   have hpre : 0 ≤ 4 * uncondBound b / c := by positivity
   calc ‖∑ i ∈ A, a i • disjointRightBlock b m₁ m₂ γ i‖
       ≤ (4 * uncondBound b / c) *
-          ‖∑ i ∈ A, a i • (β_diag b m₁ m₂ β hv₀ Q i • disjointRightBlock b m₁ m₂ γ i)‖ := h1
+          ‖∑ i ∈ A, a i • (betaDiag b m₁ m₂ β hv₀ Q i • disjointRightBlock b m₁ m₂ γ i)‖ := h1
     _ ≤ (4 * uncondBound b / c) *
           ((2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
             ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖) :=
@@ -997,7 +997,7 @@ theorem disjointRightBlock_norm_le_of_diag_lower (b : UnconditionalSchauderBasis
     _ = (4 * uncondBound b / c) * (2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
           ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖ := by ring
 
-/-- Symmetric left-to-right block norm domination under uniform lower bound on `‖γ_diag i‖`
+/-- Symmetric left-to-right block norm domination under uniform lower bound on `‖gammaDiag i‖`
 (`main.tex:222-223`). -/
 theorem disjointLeftBlock_norm_le_of_diag_lower (b : UnconditionalSchauderBasis ℕ 𝕜 X)
     {m₁ m₂ : ℕ} {β γ : ℕ → 𝕜} (hv₀ : ‖disjointLeftBlock b m₁ m₂ β 0‖ = 1)
@@ -1006,22 +1006,22 @@ theorem disjointLeftBlock_norm_le_of_diag_lower (b : UnconditionalSchauderBasis 
       (Submodule.span 𝕜
         (Set.range (finBlockBasis b (m₁ + m₂) (uNormCoeff b m₁ m₂ β γ)))).topologicalClosure)
     (hQ_norm : ‖Q‖ ≤ K) {c : ℝ} (hc : 0 < c)
-    (hγ_diag : ∀ i, c ≤ ‖γ_diag b m₁ m₂ β γ hv₀ Q i‖) (A : Finset ℕ) (a : ℕ → 𝕜) :
+    (hgammaDiag : ∀ i, c ≤ ‖gammaDiag b m₁ m₂ β γ hv₀ Q i‖) (A : Finset ℕ) (a : ℕ → 𝕜) :
     ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖ ≤
       (4 * uncondBound b / c) * (2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
         ‖∑ i ∈ A, a i • disjointRightBlock b m₁ m₂ γ i‖ := by
   have h1 :
       ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖ ≤
         (4 * uncondBound b / c) *
-          ‖∑ i ∈ A, a i • (γ_diag b m₁ m₂ β γ hv₀ Q i • disjointLeftBlock b m₁ m₂ β i)‖ := by
+          ‖∑ i ∈ A, a i • (gammaDiag b m₁ m₂ β γ hv₀ Q i • disjointLeftBlock b m₁ m₂ β i)‖ := by
     simpa [disjointLeftBlock_apply, add_zero] using
-      unscale_shiftedBlock_sum_norm_le b 0 m₁ (m₁ + m₂) (by omega) β hc hγ_diag A a
+      unscale_shiftedBlock_sum_norm_le b 0 m₁ (m₁ + m₂) (by omega) β hc hgammaDiag A a
   have h2 := (rademacher_diagonal_domination b hv₀ hK hQ_range hQ_norm A a).2
   have hCu_pos : 0 < uncondBound b := uncondBound_pos b
   have hpre : 0 ≤ 4 * uncondBound b / c := by positivity
   calc ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖
       ≤ (4 * uncondBound b / c) *
-          ‖∑ i ∈ A, a i • (γ_diag b m₁ m₂ β γ hv₀ Q i • disjointLeftBlock b m₁ m₂ β i)‖ := h1
+          ‖∑ i ∈ A, a i • (gammaDiag b m₁ m₂ β γ hv₀ Q i • disjointLeftBlock b m₁ m₂ β i)‖ := h1
     _ ≤ (4 * uncondBound b / c) *
           ((2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
             ‖∑ i ∈ A, a i • disjointRightBlock b m₁ m₂ γ i‖) :=
@@ -1039,16 +1039,16 @@ theorem disjointBlocks_equiv_of_diag_lower (b : UnconditionalSchauderBasis ℕ �
       (Submodule.span 𝕜
         (Set.range (finBlockBasis b (m₁ + m₂) (uNormCoeff b m₁ m₂ β γ)))).topologicalClosure)
     (hQ_norm : ‖Q‖ ≤ K) {c : ℝ} (hc : 0 < c)
-    (hβ_diag : ∀ i, c ≤ ‖β_diag b m₁ m₂ β hv₀ Q i‖)
-    (hγ_diag : ∀ i, c ≤ ‖γ_diag b m₁ m₂ β γ hv₀ Q i‖) (A : Finset ℕ) (a : ℕ → 𝕜) :
+    (hbetaDiag : ∀ i, c ≤ ‖betaDiag b m₁ m₂ β hv₀ Q i‖)
+    (hgammaDiag : ∀ i, c ≤ ‖gammaDiag b m₁ m₂ β γ hv₀ Q i‖) (A : Finset ℕ) (a : ℕ → 𝕜) :
     ‖∑ i ∈ A, a i • disjointRightBlock b m₁ m₂ γ i‖ ≤
         (4 * uncondBound b / c) * (2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
           ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖ ∧
       ‖∑ i ∈ A, a i • disjointLeftBlock b m₁ m₂ β i‖ ≤
         (4 * uncondBound b / c) * (2 * uncondBound b + 1) ^ 2 * uncondBound b * K *
           ‖∑ i ∈ A, a i • disjointRightBlock b m₁ m₂ γ i‖ :=
-  ⟨disjointRightBlock_norm_le_of_diag_lower b hv₀ hK hQ_range hQ_norm hc hβ_diag A a,
-   disjointLeftBlock_norm_le_of_diag_lower b hv₀ hK hQ_range hQ_norm hc hγ_diag A a⟩
+  ⟨disjointRightBlock_norm_le_of_diag_lower b hv₀ hK hQ_range hQ_norm hc hbetaDiag A a,
+   disjointLeftBlock_norm_le_of_diag_lower b hv₀ hK hQ_range hQ_norm hc hgammaDiag A a⟩
 
 /-- Constant coefficient sequence for `v₀ = ‖b 0‖⁻¹ • b 0` (`m₁ = 1`, `main.tex:225`). -/
 noncomputable def shiftLeftCoeff (b : UnconditionalSchauderBasis ℕ 𝕜 X) : ℕ → 𝕜 :=
@@ -1108,10 +1108,10 @@ theorem finBlockBasis_equiv_of_shift_diag_lower (b : UnconditionalSchauderBasis 
         (Set.range (finBlockBasis b (1 + m)
           (uNormCoeff b 1 m (shiftLeftCoeff b) coeff)))).topologicalClosure)
     (hQ_norm : ‖Q‖ ≤ K) {c : ℝ} (hc : 0 < c)
-    (hβ_diag : ∀ i, c ≤
-      ‖β_diag b 1 m (shiftLeftCoeff b) (norm_disjointLeftBlock_shiftLeftCoeff b m) Q i‖)
-    (hγ_diag : ∀ i, c ≤
-      ‖γ_diag b 1 m (shiftLeftCoeff b) coeff
+    (hbetaDiag : ∀ i, c ≤
+      ‖betaDiag b 1 m (shiftLeftCoeff b) (norm_disjointLeftBlock_shiftLeftCoeff b m) Q i‖)
+    (hgammaDiag : ∀ i, c ≤
+      ‖gammaDiag b 1 m (shiftLeftCoeff b) coeff
         (norm_disjointLeftBlock_shiftLeftCoeff b m) Q i‖) :
     b.IsKEquivalentToSeq
       (max 1 (K₀ ^ 2 * max ‖b 0‖ ‖b 0‖⁻¹ *
@@ -1128,7 +1128,7 @@ theorem finBlockBasis_equiv_of_shift_diag_lower (b : UnconditionalSchauderBasis 
   have hK'_bound : K₀ ^ 2 * max ‖b 0‖ ‖b 0‖⁻¹ * C_diag ≤ K' := le_max_right _ _
   refine (b.isKEquivalentToSeq_def K' (finBlockBasis b m coeff)).2 ⟨hK'1, fun A a ↦ ?_⟩
   have hdiag := disjointBlocks_equiv_of_diag_lower b (norm_disjointLeftBlock_shiftLeftCoeff b m)
-    (by linarith) hQ_range hQ_norm hc hβ_diag hγ_diag A a
+    (by linarith) hQ_range hQ_norm hc hbetaDiag hgammaDiag A a
   have hleft_eq :
       ‖∑ i ∈ A, a i • disjointLeftBlock b 1 m (shiftLeftCoeff b) i‖ =
         ‖b 0‖⁻¹ * ‖∑ i ∈ A, a i • b (i * (1 + m))‖ := by
@@ -1270,8 +1270,8 @@ theorem dual_disjointBlocks_equiv_of_diag_lower (b : UnconditionalSchauderBasis 
           (finBlockBasis b.dualBasis (m₁ + m₂)
             (uNormCoeff b.dualBasis m₁ m₂ β γ)))).topologicalClosure)
     (hQ_norm : ‖Q‖ ≤ K) {c : ℝ} (hc : 0 < c)
-    (hβ_diag : ∀ i, c ≤ ‖β_diag b.dualBasis m₁ m₂ β hv₀ Q i‖)
-    (hγ_diag : ∀ i, c ≤ ‖γ_diag b.dualBasis m₁ m₂ β γ hv₀ Q i‖) (A : Finset ℕ) (a : ℕ → 𝕜) :
+    (hbetaDiag : ∀ i, c ≤ ‖betaDiag b.dualBasis m₁ m₂ β hv₀ Q i‖)
+    (hgammaDiag : ∀ i, c ≤ ‖gammaDiag b.dualBasis m₁ m₂ β γ hv₀ Q i‖) (A : Finset ℕ) (a : ℕ → 𝕜) :
     ‖∑ i ∈ A, a i • disjointRightBlock b.dualBasis m₁ m₂ γ i‖ ≤
         (4 * uncondBound b.dualBasis / c) * (2 * uncondBound b.dualBasis + 1) ^ 2 *
           uncondBound b.dualBasis * K *
@@ -1280,7 +1280,7 @@ theorem dual_disjointBlocks_equiv_of_diag_lower (b : UnconditionalSchauderBasis 
         (4 * uncondBound b.dualBasis / c) * (2 * uncondBound b.dualBasis + 1) ^ 2 *
           uncondBound b.dualBasis * K *
           ‖∑ i ∈ A, a i • disjointRightBlock b.dualBasis m₁ m₂ γ i‖ :=
-  disjointBlocks_equiv_of_diag_lower b.dualBasis hv₀ hK hQ_range hQ_norm hc hβ_diag hγ_diag A a
+  disjointBlocks_equiv_of_diag_lower b.dualBasis hv₀ hK hQ_range hQ_norm hc hbetaDiag hgammaDiag A a
 
 end UniformEquivalence
 

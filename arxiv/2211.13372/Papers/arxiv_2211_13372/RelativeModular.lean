@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ting-Chun Lin, Isaac H. Kim, Min-Hsiu
    Hsieh, "A new operator extension of strong subadditivity of quantum entropy",
-   arXiv:2211.13372 (v1), https://arxiv.org/abs/2211.13372, DOI:
+   arXiv:2211.13372 (v3), https://arxiv.org/abs/2211.13372, DOI:
    https://doi.org/10.1007/s11005-023-01688-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
 This module formalizes the relative Tomita and modular operator theory in Section 3
 (`\label{sec:qft}`, lines 296–305) of Lin, Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023),
-`arXiv:2211.13372v1`) on general and finite-dimensional complex Hilbert spaces:
+`arXiv:2211.13372v3`) on general and finite-dimensional complex Hilbert spaces:
 
 1. **General Hilbert-space theory**: `orbitSubmodule`, `preRelativeTomitaS` (with subalgebra
    compatibility `preRelativeTomitaS_inclusion_eq`), `relativeTomitaGraph`, Araki closability
@@ -53,7 +53,7 @@ This module formalizes the relative Tomita and modular operator theory in Sectio
 
 ## Source correspondence
 
-- `main_arxiv3.tex` (`arXiv:2211.13372v1`,
+- `main_arxiv3.tex` (`arXiv:2211.13372v3`,
   lines 296–305):
   - Relative Tomita operator Eq. (16) (line 298): `orbitSubmodule`, `preRelativeTomitaS`,
     `preRelativeTomitaS_inclusion_eq`, `relativeTomitaGraph`,
@@ -66,7 +66,7 @@ This module formalizes the relative Tomita and modular operator theory in Sectio
 
 ## Formalization Notes
 
-- At `main_arxiv3.tex` line 296 (`arXiv:2211.13372v1`), the inline
+- At `main_arxiv3.tex` line 296 (`arXiv:2211.13372v3`), the inline
   formula writes $S_{\Psi|\Phi;\mathcal{A}} S_{\Psi|\Phi;\mathcal{A}}^\dagger$ rather than
   $S_{\Psi|\Phi;\mathcal{A}}^\dagger S_{\Psi|\Phi;\mathcal{A}}$ required for Eq. (18) (lines
   318–319). Both `relativeModularResolvent` and `relativeModularOperator` use $S^\dagger S$.

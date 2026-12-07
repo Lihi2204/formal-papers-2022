@@ -1,5 +1,7 @@
 # Borel Summability for Nonlinear Differential Systems on Characteristic Domains (`arXiv:2201.04526v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nikita Nikolaev's paper
 *Borel Summability for Nonlinear Differential Systems on Characteristic Domains*
 (`arXiv:2201.04526v4`, `project.tex`, 4 November 2026).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Q. Rieck, "Related Problems in
-   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v1. Original
+   Spherical and Solid Geometry", arXiv:2212.14017, https://arxiv.org/abs/2212.14017v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 # Sullivan's Construction and Rigid-Motion Circle Analysis
 
 First half of Section 3 of Michael Q. Rieck, *Related Problems in Spherical and Solid Geometry*,
-`arXiv:2212.14017v1`, formalized on `EuclideanSpace ℝ (Fin 3)`:
+`arXiv:2212.14017v2`, formalized on `EuclideanSpace ℝ (Fin 3)`:
 coordinate frame lines `ℓ₁` and `ℓ₂`, side lengths `b` and `c`, Sullivan's planar and 3D-rotated
 points `A₀, B₀, C₀, A₁, B₁, C₁, A, B, C', C'', F, Ĉ`, congruence of all five triangles,
 exhaustive parameterization of line-constrained congruent triangles, the circle `OAB`, planar

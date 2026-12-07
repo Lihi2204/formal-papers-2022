@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harlan Campbell, Paul Gustafson, "Defining
    a credible interval is not always possible with "point-null'' priors: A lesser-known
-   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v1),
+   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v2),
    https://arxiv.org/abs/2210.00029. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Model-Averaged Posteriors for a Mixture of Two Normals
 
-Formalizes Section 2 of Campbell and Gustafson (`arXiv:2210.00029v1`): two-model mixture priors
+Formalizes Section 2 of Campbell and Gustafson (`arXiv:2210.00029v2`): two-model mixture priors
 and posteriors, conjugate Gaussian updating, Bayes factor `BF₀₁`, one-sided and equal-tailed
 two-sided credible intervals, frequentist upper confidence bounds, and the large-sample model
 selection limit distinguishing model selection from parameter estimation.

@@ -17,9 +17,9 @@ public import Papers.arxiv_2207_08623.HardyParadox
 # Counterexamples for Compiled-Source Discrepancies (`arXiv:2207.08623v1`)
 
 This module provides compiling genuine-carrier counterexamples under all standing paper assumptions
-for the four mathematical discrepancies in `QuantumBayesTheorem_arXiv_V24.tex`
-(`arXiv:2207.08623v1`) documented in `README.md#formalization-notes`, proved under standard
-Lean axioms:
+for the four mathematical discrepancies and one implicit non-degeneracy boundary case in
+`QuantumBayesTheorem_arXiv_V24.tex` (`arXiv:2207.08623v1`) documented in
+`README.md#formalization-notes`, proved under standard Lean axioms:
 
 1. **Section 2, line 150 (`pauliX_partialTraceLeft_bayesCondState_ne`)**: Following Eq. (2), the
    prior-recovery identity is printed with $\mathrm{tr}_S$ instead of $\mathrm{tr}_R$. For the
@@ -42,6 +42,12 @@ Lean axioms:
    $(\alpha, \beta) = (3/5, -4/5)$, the amplitude modulus $|na^2b^2|$ printed in statement (H1)
    equals $12/65$, whereas the Born probability $P(d_R d_S) = |na^2b^2|^2$ (as printed on line 362)
    equals $144/4225 \neq 12/65$.
+5. **Section 5, line 337 (`hardy_degenerate_zero_prob_counterexample`)**: At the degenerate boundary
+   $(\alpha, \beta) = (0, 1)$ (satisfying $\alpha, \beta \in \mathbb{R}$, $|\alpha| \neq |\beta|$,
+   and $\alpha^2 + \beta^2 = 1$), $a = 0$, $P(d_R d_S) = 0$ (violating (H1) and making Eq. (34)
+   divide by zero), and $(I_R \otimes U_N^\dagger)|d_R\rangle|d_S\rangle = |d_R\rangle|u_N\rangle$,
+   so QCR deterministic inference in (H2) holds trivially unless $\alpha \neq 0$ and
+   $\beta \neq 0$ are assumed.
 
 ## Main declarations
 
@@ -49,11 +55,12 @@ Lean axioms:
 * `Papers.arxiv_2207_08623.fr_literal_V2_comp_V1dag_prob_ne_one_twelfth`
 * `Papers.arxiv_2207_08623.hardy_literal_plus_sign_counterexample`
 * `Papers.arxiv_2207_08623.hardy_H1_abs_amplitude_ne_bornProb`
+* `Papers.arxiv_2207_08623.hardy_degenerate_zero_prob_counterexample`
 
 ## Source correspondence
 
 * `QuantumBayesTheorem_arXiv_V24.tex`, Section 2 (line 150), Section 4 (line 330), and Section 5
-  (lines 335–341, 358); see `README.md#formalization-notes`.
+  (lines 335–341, 337, 358); see `README.md#formalization-notes`.
 
 ## Formalization Notes
 
@@ -261,5 +268,39 @@ theorem hardy_H1_abs_amplitude_ne_bornProb :
           hardyParamB (3 / 5) (-4 / 5) ^ 2| = 12 / 65 := by
     rw [hprod]; norm_num
   exact ⟨habs, hprob, by rw [hprob, habs]; exact (by norm_num : (144 / 4225 : ℝ) < 12 / 65).ne⟩
+
+/-- At the degenerate boundary $(\alpha, \beta) = (0, 1)$ (which satisfies
+$\alpha, \beta \in \mathbb{R}$, $|\alpha| \neq |\beta|$, and $\alpha^2 + \beta^2 = 1$, but
+violates $\alpha \neq 0$), we have $a = 0$, $P(d_R d_S) = 0$ (contradicting (H1) and making
+Eq. (34) divide by zero), and QCR deterministic inference of $|d_R\rangle|u_N\rangle$ from
+$|d_R\rangle|d_S\rangle$ holds trivially. -/
+theorem hardy_degenerate_zero_prob_counterexample :
+    |(0 : ℝ)| ≠ |(1 : ℝ)| ∧
+      (0 : ℝ) ^ 2 + (1 : ℝ) ^ 2 = 1 ∧
+      hardyParamA 0 1 = 0 ∧
+      bornProb (vecTensor ket1 ket1) (hardyStateRS 0 1) = 0 ∧
+      InfersDeterministically
+        (isoChannel
+          ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ
+            hardyLocalU (hardyParamA 0 1) (hardyParamB 0 1))ᴴ)
+        (pureProj (vecTensor ket1 ket1)) (pureProj (vecTensor ket1 ket0)) := by
+  have hne : |(0 : ℝ)| ≠ |(1 : ℝ)| := by norm_num
+  have hnorm : (0 : ℝ) ^ 2 + (1 : ℝ) ^ 2 = 1 := by norm_num
+  have hA : hardyParamA 0 1 = 0 := by simp [hardyParamA_def]
+  have hB : hardyParamB 0 1 = -1 := by simp [hardyParamB_def]
+  have hprob : bornProb (vecTensor ket1 ket1) (hardyStateRS 0 1) = 0 := by
+    rw [hardyStateRS_eq hne hnorm, hA, bornProb_eq_zero_iff]
+    simp [innerAmp_def, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two]
+  have hinf :
+      InfersDeterministically
+        (isoChannel
+          ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ
+            hardyLocalU (hardyParamA 0 1) (hardyParamB 0 1))ᴴ)
+        (pureProj (vecTensor ket1 ket1)) (pureProj (vecTensor ket1 ket0)) := by
+    rw [infersDeterministically_iff, partialTraceRight_starProdRight_condStateBwd_pureProj,
+      kronecker_conjTranspose, conjTranspose_one, kroneckerMap_mulVec_vecTensor, Matrix.one_mulVec,
+      hardyLocalU_conjTranspose_mulVec_ket1, hA, hB]
+    simp
+  exact ⟨hne, hnorm, hA, hprob, hinf⟩
 
 end Papers.arxiv_2207_08623

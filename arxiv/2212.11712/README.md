@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2212.11712` — *Scalar product and distance in barycentric coordinates*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of:
 
 > Vladimir Zolotov, *Scalar product and distance in barycentric coordinates*, arXiv:2212.11712v2 (`math.MG`, submitted 2022-12-22, updated 2022-12-28), `BaryProduct.tex`.

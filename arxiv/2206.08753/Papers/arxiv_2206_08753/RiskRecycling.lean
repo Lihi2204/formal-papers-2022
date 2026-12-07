@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei N. Soklakov, "Information Geometry
-   of Risks and Returns", arXiv:2206.08753 (v1), https://arxiv.org/abs/2206.08753. Original
+   of Risks and Returns", arXiv:2206.08753 (v3), https://arxiv.org/abs/2206.08753. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Probability.Moments.Tilted
 # Hedge Elasticity, Reciprocal Risk Product, and Risk Recycling
 
 Formalization in Lean 4 under standard Lean axioms of Sections 5, 5.3 (Figure 2), and Appendix
-A.8.4 of Andrei N. Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v1`,
+A.8.4 of Andrei N. Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v3`,
 2022): hedge payoff elasticity, the reciprocal risk product, risk recycling for positive and
 negative risk exposures, and portfolio risk reduction along `m`-geodesics.
 

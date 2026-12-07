@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 Formalization of the Section 4 Remark (`lines 474–483`) of A. J. A. Ramos, R. Kovács, M. M.
 Freitas, and D. S. Almeida Júnior, *Mathematical analysis and numerical simulation of the
-Guyer–Krumhansl heat equation* (`arXiv:2207.05716v1`, `2022-07-12`):
+Guyer–Krumhansl heat equation* (`arXiv:2207.05716v2`, `2022-07-12`):
 
 * **Fourier heat operator `𝒜₀`** (`ρ c T_t + q_x = 0`, `q + k T_x = 0`, `q(0, t) = q(l, t) = 0`):
   m-dissipative generation of the strongly continuous contraction semigroup `fourierHeatSemigroup`

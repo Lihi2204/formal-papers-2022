@@ -12,13 +12,13 @@ module
 public import Papers.arxiv_2202_10220.Defs
 
 /-!
-# Truncation Test-Function Estimates for Weak Solutions (`arXiv:2202.10220v1`, Section 3 & 4.1)
+# Truncation Test-Function Estimates for Weak Solutions (`arXiv:2202.10220v2`, Section 3 & 4.1)
 
 This module formalizes Lemma 3.2, the normalized truncation test-function
 estimates used in the proof of Theorem 3.1, and the Section 4.1 extension of
 Lemma 3.2 to Neumann and Robin boundary conditions from Natalia Kopteva, *Maximum principle for
 time-fractional parabolic equations with a reaction coefficient of arbitrary sign*
-(`arXiv:2202.10220v1`):
+(`arXiv:2202.10220v2`):
 
 1. **Pointwise quadratic-drift lower bound (`energyIntegrand_zero_mass_ge_neg_mul_sq`)**:
    under the ellipticity bound $\xi^T a(x, t)\xi \ge \lambda_a \|\xi\|^2$ and drift bound
@@ -404,6 +404,35 @@ theorem integral_value_posPartAbove_pos_of_measure_ne_zero {d : ℕ}
   rw [measure_congr hae]
   exact pos_iff_ne_zero.mpr hsupp
 
+private lemma bddBelow_null_gt_of_ne_zero {α : Type*} [MeasurableSpace α]
+    {ν : Measure α} (hν : ν ≠ 0) (f : α → ℝ) :
+    BddBelow {a : ℝ | ν {x | a < f x} = 0} := by
+  have huniv : (Set.univ : Set α) = ⋃ n : ℕ, {x | -(n : ℝ) < f x} := by
+    ext x
+    simp only [Set.mem_univ, Set.mem_iUnion, true_iff]
+    obtain ⟨n, hn⟩ := exists_nat_gt (-f x)
+    exact ⟨n, show -(n : ℝ) < f x by linarith⟩
+  have hex : ∃ n : ℕ, ν {x | -(n : ℝ) < f x} ≠ 0 := by
+    by_contra hnull
+    push Not at hnull
+    apply hν
+    rw [← Measure.measure_univ_eq_zero, huniv, measure_iUnion_null hnull]
+  obtain ⟨n, hn⟩ := hex
+  refine ⟨-(n : ℝ), fun a ha ↦ ?_⟩
+  by_contra hlt
+  push Not at hlt
+  exact hn (measure_mono_null (fun _ hx ↦ lt_trans hlt hx) ha)
+
+/-- If $f \le 0$ $\nu$-almost everywhere, then $\mathrm{ess\,sup}_\nu f \le 0$. -/
+theorem essSup_nonpos_of_ae_nonpos {α : Type*} [MeasurableSpace α]
+    (ν : Measure α) {f : α → ℝ} (hf : ∀ᵐ x ∂ν, f x ≤ 0) :
+    essSup f ν ≤ 0 := by
+  rcases eq_or_ne ν 0 with rfl | hν
+  · simp [essSup_eq_sInf]
+  · rw [essSup_eq_sInf]
+    exact csInf_le (bddBelow_null_gt_of_ne_zero hν f)
+      (by change ν {x | 0 < f x} = 0; simpa only [not_le] using ae_iff.mp hf)
+
 /-- If $M' < \mathrm{ess\,sup}_\Omega w$, then the exceedance set
 $\{x \in \Omega \mid M' < w(x)\}$ has positive measure (`main.tex:575, 590`). -/
 theorem measure_lt_value_ne_zero_of_lt_essSup {d : ℕ}
@@ -414,11 +443,10 @@ theorem measure_lt_value_ne_zero_of_lt_essSup {d : ℕ}
     mu.restrict Omega {x | M' < W1p.value w x} ≠ 0 := by
   intro hzero
   have hle : essSup (W1p.value w) (mu.restrict Omega) ≤ M' := by
-    rw [essSup_eq_sInf]
-    by_cases hbdd : BddBelow {a : ℝ | mu.restrict Omega {x | a < W1p.value w x} = 0}
-    · exact csInf_le hbdd hzero
-    · rw [Real.sInf_of_not_bddBelow hbdd]
-      exact hM'
+    rcases eq_or_ne (mu.restrict Omega) 0 with hμ0 | hμne
+    · simpa [hμ0, essSup_eq_sInf] using hM'
+    · rw [essSup_eq_sInf]
+      exact csInf_le (bddBelow_null_gt_of_ne_zero hμne _) hzero
   exact hlt.not_ge hle
 
 /-- If $0 \le M' < \mathrm{ess\,sup}_\Omega w$, then

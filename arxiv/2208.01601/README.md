@@ -1,5 +1,7 @@
 # A Note on the Paper arXiv:2207.13335 (`arXiv:2208.01601v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael E. Zieve, *"A note on the paper arXiv:2207.13335"* (`arXiv:2208.01601v1`, 2 August 2022).
 
 ## Source & Attribution

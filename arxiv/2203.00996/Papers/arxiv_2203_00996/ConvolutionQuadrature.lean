@@ -74,12 +74,12 @@ quadrature are formalized in `Papers/arxiv_2203_00996/ModifiedCQ.lean`.
 
 In `template.tex`:
 
-- Section 2 (, lines 153–175): `causalConvolution`, `oneSidedLaplace`,
+- Section 2 (lines 153–175): `causalConvolution`, `oneSidedLaplace`,
   `oneSidedLaplace_causalConvolution`, `operationalConv`,
   `continuous_and_causal_operationalConv_of_rpow_decay`,
   `norm_oneSidedLaplace_le_of_iteratedDeriv_zero`,
   `continuous_and_zero_operationalConv_of_smooth_causal`
-- Section 2 (, , lines 177–203): `bdf2Symbol`,
+- Section 2 (Eqs. (2.1)–(2.3), lines 177–203): `bdf2Symbol`,
   `trapezoidalSymbol`, `cqDiscreteSymbol`, `cqContour`, `norm_bdf2Symbol_exp_neg_sub_le`,
   `isBigO_bdf2Symbol_exp_neg_sub`, `norm_trapezoidalSymbol_exp_neg_sub_le`,
   `isBigO_trapezoidalSymbol_exp_neg_sub`, `re_bdf2Symbol_exp_neg_pos`,
@@ -94,7 +94,7 @@ None in the standard Section 2 definitions and theorems in this module; see
 `Papers/arxiv_2203_00996/ModifiedCQ.lean` for the Section 3 Bromwich exponent erratum.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,7 @@ open scoped Asymptotics ContDiff FourierTransform Nat Real Topology
 
 /-- The one-sided causal convolution $(k * g)(t) = \int_0^t k(t - \tau) g(\tau)\,d\tau$,
 defined via the Bochner integral over $(0, t]$ so that it vanishes automatically for $t \le 0$. -/
-def causalConvolution (k g : ℝ → ℂ) (t : ℝ) : ℂ :=
+@[expose] def causalConvolution (k g : ℝ → ℂ) (t : ℝ) : ℂ :=
   ∫ τ in Ioc 0 t, k (t - τ) * g τ
 
 /-- Definitional unfolding of `causalConvolution`. -/
@@ -158,7 +158,7 @@ lemma causalConvolution_add_right {k g₁ g₂ : ℝ → ℂ} {t : ℝ}
 
 /-- The unilateral Laplace transform $\mathcal{L}\{g\}(s) = \int_0^\infty e^{-s t} g(t)\,dt$
 on $(0, \infty)$. -/
-def oneSidedLaplace (g : ℝ → ℂ) (s : ℂ) : ℂ :=
+@[expose] def oneSidedLaplace (g : ℝ → ℂ) (s : ℂ) : ℂ :=
   ∫ t in Ioi (0 : ℝ), Complex.exp (-s * t) * g t
 
 /-- Definitional unfolding of `oneSidedLaplace`. -/
@@ -802,7 +802,7 @@ theorem bromwichHalfPlane_props_of_rpow_decay {σ C ν : ℝ} (hσ : 0 < σ) (h�
 
 /-- Distributional/operational convolution $K(\partial_t) g(t) = \mathcal{L}^{-1}\{K G\}(t)$
 defined via the Bromwich contour integral along $\mathrm{Re}(s) = \sigma$. -/
-def operationalConv (σ : ℝ) (K G : ℂ → ℂ) (t : ℝ) : ℂ :=
+@[expose] def operationalConv (σ : ℝ) (K G : ℂ → ℂ) (t : ℝ) : ℂ :=
   bromwichHalfPlane σ (fun s ↦ K s * G s) t
 
 /-- Definitional unfolding of `operationalConv`. -/
@@ -874,7 +874,7 @@ theorem continuous_and_zero_operationalConv_of_smooth_causal {σ CK μ : ℝ} (h
 
 /-- Generating function of the second-order backward differentiation formula (BDF2):
 $\delta_{\mathrm{BDF2}}(\zeta) = (1 - \zeta) + \frac{1}{2}(1 - \zeta)^2$. -/
-def bdf2Symbol (ζ : ℂ) : ℂ :=
+@[expose] def bdf2Symbol (ζ : ℂ) : ℂ :=
   (1 - ζ) + (1 / 2 : ℂ) * (1 - ζ) ^ 2
 
 /-- Definitional unfolding of `bdf2Symbol`. -/
@@ -890,7 +890,7 @@ lemma bdf2Symbol_one : bdf2Symbol 1 = 0 := by rw [bdf2Symbol_def]; norm_num
 
 /-- Generating function of the second-order trapezoidal rule:
 $\delta_{\mathrm{trap}}(\zeta) = 2 \frac{1 - \zeta}{1 + \zeta}$. -/
-def trapezoidalSymbol (ζ : ℂ) : ℂ :=
+@[expose] def trapezoidalSymbol (ζ : ℂ) : ℂ :=
   2 * (1 - ζ) / (1 + ζ)
 
 /-- Definitional unfolding of `trapezoidalSymbol`. -/
@@ -905,7 +905,7 @@ lemma trapezoidalSymbol_zero : trapezoidalSymbol 0 = 2 := by rw [trapezoidalSymb
 lemma trapezoidalSymbol_one : trapezoidalSymbol 1 = 0 := by rw [trapezoidalSymbol_def]; norm_num
 
 /-- Discrete operational symbol $s^{\Delta t} = \frac{\delta(e^{-s \Delta t})}{\Delta t}$. -/
-def cqDiscreteSymbol (δ : ℂ → ℂ) (dt : ℝ) (s : ℂ) : ℂ :=
+@[expose] def cqDiscreteSymbol (δ : ℂ → ℂ) (dt : ℝ) (s : ℂ) : ℂ :=
   δ (Complex.exp (-s * dt)) / dt
 
 /-- Definitional unfolding of `cqDiscreteSymbol`. -/
@@ -1092,7 +1092,7 @@ theorem isBigO_trapezoidalSymbol_exp_neg_sub :
 /-- Bromwich contour convolution quadrature:
 $K(\partial_t^{\Delta t}) g(t) = \frac{1}{2\pi i} \int_{\sigma - i\infty}^{\sigma + i\infty}
 e^{s t} K(s^{\Delta t}) G(s)\,ds$. -/
-def cqContour (δ : ℂ → ℂ) (dt σ : ℝ) (K G : ℂ → ℂ) (t : ℝ) : ℂ :=
+@[expose] def cqContour (δ : ℂ → ℂ) (dt σ : ℝ) (K G : ℂ → ℂ) (t : ℝ) : ℂ :=
   bromwichHalfPlane σ (fun s ↦ K (cqDiscreteSymbol δ dt s) * G s) t
 
 /-- Definitional unfolding of `cqContour`. -/
@@ -1102,7 +1102,7 @@ lemma cqContour_def (δ : ℂ → ℂ) (dt σ : ℝ) (K G : ℂ → ℂ) (t : �
 
 /-- Convolution quadrature weights $\omega_j(\Delta t)$ defined as the Taylor coefficients at $0$
 of $\zeta \mapsto K(\delta(\zeta) / \Delta t)$. -/
-def cqWeight (δ : ℂ → ℂ) (dt : ℝ) (K : ℂ → ℂ) (j : ℕ) : ℂ :=
+@[expose] def cqWeight (δ : ℂ → ℂ) (dt : ℝ) (K : ℂ → ℂ) (j : ℕ) : ℂ :=
   iteratedDeriv j (fun ζ ↦ K (δ ζ / dt)) 0 / j.factorial
 
 /-- Definitional unfolding of `cqWeight`. -/
@@ -1116,7 +1116,7 @@ lemma cqWeight_zero (δ : ℂ → ℂ) (dt : ℝ) (K : ℂ → ℂ) :
 
 /-- Discrete convolution quadrature applied to a continuous-time function $g$ at grid step $n$:
 $(K(\partial_t^{\Delta t}) g)(t_n) = \sum_{j=0}^n \omega_{n-j} g(j \Delta t)$. -/
-def cqDiscrete (δ : ℂ → ℂ) (dt : ℝ) (K : ℂ → ℂ) (g : ℝ → ℂ) (n : ℕ) : ℂ :=
+@[expose] def cqDiscrete (δ : ℂ → ℂ) (dt : ℝ) (K : ℂ → ℂ) (g : ℝ → ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ Finset.range (n + 1), cqWeight δ dt K (n - j) * g (j * dt)
 
 /-- Definitional unfolding of `cqDiscrete`. -/
@@ -1125,7 +1125,7 @@ lemma cqDiscrete_def (δ : ℂ → ℂ) (dt : ℝ) (K : ℂ → ℂ) (g : ℝ �
 
 /-- Discrete convolution quadrature applied to a grid sequence $u : \mathbb{N} \to \mathbb{C}$:
 $(K(\partial_t^{\Delta t}) u)_n = \sum_{j=0}^n \omega_{n-j} u_j$. -/
-def cqDiscreteSeq (δ : ℂ → ℂ) (dt : ℝ) (K : ℂ → ℂ) (u : ℕ → ℂ) (n : ℕ) : ℂ :=
+@[expose] def cqDiscreteSeq (δ : ℂ → ℂ) (dt : ℝ) (K : ℂ → ℂ) (u : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ Finset.range (n + 1), cqWeight δ dt K (n - j) * u j
 
 /-- Definitional unfolding of `cqDiscreteSeq`. -/

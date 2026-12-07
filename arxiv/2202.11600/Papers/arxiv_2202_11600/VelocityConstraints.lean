@@ -24,11 +24,11 @@ import TauCeti.Geometry.Manifold.VectorBundle.Translate
 /-!
 # Variational Problems with Linear Constraints on Velocities (Section 2 & Remark 1)
 
-Formalizes Section 2 (`\label{background}`) and Remark 1 of
+Formalizes Section 2 (`samplepaper.tex` lines 99–175) and Remark 1 of
 Alexandre Anahory Simoes and Leonardo Colombo,
 *Variational problems on Riemannian manifolds with constrained accelerations* (`arXiv:2202.11600`):
 
-1. Linear velocity constraints `\eqref{nh:constraints}` (`SatisfiesVelocityConstraints`), the
+1. Linear velocity constraints (Eq. (2), `SatisfiesVelocityConstraints`), the
    augmented velocity-constrained bienergy functional `augmentedVelocityBienergy`, and normal
    extremality (`IsVelocityConstraintNormalExtremal`).
 2. First variation formula (`hasDerivAt_augmentedVelocityBienergy`) and Euler–Lagrange
@@ -55,13 +55,13 @@ Alexandre Anahory Simoes and Leonardo Colombo,
 
 ## Source correspondence
 * `samplepaper.tex`:
-  * `\eqref{nh:constraints}`: `SatisfiesVelocityConstraints`
+  * Eq. (2) (`samplepaper.tex:116`): `SatisfiesVelocityConstraints`
   * Section 2 Euler–Lagrange equation (lines 127–142):
     `isVelocityConstraintNormalExtremal_iff`
   * Remark 1 (lines 167–175): `isVelocityObstacleNormalExtremal_iff`
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative Filter Manifold MeasureTheory Module Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold RealInnerProductSpace Topology
@@ -78,7 +78,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [RiemannianBundle (fun q : Q ↦ TangentSpace I q)]
   [IsContMDiffRiemannianBundle I 1 E (fun q : Q ↦ TangentSpace I q)]
 
-/-- Linear nonholonomic constraints on velocities (`\eqref{nh:constraints}`):
+/-- Linear nonholonomic constraints on velocities (Eq. (2), `samplepaper.tex:116`):
 `⟪μ^a(c(t)), \dot{c}(t)⟫ = 0` for every `a : Fin m` and `t ∈ [0, T]`. -/
 def SatisfiesVelocityConstraints {m : ℕ} (μ : Fin m → SmoothForm I Q ℝ 1)
     (c : ℝ → Q) (T : ℝ) : Prop :=
@@ -118,7 +118,7 @@ theorem augmentedVelocityBienergy_def {m : ℕ} (μ : Fin m → SmoothForm I Q �
     (c : ℝ → Q) (lam : Fin m → ℝ → ℝ) (T : ℝ) :
     augmentedVelocityBienergy I μ c lam T =
       curveBienergy I c 0 T +
-        ∫ t in (0 : ℝ)..T, ∑ a : Fin m, lam a t * (μ a).1 (c t) ![curveVelocity I c t] :=
+        ∫ t in (0 : ℝ)..T, ∑ a : Fin m, lam a t * (μ a).1 (c t) ![curveVelocity I c t] := by
   rfl
 
 /-- The potential- and velocity-augmented functional of Remark 1:
@@ -135,7 +135,7 @@ theorem augmentedVelocityObstacleEnergy_def {m : ℕ} (μ : Fin m → SmoothForm
     augmentedVelocityObstacleEnergy I μ σ V c lam T =
       curveBienergy I c 0 T + σ * energy I c 0 T +
         (∫ t in (0 : ℝ)..T, V (c t)) / 2 +
-        ∫ t in (0 : ℝ)..T, ∑ a : Fin m, lam a t * (μ a).1 (c t) ![curveVelocity I c t] :=
+        ∫ t in (0 : ℝ)..T, ∑ a : Fin m, lam a t * (μ a).1 (c t) ![curveVelocity I c t] := by
   rfl
 
 end VelocityDefs

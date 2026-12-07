@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_14586.MainTheorem
 
 Cone-supported $(s \mapsto q, q \mapsto q^{-1})$ specialization and the unskipped-weight
 generating function identity for Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems*
-(`arXiv:2207.14586v1`), proved under standard Lean axioms.
+(`arXiv:2207.14586v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -30,7 +30,7 @@ generating function identity for Hunter Waldron, *Bijective Approaches for Schmi
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (lines 308–319, Corollary 1.11 specializing $F_r(s, q, z)$
+- `arXiv:2207.14586v2`, Section 1 (lines 308–319, Corollary 1.11 specializing $F_r(s, q, z)$
   from Section 4).
 
 ## Formalization notes

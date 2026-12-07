@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Section 6 Errata Counterexamples and Joint Non-Vacuity Witness
 
 Formalizes concrete finite-dimensional counterexamples refuting the mathematical and typographical
-errata in Section 6 of `arXiv:2205.03523v2` (Hermitian vs. positive-definite hypotheses in
+errata in Section 6 of `arXiv:2205.03523v1` (Hermitian vs. positive-definite hypotheses in
 Theorems 3 & 6 and Corollaries 4 & 5, left-hand exponent and $\theta/\omega$ typos in Theorem 3 and
 Corollary 4, and the sign-reduction claim in Theorem 5; see `InequalitiesBoundary.lean` for the
 boundary parameter-regime $L^2(\mathbb{R})$ characterizations and divergences), together with a
@@ -135,7 +135,7 @@ theorem erratum_thm3_heinz_lhs_exponent_counterexample :
   rw [hfb, mul_zero, zero_mul, hlhs_val, norm_smul, Complex.norm_ofNat, norm_one, mul_one]
   norm_num
 
-/-- Counterexample refuting Eq. (73) of `arXiv:2205.03523v2` with literal
+/-- Counterexample refuting Eq. (73) of `arXiv:2205.03523v1` with literal
 $\theta$ in place of $\omega$: for $m = 2$, $\omega = 1$, $\theta = 4$, the literal profile
 $g_{\mathrm{lit}}(t) = (\exp(-3t) + \exp(3t)) / (\exp(t) + \exp(-t))$ fails to lie in
 $L^2(\mathbb{R}, \mathbb{C})$ (since $g_{\mathrm{lit}}(t) \ge \frac{1}{2}$ for all $t \ge 0$)
@@ -207,7 +207,7 @@ theorem erratum_cor4_theta_exponent_counterexample :
     have hexp3 : (4 : ℝ) ≤ Real.exp 3 := by linarith [Real.add_one_le_exp (3 : ℝ)]
     linarith [Real.exp_pos (-3 : ℝ)]
 
-/-- Counterexample refuting line 1233 of `\label{thm:16thm}` (`arXiv:2205.03523v2`), which claims
+/-- Counterexample refuting line 1233 of `\label{thm:16thm}` (`arXiv:2205.03523v1`), which claims
 that up to sign it suffices to assume $\mathcal{A}^n - \mathcal{B}^m$ is positive definite: for
 $2 \times 2$ diagonal positive-definite tensors $\mathcal{A} = \mathrm{diag}(2, 1)$ and
 $\mathcal{B} = \mathrm{diag}(1, 2)$ with $m = n = 1$, neither $\mathcal{A} - \mathcal{B}$ nor

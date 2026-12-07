@@ -1,10 +1,12 @@
 # `arXiv:2204.10723` — Matrix-Scaled Consensus
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of the compiled mathematical core of:
 
 > Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, and Hyo-Sung Ahn, *Matrix-Scaled Consensus*,
-> [arXiv:2204.10723](https://arxiv.org/abs/2204.10723) (`arXiv:2204.10723v1`, 2022-04-22).
+> [arXiv:2204.10723](https://arxiv.org/abs/2204.10723) (`arXiv:2204.10723v3`, 2022-04-22).
 
 **Umbrella module**: `Papers.arxiv_2204_10723` (`Papers/arxiv_2204_10723.lean`)  
 **Namespace**: `Papers.arxiv_2204_10723`  
@@ -14,7 +16,7 @@ of the compiled mathematical core of:
 
 - **Title**: *Matrix-Scaled Consensus*
 - **Author(s)**: Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn
-- **Source**: [https://arxiv.org/abs/2204.10723](https://arxiv.org/abs/2204.10723) (latest arXiv record: [`arXiv:2204.10723v1`](https://arxiv.org/abs/2204.10723v1), 2022-04-22)
+- **Source**: [https://arxiv.org/abs/2204.10723](https://arxiv.org/abs/2204.10723) (latest arXiv record: [`arXiv:2204.10723v3`](https://arxiv.org/abs/2204.10723v3), 2022-04-22)
 - **Copyright**: Copyright © 2022 Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn (retained by the original authors under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 without warranties and subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
@@ -24,7 +26,7 @@ of the compiled mathematical core of:
 
 This formalization covers all compiled definitions, lemmas, and theorems in Sections 2–4 together
 with the algebraic, definiteness, and spectral stability claims of Section 5 in
-`generic-color.tex` (`arXiv:2204.10723v1`):
+`generic-color.tex` (`arXiv:2204.10723v3`):
 
 - **Excluded uncompiled TeX**: lines `333–395` of `generic-color.tex` are commented out with `%`
   in the source LaTeX and do not appear in the compiled preprint; they are omitted.
@@ -58,16 +60,16 @@ All declarations below are placed strictly inside `namespace Papers.arxiv_2204_1
 
 ## Formalization Notes
 
-Below we document three statement discrepancies identified in `arXiv:2204.10723v1` (Lemma 1's
+Below we document three statement discrepancies identified in `arXiv:2204.10723v3` (Lemma 1's
 omitted trace-positivity condition `0 < a`, Theorem 2's omitted `0 < α` and spectral damping
 conditions, and Section 5.1's `SO(3)` negative-definiteness claim), together with compiling Lean
 counterexamples on genuine carriers and sharp repaired theorems.
 
 Paper: Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, and Hyo-Sung Ahn, *Matrix-Scaled Consensus*,
-[arXiv:2204.10723](https://arxiv.org/abs/2204.10723) (`arXiv:2204.10723v1`, 2022-04-22).
+[arXiv:2204.10723](https://arxiv.org/abs/2204.10723) (`arXiv:2204.10723v3`, 2022-04-22).
 
 Each entry below cites the exact compiled location in `generic-color.tex`
-(`arXiv:2204.10723v1`), summarizes the mathematical discrepancy, exhibits a compiling Lean
+(`arXiv:2204.10723v3`), summarizes the mathematical discrepancy, exhibits a compiling Lean
 counterexample on genuine carriers satisfying all standing assumptions of the paper, and points to
 the repaired statement formalized in `namespace Papers.arxiv_2204_10723`.
 
@@ -75,7 +77,7 @@ the repaired statement formalized in `namespace Papers.arxiv_2204_10723`.
 
 ### Erratum 1: Lemma 1 omits the trace-positivity condition $a > 0$
 
-1. **Source location**: `arXiv:2204.10723v1`, `generic-color.tex`, Section 2.2 ("Useful lemma"),
+1. **Source location**: `arXiv:2204.10723v3`, `generic-color.tex`, Section 2.2 ("Useful lemma"),
    Lemma 1, line 115:
    > The complex-coefficient polynomial $p(s) = s^2 + (a + bj)s + c + jd$, where $j^2 = -1$, is
    > Hurwitz if and only if $abd + a^2 c - d^2 > 0$.
@@ -107,7 +109,7 @@ the repaired statement formalized in `namespace Papers.arxiv_2204_10723`.
 
 ### Erratum 2: Theorem 2 omits $\alpha > 0$ and the spectral damping condition (17)
 
-1. **Source location**: `arXiv:2204.10723v1`, `generic-color.tex`, Section 4.2, Theorem 2, line 275
+1. **Source location**: `arXiv:2204.10723v3`, `generic-color.tex`, Section 4.2, Theorem 2, line 275
    (referring to control law (13), line 261):
    > Suppose that $\mathcal{G}$ is undirected and connected. Under the consensus law (13),
    > $\mathbf{x}(t)$ asymptotically converges to a point in $\mathcal{A}'$.
@@ -152,7 +154,7 @@ the repaired statement formalized in `namespace Papers.arxiv_2204_10723`.
 
 ### Erratum 3: Section 5.1 claims negative definite scaling matrices are chosen in $SO(3)$
 
-1. **Source location**: `arXiv:2204.10723v1`, `generic-color.tex`, Section 5.1 ("Simulation 1: MSC of
+1. **Source location**: `arXiv:2204.10723v3`, `generic-color.tex`, Section 5.1 ("Simulation 1: MSC of
    single integrators"), line 405:
    > Next, the scaling matrices are rotation matrices in $SO(3)$ so that $\mathbf{S}_1 = \ldots = \mathbf{S}_4$,
    > $\mathbf{S}_5 = \ldots = \mathbf{S}_8$, $\mathbf{S}_9 = \ldots = \mathbf{S}_{12}$, and

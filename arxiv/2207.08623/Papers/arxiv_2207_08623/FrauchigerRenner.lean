@@ -56,12 +56,12 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 4, Eq. (23) (, line 283): `frInitR`,
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 4, Eq. (23) (line 283): `frInitR`,
   `innerAmp_frInitR_self`.
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 4, Eqs. (24)–(26) (,
-  , lines 287–296): `frIsometryV1`, `frStateLS_eq_s1_1`, `frStateLS_eq_s1_2`,
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 4, Eqs. (24)–(26) (lines 287–296):
+  `frIsometryV1`, `frStateLS_eq_s1_1`, `frStateLS_eq_s1_2`,
   `fr_ket0_eq_ketPlus_add_ketMinus`, `fr_ket1_eq_ketPlus_sub_ketMinus`.
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 4, Eqs. (27)–(28) (, lines 299–306):
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 4, Eqs. (27)–(28) (lines 299–306):
   `frUnitaryV2`, `frGlobalV2`, `frStateLL_eq_s2`.
 * `QuantumBayesTheorem_arXiv_V24.tex`, Section 4, arguments (A1)–(A6), Eqs. (29)–(31), and QCR
   resolution (lines 307–330): `fr_arg_A1`, `fr_arg_A2`, `fr_classicalBayesRetrodiction`,

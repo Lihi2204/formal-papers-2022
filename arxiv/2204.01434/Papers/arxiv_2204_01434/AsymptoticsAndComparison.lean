@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Chaffey, Alberto Padoan, "Circuit
-   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v1),
+   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v2),
    https://arxiv.org/abs/2204.01434. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2204_01434.OnePortCircuits
 Formalization of the asymptotic lattice-gain analysis and concrete nonlinear resistor example of
 Section V (together with the invertible-function inverse remark of Section III-A) of Thomas
 Chaffey and Alberto Padoan, *"Circuit Model Reduction with Scaled Relative Graphs"*
-(`arXiv:2204.01434v1`):
+(`arXiv:2204.01434v2`):
 
 - Single-step secant-gain recursion map `latticeGainMap`, rational simplification, strict
   monotonicity on $[0, \infty)$, and strict decrease (`StrictAnti`) and uniform $(0, 1]$ bounds of

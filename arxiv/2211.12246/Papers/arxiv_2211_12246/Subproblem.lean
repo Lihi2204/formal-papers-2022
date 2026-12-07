@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 import TauCeti.MeasureTheory.Function.L2Space
 
 /-!
-# Subproblem Well-Posedness, Optimality Conditions & Uniform Bounds (`arXiv:2211.12246v5`, §2, §5)
+# Subproblem Well-Posedness, Optimality Conditions & Uniform Bounds (`arXiv:2211.12246v7`, §2, §5)
 
 Existence, uniqueness, support property, first-order optimality conditions (Fréchet derivative,
 pointwise subdifferential inclusion, Pontryagin maximum principle), and uniform $L^2$ / $L^q$
@@ -37,14 +37,13 @@ non-strongly-convex `(A4')` existence theorem.
   `Papers.arxiv_2211_12246.convex_epigraph_controlObj`: norm lower semicontinuity and convex
   epigraph of `costIntegral` and `controlObj`.
 - `Papers.arxiv_2211_12246.chiMulCLM_eq_self_of_isSubproblemMin`,
-  `Papers.arxiv_2211_12246.existsUnique_subproblemMin` (`prop_existence`,
-  `eq_optcon_utimeschi`),
+  `Papers.arxiv_2211_12246.existsUnique_subproblemMin` (Proposition 2.4, Eq. (2.3)),
   `Papers.arxiv_2211_12246.exists_subproblemMin_of_hasBoundedDom`: existence, uniqueness under
   `(A4)`, support property $\chi_A u_A = u_A$, and existence under `(A4')`.
-- `Papers.arxiv_2211_12246.half_norm_sq_state_sub` (`eq_exp_ymyd`),
+- `Papers.arxiv_2211_12246.half_norm_sq_state_sub` (Eq. (2.6)),
   `Papers.arxiv_2211_12246.hasFDerivAt_tracking`,
-  `Papers.arxiv_2211_12246.subproblemMin_ae_mem_realSubdiff` (`eq_optcon_pw`),
-  `Papers.arxiv_2211_12246.subproblemMin_ae_isMinOn_hamiltonian` (`eq_optcon_pmp`),
+  `Papers.arxiv_2211_12246.subproblemMin_ae_mem_realSubdiff` (Eq. (2.7)),
+  `Papers.arxiv_2211_12246.subproblemMin_ae_isMinOn_hamiltonian` (Eq. (2.8)),
   `Papers.arxiv_2211_12246.subproblemMin_ae_unique_hamiltonian`: first-order optimality
   conditions for $(P_A)$.
 - `Papers.arxiv_2211_12246.boundM`, `Papers.arxiv_2211_12246.lem_bound_uy` (`lem_bound_uy`),
@@ -55,24 +54,24 @@ non-strongly-convex `(A4')` existence theorem.
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Sections 2.1–2.3
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Sections 2.1–2.3
 and Section 5:
-- `\label{prop_existence}`: `existsUnique_subproblemMin`
-- `\label{eq_optcon_utimeschi}`: `chiMulCLM_eq_self_of_isSubproblemMin`,
+- Proposition 2.4 (`top.tex:395–403`): `existsUnique_subproblemMin`
+- Eq. (2.3) (`top.tex:399–401`): `chiMulCLM_eq_self_of_isSubproblemMin`,
   `existsUnique_subproblemMin`
-- `\label{eq_exp_ymyd}`: `half_norm_sq_state_sub`
-- `\label{eq_optcon_pw}`: `subproblemMin_ae_mem_realSubdiff`
-- `\label{eq_optcon_pmp}`: `subproblemMin_ae_isMinOn_hamiltonian`
-- `\label{lem_bound_uy}`: `lem_bound_uy`
-- `\label{cor_linfty_bound}`: `cor_linfty_bound`
-- Section 5 Proposition (`\label{sec_nonstronglyconvex}`): `exists_subproblemMin_of_hasBoundedDom`
+- Eq. (2.6) (`top.tex:430–435`): `half_norm_sq_state_sub`
+- Eq. (2.7) (`top.tex:449–451`): `subproblemMin_ae_mem_realSubdiff`
+- Eq. (2.8) (`top.tex:453–455`): `subproblemMin_ae_isMinOn_hamiltonian`
+- Lemma 2.6 (`top.tex:472–478`): `lem_bound_uy`
+- Corollary 2.7 (`top.tex:489–495`): `cor_linfty_bound`
+- Proposition 5.1 (`top.tex:992–995`): `exists_subproblemMin_of_hasBoundedDom`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -367,7 +366,7 @@ theorem coe_mul_norm_sq_le_costIntegral {E : Type*} [MeasurableSpace E] {μ : Me
     _ = costIntegral μ g u := (costIntegral_def μ g u).symm
 
 /-- Under `(A2)` and `(A3)`, every minimizer `uA` of `controlObj Ω S yd g β A hA` satisfies
-`chiMulCLM (volume.restrict Ω) hA uA = uA` (`\label{eq_optcon_utimeschi}`). -/
+`chiMulCLM (volume.restrict Ω) hA uA = uA` (Eq. (2.3), `top.tex:399–401`). -/
 theorem chiMulCLM_eq_self_of_isSubproblemMin {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     {S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y} {yd : Y}
@@ -436,8 +435,8 @@ theorem chiMulCLM_eq_self_of_isSubproblemMin {d : ℕ} {Ω : Set (EuclideanSpace
     have heq0 : g (uA x) = 0 := le_antisymm hle0 (hg.nonneg (uA x))
     rw [(hg.eq_zero_iff (uA x)).mp heq0, mul_zero]
 
-/-- **Existence and uniqueness of subproblem minimizers** (`\label{prop_existence}`,
-`\label{eq_optcon_utimeschi}`): under `(A2)`, `(A3)`, and `(A4)`, `controlObj Ω S yd g β A hA`
+/-- **Existence and uniqueness of subproblem minimizers** (Proposition 2.4, Eq. (2.3),
+`top.tex:395–403`): under `(A2)`, `(A3)`, and `(A4)`, `controlObj Ω S yd g β A hA`
 admits a unique minimizer `uA`, and every minimizer satisfies `chiMulCLM _ hA uA = uA`. -/
 theorem existsUnique_subproblemMin {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
@@ -472,6 +471,8 @@ theorem existsUnique_subproblemMin {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin 
     (convex_epigraph_controlObj Ω S yd hg β A hA)
     (lowerSemicontinuous_controlObj Ω S yd hg β A hA)
     (Or.inr hcoerc)
+  have huA_min : IsSubproblemMin Ω S yd g β A hA uA :=
+    isSubproblemMin_iff.mpr (isMinOn_univ_iff.mp huA_min)
   have huniq : ∀ v : Lp ℝ 2 μ_vol, IsSubproblemMin Ω S yd g β A hA v → v = uA := by
     intro v hv_min
     have hcost_uA_nt : costIntegral μ_vol g uA ≠ ⊤ := (controlObj_ne_top_of_isMin hg huA_min).2
@@ -560,8 +561,8 @@ theorem existsUnique_subproblemMin {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin 
     exact sub_eq_zero.mp (norm_eq_zero.mp hnorm_zero)
   exact ⟨⟨uA, huA_min, huniq⟩, fun _ hmin ↦ chiMulCLM_eq_self_of_isSubproblemMin hg hmin⟩
 
-/-- **Existence under `(A4')` (`\label{sec_nonstronglyconvex}`):** under `(A1)`–`(A3)` and `(A4')`
-(`HasBoundedDom g`), there exists a minimizer `uA` of `controlObj Ω S yd g β A hA`, and
+/-- **Existence under `(A4')`** (Proposition 5.1, `top.tex:992–995`): under `(A1)`–`(A3)` and
+`(A4')` (`HasBoundedDom g`), there exists a minimizer `uA` of `controlObj Ω S yd g β A hA`, and
 `chiMulCLM _ hA uA` is also a minimizer and equals `uA`. -/
 theorem exists_subproblemMin_of_hasBoundedDom {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω) {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
@@ -626,7 +627,7 @@ end DirectMethodExistence
 
 section OptimalityConditions
 
-/-- Exact Hilbert expansion `(2.6)` (`\label{eq_exp_ymyd}`):
+/-- Exact Hilbert expansion Eq. `(2.6)` (`top.tex:430`):
 `1/2 * ‖y - yd‖^2 - 1/2 * ‖yA - yd‖^2 = ⟪pA, χ_B u - χ_A uA⟫ + 1/2 * ‖y - yA‖^2`. -/
 theorem half_norm_sq_state_sub {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -881,9 +882,9 @@ private lemma ae_subdiff_at_point {d : ℕ}
   rw [integral_congr_ae hcongr, integral_indicator hE] at hineq
   exact hineq
 
-/-- **Pointwise subdifferential optimality condition** (`\label{eq_optcon_pw}`):
-under `(A1)`–`(A3)`, if `uA` minimizes `controlObj Ω S yd g β A hA`, then for almost every `x ∈ Ω`,
-`-(χ_A(x) * p_A(x)) ∈ ∂g(u_A(x))`. -/
+/-- **Pointwise subdifferential optimality condition** (Proposition 2.5, Eq. `(2.7)`,
+`top.tex:444–456`): under `(A1)`–`(A3)`, if `uA` minimizes `controlObj Ω S yd g β A hA`, then for
+almost every `x ∈ Ω`, `-(χ_A(x) * p_A(x)) ∈ ∂g(u_A(x))`. -/
 theorem subproblemMin_ae_mem_realSubdiff {d : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -984,8 +985,9 @@ private lemma mem_realSubdiff_iff_isMinOn_hamiltonian {g : ℝ → EReal}
       rw [← EReal.coe_toReal htop (hg.ne_bot u), ← EReal.coe_add, EReal.coe_le_coe_iff]
       linarith
 
-/-- **Pontryagin maximum principle** (`\label{eq_optcon_pmp}`): under `(A1)`–`(A3)`, every
-minimizer `uA` of `(P_A)` minimizes `v ↦ χ_A(x) * p_A(x) * v + g(v)` pointwise a.e. -/
+/-- **Pontryagin maximum principle** (Proposition 2.5, Eq. `(2.8)`, `top.tex:444–456`): under
+`(A1)`–`(A3)`, every minimizer `uA` of `(P_A)` minimizes `v ↦ χ_A(x) * p_A(x) * v + g(v)`
+pointwise a.e. -/
 theorem subproblemMin_ae_isMinOn_hamiltonian {d : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -1035,7 +1037,7 @@ def boundM {Y : Type*} [NormedAddCommGroup Y] (yd : Y) (μ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `boundM`. -/
 theorem boundM_def {Y : Type*} [NormedAddCommGroup Y] (yd : Y) (μ : ℝ) :
-    boundM yd μ = ‖yd‖ + ‖yd‖ / Real.sqrt μ + 1 := rfl
+    boundM yd μ = ‖yd‖ + ‖yd‖ / Real.sqrt μ + 1 := by rfl
 
 /-- Positivity `0 < boundM yd μ`. -/
 theorem boundM_pos {Y : Type*} [NormedAddCommGroup Y] (yd : Y) (μ : ℝ) :
@@ -1045,8 +1047,8 @@ theorem boundM_pos {Y : Type*} [NormedAddCommGroup Y] (yd : Y) (μ : ℝ) :
   have h2 : 0 ≤ ‖yd‖ / Real.sqrt μ := div_nonneg (norm_nonneg yd) (Real.sqrt_nonneg μ)
   linarith
 
-/-- **Uniform $L^2(\Omega)$ and tracking bound** (`\label{lem_bound_uy}`): under `(A2)`–`(A4)`,
-every minimizer `uA` of `(P_A)` satisfies `‖y_A - y_d‖ + ‖u_A‖ ≤ boundM yd μ`. -/
+/-- **Uniform $L^2(\Omega)$ and tracking bound** (Lemma 2.6, `top.tex:472–478`): under
+`(A2)`–`(A4)`, every minimizer `uA` of `(P_A)` satisfies `‖y_A - y_d‖ + ‖u_A‖ ≤ boundM yd μ`. -/
 theorem lem_bound_uy {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     {S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y} {yd : Y}
@@ -1104,7 +1106,7 @@ theorem boundP_def {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     boundP hS μ =
       let P₀ : ℝ := ‖sstarSLift hS‖ * boundM yd μ +
         ‖hS.memLp_adjoint_yd.toLp (S.adjoint yd : EuclideanSpace ℝ (Fin d) → ℝ)‖
-      2 * max 1 (max P₀ (2 / μ * P₀)) := rfl
+      2 * max 1 (max P₀ (2 / μ * P₀)) := by rfl
 
 /-- Positivity `0 < boundP hS μ`. -/
 theorem boundP_pos {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -1281,7 +1283,7 @@ theorem memLp_u_of_isSubproblemMin {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin 
     linarith
   exact hmax _ _
 
-/-- **Uniform $L^q(\Omega)$ control and adjoint bounds** (`\label{cor_linfty_bound}`): under
+/-- **Uniform $L^q(\Omega)$ control and adjoint bounds** (Corollary 2.7, `top.tex:489–495`): under
 `(A1)`–`(A5)` (for all `q : ℝ≥0∞` with `6 < q`, including `q = ⊤`), both `uA` and
 `adjointOf Ω S yd A hA uA` belong to `L^q(Ω)` with `L^q`-norm bounded uniformly in `A` by
 `boundP hS μ / 2 ≤ boundP hS μ`. -/

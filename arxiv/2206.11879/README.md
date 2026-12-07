@@ -1,13 +1,15 @@
 # Topological Directed Amplification
 
-Lean 4 formalization of Bikashkali Midya, *Topological directed amplification* (`arXiv:2206.11879v1`, Physical Review A 106, 053513, 2022), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Bikashkali Midya, *Topological directed amplification* (`arXiv:2206.11879v2`, Physical Review A 106, 053513, 2022), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Topological directed amplification*
 - **Author(s)**: Bikashkali Midya
 - **Copyright**: Copyright © 2022 Bikashkali Midya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.11879 (`arXiv:2206.11879v1`); DOI: https://doi.org/10.1103/PhysRevA.106.053513; Physical Review A 106, 053513 (2022)
+- **Source**: https://arxiv.org/abs/2206.11879 (`arXiv:2206.11879v2`); DOI: https://doi.org/10.1103/PhysRevA.106.053513; Physical Review A 106, 053513 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Bikashkali Midya, *Topological directed amplification* (
 
 All results in this formalization are proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), building on `Mathlib`, `TauCeti` (contour winding numbers, Toeplitz Fredholm theory, matrix singular values and operator norms), and `PaperLib` (tridiagonal Toeplitz spectra, Schur triangularization and Henrici bounds, numerical ranges, transient growth, Spijker's resolvent integral inequality, the continuous-time Kreiss matrix theorem, and autonomous ODE trapping/uniqueness).
 
-The formalization covers every analytical definition, construction, equation, and mathematical statement in `manuscript.tex` (`arXiv:2206.11879v1`):
+The formalization covers every analytical definition, construction, equation, and mathematical statement in `manuscript.tex` (`arXiv:2206.11879v2`):
 
 1. **Hatano–Nelson Lattice & Bulk–Boundary Topology (Section II, Eqs. (1)–(2))**:
    - Exact boundary self-commutator `[H_g, H_g†] = 2 sinh(2g) diag(1, 0, …, 0, -1)` (`2 ≤ N`), normality iff `g = 0` (`2 ≤ N`), nonunitary diagonal gauge similarity `H_g S = S H_0`, OBC eigenvalues `2 cos((j+1)π/(N+1)) - iγ`, exponentially localized skin eigenvectors, orthogonality at `g = 0` vs. non-orthogonality for `g ≠ 0` (`2 ≤ N`), PBC spectral ellipse and winding number `W = +1` (`g > 0`) vs. `0` (`g = 0`), and semi-infinite Hardy Toeplitz Fredholm index `+1`.
@@ -44,7 +46,7 @@ Figures 1–4 in `manuscript.tex` also display finite-difference numerical plots
 
 ## Formalization Notes
 
-The following mathematical discrepancies were identified in `manuscript.tex` (`arXiv:2206.11879v1`, Physical Review A 106, 053513, 2022) during formalization:
+The following mathematical discrepancies were identified in `manuscript.tex` (`arXiv:2206.11879v2`, Physical Review A 106, 053513, 2022) during formalization:
 
 1. **Semi-infinite Toeplitz Fredholm index sign (`ind H_g = -W`, Section II, Eq. (2), `manuscript.tex:102-106`)**:
    - *Source statement*: For the counterclockwise Bloch dispersion $\sigma^{\mathrm{PBC}}(k) = 2\cos(k - i g) - i\gamma$ ($k \in [0, 2\pi]$) and $g > 0$, the source computes the winding number $\mathcal{W} = +1$ and writes $\mathrm{ind}\, H_g = -\mathcal{W}$.

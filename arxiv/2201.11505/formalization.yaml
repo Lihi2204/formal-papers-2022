@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2201.11505"
     source_category: "arxiv"
     arxiv: "2201.11505"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1002/jgt.22926"
     venue: "Journal of Graph Theory"
 

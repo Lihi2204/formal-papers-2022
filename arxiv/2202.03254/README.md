@@ -1,14 +1,16 @@
 # Characterizations of Perfect Fluid Spacetimes Obeying $f(\mathcal{R})$-Gravity Equipped with Different Gradient Solitons
 
-Machine-checked Lean 4 formalization of Krishnendu De, Young Jin Suh, and Uday Chand De, *Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with different gradient solitons* (`arXiv:2202.03254v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Machine-checked Lean 4 formalization of Krishnendu De, Young Jin Suh, and Uday Chand De, *Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with different gradient solitons* (`arXiv:2202.03254v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `gradient_soliton_in_F_R_-gravity.tex` of Krishnendu De, Young Jin Suh, and Uday Chand De, *Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with different gradient solitons* (`arXiv:2202.03254v1`).
+All references below are to the compiled LaTeX source `gradient_soliton_in_F_R_-gravity.tex` of Krishnendu De, Young Jin Suh, and Uday Chand De, *Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with different gradient solitons* (`arXiv:2202.03254v2`).
 
 ### 1. Curvature Sign Convention and Regime Classification in Section 2 (Eqs. (2.2)–(2.3), line 171)
 
-- **Source location**: `arXiv:2202.03254v1`, Section 2, Eqs. (2.2)–(2.3) (lines 159–171).
+- **Source location**: `arXiv:2202.03254v2`, Section 2, Eqs. (2.2)–(2.3) (lines 159–171).
 - **Note**: For the four-dimensional flat-sliced de Sitter metric
   $$ds^2 = -(d\mathrm{w}_4)^2 + e^{2\mathrm{w}_4}\bigl((d\mathrm{w}_3)^2 + (d\mathrm{w}_2)^2 + (d\mathrm{w}_1)^2\bigr)$$
   and unit timelike vector field $\rho = \partial_{\mathrm{w}_4}$, lines 159–163 record $K_{1441} = e^{2\mathrm{w}_4}$, $\mathcal{S}_{11} = -3e^{2\mathrm{w}_4}$, $\mathcal{S}_{44} = 3$, and $\mathcal{R} = -12$, which correspond to the opposite curvature sign convention $R(X, Y)Z = \nabla_{[X,Y]}Z - [\nabla_X, \nabla_Y]Z$. Substituting those opposite-sign Ricci components into the $\eta$-Ricci soliton equation (1.5) ($\mathcal{L}_\rho g + 2\beta_2 g + 2\beta_1 \eta \otimes \eta + 2\mathcal{S} = 0$, which uses the standard convention $\mathcal{S} = 3g$) produced $(\beta_1, \beta_2) = (-1, 2)$ and led line 171 to classify the soliton as expanding ($\beta_2 = 2 > 0$). Under the standard Levi-Civita curvature sign convention used in Eqs. (1.1), (1.5), and Section 3, $\mathcal{S} = 3g$ ($\mathcal{S}_{11} = 3e^{2\mathrm{w}_4}$, $\mathcal{S}_{44} = -3$) and $\mathcal{R} = 12$; since $\mathcal{L}_\rho g = 2(g + \eta \otimes \eta)$, the $\eta$-Ricci soliton equation holds if and only if $\beta_1 = -1$ and $\beta_2 = -4$, so the soliton is **shrinking** ($\beta_2 = -4 < 0$).
@@ -18,7 +20,7 @@ All references below are to the compiled LaTeX source `gradient_soliton_in_F_R_-
 
 ### 2. Critical-Point Condition $f_{\mathcal{R}}(\mathcal{R}_0) \neq 0$ in Theorem 3.1 and Pressure-Threshold Signs in Theorem 4.1
 
-- **Source location**: `arXiv:2202.03254v1`, Section 3, Theorem 3.1 (lines 217–220) and Section 4, Theorem 4.1 (lines 290–293).
+- **Source location**: `arXiv:2202.03254v2`, Section 3, Theorem 3.1 (lines 217–220) and Section 4, Theorem 4.1 (lines 290–293).
 - **Note**:
   1. Dividing Eq. (3.4) by $f_{\mathcal{R}}(\mathcal{R}_0)$ in Theorem 3.1 and Eqs. (3.5)–(3.10) requires $f_{\mathcal{R}}(\mathcal{R}_0) \neq 0$; at a critical point $f_{\mathcal{R}}(\mathcal{R}_0) = 0$ the fourth-order field equations reduce to $-f(\mathcal{R}_0) g / 2 = \kappa^2 T$, forcing $p + \sigma = 0$ rather than Eqs. (3.5)–(3.10).
   2. Eq. (4.7) (line 286) establishes $\beta_2 = -(2\kappa^2 p + f(\mathcal{R})) / (2 f_{\mathcal{R}}(\mathcal{R}))$. In Theorem 4.1, the steady threshold retains the minus sign ($p = -f(\mathcal{R})/(2\kappa^2)$), whereas the printed expanding and shrinking clauses omit the minus sign and implicitly assume $f_{\mathcal{R}}(\mathcal{R}) > 0$; when $f_{\mathcal{R}}(\mathcal{R}) < 0$, the negative denominator reverses both strict inequalities.
@@ -28,7 +30,7 @@ All references below are to the compiled LaTeX source `gradient_soliton_in_F_R_-
 
 ### 3. Sign in Eq. (5.11) and Full Proofs of Theorem 5.1, Remark 5.1, and Theorem 6.1
 
-- **Source location**: `arXiv:2202.03254v1`, Section 5, Eq. (5.11) (line 406), Theorem 5.1 (lines 412–415), Remark 5.1 (lines 416–418), and Section 6, Theorem 6.1 (lines 486–489).
+- **Source location**: `arXiv:2202.03254v2`, Section 5, Eq. (5.11) (line 406), Theorem 5.1 (lines 412–415), Remark 5.1 (lines 416–418), and Section 6, Theorem 6.1 (lines 486–489).
 - **Note**:
   1. In Eq. (5.11), $\alpha_1 + \beta_1 = 0$ yields $\kappa^2(p + \sigma)/f_{\mathcal{R}}(\mathcal{R}) = -\beta_1$ rather than $+\beta_1$ (`Papers.arxiv_2202_03254.einsteinStaticMetric4_starobinsky_not_printed_eq5_11`).
   2. In Case II of Sections 5 and 6, vanishing velocity divergence $\mathrm{div}\,\rho = 0$ alone does not imply vanishing vorticity on a general Lorentzian manifold (`Papers.arxiv_2202_03254.not_hasVanishingVorticity_minkowskiRotatingVelocity`). Nevertheless, **both Theorem 5.1 and Theorem 6.1 hold in full as stated** once the spatial components of the contracted second Bianchi identity and the gradient soliton curvature equations are used:
@@ -37,7 +39,7 @@ All references below are to the compiled LaTeX source `gradient_soliton_in_F_R_-
 
 ### 4. Coefficient in Eq. (7.10) and Four-Dimensional Counterexamples to Theorem 7.1 (lines 537–573)
 
-- **Source location**: `arXiv:2202.03254v1`, Section 7, Eqs. (7.7)–(7.10) (lines 537–560) and Theorem 7.1 (lines 569–573).
+- **Source location**: `arXiv:2202.03254v2`, Section 7, Eqs. (7.7)–(7.10) (lines 537–560) and Theorem 7.1 (lines 569–573).
 - **Note**:
   1. Substituting $Q(v) = \alpha_1 \mathcal{B}(v)\rho + \alpha_2 v$ into Lemma 7.1 places $\alpha_2$ on $v$ and $\alpha_1$ on $\mathcal{B}(v)\rho$ (`Papers.arxiv_2202_03254.curvatureTensor_perfectFluid_mQuasiEinstein_repaired`, repairing Eq. (7.7)), so contracting yields $-3\alpha_2 / m$ rather than $-3\alpha_1 / m$ in Eq. (7.10) (`Papers.arxiv_2202_03254.gradientMQuasiEinsteinSoliton_contracted_eq`, refuted for $-3\alpha_1/m$ by `Papers.arxiv_2202_03254.flatDeSitter_starobinsky_not_printed_eq7_9`).
   2. Unlike gradient Einstein solitons (Theorem 6.1), **Theorem 7.1 is false as stated**: in the gradient $m$-quasi-Einstein equation $\mathcal{S} + \mathrm{Hess}_g \psi - \frac{1}{m}\,d\psi \otimes d\psi = \beta g$, a non-constant $\rho$-invariant spatial potential $\psi$ contributes a rank-one quadratic term $-\frac{1}{m}\,d\psi \otimes d\psi$ that balances spatial anisotropy with $\alpha_1(x) \neq 0$ and $\mathrm{div}\,\rho = 0$ even when $\mathcal{R} \equiv 0$, $d\alpha_2(\rho) = 0$, and $d\psi(\rho) = 0$.
@@ -50,14 +52,14 @@ All references below are to the compiled LaTeX source `gradient_soliton_in_F_R_-
 - **Title**: *Characterizations of Perfect fluid spacetimes obeying $f(\mathcal{R})$-gravity equipped with different gradient solitons*
 - **Authors**: Krishnendu De, Young Jin Suh, and Uday Chand De
 - **Copyright**: Copyright © 2022 the author(s), retained under CC BY 4.0
-- **Source**: https://arxiv.org/abs/2202.03254 (`arXiv:2202.03254v1`; journal version: *International Journal of Geometric Methods in Modern Physics*, Vol. 20, No. 10 (2023), 2350174, DOI: `10.1142/S0219887823501748`)
+- **Source**: https://arxiv.org/abs/2202.03254 (`arXiv:2202.03254v2`; journal version: *International Journal of Geometric Methods in Modern Physics*, Vol. 20, No. 10 (2023), 2350174, DOI: `10.1142/S0219887823501748`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Both the original source work and this adapted formalization are provided as-is without warranties of any kind, as described in Section 5 of the CC BY 4.0 legal code (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 files `Papers/arxiv_2202_03254.lean` and `Papers/arxiv_2202_03254/*.lean`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from `arXiv:2202.03254v1`. All mathematical definitions, field equations, curvature identities, examples, and theorem statements from Sections 1–7 have been translated into Lean 4 and verified with machine-checked proofs; sign and logical discrepancies identified during formalization are documented with explicit counterexamples and repaired formulations in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 files `Papers/arxiv_2202_03254.lean` and `Papers/arxiv_2202_03254/*.lean`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from `arXiv:2202.03254v2`. All mathematical definitions, field equations, curvature identities, examples, and theorem statements from Sections 1–7 have been translated into Lean 4 and verified with machine-checked proofs; sign and logical discrepancies identified during formalization are documented with explicit counterexamples and repaired formulations in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all mathematical definitions, field equations, examples, and theorems in Sections 1–7 of `arXiv:2202.03254v1` (`gradient_soliton_in_F_R_-gravity.tex`) on four-dimensional smooth Lorentzian manifolds of signature $(3, 1)$ (`TauCeti.Manifold.ContMDiffNondegenerateMetric` with `IsLorentzianMetric 3`), using only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all mathematical definitions, field equations, examples, and theorems in Sections 1–7 of `arXiv:2202.03254v2` (`gradient_soliton_in_F_R_-gravity.tex`) on four-dimensional smooth Lorentzian manifolds of signature $(3, 1)$ (`TauCeti.Manifold.ContMDiffNondegenerateMetric` with `IsLorentzianMetric 3`), using only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Perfect fluid spacetimes & fourth-order $f(\mathcal{R})$-gravity (Sections 1 & 3)**: velocity $1$-form $\mathcal{B}(u) = g(u, \rho)$, perfect fluid stress-energy tensor $T = (\sigma + p)\mathcal{B} \otimes \mathcal{B} + p g$, fourth-order metric $f(\mathcal{R})$-gravity field equations and explicit Starobinsky/polynomial/exponential models, biconditional constant-scalar-curvature reduction $\mathrm{Ric} = \alpha_1 \mathcal{B} \otimes \mathcal{B} + \alpha_2 g$ (Theorem 3.1), barotropic equation-of-state eras, and kinematic vorticity $2$-forms.
 - **Existence of $\eta$-Ricci solitons on 4D flat-sliced de Sitter spacetime (Section 2)**: metric, connection, curvature, and unique proper shrinking parameter pair $(\beta_1, \beta_2) = (-1, -4)$ on `flatDeSitterMetric 3 1`, with Starobinsky $f(\mathcal{R})$-gravity witnesses.
@@ -66,7 +68,7 @@ This formalization covers all mathematical definitions, field equations, example
 
 ## Section-to-Module Map
 
-| Paper Section (`arXiv:2202.03254v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2202.03254v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 1 (Introduction; Eqs. (1.1)–(1.8)) | `Papers.arxiv_2202_03254.PerfectFluidFR` | `IsPerfectFluidSpacetime`, `perfectFluidForm`, `perfectFluidStressEnergy`, `ObeysEinsteinFieldEquation`, `IsProperEtaRicciSoliton`, `IsTrivialGradientEinsteinSoliton` |
 | Section 2 (Existence of $\eta$-Ricci solitons; Eqs. (2.1)–(2.3)) | `Papers.arxiv_2202_03254.Existence` | `deSitterTimeVelocity`, `deSitterTimeForm`, `lieDerivMetric_deSitterTimeVelocity`, `isEtaRicciSoliton_flatDeSitterMetric_three_one_iff`, `exists_proper_etaRicciSoliton_flatDeSitterMetric_three_one`, `obeysFRGravity_flatDeSitterMetric_three_one_starobinsky`, `not_isEtaRicciSoliton_flatDeSitterMetric_three_one_printed` |

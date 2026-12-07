@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Balázs Tóth, Zsombor Molnár, Róbert Kovács,
    "Two-field mixed hp-finite elements for time-dependent problems in the refined theories of
-   thermodynamics", arXiv:2209.08525 (v1), https://arxiv.org/abs/2209.08525. Original paper
+   thermodynamics", arXiv:2209.08525 (v2), https://arxiv.org/abs/2209.08525. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Sobolev lifts of the global `hp`-FEM spaces, Table 1, consistent
 spatial matrices, definiteness properties, and
 inf-sup coupling full-column-rank theorems from Section 2.2 of Balázs Tóth, Zsombor Molnár, and
 Róbert Kovács, *Two-field mixed hp-finite elements for time-dependent problems in the refined
-theories of thermodynamics* (`arXiv:2209.08525v1`).
+theories of thermodynamics* (`arXiv:2209.08525v2`).
 
 ## Main declarations
 
@@ -46,9 +46,9 @@ theories of thermodynamics* (`arXiv:2209.08525v1`).
 
 ## Source correspondence
 
-* : `tempPolyDegree_vec_eq`, `fluxPolyDegree_mcv_vec_eq`,
+* Section 2.2 (Table 1): `tempPolyDegree_vec_eq`, `fluxPolyDegree_mcv_vec_eq`,
   `fluxPolyDegree_gk_vec_eq`, `phiBasis`, `psiMCVBasis`, `psiGKBasis`.
-* : `specificHeatMatrix` .. `gkCouplingMatrix`,
+* Section 2.2 (consistent matrices): `specificHeatMatrix` .. `gkCouplingMatrix`,
   `posDef_specificHeatMatrix` .. `gkCouplingMatrix_mulVec_eq_zero_iff`.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ theories of thermodynamics* (`arXiv:2209.08525v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,6 +89,7 @@ theorem hpConformingEval_eq_primitive_toLp (hmesh : Order.IsStrictIntervalSubdiv
   rw [hcongr]; exact hpConformingEval_eq_primitive hmesh d c x hx
 
 /-- Linear lift of the global `C^0` conforming `hp`-FEM space into `SobolevH1 \ell`. -/
+@[expose]
 def hpConformingToSobolevH1 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ)
     (d : Fin n → ℕ) : (HpConformingDOF n d → ℝ) →ₗ[ℝ] SobolevH1 ℓ where
   toFun c := mkSobolevH1OfPrimitive (hmesh.lt_of_pos hn) (hpConformingEval hmesh d c)
@@ -154,6 +155,7 @@ theorem hpConformingToSobolevH1_injective (hn : 0 < n)
       (value_hpConformingToSobolevH1_ae hn hmesh d c))
 
 /-- Linear lift of the left-homogeneous (`u(0) = 0`) conforming `hp`-FEM space into `SobolevH1`. -/
+@[expose]
 def hpHomogLeftToSobolevH1 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ)
     (d : Fin n → ℕ) : (HpHomogLeftDOF n d → ℝ) →ₗ[ℝ] SobolevH1 ℓ :=
   (hpConformingToSobolevH1 hn hmesh d).comp extendHomogLeftCoeff
@@ -200,7 +202,7 @@ theorem hpHomogLeftToSobolevH1_injective (hn : 0 < n)
   (hpConformingToSobolevH1_injective hn hmesh d hd).comp extendHomogLeftCoeff_injective
 
 /-- Linear lift of the broken `L^2` `hp`-FEM space into `LebesgueL2 \ell`. -/
-def hpBrokenToLebesgueL2 (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ)
+@[expose] def hpBrokenToLebesgueL2 (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ)
     (p : Fin n → ℕ) : (HpBrokenDOF n p → ℝ) →ₗ[ℝ] LebesgueL2 ℓ where
   toFun c := (memLp_hpBrokenEval hmesh p c).toLp (hpBrokenEval hmesh p c)
   map_add' c₁ c₂ := by
@@ -283,7 +285,7 @@ theorem fluxPolyDegree_gk_vec_eq (m p : ℕ) :
   funext _; exact fluxPolyDegree_gk p
 
 /-- Global conforming `H^1` temperature/test basis `\phi_i` (`u(0) = 0`, degree `p + 1`). -/
-def phiBasis (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
+@[expose] def phiBasis (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (i : HpHomogLeftDOF n (fun _ ↦ p + 1)) : SobolevH1 ℓ :=
   hpHomogLeftToSobolevH1 hn hmesh (fun _ ↦ p + 1) (Pi.single i 1)
 theorem phiBasis_def (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
@@ -291,7 +293,7 @@ theorem phiBasis_def (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nod
     phiBasis hn hmesh p i = hpHomogLeftToSobolevH1 hn hmesh (fun _ ↦ p + 1) (Pi.single i 1) := rfl
 
 /-- Global broken `L^2` MCV heat-flux/test basis `\psi_k` (degree `p`). -/
-def psiMCVBasis (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
+@[expose] def psiMCVBasis (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (k : HpBrokenDOF n (fun _ ↦ p)) : LebesgueL2 ℓ :=
   hpBrokenToLebesgueL2 hmesh (fun _ ↦ p) (Pi.single k 1)
 theorem psiMCVBasis_def (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
@@ -299,7 +301,7 @@ theorem psiMCVBasis_def (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) 
     psiMCVBasis hmesh p k = hpBrokenToLebesgueL2 hmesh (fun _ ↦ p) (Pi.single k 1) := rfl
 
 /-- Global conforming `H^1` GK heat-flux/test basis `\psi_k` (degree `p + 1`). -/
-def psiGKBasis (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
+@[expose] def psiGKBasis (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (k : HpConformingDOF n (fun _ ↦ p + 1)) : SobolevH1 ℓ :=
   hpConformingToSobolevH1 hn hmesh (fun _ ↦ p + 1) (Pi.single k 1)
 theorem psiGKBasis_def (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
@@ -341,7 +343,7 @@ private lemma omegaL2Inner_sum_right {ι : Type*} (s : Finset ι) (f : LebesgueL
 
 /-- Positive specific-heat mass matrix `\mathcal{C}^+_{ij} = \rho c_V \int_\Omega \phi_i \phi_j`.
 -/
-def specificHeatMatrix (ρ cV : ℝ) (hn : 0 < n)
+@[expose] def specificHeatMatrix (ρ cV : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     Matrix (HpHomogLeftDOF n (fun _ ↦ p + 1)) (HpHomogLeftDOF n (fun _ ↦ p + 1)) ℝ :=
   fun i j ↦ ρ * cV * omegaL2Inner (TauCeti.W1p.value (phiBasis hn hmesh p i))
@@ -353,7 +355,7 @@ def specificHeatMatrix (ρ cV : ℝ) (hn : 0 < n)
         (TauCeti.W1p.value (phiBasis hn hmesh p j)) := rfl
 
 /-- Consistent negative-definite specific-heat matrix `\mathcal{C} = -\lambda \mathcal{C}^+`. -/
-def negSpecificHeatMatrix (ρ cV lam : ℝ) (hn : 0 < n)
+@[expose] def negSpecificHeatMatrix (ρ cV lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     Matrix (HpHomogLeftDOF n (fun _ ↦ p + 1)) (HpHomogLeftDOF n (fun _ ↦ p + 1)) ℝ :=
   (-lam) • specificHeatMatrix ρ cV hn hmesh p
@@ -370,6 +372,7 @@ theorem negSpecificHeatMatrix_def (ρ cV lam : ℝ) (hn : 0 < n)
 
 /-- Consistent MCV relaxation matrix `\mathcal{T}_{\mathrm{MCV},kl} = \tau \int \psi_k \psi_l`.
 -/
+@[expose]
 def mcvRelaxationMatrix (τ : ℝ) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     Matrix (HpBrokenDOF n (fun _ ↦ p)) (HpBrokenDOF n (fun _ ↦ p)) ℝ :=
   fun k l ↦ τ * omegaL2Inner (psiMCVBasis hmesh p k) (psiMCVBasis hmesh p l)
@@ -379,7 +382,7 @@ def mcvRelaxationMatrix (τ : ℝ) (hmesh : Order.IsStrictIntervalSubdivision no
       τ * omegaL2Inner (psiMCVBasis hmesh p k) (psiMCVBasis hmesh p l) := rfl
 
 /-- Consistent MCV conductivity matrix `\mathcal{K}_{\mathrm{MCV},kl} = \int \psi_k \psi_l`. -/
-def mcvConductivityMatrix (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
+@[expose] def mcvConductivityMatrix (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     Matrix (HpBrokenDOF n (fun _ ↦ p)) (HpBrokenDOF n (fun _ ↦ p)) ℝ :=
   fun k l ↦ omegaL2Inner (psiMCVBasis hmesh p k) (psiMCVBasis hmesh p l)
 @[simp] theorem mcvConductivityMatrix_apply
@@ -389,7 +392,7 @@ def mcvConductivityMatrix (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ
 
 /-- Consistent MCV coupling matrix `\mathcal{Q}_{\mathrm{MCV},kj} = \lambda \int \phi'_j \psi_k`.
 -/
-def mcvCouplingMatrix (lam : ℝ) (hn : 0 < n)
+@[expose] def mcvCouplingMatrix (lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     Matrix (HpBrokenDOF n (fun _ ↦ p)) (HpHomogLeftDOF n (fun _ ↦ p + 1)) ℝ :=
   fun k j ↦ lam *
@@ -401,7 +404,7 @@ def mcvCouplingMatrix (lam : ℝ) (hn : 0 < n)
       omegaL2Inner (TauCeti.W1p.gradient (phiBasis hn hmesh p j)) (psiMCVBasis hmesh p k) := rfl
 
 /-- Consistent GK relaxation matrix `\mathcal{T}_{\mathrm{GK},kl} = \tau \int \psi_k \psi_l`. -/
-def gkRelaxationMatrix (τ : ℝ) (hn : 0 < n)
+@[expose] def gkRelaxationMatrix (τ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     Matrix (HpConformingDOF n (fun _ ↦ p + 1)) (HpConformingDOF n (fun _ ↦ p + 1)) ℝ :=
   fun k l ↦ τ * omegaL2Inner (TauCeti.W1p.value (psiGKBasis hn hmesh p k))
@@ -413,7 +416,7 @@ def gkRelaxationMatrix (τ : ℝ) (hn : 0 < n)
         (TauCeti.W1p.value (psiGKBasis hn hmesh p l)) := rfl
 
 /-- Consistent GK conductivity matrix `\mathcal{K}_{\mathrm{GK}}`. -/
-def gkConductivityMatrix (κ : ℝ) (hn : 0 < n)
+@[expose] def gkConductivityMatrix (κ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     Matrix (HpConformingDOF n (fun _ ↦ p + 1)) (HpConformingDOF n (fun _ ↦ p + 1)) ℝ :=
   fun k l ↦ omegaL2Inner (TauCeti.W1p.value (psiGKBasis hn hmesh p k))
@@ -429,7 +432,7 @@ def gkConductivityMatrix (κ : ℝ) (hn : 0 < n)
           (TauCeti.W1p.gradient (psiGKBasis hn hmesh p l)) := rfl
 
 /-- Consistent GK coupling matrix `\mathcal{Q}_{\mathrm{GK},kj} = \lambda \int \phi'_j \psi_k`. -/
-def gkCouplingMatrix (lam : ℝ) (hn : 0 < n)
+@[expose] def gkCouplingMatrix (lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     Matrix (HpConformingDOF n (fun _ ↦ p + 1)) (HpHomogLeftDOF n (fun _ ↦ p + 1)) ℝ :=
   fun k j ↦ lam * omegaL2Inner (TauCeti.W1p.gradient (phiBasis hn hmesh p j))

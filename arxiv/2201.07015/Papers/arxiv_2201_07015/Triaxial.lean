@@ -15,49 +15,51 @@ public import Papers.arxiv_2201_07015.Curvature
 Formalization of Section 3.2 of Anandateertha Mangasuli and Aditya Tiwari,
 *On the eigenvalues of the Laplacian on ellipsoids obtained as perturbation of unit sphere*:
 
-1. **Triaxial perturbation spectrum (`\ref{Trispec}`, `\ref{egtri}`)**:
+1. **Triaxial perturbation spectrum (Theorem 3.2)**:
    `trispec_perturbed_spectrum`, plus `counterexample_trispec_cutoff` refuting the raw
    `[l(l + 1) - 2l, l(l + 1) + 2l]` spectral window at `l = 1` (`λ₀ = 0 ∈ [0, 4]`).
-2. **Anđelić–da Fonseca tridiagonal criterion (`\ref{PDM}`)**: `andelic_daFonseca_posDef`.
-3. **Positivity and positive definiteness (`\ref{Mcose}`, `\ref{Msine}`, `\ref{cosino}`,
-   `\ref{TriM}`)**:
+2. **Anđelić–da Fonseca tridiagonal criterion (Theorem 3.3, Eq. (15))**:
+   `andelic_daFonseca_posDef`.
+3. **Positivity and positive definiteness (Lemmas 3.3.1–3.3.4, Theorem 3.4)**:
    `triaxial_diag_pos`, `mcose_posDef`, `msine_posDef`, `cosino_posDef`, and `triM_posDef`
    (together with the induced variational eigenvalue comparison `λ_i(S²) ≤ λ_i(E_{A,B,C})`).
 
 ## Main declarations
 
-* `Arxiv220107015.trispec_perturbed_spectrum`, `Arxiv220107015.counterexample_trispec_cutoff`.
-* `Arxiv220107015.andelic_daFonseca_posDef`, `Arxiv220107015.triaxial_diag_pos`.
-* `Arxiv220107015.mcose_posDef`, `Arxiv220107015.msine_posDef`, `Arxiv220107015.cosino_posDef`,
-  `Arxiv220107015.triM_posDef`.
+* `Papers.arxiv_2201_07015.trispec_perturbed_spectrum`,
+  `Papers.arxiv_2201_07015.counterexample_trispec_cutoff`.
+* `Papers.arxiv_2201_07015.andelic_daFonseca_posDef`,
+  `Papers.arxiv_2201_07015.triaxial_diag_pos`.
+* `Papers.arxiv_2201_07015.mcose_posDef`, `Papers.arxiv_2201_07015.msine_posDef`,
+  `Papers.arxiv_2201_07015.cosino_posDef`, `Papers.arxiv_2201_07015.triM_posDef`.
 
 ## Source correspondence
 
-Corresponds to Section 3.2 of `main.tex` (`main.tex:179-480`):
-* ,  (`main.tex:181-187`): `trispec_perturbed_spectrum`.
-*  (`main.tex:275-290`): `andelic_daFonseca_posDef`.
-* Diagonal positivity (`main.tex:292-318`): `triaxial_diag_pos`.
-*  (`main.tex:352-403`): `mcose_posDef`.
-*  (`main.tex:405-419`): `msine_posDef`.
-*  (`main.tex:421-476`): `cosino_posDef`.
-*  (`main.tex:478-480`): `triM_posDef`.
+Corresponds to Section 3.2 of `main.tex` (`main.tex:178-479`):
+* Theorem 3.2 (`main.tex:180-186`): `trispec_perturbed_spectrum`.
+* Theorem 3.3 (`main.tex:274-289`): `andelic_daFonseca_posDef`.
+* Lemma 3.3.1, diagonal positivity (`main.tex:291-317`): `triaxial_diag_pos`.
+* Lemma 3.3.2 (`main.tex:351-402`): `mcose_posDef`.
+* Lemma 3.3.3 (`main.tex:404-418`): `msine_posDef`.
+* Lemma 3.3.4 (`main.tex:420-475`): `cosino_posDef`.
+* Theorem 3.4 (`main.tex:477-479`): `triM_posDef`.
 
 ## Formalization Notes
 
-* Theorem `\ref{Trispec}` (`main.tex:181-187`) intersects `spec(-Δ_{g_ε})` with
+* Theorem 3.2 (`main.tex:180-186`) intersects `spec(-Δ_{g_ε})` with
   `[l(l + 1) - 2l, l(l + 1) + 2l]`. At `l = 1` this interval is `[0, 4]`, which contains
   `λ₀(g_ε) = 0` even though all eigenvalues of the `l = 1` perturbation blocks are strictly
   positive (`counterexample_trispec_cutoff`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open Manifold Matrix Metric Set TauCeti TauCeti.Manifold
 open scoped Manifold
 
-namespace Arxiv220107015
+namespace Papers.arxiv_2201_07015
 
 /-! ### 1. Triaxial Analytic Perturbation Spectrum and Cutoff Witness -/
 
@@ -705,4 +707,4 @@ theorem counterexample_trispec_cutoff (ε₀ : ℝ) (hε₀ : 0 < ε₀) (K : �
 
 end TriaxialBlockPosDef
 
-end Arxiv220107015
+end Papers.arxiv_2201_07015

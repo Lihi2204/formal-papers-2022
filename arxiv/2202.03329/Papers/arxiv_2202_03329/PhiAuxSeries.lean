@@ -32,7 +32,7 @@ $2 F_3(q) - F_2(q)$, and its Cauchy-product corollary with $\sum_{n=1}^\infty q^
 
 ## Source correspondence & errata
 
-Source: `main.tex` (`arXiv:2202.03329v1`), Section 5 (lines
+Source: `main.tex` (`arXiv:2202.03329v2`), Section 5 (lines
 598--619, 647, 837) and Section 5.2 (lines 652--829). In lines 792, 818, 825, subcase
 $\xi_1 = \xi_2 = c - 1, \xi_3 = c - 3$ at $c \in \{8, 10\}$ overlaps $\mu(3c - 4)$ and witness
 tuples at $(n, k) = (45, 5), (46, 4)$ repeat a part; placing $c \le 10$ in $\mathcal{E}(n)$,

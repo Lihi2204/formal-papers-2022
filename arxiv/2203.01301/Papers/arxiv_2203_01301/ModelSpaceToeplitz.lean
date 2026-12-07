@@ -19,7 +19,7 @@ public import Mathlib.Analysis.Normed.Operator.Extend
 
 This module formalizes Subsection 2.1 Part 1 (lines 333–510 of
 `main.tex`) of *Frames of iterations and vector-valued model
-spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v1`):
+spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v3`):
 1. **Matrix Toeplitz and Rigid Matrix Algebra** (`matrixToeplitz_comp_finHardyShift`,
    `IsRigidMatrix.matrixToeplitzStar_comp_matrixToeplitz`,
    `IsRigidMatrix.isClosed_range_matrixToeplitz`, `vecModelSpace_eq_ker_matrixToeplitzStar`,
@@ -568,7 +568,7 @@ private lemma matrixToeplitzStar_finPolynomialSubmodule_le_finHInftySubmodule {m
   · intro hi₀; exact absurd (Finset.mem_univ i₀) hi₀
 
 /-- For a rigid matrix $\Theta \in (H^\infty)^{m \times m}$, $P_{K_\Theta}(\mathcal{P}^m) \subset
-(H^\infty)^m \cap K_\Theta$ (lines 392–396 of `arXiv:2203.01301v1`). -/
+(H^\infty)^m \cap K_\Theta$ (lines 392–396 of `arXiv:2203.01301v3`). -/
 theorem IsRigidMatrix.starProjection_finPolynomialSubmodule_mem_finHInftySubmodule {m : ℕ}
     {Θ : HInftyMatrix m m} (hΘ : IsRigidMatrix Θ)
     {p : FinHardySpace m} (hp : p ∈ finPolynomialSubmodule m) :
@@ -580,7 +580,7 @@ theorem IsRigidMatrix.starProjection_finPolynomialSubmodule_mem_finHInftySubmodu
 
 /-- For a rigid matrix $\Theta \in (H^\infty)^{m \times m}$,
 $(I - T_\Theta T_{\Theta^*})(\mathcal{P}^m) \subset (H^\infty)^m \cap K_\Theta$ is dense in
-$K_\Theta$ (lines 392–398 of `arXiv:2203.01301v1`). -/
+$K_\Theta$ (lines 392–398 of `arXiv:2203.01301v3`). -/
 theorem dense_hInfty_inter_vecModelSpace {m : ℕ}
     {Θ : HInftyMatrix m m} (hΘ : IsRigidMatrix Θ) :
     Dense (((finHInftySubmodule m ⊓ vecModelSpace Θ).comap
@@ -646,7 +646,7 @@ private lemma memℓp_inner_finHardyShift_pow {m : ℕ}
 
 /-- The densely defined Toeplitz operator $T_{\vec{g}^*} \vec{h} \in H^2(\mathbb{T})$ for
 $\vec{g} \in (H^2)^m$ and $\vec{h} \in (H^\infty)^m \subset (H^2)^m$ (lines 361–363 and 450–455 of
-`arXiv:2203.01301v1`), totalized to `0` when $\vec{h} \notin (H^\infty)^m$. -/
+`arXiv:2203.01301v3`), totalized to `0` when $\vec{h} \notin (H^\infty)^m$. -/
 noncomputable def vecSymbolToeplitzStar {m : ℕ} (g h : FinHardySpace m) :
     TauCeti.HardySpace := by
   classical
@@ -835,7 +835,7 @@ theorem adjoint_finHardyShift_mem_finHInftySubmodule {m : ℕ}
   exact adjoint_hardyShift_toeplitz_hardyBasis_zero a
 
 /-- Intertwining relation $T_{\vec{g}^*}(S_m^* \vec{h}) = S_1^*(T_{\vec{g}^*} \vec{h})$ for
-$\vec{g} \in (H^2)^m$ and $\vec{h} \in (H^\infty)^m$ (line 413 of `arXiv:2203.01301v1`). -/
+$\vec{g} \in (H^2)^m$ and $\vec{h} \in (H^\infty)^m$ (line 413 of `arXiv:2203.01301v3`). -/
 theorem vecSymbolToeplitzStar_adjoint_finHardyShift {m : ℕ}
     (g : FinHardySpace m) {h : FinHardySpace m} (hh : h ∈ finHInftySubmodule m) :
     vecSymbolToeplitzStar g ((finHardyShift m).adjoint h) =
@@ -1158,7 +1158,7 @@ private lemma exists_intertwining_lift_of_norm_le_one {m : ℕ} (Θ : HInftyMatr
   exact ⟨L, fun x ↦ by rw [hL0 x, hT_zero]; rfl, hL_comm⟩
 
 /-- **Vector-to-Scalar Commutant Lifting Theorem on $K_\Theta$** (used in the proof of Lemma 2.4,
-lines 416–425 of `arXiv:2203.01301v1`): every bounded operator $T_0 : K_\Theta \toL[\mathbb{C}] H^2$
+lines 416–425 of `arXiv:2203.01301v3`): every bounded operator $T_0 : K_\Theta \toL[\mathbb{C}] H^2$
 intertwining $S_m^*|_{K_\Theta}$ and $S_1^*$ is the restriction to $K_\Theta$ of an analytic column
 Toeplitz operator $T_{F^*} : (H^2)^m \toL[\mathbb{C}] (H^2)^1$ for some
 $F \in (H^\infty)^{m \times 1}$. -/
@@ -1238,7 +1238,7 @@ theorem exists_matrixToeplitzStar_eq_on_vecModelSpace {m : ℕ} (Θ : HInftyMatr
 
 /-- If $\vec{w} \in K_\Theta^\perp$, then $T_{\vec{w}^*} \vec{h} = 0$ for all
 $\vec{h} \in (H^\infty)^m \cap K_\Theta$ (Lemma 2.4, lines 408 and 436–446 of
-`arXiv:2203.01301v1`). -/
+`arXiv:2203.01301v3`). -/
 theorem vecSymbolToeplitzStar_eq_zero_on_vecModelSpace_of_mem_orthogonal {m : ℕ}
     (Θ : HInftyMatrix m m) {w : FinHardySpace m} (hw : w ∈ (vecModelSpace Θ)ᗮ)
     {h : FinHardySpace m} (hh : h ∈ finHInftySubmodule m) (hhK : h ∈ vecModelSpace Θ) :
@@ -1254,7 +1254,7 @@ theorem vecSymbolToeplitzStar_eq_zero_on_vecModelSpace_of_mem_orthogonal {m : �
   exact inner_eq_zero_symm.mp ((Submodule.mem_orthogonal (vecModelSpace Θ) _).mp (hpow n) h hhK)
 
 /-- If $\vec{w} \in T_\Theta (H^2)^m$, then $T_{\vec{w}^*} \vec{h} = 0$ for all
-$\vec{h} \in (H^\infty)^m \cap K_\Theta$ (Lemma 2.4, line 408 of `arXiv:2203.01301v1`). -/
+$\vec{h} \in (H^\infty)^m \cap K_\Theta$ (Lemma 2.4, line 408 of `arXiv:2203.01301v3`). -/
 theorem vecSymbolToeplitzStar_eq_zero_on_vecModelSpace_of_mem_range {m : ℕ}
     (Θ : HInftyMatrix m m) {w : FinHardySpace m}
     (hw : w ∈ LinearMap.range (matrixToeplitz Θ).toLinearMap)
@@ -1290,7 +1290,7 @@ private lemma exists_dense_submodule_intertwining_lift
   have hEq := hEqOn.closure (T₀.comp S_E).continuous (S_F.comp T₀).continuous
   rw [hD_dense.closure_eq] at hEq; exact hEq (Set.mem_univ x)
 
-/-- **Lemma 2.4** (`Don`, `sarasony`, lines 403–446 of `arXiv:2203.01301v1`): for a rigid matrix
+/-- **Lemma 2.4** (`Don`, `sarasony`, lines 403–446 of `arXiv:2203.01301v3`): for a rigid matrix
 $\Theta \in (H^\infty)^{m \times m}$ and $\vec{g} \in (H^2)^m$, $T_{\vec{g}^*}$ is bounded on
 $(H^\infty)^m \cap K_\Theta$ if and only if $\vec{g} \in (H^\infty)^m + T_\Theta (H^2)^m$. -/
 theorem vecSymbolToeplitzStar_bounded_on_vecModelSpace_iff {m : ℕ}
@@ -1371,7 +1371,7 @@ theorem vecSymbolToeplitzStar_bounded_on_vecModelSpace_iff {m : ℕ}
 
 /-- For column vectors $\vec{g}_1, \dots, \vec{g}_k \in (H^2)^m$ and $\vec{h} \in (H^\infty)^m$,
 $T_{G^*} \vec{h} = (T_{\vec{g}_1^*} \vec{h}, \dots, T_{\vec{g}_k^*} \vec{h})^\top \in (H^2)^k$
-(lines 458–470 of `arXiv:2203.01301v1`). -/
+(lines 458–470 of `arXiv:2203.01301v3`). -/
 noncomputable def colMatrixToeplitzStar {m k : ℕ}
     (g : Fin k → FinHardySpace m) (h : FinHardySpace m) : FinHardySpace k :=
   ∑ s : Fin k, lp.singleContinuousLinearMap ℂ (fun _ : Fin k ↦ TauCeti.HardySpace) 2 s
@@ -1391,7 +1391,7 @@ theorem colMatrixToeplitzStar_apply {m k : ℕ}
 
 /-- Parseval identity $\sum_{n \ge 0} |\langle S_\Theta^n \vec{g}, \vec{h} \rangle_{K_\Theta}|^2 =
 \|T_{\vec{g}^*} \vec{h}\|_{H^2}^2$ for $\vec{g} \in K_\Theta$ and
-$\vec{h} \in (H^\infty)^m \cap K_\Theta$ (lines 450–457 of `arXiv:2203.01301v1`). -/
+$\vec{h} \in (H^\infty)^m \cap K_\Theta$ (lines 450–457 of `arXiv:2203.01301v3`). -/
 theorem tsum_norm_inner_vecCompressedShift_pow_sq_eq {m : ℕ}
     (Θ : HInftyMatrix m m) (g : vecModelSpace Θ)
     {h : vecModelSpace Θ} (hh : h.1 ∈ finHInftySubmodule m) :
@@ -1416,7 +1416,7 @@ theorem tsum_norm_inner_vecCompressedShift_pow_sq_eq {m : ℕ}
   simp_rw [hinner _ h]
   obtain ⟨hsum, htsum⟩ := norm_vecSymbolToeplitzStar_sq g.1 hh; exact ⟨hsum, htsum.symm⟩
 
-/-- Equation `(2.6)` (`bess2-frame`, lines 472–475 of `arXiv:2203.01301v1`): for
+/-- Equation `(2.6)` (`bess2-frame`, lines 472–475 of `arXiv:2203.01301v3`): for
 $\vec{g}_1, \dots, \vec{g}_k \in K_\Theta$ and $\vec{h} \in (H^\infty)^m \cap K_\Theta$,
 $\sum_{s=1}^k \sum_{n \ge 0} |\langle S_\Theta^n \vec{g}_s, \vec{h} \rangle_{K_\Theta}|^2 =
 \|T_{G^*} \vec{h}\|_{(H^2)^k}^2$. -/
@@ -1436,7 +1436,7 @@ theorem sum_tsum_norm_inner_vecCompressedShift_pow_sq_eq {m k : ℕ}
 
 /-! ### Section 5: Lemma 2.5 (`tujess`) -/
 
-/-- **Lemma 2.5** (`tujess`, lines 483–509 of `arXiv:2203.01301v1`): for a rigid matrix
+/-- **Lemma 2.5** (`tujess`, lines 483–509 of `arXiv:2203.01301v3`): for a rigid matrix
 $\Theta \in (H^\infty)^{m \times m}$ and $F \in (H^\infty)^{m \times k}$, $T_{F^*}$ is bounded
 below on $K_\Theta$ if and only if $\|T_{F^*} h\| + \|T_{\Theta^*} h\| \ge \varepsilon \|h\|$ for
 all $h \in (H^2)^m$ and some $\varepsilon > 0$. -/

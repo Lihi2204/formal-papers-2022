@@ -705,18 +705,20 @@ private lemma lb_sum_lin_le {n r d : ℕ} (hr : 2 ≤ r)
 theorem lowerBound_step_bounds {n r d : ℕ} (hd : 1 ≤ d) (hr : 2 ≤ r)
     (hr_ub : (r : ℝ) ≤ lbc * Real.logb 2 n)
     (hd_ub : (d : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 n)) :
-    let L := Real.logb 2 n
-    let K := lbDim n r d
     2 ^ 400 ≤ n ∧
-    2 * r ≤ K ∧
-    K ≤ n / 32 ∧
-    (∀ m < K, (lbDegSum m r : ℝ) ≤ (n : ℝ) / 4 * (2 : ℝ) ^ (-(r : ℝ) - L / (2 * r))) ∧
-    (∀ m < K, lbDegSum m r < n / 2) ∧
-    (∀ m < K, (r : ℝ) + L / (2 * r) ≤ Real.logb 2 (((n / 2 : ℕ) : ℝ) / lbDegSum m r)) ∧
-    ((∑ m ∈ Finset.range K,
+    2 * r ≤ lbDim n r d ∧
+    lbDim n r d ≤ n / 32 ∧
+    (∀ m < lbDim n r d,
+      (lbDegSum m r : ℝ) ≤ (n : ℝ) / 4 * (2 : ℝ) ^ (-(r : ℝ) - Real.logb 2 n / (2 * r))) ∧
+    (∀ m < lbDim n r d, lbDegSum m r < n / 2) ∧
+    (∀ m < lbDim n r d,
+      (r : ℝ) + Real.logb 2 n / (2 * r) ≤ Real.logb 2 (((n / 2 : ℕ) : ℝ) / lbDegSum m r)) ∧
+    ((∑ m ∈ Finset.range (lbDim n r d),
         (24 * (lbNonlinDegSum m r : ℝ) +
-          2 * (lbDegSum m r : ℝ) / ((r : ℝ) + L / (2 * r)) + 2)) ≤ (d : ℝ) * n / 4) := by
-  intro L K
+          2 * (lbDegSum m r : ℝ) / ((r : ℝ) + Real.logb 2 n / (2 * r)) + 2)) ≤
+      (d : ℝ) * n / 4) := by
+  let L := Real.logb 2 n
+  let K := lbDim n r d
   obtain ⟨h2_400, h2r_le_K, hK_le_n32, hdegSum_ub, h6Kr_pow_mul, hK_ub, _hP_ge, hLr_ge200⟩ :=
     lb_core_bounds hd hr hr_ub hd_ub
   have hdeg_lt_half : ∀ m < K, lbDegSum m r < n / 2 := by

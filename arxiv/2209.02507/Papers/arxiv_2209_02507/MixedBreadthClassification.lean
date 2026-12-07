@@ -10,10 +10,10 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Sharp Classification of Mixed Superbreadth `(1, 1)` Nilpotent Lie Superalgebras
 
-This module formalizes the sharp form of Theorem 4.3 (`\label{M3}`) of Shamsaki, Niroomand, and
-Ladra (`arXiv:2209.02507`), proved under standard Lean axioms:
+This module formalizes the sharp form of Theorem 4.3 (`main.tex:834–880`) of Shamsaki, Niroomand,
+and Ladra (`arXiv:2209.02507`), proved under standard Lean axioms:
 
-- **Theorem 4.3 (`\label{M3}`, sharp form)**: A finite-dimensional nilpotent Lie superalgebra
+- **Theorem 4.3 (`main.tex:834`, sharp form)**: A finite-dimensional nilpotent Lie superalgebra
   `(L, ℒ)` over a field of characteristic `≠ 2` has `b(L) = (1, 1)` if and only if
   `superdim [L, L] = (1, 1)`, or `superdim [L, L] = (1, 2)`, `quotSuperdim (Z(L)) = (2, 1)`, and
   `[w, w] = 0` for all `w ∈ L`.
@@ -23,14 +23,14 @@ Ladra (`arXiv:2209.02507`), proved under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».hasSuperbreadth_one_one_iff`: Sharp Theorem 4.3 (`\label{M3}`).
-- `Papers.«arxiv-2209.02507».not_thm4_3_literal_branch_ii`: Refutation of the literal `(1, 2)`
+- `Papers.arxiv_2209_02507.hasSuperbreadth_one_one_iff`: Sharp Theorem 4.3 (`main.tex:834`).
+- `Papers.arxiv_2209_02507.not_thm4_3_literal_branch_ii`: Refutation of the literal `(1, 2)`
   disjunct of Theorem 4.3(ii).
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.02507`, Section 4, lines 834–880):
-  Theorem 4.3 (`\label{M3}`).
+  Theorem 4.3 (`main.tex:834–880`).
 
 ## Formalization notes
 
@@ -39,7 +39,7 @@ Ladra (`arXiv:2209.02507`), proved under standard Lean axioms:
   characteristic `≠ 2` (`not_thm4_3_literal_branch_ii`). Conversely, `main.tex:863` erroneously
   dismisses `dim L / Z(L) = (2, 1)` and omits it from Theorem 4.3(ii); `hasSuperbreadth_one_one_iff`
   establishes the sharp classification with `(2, 1)`, and
-  `Papers.«arxiv-2209.02507».not_thm4_3_literal` constructs an explicit 6-dimensional realization
+  `Papers.arxiv_2209_02507.not_thm4_3_literal` constructs an explicit 6-dimensional realization
   over every field of characteristic `≠ 2`.
 -/
 
@@ -51,7 +51,7 @@ open LieSuperalgebra hiding Module Subalgebra
 open Superalgebra
 open scoped LieSuperalgebra
 
-/-! ### Theorem 4.3 (`\label{M3}`): Sharp Superbreadth `(1, 1)` Classification -/
+/-! ### Theorem 4.3 (`main.tex:834–880`): Sharp Superbreadth `(1, 1)` Classification -/
 
 section Theorem4_3
 
@@ -67,7 +67,7 @@ private lemma finrank_span_singleton_le' {K L : Type*} [Field K] [AddCommGroup L
 variable {K L : Type*} [Field K] [NeZero (2 : K)] [AddCommGroup L] [Module K L] [Module.Finite K L]
 variable (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
-/-- The literal `(1, 2)` subcase of Theorem 4.3(ii) (`\label{M3}`) is impossible over any field
+/-- The literal `(1, 2)` subcase of Theorem 4.3(ii) (`main.tex:838`) is impossible over any field
 of characteristic `≠ 2`: `quotSuperdim (Z(L)) = (1, 2)` together with `[w, w] = 0` for all `w ∈ L`
 forces `(superdim [L, L]).1 = 0 ≠ 1`. -/
 theorem not_thm4_3_literal_branch_ii :
@@ -79,7 +79,7 @@ theorem not_thm4_3_literal_branch_ii :
     superdim_derived_fst_eq_zero_of_quotSuperdim_one_two_of_bracket_self_eq_zero ℒ hq12 hself
   rw [hD12] at h0; simp only at h0; omega
 
-/-- **Theorem 4.3 (`\label{M3}`, sharp form)**: A finite-dimensional nilpotent Lie superalgebra
+/-- **Theorem 4.3 (`main.tex:834`, sharp form)**: A finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` over a field of characteristic `≠ 2` has `b(L) = (1, 1)` if and only if
 `superdim [L, L] = (1, 1)`, or `superdim [L, L] = (1, 2)`, `quotSuperdim (Z(L)) = (2, 1)`,
 and `[w, w] = 0` for all `w ∈ L`. -/

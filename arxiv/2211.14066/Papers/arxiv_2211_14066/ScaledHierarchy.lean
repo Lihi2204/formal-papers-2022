@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convex.Caratheodory
 # Affine-Scaled Polynomial Matrix Inequality Formulation and Moment Recovery
 
 This module formalizes Section 3.4.1 and the moment-recovery and convex-hull cluster-point
-properties from Section 3.4.2 of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v1`) under
+properties from Section 3.4.2 of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v2`) under
 standard Lean axioms: quadratic variable bounds, affine scaling to `[-1, 1]^ne`, block-diagonal
 polynomial matrix inequality assembly, Archimedean compactness, truncated moment–SOS relaxation
 attainment and convergence, stiffness-range membership of unscaled first-order moments, and

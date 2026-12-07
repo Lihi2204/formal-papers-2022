@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kees van Berkel, Tim S. Lyon, Matteo
    Pascucci, "A logical analysis of instrumentality judgments: means-end relations in the
-   context of experience and expectations", arXiv:2209.02287 (v1),
+   context of experience and expectations", arXiv:2209.02287 (v2),
    https://arxiv.org/abs/2209.02287.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ $\mathcal{L}_{\mathsf{TLAE}}$ (sensitivity to past-interval shortening and exten
 persistence of candidate instruments versus future revision of proper and excellent instruments,
 and discrepancy between expectations and actual continuations), learning of available instruments
 from unexpected transitions, and boundary counterexamples for literal frame functionality and
-empty-agent independence from `arXiv:2209.02287v1` under standard Lean axioms.
+empty-agent independence from `arXiv:2209.02287v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ empty-agent independence from `arXiv:2209.02287v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `Resubmission2022.tex` (`arXiv:2209.02287v1`), Section 2.5
+- `Resubmission2022.tex` (`arXiv:2209.02287v2`), Section 2.5
   (, lines 551–579), Section 3.3, and Section 5.3
   (, lines 1723–1756).
 

@@ -1,14 +1,16 @@
-# Asymptotic Profile of $L^{2}$-Norm of Solutions for Wave Equations with Critical Log-Damping (`arXiv:2209.10154v1`)
+# Asymptotic Profile of $L^{2}$-Norm of Solutions for Wave Equations with Critical Log-Damping (`arXiv:2209.10154v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This section records two statement discrepancies in the compiled source of Ruy Coimbra Charão and Ryo Ikehata, *"Asymptotic profile of $L^{2}$-norm of solutions for wave equations with critical log-damping"*, `arXiv:2209.10154v1` (2022-09-21, `main.tex`), together with compiling Lean 4 counterexamples and amended theorems.
+This section records two statement discrepancies in the compiled source of Ruy Coimbra Charão and Ryo Ikehata, *"Asymptotic profile of $L^{2}$-norm of solutions for wave equations with critical log-damping"*, `arXiv:2209.10154v2` (2022-09-21, `main.tex`), together with compiling Lean 4 counterexamples and amended theorems.
 
 ---
 
 ### 1. Section 2, Lemma 2.2 — Two-sided exponential equivalence of the high-frequency radial integral
 
-- **Source location**: `arXiv:2209.10154v1`, Section 2, Lemma 2.2 (`main.tex`, lines 223–225), together with the definition of $f(t) \sim g(t)$ as $t \to \infty$ in the Notation paragraph of Section 1 (lines 207–209).
+- **Source location**: `arXiv:2209.10154v2`, Section 2, Lemma 2.2 (`main.tex`, lines 223–225), together with the definition of $f(t) \sim g(t)$ as $t \to \infty$ in the Notation paragraph of Section 1 (lines 207–209).
 - **Note**: Under the manuscript's equivalence notation $f(t) \sim g(t)$ (meaning $C_1 g(t) \le f(t) \le C_2 g(t)$ for positive constants $C_1, C_2 > 0$ and large $t$), Lemma 2.2 states that for $p \in \mathbb{R}$, $\delta > 0$, and $\mu > 0$, there exists $\alpha > 0$ such that
   $$\int_\delta^\infty (1 + r)^{-\mu t} r^p\,dr \sim e^{-\alpha t} \quad (t \gg 1).$$
   In reality, the exact large-$t$ asymptotic order of this integral is $t^{-1} (1 + \delta)^{-\mu t} = t^{-1} e^{-\mu \log(1 + \delta) t}$ (proved in `lemma2_highFreq_integral_sharp`). No pure exponential $e^{-\alpha t}$ can provide both upper and lower bounds: if $\alpha \le \mu \log(1 + \delta)$, the factor $t^{-1}$ causes the ratio to $e^{-\alpha t}$ to vanish as $t \to \infty$, violating the lower bound $C_1 e^{-\alpha t} \le \int$; if $\alpha > \mu \log(1 + \delta)$, the ratio diverges exponentially, violating the upper bound $\int \le C_2 e^{-\alpha t}$.
@@ -22,7 +24,7 @@ This section records two statement discrepancies in the compiled source of Ruy C
 
 ### 2. Section 3, Lemma 3.1 — Simultaneous constant orientation across parts (1)–(3)
 
-- **Source location**: `arXiv:2209.10154v1`, Section 3.1, Lemma 3.1 (`main.tex`, lines 527–531) and the closing remark in its proof (line 580).
+- **Source location**: `arXiv:2209.10154v2`, Section 3.1, Lemma 3.1 (`main.tex`, lines 527–531) and the closing remark in its proof (line 580).
 - **Note**: For $\mu > 2$ and $\delta > 0$ defined by $\mu \log(1 + \delta) - 2\delta = 0$, Lemma 3.1 asserts the existence of $\delta_1 \in (0, \delta]$ and a single pair of positive constants $c > 0$, $d > 0$ satisfying on $0 \le r \le \delta_1$ (reading `\log(+r)` on line 530 as `\log(1+r)`):
   1. $c \log(1 + r) \le \lambda_+ - \lambda_- = \sqrt{h(r)} \le d \log(1 + r)$,
   2. $-c r \le \lambda_+ \le -d r$,
@@ -39,7 +41,7 @@ This section records two statement discrepancies in the compiled source of Ruy C
 - **Title**: *Asymptotic profile of $L^{2}$-norm of solutions for wave equations with critical log-damping*
 - **Authors**: Ruy Coimbra Charão, Ryo Ikehata
 - **Copyright**: Copyright © 2022 Ruy Coimbra Charão and Ryo Ikehata (retained under CC BY 4.0)
-- **Source**: [`https://arxiv.org/abs/2209.10154`](https://arxiv.org/abs/2209.10154) (`arXiv:2209.10154v1`, submitted 2022-09-21; `math.AP`; compiled source `main.tex`; no DOI supplied)
+- **Source**: [`https://arxiv.org/abs/2209.10154`](https://arxiv.org/abs/2209.10154) (`arXiv:2209.10154v2`, submitted 2022-09-21; `math.AP`; compiled source `main.tex`; no DOI supplied)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/) (full legal code: [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this formalization are provided without warranties (as-is) pursuant to Section 5 of CC BY 4.0 ([`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying documentation (`README.md`) are an AI-generated formalization adapted and translated into Lean 4 from the above preprint; no endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -47,7 +49,7 @@ This section records two statement discrepancies in the compiled source of Ruy C
 
 ## Scope
 
-This formalization covers every formalizable definition, lemma, and theorem in the compiled manuscript `arXiv:2209.10154v1` unconditionally in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, no axiomatized external pillars, and no open-conjecture hypotheses:
+This formalization covers every formalizable definition, lemma, and theorem in the compiled manuscript `arXiv:2209.10154v2` unconditionally in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, no axiomatized external pillars, and no open-conjecture hypotheses:
 
 - **Function spaces & operator model**: Bessel-potential spaces $H^1(\mathbb{R}^n)$ and $H^2(\mathbb{R}^n)$ (`H^{1}`, `H^{2}` on `EuclideanSpace ℝ (Fin n)`), angular-frequency Fourier transform `angularFourier` with Plancherel identities, weighted $L^{1,1}$ space (`weightedL1Norm`) and Ikehata decomposition (`angularFourierIntegral_eq_dataMass_add`), distributional Laplacian `laplacianH2`, and the angular-frequency inner-product space `H1Ang` (`h1AngEquiv`).
 - **Well-posedness & Fourier solution formula**: The logarithmic damping operator $L = \log(I + (-\Delta)^{1/2})$ on `logDampingDomain n` (`logDamping`), global `C₀`-semigroup well-posedness on $H^1 \times L^2$ via the Lumer--Phillips and bounded perturbation theorems (`waveSemigroup`, `waveSol`, `waveSolVel`, `existsUnique_waveMildSolution`, `continuousOn_waveSol`, `continuousOn_waveSolVel`, `hasDerivWithinAt_h1ToLp_waveSol`), and the explicit Fourier representation via the $2 \times 2$ ODE fundamental solution matrix (`angularFourier_h1ToLp_waveSol`, `angularFourier_waveSolVel`).

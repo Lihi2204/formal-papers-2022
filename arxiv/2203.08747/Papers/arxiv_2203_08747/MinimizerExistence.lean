@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to
-relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v1),
+relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v2),
 https://arxiv.org/abs/2203.08747. Original paper copyright (c) 2022 Yuanyang Hu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -27,7 +27,7 @@ public import Papers.arxiv_2203_08747.BoundaryComparison
 # Uniqueness and Continuity of the Constraint Root and Existence of an Interior Minimizer
 
 This module establishes the direct variational compactness argument of Section 4 of Hu
-(`arXiv:2203.08747v1`):
+(`arXiv:2203.08747v2`):
 1. Monotonicity and ray concavity of the constraint fixed-point operator $\mathbf{f}(1, \mathbf{t})$
    on $[0, \infty)^n$ for $\mathbf{w} \in \mathscr{A}$, implying uniqueness of the positive root
    $\mathbf{t}(\mathbf{w}) \in (0, 1]^n$.

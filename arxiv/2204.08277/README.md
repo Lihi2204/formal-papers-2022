@@ -1,5 +1,7 @@
 # Formalization of Xu--Zhao (`arXiv:2204.08277v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ce Xu and Jianqiang Zhao, *A Note on Sun's Conjectures on Apéry-like Sums Involving Lucas Sequences and Harmonic Numbers* (`arXiv:2204.08277v1`, dated 2022-04-11; published in *J. Combinat. and Number Thy.* Vol. 12 (3) (2023), pp. 209–216).
 
 ## Formalization Notes

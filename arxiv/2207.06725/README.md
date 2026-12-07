@@ -1,5 +1,7 @@
 # Accurate Stabilization Techniques for RBF-FD Meshless Discretizations with Neumann Boundary Conditions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory from Riccardo Zamolo, Davide Miotti, and Enrico Nobile, *"Accurate Stabilization Techniques for RBF-FD Meshless Discretizations with Neumann Boundary Conditions"* (`arXiv:2207.06725v1`, `math.NA`, 2022).
 
 ## Formalization Notes

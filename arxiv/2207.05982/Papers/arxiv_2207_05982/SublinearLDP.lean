@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: José M. Zapata, "On the representation of
-weakly maxitive monetary risk measures and their rate functions", arXiv:2207.05982 (v1),
+weakly maxitive monetary risk measures and their rate functions", arXiv:2207.05982 (v2),
 https://arxiv.org/abs/2207.05982. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 This module formalizes Section 5 (*Large deviation principle for sequences of sublinear
 expectations*), Section 1 (`Theorem 1.1`), and Remark 4.6 of José M. Zapata, *"On the
 representation of weakly maxitive monetary risk measures and their rate functions"*
-(`arXiv:2207.05982v1`):
+(`arXiv:2207.05982v2`):
 
 1. **Lower and upper asymptotic entropies (`lowerAsymptoticEntropy`, `upperAsymptoticEntropy`)**:
    $\underline{\psi}(f) = \liminf_{n \to \infty} \frac{1}{n} \log \mathcal{E}_n(e^{n f})$ and
@@ -90,7 +90,7 @@ representation of weakly maxitive monetary risk measures and their rate function
 
 ## Formalization Notes
 
-In Section 5, Example `\label{ex:classical}` of `arXiv:2207.05982v1`:
+In Section 5, Example `\label{ex:classical}` of `arXiv:2207.05982v2`:
 - Line 1069 defines $\mathcal{H}_2 := \{f_a : a \ge 0\}$, whereas lines 1074 and 1088 index $f_a$
   over all $a \in \mathbb{R}$; restricting to $a \ge 0$ gives $\sup_{a \ge 0} f_a(-1) = -2 \ne
   |-1| = 1$ (`example55_nonneg_index_erratum_witness`).
@@ -1210,7 +1210,7 @@ theorem laplaceScaleMeasure_hasLDP_and_isGoodRateFunction :
       exact h2
 
 /-- **Source Erratum Witness (Section 5, Example 5.5, line 1069 vs line 1088,
-`arXiv:2207.05982v1`)**: restricting $\mathcal{H}_2$ to $\{f_a : a \ge 0\}$ gives
+`arXiv:2207.05982v2`)**: restricting $\mathcal{H}_2$ to $\{f_a : a \ge 0\}$ gives
 $\sup_{a \ge 0} f_a(-1) = -2 \ne |-1| = 1$, whereas indexing over all $a \in \mathbb{R}$ gives
 $\sup_{a \in \mathbb{R}} f_a(-1) = 1$. -/
 theorem example55_nonneg_index_erratum_witness :
@@ -1226,7 +1226,7 @@ theorem example55_nonneg_index_erratum_witness :
     have h'' := EReal.coe_eq_coe_iff.1 h'
     norm_num at h''⟩
 
-/-- **Source Erratum Witness (Section 5, Example 5.5, line 1101 of `arXiv:2207.05982v1`)**:
+/-- **Source Erratum Witness (Section 5, Example 5.5, line 1101 of `arXiv:2207.05982v2`)**:
 on $A = [0, 1]$, $\limsup_{n \to \infty} \frac{1}{n} \log \mathbb{P}(X_n \in [0, 1]) = 0 =
 -\inf_{y \in \mathrm{cl}([0, 1])} |y|$, violating the misprinted upper bound
 $-\sup_{y \in \mathrm{cl}([0, 1])} |y| = -1$. -/

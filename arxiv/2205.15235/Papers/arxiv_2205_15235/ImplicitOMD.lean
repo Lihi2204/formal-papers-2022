@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Implicit OMD Reparameterization (`arXiv:2205.15235v1`, Section 5)
+# Implicit OMD Reparameterization (`arXiv:2205.15235v2`, Section 5)
 
 Formalizes Assumption 4 and Theorem 2 from
-Ghai–Lu–Hazan (`arXiv:2205.15235v1`, `application.tex`), constructing the variation-of-constants
+Ghai–Lu–Hazan (`arXiv:2205.15235v2`, `application.tex`), constructing the variation-of-constants
 implicit Online Mirror Descent (OMD) regularizer `R_0(x) = ∑ i, R̃_i(q_i⁻¹(x_i))` from a separable
 `C³`-diffeomorphism `q` with diagonal Jacobian and rescaling by `√c` to `1`-strong convexity so
 Assumptions 1–3 hold without changing the reparameterized Online Gradient Descent (OGD) trajectory.

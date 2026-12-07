@@ -1,8 +1,10 @@
-# Explicit Exactly Energy-conserving Methods for Hamiltonian Systems (`arXiv:2206.12391v1`)
+# Explicit Exactly Energy-conserving Methods for Hamiltonian Systems (`arXiv:2206.12391v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The following mathematical discrepancies appear in the compiled LaTeX source `bilbao_submission_arxiv.tex` (`arXiv:2206.12391v1`) under the paper's standing assumptions. Compiling counterexamples and adjusted formulations are formalized in [`Papers/arxiv_2206_12391/ErrataWitnesses.lean`](Papers/arxiv_2206_12391/ErrataWitnesses.lean).
+The following mathematical discrepancies appear in the compiled LaTeX source `bilbao_submission_arxiv.tex` (`arXiv:2206.12391v2`) under the paper's standing assumptions. Compiling counterexamples and adjusted formulations are formalized in [`Papers/arxiv_2206_12391/ErrataWitnesses.lean`](Papers/arxiv_2206_12391/ErrataWitnesses.lean).
 
 1. **Missing square root in the split-scheme stability condition eq. (40) (Section 3.4, line 387)**:
    - *Source statement*: Equation (40) writes
@@ -35,14 +37,14 @@ The following mathematical discrepancies appear in the compiled LaTeX source `bi
 - **Title**: *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems*
 - **Author(s)**: Stefan Bilbao, Michele Ducceschi, Fabiana Zama
 - **Copyright**: Copyright © 2022 Stefan Bilbao, Michele Ducceschi, Fabiana Zama (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.12391 (`arXiv:2206.12391v1`); arXiv `math.NA` (2022), compiled source `bilbao_submission_arxiv.tex`.
+- **Source**: https://arxiv.org/abs/2206.12391 (`arXiv:2206.12391v2`); arXiv `math.NA` (2022), compiled source `bilbao_submission_arxiv.tex`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This package formalizes the mathematical definitions, constructions, derivations, and theorems of Stefan Bilbao, Michele Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems* (`arXiv:2206.12391v1`), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations live inside `namespace Papers.arxiv_2206_12391`.
+This package formalizes the mathematical definitions, constructions, derivations, and theorems of Stefan Bilbao, Michele Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems* (`arXiv:2206.12391v2`), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations live inside `namespace Papers.arxiv_2206_12391`.
 
 ### Module Map
 
@@ -56,5 +58,5 @@ This package formalizes the mathematical definitions, constructions, derivations
 
 ## Scope
 
-- All analytical results, identities, discrete energy conservation laws, and stability conditions in Sections 2–5 of `arXiv:2206.12391v1` (`bilbao_submission_arxiv.tex`) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- All analytical results, identities, discrete energy conservation laws, and stability conditions in Sections 2–5 of `arXiv:2206.12391v2` (`bilbao_submission_arxiv.tex`) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Numerical simulation plots and timing tables in Section 4 (Figures 1–11: floating-point machine-precision energy error trajectories, output waveforms, and wall-clock runtime comparisons) report empirical floating-point benchmarks rather than mathematical theorems; the underlying mathematical quantities (`relativeEnergyError`, `discreteTimeL2Error`, `discreteL2Error`, initial mode shapes, and parameter regimes) are formalized directly.

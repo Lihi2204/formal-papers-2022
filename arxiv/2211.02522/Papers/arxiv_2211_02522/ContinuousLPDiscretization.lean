@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module constructs the finite-horizon Riemann-type discretization and discrete Gronwall a priori
 bounds used to establish strong duality for continuous linear programs in Section 5 of
-`arXiv:2211.02522v1` under standard Lean axioms.
+`arXiv:2211.02522v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ bounds used to establish strong duality for continuous linear programs in Sectio
 
 ## Source correspondence
 
-- `Theorem 5.1` discretization and Grinold–Levinson reduction (`arXiv:2211.02522v1`, `main.tex`
+- `Theorem 5.1` discretization and Grinold–Levinson reduction (`arXiv:2211.02522v2`, `main.tex`
   lines 475–486): `gridStep`, `gridIdx`, `discreteLPMat`, `continuousOfGridVec`,
   `exists_colSum_pos_bound_of_five_one`, `discreteGronwall_dual_bound`, `exists_discrete_dual_seq`.
 

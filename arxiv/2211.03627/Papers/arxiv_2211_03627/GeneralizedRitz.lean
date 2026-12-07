@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Uriarte, David Pardo, Ignacio Muga,
    Judit Muñoz-Matute, "A Deep Double Ritz Method (D$^2$RM) for solving Partial Differential
-   Equations using Neural Networks", arXiv:2211.03627 (v1), https://arxiv.org/abs/2211.03627v1, DOI:
+   Equations using Neural Networks", arXiv:2211.03627 (v3), https://arxiv.org/abs/2211.03627v3, DOI:
    https://doi.org/10.1016/j.cma.2023.115892. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2211_03627.DoubleRitz
 Formalization of Section 2.4(a)–(b) and the strong and weak
 cases of Example 1 of Carlos Uriarte, David Pardo, Ignacio Muga, and
 Judit Muñoz-Matute, *A Deep Double Ritz Method (D²RM) for solving Partial Differential Equations
-using Neural Networks* (`arXiv:2211.03627v1`, `main.tex`, lines
+using Neural Networks* (`arXiv:2211.03627v3`, `main.tex`, lines
 254–262 and 273–283):
 
 1. **Traditional Ritz Method (Section 2.4(a))**: `innerSL ℝ` satisfies `SatisfiesInfSupWith 1`,

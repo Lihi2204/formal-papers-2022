@@ -63,27 +63,27 @@ constraints for the unmanned aerial vehicle (UAV) example of `arXiv:2203.14269v1
 ## Source correspondence
 
 Corresponds to `arXiv:2203.14269v1` (`paper.tex`), Section 4 and Appendix A:
-- Appendix A, Eq. (18): `newtonEulerTransEq`, `newtonEulerRotEq`,
+- Appendix A, Eq. (A1): `newtonEulerTransEq`, `newtonEulerRotEq`,
   `newtonEulerBodyDyn`, `newtonEuler_kineticEnergy_hasDerivAt`.
 - Appendix A, decoupled linearized dynamics: `quadALon`, `quadBLon`, `quadALat`, `quadBLat`,
   `quadAAlt`, `quadBAlt`, `quadA3D`, `quadB3D`, `quadC3D`, and controllability results matching
   the standing controllability assumption in Section 3.
 - Section 4, multi-rate ZOH sampling (`T_p = 0.5\,\mathrm{s}`,
-  `T_t = 0.05\,\mathrm{s}`, `M = 10`) and Eq. (6): `zohStateMat_nat_mul`,
+  `T_t = 0.05\,\mathrm{s}`, `M = 10`) and Eq. (5): `zohStateMat_nat_mul`,
   `zohInputMat_nat_mul`, `zohStateMat_quad_plan`, `zohInputMat_quad_plan`.
-- Section 4, Eq. (17) and fast/slow velocity operating modes: `quadStateSet`, `quadInputSet`,
+- Section 4, Eq. (20) and fast/slow velocity operating modes: `quadStateSet`, `quadInputSet`,
   `isConvexPolyhedron_quadStateSet`, `isConvexPolyhedron_quadInputSet`,
   `quadStateSet_one_subset_three_halves`.
 
 ## Formalization Notes
 
-In `arXiv:2203.14269v1`, Appendix A, Eq. (18) omits the overdot on `W` in the derivative column
+In `arXiv:2203.14269v1`, Appendix A, Eq. (A1) omits the overdot on `W` in the derivative column
 vector (`[dV/dt, W]^T` instead of `[dV/dt, dW/dt]^T`); `newtonEulerRotEq` and
 `newtonEulerBodyDyn` formalize the standard rigid-body Euler equation with angular acceleration
 `dW`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_14269
 
@@ -101,7 +101,7 @@ def newtonEulerTransEq (mt : ℝ) (V dV W F : Fin 3 → ℝ) : Prop :=
 
 /-- Definitional equality for `newtonEulerTransEq`. -/
 theorem newtonEulerTransEq_def (mt : ℝ) (V dV W F : Fin 3 → ℝ) :
-    newtonEulerTransEq mt V dV W F = (mt • dV + W ⨯₃ (mt • V) = F) := rfl
+    newtonEulerTransEq mt V dV W F = (mt • dV + W ⨯₃ (mt • V) = F) := by rfl
 
 /-- Characterization of `newtonEulerTransEq`. -/
 @[simp, grind =]
@@ -116,7 +116,7 @@ def newtonEulerRotEq (I : Matrix (Fin 3) (Fin 3) ℝ) (W dW T : Fin 3 → ℝ) :
 
 /-- Definitional equality for `newtonEulerRotEq`. -/
 theorem newtonEulerRotEq_def (I : Matrix (Fin 3) (Fin 3) ℝ) (W dW T : Fin 3 → ℝ) :
-    newtonEulerRotEq I W dW T = (I *ᵥ dW + W ⨯₃ (I *ᵥ W) = T) := rfl
+    newtonEulerRotEq I W dW T = (I *ᵥ dW + W ⨯₃ (I *ᵥ W) = T) := by rfl
 
 /-- Characterization of `newtonEulerRotEq`. -/
 @[simp, grind =]
@@ -132,10 +132,10 @@ def newtonEulerBodyDyn (mt : ℝ) (I : Matrix (Fin 3) (Fin 3) ℝ)
 theorem newtonEulerBodyDyn_def (mt : ℝ) (I : Matrix (Fin 3) (Fin 3) ℝ)
     (V dV W dW F T : Fin 3 → ℝ) :
     newtonEulerBodyDyn mt I V dV W dW F T =
-      (newtonEulerTransEq mt V dV W F ∧ newtonEulerRotEq I W dW T) := rfl
+      (newtonEulerTransEq mt V dV W F ∧ newtonEulerRotEq I W dW T) := by rfl
 
 /-- Characterization of `newtonEulerBodyDyn`. -/
-@[simp, grind =]
+@[grind =]
 lemma newtonEulerBodyDyn_iff (mt : ℝ) (I : Matrix (Fin 3) (Fin 3) ℝ)
     (V dV W dW F T : Fin 3 → ℝ) :
     newtonEulerBodyDyn mt I V dV W dW F T ↔
@@ -216,25 +216,25 @@ theorem quadALon_def (lamX g awxT awxW : ℝ) :
       !![0, 1, 0, 0;
          0, -lamX, -g, 0;
          0, 0, 0, 1;
-         0, 0, -awxT, -awxW] := rfl
+         0, 0, -awxT, -awxW] := by rfl
 
 /-- Entrywise evaluation of `quadALon`. -/
 @[simp, grind =]
 lemma quadALon_apply (lamX g awxT awxW : ℝ) (i j : Fin 4) :
     quadALon lamX g awxT awxW i j =
-      ![![0, 1, 0, 0], ![0, -lamX, -g, 0], ![0, 0, 0, 1], ![0, 0, -awxT, -awxW]] i j := rfl
+      ![![0, 1, 0, 0], ![0, -lamX, -g, 0], ![0, 0, 0, 1], ![0, 0, -awxT, -awxW]] i j := by rfl
 
 /-- Longitudinal subsystem input matrix `B_lon = [0, 0, 0, b_x]ᵀ`. -/
 def quadBLon (bx : ℝ) : Matrix (Fin 4) (Fin 1) ℝ :=
   !![0; 0; 0; bx]
 
 /-- Definitional expression for `quadBLon`. -/
-theorem quadBLon_def (bx : ℝ) : quadBLon bx = !![0; 0; 0; bx] := rfl
+theorem quadBLon_def (bx : ℝ) : quadBLon bx = !![0; 0; 0; bx] := by rfl
 
 /-- Entrywise evaluation of `quadBLon`. -/
 @[simp, grind =]
 lemma quadBLon_apply (bx : ℝ) (i : Fin 4) (j : Fin 1) :
-    quadBLon bx i j = ![![0], ![0], ![0], ![bx]] i j := rfl
+    quadBLon bx i j = ![![0], ![0], ![0], ![bx]] i j := by rfl
 
 /-- Lateral subsystem state matrix `A_lat` on `[p_y, v_y, φ, w_y]ᵀ`. -/
 def quadALat (lamY g awyP awyW : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -249,49 +249,49 @@ theorem quadALat_def (lamY g awyP awyW : ℝ) :
       !![0, 1, 0, 0;
          0, -lamY, g, 0;
          0, 0, 0, 1;
-         0, 0, -awyP, -awyW] := rfl
+         0, 0, -awyP, -awyW] := by rfl
 
 /-- Entrywise evaluation of `quadALat`. -/
 @[simp, grind =]
 lemma quadALat_apply (lamY g awyP awyW : ℝ) (i j : Fin 4) :
     quadALat lamY g awyP awyW i j =
-      ![![0, 1, 0, 0], ![0, -lamY, g, 0], ![0, 0, 0, 1], ![0, 0, -awyP, -awyW]] i j := rfl
+      ![![0, 1, 0, 0], ![0, -lamY, g, 0], ![0, 0, 0, 1], ![0, 0, -awyP, -awyW]] i j := by rfl
 
 /-- Lateral subsystem input matrix `B_lat = [0, 0, 0, b_y]ᵀ`. -/
 def quadBLat (byy : ℝ) : Matrix (Fin 4) (Fin 1) ℝ :=
   !![0; 0; 0; byy]
 
 /-- Definitional expression for `quadBLat`. -/
-theorem quadBLat_def (byy : ℝ) : quadBLat byy = !![0; 0; 0; byy] := rfl
+theorem quadBLat_def (byy : ℝ) : quadBLat byy = !![0; 0; 0; byy] := by rfl
 
 /-- Entrywise evaluation of `quadBLat`. -/
 @[simp, grind =]
 lemma quadBLat_apply (byy : ℝ) (i : Fin 4) (j : Fin 1) :
-    quadBLat byy i j = ![![0], ![0], ![0], ![byy]] i j := rfl
+    quadBLat byy i j = ![![0], ![0], ![0], ![byy]] i j := by rfl
 
 /-- Vertical (altitude) subsystem state matrix `A_alt` on `[p_z, v_z]ᵀ`. -/
 def quadAAlt (lamZ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![0, 1; 0, -lamZ]
 
 /-- Definitional expression for `quadAAlt`. -/
-theorem quadAAlt_def (lamZ : ℝ) : quadAAlt lamZ = !![0, 1; 0, -lamZ] := rfl
+theorem quadAAlt_def (lamZ : ℝ) : quadAAlt lamZ = !![0, 1; 0, -lamZ] := by rfl
 
 /-- Entrywise evaluation of `quadAAlt`. -/
 @[simp, grind =]
 lemma quadAAlt_apply (lamZ : ℝ) (i j : Fin 2) :
-    quadAAlt lamZ i j = ![![0, 1], ![0, -lamZ]] i j := rfl
+    quadAAlt lamZ i j = ![![0, 1], ![0, -lamZ]] i j := by rfl
 
 /-- Vertical (altitude) subsystem input matrix `B_alt = [0, b_z]ᵀ`. -/
 def quadBAlt (bz : ℝ) : Matrix (Fin 2) (Fin 1) ℝ :=
   !![0; bz]
 
 /-- Definitional expression for `quadBAlt`. -/
-theorem quadBAlt_def (bz : ℝ) : quadBAlt bz = !![0; bz] := rfl
+theorem quadBAlt_def (bz : ℝ) : quadBAlt bz = !![0; bz] := by rfl
 
 /-- Entrywise evaluation of `quadBAlt`. -/
 @[simp, grind =]
 lemma quadBAlt_apply (bz : ℝ) (i : Fin 2) (j : Fin 1) :
-    quadBAlt bz i j = ![![0], ![bz]] i j := rfl
+    quadBAlt bz i j = ![![0], ![bz]] i j := by rfl
 
 /-- Block-diagonal 10-state 3D quadcopter state matrix `A_3D = diag(A_lon, A_lat, A_alt)` on
 `(Fin 4 ⊕ Fin 4) ⊕ Fin 2`. -/
@@ -306,7 +306,7 @@ theorem quadA3D_def (lamX lamY lamZ g awxT awxW awyP awyW : ℝ) :
     quadA3D lamX lamY lamZ g awxT awxW awyP awyW =
       Matrix.fromBlocks
         (Matrix.fromBlocks (quadALon lamX g awxT awxW) 0 0 (quadALat lamY g awyP awyW))
-        0 0 (quadAAlt lamZ) := rfl
+        0 0 (quadAAlt lamZ) := by rfl
 
 /-- Block-diagonal 3D quadcopter input matrix `B_3D = diag(B_lon, B_lat, B_alt)` from
 `(Fin 1 ⊕ Fin 1) ⊕ Fin 1` to `(Fin 4 ⊕ Fin 4) ⊕ Fin 2`. -/
@@ -321,7 +321,7 @@ theorem quadB3D_def (bx byy bz : ℝ) :
     quadB3D bx byy bz =
       Matrix.fromBlocks
         (Matrix.fromBlocks (quadBLon bx) 0 0 (quadBLat byy))
-        0 0 (quadBAlt bz) := rfl
+        0 0 (quadBAlt bz) := by rfl
 
 /-- 3D quadcopter position output matrix `C_3D` extracting `(p_x, p_y, p_z)` from the 10-state
 vector `x_3D = [x_lon^T, x_lat^T, x_alt^T]^T`. -/
@@ -341,7 +341,7 @@ theorem quadC3D_def :
         | 0, Sum.inl (Sum.inl 0) => 1
         | 1, Sum.inl (Sum.inr 0) => 1
         | 2, Sum.inr 0 => 1
-        | _, _ => 0 := rfl
+        | _, _ => 0 := by rfl
 
 /-- Entrywise evaluation of `quadC3D`. -/
 @[simp, grind =]
@@ -351,7 +351,7 @@ lemma quadC3D_apply (i : Fin 3) (j : (Fin 4 ⊕ Fin 4) ⊕ Fin 2) :
       | 0, Sum.inl (Sum.inl 0) => 1
       | 1, Sum.inl (Sum.inr 0) => 1
       | 2, Sum.inr 0 => 1
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Action of `quadC3D` on a 10D state vector `x` returns `(p_x, p_y, p_z)`. -/
 @[simp]
@@ -637,10 +637,10 @@ theorem quadStateSet_def (vBound : ℝ) :
         |x (Sum.inl (Sum.inr 1))| ≤ vBound ∧
         |x (Sum.inr 1)| ≤ (3 / 2 : ℝ) ∧
         |x (Sum.inl (Sum.inl 2))| ≤ Real.pi / 4 ∧
-        |x (Sum.inl (Sum.inr 2))| ≤ Real.pi / 4} := rfl
+        |x (Sum.inl (Sum.inr 2))| ≤ Real.pi / 4} := by rfl
 
 /-- Membership characterization for `quadStateSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_quadStateSet_iff (vBound : ℝ) (x : ((Fin 4 ⊕ Fin 4) ⊕ Fin 2) → ℝ) :
     x ∈ quadStateSet vBound ↔
       |x (Sum.inl (Sum.inl 1))| ≤ vBound ∧
@@ -658,10 +658,10 @@ def quadInputSet : Set (((Fin 1 ⊕ Fin 1) ⊕ Fin 1) → ℝ) :=
 theorem quadInputSet_def :
     quadInputSet =
       {u | |u (Sum.inl (Sum.inl 0))| ≤ Real.pi / 4 ∧
-        |u (Sum.inl (Sum.inr 0))| ≤ Real.pi / 4} := rfl
+        |u (Sum.inl (Sum.inr 0))| ≤ Real.pi / 4} := by rfl
 
 /-- Membership characterization for `quadInputSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_quadInputSet_iff (u : ((Fin 1 ⊕ Fin 1) ⊕ Fin 1) → ℝ) :
     u ∈ quadInputSet ↔
       |u (Sum.inl (Sum.inl 0))| ≤ Real.pi / 4 ∧

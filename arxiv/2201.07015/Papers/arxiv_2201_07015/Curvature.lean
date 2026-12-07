@@ -15,17 +15,17 @@ import PaperLib.Geometry.Riemannian.OrientationCoverSpectrum
 Formalization of Sections 1 and 2 of Anandateertha Mangasuli and Aditya Tiwari,
 *On the eigenvalues of the Laplacian on ellipsoids obtained as perturbation of unit sphere*:
 
-1. **Lichnerowicz theorem**: `lichnerowicz_firstLaplaceEigenvalue`,
+1. **Lichnerowicz theorem (Theorem 1.1)**: `lichnerowicz_firstLaplaceEigenvalue`,
    `ellipsoid_laplaceEigenvalue_one_ge_of_curvature_ge`, and the Gaussian-curvature specialization
    `ellipsoid_laplaceEigenvalue_one_ge_sphere_of_curvature_ge_one`.
-2. **Ellipsoid curvature extrema**: `minGaussianCurvature`,
+2. **Ellipsoid curvature extrema (Section 2.1, Eq. (1))**: `minGaussianCurvature`,
    `maxGaussianCurvature`, `gaussianCurvature_ellipsoid_bounds`, `minGaussianCurvature_ellipsoid`,
    and `maxGaussianCurvature_ellipsoid` (`K_{min} = C² / (A² B²)` and `K_{max} = A² / (B² C²)`
    for `A ≥ B ≥ C > 0`).
-3. **Curvature conditions `K_{min} ≥ 1` (`\ref{A}`, `\ref{B}`, `\ref{C}`)**:
+3. **Curvature conditions `K_{min} ≥ 1` (Eqs. (2)–(4))**:
    `curvature_biaxial_type_abb_iff`, `curvature_biaxial_type_aab_iff`, and
    `curvature_triaxial_iff`.
-4. **Perturbation families (`\ref{ABC}`, `\ref{Bi1}`, `\ref{Bi2}`, `\ref{Triellip}`)**:
+4. **Perturbation families (Eqs. (5)–(8))**:
    `curvature_perturbed_abc_implies`, `curvature_perturbed_abb_iff_sharp`,
    `curvature_perturbed_aab_iff`, `minGaussianCurvature_perturbed_triaxial_eq`,
    `curvature_perturbed_triaxial_iff`, and compiling counterexamples `counterexample_bi1` and
@@ -33,48 +33,49 @@ Formalization of Sections 1 and 2 of Anandateertha Mangasuli and Aditya Tiwari,
 
 ## Main declarations
 
-* `Arxiv220107015.lichnerowicz_firstLaplaceEigenvalue`,
-  `Arxiv220107015.ellipsoid_laplaceEigenvalue_one_ge_of_curvature_ge`,
-  `Arxiv220107015.ellipsoid_laplaceEigenvalue_one_ge_sphere_of_curvature_ge_one`.
-* `Arxiv220107015.minGaussianCurvature`, `Arxiv220107015.maxGaussianCurvature`,
-  `Arxiv220107015.minGaussianCurvature_ellipsoid`,
-  `Arxiv220107015.maxGaussianCurvature_ellipsoid`.
-* `Arxiv220107015.curvature_biaxial_type_abb_iff`,
-  `Arxiv220107015.curvature_biaxial_type_aab_iff`,
-  `Arxiv220107015.curvature_triaxial_iff`.
-* `Arxiv220107015.curvature_perturbed_abc_implies`,
-  `Arxiv220107015.curvature_perturbed_abb_iff_sharp`, `Arxiv220107015.counterexample_bi1`,
-  `Arxiv220107015.curvature_perturbed_aab_iff`,
-  `Arxiv220107015.minGaussianCurvature_perturbed_triaxial_eq`,
-  `Arxiv220107015.counterexample_triaxial_kmin_formula`,
-  `Arxiv220107015.curvature_perturbed_triaxial_iff`.
+* `Papers.arxiv_2201_07015.lichnerowicz_firstLaplaceEigenvalue`,
+  `Papers.arxiv_2201_07015.ellipsoid_laplaceEigenvalue_one_ge_of_curvature_ge`,
+  `Papers.arxiv_2201_07015.ellipsoid_laplaceEigenvalue_one_ge_sphere_of_curvature_ge_one`.
+* `Papers.arxiv_2201_07015.minGaussianCurvature`, `Papers.arxiv_2201_07015.maxGaussianCurvature`,
+  `Papers.arxiv_2201_07015.minGaussianCurvature_ellipsoid`,
+  `Papers.arxiv_2201_07015.maxGaussianCurvature_ellipsoid`.
+* `Papers.arxiv_2201_07015.curvature_biaxial_type_abb_iff`,
+  `Papers.arxiv_2201_07015.curvature_biaxial_type_aab_iff`,
+  `Papers.arxiv_2201_07015.curvature_triaxial_iff`.
+* `Papers.arxiv_2201_07015.curvature_perturbed_abc_implies`,
+  `Papers.arxiv_2201_07015.curvature_perturbed_abb_iff_sharp`,
+  `Papers.arxiv_2201_07015.counterexample_bi1`,
+  `Papers.arxiv_2201_07015.curvature_perturbed_aab_iff`,
+  `Papers.arxiv_2201_07015.minGaussianCurvature_perturbed_triaxial_eq`,
+  `Papers.arxiv_2201_07015.counterexample_triaxial_kmin_formula`,
+  `Papers.arxiv_2201_07015.curvature_perturbed_triaxial_iff`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` ( and ):
-* Section 1 (`main.tex:33-51`): `lichnerowicz_firstLaplaceEigenvalue`,
+Corresponds to Sections 1 and 2 of `main.tex` (`arXiv:2201.07015v3`):
+* Section 1, Theorem 1.1 (`main.tex:34-40`, `main.tex:50`): `lichnerowicz_firstLaplaceEigenvalue`,
   `ellipsoid_laplaceEigenvalue_one_ge_sphere_of_curvature_ge_one`.
-* Section 2.1 (`main.tex:57-75`): `minGaussianCurvature`, `maxGaussianCurvature`,
+* Section 2.1, Eq. (1) (`main.tex:57-73`): `minGaussianCurvature`, `maxGaussianCurvature`,
   `gaussianCurvature_ellipsoid_bounds`, `minGaussianCurvature_ellipsoid`,
   `maxGaussianCurvature_ellipsoid`.
-* Section 2.2 (`\ref{A}`, `\ref{B}`, `\ref{C}`, `main.tex:76-92`):
+* Section 2.2, Eqs. (2)–(4) (`main.tex:75-91`):
   `curvature_biaxial_type_abb_iff`, `curvature_biaxial_type_aab_iff`, `curvature_triaxial_iff`.
-* Section 2.3 (`\ref{ABC}`, `\ref{Bi1}`, `\ref{Bi2}`, `\ref{Triellip}`, `main.tex:96-130`):
+* Section 2.3, Eqs. (5)–(8) (`main.tex:95-129`):
   `curvature_perturbed_abc_implies`, `curvature_perturbed_abb_iff_sharp`,
   `curvature_perturbed_aab_iff`, `minGaussianCurvature_perturbed_triaxial_eq`,
   `curvature_perturbed_triaxial_iff`.
 
 ## Formalization Notes
 
-* Equation `(\ref{Bi1})` (`main.tex:109-114`) prints `α / β < ε < -1 / β` for `0 > α > β`;
+* Eq. (6) (`main.tex:108-113`) prints `α / β < ε < -1 / β` for `0 > α > β`;
   witnessed false by `counterexample_bi1` at `(α, β, ε) = (-1, -2, 1 / 10)` and sharply repaired
   in `curvature_perturbed_abb_iff_sharp` (`0 < ε < -1 / β`).
-* The formula in Section 2.3.3 (`main.tex:126`) prints `(1 + γ ε)²` in place of `(1 + α ε)²` in
+* The formula in Section 2.3.3 (`main.tex:125`) prints `(1 + γ ε)²` in place of `(1 + α ε)²` in
   the denominator of `K_{min}(ε)`; witnessed false by `counterexample_triaxial_kmin_formula` at
   `(α, β, γ, ε) = (-1, -2, -3, 1 / 10)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,7 +83,7 @@ open Bundle CovariantDerivative Filter Function Manifold MeasureTheory Metric Mo
   Set TauCeti TauCeti.Manifold
 open scoped ContDiff InnerProductSpace Manifold TauCeti
 
-namespace Arxiv220107015
+namespace Papers.arxiv_2201_07015
 
 /-! ### 1. Lichnerowicz First-Eigenvalue Bound -/
 
@@ -162,11 +163,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
 /-- Infimum of Gaussian curvature over the Riemannian manifold `M`. -/
-def minGaussianCurvature : ℝ :=
+@[expose] def minGaussianCurvature : ℝ :=
   sInf (Set.range (gaussianCurvature I M))
 
 /-- Supremum of Gaussian curvature over the Riemannian manifold `M`. -/
-def maxGaussianCurvature : ℝ :=
+@[expose] def maxGaussianCurvature : ℝ :=
   sSup (Set.range (gaussianCurvature I M))
 
 /-- Definitional formula for `minGaussianCurvature`. -/
@@ -354,7 +355,7 @@ end EllipsoidExtrema
 
 end GaussianCurvatureExtrema
 
-/-! ### 3. Necessary and Sufficient Curvature Bounds (`\ref{A}`, `\ref{B}`, `\ref{C}`) -/
+/-! ### 3. Necessary and Sufficient Curvature Bounds (Eqs. (2)–(4)) -/
 
 section CurvatureConditions
 
@@ -617,4 +618,4 @@ theorem curvature_perturbed_triaxial_iff {α β γ ε : ℝ} (hε : 0 < ε) :
 
 end PerturbedCurvatureConditions
 
-end Arxiv220107015
+end Papers.arxiv_2201_07015

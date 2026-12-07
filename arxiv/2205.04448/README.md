@@ -1,5 +1,7 @@
 # Formalization of arXiv:2205.04448 (staged 2022-05-09 snapshot) — *Energy conserving and well-balanced discontinuous Galerkin methods for the Euler–Poisson equations in spherical symmetry*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All statement discrepancies found in compiled sections of `mnras_body.tex` (*Energy conserving and well-balanced discontinuous Galerkin methods for the Euler–Poisson equations in spherical symmetry*, Weijie Zhang, Yulong Xing, and Eirik Endeve, `arXiv:2205.04448`, staged 2022-05-09 source snapshot; `arxiv_metadata.json` is absent locally, DOI `10.1093/mnras/stac1257`) are documented below with exact source locations, mathematical explanations, compiling Lean 4 counterexamples satisfying all remaining original hypotheses, and sharp amended theorems. Minor typographical/notational slips that do not alter theorem truth values are recorded separately at the end.
@@ -91,7 +93,7 @@ The following harmless typographical/notational slips in `mnras_body.tex` (stage
 - **Title**: *Energy conserving and well-balanced discontinuous Galerkin methods for the Euler–Poisson equations in spherical symmetry*
 - **Author(s)**: Weijie Zhang, Yulong Xing, Eirik Endeve
 - **Copyright**: Copyright © 2022 Weijie Zhang, Yulong Xing, Eirik Endeve (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.04448 (`arXiv:2205.04448`, staged 2022-05-09 snapshot; `arxiv_metadata.json` is absent locally, so no `vN` tag is separately pinned); DOI: https://doi.org/10.1093/mnras/stac1257; *Monthly Notices of the Royal Astronomical Society*
+- **Source**: https://arxiv.org/abs/2205.04448 (`arXiv:2205.04448v1`, staged 2022-05-09 snapshot; `arxiv_metadata.json` is absent locally, so no `vN` tag is separately pinned); DOI: https://doi.org/10.1093/mnras/stac1257; *Monthly Notices of the Royal Astronomical Society*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

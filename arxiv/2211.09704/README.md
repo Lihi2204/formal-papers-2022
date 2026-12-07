@@ -1,5 +1,7 @@
 # Regions Exhibiting Stationary Values of Average Cross Section
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Kyeong Min Kim, *"Regions exhibiting stationary values of average cross
 section"* ([arXiv:2211.09704v1](https://arxiv.org/abs/2211.09704), 2022) in Lean 4 on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℝ (Fin n)`, `Metric.ball`,

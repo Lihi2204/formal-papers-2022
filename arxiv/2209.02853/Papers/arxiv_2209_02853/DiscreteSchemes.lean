@@ -407,8 +407,7 @@ theorem isAlgoCNDStep_iff {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
             weakForcingPairing Ω s fNextHalf gCurlNextHalf
               (cnAvg uCurr uBarNext).1 (cnAvg BCurr BBarNext).1 bs) +
           (1 - xi) * |weakForcingPairing Ω s fNextHalf gCurlNextHalf
-            (cnAvg uCurr uBarNext).1 (cnAvg BCurr BBarNext).1 bs| := by
-  rfl
+            (cnAvg uCurr uBarNext).1 (cnAvg BCurr BBarNext).1 bs| := by rfl
 
 theorem IsAlgoCNDStep.algp1 {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))}
@@ -691,8 +690,7 @@ theorem isAlgoBDFDStep_iff {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
           s * ⟪gCurlNext, sobolevH10VecValueL BNext.1⟫_ℝ +
           xi * (-discreteDissipation Ω s νj γj uBarNext.1 BBarNext.1 +
             weakForcingPairing Ω s fNext gCurlNext uBarNext.1 BBarNext.1 bs) +
-          (1 - xi) * |weakForcingPairing Ω s fNext gCurlNext uBarNext.1 BBarNext.1 bs| := by
-  rfl
+          (1 - xi) * |weakForcingPairing Ω s fNext gCurlNext uBarNext.1 BBarNext.1 bs| := by rfl
 
 theorem IsAlgoBDFDStep.algp1 {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     {hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))}

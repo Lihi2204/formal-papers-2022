@@ -11,12 +11,13 @@ module
    no endorsement by the original authors or licensors is implied.
    See README.md. -/
 
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Papers.arxiv_2209_10124.AdditiveCommuting
-public import Papers.arxiv_2209_10124.HilbertDrazin
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2209_10124.HilbertDrazin
 
 /-!
 # Section 3 Matrix Refutation and Hilbert-Space Shift Witnesses

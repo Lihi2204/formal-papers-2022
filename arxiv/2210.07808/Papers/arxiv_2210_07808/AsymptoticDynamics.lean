@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Conor Snedeker, "Optimal AdaBoost
-   Converges", arXiv:2210.07808 (v1), https://arxiv.org/abs/2210.07808. Original paper copyright
+   Converges", arXiv:2210.07808 (v4), https://arxiv.org/abs/2210.07808. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -67,7 +67,7 @@ theorems for Optimal AdaBoost.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2210.07808v1`):
+In `main.tex` (`arXiv:2210.07808v4`):
 - Lemma 8 (`main.tex:293–326`): `normMargin_sub_normMargin_add`,
   `abs_normMargin_sub_normMargin_add_le`, `tendsto_normMargin_sub_normMargin_add`,
   `omegaLimit_eq_Icc_of_tendsto_sub_add`, `tendsto_normMargin_of_bddAbove`.

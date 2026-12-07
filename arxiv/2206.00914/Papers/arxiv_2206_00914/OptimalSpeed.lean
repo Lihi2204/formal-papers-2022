@@ -56,7 +56,7 @@ This module formalizes Section 2 (`sect:optimal.speed`) of Chiarello and Tosin:
 
 ## Source correspondence
 
-- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v1`), Section 2:
+- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v2`), Section 2:
   `eq:OV_particle.1`, `eq:OV_particle.2`, `eq:Q`, `eq:int.OV`, `eq:kinetic.strong.eps-1st.ord`,
   `eq:Q.weak`, `eq:int.Q`, `eq:int.vQ`, `eq:feps-cons.law`, `eq:local.Maxwellian`,
   `eq:1st_order.non-local`, `eq:M2`, `eq:M3`.

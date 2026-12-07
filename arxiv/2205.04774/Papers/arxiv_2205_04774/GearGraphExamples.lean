@@ -19,7 +19,7 @@ public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 # Section 4 Examples, Fixed-Point Counterexamples, and Concrete Witnesses
 
 Concrete illustrations and counterexamples for Section 4
-(`04_CyclicGroupShuffle.tex`) of `arXiv:2205.04774v1`:
+(`04_CyclicGroupShuffle.tex`) of `arXiv:2205.04774v2`:
 
 1. Example 4.1: the six-card cyclic group shuffle `⟨(0 1)(2 3 4 5)⟩` (`example4_1_perm`,
    `permAction_example4_1_zero`..`three`, `cyclicGroupShufflePMF_example4_1_pow`).

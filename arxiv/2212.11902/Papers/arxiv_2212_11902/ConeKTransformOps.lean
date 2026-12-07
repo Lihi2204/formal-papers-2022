@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2212_11902.PlatoCorrelation
 # Operations on the `K`-Transform, Coherent States, and `⋆`-Convolution on `𝕂_0(ℝ^d)`
 
 This module formalizes Section 4.1 (cont.) of *Classical gases with singular densities*
-(`arXiv:2212.11902v1`), developing finite submeasures on `𝕂(ℝ^d)`, well-definedness, infinite-
+(`arXiv:2212.11902v3`), developing finite submeasures on `𝕂(ℝ^d)`, well-definedness, infinite-
 product estimates, measurability, coherent states, difference identities, and `⋆`-convolution for
 the cone `K`-transform under standard Lean axioms.
 
@@ -41,7 +41,7 @@ the cone `K`-transform under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 4.1, lines 909–998):
+- `main.tex` (`arXiv:2212.11902v3`, Section 4.1, lines 909–998):
   - Definition 4.6 (lines 910–916): `FinSubCone`, `kTransformK`, `kTransformKENN`.
   - Lemma 4.7 (lines 918–936): `abs_kTransformK_le_tprod`, `measurable_kTransformK`.
   - Example 4.8 (lines 939–954): `coneCoherentState`, `kTransformK_coneCoherentState`,
@@ -53,7 +53,7 @@ the cone `K`-transform under standard Lean axioms.
 
 ## Formalization Notes
 
-- Example 4.8 (`arXiv:2212.11902v1`, lines 939–954): `e_𝕂^h(φ)` satisfies the uniform bound
+- Example 4.8 (`arXiv:2212.11902v3`, lines 939–954): `e_𝕂^h(φ)` satisfies the uniform bound
   `C` of `IsBoundedLocalSupportK` (`B_ls(𝕂_0)`) when `∀ x, ‖h‖ * |φ x| ≤ 1`, but need not belong
   to `B_ls(𝕂_0)` when `‖h‖ ‖φ‖_∞ > 1`; see `errata_example4_8_coneCoherentState_not_bdd`.
 -/
@@ -570,7 +570,7 @@ theorem not_isBoundedLocalSupportK_coneCoherentState_of_one_lt {d : ℕ} (hd : 0
     exact h1.trans (by by_cases hmem : η ∈ coneSupportedIn d Λ <;> simp [hmem, hC.le])
   linarith
 
-/-- Source erratum witness for **Example 4.8** (`arXiv:2212.11902v1`, lines 939–954): for every
+/-- Source erratum witness for **Example 4.8** (`arXiv:2212.11902v3`, lines 939–954): for every
 `d > 0`, there exist `h ∈ ℝ^d` and `φ ∈ C_c(ℝ^d)` such that `e_𝕂^h(φ) ∉ B_ls(𝕂_0(ℝ^d))`. -/
 theorem errata_example4_8_coneCoherentState_not_bdd {d : ℕ} (hd : 0 < d) :
     ∃ (h : EuclideanSpace ℝ (Fin d)) (φ : C_c(EuclideanSpace ℝ (Fin d), ℝ)),

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Veliz-Cuba, Vanessa Newsome-Slade,
    Elena S. Dimitrova, "A unified approach to reverse engineering and data selection for unique
-   network identification", arXiv:2212.05348 (v1), https://arxiv.org/abs/2212.05348, DOI:
+   network identification", arXiv:2212.05348 (v2), https://arxiv.org/abs/2212.05348, DOI:
    https://doi.org/10.1137/22m1540570. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.TFAE
 Formalization of the prime squarefree monomial ideal equivalence, the unsigned Stanley–Reisner ideal
 of non-disposable sets, Veliz-Cuba's signed pseudomonomial ideal, the doubled-variable extended
 squarefree monomial ideal $I^{\mathrm{ext}}$, substitution intersection identities, unified min-set
-encoding, and benchmark ideal decompositions from Sections 2.2, 3.1, and 3.2 of `arXiv:2212.05348v1`
+encoding, and benchmark ideal decompositions from Sections 2.2, 3.1, and 3.2 of `arXiv:2212.05348v2`
 (`main.tex`).
 
 ## Main declarations
@@ -86,7 +86,7 @@ encoding, and benchmark ideal decompositions from Sections 2.2, 3.1, and 3.2 of 
 
 ## Formalization Notes
 
-In  (`main.tex:297–307`, `arXiv:2212.05348v1`), conditions (a)–(d) are equivalent for
+In  (`main.tex:297–307`, `arXiv:2212.05348v2`), conditions (a)–(d) are equivalent for
 all squarefree monomial ideals (`isPrime_squarefreeMonomialIdeal_tfae`), while equivalence with (e)
 requires $I \neq \top$: at $I = \top = \langle 1 \rangle$ with $M = \{1\}$, (e) holds vacuously yet
 $\top$ is not prime (`not_prime_top_despite_vacuous_univariate_divisors`). Formalized with explicit

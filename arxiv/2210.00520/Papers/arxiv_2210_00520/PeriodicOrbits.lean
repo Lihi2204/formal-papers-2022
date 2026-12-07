@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayak Bhattacharjee, Vikash Kumar Dubey,
    Archan Mukhopadhyay, Sagar Chakraborty, "Periodic orbits in deterministic discrete-time
-   evolutionary game dynamics: An information-theoretic perspective", arXiv:2210.00520 (v1),
+   evolutionary game dynamics: An information-theoretic perspective", arXiv:2210.00520 (v3),
    https://arxiv.org/abs/2210.00520, DOI: https://doi.org/10.1103/PhysRevE.107.064405. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Dynamics.PeriodicPts.Lemmas
 /-!
 # Periodic Orbits: HO, HSO, ISO, Double-Jensen Bounds, and Propositions 1–2
 
-This module formalizes Section III (A–C) and Appendices B and D of `arXiv:2210.00520v1`:
+This module formalizes Section III (A–C) and Appendices B and D of `arXiv:2210.00520v3`:
 
 1. Heterogeneity Orbits (`IsHO`) and Heterogeneity Stable Orbits (`IsHSO`): periodicity sum
    characterization, `m = 1` reductions to Nash equilibrium and ESS, exact telescoping identity,
@@ -37,7 +37,7 @@ This module formalizes Section III (A–C) and Appendices B and D of `arXiv:2210
 
 ## Source correspondence
 
-Source file: `pre_resub2.tex` (`arXiv:2210.00520v1`):
+Source file: `pre_resub2.tex` (`arXiv:2210.00520v3`):
 - Sec. III.A (, Eqs. , ,
   ), Sec. III.B (, Eqs. ,
   , , ), Sec. III.C

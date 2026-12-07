@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sona Pavlikova, Daniel Sevcovic, "On the
    Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph
-   theory", arXiv:2207.11563 (v1), https://arxiv.org/abs/2207.11563. Original paper copyright
+   theory", arXiv:2207.11563 (v2), https://arxiv.org/abs/2207.11563. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2207_11563.PendantPaths
 # Concrete Graph and Molecular Witnesses (`P_2^{2,1}`, Fulvene `F_0`, `C_{3+1}`)
 
 This module formalizes the concrete graph and molecular benchmarks from Section 3 of
-`arXiv:2207.11563v1` (`paper-bw.tex`), illustrating pendant-vertex
+`arXiv:2207.11563v2` (`paper-bw.tex`), illustrating pendant-vertex
 and pendant-path pseudo-invertibility and integral invertibility. All declarations are exported in
 `namespace Papers.«arxiv-2207.11563».Graph`.
 
@@ -44,7 +44,7 @@ and pendant-path pseudo-invertibility and integral invertibility. All declaratio
 
 ## Source correspondence
 
-Corresponds to `arXiv:2207.11563v1` (`paper-bw.tex`), with all
+Corresponds to `arXiv:2207.11563v2` (`paper-bw.tex`), with all
 declarations in `Papers.«arxiv-2207.11563».Graph`:
 * `Fig.~\ref{fig-P22-pseudoinv}` (`ll. 922–935`): `P_2^{2,1}` simultaneous positive and negative
   pseudo-invertibility.

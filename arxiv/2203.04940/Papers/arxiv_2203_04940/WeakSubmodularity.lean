@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, Suraj Srinivas, Simon
    Lacoste-Julien, "Data-Efficient Structured Pruning via Submodular Optimization",
-   arXiv:2203.04940 (v1), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
+   arXiv:2203.04940 (v4), https://arxiv.org/abs/2203.04940. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Restricted strong convexity (RSC), restricted smoothness (RSM), block and singleton
 submodularity-ratio lower bounds, and greedy approximation guarantees for neuron and channel
-pruning objectives in `arXiv:2203.04940v1` under standard Lean axioms:
+pruning objectives in `arXiv:2203.04940v4` under standard Lean axioms:
 
 * **Restricted strong convexity and smoothness**: `IsRSC` and `IsRSM` on arbitrary pair domains
   $\Omega \subseteq \mathbb{R}^V \times \mathbb{R}^V$ with Fréchet-derivative and Riesz-gradient
@@ -89,7 +89,7 @@ pruning objectives in `arXiv:2203.04940v1` under standard Lean axioms:
 
 ## Formalization Notes
 
-* In `appendix-proofs.tex` (`arXiv:2203.04940v1`), Proposition B.3
+* In `appendix-proofs.tex` (`arXiv:2203.04940v4`), Proposition B.3
   (, lines 64–68) repeats the symbols $G$ and $A^\ell$ from
   Proposition 4.1 rather than the asymmetric channel objective
   $\tilde{G}$ and updated activation matrix $B^\ell$ announced in Section 5.1

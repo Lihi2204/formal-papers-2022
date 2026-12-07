@@ -45,7 +45,7 @@ empirical rate functional under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2201.00582v1` (`Main_Combinatorial.tex`), lines 367–423: `eq:FinAct`–`eq:l4`,
+* `arXiv:2201.00582v2` (`Main_Combinatorial.tex`), lines 367–423: `eq:FinAct`–`eq:l4`,
   `eq:saddle`, `eq:righteigenvectors`, `eq:lefteigenvectors`, `eq:connectionspectral`,
   `eq:DrivenProcess`, and `eq:LegFenSCGF`.
 

@@ -22,33 +22,33 @@ import Mathlib.Topology.Constructions
 
 Formalizes the sensing-phase bound, single-target trajectory partition, compact parameter space,
 `L¹`-continuity of `H`, continuity of the cost under `H`, and existence of an optimal control
-(`lem:finite:parameters`, `lem:compact:parameter:space`, Eqs. (10)–(11), and
-`theo:finite-dimensional`) of `arXiv:2210.01294v1`.
+(Lemma 2, Lemma 3, Eqs. (8)–(10), and Theorem 1) of `arXiv:2210.01294v1`.
 
 ## Main declarations
-- `Papers.«arxiv-2210.01294».maxSensingBlocks`: sharp upper bound `⌈2 * T / Δmin⌉ + 1` on distinct
+- `Papers.arxiv_2210_01294.maxSensingBlocks`: sharp upper bound `⌈2 * T / Δmin⌉ + 1` on distinct
   target-sensing phases per agent under `StandingAssumptions`.
-- `Papers.«arxiv-2210.01294».sensing_switch_time_bound`: minimum elapsed time `Δmin / 2` between
+- `Papers.arxiv_2210_01294.sensing_switch_time_bound`: minimum elapsed time `Δmin / 2` between
   sensing two distinct targets.
-- `Papers.«arxiv-2210.01294».exists_singleTarget_partition`: partition of `[0, T]` into at most
+- `Papers.arxiv_2210_01294.exists_singleTarget_partition`: partition of `[0, T]` into at most
   `maxSensingBlocks T Δmin` single-target sensing intervals per agent.
-- `Papers.«arxiv-2210.01294».AgentParam` and `Papers.«arxiv-2210.01294».ParamSpace`:
+- `Papers.arxiv_2210_01294.AgentParam` and `Papers.arxiv_2210_01294.ParamSpace`:
   finite-dimensional compact parameter space encoding target indices, discrete velocity signs, and
   switching times.
-- `Papers.«arxiv-2210.01294».paramToControl` and `Papers.«arxiv-2210.01294».controlToParam`:
-  parameterization maps `H` (Eq. (10)) and `T_map`.
-- `Papers.«arxiv-2210.01294».lem_finite_parameters`: cost non-increase `J(H(T_map(u))) ≤ J(u)`.
-- `Papers.«arxiv-2210.01294».paramToControl_continuous_L1`: `L¹`-continuity of `H` on
-  `ParamSpace N M T Δmin` (Eq. (11)).
-- `Papers.«arxiv-2210.01294».lem_compact_parameter_space`: continuity of `y ↦ J(H(y))` on the
+- `Papers.arxiv_2210_01294.paramToControl` and `Papers.arxiv_2210_01294.controlToParam`:
+  parameterization maps `H` (Eq. (9)) and `T_map` (Eq. (8)).
+- `Papers.arxiv_2210_01294.lem_finite_parameters`: cost non-increase `J(H(T_map(u))) ≤ J(u)`.
+- `Papers.arxiv_2210_01294.paramToControl_continuous_L1`: `L¹`-continuity of `H` on
+  `ParamSpace N M T Δmin` (Eq. (10)).
+- `Papers.arxiv_2210_01294.lem_compact_parameter_space`: continuity of `y ↦ J(H(y))` on the
   compact parameter space together with `J(H(T_map(u))) ≤ J(u)`.
-- `Papers.«arxiv-2210.01294».exists_optimal_control`: existence of an optimal parameter `π*` and
+- `Papers.arxiv_2210_01294.exists_optimal_control`: existence of an optimal parameter `π*` and
   optimal control `u* = H(π*)`.
 
 ## Source correspondence
-- Lemma 2 (`\label{lem:finite:parameters}`), Lemma 3 (`\label{lem:compact:parameter:space}`),
-  Eqs. (10)–(11) (`\label{eq:optimal:control:interval}`), and Theorem 1
-  (`\label{theo:finite-dimensional}`) in `sections/optimal_control_characterization.tex`.
+- Lemma 2 (`sections/optimal_control_characterization.tex:57-59`), Lemma 3
+  (`sections/optimal_control_characterization.tex:81-87`), Eqs. (8)–(10)
+  (`sections/optimal_control_characterization.tex:83-111`), and Theorem 1
+  (`sections/optimal_control_characterization.tex:117-119`).
 -/
 
 public section
@@ -57,7 +57,7 @@ namespace Papers.arxiv_2210_01294
 
 open MeasureTheory Set
 
-/-! ### Sensing-Phase Separation and Partition (`lem:finite:parameters`) -/
+/-! ### Sensing-Phase Separation and Partition (Lemma 2) -/
 
 /-- Upper bound `⌈2 * T / Δmin⌉ + 1` on the number of distinct target-sensing phases of a single
 agent on `[0, T]` under `StandingAssumptions`. -/
@@ -199,7 +199,8 @@ private lemma singleTarget_one_step {N M : ℕ} {T : ℝ} {r : Fin N → ℝ} {d
     exact hE ⟨t, mem_iUnion.2 ⟨i', ⟨ht.1.le, ht.2.le⟩, hlt_r.le⟩⟩
 
 /-- Existence of a partition of `[0, T]` into at most `maxSensingBlocks T Δmin` intervals on each
-of which agent `j` senses at most one target (`lem:finite:parameters`). -/
+of which agent `j` senses at most one target (Lemma 2,
+`sections/optimal_control_characterization.tex:57-59`). -/
 theorem exists_singleTarget_partition {N M : ℕ} {T : ℝ} {r : Fin N → ℝ}
     {dϑ ϑ : Fin M → ℝ → ℝ} {Δmin : ℝ} (hSA : StandingAssumptions T r dϑ ϑ Δmin) [NeZero M]
     (s₀ : Fin N → ℝ) {u : Fin N → ℝ → ℝ} {j : Fin N} (hu : u j ∈ AdmissibleControl T) :
@@ -267,7 +268,7 @@ theorem exists_singleTarget_partition {N M : ℕ} {T : ℝ} {r : Fin N → ℝ}
     fun ℓ ↦ (hNextSpec (seq ℓ.val)).1,
     fun ℓ t ht i' hi' ↦ (hNextSpec (seq ℓ.val)).2.1 t ht i' hi'⟩
 
-/-! ### Compact Finite-Dimensional Parameter Space (`lem:compact:parameter:space`) -/
+/-! ### Compact Finite-Dimensional Parameter Space (Lemma 3) -/
 
 /-- Discrete sign flag decoder mapping `0 ↦ -1`, `1 ↦ 0`, and `2 ↦ 1`. -/
 def signFlagToReal (c : Fin 3) : ℝ :=
@@ -321,7 +322,8 @@ lemma signFlagToReal_mem_Icc (c : Fin 3) : signFlagToReal c ∈ Icc (-1 : ℝ) 1
   ordered : ∀ ℓ : Fin n,
     tBar ℓ.castSucc ≤ tCheck ℓ ∧ tCheck ℓ ≤ tHat ℓ ∧ tHat ℓ ≤ tBar ℓ.succ
 
-/-- Full `N`-agent compact parameter space `Y` (`lem:compact:parameter:space`). -/
+/-- Full `N`-agent compact parameter space `Y` (Lemma 3,
+`sections/optimal_control_characterization.tex:81-87`). -/
 @[expose] noncomputable def ParamSpace (N M : ℕ) (T Δmin : ℝ) :=
   Fin N → AgentParam M (maxSensingBlocks T Δmin) T
 
@@ -478,7 +480,7 @@ private lemma agentParam_isCompact (M n : ℕ) (T : ℝ) :
     exact isCompact_empty
 
 /-- Compactness of the finite-dimensional parameter space `ParamSpace N M T Δmin`
-(`lem:compact:parameter:space`). -/
+(Lemma 3, `sections/optimal_control_characterization.tex:81-87`). -/
 theorem paramSpace_isCompact (N M : ℕ) (T Δmin : ℝ) :
     IsCompact (Set.univ : Set (ParamSpace N M T Δmin)) := by
   dsimp only [ParamSpace]
@@ -488,9 +490,9 @@ theorem paramSpace_isCompact (N M : ℕ) (T Δmin : ℝ) :
   rw [huniv]
   exact isCompact_univ_pi fun _ ↦ agentParam_isCompact M (maxSensingBlocks T Δmin) T
 
-/-! ### Parameterization Maps `H` and `T_map` (`lem:finite:parameters`, Eq. (10)) -/
+/-! ### Parameterization Maps `H` and `T_map` (Lemma 2, Eqs. (8)–(9)) -/
 
-/-- Single-agent piecewise bang-track-bang control induced by `p : AgentParam M n T` (Eq. (10)). -/
+/-- Single-agent piecewise bang-track-bang control induced by `p : AgentParam M n T` (Eq. (9)). -/
 noncomputable def agentParamToControl {M n : ℕ} {T : ℝ}
     (dϑ : Fin M → ℝ → ℝ) (p : AgentParam M n T) (t : ℝ) : ℝ :=
   ∑ ℓ : Fin n,
@@ -505,9 +507,9 @@ lemma agentParamToControl_def {M n : ℕ} {T : ℝ}
         ((Ico (p.tBar ℓ.castSucc) (p.tCheck ℓ)).indicator (fun _ ↦ signFlagToReal (p.sign1 ℓ)) t +
           (Ico (p.tCheck ℓ) (p.tHat ℓ)).indicator (dϑ (p.targetIdx ℓ)) t +
           (Ico (p.tHat ℓ) (p.tBar ℓ.succ)).indicator (fun _ ↦ signFlagToReal (p.sign2 ℓ)) t) := by
-  simp only [agentParamToControl]
+  exact agentParamToControl.eq_1 dϑ p t
 
-/-- Parameter-to-control map `H : ParamSpace N M T Δmin → (Fin N → ℝ → ℝ)` (Eq. (10)). -/
+/-- Parameter-to-control map `H : ParamSpace N M T Δmin → (Fin N → ℝ → ℝ)` (Eq. (9)). -/
 noncomputable def paramToControl {N M : ℕ} {T Δmin : ℝ}
     (dϑ : Fin M → ℝ → ℝ) (π : ParamSpace N M T Δmin) : Fin N → ℝ → ℝ :=
   fun j ↦ agentParamToControl dϑ (π j)
@@ -605,7 +607,7 @@ private lemma agentParamToControl_mem_admissibleControl {M n : ℕ} {T : ℝ}
       norm_num
 
 /-- Admissibility of `paramToControl dϑ π` for every parameter tuple `π`
-(`lem:compact:parameter:space`). -/
+(Lemma 3, `sections/optimal_control_characterization.tex:81-87`). -/
 theorem paramToControl_mem_admissibleControl {N M : ℕ} {T Δmin : ℝ}
     {dϑ : Fin M → ℝ → ℝ} (hdϑ_meas : ∀ i, Measurable (dϑ i))
     (hdϑ_bnd : ∀ t ∈ Icc (0 : ℝ) T, ∀ i, |dϑ i t| ≤ 1)
@@ -614,7 +616,7 @@ theorem paramToControl_mem_admissibleControl {N M : ℕ} {T Δmin : ℝ}
   agentParamToControl_mem_admissibleControl hdϑ_meas hdϑ_bnd (π j)
 
 /-- Control-to-parameter map `T_map : (Fin N → ℝ → ℝ) → ParamSpace N M T Δmin` constructing
-single-target bang-track-bang parameters from any admissible control (`lem:finite:parameters`). -/
+single-target bang-track-bang parameters from any admissible control (Lemma 2, Eq. (8)). -/
 noncomputable def controlToParam {N M : ℕ} {T Δmin : ℝ}
     {r : Fin N → ℝ} {dϑ ϑ : Fin M → ℝ → ℝ}
     (hSA : StandingAssumptions T r dϑ ϑ Δmin) [NeZero M]
@@ -667,8 +669,9 @@ noncomputable def controlToParam {N M : ℕ} {T Δmin : ℝ}
         ordered := hsw_ord }
   · exact Classical.choice (agentParam_nonempty hSA.pos_T.le)
 
-/-- Lemma 2 (`lem:finite:parameters`): for every admissible control `u`, the finite-dimensional
-parameterized control `H(T_map(u))` achieves no higher cost than `u`. -/
+/-- Lemma 2 (`sections/optimal_control_characterization.tex:57-59`): for every admissible
+control `u`, the finite-dimensional parameterized control `H(T_map(u))` achieves no higher cost
+than `u`. -/
 theorem lem_finite_parameters {N M : ℕ} {T Δmin : ℝ} {A B : Fin M → ℝ} {r : Fin N → ℝ}
     {dϑ ϑ : Fin M → ℝ → ℝ} (hSA : StandingAssumptions T r dϑ ϑ Δmin) [NeZero M]
     (hA : ∀ i, 0 < A i) (hAB : ∀ i, A i < B i) (R₀ : Fin M → ℝ) (s₀ : Fin N → ℝ)
@@ -885,8 +888,7 @@ theorem lem_finite_parameters {N M : ℕ} {T Δmin : ℝ} {A B : Fin M → ℝ} 
     · rw [htraj_node ℓ.castSucc]
     · rw [htraj_node ℓ.succ]
 
-/-! ### Continuity of `J ∘ H` and Optimal Control Existence (`lem:compact:parameter:space`,
-`theo:finite-dimensional`) -/
+/-! ### Continuity of `J ∘ H` and Optimal Control Existence (Lemma 3, Theorem 1) -/
 
 private lemma finset_prod_sub_le_sum {ι : Type*} (S : Finset ι) (f g : ι → ℝ)
     (hf : ∀ j ∈ S, 0 ≤ f j ∧ f j ≤ 1) (hg : ∀ j ∈ S, 0 ≤ g j ∧ g j ≤ 1) :
@@ -1335,9 +1337,10 @@ private lemma exists_paramNeighborhood_L1_bound {N M : ℕ} {T Δmin : ℝ} {r :
     (fun ℓ ↦ by simpa [Real.dist_eq] using (h5 ℓ).le)
     (fun ℓ ↦ by simpa [Real.dist_eq] using (h6 ℓ).le)
 
-/-- Continuity of `H = paramToControl dϑ` into `L¹([0, T]; ℝ^N)` (`lem:compact:parameter:space`,
-Eq. (11)): for every parameter tuple `y₀` and `ε > 0`, there exists an open neighborhood `U` of
-`y₀` in `ParamSpace N M T Δmin` on which `∑ j, ∫ t in 0..T, |H(y)_j(t) - H(y₀)_j(t)| < ε`. -/
+/-- Continuity of `H = paramToControl dϑ` into `L¹([0, T]; ℝ^N)` (Lemma 3,
+Eq. (10), `sections/optimal_control_characterization.tex:105-112`): for every parameter tuple `y₀`
+and `ε > 0`, there exists an open neighborhood `U` of `y₀` in `ParamSpace N M T Δmin` on which
+`∑ j, ∫ t in 0..T, |H(y)_j(t) - H(y₀)_j(t)| < ε`. -/
 theorem paramToControl_continuous_L1 {N M : ℕ} {T Δmin : ℝ} {r : Fin N → ℝ}
     {dϑ ϑ : Fin M → ℝ → ℝ} (hSA : StandingAssumptions T r dϑ ϑ Δmin)
     (y₀ : ParamSpace N M T Δmin) {ε : ℝ} (hε : 0 < ε) :
@@ -1358,9 +1361,9 @@ theorem paramToControl_continuous_L1 {N M : ℕ} {T Δmin : ℝ} {r : Fin N → 
         rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
         nlinarith
 
-/-- Lemma 3 (`lem:compact:parameter:space`): the map `y ↦ J(H(y))` is continuous on the compact
-parameter space `ParamSpace N M T Δmin`, and `J(H(T_map(u))) ≤ J(u)` for every admissible
-control `u`. -/
+/-- Lemma 3 (`sections/optimal_control_characterization.tex:81-87`): the map `y ↦ J(H(y))` is
+continuous on the compact parameter space `ParamSpace N M T Δmin`, and `J(H(T_map(u))) ≤ J(u)` for
+every admissible control `u`. -/
 theorem lem_compact_parameter_space {N M : ℕ} {T Δmin : ℝ} {A B : Fin M → ℝ} {r : Fin N → ℝ}
     {dϑ ϑ : Fin M → ℝ → ℝ} (hSA : StandingAssumptions T r dϑ ϑ Δmin) [NeZero M]
     (hA : ∀ i, 0 < A i) (hAB : ∀ i, A i < B i) (R₀ : Fin M → ℝ) (s₀ : Fin N → ℝ) :
@@ -1399,10 +1402,10 @@ theorem lem_compact_parameter_space {N M : ℕ} {T Δmin : ℝ} {A B : Fin M →
   exact lt_of_le_of_lt hcost_diff (by
     dsimp [δ]; rw [mul_div_assoc', div_lt_iff₀ (by linarith)]; nlinarith)
 
-/-- Theorem 1 (`theo:finite-dimensional`): under `StandingAssumptions`, there exist an optimal
-parameter tuple `π* ∈ ParamSpace N M T Δmin` and an optimal bang-track-bang control
-`u* = paramToControl dϑ π*` minimizing the average uncertainty cost `J(u)` over all admissible
-controls. -/
+/-- Theorem 1 (`sections/optimal_control_characterization.tex:117-119`): under
+`StandingAssumptions`, there exist an optimal parameter tuple `π* ∈ ParamSpace N M T Δmin` and an
+optimal bang-track-bang control `u* = paramToControl dϑ π*` minimizing the average uncertainty
+cost `J(u)` over all admissible controls. -/
 theorem exists_optimal_control {N M : ℕ} {T Δmin : ℝ} {A B : Fin M → ℝ} {r : Fin N → ℝ}
     {dϑ ϑ : Fin M → ℝ → ℝ} (hSA : StandingAssumptions T r dϑ ϑ Δmin) [NeZero M]
     (hA : ∀ i, 0 < A i) (hAB : ∀ i, A i < B i) (R₀ : Fin M → ℝ) (s₀ : Fin N → ℝ) :

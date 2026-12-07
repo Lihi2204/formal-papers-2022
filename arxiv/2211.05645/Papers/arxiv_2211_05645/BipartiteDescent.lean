@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ undirected bipartite hypercube graph and directed descent graph $G$ on $\{-1, +1
 two-variable directed-graph example, the alternating-sign move inequality (`\label{lem:ineq}`), and
 directed acyclicity and termination via cycle-sum cancellation from Section 4.2 of Julia Lindberg
 and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming"
-(`arXiv:2211.05645v1`), under standard Lean axioms:
+(`arXiv:2211.05645v2`), under standard Lean axioms:
 
 1. **Greedy coordinate-flip cone search (`\label{alg:Px}`)**:
    - First negative linear-form selector `bqpFirstNegIndex`, single-step transition `bqpAlgStep`,
@@ -100,7 +100,7 @@ and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - `\label{alg:Px}`, `\label{alg:stepP}`, `\label{alg:step2}` (Section 4.2, lines 783–804):
   `bqpFirstNegIndex`, `bqpFirstNegIndex_eq_none_iff`, `bqpFirstNegIndex_eq_some_iff`,
   `bqpFirstNegIndex_eq_some_iff_of_isBqpGeneric`, `bqpAlgStep`, `bqpAlgIter`,

@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Bianca Sosnovski,
-"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v1),
+"Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k", arXiv:2211.09163 (v2),
 https://arxiv.org/abs/2211.09163. Original paper copyright (c) 2022 Bianca Sosnovski,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2211_09163.SignCriterion
 This module formalizes the modulo-`8` dichotomy on bases and positive powers, the binary-digit
 criteria distinguishing positive from negative powers of a semi-primitive root `h` modulo `2^k`,
 the algorithmic sign-bit test, and the `k = 3, h = 7` boundary counterexamples from Bianca
-Sosnovski, *Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v1`),
+Sosnovski, *Semi-Primitive Roots and the Discrete Logarithm Modulo 2^k* (`arXiv:2211.09163v2`),
 strictly scoped inside `namespace Papers.arxiv_2211_09163`.
 
 ## Main declarations
@@ -43,7 +43,7 @@ strictly scoped inside `namespace Papers.arxiv_2211_09163`.
 
 ## Source correspondence
 
-References `main.tex` (`arXiv:2211.09163v1`):
+References `main.tex` (`arXiv:2211.09163v2`):
 * Section 5 (, , lines 331–353): positive-power binary
   digit vanishing (`modTwoPowBit_one_eq_zero_of_isPosPowerModTwoPow`,
   `modTwoPowBit_two_eq_zero_of_isPosPowerModTwoPow`, `pos_power_modTwoPowBit_eq_zero`,
@@ -58,7 +58,7 @@ References `main.tex` (`arXiv:2211.09163v1`):
 
 ## Formalization notes
 
-In `arXiv:2211.09163v1`, at the boundary modulus `2^3 = 8`, the residue `h = 7 ≡ -1 (mod 8)` has
+In `arXiv:2211.09163v2`, at the boundary modulus `2^3 = 8`, the residue `h = 7 ≡ -1 (mod 8)` has
 multiplicative order `2 = φ(8) / 2` and therefore satisfies the order definition of a
 semi-primitive root modulo `8`, yet `-1 ∈ ⟨h⟩`, so `{± 7^i mod 8}` covers only `{1, 7}` (omitting
 `3` and `5`) and `|7^1|_8 = 7 = (111)_2` has bit `a_2 = 1 ≠ 0` despite `7 ≡ 3 (mod 4)`. Adding

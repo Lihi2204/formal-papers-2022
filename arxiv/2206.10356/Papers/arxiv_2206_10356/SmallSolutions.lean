@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elchin Hasanalizade, "Sums of Fibonacci
-   numbers close to a power of 2", arXiv:2206.10356, https://arxiv.org/abs/2206.10356. Original
+   numbers close to a power of 2", arXiv:2206.10356v1, https://arxiv.org/abs/2206.10356v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Tactic
 /-!
 # Small Solutions for `n ≤ 250` (Proposition 3.1)
 
-This module proves Proposition 3.1 of Hasanalizade (`arXiv:2206.10356`): for `n ≤ 250`, the
+This module proves Proposition 3.1 of Hasanalizade (`arXiv:2206.10356v1`): for `n ≤ 250`, the
 Diophantine inequality `|F_n + F_m - 2^a| < 2^(a/2)` in positive integers `1 ≤ m ≤ n` and
 `1 ≤ a` has exactly the 52 solutions listed in the Appendix (`fibSumSolutions`), all satisfying
 `n ≤ 42` and `a ≤ 28`. It also derives the small-`n` classification for Lucas numbers
@@ -346,7 +346,7 @@ theorem isFibSumCloseToPowTwo_le_250_iff {n m a : ℕ} (hn : n ≤ 250) :
   · intro h
     exact isFibSumCloseToPowTwo_of_mem_fibSumSolutions h
 
-/-- **Proposition 3.1** (Hasanalizade, `arXiv:2206.10356`): for `n ≤ 250`, the solutions of
+/-- **Proposition 3.1** (Hasanalizade, `arXiv:2206.10356v1`): for `n ≤ 250`, the solutions of
 `|F_n + F_m - 2^a| < 2^(a/2)` in positive integers `1 ≤ m ≤ n` and `1 ≤ a` are precisely the
 52 triples in `fibSumSolutions`, all satisfying `n ≤ 42` and `a ≤ 28`. -/
 theorem proposition_3_1 :

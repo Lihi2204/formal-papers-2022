@@ -1,5 +1,7 @@
 # Discrete Curvature on Graphs from the Effective Resistance (`arXiv:2201.06385v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Karel Devriendt and Renaud Lambiotte, *Discrete curvature on graphs from the effective resistance* (`arXiv:2201.06385v3`, *Journal of Physics: Complexity* **3** (2022) 025008).
 
 ## Formalization Notes

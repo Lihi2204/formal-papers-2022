@@ -68,15 +68,15 @@ zero `p` of
 ## Source correspondence
 
 - `theory.tex`:
-  - `\label{eq:Ma_def}` and `\label{lem:manifolds}` (lines 438, 498–504):
+  - Eq. (9) and Lemma 4.9 (lines 438, 498–504):
     `Papers.arxiv_2210_05124.functionGraph`,
     `Papers.arxiv_2210_05124.isEmbeddedSubmanifold_functionGraph`,
     `Papers.arxiv_2210_05124.mem_submanifoldTangentSubspace_functionGraph_iff`,
     `Papers.arxiv_2210_05124.isTransverseSubmanifolds_functionGraph_iff`.
-  - `\label{lem:open_cover}` (lines 1012–1037):
+  - Lemma A.2 (lines 1012–1037):
     `Papers.arxiv_2210_05124.exists_vertexDisjoint_partition_proj_inter_graphs`,
     `Papers.arxiv_2210_05124.exists_finite_openCover_partition_proj_inter_graphs`.
-  - Proof engines of `\label{lem:uniqueY}` and `\label{lem:Zboundary}` (lines 1205–1234, 1274–1288):
+  - Proof engines of Lemma A.7 and Lemma A.8 (lines 1205–1234, 1274–1288):
     `Papers.arxiv_2210_05124.firstCoordLinearFunctional`,
     `Papers.arxiv_2210_05124.convex_ball_inter_hyperplanes_halfspaces`,
     `Papers.arxiv_2210_05124.isPathConnected_ball_inter_hyperplanes_halfspaces`,
@@ -603,7 +603,7 @@ private theorem eq_of_walk_edgeIncidenceGraph {V E B : Type*} {u v : E → V}
       · exact (heq e hcomp_ab.symm).symm
     exact hstep.trans (ih fun e he ↦ heq e (he.trans hcomp_ab.symm))
 
-/-- **Global Graph-Component Lifting (`\label{lem:open_cover}`, Global Form).**
+/-- **Global Graph-Component Lifting (Lemma A.2, Global Form).**
 Given any family `g : V → B → ℝ` and pairs `u, v : Fin m → V`, `Finset.univ` partitions into
 pairwise vertex-disjoint nonempty blocks `S ∈ P` on each of which the `Prod.fst` projection of
 `⋂ e ∈ S, (functionGraph (g (u e)) ∩ functionGraph (g (v e)))` equals

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Domingos S. P. Salazar, "Lower bound for
-   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v1),
-   https://arxiv.org/abs/2204.00875v1, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
+   entropy production rate in stochastic systems far from equilibrium", arXiv:2204.00875 (v2),
+   https://arxiv.org/abs/2204.00875v2, DOI: https://doi.org/10.1103/PhysRevE.106.L032101. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 This module formalizes the continuous/general pushforward argument of the Appendix (Eqs. (32)–(38))
 of Domingos S. P. Salazar, *Lower bound for entropy production rate in stochastic systems far from
-equilibrium* (`arXiv:2204.00875v1`):
+equilibrium* (`arXiv:2204.00875v2`):
 
 * On any measurable space `(S, μ)` equipped with a probability measure `μ` and measurable
   involution `m : S → S`, we define the entropy-production law
@@ -58,7 +58,7 @@ equilibrium* (`arXiv:2204.00875v1`):
 
 ## Source correspondence
 
-`paper.tex` (`arXiv:2204.00875v1`, Appendix):
+`paper.tex` (`arXiv:2204.00875v2`, Appendix):
 * Eqs. (32)–(38), lines 295–328.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2206_13053.CompositionSums
 
 This module builds on `Papers.arxiv_2206_13053.CompositionSums` to establish alternating
 run-block word builders and bijective `List Bool` quadrant sum identities under standard Lean
-axioms for Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"* (`arXiv:2206.13053v1`).
+axioms for Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"* (`arXiv:2206.13053v6`).
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ axioms for Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"* (`arX
 ## Source correspondence
 
 * `q-sooner_and_laterf_combine_2022-12-03.tex`
-  (`arXiv:2206.13053v1`): Sections 3–5 and Section 7 (lines 7546–7574) four-quadrant alternating
+  (`arXiv:2206.13053v6`): Sections 3–5 and Section 7 (lines 7546–7574) four-quadrant alternating
   run-block decompositions (A-, B-, C-, and D-type strings).
 
 ## Formalization Notes

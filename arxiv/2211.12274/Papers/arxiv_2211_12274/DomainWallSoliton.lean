@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -63,7 +63,7 @@ symmetric double-well potentials $U : \mathbb{R} \to \mathbb{R}$.
   periodic sine-Gordon potential and Gudermannian kink witness.
 
 ## Source correspondence
-- `arXiv:2211.12274v1` (`Revision.tex`, Section 3.2, equations `(eq:DW)` and Proposition
+- `arXiv:2211.12274v2` (`Revision.tex`, Section 3.2, equations `(eq:DW)` and Proposition
   `prop:dw`): existence and uniqueness of the centered kink profile (`existsUnique_domainWallKink`),
   exponential asymptotics (`domainWallKink_asymptotics`), and analytic Allen-Cahn and sine-Gordon
   soliton examples.
@@ -79,7 +79,7 @@ symmetric double-well potentials $U : \mathbb{R} \to \mathbb{R}$.
   exponential prefactor $\kappa$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,7 +93,7 @@ open scoped Interval
 /-- A normalized symmetric double-well potential `U : ℝ → ℝ`: even, `C^2`, globally
 nonnegative with minima `U (±1) = 0`, strictly positive on `(-1, 1)`, and with unit second
 derivative `U'' (±1) = 1` at both minima. -/
-def IsDoubleWellPotential (U : ℝ → ℝ) : Prop :=
+@[expose] def IsDoubleWellPotential (U : ℝ → ℝ) : Prop :=
   (∀ x, U (-x) = U x) ∧ ContDiff ℝ 2 U ∧ ((∀ x, 0 ≤ U x) ∧ U 1 = 0 ∧ U (-1) = 0) ∧
     (∀ x, -1 < x → x < 1 → 0 < U x) ∧ (deriv (deriv U) 1 = 1 ∧ deriv (deriv U) (-1) = 1)
 
@@ -112,7 +112,7 @@ theorem isDoubleWellPotential_iff (U : ℝ → ℝ) :
 
 /-- A centered one-dimensional domain wall kink profile `ψ : ℝ → ℝ` for a potential
 `U : ℝ → ℝ`: a `C^2` solution of `ψ'' = U'(ψ)` with `ψ 0 = 0` and `ψ(t) → ±1` as `t → ±∞`. -/
-def IsDomainWallKink (U ψ : ℝ → ℝ) : Prop :=
+@[expose] def IsDomainWallKink (U ψ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 ψ ∧ (∀ t, deriv (deriv ψ) t = deriv U (ψ t)) ∧ ψ 0 = 0 ∧
     Tendsto ψ atTop (nhds 1) ∧ Tendsto ψ atBot (nhds (-1))
 
@@ -898,10 +898,10 @@ theorem domainWallKink_asymptotics {U ψ : ℝ → ℝ} (hU : IsDoubleWellPotent
 /-! ### Concrete Allen-Cahn and sine-Gordon domain wall witnesses -/
 
 /-- Quartic Allen-Cahn double-well potential `U(x) = (x^2 - 1)^2 / 8`. -/
-def allenCahnPotential (x : ℝ) : ℝ := (x ^ 2 - 1) ^ 2 / 8
+@[expose] def allenCahnPotential (x : ℝ) : ℝ := (x ^ 2 - 1) ^ 2 / 8
 
 /-- Explicit Allen-Cahn domain wall kink profile `ψ(t) = tanh(t / 2)`. -/
-def allenCahnKink (t : ℝ) : ℝ := Real.tanh (t / 2)
+@[expose] def allenCahnKink (t : ℝ) : ℝ := Real.tanh (t / 2)
 
 private lemma hasDerivAt_allenCahnPotential (x : ℝ) :
     HasDerivAt allenCahnPotential ((x ^ 3 - x) / 2) x := by
@@ -986,10 +986,10 @@ theorem isDomainWallKink_allenCahnKink : IsDomainWallKink allenCahnPotential all
     exact htanh_bot.comp (tendsto_id.atBot_div_const two_pos)
 
 /-- Periodic sine-Gordon potential `U(x) = (1 + cos(π x)) / π^2`. -/
-def sineGordonPotential (x : ℝ) : ℝ := (1 + Real.cos (Real.pi * x)) / Real.pi ^ 2
+@[expose] def sineGordonPotential (x : ℝ) : ℝ := (1 + Real.cos (Real.pi * x)) / Real.pi ^ 2
 
 /-- Explicit sine-Gordon domain wall kink profile `ψ(t) = (2 / π) arctan(sinh t)`. -/
-def sineGordonKink (t : ℝ) : ℝ := 2 / Real.pi * Real.arctan (Real.sinh t)
+@[expose] def sineGordonKink (t : ℝ) : ℝ := 2 / Real.pi * Real.arctan (Real.sinh t)
 
 private lemma hasDerivAt_sineGordonPotential (x : ℝ) :
     HasDerivAt sineGordonPotential (-Real.sin (Real.pi * x) / Real.pi) x := by

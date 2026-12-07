@@ -39,11 +39,16 @@ standard Lean axioms.
   its isometry invariance.
 * `Papers.arxiv_2204_13453.spectralMapKernel`, `Papers.arxiv_2204_13453.spectralMapKernel_def`,
   `Papers.arxiv_2204_13453.spectralMapKernel_apply`,
+  `Papers.arxiv_2204_13453.softCorrespondenceDensity`,
+  `Papers.arxiv_2204_13453.softCorrespondenceDensity_def`,
+  `Papers.arxiv_2204_13453.softCorrespondenceDensity_nonneg`,
+  `Papers.arxiv_2204_13453.integral_softCorrespondenceDensity_eq_one`,
   `Papers.arxiv_2204_13453.softGeodesicDistortionLoss`,
   `Papers.arxiv_2204_13453.softGeodesicDistortionLoss_def`,
   `Papers.arxiv_2204_13453.softGeodesicDistortionLoss_nonneg`,
-  `Papers.arxiv_2204_13453.softGeodesicDistortionLoss_comp_isometry`: spectral kernel and soft
-  geodesic distance distortion loss with isometry invariance.
+  `Papers.arxiv_2204_13453.softGeodesicDistortionLoss_comp_isometry`: spectral kernel,
+  row-normalized soft correspondence probability density, and Unsupervised-FMNet soft geodesic
+  distance distortion loss with isometry invariance.
 * `Papers.arxiv_2204_13453.cyclicFMLoss`, `Papers.arxiv_2204_13453.cyclicFMLoss_def`,
   `Papers.arxiv_2204_13453.cyclicFMLoss_nonneg`,
   `Papers.arxiv_2204_13453.cyclicFMLoss_comp_isometry`: cyclic consistency spectral loss and its
@@ -61,10 +66,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `2backg.tex` (Section 3.1, Theorem `\ref{thm:main}`):
-  `geodesicDistortionLoss`, `surfmnetLoss`, `softGeodesicDistortionLoss`, `cyclicFMLoss`,
-  `weaklySupervisedFMLoss`, `heatKernelFMLoss`.
-* `7sup_theorems.tex` (Appendix A, proof of Theorem `\ref{thm:main}`
+* `2backg.tex` (Section 3.1, Theorem 1):
+  `geodesicDistortionLoss`, `surfmnetLoss`, `softCorrespondenceDensity`,
+  `softGeodesicDistortionLoss`, `cyclicFMLoss`, `weaklySupervisedFMLoss`, `heatKernelFMLoss`.
+* `7sup_theorems.tex` (Appendix A, proof of Theorem 1
   via intrinsic loss invariance `L ∘ Tᵢ = L`):
   `geodesicDistortionLoss_comp_isometry`, `surfmnetLoss_comp_isometry`,
   `softGeodesicDistortionLoss_comp_isometry`, `cyclicFMLoss_comp_isometry`,
@@ -483,28 +488,99 @@ private lemma spectralMapKernel_conj {k : ℕ} {i j : Fin (m + 1)}
           dsimp only [Oⱼ, Oᵢ]
           rw [← eigfun_comp_isometry_eq_sum Bⱼ Tⱼ c y, ← eigfun_comp_isometry_eq_sum Bᵢ Tᵢ d x]
 
-/-- Spectral soft geodesic distance distortion loss weighted by the squared spectral kernel
-induced by the estimated functional maps `C_{ij}`. -/
+/-- Row-normalized soft correspondence probability density
+`P(x, y) = K(x, y)² / ∫_{Mⱼ} K(x, y')² dvol(y')` associated with the spectral map kernel
+`K = spectralMapKernel Bᵢ Bⱼ C` (as in FMNet / Unsupervised-FMNet), returning `0` when the
+normalization integral vanishes so division by zero is never evaluated. -/
+def softCorrespondenceDensity {k : ℕ} {i j : Fin (m + 1)}
+    (Bᵢ : SpectralEigenbasis (I i) (M i) k) (Bⱼ : SpectralEigenbasis (I j) (M j) k)
+    (C : Matrix (Fin k) (Fin k) ℝ) (x : M i) (y : M j) : ℝ :=
+  let Z :=
+    ∫ y' : M j, (spectralMapKernel Bᵢ Bⱼ C x y') ^ 2 ∂TauCeti.riemannianVolume (I j) (M j)
+  if 0 < Z then (spectralMapKernel Bᵢ Bⱼ C x y) ^ 2 / Z else 0
+
+/-- Definitional unfolding of `softCorrespondenceDensity`. -/
+theorem softCorrespondenceDensity_def {k : ℕ} {i j : Fin (m + 1)}
+    (Bᵢ : SpectralEigenbasis (I i) (M i) k) (Bⱼ : SpectralEigenbasis (I j) (M j) k)
+    (C : Matrix (Fin k) (Fin k) ℝ) (x : M i) (y : M j) :
+    softCorrespondenceDensity Bᵢ Bⱼ C x y =
+      let Z :=
+        ∫ y' : M j, (spectralMapKernel Bᵢ Bⱼ C x y') ^ 2 ∂TauCeti.riemannianVolume (I j) (M j)
+      if 0 < Z then (spectralMapKernel Bᵢ Bⱼ C x y) ^ 2 / Z else 0 := by
+  rfl
+
+/-- Nonnegativity of `softCorrespondenceDensity`. -/
+theorem softCorrespondenceDensity_nonneg {k : ℕ} {i j : Fin (m + 1)}
+    (Bᵢ : SpectralEigenbasis (I i) (M i) k) (Bⱼ : SpectralEigenbasis (I j) (M j) k)
+    (C : Matrix (Fin k) (Fin k) ℝ) (x : M i) (y : M j) :
+    0 ≤ softCorrespondenceDensity Bᵢ Bⱼ C x y := by
+  rw [softCorrespondenceDensity_def]
+  dsimp only
+  split_ifs with hZ
+  · exact div_nonneg (sq_nonneg _) hZ.le
+  · exact le_rfl
+
+/-- Unit row integral of `softCorrespondenceDensity`: whenever the squared spectral kernel
+integral at `x` is strictly positive, `y ↦ softCorrespondenceDensity Bᵢ Bⱼ C x y` is a
+probability density on `M j`. -/
+theorem integral_softCorrespondenceDensity_eq_one {k : ℕ} {i j : Fin (m + 1)}
+    (Bᵢ : SpectralEigenbasis (I i) (M i) k) (Bⱼ : SpectralEigenbasis (I j) (M j) k)
+    (C : Matrix (Fin k) (Fin k) ℝ) (x : M i)
+    (hZ : 0 < ∫ y' : M j, (spectralMapKernel Bᵢ Bⱼ C x y') ^ 2
+      ∂TauCeti.riemannianVolume (I j) (M j)) :
+    ∫ y : M j, softCorrespondenceDensity Bᵢ Bⱼ C x y ∂TauCeti.riemannianVolume (I j) (M j) = 1 := by
+  simp only [softCorrespondenceDensity, hZ, ↓reduceIte, integral_div, div_self hZ.ne']
+
+private lemma softCorrespondenceDensity_conj {k : ℕ} {i j : Fin (m + 1)}
+    (Bᵢ : SpectralEigenbasis (I i) (M i) k) (Bⱼ : SpectralEigenbasis (I j) (M j) k)
+    (Tᵢ : TauCeti.RiemannianIsometry (I i) (I i) (M i) (M i))
+    (Tⱼ : TauCeti.RiemannianIsometry (I j) (I j) (M j) (M j))
+    (C : Matrix (Fin k) (Fin k) ℝ) (x : M i) (y : M j) :
+    softCorrespondenceDensity Bᵢ Bⱼ
+        ((isometryEigenMatrix Bⱼ Tⱼ)ᵀ * C * isometryEigenMatrix Bᵢ Tᵢ) x y =
+      softCorrespondenceDensity Bᵢ Bⱼ C (Tᵢ x) (Tⱼ y) := by
+  have hmpⱼ := Tⱼ.measurePreserving_riemannianVolume
+  have hembⱼ := Tⱼ.toDiffeomorph.toHomeomorph.measurableEmbedding
+  have hZ :
+      ∫ y' : M j,
+        (spectralMapKernel Bᵢ Bⱼ
+          ((isometryEigenMatrix Bⱼ Tⱼ)ᵀ * C * isometryEigenMatrix Bᵢ Tᵢ) x y') ^ 2
+        ∂TauCeti.riemannianVolume (I j) (M j) =
+      ∫ y' : M j, (spectralMapKernel Bᵢ Bⱼ C (Tᵢ x) y') ^ 2
+        ∂TauCeti.riemannianVolume (I j) (M j) := by
+    simp_rw [spectralMapKernel_conj]
+    exact hmpⱼ.integral_comp hembⱼ (fun y' ↦ (spectralMapKernel Bᵢ Bⱼ C (Tᵢ x) y') ^ 2)
+  rw [softCorrespondenceDensity_def, softCorrespondenceDensity_def]
+  dsimp only
+  rw [hZ, spectralMapKernel_conj]
+
+/-- Spectral soft geodesic distance distortion loss (Unsupervised-FMNet, Halimi et al. 2019),
+comparing geodesic distances on `M i` against expected geodesic distances on `M j` under the
+row-normalized soft correspondence distributions `P = softCorrespondenceDensity` induced by the
+estimated functional maps `C_{ij}`:
+`∑_{i,j} ∫_{Mᵢ} ∫_{Mᵢ} ((∫_{Mⱼ} ∫_{Mⱼ} P(x₁, y₁) P(x₂, y₂) d_{Mⱼ}(y₁, y₂)) - d_{Mᵢ}(x₁, x₂))²`. -/
 def softGeodesicDistortionLoss {k d : ℕ} (B : ∀ i, SpectralEigenbasis (I i) (M i) k)
     (F : ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯) : ℝ :=
-  ∑ i : Fin (m + 1), ∑ j : Fin (m + 1), ∫ x₁ : M i, ∫ x₂ : M i, ∫ y₁ : M j, ∫ y₂ : M j,
-    (spectralMapKernel (B i) (B j) (fmapBetween (B i) (B j) (F i) (F j)) x₁ y₁) ^ 2 *
-    (spectralMapKernel (B i) (B j) (fmapBetween (B i) (B j) (F i) (F j)) x₂ y₂) ^ 2 *
-    (ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂) -
+  ∑ i : Fin (m + 1), ∑ j : Fin (m + 1), ∫ x₁ : M i, ∫ x₂ : M i,
+    ((∫ y₁ : M j, ∫ y₂ : M j,
+        softCorrespondenceDensity (B i) (B j) (fmapBetween (B i) (B j) (F i) (F j)) x₁ y₁ *
+        softCorrespondenceDensity (B i) (B j) (fmapBetween (B i) (B j) (F i) (F j)) x₂ y₂ *
+        ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂)
+        ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j)) -
       ENNReal.toReal (_root_.Manifold.riemannianEDist (I i) x₁ x₂)) ^ 2
-    ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j)
     ∂TauCeti.riemannianVolume (I i) (M i) ∂TauCeti.riemannianVolume (I i) (M i)
 
 /-- Definitional unfolding of `softGeodesicDistortionLoss`. -/
 theorem softGeodesicDistortionLoss_def {k d : ℕ} (B : ∀ i, SpectralEigenbasis (I i) (M i) k)
     (F : ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯) :
     softGeodesicDistortionLoss B F =
-      ∑ i : Fin (m + 1), ∑ j : Fin (m + 1), ∫ x₁ : M i, ∫ x₂ : M i, ∫ y₁ : M j, ∫ y₂ : M j,
-        (spectralMapKernel (B i) (B j) (fmapBetween (B i) (B j) (F i) (F j)) x₁ y₁) ^ 2 *
-        (spectralMapKernel (B i) (B j) (fmapBetween (B i) (B j) (F i) (F j)) x₂ y₂) ^ 2 *
-        (ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂) -
+      ∑ i : Fin (m + 1), ∑ j : Fin (m + 1), ∫ x₁ : M i, ∫ x₂ : M i,
+        ((∫ y₁ : M j, ∫ y₂ : M j,
+            softCorrespondenceDensity (B i) (B j) (fmapBetween (B i) (B j) (F i) (F j)) x₁ y₁ *
+            softCorrespondenceDensity (B i) (B j) (fmapBetween (B i) (B j) (F i) (F j)) x₂ y₂ *
+            ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂)
+            ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j)) -
           ENNReal.toReal (_root_.Manifold.riemannianEDist (I i) x₁ x₂)) ^ 2
-        ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j)
         ∂TauCeti.riemannianVolume (I i) (M i) ∂TauCeti.riemannianVolume (I i) (M i) := by
   rfl
 
@@ -513,8 +589,7 @@ theorem softGeodesicDistortionLoss_nonneg {k d : ℕ} (B : ∀ i, SpectralEigenb
     (F : ∀ i, Fin d → C^∞⟮I i, M i; ℝ⟯) : 0 ≤ softGeodesicDistortionLoss B F := by
   rw [softGeodesicDistortionLoss_def]
   exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
-    integral_nonneg fun _ ↦ integral_nonneg fun _ ↦ integral_nonneg fun _ ↦
-      integral_nonneg fun _ ↦ mul_nonneg (mul_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)
+    integral_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Exact invariance of `softGeodesicDistortionLoss` under Riemannian self-isometries. -/
 theorem softGeodesicDistortionLoss_comp_isometry {k d : ℕ}
@@ -530,32 +605,58 @@ theorem softGeodesicDistortionLoss_comp_isometry {k d : ℕ}
   have hmpⱼ := (T j).measurePreserving_riemannianVolume
   have hembⱼ := (T j).toDiffeomorph.toHomeomorph.measurableEmbedding
   let C := fmapBetween (B i) (B j) (F i) (F j)
-  let G : M i → M i → M j → M j → ℝ := fun x₁ x₂ y₁ y₂ ↦
-    (spectralMapKernel (B i) (B j) C x₁ y₁) ^ 2 *
-    (spectralMapKernel (B i) (B j) C x₂ y₂) ^ 2 *
-    (ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂) -
+  let K : M i → M i → M j → M j → ℝ := fun x₁ x₂ y₁ y₂ ↦
+    softCorrespondenceDensity (B i) (B j) C x₁ y₁ *
+    softCorrespondenceDensity (B i) (B j) C x₂ y₂ *
+    ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂)
+  let G : M i → M i → ℝ := fun x₁ x₂ ↦
+    ((∫ y₁ : M j, ∫ y₂ : M j, K x₁ x₂ y₁ y₂
+        ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j)) -
       ENNReal.toReal (_root_.Manifold.riemannianEDist (I i) x₁ x₂)) ^ 2
-  have hpt : ∀ x₁ x₂ y₁ y₂,
-      (spectralMapKernel (B i) (B j)
+  have hinner : ∀ x₁ x₂ : M i,
+      (∫ y₁ : M j, ∫ y₂ : M j,
+          softCorrespondenceDensity (B i) (B j)
+            (fmapBetween (B i) (B j) (fun r ↦ (F i r).comp (T i).toContMDiffMap)
+              (fun r ↦ (F j r).comp (T j).toContMDiffMap)) x₁ y₁ *
+          softCorrespondenceDensity (B i) (B j)
+            (fmapBetween (B i) (B j) (fun r ↦ (F i r).comp (T i).toContMDiffMap)
+              (fun r ↦ (F j r).comp (T j).toContMDiffMap)) x₂ y₂ *
+          ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂)
+          ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j)) =
+      ∫ y₁ : M j, ∫ y₂ : M j, K (T i x₁) (T i x₂) y₁ y₂
+        ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j) := by
+    intro x₁ x₂
+    have hpt : ∀ y₁ y₂ : M j,
+        softCorrespondenceDensity (B i) (B j)
           (fmapBetween (B i) (B j) (fun r ↦ (F i r).comp (T i).toContMDiffMap)
-            (fun r ↦ (F j r).comp (T j).toContMDiffMap)) x₁ y₁) ^ 2 *
-        (spectralMapKernel (B i) (B j)
+            (fun r ↦ (F j r).comp (T j).toContMDiffMap)) x₁ y₁ *
+        softCorrespondenceDensity (B i) (B j)
           (fmapBetween (B i) (B j) (fun r ↦ (F i r).comp (T i).toContMDiffMap)
-            (fun r ↦ (F j r).comp (T j).toContMDiffMap)) x₂ y₂) ^ 2 *
-        (ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂) -
-          ENNReal.toReal (_root_.Manifold.riemannianEDist (I i) x₁ x₂)) ^ 2 =
-      G (T i x₁) (T i x₂) (T j y₁) (T j y₂) := fun x₁ x₂ y₁ y₂ ↦ by
-    simp only [G, C, fmapBetween_comp_isometry, spectralMapKernel_conj,
-      (T j).riemannianEDist_eq, (T i).riemannianEDist_eq]
-  simp_rw [hpt, fun x₁ x₂ y₁ ↦ hmpⱼ.integral_comp hembⱼ (G (T i x₁) (T i x₂) (T j y₁)),
-    fun x₁ x₂ ↦ hmpⱼ.integral_comp hembⱼ
-      (fun y₁ ↦ ∫ y₂ : M j, G (T i x₁) (T i x₂) y₁ y₂ ∂TauCeti.riemannianVolume (I j) (M j)),
-    fun x₁ ↦ hmpᵢ.integral_comp hembᵢ (fun x₂ ↦ ∫ y₁ : M j, ∫ y₂ : M j,
-      G (T i x₁) x₂ y₁ y₂ ∂TauCeti.riemannianVolume (I j) (M j)
-      ∂TauCeti.riemannianVolume (I j) (M j))]
-  exact hmpᵢ.integral_comp hembᵢ (fun x₁ ↦ ∫ x₂ : M i, ∫ y₁ : M j, ∫ y₂ : M j,
-    G x₁ x₂ y₁ y₂ ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j)
-    ∂TauCeti.riemannianVolume (I i) (M i))
+            (fun r ↦ (F j r).comp (T j).toContMDiffMap)) x₂ y₂ *
+        ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂) =
+        K (T i x₁) (T i x₂) (T j y₁) (T j y₂) := fun y₁ y₂ ↦ by
+      simp only [K, C, fmapBetween_comp_isometry, softCorrespondenceDensity_conj,
+        (T j).riemannianEDist_eq]
+    simp_rw [hpt, fun y₁ ↦ hmpⱼ.integral_comp hembⱼ (K (T i x₁) (T i x₂) (T j y₁))]
+    exact hmpⱼ.integral_comp hembⱼ
+      (fun y₁ ↦ ∫ y₂ : M j, K (T i x₁) (T i x₂) y₁ y₂ ∂TauCeti.riemannianVolume (I j) (M j))
+  have houter : ∀ x₁ x₂ : M i,
+      ((∫ y₁ : M j, ∫ y₂ : M j,
+          softCorrespondenceDensity (B i) (B j)
+            (fmapBetween (B i) (B j) (fun r ↦ (F i r).comp (T i).toContMDiffMap)
+              (fun r ↦ (F j r).comp (T j).toContMDiffMap)) x₁ y₁ *
+          softCorrespondenceDensity (B i) (B j)
+            (fmapBetween (B i) (B j) (fun r ↦ (F i r).comp (T i).toContMDiffMap)
+              (fun r ↦ (F j r).comp (T j).toContMDiffMap)) x₂ y₂ *
+          ENNReal.toReal (_root_.Manifold.riemannianEDist (I j) y₁ y₂)
+          ∂TauCeti.riemannianVolume (I j) (M j) ∂TauCeti.riemannianVolume (I j) (M j)) -
+        ENNReal.toReal (_root_.Manifold.riemannianEDist (I i) x₁ x₂)) ^ 2 =
+      G (T i x₁) (T i x₂) := fun x₁ x₂ ↦ by
+    rw [hinner x₁ x₂]
+    simp only [G, (T i).riemannianEDist_eq]
+  simp_rw [houter, fun x₁ ↦ hmpᵢ.integral_comp hembᵢ (G (T i x₁))]
+  exact hmpᵢ.integral_comp hembᵢ
+    (fun x₁ ↦ ∫ x₂ : M i, G x₁ x₂ ∂TauCeti.riemannianVolume (I i) (M i))
 
 /-- Cyclic consistency unsupervised spectral loss combining triple cycle consistency
 `‖C_{li} C_{jl} C_{ij} - I‖_F^2` with pairwise orthogonality and Laplacian commutativity. -/

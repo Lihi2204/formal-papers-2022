@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Sadeghi, Sebastian Banert, Pontus
    Giselsson, "Incorporating History and Deviations in Forward--Backward Splitting",
-   arXiv:2208.05498 (v1), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
+   arXiv:2208.05498 (v2), https://arxiv.org/abs/2208.05498. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 Formalization under standard Lean axioms of the planar skew-symmetric minimax benchmark, an
 anisotropic multivalued constrained joint non-vacuity witness, and concrete counterexamples to
 the unweighted parallel-safeguarding claims in Sadeghi--Banert--Giselsson (*Incorporating
-History and Deviations in Forward--Backward Splitting*, `arXiv:2208.05498v1`).
+History and Deviations in Forward--Backward Splitting*, `arXiv:2208.05498v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Anchored to `ms_revision1.tex`:
 
 ## Formalization Notes
 
-In `ms_revision1.tex` (`arXiv:2208.05498v1`), the proof of `\label{prop:convergence-sc}` writes
+In `ms_revision1.tex` (`arXiv:2208.05498v2`), the proof of `\label{prop:convergence-sc}` writes
 `\lambda_{n+1} + \mu_{n+1} = \lambda_n^2 / \lambda_0` in place of `\lambda_{n+1}^2 / \lambda_0`,
 omitting the factor `(f(n + 1) / f(n))^2` from the safeguarding bound:
 `erratum_prop_convergence_sc_i_counterexample` refutes part (i) at `n = 2` even with

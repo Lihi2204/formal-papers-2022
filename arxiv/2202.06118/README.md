@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2202.06118` — *Knots, Braids, and Knot Invariants*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Matthew Stevens, *Knots, Braids, and Knot Invariants* ([arXiv:2202.06118](https://arxiv.org/abs/2202.06118))
 - **Source**: `confusion.tex` (`arXiv:2202.06118v1`, Fall 2021)
 - **Modules**: `Papers/arxiv_2202_06118/*.lean` (namespace `Papers.arxiv_2202_06118`)
@@ -101,13 +103,13 @@ Each statement discrepancy documented below is backed by a compiling Lean 4 coun
 | Module | Lines |
 |:--- | ---: |
 | `Papers/arxiv_2202_06118/LinksAndJones.lean` | 583 |
-| `Papers/arxiv_2202_06118/JonesPolynomial.lean` | 380 |
-| `Papers/arxiv_2202_06118/BraidGroups.lean` | 316 |
+| `Papers/arxiv_2202_06118/JonesPolynomial.lean` | 375 |
+| `Papers/arxiv_2202_06118/BraidGroups.lean` | 312 |
 | `Papers/arxiv_2202_06118/BraidsAndHecke.lean` | 648 |
 | `Papers/arxiv_2202_06118/PolygonalHomfly.lean` | 148 |
-| `Papers/arxiv_2202_06118/LoopedCoxeter.lean` | 1,463 |
+| `Papers/arxiv_2202_06118/LoopedCoxeter.lean` | 1,460 |
 | `Papers/arxiv_2202_06118/UniversalTrace.lean` | 445 |
-| **Total (`Papers/arxiv_2202_06118/*.lean`)** | **3,983** |
+| **Total (`Papers/arxiv_2202_06118/*.lean`)** | **3,971** |
 
 ## Axioms
 

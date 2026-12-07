@@ -26,7 +26,7 @@ import TauCeti.Analysis.Complex.Sqrt
 
 Formalization of Section 6.1–6.2 (`SubS:generalized_Poisson_kernel_on_general_trees` and
 `Asymptotics of the nearest-neighbor generalized hitting probabilities`) of Casadio Tarabusi and
-Picardello (arXiv:2208.00910v1):
+Picardello (arXiv:2208.00910v2):
 1. `gammaSqParam` ($\Gamma$), `discPoly` ($\mathcal{W}$) with three algebraic identities and
    quartic factorization via `bandInner` ($a$) and `bandOuter` ($b$), plus sign intervals.
 2. Cut square root `cutRoot` ($\mathcal{R}$): $\mathcal{R}(\gamma)^2 = \mathcal{W}(\gamma)$,

@@ -97,7 +97,7 @@ Conformal Parameterization* (`arXiv:2210.09125v1`):
   - Section 4.2,  and  (lines 667–677):
     `IsConvexWeights`, `convWeightObj`, `exists_minimizer_convWeightObj`, `convexUpdate`,
     `convexUpdate_mem_convexHull`, `norm_convexUpdate_le_one`, `triangleAlgArea_convexUpdate_pos`.
-  - Section 4.3, `\label{update F_{ijk}}` (lines 688–716): `interiorUnfoldMat`,
+  - Section 4.3, eq. (4.4) (lines 688–716): `interiorUnfoldMat`,
     `det_interiorUnfoldMat`, `isStrictlyRowDiagDominant_interiorUnfoldMat`,
     `inv_interiorUnfoldMat_nonneg`, `interiorUnfold_row_sum_weights`, `interiorUnfoldUpdate`,
     `interiorUnfold_mem_closedUnitDisk`, `interiorUnfold_exact_recovery`,
@@ -120,7 +120,7 @@ Conformal Parameterization* (`arXiv:2210.09125v1`):
   `boundaryFoldCase3_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_09125
 
@@ -146,7 +146,7 @@ theorem triangleAlgArea_def (p q r : EuclideanSpace ℝ (Fin 2)) :
         | 0, 0 => q 0 - p 0
         | 0, 1 => r 0 - q 0
         | 1, 0 => q 1 - p 1
-        | 1, 1 => r 1 - q 1).det := rfl
+        | 1, 1 => r 1 - q 1).det := by rfl
 
 /-- Coordinate expansion $(q_0 - p_0)(r_1 - p_1) - (r_0 - p_0)(q_1 - p_1)$ of `triangleAlgArea`. -/
 theorem triangleAlgArea_eq (p q r : EuclideanSpace ℝ (Fin 2)) :
@@ -217,7 +217,7 @@ def boundarySectorSign (fj fk : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 
 /-- Definitional expansion of `boundarySectorSign`. -/
 theorem boundarySectorSign_def (fj fk : EuclideanSpace ℝ (Fin 2)) :
-    boundarySectorSign fj fk = fk 1 * fj 0 - fk 0 * fj 1 := rfl
+    boundarySectorSign fj fk = fk 1 * fj 0 - fk 0 * fj 1 := by rfl
 
 /-- `boundarySectorSign` vanishes on identical vectors. -/
 @[simp, grind =]
@@ -255,7 +255,7 @@ noncomputable def chordOutwardVal (fi fj fk : EuclideanSpace ℝ (Fin 2)) : ℝ 
 
 /-- Definitional expansion of `chordOutwardVal`. -/
 theorem chordOutwardVal_def (fi fj fk : EuclideanSpace ℝ (Fin 2)) :
-    chordOutwardVal fi fj fk = inner ℝ (fi - fj) (fj + fk) := rfl
+    chordOutwardVal fi fj fk = inner ℝ (fi - fj) (fj + fk) := by rfl
 
 /-- `chordOutwardVal` vanishes at the first chord endpoint `fj`. -/
 @[simp, grind =]
@@ -470,7 +470,7 @@ noncomputable def convWeightObj (v : EuclideanSpace ℝ (Fin 3))
 /-- Definitional expansion of `convWeightObj`. -/
 theorem convWeightObj_def (v : EuclideanSpace ℝ (Fin 3))
     (nbr : ι → EuclideanSpace ℝ (Fin 3)) (w : ι → ℝ) :
-    convWeightObj v nbr w = ‖v - ∑ l, w l • nbr l‖ := rfl
+    convWeightObj v nbr w = ‖v - ∑ l, w l • nbr l‖ := by rfl
 
 /-- `convWeightObj` is always nonnegative. -/
 theorem convWeightObj_nonneg (v : EuclideanSpace ℝ (Fin 3))
@@ -502,7 +502,7 @@ def convexUpdate (w : ι → ℝ) (fNbr : ι → EuclideanSpace ℝ (Fin 2)) : E
 
 /-- Definitional expansion of `convexUpdate`. -/
 theorem convexUpdate_def (w : ι → ℝ) (fNbr : ι → EuclideanSpace ℝ (Fin 2)) :
-    convexUpdate w fNbr = ∑ l, w l • fNbr l := rfl
+    convexUpdate w fNbr = ∑ l, w l • fNbr l := by rfl
 
 /-- For `IsConvexWeights w`, `convexUpdate w fNbr` lies in `convexHull ℝ (Set.range fNbr)`. -/
 theorem convexUpdate_mem_convexHull {w : ι → ℝ} (hw : IsConvexWeights w)
@@ -603,52 +603,52 @@ theorem interiorUnfoldMat_def (wij wik wji wjk wki wkj : ℝ) :
       Matrix.of fun a b : Fin 3 ↦ match a, b with
         | 0, 0 => 1    | 0, 1 => -wij | 0, 2 => -wik
         | 1, 0 => -wji | 1, 1 => 1    | 1, 2 => -wjk
-        | 2, 0 => -wki | 2, 1 => -wkj | 2, 2 => 1 := rfl
+        | 2, 0 => -wki | 2, 1 => -wkj | 2, 2 => 1 := by rfl
 
 /-- Entry `(0, 0)` of `interiorUnfoldMat` equals `1`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_zero_zero (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 0 0 = 1 := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 0 0 = 1 := by rfl
 
 /-- Entry `(0, 1)` of `interiorUnfoldMat` equals `-wij`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_zero_one (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 0 1 = -wij := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 0 1 = -wij := by rfl
 
 /-- Entry `(0, 2)` of `interiorUnfoldMat` equals `-wik`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_zero_two (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 0 2 = -wik := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 0 2 = -wik := by rfl
 
 /-- Entry `(1, 0)` of `interiorUnfoldMat` equals `-wji`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_one_zero (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 1 0 = -wji := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 1 0 = -wji := by rfl
 
 /-- Entry `(1, 1)` of `interiorUnfoldMat` equals `1`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_one_one (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 1 1 = 1 := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 1 1 = 1 := by rfl
 
 /-- Entry `(1, 2)` of `interiorUnfoldMat` equals `-wjk`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_one_two (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 1 2 = -wjk := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 1 2 = -wjk := by rfl
 
 /-- Entry `(2, 0)` of `interiorUnfoldMat` equals `-wki`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_two_zero (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 2 0 = -wki := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 2 0 = -wki := by rfl
 
 /-- Entry `(2, 1)` of `interiorUnfoldMat` equals `-wkj`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_two_one (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 2 1 = -wkj := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 2 1 = -wkj := by rfl
 
 /-- Entry `(2, 2)` of `interiorUnfoldMat` equals `1`. -/
 @[simp, grind =]
 theorem interiorUnfoldMat_two_two (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldMat wij wik wji wjk wki wkj 2 2 = 1 := rfl
+    interiorUnfoldMat wij wik wji wjk wki wkj 2 2 = 1 := by rfl
 
 /-- Closed-form determinant of `interiorUnfoldMat`:
 `1 - wij * wji - wik * wki - wjk * wkj - wij * wjk * wki - wik * wji * wkj`. -/
@@ -740,22 +740,22 @@ def interiorUnfoldExtWeight (wij wik wji wjk wki wkj : ℝ) : Fin 3 → ℝ :=
 /-- Definitional expansion of `interiorUnfoldExtWeight`. -/
 theorem interiorUnfoldExtWeight_def (wij wik wji wjk wki wkj : ℝ) :
     interiorUnfoldExtWeight wij wik wji wjk wki wkj =
-      ![1 - wij - wik, 1 - wji - wjk, 1 - wki - wkj] := rfl
+      ![1 - wij - wik, 1 - wji - wjk, 1 - wki - wkj] := by rfl
 
 /-- Zeroth entry `1 - wij - wik` of `interiorUnfoldExtWeight`. -/
 @[simp, grind =]
 theorem interiorUnfoldExtWeight_zero (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldExtWeight wij wik wji wjk wki wkj 0 = 1 - wij - wik := rfl
+    interiorUnfoldExtWeight wij wik wji wjk wki wkj 0 = 1 - wij - wik := by rfl
 
 /-- First entry `1 - wji - wjk` of `interiorUnfoldExtWeight`. -/
 @[simp, grind =]
 theorem interiorUnfoldExtWeight_one (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldExtWeight wij wik wji wjk wki wkj 1 = 1 - wji - wjk := rfl
+    interiorUnfoldExtWeight wij wik wji wjk wki wkj 1 = 1 - wji - wjk := by rfl
 
 /-- Second entry `1 - wki - wkj` of `interiorUnfoldExtWeight`. -/
 @[simp, grind =]
 theorem interiorUnfoldExtWeight_two (wij wik wji wjk wki wkj : ℝ) :
-    interiorUnfoldExtWeight wij wik wji wjk wki wkj 2 = 1 - wki - wkj := rfl
+    interiorUnfoldExtWeight wij wik wji wjk wki wkj 2 = 1 - wki - wkj := by rfl
 
 /-- Multiplying `interiorUnfoldMat` by the all-ones vector produces the external weight-sum vector
 `interiorUnfoldExtWeight`. -/
@@ -798,7 +798,7 @@ theorem interiorUnfoldUpdate_def (wij wik wji wjk wki wkj : ℝ)
     (b : Fin 3 → EuclideanSpace ℝ (Fin 2)) (a : Fin 3) :
     interiorUnfoldUpdate wij wik wji wjk wki wkj b a =
       ∑ c : Fin 3, ((interiorUnfoldMat wij wik wji wjk wki wkj)⁻¹ a c *
-        interiorUnfoldExtWeight wij wik wji wjk wki wkj c) • b c := rfl
+        interiorUnfoldExtWeight wij wik wji wjk wki wkj c) • b c := by rfl
 
 /-- Each row `c ↦ M⁻¹ a c * s c` of the interior unfolding operator forms convex weights summing to
 `1`. -/
@@ -954,7 +954,7 @@ noncomputable def relativeAngleError (θv θf : ℝ) : ℝ :=
 
 /-- Definitional expansion of `relativeAngleError`. -/
 theorem relativeAngleError_def (θv θf : ℝ) :
-    relativeAngleError θv θf = |θv - θf| / θv := rfl
+    relativeAngleError θv θf = |θv - θf| / θv := by rfl
 
 /-- `relativeAngleError` vanishes when `θv = θf`. -/
 @[simp, grind =]
@@ -981,7 +981,7 @@ noncomputable def meanRelativeAngleError {ι : Type*} [Fintype ι] (θv θf : ι
 /-- Definitional expansion of `meanRelativeAngleError`. -/
 theorem meanRelativeAngleError_def {ι : Type*} [Fintype ι] (θv θf : ι → ℝ) :
     meanRelativeAngleError θv θf =
-      (∑ l, relativeAngleError (θv l) (θf l)) / (Fintype.card ι : ℝ) := rfl
+      (∑ l, relativeAngleError (θv l) (θf l)) / (Fintype.card ι : ℝ) := by rfl
 
 /-- When all original corner angles are positive (`∀ l, 0 < θv l`), `meanRelativeAngleError θv θf`
 is nonnegative. -/
@@ -1047,7 +1047,7 @@ noncomputable def origNearestNeighborDist {V : Type*}
 /-- Definitional expansion of `origNearestNeighborDist`. -/
 theorem origNearestNeighborDist_def {V : Type*}
     (v : V → EuclideanSpace ℝ (Fin 3)) (i i' : V) :
-    origNearestNeighborDist v i i' = ‖v i - v i'‖ := rfl
+    origNearestNeighborDist v i i' = ‖v i - v i'‖ := by rfl
 
 /-- `origNearestNeighborDist` is nonnegative. -/
 theorem origNearestNeighborDist_nonneg {V : Type*}

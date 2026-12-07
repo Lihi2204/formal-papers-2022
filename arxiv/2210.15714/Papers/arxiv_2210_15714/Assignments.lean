@@ -95,11 +95,11 @@ def IsAgreeingAssignment (K : PureComplex V d) (k : ℕ) (F : Assignment V) : Pr
 
 /-- Unfolding characterization of `AgreesWithGlobal`. -/
 theorem agreesWithGlobal_iff (K : PureComplex V d) (k : ℕ) (F : Assignment V) (g : V → ZMod 2) :
-    AgreesWithGlobal K k F g ↔ ∀ σ ∈ K.facesOfDim k, ∀ v ∈ σ, F σ v = g v := Iff.rfl
+    AgreesWithGlobal K k F g ↔ ∀ σ ∈ K.facesOfDim k, ∀ v ∈ σ, F σ v = g v := by rfl
 
 /-- Unfolding characterization of `IsAgreeingAssignment`. -/
 theorem isAgreeingAssignment_iff (K : PureComplex V d) (k : ℕ) (F : Assignment V) :
-    IsAgreeingAssignment K k F ↔ ∃ g : V → ZMod 2, AgreesWithGlobal K k F g := Iff.rfl
+    IsAgreeingAssignment K k F ↔ ∃ g : V → ZMod 2, AgreesWithGlobal K k F g := by rfl
 
 /-- The canonical agreeing `k`-assignment induced by a global function `g : V → ZMod 2`. -/
 def globalAssignment (g : V → ZMod 2) : Assignment V := fun _ v => g v
@@ -124,7 +124,7 @@ theorem assignmentDist_eq (K : PureComplex V d) (k : ℕ) (F G : Assignment V)
     assignmentDist K k F G =
       K.faceNorm ((K.facesOfDim k).filter (fun σ => ∃ v ∈ σ, F σ v ≠ G σ v)) := by
   unfold assignmentDist
-  congr 1
+  refine congrArg K.faceNorm ?_
   ext σ
   simp
 
@@ -136,13 +136,13 @@ theorem assignmentDist_nonneg (K : PureComplex V d) (k : ℕ) (F G : Assignment 
 theorem assignmentDist_self (K : PureComplex V d) (k : ℕ) (F : Assignment V) :
     assignmentDist K k F F = 0 := by
   classical
-  simp [assignmentDist]
+  simp [assignmentDist, K.faceNorm_empty]
 
 theorem assignmentDist_comm (K : PureComplex V d) (k : ℕ) (F G : Assignment V) :
     assignmentDist K k F G = assignmentDist K k G F := by
   classical
   unfold assignmentDist
-  congr 1
+  refine congrArg K.faceNorm ?_
   ext σ
   simp only [mem_filter, ne_comm]
 
@@ -151,7 +151,7 @@ theorem assignmentDist_eq_of_agreesOn (K : PureComplex V d) (k : ℕ) {F G G' : 
     assignmentDist K k F G = assignmentDist K k F G' := by
   classical
   unfold assignmentDist
-  congr 1
+  refine congrArg K.faceNorm ?_
   ext σ
   simp only [mem_filter]
   refine and_congr_right fun hσ => exists_congr fun v => and_congr_right fun hv => ?_
@@ -227,7 +227,7 @@ theorem listAssignmentDist_eq (K : PureComplex V d) (k l : ℕ) (F G : ListAssig
           (((Finset.univ.filter (fun i : Fin l => ∃ v ∈ σ, F σ i v ≠ G σ i v)).card : ℝ) /
             (l : ℝ)) := by
   unfold listAssignmentDist
-  refine Finset.sum_congr rfl fun σ _ => ?_
+  refine Finset.sum_congr (s₁ := K.facesOfDim k) rfl fun σ _ => ?_
   congr 4
   ext i
   simp
@@ -243,7 +243,8 @@ theorem listAssignmentDist_nonneg (K : PureComplex V d) (k l : ℕ) (F G : ListA
 theorem listAssignmentDist_self (K : PureComplex V d) (k l : ℕ) (F : ListAssignment V l) :
     listAssignmentDist K k l F F = 0 := by
   classical
-  simp [listAssignmentDist]
+  rw [listAssignmentDist_eq (K := K)]
+  simp
 
 /-- An `l`-assignment `F` is agreeing if there exist `l` global functions `g₁, ..., g_l` and a
 permutation `π_σ ∈ S_l` for each `k`-face `σ` such that `F σ (π σ i)` agrees with `g i` on `σ`
@@ -256,7 +257,7 @@ def IsAgreeingListAssignment (K : PureComplex V d) (k l : ℕ) (F : ListAssignme
 theorem isAgreeingListAssignment_iff (K : PureComplex V d) (k l : ℕ) (F : ListAssignment V l) :
     IsAgreeingListAssignment K k l F ↔
       ∃ (g : Fin l → V → ZMod 2) (π : Finset V → Equiv.Perm (Fin l)),
-        ∀ σ ∈ K.facesOfDim k, ∀ i : Fin l, ∀ v ∈ σ, F σ (π σ i) v = g i v := Iff.rfl
+        ∀ σ ∈ K.facesOfDim k, ∀ i : Fin l, ∀ v ∈ σ, F σ (π σ i) v = g i v := by rfl
 
 /-- Distance from an `l`-assignment `F` to the set of agreeing `l`-assignments. -/
 noncomputable def listAssignmentDistToAgreeing (K : PureComplex V d) (k l : ℕ)
@@ -328,7 +329,7 @@ def IsTwoLocallyDiffering (K : PureComplex V d) (k l : ℕ) (F : ListAssignment 
 theorem isTwoLocallyDiffering_iff (K : PureComplex V d) (k l : ℕ) (F : ListAssignment V l) :
     IsTwoLocallyDiffering K k l F ↔
       ∀ σ ∈ K.facesOfDim k, ∀ i j : Fin l, i ≠ j →
-        ∃ x ∈ σ, ∃ y ∈ σ, x ≠ y ∧ F σ i x ≠ F σ j x ∧ F σ i y ≠ F σ j y := Iff.rfl
+        ∃ x ∈ σ, ∃ y ∈ σ, x ≠ y ∧ F σ i x ≠ F σ j x ∧ F σ i y ≠ F σ j y := by rfl
 
 /-- Helper identity expressing `listAssignmentDist` as the average of permuted slice distances. -/
 theorem listAssignmentDist_eq_avg_slice (K : PureComplex V d) (k l : ℕ)
@@ -431,7 +432,7 @@ theorem oneUpDisagreementProb_eq [DecidableEq V] (K : PureComplex V d) (k : ℕ)
               ∃ σ₁ ∈ p, ∃ σ₂ ∈ p, ∃ v ∈ σ₁ ∩ σ₂, F σ₁ v ≠ F σ₂ v)).card : ℝ) /
             (((k + 2).choose 2 : ℝ)) := by
   unfold oneUpDisagreementProb
-  refine Finset.sum_congr rfl fun η _ => ?_
+  refine Finset.sum_congr (s₁ := K.facesOfDim (k + 1)) rfl fun η _ => ?_
   congr 1
   congr 1
   congr 1
@@ -451,7 +452,7 @@ theorem isOneUpAgreementExpander_iff [DecidableEq V] (K : PureComplex V d) (α :
     IsOneUpAgreementExpander K α ↔
       0 < α ∧ ∀ k : ℕ, 1 ≤ k → k + 1 ≤ d → ∀ F : Assignment V,
         (α / (k : ℝ)) * assignmentDistToAgreeing K k F ≤ oneUpDisagreementProb K k F :=
-  Iff.rfl
+  by rfl
 
 /-- A weighted test graph `G = (V, E, w_T)` of a general symmetric agreement test on `k`-faces
 of `K` (Definition in Section 5, `main.tex:1514-1523`). -/
@@ -485,7 +486,7 @@ theorem TestGraph.disagreementProb_eq [DecidableEq V] {K : PureComplex V d} {k :
       ∑ e ∈ T.edges.filter (fun e => ∃ σ₁ ∈ e, ∃ σ₂ ∈ e, ∃ v ∈ σ₁ ∩ σ₂, F σ₁ v ≠ F σ₂ v),
         T.pairWeight e := by
   unfold TestGraph.disagreementProb
-  congr 1
+  refine congrArg (fun s => ∑ e ∈ s, T.pairWeight e) ?_
   ext e
   simp
 
@@ -500,7 +501,7 @@ theorem TestGraph.isAgreementTest_iff [DecidableEq V] {K : PureComplex V d} {k :
     (T : TestGraph K k) (β : ℝ) :
     T.IsAgreementTest β ↔
       0 < β ∧ ∀ F : Assignment V, β * assignmentDistToAgreeing K k F ≤ T.disagreementProb F :=
-  Iff.rfl
+  by rfl
 
 /-- Counterexample witnessing that the literal `=` in Definition `Agreement expansion in the i-th
 dimension` (`main.tex:850`) cannot hold for any positive `α`: for a single triangle `Δ₂` (`d = 2`)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Papers.arxiv_2201_00265.Variational
 # Section 2 (Part I): Travelling Waves, Leftons, and Reduced Lagrangians
 
 This module formalizes Sections 2.1–2.4 (lines 417–508) of Lucy E. Barnes and Andrew N. W. Hone,
-*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v1`), covering the
+*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v5`), covering the
 travelling-wave ansatz, conservation integral, second-order ODE and first-order quadratures
 (including $b = 1$), non-existence of decaying waves for $b > 0$, stationary leftons, and the
 reduced variational Lagrangians and Legendre Hamiltonian.
@@ -74,7 +74,7 @@ reduced variational Lagrangians and Legendre Hamiltonian.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.00265v1`, Section 2, lines 417–508):
+* `main.tex` (`arXiv:2201.00265v5`, Section 2, lines 417–508):
   -  (eq. 2.1): `travellingWaveField`, `travellingWaveMomentum_eq`,
     `travellingWave_conservation_deriv`, `IsTravellingWaveConservationIntegral`,
     `travellingWave_d_eq_zero_dichotomy`, `travellingWave_U_eq_sub_div`.

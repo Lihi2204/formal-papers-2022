@@ -19,11 +19,11 @@ import TauCeti.MeasureTheory.Measure.AbsolutelyContinuous
 import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 
 /-!
-# Formal Counterexamples to Compiled-Source Discrepancies (`arXiv:2202.03956v1`)
+# Formal Counterexamples to Compiled-Source Discrepancies (`arXiv:2202.03956v3`)
 
 This module provides self-contained Lean 4 counterexamples on canonical carriers for the five
 compiled-source statements in Amedeo Roberto Esposito and Michael Gastpar,
-*From Generalisation Error to Transportation-cost Inequalities and Back* (`arXiv:2202.03956v1`),
+*From Generalisation Error to Transportation-cost Inequalities and Back* (`arXiv:2202.03956v3`),
 that fail as printed without their repaired hypotheses:
 
 1. `Papers.arxiv_2202_03956.erratum1_theorem1_primal_genInv_counterexample`: Theorem 1
@@ -52,7 +52,7 @@ that fail as printed without their repaired hypotheses:
 ## Formalization Notes
 
 All five theorems in this module are formal counterexamples to the unamended statements in
-`arXiv:2202.03956v1`, paired with the repaired results in `Duality.lean`, `Transport.lean`, and
+`arXiv:2202.03956v3`, paired with the repaired results in `Duality.lean`, `Transport.lean`, and
 `HellingerTransport.lean`.
 -/
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kisan Bhoi and Prasanta Kumar Ray,
 "On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$",
-arXiv:2212.06372 (v1), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
+arXiv:2212.06372 (v2), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
 Original paper copyright (c) 2022-2023 Kisan Bhoi and Prasanta Kumar Ray, arXiv source licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Papers.arxiv_2212_06372.Preliminaries
 This module formalizes the preparatory Section 3.1 algebraic, Galois-conjugation, and analytic
 setup from Kisan Bhoi and Prasanta Kumar Ray,
 *On the Diophantine equation $B_{n_1} + B_{n_2} = 2^{a_1} + 2^{a_2} + 2^{a_3}$*
-(`arXiv:2212.06372v1`, Communications in Mathematics 31 (2023), no. 1, 375--389). All declarations
+(`arXiv:2212.06372v2`, Communications in Mathematics 31 (2023), no. 1, 375--389). All declarations
 in this module are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 alone and isolated inside `Papers.arxiv_2212_06372`:
 
@@ -67,21 +67,21 @@ alone and isolated inside `Papers.arxiv_2212_06372`:
 
 ## Source correspondence
 
-* `\eqref{eq:2}` and `\eqref{eq:2a}`--`\eqref{eq:2f}` (lines 228--249):
+* Eq. (3) and Eqs. (4)--(9) (lines 228--249):
   `IsBalancingThreePowTwoSol.binet_sum_eq`,
   `IsBalancingThreePowTwoSol.binet_rearrangement_one`--`binet_rearrangement_six`.
-* Step 1 (`\eqref{eq:3}`, `\eqref{eq:4}`, lines 251--297): `balancingGamma_step1_ne_zero`,
+* Step 1 (Eqs. (10)--(11), lines 251--297): `balancingGamma_step1_ne_zero`,
   `IsBalancingThreePowTwoSol.abs_mulForm_step1_lt`.
-* Step 2 (`\eqref{in:4}`, `\eqref{in:3}`, lines 298--357): `balancingGamma_step2_ne_zero`,
+* Step 2 (Eqs. (12)--(13), lines 298--357): `balancingGamma_step2_ne_zero`,
   `IsBalancingThreePowTwoSol.abs_mulForm_step2_lt`.
-* Step 3 (`\eqref{en:Z}`, `\eqref{en:B}`, lines 358--406): `balancingGamma_step3_ne_zero`,
+* Step 3 (Eqs. (14)--(15), lines 358--406): `balancingGamma_step3_ne_zero`,
   `IsBalancingThreePowTwoSol.abs_mulForm_step3_lt`.
-* Step 4 (`\eqref{en:A1}`, `\eqref{en:B1}`, lines 407--447): `balancingGamma_step4_ne_zero`,
+* Step 4 (Eqs. (16)--(17), lines 407--447): `balancingGamma_step4_ne_zero`,
   `IsBalancingThreePowTwoSol.abs_mulForm_step4_lt_of_one_le`,
   `IsBalancingThreePowTwoSol.abs_mulForm_step4_lt`.
-* Step 5 (`\eqref{in:MM}`, `\eqref{en:B2}`, `\eqref{in:a3}`, lines 448--492):
+* Step 5 (Eqs. (18)--(20), lines 448--492):
   `balancingGamma_step5_ne_zero`, `IsBalancingThreePowTwoSol.abs_mulForm_step5_lt`.
-* Step 7 (`\eqref{en:B21}`, lines 534--584): `balancingGamma_step7_ne_zero`,
+* Step 7 (Eq. (22), lines 534--584): `balancingGamma_step7_ne_zero`,
   `IsBalancingThreePowTwoSol.abs_mulForm_step7_lt_of_one_le`,
   `IsBalancingThreePowTwoSol.abs_mulForm_step7_lt`.
 
@@ -91,8 +91,8 @@ alone and isolated inside `Papers.arxiv_2212_06372`:
   1. On lines 276, 328, 424, 469, and 555, the text states $a_1 < n_1$ (or $a_2 < n_1$) and sets
      $D = n_1$. Since $\alpha > 2$, large solutions satisfy $a_1 > n_1$; for $n_1 > 100$ we have
      $a_1 < 2.56 n_1$ (`IsBalancingThreePowTwoSol.first_exp_lt_mul_first`).
-  2. Equation `\eqref{eq:1}` permits $n_2 = 0$, where $\beta^{n_2} = 1$. In `\eqref{en:B1}` /
-     `\eqref{en:B12}` (lines 417, 496) and `\eqref{en:B21}` (line 544), the factors $1.1$ and $0.6$
+  2. Eq. (2) permits $n_2 = 0$, where $\beta^{n_2} = 1$. In Eqs. (17) and (21)
+     (lines 417, 496) and Eq. (22) (line 544), the factors $1.1$ and $0.6$
      hold for $n_2 \ge 1$ (`IsBalancingThreePowTwoSol.abs_mulForm_step4_lt_of_one_le`,
      `IsBalancingThreePowTwoSol.abs_mulForm_step7_lt_of_one_le`), while for $n_2 \ge 0$ they hold
      with $1.18$ and $1.01$ (`IsBalancingThreePowTwoSol.abs_mulForm_step4_lt`,

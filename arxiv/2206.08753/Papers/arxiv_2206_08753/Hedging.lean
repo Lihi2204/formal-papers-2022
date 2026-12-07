@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei N. Soklakov, "Information Geometry
-   of Risks and Returns", arXiv:2206.08753 (v1), https://arxiv.org/abs/2206.08753. Original
+   of Risks and Returns", arXiv:2206.08753 (v3), https://arxiv.org/abs/2206.08753. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 Formalization in Lean 4 under standard Lean axioms of Sections 5.1–5.2 and Appendices A.8.1 and
 A.8.3–A.8.4 of Andrei N. Soklakov, *Information Geometry of Risks and Returns*
-(`arXiv:2206.08753v1`, 2022): cost-optimal hedging via `c`-projection onto the zero-risk manifold,
+(`arXiv:2206.08753v3`, 2022): cost-optimal hedging via `c`-projection onto the zero-risk manifold,
 pure hedging products via Csiszár `φ`-divergence minimization, bridge to
 `InformationTheory.fDiv`, monotone-operator determination of the Lagrange multiplier sign and
 payoff monotonicity direction, and the optimal value function monotonicity and envelope argument.

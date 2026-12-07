@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiao Yue, Sotiris A. Tegos, Panagiotis D.
    Diamantoulakis, Zheng Ma, George K. Karagiannidis, "On the Ergodic Rate of Cognitive Radio
-   Inspired Uplink Multiple Access", arXiv:2204.05825 (v1), https://arxiv.org/abs/2204.05825.
+   Inspired Uplink Multiple Access", arXiv:2204.05825 (v3), https://arxiv.org/abs/2204.05825.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 # Cognitive Radio Inspired Uplink Multiple Access: System Model and Pointwise Rate Analysis
 
 Formalizes Section II and the pointwise baseline definitions of Section IV of
-Yue, Tegos, Diamantoulakis, Ma, and Karagiannidis (`arXiv:2204.05825v1`):
+Yue, Tegos, Diamantoulakis, Ma, and Karagiannidis (`arXiv:2204.05825v3`):
 
 * The large-scale path-loss coefficient `l_i = (d_i / d_0)^(-u)`, instantaneous received SNR
   `γ_i = γ_{0i} l_i ‖h_i‖^2`, exponential SNR rate `λ_i = (γ_{0i} l_i)^(-1)`, canonical circularly
@@ -67,7 +67,7 @@ Yue, Tegos, Diamantoulakis, Ma, and Karagiannidis (`arXiv:2204.05825v1`):
 
 ## Source correspondence
 
-* `ergodic.tex` (`arXiv:2204.05825v1`):
+* `ergodic.tex` (`arXiv:2204.05825v3`):
   - Section II (`eq. (1)–(6)`, , , ,
     , `Fig. 1(a)`): `receivedSnr`, `pathLoss`, `snrRate`,
     `rayleighChannelMeasure`, `map_normSq_rayleighChannelMeasure`, `map_mul_expMeasure_one`,

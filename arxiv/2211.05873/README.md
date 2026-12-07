@@ -1,20 +1,22 @@
 # Information-Energy Regions in the Finite Block-Length Regime with Finite Channel Inputs
 
-Formalization in Lean 4 (`propext`, `Classical.choice`, `Quot.sound` only; verified under standard Lean axioms) of `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v1`; compiled TeX title: *On the Trade-offs Between Information and Energy Transmission in the Finite Block-Length Regime with Finite Channel Inputs*).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`propext`, `Classical.choice`, `Quot.sound` only; verified under standard Lean axioms) of `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v2`; compiled TeX title: *On the Trade-offs Between Information and Energy Transmission in the Finite Block-Length Regime with Finite Channel Inputs*).
 
 ## Source & Attribution
 
 - **Title**: *Information-Energy Regions in the Finite Block-Length Regime with Finite Channel Inputs* (compiled source title: *On the Trade-offs Between Information and Energy Transmission in the Finite Block-Length Regime with Finite Channel Inputs*)
 - **Author(s)**: Sadaf Ul Zuhra, Samir M. Perlaza, H. Vincent Poor, Mikael Skoglund
 - **Copyright**: Copyright © 2022 Sadaf Ul Zuhra, Samir M. Perlaza, H. Vincent Poor, Mikael Skoglund (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.05873 (`arXiv:2211.05873v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2211.05873 (`arXiv:2211.05873v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Summary
 
-All formal definitions, theorems, lemmas, and corollaries in Sections 2–4 and Appendices A–E of `arXiv:2211.05873v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. All paper-specific declarations live under `namespace Papers.arxiv_2211_05873`, re-exported via [`Papers/arxiv_2211_05873.lean`](Papers/arxiv_2211_05873/).
+All formal definitions, theorems, lemmas, and corollaries in Sections 2–4 and Appendices A–E of `arXiv:2211.05873v2` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. All paper-specific declarations live under `namespace Papers.arxiv_2211_05873`, re-exported via [`Papers/arxiv_2211_05873.lean`](Papers/arxiv_2211_05873/).
 
 - **Formalized scope**:
   - **Section 2 (`SystemModel.lean`)**: `(n, M, \mathcal{X}, P)`-codes, empirical codeword and average code types (`PMF` and real-valued), constant-composition codes, exact multinomial type-class cardinality, complex AWGN channel law and Gaussian density, MAP decoding sets, decoding error probability (DEP), non-linear harvested energy and energy outage probability (EOP), `(n, M, \mathcal{X}, P, \epsilon, B, \delta)`-codes (`NmEDCode`), and a concrete non-degenerate intended-domain witness (`nonempty_nmEDCode_witness`).
@@ -35,7 +37,7 @@ Where the compiled source contains statement discrepancies (see [Formalization N
 
 | Module | Paper Section / Labels | Main Lean Declarations |
 | :--- | :--- | :--- |
-| [`Papers/arxiv_2211_05873.lean`](Papers/arxiv_2211_05873/) | Umbrella re-export (`arXiv:2211.05873v1`) | Re-exports all five modules below |
+| [`Papers/arxiv_2211_05873.lean`](Papers/arxiv_2211_05873/) | Umbrella re-export (`arXiv:2211.05873v2`) | Re-exports all five modules below |
 | [`SystemModel.lean`](Papers/arxiv_2211_05873/SystemModel.lean) | Sec. 2 | `NmCode`, `codewordTypePMF`, `codeTypePMF`, `IsConstantComposition`, `card_typeClassFinset_eq_multinomial`, `infoRate`, `channelMeasure`, `channelPDFReal`, `avgDEP`, `codewordEnergy`, `avgEOP`, `NmEDCode`, `nonempty_nmEDCode_witness` |
 | [`Impossibility.lean`](Papers/arxiv_2211_05873/Impossibility.lean) | Sec. 3 (–) | `mapPartitionCode`, `avgDEP_mapPartitionCode_le`, `two_mul_gaussianQ_le_codewordDEP_add`, `impossibleDEP_of_M_le_two`, `impossibleDEP_of_two_le_M`, `infoRate_le_logb_multinomial_and_card`, `infoRate_le_entropy_stirling`, `eop_impossibility_bound`, `eop_impossibility_homogeneous`, `energy_bound_of_delta_lt`, plus counterexamples |
 | [`CircleConstellation.lean`](Papers/arxiv_2211_05873/CircleConstellation.lean) | Sec. 4 | `CircleConstellation`, `disjoint_symbolDisk`, `interLayer_sep_erratum_sign_flip`, `CircleCodeFamily`, `CircleEDCode`, `avgDEP_circle`, `lemma_radius`, `cor_radius_homogeneous`, `corollary_radius`, `nonempty_circleEDCode_witness` |
@@ -51,7 +53,7 @@ lake exe axioms --module 'Papers.arxiv_2211_05873'
 
 ## Formalization Notes
 
-All entries below concern compiled statements and proofs in `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v1`, preceding `\end{document}` at line 1842). In `SIETjournalv10_nocolor.tex` (via `Perlaza.sty`), `theorem`, `lemma`, and `corollary` share a single section-scoped counter (`\numberwithin{theorem}{section}`). Every item is accompanied by a compiling Lean 4 counterexample on valid `(n, M, \mathcal{X}, P, \epsilon, B, \delta)`-codes (or circular constellations) and a proved repaired theorem inside `namespace Papers.arxiv_2211_05873`.
+All entries below concern compiled statements and proofs in `SIETjournalv10_nocolor.tex` (`arXiv:2211.05873v2`, preceding `\end{document}` at line 1842). In `SIETjournalv10_nocolor.tex` (via `Perlaza.sty`), `theorem`, `lemma`, and `corollary` share a single section-scoped counter (`\numberwithin{theorem}{section}`). Every item is accompanied by a compiling Lean 4 counterexample on valid `(n, M, \mathcal{X}, P, \epsilon, B, \delta)`-codes (or circular constellations) and a proved repaired theorem inside `namespace Papers.arxiv_2211_05873`.
 
 ---
 

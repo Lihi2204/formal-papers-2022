@@ -1,5 +1,7 @@
 # Combinatorial meaning of the number of the even parts in a partition of $n$ into distinct parts
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2207.03661` by Jiyou Li and Sicheng Zhao.
 
 ## Formalization Notes
@@ -15,7 +17,7 @@ stated. One discrepancy occurs in a concrete illustrative example in Section 3.
 - **Title**: *Combinatorial meaning of the number of the even parts in a partition of $n$ into distinct parts*
 - **Author(s)**: Jiyou Li, Sicheng Zhao
 - **Copyright**: Copyright © 2022 Jiyou Li, Sicheng Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.03661 (`arXiv:2207.03661`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2207.03661 (`arXiv:2207.03661v1`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fangfang Liu, Wanjie Tong, Yang Yang,
    Zhengfen Sun, Caili Guo, "Task-Oriented Image Semantic Communication Based on Rate-Distortion
-   Theory", arXiv:2201.10929 (v1), https://arxiv.org/abs/2201.10929. Original paper copyright
+   Theory", arXiv:2201.10929 (v3), https://arxiv.org/abs/2201.10929. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import PaperLib.Statistics.Bayesian.NormalInverseGamma
 import Papers.arxiv_2201_10929.SelfConsistent
 
 /-!
-# Source Discrepancy Counterexamples and Sharp Repaired Statements (`arXiv:2201.10929v1`)
+# Source Discrepancy Counterexamples and Sharp Repaired Statements (`arXiv:2201.10929v3`)
 
 Machine-checked counterexamples on genuine, non-degenerate intended-domain carriers and the
 corresponding sharp repaired theorems for the four compiled mathematical discrepancies in
-`main.tex` (`arXiv:2201.10929v1`).
+`main.tex` (`arXiv:2201.10929v3`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ corresponding sharp repaired theorems for the four compiled mathematical discrep
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2201.10929v1`):
+In `main.tex` (`arXiv:2201.10929v3`):
 - Section III-B (Eq. (23), `main.tex:410`): literal summation over `y` instead
   of `x` and stale denominator `p_k(\hat{x})` instead of `p_{k+1}(\hat{x})`.
 - Section IV-A (Eq. (25), `main.tex:450`): missing square in the Gaussian exponent and `2π` in

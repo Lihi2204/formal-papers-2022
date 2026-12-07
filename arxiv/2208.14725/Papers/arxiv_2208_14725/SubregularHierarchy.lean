@@ -1206,7 +1206,7 @@ theorem theorem_subregular_hierarchy [Infinite α] :
   have hMonNotFin : ¬ (MON (α := α) ⊆ FIN) := by
     intro hsub
     have hmem : alphabetStar ({a} : Finset α) ∈ FIN :=
-      hsub (mem_mon_iff.mpr ⟨{a}, isMonoidalOn_iff.mpr rfl⟩)
+      hsub (mem_mon_iff.mpr ⟨{a}, isMonoidalOn_iff.mpr ⟨Finset.singleton_nonempty a, rfl⟩⟩)
     rw [mem_fin_iff] at hmem
     rcases hmem with ⟨_, hFinOn⟩
     have hfin := (isFiniteOn_iff.mp hFinOn).2
@@ -1220,7 +1220,7 @@ theorem theorem_subregular_hierarchy [Infinite α] :
   have hMonNotComb : ¬ (MON (α := α) ⊆ COMB) := by
     intro hsub
     have hmem : alphabetStar ({a} : Finset α) ∈ COMB :=
-      hsub (mem_mon_iff.mpr ⟨{a}, isMonoidalOn_iff.mpr rfl⟩)
+      hsub (mem_mon_iff.mpr ⟨{a}, isMonoidalOn_iff.mpr ⟨Finset.singleton_nonempty a, rfl⟩⟩)
     rw [mem_comb_iff] at hmem
     rcases hmem with ⟨U, hOn⟩
     rcases isCombinationalOn_iff.mp hOn with ⟨X, _, hEq⟩
@@ -1240,8 +1240,8 @@ theorem theorem_subregular_hierarchy [Infinite α] :
     have hmem := hsub hPairFin
     rw [mem_mon_iff] at hmem
     rcases hmem with ⟨U, hOn⟩
-    rw [isMonoidalOn_iff] at hOn
-    have hnil : [] ∈ ({[a, b]} : Language α) := hOn ▸ nil_mem_alphabetStar U
+    rcases isMonoidalOn_iff.mp hOn with ⟨_, hEq⟩
+    have hnil : [] ∈ ({[a, b]} : Language α) := hEq ▸ nil_mem_alphabetStar U
     simp at hnil
   have hFinNotComb : ¬ (FIN (α := α) ⊆ COMB) := by
     intro hsub

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Bellman transition matrices, iterated index trajectories, Euclidean norm decay b
 summability and measurability of causal discounted Bellman return series, single-term tail
 convergence, big-jump negligibility, tail truncation bounds, and continuity-preserving metric
 thickening sequences for Gerstenberg, Neininger, and Spiegel (2022), *On solutions of the
-distributional Bellman equation* (`arXiv:2202.00081v1`). All results in this module are proved in
+distributional Bellman equation* (`arXiv:2202.00081v3`). All results in this module are proved in
 standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ standard Lean axioms.
 ## Source correspondence
 
 - `on_solutions_to_distributional_bellmann_equations_arxiv.tex`
-  (`arXiv:2202.00081v1`):
+  (`arXiv:2202.00081v3`):
   - Bellman transition matrices and causal return series: `bellmanMatrix`, `bellmanMatrixProd`,
     `bellmanIndex`, `prod_bellmanMatrix_mulVec`, `norm_prod_bellmanMatrix_mulVec_le`,
     `bellmanSeries`, `ae_summable_bellmanSeries`, `aemeasurable_bellmanSeries`.

@@ -30,15 +30,15 @@ for real symmetric matrices, and one-step linear objective descent of projected 
 
 ## Source correspondence
 
-- `TRS_Solving_0711.tex` (`arXiv:2207.05597`):
-  - Section 2.1 & Lemma 2.2 (`\label{le:rate}`, lines 225–232).
+- `TRS_Solving_0711.tex` (`arXiv:2207.05597v1`):
+  - Section 2.1 & Lemma 2.2 (lines 225–232).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Set
 open scoped Matrix.Norms.L2Operator Topology
@@ -222,7 +222,7 @@ private lemma shifted_minEig_decomp {H : Matrix ι ι ℝ} (hH : H.IsHermitian) 
           congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
 
 /-- Orthogonal projection onto the minimum eigenspace of a real symmetric matrix `H`. -/
-noncomputable def minEigProj {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
+@[expose] noncomputable def minEigProj {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
     (w : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   let U : Matrix ι ι ℝ := hH.eigenvectorUnitary
   WithLp.toLp 2 (U.mulVec (fun i ↦ if hH.eigenvalues i = minEig H then Uᵀ.mulVec w.ofLp i else 0))
@@ -235,7 +235,7 @@ lemma minEigProj_def {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
         (U.mulVec (fun i ↦ if hH.eigenvalues i = minEig H then Uᵀ.mulVec w.ofLp i else 0)) := rfl
 
 /-- Orthogonal projection onto the orthogonal complement of the minimum eigenspace of `H`. -/
-noncomputable def orthMinEigProj {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
+@[expose] noncomputable def orthMinEigProj {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
     (w : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   let U : Matrix ι ι ℝ := hH.eigenvectorUnitary
   WithLp.toLp 2 (U.mulVec (fun i ↦ if hH.eigenvalues i = minEig H then 0 else Uᵀ.mulVec w.ofLp i))
@@ -383,7 +383,7 @@ lemma minEigProj_pinv_mulVec {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
 
 /-- Positive spectral gap between `minEig H` and all strictly larger eigenvalues of `H`
 (defaulting to `1` when all eigenvalues equal `minEig H`). -/
-noncomputable def spectralGap {H : Matrix ι ι ℝ} (hH : H.IsHermitian) : ℝ :=
+@[expose] noncomputable def spectralGap {H : Matrix ι ι ℝ} (hH : H.IsHermitian) : ℝ :=
   if h : (Finset.univ.filter fun i ↦ minEig H < hH.eigenvalues i).Nonempty then
     (Finset.univ.filter fun i ↦ minEig H < hH.eigenvalues i).inf' h
       (fun i ↦ hH.eigenvalues i - minEig H)
@@ -716,17 +716,19 @@ private lemma norm_one_sub_smul_mulVec_le {H : Matrix ι ι ℝ} (hH : H.IsHermi
 
 private lemma local_error_bound_of_gt_neg_minEig {H : Matrix ι ι ℝ}
     (hH : H.IsHermitian) {c : ι → ℝ} {L η : ℝ} (_hL : 0 < L) (hHL : opNormMat H ≤ L)
-    (hη0 : 0 < η) (hηL : η < 2 / L) {xStar : EuclideanSpace ℝ ι} {lamStar : ℝ}
-    (hKKT : IsTrsKKT H c xStar lamStar) (hlam_gt : -minEig H < lamStar) :
+    (hη0 : 0 < η) (hηL : η < 2 / L) {lamStar : ℝ} (hlam_nn : 0 ≤ lamStar)
+    (hlam_gt : -minEig H < lamStar) :
     ∃ (C_eb ε₀ : ℝ), 0 < C_eb ∧ 0 < ε₀ ∧
-      ∀ x ∈ unitBall ι, ‖x - xStar‖ ≤ ε₀ → ‖x - xStar‖ ≤ C_eb * ‖pgStep H c η x - x‖ := by
-  have hKKT_c := hKKT
-  rw [isTrsKKT_iff] at hKKT_c
+      ∀ {xStar : EuclideanSpace ℝ ι}, IsTrsKKT H c xStar lamStar →
+        ∀ x ∈ unitBall ι, ‖x - xStar‖ ≤ ε₀ → ‖x - xStar‖ ≤ C_eb * ‖pgStep H c η x - x‖ := by
   have hH_nn : 0 ≤ opNormMat H := opNormMat_nonneg H
   set μ := minEig H + lamStar
   have hμ_pos : 0 < μ := by dsimp [μ]; linarith
-  rcases eq_or_lt_of_le hKKT_c.1 with hlam0 | hlam_pos
-  · refine ⟨(1 + 2 * η * opNormMat H) / (η * μ), 1, by positivity, zero_lt_one, fun x hx _ ↦ ?_⟩
+  rcases eq_or_lt_of_le hlam_nn with hlam0 | hlam_pos
+  · refine ⟨(1 + 2 * η * opNormMat H) / (η * μ), 1, by positivity, zero_lt_one,
+      fun {xStar} hKKT x hx _ ↦ ?_⟩
+    have hKKT_c := hKKT
+    rw [isTrsKKT_iff] at hKKT_c
     set x' := pgStep H c η x
     have hquad := shifted_quadForm_ge_of_gt_neg_minEig hH hlam_gt (x - xStar)
     rw [WithLp.ofLp_sub] at hquad
@@ -828,10 +830,7 @@ private lemma local_error_bound_of_gt_neg_minEig {H : Matrix ι ι ℝ}
           show ‖x - xStar‖ * ((1 + 2 * η * opNormMat H) * ‖x' - x‖) =
             (1 + 2 * η * opNormMat H) * ‖x - xStar‖ * ‖x' - x‖ by ring]
       exact le_of_mul_le_mul_left hcomb' hxpos
-  · have hxStar_norm1 : ‖xStar‖ = 1 := by
-      have h0 : ‖xStar‖ - 1 = 0 := (mul_eq_zero.mp hKKT_c.2.2.2).resolve_left hlam_pos.ne'
-      linarith
-    let θ := min (lamStar / 2) (μ / 2)
+  · let θ := min (lamStar / 2) (μ / 2)
     have hθ_pos : 0 < θ := lt_min (by positivity) (by positivity)
     let b := 1 + η * (lamStar - θ)
     have hb_gt1 : 1 < b := by
@@ -846,10 +845,15 @@ private lemma local_error_bound_of_gt_neg_minEig {H : Matrix ι ι ℝ}
         have := min_le_right (lamStar / 2) (μ / 2); linarith
       dsimp [b, μ] at hθ_le ⊢
       nlinarith [hη0]
-    have hH_nn : 0 ≤ opNormMat H := opNormMat_nonneg H
     let ε₀ := (η * θ) / (1 + η * opNormMat H + 1)
     have hε₀_pos : 0 < ε₀ := by dsimp [ε₀]; positivity
-    refine ⟨1 / (1 - ρ), ε₀, div_pos zero_lt_one (by linarith), hε₀_pos, fun x _ hx_close ↦ ?_⟩
+    refine ⟨1 / (1 - ρ), ε₀, div_pos zero_lt_one (by linarith), hε₀_pos,
+      fun {xStar} hKKT x _ hx_close ↦ ?_⟩
+    have hKKT_c := hKKT
+    rw [isTrsKKT_iff] at hKKT_c
+    have hxStar_norm1 : ‖xStar‖ = 1 := by
+      have h0 : ‖xStar‖ - 1 = 0 := (mul_eq_zero.mp hKKT_c.2.2.2).resolve_left hlam_pos.ne'
+      linarith
     set x' := pgStep H c η x
     let y := x - η • trsGrad H c x
     let yStar := xStar - η • trsGrad H c xStar
@@ -956,11 +960,13 @@ private lemma local_error_bound_of_gt_neg_minEig {H : Matrix ι ι ℝ}
 (Easy Case and Hard Case I). -/
 lemma linear_step_of_gt_neg_minEig [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
     {c : ι → ℝ} {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L)
-    {xStar : EuclideanSpace ℝ ι} {lamStar : ℝ}
-    (hKKT : IsTrsKKT H c xStar lamStar) (hlam_gt : -minEig H < lamStar) :
-    ∃ γ ε₀ : ℝ, 0 < γ ∧ 0 < ε₀ ∧ ∀ x ∈ unitBall ι, ‖x - xStar‖ ≤ ε₀ →
-      γ * (trsObj H c x - trsObj H c xStar) ≤
-        (trsObj H c x - trsObj H c xStar) - (trsObj H c (pgStep H c η x) - trsObj H c xStar) := by
+    {lamStar : ℝ} (hlam_nn : 0 ≤ lamStar) (hlam_gt : -minEig H < lamStar) :
+    ∃ γ ε₀ : ℝ, 0 < γ ∧ 0 < ε₀ ∧
+      ∀ {xStar : EuclideanSpace ℝ ι}, IsTrsKKT H c xStar lamStar →
+        ∀ x ∈ unitBall ι, ‖x - xStar‖ ≤ ε₀ →
+          γ * (trsObj H c x - trsObj H c xStar) ≤
+            (trsObj H c x - trsObj H c xStar) -
+              (trsObj H c (pgStep H c η x) - trsObj H c xStar) := by
   have hc₀ : 0 < 1 / η - opNormMat H / 2 := by
     have h1 : η * L < 2 := (lt_div_iff₀ hL).mp hηL
     have h2 : η * opNormMat H ≤ η * L := mul_le_mul_of_nonneg_left hHL hη0.le
@@ -970,23 +976,21 @@ lemma linear_step_of_gt_neg_minEig [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.
     linarith
   set c₀ := 1 / η - opNormMat H / 2
   obtain ⟨C_eb, ε₀, hC_eb_pos, hε₀_pos, heb⟩ :=
-    local_error_bound_of_gt_neg_minEig hH hL hHL hη0 hηL hKKT hlam_gt
+    local_error_bound_of_gt_neg_minEig hH hL hHL hη0 hηL hlam_nn hlam_gt
+  have hH_nn : 0 ≤ opNormMat H := opNormMat_nonneg H
+  set C₁ := 1 / η + 1 / (2 * η ^ 2) + opNormMat H / 2
+  set C₂ := (1 / 2 + lamStar / 2)
+  have hC₁_pos : 0 < C₁ := by dsimp [C₁]; positivity
+  have hC₂_pos : 0 < C₂ := by dsimp [C₂]; linarith
+  set A := (C₁ + C₂ * C_eb ^ 2) / c₀
+  have hA_pos : 0 < A := by positivity
+  refine ⟨1 / (1 + A), ε₀, by positivity, hε₀_pos, ?_⟩
+  intro xStar hKKT x hx hx_close
   have hKKT_c := hKKT
   rw [isTrsKKT_iff] at hKKT_c
   have hcompl_sq : lamStar * (1 - ‖xStar‖ ^ 2) = 0 := by
     have : lamStar * (‖xStar‖ - 1) * (‖xStar‖ + 1) = 0 := by rw [hKKT_c.2.2.2, zero_mul]
     linarith
-  have hH_nn : 0 ≤ opNormMat H := opNormMat_nonneg H
-  set C₁ := 1 / η + 1 / (2 * η ^ 2) + opNormMat H / 2
-  set C₂ := (1 / 2 + lamStar / 2)
-  have hC₁_pos : 0 < C₁ := by dsimp [C₁]; positivity
-  have hC₂_pos : 0 < C₂ := by
-    have := hKKT_c.1
-    dsimp [C₂]; linarith
-  set A := (C₁ + C₂ * C_eb ^ 2) / c₀
-  have hA_pos : 0 < A := by positivity
-  refine ⟨1 / (1 + A), ε₀, by positivity, hε₀_pos, ?_⟩
-  intro x hx hx_close
   set x' := pgStep H c η x
   have hdesc := pgStep_descent hH c hη0 hx
   have hsmooth := trsObj_descent_of_smooth hH c x x'
@@ -1062,7 +1066,7 @@ lemma linear_step_of_gt_neg_minEig [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.
     linarith only [hsum_eq, hsmooth, hlin, hproj_rearr, hprod_le, hgrad_w, hx_kkt, hquad_nn,
       hlam_id]
   have heb_sq : C₂ * ‖x - xStar‖ ^ 2 ≤ (C₂ * C_eb ^ 2) * ‖x' - x‖ ^ 2 := by
-    have h1 := pow_le_pow_left₀ (norm_nonneg _) (heb x hx hx_close) 2
+    have h1 := pow_le_pow_left₀ (norm_nonneg _) (heb hKKT x hx hx_close) 2
     rw [mul_pow] at h1
     have h2 := mul_le_mul_of_nonneg_left h1 hC₂_pos.le
     linarith only [h2, show C₂ * (C_eb ^ 2 * ‖x' - x‖ ^ 2) = (C₂ * C_eb ^ 2) * ‖x' - x‖ ^ 2 by ring]
@@ -1087,33 +1091,26 @@ lemma linear_step_of_gt_neg_minEig [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.
 /-- One-step linear descent of `(PG)` in Hard Case II. -/
 lemma linear_step_of_isHardCaseII [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
     {c : ι → ℝ} {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L)
-    (hhardII : IsHardCaseII H c) {xStar : EuclideanSpace ℝ ι} (hxStar : IsTrsGlobalMin H c xStar) :
-    ∃ γ ε₀ : ℝ, 0 < γ ∧ 0 < ε₀ ∧
-      ∀ (seq : ℕ → EuclideanSpace ℝ ι) (K : ℕ),
-        (∀ k ≥ K, seq (k + 1) = pgStep H c η (seq k)) →
-        (∀ k ≥ K, seq k ∈ unitBall ι ∧ ‖seq k - xStar‖ ≤ ε₀) →
-        ∀ k ≥ K + 1,
-          γ * (trsObj H c (seq k) - trsObj H c xStar) ≤
-            (trsObj H c (seq k) - trsObj H c xStar) -
-              (trsObj H c (seq (k + 1)) - trsObj H c xStar) := by
+    (hhardII : IsHardCaseII H c) :
+    ∃ γ : ℝ, 0 < γ ∧
+      ∀ {xStar : EuclideanSpace ℝ ι}, IsTrsGlobalMin H c xStar →
+        ∃ ε₀ : ℝ, 0 < ε₀ ∧
+          ∀ (seq : ℕ → EuclideanSpace ℝ ι) (K : ℕ),
+            (∀ k ≥ K, seq (k + 1) = pgStep H c η (seq k)) →
+            (∀ k ≥ K, seq k ∈ unitBall ι ∧ ‖seq k - xStar‖ ≤ ε₀) →
+            ∀ k ≥ K + 1,
+              γ * (trsObj H c (seq k) - trsObj H c xStar) ≤
+                (trsObj H c (seq k) - trsObj H c xStar) -
+                  (trsObj H c (seq (k + 1)) - trsObj H c xStar) := by
   have hc₀ : 0 < 1 / η - opNormMat H / 2 := by
     have h1 : η * L < 2 := (lt_div_iff₀ hL).mp hηL
     have h2 : η * opNormMat H ≤ η * L := mul_le_mul_of_nonneg_left hHL hη0.le
     have h3 : opNormMat H / 2 < 1 / η := by rw [div_lt_div_iff₀ two_pos hη0]; linarith
     linarith
   set c₀ := 1 / η - opNormMat H / 2
-  obtain ⟨lamStar, ⟨hKKT, _⟩, _⟩ := (isTrsGlobalMin_iff_existsUnique_kkt hH c xStar).mp hxStar
   rcases hhardII with ⟨hhard, ⟨x₀, lam₀, hgmin₀, hKKT₀, hlam₀⟩, hpinv_lt1⟩
-  have hlamStar : lamStar = -minEig H :=
-    (isTrsGlobalMin_unique_lam hH hxStar hKKT hgmin₀ hKKT₀).trans hlam₀
-  have hB_eq : H + lamStar • 1 = H - minEig H • 1 := shifted_eq_sub_minEig hlamStar
+  have hneg_min_nn : 0 ≤ -minEig H := hlam₀ ▸ hKKT₀.lam_nonneg
   set B := H - minEig H • 1
-  have hKKT_c := hKKT
-  rw [isTrsKKT_iff] at hKKT_c
-  have hlam_nn : 0 ≤ lamStar := hKKT_c.1
-  have hstat_B : B.mulVec xStar.ofLp = -c := by
-    rw [← hB_eq]
-    exact hKKT_c.2.1
   set δ := spectralGap hH
   have hδ_pos : 0 < δ := spectralGap_pos hH
   set LB := opNormMat B
@@ -1132,6 +1129,28 @@ lemma linear_step_of_isHardCaseII [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.I
         _ = c := by rw [B.mul_pinv_mul_self, hu]
     have hof : xmin.ofLp = -(B.pinv.mulVec c) := rfl
     rw [hof, mulVec_neg, h1]
+  let S := 2 + η * (-minEig H + LB)
+  have hS_ge2 : 2 ≤ S := by
+    dsimp [S]
+    linarith [mul_nonneg hη0.le (add_nonneg hneg_min_nn hLB_nn)]
+  have hS_pos : 0 < S := by linarith
+  have h1_sub_xmin_pos : 0 < 1 - ‖xmin‖ ^ 2 := by nlinarith [norm_nonneg xmin]
+  let c_proj := (min 1 ((9 / 16) * (1 - ‖xmin‖ ^ 2)) / 2) * (η / S) ^ 2
+  have hc_proj_pos : 0 < c_proj := by positivity
+  set γ := min (1 / 2) ((2 * c₀ * c_proj * δ ^ 2) / (LB + 1))
+  have hγ_pos : 0 < γ := lt_min (by norm_num) (by positivity)
+  refine ⟨γ, hγ_pos, fun {xStar} hxStar ↦ ?_⟩
+  obtain ⟨lamStar, ⟨hKKT, _⟩, _⟩ := (isTrsGlobalMin_iff_existsUnique_kkt hH c xStar).mp hxStar
+  have hlamStar : lamStar = -minEig H :=
+    (isTrsGlobalMin_unique_lam hH hxStar hKKT hgmin₀ hKKT₀).trans hlam₀
+  have hB_eq : H + lamStar • 1 = H - minEig H • 1 := shifted_eq_sub_minEig hlamStar
+  have hKKT_c := hKKT
+  rw [isTrsKKT_iff] at hKKT_c
+  have hlam_nn : 0 ≤ lamStar := hKKT_c.1
+  have hstat_B : B.mulVec xStar.ofLp = -c := by
+    dsimp only [B]
+    rw [← hB_eq]
+    exact hKKT_c.2.1
   let vStar : EuclideanSpace ℝ ι := minEigProj hH xStar
   have hxStar_decomp : xStar = vStar + xmin := by
     have horth_eq : orthMinEigProj hH xStar = xmin := by
@@ -1183,20 +1202,47 @@ lemma linear_step_of_isHardCaseII [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.I
     conv_lhs => rw [hxStar_decomp]
     rw [norm_add_sq_real, hv_orth_xmin]; ring
   have hBv : B.mulVec vStar.ofLp = 0 := shifted_mulVec_minEigProj hH xStar
-  by_cases hv0 : vStar = 0
-  · have hxStar_lt1 : ‖xStar‖ < 1 := by
-      have : ‖xStar‖ = ‖xmin‖ := by rw [hxStar_decomp, hv0, zero_add]
-      rwa [this]
-    have hlam0 : lamStar = 0 := by
+  have hsym_B : B.IsHermitian := by
+    simpa [B, sub_eq_add_neg, neg_smul] using shifted_isHermitian hH (-minEig H)
+  have hquad_ub_aux : ∀ w' : EuclideanSpace ℝ ι,
+      dotProduct w'.ofLp (B.mulVec w'.ofLp) ≤ LB * ‖orthMinEigProj hH w'‖ ^ 2 := by
+    intro w'
+    set w'₂ := orthMinEigProj hH w'
+    have hw'_split : w'.ofLp = (minEigProj hH w').ofLp + w'₂.ofLp := by
+      rw [← WithLp.ofLp_add, minEigProj_add_orthMinEigProj]
+    have hquad_w₂ :
+        dotProduct w'.ofLp (B.mulVec w'.ofLp) = dotProduct w'₂.ofLp (B.mulVec w'₂.ofLp) := by
+      rw [hw'_split, mulVec_add, shifted_mulVec_minEigProj, zero_add, add_dotProduct,
+        dotProduct_mulVec_comm hsym_B, shifted_mulVec_minEigProj, dotProduct_zero, zero_add]
+    rw [hquad_w₂]
+    calc dotProduct w'₂.ofLp (B.mulVec w'₂.ofLp)
+        ≤ ‖w'₂‖ * ‖WithLp.toLp 2 (B.mulVec w'₂.ofLp)‖ := by
+          rw [← inner_euclidean_eq_dotProduct]; exact real_inner_le_norm _ _
+      _ ≤ ‖w'₂‖ * (LB * ‖w'₂‖) :=
+          mul_le_mul_of_nonneg_left (opNormMat_mulVec_le B w'₂) (norm_nonneg w'₂)
+      _ = LB * ‖w'₂‖ ^ 2 := by ring
+  have hB_def : B = H - minEig H • 1 := rfl
+  have hc₀_eq : c₀ = 1 / η - opNormMat H / 2 := rfl
+  have hobj_ub_aux : ∀ {a : ℝ} {w' : EuclideanSpace ℝ ι},
+      a = (1 / 2) * dotProduct w'.ofLp (B.mulVec w'.ofLp) →
+      γ * a ≤ (1 / 2) * γ * (LB + 1) * ‖orthMinEigProj hH w'‖ ^ 2 := by
+    intro a w' ha
+    calc γ * a = (1 / 2) * γ * dotProduct w'.ofLp (B.mulVec w'.ofLp) := by rw [ha]; ring
+      _ ≤ (1 / 2) * γ * (LB * ‖orthMinEigProj hH w'‖ ^ 2) :=
+          mul_le_mul_of_nonneg_left (hquad_ub_aux w') (by positivity)
+      _ ≤ (1 / 2) * γ * ((LB + 1) * ‖orthMinEigProj hH w'‖ ^ 2) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_right (by linarith only) (sq_nonneg _)) (by positivity)
+      _ = (1 / 2) * γ * (LB + 1) * ‖orthMinEigProj hH w'‖ ^ 2 := by ring
+  by_cases hxStar_lt1 : ‖xStar‖ < 1
+  · have hlam0 : lamStar = 0 := by
       by_contra hne
       have hpos : 0 < lamStar := lt_of_le_of_ne hlam_nn (Ne.symm hne)
       have h1 : ‖xStar‖ - 1 = 0 := (mul_eq_zero.mp hKKT_c.2.2.2).resolve_left hpos.ne'
       linarith
     let ε₀ := (1 - ‖xStar‖) / (2 * (1 + η * LB))
     have hε₀_pos : 0 < ε₀ := div_pos (by linarith) (by positivity)
-    set γ := min (1 / 2) ((2 * c₀ * η ^ 2 * δ ^ 2) / (LB + 1))
-    have hγ_pos : 0 < γ := lt_min (by norm_num) (by positivity)
-    refine ⟨γ, ε₀, hγ_pos, hε₀_pos, fun seq K hstep_seq hmem_seq k hk ↦ ?_⟩
+    refine ⟨ε₀, hε₀_pos, fun seq K hstep_seq hmem_seq k hk ↦ ?_⟩
     set x := seq k
     obtain ⟨hx_ball, hx_close⟩ := hmem_seq k (by omega)
     set w := x - xStar
@@ -1245,49 +1291,40 @@ lemma linear_step_of_isHardCaseII [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.I
       rwa [mul_pow] at h1
     have hx_sub := trsObj_sub_eq_of_kkt hH hKKT x
     have hw_ofLp : w.ofLp = x.ofLp - xStar.ofLp := rfl
-    rw [hB_eq, hlam0, zero_div, zero_mul, add_zero, ← hw_ofLp] at hx_sub
-    have hquad_ub : dotProduct w.ofLp (B.mulVec w.ofLp) ≤ LB * ‖w₂‖ ^ 2 := by
-      have hw_split : w.ofLp = (minEigProj hH w).ofLp + w₂.ofLp := by
-        rw [← WithLp.ofLp_add, minEigProj_add_orthMinEigProj]
-      have hsym_B : B.IsHermitian := by
-        simpa [B, sub_eq_add_neg, neg_smul] using shifted_isHermitian hH (-minEig H)
-      have hquad_w₂ :
-          dotProduct w.ofLp (B.mulVec w.ofLp) = dotProduct w₂.ofLp (B.mulVec w₂.ofLp) := by
-        rw [hw_split, mulVec_add, shifted_mulVec_minEigProj, zero_add, add_dotProduct,
-          dotProduct_mulVec_comm hsym_B, shifted_mulVec_minEigProj, dotProduct_zero, zero_add]
-      rw [hquad_w₂]
-      calc
-        dotProduct w₂.ofLp (B.mulVec w₂.ofLp)
-            ≤ ‖w₂‖ * ‖WithLp.toLp 2 (B.mulVec w₂.ofLp)‖ := by
-              rw [← inner_euclidean_eq_dotProduct]
-              exact real_inner_le_norm _ _
-        _ ≤ ‖w₂‖ * (LB * ‖w₂‖) := mul_le_mul_of_nonneg_left hBw_norm (norm_nonneg w₂)
-        _ = LB * ‖w₂‖ ^ 2 := by ring
-    have hγ_le : γ ≤ (2 * c₀ * η ^ 2 * δ ^ 2) / (LB + 1) := min_le_right _ _
-    have hγ_mul : γ * (LB + 1) ≤ 2 * c₀ * η ^ 2 * δ ^ 2 := (le_div_iff₀ (by positivity)).mp hγ_le
-    have h1 : γ * (LB + 1) * ‖w₂‖ ^ 2 ≤ (2 * c₀ * η ^ 2 * δ ^ 2) * ‖w₂‖ ^ 2 :=
-      mul_le_mul_of_nonneg_right hγ_mul (sq_nonneg ‖w₂‖)
-    have h2 : (2 * c₀ * η ^ 2 * δ ^ 2) * ‖w₂‖ ^ 2 = (2 * c₀) * (η ^ 2 * (δ ^ 2 * ‖w₂‖ ^ 2)) := by
-      ring
-    have h3 : (2 * c₀) * (η ^ 2 * (δ ^ 2 * ‖w₂‖ ^ 2)) ≤
-        (2 * c₀) * (η ^ 2 * ‖WithLp.toLp 2 (B.mulVec w₂.ofLp)‖ ^ 2) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hgap_sq (sq_nonneg η))
-        (by linarith only [hc₀])
-    have h4 : (2 * c₀) * (η ^ 2 * ‖WithLp.toLp 2 (B.mulVec w₂.ofLp)‖ ^ 2) ≤
-        2 * (trsObj H c x - trsObj H c (seq (k + 1))) := by
-      change 2 * (1 / η - opNormMat H / 2) * (η ^ 2 * ‖WithLp.toLp 2 (B.mulVec w₂.ofLp)‖ ^ 2) ≤
-        2 * (trsObj H c (seq k) - trsObj H c (seq (k + 1)))
-      linarith only [hdesc]
-    have h5 : γ * ((1 / 2) * dotProduct w.ofLp (B.mulVec w.ofLp)) ≤
-        γ * ((1 / 2) * (LB * ‖w₂‖ ^ 2)) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hquad_ub (by norm_num)) hγ_pos.le
-    have h6 : (1 / 2) * γ * (LB + 1) * ‖w₂‖ ^ 2 =
-        γ * ((1 / 2) * (LB * ‖w₂‖ ^ 2)) + (1 / 2) * γ * ‖w₂‖ ^ 2 := by ring
-    have h7 : 0 ≤ (1 / 2) * γ * ‖w₂‖ ^ 2 := by positivity
-    have hγ_obj : γ * (trsObj H c x - trsObj H c xStar) =
-        γ * ((1 / 2) * dotProduct w.ofLp (B.mulVec w.ofLp)) := by rw [hx_sub]
-    linarith only [hγ_obj, h1, h2, h3, h4, h5, h6, h7]
-  · have hv_pos : 0 < ‖vStar‖ := norm_pos_iff.mpr hv0
+    rw [hB_eq, hlam0, zero_div, zero_mul, add_zero, ← hw_ofLp, ← hB_def] at hx_sub
+    have hc_proj_le : c_proj ≤ η ^ 2 := by
+      have h1 : min 1 ((9 / 16) * (1 - ‖xmin‖ ^ 2)) / 2 ≤ 1 := by
+        linarith only [min_le_left 1 ((9 / 16) * (1 - ‖xmin‖ ^ 2))]
+      have h2 : (η / S) ^ 2 ≤ η ^ 2 :=
+        pow_le_pow_left₀ (by positivity) (div_le_self hη0.le (by linarith only [hS_ge2])) 2
+      calc c_proj ≤ 1 * (η / S) ^ 2 := mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
+        _ ≤ η ^ 2 := by linarith only [h2]
+    have hγ_mul : γ * (LB + 1) ≤ 2 * c₀ * η ^ 2 * δ ^ 2 := by
+      refine (le_div_iff₀ (by positivity)).mp ((min_le_right _ _).trans ?_)
+      refine div_le_div_of_nonneg_right ?_ (by positivity)
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hc_proj_le (mul_nonneg two_pos.le hc₀.le)) (sq_nonneg δ)
+    rw [← hc₀_eq] at hdesc
+    have hstep_ge : γ * (LB + 1) * ‖w₂‖ ^ 2 ≤ 2 * (trsObj H c x - trsObj H c (seq (k + 1))) := by
+      have h1 : γ * (LB + 1) * ‖w₂‖ ^ 2 ≤ 2 * c₀ * (η ^ 2 * (δ ^ 2 * ‖w₂‖ ^ 2)) := by
+        calc γ * (LB + 1) * ‖w₂‖ ^ 2 ≤ (2 * c₀ * η ^ 2 * δ ^ 2) * ‖w₂‖ ^ 2 :=
+              mul_le_mul_of_nonneg_right hγ_mul (sq_nonneg _)
+          _ = 2 * c₀ * (η ^ 2 * (δ ^ 2 * ‖w₂‖ ^ 2)) := by ring
+      have h2 : 2 * c₀ * (η ^ 2 * (δ ^ 2 * ‖w₂‖ ^ 2)) ≤
+          2 * c₀ * (η ^ 2 * ‖WithLp.toLp 2 (B.mulVec w₂.ofLp)‖ ^ 2) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hgap_sq (sq_nonneg η))
+          (by linarith only [hc₀])
+      linarith only [h1, h2, hdesc]
+    linarith only [hstep_ge, hobj_ub_aux hx_sub]
+  · have hxStar_norm1 : ‖xStar‖ = 1 := le_antisymm hKKT_c.2.2.1 (not_lt.mp hxStar_lt1)
+    have hv_sq_eq : ‖vStar‖ ^ 2 = 1 - ‖xmin‖ ^ 2 := by
+      have : ‖xStar‖ ^ 2 = 1 := by rw [hxStar_norm1, one_pow]
+      linarith only [hxStar_sq, this]
+    have hv0 : vStar ≠ 0 := by
+      intro h0
+      rw [h0, norm_zero, zero_pow two_ne_zero] at hv_sq_eq
+      linarith only [hv_sq_eq, h1_sub_xmin_pos]
+    have hv_pos : 0 < ‖vStar‖ := norm_pos_iff.mpr hv0
     let δ_lam := if lamStar = 0 then 1 else (η * lamStar) / (4 * (1 + η * lamStar) * (1 + η * LB))
     have hδ_lam_pos : 0 < δ_lam := by
       by_cases h0 : lamStar = 0
@@ -1298,13 +1335,10 @@ lemma linear_step_of_isHardCaseII [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.I
     let ε₀ := min (‖vStar‖ / 4) (min ((1 - ‖xmin‖) / 4) δ_lam)
     have hε₀_pos : 0 < ε₀ :=
       lt_min (by positivity) (lt_min (div_pos (by linarith) (by norm_num)) hδ_lam_pos)
-    let S := 2 + η * (lamStar + LB)
-    have hS_pos : 0 < S := by positivity
-    let c_proj := (min 1 ((9 / 16) * ‖vStar‖ ^ 2) / 2) * (η / S) ^ 2
-    have hc_proj_pos : 0 < c_proj := by positivity
-    set γ := min (1 / 2) ((2 * c₀ * c_proj * δ ^ 2) / (LB + 1))
-    have hγ_pos : 0 < γ := lt_min (by norm_num) (by positivity)
-    refine ⟨γ, ε₀, hγ_pos, hε₀_pos, fun seq K hstep_seq hmem_seq k hk ↦ ?_⟩
+    have hS_eq : S = 2 + η * (lamStar + LB) := by dsimp [S]; rw [hlamStar]
+    have hc_proj_eq : c_proj = (min 1 ((9 / 16) * ‖vStar‖ ^ 2) / 2) * (η / S) ^ 2 := by
+      dsimp [c_proj]; rw [hv_sq_eq]
+    refine ⟨ε₀, hε₀_pos, fun seq K hstep_seq hmem_seq k hk ↦ ?_⟩
     set x := seq k
     obtain ⟨hx_ball, hx_close⟩ := hmem_seq k (by omega)
     have hx_ball_norm : ‖x‖ ≤ 1 := (mem_unitBall_iff ι x).mp hx_ball
@@ -1403,7 +1437,7 @@ lemma linear_step_of_isHardCaseII [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.I
     have hu_le : ‖u‖ ≤ LB * ‖w₂‖ :=
       opNormMat_mulVec_le B w₂
     have hS_ge : max 1 ‖(1 + η * lamStar) • x - η • u‖ ≤ S := by
-      refine max_le (by dsimp [S]; linarith [mul_nonneg hη0.le (add_nonneg hlam_nn hLB_nn)]) ?_
+      refine max_le (by rw [hS_eq]; linarith [mul_nonneg hη0.le (add_nonneg hlam_nn hLB_nn)]) ?_
       have hw₂_le1 : ‖w₂‖ ≤ 1 := by
         have hv_le1 : ‖vStar‖ ≤ 1 := by
           nlinarith only [hxStar_sq, hKKT_c.2.2.1, sq_nonneg ‖xmin‖, norm_nonneg vStar,
@@ -1419,10 +1453,11 @@ lemma linear_step_of_isHardCaseII [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.I
             have h1 := mul_le_mul_of_nonneg_left hx_ball_norm (by positivity : 0 ≤ 1 + η * lamStar)
             have h2 := mul_le_mul_of_nonneg_left hu_le1 hη0.le
             linarith only [h1, h2]
-        _ ≤ S := by dsimp [S]; linarith only [mul_nonneg hη0.le hLB_nn]
+        _ ≤ S := by rw [hS_eq]; linarith only [mul_nonneg hη0.le hLB_nn]
     have hstep_lb :=
       norm_scaled_step_sub_ge_of_orth_nonzero hv0 hvu hx_ball_norm hvx hη0 hS_pos hS_ge
     dsimp only at hstep_lb
+    rw [← hc_proj_eq] at hstep_lb
     have hpg_eq : seq (k + 1) - x =
         (max 1 ‖(1 + η * lamStar) • x - η • u‖)⁻¹ • ((1 + η * lamStar) • x - η • u) - x := by
       rw [hstep_seq k (by omega), (pgStep_eq_scaled_step c η x).2.2, hs_eq]
@@ -1436,49 +1471,23 @@ lemma linear_step_of_isHardCaseII [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.I
       rwa [mul_pow] at h1
     have hx_sub := trsObj_sub_eq_of_kkt hH hKKT x
     have hw_ofLp : w.ofLp = x.ofLp - xStar.ofLp := rfl
-    rw [hlam_ball_zero, add_zero, hB_eq, ← hw_ofLp] at hx_sub
-    have hquad_ub : dotProduct w.ofLp (B.mulVec w.ofLp) ≤ LB * ‖w₂‖ ^ 2 := by
-      have hw_split : w.ofLp = (minEigProj hH w).ofLp + w₂.ofLp := by
-        rw [← WithLp.ofLp_add, minEigProj_add_orthMinEigProj]
-      have hsym_B : B.IsHermitian := by
-        simpa [B, sub_eq_add_neg, neg_smul] using shifted_isHermitian hH (-minEig H)
-      have hquad_w₂ :
-          dotProduct w.ofLp (B.mulVec w.ofLp) = dotProduct w₂.ofLp (B.mulVec w₂.ofLp) := by
-        rw [hw_split, mulVec_add, shifted_mulVec_minEigProj, zero_add, add_dotProduct,
-          dotProduct_mulVec_comm hsym_B, shifted_mulVec_minEigProj, dotProduct_zero, zero_add]
-      rw [hquad_w₂]
-      calc
-        dotProduct w₂.ofLp (B.mulVec w₂.ofLp)
-            ≤ ‖w₂‖ * ‖u‖ := by rw [← inner_euclidean_eq_dotProduct]; exact real_inner_le_norm _ _
-        _ ≤ ‖w₂‖ * (LB * ‖w₂‖) := mul_le_mul_of_nonneg_left hu_le (norm_nonneg w₂)
-        _ = LB * ‖w₂‖ ^ 2 := by ring
-    have hγ_le : γ ≤ (2 * c₀ * c_proj * δ ^ 2) / (LB + 1) := min_le_right _ _
-    have hγ_mul : γ * (LB + 1) ≤ 2 * c₀ * c_proj * δ ^ 2 := (le_div_iff₀ (by positivity)).mp hγ_le
-    have h1 : γ * (LB + 1) * ‖w₂‖ ^ 2 ≤ (2 * c₀ * c_proj * δ ^ 2) * ‖w₂‖ ^ 2 :=
-      mul_le_mul_of_nonneg_right hγ_mul (sq_nonneg ‖w₂‖)
-    have h2 : (2 * c₀ * c_proj * δ ^ 2) * ‖w₂‖ ^ 2 = (2 * c₀) * (c_proj * (δ ^ 2 * ‖w₂‖ ^ 2)) := by
-      ring
-    have h3 : (2 * c₀) * (c_proj * (δ ^ 2 * ‖w₂‖ ^ 2)) ≤ (2 * c₀) * (c_proj * ‖u‖ ^ 2) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hgap_sq hc_proj_pos.le)
-        (by linarith only [hc₀])
-    have h4 : (2 * c₀) * (c_proj * ‖u‖ ^ 2) ≤ (2 * c₀) * ‖seq (k + 1) - x‖ ^ 2 :=
-      mul_le_mul_of_nonneg_left hstep_lb (by linarith only [hc₀])
-    have h4' : (2 * c₀) * ‖seq (k + 1) - x‖ ^ 2 ≤
-        2 * (trsObj H c x - trsObj H c (seq (k + 1))) := by
-      change 2 * (1 / η - opNormMat H / 2) * _ ≤ 2 * (trsObj H c (seq k) - trsObj H c (seq (k + 1)))
-      linarith only [hdesc]
-    have h5 : γ * ((1 / 2) * dotProduct w.ofLp (B.mulVec w.ofLp)) ≤
-        γ * ((1 / 2) * (LB * ‖w₂‖ ^ 2)) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hquad_ub (by norm_num)) hγ_pos.le
-    have h6 : (1 / 2) * γ * (LB + 1) * ‖w₂‖ ^ 2 =
-        γ * ((1 / 2) * (LB * ‖w₂‖ ^ 2)) + (1 / 2) * γ * ‖w₂‖ ^ 2 := by ring
-    have h7 : 0 ≤ (1 / 2) * γ * ‖w₂‖ ^ 2 := by positivity
-    have hγ_obj : γ * (trsObj H c x - trsObj H c xStar) =
-        γ * ((1 / 2) * dotProduct w.ofLp (B.mulVec w.ofLp)) := by rw [hx_sub]
-    linarith only [hγ_obj, h1, h2, h3, h4, h4', h5, h6, h7]
+    rw [hlam_ball_zero, add_zero, hB_eq, ← hw_ofLp, ← hB_def] at hx_sub
+    have hγ_mul : γ * (LB + 1) ≤ 2 * c₀ * c_proj * δ ^ 2 :=
+      (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
+    rw [← hc₀_eq] at hdesc
+    have hstep_ge : γ * (LB + 1) * ‖w₂‖ ^ 2 ≤ 2 * (trsObj H c x - trsObj H c (seq (k + 1))) := by
+      have h1 : γ * (LB + 1) * ‖w₂‖ ^ 2 ≤ 2 * c₀ * (c_proj * (δ ^ 2 * ‖w₂‖ ^ 2)) := by
+        calc γ * (LB + 1) * ‖w₂‖ ^ 2 ≤ (2 * c₀ * c_proj * δ ^ 2) * ‖w₂‖ ^ 2 :=
+              mul_le_mul_of_nonneg_right hγ_mul (sq_nonneg _)
+          _ = 2 * c₀ * (c_proj * (δ ^ 2 * ‖w₂‖ ^ 2)) := by ring
+      have h2 : 2 * c₀ * (c_proj * (δ ^ 2 * ‖w₂‖ ^ 2)) ≤ 2 * c₀ * (c_proj * ‖u‖ ^ 2) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hgap_sq hc_proj_pos.le)
+          (by linarith only [hc₀])
+      have h3 : 2 * c₀ * (c_proj * ‖u‖ ^ 2) ≤ 2 * c₀ * ‖seq (k + 1) - x‖ ^ 2 :=
+        mul_le_mul_of_nonneg_left hstep_lb (by linarith only [hc₀])
+      linarith only [h1, h2, h3, hdesc]
+    linarith only [hstep_ge, hobj_ub_aux hx_sub]
 
 end LocalDescentTools
 
 end Papers.arxiv_2207_05597
-
-

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pagdame Tiebekabe, Serge Adonsou, "On
    Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci",
-   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v1, DOI:
+   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v2, DOI:
    https://doi.org/10.26637/mjm1003/003. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,8 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2207_11331.PadovanFibonacci
-public import Papers.arxiv_2207_11331.TranscendentalTools
+public import PaperLib.NumberTheory.Analytic.FareyArcs.Defs
+public import TauCeti.NumberTheory.DiophantineApproximation.ContinuedFractions.Basic
 
+import Papers.arxiv_2207_11331.TranscendentalTools
 import Mathlib.Tactic
 
 /-!
@@ -24,7 +26,7 @@ $\log \delta$, $\log \alpha$, and $\log(\sqrt{5} a)$ via balanced binary-tree ev
 hyperbolic arctangent series, and identifies the 118th continued-fraction convergent
 `convP1 / convQ1` of $\tau = \log \delta / \log \alpha$ using Legendre's criterion, for Pagdame
 Tiebekabe and Serge Adonsou, *On Pillai's problem involving two linear recurrent sequences : Padovan
-and Fibonacci* (`arXiv:2207.11331v1`), all proved under standard Lean axioms.
+and Fibonacci* (`arXiv:2207.11331v2`), all proved under standard Lean axioms.
 
 ## Main declarations
 

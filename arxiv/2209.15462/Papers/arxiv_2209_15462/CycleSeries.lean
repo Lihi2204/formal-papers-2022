@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Edelman, Avigayil Helman,
    "Asymptotically periodic points, bifurcations, and transition to chaos in fractional
-   difference maps", arXiv:2209.15462 (v1), https://arxiv.org/abs/2209.15462. Original paper
+   difference maps", arXiv:2209.15462 (v2), https://arxiv.org/abs/2209.15462. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 /-!
 # Closed-Form Cycle Series Coefficients $S_{p,l}$ for Even and Odd Periods
 
-This module formalizes Section 3 of Edelman and Helman (`arXiv:2209.15462v1`): the 6-step
+This module formalizes Section 3 of Edelman and Helman (`arXiv:2209.15462v2`): the 6-step
 transformation chain expressing the Caputo cycle coefficients $S_{p,l}$ in terms of generalized
 binomial coefficients $\binom{1 - \alpha}{lk + p - 1}$, the closed-form
 trigonometric multisection formulas for even periods $l = 2n$ and odd periods
@@ -49,7 +49,7 @@ explicit evaluation at $l = 4, p = 2, \alpha = 1/2$ demonstrating that $S_{2,4} 
 
 ## Source correspondence
 
-* `PerPointLetCorr.tex` (`arXiv:2209.15462v1`, Section 3):
+* `PerPointLetCorr.tex` (`arXiv:2209.15462v2`, Section 3):
   - Eq.: `caputoS_eq_tsum_fallingFactorial` through
     `caputoS_eq_gamma_mul_tsum_ringChoose`.
   - Eq.: `caputoS_even`.

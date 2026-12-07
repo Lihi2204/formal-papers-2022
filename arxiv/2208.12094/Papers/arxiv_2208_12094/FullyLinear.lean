@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -30,7 +30,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalization of uniformly equivalent norms, covering sets, smoothness with Lipschitz gradients,
 fully linear scalar and vector models, enlarged trust-region error bounds, and maximum-scalarization
 model error bounds from Manuel Berkemeier and Sebastian Peitz, *Multi-Objective Trust-Region Filter
-Method for Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`).
+Method for Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v2`).
 
 ## Main declarations
 
@@ -77,49 +77,48 @@ Method for Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`)
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- `\label{ass:covering}`: `coveringSet`, `HasCoveringRadii`,
+- Assumption 2 (`.tex:836-848`): `coveringSet`, `HasCoveringRadii`,
   `trustRegionBall_subset_coveringSet`.
-- `\label{ass:lipschitz_gradients_true}`: `IsSmoothLipGradOn`, `IsSmoothLipGradFamilyOn`,
+- Assumption 3 (`.tex:869-876`): `IsSmoothLipGradOn`, `IsSmoothLipGradFamilyOn`,
   `IsProblemSmoothOn`.
-- `\label{def:fully_linear_models}`: `IsFullyLinearOn`, `IsFullyLinearClassWith`,
+- Definition 1 (`.tex:881-911`): `IsFullyLinearOn`, `IsFullyLinearClassWith`,
   `IsFullyLinearClass` (error bounds and global Lipschitz gradient condition).
-- `\label{def:fully_linear_vector_models}`: `IsFullyLinearVecOn`,
+- Definition 2 (`.tex:913-934`): `IsFullyLinearVecOn`,
   `isFullyLinearVecOn_of_components`, `isFullyLinearVecClass_of_components`.
-- `\label{thm:fully_linear_enlarged_trust_region}`: `isFullyLinearOn_enlarged`,
+- Lemma 1 (`.tex:941-956`): `isFullyLinearOn_enlarged`,
   `isFullyLinearOn_enlarged_normTwo`, `isFullyLinearOn_enlarged_counterexample`.
-- `\label{ass:fully_linear_models}`: `IsInterpolatingAt`, `IsInterpolatingVecAt`,
+- Assumption 4 (`.tex:958-967`): `IsInterpolatingAt`, `IsInterpolatingVecAt`,
   `IsEnlargedConstants`, `IsFullyLinearProblemModels`,
   `IsFullyLinearProblemModels.enlarged`.
-- `\label{ass:equivalent_norms}`: `IsEquivNorm`, `IsUniformlyEquivNorms`,
+- Assumption 6 (`.tex:1194-1208`): `IsEquivNorm`, `IsUniformlyEquivNorms`,
   `isEquivNorm_of_ball`.
-- `\label{remark:equivalent_norms}`: `IsEquivNorm.pairwise`,
+- Remark 1 (`.tex:1210-1213`): `IsEquivNorm.pairwise`,
   `remark_equivalent_norms_counterexample`.
-- `\label{eqn:fully_linear_scalarization}`: `abs_maxScalar_sub_maxScalar_le`,
+- Eq. `(4.18)` (`.tex:2595`): `abs_maxScalar_sub_maxScalar_le`,
   `abs_maxScalar_sub_le`.
 
 ## Formalization Notes
 
-1. **`\label{remark:equivalent_norms}`**: the source states that two norms
-   `c`-equivalent to the Euclidean norm are pairwise equivalent with constants `1 / c ^ 2` and
-   `c`; the true symmetric upper constant is `c ^ 2` (`IsEquivNorm.pairwise`), which the paper
-   uses later in its appendix. `remark_equivalent_norms_counterexample` refutes the literal
-   upper constant `c` on `ℝ¹` for `c = 2`.
-2. **`\label{thm:fully_linear_enlarged_trust_region}`**: the source states
-   `L^{\hat f} + L^f ≤ e` instead of `L^{\hat f} + L^f ≤ \dot e` (and for general
-   `c`-equivalent trust-region norms, `c * (L^{\hat f} + L^f) ≤ \dot e` and `c * \dot e / 2 ≤ e`),
-   and implicitly requires the enlarged ball to remain in the smooth domain.
-   `isFullyLinearOn_enlarged_counterexample` exhibits a smooth function and globally Lipschitz
-   gradient model satisfying `L^{\hat f} + L^f ≤ e` and `\dot e / 2 ≤ e` whose gradient error
-   exceeds `\dot e * \tilde Δ` on the enlarged ball.
-3. **`\label{ass:equivalent_norms}`**: states norm equivalence for
-   `x ∈ \mathcal{C}(\mathcal{X})`, whereas the algorithm applies equivalence to arbitrary step
-   vectors and differences; `isEquivNorm_of_ball` shows that equivalence on any centered ball
-   extends globally by homogeneity.
+1. **Remark 1 (`.tex:1210-1213`)**: the source states that two norms `c`-equivalent to the
+   Euclidean norm are pairwise equivalent with constants `1 / c ^ 2` and `c`; the true symmetric
+   upper constant is `c ^ 2` (`IsEquivNorm.pairwise`), which the paper uses later in its
+   appendix. `remark_equivalent_norms_counterexample` refutes the literal upper constant `c` on
+   `ℝ¹` for `c = 2`.
+2. **Lemma 1 (`.tex:941-956`)**: the source states `L^{f̂} + L^f ≤ e` instead of
+   `L^{f̂} + L^f ≤ edot` (and for general `c`-equivalent trust-region norms,
+   `c * (L^{f̂} + L^f) ≤ edot` and `c * edot / 2 ≤ e`), and implicitly requires the enlarged ball
+   to remain in the smooth domain. `isFullyLinearOn_enlarged_counterexample` exhibits a smooth
+   function and globally Lipschitz gradient model satisfying `L^{f̂} + L^f ≤ e` and `edot / 2 ≤ e`
+   whose gradient error exceeds `edot * Δtilde` on the enlarged ball.
+3. **Assumption 6 (`.tex:1194-1208`)**: states norm equivalence for `x ∈ C(X)`, whereas the
+   algorithm applies equivalence to arbitrary step vectors and differences; `isEquivNorm_of_ball`
+   shows that equivalence on any centered ball extends globally by homogeneity.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped InnerProductSpace NNReal Topology
@@ -133,11 +132,11 @@ noncomputable def normTwoSeminorm (n : ℕ) : Seminorm ℝ (EuclideanSpace ℝ (
   Seminorm.of (fun x ↦ ‖x‖) norm_add_le (fun a x ↦ by rw [norm_smul, Real.norm_eq_abs])
 
 lemma normTwoSeminorm_def (n : ℕ) :
-    ⇑(normTwoSeminorm n) = fun x : EuclideanSpace ℝ (Fin n) ↦ ‖x‖ := rfl
+    ⇑(normTwoSeminorm n) = fun x : EuclideanSpace ℝ (Fin n) ↦ ‖x‖ := by rfl
 
 @[simp, grind =]
 lemma normTwoSeminorm_apply (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
-    normTwoSeminorm n x = ‖x‖ := rfl
+    normTwoSeminorm n x = ‖x‖ := by rfl
 
 /-- The `ℓ_∞` norm is bounded above by the Euclidean `ℓ₂` norm on `ℝ^n`. -/
 theorem normInfSeminorm_le_normTwoSeminorm (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
@@ -336,7 +335,7 @@ def trustRegionBall {n : ℕ} (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n)))
 
 lemma trustRegionBall_def {n : ℕ} (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n)))
     (x : EuclideanSpace ℝ (Fin n)) (Δ : ℝ) :
-    trustRegionBall ν x Δ = {y | ν (y - x) ≤ Δ} := rfl
+    trustRegionBall ν x Δ = {y | ν (y - x) ≤ Δ} := by rfl
 
 @[simp, grind =]
 lemma mem_trustRegionBall_iff {n : ℕ} (ν : Seminorm ℝ (EuclideanSpace ℝ (Fin n)))
@@ -434,9 +433,9 @@ def coveringSet {n : ℕ} (xSeq : ℕ → EuclideanSpace ℝ (Fin n))
 
 lemma coveringSet_def {n : ℕ} (xSeq : ℕ → EuclideanSpace ℝ (Fin n))
     (νSeq : ℕ → Seminorm ℝ (EuclideanSpace ℝ (Fin n))) (ΔBarSeq : ℕ → ℝ) :
-    coveringSet xSeq νSeq ΔBarSeq = ⋃ k : ℕ, trustRegionBall (νSeq k) (xSeq k) (ΔBarSeq k) := rfl
+    coveringSet xSeq νSeq ΔBarSeq = ⋃ k : ℕ, trustRegionBall (νSeq k) (xSeq k) (ΔBarSeq k) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_coveringSet_iff {n : ℕ} (xSeq : ℕ → EuclideanSpace ℝ (Fin n))
     (νSeq : ℕ → Seminorm ℝ (EuclideanSpace ℝ (Fin n))) (ΔBarSeq : ℕ → ℝ)
     (y : EuclideanSpace ℝ (Fin n)) :

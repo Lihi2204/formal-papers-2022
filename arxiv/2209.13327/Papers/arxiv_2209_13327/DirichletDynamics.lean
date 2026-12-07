@@ -55,7 +55,7 @@ Corresponds to `sy1019.tex` (`arXiv:2209.13327`):
 ## Formalization notes
 
 In `Theorem \ref{m1}` and the Section 4.3 semitrivial exclusion theorem
-(`sy1019.tex`, lines 226–254, 1049–1051, `arXiv:2209.13327v1`):
+(`sy1019.tex`, lines 226–254, 1049–1051, `arXiv:2209.13327v4`):
 1. `theorem_1_3_dirichlet_dynamics` and `theorem_4_6_dirichlet_semitrivial` explicitly include
    nonnegativity `u_0, v_0 \ge 0`, `t = 0` Dirichlet compatibility `u_0 = v_0 = 0` on
    `\partial \Omega` (witnessed by `GlobalWellPosedness.counterexample_dirichlet_without_compat`

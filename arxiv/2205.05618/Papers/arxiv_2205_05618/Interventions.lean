@@ -52,7 +52,7 @@ Reference to Immigration from Urban to Rural Population* (`arXiv:2205.05618`).
   controls) strictly outperforms Row 17 (`0.9, 0.9, 0.9, 0.6, 0.9, 0.6`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_05618
 
@@ -78,9 +78,15 @@ namespace InterventionControls
 /-- Zero-intervention baseline `ε = (0, 0, 0, 0, 0, 0)`. -/
 def zero : InterventionControls := ⟨0, 0, 0, 0, 0, 0⟩
 
+/-- Defining equality for `InterventionControls.zero`. -/
+theorem zero_def : zero = ⟨0, 0, 0, 0, 0, 0⟩ := by rfl
+
 /-- Uniform high-efficacy profile `(0.9, 0.9, 0.9, 0.9, 0.9, 0.9)`. -/
 noncomputable def maxNine : InterventionControls :=
   ⟨9 / 10, 9 / 10, 9 / 10, 9 / 10, 9 / 10, 9 / 10⟩
+
+/-- Defining equality for `InterventionControls.maxNine`. -/
+theorem maxNine_def : maxNine = ⟨9 / 10, 9 / 10, 9 / 10, 9 / 10, 9 / 10, 9 / 10⟩ := by rfl
 
 /-- Admissibility of control parameters: `0 ≤ ε₁ᵢ < 1` and `0 ≤ ε₂ᵢ, ε₃ᵢ`. -/
 def IsAdmissible (u : InterventionControls) : Prop :=
@@ -89,22 +95,23 @@ def IsAdmissible (u : InterventionControls) : Prop :=
 
 theorem isAdmissible_def (u : InterventionControls) :
     u.IsAdmissible = (0 ≤ u.ε₁₁ ∧ u.ε₁₁ < 1 ∧ 0 ≤ u.ε₁₂ ∧ u.ε₁₂ < 1 ∧
-      0 ≤ u.ε₂₁ ∧ 0 ≤ u.ε₂₂ ∧ 0 ≤ u.ε₃₁ ∧ 0 ≤ u.ε₃₂) := rfl
+      0 ≤ u.ε₂₁ ∧ 0 ≤ u.ε₂₂ ∧ 0 ≤ u.ε₃₁ ∧ 0 ≤ u.ε₃₂) := by rfl
 
 @[grind =] theorem isAdmissible_iff {u : InterventionControls} :
     u.IsAdmissible ↔ 0 ≤ u.ε₁₁ ∧ u.ε₁₁ < 1 ∧ 0 ≤ u.ε₁₂ ∧ u.ε₁₂ < 1 ∧
-      0 ≤ u.ε₂₁ ∧ 0 ≤ u.ε₂₂ ∧ 0 ≤ u.ε₃₁ ∧ 0 ≤ u.ε₃₂ := Iff.rfl
+      0 ≤ u.ε₂₁ ∧ 0 ≤ u.ε₂₂ ∧ 0 ≤ u.ε₃₁ ∧ 0 ≤ u.ε₃₂ := by exact Iff.rfl
 
 /-- Efficacy-bounded controls: admissible with `ε₂ᵢ, ε₃ᵢ ≤ 1`. -/
 def IsEfficacyBounded (u : InterventionControls) : Prop :=
   u.IsAdmissible ∧ u.ε₂₁ ≤ 1 ∧ u.ε₂₂ ≤ 1 ∧ u.ε₃₁ ≤ 1 ∧ u.ε₃₂ ≤ 1
 
 theorem isEfficacyBounded_def (u : InterventionControls) :
-    u.IsEfficacyBounded = (u.IsAdmissible ∧ u.ε₂₁ ≤ 1 ∧ u.ε₂₂ ≤ 1 ∧ u.ε₃₁ ≤ 1 ∧ u.ε₃₂ ≤ 1) := rfl
+    u.IsEfficacyBounded = (u.IsAdmissible ∧ u.ε₂₁ ≤ 1 ∧ u.ε₂₂ ≤ 1 ∧ u.ε₃₁ ≤ 1 ∧ u.ε₃₂ ≤ 1) := by
+  rfl
 
 @[grind =] theorem isEfficacyBounded_iff {u : InterventionControls} :
-    u.IsEfficacyBounded ↔ u.IsAdmissible ∧ u.ε₂₁ ≤ 1 ∧ u.ε₂₂ ≤ 1 ∧ u.ε₃₁ ≤ 1 ∧ u.ε₃₂ ≤ 1 :=
-  Iff.rfl
+    u.IsEfficacyBounded ↔ u.IsAdmissible ∧ u.ε₂₁ ≤ 1 ∧ u.ε₂₂ ≤ 1 ∧ u.ε₃₁ ≤ 1 ∧ u.ε₃₂ ≤ 1 := by
+  exact Iff.rfl
 
 /-- Zero-intervention controls are efficacy-bounded. -/
 theorem zero_isEfficacyBounded : zero.IsEfficacyBounded := by
@@ -121,20 +128,20 @@ def Dominates (v u : InterventionControls) : Prop :=
 
 theorem dominates_def (v u : InterventionControls) :
     v.Dominates u = (u.ε₁₁ ≤ v.ε₁₁ ∧ u.ε₁₂ ≤ v.ε₁₂ ∧ u.ε₂₁ ≤ v.ε₂₁ ∧
-      u.ε₂₂ ≤ v.ε₂₂ ∧ u.ε₃₁ ≤ v.ε₃₁ ∧ u.ε₃₂ ≤ v.ε₃₂) := rfl
+      u.ε₂₂ ≤ v.ε₂₂ ∧ u.ε₃₁ ≤ v.ε₃₁ ∧ u.ε₃₂ ≤ v.ε₃₂) := by rfl
 
 @[grind =] theorem dominates_iff {v u : InterventionControls} :
     v.Dominates u ↔ u.ε₁₁ ≤ v.ε₁₁ ∧ u.ε₁₂ ≤ v.ε₁₂ ∧ u.ε₂₁ ≤ v.ε₂₁ ∧
-      u.ε₂₂ ≤ v.ε₂₂ ∧ u.ε₃₁ ≤ v.ε₃₁ ∧ u.ε₃₂ ≤ v.ε₃₂ := Iff.rfl
+      u.ε₂₂ ≤ v.ε₂₂ ∧ u.ε₃₁ ≤ v.ε₃₁ ∧ u.ε₃₂ ≤ v.ε₃₂ := by exact Iff.rfl
 
 /-- Strict componentwise dominance: `v.Dominates u` with at least one strict component. -/
 def StrictDominates (v u : InterventionControls) : Prop := v.Dominates u ∧ v ≠ u
 
 theorem strictDominates_def (v u : InterventionControls) :
-    v.StrictDominates u = (v.Dominates u ∧ v ≠ u) := rfl
+    v.StrictDominates u = (v.Dominates u ∧ v ≠ u) := by rfl
 
 @[grind =] theorem strictDominates_iff {v u : InterventionControls} :
-    v.StrictDominates u ↔ v.Dominates u ∧ v ≠ u := Iff.rfl
+    v.StrictDominates u ↔ v.Dominates u ∧ v ≠ u := by exact Iff.rfl
 
 end InterventionControls
 
@@ -158,6 +165,27 @@ noncomputable def controlledSEIRField (params : Params) (u : InterventionControl
       params.μc * x .Er)
     (kr * x .Er - γr * x .Ir - params.μc * x .Ir)
     (γr * x .Ir - params.μc * x .Rr)
+
+/-- Defining equality for `controlledSEIRField`. -/
+theorem controlledSEIRField_def (params : Params) (u : InterventionControls)
+    (x : EuclideanSpace ℝ Compartment) :
+    controlledSEIRField params u x =
+      let N := totalPop x
+      let ku := params.k * (1 - u.ε₁₁)
+      let kr := params.k * (1 - u.ε₁₂)
+      let γu := params.γ * (1 + u.ε₂₁) * (1 + u.ε₃₁)
+      let γr := params.γ * (1 + u.ε₂₂) * (1 + u.ε₃₂)
+      mkState
+        (params.b₁ - params.β * x .Su * x .Iu / N - params.μc * x .Su - params.m * x .Su)
+        (params.β * x .Su * x .Iu / N - ku * x .Eu - params.μc * x .Eu - params.m * x .Eu)
+        (ku * x .Eu - γu * x .Iu - params.μc * x .Iu)
+        (γu * x .Iu - params.μc * x .Ru)
+        (params.p * params.m * (x .Su + x .Eu) - params.d₁ * x .Qr)
+        ((1 - params.p) * params.m * x .Su - params.β * x .Sr * x .Ir / N - params.μc * x .Sr)
+        ((1 - params.p) * params.m * x .Eu + params.β * x .Sr * x .Ir / N - kr * x .Er -
+          params.μc * x .Er)
+        (kr * x .Er - γr * x .Ir - params.μc * x .Ir)
+        (γr * x .Ir - params.μc * x .Rr) := by rfl
 
 /-- Under zero interventions `InterventionControls.zero`, `controlledSEIRField` reduces to
 `seirField`. -/
@@ -239,6 +267,45 @@ noncomputable def effectiveR0PaperPrinted (params : Params) (u : InterventionCon
 /-- Percentage reduction `((R₀ - R_E) / R₀) * 100` (`chapter05.tex:45`). -/
 noncomputable def percentReductionR0 (baseR0 effR0 : ℝ) : ℝ :=
   (baseR0 - effR0) / baseR0 * 100
+
+/-- Defining equality for `controlledR0u`. -/
+theorem controlledR0u_def (params : Params) (u : InterventionControls) :
+    controlledR0u params u =
+      params.β * dfePropUrban params * (params.k * (1 - u.ε₁₁)) /
+        ((params.γ * (1 + u.ε₂₁) * (1 + u.ε₃₁) + params.μc) *
+          (params.k * (1 - u.ε₁₁) + params.m + params.μc)) := by rfl
+
+/-- Defining equality for `controlledR0r`. -/
+theorem controlledR0r_def (params : Params) (u : InterventionControls) :
+    controlledR0r params u =
+      params.β * dfePropRural params * (params.k * (1 - u.ε₁₂)) /
+        ((params.γ * (1 + u.ε₂₂) * (1 + u.ε₃₂) + params.μc) *
+          (params.k * (1 - u.ε₁₂) + params.μc)) := by rfl
+
+/-- Defining equality for `controlledR0`. -/
+theorem controlledR0_def (params : Params) (u : InterventionControls) :
+    controlledR0 params u = max (controlledR0u params u) (controlledR0r params u) := by rfl
+
+/-- Defining equality for `effectiveR0Pooled`. -/
+theorem effectiveR0Pooled_def (params : Params) (u : InterventionControls) :
+    effectiveR0Pooled params u =
+      params.β * dfePropUrban params * params.k * (1 - u.ε₁₁) * (1 - u.ε₁₂) /
+        ((params.k * (1 - u.ε₁₁) * (1 - u.ε₁₂) + params.m + params.μc) *
+          (params.γ * (1 + u.ε₂₁) * (1 + u.ε₂₂) * (1 + u.ε₃₁) * (1 + u.ε₃₂) +
+            params.μc)) := by rfl
+
+/-- Defining equality for `effectiveR0PaperPrinted`. -/
+theorem effectiveR0PaperPrinted_def (params : Params) (u : InterventionControls) :
+    effectiveR0PaperPrinted params u =
+      params.β * dfePropUrban params * params.k * (1 - u.ε₁₁) * (1 - u.ε₁₂) /
+        (totalPop (dfe params) * (params.m + params.μc) *
+          (params.k * (1 - u.ε₁₁) * (1 - u.ε₁₂) + params.m + params.μc) *
+          (params.γ * (1 + u.ε₂₁) * (1 + u.ε₂₂) * (1 + u.ε₃₁) * (1 + u.ε₃₂) +
+            params.μc)) := by rfl
+
+/-- Defining equality for `percentReductionR0`. -/
+theorem percentReductionR0_def (baseR0 effR0 : ℝ) :
+    percentReductionR0 baseR0 effR0 = (baseR0 - effR0) / baseR0 * 100 := by rfl
 
 @[simp, grind =] theorem controlledR0u_zero (params : Params) :
     controlledR0u params InterventionControls.zero = R0u params := by
@@ -537,6 +604,27 @@ noncomputable def table51Controls (i : Fin 17) : InterventionControls :=
   | 14 => ⟨9 / 10, 9 / 10, 6 / 10, 3 / 10, 6 / 10, 3 / 10⟩
   | 15 => ⟨9 / 10, 9 / 10, 6 / 10, 6 / 10, 6 / 10, 6 / 10⟩
   | _  => ⟨9 / 10, 9 / 10, 9 / 10, 6 / 10, 9 / 10, 6 / 10⟩
+
+/-- Defining equality for `table51Controls`. -/
+theorem table51Controls_def (i : Fin 17) :
+    table51Controls i = match i.val with
+      | 0  => ⟨0, 0, 0, 0, 0, 0⟩
+      | 1  => ⟨0, 0, 3 / 10, 3 / 10, 3 / 10, 3 / 10⟩
+      | 2  => ⟨0, 0, 3 / 10, 6 / 10, 3 / 10, 6 / 10⟩
+      | 3  => ⟨0, 0, 6 / 10, 6 / 10, 6 / 10, 6 / 10⟩
+      | 4  => ⟨0, 0, 9 / 10, 6 / 10, 9 / 10, 6 / 10⟩
+      | 5  => ⟨3 / 10, 3 / 10, 3 / 10, 3 / 10, 3 / 10, 3 / 10⟩
+      | 6  => ⟨3 / 10, 3 / 10, 6 / 10, 3 / 10, 6 / 10, 3 / 10⟩
+      | 7  => ⟨3 / 10, 3 / 10, 6 / 10, 6 / 10, 6 / 10, 6 / 10⟩
+      | 8  => ⟨3 / 10, 3 / 10, 9 / 10, 6 / 10, 9 / 10, 6 / 10⟩
+      | 9  => ⟨6 / 10, 6 / 10, 3 / 10, 3 / 10, 3 / 10, 3 / 10⟩
+      | 10 => ⟨6 / 10, 6 / 10, 6 / 10, 3 / 10, 6 / 10, 3 / 10⟩
+      | 11 => ⟨6 / 10, 6 / 10, 6 / 10, 6 / 10, 6 / 10, 6 / 10⟩
+      | 12 => ⟨6 / 10, 6 / 10, 9 / 10, 6 / 10, 9 / 10, 6 / 10⟩
+      | 13 => ⟨9 / 10, 9 / 10, 3 / 10, 3 / 10, 3 / 10, 3 / 10⟩
+      | 14 => ⟨9 / 10, 9 / 10, 6 / 10, 3 / 10, 6 / 10, 3 / 10⟩
+      | 15 => ⟨9 / 10, 9 / 10, 6 / 10, 6 / 10, 6 / 10, 6 / 10⟩
+      | _  => ⟨9 / 10, 9 / 10, 9 / 10, 6 / 10, 9 / 10, 6 / 10⟩ := by rfl
 
 /-- Every row of Table 5.1 (`table51Controls i`) is efficacy-bounded. -/
 theorem table51Controls_isEfficacyBounded (i : Fin 17) :

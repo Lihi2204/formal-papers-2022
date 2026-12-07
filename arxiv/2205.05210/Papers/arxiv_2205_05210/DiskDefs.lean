@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 # Unit-Disc Holomorphic Spaces, Weighted Dirichlet Spaces, and Property $(\star)$
 
 Definitions and APIs for Section 6 of Jianjun Jin, Shuan Tang, and Xiaogao Feng, *Hilbert-type
-operators acting between weighted Fock spaces* (`arXiv:2205.05210v1`, *Complex Anal. Oper. Theory*
+operators acting between weighted Fock spaces* (`arXiv:2205.05210v5`, *Complex Anal. Oper. Theory*
 **16**, 103 (2022)): weighted Dirichlet-type spaces $D^p_\alpha(\mathbb{D})$, the abstract
 holomorphic unit-disc space mixin `IsDiskHolomorphicSpace`, monotone Taylor coefficient
 characterization `HasMonotoneTaylorProperty` (Property $(\star)$), and the generalized Hilbert-type

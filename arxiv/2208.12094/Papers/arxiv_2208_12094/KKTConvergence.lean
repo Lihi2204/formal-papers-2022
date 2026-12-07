@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -18,6 +18,7 @@ public import Papers.arxiv_2208_12094.Subproblems
 import PaperLib.Optimization.IntegerProgramming.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.Sequences
 
@@ -26,7 +27,7 @@ import Mathlib.Topology.Sequences
 
 Formalization of convergence of quasi-stationary limit points to multi-objective KKT points under
 MFCQ from Manuel Berkemeier and Sebastian Peitz, *Multi-Objective Trust-Region Filter Method for
-Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`):
+Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v2`):
 
 1. **True-objective criticality transfer**:
    pointwise Lipschitz comparison of `critVal` under gradient perturbation
@@ -40,13 +41,14 @@ Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`):
 3. **Multiplier boundedness under MFCQ**: compactness and contradiction argument on the unit
    sphere of `(Fin M → ℝ) × (Fin P → ℝ)` showing that normalized dual multipliers `(y4_k, y5_k)`
    stay uniformly bounded when MFCQ holds at the limit (`bdd_dual_multipliers_of_hasMFCQ`).
-4. **Main KKT convergence theorem**: every feasible limit point of a quasi-stationary sequence
-   satisfying MFCQ is a multi-objective KKT point (`kkt_of_quasiStationary_limit` and
-   inexact-objective corollary `kkt_of_inexact_quasiStationary_limit`).
-5. **Counterexample to the unnormalized dual proof step**: concrete verification on
-   `twoParabolasProblem` at `(2, 0)` that `(0, β)` (`β > 0`) is infeasible for `(P')` and that
-   the unnormalized dual `(D_k)` admits an unbounded dual-optimal sequence whose normalized limit
-   has nonzero `y^3` (`unnormalized_dual_counterexample`).
+4. **Main KKT convergence theorem**: automatic convergence `n_k → 0` for minimum-norm normal steps
+   under MFCQ (`tendsto_normalStep_zero_of_hasMFCQ`), literal Lemma 21 under global `C^2` data
+   and `(ITRN^k)` (`kkt_of_algorithmic_quasiStationary_limit`), and modular KKT convergence
+   (`kkt_of_quasiStationary_limit`, `kkt_of_inexact_quasiStationary_limit`).
+5. **Unnormalized dual illustration**: concrete verification on `twoParabolasProblem` at `(2, 0)`
+   that `(0, β)` (`β > 0`) is infeasible for `(P')` and that unnormalized duals (`1 ≤ ∑ l, y3 l`)
+   admit an unbounded dual-optimal sequence whose normalized limit has nonzero `y^3`
+   (`unnormalized_dual_counterexample`).
 
 ## Main declarations
 
@@ -56,41 +58,45 @@ Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`):
 - `Papers.arxiv_2208_12094.exists_normalized_dual_multipliers`,
   `Papers.arxiv_2208_12094.forall_primal_le_critVal_normInf`.
 - `Papers.arxiv_2208_12094.bdd_dual_multipliers_of_hasMFCQ`.
-- `Papers.arxiv_2208_12094.kkt_of_quasiStationary_limit`,
+- `Papers.arxiv_2208_12094.tendsto_normalStep_zero_of_hasMFCQ`,
+  `Papers.arxiv_2208_12094.kkt_of_algorithmic_quasiStationary_limit`,
+  `Papers.arxiv_2208_12094.kkt_of_quasiStationary_limit`,
   `Papers.arxiv_2208_12094.kkt_of_inexact_quasiStationary_limit`.
 - `Papers.arxiv_2208_12094.unnormalized_dual_counterexample`.
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- `\label{thm:true_objective_criticality}`: `abs_critVal_sub_critVal_le`,
+- Lemma 20 (`.tex:3726-3747`): `abs_critVal_sub_critVal_le`,
   `abs_critVal_sub_of_isFullyLinearVecOn`, `true_objective_criticality`.
-- Dual LP `(D_k)` and strong duality:
+- Dual LP `(D_k)` and strong duality (Lemma 21 proof, `.tex:3805-4243`):
   `exists_normalized_dual_multipliers`, `forall_primal_le_critVal_normInf`.
 - Boundedness of Lagrange multipliers under MFCQ: `bdd_dual_multipliers_of_hasMFCQ`.
-- KKT convergence at a quasi-stationary limit point: `kkt_of_quasiStationary_limit`,
+- Lemma 21 (`.tex:3781-3803`): `tendsto_normalStep_zero_of_hasMFCQ`,
+  `kkt_of_algorithmic_quasiStationary_limit`, `kkt_of_quasiStationary_limit`,
   `kkt_of_inexact_quasiStationary_limit`.
-- Unnormalized dual / `(P')` proof step:
-  `unnormalized_dual_counterexample`.
+- Unnormalized dual counterexample: `unnormalized_dual_counterexample`.
 
 ## Formalization Notes
 
-1. **Omitted regularity/normal-step hypotheses and criticality point in KKT convergence**:
-   the compiled theorem omits normal-step convergence (`n_k → 0`), normal-step linearized
-   feasibility (`x_k + n_k ∈ L̂_k`), covering membership (`x_k ∈ C(X)`), and local `C^2`
-   regularity on an open neighborhood of `xBar`, and writes `ω` at `x_k` instead of
-   `x_n^k = x_k + n_k` (and `J_h` for `g`'s Jacobian in the proof). `kkt_of_quasiStationary_limit`
-   includes these hypotheses explicitly and evaluates criticality at `x_k + n_k`.
-2. **Unnormalized dual multipliers and `(P')` feasibility**:
-   the proof leaves the objective multiplier sum unnormalized (`1_K^T y^3 ≥ 1` in `(D_k)`),
-   claims `(0, β)` with `β > 0` is feasible and optimal for `(P')`, and deduces that every
-   dual-optimal sequence `{y_k^3}` is bounded with normalized limit `ȳ^3 = 0`. In fact, `(0, β)`
-   with `β > 0` violates `DF d + 1_K β ≤ 0`, and at any KKT point positive multiples of KKT
-   weights remain dual-optimal with value `0` and unbounded norm. Normalizing `∑ l, y3 l = 1` in
-   `exists_normalized_dual_multipliers` preserves the dual objective bound (`ω / S ≤ ω` for
-   `S ≥ 1`) and restores the proof; `unnormalized_dual_counterexample` exhibits both
-   discrepancies on `twoParabolasProblem` at `(2, 0)`.
+1. **Literal Lemma 21 and modular local-`C^2` forms**:
+   the compiled statement of Lemma 21 (`.tex:3781-3803`) does not list Assumption 5 among its
+   hypotheses (though the proof invokes it at `.tex:3818` for `n_k → 0`) and evaluates criticality
+   at `x_n^k` while the proof writes `x^k` (and `J_h` for `g`'s Jacobian at `.tex:3824`). Under
+   `(MOP)`'s global `C^2` regularity (`.tex:469`), `IsNormalStep` (`(ITRN^k)`), full linearity with
+   interpolation, and MFCQ at `xBar`, `tendsto_normalStep_zero_of_hasMFCQ` derives `n_k → 0`
+   directly without Assumption 5, yielding `kkt_of_algorithmic_quasiStationary_limit` literally in
+   `normInfSeminorm`. `kkt_of_quasiStationary_limit` and `kkt_of_inexact_quasiStationary_limit`
+   retain local `C^2` smoothness near `xBar` and explicit `hn_lim` for callers along algorithm
+   subsequences.
+2. **Lemma 21 proof-notation typos**:
+   compiled `arXiv:2208.12094v2` already enforces `1_K^T y^3 = 1` in `(D_k)` (`.tex:3902`) and
+   selects `(d, β)` with `d` adhering to MFCQ in `(P')` (`.tex:4178-4181`). Minor typos in the
+   `.tex` proof are a dropped minus sign on `-I_n` in the scaled dual matrices at `.tex:4031` and
+   `.tex:4128` (affecting only `ỹ^1, ỹ^2 → 0`) and stray `k`-subscripts on the limit
+   multipliers `ȳ_k^3, ȳ_k^4, ȳ_k^5` at `.tex:4202` and `.tex:4238`.
 -/
 
 public section
@@ -160,7 +166,8 @@ theorem abs_critVal_sub_of_isFullyLinearVecOn
     (hfl : IsFullyLinearVecOn f mf S x Δ νTr ef edotF LhatF)
     (hyBall : y ∈ trustRegionBall νTr x Δ ∩ S) (hyL : y ∈ L) (hL : IsClosed L) :
     |critVal mf y L (normTwoSeminorm n) - critVal f y L (normTwoSeminorm n)| ≤ edotF * Δ :=
-  abs_critVal_sub_critVal_le hyL hL fun l ↦ (hfl.2.2.2 l).gradient_error_le hyBall
+  abs_critVal_sub_critVal_le hyL hL fun l ↦
+    (((isFullyLinearVecOn_def ..).mp hfl).2.2.2 l).gradient_error_le hyBall
 
 /-- **True-objective criticality transfer**: if a
 sequence of objective surrogates `mf k` is fully linear on `B_{νTr k}(x_k; Δ_k) ∩ S`,
@@ -183,7 +190,7 @@ theorem true_objective_criticality
     (hcrit : Tendsto (fun k ↦ critVal (mf k) (ySeq k) (LSeq k) (normTwoSeminorm n))
       atTop (𝓝 0)) :
     Tendsto (fun k ↦ critVal f (ySeq k) (LSeq k) (normTwoSeminorm n)) atTop (𝓝 0) := by
-  refine squeeze_zero (fun k ↦ critVal_nonneg (hyL k) _) (fun k ↦ ?_)
+  refine squeeze_zero (fun k ↦ critVal_nonneg (hyL k) (isEquivNorm_normTwoSeminorm n)) (fun k ↦ ?_)
     (by simpa using hcrit.add (hΔ.const_mul edotF))
   have hdiff := abs_critVal_sub_of_isFullyLinearVecOn (hfl k) (hyBall k) (hyL k) (hL k)
   linarith [(abs_sub_le_iff.mp hdiff).2]
@@ -377,6 +384,7 @@ theorem forall_primal_le_critVal_normInf [NeZero K]
   have hβ_le : β ≤ -(Finset.univ.sup' Finset.univ_nonempty
       fun l ↦ ⟪gradient (f l) (x + nStep), d⟫_ℝ) := by
     rw [le_neg, Finset.sup'_le_iff]; intro l _; linarith [hdF l]
+  rw [critVal_def]
   exact hβ_le.trans
     (neg_max_inner_le_critRadiusVal (mf := f) (isEquivNorm_normInfSeminorm n) hdL hd_inf)
 
@@ -658,17 +666,19 @@ theorem kkt_of_quasiStationary_limit [NeZero K]
     fun l ↦ (continuousAt_gradient_of_contDiffOn hU hxBarU (hCf l)).tendsto.comp hxN_lim
   have hDmH_lim : ∀ i, Tendsto (fun k ↦ DmHSeq k i) atTop (𝓝 (gradient (prob.eqCon i) xBar)) :=
     fun i ↦ tendsto_surrogate_grad (continuousAt_gradient_of_contDiffOn hU hxBarU (hCh i))
-      hx_mem hΔ_nonneg (fun k ↦ (hfl_h k).2.2.2 i) hx_lim hΔ_lim
+      hx_mem hΔ_nonneg (fun k ↦ ((isFullyLinearVecOn_def ..).mp (hfl_h k)).2.2.2 i)
+      hx_lim hΔ_lim
   have hDmG_lim : ∀ j, Tendsto (fun k ↦ DmGSeq k j) atTop (𝓝 (gradient (prob.ineqCon j) xBar)) :=
     fun j ↦ tendsto_surrogate_grad (continuousAt_gradient_of_contDiffOn hU hxBarU (hCg j))
-      hx_mem hΔ_nonneg (fun k ↦ (hfl_g k).2.2.2 j) hx_lim hΔ_lim
+      hx_mem hΔ_nonneg (fun k ↦ ((isFullyLinearVecOn_def ..).mp (hfl_g k)).2.2.2 j)
+      hx_lim hΔ_lim
   have hgSub_lim : ∀ j, Tendsto (fun k ↦ gSubSeq k j) atTop (𝓝 (prob.ineqCon j xBar)) := fun j ↦ by
     have hval_diff : Tendsto (fun k ↦ prob.ineqCon j (xSeq k) - mg k j (xSeq k)) atTop (𝓝 0) := by
       rw [tendsto_zero_iff_norm_tendsto_zero]
       refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun k ↦ ?_)
         (by simpa using (hΔ_lim.pow 2).const_mul eg)
       rw [Real.norm_eq_abs]
-      exact ((hfl_g k).2.2.2 j).value_error_le
+      exact (((isFullyLinearVecOn_def ..).mp (hfl_g k)).2.2.2 j).value_error_le
         ⟨self_mem_trustRegionBall (νTr k) (xSeq k) (hΔ_nonneg k), hx_mem k⟩
     have hmg_lim : Tendsto (fun k ↦ mg k j (xSeq k)) atTop (𝓝 (prob.ineqCon j xBar)) := by
       have hcont := (hCg j).continuousOn.continuousAt (hU.mem_nhds hxBarU)
@@ -677,8 +687,8 @@ theorem kkt_of_quasiStationary_limit [NeZero K]
   have hωInf_lim : Tendsto ωInfSeq atTop (𝓝 0) := by
     let cInf : ℝ := max 1 (Real.sqrt n)
     have hcInf_pos : 0 < cInf := lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
-    refine squeeze_zero (fun k ↦ critVal_nonneg (hn_mem k) _) (fun k ↦ ?_)
-      (by simpa using hcrit_lim.const_mul cInf)
+    refine squeeze_zero (fun k ↦ critVal_nonneg (hn_mem k) (isEquivNorm_normInfSeminorm n))
+      (fun k ↦ ?_) (by simpa using hcrit_lim.const_mul cInf)
     have heq := (critVal_equiv_normTwo_sharp (mf := prob.obj) (hn_mem k)
       (convex_approxLinearizedFeasibleSet (mh k) (mg k) (xSeq k))
       (isEquivNorm_normInfSeminorm n)).1
@@ -692,12 +702,15 @@ theorem kkt_of_quasiStationary_limit [NeZero K]
       (∑ l, y3 l • DFSeq k l + ∑ i, y4 i • DmHSeq k i + ∑ j, y5 j • DmGSeq k j =
         WithLp.toLp 2 (fun m ↦ y1 m - y2 m)) ∧
       ((∑ m, y1 m) + (∑ m, y2 m) + ∑ j, y5 j * (-gSubSeq k j) ≤ ωInfSeq k) := fun k ↦
-    exists_normalized_dual_multipliers (hgSub_le k) (critVal_nonneg (hn_mem k) _)
+    exists_normalized_dual_multipliers (hgSub_le k)
+      (critVal_nonneg (hn_mem k) (isEquivNorm_normInfSeminorm n))
       fun d β _ hd_inf hdH hdG hdF ↦
         (forall_primal_le_critVal_normInf (hn_mem k)).2 d β hd_inf hdH hdG hdF
   choose y1Seq y2Seq y3Seq y4Seq y5Seq hy1_nn hy2_nn hy3_nn hy5_nn hy3_sum hstat hobj using hdual
+  rw [prob.hasMFCQ_iff] at hmfcq
   obtain ⟨R, hR⟩ := bdd_dual_multipliers_of_hasMFCQ hDF_lim hDmH_lim hDmG_lim hgSub_le hgSub_lim
-    hωInf_lim hy1_nn hy2_nn hy3_nn hy3_sum hy5_nn hstat hobj hmfcq.1 hmfcq.2
+    hωInf_lim hy1_nn hy2_nn hy3_nn hy3_sum hy5_nn hstat hobj hmfcq.1
+    (by simpa only [prob.mem_activeSet_iff] using hmfcq.2)
   let W := (Fin K → ℝ) × (Fin M → ℝ) × (Fin P → ℝ)
   let R' : ℝ := max R 1
   have hR'_nn : 0 ≤ R' := le_trans zero_le_one (le_max_right R 1)
@@ -723,7 +736,12 @@ theorem kkt_of_quasiStationary_limit [NeZero K]
     ((continuous_apply j).comp
       (continuous_snd.comp continuous_snd)).continuousAt.tendsto.comp hw_lim
   have hobj_le := fun k ↦ dual_obj_term_le (hy1_nn k) (hy2_nn k) (hy5_nn k) (hgSub_le k) (hobj k)
-  refine ⟨hfeas, w, μ, lam,
+  rw [prob.isMultiobjectiveKKT_iff]
+  refine ⟨hfeas,
+    fun l ↦ ((hCf l).contDiffAt (hU.mem_nhds hxBarU)).differentiableAt (by norm_num),
+    fun i ↦ ((hCh i).contDiffAt (hU.mem_nhds hxBarU)).differentiableAt (by norm_num),
+    fun j ↦ ((hCg j).contDiffAt (hU.mem_nhds hxBarU)).differentiableAt (by norm_num),
+    w, μ, lam,
     fun l ↦ ge_of_tendsto (hw_l l) (Eventually.of_forall fun r ↦ hy3_nn (ψ r) l),
     tendsto_nhds_unique (tendsto_finsetSum Finset.univ fun l _ ↦ hw_l l) (by simp [hy3_sum]),
     fun j ↦ ge_of_tendsto (hlam_j j) (Eventually.of_forall fun r ↦ hy5_nn (ψ r) j),
@@ -784,11 +802,285 @@ theorem kkt_of_inexact_quasiStationary_limit [NeZero K]
     (hmfcq : prob.HasMFCQ xBar) :
     prob.IsMultiobjectiveKKT xBar :=
   kkt_of_quasiStationary_limit hSmooth hx_mem
-    (fun k ↦ (apply_nonneg (νTr k) _).trans (hxN_ball k).1)
+    (fun k ↦ (apply_nonneg (νTr k) _).trans ((mem_trustRegionBall_iff ..).mp (hxN_ball k).1))
     hfl_g hfl_h hn_mem hx_lim hn_lim hΔ_lim hfeas
     (true_objective_criticality hfl_f hxN_ball hn_mem
       (fun k ↦ isClosed_approxLinearizedFeasibleSet (mh k) (mg k) (xSeq k)) hΔ_lim hcrit_lim)
     hmfcq
+
+/-- **Automatic normal-step convergence under MFCQ**: whenever `x_k → xBar` (`xBar` feasible
+satisfying `HasMFCQ xBar`), `Δ_k → 0`, `(mg_k, mh_k)` are fully linear and interpolating at `x_k`,
+the problem constraints are locally `C^2` near `xBar`, and each `n_k` is a minimum-norm normal step
+for `(ITRN^k)` (`IsNormalStep`), the normal steps automatically converge to `0` (`n_k → 0`)
+without needing Assumption 5 (`NormalStepsBounded`). -/
+theorem tendsto_normalStep_zero_of_hasMFCQ
+    {prob : MultiobjectiveProblem n K M P}
+    {S : Set (EuclideanSpace ℝ (Fin n))}
+    {xSeq nSeq : ℕ → EuclideanSpace ℝ (Fin n)} {ΔSeq : ℕ → ℝ}
+    {νTr : ℕ → Seminorm ℝ (EuclideanSpace ℝ (Fin n))}
+    {mg : ℕ → Fin P → EuclideanSpace ℝ (Fin n) → ℝ}
+    {mh : ℕ → Fin M → EuclideanSpace ℝ (Fin n) → ℝ}
+    {xBar : EuclideanSpace ℝ (Fin n)}
+    {eg edotG LhatG eh edotH LhatH : ℝ}
+    (hSmooth : ∃ U, IsOpen U ∧ xBar ∈ U ∧
+      (∀ i, ContDiffOn ℝ 2 (prob.eqCon i) U) ∧
+      (∀ j, ContDiffOn ℝ 2 (prob.ineqCon j) U))
+    (hx_mem : ∀ k, xSeq k ∈ S)
+    (hΔ_nonneg : ∀ k, 0 ≤ ΔSeq k)
+    (hfl_g : ∀ k, IsFullyLinearVecOn prob.ineqCon (mg k) S (xSeq k) (ΔSeq k) (νTr k)
+      eg edotG LhatG)
+    (hfl_h : ∀ k, IsFullyLinearVecOn prob.eqCon (mh k) S (xSeq k) (ΔSeq k) (νTr k)
+      eh edotH LhatH)
+    (hint_g : ∀ k, IsInterpolatingVecAt prob.ineqCon (mg k) (xSeq k))
+    (hint_h : ∀ k, IsInterpolatingVecAt prob.eqCon (mh k) (xSeq k))
+    (hn_step : ∀ k, IsNormalStep (mh k) (mg k) (xSeq k) (nSeq k))
+    (hx_lim : Tendsto xSeq atTop (𝓝 xBar))
+    (hΔ_lim : Tendsto ΔSeq atTop (𝓝 0))
+    (hfeas : prob.IsFeasible xBar)
+    (hmfcq : prob.HasMFCQ xBar) :
+    Tendsto nSeq atTop (𝓝 0) := by
+  classical
+  obtain ⟨U, hU, hxBarU, hCh, hCg⟩ := hSmooth
+  rw [prob.hasMFCQ_iff] at hmfcq
+  obtain ⟨hLI, dMF, hdMF_H, hdMF_G⟩ := hmfcq
+  let DH : Fin M → EuclideanSpace ℝ (Fin n) := fun i ↦ gradient (prob.eqCon i) xBar
+  let DG : Fin P → EuclideanSpace ℝ (Fin n) := fun j ↦ gradient (prob.ineqCon j) xBar
+  let DmH : ℕ → Fin M → EuclideanSpace ℝ (Fin n) := fun k i ↦ gradient (mh k i) (xSeq k)
+  let DmG : ℕ → Fin P → EuclideanSpace ℝ (Fin n) := fun k j ↦ gradient (mg k j) (xSeq k)
+  have hDmH_lim : ∀ i, Tendsto (fun k ↦ DmH k i) atTop (𝓝 (DH i)) := fun i ↦
+    tendsto_surrogate_grad (continuousAt_gradient_of_contDiffOn hU hxBarU (hCh i))
+      hx_mem hΔ_nonneg (fun k ↦ ((isFullyLinearVecOn_def ..).mp (hfl_h k)).2.2.2 i)
+      hx_lim hΔ_lim
+  have hDmG_lim : ∀ j, Tendsto (fun k ↦ DmG k j) atTop (𝓝 (DG j)) := fun j ↦
+    tendsto_surrogate_grad (continuousAt_gradient_of_contDiffOn hU hxBarU (hCg j))
+      hx_mem hΔ_nonneg (fun k ↦ ((isFullyLinearVecOn_def ..).mp (hfl_g k)).2.2.2 j)
+      hx_lim hΔ_lim
+  have hmh_val : ∀ i, Tendsto (fun k ↦ mh k i (xSeq k)) atTop (𝓝 0) := fun i ↦ by
+    have hcont := (hCh i).continuousOn.continuousAt (hU.mem_nhds hxBarU)
+    have hfun : (fun k ↦ mh k i (xSeq k)) = fun k ↦ prob.eqCon i (xSeq k) :=
+      funext fun k ↦ (isInterpolatingVecAt_def ..).mp (hint_h k) i
+    rw [hfun, ← ((prob.isFeasible_iff xBar).mp hfeas).1 i]
+    exact hcont.tendsto.comp hx_lim
+  have hmg_val : ∀ j, Tendsto (fun k ↦ mg k j (xSeq k)) atTop (𝓝 (prob.ineqCon j xBar)) :=
+    fun j ↦ by
+      have hcont := (hCg j).continuousOn.continuousAt (hU.mem_nhds hxBarU)
+      have hfun : (fun k ↦ mg k j (xSeq k)) = fun k ↦ prob.ineqCon j (xSeq k) :=
+        funext fun k ↦ (isInterpolatingVecAt_def ..).mp (hint_g k) j
+      rw [hfun]
+      exact hcont.tendsto.comp hx_lim
+  let G₀ : Matrix (Fin M) (Fin M) ℝ := Matrix.of fun i₁ i₂ ↦ ⟪DH i₁, DH i₂⟫_ℝ
+  let G : ℕ → Matrix (Fin M) (Fin M) ℝ :=
+    fun k ↦ Matrix.of fun i₁ i₂ ↦ ⟪DmH k i₁, DmH k i₂⟫_ℝ
+  have hG₀_det : G₀.det ≠ 0 := by
+    intro hdet
+    obtain ⟨c, hc_ne, hGc⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+    have hinner0 : ⟪∑ i, c i • DH i, ∑ i, c i • DH i⟫_ℝ = 0 := by
+      rw [sum_inner]
+      refine Finset.sum_eq_zero fun i₁ _ ↦ ?_
+      rw [inner_smul_left, inner_sum]
+      have hi₁ : (∑ i₂, ⟪DH i₁, c i₂ • DH i₂⟫_ℝ) = (G₀ *ᵥ c) i₁ := by
+        simp only [G₀, Matrix.mulVec, dotProduct, Matrix.of_apply, inner_smul_right, mul_comm]
+      rw [hi₁, congrFun hGc i₁, Pi.zero_apply, mul_zero]
+    have hcomb0 : ∑ i, c i • DH i = 0 := inner_self_eq_zero.mp hinner0
+    exact hc_ne (funext fun i ↦ Fintype.linearIndependent_iff.mp hLI c hcomb0 i)
+  have hG_lim : Tendsto G atTop (𝓝 G₀) := tendsto_pi_nhds.mpr fun i₁ ↦
+    tendsto_pi_nhds.mpr fun i₂ ↦ (hDmH_lim i₁).inner (hDmH_lim i₂)
+  have hdet_lim : Tendsto (fun k ↦ (G k).det) atTop (𝓝 G₀.det) :=
+    (continuous_id.matrix_det.tendsto G₀).comp hG_lim
+  have hG_det_ev : ∀ᶠ k in atTop, (G k).det ≠ 0 := hdet_lim.eventually_ne hG₀_det
+  have hGinv_lim : Tendsto (fun k ↦ (G k)⁻¹) atTop (𝓝 G₀⁻¹) := by
+    have hadj_lim := (continuous_id.matrix_adjugate.tendsto G₀).comp hG_lim
+    simpa [Matrix.inv_def] using (hdet_lim.inv₀ hG₀_det).smul hadj_lim
+  have hmulVec_lim : ∀ {v : ℕ → Fin M → ℝ} {v₀ : Fin M → ℝ},
+      Tendsto v atTop (𝓝 v₀) →
+      Tendsto (fun k ↦ (G k)⁻¹ *ᵥ v k) atTop (𝓝 (G₀⁻¹ *ᵥ v₀)) := by
+    intro v v₀ hv
+    refine tendsto_pi_nhds.mpr fun i₁ ↦ ?_
+    simpa [Matrix.mulVec, dotProduct] using tendsto_finsetSum Finset.univ fun i₂ _ ↦
+      ((tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hGinv_lim i₁) i₂).mul (tendsto_pi_nhds.mp hv i₂))
+  let mhVal : ℕ → Fin M → ℝ := fun k i ↦ mh k i (xSeq k)
+  let cEq : ℕ → Fin M → ℝ := fun k ↦ (G k)⁻¹ *ᵥ (-mhVal k)
+  let vEq : ℕ → EuclideanSpace ℝ (Fin n) := fun k ↦ ∑ i, cEq k i • DmH k i
+  have hcEq_lim : Tendsto cEq atTop (𝓝 0) := by
+    simpa [Matrix.mulVec_zero] using hmulVec_lim (v := fun k ↦ -mhVal k) (v₀ := 0)
+      (tendsto_pi_nhds.mpr fun i ↦ by simpa using (hmh_val i).neg)
+  have hvEq_lim : Tendsto vEq atTop (𝓝 0) := by
+    simpa only [Pi.zero_apply, zero_smul, Finset.sum_const_zero] using
+      tendsto_finsetSum Finset.univ fun i _ ↦ (tendsto_pi_nhds.mp hcEq_lim i).smul (hDmH_lim i)
+  let bMF : ℕ → Fin M → ℝ := fun k i ↦ ⟪DmH k i, dMF⟫_ℝ
+  let cMF : ℕ → Fin M → ℝ := fun k ↦ (G k)⁻¹ *ᵥ bMF k
+  let d : ℕ → EuclideanSpace ℝ (Fin n) := fun k ↦ dMF - ∑ i, cMF k i • DmH k i
+  have hbMF_lim : Tendsto bMF atTop (𝓝 0) := tendsto_pi_nhds.mpr fun i ↦ by
+    have h : Tendsto (fun k ↦ ⟪DmH k i, dMF⟫_ℝ) atTop (𝓝 ⟪DH i, dMF⟫_ℝ) :=
+      (hDmH_lim i).inner tendsto_const_nhds
+    rwa [hdMF_H i] at h
+  have hcMF_lim : Tendsto cMF atTop (𝓝 0) := by
+    simpa [Matrix.mulVec_zero] using hmulVec_lim hbMF_lim
+  have hd_lim : Tendsto d atTop (𝓝 dMF) := by
+    have hproj_lim : Tendsto (fun k ↦ ∑ i, cMF k i • DmH k i) atTop (𝓝 0) := by
+      simpa only [Pi.zero_apply, zero_smul, Finset.sum_const_zero] using
+        tendsto_finsetSum Finset.univ fun i _ ↦ (tendsto_pi_nhds.mp hcMF_lim i).smul (hDmH_lim i)
+    simpa only [sub_zero] using tendsto_const_nhds.sub hproj_lim
+  let t : ℕ → ℝ := fun k ↦ ∑ j : Fin P,
+    if j ∈ prob.activeSet xBar ∧ ⟪DmG k j, d k⟫_ℝ < 0 then
+      max 0 (mg k j (xSeq k) + ⟪DmG k j, vEq k⟫_ℝ) / (-⟪DmG k j, d k⟫_ℝ)
+    else 0
+  have ht_nonneg : ∀ k, 0 ≤ t k := fun k ↦ Finset.sum_nonneg fun j _ ↦ by
+    split_ifs with h
+    · exact div_nonneg (le_max_left _ _) (neg_pos.mpr h.2).le
+    · exact le_rfl
+  have ht_term : ∀ j : Fin P, Tendsto (fun k ↦
+      if j ∈ prob.activeSet xBar ∧ ⟪DmG k j, d k⟫_ℝ < 0 then
+        max 0 (mg k j (xSeq k) + ⟪DmG k j, vEq k⟫_ℝ) / (-⟪DmG k j, d k⟫_ℝ)
+      else 0) atTop (𝓝 0) := fun j ↦ by
+    by_cases hj : j ∈ prob.activeSet xBar
+    · have hj0 : prob.ineqCon j xBar = 0 := (prob.mem_activeSet_iff).mp hj
+      have hdot_lim : Tendsto (fun k ↦ ⟪DmG k j, d k⟫_ℝ) atTop (𝓝 ⟪DG j, dMF⟫_ℝ) :=
+        (hDmG_lim j).inner hd_lim
+      have hdot_neg : ∀ᶠ k in atTop, ⟪DmG k j, d k⟫_ℝ < 0 :=
+        hdot_lim.eventually (Iio_mem_nhds (hdMF_G j hj))
+      have hnum_lim : Tendsto (fun k ↦ max 0 (mg k j (xSeq k) + ⟪DmG k j, vEq k⟫_ℝ))
+          atTop (𝓝 0) := by
+        have hadd := (hmg_val j).add ((hDmG_lim j).inner hvEq_lim)
+        simpa [hj0] using (tendsto_const_nhds (x := (0 : ℝ))).max hadd
+      have hratio : Tendsto (fun k ↦
+          max 0 (mg k j (xSeq k) + ⟪DmG k j, vEq k⟫_ℝ) / (-⟪DmG k j, d k⟫_ℝ))
+          atTop (𝓝 0) := by
+        convert hnum_lim.div hdot_lim.neg (neg_ne_zero.mpr (hdMF_G j hj).ne) using 1
+        rw [zero_div]
+      refine hratio.congr' (hdot_neg.mono fun k hk ↦ ?_)
+      dsimp only
+      split_ifs with h
+      · rfl
+      · exact absurd ⟨hj, hk⟩ h
+    · simp [hj]
+  have ht_lim : Tendsto t atTop (𝓝 0) := by
+    simpa only [t, Finset.sum_const_zero] using
+      tendsto_finsetSum Finset.univ fun j _ ↦ ht_term j
+  let v : ℕ → EuclideanSpace ℝ (Fin n) := fun k ↦ vEq k + t k • d k
+  have hv_mem_ev : ∀ᶠ k in atTop,
+      xSeq k + v k ∈ approxLinearizedFeasibleSet (mh k) (mg k) (xSeq k) := by
+    have heq_ev : ∀ᶠ k in atTop, ∀ i : Fin M, mh k i (xSeq k) + ⟪DmH k i, v k⟫_ℝ = 0 :=
+      hG_det_ev.mono fun k hdet i₁ ↦ by
+        have hinv : G k *ᵥ ((G k)⁻¹ *ᵥ (-mhVal k)) = -mhVal k := by
+          rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv (G k) (isUnit_iff_ne_zero.mpr hdet),
+            Matrix.one_mulVec]
+        have hinv_mf : G k *ᵥ ((G k)⁻¹ *ᵥ bMF k) = bMF k := by
+          rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv (G k) (isUnit_iff_ne_zero.mpr hdet),
+            Matrix.one_mulVec]
+        have hvEq_i : mh k i₁ (xSeq k) + ⟪DmH k i₁, vEq k⟫_ℝ = 0 := by
+          have hrow : ⟪DmH k i₁, vEq k⟫_ℝ = (G k *ᵥ cEq k) i₁ := by
+            simp only [vEq, G, Matrix.mulVec, dotProduct, Matrix.of_apply, inner_sum,
+              inner_smul_right]
+            exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+          rw [hrow]; change mhVal k i₁ + (G k *ᵥ cEq k) i₁ = 0
+          rw [show G k *ᵥ cEq k = -mhVal k from hinv]; simp
+        have hd_i : ⟪DmH k i₁, d k⟫_ℝ = 0 := by
+          have hrow : ⟪DmH k i₁, ∑ i₂, cMF k i₂ • DmH k i₂⟫_ℝ = (G k *ᵥ cMF k) i₁ := by
+            simp only [G, Matrix.mulVec, dotProduct, Matrix.of_apply, inner_sum, inner_smul_right]
+            exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+          rw [inner_sub_right, hrow]
+          change bMF k i₁ - (G k *ᵥ cMF k) i₁ = 0
+          rw [show G k *ᵥ cMF k = bMF k from hinv_mf, sub_self]
+        simp only [v, inner_add_right, inner_smul_right, hd_i, mul_zero, add_zero, hvEq_i]
+    have hineq_ev : ∀ᶠ k in atTop, ∀ j : Fin P, mg k j (xSeq k) + ⟪DmG k j, v k⟫_ℝ ≤ 0 := by
+      refine eventually_all.mpr fun j ↦ ?_
+      by_cases hj : j ∈ prob.activeSet xBar
+      · have hdot_lim : Tendsto (fun k ↦ ⟪DmG k j, d k⟫_ℝ) atTop (𝓝 ⟪DG j, dMF⟫_ℝ) :=
+          (hDmG_lim j).inner hd_lim
+        refine (hdot_lim.eventually (Iio_mem_nhds (hdMF_G j hj))).mono fun k hk ↦ ?_
+        have hterm_le :
+            max 0 (mg k j (xSeq k) + ⟪DmG k j, vEq k⟫_ℝ) / (-⟪DmG k j, d k⟫_ℝ) ≤ t k := by
+          have hs := Finset.single_le_sum (f := fun j' : Fin P ↦
+            if j' ∈ prob.activeSet xBar ∧ ⟪DmG k j', d k⟫_ℝ < 0 then
+              max 0 (mg k j' (xSeq k) + ⟪DmG k j', vEq k⟫_ℝ) / (-⟪DmG k j', d k⟫_ℝ)
+            else 0) (fun j' _ ↦ by
+              split_ifs with h'
+              · exact div_nonneg (le_max_left _ _) (neg_pos.mpr h'.2).le
+              · exact le_rfl) (Finset.mem_univ j)
+          split_ifs at hs with h
+          · exact hs
+          · exact absurd ⟨hj, hk⟩ h
+        have hmul :
+            t k * (-⟪DmG k j, d k⟫_ℝ) ≥ max 0 (mg k j (xSeq k) + ⟪DmG k j, vEq k⟫_ℝ) := by
+          have hd_pos : 0 < -⟪DmG k j, d k⟫_ℝ := neg_pos.mpr hk
+          exact (div_le_iff₀ hd_pos).mp hterm_le
+        have hle_max : mg k j (xSeq k) + ⟪DmG k j, vEq k⟫_ℝ ≤
+            max 0 (mg k j (xSeq k) + ⟪DmG k j, vEq k⟫_ℝ) := le_max_right _ _
+        simp only [v, inner_add_right, inner_smul_right]
+        linarith
+      · have hj_lt : prob.ineqCon j xBar < 0 :=
+          lt_of_le_of_ne (hfeas.ineqCon_nonpos j)
+            (by simpa [MultiobjectiveProblem.mem_activeSet_iff] using hj)
+        have hval_lim : Tendsto (fun k ↦ mg k j (xSeq k) + ⟪DmG k j, v k⟫_ℝ) atTop
+            (𝓝 (prob.ineqCon j xBar)) := by
+          have hv_lim : Tendsto v atTop (𝓝 0) := by
+            simpa only [v, zero_smul, add_zero] using hvEq_lim.add (ht_lim.smul hd_lim)
+          simpa using (hmg_val j).add ((hDmG_lim j).inner hv_lim)
+        exact (hval_lim.eventually (Iio_mem_nhds hj_lt)).mono fun _ hk ↦ hk.le
+    refine (heq_ev.and hineq_ev).mono fun k ⟨heq, hineq⟩ ↦ ?_
+    rw [add_mem_approxLinearizedFeasibleSet_iff]
+    exact ⟨heq, hineq⟩
+  have hv_lim : Tendsto v atTop (𝓝 0) := by
+    simpa only [v, zero_smul, add_zero] using hvEq_lim.add (ht_lim.smul hd_lim)
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _)
+    (hv_mem_ev.mono fun k hk ↦ (hn_step k).norm_le hk) (by simpa using hv_lim.norm)
+
+/-- **Literal Lemma 21 for algorithmic sequences**: if `(x_k, n_k, Δ_k)` satisfies `x_k → xBar`
+with `xBar` feasible and satisfying `HasMFCQ xBar`, `n_k` solves `(ITRN^k)` (`IsNormalStep`),
+`Δ_k → 0`, `(mg_k, mh_k)` are fully linear and interpolating at `x_k` on `S`, the `(MOP)` functions
+are `C^2`, and `ω(x_k + n_k; f, L̂_k, ‖·‖_∞) → 0`, then `n_k → 0` automatically and `xBar` is a
+multi-objective KKT point of `prob`. -/
+theorem kkt_of_algorithmic_quasiStationary_limit [NeZero K]
+    {prob : MultiobjectiveProblem n K M P}
+    {S : Set (EuclideanSpace ℝ (Fin n))}
+    {xSeq nSeq : ℕ → EuclideanSpace ℝ (Fin n)} {ΔSeq : ℕ → ℝ}
+    {νTr : ℕ → Seminorm ℝ (EuclideanSpace ℝ (Fin n))}
+    {mg : ℕ → Fin P → EuclideanSpace ℝ (Fin n) → ℝ}
+    {mh : ℕ → Fin M → EuclideanSpace ℝ (Fin n) → ℝ}
+    {xBar : EuclideanSpace ℝ (Fin n)}
+    {eg edotG LhatG eh edotH LhatH : ℝ}
+    (hCf : ∀ l, ContDiff ℝ 2 (prob.obj l))
+    (hCh : ∀ i, ContDiff ℝ 2 (prob.eqCon i))
+    (hCg : ∀ j, ContDiff ℝ 2 (prob.ineqCon j))
+    (hx_mem : ∀ k, xSeq k ∈ S)
+    (hΔ_nonneg : ∀ k, 0 ≤ ΔSeq k)
+    (hfl_g : ∀ k, IsFullyLinearVecOn prob.ineqCon (mg k) S (xSeq k) (ΔSeq k) (νTr k)
+      eg edotG LhatG)
+    (hfl_h : ∀ k, IsFullyLinearVecOn prob.eqCon (mh k) S (xSeq k) (ΔSeq k) (νTr k)
+      eh edotH LhatH)
+    (hint_g : ∀ k, IsInterpolatingVecAt prob.ineqCon (mg k) (xSeq k))
+    (hint_h : ∀ k, IsInterpolatingVecAt prob.eqCon (mh k) (xSeq k))
+    (hn_step : ∀ k, IsNormalStep (mh k) (mg k) (xSeq k) (nSeq k))
+    (hx_lim : Tendsto xSeq atTop (𝓝 xBar))
+    (hΔ_lim : Tendsto ΔSeq atTop (𝓝 0))
+    (hfeas : prob.IsFeasible xBar)
+    (hcrit_lim : Tendsto (fun k ↦ critVal prob.obj (xSeq k + nSeq k)
+      (approxLinearizedFeasibleSet (mh k) (mg k) (xSeq k)) (normInfSeminorm n)) atTop (𝓝 0))
+    (hmfcq : prob.HasMFCQ xBar) :
+    prob.IsMultiobjectiveKKT xBar := by
+  have hSmooth : ∃ U, IsOpen U ∧ xBar ∈ U ∧
+      (∀ l, ContDiffOn ℝ 2 (prob.obj l) U) ∧
+      (∀ i, ContDiffOn ℝ 2 (prob.eqCon i) U) ∧
+      (∀ j, ContDiffOn ℝ 2 (prob.ineqCon j) U) :=
+    ⟨Set.univ, isOpen_univ, Set.mem_univ _,
+      fun l ↦ (hCf l).contDiffOn, fun i ↦ (hCh i).contDiffOn, fun j ↦ (hCg j).contDiffOn⟩
+  have hn_lim := tendsto_normalStep_zero_of_hasMFCQ
+    ⟨Set.univ, isOpen_univ, Set.mem_univ _,
+      fun i ↦ (hCh i).contDiffOn, fun j ↦ (hCg j).contDiffOn⟩
+    hx_mem hΔ_nonneg hfl_g hfl_h hint_g hint_h hn_step hx_lim hΔ_lim hfeas hmfcq
+  let cInf : ℝ := max 1 (Real.sqrt n)
+  have hcInf_pos : 0 < cInf := lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
+  have hcrit2_lim : Tendsto (fun k ↦ critVal prob.obj (xSeq k + nSeq k)
+      (approxLinearizedFeasibleSet (mh k) (mg k) (xSeq k)) (normTwoSeminorm n)) atTop (𝓝 0) :=
+    squeeze_zero (fun k ↦ critVal_nonneg (hn_step k).mem (isEquivNorm_normTwoSeminorm n))
+      (fun k ↦ (critVal_equiv_normTwo_sharp (mf := prob.obj) (hn_step k).mem
+        (convex_approxLinearizedFeasibleSet (mh k) (mg k) (xSeq k))
+        (isEquivNorm_normInfSeminorm n)).2)
+      (by simpa using hcrit_lim.const_mul cInf)
+  exact kkt_of_quasiStationary_limit hSmooth hx_mem hΔ_nonneg hfl_g hfl_h
+    (fun k ↦ (hn_step k).mem) hx_lim hn_lim hΔ_lim hfeas hcrit2_lim hmfcq
 
 end MainKKTConvergence
 
@@ -855,7 +1147,7 @@ theorem unnormalized_dual_counterexample :
           gradient_twoParabolasProblem_obj_one]
   · exact add_nonneg (add_nonneg (Finset.sum_nonneg fun m _ ↦ hy1 m)
       (Finset.sum_nonneg fun m _ ↦ hy2 m))
-      (Finset.sum_nonneg fun j _ ↦ mul_nonneg (hy5 j) (neg_nonneg.mpr (hfeas.2 j)))
+      (Finset.sum_nonneg fun j _ ↦ mul_nonneg (hy5 j) (neg_nonneg.mpr (hfeas.ineqCon_nonpos j)))
   · intro h0; have := congrFun h0 0; norm_num at this
   · refine tendsto_const_nhds.congr' ?_
     refine (eventually_ge_atTop 1).mono fun k hk ↦ ?_

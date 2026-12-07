@@ -28,25 +28,25 @@ windows.
 ## Main declarations
 
 * **General-window compact BFGS matrices and middle-matrix nonsingularity**:
-  `Papers.«arxiv-2208.00057».cbfgsFactors`, `Papers.«arxiv-2208.00057».cbfgsMiddle`, and
-  `Papers.«arxiv-2208.00057».cbfgsMatrix`, together with unconditional positive definiteness of the
+  `Papers.arxiv_2208_00057.cbfgsFactors`, `Papers.arxiv_2208_00057.cbfgsMiddle`, and
+  `Papers.arxiv_2208_00057.cbfgsMatrix`, together with unconditional positive definiteness of the
   Schur complement (`posDef_cbfgsSchur`) and unconditional nonsingularity of the `2m × 2m` block
   middle matrix (`isUnit_cbfgsMiddle`) under positive curvature `0 < (Sᵀ * Y) j j` without any
   linear-independence assumption on `S`.
 * **One-step compact update, general-window positive definiteness, and Byrd–Nocedal–Schnabel
   equivalence**:
-  `Papers.«arxiv-2208.00057».cbfgsSeq`, the general-window hereditary positive-definiteness theorem
+  `Papers.arxiv_2208_00057.cbfgsSeq`, the general-window hereditary positive-definiteness theorem
   (`posDef_cbfgsMatrix`), the exact single-step compact update identity (`bfgsStep_cbfgsMatrix`),
   and the sequence-level Byrd–Nocedal–Schnabel compact BFGS theorem (`bfgsSeq_eq_cbfgsSeq`).
 * **Compact representation of structured BFGS-Minus ($A_k^{\mathrm{M}}$)**:
-  `Papers.«arxiv-2208.00057».csbfgsmMatrix`, `Papers.«arxiv-2208.00057».csbfgsmSeq`, additive
+  `Papers.arxiv_2208_00057.csbfgsmMatrix`, `Papers.arxiv_2208_00057.csbfgsmSeq`, additive
   recovery of the full structured Hessian (`csbfgsmMatrix_add_eq_cbfgsMatrix`), and the complete
   compact representation, middle-matrix nonsingularity, and full-Hessian positive definiteness
   theorem (`sbfgsmSeq_eq_csbfgsmSeq`, `thrm_comp_csbfgsm`).
 * **Compact inverse representation of structured BFGS-Minus ($H_k^{\mathrm{M}}$) and L-BFGS
   two-loop bridge**:
-  `Papers.«arxiv-2208.00057».icsbfgsmMiddle`, `Papers.«arxiv-2208.00057».icsbfgsmMatrix`,
-  `Papers.«arxiv-2208.00057».icsbfgsmSeq`, the general-window Sherman–Morrison–Woodbury inverse and
+  `Papers.arxiv_2208_00057.icsbfgsmMiddle`, `Papers.arxiv_2208_00057.icsbfgsmMatrix`,
+  `Papers.arxiv_2208_00057.icsbfgsmSeq`, the general-window Sherman–Morrison–Woodbury inverse and
   positive-definiteness theorem (`inv_cbfgsMatrix_eq_icsbfgsmMatrix`,
   `inv_add_csbfgsmMatrix_eq_icsbfgsmMatrix`, `posDef_icsbfgsmMatrix`), sequence-level compact
   inversion (`cor_comp_icsbfgsm`), strict search-direction descent
@@ -60,19 +60,19 @@ windows.
 ## Source correspondence
 
 Anchored to `main_coap.tex` (`arXiv:2208.00057v1`):
-* Section 1.1, equation `\label{eq:intro_cbfgs}` (lines 290–323):
+* Section 1.1, Eq. (3) (lines 290–323):
   `cbfgsFactors`, `cbfgsMiddle`, `cbfgsMatrix`, `cbfgsSeq`, `posDef_cbfgsMatrix`,
   `bfgsStep_cbfgsMatrix`, and `bfgsSeq_eq_cbfgsSeq`.
-* Section 2.1, Theorem 1 (`\label{thrm:comp_csbfgsm}`, `\label{eq:comp_csbfgsm}`, lines 433–478):
+* Section 2.1, Theorem 1 and Eq. (8) (lines 433–478):
   `csbfgsmMatrix`, `csbfgsmSeq`, `posDef_cbfgsSchur`, `isUnit_cbfgsMiddle`,
   `sbfgsmSeq_eq_csbfgsmSeq`, and `thrm_comp_csbfgsm`.
-* Section 2.1, Corollary 1 (`\label{cor:comp_icsbfgsm}`, `\label{eq:comp_icsbfgsm}`, lines
+* Section 2.1, Corollary 1 and Eq. (9) (lines
   479–568): `icsbfgsmMiddle`, `icsbfgsmMatrix`, `icsbfgsmSeq`,
   `inv_cbfgsMatrix_eq_icsbfgsmMatrix`, `inv_add_csbfgsmMatrix_eq_icsbfgsmMatrix`,
   `posDef_icsbfgsmMatrix`, and `cor_comp_icsbfgsm`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -191,6 +191,7 @@ theorem diag_transpose_lmColSeq_mul_lmColSeq (m : ℕ) (s y : ℕ → ι → ℝ
   simp [Matrix.mul_apply, lmColSeq_apply, dotProduct]
 
 /-- Left outer factor `[ B₀ S, Y ] : Matrix ι (Fin m ⊕ Fin m) ℝ` of the compact BFGS update. -/
+@[expose]
 def cbfgsFactors {m : ℕ} (B₀ : Matrix ι ι ℝ) (S Y : Matrix ι (Fin m) ℝ) :
     Matrix ι (Fin m ⊕ Fin m) ℝ :=
   Matrix.fromCols (B₀ * S) Y
@@ -218,6 +219,7 @@ theorem transpose_cbfgsFactors {m : ℕ} (B₀ : Matrix ι ι ℝ) (S Y : Matrix
 
 /-- The `2m × 2m` block middle matrix `[ Sᵀ B₀ S, L ; Lᵀ, -D ]` of the compact BFGS and
 S-BFGS-M representations, where `L = strictLowerPart (Sᵀ * Y)` and `D = diagPart (Sᵀ * Y)`. -/
+@[expose]
 def cbfgsMiddle {m : ℕ} (B₀ : Matrix ι ι ℝ) (S Y : Matrix ι (Fin m) ℝ) :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ :=
   let G := Sᵀ * Y
@@ -266,6 +268,7 @@ theorem isSymm_cbfgsMiddle {m : ℕ} {B₀ : Matrix ι ι ℝ} (hB₀ : B₀.IsS
 
 /-- General-window compact BFGS matrix
 `B₀ - [ B₀ S, Y ] (cbfgsMiddle B₀ S Y)⁻¹ [ B₀ S, Y ]ᵀ`. -/
+@[expose]
 noncomputable def cbfgsMatrix {m : ℕ} (B₀ : Matrix ι ι ℝ) (S Y : Matrix ι (Fin m) ℝ) :
     Matrix ι ι ℝ :=
   B₀ - cbfgsFactors B₀ S Y * (cbfgsMiddle B₀ S Y)⁻¹ * Matrix.fromRows (Sᵀ * B₀ᵀ) Yᵀ
@@ -656,6 +659,7 @@ theorem bfgsStep_cbfgsMatrix {m : ℕ} {B₀ : Matrix ι ι ℝ} {S Y : Matrix �
   bfgsStep_cbfgsMatrix_of_posDef hB₀ (posDef_cbfgsMatrix hB₀ hcurv) hcurv hsy
 
 /-- Full-history compact BFGS sequence evaluated on `colMatrix s k` and `colMatrix y k`. -/
+@[expose]
 noncomputable def cbfgsSeq (B₀ : Matrix ι ι ℝ) (s y : ℕ → ι → ℝ) (k : ℕ) : Matrix ι ι ℝ :=
   cbfgsMatrix B₀ (colMatrix s k) (colMatrix y k)
 
@@ -709,6 +713,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- General-window compact representation of the unknown-Hessian S-BFGS-M approximation
 `B₀ - Kk - [ B₀ S, U ] (cbfgsMiddle B₀ S U)⁻¹ [ Sᵀ B₀ᵀ ; Uᵀ ]`. -/
+@[expose]
 noncomputable def csbfgsmMatrix {m : ℕ} (B₀ Kk : Matrix ι ι ℝ) (S U : Matrix ι (Fin m) ℝ) :
     Matrix ι ι ℝ :=
   B₀ - Kk - cbfgsFactors B₀ S U * (cbfgsMiddle B₀ S U)⁻¹ * Matrix.fromRows (Sᵀ * B₀ᵀ) Uᵀ
@@ -764,6 +769,7 @@ theorem posDef_add_csbfgsmMatrix {m : ℕ} {B₀ Kk : Matrix ι ι ℝ} {S U : M
 
 /-- Full-history compact S-BFGS-M sequence $A_k^{\mathrm{M}}$ initialized from $B_0^{\mathrm{M}} =
 A_0 + K_0$. -/
+@[expose]
 noncomputable def csbfgsmSeq (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ)
     (s u : ℕ → ι → ℝ) (k : ℕ) : Matrix ι ι ℝ :=
   csbfgsmMatrix (A₀ + K 0) (K k) (colMatrix s k) (colMatrix u k)
@@ -827,6 +833,7 @@ section InverseCompactSBFGSM
 /-- The `2m × 2m` anti-triangular block middle matrix
 `[ (R^U)⁻ᵀ (D^U + Uᵀ H₀ U) (R^U)⁻¹, -(R^U)⁻ᵀ ; -(R^U)⁻¹, 0 ]` of the inverse compact S-BFGS-M
 representation. -/
+@[expose]
 noncomputable def icsbfgsmMiddle {ι : Type*} [Fintype ι] {m : ℕ}
     (H₀ : Matrix ι ι ℝ) (S U : Matrix ι (Fin m) ℝ) :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ :=
@@ -883,6 +890,7 @@ theorem isSymm_icsbfgsmMiddle {ι : Type*} [Fintype ι] {m : ℕ}
 
 /-- General-window compact inverse representation
 `H₀ + [ S, H₀ U ] (icsbfgsmMiddle H₀ S U) [ Sᵀ ; Uᵀ H₀ᵀ ]`. -/
+@[expose]
 noncomputable def icsbfgsmMatrix {ι : Type*} [Fintype ι] {m : ℕ}
     (H₀ : Matrix ι ι ℝ) (S U : Matrix ι (Fin m) ℝ) : Matrix ι ι ℝ :=
   H₀ + Matrix.fromCols S (H₀ * U) * icsbfgsmMiddle H₀ S U * Matrix.fromRows Sᵀ (Uᵀ * H₀ᵀ)
@@ -926,6 +934,7 @@ theorem icsbfgsmMatrix_fin_zero {ι : Type*} [Fintype ι]
 
 /-- Full-history compact inverse S-BFGS-M sequence $H_k^{\mathrm{M}}$ initialized at
 $H_0^{\mathrm{M}} = (A_0 + K_0)^{-1}$. -/
+@[expose]
 noncomputable def icsbfgsmSeq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) (s u : ℕ → ι → ℝ) (k : ℕ) : Matrix ι ι ℝ :=
   icsbfgsmMatrix (A₀ + K 0)⁻¹ (colMatrix s k) (colMatrix u k)

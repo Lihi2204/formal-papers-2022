@@ -1,11 +1,13 @@
-# Non-Convex Online Learning via Algorithmic Equivalence (`arXiv:2205.15235v1`)
+# Non-Convex Online Learning via Algorithmic Equivalence (`arXiv:2205.15235v2`)
 
-Formalization in Lean 4 of Udaya Ghai, Zhou Lu, and Elad Hazan, *"Non-convex online learning via algorithmic equivalence"*, `arXiv:2205.15235v1` (`cs.LG`, `math.OC`, 2022), verified under standard Lean axioms (`#print axioms Papers.arxiv_2205_15235...`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Udaya Ghai, Zhou Lu, and Elad Hazan, *"Non-convex online learning via algorithmic equivalence"*, `arXiv:2205.15235v2` (`cs.LG`, `math.OC`, 2022), verified under standard Lean axioms (`#print axioms Papers.arxiv_2205_15235...`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies encountered while formalizing Udaya Ghai, Zhou Lu,
-and Elad Hazan, *"Non-convex online learning via algorithmic equivalence"*, `arXiv:2205.15235v1`
+and Elad Hazan, *"Non-convex online learning via algorithmic equivalence"*, `arXiv:2205.15235v2`
 (`cs.LG`, `math.OC`), together with the corresponding machine-checked counterexamples in
 [`Papers/arxiv_2205_15235/ErrataCounterexamples.lean`](Papers/arxiv_2205_15235/ErrataCounterexamples.lean) and the adjusted
 statements verified in the Lean 4 modules.
@@ -14,7 +16,7 @@ statements verified in the Lean 4 modules.
 
 ### 1. Transposed Jacobian Factor in Algorithm 2 (`algorithm.tex:32`)
 
-- **Source (`arXiv:2205.15235v1`, `algorithm.tex`, Algorithm 2 / , line 32)**:
+- **Source (`arXiv:2205.15235v2`, `algorithm.tex`, Algorithm 2 / , line 32)**:
   Algorithm 2 defines $\tilde{f}_t(u) = f_t(q(u))$ on line 31 and updates
   $u_{t+1} = \Pi_{\mathcal{K}'}(u_t - \eta \nabla \tilde{f}_t(u_t))$ on line 33, but line 32 writes
   "Observe loss $f_t$ and compute $\nabla \tilde{f}_t(u_t) = \nabla f_t(q(u_t))$", omitting the
@@ -38,7 +40,7 @@ statements verified in the Lean 4 modules.
 
 ### 2. Loss-Gradient Constant $G_F^2$ vs. $G^2$ and Domain Membership in Lemma 2 (`analysis.tex:74–78`, `appendix.tex:29,31`)
 
-- **Source (`arXiv:2205.15235v1`, `analysis.tex:74–78` and `appendix.tex:29,31`)**:
+- **Source (`arXiv:2205.15235v2`, `analysis.tex:74–78` and `appendix.tex:29,31`)**:
   1. Lemma 2 writes $\eta G^2 T / 2$ in the third regret term instead of
      $\eta G_F^2 T / 2$: in `appendix.tex:29`, the step bounding
      $\langle \nabla f_t(x_t), x_t - \hat{x}_{t+1}\rangle - \frac{1}{2\eta}\|x_t - \hat{x}_{t+1}\|_2^2$
@@ -68,7 +70,7 @@ statements verified in the Lean 4 modules.
 
 ### 3. Strong-Convexity Modulus Normalization in Theorem 2 (`application.tex:17–40`)
 
-- **Source (`arXiv:2205.15235v1`, `application.tex`, Theorem 2 / , lines 17–40)**:
+- **Source (`arXiv:2205.15235v2`, `application.tex`, Theorem 2 / , lines 17–40)**:
   Under Assumption 4, the ODE construction in `application.tex:21–40`
   builds a separable regularizer $R(x) = \sum_{i=1}^d R_i(x_i)$ satisfying
   $\nabla^2 R(q(u)) = (J_q(u) J_q(u)^\top)^{-1}$. Because $\|J_q(u)\|_{\mathrm{op}}$ on the compact
@@ -96,7 +98,7 @@ statements verified in the Lean 4 modules.
 
 ---
 
-### 4. Minor Proof & Asymptotic Exposition Clarifications (`arXiv:2205.15235v1`)
+### 4. Minor Proof & Asymptotic Exposition Clarifications (`arXiv:2205.15235v2`)
 
 1. **Absorption of the lower-order term in Theorem 1 (`analysis.tex:93`)**:
    Substituting $\eta = T^{-2/3} D^{2/3} G^{-10/3} G_F^{-1}$ into Lemma 2 produces
@@ -124,7 +126,7 @@ statements verified in the Lean 4 modules.
 - **Title**: *Non-convex online learning via algorithmic equivalence*
 - **Author(s)**: Udaya Ghai, Zhou Lu, Elad Hazan
 - **Copyright**: Copyright © 2022 Udaya Ghai, Zhou Lu, Elad Hazan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.15235 (`arXiv:2205.15235v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2205.15235 (`arXiv:2205.15235v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -135,7 +137,7 @@ All mathematical definitions, assumptions, lemmas, theorems, examples, and proof
 
 - **Axioms**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`); zero custom axioms or `megatheorem`s are used.
 - **Non-theorem empirical illustration**: `algorithm.tex` Figure 1 (`md_gd.png`) plots an illustrative empirical experiment comparing reparameterized GD and Exponentiated Gradient iterates; the underlying quadratic reparameterization, Hessian–Jacobian compatibility, non-convexity, and smoothed regret theory are formalized in `ExponentiatedGradient.lean` and `SmoothedSimplex.lean`, while the numerical plot itself is outside formal proof scope.
-- **Discrepancies and repairs**: Four statement discrepancies discovered in `arXiv:2205.15235v1` during formalization (the omitted $J_q(u_t)^\top$ factor in Algorithm 2, the $G_F^2$ vs. $G^2$ coefficient and domain-membership condition in Lemma 2, and the rescaling required for $1$-strong convexity in Theorem 2) are proved via explicit counterexamples in `ErrataCounterexamples.lean` and documented with their repaired formal statements in `## Formalization Notes`.
+- **Discrepancies and repairs**: Four statement discrepancies discovered in `arXiv:2205.15235v2` during formalization (the omitted $J_q(u_t)^\top$ factor in Algorithm 2, the $G_F^2$ vs. $G^2$ coefficient and domain-membership condition in Lemma 2, and the rescaling required for $1$-strong convexity in Theorem 2) are proved via explicit counterexamples in `ErrataCounterexamples.lean` and documented with their repaired formal statements in `## Formalization Notes`.
 
 ## Module Map
 

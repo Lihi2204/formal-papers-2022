@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Michael Bowling, John D. Martin, David Abel,
-Will Dabney, "Settling the Reward Hypothesis", arXiv:2212.10420 (v1),
+Will Dabney, "Settling the Reward Hypothesis", arXiv:2212.10420 (v2),
 https://arxiv.org/abs/2212.10420. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 3 (Theorem 3.1, , and the history-dependent incremental
 reward corollary) and Section 9 (Definition 1 and Lemma 9.1, ) of Bowling,
-Martin, Abel, and Dabney, *Settling the Reward Hypothesis* (`arXiv:2212.10420v1`,
+Martin, Abel, and Dabney, *Settling the Reward Hypothesis* (`arXiv:2212.10420v2`,
 `icml_paper.tex`), specializing the general convex-space theorems
 in `PaperLib.Optimization.GameTheory.VonNeumannMorgenstern` to
 `FinDist α = Convexity.StdSimplex ℝ α`.
@@ -51,7 +51,7 @@ in `PaperLib.Optimization.GameTheory.VonNeumannMorgenstern` to
 
 ## Source correspondence
 
-Corresponds to `icml_paper.tex` (`arXiv:2212.10420v1`):
+Corresponds to `icml_paper.tex` (`arXiv:2212.10420v2`):
 - Section 3 (, lines 262–275):
   `isVNMPreference_of_representsPref_of_isMixtureAffine`, `exists_utility_of_isVNMPreference`,
   `vnm_utility_theorem`, `vnm_utility_theorem_expect`, `vnm_utility_unique_pos_affine`,

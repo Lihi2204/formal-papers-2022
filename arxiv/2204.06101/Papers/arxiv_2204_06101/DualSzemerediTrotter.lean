@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Dumitrescu, "The
-   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101, https://arxiv.org/abs/2204.06101, DOI:
+   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101v3, https://arxiv.org/abs/2204.06101v3, DOI:
    https://doi.org/10.1007/s00454-023-00487-z. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Data.Set.Card.Arithmetic
 # Székely's Method and the Dual Szemerédi–Trotter Theorem for Pseudolines
 
 This module formalizes Section 3 (Lemma 2) of Adrian
-Dumitrescu, *"The Dirac–Goodman–Pollack Conjecture"* (`arXiv:2204.06101`, *Discrete &
+Dumitrescu, *"The Dirac–Goodman–Pollack Conjecture"* (`arXiv:2204.06101v3`, *Discrete &
 Computational Geometry*, 2023), proving the dual Szemerédi–Trotter upper bound on $k$-rich
 crossing points of a Euclidean pseudoline arrangement via Székely's graph-drawing method.
 
@@ -42,7 +42,7 @@ crossing points of a Euclidean pseudoline arrangement via Székely's graph-drawi
   sharper $k \ge 8$ bound $|V_k| \le 14 n / k + 18.12 \, n^2 / k^3$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_06101
 
@@ -54,7 +54,7 @@ open scoped unitInterval
 section RichnessGraph
 
 /-- The set of $k$-rich crossing vertices of the pseudoline family `f`. -/
-def richVertices {n : ℕ} (f : Fin n → ℝ → ℝ) (k : ℕ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def richVertices {n : ℕ} (f : Fin n → ℝ → ℝ) (k : ℕ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p ∈ LineArrangement.vertices (pseudolineFamily f) |
     k ≤ LineArrangement.multiplicity (pseudolineFamily f) p}
 /-- Definitional unfolding of `richVertices`. -/
@@ -67,7 +67,7 @@ lemma mem_richVertices_iff {n : ℕ} {f : Fin n → ℝ → ℝ} {k : ℕ} {p : 
     p ∈ richVertices f k ↔ p ∈ LineArrangement.vertices (pseudolineFamily f) ∧
       k ≤ LineArrangement.multiplicity (pseudolineFamily f) p := Iff.rfl
 /-- The number of $k$-rich crossing vertices of `f`. -/
-noncomputable def richVertexCount {n : ℕ} (f : Fin n → ℝ → ℝ) (k : ℕ) : ℕ :=
+@[expose] noncomputable def richVertexCount {n : ℕ} (f : Fin n → ℝ → ℝ) (k : ℕ) : ℕ :=
   (richVertices f k).ncard
 /-- Definitional unfolding of `richVertexCount`. -/
 lemma richVertexCount_def {n : ℕ} (f : Fin n → ℝ → ℝ) (k : ℕ) :
@@ -82,7 +82,7 @@ lemma IsEuclideanPseudolineArrangement.finite_richVertices {n : ℕ} {f : Fin n 
 /-- Two distinct $k$-rich vertices `u` and `v` are consecutive along pseudoline `i` if both lie
 on `pseudolineGraph (f i)` and no $k$-rich vertex on `pseudolineGraph (f i)` has first coordinate
 strictly between `u.1 0` and `v.1 0`. -/
-def ConsecutiveOnPseudoline {n : ℕ} (f : Fin n → ℝ → ℝ) (k : ℕ) (i : Fin n)
+@[expose] def ConsecutiveOnPseudoline {n : ℕ} (f : Fin n → ℝ → ℝ) (k : ℕ) (i : Fin n)
     (u v : ↥(richVertices f k)) : Prop :=
   u.1 ∈ pseudolineGraph (f i) ∧ v.1 ∈ pseudolineGraph (f i) ∧ u ≠ v ∧
     ∀ w ∈ richVertices f k ∩ pseudolineGraph (f i),
@@ -112,7 +112,7 @@ lemma IsEuclideanPseudolineArrangement.unique_pseudoline_of_mem {n : ℕ} {f : F
 
 /-- Székely's simple graph on `richVertices f k`, joining consecutive $k$-rich vertices along
 each pseudoline of `f`. -/
-def richnessGraph {n : ℕ} {f : Fin n → ℝ → ℝ}
+@[expose] def richnessGraph {n : ℕ} {f : Fin n → ℝ → ℝ}
     (_hf : IsEuclideanPseudolineArrangement f) (k : ℕ) : SimpleGraph ↥(richVertices f k) where
   Adj u v := ∃ i : Fin n, ConsecutiveOnPseudoline f k i u v
   symm := ⟨fun _ _ ⟨i, h⟩ ↦ ⟨i, h.symm⟩⟩
@@ -124,7 +124,8 @@ lemma richnessGraph_adj_iff {n : ℕ} {f : Fin n → ℝ → ℝ}
     (richnessGraph hf k).Adj u v ↔ ∃ i : Fin n, ConsecutiveOnPseudoline f k i u v := Iff.rfl
 
 /-- The unique pseudoline index `i : Fin n` joining two adjacent $k$-rich vertices. -/
-noncomputable def IsEuclideanPseudolineArrangement.edgePseudoline {n : ℕ} {f : Fin n → ℝ → ℝ}
+@[expose] noncomputable def IsEuclideanPseudolineArrangement.edgePseudoline
+    {n : ℕ} {f : Fin n → ℝ → ℝ}
     (hf : IsEuclideanPseudolineArrangement f) (k : ℕ) {u v : ↥(richVertices f k)}
     (h : (richnessGraph hf k).Adj u v) : Fin n := h.choose
 
@@ -199,7 +200,7 @@ end RichnessGraph
 section EdgeLowerBound
 
 /-- The edges of `richnessGraph hf k` lying along pseudoline `i : Fin n`. -/
-def pseudolineEdges {n : ℕ} {f : Fin n → ℝ → ℝ}
+@[expose] def pseudolineEdges {n : ℕ} {f : Fin n → ℝ → ℝ}
     (hf : IsEuclideanPseudolineArrangement f) (k : ℕ) (i : Fin n) :
     Set (Sym2 ↥(richVertices f k)) :=
   {e ∈ (richnessGraph hf k).edgeSet | ∀ u ∈ e, u.1 ∈ pseudolineGraph (f i)}
@@ -349,7 +350,7 @@ end EdgeLowerBound
 section PlanarDrawing
 
 /-- Complex-plane vertex placement sending `u : ↥(richVertices f k)` to `u.1 0 + u.1 1 * I`. -/
-noncomputable def richnessVertexPos {n : ℕ} {f : Fin n → ℝ → ℝ} {k : ℕ}
+@[expose] noncomputable def richnessVertexPos {n : ℕ} {f : Fin n → ℝ → ℝ} {k : ℕ}
     (u : ↥(richVertices f k)) : ℂ := ⟨u.1 0, u.1 1⟩
 
 /-- Expansion of `richnessVertexPos` as `x + y * Complex.I`. -/
@@ -366,7 +367,7 @@ lemma richnessVertexPos_injective {n : ℕ} {f : Fin n → ℝ → ℝ} {k : ℕ
 
 /-- Continuous path tracing an edge along any continuous curve family `g` agreeing with `f` at
 the $k$-rich vertices. -/
-noncomputable def curveEdgePath {n : ℕ} {f : Fin n → ℝ → ℝ}
+@[expose] noncomputable def curveEdgePath {n : ℕ} {f : Fin n → ℝ → ℝ}
     (hf : IsEuclideanPseudolineArrangement f) (k : ℕ) {g : Fin n → ℝ → ℝ}
     (hg : ∀ i, Continuous (g i))
     (hagree : ∀ u : ↥(richVertices f k), ∀ i, u.1 ∈ pseudolineGraph (f i) → g i (u.1 0) = u.1 1)
@@ -389,7 +390,7 @@ noncomputable def curveEdgePath {n : ℕ} {f : Fin n → ℝ → ℝ}
 
 /-- Canonical edge path tracing each edge of `richnessGraph hf k` along its unique pseudoline in
 `f`. -/
-noncomputable def richnessEdgePath {n : ℕ} {f : Fin n → ℝ → ℝ}
+@[expose] noncomputable def richnessEdgePath {n : ℕ} {f : Fin n → ℝ → ℝ}
     (hf : IsEuclideanPseudolineArrangement f) (k : ℕ) {u v : ↥(richVertices f k)}
     (h : (richnessGraph hf k).Adj u v) : _root_.Path (richnessVertexPos u) (richnessVertexPos v) :=
   curveEdgePath hf k hf.continuous (fun _ _ hi ↦ hi.symm) h

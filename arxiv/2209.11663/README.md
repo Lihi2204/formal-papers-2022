@@ -1,10 +1,12 @@
 # One-Body Reduced Density-Matrix Functional Theory for the Canonical Ensemble
 
-Lean 4 formalization of **Sarina M. Sutter** and **Klaas J. H. Giesbertz**, *One-body reduced density-matrix functional theory for the canonical ensemble*, `arXiv:2209.11663v1` (*Phys. Rev. A* **107**, 022210 (2023)).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Sarina M. Sutter** and **Klaas J. H. Giesbertz**, *One-body reduced density-matrix functional theory for the canonical ensemble*, `arXiv:2209.11663v3` (*Phys. Rev. A* **107**, 022210 (2023)).
 
 ## Formalization Notes
 
-The mathematical argument of Sarina M. Sutter and Klaas J. H. Giesbertz, *One-body reduced density-matrix functional theory for the canonical ensemble* (`arXiv:2209.11663v1`, `CanonicalRDMFT.tex`), holds in full on its intended canonical domains. Two minor domain-hypothesis omissions in intermediate formal displays are noted below together with their standard formulations and compiling counterexamples in `Papers/arxiv_2209_11663/Differentiability.lean`.
+The mathematical argument of Sarina M. Sutter and Klaas J. H. Giesbertz, *One-body reduced density-matrix functional theory for the canonical ensemble* (`arXiv:2209.11663v3`, `CanonicalRDMFT.tex`), holds in full on its intended canonical domains. Two minor domain-hypothesis omissions in intermediate formal displays are noted below together with their standard formulations and compiling counterexamples in `Papers/arxiv_2209_11663/Differentiability.lean`.
 
 1. **Relative-interior hypothesis in Theorem V.1 (`CanonicalRDMFT.tex`, lines 472–482, )**:
    - *Source text*: Theorem V.1 states that if $X$ is a finite-dimensional real vector space and $f : X \to \mathbb{R} \cup \{\infty\}$ is a convex function whose effective domain $M$ has minimal affine hull $a + \mathfrak{L}$, then at any point $x \in M$, (i) $\partial_{\mathfrak{L}} f(x) = \partial f(x) \cap \mathfrak{L}$ is nonempty, and (ii) $f$ is differentiable at $x$ along $\mathfrak{L}$ if and only if $\partial_{\mathfrak{L}} f(x)$ contains a single element.
@@ -21,14 +23,14 @@ The mathematical argument of Sarina M. Sutter and Klaas J. H. Giesbertz, *One-bo
 - **Title**: *One-body reduced density-matrix functional theory for the canonical ensemble*
 - **Author(s)**: Sarina M. Sutter, Klaas J. H. Giesbertz
 - **Copyright**: Copyright © 2022 Sarina M. Sutter, Klaas J. H. Giesbertz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.11663 (`arXiv:2209.11663v1`); DOI: https://doi.org/10.1103/PhysRevA.107.022210; *Phys. Rev. A* **107**, 022210 (2023)
+- **Source**: https://arxiv.org/abs/2209.11663 (`arXiv:2209.11663v3`); DOI: https://doi.org/10.1103/PhysRevA.107.022210; *Phys. Rev. A* **107**, 022210 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, intermediate propositions, lemmas, corollaries, theorems, and proofs from Sections I–VI and Appendix A of `arXiv:2209.11663v1` (including the occupation-simplex geometry of Figure 1) are formalized inside `namespace Papers.arxiv_2209_11663` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved conjecture hypotheses. Statement clarifications for Theorem V.1 (relative-interior domain condition) and Equations (19)–(20) (canonical trace normalization) are documented with compiling counterexamples in `## Formalization Notes`.
+All definitions, intermediate propositions, lemmas, corollaries, theorems, and proofs from Sections I–VI and Appendix A of `arXiv:2209.11663v3` (including the occupation-simplex geometry of Figure 1) are formalized inside `namespace Papers.arxiv_2209_11663` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved conjecture hypotheses. Statement clarifications for Theorem V.1 (relative-interior domain condition) and Equations (19)–(20) (canonical trace normalization) are documented with compiling counterexamples in `## Formalization Notes`.
 
 ## Module Map
 

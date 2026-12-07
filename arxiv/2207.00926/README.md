@@ -1,5 +1,7 @@
 # Formalization of *Asymptotic Uncertainty of False Discovery Proportion* (`arXiv:2207.00926v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Meng Mei, Tao Yu, and Yuan Jiang, *Asymptotic Uncertainty of False Discovery Proportion* (`arXiv:2207.00926v1`), covering the main article (`FDP-JASA.tex`) and its supplementary material (`Supp.tex`). All declarations live in `namespace Papers.arxiv_2207_00926` and are proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s.
 
 ## Formalization Notes

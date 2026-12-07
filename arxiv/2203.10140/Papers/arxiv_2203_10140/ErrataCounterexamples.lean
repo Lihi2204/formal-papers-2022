@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akif Ibragimov, Ernest Zakirov, Ilya
    Indrupskiy, Daniil Anikeev, "Fundamentals in Peaceman Model for Well-Block radius For
-   Non-Linear Flows Near Well", arXiv:2203.10140, https://arxiv.org/abs/2203.10140. Original
+   Non-Linear Flows Near Well", arXiv:2203.10140v1, https://arxiv.org/abs/2203.10140v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module formalizes compiling counterexamples on genuine mathematical carrier
 Dirichlet Green's function `NumericalAnalysis.planarDirichletGreen (Metric.ball 0 1)`, the exact
 `M = 2` finite-difference solution `fdWellMatrix`, and radial Darcy and Forchheimer ODE profiles)
 for the five discrepancies in `AAPeaceman_Find_Arch.tex`
-(`arXiv:2203.10140`), together with their sharp repaired identities.
+(`arXiv:2203.10140v1`), together with their sharp repaired identities.
 
 All declarations compile strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) without invoking any `megatheorem`.
@@ -51,24 +51,22 @@ All declarations compile strictly under standard Lean axioms (`propext`, `Classi
 
 ## Source correspondence (`AAPeaceman_Find_Arch.tex`)
 
-* Theorem `\ref{Peaceman-for-Green}`, `\eqref{G-Delta-G-R0}` (lines 482–508):
+* Section 5.2, Theorem 3, Eq. (5.12):
   `erratum_peaceman_for_green_peaceman_radius_neg_one`,
   `erratum_peaceman_for_green_inverted_radius`, `peaceman_for_green_disk_repaired`.
-* Equations `\eqref{Darcy-Radial}`, `\eqref{closed-form-pressure-drop-Darcy-q}` (lines 525–532):
+* Section 5.3, Eqs. (5.17)–(5.18):
   `erratum_darcy_radial_positive_sign_discrepancy`, `erratum_darcy_radial_positive_sign_witness`.
-* Assumption `\ref{symmetry}`, `\eqref{a-1}`, `\eqref{p_1-p_0-1}` (lines 543–585):
+* Section 5.3, Assumption 1 (Eq. (5.27)), Eq. (5.20), Definition 1 (Eq. (5.28)):
   `erratum_assumption_symmetry_diag_vs_axial`.
-* Equations `\eqref{Radial-Two-Term}`, `\eqref{Radial-grad-pressure-vs-v-r}`,
-  `\eqref{closed-form-pressure-drop-two-terms-Forch}` (lines 702–727):
+* Section 5.4, Eqs. (5.41), (5.42), (5.44), (5.45):
   `erratum_forchheimer_linear_rate_exponent`, `erratum_forchheimer_linear_rate_exponent_of_ode`.
-* Equations `\eqref{p_0-p_w-F}`, `\eqref{R_0-for-Forch}`, `\eqref{delta-factor-Forch}`,
-  `\eqref{Dake_correct_derivation1}`, `\eqref{Dake_correct}` (lines 748–765, 849–866):
+* Section 5.5, Eqs. (5.48), (5.50), (5.51) and Section 6.1, Eqs. (6.5)–(6.7):
   `erratum_dake_derivation1_sign`, `dake_derivation1_repaired`.
 
 ## Formalization Notes
 
 Each item above documents a compiled-source sign or exponent discrepancy on genuine carriers
-satisfying all standing assumptions of `arXiv:2203.10140`.
+satisfying all standing assumptions of `arXiv:2203.10140v1`.
 -/
 
 public section
@@ -280,12 +278,12 @@ theorem erratum_darcy_radial_positive_sign_discrepancy {α q R_e r : ℝ}
 /-- Concrete inhabited witness (`α = 1`, `q = 1`, `R_e = 1`, `r = 2`) for the radial Darcy ODE sign
 discrepancy. -/
 theorem erratum_darcy_radial_positive_sign_witness :
-    let p : ℝ → ℝ := darcyRadialPressure 1 (-1) 1 0
+    (let p : ℝ → ℝ := darcyRadialPressure 1 (-1) 1 0
     (∀ s ∈ Ioi (0 : ℝ),
       HasDerivAt p (-(1 * (1 / (2 * Real.pi * s)))) s ∧
         -deriv p s = 1 * (1 / (2 * Real.pi * s))) ∧
       p 2 - p 1 = -(1 * 1 / (2 * Real.pi)) * Real.log (2 / 1) ∧
-      p 2 - p 1 ≠ (1 * 1 / (2 * Real.pi)) * Real.log (2 / 1) := by
+      p 2 - p 1 ≠ (1 * 1 / (2 * Real.pi)) * Real.log (2 / 1)) := by
   intro p
   have hp : ∀ s ∈ Ioi (0 : ℝ), HasDerivAt p (-(1 * (1 / (2 * Real.pi * s)))) s := fun s hs ↦ by
     have heq : 1 * (-1 : ℝ) / (2 * Real.pi * s) = -(1 * (1 / (2 * Real.pi * s))) := by ring
@@ -301,7 +299,7 @@ theorem erratum_darcy_radial_positive_sign_witness :
 throughout the interior with zero boundary data, yet `p(1, 1) - p(0, 0) = 5 / 16 ≠ 1 / 4` whereas
 the axial neighbor `(1, 0)` satisfies `p(1, 0) - p(0, 0) = (α / 4) q = 1 / 4`. -/
 theorem erratum_assumption_symmetry_diag_vs_axial :
-    let p : ℤ × ℤ → ℝ := fdWellMatrix 1 1 1 1 2 2
+    (let p : ℤ × ℤ → ℝ := fdWellMatrix 1 1 1 1 2 2
     (∀ i j : ℤ, |i| < (2 : ℤ) → |j| < (2 : ℤ) →
       (1 * 1 / 1) * ((p (i + 1, j) - 2 * p (i, j) + p (i - 1, j)) +
         (p (i, j + 1) - 2 * p (i, j) + p (i, j - 1))) = if (i, j) = (0, 0) then 1 else 0) ∧
@@ -311,7 +309,7 @@ theorem erratum_assumption_symmetry_diag_vs_axial :
       p (0, 0) = -3 / 8 ∧ p (1, 0) = -1 / 8 ∧ p (1, 1) - p (0, 0) = 5 / 16 ∧
       (peacemanAlpha 1 1 1 / 4) * 1 = 1 / 4 ∧
       p (1, 1) - p (0, 0) ≠ (peacemanAlpha 1 1 1 / 4) * 1 ∧
-      p (1, 0) - p (0, 0) = (peacemanAlpha 1 1 1 / 4) * 1 := by
+      p (1, 0) - p (0, 0) = (peacemanAlpha 1 1 1 / 4) * 1) := by
   intro p
   have hpde : ∀ i j : ℤ, |i| < (2 : ℤ) → |j| < (2 : ℤ) →
       (1 * 1 / 1) * ((p (i + 1, j) - 2 * p (i, j) + p (i - 1, j)) +

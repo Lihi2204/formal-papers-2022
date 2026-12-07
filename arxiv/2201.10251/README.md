@@ -1,5 +1,7 @@
 # A Simple Proof of Bohr's Inequality (`arXiv:2201.10251`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vern I. Paulsen and Dinesh Singh, *A Simple Proof of Bohr's Inequality* (`arXiv:2201.10251`, `2022-01-25`).
 
 ## Formalization Notes
@@ -12,7 +14,7 @@ None.
 
 - **Title**: A Simple Proof of Bohr's Inequality
 - **Authors**: Vern I. Paulsen (University of Waterloo) and Dinesh Singh (SGT University)
-- **Source**: `arXiv:2201.10251` ([https://arxiv.org/abs/2201.10251](https://arxiv.org/abs/2201.10251)), `arXiv` math.FA, publication date `2022-01-25` (`main.tex`)
+- **Source**: `arXiv:2201.10251v1` ([https://arxiv.org/abs/2201.10251](https://arxiv.org/abs/2201.10251)), `arXiv` math.FA, publication date `2022-01-25` (`main.tex`)
 - **Copyright**: Copyright © 2022 Vern I. Paulsen and Dinesh Singh (retained by the authors under the license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work and this adaptation are provided as-is and without warranties of any kind (see Section 5 of CC BY 4.0).

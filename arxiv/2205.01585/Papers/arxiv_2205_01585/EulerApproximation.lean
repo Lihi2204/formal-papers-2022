@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import Papers.arxiv_2205_01585.GreenIdentities
 Second-order Taylor approximation of the free-surface ODE flow map by the Euler surface map
 $\mathcal{G}_E^\epsilon$, exact quadratic fluid-volume expansion, Proposition 2.5 approximate
 volume conservation and graph/wall-avoidance criteria, sharpness, and a joint non-vacuity witness
-for Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v1`),
+for Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`arXiv:2205.01585v2`),
 §2.4, §2.8, and Appendix.
 
 ## Main declarations
@@ -53,7 +53,7 @@ for Panayotaros and Vargas-Magaña, *Water wave problem with inclined walls* (`a
 
 ## Formalization Notes
 
-In Appendix  (lines 2306--2307, 2324--2325 of `arXiv:2205.01585v1`),
+In Appendix  (lines 2306--2307, 2324--2325 of `arXiv:2205.01585v2`),
 integrating $\frac{1}{2} \int_{-h}^h (\cdots)\,ds$ by parts omits $\frac{1}{2}$ on
 boundary brackets; `eulerVolumeQuadCoeff_eq_ibp` records the exact factor $\frac{1}{2}$.
 -/

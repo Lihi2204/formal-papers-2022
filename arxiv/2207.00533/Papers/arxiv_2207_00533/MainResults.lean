@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Feller, Robert Hochberg,
-   "T-Tetrominos in Arithmetic Progression", arXiv:2207.00533 (v1),
+   "T-Tetrominos in Arithmetic Progression", arXiv:2207.00533 (v2),
    https://arxiv.org/abs/2207.00533, DOI:
    https://doi.org/10.1016/j.disc.2024.113922. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
@@ -76,7 +76,7 @@ axioms:
 ## Source correspondence
 
 Formalizes Sections 4 and 5 of `TileRamseyNumbers.tex`
-(`arXiv:2207.00533v1`):
+(`arXiv:2207.00533v2`):
 - Section 4: `\label{lemma-bijection}`, and the proof of `\label{thm-4812}` for widths `8, 12, 16`.
 - Section 5 (`Exact values`): monotonicity of `L(h, w)` for `h ∈ {4, 8, 12, 16}` and exact
   evaluations of `L(h, w)`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamid Reza Daneshpajouh, "A counterexample
-   to a conjecture on the chromatic number of r-stable Kneser hypergraphs", arXiv:2203.03019 (v1),
+   to a conjecture on the chromatic number of r-stable Kneser hypergraphs", arXiv:2203.03019 (v2),
    https://arxiv.org/abs/2203.03019. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2203_03019.Defs
 This module analyzes the `r`-stable subhypergraph and interval clique blocks of the second
 counterexample hypergraph `daneshpajouhHypergraph r` on `Fin (r * (2 * r - 1))` from Hamid Reza
 Daneshpajouh, *A counterexample to a conjecture on the chromatic number of $r$-stable Kneser
-hypergraphs* (`arXiv:2203.03019v1`) under standard Lean axioms.
+hypergraphs* (`arXiv:2203.03019v2`) under standard Lean axioms.
 
 We establish:
 1. **The `r`-stable subhypergraph and Kneser chromatic number**: for `2 ≤ r`,
@@ -47,7 +47,7 @@ We establish:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2203.03019v1`):
+- `main.tex` (`arXiv:2203.03019v2`):
   - Computation of `\mathcal{F}_{r-\mathrm{stab}}`, its union, and `\chi = 1` (lines 157–162):
     `isSStable_of_mem_strideStepPairs`, `isSStable_of_mem_strideWrapPair`,
     `sStableSub_daneshpajouhHypergraph_edgeSet`, `nonempty_sStableSub_daneshpajouhHypergraph`,

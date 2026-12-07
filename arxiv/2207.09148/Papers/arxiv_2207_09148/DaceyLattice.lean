@@ -24,20 +24,19 @@ DOI `10.1007/s10773-022-05261-0`):
 
 - Dacey spaces (`IsDaceySpace`, `IsDaceySpace.toCompleteOrthomodularLattice`), `perpClosed`,
   maximal `⊥`-sets `IsMaxPerpSetIn` with Zorn extension.
-- Reduction of the Sasaki-space property to `⊥`-sets (`maxPerpSet_closure_eq_of_exists_isSasakiMap`
-  `\label{lem:perp-set contained in orthoclosed set}`,
-  `isSasakiSpace_iff_forall_isPerpSet_perpClosed`).
-- The 4-path graph orthoset `Path4` (`\label{ex:non-dacey space}`), whose orthoclosed lattice is
+- Reduction of the Sasaki-space property to `⊥`-sets (`maxPerpSet_closure_eq_of_exists_isSasakiMap`,
+  Lemma 3.1; `isSasakiSpace_iff_forall_isPerpSet_perpClosed`, Proposition 3.2).
+- The 4-path graph orthoset `Path4` (Example 3.3), whose orthoclosed lattice is
   isomorphic to `BenzeneO6` (`path4OrthoClosedIsoBenzeneO6`) and therefore fails to be a Dacey or
   Sasaki space.
-- Dacey's criterion (`dacey_criterion`, `\label{lem:Dacey}`) and the theorem that every Sasaki space
-  is a Dacey space (`sasakiSpace_isDaceySpace`, `\label{thm:Sasaki-is-Dacey}`).
+- Dacey's criterion (`dacey_criterion`, Lemma 3.4) and the theorem that every Sasaki space
+  is a Dacey space (`sasakiSpace_isDaceySpace`, Theorem 3.5).
 - The 10-element horizontal sum `HorizSumB4B8` of `B_4` and `B_8` and its 5-atom orthoset
-  `HorizSumAtoms`, witnessing a Dacey space whose orthoclosed lattice lacks the covering property
-  and which fails to be a Sasaki space.
+  `HorizSumAtoms` (Example 3.6), witnessing a Dacey space whose orthoclosed lattice lacks the
+  covering property and which fails to be a Sasaki space.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_09148
 
@@ -49,7 +48,7 @@ open scoped Order.Orthoset
 section DaceyAndMaxPerpSet
 
 /-- An orthoset `X` is a *Dacey space* if `OrthoClosed X` satisfies Husimi's orthomodular law. -/
-def IsDaceySpace (X : Type*) [Orthoset X] : Prop :=
+@[expose] def IsDaceySpace (X : Type*) [Orthoset X] : Prop :=
   ∀ ⦃A B : OrthoClosed X⦄, A ≤ B → B = A ⊔ (B ⊓ Aᶜ)
 
 variable {X : Type*} [Orthoset X]
@@ -61,7 +60,7 @@ lemma isDaceySpace_def :
     IsDaceySpace X ↔ ∀ ⦃A B : OrthoClosed X⦄, A ≤ B → B = A ⊔ (B ⊓ Aᶜ) := Iff.rfl
 
 /-- Every Dacey space endows `OrthoClosed X` with a `CompleteOrthomodularLattice` structure. -/
-@[instance_reducible] def IsDaceySpace.toCompleteOrthomodularLattice (h : IsDaceySpace X) :
+@[expose, instance_reducible] def IsDaceySpace.toCompleteOrthomodularLattice (h : IsDaceySpace X) :
     CompleteOrthomodularLattice (OrthoClosed X) where
   __ := OrthoClosed.instCompleteOrtholattice
   orthomodular hAB := h hAB
@@ -77,7 +76,7 @@ theorem isDaceySpace_iff_of_orthoEquiv {Y : Type*} [Orthoset Y] (e : X ≃⊥ₒ
   ⟨isDaceySpace_of_orthoEquiv e, isDaceySpace_of_orthoEquiv e.symm⟩
 
 /-- The orthoclosed subset `S^⊥` associated to any subset `S : Set X`. -/
-def perpClosed (S : Set X) : OrthoClosed X := ⟨perpSet S, isOrthoClosed_perpSet S⟩
+@[expose] def perpClosed (S : Set X) : OrthoClosed X := ⟨perpSet S, isOrthoClosed_perpSet S⟩
 
 lemma perpClosed_def (S : Set X) : perpClosed S = ⟨perpSet S, isOrthoClosed_perpSet S⟩ := rfl
 @[simp] theorem coe_perpClosed (S : Set X) : ((perpClosed S : OrthoClosed X) : Set X) = perpSet S :=
@@ -90,7 +89,7 @@ theorem perpClosed_eq_compl_closure (S : Set X) : perpClosed S = (closure S)ᶜ 
 
 /-- `D` is a maximal `⊥`-set contained in `A` if `D ⊆ A` is a `⊥`-set that cannot be properly
 enlarged inside `A`. -/
-def IsMaxPerpSetIn (D A : Set X) : Prop :=
+@[expose] def IsMaxPerpSetIn (D A : Set X) : Prop :=
   D ⊆ A ∧ IsPerpSet D ∧ ∀ ⦃E : Set X⦄, E ⊆ A → IsPerpSet E → D ⊆ E → E = D
 
 lemma isMaxPerpSetIn_def (D A : Set X) : IsMaxPerpSetIn D A =
@@ -187,7 +186,7 @@ inductive Path4 : Type
 namespace Path4
 
 /-- Adjacency predicate of the undirected 4-path `a ⊥ b ⊥ c ⊥ d`. -/
-def adj : Path4 → Path4 → Bool
+@[expose] def adj : Path4 → Path4 → Bool
   | .a, .b | .b, .a => true | .b, .c | .c, .b => true | .c, .d | .d, .c => true | _, _ => false
 
 instance instFintype : Fintype Path4 where
@@ -220,20 +219,20 @@ private lemma perpSet_bd :
   cases y <;> decide
 
 /-- Orthoclosed singleton `{b}` in `Path4`. -/
-def closedB : OrthoClosed Path4 where
+@[expose] def closedB : OrthoClosed Path4 where
   carrier := {Path4.b}; isOrthoClosed' := by rw [isOrthoClosed_iff, perpSet_b, perpSet_ac]
 
 /-- Orthoclosed singleton `{c}` in `Path4`. -/
-def closedC : OrthoClosed Path4 where
+@[expose] def closedC : OrthoClosed Path4 where
   carrier := {Path4.c}; isOrthoClosed' := by rw [isOrthoClosed_iff, perpSet_c, perpSet_bd]
 
 /-- Orthoclosed pair `{a, c}` in `Path4` (`{b}^⊥`). -/
-def closedAC : OrthoClosed Path4 where
+@[expose] def closedAC : OrthoClosed Path4 where
   carrier := {x : Path4 | x = .a ∨ x = .c}
   isOrthoClosed' := by rw [isOrthoClosed_iff, perpSet_ac, perpSet_b]
 
 /-- Orthoclosed pair `{b, d}` in `Path4` (`{c}^⊥`). -/
-def closedBD : OrthoClosed Path4 where
+@[expose] def closedBD : OrthoClosed Path4 where
   carrier := {x : Path4 | x = .b ∨ x = .d}
   isOrthoClosed' := by rw [isOrthoClosed_iff, perpSet_bd, perpSet_c]
 
@@ -452,7 +451,7 @@ def complOp : HorizSumB4B8 → HorizSumB4B8
   | .d => .dCompl | .bCompl => .b | .cCompl => .c | .dCompl => .d | .top => .bot
 
 /-- Lattice operations and order axioms on `HorizSumB4B8`. -/
-@[instance_reducible] def latticeInst : Lattice HorizSumB4B8 where
+@[expose, instance_reducible] def latticeInst : Lattice HorizSumB4B8 where
   le x y := leBool x y = true; lt x y := leBool x y = true ∧ ¬ leBool y x = true
   sup := supOp; inf := infOp
   le_refl x := by cases x <;> rfl

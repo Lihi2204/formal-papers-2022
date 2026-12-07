@@ -1,5 +1,7 @@
 # Algebraic Andô Dilation (`arXiv:2210.11310`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of K. Mahesh Krishna, *Algebraic Andô Dilation* (`ANDO.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of K. Mahesh Krishna, *Algebraic Andô Dilation* (`ANDO.tex
 - **Title**: Algebraic Andô Dilation
 - **Author**: K. Mahesh Krishna
 - **Journal Reference**: *Filomat*, Vol. 37, No. 22 (2023), 7401–7405 (DOI: `10.2298/FIL2322401M`)
-- **Source Identifier & URL**: `arXiv:2210.11310` (preprint dated `2022-10-06`; [https://arxiv.org/abs/2210.11310](https://arxiv.org/abs/2210.11310))
+- **Source Identifier & URL**: `arXiv:2210.11310v1` (preprint dated `2022-10-06`; [https://arxiv.org/abs/2210.11310](https://arxiv.org/abs/2210.11310))
 - **Copyright Notice**: Copyright © 2022 K. Mahesh Krishna (retained under the Creative Commons Attribution 4.0 International License)
 - **Source License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Per Section 5 of CC BY 4.0, the source work and this adaptation are provided as-is without warranties of any kind.

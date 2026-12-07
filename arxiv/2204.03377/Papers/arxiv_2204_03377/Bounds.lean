@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Craig Miller,
-   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v1),
-   https://arxiv.org/abs/2204.03377v1. Original paper copyright (c) 2022 Craig Miller, licensed
+   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v2),
+   https://arxiv.org/abs/2204.03377v2. Original paper copyright (c) 2022 Craig Miller, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Card
 # Bounds on the $\mathcal{R}$-Height of Bi-Ideals, One-Sided Ideals, and Two-Sided Ideals
 
 This module formalizes Section 3 (`sec:bounds`) of Craig Miller,
-*"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v1`), establishing
+*"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v2`), establishing
 upper bounds on the $\mathcal{R}$-height of bi-ideals, right ideals, left ideals, and two-sided
 ideals, equality criteria via local right identities and regularity, and the two Section 3
 examples:
@@ -61,7 +61,7 @@ examples:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2204.03377v1`, Section 3):
+- `main.tex` (`arXiv:2204.03377v2`, Section 3):
   - `\label{thm:bi-ideal,bound}`, `\label{cor:bi-ideal,bound}`:
     `biIdeal_rHeight_le`, `biIdeal_rHeight_le_three_mul_rHeight_sub_one`.
   - `\label{thm:bi-ideal,CS,bound}`, `\label{cor:bi-ideal,CS,bound}`:

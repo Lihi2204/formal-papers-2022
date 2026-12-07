@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadim Saad, Gaurav Gupta, Shima Alizadeh,
    Danielle C. Maddix, "Guiding continuous operator learning through Physics-based boundary
-   constraints", arXiv:2212.07477 (v1), https://arxiv.org/abs/2212.07477. Original paper
+   constraints", arXiv:2212.07477 (v2), https://arxiv.org/abs/2212.07477. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ import Mathlib.Topology.Instances.AddCircle.Defs
 Formalization under standard Lean axioms of the Neumann and periodic PDE benchmarks and
 one-sided finite-difference stencils from Sections 4.2–4.3 (`src/experiments.tex`) and Appendices
 C.1.1, D.2.2, D.4, and D.5 (`src/appendix.tex`) of Saad, Gupta, Alizadeh, and Maddix
-(`arXiv:2212.07477v1`).
+(`arXiv:2212.07477v2`).
 
 ## Main declarations
 

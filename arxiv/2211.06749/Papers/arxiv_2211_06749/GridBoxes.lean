@@ -36,7 +36,7 @@ import TauCeti.NumberTheory.LegendreSymbol.KroneckerSymbol
 
 Formalization of the Section 2 geometric setup, grid box approximations, exceptional-box bound,
 discrete and full chords, and Abel's summation formula from Martin Klazar, "Bertrand's paradox on
-a monitor" (`arXiv:2211.06749v1`), under standard Lean axioms.
+a monitor" (`arXiv:2211.06749v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ a monitor" (`arXiv:2211.06749v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* On `main.tex` line 273 (`arXiv:2211.06749v1`), the inline
+* On `main.tex` line 273 (`arXiv:2211.06749v2`), the inline
   full-chord example writes $A' = B_{n,-1}(n)$ and $B' = B_{n,0}(n)$. For $n \ge 1$, the interior
   of $B_{n,j}(n)$ lies in $(1, 1 + 1/n) \times \mathbb{R}$ outside `unitCircle`
   (`gridBox_natCast_notMem_circleBoxes`), so those boxes do not lie in $C(n)$. Shifting the

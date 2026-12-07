@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charo I. del Genio, Sergio Faci-Lázaro,
    Jesús Gómez-Gardeñes, Stefano Boccaletti, "Mean-field nature of synchronization stability in
-   networks with multiple interaction layers", arXiv:2203.01673 (v1),
+   networks with multiple interaction layers", arXiv:2203.01673 (v2),
    https://arxiv.org/abs/2203.01673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 Formalizes the multilayer network dynamical model, graph Laplacian construction, synchronized
 trajectory invariance, variational linearization, eigenmode projection onto the reference layer's
 Laplacian eigenvectors, and the Rössler oscillator benchmark dynamics of del Genio et al.
-(`arXiv:2203.01673v1`).
+(`arXiv:2203.01673v2`).
 
 ## Main declarations
 

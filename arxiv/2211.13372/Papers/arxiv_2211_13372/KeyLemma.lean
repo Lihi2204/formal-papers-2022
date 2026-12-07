@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ting-Chun Lin, Isaac H. Kim, Min-Hsiu
    Hsieh, "A new operator extension of strong subadditivity of quantum entropy",
-   arXiv:2211.13372 (v1), https://arxiv.org/abs/2211.13372, DOI:
+   arXiv:2211.13372 (v3), https://arxiv.org/abs/2211.13372, DOI:
    https://doi.org/10.1007/s11005-023-01688-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 This module formalizes the Stinespring dilation construction, tensor-network contraction, and key
 marginal operator inequality of Lin, Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023),
-`arXiv:2211.13372v1`, Section 2):
+`arXiv:2211.13372v3`, Section 2):
 
 1. `stinespringCopyLeft` and `stinespringCopyRight`: general Stinespring copy-isometry lifts
    $\hat{X}|\psi\rangle_A = \sum_k (X|\psi\rangle_A \otimes |k\rangle_B) \otimes |k\rangle_{B^*}$
@@ -71,7 +71,7 @@ marginal operator inequality of Lin, Kim, and Hsieh (*Lett. Math. Phys.* 113, 68
 
 ## Source correspondence
 
-- `main_arxiv3.tex` (`arXiv:2211.13372v1`, lines 84–247):
+- `main_arxiv3.tex` (`arXiv:2211.13372v3`, lines 84–247):
   - Lemma 1 (`\label{lemma:key}`, lines 85–91): `key_marginal_inequality`.
   - Accardi–Cecchini Stinespring dilations $V^{\rho}_{A \to ABB^*}$ (line 95),
     $V^{\sigma}_{C \to BB^*C}$ (line 99), and $V^{\rho}_{A \to AB'B^*}$ (line 105):

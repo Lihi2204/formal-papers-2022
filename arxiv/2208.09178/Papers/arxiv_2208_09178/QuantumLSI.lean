@@ -16,7 +16,7 @@ module
 -/
 
 public import Papers.arxiv_2208_09178.BallCarlenLieb
-public import Papers.arxiv_2208_09178.KatsubeAndContinuity
+public import Papers.arxiv_2208_09178.ContinuityBounds
 import CslibFrontier.Foundations.LinearAlgebra.Matrix.PolarDecomposition
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Comp

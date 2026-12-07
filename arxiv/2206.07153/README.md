@@ -1,8 +1,10 @@
 # A Mixed Graph Achieving a Moore-like Bound
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the preprint:
 
-> Geoffrey Exoo, *A Mixed Graph Achieving a Moore-like Bound*, `arXiv:2206.07153v1` (2022-06-14).
+> Geoffrey Exoo, *A Mixed Graph Achieving a Moore-like Bound*, `arXiv:2206.07153v2` (2022-06-14).
 
 The formalization proves Theorem 1 (the AHM lower bound), Theorem 2 ($f(3, 1, 6) = 30$), the algebraic construction and $(3, 1)$-regularity of Exoo's $30$-vertex mixed graph, its mixed girth $6$, and the $\mathbb{Z}_2 \times \mathbb{Z}_{10}$ automorphism group from the Figure 1 caption, together with formal witnesses and repairs for the compiled source discrepancies documented under [Formalization Notes](#formalization-notes). All proofs rely strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero imported megatheorems, and zero open-conjecture hypotheses.
 
@@ -11,7 +13,7 @@ The formalization proves Theorem 1 (the AHM lower bound), Theorem 2 ($f(3, 1, 6)
 - **Title**: *A Mixed Graph Achieving A Moore-like Bound*
 - **Author(s)**: Geoffrey Exoo
 - **Copyright**: Copyright © 2022 Geoffrey Exoo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.07153 (`arXiv:2206.07153v1`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2206.07153 (`arXiv:2206.07153v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,16 +31,16 @@ A **general mixed graph** $G$ (`GeneralMixedGraph V` in `GeneralMixedGraph.lean`
 
 ### Notes on Unbundled Auxiliary Source Items
 
-- **External figure and matrix file**: the staged source bundle (`arXiv:2206.07153`) contains `note.tex` (`arXiv:2206.07153v1`, `2022-06-14`). The external figure `notefig.png` and adjacency-matrix URL `g90.txt` (mentioned in the closing `Note`, `note.tex`, lines 161–170, for the $(6, 1, 6)$ case) are not bundled in the TeX source; the arithmetic AHM bound value `ahmBound 6 6 = 90` is proved in `Defs.lean`.
+- **External figure and matrix file**: the staged source bundle (`arXiv:2206.07153`) contains `note.tex` (`arXiv:2206.07153v2`, `2022-06-14`). The external figure `notefig.png` and adjacency-matrix URL `g90.txt` (mentioned in the closing `Note`, `note.tex`, lines 161–170, for the $(6, 1, 6)$ case) are not bundled in the TeX source; the arithmetic AHM bound value `ahmBound 6 6 = 90` is proved in `Defs.lean`.
 - **Figure 1 caption remark on uniqueness**: line 176 of `note.tex` refers to *"The unique smallest $(3, 1, 6)$-graph of order $30$"* in the caption of Figure 1 without stating or proving a uniqueness theorem up to graph isomorphism anywhere in the paper; uniqueness up to isomorphism is an unproved caption remark in the preprint.
 
 ## Formalization Notes
 
-Two minor typographical discrepancies in the compiled source `note.tex` (`arXiv:2206.07153v1`) were identified, witnessed formally under standard Lean axioms, and repaired so all downstream results hold cleanly:
+Two minor typographical discrepancies in the compiled source `note.tex` (`arXiv:2206.07153v2`) were identified, witnessed formally under standard Lean axioms, and repaired so all downstream results hold cleanly:
 
-1. **Specification items `(a)–(e)` of `exooGraph` (`note.tex:148-154`, `arXiv:2206.07153v1`)**:
+1. **Specification items `(a)–(e)` of `exooGraph` (`note.tex:148-154`, `arXiv:2206.07153v2`)**:
    After stating *"Each $V_i$ induces a directed $10$-cycle"* (`note.tex:137`), the enumerated list (`note.tex:148-154`) prints item `(a)` as `arc(v(0, j), v(0, j + 1))` (for layer `i = 0` only, rather than all `0 ≤ i < 3`) and lists inter-layer edges `(b)–(e)` while omitting the five antipodal chords `edge(v(0, j), v(0, j + 5))` inside $V_0$. Taking `(a)–(e)` literally gives `literalExooGraph`, in which vertices of $V_0$ have undirected degree $2$ and vertices of $V_1, V_2$ have out-degree $0$ (`Papers.arxiv_2206_07153.not_isRZG_literalExooGraph`). Moreover, `Papers.arxiv_2206_07153.antipodal_of_digon_zero_of_six_le_mixedEgirth` proves that any undirected edge within $V_0$ in a mixed graph containing the directed $10$-cycle on $V_0$ with mixed girth at least $6$ is forced to join antipodal pairs $v(0, j)$ and $v(0, j + 5)$ (otherwise a directed path of length $1$–$4$ combined with the edge yields a mixed cycle of length at most $5$; witnessed non-vacuously by `exooGraph` in `Papers.arxiv_2206_07153.exooGraph_satisfies_antipodal_hyps`). Incorporating both repairs yields `exooGraph`, attaining $(3, 1)$-regularity (`isRegularParams_exooGraph`), mixed girth $6$ (`mixedEgirth_exooGraph`), optimality $f(3, 1, 6) = 30$ (`mixedCageOrder_three_one_six`, `exooGraph_isMixedCage`), and automorphism group $\mathbb{Z}_2 \times \mathbb{Z}_{10}$ (`exooAutEquiv`).
-2. **Inequality direction in Equation (1) (`note.tex:83-87`, `arXiv:2206.07153v1`)**:
+2. **Inequality direction in Equation (1) (`note.tex:83-87`, `arXiv:2206.07153v2`)**:
    Citing Miller and Širáň (*Electron. J. Combin.* DS14, 2013) for the degree/diameter Moore bound of an $r$-regular graph of diameter $d$, Equation (1) prints $n(r, d) \ge (r(r - 1)^d - 2) / (r - 2)$ with $\ge$ rather than $\le$ (the opposite $\ge$ direction holds instead for the *girth* Moore bound $n \ge M_{\mathrm{odd}}(r, d)$ when girth is at least $2d + 1$, which Theorem 1 sums in the AHM bound). The complete bipartite graph $K_{3,3}$ is connected, $3$-regular, and has diameter $2$, yet has order $6 < 10 = (3(3 - 1)^2 - 2)/(3 - 2)$ (`Papers.arxiv_2206_07153.k33_diameter_two_lt_mooreBoundOdd`, yielding the direct disproof `Papers.arxiv_2206_07153.not_eq_one_ge_bound`). The sharp upper bound $n \le n(r, d)$ is formalized in `Papers.arxiv_2206_07153.moore_bound_degree_diameter` and `Papers.arxiv_2206_07153.moore_bound_degree_diameter_rat`, while `mul_mooreBoundOdd_eq_sub_two` and `mooreBoundOdd_rat_eq_div` link `SimpleGraph.mooreBoundOdd r d` to $(r(r - 1)^d - 2)/(r - 2)$ for all $r \ge 3$ and keep `ahmBound` well-defined for all $r \in \mathbb{N}$.
 
 ## Section-to-Module Mapping

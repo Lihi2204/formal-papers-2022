@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v1),
+"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v2),
 https://arxiv.org/abs/2201.02518. Original paper copyright (c) 2022 Helmut Prodinger,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ import Mathlib.Tactic.LinearCombination
 # Positive Even-Level Catastrophes (Section 4 Explicit Example)
 
 This module formalizes the explicit Section 4 example of Helmut Prodinger, *Skew Dyck paths with
-catastrophes* (`arXiv:2201.02518v1`, `main.tex:646`), where catastrophe drops to the ground are
+catastrophes* (`arXiv:2201.02518v2`, `main.tex:646`), where catastrophe drops to the ground are
 permitted only from positive even heights `skewEvenCatastropheSet = {i : ℕ | 2 ≤ i ∧ Even i}`.
 
 Using the general `C`-invariance results from `GeneralCatastrophe` together with the even geometric
@@ -49,7 +49,7 @@ open-ended walks, together with their initial power-series expansions through de
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2201.02518v1`):
+Source file: `main.tex` (`arXiv:2201.02518v2`):
 
 - Section 4, Conclusion (lines 644–647): explicit analysis of the even-level catastrophe example.
 

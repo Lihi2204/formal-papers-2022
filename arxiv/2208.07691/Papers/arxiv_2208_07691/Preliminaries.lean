@@ -17,7 +17,7 @@ public import PaperLib.Topology.SoftTopology.Connected
 # Preliminaries on Soft Sets, Soft Topologies, and the Lattice of Soft Topologies
 
 Formalization of Section 2 and the lattice-theoretic results of Section 3 of
-Samer Al Ghour and Zanyar A. Ameen, *Soft Maximal Topologies* (`arXiv:2208.07691v1`), built on the
+Samer Al Ghour and Zanyar A. Ameen, *Soft Maximal Topologies* (`arXiv:2208.07691v2`), built on the
 canonical `SoftPoint`, `SoftSet`, `SoftTopology`, `SoftSubtopology`, and `SoftMap` carriers.
 
 ## Main declarations

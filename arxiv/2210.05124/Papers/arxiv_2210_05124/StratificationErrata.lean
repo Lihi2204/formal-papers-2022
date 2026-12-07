@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abigail Hickok, "Persistence Diagram
-   Bundles: A Multidimensional Generalization of Vineyards", arXiv:2210.05124,
+   Bundles: A Multidimensional Generalization of Vineyards", arXiv:2210.05124 (v2),
    https://arxiv.org/abs/2210.05124. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,11 +24,9 @@ Appendix A.2, proved under standard Lean axioms (the `S²` strict-weak-order cou
 in `StratificationErrataTwo`):
 
 1. **Refinement 1A (`erratum1A_counterexample`)**: `ℓ = 0` omitted from the manifold hypothesis in
-   `\label{lem:stratum}`, and `\label{lem:Zboundary}` (`theory.tex:534`,
-   `616`, `1245`).
+   Lemma 4.10, Lemma 4.14, and Lemma A.8 (`theory.tex:534, 616, 1245`).
 2. **Refinement 1B (`erratum1B_counterexample`)**: `m > n` emptiness omitted in
-   `\label{lem:stratum}`, and `\label{lem:Zboundary}` (`theory.tex:534`,
-   `616`, `1245`, `1268`).
+   Lemma 4.10, Lemma 4.14, and Lemma A.8 (`theory.tex:534, 616, 1245, 1268`).
 
 ## Main declarations
 - `Papers.arxiv_2210_05124.erratum1AFiltration`,
@@ -40,11 +38,10 @@ in `StratificationErrataTwo`):
 
 ## Source correspondence
 - `theory.tex` (`arXiv:2210.05124v2`):
-  `\label{lem:stratum}` (lines 529–546), `\label{lem:frontier}` (lines 613–621), and
-  `\label{lem:Zboundary}` (lines 1236–1288).
+  Lemma 4.10 (lines 529–546), Lemma 4.14 (lines 613–621), and Lemma A.8 (lines 1236–1288).
 
 ## Formalization notes
-See `Papers/arxiv_2210_05124/README.md` (`## Formalization Notes`, Section 1: 1A and 1B).
+See `README.md` (`## Formalization Notes`, Section 1: 1A and 1B).
 -/
 
 public section
@@ -79,7 +76,7 @@ theorem erratum1AFiltration_def (σ : Finset (Fin 2)) (z : Circle) :
     erratum1AFiltration {0, 1} z = 2 + (z : ℂ).re := by
   rw [erratum1AFiltration_def, ite_eq_left rfl]
 
-/-- **Refinement 1A counterexample (`\label{lem:stratum}`, `theory.tex:529-546`):**
+/-- **Refinement 1A counterexample (Lemma 4.10, `theory.tex:529-546`):**
 `erratum1AFiltration` on `(witnessComplex, Circle)` satisfies smoothness, face monotonicity,
 `0 ∈ perturbationCone 3`, and the `ℓ ∈ {1, ..., n}` manifold hypothesis on
 `reducedIntersections`, yet `diffSkeleton (genericSkeleton witnessIdx₀ erratum1AFiltration 0 1) 0`
@@ -394,12 +391,12 @@ def erratum1BPrec₁ :
     TauCeti.SetLike.Face simplex2Complex → TauCeti.SetLike.Face simplex2Complex → Prop :=
   simplexOrder simplex2Complex (fun σ ↦ erratum1BFiltration σ (1 : Circle))
 
-/-- **Refinement 1B counterexample (`\label{lem:Zboundary}`, `theory.tex:534, 616, 1236-1288`):**
+/-- **Refinement 1B counterexample (Lemma A.8, `theory.tex:534, 616, 1236-1288`):**
 `erratum1BFiltration` on `(simplex2Complex, Circle)` satisfies smoothness, face monotonicity,
 `0 ∈ perturbationCone 7`, all `ℓ ≤ 1` manifold conditions (`ℓ ∈ {0, 1}`), pairwise graph
 transversality, arbitrary-intersection submanifold structure, and tangent-space intersection
 identities, yet `reducedIntersections ... 2` is nonempty (`1 ∈ I_0(2,1) ∩ I_0(1,0)`) and the
-boundary identity of `\label{lem:Zboundary}` fails at the strict weak order `erratum1BPrec₀`. -/
+boundary identity of Lemma A.8 fails at the strict weak order `erratum1BPrec₀`. -/
 theorem erratum1B_counterexample :
     IsSmoothFiltration (𝓡 1) simplex2Complex erratum1BFiltration ∧
     (∀ z : Circle, simplex2Complex.IsFaceMonotone (fun σ ↦ erratum1BFiltration σ z)) ∧

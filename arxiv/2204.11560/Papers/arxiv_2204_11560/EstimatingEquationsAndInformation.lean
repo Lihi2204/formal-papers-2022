@@ -49,9 +49,11 @@ Sections 2–4; see `README.md#formalization-notes`).
 - `zVec_eq_stageRate_mul`, `zVec_eq_cumExpPdf_mul`, `hasStrictFDerivAt_cumExpCdf_inspect`,
   `hasStrictFDerivAt_cellProb`, `hasStrictFDerivAt_cellProb_vec`, `hasFDerivAt_dpdLoss_cellProb`,
   `mdpde_estimating_equations`, `mdpde_estimating_equations_of_isMinOn`, `mle_estimating_equations`.
-- `jacobianW_mulVec_eq_zero_iff`, `logScoreVec`, `infoJ_eq_sum_score`, `infoK_eq_sum_score`,
-  `infoK_eq_conj_multinomialCov`, `infoJ_posDef`, `infoK_posDef`, `fisherInfo_posDef`,
-  `asympCov_posDef`, `asympCov_sub_inv_fisherInfo_posSemidef`, `det_inv_fisherInfo_le_det_asympCov`.
+- `jacobianW_mulVec_eq_zero_iff`, `jacobianW_mulVec_eq_zero_of_k_eq_one`, `logScoreVec`,
+  `infoJ_eq_sum_score`, `infoK_eq_sum_score`, `infoK_eq_conj_multinomialCov`, `infoJ_posDef`,
+  `infoK_posDef`, `fisherInfo_posDef`, `not_infoJ_posDef_of_k_eq_one`,
+  `not_infoK_posDef_of_k_eq_one`, `not_fisherInfo_posDef_of_k_eq_one`, `asympCov_posDef`,
+  `asympCov_sub_inv_fisherInfo_posSemidef`, `det_inv_fisherInfo_le_det_asympCov`.
 - `continuous_cellProb`, `continuous_jacobianW`, `continuousAt_infoJ`, `continuousAt_infoK`,
   `continuousAt_asympCov`, `continuousAt_quadVar`, `hasStrictFDerivAt_dpdEstimatingVec_self`,
   `hasFDerivAt_dpdEstimatingVec_self`, `hasStrictFDerivAt_dpdEstimatingVec_contaminated`.
@@ -477,6 +479,23 @@ theorem jacobianW_mulVec_eq_zero_iff {k L : ℕ} (plan : StepStressPlan k L) (hk
   have hv0 : v 0 = 0 := by rw [hv1, mul_zero, add_zero] at heq0; exact heq0
   funext r; fin_cases r <;> assumption
 
+/-- **Rank deficiency of $\boldsymbol{W}(\boldsymbol{\theta})$ for $k = 1$**: on every
+single-stage plan, `(jacobianW plan θ).mulVec` has a nontrivial kernel vector. -/
+theorem jacobianW_mulVec_eq_zero_of_k_eq_one {L : ℕ} (plan : StepStressPlan 1 L)
+    (θ : EuclideanSpace ℝ (Fin 2)) :
+    let v : Fin 2 → ℝ := ![-(θ 0 * plan.stress 0), 1]
+    v ≠ 0 ∧ (jacobianW plan θ).mulVec v = 0 := by
+  dsimp only
+  refine ⟨fun h ↦ by simpa using congrFun h 1, funext fun j ↦ ?_⟩
+  have hz : ∀ m : Fin (L + 1),
+      zVec plan θ m 1 = (θ 0 * plan.stress 0) * zVec plan θ m 0 := fun m ↦ by
+    simp [zVec_apply_zero, zVec_apply_one, stageRate_def]; ring
+  have hcg : cellGrad plan θ j 1 = (θ 0 * plan.stress 0) * cellGrad plan θ j 0 := by
+    refine Fin.lastCases ?_ (fun r ↦ ?_) j
+    · simp [hz]
+    · simp [hz]; ring
+  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hcg]; ring
+
 /-- Score vector $\boldsymbol{u}_j(\boldsymbol{\theta}) = \pi_j(\boldsymbol{\theta})^{-1}
 \boldsymbol{w}_j(\boldsymbol{\theta})$ for cell $j$. -/
 @[expose] noncomputable def logScoreVec {k L : ℕ} (plan : StepStressPlan k L)
@@ -580,7 +599,7 @@ theorem infoK_eq_conj_multinomialCov {k L : ℕ} (plan : StepStressPlan k L) (hk
 /-- At $\beta = 0$, $\boldsymbol{J}_0(\boldsymbol{\theta})$ equals `fisherInfo plan θ`. -/
 theorem infoJ_zero_eq_fisherInfo {k L : ℕ} (plan : StepStressPlan k L)
     (θ : EuclideanSpace ℝ (Fin 2)) : infoJ plan 0 θ = fisherInfo plan θ := by
-  rw [infoJ_def, fisherInfo_def]; norm_num
+  rw [infoJ_def plan, fisherInfo_def plan]; norm_num
 
 /-- At $\beta = 0$, $\boldsymbol{K}_0(\boldsymbol{\theta})$ equals `fisherInfo plan θ`. -/
 theorem infoK_zero_eq_fisherInfo {k L : ℕ} (plan : StepStressPlan k L)
@@ -686,6 +705,41 @@ theorem infoK_posDef {k L : ℕ} (plan : StepStressPlan k L) (hk : 2 ≤ k) (β 
 theorem fisherInfo_posDef {k L : ℕ} (plan : StepStressPlan k L) (hk : 2 ≤ k)
     {θ : EuclideanSpace ℝ (Fin 2)} (hθ : 0 < θ 0) : (fisherInfo plan θ).PosDef :=
   infoJ_zero_eq_fisherInfo plan θ ▸ infoJ_posDef plan hk 0 hθ
+
+/-- **Singularity of `infoJ` for $k = 1$**: on every single-stage plan, `infoJ plan β θ` is not
+positive definite and has determinant $0$. -/
+theorem not_infoJ_posDef_of_k_eq_one {L : ℕ} (plan : StepStressPlan 1 L) (β : ℝ)
+    (θ : EuclideanSpace ℝ (Fin 2)) :
+    ¬ (infoJ plan β θ).PosDef ∧ (infoJ plan β θ).det = 0 := by
+  obtain ⟨hv_ne, hWv⟩ := jacobianW_mulVec_eq_zero_of_k_eq_one plan θ
+  have hJv : (infoJ plan β θ).mulVec ![-(θ 0 * plan.stress 0), 1] = 0 := by
+    rw [infoJ_def, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hWv,
+      Matrix.mulVec_zero, Matrix.mulVec_zero]
+  refine ⟨fun hpd ↦ ?_, Matrix.exists_mulVec_eq_zero_iff.mp ⟨_, hv_ne, hJv⟩⟩
+  have h := hpd.dotProduct_mulVec_pos hv_ne
+  rw [hJv, dotProduct_zero] at h
+  exact lt_irrefl 0 h
+
+/-- **Singularity of `infoK` for $k = 1$**: on every single-stage plan, `infoK plan β θ` is not
+positive definite and has determinant $0$. -/
+theorem not_infoK_posDef_of_k_eq_one {L : ℕ} (plan : StepStressPlan 1 L) (β : ℝ)
+    (θ : EuclideanSpace ℝ (Fin 2)) :
+    ¬ (infoK plan β θ).PosDef ∧ (infoK plan β θ).det = 0 := by
+  obtain ⟨hv_ne, hWv⟩ := jacobianW_mulVec_eq_zero_of_k_eq_one plan θ
+  have hKv : (infoK plan β θ).mulVec ![-(θ 0 * plan.stress 0), 1] = 0 := by
+    rw [infoK_def, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hWv,
+      Matrix.mulVec_zero, Matrix.mulVec_zero]
+  refine ⟨fun hpd ↦ ?_, Matrix.exists_mulVec_eq_zero_iff.mp ⟨_, hv_ne, hKv⟩⟩
+  have h := hpd.dotProduct_mulVec_pos hv_ne
+  rw [hKv, dotProduct_zero] at h
+  exact lt_irrefl 0 h
+
+/-- **Singularity of `fisherInfo` for $k = 1$**: on every single-stage plan, `fisherInfo plan θ`
+is not positive definite and has determinant $0$. -/
+theorem not_fisherInfo_posDef_of_k_eq_one {L : ℕ} (plan : StepStressPlan 1 L)
+    (θ : EuclideanSpace ℝ (Fin 2)) :
+    ¬ (fisherInfo plan θ).PosDef ∧ (fisherInfo plan θ).det = 0 :=
+  infoJ_zero_eq_fisherInfo plan θ ▸ not_infoJ_posDef_of_k_eq_one plan 0 θ
 
 /-- At $\beta = 0$, `asympCov plan 0 θ` equals `(fisherInfo plan θ)⁻¹`. -/
 theorem asympCov_zero_eq_inv_fisherInfo {k L : ℕ} (plan : StepStressPlan k L) (hk : 2 ≤ k)

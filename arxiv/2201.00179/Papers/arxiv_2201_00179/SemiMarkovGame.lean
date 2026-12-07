@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Sinha, K. G. Bakshi, "On Zero-Sum Two
-   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v1),
+   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v2),
    https://arxiv.org/abs/2201.00179. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_00179.ShapleySaddle
 
 This module formalizes Section 2 (*Preliminaries*, lines 163–223) and Section 3 (*Results*,
 Theorem 1, lines 224–388) of Sagnik Sinha and Kushal Guha Bakshi, *On Zero-Sum Two Person
-Perfect Information Semi-Markov Games* (`arXiv:2201.00179v1`,
+Perfect Information Semi-Markov Games* (`arXiv:2201.00179v2`,
 `main.tex`):
 
 1. **Finite zero-sum two-person semi-Markov games and strategy hierarchy (Section 2.1,
@@ -139,7 +139,7 @@ Perfect Information Semi-Markov Games* (`arXiv:2201.00179v1`,
 ## Formalization notes
 
 In the proof of Theorem 1 (`main.tex`, line 256,
-`arXiv:2201.00179v1`), the Cesàro limiting probabilities $q^*(t \mid s, f, g)$ for $t \in S_1$
+`arXiv:2201.00179v2`), the Cesàro limiting probabilities $q^*(t \mid s, f, g)$ for $t \in S_1$
 and $q^*(v \mid s, f, g)$ for $v \in S_2$ are written as $q^*(t \mid s, f_{i.})$ and
 $q^*(v \mid s, g_{.j})$, assuming that the limiting visits to Player I's states depend only on
 $f_{i.}$ and the limiting visits to Player II's states depend only on $g_{.j}$. While the one-step

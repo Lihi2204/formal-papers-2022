@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Mrinmoy Datta, Trygve Johnsen, "Codes from symmetric
-polynomials", arXiv:2201.01930 (v1), https://arxiv.org/abs/2201.01930. Original
+polynomials", arXiv:2201.01930 (v3), https://arxiv.org/abs/2201.01930. Original
 paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 # Bivariate Symmetric Polynomial Codes $\mathcal{C}_2$ and $\mathcal{C}'_2$
 
 This module formalizes Section 5 (, lines 568–655) of Mrinmoy Datta and Trygve
-Johnsen, *Codes from symmetric polynomials* (`arXiv:2201.01930v1`), giving the parameters,
+Johnsen, *Codes from symmetric polynomials* (`arXiv:2201.01930v3`), giving the parameters,
 generalized Hamming weight hierarchies, weight distributions, and higher weight spectra for the
 bivariate symmetric polynomial evaluation codes $\mathcal{C}_2$ and $\mathcal{C}'_2$ (with extension
 codes $(\mathcal{C}_2)^{(s)}$ and Corollary 5.5 formalized in

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yubo Zhuang, Xiaohui Chen, Yun Yang,
    "Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data",
-   arXiv:2209.15097 (v1), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
+   arXiv:2209.15097 (v2), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 Formalization of Sections 3.1 (`\label{prop:asdp_to_sdp}`) and 3.2 (`\label{lem:assign_to_cov}`,
 `\label{alg:asdp}`, `\label{thm:lasdp}`, `\label{rem:mono}`, `\label{prop:soft_lasdp}`) of
 *Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data* (Yubo Zhuang,
-Xiaohui Chen, Yun Yang, `arXiv:2209.15097v1`), formalized in Lean with standard Lean axioms
+Xiaohui Chen, Yun Yang, `arXiv:2209.15097v2`), formalized in Lean with standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Isotropic LA-SDP to $K$-means SDP equivalence (`prop:asdp_to_sdp`)**:
@@ -42,11 +42,11 @@ Xiaohui Chen, Yun Yang, `arXiv:2209.15097v1`), formalized in Lean with standard 
 
 ## Formalization notes
 
-- **`prop:asdp_to_sdp` (`MAIN.tex` lines 568–570, `arXiv:2209.15097v1`)**: states `M₁ = M₂` without
+- **`prop:asdp_to_sdp` (`MAIN.tex` lines 568–570, `arXiv:2209.15097v2`)**: states `M₁ = M₂` without
   accounting for the affine offset `M₂ = σ⁻² M₁ - n p log(σ²) - σ⁻² tr(Xᵀ X)`; disproved for
   `X ≠ 0` by `errata_prop_asdp_to_sdp_value_counterexample` and repaired in
   `prop_asdp_to_sdp_maximizer`.
-- **`rem:mono` (`MAIN.tex` lines 664–667, `arXiv:2209.15097v1`)**: describes the `thm:lasdp`
+- **`rem:mono` (`MAIN.tex` lines 664–667, `arXiv:2209.15097v2`)**: describes the `thm:lasdp`
   objective values as `"non-increasing"` rather than `"non-decreasing"`; disproved by
   `errata_rem_mono_strict_increase_witness` (and `exists_covUpdate_strict_improvement_witness`).
 -/
@@ -694,7 +694,7 @@ theorem exists_covUpdate_strict_improvement_witness :
   simp [Sigma] at h00
 
 /-- **Source erratum counterexample (`prop:asdp_to_sdp`, `MAIN.tex` lines 568–570,
-`arXiv:2209.15097v1`)**: for `p = 1`, `n = 2`, `K = 2`, `σ = 1`, and data
+`arXiv:2209.15097v2`)**: for `p = 1`, `n = 2`, `K = 2`, `σ = 1`, and data
 `X = ![!₂[1], !₂[-1]]`, `Zhat = 1` is the unique maximizer of the $K$-means SDP with value
 `M₁ = 2`, whereas the isotropic LA-SDP maximizer `Zhat_k` achieves value `M₂ = 0 ≠ M₁`,
 disproving `M₁ = M₂` when `tr(Xᵀ X) ≠ 0`. -/
@@ -760,7 +760,7 @@ theorem errata_prop_asdp_to_sdp_value_counterexample :
   · rw [huniq_feas Z hZ, hobj1]
   · rw [hlasdp_zero Z hZ]
 
-/-- **Source erratum witness (`rem:mono`, `MAIN.tex` lines 664–667, `arXiv:2209.15097v1`)**:
+/-- **Source erratum witness (`rem:mono`, `MAIN.tex` lines 664–667, `arXiv:2209.15097v2`)**:
 there exist `p = 1`, `n = 4`, `K = 2`, data `X = ![!₂[-10], !₂[-8], !₂[8], !₂[10]]`, and an
 explicit `alg:asdp` trace `(Z, Sigma)` with `Sigma 0 = fun _ ↦ 2 • 1` and
 `Sigma (s + 1) = fun _ ↦ 1` whose objective values strictly increase from step `0` to step `1`:

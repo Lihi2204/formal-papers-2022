@@ -1,6 +1,8 @@
 # The $\gamma$-Signless Laplacian Adjacency Matrix of Mixed Graphs
 
-Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of `arXiv:2205.12359v1` (`signless10.tex` and its four compiled figures `X.png`, `ALX.png`, `bnd1.png`, `bnd2.png`), with zero custom axioms or external megatheorems. All sound definitions, observations, displayed equations, theorems, corollaries, and drawn figure witnesses in Sections 1–3 are formalized in full; the final theorem of Section 3 (**Theorem 10**, `signless10.tex:416-426`) does not hold as stated under all standing and local hypotheses and has a counterexample formalized in Lean under standard Lean axioms (see `## Refuted Key Results` and `## Formalization Notes`), alongside sharp repaired Cassels-type bounds.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of `arXiv:2205.12359v1` (`signless10.tex` and its four compiled figures `X.png`, `ALX.png`, `bnd1.png`, `bnd2.png`), with zero custom axioms or external megatheorems. All sound definitions, observations, displayed equations, theorems, corollaries, and drawn figure witnesses in Sections 1–3 are formalized in full; the final theorem of Section 3 (**Theorem 10**, `signless10.tex:416-426`) does not hold as stated under all standing and local hypotheses and has a counterexample formalized in Lean under standard Lean axioms (see `## Formalization Notes`), alongside sharp repaired Cassels-type bounds.
 
 ## Formalization Notes
 
@@ -8,7 +10,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ### 1. Section 3, Final Theorem (Theorem 10, `signless10.tex:416-426`)
 
-- **Source location**: `signless10.tex:416-426` (`signless10.tex:418` for the intermediate form, `arXiv:2205.12359v1`), following Equation (46) (`signless10.tex:414`).
+- **Source location**: `signless10.tex:416-426` (`signless10.tex:418` for the intermediate form $n\frac{\mathrm{tr}(Q_\gamma^2) + 2}{(2m - 2)^2} \le \frac{(\lambda_1 + \lambda_n)^2}{4 \lambda_1 \lambda_n}$, `arXiv:2205.12359v1`), following Equation (46) (`signless10.tex:414`).
 - **Source statement**: For a mixed graph $X$ with $n = |V(X)|$, $m = |\vec{E}(X) \cup E(X)|$, and non-singular $\gamma$-signless Laplacian matrix $Q_\gamma$, the displayed inequality states
   $$
   \frac{2m + 2 + \sum_{uv \in \vec{E}(X) \cup E(X)} (\deg(u) + \deg(v))}{(m - 1)^2}
@@ -27,7 +29,7 @@ The notes below record mathematical statement discrepancies identified while for
   - `Papers.arxiv_2205_12359.not_published_cassels_bound`: universal refutation proving that the displayed inequality fails even under all standing and local hypotheses (`X.underlyingGraph.Connected`, `0 < X.digonCount`, `0 < X.arcCount`, `X.underlyingGraph.edgeFinset.Nonempty`, and `(gammaSignlessLapMatrix X).det ≠ 0`).
   - `Papers.arxiv_2205_12359.not_published_cassels_bound_unrestricted`: universal refutation of the literal unrestricted Theorem 10 statement.
   - On any connected $3$-vertex $\gamma$-monostore triangle ($n = 3$, $m = 3$, $\deg(v) = 2$ for all $v$, $\det Q_\gamma = 4 \ne 0$, sorted $Q_\gamma$-eigenvalues $\lambda_1 = 4$, $\lambda_2 = 1$, $\lambda_3 = 1$), the literal left-hand side equals $\frac{2(3) + 2 + 3(2 + 2)}{(3 - 1)^2} = \frac{20}{4} = 5$, while the right-hand side equals $\frac{(4 + 1)^2}{3 \cdot 4 \cdot 1} = \frac{25}{12}$, giving a counterexample to $5 \le \frac{25}{12}$:
-    - `Papers.arxiv_2205_12359.not_published_cassels_bound_monostoreMixedTriangle`: connected genuinely mixed $3$-vertex graph (`digonCount = 1`, `arcCount = 2`, `edgeCount = 3`) with non-singular $Q_\gamma$.
+    - `Papers.arxiv_2205_12359.not_published_cassels_bound_monostoreMixedTriangle`: connected genuinely mixed $3$-vertex graph ($l = 1$, $k = 2$; `digonCount = 1`, `arcCount = 2`, `edgeCount = 3`) with non-singular $Q_\gamma$.
     - `Papers.arxiv_2205_12359.not_published_cassels_bound_ofSimpleGraph_top_fin_three`: unoriented complete graph $K_3$ (`digonCount = 3`, `arcCount = 0`).
     - `Papers.arxiv_2205_12359.not_published_cassels_bound_directedTriangle`: strongly connected directed $3$-cycle $\vec{C}_3$ (`digonCount = 0`, `arcCount = 3`).
   - Joint intended-domain non-vacuity of all standing and mixedness hypotheses is witnessed on $4$-vertex connected graphs with $2$ digons and $2$ arcs in both regimes via `Papers.arxiv_2205_12359.intendedNonSingularMixedFour_nonvacuity` and `Papers.arxiv_2205_12359.intendedSingularMixedFour_nonvacuity`.
@@ -55,17 +57,6 @@ The notes below record mathematical statement discrepancies identified while for
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), full legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed without warranties of any kind, as set forth in Section 5 of the `CC BY 4.0` legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2205_12359/`, the umbrella file `Papers/arxiv_2205_12359.lean`, and the companion documentation files `README.md` constitute an AI-generated formalization adapted from `arXiv:2205.12359v1`, translating and formalizing its mathematical definitions, theorems, and proofs in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 10 (`signless10.tex:416-426`, `arXiv:2205.12359v1`)** — disproved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) by `Papers.arxiv_2205_12359.not_published_cassels_bound` and `Papers.arxiv_2205_12359.not_published_cassels_bound_unrestricted` (see `## Formalization Notes`): the literal displayed inequality
-  $$
-  \frac{2m + 2 + \sum_{uv \in \vec{E}(X) \cup E(X)} (\deg(u) + \deg(v))}{(m - 1)^2}
-  \le \frac{(\lambda_1 + \lambda_n)^2}{n \lambda_1 \lambda_n}
-  $$
-  (along with its intermediate form $n\frac{\mathrm{tr}(Q_\gamma^2) + 2}{(2m - 2)^2} \le \frac{(\lambda_1 + \lambda_n)^2}{4 \lambda_1 \lambda_n}$ at line 418) fails even under all standing and local paper hypotheses (`X.underlyingGraph.Connected`, `0 < X.digonCount`, `0 < X.arcCount`, `X.underlyingGraph.edgeFinset.Nonempty`, and non-singular $Q_\gamma$). Concrete $3$-vertex counterexamples ($n = m = 3$, $\det Q_\gamma = 4 \ne 0$, $5 > 25 / 12$) are proved in `Papers.arxiv_2205_12359.not_published_cassels_bound_monostoreMixedTriangle` (genuinely mixed triangle with $l = 1$, $k = 2$), `Papers.arxiv_2205_12359.not_published_cassels_bound_ofSimpleGraph_top_fin_three` ($K_3$), and `Papers.arxiv_2205_12359.not_published_cassels_bound_directedTriangle` ($\vec{C}_3$). Joint $4$-vertex standing-hypothesis non-vacuity is witnessed by `Papers.arxiv_2205_12359.intendedNonSingularMixedFour_nonvacuity` and `Papers.arxiv_2205_12359.intendedSingularMixedFour_nonvacuity`, and sharp repaired Cassels-type bounds are proved in `Papers.arxiv_2205_12359.cassels_signlessLap_bound_of_adj`, `Papers.arxiv_2205_12359.cassels_signlessLap_bound_of_digon`, `Papers.arxiv_2205_12359.exists_adj_cassels_signlessLap_bound`, `Papers.arxiv_2205_12359.cassels_signlessLap_bound_add_of_adj`, and `Papers.arxiv_2205_12359.cassels_signlessLap_bound_uniform` (`Papers/arxiv_2205_12359/CasselsBound.lean`).
-
-Downstream results not formalized (depend on refuted Theorem 10): none (Theorem 10 is the final result of the paper).
 
 ## Mathematical Scope
 

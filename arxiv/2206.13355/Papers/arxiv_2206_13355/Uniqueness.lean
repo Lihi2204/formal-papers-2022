@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tung Nguyen, Sang T. Truong, Jeffrey
    Uhlmann, "A Simple and Scalable Tensor Completion Algorithm via Latent Invariant Constraint
-   for Recommendation System", arXiv:2206.13355 (v1), https://arxiv.org/abs/2206.13355v1. Original
+   for Recommendation System", arXiv:2206.13355 (v2), https://arxiv.org/abs/2206.13355v2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2206_13355.Algorithm
 # Uniqueness and Unit Consistency of LLI and TCA
 
 Formalization of the main theoretical guarantees in Section 3.3.1 and Section 3.3.2 of
-`arXiv:2206.13355v1`:
+`arXiv:2206.13355v2`:
 
 1. **Theorem 1 (`main.tex:212–218`)**: Existence and uniqueness of the LLI-normalized
    tensor `A'` for any tensor `A` with strictly positive observed entries, together with

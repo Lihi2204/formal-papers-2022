@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jian-Feng Cai, Jae Kyu Choi, Jianbin Yang,
-   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416,
+   "Approximation Theory of Wavelet Frame Based Image Restoration", arXiv:2208.10416v1,
    https://arxiv.org/abs/2208.10416, DOI: https://doi.org/10.1016/j.acha.2024.101712. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -29,7 +29,7 @@ Quantized total-variation-nonincreasing rounding, integer $\ell_1$-ball lattice 
 logarithmic $\ell_\infty$ covering number bounds for the wavelet frame hypothesis space, and
 high-probability discrete restoration error bounds (together with the noise-free dyadic
 specialization) for Jian-Feng Cai, Jae Kyu Choi, and Jianbin Yang,
-*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416`), proved
+*Approximation Theory of Wavelet Frame Based Image Restoration* (`arXiv:2208.10416v1`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -46,16 +46,23 @@ under standard Lean axioms.
 * `theorem2Const`, `theorem2Const_eq_paper_of_one_le`, `theorem2MinExponent`,
   `dyadic_rate_factor_eq`: explicit prefactor and exponent constants for discrete restoration.
 
-## Source correspondence & errata
+## Source correspondence
 
-* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416`): Section 2.2
-  (`Theorem 4` `\label{Th4}`, `Theorem 2` `\label{Th2}`) and Section 3.3.
-* In `Theorem 4`, the unguarded prefactor $C_a$ becomes arbitrarily small as $C_{\mathbf{f}} \to
+* `FrameApproximation_ArXiv.tex` (`arXiv:2208.10416v1`): Section 2.2 (`Theorem 2.3`,
+  `Theorem 2.4`) and Section 3.3.
+
+## Formalization Notes
+
+* In `Theorem 2.3`, the unguarded prefactor $C_a$ becomes arbitrarily small as $C_{\mathbf{f}} \to
   0^+$ while $\ln \mathcal{N}(\mathscr{M}, r) \ge \ln 2$ under all standing hypotheses
   (`theorem4_counterexample_small_constants`). `theorem4Const` guards $M$ and
   $C_{\mathbf{W}} C_{\mathbf{f}}$ with $\max\{\cdot, 1\}$; `theorem2Const` guards
   $C_{\mathbf{W}} C_{\mathbf{f}}$ with $\max\{\cdot, 1\}$ and keeps $M^2$ unmodified, with
-  $0 < M < 1$ handled via `theorem2MinExponent`. See `README.md#formalization-notes`.
+  $0 < M < 1$ handled via `theorem2MinExponent`. Meanwhile `theorem2_discrete_error_exact` and
+  `theorem2_discrete_error_noiseFree_dyadic_exact` in `DiscreteRestoration.lean` prove the exact
+  unmodified `Theorem 2.4` and `Eq. (2.25)` statements for all $M > 0, C_{\mathbf{f}} \ge 0$ by
+  absorbing small constants into the existential constant $a \ge 1$. See
+  `README.md#formalization-notes`.
 -/
 
 public section

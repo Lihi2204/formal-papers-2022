@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2209.04546"
     source_category: "arxiv"
     arxiv: "2209.04546"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2022-09-09"
     updated_date: "2022-10-20"
     venue: "arXiv quant-ph (2022)"

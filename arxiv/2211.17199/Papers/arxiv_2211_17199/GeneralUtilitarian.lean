@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # General Result on Maximizing Utilitarian Welfare
 
-Formalizes Appendix Section C (`sup:sec:gen_util_theorem`, `main.tex:2975-3061`) of
+Formalizes Appendix Section D (`sup:sec:gen_util_theorem`, `main.tex:2975-3061`) of
 Trabelsi, Adiga, Kraus, Ravi, and Rosenkrantz, *"Resource Sharing Through Multi-Round Matchings"*
 (`arXiv:2211.17199`).
 

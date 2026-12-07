@@ -23,7 +23,7 @@ import Mathlib.Tactic.NormNum
 # Revisiting the 42-Agent Example: Acceptable Pairs and Invariant Sets (Section 5)
 
 This module formalizes Section 5 of Ramazi and Roohi
-(`arXiv:2202.00223v1`, `arXiv:2202.00223`) on `examplePop`, together with the explicit refutation of
+(`arXiv:2202.00223v2`, `arXiv:2202.00223`) on `examplePop`, together with the explicit refutation of
 the literal `benchB` (`\o`) conclusion in Lemma  (`main.tex` line 919) and the
 degenerate `(0, 0) ∈ PsiSet examplePop` boundary case (`main.tex` lines 1397 and 1485), all under
 standard Lean axioms:

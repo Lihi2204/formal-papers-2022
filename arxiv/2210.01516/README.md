@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2210.01516v2`: Analysis of Conditional Randomisation and Permutation Schemes with Application to Conditional Independence Testing
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Małgorzata Łazęcka, Bartosz Kołodziejek, Jan Mielniczuk, *Analysis of Conditional Randomisation and Permutation schemes with application to conditional independence testing* (`arXiv:2210.01516v2`, `Resampling_CMI_revised.tex`).
 - **Root Module**: `Papers/arxiv_2210_01516.lean` (`Papers.arxiv_2210_01516`).
 - **Status**: Complete, `sorry`-free formalization of all compiled mathematical definitions, lemmas, propositions, theorems, remarks, Appendix proofs, and Section 5 simulation models, including formal counterexamples and adjusted formulations for two source formula discrepancies (see `## Formalization Notes`).

@@ -1,5 +1,7 @@
 # Formalization of *On the Pre- and Promonoidal Structure of Spacetime* (`arxiv-2206.09678`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the Pre- and Promonoidal Structure of Spacetime*
@@ -37,34 +39,6 @@ Lorentzian manifolds:
    every result of Section 5 holds unconditionally on the undirected causal-curve categories
    `UndirSpace` and `UndirSlice` ($\mathrm{Hom}(A, B) = \mathcal{P}(\mathcal{C}[A] \cap \mathcal{C}[B])$)
    with the corrected multiplication inverse $S \mapsto (S, S \cap \mathcal{C}[X] \cap \mathcal{C}[Y])$.
-
-## Refuted Key Results
-
-1. **Section 3.2 Proposition (`main.tex:345-353`, `arXiv:2206.09678v1`)** — Disproved under
-   standard Lean axioms in [`SliceCategory.lean`](Papers/arxiv_2206_09678/SliceCategory.lean) by
-   `Papers.arxiv_2206_09678.paperEqualizerFormula_not_weakEqualizer`,
-   `Papers.arxiv_2206_09678.not_hasEqualizer_slice_minkowski`,
-   `Papers.arxiv_2206_09678.not_hasCoequalizer_slice_minkowski`,
-   `Papers.arxiv_2206_09678.not_hasEqualizer_space_minkowski`, and
-   `Papers.arxiv_2206_09678.not_hasCoequalizer_space_minkowski` (with sharp general
-   weak-equaliser and weak-coequaliser repairs; see [Formalization Notes](#formalization-notes)).
-   Downstream results not formalized (depend on refuted Section 3.2 Proposition): None — all
-   remaining sections of the paper are independent and formalized in full.
-2. **Section 5 Proposition, Lemmas `prop:or2` and `prop:oor_functor`, and Theorem `thm:kernel`
-   under directed hom-sets (`main.tex:514-528`, `546-568`, `628-633`, `901-939`,
-   `arXiv:2206.09678v1`)** — Directed set-theoretic formulas disproved under standard Lean axioms
-   in [`UnionStructure.lean`](Papers/arxiv_2206_09678/UnionStructure.lean) by
-   `Papers.arxiv_2206_09678.not_directedSpace_whiskerLeft_subset_minkowski`,
-   `Papers.arxiv_2206_09678.not_directedSpace_whiskerRight_subset_minkowski`,
-   `Papers.arxiv_2206_09678.not_directedDisj_mapLeft_subset_minkowski`,
-   `Papers.arxiv_2206_09678.not_directedDisj_mapRight_subset_minkowski`,
-   `Papers.arxiv_2206_09678.not_directedKernel_cowedge_subset_minkowski`, and
-   `Papers.arxiv_2206_09678.not_kernel_diag_inverse_subset_minkowski`.
-   Downstream results not formalized (depend on refuted directed Section 5 claims): None — Lemma
-   `prop:or1` and representability hold directly on directed `Slice`, and all remaining Section 5
-   claims are faithfully proved on the repaired undirected causal-curve categories `UndirSpace` and
-   `UndirSlice` (see [`UnionStructure.lean`](Papers/arxiv_2206_09678/UnionStructure.lean),
-   [`UndirSliceKernel.lean`](Papers/arxiv_2206_09678/UndirSliceKernel.lean), and [Formalization Notes](#formalization-notes)).
 
 ## Module Map
 
@@ -138,7 +112,7 @@ is proved for arbitrary time-oriented Lorentzian manifolds.
      $\gamma_{[0, 1/2]} \in \mathcal{C}[A, A] \setminus \mathcal{C}[A, B]$ in $\mathcal{C}[E]$ and
      hence also $\gamma_{[0,1]} \in \mathcal{C}[E]$, contradicting $f \circ \iota = g \circ \iota$
      (and dually for coequalisers via $\gamma_{[1/2, 1]}$).
-- **Formalized counterexamples (1+1D Minkowski spacetime, `SliceCategory.lean`)**:
+- **Formalized counterexamples (1+1D Minkowski spacetime, [`SliceCategory.lean`](Papers/arxiv_2206_09678/SliceCategory.lean))**:
   Taking $A = \{(0, 0)\}$, $B = \{(0, 1)\}$, $f = \{\gamma_{[0,1]}\}$, and $g = \varnothing$:
   - `Papers.arxiv_2206_09678.paperEqualizerFormula_not_weakEqualizer`
   - `Papers.arxiv_2206_09678.not_hasEqualizer_slice_minkowski`
@@ -157,6 +131,8 @@ is proved for arbitrary time-oriented Lorentzian manifolds.
     `spaceWeakEqualizerHom_fac`
   - `Papers.arxiv_2206_09678.spaceWeakCoequalizerHom`, `spaceWeakCoequalizerHom_condition`,
     `spaceWeakCoequalizerHom_fac`.
+- **Downstream results not formalized**: None — all remaining sections of the paper are
+  independent and formalized in full.
 
 ### 2. Directed Causal Ordering in Section 5: Union Whiskering, Disjunction Functoriality, and Multiplicative Kernel (`main.tex:514-528`, `546-568`, `628-633`, `901-939`)
 
@@ -180,14 +156,14 @@ is proved for arbitrary time-oriented Lorentzian manifolds.
   need not meet the target region *after* meeting the source region. Additionally, in the proof of
   Theorem `thm:kernel` (`main.tex:935`), the diagonal map $S \mapsto (S, S)$ is ill-typed whenever
   $S$ contains a curve passing through $A$ that does not pass through $X$ and $Y$.
-- **Formalized counterexamples (1+1D Minkowski spacetime, `UnionStructure.lean`)**:
+- **Formalized counterexamples (1+1D Minkowski spacetime, [`UnionStructure.lean`](Papers/arxiv_2206_09678/UnionStructure.lean))**:
   - `Papers.arxiv_2206_09678.not_directedSpace_whiskerLeft_subset_minkowski`
   - `Papers.arxiv_2206_09678.not_directedSpace_whiskerRight_subset_minkowski`
   - `Papers.arxiv_2206_09678.not_directedDisj_mapLeft_subset_minkowski`
   - `Papers.arxiv_2206_09678.not_directedDisj_mapRight_subset_minkowski`
   - `Papers.arxiv_2206_09678.not_directedKernel_cowedge_subset_minkowski`
   - `Papers.arxiv_2206_09678.not_kernel_diag_inverse_subset_minkowski`
-- **Sharp repair (`UnionStructure.lean`, `UndirSliceKernel.lean`)**:
+- **Sharp repair ([`UnionStructure.lean`](Papers/arxiv_2206_09678/UnionStructure.lean), [`UndirSliceKernel.lean`](Papers/arxiv_2206_09678/UndirSliceKernel.lean))**:
   - Note first that Lemma `prop:or1` and the representability characterization of $(X \varovee Y)(-)$
     (representable if and only if $X$ and $Y$ are jointly spacelike) hold unchanged on directed
     `SliceObj` (`disjPresheaf`, `disjPresheaf_isRepresentable_iff_isJointlySpacelike`).
@@ -207,3 +183,6 @@ is proved for arbitrary time-oriented Lorentzian manifolds.
     - `undirDisjMultiplicativeKernel` proves Theorem `thm:kernel` for every slice $A$ in
       `UndirSliceObj`, using the corrected well-typed multiplication inverse
       $S \mapsto (S, S \cap \mathcal{C}[X] \cap \mathcal{C}[Y])$.
+- **Downstream results not formalized**: None — Lemma `prop:or1` and representability hold
+  directly on directed `Slice`, and all remaining Section 5 claims are faithfully proved on the
+  repaired undirected causal-curve categories `UndirSpace` and `UndirSlice`.

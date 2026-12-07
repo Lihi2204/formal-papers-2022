@@ -23,8 +23,8 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Infinite-Horizon Stability of the Risk-Averse LQR Controller
 
-This module formalizes Assumption 2 (`\label{as2}`) and Proposition 2 (`[\textbf{Stability}]`,
-eq. (18)–(19)) of `arXiv:2204.08548v1`:
+This module formalizes Assumption 2 (Section 3.2, `main.tex:392–394`) and Proposition 2
+(Section 3.2, Stability, `main.tex:397–415`) of `arXiv:2204.08548v1`:
 
 1. Under stabilizability of `(A, B)`, detectability of `(A, Q^{1/2})`, `Q ≥ 0`, `R > 0`, and
    nonnegative risk multipliers `μ_s, μ_o ≥ 0`, Loewner monotonicity `Q ≤ Q_{μ_{s,o}}` transfers
@@ -43,21 +43,21 @@ eq. (18)–(19)) of `arXiv:2204.08548v1`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08548».stationaryFeedbackK`, `Papers.«arxiv-2204.08548».stationaryLinearS`,
-  `Papers.«arxiv-2204.08548».stationaryTrackingT`, `Papers.«arxiv-2204.08548».stationaryMeanBiasH`,
-  `Papers.«arxiv-2204.08548».stationarySkewBiasL`, `Papers.«arxiv-2204.08548».stationaryRiskPolicy`.
-- `Papers.«arxiv-2204.08548».existsUnique_stabilizing_dare_of_risk_weights`: existence and
+- `Papers.arxiv_2204_08548.stationaryFeedbackK`, `Papers.arxiv_2204_08548.stationaryLinearS`,
+  `Papers.arxiv_2204_08548.stationaryTrackingT`, `Papers.arxiv_2204_08548.stationaryMeanBiasH`,
+  `Papers.arxiv_2204_08548.stationarySkewBiasL`, `Papers.arxiv_2204_08548.stationaryRiskPolicy`.
+- `Papers.arxiv_2204_08548.existsUnique_stabilizing_dare_of_risk_weights`: existence and
   uniqueness of the stabilizing DARE solution for `Q_{μ_{s,o}}` under Assumption 2 + detectability.
-- `Papers.«arxiv-2204.08548».risk_averse_lqr_stability`: Proposition 2 (`[\textbf{Stability}]`)
+- `Papers.arxiv_2204_08548.risk_averse_lqr_stability`: Proposition 2 (Stability)
   establishing Schur stability of `A + B K`, exponential Frobenius-norm convergence of `V_t → V`,
   and convergence `K_t → K`, `S_t → S`, `T_t → T`, `h_t → h`, `l_t → l`, and `u*_t → K x̂ + h + l`.
-- `Papers.«arxiv-2204.08548».prop2_ST_transpose_remark`: `Fin 2 × Fin 1` witness for the
+- `Papers.arxiv_2204_08548.prop2_ST_transpose_remark`: `Fin 2 × Fin 1` witness for the
   transpose in the steady-state formulas for `S` and `T`.
-- `Papers.«arxiv-2204.08548».exists_nondegenerate_stability_witness`: joint intended-domain witness
+- `Papers.arxiv_2204_08548.exists_nondegenerate_stability_witness`: joint intended-domain witness
   on a controllable/observable `Fin 2 × Fin 1` system with positive risk multipliers.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology Matrix MatrixOrder Matrix.Norms.Frobenius
@@ -69,6 +69,7 @@ section StationaryDefinitions
 variable {n m : Type*} [Fintype n] [Fintype m]
 
 /-- Steady-state optimal feedback gain `K = -(Bᵀ V B + R)⁻¹ Bᵀ V A`. -/
+@[expose]
 noncomputable def stationaryFeedbackK [DecidableEq m] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (R : Matrix m m ℝ) (V : Matrix n n ℝ) : Matrix m n ℝ :=
   -(Matrix.lqrGain A B R V)
@@ -80,7 +81,7 @@ lemma stationaryFeedbackK_def [DecidableEq m] (A : Matrix n n ℝ) (B : Matrix n
 
 /-- Steady-state linear risk matrix `S = (I - (A + B K)ᵀ)⁻¹`, the limit of
 `S_{t-1} = (A + B K_{t-1})ᵀ S_t + I` as `N → ∞`. -/
-noncomputable def stationaryLinearS [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def stationaryLinearS [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (K : Matrix m n ℝ) : Matrix n n ℝ :=
   (1 - (A + B * K)ᵀ)⁻¹
 
@@ -91,6 +92,7 @@ lemma stationaryLinearS_def [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m
 
 /-- Steady-state drift-tracking matrix `T = (I - (A + B K)ᵀ)⁻¹ (A + B K)ᵀ V`, the limit of
 `T_{t-1} = (A + B K_{t-1})ᵀ (V_t + T_t)` as `N → ∞`. -/
+@[expose]
 noncomputable def stationaryTrackingT [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (V : Matrix n n ℝ) (K : Matrix m n ℝ) : Matrix n n ℝ :=
   (1 - (A + B * K)ᵀ)⁻¹ * ((A + B * K)ᵀ * V)
@@ -101,6 +103,7 @@ lemma stationaryTrackingT_def [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n
     stationaryTrackingT A B V K = (1 - (A + B * K)ᵀ)⁻¹ * ((A + B * K)ᵀ * V) := rfl
 
 /-- Steady-state affine mean-drift compensation `h = -(Bᵀ V B + R)⁻¹ Bᵀ (V + T) w̄`. -/
+@[expose]
 noncomputable def stationaryMeanBiasH [DecidableEq m] (B : Matrix n m ℝ) (R : Matrix m m ℝ)
     (V T : Matrix n n ℝ) (wbar : n → ℝ) : m → ℝ :=
   -((Matrix.lqrControlHessian B R V)⁻¹ *ᵥ (Bᵀ *ᵥ ((V + T) *ᵥ wbar)))
@@ -112,6 +115,7 @@ lemma stationaryMeanBiasH_def [DecidableEq m] (B : Matrix n m ℝ) (R : Matrix m
       -((Matrix.lqrControlHessian B R V)⁻¹ *ᵥ (Bᵀ *ᵥ ((V + T) *ᵥ wbar))) := rfl
 
 /-- Steady-state affine skewness compensation `l = -(1/2) (Bᵀ V B + R)⁻¹ Bᵀ S M_μ`. -/
+@[expose]
 noncomputable def stationarySkewBiasL [DecidableEq m] (B : Matrix n m ℝ) (R : Matrix m m ℝ)
     (V S : Matrix n n ℝ) (Mμ : n → ℝ) : m → ℝ :=
   -((1 / 2 : ℝ) • ((Matrix.lqrControlHessian B R V)⁻¹ *ᵥ (Bᵀ *ᵥ (S *ᵥ Mμ))))
@@ -123,7 +127,7 @@ lemma stationarySkewBiasL_def [DecidableEq m] (B : Matrix n m ℝ) (R : Matrix m
       -((1 / 2 : ℝ) • ((Matrix.lqrControlHessian B R V)⁻¹ *ᵥ (Bᵀ *ᵥ (S *ᵥ Mμ)))) := rfl
 
 /-- Stationary infinite-horizon risk-averse affine feedback policy `u*(x̂) = K x̂ + h + l`. -/
-def stationaryRiskPolicy (K : Matrix m n ℝ) (h l : m → ℝ) (xhat : n → ℝ) : m → ℝ :=
+@[expose] def stationaryRiskPolicy (K : Matrix m n ℝ) (h l : m → ℝ) (xhat : n → ℝ) : m → ℝ :=
   K *ᵥ xhat + h + l
 
 omit [Fintype m] in
@@ -134,7 +138,7 @@ lemma stationaryRiskPolicy_def
 
 /-- Joint stationary closed-loop pair `(x^d_t, u*_t)` driven by the noise-only MMSE state
 estimate `x̂^r_{t|t}` and stationary feedback policy `u*(x̂) = K x̂ + h + l`. -/
-noncomputable def stationaryClosedLoopPair {Ω q : Type*} [MeasurableSpace Ω] [Fintype q]
+@[expose] noncomputable def stationaryClosedLoopPair {Ω q : Type*} [MeasurableSpace Ω] [Fintype q]
     (μ : Measure Ω) (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ)
     (K : Matrix m n ℝ) (h l : m → ℝ) : ℕ → Ω → (n → ℝ) × (m → ℝ)
@@ -152,6 +156,7 @@ noncomputable def stationaryClosedLoopPair {Ω q : Type*} [MeasurableSpace Ω] [
 
 /-- Stationary closed-loop risk-averse control trajectory
 `u*_t(ω) = (stationaryClosedLoopPair ... t ω).2`. -/
+@[expose]
 noncomputable def stationaryClosedLoopControl {Ω q : Type*} [MeasurableSpace Ω] [Fintype q]
     (μ : Measure Ω) (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix q n ℝ)
     (x₀ : Ω → n → ℝ) (w : ℕ → Ω → n → ℝ) (ε : ℕ → Ω → q → ℝ)
@@ -285,7 +290,7 @@ private lemma tendsto_riskTrackingTStep_of_tendsto_gain {n m : Type*} [Fintype n
     (Fk := fun k ↦ (A + B * Kk k)ᵀ) (Gk := fun k ↦ (A + B * Kk k)ᵀ * Vk k)
     (G := (A + B * K)ᵀ * V) (Matrix.IsSchurStable.transpose hAcl) hFk_lim hGk_lim hrec
 
-/-- **Proposition 2 (`[\textbf{Stability}]`, `main.tex:397–411`)**:
+/-- **Proposition 2 (Stability, `main.tex:397–411`)**:
 under Assumption 2 (`(A, B)` stabilizable, `Q ≥ 0`, `R > 0`), detectability of `(A, Q^{1/2})`,
 and nonnegative risk multipliers `μ_s, μ_o ≥ 0`, let `V` be the unique stabilizing DARE solution
 for `Q_{μ_{s,o}}`. As the horizon `N → ∞`:
@@ -595,7 +600,7 @@ theorem prop2_ST_transpose_remark :
     simp [stA, M1inv, M2inv, V, Matrix.mul_apply, Fin.sum_univ_two] at h01
   exact ⟨hV_dare, hS_ne, hT_ne⟩
 
-/-- **Joint intended-domain non-vacuity witness for Proposition 2 (`[\textbf{Stability}]`)**:
+/-- **Joint intended-domain non-vacuity witness for Proposition 2 (Stability)**:
 on a controllable/observable `Fin 2 × Fin 1` system with positive risk multipliers
 `μ_s = μ_o = 1`, positive definite `Q, R, Q_s, Q_o, W, P`, and `C = [[1, 0]]`, all hypotheses of
 `existsUnique_stabilizing_dare_of_risk_weights` and `risk_averse_lqr_stability` are jointly
@@ -606,9 +611,10 @@ theorem exists_nondegenerate_stability_witness :
       (C : Matrix (Fin 1) (Fin 2) ℝ)
       (Q Qs W : Matrix (Fin 2) (Fin 2) ℝ) (R : Matrix (Fin 1) (Fin 1) ℝ)
       (Qo P : Matrix (Fin 1) (Fin 1) ℝ) (μs μo : ℝ),
+      A ≠ 0 ∧ B ≠ 0 ∧ C ≠ 0 ∧ ¬ A.IsSchurStable ∧
       0 < μs ∧ 0 < μo ∧
-      Q.PosSemidef ∧ R.PosDef ∧ Qs.PosSemidef ∧ Qo.PosSemidef ∧
-      W.PosSemidef ∧ P.PosSemidef ∧
+      Q.PosDef ∧ R.PosDef ∧ Qs.PosDef ∧ Qo.PosDef ∧
+      W.PosDef ∧ P.PosDef ∧
       Matrix.IsStabilizable A B ∧ Matrix.IsDetectable A (CFC.sqrt Q) ∧
       ∃! V : Matrix (Fin 2) (Fin 2) ℝ,
         Matrix.IsStabilizingDARE A B (inflatedStateWeight Q Qs Qo C W P μs μo) R V := by
@@ -621,6 +627,32 @@ theorem exists_nondegenerate_stability_witness :
   let Qo : Matrix (Fin 1) (Fin 1) ℝ := 1
   let W : Matrix (Fin 2) (Fin 2) ℝ := 1
   let P : Matrix (Fin 1) (Fin 1) ℝ := 1
+  have hA_ne : A ≠ 0 := fun h0 ↦ by
+    have := congrFun (congrFun h0 0) 0
+    simp [A] at this
+  have hB_ne : B ≠ 0 := fun h0 ↦ by
+    have := congrFun (congrFun h0 1) 0
+    simp [B] at this
+  have hC_ne : C ≠ 0 := fun h0 ↦ by
+    have := congrFun (congrFun h0 0) 0
+    simp [C] at this
+  have hA_not_schur : ¬ A.IsSchurStable := by
+    intro hschur
+    have hAsq : A * A = A := by
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [A, Matrix.mul_apply, Fin.sum_univ_two]
+    have hApow : ∀ k : ℕ, A ^ (k + 1) = A := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih => rw [pow_succ, ih, hAsq]
+    have h0 : Tendsto (fun k : ℕ ↦ (A ^ (k + 1)) 0 0) atTop (𝓝 0) :=
+      (tendsto_add_atTop_iff_nat 1).mpr
+        (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (Matrix.isSchurStable_iff.mp hschur) 0) 0)
+    have h1 : (fun k : ℕ ↦ (A ^ (k + 1)) 0 0) = fun _ ↦ (1 : ℝ) := by
+      ext k; rw [hApow k]; simp [A]
+    rw [h1] at h0
+    exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h0)
   have hstab : Matrix.IsStabilizable A B := by
     refine Matrix.isStabilizable_iff.mpr ⟨!![(1 : ℝ), 1], ?_⟩
     have hcl : A - B * !![(1 : ℝ), 1] = !![(1 : ℝ), 1; -1, -1] := by
@@ -655,9 +687,10 @@ theorem exists_nondegenerate_stability_witness :
     Matrix.PosDef.one.posSemidef Matrix.PosDef.one Matrix.PosDef.one.posSemidef
     Matrix.PosDef.one.posSemidef Matrix.PosDef.one.posSemidef Matrix.PosDef.one.posSemidef
     (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (0 : ℝ) ≤ 1) hstab hdet
-  exact ⟨A, B, C, Q, Qs, W, R, Qo, P, 1, 1, by norm_num, by norm_num,
-    Matrix.PosDef.one.posSemidef, Matrix.PosDef.one, Matrix.PosDef.one.posSemidef,
-    Matrix.PosDef.one.posSemidef, Matrix.PosDef.one.posSemidef, Matrix.PosDef.one.posSemidef,
+  exact ⟨A, B, C, Q, Qs, W, R, Qo, P, 1, 1, hA_ne, hB_ne, hC_ne, hA_not_schur,
+    by norm_num, by norm_num,
+    Matrix.PosDef.one, Matrix.PosDef.one, Matrix.PosDef.one,
+    Matrix.PosDef.one, Matrix.PosDef.one, Matrix.PosDef.one,
     hstab, hdet, huniq⟩
 
 end StabilityWitnesses

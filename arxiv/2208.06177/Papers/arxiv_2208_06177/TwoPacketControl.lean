@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2208_06177.TwoPacketMDP
 # Section IV-B Optimal Control and RVI Convergence for 2-Packet Systems
 
 Formalizes the optimal control results of Section IV-B (`\label{sec_2P_control}`) and Section VI
-(`main.tex:1085`) of `arXiv:2208.06177v1` under standard Lean axioms (`propext`,
+(`main.tex:1085`) of `arXiv:2208.06177v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 1. Kernel expectation evaluations and reachability primitives.
 2. Weak accessibility of `twoPacketKernel barΔ μ γ` (`isWeaklyAccessibleMDP_twoPacketKernel`).

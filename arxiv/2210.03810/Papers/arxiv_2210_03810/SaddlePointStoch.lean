@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Kuruzov, Mohammad Alkousa, Fedor
    Stonyakin, Alexander Gasnikov, "Gradient-Type Methods For Decentralized Optimization Problems
-   With Polyak-{\L}ojasiewicz Condition Over Time-Varying Networks", arXiv:2210.03810 (v1),
+   With Polyak-{\L}ojasiewicz Condition Over Time-Varying Networks", arXiv:2210.03810 (v2),
    https://arxiv.org/abs/2210.03810. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ second-moment disagreement bound, the consensus-invariance and convergence theor
 (`mgdaIterStoch_invariance_and_rate`), the main stochastic decentralized MGDA complexity theorem
 (`theorem_main_theorem_sp_stoch`), the Remarks 4–5 comparisons, and an end-to-end joint
 non-vacuity witness on the 3-node rank-deficient Robust Least Squares problem under standard Lean
-axioms (`arXiv:2210.03810v1`).
+axioms (`arXiv:2210.03810v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ axioms (`arXiv:2210.03810v1`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2210.03810v1`, §2.5 and §3):
+Read against `main.tex` (`arXiv:2210.03810v2`, §2.5 and §3):
 * `\label{theorem:main_theorem_sp_full}`, `\label{quality_sp_full1}`, `\label{quality_sp_full2}`
   (lines 733–767): `mgdaIterStoch_invariance_and_rate`, `theorem_main_theorem_sp_stoch`.
 * Remarks 4–5 (lines 769–775): `stoch_outer_grad_count_eq_det`, `stoch_inner_grad_count_eq_det`,

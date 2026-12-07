@@ -19,7 +19,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
 This module formalizes the exact post-deployment (Stage-2) eavesdropper channel uncertainty model
 (`FINAL_VERSION.tex`, Section II.B, eq. (4), lines 244–251, and Section III.B,
-eqs. (24)–(30), lines 488–543) of Jiale Bai, Hui-Ming Wang, and Peng Liu, *Robust IRS-aided
+eqs. (22)–(27), lines 488–543) of Jiale Bai, Hui-Ming Wang, and Peng Liu, *Robust IRS-aided
 Secrecy Transmission with Location Optimization* (`arXiv:2207.14575v1`):
 
 * **Refutation of the Stage-2 I.i.D. `M × N_t` Vectorization Claim (`N_t ≥ 2`)**:
@@ -57,14 +57,14 @@ Secrecy Transmission with Location Optimization* (`arXiv:2207.14575v1`):
 ## Source correspondence
 
 * `FINAL_VERSION.tex` (`arXiv:2207.14575v1`):
-  * Section II.B (`\eqref{EveError}`, lines 244–251) & Section III.B (`\eqref{trans}`–`\eqref{BTI}`,
-    lines 488–543): `erratum_stageTwo_colVec_not_iid_cscg`, `stageTwoQuadMatrix`,
+  * Section II.B (`FINAL_VERSION.tex`, lines 244–251, eq. (4)) & Section III.B (`FINAL_VERSION.tex`,
+    lines 488–543, eqs. (22)–(27)): `erratum_stageTwo_colVec_not_iid_cscg`, `stageTwoQuadMatrix`,
     `stageTwoLinVector`, `secrecyRate_ge_iff_stageTwo_bti_quad`,
     `stageTwoBtiDeterministicMargin`, `measureReal_stageTwo_secrecyOutage_le_of_bti`.
 
 ## Formalization Notes
 
-* Equations (4) and (25) (`FINAL_VERSION.tex`, lines 251 and 502–503) treat
+* Equations (4) and (23)–(25) (`FINAL_VERSION.tex`, lines 251 and 502–503) treat
   $\mathrm{vec}(\widetilde{\mathbf{G}}_{AE})$ in Stage 2 as i.i.d.
   $\mathcal{CN}(\mathbf{0}, \delta_{AE}^2 \mathbf{I}_{M N_t})$; for $N_t \ge 2$, same-row entries
   are colinear (`erratum_stageTwo_colVec_not_iid_cscg`), and BTI-I must be applied directly to
@@ -72,7 +72,7 @@ Secrecy Transmission with Location Optimization* (`arXiv:2207.14575v1`):
   (`measureReal_stageTwo_secrecyOutage_le_of_bti`).
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory ProbabilityTheory Real Set TauCeti TauCeti.Probability
 open scoped BigOperators ComplexConjugate ComplexOrder ENNReal Kronecker Matrix NNReal
@@ -199,7 +199,7 @@ theorem stageTwoQuadMatrix_def {M N_t : ℕ} (L_IE κ : ℝ)
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (ϕ : Fin M → ℂ) :
     stageTwoQuadMatrix L_IE κ H_AI F ϕ =
       ((L_IE / (κ + 1) : ℝ) : ℂ) •
-        (Matrix.diagonal (star ϕ) * H_AI * F * H_AIᴴ * Matrix.diagonal ϕ) := rfl
+        (Matrix.diagonal (star ϕ) * H_AI * F * H_AIᴴ * Matrix.diagonal ϕ) := by rfl
 
 /-- `stageTwoQuadMatrix L_IE κ H_AI F ϕ` is Hermitian whenever `F` is Hermitian. -/
 theorem isHermitian_stageTwoQuadMatrix {M N_t : ℕ} (L_IE κ : ℝ)
@@ -267,9 +267,9 @@ theorem stageTwoLinVector_def {M N_t : ℕ} (L_IE κ : ℝ)
     (F : Matrix (Fin N_t) (Fin N_t) ℂ) (ϕ : Fin M → ℂ) :
     stageTwoLinVector L_IE κ H_AI G_bar_AE F ϕ =
       ((√(L_IE / (κ + 1)) : ℝ) : ℂ) •
-        ((Matrix.diagonal (star ϕ) * H_AI * F) *ᵥ (G_bar_AEᴴ *ᵥ ϕ)) := rfl
+        ((Matrix.diagonal (star ϕ) * H_AI * F) *ᵥ (G_bar_AEᴴ *ᵥ ϕ)) := by rfl
 
-/-- **Physical Stage-2 Quadratic-Plus-Linear Equivalence (`\eqref{EveError}` & `\eqref{trans}`)**:
+/-- **Physical Stage-2 Quadratic-Plus-Linear Equivalence (Eqs. (4), (22)–(25))**:
 under the exact post-deployment channel `G_{AE} = cascadedChannel (ricianChannelIJ L_IE κ h_nlos
 ω_I ω_E) H_AI` with `σ² > 0` and `L_{IE}, κ ≥ 0`, `R ≤ secrecyRate σ² G_{AB} G_{AE} ϕ f` holds iff
 `Re (h_nlos^H C_{AE}^{(2)} h_nlos + 2 h_nlos^H c_{AE}^{(2)}) ≤ c₁`. -/
@@ -360,7 +360,7 @@ theorem secrecyRate_ge_iff_stageTwo_bti_quad {M N_t : ℕ} {σ_sq R L_IE κ : �
 
 /-- Deterministic Bernstein-Type Inequality-I margin on `Fin M` for the physical Stage-2 channel
 `cascadedChannel (ricianChannelIJ L_IE κ (h_nlos ω) ω_I ω_E) H_AI`. -/
-noncomputable def stageTwoBtiDeterministicMargin {M N_t : ℕ}
+@[expose] noncomputable def stageTwoBtiDeterministicMargin {M N_t : ℕ}
     (σ_sq R L_IE κ p_out : ℝ)
     (G_AB H_AI : Matrix (Fin M) (Fin N_t) ℂ)
     (ω_I ω_E : EuclideanSpace ℝ (Fin 2))
@@ -374,7 +374,7 @@ noncomputable def stageTwoBtiDeterministicMargin {M N_t : ℕ}
   C.trace.re + √(2 * ϱ) * √((∑ m₁, ∑ m₂, ‖C m₁ m₂‖ ^ 2) + 2 * ∑ m, ‖c m‖ ^ 2) +
     ϱ * hC.maxEigenvaluePosPart - stageTwoConstTerm σ_sq R G_AB G_bar F (outerSelf ϕ)
 
-/-- **Repaired Physical Stage-2 BTI-I Secrecy-Outage Guarantee (`\eqref{EveError}` & Lemma 1)**:
+/-- **Repaired Physical Stage-2 BTI-I Secrecy-Outage Guarantee (Eq. (4) & Lemma 1)**:
 when `h_nlos ~ 𝒞𝒩(0, I_M)`, `0 < σ²`, `0 ≤ L_{IE}`, `0 ≤ κ`, `0 < p_out ≤ 1`, and
 `stageTwoBtiDeterministicMargin ≤ 0`, the physical post-deployment secrecy outage probability
 satisfies `Pr{R_s(G_AB, cascadedChannel (ricianChannelIJ L_IE κ (h_nlos ω) ω_I ω_E) H_AI) < R} ≤

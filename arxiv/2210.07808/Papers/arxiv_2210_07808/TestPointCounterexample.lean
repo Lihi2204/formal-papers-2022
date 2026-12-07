@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Conor Snedeker, "Optimal AdaBoost
-   Converges", arXiv:2210.07808 (v1), https://arxiv.org/abs/2210.07808. Original paper copyright
+   Converges", arXiv:2210.07808 (v4), https://arxiv.org/abs/2210.07808. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Test-Point Divergence Counterexample to Literal Theorem 2 (`arXiv:2210.07808v1`)
+# Test-Point Divergence Counterexample to Literal Theorem 2 (`arXiv:2210.07808v4`)
 
 Explicit `OptimalAdaBoostOrbit` witness `testPointDivergenceOrbit` on `Fin 4` with $n = 3$
 training examples (`0`, `1`, `2`) and one unseen test point `3`, demonstrating that even when
@@ -34,7 +34,7 @@ in `tendsto_normClassifier_of_tendsto_dichotomyCoeff`.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2210.07808v1`):
+In `main.tex` (`arXiv:2210.07808v4`):
 - Proposition 6 / Tie-breaking baseline: `tieOscillationOrbit_tendsto_normMargin`,
   `tieOscillationOrbit_tendsto_dichotomyCoeff`.
 - Theorem 2 (`\label{thm:AB_conv}`, `main.tex:411–416`):

@@ -69,7 +69,7 @@ reducing it to the three scalar differential systems for the functional pair.
   * Regularity remark for `u_1` (lines 504–505): `not_isQuasiDefinite_dual_one`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -175,7 +175,7 @@ theorem two_mul_gamma_smul_dualSeq_two (r s β₀ α₁ γ : K) :
 
 /-- First $2 \times 2$ polynomial matrix `Φ` in the matrix differential equation
 `(Φ U)' + Ψ U = 0`. -/
-def phiMatrix (r s β₀ α₁ γ : K) : Matrix (Fin 2) (Fin 2) K[X] :=
+@[expose] def phiMatrix (r s β₀ α₁ γ : K) : Matrix (Fin 2) (Fin 2) K[X] :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 1
     | 0, 1 => -C (deltaSeq r s 0)
@@ -212,7 +212,7 @@ theorem phiMatrix_one_one (r s β₀ α₁ γ : K) :
 
 /-- Second $2 \times 2$ polynomial matrix `Ψ` in the matrix differential equation
 `(Φ U)' + Ψ U = 0`. -/
-def psiMatrix (β₀ α₁ γ : K) : Matrix (Fin 2) (Fin 2) K[X] :=
+@[expose] def psiMatrix (β₀ α₁ γ : K) : Matrix (Fin 2) (Fin 2) K[X] :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 0
     | 0, 1 => 1
@@ -247,13 +247,13 @@ theorem psiMatrix_one_one (β₀ α₁ γ : K) :
     psiMatrix β₀ α₁ γ 1 1 = -C (α₁ / γ) := rfl
 
 /-- Scalar parameter `η = 2 * r * α₁ - γ` separating the reduced differential systems. -/
-def etaParam (r α₁ γ : K) : K := 2 * r * α₁ - γ
+@[expose] def etaParam (r α₁ γ : K) : K := 2 * r * α₁ - γ
 
 /-- Definitional unfolding of `etaParam`. -/
 theorem etaParam_def (r α₁ γ : K) : etaParam r α₁ γ = 2 * r * α₁ - γ := rfl
 
 /-- Coefficient polynomial `φ(x) = -δ₁ δ₀ (x - β₀) + δ₁ α₁ + γ`. -/
-def phiPoly (r s β₀ α₁ γ : K) : K[X] :=
+@[expose] def phiPoly (r s β₀ α₁ γ : K) : K[X] :=
   -C (deltaSeq r s 1 * deltaSeq r s 0) * (X - C β₀) + C (deltaSeq r s 1 * α₁ + γ)
 
 /-- Definitional unfolding of `phiPoly`. -/
@@ -271,7 +271,7 @@ theorem degree_phiPoly_le_one (r s β₀ α₁ γ : K) : (phiPoly r s β₀ α�
   degree_le_of_natDegree_le (natDegree_phiPoly_le_one r s β₀ α₁ γ)
 
 /-- Coefficient polynomial `ϑ(x) = 2 s (x - β₀) - α₁`. -/
-def varthetaPoly (s β₀ α₁ : K) : K[X] := C (2 * s) * (X - C β₀) - C α₁
+@[expose] def varthetaPoly (s β₀ α₁ : K) : K[X] := C (2 * s) * (X - C β₀) - C α₁
 
 /-- Definitional unfolding of `varthetaPoly`. -/
 theorem varthetaPoly_def (s β₀ α₁ : K) :
@@ -288,7 +288,7 @@ theorem degree_varthetaPoly_le_one (s β₀ α₁ : K) : (varthetaPoly s β₀ �
   degree_le_of_natDegree_le (natDegree_varthetaPoly_le_one s β₀ α₁)
 
 /-- Coefficient polynomial `χ(x) = -x + β₀`. -/
-def chiPoly (β₀ : K) : K[X] := -X + C β₀
+@[expose] def chiPoly (β₀ : K) : K[X] := -X + C β₀
 
 /-- Definitional unfolding of `chiPoly`. -/
 theorem chiPoly_def (β₀ : K) : chiPoly β₀ = -X + C β₀ := rfl
@@ -303,7 +303,7 @@ theorem degree_chiPoly_le_one (β₀ : K) : (chiPoly β₀).degree ≤ 1 :=
   degree_le_of_natDegree_le (natDegree_chiPoly_le_one β₀)
 
 /-- Coefficient polynomial `ϱ(x) = δ₀ (x - β₀)`. -/
-def varrhoPoly (r s β₀ : K) : K[X] := C (deltaSeq r s 0) * (X - C β₀)
+@[expose] def varrhoPoly (r s β₀ : K) : K[X] := C (deltaSeq r s 0) * (X - C β₀)
 
 /-- Definitional unfolding of `varrhoPoly`. -/
 theorem varrhoPoly_def (r s β₀ : K) :
@@ -319,7 +319,7 @@ theorem degree_varrhoPoly_le_one (r s β₀ : K) : (varrhoPoly r s β₀).degree
   degree_le_of_natDegree_le (natDegree_varrhoPoly_le_one r s β₀)
 
 /-- Coefficient polynomial `σ(x) = δ₁ (x - β₀) - α₁`. -/
-def sigmaPoly (r s β₀ α₁ : K) : K[X] := C (deltaSeq r s 1) * (X - C β₀) - C α₁
+@[expose] def sigmaPoly (r s β₀ α₁ : K) : K[X] := C (deltaSeq r s 1) * (X - C β₀) - C α₁
 
 /-- Definitional unfolding of `sigmaPoly`. -/
 theorem sigmaPoly_def (r s β₀ α₁ : K) :
@@ -335,7 +335,7 @@ theorem degree_sigmaPoly_le_one (r s β₀ α₁ : K) : (sigmaPoly r s β₀ α�
   degree_le_of_natDegree_le (natDegree_sigmaPoly_le_one r s β₀ α₁)
 
 /-- Coefficient polynomial `τ(x) = -x + β₀ + δ₁`. -/
-def tauPoly (r s β₀ : K) : K[X] := -X + C (β₀ + deltaSeq r s 1)
+@[expose] def tauPoly (r s β₀ : K) : K[X] := -X + C (β₀ + deltaSeq r s 1)
 
 /-- Definitional unfolding of `tauPoly`. -/
 theorem tauPoly_def (r s β₀ : K) : tauPoly r s β₀ = -X + C (β₀ + deltaSeq r s 1) := rfl
@@ -436,7 +436,7 @@ theorem dual_one_apply_one_eq_zero {r s β₀ α₁ γ : K} {u : ℕ → (K[X] �
 
 /-- A linear functional `L : K[X] →ₗ[K] K` is quasi-definite (regular for ordinary orthogonality)
 if there exists a monic degree-graded polynomial sequence orthogonal with respect to `L`. -/
-def IsQuasiDefinite (L : K[X] →ₗ[K] K) : Prop :=
+@[expose] def IsQuasiDefinite (L : K[X] →ₗ[K] K) : Prop :=
   ∃ poly : ℕ → K[X], IsMonicDegSeq poly ∧
     (∀ m n : ℕ, m ≠ n → L (poly m * poly n) = 0) ∧
     (∀ n : ℕ, L (poly n * poly n) ≠ 0)

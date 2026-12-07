@@ -15,8 +15,8 @@ public import PaperLib.NumberTheory.PrimeCounting.ModifiedMertens.NicolasOscilla
 public import PaperLib.NumberTheory.PrimeCounting.ModifiedMertens.RobinCriterion
 public import PaperLib.NumberTheory.PrimeCounting.ModifiedMertens.SchoenfeldTheta
 public import Papers.arxiv_2201_02663.ExtremalPrimeFactorizationTail
-public import Papers.arxiv_2201_02663.PrimePowerTail
 
+import Papers.arxiv_2201_02663.PrimePowerTail
 import PaperLib.NumberTheory.ColossallyAbundant.RobinClasses
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.NumberTheory.Bertrand

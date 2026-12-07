@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Tadej Kanduc, Maria Lucia
    Sampoli, Alessandra Sestini, "IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-   B-spline tailored numerical integration", arXiv:2204.03940 (v1),
+   B-spline tailored numerical integration", arXiv:2204.03940 (v2),
    https://arxiv.org/abs/2204.03940. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 /-!
 # 3D Helmholtz Boundary Integral Equations and Far-Field Pattern
 
-This module formalizes the mathematical results of Section 2 of `arXiv:2204.03940v1` under
+This module formalizes the mathematical results of Section 2 of `arXiv:2204.03940v2` under
 standard Lean axioms:
 
 1. **Time-harmonic wave-to-Helmholtz reduction**: equivalence between the 3D acoustic wave
@@ -75,7 +75,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-`Main_rev_all.tex` (`arXiv:2204.03940v1`):
+`Main_rev_all.tex` (`arXiv:2204.03940v2`):
 * Section 2 (, lines 197–283): , , ,
   , , , ,
   , , , , and the unnumbered

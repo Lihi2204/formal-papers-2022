@@ -21,7 +21,7 @@ import Mathlib.NumberTheory.Chebyshev
 # Romanoff-Type Representation Sets, Moments, and Exponent-Difference Diagonal
 
 Formalizes under standard Lean axioms the core objects and combinatorial-analytic reductions from
-Sections 1 and 3 of Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12783v1`,
+Sections 1 and 3 of Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12783v3`,
 `main.tex`):
 
 - The Chen–Yang $k$-power-of-$2$-squares prime-sum set `chenYangSet`, the Romanoff-type set
@@ -58,7 +58,7 @@ Sections 1 and 3 of Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2201.12783v1`):
+Supports `main.tex` (`arXiv:2201.12783v3`):
 - Section 1 (lines 102–117, , Remark 1.1): `chenYangSet`, `romanoffSet`,
   `romanoffPosSet`, `romanoffGenSet`, `romanoffSetCount`, `romanoffGenSetCount`,
   `chenYangSet_one_ncard_le`, `lowerAsymptoticDensity_chenYangSet_one`.

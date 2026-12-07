@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2203_09361.SHDef
 public import Papers.arxiv_2203_09361.SHModel
+import Papers.arxiv_2203_09361.PDDLFOUpper
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -720,6 +721,42 @@ theorem sh_no_poly_compilation :
   let Δ (n : ℕ) : EKABDomain := mkSHATMDomain tbl n (Bfn n)
   have hΔ_poly := sh_domain_enc_poly (compileATM_valid atm eS) (compileATM_nextQ_le atm eS) k c₁ c₂
   exact no_poly_compilation_of_uniform_reduction constStepPDDL_mem_EXP hL_not Δ
+    (fun n => ⟨mkSHATMTBox tbl n (Bfn n),
+      mkSHATMTBox_wellFormed (compileATM_valid atm eS) (compileATM_nextQ_le atm eS), rfl⟩)
+    hΔ_poly (fun _ => [0]) (ComputableInPolyTime.const [0])
+    mkATMSROIQInit poly_mkATMSROIQInit
+    (fun _ => (⟨atmGoalPred, []⟩ : GroundAtom))
+    (ComputableInPolyTime.const (⟨atmGoalPred, []⟩ : GroundAtom))
+    (fun w => mkSHATMTask_wellFormed atm eS w (hB2 w.length) (hdec.1 w).1
+      (space_le_two_pow_depth k c₁ c₂ w.length))
+    (fun w =>
+      let ⟨_, ht⟩ := hdec.2 w
+      ((hdec.1 w).2).trans
+        (mkSHATMTask_plan_iff atm eS w (hB2 w.length) (hdec.1 w).1
+          (space_le_two_pow_depth k c₁ c₂ w.length) ht).1)
+    (fun w hw =>
+      let ⟨_, ht⟩ := hdec.2 w
+      (mkSHATMTask_plan_iff atm eS w (hB2 w.length) (hdec.1 w).1
+        (space_le_two_pow_depth k c₁ c₂ w.length) ht).2 ((hdec.1 w).2.mp hw))
+
+/-- **Theorem 6 (Full FO-Rule PDDL, $\mathcal{SH}$ half)**
+(`preliminaries.tex:190`, `no-compilation.tex`, `thm:sh-alci-no-polynomial-compilation`):
+There is no polynomial compilation scheme from $\mathcal{SH}$ eKABs to full FO-rule PDDL with
+derived predicates (`CompilationSchemeFO`) that preserves plan size polynomially. -/
+theorem sh_no_poly_compilation_fo :
+    ¬ ∃ f : CompilationSchemeFO SHDomains, f.IsPolynomial ∧ f.PreservesPlanSizePoly := by
+  obtain ⟨L, hL_TwoEXP, hL_not⟩ := TwoEXP_not_subset_EXPPoly
+  have hL_aexp : L ∈ AEXPSPACE encBits := TwoEXP_eq_AEXPSPACE (enc := encBits) ▸ hL_TwoEXP
+  obtain ⟨k, kT, State, hfin, atm, c₁, c₂, hdec⟩ := mem_AEXPSPACE_iff.mp hL_aexp
+  have : Fintype State := Fintype.ofFinite State
+  let numStates := Fintype.card State
+  let eS : State ≃ Fin numStates := Fintype.equivFin State
+  let tbl := compileATM atm eS
+  let Bfn (n : ℕ) : ℕ := n ^ k + c₁ + c₂ + 4
+  have hB2 : ∀ n, 2 ≤ Bfn n := fun n => by dsimp only [Bfn]; omega
+  let Δ (n : ℕ) : EKABDomain := mkSHATMDomain tbl n (Bfn n)
+  have hΔ_poly := sh_domain_enc_poly (compileATM_valid atm eS) (compileATM_nextQ_le atm eS) k c₁ c₂
+  exact no_poly_compilation_of_uniform_reduction_fo constStepPDDLFO_mem_EXP hL_not Δ
     (fun n => ⟨mkSHATMTBox tbl n (Bfn n),
       mkSHATMTBox_wellFormed (compileATM_valid atm eS) (compileATM_nextQ_le atm eS), rfl⟩)
     hΔ_poly (fun _ => [0]) (ComputableInPolyTime.const [0])

@@ -9,20 +9,20 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Counterexample to the Literal Statement of Proposition 3.11
 
 Formalization of the 6-dimensional free 2-step nilpotent Lie algebra counterexample over any
-field `K` showing that in Proposition 3.11 (`\label{prr3.10}`), the hypotheses `b(L) = 2`,
+field `K` showing that in Proposition 3.11 (`main.tex:565`), the hypotheses `b(L) = 2`,
 `b_A(L) = 1`, and `dim (L / C_L(A)) ≥ 2` allow `dim [L, L] = 3` (with `dim (A / Z(L)) = 1` and
 `dim (L / Z(L)) = 3`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».not_prr3_10`:
+- `Papers.arxiv_2209_02507.not_prr3_10`:
   6-dimensional free 2-step nilpotent Lie algebra on 3 generators over any field `K`, witnessing
   `b(L) = 2`, `b_A(L) = 1`, `dim (L / C_L(A)) = 2`, and `dim [L, L] = 3 ≠ 2`.
 
 ## Source correspondence & formalization notes
 
 - `main.tex` (`arXiv:2209.02507`, lines 565–606):
-  Proposition 3.11 (`\label{prr3.10}`). In Case 2 (`C_L(A) = A`), lines 594–595 miswrite the
+  Proposition 3.11 (`main.tex:565`). In Case 2 (`C_L(A) = A`), lines 594–595 miswrite the
   sign of `dim (C_L(A) ∩ ker ad_x)` and conclude `dim [L, L] = 2`.
 -/
 
@@ -124,7 +124,7 @@ private instance counterexampleLieSuperalgebra (K : Type u) [CommRing K] :
         koszulSign i j • counterexampleBracket K p (counterexampleBracket K r q)
     rw [hbr0', hbr0, hbr0', smul_zero, add_zero]
 
-/-- Counterexample to the literal statement of Proposition 3.11 (`\label{prr3.10}`): over any
+/-- Counterexample to the literal statement of Proposition 3.11 (`main.tex:565`): over any
 field `K`, the 6-dimensional free 2-step nilpotent Lie algebra on 3 generators (with pure even
 grading) satisfies `b(L) = 2`, `b_A(L) = 1`, and `dim (L / C_L(A)) = 2`, yet
 `dim [L, L] = 3 ≠ 2`. -/

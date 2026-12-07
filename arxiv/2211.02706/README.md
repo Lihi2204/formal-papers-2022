@@ -1,10 +1,12 @@
 # Formalization of *Quasi-limiting estimates for periodic absorbed Markov chains* (`arXiv:2211.02706`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of:
 
 - **Title**: *Quasi-limiting estimates for periodic absorbed Markov chains*
 - **Authors**: Nicolas Champagnat, Denis Villemonais
-- **Source**: `arXiv:2211.02706` (`note_periodic_2022_10_21.tex`)
+- **Source**: `arXiv:2211.02706v1` (`note_periodic_2022_10_21.tex`)
 
 All definitions, propositions, theorems, corollaries, and remarks in Sections 2–6 of the paper are
 formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),

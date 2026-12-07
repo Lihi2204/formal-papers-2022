@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boxin Zhao, Boxiang Lyu, Mladen Kolar,
-   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v1),
+   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v3),
    https://arxiv.org/abs/2201.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Linear
 
 Core problem quantities, variance-reduced gradient estimators, importance and oracle dynamic
 sampling distributions, deterministic step operators, Lyapunov potentials, and technical lemmas
-for `arXiv:2201.13387v1` (*L-SVRG and L-Katyusha with Adaptive Sampling* by Boxin Zhao, Boxiang
+for `arXiv:2201.13387v3` (*L-SVRG and L-Katyusha with Adaptive Sampling* by Boxin Zhao, Boxiang
 Lyu, and Mladen Kolar), proved under standard Lean axioms on canonical `TauCeti` and `Mathlib`
 carriers over a real inner product space `E`.
 
@@ -60,7 +60,7 @@ carriers over a real inner product space `E`.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2201.13387v1`):
+Anchored to `main.tex` (`arXiv:2201.13387v3`):
 * , , ,
   , : `TauCeti.finiteSumObj`,
   `TauCeti.finiteSumGrad`, `avgSmoothness`, `maxSmoothness`, `smoothnessHeterogeneity`,

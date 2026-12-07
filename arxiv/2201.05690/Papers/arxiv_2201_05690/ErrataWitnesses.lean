@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.MatrixNormal.Basic
 
 This module constructs compiling counterexamples, on genuine carriers satisfying all standing and
 local hypotheses of Florent Benaych-Georges, *"A short proof of Ledoit-Péché's RIE formula for
-covariance matrices"* (`arXiv:2201.05690v2`), for the two compiled-source statement discrepancies
+covariance matrices"* (`arXiv:2201.05690v5`), for the two compiled-source statement discrepancies
 recorded in `README.md#formalization-notes`:
 
 ## Main declarations (in `Papers.arxiv_2201_05690`)
@@ -44,10 +44,10 @@ recorded in `README.md#formalization-notes`:
 
 ## Source correspondence
 
-* `arXiv:2201.05690v2`, Section 1, Equation (4):
+* `arXiv:2201.05690v5`, Section 1, Equation (4):
   `stieltjes_ratio_counterexample_repeated_eigenvalue`,
   `stieltjes_ratio_counterexample_nonsingular_sampleCovariance`.
-* `arXiv:2201.05690v2`, Section 1, Lemma 1.4:
+* `arXiv:2201.05690v5`, Section 1, Lemma 1.4:
   `sampleCovariance_opNorm_ratio_counterexample`.
 
 See `README.md#formalization-notes` for full mathematical discussion and repaired statements.
@@ -71,7 +71,7 @@ private lemma orthonormal_stdBasis (n : ℕ) :
     simp
   · simp [hij]
 
-/-- Counterexample to Equation (4) (`arXiv:2201.05690v2`, Section 1) when an empirical
+/-- Counterexample to Equation (4) (`arXiv:2201.05690v5`, Section 1) when an empirical
 eigenvalue has multiplicity `≥ 2`. Taking `n = 3`, `T = 1`, strictly positive-definite
 `S = diag(1, 2, 3)`, and the rank-one sample `X = [1, 0, 0]ᵀ`, `E = sampleCovariance X = diag(1, 0,
 0)` has repeated eigenvalue `λ₁ = λ₂ = 0` isolated by `ε = 1 / 2`, and the Stieltjes ratio
@@ -147,7 +147,7 @@ theorem stieltjes_ratio_counterexample_repeated_eigenvalue :
   rw [hdot1] at heq
   norm_num at heq
 
-/-- Nonsingular sample covariance counterexample to Equation (4) (`arXiv:2201.05690v2`,
+/-- Nonsingular sample covariance counterexample to Equation (4) (`arXiv:2201.05690v5`,
 Section 1) with `T ≥ n`: taking `n = 2`, `T = 2`, strictly positive-definite `S = diag(2, 1)`, and
 `X = I₂`, the sample covariance `E = sampleCovariance X = (1 / 2) I₂` is strictly positive definite
 with repeated eigenvalue `1 / 2`, yet the Stieltjes ratio converges to `3 / 2 ≠ 2 = u₀ᵀ S u₀`. -/
@@ -211,7 +211,7 @@ theorem stieltjes_ratio_counterexample_nonsingular_sampleCovariance :
   rw [hdot0] at heq
   norm_num at heq
 
-/-- Counterexample to Lemma 1.4 (`arXiv:2201.05690v2`, Section 1) in the
+/-- Counterexample to Lemma 1.4 (`arXiv:2201.05690v5`, Section 1) in the
 vanishing-ratio regime `n / T → 0`: with `n k = k + 1`, `T k = (k + 1) ^ 2`, strictly
 positive-definite covariances `S k = I_{n k}` (with `‖S k‖ ≤ 1` and `0 < (S k).trace`), and
 standard Gaussian data `Y ~ stdGaussianMatrix (n k) (T k)`, all standing hypotheses hold yet no

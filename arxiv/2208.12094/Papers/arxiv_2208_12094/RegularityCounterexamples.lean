@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -12,7 +12,6 @@ No endorsement by the authors or licensor is implied. -/
 
 public import Papers.arxiv_2208_12094.Algorithm
 public import Papers.arxiv_2208_12094.DecreaseBounds
-public import Papers.arxiv_2208_12094.KKTConvergence
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -26,13 +25,14 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Regularity and Domain Counterexamples
 
-Formalization of three counterexamples witnessing regularity and domain omissions in the compiled
-source Manuel Berkemeier and Sebastian Peitz, *Multi-Objective Trust-Region Filter Method for
-Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`):
+Formalization of three counterexamples witnessing regularity and domain omissions in Manuel
+Berkemeier and Sebastian Peitz, *Multi-Objective Trust-Region Filter Method for Nonlinear
+Constraints using Inexact Gradients* (`arXiv:2208.12094v2`,
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`):
 
-1. **`hessNormBounded_linFeas_counterexample`** (`\label{ass:hess_norm_bounded}` vs.
-   `\label{thm:normal_step_decrease_ub}`): restricting the surrogate Hessian bound `‖∇² m_f‖ ≤ H`
-   only to `L̂_k(x^k) ∩ B_k` (rather than `[x^k, x_n^k]` / `B_k`) does not prevent large curvature
+1. **`hessNormBounded_linFeas_counterexample`** (Assumption 7, `.tex:1252-1264` vs. Lemma 9,
+   `.tex:2366-2393`): restricting the surrogate Hessian bound `‖∇² m_f‖ ≤ H` only to
+   `L̂_k(x^k) ∩ B_k` (rather than `[x^k, x_n^k]` / `B_k`) does not prevent large curvature
    between an infeasible `x^k ∉ L̂_k(x^k)` and `x_n^k`, violating the normal-step objective
    change upper bound `c_ubj ‖n^k‖ + (1/2) H ‖n^k‖²`.
 2. **`literal_theorem5_counterexample`**: without local `C^2` smoothness on a neighborhood of the
@@ -41,8 +41,9 @@ Nonlinear Constraints using Inexact Gradients* (`arXiv:2208.12094v1`):
    full linearity, norm equivalence, and `n^k = 0 → 0` with `ω(x^k; f, L̂_k, ‖·‖₂) = 0 → 0`,
    yet `x̄ = 0` has genuine gradient `![1] ≠ 0` and fails `IsMultiobjectiveKKT`.
 3. **`theorem5_without_normal_conv_counterexample`**: even for globally `C^∞` quadratic data with
-   `x_n^k ∈ L̂_k`, omitting `n^k → 0` allows `ω(x_n^k; f, L̂_k, ‖·‖₂) = 0 → 0` while `x̄ = 0` is
-   feasible, satisfies MFCQ, and fails `IsMultiobjectiveKKT`.
+   `x_n^k ∈ L̂_k` (without assuming `IsNormalStep`), omitting `n^k → 0` allows
+   `ω(x_n^k; f, L̂_k, ‖·‖₂) = 0 → 0` while `x̄ = 0` is feasible, satisfies MFCQ, and fails
+   `IsMultiobjectiveKKT`.
 
 ## Main declarations
 
@@ -227,7 +228,7 @@ private lemma hcProb_mem_linFeas_iff (y : EuclideanSpace ℝ (Fin 1)) :
     rw [gradient_hcEq, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_one]
     simp [hcProb]
 
-/-- **Counterexample to restricting `\label{ass:hess_norm_bounded}` to `L̂_k(x^k) ∩ B_k`**:
+/-- **Counterexample to restricting Assumption 7 (`.tex:1252-1264`) to `L̂_k(x^k) ∩ B_k`**:
 on `f(y) = -8 (y₀ - 1/2) / (1 + 4 (y₀ - 1/2)²)` and `h(y) = y₀ - 1/2`, at `x = 0` (`x ∉ L̂(0)`)
 with `Δ = 2`, `n = ![1/2]`, and exact surrogates (`L^f = L^{f̂} = 48`),
 `L̂(0) ∩ B₂(0; 2) = {![1/2]}` is a singleton on which `∇² f = 0` (`‖∇² f‖ ≤ 1 = H` and
@@ -255,22 +256,26 @@ theorem hessNormBounded_linFeas_counterexample :
   let x : EuclideanSpace ℝ (Fin 1) := 0
   let nStep : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1 / 2]
   have hsm : IsSmoothLipGradOn (hcProb.obj 0) Set.univ 48 := by
+    rw [isSmoothLipGradOn_def]
     refine ⟨by norm_num, Set.univ, isOpen_univ, subset_rfl, ?_,
       lipschitzWith_gradient_hcObj.lipschitzOnWith⟩
     let p0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 1)) := EuclideanSpace.proj (𝕜 := ℝ) 0
     exact (contDiff_hcFun.comp p0.contDiff).contDiffOn
   have hfl : IsFullyLinearOn (hcProb.obj 0) (hcProb.obj 0) Set.univ x 2 (normTwoSeminorm 1)
       100 100 48 := by
+    rw [isFullyLinearOn_def]
     refine ⟨by norm_num, by norm_num, by norm_num,
       fun z ↦ (hasGradientAt_hcObj z).differentiableAt, lipschitzWith_gradient_hcObj,
       fun ξ _ ↦ ?_⟩
     simp only [sub_self, norm_zero, abs_zero]
     exact ⟨by positivity, by positivity⟩
-  have henl : IsEnlargedConstants 1 48 48 100 100 := ⟨by norm_num, by norm_num⟩
+  have henl : IsEnlargedConstants 1 48 48 100 100 :=
+    (isEnlargedConstants_def ..).mpr ⟨by norm_num, by norm_num⟩
   have hn_norm : ‖nStep‖ = 1 / 2 := by
     rw [EuclideanSpace.norm_eq, Fin.sum_univ_one]
     simp [nStep]
   have hn : IsNormalStep hcProb.eqCon hcProb.ineqCon x nStep := by
+    rw [isNormalStep_iff]
     refine ⟨?_, fun v hv ↦ ?_⟩
     · rw [show x + nStep = nStep from zero_add nStep]
       exact (hcProb_mem_linFeas_iff nStep).mpr rfl
@@ -554,23 +559,33 @@ theorem literal_theorem5_counterexample :
   have hgrad_U : ∀ y ∈ U, gradient th5F y = 0 := fun y hy ↦
     (th5F_hasGradientAt_of_mem_iUnion hy).gradient
   have hsm : IsProblemSmoothOn th5Prob.obj th5Prob.ineqCon th5Prob.eqCon S 1 1 1 := by
-    refine ⟨⟨zero_lt_one, fun l ↦ ⟨zero_lt_one, U, isOpen_iUnion fun _ ↦ Metric.isOpen_ball,
-        hS_sub_U, th5F_contDiffOn_iUnion, ?_⟩⟩,
+    rw [isProblemSmoothOn_def, isSmoothLipGradFamilyOn_def, isSmoothLipGradFamilyOn_def,
+      isSmoothLipGradFamilyOn_def]
+    refine ⟨⟨zero_lt_one, fun l ↦ ?_⟩,
       ⟨zero_lt_one, fun j ↦ Fin.elim0 j⟩, ⟨zero_lt_one, fun i ↦ Fin.elim0 i⟩⟩
     obtain rfl : l = 0 := Subsingleton.elim l 0
+    rw [isSmoothLipGradOn_def]
+    refine ⟨zero_lt_one, U, isOpen_iUnion fun _ ↦ Metric.isOpen_ball,
+      hS_sub_U, th5F_contDiffOn_iUnion, ?_⟩
     refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
     rw [show th5Prob.obj 0 = th5F from rfl, hgrad_U x (hS_sub_U hx), hgrad_U y (hS_sub_U hy),
       dist_self]
     exact mul_nonneg (NNReal.coe_nonneg _) dist_nonneg
   have hnorms : IsUniformlyEquivNorms 1 (fun _ ↦ normTwoSeminorm 1) (fun _ ↦ normTwoSeminorm 1) :=
-    ⟨le_rfl, fun _ ↦ ⟨isEquivNorm_normTwoSeminorm 1, isEquivNorm_normTwoSeminorm 1⟩⟩
-  have henl : IsEnlargedConstants 1 1 1 2 2 := ⟨by norm_num, by norm_num⟩
+    (isUniformlyEquivNorms_def ..).mpr
+      ⟨le_rfl, fun _ ↦ ⟨isEquivNorm_normTwoSeminorm 1, isEquivNorm_normTwoSeminorm 1⟩⟩
+  have henl : IsEnlargedConstants 1 1 1 2 2 :=
+    (isEnlargedConstants_def ..).mpr ⟨by norm_num, by norm_num⟩
   have hfl : IsFullyLinearProblemModels th5Prob.obj th5Prob.ineqCon th5Prob.eqCon
       mf mg mh S th5X th5Δ (fun _ ↦ normTwoSeminorm 1) 1 1 1 1 2 2 1 2 2 1 2 2 1 := by
-    refine ⟨henl, henl, henl, fun k ↦ ⟨?_, ?_, ?_, fun l ↦ ?_, fun j ↦ Fin.elim0 j,
-        fun i ↦ Fin.elim0 i⟩⟩
-    · refine ⟨by norm_num, by norm_num, by norm_num, fun l ↦ ?_⟩
-      obtain rfl : l = 0 := Subsingleton.elim l 0
+    rw [isFullyLinearProblemModels_def]
+    refine ⟨henl, henl, henl, fun k ↦ ?_⟩
+    simp only [isFullyLinearVecOn_def, isFullyLinearOn_def, isInterpolatingVecAt_def]
+    refine ⟨⟨by norm_num, by norm_num, by norm_num, fun l ↦ ?_⟩,
+      ⟨by norm_num, by norm_num, by norm_num, fun j ↦ Fin.elim0 j⟩,
+      ⟨by norm_num, by norm_num, by norm_num, fun i ↦ Fin.elim0 i⟩,
+      fun l ↦ ?_, fun j ↦ Fin.elim0 j, fun i ↦ Fin.elim0 i⟩
+    · obtain rfl : l = 0 := Subsingleton.elim l 0
       refine ⟨by norm_num, by norm_num, by norm_num, fun _ ↦ differentiableAt_const _,
         ?_, fun ξ hξ ↦ ?_⟩
       · refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
@@ -591,8 +606,6 @@ theorem literal_theorem5_counterexample :
         simp only [mf, sub_self, abs_zero, norm_zero]
         exact ⟨mul_nonneg (by norm_num) (hΔ_pos k).le,
           mul_nonneg (by norm_num) (pow_nonneg (hΔ_pos k).le 2)⟩
-    · exact ⟨by norm_num, by norm_num, by norm_num, fun j ↦ Fin.elim0 j⟩
-    · exact ⟨by norm_num, by norm_num, by norm_num, fun i ↦ Fin.elim0 i⟩
     · obtain rfl : l = 0 := Subsingleton.elim l 0
       have hk_ball : th5X k ∈ Metric.ball (th5X k) (th5R k) := Metric.mem_ball_self (hR_pos k)
       exact (th5F_eqOn_ball k hk_ball).symm
@@ -601,8 +614,9 @@ theorem literal_theorem5_counterexample :
     intro k
     rw [assNormalStepExistsBounded_iff]
     intro _
-    refine ⟨0, ⟨by rw [mem_approxLinearizedFeasibleSet_iff]; exact ⟨fun i ↦ Fin.elim0 i,
-        fun j ↦ Fin.elim0 j⟩, fun _ _ ↦ by simp⟩, ?_⟩
+    refine ⟨0, (isNormalStep_iff ..).mpr ⟨by
+      rw [mem_approxLinearizedFeasibleSet_iff]
+      exact ⟨fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩, fun _ _ ↦ by simp⟩, ?_⟩
     simpa [normTwoSeminorm_apply] using th5Prob.infeasibility_nonneg (th5X k)
   have hx_mem : ∀ k, th5X k ∈ S :=
     iterate_mem_coveringSet th5X (fun _ ↦ normTwoSeminorm 1) th5Δ th5Δ hcov_rad
@@ -620,7 +634,8 @@ theorem literal_theorem5_counterexample :
   have hΔ_lim : Tendsto th5Δ atTop (𝓝 0) := by
     change Tendsto (fun k ↦ (1 / 4 : ℝ) * th5C k ^ 2) atTop (𝓝 0)
     simpa using (hc_lim.pow 2).const_mul (1 / 4 : ℝ)
-  have hfeas0 : th5Prob.IsFeasible 0 := ⟨fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩
+  have hfeas0 : th5Prob.IsFeasible 0 :=
+    (th5Prob.isFeasible_iff 0).mpr ⟨fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩
   have hmfcq0 : th5Prob.HasMFCQ 0 := by
     rw [th5Prob.hasMFCQ_iff]
     exact ⟨linearIndependent_empty_type, 0, fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩
@@ -629,7 +644,7 @@ theorem literal_theorem5_counterexample :
     intro k
     have hmemk : th5X k ∈ approxLinearizedFeasibleSet (mh k) (mg k) (th5X k) := by
       rw [mem_approxLinearizedFeasibleSet_iff]; exact ⟨fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩
-    refine le_antisymm ?_ (critVal_nonneg hmemk _)
+    refine le_antisymm ?_ (critVal_nonneg hmemk (isEquivNorm_normTwoSeminorm 1))
     rw [critVal_def]
     have hbd := critRadiusVal_le_norm_gradient_mul (mf := th5Prob.obj) hmemk
       (isEquivNorm_normTwoSeminorm 1) zero_le_one (0 : Fin 1)
@@ -638,7 +653,8 @@ theorem literal_theorem5_counterexample :
     rw [hg0, norm_zero, zero_mul, zero_mul] at hbd
     exact hbd
   have hnot_kkt : ¬ th5Prob.IsMultiobjectiveKKT 0 := by
-    rintro ⟨_, w, _, lam, hw_nn, hw_sum, hlam_nn, _, hstat⟩
+    rw [th5Prob.isMultiobjectiveKKT_iff]
+    rintro ⟨_, -, -, -, w, _, lam, hw_nn, hw_sum, hlam_nn, _, hstat⟩
     have hw0 : w 0 = 1 := by simpa [Fin.sum_univ_one] using hw_sum
     simp only [Fin.sum_univ_one, Fin.sum_univ_zero, add_zero, hw0, one_smul] at hstat
     change gradient th5F 0 = 0 at hstat
@@ -754,6 +770,9 @@ theorem theorem5_without_normal_conv_counterexample :
   let p0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 1)) := EuclideanSpace.proj (𝕜 := ℝ) 0
   have hsm_prob : IsProblemSmoothOn th5NoNormProb.obj th5NoNormProb.ineqCon th5NoNormProb.eqCon
       (Metric.closedBall 0 1) 2 1 1 := by
+    rw [isProblemSmoothOn_def, isSmoothLipGradFamilyOn_def, isSmoothLipGradFamilyOn_def,
+      isSmoothLipGradFamilyOn_def]
+    simp only [isSmoothLipGradOn_def]
     refine ⟨⟨by norm_num, fun l ↦ by
         obtain rfl : l = 0 := Subsingleton.elim l 0
         exact ⟨by norm_num, Set.univ, isOpen_univ, Set.subset_univ _,
@@ -767,15 +786,20 @@ theorem theorem5_without_normal_conv_counterexample :
     (assClosedBoundedSmooth_iff ..).mpr ⟨Metric.closedBall 0 1, isCompact_closedBall 0 1,
       hS_sub, hsm_prob⟩
   have hnorms : IsUniformlyEquivNorms 1 (fun _ ↦ normTwoSeminorm 1) (fun _ ↦ normTwoSeminorm 1) :=
-    ⟨le_rfl, fun _ ↦ ⟨isEquivNorm_normTwoSeminorm 1, isEquivNorm_normTwoSeminorm 1⟩⟩
-  have henlF : IsEnlargedConstants 1 2 2 4 4 := ⟨by norm_num, by norm_num⟩
-  have henlG : IsEnlargedConstants 1 1 1 4 4 := ⟨by norm_num, by norm_num⟩
+    (isUniformlyEquivNorms_def ..).mpr
+      ⟨le_rfl, fun _ ↦ ⟨isEquivNorm_normTwoSeminorm 1, isEquivNorm_normTwoSeminorm 1⟩⟩
+  have henlF : IsEnlargedConstants 1 2 2 4 4 :=
+    (isEnlargedConstants_def ..).mpr ⟨by norm_num, by norm_num⟩
+  have henlG : IsEnlargedConstants 1 1 1 4 4 :=
+    (isEnlargedConstants_def ..).mpr ⟨by norm_num, by norm_num⟩
   have hfl : IsFullyLinearProblemModels th5NoNormProb.obj th5NoNormProb.ineqCon
       th5NoNormProb.eqCon (fun _ ↦ th5NoNormProb.obj) (fun _ ↦ th5NoNormProb.ineqCon)
       (fun _ ↦ th5NoNormProb.eqCon) S xSeq ΔSeq (fun _ ↦ normTwoSeminorm 1)
       1 2 1 1 4 4 2 4 4 1 4 4 1 := by
-    refine ⟨henlF, henlG, henlG, fun k ↦ ⟨?_, ?_, ?_, fun _ ↦ rfl, fun _ ↦ rfl,
-        fun i ↦ Fin.elim0 i⟩⟩
+    rw [isFullyLinearProblemModels_def]
+    refine ⟨henlF, henlG, henlG, fun k ↦ ?_⟩
+    simp only [isFullyLinearVecOn_def, isFullyLinearOn_def, isInterpolatingVecAt_def]
+    refine ⟨?_, ?_, ?_, fun _ ↦ trivial, fun _ ↦ trivial, fun i ↦ Fin.elim0 i⟩
     · refine ⟨by norm_num, by norm_num, by norm_num, fun l ↦ by
         obtain rfl : l = 0 := Subsingleton.elim l 0
         refine ⟨by norm_num, by norm_num, by norm_num,
@@ -808,7 +832,7 @@ theorem theorem5_without_normal_conv_counterexample :
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ))
       (by norm_num) (by norm_num)).mul_const (1 / 2 : ℝ)
   have hfeas0 : th5NoNormProb.IsFeasible 0 :=
-    ⟨fun i ↦ Fin.elim0 i, fun j ↦ by simp [th5NoNormProb]⟩
+    (th5NoNormProb.isFeasible_iff 0).mpr ⟨fun i ↦ Fin.elim0 i, fun j ↦ by simp [th5NoNormProb]⟩
   have hmfcq0 : th5NoNormProb.HasMFCQ 0 := by
     rw [th5NoNormProb.hasMFCQ_iff]
     refine ⟨linearIndependent_empty_type, WithLp.toLp 2 ![-1], fun i ↦ Fin.elim0 i, fun j _ ↦ ?_⟩
@@ -819,7 +843,7 @@ theorem theorem5_without_normal_conv_counterexample :
   have hcrit : ∀ k, critVal th5NoNormProb.obj (xSeq k + nSeq k)
       (approxLinearizedFeasibleSet th5NoNormProb.eqCon th5NoNormProb.ineqCon (xSeq k))
       (normTwoSeminorm 1) = 0 := fun k ↦ by
-    refine le_antisymm ?_ (critVal_nonneg (hn_mem k) _)
+    refine le_antisymm ?_ (critVal_nonneg (hn_mem k) (isEquivNorm_normTwoSeminorm 1))
     rw [critVal_def]
     have hbd := critRadiusVal_le_norm_gradient_mul (mf := th5NoNormProb.obj) (hn_mem k)
       (isEquivNorm_normTwoSeminorm 1) zero_le_one (0 : Fin 1)
@@ -829,7 +853,8 @@ theorem theorem5_without_normal_conv_counterexample :
     rw [hg0, norm_zero, zero_mul, zero_mul] at hbd
     exact hbd
   have hnot_kkt : ¬ th5NoNormProb.IsMultiobjectiveKKT 0 := by
-    rintro ⟨_, w, _, lam, _, hw_sum, hlam_nn, _, hstat⟩
+    rw [th5NoNormProb.isMultiobjectiveKKT_iff]
+    rintro ⟨_, -, -, -, w, _, lam, _, hw_sum, hlam_nn, _, hstat⟩
     have hw0 : w 0 = 1 := by simpa [Fin.sum_univ_one] using hw_sum
     have hg0 : gradient (th5NoNormProb.obj 0) 0 = WithLp.toLp 2 ![2] := by
       rw [(hasGradientAt_th5NoNorm_obj 0).gradient]

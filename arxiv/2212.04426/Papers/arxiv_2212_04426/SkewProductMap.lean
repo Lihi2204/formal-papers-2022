@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.OpenMapping
 This module defines the explicit mapping
 $$F(z, w) = (e^{-(z + w)} + z + w,\; e^{-2w} + 2w + 1)$$
 from Equation (1) of Ramanpreet Kaur, *Baker domain for a transcendental skew-product*
-(`arXiv:2212.04426v1`, Section 1, lines 38--41), and proves that $F$ is complex differentiable, a
+(`arXiv:2212.04426v2`, Section 1, lines 38--41), and proves that $F$ is complex differentiable, a
 transcendental skew-product, and an open map $\mathbb{C}^2 \to \mathbb{C}^2$, all under standard
 Lean axioms.
 

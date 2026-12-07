@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto Natali, Geert Leus, "Blind
-   Polynomial Regression", arXiv:2210.11874 (v1), https://arxiv.org/abs/2210.11874. Original
+   Polynomial Regression", arXiv:2210.11874 (v2), https://arxiv.org/abs/2210.11874. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Selection Sampling for Blind Polynomial Regression
 
 Formalization of the selection sampling formulation for blind polynomial regression from
-Alberto Natali and Geert Leus, *Blind Polynomial Regression* (`arXiv:2210.11874v1`).
+Alberto Natali and Geert Leus, *Blind Polynomial Regression* (`arXiv:2210.11874v2`).
 
 When the unknown input locations are constrained to lie on a known candidate grid
 `xGrid : Fin G → ℝ` (`G` candidate points) and `N` observations across `L` polynomial channels of
@@ -82,7 +82,7 @@ Pythagorean decomposition and reduces the problem to minimizing
 
 ## Source correspondence
 
-- `arXiv:2210.11874v1` (Natali & Leus, *Blind Polynomial Regression*, Proposed Problem Solutions —
+- `arXiv:2210.11874v2` (Natali & Leus, *Blind Polynomial Regression*, Proposed Problem Solutions —
   Selection Sampling): selection matrix definition, row-subsampling action on `Vbar`, Frobenius
   variable-projection reduction via the Moore–Penrose pseudoinverse (using the corrected
   full-column-rank normal-equation inverse `((Φ * Vbar)ᵀ * (Φ * Vbar))⁻¹ * (Φ * Vbar)ᵀ`),

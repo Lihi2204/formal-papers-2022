@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Alternative Approach 1: Open-Ball Reachability and Real-Analytic Continuation
 
 This module formalizes the first alternative control-theory proof from the discussion of Richard
-Evan Schwartz's *Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v1`,
+Evan Schwartz's *Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v4`,
 `brahma.tex` lines 319--325):
 
 * **Connected open simplex (`openArcSimplex`)**: the convex (hence preconnected) open 3-simplex

@@ -1,5 +1,7 @@
 # Classification in a Rotational Flow of Two-Dimensional Algebras
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of *Classification in a rotational flow of two-dimensional algebras* (`arXiv:2204.13910v3`, `2024-01-18`), built on the shared two-dimensional algebra library in `PaperLib.Algebra.TwoDimAlgebra` and proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

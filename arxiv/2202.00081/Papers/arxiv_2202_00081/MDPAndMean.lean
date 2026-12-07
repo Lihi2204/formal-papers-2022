@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Gerstenberg, Ralph Neininger, Denis
-   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v1),
+   Spiegel, "On solutions of the distributional Bellman equation", arXiv:2202.00081 (v3),
    https://arxiv.org/abs/2202.00081. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the state and state-action return pair encodings, the $d 
 of the simplified distributional Bellman operator, continuity of the state and state-action
 distributional Bellman operators, and the ordinary Bellman equations for expected returns from
 Sections 1.1 and 1.2 of Julian Gerstenberg, Ralph Neininger, and Denis Spiegel,
-*On solutions of the distributional Bellman equation* (`arXiv:2202.00081v1`).
+*On solutions of the distributional Bellman equation* (`arXiv:2202.00081v3`).
 
 ## Main declarations
 
@@ -48,11 +48,11 @@ Sections 1.1 and 1.2 of Julian Gerstenberg, Ralph Neininger, and Denis Spiegel,
 
 ## Source correspondence
 
-- Section 1.1 (`arXiv:2202.00081v1`): `expectedReward` and `nextStateProb`
+- Section 1.1 (`arXiv:2202.00081v3`): `expectedReward` and `nextStateProb`
   (`eq:mdp-reduced`), `stateValue_bellmanEq_of_fixedPoint`,
   `stateActionValue_bellmanEq_of_fixedPoint`, and
   `coupled_value_bellmanEq_of_coupled_fixedPoint` (`eq:value`, `eq:be`).
-- Section 1.2 (`arXiv:2202.00081v1`): `stateReturnPairLaw` (`example:statereturn`),
+- Section 1.2 (`arXiv:2202.00081v3`): `stateReturnPairLaw` (`example:statereturn`),
   `stateActionReturnPairLaw`, and `bellmanOp_one_eq_law_of_indep` (`eq:d=1`).
 -/
 

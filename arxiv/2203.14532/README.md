@@ -1,5 +1,7 @@
 # Joint Active and Passive Beamforming Design for IRS-Aided Radar-Communication (`arXiv:2203.14532v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the system model, Case I and Case II transmit-power minimization problems, optimality analyses, rank-one reconstruction theorems, alternating-optimization algorithms, and statement repairs from Hua et al. (`arXiv:2203.14532v1`).
 
 ## Source & Attribution
@@ -16,11 +18,6 @@ Lean 4 formalization of the system model, Case I and Case II transmit-power mini
 
 - **Axioms**: Every theorem and counterexample in `Papers.arxiv_2203_14532` is proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
 - **Coverage & Errata**: All compiled mathematical models, lemmas, Theorem 1 (existence + sharp uniqueness repair), Theorem 2, Theorem 4 (`(P3)`/`(P3)-new` equivalence + `Z ≠ 0` uniqueness note), and Algorithms 1–2 in `ISACV4.tex` are formalized. For Algorithm 1 (`ISACV4.tex:475-476`), the formalization proves inner-block global optimality, monotonic inner-layer descent (`alg1_inner_monotone_descent`), and vanishing outer penalty parameter (`outerPenaltySeq_tendsto_zero`), noting that the paper cites Shi et al. (2016, Theorem 4.1) for stationary-point convergence of the penalty framework. **Theorem 3 (`ISACV4.tex:636-641`) is refuted** for the exact Case II SINR problem `(P1)` without cross-correlation `\eqref{P1_const3}` when IRS self-interference is nonzero (`Papers.arxiv_2203_14532.caseII_theorem3_exact_infeasible_counterexample`, `Papers.arxiv_2203_14532.caseII_theorem3_uniqueness_counterexample`), with verified repairs proved under zero IRS interference and under the trace-ratio linearized constraint `\eqref{P3_const2}`. All five statement discrepancies, formal counterexamples, and repairs are documented in [Formalization Notes](#formalization-notes). Simulation figures and big-$O$ complexity counts in Sections III–V are empirical remarks.
-
-## Refuted Key Results
-
-- **Theorem 3 (`ISACV4.tex:636-641`, `arXiv:2203.14532v1`)**: The literal claim that for `(P1)` without constraint `\eqref{P1_const3}` ("regardless of the interference"), optimal dedicated radar beamformers satisfy $\mathbf{w}_{r,i}^{\mathrm{opt}} = \mathbf{0}$ for all $i \in \mathcal{N}_t$ is refuted under all standing and local assumptions when IRS self-interference $\mathbf{B}(\mathbf{v}) = \mathbf{G}_r\mathbf{\Theta}(\mathbf{v})\mathbf{G}_t \neq \mathbf{0}$: setting $\mathbf{w}_r = \mathbf{0}$ can make every fixed-$\mathbf{v}$ tuple infeasible for exact radar SINR even under $1 \le \sum_k \frac{r_{k,\mathrm{th}}}{1 + r_{k,\mathrm{th}}}$ and nonzero ULA channels so that every feasible (hence every optimal) fixed-$\mathbf{v}$ tuple requires $\mathbf{w}_r \neq \mathbf{0}$ (`Papers.arxiv_2203_14532.caseII_theorem3_exact_infeasible_counterexample`), while even in joint optimization over $(\mathbf{v}, \mathbf{w}_c, \mathbf{w}_r)$, globally optimal tuples need not satisfy $\mathbf{w}_r = \mathbf{0}$ (`Papers.arxiv_2203_14532.caseII_theorem3_uniqueness_counterexample`, exhibiting a jointly optimal tuple with $\mathbf{w}_{r,0} \neq \mathbf{0}$). Verified repairs for the zero-interference regime ($\mathbf{B}(\mathbf{v}) = \mathbf{0}$) and trace-ratio linearization `\eqref{P3_const2}` appear in [CaseIITheorems.lean](Papers/arxiv_2203_14532/CaseIITheorems.lean) and [CaseIITheorem3Repair.lean](Papers/arxiv_2203_14532/CaseIITheorem3Repair.lean). See [Formalization Notes](#formalization-notes).
-  - Downstream results not formalized (depend on refuted Theorem 3): None (Algorithm 2 and Theorems 2 and 4 operate on `(P3)` and `\eqref{P3_const2}` independently of Theorem 3; all remaining compiled results are formalized).
 
 ## Module Map
 
@@ -75,6 +72,7 @@ Formalization notes and statement discrepancies identified while formalizing Men
 - **Formalized repairs**:
   1. *Zero-interference regime* (`irsInterferenceMatrix ch v = 0`): `caseII_theorem3_zero_interference_existence` and `caseII_theorem3_zero_interference_unique` (`CaseIITheorems.lean`) establish existence and sharp uniqueness under $1 \le \sum_k \frac{r_{k,\mathrm{th}}}{1 + r_{k,\mathrm{th}}}$.
   2. *Trace-ratio linearized regime* (`r_{r,th} (\mathrm{tr}(\mathbf{B}\mathbf{R}\mathbf{B}^H) + \sigma^2 N_r) \le \mathrm{tr}(\mathbf{A}\mathbf{R}\mathbf{A}^H)`, fixed $\mathbf{v}$, `CaseIITheorem3Repair.lean`): writing $\mathbf{M}_{\mathrm{rad}} = \mathbf{A}^H\mathbf{A} - r_{r,\mathrm{th}}\mathbf{B}^H\mathbf{B}$, conic LP Slater strong duality holds even when $\mathbf{M}_{\mathrm{rad}}$ is indefinite (as realized in `Examples.lean`), yielding `caseII_theorem3_trace_relaxed_existence` and `caseII_theorem3_trace_relaxed_unique` under simple positive eigenvalues of $\mathbf{M}_{\mathrm{rad}}$, non-orthogonality (`NonOrthogonalToPosEigenvectorsHerm`), and $1 \le \sum_k \frac{r_{k,\mathrm{th}}}{1 + r_{k,\mathrm{th}}}$.
+- **Downstream results**: None not formalized (Algorithm 2 and Theorems 2 and 4 operate on `(P3)` and `\eqref{P3_const2}` independently of Theorem 3; all remaining compiled results are formalized).
 
 ### 5. Theorem 4 — Equivalence of `(P3)` and `(P3)-new` vs Non-Uniqueness of $\mathbf{Z}_r = \mathbf{0}$ (`ISACV4.tex:642-650,927-940`)
 

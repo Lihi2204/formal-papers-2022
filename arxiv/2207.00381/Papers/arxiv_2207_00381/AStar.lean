@@ -130,6 +130,14 @@ theorem relaxDist_eq_of_adj {V : Type u} {G : Digraph V} (w : TDWeight G)
   unfold relaxDist
   simp [h]
 
+/-- Evaluation lemma for `relaxDist` on a non-adjacent pair `(u, v)`. -/
+theorem relaxDist_eq_of_not_adj {V : Type u} {G : Digraph V} (w : TDWeight G)
+    {u v : V} (h : ¬ G.Adj u v) (du : ℤ) (dist : V → WithTop ℤ) :
+    relaxDist G w u du dist v = dist v := by
+  classical
+  unfold relaxDist
+  simp [h]
+
 /-- A single step of time-dependent A* (with reopening allowed for infeasible potentials,
 `main.tex:269-271, 353`): extract `u ∈ st.queue` minimizing `potentialKey π · (st.dist ·)`,
 relax all outgoing edges of `u`, and insert any improved vertex into the priority queue. -/
@@ -815,7 +823,7 @@ theorem astar_terminates_finite {V : Type u} [Finite V] {G : Digraph V} {w : TDW
   exact wellFounded_lt.not_lt_min (Set.range fun n ↦ astarMeasure G w s tdep (seq n))
     (x := astarMeasure G w s tdep (seq (k + 1))) ⟨k + 1, rfl⟩ (hk ▸ hdec k)
 
-/-! ### Case-1 Formalization Note Counterexamples (`main.tex:342, 345, 350, 953-955`) -/
+/-! ### Threshold and Strict-Inequality Counterexamples (`main.tex:342, 345, 350, 953-955`) -/
 
 private def threeNodeDigraph : Digraph (Fin 3) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 0 ∧ v = 2)

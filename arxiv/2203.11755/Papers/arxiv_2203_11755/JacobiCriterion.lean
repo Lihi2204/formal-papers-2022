@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gérsica Freitas, Jean Lelis, Elaine Silva,
    "A Jacobi Symbol Criterion Involving k-Fibonacci and k-Lucas numbers and Integer Points on
-   Elliptic Curves", arXiv:2203.11755 (v1), https://arxiv.org/abs/2203.11755v1.
+   Elliptic Curves", arXiv:2203.11755 (v2), https://arxiv.org/abs/2203.11755v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import TauCeti.NumberTheory.LegendreSymbol.JacobiSymbol
 
 This module formalizes Sections 1 and 2 of Gérsica Freitas, Jean Lelis, and Elaine Silva,
 *A Jacobi Symbol Criterion Involving $k$-Fibonacci and $k$-Lucas numbers and Integer Points on
-Elliptic Curves* (`arXiv:2203.11755v1`), under standard Lean axioms.
+Elliptic Curves* (`arXiv:2203.11755v2`), under standard Lean axioms.
 
 Starting from non-degenerate integer binary recurrences $U_{n + 2} = A U_{n + 1} + B U_n$, their
 Binet formulas, associate norm identities, and the reduction of integer points on the quartic
@@ -104,7 +104,7 @@ $d^2 > 8 a$, and $\gcd(a, L_{k, n}) = 1$ hypotheses of the source proof).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.11755v1`, Sections 1–2):
+* `main.tex` (`arXiv:2203.11755v2`, Sections 1–2):
   * Section 1 (`\label{sec1}`):
     * Lines 113–125, `\label{eq001}`: `LinearRecurrence.IsBinaryRecurrenceNondegenerate`,
       `LinearRecurrence.IsBinaryRecurrenceNondegenerate.root_ne`,

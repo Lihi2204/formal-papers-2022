@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ Formalization of the SVE Kelvin–Noether circulation theorem (**Theorem 5**, ,
 `\eqref{KNthm-SVE}`), wave-momentum advection (`\eqref{Wave-Kel}`), wave–current decoupling
 (**Remark 2.3**, ), and advection of the weighted buoyancy
 gradient `1`-form and Jacobian area element $d|a|^2 \wedge d\rho$ (**Remark 2.4**,
-) from Section 2.4 of Holm–Hu–Street (`arXiv:2202.04446v1`).
+) from Section 2.4 of Holm–Hu–Street (`arXiv:2202.04446v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ gradient `1`-form and Jacobian area element $d|a|^2 \wedge d\rho$ (**Remark 2.4*
 ## Source correspondence
 
 * Section 2.4 (`\eqref{KNthm-SVE}`--`\eqref{Jac-advec}`, lines 799--876) of
-  `main.tex` (`arXiv:2202.04446v1`).
+  `main.tex` (`arXiv:2202.04446v2`).
 -/
 
 public section

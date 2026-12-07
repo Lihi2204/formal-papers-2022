@@ -43,7 +43,7 @@ import TauCeti.Analysis.Matrix.Rpow
 # Matrix Cayley-Type Mapping $\Theta$ and Rectangular-Diagonal Derivative
 
 This module formalizes the algebraic, topological, and smooth foundations of the Cayley-type
-matrix mapping $\Theta$ (Section 3.3 and Appendix D) of Cuevas, Álvarez-Vizoso, Beltrán,
+matrix mapping $\Theta$ (Section 3.4 and Appendix B) of Cuevas, Álvarez-Vizoso, Beltrán,
 Santamaría, Tuček, and Peters, *"Constellations on the Sphere with Efficient Encoding-Decoding
 for Noncoherent Communications"* (`arXiv:2209.04172v1`), under standard Lean axioms:
 
@@ -72,10 +72,10 @@ for Noncoherent Communications"* (`arXiv:2209.04172v1`), under standard Lean axi
 
 ## Source correspondence
 
-* Section 3.3: `thetaMatrix_mem_opUnitBall`,
+* Section 3.4: `thetaMatrix_mem_opUnitBall`,
   `thetaMatrixInv_thetaMatrix`, `thetaMatrix_thetaMatrixInv`, `contDiff_thetaMatrix`,
   `contDiffOn_thetaMatrixInv`.
-* Appendix D: `thetaMatrix_unitary_equivariant`,
+* Appendix B: `thetaMatrix_unitary_equivariant`,
   `fderiv_thetaMatrix_rectDiag`.
 
 ## Formalization Notes

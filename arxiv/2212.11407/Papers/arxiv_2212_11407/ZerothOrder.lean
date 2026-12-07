@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gustaaf B. Jacobs, Hareshram Natarajan,
 Pavel Popov, and David A. Kopriva, "Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
-Method", arXiv:2212.11407 (v1), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
+Method", arXiv:2212.11407 (v2), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ This module formalizes in Lean with standard axioms the zeroth-order ($P = 0$) e
 semi-Lagrangian nodal discretization, its conservative three-point stencil, Modified Equation
 consistency analysis, and sharp Von Neumann and periodic $\ell^2_{\Delta x}$ stability theory from
 Section 3.1 of Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and David A. Kopriva,
-*Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v1`).
+*Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v2`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Section 3.1 of Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and David A.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11407v1`, Section 3.1):
+- `main.tex` (`arXiv:2212.11407v2`, Section 3.1):
   - Eqs. (16)–(17) (lines 272–296):
     `slZero_refToElem_chebyshevNode`, `slZero_advectedCenter_mem_Ioo`,
     `slZero_elemToRef_advectedCenter_mem_Ioo`, `slZero_advectedCenter_mem_Icc`,
@@ -90,7 +90,7 @@ Section 3.1 of Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and David A.
 
 ## Formalization Notes
 
-- In `arXiv:2212.11407v1`, Section 3.1.1, Eq. (24) and the two subsequent
+- In `arXiv:2212.11407v2`, Section 3.1.1, Eq. (24) and the two subsequent
   displayed equations (`main.tex` lines 355–372), the $P = 0$ Modified Equation prints diffusion
   coefficient $\frac{1}{3}\frac{\Delta x^2}{\Delta t} - \frac{1}{2}\Delta t\,a^2$
   (`slZeroPrintedDiffCoeff`, leading to the diffusion-positivity bound

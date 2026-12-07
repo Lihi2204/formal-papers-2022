@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
    "Detecting minimum energy states and multi-stability in nonlocal advection-diffusion
-   models for interacting species", arXiv:2206.07398 (v1),
+   models for interacting species", arXiv:2206.07398 (v2),
    https://arxiv.org/abs/2206.07398. Copyright (c) 2022 Valeria Giunta, Thomas Hillen,
    Mark A. Lewis, and Jonathan R. Potts; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Section 5.3 (`N = 3`, `ems_giuntaetal.tex` lines 1114–1304), covering
 Section 5.3.1 Example 1 (lines 1118–1190) and Section 5.3.2 Example 2 (lines 1192–1302) of
-Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms.
+Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,13 +43,13 @@ Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axio
 
 ## Source correspondence
 
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v2`):
   Section 5.3 (lines 1114–1304: Example 1 matrices and determinant system on lines 1123–1183, and
   Example 2 matrices and determinant systems on lines 1199–1300).
 
 ## Formalization Notes
 
-Minor intermediate display-formula typographical slips in `arXiv:2206.07398v1` (the Gröbner basis
+Minor intermediate display-formula typographical slips in `arXiv:2206.07398v2` (the Gröbner basis
 leading monomials on lines 1189 and 1301 match the exact matrix determinants formalized here): in
 Section 5.3.1 (`ems_giuntaetal.tex` line 1167), $B_3 = \partial_{u_3}(\det A_2^{(3)})$ omits
 $+8 u_2$ and prints $16 u_1^2$ for $16 u_1^2 u_2$; in Section 5.3.2 (`ems_giuntaetal.tex` lines

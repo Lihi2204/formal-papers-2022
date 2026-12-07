@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yang Liu and Robert J. B. Goudie, "A General Framework for Cutting Feedback within Modularised
-Bayesian Inference", arXiv:2211.03274 (v1), https://arxiv.org/abs/2211.03274 (published in J R Stat
+Bayesian Inference", arXiv:2211.03274 (v3), https://arxiv.org/abs/2211.03274 (published in J R Stat
 Soc Series B Stat Methodol (2025) 87(4):1171-1199, https://doi.org/10.1093/jrsssb/qkaf012).
 Original paper copyright (c) 2022-2025 Yang Liu and Robert J. B. Goudie, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ self-contained posteriors, Section 2.4
 within-module cut densities, Rule 4 two-module cut distributions, and Theorem 2
 full-parameter Kullback–Leibler divergence optimality from Sections 2.3.2–2.4 and
 Appendices A.2–A.5 of Yang Liu and Robert J. B. Goudie, *"A General Framework for Cutting Feedback
-within Modularised Bayesian Inference"* (`arXiv:2211.03274v1`), under standard Lean axioms.
+within Modularised Bayesian Inference"* (`arXiv:2211.03274v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -77,7 +77,7 @@ within Modularised Bayesian Inference"* (`arXiv:2211.03274v1`), under standard L
 ## Formalization Notes
 
 - **Item 2** (`README.md#formalization-notes`): in Rule 3 (`\label{Ar3}`, Section 2.3.3,
-  line 597 of `arXiv:2211.03274v1`), the text notes that under the cut-sub-graph
+  line 597 of `arXiv:2211.03274v3`), the text notes that under the cut-sub-graph
   $G_{\mathrm{cut}(\Psi_{(B \setminus A) \cup (A \cup B)^\mathsf{c}})}$, the standard posterior
   distribution of $\Theta_A$ equals the module posterior $p(\Theta_A \mid X_A)$. When a vertex in
   $\Theta_A \cup X_A^\ast$ has a directed path in $G_{\mathrm{cut}}$ into a boundary observable in

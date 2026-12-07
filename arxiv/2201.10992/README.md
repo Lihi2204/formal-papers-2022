@@ -1,11 +1,13 @@
-# *Unpredictable dynamics in congestion games: memory loss can prevent chaos* (`arXiv:2201.10992v1`)
+# *Unpredictable dynamics in congestion games: memory loss can prevent chaos* (`arXiv:2201.10992v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jakub Bielawski, Thiparat Chotibut, Fryderyk Falniowski,
 Michał Misiurewicz, and Georgios Piliouras, *Unpredictable dynamics in congestion games:
-memory loss can prevent chaos* (`arXiv:2201.10992v1`).
+memory loss can prevent chaos* (`arXiv:2201.10992v2`).
 
 All definitions, intermediate lemmas, propositions, theorems, and corollaries in Sections 3--4 of
-`arXiv:2201.10992v1` are formalized **under standard Lean axioms**
+`arXiv:2201.10992v2` are formalized **under standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or conjectural
 hypotheses. A minor statement discrepancy in Lemma 4.4 (omitted $\sigma > 0$ condition and typo
 $(1 - 2x)$ for $(1 - 2\overline{x})$), along with domain and scope clarifications for
@@ -18,12 +20,12 @@ $\log\varphi \le h_{\mathrm{top}}$ is formalized in the shared library leaf
 
 All discrepancies listed below are from the compiled LaTeX source of
 Jakub Bielawski, Thiparat Chotibut, Fryderyk Falniowski, Michał Misiurewicz, and Georgios Piliouras,
-*Unpredictable dynamics in congestion games: memory loss can prevent chaos* (`arXiv:2201.10992v1`).
+*Unpredictable dynamics in congestion games: memory loss can prevent chaos* (`arXiv:2201.10992v2`).
 
 ### 1. Statement Discrepancy in Lemma 4.4 (Repaired)
 
 - **Source location**: Lemma 4.4 (`sigma-jet-arxiv.tex:615-639`, Section 4.3 of
-  `arXiv:2201.10992v1`).
+  `arXiv:2201.10992v2`).
 - **Compiled statement**:
   "If $b \in (0, 1/2)$, then $\frac{d\overline{x}}{da} < 0$; if $b \in (1/2, 1)$, then
   $\frac{d\overline{x}}{da} > 0$. In particular, if $b \in (0, 1) \setminus \{1/2\}$ then
@@ -84,7 +86,7 @@ Jakub Bielawski, Thiparat Chotibut, Fryderyk Falniowski, Michał Misiurewicz, an
 - **Title**: *Unpredictable dynamics in congestion games: memory loss can prevent chaos*
 - **Author(s)**: Jakub Bielawski, Thiparat Chotibut, Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras
 - **Copyright**: Copyright © 2022 Jakub Bielawski, Thiparat Chotibut, Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.10992 (`arXiv:2201.10992v1`); arXiv cs.GT (2022)
+- **Source**: https://arxiv.org/abs/2201.10992 (`arXiv:2201.10992v2`); arXiv cs.GT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

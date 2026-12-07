@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, "Diophantine equations of the
-   form $Y^n=f(X)$ over function fields", arXiv:2207.03080v1, https://arxiv.org/abs/2207.03080.
+   form $Y^n=f(X)$ over function fields", arXiv:2207.03080v2, https://arxiv.org/abs/2207.03080.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.FieldTheory.FunctionField.RiemannRoch.RatFunc
 # Constancy of Solutions in Constant $\mathbb{Z}_p$-Extensions
 
 Formalization of the constant $\mathbb{Z}_p$-tower results of Anwesh Ray, *Diophantine equations
-of the form $Y^n=f(X)$ over function fields* (`arXiv:2207.03080v1`): primary torsion bounds in
+of the form $Y^n=f(X)$ over function fields* (`arXiv:2207.03080v2`): primary torsion bounds in
 constant $\mathbb{Z}_p$-towers, constancy of $\mathcal{O}_\infty^{(p)}$-solutions to
 $Y^{q^k} = f(X)$ and $Y^p = f(X)$, non-base-field algebraic constant witnesses, and
 counterexamples for the omitted $p = q$ condition, the invalid field-level deduction

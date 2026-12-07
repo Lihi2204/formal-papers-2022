@@ -55,7 +55,7 @@ coherent behavior on even scale blocks and independent separation on odd scale b
   complex graph fails to have equal lower and upper box dimensions.
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal
 
@@ -69,7 +69,7 @@ open _root_.Real
 
 /-- The `1`-periodic unit triangle wave `u ↦ min (Int.fract u) (1 - Int.fract u)`, measuring the
 distance from `u : ℝ` to the nearest integer. -/
-noncomputable def triWave (u : ℝ) : ℝ := min (Int.fract u) (1 - Int.fract u)
+@[expose] noncomputable def triWave (u : ℝ) : ℝ := min (Int.fract u) (1 - Int.fract u)
 
 /-- Unfolding identity for `Real.triWave`. -/
 theorem triWave_def (u : ℝ) : triWave u = min (Int.fract u) (1 - Int.fract u) := rfl
@@ -209,7 +209,7 @@ private lemma exists_mem_Icc_unit_scaled_oscillation {a t₁ : ℝ} (ha : 2 ≤ 
 
 /-- Symbolic base `65536 = 2 ^ 16` for lacunary triangle-wave series, chosen so
 `(lacBase : ℝ) ^ (1 / 2 : ℝ) = 256`. -/
-def lacBase : ℕ := 65536
+@[expose] def lacBase : ℕ := 65536
 
 /-- Unfolding identity for `Real.lacBase`. -/
 theorem lacBase_def : lacBase = 65536 := rfl
@@ -279,7 +279,7 @@ private noncomputable def lacTerm (c : ℕ → ℝ) (e : ℕ → ℕ) (k : ℕ) 
 
 /-- General base-`65536` lacunary triangle-wave series
 `t ↦ ∑' k : ℕ, c k * (lacBase : ℝ)⁻¹ ^ (k + 1) * triWave ((lacBase : ℝ) ^ e k * t)`. -/
-noncomputable def lacunaryGen (c : ℕ → ℝ) (e : ℕ → ℕ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def lacunaryGen (c : ℕ → ℝ) (e : ℕ → ℕ) (t : ℝ) : ℝ :=
   ∑' k : ℕ, c k * ((lacBase : ℝ)⁻¹) ^ (k + 1) * triWave ((lacBase : ℝ) ^ e k * t)
 
 /-- Unfolding identity for `Real.lacunaryGen`. -/
@@ -562,7 +562,8 @@ theorem exists_lower_oscillation_lacunaryGen {c : ℕ → ℝ} {e : ℕ → ℕ}
 
 /-- Canonical base-`65536` lacunary `1/2`-Hölder triangle-wave series
 `lacunaryGen (fun _ ↦ 1) (fun k ↦ 2 * k + 2)`. -/
-noncomputable def lacunaryHalfHolder : ℝ → ℝ := lacunaryGen (fun _ ↦ 1) (fun k ↦ 2 * k + 2)
+@[expose] noncomputable def lacunaryHalfHolder : ℝ → ℝ :=
+  lacunaryGen (fun _ ↦ 1) (fun k ↦ 2 * k + 2)
 
 /-- Unfolding identity for `Real.lacunaryHalfHolder`. -/
 theorem lacunaryHalfHolder_def :
@@ -632,7 +633,7 @@ theorem exists_mem_Icc_lacunaryHalfHolder_ne_mul_one_sub :
 
 /-- Rapidly growing multiscale block boundaries: `altBound 0 = 0` and
 `altBound (m + 1) = (m + 3) * (altBound m + 6)`. -/
-def altBound : ℕ → ℕ
+@[expose] def altBound : ℕ → ℕ
   | 0 => 0
   | m + 1 => (m + 3) * (altBound m + 6)
 
@@ -693,7 +694,7 @@ instance instDecidableExistsPosAltBound (k : ℕ) :
 
 /-- Coefficient sequence for `Real.altLacunaryTwo`, vanishing strictly at positive block boundaries
 `altBound m` (`m ≥ 1`) and equal to `1` everywhere else. -/
-def altCoeffTwo (k : ℕ) : ℝ := if ∃ m : ℕ, 1 ≤ m ∧ k = altBound m then 0 else 1
+@[expose] def altCoeffTwo (k : ℕ) : ℝ := if ∃ m : ℕ, 1 ≤ m ∧ k = altBound m then 0 else 1
 
 /-- Unfolding identity for `Real.altCoeffTwo`. -/
 theorem altCoeffTwo_def (k : ℕ) :
@@ -716,7 +717,7 @@ theorem altCoeffTwo_skip (k : ℕ) : altCoeffTwo k = 1 ∨ altCoeffTwo (k + 1) =
 
 /-- Alternating exponent sequence for `Real.altLacunaryTwo`: `2 * k + 2` on even blocks and
 `2 * k + 1` on odd blocks. -/
-def altExpTwo (k : ℕ) : ℕ := if Even (blockIndex k) then 2 * k + 2 else 2 * k + 1
+@[expose] def altExpTwo (k : ℕ) : ℕ := if Even (blockIndex k) then 2 * k + 2 else 2 * k + 1
 
 /-- Unfolding identity for `Real.altExpTwo`. -/
 theorem altExpTwo_def (k : ℕ) :
@@ -745,7 +746,7 @@ theorem altExpTwo_active_gap {i j : ℕ} (hij : i < j) (hcj : altCoeffTwo j ≠ 
     omega
 
 /-- First component of the alternating multiscale lacunary pair (`Real.lacunaryHalfHolder`). -/
-noncomputable def altLacunaryOne : ℝ → ℝ := lacunaryHalfHolder
+@[expose] noncomputable def altLacunaryOne : ℝ → ℝ := lacunaryHalfHolder
 
 /-- Unfolding identity for `Real.altLacunaryOne`. -/
 theorem altLacunaryOne_def : altLacunaryOne = lacunaryHalfHolder := rfl
@@ -776,7 +777,7 @@ theorem exists_lower_oscillation_altLacunaryOne :
 
 /-- Second component of the alternating multiscale lacunary pair (`lacunaryGen altCoeffTwo
 altExpTwo`). -/
-noncomputable def altLacunaryTwo : ℝ → ℝ := lacunaryGen altCoeffTwo altExpTwo
+@[expose] noncomputable def altLacunaryTwo : ℝ → ℝ := lacunaryGen altCoeffTwo altExpTwo
 
 /-- Unfolding identity for `Real.altLacunaryTwo`. -/
 theorem altLacunaryTwo_def : altLacunaryTwo = lacunaryGen altCoeffTwo altExpTwo := rfl
@@ -900,7 +901,7 @@ theorem exists_coherent_block_approx (r : ℕ) :
 
 /-- Intermediate scale parameter `K = 2 * (altBound (2 * r + 1) + 2)` inside the odd multiscale
 block `m = 2 * r + 1`. -/
-def altSepScale (r : ℕ) : ℕ := 2 * (altBound (2 * r + 1) + 2)
+@[expose] def altSepScale (r : ℕ) : ℕ := 2 * (altBound (2 * r + 1) + 2)
 
 /-- Unfolding identity for `Real.altSepScale`. -/
 theorem altSepScale_def (r : ℕ) : altSepScale r = 2 * (altBound (2 * r + 1) + 2) := rfl

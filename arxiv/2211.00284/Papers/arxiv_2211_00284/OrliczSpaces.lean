@@ -7,10 +7,13 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2211_00284.Topological
+public import PaperLib.Analysis.Calculus.Geometric.Field
+public import PaperLib.Analysis.Calculus.Geometric.Difference
+public import PaperLib.Analysis.ValleePoussin.Mean
 public import PaperLib.Analysis.FunctionSpace.MusielakOrliczSeq.OrliczFunction
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
+import Papers.arxiv_2211_00284.Topological
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
@@ -38,9 +41,9 @@ Difference Sequence Spaces"* (`arXiv:2211.00284v1`, lines 412–522), reusing th
 
 * Section 4, definitions (lines 412–432): `orliczVpMean`, `MemGeomVpOrlicz`,
   `MemGeomVpOrliczZero`, `MemGeomVpOrliczBounded`.
-* Section 4, linearity (`\label{thm ch 2 2.4.1}`, lines 433–461): `geomVpOrliczSubmodule`,
+* Section 4, linearity (Theorem 4.1, lines 433–461): `geomVpOrliczSubmodule`,
   `geomVpOrliczZeroSubmodule`, `geomVpOrliczBoundedSubmodule`.
-* Section 4, paranorm (`\label{thm2.4.2}`, lines 462–522): `geomVpOrliczZeroParanorm`,
+* Section 4, paranorm (Theorem 4.2, lines 462–522): `geomVpOrliczZeroParanorm`,
   `geomVpOrliczZeroParanorm_nonneg`, `geomVpOrliczZeroParanorm_zero`,
   `geomVpOrliczZeroParanorm_neg`, `geomVpOrliczZeroParanorm_add_le`,
   `geomVpOrliczZeroParanorm_smul_le`, `tendsto_geomVpOrliczZeroParanorm_smul_right`,
@@ -50,7 +53,7 @@ Difference Sequence Spaces"* (`arXiv:2211.00284v1`, lines 412–522), reusing th
 
 ## Formalization Notes
 
-* In Theorem `\label{thm2.4.2}` (`main.tex`, lines 462–469), the source assumes only that $p$ is
+* In Theorem 4.2 (`main.tex`, lines 462–469), the source assumes only that $p$ is
   a bounded sequence of strictly positive reals and prints the paranorm exponent as $(p_n)^G / H$
   with an unbound index $n$. Without $0 < \inf_k p_k$ (`p_k = (k + 1)⁻¹`), the infimum exponent
   vanishes and `geomVpOrliczZeroParanorm ... 0 = 1 ≠ 0`
@@ -61,7 +64,7 @@ Difference Sequence Spaces"* (`arXiv:2211.00284v1`, lines 412–522), reusing th
   yields a genuine paranorm.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,7 +77,7 @@ namespace Papers.arxiv_2211_00284
 
 /-- Logarithmic block average
 $\lambda_n^{-1} \sum_{k \in I_n} \bigl(M(\|\Delta^m (\log_G x)_k - \log_G L\| / r)\bigr)^{p_k}$. -/
-def orliczVpMean (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
+@[expose] def orliczVpMean (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
     (x : ℕ → GeometricComplex) (L : GeometricComplex) (r : ℝ) (n : ℕ) : ℝ :=
   (lam n)⁻¹ * ∑ k ∈ vpBlock lam n,
     (M (‖seqDiffIter m (fun j ↦ (x j).toComplex) k - L.toComplex‖ / r)) ^ (p k)
@@ -105,18 +108,18 @@ theorem orliczVpMean_anti_r {lam : ℕ → ℝ} {n : ℕ} (hlam : 0 ≤ lam n) (
       (div_le_div_of_nonneg_left (norm_nonneg _) hr₁ hr)) (hp0 k).le
 
 /-- Geometric Orlicz de la Vallée-Poussin space $[V, \lambda, M, p]^G(\Delta_G^m)$. -/
-def MemGeomVpOrlicz (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
+@[expose] def MemGeomVpOrlicz (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
     (x : ℕ → GeometricComplex) : Prop :=
   ∃ L : GeometricComplex, ∃ r > 0, Tendsto (orliczVpMean lam M p m x L r) atTop (𝓝 0)
 
 /-- Null geometric Orlicz de la Vallée-Poussin space $[V, \lambda, M, p]_0^G(\Delta_G^m)$. -/
-def MemGeomVpOrliczZero (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
+@[expose] def MemGeomVpOrliczZero (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
     (x : ℕ → GeometricComplex) : Prop :=
   ∃ r > 0, Tendsto (orliczVpMean lam M p m x 0 r) atTop (𝓝 0)
 
 /-- Bounded geometric Orlicz de la Vallée-Poussin space
 $[V, \lambda, M, p]_\infty^G(\Delta_G^m)$. -/
-def MemGeomVpOrliczBounded (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
+@[expose] def MemGeomVpOrliczBounded (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
     (x : ℕ → GeometricComplex) : Prop :=
   ∃ r > 0, BddAbove (Set.range (orliczVpMean lam M p m x 0 r))
 
@@ -192,7 +195,7 @@ private theorem rpow_add_le_const_mul {a b q H : ℝ} (ha : 0 ≤ a) (hb : 0 ≤
       (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)) hnn).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) hnn))
 
-/-! ### Linearity Over `ℂ(G)` (Theorem 4.1 / `\label{thm ch 2 2.4.1}`) -/
+/-! ### Linearity Over `ℂ(G)` (Theorem 4.1, `main.tex` line 458) -/
 
 private theorem orliczVpMean_add_le {lam : ℕ → ℝ} (hlam : ∀ n, 0 ≤ lam n) (M : OrliczFun)
     {p : ℕ → ℝ} (hp0 : ∀ k, 0 < p k) (hpbdd : BddAbove (Set.range p)) (m : ℕ)
@@ -347,7 +350,7 @@ theorem MemGeomVpOrliczBounded.smul (hp0 : ∀ k, 0 < p k) (c : GeometricComplex
     simp only [mul_zero] at heq; simpa only [funext heq] using hxB
 
 /-- Bundled `ℂ(G)`-submodule `[V, λ, M, p]^G(Δ_G^m)`. -/
-def geomVpOrliczSubmodule (hlam : ∀ n, 0 ≤ lam n) (hp0 : ∀ k, 0 < p k)
+@[expose] def geomVpOrliczSubmodule (hlam : ∀ n, 0 ≤ lam n) (hp0 : ∀ k, 0 < p k)
     (hpbdd : BddAbove (Set.range p)) : Submodule GeometricComplex (ℕ → GeometricComplex) where
   carrier := {x | MemGeomVpOrlicz lam M p m x}
   zero_mem' := MemGeomVpOrlicz.zero lam M p m hp0
@@ -360,7 +363,7 @@ theorem mem_geomVpOrliczSubmodule_iff (hlam : ∀ n, 0 ≤ lam n) (hp0 : ∀ k, 
     x ∈ geomVpOrliczSubmodule lam M p m hlam hp0 hpbdd ↔ MemGeomVpOrlicz lam M p m x := Iff.rfl
 
 /-- Bundled `ℂ(G)`-submodule `[V, λ, M, p]_0^G(Δ_G^m)`. -/
-def geomVpOrliczZeroSubmodule (hlam : ∀ n, 0 ≤ lam n) (hp0 : ∀ k, 0 < p k)
+@[expose] def geomVpOrliczZeroSubmodule (hlam : ∀ n, 0 ≤ lam n) (hp0 : ∀ k, 0 < p k)
     (hpbdd : BddAbove (Set.range p)) : Submodule GeometricComplex (ℕ → GeometricComplex) where
   carrier := {x | MemGeomVpOrliczZero lam M p m x}
   zero_mem' := MemGeomVpOrliczZero.zero lam M p m hp0
@@ -374,7 +377,7 @@ theorem mem_geomVpOrliczZeroSubmodule_iff (hlam : ∀ n, 0 ≤ lam n) (hp0 : ∀
   Iff.rfl
 
 /-- Bundled `ℂ(G)`-submodule `[V, λ, M, p]_\infty^G(Δ_G^m)`. -/
-def geomVpOrliczBoundedSubmodule (hlam : ∀ n, 0 ≤ lam n) (hp0 : ∀ k, 0 < p k)
+@[expose] def geomVpOrliczBoundedSubmodule (hlam : ∀ n, 0 ≤ lam n) (hp0 : ∀ k, 0 < p k)
     (hpbdd : BddAbove (Set.range p)) : Submodule GeometricComplex (ℕ → GeometricComplex) where
   carrier := {x | MemGeomVpOrliczBounded lam M p m x}
   zero_mem' := MemGeomVpOrliczBounded.zero lam M p m hp0
@@ -389,11 +392,11 @@ theorem mem_geomVpOrliczBoundedSubmodule_iff (hlam : ∀ n, 0 ≤ lam n) (hp0 : 
 
 end Linearity
 
-/-! ### Paranorm Structure on `[V, λ, M, p]_0^G(Δ_G^m)` (Theorem 4.2 / `\label{thm2.4.2}`) -/
+/-! ### Paranorm Structure on `[V, λ, M, p]_0^G(Δ_G^m)` (Theorem 4.2) -/
 
 /-- Paranorm functional on `[V, λ, M, p]_0^G(Δ_G^m)` with exponent
 `sInf (Set.range p) / max 1 (sSup (Set.range p))`. -/
-def geomVpOrliczZeroParanorm (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
+@[expose] def geomVpOrliczZeroParanorm (lam : ℕ → ℝ) (M : OrliczFun) (p : ℕ → ℝ) (m : ℕ)
     (x : ℕ → GeometricComplex) : ℝ :=
   sInf {s : ℝ | ∃ r > 0,
     s = r ^ (sInf (Set.range p) / max 1 (sSup (Set.range p))) ∧
@@ -546,7 +549,7 @@ theorem exists_bounded_pos_seq_geomVpOrliczZeroParanorm_zero_ne_zero
     rw [hset, csInf_singleton]
   exact ⟨p, hp0, hpbdd, hpinf, by rw [hpara]; exact one_ne_zero⟩
 
-/-- Refutation of the fixed-index paranorm exponent `(p_n)^G / H` in Theorem `\label{thm2.4.2}`
+/-- Refutation of the fixed-index paranorm exponent `(p_n)^G / H` in Theorem 4.2
 (`main.tex`, line 466): for every fixed index `n₀ : ℕ` and difference order `m : ℕ`, with
 `p k = if k = n₀ then 1 else 1 / 2` (which satisfies `∀ k, 0 < p k`, `BddAbove (Set.range p)`,
 and `0 < sInf (Set.range p)`), `lam = cesaroWeight`, and `M = OrliczFun.power 1 le_rfl`,

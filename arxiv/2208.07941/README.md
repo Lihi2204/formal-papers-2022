@@ -1,5 +1,7 @@
 # Jeff Smith's Theory of Ideals (`arXiv:2208.07941v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Robert R. Bruner and Daniel C. Isaksen, *Jeff Smith's Theory of Ideals*
 (`arXiv:2208.07941v1`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -108,6 +110,9 @@ Item 6 (`main.tex:562`).
     proves that the non-isomorphic algebras `ℚ[ε]/(ε²)` (`dualNumUnderPeriodicRat`) and `ℚ × ℚ`
     (`prodUnderPeriodicRat`) share the same triangulated fiber Ideal
     `zeroUnitSmithIdealPeriodicRat`.
+  - **Downstream results not formalized**: none (the paper proves no downstream results depending
+    on the Section 3 triangulated equivalence at `main.tex:512`; sharp discrete and DGA
+    counterparts are proved in `QuotientEquivalence.lean` and `SquareZeroDGA.lean`).
   - **Sharp algebraic and DGA counterparts**: In
     [`Papers/arxiv_2208_07941/QuotientEquivalence.lean`](Papers/arxiv_2208_07941/QuotientEquivalence.lean),
     `cokernelKernelAdjunction`, `monoSmithIdealEquivSurjUnder`, and
@@ -115,23 +120,6 @@ Item 6 (`main.tex:562`).
     `ModuleCat.{u} k`. In [`Papers/arxiv_2208_07941/SquareZeroDGA.lean`](Papers/arxiv_2208_07941/SquareZeroDGA.lean),
     `isDGAlgebra_sqZeroDiff_iff` and `isDGAlgebra_sqZeroDiff_iff_isSmithCentral` characterize
     Smith-centrality via two-term square-zero differential graded algebras.
-
-## Refuted Key Results
-
-- **Section 3, Main Theorem (`main.tex:512`, `arXiv:2208.07941v1`)**: The unproved talk claim
-  asserting an equivalence between the category of Ideals of `R` and the category of rings under
-  `R` via cofiber and fiber is false in general at the triangulated homotopy level under all
-  standing Section 1 hypotheses (`Papers.arxiv_2208_07941.periodicVectorCatRat_standingHypotheses`).
-  Disproved under standard Lean axioms by
-  `Papers.arxiv_2208_07941.isEmpty_smithIdeal_equiv_under_unitMonPeriodicRat`,
-  `Papers.arxiv_2208_07941.isEmpty_enrichedIdeal_equiv_under_unitMonPeriodicRat`, and
-  `Papers.arxiv_2208_07941.dualNum_prod_same_fiber_smithIdeal`. See `## Formalization Notes`
-  above for full details (including the repairable whiskering transposition in Section 2, Lemma
-  2(6) at `main.tex:378`).
-  - **Downstream results not formalized (depend on refuted Section 3, Main Theorem)**: none (the
-    paper proves no downstream results depending on the refuted triangulated equivalence at
-    `main.tex:512`; sharp discrete and DGA counterparts are proved in `QuotientEquivalence.lean`
-    and `SquareZeroDGA.lean`).
 
 ## Module Structure
 

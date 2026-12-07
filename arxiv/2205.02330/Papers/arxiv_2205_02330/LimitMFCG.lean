@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationTh
 # Limiting Linear-Quadratic MFCG Solution, Brownian FBSDE, and Pontryagin Verification
 
 This module formalizes Appendix A.2 of Angiuli, Detering,
-Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
+Fouque, Laurière, and Lin (`arXiv:2205.02330v4`):
 
 1. **Limiting mean trajectory**: `limitMeanTraj`, `limitMeanTraj_eq_cosh`,
    `continuous_limitMeanTraj`, and `hasDerivAt_limitMeanTraj` solving
@@ -59,7 +59,7 @@ Fouque, Laurière, and Lin (`arXiv:2205.02330v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.02330v1`):
+* `main.tex` (`arXiv:2205.02330v4`):
   * , : limiting MFCG mean trajectory, Brownian FBSDE, and
     Pontryagin optimality verification.
 

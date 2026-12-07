@@ -1,13 +1,15 @@
 # The Source Of Primeness Of Rings (`arXiv:2208.04722`)
 
-Formalization in Lean 4 of Didem Yeşil and Didem Karalarlıoğlu Camcı, *The Source Of Primeness Of Rings* (`arXiv:2208.04722v1`, submitted 2022-08-09).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Didem Yeşil and Didem Karalarlıoğlu Camcı, *The Source Of Primeness Of Rings* (`arXiv:2208.04722v2`, submitted 2022-08-09).
 
 ## Source & Attribution
 
 - **Title**: *The Source Of Primeness Of Rings*
 - **Author(s)**: Didem Yeşil, Didem K. Camcı (Didem Karalarlıoğlu Camcı)
 - **Copyright**: Copyright © 2022 Didem Yeşil, Didem K. Camcı (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.04722 (`arXiv:2208.04722v1`, submitted 2022-08-09); arXiv math.RA (2022)
+- **Source**: https://arxiv.org/abs/2208.04722 (`arXiv:2208.04722v2`, submitted 2022-08-09); arXiv math.RA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -34,7 +36,7 @@ All definitions, propositions, lemmas, theorems, and corollaries in `main.tex` a
 
 ## Formalization Notes
 
-Notes on statement discrepancies encountered when formalizing Didem Yeşil and Didem Karalarlıoğlu Camcı, *The Source Of Primeness Of Rings* (`arXiv:2208.04722v1`, submitted 2022-08-09).
+Notes on statement discrepancies encountered when formalizing Didem Yeşil and Didem Karalarlıoğlu Camcı, *The Source Of Primeness Of Rings* (`arXiv:2208.04722v2`, submitted 2022-08-09).
 
 ### 1. Omitted Nontriviality Hypothesis in Lemma 2.18(2) and Corollary 2.20(3)
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Dumitrescu, "The
-   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101, https://arxiv.org/abs/2204.06101, DOI:
+   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101v3, https://arxiv.org/abs/2204.06101v3, DOI:
    https://doi.org/10.1007/s00454-023-00487-z. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,14 +30,14 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the combinatorial preliminaries on allowable sequences of permutations, local
 sequences, and the sharpness construction with a single high-incidence line from Adrian
-Dumitrescu, *The Dirac–Goodman–Pollack Conjecture*.
+Dumitrescu, *The Dirac–Goodman–Pollack Conjecture* (`arXiv:2204.06101v3`).
 
 Permutations of `{1, ..., n}` are represented canonically by `w : Equiv.Perm (Fin n)` mapping
 position `p : Fin n` to element `w p : Fin n`, starting at `1 : Equiv.Perm (Fin n)` and ending
 at `Fin.revPerm`. All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_06101
 
@@ -98,7 +98,7 @@ private theorem card_fin_Ico (n a b : ℕ) (hab : a ≤ b) (hb : b ≤ n) :
 /-! ### Allowable steps and inversion characterization -/
 
 /-- Two elements `x, y : Fin n` switch relative order between permutations `w` and `w'`. -/
-def switches {n : ℕ} (w w' : Equiv.Perm (Fin n)) (x y : Fin n) : Prop :=
+@[expose] def switches {n : ℕ} (w w' : Equiv.Perm (Fin n)) (x y : Fin n) : Prop :=
   (x < y ∧ w.symm x < w.symm y ∧ w'.symm y < w'.symm x) ∨
     (y < x ∧ w.symm y < w.symm x ∧ w'.symm x < w'.symm y)
 
@@ -120,7 +120,7 @@ theorem switches_irrefl {n : ℕ} (w w' : Equiv.Perm (Fin n)) (x : Fin n) :
 /-- An allowable step `w → w'` on permutations of `Fin n`: `w ≠ w'` and there exists a partition
 of `Fin n` into contiguous intervals `[lo p, hi p]` on each of which `w` is strictly increasing
 and `w'` reverses each interval. -/
-def IsAllowableStep {n : ℕ} (w w' : Equiv.Perm (Fin n)) : Prop :=
+@[expose] def IsAllowableStep {n : ℕ} (w w' : Equiv.Perm (Fin n)) : Prop :=
   w ≠ w' ∧
     ∃ lo hi : Fin n → ℕ,
       ∃ hbounds : ∀ p : Fin n, lo p ≤ p.1 ∧ p.1 ≤ hi p ∧ hi p < n,
@@ -492,24 +492,24 @@ theorem isAllowableStep_iff_inversion {n : ℕ} (w w' : Equiv.Perm (Fin n)) :
 /-! ### Allowable sequences, local sequences, and counting bounds -/
 
 /-- Adjacent pairs of permutations in a sequence `seq`. -/
-def stepPairs {n : ℕ} (seq : List (Equiv.Perm (Fin n))) :
+@[expose] def stepPairs {n : ℕ} (seq : List (Equiv.Perm (Fin n))) :
     List (Equiv.Perm (Fin n) × Equiv.Perm (Fin n)) :=
   seq.zip seq.tail
 
 /-- Half-period of an allowable sequence `seq`, equal to `seq.length - 1` (the number of steps). -/
-def halfPeriod {n : ℕ} (seq : List (Equiv.Perm (Fin n))) : ℕ :=
+@[expose] def halfPeriod {n : ℕ} (seq : List (Equiv.Perm (Fin n))) : ℕ :=
   seq.length - 1
 
 /-- An allowable `n`-sequence of permutations: nonempty, starting at `1`, ending at
 `Fin.revPerm`, with every consecutive pair satisfying `IsAllowableStep`. -/
-def IsAllowableSequence {n : ℕ} (seq : List (Equiv.Perm (Fin n))) : Prop :=
+@[expose] def IsAllowableSequence {n : ℕ} (seq : List (Equiv.Perm (Fin n))) : Prop :=
   seq ≠ [] ∧
     seq.head? = some 1 ∧
     seq.getLast? = some Fin.revPerm ∧
     ∀ p ∈ stepPairs seq, IsAllowableStep p.1 p.2
 
 /-- A simple step reverses a single adjacent increasing pair of positions `p` and `p + 1`. -/
-def IsSimpleStep {n : ℕ} (w w' : Equiv.Perm (Fin n)) : Prop :=
+@[expose] def IsSimpleStep {n : ℕ} (w w' : Equiv.Perm (Fin n)) : Prop :=
   ∃ p : Fin n, ∃ hp : p.1 + 1 < n,
     w p < w ⟨p.1 + 1, hp⟩ ∧ w' = w * Equiv.swap p ⟨p.1 + 1, hp⟩
 
@@ -561,16 +561,16 @@ theorem IsSimpleStep.isAllowableStep {n : ℕ} {w w' : Equiv.Perm (Fin n)}
       omega
 
 /-- An allowable sequence is simple if every step reverses a single adjacent pair. -/
-def IsSimpleSequence {n : ℕ} (seq : List (Equiv.Perm (Fin n))) : Prop :=
+@[expose] def IsSimpleSequence {n : ℕ} (seq : List (Equiv.Perm (Fin n))) : Prop :=
   IsAllowableSequence seq ∧ ∀ p ∈ stepPairs seq, IsSimpleStep p.1 p.2
 
 /-- An allowable sequence is nontrivial if it has more than two permutations
 (`2 ≤ halfPeriod seq`). -/
-def IsNontrivialSequence {n : ℕ} (seq : List (Equiv.Perm (Fin n))) : Prop :=
+@[expose] def IsNontrivialSequence {n : ℕ} (seq : List (Equiv.Perm (Fin n))) : Prop :=
   2 ≤ halfPeriod seq
 
 /-- The increasing block of elements participating with `i` in the step `w → w'`. -/
-def stepBlock {n : ℕ} (w w' : Equiv.Perm (Fin n)) (i : Fin n) : List (Fin n) :=
+@[expose] def stepBlock {n : ℕ} (w w' : Equiv.Perm (Fin n)) (i : Fin n) : List (Fin n) :=
   let p := w.symm i
   ((List.finRange n).filter fun q : Fin n => q = p ∨ switches w w' (w p) (w q)).map w
 
@@ -628,13 +628,14 @@ theorem two_le_stepBlock_length_iff {n : ℕ} (w w' : Equiv.Perm (Fin n)) (i : F
     omega
 
 /-- The local sequence `Λ_i(seq)` of nontrivial reversed blocks involving element `i`. -/
-def localSequence {n : ℕ} (seq : List (Equiv.Perm (Fin n))) (i : Fin n) : List (List (Fin n)) :=
+@[expose] def localSequence {n : ℕ} (seq : List (Equiv.Perm (Fin n))) (i : Fin n) :
+    List (List (Fin n)) :=
   (stepPairs seq).filterMap fun p =>
     let b := stepBlock p.1 p.2 i
     if 2 ≤ b.length then some b else none
 
 /-- The half-period (length) of the local sequence `Λ_i(seq)`. -/
-def localHalfPeriod {n : ℕ} (seq : List (Equiv.Perm (Fin n))) (i : Fin n) : ℕ :=
+@[expose] def localHalfPeriod {n : ℕ} (seq : List (Equiv.Perm (Fin n))) (i : Fin n) : ℕ :=
   (localSequence seq i).length
 
 theorem localHalfPeriod_eq_card_range {n : ℕ} {seq : List (Equiv.Perm (Fin n))} (hne : seq ≠ [])
@@ -1098,7 +1099,7 @@ theorem sum_localHalfPeriod_eq_of_simple {n : ℕ} {seq : List (Equiv.Perm (Fin 
 
 /-- The worked non-simple allowable 5-sequence:
 `12345 → 21354 → 25314 → 52341 → 52431 → 54231 → 54321`. -/
-def workedFiveSequence : List (Equiv.Perm (Fin 5)) :=
+@[expose] def workedFiveSequence : List (Equiv.Perm (Fin 5)) :=
   [ (1 : Equiv.Perm (Fin 5)),
     Equiv.swap (0 : Fin 5) 1 * Equiv.swap 3 4,
     Equiv.swap (0 : Fin 5) 1 * Equiv.swap 3 4 * Equiv.swap 1 3,
@@ -1143,21 +1144,21 @@ theorem workedFiveSequence_localHalfPeriod :
 
 /-- Forward map of the `k`-th permutation (`0 ≤ k ≤ n`) in the sharpness sequence
 `1,2,...,n-1,n → n-1,...,1,n → n-1,...,2,n,1 → ... → n,n-1,...,1`. -/
-def singleHeavyFwd (n k : ℕ) (p : Fin n) : Fin n :=
+@[expose] def singleHeavyFwd (n k : ℕ) (p : Fin n) : Fin n :=
   if k = 0 then p
   else if p.1 < n - k then ⟨n - 2 - p.1, by have := p.2; omega⟩
   else if p.1 = n - k then ⟨n - 1, by have := p.2; omega⟩
   else ⟨n - 1 - p.1, by have := p.2; omega⟩
 
 /-- Inverse map of `singleHeavyFwd n k` for `k ≤ n`. -/
-def singleHeavyInv (n k : ℕ) (x : Fin n) : Fin n :=
+@[expose] def singleHeavyInv (n k : ℕ) (x : Fin n) : Fin n :=
   if hk0 : k = 0 then x
   else if x.1 = n - 1 then ⟨n - k, by have := x.2; omega⟩
   else if k - 1 ≤ x.1 then ⟨n - 2 - x.1, by have := x.2; omega⟩
   else ⟨n - 1 - x.1, by have := x.2; omega⟩
 
 /-- The `k`-th permutation (`0 ≤ k ≤ n`) in the sharpness `n`-sequence. -/
-def singleHeavyPerm (n k : ℕ) (hk : k ≤ n) : Equiv.Perm (Fin n) where
+@[expose] def singleHeavyPerm (n k : ℕ) (hk : k ≤ n) : Equiv.Perm (Fin n) where
   toFun := singleHeavyFwd n k
   invFun := singleHeavyInv n k
   left_inv p := by
@@ -1175,7 +1176,7 @@ def singleHeavyPerm (n k : ℕ) (hk : k ≤ n) : Equiv.Perm (Fin n) where
 `(Fin.last (n - 1)).cast _` has linear local half-period `n - 1`, while every other element
 has local half-period `2`:
 `1,2,...,n-1,n → n-1,...,1,n → n-1,...,2,n,1 → ... → n,n-1,...,1`. -/
-def singleHeavyLineSequence (n : ℕ) : List (Equiv.Perm (Fin n)) :=
+@[expose] def singleHeavyLineSequence (n : ℕ) : List (Equiv.Perm (Fin n)) :=
   (List.range (n + 1)).attach.map fun ⟨k, hk⟩ =>
     singleHeavyPerm n k (Nat.le_of_lt_succ (List.mem_range.mp hk))
 

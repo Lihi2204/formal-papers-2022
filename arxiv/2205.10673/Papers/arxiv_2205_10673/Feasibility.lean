@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A M Ishtiaque Mahbub, Viet-Anh Le, Andreas
    A. Malikopoulos, "A Safety-Prioritized Receding Horizon Control Framework for Platoon
-   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v1),
+   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v2),
    https://arxiv.org/abs/2205.10673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Horizon Bounds and Piecewise-Extremal Braking on Finite Roadways
 
 This module formalizes, under standard Lean axioms, the finite-roadway final-horizon bounds and
-piecewise-extremal braking envelope for mixed-traffic platoon formation in `arXiv:2205.10673v1`.
+piecewise-extremal braking envelope for mixed-traffic platoon formation in `arXiv:2205.10673v2`.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ piecewise-extremal braking envelope for mixed-traffic platoon formation in `arXi
 
 ## Formalization Notes
 
-* **Statement discrepancy in Lemma 1 (`arXiv:2205.10673v1`)**: In Case (b) (`L > L_s`), the
+* **Statement discrepancy in Lemma 1 (`arXiv:2205.10673v2`)**: In Case (b) (`L > L_s`), the
   proof states
   `\tau_2 = (t^s - t^0) + (L - L_s) / v_{\min}`, which requires `v_{\min} > 0` and expands to
   `L / v_{\min} + (v_{\min} - v_1(t^0)) / u_{\min} -`

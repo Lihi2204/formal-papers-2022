@@ -19,7 +19,7 @@ public import Papers.arxiv_2202_03329.PhiPropBsAnalytic
 This module formalizes in Lean under standard Lean axioms the Section 5.3.1 combinatorial proof
 of Proposition 5.4 ($\sum_{\lambda \in \mathcal{Q}_o(n)} \ell(\lambda) \le
 \sum_{\lambda \in \mathcal{Q}_o(n - 1)} \ell(\lambda) +
-\sum_{\lambda \in \mathcal{Q}_o(n - 4)} \ell(\lambda)$ for $n \ge 9$) for `arXiv:2202.03329v1`.
+\sum_{\lambda \in \mathcal{Q}_o(n - 4)} \ell(\lambda)$ for $n \ge 9$) for `arXiv:2202.03329v2`.
 
 ## Main declarations
 
@@ -29,7 +29,7 @@ of Proposition 5.4 ($\sum_{\lambda \in \mathcal{Q}_o(n)} \ell(\lambda) \le
 
 ## Source correspondence & errata
 
-Source: `main.tex` (`arXiv:2202.03329v1`), Section 5.3.1 (lines
+Source: `main.tex` (`arXiv:2202.03329v2`), Section 5.3.1 (lines
 834--862). In line 860, the display prints $\xi(n - 6, 5, 1)$ twice; the second (piecewise)
 occurrence with $9 \le n \le 15$ corresponds to $(n - 4, 3, 1)$, formalized as such in `phiCombXi`.
 -/

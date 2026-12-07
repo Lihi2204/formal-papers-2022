@@ -28,8 +28,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Range Completion, Positive-Wave Spectral Inertia, and Main Monotonicity Theorems
 
-Formalization of Section 3 (`\label{teospec}`, unconditional `\label{1range}` and `\label{phirange}`
-for positive waves) and Theorem `\label{mainT}` (plus the odd-`k` negative-orbit counterpart around
+Formalization of Section 3 (Lemma 3.7, unconditional Lemmas 3.3 and 3.4
+for positive waves) and Theorem 1.1 (plus the odd-`k` negative-orbit counterpart around
 `(-1, 0)` from `fig2.jpeg`) of Giovana Alves and Fábio Natali, *Monotonicity of the period map for
 the equation $-\varphi''+\varphi-\varphi^{k}=0$* (`arXiv:2212.07561`), built under standard Lean
 axioms on top of `Papers.«arxiv-2212.07561».SpectralInertia`, together with Erratum 3
@@ -37,10 +37,10 @@ counterexamples for positive periodic waves (`monot-per-map3-ip.tex`, lines 386�
 
 ## Main declarations
 
-* **Positive and negative periodic families** (`\label{teospec}`, `\label{1range}`,
-  `\label{phirange}`): `teospec`, `teospec_of_isPowerWaveSol`, `teospec_of_isPowerWaveSol_neg`,
+* **Positive and negative periodic families** (Lemma 3.7, Lemma 3.3,
+  Lemma 3.4): `teospec`, `teospec_of_isPowerWaveSol`, `teospec_of_isPowerWaveSol_neg`,
   `one_mem_range_linearizedHillOp_pos`, `phi_pow_sub_one_mem_range_linearizedHillOp_pos`.
-* **Main monotonicity theorems** (`\label{mainT}`): `strictAntiOn_signChangingPeriodMap`,
+* **Main monotonicity theorems** (Theorem 1.1): `strictAntiOn_signChangingPeriodMap`,
   `strictMonoOn_posPeriodMap_of_teospec`, `mainT`, `mainT_neg`.
 * **Erratum 3 counterexamples**: `pos_shifted_companion_not_periodic_not_odd`,
   `erratum3_pos_shifted_companion_not_periodic_not_odd`, `pos_k2_companion_integral_eq`,
@@ -49,8 +49,8 @@ counterexamples for positive periodic waves (`monot-per-map3-ip.tex`, lines 386�
 ## Source correspondence
 
 * `monot-per-map3-ip.tex`, Section 1 (lines 180–184), Section 2
-  (line 220, `fig2.jpeg`), and Section 3 (lines 386–415, 468–488): Lemma `\label{teospec}`,
-  unconditional Lemmas `\label{1range}` and `\label{phirange}`, and Theorem `\label{mainT}`.
+  (line 220, `fig2.jpeg`), and Section 3 (lines 386–415, 468–488): Lemma 3.7,
+  unconditional Lemmas 3.3 and 3.4, and Theorem 1.1.
 -/
 
 public section
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2212_07561
 open _root_.ODE AddCircle HillOperator Filter MeasureTheory Set Topology
 open scoped ContDiff InnerProductSpace Real Topology
 
-/-! ### 1. Chicone–ACP Wronskian Potential Identity and Lemma `\label{teospec}` -/
+/-! ### 1. Chicone–ACP Wronskian Potential Identity and Lemma 3.7 -/
 
 private noncomputable def chiconePotential (k h : ℝ) : ℝ :=
   (h ^ (k + 1) - 1) / (k + 1) - (h ^ 2 - 1) / 2
@@ -432,7 +432,7 @@ private lemma chicone_lyapunov_lt_zero {k B : ℝ} (hk : 1 < k)
   exact (mul_neg_iff.mp hGL_lt).elim (fun h ↦ h.2)
     (fun h ↦ absurd h.1 (not_lt_of_gt hE_pos))
 
-/-- **Lemma `\label{teospec}`**: for any `k > 1` and `B ∈ (powerWaveMinEnergy k, 0)`, the
+/-- **Lemma 3.7**: for any `k > 1` and `B ∈ (powerWaveMinEnergy k, 0)`, the
 linearized Hill operator around the positive periodic solution `φ = posPeriodicProfile k B`
 satisfies `n(ℒ) = 1`, `z(ℒ) = 1`, `ker(ℒ) = span {φ'}`, `θ < 0`, and `∂L/∂B > 0`. -/
 theorem teospec {k B : ℝ} (hk : 1 < k) (hB : B ∈ Set.Ioo (powerWaveMinEnergy k) 0) :
@@ -546,7 +546,7 @@ theorem teospec {k B : ℝ} (hk : 1 < k) (hB : B ∈ Set.Ioo (powerWaveMinEnergy
     fun p hp_k ↦ hker p (by rw [← linearizedHillOp_def]; exact hp_k),
     hθ_neg, hderiv_at, hderiv_pos⟩
 
-/-- Unconditional Lemma `\label{1range}` for the positive periodic family
+/-- Unconditional Lemma 3.3 for the positive periodic family
 (`1 < k`, `B ∈ (powerWaveMinEnergy k, 0)`): `1 ∈ range(ℒ)`. -/
 theorem one_mem_range_linearizedHillOp_pos {k B : ℝ} (hk : 1 < k)
     (hB : B ∈ Set.Ioo (powerWaveMinEnergy k) 0) :
@@ -558,7 +558,7 @@ theorem one_mem_range_linearizedHillOp_pos {k B : ℝ} (hk : 1 < k)
   intro _hL
   exact one_mem_range_linearizedHillOp_pos_of_ker_eq_span hk hB (teospec hk hB).2.2.2.1
 
-/-- Unconditional Lemma `\label{phirange}` (`φ^{k - 1} ∈ range(ℒ)`) for the positive periodic
+/-- Unconditional Lemma 3.4 (`φ^{k - 1} ∈ range(ℒ)`) for the positive periodic
 family (`1 < k`, `B ∈ (powerWaveMinEnergy k, 0)`). -/
 theorem phi_pow_sub_one_mem_range_linearizedHillOp_pos {k B : ℝ} (hk : 1 < k)
     (hB : B ∈ Set.Ioo (powerWaveMinEnergy k) 0) :
@@ -577,7 +577,7 @@ theorem phi_pow_sub_one_mem_range_linearizedHillOp_pos {k B : ℝ} (hk : 1 < k)
   intro _hL hpow hperpow
   exact phi_pow_sub_one_mem_range_linearizedHillOp_pos_of_ker_eq_span hk hB (teospec hk hB).2.2.2.1
 
-/-- General solution-classification form of Lemma `\label{teospec}` for any `k > 1` and any
+/-- General solution-classification form of Lemma 3.7 for any `k > 1` and any
 positive non-constant `P`-periodic solution `φ` of `-φ'' + φ - φ^k = 0`. -/
 theorem teospec_of_isPowerWaveSol {k P : ℝ} {φ : ℝ → ℝ} (hk : 1 < k)
     (hsol : IsPowerWaveSol k φ) (hpos : ∀ x : ℝ, 0 < φ x) (hP : 0 < P)
@@ -633,7 +633,7 @@ theorem teospec_of_isPowerWaveSol {k P : ℝ} {φ : ℝ → ℝ} (hk : 1 < k)
   rw [linearizedHillOp_def, finrank_ker_hillOp_eq_hillNullity, hnull_eq]
   exact hts.2.1
 
-/-- General solution-classification form of Lemma `\label{teospec}` for any odd integer `k > 1`
+/-- General solution-classification form of Lemma 3.7 for any odd integer `k > 1`
 and any negative non-constant `P`-periodic solution `φ` of `-φ'' + φ - φ^k = 0` spinning around
 `(-1, 0)` (`fig2.jpeg`, line 220). -/
 theorem teospec_of_isPowerWaveSol_neg {k : ℕ} {P : ℝ} {φ : ℝ → ℝ} (hk1 : 1 < k) (hkodd : Odd k)
@@ -687,7 +687,7 @@ theorem teospec_of_isPowerWaveSol_neg {k : ℕ} {P : ℝ} {φ : ℝ → ℝ} (hk
   · rwa [hlift_eq]
   · rwa [linearizedHillOp_def, hlift_eq, ← linearizedHillOp_def]
 
-/-! ### 2. Theorem `\label{mainT}`: Monotonicity of the Period Map -/
+/-! ### 2. Theorem 1.1 (`mainT`): Monotonicity of the Period Map -/
 
 /-- Strict anti-monotonicity of the sign-changing period map `B ↦ signChangingPeriodMap k B` on
 `(0, +∞)` for odd integer `k > 1`, proved from `condzero` (`∂L/∂B < 0`). -/
@@ -705,7 +705,7 @@ theorem strictMonoOn_posPeriodMap_of_teospec {k : ℝ} (hk : 1 < k) :
     (fun _ hB ↦ (hasDerivAt_posPeriodMap hk hB).continuousAt.continuousWithinAt)
     fun _ hB ↦ (teospec hk (by simpa [interior_Ioo] using hB)).2.2.2.2.2.2
 
-/-- **Theorem `\label{mainT}`**: Monotonicity of the period map `L = L(B)` for
+/-- **Theorem 1.1 (`mainT`)**: Monotonicity of the period map `L = L(B)` for
 `-\varphi'' + \varphi - \varphi^k = 0`:
 (i) For odd integer `k > 1`, `∂L/∂B < 0` on `(0, +∞)`, `signChangingPeriodMap k` is strictly
     decreasing on `(0, +∞)`, and every sign-changing periodic solution has positive energy `B > 0`,
@@ -748,7 +748,7 @@ theorem mainT :
       teospec_of_isPowerWaveSol hk hsol hpos hP hper hne
     exact ⟨hB, hleast, hderiv⟩
 
-/-- Companion to Theorem `\label{mainT}` for negative non-constant periodic solutions
+/-- Companion to Theorem 1.1 (`mainT`) for negative non-constant periodic solutions
 (`odd k > 1`, `φ < 0`, `B ∈ (powerWaveMinEnergy k, 0)`) spinning around `(-1, 0)`
 (`fig2.jpeg`, line 220): `∂L/∂B > 0`, `posPeriodMap k` is strictly increasing, and every negative
 non-constant periodic solution has energy `B ∈ (powerWaveMinEnergy k, 0)`, least positive period
@@ -884,7 +884,7 @@ theorem erratum3_pos_shifted_companion_not_periodic_not_odd :
 /-- Unconditional `k = 2` companion integral identity for every `B ∈ (powerWaveMinEnergy 2, 0)`
 (`= (-1/6, 0)`): `∫₀ᴸ yBar = (1 - 2 * φ 0) * θ * φ''(0) - L`. In particular, if `θ = 0` (assumed
 for contradiction in lines 474–487 of `monot-per-map3-ip.tex`), then `∫₀ᴸ yBar = -L ≠ 0`,
-explaining why `θ = 0` contradicts Lemma `\label{1range}` (`1 ∈ range(ℒ)`) at `k = 2`. -/
+explaining why `θ = 0` contradicts Lemma 3.3 (`1 ∈ range(ℒ)`) at `k = 2`. -/
 theorem pos_k2_companion_integral_eq {B : ℝ}
     (hB : B ∈ Set.Ioo (powerWaveMinEnergy 2) 0) :
     let φ := posPeriodicProfile 2 B

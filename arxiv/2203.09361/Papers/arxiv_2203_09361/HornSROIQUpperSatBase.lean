@@ -98,7 +98,7 @@ def supClosureBits (T : HornALCHOIQTBox) (j : ℕ) : List Bool :=
 
 theorem supClosureBits_length (T : HornALCHOIQTBox) (j : ℕ) :
     (supClosureBits T j).length = T.roles.length :=
-  boolFixpoint_length _ _
+  boolFixpoint_length T.roles.length _
 
 theorem supClosureBits_iff (T : HornALCHOIQTBox) (j k : Fin T.roles.length) :
     (supClosureBits T j.1).getD k.1 false = true ↔ k ∈ T.supClosure j := by
@@ -382,10 +382,11 @@ def satInvMaskTbl (T : HornALCHOIQTBox) (P : ℕ) : List ℕ :=
   (List.range (min P (2 ^ T.roles.length))).map (invMaskP T P)
 
 theorem satInvTbl_getD (T : HornALCHOIQTBox) (j : Fin T.roles.length) :
-    (satInvTbl T).getD j.1 0 = (T.invFin j).1 := by
-  unfold satInvTbl
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range j.2]
-  simp [invFinN_eq]
+    (satInvTbl T).getD j.1 0 = (T.invFin j).1 :=
+  (by
+    unfold satInvTbl
+    rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range j.2]
+    simp [invFinN_eq] : (satInvTbl T).getD j.1 0 = (T.invFin j).1)
 
 theorem satSupTbl_getD_eq {T : HornALCHOIQTBox} {P : ℕ} (hP : 2 ^ T.roles.length ≤ P)
     (j : Fin T.roles.length) :
@@ -782,19 +783,24 @@ private theorem getD_append_right {α : Type*} (l₁ l₂ : List α) {i : ℕ} (
 theorem satStepB_getD_bot (T : HornALCHOIQTBox) (s : State) (OList : List ℕ) (P : ℕ)
     (invTbl supTbl invMaskTbl : List ℕ) (st : List Bool) :
     (satStepB T s OList P invTbl supTbl invMaskTbl st).getD 0 false =
-      satStepBot T OList P st := by
-  simp [satStepB]
+      satStepBot T OList P st :=
+  (by simp [satStepB] :
+    (satStepB T s OList P invTbl supTbl invMaskTbl st).getD 0 false =
+      satStepBot T OList P st)
 
 theorem satStepB_getD_act (T : HornALCHOIQTBox) (s : State) (OList : List ℕ) (P : ℕ)
     (invTbl supTbl invMaskTbl : List ℕ) (st : List Bool)
     {u : ℕ} (hu : u < satU OList.length T.concepts.length P) :
     (satStepB T s OList P invTbl supTbl invMaskTbl st).getD (satOffAct + u) false =
-      satStepAct T OList P st u := by
-  unfold satStepB satOffAct
-  simp only [List.append_assoc]
-  rw [getD_append_right [_] _ (by simp), getD_append_left]
-  · simp [List.getD_eq_getElem?_getD, hu]
-  · simp [hu]
+      satStepAct T OList P st u :=
+  (by
+    unfold satStepB satOffAct
+    simp only [List.append_assoc]
+    rw [getD_append_right [_] _ (by simp), getD_append_left]
+    · simp [List.getD_eq_getElem?_getD, hu]
+    · simp [hu] :
+    (satStepB T s OList P invTbl supTbl invMaskTbl st).getD (satOffAct + u) false =
+      satStepAct T OList P st u)
 
 theorem satStepB_getD_nam (T : HornALCHOIQTBox) (s : State) (OList : List ℕ) (P : ℕ)
     (invTbl supTbl invMaskTbl : List ℕ) (st : List Bool)
@@ -998,8 +1004,8 @@ def SatIdxProp (T : HornALCHOIQTBox) (s : State) (OList : List ℕ) (P idx : ℕ
       (decodeSatNode OList m ((q % (U * U)) / U)) (decodeSatNode OList m (q % U)))
 
 theorem satIdxProp_bot (T : HornALCHOIQTBox) (s : State) (OList : List ℕ) (P : ℕ) :
-    SatIdxProp T s OList P 0 ↔ SatFact T s OList.toFinset .bot := by
-  simp [SatIdxProp]
+    SatIdxProp T s OList P 0 ↔ SatFact T s OList.toFinset .bot :=
+  (by simp [SatIdxProp] : SatIdxProp T s OList P 0 ↔ SatFact T s OList.toFinset .bot)
 
 theorem satIdxProp_act (T : HornALCHOIQTBox) (s : State) (OList : List ℕ) (P : ℕ)
     {u : ℕ} (hu : u < satU OList.length T.concepts.length P) :

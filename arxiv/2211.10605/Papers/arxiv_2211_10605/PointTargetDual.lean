@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yilong Chen, Haocheng Hua, Jie Xu, Derrick
    Wing Kwan Ng, "ISAC Meets SWIPT: Multi-functional Wireless Systems Integrating Sensing,
-   Communication, and Powering", arXiv:2211.10605 (v1), https://arxiv.org/abs/2211.10605v1.
+   Communication, and Powering", arXiv:2211.10605 (v2), https://arxiv.org/abs/2211.10605v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 This module formalizes Sections IV-A and IV-B and Appendix A of Yilong Chen, Haocheng Hua,
 Jie Xu, and Derrick Wing Kwan Ng, *"ISAC Meets SWIPT: Multi-functional Wireless Systems Integrating
-Sensing, Communication, and Powering"* (`arXiv:2211.10605v1`) under standard Lean axioms
+Sensing, Communication, and Powering"* (`arXiv:2211.10605v2`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

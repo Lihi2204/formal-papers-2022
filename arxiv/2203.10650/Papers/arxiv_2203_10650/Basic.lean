@@ -21,7 +21,7 @@ import PaperLib.Analysis.InnerProductSpace.DouglasFactorization
 Foundational definitions and operator-theoretic lemmas for Hankel operators on
 $\ell^2(\mathbb{Z}_+)$ and the Douglas contraction $\Sigma^*$, following Sections 0, 1, and 2.1 of
 Zhehui Liang and Sergei Treil, *A dynamical system approach to the inverse spectral problem for
-Hankel operators: a model case* (`arXiv:2203.10650v1`), proved under standard Lean axioms.
+Hankel operators: a model case* (`arXiv:2203.10650v6`), proved under standard Lean axioms.
 
 ## Main declarations
 

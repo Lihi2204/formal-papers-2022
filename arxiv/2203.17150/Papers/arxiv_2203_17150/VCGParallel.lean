@@ -13,6 +13,15 @@ module
 
 public import Papers.arxiv_2203_17150.VCGMechanism
 public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Order.Interval.Finset.Fin
+
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # VCG Tolls and Truthful Preference Elicitation in Parallel Road Networks
@@ -47,7 +56,7 @@ Appendix B.1 (, Theorem 4 , lines 973–1006) of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_17150
 
@@ -60,6 +69,7 @@ section ParallelGraph
 variable {V : Type*}
 
 /-- Directed parallel graph from `s` to `t`: `s ≠ t` and every edge has endpoints `(s, t)`. -/
+@[expose]
 def IsParallelGraph (Q : V → V → Type*) (s t : V) : Prop :=
   s ≠ t ∧ ∀ ⦃a b : V⦄, Nonempty (Q a b) → a = s ∧ b = t
 /-- Definitional unfolding of `IsParallelGraph`. -/
@@ -82,6 +92,7 @@ private lemma exists_eq_single_of_simplePath (hpar : IsParallelGraph Q s t) {b :
     exact ⟨e, Subtype.ext (by dsimp only; rw [hp]; rfl)⟩
 
 /-- Canonical equivalence between parallel edges `Q s t` and simple directed `(s, t)`-paths. -/
+@[expose]
 def parallelEdgeEquivSimplePath (hpar : IsParallelGraph Q s t) :
     Q s t ≃ TauCeti.SimplePath Q s t where
   toFun e := TauCeti.SimplePath.single e hpar.1
@@ -717,12 +728,16 @@ theorem exists_parallel_threeUser_twoEdge_vcg_witness :
     ⟨Bool.false_ne_true, fun a b ⟨e⟩ ↦ by cases a <;> cases b <;> cases e <;> exact ⟨rfl, rfl⟩⟩
   have hcap : ∀ e : TwoParallelEdge false true, N.capacity e = (capNat e : ℝ) := by
     rintro (_ | _) <;> norm_num [N, capNat]
-  have hsum_cap : ∑ e : TwoParallelEdge false true, capNat e = 4 := by decide
+  have huniv : (Finset.univ : Finset (TwoParallelEdge false true)) = {.express, .localRd} := by
+    ext e; cases e <;> simp
+  have hsum_cap : ∑ e : TwoParallelEdge false true, capNat e = 4 := by
+    rw [huniv, Finset.sum_pair (by intro h; cases h)]; norm_num [capNat]
   have hcard : Fintype.card (Fin 3) ≤ ∑ e : TwoParallelEdge false true, capNat e := by
     rw [Fintype.card_fin, hsum_cap]; decide
   let v : Fin 3 → ℝ := ![5, 3, 1]
   have hv : ∀ u : Fin 3, 0 ≤ v u := fun u ↦ by fin_cases u <;> norm_num [v]
-  have hce : Fintype.card (TwoParallelEdge false true) = 2 := by decide
+  have hce : Fintype.card (TwoParallelEdge false true) = 2 := by
+    rw [← Finset.card_univ, huniv, Finset.card_pair (by intro h; cases h)]
   let m0 : Fin (Fintype.card (TwoParallelEdge false true)) := ⟨0, by omega⟩
   let m1 : Fin (Fintype.card (TwoParallelEdge false true)) := ⟨1, by omega⟩
   have hm0_eq : parallelSortedEdgeEquiv N.latency false true m0 = .express := by

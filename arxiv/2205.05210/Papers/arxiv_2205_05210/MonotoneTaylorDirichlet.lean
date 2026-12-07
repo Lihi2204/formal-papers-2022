@@ -23,7 +23,7 @@ Establishes two-sided derivative radial-mean estimates and proves Remark 6.1(2)
 (`mem_diskWeightedDirichlet_iff_summable_of_antitone`,
 `hasMonotoneTaylorProperty_diskWeightedDirichlet`) and the Proposition 6.2 corollary for
 `DiskWeightedDirichletSpace p α` from Section 6 of Jianjun Jin, Shuan Tang, and Xiaogao Feng,
-*Hilbert-type operators acting between weighted Fock spaces* (`arXiv:2205.05210v1`, *Complex Anal.
+*Hilbert-type operators acting between weighted Fock spaces* (`arXiv:2205.05210v5`, *Complex Anal.
 Oper. Theory* **16**, 103 (2022)) unconditionally under standard Lean axioms for all
 $1 < p < \infty$.
 

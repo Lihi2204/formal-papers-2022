@@ -1,12 +1,23 @@
 module
 
+/-
+Source paper attribution (adapted work):
+  Adapted (AI-generated Lean 4 formalization) from: Yuusuke Sugiyama, "Formation of
+  singularities for a family of 1D quasilinear wave equations", arXiv:2203.04807 (v1),
+  https://arxiv.org/abs/2203.04807. Public domain dedication under CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+  Lean 4; no endorsement by the original authors is implied.
+-/
+
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Papers.arxiv_2203_04807.Basic
-public import Papers.arxiv_2203_04807.LpEstimate
 public import Papers.arxiv_2203_04807.Bootstrap
-public import Papers.arxiv_2203_04807.Blowup
+
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Papers.arxiv_2203_04807.LpEstimate
+import Papers.arxiv_2203_04807.Blowup
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
@@ -22,14 +33,17 @@ This module formalizes Section 4.2 and Remark 1.3 of Yuusuke Sugiyama,
 * `riemannS_lower_bound_on_Icc`: uniform lower bound on $S(t, x)$ on $[0, T'] \times \mathbb{R}$
   from $\frac{d}{dt} s(t, x_+(t)) \ge -\eta^2$ and compactly supported initial data.
 * `lim_gradient_blowup_no_oscillation`: formalization of **Remark 1.3**, eq. (1.10), proving
-  that $\|u_t(t)\|_{L^\infty} + \|u_x(t)\|_{L^\infty}$ does not
-  oscillate near $T^*$:
+  unconditionally for the blow-up solution from Theorem 1.1 that
+  $\|u_t(t)\|_{L^\infty} + \|u_x(t)\|_{L^\infty}$ does not oscillate near $T^*$:
   $$\lim_{t \to T^{*-}} \left(\|u_t(t)\|_{L^\infty} + \|u_x(t)\|_{L^\infty}\right) = \infty.$$
-* `sign_blowup_dt_dx_near_blowup`: formalization of **Remark 1.3**, eq. (1.11), establishing
-  $u_t \to +\infty$ and $u_x \to -\infty$ near blow-up.
+* `sign_blowup_dt_dx_pointwise_le`, `sign_blowup_dt_dx_near_blowup`: formalization of
+  **Remark 1.3**, eq. (1.11), proving both the filter blow-up limit ($u_t \to +\infty$,
+  $u_x \to -\infty$ along any blow-up filter in $[0, T^*) \times \mathbb{R}$) and existence of a
+  blow-up point $(T^*, x^*)$ approached by $(t_n, x_n) \in [0, T^*) \times \mathbb{R}$ with
+  $u_t(t_n, x_n) \to +\infty$ and $u_x(t_n, x_n) \to -\infty$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -43,7 +57,7 @@ namespace Papers.arxiv_2203_04807
 section NonOscillationAndSignBlowup
 
 /-- Differential inequality for `s(t) = c(u(t, x_+(t)))^((λ - 1)/2) S(t, x_+(t))` along any
-forward `+`-characteristic `x_+` on `[s₀, t₁] ⊆ [0, T_b]` (Section 4.2, eq. (4.7)). -/
+forward `+`-characteristic `x_+` on `[s₀, t₁] ⊆ [0, T_b]` (Section 4.2, line 742). -/
 lemma weighted_riemannS_riccati_ineq_from {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     {c₀ c₁ lam T_b I_φ ε s₀ t₁ : ℝ}
     (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
@@ -91,28 +105,10 @@ lemma weighted_riemannS_riccati_ineq_from {c : ℝ → ℝ} {u : ℝ → ℝ →
       rw [← Real.rpow_natCast ((c (u t (xPlus t))) ^ ((lam - 1) / 2)) 2,
         ← Real.rpow_mul hcp.le, ← Real.rpow_add hcp]
       congr 1; push_cast; ring
-    have hpow_ge : (2 * c₀) ^ (-(lam + 1) / 2) ≤ (c (u t (xPlus t))) ^ (-(lam + 1) / 2) :=
-      Real.rpow_le_rpow_of_nonpos hcp hb.2.2.1 (by linarith)
-    have h2c0_eq : (2 * c₀) ^ (-(lam + 1) / 2) =
-        2 ^ (-(lam + 1) / 2) * c₀ ^ (-(lam + 1) / 2) :=
-      Real.mul_rpow (by norm_num) hc₀.le
-    have h2_div : (2 : ℝ) ^ (-(lam + 1) / 2) / 8 = 1 / 2 ^ ((lam + 7) / 2) := by
-      rw [div_eq_mul_inv, one_div, ← Real.rpow_neg (by norm_num),
-        show (8 : ℝ) = (2 : ℝ) ^ (3 : ℝ) by norm_num,
-        ← Real.rpow_neg (by norm_num), ← Real.rpow_add (by norm_num)]
-      congr 1; ring
     have hcoeff1 :
         bootstrapC3 c₀ c₁ lam ≤
-          lam * deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ (-(lam + 1) / 2) / 4 := by
-      calc bootstrapC3 c₀ c₁ lam
-          = lam * c₁ * c₀ ^ (-(lam + 1) / 2) * (1 / 2 ^ ((lam + 7) / 2)) := by
-            rw [bootstrapC3_def]; ring
-        _ = lam * (c₁ / 2) * (2 ^ (-(lam + 1) / 2) * c₀ ^ (-(lam + 1) / 2)) / 4 := by
-            rw [← h2_div]; ring
-        _ = lam * (c₁ / 2) * (2 * c₀) ^ (-(lam + 1) / 2) / 4 := by rw [h2c0_eq]
-        _ ≤ lam * deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ (-(lam + 1) / 2) / 4 := by
-            have hc'_lo : c₁ / 2 ≤ deriv c (u t (xPlus t)) := by linarith [hb.2.2.2.1]
-            gcongr
+          lam * deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ (-(lam + 1) / 2) / 4 :=
+      bootstrapC3_le_weighted hlam0 hc₀ hc₁ hcp hb.2.2.1 (by linarith [hb.2.2.2.1])
     have hterm1 :
         bootstrapC3 c₀ c₁ lam * (s t) ^ 2 ≤
           deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ ((lam - 3) / 2) / 4 *
@@ -125,61 +121,33 @@ lemma weighted_riemannS_riccati_ineq_from {c : ℝ → ℝ} {u : ℝ → ℝ →
         dsimp [s]; rw [hpow_split1]; ring
       rw [heq]
       exact mul_le_mul_of_nonneg_right hcoeff1 (sq_nonneg _)
-    have hpow_le : (c (u t (xPlus t))) ^ ((lam - 3) / 2) ≤ (c₀ / 2) ^ ((lam - 3) / 2) :=
-      Real.rpow_le_rpow_of_nonpos (by positivity) (by linarith [hb.2.1]) (by linarith)
-    have hc02 : (c₀ / 2) ^ ((lam - 3) / 2) = c₀ ^ ((lam - 3) / 2) * 2 ^ ((3 - lam) / 2) := by
-      rw [div_eq_mul_inv, Real.mul_rpow hc₀.le (by norm_num)]
-      congr 1
-      rw [← Real.rpow_neg_one (2 : ℝ), ← Real.rpow_mul (by norm_num)]
-      congr 1; ring
-    have h2pow_le : (2 : ℝ) ^ ((3 - lam) / 2) ≤ 4 := by
-      calc (2 : ℝ) ^ ((3 - lam) / 2) ≤ (2 : ℝ) ^ (2 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-        _ = 4 := by norm_num
     have hR2_le :
         (riemannR c u t (xPlus t)) ^ 2 ≤
-          (bootstrapC1 c₀ c₁ lam I_φ) ^ 2 * T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam) := by
+          (bootstrapC1 c₀ c₁ lam I_φ) ^ 2 * (T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam)) := by
       calc (riemannR c u t (xPlus t)) ^ 2
           = |riemannR c u t (xPlus t)| ^ 2 := (sq_abs _).symm
         _ ≤ (bootstrapC1 c₀ c₁ lam I_φ * T_b ^ (1 - lam) * ε ^ lam) ^ 2 := by
             gcongr; exact hb.1
         _ = (bootstrapC1 c₀ c₁ lam I_φ) ^ 2 *
-              (T_b ^ (1 - lam)) ^ 2 * (ε ^ lam) ^ 2 := by ring
+              ((T_b ^ (1 - lam)) ^ 2 * (ε ^ lam) ^ 2) := by ring
         _ = (bootstrapC1 c₀ c₁ lam I_φ) ^ 2 *
-              T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam) := by
+              (T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam)) := by
             rw [← Real.rpow_natCast (T_b ^ (1 - lam)) 2, ← Real.rpow_mul hTb.le,
               ← Real.rpow_natCast (ε ^ lam) 2, ← Real.rpow_mul hε.le]
             push_cast
             have h1 : (1 - lam) * 2 = 2 * (1 - lam) := by ring
             have h2 : lam * 2 = 2 * lam := by ring
             rw [h1, h2]
-    have h2lam : 0 < 2 - lam := by linarith
-    have hcoeff2 :
-        deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ ((lam - 3) / 2) / 4 * (2 - lam) ≤
-          8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) := by
-      calc deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ ((lam - 3) / 2) / 4 * (2 - lam)
-          = ((2 - lam) / 4) * deriv c (u t (xPlus t)) *
-              (c (u t (xPlus t))) ^ ((lam - 3) / 2) := by ring
-        _ ≤ ((2 - lam) / 4) * (2 * c₁) * (c₀ / 2) ^ ((lam - 3) / 2) := by
-            gcongr; exact hb.2.2.2.2
-        _ = ((2 - lam) / 2) * c₁ * (c₀ ^ ((lam - 3) / 2) * 2 ^ ((3 - lam) / 2)) := by
-            rw [hc02]; ring
-        _ ≤ ((2 - lam) / 2) * c₁ * (c₀ ^ ((lam - 3) / 2) * 4) := by gcongr
-        _ = 2 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) := by ring
-        _ ≤ 8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2) := by gcongr; norm_num
     have hterm2 :
         deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ ((lam - 3) / 2) / 4 *
             ((2 - lam) * (riemannR c u t (xPlus t)) ^ 2) ≤
           bootstrapC4 c₀ c₁ lam I_φ * T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam) := by
       calc deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ ((lam - 3) / 2) / 4 *
               ((2 - lam) * (riemannR c u t (xPlus t)) ^ 2)
-          = (deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ ((lam - 3) / 2) / 4 * (2 - lam)) *
-              (riemannR c u t (xPlus t)) ^ 2 := by ring
-        _ ≤ (8 * (2 - lam) * c₁ * c₀ ^ ((lam - 3) / 2)) *
-              ((bootstrapC1 c₀ c₁ lam I_φ) ^ 2 * T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam)) :=
-            mul_le_mul hcoeff2 hR2_le (sq_nonneg _) (by positivity)
-        _ = bootstrapC4 c₀ c₁ lam I_φ * T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam) := by
-            rw [bootstrapC4_def]; ring
+          ≤ bootstrapC4 c₀ c₁ lam I_φ * (T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam)) :=
+            weighted_le_bootstrapC4 hlam0 hlam1 hc₀ hc₁ hI (by linarith [hb.2.1]) hb.2.2.2.2
+              (sq_nonneg _) (by positivity) hR2_le
+        _ = bootstrapC4 c₀ c₁ lam I_φ * T_b ^ (2 * (1 - lam)) * ε ^ (2 * lam) := by ring
     have hs'_eq : s' t =
         deriv c (u t (xPlus t)) * (c (u t (xPlus t))) ^ ((lam - 3) / 2) / 4 *
           (lam * (riemannS c u t (xPlus t)) ^ 2) -
@@ -951,61 +919,73 @@ private lemma exists_delta_grad_exceeds {c φ : ℝ → ℝ} {u : ℝ → ℝ �
       _ ≤ M_S := mul_le_mul_of_nonneg_left hgrad_le (by positivity)
   linarith
 
-/-- **Remark 1.3 (, eq. (1.10), )**: for `0 < λ ≤ 1` and small
-`0 < ε ≤ ε₀`, whenever `0 < T^* = (lifespan c u).toReal` and gradient blow-up occurs on
-`[0, T^*)`, the spatial `L^∞` gradient norm `‖u_t(t)‖_{L^∞} + ‖u_x(t)‖_{L^∞}` does **not**
-oscillate near `T^*`:
-$$\lim_{t \to T^{*-}} \left(\|u_t(t)\|_{L^\infty} + \|u_x(t)\|_{L^\infty}\right) = \infty.$$ -/
-theorem lim_gradient_blowup_no_oscillation {c φ : ℝ → ℝ} {c₀ c₁ lam M_φ I_φ : ℝ}
+private lemma constructedWaveSol_no_oscillation_core {c φ : ℝ → ℝ} {c₀ c₁ lam : ℝ}
     (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
-    (hc : ContDiffAt ℝ 1 c 0) (hc0 : c 0 = c₀) (hc'0 : deriv c 0 = c₁)
+    (hc : ContDiffAt ℝ 2 c 0) (hc0 : c 0 = c₀) (hc'0 : deriv c 0 = c₁)
     (hc₀ : 0 < c₀) (hc₁ : 0 < c₁)
-    (hφ_diff : Differentiable ℝ φ) (hdφ₀ : deriv φ 0 < 0)
-    (hMφ : 0 ≤ M_φ) (hφ_bound : ∀ y : ℝ, |φ y| ≤ M_φ)
-    (hI : 0 ≤ I_φ) (hφ_int : Integrable (fun y : ℝ ↦ |deriv φ y| ^ (2 / lam)) volume)
-    (hI_le : (∫ y : ℝ, |deriv φ y| ^ (2 / lam)) ≤ I_φ) :
-    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ε₀ ≤ 1 ∧
-      ∀ {u : ℝ → ℝ → ℝ} {ε : ℝ},
-        0 < ε → ε ≤ ε₀ →
-        HasScaledInitData c φ ε u →
+    (hφ : ContDiff ℝ 2 φ) (hφ_supp : HasCompactSupport φ) (hdφ₀ : deriv φ 0 < 0) :
+    ∃ δ_c ε₀ T_b C₁ M_unif : ℝ,
+      0 < δ_c ∧ 0 < ε₀ ∧ ε₀ ≤ 1 ∧ 0 < T_b ∧ 0 < C₁ ∧ 0 < M_unif ∧
+      ∀ {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
+        let u := constructedWaveSol c lam φ ε δ_c
+        HasScaledInitData c φ ε u ∧
+        0 < lifespan c u ∧
+        lifespan c u ≤ ENNReal.ofReal T_b ∧
         (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c u →
           IsClassicalWaveSol c lam (Icc 0 T') u ∧
-          ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0) →
-        0 < lifespan c u →
-        (¬ ∃ M : ℝ, ∀ t ∈ Ico 0 (lifespan c u).toReal, ∀ x : ℝ, |dt u t x| + |dx u t x| ≤ M) →
+          ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0) ∧
+        (∀ t ∈ Ico 0 (lifespan c u).toReal, ∀ x : ℝ, M_unif ≤ |x| → u t x = 0) ∧
+        (∀ t : ℝ, 0 ≤ t → t < (lifespan c u).toReal → ∀ x : ℝ,
+          |riemannR c u t x| ≤ C₁ * ε ^ lam ∧
+          (1 / 2) * c₀ ≤ c (u t x) ∧ c (u t x) ≤ 2 * c₀) ∧
+        (∃ B_low : ℝ, 0 < B_low ∧
+          ∀ t ∈ Ico 0 (lifespan c u).toReal, ∀ x : ℝ, -B_low ≤ riemannS c u t x) ∧
         Filter.Tendsto
           (fun t : ℝ ↦ ⨆ x : ℝ, ENNReal.ofReal (|dt u t x| + |dx u t x|))
           (𝓝[<] (lifespan c u).toReal) (𝓝 ⊤) ∧
-        ∀ M : ℝ, ∃ δ : ℝ, 0 < δ ∧
+        (∀ M : ℝ, ∃ δ : ℝ, 0 < δ ∧
           ∀ t ∈ Ioo ((lifespan c u).toReal - δ) (lifespan c u).toReal,
-            ∃ x : ℝ, M < |dt u t x| + |dx u t x| := by
-  let T_b : ℝ := blowupTimeBound c₀ c₁ lam (deriv φ 0)
-  have hTb : 0 < T_b := blowupTimeBound_pos hc₀ hc₁ hlam0 hdφ₀
+            ∃ x : ℝ, M < |dt u t x| + |dx u t x|) ∧
+        (∀ {v : ℝ → ℝ → ℝ},
+          HasScaledInitData c φ ε v →
+          (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c v →
+            IsClassicalWaveSol c lam (Icc 0 T') v ∧
+            ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → v t x = 0) →
+          lifespan c v ≤ lifespan c u ∧
+          ∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c v →
+            ∀ t ∈ Icc 0 T', ∀ x : ℝ, v t x = u t x) := by
+  obtain ⟨δ_c, M_φ, I_φ, ε_setup, T_b, C₁, _, M_unif,
+    hδ, hMφ, hI, hε_setup, _, hTb, hC₁, _, hM_unif,
+    hφ_bound, hφ_int, hI_le, hTb_eq, hC₁_eq, h_setup⟩ :=
+    constructedWaveSol_blowup_setup hlam0 hlam1 hc hc0 hc'0 hc₀ hc₁ hφ hφ_supp hdφ₀
   obtain ⟨ε_boot, hε_boot, hε_boot1, hboot⟩ :=
-    bootstrap_bounds_on_Icc hlam0 hlam1 hc hc0 hc'0 hc₀ hc₁ hTb hMφ hI
-  obtain ⟨ε_life, hε_life, hε_life1, hlife_bound⟩ :=
-    lifespan_le_blowupTimeBound hlam0 hlam1 hc hc0 hc'0 hc₀ hc₁
-      hφ_diff hdφ₀ hMφ hφ_bound hI hφ_int hI_le
-  refine ⟨min ε_boot ε_life, lt_min hε_boot hε_life, (min_le_left _ _).trans hε_boot1,
-    fun {u ε} hε hε_le hinit hloc hlife_pos hunbdd ↦ ?_⟩
-  have hε_le_boot : ε ≤ ε_boot := hε_le.trans (min_le_left _ _)
-  have hε_le_life : ε ≤ ε_life := hε_le.trans (min_le_right _ _)
-  have hlife : lifespan c u ≤ ENNReal.ofReal T_b := hlife_bound hε hε_le_life hinit hloc
+    bootstrap_bounds_on_Icc hlam0 hlam1 (hc.of_le (by norm_num)) hc0 hc'0 hc₀ hc₁ hTb hMφ hI
+  let ε₀ : ℝ := min ε_setup ε_boot
+  have hε₀ : 0 < ε₀ := lt_min hε_setup hε_boot
+  have hε₀1 : ε₀ ≤ 1 := (min_le_right _ _).trans hε_boot1
+  refine ⟨δ_c, ε₀, T_b, C₁, M_unif, hδ, hε₀, hε₀1, hTb, hC₁, hM_unif, fun {ε} hε hε_le ↦ ?_⟩
+  have hε_le_setup : ε ≤ ε_setup := hε_le.trans (min_le_left _ _)
+  have hε_le_boot : ε ≤ ε_boot := hε_le.trans (min_le_right _ _)
+  obtain ⟨hinit, _, hlife_pos, hlife, hloc, h_unif_supp, hpt, _, hunbdd, _, huniq⟩ :=
+    h_setup hε hε_le_setup
+  dsimp only
+  set u := constructedWaveSol c lam φ ε δ_c
   obtain ⟨hlife_lt_top, hTstar_le_Tb⟩ := lifespan_lt_top_of_le hTb.le hlife
   set T_star : ℝ := (lifespan c u).toReal
   have hTstar_pos : 0 < T_star := ENNReal.toReal_pos hlife_pos.ne' hlife_lt_top.ne
   have hmem_life : ∀ t : ℝ, 0 ≤ t → t < T_star → ENNReal.ofReal t < lifespan c u := by
-    intro t ht ht_lt
+    intro t _ ht_lt
     rw [← ENNReal.ofReal_toReal hlife_lt_top.ne]
     exact (ENNReal.ofReal_lt_ofReal_iff hTstar_pos).mpr ht_lt
   have h_ex_T' : ∀ t : ℝ, 0 ≤ t → t < T_star →
       ∃ T' : ℝ, 0 < T' ∧ t ≤ T' ∧ T' ≤ T_b ∧ ENNReal.ofReal T' < lifespan c u := by
-    intro t ht ht_lt
+    intro t _ ht_lt
     let T' : ℝ := (t + T_star) / 2
     have hT' : 0 < T' := by dsimp [T']; linarith
     have hT'_lt : T' < T_star := by dsimp [T']; linarith
     exact ⟨T', hT', by dsimp [T']; linarith, hT'_lt.le.trans hTstar_le_Tb,
       hmem_life T' hT'.le hT'_lt⟩
+  have hφ_diff : Differentiable ℝ φ := hφ.differentiable (by norm_num)
   obtain ⟨B_low, hB_low_pos, hS_global_low⟩ := riemannS_global_lower_bound
     hlam0 hlam1 hc₀ hc₁ hTb hTstar_pos hI hε hε_le_boot
     hinit hφ_diff hφ_bound hφ_int hI_le h_ex_T' hloc hboot
@@ -1013,25 +993,72 @@ theorem lim_gradient_blowup_no_oscillation {c φ : ℝ → ℝ} {c₀ c₁ lam M
     hlam0 hlam1 hc₀ hc₁ hTb hTstar_pos hTstar_le_Tb hI hε hε_le_boot
     hinit hφ_diff hφ_bound hφ_int hI_le hlife_lt_top rfl hmem_life h_ex_T' hloc hboot
     hS_global_low hunbdd
-  refine ⟨?_, h_ed⟩
-  rw [ENNReal.tendsto_nhds_top_iff_nnreal]
-  intro B
-  obtain ⟨δ, hδ, hδ_spec⟩ := h_ed (B : ℝ)
-  filter_upwards [Ioo_mem_nhdsLT (by linarith : T_star - δ < T_star)] with t ht
-  obtain ⟨x, hx⟩ := hδ_spec t ht
-  have hlt_enn : (B : ℝ≥0∞) < ENNReal.ofReal (|dt u t x| + |dx u t x|) :=
-    ENNReal.coe_lt_ofReal.mpr hx
-  exact hlt_enn.trans_le (le_iSup (fun y : ℝ ↦ ENNReal.ofReal (|dt u t y| + |dx u t y|)) x)
+  have h_tend : Filter.Tendsto
+      (fun t : ℝ ↦ ⨆ x : ℝ, ENNReal.ofReal (|dt u t x| + |dx u t x|))
+      (𝓝[<] T_star) (𝓝 ⊤) := by
+    rw [ENNReal.tendsto_nhds_top_iff_nnreal]
+    intro B
+    obtain ⟨δ, hδ_pos, hδ_spec⟩ := h_ed (B : ℝ)
+    filter_upwards [Ioo_mem_nhdsLT (by linarith : T_star - δ < T_star)] with t ht
+    obtain ⟨x, hx⟩ := hδ_spec t ht
+    have hlt_enn : (B : ℝ≥0∞) < ENNReal.ofReal (|dt u t x| + |dx u t x|) :=
+      ENNReal.coe_lt_ofReal.mpr hx
+    exact hlt_enn.trans_le (le_iSup (fun y : ℝ ↦ ENNReal.ofReal (|dt u t y| + |dx u t y|)) x)
+  have hpt' : ∀ t : ℝ, 0 ≤ t → t < T_star → ∀ x : ℝ,
+      |riemannR c u t x| ≤ C₁ * ε ^ lam ∧
+      (1 / 2) * c₀ ≤ c (u t x) ∧ c (u t x) ≤ 2 * c₀ := by
+    intro t ht ht_lt x
+    obtain ⟨_, hR_b, hc_lo, hc_hi, _, _⟩ := hpt t ht (hmem_life t ht ht_lt) x
+    exact ⟨hR_b, hc_lo, hc_hi⟩
+  exact ⟨hinit, hlife_pos, hlife, hloc, h_unif_supp, hpt', ⟨B_low, hB_low_pos, hS_global_low⟩,
+    h_tend, h_ed, huniq⟩
 
-/-- **Remark 1.3 (, eq. (1.11), )**: along any blow-up
-sequence `(t_n, x_n) ∈ [0, T^*) × ℝ` with `S(t_n, x_n) → +∞` (in particular whenever
-`|u_t(t_n, x_n)| + |u_x(t_n, x_n)| → ∞`), we have `u_t(t_n, x_n) → +∞` and `u_x(t_n, x_n) → -∞`,
-with explicit bounds `u_t(t, x) ≥ (S(t, x) - C_1 ε^λ) / 2` and
-`u_x(t, x) ≤ (C_1 ε^λ - S(t, x)) / (4 c_0)` whenever `S(t, x) ≥ C_1 ε^λ`. -/
-theorem sign_blowup_dt_dx_near_blowup {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {c₀ C₁ eps lam t x : ℝ}
+/-- **Remark 1.3 (eq. (1.10))**: for `0 < λ ≤ 1`, `C^2` wave speed `c` with `c(0) = c_0 > 0`,
+`c'(0) = c_1 > 0`, and scaled initial data `(φ, ε)` (`φ ∈ C^2_c(ℝ)`, `φ'(0) < 0`) with small
+`0 < ε ≤ ε₀`, the blow-up solution `u` from Theorem 1.1 (`0 < T^* ≤ T_b`) satisfies
+unconditionally that `‖u_t(t)‖_{L^∞} + ‖u_x(t)‖_{L^∞}` does **not** oscillate near `T^*`:
+$$\lim_{t \to T^{*-}} \left(\|u_t(t)\|_{L^\infty} + \|u_x(t)\|_{L^\infty}\right) = \infty.$$ -/
+theorem lim_gradient_blowup_no_oscillation {c φ : ℝ → ℝ} {c₀ c₁ lam : ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
+    (hc : ContDiffAt ℝ 2 c 0) (hc0 : c 0 = c₀) (hc'0 : deriv c 0 = c₁)
+    (hc₀ : 0 < c₀) (hc₁ : 0 < c₁)
+    (hφ : ContDiff ℝ 2 φ) (hφ_supp : HasCompactSupport φ) (hdφ₀ : deriv φ 0 < 0) :
+    ∃ ε₀ T_b : ℝ, 0 < ε₀ ∧ ε₀ ≤ 1 ∧ 0 < T_b ∧
+      ∀ {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
+        ∃ u : ℝ → ℝ → ℝ,
+          HasScaledInitData c φ ε u ∧
+          0 < lifespan c u ∧
+          lifespan c u ≤ ENNReal.ofReal T_b ∧
+          (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c u →
+            IsClassicalWaveSol c lam (Icc 0 T') u ∧
+            ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0) ∧
+          Filter.Tendsto
+            (fun t : ℝ ↦ ⨆ x : ℝ, ENNReal.ofReal (|dt u t x| + |dx u t x|))
+            (𝓝[<] (lifespan c u).toReal) (𝓝 ⊤) ∧
+          (∀ M : ℝ, ∃ δ : ℝ, 0 < δ ∧
+            ∀ t ∈ Ioo ((lifespan c u).toReal - δ) (lifespan c u).toReal,
+              ∃ x : ℝ, M < |dt u t x| + |dx u t x|) ∧
+          (∀ {v : ℝ → ℝ → ℝ},
+            HasScaledInitData c φ ε v →
+            (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c v →
+              IsClassicalWaveSol c lam (Icc 0 T') v ∧
+              ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → v t x = 0) →
+            lifespan c v ≤ lifespan c u ∧
+            ∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c v →
+              ∀ t ∈ Icc 0 T', ∀ x : ℝ, v t x = u t x) := by
+  obtain ⟨δ_c, ε₀, T_b, _, _, _, hε₀, hε₀1, hTb, _, _, hcore⟩ :=
+    constructedWaveSol_no_oscillation_core hlam0 hlam1 hc hc0 hc'0 hc₀ hc₁ hφ hφ_supp hdφ₀
+  refine ⟨ε₀, T_b, hε₀, hε₀1, hTb, fun {ε} hε hε_le ↦ ?_⟩
+  obtain ⟨hinit, hlife_pos, hlife, hloc, _, _, _, h_tend, h_ed, huniq⟩ := hcore hε hε_le
+  exact ⟨constructedWaveSol c lam φ ε δ_c, hinit, hlife_pos, hlife, hloc, h_tend, h_ed, huniq⟩
+
+/-- Pointwise algebraic sign bounds for eq. (1.11): whenever `|R(t, x)| ≤ C_1 ε^λ`,
+`c_0 / 2 ≤ c(u(t, x)) ≤ 2 c_0`, and `S(t, x) ≥ C_1 ε^λ`, we have
+`u_t(t, x) ≥ (S(t, x) - C_1 ε^λ) / 2` and `u_x(t, x) ≤ (C_1 ε^λ - S(t, x)) / (4 c_0)`. -/
+lemma sign_blowup_dt_dx_pointwise_le {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ} {c₀ C₁ eps lam t x : ℝ}
     (hc₀ : 0 < c₀)
     (hR_bdd : |riemannR c u t x| ≤ C₁ * eps ^ lam)
-    (hc_lo : (1 / 2) * c₀ ≤ c (u t x)) (hc_hi : c (u t x) ≤ 2 * c₀)
+    (hc_lo : (1 / 2) * c₀ ≤ c (u t x)) (_hc_hi : c (u t x) ≤ 2 * c₀)
     (hS_large : C₁ * eps ^ lam ≤ riemannS c u t x) :
     (riemannS c u t x - C₁ * eps ^ lam) / 2 ≤ dt u t x ∧
     dx u t x ≤ (C₁ * eps ^ lam - riemannS c u t x) / (4 * c₀) := by
@@ -1052,6 +1079,201 @@ theorem sign_blowup_dt_dx_near_blowup {c : ℝ → ℝ} {u : ℝ → ℝ → ℝ
         (C₁ * eps ^ lam - riemannS c u t x) / (4 * c₀) :=
       div_le_div_of_nonneg_right hnum_nonpos (by positivity)
     exact hdiv1.trans hdiv2
+
+/-- **Remark 1.3 (eq. (1.11))**: for `0 < λ ≤ 1`, `C^2` wave speed `c` with `c(0) = c_0 > 0`,
+`c'(0) = c_1 > 0`, and scaled initial data `(φ, ε)` (`φ ∈ C^2_c(ℝ)`, `φ'(0) < 0`) with small
+`0 < ε ≤ ε₀`, for the blow-up solution `u` from Theorem 1.1 (`0 < T^* ≤ T_b`):
+1. Along any blow-up filter `F` supported eventually in `[0, T^*) × ℝ` on which
+   `|u_t| + |u_x| → ∞`, we have `S → +∞`, `u_t → +∞`, and `u_x → -∞`;
+2. There exists a blow-up point `(T^*, x^*)` (`x^* ∈ ℝ`) and a sequence `(t_n, x_n) ∈ [0, T^*) × ℝ`
+   converging to `(T^*, x^*)` along which `u_t(t_n, x_n) → +∞` and `u_x(t_n, x_n) → -∞`. -/
+theorem sign_blowup_dt_dx_near_blowup {c φ : ℝ → ℝ} {c₀ c₁ lam : ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
+    (hc : ContDiffAt ℝ 2 c 0) (hc0 : c 0 = c₀) (hc'0 : deriv c 0 = c₁)
+    (hc₀ : 0 < c₀) (hc₁ : 0 < c₁)
+    (hφ : ContDiff ℝ 2 φ) (hφ_supp : HasCompactSupport φ) (hdφ₀ : deriv φ 0 < 0) :
+    ∃ ε₀ T_b C₁ : ℝ, 0 < ε₀ ∧ ε₀ ≤ 1 ∧ 0 < T_b ∧ 0 < C₁ ∧
+      ∀ {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
+        ∃ u : ℝ → ℝ → ℝ,
+          HasScaledInitData c φ ε u ∧
+          0 < lifespan c u ∧
+          lifespan c u ≤ ENNReal.ofReal T_b ∧
+          (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c u →
+            IsClassicalWaveSol c lam (Icc 0 T') u ∧
+            ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0) ∧
+          (∀ t : ℝ, 0 ≤ t → t < (lifespan c u).toReal → ∀ x : ℝ,
+            |riemannR c u t x| ≤ C₁ * ε ^ lam ∧
+            (1 / 2) * c₀ ≤ c (u t x) ∧ c (u t x) ≤ 2 * c₀) ∧
+          (∀ (F : Filter (ℝ × ℝ)),
+            (∀ᶠ p in F, p.1 ∈ Ico 0 (lifespan c u).toReal) →
+            Tendsto (fun p : ℝ × ℝ ↦ |dt u p.1 p.2| + |dx u p.1 p.2|) F atTop →
+            Tendsto (fun p : ℝ × ℝ ↦ riemannS c u p.1 p.2) F atTop ∧
+            Tendsto (fun p : ℝ × ℝ ↦ dt u p.1 p.2) F atTop ∧
+            Tendsto (fun p : ℝ × ℝ ↦ dx u p.1 p.2) F atBot) ∧
+          (∃ (xStar : ℝ) (tSeq xSeq : ℕ → ℝ),
+            (∀ n : ℕ, tSeq n ∈ Ico 0 (lifespan c u).toReal) ∧
+            Tendsto (fun n ↦ (tSeq n, xSeq n)) atTop (𝓝 ((lifespan c u).toReal, xStar)) ∧
+            Tendsto (fun n ↦ dt u (tSeq n) (xSeq n)) atTop atTop ∧
+            Tendsto (fun n ↦ dx u (tSeq n) (xSeq n)) atTop atBot) ∧
+          (∀ {v : ℝ → ℝ → ℝ},
+            HasScaledInitData c φ ε v →
+            (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c v →
+              IsClassicalWaveSol c lam (Icc 0 T') v ∧
+              ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → v t x = 0) →
+            lifespan c v ≤ lifespan c u ∧
+            ∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c v →
+              ∀ t ∈ Icc 0 T', ∀ x : ℝ, v t x = u t x) := by
+  obtain ⟨δ_c, ε₀, T_b, C₁, M_unif, _, hε₀, hε₀1, hTb, hC₁, hM_unif, hcore⟩ :=
+    constructedWaveSol_no_oscillation_core hlam0 hlam1 hc hc0 hc'0 hc₀ hc₁ hφ hφ_supp hdφ₀
+  refine ⟨ε₀, T_b, C₁, hε₀, hε₀1, hTb, hC₁, fun {ε} hε hε_le ↦ ?_⟩
+  obtain ⟨hinit, hlife_pos, hlife, hloc, h_unif_supp, hpt, ⟨B_low, hB_low_pos, hS_global_low⟩,
+    _, h_ed, huniq⟩ := hcore hε hε_le
+  set u := constructedWaveSol c lam φ ε δ_c
+  obtain ⟨hlife_lt_top, _⟩ := lifespan_lt_top_of_le hTb.le hlife
+  set T_star : ℝ := (lifespan c u).toReal
+  have hTstar_pos : 0 < T_star := ENNReal.toReal_pos hlife_pos.ne' hlife_lt_top.ne
+  have hmem_life : ∀ t : ℝ, 0 ≤ t → t < T_star → ENNReal.ofReal t < lifespan c u := by
+    intro t _ ht_lt
+    rw [← ENNReal.ofReal_toReal hlife_lt_top.ne]
+    exact (ENNReal.ofReal_lt_ofReal_iff hTstar_pos).mpr ht_lt
+  have h_filter : ∀ (F : Filter (ℝ × ℝ)),
+      (∀ᶠ p in F, p.1 ∈ Ico 0 T_star) →
+      Tendsto (fun p : ℝ × ℝ ↦ |dt u p.1 p.2| + |dx u p.1 p.2|) F atTop →
+      Tendsto (fun p : ℝ × ℝ ↦ riemannS c u p.1 p.2) F atTop ∧
+      Tendsto (fun p : ℝ × ℝ ↦ dt u p.1 p.2) F atTop ∧
+      Tendsto (fun p : ℝ × ℝ ↦ dx u p.1 p.2) F atBot := by
+    intro F hF_dom hF_grad
+    let K_g : ℝ := 1 / 2 + 1 / c₀
+    have hKg : 0 < K_g := by positivity
+    have hS_top : Tendsto (fun p : ℝ × ℝ ↦ riemannS c u p.1 p.2) F atTop := by
+      rw [tendsto_atTop]
+      intro M
+      let M_grad : ℝ := K_g * (max M B_low + C₁ * ε ^ lam + 1)
+      have h_ev_grad : ∀ᶠ p in F, M_grad ≤ |dt u p.1 p.2| + |dx u p.1 p.2| :=
+        (tendsto_atTop.mp hF_grad) M_grad
+      filter_upwards [hF_dom, h_ev_grad] with p hp hgrad
+      obtain ⟨hR_b, hc_lo, _⟩ := hpt p.1 hp.1 hp.2 p.2
+      have hcpos : 0 < c (u p.1 p.2) := by linarith
+      have hS_low := hS_global_low p.1 hp p.2
+      have h_bound : |dt u p.1 p.2| + |dx u p.1 p.2| ≤
+          K_g * (|riemannR c u p.1 p.2| + |riemannS c u p.1 p.2|) := by
+        have h1 : |dt u p.1 p.2| ≤ (|riemannR c u p.1 p.2| + |riemannS c u p.1 p.2|) / 2 :=
+          abs_dt_le_riemann c u p.1 p.2
+        have h2 : |dx u p.1 p.2| ≤ (|riemannR c u p.1 p.2| + |riemannS c u p.1 p.2|) / c₀ :=
+          (abs_dx_le_riemann hcpos).trans
+            (div_le_div_of_nonneg_left (by positivity) hc₀ (by linarith))
+        calc |dt u p.1 p.2| + |dx u p.1 p.2|
+            ≤ (|riemannR c u p.1 p.2| + |riemannS c u p.1 p.2|) / 2 +
+                (|riemannR c u p.1 p.2| + |riemannS c u p.1 p.2|) / c₀ := add_le_add h1 h2
+          _ = K_g * (|riemannR c u p.1 p.2| + |riemannS c u p.1 p.2|) := by dsimp [K_g]; ring
+      have h_abs_S_gt : max M B_low + 1 ≤ |riemannS c u p.1 p.2| := by
+        have h1 : max M B_low + C₁ * ε ^ lam + 1 ≤
+            |riemannR c u p.1 p.2| + |riemannS c u p.1 p.2| := by
+          nlinarith [h_bound, hgrad]
+        linarith [hR_b]
+      have hS_nn : 0 ≤ riemannS c u p.1 p.2 := by
+        by_contra hneg
+        push Not at hneg
+        have : |riemannS c u p.1 p.2| = -riemannS c u p.1 p.2 := abs_of_neg hneg
+        linarith [le_max_right M B_low]
+      rw [abs_of_nonneg hS_nn] at h_abs_S_gt
+      linarith [le_max_left M B_low]
+    refine ⟨hS_top, ?_, ?_⟩
+    · rw [tendsto_atTop]
+      intro M
+      have h_ev_S : ∀ᶠ p in F, max (C₁ * ε ^ lam) (2 * M + C₁ * ε ^ lam) ≤ riemannS c u p.1 p.2 :=
+        (tendsto_atTop.mp hS_top) (max (C₁ * ε ^ lam) (2 * M + C₁ * ε ^ lam))
+      filter_upwards [hF_dom, h_ev_S] with p hp hS
+      obtain ⟨hR_b, hc_lo, hc_hi⟩ := hpt p.1 hp.1 hp.2 p.2
+      have h_pt_bd := (sign_blowup_dt_dx_pointwise_le hc₀ hR_b hc_lo hc_hi
+        ((le_max_left _ _).trans hS)).1
+      linarith [le_max_right (C₁ * ε ^ lam) (2 * M + C₁ * ε ^ lam)]
+    · rw [tendsto_atBot]
+      intro M
+      have h_ev_S :
+          ∀ᶠ p in F, max (C₁ * ε ^ lam) (C₁ * ε ^ lam - 4 * c₀ * M) ≤ riemannS c u p.1 p.2 :=
+        (tendsto_atTop.mp hS_top) (max (C₁ * ε ^ lam) (C₁ * ε ^ lam - 4 * c₀ * M))
+      filter_upwards [hF_dom, h_ev_S] with p hp hS
+      obtain ⟨hR_b, hc_lo, hc_hi⟩ := hpt p.1 hp.1 hp.2 p.2
+      have h_pt_bd := (sign_blowup_dt_dx_pointwise_le hc₀ hR_b hc_lo hc_hi
+        ((le_max_left _ _).trans hS)).2
+      have h2 : (C₁ * ε ^ lam - riemannS c u p.1 p.2) / (4 * c₀) ≤ M := by
+        rw [div_le_iff₀ (by positivity)]
+        linarith [le_max_right (C₁ * ε ^ lam) (C₁ * ε ^ lam - 4 * c₀ * M)]
+      exact h_pt_bd.trans h2
+  refine ⟨u, hinit, hlife_pos, hlife, hloc, hpt, h_filter, ?_, huniq⟩
+  -- Construct `(T^*, x^*)` and an approaching blow-up sequence `(t_n, x_n) → (T^*, x^*)`.
+  have h_raw_seq : ∀ n : ℕ, ∃ t x : ℝ,
+      t ∈ Ico 0 T_star ∧ T_star - 1 / ((n : ℝ) + 1) ≤ t ∧
+      x ∈ Icc (-(M_unif + 1)) (M_unif + 1) ∧ (n : ℝ) + 1 < |dt u t x| + |dx u t x| := by
+    intro n
+    obtain ⟨δ, hδ_pos, hδ_spec⟩ := h_ed ((n : ℝ) + 1)
+    let η : ℝ := min (T_star / 2) (min (δ / 2) (1 / ((n : ℝ) + 1)))
+    have hη_pos : 0 < η := lt_min (half_pos hTstar_pos) (lt_min (half_pos hδ_pos) (by positivity))
+    let t : ℝ := T_star - η
+    have ht_lo : 0 ≤ t := by
+      have : η ≤ T_star / 2 := min_le_left _ _
+      dsimp [t]; linarith
+    have ht_lt : t < T_star := by dsimp [t]; linarith
+    have ht_Ioo : t ∈ Ioo (T_star - δ) T_star := by
+      have : η ≤ δ / 2 := (min_le_right _ _).trans (min_le_left _ _)
+      exact ⟨by dsimp [t]; linarith, ht_lt⟩
+    obtain ⟨x, hx⟩ := hδ_spec t ht_Ioo
+    have hx_mem : x ∈ Icc (-(M_unif + 1)) (M_unif + 1) := by
+      by_contra hnot
+      have hx_gt : M_unif + 1 < |x| := by
+        rw [mem_Icc, not_and_or, not_le, not_le] at hnot
+        rcases hnot with h1 | h2
+        · exact lt_of_lt_of_le (by linarith) (neg_le_abs x)
+        · exact lt_of_lt_of_le h2 (le_abs_self x)
+      let T' : ℝ := (t + T_star) / 2
+      have hT' : 0 < T' := by dsimp [T']; linarith
+      have hT'_lt : T' < T_star := by dsimp [T']; linarith
+      obtain ⟨hsol, _, _⟩ := hloc T' hT' (hmem_life T' hT'.le hT'_lt)
+      have hM : ∀ s ∈ Icc 0 T', ∀ y : ℝ, M_unif + 1 ≤ |y| → u s y = 0 := fun s hs y hy ↦
+        h_unif_supp s ⟨hs.1, hs.2.trans_lt hT'_lt⟩ y (by linarith)
+      have ht_Icc : t ∈ Icc 0 T' := ⟨ht_lo, by dsimp [T']; linarith⟩
+      have hdt0 : dt u t x = 0 := dt_eq_zero_of_abs_ge hM hT' ht_Icc hx_gt.le
+        (hasDerivAt_dt_of_contDiffAt
+          ((hsol.contDiffAt_u t ht_Icc x).of_le (by norm_num))).differentiableAt
+      have hdx0 : dx u t x = 0 := dx_eq_zero_of_abs_gt hM ht_Icc hx_gt
+      rw [hdt0, hdx0, abs_zero, add_zero] at hx
+      linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+    have ht_ge : T_star - 1 / ((n : ℝ) + 1) ≤ t := by
+      have : η ≤ 1 / ((n : ℝ) + 1) := (min_le_right _ _).trans (min_le_right _ _)
+      dsimp [t]; linarith
+    exact ⟨t, x, ⟨ht_lo, ht_lt⟩, ht_ge, hx_mem, hx⟩
+  choose s y hs_mem hs_ge hy_mem hgrad_seq using h_raw_seq
+  obtain ⟨xStar, _, φ_sub, hφ_mono, hx_tend⟩ :=
+    (isCompact_Icc (a := -(M_unif + 1)) (b := M_unif + 1)).isSeqCompact.subseq_of_frequently_in
+      (Filter.Frequently.of_forall hy_mem)
+  let tSeq : ℕ → ℝ := s ∘ φ_sub
+  let xSeq : ℕ → ℝ := y ∘ φ_sub
+  have ht_tend : Tendsto tSeq atTop (𝓝 T_star) := by
+    have h1 : Tendsto (fun n : ℕ ↦ T_star - 1 / ((φ_sub n : ℝ) + 1)) atTop (𝓝 (T_star - 0)) := by
+      refine tendsto_const_nhds.sub ?_
+      have hlim_zero : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+        tendsto_one_div_add_atTop_nhds_zero_nat
+      exact hlim_zero.comp hφ_mono.tendsto_atTop
+    rw [sub_zero] at h1
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le h1 tendsto_const_nhds
+      (fun n ↦ hs_ge (φ_sub n)) (fun n ↦ (hs_mem (φ_sub n)).2.le)
+  have htx_tend : Tendsto (fun n ↦ (tSeq n, xSeq n)) atTop (𝓝 (T_star, xStar)) :=
+    ht_tend.prodMk_nhds hx_tend
+  have h_grad_tend :
+      Tendsto (fun n ↦ |dt u (tSeq n) (xSeq n)| + |dx u (tSeq n) (xSeq n)|) atTop atTop := by
+    refine tendsto_atTop.mpr fun M ↦ ?_
+    obtain ⟨N, hN⟩ := exists_nat_gt M
+    refine Filter.eventually_atTop.mpr ⟨N, fun n hn ↦ ?_⟩
+    have hn_le : (N : ℝ) ≤ (φ_sub n : ℝ) := Nat.cast_le.mpr (hn.trans (hφ_mono.id_le n))
+    have hlt := hgrad_seq (φ_sub n)
+    change M ≤ |dt u (s (φ_sub n)) (y (φ_sub n))| + |dx u (s (φ_sub n)) (y (φ_sub n))|
+    linarith
+  have h_map := h_filter (Filter.map (fun n ↦ (tSeq n, xSeq n)) atTop)
+    (Filter.eventually_map.mpr (Filter.Eventually.of_forall fun n ↦ hs_mem (φ_sub n)))
+    (tendsto_map'_iff.mpr h_grad_tend)
+  exact ⟨xStar, tSeq, xSeq, fun n ↦ hs_mem (φ_sub n), htx_tend,
+    tendsto_map'_iff.mp h_map.2.1, tendsto_map'_iff.mp h_map.2.2⟩
 
 end NonOscillationAndSignBlowup
 

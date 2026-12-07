@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module completes Section 4 (second half of Subsection 4.3 ,
 Theorem , and Subsection 4.4 Corollary ) of
-`arXiv:2202.00223v1` (`arXiv:2202.00223`) under standard Lean axioms:
+`arXiv:2202.00223v2` (`arXiv:2202.00223`) under standard Lean axioms:
 
 * Unconditional $\mathtt{A}$-fixed and $\mathtt{B}$-fixed coordinate persistence along every
   trajectory starting in $\mathcal{I}_{\zeta,\delta}$;

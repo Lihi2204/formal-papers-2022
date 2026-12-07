@@ -19,10 +19,10 @@ import Mathlib.Data.Finset.Max
 /-!
 # Bounded-Eccentricity Star Covers/Partitions and BFS Layer Decomposition (`arXiv:2205.14466`)
 
-Formalization of Proposition 2.4 (`\label{prop-indstar}`) on induced star cover and partition
+Formalization of Proposition 2.4 on induced star cover and partition
 numbers of bounded-eccentricity and bounded-diameter $\{K_n, S^*_n\}$-free graphs, together with
-the Section 3 BFS layer setup, Claim 3.1 (`\label{cl2.1}`), the greedy geodesic path decomposition
-`LayerDecomp` (Claims 3.3–3.5: `\label{cl2.3-}`, `\label{cl2.3--}`, `\label{cl2.3}`), and the
+the Section 3 BFS layer setup, Claim 3.1, the greedy geodesic path decomposition
+`LayerDecomp` (Claims 3.3–3.5), and the
 induced containment $K_{1, n} \le_{\mathrm{ind}} F^{(3)}_n$ for Chiba–Furuya
 (`arXiv:2205.14466v2`).
 
@@ -37,7 +37,7 @@ and `SimpleGraph.isChiBoundedFor_subdividedStar`), as well as `c2Bound`,
 
 ## Main declarations
 
-* **Bounded-eccentricity and bounded-diameter star bounds (`\label{prop-indstar}`)**:
+* **Bounded-eccentricity and bounded-diameter star bounds (Proposition 2.4)**:
   `c1Bound`, `c2Bound`, `c1Bound_mono`, `c2Bound_mono`, `one_le_cChi`,
   `prop_indstar_one_of_exists_ecc_le`, `prop_indstar_two_of_exists_ecc_le`, `prop_indstar_one`,
   `prop_indstar_two`.
@@ -46,9 +46,9 @@ and `SimpleGraph.isChiBoundedFor_subdividedStar`), as well as `c2Bound`,
   `not_adj_of_mem_bfsLayer`, `dist_le_bfsEcc`, `exists_mem_bfsLayer_bfsEcc`,
   `Walk.IsGeodesic.getVert_mem_bfsLayer`, `Walk.IsGeodesic.eq_getVert_of_mem_support_mem_bfsLayer`,
   `Walk.IsGeodesic.adj_getVert_iff`, `Walk.isGeodesic_of_bfsLayer_length_eq`.
-* **Short-detour adjacency and non-adjacency (`\label{cl2.1}`)**:
+* **Short-detour adjacency and non-adjacency (Claim 3.1)**:
   `cl2_1_adj`, `cl2_1_adj_getVert`, `cl2_1_nonadj`.
-* **Greedy path layer decomposition (`\label{cl2.3-}`, `\label{cl2.3--}`, `\label{cl2.3}`)**:
+* **Greedy path layer decomposition (Claims 3.3–3.5)**:
   `LayerDecomp`, `LayerDecomp.Iset`, `LayerDecomp.Jset`, `LayerDecomp.mset`, `exists_layerDecomp`,
   `LayerDecomp.cl2_3_minus`, `LayerDecomp.cl2_3_partition`, `LayerDecomp.cl2_3_disjoint`,
   `LayerDecomp.h₀_le_two`, `LayerDecomp.card_Iset_le`, `LayerDecomp.sum_card_Iset_le`,
@@ -58,12 +58,12 @@ and `SimpleGraph.isChiBoundedFor_subdividedStar`), as well as `c2Bound`,
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2205.14466v2`):
-* `\label{prop-indstar}` (L1490–1526): `c1Bound`, `c2Bound`, `one_le_cChi`,
+* Proposition 2.4 (L1490–1526): `c1Bound`, `c2Bound`, `one_le_cChi`,
   `prop_indstar_one_of_exists_ecc_le`, `prop_indstar_two_of_exists_ecc_le`, `prop_indstar_one`,
   `prop_indstar_two`.
-* `\label{sec3}` BFS setup and `\label{cl2.1}` (L1565–1639): `bfsLayer`, `bfsEcc`, geodesic layer
+* Section 3 BFS setup and Claim 3.1 (L1565–1639): `bfsLayer`, `bfsEcc`, geodesic layer
   lemmas, `cl2_1_adj`, `cl2_1_nonadj`.
-* `\label{sec3}` greedy operation, `\label{cl2.3-}`, `\label{cl2.3--}`, and `\label{cl2.3}`
+* Section 3 greedy operation and Claims 3.3–3.5
   (L1700–1760, L3174–3328): `LayerDecomp`, `LayerDecomp.Iset`, `LayerDecomp.Jset`,
   `LayerDecomp.mset`, `exists_layerDecomp`, `LayerDecomp.cl2_3_minus`,
   `LayerDecomp.cl2_3_partition`, `LayerDecomp.cl2_3_disjoint`, `LayerDecomp.h₀_le_two`,
@@ -73,10 +73,10 @@ Corresponds to `main.tex` (`arXiv:2205.14466v2`):
 
 * `prop_indstar_{one,two}_of_exists_ecc_le` provide the bounded-eccentricity variants of
   Proposition 2.4 from which both the diameter-hypothesis statements (`prop_indstar_{one,two}`)
-  and Claim 3.2 (`\label{cl2-rev-1}` in `InducedSP.lean`) follow cleanly.
+  and Claim 3.2 (in `InducedSP.lean`) follow cleanly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 
@@ -89,6 +89,7 @@ section PropIndstar
 /-- Uniform bound $c_1(n, l_0) = (R(n, n) \sum_{2 \le h \le l_0} \alpha_{n,h} + 1) c_\chi(n)$ on
 the induced star cover number of connected $\{K_n, S^*_n, F^{(1)}_n\}$-free graphs of
 eccentricity or diameter at most `l₀`. -/
+@[expose]
 noncomputable def c1Bound (n l₀ : ℕ) : ℕ :=
   (cliqueRamsey n n * (∑ h ∈ Finset.Icc 2 l₀, alphaFuruya n h) + 1) * cChi n
 
@@ -102,6 +103,7 @@ lemma c1Bound_mono {n l₁ l₂ : ℕ} (h : l₁ ≤ l₂) : c1Bound n l₁ ≤ 
 /-- Uniform bound $c_2(n, l_0) = (R(n, n) \sum_{2 \le h \le l_0} \alpha_{n,h} + 1) \xi_{n, n - 2}$
 on the induced star partition number of connected $\{K_n, S^*_n, \tilde{S}_n\}$-free graphs of
 eccentricity or diameter at most `l₀`. -/
+@[expose]
 noncomputable def c2Bound (n l₀ : ℕ) : ℕ :=
   (cliqueRamsey n n * (∑ h ∈ Finset.Icc 2 l₀, alphaFuruya n h) + 1) * xiStar n (n - 2)
 
@@ -257,6 +259,7 @@ end PropIndstar
 section BFSLayers
 
 /-- The `i`-th BFS layer `X_i = {x | G.dist x₀ x = i}` of `G` rooted at `x₀`. -/
+@[expose]
 def bfsLayer {V : Type*} (G : SimpleGraph V) (x₀ : V) (i : ℕ) : Set V :=
   {x : V | G.dist x₀ x = i}
 
@@ -293,6 +296,7 @@ lemma not_adj_of_mem_bfsLayer {V : Type*} {G : SimpleGraph V} {x₀ x y : V} {i 
   rcases mem_bfsLayer_of_adj hx hadj with h | h | h <;> · simp only [mem_bfsLayer] at h hy; omega
 
 /-- The eccentricity `ecc_G(x₀)` of `x₀` in a finite graph `G` as a natural number. -/
+@[expose]
 noncomputable def bfsEcc {V : Type*} [Finite V] (G : SimpleGraph V) (x₀ : V) : ℕ :=
   let _ : Fintype V := Fintype.ofFinite V; Finset.univ.sup (G.dist x₀)
 
@@ -657,6 +661,7 @@ variable {V : Type*} [Finite V] {G : SimpleGraph V} {x₀ : V} {n : ℕ}
   (d : LayerDecomp G x₀ n)
 
 /-- Layer index interval `I_h` (`1 ≤ h ≤ d.h₀ + 1`) around endpoint `k h`. -/
+@[expose]
 def Iset (h : ℕ) : Finset ℕ :=
   if 1 ≤ h ∧ h < d.h₀ then Finset.Icc (d.k h - n) (d.k h)
   else if h = d.h₀ then Finset.Icc (max (2 * n + 1) (d.k d.h₀ - n)) (d.k d.h₀)
@@ -664,10 +669,12 @@ def Iset (h : ℕ) : Finset ℕ :=
   else ∅
 
 /-- Gap layer index interval `J_h = [k (h + 1) + 1, k h - n - 1]` (`1 ≤ h ≤ d.h₀`). -/
+@[expose]
 def Jset (h : ℕ) : Finset ℕ :=
   if 1 ≤ h ∧ h ≤ d.h₀ then Finset.Icc (d.k (h + 1) + 1) (d.k h - n - 1) else ∅
 
 /-- Minimum layer index `m_h = min I_h` for `1 ≤ h ≤ d.h₀`. -/
+@[expose]
 def mset (h : ℕ) : ℕ :=
   if h = d.h₀ then max (2 * n + 1) (d.k d.h₀ - n) else d.k h - n
 
@@ -774,7 +781,7 @@ lemma disjoint_Iset_Jset_self {h : ℕ} (hh1 : 1 ≤ h) (hh : h ≤ d.h₀) :
   refine Finset.disjoint_left.mpr fun i hi1 hi2 ↦ ?_
   simp only [Finset.mem_Icc] at hi1 hi2; omega
 
-/-- Claim 3.3 (`\label{cl2.3-}`): every vertex in a gap layer `i ∈ J_h` (`1 ≤ h ≤ h₀`) has a
+/-- Claim 3.3: every vertex in a gap layer `i ∈ J_h` (`1 ≤ h ≤ h₀`) has a
 neighbor on at least one of the paths `Q_1, ..., Q_h`. -/
 theorem cl2_3_minus {h i : ℕ} (hh1 : 1 ≤ h) (hh : h ≤ d.h₀) (hi : i ∈ d.Jset h)
     {y : V} (hy : y ∈ bfsLayer G x₀ i) :
@@ -812,7 +819,7 @@ private lemma Iset_disjoint_of_lt {a b : ℕ} (ha1 : 1 ≤ a) (hab : a < b) (hb 
   · rw [show b = d.h₀ + 1 by omega, d.Iset_h₀_succ]
     exact (d.block_disjoint_last ha1 (by omega)).mono_left (d.Iset_sub_block ha1 (by omega))
 
-/-- Claim 3.4 (`\label{cl2.3--}`): `{0, ..., bfsEcc G x₀}` is the disjoint union of
+/-- Claim 3.4: `{0, ..., bfsEcc G x₀}` is the disjoint union of
 `I_h` (`1 ≤ h ≤ h₀ + 1`) and `J_h` (`1 ≤ h ≤ h₀`). -/
 theorem cl2_3_partition :
     (Finset.Icc 0 (bfsEcc G x₀) =
@@ -875,17 +882,17 @@ theorem cl2_3_partition :
       · exact (d.block_disjoint_of_lt hl.1 hgt (by omega)).symm.mono
           (d.Iset_sub_block hh.1 (by omega)) (d.Jset_sub_block hl.1 hl.2)
 
-/-- Claim 3.5(1) (`\label{cl2.3}` (1)): for `1 ≤ h < h' ≤ d.h₀`, `Q h` and `Q h'` intersect
+/-- Claim 3.5(1): for `1 ≤ h < h' ≤ d.h₀`, `Q h` and `Q h'` intersect
 only at `x₀` and have no cross-edges off `x₀`. -/
 theorem cl2_3_disjoint {h h' : ℕ} (hh : 1 ≤ h) (hh' : h < h') (hh₀ : h' ≤ d.h₀) :
     {z : V | z ∈ (d.Q h).support} ∩ {z : V | z ∈ (d.Q h').support} = {x₀} ∧
     (∀ u ∈ (d.Q h).support, u ≠ x₀ → ∀ v ∈ (d.Q h').support, v ≠ x₀ → ¬ G.Adj u v) :=
   ⟨d.support_inter hh hh' hh₀, d.no_cross_edges hh hh' hh₀⟩
 
-/-- Claim 3.5(2) (`\label{cl2.3}` (2)): `d.h₀ ≤ 2`. -/
+/-- Claim 3.5(2): `d.h₀ ≤ 2`. -/
 theorem h₀_le_two : d.h₀ ≤ 2 := d.h₀_le
 
-/-- Claim 3.5(3) (`\label{cl2.3}` (3)): for `1 ≤ h ≤ d.h₀`, `(d.Iset h).card ≤ n + 1`. -/
+/-- Claim 3.5(3): for `1 ≤ h ≤ d.h₀`, `(d.Iset h).card ≤ n + 1`. -/
 theorem card_Iset_le {h : ℕ} (hh1 : 1 ≤ h) (hh : h ≤ d.h₀) : (d.Iset h).card ≤ n + 1 := by
   rw [d.Iset_eq_Icc_mset hh1 hh, Nat.card_Icc]
   have := d.k_sub_le_mset h; have := d.mset_le_k h; have := d.le_k hh1 hh; omega
@@ -899,7 +906,7 @@ theorem sum_card_Iset_le_h₀ : ∑ h ∈ Finset.Icc 1 d.h₀, (d.Iset h).card �
     _ = d.h₀ * (n + 1) := by simp [Nat.card_Icc]
     _ ≤ 2 * (n + 1) := Nat.mul_le_mul_right _ d.h₀_le
 
-/-- Claim 3.5(4) (`\label{cl2.3}` (4)): `∑ h ∈ Finset.Icc 1 (d.h₀ + 1), |I_h| ≤ 4 * n + 3`. -/
+/-- Claim 3.5(4): `∑ h ∈ Finset.Icc 1 (d.h₀ + 1), |I_h| ≤ 4 * n + 3`. -/
 theorem sum_card_Iset_le :
     ∑ h ∈ Finset.Icc 1 (d.h₀ + 1), (d.Iset h).card ≤ 4 * n + 3 := by
   have hIcc : Finset.Icc 1 (d.h₀ + 1) = insert (d.h₀ + 1) (Finset.Icc 1 d.h₀) := by

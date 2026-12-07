@@ -31,24 +31,24 @@ This module formalizes the foundations of Section 4 of Zhao and Hou
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».LeftSymmTwoCochain`, `Papers.«arxiv-2210.00466».LieTwoCochain`,
-  `Papers.«arxiv-2210.00466».leftSymmCoboundaryOne`,
-  `Papers.«arxiv-2210.00466».LeftSymmTwoCochain.toLieTwoCochain`
-- `Papers.«arxiv-2210.00466».leftSymmAssocCross`, `Papers.«arxiv-2210.00466».IsLeftSymmTwoCocycle`,
-  `Papers.«arxiv-2210.00466».leftSymmCoboundaryOne_isCocycle`,
-  `Papers.«arxiv-2210.00466».LeftSymmTwoCocycle`,
-  `Papers.«arxiv-2210.00466».LeftSymmTwoCoboundarySubmodule`,
-  `Papers.«arxiv-2210.00466».LeftSymmSecondCohomology`
-- `Papers.«arxiv-2210.00466».DeformSpace`, `Papers.«arxiv-2210.00466».DeformSpace.constDeform`,
-  `Papers.«arxiv-2210.00466».DeformSpace.coeffDeform`,
-  `Papers.«arxiv-2210.00466».DeformSpace.deformPartialEnd`
-- `Papers.«arxiv-2210.00466».liftPolyMod`, `Papers.«arxiv-2210.00466».extendPolyLinear`,
-  `Papers.«arxiv-2210.00466».liftBilin`, `Papers.«arxiv-2210.00466».mkDeformPolyLinear`
-- `Papers.«arxiv-2210.00466».linearDeformBilin`, `Papers.«arxiv-2210.00466».IsLinearDeformation`,
-  `Papers.«arxiv-2210.00466».deformedLeftSymmAlg`
+- `Papers.arxiv_2210_00466.LeftSymmTwoCochain`, `Papers.arxiv_2210_00466.LieTwoCochain`,
+  `Papers.arxiv_2210_00466.leftSymmCoboundaryOne`,
+  `Papers.arxiv_2210_00466.LeftSymmTwoCochain.toLieTwoCochain`
+- `Papers.arxiv_2210_00466.leftSymmAssocCross`, `Papers.arxiv_2210_00466.IsLeftSymmTwoCocycle`,
+  `Papers.arxiv_2210_00466.leftSymmCoboundaryOne_isCocycle`,
+  `Papers.arxiv_2210_00466.LeftSymmTwoCocycle`,
+  `Papers.arxiv_2210_00466.LeftSymmTwoCoboundarySubmodule`,
+  `Papers.arxiv_2210_00466.LeftSymmSecondCohomology`
+- `Papers.arxiv_2210_00466.DeformSpace`, `Papers.arxiv_2210_00466.DeformSpace.constDeform`,
+  `Papers.arxiv_2210_00466.DeformSpace.coeffDeform`,
+  `Papers.arxiv_2210_00466.DeformSpace.deformPartialEnd`
+- `Papers.arxiv_2210_00466.liftPolyMod`, `Papers.arxiv_2210_00466.extendPolyLinear`,
+  `Papers.arxiv_2210_00466.liftBilin`, `Papers.arxiv_2210_00466.mkDeformPolyLinear`
+- `Papers.arxiv_2210_00466.linearDeformBilin`, `Papers.arxiv_2210_00466.IsLinearDeformation`,
+  `Papers.arxiv_2210_00466.deformedLeftSymmAlg`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -240,8 +240,8 @@ instance instModuleK : Module K (LeftSymmTwoCochain K A M) :=
     (r • ω) a b = r • ω a b := rfl
 
 /-- Construct a `LeftSymmetricConformalAlgebra` on `A` from a `LeftSymmTwoCochain K A A`
-satisfying left-symmetry of the conformal associator (`\eqref{defi3.1-2}`). -/
-@[instance_reducible]
+satisfying left-symmetry of the conformal associator (Eq. (8), `main.tex:463`). -/
+@[expose, instance_reducible]
 def toLeftSymmetricConformalAlgebra (ω : LeftSymmTwoCochain K A A)
     (hassoc : ∀ a b c : A,
       evalMapAt K A (Fin 2) (MvPolynomial.X 0 + MvPolynomial.X 1) (ω.toBilin.flip c)
@@ -402,6 +402,7 @@ variable {K A : Type*} [CommRing K] [AddCommGroup A] [Module K A]
 /-- The $1$-coboundary $\delta N \in C^2(A, A)$ of a $K[\partial]$-linear endomorphism
 $N : A \to_{K[\partial]} A$, given by $(\delta N)_\lambda(a, b) = N(a)_\lambda b + a_\lambda N(b) -
 N(a_\lambda b)$. -/
+@[expose]
 def leftSymmCoboundaryOne (N : A →ₗ[K[X]] A) : LeftSymmTwoCochain K A A where
   toBilin :=
     { toFun := fun a ↦
@@ -438,6 +439,7 @@ theorem leftSymmCoboundaryOne_apply (N : A →ₗ[K[X]] A) (a b : A) :
 /-- Skew-symmetrization $\tilde{\omega}_\lambda(a, b) = \omega_\lambda(a, b) -
 \omega_{-\partial - \lambda}(b, a)$ of $\omega \in C^2(A, A)$, viewed as a Lie conformal
 $2$-cochain in $C^2_{\mathrm{Lie}}(g(A), g(A))$ (Proposition 4.9). -/
+@[expose]
 def LeftSymmTwoCochain.toLieTwoCochain (ω : LeftSymmTwoCochain K A A) :
     LieTwoCochain K (SubAdjacentLie A) (SubAdjacentLie A) where
   toBilin :=
@@ -473,6 +475,7 @@ def LeftSymmTwoCochain.toLieTwoCochain (ω : LeftSymmTwoCochain K A A) :
 
 /-- Cross-associator expression for two $K$-bilinear $\lambda$-products `B₁` and `B₂`:
 `B₁_{λ+μ}(B₂_λ(a,b), c) - B₁_λ(a, B₂_μ(b,c)) - B₁_{λ+μ}(B₂_μ(b,a), c) + B₁_μ(b, B₂_λ(a,c))`. -/
+@[expose]
 def leftSymmAssocCross {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [Module R[X] M] [IsScalarTower R R[X] M]
     (B₁ B₂ : M →ₗ[R] M →ₗ[R] PolynomialModule R M) (a b c : M) :
@@ -586,7 +589,8 @@ theorem lTensor_leftSymmAssocCross {M : Type*}
   simp only [map_sub, lTensor_evalMapAt]
 
 /-- Condition for $\omega \in C^2(A, A)$ to be a $2$-cocycle of the left-symmetric conformal
-algebra $A$ with coefficients in the adjoint module (`\eqref{defi3.1-1}`). -/
+algebra $A$ with coefficients in the adjoint module (Eq. (7), `main.tex:463`). -/
+@[expose]
 def IsLeftSymmTwoCocycle (ω : LeftSymmTwoCochain K A A) : Prop :=
   ∀ a b c : A,
     leftSymmAssocCross (LeftSymmetricConformalAlgebra.lprod (K := K)) ω.toBilin a b c +
@@ -671,6 +675,7 @@ end CoboundaryAndCocycle
 section CohomologySubmodules
 
 /-- The $K$-submodule $Z^2(A, A) \subseteq C^2(A, A)$ of left-symmetric conformal $2$-cocycles. -/
+@[expose]
 def LeftSymmTwoCocycle (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
     [Module K[X] A] [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A] :
     Submodule K (LeftSymmTwoCochain K A A) where
@@ -698,6 +703,7 @@ def LeftSymmTwoCocycle (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
       h a b c, smul_zero]
 
 /-- The $K$-submodule $B^2(A, A) \subseteq Z^2(A, A)$ of $2$-coboundaries $\delta N$. -/
+@[expose]
 def LeftSymmTwoCoboundarySubmodule (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A]
     [Module K[X] A] [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A] :
     Submodule K (LeftSymmTwoCocycle K A) where
@@ -789,6 +795,7 @@ instance instIsScalarTowerK : IsScalarTower K K[X] (DeformSpace K A) :=
 end Basic
 
 /-- Constant embedding $a \mapsto a \cdot t^0$ from $A$ into $A[t]$. -/
+@[expose]
 def constDeform (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A] :
     A →ₗ[K] DeformSpace K A where
   toFun a := ⟨PolynomialModule.single K 0 a⟩
@@ -801,6 +808,7 @@ theorem constDeform_toPoly {K A : Type*} [CommRing K] [AddCommGroup A] [Module K
     (constDeform K A a).toPoly = PolynomialModule.single K 0 a := rfl
 
 /-- Extract the coefficient of $t^k$ from an element of $A[t]$. -/
+@[expose]
 def coeffDeform (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A] (k : ℕ) :
     DeformSpace K A →ₗ[K] A where
   toFun x := x.toPoly.coeff k
@@ -927,6 +935,7 @@ theorem liftPolyMod_X_smul (P : PolynomialModule K A) :
 
 /-- Upgrade any $K$-linear map $g : A \to_K M$ into a $K[t]$-linear map
 $A[t] \to_{K[t]} M$ for any $K[t]$-module $M$. -/
+@[expose]
 def extendPolyLinear {M : Type*} [AddCommGroup M] [Module K M] [Module K[X] M]
     [IsScalarTower K K[X] M] (g : A →ₗ[K] M) : DeformSpace K A →ₗ[K[X]] M where
   toFun x := evalPolyEnd (polyXEnd K M) g x.toPoly
@@ -1036,6 +1045,7 @@ variable {K A : Type*} [CommRing K] [AddCommGroup A] [Module K A]
 
 /-- Upgrade a $K[t]$-linear map $f : A[t] \to_{K[t]} B[t]$ that commutes with $\partial$ on
 constant elements to a $K[t][\partial]$-linear map. -/
+@[expose]
 def mkDeformPolyLinear {B : Type*} [AddCommGroup B] [Module K B]
     [Module K[X] B] [IsScalarTower K K[X] B]
     (f : DeformSpace K A →ₗ[K[X]] DeformSpace K B)
@@ -1161,6 +1171,7 @@ variable [LeftSymmetricConformalAlgebra K A]
 
 /-- The deformed $\lambda$-product $a \cdot^\omega_\lambda b = a_\lambda b + t \omega_\lambda(a, b)$
 on $A[t]$ over $K[t]$ (Definition 4.1). -/
+@[expose]
 def linearDeformBilin (ω : LeftSymmTwoCochain K A A) :
     DeformSpace K A →ₗ[K[X]] DeformSpace K A →ₗ[K[X]]
       PolynomialModule K[X] (DeformSpace K A) :=
@@ -1194,13 +1205,14 @@ theorem linearDeformBilin_partial_right (ω : LeftSymmTwoCochain K A A) (x y : D
 /-- Definition 4.1: $\omega \in C^2(A, A)$ generates a linear deformation of $A$ if
 $a \cdot^\omega_\lambda b = a_\lambda b + t \omega_\lambda(a, b)$ defines a left-symmetric
 conformal algebra structure on $A[t]$ over $K[t]$. -/
+@[expose]
 def IsLinearDeformation (ω : LeftSymmTwoCochain K A A) : Prop :=
   ∀ x y z : DeformSpace K A,
     leftSymmAssocCross (linearDeformBilin ω) (linearDeformBilin ω) x y z = 0
 
 /-- The deformed left-symmetric conformal algebra $(A[t], \cdot^\omega)$ over $K[t]$ when
 $\omega$ generates a linear deformation of $A$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def deformedLeftSymmAlg (ω : LeftSymmTwoCochain K A A) (hω : IsLinearDeformation ω) :
     LeftSymmetricConformalAlgebra K[X] (DeformSpace K A) where
   lprod := (linearDeformBilin ω).restrictScalars K[X]

@@ -1,5 +1,7 @@
 # An Adaptive Gradient Method with Energy and Momentum (`arXiv:2203.12191`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the theoretical results in *An Adaptive Gradient
 Method with Energy and Momentum* by Hailiang Liu and Xuping Tian (`arXiv:2203.12191`, published in
 *Annals of Applied Mathematics* 38 (2022), 1–40). All declarations live in

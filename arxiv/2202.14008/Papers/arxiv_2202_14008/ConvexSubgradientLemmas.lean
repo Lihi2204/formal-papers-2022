@@ -57,26 +57,25 @@ in Carnot-Carathéodory spaces.
 Corresponds to the following parts of `main.tex`
 (`arXiv:2202.14008`):
 
-- Quasiconvexity definition (Section 1, lines 130–134) and Proposition 2.8 (`\label{quasiconvex}`,
-  lines 693–699): `IsQuasiconvex`, `quasiconvex_fderiv_nonpos`,
-  `quasiconvex_inner_gradient_nonpos`.
-- Lemma 2.3 (`\label{lemmauno}`, lines 496–505; Appendix proof lines 937–945):
+- Quasiconvexity definition (Section 1, lines 130–134) and Proposition 2.8 (lines 693–699):
+  `IsQuasiconvex`, `quasiconvex_fderiv_nonpos`, `quasiconvex_inner_gradient_nonpos`.
+- Lemma 2.3 (lines 496–505; Appendix proof lines 937–945):
   `limitSetAvoid`, `iInter_closure_image_ball_subset_limitSetAvoid`.
-- Lemma 2.4 (`\label{lemmadue}`, lines 506–515; Appendix proof lines 947–963):
+- Lemma 2.4 (lines 506–515; Appendix proof lines 947–963):
   `iInter_closure_convexHull_closure_subset`,
   `iInter_closure_convexHull_subset`.
-- Closed convex-hull inclusion `\eqref{ch1}` in the proof of Proposition 2.5 (lines 568–584):
+- Closed convex-hull inclusion Eq. (2.7) in the proof of Proposition 2.5 (lines 568–584):
   `integral_smul_mem_closure_convexHull`.
 
 ## Formalization notes
 
-Note that in the proof of `\eqref{ch1}` (lines 576–584), the source text argues using scalar
+Note that in the proof of Eq. (2.7) (lines 576–584), the source text argues using scalar
 infimum and supremum $[m, M]$ for the vector-valued map $Xu$ (valid directly when $m = 1$);
 `integral_smul_mem_closure_convexHull` proves the vector-valued statement directly in
-arbitrary Banach spaces via the geometric Hahn-Banach separation theorem. Also, in Lemma 2.4
-(`\label{lemmadue}`), boundedness of `A 0` suffices to guarantee compactness of `closure (A k)` for
-all `k` (so `A k` being nonempty and `S` being nonempty/bounded are not needed in the proof; they
-are omitted from `iInter_closure_convexHull_closure_subset` to state the sharper form).
+arbitrary Banach spaces via the geometric Hahn-Banach separation theorem. Also, in Lemma 2.4,
+boundedness of `A 0` suffices to guarantee compactness of `closure (A k)` for all `k` (so `A k`
+being nonempty and `S` being nonempty/bounded are not needed in the proof; they are omitted from
+`iInter_closure_convexHull_closure_subset` to state the sharper form).
 -/
 
 public section

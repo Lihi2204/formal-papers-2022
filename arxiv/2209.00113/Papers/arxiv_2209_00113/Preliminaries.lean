@@ -23,7 +23,7 @@ This module specializes the combinatorial Tsirelson Banach space framework
 (`CombinatorialTsirelson.Space`) to the real higher-order Schreier spaces
 $T[\theta, \mathcal{S}_\alpha]$ (`CTSpace`) and the first-order Schreier space
 $T[\theta, \mathcal{S}_1]$ (`CTSpaceOne`), and establishes the preliminary norm estimates
-required for classifying their linear isometries in `arXiv:2209.00113v1`.
+required for classifying their linear isometries in `arXiv:2209.00113v3`.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ required for classifying their linear isometries in `arXiv:2209.00113v1`.
 ## Source correspondence
 
 - Source paper: Natalia Maślany, *Isometries of combinatorial Tsirelson spaces*,
-  `arXiv:2209.00113v1` (Proc. Amer. Math. Soc., DOI: `10.1090/proc/16465`).
+  `arXiv:2209.00113v3` (Proc. Amer. Math. Soc., DOI: `10.1090/proc/16465`).
 - `\label{im}`, `\label{nt}`: `norm_eq_max_sup_schreierOne`,
   `norm_ge_theta_sum_restrict_schreierOne`.
 - `\label{w1}`, `\label{w2}`: `norm_sum_block_ge_schreierOne`,

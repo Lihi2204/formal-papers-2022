@@ -38,7 +38,7 @@ cross-increment estimate `\eqref{ineq7}` (`main.tex:258–260`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Section 1 `\eqref{merror}` (`L122–124`): `normalizedError`.
   - Section 3 `Lemma bound` / `\eqref{rate}` (`L235–240`): `eulerVolterraSolution_rate`.
   - Section 3 `\eqref{ineq7}` (`L258–260`): `eulerVolterraSolution_cross_increment_moment_le`.

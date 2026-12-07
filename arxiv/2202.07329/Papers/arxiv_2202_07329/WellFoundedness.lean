@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gratzer, Michael Shulman, Jonathan
-   Sterling, "The directed plump ordering", arXiv:2202.07329 (v1),
+   Sterling, "The directed plump ordering", arXiv:2202.07329 (v2),
    https://arxiv.org/abs/2202.07329. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 
 This module formalizes Section 3 ("Well-foundedness of the directed plump ordering") of Daniel
 Gratzer, Michael Shulman, and Jonathan Sterling's paper *The directed plump ordering*
-(`arXiv:2202.07329v1`), building directly on Section 1
+(`arXiv:2202.07329v2`), building directly on Section 1
 (`Papers.arxiv_2202_07329.ContainerCoproduct`) and Section 2
 (`PaperLib.Order.WellFounded.ListDomination`).
 

@@ -42,7 +42,7 @@ Corresponds to `sy1019.tex` (`arXiv:2209.13327`):
 
 ## Formalization notes
 
-In Section 5 of `sy1019.tex` (`arXiv:2209.13327v1`):
+In Section 5 of `sy1019.tex` (`arXiv:2209.13327v4`):
 1. `Example \ref{e1}` (lines 1367, 1417, 1421) lists initial data only on the interior
    `Ω = {x₁, x₂, x₃}`; `example51Graph` extends `u₀, v₀` to `∂Ω = {x₄, x₅}` by the unique
    values satisfying the zero-Neumann boundary condition (`u₀(x₄) = u₀(x₁)`, `u₀(x₅) = u₀(x₃)`).

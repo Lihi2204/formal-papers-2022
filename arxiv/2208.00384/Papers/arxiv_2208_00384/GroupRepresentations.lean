@@ -55,9 +55,13 @@ irreducible representations.
   `Papers.arxiv_2208_00384.linearizeAction_apply_basis`,
   `Papers.arxiv_2208_00384.commute_attrOperator_linearizeAction`,
   `Papers.arxiv_2208_00384.eigenspace_invt_of_commute`,
-  `Papers.arxiv_2208_00384.schur_scalar_of_isSimpleSubrepresentation`:
+  `Papers.arxiv_2208_00384.schur_scalar_of_isIrreducible`,
+  `Papers.arxiv_2208_00384.schur_scalar_of_isSimpleSubrepresentation`,
+  `Papers.arxiv_2208_00384.schur_scalar_subrepresentation_counterexample`:
   linearization of a `G`-action on a basis `b` to `Representation k G V`, operator commutativity,
-  `G`-invariance of eigenspaces, and Schur's lemma over an algebraically closed field.
+  `G`-invariance of eigenspaces, intrinsic and subrepresentation forms of Schur's lemma over an
+  algebraically closed field, and the necessity of `F`-invariance when an irreducible
+  subrepresentation has multiplicity greater than `1`.
 - `Papers.arxiv_2208_00384.KleinFour`,
   `Papers.arxiv_2208_00384.kleinRegularRep`,
   `Papers.arxiv_2208_00384.kleinKet11`, `Papers.arxiv_2208_00384.kleinKetM11`,
@@ -78,10 +82,18 @@ irreducible representations.
 
 ## Formalization Notes
 
-None.
+- Section 7.6, Schur's Lemma (vector space case, `FollowTheMathPaper2.tex`, lines 2543–2544):
+  the source paper states that a commuting operator `F` restricted (`F\upharpoonright`) to an
+  irreducible subspace `W` is a constant operator. Treating `F\upharpoonright W` as an operator
+  `W → W` requires `W` to be `F`-invariant (`∀ v ∈ W, F v ∈ W`), since when `W` has multiplicity
+  greater than `1` in `V`, an ambient commuting operator `F : V →ₗ[k] V` need not map `W` into
+  `W` (formalized in `schur_scalar_subrepresentation_counterexample`). Both the intrinsic
+  irreducible-representation form (`schur_scalar_of_isIrreducible`, for `F : W →ₗ[k] W` without a
+  separate invariance hypothesis) and the `F`-invariant subrepresentation form
+  (`schur_scalar_of_isSimpleSubrepresentation`) are formalized.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -101,8 +113,8 @@ noncomputable def orbitPartition (G U : Type*) [Group G] [MulAction G U]
 theorem orbitPartition_def (G U : Type*) [Group G] [MulAction G U]
     [Fintype U] [DecidableEq U] :
     orbitPartition G U =
-      @Finpartition.ofSetoid U _ _ (MulAction.orbitRel G U) (Classical.decRel _) :=
-  rfl
+      @Finpartition.ofSetoid U _ _ (MulAction.orbitRel G U) (Classical.decRel _) := by
+  unfold orbitPartition; rfl
 
 /-- `y` lies in the block `(orbitPartition G U).part x` iff `y ∈ MulAction.orbit G x`. -/
 @[simp, grind =]
@@ -145,8 +157,8 @@ def IsCommutingAttribute (G : Type*) {U Y : Type*} [Group G] [MulAction G U] (f 
 
 /-- Definitional unfolding of `IsCommutingAttribute`. -/
 theorem isCommutingAttribute_def (G : Type*) {U Y : Type*} [Group G] [MulAction G U] (f : U → Y) :
-    IsCommutingAttribute G f = (∀ (g : G) (u : U), f (g • u) = f u) :=
-  rfl
+    IsCommutingAttribute G f = (∀ (g : G) (u : U), f (g • u) = f u) := by
+  unfold IsCommutingAttribute; rfl
 
 /-- `IsCommutingAttribute G f` holds iff `f (g • u) = f u` for all `g : G` and `u : U`. -/
 @[simp, grind =]
@@ -267,10 +279,45 @@ def eigenspaceSubrepresentation {k G V : Type*} [CommRing k] [Monoid G]
   toSubmodule := Module.End.eigenspace F lam
   apply_mem_toSubmodule g _ hv := eigenspace_invt_of_commute ρ F hcomm lam g hv
 
-/-- **Schur's Lemma (vector space case)**: over an algebraically closed field `k`, if `W ≤ V` is a
-finite-dimensional `G`-invariant subspace on which `ρ` is irreducible
+/-- **Schur's Lemma (vector space case, intrinsic form)**: over an algebraically closed field `k`,
+any linear operator `F : W →ₗ[k] W` commuting with `ρ g` for all `g : G` on a finite-dimensional
+irreducible representation `ρ : Representation k G W` acts as multiplication by a scalar `c : k`. -/
+theorem schur_scalar_of_isIrreducible {k G W : Type*} [Field k] [IsAlgClosed k]
+    [Monoid G] [AddCommGroup W] [Module k W] [FiniteDimensional k W]
+    (ρ : Representation k G W) (hirr : ρ.IsIrreducible)
+    (F : W →ₗ[k] W) (hcomm : ∀ g : G, F ∘ₗ ρ g = ρ g ∘ₗ F) :
+    ∃ c : k, ∀ w : W, F w = c • w := by
+  have : Representation.IsIrreducible ρ := hirr
+  let F_end : Module.End (MonoidAlgebra k G) ρ.asModule :=
+    { toFun := fun x ↦ ρ.asModuleEquiv.symm (F (ρ.asModuleEquiv x))
+      map_add' := fun x y ↦ by simp
+      map_smul' := fun r x ↦ by
+        simp only [RingHom.id_apply]
+        induction r using MonoidAlgebra.induction_on with
+        | of g =>
+          apply ρ.asModuleEquiv.injective
+          simp only [Representation.asModuleEquiv_map_smul, Representation.asAlgebraHom_of,
+            LinearEquiv.apply_symm_apply]
+          exact LinearMap.congr_fun (hcomm g) (ρ.asModuleEquiv x)
+        | add r₁ r₂ hr₁ hr₂ =>
+          simp only [add_smul, map_add, hr₁, hr₂]
+        | smul a r hr =>
+          simp only [smul_assoc, map_smul, hr] }
+  let c : k :=
+    TauCeti.endAlgEquivSelfOfIsSimpleModule (k := k) (A := MonoidAlgebra k G)
+      (S := ρ.asModule) F_end
+  refine ⟨c, fun w ↦ ?_⟩
+  let x : ρ.asModule := ρ.asModuleEquiv.symm w
+  have hsmul : c • x = F_end x :=
+    TauCeti.endAlgEquivSelfOfIsSimpleModule_smul (k := k) (A := MonoidAlgebra k G)
+      (S := ρ.asModule) F_end x
+  exact (congrArg ρ.asModuleEquiv hsmul).symm
+
+/-- **Schur's Lemma (vector space case, subrepresentation form)**: over an algebraically closed
+field `k`, if `W ≤ V` is a finite-dimensional `G`-invariant subspace on which `ρ` is irreducible
 (`Representation.IsIrreducible`) and `F : V →ₗ[k] V` commutes with `ρ g` for all `g : G` and
-preserves `W`, then `F` acts on `W` as multiplication by a scalar `c : k`. -/
+preserves `W` (so `F\upharpoonright W` defines an operator `W → W`), then `F` acts on `W` as
+multiplication by a scalar `c : k`. -/
 theorem schur_scalar_of_isSimpleSubrepresentation {k G V : Type*} [Field k] [IsAlgClosed k]
     [Monoid G] [AddCommGroup V] [Module k V] [FiniteDimensional k V]
     (ρ : Representation k G V) (W : Submodule k V)
@@ -280,34 +327,43 @@ theorem schur_scalar_of_isSimpleSubrepresentation {k G V : Type*} [Field k] [IsA
     (hFW : ∀ v ∈ W, F v ∈ W) :
     ∃ c : k, ∀ v ∈ W, F v = c • v := by
   let ρW : Representation k G W := ρ.subrepresentation W fun g v hv ↦ hW g v hv
-  have : Representation.IsIrreducible ρW := hirr
   let FW : W →ₗ[k] W := F.restrict hFW
-  let F_end : Module.End (MonoidAlgebra k G) ρW.asModule :=
-    { toFun := fun x ↦ ρW.asModuleEquiv.symm (FW (ρW.asModuleEquiv x))
-      map_add' := fun x y ↦ by simp
-      map_smul' := fun r x ↦ by
-        simp only [RingHom.id_apply]
-        induction r using MonoidAlgebra.induction_on with
-        | of g =>
-          apply ρW.asModuleEquiv.injective
-          apply Subtype.ext
-          simp only [FW, ρW, Representation.asModuleEquiv_map_smul, Representation.asAlgebraHom_of,
-            Representation.subrepresentation_apply, LinearEquiv.apply_symm_apply,
-            LinearMap.restrict_apply]
-          exact LinearMap.congr_fun (hcomm g) (ρW.asModuleEquiv x).1
-        | add r₁ r₂ hr₁ hr₂ =>
-          simp only [add_smul, map_add, hr₁, hr₂]
-        | smul a r hr =>
-          simp only [smul_assoc, map_smul, hr] }
-  let c : k :=
-    TauCeti.endAlgEquivSelfOfIsSimpleModule (k := k) (A := MonoidAlgebra k G)
-      (S := ρW.asModule) F_end
-  refine ⟨c, fun v hv ↦ ?_⟩
-  let x : ρW.asModule := ρW.asModuleEquiv.symm ⟨v, hv⟩
-  have hsmul : c • x = F_end x :=
-    TauCeti.endAlgEquivSelfOfIsSimpleModule_smul (k := k) (A := MonoidAlgebra k G)
-      (S := ρW.asModule) F_end x
-  exact congrArg Subtype.val (congrArg ρW.asModuleEquiv hsmul).symm
+  have hcommW : ∀ g : G, FW ∘ₗ ρW g = ρW g ∘ₗ FW := by
+    intro g
+    ext ⟨v, hv⟩
+    simpa [FW, ρW] using LinearMap.congr_fun (hcomm g) v
+  obtain ⟨c, hc⟩ := schur_scalar_of_isIrreducible ρW hirr FW hcommW
+  exact ⟨c, fun v hv ↦ congrArg Subtype.val (hc ⟨v, hv⟩)⟩
+
+/-- Counterexample showing the necessity of `hFW : ∀ v ∈ W, F v ∈ W` in
+`schur_scalar_of_isSimpleSubrepresentation` when `W` has multiplicity greater than `1`: for the
+trivial representation `ρ = 1` of `Multiplicative (ZMod 2)` on `Fin 2 → ℂ`, the 1-dimensional
+subspace `W = span {![1, 0]}` is irreducible and `F(x₀, x₁) = (x₁, x₀)` commutes with every
+`ρ g`, yet `F` does not act on `W` as a scalar (nor preserve `W`). -/
+theorem schur_scalar_subrepresentation_counterexample :
+    ∃ (ρ : Representation ℂ (Multiplicative (ZMod 2)) (Fin 2 → ℂ))
+      (W : Submodule ℂ (Fin 2 → ℂ))
+      (hW : ∀ g : Multiplicative (ZMod 2), ∀ v ∈ W, ρ g v ∈ W),
+      Representation.IsIrreducible (ρ.subrepresentation W fun g v hv ↦ hW g v hv) ∧
+        ∃ F : (Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ),
+          (∀ g : Multiplicative (ZMod 2), F ∘ₗ ρ g = ρ g ∘ₗ F) ∧
+            ¬ ∃ c : ℂ, ∀ v ∈ W, F v = c • v := by
+  let ρ : Representation ℂ (Multiplicative (ZMod 2)) (Fin 2 → ℂ) := 1
+  let W : Submodule ℂ (Fin 2 → ℂ) := Submodule.span ℂ ({![(1 : ℂ), 0]} : Set (Fin 2 → ℂ))
+  have hW : ∀ g : Multiplicative (ZMod 2), ∀ v ∈ W, ρ g v ∈ W := fun _ _ hv ↦ hv
+  have hfin : Module.finrank ℂ W = 1 := finrank_span_singleton (by simp)
+  have hirr : Representation.IsIrreducible (ρ.subrepresentation W fun g v hv ↦ hW g v hv) :=
+    Representation.isIrreducible_of_finrank_eq_one _ hfin
+  let F : (Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ) :=
+    { toFun := fun v ↦ ![v 1, v 0]
+      map_add' := fun u v ↦ by ext i; fin_cases i <;> simp
+      map_smul' := fun c v ↦ by ext i; fin_cases i <;> simp }
+  refine ⟨ρ, W, hW, hirr, F, fun _ ↦ rfl, ?_⟩
+  rintro ⟨c, hc⟩
+  have hmem : (![(1 : ℂ), 0] : Fin 2 → ℂ) ∈ W := Submodule.subset_span (Set.mem_singleton _)
+  have heq := hc ![1, 0] hmem
+  have h1 := congrFun heq 1
+  simp [F] at h1
 
 end VectorSpaceRepresentations
 
@@ -360,8 +416,8 @@ def kleinRegularRep : Representation ℂ KleinFour (KleinFour → ℂ) where
 
 @[simp]
 theorem kleinRegularRep_apply (g : KleinFour) (ψ : KleinFour → ℂ) (x : KleinFour) :
-    kleinRegularRep g ψ x = ψ (g⁻¹ * x) :=
-  rfl
+    kleinRegularRep g ψ x = ψ (g⁻¹ * x) := by
+  unfold kleinRegularRep; rfl
 
 /-- Since `KleinFour` is Abelian, all regular representation operators `kleinRegularRep g` commute
 with one another. -/
@@ -408,8 +464,8 @@ def kleinVec (c : Fin 4 → ℂ) : KleinFour → ℂ :=
 
 @[simp]
 theorem kleinVec_apply (c : Fin 4 → ℂ) (x : KleinFour) :
-    kleinVec c x = c (kleinIndexEquiv.symm x) :=
-  rfl
+    kleinVec c x = c (kleinIndexEquiv.symm x) := by
+  unfold kleinVec; rfl
 
 /-- Simultaneous eigenket `|1, 1⟩ = [1, 1, 1, 1]ᵀ`. -/
 def kleinKet11 : KleinFour → ℂ := kleinVec ![1, 1, 1, 1]

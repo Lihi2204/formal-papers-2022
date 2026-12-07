@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2209_07142.CurvesBasic
 
 This module defines the switching times, midpoint specializations, characteristic and shock
 curves, density curves, and piecewise limit velocity profiles for Case 5 (`u_a > 0`, `u_b < 0`,
-`u_a + u_b = 0`) and Case 6 (`u_a < 0`, `u_b < 0`) of Abhishek Das's paper `arXiv:2209.07142v1`,
+`u_a + u_b = 0`) and Case 6 (`u_a < 0`, `u_b < 0`) of Abhishek Das's paper `arXiv:2209.07142v2`,
 together with their switching-time ordering, `γ_c ≤ γ_d` ordering, and measurability properties.
 
 ## Main declarations
@@ -45,7 +45,7 @@ together with their switching-time ordering, `γ_c ≤ γ_d` ordering, and measu
 ## Source correspondence
 
 * `Interaction_between_two_delta_waves.tex`
-  (`arXiv:2209.07142v1`): Case 5 (`u_a > 0`, `u_b < 0`, `u_a + u_b = 0`, lines 665–734) and
+  (`arXiv:2209.07142v2`): Case 5 (`u_a > 0`, `u_b < 0`, `u_a + u_b = 0`, lines 665–734) and
   Case 6 (`u_a < 0`, `u_b < 0`, lines 736–799).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,8 +27,8 @@ Helper lemmas reducing long paths by precoloring an endpoint or cutting off a 3-
   tail list size at least `2b`.
 * `Papers.arxiv_2201_12028.stronglyExtendable_threePath_left_end`: strong extendability from a
   single endpoint of an induced 3-path.
-* `Papers.arxiv_2201_12028.pathGraph_cut_left3`: cutting off the last 3 vertices of
-  `pathGraph s` via `stronglyExtendable_threePath`.
+* `Papers.arxiv_2201_12028.pathGraph_cut_altSuffix`: cutting off an alternating odd suffix of
+  `pathGraph s` via `stronglyExtendable_alternatingPath`.
 
 ## Source correspondence
 
@@ -37,7 +37,7 @@ Corresponds to `2021-10-16.tex`:
 
 ## Formalization Notes
 
-See `Papers/arxiv_2201_12028/AlternatingPaths.lean` for counterexamples to the unguarded strong
+See `AlternatingPaths.lean` for counterexamples to the unguarded strong
 extendability claim in Lemma 3.1.
 -/
 

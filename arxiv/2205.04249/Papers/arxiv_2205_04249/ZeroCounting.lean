@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Gauss's proof of
-   Descartes's rule of signs", arXiv:2205.04249 (v1), https://arxiv.org/abs/2205.04249. Original
+   Descartes's rule of signs", arXiv:2205.04249 (v2), https://arxiv.org/abs/2205.04249. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Data.List.SignVariations
 
 This module formalizes the zero-counting definitions and elementary identities from Section 2
 (*Counting zeros*) of Melvyn B. Nathanson, *Gauss's proof of Descartes's rule of signs*
-(`arXiv:2205.04249v1`, `main.tex`, lines 390–454).
+(`arXiv:2205.04249v2`, `main.tex`, lines 390–454).
 
 All root-counting functions are built directly on Mathlib's canonical `Polynomial.roots` and
 `Polynomial.rootMultiplicity` over `ℝ[X]`.
@@ -51,7 +51,7 @@ All root-counting functions are built directly on Mathlib's canonical `Polynomia
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.04249v1`, Section 2, lines 390–454):
+* `main.tex` (`arXiv:2205.04249v2`, Section 2, lines 390–454):
   - Lines 391–409: `zeroCountIoo`, `zeroCountIoc`, `zeroCountIco`, `zeroCountPos`,
     `zeroCountNeg`, `zeroCountGt` and their `*_eq_sum_rootMultiplicity` formulas.
   - Lines 411–416: `zeroCountNeg_eq_zeroCountPos_comp_neg_X`.

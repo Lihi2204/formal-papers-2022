@@ -1,14 +1,16 @@
-# Circuit Model Reduction with Scaled Relative Graphs (`arXiv:2204.01434v1`)
+# Circuit Model Reduction with Scaled Relative Graphs (`arXiv:2204.01434v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Thomas Chaffey and Alberto Padoan, *"Circuit Model Reduction with Scaled
-Relative Graphs"* (`arXiv:2204.01434v1`), formalized inside `namespace Papers.arxiv_2204_01434`
+Relative Graphs"* (`arXiv:2204.01434v2`), formalized inside `namespace Papers.arxiv_2204_01434`
 using canonical carriers from `Mathlib`, `TauCeti`,
 `PaperLib.Optimization.ScaledRelativeGraph.{Basic,Classes}`, and
 `PaperLib.Analysis.Sobolev.HalfLineLaplace`.
 
 ## Scope & Verification Summary
 
-- **Formalized version**: `arXiv:2204.01434v1` (`paper.tex`).
+- **Formalized version**: `arXiv:2204.01434v2` (`paper.tex`).
 - **Coverage**: All formalizable compiled definitions, circuit constructions, intermediate
   propositions (Definition 1, Propositions 1–5), graphical SRG derivations and error bounds from
   Sections II–VI (both $i$-$v$ impedance and full/truncated $v$-$i$ admittance formulations),
@@ -30,7 +32,7 @@ using canonical carriers from `Mathlib`, `TauCeti`,
 - **Title**: *Circuit Model Reduction with Scaled Relative Graphs*
 - **Author(s)**: Thomas Chaffey, Alberto Padoan
 - **Copyright**: Copyright © 2022 Thomas Chaffey, Alberto Padoan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.01434 (`arXiv:2204.01434v1`); arXiv eess.SY (2022)
+- **Source**: https://arxiv.org/abs/2204.01434 (`arXiv:2204.01434v2`); arXiv eess.SY (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -42,7 +44,7 @@ using canonical carriers from `Mathlib`, `TauCeti`,
 
 ## Formalization Notes
 
-1. **Section V tridiagonal matrix eigenvalue limit (`paper.tex:586–598`, `arXiv:2204.01434v1`)**:
+1. **Section V tridiagonal matrix eigenvalue limit (`paper.tex:586–598`, `arXiv:2204.01434v2`)**:
    - **Statement in source**: In the comparison with Besselink et al. (2014), the contractivity
      parameter is written as $\gamma = l \lambda$ where $l$ is described as the largest eigenvalue
      of the $n \times n$ tridiagonal matrix $A_n$ having $-2$ on the first $n - 1$ diagonal
@@ -61,11 +63,11 @@ using canonical carriers from `Mathlib`, `TauCeti`,
      between $\lambda_n$ and `besselinkErrorBound γ n r` hold both for constant $\gamma \ne 1$ and
      for the $n$-dependent spectral coupling $\gamma_n = l_{\max}(-A_n)\lambda$
      (`tendsto_besselinkErrorBound_spectral_atTop`, `besselink_spectral_small_n_and_large_n_witness`).
-2. **Angle range (`paper.tex:398–400`, `arXiv:2204.01434v1`)**: The text writes
+2. **Angle range (`paper.tex:398–400`, `arXiv:2204.01434v2`)**: The text writes
    $\angle(u, y) \in [0, \pi)$, whereas nonzero anti-parallel signals $(u, -u)$ have
    $\angle(u, -u) = \pi$. The formalization uses the canonical $[0, \pi]$-valued angle
    `MonotoneOperator.zeroedAngle`.
-3. **Unbounded SRG summation remark (`paper.tex:474–475`, `arXiv:2204.01434v1`)**: The text writes
+3. **Unbounded SRG summation remark (`paper.tex:474–475`, `arXiv:2204.01434v2`)**: The text writes
    that unbounded SRGs can be allowed by setting $\mathrm{SRG}(A + B) = \{\infty\}$ when
    $\mathrm{SRG}(A) = \varnothing$ and $\infty \in \mathrm{SRG}(B)$. In general this yields an
    inclusion $\mathrm{SRG}(A + B) \subseteq \{\infty\}$ (`srg_opAdd_subset_singleton_infty_of_srg_eq_empty`,

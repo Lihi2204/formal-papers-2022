@@ -20,8 +20,8 @@ import Mathlib.Topology.Algebra.Order.Floor
 
 Continuous-time linear evolution families on `[1, ∞)`, nonuniform and norm-family strong polynomial
 dichotomies, Lyapunov norm equivalence, time-one discretization equivalence, and equality of
-continuous and discrete polynomial dichotomy spectra from Section 4 (`\label{sec: continuous time
-case}`, `main.tex:1093-1288`) of Backes, Dragičević, and Zhang (`arXiv:2210.04804v1`), stated over
+continuous and discrete polynomial dichotomy spectra from Section 5 (`main.tex:1093-1288`) of
+Backes, Dragičević, and Zhang (`arXiv:2210.04804v1`), stated over
 an arbitrary real Banach space `X`.
 
 ## Main declarations
@@ -51,18 +51,18 @@ an arbitrary real Banach space `X`.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2210.04804v1`):
-  * Equations `\eqref{LDE}`, `\eqref{AN}`, `\eqref{AT}` (`main.tex:1097-1100, 1197, 1206`):
+  * Eqs. (5.1), (5.11), and (5.12) (`main.tex:1097-1100, 1197, 1206`):
     `contLinearEvol`, `IsLinearODESolOnIciOne`, `contTimeOneOp`, `pnatCocycle_contTimeOneOp`.
-  * Definitions 7–8 `\label{def: nonunif pol dich continuous}` (`main.tex:1110-1154`):
+  * Definitions 7–8 (`main.tex:1110-1154`):
     `HasContNonunifStrongPolyDichotomy`, `HasContUnifStrongPolyDichotomy`, `HasContPolyGrowth`,
     `HasContStrongPolyDichotomy`.
-  * Proposition 5 `\label{prop: equiv nonunifXnorms cont}` (`main.tex:1157-1185`):
+  * Proposition 5 (`main.tex:1157-1185`):
     `contLyapunovNormFamily`, `contLyapunovNormFamily_spec`,
     `hasContNonunifStrongPolyDichotomy_iff_exists_normFamily`.
-  * Proposition 6 `\label{prop: equiv pol dich contXdisc}` (`main.tex:1189-1252`):
+  * Proposition 6 (`main.tex:1189-1252`):
     `hasContStrongPolyDichotomy_iff_discrete`.
-  * Equation `\eqref{LDE2}`, Remark (`main.tex:1256-1276`), and Corollary 3 Part 1
-    `\label{cor: equal spectrum cont}` (`main.tex:1281-1287`): `contPolyRescaleGen`,
+  * Eq. (5.13), Remark 6 (`main.tex:1256-1276`), and Corollary 3 Part 1
+    (`main.tex:1281-1287`): `contPolyRescaleGen`,
     `contLinearEvol_contPolyRescaleGen`, `contTimeOneOp_contPolyRescaleGen`,
     `contPolyDichotomySpectrum`, `contPolyDichotomySpectrum_eq_polyDichotomySpectrum`.
 
@@ -106,14 +106,14 @@ section ContLinearEvolDefs
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Evolution family `T(t, s)` of `x' = A(t) x` on `[1, ∞)` (`\eqref{LDE}`, `main.tex:1097`). -/
+/-- Evolution family `T(t, s)` of `x' = A(t) x` on `[1, ∞)` (Eq. (5.1), `main.tex:1097`). -/
 noncomputable def contLinearEvol (A : ℝ → (X →L[ℝ] X)) (t s : ℝ) : X →L[ℝ] X :=
   linearODEEvol (clampIciOne A) t s
 
 lemma contLinearEvol_def (A : ℝ → (X →L[ℝ] X)) (t s : ℝ) :
     contLinearEvol A t s = linearODEEvol (clampIciOne A) t s := by rfl
 
-/-- Predicate that `x : ℝ → X` solves `x' = A(t) x` on `[1, ∞)` (`\eqref{LDE}`). -/
+/-- Predicate that `x : ℝ → X` solves `x' = A(t) x` on `[1, ∞)` (Eq. (5.1)). -/
 def IsLinearODESolOnIciOne (A : ℝ → (X →L[ℝ] X)) (x : ℝ → X) : Prop :=
   ∀ t : ℝ, 1 ≤ t → HasDerivWithinAt x (A t (x t)) (Ici 1) t
 
@@ -221,7 +221,7 @@ theorem IsLinearODESolOnIciOne.eq_contLinearEvol {A : ℝ → (X →L[ℝ] X)}
     (convex_Ici 1).is_const_of_fderivWithin_eq_zero
       (fun σ hσ ↦ (hg σ hσ).differentiableWithinAt) hfderiv ht hs
 
-/-- Time-one discretization `A_n := T(n + 1, n)` on `ℕ+` (`\eqref{AN}`, `main.tex:1197`). -/
+/-- Time-one discretization `A_n := T(n + 1, n)` on `ℕ+` (Eq. (5.11), `main.tex:1197`). -/
 noncomputable def contTimeOneOp (A : ℝ → (X →L[ℝ] X)) (hA : ContinuousOn A (Ici 1))
     (n : ℕ+) : X ≃L[ℝ] X := contLinearEvolCLE hA ((n : ℝ) + 1) (n : ℝ)
 
@@ -240,7 +240,7 @@ lemma contTimeOneOp_def (A : ℝ → (X →L[ℝ] X)) (hA : ContinuousOn A (Ici 
     (contTimeOneOp A hA n : X →L[ℝ] X) = contLinearEvol A ((n : ℝ) + 1) (n : ℝ) :=
   coe_contLinearEvolCLE hA ((n : ℝ) + 1) (n : ℝ)
 
-/-- Cocycle identity `\cA(m, n) = T(m, n)` for `contTimeOneOp` (`\eqref{AT}`, `main.tex:1206`). -/
+/-- Cocycle identity `\cA(m, n) = T(m, n)` for `contTimeOneOp` (Eq. (5.12), `main.tex:1206`). -/
 theorem pnatCocycle_contTimeOneOp (A : ℝ → (X →L[ℝ] X)) (hA : ContinuousOn A (Ici 1))
     (m n : ℕ+) (x : X) :
     pnatCocycle (contTimeOneOp A hA) m n x = contLinearEvol A (m : ℝ) (n : ℝ) x := by
@@ -351,7 +351,7 @@ lemma hasContUnifStrongPolyDichotomy_def (A : ℝ → (X →L[ℝ] X)) :
     HasContUnifStrongPolyDichotomy A ↔
       ∃ P K a lam, HasContNonunifStrongPolyDichotomyWith A P K a lam 0 := by rfl
 
-/-- Bounded polynomial growth on `[1, ∞)` with respect to `S` (`\eqref{bnd-norm}`). -/
+/-- Bounded polynomial growth on `[1, ∞)` with respect to `S` (Eq. (5.9)). -/
 def HasContPolyGrowthWith (S : ℝ → ModuleNorm ℝ X) (A : ℝ → (X →L[ℝ] X)) (K a : ℝ) : Prop :=
   0 < K ∧ 0 < a ∧ ∀ t s : ℝ, 1 ≤ s → s ≤ t →
     (∀ x : X, S t (contLinearEvol A t s x) ≤ K * (t / s) ^ a * S s x) ∧
@@ -367,7 +367,7 @@ lemma hasContPolyGrowthWith_def (S : ℝ → ModuleNorm ℝ X) (A : ℝ → (X �
       (∀ x : X, S t (contLinearEvol A t s x) ≤ K * (t / s) ^ a * S s x) ∧
       (∀ x : X, S s (contLinearEvol A s t x) ≤ K * (t / s) ^ a * S t x) := by rfl
 
-/-- Existential bounded polynomial growth on `[1, ∞)` with respect to `S` (`\eqref{bnd-norm}`). -/
+/-- Existential bounded polynomial growth on `[1, ∞)` with respect to `S` (Eq. (5.9)). -/
 def HasContPolyGrowth (S : ℝ → ModuleNorm ℝ X) (A : ℝ → (X →L[ℝ] X)) : Prop :=
   ∃ K a : ℝ, HasContPolyGrowthWith S A K a
 
@@ -440,7 +440,7 @@ lemma HasContStrongPolyDichotomy.hasContPolyGrowth {S : ℝ → ModuleNorm ℝ X
   exact (hasContPolyGrowth_iff).mpr ⟨K, a, (hasContPolyGrowthWith_iff).mpr
     ⟨hK, hlam.trans_le hle, hbg⟩⟩
 
-/-- Polynomially rescaled generator `A(t) - (τ / t) Id` on `[1, ∞)` (`\eqref{LDE2}`). -/
+/-- Polynomially rescaled generator `A(t) - (τ / t) Id` on `[1, ∞)` (Eq. (5.13)). -/
 noncomputable def contPolyRescaleGen (τ : ℝ) (A : ℝ → (X →L[ℝ] X)) (t : ℝ) : X →L[ℝ] X :=
   A t - (τ / t) • ContinuousLinearMap.id ℝ X
 
@@ -1084,7 +1084,7 @@ theorem isEquivToNorm_contLyapunovNormFamily {A P : ℝ → (X →L[ℝ] X)} {K 
 
 /-- Equivalence of nonuniform strong polynomial dichotomy and strong polynomial dichotomy with
 respect to a polynomially tempered norm family on `[1, ∞)`
-(`\label{prop: equiv nonunifXnorms cont}`, `main.tex:1157-1185`). -/
+(Proposition 5, `main.tex:1157-1185`). -/
 theorem hasContNonunifStrongPolyDichotomy_iff_exists_normFamily {A : ℝ → (X →L[ℝ] X)}
     (hA : ContinuousOn A (Ici 1)) :
     HasContNonunifStrongPolyDichotomy A ↔
@@ -1261,7 +1261,7 @@ theorem hasContStrongPolyDichotomy_iff_discrete {S : ℝ → ModuleNorm ℝ X} {
 
 /-- Under bounded polynomial growth `HasContPolyGrowth S A`, the continuous-time polynomial
 dichotomy spectrum `Σ_{PD, A(·), S}` equals the discrete polynomial dichotomy spectrum of
-`contTimeOneOp A hA` (`\label{cor: equal spectrum cont}`, `main.tex:1281-1286`). -/
+`contTimeOneOp A hA` (Corollary 3, `main.tex:1281-1286`). -/
 theorem contPolyDichotomySpectrum_eq_polyDichotomySpectrum {S : ℝ → ModuleNorm ℝ X}
     {A : ℝ → (X →L[ℝ] X)} (hA : ContinuousOn A (Ici 1)) (hbg : HasContPolyGrowth S A) :
     contPolyDichotomySpectrum S A =

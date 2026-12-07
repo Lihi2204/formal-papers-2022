@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kees van Berkel, Tim S. Lyon, Matteo
    Pascucci, "A logical analysis of instrumentality judgments: means-end relations in the
-   context of experience and expectations", arXiv:2209.02287 (v1),
+   context of experience and expectations", arXiv:2209.02287 (v2),
    https://arxiv.org/abs/2209.02287.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ Formalizes the existence of available instruments that are neither good nor poor
 $0 \le r_{\mathrm{poor}} < r_{\mathrm{good}} \le 1$, the valid limiting-case implications between
 syntactic entire-past (excellent) instrumentality and ratio/witness thresholds, their sharp
 repaired characterizations, and genuine finite $\mathcal{L}_{\mathsf{TLAE}}$-model counterexamples
-refuting the unguarded converses from `arXiv:2209.02287v1` under standard Lean axioms.
+refuting the unguarded converses from `arXiv:2209.02287v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ refuting the unguarded converses from `arXiv:2209.02287v1` under standard Lean a
 
 ## Formalization Notes
 
-- `Resubmission2022.tex` Section 5.2.2, line 1673 (`arXiv:2209.02287v1`): the display states
+- `Resubmission2022.tex` Section 5.2.2, line 1673 (`arXiv:2209.02287v2`): the display states
   $\Delta \in \mathit{Good}^{w}_{\alpha}(\varphi, 1) \iff
   w \models [\Delta^{\alpha}]^{\mathrm{ex\text{-}instr}}_{\ast} \varphi \iff
   \Delta \in \mathit{Best}^{w}_{\alpha}(\varphi, 1)$. In general
@@ -72,7 +72,7 @@ refuting the unguarded converses from `arXiv:2209.02287v1` under standard Lean a
   $1 / 2 < 1$). Adding the condition that some available instrument attains success ratio $1$
   yields the sharp equivalence
   `QuasiModel.IsTLAEModel.mem_goodInstr_one_iff_mem_bestInstr_one_and_exists`.
-- `Resubmission2022.tex` Section 5.2.2, line 1676 (`arXiv:2209.02287v1`): the display states
+- `Resubmission2022.tex` Section 5.2.2, line 1676 (`arXiv:2209.02287v2`): the display states
   $\Delta \in \mathit{Good}^{w}_{\alpha}(\varphi, n) \iff
   w \models [\Delta^{\alpha}]^{\mathrm{instr}}_{\ast} \varphi$ (with $0 < n \le 1$). For any fixed
   $r > 0$, the right-to-left implication fails in `ratioChainModel` with enough past failures

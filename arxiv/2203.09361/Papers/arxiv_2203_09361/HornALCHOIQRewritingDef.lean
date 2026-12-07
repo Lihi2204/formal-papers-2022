@@ -218,6 +218,7 @@ theorem hornALCHOIQStratumFun_rewPred (freshId cat sub arity : ℕ) :
 
 theorem hornALCHOIQStratumFun_lt (freshId : ℕ) (p : PredSym) :
     hornALCHOIQStratumFun freshId p < 5 := by
+  cases p
   unfold hornALCHOIQStratumFun catStratum
   split_ifs <;> omega
 

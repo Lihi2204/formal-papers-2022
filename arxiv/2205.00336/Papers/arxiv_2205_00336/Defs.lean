@@ -49,10 +49,10 @@ Core objects, loss/risk functionals, kernel density estimator, function classes 
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`\eqref{Tweedie}`, `\eqref{oracle}`,
-`\eqref{oracle-loss}`, `\eqref{risk-sum}`, `\eqref{SURE}`, `\eqref{JamesStein}`, `\eqref{eq-D1}`,
-`\eqref{eq-estimator1}`, `\eqref{eq-kde}`, `\eqref{eq-D0}`, `\eqref{risk-biasedEstimate}`,
-`\eqref{eq-estimator0}`, and Corollary `\ref{corollary-pwc-rate}`).
+Corresponds to `paper.tex` (Eq. (1), Eq. (2),
+Eq. (4), Eq. (5), Eq. (6), Eq. (7), Eq. (8),
+Eq. (9), Eq. (11), Eq. (12), Eq. (13),
+Eq. (14), and Corollary 1).
 
 ## Formalization notes
 
@@ -62,7 +62,7 @@ integral `stieltjesPenalty` while `biasedRiskRaw` records the paper's literal de
 expression.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,6 +76,7 @@ namespace Papers.arxiv_2205_00336
 section GaussianAndOracle
 
 /-- Nonnegative variance parameter $\sigma^2$ associated with $\sigma : \mathbb{R}$. -/
+@[expose]
 def sigmaSq (σ : ℝ) : ℝ≥0 := ⟨σ ^ 2, sq_nonneg σ⟩
 
 /-- Definitional expansion of `sigmaSq`. -/
@@ -93,6 +94,7 @@ theorem sigmaSq_ne_zero_iff {σ : ℝ} : sigmaSq σ ≠ 0 ↔ σ ≠ 0 := by
   rw [← NNReal.coe_ne_zero, coe_sigmaSq]; exact sq_eq_zero_iff.not
 
 /-- Density $\phi_\sigma(x)$ of a centered normal random variable $N(0, \sigma^2)$. -/
+@[expose]
 def phiSigma (σ x : ℝ) : ℝ := ProbabilityTheory.gaussianPDFReal 0 (sigmaSq σ) x
 
 /-- Definitional expansion of `phiSigma`. -/
@@ -131,7 +133,8 @@ theorem measurable_phiSigma (σ : ℝ) : Measurable (phiSigma σ) :=
   (continuous_phiSigma σ).measurable
 
 /-- Empirical Gaussian mixture density $f_\theta(x) = n^{-1} \sum_{i=1}^n \phi_\sigma(x - \theta_i)$
-from \eqref{risk-integral}. -/
+from Eq. (10). -/
+@[expose]
 def mixtureDensity (σ : ℝ) {n : ℕ} (θ : Fin n → ℝ) (x : ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, phiSigma σ (x - θ i)
 
@@ -152,7 +155,8 @@ theorem mixtureDensity_pos {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (hn : 0 < n) (θ 
   refine mul_pos (inv_pos.mpr (Nat.cast_pos.mpr hn)) ?_
   exact Finset.sum_pos (fun i _ ↦ phiSigma_pos hσ _) (fin_univ_nonempty hn)
 
-/-- Optimal separable estimator $d^*(x)$ from \eqref{oracle}. -/
+/-- Optimal separable estimator $d^*(x)$ from Eq. (2). -/
+@[expose]
 def oracleEst (σ : ℝ) {n : ℕ} (θ : Fin n → ℝ) (x : ℝ) : ℝ :=
   (∑ i : Fin n, θ i * phiSigma σ (θ i - x)) / ∑ i : Fin n, phiSigma σ (θ i - x)
 
@@ -167,6 +171,7 @@ theorem oracleEst_apply (σ : ℝ) {n : ℕ} (θ : Fin n → ℝ) (x : ℝ) :
       (∑ i : Fin n, θ i * phiSigma σ (θ i - x)) / ∑ i : Fin n, phiSigma σ (θ i - x) := rfl
 
 /-- Posterior weights $w_i(x)$ associated with `oracleEst`. -/
+@[expose]
 def oracleWeight (σ : ℝ) {n : ℕ} (θ : Fin n → ℝ) (x : ℝ) (i : Fin n) : ℝ :=
   phiSigma σ (x - θ i) / ∑ j : Fin n, phiSigma σ (x - θ j)
 
@@ -201,10 +206,12 @@ end GaussianAndOracle
 section LossesAndRisks
 
 /-- Sample minimum $\min_{i} x_i$ for $n > 0$. -/
+@[expose]
 def sampleMin {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) : ℝ :=
   Finset.univ.inf' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ x
 
 /-- Sample maximum $\max_{i} x_i$ for $n > 0$. -/
+@[expose]
 def sampleMax {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) : ℝ :=
   Finset.univ.sup' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ x
 
@@ -250,6 +257,7 @@ theorem measurable_sampleMin {n : ℕ} (hn : 0 < n) :
 
 /-- Right derivative $d'_+(x) = \lim_{h \downarrow 0} \frac{d(x+h) - d(x)}{h}$ modeled via
 Mathlib's `derivWithin d (Set.Ici x) x`. -/
+@[expose]
 def rightDeriv (d : ℝ → ℝ) (x : ℝ) : ℝ := derivWithin d (Set.Ici x) x
 
 lemma rightDeriv_def (d : ℝ → ℝ) (x : ℝ) :
@@ -260,7 +268,8 @@ theorem rightDeriv_eq_deriv_of_differentiableAt {d : ℝ → ℝ} {x : ℝ}
   hd.hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ici x)
 
 /-- Oracle squared-error loss $R_n(d; \theta) = n^{-1} \sum_{i=1}^n (\theta_i - d(x_i))^2$
-from \eqref{oracle-loss}. -/
+from Eq. (4). -/
+@[expose]
 def oracleLoss {n : ℕ} (θ : Fin n → ℝ) (d : ℝ → ℝ) (x : Fin n → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (θ i - d (x i)) ^ 2
 
@@ -277,6 +286,7 @@ theorem oracleLoss_nonneg {n : ℕ} (θ : Fin n → ℝ) (d : ℝ → ℝ) (x : 
 
 /-- Compound risk $R(d; \theta) = \mathbb{E}[R_n(d(\cdot, \cdot); \theta)]$ for a data-dependent
 estimator $d : \Omega \to (\mathbb{R} \to \mathbb{R})$. -/
+@[expose]
 def seqRisk {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (P : Measure Ω) (θ : Fin n → ℝ)
     (X : Fin n → Ω → ℝ) (d : Ω → ℝ → ℝ) : ℝ :=
   ∫ ω, oracleLoss θ (d ω) (fun i ↦ X i ω) ∂P
@@ -286,6 +296,7 @@ lemma seqRisk_def {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (P : Measure Ω) (
     seqRisk P θ X d = ∫ ω, oracleLoss θ (d ω) (fun i ↦ X i ω) ∂P := rfl
 
 /-- Compound risk $R(d; \theta)$ for a fixed deterministic rule $d : \mathbb{R} \to \mathbb{R}$. -/
+@[expose]
 def seqRiskFixed {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (P : Measure Ω) (θ : Fin n → ℝ)
     (X : Fin n → Ω → ℝ) (d : ℝ → ℝ) : ℝ :=
   seqRisk P θ X (fun _ ↦ d)
@@ -294,7 +305,8 @@ lemma seqRiskFixed_def {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (P : Measure 
     (X : Fin n → Ω → ℝ) (d : ℝ → ℝ) :
     seqRiskFixed P θ X d = ∫ ω, oracleLoss θ d (fun i ↦ X i ω) ∂P := rfl
 
-/-- Stein's unbiased risk estimate $\hat{R}_1(d)$ from \eqref{SURE} using Mathlib's `deriv d`. -/
+/-- Stein's unbiased risk estimate $\hat{R}_1(d)$ from Eq. (6) using Mathlib's `deriv d`. -/
+@[expose]
 def sureLoss (σ : ℝ) {n : ℕ} (d : ℝ → ℝ) (x : Fin n → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (x i - d (x i)) ^ 2 +
     2 * σ ^ 2 * (n : ℝ)⁻¹ * ∑ i : Fin n, deriv d (x i) - σ ^ 2
@@ -304,7 +316,8 @@ lemma sureLoss_def (σ : ℝ) {n : ℕ} (d : ℝ → ℝ) (x : Fin n → ℝ) :
       2 * σ ^ 2 * (n : ℝ)⁻¹ * ∑ i : Fin n, deriv d (x i) - σ ^ 2 := rfl
 
 /-- Right-derivative SURE loss $\hat{R}_{1,+}(d)$ matching the piecewise-linear parametrization
-in \eqref{eq-estimator1} / `paper.tex:195`. -/
+in Eq. (9) / `paper.tex:195`. -/
+@[expose]
 def sureLossRight (σ : ℝ) {n : ℕ} (d : ℝ → ℝ) (x : Fin n → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (x i - d (x i)) ^ 2 +
     2 * σ ^ 2 * (n : ℝ)⁻¹ * ∑ i : Fin n, rightDeriv d (x i) - σ ^ 2
@@ -321,7 +334,8 @@ theorem sureLossRight_eq_sureLoss_of_differentiable {σ : ℝ} {n : ℕ} {d : �
   exact Finset.sum_congr rfl fun i _ ↦ rightDeriv_eq_deriv_of_differentiableAt (hd i)
 
 /-- Gaussian Parzen–Rosenblatt KDE $\hat{f}_h(t) = n^{-1} \sum_{i=1}^n \phi_h(t - x_i)$ from
-\eqref{eq-kde}, defined via `ProbabilityTheory.parzenRosenblattKDE`. -/
+Eq. (11), defined via `ProbabilityTheory.parzenRosenblattKDE`. -/
+@[expose]
 def kdeEst {n : ℕ} (h : ℝ) (x : Fin n → ℝ) (t : ℝ) : ℝ :=
   ProbabilityTheory.parzenRosenblattKDE (ProbabilityTheory.gaussianPDFReal 0 1) h x t
 
@@ -374,6 +388,7 @@ theorem stieltjesPenalty_of_boundedVariationOn (φ : ℝ → ℝ) {d : ℝ → �
 
 /-- Repaired biased KDE risk $\hat{R}_0(d; h)$ using the full Lebesgue–Stieltjes integral
 $\int \hat{f}_h(t)\,d\mu_d(t)$ (`stieltjesPenalty`). -/
+@[expose]
 def biasedRisk (σ h : ℝ) {n : ℕ} (d : ℝ → ℝ) (x : Fin n → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (x i - d (x i)) ^ 2 +
     2 * σ ^ 2 * stieltjesPenalty (kdeEst h x) d - σ ^ 2
@@ -383,8 +398,9 @@ lemma biasedRisk_def (σ h : ℝ) {n : ℕ} (d : ℝ → ℝ) (x : Fin n → ℝ
       2 * σ ^ 2 * stieltjesPenalty (kdeEst h x) d - σ ^ 2 := rfl
 
 /-- Raw biased KDE risk $\hat{R}_{0,\mathrm{raw}}(d; h)$ literally as written in
-\eqref{risk-biasedEstimate} (`deriv` integral plus jump sum, omitting singular continuous
+Eq. (13) (`deriv` integral plus jump sum, omitting singular continuous
 measures). -/
+@[expose]
 def biasedRiskRaw (σ h : ℝ) {n : ℕ} (d : ℝ → ℝ) (x : Fin n → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (x i - d (x i)) ^ 2 +
     2 * σ ^ 2 * ((∫ t, deriv d t * kdeEst h x t) +
@@ -402,7 +418,8 @@ end LossesAndRisks
 section FunctionClassesAndEstimators
 
 /-- Data-dependent total-variation threshold $\tau_n = \sigma^{-2}(\max_i x_i - \min_i x_i + 2 b)^2$
-used in \eqref{eq-D1}. -/
+used in Eq. (8). -/
+@[expose]
 def tauBound (σ : ℝ) {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ) : ℝ :=
   σ⁻¹ ^ 2 * (sampleMax hn x - sampleMin hn x + 2 * b) ^ 2
 
@@ -413,9 +430,10 @@ theorem tauBound_nonneg (σ : ℝ) {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n �
     0 ≤ tauBound σ hn b x :=
   mul_nonneg (sq_nonneg _) (sq_nonneg _)
 
-/-- Function class $\mathcal{D}_{1,n}$ from \eqref{eq-D1}: monotone functions mapping into
+/-- Function class $\mathcal{D}_{1,n}$ from Eq. (8): monotone functions mapping into
 $[\min_i x_i - b, \max_i x_i + b]$ that are locally absolutely continuous and have right-derivative
 total variation at most $\tau_n$. -/
+@[expose]
 def classD1 (σ : ℝ) {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ) : Set (ℝ → ℝ) :=
   {d | (∀ t, d t ∈ Set.Icc (sampleMin hn x - b) (sampleMax hn x + b)) ∧
     Monotone d ∧ (∀ a c, AbsolutelyContinuousOnInterval d a c) ∧
@@ -428,8 +446,9 @@ theorem mem_classD1_iff {σ : ℝ} {n : ℕ} {hn : 0 < n} {b : ℝ} {x : Fin n �
       Monotone d ∧ (∀ a c, AbsolutelyContinuousOnInterval d a c) ∧
       eVariationOn (rightDeriv d) Set.univ ≤ ENNReal.ofReal (tauBound σ hn b x) := Iff.rfl
 
-/-- Function class $\mathcal{D}_{0,n}$ from \eqref{eq-D0}: monotone non-decreasing functions
+/-- Function class $\mathcal{D}_{0,n}$ from Eq. (12): monotone non-decreasing functions
 mapping into $[\min_i x_i - b, \max_i x_i + b]$. -/
+@[expose]
 def classD0 {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ) : Set (ℝ → ℝ) :=
   {d | (∀ t, d t ∈ Set.Icc (sampleMin hn x - b) (sampleMax hn x + b)) ∧ Monotone d}
 
@@ -442,14 +461,16 @@ theorem classD1_subset_classD0 (σ : ℝ) {n : ℕ} (hn : 0 < n) (b : ℝ) (x : 
     classD1 σ hn b x ⊆ classD0 hn b x := fun _ hd ↦ ⟨hd.1, hd.2.1⟩
 
 /-- Total-variation threshold $\lambda_n = \max_i x_i - \min_i x_i + 2 b$ for $\mathcal{C}_{0,n}$
-in Corollary `\ref{corollary-pwc-rate}`. -/
+in Corollary 1. -/
+@[expose]
 def lambdaBound {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ) : ℝ :=
   sampleMax hn x - sampleMin hn x + 2 * b
 
 lemma lambdaBound_def {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ) :
     lambdaBound hn b x = sampleMax hn x - sampleMin hn x + 2 * b := rfl
 
-/-- Bounded total variation class $\mathcal{C}_{0,n}$ from Corollary `\ref{corollary-pwc-rate}`. -/
+/-- Bounded total variation class $\mathcal{C}_{0,n}$ from Corollary 1. -/
+@[expose]
 def classC0 {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ) : Set (ℝ → ℝ) :=
   {d | (∀ t, d t ∈ Set.Icc (sampleMin hn x - b) (sampleMax hn x + b)) ∧
     eVariationOn d Set.univ ≤ ENNReal.ofReal (lambdaBound hn b x)}
@@ -490,42 +511,51 @@ theorem boundedVariationOn_of_mem_classD0 {n : ℕ} {hn : 0 < n} {b : ℝ}
 
 /-- Smoothed penalty class $\mathcal{G}_{n,h}$ induced by $\mathcal{C}_{0,n}$ (hence also covering
 $\mathcal{D}_{0,n}$ when $b \ge 0$). -/
+@[expose]
 def classGnh {n : ℕ} (hn : 0 < n) (b h : ℝ) (x : Fin n → ℝ) : Set (ℝ → ℝ) :=
   {g | ∃ d ∈ classC0 hn b x, ∀ y, g y = stieltjesPenalty (fun t ↦ phiSigma h (t - y)) d}
 
 /-- Sample mean $\bar{x}_n = n^{-1} \sum_{i=1}^n x_i$. -/
+@[expose]
 def sampleMean {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, x i
 
-/-- Sum of squared deviations $S^2 = \sum_{i=1}^n (x_i - \bar{x}_n)^2$ in \eqref{JamesStein}. -/
+/-- Sum of squared deviations $S^2 = \sum_{i=1}^n (x_i - \bar{x}_n)^2$ in Eq. (7). -/
+@[expose]
 def sampleSS {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, (x i - sampleMean x) ^ 2
 
-/-- James–Stein shrinkage slope $\hat{b} = 1 - n \sigma^2 S^{-2}$ from \eqref{JamesStein}. -/
+/-- James–Stein shrinkage slope $\hat{b} = 1 - n \sigma^2 S^{-2}$ from Eq. (7). -/
+@[expose]
 def jamesSteinB (σ : ℝ) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   1 - (n : ℝ) * σ ^ 2 / sampleSS x
 
-/-- James–Stein intercept $\hat{a} = (1 - \hat{b}) \bar{x}_n$ from \eqref{JamesStein}. -/
+/-- James–Stein intercept $\hat{a} = (1 - \hat{b}) \bar{x}_n$ from Eq. (7). -/
+@[expose]
 def jamesSteinA (σ : ℝ) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   (1 - jamesSteinB σ x) * sampleMean x
 
 /-- Penalized-regression James–Stein linear estimator $\hat{d}_{a,b}(t) = \hat{a} + \hat{b} t$ from
-\eqref{JamesStein}. -/
+Eq. (7). -/
+@[expose]
 def jamesSteinHat (σ : ℝ) {n : ℕ} (x : Fin n → ℝ) (t : ℝ) : ℝ :=
   jamesSteinA σ x + jamesSteinB σ x * t
 
 /-- Empirical-risk-minimizer predicate on $\mathcal{D}_{1,n}$ with tolerance $\varepsilon \ge 0$
 (exact ERM when $\varepsilon = 0$). -/
+@[expose]
 def IsSUREMinimizer (σ : ℝ) {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ) (dhat : ℝ → ℝ)
     (ε : ℝ := 0) : Prop :=
   dhat ∈ classD1 σ hn b x ∧ ∀ d ∈ classD1 σ hn b x, sureLossRight σ dhat x ≤ sureLossRight σ d x + ε
 
 /-- Empirical-risk-minimizer predicate on $\mathcal{D}_{0,n}$ for the biased risk $\hat{R}_0$. -/
+@[expose]
 def IsBiasedD0Minimizer (σ h : ℝ) {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ)
     (dhat : ℝ → ℝ) : Prop :=
   dhat ∈ classD0 hn b x ∧ ∀ d ∈ classD0 hn b x, biasedRisk σ h dhat x ≤ biasedRisk σ h d x
 
 /-- Empirical-risk-minimizer predicate on $\mathcal{C}_{0,n}$ for the biased risk $\hat{R}_0$. -/
+@[expose]
 def IsBiasedC0Minimizer (σ h : ℝ) {n : ℕ} (hn : 0 < n) (b : ℝ) (x : Fin n → ℝ)
     (dhat : ℝ → ℝ) : Prop :=
   dhat ∈ classC0 hn b x ∧ ∀ d ∈ classC0 hn b x, biasedRisk σ h dhat x ≤ biasedRisk σ h d x

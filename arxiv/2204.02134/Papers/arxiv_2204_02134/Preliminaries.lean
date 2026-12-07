@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anilkumar Parsi, Andrea Iannelli, and Roy S. Smith, "Scalable tube model predictive control of
-uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v1),
+uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v3),
 https://arxiv.org/abs/2204.02134. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Mathlib.Data.Matrix.Block
 import Mathlib.Tactic.Ring
 
 /-!
-# Preliminaries for Ellipsoidal Tube Model Predictive Control (`arXiv:2204.02134v1`)
+# Preliminaries for Ellipsoidal Tube Model Predictive Control (`arXiv:2204.02134v3`)
 
 Background matrix-inequality lemmas (quadratic-form homogenization, the $\mathcal{S}$-procedure,
 and negative-definite Schur complements), positive-definite / negative-semidefinite matrix helpers,

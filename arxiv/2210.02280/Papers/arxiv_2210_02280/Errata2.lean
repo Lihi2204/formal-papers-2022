@@ -14,7 +14,7 @@ public import Papers.arxiv_2210_02280.Errata
 public import Papers.arxiv_2210_02280.IndefiniteComponentsS10
 
 /-!
-# Errata Counterexamples for Sections 5–10 (`arXiv:2210.02280v1`)
+# Errata Counterexamples for Sections 5–10 (`arXiv:2210.02280v2`)
 
 This module continues `Papers/arxiv_2210_02280/Errata.lean` and proves explicit counterexamples to
 the literal printed statements of Items 4–8 in `README.md#formalization-notes`:

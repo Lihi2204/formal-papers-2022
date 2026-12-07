@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Pitois, Mohammed Haddad, Hamida Seba, Olivier Togni, "Hypergraphs with Polynomial
-Representation: Introducing r-splits", arXiv:2212.13822 (v1), https://arxiv.org/abs/2212.13822.
+Representation: Introducing r-splits", arXiv:2212.13822 (v3), https://arxiv.org/abs/2212.13822.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Section 3 (Lemmas 12–15, Observation 1, Corollary 5, the $r = 1$
 specialization for $n > 4$, and Example 3) of Pitois, Haddad, Seba, and Togni,
-*Hypergraphs with Polynomial Representation: Introducing $r$-splits* (`arXiv:2212.13822v1`).
+*Hypergraphs with Polynomial Representation: Introducing $r$-splits* (`arXiv:2212.13822v3`).
 
 ## Main declarations
 

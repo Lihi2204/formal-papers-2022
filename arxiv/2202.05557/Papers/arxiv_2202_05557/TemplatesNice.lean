@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex Scott, Paul Seymour, "Polynomial
    bounds for chromatic number. V. Excluding a tree of radius two and a complete multipartite
-   graph", arXiv:2202.05557v1, https://arxiv.org/abs/2202.05557, DOI:
+   graph", arXiv:2202.05557v2, https://arxiv.org/abs/2202.05557, DOI:
    https://doi.org/10.1016/j.jctb.2023.10.004. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ public import Papers.arxiv_2202_05557.TemplatesBasic
 
 This module establishes the upper three structural and chromatic-number reductions for template
 sequences in induced-$H_s$-free graphs with bounded complete equipartite subgraph number
-$\tau_{d+1}(G) < t$ (`arXiv:2202.05557v1`):
+$\tau_{d+1}(G) < t$ (`arXiv:2202.05557v2`):
 
 - `sixNice`: every 5-nice $(w, t)$-template sequence is 6-nice.
 - `sevenNice`: every 6-nice $(w, t)$-template sequence is 7-nice.
@@ -44,7 +44,7 @@ All proofs rely exclusively on standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2202.05557v1`, Section 4):
+Corresponds to `main.tex` (`arXiv:2202.05557v2`, Section 4):
 - : `sixNice`.
 - : `sevenNice`.
 - : `eightNice`, `eightNice_chromaticNumber`.

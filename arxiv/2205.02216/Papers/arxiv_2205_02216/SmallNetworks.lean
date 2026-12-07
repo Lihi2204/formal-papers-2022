@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua
    Geng, Syed A. Jafar, "The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$
-   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v1),
+   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v2),
    https://arxiv.org/abs/2205.02216. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -68,9 +68,9 @@ power-control sum GDoF values.
 
 ## Source correspondence
 
-* `arXiv:2205.02216v1`, Section `sec:results`: `thm:2-6usr`, Observations 1–3 (`obs:noguess`),
+* `arXiv:2205.02216v2`, Section `sec:results`: `thm:2-6usr`, Observations 1–3 (`obs:noguess`),
   Figure `fig:extremalnet`.
-* `arXiv:2205.02216v1`, Section `sec:proof2-6usr`: Subsections V-A (`eq:c2_1`), V-B
+* `arXiv:2205.02216v2`, Section `sec:proof2-6usr`: Subsections V-A (`eq:c2_1`), V-B
   (`eq:c3_1`–`eq:c3_3`), V-C (`eq:c4_1`–`eq:c4_2`), `section: K5` (`eq:assumedelta_K=5`,
   `eq:c5_1`–`eq:c5_6`, using the weighted combination $2 B_{[5]} + B_{[1,2]} + B_{[1,4]} +
   B_{[2,4]} + 2 B_{[1,2,3]} + 2 B_{[3,4,5]}$), and V-E (`eq:c6_1`, `eq:assumedelta_K=6`,

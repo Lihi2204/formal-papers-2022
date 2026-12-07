@@ -17,7 +17,7 @@ public import Papers.arxiv_2203_10625.Defs
 # Qudit Generalized Amplitude Damping and Non-Unital Divisibility
 
 Section II.A of Shrikant Utagi, Subhashish Banerjee, and R. Srikanth, *On the eternal
-non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v1`, L222--269).
+non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v2`, L222--269).
 
 ## Main declarations
 

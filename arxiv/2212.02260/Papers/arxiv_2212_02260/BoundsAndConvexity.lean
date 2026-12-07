@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Complementary Romanovski–Routh Zeros: Extreme Bounds, Convexity, and Spacing
 
-Formalization of Section 3 of Ribeiro, Sri Ranga, and Lun (`arXiv:2212.02260v1`), under standard
+Formalization of Section 3 of Ribeiro, Sri Ranga, and Lun (`arXiv:2212.02260v3`), under standard
 Lean axioms:
 
 1. **Theorem 3.1 (Extreme bounds)**: `crrDiscriminant`, `crrLowerBound`, `crrUpperBound`,
@@ -63,7 +63,7 @@ Lean axioms:
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 3, Theorem 3.1: `crrDiscriminant`, `crrLowerBound`,
     `crrUpperBound`, `crrZero_bounds`.
   - Section 3, Theorem 3.2: `crrCritRatio` and all six
@@ -74,7 +74,7 @@ Lean axioms:
 
 ## Formalization Notes
 
-* In `arXiv:2212.02260v1` (Section 3, Case III), strict inequality
+* In `arXiv:2212.02260v3` (Section 3, Case III), strict inequality
   fails at $\eta = 0$, where $\theta_{n,k+1}^{(0,1)} - \theta_{n,k}^{(0,1)} = \pi/(n+1) =
   (\pi^2 / g_n^{(0)})^{1/2}$; see `crrThetaZero_dist_caseIII_eta_zero_counterexample` and
   repaired `crrThetaZero_dist_gt_of_lam_eq_one` ($\eta \ne 0$) /

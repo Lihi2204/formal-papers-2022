@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elod P. Csirmaz, Laszlo Csirmaz, "Data
-   Synchronization: A Complete Theoretical Solution for Filesystems", arXiv:2210.04565 (v1),
+   Synchronization: A Complete Theoretical Solution for Filesystems", arXiv:2210.04565 (v2),
    https://arxiv.org/abs/2210.04565. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Data.Set.Finite.Lattice
 # State-Based and Command-Based Update Detectors
 
 This module formalizes Section 4.3 (Propositions 6 and 7) of Elod P. Csirmaz and Laszlo Csirmaz,
-*Data Synchronization: A Complete Theoretical Solution for Filesystems* (`arXiv:2210.04565v1`),
+*Data Synchronization: A Complete Theoretical Solution for Filesystems* (`arXiv:2210.04565v2`),
 under standard Lean axioms.
 
 ## Main declarations

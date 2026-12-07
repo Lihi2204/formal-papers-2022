@@ -51,9 +51,9 @@ Formalization of the main results of Priyanka Grover and Sushil Singla,
 
 ## Source correspondence
 
-- `Subdifferential_of_the_joint_numerical_radius.tex`: Section 1 (eq. (1.1), Theorem 1.1(i)–(ii)
-  `\label{main}`, Theorem 1.2 `\label{100000}`, Theorem 1.3 `\label{101010}`), Section 2 (Proofs of
-  Theorem 1.1, Theorem 1.2, and Theorem 1.3), and Section 3 (Remark 2).
+- `Subdifferential_of_the_joint_numerical_radius.tex`: Section 1 (eq. (1.1), Theorem 1.1(i)–(ii),
+  Theorem 1.2, Theorem 1.3), Section 2 (Proofs of Theorem 1.1, Theorem 1.2, and Theorem 1.3),
+  and Section 3 (Remark 2).
 -/
 
 public section
@@ -343,7 +343,7 @@ private lemma hilbert_cauchy_schwarz_eq_smul {H : Type*} [NormedAddCommGroup H]
     exact hre
   exact sub_eq_zero.1 (norm_eq_zero.1 (sq_eq_zero_iff.1 hnorm_sq))
 
-/-- **Theorem 1.1(i)** (`arXiv:2201.03055v2`, Theorem 1.1(i), `\label{main}`, eq. (1.3)): for
+/-- **Theorem 1.1(i)** (`arXiv:2201.03055v2`, Theorem 1.1(i), eq. (1.3)): for
 `A ≠ 0` in `MatrixTuple n d`, the subdifferential `∂ω(A)` equals the convex hull of
 `{(ω(A)⁻¹ * ⟪x, A_1 x⟫) x xᴴ, ..., (ω(A)⁻¹ * ⟪x, A_d x⟫) x xᴴ}` over all active unit vectors
 `x ∈ jointNumericalRadiusActiveSet A`. -/
@@ -550,7 +550,7 @@ theorem tupleSubdifferential_jointNumericalRadius_eq_convexHull {n d : ℕ}
   exact ⟨fun h ↦ ⟨e D, h, e.symm_apply_apply D⟩,
     fun ⟨w, hw, hwc⟩ ↦ hwc ▸ (e.apply_symm_apply w).symm ▸ hw⟩
 
-/-- **Theorem 1.1(ii)** (`arXiv:2201.03055v2`, Theorem 1.1(ii), `\label{main}`): for `A ≠ 0` and
+/-- **Theorem 1.1(ii)** (`arXiv:2201.03055v2`, Theorem 1.1(ii)): for `A ≠ 0` and
 `B` in `MatrixTuple n d`, the forward difference quotient `(ω(A + t B) - ω(A)) / t` converges as
 `t → 0⁺` to the attained maximum
 `max { ω(A)⁻¹ * Re ∑ k, conj ⟪x, A_k x⟫ * ⟪x, B_k x⟫ : x ∈ jointNumericalRadiusActiveSet A }`. -/
@@ -705,7 +705,7 @@ private lemma adjoint_tupleScalarMulCLM_apply {n d : ℕ} (B C : MatrixTuple n d
   conv_rhs => rw [mul_comm]
   rw [← star_mul, Complex.star_def, Complex.conj_re]
 
-/-- **Theorem 1.3** (`arXiv:2201.03055v2`, Theorem 1.3, `\label{101010}`): for `n ≥ 1` and
+/-- **Theorem 1.3** (`arXiv:2201.03055v2`, Theorem 1.3): for `n ≥ 1` and
 `A, B : MatrixTuple n d`, `ω(A + λ B) ≥ ω(A)` for all `λ ∈ ℂ^d` if and only if there exist `h ≥ 1`
 active unit vectors `x_1, ..., x_h ∈ jointNumericalRadiusActiveSet A` and positive weights
 `t_1, ..., t_h > 0` summing to `1` such that
@@ -979,7 +979,7 @@ private lemma adjoint_smulTupleCLM_apply {n d : ℕ} (B C : MatrixTuple n d) :
   simp only [PiLp.smul_apply, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
   rw [← star_mul, Complex.star_def, Complex.conj_re, mul_comm]
 
-/-- **Theorem 1.2** (`arXiv:2201.03055v2`, Theorem 1.2, `\label{100000}`): for `n ≥ 1` and
+/-- **Theorem 1.2** (`arXiv:2201.03055v2`, Theorem 1.2): for `n ≥ 1` and
 `A, B : MatrixTuple n d`, `IsJointNumericalRadiusOrthogonal A B` holds if and only if there exist
 `h ≥ 1` active unit vectors `x_1, ..., x_h ∈ jointNumericalRadiusActiveSet A` and positive weights
 `t_1, ..., t_h > 0` summing to `1` such that
@@ -1334,7 +1334,7 @@ end Remark2
 
 section CounterexampleAndWitness
 
-/-- Sanity check for eq. (1.1) (`\label{chap5:7898}`) of `arXiv:2201.03055v2`: the right-hand
+/-- Sanity check for eq. (1.1) of `arXiv:2201.03055v2`: the right-hand
 directional derivative formula genuinely requires pairing `Cᴴ` with the direction `B`
 (`Re trace(Cᴴ * B)`) rather than the base point `A` (`Re trace(Cᴴ * A)`). Indeed, for the
 Frobenius norm `f(X) = ‖X‖` on `Matrix (Fin 1) (Fin 1) ℂ`, `A = 1`, and `B = 0`, the right

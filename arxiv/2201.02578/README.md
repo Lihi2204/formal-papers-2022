@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2201.02578v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Arindam Mitra, *"Quantifying unsharpness of observables in an
 outcome-independent way"* (`arXiv:2201.02578v1`, `unsharpness_of-observables_v3.tex`;
 Int J Theor Phys 61, 236 (2022)). Every compiled definition, lemma, proposition, theorem, corollary,
@@ -10,7 +12,7 @@ in both directions: its first ($\mathcal{E}$ / $\Sigma_1 \ge \Sigma_2$) half is 
 an explicit $4$-outcome qubit POVM counterexample, whereas its second
 ($\mathcal{E}'$ / $\Sigma'_1 \ge \Sigma'_2$) half and its $\mathcal{E}'$ white-noise antitonicity
 property are proved unconditionally for all finite-outcome qubit POVMs (see
-`## Refuted Key Results` and `## Formalization Notes`).
+`## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -48,45 +50,18 @@ discrepancies in Remark 2 (zero-effect boundary case in dimension $d \ge 3$) and
 (missing factor of $2$) are documented with sharp repairs and counterexamples under
 `## Formalization Notes`.
 
-## Refuted Key Results
-
-- **Conjecture 1 (, `unsharpness_of-observables_v3.tex:793-795`, `arXiv:2201.02578v1`) — $\mathcal{E}$ / $\Sigma_1 \ge \Sigma_2$ assertion**:
-  The first assertion of Conjecture 1 (, claiming via Theorem 3 that every
-  finite-outcome qubit observable $\mathcal{A}$ with $\dim \mathcal{H} = 2$ satisfies
-  $\Sigma_1^{\mathcal{A}} \ge \Sigma_2^{\mathcal{A}}$ and
-  $\mathcal{E}(\mathcal{A}) \le \mathcal{E}(\mathcal{A}^\lambda)$ for all $\lambda \in [0, 1]$) is
-  refuted beyond dichotomic POVMs under standard Lean axioms (`propext`, `Classical.choice`,
-  `Quot.sound`) by `Papers.arxiv_2201_02578.not_conjecture1_sigma` and
-  `Papers.arxiv_2201_02578.not_conjecture1_unsharpness` (via the $4$-outcome nonzero-effect qubit
-  POVM `Papers.arxiv_2201_02578.conjecture1Counterexample` at $\lambda = 3/4$, paired with joint
-  non-vacuity witness `Papers.arxiv_2201_02578.conjecture1_hypotheses_nonempty`), whereas its
-  second assertion ($\Sigma'^{\mathcal{A}}_2 \le \Sigma'^{\mathcal{A}}_1$ and
-  $\mathcal{E}'(\mathcal{A}) \le \mathcal{E}'(\mathcal{A}^\lambda)$ for all $\lambda \in [0, 1]$,
-  via Theorem 4) holds unconditionally for all finite-outcome qubit POVMs and is proved in
-  `Papers.arxiv_2201_02578.qubit_sigmaPrime2_le_sigmaPrime1` and
-  `Papers.arxiv_2201_02578.qubit_unsharpnessAvg_le_whiteNoisePOVM`.
-- **Downstream results not formalized (depend on refuted Conjecture 1, )**:
-  The unnumbered Section 4.2 white-noise antitonicity corollary for $\mathcal{E}$
-  (`unsharpness_of-observables_v3.tex:797`, claiming
-  $\mathcal{E}(\mathcal{A}^{\lambda_2}) \ge \mathcal{E}(\mathcal{A}^{\lambda_1})$ for all
-  $0 \le \lambda_2 \le \lambda_1 \le 1$ and all qubit observables $\mathcal{A}$) is refuted at
-  $\lambda_1 = 1$, $\lambda_2 = 3/4$ by `Papers.arxiv_2201_02578.not_conjecture1_unsharpness` and
-  omitted, whereas its valid $\mathcal{E}'$ counterpart holds unconditionally for all finite-outcome
-  qubit POVMs and is formalized as
-  `Papers.arxiv_2201_02578.qubit_unsharpnessAvg_whiteNoisePOVM_antitone`.
-
 ## Formalization Notes
 
 All notes below pertain strictly to compiled source text in
 `unsharpness_of-observables_v3.tex` (`arXiv:2201.02578v1`,
 *Quantifying unsharpness of observables in an outcome-independent way* by Arindam Mitra).
 
-1. **Conjecture 1 (, `unsharpness_of-observables_v3.tex:793-795`, `arXiv:2201.02578v1`) — Partial refutation ($\mathcal{E}$ half refuted, $\mathcal{E}'$ half proved):**
-   - *Compiled source statement*: Conjecture 1 conjectures that for every qubit observable
-     $\mathcal{A}$ ($\dim \mathcal{H} = 2$), both $\Sigma_1^{\mathcal{A}} \ge \Sigma_2^{\mathcal{A}}$
-     (equivalently $\mathcal{E}(\mathcal{A}^\lambda) \ge \mathcal{E}(\mathcal{A})$ for all
+1. **Conjecture 1 (, `unsharpness_of-observables_v3.tex:793-795`, `arXiv:2201.02578v1`) — $\mathcal{E}$ half refuted, $\mathcal{E}'$ half proved:**
+   - *Compiled source statement*: Conjecture 1 conjectures that for every finite-outcome qubit
+     observable $\mathcal{A}$ ($\dim \mathcal{H} = 2$), both $\Sigma_1^{\mathcal{A}} \ge \Sigma_2^{\mathcal{A}}$
+     (equivalently, via Theorem 3, $\mathcal{E}(\mathcal{A}^\lambda) \ge \mathcal{E}(\mathcal{A})$ for all
      $\lambda \in [0, 1]$) and $\Sigma'^{\mathcal{A}}_1 \ge \Sigma'^{\mathcal{A}}_2$
-     (equivalently $\mathcal{E}'(\mathcal{A}^\lambda) \ge \mathcal{E}'(\mathcal{A})$ for all
+     (equivalently, via Theorem 4, $\mathcal{E}'(\mathcal{A}^\lambda) \ge \mathcal{E}'(\mathcal{A})$ for all
      $\lambda \in [0, 1]$) hold.
    - *Resolution*:
      - The first ($\mathcal{E}$ / $\Sigma_1 \ge \Sigma_2$) assertion does not hold beyond
@@ -98,15 +73,18 @@ All notes below pertain strictly to compiled source text in
        $\mathcal{E}(\mathcal{A}^{3/4}) = \frac{21}{32} < \frac{2}{3} = \mathcal{E}(\mathcal{A})$.
        This refutation is proved under standard Lean axioms (`propext`, `Classical.choice`,
        `Quot.sound`) in `Papers.arxiv_2201_02578.not_conjecture1_sigma` and
-       `Papers.arxiv_2201_02578.not_conjecture1_unsharpness` (which likewise refutes the
-       $\mathcal{E}$ white-noise antitonicity property discussed in the prose remark at
-       `unsharpness_of-observables_v3.tex:797` upon specializing to $\lambda_1 = 1, \lambda_2 = 3/4$),
-       paired with the joint non-vacuity witness
-       `Papers.arxiv_2201_02578.conjecture1_hypotheses_nonempty` and verified values
+       `Papers.arxiv_2201_02578.not_conjecture1_unsharpness`, paired with the joint non-vacuity
+       witness `Papers.arxiv_2201_02578.conjecture1_hypotheses_nonempty` and verified values
        `Papers.arxiv_2201_02578.sigma1_conjecture1Counterexample`,
        `Papers.arxiv_2201_02578.sigma2_conjecture1Counterexample`,
        `Papers.arxiv_2201_02578.unsharpness_conjecture1Counterexample`, and
        `Papers.arxiv_2201_02578.unsharpness_whiteNoisePOVM_conjecture1Counterexample`.
+     - *Downstream result not formalized*: The unnumbered Section 4.2 white-noise antitonicity
+       corollary for $\mathcal{E}$ (`unsharpness_of-observables_v3.tex:797`, claiming
+       $\mathcal{E}(\mathcal{A}^{\lambda_2}) \ge \mathcal{E}(\mathcal{A}^{\lambda_1})$ for all
+       $0 \le \lambda_2 \le \lambda_1 \le 1$ and all qubit observables $\mathcal{A}$) is refuted
+       at $\lambda_1 = 1$, $\lambda_2 = 3/4$ by `Papers.arxiv_2201_02578.not_conjecture1_unsharpness`
+       and omitted.
      - The second ($\mathcal{E}'$ / $\Sigma'_1 \ge \Sigma'_2$) assertion and its $\mathcal{E}'$
        white-noise antitonicity analog of Corollary 2 (discussed at
        `unsharpness_of-observables_v3.tex:797`) hold unconditionally for every finite-outcome qubit

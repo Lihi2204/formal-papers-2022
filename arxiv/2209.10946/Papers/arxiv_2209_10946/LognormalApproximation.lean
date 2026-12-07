@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zheng Shi, Haichuan Ding, Shaodan Ma,
    Kam-Weng Tam, Su Pan, "Inverse Moment Matching Based Analysis of Cooperative HARQ-IR over
-   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v1),
+   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v2),
    https://arxiv.org/abs/2209.10946. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,10 +30,10 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 Formalizes the lognormal base density and inverse moments, Meijer-$G$ mean and bivariate
 Lauricella $\Psi_2^{(2)}$ variance quadrature of $\ln(Y_K^D)$, closed-form lognormal Hankel
 orthonormal coefficients, the truncated inverse-moment matching PDF $\tilde f_N$ and CDF
-$\tilde F_N$, and additive log-moment decomposition for cooperative HARQ-IR (`arXiv:2209.10946v1`),
+$\tilde F_N$, and additive log-moment decomposition for cooperative HARQ-IR (`arXiv:2209.10946v2`),
 under standard Lean axioms.
 
-## Source correspondence (`TVT_round2.tex`, `arXiv:2209.10946v1`)
+## Source correspondence (`TVT_round2.tex`, `arXiv:2209.10946v2`)
 
 * §III-A Eq. (31) (`\label{eqn_lognormal_den}`), Eq. (34) (`\label{eqn_mom}`):
   `logNormalBasePDF_eq`, `logNormalInvMoment_eq_integral`.

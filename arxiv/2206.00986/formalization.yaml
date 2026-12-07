@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2206.00986"
     source_category: "arxiv"
     arxiv: "2206.00986"
+    arxiv_version: "v1"
     submitted_date: "2022-06-02"
     doi: "10.1007/s00025-022-01788-0"
     venue: "Results Math., 78 (2023) Paper 20, 34pp"

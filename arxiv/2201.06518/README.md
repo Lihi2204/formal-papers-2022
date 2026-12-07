@@ -1,5 +1,7 @@
 # Structured Model Order Reduction for Vibro-Acoustic Problems (`arXiv:2201.06518v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, structure-preserving projection and rational
 interpolation theorems, AAA barycentric Taylor–Neumann expansions, companion descriptor Lyapunov
 theory, second-order balanced truncation formulas, and reduced-order evaluation metrics presented in
@@ -20,7 +22,7 @@ together with the corresponding amended statement proved under standard Lean axi
 
 ---
 
-### 1. Proposition 1(b): Conjugate Transpose Inside Complex Differentiation (`sections/mor.tex`, line 224)
+### 1. Proposition 1(b)–(c): Conjugate Transpose Inside Complex Differentiation (`sections/mor.tex`, lines 224–239)
 
 - **Compiled statement in `arXiv:2201.06518v1`**: Under the Hermitian Petrov–Galerkin projection
   (Equation (15): $\widehat{\mathcal{G}}(s) = \mathcal{G}(s) V$,
@@ -94,7 +96,7 @@ together with the corresponding amended statement proved under standard Lean axi
 
 ---
 
-### 3. Equation (18): Untransposed Coupling Factor $S = W_{\mathrm{p}} V_{\mathrm{v}}$ (`sections/mor.tex`, line 593)
+### 3. Table 1 Row 8 and Equation (18): Missing Transposes on $T_{\mathrm{v}}$ and $S = W_{\mathrm{p}} V_{\mathrm{v}}$ (`sections/mor.tex`, lines 507, 593)
 
 - **Compiled statement in `arXiv:2201.06518v1`**: In the second-order structure-recovery balanced
   truncation method (`so`, last row of Table 1 and Equation (18)), the coupling matrix is written as
@@ -164,8 +166,8 @@ additional axioms or external hypotheses.
   realified projections, and collocated symmetric single-sided order doubling) are proved
   analytically in the modules below.
 - **Statement discrepancies**: Three typographical formula discrepancies in `arXiv:2201.06518v1`
-  (Proposition 1(b), Equation (16), and Equation (18)) are documented with compiling counterexamples
-  and proved repairs in `## Formalization Notes`.
+  (Proposition 1(b)–(c), Equation (16), and Table 1 Row 8 / Equation (18)) are documented with
+  compiling counterexamples and proved repairs in `## Formalization Notes`.
 
 ## Module Map
 
@@ -182,7 +184,6 @@ additional axioms or external hypotheses.
 | `Papers/arxiv_2201_06518/BalancedTruncation.lean` | §3.4 | Truncated `Matrix.CompactSVD` algebra, all eight second-order balanced truncation formulas (Table 1: `v`, `fv`, `vpm`, `pm`, `pv`, `vp`, `p`, `so`), biorthogonality and Gramian diagonalizations, and Chahlaoui et al. companion structure recovery (Equation (18)). |
 | `Papers/arxiv_2201_06518/DominantSubspace.lean` | §3.4, §4.1 | Dominant singular-subspace spectral error (`‖X - V Vᵀ X‖ = σ_{r+1}`) and rank recovery, one-sided Gramian SPD preservation, Equation (18) `S = W_p V_v` counterexample, and `Fin 2 → Fin 1` balanced truncation witness. |
 | `Papers/arxiv_2201_06518/EvaluationMetrics.lean` | §§4.1–4.5 | `MORscore` normalizations (`φ_r`, `φ_ε`) and trapezoidal quadrature (`trapezoidal_integral`), continuous vs. sampled band-limited relative `L_∞` error and greedy vanishing, Case A/B `sp` derivative vanishing (`m ≥ 3`), and the six projection variants (`tsimag`, `tsreal`, `osimaginput`, `osrealinput`, `osimagoutput`, `osrealoutput`) with conjugate-pair `± i ω` Hermite interpolation. |
-| `Papers/arxiv_2201_06518.lean` | All | Top-level umbrella re-exporting all modules of the formalization. |
 
 ### Shared Prerequisite Modules Added in `PaperLib/`
 

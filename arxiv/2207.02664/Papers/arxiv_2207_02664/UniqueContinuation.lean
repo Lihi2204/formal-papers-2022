@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Discrete Unique Continuation Across Weak Nodal Domains
 
-This module formalizes Lemma 4.4 of Zhang–Hou (`arXiv:2207.02664v1`): unconditional discrete
+This module formalizes Lemma 4.4 of Zhang–Hou (`arXiv:2207.02664v2`): unconditional discrete
 unique continuation across weak nodal domains of an eigenfunction of `Γ.normLaplacian` on any
 finite signed hypergraph with positive vertex degrees (both component-wise via `VertReachable` and
 globally on connected signed hypergraphs).
@@ -33,7 +33,7 @@ globally on connected signed hypergraphs).
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Lemma 4.4: `SignedHypergraph.weakDomain_const_of_vertReachable`,
     `SignedHypergraph.weakDomain_const_of_isEigenfunction`.
 -/

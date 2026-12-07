@@ -11,19 +11,19 @@ module
 -/
 
 public import Papers.arxiv_2202_03071.Defs
-public import PaperLib.Analysis.Matrix.KyFan
 
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
 import Mathlib.Analysis.InnerProductSpace.Subspace
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Topology.Order.IntermediateValue
+import PaperLib.Analysis.Matrix.KyFan
 import TauCeti.Analysis.InnerProductSpace.KyFan
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 /-!
 # Impossibility Result and Sharp Spectral Characterization for Fair PCA
 
-This module formalizes Section 2.1 and Appendix A.1 (`prop:impossibility`) of Hieu Vu, Toan Tran,
+This module formalizes Section 2.2 and Appendix A.1 (`prop:impossibility`) of Hieu Vu, Toan Tran,
 Man-Chung Yue, and Viet Anh Nguyen, "Distributionally Robust Fair Principal Components via Geodesic
 Descents" (`arXiv:2202.03071v1`):
 
@@ -62,7 +62,7 @@ Descents" (`arXiv:2202.03071v1`):
   `exists_isFairProjection_iff_eigenvalues_sum_bounds`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -203,7 +203,7 @@ theorem inner_mul_transpose_left {d r : ℕ} (U : Matrix (Fin d) (Fin r) ℝ)
 
 end StiefelComplement
 
-/-! ### 2. Fairness characterization and Proposition 1 (`prop:impossibility`) -/
+/-! ### 2. Fairness characterization and Proposition 2.2 (`prop:impossibility`) -/
 
 section Impossibility
 

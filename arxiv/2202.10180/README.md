@@ -1,5 +1,7 @@
 # Defining Long Words Succinctly in FO and MSO (`arXiv:2202.10180v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all results and proofs in Lauri Hella and Miikka Vilander, *Defining long words succinctly in FO and MSO* (`arXiv:2202.10180v1`, `singlewords.tex`).
 
 ## Source & Attribution

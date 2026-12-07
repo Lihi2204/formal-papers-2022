@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Itay Evron, Edward Moroshko, Rachel Ward,
    Nati Srebro, Daniel Soudry, "How catastrophic can catastrophic forgetting be in linear
-   regression?", arXiv:2205.09588 (v1), https://arxiv.org/abs/2205.09588. Original paper
+   regression?", arXiv:2205.09588 (v2), https://arxiv.org/abs/2205.09588. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Expected Forgetting under Random Task Orderings and Average Iterate Analysis
 
 This module formalizes Section 6 / Section 5.2 (`05b_other_orderings.tex`), Appendix D
-(`94_sec6.tex`), and Appendix E (`95_average_iterate.tex`) of `arXiv:2205.09588v1` under standard
+(`94_sec6.tex`), and Appendix E (`95_average_iterate.tex`) of `arXiv:2205.09588v2` under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on the average-rank, trace,
 finite-product measure bridge, and tuple-splitting lemmas in `RandomTraceBounds.lean`.
 

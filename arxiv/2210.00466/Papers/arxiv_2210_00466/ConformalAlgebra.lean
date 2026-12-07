@@ -27,18 +27,18 @@ This module formalizes the algebra and module classes of Sections 2 and 3 of Zha
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».LieConformalAlgebra`, `Papers.«arxiv-2210.00466».LieConformalHom`,
-  `Papers.«arxiv-2210.00466».LieConformalModule`,
-  `Papers.«arxiv-2210.00466».LieConformalAlgebra.adjointModule`
-- `Papers.«arxiv-2210.00466».LeftSymmetricConformalAlgebra`,
-  `Papers.«arxiv-2210.00466».LeftSymmetricConformalHom`,
-  `Papers.«arxiv-2210.00466».LeftSymmetricConformalEquiv`
-- `Papers.«arxiv-2210.00466».SubAdjacentLie`,
-  `Papers.«arxiv-2210.00466».SubAdjacentLie.subAdjBracket`,
-  `Papers.«arxiv-2210.00466».SubAdjacentLie.instLieConformalAlgebra`
+- `Papers.arxiv_2210_00466.LieConformalAlgebra`, `Papers.arxiv_2210_00466.LieConformalHom`,
+  `Papers.arxiv_2210_00466.LieConformalModule`,
+  `Papers.arxiv_2210_00466.LieConformalAlgebra.adjointModule`
+- `Papers.arxiv_2210_00466.LeftSymmetricConformalAlgebra`,
+  `Papers.arxiv_2210_00466.LeftSymmetricConformalHom`,
+  `Papers.arxiv_2210_00466.LeftSymmetricConformalEquiv`
+- `Papers.arxiv_2210_00466.SubAdjacentLie`,
+  `Papers.arxiv_2210_00466.SubAdjacentLie.subAdjBracket`,
+  `Papers.arxiv_2210_00466.SubAdjacentLie.instLieConformalAlgebra`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -150,7 +150,7 @@ class LeftSymmetricConformalAlgebra (K A : Type*) [CommRing K]
       evalMapAt K A (Fin 2) (MvPolynomial.X 1) (lprod b)
         (evalOnePolyAt K A (Fin 2) (MvPolynomial.X 0) (lprod a c))
 
-/-- A homomorphism of left-symmetric conformal algebras over $K$ (equation `\eqref{defi2.6}`). -/
+/-- A homomorphism of left-symmetric conformal algebras over $K$ (Eq. (4) (`main.tex:270`)). -/
 @[ext]
 structure LeftSymmetricConformalHom (K A B : Type*) [CommRing K]
     [AddCommGroup A] [Module K A] [Module K[X] A] [IsScalarTower K K[X] A]
@@ -338,7 +338,7 @@ instance instIsScalarTower [CommRing K] [AddCommGroup A] [Module K A] [Module K[
   smul_assoc r p x := by ext; exact smul_assoc _ _ _
 
 /-- Canonical $K[\partial]$-linear equivalence `SubAdjacentLie A ≃ₗ[K[X]] A`. -/
-def equiv (K A : Type*) [CommRing K] [AddCommGroup A] [Module K[X] A] :
+@[expose] def equiv (K A : Type*) [CommRing K] [AddCommGroup A] [Module K[X] A] :
     SubAdjacentLie A ≃ₗ[K[X]] A where
   toFun x := x.val
   invFun a := ⟨a⟩
@@ -369,7 +369,7 @@ variable (K A : Type*) [CommRing K] [AddCommGroup A] [Module K A] [Module K[X] A
   [IsScalarTower K K[X] A] [LeftSymmetricConformalAlgebra K A]
 
 /-- The sub-adjacent Lie conformal bracket on `A`: `[a_λ b] = a_λ b - b_{-∂-λ} a`. -/
-def subAdjBracket : A →ₗ[K] A →ₗ[K] PolynomialModule K A where
+@[expose] def subAdjBracket : A →ₗ[K] A →ₗ[K] PolynomialModule K A where
   toFun a :=
     { toFun := fun b ↦
         LeftSymmetricConformalAlgebra.lprod a b -
@@ -744,6 +744,77 @@ instance instLieConformalAlgebra : LieConformalAlgebra K (SubAdjacentLie A) wher
 end Instance
 
 end SubAdjacentLie
+
+/-- Transport a `LeftSymmetricConformalAlgebra` structure backward across a $K[\partial]$-linear
+equivalence. -/
+@[instance_reducible]
+def LeftSymmetricConformalAlgebra.ofEquiv {K A B : Type*} [CommRing K]
+    [AddCommGroup A] [Module K A] [Module K[X] A] [IsScalarTower K K[X] A]
+    [AddCommGroup B] [Module K B] [Module K[X] B] [IsScalarTower K K[X] B]
+    (instA : LeftSymmetricConformalAlgebra K A) (e : B ≃ₗ[K[X]] A) :
+    LeftSymmetricConformalAlgebra K B :=
+  let eK : B →ₗ[K] A := e.toLinearMap.restrictScalars K
+  let eSymmK : A →ₗ[K] B := e.symm.toLinearMap.restrictScalars K
+  let lp' : B →ₗ[K] B →ₗ[K] PolynomialModule K B :=
+    { toFun := fun b₁ ↦
+        (PolynomialModule.map K eSymmK).comp ((instA.lprod (e b₁)).comp eK)
+      map_add' := fun x₁ x₂ ↦ LinearMap.ext fun y ↦ by
+        simp only [LinearMap.comp_apply, map_add, LinearMap.add_apply]
+      map_smul' := fun r x ↦ LinearMap.ext fun y ↦ by
+        have hx : e (r • x) = r • e x := eK.map_smul r x
+        simp only [RingHom.id_apply, LinearMap.comp_apply, hx, map_smul, LinearMap.smul_apply] }
+  { lprod := lp'
+    lprod_partial_left := fun x y ↦ by
+      have hX : e ((Polynomial.X : K[X]) • x) = (Polynomial.X : K[X]) • e x := e.map_smul _ _
+      change PolynomialModule.map K eSymmK (instA.lprod (e ((Polynomial.X : K[X]) • x)) (e y)) =
+        -((Polynomial.X : K[X]) • PolynomialModule.map K eSymmK (instA.lprod (e x) (e y)))
+      rw [hX, instA.lprod_partial_left, map_neg, PolynomialModule.map_smul,
+        Algebra.algebraMap_self, Polynomial.map_id]
+    lprod_partial_right := fun x y ↦ by
+      have hX : e ((Polynomial.X : K[X]) • y) = (Polynomial.X : K[X]) • e y := e.map_smul _ _
+      change PolynomialModule.map K eSymmK (instA.lprod (e x) (e ((Polynomial.X : K[X]) • y))) =
+        shiftMul K B (PolynomialModule.map K eSymmK (instA.lprod (e x) (e y)))
+      rw [hX, instA.lprod_partial_right, shiftMul_apply, map_add, shiftMul_apply,
+        PolynomialModule.map_smul, Algebra.algebraMap_self, Polynomial.map_id]
+      congr 1
+      induction instA.lprod (e x) (e y) using PolynomialModule.induction_linear with
+      | zero => simp
+      | add u v hu hv => simp only [map_add, hu, hv]
+      | single k m => simp [partialPolyMap_single, eSymmK]
+    lprod_assoc_symm := fun x y z ↦ by
+      have hlt := congrArg (LinearMap.lTensor (MvPolynomial (Fin 2) K) eSymmK)
+        (instA.lprod_assoc_symm (e x) (e y) (e z))
+      have hF1 : ∀ (u : B) (a : A),
+          PolynomialModule.map K eSymmK (instA.lprod (e u) a) =
+            lp' u (e.symm.toLinearMap a) := fun u a ↦ by
+        change PolynomialModule.map K eSymmK (instA.lprod (e u) a) =
+          PolynomialModule.map K eSymmK (instA.lprod (e u) (e (e.symm a)))
+        rw [e.apply_symm_apply]
+      have hFflip : ∀ (w : B) (a : A),
+          PolynomialModule.map K eSymmK (instA.lprod.flip (e w) a) =
+            lp'.flip w (e.symm.toLinearMap a) := fun w a ↦ by
+        change PolynomialModule.map K eSymmK (instA.lprod a (e w)) =
+          PolynomialModule.map K eSymmK (instA.lprod (e (e.symm a)) (e w))
+        rw [e.apply_symm_apply]
+      rw [map_sub, map_sub,
+        evalMapAt_lTensor K eSymmK e.symm.toLinearMap _ _ _ (hFflip z),
+        evalOnePolyAt_map K A (Fin 2) e.symm.toLinearMap,
+        evalMapAt_lTensor K eSymmK e.symm.toLinearMap _ _ _ (hF1 x),
+        evalOnePolyAt_map K A (Fin 2) e.symm.toLinearMap,
+        evalMapAt_lTensor K eSymmK e.symm.toLinearMap _ _ _ (hFflip z),
+        evalOnePolyAt_map K A (Fin 2) e.symm.toLinearMap,
+        evalMapAt_lTensor K eSymmK e.symm.toLinearMap _ _ _ (hF1 y),
+        evalOnePolyAt_map K A (Fin 2) e.symm.toLinearMap] at hlt
+      exact hlt }
+
+@[simp]
+theorem LeftSymmetricConformalAlgebra.ofEquiv_lprod {K A B : Type*} [CommRing K]
+    [AddCommGroup A] [Module K A] [Module K[X] A] [IsScalarTower K K[X] A]
+    [AddCommGroup B] [Module K B] [Module K[X] B] [IsScalarTower K K[X] B]
+    (instA : LeftSymmetricConformalAlgebra K A) (e : B ≃ₗ[K[X]] A) (x y : B) :
+    (LeftSymmetricConformalAlgebra.ofEquiv instA e).lprod x y =
+      PolynomialModule.map K (e.symm.toLinearMap.restrictScalars K)
+        (instA.lprod (e x) (e y)) := by rfl
 
 end LeftSymmetricConformal
 

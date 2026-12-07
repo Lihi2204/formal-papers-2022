@@ -21,9 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2205.09105v1"
+    url: "https://arxiv.org/abs/2205.09105v2"
     source_category: "arxiv"
-    arxiv: "2205.09105v1"
+    arxiv: "2205.09105"
+    arxiv_version: "v2"
     venue: "arXiv:2205.09105v1 [math.FA] (May 2022)"
 
 related_formalizations:

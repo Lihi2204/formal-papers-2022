@@ -40,10 +40,10 @@ of Grover and Singla, *Subdifferential set of the joint numerical radius of a tu
 ## Source correspondence
 
 - `Subdifferential_of_the_joint_numerical_radius.tex` (Section 1, Introduction, and Section 2,
-  Proofs, eq. (2.1) (`\label{synk1}`)).
+  Proofs, eq. (2.1)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +68,7 @@ theorem real_inner_matrixTuple_eq_sum_re_trace {n d : ℕ} (A B : MatrixTuple n 
 
 /-- The subdifferential of a real-valued function `f` on `m × n` complex matrices at `A` with
 respect to the real Frobenius inner product. -/
-def matrixSubdifferential {m n : ℕ} (f : Matrix (Fin m) (Fin n) ℂ → ℝ)
+@[expose] def matrixSubdifferential {m n : ℕ} (f : Matrix (Fin m) (Fin n) ℂ → ℝ)
     (A : Matrix (Fin m) (Fin n) ℂ) : Set (Matrix (Fin m) (Fin n) ℂ) :=
   @TauCeti.subdifferential _ _ _ InnerProductSpace.toNormedSpace.toModule _
     InnerProductSpace.toNormedSpace.toModule (innerₗ _) (fun M ↦ (f M : EReal)) A
@@ -97,7 +97,7 @@ theorem mem_matrixSubdifferential_iff {m n : ℕ} (f : Matrix (Fin m) (Fin n) �
 
 /-- The subdifferential of a real-valued function `f` on `d`-tuples of `n × n` complex matrices
 at `A` with respect to the real `ℓ²` Frobenius inner product. -/
-def tupleSubdifferential {n d : ℕ} (f : MatrixTuple n d → ℝ) (A : MatrixTuple n d) :
+@[expose] def tupleSubdifferential {n d : ℕ} (f : MatrixTuple n d → ℝ) (A : MatrixTuple n d) :
     Set (MatrixTuple n d) :=
   @TauCeti.subdifferential _ _ _ InnerProductSpace.toNormedSpace.toModule _
     InnerProductSpace.toNormedSpace.toModule (innerₗ _) (fun M ↦ (f M : EReal)) A
@@ -204,7 +204,7 @@ private lemma continuous_quadFormTuple {n d : ℕ} (A : MatrixTuple n d) :
 
 /-- The *joint numerical radius* `ω(A)` of a `d`-tuple `A = (A₁, …, A_d)` of `n × n` complex
 matrices, defined as `sup_{‖x‖ = 1} (∑ k, |⟪x, A_k x⟫|²)^{1/2}`. -/
-noncomputable def jointNumericalRadius {n d : ℕ} (A : MatrixTuple n d) : ℝ :=
+@[expose] noncomputable def jointNumericalRadius {n d : ℕ} (A : MatrixTuple n d) : ℝ :=
   sSup {r : ℝ | ∃ x : EuclideanSpace ℂ (Fin n), ‖x‖ = 1 ∧
     r = Real.sqrt (∑ k : Fin d, ‖⟪x, (A k).toEuclideanLin x⟫_ℂ‖ ^ 2)}
 
@@ -456,7 +456,7 @@ theorem jointNumericalRadius_eq_sSup_sphere_sum {n d : ℕ} [NeZero n] [NeZero d
 
 /-- The rank-one operator `y ↦ ⟪x, y⟫_ℂ • x` on `ℂⁿ`, represented as the outer product matrix
 `x xᴴ`. -/
-def rankOneSelf {n : ℕ} (x : EuclideanSpace ℂ (Fin n)) : Matrix (Fin n) (Fin n) ℂ :=
+@[expose] def rankOneSelf {n : ℕ} (x : EuclideanSpace ℂ (Fin n)) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.vecMulVec x.ofLp (star x.ofLp)
 
 /-- Unfolding lemma for `rankOneSelf`. -/

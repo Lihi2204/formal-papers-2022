@@ -20,7 +20,7 @@ public import Mathlib.Algebra.Order.Group.End
 # Digraph Automorphisms, Strong Automorphism Digraph, Permutation Part, and Polarities
 
 Formalizes Section 2.5 (lines 188–197) and Section 3.3 (lines 375–476) of Shi et al.,
-"Self-dual Hadamard bent sequences" (`arXiv:2203.16439v1`): digraph adjacency matrices and
+"Self-dual Hadamard bent sequences" (`arXiv:2203.16439v2`): digraph adjacency matrices and
 automorphisms (`Digraph.adjMatrix`, `digraphIsoToPerm`, `perm_adj_iff_permMatrix_comm_adjMatrix`),
 strong automorphism digraph `G(H)` and Theorem 2 (`hadamardSAutDigraph`,
 `hadamardSAutDigraph_disjoint_outNeighborSet_iff`, `thmTwoHadamardSAutMulEquivDigraphAut`,

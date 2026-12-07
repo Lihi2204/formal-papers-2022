@@ -1,5 +1,7 @@
 # Formalization of arXiv:2209.00705v1 — *Finite groups with large Chermak-Delgado lattices*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Source Paper**: Georgiana Fasolă and Marius Tărnăuceanu, *Finite groups with large Chermak-Delgado
 lattices* (`main.tex`, `arXiv:2209.00705v1`, September 1, 2022;
 *Bulletin of the Australian Mathematical Society*, 2022, DOI: `10.1017/S0004972722000806`).  

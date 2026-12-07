@@ -1,5 +1,7 @@
 # Interpolating Location Data with Brownian Motion (`arXiv:2207.01618v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Ludo Dekker, Kerim Đelić, Maarten van Dijk, Sven Holtrop, Noah Keuper,
   Lizanne van der Laan, Tess van Leeuwen, Caspar Meijs, Hanneke Schroten, and Lisanne van Wijk
 * **Title**: *Interpolating Location Data with Brownian Motion*

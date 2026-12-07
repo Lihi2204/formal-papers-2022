@@ -1,12 +1,13 @@
 module
 
-public import Papers.arxiv_2208_05765.OperationsAndExample
+public import Papers.arxiv_2208_05765.GradedCIFSubalgebras
+import Papers.arxiv_2208_05765.OperationsAndExample
 
 /-!
 # Lie Superalgebra Anti-Homomorphisms and Anti-CIF Lie Sub-superalgebras
 
 Formalization of Section 4 of Ameer Jaber, *On Complex Intuitionistic Fuzzy Lie
-Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`,
+Sub-superalgebras* (`arXiv:2208.05765v2`, `main.tex`,
 `lines 494–702`).
 
 ## Main declarations
@@ -22,7 +23,7 @@ Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`,
 - `IsAntiCIFLieSubsuperalgebra.comap`, `IsAntiCIFIdeal.comap`: preimage `φ⁻¹(A)` under a Lie
   superalgebra anti-homomorphism (Proposition 4.3, `main.tex:525–588`).
 - `IsAntiCIFLieSubsuperalgebra.map`, `IsAntiCIFIdeal.map`: surjective image `φ(A)` under a Lie
-  superalgebra anti-homomorphism (Proposition 4.4 `\label{sec4-1}`, `main.tex:589–670`).
+  superalgebra anti-homomorphism (Proposition 4.4, `main.tex:589–670`).
 - `CIFSet.map_add`, `IsAntiCIFIdeal.map_add`: preservation of sums `φ(A + B) = φ(A) + φ(B)` and
   anti-CIF ideals under surjective anti-homomorphisms (Theorem 4.5, `main.tex:671–702`).
 
@@ -31,7 +32,7 @@ Sub-superalgebras* (`arXiv:2208.05765v1`, `main.tex`,
 - `main.tex`: Section 4, `lines 494–702`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_05765
 
@@ -46,7 +47,7 @@ variable [AddCommGroup V'] [Module K V']
 /-- A `K`-linear map `φ : V →ₗ[K] V'` between Lie superalgebras `(V, ℒ)` and `(V', ℒ')` is a Lie
 superalgebra anti-homomorphism (`main.tex:511–518`) if it is even (`φ(V_α) ⊆ V'_α`) and
 anti-preserves the superbracket (`φ([x, y]) = -[φ(x), φ(y)]`). -/
-def IsLieSuperalgebraAntiHom (ℒ : ZMod 2 → Submodule K V) [DirectSum.Decomposition ℒ]
+@[expose] def IsLieSuperalgebraAntiHom (ℒ : ZMod 2 → Submodule K V) [DirectSum.Decomposition ℒ]
     [LieSuperalgebra K ℒ] (ℒ' : ZMod 2 → Submodule K V') [DirectSum.Decomposition ℒ']
     [LieSuperalgebra K ℒ'] (φ : V →ₗ[K] V') : Prop :=
   TauCeti.LinearMap.IsHomogeneous φ ℒ ℒ' 0 ∧
@@ -68,7 +69,7 @@ variable {K A B : Type*} [Field K] [Ring A] [Algebra K A] [Ring B] [Algebra K B]
 /-- A `K`-linear map `φ : A →ₗ[K] B` between `ℤ₂`-graded `K`-algebras `(A, 𝒜)` and `(B, ℬ)` is
 a graded algebra anti-homomorphism (`main.tex:495–496`) if it preserves parity and satisfies
 `φ(a_α b_β) = (-1)^{αβ} φ(b_β) φ(a_α)` on homogeneous elements. -/
-def IsGradedAlgebraAntiHom (𝒜 : ZMod 2 → Submodule K A) (ℬ : ZMod 2 → Submodule K B)
+@[expose] def IsGradedAlgebraAntiHom (𝒜 : ZMod 2 → Submodule K A) (ℬ : ZMod 2 → Submodule K B)
     (φ : A →ₗ[K] B) : Prop :=
   TauCeti.LinearMap.IsHomogeneous φ 𝒜 ℬ 0 ∧
     ∀ ⦃i j : ZMod 2⦄ ⦃a b : A⦄, a ∈ 𝒜 i → b ∈ 𝒜 j → φ (a * b) = koszulSign i j • (φ b * φ a)
@@ -118,14 +119,14 @@ variable (ℒ : ZMod 2 → Submodule K V) [DirectSum.Decomposition ℒ] [LieSupe
 
 /-- Anti-complex intuitionistic fuzzy (anti-CIF) Lie sub-superalgebra of `(V, ℒ)`
 (`main.tex:519–523`). -/
-def IsAntiCIFLieSubsuperalgebra (A : CIFSet V) : Prop :=
+@[expose] def IsAntiCIFLieSubsuperalgebra (A : CIFSet V) : Prop :=
   IsZ2GradedCIFVectorSubspace K ℒ A ∧
     ∀ x y : V,
       A.mem x ⊓ A.mem y ≤ A.mem (-bracket ℒ x y) ∧
         A.nonMem (-bracket ℒ x y) ≤ A.nonMem x ⊔ A.nonMem y
 
 /-- Anti-complex intuitionistic fuzzy (anti-CIF) ideal of `(V, ℒ)` (`main.tex:523–524`). -/
-def IsAntiCIFIdeal (A : CIFSet V) : Prop :=
+@[expose] def IsAntiCIFIdeal (A : CIFSet V) : Prop :=
   IsZ2GradedCIFVectorSubspace K ℒ A ∧
     ∀ x y : V,
       A.mem x ⊔ A.mem y ≤ A.mem (-bracket ℒ x y) ∧
@@ -338,7 +339,7 @@ theorem IsAntiCIFIdeal.comap {φ : V →ₗ[K] V'}
     have hbr := (hA.2 (φ x) (φ y)).2
     rwa [hA.1.1.nonMem_neg] at hbr
 
-/-- Proposition 4.4 (`\label{sec4-1}`, `main.tex:589–670`, sub-superalgebra case): if
+/-- Proposition 4.4 (`main.tex:589–670`, sub-superalgebra case): if
 `φ : V →ₗ[K] V'` is a Lie superalgebra anti-homomorphism and `A` is an anti-CIF Lie
 sub-superalgebra of `(V, ℒ)`, then `φ(A)` is an anti-CIF Lie sub-superalgebra of `(V', ℒ')`
 (generalizing `main.tex:590` by not requiring surjectivity of `φ` for sub-superalgebras). -/
@@ -366,7 +367,7 @@ theorem IsAntiCIFLieSubsuperalgebra.map {φ : V →ₗ[K] V'}
       _ = A.nonMem (-bracket ℒ a b) := (hA.1.1.nonMem_neg _).symm
       _ ≤ A.nonMem a ⊔ A.nonMem b := (hA.2 a b).2
 
-/-- Proposition 4.4 (`\label{sec4-1}`, `main.tex:589–670`, ideal case): if `φ : V →ₗ[K] V'` is a
+/-- Proposition 4.4 (`main.tex:589–670`, ideal case): if `φ : V →ₗ[K] V'` is a
 surjective Lie superalgebra anti-homomorphism and `A` is an anti-CIF ideal of `(V, ℒ)`, then
 `φ(A)` is an anti-CIF ideal of `(V', ℒ')`. -/
 theorem IsAntiCIFIdeal.map {φ : V →ₗ[K] V'}

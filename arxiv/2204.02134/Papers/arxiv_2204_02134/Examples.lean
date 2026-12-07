@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Anilkumar Parsi, Andrea Iannelli, and Roy S. Smith, "Scalable tube model predictive control of
-uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v1),
+uncertain linear systems using ellipsoidal sets", arXiv:2204.02134 (v3),
 https://arxiv.org/abs/2204.02134. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,11 +18,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Intended-Domain Mass-Spring-Damper Benchmark and Joint Non-Vacuity (`arXiv:2204.02134v1`)
+# Intended-Domain Mass-Spring-Damper Benchmark and Joint Non-Vacuity (`arXiv:2204.02134v3`)
 
 Formalization of an explicit discrete-time uncertain mass-spring-damper (MSD) linear fractional
 transformation (LFT) system modeled on Section 5.1 (`\eqref{eq:MSD_Dyn}`) of *Scalable tube model
-predictive control of uncertain linear systems using ellipsoidal sets* (`arXiv:2204.02134v1`),
+predictive control of uncertain linear systems using ellipsoidal sets* (`arXiv:2204.02134v3`),
 establishing **joint intended-domain non-vacuity** across all offline and online hypotheses and
 main theorems:
 

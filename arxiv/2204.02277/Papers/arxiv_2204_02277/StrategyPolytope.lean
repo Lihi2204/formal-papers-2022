@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nick Dimou, "An Introduction to Complex
-   Game Theory", arXiv:2204.02277 (v1), https://arxiv.org/abs/2204.02277, DOI:
+   Game Theory", arXiv:2204.02277 (v2), https://arxiv.org/abs/2204.02277, DOI:
    https://doi.org/10.48550/arXiv.2204.02277. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,10 +19,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Complex Strategy Sets and Strategy Polytopes (`arXiv:2204.02277v1`, Section 3)
+# Complex Strategy Sets and Strategy Polytopes (`arXiv:2204.02277v2`, Section 3)
 
 This module formalizes Section 3 of Nick Dimou, *An Introduction to Complex Game Theory*
-(`arXiv:2204.02277v1`), under standard Lean axioms: sector-argument algebra for
+(`arXiv:2204.02277v2`), under standard Lean axioms: sector-argument algebra for
 $\alpha \in (0, \frac{\pi}{2})$, convexity and the $m^2$ extreme points
 $T^m_\alpha = \mathcal{A}(S^m_\alpha) = \{d^0, \dots, d^{m^2 - 1}\}$ of $S^m_\alpha$, and the
 constructive $(\lambda_i, \mu_i, \kappa_i)$ decomposition and finite pair extraction proving that

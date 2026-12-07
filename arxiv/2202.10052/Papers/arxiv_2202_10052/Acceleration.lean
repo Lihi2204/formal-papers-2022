@@ -22,7 +22,7 @@ Formalizes Section 5.5 (active component triple domains , consecutive active-set
 indicator , Algorithm 2  and its subsequential
 convergence theorems, and Algorithm 3  with active triple identification) of
 Jan Harold Alcantara and Ching-pei Lee, *Global convergence and acceleration of projection methods
-for feasibility problems involving union convex sets* (`arXiv:2202.10052v1`,
+for feasibility problems involving union convex sets* (`arXiv:2202.10052v4`,
 `pm-lcp.tex`, lines 3660–3775), under standard Lean axioms.
 
 ## Main declarations

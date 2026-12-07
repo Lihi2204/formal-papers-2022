@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ inflection boundary, unconditional strict $3$-Lax entropy inequalities along the
 state family $R^*$, compositional slice specialization, and an explicit cubic Buckley–Leverett
 witness from Section 7.1.1 (`Surfacecomplexx1.tex`, lines 959–1003) of A. C. Alvarez,
 J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical modeling*
-(`arXiv:2207.05625v1`), proved under standard Lean axioms.
+(`arXiv:2207.05625v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ J. Bruining, and D. Marchesin, *Nonlinear wave interactions in geochemical model
 
 - In `Surfacecomplexx1.tex` line 976, $\lambda_{\Lambda_2}(C) = \sigma(C, R)$ is a subscript typo
   for the characteristic Buckley–Leverett shock tangency $\lambda_s(C) = \sigma(C, R)$ (cf. Figure
-  2 caption on line 971 giving $\lambda_s(C) = 5.26 \times 10^{-5} = \sigma(C, R)$ vs.
+  4 caption on line 971 giving $\lambda_s(C) = 5.26 \times 10^{-5} = \sigma(C, R)$ vs.
   $\lambda_{\Lambda_2}(C) = 3.42 \times 10^{-5}$, and line 990 writing $\sigma(B, R) =
   \lambda_s(B)$ for the analogous characteristic Buckley–Leverett shock in Example 2).
 -/

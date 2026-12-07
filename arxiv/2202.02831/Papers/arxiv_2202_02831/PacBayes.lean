@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Orvieto, Hans Kersting, Frank
    Proske, Francis Bach, Aurelien Lucchi, "Anticorrelated Noise Injection for Improved
-   Generalization", arXiv:2202.02831 (v1), https://arxiv.org/abs/2202.02831. Original paper
+   Generalization", arXiv:2202.02831 (v3), https://arxiv.org/abs/2202.02831. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Finite
 /-!
 # Connection with PAC-Bayes Bounds and Expected Sharpness
 
-This module formalizes Section 2.2 (`sec:conection_pacbayes`) of `arXiv:2202.02831v1`, proving the
+This module formalizes Section 2.2 (`sec:conection_pacbayes`) of `arXiv:2202.02831v3`, proving the
 fixed-temperature expected-sharpness PAC-Bayes generalization bound (`thm:pac`) and the exact
 quadratic expected-sharpness identity relating expected perturbation loss to the Hessian trace
 (`eq:trace_hess_pac`). All proofs use standard Lean axioms.

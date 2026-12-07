@@ -45,8 +45,7 @@ axioms, building on `Papers.arxiv_2202_11223.WhiteNoiseLimit`:
 
 ## Source correspondence
 
-- `MomentClosure.tex`, Section 5 (,
-  lines 348–461), Eq. (24) & lines 452–461:
+- `MomentClosure.tex`, Section 5 (lines 348–461), Equations (24)–(31):
   `averagedDysonHomogeneousTerm`, `adjacentContractionSum`,
   `adjacentContractionSum_eq_averagedDysonHomogeneousTerm`, `hasSum_averagedDysonHomogeneousTerm`,
   `tendsto_integral_dysonTermLeft_multiplicativeNoiseOp`, `tendsto_integral_dysonTermLeft_first`,
@@ -61,7 +60,7 @@ axioms, building on `Papers.arxiv_2202_11223.WhiteNoiseLimit`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,7 +76,7 @@ section DysonTermWhiteNoiseLimit
 /-- Homogeneous degree-`n` component of the averaged Picard–Dyson expansion, summing all simplex
 integrals over `Ω_m(t)` of operator words `opClusterWord C ((g^2 / 2) • V^2) m K` with
 `m + K.card = n` (degree `1` for `C` and degree `2` for `(g^2 / 2) • V^2`). -/
-def averagedDysonHomogeneousTerm {B : Type*} [NormedRing B] [NormedAlgebra ℝ B]
+@[expose] def averagedDysonHomogeneousTerm {B : Type*} [NormedRing B] [NormedAlgebra ℝ B]
     (C V : ℝ → B) (g : ℝ) (n : ℕ) (t : ℝ) : B :=
   ∑ m ∈ Finset.range (n + 1),
     ∑ K ∈ Finset.univ.filter (fun K : Finset (Fin m) ↦ m + K.card = n),
@@ -177,7 +176,7 @@ theorem averagedDysonHomogeneousTerm_three {B : Type*} [NormedRing B] [NormedAlg
 /-- Total `n`-th order white-noise contraction sum obtained by summing the cluster-contracted
 simplex integrals of `tendsto_wickPairingWeight_setIntegral` over all subsets `S : Finset (Fin n)`
 and all adjacent pairings `P'` of `S`. -/
-def adjacentContractionSum {B : Type*} [NormedRing B] [NormedAlgebra ℝ B]
+@[expose] def adjacentContractionSum {B : Type*} [NormedRing B] [NormedAlgebra ℝ B]
     (C V : ℝ → B) (g : ℝ) (n : ℕ) (t : ℝ) : B :=
   ∑ S : Finset (Fin n),
     ∑ P' ∈ (Finset.univ.filter fun P' : Finpartition S ↦ P'.IsPairing).attach,
@@ -571,7 +570,7 @@ private lemma wordContraction_integral_eq {B : Type*} [NormedRing B] [NormedAlge
   · let B_r : Finset (Fin n) := {posLower K hd r hr, posUpper K hd r}
     have hBr : B_r ∈ (wordPairing K hd).parts :=
       Finset.mem_image_of_mem _ (Finset.mem_attach _ ⟨r, hr⟩)
-    let hb := isPairing_card_eq (isAdjacentPairing_wordPairing K hd).1 hBr
+    let hb := Finpartition.isPairing_iff.mp (isAdjacentPairing_wordPairing K hd).1 _ hBr
     have hle := (posLower_lt_posUpper K hd r hr).le
     rw [adjacentCollapseMap_apply,
       show posLower K hd r hr = pairMin B_r hb from (min'_pair_of_le hle _).symm,
@@ -599,7 +598,7 @@ private lemma exists_word_of_isAdjacentPairing {n : ℕ} (S : Finset (Fin n))
     obtain ⟨B, _, rfl⟩ := Finset.mem_image.mp hu; exact P'.le B.2 (pairMin_mem _)
   have hS_card : S.card = 2 * k := by
     have := Finpartition.sum_card_parts P'
-    rw [Finset.sum_congr rfl fun B hB ↦ isPairing_card_eq hP hB,
+    rw [Finset.sum_congr rfl fun B hB ↦ Finpartition.isPairing_iff.mp hP _ hB,
       Finset.sum_const, smul_eq_mul] at this; omega
   have hk_le_n : k ≤ n := by have := (Finset.card_le_univ S).trans_eq (Fintype.card_fin n); omega
   let m : ℕ := n - k
@@ -618,13 +617,13 @@ private lemma exists_word_of_isAdjacentPairing {n : ℕ} (S : Finset (Fin n))
     rw [hbij_K, Finset.card_sdiff_of_subset hU_sub_S, hS_card, hU_card]; omega
   have hd : m + K.card = n := by omega
   have hmin_U (B : Finset (Fin n)) (hB : B ∈ P'.parts) :
-      pairMin B (isPairing_card_eq hP hB) ∈ U :=
+      pairMin B (Finpartition.isPairing_iff.mp hP _ hB) ∈ U :=
     Finset.mem_image_of_mem _ (Finset.mem_attach _ ⟨B, hB⟩)
   have hmax_of_notMem {x : Fin n} (hxS : x ∈ S) (hxnU : x ∉ U) :
-      ∃ B, ∃ hB : B ∈ P'.parts, x = pairMax B (isPairing_card_eq hP hB) ∧
-        x.1 = (pairMin B (isPairing_card_eq hP hB)).1 + 1 := by
+      ∃ B, ∃ hB : B ∈ P'.parts, x = pairMax B (Finpartition.isPairing_iff.mp hP _ hB) ∧
+        x.1 = (pairMin B (Finpartition.isPairing_iff.mp hP _ hB)).1 + 1 := by
     obtain ⟨B, hB, hxB⟩ := P'.exists_mem hxS
-    let hb := isPairing_card_eq hP hB; rw [pair_eq_pairMin_pairMax hb] at hxB
+    let hb := Finpartition.isPairing_iff.mp hP _ hB; rw [pair_eq_pairMin_pairMax hb] at hxB
     exact (Finset.mem_insert.mp hxB).elim (fun h ↦ absurd (h ▸ hmin_U B hB) hxnU) fun h ↦
       ⟨B, hB, Finset.mem_singleton.mp h, (Finset.mem_singleton.mp h) ▸ hadj.2 B hB _
         (pairMin_mem hb) _ (pairMax_mem hb) (pairMin_lt_pairMax hb)⟩
@@ -654,7 +653,7 @@ private lemma exists_word_of_isAdjacentPairing {n : ℕ} (S : Finset (Fin n))
           obtain ⟨hqK, hqr⟩ := Finset.mem_filter.mp hq
           obtain ⟨B, hB, hq_max, _⟩ :=
             hmax_of_notMem (Finset.mem_filter.mp hqK).2 (Finset.mem_compl.mp (α q).2)
-          let hb := isPairing_card_eq hP hB
+          let hb := Finpartition.isPairing_iff.mp hP _ hB
           rw [show (⟨(α q).1.1 - 1, by have := (α q).1.2; omega⟩ : Fin n) = pairMin B hb from
             Fin.ext (by dsimp; omega)]
           exact Finset.mem_filter.mpr
@@ -669,7 +668,7 @@ private lemma exists_word_of_isAdjacentPairing {n : ℕ} (S : Finset (Fin n))
       have huU : u ∈ U := by simpa using hunUc
       dsimp only [U] at huU; rw [pairingLowerSet_def] at huU
       obtain ⟨⟨B, hB⟩, _, rfl⟩ := Finset.mem_image.mp huU
-      let hb := isPairing_card_eq hP hB; let v := pairMax B hb
+      let hb := Finpartition.isPairing_iff.mp hP _ hB; let v := pairMax B hb
       have hadj_B : v.1 = (pairMin B hb).1 + 1 :=
         hadj.2 B hB _ (pairMin_mem hb) _ (pairMax_mem hb) (pairMin_lt_pairMax hb)
       have hv_le : v ≤ (α r).1 := by
@@ -689,7 +688,7 @@ private lemma exists_word_of_isAdjacentPairing {n : ℕ} (S : Finset (Fin n))
     change B ∈ K.attach.image _ at hB; obtain ⟨⟨r, hr⟩, _, rfl⟩ := Finset.mem_image.mp hB
     obtain ⟨B', hB', hmax_eq, _⟩ :=
       hmax_of_notMem (Finset.mem_filter.mp hr).2 (Finset.mem_compl.mp (α r).2)
-    let hb' := isPairing_card_eq hP hB'
+    let hb' := Finpartition.isPairing_iff.mp hP _ hB'
     have hmin_eq : pairMin B' hb' = posLower K hd r hr := Fin.ext (by
       have hstep : (posUpper K hd r).1 = (posLower K hd r hr).1 + 1 := by
         dsimp only [posUpper, posLower]; rw [leCard_eq_ltCard_add_one hr]; omega
@@ -1043,14 +1042,14 @@ private lemma setIntegral_cube_pairing_le {ρ : ℝ → ℝ} (hρ : IsSymmetricC
   classical
   have hk_parts : P'.parts.card = k := by
     have := Finpartition.sum_card_parts P'
-    rw [Finset.sum_congr rfl fun B hB ↦ isPairing_card_eq hP hB, Finset.sum_const, smul_eq_mul,
-      Finset.card_univ, Fintype.card_fin] at this; omega
+    rw [Finset.sum_congr rfl fun B hB ↦ Finpartition.isPairing_iff.mp hP _ hB, Finset.sum_const,
+      smul_eq_mul, Finset.card_univ, Fintype.card_fin] at this; omega
   let eIdx : P'.parts ⊕ P'.parts ≃ Fin (2 * k) := Equiv.ofBijective
-    (Sum.elim (fun B ↦ pairMin B.1 (isPairing_card_eq hP B.2))
-      (fun B ↦ pairMax B.1 (isPairing_card_eq hP B.2)))
+    (Sum.elim (fun B ↦ pairMin B.1 (Finpartition.isPairing_iff.mp hP _ B.2))
+      (fun B ↦ pairMax B.1 (Finpartition.isPairing_iff.mp hP _ B.2)))
     ((Fintype.bijective_iff_surjective_and_card _).mpr ⟨fun x ↦ by
       obtain ⟨B, hB, hxB⟩ := P'.exists_mem (Finset.mem_univ x)
-      rw [pair_eq_pairMin_pairMax (isPairing_card_eq hP hB)] at hxB
+      rw [pair_eq_pairMin_pairMax (Finpartition.isPairing_iff.mp hP _ hB)] at hxB
       exact (Finset.mem_insert.mp hxB).elim (fun h1 ↦ ⟨.inl ⟨B, hB⟩, h1.symm⟩)
         fun hx' ↦ ⟨.inr ⟨B, hB⟩, (Finset.mem_singleton.mp hx').symm⟩,
       by rw [Fintype.card_sum, Fintype.card_coe, hk_parts, Fintype.card_fin, two_mul]⟩)
@@ -1075,7 +1074,7 @@ private lemma setIntegral_cube_pairing_le {ρ : ℝ → ℝ} (hρ : IsSymmetricC
     by_cases hp_mem : Θ p ∈ Set.pi Set.univ (fun _ : Fin (2 * k) ↦ Icc 0 t)
     · rw [Set.indicator_of_mem hp_mem, ← Finset.prod_coe_sort P'.parts]
       refine Finset.prod_congr rfl fun B _ ↦ ?_
-      let hb := isPairing_card_eq hP B.2
+      let hb := Finpartition.isPairing_iff.mp hP _ B.2
       have h1 : (p B).1 ∈ Icc 0 t := hΘ_min p B ▸ hp_mem _ trivial
       have h2 : (p B).2 ∈ Icc 0 t := hΘ_max p B ▸ hp_mem _ trivial
       change pairBlockWeight (fun i j ↦ R (Θ p i) (Θ p j)) B.1 = f2 (p B)
@@ -1181,7 +1180,7 @@ theorem tendsto_integral_dysonSeriesLeft_multiplicativeNoiseOp {Ω B : Type*} [M
       0 ≤ wickPairingWeight R S s := by
     rw [wickPairingWeight_def]
     refine Finset.sum_nonneg fun P' hP' ↦ Finset.prod_nonneg fun B hB ↦ ?_
-    let hb := isPairing_card_eq (Finset.mem_filter.mp hP').2 hB
+    let hb := Finpartition.isPairing_iff.mp (Finset.mem_filter.mp hP').2 _ hB
     rw [pair_eq_pairMin_pairMax hb, pairBlockWeight_pair (pairMin_lt_pairMax hb).ne
       (hRsym (s _) (s _)), hR_eq (hs.1 _) (hs.1 _)]
     exact mul_nonneg (sq_nonneg g) (hρ.rescaled_nonneg hε _)
@@ -1346,7 +1345,7 @@ section NonadjacentMatrixWitness
 /-- Non-adjacent third-order Ornstein–Uhlenbeck correlation integral
 `∫_{Ω_3(t)} R_{OU}(s_2, s_0) • (V(s_2) * (C(s_1) * V(s_0))) ds` (`MomentClosure.tex`,
 lines 452–461). -/
-def nonadjacentThirdOrderTerm {B : Type*} [NormedRing B] [NormedAlgebra ℝ B]
+@[expose] def nonadjacentThirdOrderTerm {B : Type*} [NormedRing B] [NormedAlgebra ℝ B]
     (C V : ℝ → B) (γ σ t : ℝ) : B :=
   ∫ s in orderedTimeSimplex 3 t, ouCorrelation γ σ (s 2) (s 0) • (V (s 2) * (C (s 1) * V (s 0)))
 
@@ -1389,18 +1388,18 @@ theorem tendsto_nonadjacentThirdOrderTerm_ou_zero {B : Type*} [NormedRing B]
       obtain ⟨B₀, hB₀, h0B⟩ :=
         P'.1.exists_mem (by decide : (0 : Fin 3) ∈ ({0, 2} : Finset (Fin 3)))
       have hB_eq : B₀ = {0, 2} := Finset.eq_of_subset_of_card_le (P'.1.le hB₀)
-        (by rw [isPairing_card_eq hadj.1 hB₀]; decide)
+        (by rw [Finpartition.isPairing_iff.mp hadj.1 _ hB₀]; decide)
       have hstep := hadj.2 B₀ hB₀ 0 h0B 2 (hB_eq ▸ by decide) (by decide)
       change 2 = 0 + 1 at hstep; omega] at hlim
   exact hlim.congr' hev.symm
 
 /-- Canonical nilpotent deterministic `2 × 2` matrix witness `E_{01}`. -/
-def witnessDetMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 1], ![0, 0] ]
+@[expose] def witnessDetMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 1], ![0, 0] ]
 
 theorem witnessDetMatrix_def : witnessDetMatrix = Matrix.of ![![0, 1], ![0, 0] ] := rfl
 
 /-- Canonical nilpotent fluctuation `2 × 2` matrix witness `E_{10}`. -/
-def witnessAdvMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 0], ![1, 0] ]
+@[expose] def witnessAdvMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 0], ![1, 0] ]
 
 theorem witnessAdvMatrix_def : witnessAdvMatrix = Matrix.of ![![0, 0], ![1, 0] ] := rfl
 

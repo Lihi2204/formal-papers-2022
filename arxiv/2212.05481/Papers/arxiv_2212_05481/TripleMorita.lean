@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Aguyar Brix, Pete Gautam, "On strong
-   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481,
+   shift equivalence for row-finite graphs and C*-algebras", arXiv:2212.05481v1,
    https://arxiv.org/abs/2212.05481, DOI: https://doi.org/10.2140/involve.2024.17.293. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_05481.Morita
 
 Formalizes triple Morita equivalence for triples $(A, \alpha, \mathcal{D})$ consisting of a
 $C^*$-algebra, a continuous circle action, and a distinguished $*$-subalgebra from
-`main.tex` (`arXiv:2212.05481`, Section 2, Subsection
+`main.tex` (`arXiv:2212.05481v1`, Section 2, Subsection
 *Morita equivalence*), together with $2 \times 2$ matrix linking algebras establishing that
 equivariant diagonal-preserving $*$-isomorphisms induce triple Morita equivalence across arbitrary
 universes.
@@ -44,7 +44,7 @@ universes.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05481`,
+- `main.tex` (`arXiv:2212.05481v1`,
   Subsection *Morita equivalence*, lines 158–163):
   - Triple Morita equivalence: `AreTripleMoritaEquivalent`,
     `AreTripleMoritaEquivalent.of_compressCLM`, `AreTripleMoritaEquivalent.of_starAlgEquiv`.
@@ -54,7 +54,7 @@ universes.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05481
 
@@ -475,7 +475,7 @@ full projections $P_1, P_2 \in M(C)$, a circle action $\gamma : \mathbb{T} \curv
 a distinguished $*$-subalgebra $\mathcal{D}(C) \subseteq C$, and $*$-isomorphisms
 $\pi_i : A_i \simeq_{\star} P_i C P_i$ that are both $\alpha_i$-$\gamma$-equivariant and
 diagonal-preserving ($\pi_i(\mathcal{D}_i) = P_i \mathcal{D}(C)$). -/
-def AreTripleMoritaEquivalent {A₁ : Type u₁} {A₂ : Type u₂}
+@[expose] def AreTripleMoritaEquivalent {A₁ : Type u₁} {A₂ : Type u₂}
     [NonUnitalCStarAlgebra A₁] [NonUnitalCStarAlgebra A₂]
     (α₁ : TauCeti.CStarAction Circle A₁) (D₁ : NonUnitalStarSubalgebra ℂ A₁)
     (α₂ : TauCeti.CStarAction Circle A₂) (D₂ : NonUnitalStarSubalgebra ℂ A₂) : Prop :=

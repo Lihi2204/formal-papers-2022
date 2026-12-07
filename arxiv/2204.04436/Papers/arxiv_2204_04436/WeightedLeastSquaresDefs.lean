@@ -27,7 +27,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 This module formalizes the foundational definitions and deterministic algebraic and analytic
 identities for weighted least squares approximation from Section 1 (lines 85–208) and Section 3
 (lines 364–404, 548–564) of Felix Bartel, *Error Guarantees for Least Squares Approximation with
-Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`), under standard Lean axioms:
+Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v3`), under standard Lean axioms:
 
 - **Christoffel function and leverage ratios**: `christoffel`, `christoffelSup`, `invDensitySup`,
   `leverageRatioSup`, `integral_christoffel_eq_card`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo Jiang, Mohamed Seif, Ravi Tandon, Ming
-   Li, "Answering Count Queries for Genomic Data with Perfect Privacy", arXiv:2202.01806 (v1),
+   Li, "Answering Count Queries for Genomic Data with Perfect Privacy", arXiv:2202.01806 (v2),
    https://arxiv.org/abs/2202.01806, DOI: https://doi.org/10.1109/TIFS.2023.3288812. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2202_01806.MarkovExampleMarginals
 # Joint Non-Vacuity Witnesses for Illustrative Local Privacy Examples
 
 Formalization of the joint non-vacuity witnesses evaluating Theorems 1 and 2 on the 4-position
-illustrative genomic setup and symmetric first-order Markov priors from `arXiv:2202.01806v1`
+illustrative genomic setup and symmetric first-order Markov priors from `arXiv:2202.01806v2`
 (Section IV-A, Figure 2 , and Section V-B):
 
 - `witness_case1_intermediate`: Case 1 ($\mathcal{S} \cap \mathcal{L} = \emptyset$) with

@@ -10,12 +10,12 @@
 -/
 module
 
-public import Papers.arxiv_2201_11229.Preliminaries
-public import Papers.arxiv_2201_11229.TestFunctions
-public import Papers.arxiv_2201_11229.Examples
-public import Papers.arxiv_2201_11229.Estimates
-public import Papers.arxiv_2201_11229.BlowupBounds
-public import Papers.arxiv_2201_11229.MainResults
+import Papers.arxiv_2201_11229.Preliminaries
+import Papers.arxiv_2201_11229.TestFunctions
+import Papers.arxiv_2201_11229.Examples
+import Papers.arxiv_2201_11229.Estimates
+import Papers.arxiv_2201_11229.BlowupBounds
+import Papers.arxiv_2201_11229.MainResults
 
 /-!
 # On the Absence of Global Weak Solutions for a Nonlinear Time-Fractional Schrödinger Equation
@@ -31,19 +31,20 @@ paper is proved unconditionally under standard Lean axioms (`propext`, `Classica
 
 ## Module Map
 
-* `Papers.arxiv_2201_11229.Preliminaries` (Section 2): Gamma-function inequalities (`Lemma 2.1`),
-  Hadamard-Caputo fractional integration by parts (`Lemma 2.2`), and explicit right-sided Hadamard
-  fractional integrals of logarithmic power functions (`Lemma 2.3`, `Remark 2.1`).
+* `Papers.arxiv_2201_11229.Preliminaries` (Section 2): Riemann-Liouville fractional integration by
+  parts (`Lemma 2.1`), endpoint vanishing limits (`Remark 2.1`), Hadamard fractional integration by
+  parts (`Lemma 2.2`), and explicit right-sided Hadamard fractional integrals of logarithmic power
+  functions (`Lemma 2.3`).
 * `Papers.arxiv_2201_11229.TestFunctions` (Section 3): real-imaginary system decomposition
   (`(3.1)`), radial test functions $\varphi(t, x) = t^{-1}(\ln(T/a))^{-\kappa}(\ln(T/t))^\kappa
   \xi_R(x)^\ell$, and global weak solutions (`Definition 3.1`).
 * `Papers.arxiv_2201_11229.Examples` (Section 3): initial-data integrability and phase-rotated
-  sign condition (`(3.7)`) and parameter verification for `Examples 3.1–3.3`.
+  sign condition (`(3.5)`) and parameter verification for `Examples 3.1–3.3`.
 * `Papers.arxiv_2201_11229.Estimates` (Section 4): $\varepsilon$-Young estimates (`(4.3)`–`(4.4)`)
   and separated temporal-spatial bounds for $K_1(\varphi)$ and $K_2(\varphi)$
   (`(4.7)`–`(4.14)`).
 * `Papers.arxiv_2201_11229.BlowupBounds` (Section 4): a priori test-function energy inequalities
-  (`(4.5)`) and two-scale $(T, R)$ cutoff scaling bounds (`(4.15)`).
+  (`(4.5)`) and two-scale $(T, R)$ cutoff scaling bounds (`(4.15)`–`(4.16)`).
 * `Papers.arxiv_2201_11229.MainResults` (Sections 3–4): `Theorem 3.1`, `Remark 3.1`,
   `Theorem 3.2`, `Corollary 3.1`, `Remark 3.2`, and `Examples 3.1–3.3`.
 -/

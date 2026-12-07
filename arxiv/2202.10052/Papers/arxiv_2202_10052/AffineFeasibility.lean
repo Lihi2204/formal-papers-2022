@@ -26,7 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalizes the general Section 6 affine-union-convex feasibility framework of Jan Harold Alcantara
 and Ching-pei Lee, *Global convergence and acceleration of projection methods for feasibility
-problems involving union convex sets* (`arXiv:2202.10052v1`,
+problems involving union convex sets* (`arXiv:2202.10052v4`,
 `pm-lcp.tex`, lines 3848–3999), under standard Lean axioms.
 
 ## Main declarations

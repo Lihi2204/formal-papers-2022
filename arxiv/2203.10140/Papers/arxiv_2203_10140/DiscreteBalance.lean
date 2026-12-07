@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akif Ibragimov, Ernest Zakirov, Ilya
    Indrupskiy, Daniil Anikeev, "Fundamentals in Peaceman Model for Well-Block radius For
-   Non-Linear Flows Near Well", arXiv:2203.10140, https://arxiv.org/abs/2203.10140. Original
+   Non-Linear Flows Near Well", arXiv:2203.10140v1, https://arxiv.org/abs/2203.10140v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,25 +48,24 @@ discrete Green's function, the unconditional Peaceman material balance identity
 
 ## Source correspondence
 
-* `AAPeaceman_Find_Arch.tex`:
-  * Section 1 (`\eqref{Mat-Bal}`–`\eqref{Mat-Bal-0}`): `peacemanAlpha_one_thickness`,
+* `AAPeaceman_Find_Arch.tex` (`arXiv:2203.10140v1`):
+  * Section 1 (Eqs. (1.1)–(1.2)): `peacemanAlpha_one_thickness`,
     `anisoFivePointBalance_unitThickness_reduce`.
-  * Section 4.1 (`\eqref{p_1-p_0-peac}`): `peacemanAlpha`, `anisoFivePointBalance_reduce`.
-  * Section 4.2 (`\eqref{a-0}`–`\eqref{a-01}`, `P_M`): `anisoStencilOp`,
+  * Section 5.1 (Eq. (5.1)): `peacemanAlpha`, `anisoFivePointBalance_reduce`.
+  * Section 5.2 (Eqs. (5.7)–(5.9), `P_M`): `anisoStencilOp`,
     `anisoStencil_density_iff_balance`, `anisoStencilOp_eq_isoStencilOp`, `fdWellBlockMatrix`.
-  * Section 4.3 (`\eqref{Omega-0}`–`\eqref{p_1-p_0-1}`, Assumption `\ref{symmetry}`,
-    Definition `\ref{material balance}`): `gridDomain`, `squareDomain`, `fdWellMatrix`,
-    `fdWellMatrix_solves_a1`, `fdWellMatrix_boundary_eq_zero`, `existsUnique_fdWellMatrix`,
-    `existsUnique_fdWellBlockMatrix`, `fdWellMatrix_axial_eq`, `fdWellMatrix_diag_eq`,
-    `fdWellMatrix_material_balance`, `materialBalance_of_axial_symmetry`.
+  * Section 5.3 (Eqs. (5.19)–(5.28), Assumption 1, Definition 1): `gridDomain`, `squareDomain`,
+    `fdWellMatrix`, `fdWellMatrix_solves_a1`, `fdWellMatrix_boundary_eq_zero`,
+    `existsUnique_fdWellMatrix`, `existsUnique_fdWellBlockMatrix`, `fdWellMatrix_axial_eq`,
+    `fdWellMatrix_diag_eq`, `fdWellMatrix_material_balance`, `materialBalance_of_axial_symmetry`.
 
 ## Formalization Notes
 
-* In Section 4.3 (`\ref{symmetry}`), the symmetry hypothesis is written for the four diagonal
-  neighbors `p_{-1,1} = p_{1,-1} = p_{-1,-1} = p_{1,1} = p_1`, whereas the five-point balance
-  equation uses the axial neighbors `p(±Δ, 0), p(0, ±Δ)`. Both axial and diagonal `D₄` symmetries
-  are proved unconditionally for `fdWellMatrix`, while `fdWellMatrix_m2_witness` confirms that
-  diagonal and axial values differ (`p(1,1) ≠ p(1,0)`).
+* In Section 5.3 (Assumption 1, Eq. (5.27)), the symmetry hypothesis is written for the four
+  diagonal neighbors `p_{-1,1} = p_{1,-1} = p_{-1,-1} = p_{1,1} = p_1`, whereas the five-point
+  balance equation (Eq. (5.20)) uses the axial neighbors `p(±Δ, 0), p(0, ±Δ)`. Both axial and
+  diagonal `D₄` symmetries are proved unconditionally for `fdWellMatrix`, while
+  `fdWellMatrix_m2_witness` confirms that diagonal and axial values differ (`p(1,1) ≠ p(1,0)`).
 -/
 
 public section

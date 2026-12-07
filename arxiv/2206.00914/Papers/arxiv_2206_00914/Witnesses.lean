@@ -61,7 +61,7 @@ Tosin under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v1`),
+- `CfTa-kinetic_nonlocal.tex` (`arXiv:2206.00914v2`),
   Sections 2–4.
 
 ## Formalization notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2205_15235.Assumptions
 
 /-!
-# Concrete Counterexamples for Statement Discrepancies (`arXiv:2205.15235v1`)
+# Concrete Counterexamples for Statement Discrepancies (`arXiv:2205.15235v2`)
 
 Concrete one-dimensional counterexamples on `EuclideanSpace ℝ (Fin 1)` satisfying the paper's
 standing hypotheses (`ReparamJacobian`, `ReparamLipschitz`, `BoundedLossAndDiameter`) that witness
@@ -45,7 +45,7 @@ inhabitation.
 ## Formalization Notes
 
 - Machine-checked `EuclideanSpace ℝ (Fin 1)` witnesses for all four statement discrepancies in
-  `arXiv:2205.15235v1` (`algorithm.tex:32`, `analysis.tex:74–78`, `appendix.tex:29,31`,
+  `arXiv:2205.15235v2` (`algorithm.tex:32`, `analysis.tex:74–78`, `appendix.tex:29,31`,
   `application.tex:17–40`).
 -/
 

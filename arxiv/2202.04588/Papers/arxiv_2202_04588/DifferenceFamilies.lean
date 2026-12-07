@@ -22,10 +22,10 @@ import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Difference Families and Super-Regular Designs (`arXiv:2202.04588v1`, Section 3)
+# Difference Families and Super-Regular Designs (`arXiv:2202.04588v2`, Section 3)
 
 Formalizes Section 3 of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"*
-(`arXiv:2202.04588v1`), including the necessary conditions for `{k^s}`-partial-spread difference
+(`arXiv:2202.04588v2`), including the necessary conditions for `{k^s}`-partial-spread difference
 families, the characterization of regular Steiner `2`-designs (`Theorem 3.1`), the non-abelian
 constructive remark (`Remark 3.2`), necessary properties of super-regular Steiner `2`-designs
 (`Proposition 3.3`) and their Sylow elementary abelian / square-free direct-product corollaries,
@@ -54,7 +54,7 @@ the additive DF characterization (`Lemma 3.4`), and the field-extension lifting 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`):
+- `main.tex` (`arXiv:2202.04588v2`):
   - Section 3 (`L365-L532`): , , ,
     , , .
 

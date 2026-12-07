@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the sample-path schedule, moment derivations, and stationary ergodic
 average Age of Information (AoI) under the 1-Packet zero-wait policy (`\ZWone`) in
-`arXiv:2208.06177v1`:
+`arXiv:2208.06177v2`:
 
 1. Sample-path recursive generation and sink-arrival timestamps `tSampZW1` and `tSinkZW1` on
    `ServiceOmega`, causal schedule validity under positive service times and almost everywhere

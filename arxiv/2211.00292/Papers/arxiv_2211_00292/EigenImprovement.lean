@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Tran, Sansen Wei, Claire Donnat, "The
    Generalized Elastic Net for least squares regression with network-aligned signal and
-   correlated design", arXiv:2211.00292 (v1), https://arxiv.org/abs/2211.00292, DOI:
+   correlated design", arXiv:2211.00292 (v2), https://arxiv.org/abs/2211.00292, DOI:
    https://doi.org/10.1109/TSIPN.2025.3617171. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ estimation error rates under correlated or degenerate feature covariance `Σ`.
 
 ## Source correspondence
 
-- `arXiv:2211.00292v1`, Section 2.2 (`theory.tex:91-105`).
+- `arXiv:2211.00292v2`, Section 2.2 (`theory.tex:91-105`).
 
 ## Formalization Notes
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -35,7 +35,7 @@ import Papers.arxiv_2210_08688.UltrapowerPLim
 # Comfort's Question at $2^{\mathfrak{c}}$
 
 This module formalizes Section 4.1 of
-`arXiv:2210.08688v1`: under the existence of $2^{\mathfrak{c}}$ pairwise Rudin–Keisler
+`arXiv:2210.08688v2`: under the existence of $2^{\mathfrak{c}}$ pairwise Rudin–Keisler
 incomparable selective ultrafilters and the cardinal arithmetic assumption
 $2^{< 2^{\mathfrak{c}}} = 2^{\mathfrak{c}}$, there exists a torsion-free Abelian topological
 group $G$ such that $G^\gamma$ is countably compact for every cardinal $\gamma < 2^{\mathfrak{c}}$
@@ -58,10 +58,10 @@ while $G^{2^{\mathfrak{c}}}$ is not countably compact.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 4.1:
-  - Proposition -> `Papers.arxiv_2210_08688.prop_2c`
-  - Lemma -> `Papers.arxiv_2210_08688.lema_2c`
-  - Theorem -> `Papers.arxiv_2210_08688.caso_2c`
+- `main.tex` (`arXiv:2210.08688v2`), Section 4.1:
+  - Proposition 4.2 -> `Papers.arxiv_2210_08688.prop_2c`
+  - Lemma 4.3 -> `Papers.arxiv_2210_08688.lema_2c`
+  - Theorem 4.4 -> `Papers.arxiv_2210_08688.caso_2c`
 
 ## Formalization Notes
 

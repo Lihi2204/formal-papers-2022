@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Malandii, Stan Uryasev, "Support
-   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v1),
-   https://arxiv.org/abs/2212.09178v1. Original paper copyright (c) 2022 the author(s), licensed
+   Vector Regression: Risk Quadrangle Framework", arXiv:2212.09178 (v6),
+   https://arxiv.org/abs/2212.09178v6. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,8 +20,8 @@ import Mathlib.Analysis.Normed.Module.Convex
 /-!
 # Equivalence of `ε`-SVR and `ν`-SVR
 
-Formalizes Section 4.1 (Proposition 4.3 and Remark 4.4) and Appendix A.3 of Anton Malandii and
-Stan Uryasev, *Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v1`),
+Formalizes Section 4.1 (Proposition 4.1 and Remark 4) and Appendix A.3 of Anton Malandii and
+Stan Uryasev, *Support Vector Regression: Risk Quadrangle Framework* (`arXiv:2212.09178v6`),
 together with the repaired closed-interval saddle-point characterization, the atomless zero-boundary
 specialization, and a finite counterexample at the lower endpoint `α = P(|Z*| < ε) = 0`, under
 standard Lean axioms.
@@ -29,28 +29,28 @@ standard Lean axioms.
 ## Main declarations
 
 * `Papers.arxiv_2212_09178.nuSVRSaddleLagrangian`: tail-ES saddle-point Lagrangian for
-  Proposition 4.3(ii).
+  Proposition 4.1(ii).
 * `Papers.arxiv_2212_09178.nonlinear_nuSVR_imp_epsSVR`,
   `Papers.arxiv_2212_09178.nonlinear_epsSVR_saddlePoint`: nonlinear `ν`-SVR to `ε`-SVR
-  implication and Sion minimax saddle-point theorem (Remark 4.4).
+  implication and Sion minimax saddle-point theorem (Remark 4).
 * `Papers.arxiv_2212_09178.nuSVR_imp_epsSVR`: linear `ν`-SVR to `ε`-SVR equivalence
-  (Proposition 4.3(i)).
+  (Proposition 4.1(i)).
 * `Papers.arxiv_2212_09178.epsSVR_exists_saddlePoint`,
   `Papers.arxiv_2212_09178.epsSVR_imp_nuSVR_of_lt_essSup_sub_essInf`,
   `Papers.arxiv_2212_09178.epsSVR_imp_nuSVR_of_measure_eq_zero`: saddle-point characterization
-  and repaired `ε`-SVR to `ν`-SVR equivalence (Proposition 4.3(ii)).
+  and repaired `ε`-SVR to `ν`-SVR equivalence (Proposition 4.1(ii)).
 * `Papers.arxiv_2212_09178.errata3_epsSVR_not_nuSVR_at_lower_endpoint`: finite discrete
   counterexample showing failure at the lower endpoint `α = P(|Z(w*, b*)| < ε) = 0`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2212.09178v1`):
-* Section 4.1 (`\label{dual svr connection}`, Remark 4.4).
+Corresponds to `main.tex` (`arXiv:2212.09178v6`):
+* Section 4.1 (Proposition 4.1, Remark 4).
 * Appendix A.3.
 
 ## Formalization notes
 
-See `Papers/arxiv_2212_09178/README.md` (`## Formalization Notes`) for the Proposition 4.3(ii)
+See `Papers/arxiv_2212_09178/README.md` (`## Formalization Notes`) for the Proposition 4.1(ii)
 universal quantifier and half-open interval boundary discussion.
 -/
 
@@ -65,7 +65,7 @@ section Equivalence
 variable {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
 
 /-- Minimax Lagrangian `L((w, b), α) = ∫_{α}^1 q_u(|Z(w, b)|) du - (1 - α) ε + (λ/2) ‖w‖^2`
-for Proposition 4.3(ii). -/
+for Proposition 4.1(ii). -/
 noncomputable def nuSVRSaddleLagrangian
     (P : Measure Ω) (X : Ω → EuclideanSpace ℝ (Fin n)) (Y : Ω → ℝ)
     (ε lam : ℝ) (p : EuclideanSpace ℝ (Fin n) × ℝ) (α : ℝ) : ℝ :=
@@ -87,7 +87,7 @@ theorem nuSVRSaddleLagrangian_apply
       tailExpectedShortfall (P.map (fun ω ↦ |linearResidual X Y p.1 p.2 ω|)) α -
         (1 - α) * ε + (lam / 2) * ‖p.1‖ ^ 2 := by rfl
 
-/-- **Remark 4.4 (Nonlinear `ν`-SVR → `ε`-SVR)**: over an arbitrary predictor family
+/-- **Remark 4 (Nonlinear `ν`-SVR → `ε`-SVR)**: over an arbitrary predictor family
 `{f : W → Ω → ℝ}` and regularizer `R : W → ℝ`, any minimizer `w*` of the `ν`-SVR objective at
 `α ∈ [0, 1)` also minimizes the `ε`-SVR objective for every `ε ∈ q_α(|Y - f(w*)|)`. -/
 theorem nonlinear_nuSVR_imp_epsSVR {W : Type*} {P : Measure Ω} [IsProbabilityMeasure P]
@@ -115,7 +115,7 @@ theorem nonlinear_nuSVR_imp_epsSVR {W : Type*} {P : Measure Ω} [IsProbabilityMe
   dsimp only at hle_w hmin_w
   linarith
 
-/-- **Remark 4.4 (Nonlinear `ε`-SVR Saddle-Point Theorem)**: via Sion's minimax theorem on
+/-- **Remark 4 (Nonlinear `ε`-SVR Saddle-Point Theorem)**: via Sion's minimax theorem on
 `S × [0, 1]`, if `w* ∈ S` minimizes the `ε`-SVR objective over a convex set `S`, then there
 exists `α* ∈ [P(|Z(w*)| < ε), P(|Z(w*)| ≤ ε)]` forming a saddle point of the tail-ES Lagrangian
 `L(w, α)`; whenever `α* < 1`, `w*` minimizes the `ν`-SVR objective at `α*`. -/
@@ -271,7 +271,7 @@ theorem nonlinear_epsSVR_saddlePoint {W : Type*}
   simp only [mem_ofPred_eq]
   linarith
 
-/-- **Proposition 4.3(i)**: any minimizer `(w*, b*)` of `ν`-SVR
+/-- **Proposition 4.1(i)**: any minimizer `(w*, b*)` of `ν`-SVR
 at `α ∈ [0, 1)` also minimizes `ε`-SVR for every `ε ∈ q_α(|Z(w*, b*)|)`. -/
 theorem nuSVR_imp_epsSVR {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → EuclideanSpace ℝ (Fin n)} {Y : Ω → ℝ}
@@ -379,7 +379,7 @@ private lemma tailExpectedShortfall_linearResidual_convexOn {P : Measure Ω} [Is
           t * ((1 - α) * expectedShortfall (P.map (fun ω ↦ |linearResidual X Y q.1 q.2 ω|)) α) :=
       by ring
 
-/-- **Proposition 4.3(ii)(a) (`\label{dual svr connection}` Saddle-Point Characterization)**:
+/-- **Proposition 4.1(ii)(a) (Saddle-Point Characterization)**:
 if `(w*, b*)` minimizes stochastic `ε`-SVR (`lam ≥ 0`), then there exists
 `α* ∈ [P(|Z(w*, b*)| < ε), P(|Z(w*, b*)| ≤ ε)]` such that `((w*, b*), α*)` is a saddle point of
 `nuSVRSaddleLagrangian P X Y ε lam` on `univ × [0, 1]`. -/
@@ -445,7 +445,7 @@ theorem epsSVR_exists_saddlePoint {P : Measure Ω} [IsProbabilityMeasure P]
   · intro p hp α hα
     simpa only [nuSVRSaddleLagrangian_apply, linearResidual_apply] using hsaddle p hp α hα
 
-/-- **Proposition 4.3(ii)(b) (`\label{dual svr connection}` Range-Condition Repair)**:
+/-- **Proposition 4.1(ii)(b) (Range-Condition Repair)**:
 whenever `0 < lam` and `2 * ε < essSup Y - essInf Y` (in `EReal`), any minimizer `(w*, b*)` of
 `ε`-SVR admits `α* ∈ [P(|Z(w*, b*)| < ε), P(|Z(w*, b*)| ≤ ε)] ∩ [0, 1)` such that
 `((w*, b*), α*)` is a saddle point of `nuSVRSaddleLagrangian` and `(w*, b*)` minimizes `ν`-SVR
@@ -549,7 +549,7 @@ theorem epsSVR_imp_nuSVR_of_lt_essSup_sub_essInf {P : Measure Ω} [IsProbability
   simp only [stochNuSVRObj_apply, cvarNorm_apply, rvExpectedShortfall_apply]
   linarith
 
-/-- **Proposition 4.3(ii)(c) (Atomless / Zero-Boundary Specialization)**: when
+/-- **Proposition 4.1(ii)(c) (Atomless / Zero-Boundary Specialization)**: when
 `P {ω | |Z(w*, b*)| = ε} = 0` and `P.real {ω | |Z(w*, b*)| < ε} < 1`, the saddle-point
 interval `[P(|Z*| < ε), P(|Z*| ≤ ε)]` collapses to the singleton `{P(|Z*| < ε)}` (so the
 half-open interval `[P(|Z*| < ε), P(|Z*| ≤ ε))` is empty), and `(w*, b*)` minimizes `ν`-SVR at
@@ -602,7 +602,7 @@ theorem epsSVR_imp_nuSVR_of_measure_eq_zero {P : Measure Ω} [IsProbabilityMeasu
   simp only [stochNuSVRObj_apply, cvarNorm_apply, rvExpectedShortfall_apply]
   linarith
 
-/-- **Errata Witness (Proposition 4.3(ii) Lower Endpoint Failure)**: on the uniform distribution
+/-- **Errata Witness (Proposition 4.1(ii) Lower Endpoint Failure)**: on the uniform distribution
 over `Fin 10` with `X = 0`, `Y i = if i.val < 7 then 0 else 2`, `ε = 1 / 2`, and any `lam > 0`,
 `(w*, b*) = (0, 1 / 2)` minimizes stochastic `ε`-SVR (and satisfies the range condition
 `2 * ε < essSup Y - essInf Y`), the lower endpoint `α = 0` belongs to

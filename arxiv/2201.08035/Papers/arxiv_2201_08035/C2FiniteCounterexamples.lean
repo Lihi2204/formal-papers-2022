@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tipaluck Krityakierne, Thotsaporn Aek
    Thanatipanonda, "Ansatz in a Nutshell: A comprehensive step-by-step guide to polynomial,
-   $C$-finite, holonomic, and $C^2$-finite sequences", arXiv:2201.08035 (v1),
+   $C$-finite, holonomic, and $C^2$-finite sequences", arXiv:2201.08035 (v2),
    https://arxiv.org/abs/2201.08035. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes concrete counterexamples over $\mathbb{Q}$, $\mathbb{R}$,
 concerning closure under Cauchy convolution and the generating-function converse for $C^2$-finite
 sequences from Tipaluck Krityakierne and Thotsaporn Aek Thanatipanonda, *"Ansatz in a Nutshell:
 A comprehensive step-by-step guide to polynomial, $C$-finite, holonomic, and $C^2$-finite
-sequences"* (`arXiv:2201.08035v1`), under standard Lean axioms.
+sequences"* (`arXiv:2201.08035v2`), under standard Lean axioms.
 
 Specifically:
 1. The Gaussian-type sequences $a_n = 2^{n^2}$ (`twoPowSqSeq`) and $b_n = 3^{n^2}$

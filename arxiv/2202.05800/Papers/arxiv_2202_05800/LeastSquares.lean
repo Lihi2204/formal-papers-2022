@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 Formalization of regularized empirical least-squares objectives, general symmetric
 positive-definite quadratic problems, and centralized iterative least-squares convergence-rate
-and estimation-error optimality (`arXiv:2202.05800v1`, `section_2.tex` and `section_3.tex`):
+and estimation-error optimality (`arXiv:2202.05800v2`, `section_2.tex` and `section_3.tex`):
 
 1. **Quadratic and regularized ERM objectives**: `quadCost`, `gradient_quadCost`,
 `hessianMat_quadCost`,
@@ -64,7 +64,7 @@ and estimation-error optimality (`arXiv:2202.05800v1`, `section_2.tex` and `sect
 
 ## Formalization Notes
 
-* `section_3.tex` ( in `arXiv:2202.05800v1`): the necessity direction
+* `JMLR/section_3.tex:28–63` (Theorem 1 in `arXiv:2202.05800v2`): the necessity direction
   `r_t = r_t^* → (ρ_t, η_t) ∈ \mathcal{S}^*` holds for `1 ≤ q < n` (`lsRate_eq_lsBestRate_iff`),
   whereas at `q = 0` (`0 < ρ`) no head eigenvalues are retained so
   `lsRate H hH ρ η 0 = lsBestRate H hH 0` holds iff `η = lsOptimalStep H hH ρ 0` without
@@ -74,7 +74,7 @@ and estimation-error optimality (`arXiv:2202.05800v1`, `section_2.tex` and `sect
   `lsRate_witnessMat2D_two_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -151,6 +151,7 @@ private lemma generalQuad_hessianMat {n : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} 
 
 /-- General quadratic objective centered at `θStar` with minimum value `fStar` and Hessian `H`:
 $f(\theta) = f^* + \frac{1}{2} (\theta - \theta^*)^{\top} H (\theta - \theta^*)$. -/
+@[expose]
 noncomputable def quadCost {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ)
     (θStar : EuclideanSpace ℝ (Fin n)) (fStar : ℝ) (θ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   fStar + (1 / 2 : ℝ) * ((θ - θStar).ofLp ⬝ᵥ (H *ᵥ (θ - θStar).ofLp))
@@ -225,6 +226,7 @@ theorem ntUpdate_quadCost_sub {n : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} (hH : H
 /-- Local regularized empirical least-squares loss
 $f^{(i)}(\theta) = \frac{1}{2 N_i} \sum_{j=1}^{N_i} (\mathbf{x}_{i,j}^{\top} \theta - y_{i,j})^2 +
   \frac{\mu}{2} \|\theta\|_2^2$. -/
+@[expose]
 noncomputable def lsAgentCost {n N_i : ℕ} (X_i : Matrix (Fin n) (Fin N_i) ℝ)
     (y_i : Fin N_i → ℝ) (μ : ℝ) (θ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / (2 * (N_i : ℝ))) * ∑ j : Fin N_i, ((X_iᵀ *ᵥ θ.ofLp) j - y_i j) ^ 2 + (μ / 2) * ‖θ‖ ^ 2
@@ -238,6 +240,7 @@ theorem lsAgentCost_def {n N_i : ℕ} (X_i : Matrix (Fin n) (Fin N_i) ℝ)
 
 /-- Local regularized empirical least-squares Hessian
 $\mathbf{H}_{LS}^{(i)} = \frac{1}{N_i} \mathbf{X}_i \mathbf{X}_i^{\top} + \mu \mathbf{I}$. -/
+@[expose]
 noncomputable def lsAgentHessian {n N_i : ℕ} (X_i : Matrix (Fin n) (Fin N_i) ℝ) (μ : ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   ((N_i : ℝ)⁻¹) • (X_i * X_iᵀ) + μ • (1 : Matrix (Fin n) (Fin n) ℝ)
@@ -264,6 +267,7 @@ theorem lsAgentHessian_posDef {n N_i : ℕ} (X_i : Matrix (Fin n) (Fin N_i) ℝ)
 
 /-- Local empirical least-squares ridge minimizer
 $\theta^*_i = (\mathbf{H}_{LS}^{(i)})^{-1} (\frac{1}{N_i} \mathbf{X}_i \mathbf{y}_i)$. -/
+@[expose]
 noncomputable def lsAgentMinimizer {n N_i : ℕ} (X_i : Matrix (Fin n) (Fin N_i) ℝ)
     (y_i : Fin N_i → ℝ) (μ : ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 ((lsAgentHessian X_i μ)⁻¹ *ᵥ ((N_i : ℝ)⁻¹ • (X_i *ᵥ y_i)))
@@ -366,6 +370,7 @@ end QuadraticAndERM
 section CentralizedLS
 
 /-- Smallest eigenvalue $\lambda_n$ of a positive-definite `H : Matrix (Fin n) (Fin n) ℝ`. -/
+@[expose]
 noncomputable def lsMinEig {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ)
     (hH : H.PosDef) : ℝ :=
   hH.isHermitian.eigenvalues₀ ⟨n - 1, by simpa using Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩
@@ -391,6 +396,7 @@ theorem lsMinEig_le_eigenvalues₀ {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin
   rw [Fin.le_def]; dsimp; omega
 
 /-- Largest discarded tail eigenvalue $\lambda_{q+1}$ (clamped at index `min q (n - 1)`). -/
+@[expose]
 noncomputable def lsTailEig {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ)
     (hH : H.PosDef) (q : ℕ) : ℝ :=
   hH.isHermitian.eigenvalues₀
@@ -444,6 +450,7 @@ theorem lsTailEig_le_eigenvalues₀_of_lt {n : ℕ} [NeZero n] (H : Matrix (Fin 
   rw [Fin.le_def]; dsimp; omega
 
 /-- Optimal midpoint tail parameter $\rho^*(q) = (\lambda_{q+1} + \lambda_n) / 2$. -/
+@[expose]
 noncomputable def lsRhoStar {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ)
     (hH : H.PosDef) (q : ℕ) : ℝ :=
   (lsTailEig H hH q + lsMinEig H hH) / 2
@@ -478,6 +485,7 @@ theorem lsRhoStar_of_le {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ) (h
   rw [lsRhoStar_def, lsTailEig_of_le H hH hq]; ring
 
 /-- Optimal stepsize $\eta^*(\rho, q) = 2\rho / (\lambda_{q+1} + \lambda_n)$. -/
+@[expose]
 noncomputable def lsOptimalStep {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ)
     (hH : H.PosDef) (ρ : ℝ) (q : ℕ) : ℝ :=
   2 * ρ / (lsTailEig H hH q + lsMinEig H hH)
@@ -497,6 +505,7 @@ theorem lsOptimalStep_lsRhoStar {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n)
 
 /-- Centralized least-squares contraction factor
 $r(\rho, \eta, q) = \|I - \eta \hat{H}(\rho, q)^{-1} H\|_2$. -/
+@[expose]
 noncomputable def lsRate {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (hH : H.PosDef)
     (ρ η : ℝ) (q : ℕ) : ℝ :=
   ‖(1 : Matrix (Fin n) (Fin n) ℝ) - η • (spectralTruncApprox H hH ρ q)⁻¹ * H‖
@@ -507,6 +516,7 @@ theorem lsRate_def {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (hH : H.PosDef) (�
       ‖(1 : Matrix (Fin n) (Fin n) ℝ) - η • (spectralTruncApprox H hH ρ q)⁻¹ * H‖ := rfl
 
 /-- Best achievable centralized convergence factor $r^*(q) = 1 - \lambda_n / \rho^*(q)$. -/
+@[expose]
 noncomputable def lsBestRate {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ)
     (hH : H.PosDef) (q : ℕ) : ℝ :=
   1 - lsMinEig H hH / lsRhoStar H hH q
@@ -544,6 +554,7 @@ theorem lsBestRate_sub_one {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ)
 /-- Optimal centralized parameter set
 $\mathcal{S}^* = \{(\rho, \eta) : \lambda_n \le \rho \le \lambda_{q+1},\,
   \eta = \eta^*(\rho, q)\}$. -/
+@[expose]
 def lsOptParamSet {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ) (hH : H.PosDef)
     (q : ℕ) : Set (ℝ × ℝ) :=
   {p | lsMinEig H hH ≤ p.1 ∧ p.1 ≤ lsTailEig H hH q ∧ p.2 = lsOptimalStep H hH p.1 q}

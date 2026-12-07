@@ -30,9 +30,10 @@ a joint two-dimensional quadratic Bolza verification under standard Lean axioms.
 * `valueFunction`: value function $V(t, x) = \inf (\mathrm{P}_{t,x})$ ($b \equiv \mathrm{id}$).
 * `valueFunction_lt_top_of_finite`, `coe_le_valueFunction`, `valueFunction_ne_bot`: finiteness
   and finite lower bound for $V(t, x)$ under standard Lean axioms.
-* `locallyLipschitzOn_valueFunction`: local Lipschitz continuity of
-  $(t, x) \mapsto (V(t, x)).\mathrm{toReal}$ on $[t_0, T) \times \mathbb{R}^n$ (via
-  `coro_uniform_boundedness_case1`, using `OptimalControl.duBoisReymond_bolza_of_finite`).
+* `locallyLipschitzOn_valueFunction`, `locallyLipschitzOn_valueFunction_literal`: local
+  Lipschitz continuity of $(t, x) \mapsto (V(t, x)).\mathrm{toReal}$ on
+  $[t_0, T) \times \mathbb{R}^n$ (via `coro_uniform_boundedness_case1`, using
+  `OptimalControl.duBoisReymond_bolza_of_finite`).
 * `intended_domain_dim2_quadratic_bolza_hypotheses`,
   `intended_domain_dim2_valueFunction_locallyLipschitz`: joint two-dimensional quadratic Bolza
   verification under standard Lean axioms and end-to-end instantiation.
@@ -41,13 +42,16 @@ a joint two-dimensional quadratic Bolza verification under standard Lean axioms.
 
 * Section 5 (definition of the value function): `valueFunction`, `valueFunction_lt_top_of_finite`,
   `coe_le_valueFunction`, `valueFunction_ne_bot`.
-* Section 5, Corollary 5.1: `locallyLipschitzOn_valueFunction`.
+* Section 5, Corollary 5.1: `locallyLipschitzOn_valueFunction`,
+  `locallyLipschitzOn_valueFunction_literal`.
 
 ## Formalization notes
 
-* Section 5, Corollary 5.1: `locallyLipschitzOn_valueFunction`
-  inherits the sharp lower-boundedness hypothesis on $g$ over $\mathcal{S}$ from Case (1) of
-  Corollary 4.5.
+* Section 5, Corollary 5.1: `locallyLipschitzOn_valueFunction` and
+  `locallyLipschitzOn_valueFunction_literal` restrict to $\mathcal{U} = \mathbb{R}^n$ (`univ`)
+  and inherit the sharp lower-boundedness hypothesis on $g$ over $\mathcal{S}$ from Case (1) of
+  Corollary 4.5 (Case (2) proper control cones $\mathcal{U} \subsetneq \mathbb{R}^n$ are
+  refuted by `errata_coro51_case2_not_locally_lipschitz` in `ControlErrataWitnesses.lean`).
 -/
 
 public section
@@ -592,6 +596,27 @@ theorem locallyLipschitzOn_valueFunction {t₀ T θ α d : ℝ}
     rw [dist_comm (t₂, x₂) (t₁, x₁)] at h21
     rw [Real.dist_eq, abs_sub_le_iff]; exact ⟨h12, h21⟩
 
+/-- Literal-`(S)` variant of `locallyLipschitzOn_valueFunction` under `ConditionHLiteral`
+directly (without domain propagation in Condition `(S)`). -/
+theorem locallyLipschitzOn_valueFunction_literal {t₀ T θ α d : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EReal}
+    {S : Set (EuclideanSpace ℝ (Fin n))} {g : EuclideanSpace ℝ (Fin n) → EReal}
+    {χ : DistKind}
+    (hb : BasicAssumptions t₀ T Λ (fun _ ↦ ContinuousLinearMap.id ℝ _) univ S g θ α d)
+    (hfin : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (hbnd : ∀ C ≥ 0, ∃ M ≥ 0, ∀ s ∈ Icc t₀ T,
+      ∀ (y u : EuclideanSpace ℝ (Fin n)), ‖y‖ + ‖u‖ ≤ C → |(Λ s y u).toReal| ≤ M)
+    (hg_lb : ∃ m_g : ℝ, ∀ z ∈ S, (m_g : EReal) ≤ g z)
+    (hH : ∀ (B δ : ℝ), 0 ≤ B → δ ∈ Ico t₀ T → ConditionHLiteral t₀ T Λ univ α d B δ χ)
+    (hsol : ∀ t ∈ Icc t₀ T, ∀ x : EuclideanSpace ℝ (Fin n),
+      ∃ y_star u_star,
+        IsBolzaMin t T Λ (fun _ ↦ ContinuousLinearMap.id ℝ _) univ S g x y_star u_star) :
+    LocallyLipschitzOn (Ico t₀ T ×ˢ (univ : Set (EuclideanSpace ℝ (Fin n))))
+      (fun p ↦ (valueFunction p.1 T Λ univ S g p.2).toReal) :=
+  locallyLipschitzOn_valueFunction hb hfin hbnd hg_lb
+    (fun B δ hB hδ ↦ (conditionH_iff_literal_of_finite hfin univ α d B δ χ).mpr (hH B δ hB hδ))
+    hsol
+
 end ValueFunctionLipschitz
 
 section Dim2QuadraticBolzaExample
@@ -646,7 +671,7 @@ $b \equiv \mathrm{id}$, $\mathcal{U} = \mathcal{S} = \mathbb{R}^2$, $g \equiv 0$
 satisfies all standing, finiteness, boundedness, lower-bound, `ConditionH`, and
 global-minimizer-existence hypotheses jointly. -/
 theorem intended_domain_dim2_quadratic_bolza_hypotheses :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → EReal :=
       fun s _ u ↦ (((1 + s) * ‖u‖ ^ 2 : ℝ) : EReal)
     let b : EuclideanSpace ℝ (Fin 2) →
         EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -659,7 +684,7 @@ theorem intended_domain_dim2_quadratic_bolza_hypotheses :
       (∃ m_g : ℝ, ∀ z ∈ (univ : Set (EuclideanSpace ℝ (Fin 2))), (m_g : EReal) ≤ g z) ∧
       (∀ (B δ : ℝ), 0 ≤ B → δ ∈ Ico (0 : ℝ) 1 → ConditionH 0 1 Λ univ 1 1 B δ .euclid) ∧
       (∀ t ∈ Icc (0 : ℝ) 1, ∀ x : EuclideanSpace ℝ (Fin 2),
-        IsBolzaMin t 1 Λ b univ univ g x (fun _ ↦ x) (fun _ ↦ 0)) := by
+        IsBolzaMin t 1 Λ b univ univ g x (fun _ ↦ x) (fun _ ↦ 0))) := by
   intro Λ b g
   have hnb : ∀ s y u, Λ s y u ≠ ⊥ := fun _ _ _ ↦ EReal.coe_ne_bot _
   have hfin : ∀ s ∈ Icc (0 : ℝ) 1, ∀ y u, Λ s y u < ⊤ := fun _ _ _ _ ↦ EReal.coe_lt_top _
@@ -732,11 +757,11 @@ theorem intended_domain_dim2_quadratic_bolza_hypotheses :
 /-- Instantiation of `locallyLipschitzOn_valueFunction` on the non-autonomous two-dimensional
 quadratic Bolza problem on $[0, 1] \times \mathbb{R}^2$. -/
 theorem intended_domain_dim2_valueFunction_locallyLipschitz :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → EReal :=
       fun s _ u ↦ (((1 + s) * ‖u‖ ^ 2 : ℝ) : EReal)
     let g : EuclideanSpace ℝ (Fin 2) → EReal := fun _ ↦ (0 : EReal)
     LocallyLipschitzOn (Ico (0 : ℝ) 1 ×ˢ (univ : Set (EuclideanSpace ℝ (Fin 2))))
-      (fun p ↦ (valueFunction p.1 1 Λ univ univ g p.2).toReal) := by
+      (fun p ↦ (valueFunction p.1 1 Λ univ univ g p.2).toReal)) := by
   intro Λ g
   rcases intended_domain_dim2_quadratic_bolza_hypotheses with ⟨hb, hfin, hbnd, hg_lb, hH, hmin⟩
   exact locallyLipschitzOn_valueFunction hb hfin hbnd hg_lb hH fun t ht x ↦ ⟨_, _, hmin t ht x⟩

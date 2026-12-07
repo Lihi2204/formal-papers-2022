@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Gao Chen, Yuchen Ding, "Quantitative
-   results of the Romanov type representation functions", arXiv:2204.12287 (v1),
+   results of the Romanov type representation functions", arXiv:2204.12287 (v4),
    https://arxiv.org/abs/2204.12287, DOI: https://doi.org/10.1093/qmath/haad022. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022-2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.NumberTheory.DiophantineApproximation.Basic
 
 This module proves the finite-type irrational exponential-sum and periodic Bernoulli bounds
 underlying the shifted Beatty von Mangoldt asymptotic in Section 5 of Yong-Gao Chen and Yuchen
-Ding, *Quantitative results of the Romanov type representation functions* (`arXiv:2204.12287`),
+Ding, *Quantitative results of the Romanov type representation functions* (`arXiv:2204.12287v4`),
 inside `Papers.arxiv_2204_12287.Beatty`:
 
 - `Beatty.norm_sum_Ico_modEq_vonMangoldt_stdExp_le`: uniform Vinogradov/Dirichlet exponential-sum
@@ -47,8 +47,8 @@ inside `Papers.arxiv_2204_12287.Beatty`:
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (proof ingredient for Lemma `\ref{le5-2}`,
-  Lemma `\ref{le5-3}`, and Theorem `\ref{th5}`, lines 1046–1069):
+- `main.tex`, Section 5 (proof ingredient for Lemma 5.13,
+  Lemma 5.14, and Theorem 5.15, lines 1046–1069):
   `Beatty.norm_sum_Ico_modEq_vonMangoldt_stdExp_le`,
   `Beatty.abs_sum_Ico_modEq_vonMangoldt_mul_periodicBernoulli_le`.
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Engsig, Qingjie Yang,
    "Generalization of Higher Order Methods for Fast Iterative Matrix Inversion Suitable for GPU
-   Acceleration", arXiv:2212.02406 (v1), https://arxiv.org/abs/2212.02406. Original paper
+   Acceleration", arXiv:2212.02406 (v3), https://arxiv.org/abs/2212.02406. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,14 +42,14 @@ Neumann series, and unfactorized Neumann series.
 
 ## Source correspondence
 
-- `nestedNeumann.tex` (`arXiv:2212.02406v1`):
-  - `Corollary 2` (lines 140–148) & `6. Proof: Optimal Inception Depth` (,
+- `nestedNeumann.tex` (`arXiv:2212.02406v3`):
+  - `Corollary 2` (lines 140–148) & `6. Proof: Optimal Inception Depth` (Eqs. (47)–(50),
     lines 549–578): `nnOrderBudget`, `hasDerivAt_nnOrderBudget`,
     `deriv_nnOrderBudget_eq_zero_iff`, `nnOrderBudget_strictMonoOn`,
     `nnOrderBudget_strictAntiOn`, `nnOrderBudget_le_exp_sub_one`, `nnOrderBudget_one_lt_two`,
     `three_pow_succ_gt_succ_cube`, `nnOrderBudget_lt_two_of_three_le`,
     `isStrictMaxOn_nnOrderBudget_two`.
-  - `Corollary 6` (, ,
+  - `Corollary 6` (Eqs. (22)–(24),
     lines 209–225) & `8. Demonstration` (lines 597–618): `sum_range_eq_mul_pred_div_two`,
     `sparseFactorizedNSMatMuls_eq_sum`, `denseNNMatMuls_lt_unfactorized`,
     `denseFactorizedNSOps_lt_unfactorized`, `sparseFactorizedNSMatMuls_lt_unfactorized`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pramod Kumar Kewat, Nilay Kumar Mondal, "A
    class of few-Lee weight $\mathbb{Z}_2[u]$-linear codes using simplicial complexes and minimal
-   codes via Gray map", arXiv:2205.06470 (v1), https://arxiv.org/abs/2205.06470. Original paper
+   codes via Gray map", arXiv:2205.06470 (v2), https://arxiv.org/abs/2205.06470. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the four concrete Lee weight enumerator examples in Section 3 of Pramod
 Kumar Kewat and Nilay Kumar Mondal, *A class of few-Lee weight $\mathbb{Z}_2[u]$-linear codes
-using simplicial complexes and minimal codes via Gray map* (`arXiv:2205.06470v1`), together with
+using simplicial complexes and minimal codes via Gray map* (`arXiv:2205.06470v2`), together with
 compiling Lean counterexamples to the two Section 3 statement discrepancies:
 
 1. **Section 3 Examples 1–4**:

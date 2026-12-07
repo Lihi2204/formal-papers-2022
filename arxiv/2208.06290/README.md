@@ -1,5 +1,7 @@
 # Solving Linear Systems on a GPU with Hierarchically Off-Diagonal Low-Rank Approximations (`arXiv:2208.06290v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source inspected: Chao Chen and Per-Gunnar Martinsson, *Solving Linear Systems on a GPU with

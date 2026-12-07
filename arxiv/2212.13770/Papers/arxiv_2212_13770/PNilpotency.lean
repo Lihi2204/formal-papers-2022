@@ -3,8 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentina Grazian, Carmine Monetta,
    Marialaura Noce, "On the structure of finite groups determined by the arithmetic and
-   geometric means of element orders", arXiv:2212.13770, https://arxiv.org/abs/2212.13770, DOI:
-   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2024 the
+   geometric means of element orders", arXiv:2212.13770v2, https://arxiv.org/abs/2212.13770v2,
+   published in Comm. Algebra 52 (2024), no. 7, 2715-2723, DOI:
+   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2022-2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,18 +30,18 @@ import Papers.arxiv_2212_13770.Properties
 # Cited Index Criteria, Theorem A ($p = 2$), and Theorem B ($p$-Nilpotency Above $D_{2 p}$)
 
 Formalization under standard Lean axioms of the cited structural index criteria
-(`theorem_1_1_{a,b,c,d}_{sum,prod}`), Theorem A (`p = 2`, $2$-nilpotency above $l(A_4)$),
+(`theorem_1_1_{a,b,c,d}_{sum,prod}`), Theorem A ($p = 2$, $2$-nilpotency above $l(A_4)$),
 strict antitonicity of $l(D_{2 p})$, and Theorem B (minimal counterexample proof of $p$-nilpotency
 and $G = O_p(G) \times O_{p'}(G)$ above $l(D_{2 p})$) from Valentina Grazian, Carmine Monetta, and
 Marialaura Noce, *On the structure of finite groups determined by the arithmetic and geometric means
-of element orders*, *Comm. Algebra* **52** (2024), 2461–2468 (`arXiv:2212.13770`).
+of element orders*, *Comm. Algebra* **52** (2024), no. 7, 2715–2723 (`arXiv:2212.13770v2`).
 
 ## Main declarations & source correspondence (`main.tex`)
 
-* Cited index criteria (`Thm1.1` (a)–(d)): `theorem_1_1_{a,b,c,d}_{sum,prod}`.
-* Theorem A (`p=2`) and Table 2 monotonicity: `theoremA_two_nilpotent`,
+* Cited index criteria (Theorem 1.1 (a)–(d)): `theorem_1_1_{a,b,c,d}_{sum,prod}`.
+* Theorem A ($p = 2$) and Table 2 monotonicity: `theoremA_two_nilpotent`,
   `dihedral_prodRatio_strictAnti`.
-* Theorem B (`main`): `theoremB_main`, `theoremB_pNilpotent`.
+* Theorem B: `theoremB_main`, `theoremB_pNilpotent`.
 
 ## Formalization Notes
 
@@ -493,8 +494,8 @@ theorem theoremB_main {G : Type u} [Group G] [Finite G] {p : ℕ}
       have hnot_pnil₁ : ¬ Group.IsPNilpotent p G₁ :=
         not_isPNilpotent_of_normal_selfCentralizing_prime_complement hp hq
           hP₁_card hQ₁_card hcent₁ hcompl₁
-      have hlK := lemma_2_7_semidirect_formula hp P hcardP hcent hcompl
-      have hlG₁ := lemma_2_7_semidirect_formula hp P₁_syl hP₁_card hcent₁
+      have hlK := lemma_2_8_semidirect_formula hp P hcardP hcent hcompl
+      have hlG₁ := lemma_2_8_semidirect_formula hp P₁_syl hP₁_card hcent₁
         (by rw [Sylow.coe_ofCard]; exact hcompl₁)
       have hQH_eq : Q = H := by
         by_contra hne_QH
@@ -527,7 +528,7 @@ theorem theoremB_main {G : Type u} [Group G] [Finite G] {p : ℕ}
           hG₁_gt_D.le with ⟨⟨e⟩⟩ | ⟨-, hG₁_pnil⟩
         · exact absurd (elementOrderProdRatio_congr e) hG₁_gt_D.ne'
         · exact hnot_pnil₁ hG₁_pnil
-      rcases lemma_2_7_semidirect_prime_complement hp hp2 P hcardP hcent hcompl hq
+      rcases lemma_2_8_semidirect_prime_complement hp hp2 P hcardP hcent hcompl hq
         (hQH_eq ▸ hQ_card) with ⟨-, hK_iso⟩ | ⟨-, -, hK_lt⟩
       · exact hnot_iso hK_iso
       · exact hK_lt.not_ge hleK

@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 This module formalizes the canonical cotangent symplectic formulation, coordinate and momentum
 Poisson brackets, deformed Noether symmetry generators at finite and all orders, bivariate
 degree-$1$ homogeneity of the Hamiltonian, and Riesz partial-derivative cancellations for the
-oscillator frequencies $(A, B)$ (`arXiv:2209.06296v1`) on
+oscillator frequencies $(A, B)$ (`arXiv:2209.06296v2`) on
 `TauCeti.strongDualCotangentSymplecticForm` under standard Lean axioms.
 
 ## Main declarations
@@ -46,16 +46,16 @@ oscillator frequencies $(A, B)$ (`arXiv:2209.06296v1`) on
 
 ## Source correspondence
 
-* Section 2.2 (`2209.06296v1.tex:219-225, 250-256, 275-281, 308-314`): Poisson brackets of
+* Section 2.2 (`2209.06296v2.tex:219-225, 250-256, 275-281, 308-314`): Poisson brackets of
   canonical coordinates with $(s_0, j_0)$ and deformed symmetry generators at finite and all
   orders.
-* Appendix B (`2209.06296v1.tex:922-946`): degree-$1$ homogeneity
+* Appendix B (`2209.06296v2.tex:922-946`): degree-$1$ homogeneity
   in $(s, j)$ and gradient cancellations $s \nabla_p A + j \nabla_p B = 0$,
   $s \nabla_q A + j \nabla_q B = 0$.
 
 ## Formalization notes
 
-* In `2209.06296v1.tex:224`, the second Poisson bracket $[p^i, j_0]$ is printed as
+* In `2209.06296v2.tex:224`, the second Poisson bracket $[p^i, j_0]$ is printed as
   $-\epsilon^{ij} p^j$; since $j_0 = \epsilon^{kl} p^k q^l = \langle p, \mathrm{rot90}\, q
   \rangle$, its momentum bracket has sign $+\epsilon^{ij} p^j = (\mathrm{rot90}\, p)_i$
   (`poissonBracket_momObs_rotCharge`; see `Papers/arxiv_2209_06296/README.md`).
@@ -635,13 +635,13 @@ theorem euler_homogHamiltonian (γ : ℝ) {s j : ℝ} (hpos : 0 < s ^ 2 - j ^ 2)
   field_simp [hΔ_ne]
   linear_combination Real.sinh γ * hΔ_sq
 
-/-- Frequency $A = \partial \bar{H} / \partial s$ (`2209.06296v1.tex:944`). -/
+/-- Frequency $A = \partial \bar{H} / \partial s$ (`2209.06296v2.tex:944`). -/
 theorem deriv_homogHamiltonian_s_eq_freqA (γ : ℝ) {q p : Vec2}
     (hpos : 0 < dualityCharge q p ^ 2 - rotCharge q p ^ 2) :
     deriv (fun s' ↦ homogHamiltonian γ s' (rotCharge q p)) (dualityCharge q p) = freqA γ q p := by
   rw [(hasDerivAt_homogHamiltonian_s γ hpos).deriv, freqA_apply]
 
-/-- Frequency $B = \partial \bar{H} / \partial j$ (`2209.06296v1.tex:944`). -/
+/-- Frequency $B = \partial \bar{H} / \partial j$ (`2209.06296v2.tex:944`). -/
 theorem deriv_homogHamiltonian_j_eq_freqB (γ : ℝ) {q p : Vec2}
     (hpos : 0 < dualityCharge q p ^ 2 - rotCharge q p ^ 2) :
     deriv (fun j' ↦ homogHamiltonian γ (dualityCharge q p) j') (rotCharge q p) = freqB γ q p := by

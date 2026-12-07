@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ningning Wang, Guodong Li, Sihuang Hu, Min
    Ye, "Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes",
-   arXiv:2208.04159 (v1), https://arxiv.org/abs/2208.04159, DOI:
+   arXiv:2208.04159 (v2), https://arxiv.org/abs/2208.04159, DOI:
    https://doi.org/10.1109/TIT.2023.3238759. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 
 This module develops the foundational indexing, linear-algebraic, and field-parameter
 infrastructure for the explicit $(n, k)$-MSR array code construction with subpacketization
-$\ell = 2^{n/3}$ (`arXiv:2208.04159v1`).
+$\ell = 2^{n/3}$ (`arXiv:2208.04159v2`).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Fast Matching Pursuit with Multi-Gabor Dictionaries (`arXiv:2202.12380v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, theorems, propositions, and proofs
 of Zdeněk Průša, Nicki Holighaus, and Peter Balazs, *Fast Matching Pursuit with Multi-Gabor
 Dictionaries* (`arXiv:2202.12380v1`, ACM Transactions on Mathematical Software 47(3), Article 24,

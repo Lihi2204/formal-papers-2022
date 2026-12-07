@@ -1,18 +1,20 @@
-# Proper Holomorphic Embeddings of Complements of Cantor Sets in $\mathbb{C}^2$ (`arXiv:2211.05046v2`)
+# Proper Holomorphic Embeddings of Complements of Cantor Sets in $\mathbb{C}^2$ (`arXiv:2211.05046v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Extended explanation of Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in $\Bbb C^2$ and a discussion of their measure*
 - **Author(s)**: Giovanni Domenico Di Salvo (Giovanni D. Di Salvo)
 - **Copyright**: Copyright © 2022 Giovanni Domenico Di Salvo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.05046 (`arXiv:2211.05046v2`); DOI: `10.48550/arXiv.2211.05046v2`; arXiv `math.CV` (2022)
+- **Source**: https://arxiv.org/abs/2211.05046 (`arXiv:2211.05046v3`); DOI: `10.48550/arXiv.2211.05046v2`; arXiv `math.CV` (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization establishes, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the main theorem and full supporting construction of Giovanni D. Di Salvo's exposition (`arXiv:2211.05046v2`) of S. Yu. Orevkov's theorem:
+This formalization establishes, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the main theorem and full supporting construction of Giovanni D. Di Salvo's exposition (`arXiv:2211.05046v3`) of S. Yu. Orevkov's theorem:
 
 > **Theorem 1.1 (`exists_cantorSet_zero_dimH_proper_holomorphic_embedding`):** There exists a closed Cantor set $C \subset \overline{\mathbb{C}}$ of Hausdorff dimension zero ($\dim_H(C) = 0$) and a proper holomorphic (complex-analytic) smooth embedding $\gamma : \overline{\mathbb{C}} \setminus C \hookrightarrow \mathbb{C}^2$.
 
@@ -40,6 +42,6 @@ All declarations live in `namespace Papers.arxiv_2211_05046` and are stated on c
 
 ## Formalization Notes
 
-- All statements from `arXiv:2211.05046v2` (Theorem 1.1, Lemmas 2.1–2.2, Propositions 3.1–3.3, and supporting characterizations) are formalized directly without material weakening or omitted hypotheses.
+- All statements from `arXiv:2211.05046v3` (Theorem 1.1, Lemmas 2.1–2.2, Propositions 3.1–3.3, and supporting characterizations) are formalized directly without material weakening or omitted hypotheses.
 - Theorem 1.1 is proved both in the canonical `EuclideanSpace ℂ (Fin 2)` carrier (`exists_cantorSet_zero_dimH_proper_holomorphic_embedding`) and transferred to `ℂ × ℂ` via the complex-analytic diffeomorphism `complex2DiffeomorphProd` (`exists_cantorSet_zero_dimH_proper_holomorphic_embedding_prod`).
 - Zero Hausdorff dimension of the Cantor set $C \subset \overline{\mathbb{C}}$ is established both in the spherical metric on `OnePoint ℂ` (`dimH_cantorSetC_eq_zero`) and for its finite trace `OnePoint.some ⁻¹' C` in `ℂ` (`dimH_affine_cantorSetC_eq_zero`).

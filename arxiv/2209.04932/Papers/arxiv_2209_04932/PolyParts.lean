@@ -44,21 +44,22 @@ factor decomposition (`main.tex`, Lemma line 819).
 
 Source file: `main.tex` (`arXiv:2209.04932`, Section 5,
 lines 801–835):
-- Equation `\label{decomposition of a polynomial}` (line 803): `polyProfilePart`,
+- Equation (15) (decomposition of a polynomial, line 803): `polyProfilePart`,
   `eq_sum_polyProfilePart`.
-- Definition `\label{Essential rank definition}` (line 805): `IsDiagProfilePoly`,
+- Definition 5.1 (essential rank of a profile part, line 805): `IsDiagProfilePoly`,
   `partEssentialRank`.
-- Equation `\label{Existence of an underlying multilinear form with symmetries}` (line 813):
+- Equation (16) (existence of an underlying multilinear form with symmetries, line 813):
   `profileTensor`, `profileMultilinear`, `eval_polyProfilePart_eq_profileMultilinear`.
-- Lemma `\label{Erk is at most epr}` (line 819): `partEssentialRank_le_essentialPartitionRank`,
+- Lemma 5.2 (essential rank at most essential partition rank, line 819):
+  `partEssentialRank_le_essentialPartitionRank`,
   `exists_diag_and_factors_of_essentialPartitionRank_le`.
 
 ## Formalization notes
 
 In `main.tex` lines 813–819, constructing $m_s$ by averaging over profile-preserving permutations
 requires $|\mathrm{Stab}(s)|$ invertible in $\mathbb{F}_p$ (ensured when $D < p$ since
-$|\mathrm{Stab}(s)| \mid D!$), and Lemma `\label{Erk is at most epr}` requires $D \ge 2$ (where
-tensor partition rank and essential partition rank are defined in Definitions 1.7 and 1.9).
+$|\mathrm{Stab}(s)| \mid D!$), and Lemma 5.2 requires $D \ge 2$ (where
+tensor partition rank and essential partition rank are defined in Definitions 1.6 and 1.9).
 -/
 
 public section

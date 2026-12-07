@@ -25,44 +25,46 @@ with its subgroup-relative generalization (`isPEInterpretableRing_int_of_technic
 
 ## Main declarations
 
-- `CiobanuGarreta.Technical.zpow_injective_of_isAbelianPrimitive`.
-- `CiobanuGarreta.Technical.relSet`, `CiobanuGarreta.Technical.relElem`,
-  `CiobanuGarreta.Technical.relPair`, `CiobanuGarreta.Technical.relDiag`.
-- `CiobanuGarreta.Technical.KSubgroup`, `CiobanuGarreta.Technical.kSubgroup_normal`,
-  `CiobanuGarreta.Technical.commutator_le_kSubgroup`,
-  `CiobanuGarreta.Technical.exists_kSubgroup_mul_prod_eq`.
-- `CiobanuGarreta.Technical.isPEDefinableIn_exists_conjuncts`,
-  `CiobanuGarreta.Technical.isPEDefinableIn_eq`,
-  `CiobanuGarreta.Technical.isPEDefinableIn_abelian_eq`,
-  `CiobanuGarreta.Technical.isPEDefinableIn_relAtom`.
-- `CiobanuGarreta.Technical.isPEInterpretableRing_int_of_technical_subgroup`,
-  `CiobanuGarreta.Technical.not_isDecidableDP_of_technical_subgroup`,
-  `CiobanuGarreta.Technical.isPEInterpretableRing_int_of_technical`,
-  `CiobanuGarreta.Technical.technical_lemma`,
-  `CiobanuGarreta.Technical.not_biorthogonal_int_counterexample`.
+- `Papers.arxiv_2204_13946.Technical.zpow_injective_of_isAbelianPrimitive`.
+- `Papers.arxiv_2204_13946.Technical.relSet`, `Papers.arxiv_2204_13946.Technical.relElem`,
+  `Papers.arxiv_2204_13946.Technical.relPair`, `Papers.arxiv_2204_13946.Technical.relDiag`.
+- `Papers.arxiv_2204_13946.Technical.KSubgroup`,
+  `Papers.arxiv_2204_13946.Technical.kSubgroup_normal`,
+  `Papers.arxiv_2204_13946.Technical.commutator_le_kSubgroup`,
+  `Papers.arxiv_2204_13946.Technical.exists_kSubgroup_mul_prod_eq`.
+- `Papers.arxiv_2204_13946.Technical.isPEDefinableIn_exists_conjuncts`,
+  `Papers.arxiv_2204_13946.Technical.isPEDefinableIn_eq`,
+  `Papers.arxiv_2204_13946.Technical.isPEDefinableIn_abelian_eq`,
+  `Papers.arxiv_2204_13946.Technical.isPEDefinableIn_relAtom`.
+- `Papers.arxiv_2204_13946.Technical.isPEInterpretableRing_int_of_technical_subgroup`,
+  `Papers.arxiv_2204_13946.Technical.not_isDecidableDP_of_technical_subgroup`,
+  `Papers.arxiv_2204_13946.Technical.isPEInterpretableRing_int_of_technical`,
+  `Papers.arxiv_2204_13946.Technical.technical_lemma`,
+  `Papers.arxiv_2204_13946.Technical.not_biorthogonal_int_counterexample`.
 
 ## Source correspondence
 
 - `main__1_.tex`:
-  - `\label{def:ap}` / `\label{l: equivalences}` / `\label{l: morphism}`:
-    `Group.IsAbelianPrimitive`, `Group.isAbelianPrimitive_iff_exists_hom_int` (from
+  - Definition 2.2 / Lemma 2.6 / Lemma 2.7:
+    `Papers.arxiv_2204_13946.IsAbelianPrimitive`,
+    `Papers.arxiv_2204_13946.isAbelianPrimitive_iff_exists_hom_int` (from
     `Preliminaries.lean`), `zpow_injective_of_isAbelianPrimitive`.
-  - `\label{d: R1_R2}`: `relSet`, `relElem`, `relPair`, `relDiag`.
-  - `\label{lem:Ks_def}`: `KSubgroup`, `kSubgroup_normal`, `commutator_le_kSubgroup`,
+  - Definition 5.1: `relSet`, `relElem`, `relPair`, `relDiag`.
+  - Lemma 5.2: `KSubgroup`, `kSubgroup_normal`, `commutator_le_kSubgroup`,
     `exists_kSubgroup_mul_prod_eq`.
-  - `\label{l: technical_lemma}`: `isPEInterpretableRing_int_of_technical`, `technical_lemma`,
+  - Lemma 5.3: `isPEInterpretableRing_int_of_technical`, `technical_lemma`,
     `isPEInterpretableRing_int_of_technical_subgroup`, `not_isDecidableDP_of_technical_subgroup`.
 
 ## Formalization notes
 
-In `lem:Ks_def` and `l: technical_lemma`, the source implicitly requires the exponent-sum
+In Lemmas 5.2 and 5.3, the source implicitly requires the exponent-sum
 homomorphisms `|·|_{s_i}` to be biorthogonal (`|s_j|_{s_i} = δ_{ij}`), which does not follow from
 `s₁ ≠ s₂` and individual abelian-primitivity alone (see `not_biorthogonal_int_counterexample` on
 `Multiplicative ℤ` with `s₁ = ofAdd 1` and `s₂ = ofAdd (-1)`). We make biorthogonality explicit
 via homomorphisms `φ : Fin t → G →* Multiplicative ℤ` (resp. `φ₁, φ₂`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946.Technical
 
@@ -76,9 +78,10 @@ theorem zpow_injective_of_isAbelianPrimitive {G : Type*} [Group G] {s : G}
   intro m n hmn
   exact hs.choose_spec.2 (by simpa [map_zpow] using congrArg Group.Abelianization.of hmn)
 
-/-! ### 2. Exponent-Sum Relations (`\label{d: R1_R2}` and `R_{diag, X}`) -/
+/-! ### 2. Exponent-Sum Relations (Definition 5.1 and `R_{diag, X}`) -/
 
 /-- Binary relation `R_X`: pairs `(g, h)` whose exponent sums agree on all `x ∈ X`. -/
+@[expose]
 def relSet {G ι : Type*} [Group G] (φ : ι → G →* Multiplicative ℤ) (X : Set ι) :
     Set (Fin 2 → G) :=
   {a | ∀ x ∈ X, φ x (a 0) = φ x (a 1)}
@@ -92,6 +95,7 @@ theorem relSet_def {G ι : Type*} [Group G] (φ : ι → G →* Multiplicative �
     a ∈ relSet φ X ↔ ∀ x ∈ X, φ x (a 0) = φ x (a 1) := Iff.rfl
 
 /-- Binary relation `R_s`: pairs `(g, h)` with equal exponent sum along `φ`. -/
+@[expose]
 def relElem {G : Type*} [Group G] (φ : G →* Multiplicative ℤ) : Set (Fin 2 → G) :=
   {a | φ (a 0) = φ (a 1)}
 
@@ -104,6 +108,7 @@ theorem relElem_def {G : Type*} [Group G] (φ : G →* Multiplicative ℤ) :
     a ∈ relElem φ ↔ φ (a 0) = φ (a 1) := Iff.rfl
 
 /-- Binary relation `R_{s, t}`: pairs `(g, h)` with `φ₁ g = φ₂ h`. -/
+@[expose]
 def relPair {G : Type*} [Group G] (φ₁ φ₂ : G →* Multiplicative ℤ) : Set (Fin 2 → G) :=
   {a | φ₁ (a 0) = φ₂ (a 1)}
 
@@ -116,6 +121,7 @@ theorem relPair_def {G : Type*} [Group G] (φ₁ φ₂ : G →* Multiplicative �
     a ∈ relPair φ₁ φ₂ ↔ φ₁ (a 0) = φ₂ (a 1) := Iff.rfl
 
 /-- Unary relation `R_{diag, X}`: elements whose exponent sums coincide across all pairs in `X`. -/
+@[expose]
 def relDiag {G ι : Type*} [Group G] (φ : ι → G →* Multiplicative ℤ) (X : Set ι) :
     Set (Fin 1 → G) :=
   {a | ∀ u ∈ X, ∀ v ∈ X, φ u (a 0) = φ v (a 0)}
@@ -128,9 +134,10 @@ theorem relDiag_def {G ι : Type*} [Group G] (φ : ι → G →* Multiplicative 
     (φ : ι → G →* Multiplicative ℤ) (X : Set ι) (a : Fin 1 → G) :
     a ∈ relDiag φ X ↔ ∀ u ∈ X, ∀ v ∈ X, φ u (a 0) = φ v (a 0) := Iff.rfl
 
-/-! ### 3. The Kernel Subgroup `K_{s_1, ..., s_t}` (`\label{lem:Ks_def}`) -/
+/-! ### 3. The Kernel Subgroup `K_{s_1, ..., s_t}` (Lemma 5.2) -/
 
 /-- Joint kernel subgroup `K_{s_1, ..., s_t}` of a family of exponent-sum homomorphisms. -/
+@[expose]
 def KSubgroup {G ι : Type*} [Group G] (φ : ι → G →* Multiplicative ℤ) : Subgroup G :=
   ⨅ i, (φ i).ker
 
@@ -143,7 +150,7 @@ theorem kSubgroup_def {G ι : Type*} [Group G] (φ : ι → G →* Multiplicativ
     g ∈ KSubgroup φ ↔ ∀ i, φ i g = 1 := by
   simp [KSubgroup]
 
-/-- `KSubgroup φ` is a normal subgroup of `G` (`\label{lem:Ks_def}`). -/
+/-- `KSubgroup φ` is a normal subgroup of `G` (Lemma 5.2). -/
 theorem kSubgroup_normal {G ι : Type*} [Group G] (φ : ι → G →* Multiplicative ℤ) :
     (KSubgroup φ).Normal :=
   ⟨fun n hn g ↦ by
@@ -178,7 +185,7 @@ private lemma hom_list_prod_biorthogonal {G : Type*} [Group G] {t : ℕ}
       simp [haL, ← ofAdd_zsmul]
     · simp [hja]
 
-/-- Normal-form factorization modulo `K_{s_1, ..., s_t}` (`\label{lem:Ks_def}`): for every `g : G`,
+/-- Normal-form factorization modulo `K_{s_1, ..., s_t}` (Lemma 5.2): for every `g : G`,
 there exists `k ∈ KSubgroup φ` with `g = k * ∏ i, s i ^ (φ i g).toAdd`. -/
 theorem exists_kSubgroup_mul_prod_eq {G : Type*} [Group G] {t : ℕ}
     (s : Fin t → G) (φ : Fin t → G →* Multiplicative ℤ)
@@ -316,7 +323,7 @@ theorem conjSat_singleton_pred {G ι : Type*} [Group G] (P : Group.Generators G 
     simpa [hlt, mul_one, Nat.mod_one, zero_add, Nat.div_one,
       List.getElem?_eq_getElem hlt] using h1
 
-/-! ### 5. General Technical Lemma (`\label{l: technical_lemma}`) -/
+/-! ### 5. General Technical Lemma (Lemma 5.3) -/
 
 private lemma peDefinable_mul_three {G ι : Type*} [Group G] (P : Group.Generators G ι)
     (R : List (RelSpec G)) :
@@ -350,7 +357,7 @@ private lemma peDefinable_isOne {G ι : Type*} [Group G] (P : Group.Generators G
     have h0 : σ 0 = a 0 := hσ 0
     rwa [← h0]
 
-/-- Subgroup-ambient version of the general technical lemma (`\label{l: technical_lemma}`):
+/-- Subgroup-ambient version of the general technical lemma (Lemma 5.3):
 if `H ≤ G` is normal and PE-definable in `(G, P, R)`, `s₁, s₂ ∈ H` admit biorthogonal
 homomorphisms `φ₁, φ₂ : G →* Multiplicative ℤ` whose restrictions `R_{s₁}, R_{s₂}, R_{s₁, s₂}` to
 `H` are PE-definable in `(G, P, R)`, and Condition `(2)` holds on `H ∩ ker φ₁` via a formula `Φ`
@@ -522,8 +529,7 @@ theorem isPEInterpretableRing_int_of_technical_subgroup {G ι : Type*} [Group G]
         simpa [hφ₂_3, ht] using h2c'.symm
   exact .of_dimOne ℤ [] P R D interp hsurj ⟨Φ_H, hΦ_H⟩ hadd hmul heq fun _ h ↦ by cases h
 
-/-- Subgroup-ambient undecidability conclusion of the general technical lemma (`\label{l:
-technical_lemma}`). -/
+/-- Subgroup-ambient undecidability conclusion of the general technical lemma (Lemma 5.3). -/
 theorem not_isDecidableDP_of_technical_subgroup {G ι : Type*} [Group G] [Primcodable ι]
     (P : Group.Generators G ι) (R : List (RelSpec G))
     (H : Subgroup G) (hH_norm : H.Normal)
@@ -545,7 +551,7 @@ theorem not_isDecidableDP_of_technical_subgroup {G ι : Type*} [Group G] [Primco
     (isPEInterpretableRing_int_of_technical_subgroup P R H hH_norm s₁ s₂ hs₁ hs₂ φ₁ φ₂
       hφ₁₁ hφ₁₂ hφ₂₁ hφ₂₂ hH_def hR₁ hR₁₂ hcond2)
 
-/-- **General Technical Lemma (Ring Interpretation)** (`\label{l: technical_lemma}`):
+/-- **General Technical Lemma (Ring Interpretation)** (Lemma 5.3):
 if `s₁, s₂ : G` admit biorthogonal homomorphisms `φ₁, φ₂ : G →* Multiplicative ℤ` such that
 `relElem φ₁`, `relElem φ₂`, and `relPair φ₁ φ₂` are PE-definable in `(G, ab)` and Condition `(2)`
 holds on `KSubgroup ![φ₁]` (`ker φ₁`), then `ℤ` is PE-interpretable in `(G, P, abelianPredSpec G)`.
@@ -590,7 +596,7 @@ theorem isPEInterpretableRing_int_of_technical {G ι : Type*} [Group G] [Primcod
   exact ⟨fun ⟨t, k, ⟨hk1, hk2⟩, hx⟩ ↦ ⟨t, k, hk1, hk2, hx⟩,
     fun ⟨t, k, hk1, hk2, hx⟩ ↦ ⟨t, k, ⟨hk1, hk2⟩, hx⟩⟩
 
-/-- **General Technical Lemma (Undecidability)** (`\label{l: technical_lemma}`):
+/-- **General Technical Lemma (Undecidability)** (Lemma 5.3):
 under the hypotheses of `isPEInterpretableRing_int_of_technical`, `DP(G, ab)` is undecidable. -/
 theorem technical_lemma {G ι : Type*} [Group G] [Primcodable ι]
     (P : Group.Generators G ι) (s₁ s₂ : G)

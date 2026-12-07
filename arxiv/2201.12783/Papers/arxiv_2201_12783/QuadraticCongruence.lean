@@ -24,7 +24,7 @@ import TauCeti.NumberTheory.LegendreSymbol.QuadraticCongruence
 
 Formalizes under standard Lean axioms the Chinese remainder multiplicativity and complete
 prime-power root-counting formulas for integer quadratic polynomials modulo $m$ from Section 2 of
-Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12783v1`,
+Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12783v3`,
 `main.tex`).
 
 By the Chinese remainder decomposition of $\mathbb{Z}/m\mathbb{Z}$, the root count
@@ -55,7 +55,7 @@ satisfies the modulo-$8$ formula at $p = 2$).
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2201.12783v1`, Section 2, lines 136–160):
+Supports `main.tex` (`arXiv:2201.12783v3`, Section 2, lines 136–160):
 - Congruence solution counts (lines 136–139): `polyModRootCount`, `polyModRootCount_def`,
   `polyModRootCount_one`, `polyModRootCount_eq_card_filter`, `quadModRootCount`,
   `quadModRootCount_def`, `quadModRootCount_one`, `quadModRootCount_eq_natCard`,
@@ -78,7 +78,7 @@ Supports `main.tex` (`arXiv:2201.12783v1`, Section 2, lines 136–160):
 
 ## Formalization Notes
 
-- In Lemma 2.2 (, `main.tex` line 159, `arXiv:2201.12783v1`), after treating
+- In Lemma 2.2 (, `main.tex` line 159, `arXiv:2201.12783v3`), after treating
   $e > 2\ell$, the text states "if $e < 2\ell$ is written as $e = 2k + r$ with $r = 0$ or $1$,
   then $n_{p^e}(f) = p^k$", omitting the boundary exponent $e = 2\ell$ (where $e = 2\ell + 0$
   likewise gives $n_{p^{2\ell}}(f) = p^\ell$, and which is invoked when proving Proposition 2.1).

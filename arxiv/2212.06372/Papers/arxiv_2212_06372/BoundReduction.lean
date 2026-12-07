@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kisan Bhoi and Prasanta Kumar Ray,
 "On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$",
-arXiv:2212.06372 (v1), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
+arXiv:2212.06372 (v2), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
 Original paper copyright (c) 2022-2023 Kisan Bhoi and Prasanta Kumar Ray, arXiv source licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Papers.arxiv_2212_06372.Preliminaries
 This module formalizes the Baker--Davenport exponent-reduction argument from Section 3.2 of Kisan
 Bhoi and Prasanta Kumar Ray,
 *On the Diophantine equation $B_{n_1} + B_{n_2} = 2^{a_1} + 2^{a_2} + 2^{a_3}$*
-(`arXiv:2212.06372v1`, Communications in Mathematics 31 (2023), no. 1, 375--389), in Lean with
+(`arXiv:2212.06372v2`, Communications in Mathematics 31 (2023), no. 1, 375--389), in Lean with
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Starting from the Matveev upper bound $n_1 < 7.9 \cdot 10^{59} = 79 \cdot 10^{58}$ for any
@@ -66,7 +66,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) alone.
 ## Source correspondence
 
 * `CiM-919-Bhoi_Ray.tex`, Section 3.2, inhomogeneous nearest-integer
-  margin evaluation (Lemma 2.2 applications, lines 618, 649, 706, 731, 769):
+  margin evaluation (Lemma 1 applications, lines 618, 649, 706, 731, 769):
   `Papers.arxiv_2212_06372.le_distInt_of_scaled_enclosure`.
 * `CiM-919-Bhoi_Ray.tex`, Section 3.2, Steps 1--7 and concluding
   bound reduction (lines 142 and 585--770):
@@ -77,10 +77,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) alone.
 ## Formalization notes
 
 * **Formalization notes on Section 3.2 numerical constants and positivity hypotheses**:
-  1. In `arXiv:2212.06372v1`, Section 3.2 Step 5 (line 724), $4.4 / \log 2 \approx 6.3479$ is
+  1. In `arXiv:2212.06372v2`, Section 3.2 Step 5 (line 724), $4.4 / \log 2 \approx 6.3479$ is
      written as $< 6.3$; we use the valid upper bound $6.4 > 4.4 / \log 2$ (likewise using exact
      valid majorants in Steps 4/6).
-  2. Applying Lemma 2.2 in Steps 2 and 4--6 with $u = n_2$ or $v = a_2$ requires
+  2. Applying Lemma 1 in Steps 2 and 4--6 with $u = n_2$ or $v = a_2$ requires
      $u \ge 1$ and $v \ge 1$; in both passes ($168 \le n_1$ and $16 \le n_1$), the established
      bounds on $a_1$, $a_1 - a_2$, and $n_1 - n_2$ ensure $n_2 \ge 1$ and $a_2 \ge 1$ prior to each
      invocation of `Papers.arxiv_2212_06372.baker_davenport_dujella_petho`.

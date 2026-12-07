@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zahra Esmaeilbeig, Kumar Vijay Mishra,
    Arian Eamaz, Mojtaba Soltanalian, "Cramer-Rao Lower Bound Optimization for Hidden Moving
-   Target Sensing via Multi-IRS-Aided Radar", arXiv:2210.05812 (v1),
+   Target Sensing via Multi-IRS-Aided Radar", arXiv:2210.05812 (v3),
    https://arxiv.org/abs/2210.05812, DOI: https://doi.org/10.1109/LSP.2022.3224681. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.Compact
 # Doppler-Aware IRS Phase-Shift Design via Alternating Optimization
 
 This module formalizes the second half of Section IV (lines 381–454) of
-Esmaeilbeig, Mishra, Eamaz, and Soltanalian (`arXiv:2210.05812v1`), covering the A-optimality
+Esmaeilbeig, Mishra, Eamaz, and Soltanalian (`arXiv:2210.05812v3`), covering the A-optimality
 CRLB approximation objective `f(\mathbf{h})`, unit-modulus IRS phase-shift vectors `\mathbf{v}_k`,
 the augmented Lagrangian formulation (Eq. (24), line 405), and Algorithm 1 alternating
 optimization (lines 414–454) with step and trajectory existence

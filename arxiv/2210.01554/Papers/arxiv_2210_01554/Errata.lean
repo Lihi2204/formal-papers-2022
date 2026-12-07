@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Chopin, Mathieu Gerber,
-   "Higher-order stochastic integration through cubic stratification", arXiv:2210.01554 (v1),
+   "Higher-order stochastic integration through cubic stratification", arXiv:2210.01554 (v2),
    https://arxiv.org/abs/2210.01554. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import TauCeti.Probability.Moments.Variance
 
-/-! # Source Discrepancy Counterexamples (`arXiv:2210.01554v1`) under standard Lean axioms. -/
+/-! # Source Discrepancy Counterexamples (`arXiv:2210.01554v2`) under standard Lean axioms. -/
 
 public section
 noncomputable section

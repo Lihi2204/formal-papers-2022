@@ -1,7 +1,9 @@
 # Probabilistic Stability of Randomized Taylor Schemes
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Tomasz Bochacik, *"A note on the
-probabilistic stability of randomized Taylor schemes"*, `arXiv:2205.10908v1`
+probabilistic stability of randomized Taylor schemes"*, `arXiv:2205.10908v2`
 (`AAM.tex`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ probabilistic stability of randomized Taylor schemes"*, `arXiv:2205.10908v1`
 - **Title**: *A note on the probabilistic stability of randomized Taylor schemes*
 - **Author(s)**: Tomasz Bochacik
 - **Copyright**: Copyright © 2022 Tomasz Bochacik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.10908 (`arXiv:2205.10908v1`); DOI:
+- **Source**: https://arxiv.org/abs/2205.10908 (`arXiv:2205.10908v2`); DOI:
   https://doi.org/10.1553/etna_vol58s101; *Electron. Trans. Numer. Anal.* 58 (2023), 101–114
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -17,14 +19,14 @@ probabilistic stability of randomized Taylor schemes"*, `arXiv:2205.10908v1`
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY
   4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an
-  AI-generated mathematical formalization adapted from the source preprint `arXiv:2205.10908v1`. No
+  AI-generated mathematical formalization adapted from the source preprint `arXiv:2205.10908v2`. No
   endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
 This formalization covers all definitions, stability functionals, integrability and continuity
 lemmas, stability-region characterizations, structural theorems, and counterexamples across
-Sections 2–3 and Appendix A of `arXiv:2205.10908v1` (Sections 1 and 4 are narrative introduction
+Sections 2–3 and Appendix A of `arXiv:2205.10908v2` (Sections 1 and 4 are narrative introduction
 and conclusions). Every declaration is proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no external axiom extensions and no open-conjecture
 hypotheses.
@@ -65,7 +67,7 @@ the formalization establishes:
 
 ## Section-to-Module Mapping
 
-| Paper Section & Items (`arXiv:2205.10908v1`) | Lean Module | Key Declarations |
+| Paper Section & Items (`arXiv:2205.10908v2`) | Lean Module | Key Declarations |
 | :--- | :--- | :--- |
 | Section 2: Randomized Taylor scheme, linear test problem, canonical $U([0, 1])^{\mathbb{N}}$ space, stability regions, Remark 1, and functionals $F_r, G_r, \hat F_r$ | `Papers/arxiv-2205.10908/Scheme.lean` | `randTaylorPoly`, `randTaylorPolyDeriv`, `randTaylorStep`, `hasDerivAt_randTaylorPoly`, `localTestSol`, `iteratedDeriv_localTestSol`, `tendsto_exactTestSol_zero_iff`, `ampFactor`, `randTaylorStep_linearTest`, `randTaylorTestIterate`, `randTaylorTestIterate_step`, `msRegion`, `asRegion`, `spRegion`, `refRegion`, `mem_asRegion_iff_ae_forall_eps`, `tendsto_prob_ge_zero_of_tendsto_L2_sq`, `F`, `G`, `hatF`, `F_eq_closedForm` |
 | Appendix A: Lemmas 1–4 | `Papers/arxiv-2205.10908/LogIntegrability.lean` | `intervalIntegrable_log_sq_affinePow`, `memLp_two_log_norm_ampFactor`, `integrable_log_norm_ampFactor`, `continuous_F`, `exists_delta_setIntegral_abs_log_pow_sub_lt`, `hMap`, `H`, `G_eq_log_add_H`, `continuous_H`, `continuous_G` |
@@ -77,13 +79,13 @@ the formalization establishes:
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `AAM.tex`
-(`arXiv:2205.10908v1`). Items 1–3 record minor typographical discrepancies in compiled displays
+(`arXiv:2205.10908v2`). Items 1–3 record minor typographical discrepancies in compiled displays
 or remarks, backed by public zero-`sorry` Lean 4 disproofs under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). None of these slips affects the validity of any theorem, lemma,
 or qualitative counterexample claim in the paper.
 
 1. **Missing square in the expanded integrand of $F_r(z)$ and $\mathcal{R}^r_{MS}$**
-   (`AAM.tex:281`, Eq. (13), and `AAM.tex:286`, Eq. (15), `arXiv:2205.10908v1`):
+   (`AAM.tex:281`, Eq. (13), and `AAM.tex:286`, Eq. (15), `arXiv:2205.10908v2`):
    Immediately after defining $F_r(z) = \mathbb{E}\lvert f_{r,z}(\tau)\rvert^2 = \int_0^1 \lvert
    f_{r,z}(t)\rvert^2 \, \mathrm{d}t$, the expanded integrand in line 281 and the set
    comprehension in line 286 omit the exponent $2$ on the modulus. The remainder of the paper
@@ -96,7 +98,7 @@ or qualitative counterexample claim in the paper.
    $\int_0^1 \lvert f_{0,-5/3}(t)\rvert \, \mathrm{d}t = 397/450 < 1$ while
    $F_0(-5/3) = 283/243 > 1$, so $-5/3 \notin \mathcal{R}^0_{MS}$.
 2. **Fourth-power fractions printed as squared moduli in Remark 6**
-   (`AAM.tex:453–456`, `arXiv:2205.10908v1`): For $z_1 = 0.75 + 3.5i$, $z_2 = -0.25 + 2.5i$, and
+   (`AAM.tex:453–456`, `arXiv:2205.10908v2`): For $z_1 = 0.75 + 3.5i$, $z_2 = -0.25 + 2.5i$, and
    $z_m = (z_1 + z_2)/2 = 0.25 + 3i$, the three exact fractions printed for
    $\lvert \sum_{j=0}^6 z^j / j! \rvert^2$ are in fact the fourth powers $\hat F_4(z)^4$; the true
    squared moduli are $\hat F_4(z_1)^2 = 165\,750\,405\,361 / 347\,892\,350\,976 < 1$,
@@ -109,7 +111,7 @@ or qualitative counterexample claim in the paper.
    topological disconnectedness of $\mathcal{R}^4_{ref}$ is proved in
    `Papers.arxiv_2205_10908.not_isConnected_refRegion_four`.
 3. **Variable-label slip in Remark 6** (`AAM.tex:457`,
-   `arXiv:2205.10908v1`): After evaluating $z_1 = 0.75 + 3.5i$ and $z_2 = -0.25 + 2.5i$ in lines
+   `arXiv:2205.10908v2`): After evaluating $z_1 = 0.75 + 3.5i$ and $z_2 = -0.25 + 2.5i$ in lines
    451–456, line 457 writes "$z_3, z_4 \in \mathcal{R}^4_{ref}$" whereas $z_3 = -0.5 + 2i$ and
    $z_4 = 0.25 + 3.25i$ are introduced subsequently in line 459 for $\mathcal{R}^4_{AS}$. Taken
    literally at $z_4 = 0.25 + 3.25i$,
@@ -120,7 +122,7 @@ or qualitative counterexample claim in the paper.
    `Papers.arxiv_2205_10908.not_isConnected_asRegion_four` use $z_1, z_2$ for
    $\mathcal{R}^4_{ref}$ and $z_3, z_4$ for $\mathcal{R}^4_{AS}$, respectively.
 4. **Extra square inside the logarithm in Eq. (21)** (`AAM.tex:494`,
-   `arXiv:2205.10908v1`): Line 494 writes $\int_0^1 \ln^2 \lvert z_1 t^k + z_2 \rvert^2 \,
+   `arXiv:2205.10908v2`): Line 494 writes $\int_0^1 \ln^2 \lvert z_1 t^k + z_2 \rvert^2 \,
    \mathrm{d}t < \infty$, whereas line 498 and the remainder of the proof of Lemma 1
    write $\int_0^1 \ln^2 \lvert z_1 t^k + z_2 \rvert \, \mathrm{d}t$. Since
    $\ln(\lvert w \rvert^2) = 2 \ln \lvert w \rvert$ for $w \neq 0$, the two integrands differ only

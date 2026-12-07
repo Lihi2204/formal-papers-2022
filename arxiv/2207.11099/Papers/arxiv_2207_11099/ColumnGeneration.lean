@@ -55,8 +55,7 @@ Selection" (`arXiv:2207.11099`).
 - `main.tex`, Section 3.3, Equation (2), and
   Problem `(P)` (lines 388–411): `DualIndexPolicy`, `AssortmentPolicy`, `assortmentCost`,
   `assortmentEmission`, `IsAssortmentFeasible`, `IsAssortmentOptimal`.
-- `main.tex`, Section 4.1, Master Problem
-  `(MP)` (`\label{problemMP}`, lines 437–446), and
+- `main.tex`, Section 4.1, Master Problem `(MP)` (lines 437–446), and
   LP relaxation lower bound `C^{LB}_P ≤ C_P` (line 446):
   `isPureMasterFeasible_iff_isAssortmentFeasible`, `pureMasterObj_eq_assortmentCost`,
   `isPureMasterOptimal_iff_isAssortmentOptimal`, `masterLowerBound_le_assortmentCost`,
@@ -142,13 +141,13 @@ def IsAssortmentFeasible {J : Type*} [Fintype J] [DecidableEq J] [Nonempty J]
 
 theorem isAssortmentFeasible_def {J : Type*} [Fintype J] [DecidableEq J] [Nonempty J]
     (spec : AssortmentSpec J) (e : J → DualIndexPolicy → ℝ) (π : AssortmentPolicy J) :
-    IsAssortmentFeasible spec e π = (assortmentEmission e π ≤ spec.emissionCap) := by
-  unfold IsAssortmentFeasible; rfl
+    IsAssortmentFeasible spec e π = (assortmentEmission e π ≤ spec.emissionCap) :=
+  IsAssortmentFeasible.eq_1 spec e π
 
 @[simp] theorem isAssortmentFeasible_iff {J : Type*} [Fintype J] [DecidableEq J] [Nonempty J]
     (spec : AssortmentSpec J) (e : J → DualIndexPolicy → ℝ) (π : AssortmentPolicy J) :
     IsAssortmentFeasible spec e π ↔ assortmentEmission e π ≤ spec.emissionCap := by
-  rw [isAssortmentFeasible_def]
+  rw [isAssortmentFeasible_def spec]
 
 theorem IsAssortmentFeasible.assortmentEmission_le {J : Type*} [Fintype J] [DecidableEq J]
     [Nonempty J] {spec : AssortmentSpec J} {e : J → DualIndexPolicy → ℝ}
@@ -167,15 +166,15 @@ theorem isAssortmentOptimal_def {J : Type*} [Fintype J] [DecidableEq J] [Nonempt
     (spec : AssortmentSpec J) (c e : J → DualIndexPolicy → ℝ) (π : AssortmentPolicy J) :
     IsAssortmentOptimal spec c e π =
       (IsAssortmentFeasible spec e π ∧
-        ∀ π', IsAssortmentFeasible spec e π' → assortmentCost c π ≤ assortmentCost c π') := by
-  unfold IsAssortmentOptimal; rfl
+        ∀ π', IsAssortmentFeasible spec e π' → assortmentCost c π ≤ assortmentCost c π') :=
+  IsAssortmentOptimal.eq_1 spec c e π
 
 @[simp] theorem isAssortmentOptimal_iff {J : Type*} [Fintype J] [DecidableEq J] [Nonempty J]
     (spec : AssortmentSpec J) (c e : J → DualIndexPolicy → ℝ) (π : AssortmentPolicy J) :
     IsAssortmentOptimal spec c e π ↔
       IsAssortmentFeasible spec e π ∧
         ∀ π', IsAssortmentFeasible spec e π' → assortmentCost c π ≤ assortmentCost c π' := by
-  rw [isAssortmentOptimal_def]
+  rw [isAssortmentOptimal_def spec]
 
 theorem IsAssortmentOptimal.isAssortmentFeasible {J : Type*} [Fintype J] [DecidableEq J]
     [Nonempty J] {spec : AssortmentSpec J} {c e : J → DualIndexPolicy → ℝ}
@@ -239,7 +238,7 @@ theorem isMasterFeasible_pureToMaster_iff_isAssortmentFeasible (spec : Assortmen
         (pureToMaster π) ↔
       IsAssortmentFeasible spec e π := by
   rw [isMasterFeasible_pureToMaster_iff,
-    isPureMasterFeasible_iff_isAssortmentFeasible]
+    isPureMasterFeasible_iff_isAssortmentFeasible spec]
 
 /-- **LP relaxation lower bound (against any feasible policy, line 446)**: any optimal solution
 `x` of Master Problem `(MP)` lower-bounds the cost `assortmentCost c π` of
@@ -296,7 +295,7 @@ theorem reducedCost_eq_subproblemObj {J Ω : Type*} [Fintype J] [DecidableEq J] 
         (fun _ ↦ η) υ j k =
       subproblemObj P (D_lead j) (O j k.2) (spec.product j) η (υ j) k.1
         (q_f j k.2) (q_s j k.2) := by
-  rw [reducedCost_unit_eq, subproblemObj_def]
+  rw [reducedCost_unit_eq, subproblemObj_def _ _ _ (spec.product j)]
 
 /-- **One-dimensional search reduction for `(SP(j))` (Section 4.2, line 496)**: by Lemma 2, if
 the subproblem objective `subproblemObj` evaluated at the closed-form
@@ -350,8 +349,8 @@ variable {J : Type*} [Fintype J] [DecidableEq J] [Nonempty J]
 
 /-- **Restricted master strong duality (lines 449–458)**: whenever `(RMP)` over finite policy
 subsets `S : J → Finset DualIndexPolicy` is feasible, there exist an optimal `(RMP)` solution
-`wStar` and dual multipliers `η ≤ 0` (for emission constraint `\eqref{eq:emissioncon}`) and
-`υ : J → ℝ` (for convexity constraints `\eqref{eq:intcon}`) with nonnegative reduced costs on
+`wStar` and dual multipliers `η ≤ 0` (for the linking emission constraint) and
+`υ : J → ℝ` (for the block convexity constraints) with nonnegative reduced costs on
 `S` and zero duality gap. -/
 theorem exists_rmpOptimal_and_dual (spec : AssortmentSpec J)
     (c e : J → DualIndexPolicy → ℝ) (S : J → Finset DualIndexPolicy)
@@ -392,7 +391,7 @@ theorem isMasterOptimal_of_nonneg_reducedCost (spec : AssortmentSpec J)
     IsMasterOptimal c
       (fun j k (_ : Unit) ↦ e j k) (fun _ ↦ spec.emissionCap)
       (rmpToMaster S wStar) :=
-  isMasterOptimal_rmpToMaster_of_nonneg_reducedCost
+  isMasterOptimal_rmpToMaster_of_nonneg_reducedCost (b := fun _ ↦ spec.emissionCap)
     hwStar.isRestrictedMasterFeasible (fun _ ↦ hη) hEq hrc
 
 /-- **Combined column-generation stopping certificate via 1D `(SP(j))` search (lines 461, 496)**:
@@ -448,7 +447,7 @@ theorem exists_neg_reducedCost_policy_of_lt (spec : AssortmentSpec J)
     ∃ (j : J) (k : DualIndexPolicy),
       reducedCost c
         (fun i pol (_ : Unit) ↦ e i pol) (fun _ ↦ η) υ j k < 0 :=
-  exists_reducedCost_lt_zero_of_lt (fun _ ↦ hη) hEq hx hlt
+  exists_reducedCost_lt_zero_of_lt (b := fun _ ↦ spec.emissionCap) (fun _ ↦ hη) hEq hx hlt
 
 /-- **Binary exactness from `(MP)` optimality (line 462)**: if
 `rmpToMaster S wStar` is globally optimal for `(MP)` and takes binary
@@ -542,11 +541,11 @@ theorem exists_extremePoint_rmpOptimal (spec : AssortmentSpec J)
         (fun j k (_ : Unit) ↦ e j k) (fun _ ↦ spec.emissionCap) S).extremePoints ℝ,
       IsRestrictedMasterOptimal c
         (fun j k (_ : Unit) ↦ e j k) (fun _ ↦ spec.emissionCap) S wStar :=
-  exists_mem_extremePoints_isRestrictedMasterOptimal c hfeas
+  exists_mem_extremePoints_isRestrictedMasterOptimal c (b := fun _ ↦ spec.emissionCap) hfeas
 
 /-- **At most 1 fractional product (Section 5.1, lines 756–757)**: because `(MP)`/`(RMP)` has
-`|J| + 1` constraints (`|J|` block convexity constraints `\eqref{eq:intcon}` plus `1` linking
-emission constraint `\eqref{eq:emissioncon}`), any extreme-point solution `w` has at most `1`
+`|J| + 1` constraints (`|J|` block convexity constraints plus `1` linking
+emission constraint), any extreme-point solution `w` has at most `1`
 product `j : J` whose policy weights are fractional. -/
 theorem card_fractionalProducts_le_one (spec : AssortmentSpec J)
     (e : J → DualIndexPolicy → ℝ) {S : J → Finset DualIndexPolicy}
@@ -554,7 +553,7 @@ theorem card_fractionalProducts_le_one (spec : AssortmentSpec J)
     (hw : w ∈ (rmpFeasibleSet
       (fun j k (_ : Unit) ↦ e j k) (fun _ ↦ spec.emissionCap) S).extremePoints ℝ) :
     (Finset.univ.filter (IsFractionalBlock w)).card ≤ 1 :=
-  card_fractionalBlocks_le_one_unique hw
+  card_fractionalBlocks_le_one_unique (b := fun _ ↦ spec.emissionCap) hw
 
 /-- **Uniqueness of the fractional product (Section 5.1, lines 756–757)**: at any extreme-point
 solution `w` of `(RMP)`, any two fractional products `j₁, j₂ : J` must coincide (`j₁ = j₂`). -/
@@ -566,7 +565,7 @@ theorem eq_of_isFractionalProduct (spec : AssortmentSpec J)
     {j₁ j₂ : J} (hj₁ : IsFractionalBlock w j₁)
     (hj₂ : IsFractionalBlock w j₂) :
     j₁ = j₂ :=
-  eq_of_isFractionalBlock_of_card_le_one hw (by simp) hj₁ hj₂
+  eq_of_isFractionalBlock_of_card_le_one (b := fun _ ↦ spec.emissionCap) hw (by simp) hj₁ hj₂
 
 /-- **At most 2 active policies per product**: at any extreme-point solution `w` of `(RMP)`, every
 product `j : J` assigns nonzero weight to at most `2` policies in `S j`. -/
@@ -577,10 +576,10 @@ theorem card_activePolicies_le_two (spec : AssortmentSpec J)
       (fun j k (_ : Unit) ↦ e j k) (fun _ ↦ spec.emissionCap) S).extremePoints ℝ)
     (j : J) :
     (Finset.univ.filter fun k : S j ↦ w j k ≠ 0).card ≤ 2 :=
-  card_support_block_le_two_unique hw j
+  card_support_block_le_two_unique (b := fun _ ↦ spec.emissionCap) hw j
 
 /-- **Binary policy choice under strict emission slack**: if the emission constraint
-`\eqref{eq:emissioncon}` is strictly slack at an extreme-point solution `w` of `(RMP)`, then
+in `(RMP)` is strictly slack at an extreme-point solution `w`, then
 every product `j : J` has a binary (`{0, 1}`) policy choice (`w j k = 0 ∨ w j k = 1`). -/
 theorem binary_of_strict_emission_slack (spec : AssortmentSpec J)
     (e : J → DualIndexPolicy → ℝ) {S : J → Finset DualIndexPolicy}
@@ -591,7 +590,8 @@ theorem binary_of_strict_emission_slack (spec : AssortmentSpec J)
       (fun j k (_ : Unit) ↦ e j k) S w default < spec.emissionCap)
     (j : J) (k : S j) :
     w j k = 0 ∨ w j k = 1 :=
-  binary_of_mem_extremePoints_of_strict_slack_unique hw hslack j k
+  binary_of_mem_extremePoints_of_strict_slack_unique
+    (b := fun _ ↦ spec.emissionCap) hw hslack j k
 
 private lemma finsupp_finset_sum_apply {α β : Type*} (s : Finset β)
     (g : β → α →₀ ℝ) (a : α) :

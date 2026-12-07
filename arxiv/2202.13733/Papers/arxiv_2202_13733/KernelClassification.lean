@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Beugnot, Julien Mairal, Alessandro
-   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v1),
+   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v2),
    https://arxiv.org/abs/2202.13733. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Real
 Population binary classification error, population square-loss risk, RKHS norm proxy loss,
 low-noise margin conditions, statistical optimality under strict Hilbert-norm proximity, population
 covariance operators, excess square-loss risk decomposition, and a concrete noisy two-class RKHS
-witness for `arXiv:2202.13733v1` under standard Lean axioms.
+witness for `arXiv:2202.13733v2` under standard Lean axioms.
 
 ## Main declarations
 - `binaryClassifierError`, `binaryTestError`, `rkhsPopLoss`, `rkhsRegPopLoss`, `hilbertPopLoss`,
@@ -44,7 +44,7 @@ witness for `arXiv:2202.13733v1` under standard Lean axioms.
   labels achieving nonzero Bayes risk `1 / 8` and zero excess classification error.
 
 ## Source correspondence
-- `arXiv:2202.13733v1`, `main.tex` (`\label{ex:intro_classif}` lines 83–102,
+- `arXiv:2202.13733v2`, `main.tex` (`\label{ex:intro_classif}` lines 83–102,
   `\label{sec:application_kernel_low_noise}`, `\label{eq:def_test_error}` line 460,
   `\label{eq:def_pop_loss}` line 465, `\label{eq:def_empirical_risk_quadratic}` line 479);
   `sections/appendix.tex` (`\label{sec:appendix_low_noise_loucas_results}` lines 34–94,
@@ -56,7 +56,7 @@ witness for `arXiv:2202.13733v1` under standard Lean axioms.
 
 ## Formalization notes
 1. **Strict Hilbert-norm proximity (`sections/appendix.tex`
-   `\label{lem:small_hilbert_norm_statistically_optimal}` line 74, `arXiv:2202.13733v1`)**: The
+   `\label{lem:small_hilbert_norm_statistically_optimal}` line 74, `arXiv:2202.13733v2`)**: The
    weak inequality `‖θ - νStar‖ ≤ δ / (2 * C_K)` permits `θ(x) = 0` at equality, where
    `Real.sign 0 = 0 ≠ ±1`; strict proximity `‖θ - νStar‖ < δ / (2 * C_K)` gives strict sign
    separation and zero excess classification error (`sign_eq_of_norm_sub_lt`,

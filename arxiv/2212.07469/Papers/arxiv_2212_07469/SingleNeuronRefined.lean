@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Sébastien Bubeck, Sinho
    Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang, "Learning threshold neurons via the "edge of
-   stability"", arXiv:2212.07469 (v1), https://arxiv.org/abs/2212.07469v1. Original paper
+   stability"", arXiv:2212.07469 (v2), https://arxiv.org/abs/2212.07469v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2212_07469.SingleNeuronCrossing
 # Single-Neuron Linear Network: Refined Phase 3 Convergence and Crossing-Term Notes
 
 Formalization under standard Lean axioms of Proposition 2 (`main_neurips.tex`,
-`arXiv:2212.07469v1`, Section C.2, lines 1260–1316) for $b > 1$ and Formalization Note 4:
+`arXiv:2212.07469v2`, Section C.2, lines 1260–1316) for $b > 1$ and Formalization Note 4:
 `counterexample_phase3_without_prejump`, `counterexample_phase3_refined_lt_two_without_prejump`,
 `counterexample_phase3_refined_beta2_log_neg`, `singleNeuron_phase3_refined`, and
 `singleNeuron_phase3_refined_of_lipschitz_deriv`.

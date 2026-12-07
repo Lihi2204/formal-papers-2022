@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Måns Karlsson, Ola Hössjer, "Classification
-   Under Partial Reject Options", arXiv:2202.14011, https://arxiv.org/abs/2202.14011. Original
+   Under Partial Reject Options", arXiv:2202.14011v1, https://arxiv.org/abs/2202.14011. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.Probability.Quantile
 # Partial Rejection for One Homogeneous Block of Categories
 
 Formalization of Section 3 of Karlsson and Hössjer, *Classification Under
-Partial Reject Options* (`arXiv:2202.14011`), covering permutation-invariant and size-penalized
+Partial Reject Options* (`arXiv:2202.14011v1`), covering permutation-invariant and size-penalized
 reward functions, $m$-most-probable ($m$-MP) classifiers, optimality of $m$-MP classifiers, Ripley's
 reject-option classifier, convex penalty simplification, proportion-based reward functions, and
 conformal prediction via mixture score quantiles.
@@ -67,31 +67,30 @@ conformal prediction via mixture score quantiles.
 
 ## Source correspondence
 
-From `Class_part_reject_6.tex`, Section 3:
+From `Class_part_reject_6.tex`, Section 3 (lines 145--347):
 
-* Definition 1, `(\ref{RInv})`, `(\ref{Rg})`: `IsPermInvariantReward`, `sizePenalizedReward`,
+* Definition 1, equations (9), (10): `IsPermInvariantReward`, `sizePenalizedReward`,
   `isPermInvariantReward_sizePenalizedReward`.
-* Definition 2, `(\ref{hInz})`: `mMPClassifier`, `mem_mMPClassifier_iff`, `card_mMPClassifier`,
+* Definition 2, equation (11): `mMPClassifier`, `mem_mMPClassifier_iff`, `card_mMPClassifier`,
   `mMPClassifier_zero`, `mMPClassifier_one_eq_mapSingleton`, `mMPClassifier_full`.
-* Proposition 1, `(\ref{Prop:One})`, `(\ref{nz})`, `(\ref{vnz})`, `(\ref{VzProof})`: `topKSum`,
+* Proposition 1, equations (12), (13), (14): `topKSum`,
   `sum_mMPClassifier_eq`, `sum_subset_le_topKSum`, `condValue_sizePenalizedReward_eq`,
   `condValue_sizePenalizedReward_le_topKSum`, `condValue_sizePenalizedReward_mMPClassifier`,
   `isBayesOptimalAt_sizePenalizedReward_mMPClassifier`,
   `expectedReward_le_sizePenalizedReward_mMPClassifier`.
-* Example 1, `(\ref{RRipley})`, `(\ref{gRipley})`, `(\ref{hIRipley})`: `ripleyReward`,
+* Example 1, equations (15), (16), (17): `ripleyReward`,
   `ripleyPenalty`, `ripleyClassifier`, `ripleyReward_eq_sizePenalizedReward_of_card_mem`,
   `isBayesOptimalAt_ripleyReward_iff_sizePenalizedReward`,
   `isBayesOptimalAt_ripleyReward_ripleyClassifier`, `expectedReward_le_ripleyClassifier`.
-* Corollary 1, Remark 1, `(\ref{Cor:Conv})`, `(\ref{nzLin})`, `(\ref{nzConv})`, `(\ref{mzProof})`:
+* Corollary 1, Remark 1, equations (18), (19), (20):
   `convexInclusionIdx`, `convexInclusionIdx_eq_sup_Icc`, `topKSum_sub_le_convexInclusionIdx`,
   `isBayesOptimalAt_sizePenalizedReward_convexInclusionIdx`,
   `expectedReward_le_sizePenalizedReward_convexInclusionIdx`.
-* Example 2, Definition 3, Corollary 2, `(\ref{Rc})`, `(\ref{nzLin2})`, `(\ref{gDiff})`,
-  `(\ref{c})`, `(\ref{Irho})`: `propPenalty`, `propReward`, `isDiscreteConvex_propPenalty`,
-  `propInclusionIdx`, `convexInclusionIdx_propPenalty_eq`,
-  `isBayesOptimalAt_propReward_mMPClassifier`, `mMPClassifier_propInclusionIdx_eq_filter`,
-  `isBayesOptimalAt_propReward_relThreshold`.
-* Example 3, `(\ref{conpred})`, `(\ref{mixture})`, `(\ref{A})`, `(\ref{quant})`: `linearPenalty`,
+* Example 2, Definition 3, Corollary 2, equations (21), (22), (23), (24), (25): `propPenalty`,
+  `propReward`, `isDiscreteConvex_propPenalty`, `propInclusionIdx`,
+  `convexInclusionIdx_propPenalty_eq`, `isBayesOptimalAt_propReward_mMPClassifier`,
+  `mMPClassifier_propInclusionIdx_eq_filter`, `isBayesOptimalAt_propReward_relThreshold`.
+* Example 3, equations (26), (27), (28), (30): `linearPenalty`,
   `conformalInclusionIdx`, `conformalInclusionIdx_eq_card`, `conformalClassifier`,
   `mMPClassifier_conformalInclusionIdx_eq`, `isBayesOptimalAt_sizePenalizedReward_conformal`,
   `conformalClassifier_eq_relThreshold`, `conformalScoreLaw`, `cdf_conformalScoreLaw`,
@@ -100,10 +99,19 @@ From `Class_part_reject_6.tex`, Section 3:
 
 ## Formalization Notes
 
-None.
+* Section 3, Example 1 (`Class_part_reject_6.tex`, lines 208--237, equations (15)--(17)):
+  equation (16) omits $g(0)$ and collides at $N = 1$ (where $1/N < r < 1$ is also empty), and for
+  $N \ge 3$ on intermediate subsets $2 \le |\mathcal{I}| \le N - 1$ the rewards (15) and (10)+(16)
+  differ pointwise ($0$ vs. $1(i \in \mathcal{I}) - 1$, proved at $N = 3$ by
+  `exists_ne_ripleyReward_sizePenalizedReward`). Setting `ripleyPenalty N r 0 = 0` and requiring
+  `2 ≤ N` gives exact pointwise agreement on $|\mathcal{I}| \in \{0, 1, N\}$ and at $N = 2$
+  (`ripleyReward_eq_sizePenalizedReward_of_card_mem`, `ripleyReward_eq_sizePenalizedReward_two`),
+  the bound `sizePenalizedReward (ripleyPenalty N r) ≤ ripleyReward r`
+  (`sizePenalizedReward_ripleyPenalty_le_ripleyReward`), and exact Bayes-optimality equivalence for
+  `2 ≤ N` and `1 / N < r` (`isBayesOptimalAt_ripleyReward_iff_sizePenalizedReward`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -129,12 +137,12 @@ def IsPermInvariantReward (R : Finset κ → κ → ℝ) : Prop :=
 
 lemma isPermInvariantReward_def (R : Finset κ → κ → ℝ) :
     IsPermInvariantReward R =
-      (∀ (τ : Equiv.Perm κ) (I : Finset κ) (i : κ), R (I.image τ) (τ i) = R I i) := rfl
+      (∀ (τ : Equiv.Perm κ) (I : Finset κ) (i : κ), R (I.image τ) (τ i) = R I i) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPermInvariantReward_iff (R : Finset κ → κ → ℝ) :
     IsPermInvariantReward R ↔
-      ∀ (τ : Equiv.Perm κ) (I : Finset κ) (i : κ), R (I.image τ) (τ i) = R I i := Iff.rfl
+      ∀ (τ : Equiv.Perm κ) (I : Finset κ) (i : κ), R (I.image τ) (τ i) = R I i := by rfl
 
 /-- Size-penalized reward function $R(\mathcal{I}, i) = 1(i \in \mathcal{I}) - g(|\mathcal{I}|)$
 associated with a cardinality penalty $g : \mathbb{N} \to \mathbb{R}$. -/
@@ -142,11 +150,11 @@ def sizePenalizedReward (g : ℕ → ℝ) (I : Finset κ) (i : κ) : ℝ :=
   (if i ∈ I then 1 else 0) - g I.card
 
 lemma sizePenalizedReward_def (g : ℕ → ℝ) :
-    sizePenalizedReward (κ := κ) g = fun I i ↦ (if i ∈ I then 1 else 0) - g I.card := rfl
+    sizePenalizedReward (κ := κ) g = fun I i ↦ (if i ∈ I then 1 else 0) - g I.card := by rfl
 
 @[simp, grind =]
 lemma sizePenalizedReward_apply (g : ℕ → ℝ) (I : Finset κ) (i : κ) :
-    sizePenalizedReward g I i = (if i ∈ I then 1 else 0) - g I.card := rfl
+    sizePenalizedReward g I i = (if i ∈ I then 1 else 0) - g I.card := by rfl
 
 /-- Every size-penalized reward function is permutation-invariant. -/
 theorem isPermInvariantReward_sizePenalizedReward (g : ℕ → ℝ) :
@@ -180,7 +188,7 @@ noncomputable def mMPClassifier (p : Fin N → ℝ) (m : ℕ) : Finset (Fin N) :
 
 lemma mMPClassifier_def (p : Fin N → ℝ) (m : ℕ) :
     mMPClassifier p m =
-      (Finset.univ.filter fun k : Fin N ↦ (k : ℕ) < m).image (Tuple.sortDesc p) := rfl
+      (Finset.univ.filter fun k : Fin N ↦ (k : ℕ) < m).image (Tuple.sortDesc p) := by rfl
 
 @[simp, grind =]
 lemma mem_mMPClassifier_iff (p : Fin N → ℝ) (m : ℕ) (i : Fin N) :
@@ -236,7 +244,7 @@ noncomputable def topKSum (p : Fin N → ℝ) (m : ℕ) : ℝ :=
 
 lemma topKSum_def (p : Fin N → ℝ) (m : ℕ) :
     topKSum p m =
-      ∑ k ∈ Finset.univ.filter (fun k : Fin N ↦ (k : ℕ) < m), orderedDesc p k := rfl
+      ∑ k ∈ Finset.univ.filter (fun k : Fin N ↦ (k : ℕ) < m), orderedDesc p k := by rfl
 
 @[simp]
 lemma topKSum_zero (p : Fin N → ℝ) : topKSum p 0 = 0 := by rw [topKSum_def]; simp
@@ -420,13 +428,13 @@ def ripleyReward {κ : Type*} [Fintype κ] [DecidableEq κ] (r : ℝ)
 
 lemma ripleyReward_def {κ : Type*} [Fintype κ] [DecidableEq κ] (r : ℝ) :
     ripleyReward (κ := κ) r = fun I i ↦
-      if I.card = 1 then (if i ∈ I then 1 else 0) else if I = Finset.univ then r else 0 := rfl
+      if I.card = 1 then (if i ∈ I then 1 else 0) else if I = Finset.univ then r else 0 := by rfl
 
 @[simp, grind =]
 lemma ripleyReward_apply {κ : Type*} [Fintype κ] [DecidableEq κ] (r : ℝ)
     (I : Finset κ) (i : κ) :
     ripleyReward r I i =
-      if I.card = 1 then (if i ∈ I then 1 else 0) else if I = Finset.univ then r else 0 := rfl
+      if I.card = 1 then (if i ∈ I then 1 else 0) else if I = Finset.univ then r else 0 := by rfl
 
 /-- Ripley's reject-option reward function is permutation-invariant. -/
 theorem isPermInvariantReward_ripleyReward {κ : Type*} [Fintype κ] [DecidableEq κ] (r : ℝ) :
@@ -443,11 +451,11 @@ def ripleyPenalty (N : ℕ) (r : ℝ) (m : ℕ) : ℝ :=
   if m ≤ 1 then 0 else if m = N then 1 - r else 1
 
 lemma ripleyPenalty_def (N : ℕ) (r : ℝ) :
-    ripleyPenalty N r = fun m ↦ if m ≤ 1 then 0 else if m = N then 1 - r else 1 := rfl
+    ripleyPenalty N r = fun m ↦ if m ≤ 1 then 0 else if m = N then 1 - r else 1 := by rfl
 
 @[simp, grind =]
 lemma ripleyPenalty_apply (N : ℕ) (r : ℝ) (m : ℕ) :
-    ripleyPenalty N r m = if m ≤ 1 then 0 else if m = N then 1 - r else 1 := rfl
+    ripleyPenalty N r m = if m ≤ 1 then 0 else if m = N then 1 - r else 1 := by rfl
 
 /-- Pointwise agreement between `ripleyReward r` and `sizePenalizedReward (ripleyPenalty N r)` for
 subset sizes `|I| ∈ {0, 1, N}` when `2 ≤ N`. -/
@@ -509,11 +517,11 @@ noncomputable def ripleyClassifier {N : ℕ} [NeZero N] (r : ℝ) (p : Fin N →
   if orderedDesc p 0 > r then mapSingleton p else Finset.univ
 
 lemma ripleyClassifier_def {N : ℕ} [NeZero N] (r : ℝ) (p : Fin N → ℝ) :
-    ripleyClassifier r p = if orderedDesc p 0 > r then mapSingleton p else Finset.univ := rfl
+    ripleyClassifier r p = if orderedDesc p 0 > r then mapSingleton p else Finset.univ := by rfl
 
 @[simp, grind =]
 lemma ripleyClassifier_apply {N : ℕ} [NeZero N] (r : ℝ) (p : Fin N → ℝ) :
-    ripleyClassifier r p = if orderedDesc p 0 > r then mapSingleton p else Finset.univ := rfl
+    ripleyClassifier r p = if orderedDesc p 0 > r then mapSingleton p else Finset.univ := by rfl
 
 lemma ripleyClassifier_eq_mMPClassifier {N : ℕ} [NeZero N] (r : ℝ) (p : Fin N → ℝ) :
     ripleyClassifier r p = mMPClassifier p (if orderedDesc p 0 > r then 1 else N) := by
@@ -581,7 +589,7 @@ lemma condValue_sizePenalizedReward_ripleyPenalty_ripleyClassifier {N : ℕ} [Ne
     refine (ripleyReward_eq_sizePenalizedReward_of_card_mem hN r ?_ i).symm
     rw [ripleyClassifier_apply]
     split_ifs
-    · exact Or.inr (Or.inl (Finset.card_singleton _))
+    · exact Or.inr (Or.inl (card_mapSingleton p))
     · exact Or.inr (Or.inr (by simp))
   rw [condValue_apply]
   simp_rw [heq, ← condValue_apply]
@@ -688,7 +696,7 @@ noncomputable def convexInclusionIdx (p : Fin N → ℝ) (g : ℕ → ℝ) : ℕ
 lemma convexInclusionIdx_def (p : Fin N → ℝ) (g : ℕ → ℝ) :
     convexInclusionIdx p g =
       (Finset.univ.filter fun k : Fin N ↦ g (k.1 + 1) - g k.1 ≤ orderedDesc p k).sup
-        (fun k : Fin N ↦ k.1 + 1) := rfl
+        (fun k : Fin N ↦ k.1 + 1) := by rfl
 
 lemma convexInclusionIdx_le_card (p : Fin N → ℝ) (g : ℕ → ℝ) :
     convexInclusionIdx p g ≤ N := by
@@ -899,10 +907,10 @@ section ProportionReward
 /-- Penalty function $g(m) = c \max(0, m - 1)$ for proportion-based reward functions. -/
 def propPenalty (c : ℝ) (m : ℕ) : ℝ := c * max 0 ((m : ℝ) - 1)
 
-lemma propPenalty_def (c : ℝ) : propPenalty c = fun m : ℕ ↦ c * max 0 ((m : ℝ) - 1) := rfl
+lemma propPenalty_def (c : ℝ) : propPenalty c = fun m : ℕ ↦ c * max 0 ((m : ℝ) - 1) := by rfl
 
 @[simp, grind =]
-lemma propPenalty_apply (c : ℝ) (m : ℕ) : propPenalty c m = c * max 0 ((m : ℝ) - 1) := rfl
+lemma propPenalty_apply (c : ℝ) (m : ℕ) : propPenalty c m = c * max 0 ((m : ℝ) - 1) := by rfl
 
 lemma propPenalty_zero (c : ℝ) : propPenalty c 0 = 0 := by rw [propPenalty_apply]; norm_num
 lemma propPenalty_one (c : ℝ) : propPenalty c 1 = 0 := by rw [propPenalty_apply]; norm_num
@@ -932,16 +940,16 @@ def propReward {κ : Type*} [DecidableEq κ] (c : ℝ)
   (if i ∈ I then 1 else 0) - c * max 0 ((I.card : ℝ) - 1)
 
 lemma propReward_def {κ : Type*} [DecidableEq κ] (c : ℝ) :
-    propReward (κ := κ) c = fun I i ↦ (if i ∈ I then 1 else 0) - c * max 0 ((I.card : ℝ) - 1) :=
+    propReward (κ := κ) c = fun I i ↦ (if i ∈ I then 1 else 0) - c * max 0 ((I.card : ℝ) - 1) := by
   rfl
 
 @[simp, grind =]
 lemma propReward_apply {κ : Type*} [DecidableEq κ] (c : ℝ)
     (I : Finset κ) (i : κ) :
-    propReward c I i = (if i ∈ I then 1 else 0) - c * max 0 ((I.card : ℝ) - 1) := rfl
+    propReward c I i = (if i ∈ I then 1 else 0) - c * max 0 ((I.card : ℝ) - 1) := by rfl
 
 lemma propReward_eq_sizePenalizedReward {κ : Type*} [DecidableEq κ] (c : ℝ) :
-    propReward (κ := κ) c = sizePenalizedReward (propPenalty c) := rfl
+    propReward (κ := κ) c = sizePenalizedReward (propPenalty c) := by rfl
 
 theorem isPermInvariantReward_propReward {κ : Type*} [DecidableEq κ] (c : ℝ) :
     IsPermInvariantReward (propReward (κ := κ) c) := by
@@ -957,7 +965,7 @@ noncomputable def propInclusionIdx {N : ℕ} (p : Fin N → ℝ) (c : ℝ) : ℕ
 lemma propInclusionIdx_def {N : ℕ} (p : Fin N → ℝ) (c : ℝ) :
     propInclusionIdx p c =
       max 1 ((Finset.univ.filter fun k : Fin N ↦ 1 ≤ k.1 ∧ c ≤ orderedDesc p k).sup
-        (fun k : Fin N ↦ k.1 + 1)) := rfl
+        (fun k : Fin N ↦ k.1 + 1)) := by rfl
 
 lemma one_le_propInclusionIdx {N : ℕ} (p : Fin N → ℝ) (c : ℝ) :
     1 ≤ propInclusionIdx p c := le_max_left 1 _
@@ -1098,10 +1106,10 @@ section ConformalPrediction
 /-- Linear cardinality penalty $g(m) = c \cdot m$. -/
 def linearPenalty (c : ℝ) (m : ℕ) : ℝ := c * (m : ℝ)
 
-lemma linearPenalty_def (c : ℝ) : linearPenalty c = fun m : ℕ ↦ c * (m : ℝ) := rfl
+lemma linearPenalty_def (c : ℝ) : linearPenalty c = fun m : ℕ ↦ c * (m : ℝ) := by rfl
 
 @[simp, grind =]
-lemma linearPenalty_apply (c : ℝ) (m : ℕ) : linearPenalty c m = c * (m : ℝ) := rfl
+lemma linearPenalty_apply (c : ℝ) (m : ℕ) : linearPenalty c m = c * (m : ℝ) := by rfl
 
 theorem isDiscreteConvex_linearPenalty (c : ℝ) : IsDiscreteConvex (linearPenalty c) := fun k ↦ by
   simp only [linearPenalty_apply]; push_cast; linarith
@@ -1111,14 +1119,14 @@ noncomputable def conformalInclusionIdx {N : ℕ} (p : Fin N → ℝ) (c : ℝ) 
   convexInclusionIdx p (linearPenalty c)
 
 lemma conformalInclusionIdx_def {N : ℕ} (p : Fin N → ℝ) (c : ℝ) :
-    conformalInclusionIdx p c = convexInclusionIdx p (linearPenalty c) := rfl
+    conformalInclusionIdx p c = convexInclusionIdx p (linearPenalty c) := by rfl
 
 /-- Conformal prediction region $\{i \in \mathrm{Fin}\,N \mid c \le p_i\}$ for threshold `c`. -/
 noncomputable def conformalClassifier {N : ℕ} (p : Fin N → ℝ) (c : ℝ) : Finset (Fin N) :=
   Finset.univ.filter fun i : Fin N ↦ c ≤ p i
 
 lemma conformalClassifier_def {N : ℕ} (p : Fin N → ℝ) (c : ℝ) :
-    conformalClassifier p c = Finset.univ.filter fun i : Fin N ↦ c ≤ p i := rfl
+    conformalClassifier p c = Finset.univ.filter fun i : Fin N ↦ c ≤ p i := by rfl
 
 @[simp, grind =]
 lemma mem_conformalClassifier_iff {N : ℕ} (p : Fin N → ℝ) (c : ℝ) (i : Fin N) :
@@ -1196,7 +1204,7 @@ lemma conformalScoreLaw_def {N : ℕ} {Z : Type*} [MeasurableSpace Z]
     (π : Convexity.StdSimplex ℝ≥0 (Fin N)) (μ : Fin N → Measure Z)
     (score : Fin N → Z → ℝ) :
     conformalScoreLaw π μ score =
-      TauCeti.Probability.finiteMixtureMeasure π (fun i ↦ (μ i).map (score i)) := rfl
+      TauCeti.Probability.finiteMixtureMeasure π (fun i ↦ (μ i).map (score i)) := by rfl
 
 lemma isProbabilityMeasure_conformalScoreLaw {N : ℕ} {Z : Type*} [MeasurableSpace Z]
     (π : Convexity.StdSimplex ℝ≥0 (Fin N)) (μ : Fin N → Measure Z)
@@ -1234,7 +1242,7 @@ noncomputable def conformalThreshold {N : ℕ} {Z : Type*} [MeasurableSpace Z]
 lemma conformalThreshold_def {N : ℕ} {Z : Type*} [MeasurableSpace Z]
     (π : Convexity.StdSimplex ℝ≥0 (Fin N)) (μ : Fin N → Measure Z)
     (score : Fin N → Z → ℝ) (δ : ℝ) :
-    conformalThreshold π μ score δ = (conformalScoreLaw π μ score).quantile δ := rfl
+    conformalThreshold π μ score δ = (conformalScoreLaw π μ score).quantile δ := by rfl
 
 /-- Galois characterization of the conformal threshold $c = F^{-1}(\delta)$ for $\delta \in (0, 1)$
 in terms of the mixture cdf $F = \sum_i \pi_i F_i$. -/
@@ -1338,22 +1346,17 @@ section Witness
 
 private lemma sortDesc_eq_refl_of_strictAnti {N : ℕ} {p : Fin N → ℝ} (hp : StrictAnti p) :
     Tuple.sortDesc p = Equiv.refl (Fin N) := by
-  have hval : ∀ m : ℕ, ∀ k : Fin N, k.1 = m → Tuple.sortDesc p k = k := by
-    intro m
+  have hval : ∀ m : ℕ, ∀ k : Fin N, k.1 = m → Tuple.sortDesc p k = k := fun m ↦ by
     induction m using Nat.strong_induction_on with
     | ind m ih =>
-        intro k hk
-        subst hk
+        intro k hk; subst hk
         let j : Fin N := (Tuple.sortDesc p).symm k
         have hj_ge : k.1 ≤ j.1 := by
-          by_contra hlt
-          have hlt' : j.1 < k.1 := lt_of_not_ge hlt
+          by_contra hlt; have hlt' : j.1 < k.1 := lt_of_not_ge hlt
           have hinv : Tuple.sortDesc p j = k := Equiv.apply_symm_apply _ _
-          rw [ih j.1 hlt' j rfl] at hinv
-          exact absurd (congrArg Fin.val hinv) (ne_of_lt hlt')
+          rw [ih j.1 hlt' j rfl] at hinv; exact absurd (congrArg Fin.val hinv) (ne_of_lt hlt')
         have hk_le_ord : p k ≤ orderedDesc p k := by
-          have h1 : orderedDesc p j ≤ orderedDesc p k :=
-            antitone_orderedDesc p (Fin.le_def.mpr hj_ge)
+          have h1 := antitone_orderedDesc p (Fin.le_def.mpr hj_ge)
           simpa only [orderedDesc_apply, j, Equiv.apply_symm_apply] using h1
         rw [orderedDesc_apply] at hk_le_ord
         have hsort_le : Tuple.sortDesc p k ≤ k := by
@@ -1370,6 +1373,10 @@ size `2` under a nonlinear strictly discretely convex penalty, Ripley reject swi
 decision and full rejection, proportion-based optimality, and conformal `1 - δ` coverage. -/
 theorem exists_nondegenerate_oneBlock_witness :
     ∃ (π : Convexity.StdSimplex ℝ≥0 (Fin 3)) (f : Fin 3 → Fin 2 → ℝ),
+      (∀ i, 0 < π.weights i) ∧
+      (∀ i z, 0 < f i z) ∧
+      (∀ i, f i 0 + f i 1 = 1) ∧
+      (∀ z, 0 < bayesMarginalDensity (fun j ↦ (π.weights j : ℝ)) f z) ∧
       IsPermInvariantReward (sizePenalizedReward (κ := Fin 3) (fun m ↦ (m : ℝ) ^ 2 / 10)) ∧
       ¬ IsPermInvariantReward (fun (I : Finset (Fin 3)) _ ↦ if (0 : Fin 3) ∈ I then 1 else 0) ∧
       (mMPClassifier (fun i ↦ bayesPosterior (fun j ↦ (π.weights j : ℝ)) f i 0)
@@ -1399,23 +1406,32 @@ theorem exists_nondegenerate_oneBlock_witness :
          (μ i).real {z | i ∈ conformalClassifier (post z) c}) := by
   let w : Fin 3 → ℝ≥0 := ![1 / 2, 1 / 3, 1 / 6]
   let π : Convexity.StdSimplex ℝ≥0 (Fin 3) :=
-    { weights := Finsupp.equivFunOnFinite.symm w
-      nonneg := fun _ ↦ bot_le
-      total := by
-        rw [Finsupp.sum_fintype _ _ (by simp)]
-        simp only [Finsupp.coe_equivFunOnFinite_symm, Fin.sum_univ_three, w]; norm_num }
+    { weights := Finsupp.equivFunOnFinite.symm w, nonneg := fun _ ↦ bot_le
+      total := by rw [Finsupp.sum_fintype _ _ (by simp)]
+                  simp only [Finsupp.coe_equivFunOnFinite_symm, Fin.sum_univ_three, w]; norm_num }
   let f : Fin 3 → Fin 2 → ℝ := ![ ![2 / 3, 1 / 3], ![3 / 5, 2 / 5], ![1 / 5, 4 / 5] ]
   let g : ℕ → ℝ := fun m ↦ (m : ℝ) ^ 2 / 10
   have hg_conv : IsDiscreteConvex g := fun k ↦ by
     dsimp only [g]; push_cast; linarith [sq_nonneg (k : ℝ)]
   have hpi_i : ∀ i : Fin 3, (π.weights i : ℝ) = (w i : ℝ) := fun i ↦ by
     simp only [π, Finsupp.coe_equivFunOnFinite_symm]
+  have hpi_pos : ∀ i : Fin 3, 0 < π.weights i := fun i ↦ by
+    simp only [π, Finsupp.coe_equivFunOnFinite_symm]; fin_cases i <;> simp [w]
+  have hf_pos : ∀ (i : Fin 3) (z : Fin 2), 0 < f i z := fun i z ↦ by
+    fin_cases i <;> fin_cases z <;> simp only [f] <;> norm_num
+  have hf_sum : ∀ i : Fin 3, f i 0 + f i 1 = 1 := fun i ↦ by
+    fin_cases i <;> simp only [f] <;> norm_num
   have hmarg0 : bayesMarginalDensity (fun j ↦ (π.weights j : ℝ)) f 0 = 17 / 30 := by
     rw [bayesMarginalDensity_apply, Fin.sum_univ_three]
     simp only [bayesDiscriminant_apply, hpi_i, w, f]; norm_num
   have hmarg1 : bayesMarginalDensity (fun j ↦ (π.weights j : ℝ)) f 1 = 13 / 30 := by
     rw [bayesMarginalDensity_apply, Fin.sum_univ_three]
     simp only [bayesDiscriminant_apply, hpi_i, w, f]; norm_num
+  have hmarg_pos : ∀ z : Fin 2, 0 < bayesMarginalDensity (fun j ↦ (π.weights j : ℝ)) f z :=
+    fun z ↦ by
+      fin_cases z
+      · exact lt_of_lt_of_eq (by norm_num) hmarg0.symm
+      · exact lt_of_lt_of_eq (by norm_num) hmarg1.symm
   have hp0 : (fun i ↦ bayesPosterior (fun j ↦ (π.weights j : ℝ)) f i 0) =
       ![10 / 17, 6 / 17, 1 / 17] := by
     ext i; rw [bayesPosterior_apply, bayesDiscriminant_apply, hmarg0, hpi_i]
@@ -1433,8 +1449,7 @@ theorem exists_nondegenerate_oneBlock_witness :
     fin_cases a <;> fin_cases b <;> simp_all <;> norm_num
   have hsort0 := sortDesc_eq_refl_of_strictAnti hanti0
   have hord0 : orderedDesc (fun i ↦ bayesPosterior (fun j ↦ (π.weights j : ℝ)) f i 0) =
-      ![10 / 17, 6 / 17, 1 / 17] := by
-    rw [orderedDesc_def, hp0, hsort0]; rfl
+      ![10 / 17, 6 / 17, 1 / 17] := by rw [orderedDesc_def, hp0, hsort0]; rfl
   have hidx0 : convexInclusionIdx (fun i ↦ bayesPosterior (fun j ↦ (π.weights j : ℝ)) f i 0) g =
       2 := by
     rw [convexInclusionIdx_def, hord0]
@@ -1459,28 +1474,22 @@ theorem exists_nondegenerate_oneBlock_witness :
       rw [hp1, orderedDesc_apply]
       generalize Tuple.sortDesc (![5 / 13, 4 / 13, 4 / 13] : Fin 3 → ℝ) 0 = idx
       fin_cases idx <;> norm_num
-    rw [ripleyClassifier_apply]
-    simp only [gt_iff_lt, not_lt.mpr hle, ↓reduceIte]
+    rw [ripleyClassifier_apply]; simp only [gt_iff_lt, not_lt.mpr hle, ↓reduceIte]
   have hopt_conv := isBayesOptimalAt_sizePenalizedReward_convexInclusionIdx hg_conv hsum0
   have hopt_prop := isBayesOptimalAt_propReward_mMPClassifier (by norm_num : (0 : ℝ) ≤ 3 / 10)
     (by rw [hord0]; norm_num) hsum0
   let μ : Fin 3 → Measure (Fin 2) := fun i ↦
-    ((f i 0).toNNReal : ℝ≥0∞) • Measure.dirac 0 +
-      ((f i 1).toNNReal : ℝ≥0∞) • Measure.dirac 1
+    ((f i 0).toNNReal : ℝ≥0∞) • Measure.dirac 0 + ((f i 1).toNNReal : ℝ≥0∞) • Measure.dirac 1
   have hμ_prob : ∀ i : Fin 3, IsProbabilityMeasure (μ i) := fun i ↦ by
-    constructor
-    simp only [μ, _root_.add_apply, _root_.smul_apply, smul_eq_mul, measure_univ, mul_one]
+    constructor; simp only [μ, _root_.add_apply, _root_.smul_apply, smul_eq_mul, measure_univ,
+      mul_one]
     fin_cases i <;> simp only [f] <;>
       · rw [← ENNReal.coe_add, ← Real.toNNReal_add (by norm_num) (by norm_num)]; norm_num
   have hcov := (bayesConformal_coverage_ge_one_sub π μ f hμ_prob
     (fun _ ↦ Measurable.of_discrete) (by norm_num : (0 : ℝ) < 1 / 5)).1
-  have hcov_num : 4 / 5 ≤ ∑ i : Fin 3, (π.weights i : ℝ) *
-      (μ i).real {z | i ∈ conformalClassifier
-        (fun j ↦ bayesPosterior (fun k ↦ (π.weights k : ℝ)) f j z)
-        (conformalThreshold π μ (fun j z ↦ bayesPosterior (fun k ↦ (π.weights k : ℝ)) f j z)
-          (1 / 5 : ℝ))} := by linarith
-  exact ⟨π, f, isPermInvariantReward_sizePenalizedReward g, hneg, hcard2, hrip0, hrip1,
-    hopt_conv, hopt_prop, hcov_num⟩
+  exact ⟨π, f, hpi_pos, hf_pos, hf_sum, hmarg_pos,
+    isPermInvariantReward_sizePenalizedReward g, hneg, hcard2, hrip0, hrip1,
+    hopt_conv, hopt_prop, by linarith⟩
 
 end Witness
 

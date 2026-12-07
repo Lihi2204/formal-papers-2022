@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # The Cartesian Grid Active Flux Method (Section 2)
 
 Formalization of Section 2 of Donna Calhoun, Erik Chudzik, and Christiane
-Helzel, "The Cartesian Grid Active Flux Method with Adaptive Mesh Refinement" (`arXiv:2205.07572`,
+Helzel, "The Cartesian Grid Active Flux Method with Adaptive Mesh Refinement" (`arXiv:2205.07572v2`,
 CC BY 4.0):
 
 1. **2D Cartesian grid geometry and finite-volume update**:
@@ -72,11 +72,11 @@ CC BY 4.0):
 ## Source correspondence
 
 - `af_amr.tex`, Section 2:
-  - Cell geometry & `\label{eqn:2dfv}`: `cellRect2D`, `toRefCoord`, `fromRefCoord`, `fvUpdate2D`,
+  - Cell geometry & Eq. (1): `cellRect2D`, `toRefCoord`, `fromRefCoord`, `fvUpdate2D`,
     `sum_Icc_prod_fvUpdate2D`, `sum_Icc_prod_fvUpdate2D_periodic`.
-  - `\label{eqn:Simpson-2d}`: `simpsonFlux2D`, `simpsonFlux2D_eq_iterated_simpsonAvg`,
+  - Eq. (2): `simpsonFlux2D`, `simpsonFlux2D_eq_iterated_simpsonAvg`,
     `simpsonFlux2D_const`, `mul_simpsonFlux2D_bicubic_poly`.
-  - Figure 1 (`dof.pdf`) & `\label{eqn:poly}`: `CellDofs`, `BiquadraticCoeff`,
+  - Figure 1 (`dof.pdf`) & Eq. (3): `CellDofs`, `BiquadraticCoeff`,
     `evalBiquadratic`, `cellAverageRef`, `cellAverageRef_eq`, `dofsOfBiquadratic`,
     `reconstructBiquadratic`, `dofsOfBiquadratic_reconstructBiquadratic`,
     `reconstructBiquadratic_dofsOfBiquadratic`, `evalBiquadratic_reconstruct_continuous_vertical`,
@@ -89,7 +89,7 @@ CC BY 4.0):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_07572
 
@@ -109,9 +109,9 @@ noncomputable def cellRect2D (dx dy : ℝ) (i j : ℤ) : Set (ℝ × ℝ) :=
 theorem cellRect2D_def (dx dy : ℝ) (i j : ℤ) :
     cellRect2D dx dy i j =
       Set.Icc (cellLeftEdge dx i) (cellRightEdge dx i) ×ˢ
-        Set.Icc (cellLeftEdge dy j) (cellRightEdge dy j) := rfl
+        Set.Icc (cellLeftEdge dy j) (cellRightEdge dy j) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_cellRect2D_iff (dx dy : ℝ) (i j : ℤ) (p : ℝ × ℝ) :
     p ∈ cellRect2D dx dy i j ↔
       cellLeftEdge dx i ≤ p.1 ∧ p.1 ≤ cellRightEdge dx i ∧
@@ -141,11 +141,11 @@ noncomputable def fromRefCoord (dx dy : ℝ) (i j : ℤ) (r : ℝ × ℝ) : ℝ 
 
 theorem toRefCoord_def (dx dy : ℝ) (i j : ℤ) (p : ℝ × ℝ) :
     toRefCoord dx dy i j p =
-      ((p.1 - cellCenter dx i) / (dx / 2), (p.2 - cellCenter dy j) / (dy / 2)) := rfl
+      ((p.1 - cellCenter dx i) / (dx / 2), (p.2 - cellCenter dy j) / (dy / 2)) := by rfl
 
 theorem fromRefCoord_def (dx dy : ℝ) (i j : ℤ) (r : ℝ × ℝ) :
     fromRefCoord dx dy i j r =
-      (cellCenter dx i + (dx / 2) * r.1, cellCenter dy j + (dy / 2) * r.2) := rfl
+      (cellCenter dx i + (dx / 2) * r.1, cellCenter dy j + (dy / 2) * r.2) := by rfl
 
 /-- Left inverse property of `toRefCoord` and `fromRefCoord` for nonzero mesh widths. -/
 @[simp, grind =]
@@ -195,7 +195,7 @@ noncomputable def fvUpdate2D (dt dx dy : ℝ) (Q F G : ℤ → ℤ → ℝ) (i j
 
 theorem fvUpdate2D_def (dt dx dy : ℝ) (Q F G : ℤ → ℤ → ℝ) (i j : ℤ) :
     fvUpdate2D dt dx dy Q F G i j =
-      Q i j - (dt / dx) * (F i j - F (i - 1) j) - (dt / dy) * (G i j - G i (j - 1)) := rfl
+      Q i j - (dt / dx) * (F i j - F (i - 1) j) - (dt / dy) * (G i j - G i (j - 1)) := by rfl
 
 @[simp, grind =]
 theorem fvUpdate2D_zero_dt (dx dy : ℝ) (Q F G : ℤ → ℤ → ℝ) (i j : ℤ) :
@@ -441,12 +441,12 @@ theorem BiquadraticCoeff.ext_iff_coeff (c₁ c₂ : BiquadraticCoeff) :
 
 /-- Evaluation of a reference biquadratic polynomial
 $q^{\mathrm{rec}}(\xi, \eta) = \sum_{a=0}^2 \sum_{b=0}^2 c_{ab}\,\xi^a \eta^b$. -/
-def evalBiquadratic (c : BiquadraticCoeff) (ξ η : ℝ) : ℝ :=
+@[expose] def evalBiquadratic (c : BiquadraticCoeff) (ξ η : ℝ) : ℝ :=
   ∑ a : Fin 3, ∑ b : Fin 3, c.coeff a b * ξ ^ (a : ℕ) * η ^ (b : ℕ)
 
 theorem evalBiquadratic_def (c : BiquadraticCoeff) (ξ η : ℝ) :
     evalBiquadratic c ξ η =
-      ∑ a : Fin 3, ∑ b : Fin 3, c.coeff a b * ξ ^ (a : ℕ) * η ^ (b : ℕ) := rfl
+      ∑ a : Fin 3, ∑ b : Fin 3, c.coeff a b * ξ ^ (a : ℕ) * η ^ (b : ℕ) := by rfl
 
 /-- Explicit nine-term expansion of `evalBiquadratic` matching the monomial basis
 $1, \xi, \eta, \xi^2, \xi\eta, \eta^2, \xi^2\eta, \xi\eta^2, \xi^2\eta^2$. -/
@@ -462,12 +462,12 @@ theorem evalBiquadratic_eq (c : BiquadraticCoeff) (ξ η : ℝ) :
 
 /-- Exact cell average of a reference biquadratic polynomial over $[-1, 1]^2$:
 $\frac{1}{4}\int_{-1}^1 \int_{-1}^1 q^{\mathrm{rec}}(\xi, \eta)\,d\eta\,d\xi$. -/
-noncomputable def cellAverageRef (c : BiquadraticCoeff) : ℝ :=
+@[expose] noncomputable def cellAverageRef (c : BiquadraticCoeff) : ℝ :=
   (1 / 4 : ℝ) * ∫ ξ in (-1 : ℝ)..1, ∫ η in (-1 : ℝ)..1, evalBiquadratic c ξ η
 
 theorem cellAverageRef_def (c : BiquadraticCoeff) :
     cellAverageRef c =
-      (1 / 4 : ℝ) * ∫ ξ in (-1 : ℝ)..1, ∫ η in (-1 : ℝ)..1, evalBiquadratic c ξ η := rfl
+      (1 / 4 : ℝ) * ∫ ξ in (-1 : ℝ)..1, ∫ η in (-1 : ℝ)..1, evalBiquadratic c ξ η := by rfl
 
 /-- Closed-form formula for the reference cell average of a biquadratic polynomial on $[-1, 1]^2$:
 $\frac{1}{4}\int_{-1}^1\int_{-1}^1 q^{\mathrm{rec}}(\xi,\eta)\,d\eta\,d\xi
@@ -526,7 +526,7 @@ theorem cellAverageRef_eq (c : BiquadraticCoeff) :
 
 /-- Forward DOF extraction from a reference biquadratic polynomial `c`: evaluates at the eight
 boundary nodes of $[-1, 1]^2$ and computes `cellAverageRef c`. -/
-noncomputable def dofsOfBiquadratic (c : BiquadraticCoeff) : CellDofs where
+@[expose] noncomputable def dofsOfBiquadratic (c : BiquadraticCoeff) : CellDofs where
   qMM := evalBiquadratic c (-1) (-1)
   qPM := evalBiquadratic c 1 (-1)
   qMP := evalBiquadratic c (-1) 1
@@ -562,6 +562,7 @@ average equal to `d.qBar`. -/
 @[simp]
 theorem dofsOfBiquadratic_reconstructBiquadratic (d : CellDofs) :
     dofsOfBiquadratic (reconstructBiquadratic d) = d := by
+  cases d
   ext <;>
     simp only [dofsOfBiquadratic, evalBiquadratic_eq, cellAverageRef_eq,
       reconstructBiquadratic, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
@@ -593,6 +594,7 @@ right-edge DOFs `qPM`, `qPZ`, `qPP`. -/
 theorem evalBiquadratic_reconstruct_right_edge (d : CellDofs) (η : ℝ) :
     evalBiquadratic (reconstructBiquadratic d) 1 η =
       d.qPZ + (d.qPP - d.qPM) / 2 * η + (d.qPP - 2 * d.qPZ + d.qPM) / 2 * η ^ 2 := by
+  cases d
   simp only [evalBiquadratic_eq, reconstructBiquadratic, Fin.val_zero, Fin.val_one, Fin.val_two]
   ring
 
@@ -601,6 +603,7 @@ left-edge DOFs `qMM`, `qMZ`, `qMP`. -/
 theorem evalBiquadratic_reconstruct_left_edge (d : CellDofs) (η : ℝ) :
     evalBiquadratic (reconstructBiquadratic d) (-1) η =
       d.qMZ + (d.qMP - d.qMM) / 2 * η + (d.qMP - 2 * d.qMZ + d.qMM) / 2 * η ^ 2 := by
+  cases d
   simp only [evalBiquadratic_eq, reconstructBiquadratic, Fin.val_zero, Fin.val_one, Fin.val_two]
   ring
 
@@ -609,6 +612,7 @@ top-edge DOFs `qMP`, `qZP`, `qPP`. -/
 theorem evalBiquadratic_reconstruct_top_edge (d : CellDofs) (ξ : ℝ) :
     evalBiquadratic (reconstructBiquadratic d) ξ 1 =
       d.qZP + (d.qPP - d.qMP) / 2 * ξ + (d.qPP - 2 * d.qZP + d.qMP) / 2 * ξ ^ 2 := by
+  cases d
   simp only [evalBiquadratic_eq, reconstructBiquadratic, Fin.val_zero, Fin.val_one, Fin.val_two]
   ring
 
@@ -617,6 +621,7 @@ bottom-edge DOFs `qMM`, `qZM`, `qPM`. -/
 theorem evalBiquadratic_reconstruct_bottom_edge (d : CellDofs) (ξ : ℝ) :
     evalBiquadratic (reconstructBiquadratic d) ξ (-1) =
       d.qZM + (d.qPM - d.qMM) / 2 * ξ + (d.qPM - 2 * d.qZM + d.qMM) / 2 * ξ ^ 2 := by
+  cases d
   simp only [evalBiquadratic_eq, reconstructBiquadratic, Fin.val_zero, Fin.val_one, Fin.val_two]
   ring
 
@@ -646,7 +651,7 @@ theorem evalBiquadratic_reconstruct_continuous_horizontal (dB dT : CellDofs)
 
 /-- Interface compatibility of a 2D array of per-cell 9-DOF records: adjacent cells agree on
 all three shared interface point values across every vertical and horizontal cell edge. -/
-def IsCompatibleCellDofs (d : ℤ → ℤ → CellDofs) : Prop :=
+@[expose] def IsCompatibleCellDofs (d : ℤ → ℤ → CellDofs) : Prop :=
   (∀ i j : ℤ, (d i j).qPM = (d (i + 1) j).qMM ∧
     (d i j).qPZ = (d (i + 1) j).qMZ ∧ (d i j).qPP = (d (i + 1) j).qMP) ∧
   (∀ i j : ℤ, (d i j).qMP = (d i (j + 1)).qMM ∧
@@ -669,7 +674,7 @@ structure GridCellStorage where
 
 /-- Recovers the full 9-DOF record `CellDofs` of cell $(i, j)$ from the compact 4-DOF-per-cell
 Active Flux grid storage `s`. -/
-def GridCellStorage.cellDofs (s : GridCellStorage) (i j : ℤ) : CellDofs where
+@[expose] def GridCellStorage.cellDofs (s : GridCellStorage) (i j : ℤ) : CellDofs where
   qMM := s.qCorner i j
   qPM := s.qCorner (i + 1) j
   qMP := s.qCorner i (j + 1)
@@ -697,7 +702,7 @@ theorem isCompatibleCellDofs_cellDofs (s : GridCellStorage) :
 @[simp]
 theorem storageOfCellDofs_cellDofs (s : GridCellStorage) :
     storageOfCellDofs s.cellDofs = s := by
-  ext i j <;> rfl
+  cases s; ext i j <;> rfl
 
 @[simp]
 theorem cellDofs_storageOfCellDofs {d : ℤ → ℤ → CellDofs} (hd : IsCompatibleCellDofs d)
@@ -729,7 +734,7 @@ def gridCellStorageEquivCompatibleDofs :
 
 /-- Global piecewise biquadratic reconstruction $q^n(x, y)$ defined on $\mathbb{R}^2$ from
 an array of cell DOFs `d : ℤ → ℤ → CellDofs` and mesh widths `dx, dy`. -/
-noncomputable def globalReconstructOfDofs (dx dy : ℝ) (d : ℤ → ℤ → CellDofs)
+@[expose] noncomputable def globalReconstructOfDofs (dx dy : ℝ) (d : ℤ → ℤ → CellDofs)
     (p : ℝ × ℝ) : ℝ :=
   let i := cellIndex dx p.1
   let j := cellIndex dy p.2
@@ -738,7 +743,7 @@ noncomputable def globalReconstructOfDofs (dx dy : ℝ) (d : ℤ → ℤ → Cel
 
 /-- Global piecewise biquadratic reconstruction $q^n(x, y)$ from compact 4-DOF-per-cell
 Active Flux storage `s : GridCellStorage`. -/
-noncomputable def globalReconstruct (dx dy : ℝ) (s : GridCellStorage) (p : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def globalReconstruct (dx dy : ℝ) (s : GridCellStorage) (p : ℝ × ℝ) : ℝ :=
   globalReconstructOfDofs dx dy s.cellDofs p
 
 private lemma toRefCoord_fst_eq_one {dx : ℝ} (hdx : 0 < dx) (dy : ℝ) (i j : ℤ) (y : ℝ) :
@@ -766,10 +771,10 @@ private lemma toRefCoord_snd_eq_neg_one (dx : ℝ) {dy : ℝ} (hdy : 0 < dy) (i 
   ring
 
 private lemma toRefCoord_snd_shift (dx dy : ℝ) (i₁ i₂ j : ℤ) (p : ℝ × ℝ) :
-    (toRefCoord dx dy i₁ j p).2 = (toRefCoord dx dy i₂ j p).2 := rfl
+    (toRefCoord dx dy i₁ j p).2 = (toRefCoord dx dy i₂ j p).2 := by rfl
 
 private lemma toRefCoord_fst_shift (dx dy : ℝ) (i j₁ j₂ : ℤ) (p : ℝ × ℝ) :
-    (toRefCoord dx dy i j₁ p).1 = (toRefCoord dx dy i j₂ p).1 := rfl
+    (toRefCoord dx dy i j₁ p).1 = (toRefCoord dx dy i j₂ p).1 := by rfl
 
 private lemma cellIndex_eq_or_succ_of_mem_Icc {dx x : ℝ} (hdx : 0 < dx) {i : ℤ}
     (hx : x ∈ Set.Icc (cellLeftEdge dx i) (cellRightEdge dx i)) :
@@ -882,10 +887,10 @@ theorem continuous_globalReconstructOfDofs {dx dy : ℝ} (hdx : 0 < dx) (hdy : 0
     have hxR' : p.1 ≤ cellRightEdge dx i0 := hxR.le
     have hyR' : p.2 ≤ cellRightEdge dy j0 := hyR.le
     rcases hx_split with hx1 | hx2 <;> rcases hy_split with hy1 | hy2
-    · exact Or.inl (Or.inl (by simp [hxL.le, hx1, hyL.le, hy1]))
-    · exact Or.inr (Or.inl (by simp [hxL.le, hx1, hy2, hyR']))
-    · exact Or.inl (Or.inr (by simp [hx2, hxR', hyL.le, hy1]))
-    · exact Or.inr (Or.inr (by simp [hx2, hxR', hy2, hyR']))
+    · exact Or.inl (Or.inl (by simp [mem_cellRect2D_iff, hxL.le, hx1, hyL.le, hy1]))
+    · exact Or.inr (Or.inl (by simp [mem_cellRect2D_iff, hxL.le, hx1, hy2, hyR']))
+    · exact Or.inl (Or.inr (by simp [mem_cellRect2D_iff, hx2, hxR', hyL.le, hy1]))
+    · exact Or.inr (Or.inr (by simp [mem_cellRect2D_iff, hx2, hxR', hy2, hyR']))
   exact (hS_cont.mono hU_sub_S).continuousAt (hU_open.mem_nhds hp0_mem)
 
 /-- **Global $C^0$ continuity for compact 4-DOF storage**: for $\Delta x > 0$, $\Delta y > 0$,
@@ -933,7 +938,7 @@ theorem sampleStorage_cellDofs_eq (q : ℝ → ℝ → ℝ) (dx dy : ℝ) (i j :
 
 /-- Concrete non-degenerate quadratic-biquadratic benchmark function
 $q(x, y) = x^2 y^2 + 2 x - 3 y + 5$. -/
-def witnessQuadratic (x y : ℝ) : ℝ :=
+@[expose] def witnessQuadratic (x y : ℝ) : ℝ :=
   x ^ 2 * y ^ 2 + 2 * x - 3 * y + 5
 
 /-- Non-degenerate concrete instantiation of `CellDofs`, `sampleCellDofs`, and

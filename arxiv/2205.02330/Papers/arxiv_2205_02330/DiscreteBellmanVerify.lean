@@ -57,7 +57,7 @@ Dynamic programming verification for both formulations in `Papers.arxiv_2205_023
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.02330v1`):
+* `main.tex` (`arXiv:2205.02330v4`):
   * , ,  (lines 242–262):
     infinite-horizon MKV Bellman verification for $\mu^{*,\mu}_{x,a}$.
   * , Section 3.2 (lines 219–295): finite-horizon extended MFCG cost,

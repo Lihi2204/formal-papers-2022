@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Itay Evron, Edward Moroshko, Rachel Ward,
    Nati Srebro, Daniel Soudry, "How catastrophic can catastrophic forgetting be in linear
-   regression?", arXiv:2205.09588 (v1), https://arxiv.org/abs/2205.09588. Original paper
+   regression?", arXiv:2205.09588 (v2), https://arxiv.org/abs/2205.09588. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 This module formalizes Section 5.2 (`sec:forgetting_many_tasks`, `05_alternating.tex:327–510`),
 Appendix C.2.1 (`93a_general_UB.tex:109–237`), and Appendix C.2.2 (`93_sec5.tex:217–538`) of
-`arXiv:2205.09588v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`arXiv:2205.09588v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

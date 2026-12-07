@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.Exponential
 # Semi-Homogeneous Eigenvalue Map and Inverse Formula
 
 Formalization of Section 8.2 eigenvalue-map identities of Casadio Tarabusi and Picardello
-(`arXiv:2208.00910v1`) under standard Lean axioms:
+(`arXiv:2208.00910v2`) under standard Lean axioms:
 
 1. Hyperbolic cosine representation `semihomEigenvalueSq_eq_cosh`
    (`eq:the_semihomogeneous_eigenvalue_map_squared`).

@@ -23,7 +23,7 @@ Formalization of the sample-based mean-Expected Shortfall self-scheduling LP (`s
 single-node supply and demand opportunistic MILP and LP models (`sample-P`, Eqs. (17)–(18)), the
 strict LP-relaxation gap for `sample-P`, portfolio embedding under volume-normalized risk
 `ρ = W * ρ̃`, and non-degenerate 2x2 witnesses from Mones and Lovett,
-"A General Stochastic Optimization Framework for Convergence Bidding" (`arXiv:2210.06543v1`).
+"A General Stochastic Optimization Framework for Convergence Bidding" (`arXiv:2210.06543v4`).
 
 ## Main declarations
 
@@ -48,12 +48,12 @@ strict LP-relaxation gap for `sample-P`, portfolio embedding under volume-normal
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.06543v1`):
+Corresponds to `main.tex` (`arXiv:2210.06543v4`):
 
-- Section II-E (`\label{eq:v_sample_es}`, Eq. (14)): `sampleVLPRevenue`, `IsFeasibleSampleVLP`,
+- Section II-E (Eq. (14), `main.tex:446-456`): `sampleVLPRevenue`, `IsFeasibleSampleVLP`,
   `sampleVLPVal`, `convex_sampleVLP_feasible`, `sampleVLP_val_le_vpSampleMILP_val`, and
   `sampleVLP_val_le_sampleVPLP_val`.
-- Section II-F (`\label{eq:dnl_es_supply}` and `\label{eq:fast_bc_dnl_es_sample}`, Eqs. (17)–(18)):
+- Section II-F (Eqs. (17)–(18), `main.tex:489-526`):
   `dnlSupplyMILPVal`, `samplePLPVal`, `dnlDemandMILPVal`, `samplePDemandLPVal`,
   `dnlSupplyMILP_val_le_samplePLP_val`, `dnlDemandMILP_val_le_samplePDemandLP_val`, and
   `samplePLP_gt_dnlSupplyMILP_fin2`.
@@ -69,7 +69,7 @@ under the same risk budget than the unit-volume MILP in Eq. (17)
 (`samplePLP_gt_dnlSupplyMILP_fin2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_06543
 
@@ -85,12 +85,12 @@ def sampleVLPRevenue (wSup wDem : Fin N → ℝ) (t : Fin T) : ℝ :=
   ∑ n, (wSup n + wDem n) * spread M t n
 
 theorem sampleVLPRevenue_def (wSup wDem : Fin N → ℝ) (t : Fin T) :
-    sampleVLPRevenue M wSup wDem t = ∑ n, (wSup n + wDem n) * spread M t n :=
+    sampleVLPRevenue M wSup wDem t = ∑ n, (wSup n + wDem n) * spread M t n := by
   rfl
 
 @[simp, grind =]
 theorem sampleVLPRevenue_apply (wSup wDem : Fin N → ℝ) (t : Fin T) :
-    sampleVLPRevenue M wSup wDem t = ∑ n, (wSup n + wDem n) * spread M t n :=
+    sampleVLPRevenue M wSup wDem t = ∑ n, (wSup n + wDem n) * spread M t n := by
   rfl
 
 /-- Feasibility predicate for the `sample-V` self-scheduling LP (Eq. (14)). -/
@@ -104,7 +104,7 @@ theorem isFeasibleSampleVLP_def (Wset : Set ((Fin N → ℝ) × (Fin N → ℝ))
       (wSup, wDem) ∈ Wset ∧ IsSampleCVaRFeasible T K rho (sampleVLPRevenue M wSup wDem) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleSampleVLP_iff (Wset : Set ((Fin N → ℝ) × (Fin N → ℝ))) (K rho : ℝ)
     (wSup wDem : Fin N → ℝ) :
     IsFeasibleSampleVLP M Wset K rho wSup wDem ↔
@@ -116,12 +116,12 @@ noncomputable def sampleVLPObj (wSup wDem : Fin N → ℝ) : ℝ :=
   (∑ t, sampleVLPRevenue M wSup wDem t) / T
 
 theorem sampleVLPObj_def (wSup wDem : Fin N → ℝ) :
-    sampleVLPObj M wSup wDem = (∑ t, sampleVLPRevenue M wSup wDem t) / T :=
+    sampleVLPObj M wSup wDem = (∑ t, sampleVLPRevenue M wSup wDem t) / T := by
   rfl
 
 @[simp, grind =]
 theorem sampleVLPObj_apply (wSup wDem : Fin N → ℝ) :
-    sampleVLPObj M wSup wDem = (∑ t, sampleVLPRevenue M wSup wDem t) / T :=
+    sampleVLPObj M wSup wDem = (∑ t, sampleVLPRevenue M wSup wDem t) / T := by
   rfl
 
 end SampleVLPDefs
@@ -137,7 +137,7 @@ theorem sampleVLPVal_def {T N : ℕ} (M : MarketSample T N)
     sampleVLPVal M Wset K rho =
       sSup ((fun w : (Fin N → ℝ) × (Fin N → ℝ) ↦ sampleVLPObj M w.1 w.2) ''
         {w | IsFeasibleSampleVLP M Wset K rho w.1 w.2}) :=
-  rfl
+  by rfl
 
 /-- Upper bound on `sampleVLPObj` over single-segment nodal volume bounds `B`. -/
 theorem bddAbove_sampleVLP {T N : ℕ} (M : MarketSample T N) (B : NodalVolumeBounds N)
@@ -149,6 +149,7 @@ theorem bddAbove_sampleVLP {T N : ℕ} (M : MarketSample T N) (B : NodalVolumeBo
   refine ⟨(∑ t, ∑ n, |spread M t n| * (B.nodeSupplyMax n + (-B.nodeDemandMin n))) / T, ?_⟩
   rintro _ ⟨⟨wSup, wDem⟩, ⟨hwGrid, _⟩, rfl⟩
   change IsFeasibleGridVolumes B (fun _ : Fin 1 ↦ wSup) (fun _ : Fin 1 ↦ wDem) at hwGrid
+  rw [isFeasibleGridVolumes_iff] at hwGrid
   rcases hwGrid with ⟨hSup0, hDem0, hBoxSup, hBoxDem, _, _, _⟩
   simp only [Fin.forall_fin_one, Fin.sum_univ_one] at hSup0 hDem0 hBoxSup hBoxDem
   dsimp only
@@ -255,11 +256,16 @@ theorem sampleVLP_feasible_to_vpSampleMILP
     refine Finset.sum_congr rfl fun n _ ↦ ?_
     rw [Fin.sum_univ_one]
     simp only [b, hSupClear t n, hDemClear t n, ↓reduceIte]
-  refine ⟨b, ⟨hwGrid, ?_, ?_⟩, hRev⟩
-  · rw [mem_orderedPriceSet_iff]
-    refine ⟨fun _ n ↦ ⟨le_rfl, (hPBox n).1⟩, fun _ n ↦ ⟨(hPBox n).2, le_rfl⟩,
-      fun s h _ ↦ ?_, fun s h _ ↦ ?_⟩ <;> (fin_cases s; omega)
-  · rwa [(funext hRev : (fun t ↦ clearedRevenue b (spread M t) (M.dayAhead t)) = _)]
+  refine ⟨b, ?_, hRev⟩
+  · rw [isFeasibleVPSampleMILP_iff, mem_nodalVolumeSet_iff, mem_orderedPriceSet_iff]
+    simp only [BoxPriceBounds.toPriceBounds_supplyMin, BoxPriceBounds.toPriceBounds_supplyMax,
+      BoxPriceBounds.toPriceBounds_demandMin, BoxPriceBounds.toPriceBounds_demandMax,
+      BoxPriceBounds.toPriceBounds_supplyMinGap, BoxPriceBounds.toPriceBounds_demandMinGap]
+    refine ⟨hwGrid, ⟨fun _ n ↦ ⟨le_rfl, (hPBox n).1⟩, fun _ n ↦ ⟨(hPBox n).2, le_rfl⟩,
+      fun s h _ ↦ ?_, fun s h _ ↦ ?_⟩, ?_⟩
+    · fin_cases s; omega
+    · fin_cases s; omega
+    · rwa [(funext hRev : (fun t ↦ clearedRevenue b (spread M t) (M.dayAhead t)) = _)]
 
 /-- **Self-Scheduling vs. Single-Segment MILP Dominance**: when `pSupMin ≤ M.dayAhead ≤ pDemMax`,
 box price intervals are nonempty, and `sample-V` is feasible, `sampleVLPVal ≤ vpSampleMILPVal`. -/
@@ -286,6 +292,7 @@ theorem sampleVLP_val_le_vpSampleMILP_val
     obtain ⟨wS, wD, hwG, hRev⟩ := vpSampleMILP_feasible_to_sampleVPLP M B P K rho hb
     refine (le_of_eq ?_).trans (hU ⟨(wS, wD), hwG, rfl⟩)
     simp only [vpSampleMILPObj_apply, sampleVPLPObj_apply, hRev]
+  rw [sampleVLPVal_def, vpSampleMILPVal_def]
   refine csSup_le_csSup hBdd ⟨sampleVLPObj M wSup0 wDem0, (wSup0, wDem0), hw0, rfl⟩ ?_
   rintro _ ⟨⟨wSup, wDem⟩, hw, rfl⟩
   obtain ⟨b, hb, hRev⟩ :=
@@ -312,6 +319,7 @@ theorem sampleVLP_feasible_to_sampleVPLP
           (canonicalDemandGrid M P.pDemMin P.pDemMax) wSupGrid wDemGrid t =
           sampleVLPRevenue M wSup wDem t) := by
   classical
+  rw [isFeasibleSampleVLP_iff] at hw
   rcases hw with ⟨hwGrid, hwCVaR⟩
   change IsFeasibleGridVolumes B (fun _ : Fin 1 ↦ wSup) (fun _ : Fin 1 ↦ wDem) at hwGrid
   obtain ⟨hqSup, hqDem⟩ := exists_canonical_always_clear M P.pSupMin P.pSupMax P.pDemMin P.pDemMax
@@ -327,20 +335,22 @@ theorem sampleVLP_feasible_to_sampleVPLP
     rw [singleton_grid_sum, singleton_grid_sum, clearedSupplyDelta_apply, clearedDemandDelta_apply,
       ite_eq_left ((hqSup n).choose_spec t), ite_eq_left ((hqDem n).choose_spec t)]
     ring
-  refine ⟨wSupGrid, wDemGrid, ⟨?_, ?_⟩, hRev⟩
-  · change IsFeasibleGridVolumes B wSupGrid wDemGrid
-    rcases hwGrid with ⟨hSup0, hDem0, hBoxSup, hBoxDem, hCap, hNetMin, hNetMax⟩
-    simp only [Fin.forall_fin_one, Fin.sum_univ_one] at hSup0 hDem0 hBoxSup hBoxDem
-    simp only [Fin.sum_univ_one] at hCap hNetMin hNetMax
-    rw [isFeasibleGridVolumes_iff]
-    have hSumS : ∀ n, ∑ q, wSupGrid q n = wSup n := fun n ↦ by simp [wSupGrid]
-    have hSumD : ∀ n, ∑ q, wDemGrid q n = wDem n := fun n ↦ by simp [wDemGrid]
-    simp_rw [hSumS, hSumD]
-    exact ⟨fun q n ↦ by dsimp only [wSupGrid]; split_ifs; exacts [hSup0 n, le_rfl],
-      fun q n ↦ by dsimp only [wDemGrid]; split_ifs; exacts [hDem0 n, le_rfl],
-      hBoxSup, hBoxDem, hCap, hNetMin, hNetMax⟩
-  · rwa [(funext hRev : sampleVPLPRevenue M (canonicalSupplyGrid M P.pSupMin P.pSupMax)
-      (canonicalDemandGrid M P.pDemMin P.pDemMax) wSupGrid wDemGrid = _)]
+  refine ⟨wSupGrid, wDemGrid, ?_, hRev⟩
+  · rw [isFeasibleSampleVPLP_iff]
+    refine ⟨?_, ?_⟩
+    · change IsFeasibleGridVolumes B wSupGrid wDemGrid
+      rw [isFeasibleGridVolumes_iff] at hwGrid ⊢
+      rcases hwGrid with ⟨hSup0, hDem0, hBoxSup, hBoxDem, hCap, hNetMin, hNetMax⟩
+      simp only [Fin.forall_fin_one, Fin.sum_univ_one] at hSup0 hDem0 hBoxSup hBoxDem
+      simp only [Fin.sum_univ_one] at hCap hNetMin hNetMax
+      have hSumS : ∀ n, ∑ q, wSupGrid q n = wSup n := fun n ↦ by simp [wSupGrid]
+      have hSumD : ∀ n, ∑ q, wDemGrid q n = wDem n := fun n ↦ by simp [wDemGrid]
+      simp_rw [hSumS, hSumD]
+      exact ⟨fun q n ↦ by dsimp only [wSupGrid]; split_ifs; exacts [hSup0 n, le_rfl],
+        fun q n ↦ by dsimp only [wDemGrid]; split_ifs; exacts [hDem0 n, le_rfl],
+        hBoxSup, hBoxDem, hCap, hNetMin, hNetMax⟩
+    · rwa [(funext hRev : sampleVPLPRevenue M (canonicalSupplyGrid M P.pSupMin P.pSupMax)
+        (canonicalDemandGrid M P.pDemMin P.pDemMax) wSupGrid wDemGrid = _)]
 
 /-- **`sample-V` vs. `sample-VP` Dominance Theorem**: when clearance prices lie in
 `[P.pSupMin n, P.pSupMax n]` and `[P.pDemMin n, P.pDemMax n]` covering `M.dayAhead t n` and
@@ -358,6 +368,7 @@ theorem sampleVLP_val_le_sampleVPLP_val
         (canonicalDemandGrid M P.pDemMin P.pDemMax)
         {w | IsFeasibleGridVolumes B w.1 w.2} K rho := by
   obtain ⟨wSup0, wDem0, hw0⟩ := hFeas
+  rw [sampleVLPVal_def, sampleVPLPVal_def]
   refine csSup_le_csSup (bddAbove_sampleVPLP M _ _ B K rho)
     ⟨sampleVLPObj M wSup0 wDem0, (wSup0, wDem0), hw0, rfl⟩ ?_
   rintro _ ⟨⟨wSup, wDem⟩, hw, rfl⟩
@@ -377,12 +388,12 @@ noncomputable def dnlSupplyMILPObj (n : Fin N) (pSup : ℝ) : ℝ :=
   (∑ t, if pSup ≤ M.dayAhead t n then spread M t n else 0) / T
 
 theorem dnlSupplyMILPObj_def (n : Fin N) (pSup : ℝ) :
-    dnlSupplyMILPObj M n pSup = (∑ t, if pSup ≤ M.dayAhead t n then spread M t n else 0) / T :=
+    dnlSupplyMILPObj M n pSup = (∑ t, if pSup ≤ M.dayAhead t n then spread M t n else 0) / T := by
   rfl
 
 @[simp, grind =]
 theorem dnlSupplyMILPObj_apply (n : Fin N) (pSup : ℝ) :
-    dnlSupplyMILPObj M n pSup = (∑ t, if pSup ≤ M.dayAhead t n then spread M t n else 0) / T :=
+    dnlSupplyMILPObj M n pSup = (∑ t, if pSup ≤ M.dayAhead t n then spread M t n else 0) / T := by
   rfl
 
 /-- Feasibility predicate for the single-node supply `sample-P` MILP (Eq. (17)) at node `n`. -/
@@ -396,7 +407,7 @@ theorem isFeasibleDNLSupplyMILP_def (pMin pMax : ℝ) (n : Fin N) (K rhoTilde pS
         (fun t ↦ if pSup ≤ M.dayAhead t n then spread M t n else 0) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleDNLSupplyMILP_iff (pMin pMax : ℝ) (n : Fin N) (K rhoTilde pSup : ℝ) :
     IsFeasibleDNLSupplyMILP M pMin pMax n K rhoTilde pSup ↔ (pMin ≤ pSup ∧ pSup ≤ pMax) ∧
       IsSampleCVaRFeasible T K rhoTilde
@@ -419,13 +430,13 @@ noncomputable def dnlDemandMILPObj (n : Fin N) (pDem : ℝ) : ℝ :=
 
 theorem dnlDemandMILPObj_def (n : Fin N) (pDem : ℝ) :
     dnlDemandMILPObj M n pDem =
-      (∑ t, if M.dayAhead t n ≤ pDem then -spread M t n else 0) / T :=
+      (∑ t, if M.dayAhead t n ≤ pDem then -spread M t n else 0) / T := by
   rfl
 
 @[simp, grind =]
 theorem dnlDemandMILPObj_apply (n : Fin N) (pDem : ℝ) :
     dnlDemandMILPObj M n pDem =
-      (∑ t, if M.dayAhead t n ≤ pDem then -spread M t n else 0) / T :=
+      (∑ t, if M.dayAhead t n ≤ pDem then -spread M t n else 0) / T := by
   rfl
 
 /-- Feasibility predicate for the single-node demand `sample-P` MILP at node `n`. -/
@@ -439,7 +450,7 @@ theorem isFeasibleDNLDemandMILP_def (pMin pMax : ℝ) (n : Fin N) (K rhoTilde pD
         (fun t ↦ if M.dayAhead t n ≤ pDem then -spread M t n else 0) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleDNLDemandMILP_iff (pMin pMax : ℝ) (n : Fin N) (K rhoTilde pDem : ℝ) :
     IsFeasibleDNLDemandMILP M pMin pMax n K rhoTilde pDem ↔ (pMin ≤ pDem ∧ pDem ≤ pMax) ∧
       IsSampleCVaRFeasible T K rhoTilde
@@ -460,12 +471,12 @@ noncomputable def samplePLPRevenue (w : Fin P → ℝ) (t : Fin T) : ℝ :=
   ∑ q, clearedSupplyDelta M pSupGrid t q n * w q
 
 theorem samplePLPRevenue_def (w : Fin P → ℝ) (t : Fin T) :
-    samplePLPRevenue M pSupGrid n w t = ∑ q, clearedSupplyDelta M pSupGrid t q n * w q :=
+    samplePLPRevenue M pSupGrid n w t = ∑ q, clearedSupplyDelta M pSupGrid t q n * w q := by
   rfl
 
 @[simp, grind =]
 theorem samplePLPRevenue_apply (w : Fin P → ℝ) (t : Fin T) :
-    samplePLPRevenue M pSupGrid n w t = ∑ q, clearedSupplyDelta M pSupGrid t q n * w q :=
+    samplePLPRevenue M pSupGrid n w t = ∑ q, clearedSupplyDelta M pSupGrid t q n * w q := by
   rfl
 
 /-- Feasibility predicate for the single-node supply `sample-P` LP (Eq. (18)) at node `n`. -/
@@ -478,7 +489,7 @@ theorem isFeasibleSamplePLP_def (K rhoTilde : ℝ) (w : Fin P → ℝ) :
       IsSampleCVaRFeasible T K rhoTilde (samplePLPRevenue M pSupGrid n w) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleSamplePLP_iff (K rhoTilde : ℝ) (w : Fin P → ℝ) :
     IsFeasibleSamplePLP M pSupGrid n K rhoTilde w ↔ (∀ q, 0 ≤ w q) ∧ (∑ q, w q ≤ 1) ∧
       IsSampleCVaRFeasible T K rhoTilde (samplePLPRevenue M pSupGrid n w) :=
@@ -489,12 +500,12 @@ noncomputable def samplePLPObj (w : Fin P → ℝ) : ℝ :=
   (∑ t, samplePLPRevenue M pSupGrid n w t) / T
 
 theorem samplePLPObj_def (w : Fin P → ℝ) :
-    samplePLPObj M pSupGrid n w = (∑ t, samplePLPRevenue M pSupGrid n w t) / T :=
+    samplePLPObj M pSupGrid n w = (∑ t, samplePLPRevenue M pSupGrid n w t) / T := by
   rfl
 
 @[simp, grind =]
 theorem samplePLPObj_apply (w : Fin P → ℝ) :
-    samplePLPObj M pSupGrid n w = (∑ t, samplePLPRevenue M pSupGrid n w t) / T :=
+    samplePLPObj M pSupGrid n w = (∑ t, samplePLPRevenue M pSupGrid n w t) / T := by
   rfl
 
 end SamplePSupplyLPDefs
@@ -512,12 +523,12 @@ noncomputable def samplePDemandLPRevenue (w : Fin P → ℝ) (t : Fin T) : ℝ :
   ∑ q, clearedDemandDelta M pDemGrid t q n * w q
 
 theorem samplePDemandLPRevenue_def (w : Fin P → ℝ) (t : Fin T) :
-    samplePDemandLPRevenue M pDemGrid n w t = ∑ q, clearedDemandDelta M pDemGrid t q n * w q :=
+    samplePDemandLPRevenue M pDemGrid n w t = ∑ q, clearedDemandDelta M pDemGrid t q n * w q := by
   rfl
 
 @[simp, grind =]
 theorem samplePDemandLPRevenue_apply (w : Fin P → ℝ) (t : Fin T) :
-    samplePDemandLPRevenue M pDemGrid n w t = ∑ q, clearedDemandDelta M pDemGrid t q n * w q :=
+    samplePDemandLPRevenue M pDemGrid n w t = ∑ q, clearedDemandDelta M pDemGrid t q n * w q := by
   rfl
 
 /-- Feasibility predicate for the single-node demand `sample-P` LP at node `n`. -/
@@ -530,7 +541,7 @@ theorem isFeasibleSamplePDemandLP_def (K rhoTilde : ℝ) (w : Fin P → ℝ) :
       IsSampleCVaRFeasible T K rhoTilde (samplePDemandLPRevenue M pDemGrid n w) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleSamplePDemandLP_iff (K rhoTilde : ℝ) (w : Fin P → ℝ) :
     IsFeasibleSamplePDemandLP M pDemGrid n K rhoTilde w ↔ (∀ q, w q ≤ 0) ∧ (∑ q, (-w q) ≤ 1) ∧
       IsSampleCVaRFeasible T K rhoTilde (samplePDemandLPRevenue M pDemGrid n w) :=
@@ -541,12 +552,12 @@ noncomputable def samplePDemandLPObj (w : Fin P → ℝ) : ℝ :=
   (∑ t, samplePDemandLPRevenue M pDemGrid n w t) / T
 
 theorem samplePDemandLPObj_def (w : Fin P → ℝ) :
-    samplePDemandLPObj M pDemGrid n w = (∑ t, samplePDemandLPRevenue M pDemGrid n w t) / T :=
+    samplePDemandLPObj M pDemGrid n w = (∑ t, samplePDemandLPRevenue M pDemGrid n w t) / T := by
   rfl
 
 @[simp, grind =]
 theorem samplePDemandLPObj_apply (w : Fin P → ℝ) :
-    samplePDemandLPObj M pDemGrid n w = (∑ t, samplePDemandLPRevenue M pDemGrid n w t) / T :=
+    samplePDemandLPObj M pDemGrid n w = (∑ t, samplePDemandLPRevenue M pDemGrid n w t) / T := by
   rfl
 
 end SamplePDemandLPDefs
@@ -745,12 +756,18 @@ theorem samplePLP_gt_dnlSupplyMILP_fin2 :
     (1 : ℝ) ≤ samplePLPVal M (canonicalSupplyGrid M pMin pMax) 0 1 2 := by
   intro M pMin pMax
   have h20 : IsFeasibleDNLSupplyMILP M 0 50 0 1 2 20 := by
-    refine ⟨⟨by norm_num, by norm_num⟩, by norm_num, fun _ ↦ 0, 0, by simp, fun _ ↦ le_rfl,
-      fun t ↦ ?_⟩
+    rw [isFeasibleDNLSupplyMILP_iff]
+    refine ⟨⟨by norm_num, by norm_num⟩, ?_⟩
+    rw [isSampleCVaRFeasible_iff]
+    refine ⟨by norm_num, fun _ ↦ 0, 0, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩
     simp [M]
     norm_num
   have hpGt : ∀ pSup, IsFeasibleDNLSupplyMILP M 0 50 0 1 2 pSup → 10 < pSup := by
-    rintro pSup ⟨_, _, z, tau, hObj, hz, hzr⟩
+    intro pSup hpSup
+    rw [isFeasibleDNLSupplyMILP_iff] at hpSup
+    obtain ⟨_, hpCVaR⟩ := hpSup
+    rw [isSampleCVaRFeasible_iff] at hpCVaR
+    rcases hpCVaR with ⟨_, z, tau, hObj, hz, hzr⟩
     by_contra hle
     have hp10 : pSup ≤ 10 := not_lt.mp hle
     have hzr0 := hzr 0
@@ -784,12 +801,14 @@ theorem samplePLP_gt_dnlSupplyMILP_fin2 :
         Fin.snoc]
       norm_num
   have hwFeas : IsFeasibleSamplePLP M (canonicalSupplyGrid M pMin pMax) 0 1 2 w := by
-    refine ⟨fun q ↦ by dsimp only [w]; split_ifs <;> norm_num, ?_,
-      by norm_num, fun _ ↦ 0, -2, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩
+    rw [isFeasibleSamplePLP_iff]
+    refine ⟨fun q ↦ by dsimp only [w]; split_ifs <;> norm_num, ?_, ?_⟩
     · rw [hSum3]
       simp [w]
       norm_num
-    · rw [hRev t]
+    · rw [isSampleCVaRFeasible_iff]
+      refine ⟨by norm_num, fun _ ↦ 0, -2, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩
+      rw [hRev t]
       split_ifs <;> norm_num
   have hObj : samplePLPObj M (canonicalSupplyGrid M pMin pMax) 0 w = 1 := by
     rw [samplePLPObj_apply, Fin.sum_univ_two, hRev 0, hRev 1]
@@ -828,6 +847,8 @@ theorem sampleP_portfolio_feasible_in_sampleVP
         cDem n * samplePDemandLPObj M pDemGrid n (wDemNode n)) := by
   classical
   intro wSup wDem
+  simp only [isFeasibleSamplePLP_iff] at hwSup
+  simp only [isFeasibleSamplePDemandLP_iff] at hwDem
   have hSupBd : ∀ n, 0 ≤ cSup n * ∑ q, wSupNode n q ∧ cSup n * ∑ q, wSupNode n q ≤ cSup n :=
     fun n ↦ ⟨mul_nonneg (hcSup0 n) (Finset.sum_nonneg fun q _ ↦ (hwSup n).1 q),
       mul_le_of_le_one_right (hcSup0 n) (hwSup n).2.1⟩
@@ -847,43 +868,47 @@ theorem sampleP_portfolio_feasible_in_sampleVP
     refine Finset.sum_congr rfl fun n _ ↦ ?_
     simp_rw [wSup, wDem, samplePLPRevenue_apply, samplePDemandLPRevenue_apply, Finset.mul_sum]
     congr 1 <;> refine Finset.sum_congr rfl fun q _ ↦ by ring
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · change IsFeasibleGridVolumes B wSup wDem
-    rw [isFeasibleGridVolumes_iff]
-    have hSumS : ∀ n, ∑ q, wSup q n = cSup n * ∑ q, wSupNode n q := fun n ↦
-      (Finset.mul_sum _ _ _).symm
-    have hSumD : ∀ n, ∑ q, wDem q n = cDem n * ∑ q, wDemNode n q := fun n ↦
-      (Finset.mul_sum _ _ _).symm
-    simp_rw [hSumS, hSumD]
-    refine ⟨fun q n ↦ mul_nonneg (hcSup0 n) ((hwSup n).1 q),
-      fun q n ↦ mul_nonpos_of_nonneg_of_nonpos (hcDem0 n) ((hwDem n).1 q),
-      fun n ↦ ⟨(hSupBox n).1.trans (hSupBd n).1, (hSupBd n).2.trans (hSupBox n).2⟩,
-      fun n ↦ ⟨(hDemBox n).1.trans (hDemBd n).1, (hDemBd n).2.trans (hDemBox n).2⟩,
-      (Finset.sum_le_sum fun n _ ↦ by linarith [(hSupBd n).2, (hDemBd n).1]).trans
-        (hcSum.trans hWCap), ?_,
-      (Finset.sum_le_sum fun n _ ↦ by
-        linarith [(hSupBd n).2, (hDemBd n).2, hcDem0 n]).trans (hcSum.trans hNet.2)⟩
-    refine hNet.1.trans ((neg_le_neg hcSum).trans ?_)
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_le_sum fun n _ ↦ by linarith [(hSupBd n).1, (hDemBd n).1, hcSup0 n]
-  · obtain ⟨_, z, tau, hO, hz, hr⟩ := isSampleCVaRFeasible_add_mul
-      (isSampleCVaRFeasible_sum Finset.univ hK (fun _ : Fin N ↦ rhoTilde) cSup
-        (fun n ↦ samplePLPRevenue M pSupGrid n (wSupNode n)) (fun n _ ↦ hcSup0 n)
-        (fun n _ ↦ (hwSup n).2.2))
-      (isSampleCVaRFeasible_sum Finset.univ hK (fun _ : Fin N ↦ rhoTilde) cDem
-        (fun n ↦ samplePDemandLPRevenue M pDemGrid n (wDemNode n)) (fun n _ ↦ hcDem0 n)
-        (fun n _ ↦ (hwDem n).2.2)) zero_le_one zero_le_one
-    have hf : 1 * (∑ n, cSup n * rhoTilde) + 1 * (∑ n, cDem n * rhoTilde) =
-        (∑ n, (cSup n + cDem n)) * rhoTilde := by
-      simp only [one_mul, ← Finset.sum_add_distrib, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun n _ ↦ by ring
-    have hRev' : sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem =
-        fun t ↦ 1 * ∑ n, cSup n * samplePLPRevenue M pSupGrid n (wSupNode n) t +
-          1 * ∑ n, cDem n * samplePDemandLPRevenue M pDemGrid n (wDemNode n) t := by
-      ext t
-      rw [hRev t, Finset.sum_add_distrib, one_mul, one_mul]
-    rw [hRev']
-    exact ⟨hK, z, tau, hO.trans (hf ▸ mul_le_mul_of_nonneg_right hcSum hrho), hz, hr⟩
+  refine ⟨?_, ?_⟩
+  · rw [isFeasibleSampleVPLP_iff]
+    refine ⟨?_, ?_⟩
+    · change IsFeasibleGridVolumes B wSup wDem
+      rw [isFeasibleGridVolumes_iff]
+      have hSumS : ∀ n, ∑ q, wSup q n = cSup n * ∑ q, wSupNode n q := fun n ↦
+        (Finset.mul_sum _ _ _).symm
+      have hSumD : ∀ n, ∑ q, wDem q n = cDem n * ∑ q, wDemNode n q := fun n ↦
+        (Finset.mul_sum _ _ _).symm
+      simp_rw [hSumS, hSumD]
+      refine ⟨fun q n ↦ mul_nonneg (hcSup0 n) ((hwSup n).1 q),
+        fun q n ↦ mul_nonpos_of_nonneg_of_nonpos (hcDem0 n) ((hwDem n).1 q),
+        fun n ↦ ⟨(hSupBox n).1.trans (hSupBd n).1, (hSupBd n).2.trans (hSupBox n).2⟩,
+        fun n ↦ ⟨(hDemBox n).1.trans (hDemBd n).1, (hDemBd n).2.trans (hDemBox n).2⟩,
+        (Finset.sum_le_sum fun n _ ↦ by linarith [(hSupBd n).2, (hDemBd n).1]).trans
+          (hcSum.trans hWCap), ?_,
+        (Finset.sum_le_sum fun n _ ↦ by
+          linarith [(hSupBd n).2, (hDemBd n).2, hcDem0 n]).trans (hcSum.trans hNet.2)⟩
+      refine hNet.1.trans ((neg_le_neg hcSum).trans ?_)
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_le_sum fun n _ ↦ by linarith [(hSupBd n).1, (hDemBd n).1, hcSup0 n]
+    · have hCVaRAdd := isSampleCVaRFeasible_add_mul
+          (isSampleCVaRFeasible_sum Finset.univ hK (fun _ : Fin N ↦ rhoTilde) cSup
+            (fun n ↦ samplePLPRevenue M pSupGrid n (wSupNode n)) (fun n _ ↦ hcSup0 n)
+            (fun n _ ↦ (hwSup n).2.2))
+          (isSampleCVaRFeasible_sum Finset.univ hK (fun _ : Fin N ↦ rhoTilde) cDem
+            (fun n ↦ samplePDemandLPRevenue M pDemGrid n (wDemNode n)) (fun n _ ↦ hcDem0 n)
+            (fun n _ ↦ (hwDem n).2.2)) zero_le_one zero_le_one
+      rw [isSampleCVaRFeasible_iff] at hCVaRAdd
+      obtain ⟨_, z, tau, hO, hz, hr⟩ := hCVaRAdd
+      have hf : 1 * (∑ n, cSup n * rhoTilde) + 1 * (∑ n, cDem n * rhoTilde) =
+          (∑ n, (cSup n + cDem n)) * rhoTilde := by
+        simp only [one_mul, ← Finset.sum_add_distrib, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun n _ ↦ by ring
+      have hRev' : sampleVPLPRevenue M pSupGrid pDemGrid wSup wDem =
+          fun t ↦ 1 * ∑ n, cSup n * samplePLPRevenue M pSupGrid n (wSupNode n) t +
+            1 * ∑ n, cDem n * samplePDemandLPRevenue M pDemGrid n (wDemNode n) t := by
+        ext t
+        rw [hRev t, Finset.sum_add_distrib, one_mul, one_mul]
+      rw [hRev', isSampleCVaRFeasible_iff]
+      exact ⟨hK, z, tau, hO.trans (hf ▸ mul_le_mul_of_nonneg_right hcSum hrho), hz, hr⟩
   · simp only [sampleVPLPObj_apply, samplePLPObj_apply, samplePDemandLPObj_apply]
     simp_rw [hRev]
     rw [Finset.sum_comm, Finset.sum_div]
@@ -911,7 +936,7 @@ theorem sampleP_portfolio_val_le_sampleVPLP_val
   obtain ⟨hFeas, hObj⟩ := sampleP_portfolio_feasible_in_sampleVP M pSupGrid pDemGrid B W K
     rhoTilde hK hrho wSupNode wDemNode hwSup hwDem cSup cDem hcSup0 hcDem0 hcSum hSupBox hDemBox
     hWCap hNet
-  rw [← hObj]
+  rw [← hObj, sampleVPLPVal_def]
   exact le_csSup (bddAbove_sampleVPLP M pSupGrid pDemGrid B K (W * rhoTilde)) ⟨(_, _), hFeas, rfl⟩
 
 end SamplePPortfolio
@@ -948,8 +973,7 @@ theorem exists_feasible_sampleVP_witness :
       (orderedPriceSet (sampleBoxPriceBounds2.toPriceBounds 2)) 1 100 sampleBid2x2 := by
   rw [isFeasibleVPSampleMILP_iff]
   refine ⟨?_, ?_, ?_⟩
-  · change IsFeasibleGridVolumes sampleNodalBounds2 sampleBid2x2.supplyVol sampleBid2x2.demandVol
-    rw [isFeasibleGridVolumes_iff]
+  · rw [mem_nodalVolumeSet_iff, isFeasibleGridVolumes_iff]
     simp only [Fin.forall_fin_two, Fin.sum_univ_two, sampleBid2x2_supplyVol,
       sampleBid2x2_demandVol, sampleNodalBounds2]
     norm_num
@@ -990,12 +1014,15 @@ theorem exists_feasible_sampleV_witness :
   have hRev1 : sampleVLPRevenue sampleMarket2x2 wSup wDem 1 = -18 := by
     simp [sampleVLPRevenue_apply, Fin.sum_univ_two, wSup, wDem, sampleMarket2x2, spread_apply]
     norm_num
-  refine ⟨⟨?_, by norm_num, fun _ ↦ 0, -20, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩, ?_⟩
+  rw [isFeasibleSampleVLP_iff]
+  refine ⟨⟨?_, ?_⟩, ?_⟩
   · change IsFeasibleGridVolumes sampleNodalBounds2 _ _
     rw [isFeasibleGridVolumes_iff]
     simp only [Fin.forall_fin_two, Fin.sum_univ_one, wSup, wDem, sampleNodalBounds2]
     norm_num
-  · fin_cases t
+  · rw [isSampleCVaRFeasible_iff]
+    refine ⟨by norm_num, fun _ ↦ 0, -20, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩
+    fin_cases t
     · change -20 - sampleVLPRevenue sampleMarket2x2 wSup wDem 0 ≤ 0; rw [hRev0]; norm_num
     · change -20 - sampleVLPRevenue sampleMarket2x2 wSup wDem 1 ≤ 0; rw [hRev1]; norm_num
   · rw [sampleVLPObj_apply, Fin.sum_univ_two, hRev0, hRev1]
@@ -1026,10 +1053,12 @@ theorem exists_feasible_sampleP_portfolio_witness :
     simp [Fin.sum_univ_three, add_assoc]
   have hwSup : ∀ n : Fin 2, IsFeasibleSamplePLP sampleMarket2x2 pSupGrid n 1 2 (wSupNode n) := by
     intro n
-    refine ⟨fun q ↦ by dsimp only [wSupNode]; split_ifs <;> norm_num, ?_,
-      by norm_num, fun _ ↦ 0, 0, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩
+    rw [isFeasibleSamplePLP_iff]
+    refine ⟨fun q ↦ by dsimp only [wSupNode]; split_ifs <;> norm_num, ?_, ?_⟩
     · fin_cases n <;> (rw [hSum3]; simp [wSupNode])
-    · fin_cases n
+    · rw [isSampleCVaRFeasible_iff]
+      refine ⟨by norm_num, fun _ ↦ 0, 0, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩
+      fin_cases n
       · fin_cases t <;>
         · rw [samplePLPRevenue_apply, hSum3]
           simp [pSupGrid, canonicalSupplyGrid_def, clearedSupplyDelta_apply, spread_apply,
@@ -1041,10 +1070,12 @@ theorem exists_feasible_sampleP_portfolio_witness :
   have hwDem : ∀ n : Fin 2,
       IsFeasibleSamplePDemandLP sampleMarket2x2 pDemGrid n 1 2 (wDemNode n) := by
     intro n
-    refine ⟨fun q ↦ by dsimp only [wDemNode]; split_ifs <;> norm_num, ?_,
-      by norm_num, fun _ ↦ 0, 0, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩
+    rw [isFeasibleSamplePDemandLP_iff]
+    refine ⟨fun q ↦ by dsimp only [wDemNode]; split_ifs <;> norm_num, ?_, ?_⟩
     · fin_cases n <;> (rw [hSum3]; simp [wDemNode])
-    · fin_cases n
+    · rw [isSampleCVaRFeasible_iff]
+      refine ⟨by norm_num, fun _ ↦ 0, 0, by simp, fun _ ↦ le_rfl, fun t ↦ ?_⟩
+      fin_cases n
       · fin_cases t <;>
         · rw [samplePDemandLPRevenue_apply, hSum3]
           simp [wDemNode]

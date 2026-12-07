@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
    "Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems",
-   arXiv:2202.06207 (v1), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
+   arXiv:2202.06207 (v2), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -59,12 +59,12 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section III-B and Appendix C of arXiv:2202.06207v1 (downlink radar sensing mutual information
+* Section III-B and Appendix C of arXiv:2202.06207v2 (downlink radar sensing mutual information
   $\mathcal{I}_{\mathrm{d},L} = I(\mathbf{Y}_{\mathrm{d}}; \mathbf{G} \mid \mathbf{S}) =
   N \log_2 \det(\mathbf{I}_L + \sigma^{-2}
   \mathbf{S}^{\mathsf{H}}\mathbf{R}_{\mathrm{T}}\mathbf{S})$):
   `toReal_mutualInfoRV_sensingEchoMatrix` and `toReal_mutualInfoRV_sensingCols`.
-* Section IV-B of arXiv:2202.06207v1 (uplink radar sensing mutual information after SIC):
+* Section IV-B of arXiv:2202.06207v2 (uplink radar sensing mutual information after SIC):
   specialized from `toReal_mutualInfoRV_sensingEchoMatrix` at unit noise variance $\sigma^2 = 1$.
 
 ## Formalization Notes

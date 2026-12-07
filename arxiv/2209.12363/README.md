@@ -1,5 +1,7 @@
 # Equilibria in Electrochemistry and Maximal Rates of Reaction (`arXiv:2209.12363`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled source `main.tex` (`arXiv:2209.12363`, publication date `2022-09-25`; `arxiv_metadata.json` is not present and `SOURCE_LICENSE.txt` records the `2022-09-25` source). Every mathematical discrepancy below is witnessed by a compiling Lean 4 counterexample on canonical carriers in [`Errata.lean`](Papers/arxiv_2209_12363/Errata.lean) or [`LoopCompatibility.lean`](Papers/arxiv_2209_12363/LoopCompatibility.lean).
@@ -96,7 +98,7 @@ The following local notation slips in `main.tex` (`2022-09-25`) are corrected tr
 - **Title**: *Equilibria in Electrochemistry and Maximal Rates of Reaction*
 - **Author(s)**: Tristram de Piro
 - **Copyright**: Copyright © 2022 Tristram de Piro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.12363 (`arXiv:2209.12363`); arXiv math.AP (2022)
+- **Source**: https://arxiv.org/abs/2209.12363 (`arXiv:2209.12363v1`); arXiv math.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

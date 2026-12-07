@@ -1,5 +1,7 @@
 # Existence of Solutions for a Singularly Perturbed Nonlinear Non-Autonomous Transmission Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of Riccardo Molinarolo,
 *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
 (`arXiv:2211.12533v1`; published in *Electronic Journal of Differential Equations*, Vol. 2019
@@ -19,14 +21,13 @@ unchanged.
 
 ## Formalization Notes
 
-The notes below record four collegial formalization observations regarding Riccardo Molinarolo,
+The notes below record three collegial formalization observations regarding Riccardo Molinarolo,
 *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
 (`arXiv:2211.12533v1`; *Electron. J. Differential Equations*, Vol. 2019 (2019), No. 53, pp. 1–29):
 (1) an omitted spatial-regularity hypothesis in Theorem 6.2; (2) the corresponding spatial
 regularity hypothesis (`HasRealAnalyticNemytskii`) needed to state Proposition 7.1 into the
-Hölder target spaces; (3) a minor sign slip inside the internal proof ansatz of Lemma 6.1; and
-(4) the single-hole / single-component domain specialization used in the Section 3 background
-export of Theorem 3.6. None of these points weakens any main result of Sections 7–8.
+Hölder target spaces; and (3) a minor sign slip inside the internal proof ansatz of Lemma 6.1.
+None of these points weakens any main result of Sections 7–8.
 
 ---
 
@@ -154,21 +155,6 @@ $(\frac{1}{2} I + \frac{\lambda - 1}{\lambda + 1} W^*_{\partial\Omega^i})[\phi] 
 directly; this sign choice is used in `Papers.arxiv_2211_12533.existsUnique_exteriorAuxTransmission`
 (`ExteriorTransmission.lean`).
 
----
-
-### 4. Background Potential-Theory Specialization in Theorem 3.6 (label `fredalt`, `main.tex` lines 253–262)
-
-In Section 3 (`main.tex` lines 253–262), Theorem 3.6 characterizes the null-spaces
-$\mathrm{Ker}(\pm \frac{1}{2} I + W_{\partial\Omega})$ for a general bounded $C^{1,\alpha}$ domain
-$\Omega$ with $N$ bounded connected interior components $\Omega_1, \dots, \Omega_N$ and $M$
-bounded connected exterior components $\Omega^-_1, \dots, \Omega^-_M$ plus one unbounded exterior
-component $\Omega^-_0$. In `Defs.lean`, `Papers.arxiv_2211_12533.doubleLayerHalfAdd_ker_perforated_domain`
-and `Papers.arxiv_2211_12533.doubleLayerHalfSub_ker_connected` formalize the exact `↔` kernel
-characterizations specialized to the two domain topologies used in the paper: (i) a single-hole
-perforated domain $\Omega = \Omega^o \setminus \overline{\Omega^h}$ with connected $\Omega^h$ and
-connected exterior $\mathbb{R}^n \setminus \overline{\Omega^o}$, and (ii) a single connected bounded
-$C^{1,\alpha}$ domain $\Omega$. This covers every invocation of Theorem 3.6 in Sections 4–7.
-
 ## Source & Attribution
 
 - **Title**: *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
@@ -225,8 +211,9 @@ for small $\epsilon > 0$, via the Functional Analytic Approach of Lanza de Crist
 
 | Module | LOC | Contents |
 |:--- | ---: |:--- |
-| [`Defs.lean`](Papers/arxiv_2211_12533/Defs.lean) | 1,202 | Sections 1–3, 5, 7, 9: domain setup, problem (`princeq`), standing hypotheses, classical potential-theory exports, and Appendix exports |
-| [`PreliminaryIsomorphisms.lean`](Papers/arxiv_2211_12533/PreliminaryIsomorphisms.lean) | 1,330 | Section 4: harmonic perforated-domain and exterior-boundary layer-potential isomorphisms (Lemmas 4.1–4.2) |
+| [`Defs.lean`](Papers/arxiv_2211_12533/Defs.lean) | 797 | Sections 1–2, 5, 7: domain setup, problem (`princeq`), `outerDirichletSol`, and standing hypotheses (`zetaicond`, `F1`, `realanalhp`) |
+| [`ClassicalPotentialTheory.lean`](Papers/arxiv_2211_12533/ClassicalPotentialTheory.lean) | 1,252 | Sections 3 & 9 (Appendix): classical harmonic layer-potential exports (Theorems 3.4–3.7 in full generality on arbitrary bounded $C^{1,\alpha}$ domains) and Banach-space analyticity / Pettis-integral exports (Definitions 9.1–9.2, Theorem 9.3) |
+| [`PreliminaryIsomorphisms.lean`](Papers/arxiv_2211_12533/PreliminaryIsomorphisms.lean) | 1,325 | Section 4: harmonic perforated-domain and exterior-boundary layer-potential isomorphisms (Lemmas 4.1–4.2) |
 | [`IntegralFormulation.lean`](Papers/arxiv_2211_12533/IntegralFormulation.lean) | 1,319 | Section 5: ansatz bijection (Proposition 5.1), integral Taylor expansions (Lemmas 5.2–5.3), integral system equivalence (Proposition 5.4) |
 | [`ExteriorTransmission.lean`](Papers/arxiv_2211_12533/ExteriorTransmission.lean) | 1,102 | Section 6 Part I: `ExteriorC1Holder` carrier, exterior layer representation, and linear auxiliary transmission problem (Lemma 6.1) |
 | [`LimitingSystem.lean`](Papers/arxiv_2211_12533/LimitingSystem.lean) | 700 | Section 6 Part II: limiting system (`limsys`) & (`LP`), equivalence, uniqueness, amended Theorem 6.2, and 3D counterexamples |
@@ -241,11 +228,11 @@ for small $\epsilon > 0$, via the Functional Analytic Approach of Lanza de Crist
 | Problem (`princeq`) | `IsTransmissionSolution` | `Defs.lean` |
 | Interior Dirichlet solution $u^o$ (Section 5) | `outerDirichletSol`, `boundaryTraceCLM_outerDirichletSol`, `outerDirichletSol_eq_of_boundaryTrace` | `Defs.lean` |
 | Zero-order matching (`zetaicond`) and regularity (`F1`) | `HasZeroOrderMatch`, `zeroOrderMatchConst`, `HasC2BoundaryData` | `Defs.lean` |
-| Theorem 3.4 (i)–(iv) (`sdp`, single-layer properties) | `singleAndDoubleLayer_properties_singleLayer` | `Defs.lean` |
-| Theorem 3.4 (v)–(viii) (`sdp`, double-layer & Green formula) | `singleAndDoubleLayer_properties_doubleLayerAndGreen` | `Defs.lean` |
-| Theorem 3.5 (`Schaudercompact`, compactness of $W_{\partial\Omega}$) | `doubleLayerBoundary_isCompact` | `Defs.lean` |
-| Theorem 3.6 (i)–(ii) (`fredalt`, kernels of $\pm \frac{1}{2} I + W_{\partial\Omega}$, specialized to single-hole/connected domains) | `doubleLayerHalfAdd_ker_perforated_domain`, `doubleLayerHalfSub_ker_connected` | `Defs.lean` |
-| Theorem 3.7 (i)–(ii) (`frediso`, Fredholm index $0$ & $\frac{1}{2}I + \tau W^*_{\partial\Omega}$ isomorphism) | `doubleLayerHalfId_isFredholm_index_zero`, `adjointDoubleLayerPerturbCLE` | `Defs.lean` |
+| Theorem 3.4 (i)–(iv) (`sdp`, single-layer properties) | `singleAndDoubleLayer_properties_singleLayer` | `ClassicalPotentialTheory.lean` |
+| Theorem 3.4 (v)–(viii) (`sdp`, double-layer & Green formula) | `singleAndDoubleLayer_properties_doubleLayerAndGreen` | `ClassicalPotentialTheory.lean` |
+| Theorem 3.5 (`Schaudercompact`, compactness of $W_{\partial\Omega}$) | `doubleLayerBoundary_isCompact` | `ClassicalPotentialTheory.lean` |
+| Theorem 3.6 (i)–(ii) (`fredalt`, kernels of $\pm \frac{1}{2} I + W_{\partial\Omega}$ on arbitrary bounded $C^{1,\alpha}$ open sets) | `doubleLayerHalfAdd_ker_iff`, `doubleLayerHalfSub_ker_iff`, `exists_component_decomposition_and_doubleLayerHalf_ker` | `ClassicalPotentialTheory.lean` |
+| Theorem 3.7 (i)–(ii) (`frediso`, Fredholm index $0$ & $\frac{1}{2}I + \tau W^*_{\partial\Omega}$ isomorphism on arbitrary bounded $C^{1,\alpha}$ open sets) | `doubleLayerHalfId_isFredholm_index_zero`, `adjointDoubleLayerPerturbCLE`, `adjointDoubleLayerPerturbCLE_eq`, `adjointDoubleLayerPerturbCLE_apply` | `ClassicalPotentialTheory.lean` |
 | Negativity identity (`Sn<0`, $\int_{\partial\Omega^h} S_n\,d\sigma < 0$) | `integral_laplaceFundamentalSolution_frontier_neg` | `PreliminaryIsomorphisms.lean` |
 | Lemma 4.1 (`isolem`, perforated harmonic representation isomorphism) | `perforatedHarmonicRepCLM`, `perforatedHarmonicRepCLE` | `PreliminaryIsomorphisms.lean` |
 | Lemma 4.2 (`isolem2`, inner boundary representation isomorphism) | `innerBoundaryRepCLM`, `innerBoundaryRepCLE` | `PreliminaryIsomorphisms.lean` |
@@ -268,7 +255,7 @@ for small $\epsilon > 0$, via the Functional Analytic Approach of Lanza de Crist
 | Theorem 8.2 (`uesol`, $(u^o_\epsilon, u^i_\epsilon)$ solves `princeq` for $\epsilon \in (0, \epsilon')$) | `isTransmissionSolution_standardSol` | `AnalyticRepresentation.lean` |
 | Theorem 8.3 (i)–(iii) (`uanal`, microscopic & macroscopic real-analytic continuation representations) | `analytic_representation_standardInnerSol`, `analytic_representation_standardOuterSol_macroscopic`, `analytic_representation_standardOuterSol_microscopic` | `AnalyticRepresentation.lean` |
 | Unconditional 3D nonlinear transmission witness ($F = \zeta + \zeta^2$, $G = 1 + \zeta^2$) | `exists_nonlinear_transmission_problem_witness` | `AnalyticRepresentation.lean` |
-| Appendix Definitions 9.1–9.2 & Theorem 9.3 (`anal`, `Pettisint`, `Sf(w)A(tw)`) | `realAnalytic_iff_multilinear_series`, `hasIntervalPettisIntegral_iff_dual`, `pettisIntegral_starShaped_analytic` | `Defs.lean` |
+| Appendix Definitions 9.1–9.2 & Theorem 9.3 (`anal`, `Pettisint`, `Sf(w)A(tw)`) | `realAnalytic_iff_multilinear_series`, `hasIntervalPettisIntegral_iff_dual`, `pettisIntegral_starShaped_analytic` | `ClassicalPotentialTheory.lean` |
 
 ## Companion `PaperLib` Infrastructure
 

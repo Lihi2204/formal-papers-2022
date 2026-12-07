@@ -1,5 +1,7 @@
 # Quantum Linear Optics via String Diagrams (`arXiv:2204.12985v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giovanni de Felice and Bob Coecke, *Quantum Linear Optics via String
 Diagrams* (QPL 2022, `arXiv:2204.12985v1`, DOI `10.4204/EPTCS.394.6`). All definitions, theorems,
 propositions, examples, and the Section 5 $\mathbf{ZX} \to \mathbf{QPath}$ translation from

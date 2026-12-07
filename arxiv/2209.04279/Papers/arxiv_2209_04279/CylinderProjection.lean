@@ -9,7 +9,7 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2209_04279.FiniteCriticalPoints
+public import Papers.arxiv_2209_04279.Preliminaries
 
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -59,7 +59,7 @@ Formalization of the cylinder-to-sphere-to-equatorial-plane projection charts an
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,7 +79,7 @@ def cylinderPoint (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace �
 
 theorem cylinderPoint_def (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) :
     cylinderPoint L q =
-      WithLp.toLp 2 ![Real.cos (2 * π * q 0 / L), Real.sin (2 * π * q 0 / L), q 1] := rfl
+      WithLp.toLp 2 ![Real.cos (2 * π * q 0 / L), Real.sin (2 * π * q 0 / L), q 1] := by rfl
 
 theorem norm_cylinderPoint (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) :
     ‖cylinderPoint L q‖ = Real.sqrt (1 + (q 1) ^ 2) := by
@@ -96,7 +96,7 @@ def cylinderToSphere (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace
   (‖cylinderPoint L q‖⁻¹ : ℝ) • cylinderPoint L q
 
 theorem cylinderToSphere_def (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) :
-    cylinderToSphere L q = (‖cylinderPoint L q‖⁻¹ : ℝ) • cylinderPoint L q := rfl
+    cylinderToSphere L q = (‖cylinderPoint L q‖⁻¹ : ℝ) • cylinderPoint L q := by rfl
 
 theorem norm_cylinderToSphere (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) :
     ‖cylinderToSphere L q‖ = 1 := by
@@ -111,7 +111,7 @@ def equatorialProj (P : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 2)
   WithLp.toLp 2 ![P 0, P 1]
 
 theorem equatorialProj_def (P : EuclideanSpace ℝ (Fin 3)) :
-    equatorialProj P = WithLp.toLp 2 ![P 0, P 1] := rfl
+    equatorialProj P = WithLp.toLp 2 ![P 0, P 1] := by rfl
 
 /-- Composition of central projection `cylinderToSphere L` with vertical equatorial projection
 `equatorialProj`: `(s, ρ) ↦ (1 + ρ²)⁻¹/² (cos(2πs/L), sin(2πs/L))`. -/
@@ -121,7 +121,7 @@ def cylinderToPlane (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace 
 
 theorem cylinderToPlane_def (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) :
     cylinderToPlane L q = (Real.sqrt (1 + (q 1) ^ 2))⁻¹ •
-      WithLp.toLp 2 ![Real.cos (2 * π * q 0 / L), Real.sin (2 * π * q 0 / L)] := rfl
+      WithLp.toLp 2 ![Real.cos (2 * π * q 0 / L), Real.sin (2 * π * q 0 / L)] := by rfl
 
 /-- Orientation-preserving equatorial chart for the southern hemisphere (`ρ < 0`) around the
 south pole `S = (0, 0, -1)`: `(s, ρ) ↦ (1 + ρ²)⁻¹/² (cos(2πs/L), -sin(2πs/L))`. -/
@@ -131,7 +131,7 @@ def cylinderToPlaneSouth (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) : EuclideanS
 
 theorem cylinderToPlaneSouth_def (L : ℝ) (q : EuclideanSpace ℝ (Fin 2)) :
     cylinderToPlaneSouth L q = (Real.sqrt (1 + (q 1) ^ 2))⁻¹ •
-      WithLp.toLp 2 ![Real.cos (2 * π * q 0 / L), -Real.sin (2 * π * q 0 / L)] := rfl
+      WithLp.toLp 2 ![Real.cos (2 * π * q 0 / L), -Real.sin (2 * π * q 0 / L)] := by rfl
 
 theorem equatorialProj_cylinderToSphere_eq_cylinderToPlane (L : ℝ)
     (q : EuclideanSpace ℝ (Fin 2)) :
@@ -385,10 +385,10 @@ def reflectY : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin
     simp [Fin.sum_univ_two]
 
 @[simp, grind =]
-theorem reflectY_apply_zero (v : EuclideanSpace ℝ (Fin 2)) : reflectY v 0 = v 0 := rfl
+theorem reflectY_apply_zero (v : EuclideanSpace ℝ (Fin 2)) : reflectY v 0 = v 0 := by rfl
 
 @[simp, grind =]
-theorem reflectY_apply_one (v : EuclideanSpace ℝ (Fin 2)) : reflectY v 1 = -v 1 := rfl
+theorem reflectY_apply_one (v : EuclideanSpace ℝ (Fin 2)) : reflectY v 1 = -v 1 := by rfl
 
 theorem cylinderToPlaneSouth_eq_reflectY_comp (L : ℝ) :
     cylinderToPlaneSouth L = reflectY ∘ cylinderToPlane L := by
@@ -499,7 +499,7 @@ end CylinderSphereProjection
 
 /-! ### Section 3.2: Lemma 1 — Relative Circle Degree Additivity and Projection Invariance -/
 
-@[expose] section LemmaOne
+section LemmaOne
 
 /-- Cocycle additivity of relative circle degree:
 `relCircleDegree u v = relCircleDegree u w + relCircleDegree w v`. -/

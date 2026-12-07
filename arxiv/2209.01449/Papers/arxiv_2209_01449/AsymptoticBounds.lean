@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmay Singal, Che Chiang, Eugene Hsu,
    Eunsang Kim, Hsi-Sheng Goan, Min-Hsiu Hsieh, "Counting stabiliser codes for arbitrary
-   dimension", arXiv:2209.01449 (v1), https://arxiv.org/abs/2209.01449, DOI:
+   dimension", arXiv:2209.01449 (v2), https://arxiv.org/abs/2209.01449, DOI:
    https://doi.org/10.22331/q-2023-07-06-1048. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,12 +28,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Asymptotic Scaling Bounds for $[[n, k]]_d$ Stabilizer Codes (`arXiv:2209.01449v1`)
+# Asymptotic Scaling Bounds for $[[n, k]]_d$ Stabilizer Codes (`arXiv:2209.01449v2`)
 
 This module formalizes Appendix D.2 (`app:sec:inequality`, Eqs. `eq:bound_prod`,
 `eq:inequality1`, `eq:frac1`), Corollary `cor:nkd_count_order_intro` (`main.tex:201-216`),
 Corollary `cor:nkd_count_order` (`main.tex:685-726`), and the proof-note discrepancy witnesses
-for `arXiv:2209.01449v1` under standard Lean axioms:
+for `arXiv:2209.01449v2` under standard Lean axioms:
 
 - **Lower and upper bounds on `zetaFactor` (Appendix D.2)**:
   * `one_lt_zetaFactor_factor` (`eq:inequality1`), `zetaFactor_self`, `one_lt_zetaFactor`, and

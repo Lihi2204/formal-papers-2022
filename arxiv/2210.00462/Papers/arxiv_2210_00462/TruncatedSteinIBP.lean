@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2210_00462.Defs
-public import Papers.arxiv_2210_00462.RKHSBounds
-public import Papers.arxiv_2210_00462.ContinuityPDE
 
+import Papers.arxiv_2210_00462.ContinuityPDE
+import Papers.arxiv_2210_00462.RKHSBounds
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Locally Lipschitz Integration by Parts and Truncated Stein IBP
 
 Population-limit $\beta$-SVGD integration-by-parts machinery for *Improved Stein Variational
-Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter
+Gradient Descent with Importance Weights* (`arXiv:2210.00462v3`, Lukang Sun and Peter
 Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
@@ -36,7 +36,7 @@ Richtárik), proved under standard Lean axioms.
   $\int_{\mathbb{R}^d} \mathrm{div}(f)(x)\, dx = 0$ for globally Lipschitz compactly supported
   and locally Lipschitz integrable vector fields.
 * `truncated_stein_ibp`: exact sign-corrected truncated Stein integration-by-parts identity
-  `\label{eq:termthreemore}` and integrability of the weighted Stein integrand.
+  Eq. (40) and integrability of the weighted Stein integrand.
 * `truncated_stein_ibp_le`: upper bound via Assumption 4 (`HasTruncationApprox`) for
   $\beta \ge -1$.
 * `exists_hasTruncationApprox_of_integrable`: attainability of Assumption 4 for every
@@ -44,9 +44,9 @@ Richtárik), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:401-411` (`\label{asp:1}`): attainability of Assumption 4.
-* `iclr2023_conference.tex:739-752` (`\label{eq:termthreemore}`): truncated Stein integration by
-  parts identity and bound (sign-corrected on the $-\langle \nabla V, g_n \rangle$ term).
+* `iclr2023_conference.tex:401-411` (Assumption 4): attainability of Assumption 4.
+* `iclr2023_conference.tex:739-752` (Eq. (40)): truncated Stein integration by parts identity and
+  bound (sign-corrected on the $-\langle \nabla V, g_n \rangle$ term).
 
 ## Formalization notes
 
@@ -346,7 +346,7 @@ private lemma integrable_rkhsGrad_integrand {d : ℕ} {H₀ : Type*}
   rw [norm_smul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (norm_rkhsKernel_le hH x y) (norm_nonneg _)
 
-/-- Sign-corrected truncated Stein integration-by-parts identity (`\label{eq:termthreemore}`,
+/-- Sign-corrected truncated Stein integration-by-parts identity (Eq. (40),
 `iclr2023_conference.tex:739-750`): for $g := g_n$ (`popLimitVecField`), the weighted Stein term
 $(ρ/π)^β (-\langle \nabla V, g \rangle + \mathrm{div}(g))$ is `densityMeasure ρ`-integrable and
 integrates to
@@ -585,7 +585,7 @@ theorem truncated_stein_ibp_le {d : ℕ} {H₀ : Type*}
           steinIntegrand (rkhsKernel H₀) ρ π x y ∂(densityMeasure ρ) ∂(densityMeasure ρ) := hibp
     _ ≤ -(β + 1) * (steinFisherInfo (rkhsKernel H₀) ρ π - δ) := by nlinarith
 
-/-- Attainability of Assumption 4 (`\label{asp:1}`, `iclr2023_conference.tex:401-411`) via
+/-- Attainability of Assumption 4 (`iclr2023_conference.tex:401-411`) via
 dominated convergence: if the Stein integrand is `(densityMeasure ρ).prod (densityMeasure ρ)`-
 integrable, then for every $\beta \in \mathbb{R}$ and $\delta > 0$, there exists $M > 0$
 satisfying `HasTruncationApprox k ρ π β δ M`. -/

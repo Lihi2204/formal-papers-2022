@@ -1,5 +1,7 @@
 # Quadratic Minimization: From Conjugate Gradient to an Adaptive Heavy-Ball Method with Polyak Step-Sizes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, and theorems in Baptiste Goujaud, Adrien Taylor, and Aymeric Dieuleveut, *Quadratic minimization: from conjugate gradient to an adaptive Heavy-ball method with Polyak step-sizes* (`arXiv:2210.06367v1`).
 
 ## Formalization Notes

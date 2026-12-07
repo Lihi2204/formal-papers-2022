@@ -16,13 +16,13 @@ public import TauCeti.KnotTheory.PDCode.Oriented.Reidemeister.Equivalence
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import PaperLib.KnotTheory.JonesPolynomial.Basic
 import TauCeti.Algebra.Polynomial.Laurent.Basic
 import TauCeti.KnotTheory.BraidWord.Cyclic
 import TauCeti.KnotTheory.BraidWord.FreeCancellation.Closure
 import TauCeti.KnotTheory.BraidWord.Jones
 import TauCeti.KnotTheory.BraidWord.Stabilization
 import TauCeti.KnotTheory.TemperleyLieb
-import all TauCeti.KnotTheory.Markov.Basic
 
 /-!
 # The Jones Polynomial, Skein Relations, Split Unknot, and Hopf Link
@@ -303,14 +303,9 @@ theorem hopfLinkBraid_def :
     hopfLinkBraid = ⟨1, TauCeti.BraidGroup.sigma (n := 2) 0 ^ 2⟩ :=
   (rfl)
 
-private theorem componentCount_eq_orbitCount (β : TauCeti.MarkovBraid) :
-    β.componentCount =
-      TauCeti.orbitCount (TauCeti.BraidGroup.permHom (β.predStrands + 1) β.braid) :=
-  (rfl)
-
 /-- The positive Hopf link has two link components. -/
 theorem hopfLinkBraid_componentCount : hopfLinkBraid.componentCount = 2 := by
-  rw [hopfLinkBraid_def, componentCount_eq_orbitCount]
+  rw [hopfLinkBraid_def, TauCeti.MarkovBraid.componentCount_eq_orbitCount]
   have hperm : TauCeti.BraidGroup.permHom 2 (TauCeti.BraidGroup.sigma (n := 2) 0 ^ 2) = 1 := by
     rw [map_pow, TauCeti.BraidGroup.permHom_sigma, sq,
       TauCeti.BraidGroup.transposition_mul_self]

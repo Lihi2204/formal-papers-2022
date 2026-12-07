@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # AKLT Bond Verification Operators, Overlap Traces, and Isotropic Spectral Gap
 
-This module formalizes Section 5 and Appendix C of Zhu, Li, and Chen (`arXiv:2206.15292v1`)
+This module formalizes Section 5 and Appendix C of Zhu, Li, and Chen (`arXiv:2206.15292v3`)
 under standard
 Lean axioms.
 
@@ -45,22 +45,19 @@ Lean axioms.
 
 ## Source correspondence
 
-- `\label{sec:AKLT}`,
-  `\label{eq:OmegaemuTr}` (`EVGS.tex`): `BondSpace`,
+- Section 5 (`EVGS.tex:1030-1072`): `BondSpace`,
   `bondCoherentPlus`, `bondCoherentMinus`, `bondMaxSpinProj`, `bondLowSpinProj`, `bondTestProj`,
   `trace_bondTestProj`, `bondVerificationOp`, `trace_bondVerificationOp`.
-- `\label{pro:numu}` (`EVGS.tex`):
+- Proposition 1 (`EVGS.tex:1077-1079`):
   `subspaceSpectralGap_bondVerificationOp_concave`,
   `subspaceSpectralGap_bondVerificationOp_map_orth`.
-- `\label{eq:Omegaiso}` (`EVGS.tex`):
+- Section 5.1 (`EVGS.tex:1086-1095`):
   `bondVerificationOp_isotropic`, `subspaceSpectralGap_bondVerificationOp_isotropic`,
   `subspaceSpectralGap_bondVerificationOp_le_isotropic`.
-- `\label{lem:trOmegamu2LB}`,
-  `\label{eq:trOmegamu2LBProof}` (`EVGS.tex`):
+- Lemma 6 and Appendix C (`EVGS.tex:1217-1223, 2029`):
   `trace_bondVerificationOp_sub_sq_eq_framePotential`, `bondVerificationOp_sub_sq_trace_ge`,
   `bondVerificationOp_sub_sq_trace_eq_iff`.
-- `\label{lem:ErEsOverlap}`,
-  `\label{eq:ErEsOverlapProof2}` (`EVGS.tex`):
+- Lemma 7 and Appendix C (`EVGS.tex:2051-2085`):
   `norm_inner_bondCoherentPlus_sq`, `norm_inner_bondCoherentPlus_bondCoherentMinus_sq`,
   `bondTestProj_sub_bondLowSpinProj`, `bondTestProj_sub_overlap_trace`,
   `bondTestProj_sub_overlap_trace_eq_even_sum`.

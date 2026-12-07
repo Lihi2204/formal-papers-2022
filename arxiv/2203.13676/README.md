@@ -1,4 +1,6 @@
-# Differential and Integral Calculus of Sequence (`arXiv:2203.13676v1`)
+# Differential and Integral Calculus of Sequence (`arXiv:2203.13676v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Yusuke Imai, *Differential and Integral Calculus of Sequence*, covering all
 compiled mathematical definitions, propositions, theorems, remarks, and sequence identities from
@@ -8,7 +10,7 @@ Sections 1–9 and the Appendix of `main.tex` (excluding commented-out
 ## Formalization Notes
 
 Formalization notes for compiled LaTeX equations in Yusuke Imai, *Differential and Integral
-Calculus of Sequence* (`arXiv:2203.13676v1`, `main.tex`). Every
+Calculus of Sequence* (`arXiv:2203.13676v4`, `main.tex`). Every
 discrepancy below is backed by a compiling Lean counterexample or guard explanation proved under
 standard Lean axioms alongside the corresponding amended statement. Commented-out
 `\begin{comment}...\end{comment}` draft blocks in `main.tex` are excluded from the compiled
@@ -190,7 +192,7 @@ document and from these notes.
 - **Title**: *Differential and Integral Calculus of Sequence*
 - **Author(s)**: Yusuke Imai
 - **Copyright**: Copyright © 2022 Yusuke Imai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.13676 (`arXiv:2203.13676v1`); arXiv math.GM (2022)
+- **Source**: https://arxiv.org/abs/2203.13676 (`arXiv:2203.13676v4`); arXiv math.GM (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -208,7 +210,7 @@ document and from these notes.
   `Real.hasSum_choose_add_mul_pow`, `PowerSeries.subst_exp_expGenSeries_eq_completeBellSeries`,
   and `ZMod.wilsons_lemma`.
 - **Source discrepancies**: Several printed equations and convergence-domain claims in
-  `arXiv:2203.13676v1` require boundary or index corrections; each is documented with a compiling
+  `arXiv:2203.13676v4` require boundary or index corrections; each is documented with a compiling
   Lean counterexample and proved in amended form (see `## Formalization Notes`).
 
 ## Module Inventory

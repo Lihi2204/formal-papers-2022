@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, "Better bounds for the
-   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v1,
+   union-closed sets conjecture using the entropy approach", arXiv:2212.12500v2,
    https://arxiv.org/abs/2212.12500. Copyright © 2022 Stijn Cambie, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ probability spaces (`SawinInequalityLe` and `SawinInequality`) via uniform floor
 
 ## Source correspondence
 
-* `UCconj.tex:91-97`: reduction from general
+* `main.tex:113-119`: reduction from general
   `[0, 1]`-valued random variables to finitely supported distributions.
 
 ## Formalization Notes

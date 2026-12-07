@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,21 +23,22 @@ import Mathlib.Tactic.Ring
 /-!
 # Algorithm 2: Quantum Fast-Forwarding Search (Theorem 2) and Qsampling (Theorem 3)
 
-This module proves Theorem 2 (`thm:2`, `main.tex:503–573`) and Theorem 3 (`thm:3`,
-`main.tex:574–579`) of Li & Shang (arXiv:2209.04162) on top of the 5-register `U_{qfs}` circuit
-defined in `QFSGates.lean`.
+This module proves Theorem 2 (`main.tex:503–573`) and Theorem 3 (`main.tex:574–579`) of
+Li & Shang (`arXiv:2209.04162v1`) on top of the 5-register `U_{qfs}` circuit defined in
+`QFSGates.lean`.
 
 ## Main results
 
 - `norm_inner_alg2Unitary_ge`: rank-1 overlap lower bound
   `∏_{i=0}^r cos(θ_{i+1} - θ_i) - ε ≤ |⟨g, ω_r | alg2Unitary | ψ_0, ω_0⟩|`.
 - `theorem_2_qff_search`, `theorem_2_complexity_bounds`, `theorem_2_qff_search_of_ge_eleven`,
-  `theorem_2_qff_search_from_unmarked`: Theorem 2 (`thm:2`, `main.tex:503–505`) achieving success
-  probability `> 4/5` (and arbitrarily close to `1`) with `Θ(log(ε⁻¹) √HT)` controlled-`W` calls
-  and `Θ(log log(ε⁻¹) + log √HT)` ancillas.
-- `theorem_3_qsampling`, `theorem_3_qsampling_of_ge_eleven`: Theorem 3 (`thm:3`,
-  `main.tex:576–579`) obtaining a qsampling algorithm from any `|g⟩` to `|π⟩` via exact unitary
-  reversal `alg2Unitary⁻¹` with fidelity and ancilla post-selection probability `> 4/5` and
+  `theorem_2_qff_search_from_unmarked`, `theorem_2_qff_search_with_step2`,
+  `theorem_2_qff_search_lazy`: Theorem 2 (`main.tex:503–505`) achieving success probability `> 4/5`
+  (and arbitrarily close to `1`) with `Θ(log(ε⁻¹) √HT)` controlled-`W` calls and
+  `Θ(log log(ε⁻¹) + log √HT)` ancillas.
+- `theorem_3_qsampling`, `theorem_3_qsampling_of_ge_eleven`, `theorem_3_qsampling_lazy`:
+  Theorem 3 (`main.tex:576–579`) obtaining a qsampling algorithm from any `|g⟩` to `|π⟩` via exact
+  unitary reversal `alg2Unitary⁻¹` with fidelity and ancilla post-selection probability `> 4/5` and
   identical `Θ(log(ε⁻¹) √HT)` query and `Θ(log log(ε⁻¹) + log √HT)` ancilla complexity.
 -/
 
@@ -590,7 +591,7 @@ private theorem norm_inner_alg2Unitary_repaired_ge [Nontrivial V]
   have hprod_ge := cos_pi_div_le_repaired_cos_prod hgpos hglt r
   linarith
 
-/-- **Theorem 2 (`thm:2`, `main.tex:503–505`)**:
+/-- **Theorem 2 (`main.tex:503–505`)**:
 For any irreducible, reversible, positive semidefinite Markov chain `P` with stationary
 distribution `π`, single marked vertex `g`, reference vertex `v₀`, step count `r ≥ 1`, error
 `ε ∈ (0, 1]` with `ε < cos^{r+1}(π / (2(r+1))) - √(4/5)`, time `t ≥ 2 HT ln(2r / ε)`, and
@@ -624,7 +625,7 @@ theorem theorem_2_qff_search [Nontrivial V]
   exact (pow_le_pow_left₀ hamp_nn hnorm_ge 2).trans
     (norm_inner_qfsState_ket_sq_le_measureProb v₀ g τ r Ψ_out)
 
-/-- **Theorem 2 & Theorem 3 Complexity Bounds (`thm:2`, `thm:3`, `main.tex:504, 578`)**:
+/-- **Theorem 2 Complexity Bounds (`main.tex:504, 578`)**:
 Setting `t = ⌈2 HT ln(2r / ε)⌉₊`, `Γ₂ = ⌈√(2 t ln(8r / ε))⌉₊`, and `τ = ⌈log₂ Γ₂⌉` satisfies both
 thresholds of `norm_inner_alg2Unitary_ge` with:
 - controlled-`W` calls `alg2ControlledCalls r τ = Θ(log(ε⁻¹) √HT)`, and
@@ -762,8 +763,70 @@ theorem theorem_2_qff_search_from_unmarked [Nontrivial V]
     pow_le_pow_left₀ hamp_nn hoverlap 2
   exact hsq_ge.trans (norm_inner_qfsState_ket_sq_le_measureProb v₀ g τ r Ψ_out)
 
-/-- **Theorem 3 (`thm:3`, `main.tex:574–579`, Qsampling via Reversed Generalized Interpolated
-Walks)**:
+/-- **Theorem 2 with Full Step-2 Two-Branch Accounting (`main.tex:526`)**:
+When `(π g).toReal ≤ sin²(π / (2(r+1)))`, measuring `Π_g` on `|π⟩` before running Algorithm 2 on
+`|π̄⟩|ω_0⟩` yields total success probability `(π g).toReal + (1 - (π g).toReal) * p_unmarked`
+strictly exceeding `4/5` (and at least `(cos^{r+1}(π/(2(r+1))) - ε)^2`). -/
+theorem theorem_2_qff_search_with_step2 [Nontrivial V]
+    {P : MarkovChain V} {π : PMF V}
+    (hirr : IsIrreducible P) (hrev : P.IsReversible π) (hpsd : IsPositiveSemidefinite P π)
+    (g v₀ : V) {r : ℕ} (hr : 0 < r)
+    (hsmall : (π g).toReal ≤ Real.sin (Real.pi / (2 * (r + 1 : ℕ))) ^ 2)
+    {ε : ℝ} (hε_pos : 0 < ε) (hε_le : ε ≤ 1)
+    (hε_lt : ε < Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - Real.sqrt ((4 : ℝ) / 5))
+    {t τ : ℕ} (ht_pos : 0 < t)
+    (ht : 2 * maxHittingTime P π * Real.log (2 * (r : ℝ) / ε) ≤ (t : ℝ))
+    (hτ : Real.sqrt (2 * (t : ℝ) * Real.log (8 * (r : ℝ) / ε)) ≤ ((2 ^ τ : ℕ) : ℝ)) :
+    let hgpos : 0 < (π g).toReal := hirr.stationary_pos hrev.isStationary g
+    let hglt : (π g).toReal < 1 := hirr.stationary_lt_one hrev.isStationary g
+    let s := unmarkedParam π g hgpos hglt hsmall
+    let Ψ_out := applyMatrix (alg2Unitary P g v₀ s t τ :
+      Matrix (QFSReg V τ r) (QFSReg V τ r) ℂ) (qfsState v₀ τ r 0 (unmarkedStationary π g))
+    let p_total := (π g).toReal + (1 - (π g).toReal) *
+      measureProb Ψ_out (Finset.univ.filter fun p ↦ p.1.1.1 = g)
+    (4 : ℝ) / 5 < p_total ∧
+      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤ p_total := by
+  intro hgpos hglt s Ψ_out p_total
+  obtain ⟨hfour, hlb⟩ := theorem_2_qff_search_from_unmarked hirr hrev hpsd g v₀ hr hsmall
+    hε_pos hε_le hε_lt ht_pos ht hτ
+  have h1m_pos : 0 < 1 - (π g).toReal := sub_pos.mpr hglt
+  have hamp_nn : 0 ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε := by
+    linarith [Real.sqrt_nonneg ((4 : ℝ) / 5)]
+  have hamp_le : Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε ≤ 1 := by
+    linarith [cos_pi_div_pow_le_one r]
+  have hsq_le_one : (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤ 1 := by
+    nlinarith
+  have hle_ptotal : (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤ p_total := by
+    have hmul := mul_le_mul_of_nonneg_left hlb h1m_pos.le
+    dsimp [p_total]
+    nlinarith
+  exact ⟨lt_of_lt_of_le hfour hle_ptotal, hle_ptotal⟩
+
+/-- **Theorem 2 via Lazy Walk `P.lazy` (`main.tex:138–140, 503–505`)**:
+For any irreducible reversible Markov chain `P` (without requiring `IsPositiveSemidefinite P π`),
+applying `theorem_2_qff_search` to the lazy walk `P.lazy = (I + P) / 2` satisfies positivity
+automatically (`isPositiveSemidefinite_lazy`) and outputs `|g⟩` with probability `> 4/5`. -/
+theorem theorem_2_qff_search_lazy [Nontrivial V]
+    {P : MarkovChain V} {π : PMF V}
+    (hirr : IsIrreducible P) (hrev : P.IsReversible π)
+    (g v₀ : V) {r : ℕ} (hr : 0 < r) {ε : ℝ}
+    (hε_pos : 0 < ε) (hε_le : ε ≤ 1)
+    (hε_lt : ε < Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - Real.sqrt ((4 : ℝ) / 5))
+    {t τ : ℕ} (ht_pos : 0 < t)
+    (ht : 2 * maxHittingTime P.lazy π * Real.log (2 * (r : ℝ) / ε) ≤ (t : ℝ))
+    (hτ : Real.sqrt (2 * (t : ℝ) * Real.log (8 * (r : ℝ) / ε)) ≤ ((2 ^ τ : ℕ) : ℝ)) :
+    let hgpos : 0 < (π g).toReal := hirr.stationary_pos hrev.isStationary g
+    let hglt : (π g).toReal < 1 := hirr.stationary_lt_one hrev.isStationary g
+    let s := repairedParam π g hgpos hglt r
+    let Ψ_out := applyMatrix (alg2Unitary P.lazy g v₀ s t τ :
+      Matrix (QFSReg V τ r) (QFSReg V τ r) ℂ) (qfsState v₀ τ r 0 (quantumStationary π))
+    (4 : ℝ) / 5 < (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ∧
+      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤
+        measureProb Ψ_out (Finset.univ.filter fun p ↦ p.1.1.1 = g) :=
+  theorem_2_qff_search hirr.lazy hrev.lazy (isPositiveSemidefinite_lazy hrev.isStationary)
+    g v₀ hr hε_pos hε_le hε_lt ht_pos ht hτ
+
+/-- **Theorem 3 (`main.tex:574–579`, Qsampling via Reversed Generalized Interpolated Walks)**:
 For any irreducible, reversible, positive semidefinite Markov chain `P` with stationary
 distribution `π`, ANY starting vertex `g ∈ V`, and reference vertex `v₀`, applying the exact
 adjoint circuit `(alg2Unitary P g v₀ s t τ)⁻¹` to the easy-to-prepare computational basis state
@@ -874,6 +937,34 @@ theorem theorem_3_qsampling [Nontrivial V]
     rw [← hnorm_Φ]
     exact pow_le_pow_left₀ (norm_nonneg _) hcs 2
   exact ⟨hfour_fifths, hfid_ge, hanc_ge⟩
+
+/-- **Theorem 3 via Lazy Walk `P.lazy` (`main.tex:138–140, 574–579`)**:
+For any irreducible reversible Markov chain `P` (without requiring `IsPositiveSemidefinite P π`),
+the reversed Algorithm 2 circuit on `P.lazy` prepares `|π⟩|ω_0⟩` from `|g⟩|ω_r⟩` with fidelity and
+post-selection probability `> 4/5`. -/
+theorem theorem_3_qsampling_lazy [Nontrivial V]
+    {P : MarkovChain V} {π : PMF V}
+    (hirr : IsIrreducible P) (hrev : P.IsReversible π)
+    (g v₀ : V) {r : ℕ} (hr : 0 < r) {ε : ℝ}
+    (hε_pos : 0 < ε) (hε_le : ε ≤ 1)
+    (hε_lt : ε < Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - Real.sqrt ((4 : ℝ) / 5))
+    {t τ : ℕ} (ht_pos : 0 < t)
+    (ht : 2 * maxHittingTime P.lazy π * Real.log (2 * (r : ℝ) / ε) ≤ (t : ℝ))
+    (hτ : Real.sqrt (2 * (t : ℝ) * Real.log (8 * (r : ℝ) / ε)) ≤ ((2 ^ τ : ℕ) : ℝ)) :
+    let hgpos : 0 < (π g).toReal := hirr.stationary_pos hrev.isStationary g
+    let hglt : (π g).toReal < 1 := hirr.stationary_lt_one hrev.isStationary g
+    let s := repairedParam π g hgpos hglt r
+    let Ψ_out := applyMatrix (((alg2Unitary P.lazy g v₀ s t τ)⁻¹ :
+      Matrix.unitaryGroup (QFSReg V τ r) ℂ) : Matrix (QFSReg V τ r) (QFSReg V τ r) ℂ)
+      (qfsState v₀ τ r r (ket g))
+    (4 : ℝ) / 5 < (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ∧
+      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤
+        ‖inner ℂ (qfsState v₀ τ r 0 (quantumStationary π)) Ψ_out‖ ^ 2 ∧
+      ‖inner ℂ (qfsState v₀ τ r 0 (quantumStationary π)) Ψ_out‖ ^ 2 ≤
+        measureProb Ψ_out (Finset.univ.filter fun p : QFSReg V τ r ↦
+          p.1.1.2 = v₀ ∧ p.1.2 = 0 ∧ p.2.1 = false ∧ p.2.2 = qfsFlag r 0) :=
+  theorem_3_qsampling hirr.lazy hrev.lazy (isPositiveSemidefinite_lazy hrev.isStationary)
+    g v₀ hr hε_pos hε_le hε_lt ht_pos ht hτ
 
 /-- **Theorem 3 Existential Packaging for every `r ≥ 11`**:
 For every `r ≥ 11` and ANY `g ∈ V`, there exist `ε ∈ (0, 1]`, `t`, and `τ` such that the reversed

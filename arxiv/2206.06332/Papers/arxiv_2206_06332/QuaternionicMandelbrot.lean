@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanessa Boily, Dominic Rochon, "On the
-   Algebraic Foundation of the Mandelbulb", arXiv:2206.06332 (v1),
+   Algebraic Foundation of the Mandelbulb", arXiv:2206.06332 (v3),
    https://arxiv.org/abs/2206.06332, DOI: https://doi.org/10.1142/S0218348X23500627. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2206_06332.Preliminaries
 # The Quaternionic Mandelbrot Set and Its 3D Slices
 
 Section 3 of Boily and Rochon, *On the Algebraic Foundation of the Mandelbulb*
-(`arXiv:2206.06332v1`), formalizing the quaternionic Mandelbrot set $\mathcal{M}_{\mathbb{H}}$,
+(`arXiv:2206.06332v3`), formalizing the quaternionic Mandelbrot set $\mathcal{M}_{\mathbb{H}}$,
 the principal 3D subspaces $\mathbb{H}(\mathbf{i}_k, \mathbf{i}_l, \mathbf{i}_m)$ and slices
 $\mathcal{H}(\mathbf{i}_k, \mathbf{i}_l, \mathbf{i}_m)$, the reduction to the complex Mandelbrot
 set $\mathcal{M}$ (`\label{theo:lienmandelbrot}`), the axial rotation characterization of

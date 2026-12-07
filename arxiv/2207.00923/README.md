@@ -1,14 +1,16 @@
-# Wei Zhang, *On fractional sums of the divisor functions* (`arXiv:2207.00923v1`)
+# Wei Zhang, *On fractional sums of the divisor functions* (`arXiv:2207.00923v2`)
 
-Lean 4 formalization of Wei Zhang, *On fractional sums of the divisor functions*, `arXiv:2207.00923v1` (2022; *International Journal of Number Theory*, 2023, DOI `10.1142/S1793042123500665`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Wei Zhang, *On fractional sums of the divisor functions*, `arXiv:2207.00923v2` (2022; *International Journal of Number Theory*, 2023, DOI `10.1142/S1793042123500665`).
 
 ## Formalization Notes
 
-This section records minor discrepancies and domain clarifications identified when formalizing the compiled LaTeX source `main.tex` (`arXiv:2207.00923v1`) of Wei Zhang, *On fractional sums of the divisor functions*.
+This section records minor discrepancies and domain clarifications identified when formalizing the compiled LaTeX source `main.tex` (`arXiv:2207.00923v2`) of Wei Zhang, *On fractional sums of the divisor functions*.
 
 ### 1. Missing Minus Sign in Lemma 2.2 (`main.tex:228`)
 
-- **Location**: `main.tex`, line 228 (`arXiv:2207.00923v1`, Section 2, Lemma 2.2).
+- **Location**: `main.tex`, line 228 (`arXiv:2207.00923v2`, Section 2, Lemma 2.2).
 - **Source statement**: With $\psi(x) = x - \lfloor x \rfloor - 1/2$ fixed by the floor identity in `main.tex:287-289`, Lemma 2.2 writes
   $$\psi^*(x) = \sum_{1 \le |h| \le H} (2\pi i h)^{-1} W\!\left(\frac{h}{H + 1}\right) e(h x)$$
   without the leading minus sign, and asserts $|\psi^*(x) - \psi(x)| \le \delta(x)$ (`main.tex:234-235`).
@@ -21,7 +23,7 @@ This section records minor discrepancies and domain clarifications identified wh
 
 ### 2. Domain Split and Complex Coefficient Norms in Lemma 2.1 (`main.tex:204-223`)
 
-- **Location**: `main.tex`, lines 204–223 (`arXiv:2207.00923v1`, Section 2, Lemma 2.1).
+- **Location**: `main.tex`, lines 204–223 (`arXiv:2207.00923v2`, Section 2, Lemma 2.1).
 - **Clarification on complex coefficients**: The source writes $a_{h,n} \le 1$ and $b_m \le 1$ for complex coefficients $a_{h,n}, b_m \in \mathbb{C}$; in `Papers/arxiv_2207_00923/Lemmas.lean`, these are formalized with the intended modulus bounds $\|a_{h,n}\| \le 1$ and $\|b_m\| \le 1$.
 - **Domain split on $X$ and $\varepsilon$**: The literal statement simultaneously quantifies over all $X > 0$ and arbitrary $\varepsilon > 0$ with an overall factor $X^\varepsilon$ on the right-hand side. When $\varepsilon > 1/2$, every term on the right-hand side multiplied by $X^\varepsilon$ vanishes as $X \to 0^+$, whereas the trilinear sum $S_0(1, 1, 1)$ can have modulus $1$. Matching the paper's Section 1 convention that $\varepsilon > 0$ is arbitrarily small (as well as the $X \ge 1$ regime used in applications), `Papers/arxiv_2207_00923/Lemmas.lean` provides the bound in two complementary forms: `lemma_LWY` for all $X > 0$ with $0 < \varepsilon \le 1/2$, and `lemma_LWY_of_one_le` for all $X \ge 1$ with arbitrary $\varepsilon > 0$. All downstream estimates hold unchanged.
 
@@ -30,7 +32,7 @@ This section records minor discrepancies and domain clarifications identified wh
 - **Title**: *On fractional sums of the divisor functions*
 - **Author(s)**: Wei Zhang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2207.00923 (`arXiv:2207.00923v1`); DOI: https://doi.org/10.1142/S1793042123500665; *International Journal of Number Theory* (2023)
+- **Source**: https://arxiv.org/abs/2207.00923 (`arXiv:2207.00923v2`); DOI: https://doi.org/10.1142/S1793042123500665; *International Journal of Number Theory* (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -64,9 +66,9 @@ All declarations in `Papers/arxiv_2207_00923/` are scoped inside `namespace Pape
 | `Papers/arxiv_2207_00923/WuZhai.lean` | Complex- and real-valued Wu–Zhai fractional sum asymptotic | 78–91 |
 | `Papers/arxiv_2207_00923/DyadicDecomposition.lean` | Vaaler sawtooth reduction (equation (2.4)), $k$-tuple dyadic box decomposition, Case I estimate, Case II/III bilinear splitting | 298–389 |
 | `Papers/arxiv_2207_00923/Lemmas.lean` | Lemma 2.1, Lemma 2.2 (formalization note counterexample + repair), Lemma 2.3 | 204–246 |
-| `Papers/arxiv_2207_00923/ProductSeparation.lean` | Balanced exponent $\theta(\kappa, \lambda)$ and Vaaler product separation for arbitrary upper cutoff | 177–194, 390–418 |
-| `Papers/arxiv_2207_00923/BilinearEstimate.lean` | Case II & III bilinear exponential-sum bound via Lemma 2.1 and uniform dyadic shell sawtooth bound | 390–424 |
-| `Papers/arxiv_2207_00923/MainTheorem.lean` | Theorem 1.1, Liu–Wu–Yang comparison, and Remark 1(a)–(c) | 160–195, 419–424 |
+| `Papers/arxiv_2207_00923/ProductSeparation.lean` | Balanced exponent $\theta(\kappa, \lambda)$ and Vaaler product separation for arbitrary upper cutoff | 177–194, 348–388 |
+| `Papers/arxiv_2207_00923/BilinearEstimate.lean` | Case II & III bilinear exponential-sum bound via Lemma 2.1 and uniform dyadic shell sawtooth bound | 348–396 |
+| `Papers/arxiv_2207_00923/MainTheorem.lean` | Theorem 1.1, Liu–Wu–Yang comparison, and Remark 1(a)–(c) | 160–195, 389–396 |
 
 Reusable paper-independent background was added/updated in `PaperLib/NumberTheory/ExponentialSum/`:
 - `BourgainExponentPair.lean` (Bourgain's Theorem 6 exponent-pair megatheorem, unconditional base range and sharpness counterexamples, and the all-order exponent-pair corollary)

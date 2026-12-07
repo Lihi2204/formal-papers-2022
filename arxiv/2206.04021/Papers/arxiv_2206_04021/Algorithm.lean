@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Arithmetic functions
-   and fixed points of powers of permutations", arXiv:2206.04021v2,
-   https://arxiv.org/abs/2206.04021v2, DOI: https://doi.org/10.1007/s00013-023-01855-0. Original
+   and fixed points of powers of permutations", arXiv:2206.04021v5,
+   https://arxiv.org/abs/2206.04021v5, DOI: https://doi.org/10.1007/s00013-023-01855-0. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2206_04021.Examples
 This module formalizes the main characterization theorems and the sum-of-divisors concrete
 verification from Section 3 (`main.tex`, lines 657–788) of
 Melvyn B. Nathanson, *Arithmetic functions and fixed points of powers of permutations*
-(`arXiv:2206.04021v2`), building on the peeling definitions in
+(`arXiv:2206.04021v5`), building on the peeling definitions in
 `Papers.arxiv_2206_04021.PeelingDefs`, the observations and structural invariants in
 `Papers.arxiv_2206_04021.AlgorithmInvariants`, and the Section 1–2 examples in
 `Papers.arxiv_2206_04021.Examples`:

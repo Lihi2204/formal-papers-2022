@@ -1,5 +1,7 @@
 # Delivery to Safety with Two Cooperating Robots (`arXiv:2210.04080`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Delivery to Safety with Two Cooperating Robots*
@@ -30,7 +32,7 @@ Lemma 1.1). Three compiled claims in Section 4 — **Lemma 4.1**, **Lemma 4.2 / 
 **Lemma 4.4** — are formally refuted by explicit valid online algorithms under all standing model
 hypotheses (`O(2)` disoriented frames, rigid-motion equivariance, and F2F local causality).
 **Theorem 4.2**, whose proof depends essentially on refuted Lemma 4.1, is omitted without
-conditional wrappers; see `## Refuted Key Results` and `## Formalization Notes` below.
+conditional wrappers; see `## Formalization Notes` below.
 
 ## Module Structure
 
@@ -90,35 +92,14 @@ All declarations live inside `namespace Papers.arxiv_2210_04080` and are exporte
 | Algorithm 5 `alg:online_noaxis_invisibleboundary` & Theorem 4.4 `hm:zigzag` (`main.tex:748-979`) | `Papers.arxiv_2210_04080.invisibleBoundaryAlg`, `theorem_zigzag_upper` | Exact match: `NoAxisInvisibleAlg (fun I ↦ 1 ≤ I.radius)` with `D`-independent trajectories (`zzTrajs`), `O(2)` equivariance, and F2F local causality. | Exact match: `invisibleBoundaryAlg.HasCompetitiveRatio ((7 + √17) / 2)`. | `NoAxisInvisibleAlg`, `zzA`, `zzCR`, `zzRoundStart`, `zzRobotDist`, `zzBombDist`, `zzTrajs`. | Joint witness `witness_invisible_joint` (`witnessInstance.radius = 2 ≥ 1`); exact `(3 + √17) / 4` expansion ratio verified algebraically. | `FAITHFUL` |
 | Algorithm 6 `alg:line2` & Theorem 4.5 `thm0-lb` (`main.tex:985-1065`) | `Papers.arxiv_2210_04080.ZigZagStrategy`, `theorem_zigzag_lower` | Exact match: any strictly increasing unbounded turning-point sequence `X : ZigZagStrategy` with `X.HasCompetitiveRatio c` on `1 ≤ D`, `pos₁ = S`, `v₁ = 1 < v₂`. | Exact match: `2 + √5 ≤ c`. | `ZigZagStrategy`, `ZigZagStrategy.deliveryTime`, `ZigZagStrategy.HasCompetitiveRatio`, `offlineOptTime`. | Joint witness `witness_zigzag_lower_joint` (`witnessZigZagStrategy` with `turn k = 2 ^ k`); proved via finite-speed adversary `v₂ = (1 + √5) / 2`. | `FAITHFUL` |
 
-## Refuted Key Results
+## Formalization Notes
 
 Under all standing model assumptions of `arXiv:2210.04080` (Euclidean plane `ℝ²`, arbitrary
 disoriented orthogonal frames `O₁, O₂ : O(2)`, rigid-motion equivariance, continuous speed-bounded
-trajectories, and face-to-face local causality), the following compiled results are formally refuted
-under standard Lean axioms:
-
-- **Lemma 4.1 (`lm:meet_at_source`, `main.tex:392-417`, `arXiv:2210.04080`)** — disproved by
-  `Papers.arxiv_2210_04080.refute_lemma_meet_at_source` (using
-  `Papers.arxiv_2210_04080.circleRendezvousAlg` and
-  `Papers.arxiv_2210_04080.circleRendezvousAlg_competitive`).
-- **Lemma 4.2 (`lm:vb_lower`, `main.tex:440-476`, `arXiv:2210.04080`)** — disproved by
-  `Papers.arxiv_2210_04080.refute_lemma_vb_lower` (using
-  `Papers.arxiv_2210_04080.spiralVisibleBoundaryAlg` and
-  `Papers.arxiv_2210_04080.spiralVisibleBoundaryAlg_competitive`, achieving competitive ratio
-  `2412 / 1000 = 2.412 < 1 + √2`).
-- **Theorem 4.1 (`main.tex:430-437`, `arXiv:2210.04080`)** — disproved by
-  `Papers.arxiv_2210_04080.refute_theorem_vb_optimal` (direct corollary of
-  `Papers.arxiv_2210_04080.refute_lemma_vb_lower`).
-- **Lemma 4.4 (`lm:need_lower_bound_D`, `main.tex:720-739`, `arXiv:2210.04080`)** — disproved by
-  `Papers.arxiv_2210_04080.refute_lemma_need_lower_bound_D` (using
-  `Papers.arxiv_2210_04080.discretizedSpiralInvisibleAlg` and
-  `Papers.arxiv_2210_04080.discretizedSpiralInvisibleAlg_competitive`, achieving constant
-  competitive ratio `32` across all `D > 0` without any lower bound on `D`).
-
-Downstream results not formalized (depend on refuted Lemma 4.1): **Theorem 4.2**
-(`main.tex:564-590`, `arXiv:2210.04080`, `NoAxis / DiscoverableBoundary` lower bound `3`).
-
-## Formalization Notes
+trajectories, and face-to-face local causality), four compiled claims in Section 4 are refuted
+under standard Lean axioms, and one strictly dependent downstream result (**Theorem 4.2**,
+`main.tex:564-590`, `arXiv:2210.04080`, `NoAxis / DiscoverableBoundary` lower bound `3`) is omitted
+without conditional wrappers.
 
 1. **Lemma 1.1 (`lm:start`, `main.tex:121-135`, `arXiv:2210.04080`) — Shift-decomposition
    hypothesis**: The proof at `main.tex:129-133` reduces an instance with `v₁ ≤ v₂` and
@@ -136,10 +117,12 @@ Downstream results not formalized (depend on refuted Lemma 4.1): **Theorem 4.2**
    robots never meet away from `S`. However, if the slower robot pauses briefly at radius `D / 2`
    while the faster robot sweeps a full circle of radius `D / 2` around `S`, the intermediate value
    theorem on the angle difference guarantees an off-source collision for every `(O₁, O₂) ∈ O(2)²`.
-   `circleRendezvousAlg` implements this protocol as a valid `NoAxisVisibleAlg` with competitive
-   ratio `(5 / 4) * (1 + √2)` (`circleRendezvousAlg_competitive`), and `refute_lemma_meet_at_source`
-   exhibits a concrete instance (`D = 1, d₁ = 0, v₁ = 1, d₂ = 155, v₂ = 100`) where the two robots
-   meet strictly away from `S` (and never at `S`) under all `O(2)` frame choices.
+   `Papers.arxiv_2210_04080.circleRendezvousAlg` implements this protocol as a valid
+   `NoAxisVisibleAlg` with competitive ratio `(5 / 4) * (1 + √2)`
+   (`Papers.arxiv_2210_04080.circleRendezvousAlg_competitive`), and
+   `Papers.arxiv_2210_04080.refute_lemma_meet_at_source` exhibits a concrete instance
+   (`D = 1, d₁ = 0, v₁ = 1, d₂ = 155, v₂ = 100`) where the two robots meet strictly away from `S`
+   (and never at `S`) under all `O(2)` frame choices, refuting the literal claim.
 
 3. **Lemma 4.2 (`lm:vb_lower`, `main.tex:440-476`) and Theorem 4.1 (`main.tex:430-437`,
    `arXiv:2210.04080`) — Beating `1 + √2` via logarithmic spiral search**: The lower-bound
@@ -147,19 +130,22 @@ Downstream results not formalized (depend on refuted Lemma 4.1): **Theorem 4.2**
    robot's speed to powers of `α = 51 / 50`, waiting at `S` until `t_base = (23 / 25) * D / u₁`
    before moving out along a ray at speed `u₁` to radius `D / 2`, and having a faster robot infer
    `u₁` from its arrival time and sweep a single `2π` logarithmic spiral matching cone `r(t) = u₁ * (t - t_base)`,
-   `spiralVisibleBoundaryAlg` guarantees an off-source interception in the bottleneck speed window
-   `b ∈ [2.15, 3.85]` while maintaining full `O(2)` equivariance and F2F causality. Theorem
-   `spiralVisibleBoundaryAlg_competitive` proves competitive ratio `≤ 2412 / 1000 = 2.412 < 1 + √2`,
-   refuting Lemma 4.2 (`refute_lemma_vb_lower`) and Theorem 4.1 (`refute_theorem_vb_optimal`).
+   `Papers.arxiv_2210_04080.spiralVisibleBoundaryAlg` guarantees an off-source interception in the
+   bottleneck speed window `b ∈ [2.15, 3.85]` while maintaining full `O(2)` equivariance and F2F
+   causality. `Papers.arxiv_2210_04080.spiralVisibleBoundaryAlg_competitive` proves competitive
+   ratio `≤ 2412 / 1000 = 2.412 < 1 + √2`, refuting Lemma 4.2
+   (`Papers.arxiv_2210_04080.refute_lemma_vb_lower`) and Theorem 4.1
+   (`Papers.arxiv_2210_04080.refute_theorem_vb_optimal` as a direct corollary).
 
-4. **Theorem 4.2 (`main.tex:564-590`, `arXiv:2210.04080`) — Dependence on Lemma 4.1**: Case 2 of
-   the proof of Theorem 4.2 (`main.tex:580-583`) cites Lemma 4.1 to assume that the robots cannot
-   meet away from `S` on the witness instance `(D = 1, d₁ = 0, v₁ = 1, d₂ = 1/2, v₂ = 9/2)` once
-   the slow robot leaves `S`. As formalized in `discoverable_case2_witness_beaten`, a `2π`
-   logarithmic spiral handover catches the slow robot away from `S` and delivers the bomb in time
-   strictly less than `3 * offlineOptTime I` for every `(O₁, O₂) ∈ O(2)²` without observing `D`
-   prior to delivery. Because the theorem's argument depends essentially on refuted Lemma 4.1,
-   Theorem 4.2 is omitted rather than proved conditionally.
+4. **Theorem 4.2 (`main.tex:564-590`, `arXiv:2210.04080`, `NoAxis / DiscoverableBoundary` lower
+   bound `3`) — Dependence on Lemma 4.1**: Case 2 of the proof of Theorem 4.2 (`main.tex:580-583`)
+   cites Lemma 4.1 to assume that the robots cannot meet away from `S` on the witness instance
+   `(D = 1, d₁ = 0, v₁ = 1, d₂ = 1/2, v₂ = 9/2)` once the slow robot leaves `S`. As formalized in
+   `discoverable_case2_witness_beaten`, a `2π` logarithmic spiral handover catches the slow robot
+   away from `S` and delivers the bomb in time strictly less than `3 * offlineOptTime I` for every
+   `(O₁, O₂) ∈ O(2)²` without observing `D` prior to delivery. Because the theorem's argument
+   depends essentially on refuted Lemma 4.1, Theorem 4.2 is omitted rather than proved
+   conditionally.
 
 5. **Lemma 4.4 (`lm:need_lower_bound_D`, `main.tex:720-739`, `arXiv:2210.04080`) — Constant
    competitive ratio without a lower bound on `D`**: The argument at `main.tex:724-738` considers a
@@ -171,10 +157,11 @@ Downstream results not formalized (depend on refuted Lemma 4.1): **Theorem 4.2**
    dyadic target speeds `v₂ / 16, v₂ / 32, ...` whose total duration is bounded by
    `T_∞ ≤ 4 * d₂ / v₂`, independent of `D`. Whenever `v₂ ≥ 16 * u₁`, the exact epoch `m` with
    `dsSpeed v₂ m = u₁` intercepts the slower robot before `4 * d₂ / v₂`, and otherwise solo
-   delivery already achieves ratio `≤ 32`. `discretizedSpiralInvisibleAlg` satisfies all
-   `NoAxisInvisibleAlg` axioms on `Dom I := I.pos₁ = I.source ∨ I.pos₂ = I.source` for all `D > 0`
-   with competitive ratio `≤ 32` (`discretizedSpiralInvisibleAlg_competitive`), refuting Lemma 4.4
-   (`refute_lemma_need_lower_bound_D`).
+   delivery already achieves ratio `≤ 32`. `Papers.arxiv_2210_04080.discretizedSpiralInvisibleAlg`
+   satisfies all `NoAxisInvisibleAlg` axioms on `Dom I := I.pos₁ = I.source ∨ I.pos₂ = I.source`
+   across all `D > 0` without any lower bound on `D`, achieving constant competitive ratio `≤ 32`
+   (`Papers.arxiv_2210_04080.discretizedSpiralInvisibleAlg_competitive`) and refuting Lemma 4.4
+   (`Papers.arxiv_2210_04080.refute_lemma_need_lower_bound_D`).
 
 6. **Theorem 4.5 (`thm0-lb`, `main.tex:1025-1065`, `arXiv:2210.04080`) — Finite-speed golden-ratio
    proof**: The lower-bound statement `c ≥ 2 + √5` for any `ZigZagStrategy` is valid and proved in

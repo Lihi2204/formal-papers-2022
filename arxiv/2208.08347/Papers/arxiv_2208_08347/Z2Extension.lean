@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yoshinori Kanamura and Hyuga Yoshizaki, "Some periodic integer continued fraction expansions of
-sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v1),
+sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v3),
 https://arxiv.org/abs/2208.08347. Original paper copyright (c) 2022 Yoshinori Kanamura and Hyuga
 Yoshizaki, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2208_08347.PCFVariety
 /-!
 # The `ℤ₂`-Extension over `ℚ` and `(0, 3)`-Type `ℤ[X_{n-1}]`-PCF Expansions of `X_n`
 
-Formalization of Section 5.1 of Kanamura and Yoshizaki (`arXiv:2208.08347v1`) on the cyclotomic
+Formalization of Section 5.1 of Kanamura and Yoshizaki (`arXiv:2208.08347v3`) on the cyclotomic
 `ℤ₂`-extension `𝔹_n = ℚ(2 cos(π / 2^{n+1})) = realCyclotomicFieldTwoPow (n + 2)` of `ℚ`:
 
 1. **Coherent tower embeddings and `X_n`**: `z2Gen n = twoPowS (n + 2) 1`, the coherent embedding
@@ -46,7 +46,7 @@ degree `2 ^ n` over `ℚ` (`n = 0` is `𝔹_0 = ℚ`, `n = 1` is `𝔹_1 = ℚ(�
 
 ## Source correspondence
 
-In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v1`):
+In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v3`):
 - Section 5.1 (Theorem citing Yoshizaki Theorem 3.4): `yoshizakiElem`, `yoshizaki_theorem_3_4`.
 - Section 5.1 (`τ_n`, `N_{n/n-1}`, `η_n`, `N_{n/n-1}(η_n) = -1`): `z2Tau`,
   `existsUnique_add_z2Gen_mul`, `relNorm`, `relNormInt`, `relNormUnit`, `horieUnit`, `horieUnitU`,
@@ -1001,7 +1001,7 @@ theorem realTwoPowEmbedding_yoshizakiElem (n : ℕ) :
   simp only [map_mul, map_add, map_one, map_ofNat] at hemb
   exact (eq_div_iff hpos.ne').mpr hemb
 
-/-- **Yoshizaki's Theorem 3.4** (`arXiv:2208.08347v1`, Section 5.1):
+/-- **Yoshizaki's Theorem 3.4** (`arXiv:2208.08347v3`, Section 5.1):
 for every `n : ℕ`, `X_{n+1} = [1, \overline{2 / (1 + X_n), 2}]`. -/
 theorem yoshizaki_theorem_3_4 (n : ℕ) :
     PCFConvergesTo [1]
@@ -1290,7 +1290,7 @@ private lemma continuantMatrix_col0_ne_zero {R : Type*} [CommRing R] [IsDomain R
   rw [Matrix.det_fin_two, h.1, h.2] at hdet
   simp at hdet
 
-/-- **Theorem `\label{pcfofXn}` (exact sign formula)** (`arXiv:2208.08347v1`, Section 5.1):
+/-- **Theorem `\label{pcfofXn}` (exact sign formula)** (`arXiv:2208.08347v3`, Section 5.1):
 for every `n : ℕ` (corresponding to `n_paper = n + 1 ≥ 1`) and `σ ∈ Gal(𝔹_{n+1}/ℚ)`, the
 purely periodic `(0, 3)`-type `ℤ[X_n]`-PCF `[\overline{σ(a₁), σ(a₂), σ(a₃)}]` converges to
 `+σ(X_{n+1})` if `|σ(η_{n+1})| > 1` and to `-σ(X_{n+1})` otherwise. -/
@@ -1416,7 +1416,7 @@ theorem pcfofXn_id (n : ℕ) :
   rw [ite_eq_left_iff.mpr (fun h0 ↦ absurd hgt h0)] at h
   simpa [z2BaseEmb_one_apply, z2Emb_apply] using h
 
-/-- **Shifted `(1, 3)`-type expansion `\label{13pcfofXn}`** (`arXiv:2208.08347v1`, Section 5.2):
+/-- **Shifted `(1, 3)`-type expansion `\label{13pcfofXn}`** (`arXiv:2208.08347v3`, Section 5.2):
 `[σ(a₁), \overline{σ(a₂), σ(a₃), σ(a₁)}]` converges to the exact same limit as `\label{pcfofXn}`. -/
 theorem pcfofXn_one_three (n : ℕ) (σ : Gal(realCyclotomicFieldTwoPow (n + 3)/ℚ)) :
     PCFConvergesTo [z2BaseEmb n σ (z2PCF_a1 n)]

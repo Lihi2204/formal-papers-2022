@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicklas Sindlev Andersen, Marco Chiarandini,
    and Kristian Debrabant, "A Comparison of Different Approaches to Dynamic Origin-Destination
-   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v1), https://arxiv.org/abs/2202.00099.
+   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v2), https://arxiv.org/abs/2202.00099.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -66,7 +66,7 @@ model-selection framework used to approximate the Dynamic Traffic Assignment (DT
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2202.00099v1`):
+From `main.tex` (`arXiv:2202.00099v2`):
 
 - Section 4.2.2 (Machine Learning Algorithms) and Appendix B:
   FNN architecture, ReLU hidden layers, linear output layer, and $L_2$-regularized MSE objective.

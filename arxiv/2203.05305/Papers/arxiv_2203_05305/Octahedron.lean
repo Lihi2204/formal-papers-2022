@@ -44,9 +44,9 @@ from Victor Alexandrov's paper (*J. Geom. Graph.* 26(1), 29–38, 2022, `arXiv:2
 
 ## Source correspondence
 
-* `alex_hs80.tex` (, lines 66–96): octahedron geometry, convex body remarks, and
+* `alex_hs80.tex` (Section 2, lines 66–96): octahedron geometry, convex body remarks, and
   natural developments.
-* `alex_hs80.tex` (, , lines 164–195): special vertex enumeration and
+* `alex_hs80.tex` (Section 3, Fig. 1, lines 164–195): special vertex enumeration and
   affine equivalence invariance.
 
 ## Formalization Notes
@@ -600,7 +600,7 @@ theorem IsNaturalDevelopmentOf.edgeLength_eq {R : NaturalDevelopment} {x : Fin 6
 /-- Reflexivity of `SameNaturalDevelopment`. -/
 theorem SameNaturalDevelopment.refl (R : NaturalDevelopment) : SameNaturalDevelopment R R := by
   rw [sameNaturalDevelopment_iff]
-  exact fun _ _ _ _ ↦ Congruent.refl _
+  exact fun i j k hf ↦ Congruent.refl (R.faceTriangle i j k hf)
 
 /-- Symmetry of `SameNaturalDevelopment`. -/
 theorem SameNaturalDevelopment.symm {R R' : NaturalDevelopment}

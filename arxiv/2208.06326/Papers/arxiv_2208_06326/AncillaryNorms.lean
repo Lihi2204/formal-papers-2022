@@ -23,7 +23,7 @@ import TauCeti.RepresentationTheory.Compact.Haar
 # Sparse Operator Norms, Covering Nets, Spherical Symmetry, and SVD Perturbation
 
 This module establishes the deterministic and probabilistic ancillary results in Sections 5–6 of
-Gao and Wang (`arXiv:2208.06326v1`): `k`-sparse bilinear and Euclidean operator-norm inequalities,
+Gao and Wang (`arXiv:2208.06326v2`): `k`-sparse bilinear and Euclidean operator-norm inequalities,
 volumetric `ε`-nets of the `k`-sparse unit ball `B_0(k)`, `ℓ_∞` coordinate tail bounds on the
 uniform sphere and for orthogonally invariant random vectors, CUSUM signal-profile maximization and
 linear slope bounds, and soft-thresholded rank-1 SVD perturbation and support localization.
@@ -74,7 +74,7 @@ linear slope bounds, and soft-thresholded rank-1 SVD perturbation and support lo
 
 ## Formalization Notes
 
-* In `cpreg.tex:1193` (`\label{Lem:kOpNorm}`, part 1, `arXiv:2208.06326v1`), the right-hand side is
+* In `cpreg.tex:1193` (`\label{Lem:kOpNorm}`, part 1, `arXiv:2208.06326v2`), the right-hand side is
   written without absolute values as `sup_{v ∈ B_0(2k)} v^\top A v`. For `A = -I_3` with `p = 3`,
   `k = 1`, the left-hand side equals `1` (`u = e_1`, `v = -e_1`) whereas
   `sup_{v ∈ B_0(2)} v^\top A v = 0` (`exists_symmetric_kOpNorm_part1_counterexample`). Placing

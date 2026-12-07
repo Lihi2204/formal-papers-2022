@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2211.07192v1`
+# Formalization of `arXiv:2211.07192v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Title**: *On a charged spinless point particle minimally coupled to a constant magnetic field in a noncommutative plane*
 - **Authors**: S. Hasibul Hassan Chowdhury, Talal Ahmed Chowdhury
-- **Publication**: *Annals of Physics* **453** (2023) 169308 (`arXiv:2211.07192v1`)
+- **Publication**: *Annals of Physics* **453** (2023) 169308 (`arXiv:2211.07192v3`)
 - **Source formalized**: `main.tex` (compiled body from `\begin{document}` at line 107 through `\end{document}` at line 999)
 
 ## Source & Attribution
@@ -10,14 +12,14 @@
 - **Title**: *On a charged spinless point particle minimally coupled to a constant magnetic field in a noncommutative plane*
 - **Author(s)**: S. Hasibul Hassan Chowdhury, Talal Ahmed Chowdhury
 - **Copyright**: Copyright © 2022 S. Hasibul Hassan Chowdhury, Talal Ahmed Chowdhury (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.07192 (`arXiv:2211.07192v1`); DOI: https://doi.org/10.1016/j.aop.2023.169308; Annals of Physics 453 (2023) 169308
+- **Source**: https://arxiv.org/abs/2211.07192 (`arXiv:2211.07192v3`); DOI: https://doi.org/10.1016/j.aop.2023.169308; Annals of Physics 453 (2023) 169308
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Coverage
 
-This formalization covers **Sections 1–4** and **Section 6 (Appendix)** of `arXiv:2211.07192v1` using genuine analytic, operator-theoretic, and algebraic spaces inside `namespace Papers.arxiv_2211_07192`:
+This formalization covers **Sections 1–4** and **Section 6 (Appendix)** of `arXiv:2211.07192v3` using genuine analytic, operator-theoretic, and algebraic spaces inside `namespace Papers.arxiv_2211_07192`:
 
 - Configuration and Hilbert spaces are modeled on `Plane2D := EuclideanSpace ℝ (Fin 2)`, planar Schwartz space `𝓢(Plane2D, ℂ)`, and `Lp ℂ 2 (volume : Measure Plane2D)`, with unbounded minimal-coupling and naive Landau Hamiltonians realized as densely defined partial linear maps (`→ₗ.[ℂ]`) and verified essentially self-adjoint on the Schwartz core.
 - Smooth planar observables are modeled on `SmoothPlane := SmoothMap (⊤ : Opens Plane2D) ℂ` with commuting coordinate derivations `smoothPartialX`, `smoothPartialY` and formal deformation rings `FormalStarSeries (ncPlaneStarCoeffs r)` and `PowerSeries (FormalStarSeries (ncPlaneStarCoeffs r))`, including all-orders formal power series for $\bar{B}$, $\mathbf{A}^{\mathrm{nc}}_x$, $\mathbf{A}^{\mathrm{nc}}_y$, $\mathfrak{B}$, and $F^{\mathrm{nc}}_{xy}$ in `FormalGaugeSeries.lean`.
@@ -63,24 +65,24 @@ lake env .lake/build/bin/module-system 'Papers.arxiv_2211_07192'
 
 ## Formalization Notes
 
-All line numbers below refer to the compiled source `main.tex` (`arXiv:2211.07192v1`, `\begin{document}` at line 107 through `\end{document}` at line 999). Four minor statement discrepancies were verified with explicit Lean counterexamples and repaired statements (with all downstream results proved):
+All line numbers below refer to the compiled source `main.tex` (`arXiv:2211.07192v3`, `\begin{document}` at line 107 through `\end{document}` at line 999). Four minor statement discrepancies were verified with explicit Lean counterexamples and repaired statements (with all downstream results proved):
 
-1. **Omitted coupling factor `e` in `(1.4)` (`main.tex:145`, `arXiv:2211.07192v1`)**:
+1. **Omitted coupling factor `e` in `(1.4)` (`main.tex:145`, `arXiv:2211.07192v3`)**:
    Equation `(1.4)` prints $[\hat{\Pi}^r_x, \hat{\Pi}^r_y] = i \hbar B \hat{\mathbb{I}}$, omitting the coupling factor `e` that appears in `(2.8)` (`main.tex:244`), `(3.5)` (`main.tex:328`), and `(1.7)` (`main.tex:157`).
    - Counterexample: `Papers.arxiv_2211_07192.kinMom_comm_counterexample` (`SchwartzOperators.lean`) constructs $(r, e, \hbar, \vartheta, B) = (1/2, 2, 1, 1, 1)$ satisfying $0 < \hbar$ and $0 \le \Delta$ on $\psi_0 = \mathrm{hermitePiSchwartz}\ 2\ 0 \in \mathcal{S}(\mathbb{R}^2, \mathbb{C})$, proving $[\hat{\Pi}^r_x, \hat{\Pi}^r_y] \neq i \hbar B \hat{\mathbb{I}}$.
    - Sharp repair: `Papers.arxiv_2211_07192.kinMomXOp_comm_kinMomYOp` proves $[\hat{\Pi}^r_x, \hat{\Pi}^r_y] = i e \hbar B \hat{\mathbb{I}}$ whenever $0 < \hbar$ and $0 \le \mathrm{ncDisc}\ r\ e\ \hbar\ \vartheta\ B$.
 
-2. **Boundary exclusions in `(1.5)` (`main.tex:149`, `arXiv:2211.07192v1`)**:
+2. **Boundary exclusions in `(1.5)` (`main.tex:149`, `arXiv:2211.07192v3`)**:
    Equation `(1.5)` states unconditionally that $[\hat{X}^r, \hat{\Pi}^r_x] \neq i \hbar \hat{\mathbb{I}}$ and $[\hat{Y}^r, \hat{\Pi}^r_y] \neq i \hbar \hat{\mathbb{I}}$. By `(2.8)` (`main.tex:245–246`), the first inequality fails at the Landau gauge $r = 1$, the second fails at $r = 0$, and both fail whenever $e = 0$, $\vartheta = 0$, or $B = 0$.
    - Counterexamples: `Papers.arxiv_2211_07192.ncPosXOp_comm_kinMomXOp_one` and `Papers.arxiv_2211_07192.ncPosYOp_comm_kinMomYOp_zero` (`SchwartzOperators.lean`) prove exact equality at $r = 1$ and $r = 0$ respectively.
    - Sharp repairs: `Papers.arxiv_2211_07192.ncPosXOp_comm_kinMomXOp_ne` (assuming $0 < \hbar$, $0 \le \Delta$, $e \neq 0$, $\vartheta \neq 0$, $B \neq 0$, $r \neq 1$) and `Papers.arxiv_2211_07192.ncPosYOp_comm_kinMomYOp_ne` (with $r \neq 0$) prove the strict inequalities, alongside exact `(2.8)` formulas `ncPosXOp_comm_kinMomXOp` and `ncPosYOp_comm_kinMomYOp`.
 
-3. **Literal smooth-function / polynomial realization in `(3.2)` (`main.tex:307–310`, `arXiv:2211.07192v1`)**:
+3. **Literal smooth-function / polynomial realization in `(3.2)` (`main.tex:307–310`, `arXiv:2211.07192v3`)**:
    The prose introduces $p_x, p_y$ as smooth functions in $C^\infty(\mathbb{R}^2)$ satisfying $p_x * \psi = -i \hbar \partial_x \psi$ and $p_y * \psi = -i \hbar \partial_y \psi$. Literally interpreted via pointwise multiplication on `SmoothPlane` or via the polynomial Bopp-star action `starActionPoly r ϑ`, no such smooth function or polynomial exists when $\hbar \neq 0$ (in `(3.4)` and `(3.13)`, the paper replaces $p_i *^r$ symbolically by $\hat{p}_i$ while applying $*^r$ to the polynomial gauge potentials $\mathbf{A}^{\mathrm{nc}}_i$).
    - Counterexamples: `Papers.arxiv_2211_07192.no_smoothPlane_starZero_momXOp`, `no_smoothPlane_starZero_momYOp`, `no_poly_starAction_momXOp`, and `no_poly_starAction_momYOp` (`BoppRepresentation.lean`).
    - Repaired formulation: `Papers.arxiv_2211_07192.kinMomXOp_eq_starActionPoly`, `kinMomYOp_eq_starActionPoly`, `kinMomXOp_eq_lambdaBar_starActionPoly`, `kinMomYOp_eq_lambdaBar_starActionPoly`, and `landauSchwartzOp_eq_starActionPoly` combine $\hat{p}_i$ with `starActionPoly r ϑ (ncGaugePoly*)`.
 
-4. **Mismatched-parameter star inverse cancellation between `(3.38)` and `(3.39)` (`main.tex:518–534`, `arXiv:2211.07192v1`)**:
+4. **Mismatched-parameter star inverse cancellation between `(3.38)` and `(3.39)` (`main.tex:518–534`, `arXiv:2211.07192v3`)**:
    Assuming a $*^r$-unit $U$ with $U^{-1} *^r U = \mathbb{I}$, line 530 cancels $U^{-1} *^{r'} U = \mathbb{I}$ to pass from `(3.38)` to `(3.39)`. Because $U^{-1}$ is the inverse for $*^r$ rather than $*^{r'}$, the identity $U^{-1} *^{r'} U = \mathbb{I}$ fails in general when $r \neq r'$.
    - Counterexample: `Papers.arxiv_2211_07192.starExp_inv_mul_rPrime_coeff_three` and `Papers.arxiv_2211_07192.starExp_inv_mul_rPrime_ne_one` (`SeibergWitten.lean`) construct $U = \exp_\star(\vartheta \cdot xy)$ with $*^r$-inverse $U^{-1} = \exp_\star(-\vartheta \cdot xy)$ and prove that $U^{-1} *^{r'} U$ has nonzero $\vartheta^3$-coefficient $-2 i (r - r') x y$ whenever $r \neq r'$.
    - Repaired proof path: covariance `(3.30)–(3.35)` of the Schrödinger equation and Landau spectrum follows directly from the Bayen–Flato isomorphism $T(F *^r G) = T(F) *^{r'} T(G)$ (`ncPlaneStarCEquiv`, `polyStarTransitionAlgEquiv`, `bayenFlatoSchwartzEquiv_starActionPoly`, `bayenFlatoSchwartzEquiv_landau_covariant`) and the explicit unitary $L^2$ intertwiner (`landauHamiltonian_unitaryConj_eq`, `landauCore_closure_unitaryConj_eq`, `landauCore_closure_unitaryIntertwiner_eigen`), without invoking $U^{-1} *^{r'} U = \mathbb{I}$.

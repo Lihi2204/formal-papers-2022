@@ -42,9 +42,10 @@ Appendix A.2 of Derek Egolf and Stavros Tripakis, *Decoupled Fitness Criteria fo
   `Papers.arxiv_2212_12455.avgRate`, `Papers.arxiv_2212_12455.maxRate`, and
   `Papers.arxiv_2212_12455.lexAvgMaxAgg`: rate-of-`$` fitness function and example aggregate
   functions (Definitions `def:income-rate`, `def:avg-rate`, `def:max-rate`, Lexicographic).
-- `Papers.arxiv_2212_12455.ScalarArithExpr`, `Papers.arxiv_2212_12455.IsFaithfulRepr`, and
-  `Papers.arxiv_2212_12455.IsConditionalRepr`: scalar arithmetic functions and conditional
-  representations of aggregate functions (Section 2, Definition `defcondcomposep`).
+- `Papers.arxiv_2212_12455.ScalarArithExpr`, `Papers.arxiv_2212_12455.IsScalarArithFunc`,
+  `Papers.arxiv_2212_12455.IsFaithfulRepr`, and `Papers.arxiv_2212_12455.IsConditionalRepr`:
+  scalar arithmetic functions and conditional representations of aggregate functions (Section 2,
+  Definition `defcondcomposep`).
 - `Papers.arxiv_2212_12455.IsFitnessOptimal`: fitness-optimality with respect to a specification
   (Definition `def:optimality`, Appendix A.2).
 
@@ -573,21 +574,50 @@ theorem rateRatioAgg_apply (x : Fin 2 → ℕ) (j : Fin 1) :
     rateRatioAgg x j = (x 0 : ℚ) / (x 1 : ℚ) := by
   simp [rateRatioAgg, rateRatioExpr, ScalarArithExpr.eval]
 
-/-- Faithful representation of an aggregate function `@` by `h : (Fin d → ℕ) → (Fin d' → ℚ)`
-(Section 3.2): `@(X) = h(sum(X, 1), ..., sum(X, d))` for every multiset `X`. -/
+/-- A function `h : (Fin d → ℕ) → (Fin d' → ℚ)` is a scalar arithmetic function if each
+component `j : Fin d'` can be written in terms of rational constants, natural arguments
+`x_1, ..., x_d`, and basic scalar arithmetic operations `+, -, ×, /` (Section 2). -/
+def IsScalarArithFunc {d d' : ℕ} (h : (Fin d → ℕ) → (Fin d' → ℚ)) : Prop :=
+  ∀ j : Fin d', ∃ e : ScalarArithExpr d, ∀ x : Fin d → ℕ, h x j = e.eval x
+
+/-- Characterization of `IsScalarArithFunc`. -/
+theorem isScalarArithFunc_iff {d d' : ℕ} (h : (Fin d → ℕ) → (Fin d' → ℚ)) :
+    IsScalarArithFunc h ↔
+      ∀ j : Fin d', ∃ e : ScalarArithExpr d, ∀ x : Fin d → ℕ, h x j = e.eval x :=
+  Iff.rfl
+
+/-- The 1-dimensional ratio function `rateRatioAgg` is a scalar arithmetic function, witnessed by
+`rateRatioExpr`. -/
+theorem isScalarArithFunc_rateRatioAgg : IsScalarArithFunc rateRatioAgg :=
+  fun _ => ⟨rateRatioExpr, fun _ => rfl⟩
+
+/-- Faithful representation of an aggregate function `@` by a scalar arithmetic function
+`h : (Fin d → ℕ) → (Fin d' → ℚ)` (Section 3.2): `IsScalarArithFunc h` and
+`@(X) = h(sum(X, 1), ..., sum(X, d))` for every multiset `X`. -/
 def IsFaithfulRepr {d d' : ℕ}
     (agg : Multiset (Fin d → ℕ) → (Fin d' → ℚ))
     (h : (Fin d → ℕ) → (Fin d' → ℚ)) : Prop :=
-  ∀ X : Multiset (Fin d → ℕ), agg X = h (fun i => multisetCoordSum X i)
+  IsScalarArithFunc h ∧
+    ∀ X : Multiset (Fin d → ℕ), agg X = h (fun i => multisetCoordSum X i)
 
-/-- Conditional representation of an aggregate function `@` by `h` subject to predicate `Ψ`
-(Definition `defcondcomposep`): for every `X`, `Ψ X` implies
-`@(X) = h(sum(X, 1), ..., sum(X, d))`. -/
+/-- Characterization of `IsFaithfulRepr`. -/
+theorem isFaithfulRepr_iff {d d' : ℕ}
+    (agg : Multiset (Fin d → ℕ) → (Fin d' → ℚ))
+    (h : (Fin d → ℕ) → (Fin d' → ℚ)) :
+    IsFaithfulRepr agg h ↔
+      IsScalarArithFunc h ∧
+        ∀ X : Multiset (Fin d → ℕ), agg X = h (fun i => multisetCoordSum X i) :=
+  Iff.rfl
+
+/-- Conditional representation of an aggregate function `@` by a scalar arithmetic function `h`
+subject to predicate `Ψ` (Definition `defcondcomposep`): `IsScalarArithFunc h` and for every `X`,
+`Ψ X` implies `@(X) = h(sum(X, 1), ..., sum(X, d))`. -/
 def IsConditionalRepr {d d' : ℕ}
     (Ψ : Multiset (Fin d → ℕ) → Prop)
     (agg : Multiset (Fin d → ℕ) → (Fin d' → ℚ))
     (h : (Fin d → ℕ) → (Fin d' → ℚ)) : Prop :=
-  ∀ X : Multiset (Fin d → ℕ), Ψ X → agg X = h (fun i => multisetCoordSum X i)
+  IsScalarArithFunc h ∧
+    ∀ X : Multiset (Fin d → ℕ), Ψ X → agg X = h (fun i => multisetCoordSum X i)
 
 /-- Characterization of `IsConditionalRepr`. -/
 theorem isConditionalRepr_iff {d d' : ℕ}
@@ -595,7 +625,8 @@ theorem isConditionalRepr_iff {d d' : ℕ}
     (agg : Multiset (Fin d → ℕ) → (Fin d' → ℚ))
     (h : (Fin d → ℕ) → (Fin d' → ℚ)) :
     IsConditionalRepr Ψ agg h ↔
-      ∀ X : Multiset (Fin d → ℕ), Ψ X → agg X = h (fun i => multisetCoordSum X i) :=
+      IsScalarArithFunc h ∧
+        ∀ X : Multiset (Fin d → ℕ), Ψ X → agg X = h (fun i => multisetCoordSum X i) :=
   Iff.rfl
 
 /-- Equal-denominator predicate `Ψ_rate(X)`: all pairs `(p, q), (p', q') ∈ X` have `q = q'`
@@ -638,6 +669,7 @@ theorem avgRate_eq_coordSum_div {X : Multiset (Fin 2 → ℕ)} (h : psiRate X) :
 `@_avg` is conditionally represented by `h(x_1, x_2) = x_1 / x_2`, subject to `Ψ_rate`. -/
 theorem isConditionalRepr_avgRate :
     IsConditionalRepr psiRate avgRateAgg rateRatioAgg := by
+  refine ⟨isScalarArithFunc_rateRatioAgg, ?_⟩
   intro X hX
   funext j
   simpa [avgRateAgg, rateRatioAgg_apply] using avgRate_eq_coordSum_div hX

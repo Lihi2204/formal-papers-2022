@@ -14,6 +14,7 @@ public import Papers.arxiv_2204_03622.GraphDimension
 public import Papers.arxiv_2204_03622.LacunarySeries
 
 import Mathlib.Analysis.Normed.Group.FunctionSeries
+import Papers.arxiv_2204_03622.PeanoCurve
 
 /-!
 # Oscillation Lower Bounds, Exact Box Dimensions, and Multiscale Complex Graph Splits
@@ -21,7 +22,7 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 This module establishes the oscillation lower-bound criteria for lower box-counting dimensions of
 real function graphs, deduces exact two-sided box dimensions `2 - σ` for Hölder functions with
 uniform lower oscillation, evaluates the exact box dimensions `3 / 2` of the base-`65536` lacunary
-`1/2`-Hölder series from `LacunarySeries.lean`, and formalizes three concrete counterexamples
+`1/2`-Hölder series from `LacunarySeries.lean`, and formalizes concrete counterexamples
 clarifying subtle hypotheses in Section 3 of Verma, Priyadarshi, and Verma (`arXiv:2204.03622v1`).
 
 ## Main declarations
@@ -45,15 +46,19 @@ clarifying subtle hypotheses in Section 3 of Verma, Priyadarshi, and Verma (`arX
   `Real.exists_strict_oscillation_sparseLacunary`, `Real.lowerBoxDim_graphOn_sparseLacunary`:
   sparse-active `1/2`-Hölder lacunary function witnessing `lowerBoxDim = 1` under strict
   `|t₁ - t₂| ^ (1 / 2)` lower oscillation.
-- `Complex.exists_not_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one`: counterexample on
-  `[2, 3]` when Lipschitz continuity of the imaginary part holds only on `[0, 1]`.
+- `Complex.exists_not_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one`,
+  `Complex.exists_not_all_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one`: counterexamples
+  on `[2, 3]` when Lipschitz continuity of the imaginary part holds only on `[0, 1]` (first for
+  `upperBoxDim`, and second for all four dimensions `dimH`, `lowerBoxDim`, `upperBoxDim`, and
+  `packingDim` via `Real.peanoFst`).
 
 ## Source correspondence
 
 Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 296–316 and 453–519):
 - Section 3, Lemma 3.4 (lines 296–316):
-  `Complex.exists_not_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one`.
-- Section 3, Theorem 3.12 (, lines 453–519):
+  `Complex.exists_not_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one`,
+  `Complex.exists_not_all_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one`.
+- Section 3, Theorem 3.11 (lines 453–519):
   `Metric.two_sub_le_lowerBoxDim_graphOn_Icc_of_subinterval_oscillation`,
   `Metric.two_sub_le_lowerBoxDim_graphOn_Icc_of_lower_oscillation`,
   `Metric.hasBoxDim_graphOn_Icc_of_holder_and_lower_oscillation`,
@@ -65,18 +70,21 @@ Formalizes `arXiv:2204.03622v1` (`main.tex`, lines 296–316 and 453–519):
 
 - In Lemma 3.4 (`arXiv:2204.03622v1`, `main.tex` line 297), `h` is assumed Lipschitz on `[0, 1]`
   rather than `[a, b]`; `Complex.exists_not_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one`
-  shows on `[2, 3]` that this permits `upperBoxDim = 3 / 2 ≠ 1` on the combined graphs.
-- In Theorem 3.12 (, `main.tex` line 463), the oscillation hypothesis writes
+  shows on `[2, 3]` that this permits `upperBoxDim = 3 / 2 ≠ 1` on the combined graphs, and
+  `Complex.exists_not_all_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one` strengthens this
+  via `Real.peanoFst` so that all four dimensions (`dimH`, `lowerBoxDim`, `upperBoxDim`,
+  `packingDim`) of the combined graphs equal `3 / 2 ≠ 1`.
+- In Theorem 3.11 (`main.tex` line 463), the oscillation hypothesis writes
   `l_{f_i} |t₁ - t₂| ^ σ` instead of `l_{f_i} δ ^ σ` (used on lines 501–516);
   `Real.exists_strict_oscillation_sparseLacunary` and `Real.lowerBoxDim_graphOn_sparseLacunary`
   show that `|t₁ - t₂| ^ (1 / 2)` allows `lowerBoxDim = 1`.
-- In Theorem 3.12 (, `main.tex` line 464), writing `dim_B(G(f^α)) ≥ 2 - σ`
+- In Theorem 3.11 (`main.tex` line 464), writing `dim_B(G(f^α)) ≥ 2 - σ`
   implicitly asserts existence of the two-sided box dimension of the complex graph;
   `Complex.not_hasBoxDim_graphOn_altLacunaryComplex` shows that two `1/2`-Hölder components with
   uniform `δ ^ (1 / 2)` lower oscillation can yield `lowerBoxDim = 3 / 2 < 27 / 16 ≤ upperBoxDim`.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Function Set
 open scoped ENNReal NNReal Topology
@@ -460,7 +468,7 @@ namespace Complex
 
 open _root_.Complex
 /-- Complex-valued `1/2`-Hölder lacunary function `altLacunaryOne + i altLacunaryTwo`. -/
-noncomputable def altLacunaryComplex (t : ℝ) : ℂ :=
+@[expose] noncomputable def altLacunaryComplex (t : ℝ) : ℂ :=
   (Real.altLacunaryOne t : ℂ) + (Real.altLacunaryTwo t : ℂ) * Complex.I
 /-- Definitional unfolding of `Complex.altLacunaryComplex`. -/
 theorem altLacunaryComplex_def (t : ℝ) :
@@ -626,7 +634,7 @@ namespace Real
 open _root_.Real
 
 /-- Sparse indicator sequence supported at positive block boundaries `k = altBound m` (`m ≥ 1`). -/
-def sparseCoeff (k : ℕ) : ℝ := if ∃ m : ℕ, 1 ≤ m ∧ k = altBound m then 1 else 0
+@[expose] def sparseCoeff (k : ℕ) : ℝ := if ∃ m : ℕ, 1 ≤ m ∧ k = altBound m then 1 else 0
 /-- Definitional unfolding of `Real.sparseCoeff`. -/
 theorem sparseCoeff_def (k : ℕ) :
     sparseCoeff k = if ∃ m : ℕ, 1 ≤ m ∧ k = altBound m then 1 else 0 := rfl
@@ -644,7 +652,7 @@ theorem sparseCoeff_altBound {m : ℕ} (hm : 1 ≤ m) : sparseCoeff (altBound m)
   · rfl
   · exact (h ⟨m, hm, rfl⟩).elim
 /-- Sparse-active base-`65536` `1/2`-Hölder series `lacunaryGen sparseCoeff (2 * · + 2)`. -/
-noncomputable def sparseLacunary : ℝ → ℝ := lacunaryGen sparseCoeff (fun k ↦ 2 * k + 2)
+@[expose] noncomputable def sparseLacunary : ℝ → ℝ := lacunaryGen sparseCoeff (fun k ↦ 2 * k + 2)
 /-- Definitional unfolding of `Real.sparseLacunary`. -/
 theorem sparseLacunary_def : sparseLacunary = lacunaryGen sparseCoeff (fun k ↦ 2 * k + 2) := rfl
 /-- `Real.sparseLacunary` is continuous on `ℝ`. -/
@@ -958,6 +966,125 @@ theorem exists_not_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one :
   exact ⟨g, h, continuousOn_const, hh_cont, hh_lip01, hg_dim, hcomplex_dim, hsum_dim, hprod_dim,
     by rw [hcomplex_dim, hg_dim]; exact hne, by rw [hsum_dim, hg_dim]; exact hne,
     by rw [hprod_dim, hg_dim]; exact hne⟩
+
+/-- Companion counterexample on `[2, 3]` (using `Real.peanoFst`) showing that Lipschitz continuity
+of `h` on `[0, 1]` alone fails to equalize any of the four fractal dimensions (`dimH`,
+`lowerBoxDim`, `upperBoxDim`, `packingDim`) of `g + i h`, `g + h`, and `(g, h)` with those of
+`g` on `[a, b]`: every dimension of the combined graphs equals `3 / 2`, whereas every dimension of
+`G(g)` equals `1`. -/
+theorem exists_not_all_dimensions_graphOn_eq_of_lipschitzOnWith_Icc_zero_one :
+    ∃ g h : ℝ → ℝ,
+      ContinuousOn g (Icc 2 3) ∧ ContinuousOn h (Icc 2 3) ∧ LipschitzOnWith 0 h (Icc 0 1) ∧
+      dimH (Set.graphOn g (Icc 2 3)) = 1 ∧
+      Metric.lowerBoxDim (Set.graphOn g (Icc 2 3)) = 1 ∧
+      Metric.upperBoxDim (Set.graphOn g (Icc 2 3)) = 1 ∧
+      Metric.packingDim (Set.graphOn g (Icc 2 3)) = 1 ∧
+      dimH (Set.graphOn (fun x ↦ (g x : ℂ) + (h x : ℂ) * Complex.I) (Icc 2 3)) =
+        ENNReal.ofReal (3 / 2) ∧
+      Metric.lowerBoxDim (Set.graphOn (fun x ↦ (g x : ℂ) + (h x : ℂ) * Complex.I) (Icc 2 3)) =
+        ENNReal.ofReal (3 / 2) ∧
+      Metric.upperBoxDim (Set.graphOn (fun x ↦ (g x : ℂ) + (h x : ℂ) * Complex.I) (Icc 2 3)) =
+        ENNReal.ofReal (3 / 2) ∧
+      Metric.packingDim (Set.graphOn (fun x ↦ (g x : ℂ) + (h x : ℂ) * Complex.I) (Icc 2 3)) =
+        ENNReal.ofReal (3 / 2) ∧
+      dimH (Set.graphOn (g + h) (Icc 2 3)) = ENNReal.ofReal (3 / 2) ∧
+      Metric.lowerBoxDim (Set.graphOn (g + h) (Icc 2 3)) = ENNReal.ofReal (3 / 2) ∧
+      Metric.upperBoxDim (Set.graphOn (g + h) (Icc 2 3)) = ENNReal.ofReal (3 / 2) ∧
+      Metric.packingDim (Set.graphOn (g + h) (Icc 2 3)) = ENNReal.ofReal (3 / 2) ∧
+      dimH (Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3)) = ENNReal.ofReal (3 / 2) ∧
+      Metric.lowerBoxDim (Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3)) = ENNReal.ofReal (3 / 2) ∧
+      Metric.upperBoxDim (Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3)) = ENNReal.ofReal (3 / 2) ∧
+      Metric.packingDim (Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3)) = ENNReal.ofReal (3 / 2) ∧
+      ENNReal.ofReal (3 / 2) ≠ (1 : ℝ≥0∞) := by
+  let g : ℝ → ℝ := fun _ ↦ 0
+  let h : ℝ → ℝ := fun x ↦ if x ≤ 2 then 0 else Real.peanoFst (x - 2)
+  have hh_eq_on : ∀ x ∈ Icc (2 : ℝ) 3, h x = Real.peanoFst (x - 2) := by
+    intro x hx; dsimp [h]; split_ifs with hle
+    · rw [le_antisymm hle hx.1, sub_self, Real.peanoFst_zero]
+    · rfl
+  have hh_cont : ContinuousOn h (Icc 2 3) :=
+    ((Real.continuous_peanoFst.comp
+      (continuous_id.sub continuous_const)).continuousOn).congr hh_eq_on
+  have hh_lip01 : LipschitzOnWith 0 h (Icc 0 1) :=
+    LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ by
+      dsimp only [h]
+      rw [ite_eq_left_iff.mpr fun h1 ↦ (h1 (by linarith [hx.2])).elim,
+        ite_eq_left_iff.mpr fun h1 ↦ (h1 (by linarith [hy.2])).elim]; simp
+  have hbi_g : BiLipschitzWith 1 1 (fun x : ℝ ↦ (x, (0 : ℝ))) :=
+    biLipschitzWith_iff_dist.mpr fun x y ↦ by simp [Prod.dist_eq]
+  have himg_g : (fun x : ℝ ↦ (x, (0 : ℝ))) '' Icc (2 : ℝ) 3 = Set.graphOn g (Icc 2 3) := by
+    ext ⟨x, y⟩; simp [g, Set.graphOn, eq_comm]
+  have hg_dimH : dimH (Set.graphOn g (Icc 2 3)) = 1 := by
+    rw [← himg_g, BiLipschitzOnWith.dimH_image hbi_g.biLipschitzOnWith]
+    exact Metric.dimH_Icc_eq_one (by norm_num)
+  have hg_lower : Metric.lowerBoxDim (Set.graphOn g (Icc 2 3)) = 1 := by
+    rw [← himg_g, BiLipschitzOnWith.lowerBoxDim_image hbi_g.biLipschitzOnWith]
+    exact Metric.lowerBoxDim_Icc_eq_one (by norm_num)
+  have hg_upper : Metric.upperBoxDim (Set.graphOn g (Icc 2 3)) = 1 := by
+    rw [← himg_g, BiLipschitzOnWith.upperBoxDim_image hbi_g.biLipschitzOnWith]
+    exact Metric.upperBoxDim_Icc_eq_one (by norm_num)
+  have hg_pack : Metric.packingDim (Set.graphOn g (Icc 2 3)) = 1 := by
+    rw [← himg_g, BiLipschitzWith.packingDim_image hbi_g]
+    exact Metric.packingDim_Icc_eq_one (by norm_num)
+  have hbi_add : BiLipschitzWith 1 1 (fun p : ℝ × ℝ ↦ (p.1 + 2, p.2)) :=
+    biLipschitzWith_iff_dist.mpr fun p q ↦ by simp [Prod.dist_eq]
+  have himg_add : (fun p : ℝ × ℝ ↦ (p.1 + 2, p.2)) ''
+      Set.graphOn Real.peanoFst (Icc 0 1) = Set.graphOn (g + h) (Icc 2 3) := by
+    ext ⟨x, y⟩; simp only [mem_image, Set.mem_graphOn, mem_Icc, Prod.exists, Prod.mk.injEq,
+      Pi.add_apply, g, zero_add]
+    refine ⟨?_, fun ⟨hx, rfl⟩ ↦
+      ⟨x - 2, Real.peanoFst (x - 2), ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, rfl⟩,
+        sub_add_cancel x 2, (hh_eq_on x hx).symm⟩⟩
+    rintro ⟨t, _, ⟨⟨ht0, ht1⟩, rfl⟩, rfl, rfl⟩
+    have ht2 : t + 2 ∈ Icc (2 : ℝ) 3 := ⟨by linarith, by linarith⟩
+    rw [hh_eq_on (t + 2) ht2, add_sub_cancel_right]; exact ⟨ht2, rfl⟩
+  have hsum_dimH : dimH (Set.graphOn (g + h) (Icc 2 3)) = ENNReal.ofReal (3 / 2) := by
+    rw [← himg_add, BiLipschitzOnWith.dimH_image hbi_add.biLipschitzOnWith]
+    exact Real.dimH_graphOn_peanoFst
+  have hsum_lower :
+      Metric.lowerBoxDim (Set.graphOn (g + h) (Icc 2 3)) = ENNReal.ofReal (3 / 2) := by
+    rw [← himg_add, BiLipschitzOnWith.lowerBoxDim_image hbi_add.biLipschitzOnWith]
+    exact Real.hasBoxDim_graphOn_peanoFst.lowerBoxDim_eq
+  have hsum_upper :
+      Metric.upperBoxDim (Set.graphOn (g + h) (Icc 2 3)) = ENNReal.ofReal (3 / 2) := by
+    rw [← himg_add, BiLipschitzOnWith.upperBoxDim_image hbi_add.biLipschitzOnWith]
+    exact Real.hasBoxDim_graphOn_peanoFst.upperBoxDim_eq
+  have hsum_pack :
+      Metric.packingDim (Set.graphOn (g + h) (Icc 2 3)) = ENNReal.ofReal (3 / 2) := by
+    rw [← himg_add, BiLipschitzWith.packingDim_image hbi_add]
+    exact Real.packingDim_graphOn_peanoFst
+  have hbi_prod : BiLipschitzWith 1 1 (fun p : ℝ × ℝ ↦ (p.1, ((0 : ℝ), p.2))) :=
+    biLipschitzWith_iff_dist.mpr fun p q ↦ by simp [Prod.dist_eq]
+  have himg_prod :
+      (fun p : ℝ × ℝ ↦ (p.1, ((0 : ℝ), p.2))) '' Set.graphOn (g + h) (Icc 2 3) =
+        Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3) := by
+    ext ⟨x, y, z⟩; simp [g, Set.graphOn, eq_comm]
+  have hprod_dimH :
+      dimH (Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3)) = ENNReal.ofReal (3 / 2) := by
+    rw [← himg_prod, BiLipschitzOnWith.dimH_image hbi_prod.biLipschitzOnWith, hsum_dimH]
+  have hprod_lower :
+      Metric.lowerBoxDim (Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3)) =
+        ENNReal.ofReal (3 / 2) := by
+    rw [← himg_prod, BiLipschitzOnWith.lowerBoxDim_image hbi_prod.biLipschitzOnWith, hsum_lower]
+  have hprod_upper :
+      Metric.upperBoxDim (Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3)) =
+        ENNReal.ofReal (3 / 2) := by
+    rw [← himg_prod, BiLipschitzOnWith.upperBoxDim_image hbi_prod.biLipschitzOnWith, hsum_upper]
+  have hprod_pack :
+      Metric.packingDim (Set.graphOn (fun x ↦ (g x, h x)) (Icc 2 3)) =
+        ENNReal.ofReal (3 / 2) := by
+    rw [← himg_prod, BiLipschitzWith.packingDim_image hbi_prod, hsum_pack]
+  have hcomplex_dimH := (dimH_graphOn_eq_prod g h).trans hprod_dimH
+  have hcomplex_lower := (lowerBoxDim_graphOn_eq_prod g h).trans hprod_lower
+  have hcomplex_upper := (upperBoxDim_graphOn_eq_prod g h).trans hprod_upper
+  have hcomplex_pack := (packingDim_graphOn_eq_prod g h).trans hprod_pack
+  have hne : ENNReal.ofReal (3 / 2) ≠ (1 : ℝ≥0∞) := by
+    rw [← ENNReal.ofReal_one]; intro heq
+    linarith [(ENNReal.ofReal_eq_ofReal_iff (by norm_num) zero_le_one).mp heq]
+  exact ⟨g, h, continuousOn_const, hh_cont, hh_lip01, hg_dimH, hg_lower, hg_upper, hg_pack,
+    hcomplex_dimH, hcomplex_lower, hcomplex_upper, hcomplex_pack,
+    hsum_dimH, hsum_lower, hsum_upper, hsum_pack,
+    hprod_dimH, hprod_lower, hprod_upper, hprod_pack, hne⟩
 
 end Complex
 end Papers.arxiv_2204_03622

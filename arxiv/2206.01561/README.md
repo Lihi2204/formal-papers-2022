@@ -1,5 +1,7 @@
 # A Two-stage Network Data Envelopment Analysis: An Education Sector Application
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Awadh Pratap Singh and Shiv Prasad Yadav, *"A Two-stage Network Data Envelopment Analysis: An Education Sector Application"* (`arXiv:2206.01561v1`, 2022-06-03). All theorems are proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `sorry`s.
 
 ## Formalization Notes

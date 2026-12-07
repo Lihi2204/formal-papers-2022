@@ -21,10 +21,10 @@ public import Papers.arxiv_2206_00887.SaksExamples
 
 This module formalizes the multiplication operator examples in Section 3 of Karsten Kruse and
 Christian Seifert, *A note on the Lumer--Phillips theorem for bi-continuous semigroups*
-(`arXiv:2206.00887v1`, `lumer_phillips-rev01.tex`, lines 774–813,
+(`arXiv:2206.00887v2`, `lumer_phillips-rev01.tex`, lines 774–813,
 849–880, 947–955), using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Source correspondence (`arXiv:2206.00887v1`)
+## Source correspondence (`arXiv:2206.00887v2`)
 
 * Example 3.14 (`ex:multiplication_complete`, lines 777–813): `mulOperatorDomain`, `mulOperator`,
   `mulOperatorResolvent`, `mulOperator_surjective_of_notMem_closure_range`,

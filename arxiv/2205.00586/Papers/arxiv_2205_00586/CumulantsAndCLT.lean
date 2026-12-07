@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. H. Nzokem, V. T. Montshiwa, "Fitting
    Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach",
-   arXiv:2205.00586 (v1), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
+   arXiv:2205.00586 (v2), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ symmetry and skewness comparisons, power-series expansion of the characteristic 
 asymptotic Gaussian convergence of standardized Generalized Tempered Stable (GTS) Lévy processes,
 and Table 3 empirical witnesses from Sections 2, 2.1, and 4 of A. H. Nzokem and V. T. Montshiwa,
 *Fitting Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach*
-(`arXiv:2205.00586v1`).
+(`arXiv:2205.00586v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ and Table 3 empirical witnesses from Sections 2, 2.1, and 4 of A. H. Nzokem and 
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 2 (Eq. 2.3) & Section 2.1 (Theorems 2.1--2.5, Eq. 2.10--2.22):
+- `arXiv:2205.00586v2`, Section 2 (Eq. 2.3) & Section 2.1 (Theorems 2.1--2.5, Eq. 2.10--2.22):
   `gtsMeasure_map_neg`, `gtsMeasure_symmetric_of_eq`, `gtsSkewness_neg_of_lamNeg_lt_lamPos`,
   `gtsSkewness_pos_of_lamPos_lt_lamNeg`, `erratum_asymmetric_of_lamPos_eq_lamNeg`,
   `hasSum_oneSidedGTS_gamma_series`, `gamma_div_factorial_mul_pow_eq_genBinom`,
@@ -67,7 +67,7 @@ and Table 3 empirical witnesses from Sections 2, 2.1, and 4 of A. H. Nzokem and 
   `map_eval_eq_gtsMeasure_of_isLevyProcessInProb`, `hasLaw_eval_gtsMeasure_of_isLevyProcess`,
   `hasSum_gtsCharExp`, `not_summable_gtsCharExp_series_at_two`, `tendsto_charFun_gts_standardized`,
   `tendstoInDistribution_gtsProcess_standardized`, `tendstoInDistribution_gts_standardized`.
-- `arXiv:2205.00586v1`, Section 4, Table 3:
+- `arXiv:2205.00586v2`, Section 4, Table 3:
   `witness_symmetricHalf_cumulants_and_kurtosis`, `witness_empiricalFits_variance_and_kurtosis`.
 
 ## Formalization notes

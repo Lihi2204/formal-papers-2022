@@ -121,8 +121,8 @@ def tR (S : TrafficSignal) (tY : ℝ) : ℝ := tY + S.DY
 /-- Switching time $T_G = T_Y + D_Y + D_R$ from the red phase to the final green phase. -/
 def tG (S : TrafficSignal) (tY : ℝ) : ℝ := tY + S.DY + S.DR
 
-lemma tR_def (S : TrafficSignal) (tY : ℝ) : tR S tY = tY + S.DY := by rw [tR]
-lemma tG_def (S : TrafficSignal) (tY : ℝ) : tG S tY = tY + S.DY + S.DR := by rw [tG]
+lemma tR_def (S : TrafficSignal) (tY : ℝ) : tR S tY = tY + S.DY := by have _ := S; rw [tR]
+lemma tG_def (S : TrafficSignal) (tY : ℝ) : tG S tY = tY + S.DY + S.DR := by have _ := S; rw [tG]
 
 @[simp, grind =] lemma tR_apply (S : TrafficSignal) (tY : ℝ) : tR S tY = tY + S.DY := by rw [tR]
 @[simp, grind =] lemma tG_apply (S : TrafficSignal) (tY : ℝ) :
@@ -138,7 +138,7 @@ theorem tY_lt_tG (S : TrafficSignal) (tY : ℝ) : tY < tG S tY :=
   (tY_lt_tR S tY).trans (tR_lt_tG S tY)
 
 theorem tG_eq_tR_add_dr (S : TrafficSignal) (tY : ℝ) : tG S tY = tR S tY + S.DR := by
-  simp [add_assoc]
+  rw [tG_def S, tR_def S, add_assoc]
 
 theorem dStar_lt_dBar (S : TrafficSignal) : S.dStar < S.dBar :=
   S.dStar_lt_dEll.trans S.dEll_lt_dBar
@@ -352,21 +352,21 @@ def constituentRunningCost (gamma a : ℝ) : Fin 3 → ℝ :=
 
 lemma spatialDomain_def (S : TrafficSignal) :
     spatialDomain S = {x | dCoord x ∈ Set.Icc S.dStar S.dBar ∧ vCoord x ∈ Set.Icc 0 S.vBar} := by
-  rw [spatialDomain]
+  have _ := S; rw [spatialDomain]
 
 lemma openSpatialDomain_def (S : TrafficSignal) :
     openSpatialDomain S =
       {x | dCoord x ∈ Set.Ioo S.dStar S.dBar ∧ vCoord x ∈ Set.Ioo 0 S.vBar} := by
-  rw [openSpatialDomain]
+  have _ := S; rw [openSpatialDomain]
 
 lemma controlSet_def (S : TrafficSignal) : controlSet S = Set.Icc (-S.alpha) S.beta := by
-  rw [controlSet]
+  have _ := S; rw [controlSet]
 
 lemma dynField_def : dynField = fun x a ↦ stateVec (-vCoord x) a := by ext x a; rw [dynField]
 
 lemma runningCost_def (S : TrafficSignal) :
     runningCost S = fun _x a ↦ S.c1 * max a 0 + S.c2 * a ^ 2 + S.c3 := by
-  ext x a; rw [runningCost]
+  have _ := S; ext x a; rw [runningCost]
 
 lemma fuelRunningCost_def (gamma a : ℝ) : fuelRunningCost gamma a = gamma * max a 0 := by
   rw [fuelRunningCost]
@@ -410,7 +410,7 @@ theorem runningCost_eq_weighted_constituents (S : TrafficSignal) (x : StateVec) 
     runningCost S x a =
       (S.c1 / gamma) * fuelRunningCost gamma a + S.c2 * comfortRunningCost a +
         S.c3 * timeRunningCost a := by
-  simp only [runningCost_apply, fuelRunningCost_apply, comfortRunningCost_apply,
+  simp only [runningCost_apply S, fuelRunningCost_apply, comfortRunningCost_apply,
     timeRunningCost_apply]
   field_simp [hg]
 
@@ -428,7 +428,7 @@ theorem openSpatialDomain_subset_spatialDomain (S : TrafficSignal) :
   exact mem_spatialDomain_iff.mpr ⟨Set.Ioo_subset_Icc_self hx.1, Set.Ioo_subset_Icc_self hx.2⟩
 
 theorem isCompact_controlSet (S : TrafficSignal) : IsCompact (controlSet S) := by
-  rw [controlSet_def]
+  rw [controlSet_def S]
   exact isCompact_Icc
 
 theorem controlSet_nonempty (S : TrafficSignal) : (controlSet S).Nonempty :=

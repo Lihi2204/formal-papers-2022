@@ -1,20 +1,22 @@
 # Electromagnetic Field Exposure Avoidance thanks to Non-Intended User Equipment and RIS
 
-Lean 4 formalization of the mathematical system model, beamforming optimization algorithms, and power allocation theorems from Hao Guo, Dinh-Thuy Phan-Huy, and Tommy Svensson, *Electromagnetic Field Exposure Avoidance thanks to Non-Intended User Equipment and RIS* (`arXiv:2209.10367v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical system model, beamforming optimization algorithms, and power allocation theorems from Hao Guo, Dinh-Thuy Phan-Huy, and Tommy Svensson, *Electromagnetic Field Exposure Avoidance thanks to Non-Intended User Equipment and RIS* (`arXiv:2209.10367v2`).
 
 ## Source & Attribution
 
 - **Title**: *Electromagnetic Field Exposure Avoidance thanks to Non-Intended User Equipment and RIS*
 - **Author(s)**: Hao Guo, Dinh-Thuy Phan-Huy, Tommy Svensson
 - **Copyright**: Copyright © 2022 Hao Guo, Dinh-Thuy Phan-Huy, Tommy Svensson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.10367 (`arXiv:2209.10367v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2209.10367 (`arXiv:2209.10367v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized scope**: All analytical definitions, optimization formulations, algorithms, and lemmas in the compiled source (`main.tex`, `arXiv:2209.10367v1`):
+- **Formalized scope**: All analytical definitions, optimization formulations, algorithms, and lemmas in the compiled source (`main.tex`, `arXiv:2209.10367v2`):
   - **System Model (`Section II`, Eqs. (1)–(5), (8))**: Cascaded BS–RIS–IU channel decomposition and cross-term power expansion, achievable intended-user (IU) rate $R$ (`iuRate`, `iuChannelRate`), multi-stream rate upper bound $R_{\mathrm{upper}}$ (`iuUpperRate`, `iuChannelUpperRate`), non-intended-user (NIU) electromagnetic field exposure (EMFE) power constraint $P_{\mathrm{N, Rx}} \le \bar{P}$, and Joint Beamforming and Transmit Power Optimization (JBPO) feasibility with both boundary and strictly interior non-vacuity witnesses.
   - **Joint Beamforming Optimization (`Section III-A`, `Algorithms 1–2`, `Section IV` DFT codebook)**: Maximum-ratio transmission (MRT) optimality for the direct link, dominant right eigenvector characterization of the channel Gram matrix $\mathbf{g}^H \mathbf{g}$, RIS phase alignment, full-sequence box feasibility, monotonic boundedness from $k = 0$, and convergence of alternating optimization (`Algorithm 1`), discrete Fourier transform (DFT) codebook joint beam optimization (`Algorithm 2`), row orthogonality and unit-modulus verification of the 2D Kronecker DFT codebook via `Matrix.kronecker`, and multipath mmWave ULA steering channels.
   - **EMFE-Constrained Power Allocation (`Section III-B`, `Methods 1–5`, `Lemmas 1–2`, `Appendices A–B`)**: Feasibility and dominance hierarchy across power allocation schemes `Methods 1–5` (`method1_le_method4`, `method2_le_method4`, `method3_le_method4`, `method4_le_method5`), Jensen's inequality bridging stochastic channel averages (`avgChannelSnr`) to rate upper bounds, exact quadratic characterization, constrained global optimality, and strict uniqueness of $R_{\mathrm{upper}}(\alpha)$ (`Lemma 1`), and strict monotonicity proving that filling the direct link up to its EMFE-admissible power cap uniquely maximizes the IU rate whenever $c_2 > c_1$ (`Lemma 2`).
@@ -22,7 +24,7 @@ Lean 4 formalization of the mathematical system model, beamforming optimization 
 
 ## Formalization Notes
 
-Three minor repairable discrepancies in `main.tex` (`arXiv:2209.10367v1`) were identified, verified with compiling counterexamples under standard Lean axioms, and paired with sharp repaired formulations and full downstream proofs:
+Three minor repairable discrepancies in `main.tex` (`arXiv:2209.10367v2`) were identified, verified with compiling counterexamples under standard Lean axioms, and paired with sharp repaired formulations and full downstream proofs:
 
 1. **RIS Phase Alignment Sign in Algorithm 1 (`main.tex:205`, `main.tex:215`, `alg_1` Step 3)**:
    - *Compiled source statement*: For fixed precoder $\mathbf{w}_{\mathrm{R}}$ and $\mathbf{h}_{\mathrm{w}} = \mathbf{h}_{\mathrm{BR}}\mathbf{w}_{\mathrm{R}}$, the optimal RIS phase shift at element $n$ is printed as $\phi_n = -\angle\{\mathbf{h}_{\mathrm{RI}}^*(n)\mathbf{h}_{\mathrm{w}}(n)\}$.

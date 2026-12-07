@@ -89,7 +89,7 @@ Data Collection"* (`arXiv:2212.05914v1`).
     `IsAchievableRate`, `capacity`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,29 +103,33 @@ open MeasureTheory ProbabilityTheory InformationTheory Finset Filter Topology
 section LinearCombinations
 
 /-- The desired statistics $W^{\mathbf{f}} = \sum_{k=1}^K f_k W_k \in F^L$ (Eq. 5). -/
-def linearCombMsg {F : Type*} [Semiring F] {K L : ℕ} (f : Fin K → F)
+@[expose] def linearCombMsg {F : Type*} [Semiring F] {K L : ℕ} (f : Fin K → F)
     (w : Fin K → Fin L → F) : Fin L → F :=
   fun l ↦ ∑ k : Fin K, f k * w k l
 
+theorem linearCombMsg_apply {F : Type*} [Semiring F] {K L : ℕ} (f : Fin K → F)
+    (w : Fin K → Fin L → F) (l : Fin L) :
+    linearCombMsg f w l = ∑ k : Fin K, f k * w k l := by rfl
+
 /-- Random-variable form of the linear combination
 $W^{\mathbf{f}}(\omega) = \sum_{k=1}^K f_k W_k(\omega)$. -/
-def linearCombMsgRV {F Ω : Type*} [Semiring F] {K L : ℕ} (f : Fin K → F)
+@[expose] def linearCombMsgRV {F Ω : Type*} [Semiring F] {K L : ℕ} (f : Fin K → F)
     (W : Ω → (Fin K → Fin L → F)) (ω : Ω) : Fin L → F :=
   linearCombMsg f (W ω)
 
 theorem linearCombMsgRV_apply {F Ω : Type*} [Semiring F] {K L : ℕ} (f : Fin K → F)
     (W : Ω → (Fin K → Fin L → F)) (ω : Ω) :
-    linearCombMsgRV f W ω = linearCombMsg f (W ω) := rfl
+    linearCombMsgRV f W ω = linearCombMsg f (W ω) := by rfl
 
 /-- An $m$-tuple of linear combinations
 $(W^{\mathbf{f}_1}, \dots, W^{\mathbf{f}_m}) \in (F^L)^m$. -/
-def linearCombTuple {F : Type*} [Semiring F] {m K L : ℕ} (f : Fin m → Fin K → F)
+@[expose] def linearCombTuple {F : Type*} [Semiring F] {m K L : ℕ} (f : Fin m → Fin K → F)
     (w : Fin K → Fin L → F) : Fin m → Fin L → F :=
   fun i ↦ linearCombMsg (f i) w
 
 /-- Random-variable form of an $m$-tuple of linear combinations
 $(W^{\mathbf{f}_1}(\omega), \dots, W^{\mathbf{f}_m}(\omega))$. -/
-def linearCombTupleRV {F Ω : Type*} [Semiring F] {m K L : ℕ} (f : Fin m → Fin K → F)
+@[expose] def linearCombTupleRV {F Ω : Type*} [Semiring F] {m K L : ℕ} (f : Fin m → Fin K → F)
     (W : Ω → (Fin K → Fin L → F)) (ω : Ω) : Fin m → Fin L → F :=
   linearCombTuple f (W ω)
 
@@ -341,7 +345,7 @@ structure EpidemiologicalScheme (F : Type*) [Field F] [Fintype F]
   $\mathbf{f}$. -/
   A : (Fin K → F) → Fin N → Ω → Answer
   /-- Server $n$ computes $A_n^{\mathbf{f}} = a_n(Q_n^{\mathbf{f}}, D_{[1:K],n})$ deterministically
-  from its received query and stored shares (Section II, lines 185–194, `\label{Nan11}`). -/
+  from its received query and stored shares (Section II, lines 185–194, Eq. (9)). -/
   answer_eq :
     ∀ (f : Fin K → F) (n : Fin N) (ω : Ω), A f n ω = answerFn n (Q f n ω) (fun k ↦ D k n ω)
   /-- Data collector reconstruction function $\phi$ (Eq. (10)). -/
@@ -372,9 +376,9 @@ structure EpidemiologicalScheme (F : Type*) [Field F] [Fintype F]
       qaryMutualInfo F (fun ω ↦ (W ω, Z ω)) (fun ω ↦ (fun n ↦ Q f n ω, Z' ω)) P = 0
   /-- Privacy constraint of the users against the data collector (Eq. (13)):
   $I_q(W_{[1:K]}; A_{[1:N]}^{\mathbf{f}}, Q_{[1:N]}^{\mathbf{f}}, Z' \mid W^{\mathbf{f}}) = 0$ for
-  all nonzero $\mathbf{f} \in F^K$. -/
+  all $\mathbf{f} \in F^K$. -/
   user_privacy_collector :
-    ∀ f : Fin K → F, f ≠ 0 →
+    ∀ f : Fin K → F,
       qaryCondMutualInfo F W
         (fun ω ↦ (fun n ↦ A f n ω, fun n ↦ Q f n ω, Z' ω))
         (linearCombMsgRV f W) P = 0
@@ -390,7 +394,7 @@ structure EpidemiologicalScheme (F : Type*) [Field F] [Fintype F]
 /-- Uniform Fano conditional-entropy slack associated with decoding error probability $p \ge 0$
 over a finite field $F$ and message length $L$: equals $0$ when $p = 0$ and
 $\frac{\ln 2}{\ln |F|} + p L$ otherwise. -/
-def fanoSlackOf (F : Type*) [Fintype F] (L : ℕ) (p : ℝ) : ℝ :=
+@[expose] def fanoSlackOf (F : Type*) [Fintype F] (L : ℕ) (p : ℝ) : ℝ :=
   (if p = 0 then 0 else Real.log 2 / Real.log (Fintype.card F)) + p * (L : ℝ)
 
 @[simp]
@@ -462,7 +466,7 @@ theorem qaryEntropy_msg_all_eq_sum :
 
 /-- Subset of uploaded shares
 $D_{[1:K],\mathcal{E}}(\omega) = (D_{k,n}(\omega))_{k \in [1:K],\, n \in \mathcal{E}}$. -/
-def uploadSub (T : Finset (Fin N)) (ω : Ω) : Fin K × ↥T → Share :=
+@[expose] def uploadSub (T : Finset (Fin N)) (ω : Ω) : Fin K × ↥T → Share :=
   fun p ↦ S.D p.1 p.2.1 ω
 
 /-- All user uploads $D_{[1:K],[1:N]}$ are deterministic given $(W_{[1:K]}, Z_{[1:K]})$ (Eq. 4). -/
@@ -545,13 +549,21 @@ theorem answerSub_det (f : Fin K → F) (T : Finset (Fin N)) :
 /-- Reconstruction estimate
 $\hat{W}^{\mathbf{f}} = \phi(A_{[1:N]}^{\mathbf{f}}, Q_{[1:N]}^{\mathbf{f}}, \mathbf{f}, Z')$
 (Eq. (10)). -/
-def reconstructedMsg (f : Fin K → F) (ω : Ω) : Fin L → F :=
+@[expose] def reconstructedMsg (f : Fin K → F) (ω : Ω) : Fin L → F :=
   S.reconstruct (fun n ↦ S.A f n ω) (fun n ↦ S.Q f n ω) f (S.Z' ω)
+
+theorem reconstructedMsg_def (f : Fin K → F) (ω : Ω) :
+    S.reconstructedMsg f ω =
+      S.reconstruct (fun n ↦ S.A f n ω) (fun n ↦ S.Q f n ω) f (S.Z' ω) := by rfl
 
 /-- Decoding error probability $\Pr\{\hat{W}^{\mathbf{f}} \ne W^{\mathbf{f}}\}$ for coefficient
 vector $\mathbf{f}$ (Eq. 11). -/
-def decodingErrorProb (f : Fin K → F) : ℝ :=
+@[expose] def decodingErrorProb (f : Fin K → F) : ℝ :=
   P.real {ω | S.reconstructedMsg f ω ≠ linearCombMsgRV f S.W ω}
+
+theorem decodingErrorProb_def (f : Fin K → F) :
+    S.decodingErrorProb f =
+      P.real {ω | S.reconstructedMsg f ω ≠ linearCombMsgRV f S.W ω} := by rfl
 
 theorem decodingErrorProb_nonneg (f : Fin K → F) : 0 ≤ S.decodingErrorProb f :=
   measureReal_nonneg
@@ -561,7 +573,7 @@ theorem decodingErrorProb_le_one (f : Fin K → F) : S.decodingErrorProb f ≤ 1
 
 /-- Worst-case decoding error probability $P_e = \max_{\mathbf{f}} \Pr\{\hat{W}^{\mathbf{f}} \ne
 W^{\mathbf{f}}\}$ across all coefficient vectors $\mathbf{f} \in F^K$ (Eq. 11). -/
-def maxDecodingErrorProb : ℝ :=
+@[expose] def maxDecodingErrorProb : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun f : Fin K → F ↦ S.decodingErrorProb f)
 
 theorem decodingErrorProb_le_maxDecodingErrorProb (f : Fin K → F) :
@@ -585,7 +597,7 @@ theorem maxDecodingErrorProb_eq_zero_iff :
     exact Finset.sup'_le _ _ fun f _ ↦ (h f).le
 
 /-- Uniform Fano conditional-entropy slack derived from `S.maxDecodingErrorProb` (Eq. 12). -/
-def fanoSlack : ℝ :=
+@[expose] def fanoSlack : ℝ :=
   fanoSlackOf F L S.maxDecodingErrorProb
 
 theorem fanoSlack_nonneg : 0 ≤ S.fanoSlack :=
@@ -743,8 +755,11 @@ theorem qaryEntropy_answer_eq_of_linearIndependent (n : Fin N) {f f' : Fin K →
   rw [hmap]
 
 /-- Communication rate $R(\mathbf{f}) := \frac{L}{\sum_{n=1}^N H_q(A_n^{\mathbf{f}})}$ (Eq. 15). -/
-def commRate (f : Fin K → F) : ℝ :=
+@[expose] def commRate (f : Fin K → F) : ℝ :=
   (L : ℝ) / ∑ n : Fin N, qaryEntropy F (S.A f n) P
+
+theorem commRate_def (f : Fin K → F) :
+    S.commRate f = (L : ℝ) / ∑ n : Fin N, qaryEntropy F (S.A f n) P := by rfl
 
 theorem commRate_nonneg (f : Fin K → F) : 0 ≤ S.commRate f :=
   div_nonneg (Nat.cast_nonneg L) (Finset.sum_nonneg fun n _ ↦ qaryEntropy_nonneg F (S.A f n) P)
@@ -832,6 +847,7 @@ structure SchemeInstance.{u} (F : Type u) [Field F] [Fintype F]
     [MeasurableSpace F] [MeasurableSingletonClass F] (K N E L : ℕ) where
   /-- Probability sample space $\Omega$. -/
   Ω : Type u
+  /-- Measurable space instance on $\Omega$. -/
   instMΩ : MeasurableSpace Ω
   instDΩ : DiscreteMeasurableSpace Ω
   /-- Probability measure $P$ on $\Omega$. -/
@@ -839,27 +855,37 @@ structure SchemeInstance.{u} (F : Type u) [Field F] [Fintype F]
   instP : IsProbabilityMeasure P
   /-- User private noise alphabet $\mathfrak{Z}$. -/
   Noise : Type u
+  /-- Finiteness of the user noise alphabet. -/
   instFNoise : Fintype Noise
+  /-- Measurable space instance on the user noise alphabet. -/
   instMNoise : MeasurableSpace Noise
   instMSNoise : MeasurableSingletonClass Noise
   /-- Uploaded share alphabet $\mathfrak{D}$. -/
   Share : Type u
+  /-- Finiteness of the uploaded share alphabet. -/
   instFShare : Fintype Share
+  /-- Measurable space instance on the uploaded share alphabet. -/
   instMShare : MeasurableSpace Share
   instMSShare : MeasurableSingletonClass Share
   /-- Data collector private randomness alphabet $\mathcal{Z}$. -/
   CollRand : Type u
+  /-- Finiteness of the collector randomness alphabet. -/
   instFCollRand : Fintype CollRand
+  /-- Measurable space instance on the collector randomness alphabet. -/
   instMCollRand : MeasurableSpace CollRand
   instMSCollRand : MeasurableSingletonClass CollRand
   /-- Query alphabet $\mathfrak{Q}$. -/
   Query : Type u
+  /-- Finiteness of the query alphabet. -/
   instFQuery : Fintype Query
+  /-- Measurable space instance on the query alphabet. -/
   instMQuery : MeasurableSpace Query
   instMSQuery : MeasurableSingletonClass Query
   /-- Server answer alphabet $\mathfrak{A}$. -/
   Answer : Type u
+  /-- Finiteness of the server answer alphabet. -/
   instFAnswer : Fintype Answer
+  /-- Measurable space instance on the server answer alphabet. -/
   instMAnswer : MeasurableSpace Answer
   instMSAnswer : MeasurableSingletonClass Answer
   /-- Underlying `EpidemiologicalScheme` realizing parameters $(K, N, E, L)$ over $F$. -/
@@ -881,7 +907,7 @@ attribute [scoped instance] SchemeInstance.instMΩ SchemeInstance.instDΩ Scheme
 (Section II, line 234) if there exists a sequence of `EpidemiologicalScheme`s with message lengths
 $L_j \to \infty$ whose worst-case decoding error probability $P_e(S_j) \to 0$ and whose
 communication rate satisfies $R \le R(S_j, \mathbf{f})$ for every nonzero $\mathbf{f} \in F^K$. -/
-def IsAchievableRate.{u} (F : Type u) [Field F] [Fintype F]
+@[expose] def IsAchievableRate.{u} (F : Type u) [Field F] [Fintype F]
     [MeasurableSpace F] [MeasurableSingletonClass F] (K N E : ℕ) (R : ℝ) : Prop :=
   0 ≤ R ∧
     ∃ (L : ℕ → ℕ) (S : ∀ j : ℕ, SchemeInstance.{u} F K N E (L j)),
@@ -892,13 +918,13 @@ def IsAchievableRate.{u} (F : Type u) [Field F] [Fintype F]
 /-- The **$\epsilon$-error capacity** $C := \sup R$ of the privacy-preserving epidemiological data
 collection problem (Section II, line 234) over finite field $F$ with $K$ users, $N$ servers, and
 collusion threshold $E$. -/
-def capacity.{u} (F : Type u) [Field F] [Fintype F]
+@[expose] def capacity.{u} (F : Type u) [Field F] [Fintype F]
     [MeasurableSpace F] [MeasurableSingletonClass F] (K N E : ℕ) : ℝ :=
   sSup {R : ℝ | IsAchievableRate.{u} F K N E R}
 
 theorem capacity_def.{u} (F : Type u) [Field F] [Fintype F]
     [MeasurableSpace F] [MeasurableSingletonClass F] (K N E : ℕ) :
-    capacity.{u} F K N E = sSup {R : ℝ | IsAchievableRate.{u} F K N E R} := rfl
+    capacity.{u} F K N E = sSup {R : ℝ | IsAchievableRate.{u} F K N E R} := by rfl
 
 theorem capacity_nonneg.{u} (F : Type u) [Field F] [Fintype F]
     [MeasurableSpace F] [MeasurableSingletonClass F] (K N E : ℕ) :

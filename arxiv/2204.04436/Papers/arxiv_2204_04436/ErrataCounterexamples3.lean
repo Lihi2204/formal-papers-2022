@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Explicit standard-Lean-axiom counterexamples refuting Section 4 and Appendix A literal statement
 discrepancies in Felix Bartel, *Error Guarantees for Least Squares Approximation with Noisy
-Samples in Domain Adaptation* (`arXiv:2204.04436v1`). See also `ErrataCounterexamples.lean` and
+Samples in Domain Adaptation* (`arXiv:2204.04436v3`). See also `ErrataCounterexamples.lean` and
 `ErrataCounterexamples2.lean`.
 
 ## Main declarations
@@ -104,7 +104,7 @@ private lemma not_inv_succ_le_mul_rpow_neg_two (C : ℝ) :
 
 /-! ### Lines 809 and 878: Omitted `|·|` in `H^s` Fourier Decay Characterization -/
 
-/-- Counterexamples to lines 809 and 878 (`arXiv:2204.04436v1`): omitting `|·|` around the inner
+/-- Counterexamples to lines 809 and 878 (`arXiv:2204.04436v3`): omitting `|·|` around the inner
 product `⟨f, η_k⟩` allows non-`H¹` and non-`H²` functions `f₁, f₂ ∈ L₂((0, 1))` with
 `⟪η_k, f_i⟫ = -(k + 1)⁻¹ ≤ C (k + 1)^{-2}` (and `≤ C k^{-2}` for all `k ≥ 1`). -/
 theorem erratum_line809_line878_missing_abs :
@@ -133,7 +133,7 @@ theorem erratum_line809_line878_missing_abs :
 
 /-! ### Line 822: Legendre Projection Bound `\eqref{eq:legbound}` Missing `V²` -/
 
-/-- Counterexample to `\eqref{eq:legbound}` (line 822, `arXiv:2204.04436v1`): for `s = 0`, `m = 1`,
+/-- Counterexample to `\eqref{eq:legbound}` (line 822, `arXiv:2204.04436v3`): for `s = 0`, `m = 1`,
 and `f = 100 · 1_{(1/2, 1]}`, `V = 100` and the squared `L₂` error is `2500 > 400 / π`. -/
 theorem erratum_line822_legendre_missing_sq :
     let f : ℝ → ℝ := fun x ↦ if x ≤ 1 / 2 then 0 else 100
@@ -194,7 +194,7 @@ theorem erratum_line822_legendre_missing_sq :
 
 /-! ### Line 877: `B₂^cut ∈ X² \ X³` -/
 
-/-- Counterexample to line 877 (`arXiv:2204.04436v1`): `b2Cut ∈ X²([0, 1])` yet
+/-- Counterexample to line 877 (`arXiv:2204.04436v3`): `b2Cut ∈ X²([0, 1])` yet
 `b2Cut ∉ X³([0, 1])`. -/
 theorem erratum_line877_b2Cut_not_XS3 : MemXS 2 b2Cut ∧ ¬ MemXS 3 b2Cut :=
   ⟨b2Cut_memXS_two, b2Cut_not_memXS_three⟩
@@ -306,7 +306,7 @@ private lemma dist_smul_span_singleton {H : Type*} [NormedAddCommGroup H] [Inner
       (by simp [sub_zero, norm_smul, h1])
   exact le_antisymm hle (le_ciInf hge)
 
-/-- Counterexample to line 987 (`arXiv:2204.04436v1`): for `d = 1`, `s = 1`, `R = 1 / 2`, and
+/-- Counterexample to line 987 (`arXiv:2204.04436v3`): for `d = 1`, `s = 1`, `R = 1 / 2`, and
 `f = (1 / 10) • η₁` (both in `SobolevH1Unit` and in `SobolevH1MixUnit 1`), `e(f, V_m, L₂) = 1 / 10`
 exceeds `R ‖f‖² = (1 + π²) / 200`. -/
 theorem erratum_line987_hc_missing_sq :
@@ -393,7 +393,7 @@ theorem erratum_line987_hc_missing_sq :
 /-! ### Lines 1904–1905: Lemma `\ref{lemma:coszeros}` Root Threshold at `k = 2` -/
 
 /-- Counterexample at `k = 2` to Lemma `\ref{lemma:coszeros}` (lines 1904–1905,
-`arXiv:2204.04436v1`): `ε = π exp(-2π)` satisfies `k ≥ log(π / ε) / π = 2`, yet
+`arXiv:2204.04436v3`): `ε = π exp(-2π)` satisfies `k ≥ log(π / ε) / π = 2`, yet
 `ε < |t̃₂ - t₂|`. -/
 theorem erratum_lines1904_1905_coszeros :
     let ε : ℝ := Real.pi * Real.exp (-2 * Real.pi)
@@ -471,7 +471,7 @@ theorem erratum_lines1904_1905_coszeros :
 
 /-! ### Line 1025: `d = 5` Tensorized `B₂^cut` Oscillation `7775 / 32768 ≠ 5 / 8` -/
 
-/-- Counterexample to line 1025 (`arXiv:2204.04436v1`): `∏ j : Fin 5, b2Cut (x j)` on `[0, 1]⁵`
+/-- Counterexample to line 1025 (`arXiv:2204.04436v3`): `∏ j : Fin 5, b2Cut (x j)` on `[0, 1]⁵`
 has oscillation `7775 / 32768 ≠ 5 / 8`. -/
 theorem erratum_line1025_d5_oscillation :
     let K : Set (Fin 5 → ℝ) := Set.univ.pi (fun _ ↦ Set.Icc (0 : ℝ) 1)
@@ -531,7 +531,7 @@ private lemma orthonormal_etaH2ComplexLp : Orthonormal ℂ etaH2ComplexLp := by
     ← intervalIntegral.integral_of_le zero_le_one, etaH2_orthonormal_L2]
   split_ifs <;> simp
 
-/-- Counterexamples to lines 1030 and 1032 (`arXiv:2204.04436v1`) for `d = 5`:
+/-- Counterexamples to lines 1030 and 1032 (`arXiv:2204.04436v3`) for `d = 5`:
 `N(V₁, 0) / 1 = 243 > 6`, `N(I₁(H²_mix), 0) / 32 = 32 > 6`, `10 · 6⁵ m (log m + 6) > 10⁶` for
 all `m ≥ 2`, and `10 · 6 · 12250 · (log 12250 + 6) > 10⁶`. -/
 theorem erratum_line1032_d5_oversampling_12250 :

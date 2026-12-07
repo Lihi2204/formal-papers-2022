@@ -36,16 +36,15 @@ DOI `10.1007/s10773-022-05261-0`):
   orthosets (`mayet_equalLength_of_orthoEquiv_fix_perp`) and infinite equal-length orthogonal
   sequence extraction (`transitive_infinite_rank_equalLength_seq`).
 - Semilinear transport to classical `ℓ²` Hilbert spaces over `ℝ`, `ℂ`, and `ℍ[ℝ]`
-  (`semilinear_hilbert_orthoEquiv`), Theorem 5.1 (`\label{thm:Soler}`,
-  `soler_orthomodular_classical_hilbert`), Theorem 5.3
-  (`transitive_sasakiSpace_characterizes_classical_hilbert`, via
+  (`semilinear_hilbert_orthoEquiv`), Theorem 5.1 (`soler_orthomodular_classical_hilbert`),
+  Theorem 5.3 (`transitive_sasakiSpace_characterizes_classical_hilbert`, via
   `OrthomodularSpace.soler_orthomodular_hilbert` and
   `OrthomodularSpace.maeda_maeda_representation`), concrete `ℓ²(ℕ, k)` realizations
   (`hilbertForm_nat_realizes_classical_hilbert_char`, `classical_hilbert_nat_realization`), and
   sign sharpness (`neg_hilbertForm_nat_witness`, `neg_hilbertForm_nat_sign_sharpness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_09148
 
@@ -606,7 +605,7 @@ theorem semilinear_hilbert_orthoEquiv {K H X : Type*} [DivisionRing K] [StarRing
     he_smul he_form
   ⟨eX.trans eP⟩
 
-/-- **Theorem 5.1 (Solèr's theorem)** (`\label{thm:Soler}`): any orthomodular space `(K, H, h)`
+/-- **Theorem 5.1 (Solèr's theorem)**: any orthomodular space `(K, H, h)`
 containing an infinite set of mutually orthogonal vectors of equal length has division `*`-ring
 `K` isomorphic to `ℝ`, `ℂ`, or `ℍ[ℝ]` (`RealDivKind`) and `H` semilinearly isomorphic to
 `ℓ²(ι, k.Carrier)` for an infinite index type `ι`, intertwining `h` with `±φ ∘ hilbertForm k ι`.

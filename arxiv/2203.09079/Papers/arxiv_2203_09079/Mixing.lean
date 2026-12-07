@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Woocheol Choi, Jimyeong Kim, "On the
    convergence of decentralized gradient descent with diminishing stepsize, revisited",
-   arXiv:2203.09079, https://arxiv.org/abs/2203.09079. Original paper copyright (c) 2022 the
+   arXiv:2203.09079v2, https://arxiv.org/abs/2203.09079v2. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ This module formalizes the communication graph and doubly stochastic mixing matr
 the spectral-norm contraction inequality (`β < 1` and Kronecker-lifted consensus contraction across
 all local dimensions `d`), and a non-degenerate 3-agent benchmark witness with non-convex local
 costs and a non-symmetric mixing matrix from Woocheol Choi and Jimyeong Kim, *On the convergence
-of decentralized gradient descent with diminishing stepsize, revisited* (`arXiv:2203.09079`,
+of decentralized gradient descent with diminishing stepsize, revisited* (`arXiv:2203.09079v2`,
 Section 2).
 
 ## Main declarations
@@ -48,12 +48,11 @@ Section 2).
 
 ## Source correspondence
 
-* `Unconstrained_DGD_with_general_stepsize.tex`
-  (`arXiv:2203.09079`):
+* `Unconstrained_DGD_with_general_stepsize.tex` (`arXiv:2203.09079v2`):
   - Section 2:
-    - Assumptions 3 and 4:
+    - Assumptions 3 (`line 213`) and 4 (`line 217`):
       `SimpleGraph.Connected`, `IsMixingMatrix`.
-    - Lemma 2.1: `mixingSpectralNorm`, `mixingSpectralNorm_lt_one`,
+    - Lemma 2.1 (`line 227`): `mixingSpectralNorm`, `mixingSpectralNorm_lt_one`,
       `sum_norm_mixing_sub_dgdAvg_sq_le`, `norm_kronIdMap_sub_dgdAvgVec_le`,
       `mixingSpectralNorm_lt_one_and_sum_sq_le`.
 
@@ -62,7 +61,7 @@ Section 2).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09079
 
@@ -85,13 +84,13 @@ def IsMixingMatrix (G : SimpleGraph (Fin m)) (W : Matrix (Fin m) (Fin m) ℝ) : 
 theorem isMixingMatrix_def (G : SimpleGraph (Fin m)) (W : Matrix (Fin m) (Fin m) ℝ) :
     IsMixingMatrix G W =
       (W ∈ doublyStochastic ℝ (Fin m) ∧ (∀ i, 0 < W i i) ∧
-        ∀ i j, i ≠ j → (W i j ≠ 0 ↔ G.Adj i j)) := rfl
+        ∀ i j, i ≠ j → (W i j ≠ 0 ↔ G.Adj i j)) := by rfl
 
-@[simp, grind =] theorem isMixingMatrix_iff {G : SimpleGraph (Fin m)}
+@[grind =] theorem isMixingMatrix_iff {G : SimpleGraph (Fin m)}
     {W : Matrix (Fin m) (Fin m) ℝ} :
     IsMixingMatrix G W ↔
       W ∈ doublyStochastic ℝ (Fin m) ∧ (∀ i, 0 < W i i) ∧
-        ∀ i j, i ≠ j → (W i j ≠ 0 ↔ G.Adj i j) := Iff.rfl
+        ∀ i j, i ≠ j → (W i j ≠ 0 ↔ G.Adj i j) := by exact Iff.rfl
 
 namespace IsMixingMatrix
 
@@ -137,7 +136,7 @@ noncomputable def mixingSpectralNorm (W : Matrix (Fin m) (Fin m) ℝ) : ℝ :=
 theorem mixingSpectralNorm_def (W : Matrix (Fin m) (Fin m) ℝ) :
     mixingSpectralNorm W =
       ‖(Matrix.toEuclideanLin
-        (W - (m : ℝ)⁻¹ • Matrix.of (fun _ _ ↦ (1 : ℝ)))).toContinuousLinearMap‖ := rfl
+        (W - (m : ℝ)⁻¹ • Matrix.of (fun _ _ ↦ (1 : ℝ)))).toContinuousLinearMap‖ := by rfl
 
 /-- Nonnegativity of `mixingSpectralNorm`. -/
 theorem mixingSpectralNorm_nonneg (W : Matrix (Fin m) (Fin m) ℝ) : 0 ≤ mixingSpectralNorm W :=
@@ -325,7 +324,8 @@ theorem kronIdMap_sub_dgdAvgVec_eq (W : Matrix (Fin m) (Fin m) ℝ)
   have hJ : Matrix.kronIdMap ((m : ℝ)⁻¹ • Matrix.of (fun _ _ : Fin m ↦ (1 : ℝ)))
       (X - dgdAvgVec X) = 0 :=
     WithLp.ofLp_injective 2 <| funext fun i ↦ by
-      change ∑ j, ((m : ℝ)⁻¹ * 1) • (X j - dgdAvg X) = 0
+      simp only [Matrix.kronIdMap_apply, PiLp.sub_apply, dgdAvgVec_apply, PiLp.zero_apply,
+        Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, mul_one]
       rw [← Finset.smul_sum, sum_sub_dgdAvg, smul_zero]
   rw [hJ, sub_zero]
 
@@ -338,7 +338,7 @@ theorem kronIdMap_sub_dgdAvgVec_kronIdMap {W : Matrix (Fin m) (Fin m) ℝ}
       Matrix.kronIdMap W (X - dgdAvgVec X) := by
   have hfix : Matrix.kronIdMap W (dgdAvgVec X) = dgdAvgVec X :=
     WithLp.ofLp_injective 2 <| funext fun i ↦ by
-      change ∑ j, W i j • dgdAvg X = dgdAvg X
+      simp only [Matrix.kronIdMap_apply, dgdAvgVec_apply]
       rw [← Finset.sum_smul, sum_row_of_mem_doublyStochastic hW i, one_smul]
   rw [map_sub, hfix, dgdAvgVec_def, dgdAvg_kronIdMap_of_mem_doublyStochastic hW, ← dgdAvgVec_def]
 
@@ -390,7 +390,8 @@ noncomputable def dgdBenchCost : Fin 3 → EuclideanSpace ℝ (Fin 2) → ℝ
 theorem dgdBenchCost_def :
     (∀ x, dgdBenchCost 0 x = (4 : ℝ) / 2 * ‖x‖ ^ 2 + 0) ∧
       (∀ x, dgdBenchCost 1 x = (2 : ℝ) / 2 * ‖x‖ ^ 2 + 0) ∧
-      ∀ x, dgdBenchCost 2 x = (-3 : ℝ) / 2 * ‖x‖ ^ 2 + 0 := ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩
+      ∀ x, dgdBenchCost 2 x = (-3 : ℝ) / 2 * ‖x‖ ^ 2 + 0 := by
+  exact ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Local smoothness constants `(4, 2, 3)` for `dgdBenchCost`. -/
 def dgdBenchLip : Fin 3 → ℝ
@@ -399,8 +400,8 @@ def dgdBenchLip : Fin 3 → ℝ
   | 2 => 3
 
 /-- Definitional characterization of `dgdBenchLip`. -/
-theorem dgdBenchLip_def : dgdBenchLip 0 = 4 ∧ dgdBenchLip 1 = 2 ∧ dgdBenchLip 2 = 3 :=
-  ⟨rfl, rfl, rfl⟩
+theorem dgdBenchLip_def : dgdBenchLip 0 = 4 ∧ dgdBenchLip 1 = 2 ∧ dgdBenchLip 2 = 3 := by
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- Concrete non-symmetric doubly stochastic `3 × 3` circulant mixing matrix on `Fin 3`. -/
 noncomputable def dgdBenchMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -410,15 +411,15 @@ noncomputable def dgdBenchMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
 /-- Definitional formula for `dgdBenchMatrix`. -/
 theorem dgdBenchMatrix_def :
     dgdBenchMatrix = Matrix.of fun i j : Fin 3 ↦
-      if i = j then (1 / 2 : ℝ) else if j = i + 1 then (1 / 3 : ℝ) else (1 / 6 : ℝ) := rfl
+      if i = j then (1 / 2 : ℝ) else if j = i + 1 then (1 / 3 : ℝ) else (1 / 6 : ℝ) := by rfl
 
 @[simp, grind =] theorem dgdBenchMatrix_apply (i j : Fin 3) :
     dgdBenchMatrix i j =
-      if i = j then (1 / 2 : ℝ) else if j = i + 1 then (1 / 3 : ℝ) else (1 / 6 : ℝ) := rfl
+      if i = j then (1 / 2 : ℝ) else if j = i + 1 then (1 / 3 : ℝ) else (1 / 6 : ℝ) := by rfl
 
 /-- `dgdBenchCost` satisfies `IsSmoothCostFamily dgdBenchLip dgdBenchCost`. -/
 theorem isSmoothCostFamily_dgdBenchCost : IsSmoothCostFamily dgdBenchLip dgdBenchCost := by
-  intro i; fin_cases i
+  rw [isSmoothCostFamily_iff]; intro i; fin_cases i
   · refine ⟨by norm_num [dgdBenchLip],
       fun z ↦ (TauCeti.hasGradientAt_mul_norm_sq_add 4 0 z).differentiableAt, fun x y ↦ ?_⟩
     change ‖∇ (fun z ↦ (4 : ℝ) / 2 * ‖z‖ ^ 2 + 0) y -

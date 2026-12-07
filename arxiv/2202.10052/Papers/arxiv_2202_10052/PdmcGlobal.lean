@@ -22,7 +22,7 @@ Formalizes Section 5.2 (Theorem ,
 Remark , Remark , and
 Proposition ) of Jan Harold Alcantara and Ching-pei Lee, *Global
 convergence and acceleration of projection methods for feasibility problems involving union convex
-sets* (`arXiv:2202.10052v1`, `pm-lcp.tex`, lines 2637–2949), under
+sets* (`arXiv:2202.10052v4`, `pm-lcp.tex`, lines 2637–2949), under
 standard Lean axioms.
 
 ## Main declarations

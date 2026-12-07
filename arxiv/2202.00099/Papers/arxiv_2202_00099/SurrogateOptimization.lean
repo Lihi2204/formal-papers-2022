@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicklas Sindlev Andersen, Marco Chiarandini,
    and Kristian Debrabant, "A Comparison of Different Approaches to Dynamic Origin-Destination
-   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v1), https://arxiv.org/abs/2202.00099.
+   Matrix Estimation in Urban Traffic", arXiv:2202.00099 (v2), https://arxiv.org/abs/2202.00099.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,7 +29,7 @@ global optimization algorithm with constrained local minimization and Metropolis
 the rank-nullity underdetermination theorem explaining why distinct feasible OD demand vectors can
 reproduce identical sensor arc counts from Sections 4.2, 6.3.2, and 7 of Andersen, Chiarandini,
 and Debrabant, *"A Comparison of Different Approaches to Dynamic Origin-Destination Matrix
-Estimation in Urban Traffic"*, `arXiv:2202.00099v1`.
+Estimation in Urban Traffic"*, `arXiv:2202.00099v2`.
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ Estimation in Urban Traffic"*, `arXiv:2202.00099v1`.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.00099v1`):
+`main.tex` (`arXiv:2202.00099v2`):
 * Section 4.2.1 (Sampling Strategy): supervised DTA dataset
   $\mathcal{D}_\Gamma = \{(\mathbf{x}_1, \Gamma(\mathbf{x}_1)), \dots,
   (\mathbf{x}_n, \Gamma(\mathbf{x}_n))\}$ (`dtaDatasetSample`, `dtaDatasetSample_dtaReal_nonneg`).

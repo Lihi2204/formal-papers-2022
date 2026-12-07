@@ -23,7 +23,8 @@ sources:
     year: 2022
     url: "https://arxiv.org/abs/2210.14129v1"
     source_category: "arxiv"
-    arxiv: "2210.14129v1"
+    arxiv: "2210.14129"
+    arxiv_version: "v1"
     venue: "arXiv math.NA"
     language: "en"
 

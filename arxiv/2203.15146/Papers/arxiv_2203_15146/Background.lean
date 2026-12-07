@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sam Armon, "A proof of the $\frac{n!}{2}$
-   conjecture for hook shapes", arXiv:2203.15146 (v1), https://arxiv.org/abs/2203.15146.
+   conjecture for hook shapes", arXiv:2203.15146 (v2), https://arxiv.org/abs/2203.15146.
    Original paper copyright (c) 2022 Sam Armon, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the integer-partition background, motivating Garsia–Haiman and Macdonald
 positivity theorems, Bergeron–Garsia $\frac{n!}{k}$ conjecture equivalence, and dual harmonic
 module results and counterexamples of Sam Armon, *A proof of the $\frac{n!}{2}$ conjecture for hook
-shapes* (`arXiv:2203.15146v1`):
+shapes* (`arXiv:2203.15146v2`):
 
 1. **Hook integer partitions, conjugation, and worked small examples**:
    - `hookPartition`, `ofPartition_hookPartition`, `transpose_hookDiagram`, `ofPartition_conjugate`,
@@ -107,36 +107,36 @@ shapes* (`arXiv:2203.15146v1`):
 
 ## Source correspondence
 
-* Section 1, Schur expansion & Theorem 1.1 (`\cite{Hai01}`, lines 73–81 of
-  `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v1`) and Section 2, Equation
-   (lines 150–155): `partitionKostkaPoly`,
+* Section 1, Schur expansion & Theorem 1.1 (Haiman 2001, lines 73–81 of
+  `half-n-fact-hooks-short.tex`, `arXiv:2203.15146v2`) and Section 2, Equation (1)
+  (lines 150–155): `partitionKostkaPoly`,
   `partition_garsiaHaimanFrobeniusEval_eq_sum_schurPoly`,
   `partition_garsiaHaimanFrobeniusSeries_eq_transformedMacdonaldH`,
   `partition_transformedMacdonaldEval_eq_sum_schurPoly`.
-* Section 1, Conjecture 1.2 (`\cite{BG}`, lines 84–89) and Section 4, Conjecture 4.1
-  (, lines 298–303): `cornerErasePartition`,
+* Section 1, Conjecture 1.1 (Bergeron–Garsia, lines 84–89) and Section 4, Conjecture 4.1
+  (lines 298–303): `cornerErasePartition`,
   `ofPartition_cornerErasePartition`, `bergeronGarsiaConjecture_iff_partition`,
   `bergeronGarsiaConjecture_partition_one` (bridging to `YoungDiagram.BergeronGarsiaConjecture`).
-* Section 2 (, lines 94–145): `hookPartition`, `hookPartition_parts`,
+* Section 2 (lines 94–145): `hookPartition`, `hookPartition_parts`,
   `card_parts_hookPartition`, `ofPartition_hookPartition`, `transpose_hookDiagram`,
   `ofPartition_conjugate`, `ofPartition_conjugate_hookPartition`, `conjugate_hookPartition_parts`,
   `example433Partition`, `example433Diagram`, `ofPartition_example433Partition`,
   `mem_corners_example433Diagram_row1`, `mem_corners_example433Diagram_row3`,
   `mem_example433Diagram_row2`, `not_mem_corners_example433Diagram_row2`,
   `corners_example433Diagram`, `card_hookFilling_two_one`, `card_youngTableau_two_one`.
-* Section 3 (, lines 174–205):
+* Section 3 (lines 174–205):
   - Bidegree bounds & Definition 3.1 (lines 174–190): `garsiaHaimanBidegY_ofPartition_eq_conjugate`,
     `partitionDirectSumGarsiaHaimanBidegreeEquiv`,
     `finrank_partition_garsiaHaimanModule_eq_sum_bidegree`,
     `partition_garsiaHaimanRep_character_eq_sum_bidegree`.
-  - Theorem 3.1 (`\cite{Hai99}`, lines 193–199):
+  - Theorem 3.1 (Haiman 1999, lines 193–199):
     `partition_garsiaHaimanFrobeniusSeries_eq_of_finrank`, plus hook-shape consequences
     `hookDiagram_garsiaHaimanFrobeniusSeries_eq_transformedMacdonaldH`,
     `hookPartition_garsiaHaimanFrobeniusSeries_eq_transformedMacdonaldH`,
     `hookPartition_transformedMacdonaldEval_eq_sum_schurPoly`.
-  - Theorem 3.2 (`\cite{Hai01}`, lines 201–203):
+  - Theorem 3.2 (Haiman 2001, lines 201–203):
     `finrank_partition_garsiaHaimanModule`, `finrank_partition_garsiaHaimanHarmonic`.
-* Section 4, Remark 4.1 (, lines 651–665):
+* Section 4, Remark 4.1 (lines 651–665):
   - Dual harmonic isomorphism & bidegree complementation (lines 652–657, 664):
     `isWeightedHomogeneous_diffOpAlgHom_garsiaHaimanDelta`,
     `diffOpAlgHom_eq_zero_of_garsiaHaimanBideg_lt`, `harmonicBidegree`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. H. Nzokem, V. T. Montshiwa, "Fitting
    Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach",
-   arXiv:2205.00586 (v1), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
+   arXiv:2205.00586 (v2), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ exponent, closed-form Gamma representation, canonical Poisson random measure (PR
 realization, positive/negative convolution decomposition, finite-activity compound Poisson
 equivalence, smooth Fourier-inversion probability density, and Bilateral Gamma / Variance-Gamma
 small-index limits from Section 2 of A. H. Nzokem and V. T. Montshiwa, *Fitting Generalized
-Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`arXiv:2205.00586v1`).
+Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`arXiv:2205.00586v2`).
 
 ## Main declarations
 
@@ -74,23 +74,23 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 2, Eq. 2.6: `gtsSampleMeasure`,
+- `arXiv:2205.00586v2`, Section 2, Eq. 2.6: `gtsSampleMeasure`,
   `oneSidedGTSLaw`, `gtsProcess`, `gtsTimeMeasure`, `gtsMeasure`, `GTSParams.process`,
   `GTSParams.timeMeasure`, `GTSParams.measure`, `isLevyProcess_gtsProcess`, `gtsTimeMeasure_add`,
   `gtsTimeMeasure_eq_conv`, `gtsMeasure_eq_conv`, `GTSParams.measure_eq_conv`.
-- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.1, Eq. 2.7--2.13: `gtsCharExp`,
+- `arXiv:2205.00586v2`, Section 2.1, Theorem 2.1, Eq. 2.7--2.13: `gtsCharExp`,
   `GTSParams.charExp`, `gtsCharExpRaw`, `GTSParams.charExpRaw`,
   `integral_cexp_sub_one_oneSidedGTSMeasure`,
   `integral_cexp_sub_one_oneSidedGTSMeasure_of_pos`,
   `integral_cexp_sub_one_oneSidedGTSMeasure_of_neg`,
   `integral_cexp_sub_one_oneSidedGTSMeasure_zero`, `gtsCharExp_eq_gtsCharExpRaw`,
   `GTSParams.charExp_eq_charExpRaw`, `gtsCharExp_zero_left`, `gtsCharExp_zero_right`.
-- `arXiv:2205.00586v1`, Section 2 & Section 2.1, Compound Poisson & Fourier density:
+- `arXiv:2205.00586v2`, Section 2 & Section 2.1, Compound Poisson & Fourier density:
   `oneSidedGTSLaw_eq_compoundPoissonMeasure`, `oneSidedGTSLaw_one_eq_compoundPoissonMeasure`,
   `gtsMeasure_eq_dirac_conv_compoundPoissonMeasure`, `gtsMeasure_zero_eq_compoundPoissonMeasure`,
   `gtsDensity`, `GTSParams.density`, `exists_decay_norm_charFun_gtsMeasure`, `hasPDF_gtsMeasure`,
   `GTSParams.hasPDF`.
-- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.2, Eq. 2.14--2.16:
+- `arXiv:2205.00586v2`, Section 2.1, Theorem 2.2, Eq. 2.14--2.16:
   `tendsto_gamma_neg_mul_cpow_sub`, `tendsto_gamma_neg_mul_cpow_add`, `bilateralGammaCharExp`,
   `gtsCharExp_zero_zero`, `tendsto_gtsCharExpRaw_bilateralGamma`,
   `tendsto_gtsCharExp_bilateralGamma`, `varianceGammaCharExp`,
@@ -98,7 +98,7 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
 
 ## Formalization notes
 
-- **Denominator misprint $\lambda_+$ vs. $\lambda_-$ in Eq. 2.14**: In `arXiv:2205.00586v1`,
+- **Denominator misprint $\lambda_+$ vs. $\lambda_-$ in Eq. 2.14**: In `arXiv:2205.00586v2`,
   Theorem 2.2, Eq. 2.14, the second logarithmic term of the Bilateral Gamma characteristic
   exponent is printed as $-\alpha_- \log\bigl(1 + \frac{1}{\lambda_+} i\xi\bigr)$ with $\lambda_+$
   in the denominator instead of $\lambda_-$. Taking $\beta_\pm \to 0$ in Eq. 2.7 via Eq. 2.16
@@ -108,7 +108,7 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
   `bilateralGammaCharExpPaperMisprint`) and separated at
   $(\mu, \alpha_+, \alpha_-, \lambda_+, \lambda_-, \xi) = (0, 1, 1, 1, 2, 1)$ in
   `erratum_bilateralGamma_misprint`.
-- **Boundary singularities at $\beta_\pm \in \{0, 1\}$ in Eq. 2.7**: `arXiv:2205.00586v1` states
+- **Boundary singularities at $\beta_\pm \in \{0, 1\}$ in Eq. 2.7**: `arXiv:2205.00586v2` states
   $0 \le \beta_\pm \le 1$ in Eq. 1.1 and writes Eq. 2.7 with
   $\Gamma(-\beta_\pm)\bigl((\lambda_\pm \mp i\xi)^{\beta_\pm} -
   \lambda_\pm^{\beta_\pm}\bigr)$ without excluding $\beta_\pm = 0$ or $\beta_\pm = 1$. At

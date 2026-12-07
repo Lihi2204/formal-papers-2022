@@ -37,7 +37,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Source: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v1`):
+Source: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v2`):
 - Section 1 (L86–96, L102–108): `polyBernoulliNum_natCast_eq_neg_one_pow_mul_polyBernoulli`,
   `polyBernoulliUniPoly_natCast_eq`, `polyBernoulliUni_natCast_eq`,
   `polyBernoulliMulti_update_zero`, `polyBernoulliMulti_one_update_zero`,
@@ -52,7 +52,7 @@ Source: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v1`):
 
 ## Formalization Notes
 
-In Section 4, item `(b)` (`CiM_760_Pita_Ruiz.tex`, lines 986–988 of `arXiv:2211.09278v1`), there is
+In Section 4, item `(b)` (`CiM_760_Pita_Ruiz.tex`, lines 986–988 of `arXiv:2211.09278v2`), there is
 a statement discrepancy in the fourth displayed expression: the outer summation
 $\sum_{l=0}^{p_1 + p_2 + p_3}$ is omitted before $\sum_{j_1=0}^{p_1} \sum_{j_2=0}^{p_2}
 \sum_{j_3=0}^{p_3}$, leaving $l$ unbound. Restoring $\sum_{l=0}^{p_1 + p_2 + p_3}$ gives

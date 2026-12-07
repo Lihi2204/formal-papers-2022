@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Etera R. Livine, "Quantum Uncertainty as an
-   Intrinsic Clock", arXiv:2212.09442 (v1), https://arxiv.org/abs/2212.09442, DOI:
+   Intrinsic Clock", arXiv:2212.09442 (v3), https://arxiv.org/abs/2212.09442, DOI:
    https://doi.org/10.1088/1751-8121/ad06fc. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Moment Equations of Motion, Uncertainty Casimir, and Intrinsic Clock Bridge
 
 Formalization of the second half of Section 5 (`QuantumUncertainty-reboot.tex:856-903`) of
-Etera R. Livine, *"Quantum Uncertainty as an Intrinsic Clock"* (`arXiv:2212.09442v1`):
+Etera R. Livine, *"Quantum Uncertainty as an Intrinsic Clock"* (`arXiv:2212.09442v3`):
 
 ## Main declarations
 

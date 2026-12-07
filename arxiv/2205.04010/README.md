@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2205.04010v1`: The Degrees-of-Freedom in Monostatic ISAC Channels: NLoS Exploitation vs. Reduction
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of the mathematical system model, estimation and detection derivations, single-NLoS closed-form global optimization, and multiple-NLoS successive convex approximation (SCA) theory in Shihang Lu, Fan Liu, and Lajos Hanzo, *"The Degrees-of-Freedom in Monostatic ISAC Channels: NLoS Exploitation vs. Reduction"* (`arXiv:2205.04010v1`, IEEE Transactions on Vehicular Technology, DOI `10.1109/TVT.2022.3210307`).
 
 ## Verification Scope

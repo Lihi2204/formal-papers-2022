@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # General-$K$ High-SNR OTS ESR Closed Forms and General-$N$ Offset Comparisons
 
-This module completes Section VII-C (`BACKHAUL_BW.tex:1034-1092`) of `arXiv:2212.13931v1`:
+This module completes Section VII-C (`BACKHAUL_BW.tex:1034-1092`) of `arXiv:2212.13931v3`:
 
 - Case-1 counterexamples to the literal printed general-$K$ high-SNR OTS ESR expressions in Eqs.
   `\label{ERG_OTS_without_high}` and `\label{erg_asym_ots_with}`, together with the sharp repaired

@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 /-!
 # Derivative Decoding Algorithms and Complexity Analysis
 
-Formalization of Sections 4.1–4.3 and 5.2–5.3 of `arXiv:2209.09051v1` (*"Derivative Descendants
+Formalization of Sections 4.1–4.3 and 5.2–5.3 of `arXiv:2209.09051v2` (*"Derivative Descendants
 of Cyclic Codes and Derivative Decoding"*, Bin Zhang and Qin Huang), strictly inside
 `namespace Papers.«arxiv-2209.09051»`.
 

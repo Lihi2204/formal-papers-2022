@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bijan Bagchi, Rahul Ghosh, Sauvik Sen,
    "Refractive index profiles for a $\mathcal{PT}$-symmetric optical structure",
-   arXiv:2212.01608 (v1), https://arxiv.org/abs/2212.01608, DOI:
+   arXiv:2212.01608 (v2), https://arxiv.org/abs/2212.01608, DOI:
    https://doi.org/10.1142/S0217732324500822. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Section 2 & 3.0: Non-Paraxial Longitudinal Helmholtz, SUSY Algebra, and Riccati Splitting
 
 Formalization of Section 2 (`Main.tex:172-230`) and the general Riccati framework of Section 3
-(`Main.tex:233-250`) of Bagchi, Ghosh, and Sen (`arXiv:2212.01608v1`):
+(`Main.tex:233-250`) of Bagchi, Ghosh, and Sen (`arXiv:2212.01608v2`):
 
 * Exact equivalence of the one-dimensional non-paraxial longitudinal scalar Helmholtz equation
   and the stationary Schrödinger equation under

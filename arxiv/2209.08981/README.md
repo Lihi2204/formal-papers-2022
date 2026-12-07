@@ -1,19 +1,21 @@
 # Characterizations of Functions in Wandering Subspaces of the Bergman Shift via the Hardy Space of the Bidisc
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Shunhua Sun, Anjian Xu
-- **Source**: `arXiv:2209.08981v1` (*Science China Mathematics*, DOI: `10.1007/s11425-022-2011-6`)
+- **Source**: `arXiv:2209.08981v2` (*Science China Mathematics*, DOI: `10.1007/s11425-022-2011-6`)
 - **Umbrella module**: `Papers.arxiv_2209_08981` (`Papers/arxiv_2209_08981.lean`)
 - **Axiomatic foundation**: Unconditional under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 
 ## Formalization Notes
 
-- **Paper**: Shunhua Sun and Anjian Xu, *Characterizations of functions in wandering subspaces of the Bergman Shift via the Hardy space of the Bidisc*, `arXiv:2209.08981v1` (*Science China Mathematics*, DOI: `10.1007/s11425-022-2011-6`).
+- **Paper**: Shunhua Sun and Anjian Xu, *Characterizations of functions in wandering subspaces of the Bergman Shift via the Hardy space of the Bidisc*, `arXiv:2209.08981v2` (*Science China Mathematics*, DOI: `10.1007/s11425-022-2011-6`).
 
 ---
 
 ### 1. Section 2, Theorem 2.8, Equation `(2)` (`main.tex`, lines 206–227): Weight $(j + 1)$ vs. $j$
 
-#### Source Statement (`arXiv:2209.08981v1`, `main.tex:206–213`)
+#### Source Statement (`arXiv:2209.08981v2`, `main.tex:206–213`)
 
 For $q \in \mathcal{H}$ with slice expansion $q(0, w) = \sum_{k=0}^\infty q_k w^k$, Equation `(2)` in Theorem 2.8 characterizes a closed subspace $\mathcal{W} \subseteq \mathcal{H}$ being the wandering subspace $\mathcal{M} \ominus B\mathcal{M}$ of an invariant subspace $\mathcal{M}$ of $B$ by the condition that every $q \in \mathcal{W}$ satisfies, for all $k > 0$,
 \[
@@ -57,14 +59,14 @@ Formalized in `Papers/arxiv_2209_08981/CoefficientCriterion.lean` as `Papers.arx
 - **Title**: *Characterizations of functions in wandering subspaces of the Bergman Shift via the Hardy space of the Bidisc*
 - **Author(s)**: Shunhua Sun, Anjian Xu
 - **Copyright**: Copyright © 2022 Shunhua Sun, Anjian Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.08981 (`arXiv:2209.08981v1`); DOI: https://doi.org/10.1007/s11425-022-2011-6 (*Science China Mathematics*)
+- **Source**: https://arxiv.org/abs/2209.08981 (`arXiv:2209.08981v2`); DOI: https://doi.org/10.1007/s11425-022-2011-6 (*Science China Mathematics*)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, propositions, theorems, corollaries, and mathematical remarks of `arXiv:2209.08981v1` under standard Lean axioms:
+This formalization covers all definitions, propositions, theorems, corollaries, and mathematical remarks of `arXiv:2209.08981v2` under standard Lean axioms:
 
 1. **Bidisk Hardy Lift of the Bergman Shift (Section 1, Proposition 2.1, Remarks 2.7 & 2.10)**:
    - Realizes the boundary Hardy Hilbert space $H^2(\mathbb{T}^2)$ (`UnitAddTorus.PolydiskHardySpace (Fin 2)`), its doubly commuting pure coordinate shifts $T_z, T_w$ (`UnitAddTorus.coordShift`), the homogeneous symmetric polynomials $p_n(z, w) = \sum_{i=0}^n z^i w^{n-i}$ (`Papers.arxiv_2209_08981.rudinPoly`), Rudin's symmetric subspace $\mathcal{H}$ (`Papers.arxiv_2209_08981.rudinSubspace` / `Papers.arxiv_2209_08981.SymmetricBidiskSpace`), and the diagonal-difference subspace $[z - w]$ (`Papers.arxiv_2209_08981.diagDiffSubmodule`), proving the orthogonal decomposition $H^2(\mathbb{T}^2) = \mathcal{H} \oplus [z - w]$ (`Papers.arxiv_2209_08981.isCompl_rudinSubspace_diagDiffSubmodule`).

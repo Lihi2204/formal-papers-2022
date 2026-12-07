@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. R. Rajagopal, Casey Rodriguez, "On an
-   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v1),
+   elastic strain-limiting special Cosserat rod model", arXiv:2205.10875 (v2),
    https://arxiv.org/abs/2205.10875. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Kinematics, Strains, and Balance Laws of Special Cosserat Rods
 
 This module formalizes Section 2 ("Preliminaries") of K. R. Rajagopal and Casey Rodriguez,
-*"On an elastic strain-limiting special Cosserat rod model"* (`arXiv:2205.10875v1`), under
+*"On an elastic strain-limiting special Cosserat rod model"* (`arXiv:2205.10875v2`), under
 standard Lean axioms.
 
 ## Main declarations

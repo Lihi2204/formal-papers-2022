@@ -25,7 +25,7 @@ import Mathlib.Analysis.Normed.Module.Convex
 This module formalizes in Lean under standard Lean axioms Theorem 4.2 (`nuExcess_eq_sum_rank`,
 `nuExcess_eq_sum_oddPartCount_sub_one`, `nuExcess_nonneg`), the derivative identity at $z = 1$,
 Theorem 4.3 (`card_aNuSet_even_eq_odd_add_pentagonal`), and Corollary 4.4
-(`odd_nuExcess_iff_eight_mul_pentagonal`) for `arXiv:2202.03329v1` (Section 4).
+(`odd_nuExcess_iff_eight_mul_pentagonal`) for `arXiv:2202.03329v2` (Section 4).
 
 ## Formalization Notes
 

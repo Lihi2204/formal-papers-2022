@@ -75,7 +75,7 @@ def phiAlpha (S : TrafficSignal) (x : StateVec) : ℝ :=
 
 lemma phiAlpha_def (S : TrafficSignal) (x : StateVec) :
     phiAlpha S x = dCoord x - (vCoord x) ^ 2 / (2 * S.alpha) := by
-  rw [phiAlpha]
+  have _ := S; rw [phiAlpha]
 
 @[simp, grind =] lemma phiAlpha_apply (S : TrafficSignal) (x : StateVec) :
     phiAlpha S x = dCoord x - (vCoord x) ^ 2 / (2 * S.alpha) := by
@@ -211,14 +211,14 @@ def dAlpha (S : TrafficSignal) (v : ℝ) : ℝ :=
 
 lemma dAlpha_def (S : TrafficSignal) (v : ℝ) :
     dAlpha S v = S.dEll + v ^ 2 / (2 * S.alpha) := by
-  rw [dAlpha]
+  have _ := S; rw [dAlpha]
 
 @[simp, grind =] lemma dAlpha_apply (S : TrafficSignal) (v : ℝ) :
     dAlpha S v = S.dEll + v ^ 2 / (2 * S.alpha) := by
   rw [dAlpha]
 
 lemma dAlpha_zero (S : TrafficSignal) : dAlpha S 0 = S.dEll := by
-  simp [dAlpha_apply]
+  have _ := S; simp
 
 theorem dEll_le_dAlpha (S : TrafficSignal) (v : ℝ) : S.dEll ≤ dAlpha S v := by
   rw [dAlpha_apply]
@@ -238,12 +238,12 @@ lemma continuous_dAlpha (S : TrafficSignal) : Continuous (dAlpha S) := by
 
 theorem dAlpha_le_dCoord_iff_dEll_le_phiAlpha (S : TrafficSignal) (x : StateVec) :
     dAlpha S (vCoord x) ≤ dCoord x ↔ S.dEll ≤ phiAlpha S x := by
-  rw [dAlpha_apply, phiAlpha_apply]
+  rw [dAlpha_apply S, phiAlpha_apply S]
   constructor <;> intro h <;> linarith
 
 theorem dCoord_lt_dAlpha_iff_phiAlpha_lt_dEll (S : TrafficSignal) (x : StateVec) :
     dCoord x < dAlpha S (vCoord x) ↔ phiAlpha S x < S.dEll := by
-  rw [dAlpha_apply, phiAlpha_apply]
+  rw [dAlpha_apply S, phiAlpha_apply S]
   constructor <;> intro h <;> linarith
 
 /-- Red-phase disallowed region $\mathcal{I}_R = \{(d, v) \mid d_\ell \le d < d_\alpha(v),
@@ -254,7 +254,7 @@ def disallowedR (S : TrafficSignal) : Set StateVec :=
 lemma disallowedR_def (S : TrafficSignal) :
     disallowedR S =
       {x | dCoord x ∈ Set.Ico S.dEll (dAlpha S (vCoord x)) ∧ vCoord x ∈ Set.Icc 0 S.vBar} := by
-  rw [disallowedR]
+  have _ := S; rw [disallowedR]
 
 @[simp, grind =] lemma mem_disallowedR_iff {S : TrafficSignal} {x : StateVec} :
     x ∈ disallowedR S ↔
@@ -268,7 +268,7 @@ def brakingControl (S : TrafficSignal) (t v₀ : ℝ) : ℝ → ℝ :=
 
 lemma brakingControl_def (S : TrafficSignal) (t v₀ s : ℝ) :
     brakingControl S t v₀ s = if s < t + v₀ / S.alpha then -S.alpha else 0 := by
-  rw [brakingControl]
+  have _ := S; rw [brakingControl]
 
 @[simp, grind =] lemma brakingControl_apply (S : TrafficSignal) (t v₀ s : ℝ) :
     brakingControl S t v₀ s = if s < t + v₀ / S.alpha then -S.alpha else 0 := by
@@ -405,12 +405,16 @@ def vCrit (S : TrafficSignal) (tY t : ℝ) : ℝ := S.vBar - S.beta * sR S tY t
 (`problem_formulation.tex:165`). -/
 def sHatBeta (S : TrafficSignal) (tY v t : ℝ) : ℝ := min (sBeta S v) (sR S tY t)
 
-lemma sR_def (S : TrafficSignal) (tY t : ℝ) : sR S tY t = tR S tY - t := by rw [sR]
-lemma sBeta_def (S : TrafficSignal) (v : ℝ) : sBeta S v = (S.vBar - v) / S.beta := by rw [sBeta]
+lemma sR_def (S : TrafficSignal) (tY t : ℝ) : sR S tY t = tR S tY - t := by
+  have _ := S; rw [sR]
+lemma sBeta_def (S : TrafficSignal) (v : ℝ) : sBeta S v = (S.vBar - v) / S.beta := by
+  have _ := S; rw [sBeta]
 lemma vCrit_def (S : TrafficSignal) (tY t : ℝ) :
-    vCrit S tY t = S.vBar - S.beta * sR S tY t := by rw [vCrit]
+    vCrit S tY t = S.vBar - S.beta * sR S tY t := by
+  have _ := S; rw [vCrit]
 lemma sHatBeta_def (S : TrafficSignal) (tY v t : ℝ) :
-    sHatBeta S tY v t = min (sBeta S v) (sR S tY t) := by rw [sHatBeta]
+    sHatBeta S tY v t = min (sBeta S v) (sR S tY t) := by
+  have _ := S; rw [sHatBeta]
 
 @[simp, grind =] lemma sR_apply (S : TrafficSignal) (tY t : ℝ) :
     sR S tY t = tR S tY - t := by rw [sR]
@@ -441,7 +445,7 @@ lemma dBeta_def (S : TrafficSignal) (tY v t : ℝ) :
       else
         S.dEll + v * sBeta S v + (S.beta / 2) * (sBeta S v) ^ 2 +
           S.vBar * (sR S tY t - sBeta S v) := by
-  rw [dBeta]
+  have _ := S; rw [dBeta]
 
 theorem dBeta_of_le_vCrit {S : TrafficSignal} {tY v t : ℝ} (hv : v ≤ vCrit S tY t) :
     dBeta S tY v t = S.dEll + v * sR S tY t + (S.beta / 2) * (sR S tY t) ^ 2 := by
@@ -540,7 +544,7 @@ def yellowAccelControl (S : TrafficSignal) (tY t v₀ : ℝ) : ℝ → ℝ :=
 
 lemma yellowAccelControl_def (S : TrafficSignal) (tY t v₀ s : ℝ) :
     yellowAccelControl S tY t v₀ s = if s < t + sHatBeta S tY v₀ t then S.beta else 0 := by
-  rw [yellowAccelControl]
+  have _ := S; rw [yellowAccelControl]
 
 @[simp, grind =] lemma yellowAccelControl_apply (S : TrafficSignal) (tY t v₀ s : ℝ) :
     yellowAccelControl S tY t v₀ s = if s < t + sHatBeta S tY v₀ t then S.beta else 0 := by
@@ -739,7 +743,7 @@ lemma disallowedY_def (S : TrafficSignal) (tY t : ℝ) :
     disallowedY S tY t =
       {x | dCoord x ∈ Set.Icc (dBeta S tY (vCoord x) t) (dAlpha S (vCoord x)) ∧
         vCoord x ∈ Set.Icc 0 S.vBar} := by
-  rw [disallowedY]
+  have _ := S; rw [disallowedY]
 
 @[simp, grind =] lemma mem_disallowedY_iff {S : TrafficSignal} {tY t : ℝ} {x : StateVec} :
     x ∈ disallowedY S tY t ↔

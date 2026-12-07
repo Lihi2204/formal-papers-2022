@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zheng Shi, Haichuan Ding, Shaodan Ma,
    Kam-Weng Tam, Su Pan, "Inverse Moment Matching Based Analysis of Cooperative HARQ-IR over
-   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v1),
+   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v2),
    https://arxiv.org/abs/2209.10946. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalizes the equal transmit SNR model, outage probability bounds via the sum o
 SNRs, the exact confluent Lauricella $\Phi_2^{(M)}$ CDF representation for correlated Gamma sums
 (Theorem 3), the full diversity order $d = Mm$ under time-correlated Nakagami-$m$ fading, the
 reduced quasi-static diversity orders ($m$ for $M = 1$ and $2m$ for $M > 1$), and the long-term
-average throughput (LTAT) rate-selection optimization problem (`arXiv:2209.10946v1`).
+average throughput (LTAT) rate-selection optimization problem (`arXiv:2209.10946v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ average throughput (LTAT) rate-selection optimization problem (`arXiv:2209.10946
 
 ## Source correspondence
 
-* `TVT_round2.tex` (`arXiv:2209.10946v1`):
+* `TVT_round2.tex` (`arXiv:2209.10946v2`):
   - Section IV (`\label{sec:div_ord}`), `\label{eqn:diver_def}`–`\label{eqn:inf_gamm_conf}`,
     Theorem 3 (`\label{theorem:CDF}`), footnote 3:
     `equalSNROutageProb`, `equalSNRCondOutageProb`, `equalSNROutageProb_bounds`, `coopSNRSum`,

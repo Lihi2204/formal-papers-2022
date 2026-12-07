@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Deepest nodes in marked
-   ordered trees", arXiv:2202.05455 (v1), https://arxiv.org/abs/2202.05455. Original paper
+   ordered trees", arXiv:2202.05455 (v2), https://arxiv.org/abs/2202.05455. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 This module bounds the Lambert difference `lambert_sum_diff_isBigO`, establishes the
 prefactor-logarithm cancellation `prefactor_div_log_sq_cancellation`, and proves the
 $\Delta$-domain singular expansion `DComplex_delta_expansion` of `DComplex` at `z = 1 / 5`
-(`arXiv:2202.05455v1`, Section 4).
+(`arXiv:2202.05455v2`, Section 4).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ $\Delta$-domain singular expansion `DComplex_delta_expansion` of `DComplex` at `
 ## Source correspondence
 
 Section 4 (`\section{Asymptotics}`) of Helmut Prodinger, "Deepest nodes in marked ordered trees",
-`arXiv:2202.05455v1`.
+`arXiv:2202.05455v2`.
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # A characterization of abelian group codes in terms of their parameters
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Fatma Altunbulak Aksu and İpek Tuvay, *A characterization of abelian group codes in terms of their parameters* (`arXiv:2201.06366`, DOI `10.55730/1300-0098.3296`).
 
 ## Scope
@@ -33,7 +35,7 @@ All observations below concern the compiled LaTeX source `main.tex` of Fatma Alt
 - **Title**: *A characterization of abelian group codes in terms of their parameters*
 - **Author(s)**: Fatma Altunbulak Aksu, İpek Tuvay
 - **Copyright**: Copyright © 2022 Fatma Altunbulak Aksu, İpek Tuvay (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.06366 (`arXiv:2201.06366`); DOI: https://doi.org/10.55730/1300-0098.3296; Published (math.GR, DOI 10.55730/1300-0098.3296)
+- **Source**: https://arxiv.org/abs/2201.06366 (`arXiv:2201.06366v1`); DOI: https://doi.org/10.55730/1300-0098.3296; Published (math.GR, DOI 10.55730/1300-0098.3296)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -37,7 +37,7 @@ import TauCeti.Probability.Distributions.Gaussian.Projection
 Establishes the Gaussian orthogonal-projection F-distribution ratio bound, Lemma 3
 (`lemma:variancebound`), its `L¹`/`L²` moment corollaries, and the norm-ratio bounds used in
 Theorem 2 (`thm:lowerconvergencerate`) of Morinaga, Fukuchi, Sakuma, and Akimoto
-(`arXiv:2209.12467v1`).
+(`arXiv:2209.12467v4`).
 
 ## Main declarations
 - `ae_add_smul_ne_zero`, `ae_norm_sq_sub_inner_sq_pos`, `integrable_proj_ratio_stdGaussian`,
@@ -51,7 +51,7 @@ Theorem 2 (`thm:lowerconvergencerate`) of Morinaga, Fukuchi, Sakuma, and Akimoto
   `integral_min_log_norm_ratio_ge`, `integrable_sq_min_log_norm_ratio`,
   `integral_sq_min_log_norm_ratio_le`: Akimoto et al. (2022) Lemma 4.6 and `L²` norm-ratio bound.
 
-## Source correspondence (`template.tex`, `arXiv:2209.12467v1`)
+## Source correspondence (`template.tex`, `arXiv:2209.12467v4`)
 - Lemma 3 (`lemma:variancebound`, L665–677; Appendix proof `apdx:lemma:variancebound`, L2665–2759)
 - Theorem 2 (`thm:lowerconvergencerate`, L2127–2160) norm-ratio expectation and variance bounds
 

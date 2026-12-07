@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darryl D. Holm, Ruiao Hu, Oliver D. Street,
    "Coupling of waves to sea surface currents via horizontal density gradients",
-   arXiv:2202.04446 (v1), https://arxiv.org/abs/2202.04446, DOI:
+   arXiv:2202.04446 (v2), https://arxiv.org/abs/2202.04446, DOI:
    https://doi.org/10.1007/978-3-031-18988-3_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Casimir Invariants for the Block-Diagonal TPV Poisson Bracket
 
 Formalizes Theorem 4 (, lines 667–678) of Holm–Hu–Street
-(`arXiv:2202.04446v1`) under standard Lean axioms: the Casimir functionals
+(`arXiv:2202.04446v2`) under standard Lean axioms: the Casimir functionals
 $C_{\Phi,\Psi} = \int (\Phi(\rho) + Q\,\Psi(\rho))\,d^2r$, the printed and repaired
 block-diagonal Lie–Poisson brackets and their skew-symmetry under channel or biperiodic boundary
 conditions, the first variation and pointwise kernel property for both Poisson operators, bracket
@@ -32,7 +32,7 @@ solutions of `SatisfiesTpvSystem`, and a smooth nontrivial witness.
 
 * Section 2.3, Theorem 4 (,
   `\eqref{WC-BlockDiag-brkt-Casimirs}`, lines 667–678) and `\eqref{FS-diag-brkt-tau-B}`
-  (lines 616–645) of `main.tex` (`arXiv:2202.04446v1`).
+  (lines 616–645) of `main.tex` (`arXiv:2202.04446v2`).
 -/
 
 public section

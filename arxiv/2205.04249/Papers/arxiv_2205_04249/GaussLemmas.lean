@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Gauss's proof of
-   Descartes's rule of signs", arXiv:2205.04249 (v1), https://arxiv.org/abs/2205.04249. Original
+   Descartes's rule of signs", arXiv:2205.04249 (v2), https://arxiv.org/abs/2205.04249. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Data.List.SignVariations
 # Gauss's Sign-Variation Lemmas for Multiplication by `(x - λ)`
 
 This module formalizes Lemmas 3 and 4 of Section 3 (*Gauss's proof of Descartes's theorem*) of
-Melvyn B. Nathanson, *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v1`,
+Melvyn B. Nathanson, *Gauss's proof of Descartes's rule of signs* (`arXiv:2205.04249v2`,
 `main.tex`, lines 522–676).
 
 The proof follows Gauss's and Nathanson's argument faithfully:
@@ -42,7 +42,7 @@ The proof follows Gauss's and Nathanson's argument faithfully:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2205.04249v1`, Section 3):
+* `main.tex` (`arXiv:2205.04249v2`, Section 3):
   - Lemma 3 (, lines 528–655): `lemma_descartes_gauss`.
   - Lemma 4 (, lines 659–676): `lemma_descartes_iterated`.
 

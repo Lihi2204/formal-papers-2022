@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. J. Kronenburg, "Distinct Partitions and
-   Some q-Binomial Summation Identities", arXiv:2206.05062 (v1),
+   Some q-Binomial Summation Identities", arXiv:2206.05062 (v4),
    https://arxiv.org/abs/2206.05062. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 import TauCeti.Combinatorics.Enumerative.Partition.Conjugate
 
 /-!
-# Partition Counting Functions and Basic Identities (`arXiv:2206.05062v1`)
+# Partition Counting Functions and Basic Identities (`arXiv:2206.05062v4`)
 
 Defines the partition counting functions $P(n)$, $Q(n)$, $P(n, m)$, $Q(n, m)$, $P(n, m, p)$,
 $P^*(n, m, p)$, $Q(n, m, p)$, $Q^*(n, m, p)$, $P_{\mathrm{most}}(n, p)$, and
@@ -46,7 +46,7 @@ coefficient identities.
   $[X^n]\binom{m + p}{m}_X = P^*(n, m, p)$.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2206.05062v1`): Section 2 (`\label{pnmpsum}`
+- `main.tex` (`arXiv:2206.05062v4`): Section 2 (`\label{pnmpsum}`
   Eq. (2.2), Definition 2.1 `\label{gaussdef}` Eq. (2.3), `\label{pstar}` Eq. (2.4),
   `\label{pnmpeq}` Eq. (2.5), `\label{symm}` Eq. (2.6)) and Section 3 (`\label{qnmpeq}` Eq. (3.1),
   Eq. (3.8), Eq. (3.11), and lines 302, 304, 310 for `boundedAtMostPartCount_eq_maxPartCount_of_le`,

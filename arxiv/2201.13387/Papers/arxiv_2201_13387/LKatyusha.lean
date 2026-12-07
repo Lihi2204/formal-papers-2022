@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boxin Zhao, Boxiang Lyu, Mladen Kolar,
-   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v1),
+   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v3),
    https://arxiv.org/abs/2201.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 
 One-step conditional Lyapunov contraction, full-expectation linear convergence, `AdaOSMD` and
 importance-sampling specializations, accelerated spectral-gap complexity rate, and a joint 2D
-Euclidean witness for `arXiv:2201.13387v1` (*L-SVRG and L-Katyusha with Adaptive Sampling* by
+Euclidean witness for `arXiv:2201.13387v3` (*L-SVRG and L-Katyusha with Adaptive Sampling* by
 Boxin Zhao, Boxiang Lyu, and Mladen Kolar), proved under standard Lean axioms on canonical
 `TauCeti` and `Mathlib` carriers.
 
@@ -51,7 +51,7 @@ Boxin Zhao, Boxiang Lyu, and Mladen Kolar), proved under standard Lean axioms on
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2201.13387v1`):
+Anchored to `main.tex` (`arXiv:2201.13387v3`):
 * , ,
   : `condExp_katyushaLyapunov_succ_le`,
   `asLkatyusha_strongConvex_convergence`, `asLkatyusha_strongConvex_convergence_init`,

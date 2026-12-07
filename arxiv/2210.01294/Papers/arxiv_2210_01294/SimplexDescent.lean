@@ -20,23 +20,23 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Simplex Projected Steepest Descent Direction and Section V Witness
 
-Formalizes the quadratic projected steepest-descent direction subproblem (`\label{min:LP}`,
-Eqs. (24)–(25)) from Section V (`\label{sec:ipa}`) of `arXiv:2210.01294v1`, together with an
+Formalizes the quadratic projected steepest-descent direction subproblem (Eqs. (21a)–(21c))
+from Section V (`sections/optimization.tex:63-71`) of `arXiv:2210.01294v1`, together with an
 unconditional non-degenerate joint-hypothesis witness exercising the steepest-descent direction,
 hybrid boundary jump, uncertainty sensitivity ODE, and closed-loop PI Volterra sensitivity.
 
 ## Main declarations
-- `Papers.«arxiv-2210.01294».EuclideanSimplex`: probability simplex `Optimization.stdSimplex`.
-- `Papers.«arxiv-2210.01294».SimplexPerturbationSet`: feasible tangent directions preserving the
+- `Papers.arxiv_2210_01294.EuclideanSimplex`: probability simplex `Optimization.stdSimplex`.
+- `Papers.arxiv_2210_01294.SimplexPerturbationSet`: feasible tangent directions preserving the
   probability simplex `EuclideanSimplex M`.
-- `Papers.«arxiv-2210.01294».add_smul_mem_simplex`: step invariance on `[0, 1]`.
-- `Papers.«arxiv-2210.01294».existsUnique_simplexSteepestDescent`: existence, uniqueness, simplex
-  invariance, and variational descent inequality `inner ℝ g p⋆ ≥ ‖p⋆‖^2` for `\label{min:LP}`.
-- `Papers.«arxiv-2210.01294».sensitivityIPA_witness`: non-degenerate witness for steepest simplex
+- `Papers.arxiv_2210_01294.add_smul_mem_simplex`: step invariance on `[0, 1]`.
+- `Papers.arxiv_2210_01294.existsUnique_simplexSteepestDescent`: existence, uniqueness, simplex
+  invariance, and variational descent inequality `inner ℝ g p⋆ ≥ ‖p⋆‖^2` for Eqs. (21a)–(21c).
+- `Papers.arxiv_2210_01294.sensitivityIPA_witness`: non-degenerate witness for steepest simplex
   descent, hybrid state boundary jump, uncertainty sensitivity ODE, and PI Volterra sensitivity.
 
 ## Source correspondence
-- `sec:ipa`, quadratic program `\label{min:LP}` (`sections/optimization.tex:63-71`).
+- Section V, Quadratic Program (21a)–(21c) (`sections/optimization.tex:63-71`).
 -/
 
 public section
@@ -56,7 +56,7 @@ private lemma continuous_finset_sum_aux {X : Type*} [TopologicalSpace X] {ι : T
       (hf a (Finset.mem_insert_self a S)).add (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
     exact hadd.congr fun x ↦ (Finset.sum_insert (f := fun j ↦ f j x) ha).symm
 
-/-! ### 1. Simplex Projected Steepest Descent Direction (`\label{min:LP}`, Eqs. (24)–(25)) -/
+/-! ### 1. Simplex Projected Steepest Descent Direction (Eqs. (21a)–(21c)) -/
 
 /-- Probability simplex in `EuclideanSpace ℝ (Fin M)`, identified with
 `Optimization.stdSimplex (Fin M)`. -/
@@ -64,7 +64,7 @@ abbrev EuclideanSimplex (M : ℕ) : Set (EuclideanSpace ℝ (Fin M)) :=
   Optimization.stdSimplex (Fin M)
 
 /-- Feasible perturbation set `SimplexPerturbationSet M α` for the quadratic direction-finding
-subproblem (`\label{min:LP}`): perturbations `p` keeping `α + p ∈ [0, 1]^M` with `∑_m p_m = 0`. -/
+subproblem (Eqs. (21a)–(21c)): perturbations `p` keeping `α + p ∈ [0, 1]^M` with `∑_m p_m = 0`. -/
 def SimplexPerturbationSet (M : ℕ) (α : EuclideanSpace ℝ (Fin M)) :
     Set (EuclideanSpace ℝ (Fin M)) :=
   { p | ∀ m, 0 ≤ α m + p m ∧ α m + p m ≤ 1 ∧ ∑ r, p r = 0 }
@@ -146,7 +146,7 @@ theorem add_smul_mem_simplex {M : ℕ} {α p : EuclideanSpace ℝ (Fin M)}
     · rw [hα.2, (hp m₀).2.2, mul_zero, add_zero]
 
 /-- Existence, uniqueness, simplex invariance, and variational descent inequality for the
-projected steepest-descent direction (`\label{min:LP}`, Eqs. (24)–(25)):
+projected steepest-descent direction (Quadratic Program (21a)–(21c)):
 1. There exists a unique global minimizer `p⋆ ∈ SimplexPerturbationSet M α` of `‖g - p‖^2`.
 2. `α + ρ • p⋆ ∈ EuclideanSimplex M` for all `ρ ∈ [0, 1]`.
 3. `inner ℝ g p⋆ ≥ ‖p⋆‖^2` (strict descent `inner ℝ g p⋆ > 0` whenever `p⋆ ≠ 0`). -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei N. Soklakov, "Information Geometry
-   of Risks and Returns", arXiv:2206.08753 (v1), https://arxiv.org/abs/2206.08753. Original
+   of Risks and Returns", arXiv:2206.08753 (v3), https://arxiv.org/abs/2206.08753. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Pure Investment and Hedge–Investment Duality
 
 Formalization in Lean 4 under standard Lean axioms of Sections 2, 5.3, and Appendices A.5, A.8.2,
-and A.8.4 of Andrei N. Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v1`,
+and A.8.4 of Andrei N. Soklakov, *Information Geometry of Risks and Returns* (`arXiv:2206.08753v3`,
 2022): pure investment expected-utility maximization, payoff elasticity, relative payoff
 elasticity, risk-aversion scaling along the `e`-geodesic, and bidirectional hedge–investment
 duality.

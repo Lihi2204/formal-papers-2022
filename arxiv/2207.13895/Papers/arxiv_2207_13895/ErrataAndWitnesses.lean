@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xue Gong, Desmond J. Higham, Konstantinos
-   Zygalakis, "Generative Hypergraph Models and Spectral Embedding", arXiv:2207.13895 (v1),
+   Zygalakis, "Generative Hypergraph Models and Spectral Embedding", arXiv:2207.13895 (v2),
    https://arxiv.org/abs/2207.13895. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 /-!
 # Statement Discrepancy Counterexamples and Non-Vacuity Witnesses
 
-This module completes the formalization of Gong, Higham, and Zygalakis (`arXiv:2207.13895v1`) by:
+This module completes the formalization of Gong, Higham, and Zygalakis (`arXiv:2207.13895v2`) by:
 
 1. Constructing a concrete non-degenerate mixed dyadic–triadic hypergraph (`witnessHypergraph` on
    `Fin 3` with edges `{{0, 1}, {1, 2}, {0, 1, 2}}` and weights `c_2 = 1, c_3 = 1/3`), proving its
@@ -42,7 +42,7 @@ This module completes the formalization of Gong, Higham, and Zygalakis (`arXiv:2
 
 ## Formalization notes
 
-- Lines 272 and 362 of `main.tex` (`arXiv:2207.13895v1`) print
+- Lines 272 and 362 of `main.tex` (`arXiv:2207.13895v2`) print
   `\mathbf{x}'\mathbf{1} = 1` and `\boldsymbol{\psi}^H\mathbf{1} = 1` in place of
   `\mathbf{x}'\mathbf{1} = 0` and `\boldsymbol{\psi}^H\mathbf{1} = 0`; disproved generally and
   constructively on `witnessHypergraph` below.

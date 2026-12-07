@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Craig Miller,
-   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v1),
-   https://arxiv.org/abs/2204.03377v1. Original paper copyright (c) 2022 Craig Miller, licensed
+   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v2),
+   https://arxiv.org/abs/2204.03377v2. Original paper copyright (c) 2022 Craig Miller, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,7 +15,7 @@ public import PaperLib.GroupTheory.Semigroup.RHeight
 # $\mathcal{R}$-Height Preliminaries and Elementary Chain Lemmas
 
 This module formalizes Section 2 (`sec:preliminaries`) of Craig Miller,
-*"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v1`), establishing
+*"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v2`), establishing
 the elementary results on chains of $\mathcal{R}$-classes, minimal ideals, kernels, and bi-ideals:
 
 1. **Strict $\mathcal{R}$-order helpers**: transitivity and subsemigroup inheritance
@@ -48,7 +48,7 @@ the elementary results on chains of $\mathcal{R}$-classes, minimal ideals, kerne
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2204.03377v1`, Section 2):
+- `main.tex` (`arXiv:2204.03377v2`, Section 2):
   - `\label{max+min}`: `Papers.arxiv_2204_03377.exists_max_min_greenRPoset_and_isKernel`.
   - `\label{R-height1}`:
     `Papers.arxiv_2204_03377.rHeight_eq_one_iff_eq_sUnion_minimalRightIdeals`.

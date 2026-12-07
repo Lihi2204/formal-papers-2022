@@ -1,5 +1,7 @@
 # Quantum Metrology of Noisy Spreading Channels (`arXiv:2208.09386`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package contains a Lean 4 (`v4.36.0`) formalization of Wojciech Górecki, Alberto Riccardi,
 and Lorenzo Maccone, *"Quantum metrology of noisy spreading channels"* (`arXiv:2208.09386`,
 DOI `10.1103/PhysRevLett.129.240503`), proved unconditionally under standard Lean axioms
@@ -12,7 +14,7 @@ with compiling counterexamples in `## Formalization Notes` below.
 - **Title**: *Quantum metrology of noisy spreading channels*
 - **Author(s)**: Wojciech Górecki, Alberto Riccardi, Lorenzo Maccone
 - **Copyright**: Copyright © 2022 Wojciech Górecki, Alberto Riccardi, Lorenzo Maccone (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.09386 (`arXiv:2208.09386`); DOI: https://doi.org/10.1103/PhysRevLett.129.240503
+- **Source**: https://arxiv.org/abs/2208.09386 (`arXiv:2208.09386v2`); DOI: https://doi.org/10.1103/PhysRevLett.129.240503
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

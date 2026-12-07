@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Uriarte, David Pardo, Ignacio Muga,
    Judit Muñoz-Matute, "A Deep Double Ritz Method (D$^2$RM) for solving Partial Differential
-   Equations using Neural Networks", arXiv:2211.03627 (v1), https://arxiv.org/abs/2211.03627v1, DOI:
+   Equations using Neural Networks", arXiv:2211.03627 (v3), https://arxiv.org/abs/2211.03627v3, DOI:
    https://doi.org/10.1016/j.cma.2023.115892. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2211_03627.DoubleRitz
 
 This module formalizes Appendix A and the limit non-uniqueness remark from Section 2.2 of Carlos
 Uriarte, David Pardo, Ignacio Muga, and Judit Muñoz-Matute, *A Deep Double Ritz Method (D²RM) for
-solving Partial Differential Equations using Neural Networks* (`arXiv:2211.03627v1`,
+solving Partial Differential Equations using Neural Networks* (`arXiv:2211.03627v3`,
 `main.tex`, line 201 and lines 1134–1171):
 
 1. **Residual Riesz representative and unit-sphere test maximizer**: for a continuous bilinear form

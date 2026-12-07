@@ -56,7 +56,7 @@ axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2211.14101v1`):
+- `main.tex` (`arXiv:2211.14101v2`):
   -  and  (`graph_transversal_extremal_values` and all fourteen
     entry theorems, Section 2 proof lines 419–471).
 

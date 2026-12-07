@@ -18,7 +18,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Infinite-Vector Subsampling via Iterated Kadison–Singer Partition
 
-Formalization of Section 4 of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v1`,
+Formalization of Section 4 of Dolbeault, Krieg, and Ullrich (`arXiv:2204.12621v2`,
 `main.tex` L823--1110): block operators and top-left `m × m` submatrices on
 $\ell^2(\mathbb{I})$ ($\mathbb{I} = \{k \in \mathbb{N} : k < M\}$) and $\ell^2(\mathbb{N}_0)$,
 reduction to finite dimension (`subsec:dimension`), identity padding (`main.tex` L918--956),

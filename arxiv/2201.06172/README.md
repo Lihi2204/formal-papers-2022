@@ -1,5 +1,7 @@
 # On the $c$-Differential Spectrum of Power Functions over Finite Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source of K. Zhang and H. D. Yan, *On the $c$-differential spectrum of power functions over finite fields* (`arXiv:2201.06172v1`), using the compiled PDF's shared numbering across theorems and lemmas (Lemmas 1–3, Theorem 4, Lemmas 5–6, Theorems 7–12, Lemma 13, Theorem 14, Lemma 15, Theorem 16).

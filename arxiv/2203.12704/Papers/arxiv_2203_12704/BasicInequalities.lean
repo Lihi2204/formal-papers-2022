@@ -87,14 +87,14 @@ comparison lemmas for odd prime powers.
 
 ## Source correspondence
 
-* Lemma 2.1 (`\label{lem2.1}` in `arXiv:2203.12704`):
+* Lemma 2.1 (`arXiv:2203.12704v1`):
   * Clause (1): `isLeast_quad_deg_ratio_Icc_three_half`
   * Clause (2): `isLeast_quad_deg_ratio_Icc_five_half`
   * Clause (3): `isLeast_quad_deg_ratio_Icc_five_quarter`
   * Clause (4): `isLeast_lin_deg_ratio_Icc_three_half`
   * Clause (5): `isLeast_lin_deg_ratio_Icc_five_half`
   * Combined: `isLeast_deg_ratios_on_Icc`
-* Lemma 2.2 (`\label{lem2.2}` in `arXiv:2203.12704`): `strictMonoOn_and_isLeast_rpow_deg_bounds`
+* Lemma 2.2 (`arXiv:2203.12704v1`): `strictMonoOn_and_isLeast_rpow_deg_bounds`
   (with component lemmas `strictMonoOn_three_mul_rpow_add_two_div`,
   `isLeast_three_mul_rpow_add_two_div_Ici`, `strictMonoOn_three_mul_rpow_div_add_two`,
   `isLeast_three_mul_rpow_div_add_two_Ici`, `strictMonoOn_three_mul_rpow_sub_one_div`, and

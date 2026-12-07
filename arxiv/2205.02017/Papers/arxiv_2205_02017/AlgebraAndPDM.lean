@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bijan Bagchi, Rahul Ghosh, Christiane
    Quesne, "So (2, 1) algebra, local Fermi velocity, and position-dependent mass Dirac
-   equation", arXiv:2205.02017 (v1), https://arxiv.org/abs/2205.02017, DOI:
+   equation", arXiv:2205.02017 (v2), https://arxiv.org/abs/2205.02017, DOI:
    https://doi.org/10.1088/1751-8121/ac8588. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -41,7 +41,7 @@ import TauCeti.Analysis.Calculus.ParametricFDeriv
 Formalization of the $\mathrm{so}(2, 1)$ Lie algebra, Casimir operator and ladder shifts,
 von Roos PDM kinetic energy operator and ambiguity reduction, differential $\mathrm{so}(2, 1)$
 realization, separation-of-variables Casimir reduction, and Liouville equivalence under standard
-Lean axioms (`main-bis.tex:95-170`, `arXiv:2205.02017v1`).
+Lean axioms (`main-bis.tex:95-170`, `arXiv:2205.02017v2`).
 -/
 
 public section

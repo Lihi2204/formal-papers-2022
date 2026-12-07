@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
    "Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems",
-   arXiv:2202.06207 (v1), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
+   arXiv:2202.06207 (v2), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -27,7 +27,7 @@ This module formalizes the uplink communication outage probability and ergodic r
 the radar sensing mutual information and water-filling maximal sensing rate, the uplink
 frequency-division sensing and communications (FDSAC) high-SNR slopes and diversity order, the
 downward-closed communication-sensing rate regions, and the Section VI numerical benchmark
-instantiation of Ouyang, Liu, and Yang (arXiv:2202.06207v1), proved under standard Lean axioms.
+instantiation of Ouyang, Liu, and Yang (arXiv:2202.06207v2), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -90,7 +90,7 @@ instantiation of Ouyang, Liu, and Yang (arXiv:2202.06207v1), proved under standa
 ## Formalization Notes
 
 * Section IV-A, Theorem 5 (, `Manuscript.tex` line 250 of
-  `arXiv:2202.06207v1`): the inner harmonic sum upper limit in the high-SNR expansion of the
+  `arXiv:2202.06207v2`): the inner harmonic sum upper limit in the high-SNR expansion of the
   uplink ergodic communication rate $\mathcal{R}_{\mathrm{u}, \mathrm{c}}$ is printed as
   $M - t - 1$ (using the BS transmit antenna count $M$) rather than $N - t - 1$ (using the BS
   receive antenna count $N$ of $\mathbf{H}_{\mathrm{u}} \in \mathbb{C}^{N \times K}$). For

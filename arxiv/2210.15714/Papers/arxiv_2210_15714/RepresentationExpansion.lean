@@ -13,7 +13,9 @@ public import Papers.arxiv_2210_15714.RepresentationComplex
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fintype.Perm
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -33,7 +35,7 @@ Gotlib and Kaufman, *List Agreement Expansion from Coboundary Expansion* (`arXiv
 
 ## Main results
 
-* `simplicialIso_link_repComplexCore`: `K_c ≅ R̂ᵏ_c(K)`
+* `simplicialIsoLinkRepComplexCore`: `K_c ≅ R̂ᵏ_c(K)`
   (`the-representation-complex-around-a-core-is-isomorphic-to-links`).
 * `weight_repComplex_eq_coreWeightRatio_mul`: weight proportionality `w_{R̂ᵏ} = t_c w_{R̂ᵏ_c}`.
 * `cochain1DistToCocycle_repComplex_eq_sum`, `restrictToCore_minimizes_of_minimizes_cocycle`:
@@ -43,6 +45,8 @@ Gotlib and Kaufman, *List Agreement Expansion from Coboundary Expansion* (`arXiv
 * `cochain2NormD1_repComplex_eq_sum` and `repComplex_expands_dim1`: coboundary operator
   decomposition (`co-boundary-operator-around-a-core`) and first-dimensional cocycle expansion
   (`representation-complex-expands-in-first-dimension`).
+* `repComplex_not_coboundaryExpander`: witnesses `main.tex:383, 1234` that `R̂ᵏ(K)` has nontrivial
+  `1`-cohomology and is not a coboundary expander (here on `Δ₃` for `k = 1`, `G = S₂`).
 -/
 
 public section
@@ -122,7 +126,7 @@ def repComplexCore [DecidableEq V] (K : PureComplex V d) {k : ℕ} (hk : k < d)
 theorem mem_repComplexCore_iff [DecidableEq V] (K : PureComplex V d) {k : ℕ}
     (hk : k < d) {c : Finset V} (hc : c ∈ K.facesOfCard k) {s : Finset (Finset V)} :
     s ∈ (repComplexCore K hk c hc).toComplex ↔
-      s ∈ (repComplex K k hk.le).toComplex ∧ ∀ v ∈ s, c ⊆ v := Iff.rfl
+      s ∈ (repComplex K k hk.le).toComplex ∧ ∀ v ∈ s, c ⊆ v := by rfl
 
 /-- For any face `s ∈ R̂ᵏ_c(K)` with `2 ≤ s.card`, `faceCore s = c`. -/
 theorem faceCore_eq_of_mem_repComplexCore [DecidableEq V] (K : PureComplex V d) {k : ℕ}
@@ -164,7 +168,7 @@ theorem mem_facesOfCard_eq_empty_or_mem (K : PureComplex V d) {k : ℕ} {c : Fin
 /-- Lemma `the-representation-complex-around-a-core-is-isomorphic-to-links` (Section 3.2,
 `main.tex:1065-1090`): for every core `c ∈ K.facesOfCard k` (`k < d`), the link `K_c` is
 simplicially isomorphic to `R̂ᵏ_c(K)`. -/
-noncomputable def simplicialIso_link_repComplexCore [DecidableEq V] (K : PureComplex V d)
+noncomputable def simplicialIsoLinkRepComplexCore [DecidableEq V] (K : PureComplex V d)
     {k : ℕ} (hk : k < d) (c : Finset V) (hc : c ∈ K.facesOfCard k) :
     PureComplex.SimplicialIso
       (K.link c (mem_facesOfCard_eq_empty_or_mem K hc)
@@ -297,7 +301,8 @@ noncomputable def coreWeightRatio [DecidableEq V] (K : PureComplex V d) {k : ℕ
 theorem coreWeightRatio_nonneg [DecidableEq V] (K : PureComplex V d) {k : ℕ} (hk : k < d)
     (c : Finset V) (hc : c ∈ K.facesOfCard k) : 0 ≤ coreWeightRatio K hk c hc := by
   unfold coreWeightRatio
-  positivity
+  exact div_nonneg (Nat.cast_nonneg (repComplexCore K hk c hc).topFaces.card)
+    (Nat.cast_nonneg _)
 
 /-- Lemma (Section 3.2, `main.tex:1097-1107`): for every face `s ∈ R̂ᵏ_c(K)` of dimension `≥ 1`
 (so `faceCore s = c`), `w_{R̂ᵏ(K)}(s) = t_c * w_{R̂ᵏ_c(K)}(s)`. -/
@@ -359,12 +364,13 @@ noncomputable def cochainAroundCore [DecidableEq V] (K : PureComplex V d) {k : �
       · exact α.apply_swap u v
       · simp)
 
+open TauCeti (Cochain) in
 @[simp]
 theorem cochainAroundCore_apply_of_adj [DecidableEq V] (K : PureComplex V d) {k : ℕ} (hk : k ≤ d)
     (c : Finset V) (α : TauCeti.Cochain (repComplex K k hk).toTwoComplex G)
     {u v : Finset V} (huv : (repComplex K k hk).toTwoComplex.Adj u v) :
     cochainAroundCore K hk c α u v = if u ∩ v = c then α u v else 1 :=
-  TauCeti.Cochain.ofFn_apply_of_adj _ huv
+  Cochain.ofFn_apply_of_adj (X := (repComplex K k hk).toTwoComplex) _ huv
 
 /-- The `1`-cochain on `R̂ᵏ_c(K)` obtained by restricting `α ∈ C¹(R̂ᵏ(K); G)` to edges with core
 `c`. -/
@@ -375,13 +381,14 @@ noncomputable def restrictToCore [DecidableEq V] (K : PureComplex V d) {k : ℕ}
   TauCeti.Cochain.ofFn (repComplexCore K hk c hc).toTwoComplex
     (fun u v => α u v) (fun u v _ => α.apply_swap u v)
 
+open TauCeti (Cochain) in
 @[simp]
 theorem restrictToCore_apply_of_adj [DecidableEq V] (K : PureComplex V d) {k : ℕ} (hk : k < d)
     (c : Finset V) (hc : c ∈ K.facesOfCard k)
     (α : TauCeti.Cochain (repComplex K k hk.le).toTwoComplex G)
     {u v : Finset V} (huv : (repComplexCore K hk c hc).toTwoComplex.Adj u v) :
     restrictToCore K hk c hc α u v = α u v :=
-  TauCeti.Cochain.ofFn_apply_of_adj _ huv
+  Cochain.ofFn_apply_of_adj (X := (repComplexCore K hk c hc).toTwoComplex) _ huv
 
 /-- Adjacency in `R̂ᵏ_c(K)` implies adjacency in `R̂ᵏ(K)` with `u ∩ v = c`. -/
 theorem adj_repComplex_of_adj_repComplexCore [DecidableEq V] (K : PureComplex V d)
@@ -839,7 +846,7 @@ theorem repComplexCore_expands [DecidableEq V] (K : PureComplex V d) {k : ℕ} (
   have hccard : c.card = k := K.card_of_mem_facesOfCard hc
   have hlink := ((PureComplex.isCoboundaryExpander_iff K G γ).mp hK).2 c
     (mem_facesOfCard_eq_empty_or_mem K hc) (by omega)
-  let e := simplicialIso_link_repComplexCore K (by omega : k < d) c hc
+  let e := simplicialIsoLinkRepComplexCore K (by omega : k < d) c hc
   have h0 : PureComplex.ExpandsDim0
       (K.link c (mem_facesOfCard_eq_empty_or_mem K hc) (by omega)) G γ := hlink.1
   have h1 : PureComplex.ExpandsDim1
@@ -851,7 +858,8 @@ theorem repComplexCore_expands [DecidableEq V] (K : PureComplex V d) {k : ℕ} (
 /-- Lemma `representation-complex-expands-in-first-dimension` (Section 3.2, `main.tex:1215-1233`):
 if `K` is a `γ`-coboundary expander with finite group `G` and `k + 2 ≤ d`, then for every
 `1`-cochain `α ∈ C¹(R̂ᵏ(K); G)`,
-`γ * dist(α, Z¹(R̂ᵏ(K); G)) ≤ ‖d₁ α‖_{R̂ᵏ(K)}`. -/
+`γ * dist(α, Z¹(R̂ᵏ(K); G)) ≤ ‖d₁ α‖_{R̂ᵏ(K)}` (cocycle expansion, matching `main.tex:1219` up to
+its stray subscript typo `\repcplx{\stdcomplex}_\stdface`). -/
 theorem repComplex_expands_dim1 [DecidableEq V] [Finite G] (K : PureComplex V d) {k : ℕ}
     (hk : k + 2 ≤ d) {γ : ℝ} (hK : PureComplex.IsCoboundaryExpander K G γ)
     (α : TauCeti.Cochain (repComplex K k (by omega)).toTwoComplex G) :
@@ -885,5 +893,99 @@ theorem repComplex_expands_dim1 [DecidableEq V] [Finite G] (K : PureComplex V d)
         mul_le_mul_of_nonneg_left hmul (coreWeightRatio_nonneg K (by omega) c.1 c.2)
 
 end CochainDecomposition
+
+/-- Witness confirming `main.tex:383, 1234` that the representation complex `R̂¹(Δ₃)` has
+nontrivial `1`-cohomology and is NOT a `1`-coboundary expander (even though `Δ₃` itself is a
+`1`-coboundary expander): there exists a `1`-cocycle `α ∈ Z¹(R̂¹(Δ₃); S₂)` (`‖d₁ α‖ = 0`) that is
+not a `1`-coboundary (`0 < dist(α, B¹)`), supported on the empty triangle
+`{{0, 1}, {0, 2}, {1, 2}}`. -/
+theorem repComplex_not_coboundaryExpander (K : PureComplex (Fin 4) 3)
+    (hK_complete : ∀ σ : Finset (Fin 4), σ ∈ K.toComplex ↔ σ.Nonempty) :
+    let R := repComplex K 1 (by omega)
+    (∃ α : TauCeti.Cochain R.toTwoComplex (Equiv.Perm (Fin 2)),
+      PureComplex.IsOneCocycle R α ∧
+      ¬ PureComplex.IsOneCoboundary R α ∧
+      PureComplex.cochain2NormD1 R α = 0 ∧
+      0 < PureComplex.cochain1DistToCoboundary R α) ∧
+    (∀ γ : ℝ, 0 < γ → ¬ PureComplex.ExpandsDim1 R (Equiv.Perm (Fin 2)) γ) := by
+  classical
+  let R := repComplex K 1 (by omega)
+  let s : Equiv.Perm (Fin 2) := Equiv.swap 0 1
+  let h : Finset (Fin 4) → Finset (Fin 4) → Equiv.Perm (Fin 2) :=
+    fun c u => if c = ({0} : Finset (Fin 4)) ∧ u = ({0, 1} : Finset (Fin 4)) then s else 1
+  let α : TauCeti.Cochain R.toTwoComplex (Equiv.Perm (Fin 2)) :=
+    TauCeti.Cochain.ofFn R.toTwoComplex
+      (fun u v => h (u ∩ v) u * (h (u ∩ v) v)⁻¹)
+      (fun u v _ => by rw [inter_comm v u]; group)
+  have hcoc : PureComplex.IsOneCocycle R α := by
+    refine (isOneCocycle_repComplex_iff K (by omega : 1 < 3) α).mpr fun c hc => ?_
+    have hrest : restrictToCore K (by omega : 1 < 3) c hc α =
+        PureComplex.d0 (repComplexCore K (by omega : 1 < 3) c hc) (h c) := by
+      ext u v huv
+      obtain ⟨huvR, hinter⟩ := adj_repComplex_of_adj_repComplexCore K (by omega) hc huv
+      rw [restrictToCore_apply_of_adj K (by omega) c hc α huv,
+        TauCeti.Cochain.ofFn_apply_of_adj _ huvR,
+        PureComplex.d0_apply_of_adj _ _ huv, hinter]
+    rw [hrest]
+    exact PureComplex.isOneCocycle_of_isOneCoboundary _
+      ((PureComplex.isOneCoboundary_iff_exists_d0 _ _).mpr ⟨h c, rfl⟩)
+  have hnotcob : ¬ PureComplex.IsOneCoboundary R α := by
+    intro hcob
+    obtain ⟨g, hg⟩ := (PureComplex.isOneCoboundary_iff_exists_d0 R α).mp hcob
+    let u : Finset (Fin 4) := {0, 1}
+    let v : Finset (Fin 4) := {0, 2}
+    let w : Finset (Fin 4) := {1, 2}
+    have hdim1 : ∀ {a b : Finset (Fin 4)}, a ∈ K.facesOfDim 1 → b ∈ K.facesOfDim 1 →
+        a ≠ b → (a ∪ b).card = 3 → (a ∩ b).card = 1 → R.toTwoComplex.Adj a b := by
+      intro a b ha hb hab hun hcard
+      refine (repComplex_adj_iff K (by omega)).mpr ⟨hab, ha, hb, ?_, hcard⟩
+      exact (K.mem_facesOfDim 2).mpr ⟨(hK_complete _).mpr (by
+        obtain ⟨x, hx⟩ := (hK_complete a).mp ((K.mem_facesOfDim 1).mp ha).1
+        exact ⟨x, mem_union_left b hx⟩), hun⟩
+    have hu : u ∈ K.facesOfDim 1 :=
+      (K.mem_facesOfDim 1).mpr ⟨(hK_complete u).mpr (by decide), by decide⟩
+    have hv : v ∈ K.facesOfDim 1 :=
+      (K.mem_facesOfDim 1).mpr ⟨(hK_complete v).mpr (by decide), by decide⟩
+    have hw : w ∈ K.facesOfDim 1 :=
+      (K.mem_facesOfDim 1).mpr ⟨(hK_complete w).mpr (by decide), by decide⟩
+    have huv : R.toTwoComplex.Adj u v := hdim1 hu hv (by decide) (by decide) (by decide)
+    have hvw : R.toTwoComplex.Adj v w := hdim1 hv hw (by decide) (by decide) (by decide)
+    have hwu : R.toTwoComplex.Adj w u := hdim1 hw hu (by decide) (by decide) (by decide)
+    have hα : α.holonomy u v w = s := by
+      rw [TauCeti.Cochain.holonomy_def,
+        TauCeti.Cochain.ofFn_apply_of_adj _ huv,
+        TauCeti.Cochain.ofFn_apply_of_adj _ hvw,
+        TauCeti.Cochain.ofFn_apply_of_adj _ hwu]
+      have h1 : u ∩ v = {0} := by decide
+      have h2 : v ∩ w = {2} := by decide
+      have h3 : w ∩ u = {1} := by decide
+      have hv01 : v ≠ ({0, 1} : Finset (Fin 4)) := by decide
+      have h20 : ({2} : Finset (Fin 4)) ≠ {0} := by decide
+      have h10 : ({1} : Finset (Fin 4)) ≠ {0} := by decide
+      simp only [h, h1, h2, h3, hv01, h20, h10, and_self, and_false, false_and, ↓reduceIte,
+        inv_one, mul_one]
+      rfl
+    have hd0 : (PureComplex.d0 R g).holonomy u v w = 1 := by
+      rw [TauCeti.Cochain.holonomy_def,
+        PureComplex.d0_apply_of_adj R g huv,
+        PureComplex.d0_apply_of_adj R g hvw,
+        PureComplex.d0_apply_of_adj R g hwu]
+      group
+    have hs1 : s = 1 := by
+      have heq := congrArg (fun c => c.holonomy u v w) hg
+      exact hα.symm.trans (heq.trans hd0)
+    have hs0 : s 0 = (1 : Equiv.Perm (Fin 2)) 0 := congrArg (fun π => π 0) hs1
+    simp [s] at hs0
+  have hnorm0 : PureComplex.cochain2NormD1 R α = 0 :=
+    (PureComplex.cochain2NormD1_eq_zero_iff R).mpr hcoc
+  have hdist_pos : 0 < PureComplex.cochain1DistToCoboundary R α := by
+    have hne : PureComplex.cochain1DistToCoboundary R α ≠ 0 := by
+      intro h0
+      exact hnotcob ((PureComplex.cochain1DistToCoboundary_eq_zero_iff R).mp h0)
+    exact lt_of_le_of_ne (PureComplex.cochain1DistToCoboundary_nonneg R α) (Ne.symm hne)
+  refine ⟨⟨α, hcoc, hnotcob, hnorm0, hdist_pos⟩, fun γ hγ hexp => ?_⟩
+  have hle := (PureComplex.expandsDim1_iff R (Equiv.Perm (Fin 2)) γ).mp hexp α
+  rw [hnorm0] at hle
+  linarith [mul_pos hγ hdist_pos]
 
 end Papers.arxiv_2210_15714

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Albright, Kimberly P. Hadaway, Ari
    Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix, "On the Edge Derivative
-   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v1,
+   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v2,
    https://arxiv.org/abs/2211.01495. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Edge Derivative of Kemeny's Constant, Bounds, and Extremal Conjectures
 
 Formalization of Section 3 of *On the Edge Derivative of the Normalized Laplacian with
-Applications to Kemeny's Constant* (`arXiv:2211.01495v1`), under standard Lean axioms:
+Applications to Kemeny's Constant* (`arXiv:2211.01495v2`), under standard Lean axioms:
 
 1. **Analytical Moore–Penrose trace derivative bridge**: for any connected finite simple graph `G`
    and any finite set `E_C` of non-diagonal vertex pairs, the parameterized Kemeny trace

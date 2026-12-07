@@ -65,10 +65,11 @@ on edges of `K` (Definition in Section 2.1, `main.tex:546-549`). -/
 noncomputable def d0 (K : PureComplex V d) (f : V → G) : TauCeti.Cochain K.toTwoComplex G :=
   TauCeti.Cochain.ofFn K.toTwoComplex (fun u v => f u * (f v)⁻¹) fun _ _ _ => by group
 
+open TauCeti (Cochain) in
 @[simp]
 theorem d0_apply_of_adj (K : PureComplex V d) (f : V → G) {u v : V}
     (huv : K.toTwoComplex.Adj u v) : d0 K f u v = f u * (f v)⁻¹ :=
-  TauCeti.Cochain.ofFn_apply_of_adj _ huv
+  Cochain.ofFn_apply_of_adj (X := K.toTwoComplex) _ huv
 
 /-- A `0`-cochain `f : V → G` is a `0`-coboundary (`B⁰(K; G)`) if it is constant on the vertices
 of `K` (`f = d_{-1} c`). -/
@@ -105,7 +106,7 @@ def IsOneCocycle (K : PureComplex V d) (α : TauCeti.Cochain K.toTwoComplex G) :
 theorem isOneCocycle_iff (K : PureComplex V d) (α : TauCeti.Cochain K.toTwoComplex G) :
     IsOneCocycle K α ↔
       ∀ t ∈ K.facesOfDim 2, ∀ u ∈ t, ∀ v ∈ t, ∀ w ∈ t, α.holonomy u v w = 1 :=
-  Iff.rfl
+  by rfl
 
 /-- Fact (Section 2.1, `main.tex:575-577`): `B⁰(K; G) ⊆ Z⁰(K; G)`. -/
 theorem isZeroCocycle_of_isZeroCoboundary (K : PureComplex V d) {f : V → G}
@@ -136,10 +137,11 @@ theorem isOneCocycle_of_isOneCoboundary (K : PureComplex V d)
     (K.toTwoComplex.adj_of_mem_triangles ht hv hw hvw)
     (K.toTwoComplex.adj_of_mem_triangles ht hw hu hwu)
 
+open TauCeti (Cochain) in
 /-- The trivial `1`-cochain `1` is a `1`-cocycle. -/
 theorem isOneCocycle_one (K : PureComplex V d) :
     IsOneCocycle K (1 : TauCeti.Cochain K.toTwoComplex G) :=
-  isOneCocycle_of_isOneCoboundary K TauCeti.Cochain.isCoboundary_one
+  isOneCocycle_of_isOneCoboundary K Cochain.isCoboundary_one
 
 /-- Pointwise norm `‖f‖_K` of a `0`-cochain `f : V → G` (Definition in Section 2.1). -/
 noncomputable def cochain0Norm (K : PureComplex V d) (f : V → G) : ℝ := by
@@ -178,7 +180,7 @@ theorem cochain0Dist_eq (K : PureComplex V d) (f₁ f₂ : V → G)
     cochain0Dist K f₁ f₂ =
       K.faceNorm ((K.facesOfDim 0).filter (fun s => ∃ v ∈ s, f₁ v ≠ f₂ v)) := by
   unfold cochain0Dist
-  congr 1
+  refine congrArg K.faceNorm ?_
   ext s
   simp
 
@@ -188,7 +190,7 @@ theorem cochain1Norm_eq (K : PureComplex V d) (α : TauCeti.Cochain K.toTwoCompl
     cochain1Norm K α =
       K.faceNorm ((K.facesOfDim 1).filter (fun e => ∃ u ∈ e, ∃ v ∈ e, α u v ≠ 1)) := by
   unfold cochain1Norm
-  congr 1
+  refine congrArg K.faceNorm ?_
   ext e
   simp
 
@@ -198,7 +200,7 @@ theorem cochain1Dist_eq (K : PureComplex V d) (α β : TauCeti.Cochain K.toTwoCo
     cochain1Dist K α β =
       K.faceNorm ((K.facesOfDim 1).filter (fun e => ∃ u ∈ e, ∃ v ∈ e, α u v ≠ β u v)) := by
   unfold cochain1Dist
-  congr 1
+  refine congrArg K.faceNorm ?_
   ext e
   simp
 
@@ -209,7 +211,7 @@ theorem cochain2NormD1_eq (K : PureComplex V d) (α : TauCeti.Cochain K.toTwoCom
       K.faceNorm ((K.facesOfDim 2).filter
         (fun t => ∃ u ∈ t, ∃ v ∈ t, ∃ w ∈ t, α.holonomy u v w ≠ 1)) := by
   unfold cochain2NormD1
-  congr 1
+  refine congrArg K.faceNorm ?_
   ext t
   simp
 
@@ -282,13 +284,13 @@ theorem cochain2NormD1_nonneg (K : PureComplex V d) (α : TauCeti.Cochain K.toTw
 theorem cochain1Dist_self (K : PureComplex V d) (α : TauCeti.Cochain K.toTwoComplex G) :
     cochain1Dist K α α = 0 := by
   classical
-  simp [cochain1Dist]
+  simp [cochain1Dist, K.faceNorm_empty]
 
 theorem cochain1Dist_comm (K : PureComplex V d) (α β : TauCeti.Cochain K.toTwoComplex G) :
     cochain1Dist K α β = cochain1Dist K β α := by
   classical
   unfold cochain1Dist
-  congr 1
+  refine congrArg K.faceNorm ?_
   ext e
   simp only [mem_filter, ne_comm]
 
@@ -420,11 +422,12 @@ theorem cochain1DistToCoboundary_le (K : PureComplex V d)
     cochain1DistToCoboundary K α ≤ cochain1Dist K α φ :=
   csInf_le (bddBelow_cochain1DistToCoboundary K α) ⟨φ, hφ, rfl⟩
 
+open TauCeti (Cochain) in
 /-- Since `B¹ ⊆ Z¹`, the distance to `Z¹` is at most the distance to `B¹`. -/
 theorem cochain1DistToCocycle_le_distToCoboundary (K : PureComplex V d)
     (α : TauCeti.Cochain K.toTwoComplex G) :
     cochain1DistToCocycle K α ≤ cochain1DistToCoboundary K α := by
-  refine le_csInf ⟨cochain1Dist K α 1, 1, TauCeti.Cochain.isCoboundary_one, rfl⟩ ?_
+  refine le_csInf ⟨cochain1Dist K α 1, 1, Cochain.isCoboundary_one, rfl⟩ ?_
   rintro _ ⟨φ, hφ, rfl⟩
   exact cochain1DistToCocycle_le K α φ (isOneCocycle_of_isOneCoboundary K hφ)
 
@@ -528,7 +531,7 @@ def ExpandsDim0 (K : PureComplex V d) (G : Type*) [Group G] (γ : ℝ) : Prop :=
 theorem expandsDim0_iff (K : PureComplex V d) (G : Type*) [Group G] (γ : ℝ) :
     ExpandsDim0 K G γ ↔
       ∀ f : V → G, γ * cochain0DistToCoboundary K f ≤ cochain1Norm K (d0 K f) :=
-  Iff.rfl
+  by rfl
 
 /-- `K` `γ`-expands in dimension `1` with `G`-coefficients:
 `γ * dist(α, B¹(K; G)) ≤ ‖d₁ α‖_K` for every `1`-cochain `α`. -/
@@ -541,7 +544,7 @@ theorem expandsDim1_iff (K : PureComplex V d) (G : Type*) [Group G] (γ : ℝ) :
     ExpandsDim1 K G γ ↔
       ∀ α : TauCeti.Cochain K.toTwoComplex G,
         γ * cochain1DistToCoboundary K α ≤ cochain2NormD1 K α :=
-  Iff.rfl
+  by rfl
 
 /-- Equivalence between `ExpandsDim1` and `γ ≤ cheeger1 K G` when `G` is finite and a
 non-coboundary exists. -/
@@ -588,7 +591,7 @@ theorem isCoboundaryExpander_iff [DecidableEq V] (K : PureComplex V d) (G : Type
     IsCoboundaryExpander K G γ ↔
       0 < γ ∧ ∀ (σ : Finset V) (hσ : σ = ∅ ∨ σ ∈ K.toComplex) (hcard : σ.card + 2 ≤ d),
         ExpandsDim0 (K.link σ hσ (by omega)) G γ ∧ ExpandsDim1 (K.link σ hσ (by omega)) G γ :=
-  Iff.rfl
+  by rfl
 
 section Cochains
 
@@ -613,7 +616,7 @@ def ReachableInOneSkeleton (K : PureComplex V d) (u v : V) : Prop :=
 /-- Unfolding lemma for `ReachableInOneSkeleton`. -/
 theorem reachableInOneSkeleton_iff (K : PureComplex V d) (u v : V) :
     ReachableInOneSkeleton K u v ↔ Relation.ReflTransGen K.toTwoComplex.Adj u v :=
-  Iff.rfl
+  by rfl
 
 /-- Connectedness of the 1-skeleton `(K(0), K(1))` of `K`. -/
 def IsConnectedOneSkeleton (K : PureComplex V d) : Prop :=
@@ -625,7 +628,7 @@ theorem isConnectedOneSkeleton_iff (K : PureComplex V d) :
     IsConnectedOneSkeleton K ↔
       ∀ u v : V, ({u} : Finset V) ∈ K.toComplex → ({v} : Finset V) ∈ K.toComplex →
         ReachableInOneSkeleton K u v :=
-  Iff.rfl
+  by rfl
 
 /-- If `K` expands in dimension `0` with `γ > 0` over a finite nontrivial group `G`, then the
 1-skeleton of `K` is connected (used in Appendix A, Footnote `main.tex:2241`). -/

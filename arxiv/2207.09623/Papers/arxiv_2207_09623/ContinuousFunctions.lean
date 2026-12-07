@@ -30,7 +30,7 @@ import Mathlib.Topology.Semicontinuity.Michael
 # Continuous Function Spaces with Property-$(R_1)$ and Strong Property-$(R_1)$
 
 Formalization of Section 4 (`main.tex:560-666`) of Syamantak Das and Tanmoy Paul,
-*On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v1`),
+*On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v2`),
 under standard Lean axioms using Lindenstrauss's $L_1$-predual characterization:
 
 * `prop_4_2` (Proposition 4.2, `\label{P1}`): finite partition-of-unity approximation in $C(K)$.

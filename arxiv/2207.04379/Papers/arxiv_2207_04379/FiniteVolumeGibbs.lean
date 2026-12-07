@@ -10,7 +10,6 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors or copyright holders is implied. See README.md. -/
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Papers.arxiv_2207_04379.CayleyTree
 public import Papers.arxiv_2207_04379.OperatorEquations
 
@@ -21,7 +20,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 # Countable-Spin Hard-Core Model & Finite-Volume Compatibility (§4.1)
 
 This module formalizes countable-spin Hard-Core configurations, finite-volume $p$-adic Gibbs
-distributions, and the marginal consistency equivalence (`\eqref{mu}` ↔ `\eqref{comp1}`) on
+distributions, and the marginal consistency equivalence (eq. (4.1) ↔ eq. (4.3)) on
 Cayley trees `IsCayleyTree` ($\Gamma^k = (V, L)$, $k \ge 1$) from §4.1 of `arXiv:2207.04379v1`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -88,7 +87,7 @@ def IsAdmissibleConfig {V : Type*} (G : SimpleGraph V) (σ : V → ℕ) : Prop :
 theorem isAdmissibleConfig_def {V : Type*} (G : SimpleGraph V) (σ : V → ℕ) :
     IsAdmissibleConfig G σ ↔ ∀ ⦃x y⦄, G.Adj x y → σ x * σ y = 0 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleConfig_iff {V : Type*} {G : SimpleGraph V} {σ : V → ℕ} :
     IsAdmissibleConfig G σ ↔ ∀ ⦃x y⦄, G.Adj x y → σ x * σ y = 0 := by rfl
 
@@ -117,7 +116,7 @@ theorem isAdmissibleBallConfig_def {V : Type*} (G : SimpleGraph V) (x₀ : V) (n
     IsAdmissibleBallConfig G x₀ n σ ↔
       ∀ ⦃x y : cayleyBall G x₀ n⦄, G.Adj x.1 y.1 → σ x * σ y = 0 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleBallConfig_iff {V : Type*} {G : SimpleGraph V} {x₀ : V} {n : ℕ}
     {σ : cayleyBall G x₀ n → ℕ} :
     IsAdmissibleBallConfig G x₀ n σ ↔
@@ -186,7 +185,7 @@ def IsPadicProbMeasure {p : ℕ} [Fact p.Prime] (nu : ℕ → ℚ_[p]) : Prop :=
 theorem isPadicProbMeasure_def {p : ℕ} [Fact p.Prime] (nu : ℕ → ℚ_[p]) :
     IsPadicProbMeasure nu ↔ Summable nu ∧ (∑' i : ℕ, nu i) = 1 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPadicProbMeasure_iff {p : ℕ} [Fact p.Prime] {nu : ℕ → ℚ_[p]} :
     IsPadicProbMeasure nu ↔ Summable nu ∧ (∑' i : ℕ, nu i) = 1 := by rfl
 
@@ -390,6 +389,15 @@ noncomputable def finiteVolumeGibbsDist {V : Type*} {G : SimpleGraph V} [G.Local
   finiteVolumeGibbsWeight hG x₀ n lam nu z σ /
     finiteVolumePartitionFunction hG x₀ n lam nu z
 
+/-- Definitional unfolding of `finiteVolumeGibbsDist`. -/
+theorem finiteVolumeGibbsDist_def {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+    {k : ℕ} (hG : IsCayleyTree G k) (x₀ : V) (n : ℕ) {p : ℕ} [Fact p.Prime]
+    (lam : ℕ → ℚ_[p]) (nu : ℕ → ℚ_[p]) (z : V → ℕ → ℚ_[p])
+    (σ : cayleyBallFinset hG x₀ n → ℕ) :
+    finiteVolumeGibbsDist hG x₀ n lam nu z σ =
+      finiteVolumeGibbsWeight hG x₀ n lam nu z σ /
+        finiteVolumePartitionFunction hG x₀ n lam nu z := by rfl
+
 /-- Whenever $\lambda_i \nu(i) \to 0$ and $z_x$ is $p$-adically bounded, the finite-volume Gibbs
 distribution $\mu^{(n)}(\sigma_n)$ is unconditionally summable over all countable admissible ball
 configurations $\sigma_n : V_n \to \mathbb{N}$. -/
@@ -440,7 +448,7 @@ theorem isConsistentGibbsFamily_def {V : Type*} {G : SimpleGraph V} [G.LocallyFi
             finiteVolumeGibbsDist hG x₀ (n + 1) lam nu z σ.1.1) =
           finiteVolumeGibbsDist hG x₀ n lam nu z σ₀.1) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isConsistentGibbsFamily_iff {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] {k : ℕ}
     {hG : IsCayleyTree G k} {x₀ : V} {p : ℕ} [Fact p.Prime]
     {lam nu : ℕ → ℚ_[p]} {z : V → ℕ → ℚ_[p]} :
@@ -501,7 +509,7 @@ theorem isCompatibleBoundaryField_def {V : Type*} (G : SimpleGraph V) (x₀ : V)
         (∀ y ∈ directSuccessors G x₀ x, 1 + hcSum (z y) ≠ 0) ∧
           z x = (∏ᶠ y ∈ directSuccessors G x₀ x, (1 + hcSum (z y))⁻¹) • lam := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCompatibleBoundaryField_iff {V : Type*} {G : SimpleGraph V} {x₀ : V} {p : ℕ}
     [Fact p.Prime] {lam : C₀(ℕ, ℚ_[p])} {z : V → C₀(ℕ, ℚ_[p])} :
     IsCompatibleBoundaryField G x₀ lam z ↔
@@ -773,7 +781,9 @@ private lemma one_add_hcSum_effectiveBoundaryField_eq {V : Type*} {p : ℕ} [Fac
   congr 1
   exact tsum_congr fun j ↦ (effectiveBoundaryField_apply lam nu z htend hz y j).symm
 
-private lemma fiber_tsum_finiteVolumeGibbsWeight {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
+/-- Fiberwise unconditional sum of finite-volume Hard-Core Gibbs weights over single-step
+ball extensions $V_{n+1} \to V_n$. -/
+theorem fiber_tsum_finiteVolumeGibbsWeight {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
     {k : ℕ} (hG : IsCayleyTree G k) (x₀ : V) (n : ℕ) {p : ℕ} [Fact p.Prime]
     (lam nu : ℕ → ℚ_[p]) (z : V → ℕ → ℚ_[p])
     (htend : Tendsto (fun i ↦ lam i * nu i) cofinite (𝓝 0))
@@ -1087,7 +1097,7 @@ private lemma finiteVolumeGibbsWeight_single_sphere {V : Type*} {G : SimpleGraph
     · intro hnot; exact False.elim (hnot (Finset.mem_univ _))
   exact ⟨hball, by rw [finiteVolumeGibbsWeight_def, hball, hsphere]⟩
 
-/-- Marginal consistency equivalence (`\eqref{mu}` ↔ `\eqref{comp1}`): under the vacuum
+/-- Marginal consistency equivalence (eq. (4.1) ↔ eq. (4.3)): under the vacuum
 normalization $\lambda_0 \nu(0) = 1$, $z_{0, x} = 1$, and $Z_1 \neq 0$, the finite-volume Hard-Core
 Gibbs distributions $(\mu^{(n)})_{n \ge 1}$ are marginally consistent if and only if the shifted
 effective boundary field satisfies the tree-compatibility equation `IsCompatibleBoundaryField`. -/

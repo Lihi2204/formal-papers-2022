@@ -36,7 +36,7 @@ explicit $U_4$-dissection formula on polynomials in $z$.
 
 ## Source correspondence
 
-Supports the formalization of `main.tex` (`arXiv:2207.06712v1`)
+Supports the formalization of `main.tex` (`arXiv:2207.06712v2`)
 Theorem `modeqntheorem`, equation `L1inx`, and Appendix `relationapu1`–`relationapux3`.
 
 ## Formalization Notes

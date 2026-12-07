@@ -63,8 +63,8 @@ functions under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Section 2.1 (lines 185–272) of `arXiv:2201.09411v1`
-(`ChenZhang.tex`): Definition 1, Definition 2, classes,, Definition 3, Proposition 2,
-Example 1, and Lemma 1.
+(`ChenZhang.tex`): Definition 1, Definition 2, classes `S_{C_σ}` (Eq. (10)) and `S^g_ζ`
+(Eq. (11)), Definition 3, Proposition 2, Example 1, and Lemma 1.
 
 ## Formalization Notes
 

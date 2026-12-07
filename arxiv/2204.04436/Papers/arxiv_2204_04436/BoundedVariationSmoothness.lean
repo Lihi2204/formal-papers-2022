@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 This module formalizes the bounded-variation smoothness spaces `X^s([0, 1])`, their basic
 structural properties, the spectral embedding `X^1([0, 1]) ⊆ H¹(0, 1)`, and the non-vacuity and
 space-separation witnesses `|x - 1/2| ∈ X^1 \ X^2` from Felix Bartel, *Error Guarantees for Least
-Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v1`, Subsection
+Squares Approximation with Noisy Samples in Domain Adaptation* (`arXiv:2204.04436v3`, Subsection
 4.2), under standard Lean axioms.
 
 ## Main declarations

@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuanyang Hu, "Existence of solutions to
-relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v1),
+relativistic non-Abelian Chern-Simons-Higgs vortex equations on graphs", arXiv:2203.08747 (v2),
 https://arxiv.org/abs/2203.08747. Original paper copyright (c) 2022 Yuanyang Hu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,7 +29,7 @@ import PaperLib.Dynamics.FixedPoints.EuclideanDegree
 # Admissible Subspace, A Priori Estimates, and Brouwer-Degree Constraint Solver
 
 This module formalizes the nonlinear algebraic constraint analysis of Section 4 of Hu
-(`arXiv:2203.08747v1`):
+(`arXiv:2203.08747v2`):
 1. The exponential moments $a_i(w_i)$ (Eq. (4.5)) and $a_{ij}(w_i, w_j)$ (Eq. (4.6)),
    Hölder/Jensen bounds (Eq. (4.23)), the admissible set $\mathscr{A}$ (Eq. (4.13),
    Eq. (4.12)), and its strict interior $\mathscr{A}^\circ$.

@@ -26,7 +26,7 @@ Section 5 signed-curvature extension of *The normal map as a vector field* (`arX
 * **Planar normal map `planarNormalMap`**: for a regular `C²` planar curve
   `α : ℝ → EuclideanSpace ℝ (Fin 2)` and target point `p : EuclideanSpace ℝ (Fin 2)`, defines
   `F_p(s, ρ) = α(s) + ρ • n(s) - p` on `EuclideanSpace ℝ (Fin 2)` (with `s = q 0`, `ρ = q 1`).
-* **Jacobian determinant (`\eqref{df}`) & singular set**: computes the Fréchet derivative
+* **Jacobian determinant (Equation (1)) & singular set**: computes the Fréchet derivative
   `planarNormalMapFDeriv` and proves `det DF_p(s, ρ) = ‖α'(s)‖ * (1 - ρ κ(s))` (so
   `det DF_p(s, ρ) = 1 - ρ κ(s)` in arc-length parametrization), whose singular set `ρ = 1/κ(s)`
   maps onto the evolute `β(s) = α(s) + κ(s)⁻¹ • n(s)`.
@@ -68,14 +68,14 @@ Section 5 signed-curvature extension of *The normal map as a vector field* (`arX
 ## Source correspondence
 
 * `normal_map_vector_field.tex` (`arXiv:2209.04279`, Section 2,
-  Equation `\eqref{df}`, Theorem 1, unlabelled Corollary at line 79, and Section 5 line 176).
+  Equation (1), Theorem 1, unlabelled Corollary at line 79, and Section 5 line 176).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +86,7 @@ namespace Papers.arxiv_2209_04279
 
 /-! ### Section 2.1: Planar Normal Map, Jacobian Determinant, and Singular Set -/
 
-@[expose] section PlanarNormalMapCalculus
+section PlanarNormalMapCalculus
 
 /-- The planar normal map vector field `F_p(s, ρ) = α(s) + ρ • n(s) - p` on
 `EuclideanSpace ℝ (Fin 2)` (with `s = q 0` and `ρ = q 1`). -/
@@ -97,12 +97,12 @@ def planarNormalMap (α : ℝ → EuclideanSpace ℝ (Fin 2))
 
 theorem planarNormalMap_def (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p q : EuclideanSpace ℝ (Fin 2)) :
-    planarNormalMap α p q = α (q 0) + (q 1 : ℝ) • planarUnitNormal α (q 0) - p := rfl
+    planarNormalMap α p q = α (q 0) + (q 1 : ℝ) • planarUnitNormal α (q 0) - p := by rfl
 
 @[simp, grind =]
 theorem planarNormalMap_apply (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p q : EuclideanSpace ℝ (Fin 2)) :
-    planarNormalMap α p q = α (q 0) + (q 1 : ℝ) • planarUnitNormal α (q 0) - p := rfl
+    planarNormalMap α p q = α (q 0) + (q 1 : ℝ) • planarUnitNormal α (q 0) - p := by rfl
 
 theorem continuous_planarNormalMap {α : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hα : ContDiff ℝ 1 α) (hreg : ∀ s, deriv α s ≠ 0)
@@ -198,7 +198,7 @@ theorem hasFDerivAt_planarNormalMap {α : ℝ → EuclideanSpace ℝ (Fin 2)}
   rw [← hfderiv_eq]
   exact (hαd.add hsmul).sub_const p
 
-/-- **Jacobian determinant of the normal map (`\eqref{df}`, Section 2)**:
+/-- **Jacobian determinant of the normal map (Equation (1), Section 2)**:
 `det DF_p(s, ρ) = ‖α'(s)‖ * (1 - ρ * κ(s))`. -/
 theorem det_planarNormalMapFDeriv {α : ℝ → EuclideanSpace ℝ (Fin 2)}
     {q : EuclideanSpace ℝ (Fin 2)} (hreg : deriv α (q 0) ≠ 0) :
@@ -248,7 +248,7 @@ end PlanarNormalMapCalculus
 
 /-! ### Section 2.2: Distance-Squared Function `D²_p` and Stationary Point Correspondence -/
 
-@[expose] section DistanceSquared
+section DistanceSquared
 
 /-- Squared Euclidean distance `D²_p(s) = ‖α(s) - p‖²` from `p` to `α(s)`. -/
 def distSqCurve (α : ℝ → EuclideanSpace ℝ (Fin 2))
@@ -257,7 +257,7 @@ def distSqCurve (α : ℝ → EuclideanSpace ℝ (Fin 2))
 
 theorem distSqCurve_def (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) (s : ℝ) :
-    distSqCurve α p s = ‖α s - p‖ ^ 2 := rfl
+    distSqCurve α p s = ‖α s - p‖ ^ 2 := by rfl
 
 theorem contDiff_distSqCurve {α : ℝ → EuclideanSpace ℝ (Fin 2)} {n : WithTop ℕ∞}
     (hα : ContDiff ℝ n α) (p : EuclideanSpace ℝ (Fin 2)) :
@@ -374,58 +374,58 @@ end DistanceSquared
 
 /-! ### Section 2.3: Theorem 1, Signed-Curvature Extension, and Normal-Segment Corollary -/
 
-@[expose] section TheoremOneAndCorollary
+section TheoremOneAndCorollary
 
 /-- Set of finite critical points `q = (s, ρ) ∈ [0, L) × ℝ` of `planarNormalMap α p`. -/
-def normalCritSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
+@[expose] def normalCritSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {q | q 0 ∈ Set.Ico 0 L ∧ planarNormalMap α p q = 0}
 
 theorem normalCritSet_def (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) :
-    normalCritSet L α p = {q | q 0 ∈ Set.Ico 0 L ∧ planarNormalMap α p q = 0} := rfl
+    normalCritSet L α p = {q | q 0 ∈ Set.Ico 0 L ∧ planarNormalMap α p q = 0} := by rfl
 
 /-- Saddle critical points (`ρ > 1/κ(s)`) of `planarNormalMap α p` on `[0, L) × ℝ`. -/
-def normalSaddleSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
+@[expose] def normalSaddleSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {q ∈ normalCritSet L α p | (planarSignedCurvature α (q 0))⁻¹ < q 1}
 
 theorem normalSaddleSet_def (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) :
     normalSaddleSet L α p =
-      {q ∈ normalCritSet L α p | (planarSignedCurvature α (q 0))⁻¹ < q 1} := rfl
+      {q ∈ normalCritSet L α p | (planarSignedCurvature α (q 0))⁻¹ < q 1} := by rfl
 
 /-- Centre critical points (`ρ < 1/κ(s)`) of `planarNormalMap α p` on `[0, L) × ℝ`. -/
-def normalCentreSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
+@[expose] def normalCentreSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {q ∈ normalCritSet L α p | q 1 < (planarSignedCurvature α (q 0))⁻¹}
 
 theorem normalCentreSet_def (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) :
     normalCentreSet L α p =
-      {q ∈ normalCritSet L α p | q 1 < (planarSignedCurvature α (q 0))⁻¹} := rfl
+      {q ∈ normalCritSet L α p | q 1 < (planarSignedCurvature α (q 0))⁻¹} := by rfl
 
 /-- Morse-minimum critical points (`0 < 1 - ρ * κ(s)`) of `planarNormalMap α p` on `[0, L) × ℝ`
 (valid for arbitrary signed curvature `κ`). -/
-def normalCritMinSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
+@[expose] def normalCritMinSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {q ∈ normalCritSet L α p | 0 < 1 - q 1 * planarSignedCurvature α (q 0)}
 
 theorem normalCritMinSet_def (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) :
     normalCritMinSet L α p =
-      {q ∈ normalCritSet L α p | 0 < 1 - q 1 * planarSignedCurvature α (q 0)} := rfl
+      {q ∈ normalCritSet L α p | 0 < 1 - q 1 * planarSignedCurvature α (q 0)} := by rfl
 
 /-- Morse-maximum critical points (`1 - ρ * κ(s) < 0`) of `planarNormalMap α p` on `[0, L) × ℝ`
 (valid for arbitrary signed curvature `κ`). -/
-def normalCritMaxSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
+@[expose] def normalCritMaxSet (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {q ∈ normalCritSet L α p | 1 - q 1 * planarSignedCurvature α (q 0) < 0}
 
 theorem normalCritMaxSet_def (L : ℝ) (α : ℝ → EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℝ (Fin 2)) :
     normalCritMaxSet L α p =
-      {q ∈ normalCritSet L α p | 1 - q 1 * planarSignedCurvature α (q 0) < 0} := rfl
+      {q ∈ normalCritSet L α p | 1 - q 1 * planarSignedCurvature α (q 0) < 0} := by rfl
 
 theorem normalCentreSet_eq_normalCritMinSet {L : ℝ} {α : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hκ : ∀ s, 0 < planarSignedCurvature α s) (p : EuclideanSpace ℝ (Fin 2)) :
@@ -1061,14 +1061,14 @@ end TheoremOneAndCorollary
 
 /-! ### Section 2.4: Concrete Non-Circle Ellipse Witness (`0 < b < a`) -/
 
-@[expose] section EllipseWitness
+section EllipseWitness
 
 /-- Parametric ellipse `t ↦ (a cos t, b sin t)` in `EuclideanSpace ℝ (Fin 2)`. -/
 def ellipseCurve (a b t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![a * Real.cos t, b * Real.sin t]
 
 theorem ellipseCurve_def (a b t : ℝ) :
-    ellipseCurve a b t = WithLp.toLp 2 ![a * Real.cos t, b * Real.sin t] := rfl
+    ellipseCurve a b t = WithLp.toLp 2 ![a * Real.cos t, b * Real.sin t] := by rfl
 
 theorem contDiff_ellipseCurve (a b : ℝ) (n : WithTop ℕ∞) :
     ContDiff ℝ n (ellipseCurve a b) := by

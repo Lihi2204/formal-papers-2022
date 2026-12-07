@@ -15,6 +15,7 @@ public import Mathlib.Algebra.BigOperators.Intervals
 public import Papers.arxiv_2209_10124.CornerCalculus
 
 import Mathlib.Tactic.NoncommRing
+import Papers.arxiv_2209_10124.Basic
 import Papers.arxiv_2209_10124.KeyLemmas
 
 /-!

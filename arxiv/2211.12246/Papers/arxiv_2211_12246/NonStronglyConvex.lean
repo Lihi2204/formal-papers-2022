@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2211_12246.TopologicalDerivative
 import TauCeti.MeasureTheory.Function.Holder
 
 /-!
-# The Non-Strongly Convex Case (`arXiv:2211.12246v5`, Section 5)
+# The Non-Strongly Convex Case (`arXiv:2211.12246v7`, Section 5)
 
 Sensitivity analysis and topological derivatives without strong convexity of $g$, replacing `(A4)`
 and `(A5)` by boundedness of $\mathrm{dom}\,g$ (`(A4')`, `HasBoundedDom g`) and $L^q$-smoothing of
@@ -30,9 +30,9 @@ existence (`top.tex:992–995`) is proved in `exists_subproblemMin_of_hasBounded
   $\|y_A - y_d\|_Y$, $\|u_A\|_{L^\infty(\Omega)}$, and $\|p_A\|_{L^q(\Omega)}$.
 - `Papers.arxiv_2211_12246.stabilityConstKNsc`, `Papers.arxiv_2211_12246.thm_stability_nsc`
   (`thm_stability_nsc`): Hölder stability of $(p_A, y_A)$ with exponent $\frac{1}{2}(1 - 1/q)$.
-- `Papers.arxiv_2211_12246.eq_est_barH_nsc` (`eq_est_barH_nsc`),
-  `Papers.arxiv_2211_12246.lem_expJ_nsc` (`lem_expJ`, $\mu = 0$),
-  `Papers.arxiv_2211_12246.thm_exp_valuef_nsc` (`thm_exp_valuef_nsc`),
+- `Papers.arxiv_2211_12246.eq_est_barH_nsc` (Eq. (5.1)),
+  `Papers.arxiv_2211_12246.lem_expJ_nsc` (Lemma 3.5, $\mu = 0$),
+  `Papers.arxiv_2211_12246.thm_exp_valuef_nsc` (Theorem 5.4),
   `Papers.arxiv_2211_12246.lowerSemicontinuous_valueFuncOnAlg_of_hasBoundedDom`,
   `Papers.arxiv_2211_12246.continuous_valueFuncOnAlg_nsc`: $L^q$ Lipschitz bound for $\bar{H}$,
   one-sided and two-sided value-function expansions with remainder
@@ -45,23 +45,23 @@ existence (`top.tex:992–995`) is proved in `exists_subproblemMin_of_hasBounded
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 5:
-- Section 5 Proposition (`top.tex:992–995`): `exists_subproblemMin_of_hasBoundedDom`
-- `\label{lem_bounds_nsc}`: `boundMNsc`, `boundPNsc`, `lem_bounds_nsc`
-- `\label{thm_stability_nsc}`: `stabilityConstKNsc`, `thm_stability_nsc`
-- `\label{eq_est_barH_nsc}`: `eq_est_barH_nsc`
-- `\label{lem_expJ}` ($\mu = 0$): `lem_expJ_nsc`
-- `\label{thm_exp_valuef_nsc}`: `thm_exp_valuef_nsc`, `continuous_valueFuncOnAlg_nsc`
-- `\label{thm_top_der_nsc}`: `thm_top_der_nsc`, `topDeriv_ae_eq_nsc`, `thm_opt_con_nsc`,
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Section 5:
+- Proposition 5.1 (`top.tex:992–995`): `exists_subproblemMin_of_hasBoundedDom`
+- Lemma 5.2 (`top.tex:1006–1017`): `boundMNsc`, `boundPNsc`, `lem_bounds_nsc`
+- Theorem 5.3 (`top.tex:1027–1035`): `stabilityConstKNsc`, `thm_stability_nsc`
+- Eq. (5.1) (`top.tex:1081–1083`): `eq_est_barH_nsc`
+- Lemma 3.5 ($\mu = 0$, `top.tex:692–705`): `lem_expJ_nsc`
+- Theorem 5.4 (`top.tex:1066–1077`): `thm_exp_valuef_nsc`, `continuous_valueFuncOnAlg_nsc`
+- Theorem 5.5 (`top.tex:1095–1101`): `thm_top_der_nsc`, `topDeriv_ae_eq_nsc`, `thm_opt_con_nsc`,
   `exists_ekeland_approx_topDeriv_nsc`, `lem_error_est_nsc`
 
 ## Formalization notes
 
 - `lem_error_est_nsc` supplies the non-strongly-convex (`(A4')` + `(A5')`) counterpart to Corollary
-  `\cref{lem_error_est}` (see `## Formalization Notes` in `Papers/arxiv_2211_12246/README.md`).
+  4.5 (`top.tex:937–954`; see `## Formalization Notes` in `README.md`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,8 @@ section UniformBoundsNsc
 def boundMNsc {Y : Type*} [NormedAddCommGroup Y] (yd : Y) : ℝ := ‖yd‖ + 1
 
 /-- Definitional unfolding of `boundMNsc`. -/
-theorem boundMNsc_def {Y : Type*} [NormedAddCommGroup Y] (yd : Y) : boundMNsc yd = ‖yd‖ + 1 := rfl
+theorem boundMNsc_def {Y : Type*} [NormedAddCommGroup Y] (yd : Y) :
+    boundMNsc yd = ‖yd‖ + 1 := by rfl
 
 /-- Positivity `0 < boundMNsc yd`. -/
 theorem boundMNsc_pos {Y : Type*} [NormedAddCommGroup Y] (yd : Y) : 0 < boundMNsc yd := by
@@ -95,7 +96,7 @@ theorem boundPNsc_def {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
     {S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y} {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (hS : HasAdjointSmoothing S q) (yd : Y) (g : ℝ → EReal) :
-    boundPNsc hS yd g = max (domBound g) (‖sstarLift hS‖ * ‖yd‖ + 1) := rfl
+    boundPNsc hS yd g = max (domBound g) (‖sstarLift hS‖ * ‖yd‖ + 1) := by rfl
 
 /-- Lower bound `1 ≤ boundPNsc hS yd g`. -/
 theorem one_le_boundPNsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -112,7 +113,7 @@ theorem boundPNsc_pos {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
   zero_lt_one.trans_le (one_le_boundPNsc hS yd g)
 
 /-- **Uniform state, control, and adjoint bounds without strong convexity**
-(`\label{lem_bounds_nsc}`): under `(A1)`–`(A3)`, `(A4')`, and `(A5')`, every minimizer `uA` of
+(Lemma 5.2, `top.tex:1006–1017`): under `(A1)`–`(A3)`, `(A4')`, and `(A5')`, every minimizer `uA` of
 `(P_A)` satisfies `‖y_A - y_d‖_Y ≤ ‖y_d‖_Y ≤ boundMNsc yd`, `‖u_A‖_{L^∞} ≤ boundPNsc hS yd g`,
 and `‖p_A‖_{L^q} ≤ boundPNsc hS yd g`. -/
 theorem lem_bounds_nsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)
@@ -254,7 +255,7 @@ theorem stabilityConstKNsc_def {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
     {S : Lp ℝ 2 (volume.restrict Ω) →L[ℝ] Y} {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (hS : HasAdjointSmoothing S q) (yd : Y) (g : ℝ → EReal) :
-    stabilityConstKNsc hS yd g = 3 * (‖sstarLift hS‖ + 1) * boundPNsc hS yd g := rfl
+    stabilityConstKNsc hS yd g = 3 * (‖sstarLift hS‖ + 1) * boundPNsc hS yd g := by rfl
 
 /-- Positivity `0 < stabilityConstKNsc hS yd g`. -/
 theorem stabilityConstKNsc_pos {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -264,7 +265,7 @@ theorem stabilityConstKNsc_pos {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
   rw [stabilityConstKNsc_def]; have := boundPNsc_pos hS yd g; positivity
 
 /-- **Hölder stability of state and adjoint without strong convexity**
-(`\label{thm_stability_nsc}`): under `(A1)`–`(A3)`, `(A4')`, and `(A5')`,
+(Theorem 5.3, `top.tex:1027–1035`): under `(A1)`–`(A3)`, `(A4')`, and `(A5')`,
 `‖pA - pB‖_{L^q} + ‖yB - yA‖_Y ≤ stabilityConstKNsc hS yd g * |A ∆ B|^{(1/2)(1 - 1/q)}`. -/
 theorem thm_stability_nsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -404,8 +405,8 @@ private lemma q_inv_toReal_lt_one_third {d : ℕ} {Ω : Set (EuclideanSpace ℝ 
       (by simp)]
     exact ENNReal.inv_lt_inv.mpr hlt
 
-/-- **$L^q(\Omega)$ Lipschitz estimate for the reduced Hamiltonian** (`\label{eq_est_barH_nsc}`):
-under `(A1)`–`(A3)`, `(A4')`, and `(A5')`,
+/-- **$L^q(\Omega)$ Lipschitz estimate for the reduced Hamiltonian** (Eq. (5.1),
+`top.tex:1081–1083`): under `(A1)`–`(A3)`, `(A4')`, and `(A5')`,
 `‖barH(pA) - barH(pB)‖_{L^q(Ω)} ≤ boundPNsc hS yd g * ‖pA - pB‖_{L^q(Ω)}`. -/
 theorem eq_est_barH_nsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -453,8 +454,8 @@ theorem eq_est_barH_nsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ :
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hP'_pos.le] at htoReal
   exact ⟨MemLp.mono (hp_sub_mem.const_smul P') haesm_barH hae_dom, htoReal⟩
 
-/-- **One-sided expansion of the value function without strong convexity** (`\label{lem_expJ}` with
-$\mu = 0$, `top.tex:692–705`): under `(A1)`–`(A3)`, `(A4')`, and `(A6)`,
+/-- **One-sided expansion of the value function without strong convexity** (Lemma 3.5 with
+$\mu = 0$, `top.tex:695–705`): under `(A1)`–`(A3)`, `(A4')`, and `(A6)`,
 `J(A) - J(B) + (1/2) ‖y_B - y_A‖_Y^2 ≤ ∫_Ω (χ_A - χ_B) (β + barH(p_A))`. -/
 theorem lem_expJ_nsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -476,7 +477,7 @@ theorem lem_expJ_nsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : Is
   rwa [zero_div, zero_mul, add_zero] at hexp
 
 /-- **Higher-order expansion of the value function without strong convexity**
-(`\label{thm_exp_valuef_nsc}`): under `(A1)`–`(A3)`, `(A4')`, `(A5')`, and `(A6)`,
+(Theorem 5.4, `top.tex:1066–1077`): under `(A1)`–`(A3)`, `(A4')`, `(A5')`, and `(A6)`,
 `|J(A) - J(B) - ∫_Ω (χ_A - χ_B)(β + barH(p_B))| + (1/2) ‖y_B - y_A‖_Y^2 ≤
 boundPNsc hS yd g * stabilityConstKNsc hS yd g * |A ∆ B|^{(3/2)(1 - 1/q)}`. -/
 theorem thm_exp_valuef_nsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)
@@ -594,9 +595,9 @@ end ValueFunctionExpansionNsc
 section TopologicalDerivativeNsc
 
 /-- **Existence and formula for the topological derivative without strong convexity**
-(`\label{thm_top_der_nsc}`): under `(A1)`–`(A3)`, `(A4')`, `(A5')`, and `(A6)` for $d \ge 1$,
-for almost every $x \in \Omega$ the topological derivative $DJ(B)(x)$ exists and equals
-$\sigma(B, x) (\beta(x) + \bar{H}(p_B(x)))$. -/
+(Theorem 5.5, `top.tex:1095–1101`): under `(A1)`–`(A3)`, `(A4')`, `(A5')`, and `(A6)` for
+$d \ge 1$, for almost every $x \in \Omega$ the topological derivative $DJ(B)(x)$ exists and
+equals $\sigma(B, x) (\beta(x) + \bar{H}(p_B(x)))$. -/
 theorem thm_top_der_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
     {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -635,7 +636,7 @@ theorem topDeriv_ae_eq_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (F
       topSign B x * (β x + (minHamiltonian g (adjointOf Ω S yd B hB uB x)).toReal) := by
   filter_upwards [thm_top_der_nsc hΩ hg hbdd hS hβ hB hminB] with x hx; exact hx.topDeriv_eq
 
-/-- **Necessary optimality condition without strong convexity**: if `B` solves `(1.4)`, then
+/-- **Necessary optimality condition without strong convexity**: if `B` solves `(1.6)`, then
 `DJ(B)(x) ≥ 0` a.e. on `Ω`. -/
 theorem thm_opt_con_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
@@ -657,7 +658,7 @@ theorem thm_opt_con_nsc {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin 
   · filter_upwards [thm_top_der_nsc hΩ hg hbdd hS hβ hB hminB] with x hx
     exact nonneg_of_isShapeOptimal_of_hasTopDerivAt hopt hx
 
-/-- **Ekeland $\varepsilon$-optimality condition without strong convexity** (`eq4401`, `eq4402`,
+/-- **Ekeland $\varepsilon$-optimality condition without strong convexity** (Eqs. `(4.2)`–`(4.3)`,
 and `DJ(B_ε) ≥ -ε` a.e.). -/
 theorem exists_ekeland_approx_topDeriv_nsc {d : ℕ} [NeZero d]
     {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsFiniteLebesgueSet Ω)

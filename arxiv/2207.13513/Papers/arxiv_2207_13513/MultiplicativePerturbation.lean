@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guillaume Dalle, Léo Baty, Louis Bouvier,
    Axel Parmentier, "Learning with Combinatorial Optimization Layers: a Probabilistic Approach",
-   arXiv:2207.13513 (v1), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
+   arXiv:2207.13513 (v2), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 /-! # Multiplicative Log-Normal Perturbation Layers and Conjugate Regularizers
 Sign-preserving multiplicative log-normal perturbations on `EuclideanSpace ℝ (Fin d)`,
 unbiasedness, differentiation via local log-parameterization, Fenchel conjugate regularization,
-and perturbed Fenchel-Young loss subgradients under standard Lean axioms (`arXiv:2207.13513v1`,
+and perturbed Fenchel-Young loss subgradients under standard Lean axioms (`arXiv:2207.13513v2`,
 , ,
 , ,
 , ,

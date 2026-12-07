@@ -18,7 +18,7 @@ public import Papers.arxiv_2202_03329.PhiPropAs
 
 This module formalizes in Lean under standard Lean axioms Lemma 5.6 and the Section 5.3.2
 analytic proof of Proposition 5.4 ($b_n \le b_{n-1} + b_{n-4}$ for $n \ge 9$, where
-$F_2(q) = \sum_{n=1}^\infty b_n q^n$) for `arXiv:2202.03329v1`.
+$F_2(q) = \sum_{n=1}^\infty b_n q^n$) for `arXiv:2202.03329v2`.
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ $F_2(q) = \sum_{n=1}^\infty b_n q^n$) for `arXiv:2202.03329v1`.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.03329v1`), Section 5.1 (lines 621--622)
+`main.tex` (`arXiv:2202.03329v2`), Section 5.1 (lines 621--622)
 and Section 5.3.2 (lines 863--952).
 -/
 

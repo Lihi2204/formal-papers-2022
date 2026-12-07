@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ Derives the explicit low-order differential-polynomial formulas
 `(F_1, \mathcal{F}_1, \mathbf{H}_2, \mathbf{G}_2, F_2, \mathcal{F}_2, \mathbf{H}_3, \mathbf{G}_3,
 F_3, \mathcal{F}_3)` and their Manakov specialization `r \equiv 0`, and proves the equivalence
 between the polynomial monodromy Lax equation `i M_t + [U, M] = 0` and the stationary Novikov
-equations in `arXiv:2211.12895v1`, all under standard Lean axioms.
+equations in `arXiv:2211.12895v2`, all under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ equations in `arXiv:2211.12895v1`, all under standard Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Section 1 (`\label{lax.1}`–`\label{eq.rec}`, lines 231–298): `lax_eigenfunction_mul_monodromy`,
     `f_one_eq`, `trace_f_one_eq`, `h_two_eq`, `g_two_eq`, `canonicalF_two_eq`,
     `trace_canonicalF_two_eq`, `deriv_f_two_eq`, `h_three_eq`, `g_three_eq`, `canonicalH_three_eq`,

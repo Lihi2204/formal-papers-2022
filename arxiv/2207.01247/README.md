@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2207.01247`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Some Generalized Central Sets Theorem Near Zero Along Phulara's Way** (arXiv record title: *A Study Of Some Generalized Central Sets Theorem Along Phulara's Way*) by Jyotirmoy Poddar and Sujan Pal (`arXiv:2207.01247v3`, *Palestine Journal of Mathematics*, 14(2) 2025, 410–415).
 
 ## Formalization Notes

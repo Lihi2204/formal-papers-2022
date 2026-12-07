@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto Natali, Geert Leus, "Blind
-   Polynomial Regression", arXiv:2210.11874 (v1), https://arxiv.org/abs/2210.11874. Original
+   Polynomial Regression", arXiv:2210.11874 (v2), https://arxiv.org/abs/2210.11874. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -66,13 +66,13 @@ blind polynomial regression under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2210.11874v1`, Section 2 (`02-problem.tex`, `\label{sec:preliminaries}`):
+- `arXiv:2210.11874v2`, Section 2 (`02-problem.tex`, `\label{sec:preliminaries}`):
   - Eqs. (1)–(2) (`\label{eq:polynomial}`): `polyEval`, `polyEval_eq_dotProduct`.
   - Eqs. (3)–(4) (`\label{eq:polynomial-regression}`, `\label{eq:vandermonde}`) & OLS discussion:
     `polySample`, `isUnit_vandermondeMat_transpose_mul_self`, `pinv_vandermondeMat_eq`,
     `ols_unique_recovery`, `ols_minimizes_norm_sq`.
   - Eq. (5) (`\label{eq:matrix-factorization}`) & Problem Statement: `IsBlindPolyFactorization`.
-- `arXiv:2210.11874v1`, Section 3 (`03-proposed.tex`, `\label{sec:ambiguities}` &
+- `arXiv:2210.11874v2`, Section 3 (`03-proposed.tex`, `\label{sec:ambiguities}` &
   `\label{eq:original}`):
   - Eqs. (6)–(8) (`\label{eq:model-ambiguity}`, `\label{eq:vandermonde-to-vandermonde}`):
     `isBlindPolyFactorization_mul_inv`, `vandermonde_to_vandermonde_on_set_iff`,

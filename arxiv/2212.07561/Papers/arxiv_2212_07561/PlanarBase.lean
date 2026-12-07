@@ -35,18 +35,18 @@ separatrix, and positive periodic orbit family in Sections 1–2 of Giovana Alve
 
 ## Main declarations
 
-* **Nonlinear ODE, energy first integral, and planar system** (`\label{ode1}`, `\label{energyODE1}`,
-  `\label{ode}`, `\label{energyODE}`, `\label{planarODE}`): `IsPowerWaveSol`,
+* **Nonlinear ODE, energy first integral, and planar system** (Section 1, line 138; Eq. (1.1);
+  Section 2, line 202; Eq. (2.1); Eq. (2.2)): `IsPowerWaveSol`,
   `powerWaveEnergy`, `powerWaveMinEnergy`, `IsPowerPlanarOrbit`, bridges to
   `ODE.IsAngularODESol (-1) (-1) k` (for arbitrary `1 < k` on positive functions, and for odd
   integers `k : ℕ`, `1 < k` unconditionally on all real-valued functions), first-integral
   conservation, equilibrium characterizations, and translation/reflection symmetries.
-* **Positive homoclinic separatrix** (`1 < k`, `\label{ode}`, line 219 & `fig1.jpeg`):
+* **Positive homoclinic separatrix** (`1 < k`, Section 2, line 219 & `fig1.jpeg`):
   `homoclinicWave`, `contDiff_homoclinicWave`, `homoclinicWave_pos`, `homoclinicWave_zero_eq`,
   `isPowerWaveSol_homoclinicWave`, `powerWaveEnergy_homoclinicWave`,
   `tendsto_iteratedDeriv_homoclinicWave`.
-* **Positive periodic family** (`1 < k`, `B ∈ Ioo (powerWaveMinEnergy k) 0`, `\label{persol1}`,
-  `\label{persol}`): `posOrbitParamS`, `posLowerTurning`, `posUpperTurning`,
+* **Positive periodic family** (`1 < k`, `B ∈ Ioo (powerWaveMinEnergy k) 0`, Section 1, line 149;
+  Section 2, line 239): `posOrbitParamS`, `posLowerTurning`, `posUpperTurning`,
   `posPeriodMap`, `posPeriodicProfile`, quadrature period formula, two-zero derivative
   count on `[0, L)` and shift invariance (`ncard_deriv_eq_zero_shift`), complete classification
   up to shift (`posPeriodic_classification`), endpoint limits, exact image, and Erratum 1
@@ -56,9 +56,9 @@ separatrix, and positive periodic orbit family in Sections 1–2 of Giovana Alve
 ## Source correspondence
 
 * `monot-per-map3-ip.tex`, Sections 1–2 (lines 135–249):
-  `\label{ode1}`, `\label{energyODE1}`, `\label{persol1}`, `\label{ode}`, `\label{energyODE}`,
-  `\label{planarODE}`, `\label{persol}`, homoclinic separatrix (line 219), and Section 2
-  positive-orbit asymptotic limits (line 247).
+  Section 1 ODE (line 138), Eq. (1.1), Section 1 quadrature formula (line 149), Section 2 ODE
+  (line 202), Eq. (2.1), Eq. (2.2), Section 2 quadrature formula (line 239), homoclinic separatrix
+  (line 219), and Section 2 positive-orbit asymptotic limits (line 247).
 -/
 
 public section
@@ -70,8 +70,8 @@ open scoped ContDiff
 
 /-! ### 1. Nonlinear ODE, Energy First Integral, and Planar System -/
 
-/-- Classical `C²` solution predicate for `-φ'' + φ - φ ^ k = 0` on `ℝ` (`\label{ode1}`,
-`\label{ode}`). -/
+/-- Classical `C²` solution predicate for `-φ'' + φ - φ ^ k = 0` on `ℝ` (Section 1, line 138;
+Section 2, line 202). -/
 def IsPowerWaveSol (k : ℝ) (φ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 φ ∧ ∀ x : ℝ, -iteratedDeriv 2 φ x + φ x - φ x ^ k = 0
 
@@ -93,7 +93,7 @@ theorem IsPowerWaveSol.ode {k : ℝ} {φ : ℝ → ℝ} (h : IsPowerWaveSol k φ
     -iteratedDeriv 2 φ x + φ x - φ x ^ k = 0 := h.2 x
 
 /-- Energy first integral `ℰ(φ, ξ) = ξ² / 2 - φ² / 2 + φ ^ (k + 1) / (k + 1)`
-(`\label{energyODE1}`, `\label{energyODE}`). -/
+(Eq. (1.1), Eq. (2.1)). -/
 noncomputable def powerWaveEnergy (k φ ξ : ℝ) : ℝ :=
   ξ ^ 2 / 2 - φ ^ 2 / 2 + φ ^ (k + 1) / (k + 1)
 
@@ -123,7 +123,7 @@ theorem powerWaveMinEnergy_apply (k : ℝ) : powerWaveMinEnergy k = (1 - k) / (2
 theorem powerWaveMinEnergy_neg {k : ℝ} (hk : 1 < k) : powerWaveMinEnergy k < 0 := by
   rw [powerWaveMinEnergy_apply]; exact div_neg_of_neg_of_pos (by linarith) (by linarith)
 
-/-- First-order planar Hamiltonian system `φ' = ξ`, `ξ' = φ - φ ^ k` (`\label{planarODE}`). -/
+/-- First-order planar Hamiltonian system `φ' = ξ`, `ξ' = φ - φ ^ k` (Eq. (2.2)). -/
 def IsPowerPlanarOrbit (k : ℝ) (φ ξ : ℝ → ℝ) : Prop :=
   (∀ x : ℝ, HasDerivAt φ (ξ x) x) ∧ (∀ x : ℝ, HasDerivAt ξ (φ x - φ x ^ k) x)
 
@@ -658,8 +658,8 @@ theorem iteratedDeriv_two_posPeriodicProfile_zero_ne_zero {k B : ℝ} (hk : 1 < 
     rw [posPeriodicProfile_apply]; exact asymmPeriodicSol_zero hyz hUc hint hlt
   intro hz; rw [hz, neg_zero, zero_add, h0] at heq; linarith [(posTurning_spec hk hB).2.2.2.2.2.1]
 
-/-- Exact quadrature period formula (`\label{persol1}`, `\label{persol}`) for positive periodic
-orbits: `L(B) = 2 ∫_{b₁}^{b₂} dh / √(-2 h^{k+1}/(k+1) + h² + 2B)`. -/
+/-- Exact quadrature period formula (Section 1, line 149; Section 2, line 239) for positive
+periodic orbits: `L(B) = 2 ∫_{b₁}^{b₂} dh / √(-2 h^{k+1}/(k+1) + h² + 2B)`. -/
 theorem posPeriodMap_eq_integral {k B : ℝ} (hk : 1 < k)
     (hB : B ∈ Ioo (powerWaveMinEnergy k) 0) :
     posPeriodMap k B =
@@ -980,7 +980,7 @@ theorem erratum1_exists_pos_periodic_sol_period_lt_two_pi :
   exact ⟨posPeriodicProfile 5 B, isPowerWaveSol_posPeriodicProfile (by norm_num) hB,
     posPeriodicProfile_pos (by norm_num) hB, hper.exists_ne, hper, by linarith [Real.pi_pos]⟩
 
-/-! ### 3. Positive Homoclinic Separatrix (`1 < k`, `\label{ode}`, `fig1.jpeg`) -/
+/-! ### 3. Positive Homoclinic Separatrix (`1 < k`, Section 2, line 219, `fig1.jpeg`) -/
 
 /-- Explicit positive homoclinic separatrix
 `φ̃(x) = ((k + 1) / 2) ^ (1 / (k - 1)) * Real.cosh ((k - 1) / 2 * x) ^ (-2 / (k - 1))`

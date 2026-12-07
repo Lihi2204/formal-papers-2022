@@ -21,7 +21,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Local Bond and Matching Verification Operators and Spectral-Gap Reduction
 
 This module formalizes the operator-order preliminaries and Section 4.1 of
-Zhu, Li, and Chen (`arXiv:2206.15292v1`) under standard Lean axioms: positive-operator product
+Zhu, Li, and Chen (`arXiv:2206.15292v3`) under standard Lean axioms: positive-operator product
 bounds and the operator AM-GM inequality for commuting positive operators, local bond verification
 protocols, matching test and verification operators, and the reduction of the uniform matching
 verification spectral gap to the ideal matching protocol (`\nu(\Omega(\mathcal{M})) \ge
@@ -44,8 +44,7 @@ verification spectral gap to the ideal matching protocol (`\nu(\Omega(\mathcal{M
 
 ## Source correspondence
 
-- `\label{sec:EVGS}`,
-  `\label{eq:nunup}` (`EVGS.tex`): `IsLocalBondProtocol`,
+- Section 4 (`EVGS.tex:751-794, 880-912`): `IsLocalBondProtocol`,
   `maxBondBeta`, `minBondSpectralGap`, `matchingTestOp`, `matchingTestOp_apply_eq_self_iff`,
   `idealMatchingProj`, `matchingVerificationOp`, `uniformMatchingVerificationOp`,
   `idealMatchingVerificationOp`, `uniformMatchingVerificationOp_loewnerLE_ideal`,
@@ -729,8 +728,7 @@ lemma maxBondBeta_def [CompleteSpace H] (ham : FrustrationFreeHam E(G) H)
     maxBondBeta G ham Ω_bond =
       if h : (Finset.univ : Finset E(G)).Nonempty then
         Finset.univ.sup' h fun e : E(G) ↦ subspaceBeta (1 - ham.proj e) (Ω_bond e)
-      else 0 := by
-  rfl
+      else 0 := by rfl
 
 /-- Minimum bond spectral gap `\nu_E = 1 - \beta_E = \min_{e \in E} \nu_e` (`1` when `E(G)` is
 empty). -/
@@ -740,8 +738,7 @@ noncomputable def minBondSpectralGap [CompleteSpace H] (ham : FrustrationFreeHam
 
 lemma minBondSpectralGap_def [CompleteSpace H] (ham : FrustrationFreeHam E(G) H)
     (Ω_bond : E(G) → (H →L[ℂ] H)) :
-    minBondSpectralGap G ham Ω_bond = 1 - maxBondBeta G ham Ω_bond := by
-  rfl
+    minBondSpectralGap G ham Ω_bond = 1 - maxBondBeta G ham Ω_bond := by rfl
 
 /-- `0 ≤ maxBondBeta G ham Ω_bond`. -/
 @[simp]
@@ -806,7 +803,7 @@ theorem maxBondBeta_ideal [CompleteSpace H] (ham : FrustrationFreeHam E(G) H) :
 @[simp]
 theorem minBondSpectralGap_ideal [CompleteSpace H] (ham : FrustrationFreeHam E(G) H) :
     minBondSpectralGap G ham (fun e ↦ 1 - ham.proj e) = 1 := by
-  rw [minBondSpectralGap_def, maxBondBeta_ideal, sub_zero]
+  rw [minBondSpectralGap_def G ham, maxBondBeta_ideal G ham, sub_zero]
 
 /-- Bond operator upper bound `\Omega_e \le Q_e + \beta_E P_e` in the Loewner order. -/
 theorem bond_loewnerLE_proj_add_beta [CompleteSpace H] {ham : FrustrationFreeHam E(G) H}
@@ -898,8 +895,7 @@ noncomputable def idealMatchingProj [CompleteSpace H] (G : Hypergraph V) [Fintyp
 
 lemma idealMatchingProj_def [CompleteSpace H] (G : Hypergraph V) [Fintype E(G)]
     (ham : FrustrationFreeHam E(G) H) (M : Set (Set V)) :
-    idealMatchingProj G ham M = matchingTestOp G (fun e ↦ 1 - ham.proj e) M := by
-  rfl
+    idealMatchingProj G ham M = matchingTestOp G (fun e ↦ 1 - ham.proj e) M := by rfl
 
 /-- Matching verification operator `\Omega(\mathcal{M}, p) = ∑_l p_l T_{M_l}`. -/
 noncomputable def matchingVerificationOp (G : Hypergraph V) [Fintype E(G)]
@@ -932,8 +928,7 @@ noncomputable def idealMatchingVerificationOp [CompleteSpace H] (G : Hypergraph 
 lemma idealMatchingVerificationOp_def [CompleteSpace H] (G : Hypergraph V) [Fintype E(G)]
     (ham : FrustrationFreeHam E(G) H) {m : ℕ} (M : Fin m → Set (Set V)) :
     idealMatchingVerificationOp G ham M =
-      uniformMatchingVerificationOp G (fun e ↦ 1 - ham.proj e) M := by
-  rfl
+      uniformMatchingVerificationOp G (fun e ↦ 1 - ham.proj e) M := by rfl
 
 section MatchingResults
 

@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Positivity
 
 Combinatorial and probabilistic building blocks for Section 3.3 (`Rkout.tex`, lines 485–648) of
 Deepak Bal, Alan Frieze, and Paweł Prałat, *Rainbow spanning trees in
-randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`):
+randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `compTokensTwo`, `compTokensTwo_def`, `mem_compTokensTwo_of_mem`,
   `card_compTokensTwo`: padded token set of size $2|J| + (2n - 2q)$ containing all tokens

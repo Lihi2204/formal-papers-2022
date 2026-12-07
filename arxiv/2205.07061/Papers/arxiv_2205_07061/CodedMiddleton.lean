@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.InformationTheory.Hamming
 
 Formalization under standard Lean axioms of the first two block-coded transmission systems over
 truncated Middleton noise from Section 6.3 (, `MIND.tex:430-436`,
-`arXiv:2205.07061v1`): the length-5 repetition code and the `(7, 4)` binary Hamming code. The
+`arXiv:2205.07061v2`): the length-5 repetition code and the `(7, 4)` binary Hamming code. The
 rate-1/2 memory-2 block-length-18 convolutional code is formalized in `ConvMiddleton.lean`.
 
 ## Formalization notes

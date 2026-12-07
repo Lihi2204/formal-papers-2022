@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iosif Petrakis, Max Zeuner, "Pre-measure
    spaces and pre-integration spaces in predicative Bishop-Cheng measure theory",
-   arXiv:2207.08684v1, https://arxiv.org/abs/2207.08684, DOI:
+   arXiv:2207.08684v4, https://arxiv.org/abs/2207.08684, DOI:
    https://doi.org/10.46298/lmcs-20(4:2)2024. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -43,20 +43,20 @@ spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*.
 
 ## Source correspondence
 
-`main.tex` (Section 3, lines 1248–1588):
-- `\label{def: oppartial}` (lines 1248–1253): `pOr`, `pAnd`, `pNot`, `pDiff`.
-- `\label{def: apartsubsets}` (lines 1259–1289): `Apart`, `ComplementedSubset`,
+`PetrakisZeuner.tex` (Section 3, lines 1169–1314):
+- Definition 3.2 (lines 1169–1174): `pOr`, `pAnd`, `pNot`, `pDiff`.
+- Definition 3.3 (lines 1180–1205): `Apart`, `ComplementedSubset`,
   `ComplementedSubset.IsTotal`, `ComplementedSubset.LE`, `ComplementedSubset.Equiv`.
-- `\label{ex: detachable}` (lines 1299–1315): `detachableInequality`, `delta0Pos`, `delta0Neg`,
+- Example 3.4 (lines 1218–1232): `detachableInequality`, `delta0Pos`, `delta0Neg`,
   `detachableSubset`.
-- `\label{rem: compl2}` (lines 1321–1336): `charFun_isStronglyExtensional`, `charFun`.
-- `\label{def: foperationscomplemented2}` (lines 1339–1365): `cOr`, `cAnd`, `cNeg`, `cDiff`.
-- `\label{prp: second2}` (lines 1517–1527): lattice, involution, and De Morgan laws (`cOr_*`,
+- Remark 3.5 (lines 1238–1250): `charFun_isStronglyExtensional`, `charFun`.
+- Definition 3.6 (lines 1253–1265): `cOr`, `cAnd`, `cNeg`, `cDiff`.
+- Proposition 3.7 (lines 1268–1280): lattice, involution, and De Morgan laws (`cOr_*`,
   `cAnd_*`, `cNeg_*`), together with non-absorption witnesses `not_absorption_and_or`,
   `not_absorption_or_and`.
-- `\label{prp: compl3}` (lines 1537–1562): `charFun`, `delta`, `delta_charFun`, `charFun_delta`,
+- Proposition 3.8 (lines 1290–1301): `charFun`, `delta`, `delta_charFun`, `charFun_delta`,
   `delta_seNot`, `charFun_cNeg`.
-- `\label{prp: second1}` (lines 1570–1587): `charFun_cOr`, `charFun_cAnd`, `charFun_cNeg`,
+- Proposition 3.9 (lines 1304–1314): `charFun_cOr`, `charFun_cAnd`, `charFun_cNeg`,
   `charFun_cDiff`, `delta_seOr`, `delta_seAnd`, `delta_seDiff`.
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ spaces and pre-integration spaces in predicative Bishop-Cheng measure theory*.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_08684.BishopMeasure
 
@@ -76,7 +76,7 @@ section BooleanPartialOps
 variable {X : Type u} [Setoid X]
 
 /-- Pointwise disjunction `f ∨ g` (i.e. `max f g`) of two `Bool`-valued partial functions. -/
-def pOr (f : PartialFun.{u, v₁, 0} X Bool) (g : PartialFun.{u, v₂, 0} X Bool) :
+@[expose] def pOr (f : PartialFun.{u, v₁, 0} X Bool) (g : PartialFun.{u, v₂, 0} X Bool) :
     PartialFun.{u, max v₁ v₂, 0} X Bool where
   dom := f.dom.inter g.dom
   toFun p := f.toFun p.1.1 || g.toFun p.1.2
@@ -87,7 +87,7 @@ def pOr (f : PartialFun.{u, v₁, 0} X Bool) (g : PartialFun.{u, v₂, 0} X Bool
     rw [equiv_bool_iff, hf, hg]
 
 /-- Pointwise conjunction `f ∧ g` (i.e. `min f g` or `f · g`) of `Bool`-valued partial functions. -/
-def pAnd (f : PartialFun.{u, v₁, 0} X Bool) (g : PartialFun.{u, v₂, 0} X Bool) :
+@[expose] def pAnd (f : PartialFun.{u, v₁, 0} X Bool) (g : PartialFun.{u, v₂, 0} X Bool) :
     PartialFun.{u, max v₁ v₂, 0} X Bool where
   dom := f.dom.inter g.dom
   toFun p := f.toFun p.1.1 && g.toFun p.1.2
@@ -98,7 +98,7 @@ def pAnd (f : PartialFun.{u, v₁, 0} X Bool) (g : PartialFun.{u, v₂, 0} X Boo
     rw [equiv_bool_iff, hf, hg]
 
 /-- Pointwise complement `~f = 1 - f` of a `Bool`-valued partial function. -/
-def pNot (f : PartialFun.{u, v, 0} X Bool) : PartialFun.{u, v, 0} X Bool where
+@[expose] def pNot (f : PartialFun.{u, v, 0} X Bool) : PartialFun.{u, v, 0} X Bool where
   dom := f.dom
   toFun a := !(f.toFun a)
   map_equiv {a b} hab := by
@@ -106,7 +106,7 @@ def pNot (f : PartialFun.{u, v, 0} X Bool) : PartialFun.{u, v, 0} X Bool where
     rw [equiv_bool_iff, hf]
 
 /-- Pointwise difference `f ~ g = f ∧ (~g)` of two `Bool`-valued partial functions. -/
-def pDiff (f : PartialFun.{u, v₁, 0} X Bool) (g : PartialFun.{u, v₂, 0} X Bool) :
+@[expose] def pDiff (f : PartialFun.{u, v₁, 0} X Bool) (g : PartialFun.{u, v₂, 0} X Bool) :
     PartialFun.{u, max v₁ v₂, 0} X Bool := pAnd f (pNot g)
 
 /-- Domain of `pOr f g`. -/
@@ -190,23 +190,23 @@ lemma pNot_isStronglyExtensional [Inequality X] {f : PartialFun.{u, v, 0} X Bool
   exact hf ((neq_bool_iff (f.toFun a) (f.toFun b)).mpr fun h ↦ hab (by rw [h]))
 
 /-- Disjunction on strongly extensional `Bool`-valued partial functions. -/
-def seOr [Inequality X] (f : StronglyExtPartialFun.{u, v₁, 0} X Bool)
+@[expose] def seOr [Inequality X] (f : StronglyExtPartialFun.{u, v₁, 0} X Bool)
     (g : StronglyExtPartialFun.{u, v₂, 0} X Bool) :
     StronglyExtPartialFun.{u, max v₁ v₂, 0} X Bool :=
   ⟨pOr f.1 g.1, pOr_isStronglyExtensional f.2 g.2⟩
 
 /-- Conjunction on strongly extensional `Bool`-valued partial functions. -/
-def seAnd [Inequality X] (f : StronglyExtPartialFun.{u, v₁, 0} X Bool)
+@[expose] def seAnd [Inequality X] (f : StronglyExtPartialFun.{u, v₁, 0} X Bool)
     (g : StronglyExtPartialFun.{u, v₂, 0} X Bool) :
     StronglyExtPartialFun.{u, max v₁ v₂, 0} X Bool :=
   ⟨pAnd f.1 g.1, pAnd_isStronglyExtensional f.2 g.2⟩
 
 /-- Complement on strongly extensional `Bool`-valued partial functions. -/
-def seNot [Inequality X] (f : StronglyExtPartialFun.{u, v, 0} X Bool) :
+@[expose] def seNot [Inequality X] (f : StronglyExtPartialFun.{u, v, 0} X Bool) :
     StronglyExtPartialFun.{u, v, 0} X Bool := ⟨pNot f.1, pNot_isStronglyExtensional f.2⟩
 
 /-- Difference on strongly extensional `Bool`-valued partial functions. -/
-def seDiff [Inequality X] (f : StronglyExtPartialFun.{u, v₁, 0} X Bool)
+@[expose] def seDiff [Inequality X] (f : StronglyExtPartialFun.{u, v₁, 0} X Bool)
     (g : StronglyExtPartialFun.{u, v₂, 0} X Bool) :
     StronglyExtPartialFun.{u, max v₁ v₂, 0} X Bool :=
   ⟨pDiff f.1 g.1, pAnd_isStronglyExtensional f.2 (pNot_isStronglyExtensional g.2)⟩
@@ -261,7 +261,7 @@ end BooleanPartialOps
 /-! ### 4. Disjoint Subsets and Complemented Subsets -/
 
 /-- Positive disjointness `A ⟧⟦ B` of two Bishop subsets with respect to `≢`. -/
-def Apart {X : Type u} [Setoid X] [Inequality X]
+@[expose] def Apart {X : Type u} [Setoid X] [Inequality X]
     (A : BishopSubset.{u, v₁} X) (B : BishopSubset.{u, v₂} X) : Prop :=
   ∀ (a : A.Carrier) (b : B.Carrier), A.toFun a ≢ B.toFun b
 
@@ -294,19 +294,22 @@ lemma apart_of_subsetLE {A₁ : BishopSubset.{u, v₁} X} {A₂ : BishopSubset.{
 namespace ComplementedSubset
 
 /-- The domain `A¹ ∪ A⁰` of a complemented subset `A = (A¹, A⁰)`. -/
-def dom (A : ComplementedSubset.{u, v} X) : BishopSubset.{u, v} X := A.pos.union A.neg
+@[expose] def dom (A : ComplementedSubset.{u, v} X) : BishopSubset.{u, v} X := A.pos.union A.neg
 /-- Unfolding lemma for `ComplementedSubset.dom`. -/
-@[simp] lemma dom_def (A : ComplementedSubset.{u, v} X) : A.dom = A.pos.union A.neg := rfl
+lemma dom_def (A : ComplementedSubset.{u, v} X) : A.dom = A.pos.union A.neg := rfl
 /-- A complemented subset `A` is *total* if `A¹ ∪ A⁰` equals `X` as a subset. -/
+@[expose]
 def IsTotal (A : ComplementedSubset.{u, v} X) : Prop := SubsetEquiv (BishopSubset.univ X) A.dom
 /-- Simplified characterization of totality of a complemented subset. -/
 lemma isTotal_iff (A : ComplementedSubset.{u, v} X) :
     A.IsTotal ↔ SubsetLE (BishopSubset.univ X) A.dom :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, subsetLE_univ A.dom⟩⟩
 /-- Inclusion `A ⊆ B` on complemented subsets: `A¹ ⊆ B¹` and `B⁰ ⊆ A⁰`. -/
+@[expose]
 protected def LE (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X) : Prop :=
   SubsetLE A.pos B.pos ∧ SubsetLE B.neg A.neg
 /-- Equality `A =_{P^{Disj}(X)} B` on complemented subsets: `A ⊆ B ∧ B ⊆ A`. -/
+@[expose]
 protected def Equiv (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X) :
     Prop := A.LE B ∧ B.LE A
 /-- Unfolding lemma for `ComplementedSubset.LE`. -/
@@ -379,7 +382,7 @@ private lemma complementedSubset_equiv_of_pointwise
     ⟨subsetEquiv_of_forall_iff h1, subsetEquiv_of_forall_iff h0⟩
 
 /-- Union `A ∨ B = ((A¹ ∩ B¹) ∪ (A¹ ∩ B⁰) ∪ (A⁰ ∩ B¹), A⁰ ∩ B⁰)` of complemented subsets. -/
-def cOr (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X) :
+@[expose] def cOr (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X) :
     ComplementedSubset.{u, max v₁ v₂} X where
   pos := ((A.pos.inter B.pos).union (A.pos.inter B.neg)).union (A.neg.inter B.pos)
   neg := A.neg.inter B.neg
@@ -391,7 +394,7 @@ def cOr (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X
     · exact neq_respects (Setoid.symm hab₁) (Setoid.symm hab₀) (B.apart b₁ b₀)
 
 /-- Intersection `A ∧ B = (A¹ ∩ B¹, (A¹ ∩ B⁰) ∪ (A⁰ ∩ B¹) ∪ (A⁰ ∩ B⁰))` of complemented subsets. -/
-def cAnd (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X) :
+@[expose] def cAnd (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X) :
     ComplementedSubset.{u, max v₁ v₂} X where
   pos := A.pos.inter B.pos
   neg := ((A.pos.inter B.neg).union (A.neg.inter B.pos)).union (A.neg.inter B.neg)
@@ -403,11 +406,11 @@ def cAnd (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} 
     · exact A.apart a₁ a₀
 
 /-- Complement `-A = (A⁰, A¹)` of a complemented subset. -/
-def cNeg (A : ComplementedSubset.{u, v} X) : ComplementedSubset.{u, v} X :=
+@[expose] def cNeg (A : ComplementedSubset.{u, v} X) : ComplementedSubset.{u, v} X :=
   ⟨A.neg, A.pos, fun b a ↦ neq_symm (A.apart a b)⟩
 
 /-- Difference `A - B = A ∧ (-B)` of complemented subsets. -/
-def cDiff (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X) :
+@[expose] def cDiff (A : ComplementedSubset.{u, v₁} X) (B : ComplementedSubset.{u, v₂} X) :
     ComplementedSubset.{u, max v₁ v₂} X := cAnd A (cNeg B)
 
 /-- Unfolding of `(cOr A B).pos`. -/
@@ -608,7 +611,7 @@ end NonAbsorption
 
 /-- The detachable inequality on a setoid `X`: `x ≢ y` holds when some `Bool`-valued
 setoid homomorphism separates `x` (`true`) and `y` (`false`). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def detachableInequality (X : Type u) [Setoid X] : Inequality X where
   rel := { p : X × X | ∃ f : SetoidHom X Bool, f p.1 = true ∧ f p.2 = false }
   symm' {x y} h := by
@@ -632,16 +635,17 @@ lemma detachableInequality_neq_iff (x y : X) :
     @Neq X _ (detachableInequality X) x y ↔
       ∃ f : SetoidHom X Bool, f x = true ∧ f y = false := Iff.rfl
 /-- The positive detachable subset `δ₀¹(f) = { x ∈ X | f x = true }`. -/
-def delta0Pos (f : SetoidHom X Bool) : BishopSubset.{u, u} X :=
+@[expose] def delta0Pos (f : SetoidHom X Bool) : BishopSubset.{u, u} X :=
   BishopSubset.ofPred fun x ↦ f x = true
 /-- The negative detachable subset `δ₀⁰(f) = { x ∈ X | f x = false }`. -/
-def delta0Neg (f : SetoidHom X Bool) : BishopSubset.{u, u} X :=
+@[expose] def delta0Neg (f : SetoidHom X Bool) : BishopSubset.{u, u} X :=
   BishopSubset.ofPred fun x ↦ f x = false
 /-- Disjointness of `δ₀¹(f)` and `δ₀⁰(f)` with respect to `detachableInequality X`. -/
 lemma delta0_apart (f : SetoidHom X Bool) :
     @Apart X _ (detachableInequality X) (delta0Pos f) (delta0Neg f) :=
   fun a b ↦ ⟨f, (show { x : X // f x = true } from a).2, (show { x : X // f x = false } from b).2⟩
 /-- The complemented detachable subset `δ(f) = (δ₀¹(f), δ₀⁰(f))`. -/
+@[expose]
 def detachableSubset (f : SetoidHom X Bool) : @ComplementedSubset X _ (detachableInequality X) :=
   @ComplementedSubset.mk X _ (detachableInequality X) (delta0Pos f) (delta0Neg f) (delta0_apart f)
 /-- Unfolding of `(detachableSubset f).pos`. -/
@@ -672,7 +676,7 @@ section CharFun
 variable {X : Type u} [Setoid X] [Inequality X]
 
 /-- The characteristic partial function `χ_A` of a complemented subset `A`. -/
-def charFunPartial (A : ComplementedSubset.{u, v} X) : PartialFun.{u, v, 0} X Bool where
+@[expose] def charFunPartial (A : ComplementedSubset.{u, v} X) : PartialFun.{u, v, 0} X Bool where
   dom := A.dom
   toFun | Sum.inl _ => true | Sum.inr _ => false
   map_equiv {z w} hzw := by
@@ -703,7 +707,7 @@ theorem charFun_isStronglyExtensional (A : ComplementedSubset.{u, v} X) :
     cases w with | inl a => exact neq_symm (A.apart a b) | inr _ => exact False.elim (hzw rfl)
 
 /-- The characteristic function `χ(A)` as a strongly extensional partial function. -/
-def charFun (A : ComplementedSubset.{u, v} X) : StronglyExtPartialFun.{u, v, 0} X Bool :=
+@[expose] def charFun (A : ComplementedSubset.{u, v} X) : StronglyExtPartialFun.{u, v, 0} X Bool :=
   ⟨charFunPartial A, charFun_isStronglyExtensional A⟩
 /-- Underlying partial function of `charFun A`. -/
 @[simp] lemma charFun_val (A : ComplementedSubset.{u, v} X) :
@@ -757,12 +761,12 @@ section DeltaPosNeg
 variable {X : Type u} [Setoid X]
 
 /-- The positive locus `δ¹(f) = { a ∈ dom(f) | f(a) = true }`. -/
-def deltaPos (f : PartialFun.{u, v, 0} X Bool) : BishopSubset.{u, v} X :=
+@[expose] def deltaPos (f : PartialFun.{u, v, 0} X Bool) : BishopSubset.{u, v} X :=
   ⟨{ a : f.dom.Carrier // f.toFun a = true },
     Setoid.comap (fun a ↦ f.dom.toFun a.1) inferInstance,
     fun a ↦ f.dom.toFun a.1, fun h ↦ h, fun h ↦ h⟩
 /-- The negative locus `δ⁰(f) = { a ∈ dom(f) | f(a) = false }`. -/
-def deltaNeg (f : PartialFun.{u, v, 0} X Bool) : BishopSubset.{u, v} X :=
+@[expose] def deltaNeg (f : PartialFun.{u, v, 0} X Bool) : BishopSubset.{u, v} X :=
   ⟨{ a : f.dom.Carrier // f.toFun a = false },
     Setoid.comap (fun a ↦ f.dom.toFun a.1) inferInstance,
     fun a ↦ f.dom.toFun a.1, fun h ↦ h, fun h ↦ h⟩
@@ -783,7 +787,7 @@ lemma delta_apart (f : StronglyExtPartialFun.{u, v, 0} X Bool) :
     Apart (deltaPos f.1) (deltaNeg f.1) := by
   intro a b; apply f.2; rw [neq_bool_iff, a.2, b.2]; exact Bool.noConfusion
 /-- The complemented subset `δ(f) = (δ¹(f), δ⁰(f))` associated to `f`. -/
-def delta (f : StronglyExtPartialFun.{u, v, 0} X Bool) : ComplementedSubset.{u, v} X :=
+@[expose] def delta (f : StronglyExtPartialFun.{u, v, 0} X Bool) : ComplementedSubset.{u, v} X :=
   ⟨deltaPos f.1, deltaNeg f.1, delta_apart f⟩
 /-- Unfolding of `(delta f).pos`. -/
 @[simp] lemma delta_pos (f : StronglyExtPartialFun.{u, v, 0} X Bool) :

@@ -1,27 +1,29 @@
-# Stochastic Deep-Ritz for Parametric Uncertainty Quantification (`arXiv:2206.00867v1`)
+# Stochastic Deep-Ritz for Parametric Uncertainty Quantification (`arXiv:2206.00867v3`)
 
-Lean 4 formalization of the mathematical theory, well-posedness proof, analytical benchmark solutions, and high-dimensional Monte Carlo sampling identities in Ting Wang and Jaroslaw Knap, *Stochastic Deep-Ritz for Parametric Uncertainty Quantification* (`arXiv:2206.00867v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory, well-posedness proof, analytical benchmark solutions, and high-dimensional Monte Carlo sampling identities in Ting Wang and Jaroslaw Knap, *Stochastic Deep-Ritz for Parametric Uncertainty Quantification* (`arXiv:2206.00867v3`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Stochastic Deep-Ritz for Parametric Uncertainty Quantification*
 - **Author(s)**: Ting Wang, Jaroslaw Knap
 - **Copyright**: Copyright © 2022 Ting Wang, Jaroslaw Knap (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.00867 (`arXiv:2206.00867v1`); arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2206.00867 (`arXiv:2206.00867v3`); arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers every analytical definition, variational formulation, existence and uniqueness theorem, exact PDE benchmark characterization, and Monte Carlo ball/sphere sampling theorem in `stochastic_deep_Ritz_final.tex` (`arXiv:2206.00867v1`, Sections 2–4 and Appendix A) under standard Lean axioms. Empirical neural-network training experiments (Adam optimization runs on GPU and reported Monte Carlo relative $L^2$ error percentages in Section 4) are numerical simulations rather than mathematical theorems and are outside the scope of formal proof. Two statement discrepancies identified in Sections 4.2 and 4.4 are documented with compiling counterexamples and repaired theorems under `## Formalization Notes` below.
+This formalization covers every analytical definition, variational formulation, existence and uniqueness theorem, exact PDE benchmark characterization, and Monte Carlo ball/sphere sampling theorem in `stochastic_deep_Ritz_final.tex` (`arXiv:2206.00867v3`, Sections 2–4 and Appendix A) under standard Lean axioms. Empirical neural-network training experiments (Adam optimization runs on GPU and reported Monte Carlo relative $L^2$ error percentages in Section 4) are numerical simulations rather than mathematical theorems and are outside the scope of formal proof. Two statement discrepancies identified in Sections 4.2 and 4.4 are documented with compiling counterexamples and repaired theorems under `## Formalization Notes` below.
 
 ## Formalization Notes
 
-1. **Quadratic Potential Factor in the Neumann Semilinear Lagrangian (Section 4.2, `stochastic_deep_Ritz_final.tex:753-783`, `arXiv:2206.00867v1`):**
+1. **Quadratic Potential Factor in the Neumann Semilinear Lagrangian (Section 4.2, `stochastic_deep_Ritz_final.tex:753-783`, `arXiv:2206.00867v3`):**
    For $D = [0, 1]^d$, $\kappa(x, Z) = d + 1 + \sum_{i=1}^d Z_i$, and $f(x, u, Z) = -\pi^2 \kappa(x, Z) u + 2\pi^2 \sum_{i=1}^d \cos(\pi x_i)$, the candidate $u(x, Z) = \kappa(x, Z)^{-1} \sum_{i=1}^d \cos(\pi x_i)$ satisfies the homogeneous Neumann boundary conditions and strong PDE $-\nabla \cdot (\kappa \nabla u) = f(x, u, Z)$. Substituting $f$ directly into the printed integrand Eq. (10), $I_{\mathrm{printed}}(x, u, \nabla u; \kappa) = \frac{1}{2}\kappa |\nabla u|^2 - f(x, u, Z) u = \frac{1}{2}\kappa |\nabla u|^2 + \pi^2 \kappa u^2 - (2\pi^2 \sum_{i=1}^d \cos(\pi x_i)) u$, omits the $\frac{1}{2}$ factor on the quadratic antiderivative term $\int_0^u \pi^2 \kappa s\,ds$ (and line 781 similarly wraps the difference inside an overall factor of $\frac{1}{2}$). `Papers.arxiv_2206_00867.neumann_printed_lagrangian_nonstationary` exhibits an explicit smooth boundary-preserving perturbation $\varepsilon \cos(\pi x_0)$ strictly decreasing the printed integral for every $d \ge 1$ and $z \in [0, 1]^d$. Replacing $-f(x, u, Z) u$ by the antiderivative potential $-\int_0^u f(x, s, Z)\,ds$ (`neumannVariationalLagrangian`), `Papers.arxiv_2206_00867.neumannExactSol_unique_min_C1` (with specializations `neumannExactSol_unique_min_dim_two`, `neumannExactSol_unique_min_dim_ten`) proves that $u(\cdot, z)$ is the unique $C^1(\mathbb{R}^d)$ global minimizer on $[0, 1]^d$.
 
-2. **Factor of 2 in the Overdamped Langevin Exponent (Section 4.4, `stochastic_deep_Ritz_final.tex:985-994`, `arXiv:2206.00867v1`):**
+2. **Factor of 2 in the Overdamped Langevin Exponent (Section 4.4, `stochastic_deep_Ritz_final.tex:985-994`, `arXiv:2206.00867v3`):**
    On $D = B(0, 1) \subset \mathbb{R}^d$ with $V(x, Z) = Z(1 + \|x\|^2)$ and $\kappa(x, Z) = \mathrm{e}^{-V(x, Z)}$, direct differentiation of $u(x, Z) = \mathrm{e}^{V(x, Z)}$ yields $\kappa(x, Z) \nabla u(x, Z) = 2 Z x$, $-\nabla \cdot (\kappa \nabla u) = -2 d Z$, and $\left.u(\cdot, Z)\right|_{\partial B(0, 1)} = \mathrm{e}^{2 Z}$, differing by a factor of $2$ in the exponent from the printed forcing $f(x, Z) = -d Z$ and boundary condition $\mathrm{e}^Z$ whenever $Z \neq 0$. `Papers.arxiv_2206_00867.langevin_boundary_discrepancy`, `Papers.arxiv_2206_00867.langevin_variational_counterexample`, and `Papers.arxiv_2206_00867.langevin_stochastic_counterexample` (`langevin_stochastic_counterexample_dim_four`, `langevin_stochastic_counterexample_dim_ten`) establish the boundary discrepancy and construct explicit smooth compactly supported interior perturbations strictly decreasing both the deterministic and stochastic Deep-Ritz energies. Both consistent formulations are proved uniquely optimal in $W^{1,2}_0(B(0, 1))$ (`langevinSobolevEnergy_unique_min_w1p0`) and $C^1(\mathbb{R}^d)$: rescaling to $V_{1/2}(x, Z) = \frac{1}{2} Z(1 + \|x\|^2)$ (`langevinHalfSol_unique_min_smooth`, `langevinHalfSol_stochastic_min_smooth`), and retaining $V(x, Z)$ with $f(x, Z) = -2 d Z$ and boundary data $\mathrm{e}^{2 Z}$ (`langevinSol_unique_min_repaired_smooth`).
 
 ## Module Map

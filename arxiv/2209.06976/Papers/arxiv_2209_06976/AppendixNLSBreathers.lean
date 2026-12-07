@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.EllipticCalculus
-public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
+
+import Papers.arxiv_2209_06976.EllipticCalculus
+import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -54,14 +55,14 @@ together with shared standing-wave helpers used by `AppendixNLSPeriodic`.
 ## Source correspondence
 
 * `main.tex` (v1), Appendix A (`m = k ^ 2`):
-  - Eqs. –: `appendixA_proportional_lift`.
-  - Eqs. –: Solutions I–IV.
+  - Eqs. `(3.1)`–`(3.2)`: `appendixA_proportional_lift`.
+  - Eqs. `(3.3)`–`(3.7)`: Solutions I–IV.
 
 ## Formalization Notes
 
-* Eq.  (Solution I): prints `g A^2 = \beta^2`; exact is `g A^2 = 2 \beta^2`.
-* Eqs. – (Solutions II–IV): print prefactor `1 / \sqrt{2g}` instead of
-  `1 / \sqrt{g}`, and Eq.  omits `1 - \sqrt{2}[\dots\sinh\theta]`.
+* Eq. `(3.4)` (Solution I): prints `g A^2 = \beta^2`; exact is `g A^2 = 2 \beta^2`.
+* Eqs. `(3.5)`–`(3.7)` (Solutions II–IV): print prefactor `1 / \sqrt{2g}` instead of
+  `1 / \sqrt{g}`, and Eq. `(3.6)` omits `1 - \sqrt{2}[\dots\sinh\theta]`.
 -/
 
 public section
@@ -123,24 +124,28 @@ theorem isUncoupledNonlocalNLS_of_real_standing {g ω ε : ℝ} {f : ℝ → ℝ
     (hpar : ∀ x : ℝ, f (-x) = ε * f x)
     (hode : ∀ x : ℝ, deriv (deriv f) x = ω * f x - g * ε * f x ^ 3) :
     IsUncoupledNonlocalNLS g
-      (fun x t ↦ Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) * (f x : ℂ)) := by
-  rw [isUncoupledNonlocalNLS_apply]; intro x t
-  set e : ℂ := Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ))
-  have ht : deriv (fun τ : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) * (τ : ℂ)) * (f x : ℂ)) t =
-      Complex.I * (ω : ℂ) * e * (f x : ℂ) :=
-    ((hasDerivAt_cexp_i_mul ω t).mul_const (f x : ℂ)).deriv
-  have hxx : deriv (deriv (fun ξ : ℝ ↦ e * (f ξ : ℂ))) x =
-      e * ((deriv (deriv f) x : ℝ) : ℂ) := by
-    rw [funext (deriv_const_mul_ofReal hf e), deriv_const_mul_ofReal hf1 e x]
-  have he : e * starRingEnd ℂ e = 1 := cexp_i_mul_star ω t
-  rw [ht, hxx, congrArg (fun r : ℝ ↦ (r : ℂ)) (hode x)]
-  simp only [star_mul, Complex.star_def, Complex.conj_ofReal, hpar x,
-    Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_pow]
-  have hI : Complex.I * (Complex.I * (ω : ℂ) * e * (f x : ℂ)) = -(ω : ℂ) * e * (f x : ℂ) := by
-    calc Complex.I * (Complex.I * (ω : ℂ) * e * (f x : ℂ))
-        = (Complex.I * Complex.I) * (ω : ℂ) * e * (f x : ℂ) := by ring
-      _ = -(ω : ℂ) * e * (f x : ℂ) := by rw [Complex.I_mul_I]; ring
-  rw [hI]; linear_combination ((g : ℂ) * (ε : ℂ) * (f x : ℂ) ^ 3 * e) * he
+      (fun x t ↦ Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) * (f x : ℂ)) where
+  u_diff_t := (real_standing_differentiable hf hf1 ω).1
+  u_diff_x := (real_standing_differentiable hf hf1 ω).2.1
+  u_diff_xx := (real_standing_differentiable hf hf1 ω).2.2
+  pde := by
+    intro x t
+    set e : ℂ := Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ))
+    have ht : deriv (fun τ : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) * (τ : ℂ)) * (f x : ℂ)) t =
+        Complex.I * (ω : ℂ) * e * (f x : ℂ) :=
+      ((hasDerivAt_cexp_i_mul ω t).mul_const (f x : ℂ)).deriv
+    have hxx : deriv (deriv (fun ξ : ℝ ↦ e * (f ξ : ℂ))) x =
+        e * ((deriv (deriv f) x : ℝ) : ℂ) := by
+      rw [funext (deriv_const_mul_ofReal hf e), deriv_const_mul_ofReal hf1 e x]
+    have he : e * starRingEnd ℂ e = 1 := cexp_i_mul_star ω t
+    rw [ht, hxx, congrArg (fun r : ℝ ↦ (r : ℂ)) (hode x)]
+    simp only [star_mul, Complex.star_def, Complex.conj_ofReal, hpar x,
+      Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_pow]
+    have hI : Complex.I * (Complex.I * (ω : ℂ) * e * (f x : ℂ)) = -(ω : ℂ) * e * (f x : ℂ) := by
+      calc Complex.I * (Complex.I * (ω : ℂ) * e * (f x : ℂ))
+          = (Complex.I * Complex.I) * (ω : ℂ) * e * (f x : ℂ) := by ring
+        _ = -(ω : ℂ) * e * (f x : ℂ) := by rw [Complex.I_mul_I]; ring
+    rw [hI]; linear_combination ((g : ℂ) * (ε : ℂ) * (f x : ℂ) ^ 3 * e) * he
 
 /-- Proportional lift of a real standing wave to `IsCoupledNonlocalNLS`. -/
 theorem isCoupledNonlocalNLS_of_real_standing_proportional
@@ -360,49 +365,58 @@ private lemma isUncoupledNonlocalNLS_of_rescaled_breather {Q Qt Qx Qxx : ℝ →
     {g c a : ℝ} (hc : (g : ℂ) * (c : ℂ) ^ 3 = (a : ℂ) ^ 2 * (c : ℂ)) :
     IsUncoupledNonlocalNLS g
       (fun x t ↦ (c : ℂ) * Complex.exp (Complex.I * ((a ^ 2 * t : ℝ) : ℂ)) *
-        Q (a * x) (a ^ 2 * t)) := by
-  rw [isUncoupledNonlocalNLS_apply]; intro x t
-  let X : ℝ := a * x; let T : ℝ := a ^ 2 * t
-  let e : ℂ := Complex.exp (Complex.I * ((T : ℝ) : ℂ))
-  have he_star : e * starRingEnd ℂ e = 1 := by simpa [e, T] using cexp_i_mul_star 1 T
-  have hqt_comp : HasDerivAt (fun τ : ℝ ↦ Q X (a ^ 2 * τ)) ((a ^ 2 * 1) • Qt X T) t :=
-    (hQ_t X T).scomp t ((hasDerivAt_id t).const_mul (a ^ 2))
-  have ht : deriv (fun τ : ℝ ↦ (c : ℂ) * Complex.exp (Complex.I * ((a ^ 2 * τ : ℝ) : ℂ)) *
-      Q X (a ^ 2 * τ)) t = (c : ℂ) * e * ((a : ℂ) ^ 2) * (Complex.I * Q X T + Qt X T) := by
-    convert ((hasDerivAt_cexp_i_mul_sq c a t).mul hqt_comp).deriv using 1
-    rw [Complex.real_smul]; dsimp only [e, T]; push_cast; ring
-  have hx_fn : deriv (fun ξ : ℝ ↦ (c : ℂ) * e * Q (a * ξ) T) =
-      fun ξ : ℝ ↦ (c : ℂ) * e * (Qx (a * ξ) T * a) := by
-    ext ξ
-    have h1 : HasDerivAt (fun y : ℝ ↦ (c : ℂ) * e * Q (a * y) T)
-        ((c : ℂ) * e * ((a * 1) • Qx (a * ξ) T)) ξ :=
-      ((hQ_x (a * ξ) T).scomp ξ ((hasDerivAt_id ξ).const_mul a)).const_mul ((c : ℂ) * e)
-    rw [h1.deriv, Complex.real_smul]; ring
-  have hxx : deriv (deriv (fun ξ : ℝ ↦ (c : ℂ) * e * Q (a * ξ) T)) x =
-      (c : ℂ) * e * ((a : ℂ) ^ 2) * Qxx X T := by
-    rw [hx_fn]
-    have h1 : HasDerivAt (fun y : ℝ ↦ (c : ℂ) * e * (Qx (a * y) T * (a : ℂ)))
-        ((c : ℂ) * e * ((a * 1) • Qxx X T * (a : ℂ))) x :=
-      (((hQ_xx X T).scomp x ((hasDerivAt_id x).const_mul a)).mul_const
-        (a : ℂ)).const_mul ((c : ℂ) * e)
-    rw [h1.deriv, Complex.real_smul]; ring
-  have hneg : Q (a * (-x)) T = Q X T := by
-    have hax : a * (-x) = -X := by simp only [X]; ring
-    rw [hax, hQ_even X T]
-  have hQu := hQ_unit X T; simp only [Complex.star_def] at hQu
-  change Complex.I * deriv (fun τ : ℝ ↦ (c : ℂ) * Complex.exp (Complex.I * ((a ^ 2 * τ : ℝ) : ℂ)) *
-      Q X (a ^ 2 * τ)) t + deriv (deriv (fun ξ : ℝ ↦ (c : ℂ) * e * Q (a * ξ) T)) x +
-    (g : ℂ) * ((c : ℂ) * e * Q X T) ^ 2 * star ((c : ℂ) * e * Q (a * (-x)) T) = 0
-  rw [ht, hxx, hneg]; simp only [star_mul, Complex.star_def, Complex.conj_ofReal]
-  have hI : Complex.I * ((c : ℂ) * e * (a : ℂ) ^ 2 * (Complex.I * Q X T + Qt X T)) =
-      (c : ℂ) * e * (a : ℂ) ^ 2 * (Complex.I * Qt X T - Q X T) := by
-    calc Complex.I * ((c : ℂ) * e * (a : ℂ) ^ 2 * (Complex.I * Q X T + Qt X T))
-        = (c : ℂ) * e * (a : ℂ) ^ 2 * ((Complex.I * Complex.I) * Q X T + Complex.I * Qt X T) := by
-          ring
-      _ = (c : ℂ) * e * (a : ℂ) ^ 2 * (Complex.I * Qt X T - Q X T) := by rw [Complex.I_mul_I]; ring
-  rw [hI]; linear_combination ((c : ℂ) * e * (a : ℂ) ^ 2) * hQu +
-    (e * Q X T ^ 2 * starRingEnd ℂ (Q X T)) * hc +
-    ((g : ℂ) * (c : ℂ) ^ 3 * e * Q X T ^ 2 * starRingEnd ℂ (Q X T)) * he_star
+        Q (a * x) (a ^ 2 * t)) where
+  u_diff_t := (rescaled_breather_differentiable (fun X T ↦ (hQ_t X T).differentiableAt)
+    hQ_x (fun X T ↦ (hQ_xx X T).differentiableAt) c a).1
+  u_diff_x := (rescaled_breather_differentiable (fun X T ↦ (hQ_t X T).differentiableAt)
+    hQ_x (fun X T ↦ (hQ_xx X T).differentiableAt) c a).2.1
+  u_diff_xx := (rescaled_breather_differentiable (fun X T ↦ (hQ_t X T).differentiableAt)
+    hQ_x (fun X T ↦ (hQ_xx X T).differentiableAt) c a).2.2
+  pde := by
+    intro x t
+    let X : ℝ := a * x; let T : ℝ := a ^ 2 * t
+    let e : ℂ := Complex.exp (Complex.I * ((T : ℝ) : ℂ))
+    have he_star : e * starRingEnd ℂ e = 1 := by simpa [e, T] using cexp_i_mul_star 1 T
+    have hqt_comp : HasDerivAt (fun τ : ℝ ↦ Q X (a ^ 2 * τ)) ((a ^ 2 * 1) • Qt X T) t :=
+      (hQ_t X T).scomp t ((hasDerivAt_id t).const_mul (a ^ 2))
+    have ht : deriv (fun τ : ℝ ↦ (c : ℂ) * Complex.exp (Complex.I * ((a ^ 2 * τ : ℝ) : ℂ)) *
+        Q X (a ^ 2 * τ)) t = (c : ℂ) * e * ((a : ℂ) ^ 2) * (Complex.I * Q X T + Qt X T) := by
+      convert ((hasDerivAt_cexp_i_mul_sq c a t).mul hqt_comp).deriv using 1
+      rw [Complex.real_smul]; dsimp only [e, T]; push_cast; ring
+    have hx_fn : deriv (fun ξ : ℝ ↦ (c : ℂ) * e * Q (a * ξ) T) =
+        fun ξ : ℝ ↦ (c : ℂ) * e * (Qx (a * ξ) T * a) := by
+      ext ξ
+      have h1 : HasDerivAt (fun y : ℝ ↦ (c : ℂ) * e * Q (a * y) T)
+          ((c : ℂ) * e * ((a * 1) • Qx (a * ξ) T)) ξ :=
+        ((hQ_x (a * ξ) T).scomp ξ ((hasDerivAt_id ξ).const_mul a)).const_mul ((c : ℂ) * e)
+      rw [h1.deriv, Complex.real_smul]; ring
+    have hxx : deriv (deriv (fun ξ : ℝ ↦ (c : ℂ) * e * Q (a * ξ) T)) x =
+        (c : ℂ) * e * ((a : ℂ) ^ 2) * Qxx X T := by
+      rw [hx_fn]
+      have h1 : HasDerivAt (fun y : ℝ ↦ (c : ℂ) * e * (Qx (a * y) T * (a : ℂ)))
+          ((c : ℂ) * e * ((a * 1) • Qxx X T * (a : ℂ))) x :=
+        (((hQ_xx X T).scomp x ((hasDerivAt_id x).const_mul a)).mul_const
+          (a : ℂ)).const_mul ((c : ℂ) * e)
+      rw [h1.deriv, Complex.real_smul]; ring
+    have hneg : Q (a * (-x)) T = Q X T := by
+      have hax : a * (-x) = -X := by simp only [X]; ring
+      rw [hax, hQ_even X T]
+    have hQu := hQ_unit X T; simp only [Complex.star_def] at hQu
+    change Complex.I * deriv (fun τ : ℝ ↦ (c : ℂ) *
+          Complex.exp (Complex.I * ((a ^ 2 * τ : ℝ) : ℂ)) * Q X (a ^ 2 * τ)) t +
+        deriv (deriv (fun ξ : ℝ ↦ (c : ℂ) * e * Q (a * ξ) T)) x +
+      (g : ℂ) * ((c : ℂ) * e * Q X T) ^ 2 * star ((c : ℂ) * e * Q (a * (-x)) T) = 0
+    rw [ht, hxx, hneg]; simp only [star_mul, Complex.star_def, Complex.conj_ofReal]
+    have hI : Complex.I * ((c : ℂ) * e * (a : ℂ) ^ 2 * (Complex.I * Q X T + Qt X T)) =
+        (c : ℂ) * e * (a : ℂ) ^ 2 * (Complex.I * Qt X T - Q X T) := by
+      calc Complex.I * ((c : ℂ) * e * (a : ℂ) ^ 2 * (Complex.I * Q X T + Qt X T))
+          = (c : ℂ) * e * (a : ℂ) ^ 2 *
+              ((Complex.I * Complex.I) * Q X T + Complex.I * Qt X T) := by ring
+        _ = (c : ℂ) * e * (a : ℂ) ^ 2 * (Complex.I * Qt X T - Q X T) := by
+            rw [Complex.I_mul_I]; ring
+    rw [hI]; linear_combination ((c : ℂ) * e * (a : ℂ) ^ 2) * hQu +
+      (e * Q X T ^ 2 * starRingEnd ℂ (Q X T)) * hc +
+      ((g : ℂ) * (c : ℂ) ^ 3 * e * Q X T ^ 2 * starRingEnd ℂ (Q X T)) * he_star
 
 private lemma rescaled_breather_proportional {Q Qt Qx : ℝ → ℝ → ℂ}
     (hQ_t : ∀ X T : ℝ, HasDerivAt (fun τ ↦ Q X τ) (Qt X T) T)
@@ -878,7 +892,9 @@ private lemma kuznetsov_rescaled_eq (a m n x t : ℝ) :
   have h2 : √2 * m * (a * x) = √2 * m * a * x := by ring
   rw [h1, h2]; ring
 
-/-- **Solution IV: Kuznetsov–Ma Soliton** (Appendix A, Eq. `(3.7)` with corrected `a / √g`). -/
+/-- **Solution IV: Kuznetsov–Ma Soliton** (Appendix A, Eq. `(3.7)` with corrected `a / √g`,
+non-degeneracy `0 < m ^ 2`, and positive branch `0 < n`, so `n = √(1 + m ^ 2) > 1` ensures
+`n cosh(√2 m a x) + cos(2 m n a ^ 2 t) > 0` globally). -/
 theorem solutionIV_isUncoupledNonlocalNLS {g a m n : ℝ} (hg : 0 < g) (hm : 0 < m ^ 2)
     (hn : 0 < n) (hnm : n ^ 2 = 1 + m ^ 2) :
     IsUncoupledNonlocalNLS g

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv-2210.14217"
-  description: "Lean 4 formalization of \"Cell dynamics in microfluidic devices under heterogeneous chemotaxis and growth conditions: a mathematical study\" (arXiv:2210.14217v1)."
+  description: "Lean 4 formalization of \"Cell dynamics in microfluidic devices under heterogeneous chemotaxis and growth conditions: a mathematical study\" (arXiv:2210.14217v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2210.14217"
     source_category: "arxiv"
     arxiv: "2210.14217"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-10-25"
 
 classification:

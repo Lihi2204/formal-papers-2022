@@ -20,11 +20,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Geometry.Manifold.Riemannian.ArcLength
 import TauCeti.Geometry.Manifold.Riemannian.EVariationComparison
 import TauCeti.Geometry.Manifold.Riemannian.Induced
+import TauCeti.Geometry.Manifold.Riemannian.LengthSpace
 
 /-!
 # Circle, Smooth Curve, and Compact Surface Examples (`arXiv:2209.03101v1`)
 
-This module formalizes Example 4.1 from Section 4 (`\label{sec3}`, lines 371--394) of Jitender
+This module formalizes Example 4.1 from Section 4 (lines 371--394) of Jitender
 Singh and T. D. Narang, *"Round and sleek subspaces of linear metric spaces and metric spaces"*
 (`arXiv:2209.03101v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -35,56 +36,64 @@ Singh and T. D. Narang, *"Round and sleek subspaces of linear metric spaces and 
    $d_{\mathbb{S}^1}(\gamma(t), \gamma(s)) = \min\{|t - s|, 1 - |t - s|\}$ for $t, s \in [0, 1]$,
    proving subspace-topology compatibility, metric convexity, completeness, roundness, and
    non-sleekness and non-external-convexity under every compatible metric.
-2. **Smooth curves in $\mathbb{R}^n$ (`\label{e1}`)**: defines `curveArcLength`
+2. **Smooth curves in $\mathbb{R}^n$ (lines 385--388)**: defines `curveArcLength`
    ($\ell_\gamma(\gamma(t), \gamma(s)) = |\int_t^s \|\gamma'(u)\|\,du|$), proves rectifiability
    (`boundedVariationOn_of_contDiffOn`), and equates total variation on $[t, s]$ with arc length
    (`eVariationOn_uIcc_eq_ofReal_curveArcLength`).
-3. **Compact smooth Riemannian manifolds and surfaces**: proves metric convexity and roundness of
-   compact boundaryless smooth Riemannian manifolds and surfaces, as well as topological roundness
-   of compact preconnected $T_3$ smooth surfaces immersed in $\mathbb{R}^n$ under their induced
-   Riemannian path-length metric (`isRoundSpace_of_compact_immersed_surface`).
+3. **Compact Riemannian manifolds and $C^1$ immersed surfaces**: proves metric convexity and
+   roundness of compact boundaryless smooth Riemannian manifolds and surfaces, metric convexity
+   and roundness of arbitrary compact length spaces (`isMengerConvex_of_compact_isLengthSpace`,
+   `isRoundSpace_of_compact_isLengthSpace`), necessity of preconnectedness for roundness of
+   compact nonempty spaces (`preconnectedSpace_of_compact_isRoundSpace`), and topological
+   roundness of compact preconnected $T_3$ $C^1$ surfaces admitting a $C^1$ immersion into
+   $\mathbb{R}^n$ under their induced Riemannian path-length metric $d_A$
+   (`isRoundSpace_of_compact_immersed_surface`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.03101».UnitCirclePlane`,
-  `Papers.«arxiv-2209.03101».unitCirclePlane_def`,
-  `Papers.«arxiv-2209.03101».mem_unitCirclePlane_iff`,
-  `Papers.«arxiv-2209.03101».unitCircleParam`,
-  `Papers.«arxiv-2209.03101».unitCircleParam_mem`,
-  `Papers.«arxiv-2209.03101».contDiff_unitCircleParam`,
-  `Papers.«arxiv-2209.03101».circleIsometryEquivUnitCirclePlane`,
-  `Papers.«arxiv-2209.03101».unitCircleHomeomorphAddCircle`,
-  `Papers.«arxiv-2209.03101».unitCircleArcMetric`,
-  `Papers.«arxiv-2209.03101».unitCircleArcMetric_dist_param_eq_min`,
-  `Papers.«arxiv-2209.03101».unitCircleArcMetric_topologicalSpace_eq`,
-  `Papers.«arxiv-2209.03101».isMetricallyConvex_unitCircleArcMetric`,
-  `Papers.«arxiv-2209.03101».completeSpace_unitCircleArcMetric`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_unitCircleArcMetric`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_unitCirclePlane`,
-  `Papers.«arxiv-2209.03101».nontrivial_unitCirclePlane`,
-  `Papers.«arxiv-2209.03101».not_isSleekSpace_unitCirclePlane`,
-  `Papers.«arxiv-2209.03101».not_isExternallyConvex_unitCirclePlane_of_compatible`.
-- `Papers.«arxiv-2209.03101».curveArcLength`,
-  `Papers.«arxiv-2209.03101».intervalIntegrable_norm_deriv_of_contDiffOn`,
-  `Papers.«arxiv-2209.03101».curveArcLength_eq_abs_integral_derivWithin`,
-  `Papers.«arxiv-2209.03101».boundedVariationOn_of_contDiffOn`,
-  `Papers.«arxiv-2209.03101».eVariationOn_uIcc_eq_ofReal_abs_integral_derivWithin`,
-  `Papers.«arxiv-2209.03101».eVariationOn_uIcc_eq_ofReal_curveArcLength`.
-- `Papers.«arxiv-2209.03101».isMetricallyConvex_of_compact_euclideanRiemannianManifold`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_of_compact_euclideanRiemannianManifold`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_of_compact_euclideanRiemannianManifold`,
-  `Papers.«arxiv-2209.03101».isMetricallyConvex_of_compact_riemannianSurface`,
-  `Papers.«arxiv-2209.03101».isRoundMetricSpace_of_compact_riemannianSurface`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_of_compact_riemannianSurface`,
-  `Papers.«arxiv-2209.03101».isRoundSpace_of_compact_immersed_surface`.
+- `Papers.arxiv_2209_03101.UnitCirclePlane`,
+  `Papers.arxiv_2209_03101.unitCirclePlane_def`,
+  `Papers.arxiv_2209_03101.mem_unitCirclePlane_iff`,
+  `Papers.arxiv_2209_03101.unitCircleParam`,
+  `Papers.arxiv_2209_03101.unitCircleParam_mem`,
+  `Papers.arxiv_2209_03101.contDiff_unitCircleParam`,
+  `Papers.arxiv_2209_03101.circleIsometryEquivUnitCirclePlane`,
+  `Papers.arxiv_2209_03101.unitCircleHomeomorphAddCircle`,
+  `Papers.arxiv_2209_03101.unitCircleArcMetric`,
+  `Papers.arxiv_2209_03101.unitCircleArcMetric_dist_param_eq_min`,
+  `Papers.arxiv_2209_03101.unitCircleArcMetric_topologicalSpace_eq`,
+  `Papers.arxiv_2209_03101.isMetricallyConvex_unitCircleArcMetric`,
+  `Papers.arxiv_2209_03101.completeSpace_unitCircleArcMetric`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_unitCircleArcMetric`,
+  `Papers.arxiv_2209_03101.isRoundSpace_unitCirclePlane`,
+  `Papers.arxiv_2209_03101.nontrivial_unitCirclePlane`,
+  `Papers.arxiv_2209_03101.not_isSleekSpace_unitCirclePlane`,
+  `Papers.arxiv_2209_03101.not_isExternallyConvex_unitCirclePlane_of_compatible`.
+- `Papers.arxiv_2209_03101.curveArcLength`,
+  `Papers.arxiv_2209_03101.intervalIntegrable_norm_deriv_of_contDiffOn`,
+  `Papers.arxiv_2209_03101.curveArcLength_eq_abs_integral_derivWithin`,
+  `Papers.arxiv_2209_03101.boundedVariationOn_of_contDiffOn`,
+  `Papers.arxiv_2209_03101.eVariationOn_uIcc_eq_ofReal_abs_integral_derivWithin`,
+  `Papers.arxiv_2209_03101.eVariationOn_uIcc_eq_ofReal_curveArcLength`.
+- `Papers.arxiv_2209_03101.isMetricallyConvex_of_compact_euclideanRiemannianManifold`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_of_compact_euclideanRiemannianManifold`,
+  `Papers.arxiv_2209_03101.isRoundSpace_of_compact_euclideanRiemannianManifold`,
+  `Papers.arxiv_2209_03101.isMetricallyConvex_of_compact_riemannianSurface`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_of_compact_riemannianSurface`,
+  `Papers.arxiv_2209_03101.isRoundSpace_of_compact_riemannianSurface`,
+  `Papers.arxiv_2209_03101.isMengerConvex_of_compact_isLengthSpace`,
+  `Papers.arxiv_2209_03101.isRoundMetricSpace_of_compact_isLengthSpace`,
+  `Papers.arxiv_2209_03101.isRoundSpace_of_compact_isLengthSpace`,
+  `Papers.arxiv_2209_03101.preconnectedSpace_of_compact_isRoundSpace`,
+  `Papers.arxiv_2209_03101.isRoundSpace_of_compact_immersed_surface`.
 
 ## Source correspondence
 
-- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4
-  (`\label{sec3}`): Example 4.1 (lines 371--394) and equation `\label{e1}` (lines 386--388).
+- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4:
+  Example 4.1 (lines 371--394) and arc-length formula (lines 386--388).
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter MeasureTheory Set
 open scoped ContDiff Manifold Topology
@@ -107,6 +116,7 @@ theorem mem_unitCirclePlane_iff {p : EuclideanSpace ℝ (Fin 2)} :
 
 /-- Smooth unit-period parametrization $\gamma(t) = (\cos(2\pi t), \sin(2\pi t))$ of the planar
 unit circle. -/
+@[expose]
 noncomputable def unitCircleParam (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Real.cos (2 * Real.pi * t), Real.sin (2 * Real.pi * t)]
 
@@ -141,6 +151,7 @@ theorem contDiff_unitCircleParam : ContDiff ℝ ⊤ unitCircleParam := by
 
 /-- Isometric equivalence between the complex unit circle `Circle` and the planar unit circle
 `UnitCirclePlane` induced by `Complex.orthonormalBasisOneI`. -/
+@[expose]
 noncomputable def circleIsometryEquivUnitCirclePlane : Circle ≃ᵢ UnitCirclePlane where
   toFun z := ⟨Complex.orthonormalBasisOneI.repr (z : ℂ), by
     rw [mem_unitCirclePlane_iff, LinearIsometryEquiv.norm_map]
@@ -195,7 +206,7 @@ theorem unitCircleHomeomorphAddCircle_param (t : ℝ) :
 
 /-- Normalized intrinsic arc metric $d_{\mathbb{S}^1}$ on `UnitCirclePlane`, pulled back from
 `AddCircle (1 : ℝ)` along `unitCircleHomeomorphAddCircle`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def unitCircleArcMetric : MetricSpace UnitCirclePlane :=
   MetricSpace.induced unitCircleHomeomorphAddCircle unitCircleHomeomorphAddCircle.injective
     inferInstance
@@ -362,11 +373,12 @@ theorem not_isExternallyConvex_unitCirclePlane_of_compatible (m : MetricSpace Un
   exact @Metric.not_isExternallyConvex_of_compactSpace UnitCirclePlane m hcpt
     nontrivial_unitCirclePlane
 
-/-! ### 2. Smooth Curve Rectifiability and Arc Length (`\label{e1}`) -/
+/-! ### 2. Smooth Curve Rectifiability and Arc Length (lines 385--388) -/
 
 /-- The integral arc length $\ell_\gamma(\gamma(t), \gamma(s)) =
 \bigl|\int_t^s \|\gamma'(u)\|\,du\bigr|$ of a curve $\gamma : \mathbb{R} \to \mathbb{R}^n$
 between parameters $t$ and $s$. -/
+@[expose]
 noncomputable def curveArcLength {n : ℕ} (γ : ℝ → EuclideanSpace ℝ (Fin n)) (t s : ℝ) : ℝ :=
   |∫ u in t..s, ‖deriv γ u‖|
 
@@ -546,32 +558,128 @@ theorem isRoundSpace_of_compact_riemannianSurface : TopologicalSpace.IsRoundSpac
 
 end CompactRiemannianSurface
 
-/-- Every compact preconnected $T_3$ smooth surface $A$ admitting a smooth immersion
+/-- Every compact length space is Menger-convex. -/
+theorem isMengerConvex_of_compact_isLengthSpace {A : Type*} [MetricSpace A] [CompactSpace A]
+    [TauCeti.IsLengthSpace A] : Metric.IsMengerConvex A := by
+  refine ⟨fun {x y} hxy ↦ ?_⟩
+  have hd_pos : 0 < dist x y := dist_pos.mpr hxy
+  have hex : ∀ k : ℕ, ∃ z : A, dist x z = dist x y / 2 ∧
+      dist x z + dist z y < dist x y + 1 / ((k : ℝ) + 1) := by
+    intro k
+    have hlt : dist x y < dist x y + 1 / ((k : ℝ) + 1) := lt_add_of_pos_right _ (by positivity)
+    obtain ⟨γ, hγ, hlen⟩ := TauCeti.IsLengthSpace.exists_eVariationOn_lt_ofReal hlt
+    have hcont : ContinuousOn (fun t : ℝ ↦ dist x (γ t)) (Icc 0 1) :=
+      (continuous_const.dist continuous_id).comp_continuousOn hγ.continuousOn
+    have hmid_mem : dist x y / 2 ∈ Icc (dist x (γ 0)) (dist x (γ 1)) := by
+      rw [hγ.source, hγ.target, dist_self]
+      exact ⟨by linarith, by linarith⟩
+    obtain ⟨t, ht, hdist_t⟩ := intermediate_value_Icc zero_le_one hcont hmid_mem
+    refine ⟨γ t, hdist_t, ?_⟩
+    have hvar1 : edist x (γ t) ≤ eVariationOn γ (Icc 0 t) := by
+      rw [← hγ.source]
+      exact eVariationOn.edist_le γ (left_mem_Icc.mpr ht.1) (right_mem_Icc.mpr ht.1)
+    have hvar2 : edist (γ t) y ≤ eVariationOn γ (Icc t 1) := by
+      rw [← hγ.target]
+      exact eVariationOn.edist_le γ (left_mem_Icc.mpr ht.2) (right_mem_Icc.mpr ht.2)
+    have hsplit : eVariationOn γ (Icc 0 t) + eVariationOn γ (Icc t 1) =
+        eVariationOn γ (Icc 0 1) := by
+      simpa only [univ_inter] using
+        eVariationOn.Icc_add_Icc γ (s := univ) ht.1 ht.2 (mem_univ t)
+    have hed : edist x (γ t) + edist (γ t) y <
+        ENNReal.ofReal (dist x y + 1 / ((k : ℝ) + 1)) :=
+      (add_le_add hvar1 hvar2).trans_lt (hsplit ▸ hlen)
+    rw [edist_dist, edist_dist, ← ENNReal.ofReal_add dist_nonneg dist_nonneg] at hed
+    exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mp hed
+  choose z hz_mid hz_sum using hex
+  obtain ⟨w, -, φ, hφ_mono, hz_tend⟩ := isCompact_univ.tendsto_subseq fun k ↦ mem_univ (z k)
+  have hwx : dist x w = dist x y / 2 := by
+    have htend : Tendsto (fun k ↦ dist x (z (φ k))) atTop (nhds (dist x w)) :=
+      (continuous_const.dist continuous_id).continuousAt.tendsto.comp hz_tend
+    exact tendsto_nhds_unique htend (tendsto_const_nhds.congr fun k ↦ (hz_mid (φ k)).symm)
+  have hsum_le : dist x w + dist w y ≤ dist x y := by
+    have htend1 : Tendsto (fun k ↦ dist x (z (φ k)) + dist (z (φ k)) y) atTop
+        (nhds (dist x w + dist w y)) :=
+      ((continuous_const.dist continuous_id).add
+        (continuous_id.dist continuous_const)).continuousAt.tendsto.comp hz_tend
+    have htend2 : Tendsto (fun k : ℕ ↦ dist x y + 1 / (((φ k : ℕ) : ℝ) + 1)) atTop
+        (nhds (dist x y + 0)) := by
+      refine tendsto_const_nhds.add ?_
+      have h0 : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1)) atTop (nhds 0) := by
+        simpa only [one_div, Function.comp_def] using
+          tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      exact h0.comp hφ_mono.tendsto_atTop
+    rw [add_zero] at htend2
+    exact le_of_tendsto_of_tendsto htend1 htend2 (Eventually.of_forall fun k ↦ (hz_sum (φ k)).le)
+  have hsum_eq : dist x w + dist w y = dist x y := le_antisymm hsum_le (dist_triangle x w y)
+  have hwy : dist w y = dist x y / 2 := by linarith
+  have hwx_ne : w ≠ x := fun h ↦ by rw [h, dist_self] at hwx; linarith
+  have hwy_ne : w ≠ y := fun h ↦ by rw [h, dist_self] at hwy; linarith
+  exact ⟨w, hwx_ne, hwy_ne, hsum_eq⟩
+
+/-- Every compact length space is a round metric space (by Menger-convexity and Wong's theorem). -/
+theorem isRoundMetricSpace_of_compact_isLengthSpace {A : Type*} [MetricSpace A] [CompactSpace A]
+    [TauCeti.IsLengthSpace A] : Metric.IsRoundMetricSpace A := by
+  have _ : CompleteSpace A := complete_of_compact
+  have _ : Metric.IsMengerConvex A := isMengerConvex_of_compact_isLengthSpace
+  exact inferInstance
+
+/-- Every compact length space is a round topological space. -/
+theorem isRoundSpace_of_compact_isLengthSpace {A : Type*} [MetricSpace A] [CompactSpace A]
+    [TauCeti.IsLengthSpace A] : TopologicalSpace.IsRoundSpace A := by
+  have _ : Metric.IsRoundMetricSpace A := isRoundMetricSpace_of_compact_isLengthSpace
+  infer_instance
+
+private lemma not_isRoundMetricSpace_of_compact_clopen {A : Type*} [MetricSpace A] [CompactSpace A]
+    {U : Set A} (hU_open : IsOpen U) (hU_closed : IsClosed U) {x y : A} (hxU : x ∈ U)
+    (hyU : y ∈ Uᶜ) : ¬ Metric.IsRoundMetricSpace A := by
+  obtain ⟨z, hzU, hz_min⟩ := hU_closed.isCompact.exists_isMinOn ⟨x, hxU⟩
+    (continuous_const.dist continuous_id).continuousOn
+  exact Metric.not_isRoundMetricSpace_iff_isMinOn.mpr ⟨U, hU_open, y, hyU, z, hzU, hz_min⟩
+
+/-- Any compact round topological space is preconnected: a nonempty proper clopen subset is compact,
+so any exterior point would attain a minimum distance on it, contradicting roundness. -/
+theorem preconnectedSpace_of_compact_isRoundSpace {A : Type*} [tA : TopologicalSpace A]
+    [hcA : CompactSpace A] [hR : TopologicalSpace.IsRoundSpace A] : PreconnectedSpace A := by
+  refine ⟨fun U V hU hV hsub ⟨x, _, hxU⟩ ⟨y, _, hyV⟩ ↦ ?_⟩
+  by_contra hdisj
+  have hU_sub_compl : U ⊆ Vᶜ := fun z hzU hzV ↦ hdisj ⟨z, mem_univ z, hzU, hzV⟩
+  have hcompl_sub_U : Vᶜ ⊆ U := fun z hzV ↦ (hsub (mem_univ z)).elim id fun h ↦ absurd h hzV
+  have hU_closed : IsClosed U := (subset_antisymm hU_sub_compl hcompl_sub_U) ▸ hV.isClosed_compl
+  have hyU : y ∈ Uᶜ := fun hyU ↦ hdisj ⟨y, mem_univ y, hyU, hyV⟩
+  obtain ⟨m, hm_top, hm_round⟩ := TopologicalSpace.isRoundSpace_iff.mp hR
+  have hU_open_m : @IsOpen A m.toUniformSpace.toTopologicalSpace U := hm_top ▸ hU
+  have hU_closed_m : @IsClosed A m.toUniformSpace.toTopologicalSpace U := hm_top ▸ hU_closed
+  have hcA_m : @CompactSpace A m.toUniformSpace.toTopologicalSpace := hm_top ▸ hcA
+  exact @not_isRoundMetricSpace_of_compact_clopen A m hcA_m U hU_open_m hU_closed_m x y hxU hyU
+    hm_round
+
+/-- Every compact preconnected $T_3$ $C^1$ surface $A$ admitting a $C^1$ immersion
 $f : A \to \mathbb{R}^n$ into Euclidean space is a round topological space, witnessed by its
 induced Riemannian path-length metric $d_A$. -/
 theorem isRoundSpace_of_compact_immersed_surface {n : ℕ} {A : Type*} [tA : TopologicalSpace A]
     [T3Space A] [PreconnectedSpace A] [CompactSpace A]
     [ChartedSpace (EuclideanSpace ℝ (Fin 2)) A]
-    [IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ A]
+    [IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 1 A]
     (f : A → EuclideanSpace ℝ (Fin n))
-    (hf : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞ f)
+    (hf : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 1 f)
     (hinj : ∀ x : A, Function.Injective (mvfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) f x)) :
     TopologicalSpace.IsRoundSpace A := by
   let I := 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
-  have hf1 : ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (∞ + 1) f := hf
-  let g := TauCeti.inducedRiemannianMetric (n := ∞) f hf1 hinj
+  have hf1 : ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ((0 : ℕ∞ω) + 1) f := hf
+  let g := TauCeti.inducedRiemannianMetric (n := 0) f hf1 hinj
   let _ : RiemannianBundle (fun x : A ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
-  have _ : IsContMDiffRiemannianBundle I ∞ (EuclideanSpace ℝ (Fin 2))
+  have _ : IsContMDiffRiemannianBundle I 0 (EuclideanSpace ℝ (Fin 2))
       (fun x : A ↦ TangentSpace I x) := Bundle.instIsContMDiffRiemannianBundle g
   have _ : IsContinuousRiemannianBundle (EuclideanSpace ℝ (Fin 2))
       (fun x : A ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := 0)
   let mA : MetricSpace A := TauCeti.MetricSpace.ofRiemannianMetric I A
   have hmA_top : mA.toUniformSpace.toTopologicalSpace = tA := rfl
   let _ : MetricSpace A := mA
   have _ : IsRiemannianManifold I A := inferInstance
+  have _ : TauCeti.IsLengthSpace A := TauCeti.Manifold.isLengthSpace I
   have hround : @Metric.IsRoundMetricSpace A mA.toPseudoMetricSpace :=
-    isRoundMetricSpace_of_compact_riemannianSurface
+    isRoundMetricSpace_of_compact_isLengthSpace
   exact ⟨⟨mA, hmA_top, hround⟩⟩
 
 end Papers.arxiv_2209_03101

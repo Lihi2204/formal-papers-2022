@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 Formalization in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 the kink-antikink superposition moduli-space singularity and the collective-coordinate scaling
 universality theorems from Filip Blaschke and Ondřej Nicolas Karpíšek,
-*"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
+*"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v2`):
 
 1. **Two-kink superposition ansatz and `a = 0` moduli-space singularity
    (`twokinkAnsatz`, `twokinkMetricAA`, `twokinkMetricAB`, `twokinkMetricBB`,
@@ -74,7 +74,7 @@ universality theorems from Filip Blaschke and Ondřej Nicolas Karpíšek,
 
 ## Source correspondence
 
-- `master2.tex` (`arXiv:2202.05675v1`):
+- `master2.tex` (`arXiv:2202.05675v2`):
   - Section I (, lines 142–146): kink-antikink superposition ansatz and
     moduli-space singularity at $a = 0$;
   - Section III (, line 507): universality of the relativistic kink

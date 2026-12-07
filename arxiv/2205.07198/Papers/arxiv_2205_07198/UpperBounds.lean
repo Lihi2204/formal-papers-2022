@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Lifespan Upper Bounds (`thm:upper-bound_non-zero` and `thm:upper-bound_zero`)
 
-Formalizes Section 8 of `arXiv:2205.07198v3` under standard Lean axioms, establishing sharp
+Formalizes Section 8 of `arXiv:2205.07198v4` under standard Lean axioms, establishing sharp
 upper-bound blow-up estimates for classical `C^2(ℝ × [0, T])` solutions of
 `u_{tt} - u_{xx} = A |u_t|^p + B |u|^q` with compactly supported initial data `(ε f, ε g)`:
 
@@ -47,7 +47,7 @@ upper-bound blow-up estimates for classical `C^2(ℝ × [0, T])` solutions of
 ## Source correspondence
 
 - Theorems `thm:upper-bound_non-zero`, `thm:upper-bound_zero` (lines 445–492) and Section 8
-  (lines 2243–2555) in `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  (lines 2243–2555) in `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 
@@ -780,7 +780,7 @@ theorem integralSol_blowup_zero_combined {A B p q R : ℝ} {f g : ℝ → ℝ}
 
 /-! ### Main Upper-Bound Lifespan Theorems (`thm:upper-bound_non-zero`, `thm:upper-bound_zero`) -/
 
-/-- **Theorem `thm:upper-bound_non-zero`** (`arXiv:2205.07198v3`, Section 8):
+/-- **Theorem `thm:upper-bound_non-zero`** (`arXiv:2205.07198v4`, Section 8):
 For `A, B > 0`, `p, q > 1`, `R ≥ 1`, and compactly supported `(f, g) ∈ C^2(ℝ) × C^1(ℝ)` with
 `supp f, supp g ⊆ [-R, R]` and `\int_{\mathbb{R}} g(x)\,dx > 0`, there exist `ε₃ > 0` and
 `C > 0` independent of `ε` such that no classical `C^2(ℝ × [0, T])` solution of
@@ -818,7 +818,7 @@ theorem thm_upper_bound_non_zero {A B p q R : ℝ} {f g : ℝ → ℝ}
       le_trans (mul_le_mul_of_nonneg_right (le_max_right C_p C_q) (by positivity)) hT_ineq
     exact hblow_q hε (le_trans hε_le (min_le_right _ _)) hT_q u _ hsol_int
 
-/-- **Theorem `thm:upper-bound_zero`** (`arXiv:2205.07198v3`, Section 8):
+/-- **Theorem `thm:upper-bound_zero`** (`arXiv:2205.07198v4`, Section 8):
 For `A, B > 0`, `p, q > 1`, `R ≥ 1`, and compactly supported `(f, g) ∈ C^2(ℝ) × C^1(ℝ)` with
 `supp f, supp g ⊆ [-R, R]`, `f ≥ 0` (`f ≢ 0`), `f' < 0` on `(0, R)`, and `g ≡ 0`, there exist
 `ε₄ > 0` and `C > 0` independent of `ε` such that no classical `C^2(ℝ × [0, T])` solution of

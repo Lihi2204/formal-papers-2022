@@ -20,7 +20,7 @@ public import Papers.arxiv_2211_14066.ComplianceRange
 This module formalizes the positive-ray parametrization `a(δ) = δ • a_tilde` (`δ > 0`), constant
 stiffness rank and continuity along rays, exact ray-compliance infimum and supremum conditions,
 the univariate upper-bound program, and bisection convergence from Section 3.3 (`sec:upperbound`)
-of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v1`) under standard Lean axioms.
+of Tyburec, Kočvara, and Kružík (`arXiv:2211.14066v2`) under standard Lean axioms.
 
 ## Main declarations
 

@@ -26,11 +26,10 @@ import Papers.arxiv_2209_04932.QuadraticForm
 /-!
 # Equidistribution of High-Rank Polynomials on Restricted Alphabets (§5 & §1)
 
-Proves the main restricted-alphabet polynomial equidistribution theorem (`main.tex`, Theorem 1.4
-`\label{Main theorem}`, lines 152 and 846–933) and deduces the classical Green–Tao equidistribution
-theorem over $\mathbb{F}_p$ (`main.tex`, Theorem 1.1 `\label{Theorem of Green and Tao}`, line 91),
-under standard Lean axioms together with the Janzer–Milićević and Karam (2026) published
-`TensorRank` pillars.
+Proves the main restricted-alphabet polynomial equidistribution theorem (`main.tex`, Theorem 1.4,
+lines 152 and 846–933) and deduces the classical Green–Tao equidistribution theorem over
+$\mathbb{F}_p$ (`main.tex`, Theorem 1.1, line 91), under standard Lean axioms together with the
+Janzer–Milićević and Karam (2026) published `TensorRank` pillars.
 
 ## Main declarations
 
@@ -41,17 +40,16 @@ under standard Lean axioms together with the Janzer–Milićević and Karam (202
 - `allProfiles`, `polyBoundVars`, `polyBoundDeg`, `polyEquidistBound`: quantitative rank threshold
   $H_{p, d, S}(\varepsilon)$.
 - `main_theorem`, `main_theorem_not_const`, `main_theorem_witness`: Theorem 1.4
-  (`\label{Main theorem}`, `main.tex`, line 152) and concrete non-vacuity witness.
+  (main theorem, `main.tex`, line 152) and concrete non-vacuity witness.
 - `eq_of_agreesOn_univ_of_totalDegree_lt`, `greenTaoBound`, `green_tao_equidistribution`,
-  `green_tao_poly_sum_mul`: Theorem 1.1 (`\label{Theorem of Green and Tao}`, `main.tex`, lines 91
-  and 99).
+  `green_tao_poly_sum_mul`: Theorem 1.1 (Green–Tao equidistribution, `main.tex`, lines 91 and 99).
 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`):
-- Theorem `\label{Theorem of Green and Tao}` (line 91) and bilinear-product refinement (line 99):
+- Theorem 1.1 (Green–Tao equidistribution, line 91) and bilinear-product refinement (line 99):
   `greenTaoBound`, `green_tao_equidistribution`, `green_tao_poly_sum_mul`.
-- Theorem `\label{Main theorem}` (line 152, proved in Section 5 lines 846–933):
+- Theorem 1.4 (main theorem, line 152, proved in Section 5 lines 846–933):
   `polyEquidistBound`, `main_theorem`, `main_theorem_not_const`.
 
 ## Formalization notes
@@ -721,8 +719,8 @@ noncomputable def polyBoundDeg (p cardS : ℕ) : ℕ → ℝ → ℕ
   | 0, _ => 0
   | d' + 1, ε => polyBoundVars (polyBoundDeg p cardS d') p (d' + 1) cardS (d' + 1) ε
 
-/-- Quantitative rank bound $H_{p, d, S}(\varepsilon)$ for Theorem `\label{Main theorem}`
-(`main.tex`, line 152). -/
+/-- Quantitative rank bound $H_{p, d, S}(\varepsilon)$ for Theorem 1.4
+(main theorem, `main.tex`, line 152). -/
 noncomputable def polyEquidistBound {p : ℕ} (d : ℕ) (S : Finset (ZMod p)) (ε : ℝ) : ℕ :=
   polyBoundDeg p S.card d ε + 1
 

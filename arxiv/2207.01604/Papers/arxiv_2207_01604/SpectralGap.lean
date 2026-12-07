@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jyong-Hao Chen, "Lower bounds for adiabatic
-   quantum algorithms by quantum speed limits", arXiv:2207.01604,
+   quantum algorithms by quantum speed limits", arXiv:2207.01604v1,
    https://arxiv.org/abs/2207.01604, DOI: https://doi.org/10.1103/physrevresearch.5.033175.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This file formalizes the spectral-gap comparison section of Jyong-Hao Chen,
 *Lower bounds for adiabatic quantum algorithms by quantum speed limits*
-(`arXiv:2207.01604`, `main.tex:775-826`):
+(`arXiv:2207.01604v1`, `main.tex:775-826`):
 
 - Two-projector adiabatic Hamiltonian `H_s = (1 - s)(I - |φ₀⟩⟨φ₀|) + s(I - |φ₁⟩⟨φ₁|)` on any
   finite-dimensional complex Hilbert space of dimension `≥ 2`.

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
 Authors: Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn.
-Title: Matrix-Scaled Consensus (arXiv:2204.10723v1, 2022-04-22).
+Title: Matrix-Scaled Consensus (arXiv:2204.10723v3, 2022-04-22).
 Source: https://arxiv.org/abs/2204.10723.
 Copyright © 2022 Minh Hoang Trinh, Dung Van Vu, Quoc Van Tran, Hyo-Sung Ahn.
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ and
@@ -28,7 +28,7 @@ import Mathlib.Combinatorics.SimpleGraph.Hasse
 This module formalizes concrete Section 5 constructions, intended-domain non-vacuity witnesses for
 Theorems 1 and 2, the Section 3.1 sign-omission instability remark, and compiling counterexamples
 on genuine carriers for all three source discrepancies in *Matrix-Scaled Consensus*
-(`arXiv:2204.10723v1`)
+(`arXiv:2204.10723v3`)
 inside `namespace Papers.arxiv_2204_10723`:
 
 1. **`SO(2)` and `SO(3)` rotation definiteness (Section 5)**: defines `rot2D` and `rotZ3D`, proves

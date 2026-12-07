@@ -1,5 +1,7 @@
 # Formal Differential Variables and an Abstract Chain Rule (`arXiv:2211.04578v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Samuel Allen Alexander, *"Formal differential variables and an abstract chain rule"* (`ACMS Conference Proceedings 2022`, `2022-11-08`, `arXiv:2211.04578v1`, compiled TeX `faa.tex` before `\end{document}` at line 1129).
 
 ## Formalization Notes

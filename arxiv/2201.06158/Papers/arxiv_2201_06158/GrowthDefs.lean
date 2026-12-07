@@ -11,16 +11,16 @@ module
 -/
 
 public import PaperLib.Optimization.Control.BolzaProblem
-public import PaperLib.Optimization.Control.DuBoisReymond
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
 
 /-!
 # Definitions for Uniform Boundedness of Optimal Controls in Discontinuous Bolza Problems
 
 Paper-specific Section 2 and Section 3 definitions on $\mathbb{R}^n$ and $\mathbb{R}^m$
 (`EuclideanSpace ℝ (Fin n)` and `EuclideanSpace ℝ (Fin m)`), built directly on the shared
-extended-real Bolza framework in `PaperLib.Optimization.Control.BolzaProblem` and
-`PaperLib.Optimization.Control.DuBoisReymond` for P. Bettiol and C. Mariconda,
+extended-real Bolza framework in `PaperLib.Optimization.Control.BolzaProblem` for P. Bettiol and
+C. Mariconda,
 *Uniform boundedness for the optimal controls of a discontinuous, non--convex Bolza problem*
 (`arXiv:2201.06158v1`).
 
@@ -49,13 +49,15 @@ extended-real Bolza framework in `PaperLib.Optimization.Control.BolzaProblem` an
   `distChi_control_le_infty`.
 * Section 3.4 (Definition 3.9 and Growth Condition `(H_B^\delta(\chi))`): `cParam`, `phiParam`,
   `highPValues`, `lowPValues`, `ConditionHWitness`, `ConditionH`,
-  `ConditionHLiteralWitness`, `ConditionHLiteral`.
+  `ConditionHLiteralWitness`, `ConditionHLiteral`, `conditionHWitness_iff_literal_of_finite`,
+  `conditionH_iff_literal_of_finite`.
 
 ## Formalization notes
 
 * Section 2.2, Condition `(S)`: `ConditionH` uses the domain-propagating `ConditionSWitness`
   from `PaperLib.Optimization.Control.BolzaProblem`, while `ConditionHLiteral` records the
-  literal variant without domain propagation.
+  literal variant without domain propagation; on finite-valued Lagrangians the two are equivalent
+  (`conditionH_iff_literal_of_finite`).
 -/
 
 public section
@@ -176,6 +178,18 @@ def distChiPair (χ : DistKind)
   | .control =>
       if ω₁.1 = ω₂.1 ∧ ω₁.2.1 = ω₂.2.1 then ENNReal.ofReal ‖ω₁.2.2 - ω₂.2.2‖ else ⊤
   | .infty => if ω₁ = ω₂ then 0 else ⊤
+
+theorem distChiPair_def (χ : DistKind)
+    (ω₁ ω₂ : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
+    distChiPair χ ω₁ ω₂ =
+      match χ with
+      | .euclid =>
+          ENNReal.ofReal
+            (Real.sqrt ((ω₁.1 - ω₂.1) ^ 2 + ‖ω₁.2.1 - ω₂.2.1‖ ^ 2 + ‖ω₁.2.2 - ω₂.2.2‖ ^ 2))
+      | .control =>
+          if ω₁.1 = ω₂.1 ∧ ω₁.2.1 = ω₂.2.1 then ENNReal.ofReal ‖ω₁.2.2 - ω₂.2.2‖ else ⊤
+      | .infty => if ω₁ = ω₂ then 0 else ⊤ := by
+  rfl
 
 @[simp, grind =]
 theorem distChiPair_euclid (ω₁ ω₂ : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
@@ -517,6 +531,23 @@ theorem conditionHLiteral_iff (t₀ T : ℝ)
         ConditionHLiteralWitness t₀ T Λ U α d B δ χ κ A γ ε_star := by
   rfl
 
+private lemma conditionH_gap_mono {t₀ T α d B δ : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    {U : Set (EuclideanSpace ℝ (Fin m))} {χ₁ χ₂ : DistKind}
+    {κ A : ℝ} {γ : ℝ → ℝ}
+    (hχ : ∀ ω, distChi Λ t₀ T χ₂ ω ≤ distChi Λ t₀ T χ₁ ω)
+    (hH : ∀ K : ℝ, 0 ≤ K → ∃ νbar > 0, ∃ c > cParam δ T α d B, ∀ ρ > 0,
+      sSup (highPValues t₀ T Λ U K νbar) + (phiParam t₀ T κ A α d γ B : EReal) <
+        sInf (lowPValues t₀ T Λ U χ₁ K c ρ)) :
+    ∀ K : ℝ, 0 ≤ K → ∃ νbar > 0, ∃ c > cParam δ T α d B, ∀ ρ > 0,
+      sSup (highPValues t₀ T Λ U K νbar) + (phiParam t₀ T κ A α d γ B : EReal) <
+        sInf (lowPValues t₀ T Λ U χ₂ K c ρ) := by
+  intro K hK
+  rcases hH K hK with ⟨νbar, hν, c, hc, hgap⟩
+  refine ⟨νbar, hν, c, hc, fun ρ hρ ↦ (hgap ρ hρ).trans_le (sInf_le_sInf ?_)⟩
+  rintro q ⟨s, hs, y, hy, u, hu, huc, hfin, hd, p, hp, rfl⟩
+  exact ⟨s, hs, y, hy, u, hu, huc, hfin, hd.trans (hχ _), p, hp, rfl⟩
+
 /-- Implication `(H_B^\delta(\infty)) \implies (H_B^\delta(u))`. -/
 theorem ConditionH.control_of_infty {t₀ T α d B δ : ℝ}
     {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
@@ -524,11 +555,7 @@ theorem ConditionH.control_of_infty {t₀ T α d B δ : ℝ}
     (h : ConditionH t₀ T Λ U α d B δ .infty) :
     ConditionH t₀ T Λ U α d B δ .control := by
   rcases h with ⟨κ, A, γ, ε_star, hS, hH⟩
-  refine ⟨κ, A, γ, ε_star, hS, fun K hK ↦ ?_⟩
-  rcases hH K hK with ⟨νbar, hν, c, hc, hgap⟩
-  refine ⟨νbar, hν, c, hc, fun ρ hρ ↦ (hgap ρ hρ).trans_le (sInf_le_sInf ?_)⟩
-  rintro q ⟨s, hs, y, hy, u, hu, huc, hfin, hd, p, hp, rfl⟩
-  exact ⟨s, hs, y, hy, u, hu, huc, hfin, hd.trans (distChi_control_le_infty Λ t₀ T _), p, hp, rfl⟩
+  exact ⟨κ, A, γ, ε_star, hS, conditionH_gap_mono (distChi_control_le_infty Λ t₀ T) hH⟩
 
 /-- Implication `(H_B^\delta(u)) \implies (H_B^\delta(e))`. -/
 theorem ConditionH.euclid_of_control {t₀ T α d B δ : ℝ}
@@ -537,11 +564,46 @@ theorem ConditionH.euclid_of_control {t₀ T α d B δ : ℝ}
     (h : ConditionH t₀ T Λ U α d B δ .control) :
     ConditionH t₀ T Λ U α d B δ .euclid := by
   rcases h with ⟨κ, A, γ, ε_star, hS, hH⟩
-  refine ⟨κ, A, γ, ε_star, hS, fun K hK ↦ ?_⟩
-  rcases hH K hK with ⟨νbar, hν, c, hc, hgap⟩
-  refine ⟨νbar, hν, c, hc, fun ρ hρ ↦ (hgap ρ hρ).trans_le (sInf_le_sInf ?_)⟩
-  rintro q ⟨s, hs, y, hy, u, hu, huc, hfin, hd, p, hp, rfl⟩
-  exact ⟨s, hs, y, hy, u, hu, huc, hfin, hd.trans (distChi_euclid_le_control Λ t₀ T _), p, hp, rfl⟩
+  exact ⟨κ, A, γ, ε_star, hS, conditionH_gap_mono (distChi_euclid_le_control Λ t₀ T) hH⟩
+
+/-- On finite-valued Lagrangians over $[t_0, T]$, `ConditionHWitness` and
+`ConditionHLiteralWitness` are equivalent. -/
+theorem conditionHWitness_iff_literal_of_finite {t₀ T : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    (hfin : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (U : Set (EuclideanSpace ℝ (Fin m))) (α d B δ : ℝ) (χ : DistKind)
+    (κ A : ℝ) (γ : ℝ → ℝ) (ε_star : ℝ) :
+    ConditionHWitness t₀ T Λ U α d B δ χ κ A γ ε_star ↔
+      ConditionHLiteralWitness t₀ T Λ U α d B δ χ κ A γ ε_star :=
+  and_congr (conditionSWitness_iff_literal_of_finite hfin κ A γ ε_star) Iff.rfl
+
+/-- On finite-valued Lagrangians over $[t_0, T]$, `ConditionH` and `ConditionHLiteral` are
+equivalent. -/
+theorem conditionH_iff_literal_of_finite {t₀ T : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    (hfin : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (U : Set (EuclideanSpace ℝ (Fin m))) (α d B δ : ℝ) (χ : DistKind) :
+    ConditionH t₀ T Λ U α d B δ χ ↔ ConditionHLiteral t₀ T Λ U α d B δ χ :=
+  exists₄_congr fun κ A γ ε_star ↦
+    conditionHWitness_iff_literal_of_finite hfin U α d B δ χ κ A γ ε_star
+
+/-- Literal-`(S)` implication `(H_B^\delta(\infty)) \implies (H_B^\delta(u))`. -/
+theorem ConditionHLiteral.control_of_infty {t₀ T α d B δ : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    {U : Set (EuclideanSpace ℝ (Fin m))}
+    (h : ConditionHLiteral t₀ T Λ U α d B δ .infty) :
+    ConditionHLiteral t₀ T Λ U α d B δ .control := by
+  rcases h with ⟨κ, A, γ, ε_star, hS, hH⟩
+  exact ⟨κ, A, γ, ε_star, hS, conditionH_gap_mono (distChi_control_le_infty Λ t₀ T) hH⟩
+
+/-- Literal-`(S)` implication `(H_B^\delta(u)) \implies (H_B^\delta(e))`. -/
+theorem ConditionHLiteral.euclid_of_control {t₀ T α d B δ : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    {U : Set (EuclideanSpace ℝ (Fin m))}
+    (h : ConditionHLiteral t₀ T Λ U α d B δ .control) :
+    ConditionHLiteral t₀ T Λ U α d B δ .euclid := by
+  rcases h with ⟨κ, A, γ, ε_star, hS, hH⟩
+  exact ⟨κ, A, γ, ε_star, hS, conditionH_gap_mono (distChi_euclid_le_control Λ t₀ T) hH⟩
 
 end EffectiveDomainAndGrowth
 

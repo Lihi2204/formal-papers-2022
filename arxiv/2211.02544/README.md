@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2211.02544v1`
+# Formalization of `arXiv:2211.02544v2`
 
-*Kronecker coefficients from algebras of bi-partite ribbon graphs* by Joseph Ben Geloun and Sanjaye Ramgoolam (`arXiv:2211.02544v1`, DOI: `10.1140/epjs/s11734-023-00850-4`, Eur. Phys. J. Spec. Top., 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+*Kronecker coefficients from algebras of bi-partite ribbon graphs* by Joseph Ben Geloun and Sanjaye Ramgoolam (`arXiv:2211.02544v2`, DOI: `10.1140/epjs/s11734-023-00850-4`, Eur. Phys. J. Spec. Top., 2023).
 
 ## Scope
 
-All mathematical definitions, constructions, propositions, theorems, corollaries, and proofs in `PCA-Kronecker-Review_Submitted_arXiv.tex` (`arXiv:2211.02544v1`) are formalized in Lean 4 inside `namespace Papers.arxiv_2211_02544` and exported via [Papers/arxiv_2211_02544.lean](Papers/arxiv_2211_02544/). All results are proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All mathematical definitions, constructions, propositions, theorems, corollaries, and proofs in `PCA-Kronecker-Review_Submitted_arXiv.tex` (`arXiv:2211.02544v2`) are formalized in Lean 4 inside `namespace Papers.arxiv_2211_02544` and exported via [Papers/arxiv_2211_02544.lean](Papers/arxiv_2211_02544/). All results are proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Two mathematical errata in `arXiv:2211.02544v1` are documented with verified counterexamples and sharp repairs in [Formalization Notes](#formalization-notes):
+Two mathematical errata in `arXiv:2211.02544v2` are documented with verified counterexamples and sharp repairs in [Formalization Notes](#formalization-notes):
 1. The Gaussian weight normalization factor $\frac{1}{2}$ in Section 2 (`e^{-(1/2) tr(Z Z^\dagger)}` yields `2 \delta^i_l \delta^k_j` rather than `\delta^i_l \delta^k_j`; repaired with `e^{-tr(Z Z^\dagger)}`).
 2. The per-block dimension-additivity equation `(dim+sing)` in Section 4 (fails at $n = 5$ for the trivial triple `((5), (5), (5))` because `P^{R_1,R_2,R_3}(V_{\mathrm{pairs}^+}) \cap P^{R_1,R_2,R_3}(V_{\mathrm{singlets}}) \neq \{0\}`; repaired via Grassmann's formula, while the global singlet sum identity `(sumsinglets)` holds unconditionally).
 
@@ -32,14 +34,14 @@ Two mathematical errata in `arXiv:2211.02544v1` are documented with verified cou
 - **Title**: *Kronecker coefficients from algebras of bi-partite ribbon graphs*
 - **Author(s)**: Joseph Ben Geloun, Sanjaye Ramgoolam
 - **Copyright**: Copyright © 2022 Joseph Ben Geloun, Sanjaye Ramgoolam (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.02544 (`arXiv:2211.02544v1`); DOI: https://doi.org/10.1140/epjs/s11734-023-00850-4; Eur. Phys. J. Spec. Top. (2023)
+- **Source**: https://arxiv.org/abs/2211.02544 (`arXiv:2211.02544v2`); DOI: https://doi.org/10.1140/epjs/s11734-023-00850-4; Eur. Phys. J. Spec. Top. (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-This file records mathematical statements in `PCA-Kronecker-Review_Submitted_arXiv.tex` (`arXiv:2211.02544v1`) that are mathematically false as written under the paper's standing assumptions, together with verified counterexamples and sharp repairs.
+This file records mathematical statements in `PCA-Kronecker-Review_Submitted_arXiv.tex` (`arXiv:2211.02544v2`) that are mathematically false as written under the paper's standing assumptions, together with verified counterexamples and sharp repairs.
 
 ### 1. Gaussian Weight Normalization Factor in Section 2
 

@@ -56,25 +56,25 @@ function* (`arXiv:2204.04613v2`, `main.tex`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.04613».not_exists_maxMoebiusExpSum_le_zhangExponent_unrestricted`:
+- `Papers.arxiv_2204_04613.not_exists_maxMoebiusExpSum_le_zhangExponent_unrestricted`:
   unconditional witness ($a = 3/2$, $4 - 2a = 1 > 0$) refuting the unrestricted-$a$ bound for
   `maxMoebiusExpSum`.
-- `Papers.«arxiv-2204.04613».not_exists_sec2_ingham_sum_le_zhangExponent_at_three_quarters`:
+- `Papers.arxiv_2204_04613.not_exists_sec2_ingham_sum_le_zhangExponent_at_three_quarters`:
   critical-strip witness ($a = 3/4 \in (1/2, 1)$) refuting the displayed three-term majorant bound
   against `zhangExponent`.
-- `Papers.«arxiv-2204.04613».exists_sigma_ingham_exponent_gt_zhangExponent_of_gt_threshold`:
+- `Papers.arxiv_2204_04613.exists_sigma_ingham_exponent_gt_zhangExponent_of_gt_threshold`:
   sharpness of `zhangMaxThreshold` for the Ingham zero-density exponent on $[1/2, a]$.
-- `Papers.«arxiv-2204.04613».moebiusExpSum_two_half`,
-  `Papers.«arxiv-2204.04613».norm_moebiusExpSum_two_half`:
+- `Papers.arxiv_2204_04613.moebiusExpSum_two_half`,
+  `Papers.arxiv_2204_04613.norm_moebiusExpSum_two_half`:
   exact evaluation $S(2, 1/2) = -2$ and $|S(2, 1/2)| = 2$.
-- `Papers.«arxiv-2204.04613».nonempty_ms_product_band_image`,
-  `Papers.«arxiv-2204.04613».bddAbove_ms_product_band_image`,
-  `Papers.«arxiv-2204.04613».nonempty_ms_product_image`,
-  `Papers.«arxiv-2204.04613».bddAbove_ms_product_image`:
+- `Papers.arxiv_2204_04613.nonempty_ms_product_band_image`,
+  `Papers.arxiv_2204_04613.bddAbove_ms_product_band_image`,
+  `Papers.arxiv_2204_04613.nonempty_ms_product_image`,
+  `Papers.arxiv_2204_04613.bddAbove_ms_product_image`:
   explicit `Set.Nonempty` and `BddAbove` witnesses for the clamped height-supremum sets on
   `[1, max 1 (y ^ 3)]`.
-- `Papers.«arxiv-2204.04613».not_exists_ms_product_integrand_bound_band`,
-  `Papers.«arxiv-2204.04613».not_exists_ms_product_integrand_bound_of_grh`:
+- `Papers.arxiv_2204_04613.not_exists_ms_product_integrand_bound_band`,
+  `Papers.arxiv_2204_04613.not_exists_ms_product_integrand_bound_of_grh`:
   counterexamples to the product-integrand reading of the Maier–Sankaranarayanan zero-density
   inequality.
 

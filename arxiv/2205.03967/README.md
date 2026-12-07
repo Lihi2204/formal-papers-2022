@@ -1,15 +1,17 @@
 # The Saturated Pairwise Interaction Gibbs Point Process as a Joint Species Distribution Model
 
-Lean 4 formalization of **arXiv:2205.03967v1**:
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **arXiv:2205.03967v2**:
 
 - **Authors**: Ian Flint, Nick Golding, Peter Vesk, Yan Wang, and Aihua Xia
 - **Title**: *The saturated pairwise interaction Gibbs point process as a joint species distribution model*
-- **Source version**: `arXiv:2205.03967v1` (published in *Journal of the Royal Statistical Society Series C: Applied Statistics*, 71(5), 2022, pp. 1721–1752, DOI: `10.1111/rssc.12596`)
+- **Source version**: `arXiv:2205.03967v2` (published in *Journal of the Royal Statistical Society Series C: Applied Statistics*, 71(5), 2022, pp. 1721–1752, DOI: `10.1111/rssc.12596`)
 - **Axiom foundation**: Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); zero custom axioms or imported megatheorems.
 
 ## Overview and Scope
 
-This directory formalizes the mathematical definitions, potential families, Gibbs point process densities, Papangelou conditional intensities, concatenated exponential-family logistic regression representations, stochastic conditional Poisson and conditional two-species independence propositions on `PointConfig (Plane × ℝ)`, planar kissing-number and $5N$ local-stability bounds (with the explicit $5N$-point rational five-cluster unit-circle sharpness construction), Coupling From The Past (CFTP) decompositions and monotonicity/sandwich bounds, and average inhomogeneous cross $L$-function identities from both the main manuscript (`main.tex`) and the supplementary material (`supplementary_material.tex`) of `arXiv:2205.03967v1`.
+This directory formalizes the mathematical definitions, potential families, Gibbs point process densities, Papangelou conditional intensities, concatenated exponential-family logistic regression representations, stochastic conditional Poisson and conditional two-species independence propositions on `PointConfig (Plane × ℝ)`, planar kissing-number and $5N$ local-stability bounds (with the explicit $5N$-point rational five-cluster unit-circle sharpness construction), Coupling From The Past (CFTP) decompositions and monotonicity/sandwich bounds, and average inhomogeneous cross $L$-function identities from both the main manuscript (`main.tex`) and the supplementary material (`supplementary_material.tex`) of `arXiv:2205.03967v2`.
 
 All mathematical results from `main.tex` §2–§4, §6.3 (`eq:AverageLFunction`), and `supplementary_material.tex` §1–§4 are formalized in Lean 4 under standard Lean axioms, together with explicit non-degenerate joint non-vacuity witnesses (`exists_prop_conditionalIntensity_witness` and `exists_prop_conditionalIntensityTwoSpecies_witness`, with non-zero finite measures `0 < Λ i Set.univ`, non-constant covariates, and non-zero regression slopes). Empirical numerical simulation studies and ecological case studies in `main.tex` §5, §6.1–§6.3 (excluding `eq:AverageLFunction`: Saxonia Norway spruces, South Carolina Savannah River site, and Barro Colorado Island), and `supplementary_material.tex` §5–§6 (seven-species simulation study and R package notes) contain no mathematical theorems.
 
@@ -37,13 +39,13 @@ Four sign, boundary, and notation discrepancies in `main.tex` §2.4 (pulling `ma
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified during the Lean 4 formalization of **arXiv:2205.03967v1** (*"The saturated pairwise interaction Gibbs point process as a joint species distribution model"* by Ian Flint, Nick Golding, Peter Vesk, Yan Wang, and Aihua Xia), together with their compiling standard-Lean-axioms counterexamples and sharp amended statements in [`ModelAndInference.lean`](Papers/arxiv_2205_03967/ModelAndInference.lean), [`Simulation.lean`](Papers/arxiv_2205_03967/Simulation.lean), and [`CFTP.lean`](Papers/arxiv_2205_03967/CFTP.lean).
+The notes below record mathematical discrepancies identified during the Lean 4 formalization of **arXiv:2205.03967v2** (*"The saturated pairwise interaction Gibbs point process as a joint species distribution model"* by Ian Flint, Nick Golding, Peter Vesk, Yan Wang, and Aihua Xia), together with their compiling standard-Lean-axioms counterexamples and sharp amended statements in [`ModelAndInference.lean`](Papers/arxiv_2205_03967/ModelAndInference.lean), [`Simulation.lean`](Papers/arxiv_2205_03967/Simulation.lean), and [`CFTP.lean`](Papers/arxiv_2205_03967/CFTP.lean).
 
 ---
 
 ### 1. Proposition 1 (`prop:LocallyStable`, `main.tex` §4.1, lines 569–584): Inter-Species and Marked Short-Range Terms in the Local Stability Bound
 
-#### Source statement (`arXiv:2205.03967v1`, `main.tex` lines 569–584)
+#### Source statement (`arXiv:2205.03967v2`, `main.tex` lines 569–584)
 
 Under the assumption that the covariates $X_k$ are bounded on $W$ and none of the medium-range interactions are attractive ($\gamma_{i_1, i_2} \le 0$ for all $1 \le i_1, i_2 \le p$, Hypothesis **(H)** on `main.tex` line 588), Proposition 1 states that the Papangelou conditional intensity satisfies
 $$\pi((x, i, m), \omega) \le h_1(x, i) := \exp\Biggl[\beta_{i, 0} + \sum_{k=1}^K \beta_{i, k} X_k(x)
@@ -78,7 +80,7 @@ for each species index $1 \le i_2 \le p$.
 
 ### 2. Supplementary §3 (`supplementary_material.tex`, line 219): Monotonicity of $\pi_{\mathrm{increasing}}$ and Antitonicity of $\pi_{\mathrm{decreasing}}$ under Finite Saturation $N < \infty$
 
-#### Source statement (`arXiv:2205.03967v1`, `supplementary_material.tex` lines 203–220)
+#### Source statement (`arXiv:2205.03967v2`, `supplementary_material.tex` lines 203–220)
 
 In §3 of `supplementary_material.tex`, the Papangelou conditional intensity is factored as $\pi(z_0, \omega) = \pi_{\mathrm{increasing}}(z_0, \omega) \cdot \pi_{\mathrm{decreasing}}(z_0, \omega)$. Line 219 states unconditionally that $\pi_{\mathrm{increasing}}$ is increasing in $\omega$ and $\pi_{\mathrm{decreasing}}$ is decreasing in $\omega$ whenever $u, v$ are increasing.
 
@@ -97,7 +99,7 @@ In the unsaturated pairwise limit $N = \infty$, $\Delta_{z_0} u(z, \omega) = \va
 
 ### 3. Supplementary §3 (`supplementary_material.tex`, line 222): Swapped CFTP Bounding Rate Labels $\alpha_{\min}$ and $\alpha_{\max}$
 
-#### Source statement (`arXiv:2205.03967v1`, `supplementary_material.tex` line 222)
+#### Source statement (`arXiv:2205.03967v2`, `supplementary_material.tex` line 222)
 
 Line 222 of `supplementary_material.tex` defines the lower and upper CFTP bounding acceptance rates as
 $$\alpha_{\min}(z, l, u) = \pi_{\mathrm{increasing}}(z, u) \cdot \pi_{\mathrm{decreasing}}(z, l), \qquad
@@ -117,7 +119,7 @@ Because $\pi_{\mathrm{increasing}}$ is non-decreasing and $\pi_{\mathrm{decreasi
 
 ### 4. Main Text §2.4 (`main.tex`, lines 414–421): Sign Requirement when Pulling $\max_\eta$ Outside $\exp$
 
-#### Source statement (`arXiv:2205.03967v1`, `main.tex` lines 414–421)
+#### Source statement (`arXiv:2205.03967v2`, `main.tex` lines 414–421)
 
 When rewriting `eq:ModelJanossy` in product form (exemplified in the marked case), `main.tex` lines 419–420 write factors of the form
 $$\max_{\eta \in S((\omega \setminus \{z\})_{i_2}, N)} \prod_{(x_2, i_2, m_2) \in \eta}
@@ -140,9 +142,9 @@ Whenever any interaction weight $\alpha_{i_1, i_2}$ or $\gamma_{i_1, i_2}$ is ne
 
 - **Title**: *The saturated pairwise interaction Gibbs point process as a joint species distribution model*
 - **Authors**: Ian Flint, Nick Golding, Peter Vesk, Yan Wang, and Aihua Xia
-- **Source**: [https://arxiv.org/abs/2205.03967](https://arxiv.org/abs/2205.03967) (`arXiv:2205.03967v1`, submitted 8 May 2022), DOI: [https://doi.org/10.1111/rssc.12596](https://doi.org/10.1111/rssc.12596), *Journal of the Royal Statistical Society Series C: Applied Statistics*, 71(5), 2022, 1721–1752.
+- **Source**: [https://arxiv.org/abs/2205.03967](https://arxiv.org/abs/2205.03967) (`arXiv:2205.03967v2`, submitted 8 May 2022), DOI: [https://doi.org/10.1111/rssc.12596](https://doi.org/10.1111/rssc.12596), *Journal of the Royal Statistical Society Series C: Applied Statistics*, 71(5), 2022, 1721–1752.
 - **Copyright**: Copyright © 2022 Ian Flint, Nick Golding, Peter Vesk, Yan Wang, and Aihua Xia, retained under the license below.
 - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0, the original work and this adapted work are provided "as-is" and "as-available", without representations or warranties of any kind (express, implied, statutory, or otherwise).
-- **Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2205.03967/`, `Papers/arxiv-2205.03967.lean`, and the accompanying documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2205.03967v1`, translating its mathematical definitions, statements, and proofs into machine-checked Lean 4 code.
+- **Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2205.03967/`, `Papers/arxiv-2205.03967.lean`, and the accompanying documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2205.03967v2`, translating its mathematical definitions, statements, and proofs into machine-checked Lean 4 code.
 - **Non-Endorsement**: Nothing in this formalization constitutes or implies any endorsement, sponsorship, or approval by the original authors or copyright holders.

@@ -40,7 +40,7 @@ dynamic `H`-trails, structural operations (`reverse`, `append`, `rotateCondition
 
 ## Source correspondence
 
-Source: `main.tex` (arXiv:2207.03623v1):
+Source: `main.tex` (arXiv:2207.03623v2):
 
 * Section 1 and Section 2 (notation and definitions): `Parallel`, `transitionGraph`, `IsHWalk`,
   `IsHTrail`, `IsClosedHWalk`, `IsClosedHTrail`, `IsClosedEulerHTrail`, `ParallelBlock`,
@@ -52,7 +52,7 @@ Source: `main.tex` (arXiv:2207.03623v1):
 
 ## Formalization Notes
 
-In Section 1 (`main.tex` line 73, `arXiv:2207.03623v1`), the wraparound condition for a closed
+In Section 1 (`main.tex` line 73, `arXiv:2207.03623v2`), the wraparound condition for a closed
 `H`-walk `(v₀, e₀, ..., e_{k-1}, v_k)` writes `c(e_{k-2})c(e_0) ∈ E(H)`, a typographical slip
 for the last-to-first transition `c(e_{k-1})c(e_0) ∈ E(H)` (with `k ≥ 1`). `IsClosedHWalk`
 formalizes the intended last-to-first condition used in line 268 and Section 3.

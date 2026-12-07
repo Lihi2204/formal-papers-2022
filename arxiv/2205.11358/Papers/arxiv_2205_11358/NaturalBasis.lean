@@ -49,7 +49,7 @@ throughout the formalization of Schwertner and Sobral (`arXiv:2205.11358`):
 
 ## Source correspondence
 
-- `arxiv_paper.tex` (`arXiv:2205.11358v1`):
+- `arxiv_paper.tex` (`arXiv:2205.11358v2`):
   - Section 1 (`\label{sec:introduction}`, L104): dimension `q = dim(\mathcal{P}_n^a(\R)) - 1`.
   - Section 2 (`\label{sec:determined}`, L109–153): `\eqref{eq_def_matriz_linear}`
     (`linearStepMatrix`), `\eqref{eq_def_matriz_linear_escala}` (`scaledLinearStepMatrix`),

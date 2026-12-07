@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Dębski, Jarosław Grytczuk,
-   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507,
-   https://arxiv.org/abs/2209.08507, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507v1,
+   https://arxiv.org/abs/2209.08507v1, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Algebra.Order.Field.Basic
 # Steady Words from Lists of Size 7 (Section 2.2)
 
 This module formalizes Section 2.2 of Michał Dębski, Jarosław Grytczuk, and Bartłomiej Pawlik,
-*"Extensions and reductions of square-free words"* (`arXiv:2209.08507`), under standard Lean
+*"Extensions and reductions of square-free words"* (`arXiv:2209.08507v1`), under standard Lean
 axioms: Rosenfeld's counting argument for list steady words.
 
 ## Main declarations
@@ -49,11 +49,11 @@ axioms: Rosenfeld's counting argument for list steady words.
 
 ## Source correspondence
 
-Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507`,
+Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507v1`,
 lines 165–216):
-* `\label{claim_failsnumber}`: `claim_failsnumber_nat`, `claim_failsnumber`,
+* Claim 1 (Section 2.2): `claim_failsnumber_nat`, `claim_failsnumber`,
   `summable_claim_failsnumber_term`.
-* `\label{Theorem 7-list Steady}`: `four_pow_le_card_steadyListWords`,
+* Theorem 2 (Section 2.2): `four_pow_le_card_steadyListWords`,
   `exists_ge_four_pow_steady_list_words`.
 
 ## Formalization notes
@@ -1158,7 +1158,7 @@ section Claim1AndTheorem2
 
 variable {α : Type*}
 
-/-- **Claim 1 (`\label{claim_failsnumber}`, finite `ℕ` form)**: for all `n ≥ 1`,
+/-- **Claim 1 (Section 2.2, finite `ℕ` form)**: for all `n ≥ 1`,
 `F_{n+1} ≤ 2 C_n + 2 C_{n-1} + ∑ i ∈ range (n - 1), (3 + 8 * i) * C_{n - 2 - i}`
 (and for `n = 0`, `F_1 = 0`). -/
 theorem claim_failsnumber_nat {A : ℕ → Finset α} (hA : ∀ i, (A i).card = 7) {n : ℕ}
@@ -1297,7 +1297,7 @@ private lemma tsum_claim_failsnumber_eq (A : ℕ → Finset α) (n : ℕ) :
   · rw [Finset.mem_range, not_lt] at hi
     rw [steadyListCountInt_eq_zero_of_neg (by omega), Nat.cast_zero, mul_zero]
 
-/-- **Claim 1 (`\label{claim_failsnumber}`, `ℝ` `tsum` form)**: for every `n : ℕ`,
+/-- **Claim 1 (Section 2.2, `ℝ` `tsum` form)**: for every `n : ℕ`,
 `F_{n+1} ≤ 2 C_n + 2 C_{n-1} + ∑' i, (3 + 8i) C_{n - 2 - i}`. -/
 theorem claim_failsnumber {A : ℕ → Finset α} (hA : ∀ i, (A i).card = 7) (n : ℕ) :
     (failedExtensionCount A n : ℝ) ≤
@@ -1428,7 +1428,7 @@ theorem four_mul_steadyListCount_le_succ {A : ℕ → Finset α} (hA : ∀ i, (A
         linarith
       exact_mod_cast hreal_bound
 
-/-- **Theorem 2 (`\label{Theorem 7-list Steady}`, exact cardinality `7` form)**: for any sequence
+/-- **Theorem 2 (Section 2.2, exact cardinality `7` form)**: for any sequence
 `A : ℕ → Finset α` with `(A i).card = 7` for all `i`, there are at least `4 ^ N` steady list
 words of length `N`. -/
 theorem four_pow_le_card_steadyListWords {A : ℕ → Finset α} (hA : ∀ i, (A i).card = 7)
@@ -1440,7 +1440,7 @@ theorem four_pow_le_card_steadyListWords {A : ℕ → Finset α} (hA : ∀ i, (A
       _ ≤ 4 * steadyListCount A N := Nat.mul_le_mul_left 4 ih
       _ ≤ steadyListCount A (N + 1) := four_mul_steadyListCount_le_succ hA N
 
-/-- **Theorem 2 (`\label{Theorem 7-list Steady}`, `7 ≤ (A i).card` form)**: for any sequence
+/-- **Theorem 2 (Section 2.2, `7 ≤ (A i).card` form)**: for any sequence
 `A : ℕ → Finset α` with `7 ≤ (A i).card` for all `i`, there are at least `4 ^ N` steady list
 words of length `N`. -/
 theorem exists_ge_four_pow_steady_list_words {A : ℕ → Finset α} (hA : ∀ i, 7 ≤ (A i).card)

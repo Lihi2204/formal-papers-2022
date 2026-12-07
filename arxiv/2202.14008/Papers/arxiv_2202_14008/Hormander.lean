@@ -44,7 +44,7 @@ ball–box estimate `C_K⁻¹ |x - y| ≤ d_X(x, y) ≤ C_K |x - y|^(1/r)` and b
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.14008v2`), Section 2.2, lines 253–269:
+- `main.tex` (`arXiv:2202.14008v1`), Section 2.2, lines 253–269:
   Proposition 2.1 and the subsequent deduction of `(X1)`.
 
 ## Formalization notes
@@ -52,7 +52,7 @@ ball–box estimate `C_K⁻¹ |x - y| ≤ d_X(x, y) ≤ C_K |x - y|^(1/r)` and b
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ContDiff ENNReal InnerProductSpace Nat NNReal
@@ -964,7 +964,8 @@ end GlobalHormander
 section Witnesses
 
 /-- Standard orthonormal coordinate vector fields on `ℝⁿ`: `X_j(x) = e_j`. -/
-noncomputable def euclideanVectorFields (n : ℕ) (j : Fin n) (_ : EuclideanSpace ℝ (Fin n)) :
+@[expose] noncomputable def euclideanVectorFields
+    (n : ℕ) (j : Fin n) (_ : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   EuclideanSpace.single j (1 : ℝ)
 
@@ -1055,7 +1056,7 @@ theorem ccDist_euclideanVectorFields_univ (n : ℕ) (x y : EuclideanSpace ℝ (F
 
 /-- The 3D Heisenberg horizontal vector fields on `ℝ³`:
 `X₀(x, y, z) = (1, 0, -y / 2)` and `X₁(x, y, z) = (0, 1, x / 2)`. -/
-noncomputable def heisenbergVectorFields (j : Fin 2)
+@[expose] noncomputable def heisenbergVectorFields (j : Fin 2)
     (p : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   if j = 0 then
     EuclideanSpace.single 0 (1 : ℝ) + (-(p 1 / 2)) • EuclideanSpace.single 2 (1 : ℝ)

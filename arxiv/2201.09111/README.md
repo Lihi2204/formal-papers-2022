@@ -1,5 +1,7 @@
 # Counting Power Domination Sets in Complete $m$-ary Trees (`arXiv:2201.09111`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record verified discrepancies and minor terminology clarifications encountered when formalizing *Counting Power Domination Sets in Complete m-ary Trees* (`arXiv:2201.09111`, compiled source `main.tex`). All main counting theorems (`Lemma 1`–`Lemma 4`, `Theorem 1`, `Probability Corollary`) hold as stated in the paper under standard Lean axioms; the items below concern an illustrative remark, a sequence index in Section 3, and one sentence in the proof of Lemma 3. All counterexamples and repairs compile under standard Lean axioms in [Errata.lean](Papers/arxiv_2201_09111/Errata.lean).
@@ -33,7 +35,7 @@ The notes below record verified discrepancies and minor terminology clarificatio
 - **Title**: *Counting Power Domination Sets in Complete m-ary Trees*
 - **Author(s)**: Sviatlana Kniahnitskaya, Michele Ortiz, Olivia Ramirez, Katharine Shultis, Hays Whitlatch
 - **Copyright**: Copyright © 2022 Sviatlana Kniahnitskaya, Michele Ortiz, Olivia Ramirez, Katharine Shultis, Hays Whitlatch (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.09111 (`arXiv:2201.09111`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2201.09111 (`arXiv:2201.09111v1`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

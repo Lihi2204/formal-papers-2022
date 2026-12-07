@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2210.09567v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Liudmyla Kryvonos, *Almost optimal polynomial approximation on convex sets in $\mathbb{C}$* (`arXiv:2210.09567v1`, `main.tex`).
 
 All compiled definitions, constructions, intermediate lemmas, and main theorems of `arXiv:2210.09567v1` are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiomatic pillars or unproved conjecture hypotheses.

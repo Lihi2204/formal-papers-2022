@@ -25,7 +25,7 @@ import Papers.arxiv_2212_02260.Defs
 # Complementary Romanovski–Routh Polynomials: Zero Asymptotics (`λ → ∞` and `η → ∞`)
 
 This module formalizes Theorem 4.2 of Ribeiro, Sri Ranga, and Lun
-(`arXiv:2212.02260v1`) under standard Lean axioms, giving a fully rigorous proof directly from the
+(`arXiv:2212.02260v3`) under standard Lean axioms, giving a fully rigorous proof directly from the
 Theorem 4.1 polynomial remainder expansions (`crrHermitePoly_expansion` and
 `crrLaguerrePoly_expansion`), simple-root polynomial perturbation via the intermediate value
 theorem, and ordered-root uniqueness:
@@ -55,7 +55,7 @@ theorem, and ordered-root uniqueness:
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 4, Theorem 4.2:
     `crrZero_asymptotic_lambda`, `crrZero_asymptotic_lambda_rpow`,
     `crrZero_asymptotic_lambda_mul_sqrt`, `crrZero_asymptotic_eta`.

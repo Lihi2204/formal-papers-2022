@@ -20,7 +20,7 @@ import Mathlib.Order.Lattice.Nat
 
 This module formalizes general finite mixed graphs (`GeneralMixedGraph V`) in the sense of
 Section 1 (`note.tex`, lines 56–79) of Geoffrey Exoo, *"A Mixed Graph Achieving a Moore-like Bound"*
-(`arXiv:2206.07153v1`), explicitly accommodating `1`-cycles (loops) and `2`-cycles (parallel
+(`arXiv:2206.07153v2`), explicitly accommodating `1`-cycles (loops) and `2`-cycles (parallel
 edges, edge-arc pairs, and opposing arcs).
 
 We define undirected edge degree (`GeneralMixedGraph.edgeDegree`), outgoing and incoming arc

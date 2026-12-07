@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Ferber, Taoan Huang, Daochen Zha,
    Martin Schubert, Benoit Steiner, Bistra Dilkina, Yuandong Tian, "SurCo: Learning Linear
-   Surrogates For Combinatorial Nonlinear Optimization Problems", arXiv:2210.12547 (v1),
+   Surrogates For Combinatorial Nonlinear Optimization Problems", arXiv:2210.12547 (v2),
    https://arxiv.org/abs/2210.12547. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module provides compiling Euclidean-space counterexamples documenting the mathematical
 errata in Ferber et al., *SurCo: Learning Linear Surrogates For Combinatorial Nonlinear
-Optimization Problems* (`arXiv:2210.12547v1`), together with concrete intended-domain witnesses
+Optimization Problems* (`arXiv:2210.12547v2`), together with concrete intended-domain witnesses
 for the vertex limitation remark of Section 3.1 and the sample-complexity bounds of Section 4.1,
 proved under standard Lean axioms.
 

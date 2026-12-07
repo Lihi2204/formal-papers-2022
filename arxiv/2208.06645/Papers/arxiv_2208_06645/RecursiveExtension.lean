@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.LocallyContractible
 /-!
 # $n$-Refinements, Relative Skeleta, and Recursive Simplicial Extensions
 
-Second part of Section 4 ("Recursive Extension Lemmas") of Aceti–Brazas (`arXiv:2208.06645v1`):
+Second part of Section 4 ("Recursive Extension Lemmas") of Aceti–Brazas (`arXiv:2208.06645v2`):
 $n$-refinements ($\mathcal{V} \succeq^n \mathcal{U}$), $n$-barycentric-star refinements
 ($\mathcal{V} \succeq_*^n \mathcal{U}$), existence of $n$-barycentric-star refinements and iterated
 cover chains on paracompact Hausdorff $LC^n$ spaces, relative skeleta $M[k] = L \cup K_k$,
@@ -52,7 +52,7 @@ All declarations below reside in `namespace Papers.arxiv_2208_06645`:
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 4): Definition 4.4 (lines 398–406), Lemma 4.5 (, lines
   408–416), relative skeleta $M[k] = L \cup K_k$ (line 418), Lemma 4.6 (,
   lines 420–432), and Lemma 4.7 (, lines 436–440).
@@ -60,13 +60,13 @@ All declarations below reside in `namespace Papers.arxiv_2208_06645`:
 ## Formalization Notes
 
 - **Lemmas 4.6 & 4.7 (, , lines 418–440 of
-  `arXiv:2208.06645v1`)**: Line 418 assumes $\dim K = n + 1$ and $\dim L \le n$, whereas line 425
+  `arXiv:2208.06645v2`)**: Line 418 assumes $\dim K = n + 1$ and $\dim L \le n$, whereas line 425
   of the proof uses that for every $k$-simplex $\tau$ of $M[k]$ not in $L$, the set $S_\tau$ of
   $(n + 1)$-simplices of $K$ containing $\tau$ is nonempty, i.e., that $K$ is pure of dimension
   $n + 1$ (`IsPure (n + 1)`). Without purity, both Lemmas 4.6 and 4.7 fail on the path-connected,
   compact, paracompact Hausdorff, locally contractible ($LC^\infty$) target $X = S^1$ and a
   connected finite 3-dimensional complex $K$ (`not_exists_extension_without_isPure`). All
-  applications of Lemmas 4.6 and 4.7 in `arXiv:2208.06645v1` ($\mathrm{sd}^m \Delta_{n+1}$ and
+  applications of Lemmas 4.6 and 4.7 in `arXiv:2208.06645v2` ($\mathrm{sd}^m \Delta_{n+1}$ and
   $\mathrm{sd}^m \partial \Delta_{n+2}$) are pure. Lemma 4.6 also lists an unused parameter
   $m \in \mathbb{N}$ in line 421, and its upper bound $k \le n$ is not needed once $K$ is pure;
   both are omitted in `exists_extension_supSkeleton_of_isPure_succ`.

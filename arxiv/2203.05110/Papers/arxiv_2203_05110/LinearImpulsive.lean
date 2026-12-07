@@ -38,7 +38,7 @@ evolution equations on a complex Banach space $X$:
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2203_05110
 open Filter MeasureTheory Set Topology
@@ -81,11 +81,12 @@ private def impulseStep {n : ℕ} (B : Fin n → X →L[ℂ] X) (i : Fin n) : X 
 lemma impulseProd_congr (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
     {P Q : Fin G.numImpulses → Prop} [DecidablePred P] [DecidablePred Q] (hPQ : ∀ i, P i ↔ Q i) :
     impulseProd G B P = impulseProd G B Q := by
-  rw [impulseProd_def, impulseProd_def]; congr 1; exact List.filter_congr fun i _ ↦ by simp [hPQ i]
+  rw [impulseProd_def G B P, impulseProd_def G B Q]
+  congr 1; exact List.filter_congr fun i _ ↦ by simp [hPQ i]
 lemma impulseProd_eq_id_of_forall_not (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
     {P : Fin G.numImpulses → Prop} [DecidablePred P] (hP : ∀ i, ¬ P i) :
     impulseProd G B P = ContinuousLinearMap.id ℝ X := by
-  rw [impulseProd_def, List.filter_eq_nil_iff.mpr (fun i _ ↦ by simp [hP i]), List.foldl_nil]
+  rw [impulseProd_def G B P, List.filter_eq_nil_iff.mpr (fun i _ ↦ by simp [hP i]), List.foldl_nil]
 lemma impulseProd_comp_of_ordered (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X)
     {P₁ P₂ P : Fin G.numImpulses → Prop} [DecidablePred P₁] [DecidablePred P₂] [DecidablePred P]
     (hor : ∀ i, P i ↔ P₁ i ∨ P₂ i) (hord : ∀ i j, P₁ i → P₂ j → i < j) :
@@ -168,6 +169,7 @@ lemma commute_impulseProd (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[
     (hTB : ∀ i : Fin G.numImpulses,
       T.comp ((B i).restrictScalars ℝ) = ((B i).restrictScalars ℝ).comp T) :
     T.comp (impulseProd G B P) = (impulseProd G B P).comp T := by
+  rw [impulseProd_def G B P]
   refine commute_foldOps T (impulseStep B) (fun i ↦ ?_) _
   simp only [impulseStep, comp_add, add_comp, comp_id, id_comp, hTB i]
 
@@ -182,7 +184,8 @@ theorem isOmegaRhoPeriodic_ode_iff_endpoint [CompleteSpace X] {ω : ℝ} (hω : 
       ∀ x₁ ∈ Metric.closedBall (0 : X) R, ∀ x₂ ∈ Metric.closedBall (0 : X) R,
       ∀ z₁ ∈ Metric.closedBall (0 : X) R, ∀ z₂ ∈ Metric.closedBall (0 : X) R,
       dist (f t x₁ z₁) (f t x₂ z₂) ≤ L * (dist x₁ x₂ + dist z₁ z₂))
-    (hg_cont : Continuous (fun p : ℝ × ℝ × X ↦ g p.1 p.2.1 p.2.2))
+    (hg_cont : ContinuousOn (fun p : ℝ × ℝ × X ↦ g p.1 p.2.1 p.2.2)
+      (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ) ×ˢ univ))
     (hg_lip : ∀ T ≥ 0, ∀ R ≥ 0, ∃ L : ℝ≥0, ∀ t ∈ Icc 0 T, ∀ s ∈ Icc 0 t,
       ∀ x₁ ∈ Metric.closedBall (0 : X) R, ∀ x₂ ∈ Metric.closedBall (0 : X) R,
       dist (g t s x₁) (g t s x₂) ≤ L * dist x₁ x₂) (hA5 : ∀ t ≥ 0, ∀ z : X,
@@ -207,8 +210,10 @@ theorem isOmegaRhoPeriodic_ode_iff_endpoint [CompleteSpace X] {ω : ℝ} (hω : 
       have htw : 0 ≤ t + ω := by linarith
       have hy_eq : y (t + ω) = ρ (x t) := by simp [x]
       have hg_int : IntervalIntegrable (fun s ↦ g t s (x t)) volume 0 (t + ω) :=
-        (hg_cont.comp (continuous_const.prodMk
-          (continuous_id.prodMk continuous_const))).intervalIntegrable 0 (t + ω)
+        ContinuousOn.intervalIntegrable_of_Icc htw
+          (hg_cont.comp (continuous_const.prodMk
+            (continuous_id.prodMk continuous_const)).continuousOn
+            fun s hs ↦ ⟨ht, hs.1, trivial⟩)
       have hint_eq : (∫ s in (0 : ℝ)..(t + ω), g (t + ω) s (y (t + ω))) =
           ρ (∫ s in (0 : ℝ)..(t + ω), g t s (x t)) := by
         rw [intervalIntegral.integral_congr (fun s hs ↦ by
@@ -239,7 +244,8 @@ theorem isOmegaRhoPeriodic_ode_iff_endpoint [CompleteSpace X] {ω : ℝ} (hω : 
       ((isCompact_Icc (a := (0 : ℝ)) (b := T)).prod
         (isCompact_Icc (a := (0 : ℝ)) (b := T))).exists_bound_of_continuousOn
         (hg_cont.comp (continuous_fst.prodMk
-          (continuous_snd.prodMk (continuous_const (y := (0 : X)))))).continuousOn
+          (continuous_snd.prodMk (continuous_const (y := (0 : X))))).continuousOn
+          fun p hp ↦ ⟨hp.1.1, hp.2.1, trivial⟩)
     set Mg : ℝ := max Mg0 0; set R' : ℝ := max R ((Mg + (Lg : ℝ) * R) * T)
     obtain ⟨Lf, hLf⟩ := hf_lip T hT.le R' (hR.trans (le_max_left _ _))
     have hV_lip : ∀ t ∈ Ico 0 T, LipschitzOnWith (Lf * (1 + Lg * ⟨T, hT.le⟩))
@@ -269,8 +275,10 @@ theorem isOmegaRhoPeriodic_ode_iff_endpoint [CompleteSpace X] {ω : ℝ} (hω : 
       have hint_diff : dist (∫ s in (0 : ℝ)..t, g t s z₁) (∫ s in (0 : ℝ)..t, g t s z₂) ≤
           (Lg : ℝ) * T * dist z₁ z₂ := by
         have hint : ∀ z, IntervalIntegrable (fun s ↦ g t s z) volume 0 t := fun z ↦
-          (hg_cont.comp (continuous_const.prodMk
-            (continuous_id.prodMk continuous_const))).intervalIntegrable 0 t
+          ContinuousOn.intervalIntegrable_of_Icc ht_icc.1
+            (hg_cont.comp (continuous_const.prodMk
+              (continuous_id.prodMk continuous_const)).continuousOn
+              fun s hs ↦ ⟨ht_icc.1, hs.1, trivial⟩)
         rw [dist_eq_norm, ← intervalIntegral.integral_sub (hint z₁) (hint z₂)]
         calc ‖∫ s in (0 : ℝ)..t, (g t s z₁ - g t s z₂)‖ ≤ ((Lg : ℝ) * dist z₁ z₂) * |t - 0| :=
               intervalIntegral.norm_integral_le_of_norm_le_const fun s hs ↦ by
@@ -360,7 +368,8 @@ theorem commutesSemigroupRho_iff_generator_comm [CompleteSpace X]
 lemma periodicImpulseTime_add_numImpulses (G : ImpulsiveGrid)
     (hm : 0 < G.numImpulses) (k : ℕ) :
     periodicImpulseTime G (k + G.numImpulses) = periodicImpulseTime G k + G.omega := by
-  simp only [periodicImpulseTime_def, hm, ↓reduceDIte, Nat.add_mod_right, Nat.add_div_right _ hm,
+  rw [periodicImpulseTime_def G (k + G.numImpulses), periodicImpulseTime_def G k]
+  simp only [hm, ↓reduceDIte, Nat.add_mod_right, Nat.add_div_right _ hm,
     Nat.cast_add, Nat.cast_one]; ring
 lemma periodicImpulseTime_pos (G : ImpulsiveGrid) (k : ℕ) :
     0 < periodicImpulseTime G k := by
@@ -413,20 +422,20 @@ lemma periodicImpulseProd_eq_of_bound
     (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) {M₁ M₂ : ℕ} {Q : ℕ → Prop}
     [DecidablePred Q] (hM₁ : ∀ k, Q k → k < M₁) (hM₂ : ∀ k, Q k → k < M₂) :
     periodicImpulseProd G B M₁ Q = periodicImpulseProd G B M₂ Q := by
-  rw [periodicImpulseProd_def, periodicImpulseProd_def]
+  rw [periodicImpulseProd_def G B M₁ Q, periodicImpulseProd_def G B M₂ Q]
   rw [filter_range_eq_of_bound hM₁ (le_max_left M₁ M₂),
     filter_range_eq_of_bound hM₂ (le_max_right M₁ M₂)]
 lemma periodicImpulseProd_congr
     (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (M : ℕ)
     {Q₁ Q₂ : ℕ → Prop} [DecidablePred Q₁] [DecidablePred Q₂] (hQ : ∀ k, Q₁ k ↔ Q₂ k) :
     periodicImpulseProd G B M Q₁ = periodicImpulseProd G B M Q₂ := by
-  rw [periodicImpulseProd_def, periodicImpulseProd_def]
+  rw [periodicImpulseProd_def G B M Q₁, periodicImpulseProd_def G B M Q₂]
   congr 1; refine List.filter_congr fun k _ ↦ by simp [hQ k]
 lemma periodicImpulseProd_eq_id_of_forall_not
     (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (M : ℕ)
     {Q : ℕ → Prop} [DecidablePred Q] (hQ : ∀ k, ¬ Q k) :
     periodicImpulseProd G B M Q = ContinuousLinearMap.id ℝ X := by
-  rw [periodicImpulseProd_def]
+  rw [periodicImpulseProd_def G B M Q]
   rw [List.filter_eq_nil_iff.mpr (fun k _ ↦ by simp [hQ k]), foldOps_def, List.foldl_nil]
 lemma periodicImpulseProd_comp_of_ordered
     (G : ImpulsiveGrid) (B : Fin G.numImpulses → X →L[ℂ] X) (M : ℕ)
@@ -441,7 +450,7 @@ lemma periodicImpulseProd_comp_of_ordered
       (fun k ↦ by rw [Bool.eq_iff_iff]; simp [hor k])
       (fun i j hi hj ↦ by simp only [decide_eq_true_eq] at hi hj; exact hord i j hi hj)
       (List.range M).reverse (List.pairwise_reverse.mpr List.pairwise_lt_range)
-  simp only [periodicImpulseProd_def]; rw [hfilt, foldOps_append]
+  simp only [periodicImpulseProd_def G B M]; rw [hfilt, foldOps_append]
 lemma periodicImpulseTime_strictMono_of_pos (G : ImpulsiveGrid) (hm : 0 < G.numImpulses) :
     StrictMono (periodicImpulseTime G) := by
   intro a b hab; simp only [periodicImpulseTime_def, hm, ↓reduceDIte]

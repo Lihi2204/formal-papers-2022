@@ -1,8 +1,10 @@
 # Commutativity Equations and Their Trigonometric Solutions (`arXiv:2210.03111`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Maali Alkadhem and Misha Feigin, *"Commutativity equations and their
 trigonometric solutions"* (*Proceedings of the Royal Society A*, Vol. 480, 20240168, DOI
-`10.1098/rspa.2024.0168`, preprint `arXiv:2210.03111v2`).
+`10.1098/rspa.2024.0168`, preprint `arXiv:2210.03111v1`).
 
 ---
 
@@ -10,7 +12,7 @@ trigonometric solutions"* (*Proceedings of the Royal Society A*, Vol. 480, 20240
 
 This document records two hypothesis refinements identified while formalizing Maali Alkadhem and
 Misha Feigin, *"Commutativity equations and their trigonometric solutions"* (*Proceedings of the
-Royal Society A*, DOI `10.1098/rspa.2024.0168`, preprint `arXiv:2210.03111v2`) in Lean 4 under
+Royal Society A*, DOI `10.1098/rspa.2024.0168`, preprint `arXiv:2210.03111v1`) in Lean 4 under
 standard Lean axioms. In both cases, the geometric and algebraic arguments in the paper are sound,
 and restoring the natural non-tangential or non-degeneracy hypothesis yields both the stated result
 and all downstream theorems in Sections 5–8.
@@ -109,7 +111,7 @@ $F_1, F_2$ exists.
   - `Papers.arxiv_2210_03111.repairedIdentityField_nonvacuous`: explicit non-vacuity witness on
     $\mathbb{C}^2$.
 
-Two subtle boundary hypotheses in `arXiv:2210.03111v2` are documented in detail in
+Two subtle boundary hypotheses in `arXiv:2210.03111v1` are documented in detail in
 `README.md` (`## Formalization Notes`) together with formal counterexamples and sharp amended theorems:
 
 1. **Lemma 5.2 (`main.tex:1190-1199`)**: Non-tangential vs. tangential approach to mirror
@@ -133,7 +135,7 @@ proved non-empty.
 - **Title**: *"Commutativity equations and their trigonometric solutions"*
 - **Authors / Creators**: Maali Alkadhem and Misha Feigin
 - **Copyright**: Copyright © 2022 Maali Alkadhem, Misha Feigin
-- **Source**: Preprint `arXiv:2210.03111v2` (`https://arxiv.org/abs/2210.03111`); published in
+- **Source**: Preprint `arXiv:2210.03111v1` (`https://arxiv.org/abs/2210.03111`); published in
   *Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences*, 480 (2286),
   20240168 (2024), DOI `https://doi.org/10.1098/rspa.2024.0168`
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`)
@@ -144,7 +146,7 @@ proved non-empty.
   (`https://creativecommons.org/licenses/by/4.0/legalcode`).
 - **Adaptation Notice**: This directory and the umbrella module `Papers/arxiv-2210.03111.lean`
   constitute an adapted work consisting of an AI-generated Lean 4 formalization and accompanying
-  mathematical documentation translated and adapted from the `arXiv:2210.03111v2` preprint.
+  mathematical documentation translated and adapted from the `arXiv:2210.03111v1` preprint.
 - **Non-Endorsement**: Nothing in this formalization constitutes or implies permission to assert
   that the original authors or publisher endorse this adaptation or its use.
 
@@ -160,7 +162,7 @@ $$F_i(x) F_j(x) = F_j(x) F_i(x) \qquad (1 \le i, j \le N).$$
 Equivalently, the commutative multiplication $\partial_i \ast_x \partial_j = \sum_k F_{ijk}(x)
 \partial_k$ on each tangent space $T_x \mathbb{C}^N$ is associative.
 
-Alkadhem and Feigin (`arXiv:2210.03111v2`) develop the geometry and classification of trigonometric
+Alkadhem and Feigin (`arXiv:2210.03111v1`) develop the geometry and classification of trigonometric
 solutions of the form
 $$F(x) = \sum_{\alpha \in \mathcal{A}} c_\alpha f((\alpha, x)), \qquad f'''(z) = \cot z,$$
 organized around four main themes:
@@ -261,7 +263,7 @@ organized around four main themes:
 
 ## TeX-to-Lean Correspondence
 
-| Paper Item (`arXiv:2210.03111v2`) | Lean Declaration(s) (`Papers.arxiv_2210_03111`) | Module |
+| Paper Item (`arXiv:2210.03111v1`) | Lean Declaration(s) (`Papers.arxiv_2210_03111`) | Module |
 |---|---|---|
 | Sec. 1, Eqs. `(1.1)–(1.6)` | `SatisfiesCommutativityAt`, `SatisfiesMetricWDVVAt`, `SatisfiesConstMetricWDVVAt`, `SatisfiesGeneralizedWDVVAt`, `coordTrigPrepotential`, `rationalLogPrepotential` | `PrepotentialDefs` |
 | Def. 2.1 (`\label{Euclidean trig.V-sys defintion}`) | `IsEuclideanTrigVSystem` | `VSystemDefs` |

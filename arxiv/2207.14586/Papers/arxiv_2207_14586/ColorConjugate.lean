@@ -17,7 +17,7 @@ public import Papers.arxiv_2207_14586.GeneratingFunctions
 
 Formalization of $\mathrm{C}_{t,r}$, the refined color-conjugate enumeration theorem, its $r = 1$
 comparison corollaries, and the Li–Yee theorem for Hunter Waldron, *Bijective Approaches for
-Schmidt-Type Theorems* (`arXiv:2207.14586v1`).
+Schmidt-Type Theorems* (`arXiv:2207.14586v2`).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ Schmidt-Type Theorems* (`arXiv:2207.14586v1`).
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (Theorem 1.7, Theorem 1.8, Remark lines 262–273) & Section 4
+- `arXiv:2207.14586v2`, Section 1 (Theorem 1.7, Theorem 1.8, Remark lines 262–273) & Section 4
   (`\mathrm{C}_{t,r}`, `\mathrm{C}_{t,r}^{-1}`, worked example at lines 588–624).
 
 ## Formalization notes

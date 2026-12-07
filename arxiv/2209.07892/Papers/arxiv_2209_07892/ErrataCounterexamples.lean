@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manuel Mancini, "Biderivations of
-   low-dimensional Leibniz algebras", arXiv:2209.07892, https://arxiv.org/abs/2209.07892v1, DOI:
+   low-dimensional Leibniz algebras", arXiv:2209.07892, https://arxiv.org/abs/2209.07892v3, DOI:
    https://doi.org/10.1007/978-3-031-32707-0_8. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
 # Counterexamples and Formalization Notes for `arXiv:2209.07892`
 
 This module exhibits concrete counterexamples over `ℚ` witnessing the source discrepancies and
-structural remarks in Mancini (2022) (`arXiv:2209.07892v1`) documented under
+structural remarks in Mancini (2022) (`arXiv:2209.07892v3`) documented under
 `## Formalization Notes` in `Papers/arxiv_2209_07892/README.md`.
 
 ## Main declarations

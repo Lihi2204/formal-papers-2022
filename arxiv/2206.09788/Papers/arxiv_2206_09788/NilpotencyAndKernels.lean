@@ -20,9 +20,9 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 # Nilpotency, Extremal Degree Squares, and Kernels of Galilean and Carrollian Hodge Stars
 
 Formalization of Section 3.2 of Fecko (2024): nilpotency
-`** = 0` for `0 < p < 1 + n` (`\eqref{iteratedvanishes}`), extremal degree squares and linear
-isomorphisms (`p = 0`, `p = 1 + n`, footnote 8), pointwise and global `LinearMap.ker`
-characterizations (`\eqref{starGalilei10}`, `\eqref{starCarroll10}`), and global smooth non-zero
+`** = 0` for `0 < p < 1 + n` (`Eq. (24)`), extremal degree squares and linear
+isomorphisms (`p = 0`, `p = 1 + n`, footnote 2), pointwise and global `LinearMap.ker`
+characterizations (`Eq. (26)`, `Eq. (27)`), and global smooth non-zero
 kernel witnesses (`exists_ne_zero_hodgeStar_eq_zero`, `not_injective_hodgeStar`) for
 `0 < p < 1 + n`.
 -/
@@ -105,7 +105,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   [FiniteDimensional ℝ E] [IsManifold I ∞ M]
   {n : ℕ} {o : Manifold.Orientation I M (Fin (n + 1))}
 
-/-- `\eqref{iteratedvanishes}` (Galilean): `*_G ∘ *_G = 0` on `Ω^p(M)` (`0 < p < 1 + n`). -/
+/-- `Eq. (24)` (Galilean): `*_G ∘ *_G = 0` on `Ω^p(M)` (`0 < p < 1 + n`). -/
 theorem GalileanManifold.hodgeStar_comp_hodgeStar_eq_zero {p q : ℕ}
     (G : GalileanManifold I M o) (hpq : p + q = n + 1) (hqp : q + p = n + 1 := add_comm p q ▸ hpq)
     (hp_pos : 0 < p) (hp_lt : p < n + 1) (α : SmoothForm I M ℝ p) :
@@ -124,7 +124,7 @@ theorem GalileanManifold.hodgeStar_comp_hodgeStar_eq_zero {p q : ℕ}
     (isSpatialForm_spatialHodgeStarAt e _ _) (isSpatialForm_zero e) h1,
     spatialHodgeStarAt_zero, ContinuousAlternatingMap.wedgeCovector_zero_right]; rfl
 
-/-- `\eqref{iteratedvanishes}` (Carrollian): `*_C ∘ *_C = 0` on `Ω^p(M)` (`0 < p < 1 + n`). -/
+/-- `Eq. (24)` (Carrollian): `*_C ∘ *_C = 0` on `Ω^p(M)` (`0 < p < 1 + n`). -/
 theorem CarrollianManifold.hodgeStar_comp_hodgeStar_eq_zero {p q : ℕ}
     (C : CarrollianManifold I M o) (hpq : p + q = n + 1) (hqp : q + p = n + 1 := add_comm p q ▸ hpq)
     (hp_pos : 0 < p) (hp_lt : p < n + 1) (α : SmoothForm I M ℝ p) :
@@ -218,7 +218,7 @@ theorem CarrollianManifold.hodgeStar_comp_hodgeStar_top (C : CarrollianManifold 
     (-1 : ℝ) ^ n * α.1 x v
   rw [frameVolumeForm_apply, ← Basis.det_apply, hev, pow_zero]; ring
 
-/-! ### 3. Extremal Degree Linear Isomorphisms (Section 3.2, Footnote 8) -/
+/-! ### 3. Extremal Degree Linear Isomorphisms (Section 3.2, Footnote 2) -/
 
 /-- In extremal degree `p = 0`, `*_G : Ω^0(M) →ₗ[ℝ] Ω^{1+n}(M)` is a linear isomorphism. -/
 @[expose] def GalileanManifold.hodgeStarZeroEquiv (G : GalileanManifold I M o)
@@ -312,7 +312,7 @@ inverse `(-1)^n • *_C`. -/
     (hqp : 0 + (n + 1) = n + 1 := zero_add (n + 1)) (β : SmoothForm I M ℝ 0) :
     (C.hodgeStarTopEquiv hpq hqp).symm β = ((-1 : ℝ) ^ n) • C.hodgeStar hqp β := rfl
 
-/-! ### 4. Kernel Characterizations (`\eqref{starGalilei10}`, `\eqref{starCarroll10}`) -/
+/-! ### 4. Kernel Characterizations (`Eq. (26)`, `Eq. (27)`) -/
 
 private lemma xi_apply_eq_dual_zero (G : GalileanManifold I M o) {x : M}
     {e : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
@@ -344,7 +344,7 @@ private lemma spatialPart_eq_zero_iff_vanish_ker_xi {k : ℕ} (G : GalileanManif
       exact Finset.sum_eq_zero fun i _ ↦ by simp [Basis.repr_self, Fin.succ_ne_zero]
     simp [hcoeff]
 
-/-- `\eqref{starGalilei10}`: for `0 < p < 1 + n` (`p = k + 1`), `(*_G α)_x = 0` in an adapted
+/-- `Eq. (26)`: for `0 < p < 1 + n` (`p = k + 1`), `(*_G α)_x = 0` in an adapted
 basis `e` iff the spatial part `r̂_x = 0` (`α_x = e⁰ ∧ ŝ_x`). -/
 theorem GalileanManifold.hodgeStar_apply_eq_zero_iff {k q' : ℕ} (G : GalileanManifold I M o)
     (hk : (k + 1) + q' = n) (hpq : (k + 1) + (q' + 1) = n + 1 := by omega)
@@ -358,7 +358,7 @@ theorem GalileanManifold.hodgeStar_apply_eq_zero_iff {k q' : ℕ} (G : GalileanM
     (wedgeCovector_zero_spatial_injective e (isSpatialForm_spatialHodgeStarAt e hk _) h),
     fun hr ↦ by rw [hr, spatialHodgeStarAt_zero, ContinuousAlternatingMap.wedgeCovector_zero_right]⟩
 
-/-- `\eqref{starGalilei10}` (wedge form): for `0 < p < 1 + n`, `(*_G α)_x = 0` iff
+/-- `Eq. (26)` (wedge form): for `0 < p < 1 + n`, `(*_G α)_x = 0` iff
 `α_x = e⁰ ∧ ŝ_x` for a spatial `k`-form `ŝ_x`. -/
 theorem GalileanManifold.hodgeStar_apply_eq_zero_iff_wedge {k q' : ℕ} (G : GalileanManifold I M o)
     (hk : (k + 1) + q' = n) (hpq : (k + 1) + (q' + 1) = n + 1 := by omega)
@@ -422,7 +422,7 @@ theorem GalileanManifold.ker_hodgeStar_top (G : GalileanManifold I M o)
     (hpq : (n + 1) + 0 = n + 1 := add_zero (n + 1)) : LinearMap.ker (G.hodgeStar hpq) = ⊥ :=
   LinearMap.ker_eq_bot.mpr (G.hodgeStar_injective_top hpq)
 
-/-- Global kernel characterization of `*_G` (`\eqref{starGalilei10}`) for `0 < p < 1 + n`:
+/-- Global kernel characterization of `*_G` (`Eq. (26)`) for `0 < p < 1 + n`:
 `α ∈ ker *_G` iff `α` vanishes on every `p`-tuple of vectors in `ker ξ`. -/
 theorem GalileanManifold.mem_ker_hodgeStar_iff {p q : ℕ} (G : GalileanManifold I M o)
     (hpq : p + q = n + 1) (hp_pos : 0 < p) (hp_lt : p < n + 1) (α : SmoothForm I M ℝ p) :
@@ -441,7 +441,7 @@ theorem GalileanManifold.mem_ker_hodgeStar_iff {p q : ℕ} (G : GalileanManifold
     rw [(G.hodgeStar_apply_eq_zero_iff (by omega : (k + 1) + q' = n) hpq α x he).mpr
       ((spatialPart_eq_zero_iff_vanish_ker_xi G he (α.1 x)).mpr (hvan x))]; rfl
 
-/-- Adapted-frame global kernel characterization of `*_G` (`\eqref{starGalilei10}`) for
+/-- Adapted-frame global kernel characterization of `*_G` (`Eq. (26)`) for
 `0 < p < 1 + n`. -/
 theorem GalileanManifold.mem_ker_hodgeStar_iff_adapted {k q' : ℕ} (G : GalileanManifold I M o)
     (hk : (k + 1) + q' = n) (hpq : (k + 1) + (q' + 1) = n + 1 := by omega)
@@ -456,7 +456,7 @@ theorem GalileanManifold.mem_ker_hodgeStar_iff_adapted {k q' : ℕ} (G : Galilea
   change (G.hodgeStar hpq α).1 x v = 0
   rw [(G.hodgeStar_apply_eq_zero_iff hk hpq α x he).mpr (h x e he)]; rfl
 
-/-- `\eqref{starCarroll10}`: for `0 < p` (`p = k + 1`), `(*_C α)_x = 0` in an adapted basis `e`
+/-- `Eq. (27)`: for `0 < p` (`p = k + 1`), `(*_C α)_x = 0` in an adapted basis `e`
 iff `α_x` is spatial (`ŝ_x = 0`, `α_x = r̂_x`). -/
 theorem CarrollianManifold.hodgeStar_apply_eq_zero_iff {k q : ℕ} (C : CarrollianManifold I M o)
     (hk : k + q = n) (hpq : (k + 1) + q = n + 1 := by omega) (α : SmoothForm I M ℝ (k + 1))
@@ -524,7 +524,7 @@ theorem CarrollianManifold.ker_hodgeStar_top (C : CarrollianManifold I M o)
     (hpq : (n + 1) + 0 = n + 1 := add_zero (n + 1)) : LinearMap.ker (C.hodgeStar hpq) = ⊥ :=
   LinearMap.ker_eq_bot.mpr (C.hodgeStar_injective_top hpq)
 
-/-- Global kernel characterization of `*_C` (`\eqref{starCarroll10}`) for `0 < p`:
+/-- Global kernel characterization of `*_C` (`Eq. (27)`) for `0 < p`:
 `α ∈ ker *_C` iff `α` is spatial (`ι_{ξ̃} α = 0`). -/
 theorem CarrollianManifold.mem_ker_hodgeStar_iff {p q : ℕ} (C : CarrollianManifold I M o)
     (hpq : p + q = n + 1) (hp_pos : 0 < p) (α : SmoothForm I M ℝ p) :
@@ -543,7 +543,7 @@ theorem CarrollianManifold.mem_ker_hodgeStar_iff {p q : ℕ} (C : CarrollianMani
     change (C.hodgeStar hpq α).1 x v = 0
     rw [(C.hodgeStar_apply_eq_zero_iff (by omega : k + q = n) hpq α x he).mpr hsp_e]; rfl
 
-/-- Adapted-frame global kernel characterization of `*_C` (`\eqref{starCarroll10}`) for `0 < p`. -/
+/-- Adapted-frame global kernel characterization of `*_C` (`Eq. (27)`) for `0 < p`. -/
 theorem CarrollianManifold.mem_ker_hodgeStar_iff_adapted {k q : ℕ} (C : CarrollianManifold I M o)
     (hk : k + q = n) (hpq : (k + 1) + q = n + 1 := by omega) (α : SmoothForm I M ℝ (k + 1)) :
     α ∈ LinearMap.ker (C.hodgeStar hpq) ↔

@@ -11,9 +11,10 @@ module
 -/
 
 public import PaperLib.Combinatorics.SimpleGraph.VertexStability.Defs
+public import PaperLib.Combinatorics.SimpleGraph.BrooksStability.Defs
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
-public import Papers.arxiv_2203_13833.CriticalSubgraphs
 
+import Papers.arxiv_2203_13833.CriticalSubgraphs
 import PaperLib.Combinatorics.SimpleGraph.BorodinKostochka
 
 /-!

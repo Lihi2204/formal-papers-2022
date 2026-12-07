@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,10 +24,10 @@ import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.Convex.Strong
 
 /-!
-# Smoothed Filled-In Simplex and `\tilde{O}(T^{22/23})` EG Regret (`arXiv:2205.15235v1`)
+# Smoothed Filled-In Simplex and `\tilde{O}(T^{22/23})` EG Regret (`arXiv:2205.15235v2`)
 
 This module formalizes the `δ`-smoothed filled-in simplex construction and Appendix B
-(`appendix.tex`, , lines 35–44) of Ghai–Lu–Hazan (`arXiv:2205.15235v1`),
+(`appendix.tex`, , lines 35–44) of Ghai–Lu–Hazan (`arXiv:2205.15235v2`),
 stated on the canonical negative Shannon entropy `Convex.negEntropy` from
 `PaperLib.Analysis.Convex.SemiconvexSmooth`:
 

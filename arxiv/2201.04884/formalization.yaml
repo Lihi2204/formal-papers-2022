@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2201.04884"
-  description: "Lean 4 formalization of \"The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs\" (arXiv:2201.04884v2)."
+  description: "Lean 4 formalization of \"The Ramsey Number for a Forest versus Disjoint Union of Complete Graphs\" (arXiv:2201.04884v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2201.04884"
     source_category: "arxiv"
     arxiv: "2201.04884"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2022-01-13"
     doi: "10.1007/s00373-023-02625-z"
     venue: "Graphs and Combinatorics (2023)"

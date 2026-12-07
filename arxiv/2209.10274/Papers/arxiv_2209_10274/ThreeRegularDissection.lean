@@ -24,7 +24,7 @@ import TauCeti.Topology.Algebra.InfiniteSum.NatInt
 
 Formal (`R⟦X⟧`), analytic (`‖q‖ < 1`), and modulo-$2$ congruence proofs for Theorem 2.1 and
 Equations and (`main.tex`, L149–204)
-of Nyirenda and Rapudi (`arXiv:2209.10274v1`). All declarations hold under standard Lean axioms.
+of Nyirenda and Rapudi (`arXiv:2209.10274v3`). All declarations hold under standard Lean axioms.
 
 ## Main declarations
 

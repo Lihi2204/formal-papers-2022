@@ -21,9 +21,9 @@ public import PaperLib.Analysis.ODE.Hill.FloquetInertia
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Floquet Spectral Inertia and Lemma `\label{condzero}`
+# Floquet Spectral Inertia and Lemma 3.5
 
-Formalization of Section 3 (`\label{specprop}` and `\label{condzero}`) of Giovana Alves and
+Formalization of Section 3 (Lemma 3.1 and Lemma 3.5) of Giovana Alves and
 Fábio Natali, *Monotonicity of the period map for the equation $-\varphi''+\varphi-\varphi^{k}=0$*
 (`arXiv:2212.07561`), built under standard Lean axioms on top of
 `PaperLib.Analysis.ODE.Hill.FloquetInertia` and
@@ -31,15 +31,15 @@ Fábio Natali, *Monotonicity of the period map for the equation $-\varphi''+\var
 
 ## Main declarations
 
-* **Floquet spectral characterization** (`\label{specprop}`): `specprop_of_two_zeros_pos_shift`,
+* **Floquet spectral characterization** (Lemma 3.1): `specprop_of_two_zeros_pos_shift`,
   `specprop_of_two_zeros_neg_shift`, `specprop_pos`, `specprop_signChanging`.
 * **Kernel span helper**: `ker_eq_span_deriv_of_finrank_one`.
-* **Sign-changing family** (`\label{condzero}`): `condzero`, `condzero_of_isPowerWaveSol`.
+* **Sign-changing family** (Lemma 3.5): `condzero`, `condzero_of_isPowerWaveSol`.
 
 ## Source correspondence
 
 * `monot-per-map3-ip.tex`, Section 3 (lines 307–313, 417–428):
-  Lemma `\label{specprop}` and Lemma `\label{condzero}`.
+  Lemma 3.1 and Lemma 3.5.
 -/
 
 public section
@@ -167,7 +167,7 @@ theorem periodic_linearizedPotential_signChanging {k : ℕ} (hk1 : 1 < k) {B : �
   simp only [linearizedPotential_apply]
   rw [(isLeastPosPeriod_signChangingPeriodicProfile hk1 hB).periodic x]
 
-/-! ### 2. Lemma `\label{specprop}`: Spectral Inertia and Simplicity Dichotomy -/
+/-! ### 2. Lemma 3.1: Spectral Inertia and Simplicity Dichotomy -/
 
 /-- General two-zero Hill spectral characterization for positive Floquet shift (`θ > 0`):
 `n(L_Q) = 2`, `z(L_Q) = 1`, `λ₀ < λ₁ < λ₂ = 0 < λ₃`, and all `n ≥ 3` satisfy `λ₃ ≤ λₙ`. -/
@@ -232,7 +232,7 @@ theorem specprop_of_two_zeros_neg_shift {L a : ℝ} [hL : Fact (0 < L)] {Q_r p :
   · exact (hillEigenvalue_pos_iff L Q 2).mpr (by rw [hneg, hnull])
   · exact monotone_hillEigenvalue L Q hn
 
-/-- Lemma `\label{specprop}` specialized to the positive periodic family
+/-- Lemma 3.1 specialized to the positive periodic family
 (`1 < k`, `B ∈ (powerWaveMinEnergy k, 0)`). -/
 theorem specprop_pos {k B : ℝ} (hk : 1 < k) (hB : B ∈ Set.Ioo (powerWaveMinEnergy k) 0) :
     let φ := posPeriodicProfile k B
@@ -276,7 +276,7 @@ theorem specprop_pos {k B : ℝ} (hk : 1 < k) (hB : B ∈ Set.Ioo (powerWaveMinE
     dsimp only at h
     rwa [linearizedHillOp_def]
 
-/-- Lemma `\label{specprop}` specialized to the sign-changing periodic family
+/-- Lemma 3.1 specialized to the sign-changing periodic family
 (`k : ℕ`, `1 < k`, `Odd k`, `0 < B`). -/
 theorem specprop_signChanging {k : ℕ} (hk1 : 1 < k) (hkodd : Odd k) {B : ℝ} (hB : 0 < B) :
     let φ := signChangingPeriodicProfile k B
@@ -350,7 +350,7 @@ theorem specprop_signChanging {k : ℕ} (hk1 : 1 < k) (hkodd : Odd k) {B : ℝ} 
     dsimp only at h
     rwa [linearizedHillOp_def]
 
-/-! ### 2. Parity Helpers, Kernel Span Characterization, and Lemma `\label{condzero}` -/
+/-! ### 2. Parity Helpers, Kernel Span Characterization, and Lemma 3.5 -/
 
 private lemma integral_eq_zero_of_periodic_odd {L : ℝ} {f : ℝ → ℝ}
     (hper : Function.Periodic f L) (hodd : ∀ x : ℝ, f (-x) = -f x) :
@@ -497,7 +497,7 @@ theorem ker_eq_span_deriv_of_finrank_one {L : ℝ} [hL : Fact (0 < L)]
   rw [hpeq, map_smul, ContinuousMap.smul_apply, smul_eq_mul,
     AddCircle.PeriodicH.toContinuousMap_ofContDiffTwo]
 
-/-- **Lemma `\label{condzero}`**: for odd integer `k > 1` and energy `B > 0`, the linearized Hill
+/-- **Lemma 3.5 (`condzero`)**: for odd integer `k > 1` and energy `B > 0`, the linearized Hill
 operator around the sign-changing periodic solution `φ = signChangingPeriodicProfile k B` has
 Morse index `n(ℒ) = 2`, simple zero eigenvalue `z(ℒ) = 1` with `ker(ℒ) = span {φ'}`, positive
 Floquet shift `0 < θ`, and `∂L/∂B < 0`. -/
@@ -668,7 +668,7 @@ theorem condzero {k : ℕ} (hk1 : 1 < k) (hkodd : Odd k) {B : ℝ} (hB : 0 < B) 
     fun p hp_k ↦ hker p (by rw [← linearizedHillOp_def]; exact hp_k),
     hθ_pos, hderiv_at, hderiv_neg⟩
 
-/-- General solution-classification form of Lemma `\label{condzero}` for any odd integer `k > 1`
+/-- General solution-classification form of Lemma 3.5 (`condzero`) for any odd integer `k > 1`
 and any non-constant zero-mean (equivalently sign-changing) `P`-periodic solution `φ` of
 `-φ'' + φ - φ^k = 0`. -/
 theorem condzero_of_isPowerWaveSol {k : ℕ} (hk1 : 1 < k) (hkodd : Odd k) {P : ℝ}

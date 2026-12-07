@@ -30,7 +30,7 @@ Establishes under standard Lean axioms the linear upper bound
 $$\sum_{1 \le n \le \lfloor x \rfloor_+} r_g(n)^2 \ll_g x$$
 for every integer base $g \ge 2$ (and in particular $r(n) = r_2(n)$), formalizing every analytic
 and arithmetic step of Section 3 of Yuchen Ding, *On a problem of Romanoff type*
-(`arXiv:2201.12783v1`, `main.tex`):
+(`arXiv:2201.12783v3`, `main.tex`):
 
 - Diagonal and off-diagonal quadruple decomposition and the Chebyshev linear bound
   for the diagonal contribution.
@@ -63,7 +63,7 @@ and arithmetic step of Section 3 of Yuchen Ding, *On a problem of Romanoff type*
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2201.12783v1`, Section 3, lines 225–308):
+Supports `main.tex` (`arXiv:2201.12783v3`, Section 3, lines 225–308):
 - , : `sum_sq_repCountGen_le_diag_add_offDiag`,
   `sum_sq_repCount_le_diag_add_offDiag_odd`, `exists_diag_quadBoxGen_mul_primeCounting_le`,
   `exists_diag_quadBox_mul_primeCounting_le`.

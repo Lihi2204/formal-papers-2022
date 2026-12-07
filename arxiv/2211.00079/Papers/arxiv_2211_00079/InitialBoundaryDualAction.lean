@@ -34,7 +34,7 @@ and `\label{eq:ibc}`), and the empty $\partial\Omega_{\nabla u}$ prescription re
 
 ## Source correspondence
 
-* `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 5
+* `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 5
   (`\label{sec:nonlin_bc}`, lines 375–387):
   - Augmented IBVP dual action `\label{eq:S_ibvp}` (lines 376–380): `ibvpDualAction`,
     `ibvpFirstVariation`, `hasDerivAt_ibvpDualAction`.
@@ -45,7 +45,7 @@ and `\label{eq:ibc}`), and the empty $\partial\Omega_{\nabla u}$ prescription re
 ## Formalization Notes
 
 * Display typo note on `Dislocations_dual.tex`
-  (`arXiv:2211.00079v1`, Section 5, line 368): the collected boundary integral for $\delta\lambda_I$
+  (`arXiv:2211.00079v4`, Section 5, line 368): the collected boundary integral for $\delta\lambda_I$
   writes $(\mathbb{M}_{jk} \mathfrak{A}_{Ij}(U_H) + u^H_J \mathbb{B}_{IJk} +
   \mathbb{C}_{IJik} B^H_{JI}) n_k$, whereas integration by parts of line 359
   ($\mathfrak{A}_{Ik}(U_H) \partial_k \delta\lambda_I$) and line 358

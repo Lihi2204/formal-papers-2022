@@ -28,11 +28,11 @@ Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2210.00466».LeftSymmetricConformalAlgebra.adjointModule`,
-  `Papers.«arxiv-2210.00466».coadjointLeftMap`, `Papers.«arxiv-2210.00466».coadjointRightMap`,
-  `Papers.«arxiv-2210.00466».coadjointModule`, `Papers.«arxiv-2210.00466».coadjointLeftModule`
-- `Papers.«arxiv-2210.00466».semidirectLprod`, `Papers.«arxiv-2210.00466».semidirectLeftSymmAlg`,
-  `Papers.«arxiv-2210.00466».semidirectLeftSymmAlg_iff`
+- `Papers.arxiv_2210_00466.LeftSymmetricConformalAlgebra.adjointModule`,
+  `Papers.arxiv_2210_00466.coadjointLeftMap`, `Papers.arxiv_2210_00466.coadjointRightMap`,
+  `Papers.arxiv_2210_00466.coadjointModule`, `Papers.arxiv_2210_00466.coadjointLeftModule`
+- `Papers.arxiv_2210_00466.semidirectLprod`, `Papers.arxiv_2210_00466.semidirectLeftSymmAlg`,
+  `Papers.arxiv_2210_00466.semidirectLeftSymmAlg_iff`
 -/
 
 public section
@@ -977,8 +977,8 @@ private lemma coadj_R_assoc [Module.Finite K[X] A] (a b : A) (f : ConformalDual 
   apply sub_eq_zero.mp; rw [← sub_eq_zero.mpr hass1]; abel
 
 /-- Proposition 3.9: `(coadjointLeftMap K A - coadjointRightMap K A, -coadjointRightMap K A)`
-satisfies `\eqref{exp2.9-1}`–`\eqref{exp2.9-2}`, and `(coadjointLeftMap K A, 0)` also satisfies
-`\eqref{exp2.9-1}`–`\eqref{exp2.9-2}`. -/
+satisfies Eqs. (5)–(6), and `(coadjointLeftMap K A, 0)` also satisfies
+Eqs. (5)–(6). -/
 theorem coadjointMaps_isLeftSymmModuleMaps [Module.Finite K[X] A] :
     IsLeftSymmModuleMaps (coadjointLeftMap K A - coadjointRightMap K A) (-coadjointRightMap K A) ∧
       IsLeftSymmModuleMaps (coadjointLeftMap K A) 0 := by

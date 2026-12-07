@@ -22,11 +22,11 @@ public import PaperLib.Analysis.Semigroups.BiContinuousGeneration
 # Section 2: Saks Spaces, Bi-Admissible Spaces, and Bi-Continuous Semigroups
 
 This module formalizes Section 2 (`sect:notions`) of Karsten Kruse and Christian Seifert,
-*A note on the Lumer--Phillips theorem for bi-continuous semigroups* (`arXiv:2206.00887v1`,
+*A note on the Lumer--Phillips theorem for bi-continuous semigroups* (`arXiv:2206.00887v2`,
 `lumer_phillips-rev01.tex`, lines 129–408), using only standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Source correspondence (`arXiv:2206.00887v1`)
+## Source correspondence (`arXiv:2206.00887v2`)
 
 * Definition 2.1 (`defn:mixed_top_Saks`, `eq:saks`): `mixedTopology_characterization`
 * Definition 2.2: `IsCompleteSaks`, `IsSeqCompleteSaks`, `IsSemiReflexiveSaks`,

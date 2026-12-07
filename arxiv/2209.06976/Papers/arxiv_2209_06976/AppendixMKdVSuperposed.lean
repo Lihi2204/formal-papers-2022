@@ -11,10 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.EllipticCalculus
-public import Papers.arxiv_2209_06976.HyperbolicCalculus
-public import Papers.arxiv_2209_06976.AppendixMKdVPeriodic
 public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
+public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.ImaginaryTransformExt
+
+import Papers.arxiv_2209_06976.EllipticCalculus
+import Papers.arxiv_2209_06976.HyperbolicCalculus
+import Papers.arxiv_2209_06976.AppendixMKdVPeriodic
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -44,12 +46,12 @@ traveling-wave reductions in `AppendixMKdVPeriodic`.
 ## Source correspondence
 
 * `main.tex` (v1), Appendix B (with `m = k²`):
-  - Eqs. –: Solutions XVII–XXI.
+  - Eqs. `(4.39)`–`(4.53)`: Solutions XVII–XXI.
 
 ## Formalization Notes
 
-* Eq.  prints `√(2 m / |g|)` instead of `√(m / |g|)`; Eq.  omits
-  `1 / √g` and writes `β x` instead of `ξ = β (x - c t)`; Eq.  prints
+* Eq. `(4.41)` prints `√(2 m / |g|)` instead of `√(m / |g|)`; Eq. `(4.50)` omits
+  `1 / √g` and writes `β x` instead of `ξ = β (x - c t)`; Eq. `(4.52)` prints
   `β² = 4(B + 1)/(B + 2)²` instead of `β² = 4 B (B + 1) |g| / (2 B + 1)²` (at `g = -1`).
 -/
 
@@ -181,8 +183,35 @@ theorem appendixBSolutionXVII_isUncoupledNonlocalMKdV {k g A B β c : ℝ}
   linear_combination
     -6 * A * jacobiSn k ξ * C * (k - 1) ^ 2 * (C * k - k - 1) * (C * k ^ 2 - k ^ 2 + 1) * hgA
 
-/-- Rationalized kink-antikink superposition identity for **Appendix B, Solution XVII**
-(cf. Eq. `(4.41)`): for `B = Real.jacobiShiftParam k Δ`,
+private lemma eq_sqrt_div_mul_of_sq_eq {g A β r : ℝ} (hg : g < 0) (hr : 0 ≤ r)
+    (hsq : |g| * A ^ 2 = r * β ^ 2) (hsign : 0 ≤ A * β) :
+    A = √(r / |g|) * β := by
+  have hg_pos : 0 < |g| := abs_pos.mpr hg.ne
+  by_cases hβ : β = 0
+  · subst hβ; simp only [mul_zero, zero_pow (by norm_num : 2 ≠ 0)] at hsq
+    have hA0 : A = 0 := by
+      rcases mul_eq_zero.mp hsq with h | h
+      · exact absurd h hg_pos.ne'
+      · exact sq_eq_zero_iff.mp h
+    simp [hA0]
+  · have hA2 : A ^ 2 = (√(r / |g|) * β) ^ 2 := by
+      rw [mul_pow, sq_sqrt (div_nonneg hr hg_pos.le)]
+      field_simp [hg_pos.ne']
+      linarith
+    have hprod : (A - √(r / |g|) * β) * (A + √(r / |g|) * β) = 0 := by
+      linear_combination hA2
+    rcases mul_eq_zero.mp hprod with h | h
+    · linarith
+    · have hneg : A = -(√(r / |g|) * β) := by linarith
+      by_cases hsq0 : √(r / |g|) = 0
+      · simp [hneg, hsq0]
+      · have hsq_pos : 0 < √(r / |g|) := lt_of_le_of_ne (sqrt_nonneg _) (Ne.symm hsq0)
+        have hbad : A * β < 0 := by rw [hneg]; nlinarith [sq_pos_iff.mpr hβ]
+        linarith
+
+/-- Rationalized real-shift kink-antikink superposition identity for **Appendix B, Solution XVII**
+(for `B = Real.jacobiShiftParam k Δ`; for the complex-shift identity at `B = k / (1 - k)`, see
+`appendixBSolutionXVII_complexShift_superposition`):
 `A dn(ξ, k) cn(ξ, k) / (1 + B cn(ξ, k)²) =`
 `(A dn(Δ, k)² / (2 sn(Δ, k))) (sn(ξ + Δ, k) - sn(ξ - Δ, k))`. -/
 theorem appendixBSolutionXVII_superposition {k A B β c Δ x t : ℝ}
@@ -195,6 +224,38 @@ theorem appendixBSolutionXVII_superposition {k A B β c Δ x t : ℝ}
   have hden : 1 + Real.jacobiShiftParam k Δ * jacobiCn k (β * (x - c * t)) ^ 2 ≠ 0 :=
     (Real.one_add_jacobiShiftParam_mul_jacobiCn_sq_pos hk (β * (x - c * t)) Δ).ne'
   rw [hB, Real.jacobiSn_sub_jacobiSn_sub hk (β * (x - c * t)) Δ]; field_simp [hdn, hsn, hden]
+
+/-- Pointwise complex-shift kink–antikink superposition identity for **Appendix B, Solution XVII**
+(repaired Eq. `(4.41)` at `B = k / (1 - k)` and `|g| A² = 4 k β² / (1 - k)²`): for
+`Δ = K(k) + i K'(k) / 2` (satisfying `sn(Δ, k) = 1 / √k`, `complexSn_quarterHalfShift`),
+`u(x, t) = √(m / |g|) β [sn(ξ + Δ, m) - sn(ξ - Δ, m)]` for all `x, t : ℝ`. -/
+theorem appendixBSolutionXVII_complexShift_superposition {k g A B β c : ℝ}
+    (hk0 : 0 < k) (hk1 : k < 1) (hg : g < 0) (hB : B = k / (1 - k))
+    (hgA : |g| * A ^ 2 = 4 * k * β ^ 2 / (1 - k) ^ 2) (hsign : 0 ≤ A * β) (x t : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK √(1 - k ^ 2) / 2 : ℂ) * Complex.I
+    let ξ : ℝ := β * (x - c * t)
+    ((A * jacobiDn k ξ * jacobiCn k ξ / (1 + B * jacobiCn k ξ ^ 2) : ℝ) : ℂ) =
+      ((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+        (JacobiElliptic.complexSn k ((ξ : ℂ) + Δ) -
+          JacobiElliptic.complexSn k ((ξ : ℂ) - Δ)) := by
+  intro Δ ξ
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have hg_pos : 0 < |g| := abs_pos.mpr hg.ne
+  have hA : A = √(4 * k / (1 - k) ^ 2 / |g|) * β := by
+    refine eq_sqrt_div_mul_of_sq_eq hg (by positivity) ?_ hsign
+    rw [hgA]; ring
+  have hcoeff : √(4 * k / (1 - k) ^ 2 / |g|) = √(k ^ 2 / |g|) * (2 / (√k * (1 - k))) := by
+    refine (sq_eq_sq₀ (by positivity) (by positivity)).mp ?_
+    rw [mul_pow, div_pow, mul_pow, sq_sqrt (by positivity), sq_sqrt (by positivity),
+      sq_sqrt hk0.le]
+    field_simp [hk0.ne', h1k.ne', hg_pos.ne']
+    ring
+  rw [complexSn_add_sub_sub_quarterHalfShift hk0 hk1 ξ]
+  exact_mod_cast (by rw [hB, hA, hcoeff]; ring :
+    A * jacobiDn k ξ * jacobiCn k ξ / (1 + B * jacobiCn k ξ ^ 2) =
+      (√(k ^ 2 / |g|) * β) *
+        (2 / (√k * (1 - k)) * (jacobiDn k ξ * jacobiCn k ξ /
+          (1 + k / (1 - k) * jacobiCn k ξ ^ 2))))
 
 /-- Algebraic complex-shift verification for **Appendix B, Solution XVII** (Eq. `(4.41)`):
 for a complex shift `Δ` satisfying `sn²(Δ, k) = 1 / k` and `dn²(Δ, k) = 1 - k`, the elliptic
@@ -269,8 +330,9 @@ theorem appendixBSolutionXVIII_isUncoupledNonlocalMKdV {k g A B β c : ℝ}
     6 * A * jacobiCn k ξ * jacobiDn k ξ * (1 - jacobiCn k ξ ^ 2) * (1 - k) ^ 2 *
       (1 + k - k * jacobiCn k ξ ^ 2) * hgA
 
-/-- Rationalized periodic kink superposition identity for **Appendix B, Solution XVIII**
-(Eq. `(4.44)`): for `B = Real.jacobiShiftParam k Δ`,
+/-- Rationalized real-shift periodic kink superposition identity for **Appendix B, Solution XVIII**
+(for `B = Real.jacobiShiftParam k Δ`; for Eq. `(4.44)` verbatim with complex shift at
+`B = k / (1 - k)`, see `appendixBSolutionXVIII_complexShift_superposition`):
 `A sn(ξ, k) / (1 + B cn(ξ, k)²) = (A dn(Δ, k) / (2 cn(Δ, k))) (sn(ξ + Δ, k) + sn(ξ - Δ, k))`. -/
 theorem appendixBSolutionXVIII_superposition {k A B β c Δ x t : ℝ}
     (hk : k ^ 2 < 1) (hB : B = Real.jacobiShiftParam k Δ) (hcn : jacobiCn k Δ ≠ 0) :
@@ -282,6 +344,48 @@ theorem appendixBSolutionXVIII_superposition {k A B β c Δ x t : ℝ}
   have hden : 1 + Real.jacobiShiftParam k Δ * jacobiCn k (β * (x - c * t)) ^ 2 ≠ 0 :=
     (Real.one_add_jacobiShiftParam_mul_jacobiCn_sq_pos hk (β * (x - c * t)) Δ).ne'
   rw [hB, Real.jacobiSn_add_jacobiSn_sub hk (β * (x - c * t)) Δ]; field_simp [hdn, hcn, hden]
+
+/-- Pointwise complex-shift two-kink superposition identity for **Appendix B, Solution XVIII**
+(Eq. `(4.44)` verbatim as printed at `B = k / (1 - k)` and `|g| A² = 4 k β²`): for
+`Δ = K(k) + i K'(k) / 2` (satisfying `sn(Δ, k) = 1 / √k`, `complexSn_quarterHalfShift`),
+`u(x, t) = i √(m / |g|) β [sn(ξ + Δ, m) + sn(ξ - Δ, m)]` for all `x, t : ℝ`. -/
+theorem appendixBSolutionXVIII_complexShift_superposition {k g A B β c : ℝ}
+    (hk0 : 0 < k) (hk1 : k < 1) (hg : g < 0) (hB : B = k / (1 - k))
+    (hgA : |g| * A ^ 2 = 4 * k * β ^ 2) (hsign : 0 ≤ A * β) (x t : ℝ) :
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK √(1 - k ^ 2) / 2 : ℂ) * Complex.I
+    let ξ : ℝ := β * (x - c * t)
+    ((A * jacobiSn k ξ / (1 + B * jacobiCn k ξ ^ 2) : ℝ) : ℂ) =
+      Complex.I * ((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+        (JacobiElliptic.complexSn k ((ξ : ℂ) + Δ) +
+          JacobiElliptic.complexSn k ((ξ : ℂ) - Δ)) := by
+  intro Δ ξ
+  have hg_pos : 0 < |g| := abs_pos.mpr hg.ne
+  have hA : A = √(4 * k / |g|) * β :=
+    eq_sqrt_div_mul_of_sq_eq hg (by positivity) hgA hsign
+  have hcoeff : √(4 * k / |g|) = √(k ^ 2 / |g|) * (2 / √k) := by
+    refine (sq_eq_sq₀ (by positivity) (by positivity)).mp ?_
+    rw [mul_pow, div_pow, sq_sqrt (by positivity), sq_sqrt (by positivity), sq_sqrt hk0.le]
+    field_simp [hk0.ne', hg_pos.ne']
+    ring
+  rw [complexSn_add_add_sub_quarterHalfShift hk0 hk1 ξ]
+  have hreal :
+      ((A * jacobiSn k ξ / (1 + B * jacobiCn k ξ ^ 2) : ℝ) : ℂ) =
+        ((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          ((2 / √k * (jacobiSn k ξ / (1 + k / (1 - k) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ) := by
+    exact_mod_cast (by rw [hB, hA, hcoeff]; ring :
+      A * jacobiSn k ξ / (1 + B * jacobiCn k ξ ^ 2) =
+        (√(k ^ 2 / |g|) * β) *
+          (2 / √k * (jacobiSn k ξ / (1 + k / (1 - k) * jacobiCn k ξ ^ 2))))
+  rw [hreal]
+  calc
+    ((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+        ((2 / √k * (jacobiSn k ξ / (1 + k / (1 - k) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ)
+      = -(Complex.I * Complex.I) * (((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          ((2 / √k * (jacobiSn k ξ / (1 + k / (1 - k) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ)) := by
+          rw [Complex.I_mul_I]; ring
+    _ = Complex.I * ((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          (-Complex.I * ((2 / √k * (jacobiSn k ξ /
+            (1 + k / (1 - k) * jacobiCn k ξ ^ 2)) : ℝ) : ℂ)) := by ring
 
 /-- Exact complex-shift verification for **Appendix B, Solution XVIII** (Eq. `(4.44)`):
 for a complex shift `Δ` with `sn²(Δ, k) = 1 / k`, `cn²(Δ, k) = -(1 - k) / k`, and
@@ -335,7 +439,15 @@ theorem appendixBSolutionXIX_isUncoupledNonlocalMKdV {k g A B β c : ℝ}
   by_cases hk0_eq : k ^ 2 = 0
   · rw [hk0_eq] at hgA; norm_num at hgA
     have hA0 : A = 0 := hgA.resolve_left hg.ne
-    rw [isUncoupledNonlocalMKdV_apply]; simp [hA0, deriv_const]
+    have hzero : (fun x t ↦ A * jacobiSn k (β * (x - c * t)) * jacobiCn k (β * (x - c * t)) /
+        (1 + B * jacobiCn k (β * (x - c * t)) ^ 2)) = fun _ _ ↦ (0 : ℝ) := by
+      ext x t; simp [hA0]
+    rw [hzero]
+    have hdc : deriv (fun _ : ℝ ↦ (0 : ℝ)) = fun _ ↦ 0 := funext fun _ ↦ deriv_const _ _
+    exact ⟨fun _ ↦ differentiable_const 0, fun _ ↦ differentiable_const 0,
+      fun _ ↦ by rw [hdc]; exact differentiable_const 0,
+      fun _ ↦ by rw [hdc, hdc]; exact differentiable_const 0,
+      fun _ _ ↦ by simp [deriv_const]⟩
   set r := √(1 - k ^ 2)
   have hr_pos : 0 < r := sqrt_pos.mpr (sub_pos.mpr hk1)
   have hr_lt1 : r < 1 := (sqrt_lt' one_pos).mpr
@@ -440,7 +552,13 @@ theorem appendixBSolutionXX_isUncoupledNonlocalMKdV {k g A B β c : ℝ}
     have hconst : (fun x t : ℝ ↦ A * jacobiDn k (β * (x - c * t)) /
         (1 + B * jacobiCn k (β * (x - c * t)) ^ 2)) = fun _ _ ↦ A := by
       ext x t; rw [hB, jacobiDn_def, hk0_eq]; simp
-    rw [hconst, isUncoupledNonlocalMKdV_apply]; simp [deriv_const]
+    rw [hconst]
+    have hdcA : deriv (fun _ : ℝ ↦ A) = fun _ ↦ 0 := funext fun _ ↦ deriv_const _ _
+    have hdc0 : deriv (fun _ : ℝ ↦ (0 : ℝ)) = fun _ ↦ 0 := funext fun _ ↦ deriv_const _ _
+    exact ⟨fun _ ↦ differentiable_const A, fun _ ↦ differentiable_const A,
+      fun _ ↦ by rw [hdcA]; exact differentiable_const 0,
+      fun _ ↦ by rw [hdcA, hdc0]; exact differentiable_const 0,
+      fun _ _ ↦ by simp [deriv_const]⟩
   set r := √(1 - k ^ 2)
   have hr_pos : 0 < r := sqrt_pos.mpr (sub_pos.mpr hk1)
   have hr_lt1 : r < 1 := (sqrt_lt' one_pos).mpr

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Wentu Song, Kui Cai, and Tuan Thanh Nguyen, "List-decodable Codes for Single-deletion
-Single-substitution with List-size Two", arXiv:2201.02013 (v1), https://arxiv.org/abs/2201.02013.
+Single-substitution with List-size Two", arXiv:2201.02013 (v2), https://arxiv.org/abs/2201.02013.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,21 +15,21 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 
 /-!
-# Source Discrepancy Witnesses and Repaired Statements for arXiv:2201.02013v1
+# Source Discrepancy Witnesses and Repaired Statements for arXiv:2201.02013v2
 
 This module commits compiling counterexamples on genuine binary word carriers and proves the sharp
 repaired statements for the two statement discrepancies in Wentu Song, Kui Cai, and Tuan Thanh
 Nguyen, *List-decodable Codes for Single-deletion Single-substitution with List-size Two*
-(`arXiv:2201.02013v1`); see also `README.md#formalization-notes`:
+(`arXiv:2201.02013v2`); see also `README.md#formalization-notes`:
 
-1. **Lemma 2 (Section IV, `arXiv:2201.02013v1`, lines 403–412)**: sets the initial cutpoint
+1. **Lemma 2 (Section IV, `arXiv:2201.02013v2`, lines 403–412)**: sets the initial cutpoint
    to $p_0 = 1$ (in $1$-based indexing) and requires constant sign of $u_i(x, x')$ on
    $[p_{j-1} + 1, p_j]$, thereby omitting $u_1(x, x') = \mathrm{wt}(x) - \mathrm{wt}(x')$. On
    non-constant length-$6$ words (`![1, 1, 0, 0, 0, 1]` and `![0, 0, 0, 1, 1, 0]`), both
    $f_1 = 9$ and $f_2 = 25$ match and $u_i$ has constant sign on $[2, 4]$ ($\le 0$) and on
    $[5, 6]$ ($\ge 0$), yet $u_1 = 1 \neq 0$ and $x \neq x'$. Repairing $p_0 = 0$ (starting the
    first block at the initial coordinate) restores $u_i = 0$ for all $i$ and $x = x'$.
-2. **Strict syndrome-difference sum bound at $j = 1$ (`arXiv:2201.02013v1`, lines 567, 719, 869,
+2. **Strict syndrome-difference sum bound at $j = 1$ (`arXiv:2201.02013v2`, lines 567, 719, 869,
    1016, 1096)**: writes $\sum_{i=1}^n M i^{j-1} < M n^j$ (with $M \in \{1, 2\}$), which is an
    equality $M n = M n^1$ at $j = 1$. Since $u_1 = \mathrm{wt}(x) - \mathrm{wt}(x') = 0$, omitting
    the $i = 1$ summand yields the sharp strict inequality $\lvert f_j(x) - f_j(x') \rvert < M n^j$
@@ -48,7 +48,7 @@ Nguyen, *List-decodable Codes for Single-deletion Single-substitution with List-
 
 ## Source correspondence
 
-* Compiled TeX source of `arXiv:2201.02013v1`
+* Compiled TeX source of `arXiv:2201.02013v2`
   (`List-decodable_Codes_for_Single-deletion_Single-substitution_with_List-size_Two_-_Full.tex`):
   * Lemma 2 (Section IV, lines 403–412): `Papers.arxiv_2201_02013.lemma2_p0_one_counterexample`,
     `Papers.arxiv_2201_02013.lemma2_repaired`.
@@ -63,7 +63,7 @@ namespace Papers.arxiv_2201_02013
 
 open TauCeti
 
-/-- Counterexample to Lemma 2 (`\label{PT-sgn-eq}` of `arXiv:2201.02013v1`, lines 403–412) with
+/-- Counterexample to Lemma 2 (`\label{PT-sgn-eq}` of `arXiv:2201.02013v2`, lines 403–412) with
 $p_0 = 1$ ($1$-indexed): the non-constant words $x = (1, 1, 0, 0, 0, 1)$ and
 $x' = (0, 0, 0, 1, 1, 0)$ satisfy $f_1(x) = f_1(x')$ and $f_2(x) = f_2(x')$, and with
 $p_1 = 4$ ($1$-indexed) satisfy $u_i(x, x') \le 0$ on $i \in [2, 4]$ and $u_i(x, x') \ge 0$ on
@@ -115,12 +115,12 @@ theorem lemma2_repaired {n : ℕ} {x x' : Fin n → ZMod 2}
   eq_of_vtSyndrome_eq_of_two_signBlocks hf1 hf2 p₁ hp₁ hb1 hb2
 
 /-- Counterexample to the strict inequality $\sum_{i=1}^n M i^{j-1} < M n^j$ at $j = 1$
-(`arXiv:2201.02013v1`, lines 567, 719, 869, 1016, 1096): at $j = 1$, both sides equal $M n$. -/
+(`arXiv:2201.02013v2`, lines 567, 719, 869, 1016, 1096): at $j = 1$, both sides equal $M n$. -/
 theorem sum_bound_j_one_counterexample (n M : ℕ) :
     ∑ i : Fin n, M * (i.val + 1) ^ (1 - 1) = M * n ^ 1 := by
   simp [mul_comm]
 
-/-- Sharp repaired strict inequality for Cases (i)–(vi) (`arXiv:2201.02013v1`, lines 567, 719,
+/-- Sharp repaired strict inequality for Cases (i)–(vi) (`arXiv:2201.02013v2`, lines 567, 719,
 869, 1016, 1096): omitting the $i = 0$ ($1$-indexed $i = 1$) summand via $u_0 = 0$ gives
 $\bigl\lvert \sum_{i=0}^{n-1} u_i (i + 1)^{j - 1} \bigr\rvert < M n^j$ for every $n \ge 1$,
 $j \ge 1$, and $M \ge 1$. -/

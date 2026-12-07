@@ -1,5 +1,7 @@
 # MTRESS 3.0 — Linearized Multi-Level Energy Storage and Residential Dispatch (`arXiv:2211.14080v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Scoped, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical formulations, energy-carrier relations, and single-family home dispatch example in Patrik Schönfeldt, Sunke Schlüters, and Keno Oltmanns, *MTRESS 3.0 -- Modell Template for Residential Energy Supply Systems* (`arXiv:2211.14080v1`).
 
 ## Formalization Notes

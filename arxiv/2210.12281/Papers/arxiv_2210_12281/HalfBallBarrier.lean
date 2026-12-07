@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert Chau, Ben Weinkove, "Instantaneous
-   convexity breaking for the quasi-static droplet model", arXiv:2210.12281 (v1),
+   convexity breaking for the quasi-static droplet model", arXiv:2210.12281 (v2),
    https://arxiv.org/abs/2210.12281. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Comparison
 
 Formalizes the quadratic harmonic barrier and flat-boundary normal derivative estimate supporting
 Chau and Weinkove, *Instantaneous convexity breaking for the quasi-static droplet model*
-(`arXiv:2210.12281v1`, `main.tex`, Section 3, line 274).
+(`arXiv:2210.12281v2`, `main.tex`, Section 3, line 274).
 
 Using the quadratic harmonic barrier
 `φ p = M * ((p 0 - x) ^ 2 / R ^ 2 + 4 * p 1 / R - p 1 ^ 2 / R ^ 2)` on the upper half-ball

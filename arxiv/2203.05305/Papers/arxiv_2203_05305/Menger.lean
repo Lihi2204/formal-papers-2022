@@ -33,6 +33,8 @@ convex octahedra are affinely equivalent using their natural developments only*
   `Metric.IsSemimetric ρ`) embedding isometrically into `ℝⁿ` (`1 ≤ n`) and not into `ℝ^(n - 1)`
   via alternating-sign Cayley--Menger determinants `(-1)^(k + 1) cm(x₀, ..., xₖ) > 0`
   (`1 ≤ k ≤ n`) and vanishing `(n + 2)`- and `(n + 3)`-point extensions.
+* `menger_embedding_theorem_zero_counterexample`: counterexample on `(Unit, 0)` at `n = 0`
+  showing why `hn : 1 ≤ n` is required under Lean's `ℕ`-subtraction `0 - 1 = 0`.
 
 ## Source correspondence
 
@@ -41,7 +43,10 @@ convex octahedra are affinely equivalent using their natural developments only*
 
 ## Formalization Notes
 
-None for Theorem 1 in this module.
+* `menger_embedding_theorem` includes the explicit hypothesis `hn : 1 ≤ n` matching the implicit
+  domain of Theorem 1 (`alex_hs80.tex:136-156`) via `ℝ^(n-1)` and `k = 1, ..., n` (and guarding
+  Lean's `ℕ`-subtraction totalization `0 - 1 = 0`, under which the unguarded biconditional fails
+  at `n = 0` on a one-point space, as verified by `menger_embedding_theorem_zero_counterexample`).
 -/
 
 public section
@@ -778,5 +783,49 @@ theorem menger_embedding_theorem {M : Type*} {ρ : M → M → ℝ} (hρ : Metri
           cayleyMengerDet ρ (Fin.snoc (Fin.snoc x u) v) = 0) :=
   ⟨fun ⟨h1, h2⟩ ↦ menger_forward hn h1 h2,
    fun ⟨x, hpos, hzero⟩ ↦ menger_backward hρ hn x hpos hzero⟩
+
+/-- At `n = 0`, the unguarded Menger biconditional fails on the one-point semimetric space
+`(Unit, fun _ _ ↦ 0)`: Lean's `ℕ`-subtraction evaluates `0 - 1` to `0`, making the left-hand side
+false while the right-hand side holds vacuously. -/
+theorem menger_embedding_theorem_zero_counterexample :
+    let ρ : Unit → Unit → ℝ := fun _ _ ↦ 0
+    Metric.IsSemimetric ρ ∧
+      ¬((EmbedsIsometricallyIn ρ 0 ∧ ¬EmbedsIsometricallyIn ρ (0 - 1)) ↔
+        ∃ x : Fin (0 + 1) → Unit,
+          (∀ k : Fin 0,
+            0 < (-1 : ℝ) ^ (k.val + 2) *
+              cayleyMengerDet ρ (fun i : Fin (k.val + 2) ↦ x ⟨i.val, by omega⟩)) ∧
+          (∀ u v : Unit,
+            cayleyMengerDet ρ (Fin.snoc x u) = 0 ∧
+            cayleyMengerDet ρ (Fin.snoc x v) = 0 ∧
+            cayleyMengerDet ρ (Fin.snoc (Fin.snoc x u) v) = 0)) := by
+  intro ρ
+  refine ⟨Metric.isSemimetric_iff.mpr
+    ⟨fun _ _ ↦ le_rfl, fun _ _ ↦ by simp [ρ], fun _ _ ↦ rfl⟩, ?_⟩
+  have hlhs : ¬(EmbedsIsometricallyIn ρ 0 ∧ ¬EmbedsIsometricallyIn ρ (0 - 1)) := by
+    rintro ⟨h1, h2⟩
+    exact h2 h1
+  have hrhs : ∃ x : Fin (0 + 1) → Unit,
+      (∀ k : Fin 0,
+        0 < (-1 : ℝ) ^ (k.val + 2) *
+          cayleyMengerDet ρ (fun i : Fin (k.val + 2) ↦ x ⟨i.val, by omega⟩)) ∧
+      (∀ u v : Unit,
+        cayleyMengerDet ρ (Fin.snoc x u) = 0 ∧
+        cayleyMengerDet ρ (Fin.snoc x v) = 0 ∧
+        cayleyMengerDet ρ (Fin.snoc (Fin.snoc x u) v) = 0) := by
+    refine ⟨fun _ ↦ (), fun k ↦ Fin.elim0 k, fun u v ↦ ?_⟩
+    have hzero : ∀ {m : ℕ} (y : Fin (m + 2) → Unit), cayleyMengerDet ρ y = 0 := by
+      intro m y
+      rw [cayleyMengerDet_def]
+      apply Matrix.det_zero_of_row_eq
+        (show (0 : Fin (m + 2)).succ ≠ (1 : Fin (m + 2)).succ from
+          (Fin.succ_injective (n := m + 2)).ne Fin.zero_ne_one)
+      ext j
+      refine Fin.cases ?_ (fun j' ↦ ?_) j
+      · rw [cayleyMengerMatrix_succ_zero, cayleyMengerMatrix_succ_zero]
+      · rw [cayleyMengerMatrix_succ_succ, cayleyMengerMatrix_succ_succ]
+    exact ⟨hzero _, hzero _, hzero _⟩
+  intro hiff
+  exact hlhs (hiff.mpr hrhs)
 
 end Papers.arxiv_2203_05305

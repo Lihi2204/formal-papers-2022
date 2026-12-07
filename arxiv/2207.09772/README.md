@@ -1,5 +1,7 @@
 # On Radical of Intuitionistic Fuzzy Primary Submodule
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source of `arXiv:2207.09772v1` (`ON_RADICAL_OF_INTUITIONISTIC_FUZZY_PRIMARY_SUBMODULE.tex`, lines 1–926). Compiling Lean 4 counterexamples on `ℤ`-modules are provided in [`ErrataCounterexamples.lean`](Papers/arxiv_2207_09772/ErrataCounterexamples.lean), and the corresponding amended statements are proved in [`RadicalAndColon.lean`](Papers/arxiv_2207_09772/RadicalAndColon.lean) and [`PrimarySubmodules.lean`](Papers/arxiv_2207_09772/PrimarySubmodules.lean).

@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Eustasio del Barrio, Alberto Gonzalez-Sanz,
 Jean-Michel Loubes, Jonathan Niles-Weed, "An improved central limit theorem and fast convergence
-rates for entropic transportation costs", arXiv:2204.09105 (v1), https://arxiv.org/abs/2204.09105
+rates for entropic transportation costs", arXiv:2204.09105 (v2), https://arxiv.org/abs/2204.09105
 (SIAM Journal on Mathematics of Data Science, 2023, DOI: 10.1137/22m149260x). Original paper
 copyright (c) 2022-2023 Eustasio del Barrio, Alberto Gonzalez-Sanz, Jean-Michel Loubes, Jonathan
 Niles-Weed, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
@@ -24,7 +24,7 @@ import TauCeti.Probability.Exchangeability.ConditionallyIID.WeakConvergence
 # Almost Sure and $L^2$ Convergence of Empirical Potentials in $\mathcal{G}^s$
 
 Formalization of Lemma 3.3 (, `\eqref{norm_bound}`,
-`sinkhornFINAL.tex:362–408`, `420`, `473`) of `arXiv:2204.09105v1`: deterministic weak-convergence
+`sinkhornFINAL.tex:362–408`, `420`, `473`) of `arXiv:2204.09105v2`: deterministic weak-convergence
 stability in $\|\cdot\|_s$, almost sure convergence of one-sample and two-sample empirical
 normalized optimal potentials in $\mathcal{G}^s$, and dominated $L^2(\mu)$ convergence across all
 smoothness orders $s \in \mathbb{N}$ and regularization parameters $\varepsilon > 0$.

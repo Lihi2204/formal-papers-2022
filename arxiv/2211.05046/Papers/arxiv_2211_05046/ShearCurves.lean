@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Giovanni Domenico Di Salvo (Giovanni D. Di Salvo), "Extended explanation of
    Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in C^2 and a
-   discussion of their measure", arXiv:2211.05046 (v2), https://arxiv.org/abs/2211.05046
+   discussion of their measure", arXiv:2211.05046 (v3), https://arxiv.org/abs/2211.05046
    (DOI: 10.48550/arXiv.2211.05046v2). Copyright (c) 2022 Giovanni Domenico Di Salvo, retained
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode); provided without warranties (Section 5).
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.Connected
 Geometric domains in $\mathbb{C}^2$, rational shears $f_n$, iterated curve mappings
 $\gamma_n : \overline{\mathbb{C}} \to \overline{\mathbb{C}^2}$, curves $A_n$, rational-pair
 formula $\gamma_n = (r_{n-1}, r_n)$ or $(r_n, r_{n-1})$, pole properties, and proper holomorphic
-smooth embeddings of $\gamma_n$ from Sections 2.3, 3.1, and 3.2 of `arXiv:2211.05046v2`.
+smooth embeddings of $\gamma_n$ from Sections 2.3, 3.1, and 3.2 of `arXiv:2211.05046v3`.
 
 ## Main declarations
 

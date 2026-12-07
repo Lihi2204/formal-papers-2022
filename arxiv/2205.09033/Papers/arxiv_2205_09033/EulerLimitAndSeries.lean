@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikash Chakraborty, "A visual tour via the
-   Definite Integration $\int_{a}^{b}\frac{1}{x}dx$", arXiv:2205.09033 (v1),
-   https://arxiv.org/abs/2205.09033v1. Original paper copyright (c) 2022 the author(s), licensed
+   Definite Integration $\int_{a}^{b}\frac{1}{x}dx$", arXiv:2205.09033 (v3),
+   https://arxiv.org/abs/2205.09033v3. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 # Generalizations of Euler's Limit and Visual Geometric Series
 
 This module formalizes Section 2 (`Tour-1`) and Section 3 (`Tour-2`) of Bikash Chakraborty,
-*"A visual tour via the Definite Integration $\int_{a}^{b}\frac{1}{x}dx$"* (`arXiv:2205.09033v1`).
+*"A visual tour via the Definite Integration $\int_{a}^{b}\frac{1}{x}dx$"* (`arXiv:2205.09033v3`).
 In Section 2, the midpoint-tangent lower bound and secant-trapezoid upper bound from `Basic.lean`
 are applied on `[A n, A (n + 1)]` and `[1, 1 + a n]` to obtain R. Farhadian's generalization of
 Euler's limit (*The American Mathematical Monthly*, Vol. 129, 2022, No. 4, p. 384) and the

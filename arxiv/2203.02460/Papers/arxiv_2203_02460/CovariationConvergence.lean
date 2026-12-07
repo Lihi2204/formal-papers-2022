@@ -54,7 +54,7 @@ proves martingale convergence conditions `(C1)`–`(C3)` of Section 4.3
 
 ## Source correspondence & errata
 
-* `main.tex` (`arXiv:2203.02460v1`), Section 4.3 (`L565–1370`).
+* `main.tex` (`arXiv:2203.02460v2`), Section 4.3 (`L565–1370`).
 * Erratum (`main.tex:175, 593, 598, 606, 650–651`): the limiting bracket constant in `(C3)` is
   `kappa2TrueSq α` ($\kappa_{2,\mathrm{true}}^2(\alpha)$) rather than `kappa2PaperSq α`, and the
   time-truncation indicator is $\mathbf{1}_{[0, t_i]}(s)$ (`min (t₁ : ℝ) (t₂ : ℝ)`).

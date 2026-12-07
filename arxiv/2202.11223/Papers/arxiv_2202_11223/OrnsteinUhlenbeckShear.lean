@@ -49,7 +49,7 @@ process"* (`arXiv:2202.11223v1`), proved in Lean with standard axioms.
 
 ## Source correspondence
 
-- Section 4 (, `MomentClosure.tex` lines 253–254 and 290–298):
+- Section 4 (`MomentClosure.tex` lines 253–254 and 290–298):
   `ouRelaxationTime`, `resnickLinearShearSol`,
   `solvesResnickMultiplicativePDE_resnickLinearShearSol`,
   `smoothPolyGrowthOU_resnickLinearShearSol`, `solvesMultiOUResnickPDE_resnickLinearShearSol`,
@@ -63,7 +63,7 @@ process"* (`arXiv:2202.11223v1`), proved in Lean with standard axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +75,7 @@ open scoped ContDiff NNReal Topology
 
 /-- Ornstein–Uhlenbeck integrated correlation relaxation profile
 $\tau_\gamma(t) = t - \frac{1 - e^{-\gamma t}}{\gamma}$. -/
-def ouRelaxationTime (γ t : ℝ) : ℝ :=
+@[expose] def ouRelaxationTime (γ t : ℝ) : ℝ :=
   t - (1 - Real.exp (-γ * t)) / γ
 
 @[simp]
@@ -99,7 +99,7 @@ private lemma hasDerivAt_ouRelaxationTime {γ : ℝ} (hγ : 0 < γ) (t : ℝ) :
 for quadratic initial profile $T_I(x, y) = x^2$ and $\mathbf{v}(x, y) = (y, 0)$, the $6$-dimensional
 polynomial subspace spanned by $\{x^2,\; x y z,\; y^2(2z^2 - 1),\; y^2,\; 2z^2 - 1,\; 1\}$
 is invariant under Resnick's operator and yields the solution $\psi_\gamma(\mathbf{z}_0, z, t)$. -/
-def resnickLinearShearSol (κ g γ : ℝ) (z₀ : EuclideanSpace ℝ (Fin 2)) (z t : ℝ) : ℝ :=
+@[expose] def resnickLinearShearSol (κ g γ : ℝ) (z₀ : EuclideanSpace ℝ (Fin 2)) (z t : ℝ) : ℝ :=
   (z₀ 0) ^ 2 +
     (-(2 * g / Real.sqrt γ) * (1 - Real.exp (-γ * t))) * (z₀ 0 * z₀ 1 * z) +
     ((g ^ 2 / (2 * γ)) * (1 - Real.exp (-γ * t)) ^ 2) * ((z₀ 1) ^ 2 * (2 * z ^ 2 - 1)) +

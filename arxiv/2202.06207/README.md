@@ -1,14 +1,16 @@
 # Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the information-theoretic performance analysis of downlink and uplink integrated sensing and communications (ISAC) systems, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified while formalizing Chongjun Ouyang, Yuanwei Liu, and Hongwen Yang, *Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems* (`arXiv:2202.06207v1`).
+The notes below record mathematical statement discrepancies identified while formalizing Chongjun Ouyang, Yuanwei Liu, and Hongwen Yang, *Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems* (`arXiv:2202.06207v2`).
 
 ### 1. Receive- vs. Transmit-Antenna Index in the Uplink Ergodic Communication Rate Asymptotic
 
-- **Source Location**: `arXiv:2202.06207v1`, Section IV-A, Theorem 5 (`Manuscript.tex`, lines 248–251).
+- **Source Location**: `arXiv:2202.06207v2`, Section IV-A, Theorem 5 (`Manuscript.tex`, lines 248–251).
 - **Published Statement**:
   $$\lim_{p_{\mathrm{c}} \to \infty} \mathcal{R}_{\mathrm{u}, \mathrm{c}} = K \log_2 p_{\mathrm{c}} + \frac{1}{\ln 2} \sum_{t=0}^{K-1} \left(\sum_{a=1}^{M - t - 1} \frac{1}{a} - \mathbf{C}\right) - \frac{K}{L} \sum_{l=1}^{L} \log_2 \varrho_l^2,$$
   where $\mathbf{C}$ denotes the Euler–Mascheroni constant $\gamma$, $M$ is the number of base-station transmit antennas, $N$ is the number of base-station receive antennas, and $\mathbf{H}_{\mathrm{u}} = [\mathbf{h}_{\mathrm{u}, 1} \cdots \mathbf{h}_{\mathrm{u}, K}] \in \mathbb{C}^{N \times K}$ has independent $\mathcal{CN}(\mathbf{0}, \mathbf{I}_N)$ columns.
@@ -29,14 +31,14 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems*
 - **Author(s)**: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2202.06207 (`arXiv:2202.06207v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2202.06207 (`arXiv:2202.06207v2`); arXiv cs.IT (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all analytical models, theorems, lemmas, corollaries, remarks, achievable rate regions, and the $2 \times 2$ benchmark instantiation of `arXiv:2202.06207v1`:
+This formalization covers all analytical models, theorems, lemmas, corollaries, remarks, achievable rate regions, and the $2 \times 2$ benchmark instantiation of `arXiv:2202.06207v2`:
 
 1. **System Models & Second-Order Statistics (Section II & Appendix C)**:
    - Downlink ISAC with $M$-transmit, $N$-receive base station, $K$ single-antenna communication users ($M \ge K \ge 1$, $N \ge K \ge 1$), and frame length $L$ ($L \ge M$, $L \ge N$): user received vectors $\mathbf{y}_{\mathrm{d}, k}^{\mathsf{H}} = \mathbf{h}_{\mathrm{d}, k}^{\mathsf{H}}(\mathbf{X}_{\mathrm{d}} + \mathbf{S}) + \mathbf{n}_{\mathrm{d}, k}^{\mathsf{H}}$, radar echo $\mathbf{Y}_{\mathrm{d}} = \mathbf{G}^{\mathsf{H}}(\mathbf{S} + \mathbf{X}_{\mathrm{d}}) + \mathbf{N}^{\mathsf{H}}$, power budgets, and exact interference-plus-noise covariance $\mathbb{E}[\mathbf{z}_n \mathbf{z}_n^{\mathsf{H}}] = \sigma^2 \mathbf{I}_L$ with $\sigma^2 = 1 + \mathrm{tr}(\mathbf{R}_{\mathrm{T}}\mathbf{\Sigma})$.
@@ -69,7 +71,7 @@ This formalization covers all analytical models, theorems, lemmas, corollaries, 
 
 ## Source-to-Lean Correspondence
 
-| Source Item (`arXiv:2202.06207v1`) | Lean Declaration(s) (`namespace Papers.arxiv_2202_06207`) |
+| Source Item (`arXiv:2202.06207v2`) | Lean Declaration(s) (`namespace Papers.arxiv_2202_06207`) |
 |:--- |:--- |
 | Section II-A, Eqs. (1)–(2) | `downlinkUserSignal`, `downlinkSensingEcho`, `SatisfiesRadarPower`, `SatisfiesDownlinkCommPower` |
 | Section II-B, Eq. (3) | `uplinkReceivedEcho`, `SatisfiesUplinkCommPower` |

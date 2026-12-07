@@ -1,8 +1,10 @@
 # Formalization of *Deep Generative Models for Downlink Channel Estimation in FDD Massive MIMO Systems* (`arXiv:2203.04935v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory formalizes the mathematical definitions, analytical derivations, and convergence results of *Deep Generative Models for Downlink Channel Estimation in FDD Massive MIMO Systems* (`arXiv:2203.04935v1`, DOI `10.1109/TSP.2022.3163671`, `ArXiv_FDD_GAN.tex`) in Lean 4 under `namespace Papers.arxiv_2203_04935`.
 
-All formalized claims, repairs, and refutations are proved strictly using only **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). **Scope note (refuted rank assertion and repaired statements):** Section 5.3's literal rank equality `rank(ℬ) = min(|M_dl|, L)` (`ArXiv_FDD_GAN.tex:856, 1087, 1093`) is false under all standing paper assumptions and is formally refuted below (`## Refuted Key Results`), with the dependent rank-equality inferences omitted and replaced by sharp rank upper bounds and exact `rank(ℬ) = L` phase-identifiability equivalences. In addition, repaired versions (with counterexamples to the literal statements) are proved for the Reg-GAN `+λ₂` sign (`§4.1.2`), Lemma 1's unbounded-gain and non-`C^{1,1}` gaps (`§5.1`, `§6.2.1`, `Appendix B`), the Hessian-norm typo in the Taylor descent expansion (`§5.1`), Appendix A's `lip_sum` constant, and Appendix A's `QM_AM_inequality` denominator notation (see [Formalization Notes](#formalization-notes)). Sections 6.1, 6.2.2–6.3 (excluding `§6.1.2` preprocessing, `§6.2.1` generator architecture, and `§6.3.1` NMSE formula) describe dataset construction, hyperparameter search, and Monte-Carlo simulation experiments (Tables 1–2, Figs. 2–7) and do not contain mathematical theorems.
+All formalized claims, repairs, and refutations are proved strictly using only **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). **Scope note (refuted rank assertion and repaired statements):** Section 5.3's literal rank equality `rank(ℬ) = min(|M_dl|, L)` (`ArXiv_FDD_GAN.tex:856, 1087, 1093`) is false under all standing paper assumptions and is formally refuted below (see [Formalization Notes](#formalization-notes)), with the dependent rank-equality inferences omitted and replaced by sharp rank upper bounds and exact `rank(ℬ) = L` phase-identifiability equivalences. In addition, repaired versions (with counterexamples to the literal statements) are proved for the Reg-GAN `+λ₂` sign (`§4.1.2`), Lemma 1's unbounded-gain and non-`C^{1,1}` gaps (`§5.1`, `§6.2.1`, `Appendix B`), the Hessian-norm typo in the Taylor descent expansion (`§5.1`), Appendix A's `lip_sum` constant, and Appendix A's `QM_AM_inequality` denominator notation (see [Formalization Notes](#formalization-notes)). Sections 6.1, 6.2.2–6.3 (excluding `§6.1.2` preprocessing, `§6.2.1` generator architecture, and `§6.3.1` NMSE formula) describe dataset construction, hyperparameter search, and Monte-Carlo simulation experiments (Tables 1–2, Figs. 2–7) and do not contain mathematical theorems.
 
 ---
 
@@ -15,14 +17,6 @@ All formalized claims, repairs, and refutations are proved strictly using only *
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
----
-
-## Refuted Key Results
-
-- Proposition 5.3 (ArXiv_FDD_GAN.tex:856, arXiv:2203.04935v1) — unnumbered identifiability rank assertion `rank(ℬ) = min(|M_dl|, L)` in Section 5.3 (`\subsection{Identifiability}`, `arXiv:2203.04935v1`, repeated at `ArXiv_FDD_GAN.tex:1087`, `1093`): refuted under all standing paper hypotheses using only standard Lean axioms by `Papers.arxiv_2203_04935.not_downlinkMatrix_rank_eq_min_of_lt`, `Papers.arxiv_2203_04935.not_downlinkMatrix_rank_eq_min_of_gt`, `Papers.arxiv_2203_04935.not_literal_identifiability_rank_claim`, and `Papers.arxiv_2203_04935.not_literal_identifiability_fullRank_of_gt`, paired with the standing-hypothesis non-vacuity witness `Papers.arxiv_2203_04935.exists_nontrivial_downlink_identifiability_witness`. See [Formalization Notes](#formalization-notes) for counterexample parameters (`M = 4, K = 2, L = 2, p = 1, |M_dl| = 1 < L, |K_dl| = 2` giving `rank(ℬ) = 2 ≠ 1`, and `M = 4, K = 2, L = 2, p = 2, |M_dl| = 3 > L, |K_dl| = 1, θ ∈ {π/6, 5π/6}` giving `rank(ℬ) = 1 ≠ 2` with colliding feasible phases) and sharp verified replacements (`Papers.arxiv_2203_04935.downlinkStackedMatrix_rank_le`, `Papers.arxiv_2203_04935.downlinkStackedMatrix_rank_le_subarray_of_card_one`, `Papers.arxiv_2203_04935.downlinkComplexGain_identifiable_iff_rank_eq`, `Papers.arxiv_2203_04935.downlinkPhase_identifiable_of_rank_eq`, `Papers.arxiv_2203_04935.downlinkPhase_eq_of_rank_eq_of_mem_Ico`).
-
-Downstream results omitted (strictly depend on refuted Proposition 5.3): inferring `rank(ℬ) = |M_dl|` from `|M_dl| < L` alone and inferring full column rank `rank(ℬ) = L` (hence phase identifiability) from `|M_dl| > L` and `p |K_dl| ≥ L` alone without additional array/steering/pilot-subcarrier hypotheses.
 
 ---
 
@@ -48,7 +42,7 @@ Downstream results omitted (strictly depend on refuted Proposition 5.3): inferri
    - GAN minimax value (`ganValue`, `ganLatentValue`, Eq. 18), optimal Bayes discriminator `optimalDiscriminator`, Jensen–Shannon divergence reduction (`ganValue_optimalDiscriminator_eq`), and minimax equilibrium `ganValue_optimalDiscriminator_eq_neg_two_log_two_iff` / `ganLatentValue_optimalDiscriminator_eq_iff` (`D* = 1/2`, `P_r = P_g`).
    - Reg-GAN losses `(T_G)`, `(T_E)`, `(T_D)` (Eqs. 19–21), `RegGanEpochStep` (Algorithm 1), sign counterexample `not_regGan_plusSign_encourages_real`, and repaired monotonicity (`regGanEncLossRepaired_lt_of_lt`, `regGanGenLossRepaired_lt_of_lt`).
    - Complexity scales (`uplinkComplexityScale`, `downlinkComplexityScale`) and `O(log(1/ε))` geometric-decay iteration bounds (`gd_geometric_decay_iter_bound`, `gd_geometric_decay_natCeil`).
-   - Section 5.3 rank refutations, non-vacuity witness, and sharp rank/phase identifiability theorems (see `## Refuted Key Results`).
+   - Section 5.3 rank refutations, non-vacuity witness, and sharp rank/phase identifiability theorems (see `## Formalization Notes`).
    - Path-permutation invariance (`uplinkChannel_permute`, `downlinkChannel_permute`, `exists_perm_monotone_tau`), feature preprocessing (`preprocessChannelVec`, `normalizeByGlobalMax_mem_Icc`, Eqs. 22–23), and population/empirical NMSE properties (`channelNMSE`, `channelSampleNMSE`, `channelNMSE_eq_integral_sample`, `channelNMSE_empirical`, `channelNMSE_eq_zero_iff`, `exists_nontrivial_channelNMSE_witness`, Eq. 24).
 7. **[`LipschitzConvergence.lean`](Papers/arxiv_2203_04935/LipschitzConvergence.lean)** (*Sections 5.1, 6.2.1, Appendix B, `ArXiv_FDD_GAN.tex:820–851, 909–911, 1271–1290, 1487–1557`*):
    - Latent objective `uplinkLatentObj`, exact chain-rule gradient `uplinkLatentGrad` (`hasGradientAt_uplinkLatentObj`), and repaired Lemma 1 (`hasLipschitzGrad_uplinkLatentObj` yielding `TauCeti.HasLipschitzGrad`).
@@ -66,7 +60,7 @@ This document records statement discrepancies, missing regularity hypotheses, an
 
 ### 1. Downlink Pilot-Matrix Rank Formula in Section 5.3 (`ArXiv_FDD_GAN.tex:856, 1087, 1093`) — Refuted Claim
 
-- **Source reference**: Section 5.3 (, `ArXiv_FDD_GAN.tex:856`), repeated in Section 6.3 (`ArXiv_FDD_GAN.tex:1087, 1093`) of `arXiv:2203.04935v1`.
+- **Source reference**: Proposition 5.3 — unnumbered identifiability rank assertion in Section 5.3 (`\subsection{Identifiability}`, `ArXiv_FDD_GAN.tex:856`), repeated in Section 6.3 (`ArXiv_FDD_GAN.tex:1087, 1093`) of `arXiv:2203.04935v1`.
 - **Literal statement**: The paper asserts that the `p |K_dl| × L` stacked downlink matrix `ℬ` in `\eqref{DL_received signal_non_linear}` "is of rank `min(|M_dl|, L)`", concluding that if `|M_dl| < L` then `rank(ℬ) = |M_dl|` (causing non-identifiability of `φ^dl`), while if `|M_dl| > L` then `ℬ` becomes full column rank (`rank(ℬ) = L`) provided `p |K_dl| ≥ L`.
 - **Counterexamples under all standing assumptions**: Neither branch holds as stated even under all standing physical and pilot assumptions (`L, M, K, p > 0`, `α_l > 0`, `τ_l > 0`, distinct `θ_l ∈ (0, 2π)`, `d̄, B, λ_dl > 0`, and orthonormal downlink pilot rows `S_dl k * (S_dl k)ᴴ = I_p`):
   1. **`|M_dl| < L` regime**: When `|K_dl| > 1`, stacking across subcarriers can yield rank up to `min(p |K_dl|, L) > |M_dl|`. With `M = 4`, `K = 2`, `L = 2`, `p = 1`, `M_dl = {0}` (`|M_dl| = 1 < 2`), and `K_dl = {0, 1}`, the matrix `ℬ` has rank `2 ≠ 1 = min(|M_dl|, L)`.
@@ -76,12 +70,12 @@ This document records statement discrepancies, missing regularity hypotheses, an
      - Disproof: `Papers.arxiv_2203_04935.not_downlinkMatrix_rank_eq_min_of_gt` (`GenerativeModel.lean`).
      - Universal negation: `Papers.arxiv_2203_04935.not_literal_identifiability_fullRank_of_gt` (`GenerativeModel.lean`).
 - **Standing-hypothesis non-vacuity witness**: `Papers.arxiv_2203_04935.exists_nontrivial_downlink_identifiability_witness` constructs explicit non-degenerate parameters satisfying every standing hypothesis simultaneously with `rank(ℬ) = 2`.
-- **Sharp verified results and omitted dependents**: Because no simple typographic correction makes `rank(ℬ) = min(|M_dl|, L)` true without extra geometric and pilot-design hypotheses not stated in the paper, the bare rank-equality inference for `|M_dl| < L` and the full-column-rank inference from `|M_dl| > L` and `p |K_dl| ≥ L` are omitted. In their place, the formalization proves the sharp universal bounds and exact rank-`L` identifiability equivalences:
+- **Sharp verified results and omitted dependents**: Downstream results omitted (strictly depend on refuted Proposition 5.3): because no simple typographic correction makes `rank(ℬ) = min(|M_dl|, L)` true without extra geometric and pilot-design hypotheses not stated in the paper, inferring `rank(ℬ) = |M_dl|` from `|M_dl| < L` alone and inferring full column rank `rank(ℬ) = L` (hence phase identifiability) from `|M_dl| > L` and `p |K_dl| ≥ L` alone without additional array/steering/pilot-subcarrier hypotheses are omitted. In their place, the formalization proves the sharp universal bounds and exact rank-`L` identifiability equivalences:
   - `Papers.arxiv_2203_04935.downlinkStackedMatrix_rank_le` (`rank(ℬ) ≤ min(p |K_dl|, L)`),
   - `Papers.arxiv_2203_04935.downlinkStackedMatrix_rank_le_subarray_of_card_one` (`|K_dl| = 1 → rank(ℬ) ≤ |M_dl|`),
   - `Papers.arxiv_2203_04935.downlinkComplexGain_identifiable_iff_rank_eq` and `downlinkTildeMatrix_identifiable_iff_rank_eq` (injectivity iff `rank = L`),
   - `Papers.arxiv_2203_04935.downlinkStackedMatrix_rank_eq_tildeB_rank` (rank coincidence with `DL-LS` matrix `ℬ̃` when `α_l ≠ 0`),
-  - `Papers.arxiv_2203_04935.downlinkPhase_identifiable_of_rank_eq` and `downlinkPhase_eq_of_rank_eq_of_mem_Ico` (`rank(ℬ) = L` yields unique `g(φ)` and unique `φ` on `[0, 2π)^L`).
+  - `Papers.arxiv_2203_04935.downlinkPhase_identifiable_of_rank_eq` and `Papers.arxiv_2203_04935.downlinkPhase_eq_of_rank_eq_of_mem_Ico` (`rank(ℬ) = L` yields unique `g(φ)` and unique `φ` on `[0, 2π)^L`).
 
 ---
 

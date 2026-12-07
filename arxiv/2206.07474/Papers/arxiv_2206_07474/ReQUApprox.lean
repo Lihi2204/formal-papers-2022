@@ -46,16 +46,16 @@ integral convex-hull closure, and the Hilbert-space Maurey--Jones--Barron convex
 ## Source correspondence
 
 Cites `arXiv:2206.07474v1` (`Error_MRM_SINUMv0.tex`):
-* Appendix A (`\label{app_approx_er}`, lines 1066--1212): `approx_oneDim_C3_requ`, `requAtomSet`,
+* Appendix A (lines 1066--1212): `approx_oneDim_C3_requ`, `requAtomSet`,
   `norm_mem_requAtomSet_le`.
-* Section 4.1 (`\label{theorem:H1sp}`, lines 546--563):
+* Section 4.1 (Lemma 4.1 & Lemma 4.2, lines 546--563):
   `requ_approx_scalar_barron`, `requ_approx_scalar_barron_sq`, `requ_approx_vec_barron`,
   `requ_approx_vec_barron_hdiv`, `requ_approx_gradient_barron_four`.
 
 ## Formalization Notes
 
-See `Papers/arxiv_2206_07474/README.md` (`## Formalization Notes`) for the sign-index typo in
-Appendix A eq. (1099) and the invalid periodic cosine-series claim in Appendix A lines 1179--1183
+See `README.md` (`## Formalization Notes`) for the sign-index typo in
+Appendix A line 1099 and the invalid periodic cosine-series claim in Appendix A lines 1179--1183
 (repaired via direct Fourier-integral representation on $(0, 1)^d$).
 -/
 

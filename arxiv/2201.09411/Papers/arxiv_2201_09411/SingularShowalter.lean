@@ -82,18 +82,17 @@ Hilbert spaces (`arXiv:2201.09411v1`, `ChenZhang.tex`):
 ## Source correspondence
 
 * `ChenZhang.tex` (`arXiv:2201.09411v1`):
-  Section 1 (, , , lines 92–123) and
-  Section 2 (, , , ,
-  , lines 156, 279–358).
+  Section 1 (Eqs. (1), (4), (6), lines 92–123) and
+  Section 2 (Eqs. (8), (15), (16), (19), (20), (22)–(24), lines 156, 279–358).
 
 ## Formalization Notes
 
 * Indexing convention: `ChenZhang.tex` indexes singular systems by `j ∈ {1, 2, ...}` with
   `λ₁ = ‖A‖`; Lean indexes over `ℕ = {0, 1, ...}` with `lam 0 = ‖A‖`.
-* Vainikko constant display (line 355, following ): the prose writes
+* Vainikko constant display (line 355, following Eq. (24)): the prose writes
   `\sup_{\lambda \in \mathbb{R}_+} \sqrt{\lambda}(\lambda - e^{-\lambda}) \approx 0.6382` (which
   is unbounded as `λ → ∞`) as a typographical slip for
-  `\sup_{u > 0} (1 - e^{-u}) / \sqrt{u} \approx 0.6382` used in ; `vainikkoConst`
+  `\sup_{u > 0} (1 - e^{-u}) / \sqrt{u} \approx 0.6382` used in Eq. (24); `vainikkoConst`
   formalizes `sSup ((fun u ↦ (1 - Real.exp (-u)) / Real.sqrt u) '' Set.Ioi 0)`.
 -/
 

@@ -63,7 +63,7 @@ inequality results used in Section 2 of Ribeiro, Sri Ranga, and Lun (`arXiv:2212
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 2, Theorem 2.1: `sturmComparison_counterexample`,
     `sturmComparison_repaired`, `sturmComparison_repaired_of_not_eqOn`.
   - Section 2, Theorem 2.2: `convexityTheorem_antitone`,
@@ -73,7 +73,7 @@ inequality results used in Section 2 of Ribeiro, Sri Ranga, and Lun (`arXiv:2212
 
 ## Formalization Notes
 
-* In `arXiv:2212.02260v1` (Section 2, Theorem 2.1), the global
+* In `arXiv:2212.02260v3` (Section 2, Theorem 2.1), the global
   non-identity condition $f \not\equiv F$ on $(r, s)$ is insufficient when $f \equiv F$ on
   $[x_1, x_2]$; see `sturmComparison_counterexample` for a counterexample on $(-1, 7)$ with
   `x₁ = 0`, `x₂ = π`, and `sturmComparison_repaired` for the repaired statement requiring
@@ -377,7 +377,7 @@ private lemma isSturmLiouvilleSolOn_sin (S : Set ℝ) :
   · rw [hev]
     simpa only [one_mul] using (Real.hasDerivAt_cos t).hasDerivWithinAt
 
-/-- **Counterexample to the unlocalized Sturm Comparison Theorem** (`arXiv:2212.02260v1`,
+/-- **Counterexample to the unlocalized Sturm Comparison Theorem** (`arXiv:2212.02260v3`,
 Theorem 2.1): on `(r, s) = (-1, 7)` with consecutive zeros `x₁ = 0` and `x₂ = π` of
 `y(x) = sin x`, `f(x) = 1` and `F = sturmCounterexampleF` satisfy `f ≤ F` and `f ≢ F` on
 `(-1, 7)`, yet `Y = sturmCounterexampleY` satisfies `0 < Y x` on `(0, π)` and therefore has no

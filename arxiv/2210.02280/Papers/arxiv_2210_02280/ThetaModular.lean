@@ -21,7 +21,7 @@ This module establishes the general residue-class splitting for `jacobiTheta₂`
 $S$-transformation `thetaPlus_S_transform_int` and `thetaPlus_symm_S_transform` for Wakimoto's
 theta series $\theta_{j, N/2}$, and the $S$- and $T$-transformations recorded in Note 8.1 and
 Note 9.1 of Minoru Wakimoto, *Mock theta functions and indefinite modular forms II*
-(`arXiv:2210.02280v1`).
+(`arXiv:2210.02280v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Note 9.1 of Minoru Wakimoto, *Mock theta functions and indefinite modular forms 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`):
+Corresponds to `main.tex` (`arXiv:2210.02280v2`):
 - Section 8, Note 8.1 (`\label{m1:note:2022-923a}`, lines 4162--4220).
 - Section 9, Note 9.1 (`\label{m1:note:2022-923b}`, lines 4567--4615).
 

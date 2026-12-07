@@ -38,12 +38,8 @@ bundle-restoration trajectory semantics from `arXiv:2204.09631v1` under standard
 
 ## Source correspondence
 Anchored to `arXiv:2204.09631v1`, `Sections_journal/Algorithm2.tex` (under standard Lean axioms):
-`\label{sec:lincons}`, `\eqref{eqn:opt-ms-simp-bundle-penal-nonsmooth}`,
-`\eqref{eqn:opt-ms-simp-bundle-penal}`, `\eqref{eqn:simp-bundle-penal-KKT-1}`,
-`\eqref{eqn:simp-bundle-penal-KKT-2}`, `\eqref{eqn:opt-ms-simp-sign}`,
-`\eqref{eqn:opt-ms-simp-bundle-fea-A}`, `\eqref{eqn:opt-ms-simp-bundle-fea-I}`,
-`\label{lem:lambda-relaxed-prop}`, `\eqref{def:pd-penal}`, `\eqref{def:merit-fea}` (via
-`bundleL1Merit P πk`), `\eqref{eqn:line-search-cond-penal}`, `\label{alg:simp-bundle-const}`.
+Section 3.3, Eq. (3.47), Eq. (3.48), Eq. (3.49), Eq. (3.50), Eq. (3.51), Eq. (3.52), Eq. (3.53),
+Lemma 3.10, Eq. (3.54), Eq. (3.55) (via `bundleL1Merit P πk`), Eq. (3.56), and Algorithm 2.
 
 ## Formalization notes
 None.
@@ -54,7 +50,7 @@ open Filter Set
 open scoped Topology BigOperators Gradient InnerProductSpace ContDiff NNReal
 
 namespace Papers.arxiv_2204_09631
-open Optimization VariationalAnalysis NonsmoothOptimization
+open Optimization VariationalAnalysis
 
 /-! ### 1. Nonsmooth and Quadratic-Programming Penalty Subproblems -/
 section PenaltySubproblem
@@ -72,12 +68,15 @@ theorem linConstraintResidual_def :
 @[simp] theorem linConstraintResidual_zero : linConstraintResidual P xk 0 = P.c xk := by ext j; simp
 /-- Nonsmooth $\ell_1$-penalized quadratic model of the consistency-restoration subproblem. -/
 noncomputable def nonsmoothPenaltyModel : ℝ :=
-  bundleQuadModel (P.r xk) gk αk d + πk * Matrix.vecL1Norm (linConstraintResidual P xk d)
+  bundleQuadModel (P.r xk) gk αk d +
+    πk * PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk d)
 theorem nonsmoothPenaltyModel_def : nonsmoothPenaltyModel P xk gk αk πk d =
-    bundleQuadModel (P.r xk) gk αk d + πk * Matrix.vecL1Norm (linConstraintResidual P xk d) := by
+    bundleQuadModel (P.r xk) gk αk d +
+      πk * PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk d) := by
   rfl
 @[simp, grind =] theorem nonsmoothPenaltyModel_apply : nonsmoothPenaltyModel P xk gk αk πk d =
-    bundleQuadModel (P.r xk) gk αk d + πk * Matrix.vecL1Norm (linConstraintResidual P xk d) := by
+    bundleQuadModel (P.r xk) gk αk d +
+      πk * PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk d) := by
   rfl
 theorem nonsmoothPenaltyModel_zero :
     nonsmoothPenaltyModel P xk gk αk πk 0 = bundleL1Merit P πk xk := by simp
@@ -89,7 +88,7 @@ theorem isNonsmoothPenaltySubproblemOpt_def : IsNonsmoothPenaltySubproblemOpt P 
     ((∀ i, -xk i ≤ dk i ∧ dk i ≤ P.xUpper i - xk i) ∧
       ∀ d', (∀ i, -xk i ≤ d' i ∧ d' i ≤ P.xUpper i - xk i) →
         nonsmoothPenaltyModel P xk gk αk πk dk ≤ nonsmoothPenaltyModel P xk gk αk πk d') := by rfl
-@[simp, grind =] theorem isNonsmoothPenaltySubproblemOpt_iff :
+@[grind =] theorem isNonsmoothPenaltySubproblemOpt_iff :
     IsNonsmoothPenaltySubproblemOpt P xk gk αk πk dk ↔
       (∀ i, -xk i ≤ dk i ∧ dk i ≤ P.xUpper i - xk i) ∧
         ∀ d', (∀ i, -xk i ≤ d' i ∧ d' i ≤ P.xUpper i - xk i) →
@@ -107,7 +106,7 @@ def IsPenaltySubproblemFeasible : Prop := (∀ j, linConstraintResidual P xk d j
 theorem isPenaltySubproblemFeasible_def : IsPenaltySubproblemFeasible P xk d v w =
     ((∀ j, linConstraintResidual P xk d j = v j - w j) ∧
       (∀ i, -xk i ≤ d i ∧ d i ≤ P.xUpper i - xk i) ∧ (∀ j, 0 ≤ v j ∧ 0 ≤ w j)) := by rfl
-@[simp, grind =] theorem isPenaltySubproblemFeasible_iff : IsPenaltySubproblemFeasible P xk d v w ↔
+@[grind =] theorem isPenaltySubproblemFeasible_iff : IsPenaltySubproblemFeasible P xk d v w ↔
     (∀ j, linConstraintResidual P xk d j = v j - w j) ∧
       (∀ i, -xk i ≤ d i ∧ d i ≤ P.xUpper i - xk i) ∧ (∀ j, 0 ≤ v j ∧ 0 ≤ w j) := by rfl
 /-- Global primal optimality predicate for the slack-variable quadratic penalty subproblem. -/
@@ -118,7 +117,7 @@ theorem isPenaltySubproblemOpt_def : IsPenaltySubproblemOpt P xk gk αk πk dk v
     (IsPenaltySubproblemFeasible P xk dk vk wk ∧ ∀ d' v' w',
       IsPenaltySubproblemFeasible P xk d' v' w' →
         penaltyQuadModel P xk gk αk πk dk vk wk ≤ penaltyQuadModel P xk gk αk πk d' v' w') := by rfl
-@[simp, grind =] theorem isPenaltySubproblemOpt_iff :
+@[grind =] theorem isPenaltySubproblemOpt_iff :
     IsPenaltySubproblemOpt P xk gk αk πk dk vk wk ↔ IsPenaltySubproblemFeasible P xk dk vk wk ∧
       ∀ d' v' w', IsPenaltySubproblemFeasible P xk d' v' w' →
         penaltyQuadModel P xk gk αk πk dk vk wk ≤ penaltyQuadModel P xk gk αk πk d' v' w' := by rfl
@@ -166,7 +165,8 @@ theorem IsPenaltySubproblemOpt.nonsmoothOpt_and_slacks
   have hge : ∀ j ∈ (Finset.univ : Finset (Fin m)),
       |linConstraintResidual P xk dk j| ≤ vk j + wk j := fun j _ ↦
     (abs_le_add_and_eq_max_of_sub_eq (hopt.1.1 j) (hopt.1.2.2 j).1 (hopt.1.2.2 j).2).1
-  have hsum_eq : ∑ j : Fin m, (vk j + wk j) = Matrix.vecL1Norm (linConstraintResidual P xk dk) :=
+  have hsum_eq :
+      ∑ j : Fin m, (vk j + wk j) = PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk dk) :=
     le_antisymm hle_sum (Finset.sum_le_sum hge)
   have hslack : ∀ j, vk j = max (linConstraintResidual P xk dk j) 0 ∧
       wk j = max (-linConstraintResidual P xk dk j) 0 ∧ vk j * wk j = 0 := fun j ↦
@@ -174,8 +174,9 @@ theorem IsPenaltySubproblemOpt.nonsmoothOpt_and_slacks
       (((Finset.sum_eq_sum_iff_of_le hge).1 hsum_eq.symm j (Finset.mem_univ j)).symm)
   refine ⟨⟨hopt.1.2.1, fun d hd ↦ ?_⟩, fun j ↦ (hslack j).1, fun j ↦ (hslack j).2.1,
     fun j ↦ (hslack j).2.2⟩
-  simpa only [penaltyQuadModel_apply, nonsmoothPenaltyModel_apply, hsum_eq, (max_zero_decomp _).2.1,
-    Matrix.vecL1Norm_def] using hopt.2 d _ _ (isPenaltySubproblemFeasible_canonicalSlack P hd)
+  simpa only [penaltyQuadModel_apply, nonsmoothPenaltyModel_apply, hsum_eq,
+    (max_zero_decomp _).2.1, PaperLib.Matrix.vecL1Norm_def] using
+      hopt.2 d _ _ (isPenaltySubproblemFeasible_canonicalSlack P hd)
 theorem IsPenaltySubproblemOpt.isNonsmoothPenaltySubproblemOpt
     (hopt : IsPenaltySubproblemOpt P xk gk αk πk dk vk wk) (hπ : 0 < πk) :
     IsNonsmoothPenaltySubproblemOpt P xk gk αk πk dk := (hopt.nonsmoothOpt_and_slacks hπ).1
@@ -185,10 +186,10 @@ theorem isPenaltySubproblemOpt_of_isNonsmoothPenaltySubproblemOpt
       (fun j ↦ max (-linConstraintResidual P xk dk j) 0) := by
   refine ⟨isPenaltySubproblemFeasible_canonicalSlack P hopt.1, fun d v w hfeas ↦ ?_⟩
   have h1 := hopt.2 d hfeas.2.1; simp only [nonsmoothPenaltyModel_apply] at h1
-  have h2 : Matrix.vecL1Norm (linConstraintResidual P xk d) ≤ ∑ j : Fin m, (v j + w j) :=
+  have h2 : PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk d) ≤ ∑ j : Fin m, (v j + w j) :=
     Finset.sum_le_sum fun j _ ↦
       (abs_le_add_and_eq_max_of_sub_eq (hfeas.1 j) (hfeas.2.2 j).1 (hfeas.2.2 j).2).1
-  simp only [penaltyQuadModel_apply, (max_zero_decomp _).2.1, ← Matrix.vecL1Norm_def]
+  simp only [penaltyQuadModel_apply, (max_zero_decomp _).2.1, ← PaperLib.Matrix.vecL1Norm_def]
   nlinarith [mul_le_mul_of_nonneg_left h2 hπ]
 theorem eq_of_isNonsmoothPenaltySubproblemOpt (hα : 0 < αk) (hπ : 0 ≤ πk)
     (hd₁ : IsNonsmoothPenaltySubproblemOpt P xk gk αk πk d₁)
@@ -202,10 +203,10 @@ theorem eq_of_isNonsmoothPenaltySubproblemOpt (hα : 0 < αk) (hπ : 0 ≤ πk)
     simp only [bundleQuadModel_apply, dm, inner_add_right, inner_smul_right, ← smul_add, norm_smul,
       Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2), mul_pow, norm_add_sq_real,
       norm_sub_sq_real]; ring
-  have hl1 : Matrix.vecL1Norm (linConstraintResidual P xk dm) ≤
-      (1 / 2 : ℝ) * Matrix.vecL1Norm (linConstraintResidual P xk d₁) +
-        (1 / 2 : ℝ) * Matrix.vecL1Norm (linConstraintResidual P xk d₂) := by
-    simp only [Matrix.vecL1Norm_def, Finset.mul_sum, ← Finset.sum_add_distrib]
+  have hl1 : PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk dm) ≤
+      (1 / 2 : ℝ) * PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk d₁) +
+        (1 / 2 : ℝ) * PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk d₂) := by
+    simp only [PaperLib.Matrix.vecL1Norm_def, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun j _ ↦ ?_
     rw [show linConstraintResidual P xk dm j = (1 / 2 : ℝ) * linConstraintResidual P xk d₁ j +
         (1 / 2 : ℝ) * linConstraintResidual P xk d₂ j by
@@ -235,8 +236,14 @@ theorem existsUnique_isPenaltySubproblemOpt (P : BoxEqProblem n m)
           fun d ↦ |linConstraintResidual P xk d j| + ∑ k ∈ s, |linConstraintResidual P xk d k| from
         funext fun _ ↦ Finset.sum_insert hj]
       exact ((continuous_const.add (continuous_const.inner continuous_id)).abs).add ih
-  have hcont : Continuous (nonsmoothPenaltyModel P xk gk αk πk) :=
-    ((continuous_const.add (continuous_const.inner continuous_id)).add
+  have hcont : Continuous (nonsmoothPenaltyModel P xk gk αk πk) := by
+    have heq : nonsmoothPenaltyModel P xk gk αk πk = fun d ↦
+        (P.r xk + ⟪gk, d⟫_ℝ + (1 / 2 : ℝ) * αk * ‖d‖ ^ 2) +
+          πk * ∑ j : Fin m, |linConstraintResidual P xk d j| := by
+      ext d
+      simp [nonsmoothPenaltyModel_apply, bundleQuadModel_apply, PaperLib.Matrix.vecL1Norm_def]
+    rw [heq]
+    exact ((continuous_const.add (continuous_const.inner continuous_id)).add
       (continuous_const.mul (continuous_norm.pow 2))).add (continuous_const.mul (hsum_cont _))
   obtain ⟨dk, hdkB, hmin⟩ :=
     (EuclideanSpace.isCompact_box (fun i ↦ -xk i) (fun i ↦ P.xUpper i - xk i)).exists_isMinOn
@@ -277,7 +284,7 @@ theorem isPenaltySubproblemKKT_def :
         (∀ j, πk - lam j - p j = 0) ∧ (∀ j, πk + lam j - q j = 0) ∧
         (∀ j, p j * vk j = 0 ∧ q j * wk j = 0) ∧
         (∀ j, 0 ≤ vk j ∧ 0 ≤ wk j ∧ 0 ≤ p j ∧ 0 ≤ q j)) := by rfl
-@[simp, grind =] theorem isPenaltySubproblemKKT_iff :
+@[grind =] theorem isPenaltySubproblemKKT_iff :
     IsPenaltySubproblemKKT P xk gk dk vk wk αk πk lam zetaL zetaU p q ↔
       gk + αk • dk + (∑ j : Fin m, lam j • ∇ (fun z ↦ P.c z j) xk) - zetaL + zetaU = 0 ∧
         (∀ j, lam j * (P.c xk j + ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ - vk j + wk j) = 0) ∧
@@ -526,6 +533,7 @@ theorem isPenaltySubproblemOpt_iff_exists_kkt (hα : 0 ≤ αk) :
 theorem isClarkeKKTAt_of_penaltySubproblemKKT_zero (hgk : gk ∈ clarkeGradSubdiff P.r xk)
     (hc : P.c xk = 0) (hkkt : IsPenaltySubproblemKKT P xk gk 0 vk wk αk πk lam zetaL zetaU p q) :
     P.IsClarkeKKTAt xk lam zetaL zetaU := by
+  rw [BoxEqProblem.isClarkeKKTAt_iff]
   refine ⟨⟨gk, hgk, by simpa using hkkt.1⟩,
     fun i ↦ by simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using hkkt.2.2.2.1 i,
     fun i ↦ by simpa using hkkt.2.2.2.2.1 i, fun j ↦ congr_fun hc j,
@@ -537,7 +545,8 @@ theorem isClarkeKKTPoint_of_penaltySubproblemOpt_zero (hgk : gk ∈ clarkeGradSu
     P.IsClarkeKKTPoint xk := by
   obtain ⟨lam, zetaL, zetaU, _, _, hkkt⟩ :=
     exists_isPenaltySubproblemKKT_of_isPenaltySubproblemOpt hopt
-  exact ⟨lam, zetaL, zetaU, isClarkeKKTAt_of_penaltySubproblemKKT_zero hgk hc hkkt⟩
+  exact (P.isClarkeKKTPoint_iff xk).2
+    ⟨lam, zetaL, zetaU, isClarkeKKTAt_of_penaltySubproblemKKT_zero hgk hc hkkt⟩
 end KKTProps
 end PenaltyKKT
 
@@ -639,7 +648,7 @@ theorem violatedSet_nonempty_and_norm_lam_eq_of_inconsistent
     (penaltyViolatedSet P xk dk).Nonempty ∧ ‖lam‖ = πk := by
   have hne : (penaltyViolatedSet P xk dk).Nonempty := by
     by_contra hemp; rw [Finset.not_nonempty_iff_eq_empty] at hemp
-    refine hinc ⟨dk, fun j ↦ ?_, hkkt.feasible.2.1⟩
+    refine hinc ⟨dk, (isBundleSubproblemFeasible_iff P xk dk).2 ⟨fun j ↦ ?_, hkkt.feasible.2.1⟩⟩
     by_contra hj; exact Finset.notMem_empty j (hemp ▸ mem_penaltyViolatedSet_iff.2 hj)
   obtain ⟨j₀, hj₀⟩ := hne; refine ⟨⟨j₀, hj₀⟩, le_antisymm (hkkt.norm_lam_le hπ.le) ?_⟩
   have hne₀ : linConstraintResidual P xk dk j₀ ≠ 0 := mem_penaltyViolatedSet_iff.1 hj₀
@@ -672,13 +681,14 @@ variable (P : BoxEqProblem n m) (xk gk : EuclideanSpace ℝ (Fin n)) (αk πk : 
   (dk : EuclideanSpace ℝ (Fin n))
 /-- Predicted change $\delta_k^{\pi_k}$ of the nonsmooth penalty model from `0` to `dk`. -/
 noncomputable def penaltyPredChange : ℝ := -⟪gk, dk⟫_ℝ - (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 +
-  πk * Matrix.vecL1Norm (P.c xk) - πk * Matrix.vecL1Norm (linConstraintResidual P xk dk)
+  πk * PaperLib.Matrix.vecL1Norm (P.c xk) -
+    πk * PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk dk)
 theorem penaltyPredChange_def : penaltyPredChange P xk gk αk πk dk = -⟪gk, dk⟫_ℝ -
-    (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 + πk * Matrix.vecL1Norm (P.c xk) -
-      πk * Matrix.vecL1Norm (linConstraintResidual P xk dk) := by rfl
+    (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 + πk * PaperLib.Matrix.vecL1Norm (P.c xk) -
+      πk * PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk dk) := by rfl
 @[simp, grind =] theorem penaltyPredChange_apply : penaltyPredChange P xk gk αk πk dk =
-    -⟪gk, dk⟫_ℝ - (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 + πk * Matrix.vecL1Norm (P.c xk) -
-      πk * Matrix.vecL1Norm (linConstraintResidual P xk dk) := by rfl
+    -⟪gk, dk⟫_ℝ - (1 / 2 : ℝ) * αk * ‖dk‖ ^ 2 + πk * PaperLib.Matrix.vecL1Norm (P.c xk) -
+      πk * PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk dk) := by rfl
 theorem nonsmoothPenaltyModel_zero_sub :
     nonsmoothPenaltyModel P xk gk αk πk 0 - nonsmoothPenaltyModel P xk gk αk πk dk =
       penaltyPredChange P xk gk αk πk dk := by
@@ -690,11 +700,12 @@ theorem penaltyPredChange_nonneg {P : BoxEqProblem n m} {xk gk dk : EuclideanSpa
     (hopt : IsPenaltySubproblemOpt P xk gk αk πk dk vk wk) :
     0 ≤ penaltyPredChange P xk gk αk πk dk := by
   have h0 := hopt.2 0 _ _ (isPenaltySubproblemFeasible_zero P hxk)
-  have hle : Matrix.vecL1Norm (linConstraintResidual P xk dk) ≤ ∑ j : Fin m, (vk j + wk j) :=
+  have hle :
+      PaperLib.Matrix.vecL1Norm (linConstraintResidual P xk dk) ≤ ∑ j : Fin m, (vk j + wk j) :=
     Finset.sum_le_sum fun j _ ↦
       (abs_le_add_and_eq_max_of_sub_eq (hopt.1.1 j) (hopt.1.2.2 j).1 (hopt.1.2.2 j).2).1
   simp only [penaltyQuadModel_apply, bundleQuadModel_zero, (max_zero_decomp _).2.1,
-    ← Matrix.vecL1Norm_def] at h0
+    ← PaperLib.Matrix.vecL1Norm_def] at h0
   rw [penaltyPredChange_apply]; rw [bundleQuadModel_apply] at h0
   nlinarith [mul_le_mul_of_nonneg_left hle hπ]
 end MultiplierCharacterization
@@ -706,33 +717,39 @@ section LineSearchDef
 variable (P : BoxEqProblem n m) (xk dk : EuclideanSpace ℝ (Fin n)) (lam : Fin m → ℝ)
 /-- Constraint line-search acceptance condition in consistency restoration along step `dk`. -/
 def IsPenaltyLineSearchStep (πk αk βk ηβ : ℝ) : Prop :=
-  Matrix.vecL1Norm (P.c xk) + (βk / πk) * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) ≥
-    Matrix.vecL1Norm (P.c (xk + βk • dk)) - (ηβ / πk) * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2
+  PaperLib.Matrix.vecL1Norm (P.c xk) +
+      (βk / πk) * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) ≥
+    PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+      (ηβ / πk) * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2
 theorem isPenaltyLineSearchStep_def (πk αk βk ηβ : ℝ) :
     IsPenaltyLineSearchStep P xk dk lam πk αk βk ηβ =
-      (Matrix.vecL1Norm (P.c xk) +
+      (PaperLib.Matrix.vecL1Norm (P.c xk) +
           (βk / πk) * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) ≥
-        Matrix.vecL1Norm (P.c (xk + βk • dk)) - (ηβ / πk) * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) := by
+        PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+          (ηβ / πk) * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) := by
   rfl
 @[grind =] theorem isPenaltyLineSearchStep_iff (πk αk βk ηβ : ℝ) :
     IsPenaltyLineSearchStep P xk dk lam πk αk βk ηβ ↔
-      Matrix.vecL1Norm (P.c xk) +
+      PaperLib.Matrix.vecL1Norm (P.c xk) +
           (βk / πk) * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) ≥
-        Matrix.vecL1Norm (P.c (xk + βk • dk)) - (ηβ / πk) * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2 := by
+        PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+          (ηβ / πk) * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2 := by
   rfl
 @[simp] theorem isPenaltyLineSearchStep_iff_mul_of_pos {πk : ℝ} (hπ : 0 < πk) (αk βk ηβ : ℝ) :
     IsPenaltyLineSearchStep P xk dk lam πk αk βk ηβ ↔
-      πk * Matrix.vecL1Norm (P.c xk) + βk * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) ≥
-        πk * Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2 := by
+      πk * PaperLib.Matrix.vecL1Norm (P.c xk) +
+          βk * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) ≥
+        πk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+          ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2 := by
   rw [isPenaltyLineSearchStep_iff, ge_iff_le, ge_iff_le, ← mul_le_mul_iff_of_pos_left hπ]
   have hne : πk ≠ 0 := hπ.ne'
-  rw [show πk * (Matrix.vecL1Norm (P.c (xk + βk • dk)) -
+  rw [show πk * (PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) -
           (ηβ / πk) * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2) =
-      πk * Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2 by
+      πk * PaperLib.Matrix.vecL1Norm (P.c (xk + βk • dk)) - ηβ * (1 / 2 : ℝ) * αk * βk * ‖dk‖ ^ 2 by
       field_simp [hne],
-    show πk * (Matrix.vecL1Norm (P.c xk) +
+    show πk * (PaperLib.Matrix.vecL1Norm (P.c xk) +
         (βk / πk) * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ)) =
-      πk * Matrix.vecL1Norm (P.c xk) +
+      πk * PaperLib.Matrix.vecL1Norm (P.c xk) +
         βk * (∑ j : Fin m, lam j * ⟪∇ (fun z ↦ P.c z j) xk, dk⟫_ℝ) by
       field_simp [hne]]
 end LineSearchDef
@@ -860,10 +877,10 @@ def UsesStrictInconsistencyTrigger (P : BoxEqProblem n m)
     (tr : CombinedBundleTrajectory n m) : Prop :=
   ∀ k : ℕ, tr.inRestoration k = true ↔ ¬ ∃ d, IsBundleSubproblemFeasible P (tr.x k) d
 theorem usesStrictInconsistencyTrigger_def (P : BoxEqProblem n m)
-    (tr : CombinedBundleTrajectory n m) : UsesStrictInconsistencyTrigger P tr =
-      (∀ k : ℕ, tr.inRestoration k = true ↔ ¬ ∃ d, IsBundleSubproblemFeasible P (tr.x k) d) := by
-  rfl
-@[simp, grind =] theorem usesStrictInconsistencyTrigger_iff (P : BoxEqProblem n m)
+    (tr : CombinedBundleTrajectory n m) :
+    UsesStrictInconsistencyTrigger P tr = (∀ k : ℕ,
+      tr.inRestoration k = true ↔ ¬ ∃ d, IsBundleSubproblemFeasible P (tr.x k) d) := by rfl
+@[grind =] theorem usesStrictInconsistencyTrigger_iff (P : BoxEqProblem n m)
     (tr : CombinedBundleTrajectory n m) : UsesStrictInconsistencyTrigger P tr ↔
       ∀ k : ℕ, tr.inRestoration k = true ↔ ¬ ∃ d, IsBundleSubproblemFeasible P (tr.x k) d := by rfl
 section RunProperties
@@ -888,6 +905,7 @@ theorem IsCombinedBundleRun.x_mem_zeroBox (hrun : IsCombinedBundleRun P cfg tr) 
       · obtain ⟨hkkt, _, _, hls, hser_pos, hser_neg⟩ := hnorm hmode; cases hser : tr.isSerious k
         · exact (hser_neg hser).2.1 ▸ ih
         · obtain ⟨hrho, _, hx_eq, _⟩ := hser_pos hser; obtain ⟨_, hβ_eq, _, _⟩ := hls hrho
+          rw [isBundleSubproblemKKT_iff] at hkkt
           exact hx_eq ▸ serious_step_mem_zeroBox ih
             (fun i ↦ ⟨by linarith [(hkkt.2.2.2.2.1 i).2.2.1], (hkkt.2.2.2.2.1 i).2.2.2⟩) hβ_eq
       · obtain ⟨hkkt, _, _, hls, hser_pos, hser_neg⟩ := hrest hmode; cases hser : tr.isSerious k

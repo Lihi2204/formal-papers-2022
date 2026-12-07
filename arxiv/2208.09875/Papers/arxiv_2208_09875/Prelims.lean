@@ -10,7 +10,7 @@ public import PaperLib.NumericalAnalysis.ModelReduction.Deim
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Farazmand, Arvind K. Saibaba,
    "Tensor-based flow reconstruction from optimally located sensor measurements",
-   arXiv:2208.09875 (v1), https://arxiv.org/abs/2208.09875, DOI:
+   arXiv:2208.09875 (v2), https://arxiv.org/abs/2208.09875, DOI:
    https://doi.org/10.1017/jfm.2023.269. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ public import PaperLib.NumericalAnalysis.ModelReduction.Deim
 Foundational tensor operations (`modeProd_modeProd_same_eq`, `modeProd_modeProd_comm_eq`),
 weighted-to-Euclidean norm bridges (`qNorm_one_eq_norm_toLp`, `spectralNorm_eq_l2OpNorm`),
 Kronecker spectral norm multiplicativity, and spatial-mode HOSVD tail bounds for
-`arXiv:2208.09875v1` (Section 2.1, Section 2.3, and Appendix A).
+`arXiv:2208.09875v2` (Section 2.1, Section 2.3, and Appendix A).
 -/
 
 public section

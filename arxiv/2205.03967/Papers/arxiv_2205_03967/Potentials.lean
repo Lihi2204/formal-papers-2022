@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Flint, Nick Golding, Peter Vesk, Yan
    Wang, Aihua Xia, "The saturated pairwise interaction Gibbs point process as a joint species
-   distribution model", arXiv:2205.03967 (v1), https://arxiv.org/abs/2205.03967, DOI:
+   distribution model", arXiv:2205.03967 (v2), https://arxiv.org/abs/2205.03967, DOI:
    https://doi.org/10.1111/rssc.12596. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,13 +16,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.ENat.Basic
 
 /-!
-# Potential Functions and Saturated Pairwise Interaction Sums (`arXiv:2205.03967v1`, §2.1–§2.3)
+# Potential Functions and Saturated Pairwise Interaction Sums (`arXiv:2205.03967v2`, §2.1–§2.3)
 
 Formalizes the state space, configuration sub-filtering, short- and medium-range potential function
 axioms, the five canonical potential families of Table 1 (`tab:potentials`), and the unmarked and
 marked saturated interaction functionals (`eq:unMarkedU`, `eq:markedU`, `eq:unMarkedV`,
 `eq:markedV`) with saturation parameter $N \in \mathbb{N} \cup \{\infty\}$ (`ℕ∞`) of Flint,
-Golding, Vesk, Wang, and Xia (`arXiv:2205.03967v1`).
+Golding, Vesk, Wang, and Xia (`arXiv:2205.03967v2`).
 
 ## Main declarations
 

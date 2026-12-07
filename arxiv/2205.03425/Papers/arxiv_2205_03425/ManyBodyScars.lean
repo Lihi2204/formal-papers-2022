@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhao Zhang, Giuseppe Mussardo, "Hidden
-   Bethe states in a partially integrable model", arXiv:2205.03425 (v1),
-   https://arxiv.org/abs/2205.03425v1, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
+   Bethe states in a partially integrable model", arXiv:2205.03425 (v3),
+   https://arxiv.org/abs/2205.03425v3, DOI: https://doi.org/10.1103/PhysRevB.106.134420. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Many-Body Scar Bethe Ansatz, Isotropic Limit, and Thermodynamic Gap
 
 Formalization of Section III.C (`\label{sec:mb}`, lines 292–375) and Appendix B
-(`\label{sec:norm}`, lines 600–615) of Zhang and Mussardo (`arXiv:2205.03425v1`) under standard
+(`\label{sec:norm}`, lines 600–615) of Zhang and Mussardo (`arXiv:2205.03425v3`) under standard
 Lean axioms: the general-$n$ Bethe Ansatz eigenstate theorem, cyclic product and logarithmic
 Bethe Ansatz equations, total-momentum quantization, the isotropic ($\Delta = 0$)
 $\binom{L}{n}$-dimensional eigenbasis spanning `scarSubspace colors` with Appendix B

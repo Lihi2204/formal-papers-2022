@@ -24,13 +24,13 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Exact Walsh Kernel Coefficients, Bounds, and Absolute Summability
 
 Exact closed-form evaluation of $\rho(k, l)$ (`rho1D_eq`), compiling counterexamples
-to the printed coefficients in `\label{le:rho}` and line 484 of `arXiv:2212.05747v1`, sharp
-uniform bounds `abs_rho1D_le` and `abs_rhoMulti_le`, and absolute summability
+to the printed coefficients in Lemma 10 (`main.tex:352–363`) and line 484 of `arXiv:2212.05747v1`,
+sharp uniform bounds `abs_rho1D_le` and `abs_rhoMulti_le`, and absolute summability
 `summable_abs_rho1D` and `summable_abs_rhoMulti`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».rho1D_eq`: exact closed-form evaluation of $\rho(k, l)$ for
+- `Papers.arxiv_2212_05747.rho1D_eq`: exact closed-form evaluation of $\rho(k, l)$ for
   $k, l \ge 1$.
 - `paperPrintedRho1D`, `rho1D_1_1_ne_paperPrinted`, `rho1D_3_3_ne_paperPrinted`,
   `rho1D_5_3_ne_paperPrinted`, `rho1D_7_1_ne_paperPrinted`, `rho1D_1_7_ne_paperPrinted`,
@@ -41,21 +41,21 @@ uniform bounds `abs_rho1D_le` and `abs_rhoMulti_le`, and absolute summability
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.05747v1`, Section 3, `\label{le:rho}`
+- `main.tex` (`arXiv:2212.05747v1`, Section 3, Lemma 10 at lines 352--363,
   and line 484): `rho1D_eq`, `abs_rho1D_le`, `abs_rhoMulti_le`, `summable_abs_rho1D`,
   `summable_abs_rhoMulti`.
 
 ## Formalization notes
 
 In `main.tex` (`arXiv:2212.05747v1`), the printed formula for
-$\rho(k, l)$ in Lemma 10 (`le:rho`) differs from $6 \gamma_2(k, l)$ by constant factors of $1/2$,
-$2$, and $6$, and the bound $|\rho(\mathbf{k}, \mathbf{l})| \le
+$\rho(k, l)$ in Lemma 10 (`main.tex:352–363`) differs from $6 \gamma_2(k, l)$ by constant factors of
+$1/2$, $2$, and $6$, and the bound $|\rho(\mathbf{k}, \mathbf{l})| \le
 2^{-(\mu(\mathbf{k}) +
 \mu(\mathbf{l}))}$ at line 484 omits a factor of $2^d$; see `README.md#formalization-notes`
-and the counterexamples proved above under standard Lean axioms.
+and the counterexamples proved below under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open MeasureTheory Set
@@ -540,6 +540,7 @@ theorem rhoMulti_zero_left {d : ℕ} (l : Fin d → ℕ) :
     have hex : ∃ j : Fin d, l j ≠ 0 := by
       by_contra hall; push Not at hall; exact hl (funext hall)
     obtain ⟨j, hj⟩ := hex
+    rw [rhoMulti_def]
     refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
     simp [rho1D_of_zero_left (Nat.one_le_iff_ne_zero.mpr hj)]
 

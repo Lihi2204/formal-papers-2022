@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 
 Discrete consistency equation, seven-term truncation residual decomposition, and uniform $O(\tau^2)$
 consistency and Taylor starting-step bounds under locally Lipschitz $\psi_2''$ for Rogava,
-Tsiklauri, and Vashakidze (`arXiv:2201.12345v1`,
+Tsiklauri, and Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`).
 The companion module `Papers.arxiv_2201_12345.TruncationCounterexample` proves that both the
 $O(\tau^2)$ residual bound and the $O(\tau^2)$ convergence estimate fail on
@@ -57,13 +57,13 @@ $\ell^2(\mathbb{N}, \mathbb{R})$ under mere $\psi_2 \in C^2([0, \infty))$.
 
 ## Formalization Notes
 
-* **Erratum 4 (`theorem6.1`, `eq_R`, `Th`):** Section 1 assumes only
+* **Note 4 (`theorem6.1`, `eq_R`, `Th`):** Section 1 assumes only
   $\psi_1, \psi_2, \psi_3 \in C^2([0, \infty))$, whereas `exists_norm_truncationResidual_le`
   establishes `eq_R` once $\psi_2''$ is locally Lipschitz on $[0, \infty)$ (in particular when
   $\psi_2 \in C^3([0, \infty))$); the companion module
   `Papers.arxiv_2201_12345.TruncationCounterexample` proves under standard Lean axioms that
   neither `eq_R` nor `Th` holds without this additional regularity.
-* **Erratum 5 (`rtau_B1` line 812 & `r_{5,\tau}` line 820):** Equation `rtau_B1` writes
+* **Note 5 (`rtau_B1` line 812 & `r_{5,\tau}` line 820):** Equation `rtau_B1` writes
   $\sum_{j=0}^5 r_{j,\tau}(t_k)$, omitting the damping remainder $r_{6,\tau}(t_k)$ explicitly
   defined on line 816, and the displayed formula for $r_{5,\tau}(t_k)$ on line 820 omits the
   factor $\frac{1}{2}$ before $\Delta^2 u(t_{k-1})$ arising from

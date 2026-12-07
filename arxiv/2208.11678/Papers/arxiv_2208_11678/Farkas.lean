@@ -14,7 +14,7 @@ public import Papers.arxiv_2208_11678.OptimalVector
 # Farkas' Lemma and Unique Metric Projection onto a Finitely Generated Cone
 
 Formalization of the proof of Farkas' lemma and the unique closest-point remark in Wouter Kager,
-*A Short Simple Proof of Closedness of Convex Cones and Farkas' Lemma* (`arXiv:2208.11678v1`).
+*A Short Simple Proof of Closedness of Convex Cones and Farkas' Lemma* (`arXiv:2208.11678v2`).
 
 Given a real `m × n` matrix `A` with columns `colVec A 0, ..., colVec A (n - 1)`, the finitely
 generated convex cone `matrixCone A = {A x | x ∈ nonnegOrthant n}`, and a target vector

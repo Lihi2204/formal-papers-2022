@@ -1,5 +1,7 @@
 # A Tensor-Cube Version of the Saxl Conjecture (`arXiv:2206.13769`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"A Tensor-Cube Version of the Saxl Conjecture"* by Nate Harman and
 Christopher Ryba (`arXiv:2206.13769v2`, 2022; later published in *Algebraic Combinatorics*, 2023,
 DOI `10.5802/alco.267`).

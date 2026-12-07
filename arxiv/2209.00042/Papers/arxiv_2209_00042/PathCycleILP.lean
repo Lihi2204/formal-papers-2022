@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, and Alexandru I. Tomescu, "Minimum Flow
-Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v1),
+Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v4),
 https://arxiv.org/abs/2209.00042. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Papers.arxiv_2209_00042.WalkDecomposition
 
 Formalization of the integer linear programming formulations for `k`-FDPC from Section 3.1,
 Appendix A, and the exact-`k` remark of `main.tex`
-(`arXiv:2209.00042v1`, lines 294–348 and 804–824), building on `SequentialPath` and
+(`arXiv:2209.00042v4`, lines 294–348 and 804–824), building on `SequentialPath` and
 `PathCycleElement`:
 
 1. **Repaired path–cycle ILP (`SatisfiesRepairedModPC`)**: exact equivalence
@@ -33,7 +33,7 @@ Appendix A, and the exact-`k` remark of `main.tex`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): lines 294–348 and Appendix A lines 804–824.
+- `main.tex` (`arXiv:2209.00042v4`): lines 294–348 and Appendix A lines 804–824.
 -/
 
 public section

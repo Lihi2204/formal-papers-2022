@@ -1,5 +1,7 @@
 # A New Fractional Model in Caputo Sense for Studying the Dynamics of COVID-19 Spread in France (`arXiv:2208.07717v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical models, positivity and boundedness theorems, next-generation basic reproduction number $R_0$, local and global stability analysis of the disease-free equilibrium $D_0$, normalized forward sensitivity indices, and French COVID-19 case-study parameters from `arXiv:2208.07717v1`.
 
 ## Source & Attribution

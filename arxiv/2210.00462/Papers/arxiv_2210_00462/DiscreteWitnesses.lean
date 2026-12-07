@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukang Sun, Peter Richtárik, "Improved
-   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v1),
+   Stein Variational Gradient Descent with Importance Weights", arXiv:2210.00462 (v3),
    https://arxiv.org/abs/2210.00462. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,11 +12,11 @@ module
 
 public import PaperLib.NumericalAnalysis.Approximation.Kernel
 public import PaperLib.NumericalAnalysis.ScatteredData.PowerFunctionBound
-public import Papers.arxiv_2210_00462.Defs
 public import Papers.arxiv_2210_00462.GaussianRBF1D
 public import Papers.arxiv_2210_00462.GaussianWitnesses
 
 import Papers.arxiv_2210_00462.AsymptoticBetaPos
+import Papers.arxiv_2210_00462.Defs
 import Papers.arxiv_2210_00462.DescentLemma
 import Papers.arxiv_2210_00462.RKHSBounds
 import Papers.arxiv_2210_00462.TruncatedSteinIBP
@@ -25,26 +25,24 @@ import Papers.arxiv_2210_00462.TruncatedSteinIBP
 # Discrete-Time Non-Vacuity Witnesses for Proposition 1 and Repaired Proposition 2
 
 Joint non-vacuity witnesses on explicit 1D Gaussian densities (`gaussian1D 1 1`, `stdGaussian1D`)
-and the Gaussian RBF RKHS (`RadialBasis.gaussianKernel (1 / 2)`) for Proposition 1
-(`\label{thm:main1}`) and repaired Proposition 2 (`\label{thm:main}`) of *Improved Stein Variational
-Gradient Descent with Importance Weights* (`arXiv:2210.00462v1`, Lukang Sun and Peter Richtárik),
-proved under standard Lean axioms.
+and the Gaussian RBF RKHS (`RadialBasis.gaussianKernel (1 / 2)`) for Proposition 1 and repaired
+Proposition 2 of *Improved Stein Variational Gradient Descent with Importance Weights*
+(`arXiv:2210.00462v3`, Lukang Sun and Peter Richtárik), proved under standard Lean axioms.
 
 ## Main declarations
 
 * `betaSVGDPop_neg_witness`: joint non-vacuity witness for `betaSVGDPop_descent_lemma`
-  (Proposition 1, `\label{thm:main1}`) at $\beta = -1/2$, $\rho = \mathcal{N}(1, 1)$,
-  $\pi = \mathcal{N}(0, 1)$, verifying all standing assumptions and step-size bounds jointly.
+  (Proposition 1) at $\beta = -1/2$, $\rho = \mathcal{N}(1, 1)$, $\pi = \mathcal{N}(0, 1)$,
+  verifying all standing assumptions and step-size bounds jointly.
 * `betaSVGDPop_pos_witness`: joint non-vacuity witness for
-  `betaSVGDPop_asymptotic_beta_pos_repaired` (repaired Proposition 2, `\label{thm:main}`) at
-  $\beta = 1$, $\rho = \mathcal{N}(1, 1)$, $\pi = \mathcal{N}(0, 1)$.
+  `betaSVGDPop_asymptotic_beta_pos_repaired` (repaired Proposition 2) at $\beta = 1$,
+  $\rho = \mathcal{N}(1, 1)$, $\pi = \mathcal{N}(0, 1)$.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex:424-440` (`\label{thm:main1}`, `\label{eq:descentlemma}`): Proposition 1
-  non-vacuity witness.
-* `iclr2023_conference.tex:854-941` (`\label{thm:main}`, `\label{eq:main}`): repaired Proposition 2
-  non-vacuity witness.
+* `iclr2023_conference.tex:424-440` (Proposition 1, Eq. (25)): Proposition 1 non-vacuity witness.
+* `iclr2023_conference.tex:854-941` (Proposition 2, Eq. (53)): repaired Proposition 2 non-vacuity
+  witness.
 -/
 
 public section

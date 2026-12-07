@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Rogerson, Frank Pollmann, Ananda Roy,
-   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v1),
+   "Entanglement entropy and negativity in the Ising model with defects", arXiv:2204.03601 (v3),
    https://arxiv.org/abs/2204.03601, DOI: https://doi.org/10.1007/JHEP06(2022)165. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -45,7 +45,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 This module formalizes bipartite pure-state entanglement symmetries, unitary invariances of
 spin-chain bipartitions, and conformal scaling laws for entanglement entropy and logarithmic
 negativity in the critical transverse-field Ising chain with energy and duality defects
-(`arXiv:2204.03601v1`).
+(`arXiv:2204.03601v3`).
 
 ## Main declarations
 
@@ -78,7 +78,7 @@ negativity in the critical transverse-field Ising chain with energy and duality 
 
 ## Source correspondence
 
-Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`):
+Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v3`):
 - Sections 1, 2, 3, and 4: pure-state entanglement symmetry, Rényi-1/2 reduction, and unitary
   symmetries of bipartite states (both general/pure eigenstates and Gibbs states) across bond $j$.
 - Sections 3.1, 3.2, and 4.1: conformal scaling formulas for block, symmetric-defect, and

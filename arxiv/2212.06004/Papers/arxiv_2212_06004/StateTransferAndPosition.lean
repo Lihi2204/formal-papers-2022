@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabet Edvardsson, J Lukas K König,
-   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v1),
+   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v2),
    https://arxiv.org/abs/2212.06004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2212_06004.Defs
 
 /-!
-# State Transfer Between Hilbert Spaces and Position Vectors (`arXiv:2212.06004v1`)
+# State Transfer Between Hilbert Spaces and Position Vectors (`arXiv:2212.06004v2`)
 
 Formalization of Sections 3.3 and 3.4 of
-*Biorthogonal Renormalization* (`arXiv:2212.06004v1`, `main-IOP.tex`):
+*Biorthogonal Renormalization* (`arXiv:2212.06004v2`, `main-IOP.tex`):
 
 * Inter-space transfer equivalence `transferEquiv`, dual eigenvector
   pullback `adjoint_symm_transferEquiv_left`, metric pullback

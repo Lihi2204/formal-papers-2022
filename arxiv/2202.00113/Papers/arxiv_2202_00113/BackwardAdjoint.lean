@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrew Corbett, Dmitry Kangin, "Imbedding
-   Deep Neural Networks", arXiv:2202.00113 (v1), https://arxiv.org/abs/2202.00113. Original
+   Deep Neural Networks", arXiv:2202.00113 (v2), https://arxiv.org/abs/2202.00113. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.ODE.Gronwall.Interior
 This module formalizes the classical backward adjoint trajectory, its integral representation,
 Grönwall uniqueness, constructive existence via nonautonomous flows, invariant imbedding flow
 invariance of the Lagrange multiplier, and the main backward invariant imbedding PDE for
-`arXiv:2202.00113v1` (*Imbedding Deep Neural Networks*, Andrew Corbett and Dmitry Kangin) under
+`arXiv:2202.00113v2` (*Imbedding Deep Neural Networks*, Andrew Corbett and Dmitry Kangin) under
 standard Lean axioms.
 
 ## Main declarations
@@ -79,7 +79,7 @@ Corresponds to `inimnet-camera-ready.tex`:
 ## Formalization Notes
 
 - Appendix E.5 (– of
-  `arXiv:2202.00113v1`) omits `= 0` in the differentiated optimality expression and infers
+  `arXiv:2202.00113v2`) omits `= 0` in the differentiated optimality expression and infers
   `\nabla_p \lambda(t; p, x) + \nabla_x \lambda(t; p, x) \cdot \Phi(p, x) = 0` from the
   assumption that `[\nabla_\theta f](t, z, \theta) \not\equiv 0`. When `M < N` (or whenever
   `\mathrm{rank}([\nabla_\theta f]) < N`), the transpose

@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jemal Rogava, Mikheil Tsiklauri, Zurab
    Vashakidze, "On stability and convergence of a three-layer semi-discrete scheme for an
-   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v1),
+   abstract analogue of the Ball integro-differential equation", arXiv:2201.12345 (v3),
    https://arxiv.org/abs/2201.12345, DOI: https://doi.org/10.1016/j.jmaa.2022.126664. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ Discrete Lyapunov energy identities, quadratic-to-linear Bihari and discrete Gr�
 uniform boundedness of three-layer discrete approximations and their first-order difference
 quotients, fractional-power corollary bounds, and the infinite-dimensional $\ell^2(\mathbb{N},
 \mathbb{R})$ counterexample when the temporal damping step guard fails, for Rogava, Tsiklauri,
-and Vashakidze (`arXiv:2201.12345v1`,
+and Vashakidze (`arXiv:2201.12345v3`,
 `Rogava_Tsiklauri_Vashakidze_-_Article_Ball_Eq._2022-Updt.tex`).
 All declarations are verified under standard Lean axioms.
 
@@ -62,7 +62,7 @@ All declarations are verified under standard Lean axioms.
   `u_{k+1} - u_{k-1}` yields `(a₂ / 2) (β_{k+1} - β_{k-1})` rather than `(1 / 2) (β_{k+1} -
   β_{k-1})`; `discreteLyapunov` carries `(a₂ / 2) (β_k + β_{k-1})` for `a₂ > 0`, giving
   `β_k ≤ (2 / a₂) λ_k`.
-* Erratum 3a (`README.md#formalization-notes`): `theorem2.1` omits `1 - τ ‖N‖ > 0` assumed
+* Note 3a (`README.md#formalization-notes`): `theorem2.1` omits `1 - τ ‖N‖ > 0` assumed
   at line 277 of its proof. When `1 - τ ‖N‖ ≤ 0`,
   `exists_unbounded_ballDiscreteSolution_of_step_damping_violated` constructs on
   `lp (fun _ : ℕ ↦ ℝ) 2` an unbounded family of solutions with zero initial data and zero

@@ -3,8 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentina Grazian, Carmine Monetta,
    Marialaura Noce, "On the structure of finite groups determined by the arithmetic and
-   geometric means of element orders", arXiv:2212.13770, https://arxiv.org/abs/2212.13770, DOI:
-   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2024 the
+   geometric means of element orders", arXiv:2212.13770v2, https://arxiv.org/abs/2212.13770v2,
+   published in Comm. Algebra 52 (2024), no. 7, 2715-2723, DOI:
+   https://doi.org/10.1080/00927872.2024.2305283. Original paper copyright (c) 2022-2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,16 +20,15 @@ import PaperLib.GroupTheory.OrderOfElement.ElementOrderMean.SimpleCyclicIndex
 
 Formalization of the solvability criteria above $A_5$ cited in Section 1 of Valentina Grazian,
 Carmine Monetta, and Marialaura Noce, *On the structure of finite groups determined by the
-arithmetic and geometric means of element orders*, *Comm. Algebra* **52** (2024), 2461–2468
-(`arXiv:2212.13770`), together with a nonabelian solvable witness.
+arithmetic and geometric means of element orders*, *Comm. Algebra* **52** (2024), no. 7, 2715–2723
+(`arXiv:2212.13770v2`), together with a nonabelian solvable witness.
 
 ## Axiom footprint
 
 * `Papers.arxiv_2212_13770.theorem_1_1_e_sum` and
   `Papers.arxiv_2212_13770.theorem_1_1_e_prod` depend transitively on the allowlisted
-  Classification of Finite Simple Groups (CFSG) megatheorems
-  (`TauCeti.exists_mulEquiv_cfsgIndex` and
-  `TauCeti.CFSGIndex.finite_isSimpleGroup_and_natCard_eq_expectedOrder`) via
+  Classification of Finite Simple Groups (CFSG) megatheorem
+  `PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff` via
   `PaperLib.GroupTheory.OrderOfElement.ElementOrderMean.SimpleCyclicIndex`.
 * `Papers.arxiv_2212_13770.nonvacuity_solvability_remark` uses only standard Lean axioms
   (`propext`, `Classical.choice`, `Quot.sound`), proving solvability of $A_4$ directly from its
@@ -45,9 +45,9 @@ arithmetic and geometric means of element orders*, *Comm. Algebra* **52** (2024)
 
 ## Source correspondence
 
-Citing `main.tex` (`arXiv:2212.13770`):
+Citing `main.tex` (`arXiv:2212.13770v2`):
 
-* (e) (Section 1, lines 225–234):
+* Theorem 1.1(e) (Section 1, lines 225–234):
   `Papers.arxiv_2212_13770.theorem_1_1_e_sum` and
   `Papers.arxiv_2212_13770.theorem_1_1_e_prod`, accompanied by the joint non-vacuity witness
   `Papers.arxiv_2212_13770.nonvacuity_solvability_remark`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Kravitz, M. Brio, J. -G. Caputo,
-   "Localized eigenvectors on metric graphs", arXiv:2203.09635 (v1),
+   "Localized eigenvectors on metric graphs", arXiv:2203.09635 (v3),
    https://arxiv.org/abs/2203.09635. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Complex.Basic
 # Localization Criterion $\mathcal{L}_q$, Inverse Participation Ratio, and Boundary Preservation
 
 This module formalizes Section 2 (Eq. (13)), Section 4 (Eqs. (18)–(20),
-Table 6), and Section 4.1 (Eq. (21)) of `arXiv:2203.09635v1`:
+Table 6), and Section 4.1 (Eq. (21)) of `arXiv:2203.09635v3`:
 1. **$L^2$ norm ratio $e_q(j)$, energy density $E^q_j$, and localization criterion
    $\mathcal{L}_q$**: `edgeNormRatio`, `edgeEnergyDensity`, `localizationCriterion`, exact
    active-arc formula `localizationCriterion_eq_inv_card_of_equal_amplitude`
@@ -48,7 +48,7 @@ Table 6), and Section 4.1 (Eq. (21)) of `arXiv:2203.09635v1`:
 
 ## Source correspondence
 
-Corresponds to Eq. (13) and Section 4 of `arXiv:2203.09635v1`:
+Corresponds to Eq. (13) and Section 4 of `arXiv:2203.09635v3`:
 - Eq. (13): `edgeNormRatio`, `edgeNormRatio_nonneg`, `sum_edgeNormRatio_eq_one`.
 - Eqs. (18) and (19): `edgeEnergyDensity`, `localizationCriterion`,
   `localizationCriterion_eq_inv_card_of_equal_amplitude`,

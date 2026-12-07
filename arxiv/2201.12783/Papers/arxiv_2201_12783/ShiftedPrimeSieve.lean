@@ -37,7 +37,7 @@ over odd primes $3 \le p \le z$ and separating $(2|h|)$-smooth and dyadic factor
 
 ## Source correspondence
 
-Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12783v1`,
+Yuchen Ding, *On a problem of Romanoff type* (`arXiv:2201.12783v3`,
 `main.tex`, Section 3):
 - Count $\pi_2(x, h)$ (line 221): `shiftedPrimePairCount`,
   `shiftedPrimePairCount_def`, `shiftedPrimePairCount_of_lt_one`,

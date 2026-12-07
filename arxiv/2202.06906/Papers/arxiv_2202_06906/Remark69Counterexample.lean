@@ -24,7 +24,7 @@ public import Mathlib.Data.Finset.Union
 # Remark 6.9 Counterexample (Binary Odometer) and Sharp Repair
 
 In Remark 6.9 (`main.tex:671-675`) of Hossein Larki, *Exel-Pardo algebras of self-similar
-$k$-graphs* (`arXiv:2202.06906v1`), the paper defines the groupoid $1$-cocycle
+$k$-graphs* (`arXiv:2202.06906v2`), the paper defines the groupoid $1$-cocycle
 $$c : \mathcal{G}_{G, \Lambda} \to \Gamma := Q(\mathbb{N}^k, G) \rtimes_{\mathcal{T}} \mathbb{Z}^k,
 \qquad c(x; \gamma; y) := \gamma,$$
 and asserts (citing `[cla18, Proposition 5.1]`) that $c$ induces a $\Gamma$-grading on
@@ -1447,7 +1447,7 @@ theorem odometerSelfSimilar_isGAperiodic : odometerSelfSimilar.IsGAperiodic := b
       hphi_zero
   exact Multiplicative.toAdd.injective (by simpa [m] using hm0)
 
-/-- Joint non-vacuity witness for the main theorems of `arXiv:2202.06906v1` (Theorems 3.6, 4.2,
+/-- Joint non-vacuity witness for the main theorems of `arXiv:2202.06906v2` (Theorems 3.6, 4.2,
 5.5, 5.10, and 6.8) over $R = \mathbb{Q}$ on the binary odometer self-similar $1$-graph:
 single-vertex $1$-graph with surjective $\varphi(\cdot, \mu)$, pseudo-free, $G$-aperiodic, and
 inhabited boundary-quotient and Steinberg star-algebra isomorphisms. -/

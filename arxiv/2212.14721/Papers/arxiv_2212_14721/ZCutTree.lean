@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph O'Rourke, "Every Combinatorial
-   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v1), https://arxiv.org/abs/2212.14721.
+   Polyhedron Can Unfold with Overlap", arXiv:2212.14721 (v2), https://arxiv.org/abs/2212.14721.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ $\texttt{Z}$-cut spanning tree `T ≤ M.graph`, and proves that any isometric pl
 `IsPlanarUnfolding R T ι` along a $\texttt{Z}$-cut tree places the unfolded adjacent face
 `zAdjFace M d₀` at the exact two-hinge positions `twoHingeA2` and `twoHingeA3` and produces planar
 face overlap `HasFaceOverlap R ι` whenever the special triangle conditions of Section 3 hold
-(`arXiv:2212.14721v1`, Section 2 Steps (8)–(10) and Section 3 Conditions 1–3, lines 273–356)
+(`arXiv:2212.14721v2`, Section 2 Steps (8)–(10) and Section 3 Conditions 1–3, lines 273–356)
 under standard Lean axioms.
 
 ## Main declarations

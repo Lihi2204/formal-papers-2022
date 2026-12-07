@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import TauCeti.Probability.Renewal.StrongLaw
 
 Repaired exponential concentration bounds for bounded continuous-time regenerative processes
 (Theorems 1.1 and 2.4, Corollary 2.5) and counterexamples to the verbatim Theorem 2.4 and
-Corollary 2.5 inequalities in Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v1`).
+Corollary 2.5 inequalities in Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v2`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Corollary 2.5 inequalities in Owen Shen, *Online Regenerative Learning* (`arXiv:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.08657v1`):
+- `main.tex` (`arXiv:2209.08657v2`):
   Theorem 1.1 (L200–214), Theorem 2.4 (L297–309), Corollary 2.5 (L315–332), and Appendix proof
   (L1165–1248).
 
@@ -45,7 +45,7 @@ Corollary 2.5 inequalities in Owen Shen, *Online Regenerative Learning* (`arXiv:
 
 See `Papers/arxiv-2209.08657/README.md` (`## Formalization Notes`),
 `not_paper_regen_hoeffding_verbatim`, and `not_paper_regen_hoeffding_cor_verbatim`: the verbatim
-Theorem 2.4 (`main.tex:297-309`, `arXiv:2209.08657v1`) bound underestimates the variance proxy by a
+Theorem 2.4 (`main.tex:297-309`, `arXiv:2209.08657v2`) bound underestimates the variance proxy by a
 factor of `4` and conflates `E[τ₀]` with `1 / E[τ₀]`; the verbatim Corollary 2.5
 (`main.tex:318-320`) lower tail omits the minus sign on `ε`.
 -/
@@ -305,7 +305,7 @@ theorem regen_hoeffding_continuous_Icc_ge {Ω α : Type*} [MeasurableSpace Ω] {
     (hτ_le : ∀ k, ∀ᵐ ω ∂μ, (P.cycleLen k ω : ℝ) ≤ T)
     (hτ_pos : 0 < ∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ)
     (ht : 0 < t) (hε : 0 < ε) (hδ : 0 < δ) (hK : 2 < K)
-    (ht_cond : 2 * T * (b - a) * K / ε < t) :
+    (ht_cond : (b - a) * T * K / ε < t) :
     μ.real {ω | ε ≤ (1 / t) * ∫ s in (0 : ℝ)..t, (f (X s ω) - P.cycleMean)} ≤
       Real.exp (-2 * (δ * (∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ) * t) ^ 2 /
           ((⌈(1 / (∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ) + δ) * t⌉₊ : ℝ) * T ^ 2)) +
@@ -318,11 +318,8 @@ theorem regen_hoeffding_continuous_Icc_ge {Ω α : Type*} [MeasurableSpace Ω] {
     rw [le_antisymm ((measureReal_mono hsub).trans_eq
       (continuous_hoeffding_vacuous_of_lt P hf_mem hτ_le hτ_pos ht hba)) measureReal_nonneg]
     positivity
-  obtain ⟨ω₀, hω₀⟩ := hT0_le.exists; have hT0 : 0 ≤ T := (P.initialDelay ω₀).coe_nonneg.trans hω₀
   obtain ⟨⟨N₀, hN₀, hsub⟩, hhi, hmax⟩ := continuous_hoeffding_event_bounds P hf_mem hT0_le hτ_le
-    hτ_pos ht hε hδ hK (not_lt.mp hba)
-    ((div_le_div_of_nonneg_right (by nlinarith [mul_nonneg (by linarith : 0 ≤ b - a) hT0])
-      hε.le).trans_lt ht_cond)
+    hτ_pos ht hε hδ hK (not_lt.mp hba) ht_cond
   have hN₀r : μ.real N₀ = 0 := by simp [Measure.real, hN₀]
   exact (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans <| add_le_add
     ((measureReal_union_le _ _).trans <| by rw [hN₀r, zero_add]; exact hhi) hmax)
@@ -337,7 +334,7 @@ theorem regen_hoeffding_continuous_Icc_le {Ω α : Type*} [MeasurableSpace Ω] {
     (hτ_le : ∀ k, ∀ᵐ ω ∂μ, (P.cycleLen k ω : ℝ) ≤ T)
     (hτ_pos : 0 < ∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ)
     (ht : 0 < t) (hε : 0 < ε) (hδ : 0 < δ) (hK : 2 < K)
-    (ht_cond : 2 * T * (b - a) * K / ε < t) :
+    (ht_cond : (b - a) * T * K / ε < t) :
     μ.real {ω | (1 / t) * ∫ s in (0 : ℝ)..t, (f (X s ω) - P.cycleMean) ≤ -ε} ≤
       Real.exp (-2 * (δ * (∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ) * t) ^ 2 /
           ((⌈(1 / (∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ) + δ) * t⌉₊ : ℝ) * T ^ 2)) +
@@ -366,17 +363,13 @@ theorem regen_hoeffding_continuous_Icc {Ω α : Type*} [MeasurableSpace Ω] {μ 
     (hτ_le : ∀ k, ∀ᵐ ω ∂μ, (P.cycleLen k ω : ℝ) ≤ T)
     (hτ_pos : 0 < ∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ)
     (ht : 0 < t) (hε : 0 < ε) (hδ : 0 < δ) (hK : 2 < K)
-    (ht_cond : 2 * T * (b - a) * K / ε < t) :
+    (ht_cond : (b - a) * T * K / ε < t) :
     μ.real {ω | ε < (1 / t) * |∫ s in (0 : ℝ)..t, (f (X s ω) - P.cycleMean)|} ≤
       Real.exp (-2 * (δ * (∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ) * t) ^ 2 /
           ((⌈(1 / (∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ) + δ) * t⌉₊ : ℝ) * T ^ 2)) +
         2 * Real.exp (-2 * ((K - 2) / K * ε * t) ^ 2 /
-          ((⌈(1 / (∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ) + δ) * t⌉₊ : ℝ) * (b - a) ^ 2 * T ^ 2)) := by
-  obtain ⟨ω₀, hω₀⟩ := hf_mem.exists; obtain ⟨ω₁, hω₁⟩ := hT0_le.exists
-  have hba0 : 0 ≤ b - a := sub_nonneg.mpr ((hω₀ 0 le_rfl).1.trans (hω₀ 0 le_rfl).2)
-  have hT0 : 0 ≤ T := (P.initialDelay ω₁).coe_nonneg.trans hω₁
-  exact continuous_hoeffding_Icc_two_sided_aux P hf_mem hT0_le hτ_le hτ_pos ht hε hδ hK
-    ((div_le_div_of_nonneg_right (by nlinarith [mul_nonneg hba0 hT0]) hε.le).trans_lt ht_cond)
+          ((⌈(1 / (∫ ω, (P.cycleLen 0 ω : ℝ) ∂μ) + δ) * t⌉₊ : ℝ) * (b - a) ^ 2 * T ^ 2)) :=
+  continuous_hoeffding_Icc_two_sided_aux P hf_mem hT0_le hτ_le hτ_pos ht hε hδ hK ht_cond
 
 /-- **Repaired continuous-time regenerative Hoeffding bound for bounded `|f(X(s))| ≤ M`**
 (Theorems 1.1 and 2.4). -/
@@ -406,7 +399,7 @@ theorem regen_hoeffding_continuous {Ω α : Type*} [MeasurableSpace Ω] {μ : Me
   · congr 3; field_simp [h0]
 
 /-- **Source-statement counterexample to the verbatim Theorem 1.1 / 2.4 bound**
-(`arXiv:2209.08657v1`). -/
+(`arXiv:2209.08657v2`). -/
 theorem not_paper_regen_hoeffding_verbatim :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (X : ℝ → Ω → ℝ) (P : ContinuousRegenerativeProcess μ X id),
@@ -547,7 +540,7 @@ theorem not_paper_regen_hoeffding_verbatim :
   exact (by linarith : _ < Real.exp (-70)).trans (hlhs.trans_le htail_ge)
 
 /-- **Source-statement counterexample to the verbatim Corollary 2.5 lower-tail inequality**
-(`arXiv:2209.08657v1`, L318–320): the verbatim inequality omits the minus sign on `ε` in the
+(`arXiv:2209.08657v2`, L318–320): the verbatim inequality omits the minus sign on `ε` in the
 lower tail, writing `P((1/t) ∫₀^t (f(X(s)) - α) ds < ε) ≤ ...`. On a bounded process taking
 values in `(-1, 1)` with `f ≡ 0` (`α = 0`), the left-hand side equals `1` for every `ε > 0`
 and `t > 0`, while the right-hand side is strictly less than `1` for large `t`. -/

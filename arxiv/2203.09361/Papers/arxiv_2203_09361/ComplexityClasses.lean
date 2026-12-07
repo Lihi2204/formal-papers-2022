@@ -96,6 +96,17 @@ def polyStepPDDLPlan (p : ℕ → ℕ) : Set PDDLTask :=
 def oneStepPDDLPlan : Set PDDLTask :=
   polyStepPDDLPlan (fun _ => 1)
 
+/-- Polynomial-step planning problem for full FO-rule PDDL with derived predicates
+(`preliminaries.tex:190`, `no-compilation.tex:12`). -/
+@[expose]
+def polyStepPDDLFOPlan (p : ℕ → ℕ) : Set PDDLFOTask :=
+  { t | t.WellFormed ∧ ∃ π, t.IsPlan π ∧ π.length ≤ p (encPDDLFOTask t).length }
+
+/-- 1-step planning problem for full FO-rule PDDL with derived predicates. -/
+@[expose]
+def oneStepPDDLFOPlan : Set PDDLFOTask :=
+  polyStepPDDLFOPlan (fun _ => 1)
+
 theorem mem_TwoEXP_iff {α : Type*} {enc : α ↪ List Bool} {A : Set α} :
     A ∈ TwoEXP enc ↔ ∃ k, A ∈ DTIME enc fun n => 2 ^ (2 ^ n ^ k) :=
   Set.mem_iUnion
@@ -1312,6 +1323,137 @@ theorem no_poly_compilation_of_uniform_reduction
 theorem polyStepPDDLPlan_def (p : ℕ → ℕ) :
     polyStepPDDLPlan p = (
   { t | t.WellFormed ∧ ∃ π, t.IsPlan π ∧ π.length ≤ p (encPDDLTask t).length }
+) := rfl
+
+/-- Bit-level assembly of a compiled full FO-rule PDDL task from advice
+`(encPDDLFODomain (f.fδ Δ_n), encList encNat (f.fo Δ_n))` and poly-time instance components. -/
+@[expose]
+def assembleCompiledPDDLFOTaskBits {Class : Set EKABDomain} (f : CompilationSchemeFO Class)
+    (objs : ℕ → List ℕ) (init : List Bool → State) (goal : ℕ → GroundAtom)
+    (p : List Bool × List Bool) : List Bool :=
+  let objsBits := encList encNat (objs p.2.length) ++ dropFrame p.1
+  let initBits := encState (f.fi (objs p.2.length, init p.2))
+  let goalBits := encFOFormula (f.fg (objs p.2.length, goal p.2.length))
+  frame (unframe p.1) ++ (frame objsBits ++ (frame initBits ++ goalBits))
+
+theorem assembleCompiledPDDLFOTaskBits_eq {Class : Set EKABDomain}
+    (f : CompilationSchemeFO Class) (Δ : ℕ → EKABDomain) (objs : ℕ → List ℕ)
+    (init : List Bool → State) (goal : ℕ → GroundAtom) (w : List Bool) :
+    let adv := encPair encPDDLFODomain (encList encNat) (f.fδ (Δ w.length), f.fo (Δ w.length))
+    assembleCompiledPDDLFOTaskBits f objs init goal (adv, w) =
+      encPDDLFOTask (f.compile ⟨Δ w.length, objs w.length, init w, goal w.length⟩) := by
+  intro adv; unfold assembleCompiledPDDLFOTaskBits
+  have h1 : unframe adv = encPDDLFODomain (f.fδ (Δ w.length)) := by simp [adv]
+  have h2 : dropFrame adv = encList encNat (f.fo (Δ w.length)) := by simp [adv]
+  dsimp only; rw [h1, h2, ← encList_append]; rfl
+
+/-- **General Non-Compilability Transfer Lemma (Full FO-Rule PDDL)** (`preliminaries.tex:190`,
+`no-compilation.tex:58-70`): Uniform 1-step reduction version for `CompilationSchemeFO`. -/
+theorem no_poly_compilation_of_uniform_reduction_fo
+    (hPDDL_EXP : ∀ K : ℕ, polyStepPDDLFOPlan (fun _ => K) ∈ EXP encPDDLFOTask)
+    {Class : Set EKABDomain} {L : Set (List Bool)} (hL : L ∉ EXPPoly)
+    (Δ : ℕ → EKABDomain) (hΔ_mem : ∀ n, Δ n ∈ Class)
+    (hΔ_poly : ∃ cΔ dΔ, ∀ n, (encEKABDomain (Δ n)).length ≤ cΔ * (n + 1) ^ dΔ)
+    (objs : ℕ → List ℕ) (hobjs_poly : ComputableInPolyTime (fun w : List Bool => objs w.length)
+      encBits (encList encNat))
+    (init : List Bool → State) (hinit_poly : ComputableInPolyTime init encBits encState)
+    (goal : ℕ → GroundAtom) (hgoal_poly : ComputableInPolyTime (fun w : List Bool => goal w.length)
+      encBits encGroundAtom)
+    (hwf : ∀ w : List Bool, (EKABTask.mk (Δ w.length) (objs w.length) (init w)
+      (goal w.length)).WellFormed)
+    (hiff : ∀ w : List Bool,
+      w ∈ L ↔ (EKABTask.mk (Δ w.length) (objs w.length) (init w) (goal w.length)).HasPlan)
+    (hone : ∀ w : List Bool, w ∈ L →
+      ∃ π, (EKABTask.mk (Δ w.length) (objs w.length) (init w) (goal w.length)).IsPlan π ∧
+        π.length ≤ 1) :
+    ¬ ∃ f : CompilationSchemeFO Class, f.IsPolynomial ∧ f.PreservesPlanSizePoly := by
+  rintro ⟨f, ⟨cf, df, hfPoly⟩, ⟨cp, np, kp, hcp, hnp, hfPlan⟩⟩
+  obtain ⟨cΔ, dΔ, hΔLen⟩ := hΔ_poly
+  let K : ℕ := cp + kp
+  let advice (n : ℕ) : List Bool :=
+    encPair encPDDLFODomain (encList encNat) (f.fδ (Δ n), f.fo (Δ n))
+  have hadv_poly : ∃ c d, ∀ n, (advice n).length ≤ c * (n + 1) ^ d := by
+    refine ⟨2 * cf * (cΔ + 1) ^ df + 2, dΔ * df, fun n => ?_⟩
+    have h1 : (advice n).length =
+        2 * (encPDDLFODomain (f.fδ (Δ n))).length + 1 + (encList encNat (f.fo (Δ n))).length :=
+      length_encPair _
+    have h2 := hfPoly (Δ n) (hΔ_mem n)
+    have h3 := hΔLen n
+    have h4 : (encEKABDomain (Δ n)).length + 1 ≤ (cΔ + 1) * (n + 1) ^ dΔ := by
+      have : 1 ≤ (n + 1) ^ dΔ := Nat.one_le_pow dΔ (n + 1) (Nat.succ_pos n); nlinarith
+    have h5 : ((encEKABDomain (Δ n)).length + 1) ^ df ≤
+        (cΔ + 1) ^ df * (n + 1) ^ (dΔ * df) := by
+      calc ((encEKABDomain (Δ n)).length + 1) ^ df
+          ≤ ((cΔ + 1) * (n + 1) ^ dΔ) ^ df := Nat.pow_le_pow_left h4 df
+        _ = (cΔ + 1) ^ df * ((n + 1) ^ dΔ) ^ df := Nat.mul_pow _ _ _
+        _ = (cΔ + 1) ^ df * (n + 1) ^ (dΔ * df) := by rw [← Nat.pow_mul]
+    have h6 : 1 ≤ (n + 1) ^ (dΔ * df) := Nat.one_le_pow _ _ (Nat.succ_pos n)
+    nlinarith
+  have hasm : ComputableInPolyTime (assembleCompiledPDDLFOTaskBits f objs init goal)
+      (encPair encBits encBits) encBits := by
+    unfold assembleCompiledPDDLFOTaskBits
+    have hp1 : ComputableInPolyTime (fun p : List Bool × List Bool => p.1)
+        (encPair encBits encBits) encBits := by fun_prop
+    have hp2 : ComputableInPolyTime (fun p : List Bool × List Bool => p.2)
+        (encPair encBits encBits) encBits := by fun_prop
+    have hobjs : ComputableInPolyTime (fun p : List Bool × List Bool => objs p.2.length)
+        (encPair encBits encBits) (encList encNat) := hobjs_poly.comp hp2
+    have hfiBits : ComputableInPolyTime
+        (fun p : List Bool × List Bool => encState (f.fi (objs p.2.length, init p.2)))
+        (encPair encBits encBits) encBits :=
+      (ComputableInPolyTime.of_eq (f := encState) (encIn := encState) (encOut := encBits)
+        (fun _ => rfl)).comp (f.fi_poly.comp (hobjs.prod (hinit_poly.comp hp2)))
+    have hfgBits : ComputableInPolyTime
+        (fun p : List Bool × List Bool => encFOFormula (f.fg (objs p.2.length, goal p.2.length)))
+        (encPair encBits encBits) encBits :=
+      (ComputableInPolyTime.of_eq (f := encFOFormula) (encIn := encFOFormula) (encOut := encBits)
+        (fun _ => rfl)).comp (f.fg_poly.comp (hobjs.prod (hgoal_poly.comp hp2)))
+    have hallObjs : ComputableInPolyTime
+        (fun p : List Bool × List Bool => encList encNat (objs p.2.length) ++ dropFrame p.1)
+        (encPair encBits encBits) encBits :=
+      ComputableInPolyTime.bitsAppend
+        ((ComputableInPolyTime.of_eq (f := encList encNat) (encIn := encList encNat)
+          (encOut := encBits) (fun _ => rfl)).comp hobjs)
+        (ComputableInPolyTime.dropFrame.comp hp1)
+    exact ComputableInPolyTime.bitsAppend
+      (ComputableInPolyTime.frame.comp (ComputableInPolyTime.unframe.comp hp1))
+      (ComputableInPolyTime.bitsAppend (ComputableInPolyTime.frame.comp hallObjs)
+        (ComputableInPolyTime.bitsAppend (ComputableInPolyTime.frame.comp hfiBits) hfgBits))
+  obtain ⟨B, hB_EXP, hB_iff⟩ := EXP_transfer_to_encBits (hPDDL_EXP K)
+  let A : Set (List Bool × List Bool) :=
+    assembleCompiledPDDLFOTaskBits f objs init goal ⁻¹' B
+  have hA_EXP : A ∈ EXP (encPair encBits encBits) :=
+    PolyTimeReducible.mem_EXP
+      ⟨assembleCompiledPDDLFOTaskBits f objs init goal, hasm, fun _ => Iff.rfl⟩ hB_EXP
+  obtain ⟨cA, dA, hcA⟩ := hadv_poly
+  apply hL
+  refine ⟨advice, cA, dA, hcA, A, hA_EXP, fun w => ?_⟩
+  let task : EKABTask := ⟨Δ w.length, objs w.length, init w, goal w.length⟩
+  have htwf : task.WellFormed := hwf w
+  have htmem : task.domain ∈ Class := hΔ_mem w.length
+  have hmemA :
+      (advice w.length, w) ∈ A ↔ f.compile task ∈ polyStepPDDLFOPlan (fun _ => K) := by
+    change assembleCompiledPDDLFOTaskBits f objs init goal (advice w.length, w) ∈ B ↔ _
+    rw [assembleCompiledPDDLFOTaskBits_eq f Δ objs init goal w]
+    exact hB_iff (f.compile task)
+  rw [hmemA]
+  constructor
+  · intro hw
+    obtain ⟨π, hπ, hlen⟩ := hone w hw
+    obtain ⟨π', hπ', hlen'⟩ := hfPlan task htwf htmem π hπ
+    refine ⟨f.wf_preserved task htwf htmem, π', hπ', ?_⟩
+    have hpow : π.length ^ np ≤ 1 := by
+      have : π.length ^ np ≤ 1 ^ np := Nat.pow_le_pow_left hlen np
+      simpa using this
+    have : cp * π.length ^ np + kp ≤ cp + kp := by
+      have := Nat.mul_le_mul_left cp hpow; omega
+    exact hlen'.trans this
+  · rintro ⟨-, π', hπ', -⟩
+    exact (hiff w).mpr ((f.plan_iff task htwf htmem).mpr ⟨π', hπ'⟩)
+
+theorem polyStepPDDLFOPlan_def (p : ℕ → ℕ) :
+    polyStepPDDLFOPlan p = (
+  { t | t.WellFormed ∧ ∃ π, t.IsPlan π ∧ π.length ≤ p (encPDDLFOTask t).length }
 ) := rfl
 
 end Papers.arxiv_2203_09361

@@ -27,6 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2208.13910"
     source_category: "arxiv"
     arxiv: "2208.13910"
+    arxiv_version: "v1"
     submitted_date: "2022-08-29"
     doi: "10.1016/j.camwa.2023.06.007"
 

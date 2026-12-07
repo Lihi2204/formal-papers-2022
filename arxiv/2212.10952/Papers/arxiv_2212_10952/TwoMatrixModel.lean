@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Alexandrov, "On W-operators and
-   superintegrability for dessins d'enfant", arXiv:2212.10952 (v1),
+   superintegrability for dessins d'enfant", arXiv:2212.10952 (v2),
    https://arxiv.org/abs/2212.10952, DOI: https://doi.org/10.1140/epjc/s10052-023-11308-1.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import TauCeti.RepresentationTheory.Symmetric.Specht.Orthogonality
 /-!
 # Two-Matrix Model, Superintegrability, $n = 2$ Gaussian & $n = 3$ Airy Reductions (Eqs. (11)–(17))
 
-Formalizes the two-matrix model results of Section 3 of `arXiv:2212.10952v1` (`MM.tex`), Eqs.
+Formalizes the two-matrix model results of Section 3 of `arXiv:2212.10952v2` (`MM.tex`), Eqs.
 (11)–(17), together with the $n = 3$ higher-Airy reduction and the Erratum 1 disproofs:
 
 1. **Contour-regularized two-matrix model on $\mathcal{H}_N \times i\mathcal{H}_N$**: via the
@@ -49,7 +49,7 @@ Formalizes the two-matrix model results of Section 3 of `arXiv:2212.10952v1` (`M
    `ProbabilityTheory.airyContour_ofReal_eq_airyAi`) and diagonal $N \times N$ Airy factor
    product, together with `not_integrable_twoMatrix_n_three_one`
    (from `Real.not_integrable_exp_I_airyPhase`).
-4. **Erratum 1 counterexamples (`arXiv:2212.10952v1`)**:
+4. **Erratum 1 counterexamples (`arXiv:2212.10952v2`)**:
    - Unregularized divergence of `∫_{(x,y)} exp(x * y)` on the naive real Hermitian contour
      $\mathcal{H}_N \times \mathcal{H}_N$ ($N = 1$), and divergence of the naive $n = 2$ real
      integral `exp(x * y + y^2 / 2)`;
@@ -58,7 +58,7 @@ Formalizes the two-matrix model results of Section 3 of `arXiv:2212.10952v1` (`M
 
 ## Source correspondence
 
-`MM.tex` (`arXiv:2212.10952v1`), Section 3: Eqs. (11)–(17) and the
+`MM.tex` (`arXiv:2212.10952v2`), Section 3: Eqs. (11)–(17) and the
 $n > 2$ higher-Airy remark.
 
 ## Formalization Notes
@@ -1320,7 +1320,7 @@ theorem not_integrable_twoMatrix_n_three_one (x : ℝ) :
 
 end TwoMatrixAiryReduction
 
-/-! ### 5. Erratum 1 counterexamples for `arXiv:2212.10952v1` -/
+/-! ### 5. Erratum 1 counterexamples for `arXiv:2212.10952v2` -/
 
 section ErratumOneCounterexamples
 
@@ -1338,7 +1338,7 @@ private lemma exists_pos_integrable_slice {f : ℝ × ℝ → ℝ} (hf : Integra
   exact hne (measure_mono_null hsub (ae_iff.mp hfst))
 
 /-- **Erratum 1 (divergence on `H_1 × H_1`)**: the unregularized weight `exp(x * y)` in Eq. (11)
-of `arXiv:2212.10952v1` is not Lebesgue integrable on `ℝ × ℝ`. -/
+of `arXiv:2212.10952v2` is not Lebesgue integrable on `ℝ × ℝ`. -/
 theorem not_integrable_exp_mul_prod_volume :
     ¬ Integrable (fun p : ℝ × ℝ ↦ Real.exp (p.1 * p.2)) volume := by
   intro hf

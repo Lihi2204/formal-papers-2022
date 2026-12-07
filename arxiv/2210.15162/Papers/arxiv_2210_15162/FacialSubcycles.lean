@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucas Blakeslee,
-"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v1),
+"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v2),
 https://arxiv.org/abs/2210.15162. Original paper copyright (c) 2022 Lucas Blakeslee,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
@@ -18,7 +18,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 /-!
 # Facial Subcycles and $4$-Regular Pinched-Face Counterexample
 
-Minimal facial subcycles and pinched-face counterexample for `arXiv:2210.15162v1` (Section 2):
+Minimal facial subcycles and pinched-face counterexample for `arXiv:2210.15162v2` (Section 2):
 
 1. **Minimal simple subcycles per face**
    (`Papers.arxiv_2210_15162.exists_isCycle_le_rotationFaceDegree`): every face of a graph
@@ -42,7 +42,7 @@ Minimal facial subcycles and pinched-face counterexample for `arXiv:2210.15162v1
 
 ## Source correspondence
 
-* `arXiv:2210.15162v1`, Section 2:
+* `arXiv:2210.15162v2`, Section 2:
   * Reduction from short faces to short simple cycles ->
     `Papers.arxiv_2210_15162.exists_isCycle_le_rotationFaceDegree`
   * Counterexample to the remark that every face is a cycle ->

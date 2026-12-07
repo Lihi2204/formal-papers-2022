@@ -22,10 +22,9 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 /-!
 # Parameterized Complexity of the Diophantine Problem (`arXiv:2210.00086`, §7)
 
-This module formalizes Section 7 (`\label{se:semenov-parametrized-complexity}`,
-`main.tex:1240–1288`) of Mandel–Ushakov (`arXiv:2210.00086v2`), establishing both the exact
-certificate-enumeration bounds, deterministic polynomial-time bounded-variable decision algorithms,
-and the sharp boundary induced by Equation `(16)` (`\label{eq:N-exp-bound}`):
+This module formalizes Section 7 (`main.tex:1240–1288`) of Mandel–Ushakov (`arXiv:2210.00086v2`),
+establishing both the exact certificate-enumeration bounds, deterministic polynomial-time
+bounded-variable decision algorithms, and the sharp boundary induced by Equation `(27)`:
 
 ## Main declarations
 
@@ -48,9 +47,9 @@ and the sharp boundary induced by Equation `(16)` (`\label{eq:N-exp-bound}`):
   polynomial-time grid enumerator calling `checkExpSystemSol` on `[-R(L), R(L)]^k` for `k ≤ K`.
 - `Papers.arxiv_2210_00086.exists_polyTime_decide_pureNonROU_boundedVar` and
   `Papers.arxiv_2210_00086.exists_polyTime_decide_boundedROU_boundedVar`: deterministic
-  polynomial-time decision theorems (`\label{pr:complexity}` and
-  `\label{co:bounded-Semenov-polynomial-time}`) for `k ≤ K` on pure non-ROU systems (arbitrary `s`)
-  and mixed systems with at most `R` root-of-unity equations (arbitrary `t`, homogeneous or not).
+  polynomial-time decision theorems (Proposition 7.1 and Corollary 7.2) for `k ≤ K` on pure
+  non-ROU systems (arbitrary `s`) and mixed systems with at most `R` root-of-unity equations
+  (arbitrary `t`, homogeneous or not).
 - `Papers.arxiv_2210_00086.fixedBaseBoundedVarLanguage` and
   `Papers.arxiv_2210_00086.fixedBaseBoundedVarLanguage_inP`: unconditional `InP id` membership on
   arbitrary bitstrings for any fixed tuple of bases `baseVec : Fin s → ℚ̄ \ {0, 1}` and `k ≤ K`
@@ -58,18 +57,18 @@ and the sharp boundary induced by Equation `(16)` (`\label{eq:N-exp-bound}`):
 
 ## Source correspondence
 
-- `\label{pr:complexity}` & `\label{eq:k-poly-bound}` (`main.tex:1256–1271`):
+- Proposition 7.1 & Equation `(30)` (`main.tex:1256–1271`):
   `card_boundedCertBox`, `card_boundedCertBox_le_repaired`,
   `card_boundedCertBox_le_of_isPureNonROU`, `erratum3_certBox_superpoly_for_two_vars`,
   `erratum3_min_solution_superpoly_for_two_vars`, `computableInPolyTime_decideBoundedBox`.
-- `\label{co:bounded-Semenov-polynomial-time}` (`main.tex:1273–1287`):
+- Corollary 7.2 (`main.tex:1273–1287`):
   `exists_polyTime_decide_pureNonROU_boundedVar`, `exists_polyTime_decide_boundedROU_boundedVar`,
   `fixedBaseBoundedVarLanguage_inP`.
 
 ## Formalization notes
 
-Because `\label{eq:N-exp-bound}` (`main.tex:1136`) has exponent `s - t` rather than `k`, the
-certificate-box bound `(N_E + maxSpanSys(E_{\le t}))^k` in the proof of `\label{pr:complexity}`
+Because Equation `(27)` (`main.tex:1136`) has exponent `s - t` rather than `k`, the
+certificate-box bound `(N_E + maxSpanSys(E_{\le t}))^k` in the proof of Proposition 7.1
 (`main.tex:1268`) is polynomial in `size(E)` for fixed `k ≤ K` when `s - t` is bounded (including
 all pure non-ROU systems `t = s` with arbitrary `s`, single equations `s = 1`, and all fixed-base
 systems), whereas for unbounded `s - t` even `k = 2` admits solvable homogeneous pure-ROU systems
@@ -145,7 +144,7 @@ private lemma zero_le_uniformSize {s k : ℕ} (E : ExpSystem s k) : 0 ≤ unifor
     (Finset.sum_nonneg fun i _ ↦
       le_trans (Nat.cast_nonneg _) (natDegree_lt_basePolyBitSize (E.base i)).le)
 
-/-- Repaired search-box cardinality bound (`\label{pr:complexity}`, `main.tex:1268`): there exists a
+/-- Repaired search-box cardinality bound (Proposition 7.1, `main.tex:1268`): there exists a
 universal constant `C > 0` such that for every homogeneous system `E` with `E.IsSplitROU t`,
 `((boundedCertBox E t).card : ℝ)` is bounded by
 `(2^(s-t) * (uniformSize E + 1)^(2*(s-t)) + C * (uniformSize E + 1)^10)^k`. -/
@@ -181,7 +180,7 @@ theorem card_boundedCertBox_le_repaired :
     exact h1.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hnn hle 10) hC.le)
   exact pow_le_pow_left₀ (by positivity) (add_le_add hN hM) k
 
-/-- Pure non-root-of-unity search-box polynomial bound (`t = s` case of `\label{pr:complexity}`):
+/-- Pure non-root-of-unity search-box polynomial bound (`t = s` case of Proposition 7.1):
 there exists `C > 0` such that for every homogeneous pure non-ROU system `E : ExpSystem s k`
 (arbitrary `s`), `((boundedCertBox E s).card : ℝ) ≤ (1 + C * (uniformSize E + 1) ^ 10) ^ k`. -/
 theorem card_boundedCertBox_le_of_isPureNonROU :
@@ -775,10 +774,9 @@ private lemma exists_idx_gridCandidateList_eq {K R k : ℕ} (hk : k ≤ K) (x : 
   dsimp only [d]
   omega
 
-/-- Deterministic bounded-box solver (`\label{pr:complexity}` &
-`\label{co:bounded-Semenov-polynomial-time}`): for a fixed variable cap `K` and polynomial search
-radius `pRad`, enumerates all `(2 * R + 1)^K` exponent tuples in `[-R, R]^k` (`R = pRad(L)`) and
-invokes `checkExpSystemSol`. -/
+/-- Deterministic bounded-box solver (Proposition 7.1 & Corollary 7.2): for a fixed variable cap
+`K` and polynomial search radius `pRad`, enumerates all `(2 * R + 1)^K` exponent tuples in
+`[-R, R]^k` (`R = pRad(L)`) and invokes `checkExpSystemSol`. -/
 def decideBoundedBox (K : ℕ) (pRad : Polynomial ℕ) (inp : RawExpSystemInput) : Bool :=
   let xs := inp.toIntList
   let s := rawNumEqs xs
@@ -878,8 +876,7 @@ theorem decideBoundedBox_eq_true_iff_of_radius {K s k : ℕ} {pRad : Polynomial 
       obtain ⟨idx, hidx_lt, hcand⟩ := exists_idx_gridCandidateList_eq hk x hbd
       exact ⟨idx, hidx_lt, hcand.symm ▸ (checkExpSystemSol_eq_true_iff henc x).mpr hx⟩
 
-/-- **Proposition 7.1 & Corollary 7.2(a) (`\label{pr:complexity}`,
-`\label{co:bounded-Semenov-polynomial-time}`, Pure Non-ROU Systems)**: for every fixed variable
+/-- **Proposition 7.1 & Corollary 7.2(a) (Pure Non-ROU Systems)**: for every fixed variable
 bound `K : ℕ`, there exist a deterministic polynomial time bound `qTime : Polynomial ℕ` and an
 algorithm `decideAlg : RawExpSystemInput → Bool` running in time `qTime` (`ComputableInTime`) such
 that `decideAlg inp = true ↔ E.HasSolution` for *every* pure non-root-of-unity system
@@ -940,8 +937,7 @@ theorem exists_polyTime_decide_pureNonROU_boundedVar (K : ℕ) :
     Polynomial.eval_X, Polynomial.eval_C]
   omega
 
-/-- **Proposition 7.1 & Corollary 7.2(b) (`\label{pr:complexity}`,
-`\label{co:bounded-Semenov-polynomial-time}`, Bounded ROU Equation Count)**: for every fixed
+/-- **Proposition 7.1 & Corollary 7.2(b) (Bounded ROU Equation Count)**: for every fixed
 variable bound `K : ℕ` and root-of-unity equation cap `R : ℕ` (which in particular covers all
 systems with `s ≤ R`, such as single equations `s = 1`), there exist a polynomial `qTime` and an
 algorithm `decideAlg : RawExpSystemInput → Bool` running in time `qTime` (`ComputableInTime`) that
@@ -1051,11 +1047,10 @@ theorem exists_polyTime_decide_boundedROU_boundedVar (K R : ℕ) :
   {bs | ∃ (k : ℕ) (E : ExpSystem s k) (inp : RawExpSystemInput),
     k ≤ K ∧ E.base = baseVec ∧ inp.Encodes E ∧ encodeRawExpSystem inp = bs ∧ E.HasSolution}
 
-/-- **Corollary 7.2 (`\label{co:bounded-Semenov-polynomial-time}`, Fixed-Base `InP` Language,
-Zero Megatheorems)**: for *every* `s : ℕ`, *every* tuple of bases
-`baseVec : Fin s → AlgebraicClosure ℚ` avoiding `0` and `1` (roots of unity and non-roots of unity
-alike), and *every* variable cap `K : ℕ`, `fixedBaseBoundedVarLanguage baseVec K` belongs to
-`InP (id : List Bool → List Bool)` under standard Lean axioms alone. -/
+/-- **Corollary 7.2 (Fixed-Base `InP` Language, Zero Megatheorems)**: for *every* `s : ℕ`, *every*
+tuple of bases `baseVec : Fin s → AlgebraicClosure ℚ` avoiding `0` and `1` (roots of unity and
+non-roots of unity alike), and *every* variable cap `K : ℕ`, `fixedBaseBoundedVarLanguage baseVec K`
+belongs to `InP (id : List Bool → List Bool)` under standard Lean axioms alone. -/
 theorem fixedBaseBoundedVarLanguage_inP {s : ℕ} (baseVec : Fin s → AlgebraicClosure ℚ)
     (hb0 : ∀ i, baseVec i ≠ 0) (hb1 : ∀ i, baseVec i ≠ 1) (K : ℕ) :
     InP (id : List Bool → List Bool) (fixedBaseBoundedVarLanguage baseVec K) := by

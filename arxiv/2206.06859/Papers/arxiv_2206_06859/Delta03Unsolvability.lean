@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Computability.Primrec.List
 # Computable Two-Coloring Without $\Delta^0_3$ Hindman Solutions
 
 This module formalizes the $\Delta^0_3$-unsolvability of Hindman's theorem from Section 2 of
-Yuke Liao's paper (`arXiv:2206.06859v1`), proved under standard Lean axioms (`propext`,
+Yuke Liao's paper (`arXiv:2206.06859v6`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 - `delta03BlockGuessBit`, `delta03Candidates`, `delta03Choice`, `delta03Request`, and
@@ -62,16 +62,16 @@ Yuke Liao's paper (`arXiv:2206.06859v1`), proved under standard Lean axioms (`pr
 
 ## Source correspondence
 
-- Construction (`mypaper_test.tex:315–347`, `arXiv:2206.06859v1`): `delta03BlockGuessBit`,
+- Construction (`mypaper_test.tex:315–347`, `arXiv:2206.06859v6`): `delta03BlockGuessBit`,
   `delta03Candidates`, `delta03Choice`, `delta03Request`, `delta03Coloring`.
-- Lemma 2.5 (`\label{lem:oldlem2}`, `mypaper_test.tex:354–370`, `arXiv:2206.06859v1`):
+- Lemma 2.5 (`mypaper_test.tex:354–370`, `arXiv:2206.06859v6`):
   `lem_oldlem2`.
-- Lemma 2.6 (`\label{lem:c1s2:final2}`, `mypaper_test.tex:374–393`, `arXiv:2206.06859v1`):
+- Lemma 2.6 (`mypaper_test.tex:374–393`, `arXiv:2206.06859v6`):
   `lem_c1s2_final2`.
-- Theorem 2.7 (`\label{prop:result0}`, `mypaper_test.tex:397–405`, `arXiv:2206.06859v1`):
+- Theorem 2.7 (`mypaper_test.tex:397–405`, `arXiv:2206.06859v6`):
   `delta03Coloring_separates`, `not_isRestrictedHindmanSolution_delta03Coloring`, `prop_result0`.
-- Lemma 2.8 (`mypaper_test.tex:409–411`, `arXiv:2206.06859v1`): `hindman_apartness_thinning`.
-- Theorem 2.9 (`mypaper_test.tex:415–417`, `arXiv:2206.06859v1`):
+- Lemma 2.8 (`mypaper_test.tex:409–411`, `arXiv:2206.06859v6`): `hindman_apartness_thinning`.
+- Theorem 2.9 (`mypaper_test.tex:415–417`, `arXiv:2206.06859v6`):
   `delta03Coloring_not_isHindmanSolution`, `delta03_unsolvability`.
 
 ## Formalization Notes

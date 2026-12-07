@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A M Ishtiaque Mahbub, Viet-Anh Le, Andreas
    A. Malikopoulos, "A Safety-Prioritized Receding Horizon Control Framework for Platoon
-   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v1),
+   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v2),
    https://arxiv.org/abs/2205.10673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes, under standard Lean axioms, leader-to-tail excess spacing,
 piecewise-braking catch-up timing formulas, trajectory-level necessary roadway feasibility
-screens, and multi-vehicle boundary counterexamples in `arXiv:2205.10673v1`.
+screens, and multi-vehicle boundary counterexamples in `arXiv:2205.10673v2`.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ screens, and multi-vehicle boundary counterexamples in `arXiv:2205.10673v1`.
 
 ## Formalization Notes
 
-* **Sufficiency vs. necessary screen in Lemma 2 (`arXiv:2205.10673v1`, and Remark 4,
+* **Sufficiency vs. necessary screen in Lemma 2 (`arXiv:2205.10673v2`, and Remark 4,
   `main.tex:436-439`)**:
   Lemma 2 states that Problem 1 is feasible if (11) (`L_s > L`) or (12) (`L_s ≤ L`) holds, while
   Remark 4 notes these conditions do not guarantee a solution to Problem 1. Because the proof's
@@ -71,7 +71,7 @@ screens, and multi-vehicle boundary counterexamples in `arXiv:2205.10673v1`.
   `v_i(t^p) = v_1(t^p)` under bounded `u_{\max}` or dynamic safe gaps `\rho_i v_1(t^p) + s_0`,
   (11) can hold when no `IsPlatoonControlSolution` exists; see
   `counterexample_lemma2_case_a_not_sufficient`.
-* **Sign and guard discrepancies in Lemma 2 Case (b) (`arXiv:2205.10673v1`, `main.tex:417-435`)**:
+* **Sign and guard discrepancies in Lemma 2 Case (b) (`arXiv:2205.10673v2`, `main.tex:417-435`)**:
   In Case (b) (`L_s ≤ L`, printed as `L_s ≥ L` at `main.tex:433`), closing `\Delta p_s > 0`
   post-switch requires `v_N(t^0)\tau_p - (L_s + v_{\min}(\tau_p - \tau_s)) = \Delta p_s`, giving
   `\tau_p = (-\Delta p_s + v_{\min}\tau_s - L_s) / (v_{\min} - v_N(t^0))` under

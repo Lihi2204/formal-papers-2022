@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Onnis, "On the general Smarandache's
-   sigma product of digits", arXiv:2203.07227 (v1), https://arxiv.org/abs/2203.07227. Original
+   sigma product of digits", arXiv:2203.07227 (v2), https://arxiv.org/abs/2203.07227. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ Lean axioms.
 
 Formalizes Sections 4.1, 4.2, and the parity-split bound and Table 3 values in Section 4.3
 (Eq. , lines 545–587 and 621–633) of Luca Onnis, *On the general Smarandache's
-sigma product of digits*, `arXiv:2203.07227v1`, `main.tex`.
+sigma product of digits*, `arXiv:2203.07227v2`, `main.tex`.
 
 ## Formalization Notes
 

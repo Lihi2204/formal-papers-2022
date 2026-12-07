@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ $\widehat{w} = P_{\mathrm{zer}(S + T)}(U(\widehat{w}))$ (`viscosityFixedPoint S 
 viscosity-type, constant-inertial viscosity-type, and variable-inertial viscosity-type
 forward-reflected-backward (FRB) splitting methods with self-adaptive step sizes on general real
 Hilbert spaces under standard Lean axioms in Izuchukwu, Reich, Shehu, and Taiwo
-(`arXiv:2208.06871v4`, `IRST.tex`):
+(`arXiv:2208.06871v1`, `IRST.tex`):
 
 1. **Variable-inertial viscosity FRB splitting**:
    for maximally monotone $S$, monotone $L$-Lipschitz $T$ ($L > 0$) with
@@ -66,7 +66,7 @@ Hilbert spaces under standard Lean axioms in Izuchukwu, Reich, Shehu, and Taiwo
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`, lines 615–754):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`, lines 615–754):
 - Lemma 5.2 (`IRST.tex:630-681`, boundedness of iterates for Algorithm 5.1):
   `isBounded_range_viscosityFRBSeq`.
 - Theorem 5.3 (`IRST.tex:685-721`, strong convergence to $\widehat{w} = P_{(S + T)^{-1}(0)}

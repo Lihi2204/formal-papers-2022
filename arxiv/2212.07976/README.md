@@ -1,19 +1,21 @@
-# Bi-invariance for Uniform Strategies on Event Structures (`arXiv:2212.07976v1`)
+# Bi-invariance for Uniform Strategies on Event Structures (`arXiv:2212.07976v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the definitions, constructions, lemmas, propositions, examples, and proofs
-of `arXiv:2212.07976v1`, verified under standard Lean axioms (`propext`, `Classical.choice`,
+of `arXiv:2212.07976v4`, verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record two statement discrepancies encountered when formalizing Hugo Paquet,
-*"Bi-invariance for Uniform Strategies on Event Structures"*, `arXiv:2212.07976v1`
+*"Bi-invariance for Uniform Strategies on Event Structures"*, `arXiv:2212.07976v4`
 (`fscd.tex`), together with their counterexamples and repairs in
 `namespace Papers.arxiv_2212_07976`.
 
 ### 1. Wreath-Product Group Law on $\neg_{\oc A}$ (`fscd.tex`, §2.2, lines 653–672)
 
-- **Source statement (`arXiv:2212.07976v1`, §2.2, Lemma on $\oc A$, lines 653–672)**: For a
+- **Source statement (`arXiv:2212.07976v4`, §2.2, Lemma on $\oc A$, lines 653–672)**: For a
   negative game $A$, the paper defines
   $$\neg_{\oc A} = \{ (\pi, (\alpha_i)_{i \in \omega}) \mid \pi \text{ is a permutation of } \omega,\ \alpha_i \in \neg_A \}$$
   "under componentwise multiplication", with action on $\oc A = \bigparallel_{i \in \omega} A$
@@ -41,7 +43,7 @@ The notes below record two statement discrepancies encountered when formalizing 
 
 ### 2. Hereditary Conflict Closure in the Copycat Event Structure $\mathrm{cc}_A$ (`fscd.tex`, §5, lines 963–970)
 
-- **Source statement (`arXiv:2212.07976v1`, §5, Definition of $\mathrm{cc}_A$, lines 963–970)**:
+- **Source statement (`arXiv:2212.07976v4`, §5, Definition of $\mathrm{cc}_A$, lines 963–970)**:
   The paper states that $\mathrm{cc}_A$ "has the same events as $A^\perp \parallel A$, and the same
   polarity and conflict relation", while defining $\leq_{\mathrm{cc}_A}$ as the transitive closure
   of $\leq_{A^\perp \parallel A}$ together with $\{((0, a), (1, a)) \mid \mathrm{pol}_A(a) = +\}$
@@ -74,7 +76,7 @@ The notes below record two statement discrepancies encountered when formalizing 
 - **Title**: *Bi-invariance for Uniform Strategies on Event Structures*
 - **Author(s)**: Hugo Paquet
 - **Copyright**: Copyright © 2022 Hugo Paquet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.07976 (`arXiv:2212.07976v1`); DOI: https://doi.org/10.46298/entics.10498; Electronic Notes in Theoretical Informatics and Computer Science, Volume 1 - Proceedings of MFPS XXXVIII (February 22, 2023) entics:10498
+- **Source**: https://arxiv.org/abs/2212.07976 (`arXiv:2212.07976v4`); DOI: https://doi.org/10.46298/entics.10498; Electronic Notes in Theoretical Informatics and Computer Science, Volume 1 - Proceedings of MFPS XXXVIII (February 22, 2023) entics:10498
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -85,7 +87,7 @@ All declarations live in `namespace Papers.arxiv_2212_07976` and depend only on 
 axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, external megatheorems,
 or conditional conjecture hypotheses.
 
-The formalization covers all sections of `arXiv:2212.07976v1`:
+The formalization covers all sections of `arXiv:2212.07976v4`:
 
 1. **Motivating token game and uniform vs. non-uniform strategies (§1.1, `TokenExamples.lean`)**:
    the discrete token game `tokenGame` on `Polarity × ℕ` with `Neg = Pos = Equiv.Perm ℕ`, the three

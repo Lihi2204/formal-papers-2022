@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,11 +27,11 @@ import Mathlib.Tactic.Ring
 # Quantum Circuit Primitives and Phase Estimation (Lemma 1)
 
 This module formalizes the reusable quantum-circuit primitives and Lemma 1 of Li & Shang
-(arXiv:2209.04162):
+(`arXiv:2209.04162v1`):
 
 - **Unitary circuit primitives**: controlled unitary powers `ctrlPow`, Kronecker-product unitaries
   `kroneckerUnitary`, ancilla/register projections (`projAncilla`, `extractAncilla`, `projFirst`).
-- **Lemma 1 (`lem:phase estimation`, `main.tex:196–205`, Cleve et al. 1998)**: explicit unitary
+- **Lemma 1 (`main.tex:196–205`, Cleve et al. 1998)**: explicit unitary
   `qpeUnitary A τ` over `ι × ZMod (2 ^ τ)` built from `Cslib.Quantum.qft (2 ^ τ)` and
   `ctrlPow A (2 ^ τ)`, exact action on eigenvectors (`qpeAmp τ φ`), exact preservation of
   `1`-eigenvectors, and the Jordan-inequality error bound
@@ -356,14 +356,14 @@ theorem norm_projFirst_sub_le [Fintype ι] [Fintype κ] [DecidableEq ι] (g : ι
 
 end CircuitPrimitives
 
-/-! ## Lemma 1: Quantum phase estimation (`lem:phase estimation`, `main.tex:196–205`) -/
+/-! ## Lemma 1: Quantum phase estimation (`main.tex:196–205`) -/
 
 section PhaseEstimation
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Quantum Phase Estimation unitary (`lem:phase estimation`, `main.tex:196–205`, Cleve et al.
-1998)**: `U_qee(A, τ) = (I ⊗ QFT_{2^τ}†) · ctrl(A) · (I ⊗ QFT_{2^τ})` on `ι × ZMod (2 ^ τ)`. -/
+/-- **Quantum Phase Estimation unitary (Lemma 1, `main.tex:196–205`, Cleve et al. 1998)**:
+`U_qee(A, τ) = (I ⊗ QFT_{2^τ}†) · ctrl(A) · (I ⊗ QFT_{2^τ})` on `ι × ZMod (2 ^ τ)`. -/
 noncomputable def qpeUnitary (A : Matrix.unitaryGroup ι ℂ) (τ : ℕ) :
     Matrix.unitaryGroup (ι × ZMod (2 ^ τ)) ℂ :=
   kroneckerUnitary 1 (qft (2 ^ τ))⁻¹ * ctrlPow A (2 ^ τ) * kroneckerUnitary 1 (qft (2 ^ τ))
@@ -417,7 +417,7 @@ private theorem applyMatrix_qft_ket_zero (N : ℕ) [NeZero N] :
   rw [Finset.sum_ite_eq']
   simp only [Finset.mem_univ, ↓reduceIte, qft_apply, mul_zero, AddChar.map_zero_eq_one, mul_one]
 
-/-- **Lemma 1 (`lem:phase estimation`) — Eigenvector Action (`main.tex:415–416`)**:
+/-- **Lemma 1 — Eigenvector Action (`main.tex:415–416`)**:
 If `A |ψ⟩ = e^{i φ} |ψ⟩`, then `U_qee(A, τ) (|ψ⟩ ⊗ |0^τ⟩) = |ψ⟩ ⊗ |ξ(φ)⟩`. -/
 theorem qpeUnitary_apply_eigenvector (A : Matrix.unitaryGroup ι ℂ) (τ : ℕ)
     {ψ : EuclideanSpace ℂ ι} {φ : ℝ}
@@ -439,7 +439,7 @@ theorem qpeUnitary_apply_eigenvector (A : Matrix.unitaryGroup ι ℂ) (τ : ℕ)
   congr 2
   ring
 
-/-- **Lemma 1 (`lem:phase estimation`) — Fixed-Point Preservation (`main.tex:415`)**:
+/-- **Lemma 1 — Fixed-Point Preservation (`main.tex:415`)**:
 If `A |ψ⟩ = |ψ⟩`, then `U_qee(A, τ) (|ψ⟩ ⊗ |0^τ⟩) = |ψ⟩ ⊗ |0^τ⟩`. -/
 theorem qpeUnitary_apply_fixed (A : Matrix.unitaryGroup ι ℂ) (τ : ℕ)
     {ψ : EuclideanSpace ℂ ι} (hfix : applyMatrix (A : Matrix ι ι ℂ) ψ = ψ) :

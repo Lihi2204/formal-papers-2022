@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,7 +40,7 @@ import TauCeti.RingTheory.Polynomial.Resultant.Discriminant
 # Spectral Curve Function Field, Smoothness, and Shifted Coefficients
 
 Constructs the bivariate polynomial defining the trigonal spectral curve
-`\mu^3 + \mathcal{A}(\lambda)\mu + \mathcal{B}(\lambda) = 0` of `arXiv:2211.12895v1` and
+`\mu^3 + \mathcal{A}(\lambda)\mu + \mathcal{B}(\lambda) = 0` of `arXiv:2211.12895v2` and
 establishes affine smoothness under squarefree discriminant, the degree-3 finite-place different
 formula, and the `\lambda = \infty` valuation estimates for the shifted cubic, proved under
 standard Lean axioms.
@@ -59,7 +59,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Discussions & conclusions
+* `manres.tex` (`arXiv:2211.12895v2`), Discussions & conclusions
   (`\label{eq.curve.mu}`–`\label{eq.disc}`, lines 1049–1081): `spectralCurveMvPoly`,
   `spectralCurve_smooth_ideal_eq_top`, `monodromyCurve_finrank_and_finite_different`.
 -/

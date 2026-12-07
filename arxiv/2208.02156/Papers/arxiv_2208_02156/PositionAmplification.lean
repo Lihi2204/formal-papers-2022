@@ -51,7 +51,7 @@ Corresponds to `main.tex`, Section 3 (lines 275–310):
 None in Section 3.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -64,6 +64,7 @@ variable {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
 
 /-- Joint distribution $P(x, a) = P(x) P(a \mid x)$ of particle position $x \in \mathcal{X}$ and
 macroscopic pointer reading $a \in \mathcal{A}$ (`main.tex:294–301`). -/
+@[expose]
 noncomputable def jointPositionPointer (P : Measure X) (L : Kernel X A) : Measure (X × A) :=
   P ⊗ₘ L
 
@@ -74,6 +75,7 @@ lemma jointPositionPointer_def (P : Measure X) (L : Kernel X A) :
 
 /-- Marginal pointer distribution $P(a) = \int_{\mathcal{X}} P(x) P(a \mid x)\,dx$ induced by
 prior $P$ and amplifier kernel $L$ (`Eq. (8)`, `main.tex:300`). -/
+@[expose]
 noncomputable def marginalPointer (P : Measure X) (L : Kernel X A) : Measure A :=
   L ∘ₘ P
 
@@ -86,6 +88,7 @@ variable [StandardBorelSpace X] [Nonempty X]
 
 /-- Bayesian posterior kernel $P(x \mid a)$ (`L†P`) inferring the pre-existing microscopic
 position $x$ from an observed pointer reading $a$ (`Eq. (8)`, `main.tex:300`). -/
+@[expose]
 noncomputable def posteriorPositionKernel (P : Measure X) (L : Kernel X A)
     [IsFiniteMeasure P] [IsFiniteKernel L] : Kernel A X :=
   L†P
@@ -132,6 +135,7 @@ variable {X A : Type*} [MeasurableSpace X]
 
 /-- Marginal pointer density $P(a) = \int_{\mathcal{X}} P(x) P(a \mid x)\,d\mu(x)$ (`Eq. (8)`,
 `main.tex:300`). -/
+@[expose]
 noncomputable def marginalDensity (μ : Measure X) (priorDens : X → ℝ≥0∞)
     (likelihoodDens : X → A → ℝ≥0∞) (a : A) : ℝ≥0∞ :=
   ∫⁻ x, priorDens x * likelihoodDens x a ∂μ
@@ -144,6 +148,7 @@ lemma marginalDensity_def (μ : Measure X) (priorDens : X → ℝ≥0∞)
 
 /-- Bayes posterior density $P(x \mid a) = P(x) \frac{P(a \mid x)}{P(a)}$ (`Eq. (8)`,
 `main.tex:300`). -/
+@[expose]
 noncomputable def bayesPosteriorDensity (μ : Measure X) (priorDens : X → ℝ≥0∞)
     (likelihoodDens : X → A → ℝ≥0∞) (x : X) (a : A) : ℝ≥0∞ :=
   priorDens x * (likelihoodDens x a / marginalDensity μ priorDens likelihoodDens a)
@@ -329,6 +334,7 @@ section DiscretePMFBayes
 
 /-- Discrete Bayes posterior `PMF` $P(x \mid a) = P(x) \frac{P(a \mid x)}{P(a)}$ on countable or
 lattice position and pointer spaces (`Eq. (8)`, `main.tex:300`). -/
+@[expose]
 noncomputable def bayesPosteriorPMF {X A : Type*} (p : PMF X) (L : X → PMF A)
     (a : A) (ha : (p.bind L) a ≠ 0) : PMF X :=
   ⟨fun x ↦ p x * (L x a / (p.bind L) a),

@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Eustasio del Barrio, Alberto Gonzalez-Sanz,
 Jean-Michel Loubes, Jonathan Niles-Weed, "An improved central limit theorem and fast convergence
-rates for entropic transportation costs", arXiv:2204.09105 (v1), https://arxiv.org/abs/2204.09105
+rates for entropic transportation costs", arXiv:2204.09105 (v2), https://arxiv.org/abs/2204.09105
 (SIAM Journal on Mathematics of Data Science, 2023, DOI: 10.1137/22m149260x). Original paper
 copyright (c) 2022-2023 Eustasio del Barrio, Alberto Gonzalez-Sanz, Jean-Michel Loubes, Jonathan
 Niles-Weed, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
@@ -29,7 +29,7 @@ import TauCeti.Probability.Exchangeability.ConditionallyIID.WeakConvergence
 # Convergence Rates for Sinkhorn Divergences (**Section 5**, **Theorem 5.1**)
 
 Formalization of Section 5 (, `sinkhornFINAL.tex:964–1087`) of
-`arXiv:2204.09105v1`:
+`arXiv:2204.09105v2`:
 - Quadratic Sinkhorn divergence $D_\varepsilon(P, Q) = S_\varepsilon(P, Q) - \frac{1}{2}(
   S_\varepsilon(P, P) + S_\varepsilon(Q, Q))$ (`sinkhornDiv`, `unitSinkhornDiv`), symmetry,
   diagonal vanishing, temperature rescaling, nonnegativity, strict definiteness, equivalence with

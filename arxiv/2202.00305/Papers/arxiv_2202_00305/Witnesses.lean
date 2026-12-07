@@ -19,7 +19,7 @@ import TauCeti.Algebra.Lie.Sl2.Basic
 This module constructs concrete complex semisimple non-Lie Leibniz algebra witnesses, the nilpotent
 sharpness witness, and compiling counterexamples to three flawed structural assertions in Ivan
 Kaygorodov, Karimbergen Kudaybergenov, and Inomjon Yuldashev, *Local derivations of semisimple
-Leibniz algebras* (`arXiv:2202.00305v1`):
+Leibniz algebras* (`arXiv:2202.00305v2`):
 
 1. **Simplicity of `sl (Fin (n + 2)) K`** over characteristic-zero fields
    (`isSimple_specialLinear`).
@@ -28,15 +28,15 @@ Leibniz algebras* (`arXiv:2202.00305v1`):
    - `nonLie_semisimple_witness_sl2_std`: non-adjoint `sl₂(ℂ) ⋉ V₁`.
    - `nilpotent_sharpness_witness`: the 2-dimensional nilpotent algebra `RightLeibnizWitness ℂ`,
      which is non-semisimple and admits a proper local derivation.
-3. **Erratum 1** (`arXiv:2202.00305v1`, Theorem in Section 1.1, lines 123–125):
+3. **Erratum 1** (`arXiv:2202.00305v2`, Theorem in Section 1.1, lines 123–125):
    `not_exists_isCompl_leibnizKernel_rightLeibnizWitness` refutes the claim that every
    finite-dimensional Leibniz algebra over a field of characteristic zero splits as `S ⋉ I` where
    `I` is the Leibniz kernel.
-4. **Erratum 2** (`arXiv:2202.00305v1`, lines 152–156):
+4. **Erratum 2** (`arXiv:2202.00305v2`, lines 152–156):
    `L₃ := (sl₂(ℂ) × sl₂(ℂ)) ⋉ (Sl2LeftAdj ⊕ Sl2TensorSq)` is semisimple and indecomposable, yet
    its first summand `(sl₂(ℂ) × sl₂(ℂ)) ⋉ Sl2LeftAdj` is decomposable
    (`isDecomposable_sl2LeftAdj_semiDirect`).
-5. **Erratum 3** (`arXiv:2202.00305v1`, `\eqref{derirred}`, lines 158–167):
+5. **Erratum 3** (`arXiv:2202.00305v2`, `\eqref{derirred}`, lines 158–167):
    On the same indecomposable semisimple algebra `L₃`, neither irreducible summand is isomorphic to
    `sl₂(ℂ) × sl₂(ℂ)` as a module (`Γ_S = ∅`), yet projecting the first `sl₂(ℂ)` factor onto
    `Sl2LeftAdj` yields a global derivation not of the form `semiDirectDerivOfParts a 0 π`

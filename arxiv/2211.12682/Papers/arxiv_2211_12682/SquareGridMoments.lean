@@ -48,11 +48,10 @@ refutation of the planar higher-moment bound for all $k \ge 2$.
 
 ## Source correspondence
 
-* Section 2, Lemma 2.1 (`\label{lem-Holder}`, `main.tex:129-136`) and Eq. (2.1)
-  (`\label{eq-conjecture}`, `main.tex:138-142`): `holder_distinctDistances_bound`,
-  `holder_allPairs_distinctDistances_bound`, `erdosPlanarConjecture_of_higherMomentBound`,
-  `not_erdosHigherMomentPlanarBound`.
-* Section 3, Eq. (3.1) (`\label{eq-energy estimate}`, `main.tex:147-150`) and Theorem 3.4
+* Section 2, Lemma 2.1 (`main.tex:129-136`) and Eq. (2.1) (`main.tex:138-142`):
+  `holder_distinctDistances_bound`, `holder_allPairs_distinctDistances_bound`,
+  `erdosPlanarConjecture_of_higherMomentBound`, `not_erdosHigherMomentPlanarBound`.
+* Section 3, Eq. (3.1) (`main.tex:147-150`) and Theorem 3.4
   (`main.tex:190-194`): `planarSquareGrid`, `planarSquareGrid_distanceEnergy_sandwich`,
   `planarSquareGrid_distanceEnergy_isTheta`, `planarSquareGrid_allPairsDistanceEnergy_isTheta`.
 

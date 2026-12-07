@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liang Hong, "On several properties of
-   uniformly optimal search plans", arXiv:2206.06450 (v1), https://arxiv.org/abs/2206.06450.
+   uniformly optimal search plans", arXiv:2206.06450 (v2), https://arxiv.org/abs/2206.06450.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 main properties of uniformly optimal stationary search plans established in Section 3 of Liang
-Hong (2022), *On several properties of uniformly optimal search plans* (`arXiv:2206.06450v1`),
+Hong (2022), *On several properties of uniformly optimal search plans* (`arXiv:2206.06450v2`),
 together with the sharp repaired hypotheses needed for full mathematical validity:
 
 1. **Asymptotic certainty of detection** (`Papers.«arxiv-2206.06450».theorem_3_1`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. H. Nzokem, V. T. Montshiwa, "Fitting
    Generalized Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach",
-   arXiv:2205.00586 (v1), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
+   arXiv:2205.00586 (v2), https://arxiv.org/abs/2205.00586. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -67,7 +67,7 @@ upper stability-index boundary under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 1 & Section 2:
+- `arXiv:2205.00586v2`, Section 1 & Section 2:
   - Eq. 1.1: `gtsLevyDensity`, `gtsLevyMeasure`, `GTSParams`.
   - Eq. 2.1: `gtsTemperingFn`.
   - Eq. 2.2: `stableLevyDensity`, `stableLevyMeasure`.
@@ -80,14 +80,14 @@ upper stability-index boundary under standard Lean axioms.
     `integrable_min_one_abs_gtsLevyMeasure`, `hasLevyTailMoment_gtsLevyMeasure`,
     `integrable_id_gtsLevyMeasure`, `integrable_pow_gtsLevyMeasure`,
     `integral_pow_gtsLevyMeasure`, `integrable_exp_restrict_one_le_abs_gtsLevyMeasure`.
-- `arXiv:2205.00586v1`, Section 3.2 & Section 4, Table 2:
+- `arXiv:2205.00586v2`, Section 3.2 & Section 4, Table 2:
   - `GTSParams.toFin7`, `GTSParams.ofFin7`, `gtsInteriorDomain`, `GTSParams.sp500Fit`,
     `GTSParams.spyFit`, `GTSParams.btcFit`.
 
 ## Formalization notes
 
 - **Upper stability-index boundary $\beta_\pm = 1$ in Eq. 1.1 and Eq. 2.5**:
-  `arXiv:2205.00586v1` states the parameter range
+  `arXiv:2205.00586v2` states the parameter range
   $0 \le \beta_+ \le 1$, $0 \le \beta_- \le 1$, $\alpha_\pm \ge 0$, $\lambda_\pm \ge 0$ in Eq. 1.1
   and asserts $\int_{-\infty}^{+\infty} \min(1, |x|)\,V(dx) < +\infty$ in Eq. 2.5. At the upper
   endpoint $\beta_+ = 1$ (or $\beta_- = 1$) with $\alpha_+ > 0$ (respectively $\alpha_- > 0$),

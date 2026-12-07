@@ -26,17 +26,16 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Oracle Estimator Calculus, Stein Risk Decompositions, and High-Probability Class Bounds
 
 Formalizes Tweedie's formula, Stein's lemma for locally absolutely continuous functions, the risk
-decompositions `\eqref{risk-sum}` and `\eqref{risk-integral}`, James–Stein linear ERM optimality,
-Proposition `\ref{prop-abscont}` and the sawtooth counterexample, Proposition
-`\ref{prop-optimalproperties}`, and Lemma `\ref{lemma-prob}` (plus `classD0` and `classC0`
-counterparts) from `arXiv:2205.00336` under standard Lean axioms.
+decompositions Eq. (5) and Eq. (10), James–Stein linear ERM optimality,
+Proposition 1 and the sawtooth counterexample, Proposition 2, and Lemma 1
+(plus `classD0` and `classC0` counterparts) from `arXiv:2205.00336` under standard Lean axioms.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -122,7 +121,7 @@ theorem deriv_mixtureDensity (σ : ℝ) {n : ℕ} (θ : Fin n → ℝ) (x : ℝ)
       (n : ℝ)⁻¹ * ∑ i : Fin n, (θ i - x) / σ ^ 2 * phiSigma σ (x - θ i) :=
   (hasDerivAt_mixtureDensity σ θ x).deriv
 
-/-- Tweedie's formula \eqref{Tweedie} for the finite-mixture oracle estimator $d^*(x)$:
+/-- Tweedie's formula Eq. (1) for the finite-mixture oracle estimator $d^*(x)$:
 $d^*(x) = x + \sigma^2 f_\theta'(x) / f_\theta(x)$. -/
 theorem oracleEst_eq_tweedie {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (hn : 0 < n) (θ : Fin n → ℝ) (x : ℝ) :
     oracleEst σ θ x = x + σ ^ 2 * (deriv (mixtureDensity σ θ) x / mixtureDensity σ θ x) := by
@@ -440,7 +439,7 @@ private lemma integral_sureLoss_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     integral_finsetSum _ fun i _ ↦ hint_deriv i]
   simp
 
-/-- Stein's unbiased risk identity \eqref{risk-sum}: for $X_i \sim N(\theta_i, \sigma^2)$ and any
+/-- Stein's unbiased risk identity Eq. (5): for $X_i \sim N(\theta_i, \sigma^2)$ and any
 bounded locally absolutely continuous rule $d$ with $E[|d'(X_i)|] < \infty$, the compound risk
 equals the expected SURE loss $\mathbb{E}[\hat{R}_1(d)]$. -/
 theorem steinRiskDecomp_sum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -504,7 +503,7 @@ theorem steinRiskDecomp_sum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum]
   field_simp [hn_ne]
 
-/-- Right-derivative version of Stein's unbiased risk identity \eqref{risk-sum}. -/
+/-- Right-derivative version of Stein's unbiased risk identity Eq. (5). -/
 theorem steinRiskDecomp_sum_rightDeriv {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (hn : 0 < n) (θ : Fin n → ℝ)
     {X : Fin n → Ω → ℝ} (hlaw : ∀ i, HasLaw (X i) (gaussianReal (θ i) (sigmaSq σ)) P)
@@ -519,7 +518,7 @@ theorem steinRiskDecomp_sum_rightDeriv {Ω : Type*} [MeasurableSpace Ω] {P : Me
   simp only [sureLoss_def, sureLossRight_def]
   congr 3; exact Finset.sum_congr rfl fun i _ ↦ (hω i).symm
 
-/-- Mixture-integral risk decomposition \eqref{risk-integral}:
+/-- Mixture-integral risk decomposition Eq. (10):
 $R(d; \theta) = n^{-1}\sum_i E[(X_i - d(X_i))^2] +
 2\sigma^2 \int d'(t) f_\theta(t)\,dt - \sigma^2$. -/
 theorem steinRiskDecomp_integral {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -613,7 +612,7 @@ theorem sureLoss_affine_eq_sq_add (σ : ℝ) {n : ℕ} (hn : 0 < n) {x : Fin n �
     field_simp [hn_ne, hx.ne']
   rw [hsig]; ring
 
-/-- The James–Stein linear estimator \eqref{JamesStein} minimizes $\hat{R}_1(d_{a,b})$ over all
+/-- The James–Stein linear estimator Eq. (7) minimizes $\hat{R}_1(d_{a,b})$ over all
 affine rules $d_{a,b}(t) = a + b t$ whenever $S^2 > 0$. -/
 theorem jamesSteinHat_minimizes_sureLoss (σ : ℝ) {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : 0 < sampleSS x) (a b : ℝ) :
@@ -832,8 +831,9 @@ private lemma sawtoothRamp_lipschitzWith {u v : ℝ} (huv : u < v) :
     abs_of_nonneg (inv_pos.mpr (sub_pos.mpr huv)).le]; rfl
 
 /-- Explicit continuous piecewise-linear sawtooth overfitting function $d_{\text{sawtooth},a}$
-from Figure `\ref{fig-riskminimizers}`, with two evenly spaced knots between consecutive
+from Figure 1, with two evenly spaced knots between consecutive
 $x_j < x_{j+1}$, satisfying $d(x_i) = x_i$ and $d'(x_i) = a$. -/
+@[expose]
 def sawtoothOverfit {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (a t : ℝ) : ℝ :=
   x ⟨0, hn⟩ + a * (t - x ⟨0, hn⟩) +
     ∑ j : Fin (n - 1), (1 - a) * (x ⟨j.1 + 1, by omega⟩ - x ⟨j.1, by omega⟩) *
@@ -950,7 +950,7 @@ theorem sawtoothOverfit_absCont {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} (hx :
   exact hfull.lipschitzOnWith.absolutelyContinuousOnInterval
 
 /-- When $a = 0$, `sawtoothOverfit` is monotone non-decreasing (dashed curve in
-Figure `\ref{fig-riskminimizers}`). -/
+Figure 1). -/
 theorem sawtoothOverfit_monotone_zero {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} (hx : StrictMono x) :
     Monotone (sawtoothOverfit hn x 0) := by
   intro t₁ t₂ hle

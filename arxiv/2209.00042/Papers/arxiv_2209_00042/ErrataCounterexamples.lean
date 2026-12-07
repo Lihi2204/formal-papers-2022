@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando H. C. Dias, Lucia Williams,
    Brendan Mumey, Alexandru I. Tomescu, "Minimum Flow Decomposition in Graphs with Cycles using
-   Integer Linear Programming", arXiv:2209.00042 (v1), https://arxiv.org/abs/2209.00042.
+   Integer Linear Programming", arXiv:2209.00042 (v4), https://arxiv.org/abs/2209.00042.
    Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Papers.arxiv_2209_00042.WalkDecomposition
 # Counterexamples and Disproofs for Case-1 Paper Discrepancies
 
 Formalizes concrete genuine-carrier counterexamples on `FlowNetwork` witnesses for the 9 Case-1
-discrepancies in `main.tex` (`arXiv:2209.00042v1`):
+discrepancies in `main.tex` (`arXiv:2209.00042v4`):
 
 1. **Discrepancy 1 (`fig8Net`, `errata_pc_withoutOutBound_single`,
    `errata_modPC_withoutOutBound_k2_feasible`)**: omitting the out-degree bound
@@ -54,7 +54,7 @@ discrepancies in `main.tex` (`arXiv:2209.00042v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): lines 287, 337, 345, 441,
+- `main.tex` (`arXiv:2209.00042v4`): lines 287, 337, 345, 441,
   601, 607, 613, 810, 813, 815, 816, 836, 838, 858, 860, 861, 863, 864, 874, 894, 896, 897.
 -/
 

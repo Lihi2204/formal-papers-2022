@@ -30,7 +30,7 @@ import TauCeti.Algebra.Lie.Killing.JordanDecomposition.Representation
 # Omirov's Derivation-Algebra Dimension Invariant for $R_1$ and $R_2$
 
 This module formalizes B. Omirov's computational proof reported in Section 3 of
-V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271v1`),
+V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie algebras* (`arXiv:2203.10271`),
 proving that for Favre's 7-dimensional characteristically nilpotent Lie algebra $\mathfrak{n}_7$,
 the two 9-dimensional maximal solvable extensions $R_1$ and $R_2$ of $K \times \mathfrak{n}_7$
 have derivation algebras of dimensions `13` and `12` respectively (while the extension
@@ -43,20 +43,20 @@ derivation dimension `13`).
 * `Papers.arxiv_2203_10271.finrank_derivation_snoblR2`: $\dim \mathrm{Der}(R_2) = 12$ (using the
   non-central outer derivation $d_3 : e_2 \mapsto e_6,\, e_3 \mapsto e_7$).
 * `Papers.arxiv_2203_10271.finrank_derivation_snoblR2Central`:
-  $\dim \mathrm{Der}(R_{2,\mathrm{central}}) = 13$ (verifying the Section 3 erratum that an outer
-  central derivation $d_2 : e_2 \mapsto e_7$ has inner commutators with
+  $\dim \mathrm{Der}(R_{2,\mathrm{central}}) = 13$ (verifying the Section 3 clarification that an
+  outer central derivation $d_2 : e_2 \mapsto e_7$ has inner commutators with
   $\mathrm{Der}(\mathfrak{n}_7)$ and does not drop the derivation dimension to `12`).
 * `Papers.arxiv_2203_10271.isEmpty_lieEquiv_snoblR1_snoblR2_via_derivation`: second proof that
   `snoblR1 K` and `snoblR2 K` are non-isomorphic over any field `K` of characteristic zero.
 
 ## Source correspondence
 
-* Section 3 of Gorbatsevich (`arXiv:2203.10271v1`): B. Omirov's derivation-algebra dimension
+* Section 3 of Gorbatsevich (`arXiv:2203.10271`): B. Omirov's derivation-algebra dimension
   comparison $\dim \mathrm{Der}(R_1) = 13 \ne 12 = \dim \mathrm{Der}(R_2)$.
 
 ## Formalization Notes
 
-* In Section 3 of `arXiv:2203.10271v1`, the text proposes using the central derivation
+* In Section 3 of `arXiv:2203.10271`, the text proposes using the central derivation
   $X_1 \mapsto X_7$ on $\mathfrak{n}_7$ to form the non-split extension $R_2$ with
   $\dim \mathrm{Der}(R_2) = 12$. On Favre's algebra `FavreN7 K`, $e_1 \mapsto e_7$ is inner
   (`favreCentralDeriv1_eq_ad`), and the outer central derivation $d_2 : e_2 \mapsto e_7$ still
@@ -599,10 +599,10 @@ theorem finrank_derivation_snoblR2 (K : Type*) [Field K] [CharZero K] :
   rw [(snoblExtR2EquivFun K).finrank_eq, Module.finrank_prod, Module.finrank_prod,
     Module.finrank_prod, Module.finrank_self, Module.finrank_fin_fun]
 
-/-- Section 3 erratum verification: forming the extension $R_{2,\mathrm{central}}$ with the outer
-central derivation $d_2 : e_2 \mapsto e_7$ yields $\dim \mathrm{Der}(R_{2,\mathrm{central}}) = 13$
-rather than $12$, because $[D, d_2] \in \mathrm{IDer}(\mathfrak{n}_7)$ for every derivation $D$ of
-`FavreN7 K`. -/
+/-- Section 3 clarification verification: forming the extension $R_{2,\mathrm{central}}$ with the
+outer central derivation $d_2 : e_2 \mapsto e_7$ yields
+$\dim \mathrm{Der}(R_{2,\mathrm{central}}) = 13$ rather than $12$, because
+$[D, d_2] \in \mathrm{IDer}(\mathfrak{n}_7)$ for every derivation $D$ of `FavreN7 K`. -/
 theorem finrank_derivation_snoblR2Central (K : Type*) [Field K] [CharZero K] :
     Module.finrank K (LieDerivation K (snoblR2Central K) (snoblR2Central K)) = 13 := by
   have hψ : (derivX K + derivD2 K).lineHom =

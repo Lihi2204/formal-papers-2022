@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Alexandrov, "On W-operators and
-   superintegrability for dessins d'enfant", arXiv:2212.10952 (v1),
+   superintegrability for dessins d'enfant", arXiv:2212.10952 (v2),
    https://arxiv.org/abs/2212.10952, DOI: https://doi.org/10.1140/epjc/s10052-023-11308-1.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ Formalizes the Miwa parametrization `evalMiwa` (Eq. (18) of `MM.tex`), the compl
 superintegrability theorem `𝔼[s_μ(A * (Zᴴ * Z))] = [N]^μ · s_μ(A)` under
 `stdComplexGaussianMatrix N M`, the repaired Ambjørn--Chekhov positive-definite Hermitian matrix
 model Eqs. (19)–(20) for `M ≤ N` and positive diagonal `Λ = diag(λ₁, ..., λ_M)`, and the
-Erratum 2 counterexamples for `arXiv:2212.10952v1`.
+Erratum 2 counterexamples for `arXiv:2212.10952v2`.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Erratum 2 counterexamples for `arXiv:2212.10952v1`.
 
 ## Source correspondence
 
-`MM.tex` (`arXiv:2212.10952v1`), Section 3: Eqs. (18)–(20).
+`MM.tex` (`arXiv:2212.10952v2`), Section 3: Eqs. (18)–(20).
 
 ## Formalization Notes
 
@@ -1146,7 +1146,7 @@ theorem integral_laguerreCone_expTimeCoeff_eq_coeff_zMiwaDeg {N M : ℕ} (hMN : 
 
 end RepairedLaguerreModel
 
-/-! ### 4. Erratum 2 counterexamples and non-vacuity witness (`arXiv:2212.10952v1`) -/
+/-! ### 4. Erratum 2 counterexamples and non-vacuity witness (`arXiv:2212.10952v2`) -/
 
 section ErratumTwoCounterexamples
 
@@ -1251,7 +1251,7 @@ theorem laguerre_nonvacuity_witness_two_three :
     norm_num
 
 /-- **Erratum 2 (sign discrepancy at `M = N = 1`, `Λ = 1`, `λ = ⊥`)**:
-literal Eq. (20) of `arXiv:2212.10952v1` (`MM.tex:447`) includes the prefactor `(-det Λ)^N`,
+literal Eq. (20) of `arXiv:2212.10952v2` (`MM.tex:447`) includes the prefactor `(-det Λ)^N`,
 which at `M = N = 1`, `Λ = 1`, `λ = ⊥` produces `(-1)^1 · 1 = -1 ≠ +1`. -/
 theorem laguerre_sign_error_counterexample :
     (((-((Matrix.diagonal fun _ : Fin 1 ↦ (1 : ℂ)).det)) ^ (1 : ℕ)) *

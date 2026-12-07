@@ -33,26 +33,26 @@ partition corollaries—are proved strictly under standard Lean axioms (`propext
 
 ## Main declarations
 
-* **$\chi$-boundedness for $\{K_n, F^{(1)}_n\}$-free graphs (`\label{lem-path-chibounded}`)**:
+* **$\chi$-boundedness for $\{K_n, F^{(1)}_n\}$-free graphs (Lemma 2.2)**:
   `graphF1IsoSubdividedStar`, `cChi`, `lem_path_chibounded`,
   `lem_path_chibounded_chromaticNumber`.
 * **Geometric-sum bound $\xi_{n,i}$**:
   `xiStar`, `xiStar_def`, `xiStar_zero`, `xiStar_one`, `xiStar_succ`, `xiStar_mono`,
   `three_le_cliqueRamsey_pred_self`, `xiStar_eq_div`.
-* **Neighborhood induced-star partition bound (`\label{lem-2-indstar}`)**:
+* **Neighborhood induced-star partition bound (Lemma 2.3)**:
   `lem_2_indstar`, `lem_2_indstar_union`, `lem_2_indstar_exists_partition`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2205.14466v2`, L1388–1486):
-* `\label{lem-path-chibounded}`: `graphF1IsoSubdividedStar`, `cChi`, `lem_path_chibounded`,
+* Lemma 2.2: `graphF1IsoSubdividedStar`, `cChi`, `lem_path_chibounded`,
   `lem_path_chibounded_chromaticNumber`.
 * Definition of $\xi_{n,i}$: `xiStar`, `three_le_cliqueRamsey_pred_self`, `xiStar_eq_div`.
-* `\label{lem-2-indstar}`: `lem_2_indstar`, `lem_2_indstar_union`,
+* Lemma 2.3: `lem_2_indstar`, `lem_2_indstar_union`,
   `lem_2_indstar_exists_partition`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 
@@ -64,6 +64,7 @@ section ChiBoundedF1
 
 /-- Canonical graph isomorphism between `graphF1 n` ($F^{(1)}_n$) and the subdivided star
 `subdividedStar 3 ![1, n, n]`. -/
+@[expose]
 def graphF1IsoSubdividedStar (n : ℕ) : graphF1 n ≃g subdividedStar 3 ![1, n, n] where
   toFun
     | .inl false => none
@@ -90,6 +91,7 @@ def graphF1IsoSubdividedStar (n : ℕ) : graphF1 n ≃g subdividedStar 3 ![1, n,
 
 /-- Uniform Chudnovsky–Scott–Seymour chromatic bound $c_\chi(n)$ for finite
 $\{K_n, F^{(1)}_n\}$-free graphs (`n ≥ 1`). -/
+@[expose]
 noncomputable def cChi (n : ℕ) : ℕ :=
   (exists_colorable_of_subdividedStar_free_of_cliqueFree.{0} 3 ![1, n, n] (n - 1)).choose
 
@@ -129,6 +131,7 @@ section XiStar
 
 /-- Recursive geometric sum $\xi_{n,i} = \sum_{p=0}^{i-1} (R(n - 1, n) - 1)^p$ appearing in the
 induced-star neighborhood partition bound. -/
+@[expose]
 noncomputable def xiStar (n i : ℕ) : ℕ :=
   ∑ p ∈ Finset.range i, (cliqueRamsey (n - 1) n - 1) ^ p
 
@@ -977,7 +980,7 @@ private theorem lem_2_indstar_of_cliqueFree {V : Type*} [Finite V] {n m : ℕ}
           · simp only [Finset.mem_Icc] at hp₁ hp₂; omega
       _ ≤ xiStar n (m - 2) := xiStar_mono hp₀_le
 
-/-- Lemma 2.3 (`\label{lem-2-indstar}`): for integers `n ≥ m ≥ 3`, if `G` is finite and
+/-- Lemma 2.3: for integers `n ≥ m ≥ 3`, if `G` is finite and
 `\tilde{S}_n`-free, `X ⊆ G.neighborSet x`, and `G[{x} ∪ X]` is `K_m`-free, then
 $\mathrm{insp}(G[\{x\} \cup X]) \le \xi_{n, m - 2}$. -/
 theorem lem_2_indstar {V : Type*} [Finite V] {n m : ℕ} (hm : 3 ≤ m) (hmn : m ≤ n)

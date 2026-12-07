@@ -18,7 +18,7 @@ public import TauCeti.MeasureTheory.Function.SpecialFunctions.GramSchmidt
 # Section 3 (Part 2): Bilateral Orbit Frame Characterizations and the Bilateral Frame Number
 
 This module formalizes the second part of Section 3 of *Frames of iterations and vector-valued
-model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v1`):
+model spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v3`):
 
 1. **Proposition 3.4 (`bimanyy`)**: lower-bound characterization of $M_{F F^*}$ on a doubly
    invariant subspace $\mathfrak{M} \subset (L^2)^m$ in terms of pointwise lower bounds for

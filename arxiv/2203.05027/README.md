@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2203.05027v1`: A First-Order Numerical Algorithm without Matrix Operations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, matrix-free linear-algebraic identities, conic reformulation, augmented Lagrangian subproblem optimality theorems, and two-block ADMM algorithm (Algorithm 1) in Muhammad Adil, Ramtin Madani, Sasan Tavakkol, and Ali Davoudi, *"A First-Order Numerical Algorithm without Matrix Operations"* (`arXiv:2203.05027v1`, `math.OC`, 2022-03-09), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Verification Summary

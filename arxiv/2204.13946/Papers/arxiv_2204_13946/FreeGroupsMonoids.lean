@@ -16,7 +16,7 @@ public import Papers.arxiv_2204_13946.FreeMonoids
 /-!
 # Free Groups and Free Monoids: Section 3 Umbrella Module
 
-Umbrella re-export of Section 3 (`\label{sec:free}`, lines 550–621) of Laura Ciobanu and Albert
+Umbrella re-export of Section 3 (lines 550–621) of Laura Ciobanu and Albert
 Garreta, *Group equations with abelian predicates* (`main__1_.tex`),
 split into:
 

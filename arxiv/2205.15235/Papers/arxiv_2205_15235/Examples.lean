@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Udaya Ghai, Zhou Lu, Elad Hazan,
-   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v1),
+   "Non-convex online learning via algorithmic equivalence", arXiv:2205.15235 (v2),
    https://arxiv.org/abs/2205.15235. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,10 @@ import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.Convex.Strong
 
 /-!
-# Log-Barrier and Tempered Bregman Reparameterizations (`arXiv:2205.15235v1`)
+# Log-Barrier and Tempered Bregman Reparameterizations (`arXiv:2205.15235v2`)
 
 This module formalizes the remaining two mirror-descent reparameterization families in Section 3.1
-(`algorithm.tex`, lines 79–87) of Ghai–Lu–Hazan (`arXiv:2205.15235v1`), together with an
+(`algorithm.tex`, lines 79–87) of Ghai–Lu–Hazan (`arXiv:2205.15235v2`), together with an
 arbitrary-dimension `DiagonalReparam` instantiation on the log-box domain:
 
 1. **Log-barrier with exponential reparameterization (`algorithm.tex:79-82`)**:

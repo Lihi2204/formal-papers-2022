@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 Formalization of the analytical benchmark examples from Manuel Berkemeier and Sebastian Peitz
 (*Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using Inexact
-Gradients*, `arXiv:2208.12094v1`), covering the constrained two-parabolas benchmark.
+Gradients*, `arXiv:2208.12094v2`), covering the constrained two-parabolas benchmark.
 
 ## Main declarations
 
@@ -33,11 +33,12 @@ Gradients*, `arXiv:2208.12094v1`), covering the constrained two-parabolas benchm
 
 ## Source correspondence
 
-Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
+Anchored to (`arXiv:2208.12094v2`):
+`multiobjective_trust_region_filter_method_for_nonlinear_constraints_using_inexact_gradients.tex`
 
-- `\label{eqn:bennets_problem}`: `twoParabolasProblem`, `twoParabolasProblem_assSmoothOn`,
-  `twoParabolasProblem_x20_properties`, `twoParabolasProblem_xm10_properties`,
-  `rawInfeasibility_counterexample_x20`.
+- Section 6.1 constrained two-parabolas problem (`.tex:4271-4404`): `twoParabolasProblem`,
+  `twoParabolasProblem_assSmoothOn`, `twoParabolasProblem_x20_properties`,
+  `twoParabolasProblem_xm10_properties`, `rawInfeasibility_counterexample_x20`.
 
 ## Formalization Notes
 
@@ -47,7 +48,7 @@ Anchored to `trm_filters.tex` (`arXiv:2208.12094v1`):
    `‖n‖ ≤ c_ubn θ(x)`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Gradient
 
@@ -66,13 +67,13 @@ def twoParabolasProblem : MultiobjectiveProblem 2 2 0 1 where
   ineqCon _ x := 1 - x 0 ^ 2 - x 1 ^ 2
 
 @[simp] theorem twoParabolasProblem_obj_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    twoParabolasProblem.obj 0 x = (x 0 - 2) ^ 2 + (x 1 - 1) ^ 2 := rfl
+    twoParabolasProblem.obj 0 x = (x 0 - 2) ^ 2 + (x 1 - 1) ^ 2 := by rfl
 
 @[simp] theorem twoParabolasProblem_obj_one (x : EuclideanSpace ℝ (Fin 2)) :
-    twoParabolasProblem.obj 1 x = (x 0 - 2) ^ 2 + (x 1 + 1) ^ 2 := rfl
+    twoParabolasProblem.obj 1 x = (x 0 - 2) ^ 2 + (x 1 + 1) ^ 2 := by rfl
 
 @[simp] theorem twoParabolasProblem_ineqCon_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    twoParabolasProblem.ineqCon 0 x = 1 - x 0 ^ 2 - x 1 ^ 2 := rfl
+    twoParabolasProblem.ineqCon 0 x = 1 - x 0 ^ 2 - x 1 ^ 2 := by rfl
 
 private lemma gradient_twoParabolas_helper (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     gradient (fun y : EuclideanSpace ℝ (Fin 2) ↦ (y 0 - a) ^ 2 + (y 1 - b) ^ 2) x =
@@ -130,6 +131,7 @@ theorem gradient_twoParabolasProblem_ineqCon (x : EuclideanSpace ℝ (Fin 2)) :
 `AssSmoothOn` on its feasible set (and in fact on `Set.univ`). -/
 theorem twoParabolasProblem_assSmoothOn :
     twoParabolasProblem.AssSmoothOn twoParabolasProblem.feasibleSet := by
+  rw [MultiobjectiveProblem.assSmoothOn_iff]
   refine ⟨Set.univ, isOpen_univ, Set.subset_univ _, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro l
     fin_cases l
@@ -165,6 +167,7 @@ theorem twoParabolasProblem_assSmoothOn :
 
 private lemma twoParabolas_x20_feasible :
     twoParabolasProblem.IsFeasible (WithLp.toLp 2 ![2, 0]) := by
+  rw [MultiobjectiveProblem.isFeasible_iff]
   refine ⟨fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩
   obtain rfl : j = 0 := Subsingleton.elim j 0
   simp only [twoParabolasProblem_ineqCon_zero]; norm_num
@@ -183,11 +186,19 @@ theorem twoParabolasProblem_x20_properties :
     simp only [MultiobjectiveProblem.mem_activeSet_iff, twoParabolasProblem_ineqCon_zero,
       Set.mem_empty_iff_false, iff_false]
     norm_num [x]
-  have hmfcq : twoParabolasProblem.HasMFCQ x :=
-    ⟨linearIndependent_empty_type, 0, fun i ↦ Fin.elim0 i,
+  have hmfcq : twoParabolasProblem.HasMFCQ x := by
+    rw [MultiobjectiveProblem.hasMFCQ_iff]
+    exact ⟨linearIndependent_empty_type, 0, fun i ↦ Fin.elim0 i,
       fun j hj ↦ False.elim (by rwa [hact] at hj)⟩
   have hkkt : twoParabolasProblem.IsMultiobjectiveKKT x := by
-    refine ⟨hfeas, ![1 / 2, 1 / 2], Fin.elim0, ![0],
+    rw [MultiobjectiveProblem.isMultiobjectiveKKT_iff]
+    have hx_mem : x ∈ twoParabolasProblem.feasibleSet :=
+      (MultiobjectiveProblem.mem_feasibleSet_iff _).mpr hfeas
+    refine ⟨hfeas,
+      fun l ↦ twoParabolasProblem_assSmoothOn.differentiableAt_obj hx_mem l,
+      fun i ↦ Fin.elim0 i,
+      fun j ↦ twoParabolasProblem_assSmoothOn.differentiableAt_ineqCon hx_mem j,
+      ![1 / 2, 1 / 2], Fin.elim0, ![0],
       fun l ↦ by fin_cases l <;> norm_num, by norm_num, fun j ↦ by
         obtain rfl : j = 0 := Subsingleton.elim j 0; norm_num,
       fun j ↦ by obtain rfl : j = 0 := Subsingleton.elim j 0; simp, ?_⟩
@@ -195,9 +206,7 @@ theorem twoParabolasProblem_x20_properties :
     fin_cases k <;>
       simp [x, Fin.sum_univ_two, gradient_twoParabolasProblem_obj_zero,
         gradient_twoParabolasProblem_obj_one]
-  have hcrit : twoParabolasProblem.IsParetoCritical x :=
-    hkkt.isParetoCritical (fun i ↦ Fin.elim0 i)
-      (fun j ↦ twoParabolasProblem_assSmoothOn.differentiableAt_ineqCon hfeas j)
+  have hcrit : twoParabolasProblem.IsParetoCritical x := hkkt.isParetoCritical
   have hglob : twoParabolasProblem.IsGlobalParetoOptimal x := by
     rw [MultiobjectiveProblem.isGlobalParetoOptimal_iff]
     refine ⟨hfeas, fun y _ hlt ↦ ?_⟩
@@ -220,10 +229,12 @@ theorem twoParabolasProblem_xm10_properties :
     twoParabolasProblem.IsParetoCritical x := by
   let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-1, 0]
   have hfeas : twoParabolasProblem.IsFeasible x := by
+    rw [MultiobjectiveProblem.isFeasible_iff]
     refine ⟨fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩
     obtain rfl : j = 0 := Subsingleton.elim j 0; simp [twoParabolasProblem, x]
   have hact : (0 : Fin 1) ∈ twoParabolasProblem.activeSet x := by simp [twoParabolasProblem, x]
   have hmfcq : twoParabolasProblem.HasMFCQ x := by
+    rw [MultiobjectiveProblem.hasMFCQ_iff]
     refine ⟨linearIndependent_empty_type, WithLp.toLp 2 ![-1, 0],
       fun i ↦ Fin.elim0 i, fun j _ ↦ ?_⟩
     obtain rfl : j = 0 := Subsingleton.elim j 0
@@ -231,7 +242,14 @@ theorem twoParabolasProblem_xm10_properties :
       dotProduct, Fin.sum_univ_two]
     norm_num [x]
   have hkkt : twoParabolasProblem.IsMultiobjectiveKKT x := by
-    refine ⟨hfeas, ![1 / 2, 1 / 2], Fin.elim0, ![3],
+    rw [MultiobjectiveProblem.isMultiobjectiveKKT_iff]
+    have hx_mem : x ∈ twoParabolasProblem.feasibleSet :=
+      (MultiobjectiveProblem.mem_feasibleSet_iff _).mpr hfeas
+    refine ⟨hfeas,
+      fun l ↦ twoParabolasProblem_assSmoothOn.differentiableAt_obj hx_mem l,
+      fun i ↦ Fin.elim0 i,
+      fun j ↦ twoParabolasProblem_assSmoothOn.differentiableAt_ineqCon hx_mem j,
+      ![1 / 2, 1 / 2], Fin.elim0, ![3],
       fun l ↦ by fin_cases l <;> norm_num, by norm_num, fun j ↦ by
         obtain rfl : j = 0 := Subsingleton.elim j 0; norm_num,
       fun j ↦ by obtain rfl : j = 0 := Subsingleton.elim j 0; simp [twoParabolasProblem, x], ?_⟩
@@ -242,9 +260,7 @@ theorem twoParabolasProblem_xm10_properties :
       norm_num
     · simp [x, Fin.sum_univ_two, gradient_twoParabolasProblem_obj_zero,
         gradient_twoParabolasProblem_obj_one, gradient_twoParabolasProblem_ineqCon]
-  have hcrit : twoParabolasProblem.IsParetoCritical x :=
-    hkkt.isParetoCritical (fun i ↦ Fin.elim0 i)
-      (fun j ↦ twoParabolasProblem_assSmoothOn.differentiableAt_ineqCon hfeas j)
+  have hcrit : twoParabolasProblem.IsParetoCritical x := hkkt.isParetoCritical
   exact ⟨hfeas, hact, hmfcq, hkkt, hcrit⟩
 
 /-- Counterexample to the unclamped infeasibility definition: at the strictly feasible

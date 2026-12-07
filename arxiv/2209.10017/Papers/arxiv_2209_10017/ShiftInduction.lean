@@ -16,7 +16,7 @@ public import Papers.arxiv_2209_10017.EntropyIdentities
 # Shift Induction for Layered Compress-Forward Rate Regions
 
 This module formalizes Claims 4.3, 4.4, 4.5, 4.6, 4.7 (with the repaired conditioning monotonicity
-direction `≤`) and Lemma 4 (`\label{induction}`, `\label{inductionupdate}`) from Section VI
+direction `≤`) and Lemma 4 (Eq. (81)) from Section VI
 (Proof of Theorem 1) of the paper, establishing that shifting a layering `L` along a maximal
 violating relay subset `U` renders `(relayNodes d \ U) ∪ Z` valid for the shifted layering
 `shiftLayering L U` whenever `Z` was valid for `L`.
@@ -37,32 +37,36 @@ violating relay subset `U` renders `(relayNodes d \ U) ∪ Z` valid for the shif
   `Papers.arxiv_2209_10017.layerCondEntropy_shift_inter_le`: Claims 4.5, 4.6, and 4.7
   (repaired `≤` monotonicity inequality).
 - `Papers.arxiv_2209_10017.isValidSubset_shift_union`,
-  `Papers.arxiv_2209_10017.isValidSubset_validSeq`: Lemma 4 (`\label{induction}`) and inductive
+  `Papers.arxiv_2209_10017.isValidSubset_validSeq`: Lemma 4 and inductive
   validity along `shiftLayeringSeq` and `validSeq`.
 
 ## Source correspondence
 
 In `arXiv:2209.10017`:
-- `induction.tex:45-84` (`\label{induction8}`): `condSet_shift_of_disjoint`,
+- `induction.tex:45-84` (Eq. (35)): `condSet_shift_of_disjoint`,
   `layerCondEntropy_shift_disjoint` (Claim 4.3).
-- `induction.tex:85-136` (`\label{induction9}`, `\label{lemmaU1}`–`\label{lemmaU3b}`):
+- `induction.tex:85-136` (Eq. (46), Eqs. (29)–(33)):
   `layerCondEntropy_union_activeSet` (Claim 4.4) and `isValidSubset_sdiff_of_maximalViolating`
   (Lemma 4 Case 1).
-- `induction.tex:138-288` (`\label{lemmaVprep1}`, `\label{lemmaV1}`, `\label{lemmaV2}`,
-  `\label{induction19}`): `layerCondEntropy_split_sdiff_inter` (Claim 4.5),
+- `induction.tex:138-288` (Eqs. (51)–(53), Eq. (62)):
+  `layerCondEntropy_split_sdiff_inter` (Claim 4.5),
   `layerCondEntropy_shift_inter_sdiff` (Claim 4.6), and `layerCondEntropy_shift_inter_le`
   (Claim 4.7).
-- `induction.tex:1-4`, `322-327` (`\label{induction}`, `\label{inductionupdate}`):
+- `induction.tex:1-4`, `322-327` (Lemma 4, Eq. (81)):
   `isValidSubset_shift_union`, `isValidSubset_validSeq`.
 
 ## Formalization notes
 
-- In `induction.tex:262-263` (Claim 4.7), the inequality is printed as `≥` instead of `≤`;
+- In `induction.tex:262-263` (Claim 4.7, Eq. (68)), the inequality is printed as `≥` instead of `≤`;
   conditioning on a superset cannot increase discrete conditional entropy, and the true `≤`
   direction is proved in `layerCondEntropy_shift_inter_le` and suffices for Lemma 4 Case 2.
-- In `induction.tex:139` (`\label{lemmaVprep1}`), strict `<` requires `(S \ U).Nonempty`; when
+- In `induction.tex:294-296` (Eq. (75)), besides printing `+` instead of `-`, the layer sum is
+  truncated at `|L'_d| - 1` (claiming `l - 1 ≤ |L'_d| - 2 ≤ |L_d| - 1`), dropping the
+  `l = |L'_d|` compression term; `sum_shift_layerCondEntropy_inter_le` sums over
+  `0 ≤ l ≤ |L'_d|` so that `l - 1` covers `0 ≤ q ≤ |L_d|` in Eq. (53).
+- In `induction.tex:139` (Eq. (51)), strict `<` requires `(S \ U).Nonempty`; when
   `S \ U = ∅`, both sides vanish, giving `≤` uniformly.
-- In `induction.tex:3` (`\label{induction}`), validity of `(S(d) \ U) ∪ Z` is established as an
+- In `induction.tex:3` (Lemma 4), validity of `(S(d) \ U) ∪ Z` is established as an
   inclusion (`IsValidSubset`), not equality with the largest valid set `Z'`.
 -/
 
@@ -111,7 +115,7 @@ section ShiftClaims
 variable {d : ℕ} {X Y Yhat : Fin d → Type*}
   [∀ i, Fintype (X i)] [∀ i, Fintype (Y i)] [∀ i, Fintype (Yhat i)]
 
-/-- Conditioning set identity (`\label{claim3c1}`) under `Disjoint S U`:
+/-- Conditioning set identity (Eq. (43)) under `Disjoint S U`:
 `(shiftLayering L U).condSet S k = L.condSet S k \ L.activeSet U k`. -/
 theorem condSet_shift_of_disjoint (L : Layering d) {S U : Finset (Fin d)}
     (hdisj : Disjoint S U) (k : ℤ) :
@@ -122,7 +126,7 @@ theorem condSet_shift_of_disjoint (L : Layering d) {S U : Finset (Fin d)}
   simp only [Finset.mem_sdiff]
   tauto
 
-/-- **Claim 4.3** (`induction.tex:45-84`, `\label{induction8}`): when `Disjoint S U`, for every
+/-- **Claim 4.3** (`induction.tex:45-84`, Eq. (35)): when `Disjoint S U`, for every
 `k : ℤ`,
 `layerCondEntropy ... ((shiftLayering L U).activeSet S) ((shiftLayering L U).condSet S) k`
 equals `layerCondEntropy ... (fun q ↦ L.activeSet S q \ L.activeSet U q)
@@ -155,7 +159,7 @@ private lemma condSet_sdiff_activeSet_eq (L : Layering d) (U S : Finset (Fin d))
   simp only [Finset.mem_sdiff, Finset.mem_union]
   tauto
 
-/-- **Claim 4.4** (`induction.tex:85-123`, `\label{induction9}`): for all `S U : Finset (Fin d)`
+/-- **Claim 4.4** (`induction.tex:85-123`, Eq. (46)): for all `S U : Finset (Fin d)`
 and `l : ℤ`,
 $h[A_l(U \cup S) \mid \tilde{A}_l(U \cup S)] = h[A_l(U) \mid \tilde{A}_l(U)] +
 h[A_l(S) \setminus A_l(U) \mid \tilde{A}_l(S) \setminus A_l(U)]$. -/
@@ -307,8 +311,8 @@ private lemma condSet_inter_sdiff_eq (L' : Layering d) (S U : Finset (Fin d)) (q
   simp only [Finset.mem_sdiff, Finset.mem_inter]
   tauto
 
-/-- **Claim 4.5 (layerwise entropy identity)** (`induction.tex:165-217`, `\label{induction10}`,
-`\label{induction11}`): splitting `S = (S \ U) ∪ (S ∩ U)` in the shifted layering `L'`. -/
+/-- **Claim 4.5 (layerwise entropy identity)** (`induction.tex:165-217`, Eqs. (54)–(55)):
+splitting `S = (S \ U) ∪ (S ∩ U)` in the shifted layering `L'`. -/
 theorem layerCondEntropy_split_sdiff_inter
     (P : PMF ((∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1)))
     (L' : Layering d) (S U : Finset (Fin d)) (l : ℤ) :
@@ -370,7 +374,7 @@ private lemma shift_condSet_inter_sdiff_eq (L : Layering d) (S U : Finset (Fin d
   simp only [Finset.mem_sdiff]
   tauto
 
-/-- **Claim 4.6** (`induction.tex:220-257`, `\label{induction19}`): for all `S U : Finset (Fin d)`
+/-- **Claim 4.6** (`induction.tex:220-257`, Eq. (62)): for all `S U : Finset (Fin d)`
 and `l : ℤ`,
 $h[A'_l(S \cap U) \setminus A'_l(S \setminus U) \mid \tilde{A}'_l(S \cap U) \setminus
 A'_l(S \setminus U)] = h[A_{l-1}(S \cap U) \mid \tilde{A}'_l(S \setminus U) \setminus
@@ -480,7 +484,7 @@ private lemma sum_shift_layerCondEntropy_inter_le
   have hbd := (numLayers_shiftLayering_bounds L U).2
   omega
 
-/-- **Lemma 4** (`induction.tex:1-4`, `\label{induction}`, `\label{inductionupdate}`): if `U` is a
+/-- **Lemma 4** (`induction.tex:1-4`, Eq. (81)): if `U` is a
 maximal violating set for `L` and `Rhat`, and `Z` is valid for `L` and `Rhat`, then
 `(relayNodes d \ U) ∪ Z` is valid for `shiftLayering L U` and `Rhat`. -/
 theorem isValidSubset_shift_union
@@ -538,7 +542,7 @@ theorem isValidSubset_shift_union
     have hdisj : Disjoint S U := Finset.disjoint_iff_inter_eq_empty.mpr hinter
     exact rateSum_lt_layerRateBound_shift_of_disjoint P hU hS_rel hS_ne hdisj
 
-/-- Inductive validity along `(shiftLayeringSeq, validSeq)` (`\label{inductionupdate}`):
+/-- Inductive validity along `(shiftLayeringSeq, validSeq)` (Eq. (81)):
 for every `n : ℕ`, `validSeq P Rhat L₀ n` is valid for `shiftLayeringSeq P Rhat L₀ n` and `Rhat`. -/
 theorem isValidSubset_validSeq
     (P : PMF ((∀ i : Fin d, X i) × (∀ i : Fin d, Y i) × (∀ i : relayNodes d, Yhat i.1)))

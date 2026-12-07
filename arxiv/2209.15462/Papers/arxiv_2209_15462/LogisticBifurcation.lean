@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Edelman, Avigayil Helman,
    "Asymptotically periodic points, bifurcations, and transition to chaos in fractional
-   difference maps", arXiv:2209.15462 (v1), https://arxiv.org/abs/2209.15462. Original paper
+   difference maps", arXiv:2209.15462 (v2), https://arxiv.org/abs/2209.15462. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.RingTheory.Binomial
 /-!
 # Bifurcations of the Fractional Difference Logistic Map and the Feigenbaum Conjecture
 
-This module formalizes Sections 4 and 5 of Edelman and Helman (`arXiv:2209.15462v1`):
+This module formalizes Sections 4 and 5 of Edelman and Helman (`arXiv:2209.15462v2`):
 
 * the generalized fractional logistic map forcing function $G_K(x) = x - K x (1 - x)$ and its
   reduction at $\alpha = 1$, $h = 1$ to the classical logistic map
@@ -69,7 +69,7 @@ This module formalizes Sections 4 and 5 of Edelman and Helman (`arXiv:2209.15462
 
 ## Source correspondence
 
-* `PerPointLetCorr.tex` (`arXiv:2209.15462v1`, Sections 4–5):
+* `PerPointLetCorr.tex` (`arXiv:2209.15462v2`, Sections 4–5):
   - Eq.: `logisticMap`, `univAlphaOrbit_logisticMap_one`.
   - Section 4 (`\label{sec:4}`, Fig. 1a): `isAsympPeriodCycleEq_logisticMap_one_iff`,
     `isAsympPeriodCycleEq_logisticMap_one_at_two`, `caputoS_two_one`, `caputoS_two_two`,

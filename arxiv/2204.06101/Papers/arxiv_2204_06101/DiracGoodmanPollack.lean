@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Dumitrescu, "The
-   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101, https://arxiv.org/abs/2204.06101, DOI:
+   Dirac–Goodman–Pollack Conjecture", arXiv:2204.06101v3, https://arxiv.org/abs/2204.06101v3, DOI:
    https://doi.org/10.1007/s00454-023-00487-z. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Data.Set.Card.Arithmetic
 
 This module formalizes Section 1 (Statement `\mathrm{B}'`), Section 2 (Conjecture 2,
 Theorems 8 and 9), and Section 3 of Adrian Dumitrescu, *"The Dirac–Goodman–Pollack Conjecture"*
-(`arXiv:2204.06101`, *Discrete & Computational Geometry*, 2023):
+(`arXiv:2204.06101v3`, *Discrete & Computational Geometry*, 2023):
 
 - **Vertex-incidence handshake and quadratic pair-switch identities**:
   `Papers.arxiv_2204_06101.sum_ncard_vertices_inter_eq_sum_multiplicity` and
@@ -53,7 +53,7 @@ Theorems 8 and 9), and Section 3 of Adrian Dumitrescu, *"The Dirac–Goodman–P
   half-period.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_06101
 
@@ -587,7 +587,7 @@ theorem dirac_goodman_pollack_sequence_sharp_845
 /-- **Conjecture 2 (Dirac–Goodman–Pollack conjecture for pseudolines)**:
 there exists a universal constant $c > 0$ such that every nontrivial Euclidean arrangement of $n$
 pseudolines contains a pseudoline incident to at least $c n$ crossing vertices. -/
-def DiracGoodmanPollackPseudolineConjecture : Prop :=
+@[expose] def DiracGoodmanPollackPseudolineConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ {n : ℕ} (f : Fin n → ℝ → ℝ),
     IsNontrivialEuclideanArrangement f →
     ∃ i : Fin n,
@@ -626,7 +626,7 @@ theorem diracGoodmanPollackPseudolineConjecture_holds :
 sequences)**: there exists a universal constant $c > 0$ such that every nontrivial allowable
 $n$-sequence `seq` has some element `i : Fin n` whose local sequence has half-period at least
 $c n$. -/
-def DiracGoodmanPollackSequenceConjecture : Prop :=
+@[expose] def DiracGoodmanPollackSequenceConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ {n : ℕ} (seq : List (Equiv.Perm (Fin n))),
     IsAllowableSequence seq → IsNontrivialSequence seq →
     ∃ i : Fin n, c * (n : ℝ) ≤ (localHalfPeriod seq i : ℝ)

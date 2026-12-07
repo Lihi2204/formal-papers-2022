@@ -1,5 +1,7 @@
 # Zero-Rate Thresholds and New Capacity Bounds for List-Decoding and List-Recovery (`arXiv:2210.07754`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all mathematical definitions, constructions, lemmas, propositions, theorems, and corollaries of Nicolas Resch, Chen Yuan, and Yihan Zhang, *Zero-Rate Thresholds and New Capacity Bounds for List-Decoding and List-Recovery* (`arXiv:2210.07754`, DOI `10.1109/tit.2024.3430842`), strictly inside `namespace Papers.arxiv_2210_07754` and under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of all mathematical definitions, constructions, lemmas, pro
 - **Title**: *Zero-Rate Thresholds and New Capacity Bounds for List-Decoding and List-Recovery*
 - **Author(s)**: Nicolas Resch, Chen Yuan, Yihan Zhang
 - **Copyright**: Copyright © 2022 Nicolas Resch, Chen Yuan, Yihan Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.07754 (`arXiv:2210.07754`); DOI: https://doi.org/10.1109/tit.2024.3430842; IEEE Transactions on Information Theory
+- **Source**: https://arxiv.org/abs/2210.07754 (`arXiv:2210.07754v1`); DOI: https://doi.org/10.1109/tit.2024.3430842; IEEE Transactions on Information Theory
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2205.03658`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mikhail Nevskii, *On Some Estimate for the Norm of an Interpolation
 Projector* (`arXiv:2205.03658`, published in *Modeling and Analysis of Information Systems*,
 29:2 (2022), pp. 92–103).
@@ -70,7 +72,7 @@ proved.
 - **Title**: *On Some Estimate for the Norm of an Interpolation Projector*
 - **Author(s)**: Mikhail Nevskii
 - **Copyright**: Copyright © 2022 Mikhail Nevskii (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.03658 (`arXiv:2205.03658`); DOI: https://doi.org/10.18255/1818-1015-2022-2-92-103; Modeling and Analysis of Information Systems, 29:2 (2022), pp. 92-103 (In Russian)
+- **Source**: https://arxiv.org/abs/2205.03658 (`arXiv:2205.03658v1`); DOI: https://doi.org/10.18255/1818-1015-2022-2-92-103; Modeling and Analysis of Information Systems, 29:2 (2022), pp. 92-103 (In Russian)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

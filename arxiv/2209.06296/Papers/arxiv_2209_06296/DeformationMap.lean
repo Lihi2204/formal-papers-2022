@@ -16,7 +16,7 @@ import Mathlib.Data.Matrix.Block
 /-!
 # Hamiltonian and Lagrangian $2\gamma$ Deformation Maps
 
-Formalizes Section 6 of `arXiv:2209.06296v1`: the nonlinear
+Formalizes Section 6 of `arXiv:2209.06296v2`: the nonlinear
 Hamiltonian $2\gamma$ deformation map `hamDeformMatrix` / `(hamDeformP, hamDeformQ)`, its action on
 `dualityCharge` and `rotCharge`, the gradient-norm identity
 for $H(2\gamma)$, the Lagrangian quadratic-form matrix `lagQuadMatrix`, the $4 \times 4$ deformation
@@ -39,14 +39,14 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 6.1 (`2209.06296v1.tex:544-601`): Hamiltonian
+* Section 6.1 (`2209.06296v2.tex:544-601`): Hamiltonian
   $2\gamma$ deformation map and gradient identity.
-* Section 6.2 (`2209.06296v1.tex:603-683`): Lagrangian $4 \times 4$ deformation
+* Section 6.2 (`2209.06296v2.tex:603-683`): Lagrangian $4 \times 4$ deformation
   matrix, congruence, and doubled-parameter Lagrangian.
 
 ## Formalization notes
 
-* In `2209.06296v1.tex:604` (Footnote 2), the Lagrangian $2\gamma$ gradient identity is printed
+* In `2209.06296v2.tex:604` (Footnote 2), the Lagrangian $2\gamma$ gradient identity is printed
   with leading sign $-\frac{1}{2}$; under the paper's conventions
   $L_0 = \frac{1}{2}(\|v\|^2 - \|q\|^2)$ and $L(\gamma) = L_0 \cosh\gamma + \sinh\gamma
   \sqrt{E_0^2 - J_0^2}$, the exact coefficient is $+\frac{1}{2}$
@@ -64,7 +64,7 @@ local notation "Vec2" => EuclideanSpace ℝ (Fin 2)
 /-! ### Section 6.1: Hamiltonian $2\gamma$ deformation map -/
 
 /-- The $4 \times 4$ Hamiltonian deformation matrix $\mathbf{M}(\gamma) = C(A(\gamma), B(\gamma))$
-(`2209.06296v1.tex:572`). -/
+(`2209.06296v2.tex:572`). -/
 noncomputable def hamDeformMatrix (γ : ℝ) (q p : Vec2) :
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   hamMatrixC (freqA γ q p) (freqB γ q p)
@@ -106,7 +106,7 @@ theorem hamDeformQ_eq_hamiltonianVelocity (γ : ℝ) (q p : Vec2) :
   rw [hamDeformQ_apply, hamiltonianVelocity_apply]
 
 /-- Action of $\mathbf{M}(\gamma)$ on `(p, q)` produces `(hamDeformP, hamDeformQ)`
-(`2209.06296v1.tex:560`). -/
+(`2209.06296v2.tex:560`). -/
 theorem hamDeformMatrix_mulVec_phaseVec (γ : ℝ) (q p : Vec2) :
     hamDeformMatrix γ q p *ᵥ phaseVec p q = phaseVec (hamDeformP γ q p) (hamDeformQ γ q p) := by
   rw [hamDeformMatrix_apply, hamMatrixC_mulVec_phaseVec, hamDeformP_apply, hamDeformQ_apply,
@@ -135,7 +135,7 @@ theorem hamiltonianVectorField_deformedHamiltonian_eq_hamDeform (γ : ℝ) {q p 
     sub_eq_neg_add]
 
 /-- Undeformed oscillator energy $H_0(\widehat{q}, \widehat{p}) = (A^2 + B^2) s + 2 A B j$
-(`2209.06296v1.tex:582`). -/
+(`2209.06296v2.tex:582`). -/
 theorem dualityCharge_hamDeform (γ : ℝ) (q p : Vec2) :
     dualityCharge (hamDeformQ γ q p) (hamDeformP γ q p) =
       (freqA γ q p ^ 2 + freqB γ q p ^ 2) * dualityCharge q p +
@@ -162,7 +162,7 @@ theorem rotCharge_hamDeform (γ : ℝ) (q p : Vec2) :
   ring
 
 /-- Algebraic $2\gamma$ doubling identity $(A^2 + B^2) s + 2 A B j = H(2\gamma, q, p)$ on
-$s^2 - j^2 > 0$ (`2209.06296v1.tex:582`). -/
+$s^2 - j^2 > 0$ (`2209.06296v2.tex:582`). -/
 theorem freqA_sq_add_freqB_sq_dualityCharge_add_rotCharge (γ : ℝ) {q p : Vec2}
     (hpos : 0 < dualityCharge q p ^ 2 - rotCharge q p ^ 2) :
     (freqA γ q p ^ 2 + freqB γ q p ^ 2) * dualityCharge q p +
@@ -178,7 +178,7 @@ theorem freqA_sq_add_freqB_sq_dualityCharge_add_rotCharge (γ : ℝ) {q p : Vec2
   field_simp [hΔ_ne]
   rw [hj2]; ring
 
-/-- Equivalent $(A(2\gamma), B(2\gamma))$ form (`2209.06296v1.tex:587`). -/
+/-- Equivalent $(A(2\gamma), B(2\gamma))$ form (`2209.06296v2.tex:587`). -/
 theorem freqA_sq_add_freqB_sq_dualityCharge_add_rotCharge_eq_two_mul (γ : ℝ) {q p : Vec2}
     (hpos : 0 < dualityCharge q p ^ 2 - rotCharge q p ^ 2) :
     (freqA γ q p ^ 2 + freqB γ q p ^ 2) * dualityCharge q p +
@@ -188,7 +188,7 @@ theorem freqA_sq_add_freqB_sq_dualityCharge_add_rotCharge_eq_two_mul (γ : ℝ) 
     deformedHamiltonian_eq_freqA_freqB (2 * γ) hpos]
 
 /-- One-step $2\gamma$ Hamiltonian deformation $H_0(\widehat{q}, \widehat{p}) = H(2\gamma, q, p)$
-(`2209.06296v1.tex:582, 587`). -/
+(`2209.06296v2.tex:582, 587`). -/
 theorem dualityCharge_hamDeform_eq_deformedHamiltonian (γ : ℝ) {q p : Vec2}
     (hpos : 0 < dualityCharge q p ^ 2 - rotCharge q p ^ 2) :
     dualityCharge (hamDeformQ γ q p) (hamDeformP γ q p) = deformedHamiltonian (2 * γ) q p := by
@@ -209,7 +209,7 @@ theorem rotCharge_hamDeform_eq_rotCharge (γ : ℝ) {q p : Vec2}
   field_simp [hΔ_ne]
   rw [hj2]; linear_combination j * Δ ^ 2 * hhyp
 
-/-- Hamiltonian $2\gamma$ gradient-norm identity (`2209.06296v1.tex:599`):
+/-- Hamiltonian $2\gamma$ gradient-norm identity (`2209.06296v2.tex:599`):
 $H(2\gamma, q, p) = \frac{1}{2}(\|\nabla_p H(\gamma)\|^2 + \|\nabla_q H(\gamma)\|^2)$. -/
 theorem deformedHamiltonian_two_mul_eq_norm_grad (γ : ℝ) {q p : Vec2}
     (hpos : 0 < dualityCharge q p ^ 2 - rotCharge q p ^ 2) :
@@ -225,7 +225,7 @@ theorem deformedHamiltonian_two_mul_eq_norm_grad (γ : ℝ) {q p : Vec2}
 
 /-! ### Section 6.2: Lagrangian $2\gamma$ deformation map -/
 
-/-- Quadratic $(C_1, C_2)$ expansion of `deformedLagrangian` (`2209.06296v1.tex:619`):
+/-- Quadratic $(C_1, C_2)$ expansion of `deformedLagrangian` (`2209.06296v2.tex:619`):
 $L = \frac{1}{2} C_1 \left(\|v\|^2 + \frac{C_2^2 - 1}{C_1^2}\|q\|^2\right) + C_2 J_0(q, v)$. -/
 theorem deformedLagrangian_eq_coeffC1_quad (γ : ℝ) {q v : Vec2}
     (hpos : 0 < energy0 q v ^ 2 - angMom0 q v ^ 2) (hc1 : coeffC1 γ q v ≠ 0) :
@@ -238,7 +238,7 @@ theorem deformedLagrangian_eq_coeffC1_quad (γ : ℝ) {q v : Vec2}
   linear_combination ‖q‖ ^ 2 * hid
 
 /-- The $4 \times 4$ quadratic-form matrix of $L(\gamma, q, v)$ on `phaseVec v q`
-(`2209.06296v1.tex:630`). -/
+(`2209.06296v2.tex:630`). -/
 noncomputable def lagQuadMatrix (γ : ℝ) (q v : Vec2) :
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   Matrix.fromBlocks (coeffC1 γ q v • 1) (coeffC2 γ q v • symplecticJ2)
@@ -256,7 +256,7 @@ theorem lagQuadMatrix_def :
         (-(coeffC2 γ q v • symplecticJ2)) (((coeffC2 γ q v ^ 2 - 1) / coeffC1 γ q v) • 1) :=
   (rfl)
 
-/-- The $4 \times 4$ Lagrangian deformation matrix $M(\gamma)$ (`2209.06296v1.tex:656`). -/
+/-- The $4 \times 4$ Lagrangian deformation matrix $M(\gamma)$ (`2209.06296v2.tex:656`). -/
 noncomputable def lagDeformMatrix (γ : ℝ) (q v : Vec2) :
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   Matrix.fromBlocks (coeffC1 γ q v • 1) (coeffC2 γ q v • symplecticJ2)
@@ -275,7 +275,7 @@ theorem lagDeformMatrix_def :
   (rfl)
 
 /-- The split-signature $4 \times 4$ metric $g^{ab} = \mathrm{diag}(I_2, -I_2)$
-(`2209.06296v1.tex:660`). -/
+(`2209.06296v2.tex:660`). -/
 def lagMetricG : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   Matrix.fromBlocks 1 0 0 (-1)
 
@@ -316,7 +316,7 @@ theorem lagDeformQ_eq_neg_lagrangianForce (γ : ℝ) (q v : Vec2) :
     lagDeformQ γ q v = -lagrangianForce γ q v := by
   rw [lagDeformQ_apply, lagrangianForce_apply, neg_sub]
 
-/-- Transformed $4$-vector $\widehat{v} = M(\gamma) v$ (`2209.06296v1.tex:675`). -/
+/-- Transformed $4$-vector $\widehat{v} = M(\gamma) v$ (`2209.06296v2.tex:675`). -/
 noncomputable def lagDeformVec (γ : ℝ) (q v : Vec2) : Fin 2 ⊕ Fin 2 → ℝ :=
   lagDeformMatrix γ q v *ᵥ phaseVec v q
 
@@ -368,14 +368,14 @@ theorem lagDeformVec_eq (γ : ℝ) (q v : Vec2) :
       sub_eq_add_neg]
 
 /-- Canonical momentum-force representation `M(γ) (v, q) = (p(γ, q, v), -F(γ, q, v))`
-(`2209.06296v1.tex:675`). -/
+(`2209.06296v2.tex:675`). -/
 theorem lagDeformVec_eq_momentum_force (γ : ℝ) (q v : Vec2) :
     lagDeformMatrix γ q v *ᵥ phaseVec v q =
       phaseVec (lagrangianMomentum γ q v) (-lagrangianForce γ q v) := by
   rw [← lagDeformVec_apply, lagDeformVec_eq, lagDeformV_eq_lagrangianMomentum,
     lagDeformQ_eq_neg_lagrangianForce]
 
-/-- Matrix quadratic form realization of `deformedLagrangian` (`2209.06296v1.tex:624-636`). -/
+/-- Matrix quadratic form realization of `deformedLagrangian` (`2209.06296v2.tex:624-636`). -/
 theorem lagQuadMatrix_quadForm (γ : ℝ) {q v : Vec2}
     (hpos : 0 < energy0 q v ^ 2 - angMom0 q v ^ 2) (hc1 : coeffC1 γ q v ≠ 0) :
     (1 / 2 : ℝ) * dotProduct (phaseVec v q) (lagQuadMatrix γ q v *ᵥ phaseVec v q) =
@@ -435,7 +435,7 @@ theorem coeffC1_two_mul_pos_of_nonneg {γ : ℝ} (hγ : 0 ≤ γ) (q v : Vec2) :
     0 < coeffC1 (2 * γ) q v :=
   coeffC1_pos_of_nonneg (mul_nonneg zero_le_two hγ) q v
 
-/-- Matrix congruence $M(\gamma)^T g M(\gamma) = Q(2\gamma)$ (`2209.06296v1.tex:656-670`). -/
+/-- Matrix congruence $M(\gamma)^T g M(\gamma) = Q(2\gamma)$ (`2209.06296v2.tex:656-670`). -/
 theorem lagDeformMatrix_transpose_mul_lagMetricG_mul_lagDeformMatrix (γ : ℝ) {q v : Vec2}
     (hpos : 0 < energy0 q v ^ 2 - angMom0 q v ^ 2) (hc1 : coeffC1 γ q v ≠ 0)
     (hc1_two : coeffC1 (2 * γ) q v ≠ 0) :
@@ -509,7 +509,7 @@ theorem deformedLagrangian_two_mul_eq_lagrangian0_force_momentum (γ : ℝ) {q v
     lagrangian0_apply, lagrangian0_apply, norm_neg]
 
 /-- Doubled Lagrangian in terms of the transformed vector $\widehat{v} = M v$ and metric $g$
-(`2209.06296v1.tex:680`): $L(2\gamma, q, v) = \frac{1}{2} \widehat{v}^T g \widehat{v}$. -/
+(`2209.06296v2.tex:680`): $L(2\gamma, q, v) = \frac{1}{2} \widehat{v}^T g \widehat{v}$. -/
 theorem deformedLagrangian_two_mul_eq_metric (γ : ℝ) {q v : Vec2}
     (hpos : 0 < energy0 q v ^ 2 - angMom0 q v ^ 2) (hc1 : coeffC1 γ q v ≠ 0) :
     deformedLagrangian (2 * γ) q v =
@@ -519,7 +519,7 @@ theorem deformedLagrangian_two_mul_eq_metric (γ : ℝ) {q v : Vec2}
     ← lagrangian0_apply, deformedLagrangian_two_mul_eq_lagrangian0 γ hpos hc1]
 
 /-- Doubled Lagrangian via the matrix congruence $L(2\gamma) = \frac{1}{2} v^T (M^T g M) v$
-(`2209.06296v1.tex:669`). -/
+(`2209.06296v2.tex:669`). -/
 theorem deformedLagrangian_two_mul_eq_matrix (γ : ℝ) {q v : Vec2}
     (hpos : 0 < energy0 q v ^ 2 - angMom0 q v ^ 2) (hc1 : coeffC1 γ q v ≠ 0) :
     deformedLagrangian (2 * γ) q v =
@@ -532,7 +532,7 @@ theorem deformedLagrangian_two_mul_eq_matrix (γ : ℝ) {q v : Vec2}
   rw [Matrix.dotProduct_mulVec (phaseVec v q) (lagDeformMatrix γ q v).transpose,
     Matrix.vecMul_transpose]
 
-/-- Repaired Lagrangian $2\gamma$ gradient-norm identity (`2209.06296v1.tex:604`, Footnote 2, with
+/-- Repaired Lagrangian $2\gamma$ gradient-norm identity (`2209.06296v2.tex:604`, Footnote 2, with
 exact coefficient $+\frac{1}{2}$):
 $L(2\gamma, q, v) = \frac{1}{2}(\|\nabla_v L(\gamma)\|^2 - \|\nabla_q L(\gamma)\|^2)$. -/
 theorem deformedLagrangian_two_mul_eq_norm_grad (γ : ℝ) {q v : Vec2}

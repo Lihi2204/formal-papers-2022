@@ -216,7 +216,7 @@ lemma isHermitian_pureProj {n : Type*} (ψ : n → ℂ) :
   pureProj_conjTranspose ψ
 
 /-- A pure-state projector $|\psi\rangle\langle\psi|$ is positive semidefinite. -/
-lemma posSemidef_pureProj {n : Type*} [Finite n] (ψ : n → ℂ) :
+lemma posSemidef_pureProj {n : Type*} (ψ : n → ℂ) :
     (pureProj ψ).PosSemidef :=
   Matrix.posSemidef_vecMulVec_self_star ψ
 

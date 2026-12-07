@@ -61,16 +61,33 @@ def RightConformant (op : Component 𝔼 → Component 𝔼 → Component 𝔼)
     (B A : Component 𝔼) : Prop :=
   ∃ C : Component 𝔼, C ≠ Component.zero 𝔼 ∧ (op C B).Refines A
 
+theorem rightConformant_iff {op : Component 𝔼 → Component 𝔼 → Component 𝔼}
+    {B A : Component 𝔼} :
+    RightConformant op B A ↔
+      ∃ C : Component 𝔼, C ≠ Component.zero 𝔼 ∧ (op C B).Refines A :=
+  Iff.rfl
+
 /-- Left conformance (`main.tex:483-486`, Definition 9): `B` is left conformant to `A` under
 `op` if there exists a non-empty component `C ≠ 0` such that `op B C ⊑ A`. -/
 def LeftConformant (op : Component 𝔼 → Component 𝔼 → Component 𝔼)
     (B A : Component 𝔼) : Prop :=
   ∃ C : Component 𝔼, C ≠ Component.zero 𝔼 ∧ (op B C).Refines A
 
+theorem leftConformant_iff {op : Component 𝔼 → Component 𝔼 → Component 𝔼}
+    {B A : Component 𝔼} :
+    LeftConformant op B A ↔
+      ∃ C : Component 𝔼, C ≠ Component.zero 𝔼 ∧ (op B C).Refines A :=
+  Iff.rfl
+
 /-- Two-sided conformance: `B` is both left and right conformant to `A` under `op`. -/
 def Conformant (op : Component 𝔼 → Component 𝔼 → Component 𝔼)
     (B A : Component 𝔼) : Prop :=
   LeftConformant op B A ∧ RightConformant op B A
+
+theorem conformant_iff {op : Component 𝔼 → Component 𝔼 → Component 𝔼}
+    {B A : Component 𝔼} :
+    Conformant op B A ↔ LeftConformant op B A ∧ RightConformant op B A :=
+  Iff.rfl
 
 /-- Set of right conformance coordinators `{ C | C ≠ 0 ∧ C ×_Σ B ⊑ A }`
 (`main.tex:488-491`, Definition 10). -/
@@ -269,7 +286,7 @@ theorem strictSyncRel_iff {E₁ E₂ : Set 𝔼} {σ τ : TES 𝔼} :
 components, and containment-decreasing on same-interface pairs (inhabiting every hypothesis of
 Theorems 1 and 2 on arbitrary components). -/
 noncomputable def strictSyncSig (𝔼 : Type u) : InteractionSignature 𝔼 where
-  rel := strictSyncRel
+  rel := fun E₁ E₂ => { p | strictSyncRel E₁ E₂ p.1 p.2 }
   comp := TES.union
   comp_over hσ hτ _ := TES.union_mem_over hσ hτ
 
@@ -297,7 +314,7 @@ theorem strictSyncProd_comm : IsCommutativeProd (Component.prod (strictSyncSig �
   apply Component.ext
   · simp [Set.union_comm]
   · ext η
-    simp only [Component.mem_prod_behavior_iff, strictSyncSig]
+    simp only [Component.mem_prod_behavior_iff, strictSyncSig, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨σ, hσ, τ, hτ, hrel, rfl⟩
       exact ⟨τ, hτ, σ, hσ, strictSyncRel_symm hrel, TES.union_comm σ τ⟩
@@ -361,7 +378,8 @@ theorem strictSyncProd_assoc : IsAssociativeProd (Component.prod (strictSyncSig 
   apply Component.ext
   · simp [Set.union_assoc]
   · ext η
-    simp only [Component.mem_prod_behavior_iff, Component.prod_interface, strictSyncSig]
+    simp only [Component.mem_prod_behavior_iff, Component.prod_interface, strictSyncSig,
+      Set.mem_ofPred_eq]
     constructor
     · rintro ⟨σ, ⟨α, hα, β, hβ, h12, rfl⟩, γ, hγ, h12_3, rfl⟩
       obtain ⟨h23, h1_23⟩ := strictSyncRel_assoc_forward
@@ -398,7 +416,7 @@ theorem strictSyncProd_idem : IsIdempotentProd (Component.prod (strictSyncSig �
   apply Component.ext
   · simp
   · ext η
-    simp only [Component.mem_prod_behavior_iff, strictSyncSig]
+    simp only [Component.mem_prod_behavior_iff, strictSyncSig, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨σ, hσ, τ, hτ, hrel, rfl⟩
       have heq := eq_of_strictSyncRel_same_interface
@@ -450,7 +468,7 @@ theorem theorem1_nonvacuous_witness {a b : 𝔼} (hab : a ≠ b) :
     apply Component.ext
     · ext x; simp [A, B, C]
     · ext η
-      simp only [Component.mem_prod_behavior_iff, strictSyncSig]
+      simp only [Component.mem_prod_behavior_iff, strictSyncSig, Set.mem_ofPred_eq]
       constructor
       · rintro ⟨σ, hσ, τ, hτ, hrel, rfl⟩
         rcases hσ with rfl
@@ -476,7 +494,7 @@ theorem theorem1_nonvacuous_witness {a b : 𝔼} (hab : a ≠ b) :
     apply Component.ext
     · ext x; simp [A, B, D]
     · ext η
-      simp only [Component.mem_prod_behavior_iff, strictSyncSig]
+      simp only [Component.mem_prod_behavior_iff, strictSyncSig, Set.mem_ofPred_eq]
       constructor
       · rintro ⟨σ, hσ, τ, hτ, hrel, rfl⟩
         rcases hσ with rfl
@@ -537,7 +555,7 @@ theorem theorem1_nonvacuous_witness {a b : 𝔼} (hab : a ≠ b) :
     apply Component.ext
     · ext x; simp [A, C, D]
     · ext η
-      simp only [Component.mem_prod_behavior_iff, strictSyncSig]
+      simp only [Component.mem_prod_behavior_iff, strictSyncSig, Set.mem_ofPred_eq]
       constructor
       · rintro ⟨σ, hσ, τ, hτ, hrel, rfl⟩
         have heq := eq_of_strictSyncRel_same_interface

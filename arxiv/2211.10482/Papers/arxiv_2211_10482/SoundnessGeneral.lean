@@ -49,7 +49,7 @@ section Rule6GeneralMul
 
 /-- Tensor multiplication with arbitrary shared indices `σ` and disjoint indices `α, β`
 (`main.tex:765`): `T(a, s, b) = M(a, s) * V(s, b)`. -/
-public def tensorOverlapMul {α σ β : Type*} (M : α × σ → ℝ) (V : σ × β → ℝ) :
+@[expose] public def tensorOverlapMul {α σ β : Type*} (M : α × σ → ℝ) (V : σ × β → ℝ) :
     α × σ × β → ℝ :=
   fun p ↦ M (p.1, p.2.1) * V (p.2.1, p.2.2)
 
@@ -59,7 +59,7 @@ public theorem tensorOverlapMul_apply {α σ β : Type*} (M : α × σ → ℝ) 
   rfl
 
 /-- Literal unique-set formula of Figure 9 Rule 6 (`main.tex:767-768`). -/
-public noncomputable def literalRule6Unique {α σ β : Type*}
+@[expose] public noncomputable def literalRule6Unique {α σ β : Type*}
     (sM : TensorStructure (α × σ)) (sV : TensorStructure (σ × β)) : α × σ × β → ℝ :=
   fun p ↦
     propInd
@@ -67,17 +67,32 @@ public noncomputable def literalRule6Unique {α σ β : Type*}
        (sM.U (p.1, p.2.1) = 1 ∧ ∃ s' b', sV.R (p.2.1, p.2.2) (s', b') = 1) ∨
        ((∃ a' s', sM.R (p.1, p.2.1) (a', s') = 1) ∧ sV.U (p.2.1, p.2.2) = 1))
 
+public theorem literalRule6Unique_apply {α σ β : Type*}
+    (sM : TensorStructure (α × σ)) (sV : TensorStructure (σ × β))
+    (a : α) (s : σ) (b : β) :
+    literalRule6Unique sM sV (a, s, b) =
+      propInd
+        ((sM.U (a, s) = 1 ∧ sV.U (s, b) = 1) ∨
+         (sM.U (a, s) = 1 ∧ ∃ s' b', sV.R (s, b) (s', b') = 1) ∨
+         ((∃ a' s', sM.R (a, s) (a', s') = 1) ∧ sV.U (s, b) = 1)) := rfl
+
 /-- Literal redundancy-map formula of Figure 9 Rule 6 (`main.tex:769`). -/
-public def literalRule6Redundancy {α σ β : Type*}
+@[expose] public def literalRule6Redundancy {α σ β : Type*}
     (sM : TensorStructure (α × σ)) (sV : TensorStructure (σ × β)) :
     Matrix (α × σ × β) (α × σ × β) ℝ :=
   Matrix.of fun p q ↦
     sM.R (p.1, p.2.1) (q.1, q.2.1) * sV.R (p.2.1, p.2.2) (q.2.1, q.2.2)
 
+public theorem literalRule6Redundancy_apply {α σ β : Type*}
+    (sM : TensorStructure (α × σ)) (sV : TensorStructure (σ × β))
+    (a : α) (s : σ) (b : β) (a' : α) (s' : σ) (b' : β) :
+    literalRule6Redundancy sM sV (a, s, b) (a', s', b') =
+      sM.R (a, s) (a', s') * sV.R (s, b) (s', b') := rfl
+
 /-- Repaired unique-set formula for Figure 9 Rule 6: extends `literalRule6Unique` with the
 disagreement locus where both `(a, s) ∈ dom(M_R)` and `(s, b) ∈ dom(V_R)` yet their targets
 disagree on the shared index `s'`. -/
-public noncomputable def repairedRule6Unique {α σ β : Type*}
+@[expose] public noncomputable def repairedRule6Unique {α σ β : Type*}
     (sM : TensorStructure (α × σ)) (sV : TensorStructure (σ × β)) : α × σ × β → ℝ :=
   fun p ↦
     propInd
@@ -88,11 +103,29 @@ public noncomputable def repairedRule6Unique {α σ β : Type*}
         (∃ s'' b', sV.R (p.2.1, p.2.2) (s'', b') = 1) ∧
         ¬ ∃ a' s' b', sM.R (p.1, p.2.1) (a', s') = 1 ∧ sV.R (p.2.1, p.2.2) (s', b') = 1))
 
+public theorem repairedRule6Unique_apply {α σ β : Type*}
+    (sM : TensorStructure (α × σ)) (sV : TensorStructure (σ × β))
+    (a : α) (s : σ) (b : β) :
+    repairedRule6Unique sM sV (a, s, b) =
+      propInd
+        ((sM.U (a, s) = 1 ∧ sV.U (s, b) = 1) ∨
+         (sM.U (a, s) = 1 ∧ ∃ s' b', sV.R (s, b) (s', b') = 1) ∨
+         ((∃ a' s', sM.R (a, s) (a', s') = 1) ∧ sV.U (s, b) = 1) ∨
+         ((∃ a' s', sM.R (a, s) (a', s') = 1) ∧
+          (∃ s'' b', sV.R (s, b) (s'', b') = 1) ∧
+          ¬ ∃ a' s' b', sM.R (a, s) (a', s') = 1 ∧ sV.R (s, b) (s', b') = 1)) := rfl
+
 /-- Shared-index compatibility condition on redundancy maps `M_R` and `V_R`: whenever `(a, s)`
 is redundant under `M_R` and `(s, b)` is redundant under `V_R`, their targets agree on `σ`. -/
-public def RedundancyCompatible {α σ β : Type*}
+@[expose] public def RedundancyCompatible {α σ β : Type*}
     (R_M : Matrix (α × σ) (α × σ) ℝ) (R_V : Matrix (σ × β) (σ × β) ℝ) : Prop :=
   ∀ a s b a' s₁ s₂ b', R_M (a, s) (a', s₁) = 1 → R_V (s, b) (s₂, b') = 1 → s₁ = s₂
+
+public theorem redundancyCompatible_iff {α σ β : Type*}
+    (R_M : Matrix (α × σ) (α × σ) ℝ) (R_V : Matrix (σ × β) (σ × β) ℝ) :
+    RedundancyCompatible R_M R_V ↔
+      ∀ a s b a' s₁ s₂ b', R_M (a, s) (a', s₁) = 1 → R_V (s, b) (s₂, b') = 1 → s₁ = s₂ := by
+  rfl
 
 /-- Counterexample 6a to literal Figure 9 Rule 6 (`main.tex:765-770`): 1D Hadamard product of
 `M = (2, 3, 2)` (`M_R(2, 0) = 1`) and `V = (5, 7, 7)` (`V_R(2, 1) = 1`). Literal Rule 6 drops
@@ -578,10 +611,16 @@ end Rule6GeneralMul
 section Rule7And8
 
 /-- Literal unique-set formula of Figure 9 Rule 7 (`main.tex:778`). -/
-public noncomputable def rule7AddUnique {ι : Type*}
+@[expose] public noncomputable def rule7AddUnique {ι : Type*}
     (sM sV : TensorStructure ι) : ι → ℝ :=
   fun x ↦
     propInd (sM.U x = 1 ∨ (∃ x', sM.R x x' = 1) ∨ sV.U x = 1 ∨ (∃ x', sV.R x x' = 1))
+
+public theorem rule7AddUnique_apply {ι : Type*}
+    (sM sV : TensorStructure ι) (x : ι) :
+    rule7AddUnique sM sV x =
+      propInd (sM.U x = 1 ∨ (∃ x', sM.R x x' = 1) ∨ sV.U x = 1 ∨ (∃ x', sV.R x x' = 1)) := by
+  rfl
 
 /-- Figure 9 Rule 7 (`main.tex:776-780`): general addition with `T_R = 0`. -/
 public noncomputable def rule7AddSolution {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -632,7 +671,11 @@ public theorem soundness_rule7_add {ι : Type*} [Fintype ι] [DecidableEq ι]
     projImpl (rule7AddSolution solM solV) =
       ⟨rule7AddUnique (projImpl solM) (projImpl solV), 0,
         tensorHadamard (rule7AddUnique (projImpl solM) (projImpl solV)) (M + V)⟩ := by
-  rw [rule7AddSolution, projImpl_reductionSolutionOfValid]
+  have h : projImpl (rule7AddSolution solM solV) =
+      ⟨rule7AddUnique (projImpl solM) (projImpl solV), 0,
+        tensorHadamard (rule7AddUnique (projImpl solM) (projImpl solV)) (M + V)⟩ := by
+    rw [rule7AddSolution, projImpl_reductionSolutionOfValid]
+  exact h
 
 /-- Cancellation counterexample for exact support in Rule 7 (`main.tex:776-780`). -/
 public theorem rule7_exact_support_cancellation_counterexample :
@@ -675,13 +718,22 @@ public theorem rule7_exact_support_cancellation_counterexample :
 
 /-- Marginalization / projection of a tensor `M : α × β → ℝ` along the `β` coordinate
 (`main.tex:783`): `T(a) = ∑ b, M(a, b)`. -/
-public def tensorProject {α β : Type*} [Fintype β] (M : α × β → ℝ) : α → ℝ :=
+@[expose] public def tensorProject {α β : Type*} [Fintype β] (M : α × β → ℝ) : α → ℝ :=
   fun a ↦ ∑ b : β, M (a, b)
 
+public theorem tensorProject_apply {α β : Type*} [Fintype β] (M : α × β → ℝ) (a : α) :
+    tensorProject M a = ∑ b : β, M (a, b) := by
+  rfl
+
 /-- Literal unique-set formula of Figure 9 Rule 8 (`main.tex:785`). -/
-public noncomputable def rule8ProjUnique {α β : Type*}
+@[expose] public noncomputable def rule8ProjUnique {α β : Type*}
     (sM : TensorStructure (α × β)) : α → ℝ :=
   fun a ↦ propInd (∃ b : β, sM.U (a, b) = 1 ∨ ∃ p' : α × β, sM.R (a, b) p' = 1)
+
+public theorem rule8ProjUnique_apply {α β : Type*}
+    (sM : TensorStructure (α × β)) (a : α) :
+    rule8ProjUnique sM a =
+      propInd (∃ b : β, sM.U (a, b) = 1 ∨ ∃ p' : α × β, sM.R (a, b) p' = 1) := rfl
 
 /-- Figure 9 Rule 8 (`main.tex:783-787`): projection / marginalization with `T_R = 0`. -/
 public noncomputable def rule8ProjSolution {α β : Type*} [Fintype α] [Fintype β]
@@ -728,7 +780,11 @@ public theorem soundness_rule8_proj {α β : Type*} [Fintype α] [Fintype β]
     projImpl (rule8ProjSolution solM) =
       ⟨rule8ProjUnique (projImpl solM), 0,
         tensorHadamard (rule8ProjUnique (projImpl solM)) (tensorProject M)⟩ := by
-  rw [rule8ProjSolution, projImpl_reductionSolutionOfValid]
+  have h : projImpl (rule8ProjSolution solM) =
+      ⟨rule8ProjUnique (projImpl solM), 0,
+        tensorHadamard (rule8ProjUnique (projImpl solM)) (tensorProject M)⟩ := by
+    rw [rule8ProjSolution, projImpl_reductionSolutionOfValid]
+  exact h
 
 /-- Cancellation counterexample for exact support in Rule 8 (`main.tex:783-787`). -/
 public theorem rule8_exact_support_cancellation_counterexample :
@@ -846,7 +902,8 @@ public theorem corollary_soundness_of_inference_rule1
     {M : ι → ℝ} {sM : TensorStructure ι} (hsM : ValidTensorStructure M sM) :
     HasReductionProps (tensorOuter M M)
       (projImpl (rule1SelfOuterSolution (reductionSolutionOfValid hsM))) :=
-  (projImpl_validTensorStructure _).toHasReductionProps
+  (projImpl_validTensorStructure
+    (rule1SelfOuterSolution (reductionSolutionOfValid hsM))).toHasReductionProps
 
 /-- Corollary [Soundness of Inference] for Rule 2 disjoint outer product (`main.tex:1144-1145`). -/
 public theorem corollary_soundness_of_inference_rule2
@@ -856,7 +913,9 @@ public theorem corollary_soundness_of_inference_rule2
     HasReductionProps (tensorOuter M V)
       (projImpl (rule2OuterSolution
         (reductionSolutionOfValid hsM) (reductionSolutionOfValid hsV))) :=
-  (projImpl_validTensorStructure _).toHasReductionProps
+  (projImpl_validTensorStructure
+    (rule2OuterSolution (reductionSolutionOfValid hsM)
+      (reductionSolutionOfValid hsV))).toHasReductionProps
 
 /-- Corollary [Soundness of Inference] for Rule 3 identical-structure addition
 (`main.tex:1144-1145`). -/
@@ -898,12 +957,14 @@ public theorem corollary_soundness_of_inference_rule4
     HasReductionProps (tensorDirectSum M V)
       (projImpl (rule4DirectSumSolution
         (reductionSolutionOfValid hsM) (reductionSolutionOfValid hsV))) :=
-  (projImpl_validTensorStructure _).toHasReductionProps
+  (projImpl_validTensorStructure
+    (rule4DirectSumSolution (reductionSolutionOfValid hsM)
+      (reductionSolutionOfValid hsV))).toHasReductionProps
 
 /-- Corollary [Soundness of Inference] for Rule 5 box tensor (`main.tex:1144-1145`). -/
 public theorem corollary_soundness_of_inference_rule5
     {k : ℕ} {dims : Fin k → ℕ} (b c : Fin k → ℕ)
-    (hbc : ∀ j : Fin k, b j < c j ∧ c j ≤ dims j) :
+    (hbc : ∀ j : Fin k, b j < c j ∧ b j < dims j) :
     HasReductionProps (boxTensor (dims := dims) b c)
       (projImpl (rule5BoxSolution b c hbc)) :=
   (projImpl_validTensorStructure _).toHasReductionProps

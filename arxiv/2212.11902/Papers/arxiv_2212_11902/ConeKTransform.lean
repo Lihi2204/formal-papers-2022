@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 # The Finite Discrete Radon Cone `𝕂_0(ℝ^d)` and the `K`-Transform
 
 This module formalizes Section 4.1 (Definitions 4.1–4.4, Propositions 4.2 and 4.5) of
-*Classical gases with singular densities* (`arXiv:2212.11902v1`):
+*Classical gases with singular densities* (`arXiv:2212.11902v3`):
 
 - **Definition 4.1 & Proposition 4.2**: the space `FiniteRadonCone d` (`𝕂_0(ℝ^d)`) of discrete
   vector-valued Radon measures with finite spatial support, its homeomorphism and Borel isomorphism
@@ -40,7 +40,7 @@ This module formalizes Section 4.1 (Definitions 4.1–4.4, Propositions 4.2 and 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 4.1, lines 758–907).
+- `main.tex` (`arXiv:2212.11902v3`, Section 4.1, lines 758–907).
 
 ## Formalization Notes
 

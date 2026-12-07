@@ -38,11 +38,11 @@ $\mathbb{F}_p$* (`arXiv:2209.04932`).
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`):
-- Lemma `\label{Decoupling for one coordinate}`: `norm_expect_pow_four_le_boxNormFourth`,
+- Lemma 2.6 (decoupling for one coordinate): `norm_expect_pow_four_le_boxNormFourth`,
   `norm_expect_le_boxNorm`.
-- Lemma `\label{Reduction to one function}`: `norm_biasPMF_add_comp_le`,
+- Lemma 2.10 (reduction to one function): `norm_biasPMF_add_comp_le`,
   `exists_linearComb_biasPMF_ge`, `exists_linearComb_biasSet_ge`.
-- Proposition `\label{Decoupling for an arbitrary function}`: `signCount`,
+- Proposition 3.6 (decoupling for an arbitrary function): `signCount`,
   `norm_expect_charOf_pow_le_decouple`.
 
 ## Formalization notes

@@ -1,24 +1,26 @@
 # On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II
 
-Lean 4 formalization of Syamantak Das and Tanmoy Paul, *On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v1`, *Quaestiones Mathematicae* 46(7), 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Syamantak Das and Tanmoy Paul, *On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v2`, *Quaestiones Mathematicae* 46(7), 2023).
 
 ## Source & Attribution
 
 - **Title**: *On property-$(R_1)$ and relative Chebyshev centers in Banach spaces-II*
 - **Author(s)**: Syamantak Das, Tanmoy Paul
 - **Copyright**: Copyright © 2022 Syamantak Das, Tanmoy Paul (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.09623 (`arXiv:2207.09623v1`); DOI: https://doi.org/10.2989/16073606.2023.2229557; *Quaestiones Mathematicae* 46(7) 2023
+- **Source**: https://arxiv.org/abs/2207.09623 (`arXiv:2207.09623v2`); DOI: https://doi.org/10.2989/16073606.2023.2229557; *Quaestiones Mathematicae* 46(7) 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, proposition, lemma, theorem, and corollary in the abstract and Sections 1–5 of `arXiv:2207.09623v1` is formalized in `namespace Papers.arxiv_2207_09623` with zero `sorry`s, solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The $L_1$-predual results in Sections 2 and 4 (`CompactAndLindenstrauss.lean` and `ContinuousFunctions.lean`) build on Lindenstrauss's $L_1$-predual characterization (`PaperLib.Analysis.Normed.L1Predual.lindenstrauss_isL1Predual_tfae`), which is proved under standard Lean axioms in `PaperLib`.
+Every definition, proposition, lemma, theorem, and corollary in the abstract and Sections 1–5 of `arXiv:2207.09623v2` is formalized in `namespace Papers.arxiv_2207_09623` with zero `sorry`s, solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The $L_1$-predual results in Sections 2 and 4 (`CompactAndLindenstrauss.lean` and `ContinuousFunctions.lean`) build on Lindenstrauss's $L_1$-predual characterization (`PaperLib.Analysis.Normed.L1Predual.lindenstrauss_isL1Predual_tfae`), which is proved under standard Lean axioms in `PaperLib`.
 
 ## Formalization Notes
 
-- **Theorem 1.4 (`\label{t01}`, `main.tex:154-161`, `arXiv:2207.09623v1`) — invariance hypotheses on $\mathcal{F}$ (Case 1, repaired):**
+- **Theorem 1.4 (`\label{t01}`, `main.tex:154-161`, `arXiv:2207.09623v2`) — invariance hypotheses on $\mathcal{F}$ (Case 1, repaired):**
   - **Discrepancy**: Theorem 1.4 states that for any Banach space $X$, any closed linear subspace $V \le X$, and any subfamily $\mathcal{F} \subseteq \mathcal{B}(X)$, the following are equivalent:
     (a) $(X, V, \mathcal{F})$ exhibits strong property-$(R_1)$;
     (b) $(X, V, \mathcal{F})$ exhibits property-$(R_1)$ and $\mathrm{Cent}_{B_V}(F) \neq \emptyset$ for all $F \in \mathcal{F}$;

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Tallman, Mike West, "On Entropic
-   Tilting and Predictive Conditioning", arXiv:2207.10013 (v1),
+   Tilting and Predictive Conditioning", arXiv:2207.10013 (v2),
    https://arxiv.org/abs/2207.10013. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Variational
 # Exponential Family Duality, Local Inversion, and Relaxed Entropic Tilting
 
 This module formalizes Sections 3.1, 3.3–3.6, and 1.7 of Tallman and West, *On Entropic Tilting
-and Predictive Conditioning* (`arXiv:2207.10013v1`), on canonical `Mathlib`, `TauCeti`, and
+and Predictive Conditioning* (`arXiv:2207.10013v2`), on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` carriers.
 
 ## Main declarations
@@ -444,9 +444,12 @@ theorem scoreCumulantConjugate_def (p : Measure Ω) (score : Ω → EuclideanSpa
       sSup {r : ℝ | ∃ τ ∈ tiltedIntegrableExpSet p score, r = ⟪τ, s⟫_ℝ - scoreCumulant p score τ} :=
   rfl
 
-/-- Bridge between `scoreCumulantConjugate` and `TauCeti.fenchelConjugate` on `EReal`. -/
+/-- Bridge between `scoreCumulantConjugate` and `TauCeti.fenchelConjugate` on `EReal` on the
+effective domain where the conjugate supremum is bounded above. -/
 theorem scoreCumulantConjugate_eq_toReal_fenchelConjugate {p : Measure Ω} [IsFiniteMeasure p]
-    (score : Ω → EuclideanSpace ℝ ι) (s : EuclideanSpace ℝ ι) :
+    (score : Ω → EuclideanSpace ℝ ι) (s : EuclideanSpace ℝ ι)
+    (hs : BddAbove {r : ℝ | ∃ τ ∈ tiltedIntegrableExpSet p score,
+      r = ⟪τ, s⟫_ℝ - scoreCumulant p score τ}) :
     scoreCumulantConjugate p score s =
       (TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ ι))
         (fun τ ↦ by classical exact
@@ -480,45 +483,34 @@ theorem scoreCumulantConjugate_eq_toReal_fenchelConjugate {p : Measure Ω} [IsFi
     have h0 : ((⟪(0 : EuclideanSpace ℝ ι), s⟫_ℝ - scoreCumulant p score 0 : ℝ) : EReal) ≤ F := by
       rw [hF_eq]; refine le_iSup_of_le (0 : EuclideanSpace ℝ ι) ?_; simp
     exact fun hbot ↦ by rw [hbot] at h0; exact EReal.coe_ne_bot _ (le_bot_iff.mp h0)
-  by_cases hbdd : BddAbove S
-  · obtain ⟨M, hM⟩ := hbdd
-    have hF_ne_top : F ≠ ⊤ := by
-      have hle : F ≤ (M : EReal) := by
-        rw [hF_eq]; refine iSup_le fun τ ↦ ?_
-        split_ifs with hτ
-        · exact EReal.coe_le_coe_iff.mpr (hM ⟨τ, hτ, rfl⟩)
-        · exact bot_le
-      exact fun htop ↦ by rw [htop] at hle; exact EReal.coe_ne_top _ (top_le_iff.mp hle)
-    rw [scoreCumulantConjugate_def, ← EReal.coe_eq_coe_iff, EReal.coe_toReal hF_ne_top hF_ne_bot]
-    refine le_antisymm ?_ ?_
-    · rw [← EReal.coe_toReal hF_ne_top hF_ne_bot, EReal.coe_le_coe_iff]
-      refine csSup_le hS_ne fun r ⟨τ, hτ, hr⟩ ↦ ?_
-      rw [← EReal.coe_le_coe_iff, EReal.coe_toReal hF_ne_top hF_ne_bot, hr, hF_eq]
-      refine le_iSup_of_le τ ?_; simp [hτ]
-    · rw [hF_eq]; refine iSup_le fun τ ↦ ?_
+  obtain ⟨M, hM⟩ := hs
+  have hF_ne_top : F ≠ ⊤ := by
+    have hle : F ≤ (M : EReal) := by
+      rw [hF_eq]; refine iSup_le fun τ ↦ ?_
       split_ifs with hτ
-      · exact EReal.coe_le_coe_iff.mpr (le_csSup ⟨M, hM⟩ ⟨τ, hτ, rfl⟩)
+      · exact EReal.coe_le_coe_iff.mpr (hM ⟨τ, hτ, rfl⟩)
       · exact bot_le
-  · have hF_top : F = ⊤ := by
-      refine eq_top_iff.mpr (le_of_forall_lt fun x hx ↦ ?_)
-      by_cases hbot : x = (⊥ : EReal)
-      · subst hbot; exact bot_lt_iff_ne_bot.mpr hF_ne_bot
-      obtain ⟨r, ⟨τ, hτ, rfl⟩, hr⟩ := not_bddAbove_iff.mp hbdd x.toReal
-      rw [← EReal.coe_toReal hx.ne hbot, hF_eq]
-      refine lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr hr) (le_iSup_of_le τ ?_)
-      simp [hτ]
-    rw [scoreCumulantConjugate_def, Real.sSup_of_not_bddAbove hbdd, hF_top, EReal.toReal_top]
+    exact fun htop ↦ by rw [htop] at hle; exact EReal.coe_ne_top _ (top_le_iff.mp hle)
+  rw [scoreCumulantConjugate_def, ← EReal.coe_eq_coe_iff, EReal.coe_toReal hF_ne_top hF_ne_bot]
+  refine le_antisymm ?_ ?_
+  · rw [← EReal.coe_toReal hF_ne_top hF_ne_bot, EReal.coe_le_coe_iff]
+    refine csSup_le hS_ne fun r ⟨τ, hτ, hr⟩ ↦ ?_
+    rw [← EReal.coe_le_coe_iff, EReal.coe_toReal hF_ne_top hF_ne_bot, hr, hF_eq]
+    refine le_iSup_of_le τ ?_; simp [hτ]
+  · rw [hF_eq]; refine iSup_le fun τ ↦ ?_
+    split_ifs with hτ
+    · exact EReal.coe_le_coe_iff.mpr (le_csSup ⟨M, hM⟩ ⟨τ, hτ, rfl⟩)
+    · exact bot_le
 
-/-- Nonnegativity of `scoreCumulantConjugate` for any probability baseline $p$. -/
+/-- Nonnegativity of `scoreCumulantConjugate` on its effective domain for any probability
+baseline $p$. -/
 theorem scoreCumulantConjugate_nonneg {p : Measure Ω} [IsProbabilityMeasure p]
-    (score : Ω → EuclideanSpace ℝ ι) (s : EuclideanSpace ℝ ι) :
+    (score : Ω → EuclideanSpace ℝ ι) (s : EuclideanSpace ℝ ι)
+    (hs : BddAbove {r : ℝ | ∃ τ ∈ tiltedIntegrableExpSet p score,
+      r = ⟪τ, s⟫_ℝ - scoreCumulant p score τ}) :
     0 ≤ scoreCumulantConjugate p score s := by
-  set S : Set ℝ :=
-    {r : ℝ | ∃ τ ∈ tiltedIntegrableExpSet p score, r = ⟪τ, s⟫_ℝ - scoreCumulant p score τ}
-  by_cases hbdd : BddAbove S
-  · rw [scoreCumulantConjugate_def]
-    exact le_csSup hbdd ⟨0, zero_mem_tiltedIntegrableExpSet, by simp⟩
-  · rw [scoreCumulantConjugate_def, Real.sSup_of_not_bddAbove hbdd]
+  rw [scoreCumulantConjugate_def]
+  exact le_csSup hs ⟨0, zero_mem_tiltedIntegrableExpSet, by simp⟩
 
 private lemma inner_sub_scoreCumulant_le_at_scoreMean {p : Measure Ω} [IsProbabilityMeasure p]
     {score : Ω → EuclideanSpace ℝ ι} {τ η : EuclideanSpace ℝ ι}
@@ -862,9 +854,9 @@ theorem convexOn_scoreCumulantConjugate {p : Measure Ω} [IsFiniteMeasure p]
         · exact EReal.coe_le_coe_iff.mpr (hM ⟨τ, hτ, rfl⟩)
         · exact bot_le
       rw [htop] at hle; exact EReal.coe_ne_top _ (top_le_iff.mp hle)
-  have hfun_eq : (fun s ↦ (fStar s).toReal) = scoreCumulantConjugate p score := by
-    ext s; exact (scoreCumulantConjugate_eq_toReal_fenchelConjugate score s).symm
-  rwa [hdom_eq, hfun_eq] at hconv_toReal
+  rw [hdom_eq] at hconv_toReal
+  exact hconv_toReal.congr fun s hs ↦
+    (scoreCumulantConjugate_eq_toReal_fenchelConjugate score s hs).symm
 
 end ConvexityOfConjugate
 
@@ -1119,7 +1111,8 @@ theorem scoreCumulantConjugate_ray_mono {p : Measure Ω} [IsProbabilityMeasure p
     simp only [smul_eq_mul, s₀, scoreCumulantConjugate_scoreMean_zero hint, mul_zero,
       zero_add] at hconv
     exact hconv.trans (mul_le_of_le_one_left
-      (scoreCumulantConjugate_nonneg score (scoreMean p score 0 + t₂ • (s - scoreMean p score 0)))
+      (scoreCumulantConjugate_nonneg score (scoreMean p score 0 + t₂ • (s - scoreMean p score 0))
+        ht₂.2)
       ha1)
 
 /-- Ray monotonicity on the unit segment $[0, 1]$ for every $s$ in
@@ -1270,8 +1263,8 @@ theorem ret_klDiv_scoreTiltedMeasure_le_oneDim {p g : Measure Ω}
     (hmoment : scoreMean p score τ 0 ≤ (∫ y, score y ∂g) 0) :
     0 < τ 0 ∧ klDiv (scoreTiltedMeasure p score τ) p ≤ klDiv g p := by
   have h1 : 0 ≤ ⟪τ, scoreMean p score τ⟫_ℝ - scoreCumulant p score τ := by
-    rw [← scoreCumulantConjugate_scoreMean_eq hτ hint_f]
-    exact scoreCumulantConjugate_nonneg score _
+    rw [← toReal_klDiv_scoreTiltedMeasure hτ hint_f]
+    exact ENNReal.toReal_nonneg
   have h2 : ⟪τ, scoreMean p score 0⟫_ℝ - scoreCumulant p score τ ≤ 0 := by
     have _ : IsProbabilityMeasure (scoreTiltedMeasure p score 0) :=
       isProbabilityMeasure_scoreTiltedMeasure zero_mem_tiltedIntegrableExpSet

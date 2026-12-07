@@ -21,12 +21,12 @@ import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.Tactic.Positivity
 
 /-!
-# Beyond-$L^2$ Restriction Estimates for the Flat Disk (`arXiv:2208.07784v1`)
+# Beyond-$L^2$ Restriction Estimates for the Flat Disk (`arXiv:2208.07784v2`)
 
 Beyond-$L^2$ paraboloid extension and flat-disk restriction estimates, critical conjecture
 resolution in dimension $d = 2$, $d = 3$ interpolated improvement, sharpness bounds, and
 transference optimality from Doowon Koh, *Restriction estimates for the flat disks over finite
-fields* (`arXiv:2208.07784v1`, *J. Math. Anal. Appl.* 2023).
+fields* (`arXiv:2208.07784v2`, *J. Math. Anal. Appl.* 2023).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ fields* (`arXiv:2208.07784v1`, *J. Math. Anal. Appl.* 2023).
 
 ## Source correspondence
 
-`arXiv:2208.07784v1`, `main.tex`:
+`arXiv:2208.07784v2`, `main.tex`:
 
 - **Section 1 (`main.tex:190-224`)**: `Theorem \ref{main2}`, `Theorem \ref{main3}`, the $d = 2$
   resolution of `Conjecture \ref{Conj}` (`flatDiskConjecture_dim_two`), direct `Theorem \ref{mainI}`

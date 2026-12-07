@@ -1,5 +1,7 @@
 # arXiv:2205.04084 — A quick sneak-peek at the $s$-fractional Laplacian operator
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Each item below records a mathematical statement or formula in `notes_on_fractional_Laplacian.tex` (`arXiv:2205.04084v1`, dated 2022-05-09) that does not hold verbatim under its stated assumptions, together with the verified Lean 4 counterexample theorem and the repaired formal statement (all proved under standard Lean axioms inside `namespace Papers.arxiv_2205_04084`).

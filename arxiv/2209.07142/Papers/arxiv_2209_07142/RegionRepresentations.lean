@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Abhishek Das, "Explicit structure of the vanishing viscosity limits with initial data consisting
-of delta-distributions starting from two point sources", arXiv:2209.07142 (v1),
+of delta-distributions starting from two point sources", arXiv:2209.07142 (v2),
 https://arxiv.org/abs/2209.07142. Original paper copyright (c) 2022 Abhishek Das, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2209_07142.ViscousSolution
 This module formalizes the sign-flip identities for `paperErfc` and the explicit five-region
 algebraic representations of `viscousDenom`, `viscousNumS`, `viscousVelocity`, and
 `viscousPotentialR` in terms of the scaled distance variables `|x - p| / √(2tε)` for
-`p ∈ {a, b, c, d}`, following Section 2 of Abhishek Das's paper `arXiv:2209.07142v1`.
+`p ∈ {a, b, c, d}`, following Section 2 of Abhishek Das's paper `arXiv:2209.07142v2`.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ algebraic representations of `viscousDenom`, `viscousNumS`, `viscousVelocity`, a
 ## Source correspondence
 
 * `Interaction_between_two_delta_waves.tex`
-  (`arXiv:2209.07142v1`): Section 2, scaled variables `A_ε, B_ε, C_ε, D_ε` and five-region
+  (`arXiv:2209.07142v2`): Section 2, scaled variables `A_ε, B_ε, C_ε, D_ε` and five-region
   representations `(1) x < a`, `(2) a < x < c`, `(3) c < x < b`, `(4) b < x < d`, and
   `(5) x > d` (lines 976–1124).
 

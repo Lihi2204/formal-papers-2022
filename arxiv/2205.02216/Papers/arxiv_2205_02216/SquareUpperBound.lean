@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yao-Chia Chan, Pouya Pezeshkpour, Chunhua
    Geng, Syed A. Jafar, "The Extremal GDoF Gain of Optimal versus Binary Power Control in $K$
-   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v1),
+   User Interference Networks Is $\Theta(\sqrt{K})$", arXiv:2205.02216 (v2),
    https://arxiv.org/abs/2205.02216. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ D_{\Sigma, b}(\boldsymbol{\alpha})$.
 
 ## Source correspondence
 
-* `arXiv:2205.02216v1`, Section `Key Lemmas`: Lemma `lemma:K^2bounds` (`eq:K^2lbd`, `eq:K^2ubd`),
+* `arXiv:2205.02216v2`, Section `Key Lemmas`: Lemma `lemma:K^2bounds` (`eq:K^2lbd`, `eq:K^2ubd`),
   and the three-family partition proof (`eq:assumedelta`, `eq:B1`, `eq:B1sum`, `eq:B21`, `eq:B22`,
   `eq:B2sum-1`, `eq:B2sum-2`, `eq:B3`, `eq:B3sum`, `eq:BBsum-1`, `eq:BBsum-2`, retaining the exact
   residual $-\sum_{j=1}^{m-1} (m - j)\tilde{r}_j - \tilde{r}_{m^2} \ge 0$ for all $m \ge 2$).

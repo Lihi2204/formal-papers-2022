@@ -1,7 +1,7 @@
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munirah Alotaibi, Mohamed Jleli, Maria
    Alessandra Ragusa, Bessem Samet, "On the absence of global weak solutions for a nonlinear
-   time-fractional Schr\"odinger equation", arXiv:2201.11229, https://arxiv.org/abs/2201.11229.
+   time-fractional Schr\"odinger equation", arXiv:2201.11229v1, https://arxiv.org/abs/2201.11229.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -55,7 +55,7 @@ dyadic annular decomposition on $\mathbb{R}^N$ using the Lebesgue measure of clo
 
 ## Source correspondence
 
-* Equation `(3.7)`: `InitialSignCondition`.
+* Equation `(3.5)`: `InitialSignCondition`.
 * Example 3.1: `example1Initial`, `initialSignCondition_example1Initial`,
   `example1_params_valid`.
 * Example 3.2: `example2Initial`, `initialSignCondition_example2Initial`,
@@ -68,7 +68,7 @@ dyadic annular decomposition on $\mathbb{R}^N$ using the Lebesgue measure of clo
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_11229
 
@@ -82,7 +82,8 @@ noncomputable section
 /-- The initial-data hypothesis on $f : \mathbb{R}^N \to \mathbb{C}$: $f$ is Bochner integrable,
 with $\Re\lambda \int_{\mathbb{R}^N} (\cos(\pi\alpha/2)\Re f - \sin(\pi\alpha/2)\Im f)\,dx > 0$
 or $\Im\lambda \int_{\mathbb{R}^N} (\sin(\pi\alpha/2)\Re f + \cos(\pi\alpha/2)\Im f)\,dx > 0$. -/
-def InitialSignCondition {N : ℕ} (α : ℝ) (lam : ℂ) (f : EuclideanSpace ℝ (Fin N) → ℂ) : Prop :=
+@[expose] def InitialSignCondition {N : ℕ} (α : ℝ) (lam : ℂ)
+    (f : EuclideanSpace ℝ (Fin N) → ℂ) : Prop :=
   MeasureTheory.Integrable f ∧
     (lam.re * ∫ x, (Real.cos (Real.pi * α / 2) * (f x).re -
         Real.sin (Real.pi * α / 2) * (f x).im) > 0 ∨
@@ -433,7 +434,7 @@ private lemma exp_neg_le_pow_div {u : ℝ} (hu : 0 < u) {m : ℕ} (hm : 1 ≤ m)
 /-! ### First initial-value regime ($N \ge 5$) -/
 
 /-- Radial algebraic-decay initial datum $f(x) = |x|^{-(N-1)}(1 + |x|^2)^{-1}$ on $\mathbb{R}^N$. -/
-def example1Initial (N : ℕ) (x : EuclideanSpace ℝ (Fin N)) : ℂ :=
+@[expose] def example1Initial (N : ℕ) (x : EuclideanSpace ℝ (Fin N)) : ℂ :=
   ((‖x‖ ^ (N - 1) * (1 + ‖x‖ ^ 2))⁻¹ : ℝ)
 
 /-- Real magnitude function underlying `example1Initial`. -/
@@ -549,7 +550,7 @@ theorem example1_params_valid {N : ℕ} (hN : 5 ≤ N) {p : ℝ} (hp1 : 1 < p)
 /-! ### Second initial-value regime ($N \ge 1$) -/
 
 /-- Purely imaginary Gaussian-weighted initial datum $f(x) = i |x|^{2-N} \exp(-|x|^2)$. -/
-def example2Initial (N : ℕ) (x : EuclideanSpace ℝ (Fin N)) : ℂ :=
+@[expose] def example2Initial (N : ℕ) (x : EuclideanSpace ℝ (Fin N)) : ℂ :=
   Complex.I * ((‖x‖ ^ ((2 : ℝ) - (N : ℝ)) * Real.exp (-‖x‖ ^ 2) : ℝ) : ℂ)
 
 /-- Real magnitude function underlying `example2Initial`. -/
@@ -724,7 +725,7 @@ theorem example2_params_valid {N : ℕ} (hN : 1 ≤ N) {p : ℝ} (hp1 : 1 + 1 / 
 /-! ### Third initial-value regime ($N \ge 3$) -/
 
 /-- Radial exponential initial datum $f(x) = \exp(-|x|)$ on $\mathbb{R}^N$. -/
-def example3Initial (N : ℕ) (x : EuclideanSpace ℝ (Fin N)) : ℂ :=
+@[expose] def example3Initial (N : ℕ) (x : EuclideanSpace ℝ (Fin N)) : ℂ :=
   (Real.exp (-‖x‖) : ℂ)
 
 /-- Real magnitude function underlying `example3Initial`. -/

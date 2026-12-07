@@ -1,5 +1,7 @@
 # A Polynomial with a Root Mod $p$ for Every $p$ Has a Real Root
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Rodrigo Angelo and Max Wenqiang Xu**, *A polynomial with a root mod $p$ for every $p$ has a real root* (`arXiv:2210.13735v2`).
 
 ## Source & Attribution

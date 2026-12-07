@@ -1,5 +1,7 @@
 # Equidistribution of High-Rank Polynomials with Variables Restricted to Subsets of $\mathbb{F}_p$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of W. T. Gowers and Thomas Karam, *Equidistribution of high-rank polynomials
 with variables restricted to subsets of $\mathbb{F}_p$* (`arXiv:2209.04932v1`, 2022), organized
 under `Papers/arxiv_2209_04932/` in the namespace `Papers.arxiv_2209_04932`.
@@ -13,7 +15,8 @@ below are each accompanied by a `sorry`-free disproof theorem proved solely unde
 axioms in `Papers/arxiv_2209_04932/Errata.lean` or
 `Papers/arxiv_2209_04932/ErrataPolynomial.lean`, together with the amended formulation used to
 prove all downstream results of the paper. Item 6 records standing paper hypotheses made explicit
-in Lean theorem signatures.
+in Lean theorem signatures, and Items 7–8 record two local repairs in Section 4 (Lemma 4.2 and
+Proposition 4.6).
 
 ### 1. Degree Constraint in Restricted Polynomial Rank (`main.tex:124–137`, `main.tex:152`)
 
@@ -128,7 +131,41 @@ in Lean theorem signatures.
   requires $|\mathrm{Stab}(s)|$ invertible in $\mathbb{F}_p$ (ensured by $D < p$ since
   $|\mathrm{Stab}(s)| \mid D!$), and Lemma 5.2 uses tensor essential partition rank, which is
   defined for order $D \ge 2$. `partEssentialRank_le_essentialPartitionRank` states `2 ≤ D` and
-  `[NeZero (D.factorial : F)]` explicitly (`PolyParts.lean`).
+  `(hstab : (profileStabCard s : F) ≠ 0)` explicitly (discharged from `D < p` via
+  `profileStabCard_cast_ne_zero` in `PolyParts.lean`).
+
+### 7. Prime Guard $p \ge 3$ in Multi-Dimensional Mixing (`main.tex:695–697`)
+
+- **Source statement**: Lemma 4.2 (mixing of distributions on $\mathbb{F}_p^k$, `main.tex:695–697`)
+  states "Let $p$ be a prime" without explicitly requiring $p \ge 3$, although its proof
+  (`main.tex:700–704`) invokes Lemma 2.1's $p \ge 3$ Fourier-decay bound $\exp(-c\pi^2/p^2)$ (and
+  both the preceding paragraph at `main.tex:687` and Proposition 4.3 at `main.tex:713` assume
+  $p \ge 3$). At $p = 2$, $k = 1$, and $D(0) = 1 - c$, $D(1) = c$ for small $c > 0$, the nontrivial
+  Fourier coefficient $1 - 2c$ decays more slowly than $\exp(-c\pi^2/4)$, so the threshold
+  $M \ge 2 k p^2 \log p / (c\pi^2)$ does not suffice at $p = 2$.
+- **Formalization**: `Papers.arxiv_2209_04932.norm_pmfNsmul_sub_inv_pi_le`
+  (`MultiAlphabetMixing.lean`) adds the explicit hypothesis `hp : 3 ≤ p` (matching Lemma 3.3 and
+  Proposition 4.3) and takes an integer convolution count `M : ℕ` satisfying
+  `2 * (k : ℝ) * (p : ℝ) ^ 2 * Real.log p / (c * Real.pi ^ 2) ≤ M`.
+
+### 8. Missing $d = 2$ Branch in the Multi-Alphabet Rank Threshold (`main.tex:783`, `787–792`)
+
+- **Source statement**: Prior to Proposition 4.6 (equidistribution of multi-alphabet multilinear
+  forms, `main.tex:787–792`), `main.tex:783` defines the recursive rank threshold
+  $B_{d, p, k, C_0}(\varepsilon)$ uniformly for all $d \ge 2$ via $A_{d, \mathbb{F}_p}$ and
+  $\log_p (\varepsilon/2)^{-1}$, omitting the distinct $d = 2$ $\log_{p/2}$ formula required by
+  Proposition 4.5 (`main.tex:756`). In addition, applying the contrapositive of Proposition 4.5 at
+  a real threshold $l = B_{d-1, p, k, C_0}(\varepsilon/2)$ during the induction step
+  (`main.tex:794–796`) uses strict inequality.
+- **Formalization**: `Papers.arxiv_2209_04932.multiAlphabetBound` (`MultiAlphabet.lean`) adds the
+  explicit $d = 2$ branch
+  $\max\bigl(0,\, 2(p-1)\log_{p/2}(p)\, M\, B_{1,p,k,C_0}(\varepsilon/2) + (p-1) M \log_{p/2}((\varepsilon/2)^{-1})\bigr)$
+  with integer mixing count $M = \lceil 2 k C_0 p^2 \log p / \pi^2 \rceil$
+  (`multiAlphabetMixingSteps`), and uses `TensorRank.janzerMilicevicBound` for $d \ge 3$.
+  `Papers.arxiv_2209_04932.norm_biasUniform_multiAlphabet_le` (and its `partitionRank` form
+  `norm_biasUniform_multiAlphabet_le_of_partitionRank`) assume `hp : 3 ≤ p` (ensuring $p/2 > 1$)
+  and strict inequality `multiAlphabetBound d p k C₀ ε < (multiLinearFormRank (m ι₀) : ℝ)` (with
+  `norm_biasUniform_multiAlphabet_le_of_add_one_le` providing a `+ 1 ≤` corollary).
 
 ## Source & Attribution
 

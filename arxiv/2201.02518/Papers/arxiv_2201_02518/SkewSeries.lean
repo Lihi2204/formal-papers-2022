@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v1),
+"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v2),
 https://arxiv.org/abs/2201.02518. Original paper copyright (c) 2022 Helmut Prodinger,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ This module connects the combinatorial three-layer automaton walks in `SkewLayer
 and decorated skew Dyck walks in `SkewPath`, and the formal radical and kernel roots in
 `SkewRadical`, proving the generating-function recursions, bivariate functional equations, kernel
 cancellation, and level-by-level closed forms `f_j`, `g_j`, `h_j` from Section 3 of Helmut
-Prodinger, *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v1`).
+Prodinger, *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Prodinger, *Skew Dyck paths with catastrophes* (`arXiv:2201.02518v1`).
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2201.02518v1`):
+Source file: `main.tex` (`arXiv:2201.02518v2`):
 
 - Section 3, catastrophe-free specialization (lines 489–491):
   `skewCatastropheFreeEquivDecorated`, `skewGenLayerWalkEmptyEquivGeo`,
@@ -74,7 +74,7 @@ Source file: `main.tex` (`arXiv:2201.02518v1`):
 
 ## Formalization Notes
 
-* In Section 3 (`main.tex`, line 512 of `arXiv:2201.02518v1`), the displayed bivariate equation
+* In Section 3 (`main.tex`, line 512 of `arXiv:2201.02518v2`), the displayed bivariate equation
   prints $F(u) = f_0 + u z F(u) + z G(u)$ instead of $F(u) = z f_0 + u z F(u) + z G(u)$
   (`skewBivariateF_ne_printed_line512`), whereas the preceding sum on line 508 and the eliminated
   formula for $G$ on line 528 use the true constant term $z f_0$ (`skewBivariateF_eq`).

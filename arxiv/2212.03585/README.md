@@ -1,5 +1,7 @@
 # `arXiv:2212.03585` — Exponential stability for a nonlinear porous-elastic system with delay
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line citations below refer to the compiled source `CiM-476-dos_Santos_Raposo_Miranda_Feng.tex` (`arXiv:2212.03585`, DOI `10.46298/cm.10439`). Every discrepancy identified is a localized typo or missing scaling/energy/strictness condition in Sections 3–4 whose corrected form supports the full proof of Theorem 3.1 and Theorem 4.1 (`Papers/arxiv-2212.03585/ExponentialStability.lean`). The literal false formulas in Sections 3–4 are explicitly shown not to hold as stated via counterexample theorems proved under standard Lean axioms in `Papers/arxiv-2212.03585/Errata.lean`.
@@ -73,7 +75,7 @@ All line citations below refer to the compiled source `CiM-476-dos_Santos_Raposo
 - **Title**: *Exponential stability for a nonlinear porous-elastic system with delay*
 - **Author(s)**: M. J. Dos Santos, C. A. Raposo, L. G. R. Miranda, B. Feng
 - **Copyright**: Copyright © 2022 M. J. Dos Santos, C. A. Raposo, L. G. R. Miranda, B. Feng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.03585 (`arXiv:2212.03585`); DOI: https://doi.org/10.46298/cm.10439; Communications in Mathematics, Volume 31 (2023), Issue 1 (December 13, 2022) cm:10439
+- **Source**: https://arxiv.org/abs/2212.03585 (`arXiv:2212.03585v2`); DOI: https://doi.org/10.46298/cm.10439; Communications in Mathematics, Volume 31 (2023), Issue 1 (December 13, 2022) cm:10439
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

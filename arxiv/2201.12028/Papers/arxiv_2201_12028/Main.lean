@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huan Zhou, Xuding Zhu, "Multiple
    DP-coloring of planar graphs without 3-cycles and normally adjacent 4-cycles",
-   arXiv:2201.12028, https://arxiv.org/abs/2201.12028, DOI:
+   arXiv:2201.12028v1, https://arxiv.org/abs/2201.12028, DOI:
    https://doi.org/10.1007/s00373-022-02575-y. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2201_12028.WeakFourFaceErratum
 public import PaperLib.Combinatorics.GraphMinor.GridForcing.MinorPacking
 
 /-!
-# Main Theorems of `arXiv:2201.12028` (Theorem 1.8 and Corollary 1.9)
+# Main Theorems of `arXiv:2201.12028v1` (Theorem 1.8 and Corollary 1.9)
 
 Assembles the discharging contradiction (`IsMinimalCounterexample.false`), proves the unified
 `(a, b)` multiple DP-coloring theorem for `7 * b ≤ 2 * a`, derives Theorem 1.8
@@ -105,7 +105,7 @@ theorem theorem_1_8 {V : Type*} [Finite V] {G : SimpleGraph V}
     G.IsMultiDpColorable (fun _ ↦ 7 * m) (fun _ ↦ 2 * m) :=
   isMultiDpColorable_of_isWagnerPlanar hW hcf h4 (by omega)
 
-/-- **Theorem 1.8 (, topologically planar form)**: every finite topologically planar
+/-- **Theorem 1.8 (topologically planar form)**: every finite topologically planar
 graph without `3`-cycles and normally adjacent `4`-cycles is `(7m, 2m)`-DP-colorable for every
 `m : ℕ`. -/
 theorem theorem_1_8_topological {V : Type*} [Finite V] {G : SimpleGraph V}

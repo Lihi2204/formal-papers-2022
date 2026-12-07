@@ -1,5 +1,7 @@
 # Generic Subrank (`arXiv:2205.15168`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Harm Derksen, Visu Makam, and Jeroen Zuiddam, *Subrank and optimal reduction of scalar multiplications to generic tensors* (arXiv source title: *Generic Subrank*, `main-arxiv.tex`, `arXiv:2205.15168`, DOI `10.1112/jlms.12963`, *Journal of the London Mathematical Society*).
 
 ## Scope & Verification
@@ -56,7 +58,7 @@ Source: `main-arxiv.tex` (`arXiv:2205.15168`, Harm Derksen, Visu Makam, and Jero
 - **Title**: *Subrank and optimal reduction of scalar multiplications to generic tensors*
 - **Author(s)**: Harm Derksen, Visu Makam, Jeroen Zuiddam
 - **Copyright**: Copyright © 2022–2024 Harm Derksen, Visu Makam, Jeroen Zuiddam (2022 arXiv preprint; 2024 JLMS publication; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.15168 (`arXiv:2205.15168`); DOI: https://doi.org/10.1112/jlms.12963; Journal of the London Mathematical Society
+- **Source**: https://arxiv.org/abs/2205.15168 (`arXiv:2205.15168v2`); DOI: https://doi.org/10.1112/jlms.12963; Journal of the London Mathematical Society
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

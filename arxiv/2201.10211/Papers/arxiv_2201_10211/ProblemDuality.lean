@@ -51,8 +51,7 @@ Anchored to `SSN_PMM_report.tex` (`arXiv:2201.10211v2`):
   `iSup_iInf_lagrangian_eq_iSup_dualObjective`.
 - Appendix A.3 (proximal optimality `(A.1)` and termination `(A.2)`):
   `mem_zeroSet_kktOperator_iff_proximal_opt`, `pdpmmTerminationCriterion`,
-  `pdpmmTerminationCriterion_zero_iff_mem_zeroSet` (see `README.md` for the `ℓ_2` vs. `ℓ_∞`
-  denominator-norm disclosure).
+  `pdpmmTerminationCriterion_zero_iff_mem_zeroSet`.
 -/
 
 @[expose] public section
@@ -571,16 +570,17 @@ theorem mem_zeroSet_kktOperator_iff_proximal_opt (c : EuclideanSpace ℝ (Fin n)
     rw [innerₗ_apply_apply, add_sub_cancel_left, real_inner_comm]
   rw [h1, h3]
 
-/-- Relative residual termination predicate for the primal-dual proximal method of multipliers at
-tolerance `ε`. -/
+/-- Relative residual termination predicate `(A.2)` for the primal-dual proximal method of
+multipliers at tolerance `ε`, using Euclidean `ℓ₂` residual numerators and `ℓ_∞` (`ofLp`)
+denominator norms. -/
 noncomputable def pdpmmTerminationCriterion (c : EuclideanSpace ℝ (Fin n))
     (Q D : Matrix (Fin n) (Fin n) ℝ) (l u : Fin n → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ε : ℝ) (x : EuclideanSpace ℝ (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) (z : EuclideanSpace ℝ (Fin n)) : Prop :=
   ‖x - softThreshold D 1 (x - c - Q.toEuclideanLin x + Aᵀ.toEuclideanLin y - z)‖ /
-      (1 + ‖c‖) ≤ ε ∧
-    ‖A.toEuclideanLin x - b‖ / (1 + ‖b‖) ≤ ε ∧
-    ‖x - BoxProjection.extendedEuclideanBoxProj l u (x + z)‖ / (1 + ‖x‖ + ‖z‖) ≤ ε
+      (1 + ‖c.ofLp‖) ≤ ε ∧
+    ‖A.toEuclideanLin x - b‖ / (1 + ‖b.ofLp‖) ≤ ε ∧
+    ‖x - BoxProjection.extendedEuclideanBoxProj l u (x + z)‖ / (1 + ‖x.ofLp‖ + ‖z.ofLp‖) ≤ ε
 
 theorem pdpmmTerminationCriterion_def (c : EuclideanSpace ℝ (Fin n))
     (Q D : Matrix (Fin n) (Fin n) ℝ) (l u : Fin n → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -588,9 +588,10 @@ theorem pdpmmTerminationCriterion_def (c : EuclideanSpace ℝ (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) (z : EuclideanSpace ℝ (Fin n)) :
     pdpmmTerminationCriterion c Q D l u A b ε x y z =
       (‖x - softThreshold D 1 (x - c - Q.toEuclideanLin x + Aᵀ.toEuclideanLin y - z)‖ /
-          (1 + ‖c‖) ≤ ε ∧
-        ‖A.toEuclideanLin x - b‖ / (1 + ‖b‖) ≤ ε ∧
-        ‖x - BoxProjection.extendedEuclideanBoxProj l u (x + z)‖ / (1 + ‖x‖ + ‖z‖) ≤ ε) := rfl
+          (1 + ‖c.ofLp‖) ≤ ε ∧
+        ‖A.toEuclideanLin x - b‖ / (1 + ‖b.ofLp‖) ≤ ε ∧
+        ‖x - BoxProjection.extendedEuclideanBoxProj l u (x + z)‖ /
+          (1 + ‖x.ofLp‖ + ‖z.ofLp‖) ≤ ε) := rfl
 
 private lemma norm_sub_div_le_zero_iff {F : Type*} [NormedAddCommGroup F] (v w : F) {d : ℝ}
     (hd : 0 < d) : ‖v - w‖ / d ≤ 0 ↔ v = w := by
@@ -609,9 +610,9 @@ theorem pdpmmTerminationCriterion_zero_iff_mem_zeroSet (c : EuclideanSpace ℝ (
       mkTriple x y z ∈ MonotoneOperator.zeroSet (kktOperator c Q D l u A b) := by
   rw [pdpmmTerminationCriterion_def,
     mem_zeroSet_kktOperator_iff_proximal_opt c Q hD_psd hD_diag hBox A b x y z,
-    norm_sub_div_le_zero_iff _ _ (by positivity : 0 < 1 + ‖c‖),
-    norm_sub_div_le_zero_iff _ _ (by positivity : 0 < 1 + ‖b‖),
-    norm_sub_div_le_zero_iff _ _ (by positivity : 0 < 1 + ‖x‖ + ‖z‖)]
+    norm_sub_div_le_zero_iff _ _ (by positivity : 0 < 1 + ‖c.ofLp‖),
+    norm_sub_div_le_zero_iff _ _ (by positivity : 0 < 1 + ‖b.ofLp‖),
+    norm_sub_div_le_zero_iff _ _ (by positivity : 0 < 1 + ‖x.ofLp‖ + ‖z.ofLp‖)]
 
 end KKTOperatorAndStrongDuality
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shashank Vatedka, Venkat Chandar, Aslan
-   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v1),
+   Tchamkerten, "Local Decoding in Distributed Compression", arXiv:2204.07518 (v2),
    https://arxiv.org/abs/2204.07518. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Complete formalization of the exponential-error achievability part of Theorem 1
 (, Section II.A, lines 117–129) of *Random Access in Distributed Source
-Coding* (`arXiv:2204.07518v1`):
+Coding* (`arXiv:2204.07518v2`):
 - Two-sided tilted-MGF exponential concentration bounds for empirical log-probabilities and joint
   typicality (`exists_two_sided_typical_error_exponent`, `jointTypicalSet`).
 - Random binning expectation and existence of deterministic encoders/decoders

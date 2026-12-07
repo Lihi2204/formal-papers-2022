@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Partial Skew Motzkin
-   Paths", arXiv:2203.14999 (v1), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
+   Paths", arXiv:2203.14999 (v2), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module establishes the three complex-analytic transfer and Mellin-style Lambert-series
 asymptotics needed for the average height analysis of skew Motzkin paths in Helmut Prodinger,
-*Partial Skew Motzkin Paths* (`arXiv:2203.14999v1`), Section 5:
+*Partial Skew Motzkin Paths* (`arXiv:2203.14999v2`), Section 5:
 
 1. `isEquivalent_coeff_log_of_deltaDomain_real`: Flajolet–Odlyzko logarithmic singularity transfer
    for real coefficient sequences `a : ℕ → ℝ` whose generating function `f` is holomorphic on a

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Albright, Kimberly P. Hadaway, Ari
    Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix, "On the Edge Derivative
-   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v1,
+   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v2,
    https://arxiv.org/abs/2211.01495. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2211_01495.RationalCore
 /-!
 # Braess Paradox Examples for Kemeny's Constant (`fig:barbell` and `fig:almost_barbell`)
 
-Formalizes the two concrete Braess-paradox examples from `arXiv:2211.01495v1`:
+Formalizes the two concrete Braess-paradox examples from `arXiv:2211.01495v2`:
 
 1. `fig:barbell`: On `SimpleGraph.barbellGraph 6 4 6` (`16` vertices, `35` edges), deleting the
    clique edge `{.inl 1, .inl 2}` strictly decreases Kemeny's constant from `4201 / 42` to
@@ -383,7 +383,7 @@ end Barbell646
 
 section AlmostBarbell
 
-/-- The `13`-vertex almost-barbell graph (`fig:almost_barbell` in `arXiv:2211.01495v1`), formed by
+/-- The `13`-vertex almost-barbell graph (`fig:almost_barbell` in `arXiv:2211.01495v2`), formed by
 joining `K_5 \ {0, 1}` (`0..4`) via bridge path `4-5-6-7-8` to `K_5` (`8..12`). -/
 def almostBarbellGraph : SimpleGraph (Fin 13) where
   Adj u v :=

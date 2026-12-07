@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Harrathi, S. Mabrouk, O. Ncib, S.
    Silvestrov, "Malcev Yang-Baxter equation, weighted $\mathcal{O}$-operators on Malcev algebras
-   and post-Malcev algebras", arXiv:2206.03629, https://arxiv.org/abs/2206.03629. Original paper
-   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   and post-Malcev algebras", arXiv:2206.03629v1, https://arxiv.org/abs/2206.03629. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Mathlib.Data.List.TFAE
 # Split Abelian Semidirect Products, Unified MYBE Theorem, and Split Octonion Witnesses
 
 Formalization under standard Lean axioms of Sections 1 and 2 of Harrathi, Mabrouk, Ncib, and
-Silvestrov (`arXiv:2206.03629`), re-exporting `Papers.«arxiv-2206.03629».MalcevYBE.Basic` and
+Silvestrov (`arXiv:2206.03629v1`), re-exporting `Papers.arxiv_2206_03629.MalcevYBE.Basic` and
 establishing:
 
 1. **Split abelian semidirect Malcev algebra**:
@@ -35,30 +35,30 @@ establishing:
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03629».semidirectAbelianMalcevRing`,
-  `Papers.«arxiv-2206.03629».semidirectAbelianMalcevAlgebra`,
-  `Papers.«arxiv-2206.03629».semidirectInl`, `Papers.«arxiv-2206.03629».semidirectInr`
-- `Papers.«arxiv-2206.03629».homEquivMalcevTensorDual`,
-  `Papers.«arxiv-2206.03629».oOperatorCurvature`,
-  `Papers.«arxiv-2206.03629».oOperatorRMatrix`,
-  `Papers.«arxiv-2206.03629».satisfiesMalcevYBE_oOperatorRMatrix_iff`,
-  `Papers.«arxiv-2206.03629».satisfiesMalcevYBE_oOperatorRMatrix_tfae`
-- `Papers.«arxiv-2206.03629».exists_nontrivial_rotaBaxterPreMalcev_octonion`,
-  `Papers.«arxiv-2206.03629».exists_nontrivial_malcevYBE_octonion`,
-  `Papers.«arxiv-2206.03629».exists_nontrivial_oOperatorRMatrix_octonion`
+- `Papers.arxiv_2206_03629.semidirectAbelianMalcevRing`,
+  `Papers.arxiv_2206_03629.semidirectAbelianMalcevAlgebra`,
+  `Papers.arxiv_2206_03629.semidirectInl`, `Papers.arxiv_2206_03629.semidirectInr`
+- `Papers.arxiv_2206_03629.homEquivMalcevTensorDual`,
+  `Papers.arxiv_2206_03629.oOperatorCurvature`,
+  `Papers.arxiv_2206_03629.oOperatorRMatrix`,
+  `Papers.arxiv_2206_03629.satisfiesMalcevYBE_oOperatorRMatrix_iff`,
+  `Papers.arxiv_2206_03629.satisfiesMalcevYBE_oOperatorRMatrix_tfae`
+- `Papers.arxiv_2206_03629.exists_nontrivial_rotaBaxterPreMalcev_octonion`,
+  `Papers.arxiv_2206_03629.exists_nontrivial_malcevYBE_octonion`,
+  `Papers.arxiv_2206_03629.exists_nontrivial_oOperatorRMatrix_octonion`
 
 ## Source correspondence
 
 - `main.tex`:
   - Section 1, Theorem 1.1 (lines 284–288) — `exists_nontrivial_rotaBaxterPreMalcev_octonion`
-  - Section 2, Theorem 2.2 (`\label{cybe==oop}`) and Corollary 2.2 —
+  - Section 2, Theorem 2.2 and Corollary 2.2 —
     `semidirectAbelianMalcevRing`, `semidirectAbelianMalcevAlgebra`, `homEquivMalcevTensorDual`,
     `oOperatorTensor`, `oOperatorRMatrix`, `satisfiesMalcevYBE_oOperatorRMatrix_iff`,
     `satisfiesMalcevYBE_oOperatorRMatrix_tfae`, `exists_nontrivial_malcevYBE_octonion`,
     `exists_nontrivial_oOperatorRMatrix_octonion`
 -/
 
-@[expose] public section
+public section
 
 open scoped TensorProduct
 
@@ -179,7 +179,7 @@ private lemma semidirect_abelian_jacobi_snd {ρ : A →ₗ[R] Module.End R V} (h
 
 /-- Characteristic-free `MalcevRing` structure on the split abelian extension
 `MalcevSemidirect (abelianizeRep ρ) wt` for any Malcev representation `ρ`. -/
-@[instance_reducible] def semidirectAbelianMalcevRing {ρ : A →ₗ[R] Module.End R V}
+@[expose, instance_reducible] def semidirectAbelianMalcevRing {ρ : A →ₗ[R] Module.End R V}
     (hρ : IsMalcevRep R ρ) (wt : R) :
     MalcevRing (MalcevSemidirect (abelianizeRep ρ) wt) where
   __ := (inferInstance : AddCommGroup (MalcevSemidirect (abelianizeRep ρ) wt))
@@ -209,7 +209,7 @@ private lemma semidirect_abelian_jacobi_snd {ρ : A →ₗ[R] Module.End R V} (h
 
 /-- Characteristic-free `MalcevAlgebra R` structure on `MalcevSemidirect (abelianizeRep ρ) wt`
 for any Malcev representation `ρ`. -/
-@[instance_reducible] def semidirectAbelianMalcevAlgebra {ρ : A →ₗ[R] Module.End R V}
+@[expose, instance_reducible] def semidirectAbelianMalcevAlgebra {ρ : A →ₗ[R] Module.End R V}
     (hρ : IsMalcevRep R ρ) (wt : R) :
     @MalcevAlgebra R (MalcevSemidirect (abelianizeRep ρ) wt) _
       (semidirectAbelianMalcevRing hρ wt) :=
@@ -230,22 +230,22 @@ for any Malcev representation `ρ`. -/
           LinearMap.smul_apply, smul_sub] }
 
 /-- Inclusion of `A` into `MalcevSemidirect (abelianizeRep ρ) wt`. -/
-def semidirectInl (ρ : A →ₗ[R] Module.End R V) (wt : R) :
+@[expose] def semidirectInl (ρ : A →ₗ[R] Module.End R V) (wt : R) :
     A →ₗ[R] MalcevSemidirect (abelianizeRep ρ) wt :=
   MalcevSemidirect.inl (abelianizeRep ρ) wt
 
 /-- Inclusion of `V` into `MalcevSemidirect (abelianizeRep ρ) wt`. -/
-def semidirectInr (ρ : A →ₗ[R] Module.End R V) (wt : R) :
+@[expose] def semidirectInr (ρ : A →ₗ[R] Module.End R V) (wt : R) :
     V →ₗ[R] MalcevSemidirect (abelianizeRep ρ) wt :=
   (MalcevSemidirect.inr (abelianizeRep ρ) wt).comp (AbelianMalcev.linearEquiv R V).toLinearMap
 
 /-- First projection from `MalcevSemidirect (abelianizeRep ρ) wt` onto `A`. -/
-def semidirectFst (ρ : A →ₗ[R] Module.End R V) (wt : R) :
+@[expose] def semidirectFst (ρ : A →ₗ[R] Module.End R V) (wt : R) :
     MalcevSemidirect (abelianizeRep ρ) wt →ₗ[R] A :=
   MalcevSemidirect.fstLinearMap (abelianizeRep ρ) wt
 
 /-- Second projection from `MalcevSemidirect (abelianizeRep ρ) wt` onto `V`. -/
-def semidirectSnd (ρ : A →ₗ[R] Module.End R V) (wt : R) :
+@[expose] def semidirectSnd (ρ : A →ₗ[R] Module.End R V) (wt : R) :
     MalcevSemidirect (abelianizeRep ρ) wt →ₗ[R] V :=
   (AbelianMalcev.linearEquiv R V).symm.toLinearMap.comp
     (MalcevSemidirect.sndLinearMap (abelianizeRep ρ) wt)
@@ -305,7 +305,7 @@ section HomTensorDual
 
 /-- Canonical `R`-linear equivalence `(V →ₗ[R] A) ≃ₗ[R] (A ⊗[R] Module.Dual R V)` for a finite
 projective `R`-module `V`. -/
-noncomputable def homEquivMalcevTensorDual (R A V : Type*) [CommRing R]
+@[expose] noncomputable def homEquivMalcevTensorDual (R A V : Type*) [CommRing R]
     [AddCommGroup A] [Module R A] [AddCommGroup V] [Module R V]
     [Module.Finite R V] [Module.Projective R V] :
     (V →ₗ[R] A) ≃ₗ[R] (A ⊗[R] Module.Dual R V) :=
@@ -345,7 +345,7 @@ variable {R A V : Type*} [CommRing R] [MalcevRing A] [MalcevAlgebra R A]
 
 /-- Skew-symmetric bilinear $\mathcal{O}$-operator curvature
 `(u, v) ↦ ⁅T u, T v⁆ - T (ρ (T u) v - ρ (T v) u)` of a linear map `T : V →ₗ[R] A`. -/
-def oOperatorCurvature (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) : V →ₗ[R] V →ₗ[R] A :=
+@[expose] def oOperatorCurvature (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) : V →ₗ[R] V →ₗ[R] A :=
   LinearMap.mk₂ R
     (fun u v ↦ ⁅T u, T v⁆ - T (ρ (T u) v - ρ (T v) u))
     (fun _ _ _ ↦ by
@@ -375,7 +375,7 @@ theorem isMalcevOOp_iff_oOperatorCurvature_eq_zero (ρ : A →ₗ[R] Module.End 
 
 /-- Embedding of `T : V →ₗ[R] A` as a $2$-tensor in
 `(A ⋉_{ρ*} V*) ⊗[R] (A ⋉_{ρ*} V*)`. -/
-noncomputable def oOperatorTensor [Module.Finite R V] [Module.Projective R V]
+@[expose] noncomputable def oOperatorTensor [Module.Finite R V] [Module.Projective R V]
     (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) :
     MalcevSemidirect (abelianizeRep (dualRep ρ)) (1 : R) ⊗[R]
       MalcevSemidirect (abelianizeRep (dualRep ρ)) (1 : R) :=
@@ -395,7 +395,7 @@ theorem oOperatorTensor_def [Module.Finite R V] [Module.Projective R V]
 
 /-- Antisymmetrized $r$-matrix `r_T = T - σ(T)` associated to `T : V →ₗ[R] A` in
 `(A ⋉_{ρ*} V*) ⊗[R] (A ⋉_{ρ*} V*)`. -/
-noncomputable def oOperatorRMatrix [Module.Finite R V] [Module.Projective R V]
+@[expose] noncomputable def oOperatorRMatrix [Module.Finite R V] [Module.Projective R V]
     (ρ : A →ₗ[R] Module.End R V) (T : V →ₗ[R] A) :
     MalcevSemidirect (abelianizeRep (dualRep ρ)) (1 : R) ⊗[R]
       MalcevSemidirect (abelianizeRep (dualRep ρ)) (1 : R) :=

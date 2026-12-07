@@ -40,15 +40,15 @@ of Della Noce and Cournède (`arXiv:2207.01748`, Sections 2.1–2.2):
 
 ## Source correspondence
 
-* Section 2.1 (`sec:org713c0e7`, `eq:org98dfe15`): `gompertzDeriv`, `gompertzSol`,
+* Section 2.1 (Eqs. (1)–(2)): `gompertzDeriv`, `gompertzSol`,
   `hasDerivAt_gompertzSol`, `gompertzSol_unique`.
-* Section 2.2 (`sec:org60dc92f`, Eq. (3)): `competitionPotential`, `finiteCompetitionIndex`,
+* Section 2.2 (Eq. (3)): `competitionPotential`, `finiteCompetitionIndex`,
   `plantSystemRhs`, `competitionPotential_nonneg`, `competitionPotential_le_one`,
   `finiteCompetitionIndex_nonneg`, `finiteCompetitionIndex_le_one`.
-* Section 3.2 (`sec:org28b4582`, Eq. (19)): `logCompetitionPotential`,
+* Section 3.2 (Eq. (24)): `logCompetitionPotential`,
   `competitionPotential_eq_logCompetitionPotential`.
 
-## Formalization notes
+## Formalization Notes
 
 * Equation (2) in Section 2.1 (`schneider_article.tex:147`) states the analytical solution of the
   Gompertz equation as `s(t) = S (s⁰ / sₘ)^{e^{-γ t}}`, which evaluates to `S s⁰ / sₘ ≠ s⁰` at
@@ -56,7 +56,7 @@ of Della Noce and Cournède (`arXiv:2207.01748`, Sections 2.1–2.2):
   (S / sₘ)^{1 - e^{-γ t}}`, formalized in `gompertzSol`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -67,6 +67,7 @@ noncomputable section
 
 /-- Closed parameter set `Θ = ℝ² × [sₘ, sₘ exp Rₘ] × [0, γₘ]` for individual plant traits
 `(x, S, γ)`. -/
+@[expose, nolint defsWithUnderscore]
 def ThetaSet (sₘ Rₘ γₘ : ℝ) : Set (EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) :=
   univ ×ˢ (Icc sₘ (sₘ * Real.exp Rₘ) ×ˢ Icc 0 γₘ)
 
@@ -76,6 +77,7 @@ lemma ThetaSet_def (sₘ Rₘ γₘ : ℝ) :
 
 /-- Strict interior parameter set `ℝ² × (sₘ, sₘ exp Rₘ) × (0, ∞)` used in the finite-population
 well-posedness theorem. -/
+@[expose, nolint defsWithUnderscore]
 def OpenThetaSet (sₘ Rₘ : ℝ) : Set (EuclideanSpace ℝ (Fin 2) × ℝ × ℝ) :=
   univ ×ˢ (Ioo sₘ (sₘ * Real.exp Rₘ) ×ˢ Ioi 0)
 
@@ -94,6 +96,7 @@ lemma mem_openThetaSet_iff {sₘ Rₘ : ℝ} {θ : EuclideanSpace ℝ (Fin 2) ×
 
 /-- Right-hand side `γ s (log(S / sₘ) - log(s / sₘ))` of the competition-free Gompertz
 differential equation. -/
+@[expose, nolint defsWithUnderscore]
 def gompertzDeriv (sₘ S γ s : ℝ) : ℝ :=
   γ * s * (Real.log (S / sₘ) - Real.log (s / sₘ))
 
@@ -102,6 +105,7 @@ lemma gompertzDeriv_def (sₘ S γ s : ℝ) :
 
 /-- Exact analytical solution `sₘ (s₀ / sₘ)^{e^{-γ t}} (S / sₘ)^{1 - e^{-γ t}}` of the
 competition-free Gompertz initial-value problem with initial size `s₀`. -/
+@[expose, nolint defsWithUnderscore]
 def gompertzSol (sₘ S γ s₀ t : ℝ) : ℝ :=
   sₘ * (s₀ / sₘ) ^ Real.exp (-γ * t) * (S / sₘ) ^ (1 - Real.exp (-γ * t))
 
@@ -219,7 +223,7 @@ theorem gompertzSol_unique {sₘ S γ s₀ : ℝ} (hsₘ : 0 < sₘ) (hS : 0 < S
 
 /-- Pairwise competition potential `C(s, s', d)` exerted by a plant of size `s'` on a plant of
 size `s` separated by distance `d` (`schneider_article.tex`, Eq. (3)). -/
-def competitionPotential (sₘ Rₘ σᵣ σₓ s s' d : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def competitionPotential (sₘ Rₘ σᵣ σₓ s s' d : ℝ) : ℝ :=
   (Real.log (s' / sₘ) / (2 * Rₘ * (1 + d ^ 2 / σₓ ^ 2))) *
     (1 + Real.tanh (Real.log (s' / s) / σᵣ))
 
@@ -228,8 +232,8 @@ lemma competitionPotential_def (sₘ Rₘ σᵣ σₓ s s' d : ℝ) :
       (Real.log (s' / sₘ) / (2 * Rₘ * (1 + d ^ 2 / σₓ ^ 2))) *
         (1 + Real.tanh (Real.log (s' / s) / σᵣ)) := rfl
 
-/-- Logarithmic-size competition potential `C_r(r, r', d)` (`schneider_article.tex`, Eq. (19)). -/
-def logCompetitionPotential (Rₘ σᵣ σₓ r r' d : ℝ) : ℝ :=
+/-- Logarithmic-size competition potential `C_r(r, r', d)` (`schneider_article.tex`, Eq. (24)). -/
+@[expose, nolint defsWithUnderscore] def logCompetitionPotential (Rₘ σᵣ σₓ r r' d : ℝ) : ℝ :=
   (r' / (2 * Rₘ * (1 + d ^ 2 / σₓ ^ 2))) * (1 + Real.tanh ((r' - r) / σᵣ))
 
 lemma logCompetitionPotential_def (Rₘ σᵣ σₓ r r' d : ℝ) :
@@ -304,6 +308,7 @@ theorem competitionPotential_le_one {sₘ Rₘ σᵣ σₓ s s' d : ℝ}
 
 /-- Competition index `C_i^N = (N - 1)⁻¹ ∑_{j ≠ i} C(s_i, s_j, ‖x_i - x_j‖)` exerted on plant `i`
 by the remaining `N - 1` plants in a population of size `N`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def finiteCompetitionIndex {N : ℕ} (sₘ Rₘ σᵣ σₓ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (s : Fin N → ℝ) (i : Fin N) : ℝ :=
   ((N - 1 : ℝ)⁻¹) *
@@ -316,6 +321,7 @@ lemma finiteCompetitionIndex_def {N : ℕ} (sₘ Rₘ σᵣ σₓ : ℝ)
         ∑ j ∈ Finset.univ.erase i, competitionPotential sₘ Rₘ σᵣ σₓ (s i) (s j) ‖x i - x j‖ := rfl
 
 /-- Logarithmic-size version `C_{r,i}^N` of the finite-population competition index. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logFiniteCompetitionIndex {N : ℕ} (Rₘ σᵣ σₓ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (r : Fin N → ℝ) (i : Fin N) : ℝ :=
   ((N - 1 : ℝ)⁻¹) *
@@ -369,8 +375,8 @@ theorem finiteCompetitionIndex_le_one {N : ℕ} (hN : 2 ≤ N) {sₘ Rₘ σᵣ 
   linarith
 
 /-- Right-hand side of the coupled `N`-plant differential system (`schneider_article.tex`,
-Eq. (3) and Eq. (4)). -/
-noncomputable def plantSystemRhs {N : ℕ} (sₘ Rₘ σᵣ σₓ : ℝ)
+Eq. (3) and Eq. (5)). -/
+@[expose, nolint defsWithUnderscore] noncomputable def plantSystemRhs {N : ℕ} (sₘ Rₘ σᵣ σₓ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (S γ s : Fin N → ℝ) (i : Fin N) : ℝ :=
   γ i * s i * (Real.log (S i / sₘ) * (1 - finiteCompetitionIndex sₘ Rₘ σᵣ σₓ x s i) -
     Real.log (s i / sₘ))
@@ -383,7 +389,7 @@ lemma plantSystemRhs_def {N : ℕ} (sₘ Rₘ σᵣ σₓ : ℝ)
 
 /-- Logarithmic-size right-hand side `γ_i (R_i (1 - C_{r,i}^N(r)) - r_i)` corresponding to
 `plantSystemRhs` under `s_i = sₘ e^{r_i}` and `R_i = log(S_i / sₘ)`. -/
-noncomputable def logPlantSystemRhs {N : ℕ} (Rₘ σᵣ σₓ : ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def logPlantSystemRhs {N : ℕ} (Rₘ σᵣ σₓ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin 2)) (R γ r : Fin N → ℝ) (i : Fin N) : ℝ :=
   γ i * (R i * (1 - logFiniteCompetitionIndex Rₘ σᵣ σₓ x r i) - r i)
 

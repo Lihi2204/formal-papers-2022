@@ -25,26 +25,26 @@ definable strict linear order `ltF`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2208.13052».IsFormulaEndExtension`: end-extension predicate relative to a
+- `Papers.arxiv_2208_13052.IsFormulaEndExtension`: end-extension predicate relative to a
   definable strict order formula `ltF`.
-- `Papers.«arxiv-2208.13052».shelah_bounded_collection`: bounded collection in models of
+- `Papers.arxiv_2208_13052.shelah_bounded_collection`: bounded collection in models of
   `strictLinearOrderSent`, `a1LeastSent`, `a2PredSent`, and `a3NoMaxSent`.
-- `Papers.«arxiv-2208.13052».shellLtFormula`, `Papers.«arxiv-2208.13052».shellLt`: definable
+- `Papers.arxiv_2208_13052.shellLtFormula`, `Papers.arxiv_2208_13052.shellLt`: definable
   shell-max-then-lexicographic strict linear ordering on `Fin k → M`, with least-element,
   bounded-greatest, immediate-predecessor, and initial-segment lemmas.
-- `Papers.«arxiv-2208.13052».stabilizeFormula`: parameter-free formula stabilization operator
+- `Papers.arxiv_2208_13052.stabilizeFormula`: parameter-free formula stabilization operator
   with unboundedness and eventual constancy (`stabilize_eventually_const`).
-- `Papers.«arxiv-2208.13052».shelahChain`, `Papers.«arxiv-2208.13052».shelahFiniteConj`,
-  `Papers.«arxiv-2208.13052».shelahType`, `Papers.«arxiv-2208.13052».psiSchema`: Shelah's
+- `Papers.arxiv_2208_13052.shelahChain`, `Papers.arxiv_2208_13052.shelahFiniteConj`,
+  `Papers.arxiv_2208_13052.shelahType`, `Papers.arxiv_2208_13052.psiSchema`: Shelah's
   complete `0`-type `p` and defining schema `Ψ_p`.
-- `Papers.«arxiv-2208.13052».unique_realize_shelahType`,
-  `Papers.«arxiv-2208.13052».exists_elementary_end_extension_realizing_shelahType`,
-  `Papers.«arxiv-2208.13052».shelah_almost_minimal`: uniqueness, existence of elementary end
+- `Papers.arxiv_2208_13052.unique_realize_shelahType`,
+  `Papers.arxiv_2208_13052.exists_elementary_end_extension_realizing_shelahType`,
+  `Papers.arxiv_2208_13052.shelah_almost_minimal`: uniqueness, existence of elementary end
   extensions realizing `p(M)`, and almost minimality of `SH(M ∪ {a})`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.13052`), lines 104–130 (Theorem 2) and lines 143–146.
+- `main.tex` (`arXiv:2208.13052v1`), lines 104–130 (Theorem 2) and lines 143–146.
 -/
 
 public section

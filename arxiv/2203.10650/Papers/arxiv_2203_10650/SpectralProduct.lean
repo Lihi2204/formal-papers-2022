@@ -30,7 +30,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 Convergence, Herglotz (Nevanlinna) property, and analytic uniqueness of the spectral product
 $\Phi(z) = \prod_{k \ge 0} \frac{z - \mu_k^2}{z - \lambda_k^2}$ for intertwining sequences tending
-to zero, following Section 4.2.3 of Zhehui Liang and Sergei Treil (`arXiv:2203.10650v1`), proved
+to zero, following Section 4.2.3 of Zhehui Liang and Sergei Treil (`arXiv:2203.10650v6`), proved
 under standard Lean axioms.
 
 ## Source correspondence

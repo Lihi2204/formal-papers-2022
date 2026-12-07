@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,20 +25,22 @@ import Mathlib.Tactic.Ring
 /-!
 # Algorithm 1 and Theorem 1: Generalized Interpolated QPE Search
 
-This module formalizes Section 3.1 (`alg:1`, `thm:1`, `main.tex:283–482`) of Li & Shang
-(arXiv:2209.04162):
+This module formalizes Section 3.1 (Algorithm 1, Theorem 1, `main.tex:283–482`) of Li & Shang
+(`arXiv:2209.04162v1`):
 
 - **Multi-register unitary implementation `alg1MultiRegUnitary`** using `r` fresh `τ`-qubit phase
   registers (`r * τ` ancillas, `r * (2^τ - 1)` controlled-`W` calls) and its equivalent
   intermediate-projection chain `qpeChainProj` (post-selected `τ`-ancilla variant), repairing the
   intermediate `Π_{0^τ}` insertion step at `main.tex:339`.
-- **Theorem 1 (`theorem_1_qpe_search`, `theorem_1_qpe_search_canonical`)**: unconditional search
-  from `|π⟩` for ALL `π_g ∈ (0, 1)` and `r ≥ 11` achieving success probability `> 4 / 5` with
+- **Theorem 1 (`theorem_1_qpe_search`, `theorem_1_qpe_search_postselect`,
+  `theorem_1_qpe_search_of_ge_eleven`, `theorem_1_qpe_search_lazy`)**: unconditional search from
+  `|π⟩` for ALL `π_g ∈ (0, 1)` and `r ≥ 11` achieving success probability `> 4 / 5` with
   `Θ(ε⁻¹ √HT)` controlled-`W` calls and `Θ(log(ε⁻¹) + log √HT)` ancilla qubits
   (`theorem_1_complexity_bounds`).
-- **Small-`π_g` companion (`theorem_1_qpe_search_from_unmarked`)**: keeps Algorithm 1 Step 2
-  (`|π̄⟩`) verbatim whenever `π_g ≤ sin²(π / (2(r + 1)))`.
-- **Case-1 counterexample (`counterexample_line339_shared_reg3`)**: exact rational counterexample
+- **Small-`π_g` companions (`theorem_1_qpe_search_from_unmarked`,
+  `theorem_1_qpe_search_with_step2`)**: keep Algorithm 1 Step 2 (`|π̄⟩`) verbatim whenever
+  `π_g ≤ sin²(π / (2(r + 1)))`.
+- **Counterexample (`counterexample_line339_shared_reg3`)**: exact rational counterexample
   on `k2Chain` (`Fin 2`, `s_1 = s_2 = 24 / 25`, `τ = 1`) proving `2696/10000 < 2837/10000` and
   refuting `main.tex:339` on a single unmeasured shared `Reg_3`.
 -/
@@ -49,7 +51,7 @@ open Cslib.Probability Cslib.Quantum Matrix
 
 public section
 
-/-! ## Multi-register Algorithm 1 unitary & projection chain (`alg:1`, `main.tex:287–348`) -/
+/-! ## Multi-register Algorithm 1 unitary & projection chain (Algorithm 1, `main.tex:287–348`) -/
 
 section MultiRegAlgorithm1
 
@@ -389,7 +391,7 @@ theorem extractAncilla_alg1PrefixUnitary (P : MarkovChain V) (g v₀ : V) {r : �
       qpeChainProj P g v₀ s τ k hk Ψ₀ :=
   (extractAncilla_alg1PrefixUnitary_aux P g v₀ s τ k hk Ψ₀).2
 
-/-- **Core lower bound (`eq:total1`, `main.tex:339–346`)**:
+/-- **Core lower bound (Eq. (3), `main.tex:339–346`)**:
 For any state `Ψ_out = alg1MultiRegUnitary P g v₀ s τ (Ψ₀ ⊗ |0^{rτ}⟩)`, the `Reg_1 = |g⟩`
 measurement probability is at least `‖projFirst g (qpeChainProj P g v₀ s τ r le_rfl Ψ₀)‖^2`. -/
 theorem norm_projFirst_qpeChainProj_le_alg1 (P : MarkovChain V) (g v₀ : V) {r : ℕ}
@@ -414,7 +416,7 @@ theorem norm_projFirst_qpeChainProj_le_alg1 (P : MarkovChain V) (g v₀ : V) {r 
 
 end MultiRegAlgorithm1
 
-/-! ## Theorem 1: Generalized interpolated QPE search (`thm:1`, `main.tex:283–482`) -/
+/-! ## Theorem 1: Generalized interpolated QPE search (`main.tex:283–482`) -/
 
 section Theorem1
 
@@ -824,7 +826,81 @@ theorem norm_projFirst_qpeChainProj_ge [Nontrivial V]
   rw [hmain_norm] at htri
   linarith
 
-/-- **Theorem 1 (`thm:1`, `main.tex:283–286`) — Unconditional QPE Search from `|π⟩`**:
+/-- Helper: `4/5 < (cos^{r+1}(π/(2(r+1))) - ε)^2` whenever
+`ε < cos^{r+1}(π/(2(r+1))) - √(4/5)`. -/
+private theorem qpe_four_fifths_lt_sq {r : ℕ} {ε : ℝ}
+    (hεlt : ε < Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - Real.sqrt ((4 : ℝ) / 5)) :
+    (4 : ℝ) / 5 < (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 := by
+  have hamp_gt : Real.sqrt ((4 : ℝ) / 5) <
+      Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε := by linarith
+  have hsq := pow_lt_pow_left₀ hamp_gt (Real.sqrt_nonneg _) two_ne_zero
+  rwa [Real.sq_sqrt (by norm_num)] at hsq
+
+/-- Helper: QPE phase error bound `r * (π / 2^τ * √(HT / 2)) ≤ ε` from `Γ₁ ≤ 2^τ`. -/
+private theorem qpe_search_err_le [Nontrivial V] {P : MarkovChain V} {π : PMF V}
+    (hirr : IsIrreducible P) (hrev : P.IsReversible π) (r : ℕ) {ε : ℝ} (hεpos : 0 < ε)
+    {τ : ℕ} (hτ : (r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π) / (Real.sqrt 2 * ε) ≤
+      ((2 ^ τ : ℕ) : ℝ)) :
+    (r : ℝ) * (Real.pi / ((2 ^ τ : ℕ) : ℝ) * Real.sqrt (maxHittingTime P π / 2)) ≤ ε := by
+  have hHT_nn : 0 ≤ maxHittingTime P π := by linarith [one_le_maxHittingTime hirr hrev]
+  rw [Real.sqrt_div hHT_nn]
+  have h1 : (r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π) ≤
+      ((2 ^ τ : ℕ) : ℝ) * (Real.sqrt 2 * ε) :=
+    (div_le_iff₀ (by positivity)).mp hτ
+  have h2 : (r : ℝ) * (Real.pi / ((2 ^ τ : ℕ) : ℝ) *
+      (Real.sqrt (maxHittingTime P π) / Real.sqrt 2)) =
+      ((r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π)) /
+        (((2 ^ τ : ℕ) : ℝ) * Real.sqrt 2) := by ring
+  rw [h2, div_le_iff₀ (by positivity)]
+  linarith
+
+/-- **Theorem 1 (`main.tex:283–294`) — Post-Selected Single-`Reg_3` Version from `|π⟩`**:
+On the single-`τ`-ancilla post-selected chain `qpeChainProj` (which equals the `|0^{rτ}⟩` branch
+of `alg1MultiRegUnitary` by `extractAncilla_alg1PrefixUnitary`), the unnormalized projected state
+has `Reg_1 = |g⟩` weight at least `(cos^{r+1}(π/(2(r+1))) - ε)^2 > 4 / 5`. -/
+theorem theorem_1_qpe_search_postselect [Nontrivial V]
+    {P : MarkovChain V} {π : PMF V}
+    (hirr : IsIrreducible P) (hrev : P.IsReversible π) (hpsd : IsPositiveSemidefinite P π)
+    (g v₀ : V) (r : ℕ) {ε : ℝ} (hεpos : 0 < ε)
+    (hεlt : ε < Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - Real.sqrt ((4 : ℝ) / 5))
+    {τ : ℕ} (hτ : (r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π) / (Real.sqrt 2 * ε) ≤
+      ((2 ^ τ : ℕ) : ℝ)) :
+    let hgpos : 0 < (π g).toReal := hirr.stationary_pos hrev.isStationary g
+    let hglt : (π g).toReal < 1 := hirr.stationary_lt_one hrev.isStationary g
+    let s := repairedParam π g hgpos hglt r
+    (4 : ℝ) / 5 < (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ∧
+      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤
+        ‖projFirst g (qpeChainProj P g v₀ s τ r le_rfl
+          (prodState (quantumStationary π) (ket v₀)))‖ ^ 2 := by
+  intro hgpos hglt s
+  refine ⟨qpe_four_fifths_lt_sq hεlt, ?_⟩
+  have hθ_0 : 0 ≤ repairedAngle π g r 0 := by
+    rw [repairedAngle_zero]; exact (arcsin_sqrt_pos hgpos).le
+  have hθ_0_le : repairedAngle π g r 0 ≤ Real.pi / 2 := by
+    rw [repairedAngle_zero]; exact (arcsin_sqrt_lt_pi_div_two hglt).le
+  have hθ_mono : ∀ i : Fin r, repairedAngle π g r i.1 ≤ repairedAngle π g r (i.1 + 1) := fun i ↦
+    (repairedAngle_strictMono hglt r (Nat.lt_succ_self i.1)).le
+  have hθ_pos : ∀ i : Fin r, 0 < repairedAngle π g r (i.1 + 1) := fun i ↦
+    lt_trans (arcsin_sqrt_pos hgpos) (repairedAngle_mem_Ioo hglt r i).1
+  have hθ_lt : ∀ i : Fin r, repairedAngle π g r (i.1 + 1) < Real.pi / 2 := fun i ↦
+    (repairedAngle_mem_Ioo hglt r i).2
+  have hchain := norm_projFirst_qpeChainProj_ge hirr hrev hpsd g v₀ r s (repairedAngle π g r)
+    (fun i ↦ repairedParam_lt_one hgpos hglt r i) hθ_0 hθ_0_le hθ_mono hθ_pos hθ_lt
+    (repairedAngle_last π g r) (fun i ↦ interpAngle_repairedParam hgpos hglt r i) τ
+  have hinit : ((Real.cos (repairedAngle π g r 0) : ℂ) • unmarkedStationary π g +
+      (Real.sin (repairedAngle π g r 0) : ℂ) • ket g) = quantumStationary π := by
+    rw [repairedAngle_zero, ← quantumStationary_eq_cos_sin hgpos hglt]
+  rw [hinit] at hchain
+  have hprod_ge := cos_pi_div_le_repaired_cos_prod hgpos hglt r
+  have herr_le := qpe_search_err_le hirr hrev r hεpos hτ
+  have hnorm_ge : Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε ≤
+      ‖projFirst g (qpeChainProj P g v₀ s τ r le_rfl
+        (prodState (quantumStationary π) (ket v₀)))‖ := by linarith
+  have hamp_nn : 0 ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε := by
+    linarith [Real.sqrt_nonneg ((4 : ℝ) / 5)]
+  exact pow_le_pow_left₀ hamp_nn hnorm_ge 2
+
+/-- **Theorem 1 (`main.tex:283–286`) — Unconditional QPE Search from `|π⟩`**:
 For any irreducible, reversible, positive semidefinite Markov chain `P` on a nontrivial finite
 vertex set `V` with stationary distribution `π`, any single marked vertex `g ∈ V`, any `r : ℕ`,
 any error `0 < ε < cos^{r+1}(π/(2(r+1))) - √(4/5)` (which is nonempty for all `r ≥ 11` by
@@ -846,55 +922,32 @@ theorem theorem_1_qpe_search [Nontrivial V]
     (4 : ℝ) / 5 < (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ∧
       (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤
         measureProb Ψ_out (Finset.univ.filter fun p ↦ p.1.1 = g) := by
-  intro hgpos hglt s Ψ_out
-  have hamp_gt : Real.sqrt ((4 : ℝ) / 5) <
-      Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε := by linarith
-  have hfour_fifths : (4 : ℝ) / 5 <
-      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 := by
-    have hsq := pow_lt_pow_left₀ hamp_gt (Real.sqrt_nonneg _) two_ne_zero
-    rwa [Real.sq_sqrt (by norm_num)] at hsq
-  refine ⟨hfour_fifths, ?_⟩
-  have hθ_0 : 0 ≤ repairedAngle π g r 0 := by
-    rw [repairedAngle_zero]; exact (arcsin_sqrt_pos hgpos).le
-  have hθ_0_le : repairedAngle π g r 0 ≤ Real.pi / 2 := by
-    rw [repairedAngle_zero]; exact (arcsin_sqrt_lt_pi_div_two hglt).le
-  have hθ_mono : ∀ i : Fin r, repairedAngle π g r i.1 ≤ repairedAngle π g r (i.1 + 1) := fun i ↦
-    (repairedAngle_strictMono hglt r (Nat.lt_succ_self i.1)).le
-  have hθ_pos : ∀ i : Fin r, 0 < repairedAngle π g r (i.1 + 1) := fun i ↦
-    lt_trans (arcsin_sqrt_pos hgpos) (repairedAngle_mem_Ioo hglt r i).1
-  have hθ_lt : ∀ i : Fin r, repairedAngle π g r (i.1 + 1) < Real.pi / 2 := fun i ↦
-    (repairedAngle_mem_Ioo hglt r i).2
-  have hchain := norm_projFirst_qpeChainProj_ge hirr hrev hpsd g v₀ r s (repairedAngle π g r)
-    (fun i ↦ repairedParam_lt_one hgpos hglt r i) hθ_0 hθ_0_le hθ_mono hθ_pos hθ_lt
-    (repairedAngle_last π g r) (fun i ↦ interpAngle_repairedParam hgpos hglt r i) τ
-  have hinit : ((Real.cos (repairedAngle π g r 0) : ℂ) • unmarkedStationary π g +
-      (Real.sin (repairedAngle π g r 0) : ℂ) • ket g) = quantumStationary π := by
-    rw [repairedAngle_zero, ← quantumStationary_eq_cos_sin hgpos hglt]
-  rw [hinit] at hchain
-  have hprod_ge := cos_pi_div_le_repaired_cos_prod hgpos hglt r
-  have herr_le : (r : ℝ) * (Real.pi / ((2 ^ τ : ℕ) : ℝ) * Real.sqrt (maxHittingTime P π / 2)) ≤
-      ε := by
-    have hHT_nn : 0 ≤ maxHittingTime P π := by linarith [one_le_maxHittingTime hirr hrev]
-    rw [Real.sqrt_div hHT_nn]
-    have h1 : (r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π) ≤
-        ((2 ^ τ : ℕ) : ℝ) * (Real.sqrt 2 * ε) :=
-      (div_le_iff₀ (by positivity)).mp hτ
-    have h2 : (r : ℝ) * (Real.pi / ((2 ^ τ : ℕ) : ℝ) *
-        (Real.sqrt (maxHittingTime P π) / Real.sqrt 2)) =
-        ((r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π)) /
-          (((2 ^ τ : ℕ) : ℝ) * Real.sqrt 2) := by ring
-    rw [h2, div_le_iff₀ (by positivity)]
-    linarith
-  have hnorm_ge : Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε ≤
-      ‖projFirst g (qpeChainProj P g v₀ s τ r le_rfl
-        (prodState (quantumStationary π) (ket v₀)))‖ := by linarith
-  have hsq_ge : (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤
-      ‖projFirst g (qpeChainProj P g v₀ s τ r le_rfl
-        (prodState (quantumStationary π) (ket v₀)))‖ ^ 2 :=
-    pow_le_pow_left₀ (le_trans (Real.sqrt_nonneg _) hamp_gt.le) hnorm_ge 2
-  exact hsq_ge.trans (norm_projFirst_qpeChainProj_le_alg1 P g v₀ s τ _)
+  have hpost := theorem_1_qpe_search_postselect hirr hrev hpsd g v₀ r hεpos hεlt hτ
+  exact ⟨hpost.1, hpost.2.trans (norm_projFirst_qpeChainProj_le_alg1 P g v₀ _ τ _)⟩
 
-/-- **Theorem 1 Complexity Bounds (`thm:1`, `main.tex:285, 291, 294`)**:
+/-- **Theorem 1 via Lazy Walk `P.lazy` (`main.tex:138–140, 283–286`)**:
+For any irreducible reversible Markov chain `P` (without requiring `IsPositiveSemidefinite P π`),
+applying `theorem_1_qpe_search` to the lazy walk `P.lazy = (I + P) / 2` satisfies positivity
+automatically (`isPositiveSemidefinite_lazy`) and measures `g` with probability `> 4 / 5`. -/
+theorem theorem_1_qpe_search_lazy [Nontrivial V]
+    {P : MarkovChain V} {π : PMF V}
+    (hirr : IsIrreducible P) (hrev : P.IsReversible π)
+    (g v₀ : V) (r : ℕ) {ε : ℝ} (hεpos : 0 < ε)
+    (hεlt : ε < Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - Real.sqrt ((4 : ℝ) / 5))
+    {τ : ℕ} (hτ : (r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P.lazy π) / (Real.sqrt 2 * ε) ≤
+      ((2 ^ τ : ℕ) : ℝ)) :
+    let hgpos : 0 < (π g).toReal := hirr.stationary_pos hrev.isStationary g
+    let hglt : (π g).toReal < 1 := hirr.stationary_lt_one hrev.isStationary g
+    let s := repairedParam π g hgpos hglt r
+    let Ψ_out := applyMatrix (alg1MultiRegUnitary P.lazy g v₀ s τ : Matrix _ _ ℂ)
+      (prodState (prodState (quantumStationary π) (ket v₀)) (ket (0 : Fin r → ZMod (2 ^ τ))))
+    (4 : ℝ) / 5 < (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ∧
+      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤
+        measureProb Ψ_out (Finset.univ.filter fun p ↦ p.1.1 = g) :=
+  theorem_1_qpe_search hirr.lazy hrev.lazy (isPositiveSemidefinite_lazy hrev.isStationary)
+    g v₀ r hεpos hεlt hτ
+
+/-- **Theorem 1 Complexity Bounds (`main.tex:285, 291, 294`)**:
 Choosing `τ = Nat.clog 2 ⌈Γ₁⌉₊` satisfies `Γ₁ ≤ 2^τ` while using at most `2 * r * ⌈Γ₁⌉₊`
 controlled-`W` calls (`= Θ(ε⁻¹ √HT)` for fixed `r`) and `r * Nat.clog 2 ⌈Γ₁⌉₊` ancilla qubits
 (`= Θ(log(ε⁻¹) + log √HT)`). -/
@@ -929,6 +982,16 @@ theorem theorem_1_complexity_bounds (r : ℕ) {Γ₁ : ℝ} (hΓ : 1 ≤ Γ₁) 
   calc r * (2 ^ τ - 1) ≤ r * (2 * ⌈Γ₁⌉₊) := Nat.mul_le_mul_left r hsub
     _ = 2 * r * ⌈Γ₁⌉₊ := by ring
 
+/-- Helper: `cos^{r+1}(π / (2(r+1))) ≤ 1`. -/
+private theorem qpe_cos_pi_div_pow_le_one (r : ℕ) :
+    Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) ≤ 1 :=
+  pow_le_one₀ (Real.cos_nonneg_of_mem_Icc
+    ⟨le_trans (b := (0 : ℝ)) (by linarith [Real.pi_pos]) (by positivity), by
+      have hr1 : (1 : ℝ) ≤ (r + 1 : ℕ) := by exact_mod_cast Nat.succ_pos r
+      calc Real.pi / (2 * (r + 1 : ℕ)) = (Real.pi / 2) / (r + 1 : ℕ) := by ring
+        _ ≤ (Real.pi / 2) / 1 := div_le_div_of_nonneg_left (by positivity) one_pos hr1
+        _ = Real.pi / 2 := div_one _⟩) (Real.cos_le_one _)
+
 /-- **Theorem 1 Existential Packaging for every `r ≥ 11`**:
 For every `r ≥ 11`, there exists `ε > 0` and `τ = Nat.clog 2 ⌈Γ₁⌉₊` achieving success probability
 strictly exceeding `4 / 5` from `|π⟩` with `≤ 2 r ⌈Γ₁⌉₊` controlled-`W` calls and `r τ` ancillas.
@@ -959,14 +1022,7 @@ theorem theorem_1_qpe_search_of_ge_eleven [Nontrivial V]
     dsimp [Γ₁]
     have hε_le_one : ε ≤ 1 := by
       dsimp [ε]
-      have hcos_le : Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) ≤ 1 :=
-        pow_le_one₀ (Real.cos_nonneg_of_mem_Icc
-          ⟨le_trans (b := (0 : ℝ)) (by linarith [Real.pi_pos]) (by positivity), by
-            have hr1 : (1 : ℝ) ≤ (r + 1 : ℕ) := by exact_mod_cast Nat.succ_pos r
-            calc Real.pi / (2 * (r + 1 : ℕ)) = (Real.pi / 2) / (r + 1 : ℕ) := by ring
-              _ ≤ (Real.pi / 2) / 1 := div_le_div_of_nonneg_left (by positivity) one_pos hr1
-              _ = Real.pi / 2 := div_one _⟩) (Real.cos_le_one _)
-      linarith [Real.sqrt_nonneg ((4 : ℝ) / 5)]
+      linarith [qpe_cos_pi_div_pow_le_one r, Real.sqrt_nonneg ((4 : ℝ) / 5)]
     have hHT1 : 1 ≤ Real.sqrt (maxHittingTime P π) := by
       rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (one_le_maxHittingTime hirr hrev)
     have hpi : 3 < Real.pi := by linarith [Real.pi_gt_d4]
@@ -983,7 +1039,7 @@ theorem theorem_1_qpe_search_of_ge_eleven [Nontrivial V]
   obtain ⟨h1, h2⟩ := theorem_1_qpe_search hirr hrev hpsd g v₀ r hεpos hεlt hτ
   exact lt_of_lt_of_le h1 h2
 
-/-- **Theorem 1 (`thm:1`, `main.tex:283–286`) — Small-`π_g` Version from `|π̄⟩` (Algorithm 1 Step 2
+/-- **Theorem 1 (`main.tex:283–286`) — Small-`π_g` Version from `|π̄⟩` (Algorithm 1 Step 2
 verbatim)**:
 When `π_g ≤ sin²(π / (2(r + 1)))`, the paper's uniform-from-`0` schedule `unmarkedParam` lies
 in `[0, 1)` and running `alg1MultiRegUnitary` from `|π̄⟩|v₀⟩|0^{rτ}⟩` achieves success
@@ -1006,27 +1062,12 @@ theorem theorem_1_qpe_search_from_unmarked [Nontrivial V]
       (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤
         measureProb Ψ_out (Finset.univ.filter fun p ↦ p.1.1 = g) := by
   intro hgpos hglt s Ψ_out
-  have hamp_gt : Real.sqrt ((4 : ℝ) / 5) <
-      Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε := by linarith
-  have hfour_fifths : (4 : ℝ) / 5 <
-      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 := by
-    have hsq := pow_lt_pow_left₀ hamp_gt (Real.sqrt_nonneg _) two_ne_zero
-    rwa [Real.sq_sqrt (by norm_num)] at hsq
-  refine ⟨hfour_fifths, ?_⟩
+  refine ⟨qpe_four_fifths_lt_sq hεlt, ?_⟩
   have hθ_mono : ∀ i : Fin r, unmarkedAngle r i.1 ≤ unmarkedAngle r (i.1 + 1) := fun i ↦ by
     have h := unmarkedAngle_succ_sub r i.1
     linarith [show (0 : ℝ) < Real.pi / (2 * (r + 1 : ℕ)) by positivity]
-  have hθ_pos_nat : ∀ k : ℕ, 0 < unmarkedAngle r (k + 1) := by
-    intro k
-    induction k with
-    | zero =>
-      have h := unmarkedAngle_succ_sub r 0
-      rw [unmarkedAngle_zero, sub_zero] at h
-      rw [h]; positivity
-    | succ m ih =>
-      have h := unmarkedAngle_succ_sub r (m + 1)
-      linarith [show (0 : ℝ) < Real.pi / (2 * (r + 1 : ℕ)) by positivity]
-  have hθ_pos : ∀ i : Fin r, 0 < unmarkedAngle r (i.1 + 1) := fun i ↦ hθ_pos_nat i.1
+  have hθ_pos : ∀ i : Fin r, 0 < unmarkedAngle r (i.1 + 1) := fun i ↦
+    (arcsin_sqrt_pos hgpos).trans_le (unmarkedAngle_mem_Ico hsmall i).1
   have hθ_lt : ∀ i : Fin r, unmarkedAngle r (i.1 + 1) < Real.pi / 2 := fun i ↦
     (unmarkedAngle_mem_Ico hsmall i).2
   have hchain := norm_projFirst_qpeChainProj_ge hirr hrev hpsd g v₀ r s (unmarkedAngle r)
@@ -1043,31 +1084,55 @@ theorem theorem_1_qpe_search_from_unmarked [Nontrivial V]
     simp_rw [unmarkedAngle_succ_sub]
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   rw [hprod_eq] at hchain
-  have herr_le : (r : ℝ) * (Real.pi / ((2 ^ τ : ℕ) : ℝ) * Real.sqrt (maxHittingTime P π / 2)) ≤
-      ε := by
-    have hHT_nn : 0 ≤ maxHittingTime P π := by linarith [one_le_maxHittingTime hirr hrev]
-    rw [Real.sqrt_div hHT_nn]
-    have h1 : (r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π) ≤
-        ((2 ^ τ : ℕ) : ℝ) * (Real.sqrt 2 * ε) :=
-      (div_le_iff₀ (by positivity)).mp hτ
-    have h2 : (r : ℝ) * (Real.pi / ((2 ^ τ : ℕ) : ℝ) *
-        (Real.sqrt (maxHittingTime P π) / Real.sqrt 2)) =
-        ((r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π)) /
-          (((2 ^ τ : ℕ) : ℝ) * Real.sqrt 2) := by ring
-    rw [h2, div_le_iff₀ (by positivity)]
-    linarith
+  have herr_le := qpe_search_err_le hirr hrev r hεpos hτ
   have hnorm_ge : Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε ≤
       ‖projFirst g (qpeChainProj P g v₀ s τ r le_rfl
         (prodState (unmarkedStationary π g) (ket v₀)))‖ := by linarith
-  have hsq_ge : (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤
-      ‖projFirst g (qpeChainProj P g v₀ s τ r le_rfl
-        (prodState (unmarkedStationary π g) (ket v₀)))‖ ^ 2 :=
-    pow_le_pow_left₀ (le_trans (Real.sqrt_nonneg _) hamp_gt.le) hnorm_ge 2
-  exact hsq_ge.trans (norm_projFirst_qpeChainProj_le_alg1 P g v₀ s τ _)
+  have hamp_nn : 0 ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε := by
+    linarith [Real.sqrt_nonneg ((4 : ℝ) / 5)]
+  exact (pow_le_pow_left₀ hamp_nn hnorm_ge 2).trans
+    (norm_projFirst_qpeChainProj_le_alg1 P g v₀ s τ _)
+
+/-- **Theorem 1 with Full Step-2 Two-Branch Accounting (`main.tex:290`)**:
+When `π_g ≤ sin²(π / (2(r + 1)))`, measuring `Π_g` on `|π⟩` before running Algorithm 1 on
+`|π̄⟩|v₀⟩|0^{rτ}⟩` yields total success probability `(π g).toReal + (1 - (π g).toReal) * p_unmarked`
+strictly exceeding `4 / 5` (and at least `(cos^{r+1}(π/(2(r+1))) - ε)^2`). -/
+theorem theorem_1_qpe_search_with_step2 [Nontrivial V]
+    {P : MarkovChain V} {π : PMF V}
+    (hirr : IsIrreducible P) (hrev : P.IsReversible π) (hpsd : IsPositiveSemidefinite P π)
+    (g v₀ : V) (r : ℕ)
+    (hsmall : (π g).toReal ≤ Real.sin (Real.pi / (2 * (r + 1 : ℕ))) ^ 2)
+    {ε : ℝ} (hεpos : 0 < ε)
+    (hεlt : ε < Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - Real.sqrt ((4 : ℝ) / 5))
+    {τ : ℕ} (hτ : (r : ℝ) * Real.pi * Real.sqrt (maxHittingTime P π) / (Real.sqrt 2 * ε) ≤
+      ((2 ^ τ : ℕ) : ℝ)) :
+    let hgpos : 0 < (π g).toReal := hirr.stationary_pos hrev.isStationary g
+    let hglt : (π g).toReal < 1 := hirr.stationary_lt_one hrev.isStationary g
+    let s := unmarkedParam π g hgpos hglt hsmall
+    let Ψ_out := applyMatrix (alg1MultiRegUnitary P g v₀ s τ : Matrix _ _ ℂ)
+      (prodState (prodState (unmarkedStationary π g) (ket v₀)) (ket (0 : Fin r → ZMod (2 ^ τ))))
+    let p_total := (π g).toReal + (1 - (π g).toReal) *
+      measureProb Ψ_out (Finset.univ.filter fun p ↦ p.1.1 = g)
+    (4 : ℝ) / 5 < p_total ∧
+      (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤ p_total := by
+  intro hgpos hglt s Ψ_out p_total
+  obtain ⟨hfour, hlb⟩ := theorem_1_qpe_search_from_unmarked hirr hrev hpsd g v₀ r hsmall
+    hεpos hεlt hτ
+  have h1m_pos : 0 < 1 - (π g).toReal := sub_pos.mpr hglt
+  have hamp_nn : 0 ≤ Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε := by
+    linarith [Real.sqrt_nonneg ((4 : ℝ) / 5)]
+  have hamp_le : Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε ≤ 1 := by
+    linarith [qpe_cos_pi_div_pow_le_one r]
+  have hsq_le_one : (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤ 1 := by nlinarith
+  have hle_ptotal : (Real.cos (Real.pi / (2 * (r + 1 : ℕ))) ^ (r + 1) - ε) ^ 2 ≤ p_total := by
+    have hmul := mul_le_mul_of_nonneg_left hlb h1m_pos.le
+    dsimp [p_total]
+    nlinarith
+  exact ⟨lt_of_lt_of_le hfour hle_ptotal, hle_ptotal⟩
 
 end Theorem1
 
-/-! ## Case-1 counterexample to `main.tex:339` (shared unmeasured `Reg_3`) -/
+/-! ## Counterexample to `main.tex:339` (shared unmeasured `Reg_3`) -/
 
 section CounterexampleLine339
 
@@ -1191,7 +1256,7 @@ private theorem k2_walkOperator_24_25 :
        mul_comm (Real.sqrt (49 / 50 : ℝ)) (Real.sqrt (1 / 50 : ℝ))];
      norm_num)
 
-/-- **Case-1 counterexample refuting `main.tex:339` on a single shared unmeasured `Reg_3`**:
+/-- **Counterexample refuting `main.tex:339` on a single shared unmeasured `Reg_3`**:
 On the uniform 2-state Markov chain `k2Chain` (`π_g = 1/2`, `g = 1`, `v₀ = 0`, irreducible,
 reversible, PSD), with `r = 2`, `s_1 = s_2 = 24 / 25 ∈ (0, 1)`, and `τ = 1`, reusing a single
 unmeasured `τ`-qubit register `Reg_3` yields
@@ -1232,12 +1297,12 @@ theorem counterexample_line339_shared_reg3 :
       rw [hcard, hrt]
       rcases (by revert j; decide : j = 0 ∨ j = 1) with rfl | rfl <;>
         rcases (by revert k; decide : k = 0 ∨ k = 1) with rfl | rfl
-      · simp only [hval0, Nat.cast_zero, mul_zero, zero_div, Complex.exp_zero,
-          hne01, and_self, ↓reduceIte, one_div]
-      · simp only [hval0, Nat.cast_zero, mul_zero, zero_mul, zero_div, Complex.exp_zero,
-          hne01, false_and, ↓reduceIte, one_div]
-      · simp only [hval0, Nat.cast_zero, mul_zero, zero_div, Complex.exp_zero,
-          hne01, and_false, ↓reduceIte, one_div]
+      · simp only [hval0, Nat.cast_zero, mul_zero, zero_div, Complex.exp_zero, hne01, and_self,
+          ↓reduceIte, one_div]
+      · simp only [hval0, Nat.cast_zero, mul_zero, zero_mul, zero_div, Complex.exp_zero, hne01,
+          false_and, ↓reduceIte, one_div]
+      · simp only [hval0, Nat.cast_zero, mul_zero, zero_div, Complex.exp_zero, hne01, and_false,
+          ↓reduceIte, one_div]
       · rw [hval1]
         have harg : (2 : ℂ) * Real.pi * Complex.I * (1 : ℕ) * (1 : ℕ) / 2 =
             Real.pi * Complex.I := by push_cast; ring
@@ -1256,8 +1321,7 @@ theorem counterexample_line339_shared_reg3 :
       · have h' : ¬(j = 1 ∧ k = 1) := fun ⟨hj, hk⟩ ↦ h ⟨hk, hj⟩
         simp only [h, h', ↓reduceIte, hconj_rt]
     have hsqrt2 : ((Real.sqrt 2 : ℂ)⁻¹) * ((Real.sqrt 2 : ℂ)⁻¹) = (2 : ℂ)⁻¹ := by
-      have h := Cslib.Quantum.sqrt_inv_mul_sqrt_inv 2
-      simpa using h
+      simpa using Cslib.Quantum.sqrt_inv_mul_sqrt_inv 2
     have hzmod_cases : ∀ c : ZMod (2 ^ 1), c = 0 ∨ c = 1 := by decide
     have hzmod_sum : ∀ f : ZMod (2 ^ 1) → ℂ, ∑ m : ZMod (2 ^ 1), f m = f 0 + f 1 := fun f ↦ by
       rw [show (Finset.univ : Finset (ZMod (2 ^ 1))) = {0, 1} by decide,
@@ -1298,9 +1362,7 @@ theorem counterexample_line339_shared_reg3 :
               Matrix (ZMod (2 ^ 1)) (ZMod (2 ^ 1)) ℂ) a m *
             (W ^ m.val) x y *
             (qft (2 ^ 1) : Matrix (ZMod (2 ^ 1)) (ZMod (2 ^ 1)) ℂ) m b := by
-      dsimp [U]
-      rw [qpeUnitary_eq]
-      rw [Submonoid.coe_mul, Matrix.mul_apply, Fintype.sum_prod_type]
+      dsimp [U]; rw [qpeUnitary_eq, Submonoid.coe_mul, Matrix.mul_apply, Fintype.sum_prod_type]
       have hz_term : ∀ z : Fin 2 × Fin 2,
           (∑ m : ZMod (2 ^ 1),
             ((kroneckerUnitary (1 : Matrix.unitaryGroup (Fin 2 × Fin 2) ℂ) (qft (2 ^ 1))⁻¹ *
@@ -1329,45 +1391,29 @@ theorem counterexample_line339_shared_reg3 :
           refine Finset.sum_eq_zero fun m _ ↦ ?_
           rw [kroneckerUnitary_apply, OneMemClass.coe_one, Matrix.one_apply]
           simp only [hzy, ↓reduceIte, zero_mul, mul_zero]
-      trans ∑ z : Fin 2 × Fin 2,
-        if z = y then
-          ∑ m : ZMod (2 ^ 1),
-            (((qft (2 ^ 1))⁻¹ : Matrix.unitaryGroup (ZMod (2 ^ 1)) ℂ) :
-                Matrix (ZMod (2 ^ 1)) (ZMod (2 ^ 1)) ℂ) a m *
-              (W ^ m.val) x y *
-              (qft (2 ^ 1) : Matrix (ZMod (2 ^ 1)) (ZMod (2 ^ 1)) ℂ) m b
-        else 0
-      · exact Finset.sum_congr rfl fun z _ ↦ hz_term z
-      · rw [Finset.sum_ite_eq']
-        simp only [Finset.mem_univ, ↓reduceIte]
-        rfl
+      refine (Finset.sum_congr rfl fun z _ ↦ hz_term z).trans ?_
+      rw [Finset.sum_ite_eq']
+      simp only [Finset.mem_univ, ↓reduceIte]; rfl
     rw [hstep2, hzmod_sum]
     have hval0 : (0 : ZMod (2 ^ 1)).val = 0 := rfl
     have hval1 : (1 : ZMod (2 ^ 1)).val = 1 := by decide
     have hne01 : (0 : ZMod (2 ^ 1)) ≠ 1 := by decide
     have hne10 : (1 : ZMod (2 ^ 1)) ≠ 0 := by decide
     rw [hval0, hval1, pow_zero, pow_one (a := W), hqft_inv, hqft_inv, hqft, hqft]
-    rcases hzmod_cases a with rfl | rfl <;> rcases hzmod_cases b with rfl | rfl
-    · simp only [hne01, and_false, false_and, ↓reduceIte]
-      calc _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y + W x y) *
+    rcases hzmod_cases a with rfl | rfl <;> rcases hzmod_cases b with rfl | rfl <;>
+      simp only [hne01, hne10, and_false, false_and, and_self, ↓reduceIte]
+    · calc _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y + W x y) *
             ((Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹) := by ring
-        _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y + W x y) / 2 := by
-            rw [hsqrt2]; ring
-    · simp only [hne01, false_and, and_self, ↓reduceIte]
-      calc _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y - W x y) *
+        _ = _ := by rw [hsqrt2]; ring
+    · calc _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y - W x y) *
             ((Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹) := by ring
-        _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y - W x y) / 2 := by
-            rw [hsqrt2]; ring
-    · simp only [hne01, hne10, and_false, and_self, ↓reduceIte]
-      calc _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y - W x y) *
+        _ = _ := by rw [hsqrt2]; ring
+    · calc _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y - W x y) *
             ((Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹) := by ring
-        _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y - W x y) / 2 := by
-            rw [hsqrt2]; ring
-    · simp only [hne01, and_false, false_and, and_self, ↓reduceIte]
-      calc _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y + W x y) *
+        _ = _ := by rw [hsqrt2]; ring
+    · calc _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y + W x y) *
             ((Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹) := by ring
-        _ = ((1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) x y + W x y) / 2 := by
-            rw [hsqrt2]; ring
+        _ = _ := by rw [hsqrt2]; ring
   have hΨ₀ : ∀ p : (Fin 2 × Fin 2) × ZMod (2 ^ 1),
       Ψ₀.ofLp p = if p = ((0, 0), 0) then 1 else 0 := by
     have hzmod_cases : ∀ c : ZMod (2 ^ 1), c = 0 ∨ c = 1 := by decide
@@ -1378,13 +1424,7 @@ theorem counterexample_line339_shared_reg3 :
     fin_cases a <;> fin_cases b <;> rcases hzmod_cases c with rfl | rfl
     · simp only [Fin.zero_eta, Fin.isValue, show (0 : Fin 2) ≠ 1 by decide, ↓reduceIte, mul_one]
       norm_num
-    · simp [Fin.isValue]
-    · simp [Fin.isValue]
-    · simp [Fin.isValue]
-    · simp [Fin.isValue]
-    · simp [Fin.isValue]
-    · simp [Fin.isValue]
-    · simp [Fin.isValue]
+    all_goals simp [Fin.isValue]
   have hW := k2_walkOperator_24_25
   rcases hW with ⟨⟨h00_00, h00_01, h00_10, h00_11⟩, ⟨h01_00, h01_01, h01_10, h01_11⟩,
     ⟨h10_00, h10_01, h10_10, h10_11⟩, ⟨h11_00, h11_01, h11_10, h11_11⟩⟩
@@ -1404,8 +1444,7 @@ theorem counterexample_line339_shared_reg3 :
     simp only [Finset.mem_univ, ↓reduceIte]
     exact hU_entry x (0, 0) a 0
   have hz_c : ∀ g : ZMod (2 ^ 1) → ℂ, ∑ c : ZMod (2 ^ 1), g c = g 0 + g 1 := fun g ↦ by
-    rw [show (Finset.univ : Finset (ZMod (2 ^ 1))) = {0, 1} by decide,
-      Finset.sum_pair (by decide)]
+    rw [show (Finset.univ : Finset (ZMod (2 ^ 1))) = {0, 1} by decide, Finset.sum_pair (by decide)]
   have hsum_all_real : ∀ f : (Fin 2 × Fin 2) × ZMod (2 ^ 1) → ℝ,
       ∑ p : (Fin 2 × Fin 2) × ZMod (2 ^ 1), f p =
         f ((0, 0), 0) + f ((0, 1), 0) + f ((1, 0), 0) + f ((1, 1), 0) +
@@ -1415,26 +1454,20 @@ theorem counterexample_line339_shared_reg3 :
     have hz : ∀ g : ZMod (2 ^ 1) → ℝ, ∑ c : ZMod (2 ^ 1), g c = g 0 + g 1 := fun g ↦ by
       rw [show (Finset.univ : Finset (ZMod (2 ^ 1))) = {0, 1} by decide,
         Finset.sum_pair (by decide)]
-    simp only [Fin.sum_univ_two, hz]
-    ring
+    simp only [Fin.sum_univ_two, hz]; ring
+  have hne10 : ((1, 0) : Fin 2 × Fin 2) ≠ (0, 0) ∧ ((1, 0) : Fin 2 × Fin 2) ≠ (0, 1) ∧
+      ((1, 0) : Fin 2 × Fin 2) ≠ (1, 1) ∧ ((1, 1) : Fin 2 × Fin 2) ≠ (0, 0) ∧
+      ((1, 1) : Fin 2 × Fin 2) ≠ (0, 1) ∧ ((1, 1) : Fin 2 × Fin 2) ≠ (1, 0) ∧
+      ((0, 1) : Fin 2 × Fin 2) ≠ (0, 0) ∧ (1 : ZMod (2 ^ 1)) ≠ 0 ∧ (0 : ZMod (2 ^ 1)) ≠ 1 := by
+    decide
   have hunproj : Ψ_unproj.ofLp ((1, 0), 0) = 37 / 250 ∧
       Ψ_unproj.ofLp ((1, 1), 0) = 42 / 125 ∧
       Ψ_unproj.ofLp ((1, 0), 1) = -(37 / 250) ∧
       Ψ_unproj.ofLp ((1, 1), 1) = -(42 / 125) := by
     refine ⟨?_, ?_, ?_, ?_⟩ <;>
-      (dsimp only [Ψ_unproj];
-       rw [applyMatrix_apply, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
-         Fintype.sum_prod_type];
-       simp only [Fin.sum_univ_two, hz_c, hU_entry, hUΨ₀, ↓reduceIte,
-         show (1 : ZMod (2 ^ 1)) ≠ 0 by decide, show (0 : ZMod (2 ^ 1)) ≠ 1 by decide,
-         Matrix.one_apply,
-         show ((1, 0) : Fin 2 × Fin 2) ≠ (0, 0) by decide,
-         show ((1, 0) : Fin 2 × Fin 2) ≠ (0, 1) by decide,
-         show ((1, 0) : Fin 2 × Fin 2) ≠ (1, 1) by decide,
-         show ((1, 1) : Fin 2 × Fin 2) ≠ (0, 0) by decide,
-         show ((1, 1) : Fin 2 × Fin 2) ≠ (0, 1) by decide,
-         show ((1, 1) : Fin 2 × Fin 2) ≠ (1, 0) by decide,
-         show ((0, 1) : Fin 2 × Fin 2) ≠ (0, 0) by decide,
+      (dsimp only [Ψ_unproj]; rw [applyMatrix_apply, Matrix.mulVec, dotProduct,
+        Fintype.sum_prod_type, Fintype.sum_prod_type];
+       simp only [Fin.sum_univ_two, hz_c, hU_entry, hUΨ₀, ↓reduceIte, hne10, Matrix.one_apply,
          W, s, h00_00, h01_00, h10_00, h10_01, h10_10, h10_11, h11_00, h11_01, h11_10, h11_11];
        norm_num)
   have hproj : Ψ_proj.ofLp ((1, 0), 0) = 31 / 250 ∧
@@ -1442,21 +1475,12 @@ theorem counterexample_line339_shared_reg3 :
       Ψ_proj.ofLp ((1, 0), 1) = 0 ∧
       Ψ_proj.ofLp ((1, 1), 1) = 0 := by
     refine ⟨?_, ?_, by simp [Ψ_proj], by simp [Ψ_proj]⟩ <;>
-      (dsimp only [Ψ_proj];
-       rw [projAncilla_apply]; simp only [↓reduceIte];
+      (dsimp only [Ψ_proj]; rw [projAncilla_apply]; simp only [↓reduceIte];
        rw [applyMatrix_apply, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
          Fintype.sum_prod_type];
-       simp only [Fin.sum_univ_two, hz_c, projAncilla_apply, hU_entry, hUΨ₀, ↓reduceIte,
-         show (1 : ZMod (2 ^ 1)) ≠ 0 by decide, show (0 : ZMod (2 ^ 1)) ≠ 1 by decide,
-         Matrix.one_apply,
-         show ((1, 0) : Fin 2 × Fin 2) ≠ (0, 0) by decide,
-         show ((1, 0) : Fin 2 × Fin 2) ≠ (0, 1) by decide,
-         show ((1, 0) : Fin 2 × Fin 2) ≠ (1, 1) by decide,
-         show ((1, 1) : Fin 2 × Fin 2) ≠ (0, 0) by decide,
-         show ((1, 1) : Fin 2 × Fin 2) ≠ (0, 1) by decide,
-         show ((1, 1) : Fin 2 × Fin 2) ≠ (1, 0) by decide,
-         show ((0, 1) : Fin 2 × Fin 2) ≠ (0, 0) by decide,
-         W, s, h00_00, h01_00, h10_00, h10_01, h10_10, h10_11, h11_00, h11_01, h11_10, h11_11];
+       simp only [Fin.sum_univ_two, hz_c, projAncilla_apply, hU_entry, hUΨ₀, ↓reduceIte, hne10,
+         Matrix.one_apply, W, s, h00_00, h01_00, h10_00, h10_01, h10_10, h10_11, h11_00, h11_01,
+         h11_10, h11_11];
        norm_num)
   unfold measureProb
   rw [Finset.sum_filter, Finset.sum_filter, hsum_all_real, hsum_all_real]

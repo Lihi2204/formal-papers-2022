@@ -86,20 +86,24 @@ Quantifiers introduce `v + 1`, avoiding variable capture by strict monotonicity.
   | .forallR r C, x => ∀ y : Δ, I.interp (rolePred r) [x, y] → C.eval I y
 
 theorem DLConcept.eval_imp {Δ : Type*} (I : Interpretation Δ) (C D : DLConcept) (x : Δ) :
-    (C.imp D).eval I x ↔ (C.eval I x → D.eval I x) := by
-  simp only [DLConcept.imp, DLConcept.eval]
-  tauto
+    (C.imp D).eval I x ↔ (C.eval I x → D.eval I x) :=
+  (by simp only [DLConcept.imp, DLConcept.eval]; tauto :
+    (C.imp D).eval I x ↔ (C.eval I x → D.eval I x))
 
 theorem DLConcept.eval_bigAnd {Δ : Type*} (I : Interpretation Δ) (cs : List DLConcept) (x : Δ) :
     (DLConcept.bigAnd cs).eval I x ↔ ∀ C ∈ cs, C.eval I x := by
   induction cs with
-  | nil => simp [DLConcept.bigAnd, DLConcept.eval]
+  | nil =>
+    exact (by simp [DLConcept.bigAnd, DLConcept.eval] :
+      (DLConcept.bigAnd []).eval I x ↔ ∀ C ∈ ([] : List DLConcept), C.eval I x)
   | cons C rest ih => simp [DLConcept.bigAnd, DLConcept.eval, ih]
 
 theorem DLConcept.eval_bigOr {Δ : Type*} (I : Interpretation Δ) (cs : List DLConcept) (x : Δ) :
     (DLConcept.bigOr cs).eval I x ↔ ∃ C ∈ cs, C.eval I x := by
   induction cs with
-  | nil => simp [DLConcept.bigOr, DLConcept.eval]
+  | nil =>
+    exact (by simp [DLConcept.bigOr, DLConcept.eval] :
+      (DLConcept.bigOr []).eval I x ↔ ∃ C ∈ ([] : List DLConcept), C.eval I x)
   | cons C rest ih => simp [DLConcept.bigOr, DLConcept.eval, ih]
 
 theorem DLConcept.toFO_evalOW_iff {Δ : Type*} (I : Interpretation Δ) (C : DLConcept) :
@@ -795,8 +799,9 @@ structure DLMod where
   if b then .atom c else .neg (.atom c)
 
 theorem dlBitLit_eval {Δ : Type*} (I : Interpretation Δ) (c : ℕ) (b : Bool) (x : Δ) :
-    (dlBitLit c b).eval I x ↔ (I.interp (conceptPred c) [x] ↔ b = true) := by
-  cases b <;> simp [dlBitLit, DLConcept.eval]
+    (dlBitLit c b).eval I x ↔ (I.interp (conceptPred c) [x] ↔ b = true) :=
+  (by cases b <;> simp [dlBitLit, DLConcept.eval] :
+    (dlBitLit c b).eval I x ↔ (I.interp (conceptPred c) [x] ↔ b = true))
 
 /-- Concept matching the `tapeBits` address bits `(B .. B + tapeBits - 1)` to tape index `i`. -/
 @[expose] def dlTapeMatch (B tapeBits i : ℕ) : DLConcept :=

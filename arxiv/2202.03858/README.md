@@ -1,5 +1,7 @@
 # On Solving Robust Log-Optimal Portfolio: A Supporting Hyperplane Approximation Approach
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Chung-Han Hsieh
 - **Source**: `arXiv:2202.03858v1` (*European Journal of Operational Research*, 2023, DOI `10.1016/j.ejor.2023.09.040`)
 - **Axiom profile**: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); zero custom or external axioms

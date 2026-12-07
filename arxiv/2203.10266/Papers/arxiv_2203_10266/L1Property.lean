@@ -14,7 +14,9 @@ public import PaperLib.Analysis.Normed.L1Predual.Basic
 public import PaperLib.Analysis.Normed.BanachLattice.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.Topology.ContinuousMap.Compact
-public import Papers.arxiv_2203_10266.Defs
+public import PaperLib.Analysis.NormedSpace.MultiSmooth
+public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 import PaperLib.Analysis.Normed.L1Predual.Lindenstrauss
 import PaperLib.Analysis.Normed.BanachLattice.BandProjection

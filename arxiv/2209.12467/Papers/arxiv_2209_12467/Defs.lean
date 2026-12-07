@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Morinaga, Kazuto Fukuchi, Jun Sakuma,
    Youhei Akimoto, "Convergence rate of the (1+1)-evolution strategy on locally strongly convex
-   functions with lipschitz continuous gradient", arXiv:2209.12467 (v1),
+   functions with lipschitz continuous gradient", arXiv:2209.12467 (v4),
    https://arxiv.org/abs/2209.12467, DOI: https://doi.org/10.1109/TEVC.2023.3266955. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Core Definitions for the (1+1)-ES Convergence Rate Analysis
 
 Formalizes the foundational definitions, algorithmic dynamics, problem classes, and assumptions
-from Section II of Morinaga, Fukuchi, Sakuma, and Akimoto (`arXiv:2209.12467v1`).
+from Section II of Morinaga, Fukuchi, Sakuma, and Akimoto (`arXiv:2209.12467v4`).
 
 ## Main declarations
 - `ESParams`, `ESParams.pTarget`: hyperparameters `αUp > 1`, `0 < αDown < 1` and target success
@@ -52,7 +52,7 @@ from Section II of Morinaga, Fukuchi, Sakuma, and Akimoto (`arXiv:2209.12467v1`)
 - `classT`, `classP` (and `classTUnrepaired`): the transformed local function classes
   `𝒯^γ(f)` and `𝒫_{d, L, U}^γ`.
 
-## Source correspondence (`template.tex`, `arXiv:2209.12467v1`)
+## Source correspondence (`template.tex`, `arXiv:2209.12467v4`)
 - Algorithm 1 (`algo`), Definition 1 (`def:algorithm`), Eq. (`eq:p_target-def`)
 - Definition 2 (`def:convergence`)
 - Definition 3 (`def:problem`), Strong convexity (L494–500), Lipschitz smoothness (L501–507)

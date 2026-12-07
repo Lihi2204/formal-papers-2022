@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jungtaek Oh, "Run and Frequency quotas for
-   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v1. Original paper
+   q-binary trials", arXiv:2206.13053, https://arxiv.org/abs/2206.13053v6. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Exact probability mass and cumulative distribution functions, classical $q = 1$ 
 $q \to 1^-$ left-limit theorems, total-probability consistency, and rational counterexamples for
 the marginal longest success run $L_n^{(1)}$ and joint longest runs $(L_n^{(1)}, L_n^{(0)})$ in
 Sections 6 and 7 of Jungtaek Oh, *"Run and Frequency quotas for $q$-binary trials"*
-(`arXiv:2206.13053v1`,
+(`arXiv:2206.13053v6`,
 `q-sooner_and_laterf_combine_2022-12-03.tex`), proved under
 standard Lean axioms.
 
@@ -46,10 +46,10 @@ standard Lean axioms.
 ## Source correspondence
 
 * Section 6.1 (Theorem 6.1, Remark 31, lines 7170–7283) and Section 6.2 (Theorem 6.2, Remark 33,
-  lines 7410–7512) of `arXiv:2206.13053v1`.
+  lines 7410–7512) of `arXiv:2206.13053v6`.
 * Section 7.1–7.4 (Theorems 7.1–7.4, Remarks 34, 39, 44, 53, lines 7585–11078).
 
-## Formalization Notes (`arXiv:2206.13053v1`)
+## Formalization Notes (`arXiv:2206.13053v6`)
 
 * **Remark 31 (line 7269)**: prints $C(n - y + i k, y + 1 - i, k - 1)$ instead of
   $C(n - y - i k, y + 1 - i, k - 1)$; witnessed by

@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 This module formalizes the exponential decay bounds for the `H²(0, 1)` eigenbasis components
 and the numerically stable asymptotic approximation `\tilde{η}_k` of `η_k` from Felix Bartel,
 *Error Guarantees for Least Squares Approximation with Noisy Samples in Domain Adaptation*
-(`arXiv:2204.04436v1`), under standard Lean axioms.
+(`arXiv:2204.04436v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ and the numerically stable asymptotic approximation `\tilde{η}_k` of `η_k` fro
 
 ## Source notes
 
-* In Lemma `\ref{lemma:small}` (`arXiv:2204.04436v1`, Appendix A), Step 1 writes
+* In Lemma `\ref{lemma:small}` (`arXiv:2204.04436v3`, Appendix A), Step 1 writes
   `|(1 - B(t)) sin(tx)|` and invokes Lemma `\ref{lemma:orange}` (which bounds the `sinh(tx)`
   product on `[0, 1/2]`); the sine bound follows directly from `|1 - B(t)| ≤ 4 exp(-t / 2)`
   and `|sin(tx)| ≤ 1` for all `x ∈ ℝ`, and Step 2 holds directly from `(k - 1)π < t_k` without

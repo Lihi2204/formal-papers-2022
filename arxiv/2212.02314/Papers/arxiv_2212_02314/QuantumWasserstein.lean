@@ -45,7 +45,7 @@ Quantum Hypothesis Testing* (`arXiv:2212.02314v1`), proved under standard Lean a
   the canonical `c_i • (τ_1^{(i)} - τ_0^{(i)})` coupling of De Palma et al. (2021).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +68,7 @@ def partialTraceCompl [Fintype m] {n : ℕ} (i : Fin n) (X : Matrix (Fin n → m
 /-- Definitional unfolding of `partialTraceCompl`. -/
 theorem partialTraceCompl_def [Fintype m] {n : ℕ} (i : Fin n)
     (X : Matrix (Fin n → m) (Fin n → m) 𝕜) :
-    partialTraceCompl i X = Matrix.partialTraceRight (Matrix.sitePerm i X) := rfl
+    partialTraceCompl i X = Matrix.partialTraceRight (Matrix.sitePerm i X) := by rfl
 
 /-- Entrywise formula for `partialTraceCompl i X`. -/
 theorem partialTraceCompl_apply [Fintype m] {n : ℕ} (i : Fin n)
@@ -182,7 +182,7 @@ theorem isWassersteinDecomp_def [Fintype m] [DecidableEq m] {n : ℕ} (c : Fin n
     (Δ : Matrix (Fin n → m) (Fin n → m) 𝕜) :
     IsWassersteinDecomp c D Δ =
       ((∀ i, 0 ≤ c i) ∧ (∀ i, (D i).IsHermitian) ∧ (∀ i, partialTraceCompl i (D i) = 0) ∧
-        (∀ i, Matrix.schattenNorm 1 (D i) ≤ 2 * c i) ∧ Δ = ∑ i : Fin n, D i) := rfl
+        (∀ i, Matrix.schattenNorm 1 (D i) ≤ 2 * c i) ∧ Δ = ∑ i : Fin n, D i) := by rfl
 
 private def finComplLastEquiv (k : ℕ) : {j : Fin (k + 1) // j ≠ Fin.last k} ≃ Fin k where
   toFun j := ⟨j.1.val, Nat.lt_of_le_of_ne (Nat.le_of_lt_succ j.1.isLt) fun h ↦
@@ -356,7 +356,7 @@ theorem quantumWassersteinOne_def [Fintype m] [DecidableEq m] {n : ℕ}
     (σ₁ σ₀ : Matrix (Fin n → m) (Fin n → m) 𝕜) :
     quantumWassersteinOne σ₁ σ₀ =
       sInf {r : ℝ | ∃ (c : Fin n → ℝ) (D : Fin n → Matrix (Fin n → m) (Fin n → m) 𝕜),
-        IsWassersteinDecomp c D (σ₁ - σ₀) ∧ r = ∑ i : Fin n, c i} := rfl
+        IsWassersteinDecomp c D (σ₁ - σ₀) ∧ r = ∑ i : Fin n, c i} := by rfl
 
 private lemma isWassersteinDecomp_bddBelow [Fintype m] [DecidableEq m] {n : ℕ}
     (Δ : Matrix (Fin n → m) (Fin n → m) 𝕜) :
@@ -367,8 +367,9 @@ private lemma isWassersteinDecomp_bddBelow [Fintype m] [DecidableEq m] {n : ℕ}
 /-- Nonnegativity of `quantumWassersteinOne`. -/
 theorem quantumWassersteinOne_nonneg [Fintype m] [DecidableEq m] {n : ℕ}
     (σ₁ σ₀ : Matrix (Fin n → m) (Fin n → m) 𝕜) :
-    0 ≤ quantumWassersteinOne σ₁ σ₀ :=
-  Real.sInf_nonneg fun _ ⟨_, _, hcD, hsum⟩ ↦
+    0 ≤ quantumWassersteinOne σ₁ σ₀ := by
+  rw [quantumWassersteinOne_def]
+  exact Real.sInf_nonneg fun _ ⟨_, _, hcD, hsum⟩ ↦
     hsum ▸ Finset.sum_nonneg fun i _ ↦ hcD.1 i
 
 /-- Reflexivity: `quantumWassersteinOne σ σ = 0`. -/
@@ -408,8 +409,9 @@ theorem quantumWassersteinOne_le_of_decomp [Fintype m] [DecidableEq m] {n : ℕ}
     {σ₁ σ₀ : Matrix (Fin n → m) (Fin n → m) 𝕜}
     {c : Fin n → ℝ} {D : Fin n → Matrix (Fin n → m) (Fin n → m) 𝕜}
     (hcD : IsWassersteinDecomp c D (σ₁ - σ₀)) :
-    quantumWassersteinOne σ₁ σ₀ ≤ ∑ i : Fin n, c i :=
-  csInf_le (isWassersteinDecomp_bddBelow (σ₁ - σ₀)) ⟨c, D, hcD, rfl⟩
+    quantumWassersteinOne σ₁ σ₀ ≤ ∑ i : Fin n, c i := by
+  rw [quantumWassersteinOne_def]
+  exact csInf_le (isWassersteinDecomp_bddBelow (σ₁ - σ₀)) ⟨c, D, hcD, rfl⟩
 
 private lemma schattenNorm_one_finset_sum {ι : Type*} (s : Finset ι)
     {p : Type*} [Fintype p] [DecidableEq p] (f : ι → Matrix p p 𝕜) :

@@ -1,10 +1,12 @@
 # Collocation-Based Harmonic Balance Framework for Highly Accurate Periodic Solution of Nonlinear Dynamical System
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalized in Lean 4 (`v4.36.0`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s, of:
 
 > **Title:** Collocation-based harmonic balance framework for highly accurate periodic solution of nonlinear dynamical system
 > **Authors:** Honghua Dai, Zipu Yan, Xuechuan Wang, Xiaokui Yue, Satya N. Atluri
-> **Source:** `arXiv:2203.02990v1` (submitted `2022-03-06`)
+> **Source:** `arXiv:2203.02990v2` (submitted `2022-03-06`)
 
 All Lean declarations in this formalization live under the namespace `Papers.arxiv_2203_02990.HarmonicBalance`.
 
@@ -12,7 +14,7 @@ All Lean declarations in this formalization live under the namespace `Papers.arx
 
 The notes below record two minor formula discrepancies identified during the formalization of:
 
-> Honghua Dai, Zipu Yan, Xuechuan Wang, Xiaokui Yue, and Satya N. Atluri, *Collocation-based harmonic balance framework for highly accurate periodic solution of nonlinear dynamical system*, `arXiv:2203.02990v1` (submitted `2022-03-06`).
+> Honghua Dai, Zipu Yan, Xuechuan Wang, Xiaokui Yue, and Satya N. Atluri, *Collocation-based harmonic balance framework for highly accurate periodic solution of nonlinear dynamical system*, `arXiv:2203.02990v2` (submitted `2022-03-06`).
 
 Both items below occur in the proof of Theorem 2 (Section 2.4) under all standing hypotheses of the paper ($N \ge 1$, $\phi \ge 2$, $\omega > 0$, uniform collocation nodes, and $\mathrm{rank}(\mathbf{E}) = 2N + 1$, i.e., $M \ge 2N + 1$). Neither affects the main theorem statement ($M > (\phi + 1)N \implies \mathbf{E}_{\mathrm{A}} = 0$).
 
@@ -50,14 +52,14 @@ Both items below occur in the proof of Theorem 2 (Section 2.4) under all standin
 - **Title**: *Collocation-based harmonic balance framework for highly accurate periodic solution of nonlinear dynamical system*
 - **Author(s)**: Honghua Dai, Zipu Yan, Xuechuan Wang, Xiaokui Yue, Satya N. Atluri
 - **Copyright**: Copyright © 2022 Honghua Dai, Zipu Yan, Xuechuan Wang, Xiaokui Yue, Satya N. Atluri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.02990v1 (`arXiv:2203.02990v1`)
+- **Source**: https://arxiv.org/abs/2203.02990v2 (`arXiv:2203.02990v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Limitations
 
-This formalization covers all mathematical definitions, equations, theorems, proofs, and analytical ODE models present in the main body of `arXiv:2203.02990v1` (Sections 1–2 and the analytical Duffing and Rayleigh–Plesset systems of Sections 3.1–3.2):
+This formalization covers all mathematical definitions, equations, theorems, proofs, and analytical ODE models present in the main body of `arXiv:2203.02990v2` (Sections 1–2 and the analytical Duffing and Rayleigh–Plesset systems of Sections 3.1–3.2):
 
 - **Formalized in full:**
   - Discrete trigonometric orthogonality on uniform collocation grids (`TrigSumsAndNodes.lean`).
@@ -87,7 +89,7 @@ This formalization covers all mathematical definitions, equations, theorems, pro
 
 All paper-defined declarations below are in namespace `Papers.arxiv_2203_02990.HarmonicBalance`.
 
-| Paper Location (`arXiv:2203.02990v1`) | Lean Declaration(s) |
+| Paper Location (`arXiv:2203.02990v2`) | Lean Declaration(s) |
 |:--- |:--- |
 | Section 2.1, Fig. 1: HDHB / RHB / AFT counts | `hdhbCollocCount`, `rhbCollocCount`, `aftCollocCount`, `hdhbCollocCount_lt_rhbCollocCount`, `rhbCollocCount_lt_aftCollocCount`, `aliasingMatrix_hdhb_ne_zero`, `aliasingMatrix_rhb_eq_zero`, `aliasingMatrix_aft_eq_zero` |
 | Section 2.2, Eq. (1) | `IsNonautPeriodicODESol`, `isHBAlgebraicSol_iff_isNonautPeriodicODESol_of_closed` |

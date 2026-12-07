@@ -1,9 +1,11 @@
-# Anticorrelated Noise Injection for Improved Generalization (`arXiv:2202.02831v1`)
+# Anticorrelated Noise Injection for Improved Generalization (`arXiv:2202.02831v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of every compiled mathematical definition, lemma, proposition, theorem,
 corollary, and key identity from Antonio Orvieto, Hans Kersting, Frank Proske, Francis Bach, and
 Aurelien Lucchi, *Anticorrelated Noise Injection for Improved Generalization*
-(`arXiv:2202.02831v1`, ICML 2022 / updated 2023-05-19), built on canonical `Mathlib`, `TauCeti`,
+(`arXiv:2202.02831v3`, ICML 2022 / updated 2023-05-19), built on canonical `Mathlib`, `TauCeti`,
 and `PaperLib` carriers.
 
 All results are proved under **standard Lean axioms** (`propext`, `Classical.choice`,
@@ -14,7 +16,7 @@ All results are proved under **standard Lean axioms** (`propext`, `Classical.cho
 This section records differences from the source statements and formalization conventions observed
 in the compiled LaTeX source of Antonio Orvieto, Hans Kersting, Frank Proske, Francis Bach, and
 Aurelien Lucchi, *Anticorrelated Noise Injection for Improved Generalization*
-(`arXiv:2202.02831v1`, ICML 2022 / updated 2023-05-19, `{paper.tex,appendix.tex}`).
+(`arXiv:2202.02831v3`, ICML 2022 / updated 2023-05-19, `{paper.tex,appendix.tex}`).
 Items 1–8 are locally repairable mathematical discrepancies without overturning any main result;
 each is witnessed by an explicit counterexample in
 `Papers/arxiv_2202_02831/ErrataCounterexamples.lean` (proved under standard Lean axioms) alongside
@@ -26,7 +28,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 ### 1. Smoothness of the Modified Loss $\tilde{L}$ and Noise-Scale Bound (Theorem 2.1 & Appendix B)
 
 - **Location**: `paper.tex:297-301` (Theorem 2.1) and `appendix.tex:95, 104, 152` (Appendix B,
-  `arXiv:2202.02831v1`).
+  `arXiv:2202.02831v3`).
 - **Source statement**: Theorem 2.1 assumes only that $L : \mathbb{R}^d \to \mathbb{R}$ is lower
   bounded with continuous fourth-order partial derivatives and $\beta$-Lipschitz third-order
   partial derivatives, sets $\eta = \Theta(\epsilon/\sigma^2) < 1/\beta$, and states the
@@ -62,7 +64,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 
 ### 2. Conditional Variance of Anti-PGD (Appendix A)
 
-- **Location**: `appendix.tex:38-55` (Appendix A, conditional variance of Anti-PGD, `arXiv:2202.02831v1`).
+- **Location**: `appendix.tex:38-55` (Appendix A, conditional variance of Anti-PGD, `arXiv:2202.02831v3`).
 - **Source statement**: Appendix A writes
   $\operatorname{var}[z_{n+1}^{(i)} \mid z_n] = \eta^2 [\partial_i L(z_n)]^2 + \cdots$.
 - **Note**: The right-hand side computes the uncentered conditional second moment
@@ -82,7 +84,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 
 ### 3. Matrix Product Order in Corollary C.2
 
-- **Location**: `appendix.tex:260` (Corollary C.2, `arXiv:2202.02831v1`).
+- **Location**: `appendix.tex:260` (Corollary C.2, `arXiv:2202.02831v3`).
 - **Source statement**: For general matrices $A_k \in \mathbb{R}^{d \times d}$, Corollary C.2
   writes the summand as $(A_{i+1} - I)\left(\prod_{j=i+2}^k A_j\right) \xi_i$.
 - **Note**: Under left-multiplication $w_{k+1} = A_k w_k + \varepsilon_k$, the telescoping
@@ -102,7 +104,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 
 ### 4. Finite-$k$ Geometric-Sum Exponent in Corollary C.5
 
-- **Location**: `appendix.tex:306` (Corollary C.5, `arXiv:2202.02831v1`).
+- **Location**: `appendix.tex:306` (Corollary C.5, `arXiv:2202.02831v3`).
 - **Source statement**: For constant $\rho \in (0, 1)$ under anticorrelated noise, Corollary C.5
   (`appendix.tex:306`) prints
   $\mathbb{E}[\|w_{k+1}\|^2] = \rho^{2(k+1)} \|w_0\|^2 + \left(1 + \frac{(1 - \rho)^2(1 - \rho^{2(k+1)})}{1 - \rho^2}\right) d \sigma^2$.
@@ -119,7 +121,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 
 ### 5. Bottom-Right Block of the Widening Valley Hessian
 
-- **Location**: `paper.tex:376` (Eq. (11), `arXiv:2202.02831v1`).
+- **Location**: `paper.tex:376` (Eq. (11), `arXiv:2202.02831v3`).
 - **Source statement**: The $(2, 2)$ entry of $\nabla^2 L(u, v)$ for
   $L(u, v) = \frac{1}{2} v^2 \|u\|^2$ is printed as $\|u\|$ (whereas Eq. (12)
   immediately below correctly writes $\operatorname{Tr}(\nabla^2 L(u, v)) = d v^2 + \|u\|^2$).
@@ -135,7 +137,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 ### 6. Factor of $2$ and Dimension Threshold in Theorem 3.1 Part 1 / Appendix C.2
 
 - **Location**: `paper.tex:421` (Theorem 3.1 Part 1) and `appendix.tex:436, 441, 449`
-  (Appendix C.2, `arXiv:2202.02831v1`).
+  (Appendix C.2, `arXiv:2202.02831v3`).
 - **Source statement**: With $\rho = \frac{\alpha^3 D - 2 \sigma^2}{\alpha^3 D}$, `appendix.tex:436`
   writes $\frac{d \sigma^2}{1 - \rho^2} = \frac{d D^2 \alpha^6}{2 D \alpha^3 - 2 \sigma^2}$,
   `appendix.tex:441` concludes that this limit lies in $\left(\frac{d D \alpha^3}{2}, d D \alpha^3\right)$,
@@ -161,7 +163,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 
 ### 7. Reversed Contraction Interval and One-Step $v$-Bound in Appendix C.2
 
-- **Location**: `appendix.tex:458-460` (Appendix C.2, `arXiv:2202.02831v1`).
+- **Location**: `appendix.tex:458-460` (Appendix C.2, `arXiv:2202.02831v3`).
 - **Source statement**: For $\alpha \in (0, 1)$ and $\|u_k\|^2 \in [\alpha D, D / \alpha]$ with
   $\eta = \frac{\alpha}{2D}$, `appendix.tex:458` writes
   $(1 - \eta \|u_k\|^2) \in \left(1 - \frac{\alpha^2}{2}, \frac{1}{2}\right)$ and `appendix.tex:460`
@@ -184,7 +186,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 
 ### 8. Cross-Term Factor in One-Hidden-Unit Linear Network Loss
 
-- **Location**: `paper.tex:482, 484` (Eq. (18), `arXiv:2202.02831v1`).
+- **Location**: `paper.tex:482, 484` (Eq. (18), `arXiv:2202.02831v3`).
 - **Source statement**: Dividing $2 L(u, v) = \mathbb{E}_i[(y^i)^2] - 2 v \cdot u^\top \mathbb{E}[y^i x^i] + v^2 \|u\|^2$
   by $2$ and dropping the constant term, `paper.tex:484` prints
   $L(u, v) = \frac{1}{2} v^2 \|u\|^2 - 2 v \cdot u_{1:m}^\top \mathbb{E}[y^i x^i_{1:m}]$.
@@ -201,7 +203,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 
 ### 9. Domain-Clamped PGD Dynamics and $\liminf$/$\limsup$ Formulation (Theorem 3.1 & Corollary 3.1)
 
-- **Location**: `paper.tex:413-448` (Theorem 3.1 and Corollary 3.1, `arXiv:2202.02831v1`).
+- **Location**: `paper.tex:413-448` (Theorem 3.1 and Corollary 3.1, `arXiv:2202.02831v3`).
 - **Source statement**: Theorem 3.1 and Corollary 3.1 state asymptotic bounds in terms of
   $\lim_{n \to \infty} \mathbb{E}[\|u_n\|^2]$ and
   $\lim_{n \to \infty} \mathbb{E}[\operatorname{Tr}(\nabla^2 L(w_n))]$ while working inside the
@@ -228,7 +230,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 - **Title**: *Anticorrelated Noise Injection for Improved Generalization*
 - **Author(s)**: Antonio Orvieto, Hans Kersting, Frank Proske, Francis Bach, Aurelien Lucchi
 - **Copyright**: Copyright © 2022 Antonio Orvieto, Hans Kersting, Frank Proske, Francis Bach, Aurelien Lucchi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.02831 (`arXiv:2202.02831v1`, ICML 2022 / updated 2023-05-19); arXiv stat.ML (2022)
+- **Source**: https://arxiv.org/abs/2202.02831 (`arXiv:2202.02831v3`, ICML 2022 / updated 2023-05-19); arXiv stat.ML (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -236,7 +238,7 @@ dynamics and $\liminf$/$\limsup$ formulation used for Theorem 3.1 and Corollary 
 ## Scope
 
 - **Scope**: Formalizes all mathematical results in Sections 2–3 and Appendices A–C of
-  `arXiv:2202.02831v1` (ICML 2022 / updated 2023-05-19, `paper.tex` and
+  `arXiv:2202.02831v3` (ICML 2022 / updated 2023-05-19, `paper.tex` and
   `appendix.tex`). Empirical simulation sections and plots (Sections 3.2 and 4, Appendix D —
   quadratic regression, matrix sensing, and CIFAR-10 ResNet-18 experiments) and the prose-only
   conclusion (Section 5) contain no mathematical theorems to formalize.
@@ -263,7 +265,7 @@ All declarations live in `namespace Papers.arxiv_2202_02831`.
 
 ## Paper-to-Lean Theorem Map
 
-| Paper item (`arXiv:2202.02831v1`) | Lean declaration (`Papers.arxiv_2202_02831.*`) |
+| Paper item (`arXiv:2202.02831v3`) | Lean declaration (`Papers.arxiv_2202_02831.*`) |
 | --- | --- |
 | Lag-1 anticorrelation identity (`paper.tex:259-260`) | `anticorrelated_increment_cov` |
 | Change of variables $z_n = w_n - \xi_n$ (Eq. (3)) | `antiPgdIterates_sub_eq_antiPgdZIterates` |

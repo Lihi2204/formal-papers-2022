@@ -1,5 +1,7 @@
 # Formalization of arXiv:2207.12277v1 — *Asymptotic regimes of an integro-difference equation with discontinuous kernel*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Omar Abdul Halim and Mohammad El Smaily, *Asymptotic regimes of an integro-difference equation with discontinuous kernel* ([arXiv:2207.12277v1](https://arxiv.org/abs/2207.12277); published in *Journal of Dynamics and Differential Equations*, DOI `10.1007/s10884-023-10251-9`)
 - **Source**: `paper-Final.tex`
 - **Root module**: `Papers/arxiv_2207_12277.lean` (`namespace Papers.arxiv_2207_12277`)

@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v1),
-https://arxiv.org/abs/2205.00595v1. Original paper copyright (c) 2022 the author(s), licensed
+Richard Evan Schwartz, "Trisecting the 9-vertex complex projective plane", arXiv:2205.00595 (v4),
+https://arxiv.org/abs/2205.00595v4. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author
@@ -15,7 +15,7 @@ public import Papers.arxiv_2205_00595.ExplicitDisks
 
 Formalization of Section 6 (part 2) and Section 7 (part 1, `CP2paper.tex` lines 639–659 and
 723–754) of Richard Evan Schwartz, *Trisecting the 9-vertex complex projective plane*
-(`arXiv:2205.00595v1`): the upper half solid torus $\Upsilon_{14}$, the polygonal bigon foliation
+(`arXiv:2205.00595v4`): the upper half solid torus $\Upsilon_{14}$, the polygonal bigon foliation
 and core of $Y_{14}$, the transferred disk foliation $[0, 1] \times D^2 \simeq_t \Upsilon_{14}$,
 and the polar foliation map $[0, 1] \times D^2 \to Y_{14} \subseteq B_{14}$.
 -/

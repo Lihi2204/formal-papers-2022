@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nathan Fox, "Connecting Slow Solutions to
-Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v1),
+Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v2),
 https://arxiv.org/abs/2203.09340. Original paper copyright (c) 2022 Nathan Fox, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ Lean 4 formalization of Section 1 / Subsection 1.1 (slow sequences, frequency se
 generalized Conolly sequences) and Subsection 2.1 (admissible linear recurrence specifications,
 auxiliary index maps, the nested argument operator `R`, and nested recurrence solutions `C_a`) of
 Nathan Fox, *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent Sequences*
-(`arXiv:2203.09340v1`).
+(`arXiv:2203.09340v2`).
 
 ## Main declarations
 

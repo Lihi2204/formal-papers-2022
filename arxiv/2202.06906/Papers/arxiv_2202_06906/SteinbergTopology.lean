@@ -22,7 +22,7 @@ public import Mathlib.Topology.Separation.Hausdorff
 # Section 5 (Part 1b): Bisection Products and Ample Hausdorff Topology on $\mathcal{G}_{G, \Lambda}$
 
 This module continues the formalization of Section 5 (`main.tex:433, 469-473, 498-506`) of
-Hossein Larki, *Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+Hossein Larki, *Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * Setwise bisection multiplication $BC$, the minimal-common-extension expansion of
   $Z(\mu, g, \nu) Z(\alpha, h, \beta)$, the generator factorization (`main.tex:503`), and the

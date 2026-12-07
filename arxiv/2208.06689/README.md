@@ -1,5 +1,7 @@
 # Computable vs Descriptive Combinatorics of Local Problems on Trees
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Felix Weilacher, *Computable vs Descriptive Combinatorics of Local Problems on Trees* (`arXiv:2208.06689`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Felix Weilacher, *Computable vs Descriptive Combinatoric
 - **Title**: *Computable vs Descriptive Combinatorics of Local Problems on Trees*
 - **Author(s)**: Felix Weilacher
 - **Copyright**: Copyright © 2022 Felix Weilacher (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06689 (`arXiv:2208.06689`); DOI: https://doi.org/10.1017/jsl.2023.47; J. symb. log. 89 (2024) 1835-1849
+- **Source**: https://arxiv.org/abs/2208.06689 (`arXiv:2208.06689v1`); DOI: https://doi.org/10.1017/jsl.2023.47; J. symb. log. 89 (2024) 1835-1849
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

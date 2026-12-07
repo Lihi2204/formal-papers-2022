@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Itay Evron, Edward Moroshko, Rachel Ward,
    Nati Srebro, Daniel Soudry, "How catastrophic can catastrophic forgetting be in linear
-   regression?", arXiv:2205.09588 (v1), https://arxiv.org/abs/2205.09588. Original paper
+   regression?", arXiv:2205.09588 (v2), https://arxiv.org/abs/2205.09588. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Dimension-Independent, Spectral, and Rank-Dependent Cyclic Upper Bounds
 
-This module formalizes Appendix C.2.1 (`93a_general_UB.tex`) of `arXiv:2205.09588v1`, together
+This module formalizes Appendix C.2.1 (`93a_general_UB.tex`) of `arXiv:2205.09588v2`, together
 with the explicit counterexample and repaired spectral bounds for Source Erratum 2.
 
 ## Main declarations

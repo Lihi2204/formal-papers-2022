@@ -48,10 +48,10 @@ In `template.tex`:
 
 - Section 2 (lines 180–203): `isBigO_cqContour_bdf2_sub_operationalConv`,
   `isBigO_cqContour_trapezoidal_sub_operationalConv`
-- Section 3 (, , , lines 221–239):
+- Section 3 (Eqs. (3.1)–(3.2), lines 221–239):
   `norm_cexp_mul_oneSidedLaplace_le`, `norm_cexp_mul_oneSidedLaplace_le_of_poly_bound`,
   `bromwichHalfPlane_eq_zero_of_exp_mul_rpow_le`, `operationalConv_eq_zero_of_exp_mul_rpow_le`
-- Section 3 (, , lines 240–258): `modCQGenFun`,
+- Section 3 (Eqs. (3.3)–(3.4), lines 240–258): `modCQGenFun`,
   `modCQGenFun_eq_tm`, `modCQWeight`, `modCQWeight_eq_zero_of_lt`, `modCQDiscrete`,
   `modCQDiscrete_eq_zero_of_lt`, `modCQContourRepaired`, `modCQContourRepaired_eq_modCQDiscrete`
 
@@ -61,14 +61,14 @@ In Section 3 (`template.tex`, lines 241–246, `arXiv:2203.00996v1`),
 the piecewise Bromwich contour definition of $K(\partial_t^{\Delta t}; t_m) g(t)$ prints the
 second exponential factor as $e^{s^{\Delta t} t}$ rather than $e^{s^{\Delta t} t_m}$. With
 $e^{s^{\Delta t} t_m}$ (`modCQContourRepaired`), evaluating at $t_n = n \Delta t$ matches the
-discrete convolution `\eqref{eq:mod_cq}` (`modCQDiscrete`) with generating function
-`\eqref{eq:mod_cq_weights}` (`modCQContourRepaired_eq_modCQDiscrete`). With the literal printed
+discrete convolution Eq. (3.3) (`modCQDiscrete`) with generating function
+Eq. (3.4) (`modCQContourRepaired_eq_modCQDiscrete`). With the literal printed
 factor $e^{s^{\Delta t} t}$ (`modCQContourLiteral`), equality fails on smooth causal data, as
 witnessed in `modCQContourLiteral_ne_modCQDiscrete_const_one` and
 `modCQContourLiteral_ne_modCQDiscrete_inv`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -655,7 +655,7 @@ private lemma integrable_Ioi_cexp_shift_of_vanish {u : ℝ → ℂ} {r σ : ℝ}
       · rw [indicator_of_notMem ht0]
   exact ⟨hf_int, hg_int⟩
 
-/-- **Finite propagation speed in the Laplace domain** (`\eqref{eq:fp_2freq}`): if $u$ vanishes on
+/-- **Finite propagation speed in the Laplace domain** (Eq. (3.1)): if $u$ vanishes on
 $(-\infty, r)$ for $r \ge 0$, $t \mapsto u(t + r)$ is measurable on $(0, \infty)$, and
 $t \mapsto e^{-\sigma t} u(t + r)$ is integrable on $(0, \infty)$, then for every $s \in \mathbb{C}$
 with $\mathrm{Re}(s) \ge \sigma$,
@@ -733,7 +733,7 @@ private lemma integrableOn_exp_neg_mul_pow_Ioi {σ : ℝ} (hσ : 0 < σ) (N : �
   field_simp [hσ.ne']
 
 /-- **Finite propagation speed in the Laplace domain for polynomially bounded locally integrable
-functions** (`\eqref{eq:fp_2freq}`): if $u \in L^1_{\mathrm{loc}}(\mathbb{R})$ satisfies
+functions** (Eq. (3.1)): if $u \in L^1_{\mathrm{loc}}(\mathbb{R})$ satisfies
 $\|u(t)\| \le C (1 + t)^N$ for $t \ge r \ge 0$ and $u(t) = 0$ for $t < r$, then for every
 $\sigma > 0$ and $\mathrm{Re}(s) \ge \sigma$,
 $$\left|e^{s r} \mathscr{L}\{u\}(s)\right| \le \int_0^\infty e^{-\sigma t} |u(t + r)|\,dt.$$ -/
@@ -790,7 +790,7 @@ theorem norm_cexp_mul_oneSidedLaplace_le_of_poly_bound {u : ℝ → ℂ} {r C σ
           rw [mul_pow]; ring
   exact norm_cexp_mul_oneSidedLaplace_le hr hu_meas hvanish hint_shift hs
 
-/-- **Finite propagation speed in the time domain** (`\eqref{eq:fp_2time}`): if $K$ is holomorphic
+/-- **Finite propagation speed in the time domain** (Eq. (3.2)): if $K$ is holomorphic
 on $\{s \in \mathbb{C} : \mathrm{Re}(s) > 0\}$ and obeys $|K(s) e^{s r}| \le C |s|^\mu$ with
 $\mu < -1$ ($r \in \mathbb{R}$), then for every $\sigma > 0$ and $t \le r$, the Bromwich integral
 $\mathcal{B}_\sigma(K)(t)$ vanishes identically. -/
@@ -893,10 +893,10 @@ theorem operationalConv_eq_zero_of_exp_mul_rpow_le {K : ℂ → ℂ} {tm σ C μ
 
 /-! ### Modified Convolution Quadrature (Section 3) -/
 
-/-- Modified CQ generating function (`\eqref{eq:mod_cq_weights}`):
+/-- Modified CQ generating function (Eq. (3.4)):
 $$\zeta^m e^{t_m \delta(\zeta) / \Delta t} K(\delta(\zeta) / \Delta t)
   = \zeta^m e^{m \delta(\zeta)} K(\delta(\zeta) / \Delta t).$$ -/
-def modCQGenFun (δ K : ℂ → ℂ) (dt : ℝ) (m : ℕ) (ζ : ℂ) : ℂ :=
+@[expose] def modCQGenFun (δ K : ℂ → ℂ) (dt : ℝ) (m : ℕ) (ζ : ℂ) : ℂ :=
   ζ ^ m * Complex.exp ((m : ℂ) * δ ζ) * K (δ ζ / dt)
 
 /-- Definitional unfolding of `modCQGenFun`. -/
@@ -915,7 +915,7 @@ theorem modCQGenFun_eq_tm (δ K : ℂ → ℂ) {dt : ℝ} (hdt : dt ≠ 0) (m : 
 
 /-- Modified convolution quadrature weights $\omega_{j; m}$: the $j$-th Taylor coefficient of
 `modCQGenFun δ K dt m` at $\zeta = 0$. -/
-def modCQWeight (δ K : ℂ → ℂ) (dt : ℝ) (m j : ℕ) : ℂ :=
+@[expose] def modCQWeight (δ K : ℂ → ℂ) (dt : ℝ) (m j : ℕ) : ℂ :=
   iteratedDeriv j (modCQGenFun δ K dt m) 0 / j.factorial
 
 /-- Definitional unfolding of `modCQWeight`. -/
@@ -991,7 +991,7 @@ theorem modCQWeight_eq_circleIntegral {δ K : ℂ → ℂ} {dt r : ℝ} (hdt : 0
   have hpi : (2 : ℂ) * Real.pi * Complex.I ≠ 0 := by simp [Real.pi_ne_zero, Complex.I_ne_zero]
   field_simp [hpi, Nat.factorial_ne_zero j]
 
-/-- **Generating power series expansion for `modCQWeight`** (`\eqref{eq:mod_cq_weights}`):
+/-- **Generating power series expansion for `modCQWeight`** (Eq. (3.4)):
 for every $\|\zeta\| < 1$,
 $$\sum_{j = 0}^\infty \omega_{j; m}\,\zeta^j =
   \zeta^m e^{m \delta(\zeta)} K(\delta(\zeta) / \Delta t).$$ -/
@@ -1005,9 +1005,9 @@ theorem hasSum_modCQWeight {δ K : ℂ → ℂ} {dt : ℝ} (hdt : 0 < dt) (m : �
     (by simpa [Metric.mem_ball] using hζ)).congr_fun fun j ↦ ?_
   simp only [modCQWeight_def, sub_zero, smul_eq_mul, div_eq_mul_inv]; ring
 
-/-- Discrete modified convolution quadrature operator (`\eqref{eq:mod_cq}`):
+/-- Discrete modified convolution quadrature operator (Eq. (3.3)):
 $$K(\partial_t^{\Delta t}; t_m) g(t_n) = \sum_{j = 0}^n \omega_{n - j; m}\, g(t_j).$$ -/
-def modCQDiscrete (δ K : ℂ → ℂ) (dt : ℝ) (m : ℕ) (g : ℝ → ℂ) (n : ℕ) : ℂ :=
+@[expose] def modCQDiscrete (δ K : ℂ → ℂ) (dt : ℝ) (m : ℕ) (g : ℝ → ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ Finset.range (n + 1), modCQWeight δ K dt m (n - j) * g (j * dt)
 
 /-- Definitional unfolding of `modCQDiscrete`. -/
@@ -1036,7 +1036,7 @@ $$K(\partial_t^{\Delta t}; t_m) g(t) =
       e^{s(t - t_m)} e^{s^{\Delta t} t_m} K(s^{\Delta t}) G(s)\,ds, & t > t_m, \\
     0, & t \le t_m.
   \end{cases}$$ -/
-def modCQContourRepaired (δ : ℂ → ℂ) (dt σ : ℝ) (m : ℕ) (K G : ℂ → ℂ) (t : ℝ) : ℂ :=
+@[expose] def modCQContourRepaired (δ : ℂ → ℂ) (dt σ : ℝ) (m : ℕ) (K G : ℂ → ℂ) (t : ℝ) : ℂ :=
   if (m : ℝ) * dt < t then
     verticalLineIntegral σ (fun s ↦
       Complex.exp (s * ((t - (m : ℝ) * dt : ℝ) : ℂ)) *
@@ -1054,7 +1054,7 @@ theorem modCQContourRepaired_def (δ : ℂ → ℂ) (dt σ : ℝ) (m : ℕ) (K G
               K (cqDiscreteSymbol δ dt s) * G s))
       else 0 := rfl
 
-/-- **Repaired contour-to-discrete identity for modified CQ** (`\eqref{eq:mod_cq}`): for smooth
+/-- **Repaired contour-to-discrete identity for modified CQ** (Eq. (3.3)): for smooth
 causal $g \in C^2(\mathbb{R})$ ($g(t) = 0$ for $t \le 0$), `modCQContourRepaired` at
 $t_n = n \Delta t$ equals `modCQDiscrete` for every $n \in \mathbb{N}$. -/
 theorem modCQContourRepaired_eq_modCQDiscrete {δ K : ℂ → ℂ} {dt σ : ℝ} {g : ℝ → ℂ}
@@ -1247,7 +1247,7 @@ theorem modCQContourRepaired_eq_modCQDiscrete {δ K : ℂ → ℂ} {dt σ : ℝ}
 
 /-- **Literal printed Bromwich contour formula** from lines 241–246 of `arXiv:2203.00996v1` with
 the factor $e^{s^{\Delta t} t}$ in place of $e^{s^{\Delta t} t_m}$. -/
-def modCQContourLiteral (δ : ℂ → ℂ) (dt σ : ℝ) (m : ℕ) (K G : ℂ → ℂ) (t : ℝ) : ℂ :=
+@[expose] def modCQContourLiteral (δ : ℂ → ℂ) (dt σ : ℝ) (m : ℕ) (K G : ℂ → ℂ) (t : ℝ) : ℂ :=
   if (m : ℝ) * dt < t then
     verticalLineIntegral σ (fun s ↦
       Complex.exp (s * ((t - (m : ℝ) * dt : ℝ) : ℂ)) *

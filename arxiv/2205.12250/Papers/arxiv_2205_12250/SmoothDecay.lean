@@ -35,7 +35,7 @@ single-neuron decay bound (`lem:lpbound`) in Lean with standard axioms.
 ## Source correspondence
 
 Sections 6.2 (`lem:lpbound`), 7 (`\eqref{D_e_det}`), and Appendix B (`\eqref{Dttlowbound}`) of
-`arXiv:2205.12250v1`.
+`arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

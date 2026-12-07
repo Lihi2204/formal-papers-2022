@@ -21,7 +21,7 @@ all six orthogonal projections $(F_4, A_1)_1$, $(F_4, A_1)_2$ in $\mathbb{C}^3$ 
 $(F_4, A_1^2)$, $(F_4, A_2)_2$, $(F_4, B_2)$ in $\mathbb{C}^2$, **Theorem 5.4**
 (`\label{commutativity for rest.of F4}`, `main.tex:1292-1400`), and the explicit multiplicity
 tables (`main.tex:1315-1382`) of Maali Alkadhem and Misha Feigin, *Commutativity equations and
-their trigonometric solutions* (`arXiv:2210.03111v2`), under standard Lean axioms.
+their trigonometric solutions* (`arXiv:2210.03111v1`), under standard Lean axioms.
 
 ## Main declarations
 

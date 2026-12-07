@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Regularized Logistic Regression Application, Exact Convergence, and Source Discrepancies
 
 This module formalizes the `\ell_2`-regularized binary logistic regression objective from Section 6
-of `arXiv:2205.04583v1`, proves its nonnegativity, `L_i`-smoothness (`L_i = ‖a_i‖^2 / 4 + λ`),
+of `arXiv:2205.04583v5`, proves its nonnegativity, `L_i`-smoothness (`L_i = ‖a_i‖^2 / 4 + λ`),
 `λ`-strong convexity, unique global minimizer, exact asymptotic `DecSPS` convergence to `f(x^*)`,
 and a concrete non-interpolated 2D logistic regression witness instantiating both `SPS_max^l` and
 `DecSPS`. It also formalizes the sharp bias separation equivalence and counterexample for the
@@ -59,12 +59,12 @@ unconditional `\tilde x ≠ x^*` claim in Appendix C.1, under standard Lean axio
 ## Source correspondence
 
 * Section 6 (, `\ell_2`-regularized logistic loss), Section 5.2, and Appendix C.1 in
-  `neurips_2022.tex` (`arXiv:2205.04583v1`).
+  `neurips_2022.tex` (`arXiv:2205.04583v5`).
 
 ## Formalization Notes
 
 * In Appendix C.1 (, `neurips_2022.tex`, line
-  1020, `arXiv:2205.04583v1`), `\tilde x = n⁻¹ ∑_{i=1}^n x_i^* ≠ (∑_{i=1}^n a_i x_i^*) /
+  1020, `arXiv:2205.04583v5`), `\tilde x = n⁻¹ ∑_{i=1}^n x_i^* ≠ (∑_{i=1}^n a_i x_i^*) /
   (∑_{i=1}^n a_i) = x^*` is stated unconditionally for `f_i(x) = (a_i / 2)(x - x_i^*)^2`. When
   all curvatures `a_i` are equal (even if `x_i^*` are distinct, so interpolation fails) or more
   generally when `∑_{i,j} (a_i - a_j)(x_i^* - x_j^*) = 0`, one has `\tilde x = x^*`.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Moshaiov, "An elementary proof of the
-   rationality of $\zeta(2n)/\pi^{2n}$", arXiv:2203.13930 (v1),
-   https://arxiv.org/abs/2203.13930v1. Original paper copyright (c) 2022 the author(s), licensed
+   rationality of $\zeta(2n)/\pi^{2n}$", arXiv:2203.13930 (v2),
+   https://arxiv.org/abs/2203.13930v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.RingTheory.Polynomial.Vieta
 # Symmetric Polynomial Identities for Power Sums and Shifted Variables
 
 This module establishes the algebraic symmetric-polynomial identities used in Tom Moshaiov's
-elementary proof of Euler's formula for $\zeta(2k)$ (`arXiv:2203.13930v1`):
+elementary proof of Euler's formula for $\zeta(2k)$ (`arXiv:2203.13930v2`):
 
 * Vieta's coefficient extraction for the $r$-th elementary symmetric polynomial
   $e_r(t_1, \dots, t_n)$ from the univariate product $\prod_{i=1}^n (X + t_i)$;

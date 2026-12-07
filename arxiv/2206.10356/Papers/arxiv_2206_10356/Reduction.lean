@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elchin Hasanalizade, "Sums of Fibonacci
-   numbers close to a power of 2", arXiv:2206.10356, https://arxiv.org/abs/2206.10356. Original
+   numbers close to a power of 2", arXiv:2206.10356v1, https://arxiv.org/abs/2206.10356v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 /-!
 # Baker–Davenport and Legendre Reduction for `n > 250`
 
-This module formalizes Section 3.2 of Hasanalizade (`arXiv:2206.10356`), reducing the large
+This module formalizes Section 3.2 of Hasanalizade (`arXiv:2206.10356v1`), reducing the large
 Matveev upper bounds `a < 4.5e28` and `n < 6.6e28` to eliminate all candidate solutions with
 `n > 250`. In particular:
 
@@ -47,8 +47,8 @@ Matveev upper bounds `a < 4.5e28` and `n < 6.6e28` to eliminate all candidate so
 
 ## Source correspondence
 
-Formalizes Section 3.2 (`\eqref{Eq15}`–`\eqref{Eq17}`) of Elchin Hasanalizade, *Sums of Fibonacci
-numbers close to a power of 2*, `arXiv:2206.10356`.
+Formalizes Section 3.2 ((3.11)–(3.13)) of Elchin Hasanalizade, *Sums of Fibonacci
+numbers close to a power of 2*, `arXiv:2206.10356v1`.
 
 ## Formalization Notes
 

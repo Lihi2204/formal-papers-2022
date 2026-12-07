@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Albright, Kimberly P. Hadaway, Ari
    Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix, "On the Edge Derivative
-   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v1,
+   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v2,
    https://arxiv.org/abs/2211.01495. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Papers.arxiv_2211_01495.TraceSumsAndBounds
 Formalization of the four-vertex path examples, complete `4`-vertex connected-graph
 classification, unconditional `n = 4` Kemeny edge-derivative extrema (`-32 / 9` and `4 / 9`), and
 refutation of `L_{3, n - 3}` maximality at `n = 4` from *On the Edge Derivative of the Normalized
-Laplacian with Applications to Kemeny's Constant* (`arXiv:2211.01495v1`), under standard Lean
+Laplacian with Applications to Kemeny's Constant* (`arXiv:2211.01495v2`), under standard Lean
 axioms: `PathGraphFour` (`pathGraph 4` / `L_{2, 2}`), `FinFourClassification` (`6` connected
 `Fin 4` prototypes, integer-core derivatives, `maxKemenyEdgeDeriv 4`, `minKemenyEdgeDeriv 4`),
 and `LollipopThreeOneRefutation` (`L_{3, 1}` at `5 / 32 < 4 / 9`).

@@ -29,8 +29,9 @@ Integral (PI) unknown-input observer frameworks, together with compiling counter
   Proportional-Integral augmented NDAE witness (`n_d = Fin 1`, `n_a = Fin 1`, `n_u = Fin 1`,
   `B_u ≠ 0`, `F ≠ 0`, `B_w ≠ 0`, `D_w ≠ 0`) instantiating `theorem_pi_observer_isHInftyStable`
   and `theorem_pi_observer_zero_disturbance_exp_decay`.
-- `singularP_counterexample_theorem1`, `def_HInf_zero_disturbance_strict_lt_false`: compiling
-  counterexamples documented in `Papers/arxiv-2206.07623/README.md` (`## Formalization Notes`).
+- `singularP_counterexample_theorem1`, `singularP_no_gain_recovery`,
+  `singularP_theorem1_not_isHInftyStable`, `def_HInf_zero_disturbance_strict_lt_false`: compiling
+  counterexamples documented in `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -593,7 +594,75 @@ theorem samplePI_exp_decay :
 
 end SamplePIObserverWitness
 
-section ErrataCounterexamples
+section Counterexamples
+
+private lemma singularP_lmi_negDef (a22 : ℝ) :
+    let A : Matrix SampleStateIdx SampleStateIdx ℝ :=
+      fromBlocks (-2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 (a22 • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+    (-(observerLMI A sampleF (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
+      sampleBw (fromRows sampleDw 0) sampleG sampleGamma
+      sampleDesc.Z ((2 : ℝ) • (1 : Matrix SampleStateIdx SampleStateIdx ℝ)) 1 6)).PosDef := by
+  intro A
+  have hsymm := observerLMI_isSymm A sampleF (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
+    sampleBw (fromRows sampleDw 0) sampleG sampleGamma
+    sampleDesc.Z ((2 : ℝ) • (1 : Matrix SampleStateIdx SampleStateIdx ℝ)) 1 6
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos hsymm.neg ?_
+  intro z hz
+  simp only [star_trivial]
+  rw [Matrix.neg_mulVec, dotProduct_neg, neg_pos]
+  let v : SampleStateIdx → ℝ := fun idx ↦ z (Sum.inl (Sum.inl idx))
+  let f : Fin 1 → ℝ := fun idx ↦ z (Sum.inl (Sum.inr idx))
+  let w : Fin 1 → ℝ := fun idx ↦ z (Sum.inr idx)
+  have hz_elim : z = Sum.elim (Sum.elim v f) w := by ext ((a | a) | a) <;> rfl
+  have hquad_eval :
+      (Sum.elim (Sum.elim v f) w) ⬝ᵥ
+        observerLMI A sampleF (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
+          sampleBw (fromRows sampleDw 0) sampleG sampleGamma
+          sampleDesc.Z ((2 : ℝ) • (1 : Matrix SampleStateIdx SampleStateIdx ℝ)) 1 6 *ᵥ
+        (Sum.elim (Sum.elim v f) w) =
+      -((v (Sum.inl 0) - (1 / 2) * f 0) ^ 2 +
+        (v (Sum.inl 0) + w 0) ^ 2 +
+        4 * v (Sum.inl 0) ^ 2 + 4 * v (Sum.inr 0) ^ 2 +
+        (3 / 4) * f 0 ^ 2 + 5 * w 0 ^ 2) := by
+    rw [observerLMI_quadratic_eval, sampleDesc, canonicalDescriptorDecomposition_Z]
+    simp [dotProduct, Fintype.sum_sum_type, Matrix.mulVec, A,
+      sampleF, sampleBw, sampleDw, sampleG, sampleGamma,
+      fromBlocks, fromCols, Matrix.fromRows_apply_inl, Matrix.fromRows_apply_inr,
+      Matrix.ofNat_apply]
+    ring
+  rw [hz_elim, hquad_eval]
+  have hv_ne : v (Sum.inl 0) ≠ 0 ∨ v (Sum.inr 0) ≠ 0 ∨ f 0 ≠ 0 ∨ w 0 ≠ 0 := by
+    by_contra h
+    push Not at h
+    apply hz
+    ext ((a | a) | a) <;> fin_cases a <;> simp [v, f, w, h.1, h.2.1, h.2.2.1, h.2.2.2]
+  have hs1 : 0 ≤ (v (Sum.inl 0) - (1 / 2) * f 0) ^ 2 := sq_nonneg _
+  have hs2 : 0 ≤ (v (Sum.inl 0) + w 0) ^ 2 := sq_nonneg _
+  have hs3 : 0 ≤ v (Sum.inl 0) ^ 2 := sq_nonneg _
+  have hs4 : 0 ≤ v (Sum.inr 0) ^ 2 := sq_nonneg _
+  have hs5 : 0 ≤ f 0 ^ 2 := sq_nonneg _
+  have hs6 : 0 ≤ w 0 ^ 2 := sq_nonneg _
+  rcases hv_ne with h0 | h1 | hf | hw
+  · have : 0 < v (Sum.inl 0) ^ 2 := sq_pos_of_ne_zero h0
+    linarith
+  · have : 0 < v (Sum.inr 0) ^ 2 := sq_pos_of_ne_zero h1
+    linarith
+  · have : 0 < f 0 ^ 2 := sq_pos_of_ne_zero hf
+    linarith
+  · have : 0 < w 0 ^ 2 := sq_pos_of_ne_zero hw
+    linarith
+
+private lemma singularP_not_isUnit :
+    ¬ IsUnit (sampleX * sampleDesc.Z +
+      sampleDesc.perpT * (0 : Matrix (Fin 1) SampleStateIdx ℝ)) := by
+  have hP0 : sampleX * sampleDesc.Z +
+      sampleDesc.perpT * (0 : Matrix (Fin 1) SampleStateIdx ℝ) = sampleDesc.Z := by
+    rw [Matrix.mul_zero, add_zero, sampleX, Matrix.one_mul]
+  rw [hP0, sampleDesc, canonicalDescriptorDecomposition_Z]
+  intro hunit
+  rcases hunit.exists_right_inv with ⟨Q, hQ⟩
+  have hrow := congrFun (congrFun hQ i1) i1
+  simp [fromBlocks, i1, Matrix.mul_apply, Fintype.sum_sum_type] at hrow
 
 /-- Counterexample for `Theorem 1` without `IsUnit P`: with full-rank observable `C = I₂`,
 `X = I₂ ≻ 0`, `Y = 0`, `R = 2 • I₂`, and nonzero `sampleF`, `sampleBw`, `sampleDw`, `sampleG`,
@@ -610,61 +679,93 @@ theorem singularP_counterexample_theorem1 :
   have hP0 : sampleX * sampleDesc.Z +
       sampleDesc.perpT * (0 : Matrix (Fin 1) SampleStateIdx ℝ) = sampleDesc.Z := by
     rw [Matrix.mul_zero, add_zero, sampleX, Matrix.one_mul]
-  refine ⟨sampleX_posDef, ?_, ?_⟩
-  · rw [hP0]
-    have hsymm := observerLMI_isSymm sampleA sampleF (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
-      sampleBw (fromRows sampleDw 0) sampleG sampleGamma
-      sampleDesc.Z ((2 : ℝ) • (1 : Matrix SampleStateIdx SampleStateIdx ℝ)) 1 6
-    refine Matrix.PosDef.of_dotProduct_mulVec_pos hsymm.neg ?_
-    intro z hz
-    simp only [star_trivial]
-    rw [Matrix.neg_mulVec, dotProduct_neg, neg_pos]
-    let v : SampleStateIdx → ℝ := fun idx ↦ z (Sum.inl (Sum.inl idx))
-    let f : Fin 1 → ℝ := fun idx ↦ z (Sum.inl (Sum.inr idx))
-    let w : Fin 1 → ℝ := fun idx ↦ z (Sum.inr idx)
-    have hz_elim : z = Sum.elim (Sum.elim v f) w := by ext ((a | a) | a) <;> rfl
-    have hquad_eval :
-        (Sum.elim (Sum.elim v f) w) ⬝ᵥ
-          observerLMI sampleA sampleF (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
-            sampleBw (fromRows sampleDw 0) sampleG sampleGamma
-            sampleDesc.Z ((2 : ℝ) • (1 : Matrix SampleStateIdx SampleStateIdx ℝ)) 1 6 *ᵥ
-          (Sum.elim (Sum.elim v f) w) =
-        -((v (Sum.inl 0) - (1 / 2) * f 0) ^ 2 +
-          (v (Sum.inl 0) + w 0) ^ 2 +
-          4 * v (Sum.inl 0) ^ 2 + 4 * v (Sum.inr 0) ^ 2 +
-          (3 / 4) * f 0 ^ 2 + 5 * w 0 ^ 2) := by
-      rw [observerLMI_quadratic_eval, sampleDesc, canonicalDescriptorDecomposition_Z]
-      simp [dotProduct, Fintype.sum_sum_type, Matrix.mulVec,
-        sampleA, sampleF, sampleBw, sampleDw, sampleG, sampleGamma,
-        fromBlocks, fromCols, Matrix.fromRows_apply_inl, Matrix.fromRows_apply_inr,
-        Matrix.ofNat_apply]
-      ring
-    rw [hz_elim, hquad_eval]
-    have hv_ne : v (Sum.inl 0) ≠ 0 ∨ v (Sum.inr 0) ≠ 0 ∨ f 0 ≠ 0 ∨ w 0 ≠ 0 := by
-      by_contra h
-      push Not at h
-      apply hz
-      ext ((a | a) | a) <;> fin_cases a <;> simp [v, f, w, h.1, h.2.1, h.2.2.1, h.2.2.2]
-    have hs1 : 0 ≤ (v (Sum.inl 0) - (1 / 2) * f 0) ^ 2 := sq_nonneg _
-    have hs2 : 0 ≤ (v (Sum.inl 0) + w 0) ^ 2 := sq_nonneg _
-    have hs3 : 0 ≤ v (Sum.inl 0) ^ 2 := sq_nonneg _
-    have hs4 : 0 ≤ v (Sum.inr 0) ^ 2 := sq_nonneg _
-    have hs5 : 0 ≤ f 0 ^ 2 := sq_nonneg _
-    have hs6 : 0 ≤ w 0 ^ 2 := sq_nonneg _
-    rcases hv_ne with h0 | h1 | hf | hw
-    · have : 0 < v (Sum.inl 0) ^ 2 := sq_pos_of_ne_zero h0
-      linarith
-    · have : 0 < v (Sum.inr 0) ^ 2 := sq_pos_of_ne_zero h1
-      linarith
-    · have : 0 < f 0 ^ 2 := sq_pos_of_ne_zero hf
-      linarith
-    · have : 0 < w 0 ^ 2 := sq_pos_of_ne_zero hw
-      linarith
-  · rw [hP0, sampleDesc, canonicalDescriptorDecomposition_Z]
-    intro hunit
-    rcases hunit.exists_right_inv with ⟨Q, hQ⟩
-    have hrow := congrFun (congrFun hQ i1) i1
-    simp [fromBlocks, i1, Matrix.mul_apply, Fintype.sum_sum_type] at hrow
+  refine ⟨sampleX_posDef, ?_, singularP_not_isUnit⟩
+  rw [hP0]
+  have hA : sampleA = fromBlocks (-2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0
+      ((-2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
+    ext (a | a) (b | b) <;> fin_cases a <;> fin_cases b <;>
+      simp [sampleA, fromBlocks, Matrix.ofNat_apply]
+  rw [hA]
+  exact singularP_lmi_negDef (-2)
+
+/-- Even without invoking the matrix-inverse totalization `(Pᵀ)⁻¹`, no gain matrix `L` solves the
+congruence equation `Lᵀ * P = R` at the singular `P` of `singularP_counterexample_theorem1`. -/
+theorem singularP_no_gain_recovery :
+    let P := sampleX * sampleDesc.Z + sampleDesc.perpT * (0 : Matrix (Fin 1) SampleStateIdx ℝ)
+    let R := (2 : ℝ) • (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
+    ∀ L : Matrix SampleStateIdx SampleStateIdx ℝ, Lᵀ * P ≠ R := by
+  intro P R L hL
+  have hP0 : P = sampleDesc.Z := by simp [P, sampleX]
+  have h22 : (Lᵀ * P) i1 i1 = R i1 i1 := congrFun (congrFun hL i1) i1
+  have hLHS : (Lᵀ * P) i1 i1 = 0 := by
+    rw [hP0]
+    simp [sampleDesc, canonicalDescriptorDecomposition_Z, i1, Matrix.mul_apply,
+      Fintype.sum_sum_type]
+  have hRHS : R i1 i1 = 2 := by simp [R, i1]
+  linarith
+
+/-- Without `IsUnit P`, the literal stability conclusion of `Theorem 1` with `L = (Pᵀ)⁻¹ * Rᵀ`
+fails even when `X ≻ 0` and `observerLMI ≺ 0`: taking `A = diag(-2, 0)`, `C = I₂`, `X = I₂`,
+`Y = 0`, and `R = 2 • I₂`, the LMI is strictly negative definite while `P = diag(1, 0)` gives
+`(Pᵀ)⁻¹ = 0`, `L = 0`, and a constant nonzero error trajectory `e(t) = (0, 1)` at `w = 0`. -/
+theorem singularP_theorem1_not_isHInftyStable :
+    let A : Matrix SampleStateIdx SampleStateIdx ℝ :=
+      fromBlocks (-2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 (0 : Matrix (Fin 1) (Fin 1) ℝ)
+    let P := sampleX * sampleDesc.Z + sampleDesc.perpT * (0 : Matrix (Fin 1) SampleStateIdx ℝ)
+    let R := (2 : ℝ) • (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
+    sampleX.PosDef ∧
+    (-(observerLMI A sampleF (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
+      sampleBw (fromRows sampleDw 0) sampleG sampleGamma P R 1 6)).PosDef ∧
+    ¬ IsUnit P ∧
+    ¬ IsHInftyStable sampleDesc.Z A sampleF (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
+      sampleBw (fromRows sampleDw 0) sampleG sampleGamma ((Pᵀ)⁻¹ * Rᵀ) 6 := by
+  intro A P R
+  have hP0 : P = sampleDesc.Z := by
+    simp [P, sampleX]
+  have hLMI : (-(observerLMI A sampleF (1 : Matrix SampleStateIdx SampleStateIdx ℝ)
+      sampleBw (fromRows sampleDw 0) sampleG sampleGamma P R 1 6)).PosDef := by
+    rw [hP0]
+    have hA : A = fromBlocks (-2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0
+        ((0 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
+      simp [A]
+    rw [hA]
+    exact singularP_lmi_negDef 0
+  refine ⟨sampleX_posDef, hLMI, singularP_not_isUnit, ?_⟩
+  have hdet : Pᵀ.det = 0 := by
+    apply Matrix.det_eq_zero_of_row_eq_zero i1
+    intro j
+    rcases j with j | j <;> simp [hP0, sampleDesc, canonicalDescriptorDecomposition_Z, i1]
+  have hPinv : (Pᵀ)⁻¹ = 0 := by
+    rw [Matrix.inv_def, hdet, Ring.inverse_zero, zero_smul]
+  have hL0 : (Pᵀ)⁻¹ * Rᵀ = 0 := by rw [hPinv, Matrix.zero_mul]
+  rw [hL0]
+  intro hstab
+  rw [isHInftyStable_def] at hstab
+  let e : ℝ → SampleStateIdx → ℝ := fun _ ↦ Sum.elim 0 (fun _ ↦ 1)
+  have herr : IsNDAEErrorTrajectory sampleDesc.Z A sampleF
+      (1 : Matrix SampleStateIdx SampleStateIdx ℝ) sampleBw (fromRows sampleDw 0)
+      sampleG 0 e 0 0 := by
+    rw [isNDAEErrorTrajectory_def]
+    intro t _
+    refine ⟨?_, by simp [euclideanNorm_nonneg]⟩
+    have hZ : (fun s ↦ sampleDesc.Z *ᵥ e s) = 0 := by
+      ext s (a | a) <;>
+        simp [e, sampleDesc, canonicalDescriptorDecomposition_Z, fromBlocks,
+          Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
+    have hRHS : (A - (0 : Matrix SampleStateIdx SampleStateIdx ℝ) *
+          (1 : Matrix SampleStateIdx SampleStateIdx ℝ)) *ᵥ e t +
+        sampleF *ᵥ (0 : Fin 1 → ℝ) +
+        (sampleBw - (0 : Matrix SampleStateIdx SampleStateIdx ℝ) *
+          fromRows sampleDw 0) *ᵥ (0 : Fin 1 → ℝ) = 0 := by
+      ext (a | a) <;> simp [A, e, fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
+    simp only [Pi.zero_apply]
+    rw [hZ, hRHS]
+    exact hasDerivAt_const t (0 : SampleStateIdx → ℝ)
+  have htend := hstab.2.1 e 0 herr
+  have hzero : Sum.elim (0 : Fin 1 → ℝ) (fun _ : Fin 1 ↦ (1 : ℝ)) = 0 :=
+    tendsto_const_nhds_iff.mp htend
+  have h1 := congrFun hzero i1
+  simp [i1] at h1
 
 /-- Counterexample for strict `<` in `Definition 1(b)` at zero disturbance: the zero error
 trajectory `(e = 0, Δf = 0, w = 0)` satisfies `IsNDAEErrorTrajectory` with `e 0 = 0`, yet the
@@ -683,7 +784,6 @@ theorem def_HInf_zero_disturbance_strict_lt_false (γ : ℝ) :
   refine ⟨?_, by simp⟩
   simpa using (hasDerivAt_const t (0 : SampleStateIdx → ℝ))
 
-
-end ErrataCounterexamples
+end Counterexamples
 
 end Papers.arxiv_2206_07623

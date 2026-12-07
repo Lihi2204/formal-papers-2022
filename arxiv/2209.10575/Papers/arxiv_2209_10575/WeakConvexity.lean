@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Formalization under standard Lean axioms of the spectral weak-convexity threshol
 $\bar\eta = m \nu$, Hadamard Schur-product bounds, positive semidefiniteness of the shifted
 Hessian, lower semicontinuity, joint epigraph convexity, and $(\eta - \bar\eta)$-strong convexity
 of the relaxed inner objective $\mathcal{L}_{\eta,\mu}$ for diagonal-covariance linear
-mixed-effects (LME) models (Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v1`).
+mixed-effects (LME) models (Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v2`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ mixed-effects (LME) models (Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10
 
 ## Source correspondence
 
-Read against `FS-Theory.tex` (`arXiv:2209.10575v1`):
+Read against `FS-Theory.tex` (`arXiv:2209.10575v2`):
 
 - Section 3 (`\label{sec:relax}`, `\eqref{eq:LLlam}`): `relaxedInnerObj`.
 - Section 5.1 (`\label{lem:LL weak cvx}`, `\eqref{eq:psd for LL}`, `\eqref{eq:nu}`,

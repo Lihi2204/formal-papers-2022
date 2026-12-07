@@ -1,5 +1,7 @@
 # A New Statistic on Dyck Paths for Counting 3-Dimensional Catalan Words (`arXiv:2205.09686v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2205.09686v1` (published in *Discrete Mathematics*, 2023).
 
 ## Formalization Notes

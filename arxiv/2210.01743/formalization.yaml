@@ -48,14 +48,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Added explicit positive-definiteness hypotheses in Proposition 1 (hQpos : ∀ k, (weights.Q k).PosDef and hcovpos : ∀ t, (sol.cov t).PosDef in proposition1_lossless_sdp_relaxed) and in Stage-2 SDP feasibility ((dec.cov t).PosDef in IsStepTwoSDPFeasible for Proposition 2), matching the paper's proof requirements; replaced the rounded MOSEK printout in Example 1 with the exact unique rational solution (exampleLooseOptimalL0, exampleLooseOptimalM0) satisfying the same strict LMI slack."
+  divergences: "Added explicit positive-definiteness hypotheses in Proposition 1 (hQpos : ∀ k : Fin N, (weights.Q k).PosDef — shown necessary by proposition1_counterexample_without_hQpos — and hcovpos : ∀ k : Fin N, (sol.cov k.castSucc).PosDef in proposition1_lossless_sdp_relaxed) and in Stage-2 SDP feasibility (∀ k : Fin N, (dec.cov k.castSucc).PosDef in IsStepTwoSDPFeasible for Proposition 2), matching the paper's proof requirements without assuming positivity at k = N; formalized Example 1 with the exact unique rational solution (exampleLooseOptimalL0, exampleLooseOptimalM0, exampleLoose_stepTwo_optimal) and proved that the reported MOSEK values yield a 72534/25000000 residual in Sigma_1 - Sigma_d (exampleLoose_printed_values_infeasible); formalized Problems 1-2 over general FeedbackPolicy under StochasticNoiseModel (stochasticNoiseModel_nonvacuous) and derived Eqs. (6)-(9) unconditionally in Stochastic.lean."
 
 review:
   status: "agent-reviewed"

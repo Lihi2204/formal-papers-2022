@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jonas Berx, "Hierarchical deposition and scale-free networks: a visibility algorithm approach",
-arXiv:2202.05125 (v1), https://arxiv.org/abs/2202.05125, published in Phys. Rev. E 106, 064305
+arXiv:2202.05125 (v3), https://arxiv.org/abs/2202.05125, published in Phys. Rev. E 106, 064305
 (2022), https://doi.org/10.1103/PhysRevE.106.064305. Original paper copyright (c) 2022 Jonas Berx,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the general horizontal visibility graph (HVG) edge and mean-degree bounds
 and the periodic series formula  from Sections II.A and III.A of
 Jonas Berx, *"Hierarchical deposition and scale-free networks: a visibility algorithm approach"*
-(`arXiv:2202.05125v1`), proved under standard Lean axioms:
+(`arXiv:2202.05125v3`), proved under standard Lean axioms:
 
 1. **Finite HVG edge and mean-degree bounds (`main.tex:292`)**: for any linear-order series on
    $N \ge 2$ vertices, $|E| \le 2N - 3$, so for all $N \ge 1$, $|E| \le 2(N - 1)$ and the mean

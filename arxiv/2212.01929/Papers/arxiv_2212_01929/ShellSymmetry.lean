@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v1,
+Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v2,
 https://arxiv.org/abs/2212.01929. Original paper copyright (c) 2022 Paige Helms, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -12,11 +12,11 @@ public import Papers.arxiv_2212_01929.Defs
 
 /-!
 # Distance Shells and Four-Fold Rotational Symmetry Around the Deep Hole
-# (`arXiv:2212.01929v1`, Sections 1–2)
+# (`arXiv:2212.01929v2`, Sections 1–2)
 
 Formalization of distance shells $A_r(\Gamma, q)$ and $A_r$, perturbed shells $C_r(g)$, and
 the $\pi/2$-rotational symmetry around the deep hole $p = (1/2, 1/2)$ from Paige Helms,
-*An Extremal Property of the Square Lattice* (`arXiv:2212.01929v1`, Sections 1–2):
+*An Extremal Property of the Square Lattice* (`arXiv:2212.01929v2`, Sections 1–2):
 
 1. Identification of general lattice shells $A_r(\Gamma, q)$ and $A_r$, perturbed shells $C_r(g)$,
    and finiteness (`squareShell_eq_latticeShell`, `finite_latticeShell`), identification with

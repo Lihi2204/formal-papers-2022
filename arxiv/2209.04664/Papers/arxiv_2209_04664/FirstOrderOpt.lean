@@ -20,7 +20,7 @@ public import Papers.arxiv_2209_04664.MartingalePlan
 # Unconditional Weak Duality and First-Order Optimality (Section 2)
 
 This module formalizes Lemmas 1 and 3 of Section 2 (`\label{sec:3}`) of Kramkov and Sîrbu
-(`arXiv:2209.04664v1`):
+(`arXiv:2209.04664v3`):
 
 - **Unconditional weak duality (`primalValue_le_dualValue_of_isMaximalSMonotone`)**:
   Lemma 1 (`\label{lem:1}`) without a.e.-finiteness side conditions, since `dualValue S ν G = ⊤`
@@ -34,7 +34,7 @@ This module formalizes Lemmas 1 and 3 of Section 2 (`\label{sec:3}`) of Kramkov 
 
 ## Source correspondence
 
-Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v1`), Section 2
+Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v3`), Section 2
 (`\label{sec:3}`): Lemma 1 (`\label{lem:1}`, `\eqref{eq:10}`) and Lemma 3 (`\label{lem:3}`,
 `\eqref{eq:12}`, `\eqref{eq:13}`).
 

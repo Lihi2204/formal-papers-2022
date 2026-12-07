@@ -16,7 +16,7 @@ import PaperLib.Probability.TreeHeatKernel.SemiHomogeneousBoundary
 /-!
 # Isotropic Laplacian, Spherical Functions, and Bipartite Reduction on Semi-Homogeneous Trees
 Sections 2–3, 5.3, and Section 8 recurrences and bipartite block-swap reduction of Casadio
-Tarabusi and Picardello (`arXiv:2208.00910v1`) under standard Lean axioms:
+Tarabusi and Picardello (`arXiv:2208.00910v2`) under standard Lean axioms:
 - **Operators & recurrences**: `laplacianAvg`, `sphereAvg`, `degreeRatioBound`, `sphereAvgCLM`,
   `laplacianCLM`, `nonhomEigenvalueMap`, `laplacianAvg_laplacianAvg`, `laplacianAvg_sphereAvg`,
   `sphereAvg_laplacianAvg`, `sphereAvg_two_eq_laplacianAvg_sq`, `sphereAvg_two_sphereAvg_even`.
@@ -27,7 +27,7 @@ Tarabusi and Picardello (`arXiv:2208.00910v1`) under standard Lean axioms:
   `laplacianSqPlusCLM`, `laplacianSqMinusCLM`, `halvedLaplacianPlusCLM`,
   `halvedLaplacianMinusCLM`, `mem_spectrum_laplacianCLM_iff_sq`,
   `spectrum_nonzero_laplacianSqPlusCLM_eq_minus`.
-Source correspondence: `ArxiV-Semihomogeneous_spectra_2022-12-18.tex` (`arXiv:2208.00910v1`). -/
+Source correspondence: `ArxiV-Semihomogeneous_spectra_2022-12-18.tex` (`arXiv:2208.00910v2`). -/
 public section
 namespace Papers.arxiv_2208_00910
 open SimpleGraph

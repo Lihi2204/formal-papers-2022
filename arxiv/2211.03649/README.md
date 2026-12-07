@@ -1,14 +1,16 @@
 # Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information
 
-Lean 4 formalization of *Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information* (`arXiv:2211.03649v1`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external black-box axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information* (`arXiv:2211.03649v2`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external black-box axioms.
 
 ## Formalization Notes
 
-All notes below refer strictly to the compiled text of `main.tex` (`arXiv:2211.03649v1`, before `\end{document}` and excluding `\iffalse...\fi` blocks).
+All notes below refer strictly to the compiled text of `main.tex` (`arXiv:2211.03649v2`, before `\end{document}` and excluding `\iffalse...\fi` blocks).
 
 The main theorems of the paper—Theorem 3.4, Theorem 4.6, and Theorem 4.8—and the statement of Lemma 3 itself all hold as stated and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Only two intermediate finite-$n$ steps inside the Section 6 proof of Lemma 3 do not hold in general.
 
-### 1. Inequality (53) in the Proof of Lemma 3 (`arXiv:2211.03649v1`, Section 6, line 888)
+### 1. Inequality (53) in the Proof of Lemma 3 (`arXiv:2211.03649v2`, Section 6, line 888)
 
 #### Compiled Source Statement
 In Section 6 (Proof of Theorem 4.6, Proof of Lemma 3, Equation (53), line 888 of `main.tex`), the proof writes:
@@ -30,7 +32,7 @@ At blocklength $n = 2$ and balanced empirical type `errQ2` ($Q_2 = (1/2, 1/2)$, 
 - Theorem `eq_proofA38_counterexample` proves the strict reversal
   $$\sum_{z \in \mathrm{Bool}} Q_2(z) H_\chi\big((G^f_z)^{\vee 2}\big) < H_\chi\bigg(\bigvee_{z \in \mathrm{Bool}} (G^f_z)^{\vee 2 Q_2(z)}\bigg).$$
 
-### 2. Equality (54) in the Proof of Lemma 3 (`arXiv:2211.03649v1`, Section 6, lines 889–894)
+### 2. Equality (54) in the Proof of Lemma 3 (`arXiv:2211.03649v2`, Section 6, lines 889–894)
 
 #### Compiled Source Statement
 Line 889 of `main.tex` continues Inequality (53) with Equality (54):
@@ -60,7 +62,7 @@ Combining this uniform bound with the exact lower bound from `kornerEntropy_le_c
 - **Title**: *Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information*
 - **Author(s)**: Nicolas Charpenay, Maël le Treust, Aline Roumy
 - **Copyright**: Copyright © 2022 Nicolas Charpenay, Maël le Treust, Aline Roumy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.03649 (`arXiv:2211.03649v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2211.03649 (`arXiv:2211.03649v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,7 +71,7 @@ Combining this uniform bound with the exact lower bound from `kornerEntropy_le_c
 
 The preprint studies zero-error source coding for distributed function computation: an encoder observes i.i.d. source blocks $X^n$ together with deterministic side information $(g(Y_t))_{t \le n}$ and sends a prefix-free binary message to a decoder observing $Y^n$, which must recover $(f(X_t, Y_t))_{t \le n}$ with zero error on $\mathrm{supp}(P_{X, Y}^n)$.
 
-This formalization covers every compiled definition, theorem, proposition, lemma, and worked example in Sections 2–6 of `main.tex` (`arXiv:2211.03649v1`, strictly up to `\end{document}` and excluding unpublished `\iffalse...\fi` draft sections), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers every compiled definition, theorem, proposition, lemma, and worked example in Sections 2–6 of `main.tex` (`arXiv:2211.03649v2`, strictly up to `\end{document}` and excluding unpublished `\iffalse...\fi` draft sections), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **General characterization (Theorem 3.4)**: Constructs `ZeroErrorCode`, achievable rates, `optimalRate`, and the $n$-shot characteristic graph `charGraph` ($G_{[n]}$), and proves $R^* = \lim_{n \to \infty} \frac{1}{n} H_\chi(G_{[n]}, P_{X, g(Y)}^n)$ via Fekete subadditivity and Kraft prefix-free coding (`tendsto_chromaticEntropy_charGraph_div_optimalRate`).
 2. **Probabilistic AND/OR graph products (Definition 4.2)**: Formalizes both probabilistic AND and OR products and $n$-fold powers on canonical `SimpleGraph` carriers (`SimpleGraph.strongProd`, `SimpleGraph.strongPow`, `SimpleGraph.orProd`, `SimpleGraph.orPow`) and proves that in Alon–Orlitsky's restricted-inputs coding setting ($f(X, Y) = X$ with trivial encoder side information), $G_{[n]} \simeq_{\mathrm{prob}} G_{[1]}^{\wedge n}$ (`charGraph_restrictedInputs_isProbIso_strongPow`).

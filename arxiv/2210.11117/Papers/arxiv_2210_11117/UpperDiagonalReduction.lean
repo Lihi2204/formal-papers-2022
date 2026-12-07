@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Chen, Sebastian Ohlig, "Associated
-   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v2,
+   Permutations of Complete Non-Ambiguous Trees", arXiv:2210.11117v6,
    https://arxiv.org/abs/2210.11117, DOI: https://doi.org/10.46298/dmtcs.11169. Original paper
    copyright (c) 2022-2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_11117.Determinant
 /-!
 # Reduction of CNMs to Upper-Diagonal Form via Row and Column Swaps
 
-This module proves Theorem 4.29 of Chen and Ohlig (`arXiv:2210.11117v2`):
+This module proves Theorem 4.29 of Chen and Ohlig (`arXiv:2210.11117v6`):
 every `n × n` complete non-ambiguous matrix (`CNM n`) can be transformed into an upper-diagonal
 CNM by a finite sequence of valid row and column swaps (indeed, inner row and column swaps fixing
 row and column `0`), tracks determinant sign parity along row/column swap sequences over any
@@ -40,7 +40,7 @@ determinant `+1`.
 ## Source correspondence
 
 Corresponds to Subsection 4.2 (Theorem 4.29, lines 904–963) of Chen and Ohlig,
-`arXiv:2210.11117v2`.
+`arXiv:2210.11117v6`.
 
 ## Formalization Notes
 

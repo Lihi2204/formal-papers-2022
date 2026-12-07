@@ -1,5 +1,7 @@
 # Formalization of *Strong Lottery Ticket Hypothesis with $\varepsilon$--perturbation* (`arXiv:2210.16589v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer strictly to compiled text of Zheyang Xiong, Fangshuo Liao, and Anastasios Kyrillidis, *Strong Lottery Ticket Hypothesis with $\varepsilon$--perturbation*, `arXiv:2210.16589v1` (`sample_paper.tex`, lines 1–1180). Note that `sample_paper.tex` declares global un-reset theorem/lemma counters across the paper and appendices, so Appendix A Theorem 3 restates Section 4 Theorem 1, Appendix B Lemma 8 restates Section 5 Lemma 1, Appendix B Lemma 9 is the single-layer approximation lemma, and Appendix B Theorem 4 restates Section 5 Theorem 2. Every discrepancy below is accompanied by a compiling Lean counterexample on canonical mathematical carriers in [`ErrataSubsetSum.lean`](Papers/arxiv_2210_16589/ErrataSubsetSum.lean) or [`ErrataStrongLTH.lean`](Papers/arxiv_2210_16589/ErrataStrongLTH.lean) and a proved amended theorem in the corresponding formalization module.

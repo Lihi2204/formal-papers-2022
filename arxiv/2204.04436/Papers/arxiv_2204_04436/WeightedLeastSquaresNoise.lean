@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Integration
 
 This module formalizes the noisy weighted least squares error guarantees from Felix Bartel,
 *Error Guarantees for Least Squares Approximation with Noisy Samples in Domain Adaptation*
-(`arXiv:2204.04436v1`), under standard Lean axioms:
+(`arXiv:2204.04436v3`), under standard Lean axioms:
 
 - **Noise `L₂` tail bounds (`\eqref{eq:L2wC}`)**: `weightedLS_noise_L2_tail` and
   `weightedLS_noise_L2_prob`.
@@ -37,7 +37,7 @@ This module formalizes the noisy weighted least squares error guarantees from Fe
 
 ## Formalization Notes
 
-* In `arXiv:2204.04436v1` Theorem 3.4 (, lines 605–651), lines 636–640 omit the
+* In `arXiv:2204.04436v3` Theorem 3.4 (, lines 605–651), lines 636–640 omit the
   leading `2 e₂²` term and `1 / √ϱ` weight in the Bernstein discretization bound for
   `‖P(f, V_m, L_∞) - S_m f‖_{L₂}²`, and swap `e₂ = e(f, V_m, L_∞)_{L₂}` with
   `e_∞ = e(f, V_m, L_∞)_{L_∞}`. Here we prove the corrected discretization bound

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sai Teja Somu, Vidyanshu Mishra, "On Power
-   Values of Sum of Divisors function in Arithmetic Progressions", arXiv:2201.06939 (v1),
+   Values of Sum of Divisors function in Arithmetic Progressions", arXiv:2201.06939 (v2),
    https://arxiv.org/abs/2201.06939. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import PaperLib.NumberTheory.Sieve.TypeIIPerron
 This module formalizes the shifted-smooth prime counting function $\pi_{a,b}(x, y)$ and its
 unconditional lower bound under standard Lean axioms from Section 2 of Sai Teja Somu and
 Vidyanshu Mishra, *"On Power Values of Sum of Divisors function in Arithmetic Progressions"*
-(`arXiv:2201.06939v1`).
+(`arXiv:2201.06939v2`).
 
 For positive coprime integers $a, b$ and real parameters $x, y$, the counting function
 $$\pi_{a,b}(x, y) = \left|\left\{\frac{x}{2} \le p \le x :

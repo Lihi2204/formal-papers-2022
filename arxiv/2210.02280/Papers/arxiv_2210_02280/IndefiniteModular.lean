@@ -19,7 +19,7 @@ import Papers.arxiv_2210_02280.ThetaCuspFourier
 # Modular Transformations of $G^{(i)}$ and $g_k^{(i)}$ (Section 9.3, Lemma 9.1 and Prop. 9.3)
 
 This module formalizes the first half of Section 9.3 of Minoru Wakimoto, *Mock theta functions and
-indefinite modular forms II* (`arXiv:2210.02280v1`):
+indefinite modular forms II* (`arXiv:2210.02280v2`):
 
 - **Lemma 9.1** (`\label{m1:lemma:2022-924a}`, Eqs. `\label{m1:eqn:2022-924a1}`):
   `lemma_9_1_part1_i1`, `lemma_9_1_part1_i2`,

@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2209.12960"
     source_category: "arxiv"
     arxiv: "2209.12960"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2022-09-26"
     updated_date: "2024-08-20"
     venue: "Communications in Algebra 51(4)(2023) 1752-1760"

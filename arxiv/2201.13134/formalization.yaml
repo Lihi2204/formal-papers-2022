@@ -14,16 +14,17 @@ sources:
     authors:
       - "B. Pal"
       - "P. Kumar"
-    id: "https://arxiv.org/abs/2201.13134v2"
+    id: "https://arxiv.org/abs/2201.13134v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2201.13134v2"
+    url: "https://arxiv.org/abs/2201.13134v3"
     source_category: "arxiv"
-    arxiv: "2201.13134v2"
+    arxiv: "2201.13134"
+    arxiv_version: "v3"
     submitted_date: "2022-01-31"
     updated_date: "2022-02-05"
 

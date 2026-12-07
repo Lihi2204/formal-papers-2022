@@ -42,7 +42,7 @@ non-vacuity witness in Lean with standard axioms.
 
 * Section 4 (`thm:efficient_multiplicative_error`, `main_jml.tex:505-510`) and Section 9
   (`lem:truncerror`, `lem:discerror`, `cor:Dgradbound`, `main_jml.tex:1157-1160`) of
-  `arXiv:2205.12250v1`.
+  `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

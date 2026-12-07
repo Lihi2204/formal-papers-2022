@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,7 +24,7 @@ conditional survival-growth quadratic sandwiches, Proposition Q2 (local strong c
 smoothness, and global dual uniqueness for the regenerative OLP objective), Lemma A.7, and the
 compact-cell oscillation functional `cellOsc` with measurability and conditional/cycle expectation
 bounds (Lemma A.8(1) on active cells `K ⊆ omegaP d_under rbar`) for Owen Shen, *Online
-Regenerative Learning* (`arXiv:2209.08657v1`).
+Regenerative Learning* (`arXiv:2209.08657v2`).
 
 ## Main declarations
 - Local strong convexity & uniqueness: `unique_minimizer_of_quadratic_sandwich`,
@@ -38,11 +38,11 @@ Regenerative Learning* (`arXiv:2209.08657v1`).
   `cellOsc_measure_upper`, `cellOsc_cycle_upper`.
 
 ## Source correspondence
-Anchored to `main.tex` (`arXiv:2209.08657v1`):
-- Sec. 3.2 Prop. `\ref{Q2}` (L517–522, L1268–1298), Lems. `\ref{A 2}` & `\ref{A 7}` (L1721–1727,
+Anchored to `main.tex` (`arXiv:2209.08657v2`):
+- Sec. 3.2 Prop. 3.9 (L517–522, L1268–1298), Lems. A.4 & A.9 (L1721–1727,
   L1775–1780): `unique_minimizer_of_quadratic_sandwich`, `secondOrderKernel_cond_sandwich`,
   `prop_Q2_quadratic_sandwich`, `prop_Q2_unique_opt`, `lemma_A7_cond_secondOrder_lower`.
-- Appendix Lem. `\ref{A 8}` (1)–(2) (L1782–1792): `cellOsc`, `cellOsc_le`,
+- Appendix Lem. A.10 (1)–(2) (L1782–1792): `cellOsc`, `cellOsc_le`,
   `secondOrderIntegral_ge_rep_sub_cellOsc`, `cellOsc_eq_max_extr`, `measurable_cellOsc`,
   `cellOsc_measure_upper`, `cellOsc_cycle_upper`.
 

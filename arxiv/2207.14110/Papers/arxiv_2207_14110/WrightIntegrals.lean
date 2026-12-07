@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge González-Camus, "Well-posedness for
-   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110,
+   Cauchy fractional problems involving discrete convolution operators", arXiv:2207.14110v2,
    https://arxiv.org/abs/2207.14110. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,41 +29,41 @@ This module establishes the positivity, change-of-variables subordination equiva
 one-sided stable subordinator density, unit-mass normalization, fractional and integer moments,
 exponential integrability, and complex, real, and Banach-algebra Mittag–Leffler Laplace integral
 identities for `mainardiWrightReal` from Jorge González-Camus, *Well-posedness for Cauchy
-fractional problems involving discrete convolution operators* (`arXiv:2207.14110`).
+fractional problems involving discrete convolution operators* (`arXiv:2207.14110v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2207.14110».mainardiWrightReal_pos`,
-  `Papers.«arxiv-2207.14110».mainardiWrightReal_nonneg`: strict positivity and nonnegativity of
+- `Papers.arxiv_2207_14110.mainardiWrightReal_pos`,
+  `Papers.arxiv_2207_14110.mainardiWrightReal_nonneg`: strict positivity and nonnegativity of
   $\Phi_\alpha(t)$ on $[0, \infty)$ for $0 < \alpha < 1$.
-- `Papers.«arxiv-2207.14110».integrableOn_mainardiWrightReal_smul_iff`,
-  `Papers.«arxiv-2207.14110».integral_mainardiWrightReal_smul_eq`: change-of-variables reduction
+- `Papers.arxiv_2207_14110.integrableOn_mainardiWrightReal_smul_iff`,
+  `Papers.arxiv_2207_14110.integral_mainardiWrightReal_smul_eq`: change-of-variables reduction
   $s = t^{-1 / \alpha}$ relating $\Phi_\alpha$-weighted half-line Bochner integrals to
   unit-time stable subordinator integrals.
-- `Papers.«arxiv-2207.14110».integrableOn_mainardiWrightReal_Ioi`,
-  `Papers.«arxiv-2207.14110».integral_mainardiWrightReal_Ioi`,
-  `Papers.«arxiv-2207.14110».integrableOn_rpow_mul_mainardiWrightReal_Ioi`,
-  `Papers.«arxiv-2207.14110».integral_rpow_mul_mainardiWrightReal_Ioi`,
-  `Papers.«arxiv-2207.14110».integrableOn_pow_mul_mainardiWrightReal_Ioi`,
-  `Papers.«arxiv-2207.14110».integral_pow_mul_mainardiWrightReal_Ioi`: probability normalization
+- `Papers.arxiv_2207_14110.integrableOn_mainardiWrightReal_Ioi`,
+  `Papers.arxiv_2207_14110.integral_mainardiWrightReal_Ioi`,
+  `Papers.arxiv_2207_14110.integrableOn_rpow_mul_mainardiWrightReal_Ioi`,
+  `Papers.arxiv_2207_14110.integral_rpow_mul_mainardiWrightReal_Ioi`,
+  `Papers.arxiv_2207_14110.integrableOn_pow_mul_mainardiWrightReal_Ioi`,
+  `Papers.arxiv_2207_14110.integral_pow_mul_mainardiWrightReal_Ioi`: probability normalization
   and positive real and integer moments on $(0, \infty)$.
-- `Papers.«arxiv-2207.14110».integrableOn_exp_mul_mainardiWrightReal_Ioi`,
-  `Papers.«arxiv-2207.14110».integrableOn_mul_exp_mul_mainardiWrightReal_Ioi`,
-  `Papers.«arxiv-2207.14110».integral_mainardiWrightReal_mul_exp_complex_Ioi`,
-  `Papers.«arxiv-2207.14110».integral_mul_mainardiWrightReal_mul_exp_complex_Ioi`,
-  `Papers.«arxiv-2207.14110».integral_mainardiWrightReal_mul_exp_Ioi`,
-  `Papers.«arxiv-2207.14110».integral_mul_mainardiWrightReal_mul_exp_Ioi`: exponential
+- `Papers.arxiv_2207_14110.integrableOn_exp_mul_mainardiWrightReal_Ioi`,
+  `Papers.arxiv_2207_14110.integrableOn_mul_exp_mul_mainardiWrightReal_Ioi`,
+  `Papers.arxiv_2207_14110.integral_mainardiWrightReal_mul_exp_complex_Ioi`,
+  `Papers.arxiv_2207_14110.integral_mul_mainardiWrightReal_mul_exp_complex_Ioi`,
+  `Papers.arxiv_2207_14110.integral_mainardiWrightReal_mul_exp_Ioi`,
+  `Papers.arxiv_2207_14110.integral_mul_mainardiWrightReal_mul_exp_Ioi`: exponential
   integrability and complex and real Mittag–Leffler Laplace transforms $E_{\alpha, 1}(z)$ and
   $E_{\alpha, \alpha}(z)$.
-- `Papers.«arxiv-2207.14110».integrableOn_mainardiWrightReal_smul_exp_Ioi`,
-  `Papers.«arxiv-2207.14110».integrableOn_mul_mainardiWrightReal_smul_exp_Ioi`,
-  `Papers.«arxiv-2207.14110».integral_mainardiWrightReal_smul_exp_Ioi_eq_tsum`,
-  `Papers.«arxiv-2207.14110».integral_mul_mainardiWrightReal_smul_exp_Ioi_eq_tsum`:
+- `Papers.arxiv_2207_14110.integrableOn_mainardiWrightReal_smul_exp_Ioi`,
+  `Papers.arxiv_2207_14110.integrableOn_mul_mainardiWrightReal_smul_exp_Ioi`,
+  `Papers.arxiv_2207_14110.integral_mainardiWrightReal_smul_exp_Ioi_eq_tsum`,
+  `Papers.arxiv_2207_14110.integral_mul_mainardiWrightReal_smul_exp_Ioi_eq_tsum`:
   Banach-algebra Mittag–Leffler series expansions of the subordinated exponential integrals.
 
 ## Source correspondence
 
-* `main.tex` (Appendix A.1, lines 743–755):
+* `main.tex` (Appendix A.1, lines 738–750):
   `integral_mainardiWrightReal_mul_exp_complex_Ioi`, `integral_mainardiWrightReal_mul_exp_Ioi`,
   `mainardiWrightReal_pos`, `mainardiWrightReal_nonneg`, `integrableOn_mainardiWrightReal_Ioi`,
   and `integral_mainardiWrightReal_Ioi`, together with the subordination moments and Banach-algebra

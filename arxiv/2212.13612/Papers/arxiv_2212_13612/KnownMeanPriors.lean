@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.InverseGamma.Basic
 # Known-Mean Conjugate Priors for Compound-Symmetric Precision and Covariance
 
 Formalizes Section 2 (Theorems 1 and 2), Section 3.2, and
-Appendix A of `arXiv:2212.13612v1`, proved unconditionally under
+Appendix A of `arXiv:2212.13612v2`, proved unconditionally under
 standard Lean axioms:
 
 1. **Gamma linear transformation prior and Theorem 1**:
@@ -39,7 +39,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`):
+* `main.tex` (`arXiv:2212.13612v2`):
   * Section 2.1:
     `csPrecLikelihood_mul_csGammaLinearPriorPDFReal`, `thm_cs_prec_prior`.
   * Section 2.2:
@@ -52,7 +52,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-In `arXiv:2212.13612v1`, Theorem 2.1 (Section 2.1) transposes the shape
+In `arXiv:2212.13612v2`, Theorem 2.1 (Section 2.1) transposes the shape
 updates for $\alpha_1$ and $\alpha_2$ as $\alpha_1 \mapsto \alpha_1 + n(d-1)/2$ and
 $\alpha_2 \mapsto \alpha_2 + n/2$. Because $Y_1 \sim \Gamma(\alpha_1, \lambda_1)$ governs
 $\eta_1 + (d - 1)\eta_2$ (multiplicity $1$) while $Y_2 \sim \Gamma(\alpha_2, \lambda_2)$ governs

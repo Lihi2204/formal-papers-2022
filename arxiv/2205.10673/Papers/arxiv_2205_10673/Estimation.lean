@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A M Ishtiaque Mahbub, Viet-Anh Le, Andreas
    A. Malikopoulos, "A Safety-Prioritized Receding Horizon Control Framework for Platoon
-   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v1),
+   Formation in a Mixed Traffic Environment", arXiv:2205.10673 (v2),
    https://arxiv.org/abs/2205.10673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Online CTH-RV Car-Following Parameter Estimation and Recursive Least Squares
 
 This module formalizes, under standard Lean axioms, the online car-following parameter estimation
-framework of `arXiv:2205.10673v1` used by the leading connected and automated vehicle (CAV) to
+framework of `arXiv:2205.10673v2` used by the leading connected and automated vehicle (CAV) to
 identify the longitudinal behavior of following human-driven vehicles (HDVs) in discrete time.
 
 ## Main declarations
@@ -76,7 +76,7 @@ identify the longitudinal behavior of following human-driven vehicles (HDVs) in 
 
 ## Formalization Notes
 
-* In `main.tex` (`arXiv:2205.10673v1`), the batch least-squares
+* In `main.tex` (`arXiv:2205.10673v2`), the batch least-squares
   objective `\eqref{eq:least-squares}` includes exponential forgetting weights `\xi^{H^e - k}` for
   `\xi \in [0, 1]`, whereas the displayed closed-form expression `\eqref{eq:least_squares_sol}`
   writes the unweighted normal-equation estimator

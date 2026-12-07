@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jixiang Qing, Henry B. Moss, Tom Dhaene,
    Ivo Couckuyt, "$\{\text{PF}\}^2$ES: Parallel Feasible Pareto Frontier Entropy Search for
-   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v1),
+   Multi-Objective Bayesian Optimization", arXiv:2204.05411 (v2),
    https://arxiv.org/abs/2204.05411. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Data.Finset.Sort
 
 Core mathematical definitions and basic API for the paper
 *$\{\text{PF}\}^2$ES: Parallel Feasible Pareto Frontier Entropy Search for Multi-Objective
-Bayesian Optimization* (`arXiv:2204.05411v1`), built on canonical `Mathlib` and `PaperLib`
+Bayesian Optimization* (`arXiv:2204.05411v2`), built on canonical `Mathlib` and `PaperLib`
 carriers (`Multiobjective.maxParetoSet`, `ProbabilityTheory.gaussianReal`,
 `ProbabilityTheory.cdf`, `Real.sigmoid`, `MeasureTheory.Measure.pi`).
 
@@ -46,7 +46,7 @@ carriers (`Multiobjective.maxParetoSet`, `ProbabilityTheory.gaussianReal`,
 
 ## Source correspondence
 
-Formalized from `sample_paper.tex` (`arXiv:2204.05411v1`):
+Formalized from `sample_paper.tex` (`arXiv:2204.05411v2`):
 - Section 2.1 Eq. (1), Section 2.2 Eq. (2), Section 3.1 Eq. (5)–(6),
   Section 4 Eq. (7)–(10), Section 4.1 Eq. (11)–(12), Appendix A Eq. (15), Appendix C Eq. (16)–(21),
   Appendix D.

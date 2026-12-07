@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Feller, Robert Hochberg,
-   "T-Tetrominos in Arithmetic Progression", arXiv:2207.00533 (v1),
+   "T-Tetrominos in Arithmetic Progression", arXiv:2207.00533 (v2),
    https://arxiv.org/abs/2207.00533, DOI:
    https://doi.org/10.1016/j.disc.2024.113922. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
@@ -31,7 +31,7 @@ rectangles avoiding `3`-term arithmetic progressions of T-tetrominos.
 
 Formalizes the width-12 lower-bound witnesses (Section 4, `\ref{thm-4812}`, `\ref{fig-apon12x20}`)
 and the `20 × 20` 3-AP-free tiling (`\ref{fig-4x4}`, `\ref{fig-rotSymmetry}`) of
-`TileRamseyNumbers.tex` (`arXiv:2207.00533v1`).
+`TileRamseyNumbers.tex` (`arXiv:2207.00533v2`).
 
 ## Formalization Notes
 

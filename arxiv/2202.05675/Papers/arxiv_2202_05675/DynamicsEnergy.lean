@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 This module formalizes the explicit coordinate force representations and time-translation energy
 conservation (`mechEnergy_conserved`) of the effective mech-Lagrangian `L_M` from Section II.D of
 Filip Blaschke and Ondřej Nicolas Karpíšek,
-*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v1`):
+*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v2`):
 
 * **Explicit coordinate forces**: `segLagDerivW`, `mechJointForceX_eq_derivW`, `segLagPhiDeriv`,
   and `mechJointForcePhi_eq_sum`.
@@ -36,7 +36,7 @@ Filip Blaschke and Ondřej Nicolas Karpíšek,
 
 ## Source correspondence
 
-* `master2.tex` (`arXiv:2202.05675v1`), Section II.D
+* `master2.tex` (`arXiv:2202.05675v2`), Section II.D
   (time-translation symmetry and energy conservation).
 -/
 

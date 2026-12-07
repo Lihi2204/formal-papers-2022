@@ -1,5 +1,7 @@
 # Distributed Stochastic Gradient Descent with Cost-Sensitive and Strategic Agents
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Second derivative of the cost function in the proof of Theorem 1 (`App02.tex`, line 22; `02_System_Model.tex`, Assumption 2, line 24, `arXiv:2212.02049v1`)**

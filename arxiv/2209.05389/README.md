@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2209.05389`
+# Formalization of `arXiv:2209.05389v1`
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -17,9 +19,9 @@
 ## Source & Attribution
 
 - **Title**: *Comment on the Uniqueness of the Ground State Solutions of a Fractional NLS with a Harmonic Potential*
-- **Author(s)**: H. Hajaiej, L. Song
-- **Copyright**: Copyright © 2022 H. Hajaiej, L. Song (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.05389 (`arXiv:2209.05389`); arXiv math.AP (2022)
+- **Author(s)**: Hichem Hajaiej, Linjie Song
+- **Copyright**: Copyright © 2022 Hichem Hajaiej, Linjie Song (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2209.05389v1 (`arXiv:2209.05389v1`); arXiv math.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -32,7 +34,7 @@
 
 ## Overview & Formalized Results
 
-This formalization covers all definitions, stationary identities, asymptotic estimates, ground-state branch properties, and normalized-solution classifications in Sections 1 and 2 of Hajaiej and Song (`arXiv:2209.05389`, version dated 2022-09-12):
+This formalization covers all definitions, stationary identities, asymptotic estimates, ground-state branch properties, and normalized-solution classifications in Sections 1 and 2 of Hichem Hajaiej and Linjie Song (`arXiv:2209.05389v1`):
 
 - **Constructive variational and continuation theory under standard Lean axioms**: the weighted fractional Sobolev Hilbert space $W = \{u \in H^s(\mathbb{R}^N) : \int_{\mathbb{R}^N} |x|^2 u^2 \, dx < +\infty\}$, principal eigenvalue $\lambda_{1,s} > 0$, constrained $L^q$-sphere existence of nonnegative ground states, ground-state Pohožaev stationarity (`pohozaev_of_isGroundState`) and Morse index $1$, spectral bifurcation $\|u_\lambda\|_W \to 0$ as $\lambda \to \lambda_{1,s}^-$, **Lemma 2.2** (`tendsto_mass_atBot`, $\int_{\mathbb{R}^N} u_\lambda^2 \, dx \to 0$ as $\lambda \to -\infty$), Banach Implicit Function Theorem $C^1$ branch regularity, fixed-order $\lambda$-continuation and two-leg $(1, -1) \to (s, -1) \to (s, \lambda)$ compact continuation, and 1D Sard / level-crossing arguments are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Lemma 2.1 (`pohozaev_identity`)**: unconditional Pohožaev identity (2.2) for all weak solutions $u \in W$ of (2.1) ($N \ge 1$, $0 < s \le 1$, $2 < q < 2_s^*$).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos Uriarte, David Pardo, Ignacio Muga,
    Judit Muñoz-Matute, "A Deep Double Ritz Method (D$^2$RM) for solving Partial Differential
-   Equations using Neural Networks", arXiv:2211.03627 (v1), https://arxiv.org/abs/2211.03627v1, DOI:
+   Equations using Neural Networks", arXiv:2211.03627 (v3), https://arxiv.org/abs/2211.03627v3, DOI:
    https://doi.org/10.1016/j.cma.2023.115892. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 Genuine, complete Hilbert-space Dirichlet Sobolev carriers on the unit interval `Ω₁ = (0, 1) ⊆ ℝ`
 supporting the 1D Poisson variational formulations in Carlos Uriarte, David Pardo, Ignacio Muga,
 and Judit Muñoz-Matute, *A Deep Double Ritz Method (D²RM) for solving Partial Differential Equations
-using Neural Networks* (`arXiv:2211.03627v1`):
+using Neural Networks* (`arXiv:2211.03627v3`):
 
 1. **`DirichletH10`**: `H¹₀(0, 1) = W^{1,2}_0((0, 1))` equipped with the Dirichlet
    energy inner product `⟪u, v⟫ = ∫₀¹ u'(x) v'(x) dx` (`TauCeti.W1p0.dirichletForm`), complete

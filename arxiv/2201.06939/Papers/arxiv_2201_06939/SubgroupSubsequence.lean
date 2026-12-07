@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sai Teja Somu, Vidyanshu Mishra, "On Power
-   Values of Sum of Divisors function in Arithmetic Progressions", arXiv:2201.06939 (v1),
+   Values of Sum of Divisors function in Arithmetic Progressions", arXiv:2201.06939 (v2),
    https://arxiv.org/abs/2201.06939. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 /-!
 # Subgroup Subsequence Representation for Finite Abelian Groups (Lemma 2)
 
-This module proves the subgroup subsequence representation theorem from `arXiv:2201.06939v1` for
+This module proves the subgroup subsequence representation theorem from `arXiv:2201.06939v2` for
 finite nontrivial commutative groups, formalized under standard Lean axioms. The proof combines
 minimal dense subgroup selection, greedy and multiplicatively weighted generating-set covers,
 integer $\ell^1$-ball counting, and Fourier/character estimates on finite abelian groups.
@@ -52,7 +52,7 @@ integer $\ell^1$-ball counting, and Fourier/character estimates on finite abelia
 
 ## Formalization Notes
 
-In `arXiv:2201.06939v1` (`main.tex`, lines 126–131, `LemmaMatomaki2`
+In `arXiv:2201.06939v2` (`main.tex`, lines 126–131, `LemmaMatomaki2`
 / Lemma 2), the statement writes "For any multiplicative group $G$" without explicitly assuming
 that $G$ is finite, nontrivial, and commutative (hypotheses present in the cited source, Lemma 6
 of Matomäki). As shown by `Papers.arxiv_2201_06939.exists_nonabelian_counterexample_lemma2` in

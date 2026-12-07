@@ -53,7 +53,7 @@ Corresponds to Section 2 of `sy1019.tex`:
 ## Formalization notes
 
 In `Theorem \ref{bj}` (`sy1019.tex`, line 360,
-`arXiv:2209.13327v1`), the paper writes `$u_i(x,t) < 0$ on $\bar{\Omega} \times (0, T]$ for all
+`arXiv:2209.13327v4`), the paper writes `$u_i(x,t) < 0$ on $\bar{\Omega} \times (0, T]$ for all
 $k = 1, \dots, m$` (and similarly on $\Omega \times (0, T]$ for `\eqref{2,4}`) when a single
 component satisfies `u_i(\cdot, 0) \not\equiv 0`. As shown by
 `counterexample_theorem_2_2_all_components` (using 0-based `Fin 2` component indexing), when

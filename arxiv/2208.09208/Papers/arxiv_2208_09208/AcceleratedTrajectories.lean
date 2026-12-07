@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mihail Nedjalkov, Mauro Ballicchia, Robert
-   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208,
+   Kosik, Josef Weinbub, "Gauge-Invariant Semi-Discrete Wigner Theory", arXiv:2208.09208 (v3),
    https://arxiv.org/abs/2208.09208, DOI: https://doi.org/10.1103/PhysRevA.106.052213. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes the alternative accelerated-trajectory Volterra integral formulation
 discussed in Section IV (`main.tex`, lines 1079–1083) of
-*Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v1`, Phys. Rev. A 106, 052213
+*Gauge-Invariant Semi-Discrete Wigner Theory* (`arXiv:2208.09208v3`, Phys. Rev. A 106, 052213
 (2022)) under standard Lean axioms:
 * `IsAccelTrajectory`: Newtonian phase-space trajectories driven by `linearLorentzForce2D`,
   with global ODE uniqueness (`eq_of_isAccelTrajectory`) and zero-charge reduction to
@@ -39,7 +39,7 @@ discussed in Section IV (`main.tex`, lines 1079–1083) of
   differentiation along an accelerated trajectory to `wignerLiouvilleOp` + `γ f_w`.
 * `IsAcceleratedVolterraSolutionOn`, `isAcceleratedVolterraSolutionOn_of_lorentzForceWignerEq`,
   `isAcceleratedVolterraSolutionOn_iff_pde`, `quantumMagneticSemiDiscreteOp`, and
-  `isAcceleratedVolterraSolutionOn_homogeneousMagnetic`: equivalence between `\eqref{lform}` and
+  `isAcceleratedVolterraSolutionOn_homogeneousMagnetic`: equivalence between Eq. (25) and
   the accelerated-trajectory Volterra equation whose kernel contains only `quantumMagneticOp` and
   `γ f_w`, the finite-difference semi-discrete quantum-magnetic kernel without classical-force
   differences, and pure-transport reduction when `B₁ = 0` or `γ = 0`.
@@ -65,9 +65,9 @@ discussed in Section IV (`main.tex`, lines 1079–1083) of
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2208.09208v1`):
+In `main.tex` (`arXiv:2208.09208v3`):
 * Section IV (`main.tex:1079-1083`): transferring the classical Lorentz force term from the
-  right-hand side of `\eqref{CLEE}` / `\eqref{lform}` onto accelerated Newtonian trajectories so
+  right-hand side of Eq. (E1) / Eq. (25) onto accelerated Newtonian trajectories so
   that the remaining Volterra integral kernel contains only the quantum-magnetic operator and `γ`.
 
 ## Formalization Notes

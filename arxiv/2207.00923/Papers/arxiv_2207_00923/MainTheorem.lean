@@ -21,9 +21,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Theorem 1.1 and Remark 1: Fractional Sums of the $k$-Fold Divisor Function
 
-This module completes the proof of Theorem 1.1 (`\label{th2}`, lines 165--175) and all three
+This module completes the proof of Theorem 1.1 (lines 165--175) and all three
 parts of Remark 1 (lines 176--195) of Wei Zhang, *On fractional sums of the divisor functions*,
-`arXiv:2207.00923v1`.
+`arXiv:2207.00923v2`.
 
 Combining the hyperbola sawtooth reduction (`HyperbolaReduction`), the dyadic shell
 decomposition (`abs_sum_Ioc_le_sum_dyadic_shells`), and the uniform dyadic shell estimate
@@ -72,8 +72,8 @@ decomposition (`abs_sum_Ioc_le_sum_dyadic_shells`), and the uniform dyadic shell
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2207.00923v1`), Section 1 (lines 160--195) and
-Section 2 (lines 281--298, 419--424).
+`main.tex` (`arXiv:2207.00923v2`), Section 1 (lines 160--195) and
+Section 2 (lines 281--298, 389--396).
 
 ## Formalization Notes
 
@@ -290,7 +290,7 @@ end GeneralExponentPair
 
 section MainTheorem
 
-/-- **Theorem 1.1 (`\label{th2}`, `main.tex`, lines 165--175)**: for every $k \in \mathbb{N}$
+/-- **Theorem 1.1 (`main.tex`, lines 165--175)**: for every $k \in \mathbb{N}$
 and every $\varepsilon > 0$,
 $$S_{\tau_k}(x) = \sum_{n \le x} \tau_k(\lfloor x / n \rfloor) =
   \sum_{n = 1}^{\infty} \frac{\tau_k(n)}{n(n + 1)}\, x +
@@ -306,7 +306,7 @@ theorem isBigO_fractionalSum_divisorCount_sub (k : ℕ) {ε : ℝ} (hε : 0 < ε
       CircleMethod.isFiniteJetExponentPair_half_half hε
   rwa [exponentPairTheta_half_half] at h
 
-/-- **Complex-valued Theorem 1.1 (`\label{th2}`, `main.tex`, lines 165--175)**. -/
+/-- **Complex-valued Theorem 1.1 (`main.tex`, lines 165--175)**. -/
 theorem isBigO_fractionalSum_divisorCount_sub_complex (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (fun x : ℝ ↦
       fractionalSum (fun n : ℕ ↦ (divisorCount k n : ℂ)) x -

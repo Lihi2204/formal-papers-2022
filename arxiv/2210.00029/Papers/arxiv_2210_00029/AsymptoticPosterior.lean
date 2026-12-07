@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harlan Campbell, Paul Gustafson, "Defining
    a credible interval is not always possible with "point-null'' priors: A lesser-known
-   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v1),
+   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v2),
    https://arxiv.org/abs/2210.00029. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # Asymptotic Posterior Equivalence to Frequentist Confidence Bounds
 
 Formalizes Section 2 (lines 234–235) and the Appendix (lines 494–532) of Campbell and Gustafson
-(`arXiv:2210.00029v1`): under any integrable prior density `prior` continuous and positive at `a`,
+(`arXiv:2210.00029v2`): under any integrable prior density `prior` continuous and positive at `a`,
 along the fixed-`p`-value sequence `ȳ = a + b / √n`, the posterior left-tail probability
 `Pr(θ < a + (b - k) / √n | ȳ = a + b / √n)` converges as `n → ∞` to the standard normal
 left-tail probability `Φ(-k)`. Specializing to the two-Normal mixture prior yields the

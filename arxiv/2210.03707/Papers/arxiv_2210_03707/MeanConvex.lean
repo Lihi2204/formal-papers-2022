@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Man Shun Ma, Yuan Shyong Ooi, Juncheol
    Pyo, "Rigidity results for mean curvature flow graphical translators moving in non-graphical
-   direction", arXiv:2210.03707, https://arxiv.org/abs/2210.03707, DOI:
-   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2023 the author(s), licensed
+   direction", arXiv:2210.03707v1, https://arxiv.org/abs/2210.03707v1, DOI:
+   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,13 +13,14 @@ module
 
 public import PaperLib.Geometry.MeanCurvatureBernstein.ClassicalBernstein
 public import PaperLib.Geometry.TranslatingSoliton.VerticalClassification
-public import Papers.arxiv_2210_03707.Preliminaries
+
+import Papers.arxiv_2210_03707.Preliminaries
 
 /-!
-# Section 3: Mean-Convex Graphical Translators in `ℝ³` (`arXiv:2210.03707`)
+# Section 3: Mean-Convex Graphical Translators in `ℝ³` (`arXiv:2210.03707v1`)
 
 Complete formalization of Section 3 of Ma–Ooi–Pyo
-(`arXiv:2210.03707`), all inside `namespace Papers.arxiv_2210_03707`:
+(`arXiv:2210.03707v1`), all inside `namespace Papers.arxiv_2210_03707`:
 
 1. **Structural equation and minimal / strictly mean-convex branches**:
    - `eq_3_1_meanCurvature_structural_pde`: structural elliptic PDE for `H_u` on graphical
@@ -30,7 +31,7 @@ Complete formalization of Section 3 of Ma–Ooi–Pyo
      `H_u > 0` cannot occur for an entire non-vertical graphical translator in `ℝ³`
      (`main.tex:228-236`).
 2. **Main mean-convex rigidity theorem and corollaries**:
-   - `theorem_1_1_mean_convex_rigidity` (, `main.tex:92-96, 215-217`): every
+   - `theorem_1_1_mean_convex_rigidity` (`main.tex:92-96, 215-217`): every
      entire mean-convex graphical translating surface in `ℝ³` moving in a non-vertical unit
      direction `T` is an affine plane parallel to `T`.
    - `corollary_3_2_arbitrary_direction_mean_convex` (`main.tex:240-242`): every entire mean-convex
@@ -45,9 +46,9 @@ Complete formalization of Section 3 of Ma–Ooi–Pyo
    - `section_3_oblique_plane_joint_witness` and `section_3_bowl_soliton_corollary_3_2_witness`.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2210.03707`):
+- `main.tex` (`arXiv:2210.03707v1`):
   - Eq. (3.1) (`main.tex:221-223`): `eq_3_1_meanCurvature_structural_pde`.
-  - Theorem 1.1 / 3.1 (, `main.tex:92-96, 215-217`):
+  - Theorem 1.1 / 3.1 (`main.tex:92-96, 215-217`):
     `theorem_1_1_mean_convex_rigidity`.
   - Corollary 3.2 (`main.tex:240-242`): `corollary_3_2_arbitrary_direction_mean_convex`.
   - Corollary 3.3 (`main.tex:245-252`):
@@ -200,7 +201,7 @@ end ProofIngredients
 
 section MainResults
 
-/-- **Theorem 1.1 / Theorem 3.1** (, `main.tex:92-96, 215-217`):
+/-- **Theorem 1.1 / Theorem 3.1** (`main.tex:92-96, 215-217`):
 every entire mean-convex (`H_u ≥ 0`) graphical translating surface `u : ℝ² → ℝ` in `ℝ³` moving in
 a non-vertical unit direction `T` is an affine plane parallel to the `T` direction. -/
 theorem theorem_1_1_mean_convex_rigidity

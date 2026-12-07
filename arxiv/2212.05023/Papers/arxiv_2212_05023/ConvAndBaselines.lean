@@ -187,8 +187,8 @@ theorem convMsg_def {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup W₁] [Modul
     [AddCommGroup W₂] [Module ℝ W₂] (M : SurfaceMesh3D V) (r : ℝ)
     (K : V → V → (W₁ →ₗ[ℝ] W₂)) (ρ : V → V → (W₁ →ₗ[ℝ] W₁))
     (f : V → W₁) (p : V) :
-    convMsg M r K ρ f p = ∑ q ∈ ballNbr M r p, K p q (ρ p q (f q)) := by
-  rw [convMsg]
+    convMsg M r K ρ f p = ∑ q ∈ ballNbr M r p, K p q (ρ p q (f q)) :=
+  (by rw [convMsg] : convMsg M r K ρ f p = _)
 
 /-- Full convolution layer `(φ * f)(p) = γ(φ(p, f))` with update function `γ`. -/
 def convLayer {V W₁ W₂ W₃ : Type*} [Fintype V] [AddCommGroup W₁] [Module ℝ W₁]
@@ -201,8 +201,8 @@ theorem convLayer_def {V W₁ W₂ W₃ : Type*} [Fintype V] [AddCommGroup W₁]
     [AddCommGroup W₂] [Module ℝ W₂] (M : SurfaceMesh3D V) (r : ℝ)
     (K : V → V → (W₁ →ₗ[ℝ] W₂)) (ρ : V → V → (W₁ →ₗ[ℝ] W₁))
     (γ : W₂ → W₃) (f : V → W₁) (p : V) :
-    convLayer M r K ρ γ f p = γ (convMsg M r K ρ f p) := by
-  rw [convLayer]
+    convLayer M r K ρ γ f p = γ (convMsg M r K ρ f p) :=
+  (by rw [convLayer] : convLayer M r K ρ γ f p = _)
 
 /-- Definition 1 (Isotropy): a bivariable function `G(p, q)` is isotropic on `r`-ball
 neighborhoods if `G(p, q)` is constant in `q ∈ B_r(p) ∩ V` for every `p ∈ V`. -/
@@ -219,13 +219,15 @@ def IsAnisotropicOn {V α : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ)
 theorem isAnisotropicOn_iff_not_isIsotropicOn {V α : Type*} [Fintype V]
     (M : SurfaceMesh3D V) (r : ℝ) (G : V → V → α) :
     IsAnisotropicOn M r G ↔ ¬ IsIsotropicOn M r G :=
-  Iff.rfl
+  (Iff.rfl : IsAnisotropicOn M r G ↔ _)
 
 theorem isAnisotropicOn_iff_exists {V α : Type*} [Fintype V]
     (M : SurfaceMesh3D V) (r : ℝ) (G : V → V → α) :
     IsAnisotropicOn M r G ↔
       ∃ p : V, ∃ q₁ ∈ ballNbr M r p, ∃ q₂ ∈ ballNbr M r p, G p q₁ ≠ G p q₂ := by
-  simp [IsAnisotropicOn, IsIsotropicOn]
+  change ¬ (∀ p : V, ∀ q₁ ∈ ballNbr M r p, ∀ q₂ ∈ ballNbr M r p, G p q₁ = G p q₂) ↔ _
+  push Not
+  rfl
 
 /-- Definition 1 (Anisotropic layer): a convolution layer `(K, ρ)` is anisotropic if either its
 kernel `K` or its aggregation matrix `ρ` is anisotropic. -/
@@ -243,8 +245,8 @@ def isoKernel {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup W₁] [Module ℝ 
 theorem isoKernel_def {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup W₁] [Module ℝ W₁]
     [AddCommGroup W₂] [Module ℝ W₂] (M : SurfaceMesh3D V) (r : ℝ)
     (W : W₁ →ₗ[ℝ] W₂) (p q : V) :
-    isoKernel M r W p q = ((1 : ℝ) / ((ballNbr M r p).card : ℝ)) • W := by
-  rw [isoKernel]
+    isoKernel M r W p q = ((1 : ℝ) / ((ballNbr M r p).card : ℝ)) • W :=
+  (by rw [isoKernel] : isoKernel M r W p q = _)
 
 /-- Isotropic baseline message passing (`IsoGCN`) with identity aggregation `ρ(p, q) = I`. -/
 def isoConvMsg {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup W₁] [Module ℝ W₁]
@@ -256,12 +258,13 @@ theorem isIsotropicOn_isoKernel {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup 
     [AddCommGroup W₂] [Module ℝ W₂] (M : SurfaceMesh3D V) (r : ℝ) (W : W₁ →ₗ[ℝ] W₂) :
     IsIsotropicOn M r (isoKernel M r W) := by
   intro p q₁ _ q₂ _
-  rw [isoKernel_def, isoKernel_def]
+  rw [isoKernel_def M, isoKernel_def M]
 
 theorem isIsotropicOn_idTransport {V W : Type*} [Fintype V] [AddCommGroup W] [Module ℝ W]
     (M : SurfaceMesh3D V) (r : ℝ) :
     IsIsotropicOn M r (fun _ _ : V ↦ (LinearMap.id : W →ₗ[ℝ] W)) := by
-  intro _ _ _ _ _
+  intro p q₁ h₁ _ _
+  have : q₁ ∈ ballNbr M r p := h₁
   rfl
 
 theorem not_convLayerIsAnisotropic_iso {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup W₁]
@@ -277,7 +280,7 @@ theorem isoConvMsg_se3 {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup W₁] [Mo
     (W : W₁ →ₗ[ℝ] W₂) (f : V → W₁) :
     isoConvMsg (se3ActMesh g M) r W f = isoConvMsg M r W f := by
   funext p
-  simp [isoConvMsg, convMsg_def, isoKernel_def]
+  simp [isoConvMsg, convMsg_def, isoKernel_def, ballNbr_se3 g M r]
 
 /-- Neighborhood softmax attention weight `σ((f(q) - f(p)) · w)` normalized over `B_r(p) ∩ V`. -/
 def attWeight {V W : Type*} [Fintype V] [NormedAddCommGroup W] [InnerProductSpace ℝ W]
@@ -339,7 +342,7 @@ theorem attConvMsg_se3 {V W₁ W₂ : Type*} [Fintype V] [NormedAddCommGroup W�
     (g : SE3) (M : SurfaceMesh3D V) (r : ℝ) (W : W₁ →ₗ[ℝ] W₂) (w : W₁) (f : V → W₁) :
     attConvMsg (se3ActMesh g M) r W w f = attConvMsg M r W w f := by
   funext p
-  simp [attConvMsg, convMsg_def, isoKernel_def, attTransport, attWeight]
+  simp [attConvMsg, convMsg_def, isoKernel_def, attTransport, attWeight, ballNbr_se3 g M r]
 
 /-- PointNet++ message passing operator:
 `φ_k(p) = max_{q ∈ B_r(p) ∩ V} Θ_k(f(q), v_{p → q})`. -/
@@ -355,7 +358,7 @@ theorem pointNetPPMessage_translation {V : Type*} [Fintype V] {c_in c_out : ℕ}
     (Θ : (Fin c_in → ℝ) → Euc3 → (Fin c_out → ℝ)) (f : V → Fin c_in → ℝ) :
     pointNetPPMessage (se3ActMesh (mkSE3 1 t) M) hr Θ f = pointNetPPMessage M hr Θ f := by
   funext p k
-  simp [pointNetPPMessage]
+  simp [pointNetPPMessage, ballNbr_se3 _ M r]
 
 /-- PointNet++ message passing is not rotation-invariant in general because `Θ` depends directly
 on ambient coordinate differences `v_{p → q} ∈ ℝ³`. -/
@@ -470,7 +473,7 @@ theorem gemKernelAt_gaugeAction {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup 
     (K : GEMKernel ρ₁ ρ₂) (h : V → SO2) (p q : V) :
     gemKernelAt M (gaugeAction h w) K p q =
       (ρ₂ (h p)).comp ((gemKernelAt M w K p q).comp (ρ₁ (h p)⁻¹)) := by
-  rw [gemKernelAt, tangentialLogDir_gaugeAction, K.steerable, gemKernelAt]
+  rw [gemKernelAt, tangentialLogDir_gaugeAction M w, K.steerable, gemKernelAt]
 
 @[simp]
 theorem gemKernelAt_se3 {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup W₁] [Module ℝ W₁]
@@ -478,7 +481,8 @@ theorem gemKernelAt_se3 {V W₁ W₂ : Type*} [Fintype V] [AddCommGroup W₁] [M
     {ρ₂ : Representation ℝ SO2 W₂} (g : SE3) (M : SurfaceMesh3D V) (w : MeshGauge M)
     (K : GEMKernel ρ₁ ρ₂) (p q : V) :
     gemKernelAt (se3ActMesh g M) (rotateGauge g w) K p q = gemKernelAt M w K p q := by
-  rw [gemKernelAt, se3ActMesh_pos, se3ActMesh_pos, dist_se3, tangentialLogDir_se3, gemKernelAt]
+  rw [gemKernelAt, se3ActMesh_pos, se3ActMesh_pos, dist_se3, tangentialLogDir_se3 g M w]
+  exact (by rw [gemKernelAt] : _ = gemKernelAt M w K p q)
 
 /-- Gauge-equivariant mesh (GEM) convolution message passing using intrinsic parallel
 transport `pt` and steerable kernel `K`. -/
@@ -499,8 +503,8 @@ theorem gemConvMsg_gaugeAction {V : Type*} [Fintype V] {P : SurfaceMesh3D V → 
     gemConvMsg pt hM (gaugeAction h w) r K (vertexRepAct ρ₁ h f) =
       vertexRepAct ρ₂ h (gemConvMsg pt hM w r K f) := by
   funext p
-  simp only [gemConvMsg, convMsg_def, gemKernelAt_gaugeAction, LinearMap.comp_apply,
-    vertexRepAct_apply, pt.pt_gaugeAction, map_mul, mul_apply_eq_comp, map_sum]
+  simp only [gemConvMsg, convMsg_def, gemKernelAt_gaugeAction M w K h, LinearMap.comp_apply,
+    vertexRepAct_apply, pt.pt_gaugeAction hM w h, map_mul, mul_apply_eq_comp, map_sum]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
   congr 1
   have hq : ρ₁ (h q)⁻¹ (ρ₁ (h q) (f q)) = f q := by
@@ -516,7 +520,7 @@ theorem gemConvMsg_se3 {V : Type*} [Fintype V] {P : SurfaceMesh3D V → Prop}
     (K : GEMKernel ρ₁ ρ₂) (f : V → W₁) :
     gemConvMsg pt (pt.P_se3 hM g) (rotateGauge g w) r K f = gemConvMsg pt hM w r K f := by
   funext p
-  simp only [gemConvMsg, convMsg_def, ballNbr_se3, gemKernelAt_se3,
+  simp only [gemConvMsg, convMsg_def, ballNbr_se3 g M r, gemKernelAt_se3 g M w K,
     pt.pt_se3 hM g (pt.P_se3 hM g) w]
 
 end

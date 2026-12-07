@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianliang Zhang, Feiqi Deng, Peng Shi,
    "Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems",
-   arXiv:2208.01414v1 (2022-08-02), https://arxiv.org/abs/2208.01414. Original paper copyright
+   arXiv:2208.01414v3 (2022-08-02), https://arxiv.org/abs/2208.01414. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2208_01414.BackwardLyapunov
 Formalization of the non-fragile LMI stabilization theorem and its convex
 synthesis parameterization from Section 4 of Tianliang Zhang, Feiqi Deng, and Peng Shi, *Non-fragile
 Finite-time Stabilization for Discrete Mean-field Stochastic Systems*
-(`ss.tex`, `arXiv:2208.01414v1`):
+(`ss.tex`, `arXiv:2208.01414v3`):
 
 1. **Repaired Petersen uncertainty LMI (`repairedLMI`)**: constructs the exact uncertainty
    factorization `stepStack (augStepBlocks ...) = nomStepStack + H₀ * diag(F_k, F_k) * E₀`

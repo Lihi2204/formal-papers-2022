@@ -567,7 +567,7 @@ theorem abs_zTestInfluence_le {k L : ℕ} (plan : StepStressPlan k L) (β : ℝ)
     (θ₀ m v : EuclideanSpace ℝ (Fin 2)) (N : ℕ) :
     |√((N : ℝ) / quadVar plan β θ₀ m) * ⟪m, v⟫| ≤
       √((N : ℝ) / quadVar plan β θ₀ m) * ‖m‖ * ‖v‖ := by
-  rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _), mul_assoc]
+  rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg ((N : ℝ) / quadVar plan β θ₀ m)), mul_assoc]
   exact mul_le_mul_of_nonneg_left (abs_real_inner_le_norm m v) (Real.sqrt_nonneg _)
 
 /-! ### 4. Contiguous Alternatives, Repaired Power, and Asymmetric Counterexample -/

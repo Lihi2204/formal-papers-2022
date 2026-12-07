@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2201_11947.KilledGaussian
 # Uniform Green Function Inequality on Lattice Balls for $d \ge 3$
 
 This module formalizes discrete integral-comparison estimates, diffusive ball exit-time tails, and
-Proposition 2.2(a) (`\label{p:ugi}`, `\label{eq:ugid}`) of `arXiv:2201.11947v3` on $\mathbb{Z}^d$
+Proposition 2.2(a) (`\label{p:ugi}`, `\label{eq:ugid}`) of `arXiv:2201.11947v2` on $\mathbb{Z}^d$
 (`Fin d → ℤ`) under standard Lean axioms:
 1. **Discrete integral-comparison bounds**: telescoping bounds for $\sum n^{-d/2}$ ($d \ge 3$),
    harmonic series bounds $\sum_{n = A}^B n^{-1}$ via `Real.log`, polynomial-times-exponential
@@ -32,7 +32,7 @@ Proposition 2.2(a) (`\label{p:ugi}`, `\label{eq:ugid}`) of `arXiv:2201.11947v3` 
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`): Proposition 2.2(a)
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`): Proposition 2.2(a)
   (`\label{p:ugi}`, `\label{eq:ugid}`), Section 4 (`\label{sec:ugi}`, `\label{eq:int}`).
 
 -/

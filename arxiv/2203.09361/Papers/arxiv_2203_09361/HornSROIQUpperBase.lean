@@ -239,10 +239,12 @@ theorem poly_unary_le' {α : Type} {enc : α ↪ List Bool} {f g : α → ℕ}
   have hsub := ComputableInPolyTime.unary_sub' hf hg
   exact (ComputableInPolyTime.unary_beq hsub (ComputableInPolyTime.const 0)).of_enc_eq fun x => by
     congr 1
-    by_cases h : f x ≤ g x
-    · simp [h, Nat.sub_eq_zero_of_le h]
+    rcases Nat.lt_or_ge (g x) (f x) with h | h
     · have hpos : 0 < f x - g x := by omega
-      simp [h, Nat.ne_of_gt hpos]
+      have hnot : ¬ (f x ≤ g x) := by omega
+      simp [hnot, Nat.ne_of_gt hpos]
+    · have hsub0 : f x - g x = 0 := by omega
+      simp [h, hsub0]
 
 /-- Poly-time unary `<` comparison. -/
 theorem poly_unary_lt' {α : Type} {enc : α ↪ List Bool} {f g : α → ℕ}

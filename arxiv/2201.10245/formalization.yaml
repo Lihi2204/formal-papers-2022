@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2201.10245"
     source_category: "arxiv"
     arxiv: "2201.10245"
+    arxiv_version: "v2"
     submitted_date: "2022-01-25"
     updated_date: "2022-06-22"
     venue: "arXiv cs.LG (2022)"

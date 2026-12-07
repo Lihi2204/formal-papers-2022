@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Simultaneous Dynamic-Ramping Scheduling, Binary PWA Models, and Multi-Energy Case Study
 
 Analytic, conservative-approximation, mixed-integer piecewise-affine (PWA), and multi-energy system
-results for `(P)` in Baader, Althaus, Bardow, and Dahmen (`arXiv:2205.14598v1`).
+results for `(P)` in Baader, Althaus, Bardow, and Dahmen (`arXiv:2205.14598v3`).
 
 ## Main declarations
 
@@ -42,11 +42,11 @@ results for `(P)` in Baader, Althaus, Bardow, and Dahmen (`arXiv:2205.14598v1`).
   `caseStudyProblem_isWellPosed`, `caseStudySteadyTrajectory_isFeasible`,
   `caseStudy_collocation_and_binary_counts`.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `ms.tex`: `ll. 159–273` and `ll. 718–739`.
-- `supplement.tex`: `(S29)`–`(S30)` and `ll. 497–575`.
-- Errata: see `README.md#formalization-notes`.
+- `supplement.tex`: `(S28)`–`(S30)` and `ll. 497–575`; see `README.md#formalization-notes` for
+  discrepancy and empirical-data notes.
 -/
 
 public section
@@ -376,7 +376,7 @@ noncomputable def pwaSegmentIndex (ρNom : ℝ) (z : Fin 2 → ℝ) : Fin 2 × F
 theorem pwaSegmentIndex_def (ρNom : ℝ) (z : Fin 2 → ℝ) :
     pwaSegmentIndex ρNom z = (if z 0 < ρNom then 0 else 1, if z 1 < 0 then 0 else 1) := by rfl
 
-/-- Global 4-segment piecewise-affine ramping limit (`supplement.tex`, `(S29)`). -/
+/-- Global 4-segment piecewise-affine ramping limit (`supplement.tex`, `(S28)`–`(S29)`). -/
 noncomputable def pwaRampingBound (ρNom : ℝ) (a₀ aRho aDrho : Fin 2 × Fin 2 → ℝ)
     (z : Fin 2 → ℝ) : ℝ :=
   let p := pwaSegmentIndex ρNom z; pwaAffineBound (a₀ p) (aRho p) (aDrho p) z
@@ -646,7 +646,12 @@ theorem caseStudyUnits_cogeneration_output :
    fun i hi ↦ by fin_cases i <;> simp_all [caseStudyUnits, heatForm, elecForm]⟩
 
 /-- 24-hour simultaneous scheduling problem `SchedulingProblem 3 6` for the 6-unit multi-energy
-system with second-order 4-segment `pwaRampingBound` and 4-segment `pwaHeatDemand`. -/
+system (`ms.tex:718–778`, `supplement.tex:516–575`). Uses the exact Table S5 capacities,
+efficiencies, and minimum part-load fractions (`caseStudyUnits`, with 1-segment proportional
+efficiency curves) and exact Table S4 production-rate bounds `[4.2, 6.3]`, while substituting
+illustrative synthetic electricity/gas prices, inflexible demands, and 4-segment PWA
+ramping/heat-demand regression coefficients for the external SMARD/HECI datasets and numerical
+`51×51` / `11×11×11` regression fits not printed in the manuscript. -/
 noncomputable def caseStudyProblem : SchedulingProblem 3 6 where
   t₀ := 0; tf := 24; ρNom := 21 / 4; delta := 2
   rampMin := fun

@@ -48,8 +48,8 @@ $\mu = 2$ from Section 1 of S. A. Dar, M. Kamarujjama, and R. B. Paris, `arXiv:2
   `Papers.arxiv_2205_03161.integrableOn_cpow_mul_sin_div_exp_sub_one_Ioi`,
   `Papers.arxiv_2205_03161.integral_cpow_mul_sin_div_exp_sub_one_Ioi`: integrability and
   closed-form Hurwitz
-  Dirichlet evaluations of $\int_0^\infty x^{\mu - 1} \cos(b x) / (e^{a x} - 1)\,dx$ and
-  $\int_0^\infty x^{\mu - 1} \sin(b x) / (e^{a x} - 1)\,dx$ for $a > 0$ and $|\mathrm{Im}(b)| < a$,
+  Dirichlet evaluations of  $\int_0^\infty x^{\mu - 1} \cos(b x) / (e^{a x} - 1)\,dx$ and
+  $\int_0^\infty x^{\mu - 1} \sin(b x) / (e^{a x} - 1)\,dx$ for $|\mathrm{Im}(b)| < \mathrm{Re}(a)$,
   together with divergence sharpness witnesses
   `Papers.arxiv_2205_03161.not_integrableOn_cos_div_exp_sub_one_of_le_im` and
   `Papers.arxiv_2205_03161.not_integrableOn_cos_pi_div_exp_two_pi_sub_one`.
@@ -64,7 +64,7 @@ $\mu = 2$ from Section 1 of S. A. Dar, M. Kamarujjama, and R. B. Paris, `arXiv:2
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.03161v1`, Section 1):
-  - `\label{e16}` (line 96): `Papers.arxiv_2205_03161.fourierSineTransform`,
+  - `(1.6)` (line 96): `Papers.arxiv_2205_03161.fourierSineTransform`,
     `Papers.arxiv_2205_03161.fourierCosineTransform`,
     `Papers.arxiv_2205_03161.realFourierSineTransform`,
     `Papers.arxiv_2205_03161.realFourierCosineTransform`,
@@ -82,13 +82,13 @@ $\mu = 2$ from Section 1 of S. A. Dar, M. Kamarujjama, and R. B. Paris, `arXiv:2
     `Papers.arxiv_2205_03161.not_integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi_of_le_im`,
     `Papers.arxiv_2205_03161.not_integrableOn_cos_div_exp_sub_one_of_le_im`,
     `Papers.arxiv_2205_03161.not_integrableOn_cos_pi_div_exp_two_pi_sub_one`.
-  - `\label{e17a}` (line 104): `Papers.arxiv_2205_03161.ramanujanCosineIntegral_one`,
+  - `(1.7a)` (line 104): `Papers.arxiv_2205_03161.ramanujanCosineIntegral_one`,
     `Papers.arxiv_2205_03161.integral_mul_cos_pi_div_exp_two_pi_sub_one_Ioi`,
     `Papers.arxiv_2205_03161.realRamanujanCosineIntegral_one`,
     `Papers.arxiv_2205_03161.real_integral_mul_cos_pi_div_exp_two_pi_sub_one_Ioi`,
     `Papers.arxiv_2205_03161.ramanujanCosineIntegral_one_zero`,
     `Papers.arxiv_2205_03161.realRamanujanCosineIntegral_one_zero`.
-  - `\label{e17b}` (line 108): `Papers.arxiv_2205_03161.ramanujanSineIntegral_one`,
+  - `(1.7b)` (line 108): `Papers.arxiv_2205_03161.ramanujanSineIntegral_one`,
     `Papers.arxiv_2205_03161.ramanujanSineIntegral_one_eq_polygamma`,
     `Papers.arxiv_2205_03161.integral_mul_sin_pi_div_exp_two_pi_sub_one_Ioi`,
     `Papers.arxiv_2205_03161.integral_mul_sin_pi_div_exp_two_pi_sub_one_Ioi_eq_polygamma`,
@@ -96,7 +96,7 @@ $\mu = 2$ from Section 1 of S. A. Dar, M. Kamarujjama, and R. B. Paris, `arXiv:2
     `Papers.arxiv_2205_03161.integral_mul_sin_pi_ofReal_div_exp_two_pi_sub_one_Ioi`,
     `Papers.arxiv_2205_03161.realRamanujanSineIntegral_one`,
     `Papers.arxiv_2205_03161.real_integral_mul_sin_pi_div_exp_two_pi_sub_one_Ioi`.
-  - `\label{e19}` (line 122): `Papers.arxiv_2205_03161.ramanujanSineIntegral`,
+  - `(1.9)` (line 122): `Papers.arxiv_2205_03161.ramanujanSineIntegral`,
     `Papers.arxiv_2205_03161.ramanujanCosineIntegral`,
     `Papers.arxiv_2205_03161.realRamanujanSineIntegral`,
     `Papers.arxiv_2205_03161.realRamanujanCosineIntegral`,
@@ -112,21 +112,21 @@ $\mu = 2$ from Section 1 of S. A. Dar, M. Kamarujjama, and R. B. Paris, `arXiv:2
 * `arXiv:2205.03161v1`, Section 1, lines 98--102: the prose condition $\mathrm{Re}(z) > 0$ and
   $\mathrm{Re}(b) > 0$ preceding the Mellin transforms of $\cos(b x)/(e^{a x} - 1)$ and
   $\sin(b x)/(e^{a x} - 1)$ mentions an unbound variable $z$ and does not prevent exponential
-  divergence at $+\infty$ when $|\mathrm{Im}(b)| \ge a$ (witnessed for $a = 1$, $b = 1 + 2 i$,
-  $\mu = 2$ with $\mathrm{Re}(b) = 1 > 0$ by
+  divergence at $+\infty$ when $|\mathrm{Im}(b)| \ge \mathrm{Re}(a)$ (witnessed for $a = 1$,
+  $b = 1 + 2 i$, $\mu = 2$ with $\mathrm{Re}(b) = 1 > 0$ by
   `Papers.arxiv_2205_03161.not_integrableOn_cos_div_exp_sub_one_of_le_im`) or divergence at $0^+$
-  when
-  $\mathrm{Re}(\mu) \le 1$ in the cosine case (witnessed at $\mu = 1$ by
+  when $\mathrm{Re}(\mu) \le 1$ in the cosine case (witnessed at $\mu = 1$ by
   `Papers.arxiv_2205_03161.not_integrableOn_cos_pi_div_exp_two_pi_sub_one`). The sharp convergence
-  hypothesis for the Hurwitz Dirichlet representations is $a > 0$, $|\mathrm{Im}(b)| < a$, and
-  $\mathrm{Re}(\mu) > 1$ (with $\mathrm{Re}(\mu) > 0$ sufficient for integrability of the sine
-  integral). (In `\label{e17a}`, the nonzero-denominator condition $n \ne 0$ and strip condition
-  $|\mathrm{Im}(n)| < 2$ for complex $n$ are made explicit, with the removable $n = 0$ value
-  $1 / 24$ recorded separately in `Papers.arxiv_2205_03161.ramanujanCosineIntegral_one_zero` and
+  hypothesis for the Hurwitz Dirichlet representations is $|\mathrm{Im}(b)| < \mathrm{Re}(a)$ (which
+  implies $\mathrm{Re}(a) > 0$) and $\mathrm{Re}(\mu) > 1$ (with $\mathrm{Re}(\mu) > 0$ sufficient
+  for integrability of the sine integral). (In `(1.7a)`, the nonzero-denominator condition $n \ne 0$
+  and strip condition $|\mathrm{Im}(n)| < 2$ for complex $n$ are made explicit, with the removable
+  $n = 0$ value $1 / 24$ recorded separately in
+  `Papers.arxiv_2205_03161.ramanujanCosineIntegral_one_zero` and
   `Papers.arxiv_2205_03161.realRamanujanCosineIntegral_one_zero`.)
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -148,7 +148,7 @@ def fourierSineTransform (g : ℝ → ℂ) (b : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2205_03161.fourierSineTransform`. -/
 theorem fourierSineTransform_def (g : ℝ → ℂ) (b : ℝ) :
-    fourierSineTransform g b = ∫ x in Set.Ioi (0 : ℝ), g x * (Real.sin (b * x) : ℂ) := rfl
+    fourierSineTransform g b = ∫ x in Set.Ioi (0 : ℝ), g x * (Real.sin (b * x) : ℂ) := by rfl
 
 @[simp, grind =]
 theorem fourierSineTransform_zero_right (g : ℝ → ℂ) : fourierSineTransform g 0 = 0 := by
@@ -166,7 +166,7 @@ def fourierCosineTransform (g : ℝ → ℂ) (b : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2205_03161.fourierCosineTransform`. -/
 theorem fourierCosineTransform_def (g : ℝ → ℂ) (b : ℝ) :
-    fourierCosineTransform g b = ∫ x in Set.Ioi (0 : ℝ), g x * (Real.cos (b * x) : ℂ) := rfl
+    fourierCosineTransform g b = ∫ x in Set.Ioi (0 : ℝ), g x * (Real.cos (b * x) : ℂ) := by rfl
 
 @[simp, grind =]
 theorem fourierCosineTransform_zero_right (g : ℝ → ℂ) :
@@ -189,7 +189,7 @@ def realFourierSineTransform (g : ℝ → ℝ) (b : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2205_03161.realFourierSineTransform`. -/
 theorem realFourierSineTransform_def (g : ℝ → ℝ) (b : ℝ) :
-    realFourierSineTransform g b = ∫ x in Set.Ioi (0 : ℝ), g x * Real.sin (b * x) := rfl
+    realFourierSineTransform g b = ∫ x in Set.Ioi (0 : ℝ), g x * Real.sin (b * x) := by rfl
 
 @[simp, grind =]
 theorem realFourierSineTransform_zero_right (g : ℝ → ℝ) : realFourierSineTransform g 0 = 0 := by
@@ -207,7 +207,7 @@ def realFourierCosineTransform (g : ℝ → ℝ) (b : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2205_03161.realFourierCosineTransform`. -/
 theorem realFourierCosineTransform_def (g : ℝ → ℝ) (b : ℝ) :
-    realFourierCosineTransform g b = ∫ x in Set.Ioi (0 : ℝ), g x * Real.cos (b * x) := rfl
+    realFourierCosineTransform g b = ∫ x in Set.Ioi (0 : ℝ), g x * Real.cos (b * x) := by rfl
 
 @[simp, grind =]
 theorem realFourierCosineTransform_zero_right (g : ℝ → ℝ) :
@@ -254,7 +254,9 @@ def ramanujanSineIntegral (m n : ℂ) : ℂ :=
 theorem ramanujanSineIntegral_def (m n : ℂ) :
     ramanujanSineIntegral m n =
       ∫ x in Set.Ioi (0 : ℝ),
-        ((x : ℂ) ^ m / (Complex.exp (2 * Real.pi * x) - 1)) * Complex.sin (Real.pi * n * x) := rfl
+        ((x : ℂ) ^ m / (Complex.exp (2 * Real.pi * x) - 1)) *
+          Complex.sin (Real.pi * n * x) := by
+  rfl
 
 @[simp, grind =]
 theorem ramanujanSineIntegral_zero_right (m : ℂ) : ramanujanSineIntegral m 0 = 0 := by
@@ -276,7 +278,9 @@ def ramanujanCosineIntegral (m n : ℂ) : ℂ :=
 theorem ramanujanCosineIntegral_def (m n : ℂ) :
     ramanujanCosineIntegral m n =
       ∫ x in Set.Ioi (0 : ℝ),
-        ((x : ℂ) ^ m / (Complex.exp (2 * Real.pi * x) - 1)) * Complex.cos (Real.pi * n * x) := rfl
+        ((x : ℂ) ^ m / (Complex.exp (2 * Real.pi * x) - 1)) *
+          Complex.cos (Real.pi * n * x) := by
+  rfl
 
 @[simp, grind =]
 theorem ramanujanCosineIntegral_neg_right (m n : ℂ) :
@@ -298,7 +302,7 @@ def realRamanujanSineIntegral (m n : ℝ) : ℝ :=
 theorem realRamanujanSineIntegral_def (m n : ℝ) :
     realRamanujanSineIntegral m n =
       ∫ x in Set.Ioi (0 : ℝ),
-        (x ^ m / (Real.exp (2 * Real.pi * x) - 1)) * Real.sin (Real.pi * n * x) := rfl
+        (x ^ m / (Real.exp (2 * Real.pi * x) - 1)) * Real.sin (Real.pi * n * x) := by rfl
 
 @[simp, grind =]
 theorem realRamanujanSineIntegral_zero_right (m : ℝ) : realRamanujanSineIntegral m 0 = 0 := by
@@ -320,7 +324,7 @@ def realRamanujanCosineIntegral (m n : ℝ) : ℝ :=
 theorem realRamanujanCosineIntegral_def (m n : ℝ) :
     realRamanujanCosineIntegral m n =
       ∫ x in Set.Ioi (0 : ℝ),
-        (x ^ m / (Real.exp (2 * Real.pi * x) - 1)) * Real.cos (Real.pi * n * x) := rfl
+        (x ^ m / (Real.exp (2 * Real.pi * x) - 1)) * Real.cos (Real.pi * n * x) := by rfl
 
 @[simp, grind =]
 theorem realRamanujanCosineIntegral_neg_right (m n : ℝ) :
@@ -333,7 +337,7 @@ transform of $x \mapsto x^m / (e^{2\pi x} - 1)$ at frequency $\pi n$. -/
 theorem realRamanujanSineIntegral_eq_realFourierSineTransform (m n : ℝ) :
     realRamanujanSineIntegral m n =
       realFourierSineTransform
-        (fun x : ℝ ↦ x ^ m / (Real.exp (2 * Real.pi * x) - 1)) (Real.pi * n) :=
+        (fun x : ℝ ↦ x ^ m / (Real.exp (2 * Real.pi * x) - 1)) (Real.pi * n) := by
   rfl
 
 /-- Bridge expressing `Papers.arxiv_2205_03161.realRamanujanCosineIntegral m n` as the infinite
@@ -342,7 +346,7 @@ cosine transform of $x \mapsto x^m / (e^{2\pi x} - 1)$ at frequency $\pi n$. -/
 theorem realRamanujanCosineIntegral_eq_realFourierCosineTransform (m n : ℝ) :
     realRamanujanCosineIntegral m n =
       realFourierCosineTransform
-        (fun x : ℝ ↦ x ^ m / (Real.exp (2 * Real.pi * x) - 1)) (Real.pi * n) :=
+        (fun x : ℝ ↦ x ^ m / (Real.exp (2 * Real.pi * x) - 1)) (Real.pi * n) := by
   rfl
 
 end RealRamanujan
@@ -401,7 +405,7 @@ def hurwitzDirichlet (μ z : ℂ) : ℂ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2205_03161.hurwitzDirichlet`. -/
 theorem hurwitzDirichlet_def (μ z : ℂ) :
-    hurwitzDirichlet μ z = ∑' k : ℕ, ((k : ℂ) + z) ^ (-μ) := rfl
+    hurwitzDirichlet μ z = ∑' k : ℕ, ((k : ℂ) + z) ^ (-μ) := by rfl
 
 /-- Absolute convergence of the Hurwitz Dirichlet series $\sum_{k=0}^\infty (k + z)^{-\mu}$ for
 $\mathrm{Re}(\mu) > 1$ and $z$ avoiding the nonpositive integers ($\forall k \in \mathbb{N},\
@@ -780,8 +784,23 @@ private theorem integrableOn_rpow_mul_exp_div_exp_sub_one_Ioi {a σ r : ℝ}
       _ = (1 - Real.exp (-a))⁻¹ * (x ^ (σ - 1) * Real.exp (-(a - r) * x)) := by
           rw [← Real.exp_sub]; congr 3; ring
 
-private theorem integrableOn_cpow_mul_exp_div_exp_sub_one_Ioi {a : ℝ} {c μ : ℂ} (ha : 0 < a)
-    (hc : c.re < a) (hμ : 1 < μ.re) :
+private lemma complex_exp_mul_sub_one_ne_zero {a : ℂ} {x : ℝ} (ha : 0 < a.re) (hx : 0 < x) :
+    Complex.exp (a * x) - 1 ≠ 0 := by
+  intro h0
+  have h1 : Complex.exp (a * x) = 1 := sub_eq_zero.mp h0
+  have hnorm : ‖Complex.exp (a * x)‖ = 1 := by rw [h1, norm_one]
+  rw [norm_exp, show (a * (x : ℂ)).re = a.re * x by simp] at hnorm
+  linarith [Real.one_lt_exp_iff.mpr (mul_pos ha hx)]
+
+private lemma exp_re_mul_sub_one_le_norm_exp_mul_sub_one {a : ℂ} {x : ℝ} :
+    Real.exp (a.re * x) - 1 ≤ ‖Complex.exp (a * x) - 1‖ := by
+  calc Real.exp (a.re * x) - 1
+      = ‖Complex.exp (a * x)‖ - ‖(1 : ℂ)‖ := by
+          rw [norm_exp, show (a * (x : ℂ)).re = a.re * x by simp, norm_one]
+    _ ≤ ‖Complex.exp (a * x) - 1‖ := norm_sub_norm_le _ _
+
+private theorem integrableOn_cpow_mul_exp_div_exp_sub_one_Ioi {a c μ : ℂ} (ha : 0 < a.re)
+    (hc : c.re < a.re) (hμ : 1 < μ.re) :
     IntegrableOn
       (fun x : ℝ ↦ (x : ℂ) ^ (μ - 1) * Complex.exp (c * x) / (Complex.exp (a * x) - 1))
       (Set.Ioi 0) := by
@@ -790,24 +809,24 @@ private theorem integrableOn_cpow_mul_exp_div_exp_sub_one_Ioi {a : ℝ} {c μ : 
     refine ((ContinuousOn.cpow_const continuous_ofReal.continuousOn
       fun x hx ↦ Or.inl (by simpa using hx)).mul (by fun_prop)).div (by fun_prop) ?_
     intro x hx
-    have hden : Complex.exp (a * x) - 1 = ((Real.exp (a * x) - 1 : ℝ) : ℂ) := by push_cast; rfl
-    rw [hden]; exact ofReal_ne_zero.mpr (exp_mul_sub_one_pos ha hx).ne'
-  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    have hden : Complex.exp (a * x) - 1 = ((Real.exp (a * x) - 1 : ℝ) : ℂ) := by push_cast; rfl
-    have hden_pos : 0 < Real.exp (a * x) - 1 := exp_mul_sub_one_pos ha hx
-    rw [norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx, sub_re, one_re, norm_exp, hden,
-      norm_real, Real.norm_of_nonneg hden_pos.le]
+    exact complex_exp_mul_sub_one_ne_zero ha hx
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x (hx : 0 < x)
+    have hden_pos : 0 < Real.exp (a.re * x) - 1 := exp_mul_sub_one_pos ha hx
+    rw [norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx, sub_re, one_re, norm_exp]
     have hre : (c * (x : ℂ)).re = c.re * x := by simp [mul_re]
     rw [hre]
+    exact div_le_div_of_nonneg_left (mul_nonneg (Real.rpow_nonneg hx.le _) (Real.exp_pos _).le)
+      hden_pos exp_re_mul_sub_one_le_norm_exp_mul_sub_one
 
-/-- For $a > 0$, $|\mathrm{Im}(b)| < a$, and $\mathrm{Re}(\mu) > 1$, the Mellin--Bose--Einstein
-cosine integrand $x \mapsto x^{\mu - 1} \cos(b x) / (e^{a x} - 1)$ is integrable on $(0, \infty)$.
--/
-theorem integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi {a : ℝ} {b μ : ℂ} (ha : 0 < a)
-    (hb : |b.im| < a) (hμ : 1 < μ.re) :
+/-- For $|\mathrm{Im}(b)| < \mathrm{Re}(a)$ and $\mathrm{Re}(\mu) > 1$, the
+Mellin--Bose--Einstein cosine integrand $x \mapsto x^{\mu - 1} \cos(b x) / (e^{a x} - 1)$ is
+integrable on $(0, \infty)$. -/
+theorem integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi {a b μ : ℂ}
+    (hb : |b.im| < a.re) (hμ : 1 < μ.re) :
     IntegrableOn
       (fun x : ℝ ↦ (x : ℂ) ^ (μ - 1) * Complex.cos (b * x) / (Complex.exp (a * x) - 1))
       (Set.Ioi 0) := by
+  have ha : 0 < a.re := (abs_nonneg b.im).trans_lt hb
   have hdom := integrableOn_rpow_mul_exp_div_exp_sub_one_Ioi ha hb hμ
   have hcont : ContinuousOn
       (fun x : ℝ ↦ (x : ℂ) ^ (μ - 1) * Complex.cos (b * x) / (Complex.exp (a * x) - 1))
@@ -815,25 +834,24 @@ theorem integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi {a : ℝ} {b μ : ℂ} (ha
     refine ((ContinuousOn.cpow_const continuous_ofReal.continuousOn
       fun x hx ↦ Or.inl (by simpa using hx)).mul (by fun_prop)).div (by fun_prop) ?_
     intro x hx
-    have hden : Complex.exp (a * x) - 1 = ((Real.exp (a * x) - 1 : ℝ) : ℂ) := by push_cast; rfl
-    rw [hden]; exact ofReal_ne_zero.mpr (exp_mul_sub_one_pos ha hx).ne'
+    exact complex_exp_mul_sub_one_ne_zero ha hx
   refine hdom.mono' (hcont.aestronglyMeasurable measurableSet_Ioi) ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-  have hden : Complex.exp (a * x) - 1 = ((Real.exp (a * x) - 1 : ℝ) : ℂ) := by push_cast; rfl
-  have hden_pos : 0 < Real.exp (a * x) - 1 := exp_mul_sub_one_pos ha hx
-  rw [norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx, sub_re, one_re, hden,
-    norm_real, Real.norm_of_nonneg hden_pos.le]
-  exact div_le_div_of_nonneg_right
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with x (hx : 0 < x)
+  have hden_pos : 0 < Real.exp (a.re * x) - 1 := exp_mul_sub_one_pos ha hx
+  rw [norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx, sub_re, one_re]
+  exact div_le_div₀ (mul_nonneg (Real.rpow_nonneg hx.le _) (Real.exp_pos _).le)
     (mul_le_mul_of_nonneg_left (norm_cos_mul_ofReal_le b hx.le) (Real.rpow_nonneg hx.le _))
-    hden_pos.le
+    hden_pos exp_re_mul_sub_one_le_norm_exp_mul_sub_one
 
-/-- For $a > 0$, $|\mathrm{Im}(b)| < a$, and $\mathrm{Re}(\mu) > 0$, the Mellin--Bose--Einstein
-sine integrand $x \mapsto x^{\mu - 1} \sin(b x) / (e^{a x} - 1)$ is integrable on $(0, \infty)$. -/
-theorem integrableOn_cpow_mul_sin_div_exp_sub_one_Ioi {a : ℝ} {b μ : ℂ} (ha : 0 < a)
-    (hb : |b.im| < a) (hμ : 0 < μ.re) :
+/-- For $|\mathrm{Im}(b)| < \mathrm{Re}(a)$ and $\mathrm{Re}(\mu) > 0$, the
+Mellin--Bose--Einstein sine integrand $x \mapsto x^{\mu - 1} \sin(b x) / (e^{a x} - 1)$ is
+integrable on $(0, \infty)$. -/
+theorem integrableOn_cpow_mul_sin_div_exp_sub_one_Ioi {a b μ : ℂ}
+    (hb : |b.im| < a.re) (hμ : 0 < μ.re) :
     IntegrableOn
       (fun x : ℝ ↦ (x : ℂ) ^ (μ - 1) * Complex.sin (b * x) / (Complex.exp (a * x) - 1))
       (Set.Ioi 0) := by
+  have ha : 0 < a.re := (abs_nonneg b.im).trans_lt hb
   have hmeas : ∀ s ⊆ Set.Ioi (0 : ℝ), MeasurableSet s →
       AEStronglyMeasurable
         (fun x : ℝ ↦ (x : ℂ) ^ (μ - 1) * Complex.sin (b * x) / (Complex.exp (a * x) - 1))
@@ -843,102 +861,126 @@ theorem integrableOn_cpow_mul_sin_div_exp_sub_one_Ioi {a : ℝ} {b μ : ℂ} (ha
     refine ((ContinuousOn.cpow_const continuous_ofReal.continuousOn
       fun x hx ↦ Or.inl (by simpa using hs hx)).mul (by fun_prop)).div (by fun_prop) ?_
     intro x hx
-    have hden : Complex.exp (a * x) - 1 = ((Real.exp (a * x) - 1 : ℝ) : ℂ) := by push_cast; rfl
-    rw [hden]; exact ofReal_ne_zero.mpr (exp_mul_sub_one_pos ha (hs hx)).ne'
+    exact complex_exp_mul_sub_one_ne_zero ha (hs hx)
   rw [split_Ioi_zero]
   refine IntegrableOn.union ?_ ?_
   · have hpow : IntegrableOn (fun x : ℝ ↦ x ^ (μ.re - 1)) (Ioo 0 1) :=
       (intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).2 (by linarith)
-    refine (hpow.const_mul (‖b‖ * Real.exp |b.im| / a)).mono'
+    refine (hpow.const_mul (‖b‖ * Real.exp |b.im| / a.re)).mono'
       (hmeas _ (fun _ hx ↦ hx.1) measurableSet_Ioo) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
     have hx0 : 0 < x := hx.1
-    have hden : Complex.exp (a * x) - 1 = ((Real.exp (a * x) - 1 : ℝ) : ℂ) := by push_cast; rfl
-    have hden_pos : 0 < Real.exp (a * x) - 1 := exp_mul_sub_one_pos ha hx0
-    rw [norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx0, sub_re, one_re, hden,
-      norm_real, Real.norm_of_nonneg hden_pos.le]
-    calc x ^ (μ.re - 1) * ‖Complex.sin (b * x)‖ / (Real.exp (a * x) - 1)
-        ≤ (x ^ (μ.re - 1) * (‖b‖ * Real.exp |b.im| * x)) / (a * x) :=
+    have hden_pos : 0 < Real.exp (a.re * x) - 1 := exp_mul_sub_one_pos ha hx0
+    rw [norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx0, sub_re, one_re]
+    calc x ^ (μ.re - 1) * ‖Complex.sin (b * x)‖ / ‖Complex.exp (a * x) - 1‖
+        ≤ x ^ (μ.re - 1) * ‖Complex.sin (b * x)‖ / (Real.exp (a.re * x) - 1) :=
+          div_le_div_of_nonneg_left (by positivity) hden_pos
+            exp_re_mul_sub_one_le_norm_exp_mul_sub_one
+      _ ≤ (x ^ (μ.re - 1) * (‖b‖ * Real.exp |b.im| * x)) / (a.re * x) :=
           div_le_div₀ (by positivity)
             (mul_le_mul_of_nonneg_left (norm_sin_mul_ofReal_le_linear b hx0.le hx.2.le)
               (Real.rpow_nonneg hx0.le _))
             (mul_pos ha hx0) mul_le_exp_mul_sub_one
-      _ = ‖b‖ * Real.exp |b.im| / a * x ^ (μ.re - 1) * (x / x) := by ring
-      _ = ‖b‖ * Real.exp |b.im| / a * x ^ (μ.re - 1) := by rw [div_self hx0.ne', mul_one]
+      _ = ‖b‖ * Real.exp |b.im| / a.re * x ^ (μ.re - 1) * (x / x) := by ring
+      _ = ‖b‖ * Real.exp |b.im| / a.re * x ^ (μ.re - 1) := by rw [div_self hx0.ne', mul_one]
   · have htail_all : IntegrableOn
-        (fun x : ℝ ↦ x ^ (μ.re - 1) * Real.exp (-(a - |b.im|) * x ^ (1 : ℝ))) (Set.Ioi 0) :=
+        (fun x : ℝ ↦ x ^ (μ.re - 1) * Real.exp (-(a.re - |b.im|) * x ^ (1 : ℝ))) (Set.Ioi 0) :=
       integrableOn_rpow_mul_exp_neg_mul_rpow (by linarith) zero_lt_one (sub_pos.mpr hb)
     have htail : IntegrableOn
-        (fun x : ℝ ↦ x ^ (μ.re - 1) * Real.exp (-(a - |b.im|) * x)) (Ici 1) :=
+        (fun x : ℝ ↦ x ^ (μ.re - 1) * Real.exp (-(a.re - |b.im|) * x)) (Ici 1) :=
       (htail_all.mono_set fun _ (hx : _ ∈ Ici (1 : ℝ)) ↦ zero_lt_one.trans_le hx).congr_fun
         (fun _ _ ↦ by simp) measurableSet_Ici
-    have h1a : 0 < 1 - Real.exp (-a) :=
+    have h1a : 0 < 1 - Real.exp (-a.re) :=
       sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr ha))
-    refine (htail.const_mul (1 - Real.exp (-a))⁻¹).mono'
+    refine (htail.const_mul (1 - Real.exp (-a.re))⁻¹).mono'
       (hmeas _ (fun _ (hx : _ ∈ Ici (1 : ℝ)) ↦ zero_lt_one.trans_le hx) measurableSet_Ici) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ici] with x (hx : 1 ≤ x)
     have hx0 : 0 < x := zero_lt_one.trans_le hx
-    have hden : Complex.exp (a * x) - 1 = ((Real.exp (a * x) - 1 : ℝ) : ℂ) := by push_cast; rfl
-    have hden_pos : 0 < Real.exp (a * x) - 1 := exp_mul_sub_one_pos ha hx0
-    rw [norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx0, sub_re, one_re, hden,
-      norm_real, Real.norm_of_nonneg hden_pos.le]
-    calc x ^ (μ.re - 1) * ‖Complex.sin (b * x)‖ / (Real.exp (a * x) - 1)
-        ≤ x ^ (μ.re - 1) * Real.exp (|b.im| * x) / ((1 - Real.exp (-a)) * Real.exp (a * x)) :=
+    have hden_pos : 0 < Real.exp (a.re * x) - 1 := exp_mul_sub_one_pos ha hx0
+    rw [norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx0, sub_re, one_re]
+    calc x ^ (μ.re - 1) * ‖Complex.sin (b * x)‖ / ‖Complex.exp (a * x) - 1‖
+        ≤ x ^ (μ.re - 1) * ‖Complex.sin (b * x)‖ / (Real.exp (a.re * x) - 1) :=
+          div_le_div_of_nonneg_left (by positivity) hden_pos
+            exp_re_mul_sub_one_le_norm_exp_mul_sub_one
+      _ ≤ x ^ (μ.re - 1) * Real.exp (|b.im| * x) /
+            ((1 - Real.exp (-a.re)) * Real.exp (a.re * x)) :=
           div_le_div₀ (by positivity)
             (mul_le_mul_of_nonneg_left (norm_sin_mul_ofReal_le b hx0.le)
               (Real.rpow_nonneg hx0.le _))
             (by positivity) (exp_sub_one_ge_mul_exp_of_ge_one ha hx)
-      _ = (1 - Real.exp (-a))⁻¹ * (x ^ (μ.re - 1) *
-            (Real.exp (|b.im| * x) / Real.exp (a * x))) := by
-          field_simp [h1a.ne', (Real.exp_pos (a * x)).ne']
-      _ = (1 - Real.exp (-a))⁻¹ * (x ^ (μ.re - 1) * Real.exp (-(a - |b.im|) * x)) := by
+      _ = (1 - Real.exp (-a.re))⁻¹ * (x ^ (μ.re - 1) *
+            (Real.exp (|b.im| * x) / Real.exp (a.re * x))) := by
+          field_simp [h1a.ne', (Real.exp_pos (a.re * x)).ne']
+      _ = (1 - Real.exp (-a.re))⁻¹ * (x ^ (μ.re - 1) * Real.exp (-(a.re - |b.im|) * x)) := by
           rw [← Real.exp_sub]; congr 3; ring
 
-private lemma ofReal_pos_mul_cpow {a : ℝ} (ha : 0 < a) {w : ℂ} (hw : w ≠ 0) (s : ℂ) :
-    ((a : ℂ) * w) ^ s = (a : ℂ) ^ s * w ^ s := by
-  have ha0 : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
-  rw [cpow_def_of_ne_zero (mul_ne_zero ha0 hw), cpow_def_of_ne_zero ha0, cpow_def_of_ne_zero hw,
-    log_ofReal_mul ha hw, ← ofReal_log ha.le, add_mul, exp_add]
+private lemma mul_cpow_of_re_pos {a w : ℂ} (ha : 0 < a.re) (haw : 0 < (a * w).re) (s : ℂ) :
+    (a * w) ^ s = a ^ s * w ^ s := by
+  have ha0 : a ≠ 0 := fun h ↦ by simp [h] at ha
+  have haw0 : a * w ≠ 0 := fun h ↦ by simp [h] at haw
+  have hw0 : w ≠ 0 := right_ne_zero_of_mul haw0
+  have ha_arg : |a.arg| < Real.pi / 2 := abs_arg_lt_pi_div_two_iff.mpr (Or.inl ha)
+  have haw_arg : |(a * w).arg| < Real.pi / 2 := abs_arg_lt_pi_div_two_iff.mpr (Or.inl haw)
+  have him_gt : -Real.pi < (log (a * w) - log a).im := by
+    rw [sub_im, log_im, log_im]
+    linarith [(abs_lt.mp ha_arg).2, (abs_lt.mp haw_arg).1]
+  have him_le : (log (a * w) - log a).im ≤ Real.pi := by
+    rw [sub_im, log_im, log_im]
+    linarith [(abs_lt.mp ha_arg).1, (abs_lt.mp haw_arg).2]
+  have hlog : log (a * w) = log a + log w := by
+    have h := log_exp him_gt him_le
+    rw [exp_sub, exp_log haw0, exp_log ha0, mul_div_cancel_left₀ _ ha0] at h
+    linear_combination -h
+  rw [cpow_def_of_ne_zero haw0, cpow_def_of_ne_zero ha0, cpow_def_of_ne_zero hw0, hlog, add_mul,
+    exp_add]
 
-/-- Master exponential Bose--Einstein integral: for $a > 0$, $\mathrm{Re}(c) < a$, and
-$\mathrm{Re}(\mu) > 1$,
+/-- Master exponential Bose--Einstein integral: for $\mathrm{Re}(a) > 0$,
+$\mathrm{Re}(c) < \mathrm{Re}(a)$, and $\mathrm{Re}(\mu) > 1$,
 $\int_0^\infty x^{\mu - 1} e^{c x} / (e^{a x} - 1)\,dx =
   (\Gamma(\mu) / a^\mu) \zeta(\mu, 1 - c / a)$. -/
-private theorem integral_cpow_mul_exp_div_exp_sub_one_Ioi {a : ℝ} {c μ : ℂ} (ha : 0 < a)
-    (hc : c.re < a) (hμ : 1 < μ.re) :
+private theorem integral_cpow_mul_exp_div_exp_sub_one_Ioi {a c μ : ℂ} (ha : 0 < a.re)
+    (hc : c.re < a.re) (hμ : 1 < μ.re) :
     ∫ x in Set.Ioi (0 : ℝ),
         (x : ℂ) ^ (μ - 1) * Complex.exp (c * x) / (Complex.exp (a * x) - 1) =
-      (Complex.Gamma μ / (a : ℂ) ^ μ) * hurwitzDirichlet μ (1 - c / a) := by
-  let z : ℕ → ℂ := fun k ↦ (a : ℂ) * ((k : ℂ) + (1 - c / a))
-  have hz_eq (k : ℕ) : z k = (a : ℂ) * ((k : ℂ) + 1) - c := by
+      (Complex.Gamma μ / a ^ μ) * hurwitzDirichlet μ (1 - c / a) := by
+  have ha0 : a ≠ 0 := fun h ↦ by simp [h] at ha
+  let z : ℕ → ℂ := fun k ↦ a * ((k : ℂ) + (1 - c / a))
+  have hz_eq (k : ℕ) : z k = a * ((k : ℂ) + 1) - c := by
     dsimp only [z]
-    have ha0 : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
     field_simp [ha0]; ring
   have hz_re (k : ℕ) : 0 < (z k).re := by
     rw [hz_eq]
-    have hre : ((a : ℂ) * ((k : ℂ) + 1) - c).re = a * ((k : ℝ) + 1) - c.re := by simp
+    have hre : (a * ((k : ℂ) + 1) - c).re = a.re * ((k : ℝ) + 1) - c.re := by simp
     rw [hre]; nlinarith [Nat.cast_nonneg (α := ℝ) k]
-  have hw_re : 0 < (1 - c / (a : ℂ)).re := by
-    rw [sub_re, one_re, div_ofReal_re, sub_pos, div_lt_one ha]; exact hc
+  have hw_ne (k : ℕ) : (k : ℂ) + (1 - c / a) ≠ 0 := by
+    intro h0
+    have hz0 : z k = 0 := by simp [z, h0]
+    have hre := hz_re k
+    rw [hz0, zero_re] at hre
+    exact lt_irrefl _ hre
   let F : ℕ → ℝ → ℂ := fun k x ↦ (x : ℂ) ^ (μ - 1) * Complex.exp (-(x : ℂ) * z k)
-  let B : ℕ → ℝ → ℝ := fun k x ↦ x ^ (μ.re - 1) * Real.exp (-(a * ((k : ℝ) + 1) - c.re) * x)
+  let B : ℕ → ℝ → ℝ := fun k x ↦ x ^ (μ.re - 1) * Real.exp (-(a.re * ((k : ℝ) + 1) - c.re) * x)
   have hB_sum : ∀ x ∈ Set.Ioi (0 : ℝ),
       HasSum (fun k : ℕ ↦ B k x)
-        (x ^ (μ.re - 1) * Real.exp (c.re * x) / (Real.exp (a * x) - 1)) := by
+        (x ^ (μ.re - 1) * Real.exp (c.re * x) / (Real.exp (a.re * x) - 1)) := by
     intro x (hx : 0 < x)
-    have hlt : Real.exp (-(a * x)) < 1 :=
+    have hlt : Real.exp (-(a.re * x)) < 1 :=
       Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos ha hx))
     have hg := (hasSum_geometric_of_lt_one (Real.exp_pos _).le hlt).mul_left
-      (x ^ (μ.re - 1) * Real.exp ((c.re - a) * x))
-    have hrhs : x ^ (μ.re - 1) * Real.exp ((c.re - a) * x) * (1 - Real.exp (-(a * x)))⁻¹ =
-        x ^ (μ.re - 1) * Real.exp (c.re * x) / (Real.exp (a * x) - 1) := by
-      have h1 : (1 - Real.exp (-(a * x))) * Real.exp (a * x) = Real.exp (a * x) - 1 := by
+      (x ^ (μ.re - 1) * Real.exp ((c.re - a.re) * x))
+    have hrhs : x ^ (μ.re - 1) * Real.exp ((c.re - a.re) * x) *
+          (1 - Real.exp (-(a.re * x)))⁻¹ =
+        x ^ (μ.re - 1) * Real.exp (c.re * x) / (Real.exp (a.re * x) - 1) := by
+      have h1 : (1 - Real.exp (-(a.re * x))) * Real.exp (a.re * x) =
+          Real.exp (a.re * x) - 1 := by
         rw [sub_mul, one_mul, ← Real.exp_add, neg_add_cancel, Real.exp_zero]
-      have hden1 : 1 - Real.exp (-(a * x)) ≠ 0 := sub_ne_zero.mpr hlt.ne'
-      have hden2 : Real.exp (a * x) - 1 ≠ 0 := (exp_mul_sub_one_pos ha hx).ne'
-      have hexp_split : Real.exp ((c.re - a) * x) * Real.exp (a * x) = Real.exp (c.re * x) := by
+      have hden1 : 1 - Real.exp (-(a.re * x)) ≠ 0 := sub_ne_zero.mpr hlt.ne'
+      have hden2 : Real.exp (a.re * x) - 1 ≠ 0 := (exp_mul_sub_one_pos ha hx).ne'
+      have hexp_split : Real.exp ((c.re - a.re) * x) * Real.exp (a.re * x) =
+          Real.exp (c.re * x) := by
         rw [← Real.exp_add]; congr 1; ring
-      have hdiv : (1 - Real.exp (-(a * x)))⁻¹ = Real.exp (a * x) / (Real.exp (a * x) - 1) := by
+      have hdiv : (1 - Real.exp (-(a.re * x)))⁻¹ =
+          Real.exp (a.re * x) / (Real.exp (a.re * x) - 1) := by
         rw [inv_eq_one_div, div_eq_div_iff hden1 hden2, one_mul]; linear_combination -h1
       rw [hdiv, ← mul_div_assoc, mul_assoc, hexp_split]
     rw [hrhs] at hg
@@ -948,28 +990,26 @@ private theorem integral_cpow_mul_exp_div_exp_sub_one_Ioi {a : ℝ} {c μ : ℂ}
       HasSum (fun k : ℕ ↦ F k x)
         ((x : ℂ) ^ (μ - 1) * Complex.exp (c * x) / (Complex.exp (a * x) - 1)) := by
     intro x (hx : 0 < x)
-    have hnorm : ‖Complex.exp (-((a : ℂ) * (x : ℂ)))‖ < 1 := by
-      rw [norm_exp, show (-((a : ℂ) * (x : ℂ))).re = -(a * x) by simp]
+    have hnorm : ‖Complex.exp (-(a * (x : ℂ)))‖ < 1 := by
+      rw [norm_exp, show (-(a * (x : ℂ))).re = -(a.re * x) by simp]
       exact Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos ha hx))
     have hg := (hasSum_geometric_of_norm_lt_one hnorm).mul_left
       ((x : ℂ) ^ (μ - 1) * Complex.exp ((c - a) * x))
     have hrhs : (x : ℂ) ^ (μ - 1) * Complex.exp ((c - a) * x) *
-          (1 - Complex.exp (-((a : ℂ) * x)))⁻¹ =
+          (1 - Complex.exp (-(a * x)))⁻¹ =
         (x : ℂ) ^ (μ - 1) * Complex.exp (c * x) / (Complex.exp (a * x) - 1) := by
-      have h1 : (1 - Complex.exp (-((a : ℂ) * x))) * Complex.exp ((a : ℂ) * x) =
+      have h1 : (1 - Complex.exp (-(a * x))) * Complex.exp (a * x) =
           Complex.exp (a * x) - 1 := by
         rw [sub_mul, one_mul, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
-      have hden1 : 1 - Complex.exp (-((a : ℂ) * x)) ≠ 0 := by
+      have hden1 : 1 - Complex.exp (-(a * x)) ≠ 0 := by
         intro h0
-        have heq : Complex.exp (-((a : ℂ) * x)) = 1 := (sub_eq_zero.mp h0).symm
+        have heq : Complex.exp (-(a * x)) = 1 := (sub_eq_zero.mp h0).symm
         rw [heq, norm_one] at hnorm; exact lt_irrefl _ hnorm
-      have hden2 : Complex.exp (a * x) - 1 ≠ 0 := by
-        rw [show Complex.exp (a * x) - 1 = ((Real.exp (a * x) - 1 : ℝ) : ℂ) by push_cast; rfl]
-        exact ofReal_ne_zero.mpr (exp_mul_sub_one_pos ha hx).ne'
-      have hexp_split : Complex.exp ((c - a) * x) * Complex.exp ((a : ℂ) * x) =
+      have hden2 : Complex.exp (a * x) - 1 ≠ 0 := complex_exp_mul_sub_one_ne_zero ha hx
+      have hexp_split : Complex.exp ((c - a) * x) * Complex.exp (a * x) =
           Complex.exp (c * x) := by rw [← Complex.exp_add]; congr 1; ring
-      have hdiv : (1 - Complex.exp (-((a : ℂ) * x)))⁻¹ =
-          Complex.exp ((a : ℂ) * x) / (Complex.exp (a * x) - 1) := by
+      have hdiv : (1 - Complex.exp (-(a * x)))⁻¹ =
+          Complex.exp (a * x) / (Complex.exp (a * x) - 1) := by
         rw [inv_eq_one_div, div_eq_div_iff hden1 hden2, one_mul]; linear_combination -h1
       rw [hdiv, ← mul_div_assoc, mul_assoc, hexp_split]
     rw [hrhs] at hg
@@ -986,43 +1026,41 @@ private theorem integral_cpow_mul_exp_div_exp_sub_one_Ioi {a : ℝ} {c μ : ℂ}
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
       dsimp only [F, B]
       rw [norm_mul, norm_cpow_eq_rpow_re_of_pos hx, sub_re, one_re, norm_exp, hz_eq,
-        show (-(x : ℂ) * ((a : ℂ) * ((k : ℂ) + 1) - c)).re =
-          -(a * ((k : ℝ) + 1) - c.re) * x by simp; ring])
+        show (-(x : ℂ) * (a * ((k : ℂ) + 1) - c)).re =
+          -(a.re * ((k : ℝ) + 1) - c.re) * x by simp; ring])
     (by filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx; exact (hB_sum x hx).summable)
     ((integrableOn_rpow_mul_exp_div_exp_sub_one_Ioi ha hc hμ).congr_fun
       (fun x hx ↦ ((hB_sum x hx).tsum_eq).symm) measurableSet_Ioi)
     (by filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx; exact hF_sum x hx)
   have hterm (k : ℕ) : ∫ x in Set.Ioi (0 : ℝ), F k x =
-      (Complex.Gamma μ / (a : ℂ) ^ μ) * ((k : ℂ) + (1 - c / a)) ^ (-μ) := by
+      (Complex.Gamma μ / a ^ μ) * ((k : ℂ) + (1 - c / a)) ^ (-μ) := by
     have heval := integral_cpow_mul_exp_neg_rpow_mul_Ioi (α := 1) (s := μ) (z := z k)
       zero_lt_one (zero_lt_one.trans hμ) (hz_re k)
     have hcongr : ∫ x in Set.Ioi (0 : ℝ), F k x =
         ∫ u in Set.Ioi (0 : ℝ), (u : ℂ) ^ (μ - 1) * exp (-((u : ℂ) ^ ((1 : ℝ) : ℂ)) * z k) :=
       setIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ by simp [F]
     rw [hcongr, heval, ofReal_one, inv_one, one_mul, div_one, div_one]
-    have hwk_ne : (k : ℂ) + (1 - c / a) ≠ 0 := fun h0 ↦ by
-      have hre : ((k : ℂ) + (1 - c / (a : ℂ))).re = (k : ℝ) + (1 - c / (a : ℂ)).re := by simp
-      rw [h0, zero_re] at hre; linarith [Nat.cast_nonneg (α := ℝ) k]
     dsimp only [z]
-    rw [ofReal_pos_mul_cpow ha hwk_ne (-μ), cpow_neg]; ring
-  exact hdct.unique (((hasSum_hurwitzDirichlet_of_re_pos hμ hw_re).mul_left
-    (Complex.Gamma μ / (a : ℂ) ^ μ)).congr_fun hterm)
+    rw [mul_cpow_of_re_pos ha (hz_re k) (-μ), cpow_neg]; ring
+  exact hdct.unique (((hasSum_hurwitzDirichlet hμ hw_ne).mul_left
+    (Complex.Gamma μ / a ^ μ)).congr_fun hterm)
 
-/-- **Mellin--Bose--Einstein cosine integral**: for $a > 0$, $|\mathrm{Im}(b)| < a$, and
+/-- **Mellin--Bose--Einstein cosine integral**: for $|\mathrm{Im}(b)| < \mathrm{Re}(a)$ and
 $\mathrm{Re}(\mu) > 1$,
 $$\int_0^\infty \frac{x^{\mu - 1} \cos(b x)}{e^{a x} - 1}\,dx =
   \frac{\Gamma(\mu)}{2 a^\mu} \bigl(\zeta(\mu, 1 + i b / a) + \zeta(\mu, 1 - i b / a)\bigr).$$ -/
-theorem integral_cpow_mul_cos_div_exp_sub_one_Ioi {a : ℝ} {b μ : ℂ} (ha : 0 < a)
-    (hb : |b.im| < a) (hμ : 1 < μ.re) :
+theorem integral_cpow_mul_cos_div_exp_sub_one_Ioi {a b μ : ℂ}
+    (hb : |b.im| < a.re) (hμ : 1 < μ.re) :
     ∫ x in Set.Ioi (0 : ℝ),
         (x : ℂ) ^ (μ - 1) * Complex.cos (b * x) / (Complex.exp (a * x) - 1) =
-      (Complex.Gamma μ / (2 * (a : ℂ) ^ μ)) *
+      (Complex.Gamma μ / (2 * a ^ μ)) *
         (hurwitzDirichlet μ (1 + Complex.I * b / a) +
           hurwitzDirichlet μ (1 - Complex.I * b / a)) := by
-  have hc_pos : (I * b).re < a := by
+  have ha : 0 < a.re := (abs_nonneg b.im).trans_lt hb
+  have hc_pos : (I * b).re < a.re := by
     simp only [mul_re, I_re, zero_mul, I_im, one_mul, zero_sub]
     exact (neg_le_abs b.im).trans_lt hb
-  have hc_neg : (-(I * b)).re < a := by
+  have hc_neg : (-(I * b)).re < a.re := by
     simp only [neg_re, mul_re, I_re, zero_mul, I_im, one_mul, zero_sub, neg_neg]
     exact (le_abs_self b.im).trans_lt hb
   have hdecomp : ∫ x in Set.Ioi (0 : ℝ),
@@ -1040,24 +1078,25 @@ theorem integral_cpow_mul_cos_div_exp_sub_one_Ioi {a : ℝ} {b μ : ℂ} (ha : 0
     ring
   rw [hdecomp, integral_cpow_mul_exp_div_exp_sub_one_Ioi ha hc_neg hμ,
     integral_cpow_mul_exp_div_exp_sub_one_Ioi ha hc_pos hμ,
-    show 1 - -(I * b) / (a : ℂ) = 1 + I * b / a by ring]
+    show 1 - -(I * b) / a = 1 + I * b / a by ring]
   ring
 
-/-- **Mellin--Bose--Einstein sine integral**: for $a > 0$, $|\mathrm{Im}(b)| < a$, and
+/-- **Mellin--Bose--Einstein sine integral**: for $|\mathrm{Im}(b)| < \mathrm{Re}(a)$ and
 $\mathrm{Re}(\mu) > 1$,
 $$\int_0^\infty \frac{x^{\mu - 1} \sin(b x)}{e^{a x} - 1}\,dx =
   \frac{i \Gamma(\mu)}{2 a^\mu} \bigl(\zeta(\mu, 1 + i b / a) - \zeta(\mu, 1 - i b / a)\bigr).$$ -/
-theorem integral_cpow_mul_sin_div_exp_sub_one_Ioi {a : ℝ} {b μ : ℂ} (ha : 0 < a)
-    (hb : |b.im| < a) (hμ : 1 < μ.re) :
+theorem integral_cpow_mul_sin_div_exp_sub_one_Ioi {a b μ : ℂ}
+    (hb : |b.im| < a.re) (hμ : 1 < μ.re) :
     ∫ x in Set.Ioi (0 : ℝ),
         (x : ℂ) ^ (μ - 1) * Complex.sin (b * x) / (Complex.exp (a * x) - 1) =
-      (Complex.I * Complex.Gamma μ / (2 * (a : ℂ) ^ μ)) *
+      (Complex.I * Complex.Gamma μ / (2 * a ^ μ)) *
         (hurwitzDirichlet μ (1 + Complex.I * b / a) -
           hurwitzDirichlet μ (1 - Complex.I * b / a)) := by
-  have hc_pos : (I * b).re < a := by
+  have ha : 0 < a.re := (abs_nonneg b.im).trans_lt hb
+  have hc_pos : (I * b).re < a.re := by
     simp only [mul_re, I_re, zero_mul, I_im, one_mul, zero_sub]
     exact (neg_le_abs b.im).trans_lt hb
-  have hc_neg : (-(I * b)).re < a := by
+  have hc_neg : (-(I * b)).re < a.re := by
     simp only [neg_re, mul_re, I_re, zero_mul, I_im, one_mul, zero_sub, neg_neg]
     exact (le_abs_self b.im).trans_lt hb
   have hdecomp : ∫ x in Set.Ioi (0 : ℝ),
@@ -1075,7 +1114,7 @@ theorem integral_cpow_mul_sin_div_exp_sub_one_Ioi {a : ℝ} {b μ : ℂ} (ha : 0
     ring
   rw [hdecomp, integral_cpow_mul_exp_div_exp_sub_one_Ioi ha hc_neg hμ,
     integral_cpow_mul_exp_div_exp_sub_one_Ioi ha hc_pos hμ,
-    show 1 - -(I * b) / (a : ℂ) = 1 + I * b / a by ring]
+    show 1 - -(I * b) / a = 1 + I * b / a by ring]
   ring
 
 /-- Real-frequency specialization of
@@ -1086,7 +1125,7 @@ theorem integrableOn_cpow_mul_cos_ofReal_div_exp_sub_one_Ioi {a : ℝ} (b : ℝ)
     IntegrableOn
       (fun x : ℝ ↦ (x : ℂ) ^ (μ - 1) * (Real.cos (b * x) : ℂ) / (Complex.exp (a * x) - 1))
       (Set.Ioi 0) := by
-  refine (integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi (b := (b : ℂ)) ha
+  refine (integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi (a := (a : ℂ)) (b := (b : ℂ))
     (by simpa using ha) hμ).congr_fun (fun x _ ↦ ?_) measurableSet_Ioi
   simp [ofReal_cos]
 
@@ -1100,7 +1139,8 @@ theorem integral_cpow_mul_cos_ofReal_div_exp_sub_one_Ioi {a : ℝ} (b : ℝ) {μ
       (Complex.Gamma μ / (2 * (a : ℂ) ^ μ)) *
         (hurwitzDirichlet μ (1 + Complex.I * b / a) +
           hurwitzDirichlet μ (1 - Complex.I * b / a)) := by
-  rw [← integral_cpow_mul_cos_div_exp_sub_one_Ioi (b := (b : ℂ)) ha (by simpa using ha) hμ]
+  rw [← integral_cpow_mul_cos_div_exp_sub_one_Ioi (a := (a : ℂ)) (b := (b : ℂ))
+    (by simpa using ha) hμ]
   refine setIntegral_congr_fun measurableSet_Ioi fun x _ ↦ ?_
   simp [ofReal_cos]
 
@@ -1112,7 +1152,7 @@ theorem integrableOn_cpow_mul_sin_ofReal_div_exp_sub_one_Ioi {a : ℝ} (b : ℝ)
     IntegrableOn
       (fun x : ℝ ↦ (x : ℂ) ^ (μ - 1) * (Real.sin (b * x) : ℂ) / (Complex.exp (a * x) - 1))
       (Set.Ioi 0) := by
-  refine (integrableOn_cpow_mul_sin_div_exp_sub_one_Ioi (b := (b : ℂ)) ha
+  refine (integrableOn_cpow_mul_sin_div_exp_sub_one_Ioi (a := (a : ℂ)) (b := (b : ℂ))
     (by simpa using ha) hμ).congr_fun (fun x _ ↦ ?_) measurableSet_Ioi
   simp [ofReal_sin]
 
@@ -1126,7 +1166,8 @@ theorem integral_cpow_mul_sin_ofReal_div_exp_sub_one_Ioi {a : ℝ} (b : ℝ) {μ
       (Complex.I * Complex.Gamma μ / (2 * (a : ℂ) ^ μ)) *
         (hurwitzDirichlet μ (1 + Complex.I * b / a) -
           hurwitzDirichlet μ (1 - Complex.I * b / a)) := by
-  rw [← integral_cpow_mul_sin_div_exp_sub_one_Ioi (b := (b : ℂ)) ha (by simpa using ha) hμ]
+  rw [← integral_cpow_mul_sin_div_exp_sub_one_Ioi (a := (a : ℂ)) (b := (b : ℂ))
+    (by simpa using ha) hμ]
   refine setIntegral_congr_fun measurableSet_Ioi fun x _ ↦ ?_
   simp [ofReal_sin]
 
@@ -1142,10 +1183,10 @@ theorem integrableOn_ramanujanSineIntegral {m n : ℂ} (hm : -1 < m.re) (hn : |n
       (fun x : ℝ ↦
         ((x : ℂ) ^ m / (Complex.exp (2 * Real.pi * x) - 1)) * Complex.sin (Real.pi * n * x))
       (Set.Ioi 0) := by
-  refine (integrableOn_cpow_mul_sin_div_exp_sub_one_Ioi (a := 2 * Real.pi)
-    (b := (Real.pi : ℂ) * n) (μ := m + 1) (by positivity) (abs_im_pi_mul_lt_two_pi hn)
+  refine (integrableOn_cpow_mul_sin_div_exp_sub_one_Ioi (a := (2 * Real.pi : ℂ))
+    (b := (Real.pi : ℂ) * n) (μ := m + 1) (by simpa using abs_im_pi_mul_lt_two_pi hn)
     (by simp; linarith)).congr_fun (fun _ _ ↦ ?_) measurableSet_Ioi
-  dsimp only; rw [add_sub_cancel_right]; push_cast; ring
+  dsimp only; rw [add_sub_cancel_right]; ring
 
 /-- Integrability of the integrand of `Papers.arxiv_2205_03161.ramanujanCosineIntegral m n` for
 $\mathrm{Re}(m) > 0$ and $|\mathrm{Im}(n)| < 2$. -/
@@ -1154,10 +1195,10 @@ theorem integrableOn_ramanujanCosineIntegral {m n : ℂ} (hm : 0 < m.re) (hn : |
       (fun x : ℝ ↦
         ((x : ℂ) ^ m / (Complex.exp (2 * Real.pi * x) - 1)) * Complex.cos (Real.pi * n * x))
       (Set.Ioi 0) := by
-  refine (integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi (a := 2 * Real.pi)
-    (b := (Real.pi : ℂ) * n) (μ := m + 1) (by positivity) (abs_im_pi_mul_lt_two_pi hn)
+  refine (integrableOn_cpow_mul_cos_div_exp_sub_one_Ioi (a := (2 * Real.pi : ℂ))
+    (b := (Real.pi : ℂ) * n) (μ := m + 1) (by simpa using abs_im_pi_mul_lt_two_pi hn)
     (by simp; linarith)).congr_fun (fun _ _ ↦ ?_) measurableSet_Ioi
-  dsimp only; rw [add_sub_cancel_right]; push_cast; ring
+  dsimp only; rw [add_sub_cancel_right]; ring
 
 /-! ### Part 4: Exact Bose--Einstein Special Evaluations at $\mu = 2$ ($m = 1$) -/
 
@@ -1201,8 +1242,8 @@ $$\phi_C(1, n) = \int_0^\infty \frac{x \cos(\pi n x)}{e^{2\pi x} - 1}\,dx =
 theorem ramanujanCosineIntegral_one {n : ℂ} (hn0 : n ≠ 0) (hn : |n.im| < 2) :
     ramanujanCosineIntegral 1 n =
       1 / (2 * (Real.pi : ℂ) ^ 2 * n ^ 2) + 1 / (4 * (1 - Complex.cosh (Real.pi * n))) := by
-  have heval := integral_cpow_mul_cos_div_exp_sub_one_Ioi (a := 2 * Real.pi)
-    (b := (Real.pi : ℂ) * n) (μ := 2) (by positivity) (abs_im_pi_mul_lt_two_pi hn) (by norm_num)
+  have heval := integral_cpow_mul_cos_div_exp_sub_one_Ioi (a := ((2 * Real.pi : ℝ) : ℂ))
+    (b := (Real.pi : ℂ) * n) (μ := 2) (by simpa using abs_im_pi_mul_lt_two_pi hn) (by norm_num)
   have hlhs : ramanujanCosineIntegral 1 n =
       ∫ x in Set.Ioi (0 : ℝ),
         (x : ℂ) ^ ((2 : ℂ) - 1) * Complex.cos ((Real.pi : ℂ) * n * x) /
@@ -1272,8 +1313,8 @@ theorem integral_mul_cos_pi_div_exp_two_pi_sub_one_Ioi {n : ℂ} (hn0 : n ≠ 0)
 $\int_0^\infty \frac{x}{e^{2\pi x} - 1}\,dx = \frac{1}{24}$. -/
 @[simp, grind =]
 theorem ramanujanCosineIntegral_one_zero : ramanujanCosineIntegral 1 0 = 1 / 24 := by
-  have heval := integral_cpow_mul_cos_div_exp_sub_one_Ioi (a := 2 * Real.pi)
-    (b := 0) (μ := 2) (by positivity) (by rw [zero_im, abs_zero]; positivity) (by norm_num)
+  have heval := integral_cpow_mul_cos_div_exp_sub_one_Ioi (a := ((2 * Real.pi : ℝ) : ℂ))
+    (b := 0) (μ := 2) (by rw [zero_im, abs_zero, ofReal_re]; positivity) (by norm_num)
   have hlhs : ramanujanCosineIntegral 1 0 =
       ∫ x in Set.Ioi (0 : ℝ),
         (x : ℂ) ^ ((2 : ℂ) - 1) * Complex.cos ((0 : ℂ) * x) /
@@ -1298,8 +1339,8 @@ theorem ramanujanSineIntegral_one_eq_polygamma {n : ℂ} (hn : |n.im| < 2) :
     ramanujanSineIntegral 1 n =
       (Complex.I / (8 * (Real.pi : ℂ) ^ 2)) *
         (polygamma 1 (1 + Complex.I * n / 2) - polygamma 1 (1 - Complex.I * n / 2)) := by
-  have heval := integral_cpow_mul_sin_div_exp_sub_one_Ioi (a := 2 * Real.pi)
-    (b := (Real.pi : ℂ) * n) (μ := 2) (by positivity) (abs_im_pi_mul_lt_two_pi hn) (by norm_num)
+  have heval := integral_cpow_mul_sin_div_exp_sub_one_Ioi (a := ((2 * Real.pi : ℝ) : ℂ))
+    (b := (Real.pi : ℂ) * n) (μ := 2) (by simpa using abs_im_pi_mul_lt_two_pi hn) (by norm_num)
   have hlhs : ramanujanSineIntegral 1 n =
       ∫ x in Set.Ioi (0 : ℝ),
         (x : ℂ) ^ ((2 : ℂ) - 1) * Complex.sin ((Real.pi : ℂ) * n * x) /

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
    "Detecting minimum energy states and multi-stability in nonlocal advection-diffusion
-   models for interacting species", arXiv:2206.07398 (v1),
+   models for interacting species", arXiv:2206.07398 (v2),
    https://arxiv.org/abs/2206.07398. Copyright (c) 2022 Valeria Giunta, Thomas Hillen,
    Mark A. Lewis, and Jonathan R. Potts; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -28,7 +28,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Section 5.1 (`ems_giuntaetal.tex`, lines 1035–1074), Section 5.2
 (`ems_giuntaetal.tex`, lines 1077–1113), and Appendix B (`ems_giuntaetal.tex`, lines 1603–1624)
-of Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms.
+of Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ of Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean a
 
 ## Source correspondence
 
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v2`):
   - Section 5.1 (lines 1035–1074: 1D local-limit PDE and steady-state matrix form
     $A_1 \mathbf{u}' = 0$ on lines 1039–1072).
   - Section 5.2 (lines 1077–1113: two-species matrices $A_1^{(2)}$ and $A_2^{(2)}$ on lines
@@ -63,7 +63,7 @@ of Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean a
 
 ## Formalization Notes
 
-1. In Appendix B (`ems_giuntaetal.tex` line 1621 of `arXiv:2206.07398v1`), the quadratic term in
+1. In Appendix B (`ems_giuntaetal.tex` line 1621 of `arXiv:2206.07398v2`), the quadratic term in
    the eliminated univariate cubic for $u_1$ is printed with $u_2^2$ instead of $u_1^2$; the
    repaired univariate cubic `appendixBCubicPoly` satisfies `appendixB_elimination_identity`.
 2. Section 5.2 (lines 1033, 1104, 1112) and Appendix B (line 1623) assert for arbitrary parameters

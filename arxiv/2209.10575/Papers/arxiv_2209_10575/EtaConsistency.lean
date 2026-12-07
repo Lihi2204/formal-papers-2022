@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Papers.arxiv_2209_10575.LikelihoodDerivatives
 # Consistency of the Relaxation Formulation as $\eta \to \infty$
 
 Formalization under standard Lean axioms of Theorem 6 (`\label{thm:eta consistency}`) from
-Section 5.2 of Aravkin, Burke, Sholokhov, and Zheng (`arXiv:2209.10575v1`): as $\eta_k \to
+Section 5.2 of Aravkin, Burke, Sholokhov, and Zheng (`arXiv:2209.10575v2`): as $\eta_k \to
 \infty$, global minimizers $z^k = (x^k, w^k)$ of the relaxed joint objective `\eqref{eq:relax2}`
 satisfy $x^k - w^k \to 0$, and every cluster point $(\bar x, \bar w)$ satisfies $\bar x = \bar w
 \in \mathcal{C}$ and globally minimizes the log-barrier LME problem
@@ -46,7 +46,7 @@ satisfy $x^k - w^k \to 0$, and every cluster point $(\bar x, \bar w)$ satisfies 
 
 ## Source correspondence
 
-Read against `FS-Theory.tex` (`arXiv:2209.10575v1`), Section 5.2
+Read against `FS-Theory.tex` (`arXiv:2209.10575v2`), Section 5.2
 (`\label{ssec:existence and consistency}`): Theorem 6 (`\label{thm:eta consistency}`).
 -/
 

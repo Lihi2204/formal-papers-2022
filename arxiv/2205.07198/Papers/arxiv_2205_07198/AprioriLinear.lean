@@ -45,7 +45,7 @@ to the literal printed support condition `(t - |x|)_+ ≤ |x| ≤ t + R` at line
 
 - Section 5 (, equation (5.4), lines 1240–1267) and Section 6
   (`Proof of Proposition \ref{prop:apriori_linear}`, lines 1978–2089) in
-  `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # Constructing Arcs from Paths Using Zorn's Lemma (`arXiv:2207.07242v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jeremy Brazas, *Constructing arcs from paths using Zorn's Lemma*,
 `arXiv:2207.07242v1` (*Rocky Mountain Journal of Mathematics* 54(4): 965–974, August 2024).
 

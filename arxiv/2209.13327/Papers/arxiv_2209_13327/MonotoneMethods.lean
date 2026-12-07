@@ -47,7 +47,7 @@ Corresponds to Section 3 of `sy1019.tex` (`arXiv:2209.13327`):
 ## Formalization notes
 
 In `Theorem \ref{sx}` (`sy1019.tex`, lines 584–590,
-`arXiv:2209.13327v1`), `monotone_iterates_boundary` includes the necessary `t = 0` boundary
+`arXiv:2209.13327v4`), `monotone_iterates_boundary` includes the necessary `t = 0` boundary
 compatibility hypothesis `IsBoundaryCompatible D bk g₀ φ` (omitted in the informal statement; see
 `GlobalWellPosedness.counterexample_dirichlet_without_compat`).
 -/

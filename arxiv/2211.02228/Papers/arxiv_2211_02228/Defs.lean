@@ -3,13 +3,14 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Quanyan Zhu, "Quantum
    Man-in-the-middle Attacks: a Game-theoretic Approach with Applications to Radars",
-   arXiv:2211.02228 (v1), https://arxiv.org/abs/2211.02228. Original paper copyright (c) 2022
+   arXiv:2211.02228 (v2), https://arxiv.org/abs/2211.02228. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.InformationTheory.QuantumEntropy.AccessibleInformation
 public import PaperLib.InformationTheory.QuantumEntropy.QuantumChannels
 public import Mathlib.Algebra.Star.StarProjection
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -22,12 +23,13 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 This module formalizes the foundational objects of Section 2 of Yinan Hu and Quanyan Zhu,
 *Quantum Man-in-the-middle Attacks: a Game-theoretic Approach with Applications to Radars*
-(`arXiv:2211.02228v1`), over an arbitrary `RCLike` scalar field `𝕜` (`ℝ` or `ℂ`) and finite
+(`arXiv:2211.02228v2`), over an arbitrary `RCLike` scalar field `𝕜` (`ℝ` or `ℂ`) and finite
 orthonormal basis index type `n`:
 
-1. Rank-one ket-bra operators `ketBra`, spectral density ensembles `spectralDensity` and their
-   equivalence with `Matrix.IsDensityMatrix`, pure-state projective decision rules `decisionRule`,
-   and counterfactual detection and false-alarm rates `detectionRate` and `falseAlarmRate`.
+1. Rank-one ket-bra operators `ketBra` (compatibility wrapper for `PaperLib`'s `Matrix.ketBra`),
+   spectral density ensembles `spectralDensity` and their equivalence with
+   `Matrix.IsDensityMatrix`, pure-state projective decision rules `decisionRule`, and
+   counterfactual detection and false-alarm rates `detectionRate` and `falseAlarmRate`.
 2. The passive detector's Bayesian risk `detectorBayesRisk`, the Helstrom positive-eigenspace
    spectral projection `helstromProjection`, its ket-bra eigenbasis expansion, Helstrom optimality
    at the prior-odds threshold `τ = c₀ / c₁`, and a concrete counterexample showing that the
@@ -42,43 +44,40 @@ orthonormal basis index type `n`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2211.02228».ketBra`, `Papers.«arxiv-2211.02228».spectralDensity`,
-  `Papers.«arxiv-2211.02228».isDensityMatrix_spectralDensity`,
-  `Papers.«arxiv-2211.02228».exists_spectralDensity_of_isDensityMatrix`
-- `Papers.«arxiv-2211.02228».decisionRule`, `Papers.«arxiv-2211.02228».detectionRate`,
-  `Papers.«arxiv-2211.02228».falseAlarmRate`
-- `Papers.«arxiv-2211.02228».detectorBayesRisk`, `Papers.«arxiv-2211.02228».helstromProjection`,
-  `Papers.«arxiv-2211.02228».isStarProjection_helstromProjection`,
-  `Papers.«arxiv-2211.02228».helstromProjection_eq_sum_ketBra`,
-  `Papers.«arxiv-2211.02228».detectorBayesRisk_helstromProjection_le`,
-  `Papers.«arxiv-2211.02228».exists_counterexample_inverted_prior_odds`
-- `Papers.«arxiv-2211.02228».IsKrausFamily`, `Papers.«arxiv-2211.02228».IsUnitalKrausFamily`,
-  `Papers.«arxiv-2211.02228».IsAttackerKrausPair`
-- `Papers.«arxiv-2211.02228».attackerCostEReal`, `Papers.«arxiv-2211.02228».attackerCost`,
-  `Papers.«arxiv-2211.02228».optimalPartitionFunction`,
-  `Papers.«arxiv-2211.02228».optimalAttackerDensity0`,
-  `Papers.«arxiv-2211.02228».optimalAttackerDensity1`,
-  `Papers.«arxiv-2211.02228».genuineDetectionRate`,
-  `Papers.«arxiv-2211.02228».genuineFalseAlarmRate`
-- `Papers.«arxiv-2211.02228».Player`, `Papers.«arxiv-2211.02228».Hypothesis`,
-  `Papers.«arxiv-2211.02228».QuantumMITMStackelbergGame`
+- `Papers.arxiv_2211_02228.ketBra`, `Papers.arxiv_2211_02228.spectralDensity`,
+  `Papers.arxiv_2211_02228.isDensityMatrix_spectralDensity`,
+  `Papers.arxiv_2211_02228.exists_spectralDensity_of_isDensityMatrix`,
+  `Papers.arxiv_2211_02228.isEffect_of_isStarProjection`
+- `Papers.arxiv_2211_02228.decisionRule`, `Papers.arxiv_2211_02228.detectionRate`,
+  `Papers.arxiv_2211_02228.falseAlarmRate`
+- `Papers.arxiv_2211_02228.detectorBayesRisk`, `Papers.arxiv_2211_02228.helstromProjection`,
+  `Papers.arxiv_2211_02228.isStarProjection_helstromProjection`,
+  `Papers.arxiv_2211_02228.helstromProjection_eq_sum_ketBra`,
+  `Papers.arxiv_2211_02228.detectorBayesRisk_helstromProjection_le`,
+  `Papers.arxiv_2211_02228.exists_counterexample_inverted_prior_odds`
+- `Papers.arxiv_2211_02228.IsKrausFamily`, `Papers.arxiv_2211_02228.IsUnitalKrausFamily`,
+  `Papers.arxiv_2211_02228.IsAttackerKrausPair`
+- `Papers.arxiv_2211_02228.attackerCostEReal`, `Papers.arxiv_2211_02228.attackerCost`,
+  `Papers.arxiv_2211_02228.optimalPartitionFunction`,
+  `Papers.arxiv_2211_02228.optimalAttackerDensity0`,
+  `Papers.arxiv_2211_02228.optimalAttackerDensity1`,
+  `Papers.arxiv_2211_02228.genuineDetectionRate`,
+  `Papers.arxiv_2211_02228.genuineFalseAlarmRate`
+- `Papers.arxiv_2211_02228.Player`, `Papers.arxiv_2211_02228.Hypothesis`,
+  `Papers.arxiv_2211_02228.QuantumMITMStackelbergGame`
 
 ## Source correspondence
 
-- `MAIN_ICASSP_PAPER.tex`, `\label{sec:format}`:
-  - Equation `\label{hypo_rho1_rho0}` (lines 208–211): `ketBra`, `spectralDensity`,
+- `MAIN_ICASSP_PAPER.tex`, Section 2:
+  - Eq. (1) (lines 208–211): `ketBra`, `Matrix.ketBra`, `spectralDensity`,
     `isDensityMatrix_spectralDensity`, `exists_spectralDensity_of_isDensityMatrix`.
-  - Equation `\label{PD_PF}` (lines 212–216): `decisionRule`, `detectionRate`, `falseAlarmRate`.
-  - Equations `\label{sol_stackelberg_detector}` and `\label{detector_stackelberg_passive}`
-    (lines 217–241): `detectorBayesRisk`, `helstromProjection`,
+  - Eq. (2) (lines 212–216): `decisionRule`, `detectionRate`, `falseAlarmRate`.
+  - Eqs. (3)–(4) (lines 217–241): `detectorBayesRisk`, `helstromProjection`,
     `helstromProjection_eq_sum_ketBra`, `detectorBayesRisk_helstromProjection_le`.
-  - Equation `\label{action_space_attacker_Alice}` (lines 244–248): `IsKrausFamily`,
-    `IsAttackerKrausPair`, `IsUnitalKrausFamily`.
-  - Equation `\label{attacker_stackelberg}` (lines 261–270): `attackerCostEReal`, `attackerCost`.
-  - Definition `\label{def:stackelberg_detector}` (lines 277–284): `Player`, `Hypothesis`,
-    `QuantumMITMStackelbergGame`.
-  - Equations `\label{sol0_attacker_Stackelberg}`, `\label{sol1_attacker_Stackelberg}`, and
-    `\label{bar_PD}` (lines 289–295, 338–341): `optimalPartitionFunction`,
+  - Eq. (5) (lines 244–248): `IsKrausFamily`, `IsAttackerKrausPair`, `IsUnitalKrausFamily`.
+  - Eq. (6) (lines 261–270): `attackerCostEReal`, `attackerCost`.
+  - Definition 1 (lines 277–284): `Player`, `Hypothesis`, `QuantumMITMStackelbergGame`.
+  - Eqs. (8), (9), and (11) (lines 289–295, 338–341): `optimalPartitionFunction`,
     `optimalAttackerDensity0`, `optimalAttackerDensity1`, `genuineDetectionRate`,
     `genuineFalseAlarmRate`.
 -/
@@ -98,30 +97,27 @@ section SpectralAndRates
 variable {𝕜 n : Type*} [RCLike 𝕜]
 
 /-- The rank-one outer-product matrix `|v⟩⟨v|` on `EuclideanSpace 𝕜 n`, with `(i, j)`-entry
-`v i * star (v j)`. -/
+`v i * star (v j)` (re-exporting `Matrix.ketBra` from `PaperLib`). -/
 def ketBra (v : EuclideanSpace 𝕜 n) : Matrix n n 𝕜 :=
-  Matrix.of fun i j ↦ v.ofLp i * star (v.ofLp j)
+  Matrix.ketBra v
 
 theorem ketBra_def (v : EuclideanSpace 𝕜 n) :
-    ketBra v = Matrix.of fun i j ↦ v.ofLp i * star (v.ofLp j) := by rfl
+    ketBra v = Matrix.of fun i j ↦ v.ofLp i * star (v.ofLp j) := by
+  ext i j
+  simp [ketBra, Matrix.ketBra_apply]
 
 @[simp]
 theorem ketBra_apply (v : EuclideanSpace 𝕜 n) (i j : n) :
-    ketBra v i j = v.ofLp i * star (v.ofLp j) := by rfl
+    ketBra v i j = v.ofLp i * star (v.ofLp j) :=
+  Matrix.ketBra_apply v i j
 
 /-- Any rank-one outer product `ketBra v` is Hermitian. -/
-theorem isHermitian_ketBra (v : EuclideanSpace 𝕜 n) : (ketBra v).IsHermitian := by
-  ext i j
-  simp [Matrix.conjTranspose_apply, mul_comm]
+theorem isHermitian_ketBra (v : EuclideanSpace 𝕜 n) : (ketBra v).IsHermitian :=
+  Matrix.isHermitian_ketBra v
 
 /-- Any rank-one outer product `ketBra v` is positive semidefinite. -/
-theorem posSemidef_ketBra [Finite n] (v : EuclideanSpace 𝕜 n) : (ketBra v).PosSemidef := by
-  let row : Matrix Unit n 𝕜 := Matrix.of fun _ j ↦ star (v.ofLp j)
-  have h_eq : ketBra v = rowᴴ * row := by
-    ext i j
-    simp [row, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [h_eq]
-  exact Matrix.posSemidef_conjTranspose_mul_self row
+theorem posSemidef_ketBra (v : EuclideanSpace 𝕜 n) : (ketBra v).PosSemidef :=
+  Matrix.posSemidef_ketBra v
 
 section FintypeRates
 
@@ -129,26 +125,21 @@ variable [Fintype n]
 
 /-- The trace of `ketBra v` equals `(‖v‖ ^ 2 : 𝕜)`. -/
 theorem trace_ketBra (v : EuclideanSpace 𝕜 n) :
-    (ketBra v).trace = ((‖v‖ ^ 2 : ℝ) : 𝕜) := by
-  rw [EuclideanSpace.norm_sq_eq]
-  simp only [Matrix.trace, Matrix.diag_apply, ketBra_apply, RCLike.ofReal_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [RCLike.star_def, RCLike.mul_conj, ← RCLike.ofReal_pow]
+    (ketBra v).trace = ((‖v‖ ^ 2 : ℝ) : 𝕜) :=
+  Matrix.trace_ketBra v
 
 /-- For a unit vector `v`, `ketBra v` is a density matrix. -/
 theorem isDensityMatrix_ketBra {v : EuclideanSpace 𝕜 n} (hv : ‖v‖ = 1) :
-    (ketBra v).IsDensityMatrix := by
-  rw [Matrix.isDensityMatrix_iff]
-  refine ⟨posSemidef_ketBra v, ?_⟩
-  rw [trace_ketBra, hv, one_pow, RCLike.ofReal_one]
+    (ketBra v).IsDensityMatrix :=
+  Matrix.isDensityMatrix_ketBra hv
 
 /-- Spectral ensemble `∑ i, r i • |ψ_i⟩⟨ψ_i|` formed from weights `r : n → ℝ` and an orthonormal
 basis `ψ` of `EuclideanSpace 𝕜 n`. -/
 def spectralDensity (r : n → ℝ) (ψ : OrthonormalBasis n 𝕜 (EuclideanSpace 𝕜 n)) : Matrix n n 𝕜 :=
-  ∑ i, r i • ketBra (ψ i)
+  ∑ i, r i • Matrix.ketBra (ψ i)
 
 theorem spectralDensity_def (r : n → ℝ) (ψ : OrthonormalBasis n 𝕜 (EuclideanSpace 𝕜 n)) :
-    spectralDensity r ψ = ∑ i, r i • ketBra (ψ i) := by rfl
+    spectralDensity r ψ = ∑ i, r i • Matrix.ketBra (ψ i) := by rfl
 
 @[simp]
 theorem spectralDensity_apply (r : n → ℝ) (ψ : OrthonormalBasis n 𝕜 (EuclideanSpace 𝕜 n))
@@ -162,10 +153,11 @@ theorem isDensityMatrix_spectralDensity {r : n → ℝ}
     (hr_nonneg : ∀ i, 0 ≤ r i) (hr_sum : ∑ i, r i = 1) :
     (spectralDensity r ψ).IsDensityMatrix := by
   rw [Matrix.isDensityMatrix_iff]
-  refine ⟨Matrix.posSemidef_sum _ fun i _ ↦ (posSemidef_ketBra (ψ i)).smul (hr_nonneg i), ?_⟩
+  refine ⟨Matrix.posSemidef_sum _ fun i _ ↦ (Matrix.posSemidef_ketBra (ψ i)).smul (hr_nonneg i),
+    ?_⟩
   rw [spectralDensity_def, Matrix.trace_sum]
-  have hterm : ∀ i : n, (r i • ketBra (ψ i)).trace = (r i : 𝕜) := fun i ↦ by
-    rw [Matrix.trace_smul, trace_ketBra, ψ.orthonormal.1 i, one_pow, RCLike.ofReal_one,
+  have hterm : ∀ i : n, (r i • Matrix.ketBra (ψ i)).trace = (r i : 𝕜) := fun i ↦ by
+    rw [Matrix.trace_smul, Matrix.trace_ketBra, ψ.orthonormal.1 i, one_pow, RCLike.ofReal_one,
       RCLike.real_smul_eq_coe_mul, mul_one]
   simp_rw [hterm, ← RCLike.ofReal_sum, hr_sum, RCLike.ofReal_one]
 
@@ -246,17 +238,12 @@ def falseAlarmRate (ρ₀ P : Matrix n n 𝕜) : ℝ :=
 theorem falseAlarmRate_def (ρ₀ P : Matrix n n 𝕜) :
     falseAlarmRate ρ₀ P = RCLike.re (P * ρ₀).trace := by rfl
 
-/-- On a rank-one pure state `ketBra φ`, `detectionRate (ketBra φ) P` coincides with
+/-- On a rank-one pure state `Matrix.ketBra φ`, `detectionRate (Matrix.ketBra φ) P` coincides with
 `decisionRule P φ`. -/
 theorem detectionRate_ketBra [DecidableEq n] (P : Matrix n n 𝕜) (φ : EuclideanSpace 𝕜 n) :
-    detectionRate (ketBra φ) P = decisionRule P φ := by
-  rw [detectionRate_def, decisionRule_def]
-  congr 1
-  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply]
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ketBra_apply,
-    dotProduct, Matrix.mulVec, Pi.star_apply, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  ring
+    detectionRate (Matrix.ketBra φ) P = decisionRule P φ := by
+  rw [detectionRate_def, decisionRule_def, Matrix.re_trace_mul_ketBra,
+    EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
 
 /-- The real trace of a product of two positive semidefinite matrices is nonnegative. -/
 theorem re_trace_mul_nonneg_of_posSemidef {A B : Matrix n n 𝕜}
@@ -281,7 +268,7 @@ theorem decisionRule_mem_Icc [DecidableEq n] {P : Matrix n n 𝕜} {φ : Euclide
     (hP : IsStarProjection P) (hφ : ‖φ‖ = 1) :
     decisionRule P φ ∈ Set.Icc (0 : ℝ) 1 := by
   rw [← detectionRate_ketBra]
-  exact detectionRate_mem_Icc (isDensityMatrix_ketBra hφ) (isEffect_of_isStarProjection hP)
+  exact detectionRate_mem_Icc (Matrix.isDensityMatrix_ketBra hφ) (isEffect_of_isStarProjection hP)
 
 end FintypeRates
 
@@ -352,7 +339,7 @@ orthonormal eigenbasis of `ρ₁ - τ • ρ₀`. -/
 theorem helstromProjection_eq_sum_ketBra [DecidableEq n] {ρ₁ ρ₀ : Matrix n n 𝕜} {τ : ℝ}
     (hΔ : (ρ₁ - τ • ρ₀).IsHermitian) :
     helstromProjection ρ₁ ρ₀ τ =
-      ∑ j with 0 < hΔ.eigenvalues j, ketBra (hΔ.eigenvectorBasis j) := by
+      ∑ j with 0 < hΔ.eigenvalues j, Matrix.ketBra (hΔ.eigenvectorBasis j) := by
   rw [helstromProjection_def, hΔ.cfc_eq, Matrix.IsHermitian.cfc]
   ext a b
   rw [Unitary.conjStarAlgAut_apply]
@@ -410,7 +397,7 @@ theorem detectorBayesRisk_helstromProjection_le [DecidableEq n] {ρ₁ ρ₀ P :
   linarith [mul_le_mul_of_nonneg_left hbound hc₁.le]
 
 /-- Concrete `2 × 2` real symmetric strictly positive simple-spectrum counterexample showing that
-the inverted threshold `c₁ / c₀` printed on line 217 of `arXiv:2211.02228v1` fails to minimize
+the inverted threshold `c₁ / c₀` printed on line 217 of `arXiv:2211.02228v2` fails to minimize
 `detectorBayesRisk` over orthogonal projections when `c₁ ≠ c₀`. -/
 theorem exists_counterexample_inverted_prior_odds :
     ∃ (ρ₁ ρ₀ : Matrix (Fin 2) (Fin 2) ℝ) (c₁ c₀ : ℝ),
@@ -532,7 +519,7 @@ theorem isKrausFamily_iff {ι : Type*} [Fintype ι] [DecidableEq n] {E : ι → 
     IsKrausFamily E ↔ ∑ k, (E k)ᴴ * E k = 1 := by rfl
 
 /-- The unital operator-sum relation `∑ k, E k * (E k)ᴴ = 1` printed in equation (5) of
-`arXiv:2211.02228v1` (contrasted with `IsKrausFamily` in `KrausEquivalence.lean`). -/
+`arXiv:2211.02228v2` (contrasted with `IsKrausFamily` in `KrausEquivalence.lean`). -/
 def IsUnitalKrausFamily {ι : Type*} [Fintype ι] [DecidableEq n] (E : ι → Matrix n n 𝕜) : Prop :=
   ∑ k, E k * (E k)ᴴ = 1
 
@@ -555,7 +542,6 @@ theorem isAttackerKrausPair_def {ι : Type*} [Fintype ι] [DecidableEq n]
     (E₀ E₁ : ι → Matrix n n 𝕜) :
     IsAttackerKrausPair E₀ E₁ = (IsKrausFamily E₀ ∧ IsKrausFamily E₁) := by rfl
 
-@[simp]
 theorem isAttackerKrausPair_iff {ι : Type*} [Fintype ι] [DecidableEq n]
     {E₀ E₁ : ι → Matrix n n 𝕜} :
     IsAttackerKrausPair E₀ E₁ ↔ IsKrausFamily E₀ ∧ IsKrausFamily E₁ := by rfl

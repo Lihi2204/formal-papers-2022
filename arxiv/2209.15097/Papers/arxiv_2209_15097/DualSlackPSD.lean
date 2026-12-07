@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yubo Zhuang, Xiaohui Chen, Yun Yang,
    "Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data",
-   arXiv:2209.15097 (v1), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
+   arXiv:2209.15097 (v2), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ Combined high-probability concentration event, dual spectral shift lower bound, 
 bounds on `S_k(v)`, `T_k^{diag}(v)`, and `T_k^{off}(v)`, dual slack positive semidefiniteness
 and strict definiteness on `Γ \ {0}`, and conditional-to-unconditional exact recovery for
 *Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data* (Yubo Zhuang,
-Xiaohui Chen, Yun Yang, `arXiv:2209.15097v1`), formalized under standard Lean axioms (`propext`,
+Xiaohui Chen, Yun Yang, `arXiv:2209.15097v2`), formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 1. **Combined high-probability event**: `dualSlackGoodEvent`,

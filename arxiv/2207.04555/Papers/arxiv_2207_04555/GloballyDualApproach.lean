@@ -14,6 +14,8 @@ module
 public import PaperLib.Optimization.AffinelyConstrained.DualFastGradient
 public import Papers.arxiv_2207_04555.PrimalApproach
 
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Basic.Real.Basic
 
@@ -39,7 +41,8 @@ primal-space Globally Dual Method (Algorithm 2), and Chebyshev polynomial accele
   `Papers.arxiv_2207_04555.globallyDual_existsUnique_minimizer`,
   `Papers.arxiv_2207_04555.globallyDual_kkt_of_isMinOn_range`.
 * `Papers.arxiv_2207_04555.globallyDual_primal_recovery_of_grad_le`,
-  `Papers.arxiv_2207_04555.globallyDual_primal_recovery_of_obj_gap_le`.
+  `Papers.arxiv_2207_04555.globallyDual_primal_recovery_of_obj_gap_le`,
+  `Papers.arxiv_2207_04555.globallyDual_primal_recovery_counterexample`.
 * `Papers.arxiv_2207_04555.globallyDualAdjointSeq`,
   `Papers.arxiv_2207_04555.globallyDualAdjointSeq_cur_eq`,
   `Papers.arxiv_2207_04555.globallyDualAdjointSeq_cur_mem_range`,
@@ -50,15 +53,19 @@ primal-space Globally Dual Method (Algorithm 2), and Chebyshev polynomial accele
 
 ## Source correspondence
 
-* `main.tex` (,
-  , lines 233–294).
+* `main.tex` (Section 5, Algorithm 2, lines 233–294).
 
 ## Formalization Notes
 
-None.
+* In `main.tex:262–268`, primal recovery claims `‖∇Φ(y)‖ ≤ ε / R_y → F(x(y)) - F(x^*) ≤ ε` under
+  `‖y‖ ≤ 2 * R_y`. By `F(x(y)) - F(x^*) ≤ ⟪y, ∇Φ(y)⟫ ≤ ‖y‖ * ‖∇Φ(y)‖`, `‖∇Φ(y)‖ ≤ ε / R_y`
+  yields the sharp bound `2 * ε`, whereas `F(x(y)) - F(x^*) ≤ ε` can fail when `‖y‖ = 2 * R_y`
+  (`globallyDual_primal_recovery_counterexample`). Tightening the threshold to `ε / (2 * R_y)`
+  recovers `F(x(y)) - F(x^*) ≤ ε` (`globallyDual_primal_recovery_of_grad_le` and
+  `globallyDual_primal_recovery_of_obj_gap_le`) without changing asymptotic complexity.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace
@@ -83,11 +90,11 @@ noncomputable def primalBlockAdjCLM {m p d : ℕ} (B : Matrix (Fin p) (Fin d) �
 
 @[simp] theorem primalBlockOpCLM_apply {m p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
     (W : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ) (x : StackedVec m d) :
-    primalBlockOpCLM B W γ x = primalBlockOp B W γ x := rfl
+    primalBlockOpCLM B W γ x = primalBlockOp B W γ x := by rfl
 
 @[simp] theorem primalBlockAdjCLM_apply {m p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
     (W : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ) (y : PrimalDualVec m p d) :
-    primalBlockAdjCLM B W γ y = primalBlockAdj B W γ y := rfl
+    primalBlockAdjCLM B W γ y = primalBlockAdj B W γ y := by rfl
 
 private lemma inner_primalBlockOpCLM_adj {m p d : ℕ} (B : Matrix (Fin p) (Fin d) ℝ)
     (W : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ) (x : StackedVec m d)
@@ -130,7 +137,7 @@ theorem globallyDualObj_def {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin
     (B : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ)
     (y : PrimalDualVec m p d) :
     globallyDualObj f B W γ y =
-      Optimization.compositeDualObj (liftedObj f) (primalBlockAdjCLM B W γ) y := rfl
+      Optimization.compositeDualObj (liftedObj f) (primalBlockAdjCLM B W γ) y := by rfl
 
 /-- Global dual gradient `\nabla\Phi(y) = \mathbf{A}\nabla F^*(\mathbf{A}^\top y)`
 (`main.tex:241`). -/
@@ -145,7 +152,7 @@ theorem globallyDualGrad_def {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fi
     (y : PrimalDualVec m p d) :
     globallyDualGrad f B W γ y =
       Optimization.compositeDualGrad (liftedObj f) (primalBlockOpCLM B W γ)
-        (primalBlockAdjCLM B W γ) y := rfl
+        (primalBlockAdjCLM B W γ) y := by rfl
 
 /-- Primal recovery map `x(y) = \nabla F^*(\mathbf{A}^\top y)` (`main.tex:241, 269`). -/
 noncomputable def globallyDualPrimalMap {m p d : ℕ} (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -157,13 +164,13 @@ theorem globallyDualPrimalMap_def {m p d : ℕ} (f : Fin m → EuclideanSpace �
     (B : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ)
     (y : PrimalDualVec m p d) :
     globallyDualPrimalMap f B W γ y =
-      Optimization.dualPrimalMap (liftedObj f) (primalBlockAdjCLM B W γ y) := rfl
+      Optimization.dualPrimalMap (liftedObj f) (primalBlockAdjCLM B W γ y) := by rfl
 
 /-- Dual gradient identity `\nabla\Phi(y) = \mathbf{A} x(y)` (`main.tex:241`). -/
 theorem globallyDualGrad_eq_primalBlockOp_primalMap {m p d : ℕ}
     (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) (B : Matrix (Fin p) (Fin d) ℝ)
     (W : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ) (y : PrimalDualVec m p d) :
-    globallyDualGrad f B W γ y = primalBlockOp B W γ (globallyDualPrimalMap f B W γ y) := rfl
+    globallyDualGrad f B W γ y = primalBlockOp B W γ (globallyDualPrimalMap f B W γ y) := by rfl
 
 /-- Nodewise local decomposition of primal recovery (`main.tex:241`):
 `(x(y))_i = \nabla f_i^*((\mathbf{A}^\top y)_i)` is computed locally at node `i`. -/
@@ -393,6 +400,194 @@ theorem globallyDual_primal_recovery_of_obj_gap_le {m p d : ℕ} {μ L LA Ry ε 
     rw [hprod_eq]; exact div_le_self (sq_nonneg ε) (le_max_left _ _)
   exact globallyDual_primal_recovery_of_grad_le hobj B W γ hgrad0 hRy hy hg_div hg_eps
 
+/-- **Source Discrepancy Counterexample (Section 5, `main.tex:262–268`)**: under
+`‖y*‖ ≤ R_y`, `‖y - y*‖ ≤ R_y`, `‖y‖ ≤ 2 * R_y`, and `‖∇Φ(y)‖ ≤ ε / R_y`,
+`F(x(y)) - F(x^*) ≤ ε` can fail (`3 / 2 > 1` on `m = 4, p = 1, d = 2, γ = 1, R_y = 1, ε = 1`),
+showing why `globallyDual_primal_recovery_of_grad_le` tightens the gradient threshold to
+`ε / (2 * R_y)`. -/
+theorem globallyDual_primal_recovery_counterexample :
+    let d₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-(1 / 2 : ℝ), 0]
+    let f : Fin 4 → EuclideanSpace ℝ (Fin 2) → ℝ := fun _ u ↦ (1 / 2 : ℝ) * ‖u - d₀‖ ^ 2
+    let g : Fin 4 → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun _ u ↦ u - d₀
+    let B : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ j ↦ if j = 0 then (1 : ℝ) else 0
+    let W : Matrix (Fin 4) (Fin 4) ℝ :=
+      let _ := Classical.decRel (⊤ : SimpleGraph (Fin 4)).Adj
+      (⊤ : SimpleGraph (Fin 4)).lapMatrix ℝ
+    let yStar : PrimalDualVec 4 1 2 :=
+      mkPrimalDualVec (stackVec fun _ : Fin 4 ↦ WithLp.toLp 2 ![(1 / 2 : ℝ)]) 0
+    let y : PrimalDualVec 4 1 2 :=
+      mkPrimalDualVec (stackVec fun _ : Fin 4 ↦ WithLp.toLp 2 ![(1 : ℝ)]) 0
+    IsSmoothStronglyConvexObj 1 1 f g ∧
+      IsMixingMatrix (⊤ : SimpleGraph (Fin 4)) W ∧
+      yStar ∈ LinearMap.range (primalBlockOp B W 1) ∧
+      y ∈ LinearMap.range (primalBlockOp B W 1) ∧
+      globallyDualGrad f B W 1 yStar = 0 ∧
+      ‖yStar‖ ≤ (1 : ℝ) ∧
+      ‖y - yStar‖ ≤ (1 : ℝ) ∧
+      ‖y‖ ≤ 2 * (1 : ℝ) ∧
+      ‖globallyDualGrad f B W 1 y‖ ≤ (1 : ℝ) / (1 : ℝ) ∧
+      ‖globallyDualGrad f B W 1 y‖ ≤ (1 : ℝ) ∧
+      ¬ (liftedObj f (globallyDualPrimalMap f B W 1 y) -
+          liftedObj f (globallyDualPrimalMap f B W 1 yStar) ≤ (1 : ℝ)) := by
+  intro d₀ f g B W yStar y
+  have hf_conv : ∀ i : Fin 4, StrongConvexOn Set.univ (1 : ℝ) (f i) := by
+    intro i
+    rw [strongConvexOn_iff_convex]
+    have hsub : (fun u : EuclideanSpace ℝ (Fin 2) ↦ f i u - 1 / 2 * ‖u‖ ^ 2) =
+        fun u ↦ -⟪d₀, u⟫_ℝ + (1 / 2 : ℝ) * ‖d₀‖ ^ 2 := by
+      ext u; dsimp only [f]; rw [norm_sub_sq_real, real_inner_comm]; ring
+    rw [hsub]
+    convert (LinearMap.convexOn (-innerSL ℝ d₀).toLinearMap convex_univ).add_const
+      ((1 / 2 : ℝ) * ‖d₀‖ ^ 2) using 1
+    ext u; simp
+  have hf_smooth : ∀ i : Fin 4, TauCeti.HasLipschitzGrad (1 : ℝ) (f i) (g i) := by
+    intro i; refine ⟨zero_le_one, fun u ↦ ?_, fun _ _ ↦ by simp [g]⟩
+    convert (TauCeti.hasLipschitzGrad_half_norm_sq.hasFDerivAt (u - d₀)).comp u
+      ((hasFDerivAt_id u).sub_const d₀) using 1
+    · ext w; simp only [Function.comp_apply, id_eq, f]; ring
+    · simp [g]
+  have hobj : IsSmoothStronglyConvexObj 1 1 f g :=
+    ⟨zero_lt_one, le_rfl, fun i ↦ ⟨hf_conv i, hf_smooth i⟩⟩
+  have hconn : (⊤ : SimpleGraph (Fin 4)).Connected :=
+    ⟨fun u v ↦ by
+      by_cases huv : u = v
+      · subst huv; exact SimpleGraph.Reachable.refl u
+      · exact SimpleGraph.Adj.reachable huv⟩
+  have hW : IsMixingMatrix (⊤ : SimpleGraph (Fin 4)) W := by
+    simpa only [W] using lapMatrix_isMixingMatrix hconn
+  have hFconv : StrongConvexOn Set.univ (1 : ℝ) (liftedObj f) :=
+    liftedObj_strongConvexOn (fun i ↦ hf_conv i)
+  have hFsmooth : TauCeti.HasLipschitzGrad (1 : ℝ) (liftedObj f) (liftedGrad g) :=
+    liftedObj_hasLipschitzGrad zero_le_one (fun i ↦ hf_smooth i)
+  have hT : (constraintMatrix 4 B)ᵀ = constraintMatrix 4 Bᵀ := by
+    rw [constraintMatrix_def, ← kroneckerMap_transpose, transpose_one, constraintMatrix_def]
+  have hxStar_grad : primalBlockAdj B W 1 yStar = liftedGrad g 0 := by
+    rw [← stackVec_unstackVec (primalBlockAdj B W 1 yStar), ← stackVec_unstackVec (liftedGrad g 0)]
+    congr 1; funext i
+    rw [primalBlockAdj_apply,
+      show yStar.ofLp.1 = stackVec fun _ : Fin 4 ↦ WithLp.toLp 2 ![(1 / 2 : ℝ)] from rfl,
+      show yStar.ofLp.2 = 0 from rfl, map_zero, smul_zero, add_zero, hT,
+      unstackVec_constraintMatrix_toEuclideanLin, unstackVec_stackVec, liftedGrad_def,
+      unstackVec_stackVec, unstackVec_zero]
+    ext j; fin_cases j <;> simp [Matrix.toEuclideanLin, Matrix.toLpLin, B, d₀, g]
+  have hxStar_map : globallyDualPrimalMap f B W 1 yStar = 0 := by
+    dsimp only [globallyDualPrimalMap]
+    change Optimization.dualPrimalMap (liftedObj f) (primalBlockAdj B W 1 yStar) = 0
+    rw [hxStar_grad]
+    exact Optimization.dualPrimalMap_grad zero_lt_one hFconv hFsmooth 0
+  have hgrad0 : globallyDualGrad f B W 1 yStar = 0 := by
+    rw [globallyDualGrad_eq_primalBlockOp_primalMap, hxStar_map, map_zero]
+  let xY : StackedVec 4 2 := stackVec fun _ : Fin 4 ↦ WithLp.toLp 2 ![(1 / 2 : ℝ), 0]
+  have hWxY : (commMatrix W 2).toEuclideanLin xY = 0 := by
+    rw [commMatrix_toEuclideanLin_eq_zero_iff hW]
+    intro i j; simp [xY]
+  have hBxY : ∀ i : Fin 4, unstackVec ((constraintMatrix 4 B).toEuclideanLin xY) i =
+      WithLp.toLp 2 ![(1 / 2 : ℝ)] := by
+    intro i; rw [unstackVec_constraintMatrix_toEuclideanLin, unstackVec_stackVec]
+    ext j; fin_cases j
+    change ∑ k : Fin 2, B 0 k * ![1 / 2, 0] k = (1 / 2 : ℝ)
+    rw [Fin.sum_univ_two]; norm_num [B]
+  have hyStar_range : yStar ∈ LinearMap.range (primalBlockOp B W 1) := by
+    refine ⟨xY, ?_⟩
+    rw [primalBlockOp_apply, one_smul, hWxY]
+    congr 1
+    rw [← stackVec_unstackVec ((constraintMatrix 4 B).toEuclideanLin xY)]
+    congr 1; funext i; exact hBxY i
+  have hy_range : y ∈ LinearMap.range (primalBlockOp B W 1) := by
+    let x1 : StackedVec 4 2 := stackVec fun _ : Fin 4 ↦ WithLp.toLp 2 ![(1 : ℝ), 0]
+    refine ⟨x1, ?_⟩
+    have hWx1 : (commMatrix W 2).toEuclideanLin x1 = 0 := by
+      rw [commMatrix_toEuclideanLin_eq_zero_iff hW]; intro i j; simp [x1]
+    rw [primalBlockOp_apply, one_smul, hWx1]
+    congr 1
+    rw [← stackVec_unstackVec ((constraintMatrix 4 B).toEuclideanLin x1)]
+    congr 1; funext i
+    rw [unstackVec_constraintMatrix_toEuclideanLin, unstackVec_stackVec]
+    ext j; fin_cases j
+    change ∑ k : Fin 2, B 0 k * ![1, 0] k = (1 : ℝ)
+    rw [Fin.sum_univ_two]; norm_num [B]
+  have hxY_grad : primalBlockAdj B W 1 y = liftedGrad g xY := by
+    rw [← stackVec_unstackVec (primalBlockAdj B W 1 y), ← stackVec_unstackVec (liftedGrad g xY)]
+    congr 1; funext i
+    rw [primalBlockAdj_apply,
+      show y.ofLp.1 = stackVec fun _ : Fin 4 ↦ WithLp.toLp 2 ![(1 : ℝ)] from rfl,
+      show y.ofLp.2 = 0 from rfl, map_zero, smul_zero, add_zero, hT,
+      unstackVec_constraintMatrix_toEuclideanLin, unstackVec_stackVec, liftedGrad_def,
+      unstackVec_stackVec]
+    ext j; fin_cases j <;> simp [Matrix.toEuclideanLin, Matrix.toLpLin, B, d₀, g, xY]; norm_num
+  have hxY_map : globallyDualPrimalMap f B W 1 y = xY := by
+    dsimp only [globallyDualPrimalMap]
+    change Optimization.dualPrimalMap (liftedObj f) (primalBlockAdj B W 1 y) = xY
+    rw [hxY_grad]
+    exact Optimization.dualPrimalMap_grad zero_lt_one hFconv hFsmooth xY
+  have hnorm_yStar : ‖yStar‖ ≤ (1 : ℝ) := by
+    have hsq : ‖yStar‖ ^ 2 = 1 := by
+      dsimp only [yStar]
+      rw [norm_mkPrimalDualVec_sq, norm_sq_eq_sum_unstackVec]
+      simp only [unstackVec_stackVec, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+        zero_pow, add_zero, EuclideanSpace.norm_sq_eq, Fintype.sum_unique, Fin.default_eq_zero,
+        Fin.isValue, Real.norm_eq_abs, sq_abs, Fin.sum_univ_four]
+      norm_num
+    nlinarith [norm_nonneg yStar]
+  have hnorm_sub : ‖y - yStar‖ ≤ (1 : ℝ) := by
+    have hsq : ‖y - yStar‖ ^ 2 = 1 := by
+      have hsub : y - yStar = yStar := by
+        rw [← mkPrimalDualVec_primalDualU_primalDualV (y - yStar),
+          ← mkPrimalDualVec_primalDualU_primalDualV yStar]
+        congr 1
+        · dsimp only [y, yStar]
+          simp only [primalDualU_sub, primalDualU_mkPrimalDualVec]
+          rw [← stackVec_unstackVec (stackVec (fun _ : Fin 4 ↦ WithLp.toLp 2 ![(1 : ℝ)]) -
+            stackVec (fun _ : Fin 4 ↦ WithLp.toLp 2 ![(1 / 2 : ℝ)]))]
+          congr 1; funext i; rw [unstackVec_sub, unstackVec_stackVec, unstackVec_stackVec]
+          ext j; fin_cases j; simp only [PiLp.sub_apply]; norm_num
+        · dsimp only [y, yStar]; simp only [primalDualV_sub, primalDualV_mkPrimalDualVec, sub_zero]
+      rw [hsub]
+      dsimp only [yStar]
+      rw [norm_mkPrimalDualVec_sq, norm_sq_eq_sum_unstackVec]
+      simp only [unstackVec_stackVec, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+        zero_pow, add_zero, EuclideanSpace.norm_sq_eq, Fintype.sum_unique, Fin.default_eq_zero,
+        Fin.isValue, Real.norm_eq_abs, sq_abs, Fin.sum_univ_four]
+      norm_num
+    nlinarith [norm_nonneg (y - yStar)]
+  have hnorm_y : ‖y‖ ≤ 2 * (1 : ℝ) := by
+    have hsq : ‖y‖ ^ 2 = 4 := by
+      dsimp only [y]
+      rw [norm_mkPrimalDualVec_sq, norm_sq_eq_sum_unstackVec]
+      simp only [unstackVec_stackVec, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+        zero_pow, add_zero, EuclideanSpace.norm_sq_eq, Fintype.sum_unique, Fin.default_eq_zero,
+        Fin.isValue, Real.norm_eq_abs, sq_abs, Fin.sum_univ_four]
+      norm_num
+    nlinarith [norm_nonneg y]
+  have hnorm_grad : ‖globallyDualGrad f B W 1 y‖ = 1 := by
+    rw [globallyDualGrad_eq_primalBlockOp_primalMap, hxY_map, primalBlockOp_apply, one_smul, hWxY]
+    have hsq : ‖mkPrimalDualVec ((constraintMatrix 4 B).toEuclideanLin xY)
+        (0 : StackedVec 4 2)‖ ^ 2 = 1 := by
+      rw [norm_mkPrimalDualVec_sq, norm_sq_eq_sum_unstackVec]
+      simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
+        hBxY, EuclideanSpace.norm_sq_eq, Fintype.sum_unique, Fin.default_eq_zero, Fin.isValue,
+        Real.norm_eq_abs, sq_abs, Fin.sum_univ_four]
+      norm_num
+    nlinarith [norm_nonneg (mkPrimalDualVec ((constraintMatrix 4 B).toEuclideanLin xY)
+      (0 : StackedVec 4 2))]
+  have hobj_gap : liftedObj f (globallyDualPrimalMap f B W 1 y) -
+      liftedObj f (globallyDualPrimalMap f B W 1 yStar) = 3 / 2 := by
+    rw [hxY_map, hxStar_map]
+    have h1 : liftedObj f xY = 2 := by
+      simp only [liftedObj_def, f, xY, unstackVec_stackVec, EuclideanSpace.norm_sq_eq,
+        Fin.sum_univ_two, Fin.sum_univ_four, d₀, Real.norm_eq_abs, sq_abs, PiLp.sub_apply]
+      norm_num
+    have h2 : liftedObj f 0 = 1 / 2 := by
+      simp only [liftedObj_def, f, unstackVec_zero, zero_sub,
+        EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_four, d₀, Real.norm_eq_abs,
+        sq_abs]
+      norm_num
+    linarith
+  refine ⟨hobj, hW, hyStar_range, hy_range, hgrad0, hnorm_yStar, hnorm_sub, hnorm_y, ?_, ?_, ?_⟩
+  · rw [hnorm_grad]; norm_num
+  · rw [hnorm_grad]
+  · linarith
+
 end PrimalRecovery
 
 /-! ### 4. Globally Dual Method (Algorithm 2) and Iteration/Communication Complexity -/
@@ -429,8 +624,8 @@ private lemma exists_vec_ne_zero_of_matrix_ne_zero {m n : Type*} [Fintype n] [De
   have hi := congrFun (congrArg WithLp.ofLp h0) i
   simpa [Matrix.toEuclideanLin, Matrix.toLpLin, mulVec_single_one] using hi
 
-/-- Primal-space **Globally Dual Method** iterate sequence (,
-`main.tex:276-287`) under `p = \mathbf{A}^\top y`, instantiating `Optimization.adjointDualIter`
+/-- Primal-space **Globally Dual Method** iterate sequence (Algorithm 2,
+`main.tex:276–287`) under `p = \mathbf{A}^\top y`, instantiating `Optimization.adjointDualIter`
 with `M_\Phi = 2(LA / \mu)`, `\mu_\Phi = \mu_A / L`, `q = \sqrt{\mu_\Phi / M_\Phi}`,
 `\beta = (1 - q) / (1 + q)`, and `\eta = 1 / M_\Phi`. -/
 noncomputable def globallyDualAdjointSeq {m p d : ℕ}
@@ -445,6 +640,18 @@ noncomputable def globallyDualAdjointSeq {m p d : ℕ}
   let η := 1 / MΦ
   Optimization.adjointDualIter η β (liftedObj f)
     ((primalBlockAdjCLM B W γ).toLinearMap.comp (primalBlockOpCLM B W γ).toLinearMap) p0
+
+theorem globallyDualAdjointSeq_def {m p d : ℕ}
+    (f : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
+    (B : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin m) (Fin m) ℝ)
+    (γ μ L μA LA : ℝ) (p0 : StackedVec m d) :
+    globallyDualAdjointSeq f B W γ μ L μA LA p0 =
+      let MΦ := 2 * (LA / μ)
+      let μΦ := μA / L
+      let q := Real.sqrt (μΦ / MΦ)
+      Optimization.adjointDualIter (1 / MΦ) ((1 - q) / (1 + q)) (liftedObj f)
+        ((primalBlockAdjCLM B W γ).toLinearMap.comp (primalBlockOpCLM B W γ).toLinearMap) p0 := by
+  rfl
 
 /-- **Exact intertwining (`main.tex:274-275`)**: initialized at `p^0 = \mathbf{A}^\top y^0`,
 `(globallyDualAdjointSeq ... k).cur = \mathbf{A}^\top y^k`. -/
@@ -637,7 +844,9 @@ theorem globallyDual_complexity {m p d : ℕ} {μ L εΦ : ℝ}
             (μ / 2) * ‖Optimization.dualPrimalMap (liftedObj f) (seq N).cur -
               globallyDualPrimalMap f B W γStar yStar‖ ^ 2 ≤ εΦ := by
   intro γStar μA LA χ
-  have hcond : LA / μA = χ := primalBlockGram_cond_min_at_gammaStar hB0 hBker hW hW0 hWker
+  have hcond : LA / μA = χ := by
+    have h := primalBlockGram_cond_min_at_gammaStar hB0 hBker hW hW0 hWker
+    dsimp only [LA, μA, χ] at h ⊢; simp only [symmPosCond_def] at h ⊢; exact h
   have haMin := symmMinPosEig_pos_of_ne_zero (gram_posSemidef B) (gram_ne_zero_of_ne_zero hB0)
   have hwMin := symmMinPosEig_pos_of_ne_zero hW hW0
   have hγStar : γStar ≠ 0 := (div_pos (Real.sqrt_pos.2 haMin) hwMin).ne'
@@ -737,7 +946,7 @@ theorem chebyshevGloballyDual_complexity {m p d : ℕ} {μ L εΦ : ℝ}
     (primalBlockGram_posSemidef B_tilde W_tilde γStar hW_tilde)
   have hLA_pos : 0 < LA := hμA_pos.trans_le hμALA
   have hD0 : 0 ≤ D0 := by dsimp only [D0]; positivity
-  have hcond_le : LA / μA ≤ 12 := hcond12
+  have hcond_le : LA / μA ≤ 12 := by rw [← symmPosCond_def]; exact hcond12
   have hrate_le : Real.sqrt (2 * (LA / μA) * (L / μ)) ≤ Real.sqrt 24 * Real.sqrt (L / μ) := by
     rw [Real.sqrt_mul (by positivity)]
     exact mul_le_mul_of_nonneg_right

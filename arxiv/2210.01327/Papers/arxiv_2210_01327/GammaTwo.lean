@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Positivity
 
 Formalization of the configuration-model bipartite $2$-regular multigraph $\Gamma_2(n)$ and
 Lemma `\ref{lem:cycles_G2}` (Lemma 3) of Deepak Bal, Alan Frieze, and Paweł Prałat,
-*Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`):
+*Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `instMeasurableSpacePermFinProdTwo`, `instMeasurableSingletonClassPermFinProdTwo`:
   discrete measurable space instances on `Equiv.Perm (Fin n × Fin 2)`.

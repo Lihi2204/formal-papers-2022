@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Per Lötstedt, Sonja Mathias, "Adaptive time integration of mechanical forces in center-based models
-for biological cell populations", arXiv:2206.00339 (v1), https://arxiv.org/abs/2206.00339. Original
+for biological cell populations", arXiv:2206.00339 (v3), https://arxiv.org/abs/2206.00339. Original
 paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -50,7 +50,7 @@ zero modes, and step-size bounds; and a concrete 3D cubic-force proliferation wi
 
 ## Source correspondence
 
-Formalizes results from Per Lötstedt and Sonja Mathias, `arXiv:2206.00339v1`:
+Formalizes results from Per Lötstedt and Sonja Mathias, `arXiv:2206.00339v3`:
 - , , ,
   : `subJacobian`, `hasFDerivAt_pairwiseForce_*`, `subJacobian_mulVec_*`,
   `cbmJacobian`, `cbmFixedJacobian`, `isSymm_cbmJacobian`, `cbmJacobian_mulVec_transVec`,

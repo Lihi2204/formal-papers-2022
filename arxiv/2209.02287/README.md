@@ -1,20 +1,22 @@
 # A Logical Analysis of Instrumentality Judgments: Means-End Relations in the Context of Experience and Expectations
 
-Lean 4 formalization of the preprint `arXiv:2209.02287v1` by Kees van Berkel, Tim S. Lyon, and Matteo Pascucci. All declarations reside in `namespace Papers.arxiv_2209_02287` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the preprint `arXiv:2209.02287v2` by Kees van Berkel, Tim S. Lyon, and Matteo Pascucci. All declarations reside in `namespace Papers.arxiv_2209_02287` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *A logical analysis of instrumentality judgments: means-end relations in the context of experience and expectations*
 - **Author(s)**: Kees van Berkel, Tim S. Lyon, Matteo Pascucci
 - **Copyright**: Copyright © 2022 Kees van Berkel, Tim S. Lyon, Matteo Pascucci (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.02287 (`arXiv:2209.02287v1`); arXiv math.LO (2022)
+- **Source**: https://arxiv.org/abs/2209.02287 (`arXiv:2209.02287v2`); arXiv math.LO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, theorems, lemmas, corollaries, display equations, and worked relational models in Sections 2–5 of `Resubmission2022.tex` (`arXiv:2209.02287v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom pillars or unproved hypotheses. Four statement and proof discrepancies in the source preprint are documented in [Formalization Notes](#formalization-notes) together with compiling Lean counterexamples and repaired formulations (with all downstream theorems, including unconditional weak completeness `weak_completeness`, proved in full):
+This formalization covers all definitions, theorems, lemmas, corollaries, display equations, and worked relational models in Sections 2–5 of `Resubmission2022.tex` (`arXiv:2209.02287v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom pillars or unproved hypotheses. Four statement and proof discrepancies in the source preprint are documented in [Formalization Notes](#formalization-notes) together with compiling Lean counterexamples and repaired formulations (with all downstream theorems, including unconditional weak completeness `weak_completeness`, proved in full):
 
 1. **Action Algebra, Syntax, Semantics, and Hilbert System (Sections 3.2–3.4, 4.1)**:
    - Boolean action types `ActionType Act`, multi-agent expressions `AgentActionType Act Agent`, formulae `Formula Act Agent` of $\mathcal{L}_{\mathsf{TLAE}}$ with witness constants $\mathfrak{d}^{\alpha}_{\delta}$ and $\mathfrak{e}^{\alpha}$ and four temporal/agency modalities ($\Box, [\mathsf{A}], \blacksquare, \mathsf{H}$), recursive translation `translateAct`, and agentive modal operators (`Formula.would`, `Formula.could`, `Formula.will`, `Formula.produce`, `Formula.destroy`, `Formula.suppress`, `Formula.preserve`, `Formula.couldDestroy`, `Formula.forbear`, `Formula.forbearProduce`).
@@ -29,7 +31,7 @@ This formalization covers all definitions, theorems, lemmas, corollaries, displa
 4. **Defeasibility of Instrumentality Judgments (Sections 2.5, 5.3)**:
    - Sensitivity to past-interval shortening and extension (`not_provable_candInstr_shorten`, `provable_exCandInstr_extend_iff`, `provable_exInstr_extend_iff`), persistence of candidate instruments across transitions (`provable_candInstr_imp_box_candInstr_succ`) versus expectation-driven revision of proper and excellent instruments (`not_provable_instr_persist_actBox`, `not_provable_exInstr_persist_actBox`), branching-time discrepancy between expected and actual outcomes (`fig3Model`, `not_provable_exInstr_imp_actBox_outcome`), and learning available instruments from unexpected transitions (`satisfies_candInstr_of_unexpected_step`, `unexpectedLearnModel_availInstr_of_unexpected`).
 
-See [Formalization Notes](#formalization-notes) for collegial formalization notes and counterexamples documenting the four statement/proof discrepancies in `arXiv:2209.02287v1`.
+See [Formalization Notes](#formalization-notes) for collegial formalization notes and counterexamples documenting the four statement/proof discrepancies in `arXiv:2209.02287v2`.
 
 ## Source-to-Lean Correspondence
 
@@ -88,7 +90,7 @@ See [Formalization Notes](#formalization-notes) for collegial formalization note
 
 ## Formalization Notes
 
-This document records four mathematical statement and proof discrepancies encountered while formalizing `Resubmission2022.tex` (`arXiv:2209.02287v1`, Kees van Berkel, Tim S. Lyon, and Matteo Pascucci, *"A logical analysis of instrumentality judgments: means-end relations in the context of experience and expectations"*), together with the corresponding Lean 4 counterexamples and repaired formulations in `namespace Papers.arxiv_2209_02287`.
+This document records four mathematical statement and proof discrepancies encountered while formalizing `Resubmission2022.tex` (`arXiv:2209.02287v2`, Kees van Berkel, Tim S. Lyon, and Matteo Pascucci, *"A logical analysis of instrumentality judgments: means-end relations in the context of experience and expectations"*), together with the corresponding Lean 4 counterexamples and repaired formulations in `namespace Papers.arxiv_2209_02287`.
 
 ### 1. Functionality Condition `p(A3)` in Definition 6 (`Resubmission2022.tex:827`)
 

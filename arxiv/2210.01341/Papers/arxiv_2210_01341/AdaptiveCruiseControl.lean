@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov,
    "Safe and Stable Control Synthesis for Uncertain System Models via Distributionally Robust
-   Optimization", arXiv:2210.01341 (v1), https://arxiv.org/abs/2210.01341v1.
+   Optimization", arXiv:2210.01341 (v2), https://arxiv.org/abs/2210.01341v2.
    Copyright (c) 2022 Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -19,7 +19,7 @@ public import Papers.arxiv_2210_01341.ReformulationL2
 
 Formalization of the 3-state, 3-uncertainty Adaptive Cruise Control (ACC) model from Section V of
 Kehan Long, Yinzhuang Yi, Jorge Cortés, and Nikolay Atanasov, *Safe and Stable Control Synthesis
-for Uncertain System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v1`),
+for Uncertain System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v2`),
 instantiating the Euclidean ($L_2$) DRCCP synthesis pipeline on `EuclideanSpace ℝ (Fin 3)`.
 
 ## Main declarations

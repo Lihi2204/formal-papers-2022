@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gustaaf B. Jacobs, Hareshram Natarajan,
 Pavel Popov, and David A. Kopriva, "Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
-Method", arXiv:2212.11407 (v1), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
+Method", arXiv:2212.11407 (v2), https://arxiv.org/abs/2212.11407. Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module formalizes in Lean with standard Lean axioms Section 3.3 of Gustaaf B. Jacobs,
 Hareshram Natarajan, Pavel Popov, and David A. Kopriva, *Analysis of an Explicit, High-Order
-Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v1`): the square and advected Vandermonde matrix
+Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v2`): the square and advected Vandermonde matrix
 formulation, three-element and periodic/zero-neighbor amplification operators, equidistant nodal
 convergence theory, exact $P = 2$ and $P = 4$ Modified Equations, and Section 3.3.2 Fourier
 effective-wavenumber dispersion/diffusion relations.
@@ -53,7 +53,7 @@ effective-wavenumber dispersion/diffusion relations.
 
 ## Source correspondence
 
-- `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v1`, Sec. 3.3):
+- `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v2`, Sec. 3.3):
   - Eqs. (55), (82)
     (lines 1–89): Vandermonde operators and Lagrange projection bridge.
   - Eq. (98), and line 718 (lines 90–322, 688–720): three-element matrix
@@ -69,7 +69,7 @@ effective-wavenumber dispersion/diffusion relations.
 
 ## Formalization Notes
 
-- In `arXiv:2212.11407v1`, Sec. 3.3 (`lf_generalspacing_Norder.tex`, lines 129–316, 688–716),
+- In `arXiv:2212.11407v2`, Sec. 3.3 (`lf_generalspacing_Norder.tex`, lines 129–316, 688–716),
   Eqs. (120) and (124) carry an extraneous minus sign, an average weight
   $a / 2$ instead of $1 / 2$ (omitting $a$ in the jump term), and reversed face signs. On constant
   data $\mathbf{1}$, `slPrintedPeriodicAmpMatrix` maps $\mathbf{1}$ to $-\mathbf{1}$ at

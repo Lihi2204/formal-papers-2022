@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan van Waaij, "Necessary and sufficient
-   conditions for identifiability in the admixture model", arXiv:2202.05540 (v1),
+   conditions for identifiability in the admixture model", arXiv:2202.05540 (v2),
    https://arxiv.org/abs/2202.05540. Original paper copyright (c) 2022 Jan van Waaij, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2202_05540.Defs
 # Necessary and Sufficient Conditions for Identifiability in the Unadmixed Model
 
 This file formalizes Section 4 (*Unadmixted*) of Jan van Waaij, *Necessary and sufficient
-conditions for identifiability in the admixture model* (`arXiv:2202.05540v1`), treating the
+conditions for identifiability in the admixture model* (`arXiv:2202.05540v2`), treating the
 non-admixed regime in which every individual inherits its genome from a single ancestral population
 (`Q k i ∈ {0, 1}` for all `k, i`).
 

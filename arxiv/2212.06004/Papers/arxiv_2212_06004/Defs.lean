@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabet Edvardsson, J Lukas K König,
-   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v1),
+   Marcus Stålhammar, "Biorthogonal Renormalization", arXiv:2212.06004 (v2),
    https://arxiv.org/abs/2212.06004. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,12 +16,12 @@ public import PaperLib.Analysis.InnerProductSpace.MetricAmended
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 
 /-!
-# Core Metric and Biorthogonal Definitions (`arXiv:2212.06004v1`)
+# Core Metric and Biorthogonal Definitions (`arXiv:2212.06004v2`)
 
 Core definitions, `@[simp]` / `_def` API lemmas, and strict-positivity proofs for the
 biorthogonal and basis-independent inner products, spectral projectors, `MetricAmended`
 metric operators, and `G`-adjoint / `G`-self-adjoint observables in
-*Biorthogonal Renormalization* (`arXiv:2212.06004v1`).
+*Biorthogonal Renormalization* (`arXiv:2212.06004v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ metric operators, and `G`-adjoint / `G`-self-adjoint observables in
 
 ## Source correspondence
 
-Cites `main-IOP.tex` (`arXiv:2212.06004v1`):
+Cites `main-IOP.tex` (`arXiv:2212.06004v2`):
 * `\label{sec:boip}` (`\label{eq:overlap-condition-LR}`–`\label{eq:EVBO}`): `associatedVector`,
   `biorthogonalInner`, `transitionProb`, `biorthogonalExpectation`.
 * `\label{sec:indepIP}` (`\label{eq:inner_product_def}`–`\label{eq:finalgram}`):

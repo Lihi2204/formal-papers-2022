@@ -79,7 +79,11 @@ This module formalizes Section 2.2 (through Proposition 2.1) of Aparna M P and P
 
 ## Formalization Notes
 
-None.
+- `exists_hyperbolic_metric_and_attractor` and `exists_euclidean3_attractor` make explicit the
+  sharp base $\ell_1$-contraction condition
+  `hbase : ∀ n, max (|D.alpha1 n| + |D.alpha3 n|) (|D.alpha2 n| + |D.alpha4 n|) < 1`
+  (Proposition 2.1, `main.tex`, lines 184–227; refuted without `hbase` in
+  `prop2_1_weightedR3_counterexample`). See `README.md` (*Formalization Notes*).
 -/
 
 namespace Papers.arxiv_2210_06435
@@ -161,8 +165,8 @@ theorem alpha1_def (D : TriangulationIFSData) (n : D.ι) :
     D.alpha1 n =
       ((xCoord (D.subVerts n 0) - xCoord (D.subVerts n 1)) * (yCoord D.base.v₁ - yCoord D.base.v₃) -
         (xCoord (D.subVerts n 0) - xCoord (D.subVerts n 2)) *
-          (yCoord D.base.v₁ - yCoord D.base.v₂)) / D.baseDet := by
-  unfold alpha1; rfl
+          (yCoord D.base.v₁ - yCoord D.base.v₂)) / D.baseDet :=
+  (by unfold alpha1; rfl : D.alpha1 n = _)
 
 /-- Explicit Cramer's-rule coefficient $\alpha_{n2}$ (Equation (5)). -/
 noncomputable def alpha2 (D : TriangulationIFSData) (n : D.ι) : ℝ :=
@@ -174,8 +178,8 @@ theorem alpha2_def (D : TriangulationIFSData) (n : D.ι) :
     D.alpha2 n =
       ((xCoord (D.subVerts n 0) - xCoord (D.subVerts n 2)) * (xCoord D.base.v₁ - xCoord D.base.v₂) -
         (xCoord (D.subVerts n 0) - xCoord (D.subVerts n 1)) *
-          (xCoord D.base.v₁ - xCoord D.base.v₃)) / D.baseDet := by
-  unfold alpha2; rfl
+          (xCoord D.base.v₁ - xCoord D.base.v₃)) / D.baseDet :=
+  (by unfold alpha2; rfl : D.alpha2 n = _)
 
 /-- Explicit Cramer's-rule coefficient $\alpha_{n3}$ (Equation (5)). -/
 noncomputable def alpha3 (D : TriangulationIFSData) (n : D.ι) : ℝ :=
@@ -187,8 +191,8 @@ theorem alpha3_def (D : TriangulationIFSData) (n : D.ι) :
     D.alpha3 n =
       ((yCoord (D.subVerts n 0) - yCoord (D.subVerts n 1)) * (yCoord D.base.v₁ - yCoord D.base.v₃) -
         (yCoord (D.subVerts n 0) - yCoord (D.subVerts n 2)) *
-          (yCoord D.base.v₁ - yCoord D.base.v₂)) / D.baseDet := by
-  unfold alpha3; rfl
+          (yCoord D.base.v₁ - yCoord D.base.v₂)) / D.baseDet :=
+  (by unfold alpha3; rfl : D.alpha3 n = _)
 
 /-- Explicit Cramer's-rule coefficient $\alpha_{n4}$ (Equation (5)). -/
 noncomputable def alpha4 (D : TriangulationIFSData) (n : D.ι) : ℝ :=
@@ -200,8 +204,8 @@ theorem alpha4_def (D : TriangulationIFSData) (n : D.ι) :
     D.alpha4 n =
       ((yCoord (D.subVerts n 0) - yCoord (D.subVerts n 2)) * (xCoord D.base.v₁ - xCoord D.base.v₂) -
         (yCoord (D.subVerts n 0) - yCoord (D.subVerts n 1)) *
-          (xCoord D.base.v₁ - xCoord D.base.v₃)) / D.baseDet := by
-  unfold alpha4; rfl
+          (xCoord D.base.v₁ - xCoord D.base.v₃)) / D.baseDet :=
+  (by unfold alpha4; rfl : D.alpha4 n = _)
 
 /-- Explicit Cramer's-rule coefficient $\alpha_{n5}$ (Equation (5)). -/
 noncomputable def alpha5 (D : TriangulationIFSData) (n : D.ι) : ℝ :=
@@ -215,8 +219,8 @@ theorem alpha5_def (D : TriangulationIFSData) (n : D.ι) :
       ((D.zSub n 0 - D.alpha7 n * D.zBase 0) * (yCoord D.base.v₂ - yCoord D.base.v₃) +
         (D.zSub n 1 - D.alpha7 n * D.zBase 1) * (yCoord D.base.v₃ - yCoord D.base.v₁) +
         (D.zSub n 2 - D.alpha7 n * D.zBase 2) * (yCoord D.base.v₁ - yCoord D.base.v₂)) /
-        D.baseDet := by
-  unfold alpha5; rfl
+        D.baseDet :=
+  (by unfold alpha5; rfl : D.alpha5 n = _)
 
 /-- Explicit Cramer's-rule coefficient $\alpha_{n6}$ (Equation (5)). -/
 noncomputable def alpha6 (D : TriangulationIFSData) (n : D.ι) : ℝ :=
@@ -230,8 +234,8 @@ theorem alpha6_def (D : TriangulationIFSData) (n : D.ι) :
       (-((D.zSub n 0 - D.alpha7 n * D.zBase 0) * (xCoord D.base.v₂ - xCoord D.base.v₃) +
         (D.zSub n 1 - D.alpha7 n * D.zBase 1) * (xCoord D.base.v₃ - xCoord D.base.v₁) +
         (D.zSub n 2 - D.alpha7 n * D.zBase 2) * (xCoord D.base.v₁ - xCoord D.base.v₂))) /
-        D.baseDet := by
-  unfold alpha6; rfl
+        D.baseDet :=
+  (by unfold alpha6; rfl : D.alpha6 n = _)
 
 /-- Explicit Cramer's-rule translation coefficient $\beta_{n1}$ (Equation (5)). -/
 noncomputable def beta1 (D : TriangulationIFSData) (n : D.ι) : ℝ :=
@@ -249,8 +253,8 @@ theorem beta1_def (D : TriangulationIFSData) (n : D.ι) :
         (xCoord (D.subVerts n 2) * xCoord D.base.v₁ - xCoord D.base.v₃ * xCoord (D.subVerts n 0)) *
           yCoord D.base.v₂ +
         (xCoord (D.subVerts n 1) * xCoord D.base.v₃ - xCoord D.base.v₂ * xCoord (D.subVerts n 2)) *
-          yCoord D.base.v₁) / D.baseDet := by
-  unfold beta1; rfl
+          yCoord D.base.v₁) / D.baseDet :=
+  (by unfold beta1; rfl : D.beta1 n = _)
 
 /-- Explicit Cramer's-rule translation coefficient $\beta_{n2}$ (Equation (5)). -/
 noncomputable def beta2 (D : TriangulationIFSData) (n : D.ι) : ℝ :=
@@ -268,8 +272,8 @@ theorem beta2_def (D : TriangulationIFSData) (n : D.ι) :
         (xCoord D.base.v₃ * yCoord D.base.v₁ - xCoord D.base.v₁ * yCoord D.base.v₃) *
           yCoord (D.subVerts n 1) +
         (xCoord D.base.v₁ * yCoord D.base.v₂ - xCoord D.base.v₂ * yCoord D.base.v₁) *
-          yCoord (D.subVerts n 2)) / D.baseDet := by
-  unfold beta2; rfl
+          yCoord (D.subVerts n 2)) / D.baseDet :=
+  (by unfold beta2; rfl : D.beta2 n = _)
 
 /-- Explicit Cramer's-rule vertical offset $\beta_{n3}$ (Equation (5)). -/
 noncomputable def beta3 (D : TriangulationIFSData) (n : D.ι) : ℝ :=
@@ -289,8 +293,8 @@ theorem beta3_def (D : TriangulationIFSData) (n : D.ι) :
           (xCoord D.base.v₃ * yCoord D.base.v₁ - xCoord D.base.v₁ * yCoord D.base.v₃) +
         (D.zSub n 2 - D.alpha7 n * D.zBase 2) *
           (xCoord D.base.v₁ * yCoord D.base.v₂ - xCoord D.base.v₂ * yCoord D.base.v₁)) /
-        D.baseDet := by
-  unfold beta3; rfl
+        D.baseDet :=
+  (by unfold beta3; rfl : D.beta3 n = _)
 
 /-- The $2 \times 2$ linear matrix of $L_n$. -/
 noncomputable def baseLinearMatrix (D : TriangulationIFSData) (n : D.ι) :
@@ -467,16 +471,16 @@ theorem planarPart_def (D : TriangulationIFSData) (n : D.ι) :
 
 @[simp]
 theorem planarPart_apply (D : TriangulationIFSData) (n : D.ι) (p : Point2) :
-    D.planarPart n p = D.alpha5 n * xCoord p + D.alpha6 n * yCoord p + D.beta3 n := by
-  unfold planarPart; rfl
+    D.planarPart n p = D.alpha5 n * xCoord p + D.alpha6 n * yCoord p + D.beta3 n :=
+  (by unfold planarPart; rfl : D.planarPart n p = _)
 
 /-- The vertical map $F_n(x, y, z) = Q_n(x, y) + \alpha_{n7} z$ (Equation (4)). -/
 noncomputable def verticalMap (D : TriangulationIFSData) (n : D.ι) (q : Point2 × ℝ) : ℝ :=
   D.planarPart n q.1 + D.alpha7 n * q.2
 
 theorem verticalMap_def (D : TriangulationIFSData) (n : D.ι) (q : Point2 × ℝ) :
-    D.verticalMap n q = D.planarPart n q.1 + D.alpha7 n * q.2 := by
-  unfold verticalMap; rfl
+    D.verticalMap n q = D.planarPart n q.1 + D.alpha7 n * q.2 :=
+  (by unfold verticalMap; rfl : D.verticalMap n q = _)
 
 /-- Endpoint condition (3): $F_n(x_j, y_j, z_j) = z_{nj}$ for $j = 0, 1, 2$. -/
 theorem verticalMap_apply_vertex (D : TriangulationIFSData) (n : D.ι) (j : Fin 3) :
@@ -492,8 +496,8 @@ noncomputable def ifsMap (D : TriangulationIFSData) (n : D.ι) (q : Point2 × �
   (D.baseAffineMap n q.1, D.verticalMap n q)
 
 theorem ifsMap_def (D : TriangulationIFSData) (n : D.ι) (q : Point2 × ℝ) :
-    D.ifsMap n q = (D.baseAffineMap n q.1, D.verticalMap n q) := by
-  unfold ifsMap; rfl
+    D.ifsMap n q = (D.baseAffineMap n q.1, D.verticalMap n q) :=
+  (by unfold ifsMap; rfl : D.ifsMap n q = _)
 
 /-- The $3 \times 3$ linear matrix of $w_n$ in Equation (5) (`main.tex`, lines 155–167). -/
 noncomputable def ifsMatrix (D : TriangulationIFSData) (n : D.ι) : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -505,16 +509,16 @@ theorem ifsMatrix_def (D : TriangulationIFSData) (n : D.ι) :
     D.ifsMatrix n =
       !![D.alpha1 n, D.alpha2 n, 0;
         D.alpha3 n, D.alpha4 n, 0;
-        D.alpha5 n, D.alpha6 n, D.alpha7 n] := by
-  unfold ifsMatrix; rfl
+        D.alpha5 n, D.alpha6 n, D.alpha7 n] :=
+  (by unfold ifsMatrix; rfl : D.ifsMatrix n = _)
 
 /-- The $3$-vector translation shift of $w_n$ in Equation (5) (`main.tex`, lines 155–167). -/
 noncomputable def ifsShift (D : TriangulationIFSData) (n : D.ι) : Fin 3 → ℝ :=
   ![D.beta1 n, D.beta2 n, D.beta3 n]
 
 theorem ifsShift_def (D : TriangulationIFSData) (n : D.ι) :
-    D.ifsShift n = ![D.beta1 n, D.beta2 n, D.beta3 n] := by
-  unfold ifsShift; rfl
+    D.ifsShift n = ![D.beta1 n, D.beta2 n, D.beta3 n] :=
+  (by unfold ifsShift; rfl : D.ifsShift n = _)
 
 /-- Matrix-vector form of $w_n(x, y, z)$ from Equation (5):
 $W_n(x, y, z) = A_n [x, y, z]^T + [\beta_{n1}, \beta_{n2}, \beta_{n3}]^T$. -/
@@ -850,20 +854,20 @@ noncomputable def TriangulationIFSData.weightedIfsMap (D : TriangulationIFSData)
 theorem TriangulationIFSData.weightedIfsMap_def (D : TriangulationIFSData)
     (θ : ℝ) (n : D.ι) (p : WeightedR3 θ) :
     D.weightedIfsMap θ n p =
-      WeightedR3.ofCoords (D.baseAffineMap n p.point) (D.verticalMap n (p.point, p.height)) := by
-  unfold TriangulationIFSData.weightedIfsMap; rfl
+      WeightedR3.ofCoords (D.baseAffineMap n p.point) (D.verticalMap n (p.point, p.height)) :=
+  (by unfold TriangulationIFSData.weightedIfsMap; rfl : D.weightedIfsMap θ n p = _)
 
 @[simp]
 theorem TriangulationIFSData.point_weightedIfsMap (D : TriangulationIFSData)
     (θ : ℝ) (n : D.ι) (p : WeightedR3 θ) :
     (D.weightedIfsMap θ n p).point = D.baseAffineMap n p.point :=
-  WeightedR3.point_ofCoords _ _
+  WeightedR3.point_ofCoords (D.baseAffineMap n p.point) (D.verticalMap n (p.point, p.height))
 
 @[simp]
 theorem TriangulationIFSData.height_weightedIfsMap (D : TriangulationIFSData)
     (θ : ℝ) (n : D.ι) (p : WeightedR3 θ) :
     (D.weightedIfsMap θ n p).height = D.verticalMap n (p.point, p.height) := by
-  rw [weightedIfsMap_def, WeightedR3.height_ofCoords]
+  rw [D.weightedIfsMap_def θ n p, WeightedR3.height_ofCoords]
 
 /-- Single-step distance bound for `weightedIfsMap D θ n` in the weighted metric $\sigma$
 (Proposition 2.1 proof, line 205). -/

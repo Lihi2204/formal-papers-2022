@@ -17,22 +17,22 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
-# Section 6: Analytical PDE/Flux Witnesses and Joint Non-Vacuity (Examples 1--6)
+# Section 7: Analytical PDE/Flux Witnesses and Joint Non-Vacuity (Examples 1--6)
 
 This module formalizes exact analytical solutions, smooth source/convection/flux functions,
 admissible optimal `r_x = r_y = 1/6` grids, and joint non-vacuity theorems for Examples 1--6 of
-Section 6 of `arXiv:2205.05864v1` under standard Lean axioms:
+Section 7 of `arXiv:2205.05864v1` under standard Lean axioms:
 
 * **Example 1**: 2D pure diffusion exact solution
   `u(x, y, t) = exp((x + y) / 2 - t)` and Table 1 optimal grids (`a = 4, b = 1` and
   `a = 1, b = 1/10000`), witnessing `convergence_2D_pureDiff`.
 * **Example 2**: 2D constant-convection exact solution
-  `u(x, y, t) = exp(x + y - t)` and Table 2 optimal grids (`c₀ = -10, d₀ = 20` and
+  `u(x, y, t) = exp(x + y - t)` and Table 3 optimal grids (`c₀ = -10, d₀ = 20` and
   `c₀ = -1, d₀ = 2`), witnessing `thm1_apriori_estimate_2D_constConv` and
   `thm2_convergence_2D_constConv`.
 * **Example 3**: Homogeneous 2D variable-coefficient convection (`f = 0`,
   `α = 0`, `c(x, y) = sin(x + y)`, `d(x, y) = cos(x + y)`, `φ(x, y) = exp(-x^2 - y^2)` on
-  `(-5, 5)^2 × (0, 1]`), discrete `\eqref{2Deqn1}` solvability, optimal `r = 1/6` Table 3a/3b
+  `(-5, 5)^2 × (0, 1]`), discrete Eq. (2.4) solvability, optimal `r = 1/6` Tables 5--6
   refinement families across Cases I--IV, and uniform `localTruncErr2D_order4` consistency for any
   `C^{6,6,4}` PDE solution.
 * **Example 4**: Semilinear Fisher and Chafee-Infante exact traveling-wave
@@ -45,7 +45,7 @@ Section 6 of `arXiv:2205.05864v1` under standard Lean axioms:
 
 ## Source correspondence
 
-* `Optimal_convergence_rate_high_dimension.tex`, Section 6 (lines 722--1329), `arXiv:2205.05864v1`.
+* `Optimal_convergence_rate_high_dimension.tex`, Section 7 (lines 722--1329), `arXiv:2205.05864v1`.
 -/
 
 public section
@@ -251,7 +251,7 @@ private lemma gridStep_mul_le {L R : ℝ} (hLR : L ≤ R) (m₀ : ℕ) {K : ℕ}
   rw [gridStep_def, gridStep_def]
   exact div_le_div_of_nonneg_left (sub_nonneg.mpr hLR) hm₀' hm_le
 
-/-! ### Example 1: 2D Pure Diffusion (, lines 724--738) -/
+/-! ### Example 1: 2D Pure Diffusion (lines 724--738) -/
 
 /-- Exact solution $u(x, y, t) = \exp((x + y)/2 - t)$ for Example 1. -/
 noncomputable def example1ExactSol (xy : ℝ × ℝ) (t : ℝ) : ℝ :=
@@ -442,7 +442,7 @@ theorem example1_convergence_witness :
       (Nat.mul_pos (by omega : 0 < 5) hK) (Nat.mul_pos (by omega : 0 < 500) hK)
       (nat_mul_sq_pos 150 (by omega) hK) _ hsol hcfl k hk
 
-/-! ### Example 2: 2D Constant-Convection (, lines 832--842) -/
+/-! ### Example 2: 2D Constant-Convection (lines 832--842) -/
 
 /-- Exact solution $u(x, y, t) = \exp(x + y - t)$ for Example 2. -/
 noncomputable def example2ExactSol (xy : ℝ × ℝ) (t : ℝ) : ℝ :=
@@ -518,7 +518,7 @@ private lemma cfl2DConstConv_at_sixth {hx hy τ a b c₀ d₀ : ℝ}
   rw [hS, hmin]
   refine ⟨by norm_num, ?_, ?_⟩ <;> linarith
 
-/-- Table 2 optimal `r_x = r_y = 1/6` grids for Example 2, Cases I and II,
+/-- Table 3 optimal `r_x = r_y = 1/6` grids for Example 2, Cases I and II,
 satisfying `CFL2DConstConv` with nonzero convection coefficients. -/
 theorem example2_admissible_grids :
     let rx1 := stepRatio 4 (tauStep 1 2400) (gridStep 0 1 10)
@@ -546,7 +546,7 @@ theorem example2_admissible_grids :
     ⟨hrx2, hry2, cfl2DConstConv_at_sixth hrx2 hry2 hcx2 hcy2⟩⟩
 
 /-- Discrete solvability and `thm1_apriori_estimate_2D_constConv` witness on `(10, 20, 2400)`,
-paired with uniform `thm2_convergence_2D_constConv` bounds and `K`-indexed Table 2 optimal
+paired with uniform `thm2_convergence_2D_constConv` bounds and `K`-indexed Table 3 optimal
 `r_x = r_y = 1/6` refinement families `(5 * K, 10 * K, 600 * K ^ 2)` (Case I) and
 `(10 * K, 100 * K, 600 * K ^ 2)` (Case II) for Example 2. -/
 theorem example2_thm1_thm2_witness :
@@ -682,7 +682,7 @@ theorem example2_thm1_thm2_witness :
       (Nat.mul_pos (by omega : 0 < 10) hK) (Nat.mul_pos (by omega : 0 < 100) hK)
       (nat_mul_sq_pos 600 (by omega) hK) _ hsol hcfl k hk
 
-/-! ### Example 3: 2D Variable-Coefficient Convection (, lines 912--924) -/
+/-! ### Example 3: 2D Variable-Coefficient Convection (lines 912--924) -/
 
 /-- Variable convection coefficient $c(x, y) = \sin(x + y)$ in Example 3. -/
 noncomputable def example3CoeffC (xy : ℝ × ℝ) : ℝ :=
@@ -728,7 +728,7 @@ theorem example3_coeffs_smooth :
 
 /-- Joint witness for homogeneous Example 3 on `(-5, 5)^2 × (0, 1]` (`f = 0`,
 `α = 0`, `φ(x, y) = exp(-x^2 - y^2)`, `c(x, y) = sin(x + y)`, `d(x, y) = cos(x + y)`):
-smoothness of all data, discrete `\eqref{2Deqn1}` solvability, exact `r_x = r_y = 1/6` Table 3a/3b
+smoothness of all data, discrete Eq. (2.4) solvability, exact `r_x = r_y = 1/6` Tables 5--6
 refinement families across Cases I--IV, and uniform `localTruncErr2D_order4` consistency for any
 `C^{6,6,4}` PDE solution. -/
 theorem example3_variable_coeff_witness :
@@ -791,7 +791,7 @@ theorem example3_variable_coeff_witness :
   · exact fun a b u hu hpde ↦ localTruncErr2D_order4 (by norm_num : (-5 : ℝ) < 5) (by norm_num)
       zero_lt_one hu hc hd hf0 hpde
 
-/-! ### Example 4: Fisher & Chafee-Infante (, lines 1014--1030) -/
+/-! ### Example 4: Fisher & Chafee-Infante (lines 1014--1030) -/
 
 /-- Fisher reaction term $r(v) = v(1 - v)$ in Example 4, Case I. -/
 def fisherReaction (v : ℝ) : ℝ :=
@@ -887,7 +887,7 @@ private lemma fisher_wordDeriv_y {x y t : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
   rw [dw_Icc zero_lt_one hy hd, fisherDerivXY_apply]; ring
 
 /-- Exact analytical PDE and Neumann boundary witness for Fisher's equation in Example 4
-(, Case I). -/
+(Case I). -/
 theorem fisher_exact_witness :
     MemC664 0 1 0 1 1 fisherExactSol ∧
       ContDiff ℝ 2 fisherReaction ∧
@@ -1040,8 +1040,8 @@ private lemma contDiff_tanh : ContDiff ℝ ∞ Real.tanh := by
   rw [show Real.tanh = fun x ↦ Real.sinh x / Real.cosh x from funext Real.tanh_eq_sinh_div_cosh]
   exact Real.contDiff_sinh.div Real.contDiff_cosh fun x ↦ (Real.cosh_pos x).ne'
 
-/-- Exact analytical PDE witness for the Chafee-Infante equation in Example 4 (,
-Case II). -/
+/-- Exact analytical PDE witness for the Chafee-Infante equation in Example 4
+(Case II). -/
 theorem chafeeInfante_exact_witness :
     MemC664 0 1 0 1 1 chafeeInfanteExactSol ∧
       ContDiff ℝ 2 chafeeInfanteReaction ∧
@@ -1117,7 +1117,7 @@ theorem chafeeInfante_exact_witness :
   simp only [hut, huxx, huyy, deriv_const', zero_mul, add_zero, one_mul,
     chafeeInfanteReaction_apply, chafeeInfanteExactSol_apply]; ring
 
-/-! ### Example 5: 2D Viscous Burgers' Equation (, lines 1124--1139) -/
+/-! ### Example 5: 2D Viscous Burgers' Equation (lines 1124--1139) -/
 
 /-- Quadratic Burgers flux $f(v) = g(v) = v^2 / 2$ in Example 5. -/
 noncomputable def burgersFlux (v : ℝ) : ℝ :=
@@ -1366,7 +1366,7 @@ theorem burgers_exact_witness {μ : ℝ} (hμ : 0 < μ) :
 
 /-- Uniform fourth-order consistency witness for Example 5, Cases I (`μ = 1`)
 and II (`μ = 1 / 100`): `C₁, C₂ ≥ 0` witness both the full `nonlinearLocalTruncErr2D_order4`
-bound over all `r_x = r_y = 1/6` grids and the Table 7a refinement families
+bound over all `r_x = r_y = 1/6` grids and the Table 9 refinement families
 `(10 * K, 10 * K, 600 * K ^ 2)` and `(10 * K, 10 * K, 6 * K ^ 2)` for every `K ≥ 1`. -/
 theorem burgers_case1_and_case2_witness :
     (∃ C₁ ≥ 0,
@@ -1423,7 +1423,7 @@ theorem burgers_case1_and_case2_witness :
       (Nat.mul_pos (by omega : 0 < 10) hK) (Nat.mul_pos (by omega : 0 < 10) hK)
       (nat_mul_sq_pos 6 (by omega) hK) hr2 hr2 k hk ij hij⟩
 
-/-! ### Example 6: Nonlinear Fluxes & S-Shape Two-Phase Flow (, lines 1235--1275) -/
+/-! ### Example 6: Nonlinear Fluxes & S-Shape Two-Phase Flow (lines 1235--1275) -/
 
 /-- Case I $x$-flux $f(v) = v + v^2$ in Example 6. -/
 def example6FluxF1 (v : ℝ) : ℝ :=

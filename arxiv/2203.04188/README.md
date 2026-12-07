@@ -1,15 +1,17 @@
 # Extrapolated Proportional-Integral Projected Gradient Method for Conic Optimization
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yue Yu, Purnanand Elango, Behçet Açıkmeşe, and Ufuk Topcu,
 *"Extrapolated Proportional-Integral Projected Gradient Method for Conic Optimization"*
-(`arXiv:2203.04188v1`).
+(`arXiv:2203.04188v3`).
 
 ## Source & Attribution
 
 - **Title**: *Extrapolated Proportional-Integral Projected Gradient Method for Conic Optimization*
 - **Author(s)**: Yue Yu, Purnanand Elango, Behçet Açıkmeşe, Ufuk Topcu
 - **Copyright**: Copyright © 2022 Yue Yu, Purnanand Elango, Behçet Açıkmeşe, Ufuk Topcu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.04188 (`arXiv:2203.04188v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2203.04188 (`arXiv:2203.04188v3`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,7 +23,7 @@ All declarations live in `namespace Papers.arxiv_2203_04188`, exported via
 
 Every mathematical definition, assumption, algorithm specification, lemma, remark, theorem,
 corollary, and termination-criterion proposition in Sections I–IV and Appendices A–B of
-`arXiv:2203.04188v1` is formalized and proved without `sorry`. The numerical benchmark timings,
+`arXiv:2203.04188v3` is formalized and proved without `sorry`. The numerical benchmark timings,
 random sampling experiments, and solver comparisons (OSQP, SCS, ECOS, MOSEK, and the C
 implementation of xPIPG in Section IV, Figs. 2–3, and Table I) and the concluding discussion
 (Section V) are empirical/descriptive prose and are not formalized as theorems; the oscillating

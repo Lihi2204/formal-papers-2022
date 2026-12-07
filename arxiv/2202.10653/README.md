@@ -1,5 +1,7 @@
 # Multiplicative Functions Commutable with Binary Quadratic Forms $x^2 \pm xy + y^2$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional Lean 4 formalization under standard Lean axioms of Poo-Sung Park's classification (`arXiv:2202.10653v1`) of complex-valued multiplicative arithmetic functions commuting with the binary quadratic forms $x^2 + xy + y^2$ and $x^2 - xy + y^2$ of discriminant $-3$.
 
 ## Formalization Notes

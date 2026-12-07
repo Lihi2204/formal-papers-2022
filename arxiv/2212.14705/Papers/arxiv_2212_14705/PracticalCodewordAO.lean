@@ -7,7 +7,7 @@ public import Papers.arxiv_2212_14705.NearFieldModel
 # Alternating Optimization for Near-Field Practical Hybrid Codeword Design
 
 This module formalizes Section IV and Algorithm 2 of *Hierarchical Beam Training for Extremely
-Large-Scale MIMO: From Far-Field to Near-Field* (`arXiv:2212.14705v1`), covering the hybrid
+Large-Scale MIMO: From Far-Field to Near-Field* (`arXiv:2212.14705v2`), covering the hybrid
 digital-analog quantized-phase codeword approximation problem `(P2)`, its alternating digital
 least-squares (`(P2.1)`, `eq. FBB`) and row-separable quantized-phase analog (`(P2.2)`, `eq. P2_3`)
 subproblems, coordinate-wise phase search (`eq. FRF`), monotone objective descent of Algorithm 2,

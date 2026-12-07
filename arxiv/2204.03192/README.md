@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2204.03192v1` in Lean 4
+# Formalization of `arXiv:2204.03192v2` in Lean 4
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Improved proof-by-contraction method and relative homologous entropy inequalities*
 - **Author(s)**: Nan Li, Chuan-Shi Dong, Dong-Hui Du, Fu-Wen Shu
 - **Copyright**: Copyright © 2022 Nan Li, Chuan-Shi Dong, Dong-Hui Du, Fu-Wen Shu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.03192 (`arXiv:2204.03192v1`); DOI: https://doi.org/10.1007/JHEP06(2022)153; arXiv hep-th (2022)
+- **Source**: https://arxiv.org/abs/2204.03192 (`arXiv:2204.03192v2`); DOI: https://doi.org/10.1007/JHEP06(2022)153; arXiv hep-th (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Scope & Verification Summary
 
 - **Axioms**: Verified under standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external `megatheorem` axioms.
-- **Scope**: Formalizes all compiled mathematical definitions, constructions, lemmas, theorems, algorithmic derivations, and Section 5 inequality examples from `RHE_revised.tex` (`arXiv:2204.03192v1`), inside `namespace Papers.arxiv_2204_03192`. Theorem 4 (`RHE_revised.tex:937-953`) is resolved via an explicit counterexample to the literal statement together with its sharp repair excluding complementary left subsystems (see [Formalization Notes](#formalization-notes)); all downstream results in Sections 4.3, 4.4, and 5 are proved in full.
+- **Scope**: Formalizes all compiled mathematical definitions, constructions, lemmas, theorems, algorithmic derivations, and Section 5 inequality examples from `RHE_revised.tex` (`arXiv:2204.03192v2`), inside `namespace Papers.arxiv_2204_03192`. Theorem 4 (`RHE_revised.tex:937-953`) is resolved via an explicit counterexample to the literal statement together with its sharp repair excluding complementary left subsystems (see [Formalization Notes](#formalization-notes)); all downstream results in Sections 4.3, 4.4, and 5 are proved in full.
 - **Canonical Geometric Setup**: Bulk cuts are modelled as open regular subsets `U ⊆ M'` in the intrinsic manifold interior `M'` separated by pairwise disjoint open collar neighborhoods `W_i` enclosing boundary subregions `A_i ⊆ ∂M`, with codimension-1 area measured via `d`-dimensional Hausdorff measure `μH[d]` in `ℝ≥0∞` (`relHomEEntropy`) and guarded real values (`relHomEntropy`). Section 4.2 cut fragments `m_l(x)` use the paper's `O_α(x, l) ∩ (M' \ O_β(x, l)) ∩ \tilde{m}(I_l)` representation (`cutFragment`), avoiding frontier points excluded by open bulk pieces. Joint satisfiability of all hypotheses is constructively witnessed on compact analytic Riemannian manifolds with boundary (`Disk2` and `Interval1`).
 
 ## Module Map
@@ -28,7 +30,7 @@
 
 ## Formalization Notes
 
-Source paper: Nan Li, Chuan-Shi Dong, Dong-Hui Du, and Fu-Wen Shu, *Improved proof-by-contraction method and relative homologous entropy inequalities*, `arXiv:2204.03192v1`, DOI `10.1007/JHEP06(2022)153` (`RHE_revised.tex`).
+Source paper: Nan Li, Chuan-Shi Dong, Dong-Hui Du, and Fu-Wen Shu, *Improved proof-by-contraction method and relative homologous entropy inequalities*, `arXiv:2204.03192v2`, DOI `10.1007/JHEP06(2022)153` (`RHE_revised.tex`).
 
 ### 1. Theorem 4 (`RHE_revised.tex:937-953`): Connectivity of $\mathbb{B}$
 

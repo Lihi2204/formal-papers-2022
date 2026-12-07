@@ -257,10 +257,10 @@ private lemma waveKirchhoff3D_continuous {d : ℝ} {g h : E3 → ℝ} (hg : Cont
   (TauCeti.contDiff_kirchhoffWaveOp (k := 0) hg (contDiff_zero.mpr (hh.const_smul d⁻¹))
     0).continuous.comp (continuous_const.prodMk continuous_id)
 
-/-- For fixed `t₀ : ℝ` and `g ∈ C¹(ℝ³)`, `x ↦ waveKirchhoff3D d g h t₀ x` is Levitan `N`-almost
-periodic whenever `(g, Df, h)` is Levitan `N`-almost periodic (`main.tex:830-832`). -/
-theorem waveKirchhoff3D_isLevitanNAlmostPeriodic {d : ℝ} {g h : EuclideanSpace ℝ (Fin 3) → ℝ}
-    (hg : ContDiff ℝ 1 g) (t₀ : ℝ)
+/-- For fixed `d ≠ 0`, `t₀ : ℝ`, and `g ∈ C¹(ℝ³)`, `x ↦ waveKirchhoff3D d g h t₀ x` is Levitan
+`N`-almost periodic whenever `(g, Df, h)` is Levitan `N`-almost periodic (`main.tex:830-832`). -/
+theorem waveKirchhoff3D_isLevitanNAlmostPeriodic {d : ℝ} (_hd : d ≠ 0)
+    {g h : EuclideanSpace ℝ (Fin 3) → ℝ} (hg : ContDiff ℝ 1 g) (t₀ : ℝ)
     (hgh_ap : IsLevitanNAlmostPeriodic (fun x ↦ (g x, fderiv ℝ g x, h x))) :
     IsLevitanNAlmostPeriodic (fun x ↦ waveKirchhoff3D d g h t₀ x) :=
   have hh := (isLevitanNAlmostPeriodicType1_iff.mp
@@ -269,10 +269,10 @@ theorem waveKirchhoff3D_isLevitanNAlmostPeriodic {d : ℝ} {g h : EuclideanSpace
     (abs_nonneg (d * t₀)) (by positivity) fun _ _ _ hδ τ hτ _ hx ↦
     waveKirchhoff3D_shift_bound_all hg hh t₀ hδ τ hτ hx
 
-/-- For fixed `t₀ : ℝ` and `g ∈ C¹(ℝ³)`, `x ↦ waveKirchhoff3D d g h t₀ x` is uniformly Poisson
-stable whenever `(g, Df, h)` is uniformly Poisson stable (`main.tex:830-832`). -/
-theorem waveKirchhoff3D_isUniformlyPoissonStable {d : ℝ} {g h : EuclideanSpace ℝ (Fin 3) → ℝ}
-    (hg : ContDiff ℝ 1 g) (t₀ : ℝ)
+/-- For fixed `d ≠ 0`, `t₀ : ℝ`, and `g ∈ C¹(ℝ³)`, `x ↦ waveKirchhoff3D d g h t₀ x` is uniformly
+Poisson stable whenever `(g, Df, h)` is uniformly Poisson stable (`main.tex:830-832`). -/
+theorem waveKirchhoff3D_isUniformlyPoissonStable {d : ℝ} (_hd : d ≠ 0)
+    {g h : EuclideanSpace ℝ (Fin 3) → ℝ} (hg : ContDiff ℝ 1 g) (t₀ : ℝ)
     (hgh_ps : IsUniformlyPoissonStable (fun x ↦ (g x, fderiv ℝ g x, h x))) :
     IsUniformlyPoissonStable (fun x ↦ waveKirchhoff3D d g h t₀ x) :=
   have hh := (isUniformlyPoissonStable_iff.mp hgh_ps).1.snd.snd
@@ -549,33 +549,35 @@ private lemma poissonCombo_isUniformlyPoissonStable {g h : E2 → ℝ} (c₁ c�
     (poissonCombo_shift_bound hc.fst hc.snd.fst hc.snd.snd c₁ c₂ c₃ r τ hτ hx).trans
       (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right (by linarith) hδ)
 
-/-- For fixed `t₀ : ℝ`, `x ↦ wavePoisson2D d g h t₀ x` is Levitan `N`-almost periodic whenever
-`(g, Df, h)` is Levitan `N`-almost periodic (`main.tex:845-846`). -/
+/-- For fixed `t₀ : ℝ` and `g ∈ C¹(ℝ²)`, `x ↦ wavePoisson2D d g h t₀ x` is Levitan `N`-almost
+periodic whenever `(g, Df, h)` is Levitan `N`-almost periodic (`main.tex:845-846`). -/
 theorem wavePoisson2D_isLevitanNAlmostPeriodic (d : ℝ) {g h : EuclideanSpace ℝ (Fin 2) → ℝ}
-    (t₀ : ℝ) (hgh_ap : IsLevitanNAlmostPeriodic (fun x ↦ (g x, fderiv ℝ g x, h x))) :
+    (_hg : ContDiff ℝ 1 g) (t₀ : ℝ)
+    (hgh_ap : IsLevitanNAlmostPeriodic (fun x ↦ (g x, fderiv ℝ g x, h x))) :
     IsLevitanNAlmostPeriodic (fun x ↦ wavePoisson2D d g h t₀ x) :=
   poissonCombo_isLevitanNAlmostPeriodic d (d ^ 2 * t₀) (d * t₀) (d * t₀) hgh_ap
 
-/-- For fixed `t₀ : ℝ`, `x ↦ wavePoisson2D d g h t₀ x` is uniformly Poisson stable whenever
-`(g, Df, h)` is uniformly Poisson stable (`main.tex:845-846`). -/
+/-- For fixed `t₀ : ℝ` and `g ∈ C¹(ℝ²)`, `x ↦ wavePoisson2D d g h t₀ x` is uniformly Poisson
+stable whenever `(g, Df, h)` is uniformly Poisson stable (`main.tex:845-846`). -/
 theorem wavePoisson2D_isUniformlyPoissonStable (d : ℝ) {g h : EuclideanSpace ℝ (Fin 2) → ℝ}
-    (t₀ : ℝ) (hgh_ps : IsUniformlyPoissonStable (fun x ↦ (g x, fderiv ℝ g x, h x))) :
+    (_hg : ContDiff ℝ 1 g) (t₀ : ℝ)
+    (hgh_ps : IsUniformlyPoissonStable (fun x ↦ (g x, fderiv ℝ g x, h x))) :
     IsUniformlyPoissonStable (fun x ↦ wavePoisson2D d g h t₀ x) :=
   poissonCombo_isUniformlyPoissonStable d (d ^ 2 * t₀) (d * t₀) (d * t₀) hgh_ps
 
-/-- For fixed `t₀ : ℝ`, `x ↦ wavePoisson2DNormalized d g h t₀ x` is Levitan `N`-almost periodic
-whenever `(g, Df, h)` is Levitan `N`-almost periodic. -/
+/-- For fixed `t₀ : ℝ` and `g ∈ C¹(ℝ²)`, `x ↦ wavePoisson2DNormalized d g h t₀ x` is Levitan
+`N`-almost periodic whenever `(g, Df, h)` is Levitan `N`-almost periodic. -/
 theorem wavePoisson2DNormalized_isLevitanNAlmostPeriodic (d : ℝ)
-    {g h : EuclideanSpace ℝ (Fin 2) → ℝ} (t₀ : ℝ)
+    {g h : EuclideanSpace ℝ (Fin 2) → ℝ} (_hg : ContDiff ℝ 1 g) (t₀ : ℝ)
     (hgh_ap : IsLevitanNAlmostPeriodic (fun x ↦ (g x, fderiv ℝ g x, h x))) :
     IsLevitanNAlmostPeriodic (fun x ↦ wavePoisson2DNormalized d g h t₀ x) :=
   poissonCombo_isLevitanNAlmostPeriodic (2 * Real.pi)⁻¹ ((d * t₀) / (2 * Real.pi))
     (t₀ / (2 * Real.pi)) (d * t₀) hgh_ap
 
-/-- For fixed `t₀ : ℝ`, `x ↦ wavePoisson2DNormalized d g h t₀ x` is uniformly Poisson stable
-whenever `(g, Df, h)` is uniformly Poisson stable. -/
+/-- For fixed `t₀ : ℝ` and `g ∈ C¹(ℝ²)`, `x ↦ wavePoisson2DNormalized d g h t₀ x` is uniformly
+Poisson stable whenever `(g, Df, h)` is uniformly Poisson stable. -/
 theorem wavePoisson2DNormalized_isUniformlyPoissonStable (d : ℝ)
-    {g h : EuclideanSpace ℝ (Fin 2) → ℝ} (t₀ : ℝ)
+    {g h : EuclideanSpace ℝ (Fin 2) → ℝ} (_hg : ContDiff ℝ 1 g) (t₀ : ℝ)
     (hgh_ps : IsUniformlyPoissonStable (fun x ↦ (g x, fderiv ℝ g x, h x))) :
     IsUniformlyPoissonStable (fun x ↦ wavePoisson2DNormalized d g h t₀ x) :=
   poissonCombo_isUniformlyPoissonStable (2 * Real.pi)⁻¹ ((d * t₀) / (2 * Real.pi))
@@ -663,8 +665,8 @@ private lemma norm_half_add_inv_le {a ε C : ℝ} {u v : ℂ} (hu : ‖u‖ ≤ 
   simpa only [norm_mul, norm_inv, Complex.norm_ofNat] using mul_le_mul_of_nonneg_left h (by simp)
 
 /-- Uniform Poisson `c`-stability of `waveDAlembert1D a f g` with spatial shifts in `Λ' × {0}`
-(`main.tex:855-857`). -/
-theorem waveDAlembert1D_isUniformlyPoissonCStable {a : ℝ}
+for `a ≠ 0` (`main.tex:855-857`). -/
+theorem waveDAlembert1D_isUniformlyPoissonCStable {a : ℝ} (_ha : a ≠ 0)
     {Λ' : Set (EuclideanSpace ℝ (Fin 1))} {c : ℂ} {f g : ℝ → ℂ} (hg : Continuous g)
     (hfg : IsUniformlyPoissonCStable Λ' c
       (fun s : EuclideanSpace ℝ (Fin 1) ↦ (f (s 0), ∫ r in (0 : ℝ)..(s 0), g r))) :
@@ -733,14 +735,14 @@ theorem waveDAlembert1D_isUniformlyPoissonCStable {a : ℝ}
     (norm_half_add_inv_le hf_m (by rwa [norm_neg])))).trans_eq
     (by dsimp [C]; field_simp [show 1 + |a|⁻¹ ≠ 0 by positivity]; norm_num)
 
-/-- Global uniform Poisson `c`-stability of `waveDAlembert1D a f g` on `ℝ²`
+/-- Global uniform Poisson `c`-stability of `waveDAlembert1D a f g` on `ℝ²` for `a ≠ 0`
 (`main.tex:855-857`). -/
-theorem waveDAlembert1D_isUniformlyPoissonCStable_univ {a : ℝ} {c : ℂ} {f g : ℝ → ℂ}
-    (hg : Continuous g) (hfg : IsUniformlyPoissonCStable univ c
+theorem waveDAlembert1D_isUniformlyPoissonCStable_univ {a : ℝ} (ha : a ≠ 0) {c : ℂ}
+    {f g : ℝ → ℂ} (hg : Continuous g) (hfg : IsUniformlyPoissonCStable univ c
       (fun s : EuclideanSpace ℝ (Fin 1) ↦ (f (s 0), ∫ r in (0 : ℝ)..(s 0), g r))) :
     IsUniformlyPoissonCStable univ c (waveDAlembert1D a f g) := by
   rcases isUniformlyPoissonCStable_iff_exists_seq.mp
-    (waveDAlembert1D_isUniformlyPoissonCStable (a := a) hg hfg) with ⟨hcont, τ, _, hnorm, hconv⟩
+    (waveDAlembert1D_isUniformlyPoissonCStable (a := a) ha hg hfg) with ⟨hcont, τ, _, hnorm, hconv⟩
   exact isUniformlyPoissonCStable_iff_exists_seq.mpr ⟨hcont, τ, fun _ ↦ mem_univ _, hnorm, hconv⟩
 
 end WaveEquations

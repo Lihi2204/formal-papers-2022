@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Conor Snedeker, "Limit Cycles of AdaBoost",
-   arXiv:2209.06928 (v1), https://arxiv.org/abs/2209.06928. Public domain dedication under CC0
+   arXiv:2209.06928 (v2), https://arxiv.org/abs/2209.06928. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Weight Subsums, Alternative Weights, and Uniqueness of Limit Cycles
 
-Formalizes Section 5 of Conor Snedeker, "Limit Cycles of AdaBoost" (`arXiv:2209.06928v1`):
+Formalizes Section 5 of Conor Snedeker, "Limit Cycles of AdaBoost" (`arXiv:2209.06928v2`):
 
 1. **Three-subsum values (`prop:wvals`)**:
    under the periodic learning condition $\nabla$, the weight subsums over `IPlus`, `IMinus`, and

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tipaluck Krityakierne, Thotsaporn Aek
    Thanatipanonda, "Ansatz in a Nutshell: A comprehensive step-by-step guide to polynomial,
-   $C$-finite, holonomic, and $C^2$-finite sequences", arXiv:2201.08035 (v1),
+   $C$-finite, holonomic, and $C^2$-finite sequences", arXiv:2201.08035 (v2),
    https://arxiv.org/abs/2201.08035. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.RingTheory.PowerSeries.Derivative
 
 This module formalizes the foundational theory of holonomic (P-recursive) sequences, guessing
 matrices and degree bounds, and D-finite ordinary generating functions from Subsection 2.3 (Items
-1–4) of Krityakierne and Thanatipanonda (`arXiv:2201.08035v1`), proved in Lean with standard
+1–4) of Krityakierne and Thanatipanonda (`arXiv:2201.08035v2`), proved in Lean with standard
 axioms. Closure properties and worked examples live in `HolonomicClosure.lean` and
 `WorkedExamples.lean`.
 

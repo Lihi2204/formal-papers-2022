@@ -49,8 +49,8 @@ minimization of the smoothed biased risk $\hat{R}_0(d; h)$ (`biasedRisk`) over $
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`\ref{thrm-pwc-rate}`,
-`\ref{corollary-pwc-rate}`).
+Corresponds to `paper.tex` (Theorem 4,
+Corollary 1).
 
 ## Formalization Notes
 
@@ -763,7 +763,7 @@ private lemma pwc_excess_risk_le_of_clip_core {Ω : Type*} [MeasurableSpace Ω] 
   linarith [hest, happrox]
 
 /-- Finite-sample compound excess-risk upper bound for $\varepsilon$-minimizers of `biasedRisk`
-over `classC0` (`\ref{corollary-pwc-rate}`) for arbitrary $b \ge 0$, $h > 0$, and $n \ge 3$. -/
+over `classC0` (Corollary 1) for arbitrary $b \ge 0$, $h > 0$, and $n \ge 3$. -/
 theorem pwc_c0_excess_risk_le_of_b_h {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ h : ℝ} (hσ : 0 < σ) (hh : 0 < h) {n : ℕ} (hn : 3 ≤ n) {b C_n ε : ℝ} (hb : 0 ≤ b)
     (θ : Fin n → ℝ) (hθ : ∀ i, |θ i| ≤ C_n) {X : Fin n → Ω → ℝ} (hindep : iIndepFun X P)
@@ -782,7 +782,7 @@ theorem pwc_c0_excess_risk_le_of_b_h {Ω : Type*} [MeasurableSpace Ω] {P : Meas
     (fun ω d hd ↦ hdhat_opt ω d (classD0_subset_classC0 (by omega : 0 < n) b _ hd)) hdhat_meas
 
 /-- Finite-sample compound excess-risk upper bound for $\varepsilon$-minimizers of `biasedRisk`
-over `classD0` (`\ref{thrm-pwc-rate}`) for arbitrary $b \ge 0$, $h > 0$, and $n \ge 3$. -/
+over `classD0` (Theorem 4) for arbitrary $b \ge 0$, $h > 0$, and $n \ge 3$. -/
 theorem pwc_d0_excess_risk_le_of_b_h {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ h : ℝ} (hσ : 0 < σ) (hh : 0 < h) {n : ℕ} (hn : 3 ≤ n) {b C_n ε : ℝ} (hb : 0 ≤ b)
     (θ : Fin n → ℝ) (hθ : ∀ i, |θ i| ≤ C_n) {X : Fin n → Ω → ℝ} (hindep : iIndepFun X P)
@@ -962,7 +962,7 @@ private lemma pwc_rate_algebra {σ h c₁ c₂ C_n : ℝ} (hσ : 0 < σ) (hc₁_
   have hR_nn : 0 ≤ R := by dsimp [R]; positivity
   exact ⟨hh_pos, by linarith [hterm1, hterm2, hterm3, hR_nn], by linarith [hterm1, hR_nn]⟩
 
-/-- Excess-risk rate bound over `classC0` (`\ref{corollary-pwc-rate}`) for
+/-- Excess-risk rate bound over `classC0` (Corollary 1) for
 $b_n = \sqrt{(8/3)\sigma^2 \log n}$ and $c_1 \sigma n^{-1/6} \le h_n \le c_2 \sigma n^{-1/6}$. -/
 theorem pwc_c0_excess_risk_le_of_h_bounds {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ h c₁ c₂ : ℝ} (hσ : 0 < σ) (hc₁_pos : 0 < c₁) (hc₂_pos : 0 < c₂) {n : ℕ} (hn : 3 ≤ n)
@@ -988,7 +988,7 @@ theorem pwc_c0_excess_risk_le_of_h_bounds {Ω : Type*} [MeasurableSpace Ω] {P :
   dsimp only at hmain
   linarith [hmain, hub]
 
-/-- Excess-risk rate bound over `classD0` (`\ref{thrm-pwc-rate}`) for
+/-- Excess-risk rate bound over `classD0` (Theorem 4) for
 $b_n = \sqrt{(8/3)\sigma^2 \log n}$ and $c_1 \sigma n^{-1/6} \le h_n \le c_2 \sigma n^{-1/6}$. -/
 theorem pwc_d0_excess_risk_le_of_h_bounds {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ h c₁ c₂ : ℝ} (hσ : 0 < σ) (hc₁_pos : 0 < c₁) (hc₂_pos : 0 < c₂) {n : ℕ} (hn : 3 ≤ n)
@@ -1014,7 +1014,7 @@ theorem pwc_d0_excess_risk_le_of_h_bounds {Ω : Type*} [MeasurableSpace Ω] {P :
   dsimp only at hmain
   linarith [hmain, hub]
 
-/-- Two-sided excess-risk rate bound over `classC0` (`\ref{corollary-pwc-rate}`) combining
+/-- Two-sided excess-risk rate bound over `classC0` (Corollary 1) combining
 `pwc_c0_excess_risk_le_of_h_bounds` with the universal lower bound
 `seqRisk_sub_oracleEst_lower_bound_of_mem_classC0`. -/
 theorem pwc_c0_abs_excess_risk_le_of_h_bounds {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -1048,7 +1048,7 @@ theorem pwc_c0_abs_excess_risk_le_of_h_bounds {Ω : Type*} [MeasurableSpace Ω] 
   rw [abs_le]
   exact ⟨by linarith [hlb, hlb_alg, hε_nn], by linarith [hub, hR_nn]⟩
 
-/-- Two-sided excess-risk rate bound over `classD0` (`\ref{thrm-pwc-rate}`) combining
+/-- Two-sided excess-risk rate bound over `classD0` (Theorem 4) combining
 `pwc_d0_excess_risk_le_of_h_bounds` with `seqRisk_sub_oracleEst_lower_bound_of_mem_classC0`. -/
 theorem pwc_d0_abs_excess_risk_le_of_h_bounds {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {σ h c₁ c₂ : ℝ} (hσ : 0 < σ) (hc₁_pos : 0 < c₁) (hc₂_pos : 0 < c₂) {n : ℕ} (hn : 3 ≤ n)
@@ -1082,7 +1082,7 @@ theorem pwc_d0_abs_excess_risk_le_of_h_bounds {Ω : Type*} [MeasurableSpace Ω] 
   rw [abs_le]
   exact ⟨by linarith [hlb, hlb_alg, hε_nn], by linarith [hub, hR_nn]⟩
 
-/-- Exact-ERM two-sided excess-risk bound for `IsBiasedC0Minimizer` (`\ref{corollary-pwc-rate}`). -/
+/-- Exact-ERM two-sided excess-risk bound for `IsBiasedC0Minimizer` (Corollary 1). -/
 theorem pwc_c0_abs_excess_risk_le_of_isBiasedC0Minimizer {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {σ h c₁ c₂ : ℝ} (hσ : 0 < σ) (hc₁_pos : 0 < c₁) (hc₂_pos : 0 < c₂)
     {n : ℕ} (hn : 3 ≤ n) {C_n : ℝ} (θ : Fin n → ℝ) (hθ : ∀ i, |θ i| ≤ C_n)
@@ -1101,7 +1101,7 @@ theorem pwc_c0_abs_excess_risk_le_of_isBiasedC0Minimizer {Ω : Type*} [Measurabl
     hn θ hθ hindep hlaw hc₁ hc₂ (fun ω ↦ (hdhat ω).1)
     (fun ω d hd ↦ by simpa only [add_zero] using (hdhat ω).2 d hd) hdhat_meas
 
-/-- Exact-ERM two-sided excess-risk bound for `IsBiasedD0Minimizer` (`\ref{thrm-pwc-rate}`). -/
+/-- Exact-ERM two-sided excess-risk bound for `IsBiasedD0Minimizer` (Theorem 4). -/
 theorem pwc_d0_abs_excess_risk_le_of_isBiasedD0Minimizer {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {σ h c₁ c₂ : ℝ} (hσ : 0 < σ) (hc₁_pos : 0 < c₁) (hc₂_pos : 0 < c₂)
     {n : ℕ} (hn : 3 ≤ n) {C_n : ℝ} (θ : Fin n → ℝ) (hθ : ∀ i, |θ i| ≤ C_n)

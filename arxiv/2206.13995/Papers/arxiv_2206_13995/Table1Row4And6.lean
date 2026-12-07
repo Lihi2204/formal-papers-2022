@@ -10,7 +10,7 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 # Table 1 MDS EAQEC Code Constructions (Rows 4, 6, and 9)
 
 This module formalizes Rows 4, 6, and 9 of Table 1 in Hao Chen, "New MDS Entanglement-Assisted
-Quantum Codes from MDS Hermitian Self-Orthogonal Codes" (`arXiv:2206.13995v1`), under standard
+Quantum Codes from MDS Hermitian Self-Orthogonal Codes" (`arXiv:2206.13995v5`), under standard
 Lean axioms:
 
 1. **Table 1, Row 4** (`table1_row4`, `table1_row4_exact`, `main.tex:252`): truncated GRS codes

@@ -1,8 +1,10 @@
-# Optimal AdaBoost Converges (`arXiv:2210.07808v1`)
+# Optimal AdaBoost Converges (`arXiv:2210.07808v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations below refer to compiled text in `main.tex` (`arXiv:2210.07808v1`, prior to `\end{document}` at line 431), using the compiled single-counter numbering (Proposition 1, Definitions 2–4, Proposition 5, Lemma 6, Proposition 7, Lemma 8, Corollary 9, Definitions 10–11, Propositions 12–14, Theorems 15–16).
+All citations below refer to compiled text in `main.tex` (`arXiv:2210.07808v4`, prior to `\end{document}` at line 431), using the compiled single-counter numbering (Proposition 1, Definitions 2–4, Proposition 5, Lemma 6, Proposition 7, Lemma 8, Corollary 9, Definitions 10–11, Propositions 12–14, Theorems 15–16).
 
 1. **Inline edge formula (`main.tex:99`) vs. Algorithm 1 (`main.tex:132`)**
    - *Discrepancy*: Line 99 writes $r_t = \argmin_{\eta \in \mathcal{H}_{\vec{y}}}(\vec{w}_t \cdot \eta)$, whereas Algorithm 1 (`main.tex:132–134`) specifies $\eta_t \in \mathrm{argmax}_{\eta' \in \mathcal{C}_{\vec{y}}}(\vec{w}_t \cdot \eta')$. Whenever a dichotomy in $\mathcal{C}_{\vec{y}}$ has nonpositive weighted edge, minimizing gives $r_t \le 0$, contradicting the weak-learning hypothesis $r_t > 0$ (`main.tex:100`).
@@ -48,18 +50,18 @@ All citations below refer to compiled text in `main.tex` (`arXiv:2210.07808v1`, 
 - **Title**: *Optimal AdaBoost Converges*
 - **Author(s)**: Conor Snedeker
 - **Copyright**: Copyright © 2022 Conor Snedeker (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.07808 (`arXiv:2210.07808v1`); arXiv stat.ML (2022)
+- **Source**: https://arxiv.org/abs/2210.07808 (`arXiv:2210.07808v4`); arXiv stat.ML (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-This formalization covers all compiled definitions, propositions, lemmas, and theorems of `main.tex` (`arXiv:2210.07808v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). It builds directly on existing canonical discrete probability (`ProbabilityTheory.IsProbDist`) and finite Shannon entropy (`InformationTheory.finiteShannonEntropy`) infrastructure. Where literal statements or proof inferences in `arXiv:2210.07808v1` require corrected signs, explicit divergence or injectivity hypotheses, or asymptotic support-vector relaxations, both the sharp amended statements and compiling Lean counterexamples on genuine `OptimalAdaBoostOrbit` instances are included and documented in `## Formalization Notes`.
+This formalization covers all compiled definitions, propositions, lemmas, and theorems of `main.tex` (`arXiv:2210.07808v4`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). It builds directly on existing canonical discrete probability (`ProbabilityTheory.IsProbDist`) and finite Shannon entropy (`InformationTheory.finiteShannonEntropy`) infrastructure. Where literal statements or proof inferences in `arXiv:2210.07808v4` require corrected signs, explicit divergence or injectivity hypotheses, or asymptotic support-vector relaxations, both the sharp amended statements and compiling Lean counterexamples on genuine `OptimalAdaBoostOrbit` instances are included and documented in `## Formalization Notes`.
 
 ## Module Structure
 
-| Module | Source Coverage (`main.tex`, `arXiv:2210.07808v1`) | Key Results |
+| Module | Source Coverage (`main.tex`, `arXiv:2210.07808v4`) | Key Results |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2210_07808.lean` | Umbrella export | Re-exports all modules in `namespace Papers.arxiv_2210_07808` |
 | `Papers/arxiv_2210_07808/Orbit.lean` | §2, Algorithm 1, Eq. (1), §3 Definitions 3–4 | `OptimalAdaBoostOrbit`, `isProbDist_weight`, `partitionFn_eq_sqrt_one_sub_sq`, `weight_succ_eq_div`, `neg_log_weight_succ`, `ofRationalUpdate` |

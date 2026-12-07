@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.SimpleGraph.DegreeDiameter
 
 This module formalizes the definitions of regular mixed graphs, $(r, z, g)$-graphs, mixed cages,
 the minimum order function $f(r, z, g)$, Equation (1), and the AHM lower-bound sum from Section 1
-of Geoffrey Exoo, *"A Mixed Graph Achieving a Moore-like Bound"* (`arXiv:2206.07153v1`).
+of Geoffrey Exoo, *"A Mixed Graph Achieving a Moore-like Bound"* (`arXiv:2206.07153v2`).
 
 In full fidelity to `note.tex` (lines 56–79), general $(r, z, g)$-graphs (`IsRZG`), order existence
 (`ExistsRZGOrder`), mixed cages (`IsMixedCage`), and the minimum order `mixedCageOrder` are
@@ -57,7 +57,7 @@ mixed graphs (`PaperLib.Combinatorics.MixedGraph.MixedCage`), `IsRegularParams` 
 
 ## Source correspondence
 
-- `note.tex` (`arXiv:2206.07153v1`, Section 1, lines 56–112):
+- `note.tex` (`arXiv:2206.07153v2`, Section 1, lines 56–112):
   - Regular mixed graph, $(r, z, g)$-graph, $(r, z, g)$-cage, and $f(r, z, g)$ (lines 56–79).
   - Algebraic Moore-tree order formula (Equation (1), line 86) and AHM bound sum (line 109).
   - Numerical evaluations `30` for `(3, 1, 6)` (line 122) and `90` for `(6, 1, 6)` (line 164).

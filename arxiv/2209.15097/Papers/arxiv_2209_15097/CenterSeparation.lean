@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yubo Zhuang, Xiaohui Chen, Yun Yang,
    "Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data",
-   arXiv:2209.15097 (v1), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
+   arXiv:2209.15097 (v2), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 
 High-probability concentration event, repaired center-separation bound (`lem:sepa1`), and
 quantitative lower bounds on `blockTargetVec` for *Likelihood Adjusted Semidefinite Programs for
-Clustering Heterogeneous Data* (Yubo Zhuang, Xiaohui Chen, Yun Yang, `arXiv:2209.15097v1`),
+Clustering Heterogeneous Data* (Yubo Zhuang, Xiaohui Chen, Yun Yang, `arXiv:2209.15097v2`),
 formalized in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **High-probability concentration event**: `centerSepGoodEvent` and
@@ -40,7 +40,7 @@ formalized in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Qu
 
 ## Formalization notes
 
-- In `arXiv:2209.15097v1` (`MAIN.tex` lines 1216–1241, `\label{lem:sepa1}`), the statement (i)
+- In `arXiv:2209.15097v2` (`MAIN.tex` lines 1216–1241, `\label{lem:sepa1}`), the statement (i)
   writes `≤ C K^3 / n^δ` instead of `≥ 1 - C K^3 / n^δ` for the favorable separation event,
   (ii) quantifies over `(k, l, l') ≠ (k, k, k)` rather than `l ≠ l'` (when `l' = l` and `k ≠ l`,
   the likelihood-ratio difference vanishes while the RHS `(2 / n_l) p - r_{k,l,l}` is positive

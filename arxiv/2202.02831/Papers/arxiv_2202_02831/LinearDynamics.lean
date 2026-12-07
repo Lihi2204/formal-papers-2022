@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Orvieto, Hans Kersting, Frank
    Proske, Francis Bach, Aurelien Lucchi, "Anticorrelated Noise Injection for Improved
-   Generalization", arXiv:2202.02831 (v1), https://arxiv.org/abs/2202.02831. Original paper
+   Generalization", arXiv:2202.02831 (v3), https://arxiv.org/abs/2202.02831. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Linear Time-Varying Dynamics and Discrete Itô-Like Second-Moment Bounds
 
-This module formalizes Appendix C.1 (`appendix.tex:230-378`) of `arXiv:2202.02831v1`:
+This module formalizes Appendix C.1 (`appendix.tex:230-378`) of `arXiv:2202.02831v3`:
 the variation-of-constants formula for linear time-varying dynamics (`lemma:variations`), its
 anticorrelated specialization (`cor:anti_variations`), the discrete Itô-like second-moment
 identities for scalar dynamics (`prop:ito_discrete`), the constant-contraction geometric-series

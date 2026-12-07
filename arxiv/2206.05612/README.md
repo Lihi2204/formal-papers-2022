@@ -1,12 +1,14 @@
-# Hessenberg-Sobolev Matrices and Favard-Type Theorems (`arXiv:2206.05612v1`)
+# Hessenberg-Sobolev Matrices and Favard-Type Theorems (`arXiv:2206.05612v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Héctor Pijeira-Cabrera, Laura Decalo-Salgado, and Ignacio Pérez-Yzquierdo,
-*Hessenberg-Sobolev matrices and Favard type theorems* (`arXiv:2206.05612v1`).
+*Hessenberg-Sobolev matrices and Favard type theorems* (`arXiv:2206.05612v3`).
 
 ## Formalization Notes
 
 During the Lean 4 formalization of Héctor Pijeira-Cabrera, Laura Decalo-Salgado, and Ignacio
-Pérez-Yzquierdo, *Hessenberg-Sobolev matrices and Favard type theorems* (`arXiv:2206.05612v1`,
+Pérez-Yzquierdo, *Hessenberg-Sobolev matrices and Favard type theorems* (`arXiv:2206.05612v3`,
 `main.tex`), the following boundary conditions and minor statement
 discrepancies in the preprint were identified, verified against explicit counterexample witnesses,
 and resolved in the formalized statements.
@@ -114,7 +116,7 @@ and resolved in the formalized statements.
 - **Title**: *Hessenberg-Sobolev Matrices and Favard type theorems*
 - **Author(s)**: Héctor Pijeira-Cabrera, Laura Decalo-Salgado, Ignacio Pérez-Yzquierdo
 - **Copyright**: Copyright © 2022 Héctor Pijeira-Cabrera, Laura Decalo-Salgado, Ignacio Pérez-Yzquierdo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.05612 (`arXiv:2206.05612v1`, submitted 2022-06-11); arXiv math.CA (2022)
+- **Source**: https://arxiv.org/abs/2206.05612 (`arXiv:2206.05612v3`, submitted 2022-06-11); arXiv math.CA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

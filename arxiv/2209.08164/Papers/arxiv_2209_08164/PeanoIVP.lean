@@ -35,7 +35,7 @@ Smoothness of IVP trajectories in initial conditions and Peano's variational the
 - `alphaSol` and `betaSol`: partial derivatives `α_j(x) = ∂y/∂c_j(x)` (`0 ≤ j ≤ n - 1`) and
   `β(x) = ∂y/∂x₀(x)` of the canonical IVP solution `y(x; x₀, c)`.
 - `peano_part_a`, `peano_part_b`, and `peano_part_c`: proof that `α_j` and `β` exist on `(a, b)`,
-  solve the variational equation `(\ref{var})` along `y`, satisfy `α_j^{(i)}(x₀) = δ_{ij}` and
+  solve the variational equation `(2.1)` along `y`, satisfy `α_j^{(i)}(x₀) = δ_{ij}` and
   `β^{(i)}(x₀) = -y^{(i+1)}(x₀)`, and obey `β(x) = -∑_{i=0}^{n-1} y^{(i+1)}(x₀) α_i(x)`.
 
 ## Main declarations
@@ -48,12 +48,12 @@ Smoothness of IVP trajectories in initial conditions and Peano's variational the
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.08164`):
-  - Theorem (, `main.tex:132-152`): `peano_part_a` (part `(a)`),
+  - Theorem 2.1 (`main.tex:132-152`): `peano_part_a` (part `(a)`),
     `peano_part_b` (part `(b)`), `peano_part_c` (part `(c)`).
 
 ## Formalization Notes
 
-- In Theorem `\ref{peano}` (`main.tex:147, 149`), parts `(b)` and `(c)` print `-y^{(i)}(x_0)`
+- In Theorem 2.1 (`main.tex:147, 149`), parts `(b)` and `(c)` print `-y^{(i)}(x_0)`
   instead of `-y^{(i+1)}(x_0)` for the initial jet of `β(x) = ∂y/∂x₀(x)` and the linear
   combination formula `∂y/∂x₀(x) = -∑_{i=0}^{n-1} y^{(i+1)}(x_0) ∂y/∂c_i(x)`. Both
   `peano_part_b` and `peano_part_c` formalize the mathematically valid
@@ -112,7 +112,7 @@ theorem contDiffAt_jetVec_ivpSol {n : ℕ} (hn : 1 ≤ n)
 
 end SmoothDependence
 
-/-! ### 2. Peano's Variational Theorem (, `main.tex:132-152`) -/
+/-! ### 2. Peano's Variational Theorem (Theorem 2.1, `main.tex:132-152`) -/
 
 section PeanoTheorem
 
@@ -128,8 +128,8 @@ noncomputable def betaSol (n : ℕ) (f : ℝ → (Fin n → ℝ) → ℝ) (a b x
     (x : ℝ) : ℝ :=
   deriv (fun t₀ : ℝ ↦ ivpSol n f a b t₀ c x) x₀
 
-/-- **Theorem `\ref{peano}` Part (a)** (`main.tex:139-142`): for each `0 ≤ j ≤ n - 1`,
-`α_j(x) = ∂y/∂c_j(x)` exists on `(a, b)`, solves the variational equation `(\ref{var})` along `y`,
+/-- **Theorem 2.1 Part (a)** (`main.tex:139-142`): for each `0 ≤ j ≤ n - 1`,
+`α_j(x) = ∂y/∂c_j(x)` exists on `(a, b)`, solves the variational equation `(2.1)` along `y`,
 and satisfies the initial conditions `α_j^{(i)}(x₀) = δ_{ij}` (`0 ≤ i ≤ n - 1`). -/
 theorem peano_part_a {n : ℕ} (hn : 1 ≤ n)
     {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}
@@ -482,7 +482,7 @@ theorem peano_part_a {n : ℕ} (hn : 1 ≤ n)
   have hd0 := (hasDerivAt_pi.mp (hΦ_deriv x hx)) ⟨0, hn⟩
   simpa only [jetVec_apply, Fin.val_zero, iteratedDeriv_zero, hα_eq_Φ0 x hx] using hd0
 
-/-- **Theorem `\ref{peano}` Part (c)** (`main.tex:149-150`, with repaired `y^{(i+1)}(x₀)`
+/-- **Theorem 2.1 Part (c)** (`main.tex:149-150`, with repaired `y^{(i+1)}(x₀)`
 coefficients; see `README.md#formalization-notes`):
 `∂y/∂x₀(x) = -∑_{i=0}^{n-1} y^{(i+1)}(x₀) ∂y/∂c_i(x)` on `(a, b)`. -/
 theorem peano_part_c {n : ℕ} (hn : 1 ≤ n)
@@ -580,10 +580,10 @@ theorem peano_part_c {n : ℕ} (hn : 1 ≤ n)
     simpa only [Function.comp_def, jetVec_apply, Fin.val_zero, iteratedDeriv_zero] using hpi0
   exact hα_i'.unique hα_i
 
-/-- **Theorem `\ref{peano}` Part (b)** (`main.tex:144-147`, with repaired `-y^{(i+1)}(x₀)`
+/-- **Theorem 2.1 Part (b)** (`main.tex:144-147`, with repaired `-y^{(i+1)}(x₀)`
 initial conditions; see `README.md#formalization-notes`): `β(x) = ∂y/∂x₀(x)` exists on `(a, b)`,
 solves the
-variational equation `(\ref{var})` along `y`, and satisfies `β^{(i)}(x₀) = -y^{(i+1)}(x₀)`
+variational equation `(2.1)` along `y`, and satisfies `β^{(i)}(x₀) = -y^{(i+1)}(x₀)`
 (`0 ≤ i ≤ n - 1`). -/
 theorem peano_part_b {n : ℕ} (hn : 1 ≤ n)
     {f : ℝ → (Fin n → ℝ) → ℝ} {a b : ℝ}

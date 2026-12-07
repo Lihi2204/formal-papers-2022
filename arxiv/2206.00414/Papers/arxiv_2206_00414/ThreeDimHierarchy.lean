@@ -35,7 +35,7 @@ hierarchy repair are formalized in `ThreeDimLadder.lean` and `ThreeDimHigherLadd
    `\mathcal{A}_0` in the `d = 3` bounds on `\langle Q_{2,1} \rangle_T`,
    `\langle Q_{0,m} \rangle_T` (`m > 2`), and `\langle \|u\|_\infty \rangle_T` fails by an
    arbitrarily large factor for all `T > 0` and in the `T \to \infty` limit, even with
-   `P.Re_β < P.Re_ν`, `1 \le P.α₀ * P.Re_ν`, zero spatial mean, and `H_1 > 0`.
+   `P.Reβ < P.Reν`, `1 \le P.α₀ * P.Reν`, zero spatial mean, and `H_1 > 0`.
 
 ## Main declarations
 
@@ -48,26 +48,27 @@ hierarchy repair are formalized in `ThreeDimLadder.lean` and `ThreeDimHigherLadd
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{subsec:est3}` (`\label{Q1a}`–`\label{Q2c}`) and `\label{appB}`.
-  * Steps 1–3 (`\label{f1a}`–`\label{f10}`, `\label{fgt1a}`–`\label{Qn3}`,
-    `\label{um1}`–`\label{um6}`) are formalized in `ThreeDimLadder.lean` and
-    `ThreeDimHigherLadder.lean`.
+  * Section 7.1 (Eqs. (7.1)–(7.5)) and Appendix C.
+  * Steps 1–3 (Eqs. (C.1)–(C.16), Eqs. (C.17)–(C.23),
+    Eqs. (C.24)–(C.29)) are formalized in `ThreeDimLadder.lean`, `ThreeDimHigherLadder.lean`,
+    and `ThreeDimMomentHierarchy.lean`.
 
 ## Formalization Notes
 
-* In Appendix C (`\label{f8}`–`\label{f10}`, propagated to `\label{Q1a}`), substituting `\langle
+* In Appendix C (Eqs. (C.11)–(C.16), propagated to Eq. (7.1)), substituting `\langle
   Q_{1,1} \rangle_T = \langle H_1 \rangle_T` from
-  `\label{ee3b}` omitted `\mathcal{A}_0` (writing `\alpha_0 \mathrm{Re}_\nu` instead of
+  Eq. (4.8) omitted `\mathcal{A}_0` (writing `\alpha_0 \mathrm{Re}_\nu` instead of
   `\alpha_0 \mathcal{A}_0 \mathrm{Re}_\nu`), dropped one factor of `\mathrm{Re}_\nu` when
-  passing from `\label{f7b}` to `\label{f8}` (giving `\mathrm{Re}_\nu^2` instead of
+  passing from Eq. (C.10) to Eq. (C.11) (giving `\mathrm{Re}_\nu^2` instead of
   `\mathrm{Re}_\nu^3`, so `\mathrm{Re}_\nu^{7/3}` became `\mathrm{Re}_\nu^2`), and dropped
   the positive negative-power terms `\alpha_0 \langle H_1^{-1} \rangle_T` and
   `\alpha_0 \langle H_n^{-1/(2n-1)} \rangle_T`. Stationary zero-mean 3D helical
-  solutions `stationaryHelicalVelocity P 1` show that `\label{Q1a}`, and
-  `\label{Q2c}` can fail by arbitrarily large factors without `\mathcal{A}_0`
+  solutions `stationaryHelicalVelocity P 1` show that Eq. (7.1), Eq. (7.4), and
+  Eq. (7.5) can fail by arbitrarily large factors without `\mathcal{A}_0`
   (`not_limsup_timeAvg_threeDim_bounds_without_activityParam`). The Steps 1–3 repairs with
   platform regularization and restored `\mathcal{A}_0` and `\mathrm{Re}_\nu^{7/3}` scaling are
-  formalized in `ThreeDimLadder.lean` and `ThreeDimHigherLadder.lean`.
+  formalized in `ThreeDimLadder.lean`, `ThreeDimHigherLadder.lean`, and
+  `ThreeDimMomentHierarchy.lean`.
 -/
 
 public section
@@ -507,7 +508,7 @@ private lemma IsPeriodicITTSolutionOn.contDiff_timeDerivVec {d : ℕ} {P : Dimen
     (hsol : IsPeriodicITTSolutionOn d P U u p) {t : ℝ} (ht : t ∈ U) :
     ContDiff ℝ ∞ (timeDerivVec u t) := by
   have hfun : timeDerivVec u t = fun y ↦
-      P.α₀ • u t y + P.Re_ν⁻¹ • Δ (u t) y - P.Re_β • (‖u t y‖ ^ 2 • u t y) -
+      P.α₀ • u t y + P.Reν⁻¹ • Δ (u t) y - P.Reβ • (‖u t y‖ ^ 2 • u t y) -
         TauCeti.PDE.directionalConvection (u t) (u t) y - ∇ (p t) y := funext fun y ↦ by
     have hpde := hsol.pde t ht y
     calc timeDerivVec u t y
@@ -518,8 +519,8 @@ private lemma IsPeriodicITTSolutionOn.contDiff_timeDerivVec {d : ℕ} {P : Dimen
   have hu := hsol.u_spatial_smooth t ht
   have hp := hsol.p_spatial_smooth t ht
   exact (((((hu.const_smul P.α₀).add
-    ((contDiff_laplacian_infty hu).const_smul P.Re_ν⁻¹)).sub
-    ((contDiff_cubic_infty hu).const_smul P.Re_β)).sub
+    ((contDiff_laplacian_infty hu).const_smul P.Reν⁻¹)).sub
+    ((contDiff_cubic_infty hu).const_smul P.Reβ)).sub
     (contDiff_directionalConvection_infty hu hu)).sub
     (hp.gradient_right (by simp)))
 
@@ -621,9 +622,9 @@ theorem IsPeriodicITTSolutionOn.vorticity3D_evolution {P : DimensionlessITT} {U 
     (x : EuclideanSpace ℝ (Fin 3)) :
     timeDerivVec (fun τ ↦ vorticity3D (u τ)) t x +
         TauCeti.PDE.directionalConvection (u t) (vorticity3D (u t)) x =
-      P.α₀ • vorticity3D (u t) x + P.Re_ν⁻¹ • Δ (vorticity3D (u t)) x +
+      P.α₀ • vorticity3D (u t) x + P.Reν⁻¹ • Δ (vorticity3D (u t)) x +
         TauCeti.PDE.directionalConvection (vorticity3D (u t)) (u t) x -
-        P.Re_β • vorticity3D (fun y ↦ ‖u t y‖ ^ 2 • u t y) x := by
+        P.Reβ • vorticity3D (fun y ↦ ‖u t y‖ ^ 2 • u t y) x := by
   have hu := hsol.u_spatial_smooth t ht
   have hp := hsol.p_spatial_smooth t ht
   have hdt := hsol.contDiff_timeDerivVec ht
@@ -633,22 +634,22 @@ theorem IsPeriodicITTSolutionOn.vorticity3D_evolution {P : DimensionlessITT} {U 
   have hgrad_cd := hp.gradient_right (by simp : (∞ : WithTop ℕ∞) + 1 ≤ (∞ : WithTop ℕ∞))
   have heq_fn : (fun y ↦ timeDerivVec u t y +
         TauCeti.PDE.directionalConvection (u t) (u t) y + ∇ (p t) y) =
-      fun y ↦ P.α₀ • u t y + P.Re_ν⁻¹ • Δ (u t) y -
-        P.Re_β • (‖u t y‖ ^ 2 • u t y) := funext fun y ↦ hsol.pde t ht y
+      fun y ↦ P.α₀ • u t y + P.Reν⁻¹ • Δ (u t) y -
+        P.Reβ • (‖u t y‖ ^ 2 • u t y) := funext fun y ↦ hsol.pde t ht y
   have hcurl := congrArg (fun f ↦ vorticity3D f x) heq_fn
   have hlhs_add1 : DifferentiableAt ℝ
       (fun y ↦ timeDerivVec u t y + TauCeti.PDE.directionalConvection (u t) (u t) y) x :=
     (hdt.differentiable (by simp) x).add (hconv_cd.differentiable (by simp) x)
   have hrhs_add : DifferentiableAt ℝ
-      (fun y ↦ P.α₀ • u t y + P.Re_ν⁻¹ • Δ (u t) y) x :=
+      (fun y ↦ P.α₀ • u t y + P.Reν⁻¹ • Δ (u t) y) x :=
     ((hu.const_smul P.α₀).differentiable (by simp) x).add
-      ((hlap_cd.const_smul P.Re_ν⁻¹).differentiable (by simp) x)
+      ((hlap_cd.const_smul P.Reν⁻¹).differentiable (by simp) x)
   rw [vorticity3D_add hlhs_add1 (hgrad_cd.differentiable (by simp) x),
     vorticity3D_add (hdt.differentiable (by simp) x) (hconv_cd.differentiable (by simp) x),
     vorticity3D_gradient_eq_zero (hp.of_le (by simp)) x, add_zero,
-    vorticity3D_sub hrhs_add ((hcub_cd.const_smul P.Re_β).differentiable (by simp) x),
+    vorticity3D_sub hrhs_add ((hcub_cd.const_smul P.Reβ).differentiable (by simp) x),
     vorticity3D_add ((hu.const_smul P.α₀).differentiable (by simp) x)
-      ((hlap_cd.const_smul P.Re_ν⁻¹).differentiable (by simp) x),
+      ((hlap_cd.const_smul P.Reν⁻¹).differentiable (by simp) x),
     vorticity3D_const_smul, vorticity3D_const_smul, vorticity3D_const_smul,
     vorticity3D_laplacian (hu.of_le (by simp)) x,
     vorticity3D_directionalConvection_self (hu.of_le (by simp)) (hsol.div_free t ht) x,
@@ -659,12 +660,12 @@ theorem IsPeriodicITTSolutionOn.vorticity3D_evolution {P : DimensionlessITT} {U 
           (TauCeti.PDE.directionalConvection (u t) (vorticity3D (u t)) x -
             TauCeti.PDE.directionalConvection (vorticity3D (u t)) (u t) x)) +
           TauCeti.PDE.directionalConvection (vorticity3D (u t)) (u t) x := by abel
-    _ = (P.α₀ • vorticity3D (u t) x + P.Re_ν⁻¹ • Δ (vorticity3D (u t)) x -
-          P.Re_β • vorticity3D (fun y ↦ ‖u t y‖ ^ 2 • u t y) x) +
+    _ = (P.α₀ • vorticity3D (u t) x + P.Reν⁻¹ • Δ (vorticity3D (u t)) x -
+          P.Reβ • vorticity3D (fun y ↦ ‖u t y‖ ^ 2 • u t y) x) +
           TauCeti.PDE.directionalConvection (vorticity3D (u t)) (u t) x := by rw [hcurl]
-    _ = P.α₀ • vorticity3D (u t) x + P.Re_ν⁻¹ • Δ (vorticity3D (u t)) x +
+    _ = P.α₀ • vorticity3D (u t) x + P.Reν⁻¹ • Δ (vorticity3D (u t)) x +
           TauCeti.PDE.directionalConvection (vorticity3D (u t)) (u t) x -
-          P.Re_β • vorticity3D (fun y ↦ ‖u t y‖ ^ 2 • u t y) x := by abel
+          P.Reβ • vorticity3D (fun y ↦ ‖u t y‖ ^ 2 • u t y) x := by abel
 
 /-! ### 2. Stationary 3D Helical Counterexample Without `\mathcal{A}_0` -/
 
@@ -711,29 +712,29 @@ private lemma unitSobolevEnergy_const_smul {d m : ℕ} (c : ℝ) (n : ℕ)
   rw [multiPartialDeriv_const_smul, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
 
 /-- Stationary zero-mean 3D helical Beltrami counterexamples refuting the `\mathcal{A}_0`-omitted
-`d = 3` bounds `\label{Q1a}`, and `\label{Q2c}` simultaneously for every `C` and
-`m > 2`, even under `P.Re_β < P.Re_ν`, `1 \le P.α₀ * P.Re_ν`, zero spatial mean, and
+`d = 3` bounds Eq. (7.1), Eq. (7.4), and Eq. (7.5) simultaneously for every `C` and
+`m > 2`, even under `P.Reβ < P.Reν`, `1 \le P.α₀ * P.Reν`, zero spatial mean, and
 `sobolevH 1 > 0`. -/
 theorem not_limsup_timeAvg_threeDim_bounds_without_activityParam (C : ℝ) {m : ℝ} (hm : 2 < m) :
     ∃ (P : DimensionlessITT)
       (u : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)),
-      P.Re_β < P.Re_ν ∧ 1 ≤ P.α₀ * P.Re_ν ∧
+      P.Reβ < P.Reν ∧ 1 ≤ P.α₀ * P.Reν ∧
         IsPeriodicITTSolutionOn 3 P Set.univ u (fun _ _ ↦ 0) ∧
         (∀ t, IsPeriodicZeroMean 1 (u t)) ∧
         (∀ t, 0 < sobolevH 1 (u t)) ∧
         (∀ T > 0,
-          C * P.α₀ * P.Re_ν ^ 2 < timeAvg T (fun t ↦ threeDimNormQ 2 1 (u t)) ∧
+          C * P.α₀ * P.Reν ^ 2 < timeAvg T (fun t ↦ threeDimNormQ 2 1 (u t)) ∧
           C * P.activityParam ^ (2 * (m + 3) / (5 * (2 * m - 3))) *
-            (P.α₀ * P.Re_ν ^ 2) ^ (9 * (m - 2) / (5 * (2 * m - 3))) <
+            (P.α₀ * P.Reν ^ 2) ^ (9 * (m - 2) / (5 * (2 * m - 3))) <
             timeAvg T (fun t ↦ threeDimNormQ 0 m (u t)) ∧
-          C * P.α₀ ^ (9 / 10 : ℝ) * P.activityParam ^ (1 / 5 : ℝ) * P.Re_ν ^ (9 / 5 : ℝ) <
+          C * P.α₀ ^ (9 / 10 : ℝ) * P.activityParam ^ (1 / 5 : ℝ) * P.Reν ^ (9 / 5 : ℝ) <
             timeAvg T (fun t ↦ unitSupNorm (u t))) ∧
-        C * P.α₀ * P.Re_ν ^ 2 <
+        C * P.α₀ * P.Reν ^ 2 <
           Filter.limsup (fun T ↦ timeAvg T (fun t ↦ threeDimNormQ 2 1 (u t))) Filter.atTop ∧
         C * P.activityParam ^ (2 * (m + 3) / (5 * (2 * m - 3))) *
-          (P.α₀ * P.Re_ν ^ 2) ^ (9 * (m - 2) / (5 * (2 * m - 3))) <
+          (P.α₀ * P.Reν ^ 2) ^ (9 * (m - 2) / (5 * (2 * m - 3))) <
           Filter.limsup (fun T ↦ timeAvg T (fun t ↦ threeDimNormQ 0 m (u t))) Filter.atTop ∧
-        C * P.α₀ ^ (9 / 10 : ℝ) * P.activityParam ^ (1 / 5 : ℝ) * P.Re_ν ^ (9 / 5 : ℝ) <
+        C * P.α₀ ^ (9 / 10 : ℝ) * P.activityParam ^ (1 / 5 : ℝ) * P.Reν ^ (9 / 5 : ℝ) <
           Filter.limsup (fun T ↦ timeAvg T (fun t ↦ unitSupNorm (u t))) Filter.atTop := by
   let C' : ℝ := max C 1
   have hC' : 0 < C' := lt_of_lt_of_le zero_lt_one (le_max_right C 1)
@@ -769,17 +770,17 @@ theorem not_limsup_timeAvg_threeDim_bounds_without_activityParam (C : ℝ) {m : 
     linarith [(le_max_right R₂ R₃).trans (le_max_right R₁ _) |>.trans (le_max_right (2 : ℝ) _)]
   let P : DimensionlessITT :=
     { α₀ := α₀
-      Re_ν := 1
-      Re_β := R⁻¹
+      Reν := 1
+      Reβ := R⁻¹
       α₀_pos := hα₀_pos
-      Re_ν_pos := zero_lt_one
-      Re_β_pos := inv_pos.mpr hR_pos }
+      Reν_pos := zero_lt_one
+      Reβ_pos := inv_pos.mpr hR_pos }
   let u := stationaryHelicalVelocity P 1
-  have hk : (2 * Real.pi * ((1 : ℤ) : ℝ)) ^ 2 / P.Re_ν < P.α₀ := by
+  have hk : (2 * Real.pi * ((1 : ℤ) : ℝ)) ^ 2 / P.Reν < P.α₀ := by
     dsimp only [P, α₀]
     simp only [Int.cast_one, mul_one, div_one]
     linarith
-  have hamp_sq : (P.α₀ - (2 * Real.pi * ((1 : ℤ) : ℝ)) ^ 2 / P.Re_ν) / P.Re_β = R := by
+  have hamp_sq : (P.α₀ - (2 * Real.pi * ((1 : ℤ) : ℝ)) ^ 2 / P.Reν) / P.Reβ = R := by
     dsimp only [P, α₀]
     simp only [Int.cast_one, mul_one, div_one, add_sub_cancel_left, div_inv_eq_mul, one_mul]
   have hu_eq : ∀ t x, u t x = Real.sqrt R • helicalMode 1 x := fun t x ↦ by
@@ -820,8 +821,8 @@ theorem not_limsup_timeAvg_threeDim_bounds_without_activityParam (C : ℝ) {m : 
   let V₁ : ℝ := (2 * Real.pi) ^ (4 / 3 : ℝ) * R ^ (1 / 3 : ℝ)
   let V₂ : ℝ := R ^ (m / (2 * m - 3))
   let V₃ : ℝ := R ^ (1 / 2 : ℝ)
-  have hV₁_gt : C * P.α₀ * P.Re_ν ^ 2 < V₁ := by
-    have hC_le : C * P.α₀ * P.Re_ν ^ 2 ≤ C' * α₀ := by
+  have hV₁_gt : C * P.α₀ * P.Reν ^ 2 < V₁ := by
+    have hC_le : C * P.α₀ * P.Reν ^ 2 ≤ C' * α₀ := by
       dsimp only [P]
       rw [one_pow, mul_one]
       exact mul_le_mul_of_nonneg_right hCC' hα₀_pos.le
@@ -837,15 +838,15 @@ theorem not_limsup_timeAvg_threeDim_bounds_without_activityParam (C : ℝ) {m : 
     dsimp only [V₁]
     linarith
   have hV₂_gt : C * P.activityParam ^ (2 * (m + 3) / (5 * (2 * m - 3))) *
-      (P.α₀ * P.Re_ν ^ 2) ^ (9 * (m - 2) / (5 * (2 * m - 3))) < V₂ := by
+      (P.α₀ * P.Reν ^ 2) ^ (9 * (m - 2) / (5 * (2 * m - 3))) < V₂ := by
     let p₁ : ℝ := 2 * (m + 3) / (5 * (2 * m - 3))
     let p₂ : ℝ := 9 * (m - 2) / (5 * (2 * m - 3))
-    have hC_le : C * P.activityParam ^ p₁ * (P.α₀ * P.Re_ν ^ 2) ^ p₂ ≤
+    have hC_le : C * P.activityParam ^ p₁ * (P.α₀ * P.Reν ^ 2) ^ p₂ ≤
         K₂ * R ^ p₁ := by
-      have hpa : P.activityParam ^ p₁ * (P.α₀ * P.Re_ν ^ 2) ^ p₂ =
+      have hpa : P.activityParam ^ p₁ * (P.α₀ * P.Reν ^ 2) ^ p₂ =
           α₀ ^ ((11 * m - 12) / (5 * (2 * m - 3))) * R ^ p₁ := by
         rw [hA0, Real.mul_rpow hα₀_pos.le hR_pos.le]
-        have hnu : P.α₀ * P.Re_ν ^ 2 = α₀ := by dsimp only [P]; ring
+        have hnu : P.α₀ * P.Reν ^ 2 = α₀ := by dsimp only [P]; ring
         rw [hnu]
         have hexp : p₁ + p₂ = (11 * m - 12) / (5 * (2 * m - 3)) := by
           dsimp only [p₁, p₂]
@@ -855,8 +856,8 @@ theorem not_limsup_timeAvg_threeDim_bounds_without_activityParam (C : ℝ) {m : 
             = (α₀ ^ p₁ * α₀ ^ p₂) * R ^ p₁ := by ring
           _ = α₀ ^ (p₁ + p₂) * R ^ p₁ := by rw [← Real.rpow_add hα₀_pos]
           _ = α₀ ^ ((11 * m - 12) / (5 * (2 * m - 3))) * R ^ p₁ := by rw [hexp]
-      calc C * P.activityParam ^ p₁ * (P.α₀ * P.Re_ν ^ 2) ^ p₂
-          = C * (P.activityParam ^ p₁ * (P.α₀ * P.Re_ν ^ 2) ^ p₂) := by ring
+      calc C * P.activityParam ^ p₁ * (P.α₀ * P.Reν ^ 2) ^ p₂
+          = C * (P.activityParam ^ p₁ * (P.α₀ * P.Reν ^ 2) ^ p₂) := by ring
         _ = C * (α₀ ^ ((11 * m - 12) / (5 * (2 * m - 3))) * R ^ p₁) := by rw [hpa]
         _ ≤ C' * (α₀ ^ ((11 * m - 12) / (5 * (2 * m - 3))) * R ^ p₁) := by
           gcongr
@@ -876,12 +877,12 @@ theorem not_limsup_timeAvg_threeDim_bounds_without_activityParam (C : ℝ) {m : 
       field_simp
       ring
     calc C * P.activityParam ^ (2 * (m + 3) / (5 * (2 * m - 3))) *
-          (P.α₀ * P.Re_ν ^ 2) ^ (9 * (m - 2) / (5 * (2 * m - 3)))
+          (P.α₀ * P.Reν ^ 2) ^ (9 * (m - 2) / (5 * (2 * m - 3)))
         ≤ K₂ * R ^ p₁ := hC_le
       _ < R ^ δ₂ * R ^ p₁ := hmul
       _ = V₂ := hRexp
   have hV₃_gt : C * P.α₀ ^ (9 / 10 : ℝ) * P.activityParam ^ (1 / 5 : ℝ) *
-      P.Re_ν ^ (9 / 5 : ℝ) < V₃ := by
+      P.Reν ^ (9 / 5 : ℝ) < V₃ := by
     have hpow : K₃ < R ^ (3 / 10 : ℝ) := by
       have h1 : K₃ ^ (10 / 3 : ℝ) < R := by dsimp only [R₃] at hRR₃; linarith
       have h2 := Real.rpow_lt_rpow (Real.rpow_nonneg hK₃_pos.le _) h1
@@ -895,9 +896,9 @@ theorem not_limsup_timeAvg_threeDim_bounds_without_activityParam (C : ℝ) {m : 
       rw [← Real.rpow_add hR_pos]
       norm_num
     have hC_le : C * P.α₀ ^ (9 / 10 : ℝ) * P.activityParam ^ (1 / 5 : ℝ) *
-        P.Re_ν ^ (9 / 5 : ℝ) ≤ K₃ * R ^ (1 / 5 : ℝ) := by
+        P.Reν ^ (9 / 5 : ℝ) ≤ K₃ * R ^ (1 / 5 : ℝ) := by
       rw [hA0, Real.mul_rpow hα₀_pos.le hR_pos.le]
-      have hnu : P.Re_ν ^ (9 / 5 : ℝ) = 1 := by dsimp only [P]; simp
+      have hnu : P.Reν ^ (9 / 5 : ℝ) = 1 := by dsimp only [P]; simp
       rw [hnu, mul_one]
       have hα_prod : P.α₀ ^ (9 / 10 : ℝ) * α₀ ^ (1 / 5 : ℝ) = α₀ ^ (11 / 10 : ℝ) := by
         change α₀ ^ (9 / 10 : ℝ) * α₀ ^ (1 / 5 : ℝ) = _

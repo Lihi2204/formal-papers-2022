@@ -57,7 +57,7 @@ Douak–Maroni (`arXiv:2212.11949`, Section 1 and Subsection 2.6) in Lean with s
     explicit null-moment witness `stieltjesNullFn`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +72,7 @@ section Parameters
 variable {K : Type*} [CommRing K]
 
 /-- Alternating sign sequence `(-1) ^ n` in `K`. -/
-def epsSign (n : ℕ) : K := (-1 : K) ^ n
+@[expose] def epsSign (n : ℕ) : K := (-1 : K) ^ n
 
 /-- Definitional unfolding of `epsSign`. -/
 theorem epsSign_def (n : ℕ) : epsSign (K := K) n = (-1 : K) ^ n := rfl
@@ -104,7 +104,7 @@ theorem epsSign_mul_self (n : ℕ) : epsSign (K := K) n * epsSign n = 1 := by
   simpa [sq] using epsSign_sq (K := K) n
 
 /-- Parity-alternating shift sequence `δ_n = s + r * ε_n`. -/
-def deltaSeq (r s : K) (n : ℕ) : K := s + r * epsSign n
+@[expose] def deltaSeq (r s : K) (n : ℕ) : K := s + r * epsSign n
 
 /-- Definitional unfolding of `deltaSeq`. -/
 theorem deltaSeq_def (r s : K) (n : ℕ) : deltaSeq r s n = s + r * epsSign n := rfl
@@ -126,7 +126,7 @@ theorem deltaSeq_add_two (r s : K) (n : ℕ) : deltaSeq r s (n + 2) = deltaSeq r
 
 /-- Second recurrence coefficient sequence `α_k` (`0` at `k = 0`, and the shifted polynomial
 formula at `k = n + 1`). -/
-def alphaCoeff (r s α₁ : K) : ℕ → K
+@[expose] def alphaCoeff (r s α₁ : K) : ℕ → K
   | 0 => 0
   | n + 1 => ((n : K) + 1) * ((r ^ 2 + s ^ 2) * (n : K) + (1 - epsSign n) * r * s + α₁)
 
@@ -145,7 +145,7 @@ theorem alphaCoeff_one (r s α₁ : K) : alphaCoeff r s α₁ 1 = α₁ := by
   simp
 
 /-- Second recurrence coefficient sequence `tildeα_k` for the normalized derivative sequence. -/
-def tildeAlphaCoeff (r s α₁ : K) (k : ℕ) : K :=
+@[expose] def tildeAlphaCoeff (r s α₁ : K) (k : ℕ) : K :=
   (k : K) * ((r ^ 2 + s ^ 2) * (k : K) + (1 - epsSign k) * r * s + α₁)
 
 /-- Definitional unfolding of `tildeAlphaCoeff`. -/
@@ -172,7 +172,7 @@ section FieldCoefficients
 variable {K : Type*} [Field K]
 
 /-- First recurrence coefficient sequence `β_n`. -/
-def betaCoeff (r s β₀ : K) (n : ℕ) : K :=
+@[expose] def betaCoeff (r s β₀ : K) (n : ℕ) : K :=
   (epsSign n * r - 2 * s) * (n : K) - (2 : K)⁻¹ * (1 - epsSign n) * r + β₀
 
 /-- Definitional unfolding of `betaCoeff`. -/
@@ -187,7 +187,7 @@ theorem betaCoeff_zero (r s β₀ : K) : betaCoeff r s β₀ 0 = β₀ := by
 
 /-- Third recurrence coefficient sequence `γ_k` (`0` at `k = 0`, and the explicit cubic-degree
 formula at `k = n + 1`). -/
-def gammaCoeff (r s α₁ γ : K) : ℕ → K
+@[expose] def gammaCoeff (r s α₁ γ : K) : ℕ → K
   | 0 => 0
   | n + 1 =>
     ((n : K) + 2) * ((n : K) + 1) *
@@ -211,7 +211,7 @@ theorem gammaCoeff_one (r s α₁ γ : K) : gammaCoeff r s α₁ γ 1 = 2 * γ :
   simp
 
 /-- First recurrence coefficient sequence `tildeβ_n` for the normalized derivative sequence. -/
-def tildeBetaCoeff (r s β₀ : K) (n : ℕ) : K :=
+@[expose] def tildeBetaCoeff (r s β₀ : K) (n : ℕ) : K :=
   -(epsSign n * r + 2 * s) * (n : K) - (2 : K)⁻¹ * (1 + epsSign n) * r - s + β₀
 
 /-- Definitional unfolding of `tildeBetaCoeff`. -/
@@ -220,7 +220,7 @@ theorem tildeBetaCoeff_def (r s β₀ : K) (n : ℕ) :
       -(epsSign n * r + 2 * s) * (n : K) - (2 : K)⁻¹ * (1 + epsSign n) * r - s + β₀ := rfl
 
 /-- Third recurrence coefficient sequence `tildeγ_k` for the normalized derivative sequence. -/
-def tildeGammaCoeff (r s α₁ γ : K) (k : ℕ) : K :=
+@[expose] def tildeGammaCoeff (r s α₁ γ : K) (k : ℕ) : K :=
   ((k : K) + 1) * (k : K) *
     (epsSign k * (r - epsSign k * s) ^ 2 * r * (k : K) -
       (2 : K)⁻¹ * (1 - epsSign k) * ((r + s) ^ 2 + 2 * α₁) * r + γ)
@@ -476,7 +476,7 @@ variable {K : Type*} [Field K]
 
 /-- Monic 2-orthogonal polynomial sequence `P_n` defined by the explicit third-order
 recurrence relation. -/
-def polySeq (r s β₀ α₁ γ : K) : ℕ → K[X]
+@[expose] def polySeq (r s β₀ α₁ γ : K) : ℕ → K[X]
   | 0 => 1
   | 1 => X - C β₀
   | 2 => (X - C (betaCoeff r s β₀ 1)) * polySeq r s β₀ α₁ γ 1 - C α₁
@@ -527,7 +527,7 @@ section DerivPolySeq
 variable {K : Type*} [Field K] [CharZero K]
 
 /-- Normalized derivative polynomial sequence `Q_n = (n + 1)⁻¹ * P'_{n + 1}`. -/
-def derivPolySeq (r s β₀ α₁ γ : K) : ℕ → K[X] :=
+@[expose] def derivPolySeq (r s β₀ α₁ γ : K) : ℕ → K[X] :=
   normalizedDerivSeq (polySeq r s β₀ α₁ γ)
 
 /-- Definitional unfolding of `derivPolySeq`. -/
@@ -913,7 +913,7 @@ section FieldDual
 variable {K : Type*} [Field K]
 
 /-- Canonical dual linear functional sequence `u_n` associated to `polySeq r s β₀ α₁ γ`. -/
-def dualSeq (r s β₀ α₁ γ : K) : ℕ → (K[X] →ₗ[K] K) :=
+@[expose] def dualSeq (r s β₀ α₁ γ : K) : ℕ → (K[X] →ₗ[K] K) :=
   dualFunctionalOfMonic (polySeq r s β₀ α₁ γ)
 
 /-- Definitional unfolding of `dualSeq`. -/
@@ -970,7 +970,7 @@ section CharZeroDual
 variable {K : Type*} [Field K] [CharZero K]
 
 /-- Canonical dual linear functional sequence `v_n` associated to `derivPolySeq r s β₀ α₁ γ`. -/
-def derivDualSeq (r s β₀ α₁ γ : K) : ℕ → (K[X] →ₗ[K] K) :=
+@[expose] def derivDualSeq (r s β₀ α₁ γ : K) : ℕ → (K[X] →ₗ[K] K) :=
   dualFunctionalOfMonic (derivPolySeq r s β₀ α₁ γ)
 
 /-- Definitional unfolding of `derivDualSeq`. -/
@@ -1055,7 +1055,7 @@ open MeasureTheory
 /-- A real function `g : ℝ → ℝ` represents the null functional if it is not identically zero,
 all monomial products `x ↦ x ^ n * g x` are Lebesgue integrable on `ℝ`, and every moment
 `∫ x : ℝ, x ^ n * g x` vanishes. -/
-def IsNullFunctionalRep (g : ℝ → ℝ) : Prop :=
+@[expose] def IsNullFunctionalRep (g : ℝ → ℝ) : Prop :=
   (∃ x, g x ≠ 0) ∧
     (∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n * g x)) ∧
     ∀ n : ℕ, ∫ x : ℝ, x ^ n * g x = 0
@@ -1143,7 +1143,7 @@ theorem not_isNullFunctionalRep_zero : ¬ IsNullFunctionalRep (0 : ℝ → ℝ) 
 
 /-- Stieltjes's classic null-functional representative supported on `(0, ∞)`:
 `g(x) = exp(-x^(1/4)) * sin(x^(1/4))` for `x > 0` and `0` otherwise. -/
-def stieltjesNullFn (x : ℝ) : ℝ :=
+@[expose] def stieltjesNullFn (x : ℝ) : ℝ :=
   if 0 < x then Real.exp (-x ^ (1 / 4 : ℝ)) * Real.sin (x ^ (1 / 4 : ℝ)) else 0
 
 /-- Definitional unfolding of `stieltjesNullFn`. -/

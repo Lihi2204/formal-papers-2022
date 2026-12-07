@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziqi Zhou, Onur Günlü, Rafael G. L.
    D'Oliveira, Muriel Médard, Parastoo Sadeghi, Rafael F. Schaefer, "Rainbow Differential
-   Privacy", arXiv:2202.03974 (v1), https://arxiv.org/abs/2202.03974. Original paper copyright
+   Privacy", arXiv:2202.03974 (v2), https://arxiv.org/abs/2202.03974. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2202_03974.UniqueOptimal
 This module formalizes Definition 6, structural properties of the
 boundary rainbow graph, Theorem 3, and the reduction of finite
 constant-rainbow regions to $(n, c)$-line graphs (`SimpleGraph.pathGraph n`) from *Rainbow
-Differential Privacy* (`arXiv:2202.03974v1`).
+Differential Privacy* (`arXiv:2202.03974v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Differential Privacy* (`arXiv:2202.03974v1`).
 
 ## Source correspondence
 
-From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v1`):
+From `ISIT2022Paper_v9_forArxivAdapted.tex` (`arXiv:2202.03974v2`):
 
 - Section 3 (`Optimal Rainbow Differential Privacy`):
   - : `boundaryMorphismFun`, `BoundaryVertex`, `boundaryGraph`,

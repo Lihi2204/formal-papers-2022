@@ -1,17 +1,19 @@
-# IgA-BEM for 3D Helmholtz Problems on Multi-Patch Domains (`arXiv:2204.03940v1`)
+# IgA-BEM for 3D Helmholtz Problems on Multi-Patch Domains (`arXiv:2204.03940v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 This document records mathematical discrepancies identified in the compiled LaTeX source
 `Main_rev_all.tex` of Antonella Falini, Tadej Kanduč, Maria Lucia
 Sampoli, and Alessandra Sestini, *IgA-BEM for 3D Helmholtz problems on multi-patch domains using
-B-spline tailored numerical integration* (`arXiv:2204.03940v1`). Each item is paired with a
+B-spline tailored numerical integration* (`arXiv:2204.03940v2`). Each item is paired with a
 formally verified counterexample and a sharp amended theorem proved under standard Lean axioms in
 `Papers/arxiv_2204_03940/`.
 
 ### 1. Extraneous $\frac{1}{4\pi}$ factor in the $m = 1$ singular kernel expansion (Section 4.1)
 
-- **Location**: `Main_rev_all.tex`, lines 461–462 (`arXiv:2204.03940v1`).
+- **Location**: `Main_rev_all.tex`, lines 461–462 (`arXiv:2204.03940v2`).
 - **Source statement**: After defining the stripped weakly singular kernels $U_{\mathrm{SL}}(\mathbf{s}, \mathbf{t}) = \|\tilde{\mathbf{x}}(\mathbf{s}) - \tilde{\mathbf{F}}(\mathbf{t})\|_2^{-1}$ and $U_{\mathrm{DL}}(\mathbf{s}, \mathbf{t}) = (\tilde{\mathbf{x}}(\mathbf{s}) - \tilde{\mathbf{F}}(\mathbf{t})) \cdot \tilde{\boldsymbol{\nu}}(\mathbf{t}) / \|\tilde{\mathbf{x}}(\mathbf{s}) - \tilde{\mathbf{F}}(\mathbf{t})\|_2^3$ without the $\frac{1}{4\pi}$ fundamental-solution factor in Eq. (22) (lines 426–428) and the general series Eq. (25) (line 454), the unnumbered $m = 1$ display on lines 461–462 writes
   $$U_{\mathbf{s}}^1(\mathbf{z}) = \frac{1}{4\pi} R_{\mathbf{s}}(\mathbf{z})^{-1} \quad (U = U_{\mathrm{SL}}), \qquad U_{\mathbf{s}}^1(\mathbf{z}) = \frac{1}{4\pi} R_{\mathbf{s}}(\mathbf{z})^{-3} P_{\mathbf{s},2}^{[1]}(\mathbf{z}) \quad (U = U_{\mathrm{DL}}).$$
 - **Note**: With the $\frac{1}{4\pi}$ prefactor present, $U(\mathbf{s}, \mathbf{t}) - U_{\mathbf{s}}^1(\mathbf{s} - \mathbf{t})$ retains an uncancelled $\left(1 - \frac{1}{4\pi}\right) R_{\mathbf{s}}(\mathbf{s} - \mathbf{t})^{-1}$ singularity as $\mathbf{t} \to \mathbf{s}$ and is therefore unbounded on $D \setminus \{\mathbf{s}\}$, contradicting the $C^{m-2}$ boundedness claim on line 450 and the $m = 1$ uniform remainder bound on line 620.
@@ -20,7 +22,7 @@ formally verified counterexample and a sharp amended theorem proved under standa
 
 ### 2. `min` instead of `max` in the asymptotic regular quadrature error displays (Section 4.3)
 
-- **Location**: `Main_rev_all.tex`, lines 576–582 (`arXiv:2204.03940v1`).
+- **Location**: `Main_rev_all.tex`, lines 576–582 (`arXiv:2204.03940v2`).
 - **Source statement**: Following the two-direction error bound Eq. (32) (lines 571–572), the paper writes the convergence orders in $H_{1,\mathbf{j}}$ and $\nu_1, \nu_2$ as
   $$C_1 \min\{H_{1,\mathbf{j}}^{p_1 + r_1 + 3}, H_{1,\mathbf{j}}^{p_2 + r_2 + 3}\} \qquad \text{and} \qquad \tilde{C}_1 \min\{(\nu_1 - 1)^{-p_1 - r_1 - 1}, (\nu_2 - 1)^{-p_2 - r_2 - 1}\}.$$
 - **Note**: For $0 < H_{1,\mathbf{j}} < 1$ and $\nu_1, \nu_2 \ge 2$, the sum of two positive directional powers is controlled by the *larger* (slower-decaying) power, corresponding to the *smaller* exponent $\min\{p_1 + r_1, p_2 + r_2\} + 3$ (resp. $+ 1$). Placing $\min$ outside the powers selects the smaller (faster-decaying) term and fails whenever the two directional exponents or node counts differ. (Note that the analogous singular quadrature displays in Section 4.4, lines 629 and 633, correctly use $\max$ outside the powers.)
@@ -32,7 +34,7 @@ formally verified counterexample and a sharp amended theorem proved under standa
 
 ### 3. Sign of $(\mathbf{r} \cdot \mathbf{n}_{\mathbf{y}}) / r^2$ for the inward sphere normal (Section 5.2)
 
-- **Location**: `Main_rev_all.tex`, lines 790–793 (`arXiv:2204.03940v1`).
+- **Location**: `Main_rev_all.tex`, lines 790–793 (`arXiv:2204.03940v2`).
 - **Source statement**: For a sphere of radius $R$ with $\mathbf{r} = \mathbf{x} - \mathbf{y}$ (defined on line 226) and $\mathbf{n}$ pointing toward the center of the sphere (line 793, the normal pointing outward from the exterior domain $\Omega^{[e]}$), the paper writes
   $$\frac{\mathbf{r} \cdot \mathbf{n}_{\mathbf{y}}}{r^2} = -\frac{1}{2R}.$$
 - **Note**: For any two distinct points $\mathbf{x}, \mathbf{y}$ on the sphere $\|\mathbf{z} - \mathbf{O}\|_2 = R$, the identity $r^2 = \|\mathbf{x} - \mathbf{y}\|_2^2 = 2R^2 - 2(\mathbf{x} - \mathbf{O}) \cdot (\mathbf{y} - \mathbf{O})$ gives $(\mathbf{x} - \mathbf{y}) \cdot (\mathbf{y} - \mathbf{O}) = -r^2 / 2$. Consequently, $(\mathbf{r} \cdot \mathbf{n}_{\mathbf{y}}) / r^2 = -1/(2R)$ holds for the *outward* unit normal $\mathbf{n}_{\mathbf{y}} = R^{-1}(\mathbf{y} - \mathbf{O})$, whereas for the *inward* unit normal $\mathbf{n}_{\mathbf{y}} = -R^{-1}(\mathbf{y} - \mathbf{O})$ pointing toward $\mathbf{O}$ (as specified on line 793), $(\mathbf{r} \cdot \mathbf{n}_{\mathbf{y}}) / r^2 = +1/(2R)$.
@@ -44,14 +46,14 @@ formally verified counterexample and a sharp amended theorem proved under standa
 - **Title**: *IgA-BEM for 3D Helmholtz problems on multi-patch domains using B-spline tailored numerical integration*
 - **Author(s)**: Antonella Falini, Tadej Kanduč, Maria Lucia Sampoli, Alessandra Sestini
 - **Copyright**: Copyright © 2022 Antonella Falini, Tadej Kanduč, Maria Lucia Sampoli, Alessandra Sestini (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.03940 (`arXiv:2204.03940v1`, submitted 2022-04-08); arXiv math.NA (2022)
+- **Source**: https://arxiv.org/abs/2204.03940 (`arXiv:2204.03940v2`, submitted 2022-04-08); arXiv math.NA (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion [Formalization Notes](#formalization-notes) section in `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a Lean 4 formalization of the mathematical theory of Falini, Kanduč, Sampoli, and Sestini (`arXiv:2204.03940v1`), exported by `Papers/arxiv_2204_03940.lean` inside `namespace Papers.arxiv_2204_03940`. Every declaration is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or open-conjecture axioms.
+This directory contains a Lean 4 formalization of the mathematical theory of Falini, Kanduč, Sampoli, and Sestini (`arXiv:2204.03940v2`), exported by `Papers/arxiv_2204_03940.lean` inside `namespace Papers.arxiv_2204_03940`. Every declaration is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or open-conjecture axioms.
 
 The formalization covers all analytical and mathematical content of Sections 2, 3, 4, 5, and the Appendix of `Main_rev_all.tex`:
 
@@ -66,7 +68,7 @@ The formalization covers all analytical and mathematical content of Sections 2, 
 - **Section 5 (Analytical benchmark models & error metrics)**: relative $L^2(\Gamma)$ and pointwise modulus errors, the pulsating sphere solution (Helmholtz PDE, Sommerfeld condition, Neumann flux), incident plane wave and rigid-scattering CBIE reduction, exact outward/inward sphere chord-normal identities (with counterexample for the inward-normal sign discrepancy), and the interior torus Helmholtz eigenmode. (Empirical numerical-experiment plots and simulation tables in Section 5 and prose-only remarks in Section 6 are not theorems and carry no formal proof obligation.)
 - **Appendix (Analytical properties of singular kernels)**: Proposition 1 directional limits, non-continuity witness on `curvedWitnessPatch`, Corollary 1 uniform boundedness of $g_{1,\mathbf{s}}, g_{2,\mathbf{s}}$ on $D \setminus \{\mathbf{s}\}$, diagonal vanishing of $\mathrm{Im}\,\partial_{\mathbf{n}}\mathcal{G}_\kappa$, and Proposition 2 integrability and $O(\max\{H_1, H_2\})$ bound.
 
-Three minor source discrepancies in `arXiv:2204.03940v1` (Sections 4.1, 4.3, and 5.2) are documented with verified counterexamples and adjusted formulations in `## Formalization Notes`.
+Three minor source discrepancies in `arXiv:2204.03940v2` (Sections 4.1, 4.3, and 5.2) are documented with verified counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 

@@ -1,5 +1,7 @@
 # On the Thermodynamics of the $q$-Particles (`arXiv:2209.05884v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all sections, definitions, propositions, theorems, thermodynamic formulas, continuum equations of state, and Boolean Fock space results in Fabio Ciolli and Francesco Fidaleo, *On the Thermodynamics of the $q$-Particles* (`arXiv:2209.05884v1`, Entropy 2022, 24(2), 159), inside `namespace Papers.arxiv_2209_05884` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems. Four local statement discrepancies in `main.tex` are formally disproved on genuine Hilbert-space carriers and replaced with their sharp amended versions in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes

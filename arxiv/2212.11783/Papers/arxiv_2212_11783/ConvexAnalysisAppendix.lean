@@ -34,24 +34,24 @@ lines 873--918):
    singleton containment `Convex.localInnerSubdifferential f Ω x ⊆ {g}`, and a concrete witness
    showing `f y = -‖y‖ ^ 2` on `EuclideanSpace ℝ (Fin 2)` has gradient `0` at `0` yet empty local
    subdifferential at `0`.
-2. **One-dimensional `C¹` transition gluing** (`\label{lem:C1TranstionsConvex}`, lines 888--890):
+2. **One-dimensional `C¹` transition gluing** (Appendix A, Lemma 2, lines 888--890):
    `Set.indicator (Ico a 0) f_a + Set.indicator (Icc 0 b) f_b` is `C¹` and convex on `[a, b]` when
    `f_a` and `f_b` are convex and `C¹` on `[a, 0]` and `[0, b]` with matching values and one-sided
    derivatives at `0`.
-3. **Differentiable union across a convex closure** (`\label{lem:ConvexUnionSets}`, lines 893--895):
+3. **Differentiable union across a convex closure** (Appendix A, Lemma 3, lines 893--895):
    if `B` and `C` are open with `C` convex, `f` is locally convex on `B ∪ C`, and `f` is `C¹`
    (or merely admits a gradient) on `interior (B ∪ closure C)`, then `f` is locally convex on
    `interior (B ∪ closure C)` (generalizing `Disjoint B C` and `ℝ^d`).
-4. **Local convexity vs. local subgradients** (`\label{lem:LocallyConvexLocalSubgradient}`,
+4. **Local convexity vs. local subgradients** (Appendix A, Lemma 4,
    lines 897--904): equivalence of local convexity at `x ∈ Ω` and local nonemptiness of
    `Convex.localInnerSubdifferential` on a neighborhood ball around `x`, generalized from `d ≥ 2` to
    any real Hilbert space.
-5. **Overlapping-interval and local-to-global gluing** (`\label{lem:GlueingConvexFunctions}` and
-   `\label{lem:LocallyConvexIsGloballyConvex}`, lines 907--913): convexity on `[a₁, b₂]` from
+5. **Overlapping-interval and local-to-global gluing** (Appendix A, Lemma 5 and
+   Lemma 6, lines 907--913): convexity on `[a₁, b₂]` from
    convexity on overlapping closed subintervals `[a₁, a₂]` and `[b₁, b₂]`, convexity along
    segments inside `Ω`, and global convexity on convex domains.
 6. **Global convex minorant extension and non-vacuity witness**
-   (`\label{lem:ConvexityOnConvexSubsetSufficient}`, lines 915--917): convexity on a convex subset
+   (Appendix A, Lemma 7, lines 915--917): convexity on a convex subset
    `Ω` extends to `Set.univ` in the presence of a global convex minorant `g ≤ f` agreeing with `f`
    outside `Ω`, illustrated on `EuclideanSpace ℝ (Fin 2)` by the `C¹` radially truncated quadratic
    `VariationalPlasticity.radiallyTruncatedQuad`.
@@ -90,27 +90,27 @@ lines 873--918):
 * Line 883 remark: `subdifferential_subset_localInnerSubdifferential`,
   `localInnerSubdifferential_subset_singleton_gradient`,
   `empty_localInnerSubdifferential_negNormSq_zero`.
-* `\label{lem:C1TranstionsConvex}` (lines 888--890): `indicator_Ico_add_Icc_eqOn_Icc`,
+* Lemma 2 (lines 888--890): `indicator_Ico_add_Icc_eqOn_Icc`,
   `contDiffOn_one_Icc_c1_transition`, `convexOn_Icc_c1_transition`. Note that `C¹` gluing
   (`contDiffOn_one_Icc_c1_transition`) does not require convexity of `f_a` and `f_b`.
-* `\label{lem:ConvexUnionSets}` (lines 893--895): `isLocallyConvexOn_interior_union_closure_c1`,
+* Lemma 3 (lines 893--895): `isLocallyConvexOn_interior_union_closure_c1`,
   `isLocallyConvexOn_interior_union_closure_hasGradientAt`. Generalizes the paper's `ℝ^d`
   setting and drops the unused `Disjoint B C` hypothesis.
-* `\label{lem:LocallyConvexLocalSubgradient}` (lines 897--904):
+* Lemma 4 (lines 897--904):
   `isLocallyConvexAt_iff_ball_nonempty_localInnerSubdifferential`. Generalizes `d ≥ 2` on `ℝ^d` to
   any real Hilbert space (without requiring an unused `2 ≤ d` or `IsOpen Ω` hypothesis).
-* `\label{lem:GlueingConvexFunctions}` (lines 907--909): `convexOn_Icc_of_overlap`.
-* `\label{lem:LocallyConvexIsGloballyConvex}` (lines 911--913):
+* Lemma 5 (lines 907--909): `convexOn_Icc_of_overlap`.
+* Lemma 6 (lines 911--913):
   `convexOn_segment_of_isLocallyConvexOn_euclid`, `convexOn_of_convex_isLocallyConvexOn` (omitting
   the redundant `IsOpen Ω` hypothesis since `Convex.IsLocallyConvexOn` already provides open
   balls inside `Ω`).
-* `\label{lem:ConvexityOnConvexSubsetSufficient}` (lines 915--917):
+* Lemma 7 (lines 915--917):
   `convexOn_univ_of_convexOn_minorant`, together with the concrete non-vacuity witness
   `radiallyTruncatedQuad`, `contDiff_one_radiallyTruncatedQuad`, and
   `convexOn_univ_radiallyTruncatedQuad`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_11783.VariationalPlasticity
 
@@ -467,7 +467,7 @@ noncomputable def radiallyTruncatedQuad (y : EuclideanSpace ℝ (Fin 2)) : ℝ :
 
 theorem radiallyTruncatedQuad_def (y : EuclideanSpace ℝ (Fin 2)) :
     radiallyTruncatedQuad y =
-      if ‖y‖ ≤ 1 then 0 else if ‖y‖ ≤ 2 then (‖y‖ - 1) ^ 2 else 2 * ‖y‖ - 3 := rfl
+      if ‖y‖ ≤ 1 then 0 else if ‖y‖ ≤ 2 then (‖y‖ - 1) ^ 2 else 2 * ‖y‖ - 3 := by rfl
 
 theorem radiallyTruncatedQuad_eq_zero_of_norm_le_one {y : EuclideanSpace ℝ (Fin 2)}
     (hy : ‖y‖ ≤ 1) : radiallyTruncatedQuad y = 0 := by

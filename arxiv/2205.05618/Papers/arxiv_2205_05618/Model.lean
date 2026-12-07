@@ -43,8 +43,8 @@ of COVID-19 With Reference to Immigration from Urban to Rural Population* (`arXi
 
 ## Source correspondence & discrepancies
 
-- `Chapters/chapter02.tex` (Sections 2.1–2.2, `\label{sec2equ1}`–
-  `\label{sec2equ9}`), `Chapters/chapter04.tex` (Table 4.2, Section 4.2.1).
+- `Chapters/chapter02.tex` (Sections 2.1–2.2, Eqs. (2.1.1)–(2.1.9)),
+  `Chapters/chapter04.tex` (Table 4.2, Section 4.2.1).
 - Source discrepancies: Eq. (2.1.8) prints `dI_u/dt` instead of `dI_r/dt`
   (witnessed by `erratum_sec2equ8_lhs_discrepancy`).
 - Formalization notes: Section 2.2 boundary inequalities cover all nine compartments; the
@@ -52,7 +52,7 @@ of COVID-19 With Reference to Immigration from Urban to Rural Population* (`arXi
   `Params.minDeathRate = min μc d₁`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_05618
 
@@ -62,7 +62,8 @@ open scoped RealInnerProductSpace Topology
 section StateSpace
 /-- Nine population compartments: urban (`Su, Eu, Iu, Ru`), rural quarantined (`Qr`), and
 rural (`Sr, Er, Ir, Rr`). -/
-inductive Compartment | Su | Eu | Iu | Ru | Qr | Sr | Er | Ir | Rr deriving DecidableEq, Repr
+inductive Compartment | Su | Eu | Iu | Ru | Qr | Sr | Er | Ir | Rr
+  deriving DecidableEq, Repr
 /-- Enumeration of all nine population compartments. -/
 instance instFintypeCompartment : Fintype Compartment where
   elems := {.Su, .Eu, .Iu, .Ru, .Qr, .Sr, .Er, .Ir, .Rr}
@@ -78,7 +79,8 @@ theorem sum_compartment {α : Type*} [AddCommMonoid α] (f : Compartment → α)
 /-- Total population `N(x) = ∑ c, x c` across all nine compartments. -/
 noncomputable def totalPop (x : EuclideanSpace ℝ Compartment) : ℝ := ∑ c : Compartment, x c
 /-- Defining equality for `totalPop`. -/
-theorem totalPop_def (x : EuclideanSpace ℝ Compartment) : totalPop x = ∑ c : Compartment, x c := rfl
+theorem totalPop_def (x : EuclideanSpace ℝ Compartment) : totalPop x = ∑ c : Compartment, x c := by
+  rfl
 @[simp, grind =] theorem totalPop_zero : totalPop 0 = 0 := by simp [totalPop_def]
 @[simp, grind =] theorem totalPop_add (x y : EuclideanSpace ℝ Compartment) :
     totalPop (x + y) = totalPop x + totalPop y := by simp [totalPop_def, Finset.sum_add_distrib]
@@ -101,18 +103,18 @@ def mkState (su eu iu ru qr sr er ir rr : ℝ) : EuclideanSpace ℝ Compartment 
 theorem mkState_def (su eu iu ru qr sr er ir rr : ℝ) :
     mkState su eu iu ru qr sr er ir rr = WithLp.toLp 2 fun c ↦ match c with
       | .Su => su | .Eu => eu | .Iu => iu | .Ru => ru | .Qr => qr
-      | .Sr => sr | .Er => er | .Ir => ir | .Rr => rr := rfl
+      | .Sr => sr | .Er => er | .Ir => ir | .Rr => rr := by rfl
 section MkStateEval
 variable (su eu iu ru qr sr er ir rr : ℝ)
-@[simp, grind =] theorem mkState_Su : mkState su eu iu ru qr sr er ir rr .Su = su := rfl
-@[simp, grind =] theorem mkState_Eu : mkState su eu iu ru qr sr er ir rr .Eu = eu := rfl
-@[simp, grind =] theorem mkState_Iu : mkState su eu iu ru qr sr er ir rr .Iu = iu := rfl
-@[simp, grind =] theorem mkState_Ru : mkState su eu iu ru qr sr er ir rr .Ru = ru := rfl
-@[simp, grind =] theorem mkState_Qr : mkState su eu iu ru qr sr er ir rr .Qr = qr := rfl
-@[simp, grind =] theorem mkState_Sr : mkState su eu iu ru qr sr er ir rr .Sr = sr := rfl
-@[simp, grind =] theorem mkState_Er : mkState su eu iu ru qr sr er ir rr .Er = er := rfl
-@[simp, grind =] theorem mkState_Ir : mkState su eu iu ru qr sr er ir rr .Ir = ir := rfl
-@[simp, grind =] theorem mkState_Rr : mkState su eu iu ru qr sr er ir rr .Rr = rr := rfl
+@[simp, grind =] theorem mkState_Su : mkState su eu iu ru qr sr er ir rr .Su = su := by rfl
+@[simp, grind =] theorem mkState_Eu : mkState su eu iu ru qr sr er ir rr .Eu = eu := by rfl
+@[simp, grind =] theorem mkState_Iu : mkState su eu iu ru qr sr er ir rr .Iu = iu := by rfl
+@[simp, grind =] theorem mkState_Ru : mkState su eu iu ru qr sr er ir rr .Ru = ru := by rfl
+@[simp, grind =] theorem mkState_Qr : mkState su eu iu ru qr sr er ir rr .Qr = qr := by rfl
+@[simp, grind =] theorem mkState_Sr : mkState su eu iu ru qr sr er ir rr .Sr = sr := by rfl
+@[simp, grind =] theorem mkState_Er : mkState su eu iu ru qr sr er ir rr .Er = er := by rfl
+@[simp, grind =] theorem mkState_Ir : mkState su eu iu ru qr sr er ir rr .Ir = ir := by rfl
+@[simp, grind =] theorem mkState_Rr : mkState su eu iu ru qr sr er ir rr .Rr = rr := by rfl
 end MkStateEval
 /-- Total population of a state constructed via `mkState`. -/
 @[simp, grind =] theorem totalPop_mkState (su eu iu ru qr sr er ir rr : ℝ) :
@@ -163,60 +165,70 @@ section Parameters
 namespace Params
 
 /-- Biological admissibility: nonnegative rates, `p ∈ [0, 1]`, and `0 < μ_c`, `0 < d₁`. -/
-def IsBiological (params : Params) : Prop :=
+@[expose] def IsBiological (params : Params) : Prop :=
   0 ≤ params.b₁ ∧ 0 ≤ params.β ∧ 0 < params.μc ∧ 0 ≤ params.m ∧
     0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 ≤ params.k ∧ 0 ≤ params.γ ∧ 0 < params.d₁
 /-- Defining equality for `Params.IsBiological`. -/
 theorem isBiological_def (params : Params) : params.IsBiological =
     (0 ≤ params.b₁ ∧ 0 ≤ params.β ∧ 0 < params.μc ∧ 0 ≤ params.m ∧
-      0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 ≤ params.k ∧ 0 ≤ params.γ ∧ 0 < params.d₁) := rfl
+      0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 ≤ params.k ∧ 0 ≤ params.γ ∧ 0 < params.d₁) := by rfl
 @[grind =] theorem isBiological_iff {params : Params} : params.IsBiological ↔
     0 ≤ params.b₁ ∧ 0 ≤ params.β ∧ 0 < params.μc ∧ 0 ≤ params.m ∧
-      0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 ≤ params.k ∧ 0 ≤ params.γ ∧ 0 < params.d₁ := Iff.rfl
+      0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 ≤ params.k ∧ 0 ≤ params.γ ∧ 0 < params.d₁ := by
+  exact Iff.rfl
 /-- Strict positivity: positive `b₁, β, μ_c, k, γ, d₁`, nonnegative `m`, and `0 ≤ p ≤ 1`. -/
-def IsPos (params : Params) : Prop :=
+@[expose] def IsPos (params : Params) : Prop :=
   0 < params.b₁ ∧ 0 < params.β ∧ 0 < params.μc ∧ 0 ≤ params.m ∧
     0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 < params.k ∧ 0 < params.γ ∧ 0 < params.d₁
 /-- Defining equality for `Params.IsPos`. -/
 theorem isPos_def (params : Params) : params.IsPos =
     (0 < params.b₁ ∧ 0 < params.β ∧ 0 < params.μc ∧ 0 ≤ params.m ∧
-      0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 < params.k ∧ 0 < params.γ ∧ 0 < params.d₁) := rfl
+      0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 < params.k ∧ 0 < params.γ ∧ 0 < params.d₁) := by rfl
 @[grind =] theorem isPos_iff {params : Params} : params.IsPos ↔
     0 < params.b₁ ∧ 0 < params.β ∧ 0 < params.μc ∧ 0 ≤ params.m ∧
-      0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 < params.k ∧ 0 < params.γ ∧ 0 < params.d₁ := Iff.rfl
+      0 ≤ params.p ∧ params.p ≤ 1 ∧ 0 < params.k ∧ 0 < params.γ ∧ 0 < params.d₁ := by
+  exact Iff.rfl
 /-- Every strictly positive parameter set is biologically admissible. -/
-theorem IsPos.isBiological {params : Params} (hp : params.IsPos) : params.IsBiological :=
-  ⟨hp.1.le, hp.2.1.le, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2.1,
+theorem IsPos.isBiological {params : Params} (hp : params.IsPos) : params.IsBiological := by
+  exact ⟨hp.1.le, hp.2.1.le, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2.1, hp.2.2.2.2.2.1,
     hp.2.2.2.2.2.2.1.le, hp.2.2.2.2.2.2.2.1.le, hp.2.2.2.2.2.2.2.2⟩
 /-- Minimum compartmental death rate `min μ_c d₁`. -/
 def minDeathRate (params : Params) : ℝ := min params.μc params.d₁
 /-- Defining equality for `Params.minDeathRate`. -/
-theorem minDeathRate_def (params : Params) : params.minDeathRate = min params.μc params.d₁ := rfl
+theorem minDeathRate_def (params : Params) : params.minDeathRate = min params.μc params.d₁ := by rfl
 /-- Maximum compartmental death rate `max μ_c d₁`. -/
 def maxDeathRate (params : Params) : ℝ := max params.μc params.d₁
 /-- Defining equality for `Params.maxDeathRate`. -/
-theorem maxDeathRate_def (params : Params) : params.maxDeathRate = max params.μc params.d₁ := rfl
+theorem maxDeathRate_def (params : Params) : params.maxDeathRate = max params.μc params.d₁ := by rfl
 /-- Upper bound `β + k + γ + μ_c + m + d₁` on per-capita compartmental outflow rates. -/
 def maxDecayRate (params : Params) : ℝ :=
   params.β + params.k + params.γ + params.μc + params.m + params.d₁
 /-- Defining equality for `Params.maxDecayRate`. -/
 theorem maxDecayRate_def (params : Params) : params.maxDecayRate =
-    params.β + params.k + params.γ + params.μc + params.m + params.d₁ := rfl
-theorem minDeathRate_le_μc (params : Params) : params.minDeathRate ≤ params.μc := min_le_left _ _
-theorem minDeathRate_le_d₁ (params : Params) : params.minDeathRate ≤ params.d₁ := min_le_right _ _
-theorem μc_le_maxDeathRate (params : Params) : params.μc ≤ params.maxDeathRate := le_max_left _ _
-theorem d₁_le_maxDeathRate (params : Params) : params.d₁ ≤ params.maxDeathRate := le_max_right _ _
+    params.β + params.k + params.γ + params.μc + params.m + params.d₁ := by rfl
+theorem minDeathRate_le_μc (params : Params) : params.minDeathRate ≤ params.μc := by
+  exact min_le_left _ _
+theorem minDeathRate_le_d₁ (params : Params) : params.minDeathRate ≤ params.d₁ := by
+  exact min_le_right _ _
+theorem μc_le_maxDeathRate (params : Params) : params.μc ≤ params.maxDeathRate := by
+  exact le_max_left _ _
+theorem d₁_le_maxDeathRate (params : Params) : params.d₁ ≤ params.maxDeathRate := by
+  exact le_max_right _ _
 theorem minDeathRate_le_maxDeathRate (params : Params) :
-    params.minDeathRate ≤ params.maxDeathRate := (min_le_left _ _).trans (le_max_left _ _)
+    params.minDeathRate ≤ params.maxDeathRate := by
+  exact (min_le_left _ _).trans (le_max_left _ _)
 theorem IsBiological.minDeathRate_pos {params : Params} (hp : params.IsBiological) :
-    0 < params.minDeathRate := lt_min hp.2.2.1 hp.2.2.2.2.2.2.2.2
+    0 < params.minDeathRate := by
+  exact lt_min hp.2.2.1 hp.2.2.2.2.2.2.2.2
 theorem IsBiological.maxDeathRate_pos {params : Params} (hp : params.IsBiological) :
-    0 < params.maxDeathRate := lt_of_lt_of_le hp.2.2.1 (le_max_left _ _)
+    0 < params.maxDeathRate := by
+  exact lt_of_lt_of_le hp.2.2.1 (le_max_left _ _)
 theorem IsBiological.maxDecayRate_pos {params : Params} (hp : params.IsBiological) :
     0 < params.maxDecayRate := by
   rcases hp with ⟨_, _, _, _, _, _, _, _, _⟩; rw [maxDecayRate_def]; linarith
 theorem IsBiological.one_sub_p_nonneg {params : Params} (hp : params.IsBiological) :
-    0 ≤ 1 - params.p := sub_nonneg.mpr hp.2.2.2.2.2.1
+    0 ≤ 1 - params.p := by
+  exact sub_nonneg.mpr hp.2.2.2.2.2.1
 end Params
 
 /-- Table 4.2 parameter values indexed by quarantine fraction `p`. -/
@@ -225,23 +237,23 @@ def paperParams (p : ℝ) : Params where
   p := p; k := 0.1961; γ := 0.0714; d₁ := 0.013
 /-- Defining equality for `paperParams`. -/
 theorem paperParams_def (p : ℝ) :
-    paperParams p = ⟨350, 0.00028, 0.0062, 0.000182, p, 0.1961, 0.0714, 0.013⟩ := rfl
-@[simp, grind =] theorem paperParams_b₁ (p : ℝ) : (paperParams p).b₁ = 350 := rfl
-@[simp, grind =] theorem paperParams_β (p : ℝ) : (paperParams p).β = 0.00028 := rfl
-@[simp, grind =] theorem paperParams_μc (p : ℝ) : (paperParams p).μc = 0.0062 := rfl
-@[simp, grind =] theorem paperParams_m (p : ℝ) : (paperParams p).m = 0.000182 := rfl
-@[simp, grind =] theorem paperParams_p (p : ℝ) : (paperParams p).p = p := rfl
-@[simp, grind =] theorem paperParams_k (p : ℝ) : (paperParams p).k = 0.1961 := rfl
-@[simp, grind =] theorem paperParams_γ (p : ℝ) : (paperParams p).γ = 0.0714 := rfl
-@[simp, grind =] theorem paperParams_d₁ (p : ℝ) : (paperParams p).d₁ = 0.013 := rfl
+    paperParams p = ⟨350, 0.00028, 0.0062, 0.000182, p, 0.1961, 0.0714, 0.013⟩ := by rfl
+@[simp, grind =] theorem paperParams_b₁ (p : ℝ) : (paperParams p).b₁ = 350 := by rfl
+@[simp, grind =] theorem paperParams_β (p : ℝ) : (paperParams p).β = 0.00028 := by rfl
+@[simp, grind =] theorem paperParams_μc (p : ℝ) : (paperParams p).μc = 0.0062 := by rfl
+@[simp, grind =] theorem paperParams_m (p : ℝ) : (paperParams p).m = 0.000182 := by rfl
+@[simp, grind =] theorem paperParams_p (p : ℝ) : (paperParams p).p = p := by rfl
+@[simp, grind =] theorem paperParams_k (p : ℝ) : (paperParams p).k = 0.1961 := by rfl
+@[simp, grind =] theorem paperParams_γ (p : ℝ) : (paperParams p).γ = 0.0714 := by rfl
+@[simp, grind =] theorem paperParams_d₁ (p : ℝ) : (paperParams p).d₁ = 0.013 := by rfl
 /-- `paperParams p` satisfies `Params.IsPos` whenever `0 ≤ p ≤ 1`. -/
-theorem paperParams_isPos {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : (paperParams p).IsPos :=
-  ⟨by norm_num, by norm_num, by norm_num, by norm_num, hp0, hp1,
+theorem paperParams_isPos {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : (paperParams p).IsPos := by
+  exact ⟨by norm_num, by norm_num, by norm_num, by norm_num, hp0, hp1,
     by norm_num, by norm_num, by norm_num⟩
 /-- Baseline parameter set `paperParams (1 / 2)`. -/
 noncomputable def paperBaselineParams : Params := paperParams (1 / 2)
 /-- Defining equality for `paperBaselineParams`. -/
-theorem paperBaselineParams_def : paperBaselineParams = paperParams (1 / 2) := rfl
+theorem paperBaselineParams_def : paperBaselineParams = paperParams (1 / 2) := by rfl
 /-- `paperBaselineParams` satisfies `Params.IsPos`. -/
 theorem paperBaselineParams_isPos : paperBaselineParams.IsPos :=
   paperParams_isPos (by norm_num) (by norm_num)
@@ -280,28 +292,29 @@ theorem seirFieldFixedN_def (params : Params) (N : ℝ) (x : EuclideanSpace ℝ 
       ((1 - params.p) * params.m * x .Eu + params.β * x .Sr * x .Ir / N -
         params.k * x .Er - params.μc * x .Er)
       (params.k * x .Er - params.γ * x .Ir - params.μc * x .Ir)
-      (params.γ * x .Ir - params.μc * x .Rr) := rfl
+      (params.γ * x .Ir - params.μc * x .Rr) := by rfl
 section FieldEval
 variable (params : Params) (N : ℝ) (x : EuclideanSpace ℝ Compartment)
 @[simp, grind =] theorem seirFieldFixedN_Su : seirFieldFixedN params N x .Su =
-    params.b₁ - params.β * x .Su * x .Iu / N - params.μc * x .Su - params.m * x .Su := rfl
+    params.b₁ - params.β * x .Su * x .Iu / N - params.μc * x .Su - params.m * x .Su := by rfl
 @[simp, grind =] theorem seirFieldFixedN_Eu : seirFieldFixedN params N x .Eu =
-    params.β * x .Su * x .Iu / N - params.k * x .Eu - params.μc * x .Eu - params.m * x .Eu := rfl
+    params.β * x .Su * x .Iu / N - params.k * x .Eu - params.μc * x .Eu - params.m * x .Eu := by
+  rfl
 @[simp, grind =] theorem seirFieldFixedN_Iu : seirFieldFixedN params N x .Iu =
-    params.k * x .Eu - params.γ * x .Iu - params.μc * x .Iu := rfl
+    params.k * x .Eu - params.γ * x .Iu - params.μc * x .Iu := by rfl
 @[simp, grind =] theorem seirFieldFixedN_Ru : seirFieldFixedN params N x .Ru =
-    params.γ * x .Iu - params.μc * x .Ru := rfl
+    params.γ * x .Iu - params.μc * x .Ru := by rfl
 @[simp, grind =] theorem seirFieldFixedN_Qr : seirFieldFixedN params N x .Qr =
-    params.p * params.m * (x .Su + x .Eu) - params.d₁ * x .Qr := rfl
+    params.p * params.m * (x .Su + x .Eu) - params.d₁ * x .Qr := by rfl
 @[simp, grind =] theorem seirFieldFixedN_Sr : seirFieldFixedN params N x .Sr =
-    (1 - params.p) * params.m * x .Su - params.β * x .Sr * x .Ir / N - params.μc * x .Sr := rfl
+    (1 - params.p) * params.m * x .Su - params.β * x .Sr * x .Ir / N - params.μc * x .Sr := by rfl
 @[simp, grind =] theorem seirFieldFixedN_Er : seirFieldFixedN params N x .Er =
     (1 - params.p) * params.m * x .Eu + params.β * x .Sr * x .Ir / N -
-      params.k * x .Er - params.μc * x .Er := rfl
+      params.k * x .Er - params.μc * x .Er := by rfl
 @[simp, grind =] theorem seirFieldFixedN_Ir : seirFieldFixedN params N x .Ir =
-    params.k * x .Er - params.γ * x .Ir - params.μc * x .Ir := rfl
+    params.k * x .Er - params.γ * x .Ir - params.μc * x .Ir := by rfl
 @[simp, grind =] theorem seirFieldFixedN_Rr : seirFieldFixedN params N x .Rr =
-    params.γ * x .Ir - params.μc * x .Rr := rfl
+    params.γ * x .Ir - params.μc * x .Rr := by rfl
 end FieldEval
 /-- Vector field of the nine-compartment SEIR immigration ODE system (`N = totalPop x`)
 implementing Equations (2.1.1)–(2.1.9) with the eighth equation acting on `.Ir`. -/
@@ -309,30 +322,31 @@ noncomputable def seirField (params : Params) (x : EuclideanSpace ℝ Compartmen
     EuclideanSpace ℝ Compartment := seirFieldFixedN params (totalPop x) x
 /-- Defining equality for `seirField`. -/
 theorem seirField_def (params : Params) (x : EuclideanSpace ℝ Compartment) :
-    seirField params x = seirFieldFixedN params (totalPop x) x := rfl
+    seirField params x = seirFieldFixedN params (totalPop x) x := by rfl
 section SEIRFieldEval
 variable (params : Params) (x : EuclideanSpace ℝ Compartment)
 @[simp, grind =] theorem seirField_Su : seirField params x .Su =
-    params.b₁ - params.β * x .Su * x .Iu / totalPop x - params.μc * x .Su - params.m * x .Su := rfl
+    params.b₁ - params.β * x .Su * x .Iu / totalPop x - params.μc * x .Su - params.m * x .Su := by
+  rfl
 @[simp, grind =] theorem seirField_Eu : seirField params x .Eu =
     params.β * x .Su * x .Iu / totalPop x - params.k * x .Eu -
-      params.μc * x .Eu - params.m * x .Eu := rfl
+      params.μc * x .Eu - params.m * x .Eu := by rfl
 @[simp, grind =] theorem seirField_Iu : seirField params x .Iu =
-    params.k * x .Eu - params.γ * x .Iu - params.μc * x .Iu := rfl
+    params.k * x .Eu - params.γ * x .Iu - params.μc * x .Iu := by rfl
 @[simp, grind =] theorem seirField_Ru : seirField params x .Ru =
-    params.γ * x .Iu - params.μc * x .Ru := rfl
+    params.γ * x .Iu - params.μc * x .Ru := by rfl
 @[simp, grind =] theorem seirField_Qr : seirField params x .Qr =
-    params.p * params.m * (x .Su + x .Eu) - params.d₁ * x .Qr := rfl
+    params.p * params.m * (x .Su + x .Eu) - params.d₁ * x .Qr := by rfl
 @[simp, grind =] theorem seirField_Sr : seirField params x .Sr =
     (1 - params.p) * params.m * x .Su - params.β * x .Sr * x .Ir / totalPop x -
-      params.μc * x .Sr := rfl
+      params.μc * x .Sr := by rfl
 @[simp, grind =] theorem seirField_Er : seirField params x .Er =
     (1 - params.p) * params.m * x .Eu + params.β * x .Sr * x .Ir / totalPop x -
-      params.k * x .Er - params.μc * x .Er := rfl
+      params.k * x .Er - params.μc * x .Er := by rfl
 @[simp, grind =] theorem seirField_Ir : seirField params x .Ir =
-    params.k * x .Er - params.γ * x .Ir - params.μc * x .Ir := rfl
+    params.k * x .Er - params.γ * x .Ir - params.μc * x .Ir := by rfl
 @[simp, grind =] theorem seirField_Rr : seirField params x .Rr =
-    params.γ * x .Ir - params.μc * x .Rr := rfl
+    params.γ * x .Ir - params.μc * x .Rr := by rfl
 end SEIRFieldEval
 /-- Coordinate sum of `seirFieldFixedN params N x`. -/
 theorem sum_seirFieldFixedN (params : Params) (N : ℝ) (x : EuclideanSpace ℝ Compartment) :
@@ -460,63 +474,66 @@ theorem exists_lipschitz_seirField_slab (params : Params) {ε R : ℝ} (hε : 0 
     (Finset.sum_le_sum fun c _ ↦ hcoord c).trans_eq (by simp [N, card_compartment, mul_assoc])
 
 /-- Open half-space `{x | 0 < totalPop x}` where the vector field is locally Lipschitz. -/
-def posPopRegion : Set (EuclideanSpace ℝ Compartment) := {x | 0 < totalPop x}
+@[expose] def posPopRegion : Set (EuclideanSpace ℝ Compartment) := {x | 0 < totalPop x}
 /-- Defining equality for `posPopRegion`. -/
-theorem posPopRegion_def : posPopRegion = {x : EuclideanSpace ℝ Compartment | 0 < totalPop x} := rfl
+theorem posPopRegion_def : posPopRegion = {x : EuclideanSpace ℝ Compartment | 0 < totalPop x} := by
+  rfl
 @[simp, grind =] theorem mem_posPopRegion_iff {x : EuclideanSpace ℝ Compartment} :
-    x ∈ posPopRegion ↔ 0 < totalPop x := Iff.rfl
+    x ∈ posPopRegion ↔ 0 < totalPop x := by exact Iff.rfl
 /-- `posPopRegion` is open in `EuclideanSpace ℝ Compartment`. -/
-theorem isOpen_posPopRegion : IsOpen posPopRegion := isOpen_Ioi.preimage continuous_totalPop
+theorem isOpen_posPopRegion : IsOpen posPopRegion := by
+  exact isOpen_Ioi.preimage continuous_totalPop
 
 /-- Local forward ODE solution predicate on `[0, T]` inside `posPopRegion`. -/
-def IsSEIRSolOn (params : Params) (x₀ : EuclideanSpace ℝ Compartment) (T : ℝ)
+@[expose] def IsSEIRSolOn (params : Params) (x₀ : EuclideanSpace ℝ Compartment) (T : ℝ)
     (x : ℝ → EuclideanSpace ℝ Compartment) : Prop :=
   ODE.IsLocalForwardODESol (seirField params) posPopRegion x₀ T x
 /-- Defining equality for `IsSEIRSolOn`. -/
 theorem isSEIRSolOn_def (params : Params) (x₀ : EuclideanSpace ℝ Compartment) (T : ℝ)
     (x : ℝ → EuclideanSpace ℝ Compartment) : IsSEIRSolOn params x₀ T x =
-      ODE.IsLocalForwardODESol (seirField params) posPopRegion x₀ T x := rfl
+      ODE.IsLocalForwardODESol (seirField params) posPopRegion x₀ T x := by rfl
 @[grind =] theorem isSEIRSolOn_iff {params : Params} {x₀ : EuclideanSpace ℝ Compartment} {T : ℝ}
     {x : ℝ → EuclideanSpace ℝ Compartment} : IsSEIRSolOn params x₀ T x ↔
-      ODE.IsLocalForwardODESol (seirField params) posPopRegion x₀ T x := Iff.rfl
+      ODE.IsLocalForwardODESol (seirField params) posPopRegion x₀ T x := by exact Iff.rfl
 
 /-- Global forward ODE solution predicate on `[0, ∞)` inside `posPopRegion`. -/
-def IsGlobalSEIRSol (params : Params) (x₀ : EuclideanSpace ℝ Compartment)
+@[expose] def IsGlobalSEIRSol (params : Params) (x₀ : EuclideanSpace ℝ Compartment)
     (x : ℝ → EuclideanSpace ℝ Compartment) : Prop :=
   ODE.IsGlobalForwardODESol (seirField params) posPopRegion x₀ x
 /-- Defining equality for `IsGlobalSEIRSol`. -/
 theorem isGlobalSEIRSol_def (params : Params) (x₀ : EuclideanSpace ℝ Compartment)
     (x : ℝ → EuclideanSpace ℝ Compartment) : IsGlobalSEIRSol params x₀ x =
-      ODE.IsGlobalForwardODESol (seirField params) posPopRegion x₀ x := rfl
+      ODE.IsGlobalForwardODESol (seirField params) posPopRegion x₀ x := by rfl
 @[grind =] theorem isGlobalSEIRSol_iff {params : Params} {x₀ : EuclideanSpace ℝ Compartment}
     {x : ℝ → EuclideanSpace ℝ Compartment} : IsGlobalSEIRSol params x₀ x ↔
-      ODE.IsGlobalForwardODESol (seirField params) posPopRegion x₀ x := Iff.rfl
+      ODE.IsGlobalForwardODESol (seirField params) posPopRegion x₀ x := by exact Iff.rfl
 
 namespace IsSEIRSolOn
 variable {p : Params} {x₀ : EuclideanSpace ℝ Compartment} {T T' : ℝ}
   {x : ℝ → EuclideanSpace ℝ Compartment}
-theorem nonneg (hx : IsSEIRSolOn p x₀ T x) : 0 ≤ T := ODE.IsLocalForwardODESol.nonneg hx
-theorem apply_zero (hx : IsSEIRSolOn p x₀ T x) : x 0 = x₀ :=
-  ODE.IsLocalForwardODESol.apply_zero hx
+theorem nonneg (hx : IsSEIRSolOn p x₀ T x) : 0 ≤ T := by
+  exact ODE.IsLocalForwardODESol.nonneg hx
+theorem apply_zero (hx : IsSEIRSolOn p x₀ T x) : x 0 = x₀ := by
+  exact ODE.IsLocalForwardODESol.apply_zero hx
 theorem totalPop_pos (hx : IsSEIRSolOn p x₀ T x) {t : ℝ} (ht : t ∈ Icc 0 T) :
-    0 < totalPop (x t) := ODE.IsLocalForwardODESol.mem_domain hx ht
-theorem continuousOn (hx : IsSEIRSolOn p x₀ T x) : ContinuousOn x (Icc 0 T) :=
-  ODE.IsLocalForwardODESol.continuousOn hx
+    0 < totalPop (x t) := by exact ODE.IsLocalForwardODESol.mem_domain hx ht
+theorem continuousOn (hx : IsSEIRSolOn p x₀ T x) : ContinuousOn x (Icc 0 T) := by
+  exact ODE.IsLocalForwardODESol.continuousOn hx
 theorem hasDerivWithinAt (hx : IsSEIRSolOn p x₀ T x) {t : ℝ} (ht : t ∈ Icc 0 T) :
-    HasDerivWithinAt x (seirField p (x t)) (Icc 0 T) t :=
-  ODE.IsLocalForwardODESol.hasDerivWithinAt hx ht
+    HasDerivWithinAt x (seirField p (x t)) (Icc 0 T) t := by
+  exact ODE.IsLocalForwardODESol.hasDerivWithinAt hx ht
 theorem hasDerivAt (hx : IsSEIRSolOn p x₀ T x) {t : ℝ} (ht : t ∈ Ioo 0 T) :
-    HasDerivAt x (seirField p (x t)) t := ODE.IsLocalForwardODESol.hasDerivAt hx ht
+    HasDerivAt x (seirField p (x t)) t := by exact ODE.IsLocalForwardODESol.hasDerivAt hx ht
 theorem restrict_Icc (hx : IsSEIRSolOn p x₀ T x) (h0 : 0 ≤ T') (hT' : T' ≤ T) :
-    IsSEIRSolOn p x₀ T' x := ODE.IsLocalForwardODESol.restrict_Icc hx h0 hT'
+    IsSEIRSolOn p x₀ T' x := by exact ODE.IsLocalForwardODESol.restrict_Icc hx h0 hT'
 end IsSEIRSolOn
 namespace IsGlobalSEIRSol
 variable {p : Params} {x₀ : EuclideanSpace ℝ Compartment} {x : ℝ → EuclideanSpace ℝ Compartment}
   {T : ℝ}
 theorem mem_posPopRegion (hx : IsGlobalSEIRSol p x₀ x) {t : ℝ} (ht : 0 ≤ t) :
-    x t ∈ posPopRegion := ODE.IsGlobalForwardODESol.mem_domain hx ht
+    x t ∈ posPopRegion := by exact ODE.IsGlobalForwardODESol.mem_domain hx ht
 theorem restrict_Icc (hx : IsGlobalSEIRSol p x₀ x) (hT : 0 ≤ T) :
-    IsSEIRSolOn p x₀ T x := ODE.IsGlobalForwardODESol.restrict_Icc hx hT
+    IsSEIRSolOn p x₀ T x := by exact ODE.IsGlobalForwardODESol.restrict_Icc hx hT
 end IsGlobalSEIRSol
 end VectorField
 /-! ## 4. Section 2.2: Positivity and Orthant Forward Invariance -/
@@ -848,28 +865,31 @@ theorem limsup_totalPop_le_globalSEIRSol {params : Params} (hp : params.IsBiolog
   exact (Finset.sum_nonneg fun c _ ↦ globalSEIRSol_mem_nonnegOrthant hp hx₀ hx t ht0 c).trans hta
 /-- Biologically feasible invariant region
 `Ω = {x | (∀ c, 0 ≤ x c) ∧ totalPop x ≤ params.b₁ / params.minDeathRate}`. -/
-def feasibleRegion (params : Params) : Set (EuclideanSpace ℝ Compartment) :=
+@[expose] def feasibleRegion (params : Params) : Set (EuclideanSpace ℝ Compartment) :=
   {x | (∀ c : Compartment, 0 ≤ x c) ∧ totalPop x ≤ params.b₁ / params.minDeathRate}
 /-- Defining equality for `feasibleRegion`. -/
 theorem feasibleRegion_def (params : Params) : feasibleRegion params =
     {x : EuclideanSpace ℝ Compartment |
-      (∀ c : Compartment, 0 ≤ x c) ∧ totalPop x ≤ params.b₁ / params.minDeathRate} := rfl
-@[simp, grind =] theorem mem_feasibleRegion_iff {params : Params}
+      (∀ c : Compartment, 0 ≤ x c) ∧ totalPop x ≤ params.b₁ / params.minDeathRate} := by rfl
+@[grind =] theorem mem_feasibleRegion_iff {params : Params}
     {x : EuclideanSpace ℝ Compartment} : x ∈ feasibleRegion params ↔
-      (∀ c : Compartment, 0 ≤ x c) ∧ totalPop x ≤ params.b₁ / params.minDeathRate := Iff.rfl
+      (∀ c : Compartment, 0 ≤ x c) ∧ totalPop x ≤ params.b₁ / params.minDeathRate := by
+  exact Iff.rfl
 /-- Positive-population slice `feasibleRegion params ∩ posPopRegion` of the feasible region. -/
-def posFeasibleRegion (params : Params) : Set (EuclideanSpace ℝ Compartment) :=
+@[expose] def posFeasibleRegion (params : Params) : Set (EuclideanSpace ℝ Compartment) :=
   feasibleRegion params ∩ posPopRegion
 /-- Defining equality for `posFeasibleRegion`. -/
 theorem posFeasibleRegion_def (params : Params) :
-    posFeasibleRegion params = feasibleRegion params ∩ posPopRegion := rfl
-@[simp, grind =] theorem mem_posFeasibleRegion_iff {params : Params}
+    posFeasibleRegion params = feasibleRegion params ∩ posPopRegion := by rfl
+@[grind =] theorem mem_posFeasibleRegion_iff {params : Params}
     {x : EuclideanSpace ℝ Compartment} : x ∈ posFeasibleRegion params ↔
       (∀ c : Compartment, 0 ≤ x c) ∧ totalPop x ≤ params.b₁ / params.minDeathRate ∧
-        0 < totalPop x := ⟨fun h ↦ ⟨h.1.1, h.1.2, h.2⟩, fun h ↦ ⟨⟨h.1, h.2.1⟩, h.2.2⟩⟩
+        0 < totalPop x := by
+  exact ⟨fun h ↦ ⟨h.1.1, h.1.2, h.2⟩, fun h ↦ ⟨⟨h.1, h.2.1⟩, h.2.2⟩⟩
 /-- `feasibleRegion params` is closed in `EuclideanSpace ℝ Compartment`. -/
-theorem isClosed_feasibleRegion (params : Params) : IsClosed (feasibleRegion params) :=
-  (ODE.isClosed_nonnegOrthant Compartment).inter (isClosed_le continuous_totalPop continuous_const)
+theorem isClosed_feasibleRegion (params : Params) : IsClosed (feasibleRegion params) := by
+  exact (ODE.isClosed_nonnegOrthant Compartment).inter
+    (isClosed_le continuous_totalPop continuous_const)
 /-- `feasibleRegion params` is compact in `EuclideanSpace ℝ Compartment`. -/
 theorem isCompact_feasibleRegion (params : Params) : IsCompact (feasibleRegion params) := by
   by_cases hB : 0 ≤ params.b₁ / params.minDeathRate
@@ -892,8 +912,8 @@ theorem seirSolOn_mem_feasibleRegion {params : Params} (hp : params.IsBiological
 theorem globalSEIRSol_mem_posFeasibleRegion {params : Params} (hp : params.IsBiological)
     {x₀ : EuclideanSpace ℝ Compartment} (hx₀ : x₀ ∈ posFeasibleRegion params)
     {x : ℝ → EuclideanSpace ℝ Compartment} (hx : IsGlobalSEIRSol params x₀ x) :
-    ∀ t ∈ Ici 0, x t ∈ posFeasibleRegion params := fun t ht ↦
-  ⟨seirSolOn_mem_feasibleRegion hp hx₀.1 (hx.restrict_Icc ht) t ⟨ht, le_rfl⟩,
+    ∀ t ∈ Ici 0, x t ∈ posFeasibleRegion params := fun t ht ↦ by
+  exact ⟨seirSolOn_mem_feasibleRegion hp hx₀.1 (hx.restrict_Icc ht) t ⟨ht, le_rfl⟩,
     hx.mem_posPopRegion ht⟩
 end Boundedness
 /-! ## 6. Intended-Domain Witnesses and Equation (2.1.8) LHS Discrepancy -/
@@ -902,7 +922,7 @@ section Witnesses
 def paperBaselineInitialState : EuclideanSpace ℝ Compartment := mkState 100 85 50 20 10 100 85 50 20
 /-- Defining equality for `paperBaselineInitialState`. -/
 theorem paperBaselineInitialState_def :
-    paperBaselineInitialState = mkState 100 85 50 20 10 100 85 50 20 := rfl
+    paperBaselineInitialState = mkState 100 85 50 20 10 100 85 50 20 := by rfl
 /-- `paperBaselineInitialState` lies in `posFeasibleRegion paperBaselineParams` with strictly
 positive coordinates in all nine compartments. -/
 theorem paperBaselineInitialState_mem_posFeasibleRegion :

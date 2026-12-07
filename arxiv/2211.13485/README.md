@@ -1,8 +1,10 @@
-# An Infinite Family of 0-APN Monomials with Two Parameters (`arXiv:2211.13485v1`)
+# An Infinite Family of 0-APN Monomials with Two Parameters (`arXiv:2211.13485v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, observations,
 corollaries, and theorems of **Nikolay Kaleyski, Kjetil Nesheim, and Pantelimon Stănică**,
-*"An infinite family of 0-APN monomials with two parameters"* (`arXiv:2211.13485v1`), proved under
+*"An infinite family of 0-APN monomials with two parameters"* (`arXiv:2211.13485v2`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,14 +12,14 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *An infinite family of 0-APN monomials with two parameters*
 - **Author(s)**: Nikolay Kaleyski, Kjetil Nesheim, Pantelimon Stănică
 - **Copyright**: Copyright © 2022 Nikolay Kaleyski, Kjetil Nesheim, Pantelimon Stănică (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.13485 (`arXiv:2211.13485v1`, submitted 2022-11-24; arXiv `math.NT`)
+- **Source**: https://arxiv.org/abs/2211.13485 (`arXiv:2211.13485v2`, submitted 2022-11-24; arXiv `math.NT`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2211.13485.lean` and `Papers/arxiv-2211.13485/*.lean`) and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical coverage**: Sections 2, 3, and 4 of `arXiv:2211.13485v1` are formalized over canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`GaloisField 2 n`, `FiniteField.univariatePoly`, `FiniteField.algebraicDegree`, `Function.diffTableCount`, `Function.differentialUniformity`, `Function.IsAPN`, `Function.IsCCZEquiv`, `IntermediateField.frobeniusPow`, `ZMod.cyclotomicCoset`, `Nat.popcount`, `Finset.equivBitIndices`, and `Polynomial.IsPermutation`). In addition, for the Dobbertin family (Theorem 4.14 in Section 4.6, where the preprint proves direct $2$-cyclotomic coset non-membership and reports computer checks up to $n \le 200$ for the inverse branch), `Dobbertin.lean` proves full cyclotomic non-equivalence (`¬ IsCyclotomicEquivalent (5 * t) (dobbertinExp t) (expFamily l k)`) for all $t > 2$ and $\gcd(k, 5t) \le 2$, including an unconditional proof for the odd-$t$ Dobbertin inverse via an explicit binary inverse formula and a mod-$t$ fiber-drop argument. Similarly, `WelchKasami.lean` and `KasamiInverse.lean` prove full cyclotomic non-equivalence (`¬ IsCyclotomicEquivalent n (kasamiExp t) (expFamily l i)`) for all $t > 2$, $2t < n$, $\gcd(t, n) = 1$, and $\gcd(i, n) \le 2$.
+- **Mathematical coverage**: Sections 2, 3, and 4 of `arXiv:2211.13485v2` are formalized over canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`GaloisField 2 n`, `FiniteField.univariatePoly`, `FiniteField.algebraicDegree`, `Function.diffTableCount`, `Function.differentialUniformity`, `Function.IsAPN`, `Function.IsCCZEquiv`, `IntermediateField.frobeniusPow`, `ZMod.cyclotomicCoset`, `Nat.popcount`, `Finset.equivBitIndices`, and `Polynomial.IsPermutation`). In addition, for the Dobbertin family (Theorem 4.14 in Section 4.6, where the preprint proves direct $2$-cyclotomic coset non-membership and reports computer checks up to $n \le 200$ for the inverse branch), `Dobbertin.lean` proves full cyclotomic non-equivalence (`¬ IsCyclotomicEquivalent (5 * t) (dobbertinExp t) (expFamily l k)`) for all $t > 2$ and $\gcd(k, 5t) \le 2$, including an unconditional proof for the odd-$t$ Dobbertin inverse via an explicit binary inverse formula and a mod-$t$ fiber-drop argument. Similarly, `WelchKasami.lean` and `KasamiInverse.lean` prove full cyclotomic non-equivalence (`¬ IsCyclotomicEquivalent n (kasamiExp t) (expFamily l i)`) for all $t > 2$, $2t < n$, $\gcd(t, n) = 1$, and $\gcd(i, n) \le 2$.
 - **Computational experiment boundary**: Section 5 (Table 2) reports empirical *Magma* timings and exhaustive search output over $3 \le l \le 9$, $1 \le i \le 8$, and $2 \le n \le 100$ (with incomplete cells due to hardware memory/time limits) and states no mathematical theorem beyond the Section 2–4 theory; concrete APN and cyclotomic-equivalence witnesses are proved algebraically in `ZeroAPN.lean`, `ExponentWeights.lean`, `WelchKasami.lean`, `KasamiInverse.lean`, `Niho.lean`, and `Dobbertin.lean`.
 
 ## Module Map
@@ -35,14 +37,14 @@ All declarations live in `namespace Papers.arxiv_2211_13485` and are re-exported
 | `Papers/arxiv-2211.13485/Niho.lean` | Trinomial product congruences (`evenNihoExp_mul_trinomial_modEq`, `oddNihoExp_mul_trinomial_modEq`), Theorems 4.10 & 4.11 (`not_inSameCyclotomicCoset_evenNihoExp`, `not_mem_cyclotomicCoset_evenNihoExp_inv`, `not_isCyclotomicEquivalent_evenNihoExp`), Theorems 4.12 & 4.13 (`not_inSameCyclotomicCoset_oddNihoExp`, `not_mem_cyclotomicCoset_oddNihoExp_inv`, `not_isCyclotomicEquivalent_oddNihoExp`), and $t = 2$ ($n = 5$), $t = 1$ ($n = 3$) witnesses. |
 | `Papers/arxiv-2211.13485/Dobbertin.lean` | Direct Dobbertin coset inequivalence (`not_inSameCyclotomicCoset_dobbertinExp`), parity characterization of $\gcd(D_t, 2^{5t} - 1) = 1$ (`coprime_dobbertinExp_iff`), explicit odd-$t$ inverse `dobbertinInvRep` (`dobbertinExp_mul_dobbertinInvRep_modEq`) and fiber-drop coset non-membership (`not_mem_cyclotomicCoset_dobbertinExp_inv`), full Theorem 4.14 (`not_isCyclotomicEquivalent_dobbertinExp`), and $t = 1, 2$ ($n = 5, 10$) witnesses. |
 
-See [Formalization Notes](#formalization-notes) for statement discrepancies identified in `arXiv:2211.13485v1` together with their compiling counterexamples and repaired statements.
+See [Formalization Notes](#formalization-notes) for statement discrepancies identified in `arXiv:2211.13485v2` together with their compiling counterexamples and repaired statements.
 
 ## Formalization Notes
 
 This document records mathematical statement discrepancies and minor typographical notes identified
 in the compiled LaTeX source `main.tex` of Nikolay Kaleyski, Kjetil
 Nesheim, and Pantelimon Stănică, *"An infinite family of 0-APN monomials with two parameters"*
-(`arXiv:2211.13485v1`), under the paper's standing assumption that extension degrees and exponent
+(`arXiv:2211.13485v2`), under the paper's standing assumption that extension degrees and exponent
 parameters are positive integers. Each substantive discrepancy pairs a compiling counterexample in
 `namespace Papers.arxiv_2211_13485` with the repaired theorem proved under standard Lean axioms.
 

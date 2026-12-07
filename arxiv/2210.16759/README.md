@@ -1,10 +1,12 @@
 # Formalization of `arXiv:2210.16759`
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The items below document minor side-hypothesis omissions and scope clarifications observed
 while formalizing the compiled source `main.tex`
-(`arXiv:2210.16759v1`, ending at `\end{document}` on line 953; commented blocks such as lines
+(`arXiv:2210.16759v4`, ending at `\end{document}` on line 953; commented blocks such as lines
 686–690 are excluded). Every item is accompanied by a Lean 4 counterexample satisfying all
 standing hypotheses of the paper and verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -135,7 +137,7 @@ standing hypotheses of the paper and verified under standard Lean axioms (`prope
 - **Title**: *Fixed points and normal automorphisms of the unit ball of bounded operators on $\mathbb{C}^n$*
 - **Author(s)**: Rachna Aggarwal, Krishnendu Gongopadhyay, Mukund Madhav Mishra
 - **Copyright**: Copyright © 2022 Rachna Aggarwal, Krishnendu Gongopadhyay, Mukund Madhav Mishra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.16759 (`arXiv:2210.16759v1`); DOI: https://doi.org/10.1007/s43037-023-00255-4
+- **Source**: https://arxiv.org/abs/2210.16759 (`arXiv:2210.16759v4`); DOI: https://doi.org/10.1007/s43037-023-00255-4
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -148,7 +150,7 @@ All definitions, propositions, lemmas, theorems, corollaries, remarks, and count
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 The formalization covers the compiled source text `main.tex`
-(`arXiv:2210.16759v1`) up to `\end{document}` (line 953); commented-out blocks (such as
+(`arXiv:2210.16759v4`) up to `\end{document}` (line 953); commented-out blocks (such as
 lines 686–690) are excluded. Every main statement is stated on canonical `Mathlib`, `TauCeti`,
 and `PaperLib` carriers (`K →L[ℂ] H`, `WithLp 2 (H × K)`, `EuclideanSpace ℂ (Fin n)`,
 `unitary (E →L[ℂ] E)`, `IsStarNormal`, `spectrum ℂ T`, `Module.End.eigenspace`, `WeakDual ℂ H`,

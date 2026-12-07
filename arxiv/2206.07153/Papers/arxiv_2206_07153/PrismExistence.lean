@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.Connectivity.ArrowWalk
 
 This module constructs finite general `(r, 1, g)`-graphs for every `r : ℕ` and every girth
 `1 ≤ g`, supporting the well-definedness of the mixed cage order $f(r, 1, g)$ in Geoffrey Exoo,
-*"A Mixed Graph Achieving a Moore-like Bound"* (`arXiv:2206.07153v1`).
+*"A Mixed Graph Achieving a Moore-like Bound"* (`arXiv:2206.07153v2`).
 
 - For `g = 1`, `loopMixedGraph r` on `Fin (r + 1)` takes the undirected complete graph $K_{r+1}$
   together with a directed self-loop at every vertex, yielding an `(r, 1, 1)`-graph of order

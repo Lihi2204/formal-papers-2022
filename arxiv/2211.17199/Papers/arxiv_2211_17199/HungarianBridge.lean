@@ -397,7 +397,8 @@ theorem mem_hungarianToAuxMatching_iff (inst : MRMInstance)
     (e : AuxLeft inst × AuxRight inst) :
     e ∈ hungarianToAuxMatching inst P ↔
       auxEdge inst e = true ∧ (embAuxLeft inst e.1, embAuxRight inst e.2) ∈ P := by
-  simp [hungarianToAuxMatching]
+  rw [hungarianToAuxMatching, mem_filter]
+  exact and_iff_right (mem_univ e)
 
 /-- Extracting the subgraph edges from any matching of `Fin N × Fin N` gives a valid matching
 of the auxiliary graph `G'`. -/

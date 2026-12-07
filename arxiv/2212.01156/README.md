@@ -1,5 +1,7 @@
 # Computing the optimal BWT of very large string collections (`arXiv:2212.01156`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A `sorry`-free Lean 4 formalization of the mathematical definitions, structural theorems,
 single-pass optimal-BWT algorithm (Algorithm 1), SAIS and BCR SAP-construction invariants, and
 worked DNA examples from Cenzato, Guerrini, Lipták, and Rosone (`arXiv:2212.01156`), verified
@@ -10,7 +12,7 @@ unconditionally under standard Lean axioms.
 - **Title**: *Computing the optimal BWT of very large string collections*
 - **Author(s)**: Davide Cenzato, Veronica Guerrini, Zsuzsanna Lipták, Giovanna Rosone
 - **Copyright**: Copyright © 2022 Davide Cenzato, Veronica Guerrini, Zsuzsanna Lipták, Giovanna Rosone (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.01156 (`arXiv:2212.01156`)
+- **Source**: https://arxiv.org/abs/2212.01156 (`arXiv:2212.01156v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

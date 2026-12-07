@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robin Delabays, Andrey Y. Lokhov, Melvyn
    Tyloo, Marc Vuffray, "Locating the source of forced oscillations in transmission power
-   grids", arXiv:2211.16064 (v1), https://arxiv.org/abs/2211.16064, DOI:
+   grids", arXiv:2211.16064 (v2), https://arxiv.org/abs/2211.16064, DOI:
    https://doi.org/10.1103/PRXEnergy.2.023009. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

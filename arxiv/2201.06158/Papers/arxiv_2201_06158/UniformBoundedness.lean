@@ -14,6 +14,7 @@ public import Papers.arxiv_2201_06158.BoundedCost
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 
 import PaperLib.Analysis.ODE.LebesgueGronwall
+import PaperLib.Optimization.Control.DuBoisReymond
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
@@ -27,9 +28,11 @@ for the optimal controls of a discontinuous, non--convex Bolza problem* (`arXiv:
 ## Main declarations
 
 * `Papers.arxiv_2201_06158.gronwall_state_bound`: uniform Grönwall state bound on $[t, T]$.
-* `Papers.arxiv_2201_06158.uniform_boundedness_finite_explicit`: explicit threshold
+* `Papers.arxiv_2201_06158.uniform_boundedness_finite_explicit`,
+  `Papers.arxiv_2201_06158.uniform_boundedness_finite_explicit_literal`: explicit threshold
   $\overline{\nu}$ from Condition `(H_B^\delta(\chi))` in the finite-valued setting.
-* `Papers.arxiv_2201_06158.uniform_boundedness_finite`: finite-valued uniform boundedness.
+* `Papers.arxiv_2201_06158.uniform_boundedness_finite`,
+  `Papers.arxiv_2201_06158.uniform_boundedness_finite_literal`: finite-valued uniform boundedness.
 * `Papers.arxiv_2201_06158.uniform_boundedness_extended`: extended-real uniform boundedness.
 * `Papers.arxiv_2201_06158.uniform_boundedness_indicator_of_bounded`: multiplier $p \equiv 0$
   and uniform bounds for indicators of bounded measurable control sets without `(a)` or `(b)`.
@@ -38,25 +41,36 @@ for the optimal controls of a discontinuous, non--convex Bolza problem* (`arXiv:
   `Papers.arxiv_2201_06158.open_domLambda_implies_open_ray_and_wellInside_euclid`,
   `Papers.arxiv_2201_06158.wellInside_of_tendsto_top_at_boundary`: criteria for `(b)` and `(c)`.
 * `Papers.arxiv_2201_06158.coro_uniform_boundedness_case1`,
-  `Papers.arxiv_2201_06158.coro_uniform_boundedness_case2`: global minimizer regularity.
+  `Papers.arxiv_2201_06158.coro_uniform_boundedness_case1_literal`,
+  `Papers.arxiv_2201_06158.coro_uniform_boundedness_case2`,
+  `Papers.arxiv_2201_06158.coro_uniform_boundedness_case2_literal`: global minimizer regularity.
 
 ## Source correspondence
 
 * Section 4, Theorem 4.1: `gronwall_state_bound`, `uniform_boundedness_finite`,
-  `uniform_boundedness_extended`.
+  `uniform_boundedness_finite_literal`, `uniform_boundedness_extended`.
 * Section 4, Remark 4.2: `uniform_boundedness_indicator_of_bounded`.
 * Section 4, Remark 4.3: `wellInside_control_of_open_ray_dim_one`,
   `wellInside_infty_of_admissible`, `open_domLambda_implies_open_ray_and_wellInside_euclid`,
   `wellInside_of_tendsto_top_at_boundary`.
-* Section 4, Remark 4.4: `uniform_boundedness_finite_explicit`.
-* Section 4, Corollary 4.5: `coro_uniform_boundedness_case1`, `coro_uniform_boundedness_case2`.
+* Section 4, Remark 4.4: `uniform_boundedness_finite_explicit`,
+  `uniform_boundedness_finite_explicit_literal`.
+* Section 4, Corollary 4.5: `coro_uniform_boundedness_case1`,
+  `coro_uniform_boundedness_case1_literal`, `coro_uniform_boundedness_case2`,
+  `coro_uniform_boundedness_case2_literal`.
 
 ## Formalization notes
 
+* Section 2.2, Condition `(S)`: `uniform_boundedness_finite_explicit_literal`,
+  `uniform_boundedness_finite_literal`, `coro_uniform_boundedness_case1_literal`, and
+  `coro_uniform_boundedness_case2_literal` use the literal Condition `(S)` without domain
+  propagation (`ConditionSLiteralWitness` / `ConditionHLiteral`), whereas
+  `uniform_boundedness_extended` uses domain-propagating `ConditionSWitness`.
 * Section 4, Remark 4.3 (first bullet): open rays imply `0 < distChi .control` only in control
   dimension $m = 1$ with $u \neq 0$ (`wellInside_control_of_open_ray_dim_one`).
-* Section 4, Corollary 4.5, Case (1): `coro_uniform_boundedness_case1`
-  inherits the sharp lower-boundedness hypothesis on $g$ over $\mathcal{S}$.
+* Section 4, Corollary 4.5, Case (1): `coro_uniform_boundedness_case1` and
+  `coro_uniform_boundedness_case1_literal` inherit the sharp lower-boundedness hypothesis on $g$
+  over $\mathcal{S}$.
 -/
 
 public section
@@ -406,9 +420,9 @@ theorem gronwall_state_bound {t₀ T t α d θ B δ_star : ℝ}
     (hx : x ∈ Metric.closedBall x_star δ_star)
     (hadm : IsBolzaAdmissible t T Λ b U S g x y_star u_star)
     (hintB : erealSetIntegral (fun s ↦ Λ s (y_star s) (u_star s)) t T ≤ (B : EReal)) :
-    let R : ℝ := (B + d * (T - t₀)) / α
+    (let R : ℝ := (B + d * (T - t₀)) / α
     let K : ℝ := ‖x_star‖ + δ_star + θ * R * Real.exp (R * θ) * (‖x_star‖ + δ_star + 1)
-    0 ≤ R ∧ 0 ≤ K ∧ ∀ s ∈ Icc t T, ‖y_star s‖ ≤ K := by
+    0 ≤ R ∧ 0 ≤ K ∧ ∀ s ∈ Icc t T, ‖y_star s‖ ≤ K) := by
   rcases (hasLinearGrowthBelow_iff t₀ T Λ U α d).mp hlg with ⟨hα, hd, _⟩
   have hconst := state_bound_const_nonneg (ht₀t.trans htT) hα hd hθ hB hδ_star x_star
   refine ⟨hconst.1, hconst.2, ?_⟩
@@ -448,7 +462,7 @@ theorem uniform_boundedness_finite_explicit {t₀ T : ℝ}
       ∀ ρ > 0,
         sSup (highPValues t₀ T Λ U K νbar) + (phiParam t₀ T κ A α d γ B : EReal) <
           sInf (lowPValues t₀ T Λ U χ K c ρ)) :
-    let R : ℝ := (B + d * (T - t₀)) / α
+    (let R : ℝ := (B + d * (T - t₀)) / α
     let K : ℝ := ‖x_star‖ + δ_star + θ * R * Real.exp (R * θ) * (‖x_star‖ + δ_star + 1)
     ∀ t ∈ Icc t₀ δ, ∀ x ∈ Metric.closedBall x_star δ_star,
       ∀ (y_star : ℝ → EuclideanSpace ℝ (Fin n)) (u_star : ℝ → EuclideanSpace ℝ (Fin m)),
@@ -456,7 +470,7 @@ theorem uniform_boundedness_finite_explicit {t₀ T : ℝ}
         erealSetIntegral (fun s ↦ Λ s (y_star s) (u_star s)) t T ≤ (B : EReal) →
         (∀ᵐ s ∂volume.restrict (Icc t T), ‖u_star s‖ ≤ νbar) ∧
           (∀ s ∈ Icc t T, ‖y_star s‖ ≤ K) ∧
-          LipschitzOnWith (Real.toNNReal (θ * (1 + K) * νbar)) y_star (Icc t T) := by
+          LipschitzOnWith (Real.toNNReal (θ * (1 + K) * νbar)) y_star (Icc t T)) := by
   intro R K t ht x hx y_star u_star hmin hintB
   rcases (basicAssumptions_iff ..).mp hb with
     ⟨ht₀T, hnb, hmeas, _, hθ, hb_lg, _, hU, hg_bot, _, hlg, _⟩
@@ -508,6 +522,62 @@ theorem uniform_boundedness_finite {t₀ T : ℝ}
   obtain ⟨νbar, hν, c, hc, hgap⟩ := hH_gap K_y hK_nn
   exact ⟨νbar, K_y, θ * (1 + K_y) * νbar, hν, hK_nn, by positivity,
     uniform_boundedness_finite_explicit hb hfin hS hδ hB hδ_star hν hc hgap⟩
+
+/-- Literal-`(S)` variant of `uniform_boundedness_finite_explicit` for finite-valued Lagrangians
+(without domain propagation in Condition `(S)`). -/
+theorem uniform_boundedness_finite_explicit_literal {t₀ T : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    {b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n)}
+    {U : Set (EuclideanSpace ℝ (Fin m))} {S : Set (EuclideanSpace ℝ (Fin n))}
+    {g : EuclideanSpace ℝ (Fin n) → EReal}
+    {θ α d κ A : ℝ} {γ : ℝ → ℝ} {ε_star δ B δ_star νbar c : ℝ}
+    {x_star : EuclideanSpace ℝ (Fin n)} {χ : DistKind}
+    (hb : BasicAssumptions t₀ T Λ b U S g θ α d)
+    (hfin : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (hS : ConditionSLiteralWitness t₀ T Λ κ A γ ε_star)
+    (hδ : δ ∈ Ico t₀ T) (hB : 0 ≤ B) (hδ_star : 0 ≤ δ_star)
+    (hν : 0 < νbar) (hc : cParam δ T α d B < c)
+    (hgap :
+      let R : ℝ := (B + d * (T - t₀)) / α
+      let K : ℝ := ‖x_star‖ + δ_star + θ * R * Real.exp (R * θ) * (‖x_star‖ + δ_star + 1)
+      ∀ ρ > 0,
+        sSup (highPValues t₀ T Λ U K νbar) + (phiParam t₀ T κ A α d γ B : EReal) <
+          sInf (lowPValues t₀ T Λ U χ K c ρ)) :
+    (let R : ℝ := (B + d * (T - t₀)) / α
+    let K : ℝ := ‖x_star‖ + δ_star + θ * R * Real.exp (R * θ) * (‖x_star‖ + δ_star + 1)
+    ∀ t ∈ Icc t₀ δ, ∀ x ∈ Metric.closedBall x_star δ_star,
+      ∀ (y_star : ℝ → EuclideanSpace ℝ (Fin n)) (u_star : ℝ → EuclideanSpace ℝ (Fin m)),
+        IsBolzaW11WeakMin t T Λ b U S g x y_star u_star →
+        erealSetIntegral (fun s ↦ Λ s (y_star s) (u_star s)) t T ≤ (B : EReal) →
+        (∀ᵐ s ∂volume.restrict (Icc t T), ‖u_star s‖ ≤ νbar) ∧
+          (∀ s ∈ Icc t T, ‖y_star s‖ ≤ K) ∧
+          LipschitzOnWith (Real.toNNReal (θ * (1 + K) * νbar)) y_star (Icc t T)) :=
+  uniform_boundedness_finite_explicit hb hfin
+    ((conditionSWitness_iff_literal_of_finite hfin κ A γ ε_star).mpr hS)
+    hδ hB hδ_star hν hc hgap
+
+/-- Literal-`(S)` variant of `uniform_boundedness_finite` matching the finite-valued Theorem 4.1
+under `ConditionHLiteral` directly (without domain propagation in Condition `(S)`). -/
+theorem uniform_boundedness_finite_literal {t₀ T : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    {b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n)}
+    {U : Set (EuclideanSpace ℝ (Fin m))} {S : Set (EuclideanSpace ℝ (Fin n))}
+    {g : EuclideanSpace ℝ (Fin n) → EReal}
+    {θ α d δ B δ_star : ℝ} {x_star : EuclideanSpace ℝ (Fin n)} {χ : DistKind}
+    (hb : BasicAssumptions t₀ T Λ b U S g θ α d)
+    (hfin : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (hδ : δ ∈ Ico t₀ T) (hB : 0 ≤ B) (hδ_star : 0 ≤ δ_star)
+    (hH : ConditionHLiteral t₀ T Λ U α d B δ χ) :
+    ∃ (νbar K_y L_y : ℝ), 0 < νbar ∧ 0 ≤ K_y ∧ 0 ≤ L_y ∧
+      ∀ t ∈ Icc t₀ δ, ∀ x ∈ Metric.closedBall x_star δ_star,
+        ∀ (y_star : ℝ → EuclideanSpace ℝ (Fin n)) (u_star : ℝ → EuclideanSpace ℝ (Fin m)),
+          IsBolzaW11WeakMin t T Λ b U S g x y_star u_star →
+          erealSetIntegral (fun s ↦ Λ s (y_star s) (u_star s)) t T ≤ (B : EReal) →
+          (∀ᵐ s ∂volume.restrict (Icc t T), ‖u_star s‖ ≤ νbar) ∧
+            (∀ s ∈ Icc t T, ‖y_star s‖ ≤ K_y) ∧
+            LipschitzOnWith (Real.toNNReal L_y) y_star (Icc t T) :=
+  uniform_boundedness_finite hb hfin hδ hB hδ_star
+    ((conditionH_iff_literal_of_finite hfin U α d B δ χ).mpr hH)
 
 /-- **Uniform $L^\infty$ boundedness and equi-Lipschitz rank (extended-valued case)**:
 under `BasicAssumptions`, Growth Condition `(H_B^\delta(\chi))`, open radial effective domains,
@@ -574,7 +644,7 @@ theorem uniform_boundedness_indicator_of_bounded {t₀ T : ℝ}
     (hδ : δ ∈ Ico t₀ T) (hδ_star : 0 ≤ δ_star)
     (hθ : 0 ≤ θ) (hb_lg : ∀ z : EuclideanSpace ℝ (Fin n), ‖b z‖ ≤ θ * (1 + ‖z‖))
     (hg_bot : ∀ z : EuclideanSpace ℝ (Fin n), g z ≠ ⊥) :
-    let Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal :=
+    (let Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal :=
       fun _ _ u ↦ @ite EReal (u ∈ U₀) (Classical.propDecidable _) (0 : EReal) ⊤
     let R_ind : ℝ := M * (T - t₀)
     let K_ind : ℝ :=
@@ -589,7 +659,7 @@ theorem uniform_boundedness_indicator_of_bounded {t₀ T : ℝ}
             (∀ᵐ s ∂volume.restrict (Icc t T), |deriv p s| ≤ 0) ∧
             (∀ᵐ s ∂volume.restrict (Icc t T), ‖u_star s‖ ≤ M) ∧
             (∀ s ∈ Icc t T, ‖y_star s‖ ≤ K_ind) ∧
-            LipschitzOnWith (Real.toNNReal (θ * (1 + K_ind) * M)) y_star (Icc t T) := by
+            LipschitzOnWith (Real.toNNReal (θ * (1 + K_ind) * M)) y_star (Icc t T)) := by
   classical
   intro Λ R_ind K_ind p
   have hTt₀ : 0 ≤ T - t₀ := sub_nonneg.mpr (hδ.1.trans hδ.2.le)
@@ -869,6 +939,60 @@ theorem coro_uniform_boundedness_case2 {t₀ T : ℝ}
     uniform_boundedness_finite hb hfin hδ hB hδ_star (hH B hB)
   exact ⟨νbar, K_y, L_y, hν, hKy, hLy, fun t ht x hx y_star u_star hmin ↦
     hbound t ht x hx y_star u_star hmin.isBolzaW11WeakMin (hcostB t ht x hx y_star u_star hmin)⟩
+
+/-- Literal-`(S)` variant of `coro_uniform_boundedness_case1` under `ConditionHLiteral` directly
+(without domain propagation in Condition `(S)`). -/
+theorem coro_uniform_boundedness_case1_literal {t₀ T : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EReal}
+    {S : Set (EuclideanSpace ℝ (Fin n))} {g : EuclideanSpace ℝ (Fin n) → EReal}
+    {θ α d δ δ_star : ℝ} {x_star : EuclideanSpace ℝ (Fin n)} {χ : DistKind}
+    (hb : BasicAssumptions t₀ T Λ (fun _ ↦ ContinuousLinearMap.id ℝ _) univ S g θ α d)
+    (hfin : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (hbnd : ∀ C ≥ 0, ∃ M ≥ 0, ∀ s ∈ Icc t₀ T,
+      ∀ (y u : EuclideanSpace ℝ (Fin n)), ‖y‖ + ‖u‖ ≤ C → |(Λ s y u).toReal| ≤ M)
+    (hS_conv : Convex ℝ S)
+    (hg_lb : ∃ m_g : ℝ, ∀ z ∈ S, (m_g : EReal) ≤ g z)
+    (hδ : δ ∈ Ico t₀ T) (hδ_star : 0 ≤ δ_star)
+    (hH : ∀ B : ℝ, 0 ≤ B → ConditionHLiteral t₀ T Λ univ α d B δ χ) :
+    ∃ (νbar K_y L_y : ℝ), 0 < νbar ∧ 0 ≤ K_y ∧ 0 ≤ L_y ∧
+      ∀ t ∈ Icc t₀ δ, ∀ x ∈ Metric.closedBall x_star δ_star,
+        ∀ (y_star u_star : ℝ → EuclideanSpace ℝ (Fin n)),
+          IsBolzaMin t T Λ (fun _ ↦ ContinuousLinearMap.id ℝ _) univ S g x y_star u_star →
+          (∀ᵐ s ∂volume.restrict (Icc t T), ‖u_star s‖ ≤ νbar) ∧
+            (∀ s ∈ Icc t T, ‖y_star s‖ ≤ K_y) ∧
+            LipschitzOnWith (Real.toNNReal L_y) y_star (Icc t T) :=
+  coro_uniform_boundedness_case1 hb hfin hbnd hS_conv hg_lb hδ hδ_star
+    (fun B hB ↦ (conditionH_iff_literal_of_finite hfin univ α d B δ χ).mpr (hH B hB))
+
+/-- Literal-`(S)` variant of `coro_uniform_boundedness_case2` under `ConditionHLiteral` directly
+(without domain propagation in Condition `(S)`). -/
+theorem coro_uniform_boundedness_case2_literal {t₀ T : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    {b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n)}
+    {U : Set (EuclideanSpace ℝ (Fin m))} {S : Set (EuclideanSpace ℝ (Fin n))}
+    {g : EuclideanSpace ℝ (Fin n) → EReal}
+    {θ α d δ δ_star : ℝ} {x_star : EuclideanSpace ℝ (Fin n)} {χ : DistKind}
+    (hb : BasicAssumptions t₀ T Λ b U S g θ α d)
+    (hfin : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (hbnd : ∀ C ≥ 0, ∃ M ≥ 0, ∀ s ∈ Icc t₀ T,
+      ∀ (y : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)),
+        ‖y‖ + ‖u‖ ≤ C → |(Λ s y u).toReal| ≤ M)
+    (hg_real : ∀ z, g z < ⊤)
+    (hg_loc : ∀ z₀ : EuclideanSpace ℝ (Fin n), ∃ r > 0, ∃ M : ℝ, 0 ≤ M ∧
+      ∀ z ∈ Metric.ball z₀ r, |(g z).toReal| ≤ M)
+    (hg_lb : ∃ m_g : ℝ, ∀ z, (m_g : EReal) ≤ g z)
+    (hU_or_S : (0 : EuclideanSpace ℝ (Fin m)) ∈ U ∨ S = univ)
+    (hδ : δ ∈ Ico t₀ T) (hδ_star : 0 ≤ δ_star)
+    (hH : ∀ B : ℝ, 0 ≤ B → ConditionHLiteral t₀ T Λ U α d B δ χ) :
+    ∃ (νbar K_y L_y : ℝ), 0 < νbar ∧ 0 ≤ K_y ∧ 0 ≤ L_y ∧
+      ∀ t ∈ Icc t₀ δ, ∀ x ∈ Metric.closedBall x_star δ_star,
+        ∀ (y_star : ℝ → EuclideanSpace ℝ (Fin n)) (u_star : ℝ → EuclideanSpace ℝ (Fin m)),
+          IsBolzaMin t T Λ b U S g x y_star u_star →
+          (∀ᵐ s ∂volume.restrict (Icc t T), ‖u_star s‖ ≤ νbar) ∧
+            (∀ s ∈ Icc t T, ‖y_star s‖ ≤ K_y) ∧
+            LipschitzOnWith (Real.toNNReal L_y) y_star (Icc t T) :=
+  coro_uniform_boundedness_case2 hb hfin hbnd hg_real hg_loc hg_lb hU_or_S hδ hδ_star
+    (fun B hB ↦ (conditionH_iff_literal_of_finite hfin U α d B δ χ).mpr (hH B hB))
 
 end UniformBoundednessMain
 

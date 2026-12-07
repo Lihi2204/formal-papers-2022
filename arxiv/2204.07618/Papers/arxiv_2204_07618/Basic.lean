@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ibrahim Halil Gümüş, Hamid Reza Moradi, and
-   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v1),
+   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v2),
    https://arxiv.org/abs/2204.07618. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.OperatorIdentities
 # Accretive Transforms of Bounded Linear Operators
 
 This module formalizes Section 1 of Gümüş, Moradi, and Sababheh,
-*Operator inequalities via accretive transforms* (`arXiv:2204.07618v1`):
+*Operator inequalities via accretive transforms* (`arXiv:2204.07618v2`):
 the Kantorovich-type quadratic operator transform
 $$C_{M,m}(A) = (M I - A^*)(A - m I)$$
 on the $C^*$-algebra $\mathcal{B}(\mathcal{H})$ of bounded linear operators on a complex Hilbert

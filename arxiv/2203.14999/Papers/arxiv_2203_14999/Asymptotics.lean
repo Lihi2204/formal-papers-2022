@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Partial Skew Motzkin
-   Paths", arXiv:2203.14999 (v1), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
+   Paths", arXiv:2203.14999 (v2), https://arxiv.org/abs/2203.14999. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 # Asymptotics for the Number of Skew Motzkin Paths
 
 This module formalizes Section 4 of Helmut Prodinger, *Partial Skew Motzkin Paths*
-(`arXiv:2203.14999v1`), working under standard Lean axioms:
+(`arXiv:2203.14999v2`), working under standard Lean axioms:
 
 1. **Dominant singularity `rho`**: unique root of `cubicPoly x = 1 - 3 x - x ^ 2 - x ^ 3` in
    `(0, 1)`, with verified 12-digit bounds `0.295597742522 < rho < 0.295597742523`.

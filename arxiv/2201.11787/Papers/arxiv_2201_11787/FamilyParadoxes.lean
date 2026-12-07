@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ross Hyman, Nicolaus Tideman, "A New
-   Perspective on Impartial and Unbiased Apportionment", arXiv:2201.11787 (v1),
+   Perspective on Impartial and Unbiased Apportionment", arXiv:2201.11787 (v2),
    https://arxiv.org/abs/2201.11787. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Sections 6–7 of Ross Hyman and
 Nicolaus Tideman, *A New Perspective on Impartial and Unbiased Apportionment*
-(`arXiv:2201.11787v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2201.11787v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 * `Papers.arxiv_2201_11787.familyQuota_boundary_jump`: Boundary-crossing jump of family quotas

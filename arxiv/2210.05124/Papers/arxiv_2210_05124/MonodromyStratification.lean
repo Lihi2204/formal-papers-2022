@@ -10,6 +10,7 @@ implied. See README.md. -/
 
 
 public import Papers.arxiv_2210_05124.CompatibleSheaf
+public import Papers.arxiv_2210_05124.Monodromy
 
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
@@ -17,7 +18,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Explicit 9-Stratum Manifold Stratification of `ℝ × ℝ` for Monodromy
 
 Formalization of the 9-stratum `ManifoldStratification (𝓡 2) (ℝ × ℝ) 2` used in the running
-compatible cellular sheaf example (`\label{ex:sheaf}`, `theory.tex:752-791`) of Hickok
+compatible cellular sheaf example (Example 6.2, `theory.tex:752-791`) of Hickok
 (`arXiv:2210.05124v2`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +51,7 @@ open scoped ContDiff Manifold
 
 section MonodromyStratification
 
-/-- Closed skeleton filtration `B^0 ⊆ B^1 ⊆ B^2 = ℝ × ℝ` of `\label{ex:sheaf}`. -/
+/-- Closed skeleton filtration `B^0 ⊆ B^1 ⊆ B^2 = ℝ × ℝ` of Example 6.2. -/
 def monodromySkeleton : Fin 3 → Set (ℝ × ℝ)
   | 0 => {(0, 0)}
   | 1 => {p : ℝ × ℝ | p.1 = 0 ∨ p.2 = 0}
@@ -391,7 +392,7 @@ private lemma finite_strataSets_monodromySkeleton : (strataSets monodromySkeleto
   rw [strataSets_monodromySkeleton_eq]; exact Set.toFinite _
 
 /-- Explicit 9-stratum manifold stratification of `ℝ × ℝ` for the running monodromy example
-(`\label{ex:sheaf}`, `theory.tex:781-785`). -/
+(Example 6.2, `theory.tex:781-785`). -/
 noncomputable def monodromyStratification : ManifoldStratification 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ) 2 where
   skeleton := monodromySkeleton
   isClosed_skeleton := isClosed_monodromySkeleton

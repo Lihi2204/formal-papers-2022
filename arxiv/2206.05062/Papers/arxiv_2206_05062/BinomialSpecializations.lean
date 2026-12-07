@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. J. Kronenburg, "Distinct Partitions and
-   Some q-Binomial Summation Identities", arXiv:2206.05062 (v1),
+   Some q-Binomial Summation Identities", arXiv:2206.05062 (v4),
    https://arxiv.org/abs/2206.05062. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2206_05062.QBinomialIdentities
 
 /-!
-# Combinatorial Binomial Specializations and Even-Index Triangular Identities (`arXiv:2206.05062v1`)
+# Combinatorial Binomial Specializations and Even-Index Triangular Identities (`arXiv:2206.05062v4`)
 
 Formalizes the triangular sign-combination rules, the two even-index triangular $q$-binomial
 identities (Merca), and all 23 $q = 1$ combinatorial binomial coefficient identities from M. J.
-Kronenburg, *Distinct Partitions and Some q-Binomial Summation Identities* (`arXiv:2206.05062v1`).
+Kronenburg, *Distinct Partitions and Some q-Binomial Summation Identities* (`arXiv:2206.05062v4`).
 
 ## Main declarations
 - `Papers.«arxiv-2206.05062».half_neg_one_pow_add_neg_one_pow`,
@@ -60,7 +60,7 @@ Kronenburg, *Distinct Partitions and Some q-Binomial Summation Identities* (`arX
   four triple-product binomial triangular identities.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2206.05062v1`):
+- `main.tex` (`arXiv:2206.05062v4`):
   - Section 4, Equations (4.46)–(4.47) (`\label{linsum1}`) and Equations (4.48)–(4.49)
     (Merca Corollaries 2.4 & 3.4).
   - Section 1, Equations (1.12)–(1.34) (including `\label{binomres2}`, `\label{binomres3}`),

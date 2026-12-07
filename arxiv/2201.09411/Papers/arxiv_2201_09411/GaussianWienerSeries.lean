@@ -80,22 +80,20 @@ linear inverse problems* (`arXiv:2201.09411v1`):
 ## Source correspondence
 
 * `ChenZhang.tex` (`arXiv:2201.09411v1`):
-  *  (Section 1, line 120): `IsIndepBrownianFamily`,
+  * Eq. (6) (Section 1, line 120): `IsIndepBrownianFamily`,
     `isIndepBrownianFamily_infinitePi_gluedWienerProcess`, `exists_isIndepBrownianFamily`,
     `IsIndepBrownianFamily.iIndepFun_wienerIntegralL2`.
-  * , , ,
-    (Section 2.1, lines 145–182): `hilbertWienerSeriesL2`,
+  * Proposition 1, Eqs. (7), (8), (9) (Section 2.1, lines 145–182): `hilbertWienerSeriesL2`,
     `norm_hilbertWienerSeriesL2_sq`, `integral_hilbertWienerSeriesL2_eq_zero`,
     `hasGaussianLaw_const_add_hilbertWienerSeriesL2`,
     `integral_id_map_const_add_hilbertWienerSeriesL2`,
     `inner_centeredCovarianceOperator_const_add_hilbertWienerSeriesL2`.
-  *  (Section 2.2, lines 289–307): `inner_hilbertWienerSeriesL2_ae`,
+  * Proposition 3, Eqs. (17)–(18) (Section 2.2, lines 289–307): `inner_hilbertWienerSeriesL2_ae`,
     `hasLaw_const_add_wienerIntegralL2`, `integral_const_add_wienerIntegralL2`,
     `variance_const_add_wienerIntegralL2`, `tendsto_law_const_add_wienerIntegralL2`.
-  * ,  (Section 2.2) and
-     (Section 3): `integral_norm_const_add_sub_sq`,
-    `integral_norm_clm_const_add_sub_sq`, `hilbertWienerSeriesL2_add`,
-    `hilbertWienerSeriesL2_sub`, `norm_hilbertWienerSeriesL2_sub_sq`.
+  * Eq. (22) (Section 2.2), Eq. (32) (Section 2.3), and Proposition 5 (Section 3):
+    `integral_norm_const_add_sub_sq`, `integral_norm_clm_const_add_sub_sq`,
+    `hilbertWienerSeriesL2_add`, `hilbertWienerSeriesL2_sub`, `norm_hilbertWienerSeriesL2_sub_sq`.
 
 ## Formalization Notes
 

@@ -1,13 +1,15 @@
 # Solving the Wide-Band Inverse Scattering Problem via Equivariant Neural Networks
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Borong Zhang, Leonardo Zepeda-Núñez, and Qin Li, *Solving the wide-band
-inverse scattering problem via equivariant neural networks* (`arXiv:2212.06068v2`, published in
+inverse scattering problem via equivariant neural networks* (`arXiv:2212.06068v3`, published in
 *Journal of Computational and Applied Mathematics*, Volume 451, 1 December 2024, 116050).
 
 ## Formalization Notes
 
 Source: Borong Zhang, Leonardo Zepeda-Núñez, and Qin Li, *Solving the wide-band inverse scattering
-problem via equivariant neural networks*, `arXiv:2212.06068v2` (published in *Journal of
+problem via equivariant neural networks*, `arXiv:2212.06068v3` (published in *Journal of
 Computational and Applied Mathematics*, Vol. 451, 116050, 2024; compiled LaTeX source
 `revision_clean.tex`).
 
@@ -135,7 +137,7 @@ in `PaperLib.NumericalAnalysis.LinearAlgebra.ButterflyFactorization`).
 - **Title**: *Solving the Wide-band Inverse Scattering Problem via Equivariant Neural Networks*
 - **Author(s)**: Borong Zhang, Leonardo Zepeda-Núñez, Qin Li
 - **Copyright**: Copyright © 2022 Borong Zhang, Leonardo Zepeda-Núñez, Qin Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.06068 (`arXiv:2212.06068`, formalized from `arXiv:2212.06068v2`, `revision_clean.tex`); DOI: https://doi.org/10.1016/j.cam.2024.116050; Journal of Computational and Applied Mathematics, Volume 451, 1 December 2024, 116050
+- **Source**: https://arxiv.org/abs/2212.06068 (`arXiv:2212.06068`, formalized from `arXiv:2212.06068v3`, `revision_clean.tex`); DOI: https://doi.org/10.1016/j.cam.2024.116050; Journal of Computational and Applied Mathematics, Volume 451, 1 December 2024, 116050
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

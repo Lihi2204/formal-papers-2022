@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolay Kaleyski, Kjetil Nesheim,
    Pantelimon Stănică, "An infinite family of 0-APN monomials with two parameters",
-   arXiv:2211.13485 (v1), https://arxiv.org/abs/2211.13485. Original paper copyright (c) 2022
+   arXiv:2211.13485 (v2), https://arxiv.org/abs/2211.13485. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -49,7 +49,7 @@ and $n \in \{3, 5\}$, proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.13485v1`):
+* `main.tex` (`arXiv:2211.13485v2`):
   * Section 4.2, `\label{propWelch}` (`main.tex:604-652`), `\label{propWelch_inv}`
     (`main.tex:656-720`), and concluding Welch remarks (`main.tex:722`).
   * Section 4.3, `\label{propKasami}` (`main.tex:730-827`) and concluding Kasami remarks

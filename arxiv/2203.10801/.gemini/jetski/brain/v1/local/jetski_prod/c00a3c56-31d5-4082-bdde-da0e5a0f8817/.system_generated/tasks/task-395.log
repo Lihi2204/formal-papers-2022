@@ -1,7 +1,0 @@
-Build completed successfully (11776 jobs).
-duplicate-declarations: checked 22 local modules and 8281 dependency modules; no duplicate declarations.
-axioms: audited 3600 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 4 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Group.fi24_doubleCentralizer_triality_equiv","PaperLib.Group.fischer_classification_threeTransposition_iff","PaperLib.Group.fischer_nonSymplectic_centralizerQuot_equiv","PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff"]
-OK   /work/paper/formalization.yaml
-eligible for public
-{"paper_id": "formal-papers-2022/arxiv/2203.10801", "status": "fixed_ready", "resolved_issues": [], "summary": "Migrated Papers.arxiv_2203_10801 to Lean v4.36.0 / PaperLib@9207e598ef4a (updated Perm.ThreeTransposition imports and PaperLib.Group namespaces, replaced removed fi22_coxeterTodd_fiveChain_indep with an unconditional Lemma 3 proof in UnitaryBridge.lean/Fi22.lean, updated Fi24 double-centralizer upper bound to fi24_doubleCentralizer_triality_equiv, and fixed README.md symbol/module references). Verified clean lake build --no-ansi (0 errors/warnings) and lake exe axioms --root Papers (3,600 declarations, standard axioms + 4 valid PaperLib megatheorems), stamped canonical status.axioms in formalization.yaml, and recorded audit 2026-12-06-mega-repair with use: [public]."}

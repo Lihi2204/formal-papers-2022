@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Sharayu Moharir, Gauri
-   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v1),
+   Joshi, "Multi-Model Federated Learning with Provable Guarantees", arXiv:2207.04330 (v6),
    https://arxiv.org/abs/2207.04330. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Independence.InfinitePi
 Mini-batch helpers (`MiniBatch`, `piSplitEquiv`), the `Measure.infinitePi` probability space for
 MFA-Rand (`alg1`, `alg2`), round-level Fubini factorization, without-replacement sampling
 expectation and variance bounds, and the `(1 - 1 / M) ^ M` non-selection Remark for Bhuyan,
-Moharir, and Joshi (`arXiv:2207.04330v1`, Sections 2–3).
+Moharir, and Joshi (`arXiv:2207.04330v6`, Sections 2–3).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Moharir, and Joshi (`arXiv:2207.04330v1`, Sections 2–3).
 
 ## Source correspondence
 
-* `samplepaper.tex` (`arXiv:2207.04330v1`), Sections 2–3 (`alg1`, `alg2`, Remark line 328).
+* `samplepaper.tex` (`arXiv:2207.04330v6`), Sections 2–3 (`alg1`, `alg2`, Remark line 328).
 
 ## Formalization Notes
 

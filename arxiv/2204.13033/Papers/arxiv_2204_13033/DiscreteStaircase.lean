@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 Unitary off-diagonal and power-filtration identities, discrete-time `(U, Q)` staircase form,
 compiled-source discrepancy counterexamples,
 and exact hypocontractivity index characterizations for right and left polar decompositions from
-Appendix A of `arXiv:2204.13033v2` (`AAM-2022-HCIndex_rev.tex`), proved
+Appendix A of `arXiv:2204.13033v3` (`AAM-2022-HCIndex_rev.tex`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2204.13033v2`, `\eqref{matrices:staircase:HU}`, L2535–2537: `IsUQStaircaseForm`,
+- `arXiv:2204.13033v3`, `\eqref{matrices:staircase:HU}`, L2535–2537: `IsUQStaircaseForm`,
   `counterexample_lem_sfqu_identity`, `counterexample_lem_sfqu_indefinite`,
   `counterexample_lem_sfqu_invariant`, `lem_staircase_uq`,
   `isHypocontractive_and_index_of_isUQStaircaseForm`, `isHypocontractive_iff_of_isUQStaircaseForm`,
@@ -52,7 +52,7 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- `\label{lem:SFQU}` (`arXiv:2204.13033v2`): `Q = 1` admits no contractive top-left block `Q₁`
+- `\label{lem:SFQU}` (`arXiv:2204.13033v3`): `Q = 1` admits no contractive top-left block `Q₁`
   (`counterexample_lem_sfqu_identity`), indefinite semi-contractive Hermitian `Q` with eigenvalue
   `-1` admits no `diag(Q₁, I)` block form (`counterexample_lem_sfqu_indefinite`), and
   positive-semidefinite non-contractive `Q ≠ 1` with `U`-invariant `ker (1 - Q)` terminates at

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicolò Dal Fabbro, Subhrakanti Dey,
 Michele Rossi, and Luca Schenato, "SHED: A Newton-type algorithm for federated learning
-based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v1),
+based on incremental Hessian eigenvector sharing", arXiv:2202.05800 (v2),
 https://arxiv.org/abs/2202.05800.
 Original paper copyright (c) 2022 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -30,16 +30,19 @@ Formalization of the bounded Hessian-renewal delay assumption, heuristic Fibonac
 gradient-norm event-triggered renewal schedules (`Fib-SHED` and `GN-SHED`), the one-step
 linear-quadratic estimation-error bound for SHED, unit step-size acceptance near the global
 minimizer, and a 30-agent counterexample clarifying the averaged strong-convexity constant in the
-unit-step threshold (`arXiv:2202.05800v1`).
+unit-step threshold (`arXiv:2202.05800v2`).
 
 ## Main declarations
 
 * **Bounded renewal delay and schedules**: `HasBoundedRenewalDelay`,
   `hasBoundedRenewalDelay_iff_exists_gt_le`, `hasBoundedRenewalDelay_range_of_succ_le`,
   `tendsto_lastRenewal_atTop`, `tendsto_norm_shedTrajectory_lastRenewal_sub_minimizer`,
-  `fibRenewalGap`, `fibRenewalSeq`, `fibRenewalSet`, `hasBoundedRenewalDelay_fibRenewalSet`,
-  `gnLastRenewal`, `gnRenewalSet`, `lastRenewal_gnRenewalSet`,
-  `hasBoundedRenewalDelay_gnRenewalSet`.
+  `fibRenewalGap`, `fibRenewalSeq`, `fibRenewalSet`, `fibRenewalSeq_eq_sum_fib_of_lt`,
+  `hasBoundedRenewalDelay_fibRenewalSet`, `gnLastRenewal`, `gnRenewalSet`,
+  `lastRenewal_gnRenewalSet`, `hasBoundedRenewalDelay_gnRenewalSet`, `GNShedState`, `gnShedStep`,
+  `gnShedState`, `gnShedTrajectory`, `gnShedGradNorm`, `gnShedRenewalSet`,
+  `gnShedTrajectory_eq_shedTrajectory`, `hasBoundedRenewalDelay_gnShedRenewalSet`,
+  `gnShed_tendsto_minimizer`.
 * **One-step linear-quadratic bound**: `norm_gradient_sub_hessianMat_mulVec_le`,
   `shedLinearCoeff`, `shedQuadCoeff`, `l2_opNorm_one_sub_shedStepSize_inv_mul_hessian_le`,
   `norm_shedTrajectory_succ_sub_minimizer_le`,
@@ -53,30 +56,27 @@ unit-step threshold (`arXiv:2202.05800v1`).
 
 ## Source correspondence
 
-Corresponds to `JMLR/section_5.tex` and `Appendix_A.tex`
-(`arXiv:2202.05800v1`):
-*  (`section_5.tex:73–75`) and
-  (`section_5.tex:149–158`): `HasBoundedRenewalDelay`, `fibRenewalSet`, `gnRenewalSet`.
-* , ,
-  (`section_5.tex:79–113`): `shedLinearCoeff`, `shedQuadCoeff`,
+Corresponds to `JMLR/section_5.tex` and `JMLR/Appendix_A.tex` (`arXiv:2202.05800v2`):
+* Assumption 3 (`section_5.tex:73–75`) and Section 5.1 (`section_5.tex:149–158`):
+  `HasBoundedRenewalDelay`, `fibRenewalSet`, `gnRenewalSet`, `gnShedTrajectory`, `gnShedRenewalSet`.
+* Theorem 9 and Eqs. (31)–(32) (`section_5.tex:79–113`): `shedLinearCoeff`, `shedQuadCoeff`,
   `l2_opNorm_one_sub_shedStepSize_inv_mul_hessian_le`,
   `norm_shedTrajectory_succ_sub_minimizer_le`.
-* , , ,
-  ,  (`Appendix_A.tex:20–28, 82–149`):
+* Lemma 12 and Eq. (41) (`Appendix_A.tex:20–28, 82–149`):
   `shedDelayMaxError`, `ntCubicUpperBound`, `ntOutdatedHessianQuadBound`,
   `shedStepSize_eq_one_of_cond`, `shedStepSize_eq_one_of_div_cond`.
 
 ## Formalization Notes
 
-* **`Appendix_A.tex:21` strong-convexity constant in **:
+* **`Appendix_A.tex:21` strong-convexity constant in Lemma 12**:
   `Appendix_A.tex:21` writes $\bar{\kappa} = \sum_{i=1}^M \kappa_i$ (omitting the $1/M$ factor
-  from `section_5.tex:117`). Under $\sum_{i=1}^M \kappa_i$, inequality
-  fails to imply $\eta_t = 1$: see `shedStepSize_sumKappa_counterexample` (`M = 30`, `n = 1`,
-  $f^{(i)}(\theta) = \theta_0^2 - \cos(\theta_0) + 1$). Using `avgKappa κ` validates
-   (`shedStepSize_eq_one_of_cond`, `shedStepSize_eq_one_of_div_cond`).
+  from `section_5.tex:117`). Under $\sum_{i=1}^M \kappa_i$, Eq. (41) fails to imply $\eta_t = 1$:
+  see `shedStepSize_sumKappa_counterexample` (`M = 30`, `n = 1`,
+  $f^{(i)}(\theta) = \theta_0^2 - \cos(\theta_0) + 1$). Using `avgKappa κ` validates Eq. (41)
+  (`shedStepSize_eq_one_of_cond`, `shedStepSize_eq_one_of_div_cond`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05800
 
@@ -106,6 +106,7 @@ theorem lastRenewal_mem_of_pos {I : Set ℕ} : ∀ {t : ℕ}, 0 < lastRenewal I 
       · rw [lastRenewal_succ_of_not_mem ht] at h ⊢; exact lastRenewal_mem_of_pos h
 
 /-- Uniform upper bound `t - lastRenewal I t ≤ lBar` on Hessian staleness delay across `t : ℕ`. -/
+@[expose]
 def HasBoundedRenewalDelay (I : Set ℕ) (lBar : ℕ) : Prop := ∀ t : ℕ, t - lastRenewal I t ≤ lBar
 
 /-- Definitional expansion of `HasBoundedRenewalDelay`. -/
@@ -173,24 +174,69 @@ theorem tendsto_norm_shedTrajectory_lastRenewal_sub_minimizer {M n : ℕ} [NeZer
     Tendsto (fun t ↦ ‖shedTrajectory hf I d α β θ₀ (lastRenewal I t) - θStar‖) atTop (𝓝 0) :=
   tendsto_norm_lastRenewal_sub hI (shed_tendsto_minimizer hf I d hα₀ hα₁ hβ₀ hβ₁ θ₀).1
 
-/-- Step gap `min (F_{j+1}) (n - 1)` for the Fibonacci renewal schedule capped at `n - 1`. -/
-def fibRenewalGap (n j : ℕ) : ℕ := min (Nat.fib (j + 1)) (n - 1)
-
-/-- Definitional expansion of `fibRenewalGap`. -/
-theorem fibRenewalGap_def (n j : ℕ) : fibRenewalGap n j = min (Nat.fib (j + 1)) (n - 1) := rfl
-
-/-- Cumulative renewal sequence for `Fib-SHED`, advancing from `0` by `fibRenewalGap n j`. -/
-def fibRenewalSeq (n : ℕ) : ℕ → ℕ
+/-- Cumulative renewal sequence for `Fib-SHED` (`section_5.tex:151`): accumulates Fibonacci steps
+`F_{j+1}` from `0` while `< n - 1`, and advances by `n - 1` once `n - 1 ≤ C_j`. -/
+@[expose] def fibRenewalSeq (n : ℕ) : ℕ → ℕ
   | 0 => 0
-  | j + 1 => fibRenewalSeq n j + fibRenewalGap n j
+  | j + 1 =>
+      if n - 1 ≤ fibRenewalSeq n j then fibRenewalSeq n j + (n - 1)
+      else fibRenewalSeq n j + Nat.fib (j + 1)
 
 @[simp] theorem fibRenewalSeq_zero (n : ℕ) : fibRenewalSeq n 0 = 0 := rfl
 
+/-- Step gap `C_{j+1} - C_j` for the `Fib-SHED` renewal schedule: equals `Nat.fib (j + 1)` while
+`fibRenewalSeq n j < n - 1`, and `n - 1` once `n - 1 ≤ fibRenewalSeq n j`. -/
+@[expose] def fibRenewalGap (n j : ℕ) : ℕ :=
+  if n - 1 ≤ fibRenewalSeq n j then n - 1 else Nat.fib (j + 1)
+
+/-- Definitional expansion of `fibRenewalGap`. -/
+theorem fibRenewalGap_def (n j : ℕ) :
+    fibRenewalGap n j = if n - 1 ≤ fibRenewalSeq n j then n - 1 else Nat.fib (j + 1) := rfl
+
 theorem fibRenewalSeq_succ (n j : ℕ) :
-    fibRenewalSeq n (j + 1) = fibRenewalSeq n j + fibRenewalGap n j := rfl
+    fibRenewalSeq n (j + 1) = fibRenewalSeq n j + fibRenewalGap n j := by
+  rw [fibRenewalSeq, fibRenewalGap_def]; split_ifs <;> rfl
+
+/-- `fibRenewalSeq n` is monotone for every `n : ℕ`. -/
+theorem fibRenewalSeq_mono (n : ℕ) : Monotone (fibRenewalSeq n) :=
+  monotone_nat_of_le_succ fun j ↦ by rw [fibRenewalSeq_succ]; exact Nat.le_add_right _ _
+
+/-- While `fibRenewalSeq n j < n - 1`, it equals `Nat.fib (j + 2) - 1`. -/
+theorem fibRenewalSeq_eq_fib_add_two_sub_one_of_lt {n : ℕ} :
+    ∀ {j : ℕ}, fibRenewalSeq n j < n - 1 → fibRenewalSeq n j = Nat.fib (j + 2) - 1
+  | 0, _ => by simp
+  | j + 1, hlt => by
+      have hj_le : fibRenewalSeq n j ≤ fibRenewalSeq n (j + 1) :=
+        fibRenewalSeq_mono n (Nat.le_succ j)
+      have hj_lt : fibRenewalSeq n j < n - 1 := hj_le.trans_lt hlt
+      have ih := fibRenewalSeq_eq_fib_add_two_sub_one_of_lt hj_lt
+      rw [fibRenewalSeq]
+      split_ifs with hcond
+      · exact absurd hj_lt (not_lt_of_ge hcond)
+      · rw [ih]
+        have hfib_pos : 1 ≤ Nat.fib (j + 2) := Nat.fib_pos.mpr (by omega)
+        have hadd : Nat.fib (j + 2) - 1 + Nat.fib (j + 1) =
+            Nat.fib (j + 2) + Nat.fib (j + 1) - 1 := by omega
+        have hfib3 : Nat.fib (j + 2) + Nat.fib (j + 1) = Nat.fib (j + 3) := by
+          rw [add_comm, ← Nat.fib_add_two]
+        rw [hadd, hfib3]
+
+/-- While `fibRenewalSeq n j < n - 1`, it equals the partial Fibonacci sum
+`∑ k ∈ Finset.range j, Nat.fib (k + 1)`. -/
+theorem fibRenewalSeq_eq_sum_fib_of_lt {n : ℕ} :
+    ∀ {j : ℕ}, fibRenewalSeq n j < n - 1 →
+      fibRenewalSeq n j = ∑ k ∈ Finset.range j, Nat.fib (k + 1)
+  | 0, _ => by simp
+  | j + 1, hlt => by
+      have hj_lt : fibRenewalSeq n j < n - 1 :=
+        (fibRenewalSeq_mono n (Nat.le_succ j)).trans_lt hlt
+      rw [fibRenewalSeq]
+      split_ifs with hcond
+      · exact absurd hj_lt (not_lt_of_ge hcond)
+      · rw [fibRenewalSeq_eq_sum_fib_of_lt hj_lt, Finset.sum_range_succ]
 
 /-- Renewal index set `Set.range (fibRenewalSeq n)` for `Fib-SHED`. -/
-def fibRenewalSet (n : ℕ) : Set ℕ := Set.range (fibRenewalSeq n)
+@[expose] def fibRenewalSet (n : ℕ) : Set ℕ := Set.range (fibRenewalSeq n)
 
 /-- Definitional expansion of `fibRenewalSet`. -/
 theorem fibRenewalSet_def (n : ℕ) : fibRenewalSet n = Set.range (fibRenewalSeq n) := rfl
@@ -199,23 +245,47 @@ theorem fibRenewalSet_def (n : ℕ) : fibRenewalSet n = Set.range (fibRenewalSeq
 theorem zero_mem_fibRenewalSet (n : ℕ) : 0 ∈ fibRenewalSet n := ⟨0, fibRenewalSeq_zero n⟩
 
 /-- When `2 ≤ n`, every Fibonacci renewal gap is strictly positive. -/
-theorem fibRenewalGap_pos {n : ℕ} (hn : 2 ≤ n) (j : ℕ) : 0 < fibRenewalGap n j :=
-  lt_min (Nat.fib_pos.mpr (Nat.succ_pos j)) (by omega)
+theorem fibRenewalGap_pos {n : ℕ} (hn : 2 ≤ n) (j : ℕ) : 0 < fibRenewalGap n j := by
+  rw [fibRenewalGap_def]; split_ifs
+  · omega
+  · exact Nat.fib_pos.mpr (Nat.succ_pos j)
 
 /-- Every Fibonacci renewal gap is bounded above by `n - 1`. -/
-theorem fibRenewalGap_le (n j : ℕ) : fibRenewalGap n j ≤ n - 1 := min_le_right _ _
+theorem fibRenewalGap_le (n j : ℕ) : fibRenewalGap n j ≤ n - 1 := by
+  rw [fibRenewalGap_def]; split_ifs with h
+  · exact le_rfl
+  · have hlt : fibRenewalSeq n j < n - 1 := Nat.lt_of_not_ge h
+    rcases j with _ | m
+    · simp only [Nat.zero_add, Nat.fib_one]; rw [fibRenewalSeq_zero] at hlt; omega
+    · have heq := fibRenewalSeq_eq_fib_add_two_sub_one_of_lt hlt
+      have hfib_m1 : 1 ≤ Nat.fib (m + 1) := Nat.fib_pos.mpr (by omega)
+      have hfib_sum : Nat.fib (m + 1 + 2) = Nat.fib (m + 1) + Nat.fib (m + 2) := by
+        rw [Nat.fib_add_two]
+      rw [show m + 1 + 1 = m + 2 by omega]
+      omega
 
 /-- When `2 ≤ n`, `fibRenewalSeq n` is strictly increasing. -/
 theorem fibRenewalSeq_strictMono {n : ℕ} (hn : 2 ≤ n) : StrictMono (fibRenewalSeq n) :=
   strictMono_nat_of_lt_succ fun j ↦ by
     rw [fibRenewalSeq_succ]; exact Nat.lt_add_of_pos_right (fibRenewalGap_pos hn j)
 
+/-- Once `n - 1 ≤ fibRenewalSeq n j`, the next step equals `fibRenewalSeq n j + (n - 1)`. -/
+theorem fibRenewalSeq_succ_of_le {n j : ℕ} (hle : n - 1 ≤ fibRenewalSeq n j) :
+    fibRenewalSeq n (j + 1) = fibRenewalSeq n j + (n - 1) := by
+  rw [fibRenewalSeq_succ, fibRenewalGap_def]; simp only [hle, ↓reduceIte]
+
 /-- For all `j ≥ n`, the Fibonacci renewal sequence advances with constant period `n - 1`. -/
 theorem fibRenewalSeq_succ_eq_add_pred_of_le (n : ℕ) {j : ℕ} (hj : n ≤ j) :
     fibRenewalSeq n (j + 1) = fibRenewalSeq n j + (n - 1) := by
-  rw [fibRenewalSeq_succ, fibRenewalGap_def, min_eq_right]
-  rcases n with _ | m; · simp
-  exact (Nat.fib_add_two_strictMono.id_le m).trans (Nat.fib_mono (by omega))
+  by_cases hn : 2 ≤ n
+  · have hle : j ≤ fibRenewalSeq n j := (fibRenewalSeq_strictMono hn).id_le j
+    exact fibRenewalSeq_succ_of_le (by omega)
+  · exact fibRenewalSeq_succ_of_le (by omega)
+
+/-- Sample verification at `n = 5`: `C_3 = 4 ≥ 5 - 1` triggers `C_4 = 4 + 4 = 8`. -/
+theorem fibRenewalSeq_five_prefix :
+    fibRenewalSeq 5 3 = 4 ∧ fibRenewalSeq 5 4 = 8 := by
+  decide
 
 /-- For `2 ≤ n`, `fibRenewalSet n` has bounded renewal delay `n - 2`. -/
 theorem hasBoundedRenewalDelay_fibRenewalSet_sub_two {n : ℕ} (hn : 2 ≤ n) :
@@ -231,7 +301,7 @@ theorem hasBoundedRenewalDelay_fibRenewalSet {n : ℕ} (hn : 2 ≤ n) :
   (hasBoundedRenewalDelay_fibRenewalSet_sub_two hn).mono (by omega)
 
 /-- Recursive last-renewal tracker for the gradient-norm event-triggered schedule (`GN-SHED`). -/
-noncomputable def gnLastRenewal (gnorm : ℕ → ℝ) (b : ℝ) (n : ℕ) : ℕ → ℕ
+@[expose] noncomputable def gnLastRenewal (gnorm : ℕ → ℝ) (b : ℝ) (n : ℕ) : ℕ → ℕ
   | 0 => 0
   | t + 1 => by
       classical exact if (2 ≤ t + 1 ∧ gnorm (t + 1) - gnorm t < b * (gnorm t - gnorm (t - 1))) ∨
@@ -246,7 +316,7 @@ theorem gnLastRenewal_succ (gnorm : ℕ → ℝ) (b : ℝ) (n t : ℕ) :
         n ≤ (t + 1) - gnLastRenewal gnorm b n t then t + 1 else gnLastRenewal gnorm b n t := rfl
 
 /-- Renewal set for the gradient-norm event-triggered schedule (`GN-SHED`). -/
-def gnRenewalSet (gnorm : ℕ → ℝ) (b : ℝ) (n : ℕ) : Set ℕ :=
+@[expose] def gnRenewalSet (gnorm : ℕ → ℝ) (b : ℝ) (n : ℕ) : Set ℕ :=
   {t : ℕ | t = 0 ∨ (2 ≤ t ∧ gnorm t - gnorm (t - 1) < b * (gnorm (t - 1) - gnorm (t - 2))) ∨
     n ≤ t - gnLastRenewal gnorm b n (t - 1)}
 
@@ -294,6 +364,258 @@ theorem hasBoundedRenewalDelay_gnRenewalSet_pred (gnorm : ℕ → ℝ) (b : ℝ)
 theorem hasBoundedRenewalDelay_gnRenewalSet (gnorm : ℕ → ℝ) (b : ℝ) (n : ℕ) :
     HasBoundedRenewalDelay (gnRenewalSet gnorm b n) n :=
   (hasBoundedRenewalDelay_gnRenewalSet_pred gnorm b n).mono (Nat.sub_le n 1)
+
+/-- Internal state carried across iterations by the coupled gradient-norm event-triggered SHED
+schedule (`GN-SHED`, `section_5.tex:151`): current iterate, most recent renewal iteration and
+iterate, cumulative EEP counts, and current/previous gradient norms. -/
+structure GNShedState (M n : ℕ) where
+  /-- Current parameter iterate $\boldsymbol{\theta}^t$. -/
+  iterate : EuclideanSpace ℝ (Fin n)
+  /-- Most recent Hessian-renewal iteration $k_t \le t$. -/
+  renewalIter : ℕ
+  /-- Iterate $\boldsymbol{\theta}^{k_t}$ at the most recent renewal. -/
+  renewalPoint : EuclideanSpace ℝ (Fin n)
+  /-- Cumulative shared eigenpair counts $q_t^{(i)}$ since `renewalIter`. -/
+  eepCount : Fin M → ℕ
+  /-- Gradient norm $\|\mathbf{g}_t\|$ at the current iterate. -/
+  gradNorm : ℝ
+  /-- Gradient norm $\|\mathbf{g}_{t-1}\|$ at the previous iterate (`0` at `t = 0`). -/
+  prevGradNorm : ℝ
+
+/-- One-step coupled state transition for `GN-SHED`: advances the SHED Newton-type step from
+state `s` at iteration `t` and evaluates the gradient-norm event trigger / `n`-step renewal cap at
+iteration `t + 1`. -/
+noncomputable def gnShedStep {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (t : ℕ) (s : GNShedState M n) : GNShedState M n := by
+  classical
+  let Hhat := cvxGlobalApprox (fun i ↦ hessianMat (f i) s.renewalPoint)
+    (fun i ↦ (hf i).posDef_hessianMat s.renewalPoint) s.eepCount
+  let gt := gradient (fedCost f) s.iterate
+  let pt := WithLp.toLp 2 (Hhat⁻¹ *ᵥ gt.ofLp)
+  let ηt := armijoBacktrackingStep (fedCost f) s.iterate pt gt α β
+  let θnext := ntUpdate (fedCost f) Hhat ηt s.iterate
+  let gnext := ‖gradient (fedCost f) θnext‖
+  let trig := (2 ≤ t + 1 ∧ gnext - s.gradNorm < b * (s.gradNorm - s.prevGradNorm)) ∨
+    n ≤ (t + 1) - s.renewalIter
+  exact
+    { iterate := θnext
+      renewalIter := if trig then t + 1 else s.renewalIter
+      renewalPoint := if trig then θnext else s.renewalPoint
+      eepCount := fun i ↦ (if trig then 0 else s.eepCount i) + d (t + 1) i
+      gradNorm := gnext
+      prevGradNorm := s.gradNorm }
+
+/-- Coupled state sequence for `GN-SHED` starting from initial point `θ₀`. -/
+noncomputable def gnShedState {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) : ℕ → GNShedState M n
+  | 0 =>
+      { iterate := θ₀
+        renewalIter := 0
+        renewalPoint := θ₀
+        eepCount := d 0
+        gradNorm := ‖gradient (fedCost f) θ₀‖
+        prevGradNorm := 0 }
+  | t + 1 => gnShedStep hf d α β b t (gnShedState hf d α β b θ₀ t)
+
+/-- Coupled iterate trajectory $\boldsymbol{\theta}^t$ generated by `GN-SHED`. -/
+noncomputable def gnShedTrajectory {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) : EuclideanSpace ℝ (Fin n) :=
+  (gnShedState hf d α β b θ₀ t).iterate
+
+/-- Global gradient norm $\|\mathbf{g}_t\|$ along the coupled `GN-SHED` trajectory. -/
+@[expose] noncomputable def gnShedGradNorm {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) : ℝ :=
+  ‖gradient (fedCost f) (gnShedTrajectory hf d α β b θ₀ t)‖
+
+/-- Renewal index set $\mathcal{I}$ induced by the coupled `GN-SHED` gradient-norm trajectory. -/
+noncomputable def gnShedRenewalSet {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) : Set ℕ :=
+  gnRenewalSet (gnShedGradNorm hf d α β b θ₀) b n
+
+/-- Definitional expansion of `gnShedGradNorm`. -/
+theorem gnShedGradNorm_eq {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) :
+    gnShedGradNorm hf d α β b θ₀ t =
+      ‖gradient (fedCost f) (gnShedTrajectory hf d α β b θ₀ t)‖ := rfl
+
+private lemma shedStep_congr {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (α β : ℝ)
+    {θ₁ θ₂ θk₁ θk₂ : EuclideanSpace ℝ (Fin n)} {q₁ q₂ : Fin M → ℕ}
+    (hθ : θ₁ = θ₂) (hθk : θk₁ = θk₂) (hq : q₁ = q₂) :
+    ntUpdate (fedCost f)
+      (cvxGlobalApprox (fun i ↦ hessianMat (f i) θk₁)
+        (fun i ↦ (hf i).posDef_hessianMat θk₁) q₁)
+      (armijoBacktrackingStep (fedCost f) θ₁
+        (WithLp.toLp 2
+          ((cvxGlobalApprox (fun i ↦ hessianMat (f i) θk₁)
+            (fun i ↦ (hf i).posDef_hessianMat θk₁) q₁)⁻¹ *ᵥ
+            (gradient (fedCost f) θ₁).ofLp))
+        (gradient (fedCost f) θ₁) α β)
+      θ₁ =
+    ntUpdate (fedCost f)
+      (cvxGlobalApprox (fun i ↦ hessianMat (f i) θk₂)
+        (fun i ↦ (hf i).posDef_hessianMat θk₂) q₂)
+      (armijoBacktrackingStep (fedCost f) θ₂
+        (WithLp.toLp 2
+          ((cvxGlobalApprox (fun i ↦ hessianMat (f i) θk₂)
+            (fun i ↦ (hf i).posDef_hessianMat θk₂) q₂)⁻¹ *ᵥ
+            (gradient (fedCost f) θ₂).ofLp))
+        (gradient (fedCost f) θ₂) α β)
+      θ₂ := by
+  subst hθ; subst hθk; subst hq; rfl
+
+private lemma gnShedState_invariant {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) :
+    ∀ t : ℕ,
+      let s := gnShedState hf d α β b θ₀ t
+      let gnorm := gnShedGradNorm hf d α β b θ₀
+      let I := gnShedRenewalSet hf d α β b θ₀
+      s.gradNorm = gnorm t ∧
+        (0 < t → s.prevGradNorm = gnorm (t - 1)) ∧
+        s.renewalIter = gnLastRenewal gnorm b n t ∧
+        s.renewalPoint = gnShedTrajectory hf d α β b θ₀ (gnLastRenewal gnorm b n t) ∧
+        s.eepCount = shedEEPCount I d t ∧
+        ∀ m ≤ t, gnShedTrajectory hf d α β b θ₀ m = shedTrajectory hf I d α β θ₀ m := by
+  intro t
+  induction t with
+  | zero =>
+      refine ⟨rfl, fun h ↦ False.elim (Nat.lt_irrefl 0 h), rfl, rfl, rfl, fun m hm ↦ ?_⟩
+      obtain rfl : m = 0 := Nat.le_zero.mp hm
+      exact (shedTrajectory_zero hf _ d α β θ₀).symm
+  | succ t ih =>
+      dsimp only at ih ⊢
+      obtain ⟨ih_gn, ih_pgn, ih_ri, ih_rp, ih_eep, ih_traj⟩ := ih
+      set s := gnShedState hf d α β b θ₀ t
+      set gnorm := gnShedGradNorm hf d α β b θ₀
+      set I := gnShedRenewalSet hf d α β b θ₀
+      have hθt : s.iterate = shedTrajectory hf I d α β θ₀ t := ih_traj t le_rfl
+      have hren_eq : lastRenewal I t = gnLastRenewal gnorm b n t :=
+        lastRenewal_gnRenewalSet gnorm b n t
+      have hθk : s.renewalPoint = shedTrajectory hf I d α β θ₀ (lastRenewal I t) := by
+        rw [ih_rp, ← hren_eq]
+        exact ih_traj (lastRenewal I t) (lastRenewal_le I t)
+      have hnext_traj :
+          (gnShedStep hf d α β b t s).iterate = shedTrajectory hf I d α β θ₀ (t + 1) := by
+        rw [shedTrajectory_succ, shedStepSize_def, shedHessianApprox_def]
+        exact shedStep_congr hf α β hθt hθk ih_eep
+      have htrig_iff :
+          ((2 ≤ t + 1 ∧ ‖gradient (fedCost f) (gnShedStep hf d α β b t s).iterate‖ - s.gradNorm <
+              b * (s.gradNorm - s.prevGradNorm)) ∨ n ≤ (t + 1) - s.renewalIter) ↔
+            ((2 ≤ t + 1 ∧ gnorm (t + 1) - gnorm t < b * (gnorm t - gnorm (t - 1))) ∨
+              n ≤ (t + 1) - gnLastRenewal gnorm b n t) := by
+        have hgn_succ : ‖gradient (fedCost f) (gnShedStep hf d α β b t s).iterate‖ =
+            gnorm (t + 1) := rfl
+        rw [hgn_succ, ih_gn, ih_ri]
+        by_cases h2 : 2 ≤ t + 1
+        · rw [ih_pgn (by omega)]
+        · simp [h2]
+      dsimp only [gnShedStep] at htrig_iff
+      have hstep_gn : (gnShedStep hf d α β b t s).gradNorm = gnorm (t + 1) := rfl
+      have hstep_pgn : 0 < t + 1 → (gnShedStep hf d α β b t s).prevGradNorm = gnorm t :=
+        fun _ ↦ ih_gn
+      have hstep_ri :
+          (gnShedStep hf d α β b t s).renewalIter = gnLastRenewal gnorm b n (t + 1) := by
+        dsimp only [gnShedStep]; rw [gnLastRenewal_succ]
+        split_ifs with h1 h2 h3
+        · rfl
+        · exact absurd (htrig_iff.mp h1) h2
+        · exact absurd (htrig_iff.mpr h3) h1
+        · exact ih_ri
+      have hstep_rp : (gnShedStep hf d α β b t s).renewalPoint =
+          gnShedTrajectory hf d α β b θ₀ (gnLastRenewal gnorm b n (t + 1)) := by
+        dsimp only [gnShedStep]; rw [gnLastRenewal_succ]
+        split_ifs with h1 h2 h3
+        · rfl
+        · exact absurd (htrig_iff.mp h1) h2
+        · exact absurd (htrig_iff.mpr h3) h1
+        · exact ih_rp
+      have hstep_eep : (gnShedStep hf d α β b t s).eepCount = shedEEPCount I d (t + 1) := by
+        ext i; dsimp only [gnShedStep]
+        have hmem_iff : t + 1 ∈ I ↔
+            (2 ≤ t + 1 ∧ gnorm (t + 1) - gnorm t < b * (gnorm t - gnorm (t - 1))) ∨
+              n ≤ (t + 1) - gnLastRenewal gnorm b n t :=
+          succ_mem_gnRenewalSet_iff_aux gnorm b n t
+        by_cases hmem : t + 1 ∈ I
+        · rw [shedEEPCount_succ_of_mem d hmem i]
+          split_ifs with h1
+          · exact zero_add _
+          · exact absurd (hmem_iff.mp hmem) (fun h ↦ h1 (htrig_iff.mpr h))
+        · rw [shedEEPCount_succ_of_not_mem d hmem i]
+          split_ifs with h1
+          · exact absurd (hmem_iff.mpr (htrig_iff.mp h1)) hmem
+          · rw [ih_eep]
+      refine ⟨hstep_gn, hstep_pgn, hstep_ri, hstep_rp, hstep_eep, fun m hm ↦ ?_⟩
+      rcases Nat.lt_or_eq_of_le hm with hm_lt | rfl
+      · exact ih_traj m (Nat.lt_succ_iff.mp hm_lt)
+      · exact hnext_traj
+
+/-- Exact equivalence between the coupled `GN-SHED` trajectory and `shedTrajectory` evaluated at
+the induced renewal set `gnShedRenewalSet`. -/
+theorem gnShedTrajectory_eq_shedTrajectory {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) :
+    gnShedTrajectory hf d α β b θ₀ t =
+      shedTrajectory hf (gnShedRenewalSet hf d α β b θ₀) d α β θ₀ t :=
+  (gnShedState_invariant hf d α β b θ₀ t).2.2.2.2.2 t le_rfl
+
+/-- Event-trigger characterization of renewals along the coupled `GN-SHED` trajectory. -/
+theorem succ_mem_gnShedRenewalSet_iff {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) :
+    t + 1 ∈ gnShedRenewalSet hf d α β b θ₀ ↔
+      (2 ≤ t + 1 ∧
+        gnShedGradNorm hf d α β b θ₀ (t + 1) - gnShedGradNorm hf d α β b θ₀ t <
+          b * (gnShedGradNorm hf d α β b θ₀ t - gnShedGradNorm hf d α β b θ₀ (t - 1))) ∨
+        n ≤ (t + 1) - lastRenewal (gnShedRenewalSet hf d α β b θ₀) t :=
+  succ_mem_gnRenewalSet_iff (gnShedGradNorm hf d α β b θ₀) b n t
+
+/-- The coupled `GN-SHED` renewal set enforces bounded renewal delay `n - 1`. -/
+theorem hasBoundedRenewalDelay_gnShedRenewalSet_pred {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) :
+    HasBoundedRenewalDelay (gnShedRenewalSet hf d α β b θ₀) (n - 1) :=
+  hasBoundedRenewalDelay_gnRenewalSet_pred _ b n
+
+/-- The coupled `GN-SHED` renewal set enforces bounded renewal delay `n`. -/
+theorem hasBoundedRenewalDelay_gnShedRenewalSet {M n : ℕ} [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    (α β b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) :
+    HasBoundedRenewalDelay (gnShedRenewalSet hf d α β b θ₀) n :=
+  hasBoundedRenewalDelay_gnRenewalSet _ b n
+
+/-- Global convergence of coupled `GN-SHED` to the unique global minimizer of `fedCost f`. -/
+theorem gnShed_tendsto_minimizer {M n : ℕ} [NeZero M] [NeZero n]
+    {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
+    (hf : IsFedSmoothStronglyConvex f κ K L) (d : ℕ → Fin M → ℕ)
+    {α β : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1 / 2) (hβ₀ : 0 < β) (hβ₁ : β < 1)
+    (b : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) :
+    let θStar := minimizerOfStrongConvex (fedCost f) hf.isLocalSmoothStronglyConvex
+    Tendsto (fun t ↦ ‖gnShedTrajectory hf d α β b θ₀ t - θStar‖) atTop (𝓝 0) ∧
+      Tendsto (gnShedTrajectory hf d α β b θ₀) atTop (𝓝 θStar) := by
+  have htraj : gnShedTrajectory hf d α β b θ₀ =
+      shedTrajectory hf (gnShedRenewalSet hf d α β b θ₀) d α β θ₀ :=
+    funext (gnShedTrajectory_eq_shedTrajectory hf d α β b θ₀)
+  rw [htraj]
+  exact shed_tendsto_minimizer hf (gnShedRenewalSet hf d α β b θ₀) d hα₀ hα₁ hβ₀ hβ₁ θ₀
 
 end RenewalSchedules
 
@@ -433,7 +755,7 @@ section ShedLinearQuad
 variable {M n : ℕ} [NeZero n] {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
 
 /-- Linear error-contraction coefficient $c_{1,t}$ of SHED at iteration `t`. -/
-noncomputable def shedLinearCoeff (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
+@[expose] noncomputable def shedLinearCoeff (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
     (d : ℕ → Fin M → ℕ) (α β : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) : ℝ :=
   (1 - shedMinEigBar hf I d α β θ₀ t / shedRhoBar hf I d α β θ₀ t) +
     (avgLip L / shedRhoBar hf I d α β θ₀ t) *
@@ -453,7 +775,7 @@ theorem shedLinearCoeff_def (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set �
             shedRhoBar hf I d α β θ₀ t) := rfl
 
 /-- Quadratic error coefficient $c_{2,t} = \eta_t \bar{L} / (2 \bar{\rho}_t)$ of SHED. -/
-noncomputable def shedQuadCoeff (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
+@[expose] noncomputable def shedQuadCoeff (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
     (d : ℕ → Fin M → ℕ) (α β : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) : ℝ :=
   shedStepSize hf I d α β θ₀ t * avgLip L / (2 * shedRhoBar hf I d α β θ₀ t)
 
@@ -776,7 +1098,7 @@ variable {M n : ℕ} [NeZero M] [NeZero n]
   {f : Fin M → EuclideanSpace ℝ (Fin n) → ℝ} {κ K L : Fin M → ℝ}
 
 /-- Maximum estimation error `max ‖θ_t - θ*‖ ‖θ_{k_t} - θ*‖` at step `t` of SHED. -/
-noncomputable def shedDelayMaxError (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
+@[expose] noncomputable def shedDelayMaxError (hf : IsFedSmoothStronglyConvex f κ K L) (I : Set ℕ)
     (d : ℕ → Fin M → ℕ) (α β : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) : ℝ :=
   let θStar := minimizerOfStrongConvex (fedCost f) hf.isLocalSmoothStronglyConvex
   max ‖shedTrajectory hf I d α β θ₀ t - θStar‖

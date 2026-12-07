@@ -14,17 +14,17 @@ public import Papers.arxiv_2205_05864.Nonlinear2D
 /-!
 # Section 5: Nonlinear 2D Neumann IBVP, Fourth-Order Boundary Formulas, and 3-Step Solvability
 
-This module formalizes Section 5 and Figure `\ref{sketch}` of `arXiv:2205.05864v1` under standard
+This module formalizes Section 5 and Figure 1 of `arXiv:2205.05864v1` under standard
 Lean axioms:
 
 * Continuous 2D nonlinear convection-diffusion IBVP under Neumann boundary conditions
-  `\eqref{eqn6.1}` (`SatisfiesNonlinearNeumannBC2D`, `SatisfiesNonlinearNeumannIBVP2D`).
-* Five-point fourth-order one-sided boundary difference operators `\eqref{eqna}`
+  Eq. (5.1) (`SatisfiesNonlinearNeumannBC2D`, `SatisfiesNonlinearNeumannIBVP2D`).
+* Five-point fourth-order one-sided boundary difference operators Eq. (5.2)
   (`leftNeumannOp5`, `rightNeumannOp5`, `bottomNeumannOp5`, `topNeumannOp5`) and quantitative
   $O(h_x^4)$ / $O(h_y^4)$ truncation bounds (`leftNeumannOp5_deriv_order4_bound`,
   `neumann_left_order4_bound`, and their right/bottom/top counterparts).
-* Discrete Neumann boundary condition predicate `\eqref{eqn_boundary}`
-  (`SatisfiesDiscreteNeumannBC2D`), the Figure `\ref{sketch}` partition of `barOmega2D` into
+* Discrete Neumann boundary condition predicate Eq. (5.3)
+  (`SatisfiesDiscreteNeumannBC2D`), the Figure 1 partition of `barOmega2D` into
   `solidPoints2D`, `hollowPoints2D`, and `starPoints2D`, stencil threshold characterizations for
   `5 ≤ m₁, 5 ≤ m₂`, and algebraic $2 \times 2$ invertibility at `m₁ = 4`.
 * Explicit 3-step update `neumannStep2D`, time-marched solver `neumannTrajectory2D`, and existence
@@ -32,14 +32,16 @@ Lean axioms:
 
 ## Source correspondence
 
-* `Optimal_convergence_rate_high_dimension.tex`, Section 5 (lines 499--578) and Figure
-  `\ref{sketch}` (`sketch.eps`), `arXiv:2205.05864v1`.
+* `Optimal_convergence_rate_high_dimension.tex`, Section 5 (lines 499--578) and
+  Figure 1 (`sketch.eps`), `arXiv:2205.05864v1`.
 
-## Source notation notes
+## Formalization notes
 
-* In `\eqref{eqn6.4aa}` and `\eqref{eqn6.5aa}` (source lines 565, 567), the compiled source writes
+* In Eqs. (5.3c) and (5.3d) (source lines 565, 567), the compiled source writes
   capital `U_{i1}^k` and `U_{i,m_2-2}^k` in place of `u_{i1}^k` and `u_{i,m_2-2}^k`; we
   formalize the consistent discrete scheme on `w` (`bottomNeumannOp5`, `topNeumannOp5`).
+* See `README.md` (`## Formalization Notes`) regarding the exact `5 ≤ m₁, 5 ≤ m₂` threshold for
+  decoupled 3-step explicit execution and coupled `m₁ = 4` solvability.
 -/
 
 public section
@@ -48,9 +50,9 @@ namespace Papers.arxiv_2205_05864
 
 open Set
 
-/-! ### Section 5.1: Nonlinear Neumann IBVP `\eqref{eqn6.1}` -/
+/-! ### Section 5.1: Nonlinear Neumann IBVP Eq. (5.1) -/
 
-/-- Neumann boundary conditions `\eqref{eqn6.1c}`--`\eqref{eqn6.1d}` for the 2D nonlinear
+/-- Neumann boundary conditions Eqs. (5.1c)--(5.1d) for the 2D nonlinear
 convection-diffusion problem on $\Omega = (L_1, R_1) \times (L_2, R_2)$ over $(0, T]$. -/
 def SatisfiesNonlinearNeumannBC2D (L₁ R₁ L₂ R₂ T : ℝ) (α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ)
     (u : (ℝ × ℝ) → ℝ → ℝ) : Prop :=
@@ -72,7 +74,7 @@ theorem satisfiesNonlinearNeumannBC2D_def (L₁ R₁ L₂ R₂ T : ℝ) (α₁ �
           wordDeriv2D L₁ R₁ L₂ R₂ T [.y] u (x, R₂) t = β₂ x t)) := by rfl
 
 /-- Full 2D nonlinear convection-diffusion IBVP under Neumann boundary conditions
-`\eqref{eqn6.1}`. -/
+Eq. (5.1). -/
 def SatisfiesNonlinearNeumannIBVP2D (L₁ R₁ L₂ R₂ T a b : ℝ) (f g r : ℝ → ℝ)
     (φ : (ℝ × ℝ) → ℝ) (α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ) (u : (ℝ × ℝ) → ℝ → ℝ) : Prop :=
   SatisfiesNonlinearPDE2D L₁ R₁ L₂ R₂ T a b f g r u ∧
@@ -86,10 +88,10 @@ theorem satisfiesNonlinearNeumannIBVP2D_def (L₁ R₁ L₂ R₂ T a b : ℝ) (f
         (∀ xy ∈ Icc L₁ R₁ ×ˢ Icc L₂ R₂, u xy 0 = φ xy) ∧
         SatisfiesNonlinearNeumannBC2D L₁ R₁ L₂ R₂ T α₁ α₂ β₁ β₂ u) := by rfl
 
-/-! ### Section 5.2: Five-Point One-Sided Boundary Difference Operators `\eqref{eqna}` -/
+/-! ### Section 5.2: Five-Point One-Sided Boundary Difference Operators Eq. (5.2) -/
 
 /-- Fourth-order five-point forward difference operator approximating $u_x(L_1, y_j, t)$
-(`\eqref{eqn6.2a}`). -/
+(Eq. (5.2a)). -/
 noncomputable def leftNeumannOp5 (hx : ℝ) (w : ℤ × ℤ → ℝ) (j : ℤ) : ℝ :=
   ((-25 / 12 : ℝ) * w (0, j) + 4 * w (1, j) - 3 * w (2, j) +
     (4 / 3 : ℝ) * w (3, j) - (1 / 4 : ℝ) * w (4, j)) / hx
@@ -106,7 +108,7 @@ theorem leftNeumannOp5_apply (hx : ℝ) (w : ℤ × ℤ → ℝ) (j : ℤ) :
         (4 / 3 : ℝ) * w (3, j) - (1 / 4 : ℝ) * w (4, j)) / hx := by rfl
 
 /-- Fourth-order five-point backward difference operator approximating $u_x(R_1, y_j, t)$
-(`\eqref{eqn6.3a}`). -/
+(Eq. (5.2b)). -/
 noncomputable def rightNeumannOp5 (hx : ℝ) (m₁ : ℕ) (w : ℤ × ℤ → ℝ) (j : ℤ) : ℝ :=
   ((1 / 4 : ℝ) * w ((m₁ : ℤ) - 4, j) - (4 / 3 : ℝ) * w ((m₁ : ℤ) - 3, j) +
     3 * w ((m₁ : ℤ) - 2, j) - 4 * w ((m₁ : ℤ) - 1, j) +
@@ -126,7 +128,7 @@ theorem rightNeumannOp5_apply (hx : ℝ) (m₁ : ℕ) (w : ℤ × ℤ → ℝ) (
         (25 / 12 : ℝ) * w ((m₁ : ℤ), j)) / hx := by rfl
 
 /-- Fourth-order five-point forward difference operator approximating $u_y(x_i, L_2, t)$
-(`\eqref{eqn6.4a}`). -/
+(Eq. (5.2c)). -/
 noncomputable def bottomNeumannOp5 (hy : ℝ) (w : ℤ × ℤ → ℝ) (i : ℤ) : ℝ :=
   ((-25 / 12 : ℝ) * w (i, 0) + 4 * w (i, 1) - 3 * w (i, 2) +
     (4 / 3 : ℝ) * w (i, 3) - (1 / 4 : ℝ) * w (i, 4)) / hy
@@ -143,7 +145,7 @@ theorem bottomNeumannOp5_apply (hy : ℝ) (w : ℤ × ℤ → ℝ) (i : ℤ) :
         (4 / 3 : ℝ) * w (i, 3) - (1 / 4 : ℝ) * w (i, 4)) / hy := by rfl
 
 /-- Fourth-order five-point backward difference operator approximating $u_y(x_i, R_2, t)$
-(`\eqref{eqn6.5a}`). -/
+(Eq. (5.2d)). -/
 noncomputable def topNeumannOp5 (hy : ℝ) (m₂ : ℕ) (w : ℤ × ℤ → ℝ) (i : ℤ) : ℝ :=
   ((1 / 4 : ℝ) * w (i, (m₂ : ℤ) - 4) - (4 / 3 : ℝ) * w (i, (m₂ : ℤ) - 3) +
     3 * w (i, (m₂ : ℤ) - 2) - 4 * w (i, (m₂ : ℤ) - 1) +
@@ -162,7 +164,7 @@ theorem topNeumannOp5_apply (hy : ℝ) (m₂ : ℕ) (w : ℤ × ℤ → ℝ) (i 
         3 * w (i, (m₂ : ℤ) - 2) - 4 * w (i, (m₂ : ℤ) - 1) +
         (25 / 12 : ℝ) * w (i, (m₂ : ℤ))) / hy := by rfl
 
-/-! ### Section 5.3: Fourth-Order One-Sided Boundary Truncation Bounds `\eqref{eqna}` -/
+/-! ### Section 5.3: Fourth-Order One-Sided Boundary Truncation Bounds Eq. (5.2) -/
 
 private lemma memSmooth2D_mono_neumann {L₁ R₁ L₂ R₂ T : ℝ} {px py pt px' py' pt' : ℕ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (hx : px ≤ px') (hy : py ≤ py') (ht : pt ≤ pt')
@@ -294,7 +296,7 @@ private lemma ySlice_contDiff5_bounds {L₁ R₁ L₂ R₂ T : ℝ} {u : (ℝ ×
   rw [hy_iter 5 le_rfl s hs]
   simpa only [List.replicate] using hMy5 ((x, s), t) (mem_closedCylinder2D_iff.mpr ⟨⟨hx0, hs⟩, ht0⟩)
 
-/-- Quantitative fourth-order bound for `\eqref{eqn6.2a}` against $u_x(L_1, y_j, t_k)$ for all
+/-- Quantitative fourth-order bound for Eq. (5.2a) against $u_x(L_1, y_j, t_k)$ for all
 $0 \le k \le n$ and $0 \le j \le m_2$. -/
 theorem leftNeumannOp5_deriv_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {u : (ℝ × ℝ) → ℝ → ℝ}
     (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T) (hu : MemSmooth2D L₁ R₁ L₂ R₂ T 5 5 0 u) :
@@ -312,7 +314,7 @@ theorem leftNeumannOp5_deriv_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {u : (�
   rw [hd1 L₁ (left_mem_Icc.mpr h₁.le)] at hbd
   simpa only [leftNeumannOp5_apply, sampleGrid2D_apply, gridPoint2D_def] using hbd
 
-/-- Quantitative fourth-order bound for `\eqref{eqn6.3a}` against $u_x(R_1, y_j, t_k)$ for all
+/-- Quantitative fourth-order bound for Eq. (5.2b) against $u_x(R_1, y_j, t_k)$ for all
 $0 \le k \le n$ and $0 \le j \le m_2$. -/
 theorem rightNeumannOp5_deriv_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {u : (ℝ × ℝ) → ℝ → ℝ}
     (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T) (hu : MemSmooth2D L₁ R₁ L₂ R₂ T 5 5 0 u) :
@@ -330,7 +332,7 @@ theorem rightNeumannOp5_deriv_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {u : (�
   rw [hd1 R₁ (right_mem_Icc.mpr h₁.le)] at hbd
   simpa only [rightNeumannOp5_apply, sampleGrid2D_apply, gridPoint2D_def] using hbd
 
-/-- Quantitative fourth-order bound for `\eqref{eqn6.4a}` against $u_y(x_i, L_2, t_k)$ for all
+/-- Quantitative fourth-order bound for Eq. (5.2c) against $u_y(x_i, L_2, t_k)$ for all
 $0 \le k \le n$ and $0 \le i \le m_1$. -/
 theorem bottomNeumannOp5_deriv_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {u : (ℝ × ℝ) → ℝ → ℝ}
     (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T) (hu : MemSmooth2D L₁ R₁ L₂ R₂ T 5 5 0 u) :
@@ -348,7 +350,7 @@ theorem bottomNeumannOp5_deriv_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {u : (
   rw [hd1 L₂ (left_mem_Icc.mpr h₂.le)] at hbd
   simpa only [bottomNeumannOp5_apply, sampleGrid2D_apply, gridPoint2D_def] using hbd
 
-/-- Quantitative fourth-order bound for `\eqref{eqn6.5a}` against $u_y(x_i, R_2, t_k)$ for all
+/-- Quantitative fourth-order bound for Eq. (5.2d) against $u_y(x_i, R_2, t_k)$ for all
 $0 \le k \le n$ and $0 \le i \le m_1$. -/
 theorem topNeumannOp5_deriv_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {u : (ℝ × ℝ) → ℝ → ℝ}
     (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T) (hu : MemSmooth2D L₁ R₁ L₂ R₂ T 5 5 0 u) :
@@ -366,7 +368,7 @@ theorem topNeumannOp5_deriv_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {u : (ℝ
   rw [hd1 R₂ (right_mem_Icc.mpr h₂.le)] at hbd
   simpa only [topNeumannOp5_apply, sampleGrid2D_apply, gridPoint2D_def] using hbd
 
-/-- Fourth-order boundary consistency bound `\eqref{eqn6.2a}` against $\alpha_1(y_j, t_k)$ for
+/-- Fourth-order boundary consistency bound Eq. (5.2a) against $\alpha_1(y_j, t_k)$ for
 $1 \le k \le n$ and $0 \le j \le m_2$. -/
 theorem neumann_left_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -383,7 +385,7 @@ theorem neumann_left_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {α₁ α₂ β�
     (gridTime T n k) (gridTime_mem_Ioc hT hn hk1 hkn)).1]
   exact hC m₁ m₂ n hm₁ hm₂ hn k hkn j hj0 hjm
 
-/-- Fourth-order boundary consistency bound `\eqref{eqn6.3a}` against $\alpha_2(y_j, t_k)$ for
+/-- Fourth-order boundary consistency bound Eq. (5.2b) against $\alpha_2(y_j, t_k)$ for
 $1 \le k \le n$ and $0 \le j \le m_2$. -/
 theorem neumann_right_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -400,7 +402,7 @@ theorem neumann_right_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {α₁ α₂ β
     (gridTime T n k) (gridTime_mem_Ioc hT hn hk1 hkn)).2]
   exact hC m₁ m₂ n hm₁ hm₂ hn k hkn j hj0 hjm
 
-/-- Fourth-order boundary consistency bound `\eqref{eqn6.4a}` against $\beta_1(x_i, t_k)$ for
+/-- Fourth-order boundary consistency bound Eq. (5.2c) against $\beta_1(x_i, t_k)$ for
 $1 \le k \le n$ and $1 \le i \le m_1 - 1$. -/
 theorem neumann_bottom_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -417,7 +419,7 @@ theorem neumann_bottom_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {α₁ α₂ �
     (gridTime T n k) (gridTime_mem_Ioc hT hn hk1 hkn)).1]
   exact hC m₁ m₂ n hm₁ hm₂ hn k hkn i (by omega) (by omega)
 
-/-- Fourth-order boundary consistency bound `\eqref{eqn6.5a}` against $\beta_2(x_i, t_k)$ for
+/-- Fourth-order boundary consistency bound Eq. (5.2d) against $\beta_2(x_i, t_k)$ for
 $1 \le k \le n$ and $1 \le i \le m_1 - 1$. -/
 theorem neumann_top_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -434,9 +436,9 @@ theorem neumann_top_order4_bound {L₁ R₁ L₂ R₂ T : ℝ} {α₁ α₂ β�
     (gridTime T n k) (gridTime_mem_Ioc hT hn hk1 hkn)).2]
   exact hC m₁ m₂ n hm₁ hm₂ hn k hkn i (by omega) (by omega)
 
-/-! ### Section 5.4: Discrete Boundary Equations `\eqref{eqn_boundary}` & Figure `\ref{sketch}` -/
+/-! ### Section 5.4: Discrete Boundary Equations Eq. (5.3) & Figure 1 -/
 
-/-- Discrete Neumann boundary equations `\eqref{eqn6.2aa}`--`\eqref{eqn6.5aa}` at time $t$ for a
+/-- Discrete Neumann boundary equations Eqs. (5.3a)--(5.3d) at time $t$ for a
 2D grid function $w : \mathbb{Z} \times \mathbb{Z} \to \mathbb{R}$. -/
 def SatisfiesDiscreteNeumannBC2D (L₁ R₁ L₂ R₂ : ℝ) (m₁ m₂ : ℕ)
     (α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ) (t : ℝ) (w : ℤ × ℤ → ℝ) : Prop :=
@@ -457,7 +459,7 @@ theorem satisfiesDiscreteNeumannBC2D_def (L₁ R₁ L₂ R₂ : ℝ) (m₁ m₂ 
         bottomNeumannOp5 (gridStep L₂ R₂ m₂) w i = β₁ (gridCoord L₁ R₁ m₁ i) t ∧
           topNeumannOp5 (gridStep L₂ R₂ m₂) m₂ w i = β₂ (gridCoord L₁ R₁ m₁ i) t)) := by rfl
 
-/-- Solid interior grid points (filled circles $\bullet$ in Figure `\ref{sketch}`), equal to
+/-- Solid interior grid points (filled circles $\bullet$ in Figure 1), equal to
 `omega2D m₁ m₂`. -/
 def solidPoints2D (m₁ m₂ : ℕ) : Finset (ℤ × ℤ) :=
   omega2D m₁ m₂
@@ -470,7 +472,7 @@ theorem mem_solidPoints2D_iff {m₁ m₂ : ℕ} {ij : ℤ × ℤ} :
       (1 ≤ ij.1 ∧ ij.1 ≤ (m₁ : ℤ) - 1) ∧ (1 ≤ ij.2 ∧ ij.2 ≤ (m₂ : ℤ) - 1) := by
   rw [solidPoints2D_def, mem_omega2D_iff]
 
-/-- Hollow non-corner boundary grid points (open circles $\circ$ in Figure `\ref{sketch}`). -/
+/-- Hollow non-corner boundary grid points (open circles $\circ$ in Figure 1). -/
 def hollowPoints2D (m₁ m₂ : ℕ) : Finset (ℤ × ℤ) :=
   (gamma2D m₁ m₂).filter (fun ij ↦ (0 < ij.1 ∧ ij.1 < (m₁ : ℤ)) ∨ (0 < ij.2 ∧ ij.2 < (m₂ : ℤ)))
 
@@ -486,7 +488,7 @@ theorem mem_hollowPoints2D_iff {m₁ m₂ : ℕ} {ij : ℤ × ℤ} :
   rw [hollowPoints2D_def, Finset.mem_filter, mem_gamma2D_iff, mem_barOmega2D_iff, mem_omega2D_iff]
   omega
 
-/-- Corner grid points (stars $\star$ in Figure `\ref{sketch}`). -/
+/-- Corner grid points (stars $\star$ in Figure 1). -/
 def starPoints2D (m₁ m₂ : ℕ) : Finset (ℤ × ℤ) :=
   (gamma2D m₁ m₂).filter
     (fun ij ↦ (ij.1 = 0 ∨ ij.1 = (m₁ : ℤ)) ∧ (ij.2 = 0 ∨ ij.2 = (m₂ : ℤ)))
@@ -525,7 +527,7 @@ theorem hollowPoints2D_disjoint_starPoints2D (m₁ m₂ : ℕ) :
     rw [mem_hollowPoints2D_iff] at hh; rw [mem_starPoints2D_iff] at hst; omega
 
 /-- `solidPoints2D`, `hollowPoints2D`, and `starPoints2D` form an exact partition of
-`barOmega2D m₁ m₂` matching Figure `\ref{sketch}`. -/
+`barOmega2D m₁ m₂` matching Figure 1. -/
 theorem solid_union_hollow_union_star_eq_barOmega2D (m₁ m₂ : ℕ) :
     solidPoints2D m₁ m₂ ∪ hollowPoints2D m₁ m₂ ∪ starPoints2D m₁ m₂ = barOmega2D m₁ m₂ := by
   ext ij
@@ -564,7 +566,7 @@ theorem topStencil_mem_solid_iff {m₁ m₂ : ℕ} {i : ℤ} (hi1 : 1 ≤ i) (hi
   simp only [mem_solidPoints2D_iff]; omega
 
 /-- Even at `m₁ = 4`, where `(4, j) ∉ solidPoints2D 4 m₂` prevents decoupled Step `(ii)` ordering,
-the left and right equations `\eqref{eqn6.2aa}`--`\eqref{eqn6.3aa}` form a nonsingular
+the left and right equations Eqs. (5.3a)--(5.3b) form a nonsingular
 $2 \times 2$ system (determinant $-77/18 \ne 0$) with a unique solution `(u₀, u₄)` given
 interior values `(u₁, u₂, u₃)`. -/
 theorem leftRightNeumannOp5_m1_eq_4_existsUnique {hx : ℝ} (hhx : hx ≠ 0)
@@ -590,7 +592,7 @@ theorem leftRightNeumannOp5_m1_eq_4_existsUnique {hx : ℝ} (hhx : hx ≠ 0)
 
 /-! ### Section 5.5: Explicit Three-Step Solver and Scheme Solvability -/
 
-/-- Explicit Step `(ii)`/`(iii)` solve of `\eqref{eqn6.2aa}` for $w_{0,j}$. -/
+/-- Explicit Step `(ii)`/`(iii)` solve of Eq. (5.3a) for $w_{0,j}$. -/
 noncomputable def solveLeftNeumann5 (hx αval : ℝ) (u : ℤ × ℤ → ℝ) (j : ℤ) : ℝ :=
   (12 / 25 : ℝ) * (4 * u (1, j) - 3 * u (2, j) + (4 / 3 : ℝ) * u (3, j) -
     (1 / 4 : ℝ) * u (4, j) - hx * αval)
@@ -606,7 +608,7 @@ theorem solveLeftNeumann5_apply (hx αval : ℝ) (u : ℤ × ℤ → ℝ) (j : �
       (12 / 25 : ℝ) * (4 * u (1, j) - 3 * u (2, j) + (4 / 3 : ℝ) * u (3, j) -
         (1 / 4 : ℝ) * u (4, j) - hx * αval) := by rfl
 
-/-- Explicit Step `(ii)`/`(iii)` solve of `\eqref{eqn6.3aa}` for $w_{m_1,j}$. -/
+/-- Explicit Step `(ii)`/`(iii)` solve of Eq. (5.3b) for $w_{m_1,j}$. -/
 noncomputable def solveRightNeumann5 (hx αval : ℝ) (m₁ : ℕ) (u : ℤ × ℤ → ℝ) (j : ℤ) : ℝ :=
   (12 / 25 : ℝ) * (4 * u ((m₁ : ℤ) - 1, j) - 3 * u ((m₁ : ℤ) - 2, j) +
     (4 / 3 : ℝ) * u ((m₁ : ℤ) - 3, j) - (1 / 4 : ℝ) * u ((m₁ : ℤ) - 4, j) + hx * αval)
@@ -624,7 +626,7 @@ theorem solveRightNeumann5_apply (hx αval : ℝ) (m₁ : ℕ) (u : ℤ × ℤ �
         (4 / 3 : ℝ) * u ((m₁ : ℤ) - 3, j) - (1 / 4 : ℝ) * u ((m₁ : ℤ) - 4, j) + hx * αval) := by
   rfl
 
-/-- Explicit Step `(ii)` solve of `\eqref{eqn6.4aa}` for $w_{i,0}$. -/
+/-- Explicit Step `(ii)` solve of Eq. (5.3c) for $w_{i,0}$. -/
 noncomputable def solveBottomNeumann5 (hy βval : ℝ) (u : ℤ × ℤ → ℝ) (i : ℤ) : ℝ :=
   (12 / 25 : ℝ) * (4 * u (i, 1) - 3 * u (i, 2) + (4 / 3 : ℝ) * u (i, 3) -
     (1 / 4 : ℝ) * u (i, 4) - hy * βval)
@@ -640,7 +642,7 @@ theorem solveBottomNeumann5_apply (hy βval : ℝ) (u : ℤ × ℤ → ℝ) (i :
       (12 / 25 : ℝ) * (4 * u (i, 1) - 3 * u (i, 2) + (4 / 3 : ℝ) * u (i, 3) -
         (1 / 4 : ℝ) * u (i, 4) - hy * βval) := by rfl
 
-/-- Explicit Step `(ii)` solve of `\eqref{eqn6.5aa}` for $w_{i,m_2}$. -/
+/-- Explicit Step `(ii)` solve of Eq. (5.3d) for $w_{i,m_2}$. -/
 noncomputable def solveTopNeumann5 (hy βval : ℝ) (m₂ : ℕ) (u : ℤ × ℤ → ℝ) (i : ℤ) : ℝ :=
   (12 / 25 : ℝ) * (4 * u (i, (m₂ : ℤ) - 1) - 3 * u (i, (m₂ : ℤ) - 2) +
     (4 / 3 : ℝ) * u (i, (m₂ : ℤ) - 3) - (1 / 4 : ℝ) * u (i, (m₂ : ℤ) - 4) + hy * βval)
@@ -680,7 +682,7 @@ theorem topNeumannOp5_eq_iff {hy : ℝ} (hhy : hy ≠ 0) (m₂ : ℕ) (u : ℤ �
   simp only [topNeumannOp5_apply, solveTopNeumann5_apply]
   constructor <;> intro h <;> field_simp at h ⊢ <;> linarith
 
-/-- Step `(i)` solid-point explicit update from `\eqref{eqn4.3a}`. -/
+/-- Step `(i)` solid-point explicit update from Eq. (4.2a). -/
 noncomputable def neumannSolidUpdate2D (L₁ R₁ L₂ R₂ T a b : ℝ) (f g r : ℝ → ℝ)
     (m₁ m₂ n : ℕ) (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   w ij + tauStep T n *
@@ -737,9 +739,9 @@ theorem neumannHollowUpdate2D_def (L₁ R₁ L₂ R₂ T : ℝ) (α₁ α₂ β�
       else uSolid ij := by rfl
 
 /-- Explicit 3-step update advancing level $k$ values $w$ to level $k + 1$ according to
-Figure `\ref{sketch}`: (i) solid points via `\eqref{eqn4.3a}`, (ii) hollow points via
-`\eqref{eqn6.2aa}`--`\eqref{eqn6.5aa}`, and (iii) star corners via
-`\eqref{eqn6.2aa}`--`\eqref{eqn6.3aa}`. -/
+Figure 1: (i) solid points via Eq. (4.2a), (ii) hollow points via
+Eqs. (5.3a)--(5.3d), and (iii) star corners via
+Eqs. (5.3a)--(5.3b). -/
 noncomputable def neumannStep2D (L₁ R₁ L₂ R₂ T a b : ℝ) (f g r : ℝ → ℝ)
     (α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ) (m₁ m₂ n k : ℕ) (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   let uSolid := neumannSolidUpdate2D L₁ R₁ L₂ R₂ T a b f g r m₁ m₂ n w
@@ -854,7 +856,7 @@ private lemma neumannHollow_eq_neumannStep_of_interior_i {L₁ R₁ L₂ R₂ T 
   · rfl
 
 /-- For `5 ≤ m₁` and `5 ≤ m₂`, the explicit 3-step update `neumannStep2D` satisfies both the
-interior corrected equation `\eqref{eqn4.3a}` on `omega2D` and `SatisfiesDiscreteNeumannBC2D` at
+interior corrected equation Eq. (4.2a) on `omega2D` and `SatisfiesDiscreteNeumannBC2D` at
 `gridTime T n (k + 1)`. -/
 theorem neumannStep2D_satisfies_equations {L₁ R₁ L₂ R₂ T a b : ℝ} {f g r : ℝ → ℝ}
     {α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ} {m₁ m₂ n : ℕ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -999,8 +1001,8 @@ theorem neumannStep2D_unique {L₁ R₁ L₂ R₂ T a b : ℝ} {f g r : ℝ → 
   · exact hhollow ij h
   · exact hstar ij h
 
-/-- Solution predicate for the nonlinear 2D Neumann difference scheme (`\eqref{eqn4.3a}`,
-initial condition `\eqref{eqn4.3b}`, and discrete boundary equations `\eqref{eqn_boundary}`). -/
+/-- Solution predicate for the nonlinear 2D Neumann difference scheme (Eq. (4.2a),
+initial condition Eq. (4.2b), and discrete boundary equations Eq. (5.3)). -/
 def IsNonlinearNeumannSchemeSol (L₁ R₁ L₂ R₂ T a b : ℝ) (f g r : ℝ → ℝ)
     (φ : (ℝ × ℝ) → ℝ) (α₁ α₂ β₁ β₂ : ℝ → ℝ → ℝ) (m₁ m₂ n : ℕ)
     (v : ℕ → ℤ × ℤ → ℝ) : Prop :=

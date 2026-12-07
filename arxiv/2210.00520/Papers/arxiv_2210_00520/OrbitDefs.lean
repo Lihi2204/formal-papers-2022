@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayak Bhattacharjee, Vikash Kumar Dubey,
    Archan Mukhopadhyay, Sagar Chakraborty, "Periodic orbits in deterministic discrete-time
-   evolutionary game dynamics: An information-theoretic perspective", arXiv:2210.00520 (v1),
+   evolutionary game dynamics: An information-theoretic perspective", arXiv:2210.00520 (v3),
    https://arxiv.org/abs/2210.00520, DOI: https://doi.org/10.1103/PhysRevE.107.064405. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ public import Papers.arxiv_2210_00520.Defs
 This module defines two-strategy scalar evolutionary maps, prime periodic orbits, heterogeneity
 orbits (HO), heterogeneity stable orbits (HSO), information stable orbits (ISO) for replicator,
 incentive, and escort-incentive maps, and the compact ISO residual functional from
-`arXiv:2210.00520v1`. Discrete-time local asymptotic stability is imported from the canonical
+`arXiv:2210.00520v3`. Discrete-time local asymptotic stability is imported from the canonical
 carrier `Dynamics.IsDiscreteLocallyAsymptoticallyStable`.
 
 ## Main declarations
@@ -41,7 +41,7 @@ carrier `Dynamics.IsDiscreteLocallyAsymptoticallyStable`.
 
 ## Source correspondence
 
-Source file: `pre_resub2.tex` (`arXiv:2210.00520v1`):
+Source file: `pre_resub2.tex` (`arXiv:2210.00520v3`):
 - Sec. III, Def. 1a,
   Def. 1b, Def. 2a,
   Def. 2b, Def. 2c, Eq. .

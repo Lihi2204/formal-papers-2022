@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Grübel, Richard Krug, Martin Schmidt,
    Winnifried Wollner, "A Successive Linear Relaxation Method for MINLPs with Multivariate
-   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v1), https://arxiv.org/abs/2208.06444.
+   Lipschitz Continuous Nonlinearities", arXiv:2208.06444 (v2), https://arxiv.org/abs/2208.06444.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -70,7 +70,7 @@ reformulation.
 
 ## Formalization Notes
 
-In `arXiv:2208.06444v1`, Section 3.1 (`algorithm.tex`, lines 112–149) replaces a maximizing box
+In `arXiv:2208.06444v2`, Section 3.1 (`algorithm.tex`, lines 112–149) replaces a maximizing box
 vertex in $\lVert x_{I_i} - m_i^k(j) \rVert$ with $\overline{v}_i^k(j)$ to obtain the bound
 $\frac{1}{2}\lVert \overline{v}_i^k(j) - \underline{v}_i^k(j) \rVert$ (and similarly bounds child
 box widths in Theorem 3.6). Antipodal vertices need not have equal norm unless `IsMonotoneSeminorm`

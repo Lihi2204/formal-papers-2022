@@ -61,13 +61,13 @@ Selection" (`arXiv:2207.11099`).
   `assortmentPricedCost`, `pricedProblem_decomposes`.
 - `main.tex`, Section 4.1 and Section 4.2: `subproblemObj`, `PipelineSimplex`, `dualIndexKernel`,
   `exists_stationary_pipelineMeasure`.
-- `main.tex`, Lemma 1 (`\label{lem:seperability}`, lines 470–473):
+- `main.tex`, Lemma 1 (lines 470–473):
   `stationaryOvershoot`, `stationaryFastOrder`, `stationarySlowOrder`, `stationaryOvershootLaw`,
   `stationaryFastOrderLaw`, `stationarySlowOrderLaw`,
   `stationary_overshoot_law_indep_baseStockFast`,
   `stationary_fastOrder_law_indep_baseStockFast`,
   `stationary_slowOrder_law_indep_baseStockFast`.
-- `main.tex`, Lemma 2 (`\label{lem:optimalS}`, lines 482–488):
+- `main.tex`, Lemma 2 (lines 482–488):
   `optimalBaseStockFast`, `optimalBaseStockFast_eq_quantile`,
   `isMinOn_productCost_optimalBaseStockFast`, `isMinOn_subproblemObj_optimalBaseStockFast`,
   `isLeast_minimizers_productCost`.
@@ -387,8 +387,8 @@ noncomputable def stationaryOvershootLaw (p : ProductSpec) {Δ : ℝ}
 
 theorem stationaryOvershootLaw_def (p : ProductSpec) {Δ : ℝ}
     (π : Measure (PipelineSimplex (p.leadDiff + 1) Δ)) (μ_D : Measure ℝ) :
-    stationaryOvershootLaw p π μ_D = (π.prod μ_D).map stationaryOvershoot := by
-  unfold stationaryOvershootLaw; rfl
+    stationaryOvershootLaw p π μ_D = (π.prod μ_D).map stationaryOvershoot :=
+  stationaryOvershootLaw.eq_1 p π μ_D
 
 /-- Stationary distribution of the fast-mode order `Q_{j,f}` under `π × μ_D`
 (a function of `Δ` only). -/
@@ -398,8 +398,8 @@ noncomputable def stationaryFastOrderLaw (p : ProductSpec) {Δ : ℝ}
 
 theorem stationaryFastOrderLaw_def (p : ProductSpec) {Δ : ℝ}
     (π : Measure (PipelineSimplex (p.leadDiff + 1) Δ)) (μ_D : Measure ℝ) :
-    stationaryFastOrderLaw p π μ_D = (π.prod μ_D).map stationaryFastOrder := by
-  unfold stationaryFastOrderLaw; rfl
+    stationaryFastOrderLaw p π μ_D = (π.prod μ_D).map stationaryFastOrder :=
+  stationaryFastOrderLaw.eq_1 p π μ_D
 
 /-- Stationary distribution of the slow-mode order `Q_{j,s}` under `π × μ_D`
 (a function of `Δ` only). -/
@@ -409,10 +409,10 @@ noncomputable def stationarySlowOrderLaw (p : ProductSpec) {Δ : ℝ}
 
 theorem stationarySlowOrderLaw_def (p : ProductSpec) {Δ : ℝ}
     (π : Measure (PipelineSimplex (p.leadDiff + 1) Δ)) (μ_D : Measure ℝ) :
-    stationarySlowOrderLaw p π μ_D = (π.prod μ_D).map stationarySlowOrder := by
-  unfold stationarySlowOrderLaw; rfl
+    stationarySlowOrderLaw p π μ_D = (π.prod μ_D).map stationarySlowOrder :=
+  stationarySlowOrderLaw.eq_1 p π μ_D
 
-/-- **Lemma 1 (`\label{lem:seperability}`, overshoot law invariance)**: for any stochastic demand
+/-- **Lemma 1 (overshoot law invariance)**: for any stochastic demand
 process `D : Ω → ℕ → ℝ` and initial inventory offset `initOffset`, the distribution of the
 overshoot `O^t_j` at every period `t` is invariant under changing `S_{j,f}`. -/
 theorem stationary_overshoot_law_indep_baseStockFast {Ω : Type*} [MeasurableSpace Ω]
@@ -424,7 +424,7 @@ theorem stationary_overshoot_law_indep_baseStockFast {Ω : Type*} [MeasurableSpa
   ext ω
   exact overshoot_indep_baseStockFast p S_f₁ S_f₂ Δ (D ω) (by ring) initFast initSlow t
 
-/-- **Lemma 1 (`\label{lem:seperability}`, fast-order law invariance)**: the distribution of the
+/-- **Lemma 1 (fast-order law invariance)**: the distribution of the
 fast-mode shipment size `Q^t_{j,f}` at every period `t` is invariant under changing `S_{j,f}`. -/
 theorem stationary_fastOrder_law_indep_baseStockFast {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (p : ProductSpec) (S_f₁ S_f₂ Δ initOffset : ℝ)
@@ -435,7 +435,7 @@ theorem stationary_fastOrder_law_indep_baseStockFast {Ω : Type*} [MeasurableSpa
   ext ω
   exact fastOrder_indep_baseStockFast p S_f₁ S_f₂ Δ (D ω) (by ring) initFast initSlow t
 
-/-- **Lemma 1 (`\label{lem:seperability}`, slow-order law invariance)**: the distribution of the
+/-- **Lemma 1 (slow-order law invariance)**: the distribution of the
 slow-mode shipment size `Q^t_{j,s}` at every period `t` is invariant under changing `S_{j,f}`. -/
 theorem stationary_slowOrder_law_indep_baseStockFast {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (p : ProductSpec) (S_f₁ S_f₂ Δ initOffset : ℝ)
@@ -647,20 +647,20 @@ theorem productCost_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     productCost P D_lead O p S_f q_f q_s =
       p.holdingCost * ∫ ω, max (S_f - (D_lead ω - O ω)) 0 ∂P +
         p.penaltyCost * ∫ ω, max ((D_lead ω - O ω) - S_f) 0 ∂P +
-        p.costFast * q_f + p.costSlow * q_s := by
-  unfold productCost; rfl
+        p.costFast * q_f + p.costSlow * q_s :=
+  productCost.eq_1 P D_lead O p S_f q_f q_s
 
 /-- Single-product steady-state expected carbon emissions `E_j(S_{j,f}, Δ_j)`. -/
 def productEmission (p : ProductSpec) (q_f q_s : ℝ) : ℝ :=
   p.emissionFast * q_f + p.emissionSlow * q_s
 
 theorem productEmission_def (p : ProductSpec) (q_f q_s : ℝ) :
-    productEmission p q_f q_s = p.emissionFast * q_f + p.emissionSlow * q_s := by
-  unfold productEmission; rfl
+    productEmission p q_f q_s = p.emissionFast * q_f + p.emissionSlow * q_s :=
+  productEmission.eq_1 p q_f q_s
 
 @[simp] theorem productEmission_apply (p : ProductSpec) (q_f q_s : ℝ) :
     productEmission p q_f q_s = p.emissionFast * q_f + p.emissionSlow * q_s := by
-  rw [productEmission_def]
+  rw [productEmission_def p]
 
 /-- Column generation subproblem objective `(SP(j))` at dual multipliers `(η, υ_j)`. -/
 noncomputable def subproblemObj {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -670,8 +670,8 @@ noncomputable def subproblemObj {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
 theorem subproblemObj_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (D_lead O : Ω → ℝ) (p : ProductSpec) (η υ S_f q_f q_s : ℝ) :
     subproblemObj P D_lead O p η υ S_f q_f q_s =
-      productCost P D_lead O p S_f q_f q_s - η * productEmission p q_f q_s - υ := by
-  unfold subproblemObj; rfl
+      productCost P D_lead O p S_f q_f q_s - η * productEmission p q_f q_s - υ :=
+  subproblemObj.eq_1 P D_lead O p η υ S_f q_f q_s
 
 /-- Carbon-priced single-product expected cost `\tilde{C}_j` at carbon price `c^e`
 (Problem `(\tilde{P})`). -/
@@ -682,8 +682,8 @@ noncomputable def pricedProductCost {Ω : Type*} [MeasurableSpace Ω] (P : Measu
 theorem pricedProductCost_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (D_lead O : Ω → ℝ) (p : ProductSpec) (c_e S_f q_f q_s : ℝ) :
     pricedProductCost P D_lead O p c_e S_f q_f q_s =
-      productCost P D_lead O p S_f q_f q_s + c_e * productEmission p q_f q_s := by
-  unfold pricedProductCost; rfl
+      productCost P D_lead O p S_f q_f q_s + c_e * productEmission p q_f q_s :=
+  pricedProductCost.eq_1 P D_lead O p c_e S_f q_f q_s
 
 /-- **Newsvendor reduction of single-product cost**: `productCost` splits into
 `ProbabilityTheory.rvNewsvendorObj P (fun ω ↦ D_lead ω - O ω) p.holdingCost p.penaltyCost S_f`
@@ -710,7 +710,7 @@ theorem subproblemObj_eq_rvNewsvendorObj_add {Ω : Type*} [MeasurableSpace Ω] {
         p.holdingCost p.penaltyCost S_f +
         ((p.costFast - η * p.emissionFast) * q_f +
           (p.costSlow - η * p.emissionSlow) * q_s - υ) := by
-  rw [subproblemObj_def, productCost_eq_rvNewsvendorObj_add hLO, productEmission_apply]
+  rw [subproblemObj_def _ _ _ p, productCost_eq_rvNewsvendorObj_add hLO p, productEmission_apply p]
   ring
 
 /-- Carbon-priced single-product cost coincides with the column-generation subproblem `(SP(j))`
@@ -719,7 +719,7 @@ theorem pricedProductCost_eq_subproblemObj {Ω : Type*} [MeasurableSpace Ω] (P 
     (D_lead O : Ω → ℝ) (p : ProductSpec) (c_e S_f q_f q_s : ℝ) :
     pricedProductCost P D_lead O p c_e S_f q_f q_s =
       subproblemObj P D_lead O p (-c_e) 0 S_f q_f q_s := by
-  rw [pricedProductCost_def, subproblemObj_def]
+  rw [pricedProductCost_def _ _ _ p, subproblemObj_def _ _ _ p]
   ring
 
 /-! ### 5. Lemma 2: Optimal Fast Base-Stock Level and `(\tilde{P})` -/
@@ -734,15 +734,15 @@ theorem optimalBaseStockFast_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
     (L_eff : Ω → ℝ) (p : ProductSpec) :
     optimalBaseStockFast P L_eff p =
       sInf {S : ℝ | p.penaltyCost / (p.penaltyCost + p.holdingCost) ≤
-        P.real {ω | L_eff ω ≤ S}} := by
-  unfold optimalBaseStockFast; rfl
+        P.real {ω | L_eff ω ≤ S}} :=
+  optimalBaseStockFast.eq_1 P L_eff p
 
 @[simp] theorem optimalBaseStockFast_apply {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (L_eff : Ω → ℝ) (p : ProductSpec) :
     optimalBaseStockFast P L_eff p =
       sInf {S : ℝ | p.penaltyCost / (p.penaltyCost + p.holdingCost) ≤
         P.real {ω | L_eff ω ≤ S}} := by
-  rw [optimalBaseStockFast_def]
+  rw [optimalBaseStockFast_def _ _ p]
 
 /-- `optimalBaseStockFast P L_eff p` coincides with the pushforward measure quantile
 `(P.map L_eff).quantile (ProbabilityTheory.criticalFractile p.holdingCost p.penaltyCost)`. -/
@@ -751,9 +751,9 @@ theorem optimalBaseStockFast_eq_quantile {Ω : Type*} [MeasurableSpace Ω] {P : 
     optimalBaseStockFast P L_eff p =
       (P.map L_eff).quantile
         (ProbabilityTheory.criticalFractile p.holdingCost p.penaltyCost) := by
-  rw [optimalBaseStockFast_apply, ProbabilityTheory.map_quantile_criticalFractile_eq_sInf hL]
+  rw [optimalBaseStockFast_apply _ _ p, ProbabilityTheory.map_quantile_criticalFractile_eq_sInf hL]
 
-/-- **Lemma 2 (`\label{lem:optimalS}`, global optimality for `productCost`)**: for fixed `Δ_j`
+/-- **Lemma 2 (global optimality for `productCost`)**: for fixed `Δ_j`
 (hence fixed overshoot `O` and order rates `q_f, q_s`), `optimalBaseStockFast P (D_lead - O) p`
 globally minimizes `S_f ↦ productCost P D_lead O p S_f q_f q_s` on `ℝ`. -/
 theorem isMinOn_productCost_optimalBaseStockFast {Ω : Type*} [MeasurableSpace Ω]
@@ -770,7 +770,7 @@ theorem isMinOn_productCost_optimalBaseStockFast {Ω : Type*} [MeasurableSpace �
   simp only [Set.mem_ofPred_eq] at hmin
   linarith
 
-/-- **Lemma 2 (`\label{lem:optimalS}`, global optimality for `(SP(j))`)**:
+/-- **Lemma 2 (global optimality for `(SP(j))`)**:
 `optimalBaseStockFast P (D_lead - O) p` globally minimizes the column-generation subproblem
 objective `S_f ↦ subproblemObj P D_lead O p η υ S_f q_f q_s` on `ℝ`. -/
 theorem isMinOn_subproblemObj_optimalBaseStockFast {Ω : Type*} [MeasurableSpace Ω]
@@ -788,7 +788,7 @@ theorem isMinOn_subproblemObj_optimalBaseStockFast {Ω : Type*} [MeasurableSpace
   simp only [Set.mem_ofPred_eq] at hmin
   linarith
 
-/-- **Lemma 2 (`\label{lem:optimalS}`, least global minimizer)**:
+/-- **Lemma 2 (least global minimizer)**:
 `optimalBaseStockFast P (D_lead - O) p` is the least element of the set of global minimizers
 of `S_f ↦ productCost P D_lead O p S_f q_f q_s`. -/
 theorem isLeast_minimizers_productCost {Ω : Type*} [MeasurableSpace Ω]
@@ -829,8 +829,8 @@ theorem assortmentPricedCost_def {J : Type*} [Fintype J] [DecidableEq J] [Nonemp
     (S_f q_f q_s : J → ℝ) :
     assortmentPricedCost P D_lead O A c_e S_f q_f q_s =
       ∑ j : J, pricedProductCost P (D_lead j) (O j) (A.product j) c_e
-        (S_f j) (q_f j) (q_s j) := by
-  unfold assortmentPricedCost; rfl
+        (S_f j) (q_f j) (q_s j) :=
+  assortmentPricedCost.eq_1 P D_lead O A c_e S_f q_f q_s
 
 /-- **Product-by-product decomposition of Problem `(\tilde{P})`** (lines 420–425 of `main.tex`):
 the assortment-wide carbon-priced objective `\tilde{C}` equals the sum over `j ∈ J` of the
@@ -851,7 +851,8 @@ theorem pricedProblem_decomposes {J : Type*} [Fintype J] [DecidableEq J] [Nonemp
       assortmentPricedCost P D_lead (fun j ↦ O j (Δ j)) A c_e
         S_f (fun j ↦ q_f j (Δ j)) (fun j ↦ q_s j (Δ j)) := by
   intro S_f Δ hΔ
-  simp only [assortmentPricedCost_def, pricedProductCost_eq_subproblemObj]
+  rw [assortmentPricedCost_def _ _ _ A, assortmentPricedCost_def _ _ _ A]
+  simp only [pricedProductCost_eq_subproblemObj]
   exact Finset.sum_le_sum fun j _ ↦ hsub j (S_f j) (Δ j) (hΔ j)
 
 end

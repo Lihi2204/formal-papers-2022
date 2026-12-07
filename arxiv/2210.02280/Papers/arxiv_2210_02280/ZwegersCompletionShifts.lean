@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 This module establishes the elliptic, $T$-shift, oddness, and period-lattice properties of
 Zwegers's modified Appell--Lerch sum $\widetilde{\Phi}^{[m,0]\,\ast}(\tau, z_1, z_2, 0)$
 needed for its $S$-transformation (`\cite{W2022c}`, Lemma 2.1, cited in Section 8.1 of Minoru
-Wakimoto, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02280v1`):
+Wakimoto, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02280v2`):
 
 - **Unconditional $T$-invariance**: `phiTildeAst_add_one_tau`.
 - **Unconditional $1$-periodicity**: `phiTildeAst_add_one_fst`, `phiTildeAst_add_one_snd`.
@@ -35,7 +35,7 @@ Wakimoto, *Mock theta functions and indefinite modular forms II*, `arXiv:2210.02
 ## Source correspondence
 
 Corresponds to the Zwegers completion properties cited from `\cite{W2022c}`, Lemma 2.1, in
-`main.tex` (`arXiv:2210.02280v1`), Section 8.1, lines 4036--4091.
+`main.tex` (`arXiv:2210.02280v2`), Section 8.1, lines 4036--4091.
 
 ## Formalization Notes
 

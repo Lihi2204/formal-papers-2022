@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rachna Aggarwal, Krishnendu Gongopadhyay,
    Mukund Madhav Mishra, "Fixed points and normal automorphisms of the unit ball of bounded
-   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v1), https://arxiv.org/abs/2210.16759, DOI:
+   operators on $\mathbb{C}^n$", arXiv:2210.16759 (v4), https://arxiv.org/abs/2210.16759, DOI:
    https://doi.org/10.1007/s43037-023-00255-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import TauCeti.Analysis.InnerProductSpace.NormalOperator
 # Generic Fixed-Point Families and Existence for Non-Unitary Normal Isometries
 
 Defines generic fixed-point families (`\label{d2}`, `main.tex` lines 138–151) and proves the
-forward existence theorem (`\label{g}`, `main.tex` lines 791–807) for `arXiv:2210.16759v1`: every
+forward existence theorem (`\label{g}`, `main.tex` lines 791–807) for `arXiv:2210.16759v4`: every
 non-unitary normal pseudo-unitary operator on $H \oplus_2 \mathbb{C}^n$ has
 $0 < k = \dim(\mathrm{ran}\,C) \le n$ and admits a separated $2^k$-element generic fixed-point
 family lying on the boundary sphere `operatorUnitSphere`.

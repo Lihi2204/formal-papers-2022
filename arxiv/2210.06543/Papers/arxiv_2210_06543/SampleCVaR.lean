@@ -23,7 +23,7 @@ Formalization of the historical price sample structure (`MarketSample`, `spread`
 Rockafellar–Uryasev Expected Shortfall (`CVaR`) equivalence with `rvExpectedShortfall`, `finCVaR`,
 and order-statistic sums, the conservative floor-sample inequality for `K = ⌊α T⌋`, and the
 mean / Expected Shortfall / windfall tail inequalities from Mones and Lovett,
-"A General Stochastic Optimization Framework for Convergence Bidding" (`arXiv:2210.06543v1`).
+"A General Stochastic Optimization Framework for Convergence Bidding" (`arXiv:2210.06543v4`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ mean / Expected Shortfall / windfall tail inequalities from Mones and Lovett,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.06543v1`), Sections II-A
+Corresponds to `main.tex` (`arXiv:2210.06543v4`), Sections II-A
 (`Δ_t^n = λ_t^n - π_t^n`), II-D (Eq. (6) Rockafellar–Uryasev CVaR constraint with `K = ⌊α T⌋`),
 and III (mean, Expected Shortfall, and windfall revenue statistics).
 
@@ -58,7 +58,7 @@ conservative upper bound on the exact empirical Expected Shortfall
 (`floorSampleCVaR_eq_exactEmpiricalCVaR_of_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_06543
 
@@ -80,11 +80,11 @@ def spread {T N : ℕ} (M : MarketSample T N) (t : Fin T) (n : Fin N) : ℝ :=
   M.dayAhead t n - M.realTime t n
 
 theorem spread_def {T N : ℕ} (M : MarketSample T N) (t : Fin T) (n : Fin N) :
-    spread M t n = M.dayAhead t n - M.realTime t n := rfl
+    spread M t n = M.dayAhead t n - M.realTime t n := by rfl
 
 @[simp, grind =]
 theorem spread_apply {T N : ℕ} (M : MarketSample T N) (t : Fin T) (n : Fin N) :
-    spread M t n = M.dayAhead t n - M.realTime t n := rfl
+    spread M t n = M.dayAhead t n - M.realTime t n := by rfl
 
 /-! ### Discrete Rockafellar–Uryasev CVaR Characterization -/
 
@@ -98,7 +98,7 @@ theorem isSampleCVaRFeasible_def (T : ℕ) (K rho : ℝ) (r : Fin T → ℝ) :
     IsSampleCVaRFeasible T K rho r ↔ 0 < K ∧ ∃ (z : Fin T → ℝ) (tau : ℝ),
       -tau + (∑ t, z t) / K ≤ rho ∧ (∀ t, 0 ≤ z t) ∧ (∀ t, tau - r t ≤ z t) := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSampleCVaRFeasible_iff (T : ℕ) (K rho : ℝ) (r : Fin T → ℝ) :
     IsSampleCVaRFeasible T K rho r ↔ 0 < K ∧ ∃ (z : Fin T → ℝ) (tau : ℝ),
       -tau + (∑ t, z t) / K ≤ rho ∧ (∀ t, 0 ≤ z t) ∧ (∀ t, tau - r t ≤ z t) := Iff.rfl
@@ -108,11 +108,11 @@ noncomputable def discreteRUObj (T : ℕ) (K : ℝ) (r : Fin T → ℝ) (tau : �
   -tau + (∑ t, max (tau - r t) 0) / K
 
 theorem discreteRUObj_def (T : ℕ) (K : ℝ) (r : Fin T → ℝ) (tau : ℝ) :
-    discreteRUObj T K r tau = -tau + (∑ t, max (tau - r t) 0) / K := rfl
+    discreteRUObj T K r tau = -tau + (∑ t, max (tau - r t) 0) / K := by rfl
 
 @[simp, grind =]
 theorem discreteRUObj_apply (T : ℕ) (K : ℝ) (r : Fin T → ℝ) (tau : ℝ) :
-    discreteRUObj T K r tau = -tau + (∑ t, max (tau - r t) 0) / K := rfl
+    discreteRUObj T K r tau = -tau + (∑ t, max (tau - r t) 0) / K := by rfl
 
 /-- For `0 < K`, `IsSampleCVaRFeasible T K rho r ↔ ∃ τ, discreteRUObj T K r τ ≤ ρ`. -/
 theorem isSampleCVaRFeasible_iff_exists_discreteRUObj_le {T : ℕ} {K : ℝ} (hK : 0 < K)
@@ -440,25 +440,26 @@ theorem floorSampleCVaR_gt_exactEmpiricalCVaR_fin3 :
 /-- Sample mean revenue `(∑ t : Fin T, r t) / T`. -/
 noncomputable def sampleMeanRevenue {T : ℕ} (r : Fin T → ℝ) : ℝ := (∑ t, r t) / T
 
-theorem sampleMeanRevenue_def {T : ℕ} (r : Fin T → ℝ) : sampleMeanRevenue r = (∑ t, r t) / T := rfl
+theorem sampleMeanRevenue_def {T : ℕ} (r : Fin T → ℝ) :
+    sampleMeanRevenue r = (∑ t, r t) / T := by rfl
 
 @[simp, grind =]
 theorem sampleMeanRevenue_apply {T : ℕ} (r : Fin T → ℝ) :
-    sampleMeanRevenue r = (∑ t, r t) / T := rfl
+    sampleMeanRevenue r = (∑ t, r t) / T := by rfl
 
 /-- Lower-tail sample Expected Shortfall `-(∑ k : Fin K, r_{(k)}) / K`. -/
 noncomputable def sampleTailMeanLower {T : ℕ} (K : ℕ) (r : Fin T → ℝ) : ℝ :=
   -(∑ k : Fin K, if h : k.1 < T then r (Tuple.sort r ⟨k.1, h⟩) else 0) / K
 
 theorem sampleTailMeanLower_def {T : ℕ} (K : ℕ) (r : Fin T → ℝ) : sampleTailMeanLower K r =
-    -(∑ k : Fin K, if h : k.1 < T then r (Tuple.sort r ⟨k.1, h⟩) else 0) / K := rfl
+    -(∑ k : Fin K, if h : k.1 < T then r (Tuple.sort r ⟨k.1, h⟩) else 0) / K := by rfl
 
 /-- Upper-tail sample windfall `(∑ k : Fin K, r_{(T - 1 - k)}) / K`. -/
 noncomputable def sampleWindfall {T : ℕ} (K : ℕ) (r : Fin T → ℝ) : ℝ :=
   (∑ k : Fin K, if h : k.1 < T then r (Tuple.sort r (Fin.rev ⟨k.1, h⟩)) else 0) / K
 
 theorem sampleWindfall_def {T : ℕ} (K : ℕ) (r : Fin T → ℝ) : sampleWindfall K r =
-    (∑ k : Fin K, if h : k.1 < T then r (Tuple.sort r (Fin.rev ⟨k.1, h⟩)) else 0) / K := rfl
+    (∑ k : Fin K, if h : k.1 < T then r (Tuple.sort r (Fin.rev ⟨k.1, h⟩)) else 0) / K := by rfl
 
 /-- Explicit order-statistic sum formula for `sampleTailMeanLower` when `K ≤ T`. -/
 theorem sampleTailMeanLower_eq_of_le {T K : ℕ} (hKT : K ≤ T) (r : Fin T → ℝ) :
@@ -556,11 +557,11 @@ noncomputable def rvWindfall {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   ProbabilityTheory.rvExpectedShortfall P (1 - α) X
 
 theorem rvWindfall_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (α : ℝ) (X : Ω → ℝ) :
-    rvWindfall P α X = ProbabilityTheory.rvExpectedShortfall P (1 - α) X := rfl
+    rvWindfall P α X = ProbabilityTheory.rvExpectedShortfall P (1 - α) X := by rfl
 
 @[simp, grind =]
 theorem rvWindfall_apply {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (α : ℝ) (X : Ω → ℝ) :
-    rvWindfall P α X = ProbabilityTheory.rvExpectedShortfall P (1 - α) X := rfl
+    rvWindfall P α X = ProbabilityTheory.rvExpectedShortfall P (1 - α) X := by rfl
 
 /-- For any integrable random variable `X` under probability measure `P` and `α ∈ (0, 1]`,
 the expectation `∫ ω, X ω ∂P` is at most the upper-tail windfall `rvWindfall P α X`. -/

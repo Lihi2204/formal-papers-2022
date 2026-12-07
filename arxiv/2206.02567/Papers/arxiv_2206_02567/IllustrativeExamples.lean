@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinxing Wu, Zhiyi Zhu, Chuan Chen, Guanrong
    Chen, Peide Liu, "A Monotonous Intuitionistic Fuzzy TOPSIS Method under General Linear Orders
-   via Admissible Distance Measures", arXiv:2206.02567 (v1), https://arxiv.org/abs/2206.02567,
+   via Admissible Distance Measures", arXiv:2206.02567 (v3), https://arxiv.org/abs/2206.02567,
    DOI: https://doi.org/10.1109/TFUZZ.2022.3205435. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 # Illustrative Multi-Attribute Decision-Making Examples (Section 7)
 
 This module formalizes the two practical multi-attribute decision-making examples from Section 7 of
-Wu, Zhu, Chen, Chen, and Liu (`arXiv:2206.02567v1`), verifying the exact positive and negative
+Wu, Zhu, Chen, Chen, and Liu (`arXiv:2206.02567v3`), verifying the exact positive and negative
 ideal points, exact rational relative closeness degrees, and strict alternative rankings produced
 by all five proposed TOPSIS metric configurations (`metricXY 100`, `metricZX 100`, and
 `metricLinear γ₁ γ₂ 100` for `(γ₁, γ₂) ∈ {(0.2, 0.4), (0.5, 0.4), (0.6, 0.4)}`):
@@ -60,7 +60,7 @@ by all five proposed TOPSIS metric configurations (`metricXY 100`, `metricZX 100
 ## Source correspondence
 
 All references correspond to `TFS-2022-0555R2.tex`
-(`arXiv:2206.02567v1`):
+(`arXiv:2206.02567v3`):
 
 - Section 7, Example 11 (`\label{Exm-WuX}`), Table 7 (`\label{Tab-3}`), and proposed-method rows
   of Table 8 (`\label{Tab-Exm-WuX}`, lines 1659–1784): `supplierMatrix`, `supplierWeights`,

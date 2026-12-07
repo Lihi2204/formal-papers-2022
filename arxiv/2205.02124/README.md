@@ -1,12 +1,14 @@
-# Combinatorial Games on Galton–Watson Trees Involving Several-Generation-Jump Moves (`arXiv:2205.02124v1`)
+# Combinatorial Games on Galton–Watson Trees Involving Several-Generation-Jump Moves (`arXiv:2205.02124v3`)
 
-Lean 4 formalization of **Dhruv Bhasin and Moumanti Podder**, *"Combinatorial games on Galton-Watson trees involving several-generation-jump moves"*, `arXiv:2205.02124v1` (*Combinatorics and Number Theory* 13 (2024), 1–58), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2205_02124`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Dhruv Bhasin and Moumanti Podder**, *"Combinatorial games on Galton-Watson trees involving several-generation-jump moves"*, `arXiv:2205.02124v3` (*Combinatorics and Number Theory* 13 (2024), 1–58), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2205_02124`.
 
 ## Formalization Notes
 
 - **Title**: *Combinatorial games on Galton-Watson trees involving several-generation-jump moves*
 - **Authors**: Dhruv Bhasin, Moumanti Podder
-- **Source**: `arXiv:2205.02124v1` (https://arxiv.org/abs/2205.02124; DOI: https://doi.org/10.2140/cnt.2024.13.1)
+- **Source**: `arXiv:2205.02124v3` (https://arxiv.org/abs/2205.02124; DOI: https://doi.org/10.2140/cnt.2024.13.1)
 - **Theorem 1.7 (`PoissonComparisons.lean`)**: The statement of Theorem 1.7 (`misere_normal_comparison_two_poisson`) matches the paper verbatim; in the proof, a minor sign slip in the source derivation is handled directly via `pgf_gamma_nl_two_poisson_lt` without altering the theorem statement.
 
 ## Source & Attribution
@@ -14,7 +16,7 @@ Lean 4 formalization of **Dhruv Bhasin and Moumanti Podder**, *"Combinatorial ga
 - **Title**: *Combinatorial games on Galton-Watson trees involving several-generation-jump moves*
 - **Author(s)**: Moumanti Podder, Dhruv Bhasin
 - **Copyright**: Copyright © 2022 Moumanti Podder, Dhruv Bhasin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.02124 (`arXiv:2205.02124`, version `arXiv:2205.02124v1`); DOI: https://doi.org/10.2140/cnt.2024.13.1; Comb. Number Th. 13 (2024) 1-58
+- **Source**: https://arxiv.org/abs/2205.02124 (`arXiv:2205.02124`, version `arXiv:2205.02124v3`); DOI: https://doi.org/10.2140/cnt.2024.13.1; Comb. Number Th. 13 (2024) 1-58
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,7 +31,7 @@ Lean 4 formalization of **Dhruv Bhasin and Moumanti Podder**, *"Combinatorial ga
 
 Umbrella entrypoint: `Papers/arxiv_2205_02124.lean` (`Papers.arxiv_2205_02124`).
 
-| Module | Mathematical Scope & Main Results (`arXiv:2205.02124v1`) |
+| Module | Mathematical Scope & Main Results (`arXiv:2205.02124v3`) |
 |:--- |:--- |
 | `Papers/arxiv_2205_02124/SurvivalDifferenceMaps.lean` | PGF continuity, analyticity, derivatives, and strict monotonicity on $[0, 1]$; IVT fixed-point comparison lemmas; recursive survival-difference functions $F_i$ (`jumpF`) and unique fixed points $c_i$ (`jumpFixedPt`, `existsUnique_jumpFixedPt`, Lemma 2.2). |
 | `Papers/arxiv_2205_02124/FixedPointFunctions.lean` | Recursive normal and misère combinators $g_j$ (`jumpNormalComb`), $\gamma_j$ (`jumpMisereComb`), domains $\mathcal{D}_j, \mathcal{D}'_j$, fixed-point maps $H_k$ (`jumpNormalMap`) and $J_k$ (`jumpMisereMap`), monotonicity on $[0, c_{k-1}]$, Lemma 4.1, Corollary 4.2, and unique misère intersection $\hat{c}_k$ (`jumpMisereFixedPt`). |

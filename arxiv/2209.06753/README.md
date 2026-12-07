@@ -1,22 +1,24 @@
 # Modelling Polarity-Driven Laminar Patterns in Bilayer Tissues with Mixed Signalling Mechanisms
 
-Lean 4 formalization of `arXiv:2209.06753v1` inside `namespace Papers.arxiv_2209_06753`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2209.06753v2` inside `namespace Papers.arxiv_2209_06753`.
 
 ## Source & Attribution
 
 - **Title**: *Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling mechanisms*
 - **Author(s)**: Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley
 - **Copyright**: Copyright © 2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.06753 (`arXiv:2209.06753v1`); arXiv math.DS (2022-09-14)
+- **Source**: https://arxiv.org/abs/2209.06753 (`arXiv:2209.06753v2`); arXiv math.DS (2022-09-14)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Analytical coverage**: All mathematical definitions, examples, remarks, lemmas, theorems, and corollaries across Sections 2.1–2.2, Sections 3.1–3.4, Appendix A, and Appendix C of `arXiv:2209.06753v1` are formalized, together with exact parameter verifications for Appendix B Table 1 and analytical laminar spectral minimality for the two non-bipartite bilayer families $\mathcal{G}_1$ `(2, 2, 2, 2)` and $\mathcal{G}_3$ `(2, 4, 2, 4)` from Appendix B Table 2 used in Example 3.2.
+- **Analytical coverage**: All mathematical definitions, examples, remarks, lemmas, theorems, and corollaries across Sections 2.1–2.2, Sections 3.1–3.4, Appendix A, and Appendix C of `arXiv:2209.06753v2` are formalized, together with exact parameter verifications for Appendix B Table 1 and analytical laminar spectral minimality for the two non-bipartite bilayer families $\mathcal{G}_1$ `(2, 2, 2, 2)` and $\mathcal{G}_3$ `(2, 4, 2, 4)` from Appendix B Table 2 used in Example 3.2.
 - **Numerical simulation boundary**: Numerical MATLAB `ode15s` integration tolerances, random initial-condition sampling, Voronoi diagram plotting procedures, and the numerical `eig` eigenvalue-ordering experiments for $\mathcal{G}_2$ `(2, 3, 2, 3)` and $\mathcal{G}_4$ `(4, 3, 4, 3)` in Appendix B (the ODE numerical methods subsection, Table 2, and Figure 7) are computational/numerical experiments rather than analytical theorems; the underlying ODE vector fields, parameter regimes, steady-state brackets, Jacobian entries, instability criteria, and contrasting laminar steady states for those parameter sets (as well as exact analytical spectra for $\mathcal{G}_1$ and $\mathcal{G}_3$) are proved in `CrosstalkExample.lean`, `CrosstalkRegimes.lean`, `BipartiteSpectralGap.lean`, and `SpectralAndGlobal.lean`.
-- **Statement discrepancies and repairs**: Five statement discrepancies in `arXiv:2209.06753v1` (concerning the converse branch condition in Lemma 2.1, multidimensional Jacobian uniqueness in Lemma 2.2, the `k = 1` Lipschitz boundary in Remark 2.1, off-diagonal Jacobian row sums versus Kamke's Type K condition in Lemma 3.1 / Theorem 3.1 / Lemma 3.6 / Theorem 3.2, and period-2 bipartite factors in Lemma 3.4) are documented in [Formalization Notes](#formalization-notes) alongside compiling counterexamples in `ErrataCounterexamples.lean` and `ErrataMonotoneCounterexamples.lean` and sharp repaired theorems.
+- **Statement discrepancies and repairs**: Five statement discrepancies in `arXiv:2209.06753v2` (concerning the converse branch condition in Lemma 2.1, multidimensional Jacobian uniqueness in Lemma 2.2, the `k = 1` Lipschitz boundary in Remark 2.1, off-diagonal Jacobian row sums versus Kamke's Type K condition in Lemma 3.1 / Theorem 3.1 / Lemma 3.6 / Theorem 3.2, and period-2 bipartite factors in Lemma 3.4) are documented in [Formalization Notes](#formalization-notes) alongside compiling counterexamples in `ErrataCounterexamples.lean` and `ErrataMonotoneCounterexamples.lean` and sharp repaired theorems.
 
 ## Module Map
 
@@ -45,7 +47,7 @@ Lean 4 formalization of `arXiv:2209.06753v1` inside `namespace Papers.arxiv_2209
 
 This section records five mathematical statement discrepancies encountered while formalizing
 Joshua W. Moore, Trevor C. Dale, and Thomas E. Woolley, *"Modelling polarity-driven laminar
-patterns in bilayer tissues with mixed signalling mechanisms"*, `arXiv:2209.06753v1`
+patterns in bilayer tissues with mixed signalling mechanisms"*, `arXiv:2209.06753v2`
 (`polar_patterns_mixed_D2.tex`, 2022-09-14). For each item, a compiling finite-dimensional
 counterexample on the paper's canonical `IOSystem`, `IsConnectivityMatrix`, bilayer quotient, and
 Kamke monotonicity carriers is provided in `Papers/arxiv_2209_06753/ErrataCounterexamples.lean` and

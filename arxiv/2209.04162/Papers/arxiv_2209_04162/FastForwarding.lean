@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinying Li, Yun Shang, "Improvement of
-   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162,
+   quantum walk-based search algorithms in single marked vertex graphs", arXiv:2209.04162v1,
    https://arxiv.org/abs/2209.04162. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Quantum Fast-Forwarding (Lemma 3)
 
-This module formalizes Lemma 3 (`lem:quantum fast-forwarding`, `main.tex:490–500`, Apers & Sarlette
-2019) for simulating the `t`-th power `D(P)^t` of the discriminant matrix of a reversible Markov
-chain using `O(√(t log(ε₁⁻¹)))` calls to the controlled Szegedy walk operator `W(P)`.
+This module formalizes Lemma 3 (`main.tex:490–500`, Apers & Sarlette 2019) for simulating the
+`t`-th power `D(P)^t` of the discriminant matrix of a reversible Markov chain using
+`O(√(t log(ε₁⁻¹)))` calls to the controlled Szegedy walk operator `W(P)`.
 
 ## Main definitions
 
@@ -46,7 +46,7 @@ chain using `O(√(t log(ε₁⁻¹)))` calls to the controlled Szegedy walk ope
 - `sum_rwDistProb_tail_le`: Chernoff–Hoeffding tail bound
   `∑_{l ≥ L} p_l ≤ 2 exp(-L² / (2t))`.
 - `qffUnitary_apply_fixed`: exact preservation of `1`-eigenvectors of `W`.
-- `lemma_3_quantum_fast_forwarding`: Equation `(eq:close)` (`main.tex:498`),
+- `lemma_3_quantum_fast_forwarding`: Eq. (8) (`main.tex:498`),
   `‖Π_{v₀ 0} U_{qff}(W(P), t, τ) (|ψ⟩|v₀⟩|0^τ⟩) - (D(P)^t |ψ⟩)|v₀⟩|0^τ⟩‖ ≤ ε₁ ‖ψ‖`
   whenever `√(2 t ln(4 / ε₁)) ≤ 2^τ`.
 - `lemma_3_complexity_bounds`: controlled-`W` query count `Γ = 2^τ - 1 = Θ(√(t log(ε₁⁻¹)))`
@@ -870,7 +870,7 @@ private theorem norm_sq_sum_smul_discEigenvector [Fintype V] [DecidableEq V]
     simp
   exact Complex.ofReal_injective (hinner_norm.symm.trans hinner)
 
-/-- **Lemma 3 (`lem:quantum fast-forwarding`, `eq:close`, `main.tex:490–500`)**:
+/-- **Lemma 3 (Eq. (8), `main.tex:490–500`)**:
 For any Markov chain `P` on `V`, reference vertex `v₀ : V`, time `t ≥ 1`, precision
 `ε₁ ∈ (0, 1]`, and ancilla width `τ` satisfying `√(2 t ln(4 / ε₁)) ≤ 2^τ`, the quantum
 fast-forwarding unitary `U_{qff}(W(P), t, τ)` satisfies for EVERY `ψ ∈ ℂ^V`:

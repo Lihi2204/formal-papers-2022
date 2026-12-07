@@ -20,10 +20,10 @@ import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Partial Spread `{12^85}` in `F_{3^9} × F_{4^4}` (`arXiv:2202.04588v1`, Section 4)
+# Partial Spread `{12^85}` in `F_{3^9} × F_{4^4}` (`arXiv:2202.04588v2`, Section 4)
 
 Formalizes the constructive partial-spread remark at the end of Section 4 (`main.tex` `L690-L701`)
-of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v1`),
+of Marco Buratti and Anamari Nakić, *"Super-regular Steiner 2-designs"* (`arXiv:2202.04588v2`),
 under standard Lean axioms: `G = F_{3^9} × F_{4^4}` admits an explicit uniform partial spread `ℋ`
 of type `{12^85}` satisfying all necessary conditions of Proposition 3.3 and
 `(\ref{necessaryspread})` for `k = 12`.
@@ -40,7 +40,7 @@ of type `{12^85}` satisfying all necessary conditions of Proposition 3.3 and
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.04588v1`): Section 4 (`L690-L701`).
+- `main.tex` (`arXiv:2202.04588v2`): Section 4 (`L690-L701`).
 
 ## Formalization Notes
 

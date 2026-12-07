@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jyong-Hao Chen, "Lower bounds for adiabatic
-   quantum algorithms by quantum speed limits", arXiv:2207.01604,
+   quantum algorithms by quantum speed limits", arXiv:2207.01604v1,
    https://arxiv.org/abs/2207.01604, DOI: https://doi.org/10.1103/physrevresearch.5.033175.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 This file formalizes the Type-I orthogonal-projection final Hamiltonians and their keystone
 algorithm applications from Jyong-Hao Chen, *Lower bounds for adiabatic quantum algorithms by
-quantum speed limits* (`arXiv:2207.01604`):
+quantum speed limits* (`arXiv:2207.01604v1`):
 
 - Coordinate evaluation helper `ofLp_sum` and uniform superposition initial state `|+⟩^{⊗ n}`
   (`eq: initial state with uniform superposition`).
@@ -281,7 +281,7 @@ private lemma dasRawFinalState_ofLp_balanced {n : ℕ} {f : (Fin n → Bool) →
   · simp [h]
   · simp [h]
 
-/-- Case-1 discrepancy witness (norm): for any balanced `f`, the literal state in
+/-- Discrepancy witness (norm): for any balanced `f`, the literal state in
 `eq: final state adiabatic DJ Das` (`main.tex:394-399`) has squared norm `1 - 2^{-n} ≠ 1`, so it
 is not a unit vector. -/
 theorem dasRawFinalState_norm_sq_balanced {n : ℕ}
@@ -323,7 +323,7 @@ private lemma two_le_two_pow_real {n : ℕ} (hn : 1 ≤ n) : (2 : ℝ) ≤ (2 ^ 
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   exact_mod_cast h
 
-/-- Case-1 discrepancy witness (overlap): for any `n ≥ 1` and balanced `f`, the literal state in
+/-- Discrepancy witness (overlap): for any `n ≥ 1` and balanced `f`, the literal state in
 `eq: final state adiabatic DJ Das` (`main.tex:394-399`) gives overlap `(1 - 2^{-n})² ≠ 1 - 2^{-n}`,
 contradicting `eq: C function DJ Das asymptotic` (`main.tex:431-445`). -/
 theorem dasRawFinalState_overlap_sq_balanced {n : ℕ} (hn : 1 ≤ n)

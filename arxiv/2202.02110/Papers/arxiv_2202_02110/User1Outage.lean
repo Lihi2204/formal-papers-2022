@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Mross, Pin-Hsun Lin, Eduard A.
    Jorswieck, "New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-   Blocklength Constraints", arXiv:2202.02110 (v1), https://arxiv.org/abs/2202.02110. Original
+   Blocklength Constraints", arXiv:2202.02110 (v2), https://arxiv.org/abs/2202.02110. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module proves the Berry–Esseen outage and confusion bounds for User 1 of 
 composite-shell coding scheme (treating User 2's i.i.d. Gaussian signal as additive Gaussian noise)
 following Appendix C.1 (, `main.tex:624–664`) of
 Marcel Mross, Pin-Hsun Lin, and Eduard A. Jorswieck, *New Inner and Outer Bounds for Gaussian
-Broadcast Channels with Heterogeneous Blocklength Constraints* (`arXiv:2202.02110v1`).
+Broadcast Channels with Heterogeneous Blocklength Constraints* (`arXiv:2202.02110v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ Broadcast Channels with Heterogeneous Blocklength Constraints* (`arXiv:2202.0211
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.02110v1`):
+`main.tex` (`arXiv:2202.02110v2`):
 - Appendix C.1 (`\eqref{eq:rx1_info_density}`, lines 624–664): `user1_infoDensity_eq_sum`,
   `user1_outage_confusion_bounds`.
 

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2207_02664"
-  description: "This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and corollaries of Lei Zhang and Yaoping Hou, *\"Nodal domain theorems of signed hypergraphs\"*, `arXiv:2207.02664v1` (`111.tex`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms."
+  description: "This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and corollaries of Lei Zhang and Yaoping Hou, *\"Nodal domain theorems of signed hypergraphs\"*, `arXiv:2207.02664v2` (`111.tex`), proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2207.02664"
     source_category: "arxiv"
     arxiv: "2207.02664"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 classification:

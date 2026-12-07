@@ -1,5 +1,7 @@
 # Complete Flux Scheme for Variable Velocity Fields (`arXiv:2204.03425v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Hanz Martin Cheng and Jan ten Thije Boonkkamp, *"Complete flux scheme for variable velocity fields: coupling between the advection-diffusion equation and the Poisson equation for the velocity field"*, `arXiv:2204.03425v2` (`math.NA`, 2023-02-13; v1 submitted 2022-04-07).

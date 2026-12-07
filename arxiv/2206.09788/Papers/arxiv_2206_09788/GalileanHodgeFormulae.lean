@@ -23,12 +23,12 @@ Appendix A.2 of Fecko (2024):
 - `raisedMixedTensor_of_diag`, `loweredMixedTensor_of_diag`, `frameVolumeForm_append_basis`,
   `frameDualTopForm_append_basis`, `wedgeCovector_zero_spatialBasisWedge`, and
   `eq_sum_wedgeCovector_zero_spatial`: diagonal mixed-tensor and wedge-basis reductions.
-- `GalileanManifold.hodgeStarHParam_wedge_zero` (`\eqref{omega^0dots=0}`),
-  `hodgeStarHParam_spatial` (`\eqref{*onhatrGalhab}`), `hodgeStarHParam_zero`, `hodgeStarH_zero`,
+- `GalileanManifold.hodgeStarHParam_wedge_zero` (`Eq. (82)`),
+  `hodgeStarHParam_spatial` (`Eq. (83)`), `hodgeStarHParam_zero`, `hodgeStarH_zero`,
   `hodgeStarHParam_top`, `hodgeStarH_top`, `hodgeStarHParam_apply_decomp`
-  (`\eqref{*onalphawithlambdaGalhab}`), and `hodgeStarH_apply_decomp` (`\eqref{starGalilei1}`).
+  (`Eq. (84)`), and `hodgeStarH_apply_decomp` (`Eq. (19)`).
 - Composite operator formulae: `GalileanManifold.hodgeStar_zero`, `hodgeStar_apply_decomp`,
-  and `hodgeStar_top` (`\eqref{*Galkabp=n+1_2}`).
+  and `hodgeStar_top` (`Eq. (21)`).
 -/
 
 public section
@@ -243,7 +243,7 @@ private lemma hodgeRaiseAt_sum {V : Type*} [AddCommGroup V] [Module ℝ V] [Topo
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, hodgeRaiseAt_add, ih]
 
-/-- `\eqref{omega^0dots=0}`: `h`-based Galilean Hodge star annihilates `e⁰ ∧ ŝ`. -/
+/-- `Eq. (82)`: `h`-based Galilean Hodge star annihilates `e⁰ ∧ ŝ`. -/
 theorem GalileanManifold.hodgeStarHParam_wedge_zero {n k q : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
     (lam : ℝ) (hpq : (k + 1) + q = n + 1) {x : M}
@@ -299,7 +299,7 @@ private lemma leviCivitaSign_append_cons_zero {n p q' : ℕ} (hpq' : p + q' = n)
     subst hu; rcases u with r | j <;> simp [Fin.append]
   rw [hcongr_out, leviCivitaSign_conj_equiv (finCongr hpq')]
 
-/-- `\eqref{*onhatrGalhab}`: action of `G.hodgeStarHParam lam` on a spatial `p`-form `r̂` when
+/-- `Eq. (83)`: action of `G.hodgeStarHParam lam` on a spatial `p`-form `r̂` when
 `p + q' = n` (`p + (q' + 1) = n + 1`). -/
 theorem GalileanManifold.hodgeStarHParam_spatial {n p q' : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
@@ -484,7 +484,7 @@ theorem GalileanManifold.hodgeStarH_top {n : ℕ}
     G.hodgeStarH hpq α = 0 := by
   ext x; rw [G.hodgeStarH_apply_at, G.hodgeStarHParam_top (-1) hpq α]
 
-/-- `\eqref{*onalphawithlambdaGalhab}`: full `(1 + n)`-decomposed formula for
+/-- `Eq. (84)`: full `(1 + n)`-decomposed formula for
 `G.hodgeStarHParam lam` on `α = e⁰ ∧ ŝ + r̂` (`(k + 1) + q' = n`, `(k + 1) + (q' + 1) = n + 1`). -/
 theorem GalileanManifold.hodgeStarHParam_apply_decomp {n k q' : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
@@ -500,7 +500,7 @@ theorem GalileanManifold.hodgeStarHParam_apply_decomp {n k q' : ℕ}
     G.hodgeStarHParam_wedge_zero lam hpq he hs, zero_add,
     G.hodgeStarHParam_spatial lam hk he hr, ContinuousAlternatingMap.wedgeCovector_smul_right]
 
-/-- `\eqref{starGalilei1}`, `\eqref{*onalphawithGalhab}`: canonical `h`-based Galilean Hodge star
+/-- `Eq. (19)`, `Eq. (86)`: canonical `h`-based Galilean Hodge star
 (`λ = -1`) acts on `α = e⁰ ∧ ŝ + r̂` by `*_G(e⁰ ∧ ŝ + r̂) = e⁰ ∧ *̂ r̂` for `0 < p < n + 1`. -/
 theorem GalileanManifold.hodgeStarH_apply_decomp {n k q' : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
@@ -525,7 +525,7 @@ theorem GalileanManifold.hodgeStar_zero {n : ℕ}
     (G.hodgeStar hpq α).1 x = (α.1 x Fin.elim0) • G.volumeFormAt x := by
   rw [G.hodgeStar_eq_hodgeStarH hpq (Nat.zero_ne_add_one n)]; exact G.hodgeStarH_zero hpq α x
 
-/-- `\eqref{starGalilei1}`: canonical composite Galilean Hodge star acts on `α = e⁰ ∧ ŝ + r̂`
+/-- `Eq. (19)`: canonical composite Galilean Hodge star acts on `α = e⁰ ∧ ŝ + r̂`
 by `*_G(e⁰ ∧ ŝ + r̂) = e⁰ ∧ *̂ r̂` for intermediate degrees `0 < p < n + 1`. -/
 theorem GalileanManifold.hodgeStar_apply_decomp {n k q' : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)
@@ -551,7 +551,7 @@ private lemma frameDualTopForm_apply_perm {V : Type*} [AddCommGroup V] [Module �
   change (Equiv.Perm.sign τ : ℝ) * frameDualTopForm e (continuousDualBasis e) = _
   rw [frameDualTopForm_apply_self, mul_one]
 
-/-- `\eqref{*Galkabp=n+1_2}`: canonical composite Galilean Hodge star at `p = n + 1` (`q = 0`)
+/-- `Eq. (21)`: canonical composite Galilean Hodge star at `p = n + 1` (`q = 0`)
 sends `α` to the scalar `α_x(e₀, …, eₙ)` (so `*(e⁰ ∧ ω̂) = 1`). -/
 theorem GalileanManifold.hodgeStar_top {n : ℕ}
     {o : Manifold.Orientation I M (Fin (n + 1))} (G : GalileanManifold I M o)

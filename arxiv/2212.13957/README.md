@@ -1,5 +1,7 @@
 # Deforming the ODE/IM Correspondence with $\mathrm{T}\bar{\mathrm{T}}$ (`arXiv:2212.13957v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **arXiv:2212.13957v1** (*Deforming the ODE/IM correspondence with $\mathrm{T}\bar{\mathrm{T}}$* by Fabrizio Aramini, Nicolò Brizio, Stefano Negro, and Roberto Tateo).
 
 ## Source & Attribution

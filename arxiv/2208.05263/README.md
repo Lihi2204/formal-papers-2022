@@ -1,20 +1,22 @@
 # Enhanced Low-Redundancy Restricted Array for Direction of Arrival Estimation
 
-Lean 4 formalization of **Shidong Zhang, Zhengchun Zhou, Guolong Cui, Xiaohu Tang, and Pingzhi Fan**, *"Enhanced Low-Redundancy Restricted Array for Direction of Arrival Estimation"* (`arXiv:2208.05263v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Shidong Zhang, Zhengchun Zhou, Guolong Cui, Xiaohu Tang, and Pingzhi Fan**, *"Enhanced Low-Redundancy Restricted Array for Direction of Arrival Estimation"* (`arXiv:2208.05263v3`).
 
 ## Source & Attribution
 
 - **Title**: *Enhanced Low-Redundancy Restricted Array for Direction of Arrival Estimation*
 - **Author(s)**: Shidong Zhang, Zhengchun Zhou, Guolong Cui, Xiaohu Tang, Pingzhi Fan
 - **Copyright**: Copyright © 2022 Shidong Zhang, Zhengchun Zhou, Guolong Cui, Xiaohu Tang, Pingzhi Fan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.05263 (`arXiv:2208.05263v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2208.05263 (`arXiv:2208.05263v3`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every mathematical definition, proposed array construction, lemma, theorem, analytical remark, worked example, all fourteen Table I prior-art array families, and compiled-formula deterministic Section IV benchmark property of `arXiv:2208.05263v1` is formalized inside `namespace Papers.arxiv_2208_05263` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Every mathematical definition, proposed array construction, lemma, theorem, analytical remark, worked example, all fourteen Table I prior-art array families, and compiled-formula deterministic Section IV benchmark property of `arXiv:2208.05263v3` is formalized inside `namespace Papers.arxiv_2208_05263` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Restricted difference arrays, weights, and spacing patterns (Section I)**: Sensor reconstruction from inter-sensor spacings via prefix sums, difference co-arrays modeled on canonical `Finset ℤ` pointwise subtraction `S - S`, hole-free (restricted) arrays, maximal central ULA uniform degrees of freedom (`generalUDOF` and `uDOF`), Moffet's redundancy ratio `R = N(N - 1) / (2L)` with universal lower bound `1 ≤ R`, general spacing patterns `{a_1, ..., a_{s_1}, c^\ell, b_1, ..., b_{s_2}}` under both the Ishiguro–Dong condition `s_1 + s_2 = c - 1` (Eq. (2)) and the balanced side-count condition `s_1 + s_2 = c` (Eq. (3)), and general subsegment counting formulas for `\omega(1)`, `\omega(2)`, and `\omega(3)`.
 - **Difference co-array signal model and mutual coupling (Section II)**: Narrowband far-field array manifold and received signal model (Eq. (4)), covariance matrix outer-product decomposition, Hermitian positive-definiteness, reshaping into the difference co-array autocorrelation vector and redundancy-averaged co-array observation (Eqs. (5)–(6)), `B`-band symmetric Toeplitz mutual coupling matrices and coupling coefficient profiles (Eqs. (7)–(9)), and Definition 1 (`couplingLeakage`, Eq. (10)) stated on the canonical Frobenius matrix norm with exact weight-energy decomposition and strict monotonicity.
@@ -39,18 +41,18 @@ Every mathematical definition, proposed array construction, lemma, theorem, anal
 
 ## Formalization Notes
 
-All citations below refer to the compiled preprint `arXiv:2208.05263v1` (`Shidong_paper_arxiv_v3.tex`). Every repaired statement and accompanying counterexample is proved in Lean inside `namespace Papers.arxiv_2208_05263` under standard Lean axioms.
+All citations below refer to the compiled preprint `arXiv:2208.05263v3` (`Shidong_paper_arxiv_v3.tex`). Every repaired statement and accompanying counterexample is proved in Lean inside `namespace Papers.arxiv_2208_05263` under standard Lean axioms.
 
 ### 1. Theorem 4 (Eq. (36)), Table II (row 3), and Remark 2: `\omega(2)` and `\omega(3)` of `(4r+1)`-Type 1
 
-- **Source location (`arXiv:2208.05263v1`)**: Section III-B, Theorem 4, Eq. (36) (`Shidong_paper_arxiv_v3.tex:959-965`), Remark 2 (`Shidong_paper_arxiv_v3.tex:1011-1015`), and Table II (row 3, `Shidong_paper_arxiv_v3.tex:392`).
+- **Source location (`arXiv:2208.05263v3`)**: Section III-B, Theorem 4, Eq. (36) (`Shidong_paper_arxiv_v3.tex:959-965`), Remark 2 (`Shidong_paper_arxiv_v3.tex:1011-1015`), and Table II (row 3, `Shidong_paper_arxiv_v3.tex:392`).
 - **Statement discrepancy**: For the `(4r+1)`-Type 1 spacing array `\mathbb{D}^{1,1}_{New} = \{1^{r-1}, (2r+1)^{r+1}, (4r+1)^{2r+k-2}, (2r)^r, r - 1, 2, 1^{r-1}\}` (`N = 6r + k`, `-1 ≤ k ≤ 4`), Theorem 4 and Table II state `\omega(1) = 2r - 2`, `\omega(2) = 2r - 4`, and `\omega(3) = 2r - 6`. However, in addition to the two `1^{r-1}` blocks (which contribute `2(r - 2) = 2r - 4` adjacent `(1, 1)` pairs of sum `2` and `2(r - 3) = 2r - 6` adjacent `(1, 1, 1)` triples of sum `3`), the suffix `..., r - 1, 2, 1^{r-1}` contains an explicit spacing `2` followed immediately by `1`. For every `r ≥ 5`, this contributes `1` additional pair of lag `2` and `1` additional adjacent `(2, 1)` pair of lag `3`, giving `\omega(2) = 2r - 3` and `\omega(3) = 2r - 5` (while for `r = 3` and `r = 4`, the term `r - 1 ∈ {2, 3}` contributes further small lags). Consequently, in Remark 2 (`Shidong_paper_arxiv_v3.tex:1012`), for `r ≥ 5`, `(4r+1)`-Type 1 strictly decreases `\omega(1), \omega(2), \omega(3)` relative to `(4r+1)`-Type-93 and `(4r+1)`-Type2-10 and strictly decreases `\omega(1)` relative to `(4r+1)`-Type1-10, while tying `(4r+1)`-Type1-10 on `\omega(2) = 2r - 3` and `\omega(3) = 2r - 5`; analogously, in Remark 2 item 2 (`Shidong_paper_arxiv_v3.tex:1014`, which also writes `(4r)`-Type 4/5 for `(4r+1)`-Type 4/5), `(4r+1)`-Type 4 ties `(4r+1)`-Type1-10 on `\omega(3) = 2r - 5` while strictly reducing the remaining weights.
 - **Lean counterexamples (`N ≥ 18`)**: `Papers.arxiv_2208_05263.counterexamples_weight_new4r1` in `Papers/arxiv_2208_05263/ModOneArrays.lean` verifies on the genuine 30-sensor array (`r = 5, k = 0, N = 30 ≥ 18`) that `\omega(2) = 7 ≠ 2·5 - 4` and `\omega(3) = 5 ≠ 2·5 - 6`, and on the 18-sensor array (`r = 3, k = 0, N = 18`) that `\omega(2) = 4 ≠ 2·3 - 4` and `\omega(3) = 1 ≠ 2·3 - 6`; `Papers.arxiv_2208_05263.weights_new4r1Type1_vs_prior` and `Papers.arxiv_2208_05263.weights_new4r1Type4_vs_prior` in `Papers/arxiv_2208_05263/Comparisons.lean` establish the exact `\omega(2) = 2r - 3` and `\omega(3) = 2r - 5` ties with `(4r+1)`-Type1-10 for all `r ≥ 5`.
 - **Repaired Lean theorems**: `Papers.arxiv_2208_05263.weights_new4r1Type1` (`(\omega(1), \omega(2), \omega(3)) = (2r - 2, 2r - 3, 2r - 5)` for all `r ≥ 5`), `Papers.arxiv_2208_05263.weights_new4r1_small` (exact triples `(3, 1, 2)`, `(4, 4, 1)`, and `(6, 5, 4)` for `r = 2, 3, 4`), `Papers.arxiv_2208_05263.weights_new4r1Type1_vs_prior`, and `Papers.arxiv_2208_05263.weights_new4r1Type4_vs_prior`.
 
 ### 2. Theorem 4 (Eqs. (37), (38), and (40)), Table II, and Remark 2: Small-`r` Boundary Regimes (`N ∈ [18, 28]`) for `(4r+1)`-Type 2, 3, and 5
 
-- **Source location (`arXiv:2208.05263v1`)**: Section III-B, Theorem 4, Eqs. (37), (38), and (40) (`Shidong_paper_arxiv_v3.tex:959-986`), Remark 2 (`Shidong_paper_arxiv_v3.tex:1010-1015`), and Table II (rows 4, 5, and 7, `Shidong_paper_arxiv_v3.tex:393-396`).
+- **Source location (`arXiv:2208.05263v3`)**: Section III-B, Theorem 4, Eqs. (37), (38), and (40) (`Shidong_paper_arxiv_v3.tex:959-986`), Remark 2 (`Shidong_paper_arxiv_v3.tex:1010-1015`), and Table II (rows 4, 5, and 7, `Shidong_paper_arxiv_v3.tex:393-396`).
 - **Statement discrepancy**: Theorem 4 states the asymptotic formulas `(\omega(1), \omega(2), \omega(3)) = (2r - 2, 2r - 4, 2r - 6)` for `(4r+1)`-Type 2 and Type 3 and `(2r - 1, 2r - 4, 2r - 6)` for `(4r+1)`-Type 5 across `r ≥ 2` (and `r ≥ 3` in Table II row 4). At `r = 3` (`N = 18..22` for `0 ≤ k ≤ 4`) and `r = 4` (`N = 23..28`), the isolated transition spacings `r - 1` (in Type 2: `1^{r-1}, r - 1, r + 2`) and `r` (in Type 3: `1^{r-1}, r, r + 1`; in Type 5: `1, r, 1^{r-1}`) take values in `{2, 3}`:
   - For `(4r+1)`-Type 2, `r = 3` (`r - 1 = 2`) yields `(4, 3, 1)` rather than `(4, 2, 0)`, and `r = 4` (`r - 1 = 3`) yields `(6, 4, 3)` rather than `(6, 4, 2)`; Eq. (37) holds sharply for all `r ≥ 5`.
   - For `(4r+1)`-Type 3 and `(4r+1)`-Type 5, `r = 3` yields `\omega(3) = 1` rather than `2·3 - 6 = 0`; Eqs. (38) and (40) hold sharply for all `r ≥ 4`.
@@ -59,7 +61,7 @@ All citations below refer to the compiled preprint `arXiv:2208.05263v1` (`Shidon
 
 ### 3. Lemma 2 vs. Table II (row 6): Parameter Threshold `r ≥ 3` for `(4r+1)`-Type 4
 
-- **Source location (`arXiv:2208.05263v1`)**: Section III-B (`Shidong_paper_arxiv_v3.tex:842,923-925`) vs. Table II (row 6, `Shidong_paper_arxiv_v3.tex:395`) and Section III standing bound `N ≥ 18` (`Shidong_paper_arxiv_v3.tex:567`).
+- **Source location (`arXiv:2208.05263v3`)**: Section III-B (`Shidong_paper_arxiv_v3.tex:842,923-925`) vs. Table II (row 6, `Shidong_paper_arxiv_v3.tex:395`) and Section III standing bound `N ≥ 18` (`Shidong_paper_arxiv_v3.tex:567`).
 - **Statement discrepancy**: Table II (`Shidong_paper_arxiv_v3.tex:395`) restricts `(4r+1)`-Type 4 (`\mathbb{D}^{1,4}_{New} = \{1^{r-1}, 3, 2r - 2, (2r+1)^r, (4r+1)^{2r+k-2}, (2r)^r, r + 1, 1^{r-1}\}`) to `r ≥ 3` (which is automatically satisfied throughout Section III's target regime `N = 6r + k ≥ 18`, `-1 ≤ k ≤ 4`), whereas Section III-B line 842 and Lemma 2 group all five `(4r+1)`-Type families under `r ≥ 2`. At `r = 2`, `(4r+1)`-Type 4 omits lag `L - 2r + 1` (`43 ∉ \mathcal{D}` when `r = 2, k = 0, N = 12, L = 46`), while for all `r ≥ 3` it is hole-free. Analogously, Table II rows 1–2 (`Shidong_paper_arxiv_v3.tex:390-391`) list `r ≥ 1` alongside `\omega(3) = 2r - 4`, which requires Section III-C's stated threshold `r ≥ 3` (`Shidong_paper_arxiv_v3.tex:1035`).
 - **Lean counterexamples and repaired theorems**: `Papers.arxiv_2208_05263.not_isHoleFree_new4r1Type4_two_zero` and `Papers.arxiv_2208_05263.isHoleFree_new4r1Type4` in `Papers/arxiv_2208_05263/ModOneArrays.lean`; `Papers.arxiv_2208_05263.weight_new4r3_small`, `Papers.arxiv_2208_05263.weight_new4r3Type1`, and `Papers.arxiv_2208_05263.weight_new4r3Type2` in `Papers/arxiv_2208_05263/ModThreeArrays.lean`.
 

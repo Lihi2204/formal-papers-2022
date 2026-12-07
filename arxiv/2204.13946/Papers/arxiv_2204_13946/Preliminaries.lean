@@ -21,80 +21,96 @@ import TauCeti.GroupTheory.Abelianization.Basic
 /-!
 # Preliminaries: Abelian-Primitive Elements, Exponent-Sums, and PE-Interpretability
 
-Formalization of Section 2 (`\label{sec:Prelim}`, lines 194–549) of Laura Ciobanu and Albert
+Formalization of Section 2 (lines 194–549) of Laura Ciobanu and Albert
 Garreta, *Group equations with abelian predicates* (`main__1_.tex`),
 built strictly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Main declarations
 
-- **Abelian-primitive elements (`\label{def:ap}`, `\label{ex:ap}`)**:
-  `Group.IsAbelianPrimitive`, `Group.isAbelianPrimitive_def`, `Group.isAbelianPrimitive_iff`,
-  `Group.isAbelianPrimitive_iff_exists_hom_int`, `Group.IsAbelianPrimitive.not_isOfFinOrder`,
-  `Group.Generators.IsAbelianPrimitiveGen`, `Group.Generators.isAbelianPrimitiveGen_iff`,
-  `Group.Generators.isAbelianPrimitiveGen_iff_exists_hom_int`,
-  `FreeGroup.isAbelianPrimitive_of`, `SimpleGraph.isAbelianPrimitive_raagGen`,
-  `SimpleGraph.raagGenerators`, `SimpleGraph.isAbelianPrimitiveGen_raagGenerators`,
-  `SimpleGraph.pathGraphFour_commute_raagGen`.
-- **Exponent-sum functions (`\label{l: well_def}`, `\label{l:product}`, `\label{l: equivalences}`,
-  `\label{l: morphism}`)**:
-  `FreeGroup.expSum`, `Group.Generators.IsMinExpPreimage`, `Group.Generators.exponentSum`,
-  `Group.Generators.not_well_def_expSum_of_isAbelianPrimitive`,
-  `Group.Generators.not_equivalences_of_isAbelianPrimitive`,
-  `Group.Generators.not_isHom_exponentSum_of_isAbelianPrimitive`,
-  `Group.Generators.expSum_eq_of_isAbelianPrimitiveGen`,
-  `Group.IsAbelianPrimitive.mul_not_isOfFinOrder`,
-  `Group.Generators.existsUnique_decomp_of_isAbelianPrimitiveGen`,
-  `Group.Generators.exponentSumHom`, `Group.Generators.exponentSum_mul`.
+- **Abelian-primitive elements (Definition 2.2, Example 2.3)**:
+  `Papers.arxiv_2204_13946.IsAbelianPrimitive`, `Papers.arxiv_2204_13946.isAbelianPrimitive_def`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitive_iff`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitive_iff_exists_hom_int`,
+  `Papers.arxiv_2204_13946.IsAbelianPrimitive.not_isOfFinOrder`,
+  `Papers.arxiv_2204_13946.IsAbelianPrimitiveGen`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitiveGen_iff`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitiveGen_iff_exists_hom_int`,
+  `Papers.arxiv_2204_13946.freeGroup_isAbelianPrimitive_of`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitive_raagGen`,
+  `Papers.arxiv_2204_13946.raagGenerators`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitiveGen_raagGenerators`,
+  `Papers.arxiv_2204_13946.pathGraphFour_commute_raagGen`.
+- **Exponent-sum functions (Lemma 2.4, Remark 2.5, Lemma 2.6,
+  Lemma 2.7)**:
+  `Papers.arxiv_2204_13946.expSum`, `Papers.arxiv_2204_13946.IsMinExpPreimage`,
+  `Papers.arxiv_2204_13946.exponentSum`,
+  `Papers.arxiv_2204_13946.not_well_def_expSum_of_isAbelianPrimitive`,
+  `Papers.arxiv_2204_13946.not_equivalences_of_isAbelianPrimitive`,
+  `Papers.arxiv_2204_13946.not_isHom_exponentSum_of_isAbelianPrimitive`,
+  `Papers.arxiv_2204_13946.expSum_eq_of_isAbelianPrimitiveGen`,
+  `Papers.arxiv_2204_13946.IsAbelianPrimitive.mul_not_isOfFinOrder`,
+  `Papers.arxiv_2204_13946.existsUnique_decomp_of_isAbelianPrimitiveGen`,
+  `Papers.arxiv_2204_13946.exponentSumHom`, `Papers.arxiv_2204_13946.exponentSum_mul`.
 - **Diophantine problems, constraints, and PE-interpretability**:
-  `Group.Generators.isRecognisable_isRational`, `Group.Generators.not_isDecidableDPAb_prod_left`,
-  `Group.Generators.not_isDecidableDPAb_prod_right`, `Set.isPEDefinableIn_centralizer_gen`,
-  `Set.isPEDefinableIn_center`, `Group.Generators.equation_reduction_group_thm`,
-  `Group.Generators.equation_reduction_ring_thm`, `Group.Generators.dp_red_group`,
-  `Group.Generators.dp_red_ring`, `Group.Generators.not_isDecidableDP_of_pe_int`.
+  `Papers.arxiv_2204_13946.isRecognisable_isRational`,
+  `Papers.arxiv_2204_13946.not_isDecidableDPAb_prod_left`,
+  `Papers.arxiv_2204_13946.not_isDecidableDPAb_prod_right`,
+  `Papers.arxiv_2204_13946.isPEDefinableIn_centralizer_gen`,
+  `Papers.arxiv_2204_13946.isPEDefinableIn_center`,
+  `Papers.arxiv_2204_13946.equation_reduction_group_thm`,
+  `Papers.arxiv_2204_13946.equation_reduction_ring_thm`, `Papers.arxiv_2204_13946.dp_red_group`,
+  `Papers.arxiv_2204_13946.dp_red_ring`, `Papers.arxiv_2204_13946.not_isDecidableDP_of_pe_int`.
 
 ## Source correspondence
 
 Anchored to `main__1_.tex` (Section 2, lines 194–549):
 
-- `\label{ex:3edgelinesegment}`: `SimpleGraph.pathGraphFour_commute_raagGen`.
-- `\label{def:ap}`: `Group.IsAbelianPrimitive`, `Group.isAbelianPrimitive_iff_exists_hom_int`,
-  `Group.IsAbelianPrimitive.not_isOfFinOrder`.
-- `\label{ex:ap}`: `FreeGroup.isAbelianPrimitive_of`, `FreeGroup.isAbelianPrimitiveGen_of`,
-  `SimpleGraph.isAbelianPrimitive_raagGen`, `SimpleGraph.isAbelianPrimitiveGen_raagGenerators`.
-- `\label{l: well_def}`: `Group.Generators.not_well_def_expSum_of_isAbelianPrimitive` (disproof),
-  `Group.Generators.expSum_eq_of_isAbelianPrimitiveGen` (repaired theorem).
-- `\label{l:product}`: `Group.IsAbelianPrimitive.mul_not_isOfFinOrder`.
-- `\label{l: equivalences}`: `Group.Generators.not_equivalences_of_isAbelianPrimitive` (disproof),
-  `Group.Generators.existsUnique_decomp_of_isAbelianPrimitiveGen` (repaired theorem).
-- `\label{l: morphism}`: `Group.Generators.not_isHom_exponentSum_of_isAbelianPrimitive` (disproof),
-  `Group.Generators.exponentSumHom`, `Group.Generators.exponentSum_mul` (repaired theorems).
-- `\label{def:rat_reg_con}`: `Group.Generators.IsRecognisable`, `Group.Generators.IsRational`,
-  `Group.Generators.isRecognisable_isRational`.
-- `\label{l: DPab_in_direct_products}`: `Group.Generators.not_isDecidableDPAb_prod_left`,
-  `Group.Generators.not_isDecidableDPAb_prod_right`.
-- `\label{d: e-def}`, `\label{ex:central}`: `Set.IsPEDefinableIn`,
-  `Set.isPEDefinableIn_centralizer_gen`, `Set.isPEDefinableIn_center`.
-- `\label{d: e-int}`, `\label{prop:DPred}`, `\label{RedCor}`, `\label{equation_reduction}`:
+- Example 2.1: `Papers.arxiv_2204_13946.pathGraphFour_commute_raagGen`.
+- Definition 2.2: `Papers.arxiv_2204_13946.IsAbelianPrimitive`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitive_iff_exists_hom_int`,
+  `Papers.arxiv_2204_13946.IsAbelianPrimitive.not_isOfFinOrder`.
+- Example 2.3: `Papers.arxiv_2204_13946.freeGroup_isAbelianPrimitive_of`,
+  `Papers.arxiv_2204_13946.freeGroup_isAbelianPrimitiveGen_of`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitive_raagGen`,
+  `Papers.arxiv_2204_13946.isAbelianPrimitiveGen_raagGenerators`.
+- Lemma 2.4: `Papers.arxiv_2204_13946.not_well_def_expSum_of_isAbelianPrimitive` (disproof),
+  `Papers.arxiv_2204_13946.expSum_eq_of_isAbelianPrimitiveGen` (repaired theorem).
+- Remark 2.5: `Papers.arxiv_2204_13946.IsAbelianPrimitive.mul_not_isOfFinOrder`.
+- Lemma 2.6: `Papers.arxiv_2204_13946.not_equivalences_of_isAbelianPrimitive` (disproof),
+  `Papers.arxiv_2204_13946.existsUnique_decomp_of_isAbelianPrimitiveGen` (repaired theorem).
+- Lemma 2.7: `Papers.arxiv_2204_13946.not_isHom_exponentSum_of_isAbelianPrimitive` (disproof),
+  `Papers.arxiv_2204_13946.exponentSumHom`, `Papers.arxiv_2204_13946.exponentSum_mul` (repaired
+  theorems).
+- Definition 2.9: `Group.Generators.IsRecognisable`, `Group.Generators.IsRational`,
+  `Papers.arxiv_2204_13946.isRecognisable_isRational`.
+- Lemma 2.11: `Papers.arxiv_2204_13946.not_isDecidableDPAb_prod_left`,
+  `Papers.arxiv_2204_13946.not_isDecidableDPAb_prod_right`.
+- Definition 2.12, Example 2.13: `Set.IsPEDefinableIn`,
+  `Papers.arxiv_2204_13946.isPEDefinableIn_centralizer_gen`,
+  `Papers.arxiv_2204_13946.isPEDefinableIn_center`.
+- Definition 2.14, Proposition 2.15, Lemma 2.16:
   `IsPEInterpretableGroup`, `IsPEInterpretableRing`,
-  `Group.Generators.equation_reduction_group_thm`, `Group.Generators.equation_reduction_ring_thm`,
-  `Group.Generators.dp_red_group`, `Group.Generators.dp_red_ring`,
-  `Group.Generators.not_isDecidableDP_of_pe_int`.
+  `Papers.arxiv_2204_13946.equation_reduction_group_thm`,
+  `Papers.arxiv_2204_13946.equation_reduction_ring_thm`,
+  `Papers.arxiv_2204_13946.dp_red_group`, `Papers.arxiv_2204_13946.dp_red_ring`,
+  `Papers.arxiv_2204_13946.not_isDecidableDP_of_pe_int`.
 
 ## Formalization notes
 
-- **Erratum (Section 2, `\label{l: well_def}`, `\label{l: equivalences}`, `\label{l: morphism}`,
-  lines 247–318)**: As stated, `l: well_def`, `l: equivalences`, and `l: morphism` assume only that
-  `s ∈ S` is abelian-primitive in `G` (`Group.IsAbelianPrimitive`), without requiring the remaining
+- **Erratum (Section 2, Lemma 2.4, Lemma 2.6, Lemma 2.7,
+  lines 247–318)**: As stated, Lemmas 2.4, 2.6, and 2.7 assume only that
+  `s ∈ S` is abelian-primitive in `G` (`Papers.arxiv_2204_13946.IsAbelianPrimitive`), without
+  requiring the remaining
   generators `S \ {s}` to project into the complementary factor `H` (`∀ i ≠ s, ab(P.val i) ∈ H`).
   This fails for `G = Multiplicative ℤ` with generating set `S = {ofAdd 1, ofAdd 2}` and
   `s = ofAdd 1` (witnessed by `not_well_def_expSum_of_isAbelianPrimitive`,
   `not_equivalences_of_isAbelianPrimitive`, `not_isHom_exponentSum_of_isAbelianPrimitive`). The
-  repaired statements require `Group.Generators.IsAbelianPrimitiveGen P s`.
-- Minor proof typo in `\label{l: equivalences}` (line 295): `$c_g \in G'$` should read `$c_g \in G$`
+  repaired statements require `Papers.arxiv_2204_13946.IsAbelianPrimitiveGen P s`.
+- Minor proof typo in Lemma 2.6 (line 295): `$c_g \in G'$` should read `$c_g \in G$`
   as in the lemma statement.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_13946
 
@@ -129,23 +145,24 @@ section AbelianPrimitive
 
 variable {G : Type*} [Group G]
 
-/-- An element `s : G` is *abelian-primitive* (`\label{def:ap}`) if `Abelianization.of s`
+/-- An element `s : G` is *abelian-primitive* (Definition 2.2) if `Abelianization.of s`
 generates an infinite cyclic direct factor `ℤ` in `Abelianization G`, i.e.
 `Abelianization G` splits internally as `Subgroup.zpowers (Abelianization.of s) × H` with
 `n ↦ (Abelianization.of s) ^ n` injective. -/
+@[expose]
 def IsAbelianPrimitive (s : G) : Prop :=
   ∃ H : Subgroup (Group.Abelianization G),
     IsCompl (Subgroup.zpowers (Group.Abelianization.of s)) H ∧
     Function.Injective (fun n : ℤ ↦ (Group.Abelianization.of s) ^ n)
 
-/-- Definitional unfolding of `Group.IsAbelianPrimitive`. -/
+/-- Definitional unfolding of `Papers.arxiv_2204_13946.IsAbelianPrimitive`. -/
 theorem isAbelianPrimitive_def (s : G) :
     IsAbelianPrimitive s =
       (∃ H : Subgroup (Group.Abelianization G),
         IsCompl (Subgroup.zpowers (Group.Abelianization.of s)) H ∧
         Function.Injective (fun n : ℤ ↦ (Group.Abelianization.of s) ^ n)) := rfl
 
-/-- Characterization of `Group.IsAbelianPrimitive`. -/
+/-- Characterization of `Papers.arxiv_2204_13946.IsAbelianPrimitive`. -/
 @[simp, grind =]
 theorem isAbelianPrimitive_iff (s : G) :
     IsAbelianPrimitive s ↔
@@ -189,7 +206,8 @@ private lemma abelianization_exists_unique_decomp {s : G} {H : Subgroup (Group.A
   have hmn : m - n = 0 := hinj (by simpa using hbot)
   omega
 
-/-- Equivalent homomorphism characterization of `Group.IsAbelianPrimitive`: `s : G` is
+/-- Equivalent homomorphism characterization of `Papers.arxiv_2204_13946.IsAbelianPrimitive`: `s :
+G` is
 abelian-primitive if and only if there exists a group homomorphism `φ : G →* Multiplicative ℤ`
 sending `s` to `Multiplicative.ofAdd 1`. -/
 theorem isAbelianPrimitive_iff_exists_hom_int (s : G) :
@@ -275,7 +293,7 @@ theorem IsAbelianPrimitive.orderOf_eq_zero {s : G} (hs : IsAbelianPrimitive s) :
   have hab : (Group.Abelianization.of s) ^ n = 1 := by rw [← map_pow, hpow, map_one]
   exact absurd hab (orderOf_eq_zero_iff'.mp hs.orderOf_abelianization_eq_zero n hn)
 
-/-- Note in `\label{def:ap}`: every abelian-primitive element has infinite order in `G`. -/
+/-- Note in Definition 2.2: every abelian-primitive element has infinite order in `G`. -/
 theorem IsAbelianPrimitive.not_isOfFinOrder {s : G} (hs : IsAbelianPrimitive s) :
     ¬ IsOfFinOrder s := by
   rw [← orderOf_eq_zero_iff]
@@ -296,7 +314,7 @@ theorem IsAbelianPrimitive.infinite {s : G} (hs : IsAbelianPrimitive s) : Infini
   have := hs.infinite_abelianization
   Infinite.of_surjective Group.Abelianization.of QuotientGroup.mk_surjective
 
-/-- Remark `\label{l:product}`: if `s₁, s₂ ∈ G` are abelian-primitive elements whose cyclic
+/-- Remark 2.5: if `s₁, s₂ ∈ G` are abelian-primitive elements whose cyclic
 subgroups in `Abelianization G` intersect trivially (`Disjoint`), then `⟨ab(s₁), ab(s₂)⟩` is
 torsion-free, and both `s₁ * s₂` and `Abelianization.of (s₁ * s₂)` have infinite order. -/
 theorem IsAbelianPrimitive.mul_not_isOfFinOrder {s₁ s₂ : G}
@@ -369,13 +387,14 @@ end AbelianPrimitive
 `P : Group.Generators G ι` and generator index `s : ι`: `Abelianization.of (P.val s)`
 generates an infinite cyclic direct factor with complement `H` containing
 `Abelianization.of (P.val i)` for all `i ≠ s`. -/
+@[expose]
 def IsAbelianPrimitiveGen {G ι : Type*} [Group G] (P : Group.Generators G ι) (s : ι) : Prop :=
   ∃ H : Subgroup (Group.Abelianization G),
     IsCompl (Subgroup.zpowers (Group.Abelianization.of (P.val s))) H ∧
     Function.Injective (fun n : ℤ ↦ (Group.Abelianization.of (P.val s)) ^ n) ∧
     ∀ i : ι, i ≠ s → Group.Abelianization.of (P.val i) ∈ H
 
-/-- Definitional unfolding of `Group.Generators.IsAbelianPrimitiveGen`. -/
+/-- Definitional unfolding of `Papers.arxiv_2204_13946.IsAbelianPrimitiveGen`. -/
 theorem isAbelianPrimitiveGen_def {G ι : Type*} [Group G] (P : Group.Generators G ι) (s : ι) :
     IsAbelianPrimitiveGen P s =
       (∃ H : Subgroup (Group.Abelianization G),
@@ -383,7 +402,7 @@ theorem isAbelianPrimitiveGen_def {G ι : Type*} [Group G] (P : Group.Generators
         Function.Injective (fun n : ℤ ↦ (Group.Abelianization.of (P.val s)) ^ n) ∧
         ∀ i : ι, i ≠ s → Group.Abelianization.of (P.val i) ∈ H) := rfl
 
-/-- Characterization of `Group.Generators.IsAbelianPrimitiveGen`. -/
+/-- Characterization of `Papers.arxiv_2204_13946.IsAbelianPrimitiveGen`. -/
 @[simp, grind =]
 theorem isAbelianPrimitiveGen_iff {G ι : Type*} [Group G] (P : Group.Generators G ι) (s : ι) :
     IsAbelianPrimitiveGen P s ↔
@@ -399,7 +418,7 @@ theorem IsAbelianPrimitiveGen.isAbelianPrimitive {G ι : Type*} [Group G]
   let ⟨H, hcompl, hinj, _⟩ := h
   ⟨H, hcompl, hinj⟩
 
-/-- Homomorphism characterization of `Group.Generators.IsAbelianPrimitiveGen`: there exists
+/-- Homomorphism characterization of `Papers.arxiv_2204_13946.IsAbelianPrimitiveGen`: there exists
 `φ : G →* Multiplicative ℤ` mapping `P.val s` to `Multiplicative.ofAdd 1` and every other
 generator `P.val i` (`i ≠ s`) to `1`. -/
 theorem isAbelianPrimitiveGen_iff_exists_hom_int {G ι : Type*} [Group G]
@@ -480,6 +499,7 @@ theorem isAbelianPrimitiveGen_iff_exists_hom_int {G ι : Type*} [Group G]
 
 
 /-- Free-group exponent sum `|w|_s` of generator `s : ι` in `w : FreeGroup ι`. -/
+@[expose]
 noncomputable def expSum {ι : Type*} (s : ι) (w : FreeGroup ι) : ℤ :=
   by classical exact FreeGroup.sum (FreeGroup.map (fun i ↦ if i = s then (1 : ℤ) else 0) w)
 
@@ -528,7 +548,7 @@ theorem expSum_of {ι : Type*} [DecidableEq ι] (s i : ι) :
     expSum s (FreeGroup.of i) = if i = s then 1 else 0 := by
   by_cases h : i = s <;> simp [h, expSum_of_ne]
 
-/-- Every free-group generator `FreeGroup.of a` is abelian-primitive (`\label{ex:ap}`). -/
+/-- Every free-group generator `FreeGroup.of a` is abelian-primitive (Example 2.3). -/
 theorem freeGroup_isAbelianPrimitive_of {α : Type*} (a : α) :
     IsAbelianPrimitive (FreeGroup.of a) := by
   classical
@@ -536,7 +556,7 @@ theorem freeGroup_isAbelianPrimitive_of {α : Type*} (a : α) :
     ⟨FreeGroup.lift (fun x ↦ if x = a then Multiplicative.ofAdd 1 else 1), ?_⟩
   simp
 
-/-- Standard free-group generators satisfy `IsAbelianPrimitiveGen` (`\label{ex:ap}`). -/
+/-- Standard free-group generators satisfy `IsAbelianPrimitiveGen` (Example 2.3). -/
 theorem freeGroup_isAbelianPrimitiveGen_of {α : Type*} (a : α) :
     IsAbelianPrimitiveGen
       (Group.Generators.ofFreeGroupHom (MonoidHom.id (FreeGroup α)) Function.surjective_id) a := by
@@ -549,6 +569,7 @@ theorem freeGroup_isAbelianPrimitiveGen_of {α : Type*} (a : α) :
 
 
 /-- Canonical generating family for `Γ.RightAngledArtinGroup` indexed by the vertices `V`. -/
+@[expose]
 noncomputable def raagGenerators {V : Type*} (Γ : SimpleGraph V) :
     Group.Generators Γ.RightAngledArtinGroup V where
   val := Γ.raagGen
@@ -562,7 +583,7 @@ noncomputable def raagGenerators {V : Type*} (Γ : SimpleGraph V) :
 theorem raagGenerators_val {V : Type*} (Γ : SimpleGraph V) (v : V) :
     (raagGenerators Γ).val v = Γ.raagGen v := rfl
 
-/-- Every standard RAAG generator `Γ.raagGen v` is abelian-primitive (`\label{ex:ap}`). -/
+/-- Every standard RAAG generator `Γ.raagGen v` is abelian-primitive (Example 2.3). -/
 theorem isAbelianPrimitive_raagGen {V : Type*} (Γ : SimpleGraph V) (v : V) :
     IsAbelianPrimitive (Γ.raagGen v) := by
   classical
@@ -572,7 +593,7 @@ theorem isAbelianPrimitive_raagGen {V : Type*} (Γ : SimpleGraph V) (v : V) :
   simp
 
 /-- Every standard vertex generator of `Γ.RightAngledArtinGroup` satisfies
-`IsAbelianPrimitiveGen` (`\label{ex:ap}`). -/
+`IsAbelianPrimitiveGen` (Example 2.3). -/
 theorem isAbelianPrimitiveGen_raagGenerators {V : Type*} (Γ : SimpleGraph V) (v : V) :
     IsAbelianPrimitiveGen (raagGenerators Γ) v := by
   classical
@@ -589,20 +610,21 @@ section ExponentSum
 /-- A free-group word `w : FreeGroup ι` is a minimal-absolute-value `s`-exponent preimage of
 `g : G` along `P : Group.Generators G ι` if `P.lift w = g` and `|w|_s` has minimal absolute value
 among all preimages `w' ∈ P.lift ⁻¹' {g}`. -/
+@[expose]
 def IsMinExpPreimage {G ι : Type*} [Group G] (P : Group.Generators G ι) (s : ι) (g : G)
     (w : FreeGroup ι) : Prop :=
   P.lift w = g ∧
     ∀ w' : FreeGroup ι, P.lift w' = g →
       (expSum s w).natAbs ≤ (expSum s w').natAbs
 
-/-- Definitional unfolding of `Group.Generators.IsMinExpPreimage`. -/
+/-- Definitional unfolding of `Papers.arxiv_2204_13946.IsMinExpPreimage`. -/
 theorem isMinExpPreimage_def {G ι : Type*} [Group G] (P : Group.Generators G ι) (s : ι) (g : G)
     (w : FreeGroup ι) :
     IsMinExpPreimage P s g w =
       (P.lift w = g ∧ ∀ w' : FreeGroup ι, P.lift w' = g →
         (expSum s w).natAbs ≤ (expSum s w').natAbs) := rfl
 
-/-- Characterization of `Group.Generators.IsMinExpPreimage`. -/
+/-- Characterization of `Papers.arxiv_2204_13946.IsMinExpPreimage`. -/
 @[simp, grind =]
 theorem isMinExpPreimage_iff {G ι : Type*} [Group G] (P : Group.Generators G ι) (s : ι) (g : G)
     (w : FreeGroup ι) :
@@ -626,11 +648,12 @@ theorem exists_isMinExpPreimage {G ι : Type*} [Group G] (P : Group.Generators G
 /-- The exponent-sum `|g|_s` of generator `s : ι` in `g : G` relative to `P : Group.Generators G ι`,
 defined as `expSum s w_g` for a preimage `w_g` minimizing `(expSum s w).natAbs`.
 -/
+@[expose]
 noncomputable def exponentSum {G ι : Type*} [Group G] (P : Group.Generators G ι) (s : ι)
     (g : G) : ℤ :=
   expSum s (Classical.choose (exists_isMinExpPreimage P s g))
 
-/-- Definitional unfolding of `Group.Generators.exponentSum`. -/
+/-- Definitional unfolding of `Papers.arxiv_2204_13946.exponentSum`. -/
 theorem exponentSum_def {G ι : Type*} [Group G] (P : Group.Generators G ι) (s : ι) (g : G) :
     exponentSum P s g = expSum s (Classical.choose (exists_isMinExpPreimage P s g)) :=
   rfl
@@ -658,7 +681,7 @@ private lemma intTwoGen_lift_eq (w : FreeGroup (Fin 2)) :
   | inv_of i => fin_cases i <;> simp [intTwoGen, expSum_of_ne]
   | mul u v ihu ihv => simp [map_mul, ihu, ihv]; ring
 
-/-- **Erratum disproof (`\label{l: well_def}`)**: in `G = Multiplicative ℤ` generated by
+/-- **Erratum disproof (Lemma 2.4)**: in `G = Multiplicative ℤ` generated by
 `{ofAdd 1, ofAdd 2}`, `ofAdd 1` is abelian-primitive, yet `g = ofAdd 1` has two distinct
 minimal-absolute-value preimages `w₁ ≠ w₂` with `expSum 0 w₁ = 1 ≠ -1 =
 expSum 0 w₂`. -/
@@ -696,7 +719,7 @@ theorem not_well_def_expSum_of_isAbelianPrimitive :
     · simpa [w₂, expSum_of_ne (by decide : (1 : Fin 2) ≠ 0)] using hw_min w hw
   · simp [w₁, w₂, expSum_of_ne (by decide : (1 : Fin 2) ≠ 0)]
 
-/-- **Erratum disproof (`\label{l: equivalences}`)**: in `G = Multiplicative ℤ` with generating
+/-- **Erratum disproof (Lemma 2.6)**: in `G = Multiplicative ℤ` with generating
 family `intTwoGen`, `P.val 0 = ofAdd 1` is abelian-primitive with `H = ⊥`, yet for
 `g = ofAdd 2`, the unique decomposition `g = (ofAdd 1)^2 * 1` has `t_g = 2`, whereas
 `exponentSum P 0 g = 0`. -/
@@ -744,7 +767,7 @@ theorem not_equivalences_of_isAbelianPrimitive :
     simpa [intTwoGen, g] using h.symm
   omega
 
-/-- **Erratum disproof (`\label{l: morphism}`)**: in `G = Multiplicative ℤ` with generating
+/-- **Erratum disproof (Lemma 2.7)**: in `G = Multiplicative ℤ` with generating
 family `intTwoGen`, `P.val 0` is abelian-primitive, yet `exponentSum P 0` is not a homomorphism:
 `exponentSum P 0 (g₁ * g₁) = 0 ≠ exponentSum P 0 g₁ + exponentSum P 0 g₁`. -/
 theorem not_isHom_exponentSum_of_isAbelianPrimitive :
@@ -792,7 +815,7 @@ private lemma hom_int_eq_expSum {G ι : Type*} [Group G] {P : Group.Generators G
   · subst hi; simp [ψ, hφs]
   · simp [ψ, hφi i hi, expSum_of_ne hi]
 
-/-- **Repaired Lemma `\label{l: well_def}`**: under `IsAbelianPrimitiveGen P s`, any two
+/-- **Repaired Lemma 2.4**: under `IsAbelianPrimitiveGen P s`, any two
 preimages `w₁, w₂ ∈ P.lift ⁻¹' {g}` have equal `s`-exponent sum `expSum s w₁ =
 expSum s w₂` (so in particular minimal-absolute-value preimages have equal
 exponent-sums). -/
@@ -815,7 +838,7 @@ theorem exponentSum_eq_expSum_of_lift_eq {G ι : Type*} [Group G] {P : Group.Gen
   expSum_eq_of_isAbelianPrimitiveGen hs
     (Classical.choose_spec (exists_isMinExpPreimage P s g)).1 hw
 
-/-- **Repaired Lemma `\label{l: equivalences}`**: if `H ≤ Abelianization G` complements
+/-- **Repaired Lemma 2.6**: if `H ≤ Abelianization G` complements
 `Subgroup.zpowers (Abelianization.of (P.val s))`, `n ↦ (Abelianization.of (P.val s)) ^ n` is
 injective, and `Abelianization.of (P.val i) ∈ H` for all `i ≠ s`, then every `g : G` has a
 unique decomposition `g = (P.val s) ^ t_g * c_g` with `Abelianization.of c_g ∈ H`, and
@@ -868,8 +891,9 @@ theorem existsUnique_decomp_of_isAbelianPrimitiveGen {G ι : Type*} [Group G]
   subst hcc'
   rfl
 
-/-- **Repaired Lemma `\label{l: morphism}`**: when `IsAbelianPrimitiveGen P s` holds,
+/-- **Repaired Lemma 2.7**: when `IsAbelianPrimitiveGen P s` holds,
 `g ↦ Multiplicative.ofAdd (exponentSum P s g)` is a group homomorphism `G →* Multiplicative ℤ`. -/
+@[expose]
 noncomputable def exponentSumHom {G ι : Type*} [Group G] {P : Group.Generators G ι} {s : ι}
     (hs : IsAbelianPrimitiveGen P s) : G →* Multiplicative ℤ where
   toFun g := Multiplicative.ofAdd (exponentSum P s g)
@@ -885,7 +909,7 @@ noncomputable def exponentSumHom {G ι : Type*} [Group G] {P : Group.Generators 
       (by simp [map_mul, hwg, hwh])
     rw [h1, h2, h3, expSum_mul, ← ofAdd_add]
 
-/-- **Repaired Lemma `\label{l: morphism}` (additive form)**: when `IsAbelianPrimitiveGen P s`
+/-- **Repaired Lemma 2.7 (additive form)**: when `IsAbelianPrimitiveGen P s`
 holds, `|g * h|_s = |g|_s + |h|_s` for all `g, h : G`. -/
 theorem exponentSum_mul {G ι : Type*} [Group G] {P : Group.Generators G ι} {s : ι}
     (hs : IsAbelianPrimitiveGen P s) (g h : G) :
@@ -895,12 +919,12 @@ theorem exponentSum_mul {G ι : Type*} [Group G] {P : Group.Generators G ι} {s 
 
 /-! ### 3. Recognisability, Direct Products, PE-Definability, and Equation Reduction -/
 
-/-- Definition `\label{def:rat_reg_con}`: every recognisable subset of a group is rational. -/
+/-- Definition 2.9: every recognisable subset of a group is rational. -/
 theorem isRecognisable_isRational {G ι : Type*} [Group G] {P : Group.Generators G ι} {L : Set G}
     (h : P.IsRecognisable L) : P.IsRational L :=
   h.isRational
 
-/-- Lemma `\label{l: DPab_in_direct_products}` (left factor): if `DP(G₁, ab)` is undecidable
+/-- Lemma 2.11 (left factor): if `DP(G₁, ab)` is undecidable
 relative to a finite generating family `P₁`, then `DP(G₁ × G₂, ab)` is undecidable relative to any
 finite generating family `P` of `G₁ × G₂`. -/
 theorem not_isDecidableDPAb_prod_left {G₁ G₂ ι₁ ι₂ ι : Type*} [Group G₁] [Group G₂]
@@ -909,7 +933,7 @@ theorem not_isDecidableDPAb_prod_left {G₁ G₂ ι₁ ι₂ ι : Type*} [Group 
     (P : Group.Generators (G₁ × G₂) ι) (h : ¬ IsDecidableDPAb P₁) : ¬ IsDecidableDPAb P :=
   not_isDecidableDPAb_of_prod_left_finite P₁ P₂ P h
 
-/-- Lemma `\label{l: DPab_in_direct_products}` (right factor): if `DP(G₂, ab)` is undecidable
+/-- Lemma 2.11 (right factor): if `DP(G₂, ab)` is undecidable
 relative to a finite generating family `P₂`, then `DP(G₁ × G₂, ab)` is undecidable relative to any
 finite generating family `P` of `G₁ × G₂`. -/
 theorem not_isDecidableDPAb_prod_right {G₁ G₂ ι₁ ι₂ ι : Type*} [Group G₁] [Group G₂]
@@ -918,7 +942,7 @@ theorem not_isDecidableDPAb_prod_right {G₁ G₂ ι₁ ι₂ ι : Type*} [Group
     (P : Group.Generators (G₁ × G₂) ι) (h : ¬ IsDecidableDPAb P₂) : ¬ IsDecidableDPAb P :=
   not_isDecidableDPAb_of_prod_right_finite P₁ P₂ P h
 
-/-- Syntactic equation reduction (`\label{equation_reduction}`, group case): given a
+/-- Syntactic equation reduction (Lemma 2.16, group case): given a
 PE-interpretation `(D, φ)` of `(H, R_H)` in `(G, P_G, R_G)`, any `m`-variable PE-formula over
 `(P_H, R_H)` compiles to a PE-formula over `(P_G, R_G)` with equivalent solutions. -/
 theorem equation_reduction_group_thm {H G ι_H ι_G : Type*} [Group H] [Group G] [Primcodable ι_H]
@@ -938,7 +962,7 @@ theorem equation_reduction_group_thm {H G ι_H ι_G : Type*} [Group H] [Group G]
       ∃ σ_G : ℕ → G, (∀ p : Fin (m * n), σ_G p.1 = a p) ∧ Ψ.Satisfies P_G R_G σ_G :=
   equation_reduction_group P_H R_H P_G R_G n D φ hsurj hD hmul heq hrels m Φ
 
-/-- Syntactic equation reduction (`\label{equation_reduction}`, ring case): given a
+/-- Syntactic equation reduction (Lemma 2.16, ring case): given a
 PE-interpretation `(D, φ)` of a ring `(R_ring, R_rel)` in `(G, P_G, R_G)`, any `m`-variable ring
 PE-formula compiles to a group PE-formula over `(P_G, R_G)` with equivalent solutions. -/
 theorem equation_reduction_ring_thm (R_ring : Type*) {G ι_G : Type*} [Ring R_ring] [Group G]
@@ -958,7 +982,7 @@ theorem equation_reduction_ring_thm (R_ring : Type*) {G ι_G : Type*} [Ring R_ri
       ∃ σ_G : ℕ → G, (∀ p : Fin (m * n), σ_G p.1 = a p) ∧ Ψ.Satisfies P_G R_G σ_G :=
   equation_reduction_ring R_ring R_rel P_G R_G n D φ hsurj hD hadd hmul heq hrels m Φ
 
-/-- Proposition `\label{prop:DPred}` / `\label{RedCor}` (group case): decidability transfer along
+/-- Proposition 2.15 (group case): decidability transfer along
 a group PE-interpretation. -/
 theorem dp_red_group {H G ι_H ι_G : Type*} [Group H] [Group G]
     [Finite ι_H] [Primcodable ι_H] [Primcodable ι_G]
@@ -968,7 +992,7 @@ theorem dp_red_group {H G ι_H ι_G : Type*} [Group H] [Group G]
     IsDecidableDP P_H R_H :=
   isDecidableDP_of_isPEInterpretableGroup P_H R_H P_G R_G h hG
 
-/-- Proposition `\label{prop:DPred}` / `\label{RedCor}` (ring case): decidability transfer along a
+/-- Proposition 2.15 (ring case): decidability transfer along a
 ring PE-interpretation. -/
 theorem dp_red_ring (R_ring : Type*) {G ι_G : Type*} [Ring R_ring] [Group G] [Primcodable ι_G]
     (R_rel : List (RelSpec R_ring)) (P_G : Group.Generators G ι_G) (R_G : List (RelSpec G))
@@ -976,7 +1000,7 @@ theorem dp_red_ring (R_ring : Type*) {G ι_G : Type*} [Ring R_ring] [Group G] [P
     IsDecidableRingDP R_ring R_rel :=
   isDecidableRingDP_of_isPEInterpretableRing R_ring R_rel P_G R_G h hG
 
-/-- Undecidability via PE-interpretation of `ℤ` (`\label{prop:DPred}` / `\label{RedCor}`). -/
+/-- Undecidability via PE-interpretation of `ℤ` (Proposition 2.15). -/
 theorem not_isDecidableDP_of_pe_int {G ι_G : Type*} [Group G] [Primcodable ι_G]
     (P_G : Group.Generators G ι_G) (R_G : List (RelSpec G))
     (h : IsPEInterpretableRing ℤ [] P_G R_G) : ¬ IsDecidableDP P_G R_G :=
@@ -987,14 +1011,14 @@ end ExponentSum
 
 section PEDefinabilityExamples
 
-/-- Example `\label{ex:central}` (centraliser): the centraliser `{h : G | h * g = g * h}` is
+/-- Example 2.13 (centraliser): the centraliser `{h : G | h * g = g * h}` is
 PE-definable in `(P, R)`. -/
 theorem isPEDefinableIn_centralizer_gen {G ι : Type*} [Group G] (P : Group.Generators G ι)
     (R : List (RelSpec G)) (g : G) :
     Set.IsPEDefinableIn P R 1 {a : Fin 1 → G | a 0 * g = g * a 0} :=
   Set.isPEDefinableIn_centralizer P R g
 
-/-- Example `\label{ex:central}` (centre of a finitely generated group): for a finite generating
+/-- Example 2.13 (centre of a finitely generated group): for a finite generating
 family `P : Group.Generators G ι`, the centre `{x : G | ∀ h : G, x * h = h * x}` is PE-definable
 in `(P, R)` via `[x, P.val i] = 1` for all `i : ι`. -/
 theorem isPEDefinableIn_center {G ι : Type*} [Group G] [Finite ι]

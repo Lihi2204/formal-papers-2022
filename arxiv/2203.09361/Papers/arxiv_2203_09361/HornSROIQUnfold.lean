@@ -198,7 +198,7 @@ theorem unfoldSROIQ_concepts_length (T : HornSROIQTBox) (rank : ℕ → ℕ) (di
       simp only [List.flatMap_cons, List.length_append, List.length_map, List.length_range,
         List.length_cons, ih]
       ring
-  rw [hf, List.length_range]
+  rw [hf (List.range T.base.axioms.length), List.length_range]
 
 theorem unfoldSROIQ_wellFormed {T : HornSROIQTBox} (hwf : T.WellFormed)
     (rank : ℕ → ℕ) (dir : ℕ → Bool) (B freshBase : ℕ)
@@ -565,20 +565,25 @@ def sroiqRBoxClosure (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : ℕ → Boo
 
 theorem sroiqRBoxClosure_concept_iff (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : ℕ → Bool) (B : ℕ)
     {Δ : Type*} (I : Interpretation Δ) (c : ℕ) (ds : List Δ) :
-    (sroiqRBoxClosure T rank dir B I).interp (conceptPred c) ds ↔ I.interp (conceptPred c) ds := by
-  simp [sroiqRBoxClosure, conceptPred_def]
+    (sroiqRBoxClosure T rank dir B I).interp (conceptPred c) ds ↔ I.interp (conceptPred c) ds :=
+  (by simp [sroiqRBoxClosure, conceptPred_def] :
+    (sroiqRBoxClosure T rank dir B I).interp (conceptPred c) ds ↔ I.interp (conceptPred c) ds)
 
 theorem sroiqRBoxClosure_role_mem_iff (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : ℕ → Bool) (B : ℕ)
     {Δ : Type*} (I : Interpretation Δ) {r : ℕ} (hr : r ∈ T.base.roles) (x y : Δ) :
     (sroiqRBoxClosure T rank dir B I).interp (rolePred r) [x, y] ↔
-      ∃ w, (buildRoleNFAs T rank dir B r).Accepts w ∧ RoleWalk I x w y := by
-  simp [sroiqRBoxClosure, rolePred_def, hr]
+      ∃ w, (buildRoleNFAs T rank dir B r).Accepts w ∧ RoleWalk I x w y :=
+  (by simp [sroiqRBoxClosure, rolePred_def, hr] :
+    (sroiqRBoxClosure T rank dir B I).interp (rolePred r) [x, y] ↔
+      ∃ w, (buildRoleNFAs T rank dir B r).Accepts w ∧ RoleWalk I x w y)
 
 theorem sroiqRBoxClosure_role_not_mem_iff (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : ℕ → Bool)
     (B : ℕ) {Δ : Type*} (I : Interpretation Δ) {r : ℕ} (hr : r ∉ T.base.roles) (x y : Δ) :
     (sroiqRBoxClosure T rank dir B I).interp (rolePred r) [x, y] ↔
-      I.interp (rolePred r) [x, y] := by
-  simp [sroiqRBoxClosure, rolePred_def, hr]
+      I.interp (rolePred r) [x, y] :=
+  (by simp [sroiqRBoxClosure, rolePred_def, hr] :
+    (sroiqRBoxClosure T rank dir B I).interp (rolePred r) [x, y] ↔
+      I.interp (rolePred r) [x, y])
 
 /-- The RBox closure of any model `U` of `s ∪ unfoldSROIQ T` is a model of `s ∪ T`. -/
 theorem sroiqRBoxClosure_satisfies {T : HornSROIQTBox} (hwf : T.WellFormed)
@@ -1130,7 +1135,7 @@ theorem unfoldSROIQAx_eq2 :
       (x : HornALCHOIQAxiom),
       (∀ (r c d : ℕ), x = HornALCHOIQAxiom.exL r c d → False) →
         unfoldSROIQAx T rank dir B freshBase maxQ idx x = [x] :=
-  unfoldSROIQAx.eq_2
+  fun T => unfoldSROIQAx.eq_2 T
 
 theorem sroiqAuxC_def (freshBase maxQ idx q : ℕ) :
     sroiqAuxC freshBase maxQ idx q = freshBase + idx * maxQ + q := rfl
@@ -1138,7 +1143,7 @@ theorem sroiqAuxC_def (freshBase maxQ idx q : ℕ) :
 theorem sroiqMaxQ_def (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : ℕ → Bool) (B : ℕ) :
     sroiqMaxQ T rank dir B = (
   T.base.roles.foldl (fun m r => max m (buildRoleNFAs T rank dir B r).numStates) 2
-) := rfl
+  ) := rfl
 
 theorem unfoldSROIQ_def (T : HornSROIQTBox) (rank : ℕ → ℕ) (dir : ℕ → Bool) (B freshBase : ℕ) :
     unfoldSROIQ T rank dir B freshBase = (

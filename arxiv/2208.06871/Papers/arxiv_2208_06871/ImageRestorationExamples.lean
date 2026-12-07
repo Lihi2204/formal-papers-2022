@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Izuchukwu, Simeon Reich, Yekini
    Shehu, Adeolu Taiwo, "Strong Convergence of Forward–Reflected–Backward Splitting Methods for
    Solving Monotone Inclusions with Applications to Image Restoration and Optimal Control",
-   arXiv:2208.06871v4, https://arxiv.org/abs/2208.06871, DOI:
+   arXiv:2208.06871v1, https://arxiv.org/abs/2208.06871, DOI:
    https://doi.org/10.1007/s10915-023-02132-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Papers.arxiv_2208_06871.AdaptiveStep
 
 Finite-dimensional monotone-inclusion models (`0 ∈ (S + T)(w)`) on Euclidean spaces formalized
 under standard Lean axioms from Section 6 of Izuchukwu, Reich, Shehu, and Taiwo
-(`arXiv:2208.06871v4`, `IRST.tex`), stated directly on the canonical
+(`arXiv:2208.06871v1`, `IRST.tex`), stated directly on the canonical
 carriers `EuclideanSpace.l1Norm` and `EuclideanSpace.softThreshold`:
 
 1. **Euclidean $\ell_1$-norm subdifferentials and soft-thresholding resolvents**: bridge identity
@@ -81,7 +81,7 @@ carriers `EuclideanSpace.l1Norm` and `EuclideanSpace.softThreshold`:
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`, Section 6):
+Anchored to `IRST.tex` (`arXiv:2208.06871v1`, Section 6):
 
 - Examples 6.1 and 6.3 (`IRST.tex:766-807, 909-995`): `l1Norm_eq_piLp_one_norm`, `convexOn_l1Norm`,
   `mem_subdifferential_smul_l1Norm_iff`, `isMaximalMonotone_subdifferential_smul_l1Norm`,

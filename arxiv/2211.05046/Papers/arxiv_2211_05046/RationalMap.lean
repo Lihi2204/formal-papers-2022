@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Giovanni Domenico Di Salvo (Giovanni D. Di Salvo), "Extended explanation of
    Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in C^2 and a
-   discussion of their measure", arXiv:2211.05046 (v2), https://arxiv.org/abs/2211.05046
+   discussion of their measure", arXiv:2211.05046 (v3), https://arxiv.org/abs/2211.05046
    (DOI: 10.48550/arXiv.2211.05046v2). Copyright (c) 2022 Giovanni Domenico Di Salvo, retained
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode); provided without warranties (Section 5).
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.Complex.Analytic
 
 This module provides the complex rational map carrier `Papers.«arxiv-2211.05046».ComplexRatMap`, its
 holomorphicity on the Riemann sphere `OnePoint ℂ`, fiber multiplicities, generic fiber and pole
-theorems (Section 2.3, lines 185–214 of `arXiv:2211.05046v2`), and the punctured-disk
+theorems (Section 2.3, lines 185–214 of `arXiv:2211.05046v3`), and the punctured-disk
 decomposition of superlevel sets $\Omega(r, T) = \{z \in \overline{\mathbb{C}} \setminus
 r^{-1}(\infty) : |r(z)| > T\}$ (Lemma 2.2, `\label{analysis}`).
 

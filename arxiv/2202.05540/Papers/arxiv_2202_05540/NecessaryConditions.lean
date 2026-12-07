@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan van Waaij, "Necessary and sufficient
-   conditions for identifiability in the admixture model", arXiv:2202.05540 (v1),
+   conditions for identifiability in the admixture model", arXiv:2202.05540 (v2),
    https://arxiv.org/abs/2202.05540. Original paper copyright (c) 2022 Jan van Waaij, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Papers.arxiv_2202_05540.ConvexSets
 
 This module formalizes Section 3.1 (`\subsection{Discussion of necessary conditions}` in
 `\section{Necessary conditions}`, `\label{sec:discussion}`) of Jan van Waaij, *Necessary and
-sufficient conditions for identifiability in the admixture model* (`arXiv:2202.05540v1`).
+sufficient conditions for identifiability in the admixture model* (`arXiv:2202.05540v2`).
 
 While equality of column convex hulls `co(F¹) = co(F²)` and of row cones `cone(Q¹) = cone(Q²)` are
 necessary invariants for observational equivalence `F¹ * Q¹ = F² * Q²` in any identifiable model

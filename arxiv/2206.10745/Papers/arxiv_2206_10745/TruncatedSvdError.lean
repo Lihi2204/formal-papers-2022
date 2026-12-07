@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Thomas O'Leary-Roseberry, Peng Chen,
 Umberto Villa, and Omar Ghattas, "Derivative-Informed Neural Operator: An Efficient Framework
-for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v2),
+for High-Dimensional Parametric Derivative Learning", arXiv:2206.10745 (v4),
 https://arxiv.org/abs/2206.10745. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 # Truncated SVD Jacobian Error Decomposition and Matrix Subsampling Expectations
 
 Matrix-level linear-algebraic and probabilistic foundations for truncated singular value
-decomposition (SVD) derivative learning in `arXiv:2206.10745v2` (*Derivative-Informed Neural
+decomposition (SVD) derivative learning in `arXiv:2206.10745v4` (*Derivative-Informed Neural
 Operator: An Efficient Framework for High-Dimensional Parametric Derivative Learning*):
 
 1. **Frobenius orthogonal decomposition and isometric reduction identities**:
@@ -89,7 +89,7 @@ Operator: An Efficient Framework for High-Dimensional Parametric Derivative Lear
 
 ## Source correspondence
 
-Source: `jcp_dino_rev2.tex` (`arXiv:2206.10745v2`).
+Source: `jcp_dino_rev2.tex` (`arXiv:2206.10745v4`).
 
 * Section 2.2 Eqs. (6a)–(6c) (`\label{eq:qSVD}`): `IsTruncatedSVD`,
   `exists_isTruncatedSVD`, `IsTruncatedSVD.frobenius_norm_sq_tail`,

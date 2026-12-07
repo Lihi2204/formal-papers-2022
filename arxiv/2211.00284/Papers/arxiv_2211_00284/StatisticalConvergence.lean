@@ -86,7 +86,7 @@ namespace Papers.arxiv_2211_00284
 
 /-- Geometric `Δ_G^m`-statistical convergence `x_k →^G L (S(Δ_G^m))`: for every `ε > 1`,
 `(e ⊘ e^{n+1}) ⊙ |{k ≤ n : |Δ_G^m x_k ⊖ L|^G ≥ ε}|^G → 1` in `ℝ`. -/
-def GeomStatTendsto (m : ℕ) (x : ℕ → GeometricComplex) (L : GeometricComplex) : Prop :=
+@[expose] def GeomStatTendsto (m : ℕ) (x : ℕ → GeometricComplex) (L : GeometricComplex) : Prop :=
   by classical exact (∀ ε : ℝ, 1 < ε →
     Tendsto (fun n : ℕ ↦
       (GeometricReal.ofReal ((n : ℝ) + 1)⁻¹ *
@@ -96,7 +96,7 @@ def GeomStatTendsto (m : ℕ) (x : ℕ → GeometricComplex) (L : GeometricCompl
       atTop (𝓝 1))
 
 /-- The space `S(Δ_G^m)` of `Δ_G^m`-geometric statistically convergent sequences. -/
-def MemGeomStat (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomStat (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   ∃ L : GeometricComplex, GeomStatTendsto m x L
 
 /-- Definitional characterization of `MemGeomStat`. -/
@@ -105,7 +105,7 @@ theorem memGeomStat_def (m : ℕ) (x : ℕ → GeometricComplex) :
 
 /-- Geometric `(V, λ)`-statistical convergence `x_k →^G L (S_λ(Δ_G^m))`: for every `ε > 1`,
 `(e ⊘ e^{λ_n}) ⊙ |{k ∈ I_n : |Δ_G^m x_k ⊖ L|^G ≥ ε}|^G → 1` in `ℝ`. -/
-def GeomVpStatTendsto (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex)
+@[expose] def GeomVpStatTendsto (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex)
     (L : GeometricComplex) : Prop :=
   by classical exact (∀ ε : ℝ, 1 < ε →
     Tendsto (fun n : ℕ ↦
@@ -116,7 +116,7 @@ def GeomVpStatTendsto (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComple
       atTop (𝓝 1))
 
 /-- The space `S_λ(Δ_G^m)` of `λ`-geometric statistically convergent sequences. -/
-def MemGeomVpStat (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomVpStat (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   ∃ L : GeometricComplex, GeomVpStatTendsto lam m x L
 
 /-- Definitional characterization of `MemGeomVpStat`. -/
@@ -594,10 +594,9 @@ theorem one_lt_liminf_val_ofReal_div_iff {lam : ℕ → ℝ} :
     have hS_bdd : BddAbove {y : ℝ | ∀ᶠ n in atTop, y ≤ v n} := by
       rcases hU_bdd with ⟨M, hM⟩
       refine ⟨max (Real.exp M) 1, fun y hy ↦ ?_⟩
-      by_cases hy1 : y ≤ 1
+      rcases le_or_gt y 1 with hy1 | hy1
       · exact hy1.trans (le_max_right _ _)
-      · push Not at hy1
-        have hlog_mem : Real.log y ∈ {a : ℝ | ∀ᶠ n in atTop, a ≤ u n} := by
+      · have hlog_mem : Real.log y ∈ {a : ℝ | ∀ᶠ n in atTop, a ≤ u n} := by
           refine hy.mono fun n hn ↦ ?_
           rw [hv_eq n] at hn
           exact (Real.log_le_iff_le_exp (zero_lt_one.trans hy1)).2 hn

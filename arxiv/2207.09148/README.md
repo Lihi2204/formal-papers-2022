@@ -1,5 +1,7 @@
 # A Characterisation of Orthomodular Spaces by Sasaki Maps (`arXiv:2207.09148v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bert Lindenhovius and Thomas Vetterlein, *A characterisation of
 orthomodular spaces by Sasaki maps* (`arXiv:2207.09148v2`, *Int J Theor Phys* 62, 59 (2023)).
 
@@ -69,7 +71,7 @@ on the canonical `PaperLib.Logic.NonClassical.Orthoset`,
   - The 10-element horizontal sum `HorizSumB4B8` of `B_4` and `B_8` and its 5-atom orthoset
     `HorizSumAtoms` (`horizSumB4B8_not_hasCoveringProperty`, `horizSumAtomsIsoAtomOrthoset`,
     `horizSumB4B8IsoOrthoClosed`, `horizSumAtoms_isDaceySpace`, `horizSumAtoms_not_isSasakiSpace`).
-- [SasakiLattice.lean](Papers/arxiv_2207_09148/SasakiLattice.lean) — **Sections 3.7–3.13 & Main Theorem\***:
+- [SasakiLattice.lean](Papers/arxiv_2207_09148/SasakiLattice.lean) — **Sections 3.7–3.13 & Theorem 1.8**:
   - Basic elements (`IsBasic`), Wilce's covering criterion (`wilce_covering_criterion`), point-closed
     Dacey + covering implies Sasaki (`pointClosed_dacey_covering_isSasakiSpace`), join invariance
     (`sasaki_join_closure_singleton`), `IsACLattice` implication (`pointClosed_sasakiSpace_isAC`),
@@ -81,7 +83,7 @@ on the canonical `PaperLib.Logic.NonClassical.Orthoset`,
     `sasakiMap_apply_submodule_eq`), forward Maeda–Maeda property
     (`orthomodularSpace_closedSubspace_is_complete_irreducible_ac_oml`), Theorem 3.13 lattice
     reduction (`sasakiSpace_rank4_lattice_reduction`, `sasakiSpace_subspace_proj_formula`),
-    full bidirectional Theorem 3.12 (`hermitian_space_closedSubspace_char`), Main Theorem\* /
+    full bidirectional Theorem 3.12 (`hermitian_space_closedSubspace_char`), Theorem 1.8 /
     Theorem 3.13 (`sasakiSpace_characterizes_orthomodularSpace`), finite-4 Hilbert realizations
     (`hilbertForm_fin4_sasaki_char_realization`), and irreducibility sharpness on
     `CompleteGraph (Fin 4)` (`completeGraph_fin4_irreducibility_sharpness`).
@@ -91,7 +93,7 @@ on the canonical `PaperLib.Logic.NonClassical.Orthoset`,
     `IsFullSasakiSet.orthomodular`, `IsFullSasakiSet.eq_sasakiProj`), converse
     (`complOrthomodularLattice_isFullSasakiSet_sasakiProj`), and witnesses (`isFullSasakiSet_bool`,
     `isFullSasakiSet_closedSubmodule_fin2`, `not_exists_isFullSasakiSet_benzeneO6`).
-  - Closure extension `sasakiClosureMap` (`\barφ_A`), range/singleton/injectivity properties
+  - Closure extension `sasakiClosureMap` (`φ̄_A`), range/singleton/injectivity properties
     (`sasakiClosureMap_properties`, `sasakiClosureMap_singleton_cases`, `sasakiClosureMap_injective`),
     self-adjointness (`sasakiClosureMap_selfAdjoint`), arbitrary join preservation
     (`sasakiClosureMap_preserves_joins`), order characterization (`sasakiClosureMap_determines_order`),

@@ -26,11 +26,12 @@ Shared infrastructure for `MainNeumannEstimate` and `MainEstimates` on $\Omega =
 product training measure `trainSampleMeasure`, Weierstrass empirical minimizer existence
 (`exists_isMinOn_empiricalLoss*_weights`, `exists_isMinOn_empiricalLoss*_netClass`),
 $(2d)$-weighted expected loss bridges (`integral_expectedLoss*_weighted_eq`), quadrature
-supremum integrability/bounds, Barron-Sobolev $H^1$ bounds, Jensen rate conversion, uniform
-box bounds on ReQU loss densities, and parameter-measurability helpers.
+supremum integrability/bounds (`nonneg_sup_image_discrepancy`), Barron-Sobolev $H^1$ bounds,
+Jensen rate conversion, uniform box bounds on ReQU loss densities, and parameter-measurability
+helpers.
 
 See `Error_MRM_SINUMv0.tex` (`arXiv:2206.07474v1`, §§2.4, 4.3)
-and `Papers/arxiv_2206_07474/README.md` (`## Formalization Notes`).
+and `README.md` (`## Formalization Notes`).
 -/
 
 open Bornology Filter MeasureTheory Metric ProbabilityTheory Real Set TauCeti TauCeti.PDE

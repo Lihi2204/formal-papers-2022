@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rick Schieni, Chengwei Zhao, Michael
    Malisoff, Laurent Burlion, "Reference Governor Design in the Presence of Uncertain Polynomial
-   Constraints", arXiv:2211.06310 (v1), https://arxiv.org/abs/2211.06310. Original paper
+   Constraints", arXiv:2211.06310 (v2), https://arxiv.org/abs/2211.06310. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Data.Nat.Choose.Basic
 # Kronecker Vector Powers, Symmetric Monomial Compression, and Schur Stability
 
 This module formalizes the Kronecker-product and polynomial monomial-vector machinery from
-Section 2.1 of Schieni, Zhao, Malisoff, and Burlion (arXiv:2211.06310v1), along with the
+Section 2.1 of Schieni, Zhao, Malisoff, and Burlion (arXiv:2211.06310v2), along with the
 step compression/expansion and coordinate-braiding matrices used for lifted polynomial dynamics.
 
 ## Main declarations
@@ -52,7 +52,7 @@ step compression/expansion and coordinate-braiding matrices used for lifted poly
 ## Source correspondence
 
 Formalizes Section 2.1, Eqs. (1)-(6) of `Main.tex`
-(`arXiv:2211.06310v1`):
+(`arXiv:2211.06310v2`):
 - Eq. (1): `Matrix.mul_kronecker_mul` and `kronecker_mulVec_kronVec`.
 - Eq. (2): `kronPowVec`, `kronPowVec_zero`, `kronPowVec_succ`.
 - Eq. (3): `monomialVec`, `card_sym_fin_eq_sigma`,
@@ -65,7 +65,7 @@ Formalizes Section 2.1, Eqs. (1)-(6) of `Main.tex`
 
 ## Formalization notes
 
-In Eqs. (2) and (4) of `arXiv:2211.06310v1`, the source writes $p n_x$ where $n_x^p$ is meant
+In Eqs. (2) and (4) of `arXiv:2211.06310v2`, the source writes $p n_x$ where $n_x^p$ is meant
 for the dimension of $x^{p\otimes}$ and the inner dimensions of $M_c$ and $M_e$; the witnesses
 `card_kronPowIdx_two_three` and `card_kronPowIdx_three_two` record explicit cases where
 `Fintype.card (Fin p → Fin n) = n ^ p ≠ p * n`.

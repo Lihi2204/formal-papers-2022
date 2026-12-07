@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_2211_17239.Defs
 public import PaperLib.NumericalAnalysis.TimeIntegration.OscillatoryDamping
 public import PaperLib.NumericalAnalysis.TimeIntegration.ModulationAveraging
-public import PaperLib.NumericalAnalysis.TimeIntegration.ModulationStability
-public import TauCeti.Dynamics.Flow.Variational
 public import Mathlib.LinearAlgebra.Trace
 
+import PaperLib.NumericalAnalysis.TimeIntegration.ModulationStability
+import TauCeti.Dynamics.Flow.Variational
 import TauCeti.Analysis.ODE.Gronwall
 import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -35,20 +35,20 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Modulation Bounds, Complexity Optimality, and Model Equations (`arXiv:2211.17239v2`)
+# Modulation Bounds, Complexity Optimality, and Model Equations (`arXiv:2211.17239v4`)
 
-Formalization of Sections 4–5 and Appendix B (Lemmas 10–11) of Rosemeier, Haut, and Wingate,
-*"Multilevel Parareal Algorithm with Averaging for Oscillatory Problems"* (`arXiv:2211.17239v2`),
+Formalization of Sections 4–5 and Appendix B (Lemmas B.1–B.2) of Rosemeier, Haut, and Wingate,
+*"Multilevel Parareal Algorithm with Averaging for Oscillatory Problems"* (`arXiv:2211.17239v4`),
 under standard Lean axioms:
 
-1. **Appendix B Lemma 10 (`M₀` Lipschitz bound)**: spatial Lipschitz and `fderiv` norm
+1. **Appendix B Lemma B.1 (`M₀` Lipschitz bound)**: spatial Lipschitz and `fderiv` norm
    preservation under smooth-kernel averaging (`averagedVecField_sub_norm_le`,
    `averagedVecField_fderiv_norm_le`, `hasFDerivAt_averagedVecField`, `contDiff_averagedVecField`),
    variational-equation bound `‖fderiv ℝ (averagedModulationFlow ...) x‖ ≤ exp (M * t)` via
    `TauCeti.hasDerivAt_fderiv_timeDependentFlow` and Grönwall
    (`norm_fderiv_timeDependentFlow_averaged_le`), exact flow Lipschitz estimate
    `averaged_flow_lipschitz`, and `lemma_10_M0_lipschitz`.
-2. **Appendix B Lemma 11 (`M₁` `O(ε η)` Lipschitz bound)**: slow-time `[0, 1 / ε]` estimate
+2. **Appendix B Lemma B.2 (`M₁` `O(ε η)` Lipschitz bound)**: slow-time `[0, 1 / ε]` estimate
    `lemma_11_M1_lipschitz_slow` via `NumericalAnalysis.norm_timeDependentFlow_averaged_diff_le`
    with constant independent of `ε` and `η`, and physical-time `[0, 1]` estimate
    `lemma_11_M1_lipschitz_unit`.
@@ -66,14 +66,14 @@ under standard Lean axioms:
    `rswe_F1_complexity_advantage`, `rswe_F001_complexity_advantage`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology NNReal
 
 namespace Papers.arxiv_2211_17239
 
-/-! ### 1. Appendix B Lemma 10: `M₀` Lipschitz Continuity via the Variational Equation -/
+/-! ### 1. Appendix B Lemma B.1: `M₀` Lipschitz Continuity via the Variational Equation -/
 
 section AppendixBLemma10
 
@@ -263,7 +263,8 @@ theorem norm_fderiv_timeDependentFlow_averaged_le [CompleteSpace E]
     rw [heq]
     exact averagedVecField_fderiv_norm_le hN_cd.continuous hfderiv hDN_bnd η τ y
   have hfun : averagedModulationFlow N 1 η hNavg 0 t =
-      TauCeti.timeDependentFlow (slowRescaledAvgVecField N 1 η) hNavg 0 t := rfl
+      TauCeti.timeDependentFlow (slowRescaledAvgVecField N 1 η) hNavg 0 t :=
+    funext fun y ↦ averagedModulationFlow_def N 1 η hNavg 0 t y
   rw [hfun]
   simpa only [sub_zero] using
     norm_fderiv_timeDependentFlow_le hNavg hvs hbnd ht x
@@ -282,8 +283,11 @@ theorem averaged_flow_lipschitz [CompleteSpace E]
   have hvs : ContDiff ℝ 1 fun p : ℝ × E ↦ slowRescaledAvgVecField N 1 η p.1 p.2 := by
     rw [slowRescaledAvgVecField_one]
     exact contDiff_averagedVecField η hN_cd
-  have hdiff : Differentiable ℝ (averagedModulationFlow N 1 η hNavg 0 t) :=
-    TauCeti.differentiable_timeDependentFlow hNavg hvs 0 t
+  have hfun : averagedModulationFlow N 1 η hNavg 0 t =
+      TauCeti.timeDependentFlow (slowRescaledAvgVecField N 1 η) hNavg 0 t :=
+    funext fun y ↦ averagedModulationFlow_def N 1 η hNavg 0 t y
+  have hdiff : Differentiable ℝ (averagedModulationFlow N 1 η hNavg 0 t) := by
+    rw [hfun]; exact TauCeti.differentiable_timeDependentFlow hNavg hvs 0 t
   exact convex_univ.norm_image_sub_le_of_norm_hasFDerivWithin_le
     (fun x _ ↦ (hdiff x).hasFDerivAt.hasFDerivWithinAt)
     (fun x _ ↦ norm_fderiv_timeDependentFlow_averaged_le hNavg hN_cd hfderiv hDN_bnd ht x)
@@ -322,7 +326,7 @@ theorem lemma_10_M0_lipschitz [CompleteSpace E]
 
 end AppendixBLemma10
 
-/-! ### 2. Appendix B Lemma 11: `O(ε η)` Lipschitz Continuity of `M₁` -/
+/-! ### 2. Appendix B Lemma B.2: `O(ε η)` Lipschitz Continuity of `M₁` -/
 
 section AppendixBLemma11
 
@@ -337,7 +341,7 @@ lemma modErrorM1LipschitzConst_def (M K₁ K₂ : ℝ) :
     modErrorM1LipschitzConst M K₁ K₂ =
       Real.exp (2 * K₁) *
         (K₁ + (1 / 2 : ℝ) * (K₁ ^ 2 + 2 * K₂ * M) +
-          2 * K₂ * M * (1 + (1 / 2 : ℝ) * K₁) * Real.exp K₁) := rfl
+          2 * K₂ * M * (1 + (1 / 2 : ℝ) * K₁) * Real.exp K₁) := by rfl
 
 lemma modErrorM1LipschitzConst_nonneg {M K₁ K₂ : ℝ} (hM : 0 ≤ M) (hK₁ : 0 ≤ K₁) (hK₂ : 0 ≤ K₂) :
     0 ≤ modErrorM1LipschitzConst M K₁ K₂ := by
@@ -387,7 +391,8 @@ theorem lemma_11_M1_lipschitz_slow {E : Type*} [NormedAddCommGroup E] [NormedSpa
             (fun τ x ↦ ε • NumericalAnalysis.averagedVecField N η τ x) hNavg 0 t v₀) -
         (TauCeti.timeDependentFlow (fun τ x ↦ ε • N τ x) hN 0 t w₀ -
           TauCeti.timeDependentFlow
-            (fun τ x ↦ ε • NumericalAnalysis.averagedVecField N η τ x) hNavg 0 t w₀) := rfl
+            (fun τ x ↦ ε • NumericalAnalysis.averagedVecField N η τ x) hNavg 0 t w₀) := by
+    simp only [modErrorM1_apply, modulationFlow_def, averagedModulationFlow_def]; rfl
   rw [hlhs]
   refine hdiff.trans ?_
   have hC_eq : Real.exp (ε * K₁ * (1 / ε)) *
@@ -481,24 +486,22 @@ theorem lemma_11_M1_lipschitz_unit {E : Type*} [NormedAddCommGroup E] [NormedSpa
         modErrorM1LipschitzConst M K₁ K₂ * ε * η * ‖v₀ - w₀‖ := by
   intro t ht
   have hslow := lipschitzWith_timeDependentSuspension_slow_of_physical hε.ne' hphys
-  have hslow_avg := NumericalAnalysis.lipschitzWith_timeDependentSuspension_smul_averagedVecField
-    N ε η hslow
+  have hslow_avg :
+      LipschitzWith (Real.toNNReal |ε| * K_phys * max (Real.toNNReal |ε|) 1)
+        (TauCeti.timeDependentSuspension (slowRescaledAvgVecField N ε η)) :=
+    NumericalAnalysis.lipschitzWith_timeDependentSuspension_smul_averagedVecField N ε η hslow
   have ht_slow : t / ε ∈ Set.Icc (0 : ℝ) (1 / ε) :=
     ⟨div_nonneg ht.1 hε.le, div_le_div_of_nonneg_right ht.2 hε.le⟩
   have hbound := lemma_11_M1_lipschitz_slow hε hη hM hK₁ hK₂ hslow hslow_avg hcont hbnd
     hfderiv hDN_cont hDN_bnd hDN_lip v₀ w₀ (t / ε) ht_slow
   have h1 : ∀ u : E, TauCeti.timeDependentFlow (fun τ x ↦ N (τ / ε) x) hphys 0 t u =
       modulationFlow N ε hslow 0 (t / ε) u := fun u ↦ by
-    have hdef : modulationFlow N ε hslow 0 (t / ε) u =
-        TauCeti.timeDependentFlow (slowRescaledVecField N ε) hslow 0 (t / ε) u := rfl
-    rw [hdef]
+    rw [modulationFlow_def]
     simpa only [zero_div] using timeDependentFlow_physical_eq_slow N hε.ne' hphys hslow 0 t u
   have h2 : ∀ u : E, TauCeti.timeDependentFlow
         (fun τ x ↦ NumericalAnalysis.averagedVecField N η (τ / ε) x) hphys_avg 0 t u =
       averagedModulationFlow N ε η hslow_avg 0 (t / ε) u := fun u ↦ by
-    have hdef : averagedModulationFlow N ε η hslow_avg 0 (t / ε) u =
-        TauCeti.timeDependentFlow (slowRescaledAvgVecField N ε η) hslow_avg 0 (t / ε) u := rfl
-    rw [hdef]
+    rw [averagedModulationFlow_def]
     simpa only [zero_div] using
       timeDependentFlow_avg_physical_eq_slow N hε.ne' η hphys_avg hslow_avg 0 t u
   simpa only [modErrorM1_apply, h1, h2] using hbound
@@ -548,6 +551,7 @@ theorem hasDerivAt_vCycleStepsReal {L : ℕ} (hL : 2 ≤ L) (Xtilde : ℝ) {N : 
 /-- Positivity of `optimalCoarseningFactor L Xtilde` for `L ≥ 2` and `Xtilde > 0`. -/
 theorem optimalCoarseningFactor_pos {L : ℕ} (hL : 2 ≤ L) {Xtilde : ℝ} (hX : 0 < Xtilde) :
     0 < optimalCoarseningFactor L Xtilde := by
+  rw [optimalCoarseningFactor_def]
   have h2L3 : (0 : ℝ) < 2 * (L : ℝ) - 3 := by
     have h2 : (2 : ℝ) ≤ L := by exact_mod_cast hL
     linarith
@@ -555,7 +559,8 @@ theorem optimalCoarseningFactor_pos {L : ℕ} (hL : 2 ≤ L) {Xtilde : ℝ} (hX 
 
 private lemma optimalCoarseningFactor_apply (L : ℕ) (Xtilde : ℝ) :
     optimalCoarseningFactor L Xtilde =
-      (Xtilde + Xtilde / (2 * (L : ℝ) - 3)) ^ ((1 : ℝ) / (L : ℝ)) := rfl
+      (Xtilde + Xtilde / (2 * (L : ℝ) - 3)) ^ ((1 : ℝ) / (L : ℝ)) :=
+  optimalCoarseningFactor_def L Xtilde
 
 /-- Power identity `(optimalCoarseningFactor L Xtilde) ^ L = Xtilde + Xtilde / (2 * L - 3)`. -/
 theorem optimalCoarseningFactor_pow {L : ℕ} (hL : 2 ≤ L) {Xtilde : ℝ} (hX : 0 < Xtilde) :
@@ -735,26 +740,29 @@ end ComplexityOptimality
 
 section ModelExamples
 
-private lemma singleScaleRHS_apply (x : ℝ) : singleScaleRHS x = -x := rfl
-private lemma singleScaleExact_apply (t : ℝ) : singleScaleExact t = Real.exp (-t) := rfl
+private lemma singleScaleRHS_apply (x : ℝ) : singleScaleRHS x = -x := singleScaleRHS_def x
+private lemma singleScaleExact_apply (t : ℝ) : singleScaleExact t = Real.exp (-t) :=
+  singleScaleExact_def t
 private lemma oscScalarExact_apply (r : ℝ) (w₀ : ℂ) (t : ℝ) :
     oscScalarExact r w₀ t =
       (r : ℂ) * w₀ / (-Complex.I * w₀ * Complex.exp (Complex.I * ((r * t : ℝ) : ℂ)) +
-        Complex.I * w₀ + (r : ℂ)) := rfl
+        Complex.I * w₀ + (r : ℂ)) := oscScalarExact_def r w₀ t
 private lemma threeScaleRHS_apply (ω : Fin 3 → ℝ) (u : Fin 3 → ℂ) (j : Fin 3) :
-    threeScaleRHS ω u j = -(Complex.I * (ω j : ℂ) * u j + u j ^ 2) := rfl
+    threeScaleRHS ω u j = -(Complex.I * (ω j : ℂ) * u j + u j ^ 2) := threeScaleRHS_def ω u j
 private lemma threeScaleModulationRHS_apply (ω : Fin 3 → ℝ) (t : ℝ) (w : Fin 3 → ℂ) (j : Fin 3) :
     threeScaleModulationRHS ω t w j =
-      -Complex.exp (Complex.I * ((ω j * t : ℝ) : ℂ)) * w j ^ 2 := rfl
+      -Complex.exp (Complex.I * ((ω j * t : ℝ) : ℂ)) * w j ^ 2 :=
+  threeScaleModulationRHS_def ω t w j
 private lemma swingingSpringLinear_apply (ωR ωZ : ℝ) (w : Fin 6 → ℝ) :
     swingingSpringLinear ωR ωZ w =
-      ![w 1, -(ωR ^ 2) * w 0, w 3, -(ωR ^ 2) * w 2, w 5, -(ωZ ^ 2) * w 4] := rfl
+      ![w 1, -(ωR ^ 2) * w 0, w 3, -(ωR ^ 2) * w 2, w 5, -(ωZ ^ 2) * w 4] :=
+  swingingSpringLinear_def ωR ωZ w
 private lemma rsweRawHeight_apply (x : ℝ) :
     rsweRawHeight x =
       Real.exp (-4 * (x - Real.pi / 4) ^ 2) * Real.sin (3 * (x - Real.pi / 2)) +
-        Real.exp (-2 * (x - Real.pi) ^ 2) * Real.sin (8 * (x - Real.pi)) := rfl
+        Real.exp (-2 * (x - Real.pi) ^ 2) * Real.sin (8 * (x - Real.pi)) := rsweRawHeight_def x
 private lemma rsweInitHeight_apply (c₁ c₀ x : ℝ) :
-    rsweInitHeight c₁ c₀ x = c₁ * rsweRawHeight x + c₀ := rfl
+    rsweInitHeight c₁ c₀ x = c₁ * rsweRawHeight x + c₀ := rsweInitHeight_def c₁ c₀ x
 
 /-- Initial value `singleScaleExact 0 = 1`. -/
 @[simp]

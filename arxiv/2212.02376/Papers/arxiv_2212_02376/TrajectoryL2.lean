@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Peiwen Qiu, Yining Li, Zhuqing Liu,
    Prashant Khanduri, Jia Liu, Ness B. Shroff, Elizabeth Serena Bentley, Kurt Turck, "DIAMOND:
    Taming Sample and Communication Complexities in Decentralized Bilevel Optimization",
-   arXiv:2212.02376 (v1), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
+   arXiv:2212.02376 (v4), https://arxiv.org/abs/2212.02376. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Generic `L²` growth, variance, and orthogonality helpers together with inductive `MemLp ... 2`
 membership of all five `DIAMOND` trajectory components and derived Bochner `Integrable`
-guarantees for every finite-horizon iterate `t ≤ T` under `arXiv:2212.02376v1`, proved under
+guarantees for every finite-horizon iterate `t ≤ T` under `arXiv:2212.02376v4`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to compiled `arXiv:2212.02376v1`:
+Anchored to compiled `arXiv:2212.02376v4`:
 
 * `Sec4_Algorithm.tex:39-105`, `Sec5_ConvergenceAnalysis.tex:47-97`, `182-321`:
   `L²` measurability and Bochner integrability foundation for Steps 1–7 and Theorem 1.

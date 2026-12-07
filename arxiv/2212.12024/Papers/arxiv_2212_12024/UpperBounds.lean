@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Colcombet, Nathanaël Fijalkow,
-   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024,
+   Florian Horn, "Playing Safe, Ten Years Later", arXiv:2212.12024v4,
    https://arxiv.org/abs/2212.12024, DOI: https://doi.org/10.46298/lmcs-20(1:10)2024. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Topology.Instances.Discrete
 
 This module formalizes the folklore positional-determinacy lemma for internal safety conditions
 and all four upper-bound lemmas from Sections 3 and 4 of Thomas Colcombet, Nathanaël Fijalkow,
-and Florian Horn, *"Playing Safe, Ten Years Later"* (`arXiv:2212.12024`, LMCS 20(1:10), 2024).
+and Florian Horn, *"Playing Safe, Ten Years Later"* (`arXiv:2212.12024v4`, LMCS 20(1:10), 2024).
 
 ## Main results
 
@@ -313,7 +313,7 @@ theorem upper_bound_trivial {A : Type u} {W : ωLanguage A} (hW : W.IsSafety)
     rw [hcol, stepQuotient_leftQuotient, ωSequence.concat_take_get]
     exact hsafe (i + 1)
   obtain ⟨σ_pos, hσ_pos⟩ := positional_winning_of_safetyCondition 𝒜' B (v₀, ℳ.init) hwin_prod
-  let ν : MemoryStrategy 𝒜 ℳ := prodMemory_positional_toMemoryStrategy σ_pos
+  let ν : MemoryStrategy 𝒜 ℳ := prodMemoryPositionalToMemoryStrategy σ_pos
   refine ⟨ℳ, ν, isWinning_iff_consistent.2 fun π hπ ↦ ?_, ?_⟩
   · have hlift := liftPlay_consistentWith_prodMemory hπ
     have havoid := hσ_pos (𝒜.liftPlay ℳ π) hlift

@@ -1,5 +1,7 @@
 # Periodicity of power Fibonacci sequences modulus a Fibonacci number (`arXiv:2204.00234v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Standalone Lean 4 formalization of Josep M. Brunat and Joan-C. Lario, *Periodicity of power
 Fibonacci sequences modulus a Fibonacci number* (`arXiv:2204.00234v1`,
 `main.tex`).

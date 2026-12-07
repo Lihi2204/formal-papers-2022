@@ -20,11 +20,11 @@ import Mathlib.Geometry.Manifold.Diffeomorph
 /-!
 # Pullback Naturality, Structure-Preserving Symmetry, and Local Frame Invariance
 
-Formalization of Section 3.3 (, `\eqref{f^**GalCar}`–`\eqref{f^**=*f^*all}`,
+Formalization of Section 3.3 (`Eq. (37)`–`Eq. (41)`,
 and local Galilean/Carrollian frame invariance) of Fecko (2024):
-1. General pullback naturality along `f : M ≃ₘ^∞⟮I, I'⟯ M'` (`\eqref{f^**GalCar}`).
-2. Structure-preserving diffeomorphisms (`\eqref{structpresg}`), commutation `f^* ∘ * = * ∘ f^*`
-   (`\eqref{f^**=*f^*all}`) for Galilean, Carrollian, and general `SmoothForm.hodgeRaise`,
+1. General pullback naturality along `f : M ≃ₘ^∞⟮I, I'⟯ M'` (`Eq. (37)`).
+2. Structure-preserving diffeomorphisms (`Eq. (38)`), commutation `f^* ∘ * = * ∘ f^*`
+   (`Eq. (41)`) for Galilean, Carrollian, and general `SmoothForm.hodgeRaise`,
    and closedness invariance `dF = 0`, `d(*F) = 0`.
 3. Local Galilean and Carrollian frame invariance under `galileiGroup n` and `carrollGroup n`.
 -/
@@ -105,7 +105,7 @@ private lemma hodgeLowerAt_mpullback (f : Diffeo I I' M M') (hpq : p + q = n + 1
   exact (ContinuousAlternatingMap.compContinuousLinearMap_apply _ _ _).symm.trans
     (DFunLike.congr_fun hnat v)
 
-/-- Pullback naturality of `GalileanManifold.hodgeStarHParam` (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of `GalileanManifold.hodgeStarHParam` (`Eq. (37)`). -/
 theorem GalileanManifold.mpullback_hodgeStarHParam (G' : GalileanManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (lam : ℝ) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (G'.hodgeStarHParam lam hpq α') =
@@ -121,7 +121,7 @@ theorem GalileanManifold.mpullback_hodgeStarHParam (G' : GalileanManifold I' M' 
     ContinuousLinearEquiv.coe_coe, precompDualEquiv_apply, coe_tangentDerivEquiv_symm,
     GalileanManifold.pullback_h]
 
-/-- Pullback naturality of `GalileanManifold.hodgeStarH` (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of `GalileanManifold.hodgeStarH` (`Eq. (37)`). -/
 theorem GalileanManifold.mpullback_hodgeStarH (G' : GalileanManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (G'.hodgeStarH hpq α') =
@@ -133,7 +133,7 @@ theorem GalileanManifold.mpullback_hodgeStarH (G' : GalileanManifold I' M' o')
     (G'.mpullback_hodgeStarHParam f hf_or (-1) hpq α')
   rwa [pullbackFormBetween_apply] at h
 
-/-- Pullback naturality of `GalileanManifold.hodgeStarKParam` (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of `GalileanManifold.hodgeStarKParam` (`Eq. (37)`). -/
 theorem GalileanManifold.mpullback_hodgeStarKParam (G' : GalileanManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (lam : ℝ) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (G'.hodgeStarKParam lam hpq α') =
@@ -150,7 +150,7 @@ theorem GalileanManifold.mpullback_hodgeStarKParam (G' : GalileanManifold I' M' 
         congr 1; ext i; fin_cases i; rfl
       simp only [compBil_apply, GalileanManifold.kField_apply, ← h1 u, ← h1 w]) α' x v
 
-/-- Pullback naturality of `GalileanManifold.hodgeStarK` (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of `GalileanManifold.hodgeStarK` (`Eq. (37)`). -/
 theorem GalileanManifold.mpullback_hodgeStarK (G' : GalileanManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (G'.hodgeStarK hpq α') =
@@ -162,7 +162,7 @@ theorem GalileanManifold.mpullback_hodgeStarK (G' : GalileanManifold I' M' o')
     (G'.mpullback_hodgeStarKParam f hf_or ((-1 : ℝ) ^ n) hpq α')
   rwa [pullbackFormBetween_apply] at h
 
-/-- Pullback naturality of the composite Galilean Hodge star (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of the composite Galilean Hodge star (`Eq. (37)`). -/
 theorem GalileanManifold.mpullback_hodgeStar (G' : GalileanManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (G'.hodgeStar hpq α') =
@@ -173,7 +173,7 @@ theorem GalileanManifold.mpullback_hodgeStar (G' : GalileanManifold I' M' o')
   · simp [G'.hodgeStar_eq_hodgeStarH hpq hp, (G'.pullback f hf_or).hodgeStar_eq_hodgeStarH hpq hp,
       G'.mpullback_hodgeStarH f hf_or hpq α']
 
-/-- Pullback naturality of `CarrollianManifold.hodgeStarHParam` (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of `CarrollianManifold.hodgeStarHParam` (`Eq. (37)`). -/
 theorem CarrollianManifold.mpullback_hodgeStarHParam (C' : CarrollianManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (lam mu : ℝ) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (C'.hodgeStarHParam lam mu hpq α') =
@@ -193,7 +193,7 @@ theorem CarrollianManifold.mpullback_hodgeStarHParam (C' : CarrollianManifold I'
     simp only [compBil_apply, smul_apply, smul_eq_mul,
       coe_tangentDerivEquiv, CarrollianManifold.pullback_hTilde]
 
-/-- Pullback naturality of `CarrollianManifold.hodgeStarH` (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of `CarrollianManifold.hodgeStarH` (`Eq. (37)`). -/
 theorem CarrollianManifold.mpullback_hodgeStarH (C' : CarrollianManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (C'.hodgeStarH hpq α') =
@@ -205,7 +205,7 @@ theorem CarrollianManifold.mpullback_hodgeStarH (C' : CarrollianManifold I' M' o
     (C'.mpullback_hodgeStarHParam f hf_or (-1) ((-1 : ℝ) ^ n) hpq α')
   rwa [pullbackFormBetween_apply] at h
 
-/-- Pullback naturality of `CarrollianManifold.hodgeStarKParam` (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of `CarrollianManifold.hodgeStarKParam` (`Eq. (37)`). -/
 theorem CarrollianManifold.mpullback_hodgeStarKParam (C' : CarrollianManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (lam : ℝ) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (C'.hodgeStarKParam lam hpq α') =
@@ -222,7 +222,7 @@ theorem CarrollianManifold.mpullback_hodgeStarKParam (C' : CarrollianManifold I'
     CarrollianManifold.pullback_xiTilde]
   rfl
 
-/-- Pullback naturality of `CarrollianManifold.hodgeStarK` (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of `CarrollianManifold.hodgeStarK` (`Eq. (37)`). -/
 theorem CarrollianManifold.mpullback_hodgeStarK (C' : CarrollianManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (C'.hodgeStarK hpq α') =
@@ -234,7 +234,7 @@ theorem CarrollianManifold.mpullback_hodgeStarK (C' : CarrollianManifold I' M' o
     (C'.mpullback_hodgeStarKParam f hf_or 1 hpq α')
   rwa [pullbackFormBetween_apply] at h
 
-/-- Pullback naturality of the composite Carrollian Hodge star (`\eqref{f^**GalCar}`). -/
+/-- Pullback naturality of the composite Carrollian Hodge star (`Eq. (37)`). -/
 theorem CarrollianManifold.mpullback_hodgeStar (C' : CarrollianManifold I' M' o')
     (f : Diffeo I I' M M') (hf_or : IsOrPresBetween o o' f) (hpq : p + q = n + 1)
     (α' : SmoothForm I' M' ℝ p) : pullbackFormBetween f (C'.hodgeStar hpq α') =
@@ -269,7 +269,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [FiniteDimensional ℝ E] [IsManifold I ∞ M] {n : ℕ} {o : Manifold.Orientation I M (Fin (n + 1))}
 
-/-- Galilean structure-preserving self-diffeomorphism (`\eqref{structpresg}`), recalled from
+/-- Galilean structure-preserving self-diffeomorphism (`Eq. (38)`), recalled from
 `DifferentialGeometry`. -/
 public abbrev IsGalileanStructurePreserving := @DifferentialGeometry.IsGalileanStructurePreserving
 theorem isGalileanStructurePreserving_iff (G : GalileanManifold I M o) (f : SelfDiffeo I M) :
@@ -291,7 +291,7 @@ theorem GalileanManifold.pullback_eq_self (G : GalileanManifold I M o) {f : Self
     (hf_str : IsGalileanStructurePreserving G f) : G.pullback f hf_str.1 = G :=
   DifferentialGeometry.GalileanManifold.pullback_eq_self G hf_str
 
-/-- Carrollian structure-preserving self-diffeomorphism (`\eqref{structpresg}`), recalled from
+/-- Carrollian structure-preserving self-diffeomorphism (`Eq. (38)`), recalled from
 `DifferentialGeometry`. -/
 public abbrev IsCarrollianStructurePreserving :=
   @DifferentialGeometry.IsCarrollianStructurePreserving
@@ -316,7 +316,7 @@ theorem CarrollianManifold.pullback_eq_self (C : CarrollianManifold I M o) {f : 
     C.pullback f hf_or = C :=
       DifferentialGeometry.CarrollianManifold.pullback_eq_self C hf_or hf_str
 
-/-- Commutation `f^* (*_{h, ξ} α) = *_{h, ξ} (f^* α)` (`\eqref{f^**=*f^*all}`). -/
+/-- Commutation `f^* (*_{h, ξ} α) = *_{h, ξ} (f^* α)` (`Eq. (41)`). -/
 theorem GalileanManifold.mpullback_hodgeStar_of_structurePreserving {p q : ℕ}
     (G : GalileanManifold I M o) {f : SelfDiffeo I M} (hf_str : IsGalileanStructurePreserving G f)
     (hpq : p + q = n + 1) (α : SmoothForm I M ℝ p) : pullbackForm f (G.hodgeStar hpq α) =
@@ -337,7 +337,7 @@ theorem GalileanManifold.mpullback_hodgeStarK_of_structurePreserving {p q : ℕ}
     G.mpullback_hodgeStarK f hf_str.1 hpq α, G.pullback_eq_self hf_str]; rfl
 
 /-- Commutation `f^* (*_{\tilde h, \tilde\xi} α) = *_{\tilde h, \tilde\xi} (f^* α)`
-(`\eqref{f^**=*f^*all}`). -/
+(`Eq. (41)`). -/
 theorem CarrollianManifold.mpullback_hodgeStar_of_structurePreserving {p q : ℕ}
     (C : CarrollianManifold I M o) {f : SelfDiffeo I M} (hf_or : IsOrPres o f)
     (hf_str : IsCarrollianStructurePreserving C f) (hpq : p + q = n + 1)
@@ -360,7 +360,7 @@ theorem CarrollianManifold.mpullback_hodgeStarK_of_structurePreserving {p q : �
   rw [pullbackForm_def, ← pullbackFormBetween_def (f := f),
     C.mpullback_hodgeStarK f hf_or hpq α, C.pullback_eq_self hf_or hf_str]; rfl
 
-/-- Commutation `f^* (*_{H, Ω} α) = *_{H, Ω} (f^* α)` (`\eqref{f^**=*f^*all}`) for a general
+/-- Commutation `f^* (*_{H, Ω} α) = *_{H, Ω} (f^* α)` (`Eq. (41)`) for a general
 Lorentzian/cometric `H` and volume form `Ω` preserved by `f`. -/
 theorem SmoothForm.mpullback_hodgeRaise_of_structurePreserving {p q : ℕ}
     (hE : finrank ℝ E = n + 1)
@@ -396,7 +396,7 @@ theorem CarrollianManifold.isClosed_hodgeStar_mpullback_of_structurePreserving {
     hStarF.mpullback f f.contMDiff
 
 /-- Closedness invariance `d(*_{H, Ω} F) = 0 → d(*_{H, Ω}(f^* F)) = 0` for general
-Lorentzian/cometric symmetries (`\eqref{d*F=0Mink}`). -/
+Lorentzian/cometric symmetries (`Eq. (47)`). -/
 theorem SmoothForm.isClosed_hodgeRaise_mpullback_of_structurePreserving {p q : ℕ}
     (hE : finrank ℝ E = n + 1)
     (H : ∀ x : M, (TangentSpace I x →L[ℝ] ℝ) →L[ℝ] (TangentSpace I x →L[ℝ] ℝ) →L[ℝ] ℝ)
@@ -646,7 +646,7 @@ theorem GalileanManifold.localFrame_invariance_of_galileiGroup {p q : ℕ}
   · rw [G.hodgeStar_eq_hodgeStarK hpq hp, G.hodgeStarK_apply_at, G.hodgeStarKParam_apply_at, hD]
   · rw [G.hodgeStar_eq_hodgeStarH hpq hp, G.hodgeStarH_apply_at, G.hodgeStarHParam_apply_at, hV]
 
-/-- Local Galilean invariance of `\eqref{starGalilei1}` (`0 < p < n + 1`). -/
+/-- Local Galilean invariance of `Eq. (19)` (`0 < p < n + 1`). -/
 theorem GalileanManifold.hodgeStar_decomp_localFrame_invariance {k q' : ℕ}
     (G : GalileanManifold I M o) (hk : (k + 1) + q' = n)
     (hpq : (k + 1) + (q' + 1) = n + 1 := by omega) (α : SmoothForm I M ℝ (k + 1)) (x : M)
@@ -663,7 +663,7 @@ theorem GalileanManifold.hodgeStar_decomp_localFrame_invariance {k q' : ℕ}
     ← G.hodgeStar_apply_decomp hk hpq α x he (isSpatialForm_contractTemporal e (α.1 x))
       (isSpatialForm_spatialPart e (α.1 x)) (spatial_decomposition e (α.1 x))]
 
-/-- Local Galilean invariance of `\eqref{*Galkabp=n+1_2}` (`p = n + 1`). -/
+/-- Local Galilean invariance of `Eq. (21)` (`p = n + 1`). -/
 theorem GalileanManifold.hodgeStar_top_localFrame_invariance (G : GalileanManifold I M o)
     (hpq : (n + 1) + 0 = n + 1 := add_zero (n + 1)) (α : SmoothForm I M ℝ (n + 1)) (x : M)
     {e eHat : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
@@ -706,7 +706,7 @@ theorem CarrollianManifold.localFrame_invariance_of_carrollGroup {p q : ℕ}
   · rw [C.hodgeStar_eq_hodgeStarK hpq hp, C.hodgeStarK_apply_at, C.hodgeStarKParam_apply_at, hV]
   · rw [C.hodgeStar_eq_hodgeStarH hpq hp, C.hodgeStarH_apply_at, C.hodgeStarHParam_apply_at, hD]
 
-/-- Local Carrollian invariance of `\eqref{starCarroll1}` (`p = k + 1 > 0`). -/
+/-- Local Carrollian invariance of `Eq. (20)` (`p = k + 1 > 0`). -/
 theorem CarrollianManifold.hodgeStar_decomp_localFrame_invariance {k q : ℕ}
     (C : CarrollianManifold I M o) (hkq : k + q = n) (hpq : (k + 1) + q = n + 1 := by omega)
     (α : SmoothForm I M ℝ (k + 1)) (x : M) {e eHat : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
@@ -718,7 +718,7 @@ theorem CarrollianManifold.hodgeStar_decomp_localFrame_invariance {k q : ℕ}
   rw [← carrollian_hodgeStarH_decomp_eq C hkq hpq α x heHat_ad,
     ← carrollian_hodgeStarH_decomp_eq C hkq hpq α x he]
 
-/-- Local Carrollian invariance of `\eqref{*Cartildekabp=0_2}` (`p = 0`). -/
+/-- Local Carrollian invariance of `Eq. (22)` (`p = 0`). -/
 theorem CarrollianManifold.hodgeStar_zero_localFrame_invariance (C : CarrollianManifold I M o)
     (x : M) {e eHat : Basis (Fin (n + 1)) ℝ (TangentSpace I x)}
     (he : IsCarrollianAdaptedBasisAt C.xiTilde C.hTilde o x e) {g : GL (Fin (n + 1)) ℝ}

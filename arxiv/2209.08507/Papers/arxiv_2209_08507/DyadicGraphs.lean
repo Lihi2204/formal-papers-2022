@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Dębski, Jarosław Grytczuk,
-   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507,
-   https://arxiv.org/abs/2209.08507, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Bartłomiej Pawlik, "Extensions and reductions of squarefree words", arXiv:2209.08507v1,
+   https://arxiv.org/abs/2209.08507v1, DOI: https://doi.org/10.1016/j.disc.2023.113825. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,8 +15,8 @@ public import PaperLib.Combinatorics.SimpleGraph.Outerplanar.Basic
 public import PaperLib.Combinatorics.SimpleGraph.Outerplanar.Noncrossing
 public import PaperLib.Combinatorics.SimpleGraph.Outerplanar.NonrepetitiveColoring
 public import Mathlib.Data.Rat.Defs
-public import Papers.arxiv_2209_08507.Defs
 
+import Papers.arxiv_2209_08507.Defs
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Rat.Cast.Order
 
@@ -27,7 +27,7 @@ This module defines the finite dyadic graphs $D_n$ (`dyadicFiniteGraph n`), the 
 graph $D$ on $[0, 1] \cap \mathbb{Z}[1 / 2]$ (`dyadicGraph`), and the bi-infinite integer-periodic
 dyadic union graph (`dyadicLineGraph`) constructed in Section 2.4 and Section 3 of Michał Dębski,
 Jarosław Grytczuk, and Bartłomiej Pawlik, *"Extensions and reductions of square-free words"*
-(`arXiv:2209.08507`), under standard Lean axioms.
+(`arXiv:2209.08507v1`), under standard Lean axioms.
 
 We prove that every `dyadicFiniteGraph n` and every finite interval truncation has non-crossing
 edges (`SimpleGraph.HasNoncrossingEdges`), hence is outerplanar, and deduce via Kündgen–Pelsmajer
@@ -50,7 +50,7 @@ square-free `12`-colorings.
 
 ## Source correspondence
 
-Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507`):
+Corresponds to `Jumping_Thue_18.09_arxiv.tex` (`arXiv:2209.08507v1`):
 * Section 2.4, line 310 & Figure 1 (`Dyadic.png`): `dyadicFiniteGraph` ($D_n$) and
   `dyadicGraph` ($D$).
 * Section 2.4, lines 315–316: outerplanarity of $D_n$ and compactness extension to a square-free

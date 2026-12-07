@@ -55,7 +55,7 @@ with standard axioms.
 
 * Particle configurations, antisymmetrization, product and Gaussian envelopes, weighted $L^2$
   inner product, and two-layer neural networks correspond to the problem setting of the source
-  preprint (`arXiv:2205.12250v1`).
+  preprint (`arXiv:2205.12250v2`).
 * High-pass/low-pass decompositions, frequency tail decay, smooth, rough, and generalized rough
   activations, and Xavier/He initialization correspond to the main results and generalized
   roughness sections of the source preprint.

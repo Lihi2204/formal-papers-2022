@@ -1,5 +1,7 @@
 # Quantile Averaged Block Kaczmarz (`arXiv:2206.12554`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing Lu Cheng,
@@ -207,7 +209,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *On block accelerations of quantile randomized Kaczmarz for corrupted systems of linear equations*
 - **Author(s)**: Lu Cheng, Benjamin Jarman, Deanna Needell, Elizaveta Rebrova
 - **Copyright**: Copyright © 2022 Lu Cheng, Benjamin Jarman, Deanna Needell, Elizaveta Rebrova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.12554 (`arXiv:2206.12554`); DOI: https://doi.org/10.1088/1361-6420/aca78a; *Inverse Problems*
+- **Source**: https://arxiv.org/abs/2206.12554 (`arXiv:2206.12554v3`); DOI: https://doi.org/10.1088/1361-6420/aca78a; *Inverse Problems*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

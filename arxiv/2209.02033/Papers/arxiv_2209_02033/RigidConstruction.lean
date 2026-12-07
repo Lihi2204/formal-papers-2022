@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Manuel Wiedmer, "Right‐angled Artin groups
-   as finite‐index subgroups of their outer automorphism groups", arXiv:2209.02033,
+   Adapted (AI-generated Lean 4 formalization) from: Manuel Wiedmer, "Right-angled Artin groups
+   as finite-index subgroups of their outer automorphism groups", arXiv:2209.02033v2,
    https://arxiv.org/abs/2209.02033, DOI: https://doi.org/10.1112/blms.12975. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 For any simple graph `Λ : SimpleGraph (Fin n)` with `3 ≤ n`, this module formalizes Wiedmer's
 rigid graph construction `gammaPrimeGraph Λ : SimpleGraph (GammaPrimeVertex n)` from
-`arXiv:2209.02033` (Section 3, Theorem 3.4 and Lemmas 3.5--3.6) and proves its combinatorial
+`arXiv:2209.02033v2` (Section 3, Theorem 3.4 and Lemmas 3.5--3.6) and proves its combinatorial
 properties:
 
 - `GammaPrimeVertex`, `instFintypeGammaPrimeVertex`, `card_gammaPrimeVertex`: the `2 * n + 9`

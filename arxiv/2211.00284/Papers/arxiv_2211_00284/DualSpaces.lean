@@ -94,7 +94,7 @@ Geometric Difference Sequence Spaces"* (`arXiv:2211.00284v1`):
   $\exists c > 0,\ \forall k,\ c(k + 1) \le \lambda_k$ repairs all three statements.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,7 @@ namespace Papers.arxiv_2211_00284
 
 /-- The geometric $\alpha$-dual $X^\alpha_G$ of a set $X$ of geometric complex sequences: all
 sequences $a$ such that ${}_G\sum_{k=0}^\infty |a_k \odot x_k|^G < \infty$ for every $x \in X$. -/
-def geomAlphaDual (X : Set (ℕ → GeometricComplex)) : Set (ℕ → GeometricComplex) :=
+@[expose] def geomAlphaDual (X : Set (ℕ → GeometricComplex)) : Set (ℕ → GeometricComplex) :=
   {a | ∀ x ∈ X, SequenceSpace.MemL1Seq fun k ↦ a k * x k}
 
 /-- Definitional formula for `geomAlphaDual`. -/
@@ -127,7 +127,7 @@ theorem geomAlphaDual_antitone : Antitone geomAlphaDual :=
 /-- The geometric $\beta$-dual $X^\beta_G$ of a set $X$ of geometric complex sequences: all
 sequences $a$ such that ${}_G\sum_{k=0}^\infty a_k \odot x_k$ converges in `ℂ(G)` for every
 $x \in X$. -/
-def geomBetaDual (X : Set (ℕ → GeometricComplex)) : Set (ℕ → GeometricComplex) :=
+@[expose] def geomBetaDual (X : Set (ℕ → GeometricComplex)) : Set (ℕ → GeometricComplex) :=
   SequenceSpace.betaDual X
 
 /-- Definitional formula for `geomBetaDual`. -/
@@ -154,7 +154,7 @@ theorem geomAlphaDual_subset_geomBetaDual (X : Set (ℕ → GeometricComplex)) :
 /-- Bounded de la Vallée-Poussin `m`-th order geometric difference space
 $V_\infty^\lambda(\Delta_G^m)$: sequences $x$ whose de la Vallée-Poussin means of
 $\Delta_G^m x$ are norm-bounded. -/
-def MemGeomVpDiffBounded (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomVpDiffBounded (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   BddAbove (Set.range fun n ↦
     ‖vpMean lam (fun i ↦ seqDiffIter m (fun j ↦ (x j).toComplex) i) n‖)
 
@@ -188,7 +188,7 @@ theorem memGeomVpDiffBounded_iff_bddAbove_val_gnorm {lam : ℕ → ℝ} {m : ℕ
 
 /-- The head-truncation operator $u(x) = (0_G, \dots, 0_G, x_m, x_{m+1}, \dots)$ setting the
 first `m` coordinates to the geometric zero $0_G$. -/
-def headTrunc (m : ℕ) (x : ℕ → GeometricComplex) : ℕ → GeometricComplex :=
+@[expose] def headTrunc (m : ℕ) (x : ℕ → GeometricComplex) : ℕ → GeometricComplex :=
   fun k ↦ if k < m then 0 else x k
 
 /-- Definitional formula for `headTrunc`. -/
@@ -218,7 +218,7 @@ theorem headTrunc_zero (x : ℕ → GeometricComplex) : headTrunc 0 x = x := by
 /-- De la Vallée-Poussin `m`-th order geometric difference sequence space
 $V_p^\lambda(\Delta_G^m)$ (`main.tex`, line 646): sequences $x$ whose `p n`-th power block means
 $\|\mathrm{vpMean}_\lambda(\Delta^m \log_G x)_n\|^{p_n}$ are summable. -/
-def MemGeomVpDiffP (lam p : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomVpDiffP (lam p : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   Summable fun n : ℕ ↦ ‖vpMean lam (fun i ↦ seqDiffIter m (fun j ↦ (x j).toComplex) i) n‖ ^ p n
 
 /-- Definitional formula for `MemGeomVpDiffP`. -/
@@ -250,7 +250,8 @@ theorem memGeomVpDiffBounded_of_memGeomVpDiffP {lam p : ℕ → ℝ} (hp0 : ∀ 
 /-- Head-truncated bounded de la Vallée-Poussin `m`-th order geometric difference space
 $u V_\infty^\lambda(\Delta_G^m)$: sequences in $V_\infty^\lambda(\Delta_G^m)$ vanishing on the
 first `m` coordinates. -/
-def MemGeomHeadTruncVpDiffBounded (lam : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomHeadTruncVpDiffBounded (lam : ℕ → ℝ) (m : ℕ)
+    (x : ℕ → GeometricComplex) : Prop :=
   MemGeomVpDiffBounded lam m x ∧ ∀ k < m, x k = 0
 
 /-- Definitional formula for `MemGeomHeadTruncVpDiffBounded`. -/
@@ -261,7 +262,7 @@ theorem memGeomHeadTruncVpDiffBounded_def (lam : ℕ → ℝ) (m : ℕ) (x : ℕ
 /-- Head-truncated de la Vallée-Poussin `m`-th order geometric difference space
 $u V_p^\lambda(\Delta_G^m)$ (`main.tex`, line 651): sequences in $V_p^\lambda(\Delta_G^m)$
 vanishing on the first `m` coordinates. -/
-def MemGeomHeadTruncVpDiffP (lam p : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
+@[expose] def MemGeomHeadTruncVpDiffP (lam p : ℕ → ℝ) (m : ℕ) (x : ℕ → GeometricComplex) : Prop :=
   MemGeomVpDiffP lam p m x ∧ ∀ k < m, x k = 0
 
 /-- Definitional formula for `MemGeomHeadTruncVpDiffP`. -/
@@ -497,7 +498,7 @@ private theorem bddAbove_inv_pow_mul_norm_shift {m d : ℕ} {x : ℕ → Geometr
     have hrec := ih (d := d + 1) hstep
     simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hrec
 
-/-- Iterated difference growth bound (Corollary `\label{ch2cl2.5.1}` to Lemma 5.1): if
+/-- Iterated difference growth bound (Corollary 5.2 to Lemma 5.1): if
 $(k + 1)^{-1} \|\log_G \Delta_G^m x_k\|$ is bounded above, then
 $(k + 1)^{-(m + 1)} \|\log_G x_k\|$ is bounded above. -/
 theorem bddAbove_inv_pow_mul_norm_of_bddAbove_inv_succ_mul_diff

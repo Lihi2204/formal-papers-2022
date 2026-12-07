@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Timothy McLennan-Smith, Alexander
    Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers,
    "Mathematical modelling of decision cycles in a competitive environment with neutral
-   parties", arXiv:2212.07029 (v1), https://arxiv.org/abs/2212.07029. Original paper copyright
+   parties", arXiv:2212.07029 (v2), https://arxiv.org/abs/2212.07029. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 # Stability Analysis of the Reduced Two-Cluster Lanchester–Kuramoto System
 
 This module formalizes the fixed-point and local stability analysis in Section 3 of
-arXiv:2212.07029v1 for the three-dimensional centroid-reduced two-population competition system
+arXiv:2212.07029v2 for the three-dimensional centroid-reduced two-population competition system
 under standard Lean axioms.
 
 ## Main declarations
@@ -72,7 +72,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2212.07029v1), Section 3 (lines 140–224):
+* `main.tex` (arXiv:2212.07029v2), Section 3 (lines 140–224):
   * Fixed points `FP₁–FP₄` (`\eqref{eq:simpleE4}`, `\eqref{eq:fpsimpledelta}`,
     `\eqref{eq:system_simple}`): `fp₁Vec`, `fp₂Vec`, `fp₃Vec`, `centroidFixedPoint_fp₁`,
     `centroidFixedPoint_fp₂`, `centroidFixedPoint_fp₃`, `coexistenceDenom`, `coexistenceP₁`,
@@ -92,13 +92,13 @@ under standard Lean axioms.
 
 ## Formalization notes
 
-* **Erratum #1** (`main.tex` line 188, arXiv:2212.07029v1): the `(1,1)` entry of the Jacobian is
+* **Erratum #1** (`main.tex` line 188, arXiv:2212.07029v2): the `(1,1)` entry of the Jacobian is
   printed as $(2 P_1 - 1) r_1 + \frac{1}{2} \beta_2 P_2 (\sin \Delta - 2)$, whereas the partial
   derivative of $r_1 P_1 (1 - P_1)$ has sign $(1 - 2 P_1) r_1$ (consistent with the printed
   eigenvalues $\lambda_{11} = -r_1$ and $\lambda_{31} = r_1$ on lines 196 and 198). Disproved by
   `printed_jacobian_entry00_discrepancy` and repaired in `simpleReducedJacobian`.
 * **Erratum #2** (`main.tex` lines 211–215, `\eqref{eq:betaCondition}`–`\eqref{eq:etaCondition}`,
-  arXiv:2212.07029v1): the cosine positivity condition $\cos(\phi - \Delta^*) > 0$ (and
+  arXiv:2212.07029v2): the cosine positivity condition $\cos(\phi - \Delta^*) > 0$ (and
   $\cos(\psi + \Delta^*) > 0$) is printed with period $\pi k$ and closed endpoints `≤` instead of
   period $2\pi k$ and open endpoints `<`. Disproved by `printed_stability_period_pi_discrepancy`
   and repaired in `cos_pos_iff_exists_int`, `isHurwitzStable_fp₁_iff_exists_int`, and
@@ -605,7 +605,7 @@ theorem hasFDerivAt_simpleReducedVecField (r₁ r₂ β₁ β₂ μ γ₁ γ₂ 
     Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   rfl
 
-/-- **Erratum #1 counterexample (`main.tex` line 188, arXiv:2212.07029v1)**: at the Section 3
+/-- **Erratum #1 counterexample (`main.tex` line 188, arXiv:2212.07029v2)**: at the Section 3
 benchmark parameters (`r₁ = 3, r₂ = 5/2, β₁ = 2, β₂ = 2, μ = 1/5, γ₁ = 1, γ₂ = 1, φ = 1/5,
 ψ = 0`), the true `(0, 0)` partial derivative of `simpleReducedVecField` is `-3` at `FP₁ = (1, 0,
 0)` (matching `λ₁₁ = -r₁ = -3`) and `+3` at `FP₃ = (0, 0, 0)` (matching `λ₃₁ = r₁ = 3`), whereas
@@ -976,7 +976,7 @@ theorem exists_ball_localExpDecay_fp₂ (r₁ r₂ β₁ β₂ μ γ₁ γ₂ φ
     (hasFDerivAt_simpleReducedVecField r₁ r₂ β₁ β₂ μ γ₁ γ₂ φ ψ (fp₂Vec Δ))
     ((isHurwitzStable_fp₂_iff r₁ r₂ β₁ β₂ γ₁ γ₂ φ ψ Δ hr₂ hγ₂).mpr ⟨hβ₂, hcos⟩)
 
-/-- **Erratum #2 counterexample (`main.tex` lines 211–215, arXiv:2212.07029v1)**: for genuine
+/-- **Erratum #2 counterexample (`main.tex` lines 211–215, arXiv:2212.07029v2)**: for genuine
 equilibria `FP₁ = (1, 0, 0)` with positive Section 3 parameters (`r₁ = 3, r₂ = 5/2, β₁ = 3,
 β₂ = 2, γ₁ = 1, γ₂ = 1, ψ = 0`):
 1. At `k = 1` with `φ = π, μ = 0`, all printed inequalities in `\eqref{eq:betaCondition}` hold

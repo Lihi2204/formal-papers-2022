@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Manuel Berkemeier, Sebastian Peitz, "Multi-Objective Trust-Region Filter Method for Nonlinear
-Constraints using Inexact Gradients", arXiv:2208.12094 (v1, 2022-08-25),
+Constraints using Inexact Gradients", arXiv:2208.12094 (v2, 2023-04-19),
 https://arxiv.org/abs/2208.12094. Copyright © 2022 Manuel Berkemeier, Sebastian Peitz.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -22,12 +22,12 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Formalization of four counterexamples witnessing compiled-source falsehoods in Manuel Berkemeier
 and Sebastian Peitz, *Multi-Objective Trust-Region Filter Method for Nonlinear Constraints using
-Inexact Gradients* (`arXiv:2208.12094v1`):
+Inexact Gradients* (`arXiv:2208.12094v2`):
 
 1. **`cDelta_one_counterexample`**: allowing `c_Δ = 1`
    puts `x + n` on the boundary of the Euclidean trust-region ball so every nonzero feasible
    tangential step leaves the ball, forcing `σ = 0` and refuting `AssSufficientDecrease`.
-2. **`step6_max_counterexample`** (radius growth update):
+2. **`step6_max_counterexample`** (Step 7 radius growth update, `.tex:1442-1450`):
    `Δ̄_{k+1} ∈ [Δ_k, max {γ_2 Δ_k, Δ_max}]` allows `Δ̄_{k+1} > Δ_max` whenever
    `γ_2 Δ_k > Δ_max`.
 3. **`eps_theta_zero_counterexample`** (criticality-test infeasibility threshold): setting
@@ -172,6 +172,7 @@ theorem cDelta_one_counterexample :
         simp [d]
       rw [← critVal_def, hval] at hneg; exact hneg
   have htang : IsTangentialMinimizer cDeltaProb.obj (x + nStep) L (normTwoSeminorm 2) d := by
+    rw [isTangentialMinimizer_iff]
     refine ⟨?_, by rw [normTwoSeminorm_apply, EuclideanSpace.norm_eq]; simp [d, Fin.sum_univ_two],
       ?_⟩
     · rw [cDeltaProb_mem_linFeas_iff]; simp [x, nStep, d]
@@ -208,7 +209,7 @@ theorem cDelta_one_counterexample :
         (lt_min zero_lt_one zero_lt_one))
   linarith
 
-/-- **Counterexample to trust-region radius growth cap (`max` vs `min`)**:
+/-- **Counterexample to trust-region radius growth cap (Step 7, `.tex:1442-1450`, `max` vs `min`)**:
 the iterate update writes `Δ̄_{k+1} ∈ [Δ_k, max {γ_2 Δ_k, Δ_max}]`; for `γ_2 = 2`, `Δ_max = 1`,
 and `Δ_k = 3 / 4`, choosing `Δ̄_{k+1} = 5 / 4` satisfies `Δ_k ≤ Δ̄_{k+1} ≤ max (γ_2 Δ_k) Δ_max`
 yet violates `Δ̄_{k+1} ≤ Δ_max`. -/
@@ -219,7 +220,7 @@ theorem step6_max_counterexample :
       ΔMax < ΔBarNext :=
   ⟨2, 1, 3 / 4, 5 / 4, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
-/-- **Counterexample to `0 ≤ ε_θ ≤ δ_n` (`trm_filters.tex` parameter table and criticality test)**:
+/-- **Counterexample to `0 ≤ ε_θ ≤ δ_n` (Section 3 parameter table and Step 4 criticality test)**:
 when `ε_θ = 0`, the criticality test `θ(x) < ε_θ` fails for every problem and point
 (by `θ(x) ≥ 0`), and on `f(x) = x₀²` at `x = 0` with `ε_χ = 1/2`, `M = 2`, `Δ̄ = 1`, skipping the
 Criticality Routine yields `Δ = Δ̄ = 1`, violating `min ε_χ (Δ / M) ≤ χ`. -/
@@ -238,7 +239,7 @@ theorem eps_theta_zero_counterexample :
       eqCon := fun i _ ↦ Fin.elim0 i
       ineqCon := fun j _ ↦ Fin.elim0 j }
   have hθ0 : prob.infeasibility 0 = 0 := by
-    rw [prob.infeasibility_eq_zero_iff]
+    rw [prob.infeasibility_eq_zero_iff, prob.isFeasible_iff]
     exact ⟨fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩
   have hmem0 : (0 : EuclideanSpace ℝ (Fin 1)) ∈
       approxLinearizedFeasibleSet prob.eqCon prob.ineqCon 0 := by
@@ -251,7 +252,7 @@ theorem eps_theta_zero_counterexample :
     rw [toDual_gradient, hf.fderiv, map_zero]
   have hω0 : critVal prob.obj (0 : EuclideanSpace ℝ (Fin 1))
       (approxLinearizedFeasibleSet prob.eqCon prob.ineqCon 0) (normTwoSeminorm 1) = 0 := by
-    refine le_antisymm ?_ (critVal_nonneg hmem0 _)
+    refine le_antisymm ?_ (critVal_nonneg hmem0 (isEquivNorm_normTwoSeminorm 1))
     rw [critVal_def]
     have hbd := critRadiusVal_le_norm_gradient_mul (mf := prob.obj) hmem0
       (isEquivNorm_normTwoSeminorm 1) zero_le_one (0 : Fin 1)
@@ -678,7 +679,7 @@ private lemma lb_isNormalStep_all (k : ℕ) :
       simp only [Real.norm_eq_abs, sq_abs, hv_eq]
       nlinarith [sq_nonneg (v 1), sq_nonneg (v 2)]
     exact le_of_sq_le_sq hsq (norm_nonneg v)
-  refine ⟨⟨hmem, fun v hv ↦ ?_⟩, hlb⟩
+  refine ⟨(isNormalStep_iff ..).mpr ⟨hmem, fun v hv ↦ ?_⟩, hlb⟩
   rw [norm_lbN]
   exact pow_le_pow_left₀ (lbδ_pos _).le (hlb v hv) 2
 
@@ -742,7 +743,7 @@ private lemma lb_critVal_even {k : ℕ} (hk : Even k) :
       (normTwoSeminorm 3) = 0 := by
   have hxN : lbX k + lbN k ∈ approxLinearizedFeasibleSet (lbMh k) (lbMg k) (lbX k) :=
     (lb_isNormalStep_all k).1.mem
-  refine le_antisymm ?_ (critVal_nonneg hxN _)
+  refine le_antisymm ?_ (critVal_nonneg hxN (isEquivNorm_normTwoSeminorm 3))
   rw [critVal_def, critRadiusVal_def, neg_nonpos]
   refine le_csInf ⟨0, 0, by simpa using hxN, by simp, by simp⟩ ?_
   rintro _ ⟨d, hdL, _, rfl⟩
@@ -883,6 +884,7 @@ private noncomputable def lbRun : TrustRegionFilterRun 3 1 1 2 lbProb lbCfg wher
     rw [isCompatibleNormalStep_iff, normTwoSeminorm_apply, norm_lbN, ← hk2, ← lbδ_eq_compat, hk2]
   hnonrestore_tangent k hk := by
     have hk_even : Even k := Nat.not_odd_iff_even.mp hk
+    rw [isTangentialMinimizer_iff]
     refine ⟨by simpa using (lb_isNormalStep_all k).1.mem, by simp [normTwoSeminorm_apply], ?_⟩
     rw [lb_critVal_even hk_even]
     have hsup : (Finset.univ.sup' Finset.univ_nonempty
@@ -986,18 +988,21 @@ private lemma lbRun_covering_subset : lbRun.covering ⊆ Metric.closedBall 0 1 :
 private lemma lbRun_assClosedBoundedSmooth :
     AssClosedBoundedSmooth lbProb lbRun.covering 1 1 1 := by
   rw [assClosedBoundedSmooth_iff]
-  refine ⟨Metric.closedBall 0 1, isCompact_closedBall 0 1, lbRun_covering_subset, ?_, ?_, ?_⟩
-  · refine ⟨zero_lt_one, fun l ↦ ⟨zero_lt_one, Set.univ, isOpen_univ, Set.subset_univ _,
+  refine ⟨Metric.closedBall 0 1, isCompact_closedBall 0 1, lbRun_covering_subset, ?_⟩
+  rw [isProblemSmoothOn_def, isSmoothLipGradFamilyOn_def, isSmoothLipGradFamilyOn_def,
+    isSmoothLipGradFamilyOn_def]
+  simp only [isSmoothLipGradOn_def]
+  refine ⟨⟨zero_lt_one, fun l ↦ ⟨zero_lt_one, Set.univ, isOpen_univ, Set.subset_univ _,
         ((proj3 1).contDiff (n := 2)).contDiffOn,
-        (isLipschitz_proj3_1 l).2.lipschitzOnWith⟩⟩
-  · refine ⟨zero_lt_one, fun j ↦ ⟨zero_lt_one, Set.univ, isOpen_univ, Set.subset_univ _,
-        ?_, (isLipschitz_ineq j).2.lipschitzOnWith⟩⟩
-    fin_cases j
+        (isLipschitz_proj3_1 l).2.lipschitzOnWith⟩⟩,
+      ⟨zero_lt_one, fun j ↦ ⟨zero_lt_one, Set.univ, isOpen_univ, Set.subset_univ _,
+        ?_, (isLipschitz_ineq j).2.lipschitzOnWith⟩⟩,
+      ⟨zero_lt_one, fun i ↦ ⟨zero_lt_one, Set.univ, isOpen_univ, Set.subset_univ _,
+        ?_, (isLipschitz_eq i).2.lipschitzOnWith⟩⟩⟩
+  · fin_cases j
     · exact ((proj3 2).contDiff (n := 2)).contDiffOn
     · exact ((-proj3 2).contDiff (n := 2)).contDiffOn
-  · refine ⟨zero_lt_one, fun i ↦ ⟨zero_lt_one, Set.univ, isOpen_univ, Set.subset_univ _,
-        ?_, (isLipschitz_eq i).2.lipschitzOnWith⟩⟩
-    obtain rfl : i = 0 := Subsingleton.elim i 0
+  · obtain rfl : i = 0 := Subsingleton.elim i 0
     exact ((proj3 0).contDiff (n := 2)).contDiffOn
 where
   isLipschitz_proj3_1 (l : Fin 1) :
@@ -1035,6 +1040,8 @@ private lemma lbRun_isFullyLinearProblemModels :
       1 1 1 1 2 2 1 2 2 1 2 2 1 := by
   rw [isFullyLinearProblemModels_def]
   dsimp only [lbRun]
+  simp only [isEnlargedConstants_def, isFullyLinearVecOn_def, isFullyLinearOn_def,
+    isInterpolatingVecAt_def]
   refine ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩,
     fun k ↦ ⟨?_, ?_, ?_, fun l ↦ ?_, fun j ↦ ?_, fun i ↦ ?_⟩⟩
   · refine ⟨by norm_num, by norm_num, by norm_num, fun l ↦ ⟨by norm_num, by norm_num, by norm_num,
@@ -1143,22 +1150,20 @@ private lemma lbRun_isFullyLinearProblemModels :
       refine ⟨by linarith [lbΔ_pos k], ?_⟩
       simp only [lbProb, lbMh, sub_self, abs_zero]
       positivity
-  · rw [isInterpolatingAt_def]
-    obtain rfl : l = 0 := Subsingleton.elim l 0
+  · obtain rfl : l = 0 := Subsingleton.elim l 0
     by_cases hk : Even k <;> simp [lbMf, hk, lbProb, lbX]
-  · rw [isInterpolatingAt_def]
-    fin_cases j <;> by_cases hk : Even k <;> simp [lbMg, hk, lbProb, lbX]
-  · rw [isInterpolatingAt_def]
-    obtain rfl : i = 0 := Subsingleton.elim i 0
+  · fin_cases j <;> by_cases hk : Even k <;> simp [lbMg, hk, lbProb, lbX]
+  · obtain rfl : i = 0 := Subsingleton.elim i 0
     simp [lbMh, lbProb]
 
 private lemma lbRun_assHessNormBounded :
     AssHessNormBounded lbRun.mf lbRun.xSeq lbRun.ΔSeq lbRun.νTr 1 := by
   rw [assHessNormBounded_iff]
   dsimp only [lbRun]
-  refine ⟨zero_lt_one, fun k l ↦ ⟨fun z _ ↦ ?_, ?_⟩⟩
-  · exact (lbRun_isFullyLinearProblemModels.2.2.2 k).1.2.2.2 l |>.2.2.2.1 z
-  · exact ((lbRun_isFullyLinearProblemModels.2.2.2 k).1.2.2.2 l |>.2.2.2.2.1).lipschitzOnWith
+  refine ⟨zero_lt_one, fun k l ↦ ?_⟩
+  have hflk := ((isFullyLinearProblemModels_def ..).mp lbRun_isFullyLinearProblemModels).2.2.2 k
+  have hmfl := (isFullyLinearOn_def ..).mp (((isFullyLinearVecOn_def ..).mp hflk.1).2.2.2 l)
+  exact ⟨fun z _ ↦ hmfl.2.2.2.1 z, hmfl.2.2.2.2.1.lipschitzOnWith⟩
 
 private lemma lbRun_normalStepsBounded : lbRun.NormalStepsBounded := by
   rw [lbRun.normalStepsBounded_iff]
@@ -1170,7 +1175,7 @@ private lemma lbRun_normalStepsBounded : lbRun.NormalStepsBounded := by
     dsimp [lbCfg]; linarith [lbδ_pos (k / 2)]
   · rw [assNormalStepExistsBounded_iff]
     intro _
-    refine ⟨lbN k, ⟨?_, fun v hv ↦ ?_⟩, ?_⟩
+    refine ⟨lbN k, (isNormalStep_iff ..).mpr ⟨?_, fun v hv ↦ ?_⟩, ?_⟩
     · rw [mem_approxLinearizedFeasibleSet_iff]
       refine ⟨fun i ↦ ?_, fun j ↦ ?_⟩
       · obtain rfl : i = 0 := Subsingleton.elim i 0

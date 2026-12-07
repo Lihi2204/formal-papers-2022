@@ -1,5 +1,7 @@
 # Formalization: *Further Collapses in TFNP* (`lipics-ccc-2022-33`)
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.CCC.2022.33`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Further Collapses in TFNP"* by Mika Göös, Alexandros Hollender, Siddhartha Jain, Gilbert Maystre, William Pires, Robert Robere, and Ran Tao (37th Computational Complexity Conference, CCC 2022, LIPIcs, Article No. 33, pp. 33:1–33:15).
 
 ## Source & Attribution

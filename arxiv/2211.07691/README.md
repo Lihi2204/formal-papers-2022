@@ -1,5 +1,7 @@
 # Low-Depth Arithmetic Circuit Lower Bounds via Shifted Partials
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Low-depth arithmetic circuit lower bounds via shifted partials* (`arXiv:2211.07691v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorem axioms. Every formalizable compiled mathematical claim in Sections 1–5 and Appendices A–E is formalized faithfully inside `namespace Papers.arxiv_2211_07691` using canonical `Mathlib` and `CslibFrontier` carriers (`SPFormula`, `SPCircuit`, `imm`, `wordPoly`, `wordPolyAllSinks`, `iteratedPDeriv`, `linearSubst`, `relRank`, `VP`, `VNP`).
 
 ## Source & Attribution

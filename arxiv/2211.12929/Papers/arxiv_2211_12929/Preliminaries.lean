@@ -16,7 +16,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gonzalo Contreras-Aso, Regino Criado,
 Miguel Romance, "Can the PageRank centrality be manipulated to obtain any desired ranking?"
 ("Parametric control of PageRank centrality rankings: a geometrical approach"),
-arXiv:2211.12929 (v1), https://arxiv.org/abs/2211.12929, DOI: 10.1063/5.0156226,
+arXiv:2211.12929 (v2), https://arxiv.org/abs/2211.12929, DOI: 10.1063/5.0156226,
 Chaos 33, 083152 (2023). Original paper copyright (c) 2022 Gonzalo Contreras-Aso,
 Regino Criado, Miguel Romance, licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of Section 2 ("Preliminaries and notation") and the foundational simplex and
 row-stochastic damped resolvent infrastructure for Section 3 of Contreras-Aso, Criado, and Romance,
-*Can the PageRank centrality be manipulated to obtain any desired ranking?* (`arXiv:2211.12929v1`).
+*Can the PageRank centrality be manipulated to obtain any desired ranking?* (`arXiv:2211.12929v2`).
 
 We define weighted graph in-degrees and out-degrees, dangling-node predicates, the row-normalized
 adjacency matrix `P = (a_{ij} / deg_out(i))`, the directed cycle weight-invariance example

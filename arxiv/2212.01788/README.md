@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2212.01788v1`: Matrices with Cyclicly Decreasing Rows
+# Formalization of `arXiv:2212.01788v2`: Matrices with Cyclicly Decreasing Rows
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 **Title:** *On the class of matrices with rows that weakly decrease cyclicly from the diagonal*  
 **Authors:** Wouter Kager and Pieter Jacob Storm  
-**Source:** `LinAlg2.tex` (`arXiv:2212.01788v1`; published in *Linear Algebra and its Applications* 673, pp. 200–219, 2023, DOI `10.1016/j.laa.2023.05.013`)  
+**Source:** `LinAlg2.tex` (`arXiv:2212.01788v2`; published in *Linear Algebra and its Applications* 673, pp. 200–219, 2023, DOI `10.1016/j.laa.2023.05.013`)  
 **Umbrella module:** [`Papers.arxiv_2212_01788`](Papers/arxiv_2212_01788/)
 
 ---
@@ -12,7 +14,7 @@
 - **Title**: *On the class of matrices with rows that weakly decrease cyclicly from the diagonal*
 - **Author(s)**: Wouter Kager, Pieter Jacob Storm
 - **Copyright**: Copyright © 2023 Wouter Kager, Pieter Jacob Storm (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.01788 (`arXiv:2212.01788v1`); DOI: https://doi.org/10.1016/j.laa.2023.05.013; Linear Algebra and its Applications 673, pp. 200–219 (2023)
+- **Source**: https://arxiv.org/abs/2212.01788 (`arXiv:2212.01788v2`); DOI: https://doi.org/10.1016/j.laa.2023.05.013; Linear Algebra and its Applications 673, pp. 200–219 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -27,7 +29,7 @@ Two parts of the paper are expository background or open-problem commentary with
 
 ## Formalization Notes
 
-- **Strictly negative remark in Section 3 (`LinAlg2.tex:1030-1036`, `arXiv:2212.01788v1`):**
+- **Strictly negative remark in Section 3 (`LinAlg2.tex:1030-1036`, `arXiv:2212.01788v2`):**
   In the remark following , the authors observe that replacing $A \ge 0$ and $Ae > 0$ by strict entrywise negativity $A < 0$ (while retaining `(C1)` and `(C3)`) still allows the determinant-sign argument to go through, and write that the proof *"shows that all principal minors of $A$ are strictly negative, i.e., that the matrix $-A$ is a $P$-matrix."*
   - **Valid repaired statement:** The first assertion—that every nonempty principal minor of $A$ is strictly negative—holds and is proved as `Papers.arxiv_2212_01788.principalMinor_neg_of_strictNeg_of_hasPreKGaps` (equivalently $0 < (-1)^{|S|+1} \det((-A)_{S,S})$ via `Papers.arxiv_2212_01788.principalMinor_neg_eq_neg_one_pow_mul`).
   - **Counterexample to the concluding equivalence for $n \ge 2$:** Negating an $n \times n$ matrix multiplies an order-$k$ principal minor by $(-1)^k$, so for every $2$-element subset $S$, $\det((-A)_{S,S}) = (-1)^2 \det(A_{S,S}) = \det(A_{S,S}) < 0$, which contradicts the definition of a $P$-matrix whenever $2 \le n$. This is proved in general by `Papers.arxiv_2212_01788.not_isPMatrix_neg_of_two_le_of_forall_principalMinor_neg`, and witnessed concretely on $\mathrm{Fin}\,2$ under all standing and local hypotheses of the remark by `Papers.arxiv_2212_01788.strictNeg_neg_not_isPMatrix_counterexample` using

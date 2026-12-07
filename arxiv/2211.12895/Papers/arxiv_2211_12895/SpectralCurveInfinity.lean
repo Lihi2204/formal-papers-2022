@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -39,7 +39,7 @@ import TauCeti.FieldTheory.IntermediateField.Adjoin.Inv
 # Spectral Curve Places Above Infinity
 
 Establishes the local Möbius coordinate `w = (y' - c₀)⁻¹` at `\lambda = \infty` for the trigonal
-spectral curve of `arXiv:2211.12895v1`, proving that whenever
+spectral curve of `arXiv:2211.12895v2`, proving that whenever
 `(c_{n+1} - c_{n+2})^2 + 4 c_{n+3} c_{n+4} \neq 0`, the three places over `\lambda = \infty` are
 unramified (`e = 1`, `f = 1`, `d = 0`), with `w` integral at all three and having a simple-sheet
 zero of order `n + 1` at exactly one place and unit value at the other two, under standard Lean
@@ -52,7 +52,7 @@ axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`), Discussions & conclusions
+* `manres.tex` (`arXiv:2211.12895v2`), Discussions & conclusions
   (`\label{eq.curve.mu}`–`\label{eq.disc}`, lines 1068–1081): `monodromyCurve_places_above_infty`.
 -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Nitya Gadhiwala, Ritvik R.
-   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v3),
+   Radhakrishnan, "Elliptic Harnack Inequality for ${\mathbb{Z}}^d$", arXiv:2201.11947 (v2),
    https://arxiv.org/abs/2201.11947, DOI: https://doi.org/10.2140/involve.2022.15.687. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ for the simple symmetric random walk on $\mathbb{Z}^d$ (`Fin d → ℤ`) for all
 
 ## Source correspondence
 
-- `arXiv:2201.11947v3` (`arxiv_submissionv3.tex`): Proposition 2.1
+- `arXiv:2201.11947v2` (`arxiv_submissionv3.tex`): Proposition 2.1
   (`\label{p:gb}`, `\label{eq:uhkb}`) and Section 3.3 (`\label{l:hbound}`).
 
 See `README.md` (`## Formalization Notes`) for details on the centered starting-point formulation

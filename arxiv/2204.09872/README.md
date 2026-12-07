@@ -1,5 +1,7 @@
 # Reciprocal Distance Energy of Complete Multipartite Graphs (`arXiv:2204.09872v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Rakshith B. R. and B. J. Manjunatha, *Reciprocal distance energy of
 complete multipartite graphs* (`arXiv:2204.09872v1`, 2022-04-21), contained inside
 `namespace Papers.arxiv_2204_09872` and proved under **standard Lean axioms** (`propext`,

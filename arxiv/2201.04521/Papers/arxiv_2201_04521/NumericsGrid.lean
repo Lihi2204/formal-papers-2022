@@ -72,7 +72,8 @@ structure SLGrid (S : TrafficSignal) where
 def benchmarkGrid (S : TrafficSignal) (Nt : ℕ) : SLGrid S :=
   ⟨344, 180, Nt, by norm_num, by norm_num⟩
 lemma benchmarkGrid_def (S : TrafficSignal) (Nt : ℕ) :
-    benchmarkGrid S Nt = ⟨344, 180, Nt, by norm_num, by norm_num⟩ := by rw [benchmarkGrid]
+    benchmarkGrid S Nt = ⟨344, 180, Nt, by norm_num, by norm_num⟩ := by
+  have _ := S; rw [benchmarkGrid]
 @[simp, grind =] lemma benchmarkGrid_Nd (S : TrafficSignal) (Nt : ℕ) :
     (benchmarkGrid S Nt).Nd = 344 := by rw [benchmarkGrid]
 @[simp, grind =] lemma benchmarkGrid_Nv (S : TrafficSignal) (Nt : ℕ) :
@@ -86,10 +87,13 @@ def SLGrid.dv {S : TrafficSignal} (G : SLGrid S) : ℝ := S.vBar / G.Nv
 def SLGrid.dt {S : TrafficSignal} (G : SLGrid S) : ℝ := G.dv / max S.alpha S.beta
 /-- Spatial grid spacing $\Delta d = \bar{v} \Delta t$ coupled to the speed limit. -/
 def SLGrid.dd {S : TrafficSignal} (G : SLGrid S) : ℝ := S.vBar * G.dt
-lemma SLGrid.dv_def {S : TrafficSignal} (G : SLGrid S) : G.dv = S.vBar / G.Nv := by rw [SLGrid.dv]
+lemma SLGrid.dv_def {S : TrafficSignal} (G : SLGrid S) : G.dv = S.vBar / G.Nv := by
+  have _ := G; rw [SLGrid.dv]
 lemma SLGrid.dt_def {S : TrafficSignal} (G : SLGrid S) :
-    G.dt = G.dv / max S.alpha S.beta := by rw [SLGrid.dt]
-lemma SLGrid.dd_def {S : TrafficSignal} (G : SLGrid S) : G.dd = S.vBar * G.dt := by rw [SLGrid.dd]
+    G.dt = G.dv / max S.alpha S.beta := by
+  have _ := G; rw [SLGrid.dt]
+lemma SLGrid.dd_def {S : TrafficSignal} (G : SLGrid S) : G.dd = S.vBar * G.dt := by
+  have _ := G; rw [SLGrid.dd]
 
 theorem SLGrid.dv_pos {S : TrafficSignal} (G : SLGrid S) : 0 < G.dv := by
   rw [SLGrid.dv_def]; exact div_pos S.vBar_pos (Nat.cast_pos.mpr G.hNv)
@@ -116,13 +120,14 @@ def SLGrid.gridState {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) : StateVec :
   stateVec (G.gridPos i) (G.gridVel j)
 
 lemma SLGrid.gridPos_def {S : TrafficSignal} (G : SLGrid S) (i : ℕ) :
-    G.gridPos i = S.dStar + (i : ℝ) * G.dd := by rw [SLGrid.gridPos]
+    G.gridPos i = S.dStar + (i : ℝ) * G.dd := by have _ := G; rw [SLGrid.gridPos]
 lemma SLGrid.gridVel_def {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
-    G.gridVel j = (j : ℝ) * G.dv := by rw [SLGrid.gridVel]
+    G.gridVel j = (j : ℝ) * G.dv := by have _ := G; rw [SLGrid.gridVel]
 lemma SLGrid.gridTime_def {S : TrafficSignal} (G : SLGrid S) (t₀ : ℝ) (k : ℕ) :
-    G.gridTime t₀ k = t₀ + (k : ℝ) * G.dt := by rw [SLGrid.gridTime]
+    G.gridTime t₀ k = t₀ + (k : ℝ) * G.dt := by have _ := G; rw [SLGrid.gridTime]
 lemma SLGrid.gridState_def {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) :
-    G.gridState i j = stateVec (G.gridPos i) (G.gridVel j) := by rw [SLGrid.gridState]
+    G.gridState i j = stateVec (G.gridPos i) (G.gridVel j) := by
+  have _ := G; rw [SLGrid.gridState]
 @[simp, grind =] lemma SLGrid.gridPos_apply {S : TrafficSignal} (G : SLGrid S) (i : ℕ) :
     G.gridPos i = S.dStar + (i : ℝ) * G.dd := by rw [SLGrid.gridPos]
 @[simp, grind =] lemma SLGrid.gridVel_apply {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
@@ -132,19 +137,20 @@ lemma SLGrid.gridState_def {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) :
 @[simp, grind =] lemma SLGrid.gridState_apply {S : TrafficSignal} (G : SLGrid S) (i j : ℕ) :
     G.gridState i j = stateVec (G.gridPos i) (G.gridVel j) := by rw [SLGrid.gridState]
 lemma SLGrid.gridPos_zero {S : TrafficSignal} (G : SLGrid S) :
-    G.gridPos 0 = S.dStar := by simp
-lemma SLGrid.gridVel_zero {S : TrafficSignal} (G : SLGrid S) : G.gridVel 0 = 0 := by simp
+    G.gridPos 0 = S.dStar := by have _ := G; simp
+lemma SLGrid.gridVel_zero {S : TrafficSignal} (G : SLGrid S) :
+    G.gridVel 0 = 0 := by have _ := G; simp
 lemma SLGrid.gridVel_Nv {S : TrafficSignal} (G : SLGrid S) :
     G.gridVel G.Nv = S.vBar := by rw [SLGrid.gridVel_def]; exact G.Nv_mul_dv
 
 lemma SLGrid.gridPos_sub_prev {S : TrafficSignal} (G : SLGrid S) {i : ℕ} (hi : 1 ≤ i) :
     G.gridPos i - G.gridPos (i - 1) = G.dd := by
-  rw [SLGrid.gridPos_def, SLGrid.gridPos_def, Nat.cast_sub hi]; ring
+  rw [SLGrid.gridPos_def G, SLGrid.gridPos_def G, Nat.cast_sub hi]; ring
 lemma SLGrid.gridPos_prev_lt {S : TrafficSignal} (G : SLGrid S) {i : ℕ} (hi : 1 ≤ i) :
     G.gridPos (i - 1) < G.gridPos i := by linarith [G.gridPos_sub_prev hi, G.dd_pos]
 lemma SLGrid.gridVel_succ_sub {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
     G.gridVel (j + 1) - G.gridVel j = G.dv := by
-  rw [SLGrid.gridVel_def, SLGrid.gridVel_def]; push_cast; ring
+  rw [SLGrid.gridVel_def G, SLGrid.gridVel_def G]; push_cast; ring
 lemma SLGrid.gridVel_lt_succ {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
     G.gridVel j < G.gridVel (j + 1) := by linarith [G.gridVel_succ_sub j, G.dv_pos]
 lemma SLGrid.gridVel_mem_Icc {S : TrafficSignal} (G : SLGrid S) {j : ℕ} (hj : j ≤ G.Nv) :
@@ -165,20 +171,20 @@ def SLGrid.phaseGGridControlSet {S : TrafficSignal} (G : SLGrid S) (j : ℕ) : S
 lemma SLGrid.gridControlSet_def {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
     G.gridControlSet j = if j = 0 then Set.Icc 0 S.beta
       else if j = G.Nv then Set.Icc (-S.alpha) 0 else Set.Icc (-S.alpha) S.beta := by
-  rw [SLGrid.gridControlSet]
+  have _ := G; rw [SLGrid.gridControlSet]
 lemma SLGrid.phaseGGridControlSet_def {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
     G.phaseGGridControlSet j = if j < G.Nv then Set.Icc 0 S.beta else {0} := by
-  rw [SLGrid.phaseGGridControlSet]
+  have _ := G; rw [SLGrid.phaseGGridControlSet]
 @[simp] lemma SLGrid.gridControlSet_zero {S : TrafficSignal} (G : SLGrid S) :
     G.gridControlSet 0 = Set.Icc 0 S.beta := by
-  rw [SLGrid.gridControlSet_def, ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
+  rw [SLGrid.gridControlSet_def G, ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
 @[simp] lemma SLGrid.gridControlSet_Nv {S : TrafficSignal} (G : SLGrid S) :
     G.gridControlSet G.Nv = Set.Icc (-S.alpha) 0 := by
   rw [SLGrid.gridControlSet_def, ite_eq_right_iff.mpr fun h ↦ absurd h G.hNv.ne',
     ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
 lemma SLGrid.gridControlSet_of_pos_of_lt {S : TrafficSignal} (G : SLGrid S) {j : ℕ}
     (hj0 : 0 < j) (hjN : j < G.Nv) : G.gridControlSet j = Set.Icc (-S.alpha) S.beta := by
-  rw [SLGrid.gridControlSet_def, ite_eq_right_iff.mpr fun h ↦ absurd h hj0.ne',
+  rw [SLGrid.gridControlSet_def G, ite_eq_right_iff.mpr fun h ↦ absurd h hj0.ne',
     ite_eq_right_iff.mpr fun h ↦ absurd h hjN.ne]
 
 theorem SLGrid.gridControlSet_subset_controlSet {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
@@ -197,10 +203,10 @@ theorem SLGrid.gridControlSet_nonempty {S : TrafficSignal} (G : SLGrid S) (j : �
     (G.gridControlSet j).Nonempty := ⟨0, G.zero_mem_gridControlSet j⟩
 theorem SLGrid.isCompact_gridControlSet {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
     IsCompact (G.gridControlSet j) := by
-  rw [SLGrid.gridControlSet_def]; split_ifs <;> exact isCompact_Icc
+  rw [SLGrid.gridControlSet_def G]; split_ifs <;> exact isCompact_Icc
 theorem SLGrid.convex_gridControlSet {S : TrafficSignal} (G : SLGrid S) (j : ℕ) :
     Convex ℝ (G.gridControlSet j) := by
-  rw [SLGrid.gridControlSet_def]; split_ifs <;> exact convex_Icc _ _
+  rw [SLGrid.gridControlSet_def G]; split_ifs <;> exact convex_Icc _ _
 
 theorem SLGrid.phaseGGridControlSet_subset_gridControlSet {S : TrafficSignal} (G : SLGrid S)
     {j : ℕ} (hj : j ≤ G.Nv) : G.phaseGGridControlSet j ⊆ G.gridControlSet j := by
@@ -344,7 +350,8 @@ def slControlObj (S : TrafficSignal) (x : StateVec) (τ : ℝ) (V : StateVec →
   τ * runningCost S x a + V (slFoot x a τ)
 
 lemma slControlObj_def (S : TrafficSignal) (x : StateVec) (τ : ℝ) (V : StateVec → ℝ) (a : ℝ) :
-    slControlObj S x τ V a = τ * runningCost S x a + V (slFoot x a τ) := by rw [slControlObj]
+    slControlObj S x τ V a = τ * runningCost S x a + V (slFoot x a τ) := by
+  have _ := S; rw [slControlObj]
 @[simp, grind =] lemma slControlObj_apply (S : TrafficSignal) (x : StateVec) (τ : ℝ)
     (V : StateVec → ℝ) (a : ℝ) :
     slControlObj S x τ V a = τ * runningCost S x a + V (slFoot x a τ) := by rw [slControlObj]

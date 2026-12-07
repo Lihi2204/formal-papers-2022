@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuke Imai, "Differential and Integral
-   Calculus of Sequence", arXiv:2203.13676 (v1), https://arxiv.org/abs/2203.13676. Original
+   Calculus of Sequence", arXiv:2203.13676 (v4), https://arxiv.org/abs/2203.13676. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Sequence versions of $e^x$ and $e^{-x}$, left and right sequence versions of $x^
 Eulerian/Worpitzky expansions relating $\{a_n[x^n]\}$ to $\{a_n[x^n/n!]\}_{L,R}$, Maclaurin
 series, Abel summation for divergent right Maclaurin series of $\{a_n[e^{-x}]\}_L$, and the
 natural exponential sequence $\{a_n[e^{-x}]\}^{\mathrm{nat}}$, formalizing Sections 5.1 and 5.2 of
-Yusuke Imai, *Differential and Integral Calculus of Sequence* (`arXiv:2203.13676v1`).
+Yusuke Imai, *Differential and Integral Calculus of Sequence* (`arXiv:2203.13676v4`).
 
 ## Main declarations
 

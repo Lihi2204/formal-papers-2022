@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2202.02525"
-  description: "Lean 4 formalization of \"Existence of solutions to a generalized self-dual Chern-Simons equation on finite graphs\" (arXiv:2202.02525v2)."
+  description: "Lean 4 formalization of \"Existence of solutions to a generalized self-dual Chern-Simons equation on finite graphs\" (arXiv:2202.02525v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
   - title: "Existence of solutions to a generalized self-dual Chern-Simons equation on finite graphs"
     authors:
       - "Yuanyang Hu"
-    id: "https://arxiv.org/abs/2202.02525v2"
+    id: "https://arxiv.org/abs/2202.02525v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2202.02525v2"
+    url: "https://arxiv.org/abs/2202.02525v3"
     source_category: "arxiv"
-    arxiv: "2202.02525v2"
+    arxiv: "2202.02525"
+    arxiv_version: "v3"
     submitted_date: "2022-02-05"
     updated_date: "2022-05-01"
 

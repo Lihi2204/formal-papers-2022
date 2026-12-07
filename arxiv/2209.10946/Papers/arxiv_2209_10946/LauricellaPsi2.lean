@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zheng Shi, Haichuan Ding, Shaodan Ma,
    Kam-Weng Tam, Su Pan, "Inverse Moment Matching Based Analysis of Cooperative HARQ-IR over
-   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v1),
+   Time-Correlated Nakagami Fading Channels", arXiv:2209.10946 (v2),
    https://arxiv.org/abs/2209.10946. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ $\Psi_2^{(n)}(a; c_1, \dots, c_n; z_1, \dots, z_n)$ (`lauricellaPsi2`), its biva
 to `Hypergeometric.humbertPsi2` (`lauricellaPsi2_finTwo_eq_humbertPsi2`), global absolute
 summability (`summable_norm_lauricellaPsi2`), and the general Gamma-weighted product integral of
 `Complex.hypergeometric0F1` (`integral_rpow_exp_prod_hypergeometric0F1`) used in §III-A and
-Appendices B and F of `arXiv:2209.10946v1`, under standard Lean axioms.
+Appendices B and F of `arXiv:2209.10946v2`, under standard Lean axioms.
 -/
 
 public section

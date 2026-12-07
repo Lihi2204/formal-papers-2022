@@ -20,7 +20,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Edge-Coloring Verification Protocols (Theorem 2 and Two-Local Corollaries)
 
 This module formalizes Section 4.4 of Zhu, Li, and Chen
-(`arXiv:2206.15292v1`) under standard Lean axioms: edge-coloring probability weights
+(`arXiv:2206.15292v3`) under standard Lean axioms: edge-coloring probability weights
 `p_l = |M_l| / |E|`, Theorem 2 giving the spectral gap lower bound
 `ν_E γ / |E| ≤ ν(Ω(M, p))`, exact saturation on singleton colorings with homogeneous bond
 protocols, and 2-local simple-graph corollaries via the handshaking lemma.
@@ -38,8 +38,7 @@ protocols, and 2-local simple-graph corollaries via the handshaking lemma.
 
 ## Source correspondence
 
-- `\label{thm:SpectralGap2}`,
-  `\label{sec:thm:SpectralGap2Proof}` (`EVGS.tex`):
+- Theorem 2 and Section 4.4 (`EVGS.tex:866-879, 1003-1029`):
   `edgeColoringWeights`, `coloringVerificationOp_loewnerLE`,
   `coloringVerificationOp_spectralGap_ge`, `coloringVerificationOp_spectralGap_eq_trivial`,
   `coloringVerificationOp_spectralGap_twoLocal_ge`.
@@ -216,7 +215,7 @@ theorem coloringVerificationOp_loewnerLE (G : Hypergraph V) [Fintype E(G)] [None
     rwa [hrhs] at hsm
   exact loewnerLE_trans hstep1 hstep2
 
-/-- Theorem 2 (`\label{thm:SpectralGap2}`, Eq. `\label{eq:SpectralGapColor}`): spectral gap lower
+/-- Theorem 2 (`EVGS.tex:866-872`): spectral gap lower
 bound for edge-coloring verification protocols with edge-count weights `p_l = |M_l| / |E|`. -/
 theorem coloringVerificationOp_spectralGap_ge (G : Hypergraph V) [Fintype E(G)] [Nonempty E(G)]
     {ham : FrustrationFreeHam E(G) H} {Ω_bond : E(G) → (H →L[ℂ] H)}
@@ -462,7 +461,7 @@ theorem coloringVerificationOp_spectralGap_eq_trivial (G : Hypergraph V) [Fintyp
   exact le_antisymm hle hge
 
 /-- Theorem 2 corollary for 2-local Hamiltonians on simple graphs
-(Eq. `\label{eq:SpectralGapColor2}`): by the handshaking lemma,
+(`EVGS.tex:874`): by the handshaking lemma,
 `ν(Ω(M, p)) ≥ 2 ν_E γ / (n Δ) ≥ 2 ν_E γ / (n(n-1))`. -/
 theorem coloringVerificationOp_spectralGap_twoLocal_ge [Fintype V]
     (G' : SimpleGraph V) [DecidableRel G'.Adj]

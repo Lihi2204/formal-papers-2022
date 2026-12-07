@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Valeria Giunta, Thomas Hillen, Mark A. Lewis, and Jonathan R. Potts,
    "Detecting minimum energy states and multi-stability in nonlocal advection-diffusion
-   models for interacting species", arXiv:2206.07398 (v1),
+   models for interacting species", arXiv:2206.07398 (v2),
    https://arxiv.org/abs/2206.07398. Copyright (c) 2022 Valeria Giunta, Thomas Hillen,
    Mark A. Lewis, and Jonathan R. Potts; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convolution.Young
 # Multi-Species Free-Energy Functional, Continuity, and Dissipation Identity
 
 Formalization of the first half of Section 3 (`ems_giuntaetal.tex`, lines 313–423) of Giunta,
-Hillen, Lewis, and Potts (`arXiv:2206.07398v1`), under standard Lean axioms: the multi-species
+Hillen, Lewis, and Potts (`arXiv:2206.07398v2`), under standard Lean axioms: the multi-species
 nonlocal free-energy functional, Young's convolution inequality and continuity of the energy
 functional, the time-dissipation identity under symmetric interactions, energy monotonicity,
 steady-state characterization, and exclusion of non-stationary time-periodic positive orbits.
@@ -43,7 +43,7 @@ steady-state characterization, and exclusion of non-stationary time-periodic pos
   `isSteadyState_of_energyFunctional_eq_on_Icc`, `isSteadyState_of_periodic_energy`.
 
 ## Source correspondence
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`), Section 3 (lines 313–423: log-interaction PDE
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v2`), Section 3 (lines 313–423: log-interaction PDE
   form on line 322, energy functional on line 326, continuity estimates on lines 340–352,
   energy-dissipation identities on lines 372–416, Propositions 1 and 2, and Remarks 1 and 2 on
   lines 363 and 420).

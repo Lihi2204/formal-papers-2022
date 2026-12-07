@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2210.12812"
-  description: "Lean 4 formalization of \"Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence\" (arXiv:2210.12812v1)."
+  description: "Lean 4 formalization of \"Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence\" (arXiv:2210.12812v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2210.12812"
     source_category: "arxiv"
     arxiv: "2210.12812"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.OC"
 
 related_formalizations:

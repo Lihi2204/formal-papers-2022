@@ -17,7 +17,7 @@ public import Papers.arxiv_2209_10274.Defs
 
 Explicit bijective theory of $(\mu, \gamma)$-symmetric partitions and Sylvester's self-conjugate
 partition theorem for Nyirenda and Rapudi, *Some consequences of Glaisher's map and a
-generalization of Sylvester's theorem* (`arXiv:2209.10274v1`). All declarations hold under
+generalization of Sylvester's theorem* (`arXiv:2209.10274v3`). All declarations hold under
 standard Lean axioms.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization)
 from: Youssef Diouane, Selime Gürol, Alexandre Scotto Di Perrotolo, Xavier Vasseur,
 "A general error analysis for randomized low-rank approximation methods",
-arXiv:2206.08793 (2022-06-17 source), https://arxiv.org/abs/2206.08793v1.
+arXiv:2206.08793 (2022-06-17 source), https://arxiv.org/abs/2206.08793v2.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_08793.RSVDPrep
 # Randomized SVD Expectation Error Bounds (Corollaries 3-RSVD, 4-RSVD, and 5-RSVD)
 
 Formalizes Corollaries `\label{thm:3:rsvd}`, and `\label{thm:5:rsvd}` of
-Section `\label{sec:3}` of Diouane, Gürol, Scotto di Perrotolo, and Vasseur (`arXiv:2206.08793v1`),
+Section `\label{sec:3}` of Diouane, Gürol, Scotto di Perrotolo, and Vasseur (`arXiv:2206.08793v2`),
 the single-pass comparison remark (`main.tex:902`), and a concrete `q = 1` power-iteration
 non-vacuity witness activating the interior unimodal branch of `\label{eq:index:l}`.
 

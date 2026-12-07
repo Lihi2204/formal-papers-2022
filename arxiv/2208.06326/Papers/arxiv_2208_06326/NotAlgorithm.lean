@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Real
 # Narrowest-Over-Threshold Multiple-Changepoint Theory (Theorem 6)
 
 This module formalizes the multiple-changepoint analysis of Algorithm 3 (`narrowestOverThreshold`)
-from Sections 3 and 5 of Gao and Wang (`arXiv:2208.06326v1`):
+from Sections 3 and 5 of Gao and Wang (`arXiv:2208.06326v2`):
 
 1. **Interval families and events (`cpreg.tex:490-500`)**: `IsNullTrimmedInterval`
    (`\mathcal{I}_0`), `IsSeededInterval` (`\mathcal{I}_i`), `IsLocalizableInterval`
@@ -43,7 +43,7 @@ from Sections 3 and 5 of Gao and Wang (`arXiv:2208.06326v1`):
 
 ## Formalization Notes
 
-In Theorem 6 (`\label{Thm:Multiple}`, `cpreg.tex:508, 1141` of `arXiv:2208.06326v1`), the display
+In Theorem 6 (`\label{Thm:Multiple}`, `cpreg.tex:508, 1141` of `arXiv:2208.06326v2`), the display
 `\mathbb{P}((s_m, e_m] \in \mathcal{I}_i) \ge \Delta_\tau^2 / 36` treats discrete endpoints in
 `\{0, \dots, n\}` as continuous. For `n = 2`, `\nu = 1`, `z = (0, 1, 2)`, `\Delta_\tau = 1/2`, and
 `M = 100`, `[z_1 - n\Delta_\tau/2, z_1 - n\Delta_\tau/3] = [1/2, 2/3]` contains no integers, so

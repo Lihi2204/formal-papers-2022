@@ -47,7 +47,7 @@ used throughout the Picard existence, Euler rate, and limit theorems for `arXiv:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - `Lemma bound` (`L243–254`), `Lemma Hol` (`L1820–1833`), and Section 3 (`\eqref{rgla}`,
     `\eqref{rglo}`): kernel $L^2$ increment and $L^{2k}$ Volterra BDG infrastructure.
 -/

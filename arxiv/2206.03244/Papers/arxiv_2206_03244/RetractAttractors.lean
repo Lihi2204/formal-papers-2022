@@ -22,7 +22,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 This module formalizes the dynamical bridge theorems from Section 3 (Theorems 3.2 and 3.5,
 Corollaries 3.3 and 3.6) and the retract-based construction and geometric examples from Section 4
 (Lemma 4.1, Theorem 4.2, Examples 4.3, 4.5, 4.7, and Remarks 4.4, 4.6) of Magdalena Nowak,
-*Pointwise attractors which are not strict* (`arXiv:2206.03244v1`), under standard Lean axioms:
+*Pointwise attractors which are not strict* (`arXiv:2206.03244v3`), under standard Lean axioms:
 
 1. **Local repellors and non-strictness, attracting maps and pointwise preservation** (Section 3):
    - `not_isStrictAttractor_of_isLocalRepellor` (Theorem 3.2 `\label{thm_rep}`).
@@ -72,14 +72,14 @@ Corollaries 3.3 and 3.6) and the retract-based construction and geometric exampl
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 3:
+- `arXiv:2206.03244v3`, Section 3:
   - Theorem 3.2: `not_isStrictAttractor_of_isLocalRepellor`.
   - Corollary 3.3: `not_isStrictAttractor_fixedPoints_of_hasLocalRepellor`.
   - Theorem 3.5: `pointwiseBasin_subset_insert_of_isAttractingMap`,
     `isPointwiseAttractor_insert_of_isAttractingMap`.
   - Corollary 3.6:
     `isPointwiseAttractor_and_not_isStrictAttractor_insert_of_isALRMap`.
-- `arXiv:2206.03244v1`, Section 4:
+- `arXiv:2206.03244v3`, Section 4:
   - Lemma 4.1: `IsContinuousRetractionOnto`, `retractUnionIFS`,
     `ifsSetOp_retractUnionIFS_univ_subset`, `isPointwiseAttractor_retractUnionIFS`.
   - Theorem 4.2: `exists_ifs_of_retract_union`.

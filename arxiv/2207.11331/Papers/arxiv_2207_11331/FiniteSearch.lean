@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pagdame Tiebekabe, Serge Adonsou, "On
    Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci",
-   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v1, DOI:
+   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v2, DOI:
    https://doi.org/10.26637/mjm1003/003. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 This module formalizes the finite classification of all solutions to the Pillai-type Diophantine
 equation $\mathcal{P}_m - F_n = \mathcal{P}_{m_1} - F_{n_1}$ for $n \le 317$ under standard Lean
-axioms, matching Table 1 and the 35 values of $c$ in the main theorem of `arXiv:2207.11331v1`.
+axioms, matching Table 1 and the 35 values of $c$ in the main theorem of `arXiv:2207.11331v2`.
 
 ## Proof architecture
 
@@ -64,9 +64,9 @@ axioms, matching Table 1 and the 35 values of $c$ in the main theorem of `arXiv:
 
 ## Source correspondence
 
-* Section 1 (`\label{ppth:principal}`, lines 122–127): `pillaiValues`,
+* Section 1, Theorem 1.1 (lines 122–127): `pillaiValues`,
   `pillaiValues_has_two_reps`.
-* Section 3 (`ppsec3`, lines 231–248) and Table 1 (`\label{pplist}`, lines 600–678):
+* Section 3 (lines 231–248) and Table 1 (lines 600–678):
   `pillaiTable`, `pillaiTable_sound`, `pillai_padovan_le_550_of_fib_le_317`,
   `pillai_table_complete_le_317`, `pillai_finite_search_le_317`.
 

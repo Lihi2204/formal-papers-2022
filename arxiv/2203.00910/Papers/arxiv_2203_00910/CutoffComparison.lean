@@ -37,7 +37,7 @@ $\mathrm{Bar}(\mathcal{A})$ across all diameter and cutoff regimes:
   $\mathcal{Z}^* = \mathcal{Z}_C^*$, $\mathcal{X}^* = \mathcal{X}_C^*$) characterizations.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Metric Set WithLp
 open scoped ENNReal RealInnerProductSpace
@@ -415,7 +415,7 @@ theorem optVal_eq_cutoffOptVal_and_subset_of_diam_le {E : Type*} [NormedAddCommG
 
 end IgnoreCut
 
-/-! ### 4. Intermediate-Diameter Examples 2–5 (–) -/
+/-! ### 4. Intermediate-Diameter Examples 2–5 (`MSS_Location_problems.tex:L776-834`) -/
 
 section Examples
 
@@ -596,7 +596,7 @@ theorem example2_intermediate_diam_holds {n : ℕ} (hn : 2 ≤ n) {C ε : ℝ} (
   rw [hv_cl, hv_cut]
 
 /-- Helper constructor for planar $\ell_1$ vectors in `PiLp 1 (fun _ : Fin 2 ↦ ℝ)`. -/
-noncomputable def l1Pair (x y : ℝ) : PiLp 1 (fun _ : Fin 2 ↦ ℝ) :=
+@[expose] noncomputable def l1Pair (x y : ℝ) : PiLp 1 (fun _ : Fin 2 ↦ ℝ) :=
   toLp 1 ![x, y]
 
 private lemma dist_l1Pair (x₁ y₁ x₂ y₂ : ℝ) :
@@ -744,13 +744,13 @@ theorem example3_l1_optSol_not_cutoffOptSol {C ε : ℝ} (hC : 0 < C) (hε : 0 <
   have hlt_cut : cutoffObj 1 C A η < cutoffObj 1 C A a₃ := by
     rw [hη_cut_val, ha₃_cut_val]
     linarith
-  exact ⟨hdiam, ha₃_opt, hlt_cut, fun h ↦ not_lt_of_ge (h η) hlt_cut⟩
+  exact ⟨hdiam, ha₃_opt, hlt_cut, fun h ↦ not_lt_of_ge ((mem_cutoffOptSol_iff ..).mp h η) hlt_cut⟩
 
 /-- Helper constructor for planar Euclidean vectors in `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def l2Pair (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def l2Pair (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   toLp 2 ![x, y]
 
-lemma l2Pair_def (x y : ℝ) : l2Pair x y = toLp 2 ![x, y] := rfl
+lemma l2Pair_def (x y : ℝ) : l2Pair x y = toLp 2 ![x, y] := by rfl
 
 private lemma norm_sq_l2Pair (x y : ℝ) :
     ‖l2Pair x y‖ ^ 2 = x ^ 2 + y ^ 2 := by
@@ -944,7 +944,7 @@ theorem example4_triangle_l2_q1 {C : ℝ} (hC : 0 < C) :
     rw [hη_cut, hξ_cut]
     nlinarith
   exact ⟨hdiam, by rw [hdiam]; nlinarith, by rw [hdiam]; nlinarith,
-    hξ_opt, hη_cut, hlt, fun h ↦ not_lt_of_ge (h η) hlt⟩
+    hξ_opt, hη_cut, hlt, fun h ↦ not_lt_of_ge ((mem_cutoffOptSol_iff ..).mp h η) hlt⟩
 
 /-- Example 5: equilateral triangle in $(\mathbb{R}^2, \ell_2)$ with
 $C = 1$ and $q = 2$, where $\mathrm{diam}(\mathcal{A}) = \sqrt{3} \in (1, 2]$,
@@ -1039,7 +1039,7 @@ theorem example5_triangle_l2_q2 :
       min_eq_right (by norm_num : (1 : ℝ) ≤ 9 / 4)]
     ring
   refine ⟨hdiam1, hopt_eq, hξ_cut, hη_cut, fun h ↦ ?_⟩
-  have hle := h η
+  have hle := (mem_cutoffOptSol_iff ..).mp h η
   rw [hξ_cut, hη_cut] at hle
   norm_num at hle
 
@@ -1100,7 +1100,7 @@ theorem mem_and_card_activePts_eq_one_of_lt_min_dist {q C : ℝ} (hq : 0 < q) (h
     ring
   have hval_a₀ : cutoffObj q C A a₀ ≤ ((A.card : ℝ) - 1) * C :=
     cutoffObj_mem_le_pred_card_mul hq hC.le ha₀A
-  have hopt := hξ a₀
+  have hopt := (mem_cutoffOptSol_iff ..).mp hξ a₀
   have hd_le : dist ξ a₀ ^ q ≤ 0 := by linarith
   have hd_eq0 : dist ξ a₀ ^ q = 0 := le_antisymm hd_le (Real.rpow_nonneg dist_nonneg q)
   have hdist0 : dist ξ a₀ = 0 := by
@@ -1131,7 +1131,7 @@ lemma activePts_eq_self_of_two_mul_diam_le {q C : ℝ} (hq : 0 < q) (hC : 0 < C)
   · obtain ⟨a₀, rfl⟩ := Finset.card_eq_one.mp hcard1
     have ha₁_eq : a₁ = a₀ := Finset.mem_singleton.mp ha₁A
     subst ha₁_eq
-    have hopt := hη a₁
+    have hopt := (mem_cutoffOptSol_iff ..).mp hη a₁
     simp only [cutoffObj_singleton, dist_self, Real.zero_rpow hq.ne', min_eq_left hC.le,
       min_eq_right hd_gt_C.le] at hopt
     linarith
@@ -1159,11 +1159,11 @@ lemma activePts_eq_self_of_two_mul_diam_le {q C : ℝ} (hq : 0 < q) (hC : 0 < C)
         (A.card : ℝ) * Metric.diam (A : Set X) ^ q =
             ∑ _a ∈ A, Metric.diam (A : Set X) ^ q := by simp
         _ ≤ ∑ a ∈ A, min (dist η a ^ q) C := Finset.sum_le_sum h_each
-        _ = cutoffObj q C A η := rfl
+        _ = cutoffObj q C A η := (cutoffObj_def q C A η).symm
     have hub_a₁ : cutoffObj q C A a₁ ≤ ((A.card : ℝ) - 1) * Metric.diam (A : Set X) ^ q := by
       calc
         cutoffObj q C A a₁ ≤ barycenterObj q A a₁ := cutoffObj_le_barycenterObj q C A a₁
-        _ = ∑ a ∈ A, dist a₁ a ^ q := rfl
+        _ = ∑ a ∈ A, dist a₁ a ^ q := barycenterObj_def q A a₁
         _ = dist a₁ a₁ ^ q + ∑ a ∈ A.erase a₁, dist a₁ a ^ q :=
           (Finset.add_sum_erase A _ ha₁A).symm
         _ = ∑ a ∈ A.erase a₁, dist a₁ a ^ q := by
@@ -1178,7 +1178,7 @@ lemma activePts_eq_self_of_two_mul_diam_le {q C : ℝ} (hq : 0 < q) (hC : 0 < C)
           have hcr : ((A.erase a₁).card : ℝ) = (A.card : ℝ) - 1 :=
             eq_sub_of_add_eq (by exact_mod_cast hc)
           rw [hcr]
-    have hopt := hη a₁
+    have hopt := (mem_cutoffOptSol_iff ..).mp hη a₁
     linarith
 
 /-- Lemma 18(ii) (`MSS_Location_problems.tex:L872`): if $q > 0$, $C > 0$, $\mathcal{A}$ is

@@ -18,7 +18,7 @@ public import PaperLib.Analysis.InnerProductSpace.Kirszbraun
 # Examples 1–4 of Pseudo-Euclidean Spaces and $S$-Monotone Sets (Section 2)
 
 This module formalizes Examples 1–4 (`\label{ex:1}`–`\label{ex:4}`) from Section 2 of
-Kramkov and Sîrbu (`arXiv:2209.04664v1`):
+Kramkov and Sîrbu (`arXiv:2209.04664v3`):
 
 - **Example 1 (`\label{ex:1}`)**: Positive definite case $m = d$ ($S \in \mathcal{S}^d_d$, e.g.
   $S = I_d$), where every set is $S$-monotone, $\mathbb{R}^d$ is the unique maximal

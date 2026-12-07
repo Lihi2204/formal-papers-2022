@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nathan Fox, "Connecting Slow Solutions to
-Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v1),
+Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v2),
 https://arxiv.org/abs/2203.09340. Original paper copyright (c) 2022 Nathan Fox, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ public import Papers.arxiv_2203_09340.Recurrence
 Lean 4 formalization of the digit-sequence, shortlex-ordering, and enumeration portion of
 Section 4 (`def:valid`, `prop:validz`, `prop:zcount`, `cor:zcount`, `TreeStuff.tex`, lines
 543–626) of Nathan Fox, *Connecting Slow Solutions to Nested Recurrences with Linear Recurrent
-Sequences* (`arXiv:2203.09340v1`).
+Sequences* (`arXiv:2203.09340v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Sequences* (`arXiv:2203.09340v1`).
 
 ## Formalization Notes
 
-* `def:valid` (`TreeStuff.tex`, line 563, `arXiv:2203.09340v1`): writes "a positive integer `M`"
+* `def:valid` (`TreeStuff.tex`, line 563, `arXiv:2203.09340v2`): writes "a positive integer `M`"
   for `d_M, ..., d_0`, which requires `M ≥ 1` (`1 < d.length`) and excludes 1-digit sequences
   (`M = 0`), breaking `prop:zcount` at `t = 1` (`0 ≠ a_1 - 1 = Λ - 1`), `cor:zcount` at `t = 0`,
   and `prop:placeval` at `a_0 = 1`. Formalized via `IsStrictAZeckWord` and refuted in

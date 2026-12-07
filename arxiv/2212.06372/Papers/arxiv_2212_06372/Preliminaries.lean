@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kisan Bhoi and Prasanta Kumar Ray,
 "On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$",
-arXiv:2212.06372 (v1), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
+arXiv:2212.06372 (v2), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
 Original paper copyright (c) 2022-2023 Kisan Bhoi and Prasanta Kumar Ray, arXiv source licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ This module formalizes the algebraic number theory, height, linear-forms-in-loga
 Baker–Davenport continued-fraction reduction, and analytic auxiliary tools from Section 2 and
 Section 3 of Kisan Bhoi and Prasanta Kumar Ray,
 *On the Diophantine equation $B_{n_1} + B_{n_2} = 2^{a_1} + 2^{a_2} + 2^{a_3}$*
-(`arXiv:2212.06372v1`):
+(`arXiv:2212.06372v2`):
 
 1. **Absolute logarithmic Weil heights and $\mathbb{Q}(\sqrt{2})$**: reduced-rational evaluation,
    sum, product, quotient, and $\mathbb{Z}$-power laws for `NumberField.absLogHeight₁` over
@@ -110,15 +110,15 @@ Section 3 of Kisan Bhoi and Prasanta Kumar Ray,
   `Papers.arxiv_2212_06372.absLogHeight₁_four_mul_sqrt_two`,
   `Papers.arxiv_2212_06372.absLogHeight₁_three_add_sqrt_eight`,
   `Papers.arxiv_2212_06372.zpow_linComb_three_add_sqrt_eight_ne_mul_sqrt_two`.
-- `CiM-919-Bhoi_Ray.tex`, Theorem 2.1 (lines 162–172): `Papers.arxiv_2212_06372.matveev_theorem`,
+- `CiM-919-Bhoi_Ray.tex`, Theorem 2 (lines 162–172): `Papers.arxiv_2212_06372.matveev_theorem`,
   `Papers.arxiv_2212_06372.matveev_theorem_of_ne_zero`.
-- `CiM-919-Bhoi_Ray.tex`, Lemma 2.2 (lines 175–184): `Real.distInt` (re-exported from
+- `CiM-919-Bhoi_Ray.tex`, Lemma 1 (lines 175–184): `Real.distInt` (re-exported from
   `PaperLib.NumberTheory.Analytic.FareyArcs.Defs`),
   `Papers.arxiv_2212_06372.exists_int_abs_sub_eq_distInt`,
   `Papers.arxiv_2212_06372.le_distInt`,
   `Papers.arxiv_2212_06372.not_abs_linearForm_lt_of_distInt_sub_pos`,
   `Papers.arxiv_2212_06372.baker_davenport_dujella_petho`.
-- `CiM-919-Bhoi_Ray.tex`, Lemma 2.3 (lines 186–191):
+- `CiM-919-Bhoi_Ray.tex`, Lemma 2 (lines 186–191):
   `Papers.arxiv_2212_06372.lt_two_rpow_mul_log_rpow`.
 - `CiM-919-Bhoi_Ray.tex`, Section 3.2, line 599:
   `Real.abs_lt_two_mul_of_abs_exp_sub_one_lt` (re-exported from
@@ -130,12 +130,12 @@ Section 3 of Kisan Bhoi and Prasanta Kumar Ray,
 
 - **Formalization notes on zero exponents, nonnegative Baker–Davenport variables, and exponential
   linearization**:
-  1. Theorem 2.1 assumes nonzero integer exponents $b_1, \dots, b_l$, while
+  1. Theorem 2 assumes nonzero integer exponents $b_1, \dots, b_l$, while
      Section 3.1 Steps 4–6 apply it with $b_1 = n_2$ where $n_2 \ge 0$ may vanish; alongside
      `Papers.arxiv_2212_06372.matveev_theorem`,
      `Papers.arxiv_2212_06372.matveev_theorem_of_ne_zero` handles arbitrary integer tuples
      whenever $\prod_i \eta_i^{b_i} - 1 \ne 0$.
-  2. Lemma 2.2 restricts to positive integers $u, v, w$, while Section 3.2
+  2. Lemma 1 restricts to positive integers $u, v, w$, while Section 3.2
      Steps 4–6 invoke the reduction with $u = n_2 \ge 0$ and $v = a_2 \ge 0$; alongside the exact
      statement `Papers.arxiv_2212_06372.baker_davenport_dujella_petho`,
      `Papers.arxiv_2212_06372.not_abs_linearForm_lt_of_distInt_sub_pos` proves the bound for all

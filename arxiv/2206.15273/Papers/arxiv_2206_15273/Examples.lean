@@ -30,7 +30,7 @@ Overparametrised Systems*:
    parameter-space reparametrisation invariance coincides with model reparametrisation invariance
    and parametrisation independence; `pushforward_euclidean_norm_eq` verifies that
    `‖(Fᵀ)⁻¹ y‖₂ = ‖w‖₂` under `y = Fᵀ w`.
-2. **Section 3.1, Example 1 (`\label{param5b}`–`\label{param5d}`, lines 360–467)**: On the
+2. **Section 3.1, Example 1 (Figures 3–4, lines 360–467)**: On the
    embedded plane `M = {(x, y, 0)} ⊂ ℝ³` (`ex1Model`) with `φ(ξ₁, ξ₂) = (ξ₁, ξ₂³, 0)`
    (`ex1ParamMap1`, `ex1Param1`) and `ψ(θ₁, θ₂) = (-θ₂³, θ₁, 0)` (`ex1ParamMap2`, `ex1Param2`),
    we prove `(0, 0, 0) ∈ Smooth(M)` (`zero_mem_nonSingularPoints_ex1Model`), compute the
@@ -442,7 +442,7 @@ theorem ex1_eq_zero_of_rep_agree
   rw [ex1_span_inf_eq_bot] at hmem
   exact (Submodule.mem_bot ℝ).mp hmem
 
-/-- **Example 1 (`\label{param5d}`, lines 427–466)**: For `L(x, y, z) = x + y`, the canonical
+/-- **Example 1 (Figure 4(b), lines 427–466)**: For `L(x, y, z) = x + y`, the canonical
 natural parameter gradient representation pushes forward to `e₀` under `ex1Param1` and to `e₁`
 under `ex1Param2`, disproving parametrisation independence at a non-singular point and showing no
 smooth diffeomorphism `f` satisfies `ψ = φ ∘ f`. -/

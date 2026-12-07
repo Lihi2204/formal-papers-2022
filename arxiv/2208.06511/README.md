@@ -1,5 +1,7 @@
 # Formalization of arXiv:2208.06511 — *An elementary result on infinite and finite direct sums of modules*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: George M. Bergman, *An elementary result on infinite and finite direct sums of modules* ([arXiv:2208.06511](https://arxiv.org/abs/2208.06511); published in *Journal of Algebra*, DOI: `10.1016/j.jalgebra.2023.05.017`)
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv_2208_06511.lean` (`Papers.arxiv_2208_06511`)
@@ -14,7 +16,7 @@
 - **Title**: *An elementary result on infinite and finite direct sums of modules*
 - **Author(s)**: George M. Bergman
 - **Copyright**: Copyright © 2022 George M. Bergman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.06511 (`arXiv:2208.06511`)
+- **Source**: https://arxiv.org/abs/2208.06511 (`arXiv:2208.06511v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

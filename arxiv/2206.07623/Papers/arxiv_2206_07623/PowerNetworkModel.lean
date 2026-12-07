@@ -22,10 +22,12 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 # Fourth-Order Synchronous Generator Power-Network NDAE Model
 
 Formalization of the nonlinear differential-algebraic equation (NDAE) power-network model in
-Section II-A and Appendix B of `arXiv:2206.07623v1`:
+Section II-A (`arxiv_final.tex:188-260`) and Appendix B (`arxiv_final.tex:778-818`) of
+`arXiv:2206.07623v1`:
 
-1. Two-axis 4th-order synchronous generator ODEs `(eq:SynGen)`, stator power equations
-   `(eq:SynGenPower)`, and network power balance equations `(eq:GPF)`.
+1. Two-axis 4th-order synchronous generator ODEs Eqs. `(3a)–(3d)` (`arxiv_final.tex:196-202`),
+   stator power equations Eqs. `(4a)–(4b)` (`arxiv_final.tex:208-217`), and network power balance
+   equations Eqs. `(5a)–(5b)` (`arxiv_final.tex:223-230`).
 2. Block matrices `stateMatrixAd`, `nonlinGainFd`, `controlInputBd`, `syncSpeedVec`,
    `stateMatrixAa`, `nonlinGainFa`, `loadInputBa`, nonlinearities `nonlinFd`/`nonlinFa`, and
    compact descriptor matrices `compactZ`, `compactA`, `compactF`, `compactBu`, `compactBq`,
@@ -38,30 +40,29 @@ Section II-A and Appendix B of `arXiv:2206.07623v1`:
 - `PowerNetwork`, `Bus`, `DynamicIdx`, `AlgebraicIdx`, `AlgRowIdx`, `StateIdx`, `ControlIdx`,
   `LoadRenIdx`, `NonlinDynIdx`, `NonlinAlgIdx`, `NonlinIdx`: canonical power-network carrier and
   index types.
-- `IsGeneratorODE`, `IsStatorPowerEq`, `IsPowerBalanceEq`: component equations
-  `(eq:SynGen)–(eq:GPF)`.
+- `IsGeneratorODE`, `IsStatorPowerEq`, `IsPowerBalanceEq`: component equations Eqs. `(3a)–(5b)`.
 - `compactZ`, `compactA`, `compactF`, `compactBu`, `compactBq`, `compactH`, `compactNonlin`,
   `powerNetwork_equations_iff_compact_ndae`, `hasDerivAt_compactZ_of_dyn`: compact NDAE matrix
   formulation and exact equivalence theorem.
 
 ## Source correspondence
 
-Corresponds to Section II-A (`\label{sec:DAE_ model}`, `arxiv_final.tex` lines 188–260) and
-Appendix B (`\label{appdx:A}`, lines 778–818) of `arXiv:2206.07623v1`. Lipschitz operating-box
-bounds `(eq:lipshitz)` and Appendix A PMU/disturbance matrices live in `PowerNetworkBounds.lean`.
+Corresponds to Section II-A (`arxiv_final.tex:188-260`) and Appendix B
+(`arxiv_final.tex:778-818`) of `arXiv:2206.07623v1`. Lipschitz operating-box bounds Eq. `(9)`
+(`arxiv_final.tex:273`) and Appendix A PMU/disturbance matrices live in `PowerNetworkBounds.lean`.
 
 ## Formalization notes
 
-1. In Appendix B (`arxiv_final.tex` line 817), `B_d` places `1 ⊘ M` in column 2 and
-   `1 ⊘ T'_{d0}` in column 1, swapping the columns relative to `u = [T_Mᵀ, E_fdᵀ]ᵀ` (line 235)
-   and `(eq:SynGen2)–(eq:SynGen3)` (lines 198–200). `controlInputBd` restores the aligned column
-   placement.
-2. In Appendix B (`arxiv_final.tex` line 795), `F_{d(4,3)}` divides by `x'_q ⊙ T'_{q0}`
-   rather than `x_q ⊙ T'_{q0}` as required by `(eq:SynGen4)` (line 201). `nonlinGainFd` uses
+1. In Appendix B (`arxiv_final.tex:817`), `B_d` places `1 ⊘ M` in column 2 and
+   `1 ⊘ T'_{d0}` in column 1, swapping the columns relative to `u = [T_Mᵀ, E_fdᵀ]ᵀ`
+   (`arxiv_final.tex:235`) and Eqs. `(3b)–(3c)` (`arxiv_final.tex:198-200`). `controlInputBd`
+   restores the aligned column placement.
+2. In Appendix B (`arxiv_final.tex:795`), `F_{d(4,3)}` divides by `x'_q ⊙ T'_{q0}` rather than
+   `x_q ⊙ T'_{q0}` as required by Eq. `(3d)` (`arxiv_final.tex:201`). `nonlinGainFd` uses
    `x_q * T'_{q0}`.
-3. In Appendix B (`arxiv_final.tex` lines 813–815), `B_p` is described as a binary `{0, 1}`
-   selection matrix, whereas `(eq:GPF)` (`P_G + P_R - P_L = Σ_P`, lines 225–229) combined with
-   `A_p = [-I, O]ᵀ` and `F_a = Blkdiag(F̃_a, I)` requires negative signs `-1` on renewable
+3. In Appendix B (`arxiv_final.tex:813-815`), `B_p` is described as a binary `{0, 1}` selection
+   matrix, whereas Eqs. `(5a)–(5b)` (`P_G + P_R - P_L = Σ_P`, `arxiv_final.tex:225-229`) combined
+   with `A_p = [-I, O]ᵀ` and `F_a = Blkdiag(F̃_a, I)` requires negative signs `-1` on renewable
    injections `(P_R, Q_R)` and `+1` on load demands `(P_L, Q_L)`.
 -/
 
@@ -440,8 +441,7 @@ theorem isGeneratorODE_def (net : PowerNetwork Gen Load) (ω₀ : ℝ)
         net.tq0 i * dynEd' xd' i =
           -dynEd' xd i +
             ((net.xq i - net.xq' i) / net.xq i) * algV xa (Sum.inl i) *
-              Real.sin (dynDelta xd i - algTheta xa (Sum.inl i)) := by
-  rfl
+              Real.sin (dynDelta xd i - algTheta xa (Sum.inl i)) := by rfl
 
 omit [Fintype Gen] [Fintype Load] in
 /-- Definitional unfolding of `IsStatorPowerEq`. -/
@@ -459,8 +459,7 @@ theorem isStatorPowerEq_def (net : PowerNetwork Gen Load)
               Real.cos (dynDelta xd i - algTheta xa (Sum.inl i)) -
             ((net.xd' i + net.xq i) / (2 * net.xd' i * net.xq i)) * algV xa (Sum.inl i) ^ 2 -
             ((net.xq i - net.xd' i) / (2 * net.xd' i * net.xq i)) * algV xa (Sum.inl i) ^ 2 *
-              Real.cos (2 * (dynDelta xd i - algTheta xa (Sum.inl i))) := by
-  rfl
+              Real.cos (2 * (dynDelta xd i - algTheta xa (Sum.inl i))) := by rfl
 
 /-- Definitional unfolding of `IsPowerBalanceEq`. -/
 theorem isPowerBalanceEq_def (net : PowerNetwork Gen Load)
@@ -473,8 +472,8 @@ theorem isPowerBalanceEq_def (net : PowerNetwork Gen Load)
           reactivePowerFlow net (algV xa) (algTheta xa) (Sum.inl i)) ∧
       (∀ j : Load,
         -loadRenPL q (Sum.inr j) = activePowerFlow net (algV xa) (algTheta xa) (Sum.inr j) ∧
-        -loadRenQL q (Sum.inr j) = reactivePowerFlow net (algV xa) (algTheta xa) (Sum.inr j)) := by
-  rfl
+        -loadRenQL q (Sum.inr j) =
+          reactivePowerFlow net (algV xa) (algTheta xa) (Sum.inr j)) := by rfl
 
 end ScalarEquations
 
@@ -525,8 +524,7 @@ theorem nonlinGainFd_def (net : PowerNetwork Gen Load) :
               (0 : Matrix Gen Gen ℝ)))
           (fromCols (0 : Matrix Gen Gen ℝ)
             (fromCols (0 : Matrix Gen Gen ℝ)
-              (diagonal (fun i ↦ (net.xq i - net.xq' i) / (net.xq i * net.tq0 i)))))) := by
-  rfl
+              (diagonal (fun i ↦ (net.xq i - net.xq' i) / (net.xq i * net.tq0 i)))))) := by rfl
 
 /-- Generator control input matrix `B_d` mapping `u = [T_Mᵀ, E_fdᵀ]ᵀ` into `ω̇` and `Ė'_q`. -/
 noncomputable def controlInputBd (net : PowerNetwork Gen Load) :
@@ -547,8 +545,7 @@ theorem controlInputBd_def (net : PowerNetwork Gen Load) :
           (fromCols (diagonal (fun i ↦ 1 / net.inertia i)) (0 : Matrix Gen Gen ℝ)))
         (fromRows
           (fromCols (0 : Matrix Gen Gen ℝ) (diagonal (fun i ↦ 1 / net.td0 i)))
-          (0 : Matrix Gen (ControlIdx Gen) ℝ)) := by
-  rfl
+          (0 : Matrix Gen (ControlIdx Gen) ℝ)) := by rfl
 
 /-- Synchronous-speed affine coefficient vector `h = [-1ᵀ, (D ⊘ M)ᵀ, 0, 0]ᵀ`. -/
 noncomputable def syncSpeedVec (net : PowerNetwork Gen Load) : DynamicIdx Gen → ℝ :=
@@ -758,8 +755,7 @@ theorem nonlinFa_def (net : PowerNetwork Gen Load) (xd : DynamicIdx Gen → ℝ)
             (fun i ↦ reactivePowerFlow net (algV xa) (algTheta xa) (Sum.inl i)))
           (Sum.elim
             (fun j ↦ activePowerFlow net (algV xa) (algTheta xa) (Sum.inr j))
-            (fun j ↦ reactivePowerFlow net (algV xa) (algTheta xa) (Sum.inr j)))) := by
-  rfl
+            (fun j ↦ reactivePowerFlow net (algV xa) (algTheta xa) (Sum.inr j)))) := by rfl
 
 /-- Compact linear matrix `A = fromBlocks A_d 0 0 A_a`. -/
 noncomputable def compactA (net : PowerNetwork Gen Load) :
@@ -790,8 +786,7 @@ omit [DecidableEq Gen] [DecidableEq Load] in
 theorem compactNonlin_def (net : PowerNetwork Gen Load) (x : StateIdx Gen Load → ℝ) :
     compactNonlin net x =
       Sum.elim (nonlinFd (x ∘ Sum.inl) (x ∘ Sum.inr))
-        (nonlinFa net (x ∘ Sum.inl) (x ∘ Sum.inr)) := by
-  rfl
+        (nonlinFa net (x ∘ Sum.inl) (x ∘ Sum.inr)) := by rfl
 
 end MatrixRepresentation
 

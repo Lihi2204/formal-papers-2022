@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2208.00143`: *Cross-Connections in Clifford Semigroups*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - In the proof of Theorem 2.5 (`main.tex`, line 164), the source text cites Proposition 2.4 and prints "surjective" a second time where injectivity of $\bar{\rho}$ is meant; `principalConeHom_injective` and `principalConeHom_bijective` establish the full bijection cleanly without altering any mathematical statement.

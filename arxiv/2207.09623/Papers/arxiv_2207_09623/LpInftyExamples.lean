@@ -24,7 +24,7 @@ import Mathlib.Analysis.Real.Sqrt
 # Subspace Examples in $\ell_\infty(2)$ and $\ell_\infty$
 
 Formalization of Section 3 of Syamantak Das and Tanmoy Paul, *On property-$(R_1)$ and relative
-Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v1`), under standard Lean axioms:
+Chebyshev centers in Banach spaces-II* (`arXiv:2207.09623v2`), under standard Lean axioms:
 
 * Proposition 3.1 (`\label{p9}`, `main.tex:409-411`): `(ℓ_∞(2), span {(1, 1)}, ℱ(ℓ_∞(2)))`
   exhibits strong property-$(R_1)$ (`hasStrongPropertyR1_diagSubspace2`).

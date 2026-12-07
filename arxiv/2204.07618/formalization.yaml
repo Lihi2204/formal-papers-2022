@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2204_07618"
-  description: "Lean 4 formalization of \"Operator inequalities via accretive transforms\" (Gümüş, Moradi, and Sababheh, arXiv:2204.07618v1, 2022)."
+  description: "Lean 4 formalization of \"Operator inequalities via accretive transforms\" (Gümüş, Moradi, and Sababheh, arXiv:2204.07618v2, 2022)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2204.07618"
     source_category: "arxiv"
     arxiv: "2204.07618"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 classification:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. Panayotaros, R. M. Vargas-Magaña, "Water
-   wave problem with inclined walls", arXiv:2205.01585 (v1), https://arxiv.org/abs/2205.01585,
+   wave problem with inclined walls", arXiv:2205.01585 (v2), https://arxiv.org/abs/2205.01585,
    DOI: https://doi.org/10.1016/j.euromechflu.2022.07.008. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 Derives the exact finite-mode and uniformly dominated infinite-series Galerkin spectral ODE
 systems by projecting the weakly nonlinear water-wave PDEs onto the orthonormal flat-surface
 Kirchhoff–Lamb eigenbasis $\xi_n$ for Panayotaros and Vargas-Magaña, *Water wave problem with
-inclined walls* (`arXiv:2205.01585v1`).
+inclined walls* (`arXiv:2205.01585v2`).
 
 ## Main declarations
 

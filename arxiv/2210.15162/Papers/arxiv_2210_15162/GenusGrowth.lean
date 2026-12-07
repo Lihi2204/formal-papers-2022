@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucas Blakeslee,
-"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v1),
+"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v2),
 https://arxiv.org/abs/2210.15162. Original paper copyright (c) 2022 Lucas Blakeslee,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
@@ -75,7 +75,7 @@ on `n` vertices (`d ≥ 2`):
 
 ## Source correspondence
 
-`arXiv:2210.15162v1`:
+`arXiv:2210.15162v2`:
 - Abstract (`(d - 2) / 4 * n * (1 - ε)` w.h.p. for `d ≥ 2` and `ε > 0`):
   `mul_one_sub_le_graphGenus_withHighProbability`,
   `mul_one_sub_lt_graphGenus_withHighProbability`.

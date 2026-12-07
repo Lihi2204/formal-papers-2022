@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gérsica Freitas, Jean Lelis, Elaine Silva,
    "A Jacobi Symbol Criterion Involving k-Fibonacci and k-Lucas numbers and Integer Points on
-   Elliptic Curves", arXiv:2203.11755 (v1), https://arxiv.org/abs/2203.11755v1.
+   Elliptic Curves", arXiv:2203.11755 (v2), https://arxiv.org/abs/2203.11755v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -61,7 +61,7 @@ residue tables (`2 ^ w`, `2 ^ w * 7`, `2 ^ w * 5 ^ 2`, and `2 ^ w * 5 ^ 2 * 7` f
 
 ## Source correspondence
 
-* Section 3, Lemma 4 (`\label{lema4}`, lines 374–394 of `arXiv:2203.11755v1`):
+* Section 3, Lemma 4 (`\label{lema4}`, lines 374–394 of `arXiv:2203.11755v2`):
   * Periodicity arguments in the proof of Lemma 4 (lines 392–394) —
     `Nat.fib_add_136_mod_67`, `Nat.lucas_add_136_mod_67`, `Nat.fib_mod_67_eq_mod_136`,
     `Nat.lucas_mod_67_eq_mod_136`, `Nat.two_pow_add_eight_mul_mod_136`,
@@ -75,7 +75,7 @@ residue tables (`2 ^ w`, `2 ^ w * 7`, `2 ^ w * 5 ^ 2`, and `2 ^ w * 5 ^ 2 * 7` f
     `Nat.fib_two_pow_mul_sq_five_mul_seven_mod_67`,
     `Nat.lucas_two_pow_mul_sq_five_mul_seven_mod_67`
 * Section 3, proof of Theorem 2 (`\label{theo2}`, Case 1 and Case 2, lines 417–453 of
-  `arXiv:2203.11755v1`):
+  `arXiv:2203.11755v2`):
   * Modulo-`67` Jacobi symbol evaluations —
     `Nat.jacobiSym_neg_eight_fib_add_nine_lucas_two_pow_67`,
     `Nat.jacobiSym_eight_fib_add_nine_lucas_two_pow_mul_175_67`,

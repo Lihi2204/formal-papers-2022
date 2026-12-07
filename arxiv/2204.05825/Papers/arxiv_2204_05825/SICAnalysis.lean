@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiao Yue, Sotiris A. Tegos, Panagiotis D.
    Diamantoulakis, Zheng Ma, George K. Karagiannidis, "On the Ergodic Rate of Cognitive Radio
-   Inspired Uplink Multiple Access", arXiv:2204.05825 (v1), https://arxiv.org/abs/2204.05825.
+   Inspired Uplink Multiple Access", arXiv:2204.05825 (v3), https://arxiv.org/abs/2204.05825.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalizes Section III-B (, , ,
 –) of Yue, Tegos, Diamantoulakis, Ma, and
-Karagiannidis (`arXiv:2204.05825v1`):
+Karagiannidis (`arXiv:2204.05825v3`):
 
 * The quadratic switching boundary curves `τ(x) = (θP - 1 + √((θP + 1)² + 4 θP x)) / 2` (`sicTau`)
   and `Θ(y) = (1 + y)(y / θP - 1)` (`sicTheta`), their order bounds, inverse relationship on
@@ -68,7 +68,7 @@ Karagiannidis (`arXiv:2204.05825v1`):
 
 ## Source correspondence
 
-* `ergodic.tex` (`arXiv:2204.05825v1`):
+* `ergodic.tex` (`arXiv:2204.05825v3`):
   -  / : `sicTau`, `sicTheta`, `xiExact`, `xiPaper`,
     `mul_xiPaper_eq_xiExact`, `sicPsi`.
   -  / : `sicJ2Slice_eq_Ico`,

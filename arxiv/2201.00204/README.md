@@ -1,5 +1,7 @@
 # Low-Density Spreading Design Based on an Algebraic Scheme for NOMA Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains the Lean 4 formalization of the preprint:
 
 * **Authors:** Goldwyn Millar, Michel Kulhandjian, Ayse Alaca, Saban Alaca, Claude D'Amours, and

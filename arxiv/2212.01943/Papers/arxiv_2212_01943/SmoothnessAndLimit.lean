@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natalia L. Oliveira, Jing Lei, Ryan J.
    Tibshirani, "Unbiased Test Error Estimation in the Poisson Means Problem via Coupled
-   Bootstrap Techniques", arXiv:2212.01943 (v1), https://arxiv.org/abs/2212.01943. Original
+   Bootstrap Techniques", arXiv:2212.01943 (v3), https://arxiv.org/abs/2212.01943. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 This module formalizes Section 2.4 (`prop:test_error_p_smoothness`,
 `app:test_error_p_smoothness`) and Section 3 (`lem:limiting_inner_prod`, `thm:noiseless_limit`,
-`eq:cb_bregman_inf`, `eq:cb_noiseless`, `app:noiseless_limit`) of `arXiv:2212.01943v1`:
+`eq:cb_bregman_inf`, `eq:cb_noiseless`, `app:noiseless_limit`) of `arXiv:2212.01943v3`:
 
 - Smoothness (`ContDiffOn ℝ k`) on `[0, 1)` of the mean-shrunken Poisson expectation
   `t ↦ ∫ q, F q ∂(Pois((1 - t) μ) ⊗ Pois((1 - t) μ))` under `k` finite moments against the

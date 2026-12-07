@@ -40,7 +40,7 @@ increment estimate for solutions of `\eqref{euler}`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - Section 3 `\eqref{sup2}` (`L225–227`): `eulerVolterraSolution_sup_moment_lt`.
   - Section 3 `\eqref{rglo}` (`L229–231`): `eulerVolterraSolution_increment_moment_le`.
 -/

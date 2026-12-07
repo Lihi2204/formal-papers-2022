@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack Noonan, Anatoly Zhigljavsky,
    "Improving exploration strategies in large dimensions and rate of convergence of global
-   random search algorithms", arXiv:2208.11542 (v1), https://arxiv.org/abs/2208.11542. Original
+   random search algorithms", arXiv:2208.11542 (v2), https://arxiv.org/abs/2208.11542. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2208_11542.JensenBounds
 This module formalizes the high-dimensional breakdown of the asymptotic weak-covering radius in
 Section 3.3 and the uniform `δ`-cube sampling and deterministic/low-discrepancy design analyses in
 Sections 4.1 and 4.2 of Noonan and Zhigljavsky, *Improving exploration strategies in large
-dimensions and rate of convergence of global random search algorithms*, `arXiv:2208.11542v1`,
+dimensions and rate of convergence of global random search algorithms*, `arXiv:2208.11542v2`,
 under standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`):
+Corresponds to `global_random_search.tex` (`arXiv:2208.11542v2`):
 * Section 3.3 (`\label{key_figure1}`, line 727): high-dimensional collapse of expected coverage at
   the asymptotic radius `r_{n, 1 - γ}` for fixed sample size `n`.
 * Section 4.1 (`\label{sec:delta1_1}`, `\label{key_figure13}`–`\label{key_figure16}`,

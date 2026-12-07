@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmay Singal, Che Chiang, Eugene Hsu,
    Eunsang Kim, Hsi-Sheng Goan, Min-Hsiu Hsieh, "Counting stabiliser codes for arbitrary
-   dimension", arXiv:2209.01449 (v1), https://arxiv.org/abs/2209.01449, DOI:
+   dimension", arXiv:2209.01449 (v2), https://arxiv.org/abs/2209.01449, DOI:
    https://doi.org/10.22331/q-2023-07-06-1048. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,10 +25,10 @@ import Mathlib.Tactic.Ring
 import TauCeti.LinearAlgebra.Trace.Idempotent
 
 /-!
-# Stabilizer Codes, Code Spaces, and Symplectic Realization (`arXiv:2209.01449v1`)
+# Stabilizer Codes, Code Spaces, and Symplectic Realization (`arXiv:2209.01449v2`)
 
 Formalizes Section 2.4 (`subsec:stabilizer`) and Appendix C (`appendix:symplectic_realization`)
-of "Counting stabiliser codes for arbitrary dimension" (`arXiv:2209.01449v1`) under standard Lean
+of "Counting stabiliser codes for arbitrary dimension" (`arXiv:2209.01449v2`) under standard Lean
 axioms:
 - **Section 2.4**: `CheckMatrix`, `trivialCheckMatrix`, `checkColsBlock_isCheckMatrix`,
   `StabilizerCode`, `colSpan_eq_iff_exists_gl`, `HilbertSpace`, `codeSpace`, `codeProjector`,

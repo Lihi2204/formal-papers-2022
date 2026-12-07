@@ -1,13 +1,15 @@
 # Formalization of `arXiv:2202.04004`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gabriele Bianchi, Richard J. Gardner, and Paolo Gronchi,
 *Full rotational symmetry from reflections or rotational symmetries in finitely many subspaces*
-(`arXiv:2202.04004v1`, Indiana Univ. Math. J. 71 (2022), 767–784).
+(`arXiv:2202.04004v2`, Indiana Univ. Math. J. 71 (2022), 767–784).
 
 ## Formalization Notes
 
 Source: Gabriele Bianchi, Richard J. Gardner, and Paolo Gronchi, *Full rotational symmetry from
-reflections or rotational symmetries in finitely many subspaces* (`arXiv:2202.04004v1`,
+reflections or rotational symmetries in finitely many subspaces* (`arXiv:2202.04004v2`,
 `Reflections9.tex`, published in Indiana Univ. Math. J. 71 (2022),
 767–784).
 
@@ -70,7 +72,7 @@ formally under standard Lean axioms.
 - **Title**: *Full rotational symmetry from reflections or rotational symmetries in finitely many subspaces*
 - **Author(s)**: Gabriele Bianchi, Richard J. Gardner, Paolo Gronchi
 - **Copyright**: Copyright © 2022 Gabriele Bianchi, Richard J. Gardner, Paolo Gronchi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.04004v1 (`arXiv:2202.04004v1`); DOI: https://doi.org/10.1512/iumj.2022.71.9818; Indiana Univ. Math. J. 71 (2022), 767-784
+- **Source**: https://arxiv.org/abs/2202.04004v2 (`arXiv:2202.04004v2`); DOI: https://doi.org/10.1512/iumj.2022.71.9818; Indiana Univ. Math. J. 71 (2022), 767-784
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

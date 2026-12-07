@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel W. Cranston, Hudson LaFayette, "The
-   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v1,
+   $t$-Tone Chromatic Number of Classes of Sparse Graphs", arXiv:2212.00610v2,
    https://arxiv.org/abs/2212.00610. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gábor Péter Nagy, "Thin Sidon sets and the
-   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v1,
+   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v2,
    https://arxiv.org/abs/2212.05887. Copyright © 2022 Gábor Péter Nagy, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -35,7 +35,7 @@ import TauCeti.FieldTheory.RatFunc.Transcendental
 
 This module formalizes the two algebraic-curve completeness lemmas over finite fields of
 characteristic `2` used to prove the completeness of non-divisible conic Sidon sets in
-`arXiv:2212.05887v1`:
+`arXiv:2212.05887v2`:
 
 1. For any finite field `F` of characteristic `2` with `16 ≤ Fintype.card F` and any `c ∈ F` with
    `c ≠ 0` and `c ≠ 1`, the plane cubic curve
@@ -78,10 +78,10 @@ characteristic `2` used to prove the completeness of non-divisible conic Sidon s
 
 ## Source correspondence
 
-* Lemma `lm:hyperbolacomplete` (`arXiv:2212.05887v1`):
+* Lemma `lm:hyperbolacomplete` (`arXiv:2212.05887v2`):
   `Papers.arxiv_2212_05887.exists_hyperbola_completeness_sol`,
   `Papers.arxiv_2212_05887.exists_hyperbola_completeness_sol_distinct`.
-* Lemma `lm:ellipsecomplete` (`arXiv:2212.05887v1`):
+* Lemma `lm:ellipsecomplete` (`arXiv:2212.05887v2`):
   `Papers.arxiv_2212_05887.ellipseCompletenessHomPoly`,
   `Papers.arxiv_2212_05887.ellipseCompletenessAffPoly`,
   `Papers.arxiv_2212_05887.forall_aeval_pderiv_ellipseCompletenessHomPoly_eq_zero_iff`,

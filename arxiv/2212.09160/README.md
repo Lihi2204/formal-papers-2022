@@ -1,13 +1,15 @@
 # Stochastic Economic Dispatch Considering Demand Response and Endogenous Uncertainty
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (under standard Lean axioms) of Nasrin Bayat, Qifeng Li, and Joon-Hyuk
 Park, *"Stochastic Economic Dispatch Considering Demand Response and Endogenous Uncertainty"*
-(`arXiv:2212.09160v1`).
+(`arXiv:2212.09160v2`).
 
 ## Formalization Notes
 
 The notes below record verified statement discrepancies between the compiled source preprint
-`conference_101719.tex` (`arXiv:2212.09160v1`) and the
+`conference_101719.tex` (`arXiv:2212.09160v2`) and the
 formalized statements in `Papers.arxiv_2212_09160`. Routine formalization hypotheses (such as
 nonnegativity of fuel cost coefficients, strict positivity of inverse-cost denominators, finite
 second moments for covariances, and positive predicted model decrease in trust-region ratios) are
@@ -16,7 +18,7 @@ treated as standard standing assumptions and are not listed below.
 ### 1. Free Generator Index in Participation-Factor Normalization (Section II, Equation (2))
 
 - **Source location**: `conference_101719.tex`, lines
-  128–133 (`arXiv:2212.09160v1`, Equation (2)):
+  128–133 (`arXiv:2212.09160v2`, Equation (2)):
   $$\alpha_i = \frac{1 / a_i}{\sum_{j=1}^{N_G} 1 / a_j}, \quad 0 \le \alpha_i \le 1, \quad
   \sum_{j=1}^{N_G} \alpha_i = 1, \quad i = 1, \dots, N_G.$$
 - **Note**: In the normalization equality $\sum_{j=1}^{N_G} \alpha_i = 1$, the summand carries
@@ -35,7 +37,7 @@ treated as standard standing assumptions and are not listed below.
 ### 2. Double-Counted RES Variance Term in Expected Supply-Side Cost (Section II, Equation (4))
 
 - **Source location**: `conference_101719.tex`, lines
-  142–146 (`arXiv:2212.09160v1`, Equation (4)):
+  142–146 (`arXiv:2212.09160v2`, Equation (4)):
   $$\min\ f(P^{\mathrm{rd}}) = \mathbb{E}\!\left[C_i(P_i^G) + \sum_{i=1}^{N_G} a_i' \alpha_i^2
   + \sum_{j=1}^{N_{\mathrm{DRP}}} P_{j,\mathrm{EnU}}^{\mathrm{rd}} \pi_j^{\mathrm{DR}}\right],$$
   where $P_i^G = P_{i(\mathrm{base})}^G - \alpha_i \sum_{j=1}^{N_R} \zeta_j$ and
@@ -77,7 +79,7 @@ treated as standard standing assumptions and are not listed below.
 - **Title**: *Stochastic Economic Dispatch Considering Demand Response and Endogenous Uncertainty*
 - **Author(s)**: Nasrin Bayat, Qifeng Li, Joon-Hyuk Park
 - **Copyright**: Copyright © 2022 Nasrin Bayat, Qifeng Li, Joon-Hyuk Park (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.09160 (`arXiv:2212.09160v1`, submitted 2022-12-18); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2212.09160 (`arXiv:2212.09160v2`, submitted 2022-12-18); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -85,7 +87,7 @@ treated as standard standing assumptions and are not listed below.
 ## Scope
 
 The formalization covers all analytical models, optimization formulations, statistical regression
-derivations, and theoretical comparative properties from Sections II–IV of `arXiv:2212.09160v1` in
+derivations, and theoretical comparative properties from Sections II–IV of `arXiv:2212.09160v2` in
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or
 `sorry`s.
 

@@ -37,10 +37,9 @@ distinct-variable counts), together with the $|S| = 2$ degree-drop lemma for Gow
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`):
-- Lemma `\label{Remainder with rank at most 1 for sets of size 2}`:
+- Lemma 3.8 (remainder with rank at most 1 for sets of size 2):
   `exists_agreesOn_totalDegree_le_pred_of_card_two`, `polyRankDegOn_le_one_of_card_two`.
-- Lemma
-  `\label{Replacing by a polynomial with monomials involving few pairwise distinct variables}`:
+- Lemma 5.3 (replacing by a polynomial with monomials involving few pairwise distinct variables):
   `exists_agreesOn_monomial_le`, `exists_agreesOn_degree_and_vars_le`.
 
 ## Formalization notes

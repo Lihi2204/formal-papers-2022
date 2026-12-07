@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aldo Gael Carranza, Sanath Kumar
    Krishnamurthy, Susan Athey, "Flexible and Efficient Contextual Bandits with Heterogeneous
-   Treatment Effect Oracles", arXiv:2203.16668 (v1), https://arxiv.org/abs/2203.16668. Original
+   Treatment Effect Oracles", arXiv:2203.16668 (v2), https://arxiv.org/abs/2203.16668. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 # High-Probability Good-Oracle Event (`Lemma 1`)
 
 This module proves `Lemma 1` of Carranza, Krishnamurthy, and
-Athey (`arXiv:2203.16668v1`), establishing that the high-probability good-oracle event
+Athey (`arXiv:2203.16668v2`), establishing that the high-probability good-oracle event
 `eventReg` holds with probability at least $1 - \delta_{\mathrm{conf}} / 2$ (and hence at least
 $1 - \delta_{\mathrm{conf}}$) under the canonical Ionescu-Tulcea trajectory probability measure
 `hteigwTrajMeasure` under standard Lean axioms.
@@ -42,7 +42,7 @@ $1 - \delta_{\mathrm{conf}}$) under the canonical Ionescu-Tulcea trajectory prob
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2203.16668v1`):
+Corresponds to `main.tex` (`arXiv:2203.16668v2`):
 - Appendix B.4: `prob_compl_eventReg_le_half`,
   `prob_eventReg_ge_one_sub_half`, `prob_eventReg_ge`.
 

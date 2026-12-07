@@ -58,11 +58,12 @@ mappings from Sections 2–4 of Cuevas, Álvarez-Vizoso, Beltrán, Santamaría, 
 ## Source correspondence
 
 * Section 2: `simoReceivedSignal`, `mlMetric`, `IsMLCodeword`.
-* Section 3.1–3.2: `HypercubePoint`, `hypercubeOpen`,
+* Section 3.2–3.3: `HypercubePoint`, `hypercubeOpen`,
   `gaussianHalfCdf`, `gaussianHalfInv`, `vartheta1`, `fRadial`, `vartheta2`.
-* Section 3.3:
-  `thetaMatrix`, `thetaMatrixInv`, `ballToGrassmannian`, `grassmannianHaarMeasure`, `vartheta3`.
-* Section 3.4 & Section 4: `vartheta`, `latticePoint`,
+* Section 3.4:
+  `thetaMatrix`, `thetaMatrixInv`, `ballToGrassmannian`, `grassmannianHaarMeasure`,
+  `grassmannianVolumeMeasure`, `vartheta3`.
+* Section 3.5 & Section 4: `vartheta`, `latticePoint`,
   `grassLatticeCodebook`, `spectralEfficiency`, `hopfMap`, `decodeSIMO`, `decodeMIMO`.
 
 ## Formalization Notes
@@ -482,20 +483,6 @@ theorem matrixLebesgueMeasure_def (q M : ℕ) :
       Measure.pi (fun _ : Fin q => Measure.pi (fun _ : Fin M => (volume : Measure ℂ))) := by
   rfl
 
-/-- The unnormalized $U(T)$-invariant Riemannian volume measure on
-$\mathbb{G}(M, \mathbb{C}^T)$ (for $M \le T$), whose total volume equals the Lebesgue volume of
-the operator-norm unit ball in $\mathbb{C}^{(T-M) \times M}$. -/
-def grassmannianVolumeMeasure (M T : ℕ) (hMT : M ≤ T) :
-    Measure (TauCeti.finiteGrassmannian ℂ M T) :=
-  (matrixLebesgueMeasure (T - M) M (opUnitBall (T - M) M)) • grassmannianHaarMeasure M T hMT
-
-/-- Definitional equation for `grassmannianVolumeMeasure`. -/
-theorem grassmannianVolumeMeasure_def (M T : ℕ) (hMT : M ≤ T) :
-    grassmannianVolumeMeasure M T hMT =
-      (matrixLebesgueMeasure (T - M) M (opUnitBall (T - M) M)) •
-        grassmannianHaarMeasure M T hMT := by
-  rfl
-
 /-- For any matrix $\mathbf{A} \in \mathbb{C}^{q \times M}$, the Gram-shifted matrix
 $\mathbf{I}_M + \mathbf{A}^{\mathrm{H}} \mathbf{A}$ is positive definite. -/
 theorem posDef_one_add_conjTranspose_mul_self {q M : ℕ} (A : Matrix (Fin q) (Fin M) ℂ) :
@@ -633,6 +620,25 @@ theorem ballToGrassmannian_of_notMem {M T : ℕ} (hMT : M ≤ T)
     ballToGrassmannian M T hMT W = TauCeti.finiteGrassmannian.basePlane ℂ hMT := by
   classical
   exact dite_eq_right hW
+
+/-- The unnormalized $U(T)$-invariant Riemannian volume measure on
+$\mathbb{G}(M, \mathbb{C}^T)$ (for $M \le T$), defined intrinsically as the pushforward of the
+affine-chart Fubini–Study / Riemannian density
+$\det(\mathbf{I}_M + \mathbf{A}^{\mathrm{H}}\mathbf{A})^{-T}\,d\mathbf{A}$ along the coordinate
+chart $\mathbf{A} \mapsto \mathrm{ballToGrassmannian}(\Theta(\mathbf{A}))$. -/
+def grassmannianVolumeMeasure (M T : ℕ) (hMT : M ≤ T) :
+    Measure (TauCeti.finiteGrassmannian ℂ M T) :=
+  ((matrixLebesgueMeasure (T - M) M).withDensity
+    (fun A => ENNReal.ofReal (((1 + Aᴴ * A).det.re) ^ (-(T : ℝ))))).map
+    (fun A => ballToGrassmannian M T hMT (thetaMatrix A))
+
+/-- Definitional equation for `grassmannianVolumeMeasure`. -/
+theorem grassmannianVolumeMeasure_def (M T : ℕ) (hMT : M ≤ T) :
+    grassmannianVolumeMeasure M T hMT =
+      ((matrixLebesgueMeasure (T - M) M).withDensity
+        (fun A => ENNReal.ofReal (((1 + Aᴴ * A).det.re) ^ (-(T : ℝ))))).map
+        (fun A => ballToGrassmannian M T hMT (thetaMatrix A)) := by
+  rfl
 
 /-- Prepend a scalar $x_0 \in \mathbb{C}$ to a $(T-1)$-vector $\mathbf{w} \in \mathbb{C}^{T-1}$ to
 form $\begin{bmatrix} x_0 \\ \mathbf{w} \end{bmatrix} \in \mathbb{C}^T$ (for $1 \le T$). -/

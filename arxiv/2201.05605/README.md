@@ -1,5 +1,7 @@
 # Formalization of arXiv:2201.05605 — *On the number of star-shaped classes in optimal colorings of Kneser graphs*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Hamid Reza Daneshpajouh, *On the number of star-shaped classes in optimal colorings of Kneser graphs*, *Journal of Graph Theory* (2023), [arXiv:2201.05605](https://arxiv.org/abs/2201.05605)
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv_2201_05605.lean` (`Papers.arxiv_2201_05605`)

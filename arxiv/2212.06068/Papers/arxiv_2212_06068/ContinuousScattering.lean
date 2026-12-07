@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Borong Zhang, Leonardo Zepeda-Núñez, Qin
    Li, "Solving the Wide-band Inverse Scattering Problem via Equivariant Neural Networks",
-   arXiv:2212.06068 (v2), https://arxiv.org/abs/2212.06068, DOI:
+   arXiv:2212.06068 (v3), https://arxiv.org/abs/2212.06068, DOI:
    https://doi.org/10.1016/j.cam.2024.116050. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ Continuous 2D Helmholtz and scattered-wave PDEs, 2D Sommerfeld radiation conditi
 Born forward operator $F^\omega$ and Fubini adjoint $(F^\omega)^*$, polar oscillatory-kernel
 factorization, continuous rotational and translational equivariances, operator Tikhonov
 equivariance, and multi-frequency Tikhonov filtered back-projection from Sections 2, 2.1, 2.3,
-2.4, and 3 of Borong Zhang, Leonardo Zepeda-Núñez, and Qin Li (`arXiv:2212.06068v2`,
+2.4, and 3 of Borong Zhang, Leonardo Zepeda-Núñez, and Qin Li (`arXiv:2212.06068v3`,
 `revision_clean.tex`).
 
 ## Main declarations

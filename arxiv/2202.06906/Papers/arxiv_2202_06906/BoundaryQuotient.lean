@@ -19,7 +19,7 @@ public import Mathlib.Algebra.BigOperators.Group.List.Basic
 # Section 3 (Part 1): Boundary Quotient $*$-Algebras and $\Lambda \bowtie G$
 
 This module formalizes the first part of Section 3 of Hossein Larki,
-*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v1`):
+*Exel-Pardo algebras of self-similar $k$-graphs* (`arXiv:2202.06906v2`):
 
 * Constructible right ideals $\mathcal{J}(S)$ and foundation sets in a left-cancellative monoid $S$
   (`main.tex:264-267`).

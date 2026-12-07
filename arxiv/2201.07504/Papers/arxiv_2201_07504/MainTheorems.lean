@@ -142,7 +142,8 @@ private lemma conj_inv_conj {G : Type u} [Group G] (K : Subgroup G) (g : G) :
   rw [hid, Subgroup.map_id]
 
 private lemma isMaximalXSubgroup_conj {G : Type u} [Group G] [Finite G]
-    {X : SubgroupClosedClass.{u}} {M : Subgroup G} (hM : IsMaximalXSubgroup X M) (g : G) :
+    {X : FiniteGroupClass.{u}} [IsSubgroupClosed X] {M : Subgroup G} (hM : IsMaximalXSubgroup X M)
+    (g : G) :
     IsMaximalXSubgroup X (M.map (MulAut.conj g).toMonoidHom) := by
   rw [isMaximalXSubgroup_iff]
   refine ⟨hM.isXSubgroup.conj g, fun K hKX hle ↦ ?_⟩
@@ -209,7 +210,8 @@ private lemma card_subgroups_between_modEq_one {p k : ℕ} [Fact p.Prime] {G : T
 /-- `(A) → (B)` in Theorem I: proved by strong induction on the index `H.index` via Möbius
 inversion on the subgroup lattice of `G`. -/
 theorem condA_imp_condB {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) (hA : CondA X p G) : CondB X p G := by
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) [IsSubgroupClosed X] (hA : CondA X p G) :
+    CondB X p G := by
   classical
   have hp : p.Prime := Fact.out
   have hfinSub : Finite (Subgroup G) := finite_subgroup
@@ -341,7 +343,8 @@ theorem condA_imp_condB {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite 
 /-- `(B) → (C)` in Theorem I: proved by double counting pairs `(K, M)` of `X`-subgroups of order
 `p ^ k` inside maximal `X`-subgroups containing `H`. -/
 theorem condB_imp_condC {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) (hB : CondB X p G) : CondC X p G := by
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) [IsSubgroupClosed X] (hB : CondB X p G) :
+    CondC X p G := by
   classical
   have hfinSub : Finite (Subgroup G) := finite_subgroup
   have hftSub : Fintype (Subgroup G) := Fintype.ofFinite (Subgroup G)
@@ -385,7 +388,8 @@ theorem condB_imp_condC {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite 
 /-- `(C) → (A)` in Theorem I: every non-maximal `X`-subgroup `H` of order `p ^ m` satisfies
 `p ^ (m + 1) ≤ supX X H` and `aCount X p H = cCount X p (m + 1) H`. -/
 theorem condC_imp_condA {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) (hC : CondC X p G) : CondA X p G := by
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) (hC : CondC X p G) :
+    CondA X p G := by
   have hp : p.Prime := Fact.out
   rw [condC_iff] at hC
   rw [condA_iff]
@@ -413,7 +417,7 @@ theorem condC_imp_condA {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite 
 /-- **Theorem I** (Aivazidis–Loukaki): for a finite `p`-group `G` and any subgroup-closed class `X`,
 the congruence conditions `CondA`, `CondB`, and `CondC` are pairwise equivalent. -/
 theorem theorem_I {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) :
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) [IsSubgroupClosed X] :
     (CondA X p G ↔ CondB X p G) ∧
       (CondB X p G ↔ CondC X p G) ∧
       (CondC X p G ↔ CondA X p G) :=
@@ -426,7 +430,8 @@ theorem theorem_I {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
 /-- Forward direction `(A) → (1)` of Theorem II: under `CondA`, every maximal normal `X`-subgroup
 of `G` is also a maximal `X`-subgroup of `G`. -/
 theorem condA_imp_condB1 {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) (hA : CondA X p G) : CondB1 X G := by
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) [IsSubgroupClosed X] (hA : CondA X p G) :
+    CondB1 X G := by
   have hp : p.Prime := Fact.out
   rw [condA_iff] at hA
   rw [condB1_iff]
@@ -469,7 +474,8 @@ theorem condA_imp_condB1 {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite
 /-- Forward direction `(B) → (2)` of Theorem II: under `CondB`, for every normal `X`-subgroup `H`
 and every `k` with `|H| ≤ p ^ k ≤ nsupX X H`, we have `cCount X p k H ≡ 1 [MOD p]`. -/
 theorem condB_imp_condB2 {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) (hB : CondB X p G) : CondB2 X p G := by
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) [IsSubgroupClosed X] (hB : CondB X p G) :
+    CondB2 X p G := by
   classical
   have hfinSub : Finite (Subgroup G) := finite_subgroup
   have hftSub : Fintype (Subgroup G) := Fintype.ofFinite (Subgroup G)
@@ -627,19 +633,19 @@ theorem condB_imp_condB2 {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite
 /-- **Theorem II (forward direction)** (Aivazidis–Loukaki): if a finite `p`-group `G` satisfies
 `CondA` for a subgroup-closed class `X`, then `G` satisfies both `CondB1` and `CondB2`. -/
 theorem theorem_II_forward {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) (hA : CondA X p G) :
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) [IsSubgroupClosed X] (hA : CondA X p G) :
     CondB1 X G ∧ CondB2 X p G :=
   ⟨condA_imp_condB1 hG X hA, condB_imp_condB2 hG X (condA_imp_condB hG X hA)⟩
 
 /-- Forward direction of Theorem II starting from `CondB`. -/
 theorem theorem_II_forward_of_condB {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) (hB : CondB X p G) :
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) [IsSubgroupClosed X] (hB : CondB X p G) :
     CondB1 X G ∧ CondB2 X p G :=
   theorem_II_forward hG X ((theorem_I hG X).1.mpr hB)
 
 /-- Forward direction of Theorem II starting from `CondC`. -/
 theorem theorem_II_forward_of_condC {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (hG : IsPGroup p G) (X : SubgroupClosedClass.{u}) (hC : CondC X p G) :
+    (hG : IsPGroup p G) (X : FiniteGroupClass.{u}) [IsSubgroupClosed X] (hC : CondC X p G) :
     CondB1 X G ∧ CondB2 X p G :=
   theorem_II_forward hG X (condC_imp_condA hG X hC)
 

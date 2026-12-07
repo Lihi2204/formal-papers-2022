@@ -63,7 +63,7 @@ achievability proofs of Jiale Cheng, Nan Liu, and Wei Kang (`arXiv:2212.05914v1`
     `han_inequality_qaryCondEntropy`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,40 +80,41 @@ variable (F : Type*) [Fintype F]
 
 /-- $q$-ary normalized Shannon entropy $H_q(U) = H(U) / \ln |F|$ of a discrete random variable $U$
 with respect to a finite field alphabet $F$ of cardinality $q = |F|$. -/
-def qaryEntropy {Ω X : Type*} [MeasurableSpace Ω] [Fintype X] [MeasurableSpace X]
+@[expose] def qaryEntropy {Ω X : Type*} [MeasurableSpace Ω] [Fintype X] [MeasurableSpace X]
     (U : Ω → X) (P : Measure Ω) : ℝ :=
   shannonEntropyRVReal U P / Real.log (Fintype.card F)
 
 /-- Definitional unfolding of `qaryEntropy`. -/
 lemma qaryEntropy_def {Ω X : Type*} [MeasurableSpace Ω] [Fintype X] [MeasurableSpace X]
     (U : Ω → X) (P : Measure Ω) :
-    qaryEntropy F U P = shannonEntropyRVReal U P / Real.log (Fintype.card F) :=
+    qaryEntropy F U P = shannonEntropyRVReal U P / Real.log (Fintype.card F) := by
   rfl
 
 /-- $q$-ary normalized conditional Shannon entropy $H_q(U \mid V) = H(U \mid V) / \ln |F|$. -/
-def qaryCondEntropy {Ω X Y : Type*} [MeasurableSpace Ω] [Fintype X] [MeasurableSpace X]
+@[expose] def qaryCondEntropy {Ω X Y : Type*} [MeasurableSpace Ω] [Fintype X] [MeasurableSpace X]
     [Fintype Y] [MeasurableSpace Y] (U : Ω → X) (V : Ω → Y) (P : Measure Ω) : ℝ :=
   condEntropyRVReal U V P / Real.log (Fintype.card F)
 
 /-- Definitional unfolding of `qaryCondEntropy`. -/
 lemma qaryCondEntropy_def {Ω X Y : Type*} [MeasurableSpace Ω] [Fintype X] [MeasurableSpace X]
     [Fintype Y] [MeasurableSpace Y] (U : Ω → X) (V : Ω → Y) (P : Measure Ω) :
-    qaryCondEntropy F U V P = condEntropyRVReal U V P / Real.log (Fintype.card F) :=
+    qaryCondEntropy F U V P = condEntropyRVReal U V P / Real.log (Fintype.card F) := by
   rfl
 
 /-- $q$-ary normalized mutual information $I_q(U; V) = I(U; V) / \ln |F|$. -/
-def qaryMutualInfo {Ω X Y : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
+@[expose] def qaryMutualInfo {Ω X Y : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
     [MeasurableSpace Y] (U : Ω → X) (V : Ω → Y) (P : Measure Ω) : ℝ :=
   (mutualInfoRV U V P).toReal / Real.log (Fintype.card F)
 
 /-- Definitional unfolding of `qaryMutualInfo`. -/
 lemma qaryMutualInfo_def {Ω X Y : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
     [MeasurableSpace Y] (U : Ω → X) (V : Ω → Y) (P : Measure Ω) :
-    qaryMutualInfo F U V P = (mutualInfoRV U V P).toReal / Real.log (Fintype.card F) :=
+    qaryMutualInfo F U V P = (mutualInfoRV U V P).toReal / Real.log (Fintype.card F) := by
   rfl
 
 /-- $q$-ary normalized conditional mutual information
 $I_q(U; V \mid W) = I(U; V \mid W) / \ln |F|$. -/
+@[expose]
 def qaryCondMutualInfo {Ω X Y Z : Type*} [MeasurableSpace Ω] [Fintype X] [MeasurableSpace X]
     [Fintype Y] [MeasurableSpace Y] [Fintype Z] [MeasurableSpace Z]
     (U : Ω → X) (V : Ω → Y) (W : Ω → Z) (P : Measure Ω) : ℝ :=
@@ -123,7 +124,7 @@ def qaryCondMutualInfo {Ω X Y Z : Type*} [MeasurableSpace Ω] [Fintype X] [Meas
 lemma qaryCondMutualInfo_def {Ω X Y Z : Type*} [MeasurableSpace Ω] [Fintype X] [MeasurableSpace X]
     [Fintype Y] [MeasurableSpace Y] [Fintype Z] [MeasurableSpace Z]
     (U : Ω → X) (V : Ω → Y) (W : Ω → Z) (P : Measure Ω) :
-    qaryCondMutualInfo F U V W P = condMutualInfoRVReal U V W P / Real.log (Fintype.card F) :=
+    qaryCondMutualInfo F U V W P = condMutualInfoRVReal U V W P / Real.log (Fintype.card F) := by
   rfl
 
 lemma log_card_pos [Nontrivial F] : 0 < Real.log (Fintype.card F) :=
@@ -524,7 +525,7 @@ variable {Ω α Z : Type*} [MeasurableSpace Ω] [DiscreteMeasurableSpace Ω]
 
 /-- Sub-tuple random variable $A_S(\omega) = (A_n(\omega))_{n \in S}$ restricted to a finite subset
 $S \subseteq \{0, \dots, N-1\}$. -/
-def subTuple {N : ℕ} (A : Fin N → Ω → α) (S : Finset (Fin N)) (ω : Ω) : ↥S → α :=
+@[expose] def subTuple {N : ℕ} (A : Fin N → Ω → α) (S : Finset (Fin N)) (ω : Ω) : ↥S → α :=
   fun i ↦ A i.1 ω
 
 /-- Empty-subset conditional entropy vanishes: $H_q(A_\emptyset \mid C) = 0$. -/

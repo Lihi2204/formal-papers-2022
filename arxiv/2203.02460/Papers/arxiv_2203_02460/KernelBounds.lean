@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 # Appendix Singular Kernel Bounds for `arXiv:2203.02460`
 
 Proves the pointwise power-difference monotonicity bounds and the three Appendix kernel $L^2$
-lemmas from Nualart–Saikia (`arXiv:2203.02460v1`): `Lemma alpha1` (`\eqref{ineq1}`,
+lemmas from Nualart–Saikia (`arXiv:2203.02460v2`): `Lemma alpha1` (`\eqref{ineq1}`,
 `\eqref{ineq2}`), `Lemma lema1`, and `Lemma lema2`.
 
 ## Main declarations
@@ -46,7 +46,7 @@ lemmas from Nualart–Saikia (`arXiv:2203.02460v1`): `Lemma alpha1` (`\eqref{ine
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - `Lemma alpha1` (`\eqref{ineq1}`, `\eqref{ineq2}`, `L1837–1885`): `alpha1_ineq1`,
     `alpha1_ineq2`.
   - `Lemma lema1` (`L1888–1903`): `lema1_psi2`.

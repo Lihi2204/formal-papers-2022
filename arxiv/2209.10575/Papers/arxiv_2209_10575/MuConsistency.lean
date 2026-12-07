@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Papers.arxiv_2209_10575.RelaxationExistence
 # Consistency of the Log-Barrier Formulation as $\mu \to 0^+$
 
 Formalization under standard Lean axioms of the repaired Theorem 5 (`\label{thm:mu consistency}`)
-from Section 5.2 of Aravkin, Burke, Sholokhov, and Zheng (`arXiv:2209.10575v1`), together with an
+from Section 5.2 of Aravkin, Burke, Sholokhov, and Zheng (`arXiv:2209.10575v2`), together with an
 explicit counterexample showing that lower semicontinuity of $R$ alone does not suffice.
 
 ## Main declarations
@@ -51,12 +51,12 @@ explicit counterexample showing that lower semicontinuity of $R$ alone does not 
 
 ## Source correspondence
 
-Read against `FS-Theory.tex` (`arXiv:2209.10575v1`), Section 5.2
+Read against `FS-Theory.tex` (`arXiv:2209.10575v2`), Section 5.2
 (`\label{ssec:existence and consistency}`): Theorem 5 (`\label{thm:mu consistency}`).
 
 ## Formalization notes
 
-- In Theorem 5 (`\label{thm:mu consistency}`) of `arXiv:2209.10575v1`, the proof assumes
+- In Theorem 5 (`\label{thm:mu consistency}`) of `arXiv:2209.10575v2`, the proof assumes
   continuity of $\mathcal{L} + R + \delta_{\mathcal{C}}$ on $\mathbb{R}^p \times
   \mathbb{R}_+^q$ while the theorem statement only assumes lower semicontinuity of $R$. Under
   mere lower semicontinuity, minimizers of the $\mu_k$-barrier problems can converge to a

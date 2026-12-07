@@ -14,8 +14,8 @@ public import PaperLib.NumberTheory.ColossallyAbundant.RobinClasses
 public import PaperLib.NumberTheory.PrimeCounting.ModifiedMertens.Defs
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.Primorial
-public import Papers.arxiv_2201_02663.PrimePowerTail
 
+import Papers.arxiv_2201_02663.PrimePowerTail
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PrimeLogError
 import PaperLib.NumberTheory.PrimeCounting.ModifiedMertens.SchoenfeldTheta
 import Mathlib.Analysis.Calculus.Deriv.MeanValue

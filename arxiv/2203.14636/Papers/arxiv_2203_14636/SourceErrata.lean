@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaoshen Cui, Haifan Yin, Li Tan, Marco Di
    Renzo, "A 3D Positioning-based Channel Estimation Method for RIS-aided mmWave
-   Communications", arXiv:2203.14636 (v1), https://arxiv.org/abs/2203.14636v1. Original paper
+   Communications", arXiv:2203.14636 (v3), https://arxiv.org/abs/2203.14636v3. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 # Compiled-Source Statement Discrepancy Counterexamples
 
 This module provides compiling Lean 4 counterexamples on genuine intended-domain parameters for
-each statement discrepancy recorded in `README.md#formalization-notes` for `arXiv:2203.14636v1`
+each statement discrepancy recorded in `README.md#formalization-notes` for `arXiv:2203.14636v3`
 (`bare_jrnl.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ each statement discrepancy recorded in `README.md#formalization-notes` for `arXi
 
 ## Formalization Notes
 
-All six compiled-source discrepancies from `arXiv:2203.14636v1` are verified here and documented
+All six compiled-source discrepancies from `arXiv:2203.14636v3` are verified here and documented
 in `README.md#formalization-notes`.
 -/
 

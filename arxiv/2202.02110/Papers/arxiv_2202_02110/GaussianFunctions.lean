@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Mross, Pin-Hsun Lin, Eduard A.
    Jorswieck, "New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-   Blocklength Constraints", arXiv:2202.02110 (v1), https://arxiv.org/abs/2202.02110. Original
+   Blocklength Constraints", arXiv:2202.02110 (v2), https://arxiv.org/abs/2202.02110. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module defines the base-2 Gaussian capacity `gaussianCap`, shell dispersion
 i.i.d. Gaussian dispersion `iidGaussianDisp`, and inverse Gaussian upper tail function
 `gaussianQInv` used throughout the formalization of Marcel Mross, Pin-Hsun Lin, and Eduard A.
 Jorswieck, *New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-Blocklength Constraints* (`arXiv:2202.02110v1`).
+Blocklength Constraints* (`arXiv:2202.02110v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Blocklength Constraints* (`arXiv:2202.02110v1`).
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.02110v1`):
+`main.tex` (`arXiv:2202.02110v2`):
 - Section 2.1 (, line 118): `gaussianCap`, `shellDisp`,
   `iidGaussianDisp`, `gaussianQInv`.
 - Appendix B and Appendix C.1 (lines 443, 608): `abs_gaussianQInv_sub_le` (Lipschitz

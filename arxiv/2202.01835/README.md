@@ -1,5 +1,7 @@
 # Static Solutions to the Spherically Symmetric Einstein--Vlasov System: A Particle Number--Casimir Approach (`arXiv:2202.01835`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source examined: `main.tex` (Håkan Andréasson and Markus Kunze,
@@ -75,7 +77,7 @@ affect any theorem or lemma statements:
 - **Title**: *Static Solutions to the Spherically Symmetric Einstein–Vlasov System: A Particle Number–Casimir Approach*
 - **Author(s)**: Håkan Andréasson, Markus Kunze
 - **Copyright**: Copyright © 2023 Håkan Andréasson, Markus Kunze (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.01835 (`arXiv:2202.01835`); DOI: https://doi.org/10.1137/22m1522887; SIAM Journal on Mathematical Analysis 55, 4843–4879 (2023)
+- **Source**: https://arxiv.org/abs/2202.01835 (`arXiv:2202.01835v1`); DOI: https://doi.org/10.1137/22m1522887; SIAM Journal on Mathematical Analysis 55, 4843–4879 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

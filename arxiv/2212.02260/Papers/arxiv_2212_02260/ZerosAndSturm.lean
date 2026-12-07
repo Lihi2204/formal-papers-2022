@@ -56,7 +56,7 @@ $\eta \in \mathbb{R}$):
 
 ## Source correspondence
 
-* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v1`):
+* `OnZerosOfRomanovski_correcao_DEPOIS.tex` (`arXiv:2212.02260v3`):
   - Section 2: simple real zeros and interlacing of CRR polynomials
     (`crrZero`, `crrZero_interlace`).
   - Section 3, Eqs. (3.2)–(3.3): `crrThetaZero`, `crrSturmPotential`, `crrSturmSol`,

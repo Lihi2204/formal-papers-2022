@@ -33,7 +33,7 @@ semi-algebraic sets, the constancy of the objective polynomial along connected a
 the lifted optimality sets `W_1, W_2, W_3, W_4`, Lemma 5,
 second-order constraint monotonicity (Remark 6), and the main optimization and critical-dimension
 theorems (Theorem 1 `\label{theo:pop.app}` and Theorem 2 `\label{theo:dim.critical}`) from
-Sections 2.4 and 5.1 of `arXiv:2206.02643v1` under standard Lean axioms.
+Sections 2.4 and 5.1 of `arXiv:2206.02643v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Sections 2.4 and 5.1 of `arXiv:2206.02643v1` under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `GradientIdeals4.tex` (`arXiv:2206.02643v1`):
+Corresponds to `GradientIdeals4.tex` (`arXiv:2206.02643v2`):
 - Section 2.4 (`\label{lem:image.finite}`, Remark 6): connected-component stratification via
   analytic cylindrical algebraic decomposition, constancy along strata via the mean value theorem,
   all three parts of Lemma 5, and second-order monotonicity (`image_inter_zeroLocus_anti`).

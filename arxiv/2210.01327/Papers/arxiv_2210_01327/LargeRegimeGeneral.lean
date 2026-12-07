@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Positivity
 Formalizes the generalized large bad-colour regime for fixed $k \ge 3$ uniformly over
 $n - 1 \le q < k n$ and $n - m_0(n, k) + 1 \le \ell' \le n - 2$ (equivalently
 $1 \le m := q - \ell \le m_0(n, k) - 2$) from Deepak Bal, Alan Frieze, and Paweł Prałat,
-*Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`), establishing
+*Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`), establishing
 `directedOutCutCount`, `directedOutCutCount_def`, `directedOutCutCount_ge_k_add_one_whp`,
 `large_regime_general_tendsto_zero`, and `not_mem_badColorEvent_large_general_whp`.
 

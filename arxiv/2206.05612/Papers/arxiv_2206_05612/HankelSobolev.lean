@@ -23,7 +23,7 @@ import TauCeti.RingTheory.Polynomial.Pochhammer
 
 Formalization of Section 2 (`\label{SecMatrixOper}`), Theorem 1 (`\label{ThCharact-HankelS}`), and
 Subsection 2.1 (`\label{Sec-S-MomentP}`) of Pijeira-Cabrera, Decalo-Salgado, and Pérez-Yzquierdo,
-*Hessenberg-Sobolev matrices and Favard type theorems* (arXiv:2206.05612v1):
+*Hessenberg-Sobolev matrices and Favard type theorems* (arXiv:2206.05612v3):
 1. **Uniqueness of Hankel-Sobolev decompositions** (`namespace Matrix`): uniqueness of the infinite
    Hankel component sequence in `hankelSobolevSum` and uniqueness of the finite index `d`.
 2. **Shift-difference calculus for $\Phi$** (`namespace Matrix`): the first-order shift commutator

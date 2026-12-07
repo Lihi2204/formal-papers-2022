@@ -1,5 +1,7 @@
 # Formalization of arXiv:2202.12277 — *Solving Optimization Problems with Blackwell Approachability*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Julien Grand-Clément and Christian Kroer, *Solving optimization problems with Blackwell approachability* ([arXiv:2202.12277](https://arxiv.org/abs/2202.12277)), covering the repeated-game Folk theorems, the Conic Blackwell Algorithm (`CBA`) and Conic Blackwell Algorithm Plus (`CBA+`) with polynomial-weight saddle-point convergence rates and alternation descent, closed-form and $O(n \log n)$ conic projections onto lifted simplex, $\ell_p$-ball, and ellipsoidal confidence regions, saddle-point applications to matrix games, distributionally robust logistic regression, and Markov decision processes, and Lean counterexamples alongside amended theorems for six source statement discrepancies.
 
 ## Formalization Notes

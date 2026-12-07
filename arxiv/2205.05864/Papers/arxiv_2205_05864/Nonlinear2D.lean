@@ -22,10 +22,10 @@ This module formalizes Section 4 of `arXiv:2205.05864v1` under standard Lean axi
 
 * The 2D nonlinear convection-diffusion IBVP (`SatisfiesNonlinearPDE2D`,
   `SatisfiesNonlinearIBVP2D`) and its density extension to `closedCylinder2D`.
-* Exact second temporal derivative identity `nonlinear2D_second_time_deriv_eq` (`\eqref{eqn4.2}`
+* Exact second temporal derivative identity `nonlinear2D_second_time_deriv_eq` (Eq. (4.1)
   with the two compiled-source corrections) and Note 4 counterexamples
   (`erratum4_counterexample_utt`, `erratum4_counterexample_trunc`).
-* Corrected explicit scheme `\eqref{eqn4.3}` (`nonlinearCorrectedStep2D`,
+* Corrected explicit scheme Eq. (4.2) (`nonlinearCorrectedStep2D`,
   `IsNonlinearCorrectedSol`), quantitative truncation error expansion
   (`nonlinearLocalTruncErr2D_expansion`), fourth-order consistency at `r_x = r_y = 1/6`
   (`nonlinearLocalTruncErr2D_order4`), and second-order consistency for bounded step-ratios
@@ -38,8 +38,8 @@ This module formalizes Section 4 of `arXiv:2205.05864v1` under standard Lean axi
 
 ## Formalization notes
 
-See `Papers/arxiv_2205_05864/README.md` (`## Formalization Notes`, Note 4, `\eqref{eqn4.2}` and
-lines 448--449).
+See `README.md` (`## Formalization Notes`, Note 4, Eq. (4.1) and
+lines 448--449, plus bounded step-ratios).
 -/
 
 public section
@@ -268,7 +268,7 @@ private lemma memSmooth2D_of_memC664 {L₁ R₁ L₂ R₂ T : ℝ} {u : (ℝ × 
   exact ⟨h.1, fun hx' ↦ h.2.1 (by omega), fun hy' ↦ h.2.2.1 (by omega),
     fun ht' ↦ h.2.2.2 (by omega)⟩
 
-/-- Exact second temporal derivative identity `\eqref{eqn4.2}` (repaired) for the 2D nonlinear
+/-- Exact second temporal derivative identity Eq. (4.1) (repaired) for the 2D nonlinear
 convection-diffusion PDE on $\bar{\Omega} \times [0, T]$. -/
 theorem nonlinear2D_second_time_deriv_eq {L₁ R₁ L₂ R₂ T a b : ℝ} {f g r : ℝ → ℝ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -672,7 +672,7 @@ theorem erratum4_counterexample_trunc :
 
 /-! ### Corrected Nonlinear Difference Scheme and Local Truncation Error -/
 
-/-- One-step spatial right-hand side of the corrected explicit difference scheme `\eqref{eqn4.3a}`
+/-- One-step spatial right-hand side of the corrected explicit difference scheme Eq. (4.2a)
 for the 2D nonlinear convection-diffusion equation. -/
 noncomputable def nonlinearCorrectedStep2D (a b : ℝ) (f g r : ℝ → ℝ) (hx hy τ : ℝ)
     (w : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
@@ -729,7 +729,7 @@ theorem nonlinearCorrectedStep2D_def (a b : ℝ) (f g r : ℝ → ℝ) (hx hy τ
         τ * (iteratedDeriv 2 f v * deriv g v + deriv f v * iteratedDeriv 2 g v) * dx * dy +
         (τ / 2) * deriv r v * r v := by rfl
 
-/-- Solution predicate for the corrected nonlinear Dirichlet difference scheme `\eqref{eqn4.3}`. -/
+/-- Solution predicate for the corrected nonlinear Dirichlet difference scheme Eq. (4.2). -/
 def IsNonlinearCorrectedSol (L₁ R₁ L₂ R₂ T a b : ℝ) (f g r : ℝ → ℝ)
     (φ : (ℝ × ℝ) → ℝ) (α : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n : ℕ)
     (v : ℕ → (ℤ × ℤ) → ℝ) : Prop :=
@@ -752,7 +752,7 @@ theorem isNonlinearCorrectedSol_def (L₁ R₁ L₂ R₂ T a b : ℝ) (f g r : �
       (∀ k, 1 ≤ k → k ≤ n → ∀ ij ∈ gamma2D m₁ m₂,
         v k ij = α (gridPoint2D L₁ R₁ L₂ R₂ m₁ m₂ ij) (gridTime T n k))) := by rfl
 
-/-- Local truncation error of the corrected nonlinear scheme `\eqref{eqn4.3a}` evaluated on the
+/-- Local truncation error of the corrected nonlinear scheme Eq. (4.2a) evaluated on the
 grid restriction $U = \text{sampleGrid2D}\,u$. -/
 noncomputable def nonlinearLocalTruncErr2D (L₁ R₁ L₂ R₂ T a b : ℝ) (f g r : ℝ → ℝ)
     (u : (ℝ × ℝ) → ℝ → ℝ) (m₁ m₂ n k : ℕ) (ij : ℤ × ℤ) : ℝ :=
@@ -1102,7 +1102,7 @@ private lemma nonlinear_trunc_combine {a b f1 g1 hx hy τ M E Mttt Mx5 My5 Mx6 M
   linarith only [h6, ht, hTxx, hTyy, hTx, hTy, hτΔ, hs_t, hs_xx, hs_yy, hs_x, hs_y, hcomb]
 
 /-- Quantitative local truncation error expansion of the corrected nonlinear scheme
-`\eqref{eqn4.3a}`: the residual equals the two leading $(r_x - 1/6)$ and $(r_y - 1/6)$ spatial
+Eq. (4.2a): the residual equals the two leading $(r_x - 1/6)$ and $(r_y - 1/6)$ spatial
 terms plus $O(\tau^2 + h_x^4 + h_y^4)$. -/
 theorem nonlinearLocalTruncErr2D_expansion {L₁ R₁ L₂ R₂ T a b : ℝ} {f g r : ℝ → ℝ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -1341,7 +1341,7 @@ theorem nonlinearLocalTruncErr2D_expansion {L₁ R₁ L₂ R₂ T a b : ℝ} {f 
   have hry : hy ^ 2 * (b * τ / hy ^ 2 - 1 / 6) = b * τ - hy ^ 2 / 6 := by field_simp
   rw [hrx, hry]; linear_combination (1 : ℝ) * hpde0 + (τ / 2) * hutt0
 
-/-- Fourth-order consistency of the corrected nonlinear scheme `\eqref{eqn4.3a}` when the optimal
+/-- Fourth-order consistency of the corrected nonlinear scheme Eq. (4.2a) when the optimal
 step-ratios $r_x = 1/6$ and $r_y = 1/6$ are chosen. -/
 theorem nonlinearLocalTruncErr2D_order4 {L₁ R₁ L₂ R₂ T a b : ℝ} {f g r : ℝ → ℝ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)
@@ -1358,7 +1358,7 @@ theorem nonlinearLocalTruncErr2D_order4 {L₁ R₁ L₂ R₂ T a b : ℝ} {f g r
   refine ⟨C, hC0, fun m₁ m₂ n hm₁ hm₂ hn hrx hry k hk ij hij ↦ ?_⟩
   have h := hC m₁ m₂ n hm₁ hm₂ hn k hk ij hij; dsimp only at h; rw [hrx, hry] at h; simpa using h
 
-/-- Second-order consistency of the corrected nonlinear scheme `\eqref{eqn4.3a}` for general bounded
+/-- Second-order consistency of the corrected nonlinear scheme Eq. (4.2a) for general bounded
 step-ratios $|r_x| \le R_{\max}$ and $|r_y| \le R_{\max}$. -/
 theorem nonlinearLocalTruncErr2D_order2 {L₁ R₁ L₂ R₂ T a b Rmax : ℝ} {f g r : ℝ → ℝ}
     {u : (ℝ × ℝ) → ℝ → ℝ} (h₁ : L₁ < R₁) (h₂ : L₂ < R₂) (hT : 0 < T)

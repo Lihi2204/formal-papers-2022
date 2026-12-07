@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Giovanni Domenico Di Salvo (Giovanni D. Di Salvo), "Extended explanation of
    Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in C^2 and a
-   discussion of their measure", arXiv:2211.05046 (v2), https://arxiv.org/abs/2211.05046
+   discussion of their measure", arXiv:2211.05046 (v3), https://arxiv.org/abs/2211.05046
    (DOI: 10.48550/arXiv.2211.05046v2). Copyright (c) 2022 Giovanni Domenico Di Salvo, retained
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode); provided without warranties (Section 5).
@@ -18,7 +18,7 @@ public import «Papers».arxiv_2211_05046.CantorDimension
 
 This module formalizes Section 3.4 (Proposition 3.3 `\label{epsss}`, Equations (3.9)–(3.10)
 `\label{eps}`, `\label{forprop}`, Remark 3.1) and the finite-shear shell-escape estimate underlying
-Equation (4.5) (`\label{proper}`) of `arXiv:2211.05046v2`.
+Equation (4.5) (`\label{proper}`) of `arXiv:2211.05046v3`.
 
 Specifically, we provide:
 1. Finite iterated holomorphic shear compositions `Papers.arxiv_2211_05046.iterShearRange`
@@ -120,7 +120,7 @@ theorem gammaAffineHol_eq_iterShearRange (ε : ℕ → ℝ) (a : ℕ → ℂ) {k
 /-! ### 2. Coherent parameter-tower predicate `IsOrevkovTower` -/
 
 /-- Coherent parameter tower `(ε, a, R, δ)` satisfying every inductive constraint in Sections 2.3
-and 3.1–3.4 of `arXiv:2211.05046v2`. -/
+and 3.1–3.4 of `arXiv:2211.05046v3`. -/
 def IsOrevkovTower (ε : ℕ → ℝ) (a : ℕ → ℂ) (R δ : ℕ → ℝ) : Prop :=
   R 0 = 0 ∧
   δ 0 = 1 / 4 ∧

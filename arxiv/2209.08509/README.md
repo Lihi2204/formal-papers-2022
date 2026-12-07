@@ -1,5 +1,7 @@
 # Additive Completition of Thin Sets (`arXiv:2209.08509v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All theorem statements in Jin-Hui Fang and Csaba Sándor, *"Additive completition of thin sets"* (`arXiv:2209.08509v1`, compiled source `main.tex` through `\end{document}` on line 475), hold as stated. Two minor intermediate proof-step discrepancies in Section 2 are documented below together with their Lean counterexamples and repairs.

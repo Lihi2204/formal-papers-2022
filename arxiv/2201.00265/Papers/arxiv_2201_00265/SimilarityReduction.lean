@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Section 3 (Part I): Scaling Similarity Reductions and Hodograph Representation
 
 This module formalizes Sections 3.1–3.3 (lines 709–825) of Lucy E. Barnes and Andrew N. W. Hone,
-*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v1`).
+*"Similarity reductions of peakon equations: the $b$-family"* (`arXiv:2201.00265v5`).
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ This module formalizes Sections 3.1–3.3 (lines 709–825) of Lucy E. Barnes an
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2201.00265v1`, Section 3, lines 709–825):
+* `main.tex` (`arXiv:2201.00265v5`, Section 3, lines 709–825):
   -  (eq. 3.1),  (eq. 3.2),  (eq. 3.3),
      (eq. 3.4), and Remark 3.1.
   -  (eq. 3.5),  (eq. 3.6),  (eq. 3.7),

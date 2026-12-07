@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Left-to-Right and Right-to-Left Activation Sequences
 
-This module formalizes Subsection 4.1 of `arXiv:2202.00223v1`
+This module formalizes Subsection 4.1 of `arXiv:2202.00223v2`
 (`arXiv:2202.00223`) under standard Lean axioms: the coordinating and anticoordinating
 left-to-right and right-to-left activation operators $\overleftarrow{\mathbf{c}},
 \overrightarrow{\mathbf{c}}, \overleftarrow{\mathbf{a}}, \overrightarrow{\mathbf{a}},

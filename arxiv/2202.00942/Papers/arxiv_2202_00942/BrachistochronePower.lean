@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kwok-Kun Kwong and Hojoo Lee,
-"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v1),
+"Length-minimizing level curves via calibrations", arXiv:2202.00942 (v2),
 https://arxiv.org/abs/2202.00942. Original paper copyright (c) 2022 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 # Astroid, Power-Metric, and Brachistochrone Calibrations
 
 This module formalizes the astroid, power-metric, brachistochrone cycloid, and generalized
-translation-invariant brachistochrone calibrations of Kwong and Lee (`arXiv:2202.00942v1`):
+translation-invariant brachistochrone calibrations of Kwong and Lee (`arXiv:2202.00942v2`):
 
 1. **Astroid length density in the open first quadrant**: on `firstQuadrant = (0, ∞) × (0, ∞)`,
    the level function `astroidLevelFn (x, y) = x^(2/3) + y^(2/3)` and calibration function
@@ -71,16 +71,16 @@ translation-invariant brachistochrone calibrations of Kwong and Lee (`arXiv:2202
 
 ## Source correspondence
 
-* `arXiv:2202.00942v1`, `\label{astroid}` (lines 131–154 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{astroid}` (lines 131–154 of `main.tex`):
   `astroidLevelFn`, `astroidCalibFn`, `astroidDensity`, `weightedLength_astroid_le`,
   `weightedLength_astroidArc_le`.
-* `arXiv:2202.00942v1`, power-metric generalization (lines 156–164 of `main.tex`):
+* `arXiv:2202.00942v2`, power-metric generalization (lines 156–164 of `main.tex`):
   `powerAux`, `powerLevelFn`, `powerCalibFn`, `powerDensity`, `weightedLength_powerMetric_le`.
-* `arXiv:2202.00942v1`, `\label{brachistochrone density}` (lines 166–216 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{brachistochrone density}` (lines 166–216 of `main.tex`):
   `brachistochroneDensity`, `weightedLength_brachistochroneVertical_le`, `brachistochroneLevelFn`,
   `brachistochroneCalibFn`, `weightedLength_brachistochrone_le`, `weightedLength_cycloidCurve_le`,
   `isGeodesicCurveOn_cycloidCurve`.
-* `arXiv:2202.00942v1`, `\label{symmetry}` (lines 220–260 of `main.tex`):
+* `arXiv:2202.00942v2`, `\label{symmetry}` (lines 220–260 of `main.tex`):
   `exists_generalizedBrachistochrone_solution`, `exists_generalizedBrachistochrone_calibration`,
   `weightedLength_le_of_generalizedBrachistochrone`.
 

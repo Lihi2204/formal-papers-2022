@@ -1,19 +1,21 @@
-# Graph comparison meets Alexandrov (`arXiv:2212.08016v1`)
+# Graph comparison meets Alexandrov (`arXiv:2212.08016v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **"Graph comparison meets Alexandrov"** by Nina Lebedeva and Anton
-Petrunin (`arXiv:2212.08016v1`, published in *Siberian Mathematical Journal* 64 (2023), 624–628).
+Petrunin (`arXiv:2212.08016v2`, published in *Siberian Mathematical Journal* 64 (2023), 624–628).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies encountered while formalizing Nina Lebedeva and
-Anton Petrunin, *"Graph comparison meets Alexandrov"*, `arXiv:2212.08016v1`
+Anton Petrunin, *"Graph comparison meets Alexandrov"*, `arXiv:2212.08016v2`
 (`https://arxiv.org/abs/2212.08016`; published in *Siberian Mathematical Journal* 64 (2023),
 624–628, DOI `10.1134/S0037446623030102`).
 
 ### 1. Implicit Adjacency Condition in Vertex Fusion (`Claim`, lines 208–222)
 
 - **Source location**: `graph-alexandrov-en.tex`, lines
-  208–222 (`arXiv:2212.08016v1`; corresponding to
+  208–222 (`arXiv:2212.08016v2`; corresponding to
   `graph-alexandrov-ru.tex`, lines 171–187).
 - **Note**: In the construction of $\Gamma'$ from $\Gamma$ preceding the **Claim**,
   two distinct vertices $v_1$ and $v_2$ are removed from $\Gamma$ and replaced by a vertex $w$
@@ -58,7 +60,7 @@ Anton Petrunin, *"Graph comparison meets Alexandrov"*, `arXiv:2212.08016v1`
 - **Authors**: Nina Lebedeva and Anton Petrunin
 - **Copyright / Public-Domain Dedication**: Dedicated to the public domain (`2022`) by the authors
   under the Creative Commons CC0 1.0 Universal (`CC0 1.0`) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2212.08016 (`arXiv:2212.08016v1`, submitted December 15,
+- **Source**: https://arxiv.org/abs/2212.08016 (`arXiv:2212.08016v2`, submitted December 15,
   2022); published in *Siberian Mathematical Journal* 64 (2023), 624–628, DOI
   `10.1134/S0037446623030102`.
 - **Source Paper License**: Creative Commons CC0 1.0 Universal (`CC0 1.0`) Public Domain
@@ -75,7 +77,7 @@ Anton Petrunin, *"Graph comparison meets Alexandrov"*, `arXiv:2212.08016v1`
 ## Mathematical Scope & Foundations
 
 Every definition, claim, observation, lemma, proposition, theorem, corollary, and geometric remark
-in `arXiv:2212.08016v1` is formalized unconditionally under **standard Lean axioms** (`propext`,
+in `arXiv:2212.08016v2` is formalized unconditionally under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, zero external
 megatheorems, and zero unproved conjecture hypotheses. All declarations in `Papers/arxiv_2212_08016/`
 are scoped inside `namespace Papers.arxiv_2212_08016`:

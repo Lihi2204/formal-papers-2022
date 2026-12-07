@@ -23,10 +23,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Section 8: Real Analytic Representation of the Family of Solutions
 
-This module formalizes Section 8 (`\label{analrapprfamsol}`) of Riccardo Molinarolo,
+This module formalizes Section 8 of Riccardo Molinarolo,
 *Existence of solutions for a singularly perturbed nonlinear non-autonomous transmission problem*
 (`arXiv:2211.12533v1`), constructing the canonical solution family `(u^o_ε, u^i_ε)` for
-`ε ∈ (0, ε')`, proving that it solves `\eqref{princeq}` (Theorem 8.2), proving its macroscopic
+`ε ∈ (0, ε')`, proving that it solves (1) (Theorem 8.2), proving its macroscopic
 and microscopic real-analytic continuation representations around `ε = 0` (Theorem 8.3 (i)–(iii)),
 and exhibiting an unconditional 3D genuinely nonlinear non-vacuity witness.
 
@@ -65,7 +65,7 @@ open scoped ENNReal NNReal Pointwise RealInnerProductSpace
 
 section Definition8_1_and_Theorem8_2
 
-/-- **Definition 8.1 (Outer Component)** (`\label{defstandardsolution}` of `arXiv:2211.12533v1`):
+/-- **Definition 8.1 (Outer Component)** (`arXiv:2211.12533v1`):
 For `ε ∈ (0, ε')`, `u^o_ε := U^o_ε[Φ^o[ε], Φ^i[ε], Z[ε], Ψ^i[ε]] ∈ C^{1,α}(\overline{Ω(ε)})`. -/
 def standardOuterSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -78,7 +78,7 @@ def standardOuterSol {n : ℕ} {α : ℝ≥0}
   (outerAnsatzOp hdom fo ε hε0 (hε'.trans (implicitRadius_lt hdom hζ hF hra))
     (implicitDensities hdom hζ hF hra ε)).toClosureC1Holder
 
-/-- **Definition 8.1 (Inner Component)** (`\label{defstandardsolution}` of `arXiv:2211.12533v1`):
+/-- **Definition 8.1 (Inner Component)** (`arXiv:2211.12533v1`):
 For `ε ∈ (0, ε')`, `u^i_ε := U^i_ε[Φ^o[ε], Φ^i[ε], Z[ε], Ψ^i[ε]] ∈ C^{1,α}(\overline{ε • Ωi})`. -/
 def standardInnerSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
@@ -90,10 +90,10 @@ def standardInnerSol {n : ℕ} {α : ℝ≥0}
     ClosureC1Holder α (ε • Ωi) ℝ :=
   (innerAnsatzOp hdom ζi ε hε0 (implicitDensities hdom hζ hF hra ε)).toClosureC1Holder
 
-/-- **Theorem 8.2** (`\label{uesol}` of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and `\eqref{realanalhp}`, the pair
+/-- **Theorem 8.2** (`arXiv:2211.12533v1`):
+Under (11), (16), and (30), the pair
 `(u^o_ε, u^i_ε) ∈ C^{1,α}(\overline{Ω(ε)}) × C^{1,α}(\overline{ε • Ωi})` solves the nonlinear
-non-autonomous transmission problem `\eqref{princeq}` for every `ε ∈ (0, ε')`. -/
+non-autonomous transmission problem (1) for every `ε ∈ (0, ε')`. -/
 theorem isTransmissionSolution_standardSol {n : ℕ} {α : ℝ≥0}
     {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
@@ -135,8 +135,8 @@ private lemma eq_of_continuous_of_eq_on_open {E : Type*} [TopologicalSpace E]
   obtain ⟨x, hxU, hxV⟩ := _root_.mem_closure_iff.mp z.2 U hU_open hzW
   exact ⟨⟨x, subset_closure hxV⟩, hxU, heq x hxV⟩
 
-/-- **Theorem 8.3(i)** (`\label{uanal}` (i) of `arXiv:2211.12533v1`):
-Under `\eqref{zetaicond}`, `\eqref{F1}`, and `\eqref{realanalhp}`, there exists a real-analytic map
+/-- **Theorem 8.3(i)** (`arXiv:2211.12533v1`):
+Under (11), (16), and (30), there exists a real-analytic map
 `U^i_m : (-ε', ε') → C^{1,α}(\overline{Ωi})` such that
 `u^i_ε(ε t) = ζ^i + ε U^i_m[ε](t)` for all `ε ∈ (0, ε')` and `t ∈ \overline{Ωi}`. -/
 theorem analytic_representation_standardInnerSol {n : ℕ} {α : ℝ≥0}
@@ -183,7 +183,7 @@ theorem closure_macroscopic_subset_perforated {n : ℕ}
   rw [closure_smul_eq_smul_closure Ωi hε0.ne'] at hcl
   exact Set.disjoint_left.mp hdisj (subset_closure hx) hcl
 
-/-- **Theorem 8.3(ii)** (`\label{uanal}` (ii) of `arXiv:2211.12533v1`):
+/-- **Theorem 8.3(ii)** (`arXiv:2211.12533v1`):
 For any bounded open `Ω_M ⊆ Ωo \ {0}` with `0 ∉ \overline{Ω_M}` and `ε_M ∈ (0, ε')` such that
 `\overline{Ω_M} ∩ (ε • \overline{Ωi}) = ∅` for all `ε ∈ (-ε_M, ε_M)`, there exists a real-analytic
 map `U^o_M : (-ε_M, ε_M) → C^{1,α}(\overline{Ω_M})` such that
@@ -324,7 +324,7 @@ theorem smul_mem_closure_perforated_of_microscopic {n : ℕ}
       fun hcl ↦ hΩm_sub hx ((mem_closure_smul_iff hε0).mpr hcl)⟩
   exact closure_mono hsub_open ((mem_closure_smul_iff hε0).mp ht)
 
-/-- **Theorem 8.3(iii)** (`\label{uanal}` (iii) of `arXiv:2211.12533v1`):
+/-- **Theorem 8.3(iii)** (`arXiv:2211.12533v1`):
 For any bounded open `Ω_m ⊆ ℝⁿ \ \overline{Ωi}` and `ε_m ∈ (0, ε')` such that
 `ε • \overline{Ω_m} ⊆ Ωo` for all `ε ∈ (-ε_m, ε_m)`, there exists a real-analytic map
 `U^o_m : (-ε_m, ε_m) → C^{1,α}(\overline{Ω_m})` such that

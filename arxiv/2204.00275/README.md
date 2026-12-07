@@ -1,5 +1,7 @@
 # Unrestricted Douglas–Rachford Algorithms for Solving Convex Feasibility Problems in Hilbert Space
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kay Barshad, Aviv Gibali, and Simeon Reich, *"Unrestricted Douglas-Rachford algorithms for solving convex feasibility problems in Hilbert space"*.
 
 ## Formalization Notes
@@ -18,7 +20,7 @@ Source: Kay Barshad, Aviv Gibali, and Simeon Reich, *"Unrestricted Douglas-Rachf
 - **Title**: Unrestricted Douglas-Rachford algorithms for solving convex feasibility problems in Hilbert space
 - **Authors**: Kay Barshad, Aviv Gibali, and Simeon Reich
 - **Copyright**: Copyright © 2022 the authors (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: [https://arxiv.org/abs/2204.00275](https://arxiv.org/abs/2204.00275) (`arXiv:2204.00275`; staged source `arXiv051122.tex`, accepted for publication in *Optimization Methods and Software*, November 2022)
+- **Source**: [https://arxiv.org/abs/2204.00275](https://arxiv.org/abs/2204.00275) (`arXiv:2204.00275v2`; staged source `arXiv051122.tex`, accepted for publication in *Optimization Methods and Software*, November 2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2204_00275.lean`, `Papers/arxiv_2204_00275/*.lean`, `Papers/arxiv_2204_00275/README.md`, and the reusable strongly nonexpansive operator modules under `PaperLib/Analysis/StronglyNonexpansive/`) is an AI-generated adaptation of the source preprint, translating its definitions, theorems, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

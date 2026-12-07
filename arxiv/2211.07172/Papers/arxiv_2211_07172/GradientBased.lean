@@ -42,7 +42,7 @@ centralized projected-gradient implementation across all iterations.
 
 Corresponds to Section IV-B (`sec:distr_perf_GB`, equations `eq:BSUd`, `eq:BSgraUp3`,
 `eq:BSBfproj`, `eq:gdEqu`, `eq:Cenproj`, Theorem 2 `th:grEqui`, and Remark 3) of
-`arXiv:2211.07172v1` (`JournalSC.tex`).
+`arXiv:2211.07172v2` (`JournalSC.tex`).
 
 ## Formalization Notes
 

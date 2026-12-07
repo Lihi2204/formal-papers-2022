@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_15292.ColoringProtocol
 # Multi-Site AKLT Frustration-Free Hamiltonian and Local Bond Protocol
 
 This module formalizes the Section 5 multi-site AKLT constructions of Zhu,
-Li, and Chen (`arXiv:2206.15292v1`) under standard Lean axioms: undirected AKLT edge projectors
+Li, and Chen (`arXiv:2206.15292v3`) under standard Lean axioms: undirected AKLT edge projectors
 `P_e`, lifted bond verification operators `Ω_e(μ)`, first-principles valence-bond
 frustration-freeness on arbitrary finite simple graphs, local bond protocol compatibility, and
 spherical-design optimality on each edge.
@@ -32,17 +32,18 @@ spherical-design optimality on each edge.
   undirected AKLT edge projectors and bond verification operators on `GraphSpinSpace G'`.
 - `aklt_nontrivial_groundSpace`, `akltHam`, `akltLocalBondProtocol`,
   `akltEdgeBondOp_subspaceSpectralGap_eq_iff_isSphericalDesign`,
-  `akltEdgeBondOp_subspaceSpectralGap_le_isotropic`: first-principles frustration-freeness via the
-  valence-bond state, canonical `FrustrationFreeHam` and `IsLocalBondProtocol` instances, and bond
-  spectral-gap optimality.
+  `akltEdgeBondOp_subspaceSpectralGap_le_isotropic`,
+  `akltEdgeProj_not_commute_of_adj`: first-principles frustration-freeness via the
+  valence-bond state, canonical `FrustrationFreeHam` and `IsLocalBondProtocol` instances, bond
+  spectral-gap optimality, and non-commutativity of adjacent edge projectors.
 
 ## Source correspondence
 
-- `\label{sec:AKLT}` (`EVGS.tex`):
+- Section 5 (`EVGS.tex:1030-1095, 1128`):
   `akltEdgeProj`, `akltEdgeBondOp`, `aklt_nontrivial_groundSpace`, `akltHam`,
   `akltLocalBondProtocol`, `akltEdgeBondOp_subspaceSpectralGap`,
   `akltEdgeBondOp_subspaceSpectralGap_eq_iff_isSphericalDesign`,
-  `akltEdgeBondOp_subspaceSpectralGap_le_isotropic`.
+  `akltEdgeBondOp_subspaceSpectralGap_le_isotropic`, `akltEdgeProj_not_commute_of_adj`.
 
 ## Formalization Notes
 
@@ -721,6 +722,286 @@ theorem akltEdgeBondOp_subspaceSpectralGap_le_isotropic
       2 / ((G'.degree u + G'.degree v : ℝ) + 1) := by
   rw [akltEdgeBondOp_subspaceSpectralGap G' μ huv he]
   exact subspaceSpectralGap_bondVerificationOp_le_isotropic (one_le_degree_add_of_adj huv) μ
+
+private lemma inner_single_bondMaxSpinProj_single (d₁ d₂ : ℕ)
+    (q p : Fin (d₁ + 1) × Fin (d₂ + 1)) :
+    inner ℂ (EuclideanSpace.single q (1 : ℂ))
+      (bondMaxSpinProj d₁ d₂ (EuclideanSpace.single p (1 : ℂ))) =
+      if h : p.1.1 + p.2.1 = q.1.1 + q.2.1 then
+        bondMaxSpinBasisVec d₁ d₂ ⟨q.1.1 + q.2.1, by omega⟩ p *
+        bondMaxSpinBasisVec d₁ d₂ ⟨q.1.1 + q.2.1, by omega⟩ q
+      else 0 := by
+  rw [bondMaxSpinProj_def, sum_apply, inner_sum]
+  have hterm : ∀ M : Fin (d₁ + d₂ + 1),
+      inner ℂ (EuclideanSpace.single q (1 : ℂ))
+        (rankOne ℂ (bondMaxSpinBasisVec d₁ d₂ M) (bondMaxSpinBasisVec d₁ d₂ M)
+          (EuclideanSpace.single p (1 : ℂ))) =
+        bondMaxSpinBasisVec d₁ d₂ M q * bondMaxSpinBasisVec d₁ d₂ M p := fun M ↦ by
+    rw [InnerProductSpace.rankOne_apply, inner_smul_right, EuclideanSpace.inner_single_left,
+      EuclideanSpace.inner_single_right]
+    simp only [map_one, one_mul, bondMaxSpinBasisVec_apply]
+    split_ifs <;> simp [mul_comm]
+  simp_rw [hterm]
+  split_ifs with h
+  · let M₀ : Fin (d₁ + d₂ + 1) := ⟨q.1.1 + q.2.1, by omega⟩
+    rw [Finset.sum_eq_single M₀]
+    · exact mul_comm _ _
+    · intro M _ hMM₀
+      have hne : q.1.1 + q.2.1 ≠ M.1 := fun heq ↦ hMM₀ (Fin.ext heq.symm)
+      simp [bondMaxSpinBasisVec_apply, hne]
+    · intro hM₀; exact absurd (Finset.mem_univ M₀) hM₀
+  · refine Finset.sum_eq_zero fun M _ ↦ ?_
+    simp only [bondMaxSpinBasisVec_apply]
+    split_ifs with hq hp
+    · exact absurd (hp.trans hq.symm) h
+    · simp
+    · simp
+    · simp
+
+/-- Explicit positive entry of `bondMaxSpinBasisVec`. -/
+theorem bondMaxSpinBasisVec_pos {d₁ d₂ : ℕ} (M : Fin (d₁ + d₂ + 1))
+    (p : Fin (d₁ + 1) × Fin (d₂ + 1)) (hp : p.1.1 + p.2.1 = M.1) :
+    ∃ r : ℝ, 0 < r ∧ bondMaxSpinBasisVec d₁ d₂ M p = (r : ℂ) := by
+  rw [bondMaxSpinBasisVec_apply, ite_eq_left_iff.mpr fun h ↦ absurd hp h]
+  have hp1 : p.1.1 ≤ d₁ := Nat.lt_succ_iff.mp p.1.2
+  have hp2 : p.2.1 ≤ d₂ := Nat.lt_succ_iff.mp p.2.2
+  have hM : M.1 ≤ d₁ + d₂ := Nat.lt_succ_iff.mp M.2
+  have hpos : 0 < ((d₁.choose p.1.1 * d₂.choose p.2.1 : ℝ) /
+      ((d₁ + d₂).choose M.1 : ℝ)).sqrt :=
+    Real.sqrt_pos.mpr (div_pos
+      (mul_pos (Nat.cast_pos.mpr (Nat.choose_pos hp1)) (Nat.cast_pos.mpr (Nat.choose_pos hp2)))
+      (Nat.cast_pos.mpr (Nat.choose_pos hM)))
+  exact ⟨_, hpos, rfl⟩
+
+/-- Any two distinct edges sharing a vertex `u` have non-commuting AKLT edge projectors. -/
+theorem akltEdgeProj_not_commute_of_adj (G' : SimpleGraph V) [DecidableRel G'.Adj]
+    [Fintype E(hypergraphOfSimpleGraph G')] {u v w : V}
+    (huv : G'.Adj u v) (huw : G'.Adj u w) (hvw : v ≠ w) :
+    let e₁ : E(hypergraphOfSimpleGraph G') := ⟨{u, v}, ⟨u, v, huv, rfl⟩⟩
+    let e₂ : E(hypergraphOfSimpleGraph G') := ⟨{u, w}, ⟨u, w, huw, rfl⟩⟩
+    (akltHam G').proj e₁ * (akltHam G').proj e₂ ≠
+      (akltHam G').proj e₂ * (akltHam G').proj e₁ := by
+  classical
+  have hunv : u ≠ v := G'.ne_of_adj huv
+  have hunw : u ≠ w := G'.ne_of_adj huw
+  let e₁ : E(hypergraphOfSimpleGraph G') := ⟨{u, v}, ⟨u, v, huv, rfl⟩⟩
+  let e₂ : E(hypergraphOfSimpleGraph G') := ⟨{u, w}, ⟨u, w, huw, rfl⟩⟩
+  set d_u := G'.degree u
+  set d_v := G'.degree v
+  set d_w := G'.degree w
+  have hdu2 : 2 ≤ d_u := by
+    dsimp [d_u]; rw [← G'.card_neighborFinset_eq_degree]
+    have hsub : ({v, w} : Finset V) ⊆ G'.neighborFinset u := fun x hx ↦ by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      rcases hx with hxv | hxw
+      · rw [hxv]; exact (G'.mem_neighborFinset u v).mpr huv
+      · rw [hxw]; exact (G'.mem_neighborFinset u w).mpr huw
+    exact (Finset.card_pair hvw).symm.trans_le (Finset.card_le_card hsub)
+  have hdv1 : 1 ≤ d_v := by
+    dsimp [d_v]; rw [← G'.card_neighborFinset_eq_degree]
+    exact Finset.card_pos.mpr ⟨u, (G'.mem_neighborFinset v u).mpr huv.symm⟩
+  have hdw1 : 1 ≤ d_w := by
+    dsimp [d_w]; rw [← G'.card_neighborFinset_eq_degree]
+    exact Finset.card_pos.mpr ⟨u, (G'.mem_neighborFinset w u).mpr huw.symm⟩
+  let fu0 : Fin (d_u + 1) := ⟨0, Nat.succ_pos _⟩
+  let fu1 : Fin (d_u + 1) := ⟨1, by omega⟩
+  let fvPred : Fin (d_v + 1) := ⟨d_v - 1, by omega⟩
+  let fvTop : Fin (d_v + 1) := ⟨d_v, Nat.lt_succ_self _⟩
+  let fw0 : Fin (d_w + 1) := ⟨0, Nat.succ_pos _⟩
+  let fw1 : Fin (d_w + 1) := ⟨1, by omega⟩
+  have hfu10 : fu1 ≠ fu0 := fun h ↦ by have hv := congrArg Fin.val h; dsimp [fu1, fu0] at hv; omega
+  have hfw10 : fw1 ≠ fw0 := fun h ↦ by have hv := congrArg Fin.val h; dsimp [fw1, fw0] at hv; omega
+  let c₀ : GraphSpinConfig G' := Function.update (fun _ ↦ ⟨0, Nat.succ_pos _⟩) v fvTop
+  have hc₀_u : c₀ u = fu0 := by
+    dsimp only [c₀]; rw [Function.update_of_ne hunv]
+  have hc₀_v : c₀ v = fvTop := Function.update_self _ _ _
+  have hc₀_w : c₀ w = fw0 := by
+    dsimp only [c₀]; rw [Function.update_of_ne hvw.symm]
+  let c₁ : GraphSpinConfig G' := Function.update (Function.update c₀ u fu1) v fvPred
+  let c₂ : GraphSpinConfig G' := Function.update (Function.update c₁ u fu0) w fw1
+  have hc₁_u : c₁ u = fu1 := by
+    dsimp only [c₁]; rw [Function.update_of_ne hunv, Function.update_self]
+  have hc₁_v : c₁ v = fvPred := by dsimp only [c₁]; rw [Function.update_self]
+  have hc₁_w : c₁ w = fw0 := by
+    dsimp only [c₁]; rw [Function.update_of_ne hvw.symm, Function.update_of_ne hunw.symm, hc₀_w]
+  have hc₂_u : c₂ u = fu0 := by
+    dsimp only [c₂]; rw [Function.update_of_ne hunw, Function.update_self]
+  have hc₂_w : c₂ w = fw1 := by dsimp only [c₂]; rw [Function.update_self]
+  let ψ₀ : GraphSpinSpace G' := EuclideanSpace.single c₀ (1 : ℂ)
+  have hψ₀_apply : ∀ c : GraphSpinConfig G', ψ₀ c = if c = c₀ then 1 else 0 := fun c ↦ by
+    dsimp [ψ₀]; exact Pi.single_apply _ _ _
+  let P₁ := akltEdgeProj G' e₁
+  let P₂ := akltEdgeProj G' e₂
+  have hP₁_def : P₁ = liftBondOp G' u v hunv (bondMaxSpinProj d_u d_v) :=
+    akltEdgeProj_eq_liftBondOp G' huv rfl
+  have hP₂_def : P₂ = liftBondOp G' u w hunw (bondMaxSpinProj d_u d_w) :=
+    akltEdgeProj_eq_liftBondOp G' huw rfl
+  have hP₂_fix : P₂ ψ₀ = ψ₀ := by
+    ext c
+    rw [hP₂_def, liftBondOp_apply_sum]
+    have hterm : ∀ p : Fin (d_u + 1) × Fin (d_w + 1),
+        inner ℂ (EuclideanSpace.single (c u, c w) (1 : ℂ))
+            (bondMaxSpinProj d_u d_w (EuclideanSpace.single p (1 : ℂ))) *
+          ψ₀ (Function.update (Function.update c u p.1) w p.2) =
+          if p = (fu0, fw0) ∧ c = c₀ then 1 else 0 := fun p ↦ by
+      rw [hψ₀_apply]
+      by_cases hcond : Function.update (Function.update c u p.1) w p.2 = c₀
+      · have hp1 : p.1 = fu0 := by
+          have h := congrFun hcond u
+          rwa [Function.update_of_ne hunw, Function.update_self, hc₀_u] at h
+        have hp2 : p.2 = fw0 := by
+          have h := congrFun hcond w
+          rwa [Function.update_self, hc₀_w] at h
+        have hp_eq : p = (fu0, fw0) := Prod.ext hp1 hp2
+        simp only [hcond, ite_true, mul_one]
+        rw [hp_eq, inner_single_bondMaxSpinProj_single]
+        by_cases hsum : fu0.1 + fw0.1 = (c u).1 + (c w).1
+        · have hcu0 : (c u).1 = 0 := by dsimp [fu0, fw0] at hsum; omega
+          have hcw0 : (c w).1 = 0 := by dsimp [fu0, fw0] at hsum; omega
+          have hcu : c u = fu0 := Fin.ext hcu0
+          have hcw : c w = fw0 := Fin.ext hcw0
+          have hc_eq : c = c₀ := by
+            funext x
+            by_cases hxw : x = w
+            · subst hxw; rw [hcw, hc₀_w]
+            · by_cases hxu : x = u
+              · subst hxu; rw [hcu, hc₀_u]
+              · have h := congrFun hcond x
+                rwa [Function.update_of_ne hxw, Function.update_of_ne hxu] at h
+          subst hc_eq
+          have hsum₀ : fu0.1 + fw0.1 = (c₀ u).1 + (c₀ w).1 := by simp [hc₀_u, hc₀_w]
+          rw [dite_eq_left hsum₀, ite_eq_left ⟨rfl, rfl⟩]
+          simp [hc₀_u, hc₀_w, fu0, fw0, bondMaxSpinBasisVec_apply]
+        · have hne_c : c ≠ c₀ := by
+            intro hceq; subst hceq; apply hsum; simp [hc₀_u, hc₀_w]
+          rw [dite_eq_right hsum, ite_eq_right (by simp [hne_c])]
+      · simp only [hcond, ite_false, mul_zero]
+        have hfalse : ¬ (p = (fu0, fw0) ∧ c = c₀) := by
+          rintro ⟨hp_eq, hc_eq⟩
+          apply hcond; subst hc_eq; rw [hp_eq]
+          funext x
+          by_cases hxw : x = w
+          · subst hxw; rw [Function.update_self, hc₀_w]
+          · by_cases hxu : x = u
+            · subst hxu; rw [Function.update_of_ne hunw, Function.update_self, hc₀_u]
+            · rw [Function.update_of_ne hxw, Function.update_of_ne hxu]
+        rw [ite_eq_right_iff.mpr fun h ↦ absurd h hfalse]
+    simp_rw [hterm]
+    by_cases hc : c = c₀
+    · subst hc
+      rw [Finset.sum_eq_single (fu0, fw0), hψ₀_apply]
+      · simp
+      · intro p _ hp; simp [hp]
+      · intro hp; exact absurd (Finset.mem_univ (fu0, fw0)) hp
+    · rw [Finset.sum_eq_zero, hψ₀_apply, ite_eq_right_iff.mpr (fun h ↦ absurd h hc)]
+      intro p _; simp [hc]
+  have hP₁P₂_c₂ : (P₁ * P₂) ψ₀ c₂ = 0 := by
+    change P₁ (P₂ ψ₀) c₂ = 0
+    rw [hP₂_fix, hP₁_def, liftBondOp_apply_sum]
+    refine Finset.sum_eq_zero fun p _ ↦ ?_
+    have hupd_w : Function.update (Function.update c₂ u p.1) v p.2 w = fw1 := by
+      rw [Function.update_of_ne hvw.symm, Function.update_of_ne hunw.symm, hc₂_w]
+    have hne : Function.update (Function.update c₂ u p.1) v p.2 ≠ c₀ := fun heq ↦ by
+      have hw_eq := congrFun heq w
+      rw [hupd_w, hc₀_w] at hw_eq
+      exact hfw10 hw_eq
+    rw [hψ₀_apply, ite_eq_right_iff.mpr (fun h ↦ absurd h hne), mul_zero]
+  have hP₁_c₁ : ∃ r : ℝ, 0 < r ∧ P₁ ψ₀ c₁ = (r : ℂ) := by
+    rw [hP₁_def, liftBondOp_apply_sum]
+    have hterm_zero : ∀ p : Fin (d_u + 1) × Fin (d_v + 1), p ≠ (fu0, fvTop) →
+        inner ℂ (EuclideanSpace.single (c₁ u, c₁ v) (1 : ℂ))
+            (bondMaxSpinProj d_u d_v (EuclideanSpace.single p (1 : ℂ))) *
+          ψ₀ (Function.update (Function.update c₁ u p.1) v p.2) = 0 := by
+      intro p hp
+      have hne : Function.update (Function.update c₁ u p.1) v p.2 ≠ c₀ := by
+        intro heq
+        apply hp; refine Prod.ext ?_ ?_
+        · have hu_eq := congrFun heq u
+          rwa [Function.update_of_ne hunv, Function.update_self, hc₀_u] at hu_eq
+        · have hv_eq := congrFun heq v
+          rwa [Function.update_self, hc₀_v] at hv_eq
+      rw [hψ₀_apply, ite_eq_right_iff.mpr (fun h ↦ absurd h hne), mul_zero]
+    rw [Finset.sum_eq_single (fu0, fvTop) (fun p _ hp ↦ hterm_zero p hp)
+      (fun hp ↦ absurd (Finset.mem_univ (fu0, fvTop)) hp)]
+    have hupd_eq : Function.update (Function.update c₁ u fu0) v fvTop = c₀ := by
+      funext x
+      by_cases hxv : x = v
+      · subst hxv; rw [Function.update_self, hc₀_v]
+      · by_cases hxu : x = u
+        · subst hxu; rw [Function.update_of_ne hunv, Function.update_self, hc₀_u]
+        · rw [Function.update_of_ne hxv, Function.update_of_ne hxu]
+          dsimp only [c₁]
+          rw [Function.update_of_ne hxv, Function.update_of_ne hxu]
+    rw [hupd_eq, hψ₀_apply, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h), mul_one,
+      hc₁_u, hc₁_v, inner_single_bondMaxSpinProj_single]
+    have hsum : fu0.1 + fvTop.1 = fu1.1 + fvPred.1 := by
+      dsimp [fu0, fvTop, fu1, fvPred]; omega
+    dsimp only
+    rw [dite_eq_left hsum]
+    obtain ⟨r₁, hr₁_pos, hr₁_eq⟩ :=
+      bondMaxSpinBasisVec_pos ⟨fu1.1 + fvPred.1, by omega⟩ (fu0, fvTop) hsum
+    obtain ⟨r₂, hr₂_pos, hr₂_eq⟩ :=
+      bondMaxSpinBasisVec_pos ⟨fu1.1 + fvPred.1, by omega⟩ (fu1, fvPred) rfl
+    rw [hr₁_eq, hr₂_eq]
+    exact ⟨r₁ * r₂, mul_pos hr₁_pos hr₂_pos, by push_cast; ring⟩
+  have hP₂P₁_c₂ : (P₂ * P₁) ψ₀ c₂ ≠ 0 := by
+    change P₂ (P₁ ψ₀) c₂ ≠ 0
+    rw [hP₂_def, liftBondOp_apply_sum]
+    have hterm_zero : ∀ q : Fin (d_u + 1) × Fin (d_w + 1), q ≠ (fu1, fw0) →
+        inner ℂ (EuclideanSpace.single (c₂ u, c₂ w) (1 : ℂ))
+            (bondMaxSpinProj d_u d_w (EuclideanSpace.single q (1 : ℂ))) *
+          P₁ ψ₀ (Function.update (Function.update c₂ u q.1) w q.2) = 0 := by
+      intro q hq
+      by_cases hqw : q.2 = fw0
+      · have hqu : q.1 ≠ fu1 := fun h ↦ hq (Prod.ext h hqw)
+        have hsum_ne : q.1.1 + q.2.1 ≠ (c₂ u).1 + (c₂ w).1 := by
+          rw [hc₂_u, hc₂_w, hqw]; dsimp [fu0, fw0, fw1, fu1] at hqu ⊢
+          intro heq; apply hqu; ext; omega
+        rw [inner_single_bondMaxSpinProj_single, dite_eq_right_iff.mpr fun h ↦ absurd h hsum_ne,
+          zero_mul]
+      · have hP₁_zero : P₁ ψ₀ (Function.update (Function.update c₂ u q.1) w q.2) = 0 := by
+          rw [hP₁_def, liftBondOp_apply_sum]
+          refine Finset.sum_eq_zero fun p _ ↦ ?_
+          have hupd_w :
+              Function.update (Function.update
+                (Function.update (Function.update c₂ u q.1) w q.2) u p.1) v p.2 w = q.2 := by
+            rw [Function.update_of_ne hvw.symm, Function.update_of_ne hunw.symm,
+              Function.update_self]
+          have hne : Function.update (Function.update
+              (Function.update (Function.update c₂ u q.1) w q.2) u p.1) v p.2 ≠ c₀ := fun heq ↦ by
+            have hw_eq := congrFun heq w
+            rw [hupd_w, hc₀_w] at hw_eq
+            exact hqw hw_eq
+          rw [hψ₀_apply, ite_eq_right_iff.mpr (fun h ↦ absurd h hne), mul_zero]
+        rw [hP₁_zero, mul_zero]
+    rw [Finset.sum_eq_single (fu1, fw0) (fun q _ hq ↦ hterm_zero q hq)
+      (fun hq ↦ absurd (Finset.mem_univ (fu1, fw0)) hq)]
+    have hupd_c₁ : Function.update (Function.update c₂ u fu1) w fw0 = c₁ := by
+      funext x
+      by_cases hxw : x = w
+      · subst hxw; rw [Function.update_self, hc₁_w]
+      · by_cases hxu : x = u
+        · subst hxu; rw [Function.update_of_ne hunw, Function.update_self, hc₁_u]
+        · rw [Function.update_of_ne hxw, Function.update_of_ne hxu]
+          dsimp only [c₂]
+          rw [Function.update_of_ne hxw, Function.update_of_ne hxu]
+    rw [hupd_c₁, hc₂_u, hc₂_w, inner_single_bondMaxSpinProj_single]
+    have hsum : fu1.1 + fw0.1 = fu0.1 + fw1.1 := rfl
+    dsimp only
+    rw [dite_eq_left hsum]
+    obtain ⟨r₁, hr₁_pos, hr₁_eq⟩ :=
+      bondMaxSpinBasisVec_pos ⟨fu0.1 + fw1.1, by omega⟩ (fu1, fw0) hsum
+    obtain ⟨r₂, hr₂_pos, hr₂_eq⟩ :=
+      bondMaxSpinBasisVec_pos ⟨fu0.1 + fw1.1, by omega⟩ (fu0, fw1) rfl
+    obtain ⟨r₃, hr₃_pos, hr₃_eq⟩ := hP₁_c₁
+    rw [hr₁_eq, hr₂_eq, hr₃_eq]
+    have hprod_pos : 0 < r₁ * r₂ * r₃ := mul_pos (mul_pos hr₁_pos hr₂_pos) hr₃_pos
+    exact_mod_cast (by exact hprod_pos.ne' : r₁ * r₂ * r₃ ≠ 0)
+  exact fun heq ↦ hP₂P₁_c₂ <| by
+    simp only [akltHam_proj] at heq
+    have h1 := congrArg (fun T : GraphSpinSpace G' →L[ℂ] GraphSpinSpace G' ↦ T ψ₀ c₂) heq
+    change (P₁ * P₂) ψ₀ c₂ = (P₂ * P₁) ψ₀ c₂ at h1
+    rwa [hP₁P₂_c₂, eq_comm] at h1
 
 end AKLTGroundState
 

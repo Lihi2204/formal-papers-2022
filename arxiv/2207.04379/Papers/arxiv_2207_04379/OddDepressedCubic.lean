@@ -41,8 +41,8 @@ the resulting general cubic solvability criterion `exists_cubic_odd_iff`.
 - `main.tex` (`arXiv:2207.04379v1`):
   - §2.3, lines 209–215: `exists_depressedCubic_deg_iff` and `exists_cubic_odd_iff` (general
     cubic solvability over $\mathbb{Q}_p$ via Tschirnhaus reduction to depressed form).
-  - §2.3, Theorem 1 (`\label{cubeq}`, lines 226–232): `exists_depressedCubic_odd_iff`.
-  - §2.3, Theorem 2 (`\label{Nsol}`, `\eqref{N}`, lines 235–254): `natCard_depressedCubic_odd`.
+  - §2.3, Theorem 1 (lines 226–232): `exists_depressedCubic_odd_iff`.
+  - §2.3, Theorem 2 (eq. (2.3), lines 235–254): `natCard_depressedCubic_odd`.
 
 ## Source formalization notes
 
@@ -51,7 +51,7 @@ the resulting general cubic solvability criterion `exists_cubic_odd_iff`.
   $\bar{D}_0 = -4 a_0^3 - 27 b_0^2 \pmod p$ (`cubicUnitDiscMod`), witnessed directly for
   Theorems 1–2 over $\mathbb{Q}_5$ at $(a, b) = (-1/3, 3)$ by
   `depressedCubic_five_neg_one_third_three_counterexample`.
-- In Theorem 2 (`\eqref{N}`, line 241), the degenerate discriminant locus
+- In Theorem 2 (eq. (2.3), line 241), the degenerate discriminant locus
   $|a|_p^3 = |b|_p^2, D = 0$ is listed with root count $3$, whereas a depressed cubic with
   $D = 0$ and $b \neq 0$ has one double root and one simple root ($2$ distinct roots in
   $\mathbb{Q}_p$), witnessed over $\mathbb{Q}_5$ at $a = -1/3, b = -2/27$ by

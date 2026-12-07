@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Hyperplane Profiles, Order-2 Self-Dual Threshold Equivalence, and 9-Variable Counterexamples
 
 This module formalizes the opening of Section 2 and all of Section 2.1 of Anna A. Taranenko,
-*Multidimensional threshold matrices and extremal matrices of order $2$* (`arXiv:2210.12405v1`):
+*Multidimensional threshold matrices and extremal matrices of order $2$* (`arXiv:2210.12405v3`):
 
 1. **Hyperplane rates, directional and flat profiles, and profile uniqueness**: hyperplane rate
    `hyperplaneRate`, directional profile `directionalProfile`, flat multiset profile
@@ -86,7 +86,7 @@ This module formalizes the opening of Section 2 and all of Section 2.1 of Anna A
 ## Source correspondence
 
 Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of order $2$*,
-`arXiv:2210.12405v1`, Section 2 (`\label{threshsec}`, lines 138–208):
+`arXiv:2210.12405v3`, Section 2 (`\label{threshsec}`, lines 138–208):
 - Hyperplane rates and profiles (lines 141–143): `hyperplaneRate`,
   `hyperplaneRate_le_pow`, `sum_hyperplaneRate_eq_card_multiSupport`,
   `directionalProfile`, `flatProfile`,
@@ -118,7 +118,7 @@ Anna A. Taranenko, *Multidimensional threshold matrices and extremal matrices of
 
 ## Formalization Notes
 
-In `arXiv:2210.12405v1`, Section 2 (`\label{weightspectr}`, lines 141–157), line 141 defines the
+In `arXiv:2210.12405v3`, Section 2 (`\label{weightspectr}`, lines 141–157), line 141 defines the
 profile $R(A)$ of a $d$-dimensional $(0,1)$-matrix $A$ of order $n$ as the flat multiset of all
 $dn$ hyperplane rates $r_{i,j}$, whereas line 151 of the proof simultaneously aligns parallel
 hyperplanes within each direction and permutes directions (matching `directionalProfile`).

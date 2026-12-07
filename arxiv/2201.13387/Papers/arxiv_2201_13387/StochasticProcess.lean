@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boxin Zhao, Boxiang Lyu, Mladen Kolar,
-   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v1),
+   "L-SVRG and L-Katyusha with Adaptive Sampling", arXiv:2201.13387 (v3),
    https://arxiv.org/abs/2201.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Optimization.FirstOrder.StrongSmooth
 
 Canonical discrete-time probability space, prefix filtration, adapted iterate trajectories,
 conditional unbiasedness and variance identities, control-variate recursion, and coupled
-`AdaOSMD` adaptive-sampling policies for `arXiv:2201.13387v1` (*L-SVRG and L-Katyusha with
+`AdaOSMD` adaptive-sampling policies for `arXiv:2201.13387v3` (*L-SVRG and L-Katyusha with
 Adaptive Sampling* by Boxin Zhao, Boxiang Lyu, and Mladen Kolar), proved under standard Lean
 axioms.
 
@@ -59,7 +59,7 @@ policies and the concrete `AdaOSMD`-driven policies of Algorithms 1–3.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2201.13387v1`):
+Anchored to `main.tex` (`arXiv:2201.13387v3`):
 * , : `asLsvrgIterX`, `asLsvrgIterW`,
   `asLsvrgIterGrad`, `asLsvrgAdaOsmdPolicy`.
 * , : `asLkatyushaIterZ`,

@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: H. Hajaiej, L. Song, "Comment on the
+   Adapted (AI-generated Lean 4 formalization) from: Hichem Hajaiej, Linjie Song, "Comment on the
    Uniqueness of the Ground State Solutions of a Fractional NLS with a Harmonic Potential",
-   arXiv:2209.05389, https://arxiv.org/abs/2209.05389. Original paper copyright (c) 2022 the
+   arXiv:2209.05389v1, https://arxiv.org/abs/2209.05389v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2209_05389.GroundStateBranch
 # Normalized Solutions: 1D Crossing Calculus, Sard's Lemma, and Theorem 2.3
 
 This module completes the formalization of Section 2, Theorem 2.3 of Hajaiej and Song
-(`arXiv:2209.05389`) on top of `Papers.arxiv_2209_05389.GroundStateBranch`:
+(`arXiv:2209.05389v1`) on top of `Papers.arxiv_2209_05389.GroundStateBranch`:
 1. 1D global maximizer attainment on $(-\infty, \lambda_1)$ (`exists_global_maximizer_on_Iio`),
    leftmost and rightmost level-set crossings with signed derivatives
    (`exists_leftmost_crossing_deriv_nonneg`, `exists_rightmost_crossing_deriv_nonpos`), and the 1D

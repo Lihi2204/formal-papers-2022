@@ -1,8 +1,10 @@
 # A Note on Forward Iteration of Inner Functions (`arXiv:2206.00374v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Gustavo R. Ferreira**, *A note on forward iteration of inner functions*, Bulletin of the London Mathematical Society (`arXiv:2206.00374v1`, DOI `10.1112/blms.12779`).
 
-> **Formalization & Refuted Claim Notice:** All sound results of `arXiv:2206.00374v1` (Lemma 2.1, Theorem 1.1, Lemma 3.1, Theorem 1.2, Lemma 3.2, the remark after Theorem 1.3, and the interior infinite-Blaschke convergence half of Theorem 1.4) are proved directly under standard Lean axioms. Minor missing hypotheses in cited Theorem A (`main.tex:94-99`) and Theorem 1.3 (`main.tex:119-125`) are documented with compiling counterexamples and proved in sharp repaired form. The everywhere boundary-divergence claim for forward iteration in Theorem 1.4 (`main.tex:131-139`) is **refuted** as stated by a compiling standard-Lean-axioms counterexample (see [Refuted Key Results](#refuted-key-results) below and [Formalization Notes](#formalization-notes)), alongside a proof of Linden's 1976 monotone multiplicative everywhere-divergence theorem.
+> **Formalization & Refuted Claim Notice:** All sound results of `arXiv:2206.00374v1` (Lemma 2.1, Theorem 1.1, Lemma 3.1, Theorem 1.2, Lemma 3.2, the remark after Theorem 1.3, and the interior infinite-Blaschke convergence half of Theorem 1.4) are proved directly under standard Lean axioms. Minor missing hypotheses in cited Theorem A (`main.tex:94-99`) and Theorem 1.3 (`main.tex:119-125`) are documented with compiling counterexamples and proved in sharp repaired form. The everywhere boundary-divergence claim for forward iteration in Theorem 1.4 (`main.tex:131-139`) is **refuted** as stated by a compiling standard-Lean-axioms counterexample (see [Formalization Notes](#formalization-notes)), alongside a proof of Linden's 1976 monotone multiplicative everywhere-divergence theorem.
 
 ## Source & Attribution
 
@@ -13,11 +15,6 @@ Lean 4 formalization of **Gustavo R. Ferreira**, *A note on forward iteration of
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 1.4 (`main.tex:131-139`, `arXiv:2206.00374v1`) — everywhere boundary-divergence conclusion:** Disproved under all stated hypotheses by `Papers.arxiv_2206_00374.exists_counterexample_ferreira_thm_ex_infinite_blaschke` (and `Papers.arxiv_2206_00374.exists_counterexample_ferreira_thm_ex`), which construct a sequence $(r_n)$ in $(0, 1)$ with $\sum (1 - r_n) < +\infty$ and $\sum (1 - r_n) \log\frac{1}{1 - r_n} = +\infty$ whose forward iterates $B_n = b_n \circ \cdots \circ b_0$ converge locally uniformly on $\mathbb{D}$ to an infinite Blaschke product $B$ while $\hat{B}_n(1) = B_n(1) \to L = \hat{B}(1)$ at $1 \in \mathbb{T}$. See [Formalization Notes](#formalization-notes) (Section 3) for full details.
-- **Downstream results not formalized (depend on refuted Theorem 1.4):** None (Theorem 1.4 is a terminal result in the paper; its valid interior infinite-Blaschke convergence half is formalized in `Papers.arxiv_2206_00374.tendstoLocallyUniformlyOn_ferreira_infinite_blaschke`, and the related monotone multiplicative everywhere-divergence theorem of Linden (1976) is formalized in `Papers.arxiv_2206_00374.linden_blaschkeProduct_diverges_everywhere`).
 
 ## Mathematical Scope
 

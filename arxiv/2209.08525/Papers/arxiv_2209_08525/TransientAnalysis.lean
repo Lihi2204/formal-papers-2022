@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Balázs Tóth, Zsombor Molnár, Róbert Kovács,
    "Two-field mixed hp-finite elements for time-dependent problems in the refined theories of
-   thermodynamics", arXiv:2209.08525 (v1), https://arxiv.org/abs/2209.08525. Original paper
+   thermodynamics", arXiv:2209.08525 (v2), https://arxiv.org/abs/2209.08525. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 This module formalizes under standard Lean axioms the error norms and implicit time-integration
 theory from Section 3 ("Numerical experiments") of Balázs Tóth, Zsombor Molnár, and Róbert Kovács,
 *Two-field mixed hp-finite elements for time-dependent problems in the refined theories of
-thermodynamics* (`arXiv:2209.08525v1`). It covers:
+thermodynamics* (`arXiv:2209.08525v2`). It covers:
 
 * Continuous and discrete maximum-norm relative error measures (`intervalMaxNorm`,
   `relMaxErrorCont`, `discreteMaxNorm`, `relMaxErrorDiscrete`).
@@ -49,7 +49,7 @@ thermodynamics* (`arXiv:2209.08525v1`). It covers:
 
 * Section 3: `intervalMaxNorm`, `relMaxErrorCont`, `discreteMaxNorm`,
   `relMaxErrorDiscrete`.
-* Section 3 (implicit $\theta$-method for ): `mcvThetaStep`, `gkThetaStep`,
+* Section 3 (implicit $\theta$-method for Section 2 mixed systems): `mcvThetaStep`, `gkThetaStep`,
   `mcvStepMatrix`, `gkStepMatrix`, `existsUnique_mcvThetaStep`, `existsUnique_gkThetaStep`,
   `mcvDiscreteEnergy_step_balance`, `gkDiscreteEnergy_step_balance`.
 
@@ -58,7 +58,7 @@ thermodynamics* (`arXiv:2209.08525v1`). It covers:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,12 +72,12 @@ open scoped InnerProductSpace Matrix
 section ErrorMeasures
 
 /-- Continuous maximum norm `sup_{t ∈ [t₀, t₁]} |f t|` on a closed time interval. -/
-def intervalMaxNorm (t₀ t₁ : ℝ) (f : ℝ → ℝ) : ℝ := sSup ((fun t ↦ |f t|) '' Set.Icc t₀ t₁)
+@[expose] def intervalMaxNorm (t₀ t₁ : ℝ) (f : ℝ → ℝ) : ℝ := sSup ((fun t ↦ |f t|) '' Set.Icc t₀ t₁)
 theorem intervalMaxNorm_def (t₀ t₁ : ℝ) (f : ℝ → ℝ) :
     intervalMaxNorm t₀ t₁ f = sSup ((fun t ↦ |f t|) '' Set.Icc t₀ t₁) := rfl
 
 /-- Continuous relative error in the maximum norm over `[t₀, t₁]`. -/
-def relMaxErrorCont (t₀ t₁ : ℝ) (f f_ref : ℝ → ℝ) : ℝ :=
+@[expose] def relMaxErrorCont (t₀ t₁ : ℝ) (f f_ref : ℝ → ℝ) : ℝ :=
   intervalMaxNorm t₀ t₁ (fun t ↦ f t - f_ref t) / intervalMaxNorm t₀ t₁ f_ref
 theorem relMaxErrorCont_def (t₀ t₁ : ℝ) (f f_ref : ℝ → ℝ) :
     relMaxErrorCont t₀ t₁ f f_ref =
@@ -174,13 +174,13 @@ theorem relMaxErrorCont_le_iff {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁) {f f_ref :
     fun h _ hy ↦ by obtain ⟨t, ht_mem, rfl⟩ := hy; exact h t ht_mem⟩
 
 /-- Discrete time-grid maximum norm over `nt + 1` time levels. -/
-def discreteMaxNorm (nt : ℕ) (f : Fin (nt + 1) → ℝ) : ℝ :=
+@[expose] def discreteMaxNorm (nt : ℕ) (f : Fin (nt + 1) → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun k ↦ |f k|)
 theorem discreteMaxNorm_def (nt : ℕ) (f : Fin (nt + 1) → ℝ) :
     discreteMaxNorm nt f = Finset.univ.sup' Finset.univ_nonempty (fun k ↦ |f k|) := rfl
 
 /-- Discrete relative error in the maximum norm over `nt + 1` time levels. -/
-def relMaxErrorDiscrete (nt : ℕ) (f f_ref : Fin (nt + 1) → ℝ) : ℝ :=
+@[expose] def relMaxErrorDiscrete (nt : ℕ) (f f_ref : Fin (nt + 1) → ℝ) : ℝ :=
   discreteMaxNorm nt (fun k ↦ f k - f_ref k) / discreteMaxNorm nt f_ref
 theorem relMaxErrorDiscrete_def (nt : ℕ) (f f_ref : Fin (nt + 1) → ℝ) :
     relMaxErrorDiscrete nt f f_ref =
@@ -270,7 +270,7 @@ variable {n : ℕ} {nodes : Fin (n + 1) → ℝ} {ℓ : ℝ}
 
 /-- Implicit `θ`-method single time step for the MCV semidiscrete block system, in step-size-cleared
 form `A (α_next - α_curr) + dt * B (thetaWeight θ α_curr α_next) = dt * rhs`. -/
-def mcvThetaStep (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
+@[expose] def mcvThetaStep (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) (q_ell : ℝ)
     (α_curr α_next : HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ) :
     Prop :=
@@ -287,7 +287,7 @@ theorem mcvThetaStep_def (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
         dt • Sum.elim (mcvLoadVec lam hn hmesh p q_ell) 0 := Iff.rfl
 
 /-- Sign-flipped positive-energy form of `mcvThetaStep`. -/
-def mcvPosThetaStep (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
+@[expose] def mcvPosThetaStep (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) (q_ell : ℝ)
     (α_curr α_next : HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ) :
     Prop :=
@@ -305,7 +305,7 @@ theorem mcvPosThetaStep_def (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
         dt • Sum.elim (-(mcvLoadVec lam hn hmesh p q_ell)) 0 := Iff.rfl
 
 /-- Implicit `θ`-method single time step for the Guyer--Krumhansl semidiscrete block system. -/
-def gkThetaStep (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
+@[expose] def gkThetaStep (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) (q_ell : ℝ)
     (α_curr α_next :
       HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1) → ℝ) : Prop :=
@@ -323,7 +323,7 @@ theorem gkThetaStep_def (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
         dt • Sum.elim (mcvLoadVec lam hn hmesh p q_ell) 0 := Iff.rfl
 
 /-- Sign-flipped positive-energy form of `gkThetaStep`. -/
-def gkPosThetaStep (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
+@[expose] def gkPosThetaStep (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) (q_ell : ℝ)
     (α_curr α_next :
       HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1) → ℝ) : Prop :=
@@ -444,7 +444,7 @@ theorem gkThetaStep_zero (ρ cV τ lam κ dt : ℝ) (hn : 0 < n)
 
 /-- Implicit MCV step matrix `\mathcal{A}_{\mathrm{MCV}} + \Delta t \frac{1+\theta}{2}
 \mathcal{B}_{\mathrm{MCV}}`. -/
-def mcvStepMatrix (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
+@[expose] def mcvStepMatrix (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p)) ℝ :=
@@ -456,7 +456,7 @@ theorem mcvStepMatrix_def (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
         (dt * ((1 + θ) / 2)) • mcvBlockMatrixB lam hn hmesh p := rfl
 
 /-- Sign-flipped positive-energy MCV step matrix. -/
-def mcvPosStepMatrix (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
+@[expose] def mcvPosStepMatrix (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p)) ℝ :=
@@ -470,7 +470,7 @@ theorem mcvPosStepMatrix_def (ρ cV τ lam dt θ : ℝ) (hn : 0 < n)
 
 /-- Implicit GK step matrix `\mathcal{A}_{\mathrm{GK}} + \Delta t \frac{1+\theta}{2}
 \mathcal{B}_{\mathrm{GK}}`. -/
-def gkStepMatrix (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
+@[expose] def gkStepMatrix (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1)) ℝ :=
@@ -482,7 +482,7 @@ theorem gkStepMatrix_def (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
         (dt * ((1 + θ) / 2)) • gkBlockMatrixB lam κ hn hmesh p := rfl
 
 /-- Sign-flipped positive-energy GK step matrix. -/
-def gkPosStepMatrix (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
+@[expose] def gkPosStepMatrix (ρ cV τ lam κ dt θ : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) : Matrix
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1))
       (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1)) ℝ :=
@@ -630,7 +630,7 @@ theorem isUnit_gkPosStepMatrix_det {ρ cV τ lam dt θ : ℝ} (κ : ℝ)
     (gkPosStepMatrix_mulVec_injective κ hρ hcV hτ hlam hdt hθ hn hmesh p)
 
 /-- Block row-1 sign flip vector transformation `(t, q) ↦ (-t, q)`. -/
-def row1SignFlipVec {α β : Type*} (z : α ⊕ β → ℝ) : α ⊕ β → ℝ :=
+@[expose] def row1SignFlipVec {α β : Type*} (z : α ⊕ β → ℝ) : α ⊕ β → ℝ :=
   Sum.elim (-(z ∘ Sum.inl)) (z ∘ Sum.inr)
 @[simp] theorem row1SignFlipVec_inl {α β : Type*} (z : α ⊕ β → ℝ) (i : α) :
     row1SignFlipVec z (Sum.inl i) = -z (Sum.inl i) := rfl
@@ -646,7 +646,7 @@ theorem row1SignFlipVec_bijective {α β : Type*} :
   row1SignFlipVec_involutive.bijective
 
 /-- Block row-1 sign flip matrix `fromBlocks (-1) 0 0 1`. -/
-def row1SignFlipMatrix (α β : Type*) [DecidableEq α] [DecidableEq β] :
+@[expose] def row1SignFlipMatrix (α β : Type*) [DecidableEq α] [DecidableEq β] :
     Matrix (α ⊕ β) (α ⊕ β) ℝ := Matrix.fromBlocks (-1) 0 0 1
 /-- Action of `row1SignFlipMatrix` on block vectors equals `row1SignFlipVec`. -/
 theorem row1SignFlipMatrix_mulVec {α β : Type*} [Fintype α] [Fintype β]
@@ -820,7 +820,7 @@ theorem existsUnique_gkThetaStep {ρ cV τ lam dt θ : ℝ} (κ : ℝ)
     (Sum.elim (mcvLoadVec lam hn hmesh p q_ell) 0)
 
 /-- Linear extraction of the `L^2(0, ℓ)` temperature field from an MCV state vector. -/
-def mcvTempL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
+@[expose] def mcvTempL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ) →ₗ[ℝ] LebesgueL2 ℓ where
   toFun z := TauCeti.W1p.value (hpHomogLeftToSobolevH1 hn hmesh (fun _ ↦ p + 1) (z ∘ Sum.inl))
   map_add' z₁ z₂ := by
@@ -831,7 +831,7 @@ def mcvTempL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 �
     simp only [← TauCeti.W1p.valueL_apply, RingHom.id_apply, map_smul]
 
 /-- Linear extraction of the `L^2(0, ℓ)` heat-flux field from an MCV state vector. -/
-def mcvFluxL2 (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
+@[expose] def mcvFluxL2 (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ) →ₗ[ℝ] LebesgueL2 ℓ where
   toFun z := hpBrokenToLebesgueL2 hmesh (fun _ ↦ p) (z ∘ Sum.inr)
   map_add' z₁ z₂ := by
@@ -840,7 +840,7 @@ def mcvFluxL2 (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) 
     rw [show (c • z) ∘ Sum.inr = c • (z ∘ Sum.inr) from rfl, map_smul]; rfl
 
 /-- Linear extraction of the `L^2(0, ℓ)` temperature field from a GK state vector. -/
-def gkTempL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
+@[expose] def gkTempL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1) → ℝ) →ₗ[ℝ]
       LebesgueL2 ℓ where
   toFun z := TauCeti.W1p.value (hpHomogLeftToSobolevH1 hn hmesh (fun _ ↦ p + 1) (z ∘ Sum.inl))
@@ -852,7 +852,7 @@ def gkTempL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ
     simp only [← TauCeti.W1p.valueL_apply, RingHom.id_apply, map_smul]
 
 /-- Linear extraction of the `L^2(0, ℓ)` heat-flux field from a GK state vector. -/
-def gkFluxL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
+@[expose] def gkFluxL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1) → ℝ) →ₗ[ℝ]
       LebesgueL2 ℓ where
   toFun z := TauCeti.W1p.value (hpConformingToSobolevH1 hn hmesh (fun _ ↦ p + 1) (z ∘ Sum.inr))
@@ -864,6 +864,7 @@ def gkFluxL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ
     simp only [← TauCeti.W1p.valueL_apply, RingHom.id_apply, map_smul]
 
 /-- Linear extraction of the `L^2(0, ℓ)` heat-flux gradient field from a GK state vector. -/
+@[expose]
 def gkFluxGradL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ) :
     (HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1) → ℝ) →ₗ[ℝ]
       LebesgueL2 ℓ where
@@ -876,7 +877,7 @@ def gkFluxGradL2 (hn : 0 < n) (hmesh : Order.IsStrictIntervalSubdivision nodes 0
     simp only [← TauCeti.W1p.gradientL_apply, RingHom.id_apply, map_smul]
 
 /-- Discrete energy `(1 / 2) * α ⬝ᵥ (mcvPosBlockMatrixA *ᵥ α)` of an MCV state vector. -/
-def mcvDiscreteEnergy (ρ cV τ lam : ℝ) (hn : 0 < n)
+@[expose] def mcvDiscreteEnergy (ρ cV τ lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (α : HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpBrokenDOF n (fun _ ↦ p) → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (α ⬝ᵥ (mcvPosBlockMatrixA ρ cV τ lam hn hmesh p *ᵥ α))
@@ -887,7 +888,7 @@ theorem mcvDiscreteEnergy_def (ρ cV τ lam : ℝ) (hn : 0 < n)
       (1 / 2 : ℝ) * (α ⬝ᵥ (mcvPosBlockMatrixA ρ cV τ lam hn hmesh p *ᵥ α)) := rfl
 
 /-- Discrete energy `(1 / 2) * α ⬝ᵥ (gkPosBlockMatrixA *ᵥ α)` of a GK state vector. -/
-def gkDiscreteEnergy (ρ cV τ lam : ℝ) (hn : 0 < n)
+@[expose] def gkDiscreteEnergy (ρ cV τ lam : ℝ) (hn : 0 < n)
     (hmesh : Order.IsStrictIntervalSubdivision nodes 0 ℓ) (p : ℕ)
     (α : HpHomogLeftDOF n (fun _ ↦ p + 1) ⊕ HpConformingDOF n (fun _ ↦ p + 1) → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (α ⬝ᵥ (gkPosBlockMatrixA ρ cV τ lam hn hmesh p *ᵥ α))

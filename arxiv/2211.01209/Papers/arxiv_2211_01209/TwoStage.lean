@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mason R. Calbert, Ryan E. Dougherty, "Upper
-   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v1),
-   https://arxiv.org/abs/2211.01209v1. Original paper copyright (c) 2022 the author(s), licensed
+   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v2),
+   https://arxiv.org/abs/2211.01209v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module formalizes under standard Lean axioms the two-stage alteration upper bounds on
 index-two covering array numbers $\mathsf{CAN}_2(t, k, v)$ from Mason R. Calbert and Ryan E.
-Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v1`), together with
+Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v2`), together with
 the exact derivative and global minimization analysis on $[0, \infty)$, the sharp $t < k$ domain
 characterization for the $W_{-1}$ branch, and a compiling counterexample for the boundary case
 $k = t$.
@@ -53,7 +53,7 @@ $k = t$.
 
 ## Source correspondence
 
-Source: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6:
+Source: `ex_article.tex` (`arXiv:2211.01209v2`), Section 6:
 - Theorem 6.1 (lines 514–547): `twoStageLambdaTwoArg`,
   `twoStageLambdaTwoRows`, `twoStageLambdaTwoMinRows`, `hasDerivAt_twoStageLambdaTwoRows`,
   `deriv_twoStageLambdaTwoRows_eq_zero`, `twoStageLambdaTwoRows_monoOn_Ici`,

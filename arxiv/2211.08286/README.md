@@ -1,10 +1,12 @@
-# U-duality and Courant Algebroid in Exceptional Field Theory (`arXiv:2211.08286v1`)
+# U-duality and Courant Algebroid in Exceptional Field Theory (`arXiv:2211.08286v2`)
 
-Complete, `sorry`-free Lean 4 formalization of Rui Sun, *U-duality and Courant Algebroid in Exceptional Field Theory* (`arXiv:2211.08286v1`), proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero open-conjecture hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 formalization of Rui Sun, *U-duality and Courant Algebroid in Exceptional Field Theory* (`arXiv:2211.08286v2`), proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero open-conjecture hypotheses.
 
 ## Formalization Notes
 
-The notes below record formulas in Rui Sun, *U-duality and Courant Algebroid in Exceptional Field Theory* (`arXiv:2211.08286v1`, `main-M.tex`, `\end{document}` at line 1294) that fail mathematically under the paper's standing assumptions, together with machine-checked counterexamples ([`Errata.lean`](Papers/arxiv_2211_08286/Errata.lean) and [`SO55FieldTransformation.lean`](Papers/arxiv_2211_08286/SO55FieldTransformation.lean)) and exact amended theorems.
+The notes below record formulas in Rui Sun, *U-duality and Courant Algebroid in Exceptional Field Theory* (`arXiv:2211.08286v2`, `main-M.tex`, `\end{document}` at line 1294) that fail mathematically under the paper's standing assumptions, together with machine-checked counterexamples ([`Errata.lean`](Papers/arxiv_2211_08286/Errata.lean) and [`SO55FieldTransformation.lean`](Papers/arxiv_2211_08286/SO55FieldTransformation.lean)) and exact amended theorems.
 
 ### 1. Section 4 `SL(5)` Generalized Vielbein `(5, 5)` Entry (`main-M.tex`, eq. `(4.8)`, lines 601–608)
 
@@ -86,7 +88,7 @@ The notes below record formulas in Rui Sun, *U-duality and Courant Algebroid in 
 - **Title**: *U-duality and Courant Algebroid in Exceptional Field Theory*
 - **Author(s)**: Rui Sun
 - **Copyright**: Copyright © 2022 Rui Sun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.08286 (`arXiv:2211.08286v1`); arXiv hep-th (2022)
+- **Source**: https://arxiv.org/abs/2211.08286 (`arXiv:2211.08286v2`); arXiv hep-th (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -94,7 +96,7 @@ The notes below record formulas in Rui Sun, *U-duality and Courant Algebroid in 
 ## Scope
 
 - Every mathematical construction, identity, closure theorem, congruence invariance theorem, anchor factorization, uniqueness theorem, and bundle dimension formula in `main-M.tex` (Sections 1–7, Table 1, and Figure 1) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- Nine mathematical discrepancies in printed formulas of `arXiv:2211.08286v1` — Section 4 generalized vielbein `(5, 5)` entry `(4.8)`, Section 4.1 general transformation equations `(4.15)–(4.25)`, Section 4.2 Frame I `W` `(4.28)`, Frame I constant-dilaton/isotropic ansatz `(4.30)` and trivector `(4.31)`, Frame II transformed little metric `(4.36)` and `NGeometric` `(4.39)`, Section 5 inverse `SO(5,5)` generalized metric `(5.12)`, Table 1 `d = 6` bundle dimension and eq. `(6.2)`, and Section 6.2 `E₇` vielbein `(6.4)` — are refuted on genuine domain witnesses and repaired in [`## Formalization Notes`](#formalization-notes) and [`Errata.lean`](Papers/arxiv_2211_08286/Errata.lean).
+- Nine mathematical discrepancies in printed formulas of `arXiv:2211.08286v2` — Section 4 generalized vielbein `(5, 5)` entry `(4.8)`, Section 4.1 general transformation equations `(4.15)–(4.25)`, Section 4.2 Frame I `W` `(4.28)`, Frame I constant-dilaton/isotropic ansatz `(4.30)` and trivector `(4.31)`, Frame II transformed little metric `(4.36)` and `NGeometric` `(4.39)`, Section 5 inverse `SO(5,5)` generalized metric `(5.12)`, Table 1 `d = 6` bundle dimension and eq. `(6.2)`, and Section 6.2 `E₇` vielbein `(6.4)` — are refuted on genuine domain witnesses and repaired in [`## Formalization Notes`](#formalization-notes) and [`Errata.lean`](Papers/arxiv_2211_08286/Errata.lean).
 
 ## Module Map
 

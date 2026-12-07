@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Per Lötstedt, Sonja Mathias, "Adaptive time integration of mechanical forces in center-based models
-for biological cell populations", arXiv:2206.00339 (v1), https://arxiv.org/abs/2206.00339. Original
+for biological cell populations", arXiv:2206.00339 (v3), https://arxiv.org/abs/2206.00339. Original
 paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -52,7 +52,7 @@ SRFE, and deterministic vs. Poisson-exponential proliferation work) for center-b
 
 ## Source correspondence
 
-Formalizes results from `arXiv:2206.00339v1` (`main.tex`):
+Formalizes results from `arXiv:2206.00339v3` (`main.tex`):
 * Section 3.1.1 (`eq:forwardEerr`, `eq:forwardEerrest`, `eq:forwardErelerr`, `eq:forwardEdt`,
   `eq:limdisp`, Algorithm I `alg:SRFE`): `forwardEuler_second_deriv`,
   `forwardEuler_localError_isLittleO`, `jacobianForce_diffQuot_tendsto`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Sun, "U-duality and Courant Algebroid
-   in Exceptional Field Theory", arXiv:2211.08286 (v1), https://arxiv.org/abs/2211.08286.
+   in Exceptional Field Theory", arXiv:2211.08286 (v2), https://arxiv.org/abs/2211.08286.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,10 +24,10 @@ import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
-# Lie Algebroid, Courant Algebroid, and M-Theory Generalized Metric (`arXiv:2211.08286v1`)
+# Lie Algebroid, Courant Algebroid, and M-Theory Generalized Metric (`arXiv:2211.08286v2`)
 
 Sections 2 and 3 of Rui Sun, *U-duality and Courant Algebroid in Exceptional Field Theory*
-(`arXiv:2211.08286v1`), formalized under standard Lean axioms:
+(`arXiv:2211.08286v2`), formalized under standard Lean axioms:
 
 1. **`O(d, d)` T-duality, anchor linear algebra, and Lie algebroids**: `oddBlockMatrix`, `oddEta`,
    `IsOddOrthogonal`, `B`/`β`-shifts, `anchorDual`, `TauCeti.LieAlgebroid` laws, tangent Lie

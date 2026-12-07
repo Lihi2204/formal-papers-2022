@@ -1,5 +1,7 @@
 # Formalization of arXiv:2206.11464v1 — *Use statistical analysis to approximate integrated order batching problem*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (with standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of:
 
 > Sen Xue and Chuanhou Gao, *Use statistical analysis to approximate integrated order batching problem*, [arXiv:2206.11464v1](https://arxiv.org/abs/2206.11464) (`2022-06-22` LaTeX preprint), including machine-checked counterexamples and mathematical repairs for printed formula discrepancies documented in `## Formalization Notes`.

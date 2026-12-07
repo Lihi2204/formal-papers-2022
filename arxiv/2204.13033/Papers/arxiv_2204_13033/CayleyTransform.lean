@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franz Achleitner, Anton Arnold, Volker
    Mehrmann, "Hypocoercivity and hypocontractivity concepts for linear dynamical systems",
-   arXiv:2204.13033 (v2), https://arxiv.org/abs/2204.13033, DOI:
+   arXiv:2204.13033 (v3), https://arxiv.org/abs/2204.13033, DOI:
    https://doi.org/10.13001/ela.2023.7531. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 Bilinear Cayley and inverse Cayley transformations, Lyapunov stability preservation, defect-kernel
 congruences, and equality of hypocoercivity and hypocontractivity indices from Section 4 of
-`arXiv:2204.13033v2` (`AAM-2022-HCIndex_rev.tex`), proved under standard Lean axioms:
+`arXiv:2204.13033v3` (`AAM-2022-HCIndex_rev.tex`), proved under standard Lean axioms:
 
 1. **Cayley, inverse Cayley, and scaled Cayley transformations**: definitions, factor commutation,
    resolvent identities, and mutual inverse identities on nonsingular domains.
@@ -72,7 +72,7 @@ congruences, and equality of hypocoercivity and hypocontractivity indices from S
 
 ## Source correspondence
 
-- `arXiv:2204.13033v2`, `\eqref{cayley}`, `\eqref{I-AhA}`, Remark 4.2:
+- `arXiv:2204.13033v3`, `\eqref{cayley}`, `\eqref{I-AhA}`, Remark 4.2:
   `cayleyTransformMatrix`, `isUnit_one_sub_of_isLyapunovStableODE`,
   `IsLyapunovStableODE.isLyapunovStableDDE_cayleyTransformMatrix`,
   `one_sub_conjTranspose_mul_cayleyTransformMatrix`, `kerSelfAdjointPartEquivCayley`,

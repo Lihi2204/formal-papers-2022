@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v2, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 Formalization of Section 5 and Appendices D.1–D.3 of Pattathil, Zhang, and Ozdaglar, *Symmetric
 (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
-(`arXiv:2210.12812v1`):
+(`arXiv:2210.12812v2`):
 
 * $N$-player smooth monotone games on the product simplex $\Delta^N$ with pseudo-gradient operator
   $F(z) = [\nabla_{g_i} f_i(g_i, g_{-i})]_{i=1}^N$, bridged directly to

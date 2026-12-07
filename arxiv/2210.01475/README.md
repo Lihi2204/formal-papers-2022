@@ -1,5 +1,7 @@
 # Designing a Parallel Suffix Sort (`arXiv:2210.01475`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kunal Chowdhury, *"Designing a parallel suffix sort"* (`arXiv:2210.01475`).
 All definitions and theorems are proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), targeting the canonical suffix-array and counting-sort
@@ -10,7 +12,7 @@ interfaces in `CslibFrontier`.
 - **Title**: *Designing a parallel suffix sort*
 - **Author(s)**: Kunal Chowdhury
 - **Copyright**: Copyright © 2022 Kunal Chowdhury (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.01475 (`arXiv:2210.01475`)
+- **Source**: https://arxiv.org/abs/2210.01475 (`arXiv:2210.01475v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

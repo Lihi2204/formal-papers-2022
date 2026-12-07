@@ -17,12 +17,12 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# Doubly Extended MSRD Codes (Corollary 2) and Triply Extended MSRD Codes (Section 5)
+# Doubly Extended MSRD Codes (Corollary 7) and Triply Extended MSRD Codes (Section 5)
 
-This module formalizes Section 4 Corollary 2 and all of Section 5 of Umberto Martínez-Peñas,
+This module formalizes Section 4 Corollary 7 and all of Section 5 of Umberto Martínez-Peñas,
 *Doubly and triply extended MSRD codes* (`arXiv:2212.05528v1`), proved under standard Lean axioms:
 
-1. **Corollary 2 (`\label{cor doubly extended msrd codes}`, `main.tex:325-333`)**:
+1. **Corollary 7 (`main.tex:325-333`)**:
    - `doublyExtEmb`, `doublyExtendedMooreMatrix_eq_multiplyExtendedMatrixEmb`,
      `doublyExtendedMooreCode_eq_multiplyExtendedCodeEmb`: realizes $M^e_k(\mathbf{a},
      \boldsymbol\beta)$ and $\mathcal{C}^e_k(\mathbf{a}, \boldsymbol\beta)$ as a $2$-fold
@@ -34,7 +34,7 @@ This module formalizes Section 4 Corollary 2 and all of Section 5 of Umberto Mar
    - `isBlockExtendedMSRD_doublyExtendedMooreCode_iff_mooreMSRDConditions`,
      `isBlockExtendedMSRD_doublyExtendedMooreCode_iff`, and the linearized Reed–Solomon
      specialization `isBlockExtendedMSRD_doublyExtendedMooreCode_lrs` ($\mu = 1$).
-2. **Theorem 3 (`\label{th triply extended LRS}`, `main.tex:344-367`)**:
+2. **Theorem 3 (`main.tex:344-367`)**:
    - Unconditional rank and non-triviality: `linearIndependent_row_triplyExtendedMooreMatrix`,
      `finrank_triplyExtendedMooreCode`, `triplyExtendedMooreCode_ne_bot`,
      `triplyExtendedMooreMatrix_eq_multiplyExtendedMatrix`.
@@ -43,14 +43,13 @@ This module formalizes Section 4 Corollary 2 and all of Section 5 of Umberto Mar
      `le_blockSumRankWeight_twoRow_of_even_card_odd_finrank`.
    - `isBlockExtendedMSRD_triplyExtendedMooreCode`: for odd $m = [L : K]$ and even $q = |K|$,
      the triply extended code $\mathcal{C}_e$ is MSRD for the extended sum-rank metric.
-3. **Proposition 2 (`\label{prop triply extended never msrd}`, `main.tex:371-408`) and Remark 2
-   (`main.tex:410-412`)**:
+3. **Proposition 8 (`main.tex:371-408`) and Remark 9 (`main.tex:410-412`)**:
    - `quadFixedSubspace` and `finrank_quadFixedSubspace_of_even`: the quadratic subfield
      $\mathbb{F}_{q^2} \le L$ when $m = [L : K]$ is even.
    - `not_isBlockExtendedMSRD_triplyExtendedMooreCode_of_even_finrank`,
      `not_isBlockExtendedMSRD_triplyExtendedMooreCode_of_odd_card_odd_finrank`,
-     `not_isBlockExtendedMSRD_triplyExtendedMooreCode_general` (Remark 2), and
-     `not_isBlockExtendedMSRD_triplyExtendedMooreCode_lrs` (Proposition 2).
+     `not_isBlockExtendedMSRD_triplyExtendedMooreCode_general` (Remark 9), and
+     `not_isBlockExtendedMSRD_triplyExtendedMooreCode_lrs` (Proposition 8).
 -/
 
 public section
@@ -63,7 +62,7 @@ namespace Papers.arxiv_2212_05528
 
 open scoped Papers.arxiv_2212_05528
 
-/-! ### Part 1: Corollary 2 (`\label{cor doubly extended msrd codes}`, `main.tex:325-333`) -/
+/-! ### Part 1: Corollary 7 (`main.tex:325-333`) -/
 
 section DoublyExtendedMatrix
 
@@ -394,9 +393,9 @@ theorem linearIndependent_row_extendedMooreMatrix_of_isBlockExtendedMSRD [Finite
   rw [hcard] at hmsrd
   omega
 
-/-- **Corollary 2** (`\label{cor doubly extended msrd codes}`, `main.tex:325-329`, conditions
-form): $\mathcal{C}^e_k(\mathbf{a}, \boldsymbol\beta)$ is MSRD for the extended sum-rank metric
-if and only if $\boldsymbol\beta$ satisfies Conditions 1 and 2 of Theorem 2. -/
+/-- **Corollary 7** (`main.tex:325-329`, conditions form):
+$\mathcal{C}^e_k(\mathbf{a}, \boldsymbol\beta)$ is MSRD for the extended sum-rank metric if and
+only if $\boldsymbol\beta$ satisfies Conditions 1 and 2 of Theorem 2. -/
 theorem isBlockExtendedMSRD_doublyExtendedMooreCode_iff_mooreMSRDConditions [Finite L]
     [DecidableEq L] {ℓ μ r k : ℕ} (hℓ : 1 ≤ ℓ) (hμ : 1 ≤ μ) (hr : 1 ≤ r) (hk : 2 ≤ k)
     (hkle : k ≤ ℓ * μ * r) {a : Fin ℓ → L} (ha_ne : ∀ i, a i ≠ 0)
@@ -404,7 +403,7 @@ theorem isBlockExtendedMSRD_doublyExtendedMooreCode_iff_mooreMSRDConditions [Fin
     IsBlockExtendedMSRD K L ℓ μ r 2 (doublyExtendedMooreCode K L k a β) ↔
       MooreMSRDConditions K L k β := by
   have hwt := isWeightFn_blockSumRankWeight K L ℓ μ r
-  have hs := satisfiesSingletonBound_blockSumRankWeight K L ℓ μ r
+  have hs := satisfiesLinearSingletonBound_blockSumRankWeight K L ℓ μ r
   constructor
   · intro hmsrd
     have hli := linearIndependent_row_extendedMooreMatrix_of_isBlockExtendedMSRD K L hk hkle ha_ne
@@ -461,10 +460,10 @@ theorem isBlockExtendedMSRD_doublyExtendedMooreCode_iff_mooreMSRDConditions [Fin
           ((Nat.sub_le k 2).trans hkle) ha_ne ha_norm
           (mooreMSRDConditions_mono K L (Nat.sub_le k 2) hcond)
 
-/-- **Corollary 2** (`\label{cor doubly extended msrd codes}`, `main.tex:325-329`): for
-$2 \le k \le \ell \mu r$, $\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ is a $k$-dimensional MSRD
-code if and only if the doubly extended code $\mathcal{C}^e_k(\mathbf{a}, \boldsymbol\beta)$ is
-MSRD for the extended sum-rank metric. -/
+/-- **Corollary 7** (`main.tex:325-329`): for $2 \le k \le \ell \mu r$,
+$\mathcal{C}_k(\mathbf{a}, \boldsymbol\beta)$ is a $k$-dimensional MSRD code if and only if the
+doubly extended code $\mathcal{C}^e_k(\mathbf{a}, \boldsymbol\beta)$ is MSRD for the extended
+sum-rank metric. -/
 theorem isBlockExtendedMSRD_doublyExtendedMooreCode_iff [Finite L] [DecidableEq L]
     {ℓ μ r k : ℕ} (hℓ : 1 ≤ ℓ) (hμ : 1 ≤ μ) (hr : 1 ≤ r) (hk : 2 ≤ k) (hkle : k ≤ ℓ * μ * r)
     {a : Fin ℓ → L} (ha_ne : ∀ i, a i ≠ 0)
@@ -476,7 +475,7 @@ theorem isBlockExtendedMSRD_doublyExtendedMooreCode_iff [Finite L] [DecidableEq 
     (isBlockExtendedMSRD_doublyExtendedMooreCode_iff_mooreMSRDConditions K L hℓ hμ hr hk hkle
       ha_ne ha_norm).symm
 
-/-- Linearized Reed–Solomon specialization of Corollary 2 (`main.tex:333`, $\mu = 1$): if
+/-- Linearized Reed–Solomon specialization of Corollary 7 (`main.tex:333`, $\mu = 1$): if
 $\beta_1, \ldots, \beta_r \in L$ are $K$-linearly independent, then the doubly extended linearized
 Reed–Solomon code $\mathcal{C}^e_k(\mathbf{a}, \boldsymbol\beta)$ is MSRD for the extended
 sum-rank metric. -/
@@ -497,7 +496,7 @@ theorem isBlockExtendedMSRD_doublyExtendedMooreCode_lrs [Finite L] [DecidableEq 
 
 end CorollaryTwo
 
-/-! ### Part 2: Theorem 3 (`\label{th triply extended LRS}`, `main.tex:344-367`) -/
+/-! ### Part 2: Theorem 3 (`main.tex:344-367`) -/
 
 section TriplyExtendedBasic
 
@@ -782,10 +781,10 @@ theorem le_blockSumRankWeight_twoRow_of_even_card_odd_finrank [Finite L] {ℓ μ
   dsimp only [T] at hdrop
   omega
 
-/-- **Theorem 3** (`\label{th triply extended LRS}`, `main.tex:344-367`): for odd $m = [L : K]$,
-even $q = |K|$, positive integers $\mu, r$, and $(\mathbf{a}, \boldsymbol\beta)$ satisfying
-distinct relative norms and Conditions 1–2 of Theorem 2 ($k = 3$), the triply extended code
-$\mathcal{C}_e$ is MSRD for the extended sum-rank metric. -/
+/-- **Theorem 3** (`main.tex:344-367`): for odd $m = [L : K]$, even $q = |K|$, positive integers
+$\mu, r$, and $(\mathbf{a}, \boldsymbol\beta)$ satisfying distinct relative norms and Conditions
+1–2 of Theorem 2 ($k = 3$), the triply extended code $\mathcal{C}_e$ is MSRD for the extended
+sum-rank metric. -/
 theorem isBlockExtendedMSRD_triplyExtendedMooreCode [Finite L] [DecidableEq L] {μ r : ℕ}
     (hm : Odd (Module.finrank K L)) (hq : Even (Fintype.card K))
     (hμ : 1 ≤ μ) (hr : 1 ≤ r)
@@ -801,11 +800,11 @@ theorem isBlockExtendedMSRD_triplyExtendedMooreCode [Finite L] [DecidableEq L] {
   have hdim : Module.finrank L (triplyExtendedMooreCode K L a β) = 3 :=
     finrank_triplyExtendedMooreCode K L a β
   have hs_ext :
-      SatisfiesSingletonBound
+      SatisfiesLinearSingletonBound
         (extWeight (t := 3) (blockSumRankWeight K L (Fintype.card K - 1) μ r)) :=
-    satisfiesSingletonBound_extWeight (t := 3)
+    satisfiesLinearSingletonBound_extWeight (t := 3)
       (isWeightFn_blockSumRankWeight K L (Fintype.card K - 1) μ r)
-      (satisfiesSingletonBound_blockSumRankWeight K L (Fintype.card K - 1) μ r)
+      (satisfiesLinearSingletonBound_blockSumRankWeight K L (Fintype.card K - 1) μ r)
   have hcard : Fintype.card (((Fin (Fintype.card K - 1) × Fin μ) × Fin r) ⊕ Fin 3) =
       (Fintype.card K - 1) * μ * r + 3 := by
     simp [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
@@ -1012,7 +1011,7 @@ theorem isBlockExtendedMSRD_triplyExtendedMooreCode [Finite L] [DecidableEq L] {
 
 end TheoremThree
 
-/-! ### Part 3: Proposition 2 & Remark 2 -/
+/-! ### Part 3: Proposition 8 & Remark 9 -/
 
 section PropositionTwoAndRemarkTwo
 
@@ -1176,7 +1175,7 @@ private lemma not_isBlockExtendedMSRD_triplyExtendedMooreCode_of_kernel_drop [Fi
   rw [hcard] at hmsrd
   omega
 
-/-- **Remark 2, Case 1** (`main.tex:383-391, 411`): when $m = [L : K]$ is even and some block
+/-- **Remark 9, Case 1** (`main.tex:383-391, 411`): when $m = [L : K]$ is even and some block
 subspace $\mathcal{H}_{u_0}$ contains $\mathbb{F}_{q^2}$, the triply extended code is not MSRD. -/
 theorem not_isBlockExtendedMSRD_triplyExtendedMooreCode_of_even_finrank [Finite L] [DecidableEq L]
     {μ r : ℕ} (hm : Even (Module.finrank K L))
@@ -1248,7 +1247,7 @@ private lemma odd_qGeomSum_of_odd {q m : ℕ} (hq : Odd q) (hm : Odd m) : Odd (q
       omega
   rw [hsum m, hm]
 
-/-- **Remark 2, Case 2** (`main.tex:393-408, 411`): when $|K|$ and $[L : K]$ are both odd and
+/-- **Remark 9, Case 2** (`main.tex:393-408, 411`): when $|K|$ and $[L : K]$ are both odd and
 $\bigcup_{u} \mathcal{H}_u = L$, the triply extended code is not MSRD. -/
 theorem not_isBlockExtendedMSRD_triplyExtendedMooreCode_of_odd_card_odd_finrank [Finite L]
     [DecidableEq L] {μ r : ℕ}
@@ -1324,7 +1323,7 @@ theorem not_isBlockExtendedMSRD_triplyExtendedMooreCode_of_odd_card_odd_finrank 
   change 2 ≤ ∑ p : Fin (Fintype.card K - 1) × Fin μ, d p
   omega
 
-/-- **Remark 2** (`main.tex:410-412`): the triply extended code is not MSRD whenever either
+/-- **Remark 9** (`main.tex:410-412`): the triply extended code is not MSRD whenever either
 (1) $[L : K]$ is even and $\mathbb{F}_{q^2} \subseteq \mathcal{H}_{u_0}$ for some $u_0$, or
 (2) $|K|$ and $[L : K]$ are odd and $\bigcup_u \mathcal{H}_u = L$. -/
 theorem not_isBlockExtendedMSRD_triplyExtendedMooreCode_general [Finite L] [DecidableEq L]
@@ -1341,9 +1340,9 @@ theorem not_isBlockExtendedMSRD_triplyExtendedMooreCode_general [Finite L] [Deci
   · exact not_isBlockExtendedMSRD_triplyExtendedMooreCode_of_odd_card_odd_finrank K L hq hm ha_ne
       ha_norm hdim hcov
 
-/-- **Proposition 2** (`\label{prop triply extended never msrd}`, `main.tex:371-381`): when
-$[L : K]$ is even or $|K|$ is odd, a full-length triply extended linearized Reed–Solomon code
-($\mu = 1$, $r = [L : K]$) is never MSRD for the extended sum-rank metric. -/
+/-- **Proposition 8** (`main.tex:371-381`): when $[L : K]$ is even or $|K|$ is odd, a full-length
+triply extended linearized Reed–Solomon code ($\mu = 1$, $r = [L : K]$) is never MSRD for the
+extended sum-rank metric. -/
 theorem not_isBlockExtendedMSRD_triplyExtendedMooreCode_lrs [Finite L] [DecidableEq L]
     {a : Fin (Fintype.card K - 1) → L} (ha_ne : ∀ i, a i ≠ 0)
     (ha_norm : Function.Injective fun i ↦ fieldNorm K L (a i))

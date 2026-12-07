@@ -32,7 +32,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 * `furuya_domination_le_of_exists_ecc_le`: generalized eccentricity form showing that every finite
   connected $\{K^*_n, S^*_n\}$-free graph with a vertex of eccentricity at most $l$ has a
   dominating set of size at most $R(n, n)\sum_{2 \le h \le l} \alpha_{n,h} + 1$.
-* `furuya_domination_le`: diameter corollary (`\label{lem-2-indstar-01}`) for connected
+* `furuya_domination_le`: diameter corollary (Lemma 2.1) for connected
   $\{K^*_n, S^*_n\}$-free graphs with $\mathrm{diam}(H) \le l$ ($l \ge 1$).
 * `dominationNumber_le_furuya`: domination-number bound $\gamma(H) \le R(n, n)\sum_{2 \le h \le l}
   \alpha_{n,h} + 1$.
@@ -40,7 +40,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2205.14466v2`):
-* `\label{sec2}`, `\label{lem-2-indstar-01}`: `alphaFuruya`,
+* Section 2, Lemma 2.1: `alphaFuruya`,
   `furuya_domination_le_of_exists_ecc_le`, `furuya_domination_le`, `dominationNumber_le_furuya`.
 
 ## Formalization notes
@@ -49,7 +49,7 @@ Corresponds to `main.tex` (`arXiv:2205.14466v2`):
   `LayerDecomp.lean` and `InducedSP.lean`; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 
@@ -61,6 +61,7 @@ section AlphaSequence
 
 /-- Recursive sequence $\alpha_{n,h}$ from Furuya's domination lemma:
 $\alpha_{n,0} = \alpha_{n,1} = 1$, and $\alpha_{n,h+2} = R(n, (n - 1)\alpha_{n,h+1} + 1) - 1$. -/
+@[expose]
 noncomputable def alphaFuruya (n : ℕ) : ℕ → ℕ
   | 0 => 1
   | 1 => 1
@@ -618,7 +619,7 @@ theorem furuya_domination_le_of_exists_ecc_le {V : Type*} [Finite V] {n l : ℕ}
         _ = cliqueRamsey n n * (∑ h ∈ Finset.Icc 2 l, alphaFuruya n h) + 1 := by
             rw [Finset.mul_sum]
 
-/-- Furuya's domination lemma (`\label{lem-2-indstar-01}`): every finite connected
+/-- Lemma 2.1 (Furuya's domination lemma): every finite connected
 $\{K^*_n, S^*_n\}$-free graph `H` ($n \ge 1$) with $\mathrm{diam}(H) \le l$ ($l \ge 1$) has a
 dominating set $U$ with $|U| \le R(n, n) \sum_{2 \le h \le l} \alpha_{n,h} + 1$. -/
 theorem furuya_domination_le {V : Type*} [Finite V] {n l : ℕ} (hn : 1 ≤ n) (hl : 1 ≤ l)

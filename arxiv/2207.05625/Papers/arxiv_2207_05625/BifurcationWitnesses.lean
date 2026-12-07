@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A.C. Alvarez, J. Bruining, D. Marchesin,
-   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v1),
+   "Nonlinear wave interactions in geochemical modeling", arXiv:2207.05625 (arXiv:2207.05625v2),
    https://arxiv.org/abs/2207.05625, DOI: https://doi.org/10.1016/j.jde.2022.12.034. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,9 +24,9 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Intended-domain $m = 1$ (`StateSpace 1`) counterexample and concrete geometric witnesses for the
 coincidence locus, saturation inflection locus, and chemical characteristic speed gradient from
-Section 4 (`\section{Bifurcation loci}`, `Surfacecomplexx1.tex`,
+Section 4 ("Bifurcation surfaces", `Surfacecomplexx1.tex`,
 lines 593–676) of A. C. Alvarez, J. Bruining, and D. Marchesin, *Nonlinear wave interactions in
-geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
+geochemical modeling* (`arXiv:2207.05625v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,9 +49,9 @@ geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- Lemma  and Section 4.1 (`Surfacecomplexx1.tex`, lines 601–628):
+- Lemmas 4–5 and Section 4.1 (`Surfacecomplexx1.tex`, lines 601–628):
   `exists_coincidenceLocus_two_branch_witness`.
-- Section 4.2 (`\eqref{is}`, Proposition , `\eqref{fint}`, and
+- Section 4.2 (Eq. (53), Proposition 6, Eq. (54), and
   $\mathcal{C}_s$, `Surfacecomplexx1.tex`, lines 634–676):
   `exists_fderiv_chemicalSpeed_ne_zero_at_coincidence`,
   `exists_coincidenceLocus_two_branch_witness`,
@@ -59,7 +59,7 @@ geochemical modeling* (`arXiv:2207.05625v1`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-- Erratum 3 (`Surfacecomplexx1.tex`, Proposition , `\eqref{fint}`,
+- Note 3 (`Surfacecomplexx1.tex`, Proposition 6, Eq. (54),
   lines 645–675): the source claims that $(\lambda_s - \lambda_{\Lambda_i})$ factors
   unconditionally out of $\nabla \lambda_{\Lambda_i} \cdot \vec{r}_{\Lambda_i}$, classifying the
   coincidence locus $\Gamma_{\Lambda_i} = \{\lambda_s = \lambda_{\Lambda_i}\}$ as part of the
@@ -233,6 +233,171 @@ private lemma ce_chemPencil_mulVec_one :
   rw [Subsingleton.elim l 0, Pi.zero_apply, mulVec, dotProduct, Fin.sum_univ_one]
   simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, hA, hB]; norm_num
 
+private def ceExp (a c : ℝ) (z : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  a * Real.exp (c * z.ofLp 0)
+
+private lemma ceExp_at_zero (a c : ℝ) : ceExp a c 0 = a := by simp [ceExp]
+
+private lemma hasFDerivAt_ceExp (a c : ℝ) (z : EuclideanSpace ℝ (Fin 1)) :
+    HasFDerivAt (ceExp a c) ((a * c * Real.exp (c * z.ofLp 0)) •
+      (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)) z := by
+  let p₀ : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 1)
+  have hp : ∀ w : EuclideanSpace ℝ (Fin 1), (EuclideanSpace.proj (0 : Fin 1)) w = w.ofLp 0 :=
+    fun _ ↦ rfl
+  exact (((p₀.hasFDerivAt (x := z)).const_mul c).exp.const_mul a).congr_fderiv
+    (ContinuousLinearMap.ext fun v ↦ by simp only [smul_apply, smul_eq_mul, p₀, hp]; ring)
+
+private lemma hasFDerivAt_ceExp_zero (a c : ℝ) :
+    HasFDerivAt (ceExp a c) ((a * c) •
+      (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)) 0 := by
+  simpa using hasFDerivAt_ceExp a c 0
+
+private lemma fderiv_ceExp (a c : ℝ) (z : EuclideanSpace ℝ (Fin 1)) :
+    fderiv ℝ (ceExp a c) z (EuclideanSpace.single 0 1) = a * c * Real.exp (c * z.ofLp 0) := by
+  rw [(hasFDerivAt_ceExp a c z).fderiv]; simp
+
+private lemma differentiable_ceExp (a c : ℝ) : Differentiable ℝ (ceExp a c) :=
+  fun z ↦ (hasFDerivAt_ceExp a c z).differentiableAt
+
+private lemma ceRw_0 : (fun w ↦ ceRw w 0) = ceExp 2 (-(1 / 2 : ℝ)) := by
+  ext w; simp [ceRw, ceExp]
+
+private lemma ceRw_1 : (fun w ↦ ceRw w (0 : Fin 1).succ.castSucc) = ceExp 1 6 := by
+  ext w; rw [ceRw, stateVec_middle]; simp [ceExp]
+
+private lemma ceRw_2 : (fun w ↦ ceRw w (Fin.last 2)) = ceExp 1 5 := by
+  ext w; rw [ceRw, show Fin.last 2 = Fin.last (1 + 1) from rfl, stateVec_last]; simp [ceExp]
+
+private lemma ceRo_0 : (fun w ↦ ceRo w 0) = ceExp 1 (-2) := by
+  ext w; simp [ceRo, ceExp]
+
+private lemma ceRo_1 : (fun w ↦ ceRo w (0 : Fin 1).succ.castSucc) = ceExp 1 7 := by
+  ext w; rw [ceRo, stateVec_middle]; simp [ceExp]
+
+private lemma ceRo_2 : (fun w ↦ ceRo w (Fin.last 2)) = ceExp 2 (5 / 2) := by
+  ext w; rw [ceRo, show Fin.last 2 = Fin.last (1 + 1) from rfl, stateVec_last]; simp [ceExp]
+
+private def ceMatA (z : EuclideanSpace ℝ (Fin 1)) : ℝ := chemMatA (1 / 2) ceRw ceRo z 0 0
+private def ceMatB (z : EuclideanSpace ℝ (Fin 1)) : ℝ := chemMatB (1 / 2) ceRw ceRo z 0 0
+private def ceLam (_ : ℝ) (z : EuclideanSpace ℝ (Fin 1)) : ℝ := ceMatA z / ceMatB z
+
+private lemma ceMatA_eq :
+    ceMatA = fun z ↦
+      (1 / 2 : ℝ) *
+        ((ceExp 7 7 z * (ceExp 2 (-(1 / 2 : ℝ)) z - ceExp 1 (-2) z) -
+          ceExp (-2) (-2) z * (ceExp 1 6 z - ceExp 1 7 z)) *
+          (ceExp 2 (-(1 / 2 : ℝ)) z * ceExp 2 (5 / 2) z - ceExp 1 5 z * ceExp 1 (-2) z) -
+         (ceExp 5 (5 / 2) z * (ceExp 2 (-(1 / 2 : ℝ)) z - ceExp 1 (-2) z) -
+          ceExp (-2) (-2) z * (ceExp 1 5 z - ceExp 2 (5 / 2) z)) *
+          (ceExp 2 (-(1 / 2 : ℝ)) z * ceExp 1 7 z - ceExp 1 6 z * ceExp 1 (-2) z)) := by
+  ext z
+  simp only [ceMatA, chemMatA_apply, elimVarsigma_def, elimVarrho_def, elimNu_def, rhoJump_def,
+    show Fin.last (1 + 1) = Fin.last 2 from rfl, ceRo_0, ceRo_1, ceRo_2, fderiv_ceExp]
+  simp only [ceRw, ceRo, stateVec_zero, stateVec_middle,
+    show Fin.last 2 = Fin.last (1 + 1) from rfl, stateVec_last, ceExp]
+  ring
+
+private lemma ceMatB_eq :
+    ceMatB = fun z ↦
+      ceMatA z - (1 / 2 : ℝ) *
+        ((ceExp 6 6 z * (ceExp 2 (-(1 / 2 : ℝ)) z - ceExp 1 (-2) z) -
+          ceExp (-1) (-(1 / 2 : ℝ)) z * (ceExp 1 6 z - ceExp 1 7 z)) *
+          (ceExp 2 (-(1 / 2 : ℝ)) z * ceExp 2 (5 / 2) z - ceExp 1 5 z * ceExp 1 (-2) z) -
+         (ceExp 5 5 z * (ceExp 2 (-(1 / 2 : ℝ)) z - ceExp 1 (-2) z) -
+          ceExp (-1) (-(1 / 2 : ℝ)) z * (ceExp 1 5 z - ceExp 2 (5 / 2) z)) *
+          (ceExp 2 (-(1 / 2 : ℝ)) z * ceExp 1 7 z - ceExp 1 6 z * ceExp 1 (-2) z)) := by
+  ext z
+  have hA := congrFun ceMatA_eq z
+  rw [ceMatB, chemMatB_apply, mul_sub, ← chemMatA_apply, ← ceMatA, hA]
+  simp only [elimVartheta_def, elimGamma_def, elimNu_def, rhoJump_def,
+    show Fin.last (1 + 1) = Fin.last 2 from rfl, ceRw_0, ceRw_1, ceRw_2, fderiv_ceExp]
+  simp only [ceRw, ceRo, stateVec_zero, stateVec_middle,
+    show Fin.last 2 = Fin.last (1 + 1) from rfl, stateVec_last, ceExp]
+  ring
+
+private lemma differentiable_ceMatA : Differentiable ℝ ceMatA := by
+  rw [ceMatA_eq]
+  have d := differentiable_ceExp
+  exact (((((d 7 7).mul ((d 2 _).sub (d 1 _))).sub ((d (-2) _).mul ((d 1 6).sub (d 1 7)))).mul
+    (((d 2 _).mul (d 2 _)).sub ((d 1 5).mul (d 1 _)))).sub
+    ((((d 5 _).mul ((d 2 _).sub (d 1 _))).sub ((d (-2) _).mul ((d 1 5).sub (d 2 _)))).mul
+    (((d 2 _).mul (d 1 7)).sub ((d 1 6).mul (d 1 _))))).const_mul (1 / 2 : ℝ)
+
+private lemma differentiable_ceMatB : Differentiable ℝ ceMatB := by
+  rw [ceMatB_eq]
+  have d := differentiable_ceExp
+  refine differentiable_ceMatA.sub (((((((d 6 6).mul ((d 2 _).sub (d 1 _))).sub
+    ((d (-1) _).mul ((d 1 6).sub (d 1 7)))).mul
+    (((d 2 _).mul (d 2 _)).sub ((d 1 5).mul (d 1 _)))).sub
+    ((((d 5 5).mul ((d 2 _).sub (d 1 _))).sub ((d (-1) _).mul ((d 1 5).sub (d 2 _)))).mul
+    (((d 2 _).mul (d 1 7)).sub ((d 1 6).mul (d 1 _))))).const_mul (1 / 2 : ℝ)))
+
+private lemma hasFDerivAt_ceMatA_zero :
+    HasFDerivAt ceMatA ((297 / 4 : ℝ) •
+      (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)) 0 := by
+  rw [ceMatA_eq]
+  have h := hasFDerivAt_ceExp_zero
+  have hd := (((((h 7 7).mul ((h 2 (-(1 / 2))).sub (h 1 (-2)))).sub
+    ((h (-2) (-2)).mul ((h 1 6).sub (h 1 7)))).mul
+    (((h 2 (-(1 / 2))).mul (h 2 (5 / 2))).sub ((h 1 5).mul (h 1 (-2))))).sub
+    ((((h 5 (5 / 2)).mul ((h 2 (-(1 / 2))).sub (h 1 (-2)))).sub
+    ((h (-2) (-2)).mul ((h 1 5).sub (h 2 (5 / 2))))).mul
+    (((h 2 (-(1 / 2))).mul (h 1 7)).sub ((h 1 6).mul (h 1 (-2)))))).const_mul (1 / 2 : ℝ)
+  refine hd.congr_fderiv ?_
+  ext v
+  simp only [Pi.mul_apply, Pi.sub_apply, ceExp_at_zero, smul_apply, add_apply, sub_apply,
+    smul_eq_mul]
+  ring
+
+private lemma hasFDerivAt_ceMatB_zero :
+    HasFDerivAt ceMatB ((31 : ℝ) •
+      (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)) 0 := by
+  rw [ceMatB_eq]
+  have h := hasFDerivAt_ceExp_zero
+  have hd2 := (((((h 6 6).mul ((h 2 (-(1 / 2))).sub (h 1 (-2)))).sub
+    ((h (-1) (-(1 / 2))).mul ((h 1 6).sub (h 1 7)))).mul
+    (((h 2 (-(1 / 2))).mul (h 2 (5 / 2))).sub ((h 1 5).mul (h 1 (-2))))).sub
+    ((((h 5 5).mul ((h 2 (-(1 / 2))).sub (h 1 (-2)))).sub
+    ((h (-1) (-(1 / 2))).mul ((h 1 5).sub (h 2 (5 / 2))))).mul
+    (((h 2 (-(1 / 2))).mul (h 1 7)).sub ((h 1 6).mul (h 1 (-2)))))).const_mul (1 / 2 : ℝ)
+  refine (hasFDerivAt_ceMatA_zero.sub hd2).congr_fderiv ?_
+  ext v
+  simp only [Pi.mul_apply, Pi.sub_apply, ceExp_at_zero, smul_apply, add_apply, sub_apply,
+    smul_eq_mul]
+  ring
+
+private lemma ceLam_zero : ceLam (3 / 4) 0 = 9 / 2 := by
+  rw [ceLam, ceMatA, ceMatB, ce_chemMat.1, ce_chemMat.2]
+
+private lemma fderiv_ceLam_y_zero :
+    fderiv ℝ (ceLam (3 / 4)) 0 (EuclideanSpace.single 0 1) = -261 / 8 := by
+  have heq : ceLam (3 / 4) = ceMatA * ((fun y : ℝ ↦ y⁻¹) ∘ ceMatB) :=
+    funext fun z ↦ div_eq_mul_inv (ceMatA z) (ceMatB z)
+  have hinv := (hasDerivAt_inv
+    (by rw [ceMatB, ce_chemMat.2]; norm_num : ceMatB 0 ≠ 0)).comp_hasFDerivAt 0
+      hasFDerivAt_ceMatB_zero
+  have hd := hasFDerivAt_ceMatA_zero.mul hinv
+  have hproj : (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
+      (EuclideanSpace.single 0 1) = 1 := by simp
+  rw [heq, hd.fderiv]
+  simp only [Function.comp_apply, ceMatA, ceMatB, ce_chemMat.1, ce_chemMat.2, add_apply,
+    smul_apply, smul_eq_mul, hproj, mul_one]
+  norm_num
+
+private lemma ceLam_differentiableOn :
+    DifferentiableOn ℝ (Function.uncurry ceLam)
+      {q : ℝ × EuclideanSpace ℝ (Fin 1) | ceMatB q.2 ≠ 0} := by
+  have heq : Function.uncurry ceLam = fun q : ℝ × EuclideanSpace ℝ (Fin 1) ↦
+      ceMatA q.2 * (ceMatB q.2)⁻¹ :=
+    funext fun q ↦ div_eq_mul_inv (ceMatA q.2) (ceMatB q.2)
+  have hA : Differentiable ℝ (fun q : ℝ × EuclideanSpace ℝ (Fin 1) ↦ ceMatA q.2) :=
+    differentiable_ceMatA.comp differentiable_snd
+  have hB : Differentiable ℝ (fun q : ℝ × EuclideanSpace ℝ (Fin 1) ↦ ceMatB q.2) :=
+    differentiable_ceMatB.comp differentiable_snd
+  rw [heq]
+  intro q hq
+  exact ((hA q).mul ((hB q).inv hq)).differentiableWithinAt
+
 private lemma continuous_deriv2_compQuadraticWitness :
     Continuous (fun p : ℝ × EuclideanSpace ℝ (Fin 1) ↦
       deriv (deriv (fun t ↦
@@ -271,22 +436,26 @@ $(\lambda_s - \lambda_\Lambda)$ factorization of the chemical characteristic spe
 derivative when $D_y f(s, y) \neq 0$: on `StateSpace 1` with physical porosity
 $\varphi = 1 / 2 \in (0, 1)$, positive Darcy velocity $u = 1 > 0$, stationary rock adsorption
 $\rho_r = 0$, differentiable strictly positive phase densities, a differentiable compositional
-S-shaped quadratic Brooks–Corey flow $f$ with $D_y f(s, y) \neq 0$, and a nondegenerate chemical
-matrix pencil ($\mathcal{B}(y) \neq 0$) admitting external eigenvalue $\Lambda = 9 / 2 > 1$, the
-state $(s, y) = (3 / 4, 0)$ lies in `coincidenceLocus f Λ` with
-$\lambda_s = \lambda_\Lambda = 48 / 25$, while the genuine chemical right eigenvector
+S-shaped quadratic Brooks–Corey flow $f$ with $D_y f(s, y) \neq 0$, and a locally smooth chemical
+eigenvalue field $\Lambda(s, y)$ satisfying $\mathcal{B}(y) \neq 0$ and
+$((\mathcal{A} + \mathcal{A}_1) - \Lambda (\mathcal{B} + \mathcal{B}_1)) v = 0$ on an open
+neighborhood $U$ of $(s, y) = (3 / 4, 0) \in \Gamma_\Lambda$ ($\Lambda(s, y) = 9 / 2 > 1$,
+$\lambda_s = \lambda_\Lambda = 48 / 25$), the genuine chemical right eigenvector
 $r = (0, v, -1 / 10)$ satisfies $(A - \lambda_\Lambda B) r = 0$ and
-$D \lambda_\Lambda(s, y, u)(r) = -6 / 25 \neq 0$. -/
+$D \lambda_\Lambda(s, y, u)(r) = -117 / 125 \neq 0$. -/
 theorem exists_fderiv_chemicalSpeed_ne_zero_at_coincidence :
     ∃ (φ : ℝ) (rw ro rr : EuclideanSpace ℝ (Fin 1) → Fin 3 → ℝ)
       (f Λ : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ) (sStar : EuclideanSpace ℝ (Fin 1) → ℝ)
-      (s : ℝ) (y : EuclideanSpace ℝ (Fin 1)) (u : ℝ) (v : Fin 1 → ℝ) (r : StateSpace 1),
+      (s : ℝ) (y : EuclideanSpace ℝ (Fin 1)) (u : ℝ) (v : Fin 1 → ℝ) (r : StateSpace 1)
+      (U : Set (ℝ × EuclideanSpace ℝ (Fin 1))),
       (0 < φ ∧ φ < 1) ∧ 0 < u ∧
       IsParamSShapedFlow f sStar ∧
       Differentiable ℝ (Function.uncurry f) ∧
       fderiv ℝ (f s) y ≠ 0 ∧
       (Λ s y < 0 ∨ 1 < Λ s y) ∧
-      Differentiable ℝ (Function.uncurry Λ) ∧
+      IsOpen U ∧ (s, y) ∈ U ∧
+      DifferentiableOn ℝ (Function.uncurry Λ) U ∧
+      DifferentiableAt ℝ (Function.uncurry Λ) (s, y) ∧
       (∀ z j, 0 < rw z j ∧ 0 < ro z j) ∧
       (∀ j, Differentiable ℝ (fun z ↦ rw z j) ∧ Differentiable ℝ (fun z ↦ ro z j)) ∧
       (s, y) ∈ coincidenceLocus f Λ ∧
@@ -296,12 +465,15 @@ theorem exists_fderiv_chemicalSpeed_ne_zero_at_coincidence :
       (∀ z j, rr z j = 0) ∧
       rhoJump rw ro y 0 ≠ 0 ∧ elimNu rw ro y (Fin.last 2) ≠ 0 ∧
       v ≠ 0 ∧ r.2.1 = WithLp.toLp 2 v ∧
+      (∀ q ∈ U, chemMatB φ rw ro q.2 ≠ 0 ∧
+        ((chemMatA φ rw ro q.2 + chemMatA1 φ rw ro rr f q.1 q.2) -
+          Λ q.1 q.2 • (chemMatB φ rw ro q.2 + chemMatB1 φ rw ro rr f q.1 q.2)) *ᵥ v = 0) ∧
       chemMatB φ rw ro y ≠ 0 ∧
       (chemMatA φ rw ro y - Λ s y • chemMatB φ rw ro y) *ᵥ v = 0 ∧
       pencilMatrix φ rw ro rr f s y u (chemicalSpeed φ f s y u (Λ s y)) *ᵥ
         stateVec r.1 r.2.1 r.2.2 = 0 ∧
       fderiv ℝ (fun p : StateSpace 1 ↦ chemicalSpeed φ f p.1 p.2.1 p.2.2 (Λ p.1 p.2.1))
-        (s, y, u) r = -6 / 25 ∧
+        (s, y, u) r = -117 / 125 ∧
       fderiv ℝ (fun p : StateSpace 1 ↦ chemicalSpeed φ f p.1 p.2.1 p.2.2 (Λ p.1 p.2.1))
         (s, y, u) r ≠ 0 := by
   obtain ⟨sStar, hsStar, _⟩ :=
@@ -317,44 +489,69 @@ theorem exists_fderiv_chemicalSpeed_ne_zero_at_coincidence :
     rw [ceFlow_fderiv_y_at_zero (3 / 4) (by norm_num)]; norm_num
   have hfy_ne : fderiv ℝ (ceFlow (3 / 4)) 0 ≠ 0 := fun h0 ↦ by
     have h1 := hdf_y; rw [h0, zero_apply] at h1; norm_num at h1
-  have hres : coincidenceResidual ceFlow (fun _ _ ↦ 9 / 2) (3 / 4) 0 = 0 := by
-    rw [coincidenceResidual_def, hdf_s, hf_sy]; norm_num
+  have hres : coincidenceResidual ceFlow ceLam (3 / 4) 0 = 0 := by
+    rw [coincidenceResidual_def, hdf_s, hf_sy, ceLam_zero]; norm_num
   obtain ⟨hρ, hν, hB_ne⟩ := ce_pivots_ne_zero
   let v : Fin 1 → ℝ := fun _ ↦ 1
+  let U : Set (ℝ × EuclideanSpace ℝ (Fin 1)) := {q | ceMatB q.2 ≠ 0}
+  have hU_open : IsOpen U :=
+    isOpen_ne_fun (differentiable_ceMatB.continuous.comp continuous_snd) continuous_const
+  have hU_mem : ((3 / 4 : ℝ), (0 : EuclideanSpace ℝ (Fin 1))) ∈ U := by
+    change ceMatB 0 ≠ 0
+    rw [ceMatB, ce_chemMat.2]; norm_num
+  have hΛ_diffAt : DifferentiableAt ℝ (Function.uncurry ceLam) (3 / 4, 0) :=
+    ceLam_differentiableOn.differentiableAt (hU_open.mem_nhds hU_mem)
+  have hΛ_s : fderiv ℝ (fun t ↦ ceLam t 0) (3 / 4) = 0 := by
+    have hconst : (fun t ↦ ceLam t 0) = fun _ ↦ ceLam (3 / 4) 0 := rfl
+    rw [hconst]; simp
+  have hΛ_deriv_s : deriv (fun t ↦ ceLam t 0) (3 / 4) = 0 := by
+    change fderiv ℝ (fun t ↦ ceLam t 0) (3 / 4) 1 = 0
+    rw [hΛ_s]; simp
   have hfderiv_val :
       fderiv ℝ (fun p : StateSpace 1 ↦
-          chemicalSpeed (1 / 2) ceFlow p.1 p.2.1 p.2.2 ((fun _ _ ↦ (9 / 2 : ℝ)) p.1 p.2.1))
-        (3 / 4, 0, 1) (0, WithLp.toLp 2 v, -1 / 10) = -6 / 25 := by
-    have hfderiv := fderiv_chemicalSpeed_apply (1 / 2) (f := ceFlow) (Λ := fun _ _ ↦ (9 / 2 : ℝ))
-      1 (by norm_num) (ceFlow_differentiable (3 / 4, 0)) (differentiableAt_const (9 / 2 : ℝ))
+          chemicalSpeed (1 / 2) ceFlow p.1 p.2.1 p.2.2 (ceLam p.1 p.2.1))
+        (3 / 4, 0, 1) (0, WithLp.toLp 2 v, -1 / 10) = -117 / 125 := by
+    have hfderiv := fderiv_chemicalSpeed_apply (1 / 2) (f := ceFlow) (Λ := ceLam)
+      1 (by rw [ceLam_zero]; norm_num) (ceFlow_differentiable (3 / 4, 0)) hΛ_diffAt
       0 v (-1 / 10)
     rw [hfderiv, dotProduct, sum_fin_three, Fin.sum_univ_one]
     simp only [chemicalSpeedGrad_middle, chemicalSpeedGrad_last, stateVec_zero, stateVec_middle,
-      stateVec_last, hdf_y, hf_sy, v, fderiv_const_apply, zero_apply]
+      stateVec_last, hdf_y, hf_sy, ceLam_zero, fderiv_ceLam_y_zero, v]
     norm_num
-  refine ⟨1 / 2, ceRw, ceRo, 0, ceFlow, fun _ _ ↦ 9 / 2, sStar, 3 / 4, 0, 1, v,
-    (0, WithLp.toLp 2 v, -1 / 10), ⟨by norm_num, by norm_num⟩, zero_lt_one, hsStar,
-    ceFlow_differentiable, hfy_ne, Or.inr (by norm_num), differentiable_const _,
+  refine ⟨1 / 2, ceRw, ceRo, 0, ceFlow, ceLam, sStar, 3 / 4, 0, 1, v,
+    (0, WithLp.toLp 2 v, -1 / 10), U, ⟨by norm_num, by norm_num⟩, zero_lt_one, hsStar,
+    ceFlow_differentiable, hfy_ne, Or.inr (by rw [ceLam_zero]; norm_num),
+    hU_open, hU_mem, ceLam_differentiableOn, hΛ_diffAt,
     ce_densities_pos, ce_densities_differentiable,
-    mem_coincidenceLocus_iff.mpr ⟨⟨by norm_num, by norm_num⟩, by norm_num, hres⟩,
+    mem_coincidenceLocus_iff.mpr ⟨⟨by norm_num, by norm_num⟩,
+      by rw [ceLam_zero]; norm_num, hres⟩,
     by rw [saturationSpeed_def, hdf_s]; norm_num,
     (saturationSpeed_eq_chemicalSpeed_iff (by norm_num) one_ne_zero ceFlow _ _ _).2 hres,
     fun _ ↦ ⟨rfl, by simp⟩, fun _ _ ↦ rfl, hρ, hν,
-    fun hv ↦ by have h0 := congrFun hv 0; norm_num [v] at h0, rfl, hB_ne,
-    ce_chemPencil_mulVec_one, ?_, hfderiv_val, by rw [hfderiv_val]; norm_num⟩
-  ext j
-  rw [mulVec, dotProduct, sum_fin_three, Fin.sum_univ_one]
-  simp only [pencilMatrix_middle, pencilMatrix_last, xi2_def, xi3_def, chemicalSpeed_def,
-    fluxBaseMap_def, rhoJump_def, hdf_y, hf_sy, stateVec_zero, stateVec_middle, stateVec_last,
-    mul_zero, v]
-  refine Fin.cases ?_ (Fin.lastCases ?_ fun k ↦ ?_) j
-  · simp only [ceRw, ceRo, stateVec_zero, PiLp.zero_apply, mul_zero, Real.exp_zero,
-      fderiv_mul_exp_coord_zero, fderiv_exp_coord_zero]; norm_num
-  · simp only [ceRw, ceRo, Fin.succ_last, stateVec_last, PiLp.zero_apply, mul_zero,
-      Real.exp_zero, fderiv_exp_coord_zero, fderiv_mul_exp_coord_zero]; norm_num
-  · rw [Subsingleton.elim k 0]
-    simp only [ceRw, ceRo, stateVec_castSucc_succ, PiLp.zero_apply, mul_zero, Real.exp_zero,
-      fderiv_exp_coord_zero]; norm_num
+    fun hv ↦ by have h0 := congrFun hv 0; norm_num [v] at h0, rfl, ?_, hB_ne,
+    by rw [ceLam_zero]; exact ce_chemPencil_mulVec_one, ?_, hfderiv_val,
+    by rw [hfderiv_val]; norm_num⟩
+  · intro q hq
+    refine ⟨fun hB ↦ hq (by rw [ceMatB, hB]; rfl), ?_⟩
+    rw [chemPencil_eq_of_fderiv_eq_zero (1 / 2) ceRw ceRo ceFlow q.1 (fun _ ↦ by simp)]
+    ext l; rw [Subsingleton.elim l 0, Pi.zero_apply, mulVec, dotProduct, Fin.sum_univ_one]
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, ceLam, v, mul_one]
+    change ceMatA q.2 - (ceMatA q.2 / ceMatB q.2) * ceMatB q.2 = 0
+    field_simp [show ceMatB q.2 ≠ 0 from hq]
+    ring
+  · ext j
+    rw [mulVec, dotProduct, sum_fin_three, Fin.sum_univ_one]
+    simp only [pencilMatrix_middle, pencilMatrix_last, xi2_def, xi3_def, chemicalSpeed_def,
+      fluxBaseMap_def, rhoJump_def, hdf_y, hf_sy, ceLam_zero, stateVec_zero, stateVec_middle,
+      stateVec_last, mul_zero, v]
+    refine Fin.cases ?_ (Fin.lastCases ?_ fun k ↦ ?_) j
+    · simp only [ceRw, ceRo, stateVec_zero, PiLp.zero_apply, mul_zero, Real.exp_zero,
+        fderiv_mul_exp_coord_zero, fderiv_exp_coord_zero]; norm_num
+    · simp only [ceRw, ceRo, Fin.succ_last, stateVec_last, PiLp.zero_apply, mul_zero,
+        Real.exp_zero, fderiv_exp_coord_zero, fderiv_mul_exp_coord_zero]; norm_num
+    · rw [Subsingleton.elim k 0]
+      simp only [ceRw, ceRo, stateVec_castSucc_succ, PiLp.zero_apply, mul_zero, Real.exp_zero,
+        fderiv_exp_coord_zero]; norm_num
 
 /-- Intended-domain $m = 1$ positive and negative witnesses for `coincidenceLocus` and
 `saturationInflectionLocus`:

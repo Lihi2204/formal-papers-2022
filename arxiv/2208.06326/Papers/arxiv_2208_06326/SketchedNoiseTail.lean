@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Chi.Gaussian
 
 This module proves the high-probability tail bounds on sketched Gaussian noise projections and
 off-support orthogonally invariant sketched Gram coordinates needed in Section 5 of Gao and Wang
-(`arXiv:2208.06326v1`) under standard Lean axioms.
+(`arXiv:2208.06326v2`) under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,19 +1,21 @@
 # On the number of $A$-transversals in hypergraphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of János Barát, Dániel Gerbner, and Anastasia Halfpap, *"On the number of
-$A$-transversals in hypergraphs"* (`arXiv:2211.14101v1`).
+$A$-transversals in hypergraphs"* (`arXiv:2211.14101v2`).
 
 ## Formalization Notes
 
 All citations refer to the compiled LaTeX source (`main.tex`,
 strictly before `\end{document}` at line 597) of János Barát, Dániel Gerbner, and Anastasia
-Halfpap, *"On the number of $A$-transversals in hypergraphs"*, `arXiv:2211.14101v1`. Every
+Halfpap, *"On the number of $A$-transversals in hypergraphs"*, `arXiv:2211.14101v2`. Every
 counterexample witness and amended theorem below is proved under standard Lean axioms inside
 `namespace Papers.arxiv_2211_14101`.
 
 ### Statement and Proof Discrepancies
 
-#### 1. Section 1 `{1}`-transversal and `$r$-partiteness` observation (`main.tex`, line 227, `arXiv:2211.14101v1`)
+#### 1. Section 1 `{1}`-transversal and `$r$-partiteness` observation (`main.tex`, line 227, `arXiv:2211.14101v2`)
 
 - **Compiled text**: Section 1 defines an $r$-uniform hypergraph $\mathcal{H}$ to be $k$-partite
   if $V(\mathcal{H})$ can be partitioned into $k$ strongly independent parts, and states:
@@ -32,7 +34,7 @@ counterexample witness and amended theorem below is proved under standard Lean a
   `not_isKPartite_three_linkTriangleHypergraph`, and
   `isKPartite_two_of_isATransversal_singleton_one`.
 
-#### 2. Neighborhood-deletion maximality step in the proof of Theorem 1.2 (, `main.tex`, lines 351–355, `arXiv:2211.14101v1`)
+#### 2. Neighborhood-deletion maximality step in the proof of Theorem 1.2 (, `main.tex`, lines 351–355, `arXiv:2211.14101v2`)
 
 - **Compiled proof claim**: In the Section 2 proof of Theorem 1.2, for a
   $3$-uniform hypergraph $\mathcal{H}$ on $n \ge 3$ vertices and a vertex $x$ of minimum
@@ -62,7 +64,7 @@ counterexample witness and amended theorem below is proved under standard Lean a
   (`msisCount_eq_twoShadow_misCount`, `msisCount_le_sum_twoShadow_induce`) together with
   isolated-hyperedge decomposition (`msisCount_eq_three_mul_induceSubtype_of_isolated_edge`).
 
-#### 3. Upper bound `a ≤ r` in Proposition 1.4(vii) (, `main.tex`, lines 304 and 411, `arXiv:2211.14101v1`)
+#### 3. Upper bound `a ≤ r` in Proposition 1.4(vii) (, `main.tex`, lines 304 and 411, `arXiv:2211.14101v2`)
 
 - **Compiled statement and proof**: Proposition 1.4(vii) states $g_{\{a\}}^{(r)}(n) =
   h_{\{a\}}^{(r)}(n)$ for $n \ge r$, and line 411 of its proof defines
@@ -78,7 +80,7 @@ counterexample witness and amended theorem below is proved under standard Lean a
   $g_{\{4\}}^{(3)}(6) = 0 \neq 1 = h_{\{4\}}^{(3)}(6)$), and
   `maxATransversalsNoIso_singleton_eq_maxMaximalATransversals` (`1 ≤ r`, `r ≤ n`, `a ≤ r`).
 
-#### 4. Single-vertex boundary `n = 1` in Theorem 1.1 (, `main.tex`, lines 197–202, `arXiv:2211.14101v1`)
+#### 4. Single-vertex boundary `n = 1` in Theorem 1.1 (, `main.tex`, lines 197–202, `arXiv:2211.14101v2`)
 
 - **Compiled statement**: Theorem 1.1 states $\mathrm{MIS}(n) = 4 \cdot
   3^{\lfloor n/3 \rfloor - 1}$ when $n \equiv 1 \pmod 3$, without writing $n \ge 2$ (compare the
@@ -116,7 +118,7 @@ counterexample witness and amended theorem below is proved under standard Lean a
 - **Copyright**: Copyright © 2022 János Barát, Dániel Gerbner, Anastasia Halfpap (retained under
   the Creative Commons Attribution 4.0 International license; no separate verbatim copyright
   notice appears in the compiled LaTeX source).
-- **Source**: <https://arxiv.org/abs/2211.14101> (`arXiv:2211.14101v1`, submitted 2022-11-25;
+- **Source**: <https://arxiv.org/abs/2211.14101> (`arXiv:2211.14101v2`, submitted 2022-11-25;
   arXiv math.CO, 2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -126,21 +128,21 @@ counterexample witness and amended theorem below is proved under standard Lean a
   (<https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2211_14101.lean` and
   `Papers/arxiv_2211_14101/*.lean`) and companion `README.md` is an
-  AI-generated mathematical formalization adapted from `arXiv:2211.14101v1`, translating and
+  AI-generated mathematical formalization adapted from `arXiv:2211.14101v2`, translating and
   formalizing the mathematical statements and proofs in Lean 4 with statement and proof
   discrepancy notes documented in `## Formalization Notes`. No endorsement by or affiliation with
   the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2211.14101v1` (all compiled content strictly before
+- **Formalized version**: `arXiv:2211.14101v2` (all compiled content strictly before
   `\end{document}` at line 597 of `main.tex`).
 - **Shared mathematical carriers**: Uniform hypergraphs are represented on
   `TauCeti.UniformHypergraph r V`, simple graphs on Mathlib's `SimpleGraph V` with maximal
   independent set counts `SimpleGraph.misCount`, and asymptotic order-of-magnitude bounds via
   `Asymptotics.IsTheta` along `Filter.atTop`.
 - **Statement and proof discrepancies**: Four localized statement/proof discrepancies in
-  `arXiv:2211.14101v1` are documented with compiling counterexample witnesses in
+  `arXiv:2211.14101v2` are documented with compiling counterexample witnesses in
   `## Formalization Notes`:
   1. **Section 1 `{1}`-transversal `$r$-partiteness` remark**: holds at $r = 2$, whereas at $r = 3$
      the $4$-vertex no-isolated-vertex $3$-uniform hypergraph `linkTriangleHypergraph` admits $\{0\}$

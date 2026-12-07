@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul Cazeaux, Drake Clark, Rebecca Engelke,
    Philip Kim, Mitchell Luskin, "Relaxation and domain wall structure of bilayer moire systems",
-   arXiv:2211.12274 (v1), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
+   arXiv:2211.12274 (v2), https://arxiv.org/abs/2211.12274. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 This module formalizes isotropic strain (dilation), pure shear moiré geometry, domain-wall
 character and width ordering across twist, dilation, and pure shear, and the vortex (`RGBRGB`)
 versus anti-vortex (`RBGRBG`) cyclic domain-wall orientation around AA stacking nodes from
-Sections 4.2, 4.3, and 5.2 of Cazeaux, Clark, Engelke, Kim, and Luskin (`arXiv:2211.12274v1`),
+Sections 4.2, 4.3, and 5.2 of Cazeaux, Clark, Engelke, Kim, and Luskin (`arXiv:2211.12274v2`),
 under standard Lean axioms.
 
 ## Main declarations

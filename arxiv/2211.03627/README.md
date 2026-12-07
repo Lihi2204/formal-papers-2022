@@ -1,14 +1,16 @@
 # A Deep Double Ritz Method (D²RM) for Solving Partial Differential Equations Using Neural Networks
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record three minor statement discrepancies encountered while formalizing the staged LaTeX source of Carlos Uriarte, David Pardo, Ignacio Muga, and Judit Muñoz-Matute, *A Deep Double Ritz Method (D²RM) for solving Partial Differential Equations using Neural Networks* (`arXiv:2211.03627v1`, `main.tex`; *Computer Methods in Applied Mechanics and Engineering* 405 (2023), 115892). Each item cites the exact location in `main.tex`, exhibits a Lean 4 counterexample in `namespace Papers.arxiv_2211_03627` on the paper's genuine carriers satisfying all standing assumptions, and points to the amended statement proved under standard Lean axioms.
+The notes below record three minor statement discrepancies encountered while formalizing the staged LaTeX source of Carlos Uriarte, David Pardo, Ignacio Muga, and Judit Muñoz-Matute, *A Deep Double Ritz Method (D²RM) for solving Partial Differential Equations using Neural Networks* (`arXiv:2211.03627v3`, `main.tex`; *Computer Methods in Applied Mechanics and Engineering* 405 (2023), 115892). Each item cites the exact location in `main.tex`, exhibits a Lean 4 counterexample in `namespace Papers.arxiv_2211_03627` on the paper's genuine carriers satisfying all standing assumptions, and points to the amended statement proved under standard Lean axioms.
 
 ---
 
 ### 1. Test-Space Norm in the Ultraweak / Adjoint Ritz Reduction
 
-- **Source location**: Section 2.4, item (c) (*Ultraweak formulation* and `\label{adjoint_minimization}`), `main.tex`, lines 263–268 (`arXiv:2211.03627v1`).
+- **Source location**: Section 2.4, item (c) (*Ultraweak formulation* and `\label{adjoint_minimization}`), `main.tex`, lines 263–268 (`arXiv:2211.03627v3`).
 - **Source statement**: For the adjoint operator $A' : \mathcal{D}(A') \to L^2(\Omega)$ with $b(u, v) := (u, A'v)_{L^2(\Omega)}$, $\mathbb{U} := L^2(\Omega)$, and $\mathbb{V} := \mathcal{D}(A')$ *"endowed with the graph norm"*, item (c) states that $A'Tu = u$ for all $u \in \mathbb{U}$ and that the optimal test function solves
   $$Tu^* = \arg\min_{v \in \mathbb{V}} \mathcal{F}'(v), \qquad \mathcal{F}'(v) := \frac{1}{2}\lVert A'v\rVert_{L^2(\Omega)}^2 - l(v),$$
   recovering $u^* = A'Tu^*$.
@@ -23,7 +25,7 @@ The notes below record three minor statement discrepancies encountered while for
 
 ### 2. One-Based Midpoint Indexing in Algorithm 2
 
-- **Source location**: Section 3.2, Algorithm 2, `main.tex`, lines 349–354 (`arXiv:2211.03627v1`).
+- **Source location**: Section 3.2, Algorithm 2, `main.tex`, lines 349–354 (`arXiv:2211.03627v3`).
 - **Source statement**: Line 349 generates $N$ interior nodes $x_i \in (0, 1)$ for $1 \le i \le N$. Line 350 writes *"Sort $\{x_i : 1 \le i \le N\}$ so that $x_{i-1} < x_i$ for all $1 \le i \le N$"*, and line 352 defines
   $$m_0 := 0, \qquad m_i := (x_{i-1} + x_i)/2 \quad \text{for } 1 \le i \le N - 1, \qquad m_N := 1,$$
   followed by $\omega_i := m_i - m_{i-1}$ for $1 \le i \le N$.
@@ -35,7 +37,7 @@ The notes below record three minor statement discrepancies encountered while for
 
 ### 3. Optimal Test Function Formula in the Caption of Figure 16
 
-- **Source location**: Section 5.5, Figure 16 caption, `main.tex`, line 1114 (`arXiv:2211.03627v1`).
+- **Source location**: Section 5.5, Figure 16 caption, `main.tex`, line 1114 (`arXiv:2211.03627v3`).
 - **Source statement**: For the 2D strong pure convection problem $(\partial_x + \partial_y)u = \frac{3\pi}{2}\sin(\frac{3\pi}{2}(x + y))$ on $\Omega = (0, 1)^2$ with inflow condition $u(x, 0) = u(0, y) = 0$ and exact solution $u^*(x, y) = \sin(3\pi x/2)\sin(3\pi y/2)$, the caption of Figure 16 writes the exact optimal test solution as
   $$Tu^* = \frac{3\pi}{2}\sin(3\pi x/2)\sin(3\pi y/2).$$
 - **Note**: As stated in the body of Section 5.5 (`main.tex`, line 1086), in the strong variational formulation with $\mathbb{V} = L^2(\Omega)$ the trial-to-test operator $T$ is the PDE operator $\partial_x + \partial_y$. Applying $\partial_x + \partial_y$ to $u^*(x, y) = \sin(3\pi x/2)\sin(3\pi y/2)$ by the angle-addition identity gives
@@ -51,7 +53,7 @@ The notes below record three minor statement discrepancies encountered while for
 - **Title**: *A Deep Double Ritz Method (D$^2$RM) for solving Partial Differential Equations using Neural Networks*
 - **Author(s)**: Carlos Uriarte, David Pardo, Ignacio Muga, Judit Muñoz-Matute
 - **Copyright**: Copyright © 2022 Carlos Uriarte, David Pardo, Ignacio Muga, Judit Muñoz-Matute (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.03627 (`arXiv:2211.03627v1`, `arXiv:2211.03627v1`); DOI: https://doi.org/10.1016/j.cma.2023.115892; *Computer Methods in Applied Mechanics and Engineering* 405 (2023), 115892
+- **Source**: https://arxiv.org/abs/2211.03627 (`arXiv:2211.03627v3`, `arXiv:2211.03627v3`); DOI: https://doi.org/10.1016/j.cma.2023.115892; *Computer Methods in Applied Mechanics and Engineering* 405 (2023), 115892
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -61,7 +63,7 @@ The notes below record three minor statement discrepancies encountered while for
 - **Umbrella Module**: `Papers.arxiv_2211_03627` (`Papers/arxiv_2211_03627.lean`)
 - **Namespace**: `Papers.arxiv_2211_03627`
 
-This directory contains a Lean 4 formalization of the continuous variational theory, Generalized and Adjoint Ritz reductions, feedforward neural network discretizations, boundary-lifting and sequential composition operators, composite intermediate-point quadrature rules, exact 1D and 2D smooth and singular PDE benchmarks, and min–max instability theorems of `arXiv:2211.03627v1`.
+This directory contains a Lean 4 formalization of the continuous variational theory, Generalized and Adjoint Ritz reductions, feedforward neural network discretizations, boundary-lifting and sequential composition operators, composite intermediate-point quadrature rules, exact 1D and 2D smooth and singular PDE benchmarks, and min–max instability theorems of `arXiv:2211.03627v3`.
 
 Every declaration in `Papers.arxiv_2211_03627` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero `megatheorem`s.
 

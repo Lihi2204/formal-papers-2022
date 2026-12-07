@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luiz Renato Fontes, Fabio P. Machado,
    Rinaldo B. Schinazi, "Null recurrence and transience for a binomial catastrophe model in
-   random environment", arXiv:2211.14193v1, https://arxiv.org/abs/2211.14193. Original paper
+   random environment", arXiv:2211.14193v2, https://arxiv.org/abs/2211.14193. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Transfers the logarithmic moment and logarithmic tail conditions of Theorems 1, 
 `compoundRandomSumMeasure (geometricMeasure ⟨1 - p, ...⟩) μZ`, and derives the recurrence,
 transience, positive recurrence, and null recurrence criteria for the embedded catastrophe chain
 `catastropheKernel (νβ.prod (compoundRandomSumMeasure (geometricMeasure ⟨1 - p, ...⟩) μZ))`
-(`main.tex:144-151`, `584-615`) of Fontes, Machado, and Schinazi (`arXiv:2211.14193v1`) under
+(`main.tex:144-151`, `584-615`) of Fontes, Machado, and Schinazi (`arXiv:2211.14193v2`) under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 

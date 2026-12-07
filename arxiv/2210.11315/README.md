@@ -1,5 +1,7 @@
 # The Kind of Silence: Managing a Reputation for Voluntary Disclosure in Financial Markets
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2210.11315v2` (`Kind_of_Silencev-v2-arXiv.tex`, last revised `2023-02-23`; initial v1 `2022-10-20`), isolated inside `namespace Papers.arxiv_2210_11315`.
 
 ## Formalization Notes

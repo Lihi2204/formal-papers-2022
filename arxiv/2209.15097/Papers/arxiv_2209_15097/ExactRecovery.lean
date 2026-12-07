@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yubo Zhuang, Xiaohui Chen, Yun Yang,
    "Likelihood Adjusted Semidefinite Programs for Clustering Heterogeneous Data",
-   arXiv:2209.15097 (v1), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
+   arXiv:2209.15097 (v2), https://arxiv.org/abs/2209.15097. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 High-probability exact recovery guarantees (`thm:main_thm`) for the Likelihood Adjusted Semidefinite
 Program (LA-SDP) and its Burer–Monteiro factorization under heterogeneous Gaussian mixture models
-(Zhuang, Chen, Yang, `arXiv:2209.15097v1`), formalized under standard Lean axioms (`propext`,
+(Zhuang, Chen, Yang, `arXiv:2209.15097v2`), formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 1. **`thm_main_thm_explicit` & `thm_main_thm_explicit_cubic`**: explicit-constant realizations of
@@ -59,7 +59,7 @@ Program (LA-SDP) and its Burer–Monteiro factorization under heterogeneous Gaus
   `Papers/arxiv-2209.15097/AlternatingMax.lean`, `Papers/arxiv-2209.15097/ErrataWitnesses.lean`,
   and `Papers/arxiv-2209.15097/ErrataCounterexamples.lean` for formalized counterexamples and
   repairs of `prop:asdp_to_sdp`, `rem:mono`, `lem:sepa2`, `lem:sepa1`, and `thm:main_thm` in
-  `arXiv:2209.15097v1`.
+  `arXiv:2209.15097v2`.
 -/
 
 public section

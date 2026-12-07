@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rick Schieni, Chengwei Zhao, Michael
    Malisoff, Laurent Burlion, "Reference Governor Design in the Presence of Uncertain Polynomial
-   Constraints", arXiv:2211.06310 (v1), https://arxiv.org/abs/2211.06310. Original paper
+   Constraints", arXiv:2211.06310 (v2), https://arxiv.org/abs/2211.06310. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Numerical Example: Aircraft Longitudinal Dynamics
 
 This module formalizes the aircraft longitudinal control numerical example from Section 4 of
-Schieni, Zhao, Malisoff, and Burlion (`arXiv:2211.06310v1`), together with constructive
+Schieni, Zhao, Malisoff, and Burlion (`arXiv:2211.06310v2`), together with constructive
 counterexamples documenting three typographical discrepancies in the compiled preprint.
 
 ## Main declarations
@@ -73,11 +73,11 @@ counterexamples documenting three typographical discrepancies in the compiled pr
   `Papers.arxiv_2211_06310.erratum_eq29_unshifted_kernel_counterexample`,
   `Papers.arxiv_2211_06310.erratum_eq8_sigma_dim_counterexample`,
   `Papers.arxiv_2211_06310.erratum_eq21_dim_counterexample`:
-  constructive counterexamples for the compiled source discrepancies in `arXiv:2211.06310v1`.
+  constructive counterexamples for the compiled source discrepancies in `arXiv:2211.06310v2`.
 
 ## Source correspondence
 
-Formalizes Section 4 of `Main.tex` (`arXiv:2211.06310v1`) under
+Formalizes Section 4 of `Main.tex` (`arXiv:2211.06310v2`) under
 standard Lean axioms:
 - Eq. (28): `aircraftLift` and physical constants.
 - Eq. (29) (`\label{MFC_estimation}`, repaired with $t - \sigma$): `repairedLiftEstimator`,
@@ -89,7 +89,7 @@ standard Lean axioms:
   `aircraftB`, `aircraftBw`, `aircraftA_isSchurStable`, `aircraftPolyConstraint`,
   `aircraftPolyConstraint_polyEval_iff`, `aircraft_vertexConstraint_equivalence`,
   `aircraft_zero_mem_paramBox_feasible`.
-- Compiled source discrepancies in `arXiv:2211.06310v1`:
+- Compiled source discrepancies in `arXiv:2211.06310v2`:
   `erratum_eq29_unshifted_kernel_counterexample` (Eq. (29)),
   `erratum_eq8_sigma_dim_counterexample` (Eq. (8)),
   `erratum_eq21_dim_counterexample` (Eq. (21)).
@@ -908,11 +908,11 @@ theorem aircraft_zero_mem_paramBox_feasible :
 
 end DiscreteAircraft
 
-/-! ### 4. Compiled Source Discrepancy Counterexamples (`arXiv:2211.06310v1`) -/
+/-! ### 4. Compiled Source Discrepancy Counterexamples (`arXiv:2211.06310v2`) -/
 
 section Errata
 
-/-- Literal unshifted integral formula printed in Eq. (29) of `arXiv:2211.06310v1`
+/-- Literal unshifted integral formula printed in Eq. (29) of `arXiv:2211.06310v2`
 (`Main.tex:415`), where $\sigma$ appears in place of $t - \sigma$. -/
 def unshiftedLiftEstimator (_d₁ d₂ J T t : ℝ) (α u : ℝ → ℝ) : ℝ :=
   (120 / (2 * T ^ 5)) * ∫ σ in (t - T)..t,

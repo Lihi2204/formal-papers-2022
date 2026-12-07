@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 # Colour Monotonicity, Counterexamples, and RST Reductions (Section 2.1)
 
 Formalization of Section 2.1 of Deepak Bal, Alan Frieze, and Paweł Prałat,
-*Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`):
+*Rainbow spanning trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`):
 
 - `prob_rainbow_single_subset_mono`: repaired single-subset colour monotonicity for
   equitable colourings `q` vs `q + 1` via elementary symmetric polynomials and Robin Hood

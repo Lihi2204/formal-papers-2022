@@ -29,7 +29,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 In Lean with standard axioms, this module formalizes Section 2 ("Existence results for bounded
 and unbounded constraint sets") of Yunru Bai, Nicușor Costea, and Shengda Zeng, *Existence results
 for variational-quasi-hemivariational inequality systems with nonlinear couplings*
-(`arXiv:2207.07076v2`, `ERVHIS.tex`, lines 441–980).
+(`arXiv:2207.07076v3`, `ERVHIS.tex`, lines 441–980).
 
 ## Main declarations
 * Hypotheses: `Papers.arxiv_2207_07076.CondH0`, `Papers.arxiv_2207_07076.CondHB`,
@@ -45,7 +45,7 @@ for variational-quasi-hemivariational inequality systems with nonlinear coupling
   `Papers.arxiv_2207_07076.exists_coupledVHVI`.
 
 ## Source correspondence
-`ERVHIS.tex` (`arXiv:2207.07076v2`, Section 2, lines 441–980):
+`ERVHIS.tex` (`arXiv:2207.07076v3`, Section 2, lines 441–980):
 * `(H_0)`–`(H_G^1)` & `\label{BoundedCase1}` (447–584): `exists_coupledVHVI_bounded_case1`.
 * `(H_F^2)`–`(H_G^3)` & `\label{BoundedSol2}` (590–880): `exists_coupledVHVI_bounded`.
 * `(C)`, `(H_0')` & `\label{C-Z_MainRes1}` (884–980): `exists_coupledVHVI`.

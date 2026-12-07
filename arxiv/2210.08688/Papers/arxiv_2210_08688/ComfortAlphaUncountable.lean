@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -35,8 +35,8 @@ import Papers.arxiv_2210_08688.UltrapowerPLim
 /-!
 # Comfort's Question for Uncountable $\alpha < 2^{\mathfrak{c}}$
 
-This module formalizes Section 4.2 (`\label{Lemaalpha}` and Theorem 4.7 for
-$\aleph_0 < \alpha < 2^{\mathfrak{c}}$) of `arXiv:2210.08688v1`: under the cardinal arithmetic
+This module formalizes Section 4.2 (Lemma 4.6 and Theorem 4.7 for
+$\aleph_0 < \alpha < 2^{\mathfrak{c}}$) of `arXiv:2210.08688v2`: under the cardinal arithmetic
 assumption $2^{< 2^{\mathfrak{c}}} = 2^{\mathfrak{c}}$ and the existence of $2^{\mathfrak{c}}$
 pairwise Rudin–Keisler incomparable selective ultrafilters on $\mathbb{N}$, for every uncountable
 cardinal $\aleph_0 < \alpha < 2^{\mathfrak{c}}$ there exists a torsion-free Hausdorff topological
@@ -49,16 +49,16 @@ $G^\alpha$ fails to be countably compact.
   $(K_\xi)_{\xi < 2^{\mathfrak{c}}}$, forbidden-coordinate chain
   $(S_\xi)_{\xi < 2^{\mathfrak{c}}}$, caught-ultrafilter chain $(P_\xi)_{\xi < 2^{\mathfrak{c}}}$,
   and diagonalization selector $(\lambda_\xi)_{\xi < 2^{\mathfrak{c}}}$ satisfying properties
-  (i)–(vii) of `\label{Lemaalpha}`.
+  (i)–(vii) of Lemma 4.6.
 - `Papers.arxiv_2210_08688.comfort_uncountable_lt`: existence of the `Type`-level torsion-free
   Hausdorff topological Abelian group $G$ answering Comfort's question for every uncountable
   $\aleph_0 < \alpha < 2^{\mathfrak{c}}$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 4.2:
-  - Lemma -> `Papers.arxiv_2210_08688.lema_alpha`
-  - Final theorem of Section 4.2 ($\aleph_0 < \alpha < 2^{\mathfrak{c}}$) ->
+- `main.tex` (`arXiv:2210.08688v2`), Section 4.2:
+  - Lemma 4.6 -> `Papers.arxiv_2210_08688.lema_alpha`
+  - Theorem 4.7 ($\aleph_0 < \alpha < 2^{\mathfrak{c}}$) ->
     `Papers.arxiv_2210_08688.comfort_uncountable_lt`
 
 ## Formalization Notes

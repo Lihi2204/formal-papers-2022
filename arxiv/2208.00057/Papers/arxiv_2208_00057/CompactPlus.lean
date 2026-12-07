@@ -30,54 +30,54 @@ large-scale optimization.
 ## Main declarations
 
 * **General window compact S-BFGS-P representation**:
-  `Papers.«arxiv-2208.00057».csbfgspQ`, `Papers.«arxiv-2208.00057».csbfgspFactors`,
-  `Papers.«arxiv-2208.00057».csbfgspMiddle`, `Papers.«arxiv-2208.00057».csbfgspMatrix`,
-  `Papers.«arxiv-2208.00057».sbfgspHessColSeq`, and `Papers.«arxiv-2208.00057».csbfgspSeq`,
+  `Papers.arxiv_2208_00057.csbfgspQ`, `Papers.arxiv_2208_00057.csbfgspFactors`,
+  `Papers.arxiv_2208_00057.csbfgspMiddle`, `Papers.arxiv_2208_00057.csbfgspMatrix`,
+  `Papers.arxiv_2208_00057.sbfgspHessColSeq`, and `Papers.arxiv_2208_00057.csbfgspSeq`,
   together with symmetry preservation (`isSymm_csbfgspMiddle`, `isSymm_csbfgspMatrix`,
   `isSymm_csbfgspSeq`), empty-window base cases (`csbfgspMatrix_zero`, `det_csbfgspMiddle_zero`,
   `isUnit_csbfgspMiddle_zero`), and growing limited-memory window consistency
   (`csbfgspMatrix_lmColSeq_eq_csbfgspSeq_of_le`).
 * **One-step block-bordering theory and compact S-BFGS-P theorem**:
-  `Papers.«arxiv-2208.00057».csbfgspBorderEquiv`,
-  `Papers.«arxiv-2208.00057».csbfgspHat_mulVec`,
-  `Papers.«arxiv-2208.00057».dotProduct_csbfgspHat_mulVec`,
-  `Papers.«arxiv-2208.00057».csbfgspMiddle_appendCol_submatrix`,
-  `Papers.«arxiv-2208.00057».det_csbfgspMiddle_appendCol`,
-  `Papers.«arxiv-2208.00057».isUnit_csbfgspMiddle_appendCol`,
-  `Papers.«arxiv-2208.00057».sbfgspStep_csbfgspMatrix_eq`,
-  `Papers.«arxiv-2208.00057».thrm_comp_csbfgsp`,
-  `Papers.«arxiv-2208.00057».isUnit_csbfgspMiddle_seq`,
-  `Papers.«arxiv-2208.00057».det_csbfgspMiddle_seq`, and
-  `Papers.«arxiv-2208.00057».thrm_comp_csbfgsp_of_posDef`.
+  `Papers.arxiv_2208_00057.csbfgspBorderEquiv`,
+  `Papers.arxiv_2208_00057.csbfgspHat_mulVec`,
+  `Papers.arxiv_2208_00057.dotProduct_csbfgspHat_mulVec`,
+  `Papers.arxiv_2208_00057.csbfgspMiddle_appendCol_submatrix`,
+  `Papers.arxiv_2208_00057.det_csbfgspMiddle_appendCol`,
+  `Papers.arxiv_2208_00057.isUnit_csbfgspMiddle_appendCol`,
+  `Papers.arxiv_2208_00057.sbfgspStep_csbfgspMatrix_eq`,
+  `Papers.arxiv_2208_00057.thrm_comp_csbfgsp`,
+  `Papers.arxiv_2208_00057.isUnit_csbfgspMiddle_seq`,
+  `Papers.arxiv_2208_00057.det_csbfgspMiddle_seq`, and
+  `Papers.arxiv_2208_00057.thrm_comp_csbfgsp_of_posDef`.
 * **Constant known-Hessian block reduction**:
-  `Papers.«arxiv-2208.00057».csbfgspQ_mul_eq`,
-  `Papers.«arxiv-2208.00057».csbfgspFactors_mul_eq`,
-  `Papers.«arxiv-2208.00057».csbfgspMiddle_mul_eq`, and
-  `Papers.«arxiv-2208.00057».csbfgspMiddle_seq_of_const`.
+  `Papers.arxiv_2208_00057.csbfgspQ_mul_eq`,
+  `Papers.arxiv_2208_00057.csbfgspFactors_mul_eq`,
+  `Papers.arxiv_2208_00057.csbfgspMiddle_mul_eq`, and
+  `Papers.arxiv_2208_00057.csbfgspMiddle_seq_of_const`.
 * **Unified compact form and large-scale S-BFGS-P Woodbury inverse**:
-  `Papers.«arxiv-2208.00057».compactFormHessian`,
-  `Papers.«arxiv-2208.00057».isUnit_compactFormHessian_iff`,
-  `Papers.«arxiv-2208.00057».inv_compactFormHessian`,
-  `Papers.«arxiv-2208.00057».add_csbfgspMatrix_eq_compactFormHessian`,
-  `Papers.«arxiv-2208.00057».csbfgspQHat`, `Papers.«arxiv-2208.00057».csbfgspUHat`,
-  `Papers.«arxiv-2208.00057».transpose_csbfgspFactors_mul_inv_mul`,
-  `Papers.«arxiv-2208.00057».isUnit_add_csbfgspMatrix_iff`,
-  `Papers.«arxiv-2208.00057».inv_add_csbfgspMatrix`, and
-  `Papers.«arxiv-2208.00057».inv_add_csbfgspMatrix_fromCols_qHat_uHat`.
+  `Papers.arxiv_2208_00057.compactFormHessian`,
+  `Papers.arxiv_2208_00057.isUnit_compactFormHessian_iff`,
+  `Papers.arxiv_2208_00057.inv_compactFormHessian`,
+  `Papers.arxiv_2208_00057.add_csbfgspMatrix_eq_compactFormHessian`,
+  `Papers.arxiv_2208_00057.csbfgspQHat`, `Papers.arxiv_2208_00057.csbfgspUHat`,
+  `Papers.arxiv_2208_00057.transpose_csbfgspFactors_mul_inv_mul`,
+  `Papers.arxiv_2208_00057.isUnit_add_csbfgspMatrix_iff`,
+  `Papers.arxiv_2208_00057.inv_add_csbfgspMatrix`, and
+  `Papers.arxiv_2208_00057.inv_add_csbfgspMatrix_fromCols_qHat_uHat`.
 
 ## Source correspondence
 
 Anchored to `main_coap.tex` (`arXiv:2208.00057v1`):
-* Section 2.2, Theorem 2 (`\label{thrm:comp_csbfgsp}`, `\label{eq:comp_csbfgsp}`, lines 569–810):
+* Section 2.2, Theorem 2 and Eq. (11) (lines 569–810):
   `csbfgspQ`, `csbfgspFactors`, `csbfgspMiddle`, `csbfgspMatrix`, `sbfgspHessColSeq`,
   `csbfgspSeq`, `csbfgspHat_mulVec`, `dotProduct_csbfgspHat_mulVec`, `csbfgspBorderEquiv`,
   `csbfgspMiddle_appendCol_submatrix`, `det_csbfgspMiddle_appendCol`,
   `isUnit_csbfgspMiddle_appendCol`, `sbfgspStep_csbfgspMatrix_eq`, `thrm_comp_csbfgsp`,
   `isUnit_csbfgspMiddle_seq`, and `det_csbfgspMiddle_seq`.
-* Section 3.4 (`\label{subsec:large_comp}`, `\label{eq:compform}`, lines 1250–1282):
+* Section 3.4, Eq. (18) (lines 1250–1282):
   `compactFormHessian`, `isUnit_compactFormHessian_iff`, `inv_compactFormHessian`,
   `add_csbfgspMatrix_eq_compactFormHessian`, and `sbfgspFullSeq_eq_compactFormHessian`.
-* Section 3.4.2 (`\label{subsec:large_comp_p}`, lines 1299–1332):
+* Section 3.4.2 (lines 1299–1332):
   `csbfgspQHat`, `csbfgspUHat`, `transpose_csbfgspFactors_mul_inv_mul`,
   `isUnit_add_csbfgspMatrix_iff`, `inv_add_csbfgspMatrix`,
   `inv_add_csbfgspMatrix_fromCols_qHat_uHat`, `csbfgspQ_mul_eq`, and `csbfgspMiddle_mul_eq`.
@@ -92,7 +92,7 @@ explicitly in `thrm_comp_csbfgsp` and discharged automatically under positive de
 `thrm_comp_csbfgsp_of_posDef`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -106,6 +106,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Auxiliary S-BFGS-P factor matrix $Q = V + A_0 S$ combining the known-Hessian action columns $V$
 with the initial unknown-Hessian action $A_0 S$. -/
+@[expose]
 def csbfgspQ {m : ℕ} (A₀ : Matrix ι ι ℝ) (S V : Matrix ι (Fin m) ℝ) : Matrix ι (Fin m) ℝ :=
   V + A₀ * S
 
@@ -127,6 +128,7 @@ theorem csbfgspQ_zero (A₀ : Matrix ι ι ℝ) (S V : Matrix ι (Fin 0) ℝ) :
 
 /-- Outer `ι × (Fin m ⊕ Fin m)` factor matrix $\Xi = [\, Q \;\; U \,]$ of the compact S-BFGS-P
 representation, where $Q = V + A_0 S$. -/
+@[expose]
 def csbfgspFactors {m : ℕ} (A₀ : Matrix ι ι ℝ) (S U V : Matrix ι (Fin m) ℝ) :
     Matrix ι (Fin m ⊕ Fin m) ℝ :=
   Matrix.fromCols (csbfgspQ A₀ S V) U
@@ -156,6 +158,7 @@ theorem csbfgspFactors_zero (A₀ : Matrix ι ι ℝ) (S U V : Matrix ι (Fin 0)
 /-- Symmetric `(Fin m ⊕ Fin m) × (Fin m ⊕ Fin m)` middle matrix
 $$M = \begin{bmatrix} D^V + L^V + (L^V)^T + S^T A_0 S & L^U \\ (L^U)^T & -D^U \end{bmatrix}$$
 of the compact S-BFGS-P representation, where $G^V = S^T V$ and $G^U = S^T U$. -/
+@[expose]
 def csbfgspMiddle {m : ℕ} (A₀ : Matrix ι ι ℝ) (S U V : Matrix ι (Fin m) ℝ) :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ :=
   let GV := Sᵀ * V
@@ -213,6 +216,7 @@ theorem isUnit_csbfgspMiddle_zero (A₀ : Matrix ι ι ℝ) (S U V : Matrix ι (
 /-- Compact S-BFGS-P unknown-Hessian approximation
 $$A^{\mathrm{P}} = A_0 - [\, Q \;\; U \,] M^{-1} \begin{bmatrix} Q^T \\ U^T \end{bmatrix}$$
 for an arbitrary window size `m` and column matrices `S, U, V : Matrix ι (Fin m) ℝ`. -/
+@[expose]
 noncomputable def csbfgspMatrix {m : ℕ} (A₀ : Matrix ι ι ℝ) (S U V : Matrix ι (Fin m) ℝ) :
     Matrix ι ι ℝ :=
   let Q := csbfgspQ A₀ S V
@@ -250,6 +254,7 @@ theorem csbfgspMatrix_zero (A₀ : Matrix ι ι ℝ) (S U V : Matrix ι (Fin 0) 
 
 /-- Known-Hessian action vector sequence $v_i = K_{i+1} s_i$ paired with step sequence $s_i$ in
 S-BFGS-P. -/
+@[expose]
 def sbfgspHessColSeq (K : ℕ → Matrix ι ι ℝ) (s : ℕ → ι → ℝ) (i : ℕ) : ι → ℝ :=
   sbfgsHessVec (K (i + 1)) (s i)
 
@@ -270,6 +275,7 @@ theorem sbfgspHessColSeq_eq_mulVec (K : ℕ → Matrix ι ι ℝ) (s : ℕ → �
 
 /-- Full-history compact S-BFGS-P sequence at iteration `k`, formed from the first `k` columns of
 `s`, `u`, and `v_i = K_{i+1} s_i`. -/
+@[expose]
 noncomputable def csbfgspSeq (A₀ : Matrix ι ι ℝ) (K : ℕ → Matrix ι ι ℝ) (s u : ℕ → ι → ℝ)
     (k : ℕ) : Matrix ι ι ℝ :=
   csbfgspMatrix A₀ (colMatrix s k) (colMatrix u k) (colMatrix (sbfgspHessColSeq K s) k)
@@ -398,6 +404,7 @@ theorem csbfgspMiddle_appendCol {m : ℕ} {A₀ : Matrix ι ι ℝ} (hA₀ : A�
 /-- Canonical permutation equivalence `(Fin m ⊕ Fin m) ⊕ (Unit ⊕ Unit) ≃ Fin (m + 1) ⊕ Fin (m + 1)`
 grouping the existing `2m` compact indices `Fin m ⊕ Fin m` ahead of the two newly appended indices
 `(Fin.last m` in the `Q`-block and `Fin.last m` in the `U`-block`)`. -/
+@[expose]
 def csbfgspBorderEquiv (m : ℕ) : (Fin m ⊕ Fin m) ⊕ (Unit ⊕ Unit) ≃ Fin (m + 1) ⊕ Fin (m + 1) where
   toFun
     | Sum.inl (Sum.inl i) => Sum.inl i.castSucc
@@ -967,6 +974,7 @@ section LargeScaleWoodbury
 
 /-- Unified compact full-Hessian representation $\widehat{K}_0 - \Xi M^{-1} \Xi^T$ common to
 structured BFGS compact forms. -/
+@[expose]
 noncomputable def compactFormHessian {ι κ : Type*} [Fintype κ] [DecidableEq κ]
     (K₀Hat : Matrix ι ι ℝ) (Ξ : Matrix ι κ ℝ) (M : Matrix κ κ ℝ) : Matrix ι ι ℝ :=
   K₀Hat - Ξ * M⁻¹ * Ξᵀ
@@ -1076,6 +1084,7 @@ variable [DecidableEq ι]
 
 /-- Pre-solved large-scale S-BFGS-P factor $\widehat{Q} = (K_k + A_0)^{-1} Q$ obtained by solving
 linear systems with $\widehat{K}_0 = K_k + A_0$. -/
+@[expose]
 noncomputable def csbfgspQHat {m : ℕ} (Kk A₀ : Matrix ι ι ℝ) (S V : Matrix ι (Fin m) ℝ) :
     Matrix ι (Fin m) ℝ :=
   (Kk + A₀)⁻¹ * csbfgspQ A₀ S V
@@ -1092,6 +1101,7 @@ theorem csbfgspQHat_apply {m : ℕ} (Kk A₀ : Matrix ι ι ℝ) (S V : Matrix �
 
 /-- Pre-solved large-scale S-BFGS-P factor $\widehat{U} = (K_k + A_0)^{-1} U$ obtained by solving
 linear systems with $\widehat{K}_0 = K_k + A_0$. -/
+@[expose]
 noncomputable def csbfgspUHat {m : ℕ} (Kk A₀ : Matrix ι ι ℝ) (U : Matrix ι (Fin m) ℝ) :
     Matrix ι (Fin m) ℝ :=
   (Kk + A₀)⁻¹ * U

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Beugnot, Julien Mairal, Alessandro
-   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v1),
+   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v2),
    https://arxiv.org/abs/2202.13733. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 
 Real Hilbert-space quadratic optimization, ridge regression, gradient descent recurrences,
 invariant-subspace spectral decomposition, attenuation ordering, and target accuracy thresholds for
-`arXiv:2202.13733v1` under standard Lean axioms.
+`arXiv:2202.13733v2` under standard Lean axioms.
 
 ## Main declarations
 - `opNormSq`, `empiricalLoss`, `empiricalQuadLoss`, `populationLoss`,
@@ -37,19 +37,19 @@ invariant-subspace spectral decomposition, attenuation ordering, and target accu
   `alpha1Small`, `alpha1`, `paperAlpha1`: condition numbers, attenuations, and accuracy bounds.
 
 ## Source correspondence
-- `arXiv:2202.13733v1`, `main.tex` (`\label{eq:intro_model}`, Example 1 lines 58–80,
+- `arXiv:2202.13733v2`, `main.tex` (`\label{eq:intro_model}`, Example 1 lines 58–80,
   `\label{eq:gradient_descent_update}`, `\label{asmpt:notation_operator}`,
   `\label{eq:gradient_descent_update_eigen}`, `\label{asmpt:lr}`, Remark 4 line 280);
   `sections/new_proof.tex` (`\label{def:notation_estimator}`, `\label{eq:def_attenuation}`,
   Definition 9 lines 39–44, `\label{def:alpha_1}`).
 
 ## Formalization notes
-1. **Example 1 (`main.tex` line 71, `arXiv:2202.13733v1`)**: Writes `T = (1 / n) (Xᵀ X + λ I_d)`;
+1. **Example 1 (`main.tex` line 71, `arXiv:2202.13733v2`)**: Writes `T = (1 / n) (Xᵀ X + λ I_d)`;
    matching `ridgeEmpiricalRisk` requires `T = (1 / n) Xᵀ X + λ I_d` (`ridgeOperator`).
-2. **Small-step attenuation (`sections/new_proof.tex` lines 42 & 72, `arXiv:2202.13733v1`)**:
+2. **Small-step attenuation (`sections/new_proof.tex` lines 42 & 72, `arXiv:2202.13733v2`)**:
    `paperBarAs` (`1 - η_s σ_{n-1}`) omits `|·|` and `|1 - η_s σ₁|`; `barAs` takes their maximum.
 3. **Target accuracy bound (`sections/new_proof.tex` `\label{def:alpha_1}`,
-   `arXiv:2202.13733v1`)**: `paperAlpha1` uses prefactor `(1 / 2) σ_n ι_n²` and adds reciprocal
+   `arXiv:2202.13733v2`)**: `paperAlpha1` uses prefactor `(1 / 2) σ_n ι_n²` and adds reciprocal
    terms inside `log` rather than scaling the exponents; `alpha1 := min alpha1Big alpha1Small`.
 -/
 

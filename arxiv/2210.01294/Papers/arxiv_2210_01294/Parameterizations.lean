@@ -28,24 +28,24 @@ bang-track-bang intervals, and the practical saturated PI tracking parameterizat
 intervals for `arXiv:2210.01294v1`.
 
 ## Main declarations
-- `Papers.«arxiv-2210.01294».Simplex`: standard `(M - 1)`-simplex in `Fin M → ℝ`.
-- `Papers.«arxiv-2210.01294».simplex_convex`, `Papers.«arxiv-2210.01294».simplex_isCompact`:
+- `Papers.arxiv_2210_01294.Simplex`: standard `(M - 1)`-simplex in `Fin M → ℝ`.
+- `Papers.arxiv_2210_01294.simplex_convex`, `Papers.arxiv_2210_01294.simplex_isCompact`:
   convexity and compactness of `Simplex M`.
-- `Papers.«arxiv-2210.01294».OptimalParam`, `Papers.«arxiv-2210.01294».optimalParamControl`:
-  switching-point, convex-combination, and tracking-duration parameterization (`Eq. (12)`).
-- `Papers.«arxiv-2210.01294».optimalParamControl_mem_admissibleControl`: admissibility of the
+- `Papers.arxiv_2210_01294.OptimalParam`, `Papers.arxiv_2210_01294.optimalParamControl`:
+  switching-point, convex-combination, and tracking-duration parameterization (Eq. (11)).
+- `Papers.arxiv_2210_01294.optimalParamControl_mem_admissibleControl`: admissibility of the
   optimal parameterized control in `AdmissibleControl T`.
-- `Papers.«arxiv-2210.01294».optimalParam_represents_three_phase_block`: exact representation of a
+- `Papers.arxiv_2210_01294.optimalParam_represents_three_phase_block`: exact representation of a
   three-phase bang-track-bang interval by two stages of `OptimalParam`.
-- `Papers.«arxiv-2210.01294».PracticalParam`, `Papers.«arxiv-2210.01294».practicalPIControl`:
-  saturated PI controller with anti-windup integrator activation (`Eqs. (13)–(16)`).
-- `Papers.«arxiv-2210.01294».practicalPIControl_continuousOn`: continuity of the practical
+- `Papers.arxiv_2210_01294.PracticalParam`, `Papers.arxiv_2210_01294.practicalPIControl`:
+  saturated PI controller with anti-windup integrator activation (Eqs. (12)–(14)).
+- `Papers.arxiv_2210_01294.practicalPIControl_continuousOn`: continuity of the practical
   controller on `[t_start, t_end]`.
-- `Papers.«arxiv-2210.01294».existsUnique_practical_closedLoop`: existence and uniqueness of the
+- `Papers.arxiv_2210_01294.existsUnique_practical_closedLoop`: existence and uniqueness of the
   closed-loop trajectory under `practicalPIControl` via Banach contraction in a Bielecki norm.
 
 ## Source correspondence
-- `sec:parameterizations`, Eqs. (12)–(16) (`sections/parametrization.tex`).
+- Section IV, Eqs. (11)–(14) (`sections/parametrization.tex:10-40`).
 -/
 
 public section
@@ -201,12 +201,14 @@ lemma optSwitchStart_zero {L M : ℕ} (s₀ : ℝ) (dϑ : Fin M → ℝ → ℝ)
 lemma optSwitchStart_succ {L M : ℕ} (s₀ : ℝ) (dϑ : Fin M → ℝ → ℝ)
     (p : OptimalParam L M) (ℓ : Fin L) :
     optSwitchStart s₀ dϑ p (ℓ.val + 1) = optIntervalEnd s₀ dϑ p ℓ := by
-  simp [optSwitchStart, optState, ℓ.isLt, optIntervalEnd, optTrackStart]
+  rw [optIntervalEnd_def s₀ dϑ p ℓ, optTrackStart_def s₀ dϑ p ℓ]
+  simp [optSwitchStart, optState, ℓ.isLt]
 
 lemma optSwitchStart_le_optTrackStart {L M : ℕ} (s₀ : ℝ) (dϑ : Fin M → ℝ → ℝ)
     (p : OptimalParam L M) (ℓ : Fin L) :
-    optSwitchStart s₀ dϑ p ℓ.val ≤ optTrackStart s₀ dϑ p ℓ :=
-  le_add_of_nonneg_right (abs_nonneg _)
+    optSwitchStart s₀ dϑ p ℓ.val ≤ optTrackStart s₀ dϑ p ℓ := by
+  rw [optTrackStart_def s₀ dϑ p ℓ]
+  exact le_add_of_nonneg_right (abs_nonneg _)
 
 lemma optTrackStart_le_optIntervalEnd {L M : ℕ} (s₀ : ℝ) (dϑ : Fin M → ℝ → ℝ)
     (p : OptimalParam L M) (ℓ : Fin L) :
@@ -225,7 +227,7 @@ lemma optSwitchStart_mono {L M : ℕ} (s₀ : ℝ) (dϑ : Fin M → ℝ → ℝ)
       (optTrackStart_le_optIntervalEnd s₀ dϑ p ℓ)
   · simp [optSwitchStart, optState, hk]
 
-/-- Piecewise control `u(t)` induced by `OptimalParam` (`Eq. (12)`): bang control
+/-- Piecewise control `u(t)` induced by `OptimalParam` (Eq. (11)): bang control
 `Real.sign (ψ_ℓ - s(t̄_{ℓ-1}))` on `[t̄_{ℓ-1}, ť_ℓ)` followed by convex velocity tracking
 `∑ i, α_ℓ i * dϑ i t` on `[ť_ℓ, t̄_ℓ)`. -/
 noncomputable def optimalParamControl {L M : ℕ} (s₀ : ℝ) (dϑ : Fin M → ℝ → ℝ)
@@ -479,7 +481,7 @@ lemma practicalSwitchTime_def {L M : ℕ} (p : PracticalParam L M) (ℓ : ℕ) :
 @[simp]
 lemma practicalSwitchTime_zero {L M : ℕ} (p : PracticalParam L M) :
     practicalSwitchTime p 0 = 0 := by
-  simp [practicalSwitchTime]
+  simp [practicalSwitchTime_def p 0]
 
 lemma practicalSwitchTime_mono {L M : ℕ} (p : PracticalParam L M) :
     Monotone (practicalSwitchTime p) := by
@@ -503,7 +505,7 @@ lemma practicalTrackingError_def {M : ℕ} (α_ℓ : Fin M → ℝ) (ϑ : Fin M 
 
 /-- Anti-windup integrator activation time
 `t̃_ℓ = inf { t ∈ [t_start, t_end] | |Kp * e(t)| ≤ ε_tol }`, clamped at `t_end` when the threshold
-is never reached on `[t_start, t_end]` (`Eq. (16)`). -/
+is never reached on `[t_start, t_end]` (Eq. (14)). -/
 noncomputable def integratorStartTime (t_start t_end Kp ε_tol : ℝ) (e : ℝ → ℝ) : ℝ :=
   sInf (insert t_end { t ∈ Icc t_start t_end | |Kp * e t| ≤ ε_tol })
 
@@ -532,7 +534,7 @@ lemma integratorStartTime_eq_of_eq_on {t_start t_end Kp ε_tol : ℝ} {e₁ e₂
   rw [heq t ht]
 
 /-- Unsaturated PI feedback law `f^PI(t) = Kp * e(t) + Ki * ∫_{t̃}^{max(t, t̃)} e(σ) dσ`
-(`Eq. (15)`). -/
+(Eq. (13)). -/
 @[expose] noncomputable def piControllerRaw (Kp Ki t_tilde : ℝ) (e : ℝ → ℝ) (t : ℝ) : ℝ :=
   Kp * e t + Ki * ∫ σ in t_tilde..(max t t_tilde), e σ
 
@@ -541,7 +543,7 @@ lemma piControllerRaw_def (Kp Ki t_tilde : ℝ) (e : ℝ → ℝ) (t : ℝ) :
       Kp * e t + Ki * ∫ σ in t_tilde..(max t t_tilde), e σ :=
   rfl
 
-/-- Saturated practical PI controller `u(t) = min(1, max(-1, f^PI(t)))` (`Eq. (14)`). -/
+/-- Saturated practical PI controller `u(t) = min(1, max(-1, f^PI(t)))` (Eq. (12)). -/
 @[expose] noncomputable def practicalPIControl (Kp Ki ε_tol t_start t_end : ℝ)
     (e : ℝ → ℝ) (t : ℝ) : ℝ :=
   min 1 (max (-1) (piControllerRaw Kp Ki (integratorStartTime t_start t_end Kp ε_tol e) e t))

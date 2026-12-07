@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vadym Koval, Patryk Pagacz, "Matrix pencils
-   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v1),
+   with the numerical range equal to the whole complex plane", arXiv:2205.05051 (v3),
    https://arxiv.org/abs/2205.05051, DOI: https://doi.org/10.1016/j.laa.2022.10.021. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2205_05051.Defs
 
 Formalizes the signed Thompson simultaneous $*$-congruence reduction and the $2 \times 2$
 indefinite Hermitian pencil example from Section 3 of Koval and Pagacz, *Matrix pencils with the
-numerical range equal to the whole complex plane* (`arXiv:2205.05051v1`), proved under standard
+numerical range equal to the whole complex plane* (`arXiv:2205.05051v3`), proved under standard
 Lean axioms: reduction of non-isotropic Hermitian pairs to $(I_n \oplus (-I_m) \oplus 0_k,
 B_1 \oplus B_2 \oplus B_3)$ with $m \le n$, definiteness and quadratic-form helpers, and
 $W(\mathrm{diag}(1, -1)\lambda - \mathrm{diag}(2, -1)) = \mathbb{R} \setminus (1, 2)$.
@@ -43,7 +43,7 @@ $W(\mathrm{diag}(1, -1)\lambda - \mathrm{diag}(2, -1)) = \mathbb{R} \setminus (1
   `isHermitian_bebianoMatrixB`, `not_hasCommonIsotropicVec_bebiano`,
   `pencilNumericalRange_bebiano_eq`.
 
-## Source correspondence (`numericalRange.tex`, `arXiv:2205.05051v1`)
+## Source correspondence (`numericalRange.tex`, `arXiv:2205.05051v3`)
 
 - Section 3 (`\label{self-a}`, lines 271--272): `hermitianBlockDiag`,
   `numericalRange_diagonal_ofReal`, `exists_sign_congruence_signBlockDiag_and_hermitianBlockDiag`,

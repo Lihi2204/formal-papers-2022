@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v1,
+Paige Helms, "An Extremal Property of the Square Lattice", arXiv:2212.01929v2,
 https://arxiv.org/abs/2212.01929. Original paper copyright (c) 2022 Paige Helms, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -12,11 +12,11 @@ public import Papers.arxiv_2212_01929.Defs
 
 /-!
 # Unimodular Lattices, Iwasawa Coordinates, and `SO(2, ℝ)` Quotient Distances
-# (`arXiv:2212.01929v1`, Sections 1 & 3.1)
+# (`arXiv:2212.01929v2`, Sections 1 & 3.1)
 
 Lattice-quotient geometry, Iwasawa/QR coordinate identities, unit-covolume classification, and
 `SO(2, ℝ)`-quotient basis metrics for Paige Helms, *An Extremal Property of the Square Lattice*
-(`arXiv:2212.01929v1`).
+(`arXiv:2212.01929v2`).
 -/
 
 @[expose] public section

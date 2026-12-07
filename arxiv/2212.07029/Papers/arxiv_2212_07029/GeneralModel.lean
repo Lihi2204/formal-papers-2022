@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Timothy McLennan-Smith, Alexander
    Kalloniatis, Simon Watt, Zlatko Jovanoski, Harvinder Sidhu, Dale Roberts, Isaac Towers,
    "Mathematical modelling of decision cycles in a competitive environment with neutral
-   parties", arXiv:2212.07029 (v1), https://arxiv.org/abs/2212.07029. Original paper copyright
+   parties", arXiv:2212.07029 (v2), https://arxiv.org/abs/2212.07029. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ axioms.
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2212.07029v1):
+* `main.tex` (arXiv:2212.07029v2):
   * Section 4.1, `\eqref{eq:combatmodel_L}`–`\eqref{eq:combatmodel_K}` and Eq. `(4.3)`:
     `subsetMeanField`, `subsetOrderParam`, `finsetPhaseCentroid`, `generalLanchesterRHS`,
     `generalKuramotoRHS`, `IsNonCompetingPop`, `IsActivelyCompetingPop`.
@@ -69,7 +69,7 @@ axioms.
 
 ## Formalization notes
 
-* In `arXiv:2212.07029v1`, `main.tex` Section 4.2, display `(4.7)` (line 255), the competition rate
+* In `arXiv:2212.07029v2`, `main.tex` Section 4.2, display `(4.7)` (line 255), the competition rate
   specialising `\eqref{eq:combatmodel_L}` to `\eqref{eq:modelsimpleex1}`–`\eqref{eq:modelsimpleex2}`
   is printed as $F_{ji} = (1 - \delta_{ij}) \beta_i P_i$. Substituting this expression into
   $-\sum_j F_{ji} P_j I(\mathcal{O}_{T_j}, \bar{\theta}_i, \bar{\theta}_j)$ produces the

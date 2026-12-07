@@ -26,7 +26,7 @@ This module proves Section 11's explicit $S$- and $T$-transformation formulas fo
 the $i\infty$ cusp asymptotics of $\theta_{j,3}(\tau, 0) / \eta(\tau)$, and the Fourier linear
 independence of $\{\theta_{k,m}(\tau, z) + \theta_{-k,m}(\tau, z)\}_{0 \le k \le m}$ used in
 Propositions 9.3, 9.4, and 10.1 of Minoru Wakimoto, *Mock theta functions and indefinite modular
-forms II* (`arXiv:2210.02280v1`).
+forms II* (`arXiv:2210.02280v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ forms II* (`arXiv:2210.02280v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.02280v1`):
+Corresponds to `main.tex` (`arXiv:2210.02280v2`):
 - Sections 9--10, uniqueness by comparing coefficients of $[\theta_{k,m} + \theta_{-k,m}](\tau, z)$
   in Propositions 9.3, 9.4, and 10.1.
 - Section 11, $\theta_{j,3}(\tau, 0)$ $S$-transformations and leading cusp asymptotics

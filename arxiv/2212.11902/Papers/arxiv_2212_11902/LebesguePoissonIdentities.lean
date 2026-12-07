@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.RandomMeasure.Determination
 # Left-Biased Union and Window Poisson Law on the Plato Space
 
 Structural identities linking `π_σ` on `Π(ℝ^d_0 × ℝ^d)` and `ℒ_σ` on `Π_0(ℝ^d_0 × ℝ^d)` for
-*Classical gases with singular densities* (`arXiv:2212.11902v1`), proved under standard Lean axioms.
+*Classical gases with singular densities* (`arXiv:2212.11902v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Structural identities linking `π_σ` on `Π(ℝ^d_0 × ℝ^d)` and `ℒ_σ` on 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 2.3, lines 364–369).
+- `main.tex` (`arXiv:2212.11902v3`, Section 2.3, lines 364–369).
 
 ## Formalization Notes
 

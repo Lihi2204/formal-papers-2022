@@ -1,5 +1,7 @@
 # Higher Order Evolution Inequalities with Nonlinear Convolution Terms (`arXiv:2203.10911v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roberta Filippucci and Marius Ghergu, *"Higher order evolution
 inequalities with nonlinear convolution terms"* (`arXiv:2203.10911v1`, *Nonlinear Analysis*, 2022),
 comprising all formalizable compiled definitions, propositions, lemmas, theorems, corollaries, and

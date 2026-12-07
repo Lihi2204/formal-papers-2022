@@ -1,5 +1,7 @@
 # A Tractable Probability Distribution with Applications in Three-Dimensional Statistics
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of `arXiv:2212.00923v6` (`AzimiPDF_arXiv.tex`) by
 Seyed Mohammad Azimi-Abarghouyi, verified under standard Lean axioms (`propext`, `Classical.choice`,
 and `Quot.sound`).

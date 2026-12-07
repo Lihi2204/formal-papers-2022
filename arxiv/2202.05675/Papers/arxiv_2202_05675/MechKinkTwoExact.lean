@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Formalization in Lean with standard Lean axioms (`propext`, `Classical.choice`, 
 the mirror-reflection degeneracy, `N = 2` static mech-kink equations, exact closed-form radical
 solutions in `φ⁴` theory, and `N = 3` symmetric static `φ⁴` mech-kink existence and energy bounds
 from Section III.B of Filip Blaschke and Ondřej Nicolas Karpíšek, *"Mechanization of scalar field
-theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
+theory in 1+1 dimensions"* (`arXiv:2202.05675v2`):
 
 1. **Mirror-reflection symmetry (`mirrorX`, `mirrorPhi`)**: invariance of `mechLagrangian`,
    `mechEnergy`, and `MechEulerLagrange` under `x_i ↦ -x_{N-i}`, `φ_b ↦ -φ_{N-2-b}` for any even
@@ -54,12 +54,12 @@ theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
 
 ## Source correspondence
 
-- `master2.tex` (`arXiv:2202.05675v1`), Section III.B
+- `master2.tex` (`arXiv:2202.05675v2`), Section III.B
   (lines 568–614).
 
 ## Formalization Notes
 
-- Section III.B of `arXiv:2202.05675v1` omits a factor of `1 / 2` on `k_0 - k_1` in the `N = 2`
+- Section III.B of `arXiv:2202.05675v2` omits a factor of `1 / 2` on `k_0 - k_1` in the `N = 2`
   static interior equation (and the matching factor of `2` in `V(φ_1) = k_0 k_1`), whereas both
   the general-`N` law `k_{a+1} k_a = 2 V(φ_a)` later in Section III.B and the paper's closed-form
   `φ⁴` radical solution satisfy `(1 / 2) * (k_0 - k_1) + V(φ_1) * (1 / k_0 - 1 / k_1) = 0`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack Noonan, Anatoly Zhigljavsky,
    "Improving exploration strategies in large dimensions and rate of convergence of global
-   random search algorithms", arXiv:2208.11542 (v1), https://arxiv.org/abs/2208.11542. Original
+   random search algorithms", arXiv:2208.11542 (v2), https://arxiv.org/abs/2208.11542. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.RingTheory.Polynomial.Hermite.Derivative
 This module establishes the combinatorial, analytic, and cumulant-theoretic structure of Petrov's
 Edgeworth expansion in Section 5 of Noonan and Zhigljavsky, *Improving exploration strategies in
 large dimensions and rate of convergence of global random search algorithms*,
-`arXiv:2208.11542v1`, under standard Lean axioms.
+`arXiv:2208.11542v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,12 +53,12 @@ large dimensions and rate of convergence of global random search algorithms*,
 
 ## Source correspondence
 
-Corresponds to `global_random_search.tex` (`arXiv:2208.11542v1`),
+Corresponds to `global_random_search.tex` (`arXiv:2208.11542v2`),
 Section 5 (`\label{Petrov_section}`, lines 1208–1237): `\label{petrov_approx}` (lines 1212–1234).
 
 ## Formalization notes
 
-In `arXiv:2208.11542v1`, Section 5 (line 1234), for constant centers `U = constVec d a` (`a = 1/2`
+In `arXiv:2208.11542v2`, Section 5 (line 1234), for constant centers `U = constVec d a` (`a = 1/2`
 or `a = 3/4`) where the coordinate variables `(u_j - x_j)^2` are i.i.d., `\lambda_{\nu, d}` is
 independent of `d`, equaling `coordCumulant δ a ν / (√(coordVar δ a)) ^ ν`; writing
 `\gamma_\nu / \sigma_{d, \delta, U}^\nu` introduces an extra factor of `d^{-\nu / 2}`. See

@@ -1,5 +1,7 @@
 # On the Banded Toeplitz Structured Distance to Symmetric Positive Semidefiniteness (`arXiv:2204.05812v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Silvia Noschese and Lothar Reichel, *"On the banded Toeplitz structured distance to symmetric positive semidefiniteness"*, `arXiv:2204.05812v1`, *The Electronic Journal of Linear Algebra* 38 (2022), pp. 260–273.
 
 ## Formalization Notes

@@ -1,14 +1,16 @@
-# Playing Safe, Ten Years Later (`arXiv:2212.12024`)
+# Playing Safe, Ten Years Later (`arXiv:2212.12024v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Playing Safe, Ten Years Later* by Thomas Colcombet, Nathanaël Fijalkow,
-and Florian Horn (`arXiv:2212.12024`, LMCS 20(1:10), 2024).
+and Florian Horn (`arXiv:2212.12024v4`, LMCS 20(1:10), 2024).
 
 ## Source & Attribution
 
 - **Title**: *Playing Safe, Ten Years Later*
 - **Author(s)**: Thomas Colcombet, Nathanaël Fijalkow, Florian Horn
 - **Copyright**: Copyright © 2022 Thomas Colcombet, Nathanaël Fijalkow, Florian Horn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.12024 (`arXiv:2212.12024`); DOI: https://doi.org/10.46298/lmcs-20(1:10)2024
+- **Source**: https://arxiv.org/abs/2212.12024 (`arXiv:2212.12024v4`); DOI: https://doi.org/10.46298/lmcs-20(1:10)2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ and Florian Horn (`arXiv:2212.12024`, LMCS 20(1:10), 2024).
 ## Overview & Scope
 
 This formalization verifies all definitions, upper-bound lemmas, main memory characterizations,
-half-positionality criteria, and all four Section 5 applications from `arXiv:2212.12024` inside
+half-positionality criteria, and all four Section 5 applications from `arXiv:2212.12024v4` inside
 `namespace Papers.arxiv_2212_12024` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s.
 
@@ -30,10 +32,10 @@ half-positionality criteria, and all four Section 5 applications from `arXiv:221
   documented in `## Formalization Notes` below, we prove both that the literal lower bound,
   Theorem 1, and Half-Positionality Corollary fail without uncolored transitions or a neutral
   letter (`Counterexample.lean`), and that all three hold sharply once the objective admits a
-  neutral letter (`HasNeutralLetter W`, `LowerBound.lean`). For a non-empty objective (`W ≠ ⊥`)
-  with infinite residual width over a finite alphabet (`[Finite A]`), `lower_bound_of_neutral`
-  constructs a single finite-degree game via König's lemma along a ray of infinite-width residuals
-  branching into subgames requiring arbitrarily large memory.
+  neutral letter (`HasNeutralLetter W`, `LowerBound.lean`). For any non-empty safety objective
+  (`W ≠ ⊥`) with a neutral letter, `lower_bound_of_neutral` constructs a single finite-degree game
+  (along a neutral-letter ray when the residual width is infinite) requiring at least
+  `posetWidth (residuals W)` memory states, without requiring `[Finite A]`.
 
 ### Upstream Reuse
 
@@ -50,8 +52,7 @@ half-positionality criteria, and all four Section 5 applications from `arXiv:221
 
 ## Modules
 
-- `Papers/arxiv_2212_12024.lean` — root umbrella exporting all submodules.
-- `Papers/arxiv_2212_12024/Defs.lean` — arenas (`Arena`, `Arena.FiniteDegree`), plays, Eve/Adam
+- `Papers/arxiv_2212_12024/Defs.lean` — arenas (`Arena`, `Arena.isEve`, `Arena.FiniteDegree`), plays, Eve/Adam
   strategies, outcomes, memory structures (`Memory`, `MemoryStrategy`, `PositionalStrategy`,
   product arena `Arena.prodMemory`), safety conditions (`safetyCondition`), safety objectives
   (`safeObj`), left quotients (`leftQuotient`, `stepQuotient`), residuals (`residuals`),
@@ -94,17 +95,17 @@ half-positionality criteria, and all four Section 5 applications from `arXiv:221
 | Lemma 3 (`lem:upper_bound_tight_regular`, `main.tex:377-383`) | `upper_bound_tight_regular` | Unconditional |
 | Lemma 4 (`lem:upper_bound_tight_well_founded`, `main.tex:438-446`) | `upper_bound_tight_well_founded`, `mem_le_posetWidth_of_wellFounded` | Unconditional (via infinite Dilworth `exists_chain_coloring_of_posetWidth_le`) |
 | Lemma 5 (`lem:upper_bound_tight_finite_degree`, `main.tex:455-463`) | `upper_bound_tight_finite_degree`, `memFD_le_posetWidth` | Unconditional |
-| Lemma 6 (`main.tex:552-557`) | `lower_bound_finite_antichain_of_neutral`, `posetWidth_le_memFD_of_neutral`, `posetWidth_le_mem_of_neutral`, `lower_bound_of_neutral` (disproof without neutral letter: `not_lower_bound_without_neutral_letter`) | Repaired with `HasNeutralLetter W` (plus `[Finite A]` and `W ≠ ⊥` in `lower_bound_of_neutral`; see Formalization Notes) |
+| Lemma 6 (`main.tex:552-557`) | `lower_bound_finite_antichain_of_neutral`, `posetWidth_le_memFD_of_neutral`, `posetWidth_le_mem_of_neutral`, `lower_bound_of_neutral` (disproof without neutral letter: `not_lower_bound_without_neutral_letter`) | Repaired with `HasNeutralLetter W` (plus `W ≠ ⊥` in `lower_bound_of_neutral`; see Formalization Notes) |
 | Section 5, Outbidding Games & Figures 3–4 (`main.tex:649-765`) | `outbiddingObj`, `isSafety_outbiddingObj`, `infinite_residuals_outbiddingObj`, `posetWidth_residuals_outbiddingObj`, `memFD_outbiddingObj`, `exists_outbidding_infinite_memory`, `mem_outbiddingObj` | Unconditional (`memFD = 3`, `mem = ⊤`) |
 | Section 5, Energy Games Corollary (`main.tex:767-825`) | `energyObj`, `isSafety_energyObj`, `isChain_residuals_energyObj`, `wellFounded_residuals_energyObj`, `energy_games_halfPositional`, `monotone_energy_example_actions`, `infinite_residuals_basicEnergyObj` | Unconditional (all arenas) |
-| Section 5, Generalized Safety Corollary (`main.tex:827-895`) | `genSafetyObj`, `isSafety_genSafetyObj`, `hasNeutralLetter_genSafetyObj`, `posetWidth_residuals_genSafetyObj`, `genSafety_upper_bound`, `genSafety_lower_bound`, `mem_genSafetyObj_eq`, `memFD_genSafetyObj_eq` | Unconditional (`0 < k` for lower bound) |
+| Section 5, Generalized Safety Corollary (`main.tex:827-895`) | `genSafetyObj`, `isSafety_genSafetyObj`, `hasNeutralLetter_genSafetyObj`, `posetWidth_residuals_genSafetyObj`, `genSafety_upper_bound`, `genSafety_lower_bound`, `mem_genSafetyObj_eq`, `memFD_genSafetyObj_eq` | `genSafety_upper_bound` unconditional; `0 < k` for exact/lower-bound theorems (see Formalization Notes) |
 | Section 5, Boundedness Games Corollary (`main.tex:897-915`) | `boundednessObj`, `isSafety_boundednessObj`, `residuals_boundednessObj_finite`, `isChain_residuals_boundednessObj`, `boundedness_games_halfPositional`, `monotone_counter_example_actions` | Unconditional (all arenas) |
 
 ## Formalization Notes
 
 ### Neutral-Letter / Uncolored-Transition Hypothesis in the Lower Bound (`main.tex:141-145`, `286-303`, `552-615`)
 
-In Section 2 of `arXiv:2212.12024` (`main.tex:141-145`, `151`, `224`), every edge in an arena
+In Section 2 of `arXiv:2212.12024v4` (`main.tex:141-145`, `151`, `224`), every edge in an arena
 carries a color `c : E → A` (there are no uncolored `ε`-transitions). However, the lower-bound
 construction in Section 4 (Lemma 6, `main.tex:552-557`; Figure 2,
 `main.tex:613-615`) uses uncolored edges from `v'_0` to `v_1, ..., v_K` so that Eve can choose
@@ -136,8 +137,32 @@ Adding the sharp condition `HasNeutralLetter W` (`∃ e : A, ∀ w : List A, lef
 which faithfully models Figure 2's uncolored edges inside Section 2's colored-edge arena model,
 restores the full lower bound (`lower_bound_finite_antichain_of_neutral`,
 `posetWidth_le_memFD_of_neutral`, `posetWidth_le_mem_of_neutral`, and `lower_bound_of_neutral`
-under `[Finite A]` and `W ≠ ⊥`), both parts of Theorem 1 (`memFD_eq_posetWidth_of_neutral`,
+under `W ≠ ⊥`), both parts of Theorem 1 (`memFD_eq_posetWidth_of_neutral`,
 `mem_eq_posetWidth_of_wellFounded_of_neutral`), and both halves of the Half-Positionality
 Corollary (`isHalfPositionalFD_iff_isChain_of_neutral`,
 `isHalfPositional_iff_isChain_of_wellFounded_of_neutral`) in `LowerBound.lean`, together with
 the non-vacuity witness `nonvacuity_main_theorem_neutral` in `Applications.lean`.
+
+### Non-Degeneracy Hypotheses and Totalization Guards (`main.tex:552-557`, `767-780`, `832-836`, `890-895`)
+
+- **Non-empty objective (`W ≠ ⊥`) in `lower_bound_of_neutral`**: Lemma 6 (`main.tex:552-557`)
+  asserts the existence of a finite-degree game `(𝒜, W)` and initial vertex `v₀` where Eve has a
+  winning strategy; when `W = ⊥`, no winning game can exist (`not_eveWins_bot`), so `W ≠ ⊥` is
+  necessary for the witness-existence statement. Note that the inequality statements
+  `posetWidth_le_memFD_of_neutral` and `posetWidth_le_mem_of_neutral`, Theorem 1
+  (`memFD_eq_posetWidth_of_neutral`, `mem_eq_posetWidth_of_wellFounded_of_neutral`), and the
+  Half-Positionality Corollary hold unconditionally even when `W = ⊥` (where both sides equal `0`),
+  and all of these results hold over arbitrary alphabets `A : Type u` without requiring `[Finite A]`.
+- **Positive color count (`0 < k`) in Generalized Safety Games**: Section 5 (`main.tex:832-833`)
+  uses the color set `{1, ..., k}`, implicitly taking `k ≥ 1`. When `k = 0`, `genSafetyObj 0 = ⊥`
+  has empty residual set (`posetWidth (residuals (genSafetyObj 0)) = 0 = mem (genSafetyObj 0) =
+  memFD (genSafetyObj 0)`) and admits no winning game, whereas `Nat.choose 0 0 = 1`. Thus `0 < k`
+  is explicitly required in `posetWidth_residuals_genSafetyObj`, `mem_genSafetyObj_eq`,
+  `memFD_genSafetyObj_eq`, and `genSafety_lower_bound`, while `genSafety_upper_bound` holds for
+  all `k : ℕ`.
+- **Integer energy level (`ℤ → ℤ`) in Energy Games**: Section 5 (`main.tex:770-778`) defines
+  energy actions informally so that consuming energy below `0` violates non-negativity. Because
+  Lean's `ℕ` subtraction truncates at `0`, `energyLevel` and `energyObj` model actions on
+  `ℤ → ℤ` with the explicit non-negativity guard `0 ≤ energyLevel act e₀ (w.take k)`, preserving
+  the exact threshold semantics of `main.tex:778` (while `boundednessObj` uses `ℕ → ℕ` actions
+  bounded above by `N`).

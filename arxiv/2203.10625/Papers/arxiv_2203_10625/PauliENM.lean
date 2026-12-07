@@ -20,7 +20,7 @@ public import TauCeti.LinearAlgebra.Matrix.Pauli
 This module formalizes the qubit Pauli specialization of the affine Bloch representation and the
 Hall--Cresser--Li--Andersson eternally non-Markovian (ENM) Pauli channel from Section I of Shrikant
 Utagi, Subhashish Banerjee, and R. Srikanth, *On the eternal non-Markovianity of non-unital quantum
-channels* (`arXiv:2203.10625v1`, L177--195).
+channels* (`arXiv:2203.10625v2`, L177--195).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Towards the Standard Majorana Representations of 3-Transposition Groups (`arXiv:2203.10801v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Albert Gevorgyan, *"Towards the standard Majorana representations of 3-transposition groups"* (`arXiv:2203.10801v1`, `math.RT`, 2022), organized under `Papers/arxiv_2203_10801/` inside `namespace Papers.arxiv_2203_10801`.
 
 ## Source & Attribution

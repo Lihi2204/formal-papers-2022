@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Sébastien Bubeck, Sinho
    Chewi, Yin Tat Lee, Felipe Suarez, Yi Zhang, "Learning threshold neurons via the "edge of
-   stability"", arXiv:2212.07469 (v1), https://arxiv.org/abs/2212.07469v1. Original paper
+   stability"", arXiv:2212.07469 (v2), https://arxiv.org/abs/2212.07469v2. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ initial crossing-gap lower bound for the single-neuron objective $f(x, y) = \ell
 
 ## Source correspondence
 
-`main_neurips.tex` (`arXiv:2212.07469v1`, Section C.2):
+`main_neurips.tex` (`arXiv:2212.07469v2`, Section C.2):
 - `Lemma 7`: `gd_crossing_dichotomy`, `singleNeuron_crossing`,
   `gd_crossing_time_or_limit`.
 - `Lemma 8`: `gdY_sq_succ_ge`, `singleNeuron_initial_gap`.

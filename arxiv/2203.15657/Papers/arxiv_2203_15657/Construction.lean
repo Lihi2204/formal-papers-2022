@@ -832,28 +832,30 @@ theorem isZpZp2AdditiveGHCodeOfType_ghAdditiveCodeWith {p : ℕ} [Fact p.Prime] 
   exact ⟨hasCodeType_ghAdditiveCodeWith t₁ t₂ ha ht₁ ht₂,
     isZpZp2AdditiveGHCode_ghAdditiveCodeWith t₁ t₂ ha ht₁ ht₂⟩
 
-/-- Theorem: $\mathcal{H}_p^{1,1}$ is a $\mathbb{Z}_p\mathbb{Z}_{p^2}$-additive
-GH code. -/
+/-- Theorem 3.1 (`main.tex:393-403`): $\mathcal{H}_p^{1,1}$ is a
+$\mathbb{Z}_p\mathbb{Z}_{p^2}$-additive GH code. -/
 theorem isZpZp2AdditiveGHCode_one_one {p : ℕ} [Fact p.Prime] :
     IsZpZp2AdditiveGHCode p (alpha1 p 1 1) (alpha2 p 1 1) (ghAdditiveCode p 1 1) := by
   rw [ghAdditiveCode_def]
   exact isZpZp2AdditiveGHCode_ghAdditiveCodeWith 1 1 (isValidGenTuple_standardGenTuple p)
     le_rfl le_rfl
 
-/-- Theorem: $\mathcal{H}_p^{1,1}$ has additive GH type `(p, p - 1; 1, 1)`. -/
+/-- Theorem 3.1 (`main.tex:393-403`): $\mathcal{H}_p^{1,1}$ has additive GH type
+`(p, p - 1; 1, 1)`. -/
 theorem isZpZp2AdditiveGHCodeOfType_one_one {p : ℕ} [Fact p.Prime] :
     IsZpZp2AdditiveGHCodeOfType p (alpha1 p 1 1) (alpha2 p 1 1) 1 1 (ghAdditiveCode p 1 1) := by
   rw [ghAdditiveCode_def]
   exact isZpZp2AdditiveGHCodeOfType_ghAdditiveCodeWith 1 1 (isValidGenTuple_standardGenTuple p)
     le_rfl le_rfl
 
-/-- Theorem: for `t₁, t₂ ≥ 1`, $H_p^{t_1, t_2}$ is a generalized Hadamard code. -/
+/-- Theorem 3.2 (`main.tex:440-442`): for `t₁, t₂ ≥ 1`, $H_p^{t_1, t_2}$ is a generalized Hadamard
+code. -/
 theorem isGenHadamardCode_ghLinearCode {p : ℕ} [Fact p.Prime] (t₁ t₂ : ℕ)
     (ht₁ : 1 ≤ t₁) (ht₂ : 1 ≤ t₂) : Coding.IsGenHadamardCode p (ghLinearCode p t₁ t₂) := by
   rw [ghLinearCode_def]
   exact isGenHadamardCode_ghLinearCodeWith t₁ t₂ (isValidGenTuple_standardGenTuple p) ht₁ ht₂
 
-/-- Theorem: $\mathcal{H}_p^{t_1, t_2}$ is a
+/-- Theorem 3.2 (`main.tex:440-442`): $\mathcal{H}_p^{t_1, t_2}$ is a
 $\mathbb{Z}_p\mathbb{Z}_{p^2}$-additive GH code. -/
 theorem isZpZp2AdditiveGHCode_ghAdditiveCode {p : ℕ} [Fact p.Prime] (t₁ t₂ : ℕ)
     (ht₁ : 1 ≤ t₁) (ht₂ : 1 ≤ t₂) :
@@ -861,7 +863,7 @@ theorem isZpZp2AdditiveGHCode_ghAdditiveCode {p : ℕ} [Fact p.Prime] (t₁ t₂
   rw [ghAdditiveCode_def]
   exact isZpZp2AdditiveGHCode_ghAdditiveCodeWith t₁ t₂ (isValidGenTuple_standardGenTuple p) ht₁ ht₂
 
-/-- Theorem: $\mathcal{H}_p^{t_1, t_2}$ has additive GH type
+/-- Theorem 3.2 (`main.tex:440-442`): $\mathcal{H}_p^{t_1, t_2}$ has additive GH type
 `(α₁, α₂; t₁, t₂)`. -/
 theorem isZpZp2AdditiveGHCodeOfType_ghAdditiveCode {p : ℕ} [Fact p.Prime] (t₁ t₂ : ℕ)
     (ht₁ : 1 ≤ t₁) (ht₂ : 1 ≤ t₂) :
@@ -875,8 +877,8 @@ end GHConstruction
 
 section ParametersAndRemarks
 
-/-- Proposition (Section 3, p. 6): parameters `(t, α₁, α₂)` of $H_p^{t_1, t_2}$ of length
-`p ^ t`. -/
+/-- Proposition 3.2 (Section 3, `main.tex:447-449`): parameters `(t, α₁, α₂)` of
+$H_p^{t_1, t_2}$ of length `p ^ t`. -/
 theorem params_of_ghLinearCode_length_eq_pow {p : ℕ} [Fact p.Prime] (t₁ t₂ t : ℕ)
     (ht₁ : 1 ≤ t₁) (ht₂ : 1 ≤ t₂) (ht : 2 ≤ t)
     (hlen : alpha1 p t₁ t₂ + p * alpha2 p t₁ t₂ = p ^ t) :
@@ -897,7 +899,7 @@ theorem hammingMinDist_ghLinearCode {p : ℕ} [Fact p.Prime] (t₁ t₂ : ℕ)
       (p - 1) * ((alpha1 p t₁ t₂ + p * alpha2 p t₁ t₂) / p) :=
   (isGenHadamardCode_ghLinearCode t₁ t₂ ht₁ ht₂).hammingMinDist_eq (Fact.out : p.Prime).two_le
 
-/-- Remark: minimum Hamming distance `p * (p - 1)` of
+/-- Remark 3.2 (`main.tex:475-477`): minimum Hamming distance `p * (p - 1)` of
 $H_p^{1,1}$. -/
 theorem hammingMinDist_ghLinearCode_one_one {p : ℕ} [Fact p.Prime] :
     Set.hammingMinDist (ghLinearCode p 1 1) = p * (p - 1) := by
@@ -907,12 +909,12 @@ theorem hammingMinDist_ghLinearCode_one_one {p : ℕ} [Fact p.Prime] :
   rw [(isGenHadamardCode_ghLinearCode 1 1 le_rfl le_rfl).hammingMinDist_eq_of_eq hp.two_le hlen,
     Nat.mul_comm]
 
-/-- Remark: `0 < α₂(p, t₁, t₂)` for `t₁, t₂ ≥ 1`. -/
+/-- Remark 3.3 (`main.tex:479-481`): `0 < α₂(p, t₁, t₂)` for `t₁, t₂ ≥ 1`. -/
 theorem ghLinearCode_alpha2_pos (p t₁ t₂ : ℕ) [Fact p.Prime] (ht₁ : 1 ≤ t₁) (ht₂ : 1 ≤ t₂) :
     0 < alpha2 p t₁ t₂ :=
   alpha2_pos p t₁ t₂ (Fact.out : p.Prime).two_le ht₁ ht₂
 
-/-- Remark: any $\mathbb{Z}_p\mathbb{Z}_{p^2}$-additive code with
+/-- Remark 3.3 (`main.tex:479-481`): any $\mathbb{Z}_p\mathbb{Z}_{p^2}$-additive code with
 `α₂ = 0` yields $\mathbb{Z}_p$-linear codes on its left projection and under `mixedGrayMap`. -/
 theorem isLinearCode_of_alpha2_zero (p α₁ : ℕ) (C : ZpZp2AdditiveCode p α₁ 0) :
     Coding.IsLinearCode (ZMod p) (Prod.fst '' (C : Set (MixedWord p α₁ 0))) ∧

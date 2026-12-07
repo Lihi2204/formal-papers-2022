@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucas Blakeslee,
-"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v1),
+"On the Genus of Random Regular Graphs", arXiv:2210.15162 (v2),
 https://arxiv.org/abs/2210.15162. Original paper copyright (c) 2022 Lucas Blakeslee,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
@@ -60,7 +60,7 @@ for random `d`-regular simple graphs:
 
 ## Source correspondence
 
-`arXiv:2210.15162v1`, Section 2 (Results):
+`arXiv:2210.15162v2`, Section 2 (Results):
 - `\label{thm:one}`, cycle-appearance probability `< (d / n) ^ t`:
   `uniformRegularMeasure_real_cycle_lt_div_pow`.
 - `\label{thm:one}`, expected short-cycle upper-bound sum

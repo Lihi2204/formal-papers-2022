@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2205.03428v1`
+# Formalization of `arXiv:2205.03428v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of Alessandro Podo and Filippo Revello, *"Integer solutions to the
-anomaly equations for a class of chiral gauge theories"*, `arXiv:2205.03428v1`
+anomaly equations for a class of chiral gauge theories"*, `arXiv:2205.03428v3`
 (`https://arxiv.org/abs/2205.03428`), published in *Physical Review D* 106 (2022) 116020
 (`https://doi.org/10.1103/PhysRevD.106.116020`).
 
@@ -10,7 +12,7 @@ anomaly equations for a class of chiral gauge theories"*, `arXiv:2205.03428v1`
 - **Title**: *Integer solutions to the anomaly equations for a class of chiral gauge theories*
 - **Author(s)**: Alessandro Podo, Filippo Revello
 - **Copyright**: Copyright © 2022 Alessandro Podo, Filippo Revello (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.03428 (`arXiv:2205.03428v1`); DOI: https://doi.org/10.1103/PhysRevD.106.116020; arXiv hep-th (2022)
+- **Source**: https://arxiv.org/abs/2205.03428 (`arXiv:2205.03428v3`); DOI: https://doi.org/10.1103/PhysRevD.106.116020; arXiv hep-th (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ anomaly equations for a class of chiral gauge theories"*, `arXiv:2205.03428v1`
 ## Scope
 
 - **Scope**: Formalizes all compiled mathematical derivations in Sections 2, 3, 4, and 5 and
-  Appendix A of `integers.tex` (`arXiv:2205.03428v1`), with
+  Appendix A of `integers.tex` (`arXiv:2205.03428v3`), with
   zero `sorry`s:
   - Full compact semisimple unitary representation framework (`𝔤 →ₗ⁅ℝ⁆ LieAlgebra.Unitary.u V`),
     trace-form Dynkin indices (`suFundTraceForm N` giving `T(1) = 0`, `T(N) = T(N̄) = 1`,
@@ -43,7 +45,7 @@ anomaly equations for a class of chiral gauge theories"*, `arXiv:2205.03428v1`
 
 ## Formalization Notes
 
-During formalization of `integers.tex` (`arXiv:2205.03428v1`),
+During formalization of `integers.tex` (`arXiv:2205.03428v3`),
 five substantive statement discrepancies and five minor typographical misprints were identified;
 every substantive discrepancy has both a compiling genuine-representation counterexample in
 [`Errata.lean`](Papers/arxiv_2205_03428/Errata.lean) and a sharp repaired theorem verified under standard Lean axioms:

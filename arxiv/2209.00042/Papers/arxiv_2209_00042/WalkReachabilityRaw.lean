@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fernando H. C. Dias, Lucia Williams, Brendan Mumey, and Alexandru I. Tomescu, "Minimum Flow
-Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v1),
+Decomposition in Graphs with Cycles using Integer Linear Programming", arXiv:2209.00042 (v4),
 https://arxiv.org/abs/2209.00042. Original paper copyright (c) 2022 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Papers.arxiv_2209_00042.WalkDecomposition
 # Raw Walk Reachability ILP Characterization
 
 Formalizes Section 3.3 walk-reachability foundations of Dias, Williams, Mumey, and
-Tomescu (`arXiv:2209.00042v1`):
+Tomescu (`arXiv:2209.00042v4`):
 
 1. **Reachability characterization of $s$–$t$ walks (Lemma 2, )**:
    `exists_arrowWalk_iff_unit_balance_of_reachable` and `reach_source_iff_active_vertex_reachable`.
@@ -29,7 +29,7 @@ Tomescu (`arXiv:2209.00042v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2209.00042v1`): Section 3.3 (lines 514–661).
+- `main.tex` (`arXiv:2209.00042v4`): Section 3.3 (lines 514–661).
 -/
 
 public section

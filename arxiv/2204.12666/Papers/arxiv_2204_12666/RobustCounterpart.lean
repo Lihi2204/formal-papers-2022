@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaotong Guo, Baichuan Mo, Haris N.
    Koutsopoulos, Shenhao Wang, Jinhua Zhao, "Transit Frequency Setting Problem with Demand
-   Uncertainty", arXiv:2204.12666 (v1), https://arxiv.org/abs/2204.12666. Original paper
+   Uncertainty", arXiv:2204.12666 (v2), https://arxiv.org/abs/2204.12666. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Budgeted Uncertainty Set, Adaptive Robust TFSP `(RO')`, and Robust Counterpart `(RC)`
 
-Formalization of Section 3.4 of `arXiv:2204.12666v1`:
+Formalization of Section 3.4 of `arXiv:2204.12666v2`:
 
 1. **Budgeted demand uncertainty set `\mathcal{U}(\Gamma)`** (`eq:budget_set`):
    `zetaUncertaintySet` (in scaled deviations `\zeta_t^{o,d}`),
@@ -66,7 +66,7 @@ Formalization of Section 3.4 of `arXiv:2204.12666v1`:
 Corresponds to Section 3.4 (`\label{eq:budget_set}`, `\label{eq:robust_model}`,
 `\label{eq:reformulation_eta}`, `\label{eq:robust_model_2}`, `\label{lemma:budget_RC}`,
 `\label{eq:robust_counterpart}`) of `main.tex`
-(`arXiv:2204.12666v1`).
+(`arXiv:2204.12666v2`).
 
 ## Formalization notes
 

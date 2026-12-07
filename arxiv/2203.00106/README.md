@@ -1,5 +1,7 @@
 # Touching multifunctions on a Hilbert space (`arXiv:2203.00106`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Stephen Simons, *Touching multifunctions
 on a Hilbert space* (`arXiv:2203.00106`).
 
@@ -17,7 +19,7 @@ None.
 - **Title**: *Touching multifunctions on a Hilbert space*
 - **Author**: Stephen Simons
 - **Copyright**: Copyright © 2022 Stephen Simons (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2203.00106> (`arXiv:2203.00106`, submitted `2022-02-28`; staged
+- **Source**: <https://arxiv.org/abs/2203.00106> (`arXiv:2203.00106v1`, submitted `2022-02-28`; staged
   at `main.tex` and `SOURCE_LICENSE.txt`.
   Because `arxiv_metadata.json` is not present in the staged source directory, no `vN` revision
   suffix is recorded locally.)

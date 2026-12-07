@@ -1,16 +1,18 @@
-# Formalization of *"A Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v1`)
+# Formalization of *"A Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-**Paper**: Guanlong Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius invariant function spaces"*, `arXiv:2208.03706v1` (https://arxiv.org/abs/2208.03706, 2022).
+**Paper**: Guanlong Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius invariant function spaces"*, `arXiv:2208.03706v2` (https://arxiv.org/abs/2208.03706, 2022).
 
-All main theorems, propositions, and lemmas of `arXiv:2208.03706v1` hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two minor statement discrepancies in auxiliary/background items in `main.tex` were identified during formalization; neither affects any main result of the paper.
+All main theorems, propositions, and lemmas of `arXiv:2208.03706v2` hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two minor statement discrepancies in auxiliary/background items in `main.tex` were identified during formalization; neither affects any main result of the paper.
 
 ---
 
 ### 1. Section 3, Lemma D (`main.tex` lines 409–415): Unbounded Analytic Weights at $p^* > 0$
 
-- **Source statement (`arXiv:2208.03706v1`, `main.tex` lines 409–415)**: Citing Corollary 2.4 of F. Pérez-González and J. Rättyä (*Inner functions in the Möbius invariant Besov-type spaces*, Proc. Edinb. Math. Soc. **52** (2009), 751–770), Lemma D states that for any inner function $S$, exponents $1 \le p < \infty$, $-2 < q < \infty$, and $0 \le s, p^* < \infty$ with $p > q + s + 1 > 0$, any analytic function $f \in H(\mathbb{D})$, and any $a \in \mathbb{D}$, the weighted integrals
+- **Source statement (`arXiv:2208.03706v2`, `main.tex` lines 409–415)**: Citing Corollary 2.4 of F. Pérez-González and J. Rättyä (*Inner functions in the Möbius invariant Besov-type spaces*, Proc. Edinb. Math. Soc. **52** (2009), 751–770), Lemma D states that for any inner function $S$, exponents $1 \le p < \infty$, $-2 < q < \infty$, and $0 \le s, p^* < \infty$ with $p > q + s + 1 > 0$, any analytic function $f \in H(\mathbb{D})$, and any $a \in \mathbb{D}$, the weighted integrals
   $$\text{(a)}\quad \int_{\mathbb{D}} |f(z)|^{p^*} (1 - |S(z)|^2)^p (1 - |z|^2)^{q - p} (1 - |\sigma_a(z)|^2)^s \, dm(z)$$
   and
   $$\text{(b)}\quad \int_{\mathbb{D}} |f(z)|^{p^*} |S'(z)|^p (1 - |z|^2)^q (1 - |\sigma_a(z)|^2)^s \, dm(z)$$
@@ -24,13 +26,13 @@ All main theorems, propositions, and lemmas of `arXiv:2208.03706v1` hold under s
 - **Amended statements and downstream impact**:
   1. The one-sided Schwarz–Pick inequality $\text{(b)} \le \text{(a)}$ holds unconditionally for all $p \ge 0$ and all $q, s, p^* \in \mathbb{R}$ (`Papers.arxiv_2208_03706.innerDerivIntegral_le_innerDefectIntegral` in `Papers/arxiv-2208.03706/ForelliRudin.lean`).
   2. Full two-sided comparability $\text{(a)} \asymp \text{(b)}$ holds at $p^* = 0$ across the stated parameter range $1 \le p < \infty$, $-2 < q < \infty$, $0 \le s < \infty$, $p > q + s + 1 > 0$ (`Papers.arxiv_2208_03706.innerDefectIntegral_comparable_zero` in `Papers/arxiv-2208.03706/LemmaD.lean`).
-  3. In `arXiv:2208.03706v1`, Lemma D is applied solely with $p^* = 0$ ($f \equiv 1$) in Equation (3.8) of the proof of Lemma 3.2 (`main.tex` line 464), so Lemma 3.2, Theorem 3.3, and all other results of the paper remain unaffected.
+  3. In `arXiv:2208.03706v2`, Lemma D is applied solely with $p^* = 0$ ($f \equiv 1$) in Equation (3.8) of the proof of Lemma 3.2 (`main.tex` line 464), so Lemma 3.2, Theorem 3.3, and all other results of the paper remain unaffected.
 
 ---
 
 ### 2. Section 4, Inline Remark on $N_{p, s}$ (`main.tex` line 675): Triviality for $2p + s \le 1$
 
-- **Source statement (`arXiv:2208.03706v1`, `main.tex` lines 671–675)**: After defining $N_{p, s}$ as the space of analytic functions $A \in H(\mathbb{D})$ satisfying
+- **Source statement (`arXiv:2208.03706v2`, `main.tex` lines 671–675)**: After defining $N_{p, s}$ as the space of analytic functions $A \in H(\mathbb{D})$ satisfying
   $$\sup_{w \in \mathbb{D}} \int_{\mathbb{D}} |A(z)|^p (1 - |z|^2)^{2p - 2} (1 - |\sigma_w(z)|^2)^s \, dm(z) < \infty,$$
   line 675 remarks: *"Clearly, if $0 < p < \infty$ and $0 < s < \infty$ with $2p + s \le 1$, then $N_{p, s}$ contains only constant functions."*
 - **Note**: Unlike $F(p, p-2, s)$, whose defining integral weights $|f'(z)|^p$ (vanishing on all constants), the defining integral of $N_{p, s}$ weights $|A(z)|^p$ directly without a derivative. Evaluating at $w = 0$ gives $\int_{\mathbb{D}} |A(z)|^p (1 - |z|^2)^{2p + s - 2} \, dm(z)$; when $2p + s \le 1$, the radial exponent satisfies $2p + s - 2 \le -1$, so $\int_{\mathbb{D}} (1 - |z|^2)^{2p + s - 2} \, dm(z) = +\infty$. Consequently, no nonzero constant function belongs to $N_{p, s}$, and $N_{p, s} = \{0\}$ consists solely of the zero function on $\mathbb{D}$.
@@ -42,19 +44,19 @@ All main theorems, propositions, and lemmas of `arXiv:2208.03706v1` hold under s
 - **Title**: *A Carleson type measure and a family of Möbius invariant function spaces*
 - **Author(s)**: Guanlong Bao, Fangqin Ye
 - **Copyright**: Copyright © 2022 Guanlong Bao, Fangqin Ye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.03706 (`arXiv:2208.03706v1`); arXiv math.CV (2022)
+- **Source**: https://arxiv.org/abs/2208.03706 (`arXiv:2208.03706v2`); arXiv math.CV (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2208.03706v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2208.03706v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ---
 
 ## Mathematical Scope
 
-This directory formalizes Guanlong Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v1`) in Lean 4 inside `namespace Papers.arxiv_2208_03706`.
+This directory formalizes Guanlong Bao and Fangqin Ye, *"A Carleson type measure and a family of Möbius invariant function spaces"* (`arXiv:2208.03706v2`) in Lean 4 inside `namespace Papers.arxiv_2208_03706`.
 
 - **Cited results proved from first principles**: Including Pérez-González and Rättyä's inner-function characterization in $F(p, p-2, s)$ (Theorem A), Kerr-Lawson's and Ye's interpolating Blaschke product lower bounds (Lemmas B and C), the $p^* = 0$ Hardy-type defect–derivative comparability for inner functions (Lemma D), Gröhn's local vanishing estimate in $H^\infty_\alpha$ (Lemma E), Earl's constructive $H^\infty$ interpolation theorem, Duren–Romberg–Shields boundedness of multipliers on Banach spaces of analytic functions, and Gröhn's and Ye's prescribed-zero second-order complex ODE theorems (Theorems F and G).
-- **Statement discrepancies**: Two minor auxiliary/background discrepancies in `arXiv:2208.03706v1` (Lemma D at $p^* > 0$, `main.tex` lines 409–415, and an inline remark on $N_{p, s}$ for $2p + s \le 1$, `main.tex` line 675) are formalized with counterexamples and sharp amended statements; see `## Formalization Notes`.
+- **Statement discrepancies**: Two minor auxiliary/background discrepancies in `arXiv:2208.03706v2` (Lemma D at $p^* > 0$, `main.tex` lines 409–415, and an inline remark on $N_{p, s}$ for $2p + s \le 1$, `main.tex` line 675) are formalized with counterexamples and sharp amended statements; see `## Formalization Notes`.
 
 ---
 

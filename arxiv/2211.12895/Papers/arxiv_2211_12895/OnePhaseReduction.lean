@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # One-Phase Reduction Differential Equations
 
 Establishes the Section 3.1 and Section 3.3 ordinary differential equation reduction chain for
-one-phase solutions of the vector Kundu–Eckhaus hierarchy in `arXiv:2211.12895v1`, proved under
+one-phase solutions of the vector Kundu–Eckhaus hierarchy in `arXiv:2211.12895v2`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Section 3.1 (`\label{n1.stat.GH}`–`\label{eq.ut.n1}`): `isStationaryEquation_one_iff`,
     `isReducedLinearODE_of_stationary_one`, `stationary_one_of_isReducedLinearODE`,
     `isAppellSystem_of_isReducedLinearODE`, `isUVSystem_iff_isAppellSystem`,
@@ -74,7 +74,7 @@ standard Lean axioms.
 
 ## Formalization notes
 
-* In `manres.tex` (`arXiv:2211.12895v1`), equation `\eqref{u.t4}` prints $4c_3^3$ inside
+* In `manres.tex` (`arXiv:2211.12895v2`), equation `\eqref{u.t4}` prints $4c_3^3$ inside
   $8(4c_2^2 + 10c_2c_3 + 4c_3^3 - C_1c_2 + C_1c_3)u$; expanding `\eqref{eq.stat.g2}` gives
   $4c_3^2$, formalized in `isTwoGapODE_expanded_iff` with discrepancy and non-constant intended
   domain counterexample in `twoGapODE_printed_c3_cube_counterexample`.

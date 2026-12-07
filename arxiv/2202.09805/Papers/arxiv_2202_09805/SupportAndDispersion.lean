@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -48,11 +48,11 @@ under the Mahler difference operator `Δ = σ - id` (`prop:summable-dispersion`,
 
 ## Source correspondence
 
-* Section 2.2 (`arXiv:2202.09805v1`, `sec:forest-support`):
+* Section 2.2 (`arXiv:2202.09805v5`, `sec:forest-support`):
   `defn:supp`, `lem:stable-support`, `defn:tree-projection`, `eq:tree-subspace`,
   `lem:tree-decomposition`.
-* Section 2.3 (`arXiv:2202.09805v1`): `defn:dispersion`, `lem:infinite-dispersion`.
-* Section 3 (`arXiv:2202.09805v1`, `sec:summable-dispersion`):
+* Section 2.3 (`arXiv:2202.09805v5`): `defn:dispersion`, `lem:infinite-dispersion`.
+* Section 3 (`arXiv:2202.09805v5`, `sec:summable-dispersion`):
   `prop:summable-dispersion`, `cor:summable-dispersion`.
 -/
 

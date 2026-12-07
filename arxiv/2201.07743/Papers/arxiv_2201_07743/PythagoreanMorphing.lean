@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard Evan Schwartz, "Conway's Nightmare:
-   Brahmagupta and Butterflies", arXiv:2201.07743 (v1), https://arxiv.org/abs/2201.07743.
+   Brahmagupta and Butterflies", arXiv:2201.07743 (v4), https://arxiv.org/abs/2201.07743.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Geometry.Euclidean.Angle.Oriented.Basic
 # Setting the Stage: Morphing Proof of the Pythagorean Theorem and Signed Distance
 
 This module formalizes the introductory geometric constructions from Richard Evan Schwartz's
-*Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v1`, "Setting the Stage",
+*Conway's Nightmare: Brahmagupta and Butterflies* (`arXiv:2201.07743v4`, "Setting the Stage",
 `brahma.tex` lines 106--163, Figure `pic2.eps`):
 
 * **Planar right triangles (`IsRightTriangle`) and fixed-angle area scaling**: for any genuine

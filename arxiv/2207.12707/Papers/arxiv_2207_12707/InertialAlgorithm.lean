@@ -57,8 +57,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 5, Equations `\eqref{eq:proj_rel_imog}`,
-  `\eqref{eq:inertial_update}`, and `\eqref{eq:QOP_intertial}`, Lemma 5.1, Proposition 5.2,
+* Section 5, the implicit projection discretization (lines 584–590),
+  Equations (10) and (11) (lines 600–611), Lemma 5.1, Proposition 5.2,
   Corollary 5.3, Proposition 5.4, Lemma 5.5, and
   Theorem 5.6 in `paper_arXiv.tex` (`arXiv:2207.12707v1`).
 -/

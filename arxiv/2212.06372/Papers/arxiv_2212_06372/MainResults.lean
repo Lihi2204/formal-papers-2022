@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Kisan Bhoi and Prasanta Kumar Ray,
 "On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$",
-arXiv:2212.06372 (v1), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
+arXiv:2212.06372 (v2), https://arxiv.org/abs/2212.06372 (DOI: 10.46298/cm.10476).
 Original paper copyright (c) 2022-2023 Kisan Bhoi and Prasanta Kumar Ray, arXiv source licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Papers.arxiv_2212_06372.MatveevBound
 This module assembles the main Diophantine classifications and corollaries from Kisan Bhoi and
 Prasanta Kumar Ray,
 *On the Diophantine equation $B_{n_{1}}+B_{n_{2}}=2^{a_{1}}+2^{a_{2}}+2^{a_{3}}$*
-(`arXiv:2212.06372v1`, Communications in Mathematics 31 (2023), no. 1, 375--389).
+(`arXiv:2212.06372v2`, Communications in Mathematics 31 (2023), no. 1, 375--389).
 
 All declarations are isolated inside `namespace Papers.arxiv_2212_06372`.
 
@@ -110,11 +110,11 @@ classifications in `Papers.arxiv_2212_06372.Balancing`, we establish:
   `Papers.arxiv_2212_06372.isBalancingThreePowTwoSol_iff_mem_solSet`,
   `Papers.arxiv_2212_06372.balancing_add_eq_three_two_pow_iff`,
   `Papers.arxiv_2212_06372.int_balancing_add_eq_three_two_pow_iff`.
-* Section 3, first unlabelled corollary theorem (lines 774--784):
+* Section 3, Theorem 3 (first unlabelled corollary theorem, lines 774--784):
   `Papers.arxiv_2212_06372.isBalancingTwoPowTwoSol_iff_mem_solSet`,
   `Papers.arxiv_2212_06372.balancing_add_eq_two_two_pow_iff`,
   `Papers.arxiv_2212_06372.int_balancing_add_eq_two_two_pow_iff`.
-* Section 3, second unlabelled corollary theorem (lines 785--794):
+* Section 3, Theorem 4 (second unlabelled corollary theorem, lines 785--794):
   `Papers.arxiv_2212_06372.isBalancingOnePowTwoSol_iff_mem_solSet`,
   `Papers.arxiv_2212_06372.balancing_add_eq_two_pow_iff`,
   `Papers.arxiv_2212_06372.int_balancing_add_eq_two_pow_iff`,
@@ -124,8 +124,8 @@ classifications in `Papers.arxiv_2212_06372.Balancing`, we establish:
 
 ## Formalization notes
 
-* **Statement discrepancy in Section 3, second unlabelled corollary theorem (lines 785--794 of
-  `arXiv:2212.06372v1`)**: the solution set for $B_{n_1} + B_{n_2} = 2^{a_1}$ with
+* **Statement discrepancy in Section 3, Theorem 4 (second unlabelled corollary theorem,
+  lines 785--794 of `arXiv:2212.06372v2`)**: the solution set for $B_{n_1} + B_{n_2} = 2^{a_1}$ with
   $n_1 \ge n_2 \ge 0$ and $a_1 \ge 0$ is printed as $\{(1, 1, 0), (1, 1, 1)\}$. Since
   $B_1 + B_1 = 2 \ne 1 = 2^0$
   (`Papers.arxiv_2212_06372.not_isBalancingOnePowTwoSol_one_one_zero`), the literal printed

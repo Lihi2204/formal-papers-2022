@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rameez Raja, Samir Ahmad Wagay,
    "Realization of zero-divisor graphs of finite commutative rings as threshold graphs",
-   arXiv:2203.14217v1, https://arxiv.org/abs/2203.14217. Original paper copyright (c) 2022 the
+   arXiv:2203.14217v2, https://arxiv.org/abs/2203.14217. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes Mahadev–Peled's criterion, reduced rings, products of
 `r ≥ 2` local non-field rings, mixed Artinian products, and general finite
 commutative ring threshold classification from Rameez Raja and Samir Ahmad Wagay, *"Realization
-of zero-divisor graphs of finite commutative rings as threshold graphs"* (`arXiv:2203.14217v1`),
+of zero-divisor graphs of finite commutative rings as threshold graphs"* (`arXiv:2203.14217v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations and source correspondence

@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2209.03757"
     source_category: "arxiv"
     arxiv: "2209.03757"
+    arxiv_version: "v1"
     submitted_date: "2022-09-08"
     doi: "10.1007/s11075-022-01431-7"
     venue: "Numer. Algorithms (2022)"

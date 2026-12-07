@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akif Ibragimov, Ernest Zakirov, Ilya
    Indrupskiy, Daniil Anikeev, "Fundamentals in Peaceman Model for Well-Block radius For
-   Non-Linear Flows Near Well", arXiv:2203.10140, https://arxiv.org/abs/2203.10140. Original
+   Non-Linear Flows Near Well", arXiv:2203.10140v1, https://arxiv.org/abs/2203.10140v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes the Peaceman well-block radius sewing framework for both linear Darcy flow
 and nonlinear two-term Forchheimer flow, together with the corrected Dake inflow formula and
 simulator bias analysis, from Ibragimov, Zakirov, Indrupskiy, and Anikeev, *Fundamentals in
-Peaceman Model for Well-Block radius For Non-Linear Flows Near Well* (`arXiv:2203.10140`), under
+Peaceman Model for Well-Block radius For Non-Linear Flows Near Well* (`arXiv:2203.10140v1`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -55,25 +55,26 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence (`AAPeaceman_Find_Arch.tex`)
 
-- Sec. 4.1 (`Theorem \ref{peac-wel-blok-R}`): `peacemanDarcyRadius`, `peaceman_darcy_radius_iff`.
-- Sec. 4.3 (`Theorem \ref{Peaceman-basic}` & remarks): `IsStrictlyWellPosedPeaceman`,
-  `peaceman_basic_strictlyWellPosed`, `peaceman_basic_inner_trace_iff`,
-  `darcy_reconstruction_case1_eq_case2`, `darcy_reconstruction_consistent_disk`.
-- Sec. 4.4 (`Theorem \ref{glue-radial-Forch}` & remarks): `forchheimerPeacemanRadius`,
+- Section 5.1 (Main Problem 1, Theorem 1, Remark 1, Eqs. (5.1)–(5.4)): `peacemanDarcyRadius`,
+  `peaceman_darcy_radius_iff`.
+- Section 5.3 (Definition 2, Theorem 4, Remarks 2–3, Eqs. (5.28)–(5.40)):
+  `IsStrictlyWellPosedPeaceman`, `peaceman_basic_strictlyWellPosed`,
+  `peaceman_basic_inner_trace_iff`, `darcy_reconstruction_case1_eq_case2`,
+  `darcy_reconstruction_consistent_disk`.
+- Section 5.5 (Theorem 5, Remark 4, Eqs. (5.46)–(5.56)): `forchheimerPeacemanRadius`,
   `forchheimerDeltaFun`, `forchheimer_gluing_iff`, `forchheimerDelta`,
   `forchheimerDelta_strictAnti_beta`, `tendsto_forchheimerDelta_beta_nhdsGT_zero`.
-- Sec. 5.1 (`\eqref{D-factor}`–`\eqref{Dake_correct}`): `dakeFactor`, `dakeSimulatorDrop`,
+- Section 6.1 (Dake Formula and D-factor, Eqs. (6.1)–(6.7)): `dakeFactor`, `dakeSimulatorDrop`,
   `dakeExactDrop`, `dake_correct_of_forchheimer_gluing`, `dakeSimulatorDrop_sub_dakeExactDrop`,
   `fdWellMatrix_forchheimer_dake_wellPressure`.
 
 ## Formalization Notes
 
-* Sec. 4.3 (line 687) asserts `\lim_{\Delta \to 0} p_0(\Delta)` exists finitely; for `q > 0` with
-  fixed `p_w` (`\eqref{p-w-Delat}`), `p_0(\Delta) \to -\infty` as `\Delta \to 0^+` while
-  `p_0(\Delta) - (\alpha q / (2\pi)) \ln(R_0(\Delta)/r_w) = p(r_w)`.
-* Sec. 5.1 (`\eqref{Dake_correct_derivation1}`, line 852) prints `-` instead of `+` before
-  `(\beta q / (2\alpha\pi)) (1/(\Delta e^{-\delta \pi/2}) - 1/\Delta)`. See
-  `README.md#formalization-notes`.
+* Section 5.3 (Remark 3, Eq. (5.40)) asserts `lim_{Δ → 0} p₀(Δ)` exists finitely; for `q > 0`
+  with fixed `p_w`, `p₀(Δ) → -∞` as `Δ → 0⁺` while
+  `p₀(Δ) - (α q / (2π)) ln (R₀(Δ) / r_w) = p(r_w)`.
+* Section 6.1 (Eq. (6.5)) prints `-` instead of `+` before
+  `(β q / (2απ)) (1 / (Δ e^{-δ π/2}) - 1 / Δ)`. See `README.md#formalization-notes`.
 -/
 
 public section

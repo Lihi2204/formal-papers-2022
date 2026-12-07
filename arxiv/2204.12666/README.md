@@ -1,12 +1,14 @@
-# Transit Frequency Setting Problem with Demand Uncertainty (`arXiv:2204.12666v1`)
+# Transit Frequency Setting Problem with Demand Uncertainty (`arXiv:2204.12666v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source `main.tex` of *Transit Frequency Setting Problem with Demand Uncertainty* (`arXiv:2204.12666v1`).
+All citations below refer to the compiled LaTeX source `main.tex` of *Transit Frequency Setting Problem with Demand Uncertainty* (`arXiv:2204.12666v2`).
 
 ### 1. Multiplier Placement in the Printed Robust Counterpart `(RC)` (`eq:robust_counterpart`)
 
-- **Source location**: `main.tex`, lines 390–407 (`eq:robust_counterpart`, equations `(13c)–(13d)` and `(13g)`), `arXiv:2204.12666v1`.
+- **Source location**: `main.tex`, lines 390–407 (`eq:robust_counterpart`, equations `(13c)–(13d)` and `(13g)`), `arXiv:2204.12666v2`.
 - **Note**: Under Bertsimas–Sim budgeted uncertainty duality (`Lemma 1` with `\rho = 1` on `\{\zeta : \|\zeta\|_\infty \le 1, \|\zeta\|_1 \le \Gamma\}`), the budget parameter `\Gamma` multiplies the dual variable of the `\ell_1`-norm constraint in the inequality bound, whereas the dual feasibility constraints take the unscaled sum of the `\ell_\infty` and `\ell_1` dual variables:
   1. In printed `(13c)–(13d)` (lines 395–396), `\Gamma` is placed in front of `\nu^2`:
      $$\nu^{o,d,t,1} + \Gamma \nu^2 \geq M \sigma_t^{o,d}, \qquad \nu^{o,d,t,1} + \Gamma \nu^2 \geq -M \sigma_t^{o,d}$$
@@ -21,7 +23,7 @@ All citations below refer to the compiled LaTeX source `main.tex` of *Transit Fr
 
 ### 2. Omitted Decision Vector `\boldsymbol{x}` in Printed Lemma 1 (`lemma:budget_RC`)
 
-- **Source location**: `main.tex`, lines 379–384 (`lemma:budget_RC`), `arXiv:2204.12666v1`.
+- **Source location**: `main.tex`, lines 379–384 (`lemma:budget_RC`), `arXiv:2204.12666v2`.
 - **Note**: The second displayed inequality of Lemma 1 (line 383, citing Bertsimas et al., 2020) prints
   $$\Bar{\boldsymbol{a}}^T + \rho \norm{\boldsymbol{y}}_1 + \Gamma \norm{\boldsymbol{P}^T \boldsymbol{x} - \boldsymbol{y}}_{\infty} \leq b,$$
   omitting the decision vector `\boldsymbol{x}` in the leading scalar inner product `\Bar{\boldsymbol{a}}^T \boldsymbol{x}` (and leaving `\Bar{\boldsymbol{a}}^T` as a row vector when the ambient dimension exceeds `1`).
@@ -30,7 +32,7 @@ All citations below refer to the compiled LaTeX source `main.tex` of *Transit Fr
 
 ### 3. Non-Adaptive `(RO)` vs. Adaptive `(RO')` Citation in Section 3.5
 
-- **Source location**: `main.tex`, lines 443–492 (`lemma:unit_loss_bound` and `prop:finite_loss_bound`), `arXiv:2204.12666v1`.
+- **Source location**: `main.tex`, lines 443–492 (`lemma:unit_loss_bound` and `prop:finite_loss_bound`), `arXiv:2204.12666v2`.
 - **Note**: Line 443 defines `Z^*(\mathcal{F})` as the optimal objective value of the non-adaptive formulation `(RO)` (`eq:robust_model`) rather than the adaptive reformulation `(RO')` (`eq:robust_model_2`). As observed earlier in Section 3.4 (line 354), `(RO)` imposes a static slack vector `\eta_t^{o,d}` across all `\boldsymbol{\zeta} \in \mathcal{U}(\Gamma)` via equality `(10b)`, so `(RO)` has an empty feasible set whenever `\Gamma > 0` and at least one flow has `\sigma_t^{o,d} \neq 0`.
 - **Compiling Lean theorem**: `Papers.arxiv_2204_12666.TransitLine.nonAdaptiveRobust_infeasible_of_pos` proves that `(RO)` is infeasible whenever `0 < \Gamma` and some flow `f_0 \in F` has `\sigma(f_0) \neq 0` (leaving `Z_{RO}^*(F) = +\infty` in extended-real convention, or `0` under Lean's totalized real `sInf ∅`).
 - **Amended formalization**: `Papers.arxiv_2204_12666.TransitLine.adaptiveRobustOptVal_sub_le_sharp`, `unit_loss_bound`, and `finite_loss_bound` establish the sharper (`M \ell`), unit-loss (`2 M \ell`), and finite-loss (`2 M \ell f(\epsilon)`) bounds for the adaptive objective `adaptiveRobustOptVal` (`Z_{RO'}^*`) of `(RO')`.
@@ -40,14 +42,14 @@ All citations below refer to the compiled LaTeX source `main.tex` of *Transit Fr
 - **Title**: *Transit Frequency Setting Problem with Demand Uncertainty*
 - **Author(s)**: Xiaotong Guo, Baichuan Mo, Haris N. Koutsopoulos, Shenhao Wang, Jinhua Zhao
 - **Copyright**: Copyright © 2022 Xiaotong Guo, Baichuan Mo, Haris N. Koutsopoulos, Shenhao Wang, Jinhua Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.12666 (`arXiv:2204.12666v1`); arXiv math.OC (2022)
+- **Source**: https://arxiv.org/abs/2204.12666 (`arXiv:2204.12666v2`); arXiv math.OC (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 formalization of *Transit Frequency Setting Problem with Demand Uncertainty* (`arXiv:2204.12666v1`, compiled from `main.tex` and `appendix.tex`, excluding `%`-commented draft material), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
+This directory contains a complete Lean 4 formalization of *Transit Frequency Setting Problem with Demand Uncertainty* (`arXiv:2204.12666v2`, compiled from `main.tex` and `appendix.tex`, excluding `%`-commented draft material), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
 - **Formalized mathematical content**:
   - **Section 3.1**: Single-line transit network parameters, pattern-stop incidence (`\mathcal{P}^{o,d}`, `\mathcal{S}_p^{\mathrm{before}}(s)`, `\mathcal{S}_p^{\mathrm{after}}(s)`), eligible boarding windows, feasible dispatch schedule set `\mathcal{X}_B` (`eq:feasible_x`) with pattern sparsity (`eq:sparsity`), vehicle load (`eq:load_function`), flow conservation (`eq:flow_conservation`), and the nominal TFSP model `(P)` (`eq:basic_ILP`).

@@ -28,23 +28,22 @@ Formalizes Section 3 of `arXiv:2206.07474v1`:
    `poincareTraceConst` (`1 < poincareTraceConst`) proved under standard Lean axioms via
    Rellich–Kondrachov compactness.
 2. Inner-product Sobolev Green identity `inner_sobolevDivL_add_inner_grad_eq_boundary`.
-3. Section 3.1 (Neumann BVP): `neumann_posterror` (`lemma:posterror_1`),
-   `neumann_loss_le_approx` (`lemma:losserror_1`), `neumann_error_of_empirical`,
-   `neumann_error_of_empirical_sSup`, and `neumann_error_of_contDiff1` (`theorem:neumman`).
-4. Section 3.2 (Dirichlet BVP): `dirichlet_posterror`,
-   `norm_normalFrontierTraceL_le_of_bddOn_frontier` (`lemma:posterror_2`),
-   `dirichlet_loss_le_approx` (`lemma:losserror_2`), `dirichlet_error_of_empirical`,
-   `dirichlet_error_of_empirical_le_sqrt`, and `dirichlet_error_of_contDiff1`
-   (`theorem:dirchlet`).
+3. Section 3.1 (Neumann BVP): `neumann_posterror` (Lemma 3.2),
+   `neumann_loss_le_approx` (Lemma 3.3), `neumann_error_of_empirical`,
+   `neumann_error_of_empirical_sSup`, and `neumann_error_of_contDiff1` (Theorem 3.1).
+4. Section 3.2 (Dirichlet BVP): `dirichlet_posterror` (Lemma 3.5),
+   `norm_normalFrontierTraceL_le_of_bddOn_frontier`, `dirichlet_loss_le_approx` (Lemma 3.6),
+   `dirichlet_error_of_empirical`, `dirichlet_error_of_empirical_le_sqrt`, and
+   `dirichlet_error_of_contDiff1` (Theorem 3.4).
 5. Section 3.3 abstract convergence rates `neumann_rate_of_approx` (`O(m^{-\gamma})`) and
    `dirichlet_rate_of_approx` (`O(m^{-\gamma/2})`), plus `witness_unitDisk_posterror`.
 
 ## Formalization Notes
 
-1. In the proof of `\label{lemma:losserror_1}` (Section 3.1, line 377 of `Error_MRM_SINUMv0.tex`),
+1. In the proof of Lemma 3.3 (Section 3.1, line 377 of `Error_MRM_SINUMv0.tex`),
    `c₁` is written `max{1, 2λ₁, λ₂ C_Ω}` despite the `2 ‖ψ̃ - ∇u*‖_{L^2}^2` term on line 373; we
    use the valid constant `max 2 (max (2 * lam₁) (lam₂ * traceConst hd hΩ))`.
-2. In the proof of `\label{lemma:losserror_2}` (Section 3.2, line 497 of `Error_MRM_SINUMv0.tex`),
+2. In the proof of Lemma 3.6 (Section 3.2, line 497 of `Error_MRM_SINUMv0.tex`),
    `C₄` is written `max{2, λ₂ C_Ω}` despite both `λ₂ C_Ω ‖φ̃ - u*‖_{H^1}^2` and
    `2 ‖∇(φ̃ - u*)‖_{L^2}^2` appearing on lines 493--494; we use the valid constant
    `2 + lam₂ * traceConst hd hΩ`.
@@ -513,7 +512,7 @@ theorem two_le_neumannLossConst (hd : 0 < d)
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d)))) (lam₁ lam₂ : ℝ) :
     2 ≤ neumannLossConst hd hΩ lam₁ lam₂ := by rw [neumannLossConst_def]; exact le_max_left _ _
 
-/-- **Neumann expected-loss approximation bound (`\label{lemma:losserror_1}`, pointwise form)**:
+/-- **Neumann expected-loss approximation bound (Lemma 3.3, pointwise form)**:
 for $\lambda_1, \lambda_2 \ge 0$ and any $\tilde{\phi} \in W^{1,2}(\Omega)$,
 $\tilde{\boldsymbol{\psi}} \in H^1(\Omega; \mathbb{R}^d)$,
 $L^N(\tilde{\phi}, \tilde{\boldsymbol{\psi}}) \le c_1 (\|\tilde{\boldsymbol{\psi}} -
@@ -562,7 +561,7 @@ theorem neumann_loss_le_approx_pointwise (hd : 0 < d)
     (le_max_left _ _) (le_max_right _ _)
     (sq_nonneg _) (sq_nonneg _) (sq_nonneg _) (sq_nonneg _) (sq_nonneg _)
 
-/-- **Neumann expected-loss approximation bound (`\label{lemma:losserror_1}`, infimum & minimizer
+/-- **Neumann expected-loss approximation bound (Lemma 3.3, infimum & minimizer
 form)**: on sets $V \subseteq W^{1,2}(\Omega)$ and $W \subseteq H^1(\Omega; \mathbb{R}^d)$, any
 population minimizer $(\phi^*, \boldsymbol{\psi}^*) \in V \times W$ satisfies the `sInf`
 approximation bound. -/
@@ -642,7 +641,7 @@ private lemma neumann_error_of_indexed {f g₁ u : EuclideanSpace ℝ (Fin d) �
     (mul_assoc K c₁ _).symm
   exact ⟨hp1.trans hK_mul, hp2.trans hK_mul⟩
 
-/-- **Neumann empirical error estimate (`\label{theorem:neumman}`, explicit quadrature-bound
+/-- **Neumann empirical error estimate (Theorem 3.1, explicit quadrature-bound
 form)**: if $(\hat{\phi}, \hat{\boldsymbol{\psi}}) \in V \times W$ minimizes an empirical loss
 `Lemp` within uniform quadrature gap $|L^N - \mathrm{Lemp}| \le E_1 / 2$ on $V \times W$, then
 $\|\hat{\phi} - u^*_N\|_{H^1}^2 \le C_N (E_1 + E_2)$ and
@@ -682,7 +681,7 @@ theorem neumann_error_of_empirical (hd : 0 < d)
     (Subtype.val : V → _) (Subtype.val : W → _) (fun i j ↦ Lemp i.1 j.1)
     ⟨φHat, hφHat⟩ ⟨ψHat, hψHat⟩ (fun i j ↦ hmin i.1 i.2 j.1 j.2) (fun i j ↦ hE₁ i.1 i.2 j.1 j.2)
 
-/-- **Neumann empirical error estimate (`\label{theorem:neumman}`, supremum form)**. -/
+/-- **Neumann empirical error estimate (Theorem 3.1, supremum form)**. -/
 theorem neumann_error_of_empirical_sSup (hd : 0 < d)
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hΩb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -932,7 +931,7 @@ theorem two_le_dirichletLossConst (hd : 0 < d)
     2 ≤ dirichletLossConst hd hΩ lam₁ lam₂ := by
   rw [dirichletLossConst_def]; exact (le_max_left _ _).trans (le_max_left _ _)
 
-/-- **Dirichlet expected-loss approximation bound (`\label{lemma:losserror_2}`, pointwise form)**:
+/-- **Dirichlet expected-loss approximation bound (Lemma 3.6, pointwise form)**:
 for $\lambda_1, \lambda_2 \ge 0$, $L^D(\tilde{\phi}, \tilde{\boldsymbol{\psi}}) \le
 \max\{2, \lambda_1\} \|\tilde{\boldsymbol{\psi}} - \nabla u^*_D\|_{H(\mathrm{div})}^2 +
 (2 + \lambda_2 C_\Omega) \|\tilde{\phi} - u^*_D\|_{H^1}^2$. -/
@@ -969,7 +968,7 @@ theorem dirichlet_loss_le_approx_pointwise (hd : 0 < d)
     (norm_w1p_sq_eq (φTilde - uStar)) hlam₂ (le_max_left _ _) (le_max_right _ _) le_rfl
     (sq_nonneg _) (sq_nonneg _) (sq_nonneg _) (sq_nonneg _)
 
-/-- **Dirichlet expected-loss approximation bound (`\label{lemma:losserror_2}`, infimum &
+/-- **Dirichlet expected-loss approximation bound (Lemma 3.6, infimum &
 minimizer form)**. -/
 theorem dirichlet_loss_le_approx (hd : 0 < d)
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -1146,7 +1145,7 @@ private lemma dirichlet_error_of_indexed {f g₂ u : EuclideanSpace ℝ (Fin d) 
   exact dirichlet_error_le_of_loss_bound hd hΩ hΩb hu hf_ae hg₂_ae hlam₁ hlam₂
     (φMap iHat) (ψMap jHat) hMW (sub_le_mul_add_of_two_le hcD_ge hE₃_nn hS)
 
-/-- **Dirichlet empirical error estimate (`\label{theorem:dirchlet}`, unconditional sharp
+/-- **Dirichlet empirical error estimate (Theorem 3.4, unconditional sharp
 `√(E₃ + E₄) + (E₃ + E₄)` form)**. -/
 theorem dirichlet_error_of_empirical (hd : 0 < d)
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cheng Jie, Michael C Fu, "Using Importance
-   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v1),
+   Samping in Estimating Weak Derivative", arXiv:2209.13184 (v3),
    https://arxiv.org/abs/2209.13184. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 # Full M/M/1 FCFS Queue Model, Random Interarrival Unbiasedness, and Classical WD Equivalence
 
 Completes Section 3.3 ("ISWD estimator in M/M/1 FCFS queue") of Cheng Jie and Michael C. Fu,
-*Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v1`) under standard
+*Using Importance Sampling in Estimating Weak Derivative* (`arXiv:2209.13184v3`) under standard
 Lean axioms:
 1. **Joint measurability** (`measurable_fcfsSystemTime`): joint Borel measurability of
    $(X, A) \mapsto T_N(X, A)$ on $(\mathbb{R}^N) \times (\mathbb{R}^N)$.

@@ -20,9 +20,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Action Flow, Energy Transfer, Hannay Angle, Covariant Derivative, and Non-Vacuity
 
-This module formalizes the remaining dynamical and geometric properties of `arXiv:2209.06296v1`
+This module formalizes the remaining dynamical and geometric properties of `arXiv:2209.06296v2`
 under standard Lean axioms: the integral action $\sqrt{T\overline{T}}$ flow (Section 2.1,
-`2209.06296v1.tex:185`), the slow-envelope energy-transfer beat mechanism and quarter-period swap
+`2209.06296v2.tex:185`), the slow-envelope energy-transfer beat mechanism and quarter-period swap
 (Section 7.1), the Hannay holonomy angle and covariant oscillator derivative (Section 7.2), and
 joint
 intended-domain non-vacuity theorems witnessing the numerical parameter regimes of Figures 1 and 2
@@ -49,20 +49,20 @@ as well as the 3D/4D ModMax symmetry theorems.
 
 ## Source correspondence
 
-* Section 2.1 (`2209.06296v1.tex:184-187`): integral action flow $dS_{NL}/d\gamma = \int dt\,
+* Section 2.1 (`2209.06296v2.tex:184-187`): integral action flow $dS_{NL}/d\gamma = \int dt\,
   O^\gamma$.
-* Section 7.1 (`2209.06296v1.tex:777-805`): slow-envelope vectors $(\alpha, \beta)$ and energy
+* Section 7.1 (`2209.06296v2.tex:777-805`): slow-envelope vectors $(\alpha, \beta)$ and energy
   transfer between the two coupled oscillators.
-* Section 7.2 (`2209.06296v1.tex:807-828`): Hannay angle $\Theta_H$ and covariant derivative.
-* Introduction Figure 1 (`2209.06296v1.tex:69`) and Section 7.1 Figure 2 (`2209.06296v1.tex:803`):
+* Section 7.2 (`2209.06296v2.tex:807-828`): Hannay angle $\Theta_H$ and covariant derivative.
+* Introduction Figure 1 (`2209.06296v2.tex:69`) and Section 7.1 Figure 2 (`2209.06296v2.tex:803`):
   concrete initial-data regimes verified jointly non-vacuous.
 
 ## Formalization notes
 
-* In `2209.06296v1.tex:818`, $\Theta_H$ is printed with a minus sign on the $\sinh\gamma$ term;
+* In `2209.06296v2.tex:818`, $\Theta_H$ is printed with a minus sign on the $\sinh\gamma$ term;
   from $C_2 = -B / A$, the exact formula has $+ \rho
   \sinh\gamma / \sqrt{\sigma^2 - \rho^2}$.
-* In `2209.06296v1.tex:822, 826`, eq. (822) prints $q^j$ for the differentiated vector $v^j$ and
+* In `2209.06296v2.tex:822, 826`, eq. (822) prints $q^j$ for the differentiated vector $v^j$ and
   eq. (826) omits a factor $\frac{1}{2}$ in $L$; the repaired identity
   $L = \frac{1}{2} C_1 \|Dq\|^2 - \frac{1}{2 C_1} \|q\|^2$ is proved here (counterexamples in
   `Papers/arxiv_2209_06296/Errata.lean`).
@@ -90,7 +90,7 @@ theorem deformedAction_def :
     deformedAction γ a b q v = ∫ t in a..b, deformedLagrangian γ (q t) (v t) := (rfl)
 
 /-- Integral $\sqrt{T\overline{T}}$ action flow equation
-$\frac{dS_{NL}}{d\gamma} = \int_a^b O^\gamma(q(t), v(t))\, dt$ (`2209.06296v1.tex:185`). -/
+$\frac{dS_{NL}}{d\gamma} = \int_a^b O^\gamma(q(t), v(t))\, dt$ (`2209.06296v2.tex:185`). -/
 theorem hasDerivAt_deformedAction_gamma (γ a b : ℝ) {q v : ℝ → Vec2}
     (hL₀ : IntervalIntegrable (fun t ↦ lagrangian0 (q t) (v t)) MeasureTheory.volume a b)
     (hΔ : IntervalIntegrable (fun t ↦ Real.sqrt (energy0 (q t) (v t) ^ 2 - angMom0 (q t) (v t) ^ 2))
@@ -149,7 +149,7 @@ theorem hasDerivAt_deformedAction_lagrangianSol (γ₀ γ a b : ℝ) (q₀ v₀ 
 
 /-! ### Section 7.1: Energy transfer and slow-envelope modulation -/
 
-/-- Slowly varying cosine-envelope vector $\alpha(t)$ in `2209.06296v1.tex:785`. -/
+/-- Slowly varying cosine-envelope vector $\alpha(t)$ in `2209.06296v2.tex:785`. -/
 noncomputable def energyTransferAlpha (γ : ℝ) (q₀ v₀ : Vec2) (t : ℝ) : Vec2 :=
   Real.cos (coeffC2 γ q₀ v₀ / coeffC1 γ q₀ v₀ * t) • q₀ -
     Real.sin (coeffC2 γ q₀ v₀ / coeffC1 γ q₀ v₀ * t) • rot90 q₀
@@ -164,7 +164,7 @@ theorem energyTransferAlpha_def :
       Real.cos (coeffC2 γ q₀ v₀ / coeffC1 γ q₀ v₀ * t) • q₀ -
         Real.sin (coeffC2 γ q₀ v₀ / coeffC1 γ q₀ v₀ * t) • rot90 q₀ := (rfl)
 
-/-- Slowly varying sine-envelope vector $\beta(t)$ in `2209.06296v1.tex:789`. -/
+/-- Slowly varying sine-envelope vector $\beta(t)$ in `2209.06296v2.tex:789`. -/
 noncomputable def energyTransferBeta (γ : ℝ) (q₀ v₀ : Vec2) (t : ℝ) : Vec2 :=
   let p₀ := lagrangianMomentum γ q₀ v₀
   Real.cos (coeffC2 γ q₀ v₀ / coeffC1 γ q₀ v₀ * t) • p₀ -
@@ -183,7 +183,7 @@ theorem energyTransferBeta_def :
   (rfl)
 
 /-- Decomposition $q(t) = \cos(t / C_1)\,\alpha(t) + \sin(t / C_1)\,\beta(t)$
-(`2209.06296v1.tex:793`). -/
+(`2209.06296v2.tex:793`). -/
 theorem lagrangianSolQ_eq_energyTransfer (γ : ℝ) (q₀ v₀ : Vec2) (t : ℝ) :
     lagrangianSolQ γ q₀ v₀ t =
       Real.cos (t / coeffC1 γ q₀ v₀) • energyTransferAlpha γ q₀ v₀ t +
@@ -265,7 +265,7 @@ theorem energyTransfer_component_envelope (γ : ℝ) (q₀ v₀ : Vec2) (t : ℝ
       (1 / 2 : ℝ) * (q₀ 0 ^ 2 + q₀ 1 ^ 2 + p₀ 0 ^ 2 + p₀ 1 ^ 2) * Real.cos_sq_add_sin_sq φ
 
 /-- Exact quarter-beat energy swap between the two oscillator coordinates after time shift
-$\tau = \frac{\pi C_1}{2 C_2}$ (`2209.06296v1.tex:779-795`). -/
+$\tau = \frac{\pi C_1}{2 C_2}$ (`2209.06296v2.tex:779-795`). -/
 theorem energyTransfer_swap (γ : ℝ) {q₀ v₀ : Vec2}
     (hc1 : coeffC1 γ q₀ v₀ ≠ 0) (hc2 : coeffC2 γ q₀ v₀ ≠ 0) (t : ℝ) :
     let τ := Real.pi * coeffC1 γ q₀ v₀ / (2 * coeffC2 γ q₀ v₀)
@@ -283,7 +283,7 @@ theorem energyTransfer_swap (γ : ℝ) {q₀ v₀ : Vec2}
 
 /-! ### Section 7.2: Hannay angle and covariant derivative -/
 
-/-- Hannay holonomy angle $\Theta_H = 2\pi(1 + B / A)$ (`2209.06296v1.tex:813`). -/
+/-- Hannay holonomy angle $\Theta_H = 2\pi(1 + B / A)$ (`2209.06296v2.tex:813`). -/
 noncomputable def hannayAngle (γ : ℝ) (q p : Vec2) : ℝ :=
   2 * Real.pi * (1 + freqB γ q p / freqA γ q p)
 
@@ -293,17 +293,17 @@ theorem hannayAngle_def :
 @[simp] theorem hannayAngle_apply (γ : ℝ) (q p : Vec2) :
     hannayAngle γ q p = 2 * Real.pi * (1 + freqB γ q p / freqA γ q p) := (rfl)
 
-/-- Shift form $\Theta_H = 2\pi + B t'$ with period $t' = 2\pi / A$ (`2209.06296v1.tex:813`). -/
+/-- Shift form $\Theta_H = 2\pi + B t'$ with period $t' = 2\pi / A$ (`2209.06296v2.tex:813`). -/
 theorem hannayAngle_eq_add_period (γ : ℝ) {q p : Vec2} (hA : freqA γ q p ≠ 0) :
     hannayAngle γ q p = 2 * Real.pi + freqB γ q p * (2 * Real.pi / freqA γ q p) := by
   rw [hannayAngle_apply]; field_simp [hA]
 
 /-- At $\gamma = 0$, the two oscillators are in phase: $\Theta_H = 2\pi$
-(`2209.06296v1.tex:820`). -/
+(`2209.06296v2.tex:820`). -/
 theorem hannayAngle_zero (q p : Vec2) : hannayAngle 0 q p = 2 * Real.pi := by
   simp [hannayAngle_apply, freqA_apply, freqB_apply]
 
-/-- Repaired configuration-space Hannay angle formula (`2209.06296v1.tex:818`):
+/-- Repaired configuration-space Hannay angle formula (`2209.06296v2.tex:818`):
 $\Theta_H = 2\pi(1 - C_2) = 2\pi\left(1 + \frac{\rho\sinh\gamma}{\sqrt{\sigma^2 - \rho^2}}\right)$.
 -/
 theorem hannayAngle_lagrangianMomentum (γ : ℝ) {q v : Vec2}
@@ -337,7 +337,7 @@ theorem covDerivVec_def :
     covDerivVec C₁ C₂ q v = v + (C₂ / C₁) • rot90 q := (rfl)
 
 /-- Covariant time derivative $(D u)(t) = \dot{u}(t) + \frac{C_2}{C_1} J_2 u(t)$
-(`2209.06296v1.tex:822`, with the connection acting on the differentiated vector $u$). -/
+(`2209.06296v2.tex:822`, with the connection acting on the differentiated vector $u$). -/
 noncomputable def covDerivCurve (C₁ C₂ : ℝ) (u : ℝ → Vec2) (t : ℝ) : Vec2 :=
   deriv u t + (C₂ / C₁) • rot90 (u t)
 
@@ -353,7 +353,7 @@ theorem covDerivCurve_lagrangianSolQ (γ : ℝ) (q₀ v₀ : Vec2) (t : ℝ) :
         (lagrangianSolQ γ q₀ v₀ t) (lagrangianSolV γ q₀ v₀ t) := by
   rw [covDerivCurve_apply, covDerivVec_apply, (hasDerivAt_lagrangianSolQ γ q₀ v₀ t).deriv]
 
-/-- Repaired covariant-derivative formula for `deformedLagrangian` (`2209.06296v1.tex:826`):
+/-- Repaired covariant-derivative formula for `deformedLagrangian` (`2209.06296v2.tex:826`):
 $L = \frac{1}{2} C_1 \|D q\|^2 - \frac{1}{2 C_1} \|q\|^2$. -/
 theorem deformedLagrangian_eq_covDerivVec (γ : ℝ) {q v : Vec2}
     (hpos : 0 < energy0 q v ^ 2 - angMom0 q v ^ 2) (hc1 : coeffC1 γ q v ≠ 0) :
@@ -412,7 +412,7 @@ private theorem sinh_one_pos : (0 : ℝ) < Real.sinh 1 := by
   rw [Real.sinh_pos_iff]; norm_num
 
 /-- Intended-domain joint non-vacuity for the Hamiltonian system at the exact parameter values of
-Figure 1 (`2209.06296v1.tex:69`): $\gamma = 1$, $q_0 = (0.7, 1)$, $p_0 = (0.2, 0.5)$. -/
+Figure 1 (`2209.06296v2.tex:69`): $\gamma = 1$, $q_0 = (0.7, 1)$, $p_0 = (0.2, 0.5)$. -/
 theorem figure1_joint_nonvacuity (t : ℝ) :
     let q₀ : Vec2 := !₂[7 / 10, 1]
     let p₀ : Vec2 := !₂[1 / 5, 1 / 2]
@@ -455,7 +455,7 @@ theorem figure1_joint_nonvacuity (t : ℝ) :
     hasDerivAt_toCotangent_hamiltonianSol 1 hpos t⟩
 
 /-- Intended-domain joint non-vacuity for the Lagrangian system and energy transfer at the exact
-parameter values of Figure 2 (`2209.06296v1.tex:803`):
+parameter values of Figure 2 (`2209.06296v2.tex:803`):
 $\gamma = 1$, $q_0 = (1.5, 0.3)$, $v_0 = (-5.1, 1)$. -/
 theorem figure2_joint_nonvacuity (a b : ℝ) :
     let q₀ : Vec2 := !₂[3 / 2, 3 / 10]

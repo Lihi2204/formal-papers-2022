@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Måns Karlsson, Ola Hössjer, "Classification
-   Under Partial Reject Options", arXiv:2202.14011, https://arxiv.org/abs/2202.14011. Original
+   Under Partial Reject Options", arXiv:2202.14011v1, https://arxiv.org/abs/2202.14011. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Normal Indifference Zones and Multi-Block Witness
 
 Formalization of Section 4, Example 5 of Karlsson and Hössjer,
-*Classification Under Partial Reject Options* (`arXiv:2202.14011`), together with a concrete
+*Classification Under Partial Reject Options* (`arXiv:2202.14011v1`), together with a concrete
 non-degenerate three-block four-category Bayesian witness.
 
 ## Main declarations
@@ -53,14 +53,14 @@ non-degenerate three-block four-category Bayesian witness.
 
 ## Source correspondence
 
-From `Class_part_reject_6.tex`, Section 4, Example 5:
+From `Class_part_reject_6.tex`, Section 4, Example 5 (lines 532--588):
 
-* Equations `(\ref{Theta})`, `(\ref{Thetai})`: `indiffRegion`, `indiffZone`, `indiffPartition`,
+* Equations (47), (48): `indiffRegion`, `indiffZone`, `indiffPartition`,
   `mem_indiffRegion_iff_orderedDesc`, `mem_indiffZone_iff_orderedDesc`,
   `pairwise_disjoint_indiffPartition`, `iUnion_indiffPartition_eq_univ`.
-* Equations `(\ref{piifi})`: `indiffLikelihood`, `integral_indiffLikelihood_eq_one`, `indiffPrior`,
+* Equation (49): `indiffLikelihood`, `integral_indiffLikelihood_eq_one`, `indiffPrior`,
   `indiffClassDensity`, `sum_indiffPrior_eq`, `integral_indiffClassDensity_eq_one`.
-* Equations `(\ref{RIndZone})`, `(\ref{cN1cN2})`: `indiffReward`, `indiffBlockOf`,
+* Equations (50), (51): `indiffReward`, `indiffBlockOf`,
   `isBlockInvariantReward_indiffReward`, `indiffReward_not_blockPenalizedReward`,
   `indiffOptClassifier`, `isBayesOptimalAt_indiffReward_indiffOptClassifier`,
   `expectedReward_le_indiffReward_indiffOptClassifier`.
@@ -70,7 +70,7 @@ From `Class_part_reject_6.tex`, Section 4, Example 5:
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped NNReal
@@ -89,13 +89,13 @@ noncomputable def indiffLikelihood {N : ℕ} (n : Fin N → ℕ) (θ : Fin N →
 
 lemma indiffLikelihood_def {N : ℕ} (n : Fin N → ℕ) :
     indiffLikelihood n = fun θ z ↦
-      ∏ i : Fin N, ∏ j : Fin (n i), ProbabilityTheory.gaussianPDFReal (θ i) 1 (z i j) := rfl
+      ∏ i : Fin N, ∏ j : Fin (n i), ProbabilityTheory.gaussianPDFReal (θ i) 1 (z i j) := by rfl
 
 @[simp, grind =]
 lemma indiffLikelihood_apply {N : ℕ} (n : Fin N → ℕ) (θ : Fin N → ℝ)
     (z : (i : Fin N) → Fin (n i) → ℝ) :
     indiffLikelihood n θ z =
-      ∏ i : Fin N, ∏ j : Fin (n i), ProbabilityTheory.gaussianPDFReal (θ i) 1 (z i j) := rfl
+      ∏ i : Fin N, ∏ j : Fin (n i), ProbabilityTheory.gaussianPDFReal (θ i) 1 (z i j) := by rfl
 
 lemma indiffLikelihood_eq_prod_gaussianPDFReal_zero {N : ℕ} (n : Fin N → ℕ) (θ : Fin N → ℝ)
     (z : (i : Fin N) → Fin (n i) → ℝ) :
@@ -154,20 +154,20 @@ def indiffRegion (N : ℕ) (ε : ℝ) (i : Fin N) : Set (Fin N → ℝ) :=
   {θ | ∀ j ≠ i, θ j + ε ≤ θ i}
 
 lemma indiffRegion_def (N : ℕ) (ε : ℝ) (i : Fin N) :
-    indiffRegion N ε i = {θ | ∀ j ≠ i, θ j + ε ≤ θ i} := rfl
+    indiffRegion N ε i = {θ | ∀ j ≠ i, θ j + ε ≤ θ i} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_indiffRegion_iff (N : ℕ) (ε : ℝ) (i : Fin N) (θ : Fin N → ℝ) :
-    θ ∈ indiffRegion N ε i ↔ ∀ j ≠ i, θ j + ε ≤ θ i := Iff.rfl
+    θ ∈ indiffRegion N ε i ↔ ∀ j ≠ i, θ j + ε ≤ θ i := by rfl
 
 /-- Indifference zone $\Theta_{N+1} = \mathbb{R}^N \setminus \bigcup_{i=1}^N \Theta_i$. -/
 def indiffZone (N : ℕ) (ε : ℝ) : Set (Fin N → ℝ) :=
   (⋃ i : Fin N, indiffRegion N ε i)ᶜ
 
 lemma indiffZone_def (N : ℕ) (ε : ℝ) :
-    indiffZone N ε = (⋃ i : Fin N, indiffRegion N ε i)ᶜ := rfl
+    indiffZone N ε = (⋃ i : Fin N, indiffRegion N ε i)ᶜ := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_indiffZone_iff (N : ℕ) (ε : ℝ) (θ : Fin N → ℝ) :
     θ ∈ indiffZone N ε ↔ ∀ i : Fin N, θ ∉ indiffRegion N ε i := by
   simp [indiffZone]
@@ -178,7 +178,7 @@ def indiffPartition (N : ℕ) (ε : ℝ) : Fin (N + 1) → Set (Fin N → ℝ) :
   Fin.lastCases (indiffZone N ε) (indiffRegion N ε)
 
 lemma indiffPartition_def (N : ℕ) (ε : ℝ) :
-    indiffPartition N ε = Fin.lastCases (indiffZone N ε) (indiffRegion N ε) := rfl
+    indiffPartition N ε = Fin.lastCases (indiffZone N ε) (indiffRegion N ε) := by rfl
 
 @[simp]
 lemma indiffPartition_castSucc (N : ℕ) (ε : ℝ) (i : Fin N) :
@@ -337,11 +337,11 @@ noncomputable def indiffPrior {N : ℕ} (ε : ℝ) (prior : (Fin N → ℝ) → 
   ∫ θ in indiffPartition N ε i, prior θ
 
 lemma indiffPrior_def {N : ℕ} (ε : ℝ) (prior : (Fin N → ℝ) → ℝ) :
-    indiffPrior ε prior = fun i ↦ ∫ θ in indiffPartition N ε i, prior θ := rfl
+    indiffPrior ε prior = fun i ↦ ∫ θ in indiffPartition N ε i, prior θ := by rfl
 
 @[simp, grind =]
 lemma indiffPrior_apply {N : ℕ} (ε : ℝ) (prior : (Fin N → ℝ) → ℝ) (i : Fin (N + 1)) :
-    indiffPrior ε prior i = ∫ θ in indiffPartition N ε i, prior θ := rfl
+    indiffPrior ε prior i = ∫ θ in indiffPartition N ε i, prior θ := by rfl
 
 /-- Marginal observation density $f_i(z) = \int_{\Theta_i} f(z;\theta)P(\theta)\,d\theta / \pi_i$
 for category `i : Fin (N + 1)`. -/
@@ -353,14 +353,14 @@ lemma indiffClassDensity_def {N : ℕ} (ε : ℝ) (n : Fin N → ℕ) (prior : (
     (i : Fin (N + 1)) :
     indiffClassDensity ε n prior i = fun z ↦
       (∫ θ in indiffPartition N ε i, indiffLikelihood n θ z * prior θ) /
-        indiffPrior ε prior i := rfl
+        indiffPrior ε prior i := by rfl
 
 @[simp, grind =]
 lemma indiffClassDensity_apply {N : ℕ} (ε : ℝ) (n : Fin N → ℕ) (prior : (Fin N → ℝ) → ℝ)
     (i : Fin (N + 1)) (z : (j : Fin N) → Fin (n j) → ℝ) :
     indiffClassDensity ε n prior i z =
       (∫ θ in indiffPartition N ε i, indiffLikelihood n θ z * prior θ) /
-        indiffPrior ε prior i := rfl
+        indiffPrior ε prior i := by rfl
 
 lemma indiffPrior_nonneg {N : ℕ} {ε : ℝ} {prior : (Fin N → ℝ) → ℝ}
     (hprior_nn : ∀ θ, 0 ≤ prior θ) (i : Fin (N + 1)) :
@@ -500,12 +500,12 @@ def indiffReward (N : ℕ) (r : ℝ) (I : Finset (Fin (N + 1))) (i : Fin (N + 1)
 
 lemma indiffReward_def (N : ℕ) (r : ℝ) (I : Finset (Fin (N + 1))) :
     indiffReward N r I = fun i ↦
-      if i = Fin.last N then (if I = ∅ then r else 0) else (if I = {i} then 1 else 0) := rfl
+      if i = Fin.last N then (if I = ∅ then r else 0) else (if I = {i} then 1 else 0) := by rfl
 
 @[simp, grind =]
 lemma indiffReward_apply (N : ℕ) (r : ℝ) (I : Finset (Fin (N + 1))) (i : Fin (N + 1)) :
     indiffReward N r I i =
-      if i = Fin.last N then (if I = ∅ then r else 0) else (if I = {i} then 1 else 0) := rfl
+      if i = Fin.last N then (if I = ∅ then r else 0) else (if I = {i} then 1 else 0) := by rfl
 
 /-- Canonical two-block assignment on `Fin (N + 1)`: $\mathcal{N}_1 = \{0,\dots,N-1\}$ (block `0`)
 and $\mathcal{N}_2 = \{N\}$ (block `1`). -/
@@ -513,11 +513,11 @@ def indiffBlockOf (N : ℕ) (i : Fin (N + 1)) : Fin 2 :=
   if i = Fin.last N then 1 else 0
 
 lemma indiffBlockOf_def (N : ℕ) :
-    indiffBlockOf N = fun i ↦ if i = Fin.last N then 1 else 0 := rfl
+    indiffBlockOf N = fun i ↦ if i = Fin.last N then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma indiffBlockOf_apply (N : ℕ) (i : Fin (N + 1)) :
-    indiffBlockOf N i = if i = Fin.last N then 1 else 0 := rfl
+    indiffBlockOf N i = if i = Fin.last N then 1 else 0 := by rfl
 
 lemma indiffBlockOf_castSucc (N : ℕ) (i : Fin N) : indiffBlockOf N i.castSucc = 0 := by
   simp [indiffBlockOf, Fin.castSucc_ne_last]
@@ -527,6 +527,7 @@ lemma indiffBlockOf_last (N : ℕ) : indiffBlockOf N (Fin.last N) = 1 := by
 
 theorem isBlockInvariantReward_indiffReward (N : ℕ) (r : ℝ) :
     IsBlockInvariantReward (indiffBlockOf N) (indiffReward N r) := by
+  rw [isBlockInvariantReward_iff]
   intro τ hτ I i
   have hlast : τ (Fin.last N) = Fin.last N := by
     have h := hτ (Fin.last N)
@@ -599,7 +600,7 @@ lemma indiffOptClassifier_def (N : ℕ) (r : ℝ) :
       if r * p (Fin.last N) ≤ orderedDesc (fun j : Fin N ↦ p j.castSucc) ⟨0, hN⟩ then
         {(Tuple.sortDesc (fun j : Fin N ↦ p j.castSucc) ⟨0, hN⟩).castSucc}
       else ∅
-    else ∅ := rfl
+    else ∅ := by rfl
 
 @[simp, grind =]
 lemma indiffOptClassifier_apply (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) :
@@ -607,7 +608,7 @@ lemma indiffOptClassifier_apply (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) :
       if r * p (Fin.last N) ≤ orderedDesc (fun j : Fin N ↦ p j.castSucc) ⟨0, hN⟩ then
         {(Tuple.sortDesc (fun j : Fin N ↦ p j.castSucc) ⟨0, hN⟩).castSucc}
       else ∅
-    else ∅ := rfl
+    else ∅ := by rfl
 
 lemma condValue_indiffReward_empty (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) :
     condValue (indiffReward N r) p ∅ = r * p (Fin.last N) := by
@@ -884,7 +885,8 @@ theorem exists_nondegenerate_multiBlock_witness :
       rw [dite_eq_left (by decide : 0 < wBlockSizes 1)]
       have hP1 : blockProb wBlockSizes (fun j ↦ ProbabilityTheory.bayesPosterior π f j 0) 1 =
           9 / 26 := by
-        rw [blockProb_apply, sum_fin_one_block (rfl : wBlockSizes 1 = 1)]
+        rw [blockProb_apply, sum_fin_one_block (rfl : wBlockSizes 1 = 1),
+          withinBlockPosterior_apply]
         exact hp10_0
       have hord : blockOrderedDesc wBlockSizes
           (fun j ↦ ProbabilityTheory.bayesPosterior π f j 0) 1 ⟨0, by decide⟩ = 9 / 26 := by
@@ -908,7 +910,8 @@ theorem exists_nondegenerate_multiBlock_witness :
       (fun j ↦ ProbabilityTheory.bayesPosterior π f j 0) a b 2 = 0 := by
     have hP2 : blockProb wBlockSizes (fun j ↦ ProbabilityTheory.bayesPosterior π f j 0) 2 =
         3 / 26 := by
-      rw [blockProb_apply, sum_fin_one_block (rfl : wBlockSizes 2 = 1)]
+      rw [blockProb_apply, sum_fin_one_block (rfl : wBlockSizes 2 = 1),
+        withinBlockPosterior_apply]
       exact hp20_0
     have hord : blockOrderedDesc wBlockSizes
         (fun j ↦ ProbabilityTheory.bayesPosterior π f j 0) 2 ⟨0, by decide⟩ = 3 / 26 := by
@@ -939,7 +942,8 @@ theorem exists_nondegenerate_multiBlock_witness :
       (fun j ↦ ProbabilityTheory.bayesPosterior π f j 1) a b 1 = 0 := by
     have hP1 : blockProb wBlockSizes (fun j ↦ ProbabilityTheory.bayesPosterior π f j 1) 1 =
         1 / 4 := by
-      rw [blockProb_apply, sum_fin_one_block (rfl : wBlockSizes 1 = 1)]
+      rw [blockProb_apply, sum_fin_one_block (rfl : wBlockSizes 1 = 1),
+        withinBlockPosterior_apply]
       exact hp10_1
     have hord : blockOrderedDesc wBlockSizes
         (fun j ↦ ProbabilityTheory.bayesPosterior π f j 1) 1 ⟨0, by decide⟩ = 1 / 4 := by

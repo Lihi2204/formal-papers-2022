@@ -46,15 +46,15 @@ concrete `Fin 2` benchmark witnesses under standard Lean axioms.
 Formalizes Sections 1 and 2 of Q. Aumann and S. W. R. Werner,
 *Structured model order reduction for vibro-acoustic problems using interpolation and balancing
 methods* (`arXiv:2201.06518v1`):
-* , , , :
+* Equations (1)–(4) (`sections/intro.tex`, lines 13–87):
   `vibroDynStiff`, `IsRegularVibroSystem`, `vibroTransfer`,
   `vibroSystem_state_iff`, `vibroSystem_existsUnique_state`,
   `vibroSystem_state_and_output`, `vibroSystem_output_error_le`.
-* , :
+* Sections 2.1–2.3 and Equations (5)–(7) (`sections/vibro.tex`, lines 9–130):
   `sotfTransfer`, `rayleighDamping`, `structuralDamping`, `smul_structuralDamping_add_stiff`,
   `vibroTransfer_structuralDamping_eq_sotfTransfer`, `acousticCavityTransfer`,
   `acousticExteriorTransfer`, `acousticExteriorTransfer_tuned_eq_acousticCavityTransfer`.
-* , :
+* Section 2.4 (Cases A–C) and Equation (8) (`sections/vibro.tex`, lines 133–176):
   `caseADynStiff`, `caseATransfer`, `caseBDynStiff`, `caseBTransfer`, `caseCDynStiff`,
   `caseCTransfer`, `caseATransfer_eq_caseBTransfer`, `caseBTransfer_eq_caseCTransfer`,
   `caseCTransfer_eq_vibroTransfer`.

@@ -1,5 +1,7 @@
 # Almost Bi-Lipschitz Embeddings and Proper Subsets of a Banach Space
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of François Netillard, *Almost bi-Lipschitz embeddings and proper subsets of a Banach space -- An extension of a theorem by M.I. Ostrovskii* (`arXiv:2209.11828v5`).
 
 ## Source & Attribution

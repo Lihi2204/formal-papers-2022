@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Sinha, K. G. Bakshi, "On Zero-Sum Two
-   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v1),
+   Person Perfect Information Semi-Markov Games", arXiv:2201.00179 (v2),
    https://arxiv.org/abs/2201.00179. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_00179.SemiMarkovGame
 This module formalizes the four-state Perfect Information Semi-Markov Game (PISMG) numerical
 example of Section 5 (`main.tex`, lines 403–506) from Sagnik Sinha
 and Kushal Guha Bakshi, *On Zero-Sum Two Person Perfect Information Semi-Markov Games*
-(`arXiv:2201.00179v1`):
+(`arXiv:2201.00179v2`):
 
 1. **Concrete 4-state PISMG $\Gamma$ (`Papers.arxiv_2201_00179.sectionFivePISMG`,
    lines 404–440)**:
@@ -116,7 +116,7 @@ and Kushal Guha Bakshi, *On Zero-Sum Two Person Perfect Information Semi-Markov 
 
 ## Formalization notes
 
-In Section 5 (`main.tex`, lines 441–506, `arXiv:2201.00179v1`), the
+In Section 5 (`main.tex`, lines 441–506, `arXiv:2201.00179v2`), the
 printed matrices $Q^*(f_2, g_j)$, $Q^*(f_3, g_j)$, and $Q^*(f_4, g_j)$ reproduce the one-step
 transition matrices $Q(f_i, g_j)$ rather than their Cesàro limits, and row 4 of the printed
 $Q^*(f_1, g_j)$ is $(1/2, 1/2, 0, 0)$ instead of $(1/4, 1/4, 1/2, 0)$ (since state 4 transitions

@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 This module defines the unprimed and primed sketched correlation statistics, the CUSUM signal
 profile, Algorithms 1, 1', 2, and 3 (`charcoal` projection, Lasso-BIC, and
 Narrowest-Over-Threshold), and the asymptotic regime Conditions 1–3 from Sections 2–3 of Gao and
-Wang (`arXiv:2208.06326v1`).
+Wang (`arXiv:2208.06326v2`).
 
 ## Main declarations
 

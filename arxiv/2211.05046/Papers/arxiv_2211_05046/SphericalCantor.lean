@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Giovanni Domenico Di Salvo (Giovanni D. Di Salvo), "Extended explanation of
    Orevkov's paper on proper holomorphic embeddings of complements of Cantor sets in C^2 and a
-   discussion of their measure", arXiv:2211.05046 (v2), https://arxiv.org/abs/2211.05046
+   discussion of their measure", arXiv:2211.05046 (v3), https://arxiv.org/abs/2211.05046
    (DOI: 10.48550/arXiv.2211.05046v2). Copyright (c) 2022 Giovanni Domenico Di Salvo, retained
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode); provided without warranties (Section 5).
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Cantor Subsets, Stereographic Projection, and Spherical Distance
 
 Preliminary topological and metric infrastructure for Orevkov's construction of proper holomorphic
-embeddings of complements of Cantor sets in `ℂ²` (`arXiv:2211.05046v2`, Sections 2.1–2.3):
+embeddings of complements of Cantor sets in `ℂ²` (`arXiv:2211.05046v3`, Sections 2.1–2.3):
 
 1. **Cantor sets and Brouwer's characterization** (Section 2.1): the predicate `IsCantorSet` for
    subsets homeomorphic to Mathlib's ternary Cantor set `cantorSet`, the first-stage check

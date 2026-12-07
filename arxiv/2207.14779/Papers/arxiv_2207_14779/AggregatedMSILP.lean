@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Aggregated Multi-Stage Stochastic Integer Linear Programs (`P^A`)
 
-This module formalizes Section 2.5 of Castro, Bodur, and Song (`arXiv:2207.14779v1`) under standard
+This module formalizes Section 2.5 of Castro, Bodur, and Song (`arXiv:2207.14779v2`) under standard
 Lean axioms, bridging scenario-tree probability distributions to
 `Optimization.IsProbWeights` and developing the stage-aggregated MSILP formulation `(P^A)`:
 
@@ -54,7 +54,7 @@ Lean axioms, bridging scenario-tree probability distributions to
 ## Source correspondence
 
 * `\label{mod:aggregated}`, `\label{aggre:vars}`
-  (`sec-modeling.tex`, Section 2.5 of `arXiv:2207.14779v1`): `StageAggregation`,
+  (`sec-modeling.tex`, Section 2.5 of `arXiv:2207.14779v2`): `StageAggregation`,
   `MSILP.IsAggFirstStageFeasible`, `MSILP.aggCostToGo`, `MSILP.aggRootVal`,
   `MSILP.aggRootVal_eq_aggExtensiveVal`, `MSILP.nestedRootVal_le_aggRootVal`,
   `MSILP.aggRootVal_mono_refines`, and `MSILP.aggRootVal_eq_nestedRootVal_of_injective`.

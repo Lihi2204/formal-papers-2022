@@ -1,7 +1,9 @@
-# Formalization of arXiv:2208.04159v1 — *Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes*
+# Formalization of arXiv:2208.04159v2 — *Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes*
 
-- **Paper**: Ningning Wang, Guodong Li, Sihuang Hu, and Min Ye, *Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes* ([arXiv:2208.04159v1](https://arxiv.org/abs/2208.04159), IEEE Trans. Inform. Theory, 2023)
-- **Source**: `main.tex` (`arXiv:2208.04159v1`)
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **Paper**: Ningning Wang, Guodong Li, Sihuang Hu, and Min Ye, *Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes* ([arXiv:2208.04159v2](https://arxiv.org/abs/2208.04159), IEEE Trans. Inform. Theory, 2023)
+- **Source**: `main.tex` (`arXiv:2208.04159v2`)
 - **Root umbrella**: `Papers/arxiv_2208_04159.lean` (`Papers.arxiv_2208_04159`)
 - **Shared `PaperLib` foundation used**:
   - `PaperLib.InformationTheory.Coding.ArrayCode`: `TauCeti.LinearArrayCode`, `TauCeti.IsMDSArrayCode`, `TauCeti.HasExactRepair`, `TauCeti.HasLinearRepair`, Dimakis et al. cut-set bounds (`TauCeti.IsMDSArrayCode.linear_cutSet_bound`, `TauCeti.IsMDSArrayCode.cutSet_bound`), `TauCeti.IsMSRCode`, `TauCeti.IsMSRCode.optimal_of_hasExactRepair`, and uniform-download node shortening (`TauCeti.IsMDSArrayCode.arrayShorten_isMSRCode_of_uniform`).
@@ -11,7 +13,7 @@
 - **Title**: *Constructing MSR codes with subpacketization $2^{n/3}$ for $k+1$ helper nodes*
 - **Author(s)**: Ningning Wang, Guodong Li, Sihuang Hu, Min Ye
 - **Copyright**: Copyright © 2022 Ningning Wang, Guodong Li, Sihuang Hu, Min Ye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.04159 (`arXiv:2208.04159v1`); DOI: https://doi.org/10.1109/TIT.2023.3238759; IEEE Transactions on Information Theory (Volume: 69, Issue: 6, June 2023)
+- **Source**: https://arxiv.org/abs/2208.04159 (`arXiv:2208.04159v2`); DOI: https://doi.org/10.1109/TIT.2023.3238759; IEEE Transactions on Information Theory (Volume: 69, Issue: 6, June 2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

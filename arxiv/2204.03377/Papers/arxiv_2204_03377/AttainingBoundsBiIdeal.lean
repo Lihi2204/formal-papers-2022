@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Craig Miller,
-   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v1),
-   https://arxiv.org/abs/2204.03377v1. Original paper copyright (c) 2022 Craig Miller, licensed
+   "The $\mathcal{R}$-height of semigroups and their bi-ideals", arXiv:2204.03377 (v2),
+   https://arxiv.org/abs/2204.03377v2. Original paper copyright (c) 2022 Craig Miller, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Mathlib.Data.Fintype.Card
 # Attaining the Bounds on $\mathcal{R}$-Height (Section 4, Part 1)
 
 This module formalizes the first part of Section 4 (`sec:attainbounds`) of Craig Miller,
-*"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v1`, lines
+*"The $\mathcal{R}$-height of semigroups and their bi-ideals"* (`arXiv:2204.03377v2`, lines
 409–594), addressing the attainability of the Section 3 bounds on $\HR$:
 
 1. **Open Problem (1)**: `BiIdealUpperBoundAttainableProblem` asking whether for every $n \ge 1$

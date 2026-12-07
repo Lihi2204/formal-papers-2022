@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ildebrando Magnani, "Monte Carlo with Soft
-   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v1),
+   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v4),
    https://arxiv.org/abs/2206.05644. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalization of SVD-based Moore-Penrose pseudoinverse identities for the degene
 covariance matrix, existence of compact SVDs and orthonormal tangent frames, orthogonal
 tangent-normal decomposition, equivalence of the three Off-move proposal density formulas, and
 the linearized surface projection Jacobian factor for Ildebrando Magnani's *Surface Augmented
-Sampler* (`arXiv:2206.05644v1`).
+Sampler* (`arXiv:2206.05644v4`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Sampler* (`arXiv:2206.05644v1`).
 
 ## Source correspondence
 
-* `arXiv:2206.05644v1`, Section 1, Section 2.2 (Equations (2.5), (2.7)–(2.13), (2.15)),
+* `arXiv:2206.05644v4`, Section 1, Section 2.2 (Equations (2.5), (2.7)–(2.13), (2.15)),
   Section 2.3, Section 2.4 (Density for the Off move, Equations (2.17)–(2.20)), and
   Section 2.5 (Calculating the Jacobian, Equation (2.21)).
 -/

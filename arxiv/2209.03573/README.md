@@ -1,5 +1,7 @@
 # Quasi-Random Influences of Boolean Functions (`arXiv:2209.03573v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Quasi-Random Influences of Boolean Functions* by Fan Chung and Nicholas
 Sieger (`arXiv:2209.03573v1`, compiled TeX `booleanqr-v1.tex`, lines
 1–1277 up to `\end{document}`, excluding uncompiled post-`\end{document}` draft notes).

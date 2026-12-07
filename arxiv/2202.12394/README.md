@@ -1,20 +1,22 @@
-# Evaluation of the Gauss Integral (`arXiv:2202.12394v1`)
+# Evaluation of the Gauss Integral (`arXiv:2202.12394v2`)
 
-Lean 4 formalization of **Dmitri Martila and Stefan Groote**, *Evaluation of the Gauss integral*, `arXiv:2202.12394v1` (*Stats* 2022, 5(2), 538–545, DOI: `10.3390/stats5020032`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Dmitri Martila and Stefan Groote**, *Evaluation of the Gauss integral*, `arXiv:2202.12394v2` (*Stats* 2022, 5(2), 538–545, DOI: `10.3390/stats5020032`).
 
 ## Source & Attribution
 
 - **Title**: *Evaluation of the Gauss integral*
 - **Author(s)**: Dmitri Martila, Stefan Groote
 - **Copyright**: Copyright © 2022 Dmitri Martila, Stefan Groote (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.12394 (`arXiv:2202.12394v1`); DOI: https://doi.org/10.3390/stats5020032; Stats 2022, 5(2), 538-545
+- **Source**: https://arxiv.org/abs/2202.12394 (`arXiv:2202.12394v2`); DOI: https://doi.org/10.3390/stats5020032; Stats 2022, 5(2), 538-545
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, geometric constructions, algebraic and analytic identities, inequalities, convergence theorems, and Taylor series representations in Sections 1–7 and Appendix A of `arXiv:2202.12394v1` (compiled `gauss.tex`, lines 1–516, including Figures 1(A), 1(B), and 2) are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+All mathematical definitions, geometric constructions, algebraic and analytic identities, inequalities, convergence theorems, and Taylor series representations in Sections 1–7 and Appendix A of `arXiv:2202.12394v2` (compiled `gauss.tex`, lines 1–516, including Figures 1(A), 1(B), and 2) are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 - Non-mathematical / empirical remarks in the paper—Section 1 processing-speed timings (`"34 times faster"`, `gauss.tex` lines 65–67), graphical curve-fitting narratives (`gauss.tex` lines 222, 313, 318), and individual rounded decimal table entries in Tables 1–2 at $t_0 = 1.0668$ (`gauss.tex` lines 396–421)—are not treated as exact mathematical theorems; the exact structural uniform $O(1/N)$ convergence rates governing Tables 1–2 (`tendsto_upperBoundaryDelta_binary_atTop`, `tendsto_upperBoundaryDelta_ternary_atTop`, `extremalUpper_sub_extremalLower_le_div_three_sqrt_three`) are proved unconditionally.
 - The 2-exponential uniform residual bound (`gauss.tex` Eq. (12) / Section 4, `< 0.00024`) holds for $t \ge 0$ (`abs_gaussProb_sub_gaussApprox2_lt`), since $P(t)$ is odd ($P(-t) = -P(t)$) whereas the non-negative square-root approximant is even.
@@ -50,7 +52,7 @@ All mathematical definitions, geometric constructions, algebraic and analytic id
 
 ## Formalization Notes
 
-During formalization of `arXiv:2202.12394v1` (`gauss.tex`), several minor typographical slips and rounded numerical thresholds in the source text were found not to hold literally; each is proved false in Lean 4 under standard axioms alongside the sharp or corrected result:
+During formalization of `arXiv:2202.12394v2` (`gauss.tex`), several minor typographical slips and rounded numerical thresholds in the source text were found not to hold literally; each is proved false in Lean 4 under standard axioms alongside the sharp or corrected result:
 
 1. **Appendix A denominator inversion & `< 0.09 / N` bound (`gauss.tex:441–444`, compiled Eq. (33))**:
    - The source text applies $P(t) > P_{\min}(t) = \sqrt{1 - e^{-t^2/2}}$ to $P_M(t) - P_m(t) \approx H(t)/(2P(t)N)$ and writes $P_M(t) - P_m(t) < \frac{1}{2N}H(t)\sqrt{1 - e^{-t^2/2}} < \frac{0.09}{N}$ (with $\sqrt{1 - e^{-t^2/2}}$ in the numerator rather than the denominator).

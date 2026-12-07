@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pagdame Tiebekabe, Serge Adonsou, "On
    Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci",
-   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v1, DOI:
+   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v2, DOI:
    https://doi.org/10.26637/mjm1003/003. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2207_11331.AnalyticBound
 public import Papers.arxiv_2207_11331.BakerDavenportReduction
 public import Papers.arxiv_2207_11331.FiniteSearch
+public import Papers.arxiv_2207_11331.TranscendentalTools
 
 import Mathlib.Tactic
 
@@ -22,7 +23,7 @@ import Mathlib.Tactic
 
 This module assembles the final classification for Pagdame Tiebekabe and Serge Adonsou, *On
 Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci*
-(`arXiv:2207.11331v1`), combining:
+(`arXiv:2207.11331v2`), combining:
 
 1. the three-stage Matveev analytic bound `pillai_analytic_bound` ($n < 7 \cdot 10^{47}$, via
    `PaperLib.Real.matveev_linearForm_log`, derived from the registered `PaperLib` megatheorem
@@ -34,7 +35,7 @@ Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacc
 
 Together these prove Theorem 1.1 and the exactness and completeness of
 Table 1. The module also records compiling counterexamples (proved under
-standard Lean axioms) to the intermediate source discrepancies in `arXiv:2207.11331v1`.
+standard Lean axioms) to the intermediate source discrepancies in `arXiv:2207.11331v2`.
 
 ## Main declarations
 
@@ -59,30 +60,30 @@ standard Lean axioms) to the intermediate source discrepancies in `arXiv:2207.11
 
 ## Source correspondence
 
-* `main.tex`, Section 1, Theorem 1.1 (`\label{ppth:principal}`,
-  lines 122–127): `HasTwoPillaiReps`, `theorem_principal`, `theorem_principal_set`.
-* `main.tex`, Section 3 (lines 224–597) and Table 1
-  (`\label{pplist}`, lines 598–678): `pillai_ordered_n_le_317`, `pillai_max_n_le_317`,
+* `main.tex`, Section 1, Theorem 1.1 (lines 122–127):
+  `HasTwoPillaiReps`, `theorem_principal`, `theorem_principal_set`.
+* `main.tex`, Section 3 (lines 224–597) and Table 1 (lines 598–678):
+  `pillai_ordered_n_le_317`, `pillai_max_n_le_317`,
   `pillai_table_complete`, `pillai_all_representations_eq_table`.
 
 ## Formalization Notes
 
-* Section 3, Equation (10b) (`\eqref{ppeq:min_n}`, `main.tex` line 240, `arXiv:2207.11331v1`):
+* Section 3, Equation (10b) (`main.tex` line 240, `arXiv:2207.11331v2`):
   printed `=` instead of `\ge` before `\mathcal{P}_{m-5}`; refuted by
   `not_printed_min_n_eq_twentyFour_fifteen` and repaired by `padovan_sub_ge_padovan_sub_five` /
   `pillai_padovanAlpha_lt_goldenRatio`.
-* Section 3, Equation (11) (`\eqref{ppeq:bound_n}`, `main.tex` line 245, `arXiv:2207.11331v1`):
+* Section 3, Equation (11) (`main.tex` line 245, `arXiv:2207.11331v2`):
   `m - 1` and `m - 7` transposed; refuted by `not_printed_bound_n_twentyFour_fifteen` and repaired
   by `pillai_bound_n`.
-* Section 3 (`main.tex` line 248, `arXiv:2207.11331v1`): deducing `m \le 190` from `n < 300`
+* Section 3 (`main.tex` line 248, `arXiv:2207.11331v2`): deducing `m \le 190` from `n < 300`
   inverts `\log \alpha / \log \delta`; refuted by `not_m_le_190_from_bound_n_at_299` and repaired by
   `pillai_padovan_le_550_of_fib_le_317`.
-* Section 3.1, Equation (15) and Equation (17b) (`\eqref{ppmaj_h(gamma_1)}`, `\eqref{max}`,
-  `main.tex` lines 359, 362, 369, 373, 433, `arXiv:2207.11331v1`): Case 1 rounds down
+* Section 3.1, Equations (15) and (17b)
+  (`main.tex` lines 359, 362, 369, 373, 433, `arXiv:2207.11331v2`): Case 1 rounds down
   `\frac{1}{2} \cdot 8.45 \cdot 10^{13} = 4.225 \cdot 10^{13}` to `4.22 \cdot 10^{13}` and
   prints `2.96 \cdot 10^{27} (1 + \log 2n)^2`; refuted by `not_printed_step2_rounding` and repaired
   by `pillai_step2_max_lt` (`2.97 \cdot 10^{27} (1 + \log 2n)^2`).
-* Section 3.1 (`main.tex` lines 468–470, `arXiv:2207.11331v1`): omits `\log \delta` when comparing
+* Section 3.1 (`main.tex` lines 468–470, `arXiv:2207.11331v2`): omits `\log \delta` when comparing
   Matveev's lower bound on `\log |\Lambda_3|` with Equation (18)
   (`|\Lambda_3| < 13.8 \delta^{4-n}`); refuted by `not_printed_step3_bound_at_4e47` and repaired by
   `pillai_step3_log_bound` and `pillai_analytic_bound` ($n < 7 \cdot 10^{47}$).
@@ -246,7 +247,7 @@ theorem not_hasTwoPillaiReps_five : ¬ HasTwoPillaiReps 5 := by
   rw [theorem_principal, pillaiValues_def]
   decide
 
-/-! ## 3. Compiling Counterexamples to Intermediate Errata in `arXiv:2207.11331v1` -/
+/-! ## 3. Compiling Counterexamples to Intermediate Errata in `arXiv:2207.11331v2` -/
 
 /-- Counterexample to the equality $\mathcal{P}_m - \mathcal{P}_{m_1} = \mathcal{P}_{m-5}$: the
 genuine solution $(m, n) = (24, 15)$, $(m_1, n_1) = (9, 4)$ satisfies all standing hypotheses
@@ -274,9 +275,9 @@ $2.96 \cdot 10^{27}$: with $M_0 = C(3, 6) \cdot (3 \log \delta)(2 \log \alpha)$ 
 $C_1 = M_0 \cdot 6 h(\sqrt{5} a)$, one has $\frac{1}{2} C_1 > 4.22 \cdot 10^{13}$,
 $3 C_1 > 2.53 \cdot 10^{14}$, and $M_0 \cdot (3 C_1) > 2.96 \cdot 10^{27}$. -/
 theorem not_printed_step2_rounding :
-    let M₀ : ℝ := matveevConst 3 6 * (3 * Real.log Real.goldenRatio) * (2 * Real.log padovanAlpha)
-    let C₁ : ℝ := M₀ * (6 * NumberField.absLogHeight₁ (Real.sqrt 5 * padovanCoeffA))
-    ¬ (C₁ / 2 ≤ 4.22e13) ∧ ¬ (3 * C₁ ≤ 2.53e14) ∧ ¬ (M₀ * (3 * C₁) ≤ 2.96e27) := by
+    (let M₀ : ℝ := matveevConst 3 6 * (3 * Real.log Real.goldenRatio) * (2 * Real.log padovanAlpha)
+     let C₁ : ℝ := M₀ * (6 * NumberField.absLogHeight₁ (Real.sqrt 5 * padovanCoeffA))
+     ¬ (C₁ / 2 ≤ 4.22e13) ∧ ¬ (3 * C₁ ≤ 2.53e14) ∧ ¬ (M₀ * (3 * C₁) ≤ 2.96e27)) := by
   intro M₀ C₁
   have hS : (0 : ℝ) < scale448 := Nat.cast_pos.mpr scale448_pos
   have hlog2_lo : 0.693147 < Real.log 2 := by

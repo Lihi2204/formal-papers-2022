@@ -67,7 +67,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2209_12845
 
-@[expose] public section
+public section
 
 /-! ### 1. Calculus and Step-Indicator Integration Helpers -/
 

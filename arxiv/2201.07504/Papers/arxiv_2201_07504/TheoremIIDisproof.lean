@@ -43,15 +43,22 @@ abbrev CounterexampleGroup : Type := DihedralGroup 4 × Multiplicative (ZMod 4)
 
 /-- The subgroup-closed class of finite groups admitting an injective group homomorphism into
 `C_4 × C_2`. -/
-def embedC4C2Class : SubgroupClosedClass.{0} where
-  mem K _ _ :=
-    ∃ f : K →* Multiplicative (ZMod 4) × Multiplicative (ZMod 2), Function.Injective f
+def embedC4C2Class : FiniteGroupClass.{0} :=
+  fun K _ _ ↦ ∃ f : K →* Multiplicative (ZMod 4) × Multiplicative (ZMod 2), Function.Injective f
+
+instance isSubgroupClosed_embedC4C2Class : IsSubgroupClosed.{0} embedC4C2Class where
   iso_closed e := fun ⟨f, hf⟩ ↦ ⟨f.comp e.symm.toMonoidHom, hf.comp e.symm.injective⟩
   subgroup_closed H := fun ⟨f, hf⟩ ↦ ⟨f.comp H.subtype, hf.comp H.subtype_injective⟩
 
+theorem embedC4C2Class_def :
+    embedC4C2Class =
+      fun (K : Type) [Group K] [Finite K] ↦
+        ∃ f : K →* Multiplicative (ZMod 4) × Multiplicative (ZMod 2), Function.Injective f := by
+  rfl
+
 @[simp]
 theorem embedC4C2Class_mem (K : Type) [Group K] [Finite K] :
-    embedC4C2Class.mem K ↔
+    embedC4C2Class K ↔
       ∃ f : K →* Multiplicative (ZMod 4) × Multiplicative (ZMod 2), Function.Injective f := by
   rfl
 
@@ -655,17 +662,18 @@ theorem counterexample_not_condA : ¬ CondA embedC4C2Class 2 CounterexampleGroup
 /-- Disproof of the converse implication `(1) ∧ (2) → (A)` on finite `p`-groups. -/
 theorem theorem_II_converse_disproof :
     ∃ (G : Type) (_ : Group G) (_ : Finite G) (p : ℕ) (_ : Fact p.Prime)
-      (X : SubgroupClosedClass.{0}),
+      (X : FiniteGroupClass.{0}) (_ : IsSubgroupClosed X),
       IsPGroup p G ∧ CondB1 X G ∧ CondB2 X p G ∧ ¬ CondA X p G :=
   ⟨CounterexampleGroup, inferInstance, inferInstance, 2, ⟨Nat.prime_two⟩, embedC4C2Class,
-    isPGroup_counterexampleGroup, counterexample_condB1, counterexample_condB2,
+    inferInstance, isPGroup_counterexampleGroup, counterexample_condB1, counterexample_condB2,
     counterexample_not_condA⟩
 
 /-- Disproof of the biconditional equivalence `(A) ↔ (1) ∧ (2)` on finite `p`-groups. -/
 theorem theorem_II_iff_disproof :
-    ¬ (∀ (G : Type) [Group G] [Finite G] (p : ℕ) [Fact p.Prime] (X : SubgroupClosedClass.{0}),
+    ¬ (∀ (G : Type) [Group G] [Finite G] (p : ℕ) [Fact p.Prime] (X : FiniteGroupClass.{0})
+      [IsSubgroupClosed X],
       IsPGroup p G → (CondA X p G ↔ CondB1 X G ∧ CondB2 X p G)) := fun h ↦ by
-  obtain ⟨G, _, _, p, _, X, hP, h1, h2, hnotA⟩ := theorem_II_converse_disproof
+  obtain ⟨G, _, _, p, _, X, _, hP, h1, h2, hnotA⟩ := theorem_II_converse_disproof
   exact hnotA ((h G p X hP).mpr ⟨h1, h2⟩)
 
 /-! ### Part 2: Refutation of the `p = 2` Elementary Abelian Claim on `DihedralGroup 4` -/

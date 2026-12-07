@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Hyperbolic One-Phase Dark-Soliton Solutions
 
-Formalizes Section 3.2 of `arXiv:2211.12895v1`: the hyperbolic `tanh²` solution of the Weierstrass
+Formalizes Section 3.2 of `arXiv:2211.12895v2`: the hyperbolic `tanh²` solution of the Weierstrass
 first-order ODE and coupled `(u, v)` / Appell systems, the stationary Schrödinger amplitudes
 `\widehat{p}_j, \widehat{q}_j`, the explicit two-component dark-soliton solution of the vector
 Kundu–Eckhaus and Manakov systems, the coincidence of the repaired and printed phase integrands at
@@ -54,7 +54,7 @@ satisfy the PDE, all proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Section 3.2 (unnumbered displays for `u, \widehat{c}_1, \widehat{c}_2`, `\label{whp.tt.th}`,
     `\label{eq.uj.th}`, `\label{sol.4}`): `hyperbolicPotentialU`, `hyperbolicConstHc1`,
     `hyperbolicConstHc2`, `isWeierstrassODE_hyperbolicPotentialU`, `hyperbolicComponentU`,

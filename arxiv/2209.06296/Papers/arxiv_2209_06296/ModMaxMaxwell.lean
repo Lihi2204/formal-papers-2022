@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Three-Dimensional Nonlinear Maxwell Formalism and Symmetry Criteria
 
-First half of Appendix C of `arXiv:2209.06296v1` under standard Lean axioms: 3D Euclidean cross
+First half of Appendix C of `arXiv:2209.06296v2` under standard Lean axioms: 3D Euclidean cross
 products and vector calculus (`spatialDiv`, `spatialCurl`), Riesz constitutive relations,
 sourceless nonlinear Maxwell PDEs, energy and canonical momentum continuity laws, stress-tensor
 symmetry and trace criteria, and rotational, Lorentz boost, and electromagnetic $SO(2)$ duality
@@ -51,12 +51,12 @@ invariance conditions.
 
 ## Source correspondence
 
-* Appendix C (`2209.06296v1.tex:954-1005`): sourceless nonlinear Maxwell formalism and symmetry
+* Appendix C (`2209.06296v2.tex:954-1005`): sourceless nonlinear Maxwell formalism and symmetry
   conditions.
 
 ## Formalization notes
 
-* `\label{H-punto-P-punto}` (`2209.06296v1.tex:974, 979`): omits the time-derivative dot on
+* `\label{H-punto-P-punto}` (`2209.06296v2.tex:974, 979`): omits the time-derivative dot on
   $\mathcal{P}_i$ and swaps $B^i H_j$ to $H^i B_j$ in $T^i_{\ j}$; both `emStressTensor` and
   `canonicalEmStressTensor` are formalized (`Papers/arxiv_2209_06296/README.md`,
   `Papers/arxiv_2209_06296/Errata.lean`).

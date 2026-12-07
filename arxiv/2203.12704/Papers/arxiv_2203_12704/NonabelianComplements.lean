@@ -37,8 +37,8 @@ $\mathrm{acd}_{k, 3'}(G) \ge 81 / 17$ if $p = 3$.
 
 ## Source correspondence
 
-* Section 4, Lemma 4.1 (`\label{lem4.1}`, lines 295–332): `nonabelian_complement_orbit_bounds`.
-* Section 4, Lemma 4.3 (`\label{lem4.3}`, lines 365–523):
+* Section 4, Lemma 4.1 (lines 295–332): `nonabelian_complement_orbit_bounds`.
+* Section 4, Lemma 4.3 (lines 365–523):
   `nonabelian_complement_acdSubfieldPPrime_ge`.
 -/
 

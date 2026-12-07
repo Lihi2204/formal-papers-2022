@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Margarita P. Castro, Merve Bodur, Yongjia
    Song, "Markov Chain-based Policies for Multi-stage Stochastic Integer Linear Programming with
-   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v1),
+   an Application to Disaster Relief Logistics", arXiv:2207.14779 (v2),
    https://arxiv.org/abs/2207.14779. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the repaired SDDP Benders optimality cuts and Farkas feasibility cuts,
 multi-cut master problem `\eqref{SDDP-master}`, `S-LB`/`S-UB` bounds and exactness, and the
-evaluation metrics of Castro, Bodur, and Song (`arXiv:2207.14779v1`, Sections 3.1.2–3.1.3, 5.2,
+evaluation metrics of Castro, Bodur, and Song (`arXiv:2207.14779v2`, Sections 3.1.2–3.1.3, 5.2,
 and 5.4) under standard Lean axioms, building on `Papers.arxiv_2207_14779.SDDPSubproblems`.
 
 ## Main declarations
@@ -50,12 +50,12 @@ and 5.4) under standard Lean axioms, building on `Papers.arxiv_2207_14779.SDDPSu
 ## Source correspondence
 
 * `\label{sec:sddp}`, `\label{sec:sddp_lb}`
-  (`sec-methodology.tex`, `arXiv:2207.14779v1`), and `\label{sec:experiments-policy}`,
-  `\label{sec:experiments-approx}` (`sec-experiments.tex`, `arXiv:2207.14779v1`).
+  (`sec-methodology.tex`, `arXiv:2207.14779v2`), and `\label{sec:experiments-policy}`,
+  `\label{sec:experiments-approx}` (`sec-experiments.tex`, `arXiv:2207.14779v2`).
 
 ## Formalization Notes
 
-* `sec-methodology.tex` lines 142–144 (`arXiv:2207.14779v1`) omit $-D_{\sigma'}^\top
+* `sec-methodology.tex` lines 142–144 (`arXiv:2207.14779v2`) omit $-D_{\sigma'}^\top
   \pi^{\eqref{eq:sub_allvars}}$ on $\zeta_{\phi(n')}$ and child-cut $\beta$ dual terms in the
   displayed SDDP Benders cut (`repairedSDDPCut`, `MSILP.isSDDPSubproblemCut_repairedSDDPCut`).
 -/

@@ -104,7 +104,7 @@ Kozachek–Bobtsov–Nikolaev (`arXiv:2211.08827`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_08827
 
@@ -121,7 +121,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Explicit variation-of-constants curve on `ℝ` for the damped inhomogeneous linear ODE
 `z'(t) = -c(t) • z(t) + g(t)` with initial value `z₀` at time `t₀`. -/
-def dampedLinearSol (c : ℝ → ℝ) (g : ℝ → E) (t₀ : ℝ) (z₀ : E) (t : ℝ) : E :=
+@[expose] def dampedLinearSol (c : ℝ → ℝ) (g : ℝ → E) (t₀ : ℝ) (z₀ : E) (t : ℝ) : E :=
   Real.exp (-∫ τ in t₀..t, c τ) • z₀ + ∫ s in t₀..t, Real.exp (-∫ τ in s..t, c τ) • g s
 
 theorem dampedLinearSol_def (c : ℝ → ℝ) (g : ℝ → E) (t₀ : ℝ) (z₀ : E) :
@@ -281,7 +281,7 @@ section LowPassFilter
 
 /-- Explicit solution curve on `ℝ` for the first-order low-pass filter ODE
 `z'(t) = -lam • z(t) + lam • u(t)` starting at `z₀` at time `t₀`. -/
-def lowPassFilterCurve {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def lowPassFilterCurve {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (lam : ℝ) (u : ℝ → E) (t₀ : ℝ) (z₀ : E) : ℝ → E :=
   dampedLinearSol (fun _ ↦ lam) (fun s ↦ lam • u s) t₀ z₀
 
@@ -345,7 +345,7 @@ section PersistentExcitation
 /-- Persistent excitation on `[t₀, ∞)` with window `T > 0` and excitation level `α > 0`:
 `c` is continuous and nonnegative on `Ici t₀` and satisfies `α ≤ ∫ τ in t..(t + T), c τ` for every
 `t ∈ Ici t₀`. -/
-def IsPersistentlyExcitingOn (c : ℝ → ℝ) (t₀ T α : ℝ) : Prop :=
+@[expose] def IsPersistentlyExcitingOn (c : ℝ → ℝ) (t₀ T α : ℝ) : Prop :=
   0 < T ∧ 0 < α ∧ ContinuousOn c (Ici t₀) ∧ (∀ t ∈ Ici t₀, 0 ≤ c t) ∧
     ∀ t ∈ Ici t₀, α ≤ ∫ τ in t..(t + T), c τ
 
@@ -628,7 +628,7 @@ section ThreeStageFilter
 
 /-- Closed-form solution for the third stage of a homogeneous 3-stage cascade of first-order
 low-pass filters with rate `lam` and initial values `(c₁, c₂, c₃)` at time `t₀`. -/
-def threeStageHomSol (lam c₁ c₂ c₃ t₀ t : ℝ) : ℝ :=
+@[expose] def threeStageHomSol (lam c₁ c₂ c₃ t₀ t : ℝ) : ℝ :=
   Real.exp (-lam * (t - t₀)) * (c₃ + lam * (t - t₀) * c₂ + (lam ^ 2 * (t - t₀) ^ 2 / 2) * c₁)
 
 theorem threeStageHomSol_def (lam c₁ c₂ c₃ t₀ : ℝ) :

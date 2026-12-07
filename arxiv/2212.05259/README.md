@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2212.05259v1`
+# Formalization of `arXiv:2212.05259v2`
 
-Lean 4 formalization of S. Sinha, S. P. Nandanoori, and D. A. Barajas-Solano, *"Online Real-time Learning of Dynamical Systems from Noisy Streaming Data: A Koopman Operator Approach"*, `arXiv:2212.05259v1` (2022).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of S. Sinha, S. P. Nandanoori, and D. A. Barajas-Solano, *"Online Real-time Learning of Dynamical Systems from Noisy Streaming Data: A Koopman Operator Approach"*, `arXiv:2212.05259v2` (2022).
 
 ## Formalization Notes
 
-All citations refer to the compiled source `subhrajit_online_identification.tex` (`arXiv:2212.05259v1`). Note that lines 61–84 share a single `theorem` counter across Definitions 1–3, Proposition 4, Theorem 5, and Remark 6.
+All citations refer to the compiled source `subhrajit_online_identification.tex` (`arXiv:2212.05259v2`). Note that lines 61–84 share a single `theorem` counter across Definitions 1–3, Proposition 4, Theorem 5, and Remark 6.
 
 ### Note
 
@@ -50,16 +52,16 @@ for a noise-dependent constant $\lambda > 0$. In the proof (lines 332–405):
 - **Title**: *Online Real-time Learning of Dynamical Systems from Noisy Streaming Data: A Koopman Operator Approach*
 - **Author(s)**: S. Sinha, Sai P. Nandanoori, David Barajas-Solano
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2212.05259 (`arXiv:2212.05259v1`); arXiv math.DS (2022)
+- **Source**: https://arxiv.org/abs/2212.05259 (`arXiv:2212.05259v2`); arXiv math.DS (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized Sections**: All formal mathematical definitions, derivations, propositions, theorems, and algorithms in Sections 2, 3, and 4 of `subhrajit_online_identification.tex` (`arXiv:2212.05259v1`) are formalized inside `namespace Papers.arxiv_2212_05259`. Note that in `subhrajit_online_identification.tex`, Definitions 1–3, Proposition 4, Theorem 5, and Remark 6 share a single `theorem` counter.
+- **Formalized Sections**: All formal mathematical definitions, derivations, propositions, theorems, and algorithms in Sections 2, 3, and 4 of `subhrajit_online_identification.tex` (`arXiv:2212.05259v2`) are formalized inside `namespace Papers.arxiv_2212_05259`. Note that in `subhrajit_online_identification.tex`, Definitions 1–3, Proposition 4, Theorem 5, and Remark 6 share a single `theorem` counter.
 - **Empirical Simulation Section**: Section 5 (*Simulation Results*: Van der Pol oscillator, IEEE 68-bus PMU network, and coupled oscillator scalability plots) consists of numerical experiments rather than mathematical theorems or proofs and is therefore not formalized.
-- **Statement Discrepancies**: As documented in `## Formalization Notes` and proved in `RobustMinimaxEquivalence.lean`, Theorem 5 (Eqs. (8)–(9)) in `arXiv:2212.05259v1` admits counterexamples in its stated general equivalence; `RobustMinimaxEquivalence.lean` provides both the compiling counterexamples on non-degenerate positive-radius uncertainty balls for arbitrary $\lambda > 0$ and the sharp amended formulations (end-to-end EDMD Frobenius upper bound, El Ghaoui–Lebret second-order cone identities, and exact $K = 1$ equivalence).
+- **Statement Discrepancies**: As documented in `## Formalization Notes` and proved in `RobustMinimaxEquivalence.lean`, Theorem 5 (Eqs. (8)–(9)) in `arXiv:2212.05259v2` admits counterexamples in its stated general equivalence; `RobustMinimaxEquivalence.lean` provides both the compiling counterexamples on non-degenerate positive-radius uncertainty balls for arbitrary $\lambda > 0$ and the sharp amended formulations (end-to-end EDMD Frobenius upper bound, El Ghaoui–Lebret second-order cone identities, and exact $K = 1$ equivalence).
 
 ## Section-to-Module Map
 

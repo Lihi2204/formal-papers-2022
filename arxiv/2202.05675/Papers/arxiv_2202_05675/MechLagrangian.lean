@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 This module formalizes the exact spatial integration of the 1+1-dimensional scalar field
 Lagrangian, energy, and momentum densities on piecewise-linear mech-field configurations from
 Sections II.C–II.D of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v1`):
+*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v2`):
 
 * **Time-dependent mech-field kinematics**: joint velocity vector `jointPhiDot` (vanishing at the
   fixed vacua `vL, vR`), segment velocity traces `segVelTraceA`
@@ -59,14 +59,14 @@ Sections II.C–II.D of Filip Blaschke and Ondřej Nicolas Karpíšek,
 
 ## Source correspondence
 
-* `master2.tex` (`arXiv:2202.05675v1`), Sections II.C–II.D:
+* `master2.tex` (`arXiv:2202.05675v2`), Sections II.C–II.D:
   * Section II.C (–): exact spatial integration of gradient,
     kinetic, and potential densities, all equivalent kinetic energy forms, and `mechLagrangian`.
   * Section II.D: `mechMomentum`, `mechEnergy`, `segAvgVel`, `segMass`, and `totalMass`.
 
 ## Formalization Notes
 
-* In `master2.tex` (`arXiv:2202.05675v1`), Section II.D displays the
+* In `master2.tex` (`arXiv:2202.05675v2`), Section II.D displays the
   total mass sum starting at `a = 1` (`∑_{a=1}^{N-1} M_a`), omitting the leftmost interior segment
   `a = 0` (`M_0 = k_1^2 Δx_0`), which conflicts with the Galilean shift coefficient `(1/2) M V^2`
   and the `N = 1` mech-kink mass `m_K = M_0`. Here `totalMass` sums over all `a : Fin N`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Edinburgh, Ari Ercole, Stephen J.
    Eglen, "Bayesian model selection for multilevel models using integrated likelihoods",
-   arXiv:2207.02144 (v1), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
+   arXiv:2207.02144 (v3), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 
 Formalizes the multilevel model setup of Section 2.1 (`eq:mm0`, `eq:mm1`) and the closed-form
 integrated likelihood derivation of Section 2.4 (`eq:mm1_sol`) of Edinburgh, Ercole, and Eglen
-(`arXiv:2207.02144v1`). Group-level covariates and fixed effects are absorbed into an augmented
+(`arXiv:2207.02144v3`). Group-level covariates and fixed effects are absorbed into an augmented
 individual-level regression vector, and the random intercepts and regression coefficients are
 marginalized analytically in two Gaussian integration stages.
 
@@ -54,7 +54,7 @@ marginalized analytically in two Gaussian integration stages.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.02144v1`): Section 2.1 (,
+* `main.tex` (`arXiv:2207.02144v3`): Section 2.1 (,
   , lines 64–80) and Section 2.4 (, lines 128–183).
 
 ## Formalization Notes

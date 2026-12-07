@@ -17,21 +17,21 @@ superbreadth* (`arXiv:2209.02507`), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».LinIndep2`, `Papers.«arxiv-2209.02507».LinIndep3`:
+- `Papers.arxiv_2209_02507.LinIndep2`, `Papers.arxiv_2209_02507.LinIndep3`:
   Two- and three-vector linear independence predicates with `.mk` and `.elim` API lemmas.
-- `Papers.«arxiv-2209.02507».exists_homogeneous_coset_basis`:
+- `Papers.arxiv_2209_02507.exists_homogeneous_coset_basis`:
   Existence of homogeneous coset representatives modulo a submodule of quotient superdimension
   `(p, q)`.
-- `Papers.«arxiv-2209.02507».bracket_odd_comm`:
+- `Papers.arxiv_2209_02507.bracket_odd_comm`:
   Graded super-symmetry `[y, x] = [x, y]` for two odd elements `x, y ∈ ℒ 1`.
-- `Papers.«arxiv-2209.02507».bracket_coset_decomp`:
+- `Papers.arxiv_2209_02507.bracket_coset_decomp`:
   Bilinear expansion of `[x, y]` in homogeneous coset coordinates modulo `Z(L)`.
-- `Papers.«arxiv-2209.02507».two_le_totalBreadth_of_two_le_finrank_derived`:
+- `Papers.arxiv_2209_02507.two_le_totalBreadth_of_two_le_finrank_derived`:
   Lower bound `2 ≤ b(L)` whenever `dim [L, L] ≥ 2`.
-- `Papers.«arxiv-2209.02507».hasSubSuperbreadth_zero_zero_of_subTotalBreadth_eq_zero`,
-  `Papers.«arxiv-2209.02507».hasSubSuperbreadth_right_zero_of_inf_one_eq_bot`,
-  `Papers.«arxiv-2209.02507».hasSubSuperbreadth_left_zero_of_inf_zero_eq_bot`,
-  `Papers.«arxiv-2209.02507».exists_hasSubSuperbreadth_of_subTotalBreadth_eq_two`:
+- `Papers.arxiv_2209_02507.hasSubSuperbreadth_zero_zero_of_subTotalBreadth_eq_zero`,
+  `Papers.arxiv_2209_02507.hasSubSuperbreadth_right_zero_of_inf_one_eq_bot`,
+  `Papers.arxiv_2209_02507.hasSubSuperbreadth_left_zero_of_inf_zero_eq_bot`,
+  `Papers.arxiv_2209_02507.exists_hasSubSuperbreadth_of_subTotalBreadth_eq_two`:
   Decomposition of total relative breadth `b_A(L) ∈ {0, 1, 2}` into graded sub-superbreadth.
 
 ## Source correspondence

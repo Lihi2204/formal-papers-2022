@@ -11,13 +11,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainGreen
 public import PaperLib.Analysis.SpecialFunctions.BesselIntegral
 public import PaperLib.Analysis.SpecialFunctions.BesselZero
-public import Papers.arxiv_2202_08915.Asymptotics
 public import Papers.arxiv_2202_08915.Defs
 
+import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainGreen
 import PaperLib.MeasureTheory.Integral.MovingBoundaryLeibniz
+import Papers.arxiv_2202_08915.Asymptotics
+import Papers.arxiv_2202_08915.DiskComparisonHelpers
+import Papers.arxiv_2202_08915.FisherKPPLateTimeHelpers
+import Papers.arxiv_2202_08915.LateTimeHelpers
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -33,11 +36,10 @@ import TauCeti.Topology.Order.MonotoneConvergence
 /-!
 # Linear Problem, Fisher-KPP Threshold, and 2D Disk Extinction (`arxiv-2202.08915`)
 
-Formalizes the linear comparison problem (`\eqref{eq:linear1}`–`\eqref{eq:linear4}`, lines
-123–142), the critical domain-length threshold `L = π / 2`, the 1D Fisher-KPP decay and
-late-time fundamental-mode asymptotic (`\eqref{eq:Fisher1}`–`\eqref{eq:Fisher4}`,
-`\eqref{eq:latetime}`, lines 185–209), and the 2D radially symmetric Bessel extinction threshold
-`L < λ / √(1 + β)` (line 217) of `McCue__arXiv2020.tex`.
+Formalizes the linear comparison problem (`(10)`–`(13)`, lines 123–142), the critical
+domain-length threshold `L = π / 2`, the 1D Fisher-KPP decay and late-time fundamental-mode
+asymptotic (`(15)`–`(18)`, `(19)`, lines 185–209), and the 2D radially symmetric Bessel extinction
+threshold `L < λ / √(1 + β)` (line 217) of `McCue__arXiv2020.tex`.
 
 ## Main declarations
 
@@ -49,14 +51,26 @@ late-time fundamental-mode asymptotic (`\eqref{eq:Fisher1}`–`\eqref{eq:Fisher4
 * `Papers.arxiv_2202_08915.linear_mode_zero_unbounded_of_gt_pi_div_two`,
   `Papers.arxiv_2202_08915.wirtinger_dirichlet_interval`,
   `Papers.arxiv_2202_08915.linear_l2_decay_of_lt_pi_div_two`,
-  `Papers.arxiv_2202_08915.linear_combo_latetime_asymptotic`
+  `Papers.arxiv_2202_08915.linear_h1_decay_of_lt_pi_div_two`,
+  `Papers.arxiv_2202_08915.linear_combo_latetime_asymptotic`,
+  `Papers.arxiv_2202_08915.linear_latetime_asymptotic`,
+  `Papers.arxiv_2202_08915.tendsto_linear_div_latetime_atTop`
 * `Papers.arxiv_2202_08915.exactSolution_latetime_asymptotic`,
   `Papers.arxiv_2202_08915.tendsto_exactSolution_div_latetime_atTop`,
   `Papers.arxiv_2202_08915.fisherKPP_l2_decay_of_lt_pi_div_two`,
-  `Papers.arxiv_2202_08915.fisherKPP_fundamental_mode_limit`
+  `Papers.arxiv_2202_08915.fisherKPP_fundamental_mode_limit`,
+  `Papers.arxiv_2202_08915.fisherKPP_h1_decay_of_lt_pi_div_two`,
+  `Papers.arxiv_2202_08915.fisherKPP_eq_zero_of_initial_eq_zero`,
+  `Papers.arxiv_2202_08915.fisherKPP_U1_pos_of_nontrivial`,
+  `Papers.arxiv_2202_08915.fisherKPP_latetime_asymptotic`,
+  `Papers.arxiv_2202_08915.tendsto_fisherKPP_div_latetime_atTop`,
+  `Papers.arxiv_2202_08915.ablowitzZeppetella_satisfies_fisherKPP1D`
 * `Papers.arxiv_2202_08915.diskBesselMode`,
   `Papers.arxiv_2202_08915.besselJZero_one_div_sq_sub_one_gt_iff`,
-  `Papers.arxiv_2202_08915.disk_dirichlet_weighted_decay`
+  `Papers.arxiv_2202_08915.disk_dirichlet_weighted_decay`,
+  `Papers.arxiv_2202_08915.disk_nonlin_dirichlet_comparison`,
+  `Papers.arxiv_2202_08915.disk_nonlin_dirichlet_weighted_decay`,
+  `Papers.arxiv_2202_08915.disk_nonlin_dirichlet_extinction`
 
 ## Formalization Notes
 
@@ -337,10 +351,10 @@ private theorem l2_decay_of_sublinear_lt_pi_div_two {L t : ℝ} (hL0 : 0 < L) (h
     refine (le_of_eq ?_).trans h1; have hpi := Real.pi_ne_zero; field_simp [hL0.ne', hpi]; ring
   rw [hibp] at hmono; linarith
 
-/-! ### Section 1: Linear problem (`\eqref{eq:linear1}`–`\eqref{eq:linear4}`, lines 123–142) -/
+/-! ### Section 1: Linear problem (`(10)`–`(13)`, lines 123–142) -/
 
 /-- Each separation-of-variables mode `linearMode L n` satisfies `u_t = u_xx + u`
-(`\eqref{eq:linear1}`). -/
+(`(10)`). -/
 theorem linearMode_satisfies_pde (L : ℝ) (n : ℕ) (x t : ℝ) :
     SatisfiesLinearGrowth1D (linearMode L n) x t := by
   rw [satisfiesLinearGrowth1D_iff]
@@ -361,7 +375,7 @@ theorem linearMode_satisfies_pde (L : ℝ) (n : ℕ) (x t : ℝ) :
   rw [hdt.deriv, hdxx.deriv, congr_fun₂ hdef x t]; dsimp only [μ]; ring
 
 /-- Homogeneous Neumann boundary condition `∂_x (linearMode L n)(0, t) = 0`
-(`\eqref{eq:linear2}`). -/
+(`(11)`). -/
 theorem deriv_linearMode_zero (L : ℝ) (n : ℕ) (t : ℝ) :
     deriv (fun y ↦ linearMode L n y t) 0 = 0 := by
   have hfun : (fun y ↦ linearMode L n y t) =
@@ -369,13 +383,12 @@ theorem deriv_linearMode_zero (L : ℝ) (n : ℕ) (t : ℝ) :
     ext y; rw [linearMode_apply, ← eigenFreq_mul_eq L n y]; rfl
   rw [hfun, ((hasDerivAt_cos_eigenFreq L n 0).const_mul _).deriv]; simp
 
-/-- Homogeneous Dirichlet boundary condition `linearMode L n L t = 0` (`\eqref{eq:linear3}`). -/
+/-- Homogeneous Dirichlet boundary condition `linearMode L n L t = 0` (`(12)`). -/
 theorem linearMode_right_boundary {L : ℝ} (hL : L ≠ 0) (n : ℕ) (t : ℝ) :
     linearMode L n L t = 0 := by
   rw [linearMode_apply, ← eigenFreq_mul_eq L n L, cos_eigenFreq_right hL n, mul_zero]
 
-/-- Any finite superposition of modes satisfies `u_t = u_xx + u` and
-`\eqref{eq:linear2}`–`\eqref{eq:linear3}`. -/
+/-- Any finite superposition of modes satisfies `u_t = u_xx + u` and `(11)`–`(12)`. -/
 theorem linearCombo_satisfies_pde {L : ℝ} (hL : L ≠ 0) (N : ℕ) (A : ℕ → ℝ) (x t : ℝ) :
     SatisfiesLinearGrowth1D (fun y s ↦ ∑ k ∈ Finset.range N, A k * linearMode L k y s) x t ∧
     deriv (fun y ↦ ∑ k ∈ Finset.range N, A k * linearMode L k y t) 0 = 0 ∧
@@ -406,7 +419,7 @@ theorem linearCombo_satisfies_pde {L : ℝ} (hL : L ≠ 0) (N : ℕ) (A : ℕ �
     rw [hdx0.deriv]; exact Finset.sum_eq_zero fun k _ ↦ by rw [deriv_linearMode_zero, mul_zero]
 
 /-- Modal Fourier-cosine projection ODE and exact exponential evolution for classical solutions
-of `\eqref{eq:linear1}`–`\eqref{eq:linear3}` on `[0, L] × [0, t]`. -/
+of `(10)`–`(12)` on `[0, L] × [0, t]`. -/
 theorem linearMode_proj_eq {L t : ℝ} (hL : 0 < L) (ht : 0 ≤ t) {u : ℝ → ℝ → ℝ}
     (hu_pde : ∀ x ∈ Icc 0 L, ∀ s ∈ Icc 0 t, SatisfiesLinearGrowth1D u x s)
     (hu_bc0 : ∀ s ∈ Icc 0 t, deriv (fun y ↦ u y s) 0 = 0)
@@ -684,7 +697,7 @@ theorem wirtinger_dirichlet_interval {L : ℝ} (hL : 0 < L) {v : ℝ → ℝ}
     _ ≤ (2 * L / Real.pi) ^ 2 * D := mul_le_mul_of_nonneg_left hineq (sq_nonneg _)
 
 /-- Subcritical exponential `L²` decay to extinction (`0 < L < π / 2`, line 141) for
-`\eqref{eq:linear1}`–`\eqref{eq:linear3}` at rate `2 (π² / (4 L²) - 1) > 0`. -/
+`(10)`–`(12)` at rate `2 (π² / (4 L²) - 1) > 0`. -/
 theorem linear_l2_decay_of_lt_pi_div_two {L t : ℝ} (hL0 : 0 < L) (hL : L < Real.pi / 2)
     (ht : 0 ≤ t) {u : ℝ → ℝ → ℝ}
     (hu_pde : ∀ x ∈ Icc 0 L, ∀ s ∈ Icc 0 t, SatisfiesLinearGrowth1D u x s)
@@ -775,14 +788,63 @@ theorem linear_combo_latetime_asymptotic {L x : ℝ} (hL : 0 < L) (hx : x ∈ Ic
       exact by simpa using (tendsto_const_nhds.mul (Real.tendsto_exp_atBot.comp
         (Tendsto.const_mul_atTop_of_neg hneg tendsto_id))).add ih
 
-/-! ### Section 2: 1D Fisher-KPP decay and `\eqref{eq:latetime}` (lines 185–209) -/
+/-- Subcritical exponential `H¹` decay (`0 < L < π / 2`, line 141) for general classical
+solutions of `(10)`–`(12)` (`u_t = u_xx + u`, `u_x(0, s) = 0`, `u(L, s) = 0`). -/
+theorem linear_h1_decay_of_lt_pi_div_two {L t : ℝ} (hL0 : 0 < L) (hL : L < Real.pi / 2)
+    (ht : 0 ≤ t) {u : ℝ → ℝ → ℝ}
+    (hu_pde : ∀ x ∈ Icc 0 L, ∀ s ∈ Icc 0 t, SatisfiesLinearGrowth1D u x s)
+    (hu_bc0 : ∀ s ∈ Icc 0 t, deriv (fun y ↦ u y s) 0 = 0) (hu_bcL : ∀ s ∈ Icc 0 t, u L s = 0)
+    (hu_cont : ContinuousOn (Function.uncurry u) (Icc 0 L ×ˢ Icc 0 t))
+    (hux_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun y ↦ u y p.2) p.1) (Icc 0 L ×ˢ Icc 0 t))
+    (huxx_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (deriv (fun y ↦ u y p.2)) p.1)
+      (Icc 0 L ×ˢ Icc 0 t)) :
+    0 < Real.pi ^ 2 / (4 * L ^ 2) - 1 ∧
+    ∫ x in (0 : ℝ)..L, deriv (fun y ↦ u y t) x ^ 2 ≤
+      Real.exp (-2 * (Real.pi ^ 2 / (4 * L ^ 2) - 1) * t) *
+        ∫ x in (0 : ℝ)..L, deriv (fun y ↦ u y 0) x ^ 2 :=
+  linear_h1_decay_helper hL0 hL ht hu_pde hu_bc0 hu_bcL hu_cont hux_cont huxx_cont
+
+/-- Uniform late-time fundamental-mode asymptotic (`t → ∞`, line 141) on `x ∈ [0, L)` for any
+general classical solution of `(10)`–`(13)` with nonzero fundamental amplitude `A₁`. -/
+theorem linear_latetime_asymptotic {L : ℝ} (hL0 : 0 < L) {u : ℝ → ℝ → ℝ}
+    (hu_pde : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, SatisfiesLinearGrowth1D u x t)
+    (hu_bc0 : ∀ t ≥ 0, deriv (fun y ↦ u y t) 0 = 0) (hu_bcL : ∀ t ≥ 0, u L t = 0)
+    (hu_cont : ContinuousOn (Function.uncurry u) (Icc 0 L ×ˢ Ici 0))
+    (hux_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun y ↦ u y p.2) p.1) (Icc 0 L ×ˢ Ici 0))
+    (huxx_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (deriv (fun y ↦ u y p.2)) p.1)
+      (Icc 0 L ×ˢ Ici 0))
+    (ha0 : (2 / L) * ∫ x in (0 : ℝ)..L, u x 0 * Real.cos (Real.pi * x / (2 * L)) ≠ 0) :
+    let A1 : ℝ := (2 / L) * ∫ x in (0 : ℝ)..L, u x 0 * Real.cos (Real.pi * x / (2 * L))
+    ∀ ε > 0, ∃ T ≥ 0, ∀ t ≥ T, ∀ x ∈ Ico 0 L,
+      |u x t / (A1 * Real.exp (-(Real.pi ^ 2 / (4 * L ^ 2) - 1) * t) *
+        Real.cos (Real.pi * x / (2 * L))) - 1| < ε :=
+  linear_latetime_uniform_helper hL0 hu_pde hu_bc0 hu_bcL hu_cont hux_cont huxx_cont ha0
+
+/-- Pointwise late-time fundamental-mode limit (`t → ∞`, line 141) at each `x ∈ [0, L)` for
+any general classical solution of `(10)`–`(13)` with nonzero fundamental amplitude `A₁`. -/
+theorem tendsto_linear_div_latetime_atTop {L x : ℝ} (hL0 : 0 < L) (hx : x ∈ Ico 0 L)
+    {u : ℝ → ℝ → ℝ}
+    (hu_pde : ∀ y ∈ Icc 0 L, ∀ t ≥ 0, SatisfiesLinearGrowth1D u y t)
+    (hu_bc0 : ∀ t ≥ 0, deriv (fun y ↦ u y t) 0 = 0) (hu_bcL : ∀ t ≥ 0, u L t = 0)
+    (hu_cont : ContinuousOn (Function.uncurry u) (Icc 0 L ×ˢ Ici 0))
+    (hux_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun y ↦ u y p.2) p.1) (Icc 0 L ×ˢ Ici 0))
+    (huxx_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (deriv (fun y ↦ u y p.2)) p.1)
+      (Icc 0 L ×ˢ Ici 0))
+    (ha0 : (2 / L) * ∫ y in (0 : ℝ)..L, u y 0 * Real.cos (Real.pi * y / (2 * L)) ≠ 0) :
+    Tendsto (fun t ↦ u x t /
+      (((2 / L) * ∫ y in (0 : ℝ)..L, u y 0 * Real.cos (Real.pi * y / (2 * L))) *
+        Real.exp (-(Real.pi ^ 2 / (4 * L ^ 2) - 1) * t) *
+        Real.cos (Real.pi * x / (2 * L)))) atTop (𝓝 1) :=
+  linear_latetime_tendsto_helper hL0 hx hu_pde hu_bc0 hu_bcL hu_cont hux_cont huxx_cont ha0
+
+/-! ### Section 2: 1D Fisher-KPP decay and `(19)` (lines 185–209) -/
 
 private theorem pi_mul_div_two_exactDomainLength {β : ℝ} (hβ : -1 < β) (x : ℝ) :
     Real.pi * x / (2 * exactDomainLength β) = Real.sqrt (1 + β) * x := by
   rw [exactDomainLength_apply]; have h1 : 0 < 1 + β := by linarith
   have hpi := Real.pi_ne_zero; field_simp [hpi]
 
-/-- Late-time form `\eqref{eq:latetime}` (`u ~ U₁ exp(-(π² / (4 L²) - 1) t) cos(π x / (2 L))`)
+/-- Late-time form `(19)` (`u ~ U₁ exp(-(π² / (4 L²) - 1) t) cos(π x / (2 L))`)
 for `exactSolution β u₀` with `L = exactDomainLength β` and `U₁ = β ln(1 + u₀ / β)`. -/
 theorem exactSolution_latetime_asymptotic {β u₀ : ℝ} (hβ : 0 < β)
     (hu₀_dom : -β < u₀) (hu₀ : u₀ ≠ 0) :
@@ -798,7 +860,7 @@ theorem exactSolution_latetime_asymptotic {β u₀ : ℝ} (hβ : 0 < β)
     pi_mul_div_two_exactDomainLength (by linarith) x]
   exact hT t ht x hx
 
-/-- Pointwise late-time limit in `\eqref{eq:latetime}` form for `exactSolution β u₀`. -/
+/-- Pointwise late-time limit in `(19)` form for `exactSolution β u₀`. -/
 theorem tendsto_exactSolution_div_latetime_atTop {β u₀ x : ℝ} (hβ : 0 < β)
     (hu₀_dom : -β < u₀) (hu₀ : u₀ ≠ 0) (hx : x ∈ Ico (0 : ℝ) (exactDomainLength β)) :
     Tendsto (fun t ↦ exactSolution β u₀ x t /
@@ -810,7 +872,7 @@ theorem tendsto_exactSolution_div_latetime_atTop {β u₀ x : ℝ} (hβ : 0 < β
   exact ⟨T, fun t ht ↦ by simpa [Real.dist_eq] using hT t ht x hx⟩
 
 /-- Subcritical exponential `L²` extinction (`0 < L < π / 2`, lines 185–208) for nonnegative
-classical solutions of 1D Fisher-KPP `\eqref{eq:Fisher1}`–`\eqref{eq:Fisher3}`. -/
+classical solutions of 1D Fisher-KPP `(15)`–`(17)`. -/
 theorem fisherKPP_l2_decay_of_lt_pi_div_two {L t : ℝ} (hL0 : 0 < L) (hL : L < Real.pi / 2)
     (ht : 0 ≤ t) {u : ℝ → ℝ → ℝ}
     (hu_nonneg : ∀ x ∈ Icc 0 L, ∀ s ∈ Icc 0 t, 0 ≤ u x s)
@@ -845,7 +907,7 @@ theorem fisherKPP_l2_decay_of_lt_pi_div_two {L t : ℝ} (hL0 : 0 < L) (hL : L < 
       (intervalIntegral.continuousOn_slice_left (F := fun x r ↦ deriv (fun y ↦ u y r) x)
         hux_cont hs) (hu_bcL s hs)
 
-/-- Fundamental-mode amplitude convergence (`\eqref{eq:latetime}`, lines 202–208) for global
+/-- Fundamental-mode amplitude convergence (`(19)`, lines 202–208) for global
 nonnegative classical solutions of 1D Fisher-KPP on `[0, L] × [0, ∞)` (`0 < L < π / 2`). -/
 theorem fisherKPP_fundamental_mode_limit {L : ℝ} (hL0 : 0 < L) (hL : L < Real.pi / 2)
     {u : ℝ → ℝ → ℝ}
@@ -1017,6 +1079,104 @@ theorem fisherKPP_fundamental_mode_limit {L : ℝ} (hL0 : 0 < L) (hL : L < Real.
     linarith
   exact le_of_tendsto (tendsto_const_nhds.sub htend)
     ((eventually_ge_atTop t).mono fun T hT ↦ (hdiff_le T hT).trans_eq (by dsimp [C]; ring))
+
+/-- Subcritical exponential `H¹` decay (`0 < L < π / 2`, lines 185–208) for global nonnegative
+classical solutions of 1D Fisher–KPP `(15)`–`(18)`. -/
+theorem fisherKPP_h1_decay_of_lt_pi_div_two {L : ℝ} (hL0 : 0 < L) (hL : L < Real.pi / 2)
+    {u : ℝ → ℝ → ℝ}
+    (hu_nonneg : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, 0 ≤ u x t)
+    (hu_pde : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, SatisfiesFisherKPP1D u x t)
+    (hu_bc0 : ∀ t ≥ 0, deriv (fun y ↦ u y t) 0 = 0) (hu_bcL : ∀ t ≥ 0, u L t = 0)
+    (hu_cont : ContinuousOn (Function.uncurry u) (Icc 0 L ×ˢ Ici 0))
+    (hux_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun y ↦ u y p.2) p.1) (Icc 0 L ×ˢ Ici 0))
+    (huxx_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (deriv (fun y ↦ u y p.2)) p.1)
+      (Icc 0 L ×ˢ Ici 0)) :
+    0 < Real.pi ^ 2 / (4 * L ^ 2) - 1 ∧
+    ∃ C₁ ≥ 0, ∀ t ≥ 0, ∫ x in (0 : ℝ)..L, deriv (fun y ↦ u y t) x ^ 2 ≤
+      C₁ * Real.exp (-2 * (Real.pi ^ 2 / (4 * L ^ 2) - 1) * t) :=
+  fisherKPP_h1_decay_helper hL0 hL hu_nonneg hu_pde hu_bc0 hu_bcL hu_cont hux_cont huxx_cont
+
+/-- Uniqueness of the zero solution for nonnegative classical solutions of 1D Fisher–KPP
+`(15)`–`(18)` on `[0, L] × [0, ∞)`. -/
+theorem fisherKPP_eq_zero_of_initial_eq_zero {L : ℝ} (hL0 : 0 < L) {u : ℝ → ℝ → ℝ}
+    (hu_nonneg : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, 0 ≤ u x t)
+    (hu_pde : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, SatisfiesFisherKPP1D u x t)
+    (hu_bc0 : ∀ t ≥ 0, deriv (fun y ↦ u y t) 0 = 0) (hu_bcL : ∀ t ≥ 0, u L t = 0)
+    (hu_cont : ContinuousOn (Function.uncurry u) (Icc 0 L ×ˢ Ici 0))
+    (hu0 : ∀ x ∈ Icc 0 L, u x 0 = 0) :
+    ∀ x ∈ Icc 0 L, ∀ t ≥ 0, u x t = 0 :=
+  fisherKPP_eq_zero_of_initial_eq_zero_helper hL0 hu_nonneg hu_pde hu_bc0 hu_bcL hu_cont hu0
+
+/-- Strict positivity `U₁ > 0` of the limiting fundamental-mode amplitude in `(19)` for any
+nontrivial nonnegative classical solution of 1D Fisher–KPP `(15)`–`(18)` (`0 < L < π / 2`). -/
+theorem fisherKPP_U1_pos_of_nontrivial {L U1 : ℝ} (hL0 : 0 < L) (hL : L < Real.pi / 2)
+    {u : ℝ → ℝ → ℝ}
+    (hu_nonneg : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, 0 ≤ u x t)
+    (hu_pde : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, SatisfiesFisherKPP1D u x t)
+    (hu_bc0 : ∀ t ≥ 0, deriv (fun y ↦ u y t) 0 = 0) (hu_bcL : ∀ t ≥ 0, u L t = 0)
+    (hu_cont : ContinuousOn (Function.uncurry u) (Icc 0 L ×ˢ Ici 0))
+    (hux_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun y ↦ u y p.2) p.1) (Icc 0 L ×ˢ Ici 0))
+    (huxx_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (deriv (fun y ↦ u y p.2)) p.1)
+      (Icc 0 L ×ˢ Ici 0))
+    (hx_pos : ∃ x₀ ∈ Ico 0 L, 0 < u x₀ 0)
+    (htend : Tendsto (fun t ↦ Real.exp ((Real.pi ^ 2 / (4 * L ^ 2) - 1) * t) *
+      ((2 / L) * ∫ x in (0 : ℝ)..L, u x t * Real.cos (Real.pi * x / (2 * L)))) atTop (𝓝 U1)) :
+    0 < U1 :=
+  (fisherKPP_latetime_uniform_helper hL0 hL hu_nonneg hu_pde hu_bc0 hu_bcL hu_cont hux_cont
+    huxx_cont hx_pos htend).1
+
+/-- Uniform late-time fundamental-mode asymptotic `(19)` (`u ~ U₁ exp(-(π²/(4L²) - 1) t)
+cos(π x / (2 L))` with `U₁ > 0`) on `x ∈ [0, L)` for every nontrivial nonnegative classical
+solution of 1D Fisher–KPP `(15)`–`(18)` (`0 < L < π / 2`, lines 202–208). -/
+theorem fisherKPP_latetime_asymptotic {L : ℝ} (hL0 : 0 < L) (hL : L < Real.pi / 2)
+    {u : ℝ → ℝ → ℝ}
+    (hu_nonneg : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, 0 ≤ u x t)
+    (hu_pde : ∀ x ∈ Icc 0 L, ∀ t ≥ 0, SatisfiesFisherKPP1D u x t)
+    (hu_bc0 : ∀ t ≥ 0, deriv (fun y ↦ u y t) 0 = 0) (hu_bcL : ∀ t ≥ 0, u L t = 0)
+    (hu_cont : ContinuousOn (Function.uncurry u) (Icc 0 L ×ˢ Ici 0))
+    (hux_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun y ↦ u y p.2) p.1) (Icc 0 L ×ˢ Ici 0))
+    (huxx_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (deriv (fun y ↦ u y p.2)) p.1)
+      (Icc 0 L ×ˢ Ici 0))
+    (hx_pos : ∃ x₀ ∈ Ico 0 L, 0 < u x₀ 0) :
+    ∃ U1 > 0, Tendsto (fun t ↦ Real.exp ((Real.pi ^ 2 / (4 * L ^ 2) - 1) * t) *
+        ((2 / L) * ∫ x in (0 : ℝ)..L, u x t * Real.cos (Real.pi * x / (2 * L))))
+      atTop (𝓝 U1) ∧
+      ∀ ε > 0, ∃ T ≥ 0, ∀ t ≥ T, ∀ x ∈ Ico 0 L,
+        |u x t / (U1 * Real.exp (-(Real.pi ^ 2 / (4 * L ^ 2) - 1) * t) *
+          Real.cos (Real.pi * x / (2 * L))) - 1| < ε := by
+  obtain ⟨_, _, U1, _, htend, _⟩ := fisherKPP_fundamental_mode_limit hL0 hL hu_nonneg hu_pde
+    hu_bc0 hu_bcL hu_cont hux_cont huxx_cont
+  obtain ⟨hU1, hunif⟩ := fisherKPP_latetime_uniform_helper hL0 hL hu_nonneg hu_pde hu_bc0 hu_bcL
+    hu_cont hux_cont huxx_cont hx_pos htend
+  exact ⟨U1, hU1, htend, hunif⟩
+
+/-- Pointwise late-time fundamental-mode limit `(19)` (`t → ∞`) at each `x ∈ [0, L)` for any
+nontrivial nonnegative classical solution of 1D Fisher–KPP `(15)`–`(18)` (`0 < L < π / 2`). -/
+theorem tendsto_fisherKPP_div_latetime_atTop {L x : ℝ} (hL0 : 0 < L) (hL : L < Real.pi / 2)
+    (hx : x ∈ Ico 0 L) {u : ℝ → ℝ → ℝ}
+    (hu_nonneg : ∀ y ∈ Icc 0 L, ∀ t ≥ 0, 0 ≤ u y t)
+    (hu_pde : ∀ y ∈ Icc 0 L, ∀ t ≥ 0, SatisfiesFisherKPP1D u y t)
+    (hu_bc0 : ∀ t ≥ 0, deriv (fun y ↦ u y t) 0 = 0) (hu_bcL : ∀ t ≥ 0, u L t = 0)
+    (hu_cont : ContinuousOn (Function.uncurry u) (Icc 0 L ×ˢ Ici 0))
+    (hux_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun y ↦ u y p.2) p.1) (Icc 0 L ×ˢ Ici 0))
+    (huxx_cont : ContinuousOn (fun p : ℝ × ℝ ↦ deriv (deriv (fun y ↦ u y p.2)) p.1)
+      (Icc 0 L ×ˢ Ici 0))
+    (hx_pos : ∃ x₀ ∈ Ico 0 L, 0 < u x₀ 0) :
+    ∃ U1 > 0, Tendsto (fun t ↦ u x t /
+      (U1 * Real.exp (-(Real.pi ^ 2 / (4 * L ^ 2) - 1) * t) *
+        Real.cos (Real.pi * x / (2 * L)))) atTop (𝓝 1) := by
+  obtain ⟨_, _, U1, _, htend, _⟩ := fisherKPP_fundamental_mode_limit hL0 hL hu_nonneg hu_pde
+    hu_bc0 hu_bcL hu_cont hux_cont huxx_cont
+  exact ⟨U1, fisherKPP_latetime_tendsto_helper hL0 hL hx hu_nonneg hu_pde hu_bc0 hu_bcL hu_cont
+    hux_cont huxx_cont hx_pos htend⟩
+
+/-- Non-vacuity witness for `SatisfiesFisherKPP1D` (`(2)` / `(15)`): the Ablowitz–Zeppetella
+(1979) travelling wave `u(x, t) = (1 + exp(x / √6 - 5 t / 6))⁻²` (line 60) solves 1D
+Fisher–KPP classically on `ℝ × ℝ` with `0 < u(x, t) < 1`. -/
+theorem ablowitzZeppetella_satisfies_fisherKPP1D (x t : ℝ) :
+    SatisfiesFisherKPP1D
+      (fun y s ↦ (1 + Real.exp (y / Real.sqrt 6 - 5 * s / 6))⁻¹ ^ 2) x t :=
+  ablowitzZeppetella_satisfies_fisherKPP1D_helper x t
 
 /-! ### Section 3: 2D disk Bessel extinction threshold (`L < λ / √(1 + β)`, line 217) -/
 
@@ -1257,6 +1417,76 @@ theorem disk_dirichlet_weighted_decay {L β t : ℝ} (hβ : 0 ≤ β) (hL0 : 0 <
       mul_le_mul_of_nonneg_right (hR_sub (u p s) (hu_nonneg p hp s hs_mem))
         (diskBesselMode_pos hL0 hp).le
   rw [hsplit, hlap_eq]; linarith
+
+/-- Kirchhoff parabolic comparison (`L < j_{0,1} / √(1 + β)`, line 217) on `B(0, L)` for
+nonnegative classical solutions of `∂_t u = div(D(u) ∇u) + R(u)` (`D(u) = β / (u + β)`,
+`R(u) = β (1 - u) ln(1 + u / β)`) with `u = 0` on `∂B(0, L)`. -/
+theorem disk_nonlin_dirichlet_comparison {L β t u₀ : ℝ} (hβ : 0 < β) (hL0 : 0 < L)
+    (hL : L < Real.besselJZero 1 / Real.sqrt (1 + β)) (ht : 0 ≤ t) (hu₀ : 0 < u₀)
+    {u : EuclideanSpace ℝ (Fin 2) → ℝ → ℝ}
+    (hu_nonneg : ∀ p ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, ∀ s ∈ Icc 0 t, 0 ≤ u p s)
+    (hu_pde : ∀ p ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, ∀ s ∈ Icc 0 t,
+      SatisfiesReactionDiffusionND (nonlinDiffusivity β) (nonlinReaction β) u p s)
+    (hu_bc : ∀ p ∈ frontier (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L),
+      ∀ s ∈ Icc 0 t, u p s = 0)
+    (hu_c2 : ∀ s ∈ Icc 0 t, ContDiff ℝ 2 (fun p ↦ u p s))
+    (hu_cont : ContinuousOn (Function.uncurry u)
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) L ×ˢ Icc 0 t))
+    (hu_init : ∀ p ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) L,
+      u p 0 ≤ β * (Real.exp (Real.log (1 + u₀ / β) *
+        Real.besselJ 0 (Real.sqrt (1 + β) * ‖p‖)) - 1)) :
+    ∀ p ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) L, ∀ s ∈ Icc 0 t,
+      u p s ≤ β * (Real.exp (Real.log (1 + u₀ / β) * Real.exp (-β * s) *
+        Real.besselJ 0 (Real.sqrt (1 + β) * ‖p‖)) - 1) :=
+  disk_nonlin_dirichlet_comparison_besselJ hβ hL0 hL ht hu₀ hu_nonneg hu_pde hu_bc hu_c2 hu_cont
+    hu_init
+
+/-- Finite-time Bessel-weighted mass decay (`exp(-β s)`) on `B(0, L)` (`L < j_{0,1}/√(1 + β)`,
+line 217) for general nonnegative classical solutions of `∂_t u = div(D(u) ∇u) + R(u)` with
+nonlinear diffusivity `D(u) = β / (u + β)` and reaction `R(u) = β (1 - u) ln(1 + u / β)`. -/
+theorem disk_nonlin_dirichlet_weighted_decay {L β t : ℝ} (hβ : 0 < β) (hL0 : 0 < L)
+    (hL : L < Real.besselJZero 1 / Real.sqrt (1 + β)) (ht : 0 ≤ t)
+    {u : EuclideanSpace ℝ (Fin 2) → ℝ → ℝ}
+    (hu_nonneg : ∀ p ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, ∀ s ∈ Icc 0 t, 0 ≤ u p s)
+    (hu_pde : ∀ p ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, ∀ s ∈ Icc 0 t,
+      SatisfiesReactionDiffusionND (nonlinDiffusivity β) (nonlinReaction β) u p s)
+    (hu_bc : ∀ p ∈ frontier (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L),
+      ∀ s ∈ Icc 0 t, u p s = 0)
+    (hu_c2 : ∀ s ∈ Icc 0 t, ContDiff ℝ 2 (fun p ↦ u p s))
+    (hu_cont : ContinuousOn (Function.uncurry u)
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) L ×ˢ Icc 0 t)) :
+    ∃ C ≥ 0, ∀ s ∈ Icc 0 t,
+      ∫ p in Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, u p s * diskBesselMode L p ≤
+        C * Real.exp (-β * s) *
+          ∫ p in Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, diskBesselMode L p := by
+  simpa only [diskBesselMode_apply] using disk_nonlin_dirichlet_weighted_decay_helper hβ hL0 hL ht
+    hu_nonneg hu_pde hu_bc hu_c2 hu_cont
+
+/-- Global uniform `O(exp(-β t))` extinction and Bessel-weighted mass decay on `B(0, L)`
+(`L < j_{0,1} / √(1 + β)`, line 217) for general nonnegative classical solutions of
+`∂_t u = div(D(u) ∇u) + R(u)` (`D(u) = β / (u + β)`, `R(u) = β (1 - u) ln(1 + u / β)`). -/
+theorem disk_nonlin_dirichlet_extinction {L β : ℝ} (hβ : 0 < β) (hL0 : 0 < L)
+    (hL : L < Real.besselJZero 1 / Real.sqrt (1 + β))
+    {u : EuclideanSpace ℝ (Fin 2) → ℝ → ℝ}
+    (hu_nonneg : ∀ p ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, ∀ t ≥ 0, 0 ≤ u p t)
+    (hu_pde : ∀ p ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, ∀ t ≥ 0,
+      SatisfiesReactionDiffusionND (nonlinDiffusivity β) (nonlinReaction β) u p t)
+    (hu_bc : ∀ p ∈ frontier (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L),
+      ∀ t ≥ 0, u p t = 0)
+    (hu_c2 : ∀ t ≥ 0, ContDiff ℝ 2 (fun p ↦ u p t))
+    (hu_cont : ContinuousOn (Function.uncurry u)
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) L ×ˢ Ici 0)) :
+    ∃ C ≥ 0,
+      (∀ p ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) L, ∀ t ≥ 0,
+        u p t ≤ C * Real.exp (-β * t)) ∧
+      (∀ t ≥ 0, ∫ p in Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L,
+          u p t * diskBesselMode L p ≤
+        C * Real.exp (-β * t) *
+          ∫ p in Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) L, diskBesselMode L p) ∧
+      (∀ ε > 0, ∃ T ≥ 0, ∀ t ≥ T, ∀ p ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) L,
+        |u p t| < ε) := by
+  simpa only [diskBesselMode_apply] using
+    disk_nonlin_dirichlet_extinction_helper hβ hL0 hL hu_nonneg hu_pde hu_bc hu_c2 hu_cont
 
 end Papers.arxiv_2202_08915
 

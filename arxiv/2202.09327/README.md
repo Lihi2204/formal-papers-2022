@@ -1,5 +1,7 @@
 # Hadamard Inverse Function Theorem Proved by Variational Analysis
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Milen Ivanov and Nadia Zlateva, *Hadamard Inverse Function Theorem Proved by Variational Analysis* (`arXiv:2202.09327v1`, submitted 2022-02-18; Serdica Math. J. 49 (2023), 97–106, DOI `10.55630/serdica.2023.49.97-106`).
 
 ## Source & Attribution

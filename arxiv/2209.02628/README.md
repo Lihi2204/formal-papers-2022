@@ -1,5 +1,7 @@
 # Weak Collocation Regression Method (`arXiv:2209.02628`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Weak Collocation Regression method: fast reveal hidden stochastic dynamics from high-dimensional aggregate data*
@@ -55,21 +57,6 @@ and sharp repairs in [Formalization Notes](#formalization-notes):
    (`main.tex:486`), which zeros out negative nonzero coefficients
    (`Papers.arxiv_2209_02628.stridge_literal_signed_threshold_counterexample`), and lines
    `1359, 1361` write $\bm{b}[:, S^+]$ for the column vector $\bm{b}$.
-
-## Refuted Key Results
-
-- `thm:w` (`main.tex:490, 1246`, `arXiv:2209.02628`): literal
-  untruncated expectation bound refuted under Assumption 1 alone in
-  `Papers.arxiv_2209_02628.theorem_w_literal_counterexample` and
-  `Papers.arxiv_2209_02628.theorem_w_no_finite_bound` (with non-vacuity witness
-  `Papers.arxiv_2209_02628.brownian_wcr_assumptions_hold`).
-
-Downstream results not formalized (depend on refuted `thm:w`): None (sharp repairs
-`Papers.arxiv_2209_02628.theorem_w_good_event_and_prob`,
-`Papers.arxiv_2209_02628.theorem_w_good_event_and_prob_of_assumption1`,
-`Papers.arxiv_2209_02628.theorem_w_of_ae_pseudoinv_bound`, and
-`Papers.arxiv_2209_02628.theorem_w_of_ae_pseudoinv_bound_of_assumption1` formalize both
-high-probability convergence and the uniform-bound expectation statement).
 
 ## Module Map
 
@@ -186,8 +173,11 @@ $0$ and $3$:
   can satisfy the stated inequality (`Papers.arxiv_2209_02628.theorem_w_no_finite_bound`).
 
 ### Sharp Repairs
+No downstream results are left unformalized: the sharp repairs below formalize both
+high-probability convergence and the uniform-bound expectation statement.
 1. **High-probability good-event truncation and convergence in probability under Assumption 1 alone**
-   (`Papers.arxiv_2209_02628.theorem_w_good_event_and_prob`):
+   (`Papers.arxiv_2209_02628.theorem_w_good_event_and_prob`,
+   `Papers.arxiv_2209_02628.theorem_w_good_event_and_prob_of_assumption1`):
    On the well-conditioned event
    $E_{\text{good}} = \{\omega \mid \mathbf{A}(\omega) \text{ has full column rank} \land
    \|\mathbf{A}(\omega)^\dagger\|_\infty \le 2 C_2\}$, there exist constants $C_0, C' \ge 0$
@@ -200,7 +190,8 @@ $0$ and $3$:
    $$\mathbb{P}\left(\|\hat{\boldsymbol{\zeta}} - \boldsymbol{\zeta}^\star\|_\infty \ge \varepsilon\right)
    \le \frac{C_0}{N} + \frac{2 C_2 C'}{\varepsilon}\left(\frac{1}{\sqrt{N}\Delta t} + \Delta t^\alpha\right).$$
 2. **Full expectation bound under an almost-sure uniform pseudoinverse bound**
-   (`Papers.arxiv_2209_02628.theorem_w_of_ae_pseudoinv_bound`):
+   (`Papers.arxiv_2209_02628.theorem_w_of_ae_pseudoinv_bound`,
+   `Papers.arxiv_2209_02628.theorem_w_of_ae_pseudoinv_bound_of_assumption1`):
    Adding the almost-sure hypothesis that $\mathbf{A}(\omega)$ has full column rank and
    $\|\mathbf{A}(\omega)^\dagger\|_\infty \le C_2'$ almost surely (matching the step used at
    `main.tex:1262`) yields a constant $C \ge 0$ independent of $N$ and $\Delta t$ such that

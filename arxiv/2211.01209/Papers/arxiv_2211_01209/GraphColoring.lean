@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mason R. Calbert, Ryan E. Dougherty, "Upper
-   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v1),
-   https://arxiv.org/abs/2211.01209v1. Original paper copyright (c) 2022 the author(s), licensed
+   Bounds for Covering Arrays of Higher Index", arXiv:2211.01209 (v2),
+   https://arxiv.org/abs/2211.01209v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ public import Papers.arxiv_2211_01209.Basic
 This module formalizes under standard Lean axioms the second-stage incompatibility graph coloring
 construction and chromatic upper bounds on higher-index covering array numbers
 $\mathsf{CAN}_\lambda(t, k, v)$ from Section 6.2 of Mason R. Calbert and Ryan E. Dougherty, *Upper
-Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v1`), together with Diestel's
+Bounds for Covering Arrays of Higher Index* (`arXiv:2211.01209v2`), together with Diestel's
 chromatic edge inequality, the probabilistic expected-edge upper bound, and a compiling
 counterexample for the expected-edge formula printed in Section 6.2.
 
@@ -54,7 +54,7 @@ counterexample for the expected-edge formula printed in Section 6.2.
 
 ## Source correspondence
 
-Source: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6.2
+Source: `ex_article.tex` (`arXiv:2211.01209v2`), Section 6.2
 (`\subsection{Graph Coloring}`, lines 739–782):
 - Compatibility and incompatibility graph construction (lines 744–750): `AreCompatible`,
   `IncompatibilityVertex`, `incompatibilityVertexEquivIcc`, `incompatibilityGraph`,

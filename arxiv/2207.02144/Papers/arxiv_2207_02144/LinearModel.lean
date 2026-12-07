@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Edinburgh, Ari Ercole, Stephen J.
    Eglen, "Bayesian model selection for multilevel models using integrated likelihoods",
-   arXiv:2207.02144 (v1), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
+   arXiv:2207.02144 (v3), https://arxiv.org/abs/2207.02144. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Density
 /-!
 # Bayesian Linear Model Integrated Likelihood and Model Selection Criteria
 
-Formalizes Sections 2.1 and 2.2 of Edinburgh, Ercole, and Eglen (`arXiv:2207.02144v1`):
+Formalizes Sections 2.1 and 2.2 of Edinburgh, Ercole, and Eglen (`arXiv:2207.02144v3`):
 the Gaussian observation likelihood, integrated likelihood over regression coefficients with a
 multivariate normal prior, model evidence (marginal likelihood), Akaike information criterion
 (AIC), Bayes factor, and the closed-form integrated likelihood (`eq:mu_tilde`, `eq:mm0_sol`)
@@ -52,7 +52,7 @@ derived via quadratic-form completion of squares and multivariate Gaussian integ
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.02144v1`): Section 2.1 (,
+* `main.tex` (`arXiv:2207.02144v3`): Section 2.1 (,
   AIC, model evidence, Bayes factor, line 54 mean translation) and Section 2.2.
 
 ## Formalization Notes

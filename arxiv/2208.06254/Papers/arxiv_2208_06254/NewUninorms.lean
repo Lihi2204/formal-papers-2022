@@ -18,7 +18,7 @@ import Mathlib.Order.Fin.Basic
 Formalizes Theorems `th3.1` (`isUninorm_u1_iff`, `isUninorm_u2_iff`) and `th3.3`
 (`isUninorm_u3_iff_sharp`, `isUninorm_u3_of`, `isUninorm_u4_iff_sharp`, `isUninorm_u4_of`) from
 Section 3 of Zhen-Yu Xiu and Yu-Xiu Jiang, *New structures for uninorms on bounded lattices*
-(`arXiv:2208.06254v1`, `main.tex`). See
+(`arXiv:2208.06254v2`, `main.tex`). See
 `README.md#formalization-notes` for Theorem `th3.3` when `I_e ∪ ]0, e[` or `I_e ∪ ]e, 1[` is
 empty.
 -/

@@ -603,8 +603,11 @@ theorem upDownDist_le_add {V : Type u} {G : Digraph V} (H : CCHTopology G)
     upDownDist H wPlus s t ≤
       (staticWalkWeight (H.upWeight wPlus) pUp : ℕ∞) +
         (staticWalkWeight (H.downWeight wPlus) pDown : ℕ∞) :=
-  le_trans (iInf_le _ peak)
-    (add_le_add (staticDist_le_walkWeight _ pUp) (staticDist_le_walkWeight _ pDown))
+  le_trans
+    (iInf_le (fun pk ↦ staticDist H.upGraph (H.upWeight wPlus) s pk +
+      staticDist H.downGraph (H.downWeight wPlus) pk t) peak)
+    (add_le_add (staticDist_le_walkWeight (H.upWeight wPlus) pUp)
+      (staticDist_le_walkWeight (H.downWeight wPlus) pDown))
 
 /-- Monotonicity of `upDownDist` in the shortcut weight function. -/
 theorem upDownDist_mono_weight {V : Type u} {G : Digraph V} (H : CCHTopology G)
@@ -712,14 +715,14 @@ theorem lazyRPHAST_eq {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTopology 
     lazyRPHAST H wPlus downDist u =
       min (downDist u)
         (⨅ v : {v : V // H.upGraph.Adj u v},
-          (wPlus v.2.1 : ℕ∞) + lazyRPHAST H wPlus downDist v.1) := by
-  rw [lazyRPHAST]
+          (wPlus v.2.1 : ℕ∞) + lazyRPHAST H wPlus downDist v.1) :=
+  lazyRPHAST.eq_1 H wPlus downDist u
 
 /-- `lazyRPHAST` is at most `downDist u`. -/
 theorem lazyRPHAST_le_downDist {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTopology G)
     (wPlus : StaticWeight H.aug) (downDist : V → ℕ∞) (u : V) :
     lazyRPHAST H wPlus downDist u ≤ downDist u := by
-  rw [lazyRPHAST_eq]
+  rw [lazyRPHAST_eq H wPlus downDist u]
   exact min_le_left _ _
 
 /-- Upward-edge relaxation inequality for `lazyRPHAST`. -/
@@ -731,6 +734,66 @@ theorem lazyRPHAST_le_upEdge {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTo
     (iInf_le (fun x : {x : V // H.upGraph.Adj u x} ↦
       (wPlus x.2.1 : ℕ∞) + lazyRPHAST H wPlus downDist x.1) ⟨v, h⟩)
 
+/-- **General Lazy RPHAST Representation Theorem**: for any backward distance function
+`downDist : V → ℕ∞`, `lazyRPHAST` computes the exact minimum over all peaks of
+`staticDist H.upGraph (H.upWeight wPlus) u peak + downDist peak`. -/
+theorem lazyRPHAST_eq_iInf_up {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTopology G)
+    (wPlus : StaticWeight H.aug) (downDist : V → ℕ∞) (u : V) :
+    lazyRPHAST H wPlus downDist u =
+      ⨅ peak : V, staticDist H.upGraph (H.upWeight wPlus) u peak + downDist peak := by
+  apply le_antisymm
+  · have hstep : ∀ {c d : V} (q : ArrowWalk H.upGraph.AdjHom c d),
+        lazyRPHAST H wPlus downDist c ≤
+          (staticWalkWeight (H.upWeight wPlus) q : ℕ∞) + lazyRPHAST H wPlus downDist d := by
+      intro c d q
+      induction q with
+      | nil =>
+        change lazyRPHAST H wPlus downDist c ≤
+          (staticWalkWeight (H.upWeight wPlus) (ArrowWalk.nil (Q := H.upGraph.AdjHom) c) : ℕ∞) +
+            lazyRPHAST H wPlus downDist c
+        simp
+      | @cons y₁ y₂ q' f ihq =>
+        calc lazyRPHAST H wPlus downDist c
+            ≤ (staticWalkWeight (H.upWeight wPlus) q' : ℕ∞) +
+                lazyRPHAST H wPlus downDist y₁ := ihq
+          _ ≤ (staticWalkWeight (H.upWeight wPlus) q' : ℕ∞) +
+                ((wPlus f.down.1 : ℕ∞) + lazyRPHAST H wPlus downDist y₂) :=
+              add_le_add_right (lazyRPHAST_le_upEdge H wPlus downDist f.down) _
+          _ = (staticWalkWeight (H.upWeight wPlus) (ArrowWalk.cons q' f) : ℕ∞) +
+                lazyRPHAST H wPlus downDist y₂ := by
+              rw [staticWalkWeight_cons, Nat.cast_add, add_assoc]; rfl
+    refine le_iInf fun peak ↦ ?_
+    cases h₁ : staticDist H.upGraph (H.upWeight wPlus) u peak with
+    | top => simp
+    | coe d₁ =>
+      obtain ⟨pUp, hpUp⟩ := exists_walk_staticDist_eq h₁
+      simpa [hpUp] using le_trans (hstep pUp)
+        (add_le_add_right (lazyRPHAST_le_downDist H wPlus downDist peak) _)
+  · suffices ∀ (k : ℕ) (x : V), H.maxRank - H.rank x ≤ k →
+        (⨅ peak : V, staticDist H.upGraph (H.upWeight wPlus) x peak + downDist peak) ≤
+          lazyRPHAST H wPlus downDist x from
+      this (H.maxRank - H.rank u) u le_rfl
+    intro k
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      intro x hk
+      rw [lazyRPHAST_eq]
+      refine le_min ?_ ?_
+      · exact le_trans (iInf_le _ x) (by simp)
+      · refine le_iInf fun v ↦ ?_
+        have h1 : H.rank x < H.rank v.1 := v.2.2
+        have h2 : H.rank v.1 ≤ H.maxRank := H.rank_le_maxRank v.1
+        have hih := ih (H.maxRank - H.rank v.1) (by omega) v.1 le_rfl
+        calc (⨅ peak : V, staticDist H.upGraph (H.upWeight wPlus) x peak + downDist peak)
+            ≤ (H.upWeight wPlus v.2 : ℕ∞) +
+                (⨅ peak : V, staticDist H.upGraph (H.upWeight wPlus) v.1 peak + downDist peak) := by
+              rw [ENat.add_iInf]
+              refine le_iInf fun peak ↦ ?_
+              have htri := staticDist_le_edge_add (t := peak) (H.upWeight wPlus) v.2
+              exact le_trans (iInf_le _ peak) (by rw [← add_assoc]; exact add_le_add_left htri _)
+          _ ≤ (wPlus v.2.1 : ℕ∞) + lazyRPHAST H wPlus downDist v.1 := by
+              rw [H.upWeight_apply]; exact add_le_add_right hih _
+
 /-- **Lazy RPHAST Correctness Theorem** (`main.tex:323-331`):
 when `downDist u = staticDist H.downGraph (H.downWeight wPlus) u t` (equivalently, backward
 Dijkstra from `t` on $\overleftarrow{G^\downarrow}$), `lazyRPHAST` computes the exact
@@ -738,98 +801,8 @@ minimum up-down distance `upDownDist H wPlus u t` for every vertex `u`. -/
 theorem lazyRPHAST_eq_upDownDist {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTopology G)
     (wPlus : StaticWeight H.aug) (t : V) (u : V) :
     lazyRPHAST H wPlus (fun x ↦ staticDist H.downGraph (H.downWeight wPlus) x t) u =
-      upDownDist H wPlus u t := by
-  let downDist := fun x ↦ staticDist H.downGraph (H.downWeight wPlus) x t
-  apply le_antisymm
-  · -- Show `lazyRPHAST u ≤ upDownDist u t` by showing `lazyRPHAST u ≤ wUp(p) + downDist peak`
-    -- for every upward walk `p : u → peak`
-    have hwalk : ∀ {a b : V} (p : ArrowWalk H.upGraph.AdjHom a b),
-        lazyRPHAST H wPlus downDist a ≤
-          (staticWalkWeight (H.upWeight wPlus) p : ℕ∞) + downDist b := by
-      intro a b p
-      induction p with
-      | nil =>
-        change lazyRPHAST H wPlus downDist a ≤
-          (staticWalkWeight (H.upWeight wPlus) (ArrowWalk.nil (Q := H.upGraph.AdjHom) a) : ℕ∞) +
-            downDist a
-        rw [staticWalkWeight_nil, Nat.cast_zero, zero_add]
-        exact lazyRPHAST_le_downDist H wPlus downDist a
-      | @cons x y p' e ih =>
-        -- Actually induct from the front: better, prove `lazyRPHAST a ≤ w(p) + lazyRPHAST b`!
-        have hstep : ∀ {c d : V} (q : ArrowWalk H.upGraph.AdjHom c d),
-            lazyRPHAST H wPlus downDist c ≤
-              (staticWalkWeight (H.upWeight wPlus) q : ℕ∞) + lazyRPHAST H wPlus downDist d := by
-          intro c d q
-          induction q with
-          | nil =>
-            change lazyRPHAST H wPlus downDist c ≤
-              (staticWalkWeight (H.upWeight wPlus) (ArrowWalk.nil (Q := H.upGraph.AdjHom) c) : ℕ∞) +
-                lazyRPHAST H wPlus downDist c
-            simp
-          | @cons y₁ y₂ q' f ihq =>
-            calc lazyRPHAST H wPlus downDist c
-                ≤ (staticWalkWeight (H.upWeight wPlus) q' : ℕ∞) +
-                    lazyRPHAST H wPlus downDist y₁ := ihq
-              _ ≤ (staticWalkWeight (H.upWeight wPlus) q' : ℕ∞) +
-                    ((wPlus f.down.1 : ℕ∞) + lazyRPHAST H wPlus downDist y₂) :=
-                  add_le_add_right (lazyRPHAST_le_upEdge H wPlus downDist f.down) _
-              _ = (staticWalkWeight (H.upWeight wPlus) (ArrowWalk.cons q' f) : ℕ∞) +
-                    lazyRPHAST H wPlus downDist y₂ := by
-                  rw [staticWalkWeight_cons, Nat.cast_add, add_assoc]; rfl
-        exact le_trans (hstep (ArrowWalk.cons p' e))
-          (add_le_add_right (lazyRPHAST_le_downDist H wPlus downDist y) _)
-    refine le_iInf fun peak ↦ ?_
-    cases h₁ : staticDist H.upGraph (H.upWeight wPlus) u peak with
-    | top => simp
-    | coe d₁ =>
-      obtain ⟨pUp, hpUp⟩ := exists_walk_staticDist_eq h₁
-      simpa [hpUp] using hwalk pUp
-  · -- Show `upDownDist u t ≤ lazyRPHAST u` by strong induction on `H.maxRank - H.rank u`
-    suffices ∀ (k : ℕ) (x : V), H.maxRank - H.rank x ≤ k →
-        upDownDist H wPlus x t ≤ lazyRPHAST H wPlus downDist x from
-      this (H.maxRank - H.rank u) u le_rfl
-    intro k
-    induction k with
-    | zero =>
-      intro x hk
-      rw [lazyRPHAST_eq]
-      refine le_min ?_ ?_
-      · calc upDownDist H wPlus x t
-            ≤ staticDist H.upGraph (H.upWeight wPlus) x x + downDist x := iInf_le _ x
-          _ = downDist x := by simp
-      · refine le_iInf fun v ↦ ?_
-        have h1 : H.rank x < H.rank v.1 := v.2.2
-        have h2 : H.rank v.1 ≤ H.maxRank := H.rank_le_maxRank v.1
-        omega
-    | succ k ih =>
-      intro x hk
-      rw [lazyRPHAST_eq]
-      refine le_min ?_ ?_
-      · calc upDownDist H wPlus x t
-            ≤ staticDist H.upGraph (H.upWeight wPlus) x x + downDist x := iInf_le _ x
-          _ = downDist x := by simp
-      · refine le_iInf fun v ↦ ?_
-        have h1 : H.rank x < H.rank v.1 := v.2.2
-        have h2 : H.rank v.1 ≤ H.maxRank := H.rank_le_maxRank v.1
-        have hih : upDownDist H wPlus v.1 t ≤ lazyRPHAST H wPlus downDist v.1 := ih v.1 (by omega)
-        calc upDownDist H wPlus x t
-            ≤ (H.upWeight wPlus v.2 : ℕ∞) + upDownDist H wPlus v.1 t := by
-              have hud : upDownDist H wPlus v.1 t =
-                  ⨅ peak : V, staticDist H.upGraph (H.upWeight wPlus) v.1 peak + downDist peak :=
-                rfl
-              rw [hud, ENat.add_iInf]
-              refine le_iInf fun peak ↦ ?_
-              calc upDownDist H wPlus x t
-                  ≤ staticDist H.upGraph (H.upWeight wPlus) x peak + downDist peak := iInf_le _ peak
-                _ ≤ ((H.upWeight wPlus v.2 : ℕ∞) +
-                      staticDist H.upGraph (H.upWeight wPlus) v.1 peak) + downDist peak :=
-                    add_le_add_left (staticDist_le_edge_add (t := peak) (H.upWeight wPlus) v.2) _
-                _ = (H.upWeight wPlus v.2 : ℕ∞) +
-                      (staticDist H.upGraph (H.upWeight wPlus) v.1 peak + downDist peak) :=
-                    add_assoc _ _ _
-          _ ≤ (wPlus v.2.1 : ℕ∞) + lazyRPHAST H wPlus downDist v.1 := by
-              rw [H.upWeight_apply]
-              exact add_le_add_right hih _
+      upDownDist H wPlus u t :=
+  lazyRPHAST_eq_iInf_up H wPlus _ u
 
 /-- Corollary: Lazy RPHAST on a valid static CH customization computes exact shortest-path
 distances `staticDist G w u t` (`main.tex:323-331`). -/
@@ -846,89 +819,148 @@ theorem lazyRPHAST_eq_staticDist {V : Type u} [Fintype V] {G : Digraph V} {H : C
 
 /-- Soundness invariant for a Lazy RPHAST memoization table `M : V → Option ℕ∞`
 (`main.tex:307`). -/
+@[expose]
 def IsValidMemo {V : Type u} (f : V → ℕ∞) (M : V → Option ℕ∞) : Prop :=
   ∀ (v : V) (d : ℕ∞), M v = some d → d = f v
 
-/-- Explicit memoized Algorithm 1 (`ComputeAndMemoizeDist`, `main.tex:308-318`): returns the
-distance for `u` together with the updated memo table. -/
+/-- Characterization of `IsValidMemo`. -/
+theorem isValidMemo_iff {V : Type u} {f : V → ℕ∞} {M : V → Option ℕ∞} :
+    IsValidMemo f M ↔ ∀ (v : V) (d : ℕ∞), M v = some d → d = f v :=
+  Iff.rfl
+
+/-- An empty memoization table `fun _ ↦ none` satisfies `IsValidMemo`. -/
+theorem isValidMemo_empty {V : Type u} (f : V → ℕ∞) :
+    IsValidMemo f (fun _ ↦ none) := by
+  intro _ _ h; cases h
+
+/-- Sequential fold over candidate neighbor vertices `xs` threading the memo table `M` through
+each recursive upward-neighbor call (`main.tex:313-315`). -/
+private noncomputable def foldUpNeighborsMemo {V : Type u} {G : Digraph V}
+    (H : CCHTopology G) (wPlus : StaticWeight H.aug) (u : V)
+    (recFn : ∀ v : V, H.upGraph.Adj u v → (V → Option ℕ∞) → ℕ∞ × (V → Option ℕ∞)) :
+    List V → ℕ∞ → (V → Option ℕ∞) → ℕ∞ × (V → Option ℕ∞)
+  | [], acc, M => (acc, M)
+  | v :: vs, acc, M => by
+    classical
+    exact if h : H.upGraph.Adj u v then
+      let res := recFn v h M
+      foldUpNeighborsMemo H wPlus u recFn vs (min acc ((wPlus h.1 : ℕ∞) + res.1)) res.2
+    else
+      foldUpNeighborsMemo H wPlus u recFn vs acc M
+
+/-- Explicit memoized Algorithm 1 (`ComputeAndMemoizeDist`, `main.tex:308-318`): threads the
+updated memo table `M` across all recursive calls on upward neighbors `uv ∈ E↑` and memoizes `u`. -/
 noncomputable def lazyRPHASTMemo {V : Type u} [Fintype V] [DecidableEq V] {G : Digraph V}
     (H : CCHTopology G) (wPlus : StaticWeight H.aug) (downDist : V → ℕ∞)
     (M : V → Option ℕ∞) (u : V) : ℕ∞ × (V → Option ℕ∞) :=
   match M u with
   | some d => (d, M)
   | none =>
-    let d := min (downDist u)
-      (⨅ v : {v : V // H.upGraph.Adj u v},
-        (wPlus v.2.1 : ℕ∞) + (lazyRPHASTMemo H wPlus downDist M v.1).1)
-    (d, Function.update M u (some d))
+    let res := foldUpNeighborsMemo H wPlus u
+      (fun v _ M' ↦ lazyRPHASTMemo H wPlus downDist M' v)
+      (Finset.univ : Finset V).toList (downDist u) M
+    (res.1, Function.update res.2 u (some res.1))
 termination_by H.maxRank - H.rank u
 decreasing_by
-  have h1 : H.rank u < H.rank v.1 := v.2.2
-  have h2 : H.rank v.1 ≤ H.maxRank := H.rank_le_maxRank v.1
-  omega
+  have h1 := ‹H.upGraph.Adj u v›.2; have h2 := H.rank_le_maxRank v; omega
+
+private theorem foldUpNeighborsMemo_spec {V : Type u} {G : Digraph V}
+    (H : CCHTopology G) (wPlus : StaticWeight H.aug) (f : V → ℕ∞) (u : V)
+    (recFn : ∀ v : V, H.upGraph.Adj u v → (V → Option ℕ∞) → ℕ∞ × (V → Option ℕ∞))
+    (hrec : ∀ v (h : H.upGraph.Adj u v) M', IsValidMemo f M' →
+      (recFn v h M').1 = f v ∧ IsValidMemo f (recFn v h M').2 ∧
+      (∀ x d, M' x = some d → (recFn v h M').2 x = some d)) :
+    ∀ (xs : List V) (acc : ℕ∞) (M : V → Option ℕ∞), IsValidMemo f M →
+      (foldUpNeighborsMemo H wPlus u recFn xs acc M).1 =
+        min acc (⨅ v ∈ xs, ⨅ (h : H.upGraph.Adj u v), (wPlus h.1 : ℕ∞) + f v) ∧
+      IsValidMemo f (foldUpNeighborsMemo H wPlus u recFn xs acc M).2 ∧
+      (∀ x d, M x = some d → (foldUpNeighborsMemo H wPlus u recFn xs acc M).2 x = some d) := by
+  intro xs
+  induction xs with
+  | nil => intro acc M hM; simp [foldUpNeighborsMemo, hM]
+  | cons v vs ih =>
+    intro acc M hM
+    dsimp only [foldUpNeighborsMemo]
+    split_ifs with h
+    · obtain ⟨hval, hM', hext⟩ := hrec v h M hM
+      obtain ⟨ih1, ih2, ih3⟩ := ih (min acc ((wPlus h.1 : ℕ∞) + (recFn v h M).1))
+        (recFn v h M).2 hM'
+      refine ⟨?_, ih2, fun x d hx ↦ ih3 x d (hext x d hx)⟩
+      rw [ih1, hval, min_assoc]
+      congr 1
+      apply le_antisymm
+      · refine le_iInf fun y ↦ le_iInf fun hy ↦ ?_
+        rcases List.mem_cons.1 hy with rfl | hy'
+        · exact le_trans (min_le_left _ _) (le_iInf fun _ ↦ le_rfl)
+        · exact le_trans (min_le_right _ _) (iInf_le_of_le y (iInf_le_of_le hy' le_rfl))
+      · refine le_min (iInf_le_of_le v (iInf_le_of_le List.mem_cons_self (iInf_le _ h))) ?_
+        exact le_iInf fun y ↦ le_iInf fun hy ↦
+          iInf_le_of_le y (iInf_le_of_le (List.mem_cons_of_mem _ hy) le_rfl)
+    · obtain ⟨ih1, ih2, ih3⟩ := ih acc M hM
+      refine ⟨?_, ih2, ih3⟩
+      rw [ih1]
+      congr 1
+      apply le_antisymm
+      · refine le_iInf fun y ↦ le_iInf fun hy ↦ le_iInf fun h' ↦ ?_
+        rcases List.mem_cons.1 hy with rfl | hy'
+        · exact absurd h' h
+        · exact iInf_le_of_le y (iInf_le_of_le hy' (iInf_le _ h'))
+      · exact le_iInf fun y ↦ le_iInf fun hy ↦
+          iInf_le_of_le y (iInf_le_of_le (List.mem_cons_of_mem _ hy) le_rfl)
 
 /-- **Algorithm 1 Memoization Correctness** (`main.tex:305-321`): starting from any valid memo
 table `M`, `lazyRPHASTMemo` returns the exact value `lazyRPHAST H wPlus downDist u` and preserves
-memo-table soundness. -/
+memo-table soundness (extending `M` across all visited upward neighbors). -/
 theorem lazyRPHASTMemo_correct {V : Type u} [Fintype V] [DecidableEq V] {G : Digraph V}
     (H : CCHTopology G) (wPlus : StaticWeight H.aug) (downDist : V → ℕ∞)
     (M : V → Option ℕ∞) (hM : IsValidMemo (lazyRPHAST H wPlus downDist) M) (u : V) :
     (lazyRPHASTMemo H wPlus downDist M u).1 = lazyRPHAST H wPlus downDist u ∧
       IsValidMemo (lazyRPHAST H wPlus downDist) (lazyRPHASTMemo H wPlus downDist M u).2 := by
-  suffices ∀ (k : ℕ) (x : V), H.maxRank - H.rank x ≤ k →
-      (lazyRPHASTMemo H wPlus downDist M x).1 = lazyRPHAST H wPlus downDist x ∧
-        IsValidMemo (lazyRPHAST H wPlus downDist) (lazyRPHASTMemo H wPlus downDist M x).2 from
-    this (H.maxRank - H.rank u) u le_rfl
+  suffices ∀ (k : ℕ) (x : V) (M₀ : V → Option ℕ∞),
+      H.maxRank - H.rank x ≤ k →
+      IsValidMemo (lazyRPHAST H wPlus downDist) M₀ →
+      (lazyRPHASTMemo H wPlus downDist M₀ x).1 = lazyRPHAST H wPlus downDist x ∧
+        IsValidMemo (lazyRPHAST H wPlus downDist) (lazyRPHASTMemo H wPlus downDist M₀ x).2 ∧
+        (∀ y d, M₀ y = some d → (lazyRPHASTMemo H wPlus downDist M₀ x).2 y = some d) by
+    have h := this (H.maxRank - H.rank u) u M le_rfl hM
+    exact ⟨h.1, h.2.1⟩
   intro k
-  induction k with
-  | zero =>
-    intro x hk
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    intro x M₀ hk hM₀
     rw [lazyRPHASTMemo]
-    cases hMx : M x with
-    | some d => exact ⟨hM x d hMx, hM⟩
+    cases hMx : M₀ x with
+    | some d => exact ⟨hM₀ x d hMx, hM₀, fun _ _ hy ↦ hy⟩
     | none =>
-      have hd : min (downDist x)
-          (⨅ v : {v : V // H.upGraph.Adj x v},
-            (wPlus v.2.1 : ℕ∞) + (lazyRPHASTMemo H wPlus downDist M v.1).1) =
+      have hrec : ∀ v (h : H.upGraph.Adj x v) M',
+          IsValidMemo (lazyRPHAST H wPlus downDist) M' →
+          (lazyRPHASTMemo H wPlus downDist M' v).1 = lazyRPHAST H wPlus downDist v ∧
+            IsValidMemo (lazyRPHAST H wPlus downDist)
+              (lazyRPHASTMemo H wPlus downDist M' v).2 ∧
+            (∀ y d, M' y = some d → (lazyRPHASTMemo H wPlus downDist M' v).2 y = some d) := by
+        intro v h M' hM'
+        have h1 := h.2; have h2 := H.rank_le_maxRank v
+        exact ih (H.maxRank - H.rank v) (by omega) v M' le_rfl hM'
+      obtain ⟨hf1, hf2, hf3⟩ := foldUpNeighborsMemo_spec H wPlus
+        (lazyRPHAST H wPlus downDist) x _ hrec (Finset.univ : Finset V).toList (downDist x) M₀ hM₀
+      have hval : (foldUpNeighborsMemo H wPlus x
+          (fun v _ M' ↦ lazyRPHASTMemo H wPlus downDist M' v)
+          (Finset.univ : Finset V).toList (downDist x) M₀).1 =
           lazyRPHAST H wPlus downDist x := by
-        rw [lazyRPHAST_eq]
-        congr 1
-        refine iInf_congr fun v ↦ ?_
-        have h1 : H.rank x < H.rank v.1 := v.2.2
-        have h2 : H.rank v.1 ≤ H.maxRank := H.rank_le_maxRank v.1
-        omega
-      refine ⟨hd, ?_⟩
-      intro v d hv
-      by_cases hvx : v = x
-      · subst hvx
-        simp only [Function.update_self, Option.some.injEq] at hv
-        exact hv.symm.trans hd
-      · simp only [Function.update_of_ne hvx] at hv
-        exact hM v d hv
-  | succ k ih =>
-    intro x hk
-    rw [lazyRPHASTMemo]
-    cases hMx : M x with
-    | some d => exact ⟨hM x d hMx, hM⟩
-    | none =>
-      have hd : min (downDist x)
-          (⨅ v : {v : V // H.upGraph.Adj x v},
-            (wPlus v.2.1 : ℕ∞) + (lazyRPHASTMemo H wPlus downDist M v.1).1) =
-          lazyRPHAST H wPlus downDist x := by
-        rw [lazyRPHAST_eq]
-        congr 1
-        refine iInf_congr fun v ↦ ?_
-        have h1 : H.rank x < H.rank v.1 := v.2.2
-        have h2 : H.rank v.1 ≤ H.maxRank := H.rank_le_maxRank v.1
-        rw [(ih v.1 (by omega)).1]
-      refine ⟨hd, ?_⟩
-      intro v d hv
-      by_cases hvx : v = x
-      · subst hvx
-        simp only [Function.update_self, Option.some.injEq] at hv
-        exact hv.symm.trans hd
-      · simp only [Function.update_of_ne hvx] at hv
-        exact hM v d hv
+        rw [hf1, lazyRPHAST_eq]; congr 1; apply le_antisymm
+        · refine le_iInf fun v ↦ iInf_le_of_le v.1 ?_
+          exact iInf_le_of_le (Finset.mem_toList.2 (Finset.mem_univ _)) (iInf_le _ v.2)
+        · refine le_iInf fun v ↦ le_iInf fun _ ↦ le_iInf fun h ↦ ?_
+          exact iInf_le (fun y : {y : V // H.upGraph.Adj x y} ↦
+            (wPlus y.2.1 : ℕ∞) + lazyRPHAST H wPlus downDist y.1) ⟨v, h⟩
+      refine ⟨hval, ?_, ?_⟩
+      · intro v d hv; by_cases hvx : v = x
+        · subst hvx; simp only [Function.update_self, Option.some.injEq] at hv
+          exact hv.symm.trans hval
+        · simp only [Function.update_of_ne hvx] at hv; exact hf2 v d hv
+      · intro y d hy; by_cases hyx : y = x
+        · subst hyx; rw [hMx] at hy; cases hy
+        · simp only [Function.update_of_ne hyx]; exact hf3 y d hy
 
 /-! ### Reverse Lazy RPHAST / AILR (Section 3.2, `main.tex:443-448`) -/
 
@@ -952,14 +984,14 @@ theorem reverseLazyRPHAST_eq {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTo
     reverseLazyRPHAST H wPlus upDist v =
       min (upDist v)
         (⨅ u : {u : V // H.downGraph.Adj u v},
-          reverseLazyRPHAST H wPlus upDist u.1 + (wPlus u.2.1 : ℕ∞)) := by
-  rw [reverseLazyRPHAST]
+          reverseLazyRPHAST H wPlus upDist u.1 + (wPlus u.2.1 : ℕ∞)) :=
+  reverseLazyRPHAST.eq_1 H wPlus upDist v
 
 /-- `reverseLazyRPHAST` is at most `upDist v`. -/
 theorem reverseLazyRPHAST_le_upDist {V : Type u} [Fintype V] {G : Digraph V} (H : CCHTopology G)
     (wPlus : StaticWeight H.aug) (upDist : V → ℕ∞) (v : V) :
     reverseLazyRPHAST H wPlus upDist v ≤ upDist v := by
-  rw [reverseLazyRPHAST_eq]
+  rw [reverseLazyRPHAST_eq H wPlus upDist v]
   exact min_le_left _ _
 
 /-- Downward-edge relaxation inequality for `reverseLazyRPHAST`. -/
@@ -1411,14 +1443,11 @@ theorem reducedUpDownDist_le_travelTime_of_prefixOptimal {V : Type u} {G : Digra
       (td_perfect_customization_preserves_refinement hupper hlower hpOpt href a ha)
   have hkUp : ∀ a ∈ ArrowWalk.arrows pUp, keep a.2.2.down.1 := fun a ha ↦
     hsurvive ⟨a.1, a.2.1, ⟨a.2.2.down.1⟩⟩
-      (by
-        rw [ArrowWalk.arrows_comp]
-        exact List.mem_append_left _ (mem_arrows_liftUpWalk H pUp ha))
+      (by rw [ArrowWalk.arrows_comp]; exact List.mem_append_left _ (mem_arrows_liftUpWalk H pUp ha))
   have hkDown : ∀ a ∈ ArrowWalk.arrows pDown, keep a.2.2.down.1 := fun a ha ↦
     hsurvive ⟨a.1, a.2.1, ⟨a.2.2.down.1⟩⟩
-      (by
-        rw [ArrowWalk.arrows_comp]
-        exact List.mem_append_right _ (mem_arrows_liftDownWalk H pDown ha))
+      (by rw [ArrowWalk.arrows_comp]
+          exact List.mem_append_right _ (mem_arrows_liftDownWalk H pDown ha))
   have hle := staticWalkWeight_le_travelTime_of_shortcutRefines href hbound
   rw [staticWalkWeight_comp, H.staticWalkWeight_liftUpWalk, H.staticWalkWeight_liftDownWalk] at hle
   calc reducedUpDownDist H keep wEdge s t

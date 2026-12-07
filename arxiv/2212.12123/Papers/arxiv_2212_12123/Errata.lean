@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manik Dhar, Sivakanth Gopi, "A construction
-   of Maximally Recoverable LRCs for small number of local groups", arXiv:2212.12123 (v1),
+   of Maximally Recoverable LRCs for small number of local groups", arXiv:2212.12123 (v2),
    https://arxiv.org/abs/2212.12123. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,9 +22,9 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Boundary Exponent Discrepancy at $m = 0$ (`arXiv:2212.12123v1`)
+# Boundary Exponent Discrepancy at $m = 0$ (`arXiv:2212.12123v2`)
 
-In `MAIN.tex` (`arXiv:2212.12123v1`), the main existential bound
+In `MAIN.tex` (`arXiv:2212.12123v2`), the main existential bound
 (`\label{thm-mrsk}`, lines 283–285) asserts unconditionally that an explicit
 $(n, r, h, a, g)$-MR-LRC exists over a field of size $O(n)^{h + (g - 1)a - \lceil h / g \rceil}$.
 In Section 2 (line 408), the proof sets $t = a + \lceil h / g \rceil$ and
@@ -67,7 +67,7 @@ $\mathbb{F}_2$).
 
 ## Source correspondence
 
-* `MAIN.tex` (`arXiv:2212.12123v1`):
+* `MAIN.tex` (`arXiv:2212.12123v2`):
   * `\label{thm-mrsk}` (lines 283–285):
     `Papers.arxiv_2212_12123.not_exists_field_card_le_pow_zero`,
     `Papers.arxiv_2212_12123.erratum_thm_mrsk_counterexample_single_group`,
@@ -79,7 +79,7 @@ $\mathbb{F}_2$).
 
 ## Formalization Notes
 
-* In `MAIN.tex` (`arXiv:2212.12123v1`), `\label{thm-mrsk}` (lines
+* In `MAIN.tex` (`arXiv:2212.12123v2`), `\label{thm-mrsk}` (lines
   283–285) and the field-extension step $\mathbb{F}_{q^m}$ in Section 2 (line 408) omit the
   condition $m = h + (g - 1)a - \lceil h / g \rceil \ge 1$ (equivalently, taking extension degree
   $\max(1, m)$ over $\mathbb{F}_q$ so the field size is $q^{\max(1, m)} = O(n)^{\max(1, m)}$).

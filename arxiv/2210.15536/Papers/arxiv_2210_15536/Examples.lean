@@ -76,9 +76,8 @@ Theorem 4.1, Theorem 6.1, and the full six-step inverse-problem pipeline on `exa
 
 ## Source correspondence
 
-* `Weyl3.tex` (`\section{Numerical examples}`, Example 1,
-  ):
-  - Edge count $M = 9$ and lengths `\eqref{L}`: `example1NumEdges`, `example1Length`,
+* `Weyl3.tex` (`\section{Numerical examples}`, Example 1):
+  - Edge count $M = 9$ and lengths Eq. (7.1): `example1NumEdges`, `example1Length`,
     `example1Length_pos`.
   - Piecewise quadratic saddle potential $q_8$: `example1SaddlePotential`,
     `continuous_example1SaddlePotential`, `example1SaddlePotential_nonneg`,

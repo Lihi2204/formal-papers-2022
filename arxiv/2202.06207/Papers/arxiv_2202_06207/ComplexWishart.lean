@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chongjun Ouyang, Yuanwei Liu, Hongwen Yang,
    "Performance of Downlink and Uplink Integrated Sensing and Communications (ISAC) Systems",
-   arXiv:2202.06207 (v1), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
+   arXiv:2202.06207 (v2), https://arxiv.org/abs/2202.06207. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -94,7 +94,7 @@ standard Lean axioms.
 
 These results formalize the random-matrix foundations used in the high-SNR outage probability and
 ergodic communication rate analyses of downlink and uplink ISAC channels (Section III.A, Section
-IV.A, and Appendices A–B of arXiv:2202.06207v1).
+IV.A, and Appendices A–B of arXiv:2202.06207v2).
 
 ## Formalization Notes
 

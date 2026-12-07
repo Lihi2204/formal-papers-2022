@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Bailleul, H. Eulry, T. Robert,
-   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v1,
+   "Variational methods for some singular stochastic elliptic PDEs", arXiv:2202.09628v2,
    https://arxiv.org/abs/2202.09628. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,11 +31,11 @@ import Papers.arxiv_2202_09628.FlatTorusSobolev
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Total
 
 /-!
-# Formal Counterexamples for Source Formalization Notes (`arXiv:2202.09628v1`)
+# Formal Counterexamples for Source Formalization Notes (`arXiv:2202.09628v2`)
 
 Compiling counterexamples on genuine carriers for the seven compiled-source discrepancies in
 I. Bailleul, H. Eulry, and T. Robert, *Variational methods for some singular stochastic elliptic
-PDEs* (`arXiv:2202.09628v1`), documented under `## Formalization Notes` in
+PDEs* (`arXiv:2202.09628v2`), documented under `## Formalization Notes` in
 `Papers/arxiv_2202_09628/README.md`.
 
 ## Main declarations
@@ -86,7 +86,7 @@ PDEs* (`arXiv:2202.09628v1`), documented under `## Formalization Notes` in
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.09628v1`):
+- `main.tex` (`arXiv:2202.09628v2`):
   - Section 3, Lemma 7 (`main.tex:794-815`):
     `erratum_lemma7_not_differentiable_without_continuity`.
   - Section 3.1, Theorem 9 (, `main.tex:906-918`):

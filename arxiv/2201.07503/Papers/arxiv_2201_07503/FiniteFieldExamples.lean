@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianira N. Alfarano, Alberto Ravagnani,
    Emina Soljanin, "Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery",
-   arXiv:2201.07503 (v1), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
+   arXiv:2201.07503 (v2), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2201_07503.SecondDualBound
 
 /-!
-# Finite-Field Worked Examples from `arXiv:2201.07503v1`
+# Finite-Field Worked Examples from `arXiv:2201.07503v2`
 
 This module formalizes and verifies the two finite-field worked examples from Subsection IV-B of
-Alfarano, Ravagnani, and Soljanin (`arXiv:2201.07503v1`):
+Alfarano, Ravagnani, and Soljanin (`arXiv:2201.07503v2`):
 
 - `Papers.arxiv_2201_07503.f8ExMatrix`,
   `Papers.arxiv_2201_07503.f8Ex_dualDistance`,

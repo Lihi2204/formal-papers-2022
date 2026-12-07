@@ -13,8 +13,8 @@ module
 
 public import Papers.arxiv_2205_05618.Model
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.ODE.PicardLindelof
 
+import Mathlib.Analysis.ODE.PicardLindelof
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -54,7 +54,7 @@ COVID-19 With Reference to Immigration from Urban to Rural Population* (`arXiv:2
   `β₁`, `s_r`, `R_7`, `f₂`, `f₁`), witnessed by `erratum_sec2_jacobian_discrepancies` and
   repaired by `seirJacobianFixedN`, `seirJacobian`, and `hasFDerivAt_seirField`. -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_05618
 
@@ -200,8 +200,8 @@ noncomputable def seirJacobianFixedN (params : Params) (N : ℝ)
 
 /-- Defining equality for `seirJacobianFixedN`. -/
 theorem seirJacobianFixedN_def (params : Params) (N : ℝ) (x : EuclideanSpace ℝ Compartment) :
-    seirJacobianFixedN params N x = Matrix.of fun i j ↦ seirJacobianFixedN params N x i j := by
-  ext i j; rfl
+    seirJacobianFixedN params N x =
+      Matrix.of fun i j ↦ seirJacobianFixedN params N x i j := by rfl
 
 /-- Entrywise evaluation of `seirJacobianFixedN`. -/
 @[simp, grind =]
@@ -219,7 +219,7 @@ theorem seirJacobianFixedN_apply (params : Params) (N : ℝ)
       | .Er, .Sr => params.β * x .Ir / N | .Er, .Er => -(params.k + params.μc)
       | .Er, .Ir => params.β * x .Sr / N | .Ir, .Er => params.k
       | .Ir, .Ir => -(params.γ + params.μc) | .Rr, .Ir => params.γ | .Rr, .Rr => -params.μc
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Exact `9 × 9` Jacobian of `seirField params` at `x` (`N = totalPop x`), with `∂N/∂x_j = 1`. -/
 noncomputable def seirJacobian (params : Params) (x : EuclideanSpace ℝ Compartment) :
@@ -250,7 +250,7 @@ noncomputable def seirJacobian (params : Params) (x : EuclideanSpace ℝ Compart
 
 /-- Defining equality for `seirJacobian`. -/
 theorem seirJacobian_def (params : Params) (x : EuclideanSpace ℝ Compartment) :
-    seirJacobian params x = Matrix.of fun i j ↦ seirJacobian params x i j := by ext i j; rfl
+    seirJacobian params x = Matrix.of fun i j ↦ seirJacobian params x i j := by rfl
 
 /-- Entrywise evaluation of `seirJacobian`. -/
 @[simp, grind =]
@@ -279,7 +279,7 @@ theorem seirJacobian_apply (params : Params) (x : EuclideanSpace ℝ Compartment
       | .Er, .Ir => params.β * (x .Sr * (N - x .Ir) / N ^ 2)
       | .Er, _  => -params.β * (x .Sr * x .Ir / N ^ 2) | .Ir, .Er => params.k
       | .Ir, .Ir => -(params.γ + params.μc) | .Rr, .Ir => params.γ | .Rr, .Rr => -params.μc
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 private noncomputable def coordCLM (c : Compartment) : EuclideanSpace ℝ Compartment →L[ℝ] ℝ :=
   EuclideanSpace.proj c
@@ -326,21 +326,29 @@ private lemma hasFDerivAt_seirCommon (params : Params)
   have hpi : HasFDerivAt (fun y ↦ WithLp.ofLp (seirFieldFixedN params (N y) y))
       (ContinuousLinearMap.pi L) x := hasFDerivAt_pi.mpr fun i ↦ by
     cases i
-    · exact ((((hasFDerivAt_const params.b₁ x).fun_sub hq₁).fun_sub (hd params.μc .Su)).fun_sub
+    · simp_rw [seirFieldFixedN_Su]
+      exact ((((hasFDerivAt_const params.b₁ x).fun_sub hq₁).fun_sub (hd params.μc .Su)).fun_sub
         (hd params.m .Su)).congr_fderiv (by ext w; simp [L])
-    · exact ((hq₁.fun_sub (hd params.k .Eu)).fun_sub (hd params.μc .Eu)).fun_sub (hd params.m .Eu)
-    · exact ((hd params.k .Eu).fun_sub (hd params.γ .Iu)).fun_sub (hd params.μc .Iu)
-    · exact (hd params.γ .Iu).fun_sub (hd params.μc .Ru)
+    · simp_rw [seirFieldFixedN_Eu]
+      exact ((hq₁.fun_sub (hd params.k .Eu)).fun_sub (hd params.μc .Eu)).fun_sub (hd params.m .Eu)
+    · simp_rw [seirFieldFixedN_Iu]
+      exact ((hd params.k .Eu).fun_sub (hd params.γ .Iu)).fun_sub (hd params.μc .Iu)
+    · simp_rw [seirFieldFixedN_Ru]
+      exact (hd params.γ .Iu).fun_sub (hd params.μc .Ru)
     · have hqr : (fun y ↦ seirFieldFixedN params (N y) y .Qr) = fun y ↦ params.p * params.m *
           y .Su + params.p * params.m * y .Eu - params.d₁ * y .Qr := funext fun y ↦ by
         simp [seirFieldFixedN_Qr]; ring
       exact hqr ▸ ((hd (params.p * params.m) .Su).fun_add
         (hd (params.p * params.m) .Eu)).fun_sub (hd params.d₁ .Qr)
-    · exact ((hd ((1 - params.p) * params.m) .Su).fun_sub hq₂).fun_sub (hd params.μc .Sr)
-    · exact (((hd ((1 - params.p) * params.m) .Eu).fun_add hq₂).fun_sub
+    · simp_rw [seirFieldFixedN_Sr]
+      exact ((hd ((1 - params.p) * params.m) .Su).fun_sub hq₂).fun_sub (hd params.μc .Sr)
+    · simp_rw [seirFieldFixedN_Er]
+      exact (((hd ((1 - params.p) * params.m) .Eu).fun_add hq₂).fun_sub
         (hd params.k .Er)).fun_sub (hd params.μc .Er)
-    · exact ((hd params.k .Er).fun_sub (hd params.γ .Ir)).fun_sub (hd params.μc .Ir)
-    · exact (hd params.γ .Ir).fun_sub (hd params.μc .Rr)
+    · simp_rw [seirFieldFixedN_Ir]
+      exact ((hd params.k .Er).fun_sub (hd params.γ .Ir)).fun_sub (hd params.μc .Ir)
+    · simp_rw [seirFieldFixedN_Rr]
+      exact (hd params.γ .Ir).fun_sub (hd params.μc .Rr)
   let e := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Compartment ↦ ℝ)).symm
   have he : e.toContinuousLinearMap.comp (ContinuousLinearMap.pi L) =
       Matrix.toEuclideanCLM (𝕜 := ℝ) M := by
@@ -401,8 +409,11 @@ theorem hasFDerivAt_seirFieldFixedN (params : Params) (N : ℝ) (x : EuclideanSp
 theorem hasFDerivAt_seirField_of_ne_zero (params : Params) {x : EuclideanSpace ℝ Compartment}
     (hx : totalPop x ≠ 0) :
     HasFDerivAt (seirField params)
-      (Matrix.toEuclideanCLM (𝕜 := ℝ) (seirJacobian params x)) x :=
-  hasFDerivAt_seirCommon params (N := totalPop)
+      (Matrix.toEuclideanCLM (𝕜 := ℝ) (seirJacobian params x)) x := by
+  have h_eq : seirField params = fun y ↦ seirFieldFixedN params (totalPop y) y :=
+    funext fun y ↦ seirField_def params y
+  rw [h_eq]
+  exact hasFDerivAt_seirCommon params (N := totalPop)
     (hasFDerivAt_beta_mul_div_totalPop hx params.β .Su .Iu)
     (hasFDerivAt_beta_mul_div_totalPop hx params.β .Sr .Ir)
     (fun i hi v ↦ by fin_cases hi <;> (rw [sum_compartment]; simp [totalPopCLM_apply,
@@ -429,7 +440,7 @@ theorem continuousOn_seirJacobian (params : Params) (i j : Compartment) :
   have hqs (c : ℝ) a b : ContinuousOn
       (fun x ↦ c * (x a * (totalPop x - x b) / totalPop x ^ 2)) posPopRegion :=
     continuousOn_const.mul (((hproj a).mul (hpop.sub (hproj b))).div hpow hne)
-  cases i <;> cases j <;> dsimp only [seirJacobian_apply]
+  cases i <;> cases j <;> simp only [seirJacobian_apply]
   all_goals first
     | exact continuousOn_const | exact hq _ _ _ | exact hqs _ _ _
     | exact ((hqs _ _ _).sub continuousOn_const).sub continuousOn_const
@@ -660,7 +671,9 @@ private lemma seirFieldSafe_pop_ge {params : Params} (hp : params.IsBiological)
   have hineq : ∀ s ∈ Ioo 0 t, 0 ≤ (∑ c : Compartment, seirFieldSafe params ε₀ B hB (x s) c) +
       params.maxDeathRate * totalPop (x s) := fun s hs ↦ by
     let u := ODE.clampCube hB (x s)
-    have hpop_le : totalPop u ≤ totalPop (x s) := Finset.sum_le_sum fun c _ ↦ by
+    have hpop_le : totalPop u ≤ totalPop (x s) := by
+      rw [totalPop_def, totalPop_def]
+      refine Finset.sum_le_sum fun c _ ↦ ?_
       rw [ODE.clampCube_apply]; exact (le_total (x s c) B).elim
         (fun h ↦ by rw [Set.projIcc_of_mem hB ⟨hx_nn s ⟨hs.1.le, hs.2.le.trans ht.2⟩ c, h⟩])
         (fun h ↦ by rw [Set.projIcc_of_right_le hB h]; exact h)
@@ -713,6 +726,7 @@ private lemma seirFieldSafe_pop_le {params : Params} (hp : params.IsBiological)
         rw [hu_eq]; exact hB_lt.le
       · push Not at hall; obtain ⟨c, hc⟩ := hall
         have huc : u c = B := by rw [ODE.clampCube_apply, Set.projIcc_of_right_le hB hc.le]
+        rw [totalPop_def]
         exact huc ▸ Finset.single_le_sum (fun d _ ↦ (hu d).1) (Finset.mem_univ c)
     have hμ := mul_le_mul_of_nonneg_right params.minDeathRate_le_μc
       (clampCube_sub_Qr_nonneg hB (x s))

@@ -12,7 +12,7 @@ module
 public import CslibFrontier.Algorithms.Lean.MaxFlow.BipartiteMatching
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Sort
@@ -134,7 +134,8 @@ def totalAssigned (M : KRoundMatching inst) : ℕ :=
 /-- Membership in `matchedRounds`. -/
 theorem mem_matchedRounds_iff (M : KRoundMatching inst) {i : Fin inst.n} {r : Fin inst.k} :
     r ∈ M.matchedRounds i ↔ ∃ j : Fin inst.m, (i, j) ∈ M.round r := by
-  simp [matchedRounds]
+  change r ∈ univ.filter (fun r => ∃ j : Fin inst.m, (i, j) ∈ M.round r) ↔ _
+  simp only [mem_filter, mem_univ, true_and]
 
 /-- Cardinality characterization of `assignedCount`. -/
 theorem assignedCount_eq_card (M : KRoundMatching inst) (i : Fin inst.n) :
@@ -383,11 +384,11 @@ structure AGInstance where
   /-- Number of restriction labels `|𝒞_i|` associated with agent `x_i`. -/
   numLabels : Fin n → ℕ
   /-- Positive removal cost `ψ_i^t` of label `c_i^t` (`main.tex:784`). -/
-  cost : ∀ i : Fin n, Fin (numLabels i) → ℕ
+  cost : ∀ i : Fin n, Fin (numLabels i) → ℝ
   /-- Positivity of label removal costs (`main.tex:784`). -/
   cost_pos : ∀ (i : Fin n) (t : Fin (numLabels i)), 0 < cost i t
   /-- Budget `β_i` of agent `x_i` for removing restrictions (`main.tex:886`). -/
-  budget : Fin n → ℕ
+  budget : Fin n → ℝ
   /-- Whether `{x_i, y_j} ∈ E_R` (absence encodes a hard constraint, `main.tex:753-755`). -/
   edgeInGR : Fin n × Fin m → Bool
   /-- Restrictions set `Γ_e ⊆ 𝒞_i` on edge `e = {x_i, y_j}` (`main.tex:741, 751`). -/
@@ -397,7 +398,7 @@ namespace AGInstance
 
 /-- Total additive cost `∑_{c ∈ C} ψ_i^c` incurred by agent `i` to remove label subset `C`
 (`main.tex:786-787`). -/
-def removalCost (G : AGInstance) (i : Fin G.n) (C : Finset (Fin (G.numLabels i))) : ℕ :=
+def removalCost (G : AGInstance) (i : Fin G.n) (C : Finset (Fin (G.numLabels i))) : ℝ :=
   ∑ t ∈ C, G.cost i t
 
 /-- Sum characterization of `removalCost`. -/

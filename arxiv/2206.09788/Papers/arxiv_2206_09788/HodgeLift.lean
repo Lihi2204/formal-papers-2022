@@ -23,10 +23,10 @@ smooth differential forms on manifolds:
 1. Dimension helpers (`tangentSpace_finrank_eq`, `model_finrank_eq_of_orientation`).
 2. Smooth raising (`RoughForm.hodgeRaise`, `IsSmoothForm.hodgeRaise`, `SmoothForm.hodgeRaise`,
    `SmoothForm.hodgeRaiseLinear`) from a smooth top-degree form `Ω` and smooth type-`(2, 0)`
-   tensor field `Hfield` (`\eqref{defHodge2}`).
+   tensor field `Hfield` (`Eq. (2)`).
 3. Smooth lowering (`RoughForm.hodgeLower`, `IsSmoothForm.hodgeLower`, `SmoothForm.hodgeLower`,
    `SmoothForm.hodgeLowerLinear`) from a smooth top-degree polyvector `ΩTilde` and smooth
-   type-`(0, 2)` tensor field `hTildeField` (`\eqref{omegaabcdviatildehab}`).
+   type-`(0, 2)` tensor field `hTildeField` (`Eq. (87)`).
 4. Smoothness criterion `isSmoothForm_topPolyvector_of_volumeForm` for a dual top-degree
    polyvector inverse to a nowhere-vanishing smooth top-degree form.
 -/
@@ -125,7 +125,7 @@ private lemma cam_expand_suffix {W : Type*} [AddCommGroup W] [Module ℝ W] [Top
     v b C hv
 
 /-- Rough `q`-form obtained by raising indices of a top-degree form `Ω` with a type-`(2, 0)`
-tensor field `Hfield` (`\eqref{defHodge2}`). -/
+tensor field `Hfield` (`Eq. (2)`). -/
 def RoughForm.hodgeRaise {n p q : ℕ} (hE : finrank ℝ E = n + 1)
     (Hfield : ∀ x : M, (TangentSpace I x →L[ℝ] ℝ) →L[ℝ] (TangentSpace I x →L[ℝ] ℝ) →L[ℝ] ℝ)
     (Ω : RoughForm I M ℝ (n + 1)) (hpq : p + q = n + 1)
@@ -197,7 +197,7 @@ theorem IsSmoothForm.hodgeRaise {n p q : ℕ} (hE : finrank ℝ E = n + 1)
   · symm; exact Finset.prod_congr rfl fun r _ ↦ dite_eq_left_of_eq_true (eq_true hy)
   · exact congrArg (Ω y) happ_comp
 
-/-- Smooth `q`-form obtained by raising indices of `Ω` via `Hfield` (`\eqref{defHodge2}`). -/
+/-- Smooth `q`-form obtained by raising indices of `Ω` via `Hfield` (`Eq. (2)`). -/
 def SmoothForm.hodgeRaise {n p q : ℕ} (hE : finrank ℝ E = n + 1)
     (Hfield : ∀ x : M, (TangentSpace I x →L[ℝ] ℝ) →L[ℝ] (TangentSpace I x →L[ℝ] ℝ) →L[ℝ] ℝ)
     (hH : ∀ (x₀ : M) (b : Basis (Fin (n + 1)) ℝ E) (i j : Fin (n + 1)), ContMDiffAt I 𝓘(ℝ, ℝ) ∞
@@ -261,7 +261,7 @@ theorem SmoothForm.hodgeRaiseLinear_apply {n p q : ℕ} (hE : finrank ℝ E = n 
 
 /-- Rough `q`-form obtained by lowering indices of a top-degree polyvector `ΩTilde` with a
 type-`(0, 2)` tensor field `hTildeField`
-(`\eqref{omegaabcdviatildehab}`, `\eqref{omegaabcdviakab1}`). -/
+(`Eq. (87)`, `Eq. (96)`). -/
 def RoughForm.hodgeLower {n p q : ℕ} (hE : finrank ℝ E = n + 1)
     (hTildeField : ∀ x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (ΩTilde : ∀ x : M, (TangentSpace I x →L[ℝ] ℝ) [⋀^Fin (n + 1)]→L[ℝ] ℝ)
@@ -356,7 +356,7 @@ theorem IsSmoothForm.hodgeLower {n p q : ℕ} (hE : finrank ℝ E = n + 1)
   exact congrArg (α y (e₀.symmL ℝ y ∘ (b ∘ a)) * ·) (mul_comm _ _)
 
 /-- Smooth `q`-form obtained by lowering indices of `ΩTilde` via `hTildeField`
-(`\eqref{omegaabcdviatildehab}`, `\eqref{omegaabcdviakab1}`). -/
+(`Eq. (87)`, `Eq. (96)`). -/
 def SmoothForm.hodgeLower {n p q : ℕ} (hE : finrank ℝ E = n + 1)
     (hTildeField : ∀ x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (hhTilde : ∀ (x₀ : M) (b : Basis (Fin (n + 1)) ℝ E) (i j : Fin (n + 1)),

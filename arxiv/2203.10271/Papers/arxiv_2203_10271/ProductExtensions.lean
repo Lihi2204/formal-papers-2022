@@ -24,6 +24,7 @@ import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Lie.Semisimple.Basic
 import Mathlib.Algebra.Lie.Solvable
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import Papers.arxiv_2203_10271.MalcevSplitting
 import Papers.arxiv_2203_10271.Structure
@@ -32,6 +33,7 @@ import TauCeti.Algebra.Lie.Derivation.BaseChange
 import TauCeti.Algebra.Lie.Derivation.JordanChevalley
 import TauCeti.Algebra.Lie.LowerCentralSeries
 import TauCeti.Algebra.Lie.Solvable.Basic
+import TauCeti.Algebra.Lie.Solvable.Derived
 import TauCeti.LinearAlgebra.Eigenspace.Semisimple
 import TauCeti.LinearAlgebra.End.Prod
 
@@ -43,7 +45,7 @@ solvable extensions of nilpotent Lie algebras, the existence of nonzero semisimp
 non-characteristically-nilpotent nilpotent Lie algebras, and the general family of solvable
 extensions `(N₀ × FavreN7 K) ⋊ K` together with their splitness and Malcev-type splitting
 dimensions, following Section 3 of V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie
-algebras* (`arXiv:2203.10271v1`).
+algebras* (`arXiv:2203.10271`).
 
 ## Main definitions
 
@@ -55,6 +57,9 @@ algebras* (`arXiv:2203.10271v1`).
 * `Papers.arxiv_2203_10271.ExtProdM2` and `Papers.arxiv_2203_10271.extProdToM2`: the
   `(dim N₀ + 9)`-dimensional Malcev-type splitting of
   `ExtProd K N₀ D₀ (favreOuterNonCentralDeriv K)`.
+* `Papers.arxiv_2203_10271.IsSemisimpleDerivSubalgebra` and
+  `Papers.arxiv_2203_10271.semisimpleDerivRank`: abelian subalgebras of semisimple derivations of
+  a Lie algebra `N` and their maximal dimension.
 
 ## Main results
 
@@ -68,10 +73,14 @@ algebras* (`arXiv:2203.10271v1`).
   `Papers.arxiv_2203_10271.isMalcevTypeSplitting_extProd_outer`: structural properties,
   splitness vs non-splitness, and Malcev-type splitting dimensions (`dim N₀ + 8` vs `dim N₀ + 9`)
   for product extensions.
+* `Papers.arxiv_2203_10271.one_le_semisimpleDerivRank_of_not_isCharacteristicallyNilpotent` and
+  `Papers.arxiv_2203_10271.finrank_le_add_semisimpleDerivRank_of_isSolvableExtension`: general
+  upper bound `dim R' ≤ dim N + semisimpleDerivRank K N` for solvable extensions over an
+  algebraically closed field of characteristic zero.
 
 ## Source correspondence
 
-* Section 3 of Gorbatsevich (`arXiv:2203.10271v1`): Šnobl's conjecture and product extensions
+* Section 3 of Gorbatsevich (`arXiv:2203.10271`): Šnobl's conjecture and product extensions
   $N_0 \oplus N_7$ for non-characteristically-nilpotent $N_0$.
 
 ## Formalization Notes
@@ -1106,20 +1115,21 @@ theorem isMalcevSplitting_extProd_outer {K N₀ : Type*} [Field K] [CharZero K]
         LieAlgebra.SemiDirectSum.inl_eq_mk, Prod.smul_fst, smul_eq_zero, or_iff_right hc] at h0
       exact h0
     subst hc0; exact map_zero _
-  have hsplitM : IsSplitLieAlgebra K (ExtProdM2 K N₀ D₀) := by
-    refine ⟨inferInstance, ⊥, T, isSemisimple_bot K _, hT_ab, ?_, ?_, hadT⟩
-    · rw [LieSubalgebra.bot_toSubmodule, bot_sup_eq, nilradical_extProdM2 hD₀_ss hD₀_ne]
-      refine le_antisymm le_top fun ⟨l, r⟩ _ ↦ ?_
-      have hdecomp : (⟨l, r⟩ : ExtProdM2 K N₀ D₀) =
-          LieAlgebra.SemiDirectSum.inr ψM (l.right + r) + ⟨l, -l.right⟩ :=
-        LieAlgebra.SemiDirectSum.ext (zero_add l).symm
-          (by change r = (l.right + r) + (-l.right); abel)
-      rw [hdecomp]
-      exact Submodule.add_mem _ (Submodule.mem_sup_left ⟨l.right + r, rfl⟩)
-        (Submodule.mem_sup_right ((mem_extProdM2NilIdeal_iff _).mpr (add_neg_cancel l.right)))
-    · intro _ _ s hs; rw [LieSubalgebra.mem_bot] at hs; subst hs; exact lie_zero _
-  exact ⟨fun _ _ h ↦ congrArg LieAlgebra.SemiDirectSum.left h, hsplitM, ⟨I, hI_range⟩,
-    hsup, T, hT_ab, hadT,
+  have hsup_split : (⊥ : LieSubalgebra K (ExtProdM2 K N₀ D₀)).toSubmodule ⊔ T.toSubmodule ⊔
+      (TauCeti.LieAlgebra.nilradical K (ExtProdM2 K N₀ D₀)).toSubmodule = ⊤ := by
+    rw [LieSubalgebra.bot_toSubmodule, bot_sup_eq, nilradical_extProdM2 hD₀_ss hD₀_ne]
+    refine le_antisymm le_top fun ⟨l, r⟩ _ ↦ ?_
+    have hdecomp : (⟨l, r⟩ : ExtProdM2 K N₀ D₀) =
+        LieAlgebra.SemiDirectSum.inr ψM (l.right + r) + ⟨l, -l.right⟩ :=
+      LieAlgebra.SemiDirectSum.ext (zero_add l).symm
+        (by change r = (l.right + r) + (-l.right); abel)
+    rw [hdecomp]
+    exact Submodule.add_mem _ (Submodule.mem_sup_left ⟨l.right + r, rfl⟩)
+      (Submodule.mem_sup_right ((mem_extProdM2NilIdeal_iff _).mpr (add_neg_cancel l.right)))
+  have hcomm_split : ∀ t ∈ T, ∀ s ∈ (⊥ : LieSubalgebra K (ExtProdM2 K N₀ D₀)), ⁅t, s⁆ = 0 := by
+    intro _ _ s hs; rw [LieSubalgebra.mem_bot] at hs; subst hs; exact lie_zero _
+  exact ⟨fun _ _ h ↦ congrArg LieAlgebra.SemiDirectSum.left h, inferInstance, ⟨I, hI_range⟩,
+    hsup, ⊥, T, isSemisimple_bot K _, hT_ab, hsup_split, hcomm_split, hadT,
     hI_range ▸ LieAlgebra.SemiDirectSum.isCompl_ker_projr_range_inr (ψ := ψM)⟩
 
 /-- `extProdToM2 D₀` is a Malcev-type splitting of
@@ -1134,6 +1144,273 @@ theorem isMalcevTypeSplitting_extProd_outer {K N₀ : Type*} [Field K] [CharZero
     (not_isSplitLieAlgebra_extProd_outer hD₀_ss hD₀_ne)
     (isMalcevSplitting_extProd_outer hD₀_ss hD₀_ne)
     (by rw [finrank_extProdM2, finrank_extProd])
+
+/-! ### 4. Semisimple derivation rank and solvable-extension dimension bound -/
+
+/-- A Lie subalgebra `T` of `LieDerivation K N N` is a *semisimple derivation subalgebra* if it
+is abelian and every `D ∈ T` acts semisimply as an endomorphism of `N`. -/
+def IsSemisimpleDerivSubalgebra (K N : Type*) [Field K] [LieRing N] [LieAlgebra K N]
+    (T : LieSubalgebra K (LieDerivation K N N)) : Prop :=
+  IsLieAbelian T ∧ ∀ D ∈ T, Module.End.IsSemisimple (D : Module.End K N)
+
+/-- Characterization of `IsSemisimpleDerivSubalgebra`. -/
+theorem isSemisimpleDerivSubalgebra_iff {K N : Type*} [Field K] [LieRing N] [LieAlgebra K N]
+    {T : LieSubalgebra K (LieDerivation K N N)} :
+    IsSemisimpleDerivSubalgebra K N T ↔
+      IsLieAbelian T ∧ ∀ D ∈ T, Module.End.IsSemisimple (D : Module.End K N) :=
+  Iff.rfl
+
+/-- The maximal dimension of an abelian subalgebra of `LieDerivation K N N` consisting of
+semisimple derivations of `N`. -/
+noncomputable def semisimpleDerivRank (K N : Type*) [Field K]
+    [LieRing N] [LieAlgebra K N] : ℕ :=
+  sSup { d : ℕ | ∃ T : LieSubalgebra K (LieDerivation K N N),
+    IsSemisimpleDerivSubalgebra K N T ∧ Module.finrank K T = d }
+
+/-- Definitional unfolding of `semisimpleDerivRank`. -/
+theorem semisimpleDerivRank_def (K N : Type*) [Field K]
+    [LieRing N] [LieAlgebra K N] :
+    semisimpleDerivRank K N =
+      sSup { d : ℕ | ∃ T : LieSubalgebra K (LieDerivation K N N),
+        IsSemisimpleDerivSubalgebra K N T ∧ Module.finrank K T = d } := by
+  rfl
+
+private theorem finiteDimensional_lieDerivation_pe {K N : Type*} [Field K]
+    [LieRing N] [LieAlgebra K N] [FiniteDimensional K N] :
+    FiniteDimensional K (LieDerivation K N N) :=
+  FiniteDimensional.of_injective
+    { toFun := fun D : LieDerivation K N N ↦ (D : Module.End K N)
+      map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+    (fun _ _ h ↦ LieDerivation.ext fun x ↦ LinearMap.congr_fun h x)
+
+private theorem nonempty_semisimpleDerivRank (K N : Type*) [Field K]
+    [LieRing N] [LieAlgebra K N] :
+    { d : ℕ | ∃ T : LieSubalgebra K (LieDerivation K N N),
+      IsSemisimpleDerivSubalgebra K N T ∧ Module.finrank K T = d }.Nonempty := by
+  refine ⟨0, ⊥, ⟨⟨fun x y ↦ ?_⟩, fun D hD ↦ ?_⟩, ?_⟩
+  · let _ : Subsingleton (⊥ : LieSubalgebra K (LieDerivation K N N)) :=
+      LieSubalgebra.subsingleton_bot
+    exact Subsingleton.elim _ _
+  · rw [LieSubalgebra.mem_bot] at hD; subst hD; exact isSemisimple_zero_end K N
+  · let _ : Subsingleton (⊥ : LieSubalgebra K (LieDerivation K N N)) :=
+      LieSubalgebra.subsingleton_bot
+    exact Module.finrank_zero_of_subsingleton
+
+private theorem bddAbove_semisimpleDerivRank (K N : Type*) [Field K]
+    [LieRing N] [LieAlgebra K N] [FiniteDimensional K N] :
+    BddAbove { d : ℕ | ∃ T : LieSubalgebra K (LieDerivation K N N),
+      IsSemisimpleDerivSubalgebra K N T ∧ Module.finrank K T = d } := by
+  let _ : FiniteDimensional K (LieDerivation K N N) := finiteDimensional_lieDerivation_pe
+  exact ⟨Module.finrank K (LieDerivation K N N), by
+    rintro d ⟨T, _, rfl⟩; exact Submodule.finrank_le T.toSubmodule⟩
+
+/-- Every finite-dimensional Lie algebra admits a semisimple derivation subalgebra of dimension
+equal to `semisimpleDerivRank K N`. -/
+theorem exists_isSemisimpleDerivSubalgebra_finrank_eq (K N : Type*) [Field K]
+    [LieRing N] [LieAlgebra K N] [FiniteDimensional K N] :
+    ∃ T : LieSubalgebra K (LieDerivation K N N),
+      IsSemisimpleDerivSubalgebra K N T ∧ Module.finrank K T = semisimpleDerivRank K N :=
+  Nat.sSup_mem (nonempty_semisimpleDerivRank K N) (bddAbove_semisimpleDerivRank K N)
+
+/-- Every semisimple derivation subalgebra has dimension at most `semisimpleDerivRank K N`. -/
+theorem finrank_le_semisimpleDerivRank {K N : Type*} [Field K]
+    [LieRing N] [LieAlgebra K N] [FiniteDimensional K N]
+    {T : LieSubalgebra K (LieDerivation K N N)} (hT : IsSemisimpleDerivSubalgebra K N T) :
+    Module.finrank K T ≤ semisimpleDerivRank K N :=
+  le_csSup (bddAbove_semisimpleDerivRank K N) ⟨T, hT, rfl⟩
+
+/-- If `N` is not characteristically nilpotent over a field of characteristic zero, then
+`1 ≤ semisimpleDerivRank K N`. -/
+theorem one_le_semisimpleDerivRank_of_not_isCharacteristicallyNilpotent {K N : Type*}
+    [Field K] [CharZero K] [LieRing N] [LieAlgebra K N] [FiniteDimensional K N]
+    (hNot : ¬ IsCharacteristicallyNilpotent K N) :
+    1 ≤ semisimpleDerivRank K N := by
+  obtain ⟨D₀, hD₀_ss, hD₀_ne⟩ := exists_nonzero_semisimple_derivation hNot
+  let T : LieSubalgebra K (LieDerivation K N N) :=
+    { carrier := { D | ∃ c : K, D = c • D₀ }
+      zero_mem' := ⟨0, (zero_smul K D₀).symm⟩
+      add_mem' := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨a + b, (add_smul a b D₀).symm⟩
+      smul_mem' := by rintro r _ ⟨a, rfl⟩; exact ⟨r * a, smul_smul r a D₀⟩
+      lie_mem' := by
+        rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
+        exact ⟨0, by rw [smul_lie, lie_smul, lie_self, smul_zero, smul_zero, zero_smul]⟩ }
+  have hT_ab : IsLieAbelian T :=
+    ⟨by rintro ⟨_, a, rfl⟩ ⟨_, b, rfl⟩; ext1; rw [LieSubalgebra.coe_bracket]; simp⟩
+  have hT_ss : ∀ D ∈ T, Module.End.IsSemisimple (D : Module.End K N) := by
+    rintro _ ⟨c, rfl⟩; exact isSemisimple_smul_end hD₀_ss c
+  have hT_dim : 1 ≤ Module.finrank K T := by
+    have hnt : Nontrivial T := ⟨⟨D₀, ⟨1, (one_smul K D₀).symm⟩⟩, 0, fun h ↦
+      hD₀_ne (congrArg Subtype.val h)⟩
+    let _ : FiniteDimensional K (LieDerivation K N N) := finiteDimensional_lieDerivation_pe
+    exact Module.finrank_pos
+  exact hT_dim.trans (finrank_le_semisimpleDerivRank ⟨hT_ab, hT_ss⟩)
+
+/-- `semisimpleDerivRank` is invariant under Lie algebra equivalence. -/
+theorem semisimpleDerivRank_congr {K N N' : Type*} [Field K]
+    [LieRing N] [LieAlgebra K N] [LieRing N'] [LieAlgebra K N']
+    [FiniteDimensional K N] (e : N ≃ₗ⁅K⁆ N') :
+    semisimpleDerivRank K N = semisimpleDerivRank K N' := by
+  have _ : FiniteDimensional K N' := Module.Finite.equiv e.toLinearEquiv
+  have hconj : ∀ D : LieDerivation K N N,
+      (lieDerivationCongr e D : Module.End K N') = e.toLinearEquiv.conj (D : Module.End K N) :=
+    fun D ↦ LinearMap.ext fun _ ↦ rfl
+  have hconj_symm : ∀ D' : LieDerivation K N' N',
+      ((lieDerivationCongr e).symm D' : Module.End K N) =
+        e.symm.toLinearEquiv.conj (D' : Module.End K N') := fun D' ↦ LinearMap.ext fun _ ↦ rfl
+  rw [semisimpleDerivRank, semisimpleDerivRank]
+  congr 1; ext d; constructor
+  · rintro ⟨T, hT, rfl⟩
+    refine ⟨T.map (lieDerivationCongr e).toLieHom, ⟨?_, ?_⟩, ?_⟩
+    · exact (lie_abelian_iff_equiv_lie_abelian ((lieDerivationCongr e).lieSubalgebraMap T)).mp hT.1
+    · rintro _ ⟨D, hD, rfl⟩
+      change Module.End.IsSemisimple ((lieDerivationCongr e D : LieDerivation K N' N') :
+        Module.End K N')
+      rw [hconj]; exact isSemisimple_conj_end e.toLinearEquiv (hT.2 D hD)
+    · exact ((lieDerivationCongr e).lieSubalgebraMap T).toLinearEquiv.finrank_eq.symm
+  · rintro ⟨T', hT', rfl⟩
+    refine ⟨T'.map (lieDerivationCongr e).symm.toLieHom, ⟨?_, ?_⟩, ?_⟩
+    · exact (lie_abelian_iff_equiv_lie_abelian
+        ((lieDerivationCongr e).symm.lieSubalgebraMap T')).mp hT'.1
+    · rintro _ ⟨D', hD', rfl⟩
+      change Module.End.IsSemisimple (((lieDerivationCongr e).symm D' : LieDerivation K N N) :
+        Module.End K N)
+      rw [hconj_symm]; exact isSemisimple_conj_end e.symm.toLinearEquiv (hT'.2 D' hD')
+    · exact ((lieDerivationCongr e).symm.lieSubalgebraMap T').toLinearEquiv.finrank_eq.symm
+
+/-- If `ad n + D` is nilpotent for a semisimple derivation `D` of a nilpotent Lie algebra `N₀`,
+then `D = 0`. -/
+theorem eq_zero_of_isNilpotent_ad_add_derivation {K N₀ : Type*} [Field K]
+    [LieRing N₀] [LieAlgebra K N₀] [LieRing.IsNilpotent N₀] (D₀ : LieDerivation K N₀ N₀)
+    (hD₀_ss : Module.End.IsSemisimple (D₀ : Module.End K N₀))
+    (x₀ : N₀) (hnil : IsNilpotent ((LieAlgebra.ad K N₀ x₀ : Module.End K N₀) +
+      (D₀ : Module.End K N₀))) : D₀ = 0 := by
+  by_contra hne
+  exact one_ne_zero (eq_zero_of_isNilpotent_ad_add_smul_derivation hD₀_ss hne x₀ 1
+    (by simpa using hnil))
+
+/-- Over an algebraically closed field of characteristic zero, every solvable extension `R'` of a
+finite-dimensional nilpotent Lie algebra `N` satisfies
+`finrank K R' ≤ finrank K N + semisimpleDerivRank K N`. -/
+theorem finrank_le_add_semisimpleDerivRank_of_isSolvableExtension
+    {K N R' : Type*} [Field K] [CharZero K] [IsAlgClosed K]
+    [LieRing N] [LieAlgebra K N]
+    [LieRing R'] [LieAlgebra K R'] (hExt : IsSolvableExtension K N R') :
+    Module.finrank K R' ≤ Module.finrank K N + semisimpleDerivRank K N := by
+  obtain ⟨⟨hfinR', ⟨φ⟩⟩, hsolR'⟩ := hExt
+  let _ : FiniteDimensional K R' := hfinR'
+  let _ : LieAlgebra.IsSolvable R' := hsolR'
+  let N' := TauCeti.LieAlgebra.nilradical K R'
+  rw [← φ.toLinearEquiv.finrank_eq, ← semisimpleDerivRank_congr φ]
+  obtain ⟨S, H, hSss, hHnil, _, _, hsup⟩ := exists_nilpotent_centralizer_compl (K := K) (L := R')
+  have hS_bot : S = ⊥ := by
+    have hS_sol : LieAlgebra.IsSolvable S :=
+      (show Function.Injective S.incl from Subtype.val_injective).lieAlgebra_isSolvable
+    have htop_sol : LieAlgebra.IsSolvable (⊤ : LieIdeal K S) :=
+      (LieAlgebra.solvable_iff_equiv_solvable (LieIdeal.topEquiv (R := K) (L := S))).mpr hS_sol
+    have hrad_top : LieAlgebra.radical K S = ⊤ := eq_top_iff.mpr fun s _ ↦
+      (le_sSup htop_sol : (⊤ : LieIdeal K S) ≤ LieAlgebra.radical K S) (LieSubmodule.mem_top s)
+    have hrad_bot : LieAlgebra.radical K S = ⊥ := by
+      have _ : LieAlgebra.IsSemisimple K S := hSss
+      exact LieAlgebra.HasTrivialRadical.radical_eq_bot
+    rw [eq_bot_iff]; intro s hs
+    have hs_mem : (⟨s, hs⟩ : S) ∈ (⊥ : LieIdeal K S) := by rw [← hrad_bot, hrad_top]; trivial
+    exact congrArg Subtype.val ((LieSubmodule.mem_bot _).mp hs_mem)
+  rw [hS_bot, LieSubalgebra.bot_toSubmodule, bot_sup_eq] at hsup
+  have _ : LieRing.IsNilpotent H := hHnil
+  obtain ⟨δ, hδ_adj, hδ_ss, hδ_nil, hδ_comm⟩ := exists_semisimpleAdMap (K := K) (L := R') H
+  have hδ_pres : ∀ (h : H) (n : R'), n ∈ N' → δ h n ∈ N' := fun h n hn ↦
+    Algebra.adjoin_induction
+      (p := fun g _ ↦ ∀ u ∈ N'.toSubmodule, g u ∈ N'.toSubmodule)
+      (fun g hg u hu ↦ by
+        rw [Set.mem_singleton_iff] at hg; subst hg; exact N'.lie_mem hu)
+      (fun t u hu ↦ N'.toSubmodule.smul_mem _ hu)
+      (fun _ _ _ _ ha hb u hu ↦ N'.toSubmodule.add_mem (ha u hu) (hb u hu))
+      (fun _ _ _ _ ha hb u hu ↦ ha _ (hb u hu)) (hδ_adj h) n hn
+  let δN : H →ₗ⁅K⁆ LieDerivation K N' N' :=
+    { toFun := fun h ↦
+        { toLinearMap :=
+            { toFun := fun n ↦ ⟨δ h n.1, hδ_pres h n.1 n.2⟩
+              map_add' := fun a b ↦ Subtype.ext (map_add (δ h) a.1 b.1)
+              map_smul' := fun c a ↦ Subtype.ext (map_smul (δ h) c a.1) }
+          leibniz' := fun a b ↦ Subtype.ext ((δ h).leibniz' a.1 b.1) }
+      map_add' := fun h₁ h₂ ↦ LieDerivation.ext fun n ↦ Subtype.ext (by
+        change δ (h₁ + h₂) n.1 = δ h₁ n.1 + δ h₂ n.1; rw [map_add]; rfl)
+      map_smul' := fun c h ↦ LieDerivation.ext fun n ↦ Subtype.ext (by
+        change δ (c • h) n.1 = c • δ h n.1; rw [map_smul]; rfl)
+      map_lie' := fun {h₁ h₂} ↦ LieDerivation.ext fun n ↦ Subtype.ext (by
+        rw [LieDerivation.commutator_apply]
+        change δ ⁅h₁, h₂⁆ n.1 = δ h₁ (δ h₂ n.1) - δ h₂ (δ h₁ n.1)
+        rw [δ.map_lie]; rfl) }
+  have hT_ss : IsSemisimpleDerivSubalgebra K N' δN.range := by
+    refine ⟨⟨?_⟩, ?_⟩
+    · rintro ⟨_, h₁, rfl⟩ ⟨_, h₂, rfl⟩
+      ext1
+      change ⁅δN h₁, δN h₂⁆ = 0
+      rw [← δN.map_lie]
+      exact LieDerivation.ext fun n ↦ Subtype.ext (by
+        change δ ⁅h₁, h₂⁆ n.1 = 0; rw [δ.map_lie]
+        exact DFunLike.congr_fun (hδ_comm h₁ h₂) n.1)
+    · rintro _ ⟨h, rfl⟩
+      have hinv : ∀ n ∈ N'.toSubmodule, (δ h : Module.End K R') n ∈ N'.toSubmodule :=
+        fun n hn ↦ hδ_pres h n hn
+      change Module.End.IsSemisimple ((δ h : Module.End K R').restrict hinv)
+      exact (hδ_ss h).restrict _
+  have hT_le : Module.finrank K δN.range ≤ semisimpleDerivRank K N' :=
+    finrank_le_semisimpleDerivRank hT_ss
+  have hker_le : LinearMap.ker δN.toLinearMap ≤ N'.toSubmodule.comap H.toSubmodule.subtype := by
+    intro h hh; rw [LinearMap.mem_ker] at hh; rw [Submodule.mem_comap]
+    change (h : R') ∈ N'
+    rw [mem_nilradical_iff_mem_radical_and_isNilpotent_ad]
+    have htop_sol : LieAlgebra.IsSolvable (⊤ : LieIdeal K R') :=
+      (LieAlgebra.solvable_iff_equiv_solvable (LieIdeal.topEquiv (R := K) (L := R'))).mpr hsolR'
+    refine ⟨(le_sSup htop_sol : (⊤ : LieIdeal K R') ≤ LieAlgebra.radical K R')
+      (LieSubmodule.mem_top _), ?_⟩
+    obtain ⟨k, hk⟩ := hδ_nil h
+    have hpow_N : ∀ (m : ℕ) (n : R'), n ∈ N' →
+        (((LieAlgebra.ad K R' (h : R') : Module.End K R') ^ m) n) =
+          ((((LieAlgebra.ad K R' (h : R') : Module.End K R') -
+            (δ h : Module.End K R')) ^ m) n) := fun m ↦ by
+      induction m with
+      | zero => intro _ _; rfl
+      | succ m ih =>
+        intro n hn
+        have hm_mem : (((LieAlgebra.ad K R' (h : R') : Module.End K R') ^ m) n) ∈ N' := by
+          clear ih hk
+          induction m with
+          | zero => exact hn
+          | succ m ihm =>
+            rw [pow_succ', mul_apply_eq_comp, LieAlgebra.ad_apply]; exact N'.lie_mem ihm
+        have hδm0 : δ h (((LieAlgebra.ad K R' (h : R') : Module.End K R') ^ m) n) = 0 :=
+          congrArg Subtype.val (DFunLike.congr_fun hh ⟨_, hm_mem⟩)
+        rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih n hn]
+        change ⁅(h : R'), _⁆ = ⁅(h : R'), _⁆ - δ h _
+        rw [hδm0, sub_zero]
+    refine ⟨k + 1, LinearMap.ext fun y ↦ ?_⟩
+    have hbr : ⁅(h : R'), y⁆ ∈ N' := TauCeti.derivedSeries_le_nilradical_of_isSolvable
+      (LieSubmodule.lie_mem_lie (LieSubmodule.mem_top (h : R')) (LieSubmodule.mem_top y))
+    rw [pow_succ, mul_apply_eq_comp, LieAlgebra.ad_apply, hpow_N k _ hbr, hk,
+      LinearMap.zero_apply, LinearMap.zero_apply]
+  have h1 := LinearMap.finrank_range_add_finrank_ker δN.toLinearMap
+  have h2 := Submodule.finrank_mono hker_le
+  have hcomap : Module.finrank K (N'.toSubmodule.comap H.toSubmodule.subtype) =
+      Module.finrank K (H.toSubmodule ⊓ N'.toSubmodule : Submodule K R') := by
+    have heq : (N'.toSubmodule.comap H.toSubmodule.subtype).map H.toSubmodule.subtype =
+        H.toSubmodule ⊓ N'.toSubmodule := by
+      ext x; simp
+    rw [← heq]
+    exact ((N'.toSubmodule.comap H.toSubmodule.subtype).equivMapOfInjective
+      H.toSubmodule.subtype Subtype.val_injective).finrank_eq
+  have h2' : Module.finrank K (LinearMap.ker δN.toLinearMap) ≤
+      Module.finrank K (H.toSubmodule ⊓ N'.toSubmodule : Submodule K R') := h2.trans_eq hcomap
+  have h3 := Submodule.finrank_sup_add_finrank_inf_eq H.toSubmodule N'.toSubmodule
+  rw [hsup, finrank_top] at h3
+  have hH_eq : Module.finrank K H.toSubmodule = Module.finrank K H := rfl
+  have hN_eq : Module.finrank K N'.toSubmodule = Module.finrank K N' := rfl
+  have hrange_eq : Module.finrank K δN.toLinearMap.range = Module.finrank K δN.range := rfl
+  rw [hrange_eq] at h1
+  rw [hH_eq, hN_eq] at h3
+  change Module.finrank K R' ≤ Module.finrank K N' + semisimpleDerivRank K N'
+  omega
 
 end Papers.arxiv_2203_10271
 

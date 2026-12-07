@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otfried Cheong, Xavier Goaoc, Andreas F.
-   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v12),
+   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v3),
    https://arxiv.org/abs/2202.02719, DOI: https://doi.org/10.1007/s00454-023-00573-2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -47,7 +47,7 @@ polytope realization.
 ## Source correspondence
 
 Formalizes Section 2 and Remark 7(ii) of `arXiv:2202.02719`
-(`arXiv:2202.02719v12`):
+(`arXiv:2202.02719v3`):
 
 - : `stabConfig`, `stabConfig_card`, `stabConfig_spec`, `stab_lemma`.
 - Remark 7(ii): `stabPolytope`, `stabConfig_effective`, `exists_countable_stabFamily`.

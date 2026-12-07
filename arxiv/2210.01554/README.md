@@ -1,11 +1,13 @@
 # Higher-Order Stochastic Integration Through Cubic Stratification
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Higher-order stochastic integration through cubic stratification*
 - **Author(s)**: Nicolas Chopin, Mathieu Gerber
 - **Copyright**: Copyright © 2022 Nicolas Chopin, Mathieu Gerber (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.01554 (`arXiv:2210.01554v1`); arXiv stat.CO (2022)
+- **Source**: https://arxiv.org/abs/2210.01554 (`arXiv:2210.01554v2`); arXiv stat.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,8 +18,8 @@
 
 This formalization covers all theoretical definitions, constructions, lemmas, propositions,
 theorems, remarks, variance-estimation bounds, and automatic-order-selection identities in
-Sections 1–4 and Appendices A and C of `arXiv:2210.01554v1`. Five minor mathematical adjustments
-identified during formalization of `arXiv:2210.01554v1` are paired with formal counterexamples in
+Sections 1–4 and Appendices A and C of `arXiv:2210.01554v2`. Five minor mathematical adjustments
+identified during formalization of `arXiv:2210.01554v2` are paired with formal counterexamples in
 `Papers/arxiv-2210.01554/Errata.lean` and sharp repaired theorems; see `## Formalization Notes`
 below for details.
 
@@ -40,11 +42,11 @@ are outside the scope of this formalization.
 | `Papers.arxiv_2210_01554.VanishingBounds` | §3.2, §4.1 | Theorem 3 (`thm_main_vanish`, `thm_main_vanish_uniform`), multi-run variance estimator `multiRunVarEst` |
 | `Papers.arxiv_2210_01554.Transform.Defs` | App. A | Student-like map `studentMap`, Jacobian `studentJac`, transformed integrand `transIntegrand`, change of variables |
 | `Papers.arxiv_2210_01554.Transform` | App. A | Proposition 1 (`prop_Rs_radial`, `prop_Rs_oneDim`) and Remark 3 (`prop_Rs_radial_of_exponent`) |
-| `Papers.arxiv_2210_01554.Errata` | §2.3, §2.6–2.7, §3.2, App. A | Formal counterexamples for the five minor adjustments in `arXiv:2210.01554v1` |
+| `Papers.arxiv_2210_01554.Errata` | §2.3, §2.6–2.7, §3.2, App. A | Formal counterexamples for the five minor adjustments in `arXiv:2210.01554v2` |
 
 ## Paper-to-Lean Statement Mapping
 
-| Paper Reference (`arXiv:2210.01554v1`) | Lean Declaration(s) | Notes |
+| Paper Reference (`arXiv:2210.01554v2`) | Lean Declaration(s) | Notes |
 | --- | --- | --- |
 | §1.4 Taylor theorem (`eq:Taylor`–`eq:Taylor2`) | `taylor_cube`, `taylor_rn` | Exact Lagrange-form multivariate remainder |
 | §2.1 Haber's estimators (`eq:Haber`, `eq:HaberII`) | `haberI`, `haberII`, `integral_haberI`, `integral_haberII`, `rmse_haberI_le`, `rmse_haberII_le` | Unbiasedness and optimal RMSE rates |
@@ -69,10 +71,10 @@ are outside the scope of this formalization.
 
 All citations below refer to the compiled LaTeX source `paper.tex`
 of Nicolas Chopin and Mathieu Gerber, *Higher-order stochastic integration through cubic
-stratification*, `arXiv:2210.01554v1`. Each adjustment is paired with a formal counterexample in
+stratification*, `arXiv:2210.01554v2`. Each adjustment is paired with a formal counterexample in
 `Papers/arxiv-2210.01554/Errata.lean` and a sharp repaired theorem under standard Lean axioms.
 
-1. **Coordinate-injectivity condition in Lemma 2 (`lemma:num_deriv2`, `paper.tex:752–775`, Condition 3 at `paper.tex:761`, `arXiv:2210.01554v1`):**
+1. **Coordinate-injectivity condition in Lemma 2 (`lemma:num_deriv2`, `paper.tex:752–775`, Condition 3 at `paper.tex:761`, `arXiv:2210.01554v2`):**
    Lemma 2 states that for $k \ge r$, $c \in \mathfrak{C}_{0,k}$, $|\alpha| < r$, and
    $l_{r,\alpha} = \prod_{i=1}^{|\alpha|_0} (r - i + 1)$ grid points
    $\{c^{(q)}\}_{q=1}^{l_{r,\alpha}} \subset \mathfrak{C}_{0,k}$ satisfying
@@ -88,7 +90,7 @@ stratification*, `arXiv:2210.01554v1`. Each adjustment is paired with a formal c
    injectivity across all $l_{r,\alpha}$ Cartesian-product nodes (`numDerivStencil`, `numDerivCube`,
    `abs_numDerivCube_sub_partialDerivCube_le` in `FiniteDiffMultivar.lean`).
 
-2. **Constant re-use between Lemma 3 (`lemma:main`) and Theorem 1 (`thm:main`, `paper.tex:947–967`, `arXiv:2210.01554v1`):**
+2. **Constant re-use between Lemma 3 (`lemma:main`) and Theorem 1 (`thm:main`, `paper.tex:947–967`, `arXiv:2210.01554v2`):**
    Theorem 1 takes $\widehat{C}_{s,r}$ to be the exact constant from Lemma 3
    (`max_c ‖h_{k,c}‖_∞ ≤ Ĉ_{s,r} ‖f‖_r k^{-r}`) and states bounds in terms of $n = 3 k^s$ (for
    $\widehat{\mathcal{I}}_{r,k}$) and $n = 2 k^s$ (for $\widetilde{\mathcal{I}}_{r,k}$) with the
@@ -105,7 +107,7 @@ stratification*, `arXiv:2210.01554v1`. Each adjustment is paired with a formal c
    `prob_abs_estTilde_sub_cubeIntegral_le`), and absorbs them into an $(s, r)$-dependent constant in
    `thm_main_estMain` and `thm_main_estTilde` (`MainBounds.lean`).
 
-3. **Block-invariance requirement in Lemma 5 (`lemma:var`, `paper.tex:1096–1114`, `arXiv:2210.01554v1`):**
+3. **Block-invariance requirement in Lemma 5 (`lemma:var`, `paper.tex:1096–1114`, `arXiv:2210.01554v2`):**
    Lemma 5 assumes only that for each $c \in \mathfrak{C}_{0,k}$, the numerical derivative
    $\widehat{D}_k^\alpha f(c)$ uses a Lemma 2 stencil whose nodes lie in the $r$-block $B_{q(c)}$,
    without requiring that the local stencil offsets and weights inside each $r$-block agree with
@@ -121,7 +123,7 @@ stratification*, `arXiv:2210.01554v1`. Each adjustment is paired with a formal c
    Lemma 5 (`lemma_var_estMain`, `lemma_var_estTilde` in `AsymptoticVariance.lean`) and Theorem 2
    (`thm_clt_estMain`, `thm_clt_estTilde` in `CentralLimit.lean`).
 
-4. **Missing factor $r$ in the Section 3.2 evaluation upper bound (`paper.tex:1332–1333`, `arXiv:2210.01554v1`):**
+4. **Missing factor $r$ in the Section 3.2 evaluation upper bound (`paper.tex:1332–1333`, `arXiv:2210.01554v2`):**
    For the random number $n$ of in-cube evaluations of $f$ used by the vanishing estimator
    $\widehat{\mathcal{I}}_{r,k}^0(f)$, the text states $(k - 2m_r)^s \le n \le (k + 2m_r)^s$ with
    probability one, omitting the factor $r$ (each of the $(k + 2m_r)^s$ cells evaluates $\bar{f}$
@@ -133,7 +135,7 @@ stratification*, `arXiv:2210.01554v1`. Each adjustment is paired with a formal c
    `VanishingBounds.lean`), with exact expectation $\mathbb{E}[n] = r k^s$
    (`integral_inCubeEvalCount` in `Vanishing.lean`).
 
-5. **Coordinate-product decay condition in Proposition 1 (`prop:Rs`, `eq:cond_g`, `paper.tex:1799–1820`, `arXiv:2210.01554v1`):**
+5. **Coordinate-product decay condition in Proposition 1 (`prop:Rs`, `eq:cond_g`, `paper.tex:1799–1820`, `arXiv:2210.01554v2`):**
    Condition `(eq:cond_g)` requires
    $\lim_{\|x\| \to \infty} \max_{|\alpha| \le r} D^\alpha g(x) \prod_{i=1}^s |x_i|^c = 0$ for all
    $c > 0$. For $s \ge 2$, the product $\prod_{i=1}^s |x_i|^c$ vanishes identically along every

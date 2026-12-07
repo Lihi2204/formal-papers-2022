@@ -19,17 +19,17 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Continuous Dependence on Boundary Conditions (, `main.tex:177-190`)
+# Continuous Dependence on Boundary Conditions (`main.tex:177-190`)
 
-Brouwer Invariance of Domain proof of Theorem `\ref{contdep}` (`main.tex:177-190`) for the
-`n`-th order nonlocal multipoint-integral boundary value problem `(\ref{eq1})`–`(\ref{eq2})`:
+Brouwer Invariance of Domain proof of Theorem 2.2 (`main.tex:177-190`) for the
+`n`-th order nonlocal multipoint-integral boundary value problem `(1.1)`–`(1.2)`:
 - `boundaryEval`: evaluation map `BoundaryVec k m` of the multipoint-integral boundary operator.
 - `boundaryPackCLE`: continuous linear equivalence `BoundaryVec k m ≃L[ℝ] (Fin n → ℝ)` when
   `∑ j : Fin k, m j = n`.
 - `continuousOn_jetVec_ivpSol` & `tendstoUniformlyOn_jetVec_ivpSol`: joint continuity of
   `(s, γ) ↦ jetVec n (ivpSol n f a b x₀ γ) s` and uniform convergence on compact subintervals
   `[α, β] ⊆ (a, b)`.
-- `continuous_dependence`: Theorem `\ref{contdep}` (`main.tex:177-190`), establishing local
+- `continuous_dependence`: Theorem 2.2 (`main.tex:177-190`), establishing local
   existence, uniqueness on `(a, b)`, and uniform convergence of derivatives `0 ≤ i ≤ n - 1` on
   any `[α, β] ⊂ (a, b)` under perturbations `(t_j, ξ, Δ, ρ, y_{ij})` of `(x_j, c, d, p, y_bc)`.
 - `continuous_dependence_fixed_nodes`: fixed-node version requiring Condition `(iv)` only at the
@@ -46,7 +46,7 @@ Brouwer Invariance of Domain proof of Theorem `\ref{contdep}` (`main.tex:177-190
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.08164`):
-  - Theorem (, `main.tex:177-190`): `continuous_dependence` (with local
+  - Theorem 2.2 (`main.tex:177-190`): `continuous_dependence` (with local
     uniqueness `(iv)` around `(x, c, d, p)`, matching Henderson–Karna–Tisdell 2005) and
     `continuous_dependence_fixed_nodes` (fixed `(x, c, d, p)`).
 -/
@@ -61,7 +61,7 @@ namespace Papers.arxiv_2209_08164
 
 section BoundaryOperator
 
-/-- Evaluation of the multipoint-integral boundary functional (`(\ref{eq2})`, `main.tex:88-93`) on
+/-- Evaluation of the multipoint-integral boundary functional (`(1.2)`, `main.tex:88-93`) on
 a function `u : ℝ → ℝ` at nodes `t : Fin k → ℝ` and integral data `(ξ, Δ, ρ)`. -/
 noncomputable def boundaryEval (k : ℕ) (hk : 2 ≤ k) (m : Fin k → ℕ)
     (t : Fin k → ℝ) (ξ Δ ρ : ℝ) (u : ℝ → ℝ) : BoundaryVec k m :=
@@ -395,13 +395,13 @@ end JointContinuity
 
 section ContinuousDependenceTheorem
 
-/-- **Theorem `\ref{contdep}`** (`main.tex:177-190`): assuming `(i)–(iii)` on `(a, b)`, a solution
-`y` of `(\ref{eq1})` on `(a, b)`, and local uniqueness `(iv)` around `(x, c, d, p)` (as in
+/-- **Theorem 2.2** (`main.tex:177-190`): assuming `(i)–(iii)` on `(a, b)`, a solution
+`y` of `(1.1)` on `(a, b)`, and local uniqueness `(iv)` around `(x, c, d, p)` (as in
 Henderson–Karna–Tisdell 2005), there exists `δ > 0` such that for all perturbed boundary data
 `(t, ξ, Δ, ρ, y_bc)` within `δ` of `(x, c, d, p, boundaryEval k hk m x c d p y)`:
-1. there exists a solution `y_δ` of `(\ref{eq1})` on `(a, b)` satisfying
+1. there exists a solution `y_δ` of `(1.1)` on `(a, b)` satisfying
    `SatisfiesBoundaryConds k hk m t ξ Δ ρ y_bc y_δ`;
-2. `y_δ` is unique on `(a, b)` among solutions of `(\ref{eq1})` satisfying those boundary
+2. `y_δ` is unique on `(a, b)` among solutions of `(1.1)` satisfying those boundary
    conditions; and
 3. for every compact subinterval `[α, β] ⊂ (a, b)` and every `0 ≤ i ≤ n - 1`,
    `iteratedDeriv i y_δ` converges uniformly to `iteratedDeriv i y` on `[α, β]` as
@@ -678,7 +678,7 @@ theorem continuous_dependence {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     simpa only [Pi.sub_apply, jetVec_apply, Real.norm_eq_abs, dist_eq_norm,
       norm_sub_rev] using hcomp
 
-/-- Fixed-node version of Theorem `\ref{contdep}`: assuming Condition `(iv)` only at the single
+/-- Fixed-node version of Theorem 2.2: assuming Condition `(iv)` only at the single
 tuple `(x, c, d, p)`, small perturbations of the boundary values `y_{ij}` alone yield unique
 solutions converging uniformly with derivatives `0 ≤ i ≤ n - 1` on every `[α, β] ⊂ (a, b)`. -/
 theorem continuous_dependence_fixed_nodes {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)

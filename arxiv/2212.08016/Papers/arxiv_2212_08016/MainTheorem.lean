@@ -23,7 +23,7 @@ import Papers.arxiv_2212_08016.TrivialModel
 This module establishes the main dichotomy theorem, the connected vertex-fusion reformulation, the
 complete 5-array classification of finite connected graphs with trivial metric comparison, the
 planar $\ell_\infty$ universal test criterion, and the Hilbert-space embedding remarks from Nina
-Lebedeva and Anton Petrunin, *Graph comparison meets Alexandrov* (`arXiv:2212.08016v1`,
+Lebedeva and Anton Petrunin, *Graph comparison meets Alexandrov* (`arXiv:2212.08016v2`,
 `graph-alexandrov-en.tex`):
 
 1. **Connected vertex-fusion reformulation
@@ -105,7 +105,7 @@ Lebedeva and Anton Petrunin, *Graph comparison meets Alexandrov* (`arXiv:2212.08
 
 * Main Theorem (`Γ`-comparison is trivial or implies `C₄`- or `T₃`-comparison) and reduction across
   connected components — `graph-alexandrov-en.tex`
-  (`arXiv:2212.08016v1`), lines 179–183 and 204–206:
+  (`arXiv:2212.08016v2`), lines 179–183 and 204–206:
   `Papers.arxiv_2212_08016.graph_comparison_dichotomy`,
   `Papers.arxiv_2212_08016.graph_comparison_dichotomy_pseudo`.
 * Corollary (complete 5-array description `(m₁, k₁, ℓ, k₂, m₂)` of finite connected graphs with

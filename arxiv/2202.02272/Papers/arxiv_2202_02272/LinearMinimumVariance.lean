@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Michael Ghil, "A multi-model
-   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v1),
+   ensemble Kalman filter for data assimilation and forecasting", arXiv:2202.02272 (v2),
    https://arxiv.org/abs/2202.02272, DOI: https://doi.org/10.1029/2022MS003123. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Linear Unbiased Estimation, Error Covariance, and Constrained Lagrangian KKT System
 
-First half of Appendix A for `arXiv:2202.02272v1`:
+First half of Appendix A for `arXiv:2202.02272v2`:
 1. Stochastic multi-source observation model `mvlueObservation`, expectation linearity, and
    characterizations of `IsLinearUnbiasedWeights`.
 2. Exact unbiased error decomposition, second-moment / `vecCov` formula `mvlueErrorCovFormula`,
@@ -45,7 +45,7 @@ continue in `Papers.arxiv_2202_02272.MinimumVarianceOptimality`.
 
 ## Source correspondence
 
-* `mmda_arxiv_final.tex` (`arXiv:2202.02272v1`, Appendix A
+* `mmda_arxiv_final.tex` (`arXiv:2202.02272v2`, Appendix A
   , lines 897–1025; ,
   , , and ).
 

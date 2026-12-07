@@ -18,7 +18,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 /-!
 # Maximal $C_5$ Blowup Partition and Properties (1)–(15)
 
-Maximal `C_5`-blowup `(A, B, D)` setup from Section 2.2 (`Proof of Lemma \ref{thm:ghasc5}`) of
+Maximal `C_5`-blowup `(A, B, D)` setup from Section 2.2 (Proof of Lemma 3) of
 `arXiv:2204.08631v1`, properties `(1)`–`(15)`, the `D = ∅` `5`-coloring reduction, and the
 `[B_i, B_{i+2}]` anticomplete `7`-coloring reduction.
 
@@ -38,7 +38,7 @@ Maximal `C_5`-blowup `(A, B, D)` setup from Section 2.2 (`Proof of Lemma \ref{th
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08631
 
@@ -80,20 +80,20 @@ theorem anticomplete_sub2 {P : C5Blowup G} (i : Fin 5) {a b : V}
   P.anticomplete_nonadj (i - 2) b hb a (by rw [sub_add_cancel]; exact ha) h.symm
 
 /-- Total union `A = ⋃ i, P.A i`. -/
-def ASet (P : C5Blowup G) : Set V := ⋃ i : Fin 5, P.A i
+@[expose] def ASet (P : C5Blowup G) : Set V := ⋃ i : Fin 5, P.A i
 
 /-- `B_i`: vertices outside `A` adjacent to some vertex in each of `A_i, A_{i-2}, A_{i+2}` and
 anticomplete to `A_{i-1} ∪ A_{i+1}`. -/
-def B (P : C5Blowup G) (i : Fin 5) : Set V :=
+@[expose] def B (P : C5Blowup G) (i : Fin 5) : Set V :=
   {u : V | u ∉ P.ASet ∧ (∃ a ∈ P.A i, G.Adj u a) ∧ (∃ a ∈ P.A (i - 2), G.Adj u a) ∧
     (∃ a ∈ P.A (i + 2), G.Adj u a) ∧
     (∀ a ∈ P.A (i - 1), ¬ G.Adj u a) ∧ (∀ a ∈ P.A (i + 1), ¬ G.Adj u a)}
 
 /-- Total union `B = ⋃ i, P.B i`. -/
-def BSet (P : C5Blowup G) : Set V := ⋃ i : Fin 5, P.B i
+@[expose] def BSet (P : C5Blowup G) : Set V := ⋃ i : Fin 5, P.B i
 
 /-- `D`: vertices outside `A` adjacent to at least one vertex in `A_i` for every `i : Fin 5`. -/
-def D (P : C5Blowup G) : Set V :=
+@[expose] def D (P : C5Blowup G) : Set V :=
   {u : V | u ∉ P.ASet ∧ ∀ i : Fin 5, ∃ a ∈ P.A i, G.Adj u a}
 
 /-- Every `P.B i` is disjoint from `P.ASet` and from `P.D`. -/
@@ -120,7 +120,7 @@ theorem D_disj_A (P : C5Blowup G) : Disjoint P.D P.ASet :=
   Set.disjoint_left.mpr fun _ hu ↦ hu.1
 
 /-- Base witness `P.v i` lies in `P.A i` and forms an induced `C_5` on `Fin 5`. -/
-def baseC5 (P : C5Blowup G) : cycleGraph 5 ↪g G :=
+@[expose] def baseC5 (P : C5Blowup G) : cycleGraph 5 ↪g G :=
   cycleGraphFiveEmbedding
     (P.complete_adj 0 _ (P.v_mem 0) _ (P.v_mem 1)) (P.complete_adj 1 _ (P.v_mem 1) _ (P.v_mem 2))
     (P.complete_adj 2 _ (P.v_mem 2) _ (P.v_mem 3)) (P.complete_adj 3 _ (P.v_mem 3) _ (P.v_mem 4))

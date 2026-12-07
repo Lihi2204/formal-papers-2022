@@ -34,7 +34,7 @@ an explicit counterexample demonstrating the sign discrepancy `- e_{sjr} \partia
 
 ## Source correspondence
 
-* `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 4
+* `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 4
   (`\label{sec:dual_lin_disloc}`, lines 246, 252, and 277):
   - Non-invariant convex quadratic potential remark (line 277): `linQuadraticPotential`,
     `linQuadraticPotential_skew_dependence`, `isLinearLegendreInverse_linQuadraticPotential`,
@@ -43,7 +43,7 @@ an explicit counterexample demonstrating the sign discrepancy `- e_{sjr} \partia
 ## Formalization Notes
 
 * Display sign counterexample on `Dislocations_dual.tex`
-  (`arXiv:2211.00079v1`, Section 4, lines 246 & 252):
+  (`arXiv:2211.00079v4`, Section 4, lines 246 & 252):
   `counterexample_linDualDistortionVar_printed_sign` exhibits a smooth stationary point of
   `printedLinearDislocDualAction` (built with `- e_{sjr} \partial_r B_{is}`) whose reconstructed
   fields fail `linIncompatibilityResidual = 0` at `(0, 1/2)`.

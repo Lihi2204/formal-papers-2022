@@ -1,10 +1,12 @@
-# Vertex-Coloring Graphs with 4-Edge-Weightings (`arXiv:2202.02788v2`)
+# Vertex-Coloring Graphs with 4-Edge-Weightings (`arXiv:2202.02788v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Vertex-Coloring Graphs with 4-Edge-Weightings* (preprint title: *Vertex-coloring graphs with 4-edge-weightings*)
 - **Author**: Ralph Keusch
-- **Source**: https://arxiv.org/abs/2202.02788v2 (`arXiv:2202.02788v2`, submitted 2022-02-06, revised 2022-02-27; canonical URL https://arxiv.org/abs/2202.02788; published in *Combinatorica* 43, 2023, https://doi.org/10.1007/s00493-023-00027-6)
+- **Source**: https://arxiv.org/abs/2202.02788v3 (`arXiv:2202.02788v3`, submitted 2022-02-06, revised 2022-02-27; canonical URL https://arxiv.org/abs/2202.02788; published in *Combinatorica* 43, 2023, https://doi.org/10.1007/s00493-023-00027-6)
 - **Copyright**: Copyright © 2022–2023 Ralph Keusch, retained under CC BY 4.0.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: The Lean 4 formalization code (`Papers/arxiv_2202_02788.lean` and `Papers/arxiv_2202_02788/*.lean`) together with `README.md` are licensed under the Apache License 2.0 (`Apache-2.0`, https://www.apache.org/licenses/LICENSE-2.0).
@@ -14,7 +16,7 @@
 
 ## Mathematical Scope
 
-This directory contains an unconditional formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of every theorem and lemma in Ralph Keusch's paper *"Vertex-Coloring Graphs with 4-Edge-Weightings"* (`arXiv:2202.02788v2`). No custom axioms or `sorry` placeholders are used.
+This directory contains an unconditional formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of every theorem and lemma in Ralph Keusch's paper *"Vertex-Coloring Graphs with 4-Edge-Weightings"* (`arXiv:2202.02788v3`). No custom axioms or `sorry` placeholders are used.
 
 Given a finite simple graph $G = (V, E)$ and an edge weighting $\omega : E \to \{1, \dots, k\}$, the weighted degree of a vertex $v \in V$ is
 

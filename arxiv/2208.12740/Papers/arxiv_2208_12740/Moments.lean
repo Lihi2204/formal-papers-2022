@@ -31,12 +31,12 @@ endpoint evaluations at $u = 0$ and $u = 1$.
   (Lemma 2.1).
 - `schurerKantorovichClassicOp_e0`, `schurerKantorovichClassicOp_e1`,
   `schurerKantorovichClassicOp_e2`: exact moments of $\Psi_{n,\nu,\lambda}^*$
-  (Lemma 2.2, first `\label{lem1.2}`).
+  (Lemma 2.2, L227–235).
 - `schurerKantorovichOp_e0`, `schurerKantorovichOp_e1`, `schurerKantorovichOp_e2`:
-  exact raw moments of $K_{n,q,\lambda}^\rho$ (repaired Lemma 2.3, second `\label{lem1.2}`).
+  exact raw moments of $K_{n,q,\lambda}^\rho$ (repaired Lemma 2.3, L237–249).
 - `schurerKantorovichPosMap_one`: $K_{n,q,\lambda}^\rho(1) = 1$ in $C([0, 1], \mathbb{R})$.
 - `schurerKantorovichOp_centralMoment_one`, `schurerKantorovichOp_centralMoment_two`:
-  exact central moments of $K_{n,q,\lambda}^\rho$ (repaired Lemma 2.4).
+  exact central moments of $K_{n,q,\lambda}^\rho$ (repaired Lemma 2.4, L250–262).
 - `schurerKantorovichOp_centralMoment_two_eq_sos`,
   `schurerKantorovichOp_centralMoment_two_pos`,
   `schurerKantorovichOp_centralMoment_two_le`: sum-of-squares decomposition, strict positivity,
@@ -44,15 +44,15 @@ endpoint evaluations at $u = 0$ and $u = 1$.
 
 ## Source correspondence
 - `Schurer_stancu_operators.tex` (`arXiv:2208.12740v1`):
-  Section 2, Lemmas `\label{lem1.1}` (L218–225), `\label{lem1.2}` (L227–235),
-  second `\label{lem1.2}` (L237–249), and `\label{lem1.3}` (L250–262).
+  Section 2, Lemma 2.1 (L218–225), Lemma 2.2 (L227–235), Lemma 2.3 (L237–249), and
+  Lemma 2.4 (L250–262).
 
 ## Formalization Notes
 - The paper's formulas for $K_{n,\lambda}^\rho(e_1; u)$, $K_{n,\lambda}^\rho(e_2; u)$
-  (second `\label{lem1.2}`, L241–244) and the corresponding central moments (`\label{lem1.3}`,
-  L253–256) omit the dependence on the Schurer shift $q$ and have discrepant coefficients;
-  this module proves the exact repaired formulas, while `Papers/arxiv_2208_12740/Errata.lean`
-  provides formal counterexamples to the printed formulas.
+  (Lemma 2.3, L241–244) and the corresponding central moments (Lemma 2.4, L253–256) omit the
+  dependence on the Schurer shift $q$ and have discrepant coefficients; this module proves the
+  exact repaired formulas, while `Papers/arxiv_2208_12740/Errata.lean` provides formal
+  counterexamples to the printed formulas.
 -/
 
 public section

@@ -21,7 +21,7 @@ public import Mathlib.Analysis.Normed.Lp.PiLp
 
 This module formalizes Section 2.2 (Theorem 2.10, Theorem 2.11, and Remark 2.12) of
 Syamantak Das and Tanmoy Paul, *On property-$(R_1)$ and relative Chebyshev centers in Banach
-spaces-II* (`arXiv:2207.09623v1`), under standard Lean axioms:
+spaces-II* (`arXiv:2207.09623v2`), under standard Lean axioms:
 
 * Theorem 2.10: stability of property-$(R_1)$ and strong property-$(R_1)$ for finite subsets
   under countable $c_0$-direct sums (`hasPropertyR1_c0DirectSum_iff`,

@@ -1,5 +1,7 @@
 # Implication in Weakly and Dually Weakly Orthomodular Lattices (`arXiv:2208.03759`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Ivan Chajda and Helmut Länger, *Implication in weakly and dually weakly orthomodular lattices*.
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ All compiled definitions, theorems, propositions, lemmas, remarks, and finite la
 - **Title:** Implication in weakly and dually weakly orthomodular lattices
 - **Authors:** Ivan Chajda and Helmut Länger
 - **Copyright Notice:** Copyright © 2022 Ivan Chajda and Helmut Länger (retained under the Creative Commons Attribution 4.0 International license).
-- **Source:** [`arXiv:2208.03759`](https://arxiv.org/abs/2208.03759) (staged source dated `2022-08-07` in `SOURCE_LICENSE.txt`); published in *Algebraic Perspectives on Substructural Logics* (D. Fazio et al., eds.), *Trends in Logic — Studia Logica Library* 55, pp. 41–56, Springer, DOI [`10.1007/978-3-030-52163-9_4`](https://doi.org/10.1007/978-3-030-52163-9_4).
+- **Source:** [`arXiv:2208.03759v1`](https://arxiv.org/abs/2208.03759) (staged source dated `2022-08-07` in `SOURCE_LICENSE.txt`); published in *Algebraic Perspectives on Substructural Logics* (D. Fazio et al., eds.), *Trends in Logic — Studia Logica Library* 55, pp. 41–56, Springer, DOI [`10.1007/978-3-030-52163-9_4`](https://doi.org/10.1007/978-3-030-52163-9_4).
 - **Source Paper License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties:** The source preprint and adapted formalization are provided as-is without warranties (see Section 5 of the CC BY 4.0 license at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice:** This directory (`Papers/arxiv_2208_03759.lean`, `Papers/arxiv_2208_03759/*.lean`, `README.md`) and its supporting `PaperLib.Order.WeaklyOrthomodular` modules constitute an AI-generated Lean 4 formalization adapted from the source preprint by translating its informal definitions, theorems, proofs, and finite lattice examples into checked Lean 4 declarations. No endorsement by or affiliation with the original authors or publisher is implied.

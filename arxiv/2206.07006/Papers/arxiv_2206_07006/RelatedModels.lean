@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaap Storm, Wouter Kager, Michel Mandjes,
-   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v1),
+   Sem Borst, "Stability of a Stochastic Ring Network", arXiv:2206.07006 (v2),
    https://arxiv.org/abs/2206.07006, DOI: https://doi.org/10.1016/j.peva.2023.102355. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Probability.MarkovChain.Occupation
 
 Formalization of Sections 6.2 (`\label{subsec: roundabout model}`), 6.3
 (`\label{subsec: model extensions}`), and Appendix A (`\label{Prop: coupling old new model}`)
-of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v1`, Pieter Jacob Storm, Wouter
+of *Stability of a Stochastic Ring Network* (`arXiv:2206.07006v2`, Pieter Jacob Storm, Wouter
 Kager, Michel Mandjes, Sem Borst). Section 6.1 (slotted-ring model) is formalized in the sibling
 module `Papers.«arxiv-2206.07006».SlottedRing`.
 

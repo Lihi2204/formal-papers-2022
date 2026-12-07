@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Positivity
 Formalizes the small bad-colour regime for $k = 2$, $q \in \{n - 1, n\}$ over $4 \le \ell \le n/20$
 and the generalized small regime for fixed $k \ge 3$ over $n - 1 \le q < k n$ and
 $1 \le \ell' \le n / (200 k^2)$ from Deepak Bal, Alan Frieze, and Paweł Prałat, *Rainbow spanning
-trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v1`).
+trees in randomly coloured $G_{k-out}$* (`arXiv:2210.01327v2`).
 
 ## Source correspondence
 - `Rkout.tex` (Section 3.1, lines 372–413; $k \ge 3$ small regime).

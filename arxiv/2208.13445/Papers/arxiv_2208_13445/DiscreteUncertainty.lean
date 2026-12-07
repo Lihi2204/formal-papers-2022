@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Biefel and Martin Schmidt,
    "On the Relation Between Affinely Adjustable Robust Linear Complementarity and Mixed-Integer
-   Linear Feasibility Problems", arXiv:2208.13445 (v2), https://arxiv.org/abs/2208.13445.
+   Linear Feasibility Problems", arXiv:2208.13445 (v3), https://arxiv.org/abs/2208.13445.
    Original paper copyright (c) 2022 Christian Biefel and Martin Schmidt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2208_13445.Defs
 
 This module formalizes Subsection 4.2 (*Discrete Uncertainty Sets*) of Christian Biefel and Martin
 Schmidt, *"On the Relation Between Affinely Adjustable Robust Linear Complementarity and
-Mixed-Integer Linear Feasibility Problems"* (`arXiv:2208.13445v2`).
+Mixed-Integer Linear Feasibility Problems"* (`arXiv:2208.13445v3`).
 
 Unlike classic robust linear optimization—where an uncertainty set $\mathcal{U}$ can always be
 replaced by its convex hull $\mathrm{conv}(\mathcal{U})$—an uncertain linear complementarity
@@ -62,7 +62,7 @@ two-dimensional counterexample showing sharpness when $M$ is not a $Q_0$-matrix.
 
 ## Source correspondence
 
-- `arXiv:2208.13445v2`, Section 4.2 (`remarks.tex`, lines 60–108):
+- `arXiv:2208.13445v3`, Section 4.2 (`remarks.tex`, lines 60–108):
   - Solvable cone $K(M) = \{q \in \mathbb{R}^n : \mathrm{SOL}(q, M) \neq \emptyset\}$ and citation
     of Cottle–Pang–Stone Proposition 3.2.1 (`remarks.tex`, lines 92–101):
     `Papers.arxiv_2208_13445.lcpSolvableCone_eq_setOf_lcpSolSet_nonempty`,

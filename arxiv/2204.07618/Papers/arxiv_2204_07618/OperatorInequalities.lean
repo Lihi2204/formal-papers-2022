@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ibrahim Halil Gümüş, Hamid Reza Moradi, and
-   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v1),
+   Mohammad Sababheh, "Operator inequalities via accretive transforms", arXiv:2204.07618 (v2),
    https://arxiv.org/abs/2204.07618. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.InnerProductSpace.OperatorIdentities
 # Operator Inequalities via Accretive Transforms (Part 1)
 
 This module formalizes the first half of Section 2 of Gümüş, Moradi, and Sababheh,
-*Operator inequalities via accretive transforms* (`arXiv:2204.07618v1`):
+*Operator inequalities via accretive transforms* (`arXiv:2204.07618v2`):
 inequalities bounding $|A|$ and $|A^*|$ in terms of $\mathfrak{R}A$ and $\mathfrak{I}A$
 under accretivity of $C_{M,m}$, including Theorems 2.1–2.4 and the repaired Corollary 2.1.
 The anticommutator bounds, Bhatia–Kittaneh inequality, Remark on Corollary 2.2/Theorem 2.4,

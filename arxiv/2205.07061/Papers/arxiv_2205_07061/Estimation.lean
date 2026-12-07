@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea M. Tonello, Nunzio A. Letizia,
-   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v1),
+   "MIND: Maximum Mutual Information Based Neural Decoder", arXiv:2205.07061 (v2),
    https://arxiv.org/abs/2205.07061. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Probability.Density
 /-!
 # Estimation of Achieved Information Rate and Decoding Error Probability
 
-Section 5 (, `MIND.tex`, `arXiv:2205.07061v1`; Monte Carlo in
+Section 5 (, `MIND.tex`, `arXiv:2205.07061v2`; Monte Carlo in
 `MonteCarlo.lean`) under standard Lean axioms: entropy/rate (Eq. 18), posterior recovery
 ($0 \le p_X(i) p_{Y|X}(i, y)$), integrability, `PaperLib` bridges, and Eq. 23 optimality.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr O. Smirnov, Aleksandra A.
    Caplieva, "The vector form of Kundu-Eckhaus equation and its simplest solutions",
-   arXiv:2211.12895 (v1), https://arxiv.org/abs/2211.12895, DOI:
+   arXiv:2211.12895 (v2), https://arxiv.org/abs/2211.12895, DOI:
    https://doi.org/10.13108/2023-15-3-148. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 Formalizes the multiphase coordinate partial derivatives, the repaired first-order linear
 transport PDE deduced from the stationary Novikov equations and hierarchy flows, a smooth plane-wave
 counterexample exhibiting both printed typos in `manres.tex` (lines 1037–1038), and the forward
-and converse multiphase phase-amplitude representations for `arXiv:2211.12895v1` under standard
+and converse multiphase phase-amplitude representations for `arXiv:2211.12895v2` under standard
 Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `manres.tex` (`arXiv:2211.12895v1`):
+* `manres.tex` (`arXiv:2211.12895v2`):
   * Discussions and conclusions (lines 1033–1047): `partialCoord`, `multiphaseArgs`,
     `multiphase_transport_pde`, `multiphase_transport_pde_of_hierarchy`,
     `multiphase_transport_printed_typos_counterexample`, `multiphase_ansatz_solves_transport`,

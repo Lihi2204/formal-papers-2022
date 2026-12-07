@@ -11,8 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.Loewner.Kantorovich
-public import PaperLib.Analysis.Matrix.SpectralFunction
 public import PaperLib.Analysis.Matrix.SpectralPseudoinverse
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -22,6 +20,8 @@ public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 import Mathlib.LinearAlgebra.Lagrange
+import PaperLib.Analysis.Matrix.Loewner.Kantorovich
+import PaperLib.Analysis.Matrix.SpectralFunction
 import Papers.arxiv_2210_09626.Preliminaries
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
 import TauCeti.LinearAlgebra.Matrix.Polynomial
@@ -44,9 +44,9 @@ bounds for FLECS-CGD preconditioning operators.
   `Papers.arxiv_2210_09626.truncInvHessian_loewner_bounds`,
   `Papers.arxiv_2210_09626.measurable_truncInvHessian`.
 - `Papers.arxiv_2210_09626.colVec`, `Papers.arxiv_2210_09626.gsCol`,
-  `Papers.arxiv_2210_09626.thinQRActiveIdx`, `Papers.arxiv_2210_09626.thinQR_Q`,
-  `Papers.arxiv_2210_09626.thinQR_QActive`, `Papers.arxiv_2210_09626.thinQR_R`,
-  `Papers.arxiv_2210_09626.thinQR_RActive`, `Papers.arxiv_2210_09626.thinQR_mul_eq`,
+  `Papers.arxiv_2210_09626.thinQRActiveIdx`, `Papers.arxiv_2210_09626.thinQRQ`,
+  `Papers.arxiv_2210_09626.thinQRQActive`, `Papers.arxiv_2210_09626.thinQRR`,
+  `Papers.arxiv_2210_09626.thinQRRActive`, `Papers.arxiv_2210_09626.thinQR_mul_eq`,
   `Papers.arxiv_2210_09626.thinQR_active_mul_eq`,
   `Papers.arxiv_2210_09626.thinQR_upperTriangular`,
   `Papers.arxiv_2210_09626.thinQR_QActive_transpose_mul`,
@@ -73,25 +73,26 @@ bounds for FLECS-CGD preconditioning operators.
 
 ## Source correspondence
 
-- `\label{def:truncation}`: `truncScalar`, `truncInvScalar`, `truncInvHessian`,
+- Definition 7 (`main.tex`, lines 413–416): `truncScalar`, `truncInvScalar`, `truncInvHessian`,
   `truncInvHessian_eq_of_eigendecomp`, `truncInvHessian_loewner_bounds`.
-- `\label{alg:hess_lsr1}`: `truncatedLSR1Update`, `isHermitian_truncatedLSR1Update`,
+- Algorithm 2 (`main.tex`, lines 378–393): `truncatedLSR1Update`, `isHermitian_truncatedLSR1Update`,
   `truncatedLSR1Update_eq_of_eigendecomp`.
-- `\label{alg:hess_direct}`: `directHessianRankUpdate`, `directHessianUpdate`,
+- Algorithm 3 (`main.tex`, lines 395–408): `directHessianRankUpdate`, `directHessianUpdate`,
   `isHermitian_directHessianRankUpdate`, `isHermitian_directHessianUpdate`.
-- `\label{alg:approx_trunc}`: `algApproxTruncOperator`, `algApproxTruncDirection`.
-- `\label{alg:approx_fedsonia}`: `fedSoniaHessian`, `fedSoniaSubspaceBasis`, `fedSoniaOperator`,
-  `fedSoniaGradProj`, `fedSoniaGradOrth`, `fedSoniaDirection`.
-- `\label{search_direction}`: `algApproxTruncDirection_eq`, `fedSoniaDirection_eq`.
-- `\label{lem:1}`: `algApproxTruncOperator_loewner_bounds`, `fedSoniaOperator_loewner_bounds`,
-  `exists_loewner_bounds_flecs_operators`, `norm_toEuclideanLin_le_of_le_smul_one`.
+- Algorithm 4 (`main.tex`, lines 419–432): `algApproxTruncOperator`, `algApproxTruncDirection`.
+- Algorithm 5 (`main.tex`, lines 434–453): `fedSoniaHessian`, `fedSoniaSubspaceBasis`,
+  `fedSoniaOperator`, `fedSoniaGradProj`, `fedSoniaGradOrth`, `fedSoniaDirection`.
+- Lemma 8 (`main.tex`, lines 506–512): `algApproxTruncDirection_eq`, `fedSoniaDirection_eq`.
+- Lemma 9 (`main.tex`, lines 513–521): `algApproxTruncOperator_loewner_bounds`,
+  `fedSoniaOperator_loewner_bounds`, `exists_loewner_bounds_flecs_operators`,
+  `norm_toEuclideanLin_le_of_le_smul_one`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -195,7 +196,7 @@ private lemma euclidean_inner_eq_sum {d : ℕ} (u v : EuclideanSpace ℝ (Fin d)
 
 /-- Scalar spectral truncation $\min\{\max\{|x|, \omega\}, \Omega\}$ clamping $|x|$ to
 $[\omega, \Omega]$. -/
-def truncScalar (ω Ω x : ℝ) : ℝ := min (max |x| ω) Ω
+@[expose] def truncScalar (ω Ω x : ℝ) : ℝ := min (max |x| ω) Ω
 
 /-- Definitional characterization of `truncScalar`. -/
 theorem truncScalar_def (ω Ω x : ℝ) : truncScalar ω Ω x = min (max |x| ω) Ω := rfl
@@ -219,7 +220,7 @@ theorem continuous_truncScalar (ω Ω : ℝ) : Continuous (truncScalar ω Ω) :=
   (continuous_abs.max continuous_const).min continuous_const
 
 /-- Scalar truncated inverse $(\min\{\max\{|x|, \omega\}, \Omega\})^{-1}$. -/
-def truncInvScalar (ω Ω x : ℝ) : ℝ := (truncScalar ω Ω x)⁻¹
+@[expose] def truncInvScalar (ω Ω x : ℝ) : ℝ := (truncScalar ω Ω x)⁻¹
 
 /-- Definitional characterization of `truncInvScalar`. -/
 theorem truncInvScalar_def (ω Ω x : ℝ) : truncInvScalar ω Ω x = (truncScalar ω Ω x)⁻¹ := rfl
@@ -245,7 +246,7 @@ theorem continuous_truncInvScalar {ω Ω : ℝ} (hω : 0 < ω) (hΩ : 0 < Ω) :
   (continuous_truncScalar ω Ω).inv₀ fun x ↦ (truncScalar_pos hω hΩ x).ne'
 
 /-- Symmetric part $\frac{1}{2}(B + B^T)$ of a real square matrix. -/
-def symmPart {n : Type*} (B : Matrix n n ℝ) : Matrix n n ℝ :=
+@[expose] def symmPart {n : Type*} (B : Matrix n n ℝ) : Matrix n n ℝ :=
   (1 / 2 : ℝ) • (B + Bᵀ)
 
 /-- Definitional characterization of `symmPart`. -/
@@ -283,7 +284,7 @@ theorem measurable_symmPart {d : ℕ} : Measurable (symmPart (n := Fin d)) :=
 
 /-- Truncated inverse Hessian operator $(|B|_\omega^\Omega)^{-1}$ defined via continuous
 functional calculus of `truncInvScalar ω Ω` on `symmPart B`. -/
-def truncInvHessian {d : ℕ} (ω Ω : ℝ) (B : Matrix (Fin d) (Fin d) ℝ) :
+@[expose] def truncInvHessian {d : ℕ} (ω Ω : ℝ) (B : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   cfc (truncInvScalar ω Ω) (symmPart B)
 
@@ -381,7 +382,8 @@ theorem measurable_truncInvHessian {d : ℕ} {ω Ω : ℝ} (hω : 0 < ω) (hΩ :
 
 /-- The `j`-th column of `Y : Matrix (Fin d) (Fin m) ℝ` as a vector in `EuclideanSpace ℝ (Fin d)`.
 -/
-def colVec {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (j : Fin m) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def colVec {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (j : Fin m) :
+    EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i ↦ Y i j)
 
 /-- Definitional characterization of `colVec`. -/
@@ -394,7 +396,8 @@ theorem colVec_apply {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (j : Fin m) (i
     (colVec Y j).ofLp i = Y i j := rfl
 
 /-- The `j`-th normalized Gram–Schmidt column vector of `Y`. -/
-def gsCol {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (j : Fin m) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def gsCol {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (j : Fin m) :
+    EuclideanSpace ℝ (Fin d) :=
   InnerProductSpace.gramSchmidtNormed ℝ (colVec Y) j
 
 /-- Definitional characterization of `gsCol`. -/
@@ -411,60 +414,62 @@ abbrev thinQRActiveIdx {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) : Type :=
   {j : Fin m // gsCol Y j ≠ 0}
 
 /-- Full `d × m` Gram–Schmidt factor `Q` of `Y`. -/
-def thinQR_Q {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) : Matrix (Fin d) (Fin m) ℝ :=
+@[expose] def thinQRQ {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
+    Matrix (Fin d) (Fin m) ℝ :=
   Matrix.of fun i j ↦ (gsCol Y j).ofLp i
 
-/-- Definitional characterization of `thinQR_Q`. -/
+/-- Definitional characterization of `thinQRQ`. -/
 theorem thinQR_Q_def {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    thinQR_Q Y = Matrix.of fun i j ↦ (gsCol Y j).ofLp i := rfl
+    thinQRQ Y = Matrix.of fun i j ↦ (gsCol Y j).ofLp i := rfl
 
-/-- Entrywise formula for `thinQR_Q`. -/
+/-- Entrywise formula for `thinQRQ`. -/
 @[simp, grind =]
 theorem thinQR_Q_apply {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (i : Fin d) (j : Fin m) :
-    thinQR_Q Y i j = (gsCol Y j).ofLp i := rfl
+    thinQRQ Y i j = (gsCol Y j).ofLp i := rfl
 
 /-- Reduced `d × r` orthonormal factor `Q_act` restricted to active Gram–Schmidt columns. -/
-def thinQR_QActive {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
+@[expose] def thinQRQActive {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
     Matrix (Fin d) (thinQRActiveIdx Y) ℝ :=
   Matrix.of fun i j ↦ (gsCol Y j.1).ofLp i
 
-/-- Definitional characterization of `thinQR_QActive`. -/
+/-- Definitional characterization of `thinQRQActive`. -/
 theorem thinQR_QActive_def {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    thinQR_QActive Y = Matrix.of fun i j ↦ (gsCol Y j.1).ofLp i := rfl
+    thinQRQActive Y = Matrix.of fun i j ↦ (gsCol Y j.1).ofLp i := rfl
 
-/-- Entrywise formula for `thinQR_QActive`. -/
+/-- Entrywise formula for `thinQRQActive`. -/
 @[simp, grind =]
 theorem thinQR_QActive_apply {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (i : Fin d)
     (j : thinQRActiveIdx Y) :
-    thinQR_QActive Y i j = (gsCol Y j.1).ofLp i := rfl
+    thinQRQActive Y i j = (gsCol Y j.1).ofLp i := rfl
 
 /-- Upper-triangular `m × m` Gram–Schmidt coordinate factor `R` of `Y`. -/
-def thinQR_R {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
+@[expose] def thinQRR {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
+    Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦ ⟪gsCol Y i, colVec Y j⟫_ℝ
 
-/-- Definitional characterization of `thinQR_R`. -/
+/-- Definitional characterization of `thinQRR`. -/
 theorem thinQR_R_def {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    thinQR_R Y = Matrix.of fun i j ↦ ⟪gsCol Y i, colVec Y j⟫_ℝ := rfl
+    thinQRR Y = Matrix.of fun i j ↦ ⟪gsCol Y i, colVec Y j⟫_ℝ := rfl
 
-/-- Entrywise formula for `thinQR_R`. -/
+/-- Entrywise formula for `thinQRR`. -/
 @[simp, grind =]
 theorem thinQR_R_apply {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (i j : Fin m) :
-    thinQR_R Y i j = ⟪gsCol Y i, colVec Y j⟫_ℝ := rfl
+    thinQRR Y i j = ⟪gsCol Y i, colVec Y j⟫_ℝ := rfl
 
 /-- Reduced `r × m` factor `R_act` restricted to active Gram–Schmidt rows. -/
-def thinQR_RActive {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
+@[expose] def thinQRRActive {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
     Matrix (thinQRActiveIdx Y) (Fin m) ℝ :=
   Matrix.of fun i j ↦ ⟪gsCol Y i.1, colVec Y j⟫_ℝ
 
-/-- Definitional characterization of `thinQR_RActive`. -/
+/-- Definitional characterization of `thinQRRActive`. -/
 theorem thinQR_RActive_def {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    thinQR_RActive Y = Matrix.of fun i j ↦ ⟪gsCol Y i.1, colVec Y j⟫_ℝ := rfl
+    thinQRRActive Y = Matrix.of fun i j ↦ ⟪gsCol Y i.1, colVec Y j⟫_ℝ := rfl
 
-/-- Entrywise formula for `thinQR_RActive`. -/
+/-- Entrywise formula for `thinQRRActive`. -/
 @[simp, grind =]
 theorem thinQR_RActive_apply {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (i : thinQRActiveIdx Y)
     (j : Fin m) :
-    thinQR_RActive Y i j = ⟪gsCol Y i.1, colVec Y j⟫_ℝ := rfl
+    thinQRRActive Y i j = ⟪gsCol Y i.1, colVec Y j⟫_ℝ := rfl
 
 private lemma gsCol_inner_smul_eq {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) (k j : Fin m) :
     ⟪gsCol Y k, colVec Y j⟫_ℝ • gsCol Y k =
@@ -521,15 +526,15 @@ private lemma sum_gsCol_inner_smul {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) 
   simp_rw [gsCol_inner_smul_eq]
   exact (InnerProductSpace.gramSchmidt_def'' ℝ (colVec Y) j).symm
 
-/-- Exact full QR reconstruction `thinQR_Q Y * thinQR_R Y = Y` for every matrix `Y`. -/
+/-- Exact full QR reconstruction `thinQRQ Y * thinQRR Y = Y` for every matrix `Y`. -/
 theorem thinQR_mul_eq {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    thinQR_Q Y * thinQR_R Y = Y := by
+    thinQRQ Y * thinQRR Y = Y := by
   ext i j
   rw [Matrix.mul_apply]
   have hsum : (∑ k : Fin m, ⟪gsCol Y k, colVec Y j⟫_ℝ • gsCol Y k).ofLp i = (colVec Y j).ofLp i :=
     congrArg (fun v : EuclideanSpace ℝ (Fin d) ↦ v.ofLp i) (sum_gsCol_inner_smul Y j)
   have hofLp : (∑ k : Fin m, ⟪gsCol Y k, colVec Y j⟫_ℝ • gsCol Y k).ofLp i =
-      ∑ k : Fin m, thinQR_Q Y i k * thinQR_R Y k j := by
+      ∑ k : Fin m, thinQRQ Y i k * thinQRR Y k j := by
     have hsum_ofLp : ∀ s : Finset (Fin m),
         (∑ k ∈ s, ⟪gsCol Y k, colVec Y j⟫_ℝ • gsCol Y k).ofLp =
           ∑ k ∈ s, (⟪gsCol Y k, colVec Y j⟫_ℝ • gsCol Y k).ofLp := by
@@ -542,10 +547,10 @@ theorem thinQR_mul_eq {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
     simp [thinQR_Q_apply, thinQR_R_apply, mul_comm]
   rw [← hofLp, hsum, colVec_apply]
 
-/-- Exact reduced QR reconstruction `thinQR_QActive Y * thinQR_RActive Y = Y` for every matrix
+/-- Exact reduced QR reconstruction `thinQRQActive Y * thinQRRActive Y = Y` for every matrix
 `Y`. -/
 theorem thinQR_active_mul_eq {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    thinQR_QActive Y * thinQR_RActive Y = Y := by
+    thinQRQActive Y * thinQRRActive Y = Y := by
   conv_rhs => rw [← thinQR_mul_eq Y]
   ext i j
   simp only [Matrix.mul_apply, thinQR_QActive_apply, thinQR_RActive_apply,
@@ -557,20 +562,20 @@ theorem thinQR_active_mul_eq {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hk
   simp [hk]
 
-/-- `thinQR_R Y` is upper triangular (`thinQR_R Y i j = 0` whenever `j < i`). -/
+/-- `thinQRR Y` is upper triangular (`thinQRR Y i j = 0` whenever `j < i`). -/
 theorem thinQR_upperTriangular {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    ∀ i j : Fin m, j < i → thinQR_R Y i j = 0 := fun _ _ hij ↦
+    ∀ i j : Fin m, j < i → thinQRR Y i j = 0 := fun _ _ hij ↦
   gsCol_inner_eq_zero_of_lt Y hij
 
 /-- The active Gram–Schmidt columns have orthonormal columns:
-`(thinQR_QActive Y)ᵀ * thinQR_QActive Y = 1`. -/
+`(thinQRQActive Y)ᵀ * thinQRQActive Y = 1`. -/
 theorem thinQR_QActive_transpose_mul {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    (thinQR_QActive Y)ᵀ * thinQR_QActive Y = 1 := by
+    (thinQRQActive Y)ᵀ * thinQRQActive Y = 1 := by
   have horth : Orthonormal ℝ (fun i : thinQRActiveIdx Y ↦ gsCol Y i.1) :=
     InnerProductSpace.gramSchmidtNormed_orthonormal' (𝕜 := ℝ) (colVec Y)
   ext a b
   rw [Matrix.mul_apply, Matrix.one_apply]
-  have hentry : ∑ k : Fin d, (thinQR_QActive Y)ᵀ a k * thinQR_QActive Y k b =
+  have hentry : ∑ k : Fin d, (thinQRQActive Y)ᵀ a k * thinQRQActive Y k b =
       ⟪gsCol Y a.1, gsCol Y b.1⟫_ℝ := by
     rw [euclidean_inner_eq_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -581,10 +586,10 @@ theorem thinQR_QActive_transpose_mul {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ
     rw [real_inner_self_eq_norm_sq, horth.1 a, one_pow]
   · exact horth.2 hab
 
-/-- The outer product `thinQR_Q Y * (thinQR_Q Y)ᵀ` agrees with the active projector
-`thinQR_QActive Y * (thinQR_QActive Y)ᵀ` for every `Y`. -/
+/-- The outer product `thinQRQ Y * (thinQRQ Y)ᵀ` agrees with the active projector
+`thinQRQActive Y * (thinQRQActive Y)ᵀ` for every `Y`. -/
 theorem thinQR_Q_mul_transpose_eq_active {d m : ℕ} (Y : Matrix (Fin d) (Fin m) ℝ) :
-    thinQR_Q Y * (thinQR_Q Y)ᵀ = thinQR_QActive Y * (thinQR_QActive Y)ᵀ := by
+    thinQRQ Y * (thinQRQ Y)ᵀ = thinQRQActive Y * (thinQRQActive Y)ᵀ := by
   ext i j
   simp only [Matrix.mul_apply, Matrix.transpose_apply, thinQR_Q_apply, thinQR_QActive_apply]
   rw [← Finset.sum_subtype (Finset.univ.filter (fun k : Fin m ↦ gsCol Y k ≠ 0))
@@ -593,18 +598,18 @@ theorem thinQR_Q_mul_transpose_eq_active {d m : ℕ} (Y : Matrix (Fin d) (Fin m)
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hk
   simp [hk]
 
-/-- When the columns of `Y` are linearly independent, `thinQR_Q Y` has orthonormal columns and
-its column-space projector equals that of `thinQR_QActive Y`. -/
+/-- When the columns of `Y` are linearly independent, `thinQRQ Y` has orthonormal columns and
+its column-space projector equals that of `thinQRQActive Y`. -/
 theorem thinQR_Q_transpose_mul_of_linearIndependent {d m : ℕ} {Y : Matrix (Fin d) (Fin m) ℝ}
     (hli : LinearIndependent ℝ (colVec Y)) :
-    (thinQR_Q Y)ᵀ * thinQR_Q Y = 1 ∧
-      thinQR_Q Y * (thinQR_Q Y)ᵀ = thinQR_QActive Y * (thinQR_QActive Y)ᵀ := by
+    (thinQRQ Y)ᵀ * thinQRQ Y = 1 ∧
+      thinQRQ Y * (thinQRQ Y)ᵀ = thinQRQActive Y * (thinQRQActive Y)ᵀ := by
   refine ⟨?_, thinQR_Q_mul_transpose_eq_active Y⟩
   have horth : Orthonormal ℝ (gsCol Y) :=
     InnerProductSpace.gramSchmidtNormed_orthonormal hli
   ext a b
   rw [Matrix.mul_apply, Matrix.one_apply]
-  have hentry : ∑ k : Fin d, (thinQR_Q Y)ᵀ a k * thinQR_Q Y k b =
+  have hentry : ∑ k : Fin d, (thinQRQ Y)ᵀ a k * thinQRQ Y k b =
       ⟪gsCol Y a, gsCol Y b⟫_ℝ := by
     rw [euclidean_inner_eq_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -620,7 +625,7 @@ theorem thinQR_Q_transpose_mul_of_linearIndependent {d m : ℕ} {Y : Matrix (Fin
 /-- Truncated L-SR1 Hessian approximation update:
 $B_{k+1} = B_k + (\tilde{Y}_k - B_k S_k) [M_k - S_k^T \tilde{Y}_k]_\omega^\dagger
 (\tilde{Y}_k - B_k S_k)^T$. -/
-def truncatedLSR1Update {d m : ℕ} (ω : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def truncatedLSR1Update {d m : ℕ} (ω : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) (B : Matrix (Fin d) (Fin d) ℝ)
     (S : Matrix (Fin d) (Fin m) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   B + (Y_tilde - B * S) *
@@ -665,7 +670,7 @@ theorem truncatedLSR1Update_eq_of_eigendecomp {d m : ℕ} (ω : ℝ)
 
 /-- Low-rank direct Hessian factor
 $\widetilde{B}_k = \widetilde{Y}_k M_k^\dagger \widetilde{Y}_k^T$. -/
-def directHessianRankUpdate {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def directHessianRankUpdate {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   Y_tilde * M.hermitianPseudoInverse * Y_tildeᵀ
 
@@ -685,7 +690,7 @@ theorem isHermitian_directHessianRankUpdate {d m : ℕ} (Y_tilde : Matrix (Fin d
 
 /-- Direct convex-combination Hessian update
 $B_{k+1} = (1 - \beta) B_k + \beta \widetilde{Y}_k M_k^\dagger \widetilde{Y}_k^T$. -/
-def directHessianUpdate {d m : ℕ} (β : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def directHessianUpdate {d m : ℕ} (β : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) (B : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (1 - β) • B + β • directHessianRankUpdate Y_tilde M
@@ -706,7 +711,7 @@ theorem isHermitian_directHessianUpdate {d m : ℕ} (β : ℝ) (Y_tilde : Matrix
     Matrix.transpose_smul, hB, hR]
 
 /-- Truncated inverse Hessian preconditioning operator $(|B|_\omega^\Omega)^{-1}$. -/
-def algApproxTruncOperator {d : ℕ} (ω Ω : ℝ) (B : Matrix (Fin d) (Fin d) ℝ) :
+@[expose] def algApproxTruncOperator {d : ℕ} (ω Ω : ℝ) (B : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   truncInvHessian ω Ω B
 
@@ -721,7 +726,7 @@ theorem isHermitian_algApproxTruncOperator {d : ℕ} (ω Ω : ℝ) (B : Matrix (
 
 /-- Descent search direction $p = -(|B|_\omega^\Omega)^{-1} g$ for truncated inverse Hessian
 approximation. -/
-def algApproxTruncDirection {d : ℕ} (ω Ω : ℝ) (B : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def algApproxTruncDirection {d : ℕ} (ω Ω : ℝ) (B : Matrix (Fin d) (Fin d) ℝ)
     (g : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   -(algApproxTruncOperator ω Ω B).toEuclideanLin g
 
@@ -731,7 +736,7 @@ theorem algApproxTruncDirection_def {d : ℕ} (ω Ω : ℝ) (B : Matrix (Fin d) 
     algApproxTruncDirection ω Ω B g = -(algApproxTruncOperator ω Ω B).toEuclideanLin g := rfl
 
 /-- FedSONIA sketched Hessian $B^{\mathrm{SONIA}} = \widetilde{Y} M^\dagger \widetilde{Y}^T$. -/
-def fedSoniaHessian {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def fedSoniaHessian {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   Y_tilde * M.hermitianPseudoInverse * Y_tildeᵀ
 
@@ -748,16 +753,16 @@ theorem isHermitian_fedSoniaHessian {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m
 
 /-- Compressed FedSONIA core matrix $R_{\mathrm{act}} M^\dagger R_{\mathrm{act}}^T$ on the active
 Gram–Schmidt subspace. -/
-def fedSoniaCompressedHessian {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def fedSoniaCompressedHessian {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) :
     Matrix (thinQRActiveIdx Y_tilde) (thinQRActiveIdx Y_tilde) ℝ :=
-  symmPart (thinQR_RActive Y_tilde * M.hermitianPseudoInverse * (thinQR_RActive Y_tilde)ᵀ)
+  symmPart (thinQRRActive Y_tilde * M.hermitianPseudoInverse * (thinQRRActive Y_tilde)ᵀ)
 
 /-- Definitional characterization of `fedSoniaCompressedHessian`. -/
 theorem fedSoniaCompressedHessian_def {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) :
     fedSoniaCompressedHessian Y_tilde M =
-      symmPart (thinQR_RActive Y_tilde * M.hermitianPseudoInverse * (thinQR_RActive Y_tilde)ᵀ) :=
+      symmPart (thinQRRActive Y_tilde * M.hermitianPseudoInverse * (thinQRRActive Y_tilde)ᵀ) :=
   rfl
 
 /-- `fedSoniaCompressedHessian` is Hermitian. -/
@@ -768,17 +773,17 @@ theorem isHermitian_fedSoniaCompressedHessian {d m : ℕ} (Y_tilde : Matrix (Fin
 
 /-- Orthonormal basis $\widetilde{V} = Q_{\mathrm{act}} V_{\mathrm{act}}$ of the FedSONIA active
 curvature subspace. -/
-def fedSoniaSubspaceBasis {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def fedSoniaSubspaceBasis {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin d) (thinQRActiveIdx Y_tilde) ℝ :=
-  thinQR_QActive Y_tilde *
+  thinQRQActive Y_tilde *
     ((isHermitian_fedSoniaCompressedHessian Y_tilde M).eigenvectorUnitary : Matrix _ _ ℝ)
 
 /-- Definitional characterization of `fedSoniaSubspaceBasis`. -/
 theorem fedSoniaSubspaceBasis_def {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) :
     fedSoniaSubspaceBasis Y_tilde M =
-      thinQR_QActive Y_tilde *
+      thinQRQActive Y_tilde *
         ((isHermitian_fedSoniaCompressedHessian Y_tilde M).eigenvectorUnitary : Matrix _ _ ℝ) :=
   rfl
 
@@ -794,15 +799,15 @@ theorem fedSoniaSubspaceBasis_transpose_mul {d m : ℕ} (Y_tilde : Matrix (Fin d
     simpa only [V_act, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
       using Unitary.coe_star_mul_self hK.eigenvectorUnitary
   rw [fedSoniaSubspaceBasis_def]
-  calc (thinQR_QActive Y_tilde * V_act)ᵀ * (thinQR_QActive Y_tilde * V_act)
-      = V_actᵀ * ((thinQR_QActive Y_tilde)ᵀ * thinQR_QActive Y_tilde) * V_act := by
+  calc (thinQRQActive Y_tilde * V_act)ᵀ * (thinQRQActive Y_tilde * V_act)
+      = V_actᵀ * ((thinQRQActive Y_tilde)ᵀ * thinQRQActive Y_tilde) * V_act := by
         simp only [Matrix.transpose_mul, Matrix.mul_assoc]
     _ = 1 := by rw [thinQR_QActive_transpose_mul Y_tilde, Matrix.mul_one, hV_orth]
 
 /-- Full-space FedSONIA preconditioning operator
 $\mathcal{A} = \widetilde{V} (|\Lambda|_\omega^\Omega)^{-1} \widetilde{V}^T +
 \rho (I - \widetilde{V} \widetilde{V}^T)$. -/
-def fedSoniaOperator {d m : ℕ} (ω Ω ρ : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def fedSoniaOperator {d m : ℕ} (ω Ω ρ : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   let V_tilde := fedSoniaSubspaceBasis Y_tilde M
   let lam_act := (isHermitian_fedSoniaCompressedHessian Y_tilde M).eigenvalues
@@ -827,7 +832,7 @@ theorem isHermitian_fedSoniaOperator {d m : ℕ} (ω Ω ρ : ℝ)
 
 /-- Orthogonal projection $g_\parallel = \widetilde{V}\widetilde{V}^T g$ of `g` onto the FedSONIA
 curvature subspace. -/
-def fedSoniaGradProj {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def fedSoniaGradProj {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) (g : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   let V_tilde := fedSoniaSubspaceBasis Y_tilde M
@@ -841,7 +846,7 @@ theorem fedSoniaGradProj_def {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
   rfl
 
 /-- Orthogonal complement component $g_\perp = (I - \widetilde{V}\widetilde{V}^T) g$ of `g`. -/
-def fedSoniaGradOrth {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def fedSoniaGradOrth {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) (g : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   let V_tilde := fedSoniaSubspaceBasis Y_tilde M
@@ -864,7 +869,7 @@ theorem fedSoniaGradProj_add_orth {d m : ℕ} (Y_tilde : Matrix (Fin d) (Fin m) 
 
 /-- FedSONIA search direction
 $p = -(|B^{\mathrm{SONIA}}|_\omega^\Omega)^{-1} g_\parallel - \rho g_\perp$. -/
-def fedSoniaDirection {d m : ℕ} (ω Ω ρ : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
+@[expose] def fedSoniaDirection {d m : ℕ} (ω Ω ρ : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) (g : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   -(truncInvHessian ω Ω (fedSoniaHessian Y_tilde M)).toEuclideanLin
@@ -894,8 +899,8 @@ $-(|B^{\mathrm{SONIA}}|_\omega^\Omega)^{-1} g_\parallel - \rho g_\perp =
 theorem fedSoniaDirection_eq {d m : ℕ} (ω Ω ρ : ℝ) (Y_tilde : Matrix (Fin d) (Fin m) ℝ)
     (M : Matrix (Fin m) (Fin m) ℝ) (g : EuclideanSpace ℝ (Fin d)) :
     fedSoniaDirection ω Ω ρ Y_tilde M g = -(fedSoniaOperator ω Ω ρ Y_tilde M).toEuclideanLin g := by
-  let Q_act := thinQR_QActive Y_tilde
-  let R_act := thinQR_RActive Y_tilde
+  let Q_act := thinQRQActive Y_tilde
+  let R_act := thinQRRActive Y_tilde
   let K_raw := R_act * M.hermitianPseudoInverse * R_actᵀ
   let hK := isHermitian_fedSoniaCompressedHessian Y_tilde M
   let V_act : Matrix (thinQRActiveIdx Y_tilde) (thinQRActiveIdx Y_tilde) ℝ :=

@@ -67,16 +67,19 @@ simple entries and $\mathbb{L}$ is Hermitian. -/
 theorem exists_schriefferWolff_implicit {ι : Type*} [Fintype ι] [DecidableEq ι]
     {L V : Matrix ι ι ℂ} {d : ι → ℝ} (hL : L.IsHermitian)
     (hsim : ∀ i j : ι, i ≠ j → d i ≠ d j) :
-    let D₀ : Matrix ι ι ℂ := Matrix.diagonal fun K ↦ (d K : ℂ)
-    let L₀ : Matrix ι ι ℂ := Vᴴ * L * V
     ∃ (K : ℝ → Matrix ι ι ℂ),
       (∀ r : ℝ, (K r)ᴴ = -K r) ∧
       ContDiffAt ℝ 3 K 0 ∧
       K 0 = 0 ∧
       deriv K 0 = adiabaticConnection V L d ∧
       ∀ᶠ r in 𝓝 (0 : ℝ),
-        let M := NormedSpace.exp (-K r) * (D₀ + r • L₀) * NormedSpace.exp (K r)
-        M = Matrix.diagonal (Matrix.diag M) := by
+        NormedSpace.exp (-K r) *
+            ((Matrix.diagonal fun k ↦ (d k : ℂ)) + r • (Vᴴ * L * V)) *
+            NormedSpace.exp (K r) =
+          Matrix.diagonal (Matrix.diag
+            (NormedSpace.exp (-K r) *
+              ((Matrix.diagonal fun k ↦ (d k : ℂ)) + r • (Vᴴ * L * V)) *
+              NormedSpace.exp (K r))) := by
   let D₀ : Matrix ι ι ℂ := Matrix.diagonal fun K ↦ (d K : ℂ)
   let L₀ : Matrix ι ι ℂ := Vᴴ * L * V
   have hL₀ : L₀.IsHermitian := Matrix.isHermitian_conjTranspose_mul_mul V hL

@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Proves the geometric contraction estimates `zero_diff_UW_Ux` and `zero_diff_Wx` for consecutive
 differences of the Section 5 Huygens-subtracted Picard iterates
-`(zeroUSeq, zeroWSeq, zeroUxSeq, zeroWxSeq)` in `arXiv:2205.07198v3`, under standard Lean axioms.
+`(zeroUSeq, zeroWSeq, zeroUxSeq, zeroWxSeq)` in `arXiv:2205.07198v4`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ differences of the Section 5 Huygens-subtracted Picard iterates
 ## Source correspondence
 
 - Section 5 (`Proof of Theorem \ref{thm:lower-bound_zero}`, equations (5.17)–(5.20),
-  lines 1745–1948) in `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  lines 1745–1948) in `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

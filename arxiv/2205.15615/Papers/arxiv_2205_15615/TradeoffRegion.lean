@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixiang Ren, Xianxin Song, Yuan Fang, Ling
    Qiu, Jie Xu, "Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast Channel with ISAC",
-   arXiv:2205.15615 (v1), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
+   arXiv:2205.15615 (v2), https://arxiv.org/abs/2205.15615. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -60,7 +60,7 @@ boundary characterization of `\mathcal{C}(P)` under standard Lean axioms.
 
 Corresponds to Section III-A and the Section III-B `(P1)`/`(P1.1)` setup of Zixiang Ren, Xianxin
 Song, Yuan Fang, Ling Qiu, and Jie Xu, *Fundamental CRB-Rate Tradeoff in Multi-antenna Multicast
-Channel with ISAC* (`arXiv:2205.15615v1`):
+Channel with ISAC* (`arXiv:2205.15615v2`):
 * C-R region `\mathcal{C}(P)`: `MulticastISACChannel.crRegion` and
   `MulticastISACChannel.convex_crRegion`.
 * Rate maximization problem and `(\mathrm{CRB}_{\mathrm{com}}, R_{\max})`:

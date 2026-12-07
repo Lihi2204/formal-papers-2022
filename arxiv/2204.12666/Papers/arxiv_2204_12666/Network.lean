@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaotong Guo, Baichuan Mo, Haris N.
    Koutsopoulos, Shenhao Wang, Jinhua Zhao, "Transit Frequency Setting Problem with Demand
-   Uncertainty", arXiv:2204.12666 (v1), https://arxiv.org/abs/2204.12666. Original paper
+   Uncertainty", arXiv:2204.12666 (v2), https://arxiv.org/abs/2204.12666. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 # Single-Line Transit Network and Feasible Schedule Set
 
 Core network, passenger flow, stop-ordering, boarding-window, and feasible dispatch schedule
-structures for the Transit Frequency Setting Problem (`arXiv:2204.12666v1`, Section 3.1).
+structures for the Transit Frequency Setting Problem (`arXiv:2204.12666v2`, Section 3.1).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ structures for the Transit Frequency Setting Problem (`arXiv:2204.12666v1`, Sect
 ## Source correspondence
 
 Corresponds to Section 3.1 (`\label{eq:sparsity}`, `\label{eq:feasible_x}`) of
-`main.tex` (`arXiv:2204.12666v1`).
+`main.tex` (`arXiv:2204.12666v2`).
 -/
 
 @[expose] public section
@@ -91,7 +91,7 @@ instance instFintypePassengerFlow (numStops horizon : ℕ) :
 
 /-! ### Single-line transit network -/
 
-/-- Single-line urban transit network and operating parameters (`arXiv:2204.12666v1`,
+/-- Single-line urban transit network and operating parameters (`arXiv:2204.12666v2`,
 Sections 3.1--3.2). -/
 @[ext]
 structure TransitLine where

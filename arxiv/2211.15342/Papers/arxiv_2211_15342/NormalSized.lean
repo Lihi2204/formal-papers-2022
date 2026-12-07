@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Title: Normal-sized hypercuboids in a given hypercube
 Authors: Takashi Hirotsu
-Source: arXiv:2211.15342 (v1), https://arxiv.org/abs/2211.15342
+Source: arXiv:2211.15342 (v4), https://arxiv.org/abs/2211.15342
 Copyright: Copyright (c) 2022 Takashi Hirotsu
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License URL: https://creativecommons.org/licenses/by/4.0/
@@ -21,7 +21,7 @@ import Papers.arxiv_2211_15342.Identities
 # Normal-Sized Hypercuboids and Hypercubes in a Given Hypercube
 
 This module proves the main theorems of Takashi Hirotsu, *Normal-sized hypercuboids in a given
-hypercube* (`arXiv:2211.15342v1`), establishing the exact asymptotic volume ratios and edge-length
+hypercube* (`arXiv:2211.15342v4`), establishing the exact asymptotic volume ratios and edge-length
 ratios of grid sub-hypercuboids and sub-hypercubes inside an arbitrary $n$-dimensional Euclidean
 hypercube $H \subset \mathbb{R}^n$:
 
@@ -86,7 +86,7 @@ hypercube $H \subset \mathbb{R}^n$:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2211.15342v1`):
+* `main.tex` (`arXiv:2211.15342v4`):
   - Motivating planar square problem (lines 39--41):
     `tendsto_hypercubeMeanVolumeRatio_two`, `normalHypercubeRatio_two`.
   -  and its proof (lines 51--64):

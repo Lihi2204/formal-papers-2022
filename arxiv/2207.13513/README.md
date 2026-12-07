@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2207.13513v1` (*Learning with Combinatorial Optimization Layers: a Probabilistic Approach*)
+# Formalization of `arXiv:2207.13513v2` (*Learning with Combinatorial Optimization Layers: a Probabilistic Approach*)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two statement discrepancies in the compiled source `inferopt_paper_v2.tex` (`arXiv:2207.13513v1`, *Learning with Combinatorial Optimization Layers: a Probabilistic Approach*, by Guillaume Dalle, Léo Baty, Louis Bouvier, and Axel Parmentier), along with compiling Lean 4 counterexamples to the printed statements and formalized amended versions.
+The notes below record two statement discrepancies in the compiled source `inferopt_paper_v2.tex` (`arXiv:2207.13513v2`, *Learning with Combinatorial Optimization Layers: a Probabilistic Approach*, by Guillaume Dalle, Léo Baty, Louis Bouvier, and Axel Parmentier), along with compiling Lean 4 counterexamples to the printed statements and formalized amended versions.
 
 ### 1. Proposition 3.5 (`prop:inexact_oracles`, lines 868–878) vs. Appendix A.3 (lines 1441–1467)
 
@@ -29,17 +31,17 @@ The notes below record two statement discrepancies in the compiled source `infer
 - **Title**: *Learning with Combinatorial Optimization Layers: a Probabilistic Approach*
 - **Author(s)**: Guillaume Dalle, Léo Baty, Louis Bouvier, Axel Parmentier
 - **Copyright**: Copyright © 2022 Guillaume Dalle, Léo Baty, Louis Bouvier, Axel Parmentier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.13513 (`arXiv:2207.13513v1`); arXiv stat.ML (2022)
+- **Source**: https://arxiv.org/abs/2207.13513 (`arXiv:2207.13513v2`); arXiv stat.ML (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all mathematical definitions, structural characterizations, propositions (Propositions 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, and 5.1), specialized loss properties, and finite-dimensional polytope witnesses in `inferopt_paper_v2.tex` (`arXiv:2207.13513v1`, Sections 1–5 and Appendix A). All declarations live in `namespace Papers.arxiv_2207_13513` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), without additional axioms.
+This formalization covers all mathematical definitions, structural characterizations, propositions (Propositions 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, and 5.1), specialized loss properties, and finite-dimensional polytope witnesses in `inferopt_paper_v2.tex` (`arXiv:2207.13513v2`, Sections 1–5 and Appendix A). All declarations live in `namespace Papers.arxiv_2207_13513` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), without additional axioms.
 
 - **Non-theorem experimental & Julia software sections**: Section 6 (Applications, `\subfile`s `applications/warcraft/warcraft.tex`, `applications/approx.tex`, `applications/vsp/main/vsp.tex`, `applications/scheduling/scheduling.tex`, and `applications/spanning_tree/main/spanning_tree.tex`), Appendix B (`More details on applications`, `\subfile`s `applications/vsp/appendix/vsp_appendix.tex` and `applications/spanning_tree/appendix/spanning_tree_appendix.tex`), and the 14 Julia code snippets in `code/*.jl` describe `InferOpt.jl` syntax, ML architectures, heuristics, and empirical benchmarks with zero mathematical theorems or proofs, and therefore have no formal claims to prove.
-- **Verified statement discrepancies**: Two minor notation/exponent discrepancies between proposition statements and derivations in `arXiv:2207.13513v1` are documented with compiling Lean counterexamples and amended formulations in `## Formalization Notes`.
+- **Verified statement discrepancies**: Two minor notation/exponent discrepancies between proposition statements and derivations in `arXiv:2207.13513v2` are documented with compiling Lean counterexamples and amended formulations in `## Formalization Notes`.
 
 ## Module Map
 

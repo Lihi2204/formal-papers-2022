@@ -1,5 +1,7 @@
 # Semilinear Wave Equations of Derivative Type with Characteristic Weights in One Space Dimension (`arXiv:2211.12295v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shunsuke Kitamura's paper *"Semilinear wave equations of derivative type with characteristic weights in one space dimension"* (`arXiv:2211.12295v2`), establishing sharp lifespan lower and upper bounds for classical ($1 < p$) and integral ($1 < p$) solutions of the characteristic-weighted derivative-type semilinear wave Cauchy problem in one space dimension under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

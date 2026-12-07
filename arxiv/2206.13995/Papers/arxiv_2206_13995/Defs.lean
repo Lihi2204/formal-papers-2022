@@ -11,7 +11,7 @@ import all PaperLib.InformationTheory.Coding.Hull
 
 This module establishes the foundational definitions and basic algebraic properties for
 Hao Chen, "New MDS Entanglement-Assisted Quantum Codes from MDS Hermitian Self-Orthogonal
-Codes" (`arXiv:2206.13995v1`):
+Codes" (`arXiv:2206.13995v5`):
 
 1. **Galois and Hermitian hulls** (`galoisHull`, `galoisHullDim`, `hermitianHull`,
    `hermitianHullDim`): the intersection `C ⊓ σ.galoisDual C` (respectively

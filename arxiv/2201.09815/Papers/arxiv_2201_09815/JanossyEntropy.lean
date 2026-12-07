@@ -17,7 +17,7 @@ public import TauCeti.Probability.Distributions.Dirichlet.Density
 
 This module formalizes the point-process Janossy density and hybrid joint entropy identities from
 Section 2 (, Equations (5)–(7)) of Jae Oh Woo,
-*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v1`).
+*Analytic Mutual Information in Bayesian Neural Networks* (`arXiv:2201.09815v3`).
 
 ## Main definitions
 
@@ -39,7 +39,7 @@ Section 2 (, Equations (5)–(7)) of Jae Oh Woo,
 ## Source correspondence
 
 * Section 2, Equation (5), Equation (6), and Equation (7) of
-  `main.tex` (`arXiv:2201.09815v1`).
+  `main.tex` (`arXiv:2201.09815v3`).
 
 ## Formalization Notes
 

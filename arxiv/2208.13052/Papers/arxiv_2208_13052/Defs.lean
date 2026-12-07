@@ -30,33 +30,34 @@ arithmetic and set theory"* (`arXiv:2208.13052`), strictly under standard Lean a
 
 ## Main declarations
 
-- `Papers.«arxiv-2208.13052».InfEquivLt`, `Papers.«arxiv-2208.13052».InfEquivLe`,
-  `Papers.«arxiv-2208.13052».TupleInfEquivLe`, `Papers.«arxiv-2208.13052».TupleInfEquivLt`,
-  `Papers.«arxiv-2208.13052».SelfStabilizesInfLe`,
-  `Papers.«arxiv-2208.13052».scottHeightGeneral`: infinitary equivalence at quantifier rank `< α`
-  and `≤ α`, tuple equivalence, internal stabilization, and the general Scott height.
-- `Papers.«arxiv-2208.13052».ltRel`, `Papers.«arxiv-2208.13052».arithLtFormula`,
-  `Papers.«arxiv-2208.13052».strictLinearOrderSent`,
-  `Papers.«arxiv-2208.13052».a1LeastSent`, `Papers.«arxiv-2208.13052».a2PredSent`,
-  `Papers.«arxiv-2208.13052».a3NoMaxSent`, `Papers.«arxiv-2208.13052».IsShelahTheory`:
+- `Papers.arxiv_2208_13052.InfEquivLt`, `Papers.arxiv_2208_13052.InfEquivLe`,
+  `Papers.arxiv_2208_13052.InfEquivWLt`, `Papers.arxiv_2208_13052.InfEquivWLe`,
+  `Papers.arxiv_2208_13052.TupleInfEquivLe`, `Papers.arxiv_2208_13052.TupleInfEquivLt`,
+  `Papers.arxiv_2208_13052.SelfStabilizesInfLe`,
+  `Papers.arxiv_2208_13052.scottHeightGeneral`: infinitary equivalence at quantifier rank `< α`
+  and `≤ α`, full `L_{∞ω}` equivalence across branching carriers, tuple equivalence, internal
+  stabilization, and the general Scott height.
+- `Papers.arxiv_2208_13052.ltRel`, `Papers.arxiv_2208_13052.arithLtFormula`,
+  `Papers.arxiv_2208_13052.strictLinearOrderSent`,
+  `Papers.arxiv_2208_13052.a1LeastSent`, `Papers.arxiv_2208_13052.a2PredSent`,
+  `Papers.arxiv_2208_13052.a3NoMaxSent`, `Papers.arxiv_2208_13052.IsShelahTheory`:
   first-order formulation of the strict linear order axioms and Shelah's conditions `A1`–`A3`
   with respect to a definable strict order formula `ltF`.
-- `Papers.«arxiv-2208.13052».skolemGraphFormula`, `Papers.«arxiv-2208.13052».skolemLanguage`,
-  `Papers.«arxiv-2208.13052».definableSkolemFn`,
-  `Papers.«arxiv-2208.13052».definableSkolemStructure`, `Papers.«arxiv-2208.13052».skolemHull`,
-  `Papers.«arxiv-2208.13052».skolemTermGraphFormula`: canonical parameter-free definable Skolem
+- `Papers.arxiv_2208_13052.skolemGraphFormula`, `Papers.arxiv_2208_13052.skolemLanguage`,
+  `Papers.arxiv_2208_13052.definableSkolemFn`,
+  `Papers.arxiv_2208_13052.definableSkolemStructure`, `Papers.arxiv_2208_13052.skolemHull`,
+  `Papers.arxiv_2208_13052.skolemTermGraphFormula`: canonical parameter-free definable Skolem
   functions, Skolem hulls as elementary substructures, and first-order graph formulas for all
   Skolem terms.
-- `Papers.«arxiv-2208.13052».peanoTheory_isShelahTheory`: verification that
+- `Papers.arxiv_2208_13052.peanoTheory_isShelahTheory`: verification that
   `FirstOrder.Arithmetic.peanoTheory` satisfies `IsShelahTheory`.
 
 ## Source correspondence & notes
 
-- `main.tex` (`arXiv:2208.13052`), lines 75–81 (`\equiv^\alpha`,
-  `InfEquivLt`), lines 104–115 (`A1`–`A3`, `\SH(A)`), lines 204–206 (`scottHeightGeneral`).
-- None in this definitions module; the `qrank < α` vs `qrank ≤ α` discrepancy in Proposition
-  `\ref{baf}` and Scott height is documented under `## Formalization Notes` in
-  `Papers/arxiv-2208.13052/README.md`.
+- `main.tex` (`arXiv:2208.13052v1`), lines 75–81 (`\equiv^\alpha`, `InfEquivWLt` / `InfEquivLt`),
+  lines 104–115 (`A1`–`A3`, `SH(A)`), lines 204–206 (`scottHeightGeneral`).
+- The `qrank < α` vs `qrank ≤ α` discrepancy in Proposition 1 and Scott height is documented under
+  `## Formalization Notes` in `README.md`.
 -/
 
 public section
@@ -85,6 +86,20 @@ variable (L : Language.{u, v}) (κ : Type uκ)
     [L.Structure M] [L.Structure N] : Prop :=
   ∀ φ : L.SentenceInf κ, Ordinal.lift.{o} φ.qrank ≤ Ordinal.lift.{uκ} α →
     (φ.Realize M ↔ φ.Realize N)
+
+/-- Full strict-rank `L_{∞ω}` sentence equivalence `M ≡^{< α}_{∞ω} N`: `M` and `N` satisfy the same
+`L_{∞ω}` sentences over every branching carrier `κ : Type (max w w')` of quantifier rank strictly
+below `α`. -/
+@[expose] def InfEquivWLt (α : Ordinal.{o}) (M : Type w) (N : Type w')
+    [L.Structure M] [L.Structure N] : Prop :=
+  ∀ κ : Type (max w w'), InfEquivLt L κ α M N
+
+/-- Full exact-rank `L_{∞ω}` sentence equivalence `M ≡^{≤ α}_{∞ω} N`: `M` and `N` satisfy the same
+`L_{∞ω}` sentences over every branching carrier `κ : Type (max w w')` of quantifier rank at most
+`α`. -/
+@[expose] def InfEquivWLe (α : Ordinal.{o}) (M : Type w) (N : Type w')
+    [L.Structure M] [L.Structure N] : Prop :=
+  ∀ κ : Type (max w w'), InfEquivLe L κ α M N
 
 /-- Exact-rank `L_{∞ω}` formula equivalence on `n`-tuples `a : Fin n → M` and `b : Fin n → N`. -/
 @[expose] def TupleInfEquivLe (α : Ordinal.{o}) {M : Type w} {N : Type w'}
@@ -319,6 +334,112 @@ theorem infEquivLt_limit_iff_infEquivLe {α : Ordinal.{o}} (hα : Order.IsSuccLi
   simpa only [tupleInfEquivLt_iff, infEquivLt_iff, SentenceInf.realize_def, FormulaInf.realize_def,
     Subsingleton.elim (default : Fin 0 → M) Fin.elim0,
     Subsingleton.elim (default : Fin 0 → N) Fin.elim0] using h
+
+/-- Definitional unfolding of `InfEquivWLt`. -/
+theorem infEquivWLt_def (α : Ordinal.{o}) (M : Type w) (N : Type w')
+    [L.Structure M] [L.Structure N] :
+    InfEquivWLt L α M N = (∀ κ : Type (max w w'), InfEquivLt L κ α M N) := rfl
+
+/-- Characterization of `InfEquivWLt`. -/
+theorem infEquivWLt_iff {α : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] :
+    InfEquivWLt L α M N ↔ ∀ κ : Type (max w w'), InfEquivLt L κ α M N := Iff.rfl
+
+/-- Definitional unfolding of `InfEquivWLe`. -/
+theorem infEquivWLe_def (α : Ordinal.{o}) (M : Type w) (N : Type w')
+    [L.Structure M] [L.Structure N] :
+    InfEquivWLe L α M N = (∀ κ : Type (max w w'), InfEquivLe L κ α M N) := rfl
+
+/-- Characterization of `InfEquivWLe`. -/
+theorem infEquivWLe_iff {α : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] :
+    InfEquivWLe L α M N ↔ ∀ κ : Type (max w w'), InfEquivLe L κ α M N := Iff.rfl
+
+/-- `InfEquivWLt` is reflexive. -/
+theorem InfEquivWLt.refl (α : Ordinal.{o}) (M : Type w) [L.Structure M] :
+    InfEquivWLt L α M M := fun _ ↦ InfEquivLt.refl α M
+
+/-- `InfEquivWLe` is reflexive. -/
+theorem InfEquivWLe.refl (α : Ordinal.{o}) (M : Type w) [L.Structure M] :
+    InfEquivWLe L α M M := fun _ ↦ InfEquivLe.refl α M
+
+/-- Exact-rank `L_{∞ω}` equivalence implies strict-rank `L_{∞ω}` equivalence at the same
+ordinal. -/
+theorem InfEquivWLe.toInfEquivWLt {α : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] (h : InfEquivWLe L α M N) : InfEquivWLt L α M N :=
+  fun κ ↦ (h κ).toInfEquivLt
+
+/-- Downward monotonicity of `InfEquivWLt`. -/
+theorem InfEquivWLt.mono {α β : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] (hβα : β ≤ α) (h : InfEquivWLt L α M N) :
+    InfEquivWLt L β M N :=
+  fun κ ↦ (h κ).mono hβα
+
+/-- Downward monotonicity of `InfEquivWLe`. -/
+theorem InfEquivWLe.mono {α β : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] (hβα : β ≤ α) (h : InfEquivWLe L α M N) :
+    InfEquivWLe L β M N :=
+  fun κ ↦ (h κ).mono hβα
+
+/-- At any limit ordinal `α`, strict-rank `L_{∞ω}` equivalence coincides with exact-rank
+`L_{∞ω}` equivalence. -/
+theorem infEquivWLt_limit_iff_infEquivWLe {α : Ordinal.{o}} (hα : Order.IsSuccLimit α)
+    {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N] :
+    InfEquivWLt L α M N ↔ InfEquivWLe L α M N :=
+  ⟨fun h κ ↦ (infEquivLt_limit_iff_infEquivLe hα).mp (h κ), fun h ↦ h.toInfEquivWLt⟩
+
+/-- Exact-rank `L_{∞ω}` equivalence yields agreement at any branching carrier `μ` in any
+universe. -/
+theorem InfEquivWLe.infEquivLe {α : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] (h : InfEquivWLe L α M N) (μ : Type uμ) :
+    InfEquivLe L μ α M N := by
+  obtain ⟨_, hP⟩ := exists_isFiniteBackAndForthSeq_of_infEquiv_qrank_le
+    (TauCeti.IndexCoding.sumInr M N) (h (M ⊕ N))
+  exact fun φ hφ ↦ hP.realize_sentenceInf_iff_of_qrank_le φ hφ
+
+/-- Strict-rank `L_{∞ω}` equivalence yields agreement at any branching carrier `μ` in any
+universe. -/
+theorem InfEquivWLt.infEquivLt {α : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] (h : InfEquivWLt L α M N) (μ : Type uμ) :
+    InfEquivLt L μ α M N := by
+  induction α using Ordinal.limitRecOn with
+  | zero =>
+    intro φ hφ
+    rw [Ordinal.lift_zero] at hφ
+    exact False.elim (not_lt_of_ge zero_le hφ)
+  | add_one β _ =>
+    have hle : InfEquivWLe L β M N := fun κ φ hφ ↦ h κ φ <| by
+      rw [Ordinal.lift_add_one, Order.lt_add_one_iff]
+      exact hφ
+    intro φ hφ
+    rw [Ordinal.lift_add_one, Order.lt_add_one_iff] at hφ
+    exact hle.infEquivLe μ φ hφ
+  | limit α hlim _ =>
+    obtain ⟨_, hP⟩ := exists_isFiniteBackAndForthSeq_of_infEquiv_qrank_lt
+      (TauCeti.IndexCoding.sumInr M N) hlim (h (M ⊕ N))
+    exact fun φ hφ ↦ hP.realize_sentenceInf_iff_of_qrank_lt φ hφ
+
+/-- `InfEquivWLe` is symmetric. -/
+theorem InfEquivWLe.symm {α : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] (h : InfEquivWLe L α M N) : InfEquivWLe L α N M :=
+  fun κ ↦ (h.infEquivLe κ).symm
+
+/-- `InfEquivWLe` is transitive across arbitrary universes. -/
+theorem InfEquivWLe.trans {α : Ordinal.{o}} {M : Type w} {N : Type w'} {P : Type w''}
+    [L.Structure M] [L.Structure N] [L.Structure P]
+    (h₁ : InfEquivWLe L α M N) (h₂ : InfEquivWLe L α N P) : InfEquivWLe L α M P :=
+  fun κ ↦ (h₁.infEquivLe κ).trans (h₂.infEquivLe κ)
+
+/-- `InfEquivWLt` is symmetric. -/
+theorem InfEquivWLt.symm {α : Ordinal.{o}} {M : Type w} {N : Type w'}
+    [L.Structure M] [L.Structure N] (h : InfEquivWLt L α M N) : InfEquivWLt L α N M :=
+  fun κ ↦ (h.infEquivLt κ).symm
+
+/-- `InfEquivWLt` is transitive across arbitrary universes. -/
+theorem InfEquivWLt.trans {α : Ordinal.{o}} {M : Type w} {N : Type w'} {P : Type w''}
+    [L.Structure M] [L.Structure N] [L.Structure P]
+    (h₁ : InfEquivWLt L α M N) (h₂ : InfEquivWLt L α N P) : InfEquivWLt L α M P :=
+  fun κ ↦ (h₁.infEquivLt κ).trans (h₂.infEquivLt κ)
 
 /-- `M` stabilizes internally at `α : Ordinal.{0}` with respect to `L_{ω₁ω}` formulas of
 quantifier rank `≤ α` when agreement at rank `≤ α` on finite tuples implies agreement at rank

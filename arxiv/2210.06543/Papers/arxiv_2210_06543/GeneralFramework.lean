@@ -23,7 +23,7 @@ Formalization of the general price-based stochastic optimization framework (VP-m
 OPF-coupled bilevel market-clearing formulation, an exact convex economic-dispatch clearing
 equilibrium instantiation with price-impact and price-taker regimes, and the revenue /
 mean-Expected Shortfall specializations from Mones and Lovett,
-"A General Stochastic Optimization Framework for Convergence Bidding" (`arXiv:2210.06543v1`).
+"A General Stochastic Optimization Framework for Convergence Bidding" (`arXiv:2210.06543v4`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ mean-Expected Shortfall specializations from Mones and Lovett,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2210.06543v1`), Section II-B: `PricePairSpace`,
+Corresponds to `main.tex` (`arXiv:2210.06543v4`), Section II-B: `PricePairSpace`,
 `bidClearedRevenue` (Eq. (3)), `GeneralSO` and
 `IsFeasibleGeneralSO` (Eq. (1)), `OPFMarketClearing` and `IsFeasibleOPFSO` (Eq. (2)),
 `returnGeneralSO` (Eq. (4)), `tradeoffReturnGeneralSO`, `minRiskReturnGeneralSO`, and
@@ -64,7 +64,7 @@ Corresponds to `main.tex` (`arXiv:2210.06543v1`), Section II-B: `PricePairSpace`
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
@@ -87,13 +87,13 @@ noncomputable def bidClearedRevenue {S N : ℕ} (b : ConvergenceBid S N)
 /-- Definitional equality for `bidClearedRevenue`. -/
 theorem bidClearedRevenue_def {S N : ℕ} (b : ConvergenceBid S N) (ω : PricePairSpace N) :
     bidClearedRevenue b ω = clearedRevenue b ω.1.ofLp ω.2.ofLp :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation formula for `bidClearedRevenue`. -/
 @[simp, grind =]
 theorem bidClearedRevenue_apply {S N : ℕ} (b : ConvergenceBid S N) (ω : PricePairSpace N) :
     bidClearedRevenue b ω = clearedRevenue b ω.1.ofLp ω.2.ofLp :=
-  rfl
+  by rfl
 
 /-- For every convergence bid `b`, `bidClearedRevenue b` is Borel measurable on
 `PricePairSpace N`. -/
@@ -163,16 +163,16 @@ theorem isFeasibleGeneralSO_def {S N : ℕ} (prob : GeneralSO S N) (b : Converge
       prob.riskFunctional prob.priceDist (fun ω ↦ prob.psi ω b) ≤ 0 ∧
         (b.supplyVol, b.demandVol) ∈ prob.volSet ∧
         (b.supplyPrice, b.demandPrice) ∈ prob.priceSet :=
-  Iff.rfl
+  by rfl
 
 /-- Equivalence characterization of `IsFeasibleGeneralSO`. -/
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleGeneralSO_iff {S N : ℕ} (prob : GeneralSO S N) (b : ConvergenceBid S N) :
     IsFeasibleGeneralSO prob b ↔
       prob.riskFunctional prob.priceDist (fun ω ↦ prob.psi ω b) ≤ 0 ∧
         (b.supplyVol, b.demandVol) ∈ prob.volSet ∧
         (b.supplyPrice, b.demandPrice) ∈ prob.priceSet :=
-  Iff.rfl
+  by rfl
 
 /-- Optimal objective value of `prob : GeneralSO S N` over its feasible convergence bids. -/
 noncomputable def generalSOVal {S N : ℕ} (prob : GeneralSO S N) : ℝ :=
@@ -184,7 +184,7 @@ theorem generalSOVal_def {S N : ℕ} (prob : GeneralSO S N) :
     generalSOVal prob =
       sSup ((fun b ↦ prob.objFunctional prob.priceDist (fun ω ↦ prob.phi ω b)) ''
         {b | IsFeasibleGeneralSO prob b}) :=
-  rfl
+  by rfl
 
 /-- Any feasible bid `b` has objective value bounded above by `generalSOVal prob` whenever the
 feasible objective image is bounded above. -/
@@ -242,7 +242,7 @@ theorem opfInducedPrices_def {S N F V : ℕ} {ZLam ZPi : Type*}
     opfInducedPrices mc b ξ =
       (mc.deltaLMP (mc.dayAheadLMP b ξ.1 ξ.2.1 ξ.2.2.1) ξ.2.2.2,
         mc.dayAheadLMP b ξ.1 ξ.2.1 ξ.2.2.1) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem opfInducedPrices_apply {S N F V : ℕ} {ZLam ZPi : Type*}
@@ -251,7 +251,7 @@ theorem opfInducedPrices_apply {S N F V : ℕ} {ZLam ZPi : Type*}
     opfInducedPrices mc b ξ =
       (mc.deltaLMP (mc.dayAheadLMP b ξ.1 ξ.2.1 ξ.2.2.1) ξ.2.2.2,
         mc.dayAheadLMP b ξ.1 ξ.2.1 ξ.2.2.1) :=
-  rfl
+  by rfl
 
 /-- Bid-conditional joint price distribution `p(Δ, λ | b) = P_exo.map (opfInducedPrices mc b)`
 induced by OPF market clearing. -/
@@ -268,7 +268,7 @@ theorem opfPriceDist_def {S N F V : ℕ} {ZLam ZPi : Type*}
     (P_exo : Measure (ExogenousMarketState S N F V ZLam ZPi))
     (b : ConvergenceBid S N) :
     opfPriceDist mc P_exo b = P_exo.map (opfInducedPrices mc b) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem opfPriceDist_apply {S N F V : ℕ} {ZLam ZPi : Type*}
@@ -277,7 +277,7 @@ theorem opfPriceDist_apply {S N F V : ℕ} {ZLam ZPi : Type*}
     (P_exo : Measure (ExogenousMarketState S N F V ZLam ZPi))
     (b : ConvergenceBid S N) :
     opfPriceDist mc P_exo b = P_exo.map (opfInducedPrices mc b) :=
-  rfl
+  by rfl
 
 /-- Feasibility predicate for the OPF-coupled bilevel stochastic optimization problem (Eq. (2))
 under exogenous uncertainty measure `P_exo`, risk functional `G_stat`, risk utility `psi`, and bid
@@ -300,9 +300,9 @@ theorem isFeasibleOPFSO_def {S N F V : ℕ} {ZLam ZPi : Type*}
     (bidSet : Set (ConvergenceBid S N)) (b : ConvergenceBid S N) :
     IsFeasibleOPFSO mc P_exo G_stat psi bidSet b ↔
       G_stat (opfPriceDist mc P_exo b) (fun ω ↦ psi ω b) ≤ 0 ∧ b ∈ bidSet :=
-  Iff.rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleOPFSO_iff {S N F V : ℕ} {ZLam ZPi : Type*}
     [MeasurableSpace ZLam] [MeasurableSpace ZPi]
     (mc : OPFMarketClearing S N F V ZLam ZPi)
@@ -312,7 +312,7 @@ theorem isFeasibleOPFSO_iff {S N F V : ℕ} {ZLam ZPi : Type*}
     (bidSet : Set (ConvergenceBid S N)) (b : ConvergenceBid S N) :
     IsFeasibleOPFSO mc P_exo G_stat psi bidSet b ↔
       G_stat (opfPriceDist mc P_exo b) (fun ω ↦ psi ω b) ≤ 0 ∧ b ∈ bidSet :=
-  Iff.rfl
+  by rfl
 
 /-- Optimal objective value of the OPF-coupled bilevel stochastic optimization problem. -/
 noncomputable def opfSOVal {S N F V : ℕ} {ZLam ZPi : Type*}
@@ -356,7 +356,7 @@ theorem isFeasibleOPFSO_iff_isFeasibleGeneralSO {S N F V : ℕ} {ZLam ZPi : Type
     IsFeasibleOPFSO mc P_exo G_stat psi
         {b' | (b'.supplyVol, b'.demandVol) ∈ Wset ∧ (b'.supplyPrice, b'.demandPrice) ∈ Pset} b ↔
       IsFeasibleGeneralSO (opfInducedGeneralSO mc P_exo F_stat G_stat phi psi Wset Pset b) b := by
-  rw [isFeasibleOPFSO_iff, isFeasibleGeneralSO_iff]
+  rw [isFeasibleOPFSO_iff mc, isFeasibleGeneralSO_iff _ b]
   rfl
 
 /-- Whenever the conditional price law `p(Δ, λ | b)` equals a fixed distribution `P₀` on `Wset ×
@@ -474,8 +474,9 @@ theorem opfInducedPrices_integral_eq {S N F V : ℕ} {ZLam ZPi : Type*}
     (b : ConvergenceBid S N) (f : PricePairSpace N → ℝ)
     (hMap : AEMeasurable (opfInducedPrices mc b) P_exo)
     (hf : AEStronglyMeasurable f (opfPriceDist mc P_exo b)) :
-    ∫ ω, f ω ∂(opfPriceDist mc P_exo b) = ∫ ξ, f (opfInducedPrices mc b ξ) ∂P_exo :=
-  integral_map hMap hf
+    ∫ ω, f ω ∂(opfPriceDist mc P_exo b) = ∫ ξ, f (opfInducedPrices mc b ξ) ∂P_exo := by
+  rw [opfPriceDist_apply mc P_exo b]
+  exact integral_map hMap (by rwa [← opfPriceDist_apply mc P_exo b])
 
 /-- Expected Shortfall under `opfPriceDist mc P_exo b` equals Expected Shortfall over exogenous
 market states. -/
@@ -488,7 +489,7 @@ theorem opfInducedPrices_rvExpectedShortfall_eq {S N F V : ℕ} {ZLam ZPi : Type
     ProbabilityTheory.rvExpectedShortfall (opfPriceDist mc P_exo b) β f =
       ProbabilityTheory.rvExpectedShortfall P_exo β (fun ξ ↦ f (opfInducedPrices mc b ξ)) := by
   rw [ProbabilityTheory.rvExpectedShortfall_apply, ProbabilityTheory.rvExpectedShortfall_apply,
-    opfPriceDist_apply, hf.aemeasurable.map_map_of_aemeasurable hMap]
+    opfPriceDist_apply mc P_exo b, hf.aemeasurable.map_map_of_aemeasurable hMap]
   rfl
 
 /-! ### Convex Economic-Dispatch Clearing Equilibrium Instantiation -/
@@ -883,7 +884,7 @@ theorem returnGeneralSO_def {S N : ℕ} (P : Measure (PricePairSpace N))
         phi := fun ω b ↦ bidClearedRevenue b ω
         psi := fun ω b ↦ bidClearedRevenue b ω
         volSet := Wset
-        priceSet := Pset } :=
+        priceSet := Pset } := by
   rfl
 
 /-- Feasibility characterization for `returnGeneralSO`. -/
@@ -895,7 +896,7 @@ theorem isFeasibleGeneralSO_returnGeneralSO_iff {S N : ℕ} (P : Measure (PriceP
       G_stat P (fun ω ↦ bidClearedRevenue b ω) ≤ 0 ∧
         (b.supplyVol, b.demandVol) ∈ Wset ∧
         (b.supplyPrice, b.demandPrice) ∈ Pset := by
-  rw [isFeasibleGeneralSO_iff]
+  rw [isFeasibleGeneralSO_iff _ b]
   rfl
 
 /-- Risk-adjusted revenue trade-off formulation (`F = E - γ * R`, empty `G = 0`) as a special
@@ -913,7 +914,7 @@ theorem isFeasibleGeneralSO_tradeoffReturnGeneralSO_iff {S N : ℕ}
     (b : ConvergenceBid S N) :
     IsFeasibleGeneralSO (tradeoffReturnGeneralSO P E_stat R_stat gamma Wset Pset) b ↔
       (b.supplyVol, b.demandVol) ∈ Wset ∧ (b.supplyPrice, b.demandPrice) ∈ Pset := by
-  rw [tradeoffReturnGeneralSO, isFeasibleGeneralSO_returnGeneralSO_iff]
+  rw [tradeoffReturnGeneralSO, isFeasibleGeneralSO_returnGeneralSO_iff P _ _ Wset Pset b]
   simp only [le_refl, true_and]
 
 /-- Risk minimization formulation with a lower bound `revMin` on expected revenue (`F = -R`,
@@ -932,7 +933,7 @@ theorem isFeasibleGeneralSO_minRiskReturnGeneralSO_iff {S N : ℕ}
     IsFeasibleGeneralSO (minRiskReturnGeneralSO P E_stat R_stat revMin Wset Pset) b ↔
       revMin ≤ E_stat P (fun ω ↦ bidClearedRevenue b ω) ∧
         (b.supplyVol, b.demandVol) ∈ Wset ∧ (b.supplyPrice, b.demandPrice) ∈ Pset := by
-  rw [minRiskReturnGeneralSO, isFeasibleGeneralSO_returnGeneralSO_iff, sub_nonpos]
+  rw [minRiskReturnGeneralSO, isFeasibleGeneralSO_returnGeneralSO_iff P _ _ Wset Pset b, sub_nonpos]
 
 /-- Expected cleared revenue of a single-segment convergence bid `b` under joint price measure
 `P : Measure (PricePairSpace N)`. -/
@@ -943,13 +944,13 @@ noncomputable def returnESSOExpectedRev {N : ℕ} (P : Measure (PricePairSpace N
 theorem returnESSOExpectedRev_def {N : ℕ} (P : Measure (PricePairSpace N))
     (b : ConvergenceBid 1 N) :
     returnESSOExpectedRev P b = ∫ ω, bidClearedRevenue b ω ∂P :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem returnESSOExpectedRev_apply {N : ℕ} (P : Measure (PricePairSpace N))
     (b : ConvergenceBid 1 N) :
     returnESSOExpectedRev P b = ∫ ω, bidClearedRevenue b ω ∂P :=
-  rfl
+  by rfl
 
 /-- Feasibility predicate for the single-segment mean-Expected Shortfall convergence bidding
 problem (Eq. (5)) at quantile level `α` and risk upper bound `rho`. -/
@@ -967,9 +968,9 @@ theorem isFeasibleReturnESSO_def {N : ℕ} (P : Measure (PricePairSpace N)) (α 
       ProbabilityTheory.rvExpectedShortfall P (1 - α) (fun ω ↦ -bidClearedRevenue b ω) ≤ rho ∧
         (b.supplyVol, b.demandVol) ∈ Wset ∧
         (b.supplyPrice, b.demandPrice) ∈ Pset :=
-  Iff.rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleReturnESSO_iff {N : ℕ} (P : Measure (PricePairSpace N)) (α rho : ℝ)
     (Wset Pset : Set ((Fin 1 → Fin N → ℝ) × (Fin 1 → Fin N → ℝ)))
     (b : ConvergenceBid 1 N) :
@@ -977,7 +978,7 @@ theorem isFeasibleReturnESSO_iff {N : ℕ} (P : Measure (PricePairSpace N)) (α 
       ProbabilityTheory.rvExpectedShortfall P (1 - α) (fun ω ↦ -bidClearedRevenue b ω) ≤ rho ∧
         (b.supplyVol, b.demandVol) ∈ Wset ∧
         (b.supplyPrice, b.demandPrice) ∈ Pset :=
-  Iff.rfl
+  by rfl
 
 /-- Instantiation of `returnGeneralSO` representing the single-segment mean-Expected Shortfall
 stochastic optimization problem (Eq. (5)). -/
@@ -996,8 +997,8 @@ theorem isFeasibleReturnESSO_iff_isFeasibleGeneralSO {N : ℕ}
     (b : ConvergenceBid 1 N) :
     IsFeasibleReturnESSO P α rho Wset Pset b ↔
       IsFeasibleGeneralSO (returnESSOGeneralSO P α rho Wset Pset) b := by
-  rw [isFeasibleReturnESSO_iff, returnESSOGeneralSO, isFeasibleGeneralSO_returnGeneralSO_iff,
-    sub_nonpos]
+  rw [isFeasibleReturnESSO_iff P α rho Wset Pset b, returnESSOGeneralSO,
+    isFeasibleGeneralSO_returnGeneralSO_iff, sub_nonpos]
 
 /-- Optimal expected revenue of the single-segment mean-Expected Shortfall convergence bidding
 problem. -/
@@ -1008,7 +1009,7 @@ noncomputable def returnESSOVal {N : ℕ} (P : Measure (PricePairSpace N)) (α r
 theorem returnESSOVal_def {N : ℕ} (P : Measure (PricePairSpace N)) (α rho : ℝ)
     (Wset Pset : Set ((Fin 1 → Fin N → ℝ) × (Fin 1 → Fin N → ℝ))) :
     returnESSOVal P α rho Wset Pset =
-      sSup ((returnESSOExpectedRev P) '' {b | IsFeasibleReturnESSO P α rho Wset Pset b}) :=
+      sSup ((returnESSOExpectedRev P) '' {b | IsFeasibleReturnESSO P α rho Wset Pset b}) := by
   rfl
 
 /-- Optimal objective value `returnESSOVal` coincides with `generalSOVal` of
@@ -1038,7 +1039,7 @@ noncomputable def samplePriceMeasure2 : Measure (PricePairSpace 2) :=
 theorem samplePriceMeasure2_def :
     samplePriceMeasure2 =
       (1 / 2 : ℝ≥0∞) • Measure.dirac (!₂[6, -4], !₂[32, 24]) +
-        (1 / 2 : ℝ≥0∞) • Measure.dirac (!₂[2, 2], !₂[28, 30]) :=
+        (1 / 2 : ℝ≥0∞) • Measure.dirac (!₂[2, 2], !₂[28, 30]) := by
   rfl
 
 /-- `samplePriceMeasure2` is a genuine probability measure on `PricePairSpace 2`. -/

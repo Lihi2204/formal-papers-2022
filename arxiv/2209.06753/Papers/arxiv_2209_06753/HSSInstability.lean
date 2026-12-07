@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua W. Moore, Trevor C. Dale, Thomas E.
    Woolley, "Modelling polarity-driven laminar patterns in bilayer tissues with mixed signalling
-   mechanisms", arXiv:2209.06753v1, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
+   mechanisms", arXiv:2209.06753v2, https://arxiv.org/abs/2209.06753. Original paper copyright (c)
    2022 Joshua W. Moore, Trevor C. Dale, Thomas E. Woolley, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -67,7 +67,7 @@ connectivity-driven instability criteria under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2209.06753v1`, Sec. 2.2 (`\label{sec:large_Scale_instability}`, lines 415–507):
+* `arXiv:2209.06753v2`, Sec. 2.2 (`\label{sec:large_Scale_instability}`, lines 415–507):
   Lemma 2.3 (`\label{lemma:large_linear}`, lines 420–447), Lemma 2.4 (`\label{lemma:suff_stable}`,
   lines 450–452), Theorem 2.1 (`\label{thm: HSS instability det}`, `\label{eqn:Hss_instab_cond}`,
   `\label{eqn: char_poly_set}`, lines 457–476), and Corollary 2.1 (`\label{cor:instab_cond}`,

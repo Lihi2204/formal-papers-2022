@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import TauCeti.Order.Chain
 Iterated barycentric subdivision `sd^m K` of an abstract simplicial complex `K`, canonical
 realization homeomorphisms `|sd^m K| ≃ₜ |K|`, purity preservation under barycentric subdivision,
 and transport of subcomplexes, skeletons, and singleton vertices across `m` subdivisions for
-Aceti–Brazas (`arXiv:2208.06645v1`).
+Aceti–Brazas (`arXiv:2208.06645v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Aceti–Brazas (`arXiv:2208.06645v1`).
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 2.1, lines 225–236; Section 4, lines 418–440; Section 5, proof of
   , lines 459–462; Section 6, proof of ,
   lines 535–540): skeletons `K_r`, iterated barycentric subdivisions `sd^m K`, subcomplex

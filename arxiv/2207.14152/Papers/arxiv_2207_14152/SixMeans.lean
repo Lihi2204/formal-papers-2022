@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asha Barua, Angelina Chavera, Ivan
    Djordjevic, Valerie Manzano, Sergio Soto Quintero, Mrinal Kanti Roychowdhury, Hilda Tejeda,
-   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152,
+   "Quantization for the mixtures of overlap probability distributions", arXiv:2207.14152v2,
    https://arxiv.org/abs/2207.14152. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -14,14 +14,16 @@ module
 public import Papers.arxiv_2207_14152.FourFive
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import PaperLib.Probability.Quantization.VoronoiCVT
+import PaperLib.Probability.StochasticGeometry.VoronoiTessellation
+import Papers.arxiv_2207_14152.VoronoiConditions
 import TauCeti.Probability.Density
 
 /-!
 # Interval Membership for $n \ge 4$ and Six-Means Analysis (`p = 1/2`)
 
-This module formalizes Lemma 3.6 (`\label{lemma3}`, $n \ge 4$) and Proposition 3.7 (`\label{prop6}`,
-$n = 6$) of `arXiv:2207.14152` for the symmetric overlap uniform mixture
-`overlapUniformMeasure (1 / 2)`.
+This module formalizes Lemma 3.6 ($n \ge 4$) and Proposition 3.7 ($n = 6$) of
+`arXiv:2207.14152v2` for the symmetric overlap uniform mixture `overlapUniformMeasure (1 / 2)`.
 
 ## Main declarations
 
@@ -34,29 +36,32 @@ $n = 6$) of `arXiv:2207.14152` for the symmetric overlap uniform mixture
 - `prop6_six_means_symmetric`: Proposition 3.7 proved in its exact domain of
   validity — `symmetricSixCodebook` is the unique optimal symmetric $6$-means with distortion error
   $1 / 192$.
-- `prop6_six_means_not_globally_optimal`: global suboptimality of `symmetricSixCodebook` for
-  unconstrained $6$-means ($V_6 \le 7961 / 1536000 < 1 / 192$).
+- `prop6_six_means_not_globally_optimal`, `six_means_not_symmetric_optimal`: global suboptimality
+  of `symmetricSixCodebook` ($V_6 \le 7961 / 1536000 < 1 / 192$) and non-existence of any
+  reflection-symmetric globally optimal $6$-means.
 
 ## Source correspondence
 
-- `07.28.2022.Overlap_mixed_distribution.tex` (`arXiv:2207.14152`):
-  - Lemma 3.6 (`\label{lemma3}`, lines 544–555): `lemma3_interval_membership`,
+- `08.02.2025.Overlap_mixed_distribution.tex` (`arXiv:2207.14152v2`):
+  - Lemma 3.6 (lines 631–642): `lemma3_interval_membership`,
     `lemma3_symmetric_interval_membership`.
-  - Proposition 3.7 (`\label{prop6}`, lines 558–599): `symmetricSixCodebook`,
-    `prop6_six_means_symmetric`, `prop6_six_means_not_globally_optimal`.
+  - Proposition 3.7 (lines 645–688): `symmetricSixCodebook`,
+    `prop6_six_means_symmetric`, `prop6_six_means_not_globally_optimal`,
+    `six_means_not_symmetric_optimal`.
 
 ## Formalization Notes
 
-- Lemma 3.6 (`\label{lemma3}`, `arXiv:2207.14152`, lines 549–553) invokes Remark 3.1 to assume
+- Lemma 3.6 (`08.02.2025.Overlap_mixed_distribution.tex:636-640`) invokes Remark 3.1 to assume
   reflection symmetry for $n \ge 6$ and writes $V_n \ge 2 \int_{1/2}^{3/4} (x - 1/2)^2 \, dx =
   1 / 96$ when $\alpha \cap (1/2, 3/4) = \emptyset$, overlooking $3 / 4 \in \alpha$ for odd $n$.
   Both `lemma3_interval_membership` and `lemma3_symmetric_interval_membership` hold for all
   $n \ge 4$ via Voronoi centroid bounds.
-- Proposition 3.7 (`\label{prop6}`, `arXiv:2207.14152`, line 559) claims global optimality of
+- Proposition 3.7 (`08.02.2025.Overlap_mixed_distribution.tex:645-647`) claims global optimality of
   $\{1/8, 3/8, 5/8, 7/8, 9/8, 11/8\}$ with $V_6 = 1 / 192 \approx 0.00520833$ via Remark 3.1.
   Because Remark 3.1 fails at $n = 6$, this codebook is uniquely optimal among symmetric $6$-means
-  (`prop6_six_means_symmetric`), while unconstrained $6$-means satisfies
-  $V_6 \le 7961 / 1536000 < 1 / 192$ (`prop6_six_means_not_globally_optimal`).
+  (`prop6_six_means_symmetric`), while no symmetric $6$-means can be globally optimal
+  ($V_6 \le 7961 / 1536000 < 1 / 192$, `prop6_six_means_not_globally_optimal` and
+  `six_means_not_symmetric_optimal`).
 -/
 
 public section
@@ -291,7 +296,8 @@ private lemma voronoi_measure_pos_of_isOptimalSymmetricQuantizer {n : ℕ} {α :
       (hPU_pos.trans_le (measure_mono fun x hx ↦ sub_ne_zero.mpr (hstrict x hx).ne'))
   rw [integral_sub (integrable_minSqDist_half α) (integrable_minSqDist_half β)] at hpos
   have hge := hopt.2.2.2 β hβ_symm hβ1 hβn
-  rw [distortionError_def, distortionError_def] at hge; linarith
+  rw [distortionError_eq_integral_minSqDist, distortionError_eq_integral_minSqDist] at hge
+  linarith
 
 private lemma setIntegral_sub_sq_half {V : Set ℝ} (a : ℝ) :
     ∫ x in V, (x - a) ^ 2 ∂(overlapUniformMeasure (1 / 2)) =
@@ -421,7 +427,7 @@ private lemma optimal_symmetric_centroid_mul_eq {n : ℕ} {α : Finset ℝ}
   have hun_α := setIntegral_union_of_inter_null hV'_meas hV_meas hnull
     (integrable_minSqDist_half α)
   have hge := hopt.2.2.2 β hβ_symm hβ1 hβn
-  rw [distortionError_def, distortionError_def] at hge
+  rw [distortionError_eq_integral_minSqDist, distortionError_eq_integral_minSqDist] at hge
   rw [hrefl_sq μc] at hβ_V'
   rw [hα_V', hrefl_sq c, hα_V] at hun_α
   have hnonpos : 2 * (m * (μc - c) ^ 2) ≤ 0 := by
@@ -491,14 +497,17 @@ private lemma subset_Ioo_of_isOptimalSymmetricQuantizer {n : ℕ} {α : Finset �
       linarith
 
 private lemma optimal_centroid_mul_eq {n : ℕ} {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n α) {a : ℝ} (ha : a ∈ α) :
+    (hopt : IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α) {a : ℝ} (ha : a ∈ α) :
     a * (overlapUniformMeasure (1 / 2)).real (Metric.voronoiCell (α : Set ℝ) a) =
       ∫ x in Metric.voronoiCell (α : Set ℝ) a, x ∂(overlapUniformMeasure (1 / 2)) := by
   have := isProbabilityMeasure_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)
   have hP2 := memLp_id_two_overlapUniformMeasure (p := 1 / 2) (by norm_num) (by norm_num)
   have hsupp := support_overlapUniformMeasure_infinite (1 / 2)
   have hcent := optimal_quantizer_centroid_of_inner hP2 hsupp hopt ha
-  have hpos := voronoi_measure_pos_of_inner hP2 hsupp hopt ha
+  have hpos : 0 < overlapUniformMeasure (1 / 2) (Metric.voronoiCell (α : Set ℝ) a) := by
+    rw [← voronoiRegion_eq_voronoiCell]
+    exact hopt.measure_voronoiRegion_pos hP2.norm.integrable_sq
+      (by rw [hsupp.encard_eq]; exact le_top) ha
   have hm_pos : 0 < (overlapUniformMeasure (1 / 2)).real (Metric.voronoiCell (α : Set ℝ) a) :=
     ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)
   rw [ProbabilityTheory.cond, integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul] at hcent
@@ -827,7 +836,7 @@ private lemma exists_mem_Ioo_zero_half_of_distortion_le {α : Finset ℝ} (hα :
   have hI2 := intervalIntegral_minSqDist_pos hα (by norm_num : (1 / 2 : ℝ) < 1)
   have hI3 : 0 ≤ ∫ x in (1 : ℝ)..(3 / 2), minSqDist α x :=
     intervalIntegral.integral_nonneg (by norm_num) fun x _ ↦ minSqDist_nonneg α x
-  rw [distortionError_def,
+  rw [distortionError_eq_integral_minSqDist,
     integral_overlapUniformMeasure (by norm_num) (by norm_num) (continuous_minSqDist α)] at hdist
   linarith
 
@@ -848,7 +857,7 @@ private lemma false_of_distortion_le_of_Icc_mid_ge {α : Finset ℝ} (hα : α.N
     intervalIntegral.integral_nonneg (by norm_num) fun x _ ↦ minSqDist_nonneg α x
   have hI3 : 0 ≤ ∫ x in (1 : ℝ)..(3 / 2), minSqDist α x :=
     intervalIntegral.integral_nonneg (by norm_num) fun x _ ↦ minSqDist_nonneg α x
-  rw [distortionError_def,
+  rw [distortionError_eq_integral_minSqDist,
     integral_overlapUniformMeasure (by norm_num) (by norm_num) (continuous_minSqDist α),
     intervalIntegral_split_minSqDist α (1 / 2) (3 / 4) 1] at hdist
   linarith
@@ -927,7 +936,7 @@ private lemma exists_mem_Ioo_half_three_fourths_of_centroid {α : Finset ℝ} (h
           have hI2_pos := intervalIntegral_minSqDist_pos hα (by norm_num : (1 / 2 : ℝ) < 1)
           have hI3_nn : 0 ≤ ∫ x in (1 : ℝ)..(3 / 2), minSqDist α x :=
             intervalIntegral.integral_nonneg (by norm_num) fun x _ ↦ minSqDist_nonneg α x
-          rw [distortionError_def,
+          rw [distortionError_eq_integral_minSqDist,
             integral_overlapUniformMeasure (by norm_num) (by norm_num) (continuous_minSqDist α)]
             at hdist
           linarith
@@ -1023,11 +1032,11 @@ private lemma mem_intervals_optimalFiveCodebook :
     ⟨3 * (3 + 2 * Real.sqrt 5) / 44, by rw [optimalFiveCodebook_def]; simp,
       ⟨by linarith, by linarith⟩⟩⟩
 
-/-- **Lemma 3.6 (`\label{lemma3}`, unconditional)**: For every $n \ge 4$, any optimal set of
-$n$-means for `overlapUniformMeasure (1 / 2)` contains at least one point in $(0, 1 / 2)$ and at
-least one point in $(1 / 2, 3 / 4)$. -/
+/-- **Lemma 3.6 (`08.02.2025.Overlap_mixed_distribution.tex:631-633`, unconditional)**: For every
+$n \ge 4$, any optimal set of $n$-means for `overlapUniformMeasure (1 / 2)` contains at least one
+point in $(0, 1 / 2)$ and at least one point in $(1 / 2, 3 / 4)$. -/
 theorem lemma3_interval_membership {n : ℕ} (hn : 4 ≤ n) {α : Finset ℝ}
-    (hopt : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n α) :
+    (hopt : IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α) :
     (∃ a ∈ α, a ∈ Set.Ioo (0 : ℝ) (1 / 2)) ∧
       (∃ b ∈ α, b ∈ Set.Ioo (1 / 2 : ℝ) (3 / 4)) := by
   by_cases hn4 : n = 4
@@ -1035,12 +1044,13 @@ theorem lemma3_interval_membership {n : ℕ} (hn : 4 ≤ n) {α : Finset ℝ}
   · by_cases hn5 : n = 5
     · subst hn5; rw [prop4_five_means.2.2 α hopt]; exact mem_intervals_optimalFiveCodebook
     · have hn6 : 6 ≤ n := by omega
-      have hα_ne : α.Nonempty := Finset.card_pos.mp hopt.1
+      have hα_ne : α.Nonempty := hopt.nonempty
       have hdist : distortionError (overlapUniformMeasure (1 / 2)) α ≤ 1 / 192 :=
-        hopt.2.2.trans_le ((quantizationError_antitone _ (by norm_num) hn6).trans
-          ((quantizationError_le_distortionError _
-            (by rw [symmetricSixCodebook_card]; norm_num)
-            (by rw [symmetricSixCodebook_card])).trans_eq distortionError_symmetricSixCodebook))
+        hopt.distortionError_eq_quantizationError.trans_le
+          ((ProbabilityTheory.quantizationError_anti (by norm_num) hn6 _).trans
+            ((quantizationError_le_distortionError
+              (Finset.card_pos.mp (by rw [symmetricSixCodebook_card]; norm_num))
+              (by rw [symmetricSixCodebook_card])).trans_eq distortionError_symmetricSixCodebook))
       exact ⟨exists_mem_Ioo_zero_half_of_distortion_le hα_ne hdist,
         exists_mem_Ioo_half_three_fourths_of_centroid hα_ne hdist
           (fun a ha ↦ optimal_quantizer_subset_Ioo (by norm_num) (by norm_num) hopt ha)
@@ -1049,15 +1059,17 @@ theorem lemma3_interval_membership {n : ℕ} (hn : 4 ≤ n) {α : Finset ℝ}
 private lemma isOptimalQuantizer_of_isOptimalSymmetric {n : ℕ} {α γ : Finset ℝ}
     (hopt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) n α)
     (hsymm : IsSymmetricCodebook γ)
-    (hglob : IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n γ) :
-    IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) n α :=
-  ⟨hopt.2.1, hopt.2.2.1, le_antisymm
-    ((hopt.2.2.2 γ hsymm hglob.1 hglob.2.1).trans_eq hglob.2.2)
-    (quantizationError_le_distortionError _ hopt.2.1 hopt.2.2.1)⟩
+    (hglob : IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) γ) :
+    IsOptimalNMeans n (overlapUniformMeasure (1 / 2)) α :=
+  isOptimalNMeans_iff_distortionError_eq_quantizationError.mpr
+    ⟨Finset.card_pos.mp hopt.2.1, hopt.2.2.1, le_antisymm
+      ((hopt.2.2.2 γ hsymm (Finset.one_le_card.mpr hglob.nonempty) hglob.card_le).trans_eq
+        hglob.distortionError_eq_quantizationError)
+      (quantizationError_le_distortionError (Finset.card_pos.mp hopt.2.1) hopt.2.2.1)⟩
 
-/-- **Lemma 3.6 (`\label{lemma3}`, symmetric)**: For every $n \ge 4$, any optimal symmetric set of
-$n$-means for `overlapUniformMeasure (1 / 2)` contains at least one point in $(0, 1 / 2)$ and at
-least one point in $(1 / 2, 3 / 4)$. -/
+/-- **Lemma 3.6 (`08.02.2025.Overlap_mixed_distribution.tex:631-633`, symmetric)**: For every
+$n \ge 4$, any optimal symmetric set of $n$-means for `overlapUniformMeasure (1 / 2)` contains at
+least one point in $(0, 1 / 2)$ and at least one point in $(1 / 2, 3 / 4)$. -/
 theorem lemma3_symmetric_interval_membership {n : ℕ} (hn : 4 ≤ n) {α : Finset ℝ}
     (hopt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) n α) :
     (∃ a ∈ α, a ∈ Set.Ioo (0 : ℝ) (1 / 2)) ∧
@@ -1115,7 +1127,8 @@ private lemma eq_symmetricSixCodebook_of_isOptimalSymmetricQuantizer {α : Finse
   have hcard : α.card = 6 := by
     by_contra hne6
     have hle5 : α.card ≤ 5 := by have := hopt.2.2.1; omega
-    have hge5 := quantizationError_le_distortionError (overlapUniformMeasure (1 / 2)) hopt.2.1 hle5
+    have hge5 := quantizationError_le_distortionError (P := overlapUniformMeasure (1 / 2))
+      (Finset.card_pos.mp hopt.2.1) hle5
     rw [prop4_five_means.2.1] at hge5
     linarith [sqrt_five_bounds.2]
   let c := α.orderEmbOfFin hcard
@@ -1226,9 +1239,9 @@ private lemma eq_symmetricSixCodebook_of_isOptimalSymmetricQuantizer {α : Finse
   rw [hα_eq, symmetricSixCodebook_def, h1, h2, h3,
     show a₄ = 7 / 8 by linarith, show a₅ = 9 / 8 by linarith, show a₆ = 11 / 8 by linarith]
 
-/-- **Proposition 3.7 (`\label{prop6}`, symmetric optimality)**: `symmetricSixCodebook`
-($\{1/8, 3/8, 5/8, 7/8, 9/8, 11/8\}$) is the unique optimal symmetric set of $6$-means for
-`overlapUniformMeasure (1 / 2)`, with exact distortion error $1 / 192$. -/
+/-- **Proposition 3.7 (`08.02.2025.Overlap_mixed_distribution.tex:645-647`, symmetric optimality)**:
+`symmetricSixCodebook` ($\{1/8, 3/8, 5/8, 7/8, 9/8, 11/8\}$) is the unique optimal symmetric set of
+$6$-means for `overlapUniformMeasure (1 / 2)`, with exact distortion error $1 / 192$. -/
 theorem prop6_six_means_symmetric :
     IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 6 symmetricSixCodebook ∧
       distortionError (overlapUniformMeasure (1 / 2)) symmetricSixCodebook = 1 / 192 ∧
@@ -1239,13 +1252,14 @@ theorem prop6_six_means_symmetric :
   exact ⟨hopt₀, distortionError_symmetricSixCodebook,
     fun _ hopt ↦ eq_symmetricSixCodebook_of_isOptimalSymmetricQuantizer hopt⟩
 
-/-- **Proposition 3.7 (`\label{prop6}`, global suboptimality)**: Because Remark 3.1 fails at
-$n = 6$, the global $6$-th quantization error satisfies $V_6 \le 7961 / 1536000 < 1 / 192$, so
-`symmetricSixCodebook` is not an unconstrained optimal set of $6$-means. -/
+/-- **Proposition 3.7 (`08.02.2025.Overlap_mixed_distribution.tex:645-647`, global suboptimality)**:
+Because Remark 3.1 fails at $n = 6$, the global $6$-th quantization error satisfies
+$V_6 \le 7961 / 1536000 < 1 / 192$, so `symmetricSixCodebook` is not an unconstrained optimal set of
+$6$-means. -/
 theorem prop6_six_means_not_globally_optimal :
-    quantizationError (overlapUniformMeasure (1 / 2)) 6 ≤ 7961 / 1536000 ∧
-      quantizationError (overlapUniformMeasure (1 / 2)) 6 < 1 / 192 ∧
-      ¬ IsOptimalQuantizer (overlapUniformMeasure (1 / 2)) 6 symmetricSixCodebook := by
+    quantizationError 6 (overlapUniformMeasure (1 / 2)) ≤ 7961 / 1536000 ∧
+      quantizationError 6 (overlapUniformMeasure (1 / 2)) < 1 / 192 ∧
+      ¬ IsOptimalNMeans 6 (overlapUniformMeasure (1 / 2)) symmetricSixCodebook := by
   let β : Finset ℝ := {3 / 20, 9 / 20, 27 / 40, 9 / 10, 23 / 20, 11 / 8}
   have hβ_card : β.card = 6 := by
     dsimp only [β]
@@ -1256,14 +1270,26 @@ theorem prop6_six_means_not_globally_optimal :
     · simp only [Finset.mem_insert, Finset.mem_singleton]; norm_num
     · simp only [Finset.mem_insert, Finset.mem_singleton]; norm_num
     · simp only [Finset.mem_insert, Finset.mem_singleton]; norm_num
-  have hle : quantizationError (overlapUniformMeasure (1 / 2)) 6 ≤ 7961 / 1536000 :=
-    (quantizationError_le_distortionError _ (by rw [hβ_card]; norm_num)
+  have hle : quantizationError 6 (overlapUniformMeasure (1 / 2)) ≤ 7961 / 1536000 :=
+    (quantizationError_le_distortionError (Finset.card_pos.mp (by rw [hβ_card]; norm_num))
       (by rw [hβ_card])).trans_eq remark31_symmetry_counterexample.2.1
-  have hlt : quantizationError (overlapUniformMeasure (1 / 2)) 6 < 1 / 192 :=
+  have hlt : quantizationError 6 (overlapUniformMeasure (1 / 2)) < 1 / 192 :=
     hle.trans_lt remark31_symmetry_counterexample.2.2
   refine ⟨hle, hlt, fun hopt ↦ ?_⟩
-  have heq := hopt.2.2
+  have heq := hopt.distortionError_eq_quantizationError
   rw [distortionError_symmetricSixCodebook] at heq
   linarith
+
+/-- **Remark 3.1 / Proposition 3.7 refutation for $n = 6$**: no reflection-symmetric codebook can be
+an unconstrained optimal set of $6$-means for `overlapUniformMeasure (1 / 2)`. -/
+theorem six_means_not_symmetric_optimal :
+    ¬ ∃ α : Finset ℝ,
+      IsOptimalNMeans 6 (overlapUniformMeasure (1 / 2)) α ∧ IsSymmetricCodebook α := by
+  rintro ⟨α, hopt, hsymm⟩
+  have hsymm_opt : IsOptimalSymmetricQuantizer (overlapUniformMeasure (1 / 2)) 6 α :=
+    ⟨hsymm, Finset.one_le_card.mpr hopt.nonempty, hopt.card_le,
+      fun β _ h1 hn ↦ hopt.distortionError_le (Finset.card_pos.mp h1) hn⟩
+  have hα_eq : α = symmetricSixCodebook := prop6_six_means_symmetric.2.2 α hsymm_opt
+  exact prop6_six_means_not_globally_optimal.2.2 (hα_eq ▸ hopt)
 
 end Papers.arxiv_2207_14152

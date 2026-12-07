@@ -10,7 +10,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2205_00336.Defs
 public import Papers.arxiv_2205_00336.ExtendedStein
 public import Papers.arxiv_2205_00336.OracleAndRisk
 public import Papers.arxiv_2205_00336.PwlImplementation
@@ -19,6 +18,7 @@ public import TauCeti.Analysis.SpecialFunctions.CantorFunction
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Papers.arxiv_2205_00336.Defs
 import TauCeti.Probability.Distributions.Gaussian.Basic
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
@@ -29,32 +29,32 @@ Formalizes eight counterexamples on canonical carriers witnessing subtle discrep
 compiled statements of `arXiv:2205.00336` (`paper.tex`) under standard Lean axioms:
 
 1. `erratum_extendedSL_shift_mismatch`: argument-shift discrepancy `g(Z - μ)` vs `g(Z)` in
-   Proposition `\ref{prop-extendedSL}` (`paper.tex:261-267`).
+   Proposition 3 (`paper.tex:261-267`).
 2. `erratum_extendedSL_cantor_singular`: singular continuous component (`TauCeti.cantorFunction`)
-   omitted in Proposition `\ref{prop-extendedSL}` (`paper.tex:261-267`).
+   omitted in Proposition 3 (`paper.tex:261-267`).
 3. `erratum_biasedRiskRaw_cantor_strictly_beats_pwc`: the literal deriv-plus-jump objective
-   `biasedRiskRaw` (`paper.tex:277-284`, `\eqref{risk-biasedEstimate}`) assigns zero penalty to the
+   `biasedRiskRaw` (`paper.tex:277-284`, Eq. (13)) assigns zero penalty to the
    Cantor function, strictly undercutting every monotone piecewise-constant rule in `n = 2`.
 4. `erratum_pwl_implementation_knot_lower_bound`: `sawtoothOverfit` at `n = 6` lies in
    `classD1` and requires at least `10 > 6 + 3` knots for any continuous piecewise-linear surrogate
-   matching sample values and total right-derivative penalty (`\ref{thrm-pwl-implementation}`).
+   matching sample values and total right-derivative penalty (Theorem 1).
 5. `erratum_penaltyAbsorption_wrong_sign`: using `- n σ² w_h` instead of `+ n σ² w_h` in
-   `\eqref{eq-penaltyabsorption}` (`paper.tex:314-321`) produces a PAVA target exiting
+   Eq. (15) (`paper.tex:314-321`) produces a PAVA target exiting
    `[min x, max x]` and strictly worse `biasedRisk` than the constant rule `1 / 2`.
 6. `erratum_pwc_implementation_classC0`: a three-piece step function in `classC0` strictly improves
-   on `pwcApproximant` for every knot `t 0 ∈ [0, 1]` (`paper.tex:337`, Corollary
-   `\ref{corollary-pwc-rate}`).
+   on `pwcApproximant` for every knot `t 0 ∈ [0, 1]` (`paper.tex:337`, Corollary 1).
 7. `erratum_pwl_implementation_right_endpoint_slope`: for `n = 1` and `x = ![0]`, `g(t) =
    max (-1) (min 1 t)` lies in `classD1` with `rightDeriv g (x 0) = 1` and `deriv g (x 0) = 1`,
    whereas any piecewise-linear surrogate constant above `sampleMax hn x` has
-   `rightDeriv g_tilde (x 0) = 0` and `deriv g_tilde (x 0) = 0` (`paper.tex:184-187`).
+   `rightDeriv g_tilde (x 0) = 0` (and `deriv g_tilde (x 0) = 0` when differentiable)
+   (`paper.tex:184-187`).
 8. `erratum_pwc_knot_at_boundary`: for `n = 3`, `x = ![0, 1, 2]`, and `h = 2`, `kdeEst 2 x` is
    strictly increasing on `[0, 1]`, placing its unique minimizer on `[x 0, x 1]` at `x 0 = 0`,
    where the closed-halfline formula `\mathbf{1}(u \ge t_k)` (`paper.tex:307`) shifts the value
    at `x 0` to `d_vec 1` (`paper.tex:297-313`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_00336
 
@@ -225,7 +225,7 @@ end Helpers
 
 section ExtendedSteinErrata
 
-/-- Argument-shift discrepancy in Proposition `\ref{prop-extendedSL}` (`paper.tex:261-267`): for
+/-- Argument-shift discrepancy in Proposition 3 (`paper.tex:261-267`): for
 `Z ~ N(1, 1)` and the unit step `g = 1_{[0, ∞)}`, the left-hand side
 `(σ ^ 2)⁻¹ * E[(Z - 1) * g (Z - 1)]` evaluates `phiSigma 1 0`, whereas the right-hand jump sum
 `E[g'(Z - 1)] + ∑' t, phiSigma 1 (t - 1) * (g(t+) - g(t-))` evaluates `phiSigma 1 (-1)`. -/
@@ -282,7 +282,7 @@ theorem erratum_extendedSL_shift_mismatch :
   rw [Real.exp_eq_exp] at hexp
   norm_num at hexp
 
-/-- Singular continuous omission in Proposition `\ref{prop-extendedSL}` (`paper.tex:261-267`):
+/-- Singular continuous omission in Proposition 3 (`paper.tex:261-267`):
 for `Z ~ N(0, 1)` and `g = TauCeti.cantorFunction`, `g` is continuous of bounded variation with
 `deriv g = 0` a.e., so the derivative and jump terms both vanish while `E[Z * g(Z)] > 0`. -/
 theorem erratum_extendedSL_cantor_singular :
@@ -616,7 +616,7 @@ private lemma sawtoothOverfit_zero_mem_classD1_n6 :
           exact ENNReal.ofReal_le_ofReal (by norm_num)
   exact (mem_classD1_iff).mpr ⟨hbd, hmono, hac, htv_le⟩
 
-/-- Failure of the `n + 3` knot bound in Theorem `\ref{thrm-pwl-implementation}`
+/-- Failure of the `n + 3` knot bound in Theorem 1
 (`paper.tex:184-187`): for `n = 6` and `x i = i`, `sawtoothOverfit _ x 0` belongs to `classD1`,
 and any continuous piecewise-linear function `g_tilde ∈ classD1` with knot set `S` matching sample
 values and total right-derivative penalty must satisfy `10 ≤ S.card`. -/
@@ -763,7 +763,7 @@ end PwlKnotLowerBound
 
 section PenaltyAbsorptionErratum
 
-/-- Sign discrepancy in `\eqref{eq-penaltyabsorption}` (`paper.tex:314-321`): for `n = 2`,
+/-- Sign discrepancy in Eq. (15) (`paper.tex:314-321`): for `n = 2`,
 `x = ![0, 1]`, `σ = 1`, `h = 1`, `t = ![1 / 2]`, subtracting `n σ² w_h` instead of adding it
 yields an already monotone target `z_wrong` whose PAVA projection exits `[min x, max x]` (`z_wrong 0
 < 0 = x 0`) and has strictly higher `biasedRisk` than the constant rule `1 / 2`. -/
@@ -925,8 +925,8 @@ private lemma kdeEst_unit2_le_half {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
     exact kdeEst_unit2_strictMonoOn.monotoneOn ⟨by linarith [hu.2], by linarith [hge]⟩
       ⟨by norm_num, le_rfl⟩ (by linarith [hge])
 
-/-- Failure of Theorem `\ref{thrm-pwc-implementation}` on `classC0` (`paper.tex:337`, Corollary
-`\ref{corollary-pwc-rate}`): for `n = 2`, `x = ![0, 1]`, `σ = 1`, `h = 1`, `b = 1`, the
+/-- Failure of Theorem 3 on `classC0` (`paper.tex:337`, Corollary 1): for `n = 2`,
+`x = ![0, 1]`, `σ = 1`, `h = 1`, `b = 1`, the
 three-piece step function taking values `1` on `(-∞, 1 / 4)`, `2` on `[1 / 4, 1 / 2)`, and `0` on
 `[1 / 2, ∞)` belongs to `classC0`, matches `g 0 = 1` and `g 1 = 0`, and has strictly lower
 `biasedRisk` than `pwcApproximant` for every knot `t 0 ∈ [0, 1]`. -/
@@ -1031,11 +1031,11 @@ end PwcClassC0Erratum
 
 section PwlRightEndpointSlopeErratum
 
-/-- Right-endpoint slope discrepancy in Theorem `\ref{thrm-pwl-implementation}`
-(`paper.tex:184-187`): for `n = 1`, `x = ![0]`, and `g(t) = max (-1) (min 1 t)`, `g` belongs to
-`classD1 1 hn 1 x` with `rightDeriv g (x 0) = 1` and `deriv g (x 0) = 1`, whereas any
-piecewise-linear function `g_tilde` with vanishing right derivative above `sampleMax hn x` has
-`rightDeriv g_tilde (x 0) = 0` and `deriv g_tilde (x 0) = 0`. -/
+/-- Right-endpoint slope discrepancy in Theorem 1 (`paper.tex:184-187`): for `n = 1`, `x = ![0]`,
+and `g(t) = max (-1) (min 1 t)`, `g` belongs to `classD1 1 hn 1 x` with
+`rightDeriv g (x 0) = 1` and `deriv g (x 0) = 1`, whereas any piecewise-linear function
+`g_tilde` with vanishing right derivative above `sampleMax hn x` has `rightDeriv g_tilde (x 0) = 0`
+(and `deriv g_tilde (x 0) = 0` whenever differentiable at `x 0`). -/
 theorem erratum_pwl_implementation_right_endpoint_slope :
     let hn : 0 < 1 := by norm_num
     let x : Fin 1 → ℝ := ![0]
@@ -1047,7 +1047,7 @@ theorem erratum_pwl_implementation_right_endpoint_slope :
         IsPiecewiseLinearWithKnots g_tilde 4 →
         (∀ t > sampleMax hn x, rightDeriv g_tilde t = 0) →
         rightDeriv g_tilde (x 0) ≠ rightDeriv g (x 0) ∧
-          deriv g_tilde (x 0) ≠ deriv g (x 0) := by
+          (DifferentiableAt ℝ g_tilde (x 0) → deriv g_tilde (x 0) ≠ deriv g (x 0)) := by
   intro hn x g
   have hmin : sampleMin hn x = 0 := by
     refine le_antisymm (by simpa [x] using sampleMin_le hn x 0) (Finset.le_inf' _ _ fun i _ ↦ ?_)
@@ -1126,11 +1126,9 @@ theorem erratum_pwl_implementation_right_endpoint_slope :
   have hzero : rightDeriv g_tilde (δ / 2) = 0 := htail (δ / 2) (by rw [hmax]; linarith)
   have hgt_rd0 : rightDeriv g_tilde (x 0) = 0 := by
     rw [show x 0 = 0 from rfl, hm0, ← hm_half, hzero]
-  have hgt_d0 : deriv g_tilde (x 0) = 0 := by
-    by_cases hdiff : DifferentiableAt ℝ g_tilde (x 0)
-    · rw [← rightDeriv_eq_deriv_of_differentiableAt hdiff, hgt_rd0]
-    · exact deriv_zero_of_not_differentiableAt hdiff
-  exact ⟨by rw [hgt_rd0, hg_rd0]; exact zero_ne_one, by rw [hgt_d0, hg_d0]; exact zero_ne_one⟩
+  refine ⟨by rw [hgt_rd0, hg_rd0]; exact zero_ne_one, fun hdiff ↦ ?_⟩
+  rw [← rightDeriv_eq_deriv_of_differentiableAt hdiff, hgt_rd0, hg_d0]
+  exact zero_ne_one
 
 end PwlRightEndpointSlopeErratum
 
@@ -1138,7 +1136,7 @@ end PwlRightEndpointSlopeErratum
 
 section PwcBoundaryKnotErratum
 
-/-- Boundary knot phenomenon in Theorem `\ref{thrm-pwc-implementation}` (`paper.tex:297-300`)
+/-- Boundary knot phenomenon in Theorem 3 (`paper.tex:297-300`)
 and its interaction with the closed-halfline parameterization `\mathbf{1}(x \ge x_i)`
 (`paper.tex:307`): for `n = 3`, `x = ![0, 1, 2]`, and bandwidth `h = 2`, `kdeEst 2 x` is strictly
 increasing on `[0, 1]`, so no minimizer exists in `(x 0, x 1)` and the unique minimizer on

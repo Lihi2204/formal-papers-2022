@@ -1,5 +1,7 @@
 # Shifted Compression Framework: Generalizations and Improvements (`arXiv:2206.10452v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Shifted Compression Framework: Generalizations and Improvements* by Egor Shulgin and Peter Richtárik (`arXiv:2206.10452v1`, 2022), constructed inside `namespace Papers.arxiv_2206_10452` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers and proved solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

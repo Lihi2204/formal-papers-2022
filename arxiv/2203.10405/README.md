@@ -1,11 +1,13 @@
-# IID Time Series Testing (`arXiv:2203.10405v1`)
+# IID Time Series Testing (`arXiv:2203.10405v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *IID Time Series Testing*
 - **Author(s)**: Andrey Sarantsev
 - **Copyright**: Copyright © 2022 Andrey Sarantsev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.10405 (`arXiv:2203.10405v1`); arXiv math.ST (2022)
+- **Source**: https://arxiv.org/abs/2203.10405 (`arXiv:2203.10405v2`); arXiv math.ST (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview & Scope
 
 This directory contains a Lean 4 formalization of the mathematical theory in Andrey Sarantsev,
-*IID Time Series Testing* (`arXiv:2203.10405v1`, source file `testing.tex`), under standard Lean
+*IID Time Series Testing* (`arXiv:2203.10405v2`, source file `testing.tex`), under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All mathematical definitions, assumptions, remarks, lemmas, theorems, and corollaries in
@@ -50,13 +52,13 @@ and `EuclideanSpace`).
 
 This file records typographical mathematical discrepancies observed in the compiled source
 `testing.tex` of Andrey Sarantsev, *IID Time Series Testing*
-(`arXiv:2203.10405v1`). Each entry gives the exact source location, a Lean 4 counterexample to the
+(`arXiv:2203.10405v2`). Each entry gives the exact source location, a Lean 4 counterexample to the
 literal statement on standard probability/matrix carriers, and the repaired formalization used
 in the main theorems.
 
-### 1. Assumption 3 Display Formula (`arXiv:2203.10405v1`, `testing.tex:340`)
+### 1. Assumption 3 Display Formula (`arXiv:2203.10405v2`, `testing.tex:340`)
 
-- **Compiled source**: `arXiv:2203.10405v1`, `testing.tex`, Section 3.1, Assumption 3 (line 340):
+- **Compiled source**: `arXiv:2203.10405v2`, `testing.tex`, Section 3.1, Assumption 3 (line 340):
   > "The distribution of $X$ has finite fourth moment: $\mathbb{E}[X^4] = 0$."
 - **Discrepancy**: The prose correctly states "finite fourth moment", whereas the display equation
   writes $\mathbb{E}[X^4] = 0$ instead of $\mathbb{E}[X^4] < \infty$. Because $X^4 \ge 0$, the
@@ -76,9 +78,9 @@ in the main theorems.
   (`tendstoInDistribution_boxPierceStat_simpleTestFunctions`,
   `tendstoInDistribution_ljungBoxStat_simpleTestFunctions`) hold.
 
-### 2. Whitening Matrix Factorization Orientation (`arXiv:2203.10405v1`, `testing.tex:226, 242, 371–374`)
+### 2. Whitening Matrix Factorization Orientation (`arXiv:2203.10405v2`, `testing.tex:226, 242, 371–374`)
 
-- **Compiled source**: `arXiv:2203.10405v1`, `testing.tex`, Section 2.2 (lines 226 and 242) and
+- **Compiled source**: `arXiv:2203.10405v2`, `testing.tex`, Section 2.2 (lines 226 and 242) and
   Section 3.2, proof of Corollary 8 (lines 371–374):
   - Line 226 defines a continuous map $\Phi : \mathcal{P}(n) \to \mathbb{R}^{n \times n}$ by the
     condition $\Phi(A)\Phi(A)' = A^{-1}$ (explicitly allowing non-symmetric $\Phi(A)$), and

@@ -52,7 +52,7 @@ hypergraphs, formalized under standard Lean axioms on `TauCeti.UniformHypergraph
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2211.14101v1`):
+- `main.tex` (`arXiv:2211.14101v2`):
   - Abstract and Section 1 definitions (`IsATransversal`, `IsMaximalATransversal`,
     `IsHypergraphIndep`, `IsStronglyIndep`, `msisCount`, `IsKPartite`, `HasNoIsolatedVertices`).
   -  (`misMax`, `moonMoserBound`, `moonMoserNat`).

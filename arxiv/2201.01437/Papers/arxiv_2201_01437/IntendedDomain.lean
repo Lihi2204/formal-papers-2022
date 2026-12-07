@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ ellipsoidal uncertainty, six-block second-order cone programming (SOCP) robust c
 worst-case demand subproblem, iterative method of successive averages (MSA) solution procedure,
 rolling-horizon rollout policy, and stochastic incident-duration extension from Baichuan Mo,
 Haris N. Koutsopoulos, Max Zuo-Jun Shen, and Jinhua Zhao, *Robust Path Recommendations During
-Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437`).
+Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437v2`).
 
 ## Main declarations
 
@@ -55,24 +55,23 @@ Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437`).
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (, lines 683–756):
-  - Lines 683–695 (CTA Blue Line suspension between Harlem and Jefferson Park toward the Loop, four
+- `main.tex`, Section 5 (Case study design, lines 704–786):
+  - Lines 704–717 (CTA Blue Line suspension between Harlem and Jefferson Park toward the Loop, four
     corridor route alternatives, and total demand budget $\Gamma = 1.1$): `ctaRoutes`,
     `card_ctaPathIndex`, `ctaGamma`, `one_lt_ctaGamma`.
-  - Lines 697–712 (16 January workday baselines with $10\%$–$30\%$ leaving proportions, nominal
+  - Lines 721–732 (16 January workday baselines with $10\%$–$30\%$ leaving proportions, nominal
     demand $\bar{\boldsymbol{d}}$, correlated sample covariance $\boldsymbol{\Sigma} =
     \boldsymbol{D}\boldsymbol{D}^{\mathsf{T}}$, box and period bounds, and 80th-percentile Gaussian
     risk $\varepsilon = 0.2$): `ctaEps`, `ctaRho`, `ctaRho_pos`, `ctaLeaveProp`, `ctaWorkdayDemand`,
     `pairwise_ne_ctaWorkdayDemand`, `ctaSyntheticSamples`, `ctaNominalDemand`, `ctaLowerDemand`,
     `ctaUpperDemand`, `ctaPeriodLower`, `ctaPeriodUpper`, `ctaCholeskyFactor`,
     `sampleCovMatrix_ctaSyntheticSamples`, `posDef_ctaCovMatrix`.
-  - Lines 743–756 (uniform, capacity-based with zero suspended Blue Line capacity, and status-quo
+  - Lines 767–786 (uniform, capacity-based with zero suspended Blue Line capacity, and status-quo
     benchmarks): `ctaUniformShares`, `ctaRouteCap`, `ctaCapacityShares`, `ctaWaitProp`,
     `ctaTapInDelta`, `ctaStatusQuoShares`, `ctaBenchmarks_valid_and_distinct`.
-- Cross-section joint instantiation (Sections 3.2–4.2, ,
-  , , , ,
-  , ): `ctaSimulator_crowding_and_foa`,
-  `ctaStrictSlaterInterior`, `ctaAlgOutput`, `ctaRollingPolicy`,
+- Cross-section joint instantiation (Sections 3.1–4.2, Proposition 1, Lemma 1, `[RC]`,
+  `[WD]`, Algorithm 1, rolling horizon, and stochastic incident duration):
+  `ctaSimulator_crowding_and_foa`, `ctaStrictSlaterInterior`, `ctaAlgOutput`, `ctaRollingPolicy`,
   `ctaIntendedDomain_joint_nonvacuity`.
 
 ## Formalization Notes
@@ -471,6 +470,7 @@ def ctaOffloadJourney (_ : Fin 2) : PassengerJourney (Fin 3) (Fin 4) := ⟨0, [�
 private def ctaPreDisruptionLoading : NetworkLoading (Fin 3) (Fin 4) (Fin 2) :=
   { onboard := fun veh ↦ if veh = 99 then [0, 1] else []
     queue := fun _ ↦ []
+    pendingTransfers := fun _ ↦ []
     remLegs := fun _ ↦ [⟨0, 2, 0, 0⟩]
     entered := fun _ ↦ true
     platformArrivalTime := fun _ ↦ 0
@@ -573,9 +573,14 @@ theorem ctaSimulator_crowding_and_foa :
     · simp only [hq, List.mem_singleton] at hmem0 hmem1
       exact absurd (hmem0.trans hmem1.symm) (by decide)
     · simp
+  have htr_nil : arrivedTransferPassengers ctaOffloadedLoading 0
+      (ctaVehicleFleet 0).line 5 = [] :=
+    arrivedTransferPassengers_eq_nil_of_pendingTransfers_nil 5
+      (by simp [ctaOffloadedLoading, ctaPreDisruptionLoading])
   have hpre_len : 2 ≤ (preDepartureQueue ctaOffloadJourney ctaVehicleFleet [0, 1]
       ctaOffloadedLoading 0 0 5).length := by
-    rw [preDepartureQueue_def, List.length_append]
+    rw [preDepartureQueue_eq_queue_append_newTapIn_of_arrivedTransfer_nil _ _ _ _ htr_nil,
+      List.length_append]
     change 2 ≤ (ctaOffloadedLoading.queue (0, 1)).length + _; omega
   have honb_le := (respectsVehicleCapacity_iff ctaVehicleFleet ctaOffloadedLoading).mp hoff_cap 0
   have hstep_eq : ctaPostDepartureLoading =
@@ -612,16 +617,17 @@ noncomputable def ctaSolveRC (Z : ℝ) (β : PathIndex (Fin 2) (Fin 2) (fun _ �
   (exists_isMinOn_linearizedShareTime Z ctaRefFlow β ctaNominalDemand
     (Or.inr fun _ ↦ inferInstance)).choose
 
-/-- Worst-case perturbation `z*(p) ∈ ctaUncertaintySet` solving `[WD(p)]`. -/
+/-- Worst-case perturbation `z*(β, p) ∈ ctaUncertaintySet` solving `[WD(β, p)]`. -/
 noncomputable def ctaWorstCasePerturbation
-    (p : PathIndex (Fin 2) (Fin 2) (fun _ ↦ Fin 4) → ℝ) : EuclideanSpace ℝ (Fin 2 × Fin 2) :=
+    (β p : PathIndex (Fin 2) (Fin 2) (fun _ ↦ Fin 4) → ℝ) :
+    EuclideanSpace ℝ (Fin 2 × Fin 2) :=
   (exists_isMaxOn_worstCaseDemand
-    ⟨0, interior_subset zero_mem_interior_ctaUncertaintySet⟩ ctaBeta p).choose
+    ⟨0, interior_subset zero_mem_interior_ctaUncertaintySet⟩ β p).choose
 
-/-- Worst-case OD demand solver `d*(p) = d̄ + D z*(p)` used across MSA iterations. -/
-noncomputable def ctaSolveWD (p : PathIndex (Fin 2) (Fin 2) (fun _ ↦ Fin 4) → ℝ) :
+/-- Worst-case OD demand solver `d*(β, p) = d̄ + D z*(β, p)` used across MSA iterations. -/
+noncomputable def ctaSolveWD (β p : PathIndex (Fin 2) (Fin 2) (fun _ ↦ Fin 4) → ℝ) :
     Fin 2 × Fin 2 → ℝ :=
-  perturbedDemand ctaNominalDemand ctaCholeskyFactor (ctaWorstCasePerturbation p)
+  perturbedDemand ctaNominalDemand ctaCholeskyFactor (ctaWorstCasePerturbation β p)
 
 /-- Best-window output path-share profile returned by `algOverallOutput` on the CTA instance. -/
 noncomputable def ctaAlgOutput (T_cvg t : ℕ) : PathIndex (Fin 2) (Fin 2) (fun _ ↦ Fin 4) → ℝ :=

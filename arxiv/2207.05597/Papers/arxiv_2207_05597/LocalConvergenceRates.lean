@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Ill-Case Sublinear Descent and Local Convergence Rates of (PG) (Lemma 2.2)
 
 One-step sublinear objective descent of projected gradient sequences `(PG)` in the ill case and
-Lemma 2.2 (`\label{le:rate}`, Jiang and Li 2022, Theorem 5.1) establishing local linear and
+Lemma 2.2 (lines 225–232, Jiang and Li 2022, Theorem 5.1) establishing local linear and
 sublinear convergence rates of `(PG)` on `(TRS)`.
 
 ## Main declarations
@@ -30,19 +30,21 @@ sublinear convergence rates of `(PG)` on `(TRS)`.
 
 ## Source correspondence
 
-- `TRS_Solving_0711.tex` (`arXiv:2207.05597`):
-  - `\label{le:rate}` (lines 225–232): `jiang_li_local_convergence_rate`.
+- `TRS_Solving_0711.tex` (`arXiv:2207.05597v1`):
+  - Lemma 2.2 (lines 225–232): `jiang_li_local_convergence_rate`.
 
 ## Formalization Notes
 
 - In `TRS_Solving_0711.tex:229`, the well-case display in Lemma 2.2 prints the
   exponent `k` instead of `k - K` on `(M^2 / (M^2 + 1))`. `jiang_li_local_convergence_rate`
-  states the corrected exponent `k - K`, and
+  states the corrected exponent `k - K` with the problem-and-stepsize constant `M > 0` quantified
+  uniformly outside the sequence, limit point `xStar`, and neighborhood radius `ε`, and
   `jiang_li_local_convergence_rate_raw_exponent_false` exhibits a concrete 1D counterexample
-  (`H = (1)`, `c = 0`, `η = 1 / 2`, `x⁰ = 1`, `K = 1`) refuting the unshifted exponent `k`.
+  (`H = (1)`, `c = 0`, `L = 1`, `η = 1 / 2`, `x⁰ = 1`, for every `K > 0` at `k = K`) refuting the
+  unshifted exponent `k`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Set
 open scoped Matrix.Norms.L2Operator Topology
@@ -530,29 +532,24 @@ private lemma illCase_step_tangent {H : Matrix ι ι ℝ} (hH : H.IsHermitian) {
 
 private lemma sublinear_step_of_isIllCase [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
     {c : ι → ℝ} {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L)
-    (hill : IsIllCase H c) {xStar : EuclideanSpace ℝ ι} (hxStar : IsTrsGlobalMin H c xStar) :
+    (hill : IsIllCase H c) :
     ∃ γ ε₀ : ℝ, 0 < γ ∧ 0 < ε₀ ∧
-      ∀ x ∈ unitBall ι, ‖x - xStar‖ ≤ ε₀ →
-        γ * (trsObj H c x - trsObj H c xStar) ^ ((3 : ℝ) / 2) ≤
-          (trsObj H c x - trsObj H c xStar) - (trsObj H c (pgStep H c η x) - trsObj H c xStar) := by
+      ∀ {xStar : EuclideanSpace ℝ ι}, IsTrsGlobalMin H c xStar →
+        ∀ x ∈ unitBall ι, ‖x - xStar‖ ≤ ε₀ →
+          γ * (trsObj H c x - trsObj H c xStar) ^ ((3 : ℝ) / 2) ≤
+            (trsObj H c x - trsObj H c xStar) -
+              (trsObj H c (pgStep H c η x) - trsObj H c xStar) := by
   have hc₀ : 0 < 1 / η - opNormMat H / 2 := by
     have h1 : η * L < 2 := (lt_div_iff₀ hL).mp hηL
     have h2 : η * opNormMat H ≤ η * L := mul_le_mul_of_nonneg_left hHL hη0.le
     have h3 : opNormMat H / 2 < 1 / η := by rw [div_lt_div_iff₀ two_pos hη0]; linarith
     linarith
   set c₀ := 1 / η - opNormMat H / 2
-  obtain ⟨lamStar, ⟨hKKT, _⟩, _⟩ := (isTrsGlobalMin_iff_existsUnique_kkt hH c xStar).mp hxStar
   rcases hill with ⟨hhard, ⟨x₀, lam₀, hgmin₀, hKKT₀, hlam₀⟩, hpinv_eq1⟩
-  have hlamStar : lamStar = -minEig H :=
-    (isTrsGlobalMin_unique_lam hH hxStar hKKT hgmin₀ hKKT₀).trans hlam₀
-  have hB_eq : H + lamStar • 1 = H - minEig H • 1 := shifted_eq_sub_minEig hlamStar
+  let lamStar : ℝ := -minEig H
+  have hB_eq : H + lamStar • 1 = H - minEig H • 1 := shifted_eq_sub_minEig rfl
   set B := H - minEig H • 1
-  have hKKT_c := hKKT
-  rw [isTrsKKT_iff] at hKKT_c
-  have hlam_nn : 0 ≤ lamStar := hKKT_c.1
-  have hstat_B : B.mulVec xStar.ofLp = -c := by
-    rw [← hB_eq]
-    exact hKKT_c.2.1
+  have hlam_nn : 0 ≤ lamStar := by dsimp [lamStar]; rw [← hlam₀]; exact hKKT₀.lam_nonneg
   set δ := spectralGap hH
   have hδ_pos : 0 < δ := spectralGap_pos hH
   set LB := opNormMat B
@@ -571,6 +568,47 @@ private lemma sublinear_step_of_isIllCase [Nonempty ι] {H : Matrix ι ι ℝ} (
         _ = c := by rw [B.mul_pinv_mul_self, hu]
     have hof : xmin.ofLp = -(B.pinv.mulVec c) := rfl
     rw [hof, mulVec_neg, h1]
+  let C := ‖WithLp.toLp 2 c‖ + 1
+  have hC_pos : 0 < C := by dsimp [C]; positivity
+  let S := 2 + 2 * η * (lamStar + LB)
+  have hS_pos : 0 < S := by positivity
+  let κ := min (1 / (8 * C)) (δ / (8 * C * (LB + 1)))
+  have hκ_pos : 0 < κ := lt_min (by positivity) (by positivity)
+  let δ_lam := if lamStar = 0 then 1 else (η * lamStar) / (4 * (1 + η * lamStar) * (1 + η * LB))
+  have hδ_lam_pos : 0 < δ_lam := by
+    dsimp [δ_lam]; split_ifs with h0
+    · exact zero_lt_one
+    · have hpos : 0 < lamStar := lt_of_le_of_ne hlam_nn (Ne.symm h0)
+      positivity
+  let ε₀ := min (3 / 16) (min (1 / (LB + lamStar + 1))
+    (min (δ * κ) (min (δ / (16 * (LB + 1))) δ_lam)))
+  have hε₀_pos : 0 < ε₀ :=
+    lt_min (by norm_num) (lt_min (by positivity)
+      (lt_min (by positivity) (lt_min (by positivity) hδ_lam_pos)))
+  let C_jump := max (2 * (LB + 1)) (LB * (3 * (1 + η * lamStar) + 2 * η * LB) ^ 2 + 1)
+  have hC_jump_ge : 2 * (LB + 1) ≤ C_jump := le_max_left _ _
+  have hC_jump_pos : 0 < C_jump := lt_of_lt_of_le (by positivity) hC_jump_ge
+  let c_u2 := δ ^ 2 / C_jump
+  have hc_u2_pos : 0 < c_u2 := by dsimp [c_u2]; positivity
+  let c_orth := ((2 * η) / (5 * S)) ^ 2
+  let c_tan := ((δ * η) / (14 * S * (LB + 1))) ^ 2
+  let c_1 := (κ / 2) ^ 2
+  let c_w1 := ((η / (2 * S)) ^ 2) * (κ * Real.sqrt c_u2)
+  let c_B := min (η ^ 2) (min c_orth (min c_tan c_1))
+  have hc_B_pos : 0 < c_B := by dsimp [c_B, c_orth, c_tan, c_1]; positivity
+  let c_low := min (1 / (4 * (lamStar + 1) ^ 2)) (min (c_B * c_u2) (c_w1 * c_u2))
+  have hc_low_pos : 0 < c_low := by dsimp [c_low, c_w1]; positivity
+  refine ⟨min (1 / 2) (c₀ * c_low), ε₀, lt_min (by norm_num) (mul_pos hc₀ hc_low_pos),
+    hε₀_pos, fun {xStar} hxStar x hx hx_close ↦ ?_⟩
+  obtain ⟨lam', ⟨hKKT', _⟩, _⟩ := (isTrsGlobalMin_iff_existsUnique_kkt hH c xStar).mp hxStar
+  have hlam' : lam' = lamStar :=
+    (isTrsGlobalMin_unique_lam hH hxStar hKKT' hgmin₀ hKKT₀).trans hlam₀
+  have hKKT : IsTrsKKT H c xStar lamStar := hlam' ▸ hKKT'
+  have hKKT_c := hKKT
+  rw [isTrsKKT_iff] at hKKT_c
+  have hstat_B : B.mulVec xStar.ofLp = -c := by
+    rw [← hB_eq]
+    exact hKKT_c.2.1
   have hxStar_eq_xmin : xStar = xmin := by
     have hdiff_B : B.mulVec (orthMinEigProj hH xStar - xmin).ofLp = 0 := by
       rw [WithLp.ofLp_sub, mulVec_sub, shifted_mulVec_orthMinEigProj, hstat_B, hxmin_stat, sub_self]
@@ -618,38 +656,6 @@ private lemma sublinear_step_of_isIllCase [Nonempty ι] {H : Matrix ι ι ℝ} (
       _ = xmin := by rw [hmin_zero, horth_eq, zero_add]
   have hxStar_norm1 : ‖xStar‖ = 1 := hxStar_eq_xmin ▸ hxmin_norm1
   have hxStar_proj0 : minEigProj hH xStar = 0 := hxStar_eq_xmin ▸ hxmin_proj0
-  let C := ‖WithLp.toLp 2 c‖ + 1
-  have hC_pos : 0 < C := by dsimp [C]; positivity
-  let S := 2 + 2 * η * (lamStar + LB)
-  have hS_pos : 0 < S := by positivity
-  let κ := min (1 / (8 * C)) (δ / (8 * C * (LB + 1)))
-  have hκ_pos : 0 < κ := lt_min (by positivity) (by positivity)
-  let δ_lam := if lamStar = 0 then 1 else (η * lamStar) / (4 * (1 + η * lamStar) * (1 + η * LB))
-  have hδ_lam_pos : 0 < δ_lam := by
-    dsimp [δ_lam]; split_ifs with h0
-    · exact zero_lt_one
-    · have hpos : 0 < lamStar := lt_of_le_of_ne hlam_nn (Ne.symm h0)
-      positivity
-  let ε₀ := min (3 / 16) (min (1 / (LB + lamStar + 1))
-    (min (δ * κ) (min (δ / (16 * (LB + 1))) δ_lam)))
-  have hε₀_pos : 0 < ε₀ :=
-    lt_min (by norm_num) (lt_min (by positivity)
-      (lt_min (by positivity) (lt_min (by positivity) hδ_lam_pos)))
-  let C_jump := max (2 * (LB + 1)) (LB * (3 * (1 + η * lamStar) + 2 * η * LB) ^ 2 + 1)
-  have hC_jump_ge : 2 * (LB + 1) ≤ C_jump := le_max_left _ _
-  have hC_jump_pos : 0 < C_jump := lt_of_lt_of_le (by positivity) hC_jump_ge
-  let c_u2 := δ ^ 2 / C_jump
-  have hc_u2_pos : 0 < c_u2 := by dsimp [c_u2]; positivity
-  let c_orth := ((2 * η) / (5 * S)) ^ 2
-  let c_tan := ((δ * η) / (14 * S * (LB + 1))) ^ 2
-  let c_1 := (κ / 2) ^ 2
-  let c_w1 := ((η / (2 * S)) ^ 2) * (κ * Real.sqrt c_u2)
-  let c_B := min (η ^ 2) (min c_orth (min c_tan c_1))
-  have hc_B_pos : 0 < c_B := by dsimp [c_B, c_orth, c_tan, c_1]; positivity
-  let c_low := min (1 / (4 * (lamStar + 1) ^ 2)) (min (c_B * c_u2) (c_w1 * c_u2))
-  have hc_low_pos : 0 < c_low := by dsimp [c_low, c_w1]; positivity
-  refine ⟨min (1 / 2) (c₀ * c_low), ε₀, lt_min (by norm_num) (mul_pos hc₀ hc_low_pos),
-    hε₀_pos, fun x hx hx_close ↦ ?_⟩
   have hx_ball_norm : ‖x‖ ≤ 1 := (mem_unitBall_iff ι x).mp hx
   set w := x - xStar
   set w₁ := minEigProj hH w
@@ -1061,11 +1067,12 @@ section JiangLiLocalRate
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Local convergence rate of projected gradient on `(TRS)`** (Lemma 2.2,
-Jiang and Li 2022, Theorem 5.1): if `seq` is generated by `(PG)` (`seq 0 ∈ B_n`,
-`seq (k + 1) = pgStep H c η (seq k)`) with constant stepsize `η ∈ (0, 2 / L)` (`0 < L`,
-`opNormMat H ≤ L`) and converges to a global minimizer `xStar` of `(TRS)`, then for any `ε > 0`
-there exist an index `K : ℕ` and a problem-and-stepsize constant `M > 0` such that
-`seq k ∈ Metric.closedBall xStar ε` for all `k ≥ K`, and:
+Jiang and Li 2022, Theorem 5.1): given `(H, c)` and constant stepsize `η ∈ (0, 2 / L)` (`0 < L`,
+`opNormMat H ≤ L`), there exists a constant `M > 0` depending only on the `(TRS)` problem data
+and `η` such that for any `(PG)` sequence `seq` (`seq 0 ∈ B_n`,
+`seq (k + 1) = pgStep H c η (seq k)`) converging to a global minimizer `xStar` of `(TRS)` and any
+`ε > 0`, there exists an index `K : ℕ` with `seq k ∈ Metric.closedBall xStar ε` for all `k ≥ K`,
+and:
 - in the **ill case** (`IsIllCase H c`), for all `k ≥ K`,
   `trsObj H c (seq k) - trsOptVal H c ≤ 1 / (((k - K : ℕ) : ℝ) /`
   `(2 * M ^ 2 + (3 / 2) * Real.sqrt (trsObj H c (seq K) - trsOptVal H c)) +`
@@ -1074,46 +1081,49 @@ there exist an index `K : ℕ` and a problem-and-stepsize constant `M > 0` such 
   `trsObj H c (seq k) - trsOptVal H c ≤`
   `(M ^ 2 / (M ^ 2 + 1)) ^ (k - K) * (trsObj H c (seq K) - trsOptVal H c)`. -/
 theorem jiang_li_local_convergence_rate [Nonempty ι] {H : Matrix ι ι ℝ} (hH : H.IsHermitian)
-    {c : ι → ℝ} {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L)
-    {seq : ℕ → EuclideanSpace ℝ ι} (hseq0 : seq 0 ∈ unitBall ι)
-    (hstep : ∀ k : ℕ, seq (k + 1) = pgStep H c η (seq k))
-    {xStar : EuclideanSpace ℝ ι} (hxStar : IsTrsGlobalMin H c xStar)
-    (hlim : Tendsto seq atTop (𝓝 xStar)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (K : ℕ) (M : ℝ), 0 < M ∧
-      (∀ k ≥ K, seq k ∈ Metric.closedBall xStar ε) ∧
-      (IsIllCase H c → ∀ k ≥ K,
-        trsObj H c (seq k) - trsOptVal H c ≤
-          1 / (((k - K : ℕ) : ℝ) /
-            (2 * M ^ 2 + (3 / 2) * Real.sqrt (trsObj H c (seq K) - trsOptVal H c)) +
-            1 / Real.sqrt (trsObj H c (seq K) - trsOptVal H c)) ^ 2) ∧
-      (IsWellCase H c → ∀ k ≥ K,
-        trsObj H c (seq k) - trsOptVal H c ≤
-          (M ^ 2 / (M ^ 2 + 1)) ^ (k - K) * (trsObj H c (seq K) - trsOptVal H c)) := by
+    (c : ι → ℝ) {L η : ℝ} (hL : 0 < L) (hHL : opNormMat H ≤ L) (hη0 : 0 < η) (hηL : η < 2 / L) :
+    ∃ M : ℝ, 0 < M ∧
+      ∀ {seq : ℕ → EuclideanSpace ℝ ι}, seq 0 ∈ unitBall ι →
+        (∀ k : ℕ, seq (k + 1) = pgStep H c η (seq k)) →
+        ∀ {xStar : EuclideanSpace ℝ ι}, IsTrsGlobalMin H c xStar →
+          Tendsto seq atTop (𝓝 xStar) →
+          ∀ {ε : ℝ}, 0 < ε →
+            ∃ K : ℕ,
+              (∀ k ≥ K, seq k ∈ Metric.closedBall xStar ε) ∧
+              (IsIllCase H c → ∀ k ≥ K,
+                trsObj H c (seq k) - trsOptVal H c ≤
+                  1 / (((k - K : ℕ) : ℝ) /
+                    (2 * M ^ 2 + (3 / 2) * Real.sqrt (trsObj H c (seq K) - trsOptVal H c)) +
+                    1 / Real.sqrt (trsObj H c (seq K) - trsOptVal H c)) ^ 2) ∧
+              (IsWellCase H c → ∀ k ≥ K,
+                trsObj H c (seq k) - trsOptVal H c ≤
+                  (M ^ 2 / (M ^ 2 + 1)) ^ (k - K) * (trsObj H c (seq K) - trsOptVal H c)) := by
   have hbdd : BddBelow (trsObj H c '' unitBall ι) :=
     ((isCompact_unitBall ι).image (continuous_trsObj H c)).bddBelow
-  have hopt_eq : trsOptVal H c = trsObj H c xStar :=
-    le_antisymm (csInf_le hbdd ⟨xStar, hxStar.1, rfl⟩)
-      (le_csInf ⟨trsObj H c xStar, ⟨xStar, hxStar.1, rfl⟩⟩ fun _ ⟨y, hy, hyeq⟩ ↦
-        hyeq ▸ hxStar.2 y hy)
-  have hseq_ball : ∀ k : ℕ, seq k ∈ unitBall ι := fun k ↦
-    Nat.rec hseq0 (fun n _ ↦ by rw [hstep n]; exact pgStep_mem_unitBall H c η (seq n)) k
-  let Δ : ℕ → ℝ := fun k ↦ trsObj H c (seq k) - trsOptVal H c
-  have hΔ_nn : ∀ k : ℕ, 0 ≤ Δ k := fun k ↦ by
-    dsimp [Δ]; rw [hopt_eq]; linarith [hxStar.2 (seq k) (hseq_ball k)]
   by_cases hill : IsIllCase H c
   · obtain ⟨γ, ε₀, hγ_pos, hε₀_pos, hsub⟩ :=
-      sublinear_step_of_isIllCase hH hL hHL hη0 hηL hill hxStar
-    obtain ⟨K, hK⟩ := Metric.tendsto_atTop.mp hlim (min ε ε₀) (lt_min hε hε₀_pos)
+      sublinear_step_of_isIllCase hH hL hHL hη0 hηL hill
     let M : ℝ := Real.sqrt (1 / γ) + 1
     have hM_pos : 0 < M := by positivity
-    refine ⟨K, M, hM_pos, fun k hk ↦ Metric.mem_closedBall.mpr
+    refine ⟨M, hM_pos, fun {seq} hseq0 hstep {xStar} hxStar hlim {ε} hε ↦ ?_⟩
+    have hopt_eq : trsOptVal H c = trsObj H c xStar :=
+      le_antisymm (csInf_le hbdd ⟨xStar, hxStar.1, rfl⟩)
+        (le_csInf ⟨trsObj H c xStar, ⟨xStar, hxStar.1, rfl⟩⟩ fun _ ⟨y, hy, hyeq⟩ ↦
+          hyeq ▸ hxStar.2 y hy)
+    have hseq_ball : ∀ k : ℕ, seq k ∈ unitBall ι := fun k ↦
+      Nat.rec hseq0 (fun n _ ↦ by rw [hstep n]; exact pgStep_mem_unitBall H c η (seq n)) k
+    let Δ : ℕ → ℝ := fun k ↦ trsObj H c (seq k) - trsOptVal H c
+    have hΔ_nn : ∀ k : ℕ, 0 ≤ Δ k := fun k ↦ by
+      dsimp [Δ]; rw [hopt_eq]; linarith [hxStar.2 (seq k) (hseq_ball k)]
+    obtain ⟨K, hK⟩ := Metric.tendsto_atTop.mp hlim (min ε ε₀) (lt_min hε hε₀_pos)
+    refine ⟨K, fun k hk ↦ Metric.mem_closedBall.mpr
       ((hK k hk).le.trans (min_le_left _ _)), fun _ k hk ↦ ?_,
       fun hwell ↦ ((isWellCase_iff_not_isIllCase hH c).mp hwell hill).elim⟩
     have hrec_pow : ∀ j ≥ K, γ * (Δ j) ^ ((1 : ℝ) + 1 / 2) ≤ Δ j - Δ (j + 1) := by
       intro j hj
       have hj_close : ‖seq j - xStar‖ ≤ ε₀ :=
         (dist_eq_norm (seq j) xStar ▸ (hK j hj).le).trans (min_le_right _ _)
-      have h1 := hsub (seq j) (hseq_ball j) hj_close
+      have h1 := hsub hxStar (seq j) (hseq_ball j) hj_close
       rw [← hstep j, ← hopt_eq] at h1
       dsimp [Δ]
       rw [show (1 : ℝ) + 1 / 2 = (3 : ℝ) / 2 by norm_num]
@@ -1158,41 +1168,69 @@ theorem jiang_li_local_convergence_rate [Nonempty ι] {H : Matrix ι ι ℝ} (hH
         field_simp [hsK_pos.ne']; ring
       exact hanch.trans (hident ▸ hinv_le)
   · have hwell : IsWellCase H c := (isWellCase_iff_not_isIllCase hH c).mpr hill
-    obtain ⟨lamStar, ⟨hKKT, _⟩, _⟩ := (isTrsGlobalMin_iff_existsUnique_kkt hH c xStar).mp hxStar
-    have hex_lin : ∃ (K : ℕ) (γ : ℝ), 0 < γ ∧
-        (∀ k ≥ K, seq k ∈ Metric.closedBall xStar ε) ∧
-        (∀ j ≥ K, γ * Δ j ≤ Δ j - Δ (j + 1)) := by
+    obtain ⟨x₀, hx₀_mem, hx₀_min⟩ :=
+      (isCompact_unitBall ι).exists_isMinOn (nonempty_unitBall ι)
+        (continuous_trsObj H c).continuousOn
+    have hx₀ : IsTrsGlobalMin H c x₀ := ⟨hx₀_mem, fun y hy ↦ hx₀_min hy⟩
+    obtain ⟨lam₀, ⟨hKKT₀, _⟩, _⟩ := (isTrsGlobalMin_iff_existsUnique_kkt hH c x₀).mp hx₀
+    have hex_lin : ∃ γ : ℝ, 0 < γ ∧
+        ∀ {seq : ℕ → EuclideanSpace ℝ ι}, seq 0 ∈ unitBall ι →
+          (∀ k : ℕ, seq (k + 1) = pgStep H c η (seq k)) →
+          ∀ {xStar : EuclideanSpace ℝ ι}, IsTrsGlobalMin H c xStar →
+            Tendsto seq atTop (𝓝 xStar) →
+            ∀ {ε : ℝ}, 0 < ε →
+              ∃ K : ℕ,
+                (∀ k ≥ K, seq k ∈ Metric.closedBall xStar ε) ∧
+                (∀ j ≥ K, γ * (trsObj H c (seq j) - trsObj H c xStar) ≤
+                  (trsObj H c (seq j) - trsObj H c xStar) -
+                    (trsObj H c (seq (j + 1)) - trsObj H c xStar)) := by
       rcases hwell with heasy | hhardI | hhardII
-      · obtain ⟨γ, ε₀, hγ_pos, hε₀_pos, hlin⟩ := linear_step_of_gt_neg_minEig hH hL hHL hη0 hηL hKKT
-          (easyCase_imp_gt_neg_minEig hH heasy hxStar hKKT)
-        obtain ⟨K, hK⟩ := Metric.tendsto_atTop.mp hlim (min ε ε₀) (lt_min hε hε₀_pos)
-        refine ⟨K, γ, hγ_pos,
-          fun k hk ↦ Metric.mem_closedBall.mpr ((hK k hk).le.trans (min_le_left _ _)),
-          fun j hj ↦ ?_⟩
-        have h1 := hlin (seq j) (hseq_ball j)
-          ((dist_eq_norm (seq j) xStar ▸ (hK j hj).le).trans (min_le_right _ _))
-        rw [← hstep j, ← hopt_eq] at h1
-        dsimp [Δ]; linarith only [h1]
-      · obtain ⟨γ, ε₀, hγ_pos, hε₀_pos, hlin⟩ := linear_step_of_gt_neg_minEig hH hL hHL hη0 hηL hKKT
-          (hhardI.2 xStar lamStar hxStar hKKT)
-        obtain ⟨K, hK⟩ := Metric.tendsto_atTop.mp hlim (min ε ε₀) (lt_min hε hε₀_pos)
-        refine ⟨K, γ, hγ_pos,
-          fun k hk ↦ Metric.mem_closedBall.mpr ((hK k hk).le.trans (min_le_left _ _)),
-          fun j hj ↦ ?_⟩
-        have h1 := hlin (seq j) (hseq_ball j)
-          ((dist_eq_norm (seq j) xStar ▸ (hK j hj).le).trans (min_le_right _ _))
-        rw [← hstep j, ← hopt_eq] at h1
-        dsimp [Δ]; linarith only [h1]
       · obtain ⟨γ, ε₀, hγ_pos, hε₀_pos, hlin⟩ :=
-          linear_step_of_isHardCaseII hH hL hHL hη0 hηL hhardII hxStar
+          linear_step_of_gt_neg_minEig hH hL hHL hη0 hηL hKKT₀.lam_nonneg
+            (easyCase_imp_gt_neg_minEig hH heasy hx₀ hKKT₀)
+        refine ⟨γ, hγ_pos, fun {seq} hseq0 hstep {xStar} hxStar hlim {ε} hε ↦ ?_⟩
+        obtain ⟨lamStar, ⟨hKKT, _⟩, _⟩ :=
+          (isTrsGlobalMin_iff_existsUnique_kkt hH c xStar).mp hxStar
+        have hlam_eq : lamStar = lam₀ :=
+          isTrsGlobalMin_unique_lam hH hxStar hKKT hx₀ hKKT₀
+        have hKKT' : IsTrsKKT H c xStar lam₀ := hlam_eq ▸ hKKT
+        have hseq_ball : ∀ k : ℕ, seq k ∈ unitBall ι := fun k ↦
+          Nat.rec hseq0 (fun n _ ↦ by rw [hstep n]; exact pgStep_mem_unitBall H c η (seq n)) k
+        obtain ⟨K, hK⟩ := Metric.tendsto_atTop.mp hlim (min ε ε₀) (lt_min hε hε₀_pos)
+        refine ⟨K, fun k hk ↦ Metric.mem_closedBall.mpr ((hK k hk).le.trans (min_le_left _ _)),
+          fun j hj ↦ ?_⟩
+        have h1 := hlin hKKT' (seq j) (hseq_ball j)
+          ((dist_eq_norm (seq j) xStar ▸ (hK j hj).le).trans (min_le_right _ _))
+        rwa [← hstep j] at h1
+      · obtain ⟨γ, ε₀, hγ_pos, hε₀_pos, hlin⟩ :=
+          linear_step_of_gt_neg_minEig hH hL hHL hη0 hηL hKKT₀.lam_nonneg
+            (hhardI.2 x₀ lam₀ hx₀ hKKT₀)
+        refine ⟨γ, hγ_pos, fun {seq} hseq0 hstep {xStar} hxStar hlim {ε} hε ↦ ?_⟩
+        obtain ⟨lamStar, ⟨hKKT, _⟩, _⟩ :=
+          (isTrsGlobalMin_iff_existsUnique_kkt hH c xStar).mp hxStar
+        have hlam_eq : lamStar = lam₀ :=
+          isTrsGlobalMin_unique_lam hH hxStar hKKT hx₀ hKKT₀
+        have hKKT' : IsTrsKKT H c xStar lam₀ := hlam_eq ▸ hKKT
+        have hseq_ball : ∀ k : ℕ, seq k ∈ unitBall ι := fun k ↦
+          Nat.rec hseq0 (fun n _ ↦ by rw [hstep n]; exact pgStep_mem_unitBall H c η (seq n)) k
+        obtain ⟨K, hK⟩ := Metric.tendsto_atTop.mp hlim (min ε ε₀) (lt_min hε hε₀_pos)
+        refine ⟨K, fun k hk ↦ Metric.mem_closedBall.mpr ((hK k hk).le.trans (min_le_left _ _)),
+          fun j hj ↦ ?_⟩
+        have h1 := hlin hKKT' (seq j) (hseq_ball j)
+          ((dist_eq_norm (seq j) xStar ▸ (hK j hj).le).trans (min_le_right _ _))
+        rwa [← hstep j] at h1
+      · obtain ⟨γ, hγ_pos, hlin⟩ :=
+          linear_step_of_isHardCaseII hH hL hHL hη0 hηL hhardII
+        refine ⟨γ, hγ_pos, fun {seq} hseq0 hstep {xStar} hxStar hlim {ε} hε ↦ ?_⟩
+        obtain ⟨ε₀, hε₀_pos, hlin_x⟩ := hlin hxStar
+        have hseq_ball : ∀ k : ℕ, seq k ∈ unitBall ι := fun k ↦
+          Nat.rec hseq0 (fun n _ ↦ by rw [hstep n]; exact pgStep_mem_unitBall H c η (seq n)) k
         obtain ⟨K₀, hK₀⟩ := Metric.tendsto_atTop.mp hlim (min ε ε₀) (lt_min hε hε₀_pos)
-        refine ⟨K₀ + 1, γ, hγ_pos, fun k hk ↦ Metric.mem_closedBall.mpr
+        refine ⟨K₀ + 1, fun k hk ↦ Metric.mem_closedBall.mpr
           ((hK₀ k (by omega)).le.trans (min_le_left _ _)), fun j hj ↦ ?_⟩
-        have h1 := hlin seq K₀ (fun m _ ↦ hstep m) (fun m hm ↦ ⟨hseq_ball m,
+        exact hlin_x seq K₀ (fun m _ ↦ hstep m) (fun m hm ↦ ⟨hseq_ball m,
           (dist_eq_norm (seq m) xStar ▸ (hK₀ m hm).le).trans (min_le_right _ _)⟩) j hj
-        rw [← hopt_eq] at h1
-        dsimp [Δ]; linarith only [h1]
-    obtain ⟨K, γ, hγ_pos, hball_K, hrec_lin⟩ := hex_lin
+    obtain ⟨γ, hγ_pos, hex_K⟩ := hex_lin
     let γ' := min (1 / 2) γ
     have hγ'_pos : 0 < γ' := lt_min (by norm_num) hγ_pos
     have hγ'_le : γ' ≤ 1 / 2 := min_le_left _ _
@@ -1201,70 +1239,151 @@ theorem jiang_li_local_convergence_rate [Nonempty ι] {H : Matrix ι ι ℝ} (hH
     have hM_sq : M ^ 2 = (1 - γ') / γ' := Real.sq_sqrt (div_nonneg (by linarith) hγ'_pos.le)
     have hratio : M ^ 2 / (M ^ 2 + 1) = 1 - γ' := by
       rw [hM_sq]; field_simp [hγ'_pos.ne']; ring
-    refine ⟨K, M, hM_pos, hball_K, fun hill' ↦ (hill hill').elim, fun _ k hk ↦ ?_⟩
+    refine ⟨M, hM_pos, fun {seq} hseq0 hstep {xStar} hxStar hlim {ε} hε ↦ ?_⟩
+    have hopt_eq : trsOptVal H c = trsObj H c xStar :=
+      le_antisymm (csInf_le hbdd ⟨xStar, hxStar.1, rfl⟩)
+        (le_csInf ⟨trsObj H c xStar, ⟨xStar, hxStar.1, rfl⟩⟩ fun _ ⟨y, hy, hyeq⟩ ↦
+          hyeq ▸ hxStar.2 y hy)
+    have hseq_ball : ∀ k : ℕ, seq k ∈ unitBall ι := fun k ↦
+      Nat.rec hseq0 (fun n _ ↦ by rw [hstep n]; exact pgStep_mem_unitBall H c η (seq n)) k
+    let Δ : ℕ → ℝ := fun k ↦ trsObj H c (seq k) - trsOptVal H c
+    have hΔ_nn : ∀ k : ℕ, 0 ≤ Δ k := fun k ↦ by
+      dsimp [Δ]; rw [hopt_eq]; linarith [hxStar.2 (seq k) (hseq_ball k)]
+    obtain ⟨K, hball_K, hrec_lin⟩ := hex_K hseq0 hstep hxStar hlim hε
+    refine ⟨K, hball_K, fun hill' ↦ (hill hill').elim, fun _ k hk ↦ ?_⟩
     have hlin_pow := Optimization.linear_descent_le_pow (fun j _ ↦ hΔ_nn j)
-      (fun j hj ↦ (mul_le_mul_of_nonneg_right (min_le_right (1 / 2) γ) (hΔ_nn j)).trans
-        (hrec_lin j hj)) hk
+      (fun j hj ↦ by
+        have h1 := hrec_lin j hj
+        rw [← hopt_eq] at h1
+        exact (mul_le_mul_of_nonneg_right (min_le_right (1 / 2) γ) (hΔ_nn j)).trans h1) hk
     change Δ k ≤ _
     rwa [hratio]
 
 /-- Counterexample refuting the unshifted exponent `k` printed at `TRS_Solving_0711.tex:229`:
-for `H = (1)`, `c = 0`, `η = 1 / 2`, and `x⁰ = 1`, at `k = K = 1` we have `f(x¹) - f* = 1 / 8 > 0`,
-whereas `(M² / (M² + 1))¹ (f(x¹) - f*) < 1 / 8` for every `M > 0`. -/
+for `H = (1)`, `c = 0`, `L = 1`, `η = 1 / 2`, and `x⁰ = 1`, all hypotheses of Lemma 2.2 hold
+(`IsWellCase H c` holds, `seq k = 2⁻ᵏ → 0`, and `0` is a global minimizer), yet for every `M > 0`
+and every `K > 0`, at `k = K` we have `f(x^K) - f* = (1 / 2) * 4⁻ᴷ > 0`, whereas
+`(M² / (M² + 1))^K (f(x^K) - f*) < f(x^K) - f*`. -/
 theorem jiang_li_local_convergence_rate_raw_exponent_false :
     let H : Matrix (Fin 1) (Fin 1) ℝ := !![1]
     let c : Fin 1 → ℝ := ![0]
-    let seq := pgSeq H c (1 / 2) (WithLp.toLp 2 ![1])
-    ∀ M : ℝ, 0 < M →
-      ¬ (trsObj H c (seq 1) - trsOptVal H c ≤
-          (M ^ 2 / (M ^ 2 + 1)) ^ (1 : ℕ) * (trsObj H c (seq 1) - trsOptVal H c)) := by
-  intro H c seq M hM
-  have hzero_mem : (0 : EuclideanSpace ℝ (Fin 1)) ∈ unitBall (Fin 1) := by
+    let L : ℝ := 1
+    let η : ℝ := 1 / 2
+    let seq := pgSeq H c η (WithLp.toLp 2 ![1])
+    let xStar : EuclideanSpace ℝ (Fin 1) := 0
+    H.IsHermitian ∧ 0 < L ∧ opNormMat H ≤ L ∧ 0 < η ∧ η < 2 / L ∧
+      seq 0 ∈ unitBall (Fin 1) ∧ (∀ k : ℕ, seq (k + 1) = pgStep H c η (seq k)) ∧
+      IsTrsGlobalMin H c xStar ∧ Tendsto seq atTop (𝓝 xStar) ∧ IsWellCase H c ∧
+      ∀ M : ℝ, 0 < M → ∀ K : ℕ, 0 < K →
+        ¬ (trsObj H c (seq K) - trsOptVal H c ≤
+            (M ^ 2 / (M ^ 2 + 1)) ^ K * (trsObj H c (seq K) - trsOptVal H c)) := by
+  intro H c L η seq xStar
+  have hH : H.IsHermitian := by
+    ext i j; fin_cases i; fin_cases j; simp [H]
+  have hop : opNormMat H ≤ L := by
+    rw [opNormMat_def, Matrix.l2_opNorm_def]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num [L]) fun x ↦ ?_
+    change ‖(EuclideanSpace.equiv (Fin 1) ℝ).symm (H.mulVec x.ofLp)‖ ≤ L * ‖x‖
+    have hmul : (EuclideanSpace.equiv (Fin 1) ℝ).symm (H.mulVec x.ofLp) = x := by
+      ext i; fin_cases i; simp [H, dotProduct]
+    rw [hmul, show L = 1 by rfl, one_mul]
+  have hx₀_mem : seq 0 ∈ unitBall (Fin 1) := by
+    rw [mem_unitBall_iff]
+    have hsq : ‖seq 0‖ ^ 2 ≤ 1 := by
+      rw [norm_euclidean_sq]
+      simp [seq, dotProduct]
+    nlinarith [norm_nonneg (seq 0)]
+  have hxStar_mem : xStar ∈ unitBall (Fin 1) := by
     rw [mem_unitBall_iff, norm_zero]; exact zero_le_one
+  have hxStar_gmin : IsTrsGlobalMin H c xStar := by
+    refine ⟨hxStar_mem, fun y _ ↦ ?_⟩
+    rw [trsObj_def, trsObj_def]
+    simp [xStar, H, c, dotProduct, mulVec]
+    nlinarith [sq_nonneg (y.ofLp 0)]
   have hopt : trsOptVal H c = 0 := by
     rw [trsOptVal_def]
     refine le_antisymm ?_ ?_
-    · refine csInf_le ⟨0, ?_⟩ ⟨0, hzero_mem, by simp [trsObj_def, H, c]⟩
+    · refine csInf_le ⟨0, ?_⟩ ⟨0, hxStar_mem, by simp [trsObj_def, H, c]⟩
       rintro _ ⟨y, _, rfl⟩
       rw [trsObj_def]
       simp [H, c, dotProduct, mulVec]
       nlinarith [sq_nonneg (y.ofLp 0)]
-    · refine le_csInf ⟨0, ⟨0, hzero_mem, by simp [trsObj_def, H, c]⟩⟩ ?_
+    · refine le_csInf ⟨0, ⟨0, hxStar_mem, by simp [trsObj_def, H, c]⟩⟩ ?_
       rintro _ ⟨y, _, rfl⟩
       rw [trsObj_def]
       simp [H, c, dotProduct, mulVec]
       nlinarith [sq_nonneg (y.ofLp 0)]
-  have hseq1 : seq 1 = WithLp.toLp 2 ![1 / 2] := by
-    have hstep0 : WithLp.toLp 2 ![1] - (1 / (2 : ℝ)) • trsGrad H c (WithLp.toLp 2 ![1]) =
-        WithLp.toLp 2 ![1 / 2] := by
-      ext i; fin_cases i
-      simp [trsGrad_apply, H, c, mulVec, dotProduct]
-      norm_num
-    have hmem : WithLp.toLp 2 ![(1 : ℝ) / 2] ∈ unitBall (Fin 1) := by
-      rw [mem_unitBall_iff]
-      have hsq : ‖(WithLp.toLp 2 ![(1 : ℝ) / 2] : EuclideanSpace ℝ (Fin 1))‖ ^ 2 ≤ 1 := by
-        rw [norm_euclidean_sq]
-        simp [dotProduct]
-        norm_num
-      nlinarith [norm_nonneg (WithLp.toLp 2 ![(1 : ℝ) / 2] : EuclideanSpace ℝ (Fin 1))]
-    have hproj : Optimization.metricProj (unitBall (Fin 1)) (WithLp.toLp 2 ![(1 : ℝ) / 2]) =
-        WithLp.toLp 2 ![(1 : ℝ) / 2] := by
-      let y : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![(1 : ℝ) / 2]
-      have h1 := Optimization.inner_sub_metricProj_le_zero
-        (nonempty_unitBall (Fin 1)) (isCompact_unitBall (Fin 1)).isClosed (convex_unitBall (Fin 1))
-        y hmem
-      rw [real_inner_self_eq_norm_sq] at h1
-      have hnorm0 : ‖y - Optimization.metricProj (unitBall (Fin 1)) y‖ = 0 := by
-        nlinarith [norm_nonneg (y - Optimization.metricProj (unitBall (Fin 1)) y)]
-      exact (sub_eq_zero.mp (norm_eq_zero.mp hnorm0)).symm
-    dsimp [seq]
-    rw [pgStep_def, hstep0, hproj]
-  have hval1 : trsObj H c (seq 1) = 1 / 8 := by
-    rw [hseq1, trsObj_def]
+  have hseq_eq : ∀ k : ℕ, seq k = WithLp.toLp 2 ![(1 / 2 : ℝ) ^ k] := by
+    intro k
+    induction k with
+    | zero => simp [seq]
+    | succ k ih =>
+      rw [show seq (k + 1) = pgStep H c η (seq k) from rfl, ih]
+      have hstep : WithLp.toLp 2 ![(1 / 2 : ℝ) ^ k] -
+          η • trsGrad H c (WithLp.toLp 2 ![(1 / 2 : ℝ) ^ k]) =
+          WithLp.toLp 2 ![(1 / 2 : ℝ) ^ (k + 1)] := by
+        ext i; fin_cases i
+        simp [trsGrad_apply, H, c, η, mulVec, dotProduct, pow_succ]
+        ring
+      have hmem : WithLp.toLp 2 ![(1 / 2 : ℝ) ^ (k + 1)] ∈ unitBall (Fin 1) := by
+        rw [mem_unitBall_iff]
+        have hpow_le : (1 / 2 : ℝ) ^ (k + 1) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+        have hpow_nn : 0 ≤ (1 / 2 : ℝ) ^ (k + 1) := by positivity
+        have hsq : ‖(WithLp.toLp 2 ![(1 / 2 : ℝ) ^ (k + 1)] :
+            EuclideanSpace ℝ (Fin 1))‖ ^ 2 ≤ 1 := by
+          rw [norm_euclidean_sq]
+          simp only [dotProduct, Fin.sum_univ_one, Fin.isValue, Matrix.cons_val_zero]
+          nlinarith
+        nlinarith [norm_nonneg (WithLp.toLp 2 ![(1 / 2 : ℝ) ^ (k + 1)] :
+          EuclideanSpace ℝ (Fin 1))]
+      have hproj : Optimization.metricProj (unitBall (Fin 1))
+          (WithLp.toLp 2 ![(1 / 2 : ℝ) ^ (k + 1)]) =
+          WithLp.toLp 2 ![(1 / 2 : ℝ) ^ (k + 1)] := by
+        let y : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![(1 / 2 : ℝ) ^ (k + 1)]
+        have h1 := Optimization.inner_sub_metricProj_le_zero
+          (nonempty_unitBall (Fin 1)) (isCompact_unitBall (Fin 1)).isClosed
+          (convex_unitBall (Fin 1)) y hmem
+        rw [real_inner_self_eq_norm_sq] at h1
+        have hnorm0 : ‖y - Optimization.metricProj (unitBall (Fin 1)) y‖ = 0 := by
+          nlinarith [norm_nonneg (y - Optimization.metricProj (unitBall (Fin 1)) y)]
+        exact (sub_eq_zero.mp (norm_eq_zero.mp hnorm0)).symm
+      rw [pgStep_def, hstep, hproj]
+  have hlim : Tendsto seq atTop (𝓝 xStar) := by
+    have hpow0 : Tendsto (fun k : ℕ ↦ (1 / 2 : ℝ) ^ k) atTop (𝓝 0) :=
+      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+    have hpi : Tendsto (fun k : ℕ ↦ (seq k).ofLp) atTop (𝓝 xStar.ofLp) := by
+      rw [tendsto_pi_nhds]
+      intro i
+      fin_cases i
+      simpa [xStar, hseq_eq] using hpow0
+    exact ((EuclideanSpace.equiv (Fin 1) ℝ).symm.continuous.tendsto _).comp hpi
+  have hminEig : minEig H = 1 := by
+    have hpsd : (H + (-1 : ℝ) • 1).PosSemidef := by
+      have hzero : H + (-1 : ℝ) • 1 = 0 := by ext a b; fin_cases a; fin_cases b; simp [H]
+      rw [hzero]; exact Matrix.PosSemidef.zero
+    have hge : 1 ≤ minEig H := by
+      linarith [(shifted_posSemidef_iff_ge_neg_minEig hH (-1)).mp hpsd]
+    have hle : minEig H ≤ 1 :=
+      (minEig_le_eigenvalues hH 0).trans
+        ((abs_le.mp (eigenvalues_abs_le_opNormMat hH 0)).2.trans hop)
+    exact le_antisymm hle hge
+  have hwell : IsWellCase H c := by
+    refine Or.inr (Or.inl ⟨⟨0, by ext i; fin_cases i; simp [c]⟩, ?_⟩)
+    intro x lam _ hKKT
+    rw [hminEig]
+    linarith [((isTrsKKT_iff H c x lam).mp hKKT).1]
+  refine ⟨hH, by norm_num [L], hop, by norm_num [η], by norm_num [L, η],
+    hx₀_mem, fun _ ↦ rfl, hxStar_gmin, hlim, hwell, ?_⟩
+  intro M hM K hK
+  have hvalK : trsObj H c (seq K) = (1 / 2 : ℝ) * ((1 / 2 : ℝ) ^ K) ^ 2 := by
+    rw [hseq_eq K, trsObj_def]
     simp [H, c, dotProduct, mulVec]
-    norm_num
-  rw [hval1, hopt, sub_zero, pow_one]
-  have hlt1 : M ^ 2 / (M ^ 2 + 1) < 1 := by
+    ring
+  have hgap_pos : 0 < trsObj H c (seq K) - trsOptVal H c := by
+    rw [hvalK, hopt, sub_zero]
+    positivity
+  have hlt1 : (M ^ 2 / (M ^ 2 + 1)) ^ K < 1 := by
+    refine pow_lt_one₀ (by positivity) ?_ hK.ne'
     rw [div_lt_one (by positivity)]
     linarith
   nlinarith

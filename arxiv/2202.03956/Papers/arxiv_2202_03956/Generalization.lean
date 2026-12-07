@@ -33,7 +33,7 @@ $f$-divergence generalization error bound (Section IV, Corollary 2), mutual-info
 Pearson $\chi^2$-divergence generalization bounds (Section IV, Corollaries 3 and 4, and Remark 3),
 coordinate-wise Bu–Zou–Veeravalli bounds, and Steinke–Zakynthinou supersample conditional bounds
 (Section IV-A) from Amedeo Roberto Esposito and Michael Gastpar, *From Generalisation Error to
-Transportation-cost Inequalities and Back* (`arXiv:2202.03956v1`).
+Transportation-cost Inequalities and Back* (`arXiv:2202.03956v3`).
 
 ## Main declarations
 

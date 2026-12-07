@@ -10,17 +10,18 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors or copyright holders is implied. See README.md. -/
 
-public import Papers.arxiv_2207_04379.PadicPrelims
+public import Mathlib.NumberTheory.Padics.PadicNumbers
 public import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Discrete
 
 import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
+import Papers.arxiv_2207_04379.PadicPrelims
 
 /-!
 # The $p$-adic Hard-Core Operator on $C_0(\mathbb{N}, \mathbb{Q}_p)$ and Scalar Reductions
 
-This module formalizes §3, §3.1 (`\eqref{o1}`–`\eqref{eqt}` and Remark 1 `\label{ab=0}`), and
-the general algebraic reduction of §3.2 (`\eqref{subs}`–`\eqref{pernottrinv}`) from
+This module formalizes §3, §3.1 (eqs. (3.1)–(3.4) and Remark 1), and
+the general algebraic reduction of §3.2 (eqs. (3.7)–(3.12)) from
 `arXiv:2207.04379v1`:
 
 1. **The $p$-adic Hard-Core operator on $c_0 = C_0(\mathbb{N}, \mathbb{Q}_p)$**:
@@ -56,15 +57,14 @@ the general algebraic reduction of §3.2 (`\eqref{subs}`–`\eqref{pernottrinv}`
 ## Source correspondence
 
 - `main.tex` (`arXiv:2207.04379v1`):
-  - §3 and §3.1, and Remark 1
-    (`\label{ab=0}`, lines 256–300): `hcSum`, `hcOperator`, `IsOperatorFixedPoint`,
-    `fixedPointSet`, `fixedPointEquiv`, `natCard_fixedPointSet`,
+  - §3, §3.1 (eqs. (3.1)–(3.5)), and Remark 1 (lines 256–300): `hcSum`, `hcOperator`,
+    `IsOperatorFixedPoint`, `fixedPointSet`, `fixedPointEquiv`, `natCard_fixedPointSet`,
     `mul_one_add_sq_eq_iff_depressed_cubic`, `sub_two_div_three_eq_neg_one_iff`,
     `fixedPointSumEquivDepressedCubic`, `fixedPointEquivDepressedCubic`, `fixedPointSumSet_zero`,
     `depressedCubicSet_zero`, `depressed_cubic_zero_at_neg_two_div_twenty_seven`,
     `neg_two_div_three_valid_fixedPointSum`,
     `isOperatorFixedPoint_nine_smul_of_hcSum_eq_neg_two_div_twenty_seven`.
-  - §3.2, `\label{pernottrinv}` (lines 396–441): `hcScalarMap`,
+  - §3.2, eqs. (3.7)–(3.12) (lines 396–441): `hcScalarMap`,
     `hcScalarMap_hcScalarMap`, `IsOperatorTwoPeriodicPoint`, `twoPeriodicPointSet`,
     `twoPeriodic_numer_sub_eq_neg_mul`, `twoPeriodic_root_fixedPoint_obstruction`,
     `twoPeriodicPointSet_eq_empty_of_eq_zero_or_eq_four`, `twoPeriodicPointEquiv`,
@@ -72,7 +72,7 @@ the general algebraic reduction of §3.2 (`\eqref{subs}`–`\eqref{pernottrinv}`
 
 ## Source formalization notes
 
-- In §3.1 (`\label{fix1}`–`\label{eqt}`), the substitution $z = t - 2/3$ transforms the scalar
+- In §3.1 (eqs. (3.3)–(3.4)), the substitution $z = t - 2/3$ transforms the scalar
   equation $z(1 + z)^2 = \theta$ into the depressed cubic $t^3 - t/3 - (\theta + 2/27) = 0$. When
   $\theta \neq 0$, the domain condition $z \neq -1$ (i.e. $t \neq -1/3$) holds automatically for
   every root of the depressed cubic (`fixedPointSumEquivDepressedCubic`). At the special
@@ -162,7 +162,7 @@ def IsOperatorFixedPoint (lam x : C₀(ℕ, ℚ_[p])) : Prop :=
 theorem isOperatorFixedPoint_def (lam x : C₀(ℕ, ℚ_[p])) :
     IsOperatorFixedPoint lam x ↔ hcSum x ≠ -1 ∧ hcOperator lam x = x := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOperatorFixedPoint_iff {lam x : C₀(ℕ, ℚ_[p])} :
     IsOperatorFixedPoint lam x ↔ hcSum x ≠ -1 ∧ hcOperator lam x = x := by rfl
 
@@ -421,7 +421,7 @@ theorem isOperatorTwoPeriodicPoint_def (lam x : C₀(ℕ, ℚ_[p])) :
       hcSum x ≠ -1 ∧ hcSum (hcOperator lam x) ≠ -1 ∧
         hcOperator lam (hcOperator lam x) = x ∧ hcOperator lam x ≠ x := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOperatorTwoPeriodicPoint_iff {lam x : C₀(ℕ, ℚ_[p])} :
     IsOperatorTwoPeriodicPoint lam x ↔
       hcSum x ≠ -1 ∧ hcSum (hcOperator lam x) ≠ -1 ∧

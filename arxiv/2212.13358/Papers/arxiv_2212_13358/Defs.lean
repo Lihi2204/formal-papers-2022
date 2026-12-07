@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Panasenko, "On radicals of Novikov
-   algebras", arXiv:2212.13358 (v1), https://arxiv.org/abs/2212.13358, DOI:
+   algebras", arXiv:2212.13358 (v2), https://arxiv.org/abs/2212.13358, DOI:
    https://doi.org/10.1080/00927872.2023.2235420. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ public import Mathlib.RingTheory.SimpleRing.Basic
 # Ideals, Quotients, and Radicals of Novikov Algebras
 
 Two-sided algebra ideals (`AlgIdeal F A`), subalgebra and quotient Novikov structures, isomorphism
-and correspondence theorems, and Definitions 1–7 of Panasenko (`arXiv:2212.13358v1`) under
+and correspondence theorems, and Definitions 1–7 of Panasenko (`arXiv:2212.13358v2`) under
 standard Lean axioms:
 1. **Two-sided ideals and quotients** (`AlgIdeal`): complete lattice, ideal product `I * J` matching
    `NonAssocAlgebra.mulSubmodule`, `LeftNovikovAlgebra` on `↥I` and `A ⧸ I`, simplicity bridge, and
@@ -44,7 +44,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.13358v1`): lines 58–99, 129–152, 240, 272.
+- `main.tex` (`arXiv:2212.13358v2`): lines 58–99, 129–152, 240, 272.
 
 ## Formalization Notes
 

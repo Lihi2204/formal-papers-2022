@@ -94,7 +94,7 @@ def IsCayleyTree {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] (k : ℕ) : P
 theorem isCayleyTree_def {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] (k : ℕ) :
     IsCayleyTree G k ↔ 1 ≤ k ∧ G.IsTree ∧ G.IsRegularOfDegree (k + 1) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCayleyTree_iff {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] {k : ℕ} :
     IsCayleyTree G k ↔ 1 ≤ k ∧ G.IsTree ∧ G.IsRegularOfDegree (k + 1) := by rfl
 
@@ -137,7 +137,7 @@ def directSuccessors {V : Type*} (G : SimpleGraph V) (x₀ x : V) : Set V :=
 theorem directSuccessors_def {V : Type*} (G : SimpleGraph V) (x₀ x : V) :
     directSuccessors G x₀ x = {y | G.Adj x y ∧ G.dist x₀ y = G.dist x₀ x + 1} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_directSuccessors_iff {V : Type*} {G : SimpleGraph V} {x₀ x y : V} :
     y ∈ directSuccessors G x₀ x ↔ G.Adj x y ∧ G.dist x₀ y = G.dist x₀ x + 1 := by rfl
 
@@ -384,7 +384,7 @@ theorem coe_directSuccessorsFinset {V : Type*} (G : SimpleGraph V) [G.LocallyFin
     (directSuccessorsFinset G x₀ x : Set V) = directSuccessors G x₀ x :=
   (finite_directSuccessors G x₀ x).coe_toFinset
 
-@[simp, grind =]
+@[grind =]
 theorem mem_directSuccessorsFinset_iff {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
     {x₀ x y : V} :
     y ∈ directSuccessorsFinset G x₀ x ↔ G.Adj x y ∧ G.dist x₀ y = G.dist x₀ x + 1 := by

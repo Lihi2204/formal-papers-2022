@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nathan Fox, "Connecting Slow Solutions to
-Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v1),
+Nested Recurrences with Linear Recurrent Sequences", arXiv:2203.09340 (v2),
 https://arxiv.org/abs/2203.09340. Original paper copyright (c) 2022 Nathan Fox, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Lean 4 formalization of Appendix A (`\section{Some Examples}`,
 `TreeStuff.tex`, lines 1483–1608, together with `fib_example.tex`, `other_example2.tex`, and
 `other_example_t0.tex`–`other_example_t6.tex`) of Nathan Fox, *Connecting Slow Solutions to Nested
-Recurrences with Linear Recurrent Sequences* (`arXiv:2203.09340v1`), under standard Lean axioms.
+Recurrences with Linear Recurrent Sequences* (`arXiv:2203.09340v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,12 +65,12 @@ Recurrences with Linear Recurrent Sequences* (`arXiv:2203.09340v1`), under stand
 
 ## Formalization Notes
 
-* Appendix A.2 (`TreeStuff.tex`, line 1521, `arXiv:2203.09340v1`): prints the second nested
+* Appendix A.2 (`TreeStuff.tex`, line 1521, `arXiv:2203.09340v2`): prints the second nested
   argument as `n - s - 1 - L_{T,s}(n - 2) - L_{T,s}(n - s - 2 - L_{T,s}(n - 2))`, omitting the
   second `- s` subtraction required by depth `μ_1 = 2` (`n - 2 * s - 1 - ...`). Refuted at
   `s = 1, n = 10` in `erratum_fibNestedRec_counterexample` (`5 ≠ 4`) and repaired in
   `fibNestedRhs` / `leafCount_fib_rec`.
-* Appendix A.3 (`TreeStuff.tex`, lines 1588–1603, `arXiv:2203.09340v1`): omits all `- s` shifts
+* Appendix A.3 (`TreeStuff.tex`, lines 1588–1603, `arXiv:2203.09340v2`): omits all `- s` shifts
   in the nested arguments of the six-term recurrence while indexing the sequence as `L_{T,s}`,
   matching only the `s = 0` case (`leafCount_ex1203_zero_rec`). Refuted at `s = 1, n = 100` in
   `erratum_ex1203NestedRec_counterexample` (`54 ≠ 51`) and repaired in `ex1203NestedRhs` /

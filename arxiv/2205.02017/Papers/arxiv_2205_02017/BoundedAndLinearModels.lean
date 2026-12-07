@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bijan Bagchi, Rahul Ghosh, Christiane
    Quesne, "So (2, 1) algebra, local Fermi velocity, and position-dependent mass Dirac
-   equation", arXiv:2205.02017 (v1), https://arxiv.org/abs/2205.02017, DOI:
+   equation", arXiv:2205.02017 (v2), https://arxiv.org/abs/2205.02017, DOI:
    https://doi.org/10.1088/1751-8121/ac8588. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -42,7 +42,7 @@ the bounded domain (`|x| < 1`, Model 4.2(a)) and the linear point canonical tran
 Dirac-to-$\mathrm{so}(2, 1)$ correspondences, ladder wavefunction verifications, source
 discrepancy counterexamples and sharp repairs, qualitative Figure 1 potential-profile theorems,
 and mass-singularity limits at `x = ±1` (`modelAMass_denom_eq_zero_iff`) under standard Lean
-axioms (`main-bis.tex:286-333,380-392,415`, `arXiv:2205.02017v1`).
+axioms (`main-bis.tex:286-333,380-392,415`, `arXiv:2205.02017v2`).
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Chaffey, Alberto Padoan, "Circuit
-   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v1),
+   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v2),
    https://arxiv.org/abs/2204.01434. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalization of the input/output property SRG bridges (Section III-A / Section 
 ) and the real-diameter disk, open disk, crescent (lunule), Minkowski sum,
 complex inversion, and nonlinear-resistor SRG geometry (Section II  and Section V
 ) of Thomas Chaffey and Alberto Padoan, *"Circuit Model Reduction with Scaled
-Relative Graphs"* (`arXiv:2204.01434v1`):
+Relative Graphs"* (`arXiv:2204.01434v2`):
 
 - Direct equivalences between the input/output incremental properties of Section III-A
   (`HasIncrementalGainBound`, `IsOutputStrictlyIncrementallyPositive`,

@@ -1,5 +1,7 @@
 # Transcendental solution to linear coefficient non-homogeneous second order recurrence relation with constant non-homogenity (`arXiv:2204.12136v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All citations below refer to the compiled LaTeX source of Jens Walter Fischer, *Transcendental solution to linear coefficient non-homogeneous second order recurrence relation with constant non-homogenity* (`arXiv:2204.12136v3`, submitted `2022-04-26`, updated `2022-08-17`, `Publication_transcendental_positive_sol_Recurrence_order_2.tex`). Each boundary refinement is accompanied by a compiling counterexample on parameters satisfying the standing assumptions of the paper inside `namespace Papers.arxiv_2204_12136`.

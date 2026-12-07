@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sona Pavlikova, Daniel Sevcovic, "On the
    Moore-Penrose pseudo-inversion of block symmetric matrices and its application in the graph
-   theory", arXiv:2207.11563 (v1), https://arxiv.org/abs/2207.11563. Original paper copyright
+   theory", arXiv:2207.11563 (v2), https://arxiv.org/abs/2207.11563. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 This module establishes the real Moore–Penrose pseudoinverse calculus, entrywise `ℓ¹` matrix norm,
 and positive/negative pseudo-invertibility via `±1` diagonal signature matrices for symmetric
-matrices from `arXiv:2207.11563v1`. All declarations are exported in
+matrices from `arXiv:2207.11563v2`. All declarations are exported in
 `namespace Papers.«arxiv-2207.11563»`.
 
 ## Main declarations
@@ -60,7 +60,7 @@ matrices from `arXiv:2207.11563v1`. All declarations are exported in
 
 ## Source correspondence
 
-Corresponds to `arXiv:2207.11563v1` (`paper-bw.tex`), with all
+Corresponds to `arXiv:2207.11563v2` (`paper-bw.tex`), with all
 declarations in `Papers.«arxiv-2207.11563»`:
 * `ll. 113–129` (`\ref{MP}`, `\ref{MPmn}`): `isSymm_pinv`, `commute_pinv_of_isSymm`,
   `pinv_mul_mul_self_of_isSymm`, `mul_self_mul_pinv_of_isSymm`, `pinv_eq_hermitianPseudoInverse`.

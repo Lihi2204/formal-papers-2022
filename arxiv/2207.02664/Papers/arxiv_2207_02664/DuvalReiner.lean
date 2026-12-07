@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v1),
+Lei Zhang, Yaoping Hou, "Nodal domain theorems of signed hypergraphs", arXiv:2207.02664 (v2),
 https://arxiv.org/abs/2207.02664. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Duval–Reiner Quadratic Form Identity for Signed Hypergraphs
 
-This module formalizes Lemma 4.2 and Corollary 4.3 of Zhang–Hou (`arXiv:2207.02664v1`): the
+This module formalizes Lemma 4.2 and Corollary 4.3 of Zhang–Hou (`arXiv:2207.02664v2`): the
 Duval–Reiner quadratic form identity for the normalized Laplacian `normLaplacian = I - D⁻¹ A`
 (with the `1 / 2` factor on the ordered-pair double sum, together with a `Fin 2` counterexample
 showing that Lemma 4.2 fails without `1 / 2`), and its specialization to `D(g) (L - μ I) D(g)`
@@ -36,7 +36,7 @@ when `L g = μ g`.
 
 ## Source correspondence
 
-- `111.tex` (`arXiv:2207.02664v1`):
+- `111.tex` (`arXiv:2207.02664v2`):
   - Lemma 4.2: `SignedHypergraph.weightedInner_mul_normLaplacian_mul_eq`,
     `SignedHypergraph.weightedInner_mul_normLaplacian_mul_unhalved_counterexample`.
   - Corollary 4.3: `SignedHypergraph.weightedInner_diag_normLaplacian_sub_smul`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, "On a conjecture on shifted
-   primes with large prime factors", arXiv:2208.11316, https://arxiv.org/abs/2208.11316.
+   primes with large prime factors", arXiv:2208.11316v2, https://arxiv.org/abs/2208.11316v2.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,12 +70,12 @@ large prime factors* (`main.tex`).
   `Papers.arxiv_2208_11316.goldfeldSum_eq_sum_filter_Icc`,
   `Papers.arxiv_2208_11316.goldfeldSum_one_self`,
   `Papers.arxiv_2208_11316.goldfeldSum_five_one_five`.
-- `\label{lem1}`: `Papers.arxiv_2208_11316.exists_abs_goldfeldSum_one_self_sub_le`,
+- Lemma 2.1 (lines 147–150): `Papers.arxiv_2208_11316.exists_abs_goldfeldSum_one_self_sub_le`,
   `Papers.arxiv_2208_11316.isBigO_goldfeldSum_one_self_sub`.
-- `\label{lem2}`: `Papers.arxiv_2208_11316.exists_abs_goldfeldSum_one_rpow_half_sub_le`,
+- Lemma 2.2 (lines 152–155): `Papers.arxiv_2208_11316.exists_abs_goldfeldSum_one_rpow_half_sub_le`,
   `Papers.arxiv_2208_11316.isBigO_goldfeldSum_one_rpow_half_sub`.
-- `\label{eq2-2}`: `Papers.arxiv_2208_11316.exists_goldfeldSum_rpow_self_le`.
-- `\label{eq2-6}`, `\label{eq2-7}`:
+- Equation `(2.2)` (lines 187–191): `Papers.arxiv_2208_11316.exists_goldfeldSum_rpow_self_le`.
+- Equations `(2.7)`–`(2.8)` (lines 224–232):
   `Papers.arxiv_2208_11316.exists_sum_prime_pow_primeCountingMod_mul_log_le`,
   `Papers.arxiv_2208_11316.exists_abs_sum_primesLE_primeCountingMod_mul_log_sub_goldfeldSum_le`.
 

@@ -1,10 +1,12 @@
-# Characterization of Einstein Poisson Warped Product Space (`arXiv:2201.13134v2`)
+# Characterization of Einstein Poisson Warped Product Space (`arXiv:2201.13134v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### 1. 1-Dimensional Base Scalar Curvature Identity in Theorems 4.6 and 4.7
 
-- **Source Location**: `main.tex`, Section 4.1, Theorems 4.6 and 4.7 (lines 479–508 of `arXiv:2201.13134v2`).
+- **Source Location**: `main.tex`, Section 4.1, Theorems 4.6 and 4.7 (lines 479–508 of `arXiv:2201.13134v3`).
 - **Source Statement**: For an Einstein Poisson warped product `(M = B ×_f F, g^f, Π)` with `dim(B) = s_1 = 1`, `s_2 > 1`, `f` a Casimir function on `B`, and fiber Einstein constant `λ̂` (`lamTilde`), the proof of Theorem 4.6 states:
   > "As dimension of $B$ is one therefore $S_B = \lambda$, thus after taking the trace of (4.8) and using this, we have $\hat{\lambda} f^2 = \lambda$."
   From this equation, Theorems 4.6 and 4.7 conclude that `f = √(λ / λ̂)` whenever `λ` and `λ̂` have the same strict sign (`λ > 0, λ̂ > 0` or `λ < 0, λ̂ < 0`).
@@ -18,7 +20,7 @@
 
 ### 2. Minor Typographical Slips in Section 3 Display Formulas
 
-- **Source Location**: `main.tex`, Section 3, Proposition 3.2 `(e)` (line 212) and Proposition 3.5 proof (line 392) of `arXiv:2201.13134v2`.
+- **Source Location**: `main.tex`, Section 3, Proposition 3.2 `(e)` (line 212) and Proposition 3.5 proof (line 392) of `arXiv:2201.13134v3`.
 - **Discrepancies**:
   1. In Proposition 3.2 `(e)` (line 212), the first term is printed as `[\mathcal{R}_B(\alpha_2, \beta_2)\gamma_2]^h` instead of `[\mathcal{R}_F(\alpha_2, \beta_2)\gamma_2]^v` for fiber 1-forms `\alpha_2, \beta_2, \gamma_2 \in \Gamma(T^*F)`. Formalized with the fiber curvature `curvatureAt hBF connF` in `warped_curvature_e` (`Papers/arxiv_2201_13134/Curvature.lean`).
   2. In the intermediate step `(3.10)` expansion for `P_1` in the proof of Proposition 3.5 (line 392), the sign before `\frac{s_2}{(f^h)^2}` is written `+` instead of `-` (`S_B - \frac{s_2}{(f^h)^2}[2\|J_1 df\|_B^2 + f \Delta^{\mathcal{D}^B}(f)]^h`), though the final statement of Proposition 3.5 (Equation `(3.10)`, line 379) has the correct `-` sign. Formalized with the exact sign of Equation `(3.10)` in `warped_scalarCurvature` (`Papers/arxiv_2201_13134/RicciScalar.lean`).
@@ -28,14 +30,14 @@
 - **Title**: *Characterization of Einstein Poisson warped product space*
 - **Author(s)**: B. Pal, P. Kumar
 - **Copyright**: Copyright © 2022 B. Pal, P. Kumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.13134v2 (`arXiv:2201.13134v2`); arXiv math.DG (2022)
+- **Source**: https://arxiv.org/abs/2201.13134v3 (`arXiv:2201.13134v3`); arXiv math.DG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, propositions, theorems, corollaries, and examples from Sections 2–4 of B. Pal and P. Kumar, *Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v2`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, propositions, theorems, corollaries, and examples from Sections 2–4 of B. Pal and P. Kumar, *Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v3`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All paper declarations live inside `namespace Papers.arxiv_2201_13134` and are built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`LinearMap.IsPoissonBracket`, `CotangentNondegenerateMetric`, `SmoothForm`, `ContMDiffMap`, `LinearMap.BilinForm.metricTrace`). Two source-text notes are documented and resolved with Lean counterexamples and sharp statements in `## Formalization Notes`.
 

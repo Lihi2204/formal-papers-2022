@@ -23,7 +23,8 @@ sources:
     year: 2022
     url: "https://arxiv.org/abs/2212.04131v1"
     source_category: "arxiv"
-    arxiv: "2212.04131v1"
+    arxiv: "2212.04131"
+    arxiv_version: "v1"
     submitted_date: "2022-12-08"
     venue: "Journal of Lie Theory 33 (2023), No. 4, 1005--1008"
 

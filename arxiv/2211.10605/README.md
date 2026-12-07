@@ -1,15 +1,17 @@
 # `Papers/arxiv-2211.10605`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yilong Chen, Haocheng Hua, Jie Xu, and Derrick Wing Kwan Ng,
 *"ISAC Meets SWIPT: Multi-functional Wireless Systems Integrating Sensing, Communication, and
-Powering"* (`arXiv:2211.10605v1`).
+Powering"* (`arXiv:2211.10605v2`).
 
 ## Source & Attribution
 
 - **Title**: *ISAC Meets SWIPT: Multi-functional Wireless Systems Integrating Sensing, Communication, and Powering*
 - **Author(s)**: Yilong Chen, Haocheng Hua, Jie Xu, Derrick Wing Kwan Ng
 - **Copyright**: Copyright © 2022 Yilong Chen, Haocheng Hua, Jie Xu, Derrick Wing Kwan Ng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.10605 (`arXiv:2211.10605v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2211.10605 (`arXiv:2211.10605v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,7 +23,7 @@ Powering"* (`arXiv:2211.10605v1`).
   benchmarks), propositions (Propositions 1–4; the fourth carries internal TeX label
   `\label{prop5}`), lemmas (Lemmas 1–4), remarks (Remarks 1–2), footnotes (Footnotes 4, 6, 7, 9,
   11), Appendices A–C, and analytical characterizations of Sections II–VI from
-  `arXiv:2211.10605v1`. In Section V-C2, the preprint cites "Proposition 4" for CRB and power
+  `arXiv:2211.10605v2`. In Section V-C2, the preprint cites "Proposition 4" for CRB and power
   tightness in single-antenna power splitting, whereas compiled Proposition 4
   treats low-SNR $(\mathrm{P}3)$; the cited CRB/power tightness and inline PS Pareto curve hold
   directly and are proved in `ColocatedRE.lean` (`singleAntenna_ps_pareto_lower_bound`,
@@ -73,20 +75,20 @@ Powering"* (`arXiv:2211.10605v1`).
 - [DomainWitnesses.lean](Papers/arxiv_2211_10605/DomainWitnesses.lean): Concrete joint non-vacuity domain witnesses
   ($M = 2, N_{\mathrm{S}} = 3$) for $(\mathrm{P}1)$, $(\mathrm{P}2)$, $(\mathrm{P}3)$, and TS/PS
   tightness and separation.
-- [Formalization Notes](#formalization-notes): Compiled claims and formulas in `arXiv:2211.10605v1`
+- [Formalization Notes](#formalization-notes): Compiled claims and formulas in `arXiv:2211.10605v2`
   with verified Lean counterexamples and sharp repairs.
 
 ## Formalization Notes
 
 This document records the compiled claims and formulas in Yilong Chen, Haocheng Hua, Jie Xu, and
 Derrick Wing Kwan Ng, *"ISAC Meets SWIPT: Multi-functional Wireless Systems Integrating Sensing,
-Communication, and Powering"* (`arXiv:2211.10605v1`) that are mathematically false under the paper's
+Communication, and Powering"* (`arXiv:2211.10605v2`) that are mathematically false under the paper's
 standing assumptions, together with concrete counterexamples and sharp repairs formalized under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Maximum-Energy Vertex Covariance Prefactor (Section III-A)
 
-- **Compiled location**: `arXiv:2211.10605v1`, Section III-A (C-R-E Region Characterization,
+- **Compiled location**: `arXiv:2211.10605v2`, Section III-A (C-R-E Region Characterization,
   corner-point discussion for the E-max vertex covariance $\boldsymbol{S}_{\mathrm{EH}}$).
 - **Published formula**: $\boldsymbol{S}_{\mathrm{EH}} =
   \sqrt{P}\,\boldsymbol{v}_{\mathrm{EH},1}\boldsymbol{v}_{\mathrm{EH},1}^H$, where
@@ -109,7 +111,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Missing Imaginary Unit in Dual Subgradient $z_2$-Components (Section IV-B)
 
-- **Compiled location**: `arXiv:2211.10605v1`, Section IV-B (ellipsoid-method subgradients for
+- **Compiled location**: `arXiv:2211.10605v2`, Section IV-B (ellipsoid-method subgradients for
   $g(\lambda,\nu,\boldsymbol{Z})$, $-\lambda_{\min}(\boldsymbol{D}) \le 0$, and
   $-\lambda_{\min}(\boldsymbol{Z}) \le 0$).
 - **Published formulas**: For the complex variable $z_2$, the printed subgradient entries evaluate
@@ -143,7 +145,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 3. Unconditional Rank-One Reductions in Co-Located C-R, Co-Located C-E, and Footnote 9
 
-- **Compiled locations**: `arXiv:2211.10605v1`, Section III-B Footnote 9, Section IV-D1 eq. (25),
+- **Compiled locations**: `arXiv:2211.10605v2`, Section III-B Footnote 9, Section IV-D1 eq. (25),
   and Section IV-D2 eq. (26).
 - **Published claims**: Equations (25) and (26) state that for co-located C-R and co-located C-E
   receivers with point-target sensing, problem $(\mathrm{P}1)$ reduces to replacing the $2 \times 2$
@@ -186,7 +188,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 4. Low-SNR Proposition 4: CRB Tightness and Multiplier Positivity When $r = M$ (Section V-B and Appendix C)
 
-- **Compiled location**: `arXiv:2211.10605v1`, Section V-B and Appendix C (Proposition 4, eq. (33)).
+- **Compiled location**: `arXiv:2211.10605v2`, Section V-B and Appendix C (Proposition 4, eq. (33)).
 - **Published claim**: Proposition 4 and its proof in Appendix C assert without
   requiring $r < M$ (i.e., joint channel nullspace dimension $d = M - r > 0$) or
   $\widetilde{\boldsymbol{H}}_{\mathrm{ID}} \neq \boldsymbol{0}$ that at optimality of the low-SNR

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakub Bielawski, Thiparat Chotibut,
    Fryderyk Falniowski, Michal Misiurewicz, Georgios Piliouras, "Unpredictable dynamics in
-   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v1),
+   congestion games: memory loss can prevent chaos", arXiv:2201.10992 (v2),
    https://arxiv.org/abs/2201.10992. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,11 +24,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Topological Stability, Interval Dynamics of $f_{a,b,\sigma}$, and Smooth Conjugacy
 
 Formalizes Sections 3.4, 4.1, and 4.2 of Bielawski, Chotibut, Falniowski, Misiurewicz, and
-Piliouras (`arXiv:2201.10992v1`): topological stability on subsets of $\mathbb{R}$, boundary
+Piliouras (`arXiv:2201.10992v2`): topological stability on subsets of $\mathbb{R}$, boundary
 repulsion and derivatives/monotonicity of $f_{a,b,\sigma}$, and conjugacy with $F_{a,b,\sigma}$.
 
 ## Source correspondence
-- `sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`):
+- `sigma-jet-arxiv.tex` (`arXiv:2201.10992v2`):
   - Section 3.4 (lines 349--362): stability predicates and derivative tests.
   - Section 4.1 (Eqs. (10)--(12), `sigma-jet-arxiv.tex:506-530`).
   - Section 4.2 (Remark 4.1, `sigma-jet-arxiv.tex:533-552`): conjugacy and dynamical transfer.

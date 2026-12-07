@@ -1,5 +1,7 @@
 # On the Role of the Point at Infinity in Deny's Principle of Positivity of Mass for Riesz Potentials
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Natalia Zorii's paper *"On the role of the point at infinity in Deny's principle of positivity of mass for Riesz potentials"* (`arXiv:2202.12418v2`).
 
 ## Source & Attribution

@@ -71,7 +71,6 @@ lemma isNonIncPartition_def (m n w : ℕ) (p : List ℕ) :
       (p.length = n ∧ p.sum = w ∧ p.Pairwise (· ≥ ·) ∧ ∀ x ∈ p, x ≤ m) := by
   unfold IsNonIncPartition; rfl
 
-@[simp]
 lemma isNonIncPartition_iff (m n w : ℕ) (p : List ℕ) :
     IsNonIncPartition m n w p ↔
       p.length = n ∧ p.sum = w ∧ p.Pairwise (· ≥ ·) ∧ ∀ x ∈ p, x ≤ m := by
@@ -116,7 +115,6 @@ lemma isAdmPartition_def (a b m n w : ℕ) (p : List ℕ) :
       (IsNonIncPartition m n w p ∧ SatisfiesArgA a b m p ∧ SatisfiesArgIPrefix a b m p) := by
   unfold IsAdmPartition; rfl
 
-@[simp]
 lemma isAdmPartition_iff (a b m n w : ℕ) (p : List ℕ) :
     IsAdmPartition a b m n w p ↔
       IsNonIncPartition m n w p ∧ SatisfiesArgA a b m p ∧ SatisfiesArgIPrefix a b m p := by
@@ -512,7 +510,7 @@ private lemma lex_irrefl (l : List ℕ) : ¬ List.Lex (· < ·) l l := by
     | rel hlt => exact Nat.lt_irrefl x hlt
     | cons htail => exact ih htail
 
-/-! ### 4. Literal Algorithm 1 and Its Counterexample (Case 1) -/
+/-! ### 4. Literal Algorithm 1 and Its Counterexample -/
 
 /-- Literal formalization of Algorithm 1 (`alg:admpart`, `main.tex:179-203`), reading `k` as `w`,
 padding `n` zeros when `w = 0` (with Argument A checked on the padded list for boundary `a = 0`),

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munirah Alotaibi, Mohamed Jleli, Maria
    Alessandra Ragusa, Bessem Samet, "On the absence of global weak solutions for a nonlinear
-   time-fractional Schr\"odinger equation", arXiv:2201.11229, https://arxiv.org/abs/2201.11229.
+   time-fractional Schr\"odinger equation", arXiv:2201.11229v1, https://arxiv.org/abs/2201.11229.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,11 +22,11 @@ import TauCeti.Analysis.Calculus.Gradient
 Formalizes the Section 4 a priori test-function and cutoff scaling estimates from Alotaibi,
 Jleli, Ragusa, and Samet (`arXiv:2201.11229`):
 
-- `aPriori_test_bound_re` and `aPriori_test_bound_im` (`\eqref{gest1}`--`\eqref{estJ1J2}`):
-  combining the weak identities `\eqref{ws1}`--`\eqref{ws2}` with the weighted $\varepsilon$-Young
+- `aPriori_test_bound_re` and `aPriori_test_bound_im` (equations `(4.2)`--`(4.5)`):
+  combining the weak identities `(3.2)`--`(3.3)` with the weighted $\varepsilon$-Young
   inequality to absorb the nonlinear term $\lambda_j^2 \int_{Q_T} (\ln(t/a))^\gamma |u|^p \varphi$
   into $K_1(\varphi) + K_2(\varphi)$.
-- `aPriori_cutoff_bound_re` and `aPriori_cutoff_bound_im` (`\eqref{finest-case1}`):
+- `aPriori_cutoff_bound_re` and `aPriori_cutoff_bound_im` (equation `(4.16)`):
   substituting the separated bounds for $K_1(\varphi)$, $K_2(\varphi)$, and
   $(J_{T^-}^{1-\alpha}(t\varphi))(a, x)$ to obtain the two-scale $(T, R)$ upper bound on the
   initial-data integral.
@@ -35,18 +35,18 @@ Jleli, Ragusa, and Samet (`arXiv:2201.11229`):
 
 - `Papers.arxiv_2201_11229.aPriori_test_bound_re`,
   `Papers.arxiv_2201_11229.aPriori_test_bound_im`: test-function energy inequality
-  `\eqref{estJ1J2}`.
+  `(4.5)`.
 - `Papers.arxiv_2201_11229.aPriori_cutoff_bound_re`,
   `Papers.arxiv_2201_11229.aPriori_cutoff_bound_im`: combined $(T, R)$ scaling bound
-  `\eqref{finest-case1}`.
+  `(4.16)`.
 
 ## Source correspondence
 
 * `main.tex`:
   - Section 4:
-    - Equations `\eqref{gest1}`--`\eqref{estJ1J2}`: `aPriori_test_bound_re`,
+    - Equations `(4.2)`--`(4.5)`: `aPriori_test_bound_re`,
       `aPriori_test_bound_im`.
-    - Equations `\eqref{right-term}`--`\eqref{finest-case1}`: `aPriori_cutoff_bound_re`,
+    - Equations `(4.15)`--`(4.16)`: `aPriori_cutoff_bound_re`,
       `aPriori_cutoff_bound_im`.
 
 ## Formalization Notes
@@ -54,14 +54,14 @@ Jleli, Ragusa, and Samet (`arXiv:2201.11229`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ContDiff ENNReal InnerProductSpace Topology
 
 namespace Papers.arxiv_2201_11229
 
-/-! ### Integrability Helpers and Weak-Solution Energy Bounds (`\eqref{estJ1J2}`) -/
+/-! ### Integrability Helpers and Weak-Solution Energy Bounds (`(4.5)`) -/
 
 section TestFunctionEnergyBounds
 
@@ -235,7 +235,7 @@ private lemma pointwise_young_bound {N : ℕ} {a T γ p κ ε : ℝ} {ℓ : ℕ}
     rw [hw_assoc, hw_rpow] at hy
     exact hy
 
-/-- **A priori test-function energy inequality (real component, `\eqref{estJ1J2}`)**:
+/-- **A priori test-function energy inequality (real component, equation `(4.5)`)**:
 for a global weak solution `u` with $\lambda_1 = \Re\lambda \ne 0$, $0 < a < T$, $p > 1$,
 $\kappa > \max(1, \alpha)$, $\ell \ge 3$, and a smooth radial cutoff $\xi \ge 0$ supported in
 $\overline{B}_{2R}(0)$,
@@ -532,7 +532,7 @@ theorem aPriori_test_bound_re {N : ℕ} {a T α γ p κ R : ℝ} {ℓ : ℕ} {la
   dsimp only [c1, c2] at h1 h2
   nlinarith
 
-/-- **A priori test-function energy inequality (imaginary component, `\eqref{estJ1J2}`)**:
+/-- **A priori test-function energy inequality (imaginary component, equation `(4.5)`)**:
 for a global weak solution `u` with $\lambda_2 = \Im\lambda \ne 0$, $0 < a < T$, $p > 1$,
 $\kappa > \max(1, \alpha)$, $\ell \ge 3$, and a smooth radial cutoff $\xi \ge 0$ supported in
 $\overline{B}_{2R}(0)$,
@@ -827,11 +827,11 @@ theorem aPriori_test_bound_im {N : ℕ} {a T α γ p κ R : ℝ} {ℓ : ℕ} {la
 
 end TestFunctionEnergyBounds
 
-/-! ### Two-Scale $(T, R)$ Cutoff Scaling Bounds (`\eqref{finest-case1}`) -/
+/-! ### Two-Scale $(T, R)$ Cutoff Scaling Bounds (`(4.16)`) -/
 
 section CutoffScalingBounds
 
-/-- **Two-scale $(T, R)$ cutoff bound (real component, `\eqref{finest-case1}`)**:
+/-- **Two-scale $(T, R)$ cutoff bound (real component, equation `(4.16)`)**:
 for any global weak solution `u` with $\lambda_1 = \Re\lambda \ne 0$, $a > 0$, $0 < \alpha < 1$,
 and $p > \max\{1, 1+\gamma\}$, there exist a constant $C_0 \ge 0$, an exponent $\ell \ge 3$, and a
 smooth radial cutoff family $\{\xi_R\}_{R \ge 1}$ (`0 ≤ ξ_R ≤ 1`, `ξ_R ≡ 1` on $B_R(0)$,
@@ -1020,7 +1020,7 @@ theorem aPriori_cutoff_bound_re {N : ℕ} {a α γ p : ℝ} {lam : ℂ}
     dsimp only [L] at h_div h_m1 h_m2
     linarith
 
-/-- **Two-scale $(T, R)$ cutoff bound (imaginary component, `\eqref{finest-case1}`)**:
+/-- **Two-scale $(T, R)$ cutoff bound (imaginary component, equation `(4.16)`)**:
 for any global weak solution `u` with $\lambda_2 = \Im\lambda \ne 0$, $a > 0$, $0 < \alpha < 1$,
 and $p > \max\{1, 1+\gamma\}$, there exist a constant $C_0 \ge 0$, an exponent $\ell \ge 3$, and a
 smooth radial cutoff family $\{\xi_R\}_{R \ge 1}$ (`0 ≤ ξ_R ≤ 1`, `ξ_R ≡ 1` on $B_R(0)$,

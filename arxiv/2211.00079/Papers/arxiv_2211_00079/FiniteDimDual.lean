@@ -74,7 +74,7 @@ recovers `x_H(z₀) = y`.
 
 ## Source correspondence
 
-- `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 2
+- `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 2
   (`\label{sec:fin_dim}`, lines 70–120):
   - `\label{eq:alg_sys}` and pre-action / dual objective displays (lines 73–87): `finDimPreAction`,
     `finDimPreAction_euclidean`, `finDimDualAction`, `finDimDualAction_euclidean`.
@@ -98,7 +98,7 @@ recovers `x_H(z₀) = y`.
 ## Formalization Notes
 
 - Sign convention note on `Dislocations_dual.tex`
-  (`arXiv:2211.00079v1`, Section 2, lines 113–117): for `A(x) = Abar x - b` with positive quadratic
+  (`arXiv:2211.00079v4`, Section 2, lines 113–117): for `A(x) = Abar x - b` with positive quadratic
   potential `H(x) = (1/2) xᵀ x` in `Ŝ_H(x, z) = zᵀ (Abar x - b) + H(x)`, primal stationarity
   `Abarᵀ z + x = 0` yields `x_H(z) = -Abarᵀ z` and dual critical-point equation
   `Abar Abarᵀ z = -b` (whereas `x_H(z) = Abarᵀ z` and `Abar Abarᵀ z = b` arise from the negative

@@ -18,9 +18,9 @@ import PaperLib.MeasureTheory.Integral.MovingBoundaryWedge
 /-!
 # Target PDE-ODE System and Lyapunov Dissipation Analysis
 
-Formalizes the time-dependent PDE-ODE target system (`\eqref{tarPDE}`–`\eqref{tarODE}`) from
+Formalizes the time-dependent PDE-ODE target system (Eqs. (46)–(50)) from
 Section III-B and the target Lyapunov functional $V(t)$ together with its exact time derivative and
-dissipation inequality (`\eqref{app:lyap}`–`\eqref{app:dotV2}`) from Section IV-B of Koga, Demir,
+dissipation inequality (Eqs. (70)–(71)) from Section IV-B of Koga, Demir,
 and Krstic (`arXiv:2210.01454v1`) along classical solutions `PDE.IsOnePhaseStefanSolution` of the
 one-phase Stefan free-boundary problem, under standard Lean axioms.
 
@@ -30,11 +30,11 @@ one-phase Stefan free-boundary problem, under standard Lean axioms.
   `continuousOn_stefanTargetW_slice`, `continuousOn_stefanTargetW`, `continuousOn_stefanTargetWX`,
   `hasDerivWithinAt_stefanTargetW_space`, `hasDerivAt_stefanTargetW_space`,
   `hasDerivAt_stefanTargetWX_space`.
-* Target PDE-ODE equations (`\eqref{tarPDE}`–`\eqref{tarODE}`): `stefanTargetW_interface_eq`,
+* Target PDE-ODE equations (Eqs. (46)–(50)): `stefanTargetW_interface_eq`,
   `hasDerivWithinAt_stefanRefError_target`, `hasDerivAt_stefanRefError_target`,
   `stefanTargetWX_zero_eq_tarBC2`, `hasDerivAt_stefanTargetW_time`,
   `exists_stefanTargetW_derivatives`.
-* Target Lyapunov functional and dissipation (`\eqref{app:lyap}`–`\eqref{app:dotV2}`):
+* Target Lyapunov functional and dissipation (Eqs. (70)–(71)):
   `stefanTargetLyapunov`, `stefanTargetLyapunov_nonneg`, `continuousOn_stefanTargetLyapunov`,
   `stefanTargetGrowthA`, `stefanTargetGrowthA_pos`, `stefanTargetDecayB`, `stefanTargetDecayB_pos`,
   `stefanTargetEpsStar`, `stefanTargetEpsStar_pos`, `stefanTargetEpsStar_le_sqrt_div`,
@@ -43,16 +43,15 @@ one-phase Stefan free-boundary problem, under standard Lean axioms.
 
 ## Source correspondence
 
-Labels refer to `tex/{ControlDesign,Analysis}.tex`
-(`arXiv:2210.01454v1`): `\label{tarPDE}`, `\label{tarODE}`
-(`ControlDesign.tex`); `\label{app:lyap}`, `\label{app:dotV2}` (`Analysis.tex`).
+Equations refer to `tex/{ControlDesign,Analysis}.tex`
+(`arXiv:2210.01454v1`): Eqs. (46)–(50) (`ControlDesign.tex`); Eqs. (70)–(71) (`Analysis.tex`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01454
 
@@ -65,6 +64,7 @@ section TargetProfiles
 
 /-- Space-time target PDE field $w(x, t) =
 \mathrm{stefanBackstepFwd}(\alpha, \beta, c_1, \varepsilon, s(t), h(\cdot, t), X(t))(x)$. -/
+@[expose]
 noncomputable def stefanTargetW (α β Tm sr c₁ ε : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ) (x t : ℝ) : ℝ :=
   stefanBackstepFwd α β c₁ ε (s t) (fun y ↦ stefanTempOffset Tm T y t) (stefanRefError sr s t) x
 theorem stefanTargetW_def (α β Tm sr c₁ ε : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ) :
@@ -76,7 +76,7 @@ theorem stefanTargetW_def (α β Tm sr c₁ ε : ℝ) (T : ℝ → ℝ → ℝ) 
 
 /-- Space-time first spatial derivative profile $w_x(x, t) = \mathrm{stefanBackstepFwdX}(\alpha,
 \beta, c_1, \varepsilon, s(t), h(\cdot, t), T_x(\cdot, t), X(t))(x)$ of `stefanTargetW`. -/
-noncomputable def stefanTargetWX (α β Tm sr c₁ ε : ℝ) (T Tx : ℝ → ℝ → ℝ) (s : ℝ → ℝ)
+@[expose] noncomputable def stefanTargetWX (α β Tm sr c₁ ε : ℝ) (T Tx : ℝ → ℝ → ℝ) (s : ℝ → ℝ)
     (x t : ℝ) : ℝ :=
   stefanBackstepFwdX α β c₁ ε (s t) (fun y ↦ stefanTempOffset Tm T y t) (fun y ↦ Tx y t)
     (stefanRefError sr s t) x
@@ -280,11 +280,11 @@ theorem hasDerivAt_stefanTargetWX_space
 
 end TargetProfiles
 
-/-! ### 2. Complete Target PDE-ODE System (`\eqref{tarPDE}`–`\eqref{tarODE}`) -/
+/-! ### 2. Complete Target PDE-ODE System (Eqs. (46)–(50)) -/
 
 section TargetSystem
 
-/-- Target moving-interface Dirichlet condition (`\eqref{tarBC1}`): $w(s(t), t) = \varepsilon X(t)$
+/-- Target moving-interface Dirichlet condition (Eq. (49)): $w(s(t), t) = \varepsilon X(t)$
 for all $t \ge 0$ along any classical Stefan solution. -/
 theorem stefanTargetW_interface_eq
     {α β k Tm s₀ sr c₁ ε : ℝ} {T₀ qc : ℝ → ℝ} {T : ℝ → ℝ → ℝ} {s : ℝ → ℝ}
@@ -294,7 +294,7 @@ theorem stefanTargetW_interface_eq
   exact stefanBackstepFwd_self_of_eq_zero α β c₁ ε (s t) (stefanRefError sr s t)
     (by rw [stefanTempOffset_apply, hsol.interface_eq ht, sub_self])
 
-/-- Relative target reference-error ODE (`\eqref{tarODE}`) within $[0, \infty)$:
+/-- Relative target reference-error ODE (Eq. (50)) within $[0, \infty)$:
 $\dot X(t) = -c_1 X(t) - \beta w_x(s(t), t)$ for all $t \ge 0$ and $\beta > 0$. -/
 theorem hasDerivWithinAt_stefanRefError_target
     {α β k Tm s₀ sr c₁ ε : ℝ} {T₀ qc : ℝ → ℝ} {T Tx : ℝ → ℝ → ℝ} {s : ℝ → ℝ} (hβ : 0 < β)
@@ -312,7 +312,7 @@ theorem hasDerivWithinAt_stefanRefError_target
   exact neg_beta_mul_hx_self_eq α hβ c₁ ε (s t) (fun y ↦ Tx y t) (stefanRefError sr s t)
     (by rw [stefanTempOffset_apply, hsol.interface_eq ht, sub_self])
 
-/-- Two-sided target reference-error ODE (`\eqref{tarODE}`) at $t > 0$ ($\beta > 0$). -/
+/-- Two-sided target reference-error ODE (Eq. (50)) at $t > 0$ ($\beta > 0$). -/
 theorem hasDerivAt_stefanRefError_target
     {α β k Tm s₀ sr c₁ ε : ℝ} {T₀ qc : ℝ → ℝ} {T Tx : ℝ → ℝ → ℝ} {s : ℝ → ℝ} (hβ : 0 < β)
     (hsol : IsOnePhaseStefanSolution α β k Tm s₀ T₀ qc T s) {t : ℝ} (ht : 0 < t)
@@ -321,7 +321,7 @@ theorem hasDerivAt_stefanRefError_target
       (-c₁ * stefanRefError sr s t - β * stefanTargetWX α β Tm sr c₁ ε T Tx s (s t) t) t :=
   (hasDerivWithinAt_stefanRefError_target hβ hsol ht.le hTx).hasDerivAt (Ici_mem_nhds ht)
 
-/-- Target left-boundary Robin/Volterra condition (`\eqref{tarBC2}`) at $x = 0$ and $t > 0$ in the
+/-- Target left-boundary Robin/Volterra condition (Eq. (47)) at $x = 0$ and $t > 0$ in the
 underdamped gain regime $0 < \varepsilon < 2\sqrt{\alpha c_1}/\beta$ under continuous flux $q_c$. -/
 theorem stefanTargetWX_zero_eq_tarBC2
     {α β k Tm s₀ sr c₁ ε : ℝ} {T₀ qc : ℝ → ℝ} {T Tx : ℝ → ℝ → ℝ} {s : ℝ → ℝ}
@@ -590,7 +590,7 @@ private lemma kernel_temp_integral_sub_eq
   refine integral_congr fun τ hτ ↦ ?_; rw [uIcc_of_le htu] at hτ; dsimp only [H, Φ, φ]
   rw [sub_zero, hsol.interface_eq (ht₁.le.trans hτ.1)]; ring
 
-/-- Interior target parabolic PDE (`\eqref{tarPDE}`): for $\alpha, \beta > 0$ and $(x, t) \in
+/-- Interior target parabolic PDE (Eq. (46)): for $\alpha, \beta > 0$ and $(x, t) \in
 \mathrm{stefanOpenDomain}\ s$, $\tau \mapsto w(x, \tau)$ has derivative
 $\alpha w_{xx}(x, t) + \dot s(t) c_1 \beta^{-1} X(t)$ at $t$. -/
 theorem hasDerivAt_stefanTargetW_time
@@ -662,8 +662,7 @@ theorem hasDerivAt_stefanTargetW_time
     field_simp [hα.ne', hβ.ne']; ring
 
 /-- Bundled spatial and temporal derivative witnesses for `stefanTargetW` along any classical
-Stefan solution ($\alpha, \beta > 0$), establishing `\eqref{tarPDE}`, `\eqref{tarBC1}`, and
-`\eqref{tarODE}`. -/
+Stefan solution ($\alpha, \beta > 0$), establishing Eqs. (46), (49), and (50). -/
 theorem exists_stefanTargetW_derivatives
     {α β k Tm s₀ : ℝ} (sr c₁ ε : ℝ) {T₀ qc : ℝ → ℝ} {T : ℝ → ℝ → ℝ} {s : ℝ → ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hsol : IsOnePhaseStefanSolution α β k Tm s₀ T₀ qc T s) :
@@ -697,14 +696,14 @@ theorem exists_stefanTargetW_derivatives
 
 end TargetSystem
 
-/-! ### 3. Target Lyapunov Functional and Dissipation (`\eqref{app:lyap}`–`\eqref{app:dotV2}`) -/
+/-! ### 3. Target Lyapunov Functional and Dissipation (Eqs. (70)–(71)) -/
 
 section TargetLyapunov
 
-/-- Coupled PDE-ODE target Lyapunov functional (`\eqref{app:lyap}`)
+/-- Coupled PDE-ODE target Lyapunov functional (Eq. (70))
 $V(t) = \frac{1}{2\alpha}\int_0^{s(t)} w(x, t)^2\,\mathrm{d}x +
 \frac{\varepsilon}{2\beta} X(t)^2$. -/
-noncomputable def stefanTargetLyapunov (α β Tm sr c₁ ε : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ)
+@[expose] noncomputable def stefanTargetLyapunov (α β Tm sr c₁ ε : ℝ) (T : ℝ → ℝ → ℝ) (s : ℝ → ℝ)
     (t : ℝ) : ℝ :=
   (1 / (2 * α)) * (∫ x in (0 : ℝ)..(s t), stefanTargetW α β Tm sr c₁ ε T s x t ^ 2) +
     (ε / (2 * β)) * stefanRefError sr s t ^ 2
@@ -746,8 +745,8 @@ theorem continuousOn_stefanTargetLyapunov
     (mem_nhdsWithin.mpr ⟨Iio b, isOpen_Iio, ht₀_lt, fun _ ⟨hτb, hτ0⟩ ↦ ⟨hτ0, hτb.le⟩⟩)
 
 /-- Moving-boundary growth coefficient $a = \frac{2\beta\varepsilon}{\alpha}\max\bigl\{1,
-\frac{\alpha c_1^2 s_r}{2\beta^3\varepsilon^3}\bigr\}$ in `\eqref{app:dotV2}`. -/
-noncomputable def stefanTargetGrowthA (α β c₁ sr ε : ℝ) : ℝ :=
+\frac{\alpha c_1^2 s_r}{2\beta^3\varepsilon^3}\bigr\}$ in Eq. (71). -/
+@[expose] noncomputable def stefanTargetGrowthA (α β c₁ sr ε : ℝ) : ℝ :=
   (2 * β * ε / α) * max 1 (α * c₁ ^ 2 * sr / (2 * β ^ 3 * ε ^ 3))
 theorem stefanTargetGrowthA_def (α β c₁ sr ε : ℝ) : stefanTargetGrowthA α β c₁ sr ε =
     (2 * β * ε / α) * max 1 (α * c₁ ^ 2 * sr / (2 * β ^ 3 * ε ^ 3)) := rfl
@@ -762,7 +761,8 @@ theorem stefanTargetGrowthA_pos {α β : ℝ} (c₁ sr : ℝ) {ε : ℝ}
   exact mul_pos (by positivity) (lt_of_lt_of_le zero_lt_one (le_max_left _ _))
 
 /-- Target Lyapunov exponential decay rate $b = \frac{1}{8}\min\bigl\{\frac{\alpha}{s_r^2},
-c_1\bigr\}$ in `\eqref{app:dotV2}`. -/
+c_1\bigr\}$ in Eq. (71). -/
+@[expose]
 noncomputable def stefanTargetDecayB (α c₁ sr : ℝ) : ℝ := (1 / 8 : ℝ) * min (α / sr ^ 2) c₁
 theorem stefanTargetDecayB_def (α c₁ sr : ℝ) :
     stefanTargetDecayB α c₁ sr = (1 / 8 : ℝ) * min (α / sr ^ 2) c₁ := rfl
@@ -775,8 +775,8 @@ theorem stefanTargetDecayB_pos {α c₁ sr : ℝ} (hα : 0 < α) (hc₁ : 0 < c�
   rw [stefanTargetDecayB_apply]; exact mul_pos (by positivity) (lt_min (by positivity) hc₁)
 
 /-- Explicit positive coupling threshold $\varepsilon^*(\alpha, \beta, c_1, s_r) > 0$ ensuring the
-target Lyapunov dissipation inequality `\eqref{app:dotV2}` on $(0, \varepsilon^*)$. -/
-noncomputable def stefanTargetEpsStar (α β c₁ sr : ℝ) : ℝ :=
+target Lyapunov dissipation inequality Eq. (71) on $(0, \varepsilon^*)$. -/
+@[expose] noncomputable def stefanTargetEpsStar (α β c₁ sr : ℝ) : ℝ :=
   min (Real.sqrt (α * c₁) / β)
     (min (3 / (8 * (2 * β * sr / α + β ^ 2 * sr / α ^ 2 + 9 * c₁ * sr ^ 3 / α)))
       (15 * c₁ / (16 * β * (3 / (8 * sr) + 3 * Real.sqrt (α * c₁) / α + 9 * c₁ * sr / α +
@@ -1319,7 +1319,7 @@ private lemma target_lyapunov_dissipative_term_le {α β k c₁ sr ε s X h₃ :
     _ = -stefanTargetDecayB α c₁ sr * ((1 / (2 * α)) * W + (ε / (2 * β)) * X ^ 2) +
           (2 * sr / k ^ 2) * h₃ ^ 2 := by ring
 
-/-- **Target Lyapunov Dissipation Inequality (`\eqref{app:dotV2}`)**: for $\alpha, \beta, k, c_1,
+/-- **Target Lyapunov Dissipation Inequality (Eq. (71))**: for $\alpha, \beta, k, c_1,
 s_r > 0$, $\varepsilon \in (0, \varepsilon^*)$, and any classical Stefan solution with continuous
 nonnegative flux $q_c \ge 0$ on $[0, \infty)$ and initial superheating $T_0 \ge T_{\mathrm{m}}$, at
 every $t > 0$ with $s(t) \le s_r$ the Lyapunov functional $V$ is differentiable with
@@ -1360,7 +1360,7 @@ theorem hasDerivAt_stefanTargetLyapunov_le
     (stefanTargetW_interface_eq hsol ht.le) hwx0
   rw [stefanTargetLyapunov_apply]; linarith
 
-/-- `deriv`-form target Lyapunov dissipation inequality (`\eqref{app:dotV2}`) at $t > 0$. -/
+/-- `deriv`-form target Lyapunov dissipation inequality (Eq. (71)) at $t > 0$. -/
 theorem deriv_stefanTargetLyapunov_le
     {α β k Tm s₀ sr c₁ ε : ℝ} {T₀ qc : ℝ → ℝ} {T : ℝ → ℝ → ℝ} {s : ℝ → ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hk : 0 < k) (hc₁ : 0 < c₁) (hsr : 0 < sr)
@@ -1377,7 +1377,7 @@ theorem deriv_stefanTargetLyapunov_le
     hT₀ hqc_nn ht hs_le
   rwa [hdV.deriv]
 
-/-- Existential coupling-threshold formulation of `\eqref{app:dotV2}`: for $\alpha, \beta, k, c_1,
+/-- Existential coupling-threshold formulation of Eq. (71): for $\alpha, \beta, k, c_1,
 s_r > 0$, there exists $\varepsilon^* \in (0, \sqrt{\alpha c_1}/\beta]$ such that for all
 $\varepsilon \in (0, \varepsilon^*)$, every classical Stefan solution with continuous nonnegative
 flux $q_c \ge 0$, initial superheating $T_0 \ge T_{\mathrm{m}}$, and $s(t) \le s_r$ at $t > 0$

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eike Cramer, Leonard Paeleke, Alexander
    Mitsos, and Manuel Dahmen, "Normalizing Flow-based Day-Ahead Wind Power Scenario Generation for
-   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v1),
+   Profitable and Reliable Delivery Commitments by Wind Farm Operators", arXiv:2204.02242 (v2),
    https://arxiv.org/abs/2204.02242. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Existence of Optima, Two-Stage Separation, and Convexity for Problem `(WP)` (`arXiv:2204.02242v1`)
+# Existence of Optima, Two-Stage Separation, and Convexity for Problem `(WP)` (`arXiv:2204.02242v2`)
 
 Compactness of the feasible bid and battery trajectory sets, existence of global optimal
 second-stage and two-stage schedules, two-stage value separation, nonpositivity of the perfect
@@ -34,7 +34,7 @@ information profit gap (PIPG), convexity of the feasible region, and concavity o
 profits in the day-ahead bid for Problem `(WP)` in Sections 5.1 and 5.3 of Eike Cramer, Leonard
 Paeleke, Alexander Mitsos, and Manuel Dahmen, *Normalizing Flow-based Day-Ahead Wind Power Scenario
 Generation for Profitable and Reliable Delivery Commitments by Wind Farm Operators*
-(`arXiv:2204.02242v1`).
+(`arXiv:2204.02242v2`).
 
 All declarations live in `namespace Papers.arxiv_2204_02242` and use only standard Lean axioms.
 

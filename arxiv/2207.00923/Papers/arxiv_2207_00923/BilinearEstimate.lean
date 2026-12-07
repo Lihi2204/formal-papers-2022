@@ -12,11 +12,13 @@ module
 
 public import Papers.arxiv_2207_00923.ProductSeparation
 
+import Papers.arxiv_2207_00923.Lemmas
+
 /-!
 # Section 2 Case II & III Bilinear Estimate and Dyadic-Shell Sawtooth Bound
 
 This module completes the Section 2 exponential-sum estimation of Wei Zhang, *On fractional sums
-of the divisor functions*, `arXiv:2207.00923v1` (lines 348--396), generalized to any finite-jet
+of the divisor functions*, `arXiv:2207.00923v2` (lines 348--396), generalized to any finite-jet
 exponent pair $(\kappa, \lambda)$ with balanced exponent
 $\theta(\kappa, \lambda) = \frac{2\kappa + \lambda + 3}{4\kappa + \lambda + 7}$, entirely
 under standard Lean axioms:
@@ -38,7 +40,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2207.00923v1`), Section 2 (lines 348--396):
+`main.tex` (`arXiv:2207.00923v2`), Section 2 (lines 348--396):
 - Case II & Case III (lines 348--388): `exists_sum_caseII_III_bilinear_le`.
 - Combined dyadic-shell estimate (lines 389--396):
   `exists_abs_sum_Ioc_divisorCount_sawtooth_shell_le`.

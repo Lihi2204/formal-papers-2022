@@ -25,34 +25,43 @@ Formalization of Sections 6 and 7.1 (discrete variational optimality) of Behr, D
 and Jezdan, *Analytical and numerical relaxation results for models in soil mechanics*
 (`arXiv:2212.11783v1`, lines 685--806):
 
-1. **Three-dimensional substitution and recovery of the condensed energy** (`\eqref{eqa1}`,
+1. **Three-dimensional substitution and recovery of the condensed energy** (Eq. (6.1),
    lines 688--695): the affine triangular yield profile `rhoZero3D`, the formal three-dimensional
-   relaxed energy `relaxedEnergy3D` obtained by substituting
-   `(√(K / (2μ)) tr ε, ‖dev ε‖)` into `relaxedEnergy1D`, and verification that the same
-   substitution applied to the one-dimensional condensed energy recovers `exactCondensedEnergy`
-   (`\eqref{eq17}`).
-2. **Closed-form domain energies and analytical stress tensors** (`\eqref{eqa3}`--`\eqref{eqa7.5}`,
+   relaxed energy `relaxedEnergy3D` (for `ε_{p,n} = 0, p_n = 0`) and its general history-variable
+   extension `relaxedEnergy3DHistory` (for arbitrary `(ε, ε_{p,n}, p_n)`), global convexity at
+   `p_n = 0`, and verification that the same substitution applied to the one-dimensional condensed
+   energy recovers `exactCondensedEnergy` at zero history and `paperCondensedEnergy17`
+   (Eq. (3.19)) for general `(ε, ε_{p,n}, p_n)`.
+2. **Closed-form domain energies and analytical stress tensors** (Eqs. (6.2)--(6.8),
    lines 697--755): piecewise equivalence of `relaxedEnergy3D` on `Y₁`, `Y₂`, `Y₃`, and `Y₄` with
-   `relaxedEnergy3D_Y1`--`relaxedEnergy3D_Y4`, exact Fréchet gradients `HasGradientAt` matching
-   `relaxedStress3D_Y1`--`relaxedStress3D_Y4` (including the left-branch specialization in
-   `\eqref{eqa5.5}` and full cancellation in `\eqref{eqa6.5}`), and the guaranteed global lower
-   bound `relaxedEnergy3D ≤ exactCondensedEnergy` (Section 8, line 864).
+   `relaxedEnergy3DY1`--`relaxedEnergy3DY4`, exact Fréchet gradients `HasGradientAt` matching
+   `relaxedStress3DY1`--`relaxedStress3DY4` (including the signed derivative of `rhoZero3D` in
+   Eqs. (6.4) and (6.6), where Eq. (6.4) matches the right branch `tr ε > ξ_mid` and differs on
+   the left branch `tr ε < ξ_mid`), and the guaranteed global lower
+   bounds `relaxedEnergy3D ≤ exactCondensedEnergy` and
+   `relaxedEnergy3DHistory ≤ paperCondensedEnergy17` (Section 8, line 864).
 3. **One-dimensional finite-element discretization and affine minimizer optimality**
-   (`\eqref{eq50}`, lines 783--795): nodal displacement energy `feEnergy1D`, telescoping strain
+   (Eq. (7.2), lines 783--795): nodal displacement energy `feEnergy1D`, telescoping strain
    average, and Jensen's-inequality proof that the affine displacement globally minimizes
    `feEnergy1D` for any convex energy density (in particular `relaxedEnergy1D`).
 
 ## Main declarations
 
 * `VariationalPlasticity.rhoZero3D`, `VariationalPlasticity.relaxedEnergy3D`,
-  `VariationalPlasticity.condensedEnergy1D_sub_eq_exactCondensedEnergy`.
-* `VariationalPlasticity.relaxedEnergy3D_Y1`--`VariationalPlasticity.relaxedEnergy3D_Y4`,
+  `VariationalPlasticity.relaxedEnergy3DHistory`,
+  `VariationalPlasticity.convexOn_relaxedEnergy3D`,
+  `VariationalPlasticity.convexOn_relaxedEnergy3DHistory_pZero`,
+  `VariationalPlasticity.condensedEnergy1D_sub_eq_exactCondensedEnergy`,
+  `VariationalPlasticity.condensedEnergy1D_sub_history_eq_paperCondensedEnergy17`.
+* `VariationalPlasticity.relaxedEnergy3DY1`--`VariationalPlasticity.relaxedEnergy3DY4`,
   `VariationalPlasticity.relaxedEnergy3D_eq_Y1`--`VariationalPlasticity.relaxedEnergy3D_eq_Y4`.
-* `VariationalPlasticity.relaxedStress3D_Y1`--`VariationalPlasticity.relaxedStress3D_Y4`,
+* `VariationalPlasticity.relaxedStress3DY1`--`VariationalPlasticity.relaxedStress3DY4`,
   `VariationalPlasticity.hasGradientAt_relaxedEnergy3D_Y1`--
   `VariationalPlasticity.hasGradientAt_relaxedEnergy3D_Y4`.
-* `VariationalPlasticity.relaxedEnergy3D_le_exactCondensedEnergy`: guaranteed lower bound
-  `ψ_rel ≤ ψ_cond` on all strain tensors.
+* `VariationalPlasticity.relaxedEnergy3D_le_exactCondensedEnergy`,
+  `VariationalPlasticity.relaxedEnergy3DHistory_le_paperCondensedEnergy17`,
+  `VariationalPlasticity.relaxedEnergy3DHistory_le_exactCondensedEnergy_of_eq_zero`: guaranteed
+  lower bounds `ψ_rel ≤ ψ_cond` on all strain tensors.
 * `VariationalPlasticity.IsAdmissibleNodalDisp1D`, `VariationalPlasticity.feEnergy1D`,
   `VariationalPlasticity.affineNodalDisp1D`,
   `VariationalPlasticity.affineNodalDisp1D_isMinOn_feEnergy1D`,
@@ -62,21 +71,26 @@ and Jezdan, *Analytical and numerical relaxation results for models in soil mech
 
 Read against `Behr_ea_2022.tex` (`arXiv:2212.11783v1`, Sections 6,
 7.1, and 8):
-* `\eqref{eqa1}` and line 694: `rhoZero3D`, `relaxedEnergy3D`,
-  `condensedEnergy1D_sub_eq_exactCondensedEnergy`.
-* `\eqref{eqa3}`--`\eqref{eqa7.5}` (lines 700--755): `relaxedEnergy3D_Y1`--`relaxedEnergy3D_Y4`,
-  `relaxedEnergy3D_eq_Y1`--`relaxedEnergy3D_eq_Y4`, `relaxedStress3D_Y1`--`relaxedStress3D_Y4`,
+* Eq. (6.1) and line 694: `rhoZero3D`, `relaxedEnergy3D`, `relaxedEnergy3DHistory`,
+  `condensedEnergy1D_sub_eq_exactCondensedEnergy`,
+  `condensedEnergy1D_sub_history_eq_paperCondensedEnergy17`.
+* Eqs. (6.2)--(6.8) (lines 700--755): `relaxedEnergy3DY1`--`relaxedEnergy3DY4`,
+  `relaxedEnergy3D_eq_Y1`--`relaxedEnergy3D_eq_Y4`, `relaxedStress3DY1`--`relaxedStress3DY4`,
   `hasGradientAt_relaxedEnergy3D_Y1`--`hasGradientAt_relaxedEnergy3D_Y4`.
-* Line 864: `relaxedEnergy3D_le_exactCondensedEnergy`.
-* `\eqref{eq50}` and line 794: `IsAdmissibleNodalDisp1D`, `feEnergy1D`, `affineNodalDisp1D`,
+* Line 864: `relaxedEnergy3D_le_exactCondensedEnergy`,
+  `relaxedEnergy3DHistory_le_paperCondensedEnergy17`.
+* Eq. (7.2) and line 794: `IsAdmissibleNodalDisp1D`, `feEnergy1D`, `affineNodalDisp1D`,
   `affineNodalDisp1D_isMinOn_feEnergy1D`, `affineNodalDisp1D_isMinOn_feEnergy1D_relaxed`.
 
 ## Formalization Notes
 
-None.
+* In Eq. (6.1) (lines 689--693), the source writes `‖dev ε‖` alongside `(ε_{p,n}, p_n)`,
+  whereas line 694 states that substituting into Eq. (4.7) recovers Eq. (3.19) (which
+  uses `‖dev ε - ε_{p,n}‖` and `+ ρ(tr ε) p_n`). `relaxedEnergy3DHistory` implements this
+  well-typed 3D history dependence and specializes to `relaxedEnergy3D` at `(0, 0)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_11783.VariationalPlasticity
 
@@ -95,8 +109,8 @@ private lemma sqrt_div_mul_sqrt_div_cancel {K μ : ℝ} (hK : 0 < K) (hμ : 0 < 
   have h1 : (2 * μ / K) * (K / (2 * μ)) = 1 := by field_simp [hK.ne', hμ.ne']
   rw [h1, Real.sqrt_one, one_mul]
 
-/-- Piecewise affine pressure-dependent yield profile `ρ₀(ξ)` in three dimensions (`\eqref{eqa7.5}`
-ff., line 754): `√(β K) ((ξ_max - ξ_min)/2 - |ξ - (ξ_min + ξ_max)/2|)` on `[ξ_min, ξ_max]` and
+/-- Piecewise affine pressure-dependent yield profile `ρ₀(ξ)` in three dimensions (Eq. (6.9),
+line 754): `√(β K) ((ξ_max - ξ_min)/2 - |ξ - (ξ_min + ξ_max)/2|)` on `[ξ_min, ξ_max]` and
 `0` outside. -/
 noncomputable def rhoZero3D (K β ξ_min ξ_max ξ : ℝ) : ℝ :=
   if ξ ∈ Icc ξ_min ξ_max then
@@ -107,7 +121,7 @@ theorem rhoZero3D_def (K β ξ_min ξ_max ξ : ℝ) :
     rhoZero3D K β ξ_min ξ_max ξ =
       if ξ ∈ Icc ξ_min ξ_max then
         √(β * K) * ((ξ_max - ξ_min) / 2 - |ξ - (ξ_min + ξ_max) / 2|)
-      else 0 := rfl
+      else 0 := by rfl
 
 theorem rhoZero3D_of_mem_Icc {K β ξ_min ξ_max ξ : ℝ} (hξ : ξ ∈ Icc ξ_min ξ_max) :
     rhoZero3D K β ξ_min ξ_max ξ =
@@ -155,7 +169,7 @@ theorem two_mul_mu_mul_rZero_eq_rhoZero3D {K μ β : ℝ} (hK : 0 < K) (hμ : 0 
       _ = √(β * K) * ((ξ_max - ξ_min) / 2 - |ξ - (ξ_min + ξ_max) / 2|) := by rw [hsqrt_prod]
   · rw [rhoZero3D_of_notMem_Icc hξ, rZero_of_notMem_Icc (mt hiff.mp hξ), mul_zero]
 
-/-- Three-dimensional formally relaxed energy `\eqref{eqa1}` (with `ε_{p,n} = 0, p_n = 0`):
+/-- Three-dimensional formally relaxed energy (Eq. (6.1), with `ε_{p,n} = 0, p_n = 0`):
 `ψ_rel(ε) = 2 μ · relaxedEnergy1D y_min y_max b (√(K / (2μ)) tr ε, ‖dev ε‖)`. -/
 noncomputable def relaxedEnergy3D (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
   2 * μ * relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
@@ -164,56 +178,127 @@ noncomputable def relaxedEnergy3D (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι 
 theorem relaxedEnergy3D_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
     relaxedEnergy3D K μ β ξ_min ξ_max ε =
       2 * μ * relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
-        (pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε‖) := rfl
+        (pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε‖) := by rfl
 
-/-- Observation on line 694: applying the dimensionless substitution `\eqref{eq26}` to the
-one-dimensional condensed energy `\eqref{eq27}` recovers the exact three-dimensional condensed
-energy `\eqref{eq17}` at `ε_{p,n} = 0, p_n = 0`. -/
+/-- General history-dependent three-dimensional formally relaxed energy (Eq. (6.1),
+Section 6, lines 689--694) for arbitrary `(ε, ε_{p,n}, p_n)`:
+`ψ_rel(ε, ε_{p,n}, p_n) = 2 μ · relaxedEnergy1D y_min y_max b`
+`(√(K / (2μ)) tr ε, ‖dev ε - ε_{p,n}‖) + ρ(tr ε) p_n`.
+Specializes to `relaxedEnergy3D K μ β ξ_min ξ_max ε` at `ε_{p,n} = 0, p_n = 0`. -/
+noncomputable def relaxedEnergy3DHistory (K μ β ξ_min ξ_max : ℝ) (ρ : ℝ → ℝ)
+    (ε ε_pn : Matrix ι ι ℝ) (p_n : ℝ) : ℝ :=
+  2 * μ * relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
+    (pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε - ε_pn‖) +
+    ρ ε.trace * p_n
+
+theorem relaxedEnergy3DHistory_def (K μ β ξ_min ξ_max : ℝ) (ρ : ℝ → ℝ)
+    (ε ε_pn : Matrix ι ι ℝ) (p_n : ℝ) :
+    relaxedEnergy3DHistory K μ β ξ_min ξ_max ρ ε ε_pn p_n =
+      2 * μ * relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
+        (pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε - ε_pn‖) +
+        ρ ε.trace * p_n := by rfl
+
+/-- At `ε_{p,n} = 0` and `p_n = 0`, `relaxedEnergy3DHistory` equals `relaxedEnergy3D`. -/
+theorem relaxedEnergy3DHistory_zero (K μ β ξ_min ξ_max : ℝ) (ρ : ℝ → ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedEnergy3DHistory K μ β ξ_min ξ_max ρ ε 0 0 =
+      relaxedEnergy3D K μ β ξ_min ξ_max ε := by
+  simp [relaxedEnergy3DHistory_def, relaxedEnergy3D_def]
+
+/-- At `p_n = 0` and trace-free `ε_{p,n}`, `relaxedEnergy3DHistory` shifts `ε` by `ε_{p,n}`. -/
+theorem relaxedEnergy3DHistory_pZero_eq_sub (K μ β ξ_min ξ_max : ℝ)
+    (ρ : ℝ → ℝ) {ε ε_pn : Matrix ι ι ℝ} (hεpn : ε_pn.trace = 0) :
+    relaxedEnergy3DHistory K μ β ξ_min ξ_max ρ ε ε_pn 0 =
+      relaxedEnergy3D K μ β ξ_min ξ_max (ε - ε_pn) := by
+  have htr : (ε - ε_pn).trace = ε.trace := by rw [trace_sub, hεpn, sub_zero]
+  have hdev : Elasticity.deviatoric (ε - ε_pn) = Elasticity.deviatoric ε - ε_pn := by
+    rw [Elasticity.deviatoric_sub,
+      show Elasticity.deviatoric ε_pn = ε_pn by simp [Elasticity.deviatoric_def, hεpn]]
+  simp [relaxedEnergy3DHistory_def, relaxedEnergy3D_def, htr, hdev]
+
+/-- General history recovery (line 694): applying the 3D substitution `(√(K/(2μ)) tr ε,
+‖dev ε - ε_{p,n}‖)` to the 1D condensed energy (Eq. (4.7)) and adding `ρ(tr ε) p_n` recovers
+the 3D condensed energy formula (Eq. (3.19), `paperCondensedEnergy17`) for arbitrary
+`(ε, ε_{p,n}, p_n)`. -/
+theorem condensedEnergy1D_sub_history_eq_paperCondensedEnergy17 {K μ β : ℝ} (hK : 0 < K)
+    (hμ : 0 < μ) (hβ : 2 * μ + β ≠ 0) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ) (p_n : ℝ) :
+    2 * μ * condensedEnergy (β / (2 * μ))
+        (fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)) 0
+        (pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε - ε_pn‖) +
+        ρ ε.trace * p_n =
+      paperCondensedEnergy17 K μ β ρ ε ε_pn p_n := by
+  have hb1 : β / (2 * μ) + 1 = (2 * μ + β) / (2 * μ) := by field_simp [hμ.ne']; ring
+  have hsq1 : (√(K / (2 * μ)) * ε.trace) ^ 2 = (K / (2 * μ)) * ε.trace ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+  have hinv := sqrt_div_mul_sqrt_div_cancel hK hμ ε.trace
+  have hmax : 2 * μ * max 0 (‖Elasticity.deviatoric ε - ε_pn‖ - ρ ε.trace / (2 * μ)) =
+      max 0 (2 * μ * ‖Elasticity.deviatoric ε - ε_pn‖ - ρ ε.trace) := by
+    rw [mul_max_of_nonneg _ _ (by positivity), mul_zero, mul_sub, mul_div_cancel₀ _ (by positivity)]
+  rw [condensedEnergy_pair, sub_zero, abs_of_nonneg (norm_nonneg _), hinv, hsq1,
+    paperCondensedEnergy17_def]
+  have hterm : 2 * μ * ((max 0 (‖Elasticity.deviatoric ε - ε_pn‖ - ρ ε.trace / (2 * μ))) ^ 2 /
+      (2 * (β / (2 * μ) + 1))) =
+      1 / (2 * (2 * μ + β)) *
+        (max 0 (2 * μ * ‖Elasticity.deviatoric ε - ε_pn‖ - ρ ε.trace)) ^ 2 := by
+    rw [← hmax, mul_pow, hb1]; field_simp [hμ.ne', hβ]
+  rw [mul_sub, hterm]; field_simp [hμ.ne']; ring
+
+/-- When `ε_{p,n} = 0` or `β = 0`, the 3D substitution into the 1D condensed energy (Eq. (4.7))
+plus `ρ(tr ε) p_n` recovers `exactCondensedEnergy K μ β ρ ε ε_pn p_n`. -/
+theorem condensedEnergy1D_sub_history_eq_exactCondensedEnergy {K μ β : ℝ} (hK : 0 < K)
+    (hμ : 0 < μ) (hβ : 2 * μ + β ≠ 0) (ρ : ℝ → ℝ) (ε ε_pn : Matrix ι ι ℝ) (p_n : ℝ)
+    (hzero : ε_pn = 0 ∨ β = 0) :
+    2 * μ * condensedEnergy (β / (2 * μ))
+        (fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)) 0
+        (pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε - ε_pn‖) +
+        ρ ε.trace * p_n =
+      exactCondensedEnergy K μ β ρ ε ε_pn p_n := by
+  rw [condensedEnergy1D_sub_history_eq_paperCondensedEnergy17 hK hμ hβ ρ ε ε_pn p_n,
+    exactCondensedEnergy_eq_paperCondensedEnergy17_add K hμ.le ρ ε ε_pn p_n hzero]
+  rcases hzero with rfl | rfl <;> simp
+
+/-- Observation on line 694: applying the dimensionless substitution (Eq. (4.6)) to the
+one-dimensional condensed energy (Eq. (4.7)) recovers the exact three-dimensional condensed
+energy (Eq. (3.19)) at `ε_{p,n} = 0, p_n = 0`. -/
 theorem condensedEnergy1D_sub_eq_exactCondensedEnergy {K μ β : ℝ} (hK : 0 < K) (hμ : 0 < μ)
     (hβ : 2 * μ + β ≠ 0) (ρ : ℝ → ℝ) (ε : Matrix ι ι ℝ) :
     2 * μ * condensedEnergy (β / (2 * μ))
         (fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)) 0
         (pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε‖) =
       exactCondensedEnergy K μ β ρ ε 0 0 := by
-  have hb1 : β / (2 * μ) + 1 = (2 * μ + β) / (2 * μ) := by field_simp [hμ.ne']; ring
-  have hsq1 : (√(K / (2 * μ)) * ε.trace) ^ 2 = (K / (2 * μ)) * ε.trace ^ 2 := by
-    rw [mul_pow, Real.sq_sqrt (by positivity)]
-  have hinv := sqrt_div_mul_sqrt_div_cancel hK hμ ε.trace
-  have hmax : 2 * μ * max 0 (‖Elasticity.deviatoric ε‖ - ρ ε.trace / (2 * μ)) =
-      max 0 (‖(2 * μ) • Elasticity.deviatoric ε‖ - ρ ε.trace) := by
-    rw [norm_smul, Real.norm_of_nonneg (by positivity),
-      mul_max_of_nonneg _ _ (by positivity), mul_zero, mul_sub, mul_div_cancel₀ _ (by positivity)]
-  rw [condensedEnergy_pair, sub_zero, abs_of_nonneg (norm_nonneg _), hinv, hsq1,
-    exactCondensedEnergy_def]
-  simp only [sub_zero, smul_zero, mul_zero, add_zero, norm_zero, zero_pow two_ne_zero]
-  have hterm : 2 * μ * ((max 0 (‖Elasticity.deviatoric ε‖ - ρ ε.trace / (2 * μ))) ^ 2 /
-      (2 * (β / (2 * μ) + 1))) =
-      1 / (2 * (2 * μ + β)) * (max 0 (‖(2 * μ) • Elasticity.deviatoric ε‖ - ρ ε.trace)) ^ 2 := by
-    rw [← hmax, mul_pow, hb1]; field_simp [hμ.ne', hβ]
-  rw [mul_sub, hterm]; field_simp [hμ.ne']
+  simpa using condensedEnergy1D_sub_history_eq_exactCondensedEnergy hK hμ hβ ρ ε 0 0 (Or.inl rfl)
 
-/-- Domain `Y₁` relaxed energy formula `\eqref{eqa3}`: `(K / 2) (tr ε)^2 + μ ‖dev ε‖^2`. -/
-noncomputable def relaxedEnergy3D_Y1 (K μ : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
+/-- Domain `Y₁` relaxed energy formula (Eq. (6.2)): `(K / 2) (tr ε)^2 + μ ‖dev ε‖^2`. -/
+noncomputable def relaxedEnergy3DY1 (K μ : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
   (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2
 
 theorem relaxedEnergy3D_Y1_def (K μ : ℝ) (ε : Matrix ι ι ℝ) :
-    relaxedEnergy3D_Y1 K μ ε = (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 := rfl
+    relaxedEnergy3DY1 K μ ε = (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 := by rfl
 
-/-- Domain `Y₂` relaxed energy formula `\eqref{eqa5}`. -/
-noncomputable def relaxedEnergy3D_Y2 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
+theorem relaxedEnergy3DY1_def (K μ : ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedEnergy3DY1 K μ ε = (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 := by rfl
+
+/-- Domain `Y₂` relaxed energy formula (Eq. (6.3)). -/
+noncomputable def relaxedEnergy3DY2 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
   (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 -
     (4 * μ ^ 2) / (2 * (2 * μ + β)) *
       (‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace) ^ 2
 
 theorem relaxedEnergy3D_Y2_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
-    relaxedEnergy3D_Y2 K μ β ξ_min ξ_max ε =
+    relaxedEnergy3DY2 K μ β ξ_min ξ_max ε =
       (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 -
         (4 * μ ^ 2) / (2 * (2 * μ + β)) *
-          (‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace) ^ 2 :=
+          (‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace) ^ 2 := by
   rfl
 
-/-- Domain `Y₃` relaxed energy formula `\eqref{eqa6}`. -/
-noncomputable def relaxedEnergy3D_Y3 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
+theorem relaxedEnergy3DY2_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedEnergy3DY2 K μ β ξ_min ξ_max ε =
+      (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 -
+        (4 * μ ^ 2) / (2 * (2 * μ + β)) *
+          (‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace) ^ 2 := by
+  rfl
+
+/-- Domain `Y₃` relaxed energy formula (Eq. (6.5)). -/
+noncomputable def relaxedEnergy3DY3 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
   (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 -
     (4 * μ ^ 2) / (2 * (2 * μ + β)) *
       (‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace) ^ 2 -
@@ -222,30 +307,44 @@ noncomputable def relaxedEnergy3D_Y3 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix 
         ((2 * μ + β) / (2 * μ)) * √(K / β) * ((ξ_max - ξ_min) / 2)) ^ 2
 
 theorem relaxedEnergy3D_Y3_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
-    relaxedEnergy3D_Y3 K μ β ξ_min ξ_max ε =
+    relaxedEnergy3DY3 K μ β ξ_min ξ_max ε =
       (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 -
         (4 * μ ^ 2) / (2 * (2 * μ + β)) *
           (‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace) ^ 2 -
         (2 * μ * β) / (2 * (2 * μ + β)) *
           (‖Elasticity.deviatoric ε‖ + (1 / β) * rhoZero3D K β ξ_min ξ_max ε.trace -
-            ((2 * μ + β) / (2 * μ)) * √(K / β) * ((ξ_max - ξ_min) / 2)) ^ 2 := rfl
+            ((2 * μ + β) / (2 * μ)) * √(K / β) * ((ξ_max - ξ_min) / 2)) ^ 2 := by rfl
 
-/-- Domain `Y₄` relaxed energy formula `\eqref{eqa7}`. -/
-noncomputable def relaxedEnergy3D_Y4 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
+theorem relaxedEnergy3DY3_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedEnergy3DY3 K μ β ξ_min ξ_max ε =
+      (K / 2) * ε.trace ^ 2 + μ * ‖Elasticity.deviatoric ε‖ ^ 2 -
+        (4 * μ ^ 2) / (2 * (2 * μ + β)) *
+          (‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace) ^ 2 -
+        (2 * μ * β) / (2 * (2 * μ + β)) *
+          (‖Elasticity.deviatoric ε‖ + (1 / β) * rhoZero3D K β ξ_min ξ_max ε.trace -
+            ((2 * μ + β) / (2 * μ)) * √(K / β) * ((ξ_max - ξ_min) / 2)) ^ 2 := by rfl
+
+/-- Domain `Y₄` relaxed energy formula (Eq. (6.7)). -/
+noncomputable def relaxedEnergy3DY4 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) : ℝ :=
   (K / 2) * ε.trace ^ 2 + (2 * μ * β) / (2 * (2 * μ + β)) * ‖Elasticity.deviatoric ε‖ ^ 2 +
     (K / 2) * (ε.trace - ξ_min) * (ξ_max - ε.trace)
 
 theorem relaxedEnergy3D_Y4_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
-    relaxedEnergy3D_Y4 K μ β ξ_min ξ_max ε =
+    relaxedEnergy3DY4 K μ β ξ_min ξ_max ε =
       (K / 2) * ε.trace ^ 2 + (2 * μ * β) / (2 * (2 * μ + β)) * ‖Elasticity.deviatoric ε‖ ^ 2 +
-        (K / 2) * (ε.trace - ξ_min) * (ξ_max - ε.trace) := rfl
+        (K / 2) * (ε.trace - ξ_min) * (ξ_max - ε.trace) := by rfl
 
-/-- Exact agreement `relaxedEnergy3D = relaxedEnergy3D_Y1` on the 3D domain `Y₁`. -/
+theorem relaxedEnergy3DY4_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedEnergy3DY4 K μ β ξ_min ξ_max ε =
+      (K / 2) * ε.trace ^ 2 + (2 * μ * β) / (2 * (2 * μ + β)) * ‖Elasticity.deviatoric ε‖ ^ 2 +
+        (K / 2) * (ε.trace - ξ_min) * (ξ_max - ε.trace) := by rfl
+
+/-- Exact agreement `relaxedEnergy3D = relaxedEnergy3DY1` on the 3D domain `Y₁`. -/
 theorem relaxedEnergy3D_eq_Y1 {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 0 < μ)
     (hξ : ξ_min ≤ ξ_max) {ε : Matrix ι ι ℝ}
     (hmem : pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε‖ ∈
       relaxY1 (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))) :
-    relaxedEnergy3D K μ β ξ_min ξ_max ε = relaxedEnergy3D_Y1 K μ ε := by
+    relaxedEnergy3D K μ β ξ_min ξ_max ε = relaxedEnergy3DY1 K μ ε := by
   have hc : 0 ≤ √(K / (2 * μ)) := Real.sqrt_nonneg _
   rw [relaxedEnergy3D_def, relaxedEnergy1D_eq_of_mem_relaxY1 (mul_le_mul_of_nonneg_left hξ hc) hmem,
     relaxedEnergy3D_Y1_def]
@@ -253,13 +352,13 @@ theorem relaxedEnergy3D_eq_Y1 {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 
     Real.sq_sqrt (by positivity : 0 ≤ K / (2 * μ))]
   field_simp [hμ.ne']
 
-/-- Exact agreement `relaxedEnergy3D = relaxedEnergy3D_Y2` on the 3D domain `Y₂`
-(`\eqref{eqa5}`). -/
+/-- Exact agreement `relaxedEnergy3D = relaxedEnergy3DY2` on the 3D domain `Y₂`
+(Eq. (6.3)). -/
 theorem relaxedEnergy3D_eq_Y2 {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 0 < μ) (hβ : 0 ≤ β)
     (h2mb : 2 * μ + β ≠ 0) {ε : Matrix ι ι ℝ}
     (hmem : pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε‖ ∈
       relaxY2 (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))) :
-    relaxedEnergy3D K μ β ξ_min ξ_max ε = relaxedEnergy3D_Y2 K μ β ξ_min ξ_max ε := by
+    relaxedEnergy3D K μ β ξ_min ξ_max ε = relaxedEnergy3DY2 K μ β ξ_min ξ_max ε := by
   have hb1 : β / (2 * μ) + 1 = (2 * μ + β) / (2 * μ) := by field_simp [hμ.ne']; ring
   have hr := two_mul_mu_mul_rZero_eq_rhoZero3D hK hμ hβ ξ_min ξ_max ε.trace
   rw [relaxedEnergy3D_def, relaxedEnergy1D_eq_of_mem_relaxY2 hmem, relaxedEnergy3D_Y2_def]
@@ -273,13 +372,13 @@ theorem relaxedEnergy3D_eq_Y2 {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 
     rw [← hr, hb1]; field_simp [hμ.ne', h2mb]; ring
   rw [mul_sub, hterm]; field_simp [hμ.ne']
 
-/-- Exact agreement `relaxedEnergy3D = relaxedEnergy3D_Y3` on the 3D domain `Y₃`
-(`\eqref{eqa6}`). -/
+/-- Exact agreement `relaxedEnergy3D = relaxedEnergy3DY3` on the 3D domain `Y₃`
+(Eq. (6.5)). -/
 theorem relaxedEnergy3D_eq_Y3 {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 0 < μ) (hβ : 0 < β)
     (hξ : ξ_min < ξ_max) {ε : Matrix ι ι ℝ}
     (hmem : pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε‖ ∈
       relaxY3 (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))) :
-    relaxedEnergy3D K μ β ξ_min ξ_max ε = relaxedEnergy3D_Y3 K μ β ξ_min ξ_max ε := by
+    relaxedEnergy3D K μ β ξ_min ξ_max ε = relaxedEnergy3DY3 K μ β ξ_min ξ_max ε := by
   have hc : 0 < √(K / (2 * μ)) := Real.sqrt_pos.mpr (by positivity)
   have h2mb : 2 * μ + β ≠ 0 := by positivity
   have hb1 : β / (2 * μ) + 1 = (2 * μ + β) / (2 * μ) := by field_simp [hμ.ne']; ring
@@ -323,13 +422,13 @@ theorem relaxedEnergy3D_eq_Y3 {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 
     rw [hshift1, hshift2, hb1]; field_simp [hμ.ne', h2mb]; ring
   rw [mul_sub, mul_sub, hterm1, hterm2]; field_simp [hμ.ne']
 
-/-- Exact agreement `relaxedEnergy3D = relaxedEnergy3D_Y4` on the 3D domain `Y₄`
-(`\eqref{eqa7}`). -/
+/-- Exact agreement `relaxedEnergy3D = relaxedEnergy3DY4` on the 3D domain `Y₄`
+(Eq. (6.7)). -/
 theorem relaxedEnergy3D_eq_Y4 {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 0 < μ) (hβ : 0 < β)
     (hξ : ξ_min < ξ_max) {ε : Matrix ι ι ℝ}
     (hmem : pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε‖ ∈
       relaxY4 (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))) :
-    relaxedEnergy3D K μ β ξ_min ξ_max ε = relaxedEnergy3D_Y4 K μ β ξ_min ξ_max ε := by
+    relaxedEnergy3D K μ β ξ_min ξ_max ε = relaxedEnergy3DY4 K μ β ξ_min ξ_max ε := by
   have hc : 0 < √(K / (2 * μ)) := Real.sqrt_pos.mpr (by positivity)
   have h2mb : 2 * μ + β ≠ 0 := by positivity
   have hb1 : β / (2 * μ) + 1 = (2 * μ + β) / (2 * μ) := by field_simp [hμ.ne']; ring
@@ -344,6 +443,51 @@ theorem relaxedEnergy3D_eq_Y4 {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 
   rw [hprod, hsq_k]
   field_simp [hμ.ne', h2mb]
 
+/-- **Guaranteed global lower bound against Eq. (3.19) for general `(ε, ε_{p,n}, p_n)`**:
+whenever `0 < K`, `0 < μ`, `0 < β`, `ξ_min < ξ_max`, and the yield profile `ρ` satisfies
+`IsAdmissibleDissipation` and `ConditionSmallb`, `relaxedEnergy3DHistory` is a global lower bound
+for `paperCondensedEnergy17 K μ β ρ ε ε_pn p_n`. -/
+theorem relaxedEnergy3DHistory_le_paperCondensedEnergy17 {K μ β ξ_min ξ_max : ℝ}
+    (hK : 0 < K) (hμ : 0 < μ) (hβ : 0 < β) (hξ : ξ_min < ξ_max) {ρ : ℝ → ℝ}
+    (hr : IsAdmissibleDissipation (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max)
+      (fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)))
+    (hsmall : ConditionSmallb (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
+      (fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)))
+    (ε ε_pn : Matrix ι ι ℝ) (p_n : ℝ) :
+    relaxedEnergy3DHistory K μ β ξ_min ξ_max ρ ε ε_pn p_n ≤
+      paperCondensedEnergy17 K μ β ρ ε ε_pn p_n := by
+  have hc : 0 < √(K / (2 * μ)) := Real.sqrt_pos.mpr (by positivity)
+  let r1d : ℝ → ℝ := fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)
+  let y : EuclideanSpace ℝ (Fin 2) :=
+    pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε - ε_pn‖
+  have hbdd := Convex.bddBelow_range_of_lowerSemicontinuous_superlinear
+    (continuous_condensedEnergy (b := β / (2 * μ)) hr.continuous 0).lowerSemicontinuous
+    (tendsto_condensedEnergy_div_norm_atTop (b := β / (2 * μ)) (by positivity) hr.nonneg)
+  have h1d : relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ)) y ≤
+      condensedEnergy (β / (2 * μ)) r1d 0 y := by
+    rw [← convexEnvelopeOf_condensedEnergy_eq_relaxedEnergy1D
+      (mul_lt_mul_of_pos_left hξ hc) (by positivity) hr hsmall]
+    exact (Convex.isConvexEnvelopeOn_univ_convexEnvelopeOf hbdd).1.2 y (Set.mem_univ y)
+  rw [relaxedEnergy3DHistory_def,
+    ← condensedEnergy1D_sub_history_eq_paperCondensedEnergy17 hK hμ (by positivity) ρ ε ε_pn p_n]
+  linarith [mul_le_mul_of_nonneg_left h1d (by positivity : 0 ≤ 2 * μ)]
+
+/-- When `ε_{p,n} = 0` (and `0 < β`), `relaxedEnergy3DHistory` is a global lower bound for
+`exactCondensedEnergy K μ β ρ ε ε_pn p_n` (for arbitrary `p_n`). -/
+theorem relaxedEnergy3DHistory_le_exactCondensedEnergy_of_eq_zero {K μ β ξ_min ξ_max : ℝ}
+    (hK : 0 < K) (hμ : 0 < μ) (hβ : 0 < β) (hξ : ξ_min < ξ_max) {ρ : ℝ → ℝ}
+    (hr : IsAdmissibleDissipation (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max)
+      (fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)))
+    (hsmall : ConditionSmallb (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
+      (fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)))
+    (ε ε_pn : Matrix ι ι ℝ) (p_n : ℝ) (hzero : ε_pn = 0) :
+    relaxedEnergy3DHistory K μ β ξ_min ξ_max ρ ε ε_pn p_n ≤
+      exactCondensedEnergy K μ β ρ ε ε_pn p_n := by
+  have hle := relaxedEnergy3DHistory_le_paperCondensedEnergy17 hK hμ hβ hξ hr hsmall ε ε_pn p_n
+  rw [exactCondensedEnergy_eq_paperCondensedEnergy17_add K hμ.le ρ ε ε_pn p_n (Or.inl hzero)]
+  subst hzero
+  simpa using hle
+
 /-- **Guaranteed global lower bound (Section 8, line 864)**: whenever `0 < K`, `0 < μ`, `0 < β`,
 `ξ_min < ξ_max`, and the yield profile `ρ` satisfies the small-hardening condition
 `√(β K) (ξ_max - ξ_min) / 2 ≤ ρ ((ξ_min + ξ_max) / 2)` with `r(y₁) = ρ(√(2μ/K) y₁) / (2μ)`
@@ -356,20 +500,96 @@ theorem relaxedEnergy3D_le_exactCondensedEnergy {K μ β ξ_min ξ_max : ℝ} (h
       (fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)))
     (ε : Matrix ι ι ℝ) :
     relaxedEnergy3D K μ β ξ_min ξ_max ε ≤ exactCondensedEnergy K μ β ρ ε 0 0 := by
+  simpa [relaxedEnergy3DHistory_zero] using
+    relaxedEnergy3DHistory_le_exactCondensedEnergy_of_eq_zero hK hμ hβ hξ hr hsmall ε 0 0 rfl
+
+private lemma relaxedEnergy1D_mono_nonneg_snd {y_min y_max b y₁ a c : ℝ}
+    (hymm : y_min < y_max) (hb : 0 < b) (ha : 0 ≤ a) (hac : a ≤ c) :
+    relaxedEnergy1D y_min y_max b (pair y₁ a) ≤ relaxedEnergy1D y_min y_max b (pair y₁ c) := by
+  rcases eq_or_lt_of_le (ha.trans hac) with hc0 | hc_pos
+  · have ha0 : a = 0 := le_antisymm (hac.trans hc0.symm.le) ha
+    subst ha0; rw [← hc0]
+  · let t : ℝ := (c - a) / (2 * c)
+    have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hac) (by positivity)
+    have ht1 : 0 ≤ 1 - t := by
+      dsimp [t]; rw [sub_nonneg, div_le_one (by positivity)]; linarith
+    have hsum : t + (1 - t) = 1 := by ring
+    have hcomb : t • pair y₁ (-c) + (1 - t) • pair y₁ c = pair y₁ a := by
+      ext i; fin_cases i
+      · simp only [Fin.zero_eta, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+          pair_apply_zero]
+        ring
+      · simp only [Fin.mk_one, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+          pair_apply_one]
+        dsimp [t]; field_simp [hc_pos.ne']; ring
+    have hconv := (convexOn_univ_relaxedEnergy1D hymm hb).2
+      (Set.mem_univ (pair y₁ (-c))) (Set.mem_univ (pair y₁ c)) ht0 ht1 hsum
+    rw [hcomb, smul_eq_mul, smul_eq_mul, relaxedEnergy1D_pair_neg_right] at hconv
+    linarith
+
+/-- Global convexity of `ε ↦ relaxedEnergy3DHistory K μ β ξ_min ξ_max ρ ε ε_pn 0` on
+`Matrix ι ι ℝ` for `0 < K`, `0 < μ`, `0 < β`, `ξ_min < ξ_max`. -/
+theorem convexOn_relaxedEnergy3DHistory_pZero {K μ β ξ_min ξ_max : ℝ}
+    (hK : 0 < K) (hμ : 0 < μ) (hβ : 0 < β) (hξ : ξ_min < ξ_max) (ρ : ℝ → ℝ)
+    (ε_pn : Matrix ι ι ℝ) :
+    ConvexOn ℝ Set.univ
+      (fun ε : Matrix ι ι ℝ ↦ relaxedEnergy3DHistory K μ β ξ_min ξ_max ρ ε ε_pn 0) := by
   have hc : 0 < √(K / (2 * μ)) := Real.sqrt_pos.mpr (by positivity)
-  let r1d : ℝ → ℝ := fun y₁ ↦ ρ (√(2 * μ / K) * y₁) / (2 * μ)
-  let y : EuclideanSpace ℝ (Fin 2) := pair (√(K / (2 * μ)) * ε.trace) ‖Elasticity.deviatoric ε‖
-  have hbdd := Convex.bddBelow_range_of_lowerSemicontinuous_superlinear
-    (continuous_condensedEnergy (b := β / (2 * μ)) hr.continuous 0).lowerSemicontinuous
-    (tendsto_condensedEnergy_div_norm_atTop (b := β / (2 * μ)) (by positivity) hr.nonneg)
-  have h1d : relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ)) y ≤
-      condensedEnergy (β / (2 * μ)) r1d 0 y := by
-    rw [← convexEnvelopeOf_condensedEnergy_eq_relaxedEnergy1D
-      (mul_lt_mul_of_pos_left hξ hc) (by positivity) hr hsmall]
-    exact (Convex.isConvexEnvelopeOn_univ_convexEnvelopeOf hbdd).1.2 y (Set.mem_univ y)
-  rw [relaxedEnergy3D_def,
-    ← condensedEnergy1D_sub_eq_exactCondensedEnergy hK hμ (by positivity) ρ ε]
-  exact mul_le_mul_of_nonneg_left h1d (by positivity)
+  have hymm' : √(K / (2 * μ)) * ξ_min < √(K / (2 * μ)) * ξ_max :=
+    mul_lt_mul_of_pos_left hξ hc
+  have hb' : 0 < β / (2 * μ) := by positivity
+  refine ⟨convex_univ, fun ε₁ _ ε₂ _ u v hu hv huv ↦ ?_⟩
+  simp only [relaxedEnergy3DHistory_def, mul_zero, add_zero, smul_eq_mul]
+  have htr : √(K / (2 * μ)) * (u • ε₁ + v • ε₂).trace =
+      u * (√(K / (2 * μ)) * ε₁.trace) + v * (√(K / (2 * μ)) * ε₂.trace) := by
+    simp only [trace_add, trace_smul, smul_eq_mul]; ring
+  have hdev_eq : Elasticity.deviatoric (u • ε₁ + v • ε₂) - ε_pn =
+      u • (Elasticity.deviatoric ε₁ - ε_pn) + v • (Elasticity.deviatoric ε₂ - ε_pn) := by
+    rw [Elasticity.deviatoric_add, Elasticity.deviatoric_smul, Elasticity.deviatoric_smul]
+    calc u • Elasticity.deviatoric ε₁ + v • Elasticity.deviatoric ε₂ - ε_pn
+        = u • Elasticity.deviatoric ε₁ + v • Elasticity.deviatoric ε₂ - (u + v) • ε_pn := by
+            rw [huv, one_smul]
+      _ = u • (Elasticity.deviatoric ε₁ - ε_pn) + v • (Elasticity.deviatoric ε₂ - ε_pn) := by
+            rw [add_smul, smul_sub, smul_sub]; abel
+  have hdev_norm : ‖Elasticity.deviatoric (u • ε₁ + v • ε₂) - ε_pn‖ ≤
+      u * ‖Elasticity.deviatoric ε₁ - ε_pn‖ + v * ‖Elasticity.deviatoric ε₂ - ε_pn‖ := by
+    rw [hdev_eq]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, norm_smul, Real.norm_of_nonneg hu, Real.norm_of_nonneg hv]
+  have hmono := relaxedEnergy1D_mono_nonneg_snd
+    (y₁ := u * (√(K / (2 * μ)) * ε₁.trace) + v * (√(K / (2 * μ)) * ε₂.trace))
+    hymm' hb' (norm_nonneg _) hdev_norm
+  have hconv := (convexOn_univ_relaxedEnergy1D hymm' hb').2
+    (Set.mem_univ (pair (√(K / (2 * μ)) * ε₁.trace) ‖Elasticity.deviatoric ε₁ - ε_pn‖))
+    (Set.mem_univ (pair (√(K / (2 * μ)) * ε₂.trace) ‖Elasticity.deviatoric ε₂ - ε_pn‖))
+    hu hv huv
+  have hpair : u • pair (√(K / (2 * μ)) * ε₁.trace) ‖Elasticity.deviatoric ε₁ - ε_pn‖ +
+      v • pair (√(K / (2 * μ)) * ε₂.trace) ‖Elasticity.deviatoric ε₂ - ε_pn‖ =
+      pair (u * (√(K / (2 * μ)) * ε₁.trace) + v * (√(K / (2 * μ)) * ε₂.trace))
+        (u * ‖Elasticity.deviatoric ε₁ - ε_pn‖ + v * ‖Elasticity.deviatoric ε₂ - ε_pn‖) := by
+    ext i; fin_cases i <;> simp
+  rw [hpair] at hconv
+  rw [htr]
+  have hcomb : relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
+      (pair (u * (√(K / (2 * μ)) * ε₁.trace) + v * (√(K / (2 * μ)) * ε₂.trace))
+        ‖Elasticity.deviatoric (u • ε₁ + v • ε₂) - ε_pn‖) ≤
+      u * relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
+        (pair (√(K / (2 * μ)) * ε₁.trace) ‖Elasticity.deviatoric ε₁ - ε_pn‖) +
+      v * relaxedEnergy1D (√(K / (2 * μ)) * ξ_min) (√(K / (2 * μ)) * ξ_max) (β / (2 * μ))
+        (pair (√(K / (2 * μ)) * ε₂.trace) ‖Elasticity.deviatoric ε₂ - ε_pn‖) := by
+    simpa [smul_eq_mul] using hmono.trans hconv
+  nlinarith [mul_le_mul_of_nonneg_left hcomb (by positivity : 0 ≤ 2 * μ)]
+
+/-- Global convexity of `relaxedEnergy3D K μ β ξ_min ξ_max` on `Matrix ι ι ℝ` for `0 < K`,
+`0 < μ`, `0 < β`, `ξ_min < ξ_max`. -/
+theorem convexOn_relaxedEnergy3D {K μ β ξ_min ξ_max : ℝ} (hK : 0 < K) (hμ : 0 < μ)
+    (hβ : 0 < β) (hξ : ξ_min < ξ_max) :
+    ConvexOn ℝ Set.univ (relaxedEnergy3D K μ β ξ_min ξ_max : Matrix ι ι ℝ → ℝ) := by
+  have hfn : (relaxedEnergy3D K μ β ξ_min ξ_max : Matrix ι ι ℝ → ℝ) =
+      fun ε ↦ relaxedEnergy3DHistory K μ β ξ_min ξ_max (fun _ ↦ 0) ε 0 0 :=
+    funext fun ε ↦ (relaxedEnergy3DHistory_zero K μ β ξ_min ξ_max (fun _ ↦ 0) ε).symm
+  rw [hfn]
+  exact convexOn_relaxedEnergy3DHistory_pZero hK hμ hβ hξ (fun _ ↦ 0) 0
 
 end ThreeDimEnergy
 
@@ -379,19 +599,23 @@ section ThreeDimStresses
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Domain `Y₁` relaxed stress tensor `\eqref{eqa3}`: `K (tr ε) I + 2 μ dev ε`. -/
-noncomputable def relaxedStress3D_Y1 (K μ : ℝ) (ε : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+/-- Domain `Y₁` relaxed stress tensor (Eq. (6.2)): `K (tr ε) I + 2 μ dev ε`. -/
+noncomputable def relaxedStress3DY1 (K μ : ℝ) (ε : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε
 
 theorem relaxedStress3D_Y1_def (K μ : ℝ) (ε : Matrix ι ι ℝ) :
-    relaxedStress3D_Y1 K μ ε =
-      (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε := rfl
+    relaxedStress3DY1 K μ ε =
+      (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε := by rfl
 
-/-- Domain `Y₂` relaxed stress tensor (`∇_ε ψ_{2,rel}`, cf. `\eqref{eqa5.5}`):
+theorem relaxedStress3DY1_def (K μ : ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedStress3DY1 K μ ε =
+      (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε := by rfl
+
+/-- Domain `Y₂` relaxed stress tensor (`∇_ε ψ_{2,rel}`, cf. Eq. (6.4)):
 note that differentiating `-(4 μ² / (2(2μ+β)))(‖dev ε‖ - ρ₀(tr ε)/(2μ))²` yields
 `+(2 μ √(β K) / (2μ+β)) sign((ξ_min + ξ_max)/2 - tr ε) c₂ I` (printed with a minus sign
-and without `sign` in `\eqref{eqa5.5}`). -/
-noncomputable def relaxedStress3D_Y2 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+and without `sign` in Eq. (6.4)). -/
+noncomputable def relaxedStress3DY2 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
     Matrix ι ι ℝ :=
   let coeff := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
   (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε -
@@ -400,38 +624,55 @@ noncomputable def relaxedStress3D_Y2 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix 
       (1 : Matrix ι ι ℝ)
 
 theorem relaxedStress3D_Y2_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
-    relaxedStress3D_Y2 K μ β ξ_min ξ_max ε =
+    relaxedStress3DY2 K μ β ξ_min ξ_max ε =
       let coeff := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
       (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε -
         ((4 * μ ^ 2) / (2 * μ + β) * coeff / ‖Elasticity.deviatoric ε‖) •
           Elasticity.deviatoric ε +
         ((2 * μ * √(β * K)) / (2 * μ + β) * Real.sign ((ξ_min + ξ_max) / 2 - ε.trace) * coeff) •
-          (1 : Matrix ι ι ℝ) := rfl
+          (1 : Matrix ι ι ℝ) := by rfl
 
-/-- Printed formula `\eqref{eqa5.5}` (lines 712--713) for `σ_{2,rel}` in Section 6. -/
-noncomputable def paperStress3D_Y2 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+theorem relaxedStress3DY2_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedStress3DY2 K μ β ξ_min ξ_max ε =
+      let coeff := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
+      (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε -
+        ((4 * μ ^ 2) / (2 * μ + β) * coeff / ‖Elasticity.deviatoric ε‖) •
+          Elasticity.deviatoric ε +
+        ((2 * μ * √(β * K)) / (2 * μ + β) * Real.sign ((ξ_min + ξ_max) / 2 - ε.trace) * coeff) •
+          (1 : Matrix ι ι ℝ) := by rfl
+
+/-- Printed formula Eq. (6.4) (lines 712--713) for `σ_{2,rel}` in Section 6. -/
+noncomputable def paperStress3DY2 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
     Matrix ι ι ℝ :=
   let coeff := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
   (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε -
     ((4 * μ ^ 2) / (2 * μ + β) * coeff / ‖Elasticity.deviatoric ε‖) • Elasticity.deviatoric ε -
     ((2 * μ * √(β * K)) / (2 * μ + β) * coeff) • (1 : Matrix ι ι ℝ)
 
-/-- **Erratum 3 (`\eqref{eqa5.5}` / `\eqref{eqa6.5}`)**: on the left half
-`tr ε < (ξ_min + ξ_max) / 2`, the true gradient `relaxedStress3D_Y2` has `+` in front of the
-`c₂ I` term whereas `\eqref{eqa5.5}` prints `-`; their difference is
+theorem paperStress3DY2_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+    paperStress3DY2 K μ β ξ_min ξ_max ε =
+      let coeff := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
+      (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε -
+        ((4 * μ ^ 2) / (2 * μ + β) * coeff / ‖Elasticity.deviatoric ε‖) •
+          Elasticity.deviatoric ε -
+        ((2 * μ * √(β * K)) / (2 * μ + β) * coeff) • (1 : Matrix ι ι ℝ) := by rfl
+
+/-- **Erratum 3 (Eqs. (6.4) and (6.6))**: on the left half
+`tr ε < (ξ_min + ξ_max) / 2`, the true gradient `relaxedStress3DY2` has `+` in front of the
+`c₂ I` term whereas Eq. (6.4) prints `-`; their difference is
 `(4 μ √(β K) / (2 μ + β)) c₂ I`, which is nonzero whenever `μ, β, K > 0` and `c₂ ≠ 0`. -/
 theorem relaxedStress3D_Y2_sub_paperStress3D_Y2_of_lt_mid {K μ β ξ_min ξ_max : ℝ}
     {ε : Matrix ι ι ℝ} (hlt : ε.trace < (ξ_min + ξ_max) / 2) :
-    relaxedStress3D_Y2 K μ β ξ_min ξ_max ε - paperStress3D_Y2 K μ β ξ_min ξ_max ε =
+    relaxedStress3DY2 K μ β ξ_min ξ_max ε - paperStress3DY2 K μ β ξ_min ξ_max ε =
       let coeff := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
       ((4 * μ * √(β * K)) / (2 * μ + β) * coeff) • (1 : Matrix ι ι ℝ) := by
-  simp only [relaxedStress3D_Y2, paperStress3D_Y2, Real.sign_of_pos (sub_pos.mpr hlt), mul_one]
+  simp only [relaxedStress3DY2, paperStress3DY2, Real.sign_of_pos (sub_pos.mpr hlt), mul_one]
   ext i j
   simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
   ring
 
-/-- Domain `Y₃` relaxed stress tensor (`∇_ε ψ_{3,rel}`, cf. `\eqref{eqa6.5}`). -/
-noncomputable def relaxedStress3D_Y3 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+/-- Domain `Y₃` relaxed stress tensor (`∇_ε ψ_{3,rel}`, cf. Eq. (6.6)). -/
+noncomputable def relaxedStress3DY3 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
     Matrix ι ι ℝ :=
   let c₂ := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
   let c₃ := ‖Elasticity.deviatoric ε‖ + (1 / β) * rhoZero3D K β ξ_min ξ_max ε.trace -
@@ -444,7 +685,7 @@ noncomputable def relaxedStress3D_Y3 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix 
     ((2 * μ * β) / (2 * μ + β) * c₃ / ‖Elasticity.deviatoric ε‖) • Elasticity.deviatoric ε
 
 theorem relaxedStress3D_Y3_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
-    relaxedStress3D_Y3 K μ β ξ_min ξ_max ε =
+    relaxedStress3DY3 K μ β ξ_min ξ_max ε =
       let c₂ := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
       let c₃ := ‖Elasticity.deviatoric ε‖ + (1 / β) * rhoZero3D K β ξ_min ξ_max ε.trace -
         ((2 * μ + β) / (2 * μ)) * √(K / β) * ((ξ_max - ξ_min) / 2)
@@ -454,13 +695,26 @@ theorem relaxedStress3D_Y3_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι 
         ((2 * μ * √(β * K)) / (2 * μ + β) * sgn * c₂) • (1 : Matrix ι ι ℝ) -
         ((2 * μ * √(β * K)) / (2 * μ + β) * sgn * c₃) • (1 : Matrix ι ι ℝ) -
         ((2 * μ * β) / (2 * μ + β) * c₃ / ‖Elasticity.deviatoric ε‖) •
-          Elasticity.deviatoric ε := rfl
+          Elasticity.deviatoric ε := by rfl
 
-/-- On the left half `tr ε < (ξ_min + ξ_max) / 2`, `relaxedStress3D_Y3` has `+` on the `c₂ I`
+theorem relaxedStress3DY3_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedStress3DY3 K μ β ξ_min ξ_max ε =
+      let c₂ := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
+      let c₃ := ‖Elasticity.deviatoric ε‖ + (1 / β) * rhoZero3D K β ξ_min ξ_max ε.trace -
+        ((2 * μ + β) / (2 * μ)) * √(K / β) * ((ξ_max - ξ_min) / 2)
+      let sgn := Real.sign ((ξ_min + ξ_max) / 2 - ε.trace)
+      (K * ε.trace) • (1 : Matrix ι ι ℝ) + (2 * μ) • Elasticity.deviatoric ε -
+        ((4 * μ ^ 2) / (2 * μ + β) * c₂ / ‖Elasticity.deviatoric ε‖) • Elasticity.deviatoric ε +
+        ((2 * μ * √(β * K)) / (2 * μ + β) * sgn * c₂) • (1 : Matrix ι ι ℝ) -
+        ((2 * μ * √(β * K)) / (2 * μ + β) * sgn * c₃) • (1 : Matrix ι ι ℝ) -
+        ((2 * μ * β) / (2 * μ + β) * c₃ / ‖Elasticity.deviatoric ε‖) •
+          Elasticity.deviatoric ε := by rfl
+
+/-- On the left half `tr ε < (ξ_min + ξ_max) / 2`, `relaxedStress3DY3` has `+` on the `c₂ I`
 term and `-` on the `c₃ I` term. -/
 theorem relaxedStress3D_Y3_of_lt_mid {K μ β ξ_min ξ_max : ℝ} {ε : Matrix ι ι ℝ}
     (hlt : ε.trace < (ξ_min + ξ_max) / 2) :
-    relaxedStress3D_Y3 K μ β ξ_min ξ_max ε =
+    relaxedStress3DY3 K μ β ξ_min ξ_max ε =
       let c₂ := ‖Elasticity.deviatoric ε‖ - (1 / (2 * μ)) * rhoZero3D K β ξ_min ξ_max ε.trace
       let c₃ := ‖Elasticity.deviatoric ε‖ + (1 / β) * rhoZero3D K β ξ_min ξ_max ε.trace -
         ((2 * μ + β) / (2 * μ)) * √(K / β) * ((ξ_max - ξ_min) / 2)
@@ -472,19 +726,25 @@ theorem relaxedStress3D_Y3_of_lt_mid {K μ β ξ_min ξ_max : ℝ} {ε : Matrix 
           Elasticity.deviatoric ε := by
   simp [relaxedStress3D_Y3_def, Real.sign_of_pos (sub_pos.mpr hlt)]
 
-/-- Domain `Y₄` relaxed stress tensor `\eqref{eqa7.5}`:
+/-- Domain `Y₄` relaxed stress tensor (Eq. (6.8)):
 `K (tr ε) I + (2 μ β / (2 μ + β)) dev ε + K ((ξ_max + ξ_min) / 2 - tr ε) I`. -/
-noncomputable def relaxedStress3D_Y4 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+noncomputable def relaxedStress3DY4 (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
     Matrix ι ι ℝ :=
   (K * ε.trace) • (1 : Matrix ι ι ℝ) +
     ((2 * μ * β) / (2 * μ + β)) • Elasticity.deviatoric ε +
     (K * ((ξ_max + ξ_min) / 2 - ε.trace)) • (1 : Matrix ι ι ℝ)
 
 theorem relaxedStress3D_Y4_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
-    relaxedStress3D_Y4 K μ β ξ_min ξ_max ε =
+    relaxedStress3DY4 K μ β ξ_min ξ_max ε =
       (K * ε.trace) • (1 : Matrix ι ι ℝ) +
         ((2 * μ * β) / (2 * μ + β)) • Elasticity.deviatoric ε +
-        (K * ((ξ_max + ξ_min) / 2 - ε.trace)) • (1 : Matrix ι ι ℝ) := rfl
+        (K * ((ξ_max + ξ_min) / 2 - ε.trace)) • (1 : Matrix ι ι ℝ) := by rfl
+
+theorem relaxedStress3DY4_def (K μ β ξ_min ξ_max : ℝ) (ε : Matrix ι ι ℝ) :
+    relaxedStress3DY4 K μ β ξ_min ξ_max ε =
+      (K * ε.trace) • (1 : Matrix ι ι ℝ) +
+        ((2 * μ * β) / (2 * μ + β)) • Elasticity.deviatoric ε +
+        (K * ((ξ_max + ξ_min) / 2 - ε.trace)) • (1 : Matrix ι ι ℝ) := by rfl
 
 omit [DecidableEq ι] in
 private lemma frobenius_inner_smul_left_real (r : ℝ)
@@ -663,9 +923,9 @@ private lemma hasGradientAt_norm_deviatoric [Nonempty ι] {ε : Matrix ι ι ℝ
   simp only [Matrix.smul_apply, smul_eq_mul]
   field_simp [hpos.ne']
 
-/-- **Gradient identity on `Y₁` (`\eqref{eqa3}`)**: `∇_ε ψ_{1,rel}(ε) = σ_{1,rel}(ε)`. -/
+/-- **Gradient identity on `Y₁` (Eq. (6.2))**: `∇_ε ψ_{1,rel}(ε) = σ_{1,rel}(ε)`. -/
 theorem hasGradientAt_relaxedEnergy3D_Y1 [Nonempty ι] (K μ : ℝ) (ε : Matrix ι ι ℝ) :
-    HasGradientAt (relaxedEnergy3D_Y1 K μ) (relaxedStress3D_Y1 K μ ε) ε := by
+    HasGradientAt (relaxedEnergy3DY1 K μ) (relaxedStress3DY1 K μ ε) ε := by
   have h1 := hasGradientAt_const_mul (K / 2) (hasGradientAt_sq (hasGradientAt_trace ε))
   have h2 := hasGradientAt_const_mul μ (hasGradientAt_norm_sq_deviatoric ε)
   refine hasGradientAt_congr (hasGradientAt_add h1 h2) ?_
@@ -679,11 +939,11 @@ theorem hasGradientAt_relaxedEnergy3D_Y1 [Nonempty ι] (K μ : ℝ) (ε : Matrix
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   ring
 
-/-- **Gradient identity on `Y₄` (`\eqref{eqa7.5}`)**: `∇_ε ψ_{4,rel}(ε) = σ_{4,rel}(ε)`. -/
+/-- **Gradient identity on `Y₄` (Eq. (6.8))**: `∇_ε ψ_{4,rel}(ε) = σ_{4,rel}(ε)`. -/
 theorem hasGradientAt_relaxedEnergy3D_Y4 [Nonempty ι] (K μ β ξ_min ξ_max : ℝ)
     (ε : Matrix ι ι ℝ) :
-    HasGradientAt (relaxedEnergy3D_Y4 K μ β ξ_min ξ_max)
-      (relaxedStress3D_Y4 K μ β ξ_min ξ_max ε) ε := by
+    HasGradientAt (relaxedEnergy3DY4 K μ β ξ_min ξ_max)
+      (relaxedStress3DY4 K μ β ξ_min ξ_max ε) ε := by
   have h1 := hasGradientAt_const_mul (K / 2) (hasGradientAt_sq (hasGradientAt_trace ε))
   have h2 := hasGradientAt_const_mul ((2 * μ * β) / (2 * (2 * μ + β)))
     (hasGradientAt_norm_sq_deviatoric ε)
@@ -694,7 +954,7 @@ theorem hasGradientAt_relaxedEnergy3D_Y4 [Nonempty ι] (K μ β ξ_min ξ_max : 
   have hfn : (fun y : Matrix ι ι ℝ ↦
       K / 2 * y.trace ^ 2 + 2 * μ * β / (2 * (2 * μ + β)) * ‖Elasticity.deviatoric y‖ ^ 2 +
         K / 2 * ((y.trace - ξ_min) * (ξ_max - y.trace))) =
-      relaxedEnergy3D_Y4 K μ β ξ_min ξ_max := by
+      relaxedEnergy3DY4 K μ β ξ_min ξ_max := by
     ext y; rw [relaxedEnergy3D_Y4_def]; ring
   rw [hfn] at h123
   refine hasGradientAt_congr h123 ?_
@@ -775,15 +1035,15 @@ private lemma hasDerivAt_rhoZero3D_of_gt_mid {K β ξ_min ξ_max ξ : ℝ}
     rw [heq]; exact Asymptotics.isLittleO_zero _ _
   exact hd.congr_of_eventuallyEq hev
 
-/-- **Gradient identity on `Y₂` (cf. `\eqref{eqa5.5}`)**: for
+/-- **Gradient identity on `Y₂` (cf. Eq. (6.4))**: for
 `ε.trace ∈ (ξ_min, ξ_max) \ {ξ_mid}` and `Elasticity.deviatoric ε ≠ 0`,
 `∇_ε ψ_{2,rel}(ε) = σ_{2,rel}(ε)`. -/
 theorem hasGradientAt_relaxedEnergy3D_Y2 [Nonempty ι] {K μ β ξ_min ξ_max : ℝ}
     (hμ : μ ≠ 0) {ε : Matrix ι ι ℝ}
     (hξ : ε.trace ∈ Ioo ξ_min ξ_max) (hmid : ε.trace ≠ (ξ_min + ξ_max) / 2)
     (hdev : Elasticity.deviatoric ε ≠ 0) :
-    HasGradientAt (relaxedEnergy3D_Y2 K μ β ξ_min ξ_max)
-      (relaxedStress3D_Y2 K μ β ξ_min ξ_max ε) ε := by
+    HasGradientAt (relaxedEnergy3DY2 K μ β ξ_min ξ_max)
+      (relaxedStress3DY2 K μ β ξ_min ξ_max ε) ε := by
   have hρ_deriv : HasDerivAt (rhoZero3D K β ξ_min ξ_max)
       (Real.sign ((ξ_min + ξ_max) / 2 - ε.trace) * √(β * K)) ε.trace := by
     rcases lt_or_gt_of_ne hmid with hlt | hgt
@@ -810,15 +1070,15 @@ theorem hasGradientAt_relaxedEnergy3D_Y2 [Nonempty ι] {K μ β ξ_min ξ_max : 
   field_simp [h2mu]
   ring
 
-/-- **Gradient identity on `Y₃` (cf. `\eqref{eqa6.5}`)**: for `μ ≠ 0`, `0 < β`,
+/-- **Gradient identity on `Y₃` (cf. Eq. (6.6))**: for `μ ≠ 0`, `0 < β`,
 `ε.trace ∈ (ξ_min, ξ_max) \ {ξ_mid}`, and `Elasticity.deviatoric ε ≠ 0`,
 `∇_ε ψ_{3,rel}(ε) = σ_{3,rel}(ε)`. -/
 theorem hasGradientAt_relaxedEnergy3D_Y3 [Nonempty ι] {K μ β ξ_min ξ_max : ℝ}
     (hμ : μ ≠ 0) (hβ : 0 < β) {ε : Matrix ι ι ℝ}
     (hξ : ε.trace ∈ Ioo ξ_min ξ_max) (hmid : ε.trace ≠ (ξ_min + ξ_max) / 2)
     (hdev : Elasticity.deviatoric ε ≠ 0) :
-    HasGradientAt (relaxedEnergy3D_Y3 K μ β ξ_min ξ_max)
-      (relaxedStress3D_Y3 K μ β ξ_min ξ_max ε) ε := by
+    HasGradientAt (relaxedEnergy3DY3 K μ β ξ_min ξ_max)
+      (relaxedStress3DY3 K μ β ξ_min ξ_max ε) ε := by
   have hρ_deriv : HasDerivAt (rhoZero3D K β ξ_min ξ_max)
       (Real.sign ((ξ_min + ξ_max) / 2 - ε.trace) * √(β * K)) ε.trace := by
     rcases lt_or_gt_of_ne hmid with hlt | hgt
@@ -862,9 +1122,9 @@ def IsAdmissibleNodalDisp1D (u_ext v_ext : ℝ) (n : ℕ) (u v : Fin (n + 1) →
 
 theorem isAdmissibleNodalDisp1D_def (u_ext v_ext : ℝ) (n : ℕ) (u v : Fin (n + 1) → ℝ) :
     IsAdmissibleNodalDisp1D u_ext v_ext n u v =
-      (u 0 = 0 ∧ v 0 = 0 ∧ u (Fin.last n) = u_ext ∧ v (Fin.last n) = v_ext) := rfl
+      (u 0 = 0 ∧ v 0 = 0 ∧ u (Fin.last n) = u_ext ∧ v (Fin.last n) = v_ext) := by rfl
 
-/-- Piecewise-linear finite-element total energy `\eqref{eq50}` (line 790) on `n` uniform elements
+/-- Piecewise-linear finite-element total energy (Eq. (7.2), line 790) on `n` uniform elements
 of length `h = L / n`:
 `W(u, v) = ∑_{j=0}^{n-1} ψ((u_{j+1} - u_j) / (L / n), (v_{j+1} - v_j) / (L / n)) * (L / n)`. -/
 noncomputable def feEnergy1D (ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (L : ℝ) (n : ℕ)
@@ -878,7 +1138,7 @@ theorem feEnergy1D_def (ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (L : ℝ) (n : 
     feEnergy1D ψ L n u v =
       ∑ j : Fin n,
         ψ (pair ((u j.succ - u j.castSucc) / (L / (n : ℝ)))
-          ((v j.succ - v j.castSucc) / (L / (n : ℝ)))) * (L / (n : ℝ)) := rfl
+          ((v j.succ - v j.castSucc) / (L / (n : ℝ)))) * (L / (n : ℝ)) := by rfl
 
 /-- Exact affine nodal displacement `u_i = (i / n) u_ext`, `v_i = (i / n) v_ext` (line 794). -/
 noncomputable def affineNodalDisp1D (u_ext v_ext : ℝ) (n : ℕ) :
@@ -888,7 +1148,7 @@ noncomputable def affineNodalDisp1D (u_ext v_ext : ℝ) (n : ℕ) :
 theorem affineNodalDisp1D_def (u_ext v_ext : ℝ) (n : ℕ) :
     affineNodalDisp1D u_ext v_ext n =
       (fun i : Fin (n + 1) ↦ ((i : ℝ) / (n : ℝ)) * u_ext,
-        fun i : Fin (n + 1) ↦ ((i : ℝ) / (n : ℝ)) * v_ext) := rfl
+        fun i : Fin (n + 1) ↦ ((i : ℝ) / (n : ℝ)) * v_ext) := by rfl
 
 /-- When `n ≠ 0`, `affineNodalDisp1D` satisfies the Dirichlet boundary conditions. -/
 theorem isAdmissibleNodalDisp1D_affineNodalDisp1D (u_ext v_ext : ℝ) {n : ℕ} (hn : n ≠ 0) :
@@ -916,11 +1176,11 @@ theorem feEnergy1D_affineNodalDisp1D (ψ : EuclideanSpace ℝ (Fin 2) → ℝ) {
       field_simp [hn']; ring
     have hu : (((affineNodalDisp1D u_ext v_ext n).1 j.succ -
         (affineNodalDisp1D u_ext v_ext n).1 j.castSucc) / (L / (n : ℝ))) = u_ext / L := by
-      dsimp only [affineNodalDisp1D_def]
+      rw [affineNodalDisp1D_def]; dsimp only
       rw [← sub_mul, hdiff]; field_simp [hL, hn']
     have hv : (((affineNodalDisp1D u_ext v_ext n).2 j.succ -
         (affineNodalDisp1D u_ext v_ext n).2 j.castSucc) / (L / (n : ℝ))) = v_ext / L := by
-      dsimp only [affineNodalDisp1D_def]
+      rw [affineNodalDisp1D_def]; dsimp only
       rw [← sub_mul, hdiff]; field_simp [hL, hn']
     rw [hu, hv]
   simp only [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -968,8 +1228,7 @@ theorem affineNodalDisp1D_isMinOn_feEnergy1D {ψ : EuclideanSpace ℝ (Fin 2) �
   have hcomb : ∑ j ∈ Finset.univ, w j • p j = pair (u_ext / L) (v_ext / L) := by
     ext i; fin_cases i
     · rw [finset_sum_fin2_apply]
-      simp only [p, w, pair_smul]
-      change ∑ j : Fin n, (1 / (n : ℝ)) * ((u j.succ - u j.castSucc) / (L / (n : ℝ))) = u_ext / L
+      simp only [p, w, pair_smul, Fin.zero_eta, pair_apply_zero]
       have hfactor : ∑ j : Fin n, (1 / (n : ℝ)) * ((u j.succ - u j.castSucc) / (L / (n : ℝ))) =
           (1 / L) * ∑ j : Fin n, (u j.succ - u j.castSucc) := by
         rw [Finset.mul_sum]
@@ -978,8 +1237,7 @@ theorem affineNodalDisp1D_isMinOn_feEnergy1D {ψ : EuclideanSpace ℝ (Fin 2) �
       rw [hfactor, sum_fin_succ_sub, hadm.2.2.1, hadm.1, sub_zero]
       field_simp [hL.ne']
     · rw [finset_sum_fin2_apply]
-      simp only [p, w, pair_smul]
-      change ∑ j : Fin n, (1 / (n : ℝ)) * ((v j.succ - v j.castSucc) / (L / (n : ℝ))) = v_ext / L
+      simp only [p, w, pair_smul, Fin.mk_one, pair_apply_one]
       have hfactor : ∑ j : Fin n, (1 / (n : ℝ)) * ((v j.succ - v j.castSucc) / (L / (n : ℝ))) =
           (1 / L) * ∑ j : Fin n, (v j.succ - v j.castSucc) := by
         rw [Finset.mul_sum]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 J. L. J. Fuentes-Maguiña and A. H. Tomita, "Comfort's question on powers in Q^(2^c) and a Wallace
-semigroup whose cube is countably compact", arXiv:2210.08688 (v1),
+semigroup whose cube is countably compact", arXiv:2210.08688 (v2),
 https://arxiv.org/abs/2210.08688. Original paper copyright (c) 2022 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -42,7 +42,7 @@ import Papers.arxiv_2210_08688.UltrapowerPLim
 /-!
 # Comfort's Question for $\alpha = \aleph_0$ and All Infinite $\alpha < 2^{\mathfrak{c}}$
 
-This module completes the formalization of Section 4.2 of `arXiv:2210.08688v1`, proving the
+This module completes the formalization of Section 4.2 of `arXiv:2210.08688v2`, proving the
 final theorem of Section 4.2 for $\alpha = \aleph_0$ (`comfort_aleph0`) and assembling it with
 `comfort_uncountable_lt` to establish Theorem 4.7 (`comfort_lt_two_pow_continuum`) for every
 infinite cardinal $\aleph_0 \le \alpha < 2^{\mathfrak{c}}$: under
@@ -61,7 +61,7 @@ every $\gamma$ with $\#\gamma < \alpha$ while $G^\alpha$ is not countably compac
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2210.08688v1`), Section 4.2:
+- `main.tex` (`arXiv:2210.08688v2`), Section 4.2:
   - Theorem 4.7 ($\alpha = \aleph_0$ case) -> `Papers.arxiv_2210_08688.comfort_aleph0`
   - Theorem 4.7 (all $\aleph_0 \le \alpha < 2^{\mathfrak{c}}$) ->
     `Papers.arxiv_2210_08688.comfort_lt_two_pow_continuum`
@@ -69,10 +69,10 @@ every $\gamma$ with $\#\gamma < \alpha$ while $G^\alpha$ is not countably compac
 ## Formalization Notes
 
 - As documented in `Papers/arxiv_2210_08688/CardinalComfortBase.lean`
-  (`counterexample_lemaalpha_aleph0`), the literal statement of `\label{Lemaalpha}` indexes
+  (`counterexample_lemaalpha_aleph0`), the literal statement of Lemma 4.6 indexes
   tuple lengths over $[\omega, \alpha)$ and defines $P_\xi$ using pairs of limit ordinals
   $\beta_1 < \beta_2 < \alpha$; at $\alpha = \aleph_0$, $[\omega, \omega)$ is empty and no pairs
-  of limit ordinals exist below $\omega$. Here `comfort_aleph0` repairs `\label{Lemaalpha}` at
+  of limit ordinals exist below $\omega$. Here `comfort_aleph0` repairs Lemma 4.6 at
   $\alpha = \aleph_0$ by taking $\Gamma = [1, \omega)$ for `BoundedTupleSeq`, indexing sequences
   via `Nat.pairEquiv` inside $\omega$, defining $P_\xi$ via nonzero finitely supported integer
   linear combinations $m : \mathbb{N} \to_0 \mathbb{Z}$, and establishing the successor-stage
@@ -1414,7 +1414,7 @@ theorem comfort_aleph0
     exact ⟨d, mem_suppSubmodule_iff.mpr ((mem_suppSubmodule_iff.mp hd).trans (hK_all_compl ξ)),
       hdeq⟩
 
-/-- Theorem 4.7 of `arXiv:2210.08688v1` for all infinite cardinals $\aleph_0 \le \alpha <
+/-- Theorem 4.7 of `arXiv:2210.08688v2` for all infinite cardinals $\aleph_0 \le \alpha <
 2^{\mathfrak{c}}$: assuming $2^{< 2^{\mathfrak{c}}} = 2^{\mathfrak{c}}$ and a family of
 $2^{\mathfrak{c}}$ pairwise Rudin–Keisler incomparable selective ultrafilters on $\mathbb{N}$,
 there exists a torsion-free Hausdorff topological Abelian group $G$ (`G : Type`) such that

@@ -1,6 +1,8 @@
-# Trisecting the 9-Vertex Complex Projective Plane (`arXiv:2205.00595v1`)
+# Trisecting the 9-Vertex Complex Projective Plane (`arXiv:2205.00595v4`)
 
-Lean 4 formalization of Richard Evan Schwartz, *"Trisecting the 9-vertex complex projective plane"* (`arXiv:2205.00595v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Richard Evan Schwartz, *"Trisecting the 9-vertex complex projective plane"* (`arXiv:2205.00595v4`).
 
 ## Overview
 
@@ -16,7 +18,7 @@ This package formalizes the complete topological and combinatorial construction 
 - **Title**: *Trisecting the 9-vertex complex projective plane*
 - **Author(s)**: Richard Evan Schwartz
 - **Copyright**: Copyright © 2022 Richard Evan Schwartz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.00595 (`arXiv:2205.00595v1`); arXiv math.AT
+- **Source**: https://arxiv.org/abs/2205.00595 (`arXiv:2205.00595v4`); arXiv math.AT
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,10 +61,10 @@ This package formalizes the complete topological and combinatorial construction 
 
 ## Formalization Notes
 
-Two minor sign/coordinate conventions in `CP2paper.tex` (`arXiv:2205.00595v1`) are clarified and repaired cleanly with explicit counterexample theorems under standard Lean axioms:
+Two minor sign/coordinate conventions in `CP2paper.tex` (`arXiv:2205.00595v4`) are clarified and repaired cleanly with explicit counterexample theorems under standard Lean axioms:
 
-1. **Direction of the cyclic shift $\Sigma$ (`CP2paper.tex:289`, `339–340`, `472–474`, `582–583`, `699`, `arXiv:2205.00595v1`):**
+1. **Direction of the cyclic shift $\Sigma$ (`CP2paper.tex:289`, `339–340`, `472–474`, `582–583`, `699`, `arXiv:2205.00595v4`):**
    At `CP2paper.tex:289`, $\Sigma$ is written literally as the leftward shift $\Sigma_{\mathrm{lit}} : (x_1, x_2, x_3) \mapsto (x_2, x_3, x_1)$, which maps $[1:0:0] \mapsto [0:0:1]$ (sending $\beta_1 \mapsto \beta_7 \mapsto \beta_4 \mapsto \beta_1$), whereas $S = (147)(258)(369)$ maps $1 \mapsto 4 \mapsto 7 \mapsto 1$ ($B_1 \mapsto B_4 \mapsto B_7 \mapsto B_1$). As verified in `Papers.arxiv_2205_00595.not_exists_equivariant_sigmaComplexLit`, no map $h : |\mathbb{C}\mathbb{P}^2_9| \to \mathbb{C}\mathbb{P}^2$ sending $1 \mapsto [1:0:0]$ and $4 \mapsto [0:1:0]$ can satisfy $h \circ S = \Sigma_{\mathrm{lit}} \circ h$. Everywhere else in the paper — including $h_{17} = \Sigma^{-1} \circ h_{14} \circ S$ (`CP2paper.tex:582`) and $2 p_2 - \Sigma^2(p_2) = (-1, 2, -1)$ for $p_2 = (-1, 5, -4)/7$ (`CP2paper.tex:699`) — the covariant rightward shift $\Sigma = \Sigma_{\mathrm{lit}}^{-1} : [z_1:z_4:z_7] \mapsto [z_7:z_1:z_4]$ (`ComplexProjectiveTrisection.sigmaComplex`, and `RealCase.sigmaReal` in the real case) is used. With this covariant $\Sigma$, all four conclusions of Theorem 5.1 (`Papers.arxiv_2205_00595.main_theorem`), the Section 2 real-case equivariance, and the lattice equation at line 699 (`FlatTorusIsometry.two_smul_p2Hex_sub_sigmaHex_sq`) hold verbatim.
 
-2. **Basepoint selecting the upper half-solid-torus component $\Upsilon_{14}$ (`CP2paper.tex:641–643`, `arXiv:2205.00595v1`):**
+2. **Basepoint selecting the upper half-solid-torus component $\Upsilon_{14}$ (`CP2paper.tex:641–643`, `arXiv:2205.00595v4`):**
    At `CP2paper.tex:641–643`, $\Upsilon_{14}$ is described as the component of $\beta_{14} \setminus (\Delta_{14}' \cup \Delta_{14}'')$ containing $[1:1:i]$. Because $\Delta_{14}'' = \{[1:1:z] \mid |z| \le 1\}$, the point $[1:1:i]$ lies on the boundary disk $\Delta_{14}''$ itself rather than in the complement (`Papers.arxiv_2205_00595.point_one_one_I_not_mem_beta14_diff`). The intended upper half-solid-torus is $\Upsilon_{14} = \{[1:u:z] \in \beta_{14} \mid \mathrm{Im}(u) \ge 0\}$ (with interior component containing $[1:i:0]$ and $[1:e^{4\pi i/7}:0]$, as proved in `Papers.arxiv_2205_00595.point_I_zero_mem_beta14_diff` and `ExplicitFoliation.point_exp4pi7_zero_mem_upsilon14`), matching the coordinate description $\Upsilon_{14} = [0, \pi] \times D^2$ under $[1:u:z] \mapsto (\arg u, z)$ at `CP2paper.tex:742–744`.

@@ -9,7 +9,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Unrestricted-Length Linear MSRD Codes for Arbitrary Minimum Distances (Corollary 3.1)
 
 This module completes the formalization of Section 3 of Hao Chen, *Linear MSRD Codes with Various
-Matrix Sizes and Unrestricted Lengths* (`arXiv:2206.02330v1`), proving Corollary 3.1 together with:
+Matrix Sizes and Unrestricted Lengths* (`arXiv:2206.02330v3`), proving Corollary 3.1 together with:
 1. the global quadratic-tail condition (`∑ s > i, n s * n s ≤ n i` for every `i` with `i + 1 < t`)
    implying both hypotheses (1) and (2) of Theorem 3.1 at every block index `j` and intra-block
    offset `1 ≤ d₁ ≤ n j`;

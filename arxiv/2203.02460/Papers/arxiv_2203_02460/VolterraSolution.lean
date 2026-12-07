@@ -37,7 +37,7 @@ moment boundedness `\eqref{sup}`, and $L^p$ regularity `\eqref{rgla}` for every 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.02460v1`):
+* `main.tex` (`arXiv:2203.02460v2`):
   - `\eqref{volterra}` (`L107–111`): `IsVolterraSolution`.
   - Section 3 (`L213–221`): existence, uniqueness, `\eqref{sup}`, and `\eqref{rgla}`.
 -/

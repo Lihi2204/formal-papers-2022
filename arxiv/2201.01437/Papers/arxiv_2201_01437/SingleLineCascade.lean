@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baichuan Mo, Haris N. Koutsopoulos, Max
    Zuo-Jun Shen, Jinhua Zhao, "Robust Path Recommendations During Public Transit Disruptions
-   Under Demand Uncertainty", arXiv:2201.01437, https://arxiv.org/abs/2201.01437, DOI:
-   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2025 the author(s),
+   Under Demand Uncertainty", arXiv:2201.01437v2, https://arxiv.org/abs/2201.01437, DOI:
+   https://doi.org/10.1016/j.trb.2023.02.004. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Order.Interval.Finset.Fin
 
 This module formalizes the single-direction $N$-station unit-capacity bus line from Section 3.5,
 Example 1 of Baichuan Mo, Haris N. Koutsopoulos, Max Zuo-Jun Shen, and Jinhua Zhao, *Robust Path
-Recommendations During Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437`),
+Recommendations During Public Transit Disruptions Under Demand Uncertainty* (`arXiv:2201.01437v2`),
 evaluating the discrete-event first-come-first-serve (FCFS) simulator (`TransitSimulator`), matching
 its finite difference with the simulation-based first-order approximation
 (`FirstOrderApproximation`), and proving that marginal path travel times grow without bound in $N$.
@@ -44,22 +44,20 @@ its finite difference with the simulation-based first-order approximation
 
 ## Source correspondence
 
-- `main.tex`, Section 3.5, Example 1 (,
-  lines 601–610) and Figure 3: `unitCapVehicle`, `singleBusEvents`,
-  `singleLineSchedule`, `tapOutTime_runEvents_singleLineSchedule`, `baselineFinalLoading`,
-  `perturbedFinalLoading`, `singleLine_addedWaitingTime_eq`, `singleLine_systemTravelTime_sub`,
-  `singleLine_systemTravelTime_sub_eq_marginalTravelTime`,
+- `main.tex`, Section 3.5, Example 1 (lines 611–620) and Figure 3: `unitCapVehicle`,
+  `singleBusEvents`, `singleLineSchedule`, `tapOutTime_runEvents_singleLineSchedule`,
+  `baselineFinalLoading`, `perturbedFinalLoading`, `singleLine_addedWaitingTime_eq`,
+  `singleLine_systemTravelTime_sub`, `singleLine_systemTravelTime_sub_eq_marginalTravelTime`,
   `exists_singleLine_marginalTravelTime_gt`.
 
 ## Formalization Notes
 
-- `arXiv:2201.01437`, Section 3.5, Example 1 (, line 602): Example 1
+- `arXiv:2201.01437v2`, Section 3.5, Example 1 (line 612): Example 1
   states that adding one passenger at the first station of a single-direction $N$-station
-  unit-capacity bus line with fixed headway $W$ produces total added system travel time $(N - 1) W$
-  (with a minor wording slip `"newly added bus"` for `"newly added passenger"`). Here $(N - 1) W$
-  is the total added waiting time $T_{hkr}^{\mathrm{O}}$ imposed on the $N - 1$ downstream waiting
-  passengers (`singleLine_addedWaitingTime_eq`), whereas by  and Section 3.3
-  (line 338) the total system travel-time change
+  unit-capacity bus line with fixed headway $W$ produces total added system travel time $(N - 1) W$.
+  Here $(N - 1) W$ is the total added waiting time $T_{hkr}^{\mathrm{O}}$ imposed on the $N - 1$
+  downstream waiting passengers (`singleLine_addedWaitingTime_eq`), whereas by Section 3.3
+  (line 345) the total system travel-time change
   $Z(\tilde{\boldsymbol{f}} + \boldsymbol{e}_{hkr}) - Z(\tilde{\boldsymbol{f}})$ also includes the
   new passenger's own travel time $T_{hkr}^{\mathrm{A}} \ge 0$, giving
   $T_{hkr}^{\mathrm{A}} + (N - 1) W$ (`singleLine_systemTravelTime_sub`). This equals $(N - 1) W$
@@ -177,12 +175,13 @@ private def SingleLineBusInv (st : Fin m → Fin N) (W : ℝ) (rideTime : Fin (N
     (S : NetworkLoading (Fin (N + 1)) Unit (Fin m)) : Prop :=
   (∀ v, S.onboard v = []) ∧
   (∀ j : Fin m, if j.1 < b then CompletedAtBus st W rideTime S j else WaitingAtBus st b S j) ∧
-  (∀ s : Fin (N + 1), (∀ j : Fin m, s ≠ (st j).castSucc) → S.queue (s, ()) = [])
+  (∀ s : Fin (N + 1), (∀ j : Fin m, s ≠ (st j).castSucc) → S.queue (s, ()) = []) ∧
+  (∀ sl, S.pendingTransfers sl = [])
 
 private lemma singleLineBusInv_zero (st : Fin m → Fin N) (W : ℝ) (rideTime : Fin (N + 1) → ℝ) :
     SingleLineBusInv st W rideTime 0 (initialLoading (singleLineJourney st rideTime)) :=
   ⟨fun _ ↦ onboard_initialLoading _ _, fun j ↦ by simp [WaitingAtBus],
-    fun _ _ ↦ queue_initialLoading _ _⟩
+    fun _ _ ↦ queue_initialLoading _ _, fun _ ↦ pendingTransfers_initialLoading _ _⟩
 
 private def SingleBusSweepInv (st : Fin m → Fin N) (W : ℝ) (rideTime : Fin (N + 1) → ℝ) (b k : ℕ)
     (S : NetworkLoading (Fin (N + 1)) Unit (Fin m)) : Prop :=
@@ -193,12 +192,13 @@ private def SingleBusSweepInv (st : Fin m → Fin N) (W : ℝ) (rideTime : Fin (
     else if (st j).1 < k then S.remLegs j = [singleLineLeg N (st j)] ∧ S.entered j = true ∧
       S.queue ((st j).castSucc, ()) = if j.1 = b then [] else [j]
     else WaitingAtBus st b S j) ∧
-  (∀ s : Fin (N + 1), (∀ j : Fin m, s ≠ (st j).castSucc) → S.queue (s, ()) = [])
+  (∀ s : Fin (N + 1), (∀ j : Fin m, s ≠ (st j).castSucc) → S.queue (s, ()) = []) ∧
+  (∀ sl, S.pendingTransfers sl = [])
 
 private lemma singleBusSweepInv_zero {b : ℕ} {S : NetworkLoading (Fin (N + 1)) Unit (Fin m)}
     (hinv : SingleLineBusInv st W rideTime b S) : SingleBusSweepInv st W rideTime b 0 S := by
-  rcases hinv with ⟨honb, hj, hq⟩
-  refine ⟨fun v _ ↦ honb v, ?_, fun j ↦ ?_, hq⟩
+  rcases hinv with ⟨honb, hj, hq, hpend⟩
+  refine ⟨fun v _ ↦ honb v, ?_, fun j ↦ ?_, hq, hpend⟩
   · simp only [Nat.not_lt_zero, ↓reduceIte, dite_eq_ite, ite_self]
     exact honb b
   · simpa only [Nat.not_lt_zero, ↓reduceIte] using hj j
@@ -214,7 +214,7 @@ private lemma station_queue_dichotomy (hst : StrictMono st) {b : ℕ} (s : Fin N
         ((b : ℝ) * W + rideTime s.castSucc) = if b = 0 then [j] else []) ∧
       preDepartureQueue (singleLineJourney st rideTime) unitCapVehicle (List.finRange m) S
         b s.castSucc ((b : ℝ) * W + rideTime s.castSucc) = [j] := by
-  rcases hsweep with ⟨_, _, hj_all, hq_other⟩
+  rcases hsweep with ⟨_, _, hj_all, hq_other, hpend⟩
   let t_s : ℝ := (b : ℝ) * W + rideTime s.castSucc
   have hnot_mem : ∀ j' : Fin m, st j' ≠ s →
       j' ∉ newTapInPassengers (singleLineJourney st rideTime) (List.finRange m) S s.castSucc ()
@@ -261,7 +261,10 @@ private lemma station_queue_dichotomy (hst : StrictMono st) {b : ℕ} (s : Fin N
           exact hent (Nat.pos_of_ne_zero hb0)
         · exact hnot_mem j' (fun h ↦ heq (hst.injective (h.trans hjs.symm))) hmem
     refine ⟨hnew, ?_⟩
-    rw [preDepartureQueue_def, line_unitCapVehicle, hnew, ← hjs, hj.2.2]
+    have htr_nil : arrivedTransferPassengers S s.castSucc (unitCapVehicle b).line t_s = [] :=
+      arrivedTransferPassengers_eq_nil_of_pendingTransfers_nil _ (hpend _)
+    rw [preDepartureQueue_eq_queue_append_newTapIn_of_arrivedTransfer_nil _ _ _ _ htr_nil,
+      line_unitCapVehicle, hnew, ← hjs, hj.2.2]
     by_cases hb0 : b = 0 <;> simp [hb0]
   · have hall_lt : ∀ j : Fin m, st j = s → j.1 < b := fun j hjs ↦
       lt_of_not_ge fun hge ↦ hex ⟨j, hjs, hge⟩
@@ -286,11 +289,14 @@ private lemma singleBusSweepInv_step (hst : StrictMono st) {b : ℕ} (s : Fin N)
       (stepDeparture (singleLineJourney st rideTime) unitCapVehicle (List.finRange m)
         S b s.castSucc ((b : ℝ) * W + rideTime s.castSucc)) := by
   classical
+  have htr_nil : arrivedTransferPassengers S s.castSucc (unitCapVehicle b).line
+      ((b : ℝ) * W + rideTime s.castSucc) = [] :=
+    arrivedTransferPassengers_eq_nil_of_pendingTransfers_nil _ (hsweep.2.2.2.2 _)
   rcases station_queue_dichotomy hst s hsweep with ⟨hall_lt, hq_nil, hnew_nil⟩ |
     ⟨j₁, hj₁s, hble₁, hnew_eq, hpre_eq⟩
-  · rw [stepDeparture_eq_self_of_empty _ _ _ _ hq_nil hnew_nil]
-    rcases hsweep with ⟨honb_ne, honb_b, hj_all, hq_other⟩
-    refine ⟨honb_ne, ?_, fun j ↦ ?_, hq_other⟩
+  · rw [stepDeparture_eq_self_of_empty _ _ _ _ hq_nil htr_nil hnew_nil]
+    rcases hsweep with ⟨honb_ne, honb_b, hj_all, hq_other, hpend⟩
+    refine ⟨honb_ne, ?_, fun j ↦ ?_, hq_other, hpend⟩
     · rw [honb_b]
       by_cases hb : b < m
       · simp only [hb, ↓reduceDIte]
@@ -312,13 +318,13 @@ private lemma singleBusSweepInv_step (hst : StrictMono st) {b : ℕ} (s : Fin N)
         · simp only [hlt, Nat.lt_succ_of_lt hlt, ↓reduceIte] at hj ⊢; exact hj
         · have hlt' : ¬ (st j).1 < s.1 + 1 := by omega
           simp only [hlt, hlt', ↓reduceIte] at hj ⊢; exact hj
-  · rcases hsweep with ⟨honb_ne, honb_b, hj_all, hq_other⟩
+  · rcases hsweep with ⟨honb_ne, honb_b, hj_all, hq_other, hpend⟩
     have hb : b < m := lt_of_le_of_lt hble₁ j₁.2
     set t_s := (b : ℝ) * W + rideTime s.castSucc
     set S' := stepDeparture (singleLineJourney st rideTime) unitCapVehicle (List.finRange m)
       S b s.castSucc t_s
     refine ⟨fun v hv ↦ by rw [onboard_stepDeparture_of_ne _ _ _ _ hv]; exact honb_ne v hv,
-      ?_, fun j ↦ ?_, fun stn hstn ↦ ?_⟩
+      ?_, fun j ↦ ?_, fun stn hstn ↦ ?_, fun sl ↦ ?_⟩
     · rw [onboard_stepDeparture_self, boardedOnDeparture_def, hpre_eq, honb_b,
         capacity_unitCapVehicle]
       simp only [hb, ↓reduceDIte]
@@ -372,6 +378,12 @@ private lemma singleBusSweepInv_step (hst : StrictMono st) {b : ℕ} (s : Fin N)
       rw [queue_stepDeparture_of_ne]
       · exact hq_other stn hstn
       · simp [hne_stn]
+    · by_cases hsl : sl = (s.castSucc, (unitCapVehicle b).line)
+      · subst hsl
+        rw [pendingTransfers_stepDeparture_self, hpend _]
+        rfl
+      · rw [pendingTransfers_stepDeparture_of_ne _ _ _ _ b s.castSucc t_s hsl]
+        exact hpend sl
 
 private lemma singleBusSweepInv_all_departures (hst : StrictMono st) {b : ℕ}
     {S : NetworkLoading (Fin (N + 1)) Unit (Fin m)}
@@ -404,7 +416,7 @@ private lemma singleLineBusInv_step_bus (hst : StrictMono st) (b : ℕ)
   set S_dep := runEvents (singleLineJourney st rideTime) unitCapVehicle (List.finRange m) S
     ((List.finRange N).map fun s : Fin N ↦
       TransitEvent.departure b s.castSucc ((b : ℝ) * W + rideTime s.castSucc))
-  rcases hsweepN with ⟨honb_ne, honb_b, hj_all, hq_other⟩
+  rcases hsweepN with ⟨honb_ne, honb_b, hj_all, hq_other, hpend⟩
   by_cases hb : b < m
   · let j₀ : Fin m := ⟨b, hb⟩
     have hj₀_val : j₀.1 = b := rfl
@@ -414,7 +426,7 @@ private lemma singleLineBusInv_step_bus (hst : StrictMono st) (b : ℕ)
     rw [stepArrival_of_onboard_singleton_final (singleLineJourney st rideTime)
       (station := Fin.last N) ((b : ℝ) * W + rideTime (Fin.last N)) honb_eq hj₀_info.1
       (alightStation_singleLineLeg N (st j₀))]
-    refine ⟨fun v ↦ ?_, fun j ↦ ?_, fun s hs ↦ hq_other s hs⟩
+    refine ⟨fun v ↦ ?_, fun j ↦ ?_, fun s hs ↦ hq_other s hs, hpend⟩
     · by_cases hvb : v = b
       · subst hvb; simp
       · simp [hvb, honb_ne v hvb]
@@ -436,7 +448,7 @@ private lemma singleLineBusInv_step_bus (hst : StrictMono st) (b : ℕ)
         simp [hj_ne, hj.1, hj.2.1, hj.2.2]
   · simp only [hb, ↓reduceDIte] at honb_b
     rw [stepArrival_eq_self_of_onboard_nil (singleLineJourney st rideTime) honb_b]
-    refine ⟨fun v ↦ ?_, fun j ↦ ?_, hq_other⟩
+    refine ⟨fun v ↦ ?_, fun j ↦ ?_, hq_other, hpend⟩
     · by_cases hvb : v = b
       · subst hvb; exact honb_b
       · exact honb_ne v hvb

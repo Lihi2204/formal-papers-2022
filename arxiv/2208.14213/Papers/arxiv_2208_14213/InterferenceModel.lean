@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Harpreet
    S. Dhillon, Leandros Tassiulas, "Fundamentals of Clustered Molecular Nanonetworks",
-   arXiv:2208.14213 (v1), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
+   arXiv:2208.14213 (v2), https://arxiv.org/abs/2208.14213. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -32,7 +32,7 @@ import TauCeti.Probability.PointProcess.Poisson.Construction
 # Stochastic Interference Model and Marked Poisson Cluster Process
 
 This module formalizes the deterministic interference sums and the marked-Poisson-cluster
-interference probability model of Azimi-Abarghouyi, Dhillon, and Tassiulas (`arXiv:2208.14213v1`,
+interference probability model of Azimi-Abarghouyi, Dhillon, and Tassiulas (`arXiv:2208.14213v2`,
 Section IV, Eqs. (11)–(12)) and connects the 3D Thomas cluster process spatial law directly to the
 1D conditional and origin distance measures (Sections III–IV, Appendix B):
 
@@ -57,7 +57,7 @@ Section IV, Eqs. (11)–(12)) and connects the 3D Thomas cluster process spatial
 
 ## Source correspondence
 
-- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v1`, Sections III–IV
+- `Bio_Nano_SG_Revised.tex` (`arXiv:2208.14213v2`, Sections III–IV
   & Appendix B): Eqs. (6)–(9), (11)–(12), (36), and Section II.A single-cluster limit (`λ_p = 0`).
 
 ## Formalization notes

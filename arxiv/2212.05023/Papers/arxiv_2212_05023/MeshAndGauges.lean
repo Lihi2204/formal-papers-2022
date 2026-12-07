@@ -80,8 +80,7 @@ def triangleAreaNormal {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (v₀ v₁ 
 theorem triangleAreaNormal_def {V : Type*} [Fintype V]
     (M : SurfaceMesh3D V) (v₀ v₁ v₂ : V) :
     triangleAreaNormal M v₀ v₁ v₂ =
-      WithLp.toLp 2 ((M.pos v₁ - M.pos v₀).ofLp ⨯₃ (M.pos v₂ - M.pos v₀).ofLp) := by
-  rw [triangleAreaNormal]
+      WithLp.toLp 2 ((M.pos v₁ - M.pos v₀).ofLp ⨯₃ (M.pos v₂ - M.pos v₀).ofLp) := by rfl
 
 /-- Rigid motion action of `g ∈ SE(3)` on a surface mesh `M`: vertex positions transform by `g`,
 faces are preserved, and vertex normals rotate by the rotational part `se3RotHom g`. -/
@@ -94,18 +93,15 @@ def se3ActMesh {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V) : Surface
 
 @[simp]
 theorem se3ActMesh_pos {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V) (p : V) :
-    (se3ActMesh g M).pos p = g.1 (M.pos p) := by
-  rw [se3ActMesh]
+    (se3ActMesh g M).pos p = g.1 (M.pos p) := by rfl
 
 @[simp]
 theorem se3ActMesh_faces {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V) :
-    (se3ActMesh g M).faces = M.faces := by
-  rw [se3ActMesh]
+    (se3ActMesh g M).faces = M.faces := by rfl
 
 @[simp]
 theorem se3ActMesh_normal {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V) (p : V) :
-    (se3ActMesh g M).normal p = so3Act (se3RotHom g) (M.normal p) := by
-  rw [se3ActMesh]
+    (se3ActMesh g M).normal p = so3Act (se3RotHom g) (M.normal p) := by rfl
 
 @[simp]
 theorem se3ActMesh_one {V : Type*} [Fintype V] (M : SurfaceMesh3D V) :
@@ -136,7 +132,7 @@ def ballNbr {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p : V) : Fi
 @[simp]
 theorem mem_ballNbr_iff {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p q : V) :
     q ∈ ballNbr M r p ↔ dist (M.pos q) (M.pos p) ≤ r := by
-  rw [ballNbr, Finset.mem_filter]
+  change q ∈ Finset.univ.filter (fun q ↦ dist (M.pos q) (M.pos p) ≤ r) ↔ _
   simp
 
 /-- Neighborhoods `B_r(p) ∩ V` are invariant under `SE(3)` transformations of the mesh. -/
@@ -144,11 +140,11 @@ theorem mem_ballNbr_iff {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) 
 theorem ballNbr_se3 {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V) (r : ℝ) (p : V) :
     ballNbr (se3ActMesh g M) r p = ballNbr M r p := by
   ext q
-  simp
+  simp only [mem_ballNbr_iff, se3ActMesh_pos g M, dist_se3]
 
 theorem self_mem_ballNbr {V : Type*} [Fintype V] (M : SurfaceMesh3D V) {r : ℝ} (hr : 0 ≤ r)
     (p : V) : p ∈ ballNbr M r p := by
-  simpa using hr
+  simpa [mem_ballNbr_iff M r p p] using hr
 
 theorem ballNbr_nonempty {V : Type*} [Fintype V] (M : SurfaceMesh3D V) {r : ℝ} (hr : 0 ≤ r)
     (p : V) : (ballNbr M r p).Nonempty :=
@@ -162,14 +158,13 @@ def latentGraph {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) : Simple
 
 @[simp]
 theorem latentGraph_adj {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (r : ℝ) (p q : V) :
-    (latentGraph M r).Adj p q ↔ p ≠ q ∧ dist (M.pos q) (M.pos p) ≤ r := by
-  rw [latentGraph]
+    (latentGraph M r).Adj p q ↔ p ≠ q ∧ dist (M.pos q) (M.pos p) ≤ r := by rfl
 
 @[simp]
 theorem latentGraph_se3 {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V) (r : ℝ) :
     latentGraph (se3ActMesh g M) r = latentGraph M r := by
   ext p q
-  simp [latentGraph_adj]
+  simp only [latentGraph_adj, se3ActMesh_pos g M, dist_se3]
 
 /-- A choice of local tangent-plane gauges on a 3D surface mesh `M`, represented at each vertex
 `p` by the global-to-local change-of-coordinates rotation `w_{M, p} ∈ SO(3)` mapping the vertex
@@ -259,8 +254,7 @@ def rotateGauge {V : Type*} [Fintype V] {M : SurfaceMesh3D V}
 @[simp]
 theorem rotateGauge_toLocal {V : Type*} [Fintype V] {M : SurfaceMesh3D V}
     (g : SE3) (w : MeshGauge M) (p : V) :
-    (rotateGauge g w).toLocal p = w.toLocal p * (se3RotHom g)⁻¹ := by
-  rw [rotateGauge]
+    (rotateGauge g w).toLocal p = w.toLocal p * (se3RotHom g)⁻¹ := by rfl
 
 theorem rotateGauge_one {V : Type*} [Fintype V] {M : SurfaceMesh3D V} (w : MeshGauge M) :
     ∀ p : V, (rotateGauge (1 : SE3) w).toLocal p = w.toLocal p := by
@@ -283,8 +277,7 @@ def gaugeAction {V : Type*} [Fintype V] {M : SurfaceMesh3D V}
 @[simp]
 theorem gaugeAction_toLocal {V : Type*} [Fintype V] {M : SurfaceMesh3D V}
     (h : V → SO2) (w : MeshGauge M) (p : V) :
-    (gaugeAction h w).toLocal p = so2ToSO3 (h p) * w.toLocal p := by
-  rw [gaugeAction]
+    (gaugeAction h w).toLocal p = so2ToSO3 (h p) * w.toLocal p := by rfl
 
 @[simp]
 theorem gaugeAction_one {V : Type*} [Fintype V] {M : SurfaceMesh3D V} (w : MeshGauge M) :
@@ -339,19 +332,20 @@ def submesh {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
 @[simp]
 theorem submesh_pos {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     (M : SurfaceMesh3D Vf) (incl : Vc → Vf) (p : Vc) :
-    (submesh M incl).pos p = M.pos (incl p) := by
-  rw [submesh]
+    (submesh M incl).pos p = M.pos (incl p) := by rfl
 
 @[simp]
 theorem submesh_normal {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     (M : SurfaceMesh3D Vf) (incl : Vc → Vf) (p : Vc) :
-    (submesh M incl).normal p = M.normal (incl p) := by
-  rw [submesh]
+    (submesh M incl).normal p = M.normal (incl p) := by rfl
 
 theorem submesh_se3ActMesh {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     (g : SE3) (M : SurfaceMesh3D Vf) (incl : Vc → Vf) :
     submesh (se3ActMesh g M) incl = se3ActMesh g (submesh M incl) := by
-  ext <;> simp [submesh, se3ActMesh]
+  ext p
+  · rw [submesh_pos, se3ActMesh_pos, se3ActMesh_pos, submesh_pos M incl]
+  · simp [submesh]
+  · rw [submesh_normal, se3ActMesh_normal, se3ActMesh_normal, submesh_normal M incl]
 
 /-- Restrict a fine mesh gauge along `incl : Vc → Vf` to the coarse submesh. -/
 def restrictGauge {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
@@ -362,22 +356,23 @@ def restrictGauge {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
 @[simp]
 theorem restrictGauge_toLocal {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     {M : SurfaceMesh3D Vf} (w : MeshGauge M) (incl : Vc → Vf) (p : Vc) :
-    (restrictGauge w incl).toLocal p = w.toLocal (incl p) := by
-  rw [restrictGauge]
+    (restrictGauge w incl).toLocal p = w.toLocal (incl p) := by rfl
 
 theorem restrictGauge_gaugeAction {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     {M : SurfaceMesh3D Vf} (h : Vf → SO2) (w : MeshGauge M) (incl : Vc → Vf) :
     restrictGauge (gaugeAction h w) incl =
       gaugeAction (fun p ↦ h (incl p)) (restrictGauge w incl) := by
   ext p
-  simp
+  rw [restrictGauge_toLocal (gaugeAction h w) incl p, gaugeAction_toLocal, gaugeAction_toLocal,
+    restrictGauge_toLocal w incl p]
 
 theorem restrictGauge_rotateGauge {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
     {M : SurfaceMesh3D Vf} (g : SE3) (w : MeshGauge M) (incl : Vc → Vf) :
     (restrictGauge (rotateGauge g w) incl).toLocal =
       (rotateGauge g (restrictGauge w incl)).toLocal := by
   funext p
-  simp
+  rw [restrictGauge_toLocal (rotateGauge g w) incl p, rotateGauge_toLocal, rotateGauge_toLocal,
+    restrictGauge_toLocal w incl p]
 
 /-- Tangential neighbor direction `logDir(p, q) ∈ ℝ²` obtained by expressing `x_q - x_p` in the
 local gauge frame at `p` and projecting onto the tangent plane `xy`. -/
@@ -387,16 +382,15 @@ def tangentialLogDir {V : Type*} [Fintype V] (M : SurfaceMesh3D V)
 
 theorem tangentialLogDir_def {V : Type*} [Fintype V] (M : SurfaceMesh3D V)
     (w : MeshGauge M) (p q : V) :
-    tangentialLogDir M w p q = proj2 (so3Act (w.toLocal p) (M.pos q - M.pos p)) := by
-  rw [tangentialLogDir]
+    tangentialLogDir M w p q = proj2 (so3Act (w.toLocal p) (M.pos q - M.pos p)) := by rfl
 
 /-- Under a gauge transformation `h : V → SO(2)`, the local direction at `p` rotates by `h p`. -/
 @[simp]
 theorem tangentialLogDir_gaugeAction {V : Type*} [Fintype V] (M : SurfaceMesh3D V)
     (w : MeshGauge M) (h : V → SO2) (p q : V) :
     tangentialLogDir M (gaugeAction h w) p q = so2Act (h p) (tangentialLogDir M w p q) := by
-  rw [tangentialLogDir_def, gaugeAction_toLocal, so3Act_mul, proj2_so3Act_so2ToSO3,
-    tangentialLogDir_def]
+  rw [tangentialLogDir_def M, gaugeAction_toLocal, so3Act_mul, proj2_so3Act_so2ToSO3,
+    tangentialLogDir_def M]
 
 /-- Under an `SE(3)` rigid motion with rotated gauge `w_{gM, p} = w_{M, p} r⁻¹`, the local
 direction `tangentialLogDir` is strictly invariant. -/
@@ -445,6 +439,77 @@ theorem noAntipodalNormals_submesh {Vf Vc : Type*} [Fintype Vf] [Fintype Vc]
   intro p q
   simpa using hM (incl p) (incl q)
 
+/-- Recursive predicate checking that every consecutive pair `(u, v)` in `l : List V` has
+non-antipodal vertex normals `M.normal u + M.normal v ≠ 0`. -/
+def IsNonAntipodalChainList {V : Type*} [Fintype V] (M : SurfaceMesh3D V) : List V → Prop
+  | [] => True
+  | [_] => True
+  | u :: v :: rest => (M.normal u + M.normal v ≠ 0) ∧ IsNonAntipodalChainList M (v :: rest)
+
+/-- Predicate asserting that `l` is a non-antipodal vertex-normal chain from `q` to `p`. -/
+def IsNonAntipodalChain {V : Type*} [Fintype V] (M : SurfaceMesh3D V) (q p : V)
+    (l : List V) : Prop :=
+  l.head? = some q ∧ l.getLast? = some p ∧ IsNonAntipodalChainList M l
+
+/-- Mesh condition requiring every pair of vertices `p, q : V` to be connected by a finite
+chain of pairwise non-antipodal vertex normals (allowing diametrically opposite normals as in
+cylindrical artery meshes, provided they are connected via intermediate non-antipodal normals). -/
+def NonAntipodalConnected {V : Type*} [Fintype V] (M : SurfaceMesh3D V) : Prop :=
+  ∀ p q : V, ∃ l : List V, IsNonAntipodalChain M q p l
+
+private lemma add_normal_ne_zero_se3 {V : Type*} [Fintype V] (g : SE3)
+    (M : SurfaceMesh3D V) (u v : V) :
+    (se3ActMesh g M).normal u + (se3ActMesh g M).normal v ≠ 0 ↔
+      M.normal u + M.normal v ≠ 0 := by
+  simp only [se3ActMesh_normal, ← so3Act_add]
+  constructor
+  · intro hne hzero
+    apply hne
+    rw [hzero, so3Act_zero]
+  · intro hne hzero
+    apply hne
+    apply so3Act_injective (se3RotHom g)
+    rw [so3Act_zero]
+    exact hzero
+
+theorem isNonAntipodalChainList_se3 {V : Type*} [Fintype V] (g : SE3)
+    (M : SurfaceMesh3D V) :
+    ∀ l : List V, IsNonAntipodalChainList (se3ActMesh g M) l ↔ IsNonAntipodalChainList M l := by
+  intro l
+  induction l with
+  | nil => rfl
+  | cons u rest ih =>
+      cases rest with
+      | nil => rfl
+      | cons v tail =>
+          simp only [IsNonAntipodalChainList, add_normal_ne_zero_se3 g M u v, ih]
+
+theorem isNonAntipodalChain_se3 {V : Type*} [Fintype V] (g : SE3)
+    (M : SurfaceMesh3D V) (q p : V) :
+    IsNonAntipodalChain (se3ActMesh g M) q p = IsNonAntipodalChain M q p := by
+  funext l
+  simp only [IsNonAntipodalChain, isNonAntipodalChainList_se3 g M l]
+
+theorem nonAntipodalConnected_se3 {V : Type*} [Fintype V] (g : SE3) {M : SurfaceMesh3D V}
+    (hM : NonAntipodalConnected M) : NonAntipodalConnected (se3ActMesh g M) := by
+  intro p q
+  rw [isNonAntipodalChain_se3]
+  exact hM p q
+
+theorem NoAntipodalNormals.nonAntipodalConnected {V : Type*} [Fintype V]
+    {M : SurfaceMesh3D V} (hM : NoAntipodalNormals M) : NonAntipodalConnected M := by
+  intro p q
+  exact ⟨[q, p], rfl, rfl, hM p q, trivial⟩
+
+theorem nonAntipodalConnected_of_intermediate {V : Type*} [Fintype V] {M : SurfaceMesh3D V}
+    (h : ∀ p q : V, M.normal q + M.normal p ≠ 0 ∨
+      ∃ v : V, M.normal q + M.normal v ≠ 0 ∧ M.normal v + M.normal p ≠ 0) :
+    NonAntipodalConnected M := by
+  intro p q
+  rcases h p q with hpq | ⟨v, hqv, hvp⟩
+  · exact ⟨[q, p], rfl, rfl, hpq, trivial⟩
+  · exact ⟨[q, v, p], rfl, rfl, hqv, hvp, trivial⟩
+
 private noncomputable def normalRotSO3 {a b : Euc3} (hb : ‖b‖ = 1) (hab : a + b ≠ 0) : SO3 :=
   Classical.choose (so3_of_reflection_comp hb hab)
 
@@ -488,22 +553,112 @@ private lemma normalRotSO3_so3Act (R : SO3) {a b : Euc3} (hb : ‖b‖ = 1) (hab
   congr 2
   simp
 
+private noncomputable def chainRotSO3 {V : Type*} [Fintype V] (M : SurfaceMesh3D V) :
+    List V → SO3
+  | [] => 1
+  | [_] => 1
+  | u :: v :: rest =>
+      if h : M.normal u + M.normal v ≠ 0 then
+        chainRotSO3 M (v :: rest) * normalRotSO3 (M.normal_unit v) h
+      else 1
+
+private lemma chainRotSO3_cons_cons {V : Type*} [Fintype V] (M : SurfaceMesh3D V)
+    (u v : V) (rest : List V) :
+    chainRotSO3 M (u :: v :: rest) =
+      if h : M.normal u + M.normal v ≠ 0 then
+        chainRotSO3 M (v :: rest) * normalRotSO3 (M.normal_unit v) h
+      else 1 := rfl
+
+private lemma chainRotSO3_map {V : Type*} [Fintype V] (M : SurfaceMesh3D V) :
+    ∀ (l : List V) {q p : V}, IsNonAntipodalChain M q p l →
+      so3Act (chainRotSO3 M l) (M.normal q) = M.normal p
+  | [], _, _, h => by simp [IsNonAntipodalChain] at h
+  | [a], q, p, h => by
+      simp only [IsNonAntipodalChain, List.head?_cons, List.getLast?_singleton,
+        Option.some.injEq] at h
+      rcases h with ⟨rfl, rfl, _⟩
+      simp [chainRotSO3]
+  | u :: v :: rest, q, p, h => by
+      simp only [IsNonAntipodalChain, List.head?_cons, Option.some.injEq,
+        IsNonAntipodalChainList] at h
+      rcases h with ⟨rfl, hlast, huv, hchain⟩
+      have hlast' : (v :: rest).getLast? = some p := by
+        simpa using hlast
+      have ih := chainRotSO3_map M (v :: rest) ⟨rfl, hlast', hchain⟩
+      rw [chainRotSO3_cons_cons, dite_eq_left_of_eq_true (eq_true huv), so3Act_mul,
+        normalRotSO3_map (M.normal_unit u) (M.normal_unit v) huv, ih]
+
+private lemma chainRotSO3_se3 {V : Type*} [Fintype V] (g : SE3) (M : SurfaceMesh3D V) :
+    ∀ (l : List V), IsNonAntipodalChainList M l →
+      chainRotSO3 (se3ActMesh g M) l =
+        se3RotHom g * chainRotSO3 M l * (se3RotHom g)⁻¹
+  | [], _ => by simp [chainRotSO3]
+  | [_], _ => by simp [chainRotSO3]
+  | u :: v :: rest, h => by
+      rcases h with ⟨huv, hchain⟩
+      have huv' : (se3ActMesh g M).normal u + (se3ActMesh g M).normal v ≠ 0 :=
+        (add_normal_ne_zero_se3 g M u v).mpr huv
+      have ih := chainRotSO3_se3 g M (v :: rest) hchain
+      rw [chainRotSO3_cons_cons, chainRotSO3_cons_cons,
+        dite_eq_left_of_eq_true (eq_true huv'), dite_eq_left_of_eq_true (eq_true huv), ih]
+      simp only [se3ActMesh_normal]
+      rw [normalRotSO3_so3Act (se3RotHom g) (M.normal_unit v) huv
+          ((se3ActMesh g M).normal_unit v) _]
+      simp [mul_assoc]
+
+private noncomputable def normalPathRotSO3 {V : Type*} [Fintype V]
+    {M : SurfaceMesh3D V} (hM : NonAntipodalConnected M) (q p : V) : SO3 :=
+  if h : M.normal q + M.normal p ≠ 0 then
+    normalRotSO3 (M.normal_unit p) h
+  else
+    chainRotSO3 M (Classical.choose (hM p q))
+
+private lemma normalPathRotSO3_map {V : Type*} [Fintype V]
+    {M : SurfaceMesh3D V} (hM : NonAntipodalConnected M) (q p : V) :
+    so3Act (normalPathRotSO3 hM q p) (M.normal q) = M.normal p := by
+  unfold normalPathRotSO3
+  split_ifs with h
+  · exact normalRotSO3_map (M.normal_unit q) (M.normal_unit p) h
+  · exact chainRotSO3_map M (Classical.choose (hM p q)) (Classical.choose_spec (hM p q))
+
+private lemma normalPathRotSO3_se3 {V : Type*} [Fintype V] (g : SE3)
+    {M : SurfaceMesh3D V} (hM : NonAntipodalConnected M)
+    (hMg : NonAntipodalConnected (se3ActMesh g M)) (q p : V) :
+    normalPathRotSO3 hMg q p = se3RotHom g * normalPathRotSO3 hM q p * (se3RotHom g)⁻¹ := by
+  unfold normalPathRotSO3
+  split_ifs with h1 h2 h2
+  · simp only [se3ActMesh_normal]
+    exact normalRotSO3_so3Act (se3RotHom g) (M.normal_unit p) h2
+      ((se3ActMesh g M).normal_unit p) _
+  · exact False.elim (h2 ((add_normal_ne_zero_se3 g M q p).mp h1))
+  · exact False.elim (h1 ((add_normal_ne_zero_se3 g M q p).mpr h2))
+  · have hpred : IsNonAntipodalChain (se3ActMesh g M) q p = IsNonAntipodalChain M q p :=
+      isNonAntipodalChain_se3 g M q p
+    have hspec : IsNonAntipodalChain M q p (Classical.choose (hM p q)) :=
+      Classical.choose_spec (hM p q)
+    have hchoose : Classical.choose (hMg p q) = Classical.choose (hM p q) := by
+      congr 1
+    rw [hchoose]
+    exact chainRotSO3_se3 g M (Classical.choose (hM p q)) hspec.2.2
+
 private lemma normalRot_conjugate_mem_so2 {V : Type*} [Fintype V] {M : SurfaceMesh3D V}
-    (hM : NoAntipodalNormals M) (w : MeshGauge M) (p q : V) :
-    w.toLocal p * normalRotSO3 (M.normal_unit p) (hM p q) * (w.toLocal q)⁻¹ ∈
+    (hM : NonAntipodalConnected M) (w : MeshGauge M) (p q : V) :
+    w.toLocal p * normalPathRotSO3 hM q p * (w.toLocal q)⁻¹ ∈
       Set.range so2ToSO3 := by
   rw [mem_range_so2ToSO3_iff, so3Act_mul, so3Act_mul]
   have hq : so3Act (w.toLocal q)⁻¹ e3 = M.normal q := by
     have hx := congrArg (so3Act (w.toLocal q)⁻¹) (w.map_normal q)
     rw [so3Act_inv_cancel] at hx
     exact hx.symm
-  rw [hq, normalRotSO3_map (M.normal_unit q) (M.normal_unit p) (hM p q), w.map_normal]
+  rw [hq, normalPathRotSO3_map hM q p, w.map_normal]
 
-/-- Canonical minimal-rotation parallel transport constructed explicitly from two Householder
-reflections on any mesh with non-antipodal vertex normals. -/
+/-- Canonical Householder-reflection parallel transport along non-antipodal vertex chains on
+any `NonAntipodalConnected` mesh (reducing to a single minimal-rotation reflection whenever
+`M.normal q + M.normal p ≠ 0`, and extending seamlessly to cylindrical meshes with antipodal
+normals). -/
 noncomputable def normalRotTransport (V : Type*) [Fintype V] :
-    MeshTransport V NoAntipodalNormals where
-  P_se3 hM g := noAntipodalNormals_se3 g hM
+    MeshTransport V NonAntipodalConnected where
+  P_se3 hM g := nonAntipodalConnected_se3 g hM
   pt {M} hM w p q := Classical.choose (normalRot_conjugate_mem_so2 hM w p q)
   pt_gaugeAction {M} hM w h p q := by
     apply so2ToSO3_injective
@@ -516,10 +671,8 @@ noncomputable def normalRotTransport (V : Type*) [Fintype V] :
     have hspec1 := Classical.choose_spec (normalRot_conjugate_mem_so2 hMg (rotateGauge g w) p q)
     have hspec2 := Classical.choose_spec (normalRot_conjugate_mem_so2 hM w p q)
     rw [hspec1, hspec2]
-    simp only [rotateGauge_toLocal, se3ActMesh_normal]
-    have hrot := normalRotSO3_so3Act (se3RotHom g) (M.normal_unit p) (hM p q)
-      ((se3ActMesh g M).normal_unit p) (hMg p q)
-    rw [hrot]
+    simp only [rotateGauge_toLocal]
+    rw [normalPathRotSO3_se3 g hM hMg q p]
     simp [_root_.mul_inv_rev, mul_assoc]
 
 end

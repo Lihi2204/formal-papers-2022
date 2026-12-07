@@ -1,10 +1,12 @@
-# RPoA: Redefined Proof of Activity (`arXiv:2210.08923v1`)
+# RPoA: Redefined Proof of Activity (`arXiv:2210.08923v3`)
 
-Lean 4 formalization of the **Redefined Proof of Activity (RPoA)** consensus protocol introduced in *RPoA: Redefined Proof of Activity* (`arXiv:2210.08923v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the **Redefined Proof of Activity (RPoA)** consensus protocol introduced in *RPoA: Redefined Proof of Activity* (`arXiv:2210.08923v3`).
 
 ## Formalization Notes
 
-All references below are to the compiled text of `main.tex` in `arXiv:2210.08923v1`.
+All references below are to the compiled text of `main.tex` in `arXiv:2210.08923v3`.
 
 ### 1. Expected Activity Upper Bound (Section III.C, Theorem 1, and Appendix 1, Equations (11)–(12))
 
@@ -36,7 +38,7 @@ All references below are to the compiled text of `main.tex` in `arXiv:2210.08923
 - **Title**: *RPoA: Redefined Proof of Activity*
 - **Author(s)**: Sina Kamali, Shayan Shabihi, Mohammad Taha Fakharian, Alireza Arbabi, Pouriya Tajmehrabi, Mohammad Saadati, Behnam Bahrak
 - **Copyright**: Copyright © 2022 Sina Kamali, Shayan Shabihi, Mohammad Taha Fakharian, Alireza Arbabi, Pouriya Tajmehrabi, Mohammad Saadati, Behnam Bahrak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.08923 (`arXiv:2210.08923v1`); arXiv cs.CR (2022)
+- **Source**: https://arxiv.org/abs/2210.08923 (`arXiv:2210.08923v3`); arXiv cs.CR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -45,11 +47,11 @@ All references below are to the compiled text of `main.tex` in `arXiv:2210.08923
 
 All definitions, analytic properties, probability calculations, security bounds, fee mechanisms, and discrepancy counterexamples in this formalization are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s, with no external megatheorems or unproved hypotheses.
 
-- **Covered source material (`arXiv:2210.08923v1`)**:
+- **Covered source material (`arXiv:2210.08923v3`)**:
   - **Activity Subsystem (Section III.B, Figure 1, Definitions 1–4, Equations (1)–(4))**: elapsed-time decay factor `timeFactor`, saturating worth factor `worthFactor`, single service-transaction activity `txActivity`, and cumulative user activity `userActivity`, including monotonicity, strict concavity/convexity on $[0, \infty)$, asymptotic limits as $p \to \infty$ and $w \to \infty$, and tight upper bounds in terms of $\alpha \cdot \chi$.
   - **Mining Subsystem & Expected Activity Bound (Section III.C, Appendix 1, Definitions 5–7, Theorem 1, Equations (5)–(6) and (11)–(12))**: $\beta$-bit hash puzzle acceptance `satisfiesMining`, acceptance threshold `miningThreshold`, exact uniform hash-space acceptance counts and linear probability bounds (`miningAcceptProb_bounds`), dynamic difficulty factor `difficultyFactor`, and expected activity bounds under Gaussian per-user transaction counts (`integral_excessActivityBound`, `integral_totalActivityBound`, `integral_userActivity_le_bound`).
   - **Security & Upload Fees (Sections IV–V, Definitions 8–11, Equations (7)–(10))**: activity-normalized user power `userPower`, $> 50\%$ coalition majority characterization (`coalition_majority_power_iff`), equal-activity reduction to Proof-of-Work power shares, Sybil-resistant entrance fee `entranceFee` and multi-identity cost penalty (`entranceFee_sybil_penalty`), base service fee `baseServiceFee`, and net payable upload fee `uploadFee`.
-- **Statement discrepancies and repairs**: Two discrepancies between the prose statements and derivations in `arXiv:2210.08923v1` (regarding parameter and miner-count dependence plus the base-activity offset in Theorem 1 / Appendix 1, and the denominator weight symbol in Equation (7)) are documented with compiling Lean counterexamples and amended theorems in `## Formalization Notes`.
+- **Statement discrepancies and repairs**: Two discrepancies between the prose statements and derivations in `arXiv:2210.08923v3` (regarding parameter and miner-count dependence plus the base-activity offset in Theorem 1 / Appendix 1, and the denominator weight symbol in Equation (7)) are documented with compiling Lean counterexamples and amended theorems in `## Formalization Notes`.
 
 ## Module Overview
 

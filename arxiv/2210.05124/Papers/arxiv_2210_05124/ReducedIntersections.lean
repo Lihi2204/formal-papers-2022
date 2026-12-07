@@ -28,7 +28,7 @@ transversality, and tangent-space intersection theorems of Hickok (`arXiv:2210.0
 4.2 and Appendix A.2), proved under standard Lean axioms.
 
 ## Main declarations & source correspondence (`theory.tex`)
-- `\label{sec:generic}`, `\label{eq:Ek_reduced}` (lines 422–469):
+- Section 4.2, Eq. (13) (lines 422–469):
   `Papers.arxiv_2210_05124.perturbedFiltration`, `Papers.arxiv_2210_05124.simplexGraph`,
   `Papers.arxiv_2210_05124.perturbedSimplexGraph`,
   `Papers.arxiv_2210_05124.perturbedCoincidenceLocus`,
@@ -36,14 +36,14 @@ transversality, and tangent-space intersection theorems of Hickok (`arXiv:2210.0
   `Papers.arxiv_2210_05124.boundedPairIntersections`,
   `Papers.arxiv_2210_05124.IsMReducedTuple`, `Papers.arxiv_2210_05124.reducedIntersections`,
   `Papers.arxiv_2210_05124.boundedReducedIntersections`.
-- `\label{lem:reduced_form}` (lines 470–495), `\label{lem:stratum}` (lines 541–545):
+- Lemma 4.8 (lines 470–495), Lemma 4.10 (lines 541–545):
   `Papers.arxiv_2210_05124.mem_boundedReducedIntersections_le`,
   `Papers.arxiv_2210_05124.mem_reducedIntersections_le`,
   `Papers.arxiv_2210_05124.inter_mem_reducedIntersections_gt`.
-- `\label{lem:manifolds}` (lines 497–527), `\label{lem:tangent_spaces}` (lines 562–589),
-  `\label{lem:manifold_transverse}` (lines 993–1010), `\label{lem:open_cover}` (lines 1012–1037),
-  `\label{lem:inter_component}` (lines 1053–1139), `\label{lem:intra_component}` (lines
-  1141–1178): `Papers.arxiv_2210_05124.exists_openCover_lift_perturbedGraphs`,
+- Lemma 4.9 (lines 497–527), Lemma 4.12 (lines 562–589),
+  Lemma A.1 (lines 993–1010), Lemma A.2 (lines 1012–1037),
+  Lemma A.4 (lines 1053–1139), Lemma A.5 (lines 1141–1178):
+  `Papers.arxiv_2210_05124.exists_openCover_lift_perturbedGraphs`,
   `Papers.arxiv_2210_05124.ae_manifolds_and_transverse_graphs`,
   `Papers.arxiv_2210_05124.ae_submanifoldTangentSubspace_iInter_graphs`,
   `Papers.arxiv_2210_05124.ae_tangent_spaces_inter_coincidenceLocus`,
@@ -434,7 +434,7 @@ theorem mem_boundedReducedIntersections_le (idx₀ : TauCeti.SetLike.Face K ≃ 
   rw [iInter_perturbedCoincidenceLocus_eq_preimage_ker,
     iInter_perturbedCoincidenceLocus_eq_preimage_ker, hker']
 
-/-- **Unbounded Reduction to `m`-Reduced Form (`\label{lem:reduced_form}`, `k = N`).** Every
+/-- **Unbounded Reduction to `m`-Reduced Form (Lemma 4.8, `k = N`).** Every
 `S ∈ pairIntersections idx₀ f a m` (`1 ≤ m`) belongs to `reducedIntersections idx₀ f a m'` for
 some `1 ≤ m' ≤ m`. -/
 theorem mem_reducedIntersections_le (idx₀ : TauCeti.SetLike.Face K ≃ Fin N)

@@ -39,7 +39,7 @@ $Y = z(1 + 4z^2)/(1 + 2z)^4$, and the quartic dilation relation $z^4 = Y(q^4)$.
 
 ## Source correspondence
 
-Supports the formalization of `main.tex` (`arXiv:2207.06712v1`)
+Supports the formalization of `main.tex` (`arXiv:2207.06712v2`)
 Theorem `modeqntheorem`, equation `L1inx`, and Appendix `relationapu1`–`relationapux3`.
 
 ## Formalization Notes

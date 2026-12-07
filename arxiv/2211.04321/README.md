@@ -1,5 +1,7 @@
 # Toeplitz Algebras on Generalized Bergman Spaces Converging to Odd Spheres
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Tirthankar Bhattacharyya and Sushil
 Singla, *Sequences of operator algebras converging to odd spheres in the quantum Gromov-Hausdorff
 distance* (`arXiv:2211.04321v2`, 2023-01-08).

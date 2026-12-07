@@ -1,8 +1,10 @@
 # Formalization of *A dual variational principle for nonlinear dislocation dynamics*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record four minor sign and display discrepancies identified in Amit Acharya, *"A dual variational principle for nonlinear dislocation dynamics"* (`arXiv:2211.00079v1`, `Dislocations_dual.tex`) during formalization in `Papers.arxiv_2211_00079`. Each item below is mathematically clarified or repaired in the main formalization and accompanied by a formal verification or counterexample.
+The notes below record four minor sign and display discrepancies identified in Amit Acharya, *"A dual variational principle for nonlinear dislocation dynamics"* (`arXiv:2211.00079v4`, `Dislocations_dual.tex`) during formalization in `Papers.arxiv_2211_00079`. Each item below is mathematically clarified or repaired in the main formalization and accompanied by a formal verification or counterexample.
 
 ### 1. Quadratic Potential Sign in the Linear Dual System (Section 2)
 
@@ -35,14 +37,14 @@ The notes below record four minor sign and display discrepancies identified in A
 - **Title**: *A dual variational principle for nonlinear dislocation dynamics*
 - **Author(s)**: Amit Acharya
 - **Copyright**: Copyright © 2022 Amit Acharya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.00079 (`arXiv:2211.00079v1`); arXiv math.AP (2022)
+- **Source**: https://arxiv.org/abs/2211.00079 (`arXiv:2211.00079v4`); arXiv math.AP (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Amit Acharya's preprint *"A dual variational principle for nonlinear dislocation dynamics"* (`arXiv:2211.00079v1`, `Dislocations_dual.tex`). All declarations live inside `namespace Papers.arxiv_2211_00079` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiomatized theorems.
+This directory contains a complete, `sorry`-free Lean 4 formalization of Amit Acharya's preprint *"A dual variational principle for nonlinear dislocation dynamics"* (`arXiv:2211.00079v4`, `Dislocations_dual.tex`). All declarations live inside `namespace Papers.arxiv_2211_00079` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiomatized theorems.
 
 The paper constructs a variational principle for nonlinear PDE systems—specifically finite-deformation dislocation dynamics, linearized dislocation dynamics, and general second-order initial-boundary value problems—by taking a weighted inner product of the primal PDEs with dual Lagrange multiplier fields, adding a nonlinear auxiliary potential $H$ of the primal fields, and inverting the resulting algebraic stationarity relations to express the primal fields in terms of the dual variables and their derivatives.
 
@@ -67,4 +69,4 @@ The paper constructs a variational principle for nonlinear PDE systems—specifi
 ## Verification
 
 - Every module compiles cleanly with `0` `sorry`s and depends only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- Four minor sign and display discrepancies identified in `arXiv:2211.00079v1` are documented with mathematical repairs and compiling counterexamples in `## Formalization Notes`.
+- Four minor sign and display discrepancies identified in `arXiv:2211.00079v4` are documented with mathematical repairs and compiling counterexamples in `## Formalization Notes`.

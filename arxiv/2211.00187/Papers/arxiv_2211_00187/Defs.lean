@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paul A Cummings, Brian Ortega, "On a
-   reformulation of the commutator subgroup", arXiv:2211.00187 (v1),
+   reformulation of the commutator subgroup", arXiv:2211.00187 (v3),
    https://arxiv.org/abs/2211.00187. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.GroupTheory.Semigroup.OrientableCongruence
 /-!
 # Canonical Definitions for Orientable Equations and the Orientable Congruence
 
-This module recalls the Section 0 and Section 1 definitions of `arXiv:2211.00187v1` in
+This module recalls the Section 0 and Section 1 definitions of `arXiv:2211.00187v3` in
 `namespace Papers.arxiv_2211_00187` via 1-to-1 `public abbrev` aliases to the canonical
 library definitions in `PaperLib.GroupTheory.Semigroup.OrientableEquations` and
 `PaperLib.GroupTheory.Semigroup.OrientableCongruence`, under standard Lean axioms (`propext`,

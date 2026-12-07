@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Chaffey, Alberto Padoan, "Circuit
-   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v1),
+   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v2),
    https://arxiv.org/abs/2204.01434. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2204_01434.AsymptoticsAndComparison
 
 Formalization of the Section V balanced-truncation comparison (Figure 5 ,
 `paper.tex:580-601`) of Thomas Chaffey and Alberto Padoan,
-*"Circuit Model Reduction with Scaled Relative Graphs"* (`arXiv:2204.01434v1`):
+*"Circuit Model Reduction with Scaled Relative Graphs"* (`arXiv:2204.01434v2`):
 
 - Relative error bound `besselinkErrorBound` $(n - r) / (1 - \gamma)^2$, divergence to $+\infty$,
   tightness for small $n$ (`besselinkErrorBound_lt_latticeSecantGain_of_lt`), eventual strict
@@ -51,10 +51,10 @@ Formalization of the Section V balanced-truncation comparison (Figure 5 ,
 
 ## Source correspondence
 - Section V (, lines 580–601 and Figure 5 ) of
-  `arXiv:2204.01434v1`.
+  `arXiv:2204.01434v2`.
 
 ## Formalization notes
-- Section V (`arXiv:2204.01434v1`, lines 586–598) prints
+- Section V (`arXiv:2204.01434v2`, lines 586–598) prints
   $A_n = \mathrm{besselinkLaplacianMatrix}\ n$ ($-2$ on the first $n - 1$ diagonal entries, $0$ at
   $(n - 1, n - 1)$, $1$ on super- and sub-diagonals) and writes that its largest eigenvalue $l$
   converges to $4$. In fact every eigenvalue of $A_n$ satisfies $l \le 1$, while

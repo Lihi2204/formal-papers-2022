@@ -41,9 +41,9 @@ subgroups disjoint from $G'$.
 
 ## Source correspondence
 
-* Section 2, Lemma 2.3 (`\label{lem2.3}` in `arXiv:2203.12704`, lines 154–157):
+* Section 2, Lemma 2.3 (`arXiv:2203.12704v1`, lines 154–157):
   `exists_linearChar_extension_of_disjoint_commutator`, `mul_linearChar_bij_lyingOver`.
-* Section 2, Lemma 2.4 (`\label{lem2.4}` in `arXiv:2203.12704`, lines 161–177):
+* Section 2, Lemma 2.4 (`arXiv:2203.12704v1`, lines 161–177):
   `acdSubfieldPPrime_quotient_le_of_isAtom_disjoint_commutator`.
 * Section 5 (lines 560, 568): `acdSubfieldPPrime_quotient_le_of_le_commutator`.
 

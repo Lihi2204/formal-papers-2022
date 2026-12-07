@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Projection
 This module establishes the 1D Beta quadratic-form projection and polarized Marchal–Arbel
 sub-Gaussian bilinear tail bounds for `matrixBetaMeasure` (`cpreg.tex:1380-1386`), together with the
 covariance-invariant rank-generalized matrix-variate Beta theorem (Corollary 8,
-`cpreg.tex:1256-1277`) of Gao and Wang (`arXiv:2208.06326v1`).
+`cpreg.tex:1256-1277`) of Gao and Wang (`arXiv:2208.06326v2`).
 
 ## Main declarations
 

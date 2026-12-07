@@ -1,91 +1,104 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang,
-   "Alternating direction method of multipliers for convex programming: a lift-and-permute scheme",
-   arXiv:2203.16271, https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang, "Alternating
+   direction method of multipliers for convex programming: a lift-and-permute scheme",
+   arXiv:2203.16271 (v1), https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2203_16271.Core
 
+import Mathlib.Algebra.Order.Star.Real
+
 /-!
-# Statement Discrepancies and Concrete Counterexamples (`arXiv:2203.16271`)
+# Statement Discrepancies and Concrete Counterexamples (`arXiv:2203.16271v1`)
 
 Formalization of the verbatim printed subproblem / optimality specifications and explicit `Fin 1`
-quadratic counterexamples documenting five statement discrepancies in Sections 3.1 and 4.2 of
+quadratic counterexamples documenting statement discrepancies in Sections 2.2, 3.1, and 4.2 of
 Shiru Li, Yong Xia, and Tao Zhang, *Alternating direction method of multipliers for convex
 programming: a lift-and-permute scheme* (`arXiv:2203.16271v1`).
 
 ## Main declarations
 
+- Printed Section 2.2 projection formula (`+` sign typo) and counterexample:
+  `Papers.arxiv_2203_16271.printedDrsProjAxEqSigmaY`,
+  `Papers.arxiv_2203_16271.exists_drs_printed_proj_not_feasible_and_not_min`,
+  `Papers.arxiv_2203_16271.not_forall_drs_printed_proj_isMinOn`.
 - Printed lifted dual augmented Lagrangian and permutation subproblems (Section 3.1):
-  `Papers.«arxiv-2203.16271».printedDualLiftLag`,
-  `Papers.«arxiv-2203.16271».printedDualLiftProxLag`,
-  `Papers.«arxiv-2203.16271».IsPrintedAlgo1VarStep`,
-  `Papers.«arxiv-2203.16271».IsPrintedAlgo1FocStep`,
-  `Papers.«arxiv-2203.16271».IsPrintedAlgo2VarStep`,
-  `Papers.«arxiv-2203.16271».IsPrintedAlgo2FocStep`.
-- Counterexamples at $k = 0$ when $\bar{y}^0 \neq b$ (`\label{lem1}`, `\label{thm:m1}`,
-  `\label{lem2}`):
-  `Papers.«arxiv-2203.16271».exists_algo1_step_zero_v_ne_lam`,
-  `Papers.«arxiv-2203.16271».not_forall_algo1_step_v_eq_lam`,
-  `Papers.«arxiv-2203.16271».exists_algo2_step_zero_v_ne_lam`,
-  `Papers.«arxiv-2203.16271».not_forall_algo2_step_v_eq_lam`.
-- Printed accelerated dual-primal BALM (`\label{Aa:2}`, Section 4.2):
-  `Papers.«arxiv-2203.16271».printedAa2ExtrapLam`,
-  `Papers.«arxiv-2203.16271».printedAa2StepX`,
-  `Papers.«arxiv-2203.16271».printedAa2Iter`,
-  `Papers.«arxiv-2203.16271».IsPrintedAa2Step`,
-  `Papers.«arxiv-2203.16271».isPrintedAa2Step_of_step`.
-- Counterexamples to the sign-flipped cross-term bounds in Section 4.2 (`\label{al2}`,
-  unnumbered ergodic rate theorem for `\eqref{311}`, and `\label{thma2}`):
-  `Papers.«arxiv-2203.16271».exists_accel_dpBalm_one_step_gt_printed_bound`,
-  `Papers.«arxiv-2203.16271».not_forall_accel_dpBalm_one_step_le_printed_bound`,
-  `Papers.«arxiv-2203.16271».exists_dpBalm_ergodic_gt_printed_bound`,
-  `Papers.«arxiv-2203.16271».not_forall_dpBalm_ergodic_le_printed_bound`,
-  `Papers.«arxiv-2203.16271».exists_accel_dpBalm_weighted_gt_printed_bound`,
-  `Papers.«arxiv-2203.16271».not_forall_accel_dpBalm_weighted_le_printed_bound`.
+  `Papers.arxiv_2203_16271.printedDualLiftLag`,
+  `Papers.arxiv_2203_16271.printedDualLiftProxLag`,
+  `Papers.arxiv_2203_16271.IsPrintedAlgo1VarStep`,
+  `Papers.arxiv_2203_16271.IsPrintedAlgo1FocStep`,
+  `Papers.arxiv_2203_16271.IsPrintedAlgo2VarStep`,
+  `Papers.arxiv_2203_16271.IsPrintedAlgo2FocStep`.
+- Counterexamples at $k = 0$ when $\bar{y}^0 \neq b$ (Lemma 1, Theorem 3,
+  Lemma 2):
+  `Papers.arxiv_2203_16271.exists_algo1_step_zero_v_ne_lam`,
+  `Papers.arxiv_2203_16271.not_forall_algo1_step_v_eq_lam`,
+  `Papers.arxiv_2203_16271.exists_algo2_step_zero_v_ne_lam`,
+  `Papers.arxiv_2203_16271.not_forall_algo2_step_v_eq_lam`.
+- Printed accelerated dual-primal BALM (Algorithm 8, Section 4.2):
+  `Papers.arxiv_2203_16271.printedAa2ExtrapLam`,
+  `Papers.arxiv_2203_16271.printedAa2StepX`,
+  `Papers.arxiv_2203_16271.printedAa2Iter`,
+  `Papers.arxiv_2203_16271.IsPrintedAa2Step`,
+  `Papers.arxiv_2203_16271.isPrintedAa2Step_of_step`.
+- Counterexamples to the sign-flipped cross-term bounds in Section 4.2 (Lemma 4,
+  unnumbered ergodic rate theorem for Eq. (4), and Theorem 10):
+  `Papers.arxiv_2203_16271.exists_accel_dpBalm_one_step_gt_printed_bound`,
+  `Papers.arxiv_2203_16271.not_forall_accel_dpBalm_one_step_le_printed_bound`,
+  `Papers.arxiv_2203_16271.exists_dpBalm_ergodic_gt_printed_bound`,
+  `Papers.arxiv_2203_16271.not_forall_dpBalm_ergodic_le_printed_bound`,
+  `Papers.arxiv_2203_16271.exists_accel_dpBalm_weighted_gt_printed_bound`,
+  `Papers.arxiv_2203_16271.not_forall_accel_dpBalm_weighted_le_printed_bound`.
 
 ## Source correspondence
 
 Read against `main.tex` (`arXiv:2203.16271v1`):
-- `\label{sche1}`, `\label{algo1}`, `\eqref{11}`–`\eqref{15}`, `\label{lem1}`, `\label{thm:m1}`:
+- Section 2.2 display expression for $\mathrm{prox}_{\varphi_{Ax = \sigma y}}$ (lines 347–353):
+  `printedDrsProjAxEqSigmaY`, `exists_drs_printed_proj_not_feasible_and_not_min`,
+  `not_forall_drs_printed_proj_isMinOn`.
+- Scheme 1, Algorithm 1, Algorithm 1 optimality system, Lemma 1, Theorem 3:
   `printedDualLiftLag`, `printedDualLiftProxLag`, `IsPrintedAlgo1VarStep`,
   `IsPrintedAlgo1FocStep`, `exists_algo1_step_zero_v_ne_lam`, `not_forall_algo1_step_v_eq_lam`.
-- `\label{algo2}`, `\eqref{A21}`–`\eqref{A25}`, `\label{lem2}`:
+- Algorithm 2, Algorithm 2 optimality system, Lemma 2:
   `IsPrintedAlgo2VarStep`, `IsPrintedAlgo2FocStep`, `exists_algo2_step_zero_v_ne_lam`,
   `not_forall_algo2_step_v_eq_lam`.
-- `\label{Aa:2}`, `\label{al2}`, `\eqref{acc2}`:
+- Algorithm 8, Lemma 4, Eq. (74):
   `printedAa2ExtrapLam`, `printedAa2StepX`, `printedAa2Iter`, `IsPrintedAa2Step`,
   `exists_accel_dpBalm_one_step_gt_printed_bound`,
   `not_forall_accel_dpBalm_one_step_le_printed_bound`.
-- Section 4.2 unnumbered theorem for `\eqref{311}` (lines 1175–1183):
+- Section 4.2 unnumbered theorem for Eq. (4) (lines 1175–1183):
   `exists_dpBalm_ergodic_gt_printed_bound`, `not_forall_dpBalm_ergodic_le_printed_bound`.
-- `\label{thma2}` (lines 1205–1215):
+- Theorem 10 (lines 1205–1215):
   `exists_accel_dpBalm_weighted_gt_printed_bound`,
   `not_forall_accel_dpBalm_weighted_le_printed_bound`.
 
 ## Formalization notes
 
-1. `\label{lem1}` and `\label{lem2}` assert $v^{k+1} = \lambda^{k+1}$ and $\bar{y}^{k+1} = b$
+1. In Section 2.2 (`main.tex:347-353`), the display formula for
+   $\mathrm{prox}_{\varphi_{Ax=\sigma y}}$ prints $+$ instead of $-$ before
+   $\binom{A^\top}{-\sigma I}(AA^\top + \sigma^2 I)^{-1}(A\;\;-\sigma I)z$,
+   whereas Eq. (13) and Eqs. (19)–(20) use the exact minus sign.
+2. Lemma 1 and Lemma 2 assert $v^{k+1} = \lambda^{k+1}$ and $\bar{y}^{k+1} = b$
    for all $k \ge 0$ without restricting the initial multiplier $\bar{y}^0$. While
    $\bar{y}^{k+1} = b$ holds for all $k \ge 0$, substituting $\bar{y}^{k+1} = b$ into
    $0 = b - \bar{y}^k - \beta_2 (v^{k+1} - \lambda^{k+1})$ yields $v^{k+1} = \lambda^{k+1}$ only
    when $\bar{y}^k = b$ (hence for $k \ge 1$, or at $k = 0$ when initialized with $\bar{y}^0 = b$).
    When $\bar{y}^0 \neq b$, step $k = 0$ produces $v^1 \neq \lambda^1$ and diverges at $k = 0$
    from `balmStep`.
-2. In `\label{al2}` (`\eqref{acc2}`), combining `\eqref{festm:2}` and `\eqref{lbdestm:2}` gives the
+3. In Lemma 4 (Eq. (74)), combining Eq. (76) and Eq. (77) gives the
    cross term $+(\lambda^{k+1} - \widetilde{\lambda}^k)^\top A (x^{k+1} - x)$, whereas the printed
    bound writes $+(\widetilde{\lambda}^k - \lambda^{k+1})^\top A (x^{k+1} - x)$ with the opposite
-   sign. This sign flip propagates into the unnumbered $O(1/K)$ theorem for `\eqref{311}` and into
-   `\label{thma2}`, flipping the boundary cross term sign in both rate bounds.
+   sign. This sign flip propagates into the unnumbered $O(1/K)$ theorem for Eq. (4) and into
+   Theorem 10, flipping the boundary cross term sign in both rate bounds.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,9 +117,11 @@ private def e1 (c : ℝ) : EuclideanSpace ℝ (Fin 1) :=
 private lemma fin1_ext {x y : EuclideanSpace ℝ (Fin 1)} : x = y ↔ x 0 = y 0 := by
   rw [PiLp.ext_iff, Fin.forall_fin_one]
 
-private lemma e1_apply (c : ℝ) : e1 c 0 = c := rfl
+private lemma e1_apply (c : ℝ) : e1 c 0 = c := by
+  rfl
 
-private lemma zero_apply_fin1 : (0 : EuclideanSpace ℝ (Fin 1)) 0 = 0 := rfl
+private lemma zero_apply_fin1 : (0 : EuclideanSpace ℝ (Fin 1)) 0 = 0 := by
+  rfl
 
 private lemma e1_eq_iff (a b : ℝ) : e1 a = e1 b ↔ a = b := by
   rw [fin1_ext, e1_apply, e1_apply]
@@ -244,7 +259,7 @@ section LiftPermuteErrata
 variable {n m : ℕ}
 
 /-- Augmented Lagrangian $\mathcal{L}_{\beta_1, \beta_2}(u, v, \lambda, \bar{x}, \bar{y})$ of the
-lifted dual problem `\eqref{dual1}` as printed in Section 3 of `arXiv:2203.16271v1`:
+lifted dual problem Eq. (26) as printed in Section 3 of `arXiv:2203.16271v1`:
 $f^*(u) + \langle \lambda, b \rangle + \langle \bar{x}, u + A^\top v \rangle +
 \langle \bar{y}, v - \lambda \rangle + \frac{\beta_1}{2}\|u + A^\top v\|^2 +
 \frac{\beta_2}{2}\|v - \lambda\|^2$. -/
@@ -264,10 +279,10 @@ theorem printedDualLiftLag_def (f : EuclideanSpace ℝ (Fin n) → EReal)
     printedDualLiftLag f A b β₁ β₂ u v lam xBar yBar =
       TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f u +
         ((⟪lam, b⟫_ℝ + ⟪xBar, u + Aᵀ.toEuclideanLin v⟫_ℝ + ⟪yBar, v - lam⟫_ℝ +
-          (β₁ / 2) * ‖u + Aᵀ.toEuclideanLin v‖ ^ 2 + (β₂ / 2) * ‖v - lam‖ ^ 2 : ℝ) : EReal) :=
+          (β₁ / 2) * ‖u + Aᵀ.toEuclideanLin v‖ ^ 2 + (β₂ / 2) * ‖v - lam‖ ^ 2 : ℝ) : EReal) := by
   rfl
 
-/-- Proximal-regularized lifted dual objective $\mathcal{L}_{\beta_1, \beta_2}^k$ in `\label{sche1}`
+/-- Proximal-regularized lifted dual objective $\mathcal{L}_{\beta_1, \beta_2}^k$ in Scheme 1
 of `arXiv:2203.16271v1`:
 $\mathcal{L}_{\beta_1, \beta_2}(u, v, \lambda, \bar{x}, \bar{y}) -
 \frac{1}{2\beta_1}\|\bar{x} - \bar{x}^k\|^2 - \frac{1}{2\beta_2}\|\bar{y} - \bar{y}^k\|^2$. -/
@@ -289,11 +304,11 @@ theorem printedDualLiftProxLag_def (f : EuclideanSpace ℝ (Fin n) → EReal)
     printedDualLiftProxLag f A b β₁ β₂ xBarPrev yBarPrev u v lam xBar yBar =
       printedDualLiftLag f A b β₁ β₂ u v lam xBar yBar -
         (((1 / (2 * β₁)) * ‖xBar - xBarPrev‖ ^ 2 +
-          (1 / (2 * β₂)) * ‖yBar - yBarPrev‖ ^ 2 : ℝ) : EReal) :=
+          (1 / (2 * β₂)) * ‖yBar - yBarPrev‖ ^ 2 : ℝ) : EReal) := by
   rfl
 
 /-- Variational subproblem specification of one step of the $\{u-\bar{x}-v-\lambda-\bar{y}\}$
-algorithm (`\label{algo1}` and `\label{sche1}` in `arXiv:2203.16271v1`), asserting global
+algorithm (Algorithm 1 and Scheme 1 in `arXiv:2203.16271v1`), asserting global
 minimization in $(u, v, \lambda)$ and both explicit multiplier updates and global maximization of
 $\mathcal{L}_{\beta_1, \beta_2}^k$ in $(\bar{x}, \bar{y})$. -/
 def IsPrintedAlgo1VarStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -325,10 +340,10 @@ theorem isPrintedAlgo1VarStep_def (f : EuclideanSpace ℝ (Fin n) → EReal)
         IsMinOn (fun lam ↦ printedDualLiftLag f A b β₁ β₂ u₁ v₁ lam xBar₁ yBar₀) Set.univ lam₁ ∧
         yBar₁ = yBar₀ + β₂ • (v₁ - lam₁) ∧
         IsMaxOn (fun yBar ↦
-          printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar₁ yBar) Set.univ yBar₁) :=
+          printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar₁ yBar)
+          Set.univ yBar₁) := by
   rfl
 
-@[simp, grind =]
 theorem isPrintedAlgo1VarStep_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
     {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
     {v₀ lam₀ : EuclideanSpace ℝ (Fin m)} {xBar₀ : EuclideanSpace ℝ (Fin n)}
@@ -343,11 +358,11 @@ theorem isPrintedAlgo1VarStep_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
         IsMinOn (fun lam ↦ printedDualLiftLag f A b β₁ β₂ u₁ v₁ lam xBar₁ yBar₀) Set.univ lam₁ ∧
         yBar₁ = yBar₀ + β₂ • (v₁ - lam₁) ∧
         IsMaxOn (fun yBar ↦
-          printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar₁ yBar) Set.univ yBar₁ :=
-  Iff.rfl
+          printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar₁ yBar) Set.univ yBar₁ := by
+  exact Iff.rfl
 
-/-- First-order optimality system `\eqref{11}`–`\eqref{15}` for one step of the
-$\{u-\bar{x}-v-\lambda-\bar{y}\}$ algorithm (`\label{algo1}` in `arXiv:2203.16271v1`). -/
+/-- First-order optimality system of Algorithm 1 for one step of the
+$\{u-\bar{x}-v-\lambda-\bar{y}\}$ algorithm (Algorithm 1 in `arXiv:2203.16271v1`). -/
 def IsPrintedAlgo1FocStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (v₀ lam₀ : EuclideanSpace ℝ (Fin m))
     (xBar₀ : EuclideanSpace ℝ (Fin n)) (yBar₀ : EuclideanSpace ℝ (Fin m))
@@ -375,10 +390,9 @@ theorem isPrintedAlgo1FocStep_def (f : EuclideanSpace ℝ (Fin n) → EReal)
         A.toEuclideanLin xBar₁ + yBar₀ + β₁ • A.toEuclideanLin u₁ +
             β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin v₁) + β₂ • (v₁ - lam₀) = 0 ∧
         b - yBar₀ - β₂ • (v₁ - lam₁) = 0 ∧
-        yBar₁ = yBar₀ + β₂ • (v₁ - lam₁)) :=
+        yBar₁ = yBar₀ + β₂ • (v₁ - lam₁)) := by
   rfl
 
-@[simp, grind =]
 theorem isPrintedAlgo1FocStep_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
     {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
     {v₀ lam₀ : EuclideanSpace ℝ (Fin m)} {xBar₀ : EuclideanSpace ℝ (Fin n)}
@@ -392,11 +406,11 @@ theorem isPrintedAlgo1FocStep_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
         A.toEuclideanLin xBar₁ + yBar₀ + β₁ • A.toEuclideanLin u₁ +
             β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin v₁) + β₂ • (v₁ - lam₀) = 0 ∧
         b - yBar₀ - β₂ • (v₁ - lam₁) = 0 ∧
-        yBar₁ = yBar₀ + β₂ • (v₁ - lam₁) :=
-  Iff.rfl
+        yBar₁ = yBar₀ + β₂ • (v₁ - lam₁) := by
+  exact Iff.rfl
 
 /-- Variational subproblem specification of one step of the $\{u-v-\lambda-\bar{x}-\bar{y}\}$
-algorithm (`\label{algo2}` and `\label{sche1}` in `arXiv:2203.16271v1`). -/
+algorithm (Algorithm 2 and Scheme 1 in `arXiv:2203.16271v1`). -/
 def IsPrintedAlgo2VarStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (v₀ lam₀ : EuclideanSpace ℝ (Fin m))
     (xBar₀ : EuclideanSpace ℝ (Fin n)) (yBar₀ : EuclideanSpace ℝ (Fin m))
@@ -428,10 +442,10 @@ theorem isPrintedAlgo2VarStep_def (f : EuclideanSpace ℝ (Fin n) → EReal)
           printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar yBar₀) Set.univ xBar₁ ∧
         yBar₁ = yBar₀ + β₂ • (v₁ - lam₁) ∧
         IsMaxOn (fun yBar ↦
-          printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar₁ yBar) Set.univ yBar₁) :=
+          printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar₁ yBar)
+          Set.univ yBar₁) := by
   rfl
 
-@[simp, grind =]
 theorem isPrintedAlgo2VarStep_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
     {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
     {v₀ lam₀ : EuclideanSpace ℝ (Fin m)} {xBar₀ : EuclideanSpace ℝ (Fin n)}
@@ -447,11 +461,11 @@ theorem isPrintedAlgo2VarStep_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
           printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar yBar₀) Set.univ xBar₁ ∧
         yBar₁ = yBar₀ + β₂ • (v₁ - lam₁) ∧
         IsMaxOn (fun yBar ↦
-          printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar₁ yBar) Set.univ yBar₁ :=
-  Iff.rfl
+          printedDualLiftProxLag f A b β₁ β₂ xBar₀ yBar₀ u₁ v₁ lam₁ xBar₁ yBar) Set.univ yBar₁ := by
+  exact Iff.rfl
 
-/-- First-order optimality system `\eqref{A21}`–`\eqref{A25}` for one step of the
-$\{u-v-\lambda-\bar{x}-\bar{y}\}$ algorithm (`\label{algo2}` in `arXiv:2203.16271v1`). -/
+/-- First-order optimality system of Algorithm 2 for one step of the
+$\{u-v-\lambda-\bar{x}-\bar{y}\}$ algorithm (Algorithm 2 in `arXiv:2203.16271v1`). -/
 def IsPrintedAlgo2FocStep (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (v₀ lam₀ : EuclideanSpace ℝ (Fin m))
     (xBar₀ : EuclideanSpace ℝ (Fin n)) (yBar₀ : EuclideanSpace ℝ (Fin m))
@@ -481,10 +495,9 @@ theorem isPrintedAlgo2FocStep_def (f : EuclideanSpace ℝ (Fin n) → EReal)
             β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin v₁) + β₂ • (v₁ - lam₀) = 0 ∧
         b - yBar₀ - β₂ • (v₁ - lam₁) = 0 ∧
         xBar₁ = xBar₀ + β₁ • (u₁ + Aᵀ.toEuclideanLin v₁) ∧
-        yBar₁ = yBar₀ + β₂ • (v₁ - lam₁)) :=
+        yBar₁ = yBar₀ + β₂ • (v₁ - lam₁)) := by
   rfl
 
-@[simp, grind =]
 theorem isPrintedAlgo2FocStep_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
     {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
     {v₀ lam₀ : EuclideanSpace ℝ (Fin m)} {xBar₀ : EuclideanSpace ℝ (Fin n)}
@@ -499,8 +512,8 @@ theorem isPrintedAlgo2FocStep_iff {f : EuclideanSpace ℝ (Fin n) → EReal}
             β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin v₁) + β₂ • (v₁ - lam₀) = 0 ∧
         b - yBar₀ - β₂ • (v₁ - lam₁) = 0 ∧
         xBar₁ = xBar₀ + β₁ • (u₁ + Aᵀ.toEuclideanLin v₁) ∧
-        yBar₁ = yBar₀ + β₂ • (v₁ - lam₁) :=
-  Iff.rfl
+        yBar₁ = yBar₀ + β₂ • (v₁ - lam₁) := by
+  exact Iff.rfl
 
 private lemma printedDualLiftLag_half_norm_sq_fin1
     (u v lam xBar yBar : EuclideanSpace ℝ (Fin 1)) :
@@ -737,7 +750,7 @@ section AccelDpBalmErrata
 variable {n m : ℕ}
 
 /-- Extrapolated multiplier $\widetilde{\lambda}^k = \lambda^k + \theta^{k-1}(\lambda^k -
-\lambda^{k-1})$ in the accelerated dual-primal balanced ALM (`\label{Aa:2}` in
+\lambda^{k-1})$ in the accelerated dual-primal balanced ALM (Algorithm 8 in
 `arXiv:2203.16271v1`). -/
 def printedAa2ExtrapLam (θPrev : ℝ) (lamPrev lamCurr : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
@@ -745,7 +758,7 @@ def printedAa2ExtrapLam (θPrev : ℝ) (lamPrev lamCurr : EuclideanSpace ℝ (Fi
 
 /-- Definitional unfolding of `printedAa2ExtrapLam`. -/
 theorem printedAa2ExtrapLam_def (θPrev : ℝ) (lamPrev lamCurr : EuclideanSpace ℝ (Fin m)) :
-    printedAa2ExtrapLam θPrev lamPrev lamCurr = lamCurr + θPrev • (lamCurr - lamPrev) :=
+    printedAa2ExtrapLam θPrev lamPrev lamCurr = lamCurr + θPrev • (lamCurr - lamPrev) := by
   rfl
 
 @[simp, grind =]
@@ -753,7 +766,7 @@ theorem printedAa2ExtrapLam_self (θPrev : ℝ) (lam : EuclideanSpace ℝ (Fin m
     printedAa2ExtrapLam θPrev lam lam = lam := by
   rw [printedAa2ExtrapLam_def, sub_self, smul_zero, add_zero]
 
-/-- Primal $x$-update of the accelerated dual-primal balanced ALM (`\label{Aa:2}`):
+/-- Primal $x$-update of the accelerated dual-primal balanced ALM (Algorithm 8):
 $\mathrm{prox}_{(1/r^k) f}(x^k - \frac{1}{r^k} A^\top \widetilde{\lambda}^k)$. -/
 def printedAa2StepX (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (rₖ θPrev : ℝ) (xₖ : EuclideanSpace ℝ (Fin n))
@@ -767,11 +780,11 @@ theorem printedAa2StepX_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matr
     (lamPrev lamCurr : EuclideanSpace ℝ (Fin m)) :
     printedAa2StepX f A rₖ θPrev xₖ lamPrev lamCurr =
       VariationalAnalysis.proximalOp f (Real.toNNReal rₖ⁻¹)
-        (xₖ - rₖ⁻¹ • Aᵀ.toEuclideanLin (printedAa2ExtrapLam θPrev lamPrev lamCurr)) :=
+        (xₖ - rₖ⁻¹ • Aᵀ.toEuclideanLin (printedAa2ExtrapLam θPrev lamPrev lamCurr)) := by
   rfl
 
 /-- Iteration sequence $\{(x^k, \lambda^{k-1}, \lambda^k)\}_{k \ge 0}$ generated by the accelerated
-dual-primal balanced ALM (`\label{Aa:2}`) with step sizes $r^k$, $\delta^k = \delta' / r^k$, and
+dual-primal balanced ALM (Algorithm 8) with step sizes $r^k$, $\delta^k = \delta' / r^k$, and
 extrapolation weights $\theta^{k-1}$ from initial $(x^0, \lambda^{-1}, \lambda^0)$. -/
 def printedAa2Iter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
@@ -789,7 +802,7 @@ def printedAa2Iter (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m
 theorem printedAa2Iter_zero (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 lam₀ : EuclideanSpace ℝ (Fin m)) :
-    printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ 0 = (x₀, lamNeg1, lam₀) :=
+    printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ 0 = (x₀, lamNeg1, lam₀) := by
   rfl
 
 /-- One-step recursion equation of `printedAa2Iter`. -/
@@ -801,11 +814,29 @@ theorem printedAa2Iter_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matr
       let prev := printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ k
       let rₖ := r (k : ℤ)
       let xNext := printedAa2StepX f A rₖ (θ ((k : ℤ) - 1)) prev.1 prev.2.1 prev.2.2
-      (xNext, prev.2.2, dpBalmStepLam A b rₖ (δ' / rₖ) xNext prev.2.2) :=
+      (xNext, prev.2.2, dpBalmStepLam A b rₖ (δ' / rₖ) xNext prev.2.2) := by
   rfl
 
-/-- Combined proximal, variational (`IsMinOn`), subdifferential (`\eqref{parf2}`), and linear-solve
-characterization of one step of the accelerated dual-primal balanced ALM (`\label{Aa:2}`). -/
+/-- Base case unfolding of `printedAa2Iter`. -/
+theorem printedAa2Iter_eq_zero (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 lam₀ : EuclideanSpace ℝ (Fin m)) :
+    printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ 0 = (x₀, lamNeg1, lam₀) :=
+  printedAa2Iter_zero f A b r δ' θ x₀ lamNeg1 lam₀
+
+/-- Recursive step unfolding of `printedAa2Iter`. -/
+theorem printedAa2Iter_eq_succ (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (r : ℤ → ℝ) (δ' : ℝ) (θ : ℤ → ℝ)
+    (x₀ : EuclideanSpace ℝ (Fin n)) (lamNeg1 lam₀ : EuclideanSpace ℝ (Fin m)) (k : ℕ) :
+    printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1) =
+      let prev := printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ k
+      let rₖ := r (k : ℤ)
+      let xNext := printedAa2StepX f A rₖ (θ ((k : ℤ) - 1)) prev.1 prev.2.1 prev.2.2
+      (xNext, prev.2.2, dpBalmStepLam A b rₖ (δ' / rₖ) xNext prev.2.2) :=
+  printedAa2Iter_succ f A b r δ' θ x₀ lamNeg1 lam₀ k
+
+/-- Combined proximal, variational (`IsMinOn`), subdifferential (Eq. (75)), and linear-solve
+characterization of one step of the accelerated dual-primal balanced ALM (Algorithm 8). -/
 def IsPrintedAa2Step (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (rₖ δₖ θPrev : ℝ) (xₖ xNext : EuclideanSpace ℝ (Fin n))
     (lamPrev lamCurr lamNext : EuclideanSpace ℝ (Fin m)) : Prop :=
@@ -831,10 +862,9 @@ theorem isPrintedAa2Step_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Mat
         -(Aᵀ.toEuclideanLin (printedAa2ExtrapLam θPrev lamPrev lamCurr) + rₖ • (xNext - xₖ)) ∈
           TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f xNext ∧
         (balmPrecond A rₖ⁻¹ δₖ).toEuclideanLin (lamNext - lamCurr) =
-          A.toEuclideanLin xNext - b) :=
+          A.toEuclideanLin xNext - b) := by
   rfl
 
-@[simp, grind =]
 theorem isPrintedAa2Step_iff {f : EuclideanSpace ℝ (Fin n) → EReal} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {rₖ δₖ θPrev : ℝ} {xₖ xNext : EuclideanSpace ℝ (Fin n)}
     {lamPrev lamCurr lamNext : EuclideanSpace ℝ (Fin m)} :
@@ -847,12 +877,12 @@ theorem isPrintedAa2Step_iff {f : EuclideanSpace ℝ (Fin n) → EReal} {A : Mat
         -(Aᵀ.toEuclideanLin (printedAa2ExtrapLam θPrev lamPrev lamCurr) + rₖ • (xNext - xₖ)) ∈
           TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) f xNext ∧
         (balmPrecond A rₖ⁻¹ δₖ).toEuclideanLin (lamNext - lamCurr) =
-          A.toEuclideanLin xNext - b :=
-  Iff.rfl
+          A.toEuclideanLin xNext - b := by
+  exact Iff.rfl
 
 /-- Every explicit proximal / preconditioner step `(printedAa2StepX, dpBalmStepLam)` for a closed
 proper convex objective `f` with `0 < rₖ` and `0 < δₖ` satisfies all variational (`IsMinOn`),
-subdifferential (`\eqref{parf2}`), and linear-equation conditions of `IsPrintedAa2Step`. -/
+subdifferential (Eq. (75)), and linear-equation conditions of `IsPrintedAa2Step`. -/
 theorem isPrintedAa2Step_of_step {f : EuclideanSpace ℝ (Fin n) → EReal}
     (hf : IsClosedProperConvex f) (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     {rₖ δₖ : ℝ} (hrₖ : 0 < rₖ) (hδₖ : 0 < δₖ) (θPrev : ℝ) (xₖ : EuclideanSpace ℝ (Fin n))
@@ -901,8 +931,8 @@ theorem isPrintedAa2Step_of_step {f : EuclideanSpace ℝ (Fin n) → EReal}
   rw [isPrintedAa2Step_iff]
   exact ⟨rfl, rfl, hmin, hsub_raw, hlam_eq⟩
 
-/-- Counterexample on `EuclideanSpace ℝ (Fin 1)` to the printed one-step inequality `\eqref{acc2}`
-(`\label{al2}`): with $1$-strongly convex $f(x) = \|x\|^2 / 2$, $A = I_1$, $b = 0$, $r^0 = 1$,
+/-- Counterexample on `EuclideanSpace ℝ (Fin 1)` to the printed one-step inequality Eq. (74)
+(Lemma 4): with $1$-strongly convex $f(x) = \|x\|^2 / 2$, $A = I_1$, $b = 0$, $r^0 = 1$,
 $\delta' = 1$ ($\delta^0 = 1$, $H = 2 I_1$), $\theta^{-1} = 1$, $x^0 = 0$,
 $\lambda^{-1} = \lambda^0 = !₂[1]$ ($\widetilde{\lambda}^0 = !₂[1]$), the exact `Aa:2` step gives
 $(x^1, \lambda^1) = (!₂[-1/2], !₂[3/4])$, and at $(x, \lambda) = (!₂[1], 0)$ the printed RHS
@@ -963,7 +993,7 @@ theorem exists_accel_dpBalm_one_step_gt_printed_bound :
     e1_norm_sq, e1_inner]
   norm_num
 
-/-- Universal-negation form refuting the printed one-step inequality `\eqref{acc2}` (`\label{al2}`)
+/-- Universal-negation form refuting the printed one-step inequality Eq. (74) (Lemma 4)
 over $1$-strongly convex quadratic objectives. -/
 theorem not_forall_accel_dpBalm_one_step_le_printed_bound :
     ¬ ∀ (n m : ℕ) (fReal : EuclideanSpace ℝ (Fin n) → ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -995,7 +1025,7 @@ theorem not_forall_accel_dpBalm_one_step_le_printed_bound :
       hμ hr₀ hδ' hf_closed hf_sc hstep)
 
 /-- Counterexample on `EuclideanSpace ℝ (Fin 1)` to the printed $O(1/K)$ ergodic inequality for
-dual-primal balanced ALM `\eqref{311}` in Section 4.2: with strictly convex $f(x) = \|x\|^2 / 2$,
+dual-primal balanced ALM Eq. (4) in Section 4.2: with strictly convex $f(x) = \|x\|^2 / 2$,
 $A = I_1$, $b = 0$, $r = 100$, $\delta' = 1/10$, $\delta = \delta' / r = 1/1000$, $K = 0$,
 $x^0 = 0$, $\lambda^{-1} = !₂[10]$, $\lambda^0 = 0$, and comparator $(x, \lambda) = (!₂[-1/5], 0)$,
 the exact `dpBalmIter` step gives $(x^1, \lambda^1) = (!₂[10/101], !₂[10000/1111])$ and the printed
@@ -1012,18 +1042,22 @@ theorem exists_dpBalm_ergodic_gt_printed_bound :
         A.PosDef ∧
         (x₁, lam₁) = (dpBalmStepX f A r x₀ lamNeg1 lam₀, dpBalmStepLam A b r δ x₁ lam₀) ∧
         IsDpBalmStep f A b r δ x₀ x₁ lamNeg1 lam₀ lam₁ ∧
-        let xHat := ((K : ℝ) + 1)⁻¹ •
-          ∑ k ∈ Finset.range (K + 1), (dpBalmIter f A b r δ x₀ lamNeg1 lam₀ (k + 1)).1
-        let lamHat := ((K : ℝ) + 1)⁻¹ •
-          ∑ k ∈ Finset.range (K + 1), (dpBalmIter f A b r δ x₀ lamNeg1 lam₀ (k + 1)).2.2
         ((K : ℝ) + 1)⁻¹ *
           ((r / 2) * ‖x₀ - x‖ ^ 2 +
             (1 / (2 * r)) *
               (Matrix.weightedNorm (balmPrecond A 1 δ') (lam₀ - lam) ^ 2 +
                 Matrix.weightedNorm (balmPrecond A 1 δ') (lamNeg1 - lam₀) ^ 2) -
             ⟪lamNeg1 - lam₀, A.toEuclideanLin (x₀ - x)⟫_ℝ) <
-          fReal xHat + ⟪lam, A.toEuclideanLin xHat - b⟫_ℝ - fReal x -
-            ⟪lamHat, A.toEuclideanLin x - b⟫_ℝ := by
+          fReal (((K : ℝ) + 1)⁻¹ •
+              ∑ k ∈ Finset.range (K + 1), (dpBalmIter f A b r δ x₀ lamNeg1 lam₀ (k + 1)).1) +
+            ⟪lam,
+              A.toEuclideanLin (((K : ℝ) + 1)⁻¹ •
+                ∑ k ∈ Finset.range (K + 1),
+                  (dpBalmIter f A b r δ x₀ lamNeg1 lam₀ (k + 1)).1) - b⟫_ℝ -
+            fReal x -
+            ⟪((K : ℝ) + 1)⁻¹ •
+                ∑ k ∈ Finset.range (K + 1), (dpBalmIter f A b r δ x₀ lamNeg1 lam₀ (k + 1)).2.2,
+              A.toEuclideanLin x - b⟫_ℝ := by
   let fReal : EuclideanSpace ℝ (Fin 1) → ℝ := fun z ↦ ‖z‖ ^ 2 / 2
   let f : EuclideanSpace ℝ (Fin 1) → EReal := fun z ↦ ((fReal z : ℝ) : EReal)
   let A : Matrix (Fin 1) (Fin 1) ℝ := 1
@@ -1060,7 +1094,6 @@ theorem exists_dpBalm_ergodic_gt_printed_bound :
     isClosedProperConvex_half_norm_sq, hsc,
     (VariationalAnalysis.isStronglyConvexWith_coe_iff.mp hsc).convexOn (fun r ↦ by positivity),
     Matrix.PosDef.one, rfl, hdp, ?_⟩
-  dsimp only
   rw [Nat.cast_zero, show (0 : ℝ) + 1 = 1 by norm_num,
     show Finset.range (0 + 1) = {0} from rfl, Finset.sum_singleton, Finset.sum_singleton,
     hiter1, hx₁, hlam₁]
@@ -1071,7 +1104,7 @@ theorem exists_dpBalm_ergodic_gt_printed_bound :
   norm_num
 
 /-- Universal-negation form refuting the printed $O(1/K)$ ergodic inequality for dual-primal
-balanced ALM `\eqref{311}` in Section 4.2. -/
+balanced ALM Eq. (4) in Section 4.2. -/
 theorem not_forall_dpBalm_ergodic_le_printed_bound :
     ¬ ∀ (n m : ℕ) (fReal : EuclideanSpace ℝ (Fin n) → ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
       (b : EuclideanSpace ℝ (Fin m)) (r δ' : ℝ) (K : ℕ) (x₀ x : EuclideanSpace ℝ (Fin n))
@@ -1079,15 +1112,18 @@ theorem not_forall_dpBalm_ergodic_le_printed_bound :
       0 < r → 0 < δ' →
         IsClosedProperConvex (fun z ↦ ((fReal z : ℝ) : EReal)) →
         ConvexOn ℝ Set.univ fReal →
-        let δ := δ' / r
-        let xHat := ((K : ℝ) + 1)⁻¹ •
-          ∑ k ∈ Finset.range (K + 1),
-            (dpBalmIter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r δ x₀ lamNeg1 lam₀ (k + 1)).1
-        let lamHat := ((K : ℝ) + 1)⁻¹ •
-          ∑ k ∈ Finset.range (K + 1),
-            (dpBalmIter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r δ x₀ lamNeg1 lam₀ (k + 1)).2.2
-        fReal xHat + ⟪lam, A.toEuclideanLin xHat - b⟫_ℝ - fReal x -
-            ⟪lamHat, A.toEuclideanLin x - b⟫_ℝ ≤
+        fReal (((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1),
+              (dpBalmIter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r (δ' / r) x₀ lamNeg1 lam₀
+                (k + 1)).1) +
+            ⟪lam,
+              A.toEuclideanLin (((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1),
+                (dpBalmIter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r (δ' / r) x₀ lamNeg1 lam₀
+                  (k + 1)).1) - b⟫_ℝ -
+            fReal x -
+            ⟪((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1),
+                (dpBalmIter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r (δ' / r) x₀ lamNeg1 lam₀
+                  (k + 1)).2.2,
+              A.toEuclideanLin x - b⟫_ℝ ≤
           ((K : ℝ) + 1)⁻¹ *
             ((r / 2) * ‖x₀ - x‖ ^ 2 +
               (1 / (2 * r)) *
@@ -1104,7 +1140,7 @@ theorem not_forall_dpBalm_ergodic_le_printed_bound :
   exact not_le_of_gt hlt (hall 1 1 fReal A b r δ' K x₀ x lamNeg1 lam₀ lam hr hδ' hf_closed hf_conv)
 
 /-- Counterexample on `EuclideanSpace ℝ (Fin 1)` to the printed $O(1/K^2)$ weighted ergodic bound
-`\label{thma2}`: with $2$-strongly convex $f(x) = \|x\|^2$ ($\mu = 2$), $A = I_1$, $b = 0$,
+Theorem 10: with $2$-strongly convex $f(x) = \|x\|^2$ ($\mu = 2$), $A = I_1$, $b = 0$,
 $r^k = 2(k + 100) / 3$ ($r^{-1} = 66 > 0$), $\delta' = 1/10$, $\theta^k = r^k / r^{k+1}$, $K = 0$,
 $x^0 = 0$, $\lambda^{-1} = !₂[10]$, $\lambda^0 = 0$, and comparator $(x, \lambda) = (!₂[-1/5], 0)$,
 all step-size conditions $0 < r^k \le r^{k+1}$ and $(r^k + \mu) r^k \ge (r^{k+1})^2$ hold for every
@@ -1125,23 +1161,31 @@ theorem exists_accel_dpBalm_weighted_gt_printed_bound :
           0 < r k ∧ r k ≤ r (k + 1) ∧ (r (k + 1)) ^ 2 ≤ (r k + μ) * r k ∧
             θ k = r k / r (k + 1)) ∧
         (∀ k : ℕ,
-          let cur := printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ k
-          let nxt := printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)
           IsPrintedAa2Step f A b (r (k : ℤ)) (δ' / r (k : ℤ)) (θ ((k : ℤ) - 1))
-            cur.1 nxt.1 cur.2.1 cur.2.2 nxt.2.2) ∧
+            (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ k).1
+            (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).1
+            (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ k).2.1
+            (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ k).2.2
+            (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).2.2) ∧
         (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ 1).1 = !₂[297 / 2060] ∧
         (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ 1).2.2 = !₂[900 / 103] ∧
-        let rSum := ∑ k ∈ Finset.range (K + 1), r (k : ℤ)
-        let xHat := rSum⁻¹ • ∑ k ∈ Finset.range (K + 1),
-          r (k : ℤ) • (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).1
-        let lamHat := rSum⁻¹ • ∑ k ∈ Finset.range (K + 1),
-          r (k : ℤ) • (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).2.2
         (r 0 ^ 2 / 2) * ‖x₀ - x‖ ^ 2 +
           (1 / 2) * Matrix.weightedNorm (balmPrecond A 1 δ') (lam₀ - lam) ^ 2 +
           (1 / 2) * Matrix.weightedNorm (balmPrecond A 1 δ') (lamNeg1 - lam₀) ^ 2 -
           r (-1) * ⟪lamNeg1 - lam₀, A.toEuclideanLin (x₀ - x)⟫_ℝ <
-          rSum * (fReal xHat + ⟪lam, A.toEuclideanLin xHat - b⟫_ℝ - fReal x -
-            ⟪lamHat, A.toEuclideanLin x - b⟫_ℝ) := by
+          (∑ k ∈ Finset.range (K + 1), r (k : ℤ)) *
+            (fReal ((∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+                ∑ k ∈ Finset.range (K + 1),
+                  r (k : ℤ) • (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).1) +
+              ⟪lam,
+                A.toEuclideanLin ((∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+                  ∑ k ∈ Finset.range (K + 1),
+                    r (k : ℤ) • (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).1) - b⟫_ℝ -
+              fReal x -
+              ⟪(∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+                  ∑ k ∈ Finset.range (K + 1),
+                    r (k : ℤ) • (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).2.2,
+                A.toEuclideanLin x - b⟫_ℝ) := by
   let fReal : EuclideanSpace ℝ (Fin 1) → ℝ := fun z ↦ ‖z‖ ^ 2
   let f : EuclideanSpace ℝ (Fin 1) → EReal := fun z ↦ ((fReal z : ℝ) : EReal)
   let A : Matrix (Fin 1) (Fin 1) ℝ := 1
@@ -1219,7 +1263,7 @@ theorem exists_accel_dpBalm_weighted_gt_printed_bound :
     e1_weightedNorm_balmPrecond_sq hδ', e1_norm_sq, e1_inner]
   norm_num
 
-/-- Universal-negation form refuting the printed $O(1/K^2)$ weighted ergodic bound `\label{thma2}`
+/-- Universal-negation form refuting the printed $O(1/K^2)$ weighted ergodic bound Theorem 10
 under all step-size and strong-convexity hypotheses. -/
 theorem not_forall_accel_dpBalm_weighted_le_printed_bound :
     ¬ ∀ (n m : ℕ) (fReal : EuclideanSpace ℝ (Fin n) → ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -1232,14 +1276,25 @@ theorem not_forall_accel_dpBalm_weighted_le_printed_bound :
         (∀ k : ℤ, -1 ≤ k →
           0 < r k ∧ r k ≤ r (k + 1) ∧ (r (k + 1)) ^ 2 ≤ (r k + μ) * r k ∧
             θ k = r k / r (k + 1)) →
-        let f := fun z ↦ ((fReal z : ℝ) : EReal)
-        let rSum := ∑ k ∈ Finset.range (K + 1), r (k : ℤ)
-        let xHat := rSum⁻¹ • ∑ k ∈ Finset.range (K + 1),
-          r (k : ℤ) • (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).1
-        let lamHat := rSum⁻¹ • ∑ k ∈ Finset.range (K + 1),
-          r (k : ℤ) • (printedAa2Iter f A b r δ' θ x₀ lamNeg1 lam₀ (k + 1)).2.2
-        rSum * (fReal xHat + ⟪lam, A.toEuclideanLin xHat - b⟫_ℝ - fReal x -
-            ⟪lamHat, A.toEuclideanLin x - b⟫_ℝ) ≤
+        (∑ k ∈ Finset.range (K + 1), r (k : ℤ)) *
+            (fReal ((∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+                ∑ k ∈ Finset.range (K + 1),
+                  r (k : ℤ) •
+                    (printedAa2Iter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r δ' θ x₀ lamNeg1 lam₀
+                      (k + 1)).1) +
+              ⟪lam,
+                A.toEuclideanLin ((∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+                  ∑ k ∈ Finset.range (K + 1),
+                    r (k : ℤ) •
+                      (printedAa2Iter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r δ' θ x₀ lamNeg1 lam₀
+                        (k + 1)).1) - b⟫_ℝ -
+              fReal x -
+              ⟪(∑ k ∈ Finset.range (K + 1), r (k : ℤ))⁻¹ •
+                  ∑ k ∈ Finset.range (K + 1),
+                    r (k : ℤ) •
+                      (printedAa2Iter (fun z ↦ ((fReal z : ℝ) : EReal)) A b r δ' θ x₀ lamNeg1 lam₀
+                        (k + 1)).2.2,
+                A.toEuclideanLin x - b⟫_ℝ) ≤
           (r 0 ^ 2 / 2) * ‖x₀ - x‖ ^ 2 +
             (1 / 2) * Matrix.weightedNorm (balmPrecond A 1 δ') (lam₀ - lam) ^ 2 +
             (1 / 2) * Matrix.weightedNorm (balmPrecond A 1 δ') (lamNeg1 - lam₀) ^ 2 -
@@ -1255,5 +1310,103 @@ theorem not_forall_accel_dpBalm_weighted_le_printed_bound :
       hμ hδ' hf_closed hf_sc hf_scon hr_sched)
 
 end AccelDpBalmErrata
+
+/-! ### Section 2.2: Printed Projection Display Sign Typo and Counterexample -/
+
+section DrsProjErrata
+
+variable {n m : ℕ}
+
+/-- Verbatim printed Section 2.2 (`main.tex:347-353`) display expression with `+` instead of `-`
+before $\binom{A^\top}{-\sigma I}(AA^\top + \sigma^2 I)^{-1}(A \;\; -\sigma I) z$. -/
+def printedDrsProjAxEqSigmaY (A : Matrix (Fin m) (Fin n) ℝ) (σ : ℝ)
+    (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
+    EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) :=
+  let w := (balmPrecondInv A 1 (σ ^ 2)).toEuclideanLin (A.toEuclideanLin z.1 - σ • z.2)
+  (z.1 + Aᵀ.toEuclideanLin w, z.2 - σ • w)
+
+/-- Definitional unfolding of `printedDrsProjAxEqSigmaY`. -/
+theorem printedDrsProjAxEqSigmaY_def (A : Matrix (Fin m) (Fin n) ℝ) (σ : ℝ)
+    (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
+    printedDrsProjAxEqSigmaY A σ z =
+      let w := (balmPrecondInv A 1 (σ ^ 2)).toEuclideanLin (A.toEuclideanLin z.1 - σ • z.2)
+      (z.1 + Aᵀ.toEuclideanLin w, z.2 - σ • w) := by
+  rfl
+
+/-- Counterexample on `EuclideanSpace ℝ (Fin 1)` with $A = I_1$, $\sigma = 1$, and $z = (e_1, 0)$
+refuting the printed `+` sign in Section 2.2 (`main.tex:347-353`): the printed point
+$z' = (3/2, -1/2)$ violates $A x' = \sigma y'$ and fails to minimize
+$\varphi_{Ax = \sigma y}(u) + \frac{1}{2}\|u - z\|^2$. -/
+theorem exists_drs_printed_proj_not_feasible_and_not_min :
+    ∃ (A : Matrix (Fin 1) (Fin 1) ℝ) (σ : ℝ)
+      (z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)),
+      0 < σ ∧ A.PosDef ∧
+        A.toEuclideanLin (printedDrsProjAxEqSigmaY A σ z).1 ≠
+          σ • (printedDrsProjAxEqSigmaY A σ z).2 ∧
+          ¬ IsMinOn (fun u ↦
+              VariationalAnalysis.charIndicator
+                {w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) |
+                  A.toEuclideanLin w.1 = σ • w.2} u +
+                (((‖u.1 - z.1‖ ^ 2 + ‖u.2 - z.2‖ ^ 2) / 2 : ℝ) : EReal))
+            Set.univ (printedDrsProjAxEqSigmaY A σ z) := by
+  let A : Matrix (Fin 1) (Fin 1) ℝ := 1
+  let σ : ℝ := 1
+  let z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) := (e1 1, 0)
+  let z' := printedDrsProjAxEqSigmaY A σ z
+  have hw : (balmPrecondInv A 1 (σ ^ 2)).toEuclideanLin (A.toEuclideanLin z.1 - σ • z.2) =
+      e1 (1 / 2) := by
+    refine ((balmPrecond_toEuclideanLin_eq_iff A zero_le_one (by positivity : 0 < σ ^ 2)
+      (e1 (1 / 2)) _).mp ?_).symm
+    dsimp only [A, σ, z]
+    rw [balmPrecond_toEuclideanLin_apply, fin1_one_toEuclideanLin,
+      fin1_one_transpose_toEuclideanLin, fin1_one_toEuclideanLin, smul_zero, sub_zero,
+      e1_smul, e1_smul, e1_add]
+    congr 1; norm_num
+  have hz' : z' = (e1 (3 / 2), e1 (-1 / 2)) := by
+    dsimp only [z', printedDrsProjAxEqSigmaY]
+    rw [hw]
+    refine Prod.ext ?_ ?_
+    · rw [fin1_ext]; dsimp only [z, A]
+      rw [fin1_one_transpose_toEuclideanLin, e1_add, e1_apply, e1_apply]; norm_num
+    · rw [fin1_ext]; dsimp only [z, σ]
+      rw [e1_zero, e1_smul, e1_sub, e1_apply, e1_apply]; norm_num
+  have hne : A.toEuclideanLin z'.1 ≠ σ • z'.2 := by
+    rw [hz']; dsimp only [A, σ]
+    rw [fin1_one_toEuclideanLin, one_smul]
+    exact mt (e1_eq_iff _ _).mp (by norm_num)
+  have hnotmin : ¬ IsMinOn (fun u ↦
+      VariationalAnalysis.charIndicator
+        {w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) |
+          A.toEuclideanLin w.1 = σ • w.2} u +
+        (((‖u.1 - z.1‖ ^ 2 + ‖u.2 - z.2‖ ^ 2) / 2 : ℝ) : EReal)) Set.univ z' := by
+    intro hmin
+    have h0 := (isMinOn_univ_iff.mp hmin) (0, 0)
+    have hmem0 : (0, 0) ∈ {w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) |
+        A.toEuclideanLin w.1 = σ • w.2} := by
+      simp
+    have hnotmem : z' ∉ {w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) |
+        A.toEuclideanLin w.1 = σ • w.2} := hne
+    rw [VariationalAnalysis.charIndicator_of_notMem hnotmem, EReal.top_add_coe,
+      VariationalAnalysis.charIndicator_of_mem hmem0, zero_add] at h0
+    simp at h0
+  exact ⟨A, σ, z, one_pos, Matrix.PosDef.one, hne, hnotmin⟩
+
+/-- Universal-negation form refuting the printed `+` sign formula in Section 2.2
+(`main.tex:347-353`). -/
+theorem not_forall_drs_printed_proj_isMinOn :
+    ¬ ∀ (n m : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) (σ : ℝ)
+      (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)),
+      0 < σ →
+        IsMinOn (fun u ↦
+          VariationalAnalysis.charIndicator
+            {w : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) |
+              A.toEuclideanLin w.1 = σ • w.2} u +
+          (((‖u.1 - z.1‖ ^ 2 + ‖u.2 - z.2‖ ^ 2) / 2 : ℝ) : EReal))
+          Set.univ (printedDrsProjAxEqSigmaY A σ z) := by
+  intro hall
+  obtain ⟨A, σ, z, hσ, -, -, hnotmin⟩ := exists_drs_printed_proj_not_feasible_and_not_min
+  exact hnotmin (hall 1 1 A σ z hσ)
+
+end DrsProjErrata
 
 end Papers.arxiv_2203_16271

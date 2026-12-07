@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yoshinori Kanamura and Hyuga Yoshizaki, "Some periodic integer continued fraction expansions of
-sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v1),
+sqrt(m) and application to the Pell equations", arXiv:2208.08347 (v3),
 https://arxiv.org/abs/2208.08347. Original paper copyright (c) 2022 Yoshinori Kanamura and Hyuga
 Yoshizaki, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.RingTheory.Int.Basic
 
 Formalizes the Appendix transfer-matrix computations and the existence, explicit convergence, and
 completeness classification of all `(1, l)`-type periodic integer continued fraction (PICF)
-expansions of `√m` for `l = 1, 2, 3` following Kanamura and Yoshizaki (`arXiv:2208.08347v1`),
+expansions of `√m` for `l = 1, 2, 3` following Kanamura and Yoshizaki (`arXiv:2208.08347v3`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v1`):
+In `contifrac_third_draft_ver2.tex` (`arXiv:2208.08347v3`):
 - Appendix A: explicit transfer matrices `E(P)` and cyclic `(2, 1)` continuant entries for
   `P₁, P₂, P₂', P₃, Q, R, O, L`.
 - Section 1 & Section 4.1 (Theorem 1.2): `exists_picf_one_one_iff`,

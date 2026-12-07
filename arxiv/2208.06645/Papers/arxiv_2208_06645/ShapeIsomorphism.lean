@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John K. Aceti, Jeremy Brazas, "Elements of
-   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v1),
+   higher homotopy groups undetectable by polyhedral approximation", arXiv:2208.06645 (v2),
    https://arxiv.org/abs/2208.06645, DOI: https://doi.org/10.2140/pjm.2023.322.221. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
 # Čech Shape Homotopy Isomorphism, Isolated Non-Triviality, and Sphere Witnesses
 
 Section 5 shape-kernel corollaries and Section 6 isomorphism theorems of Aceti–Brazas
-(`arXiv:2208.06645v1`):
+(`arXiv:2208.06645v2`):
 
 - **Corollary 5.4** (`shapeKernel` form, lines 495–497): on a simply connected, paracompact (in
   particular compact) Hausdorff, $LC^{n-1}$ space $X$ (`n ≥ 2`) that fails to be semilocally
@@ -64,7 +64,7 @@ All declarations below reside in `namespace Papers.arxiv_2208_06645`:
 
 ## Source correspondence
 
-- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v1`,
+- `Revised_arxiv_Spanier_Group_Manuscript.tex` (`arXiv:2208.06645v2`,
   Section 1, , lines 206–210; Section 5, lines 495–518; Section 6, lines
   521–552).
 

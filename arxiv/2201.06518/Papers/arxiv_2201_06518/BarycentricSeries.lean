@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quirin Aumann, Steffen W. R. Werner,
    "Structured model order reduction for vibro-acoustic problems using interpolation and
-   balancing methods", arXiv:2201.06518, https://arxiv.org/abs/2201.06518, DOI:
+   balancing methods", arXiv:2201.06518v1, https://arxiv.org/abs/2201.06518, DOI:
    https://doi.org/10.1016/j.jsv.2022.117363. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -47,12 +47,12 @@ counterexample to the literal `s₀^ℓ` exponent base under standard Lean axiom
 
 Formalizes the AAA barycentric realization and Taylor–Neumann series expansion of Subsection 3.3
 of Q. Aumann and S. W. R. Werner, *Structured model order reduction for
-vibro-acoustic problems using interpolation and balancing methods* (`arXiv:2201.06518`):
-* , :
+vibro-acoustic problems using interpolation and balancing methods* (`arXiv:2201.06518v1`):
+* Equation (17) (`sections/mor.tex`, lines 328–384):
   `aaaScalarCoeff`, `aaaCaseCDynStiff`, `aaaCaseCTransfer`,
   `aaaCaseCDynStiff_eq_caseCDynStiff_barycentricEval`,
   `aaaCaseCTransfer_eq_caseCTransfer_barycentricEval`.
-*  and Subsection 3.3 affine input/output and Case C stiffness expansion
+* Equation (16) and Subsection 3.3 affine input/output and Case C stiffness expansion
   formulas (`sections/mor.tex`, lines 315–405):
   `aaaAffineMat`, `aaaAffineMatCoeff`, `analyticAt_aaaAffineMat`, `iteratedDeriv_aaaAffineMat`,
   `hasSum_aaaAffineMat_shifted`, `aaaCaseCCoeff0`, `aaaCaseCCoeff1`, `aaaCaseCCoeff2`,
@@ -61,8 +61,8 @@ vibro-acoustic problems using interpolation and balancing methods* (`arXiv:2201.
 
 ## Formalization notes
 
-In Subsection 3.3, Equation (11) (, `sections/mor.tex` lines 317–322 of
-`arXiv:2201.06518`), the shifted power-series expansions of `\mathcal{K}(s + s_0)`,
+In Subsection 3.3, Equation (16) (`sections/mor.tex`, lines 317–322 of
+`arXiv:2201.06518v1`), the shifted power-series expansions of `\mathcal{K}(s + s_0)`,
 `\mathcal{F}(s + s_0)`, and `\mathcal{G}(s + s_0)` around `s_0` are printed with powers
 `s_0^\ell` of the fixed expansion point (`\sum_{\ell = 0}^\infty s_0^\ell \mathcal{K}_\ell`,
 which is independent of the increment `s` and sums to `\mathcal{K}(2 s_0)` inside the convergence

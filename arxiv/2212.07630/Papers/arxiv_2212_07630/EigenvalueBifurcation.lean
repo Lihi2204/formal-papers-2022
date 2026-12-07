@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki,
-   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v2,
+   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v4,
    https://arxiv.org/abs/2212.07630. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ This module formalizes the characteristic polynomial expansion, Hopf locus $\Ome
 Hopf eigenvalue-splitting lemma (`lem1`) and theorem (`th1`), zero-Hopf locus $\Omega^0$,
 zero-Hopf eigenvalue-splitting lemma (`lem2`), nonexistence of interior zero-Hopf equilibria for
 positive parameters, and repaired zero-Hopf eigenvalue-splitting theorem (`th2`) from Section 2
-of `RO_LV-RM.tex` (`arXiv:2212.07630v2`, L289–353 and L738–783) under
+of `RO_LV-RM.tex` (`arXiv:2212.07630v4`, L289–353 and L738–783) under
 standard Lean axioms.
 
 ## Main declarations
@@ -71,7 +71,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `RO_LV-RM.tex` (`arXiv:2212.07630v2`, Section 2):
+- `RO_LV-RM.tex` (`arXiv:2212.07630v4`, Section 2):
   - Eq. (L303–310): `charpolyCoeffA`, `charpolyCoeffB`, `charpolyCoeffC`,
     `charpoly_jacobianMatrix_eq`, `shiftedNonlinearField`,
     `shiftedPolyField_eq_linear_add_nonlinear`.

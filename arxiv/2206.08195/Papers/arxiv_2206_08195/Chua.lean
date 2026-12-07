@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
 Alexander N. Pchelintsev, "On a High-Precision Method for Studying Attractors of
-Dynamical Systems and Systems of Explosive Type", arXiv:2206.08195 (v1),
+Dynamical Systems and Systems of Explosive Type", arXiv:2206.08195 (v3),
 https://arxiv.org/abs/2206.08195, https://doi.org/10.3390/math10081207.
 Original paper copyright (c) 2022 Alexander N. Pchelintsev, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Piecewise-Smooth Chua System, Switching Planes, and FGBFI Gluing
 
 Formalization of Section 5 in Alexander N. Pchelintsev, "On a High-Precision Method for Studying
-Attractors of Dynamical Systems and Systems of Explosive Type" (`arXiv:2206.08195v1`) for the
+Attractors of Dynamical Systems and Systems of Explosive Type" (`arXiv:2206.08195v3`) for the
 piecewise-linear Chua system:
 
 1. **Global Lipschitzness and unique global flow**: global Lipschitz constants for `chuaPhi` and

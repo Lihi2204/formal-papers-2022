@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2203_09361.HornSROIQHard
+import Papers.arxiv_2203_09361.HornSROIQCorShift
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.BitString
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
@@ -511,6 +512,538 @@ private theorem adv_poly_bound (c d cD dD n B0 P : ℕ)
     dsimp only [C]; ring
   rw [hRHS]; omega
 
+private theorem encNat_bits_len_le_succ {m k : ℕ} (h : m ≤ 2 ^ k) : (encNat m).length ≤ k + 1 := by
+  have hpow : m < 2 ^ (k + 1) := by
+    rw [pow_succ']
+    have := Nat.one_le_pow k 2 (by norm_num)
+    omega
+  change m.bits.length ≤ k + 1
+  exact bits_length_le_of_lt_two_pow hpow
+
+private theorem concept_role_pred_ar_le2 (cs rs : List ℕ) :
+    ∀ p ∈ cs.map conceptPred ++ rs.map rolePred, p.arity ≤ 2 := by
+  intro p hp
+  simp only [List.mem_append, List.mem_map] at hp
+  rcases hp with ⟨_, _, rfl⟩ | ⟨_, _, rfl⟩
+  · exact by simp [conceptPred_def]
+  · exact by simp [rolePred_def]
+
+private theorem hornSROIQ_compile_advice
+    (c d cD dD n B0 : ℕ) (baseP : List PredSym)
+    (R : DatalogProgram) (S' : Stratification R) (ansPred : PredSym)
+    (hS'num : S'.numStrata ≤ R.length + 1)
+    (hS'zero : ∀ p, p ∉ R.headPreds → S'.stratum p = 0)
+    (hbaseP_ar : ∀ p ∈ baseP, p.arity ≤ 2)
+    (hbp_le : (encList encPredSym baseP).length ≤ B0)
+    (hrwLen : (encDatalogProgram R).length ≤ c * (B0 + 1) ^ d)
+    (hB0 : B0 = cD * (n + 1) ^ dD) :
+    ∃ (dom : PDDLDomain) (extra : List ℕ) (goal : FOFormula),
+      (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
+        (dom, (extra, goal))).length ≤
+        (500 * ((33 * c + 138) + 2) ^ 4 * (cD + 2) ^ (4 * (d + 2) + 4)) *
+          (n + 1) ^ (4 * dD * ((d + 2) + 1) + 4) ∧
+      ∀ (init : State),
+        (∀ a ∈ init, a.pred ∈ baseP ∧ a.args.length = a.pred.arity) →
+        init.adom = {0} →
+        let task : PDDLTask := ⟨dom, 0 :: extra, init, goal⟩
+        task.WellFormed ∧
+        (task.IsPlan [] ↔ (ansPred ∈ R.headPreds ∨ ansPred ∈ baseP) ∧
+          ⟨ansPred, [0]⟩ ∈ R.model S' ({0} ∪ R.consts) init) := by
+  set P : ℕ := (encDatalogProgram R).length
+  let M : ℕ := baseP.foldr (fun p acc => max p.id acc) 0 + 1
+  let shiftP : PredSym → PredSym := fun p => ⟨p.id + M, p.arity⟩
+  let copyRules : DatalogProgram := baseP.map fun p =>
+    ⟨⟨shiftP p, (List.range p.arity).map Term.var⟩,
+     [⟨true, ⟨p, (List.range p.arity).map Term.var⟩⟩]⟩
+  let prog' : DatalogProgram := copyRules ++ R.mapPred shiftP
+  let strat' : PredSym → ℕ :=
+    fun q => if q.id < M then 0 else S'.stratum ⟨q.id - M, q.arity⟩
+  have hM_lt : ∀ p ∈ baseP, p.id < M := by
+    intro p hp
+    have hfold : ∀ ps : List PredSym, p ∈ ps →
+        p.id ≤ ps.foldr (fun q acc => max q.id acc) 0 := by
+      intro ps hps
+      induction ps with
+      | nil => cases hps
+      | cons hd tl ih =>
+        rcases List.mem_cons.mp hps with rfl | htl
+        · exact le_max_left _ _
+        · exact (ih htl).trans (le_max_right _ _)
+    have := hfold baseP hp
+    dsimp only [M]; omega
+  have hM_pow : M ≤ 2 ^ B0 := by
+    have hfold_lt : baseP.foldr (fun p acc => max p.id acc) 0 < 2 ^ B0 := by
+      have hmem_lt : ∀ p ∈ baseP, p.id < 2 ^ B0 := by
+        intro p hp
+        have h1 : (encPredSym p).length ≤ B0 :=
+          (enc_mem_le_encList encPredSym hp).trans hbp_le
+        have h2 : (encPredSym p).length =
+            2 * (encNat p.id).length + 1 + (encNat p.arity).length := length_encPair _
+        have h3 : (encNat p.id).length ≤ B0 := by omega
+        exact (nat_lt_two_pow_bits_length p.id).trans_le
+          (Nat.pow_le_pow_right (by norm_num) h3)
+      clear hM_lt
+      generalize baseP = ps at hmem_lt
+      induction ps with
+      | nil => exact Nat.one_le_pow _ _ (by norm_num)
+      | cons hd tl ih =>
+        simp only [List.foldr_cons]
+        exact max_lt (hmem_lt hd List.mem_cons_self)
+          (ih fun q hq => hmem_lt q (List.mem_cons_of_mem _ hq))
+    dsimp only [M]; omega
+  have hM_bits : (encNat M).length ≤ B0 + 1 := encNat_bits_len_le_succ hM_pow
+  have hshift_len : ∀ p : PredSym,
+      (encPredSym (shiftP p)).length ≤ (encPredSym p).length + (2 * B0 + 4) := by
+    intro p
+    have h1 : (encPredSym (shiftP p)).length =
+        2 * (encNat (p.id + M)).length + 1 + (encNat p.arity).length := length_encPair _
+    have h2 : (encPredSym p).length =
+        2 * (encNat p.id).length + 1 + (encNat p.arity).length := length_encPair _
+    have h3 := encNat_add_le p.id M
+    have h4 : max (encNat p.id).length (encNat M).length ≤
+        (encNat p.id).length + (B0 + 1) := max_le (by omega) (by omega)
+    omega
+  have hcopy_len : (encDatalogProgram copyRules).length ≤ 32 * (B0 * B0) + 138 * B0 + 1 := by
+    have hvar_le : ∀ a ≤ 2, (encList encTerm ((List.range a).map Term.var)).length ≤ 10 := by
+      intro a ha
+      interval_cases a <;> decide
+    have hrule_le : ∀ r ∈ copyRules, (encDatalogRule r).length ≤ 16 * B0 + 68 := by
+      intro r hr
+      rcases List.mem_map.mp hr with ⟨p, hp, rfl⟩
+      have hp_le : (encPredSym p).length ≤ B0 := (enc_mem_le_encList encPredSym hp).trans hbp_le
+      have hsp_le : (encPredSym (shiftP p)).length ≤ 3 * B0 + 4 :=
+        (hshift_len p).trans (by omega)
+      have hvt : (encList encTerm ((List.range p.arity).map Term.var)).length ≤ 10 :=
+        hvar_le p.arity (hbaseP_ar p hp)
+      have ha1 : (encAtom ⟨shiftP p, (List.range p.arity).map Term.var⟩).length =
+          2 * (encPredSym (shiftP p)).length + 1 +
+            (encList encTerm ((List.range p.arity).map Term.var)).length := length_encPair _
+      have ha2 : (encAtom ⟨p, (List.range p.arity).map Term.var⟩).length =
+          2 * (encPredSym p).length + 1 +
+            (encList encTerm ((List.range p.arity).map Term.var)).length := length_encPair _
+      have hlit : (encLiteral ⟨true, ⟨p, (List.range p.arity).map Term.var⟩⟩).length =
+          2 * (encBool true).length + 1 +
+            (encAtom ⟨p, (List.range p.arity).map Term.var⟩).length := length_encPair _
+      have hb1 : (encBool true).length = 1 := by decide
+      have hbody :
+          (encList encLiteral [⟨true, ⟨p, (List.range p.arity).map Term.var⟩⟩]).length =
+            2 * (encLiteral ⟨true, ⟨p, (List.range p.arity).map Term.var⟩⟩).length + 1 + 0 := by
+        simp only [encList_cons, encList_nil, List.length_append, length_frame, List.length_nil]
+      have hr_eq : (encDatalogRule
+          ⟨⟨shiftP p, (List.range p.arity).map Term.var⟩,
+            [⟨true, ⟨p, (List.range p.arity).map Term.var⟩⟩]⟩).length =
+          2 * (encAtom ⟨shiftP p, (List.range p.arity).map Term.var⟩).length + 1 +
+            (encList encLiteral [⟨true, ⟨p, (List.range p.arity).map Term.var⟩⟩]).length :=
+        length_encPair _
+      omega
+    have hlen_copy : copyRules.length ≤ B0 := by
+      simpa [copyRules] using (length_le_encList encPredSym baseP).trans hbp_le
+    have hle := (encList_length_le encDatalogRule copyRules (16 * B0 + 68) hrule_le).trans
+      (Nat.add_le_add_right (Nat.mul_le_mul_right _ hlen_copy) 1)
+    have heq : B0 * (2 * (16 * B0 + 68) + 2) + 1 = 32 * (B0 * B0) + 138 * B0 + 1 := by ring
+    change (encList encDatalogRule copyRules).length ≤ _
+    omega
+  have hmap_len : (encDatalogProgram (R.mapPred shiftP)).length ≤
+      (16 * B0 + 33) * P := by
+    have h := encProg_mapPred_le shiftP R (2 * B0 + 4) hshift_len
+    have heq : 8 * (2 * B0 + 4) + 1 = 16 * B0 + 33 := by ring
+    rw [heq] at h
+    exact h
+  set P' : ℕ := (encDatalogProgram prog').length
+  have hP'_eq : P' = (encDatalogProgram copyRules).length +
+      (encDatalogProgram (R.mapPred shiftP)).length := by
+    change (encList encDatalogRule (copyRules ++ R.mapPred shiftP)).length = _
+    rw [encList_append, List.length_append]; rfl
+  have hP'_le : P' ≤ (33 * c + 138) * (B0 + 1) ^ (d + 2) := by
+    have hpow1 : (B0 + 1) ^ 2 ≤ (B0 + 1) ^ (d + 2) :=
+      Nat.pow_le_pow_right (by omega) (by omega)
+    have hpow2 : (B0 + 1) ^ (d + 1) ≤ (B0 + 1) ^ (d + 2) :=
+      Nat.pow_le_pow_right (by omega) (by omega)
+    have h1 : 32 * (B0 * B0) + 138 * B0 + 1 ≤ 138 * (B0 + 1) ^ 2 := by nlinarith
+    have h2 : (16 * B0 + 33) * P ≤ (33 * c) * (B0 + 1) ^ (d + 1) := by
+      have hB : 16 * B0 + 33 ≤ 33 * (B0 + 1) := by omega
+      calc (16 * B0 + 33) * P
+          ≤ (33 * (B0 + 1)) * (c * (B0 + 1) ^ d) := Nat.mul_le_mul hB hrwLen
+        _ = (33 * c) * ((B0 + 1) ^ d * (B0 + 1)) := by ring
+        _ = (33 * c) * (B0 + 1) ^ (d + 1) := by rw [← pow_succ]
+    calc P' ≤ (32 * (B0 * B0) + 138 * B0 + 1) + (16 * B0 + 33) * P := by omega
+      _ ≤ 138 * (B0 + 1) ^ (d + 2) + (33 * c) * (B0 + 1) ^ (d + 2) := by nlinarith
+      _ = (33 * c + 138) * (B0 + 1) ^ (d + 2) := by ring
+  have hprog'_consts : prog'.consts = R.consts := by
+    have hvar_consts : ∀ m : ℕ,
+        (((List.range m).map Term.var).foldr (fun t acc => t.consts ∪ acc) ∅ : Finset ℕ) =
+          ∅ := by
+      intro m
+      rw [Finset.eq_empty_iff_forall_notMem]
+      intro x hx
+      rw [mem_foldr_union_iff] at hx
+      obtain ⟨t, ht, hxt⟩ := hx
+      rcases List.mem_map.mp ht with ⟨i, _, rfl⟩
+      simp [Term.consts_eq1] at hxt
+    have hcopy_consts : copyRules.consts = ∅ := by
+      rw [Finset.eq_empty_iff_forall_notMem]
+      intro x hx
+      rw [DatalogProgram.consts_def, mem_foldr_union_iff] at hx
+      obtain ⟨r, hr, hxr⟩ := hx
+      rcases List.mem_map.mp hr with ⟨p, _, rfl⟩
+      simp only [DatalogRule.consts_def, Atom.consts_def, hvar_consts, List.foldr_cons,
+        List.foldr_nil, Finset.union_empty] at hxr
+      exact absurd hxr (Finset.notMem_empty x)
+    have hmap_consts : ∀ R₀ : DatalogProgram,
+        DatalogProgram.consts (DatalogProgram.mapPred shiftP R₀) =
+          DatalogProgram.consts R₀ := by
+      intro R₀
+      induction R₀ with
+      | nil => rfl
+      | cons r tl ih =>
+        change (r.mapPred shiftP).consts ∪
+          DatalogProgram.consts (DatalogProgram.mapPred shiftP tl) =
+          r.consts ∪ DatalogProgram.consts tl
+        have hr_c : (r.mapPred shiftP).consts = r.consts := by
+          have hb_c : ∀ bs : List Literal,
+              (bs.map (Literal.mapPred shiftP)).foldr
+                (fun l acc => l.atom.consts ∪ acc) ∅ =
+                bs.foldr (fun l acc => l.atom.consts ∪ acc) ∅ := by
+            intro bs; induction bs with
+            | nil => rfl
+            | cons l bs' ihbs => simp only [List.map_cons, List.foldr_cons, ihbs]; rfl
+          simp only [DatalogRule.consts_def, DatalogRule.mapPred_def, hb_c]; rfl
+        rw [hr_c, ih]
+    have happ_consts : ∀ R₁ R₂ : DatalogProgram,
+        DatalogProgram.consts (R₁ ++ R₂) = DatalogProgram.consts R₁ ∪ DatalogProgram.consts R₂ := by
+      intro R₁ R₂
+      induction R₁ with
+      | nil => simp [DatalogProgram.consts_def]
+      | cons r tl ih =>
+        change r.consts ∪ DatalogProgram.consts (tl ++ R₂) =
+          (r.consts ∪ DatalogProgram.consts tl) ∪ DatalogProgram.consts R₂
+        rw [ih, Finset.union_assoc]
+    dsimp only [prog']
+    rw [happ_consts, hcopy_consts, Finset.empty_union, hmap_consts]
+  have hnat_le : ∀ m : ℕ, (encNat m).length ≤ 2 * m + 4 := by
+    intro m
+    have hbits : ∀ k : ℕ, k.bits.length ≤ k := by
+      intro k
+      induction k using Nat.binaryRec with
+      | zero => simp
+      | bit b k ih =>
+        by_cases hbn : k = 0 ∧ b = false
+        · rcases hbn with ⟨rfl, rfl⟩; simp
+        · have hne : k = 0 → b = true := by
+            intro h1; cases b
+            · exact absurd ⟨h1, rfl⟩ hbn
+            · rfl
+          rw [Nat.bits_append_bit k b hne]
+          simp only [List.length_cons, Nat.bit_val]
+          cases b
+          · simp at hbn ⊢; omega
+          · simp; omega
+    have h1 : (encNat m).length = m.bits.length := rfl
+    have := hbits m; omega
+  by_cases hans : ansPred ∈ R.headPreds ∨ ansPred ∈ baseP
+  · let derP' : List PredSym := prog'.headPreds.toList
+    let numS' : ℕ := max 1 S'.numStrata
+    let sTab' : List (PredSym × ℕ) := derP'.map fun p => (p, strat' p)
+    let dom : PDDLDomain := ⟨baseP, derP', [], prog', numS', sTab'⟩
+    let extra : List ℕ := R.consts.toList
+    let goal : FOFormula := .atom ⟨shiftP ansPred, [.const 0]⟩
+    have hder_card : derP'.length ≤ P' := by
+      have h1 : prog'.headPreds.card ≤ prog'.length := by
+        have : ∀ l : DatalogProgram, l.headPreds.card ≤ l.length := by
+          intro l; induction l with
+          | nil => simp [DatalogProgram.headPreds_def]
+          | cons r tl ih =>
+            simp only [DatalogProgram.headPreds_def, List.foldr_cons, List.length_cons]
+            exact (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ih)
+        exact this prog'
+      have h2 : prog'.length ≤ P' := length_le_encList encDatalogRule prog'
+      dsimp only [derP']; rw [Finset.length_toList]; omega
+    have hder_elem : ∀ p ∈ derP', (encPredSym p).length ≤ P' := by
+      intro p hp
+      have hm : p ∈ prog'.headPreds := Finset.mem_toList.mp hp
+      rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff] at hm
+      obtain ⟨r, hr, rfl⟩ := hm
+      exact (encPredSym_le_encAtom r.head).trans
+        ((encAtom_le_encDatalogRule_head r).trans (enc_mem_le_encList encDatalogRule hr))
+    have hans_mem_derP' : shiftP ansPred ∈ derP' := by
+      rw [Finset.mem_toList, DatalogProgram.headPreds_def, mem_foldr_insert_iff]
+      rcases hans with hhd | hbase
+      · rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff] at hhd
+        obtain ⟨r, hr, hreq⟩ := hhd
+        refine ⟨r.mapPred shiftP, List.mem_append_right _ (List.mem_map.mpr ⟨r, hr, rfl⟩), ?_⟩
+        simp [DatalogRule.mapPred_def, Atom.mapPred_def, hreq]
+      · exact ⟨_, List.mem_append_left _ (List.mem_map.mpr ⟨ansPred, hbase, rfl⟩), rfl⟩
+    have hans_len : (encPredSym (shiftP ansPred)).length ≤ P' :=
+      hder_elem (shiftP ansPred) hans_mem_derP'
+    have hder_enc : (encList encPredSym derP').length ≤ 2 * (P' * P') + 2 * P' + 1 := by
+      have h := (encList_length_le encPredSym derP' P' hder_elem).trans
+        (Nat.add_le_add_right (Nat.mul_le_mul_right _ hder_card) 1)
+      have heq : P' * (2 * P' + 2) + 1 = 2 * (P' * P') + 2 * P' + 1 := by ring
+      omega
+    have hnum_le : numS' ≤ P' + 1 := by
+      have h1 : S'.numStrata ≤ R.length + 1 := hS'num
+      have h2 : R.length ≤ prog'.length := by
+        simp only [prog', List.length_append, DatalogProgram.mapPred_def, List.length_map]
+        omega
+      have h3 : prog'.length ≤ P' := length_le_encList encDatalogRule prog'
+      dsimp only [numS']; omega
+    have hstrat'_lt : ∀ p, strat' p < numS' := by
+      intro p
+      dsimp only [strat']
+      split_ifs with hlt
+      · dsimp only [numS']; omega
+      · let q : PredSym := ⟨p.id - M, p.arity⟩
+        by_cases hq : q ∈ R.headPreds
+        · rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff] at hq
+          obtain ⟨r, hr, hreq⟩ := hq
+          have hrlt := S'.head_lt r hr
+          rw [hreq] at hrlt
+          dsimp only [q] at hrlt
+          dsimp only [numS']; omega
+        · rw [hS'zero q hq]; dsimp only [numS']; omega
+    have htab_elem : ∀ x ∈ sTab', (encPair encPredSym encNat x).length ≤ 6 * P' + 15 := by
+      intro x hx
+      rcases List.mem_map.mp hx with ⟨p, hp, rfl⟩
+      have h1 : (encPair encPredSym encNat (p, strat' p)).length =
+          2 * (encPredSym p).length + 1 + (encNat (strat' p)).length := length_encPair _
+      have h2 := hder_elem p hp
+      have hst_lt : strat' p < numS' := hstrat'_lt p
+      have h3 := hnat_le (strat' p)
+      omega
+    have htab_enc : (encList (encPair encPredSym encNat) sTab').length ≤
+        12 * (P' * P') + 32 * P' + 1 := by
+      have hle := encList_length_le (encPair encPredSym encNat) sTab' (6 * P' + 15) htab_elem
+      have hlen : sTab'.length ≤ P' := by simp [sTab', hder_card]
+      have hle2 := hle.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ hlen) 1)
+      have heq : P' * (2 * (6 * P' + 15) + 2) + 1 = 12 * (P' * P') + 32 * P' + 1 := by ring
+      omega
+    have hextra_enc : (encList encNat extra).length ≤ 2 * (P' * P') + 2 * P' + 1 := by
+      have hcard : extra.length ≤ P' := by
+        dsimp only [extra]; rw [Finset.length_toList, ← hprog'_consts]
+        exact card_consts_le_encProg prog'
+      have helem : ∀ x ∈ extra, (encNat x).length ≤ P' := by
+        intro x hx
+        have hxp : x ∈ prog'.consts := by
+          rw [hprog'_consts]; exact Finset.mem_toList.mp hx
+        exact encNat_const_le_encProg hxp
+      have h := (encList_length_le encNat extra P' helem).trans
+        (Nat.add_le_add_right (Nat.mul_le_mul_right _ hcard) 1)
+      have heq : P' * (2 * P' + 2) + 1 = 2 * (P' * P') + 2 * P' + 1 := by ring
+      omega
+    have hgoal_enc : (encFOFormula goal).length ≤ 2 * P' + 30 := by
+      have h1 : (encFOFormula goal).length =
+          4 + (encAtom ⟨shiftP ansPred, [.const 0]⟩).length := by
+        simp [encFOFormula_def, mkEnc_def, serializeFO_eq3, goal]; omega
+      have h2 : (encAtom ⟨shiftP ansPred, [.const 0]⟩).length =
+          2 * (encPredSym (shiftP ansPred)).length + 1 +
+            (encList encTerm [.const 0]).length :=
+        length_encPair _
+      have h3 : (encList encTerm [.const 0]).length ≤ 20 := by decide
+      omega
+    have hdom_enc : (encPDDLDomain dom).length ≤ 2 * B0 + 25 * (P' * P') + 80 * P' + 80 := by
+      have h1 : (encPDDLDomain dom).length =
+          2 * (encList encPredSym baseP).length + 1 +
+          (2 * (encList encPredSym derP').length + 1 +
+          (2 * (encList encPDDLAction []).length + 1 +
+          (2 * P' + 1 + (2 * (encNat numS').length + 1 +
+            (encList (encPair encPredSym encNat) sTab').length)))) := by
+        change (encPair (encList encPredSym) (encPair (encList encPredSym)
+          (encPair (encList encPDDLAction) (encPair encDatalogProgram
+            (encPair encNat (encList (encPair encPredSym encNat))))))
+          (baseP, (derP', ([], (prog', (numS', sTab')))))).length = _
+        simp only [length_encPair]; rfl
+      have hact0 : (encList encPDDLAction []).length = 0 := by simp [encList_nil]
+      have hnumE := hnat_le numS'
+      omega
+    refine ⟨dom, extra, goal, ?_, fun init hinit_base hinit_adom => ?_⟩
+    · have hpair : (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
+          (dom, (extra, goal))).length =
+          2 * (encPDDLDomain dom).length + 1 +
+          (2 * (encList encNat extra).length + 1 + (encFOFormula goal).length) := by
+        simp only [length_encPair]
+      have hlin : (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
+          (dom, (extra, goal))).length ≤
+          4 * B0 + 54 * (P' * P') + 166 * P' + 200 := by omega
+      exact hlin.trans (adv_poly_bound (33 * c + 138) (d + 2) cD dD n B0 P' hB0 hP'_le)
+    · intro task
+      have hstr_eq : ∀ p ∈ prog'.headPreds, dom.stratum p = strat' p := by
+        intro p hp
+        dsimp only [PDDLDomain.stratum_def]; dsimp only [dom, sTab']
+        have hgo : ∀ l : List PredSym, p ∈ l → l.Nodup →
+            (match (l.map fun q => (q, strat' q)).find? (fun x => x.1 == p) with
+            | some (_, k) => k | none => 0) = strat' p := by
+          intro l
+          induction l with
+          | nil => intro h; simp at h
+          | cons a tl ih =>
+            intro hmem hnd
+            simp only [List.map_cons, List.find?_cons]
+            by_cases hpa : a == p
+            · have ha : a = p := eq_of_beq hpa
+              subst ha; simp
+            · simp only [hpa]
+              have hptl : p ∈ tl := by
+                rcases List.mem_cons.mp hmem with rfl | h
+                · exact absurd (beq_self_eq_true p) hpa
+                · exact h
+              exact ih hptl (List.nodup_cons.mp hnd).2
+        exact hgo derP' (Finset.mem_toList.mpr hp) (Finset.nodup_toList _)
+      have hstr_all : dom.stratum = strat' := by
+        funext p
+        by_cases hp : p ∈ prog'.headPreds
+        · exact hstr_eq p hp
+        · dsimp only [PDDLDomain.stratum_def]; dsimp only [dom, sTab']
+          have hnone : (derP'.map fun q => (q, strat' q)).find?
+              (fun x => x.1 == p) = none := by
+            rw [List.find?_eq_none]
+            intro x hx
+            rcases List.mem_map.mp hx with ⟨q, hq, rfl⟩
+            simp only [beq_iff_eq]
+            exact fun heq => hp (heq ▸ Finset.mem_toList.mp hq)
+          rw [hnone]
+          dsimp only [strat']
+          split_ifs with hlt
+          · rfl
+          · have hqn : (⟨p.id - M, p.arity⟩ : PredSym) ∉ R.headPreds := by
+              intro hq
+              rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff] at hq
+              obtain ⟨r, hr, hreq⟩ := hq
+              apply hp
+              rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff]
+              refine ⟨r.mapPred shiftP, List.mem_append_right _ (List.mem_map.mpr ⟨r, hr, rfl⟩),
+                ?_⟩
+              have hsp : shiftP ⟨p.id - M, p.arity⟩ = p := by
+                have hMle : M ≤ p.id := Nat.le_of_not_lt hlt
+                cases p with
+                | mk pid par =>
+                  dsimp only at hMle
+                  exact congrArg₂ PredSym.mk (Nat.sub_add_cancel hMle) rfl
+              simp [DatalogRule.mapPred_def, Atom.mapPred_def, hreq, hsp]
+            exact (hS'zero _ hqn).symm
+      have hobjs_eq : task.objs.toFinset = {0} ∪ R.consts := by
+        ext x
+        simp only [task, extra, List.toFinset_cons, Finset.mem_insert, List.mem_toFinset,
+          Finset.mem_toList, Finset.mem_union, Finset.mem_singleton]
+      have hstrat_shift : ∀ p, strat' (shiftP p) = S'.stratum p := fun p => by
+        cases p; simp [strat', shiftP]
+      have hwf : task.WellFormed := by
+        refine ⟨⟨?_, (by intro _ h; cases h), ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_,
+          fun a ha => (hinit_base a ha).1⟩
+        · intro p hp hpd
+          have hm : p ∈ prog'.headPreds := Finset.mem_toList.mp hpd
+          rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff] at hm
+          obtain ⟨r, hr, hreq⟩ := hm
+          have hlt := hM_lt p hp
+          simp only [prog', copyRules, List.mem_append, List.mem_map,
+            DatalogProgram.mapPred_def] at hr
+          rcases hr with ⟨q, _, rfl⟩ | ⟨r0, _, rfl⟩
+          · have hreq' := congrArg PredSym.id hreq; simp only [shiftP] at hreq'; omega
+          · have hreq' := congrArg PredSym.id hreq
+            simp only [DatalogRule.mapPred_def, Atom.mapPred_def, shiftP] at hreq'; omega
+        · intro r hr
+          refine Finset.mem_toList.mpr ?_
+          rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff]; exact ⟨r, hr, rfl⟩
+        · intro r hr; rw [hstr_all]; exact hstrat'_lt r.head.pred
+        · intro r hr l hl hp
+          rw [hstr_all]
+          change r ∈ prog' at hr
+          dsimp only [prog', copyRules] at hr
+          simp only [List.mem_append, List.mem_map, DatalogProgram.mapPred_def] at hr
+          rcases hr with ⟨q, hq, rfl⟩ | ⟨r0, hr0, rfl⟩
+          · rw [List.mem_singleton] at hl; subst hl
+            dsimp only; rw [hstrat_shift]
+            have hqlt := hM_lt q hq
+            simp [strat', hqlt]
+          · rcases List.mem_map.mp hl with ⟨l0, hl0, rfl⟩
+            simp only [DatalogRule.mapPred_def, Literal.mapPred_def, Atom.mapPred_def] at hp ⊢
+            rw [hstrat_shift, hstrat_shift]
+            exact S'.pos_le r0 hr0 l0 hl0 hp
+        · intro r hr l hl hn
+          rw [hstr_all]
+          change r ∈ prog' at hr
+          dsimp only [prog', copyRules] at hr
+          simp only [List.mem_append, List.mem_map, DatalogProgram.mapPred_def] at hr
+          rcases hr with ⟨q, _, rfl⟩ | ⟨r0, hr0, rfl⟩
+          · rw [List.mem_singleton] at hl; subst hl; simp at hn
+          · rcases List.mem_map.mp hl with ⟨l0, hl0, rfl⟩
+            simp only [DatalogRule.mapPred_def, Literal.mapPred_def, Atom.mapPred_def] at hn ⊢
+            rw [hstrat_shift, hstrat_shift]
+            exact S'.neg_lt r0 hr0 l0 hl0 hn
+        · rw [hobjs_eq, hprog'_consts]; exact Finset.subset_union_right
+        · rw [hobjs_eq, hinit_adom]; exact Finset.subset_union_left
+        · rw [hobjs_eq]; intro x hx
+          simp only [task, goal, FOFormula.consts_eq3, Atom.consts_def,
+            List.foldr_cons, List.foldr_nil,
+            Term.consts_eq2, Finset.union_empty, Finset.mem_singleton] at hx
+          subst hx; exact Finset.mem_union_left _ (Finset.mem_singleton_self 0)
+      refine ⟨hwf, ?_⟩
+      have hplan_iff : task.IsPlan [] ↔
+          ⟨shiftP ansPred, [0]⟩ ∈
+            prog'.evalStrata strat' ({0} ∪ R.consts) { a | a ∈ init } numS' := by
+        dsimp only [PDDLTask.IsPlan_def, PDDLTask.Executes_eq1, PDDLTask.Executes_eq2,
+          PDDLTask.derivedModel_def, DatalogProgram.model_def]
+        simp only [exists_eq_left, task, dom, goal, hobjs_eq, hstr_all, FOFormula.evalCW_eq3,
+          Atom.ground_def, List.map_cons, List.map_nil, Term.eval_eq2]
+      rw [hplan_iff]
+      have hstr_ans_lt : S'.stratum ansPred < numS' := by
+        by_cases hhd : ansPred ∈ R.headPreds
+        · rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff] at hhd
+          obtain ⟨r, hr, hreq⟩ := hhd
+          have h1 := S'.head_lt r hr; rw [hreq] at h1
+          dsimp only [numS']; omega
+        · rw [hS'zero ansPred hhd]; dsimp only [numS']; omega
+      have hcopy := copyShiftedProg_model_iff R S' baseP M hM_lt
+        ({0} ∪ R.consts) init hinit_base (hinit_adom ▸ Finset.subset_union_left) numS'
+      rw [hcopy.2.1 ansPred [0] hstr_ans_lt]
+      have heval_eq : R.evalStrata S'.stratum ({0} ∪ R.consts) { a | a ∈ init } numS' =
+          R.model S' ({0} ∪ R.consts) init := by
+        dsimp only [numS', DatalogProgram.model_def]
+        rcases Nat.eq_zero_or_pos S'.numStrata with h0 | hpos
+        · have hR_empty : ∀ r ∈ R, False := fun r hr => by
+            have := S'.head_lt r hr; omega
+          rw [h0, Nat.max_eq_left (by decide)]
+          apply Set.Subset.antisymm
+          · apply OrderHom.lfp_le
+            intro a ha
+            rcases ha with hp | ⟨r, hr, _⟩
+            · exact hp
+            · exact False.elim (hR_empty r hr)
+          · exact evalStrata_mono_step R S'.stratum ({0} ∪ R.consts) _ 0
+        · rw [Nat.max_eq_right hpos]
+      rw [heval_eq]
+      exact ⟨fun h => ⟨hans, h⟩, fun h => h.2⟩
+  · let dom : PDDLDomain := ⟨baseP, [], [], [], 0, []⟩
+    refine ⟨dom, [], .bot, ?_, fun init hinit_base hinit_adom => ?_⟩
+    · have h1 : (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
+          (dom, ([], .bot))).length =
+          2 * (encPDDLDomain dom).length + 1 +
+          (2 * (encList encNat []).length + 1 + (encFOFormula .bot).length) := by
+        simp only [length_encPair]
+      have h2 : (encPDDLDomain dom).length =
+          2 * (encList encPredSym baseP).length + 1 +
+          (2 * 0 + 1 + (2 * 0 + 1 + (2 * 0 + 1 + (2 * (encNat 0).length + 1 + 0)))) := by
+        change (encPair (encList encPredSym) (encPair (encList encPredSym)
+          (encPair (encList encPDDLAction) (encPair encDatalogProgram
+            (encPair encNat (encList (encPair encPredSym encNat))))))
+          (baseP, ([], ([], ([], (0, [])))))).length = _
+        simp only [length_encPair, encDatalogProgram_def, encList_nil, List.length_nil]
+      have hnilN : (encList encNat []).length = 0 := by simp [encList_nil]
+      have h0 : (encNat 0).length ≤ 4 := by decide
+      have hbot : (encFOFormula .bot).length = 4 := rfl
+      have hlin : (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
+          (dom, ([], .bot))).length ≤
+          4 * B0 + 54 * (P' * P') + 166 * P' + 200 := by omega
+      exact hlin.trans (adv_poly_bound (33 * c + 138) (d + 2) cD dD n B0 P' hB0 hP'_le)
+    · intro task
+      have hwf : task.WellFormed := by
+        refine ⟨⟨(by intro _ _ h; cases h), (by intro _ h; cases h),
+          (by intro _ h; cases h), (by intro _ h; cases h),
+          (by intro _ h; cases h), (by intro _ h; cases h)⟩,
+          by simp [task, dom, DatalogProgram.consts_def],
+          by simp [task, hinit_adom], by simp [task, FOFormula.consts_eq2],
+          fun a ha => (hinit_base a ha).1⟩
+      refine ⟨hwf, ⟨fun ⟨s', _, hg⟩ => False.elim hg, fun h => False.elim (hans h.1)⟩⟩
+
 /-- **Corollary 1** (`no-compilation.tex:72`, `cor:horn-sroiq-no-polynomial-rewriting`):
 Horn-$\mathcal{SROIQ}$ TBoxes and unary instance queries (IQs) do not admit polynomial-size
 Datalog¬-rewritings (proved unconditionally via `TwoEXP ⊈ EXP/poly`). -/
@@ -553,7 +1086,8 @@ theorem hornSROIQ_iq_no_poly_datalogNeg_rewriting :
   have hAdvSpec : ∀ n : ℕ, ∃ (dom : PDDLDomain) (extra : List ℕ) (goal : FOFormula),
       (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
         (dom, (extra, goal))).length ≤
-        (500 * (c + 2) ^ 4 * (cD + 2) ^ (4 * d + 4)) * (n + 1) ^ (4 * dD * (d + 1) + 4) ∧
+        (500 * ((33 * c + 138) + 2) ^ 4 * (cD + 2) ^ (4 * (d + 2) + 4)) *
+          (n + 1) ^ (4 * dD * ((d + 2) + 1) + 4) ∧
       ∀ w : List Bool, w.length = n →
         let task : PDDLTask := ⟨dom, 0 :: extra, mkATMSROIQInit w, goal⟩
         task.WellFormed ∧ (w ∈ L ↔ task.IsPlan []) := by
@@ -587,280 +1121,79 @@ theorem hornSROIQ_iq_no_poly_datalogNeg_rewriting :
         have hs3 : inputSymAt w m < 3 := by dsimp only [inputSymAt_def]; split_ifs <;> omega
         have : inputSymAt w m = 0 ∨ inputSymAt w m = 1 ∨ inputSymAt w m = 2 := by omega
         rcases this with h | h | h <;> simp [h]
-    have hinit_adom : ∀ w : List Bool, (mkATMSROIQInit w).adom ⊆ {0} := by
-      intro w x hx
+    have hinit_adom : ∀ w : List Bool, (mkATMSROIQInit w).adom = {0} := by
+      intro w
+      have h0adom : 0 ∈ (mkATMSROIQInit w).adom :=
+        mem_adom_of_mem_state List.mem_cons_self List.mem_cons_self
+      refine Finset.Subset.antisymm (fun x hx => ?_) (Finset.singleton_subset_iff.mpr h0adom)
       rw [State.adom_def, mem_foldr_union_iff] at hx
       obtain ⟨a, ha, hxa⟩ := hx
       simp only [mkATMSROIQInit_def, List.mem_cons, List.mem_map, List.mem_range] at ha
       rcases ha with rfl | ⟨m, _, rfl⟩ <;> simpa using hxa
-    set P : ℕ := (encDatalogProgram rw.prog).length
-    set B0 : ℕ := cD * (n + 1) ^ dD
-    have hP_le : P ≤ c * (B0 + 1) ^ d := by
-      have h1 := hTBox_poly n
-      exact hrwLen.trans (Nat.mul_le_mul_left c (Nat.pow_le_pow_left (by omega) d))
-    by_cases hans : rw.ansPred ∈ rw.prog.headPreds
-    · let derP : List PredSym := rw.prog.headPreds.toList
-      let sTab : List (PredSym × ℕ) := derP.map fun p => (p, S'.stratum p)
-      let dom : PDDLDomain := ⟨baseP, derP, [], rw.prog, S'.numStrata, sTab⟩
-      let extra : List ℕ := rw.prog.consts.toList
-      let goal : FOFormula := .atom ⟨rw.ansPred, [.const 0]⟩
-      have hder_card : derP.length ≤ P := by
-        have h1 : rw.prog.headPreds.card ≤ rw.prog.length := by
-          have : ∀ l : DatalogProgram, l.headPreds.card ≤ l.length := by
-            intro l; induction l with
-            | nil => simp [DatalogProgram.headPreds_def]
-            | cons r tl ih =>
-              simp only [DatalogProgram.headPreds_def, List.foldr_cons, List.length_cons]
-              exact (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ih)
-          exact this rw.prog
-        have h2 : rw.prog.length ≤ P := length_le_encList encDatalogRule rw.prog
-        dsimp only [derP]; rw [Finset.length_toList]; omega
-      have hder_elem : ∀ p ∈ derP, (encPredSym p).length ≤ P := by
-        intro p hp
-        have hm : p ∈ rw.prog.headPreds := Finset.mem_toList.mp hp
-        rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff] at hm
-        obtain ⟨r, hr, rfl⟩ := hm
-        exact (encPredSym_le_encAtom r.head).trans
-          ((encAtom_le_encDatalogRule_head r).trans (enc_mem_le_encList encDatalogRule hr))
-      have hans_len : (encPredSym rw.ansPred).length ≤ P :=
-        hder_elem rw.ansPred (Finset.mem_toList.mpr hans)
-      have hder_enc : (encList encPredSym derP).length ≤ 2 * (P * P) + 2 * P + 1 := by
-        have h := (encList_length_le encPredSym derP P hder_elem).trans
-          (Nat.add_le_add_right (Nat.mul_le_mul_right _ hder_card) 1)
-        have heq : P * (2 * P + 2) + 1 = 2 * (P * P) + 2 * P + 1 := by ring
-        omega
-      have hnum_le : S'.numStrata ≤ P + 1 :=
-        hS'num.trans (Nat.add_le_add_right (length_le_encList encDatalogRule rw.prog) 1)
-      have hnat_le : ∀ m : ℕ, (encNat m).length ≤ 2 * m + 4 := by
-        intro m
-        have hbits : ∀ k : ℕ, k.bits.length ≤ k := by
-          intro k
-          induction k using Nat.binaryRec with
-          | zero => simp
-          | bit b n ih =>
-            by_cases hbn : n = 0 ∧ b = false
-            · rcases hbn with ⟨rfl, rfl⟩; simp
-            · have hne : n = 0 → b = true := by
-                intro h1; cases b
-                · exact absurd ⟨h1, rfl⟩ hbn
-                · rfl
-              rw [Nat.bits_append_bit n b hne]
-              simp only [List.length_cons, Nat.bit_val]
-              cases b
-              · simp at hbn ⊢; omega
-              · simp; omega
-        have h1 : (encNat m).length = m.bits.length := rfl
-        have := hbits m; omega
-      have htab_elem : ∀ x ∈ sTab, (encPair encPredSym encNat x).length ≤ 6 * P + 15 := by
-        intro x hx
-        rcases List.mem_map.mp hx with ⟨p, hp, rfl⟩
-        have h1 : (encPair encPredSym encNat (p, S'.stratum p)).length =
-            2 * (encPredSym p).length + 1 + (encNat (S'.stratum p)).length := length_encPair _
-        have h2 := hder_elem p hp
-        have hst_lt : S'.stratum p < S'.numStrata := by
-          have hm : p ∈ rw.prog.headPreds := Finset.mem_toList.mp hp
-          rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff] at hm
-          obtain ⟨r, hr, rfl⟩ := hm; exact S'.head_lt r hr
-        have h3 := hnat_le (S'.stratum p)
-        omega
-      have htab_enc : (encList (encPair encPredSym encNat) sTab).length ≤
-          12 * (P * P) + 32 * P + 1 := by
-        have hle := encList_length_le (encPair encPredSym encNat) sTab (6 * P + 15) htab_elem
-        have hlen : sTab.length ≤ P := by simp [sTab, hder_card]
-        have hle2 := hle.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ hlen) 1)
-        have heq : P * (2 * (6 * P + 15) + 2) + 1 = 12 * (P * P) + 32 * P + 1 := by ring
-        omega
-      have hextra_enc : (encList encNat extra).length ≤ 2 * (P * P) + 2 * P + 1 := by
-        have hcard : extra.length ≤ P := by
-          dsimp only [extra]; rw [Finset.length_toList]; exact card_consts_le_encProg rw.prog
-        have helem : ∀ x ∈ extra, (encNat x).length ≤ P := fun x hx =>
-          encNat_const_le_encProg (Finset.mem_toList.mp hx)
-        have h := (encList_length_le encNat extra P helem).trans
-          (Nat.add_le_add_right (Nat.mul_le_mul_right _ hcard) 1)
-        have heq : P * (2 * P + 2) + 1 = 2 * (P * P) + 2 * P + 1 := by ring
-        omega
-      have hgoal_enc : (encFOFormula goal).length ≤ 2 * P + 30 := by
-        have h1 : (encFOFormula goal).length = 4 + (encAtom ⟨rw.ansPred, [.const 0]⟩).length := by
-          simp [encFOFormula_def, mkEnc_def, serializeFO_eq3, goal]; omega
-        have h2 : (encAtom ⟨rw.ansPred, [.const 0]⟩).length =
-            2 * (encPredSym rw.ansPred).length + 1 + (encList encTerm [.const 0]).length :=
-          length_encPair _
-        have h3 : (encList encTerm [.const 0]).length ≤ 20 := by decide
-        omega
-      have hdom_enc : (encPDDLDomain dom).length ≤ 2 * B0 + 25 * (P * P) + 80 * P + 80 := by
-        have h1 : (encPDDLDomain dom).length =
-            2 * (encList encPredSym baseP).length + 1 +
-            (2 * (encList encPredSym derP).length + 1 +
-            (2 * (encList encPDDLAction []).length + 1 +
-            (2 * P + 1 + (2 * (encNat S'.numStrata).length + 1 +
-              (encList (encPair encPredSym encNat) sTab).length)))) := by
-          change (encPair (encList encPredSym) (encPair (encList encPredSym)
-            (encPair (encList encPDDLAction) (encPair encDatalogProgram
-              (encPair encNat (encList (encPair encPredSym encNat))))))
-            (baseP, (derP, ([], (rw.prog, (S'.numStrata, sTab)))))).length = _
-          simp only [length_encPair]; rfl
-        have hact0 : (encList encPDDLAction []).length = 0 := by simp [encList_nil]
-        have hnumE := hnat_le S'.numStrata
-        have hbp : (encList encPredSym baseP).length ≤ B0 := hbaseP_sub.trans (hPreds_poly n)
-        omega
-      refine ⟨dom, extra, goal, ?_, fun w hwn => ?_⟩
-      · have hpair : (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
-            (dom, (extra, goal))).length =
-            2 * (encPDDLDomain dom).length + 1 +
-            (2 * (encList encNat extra).length + 1 + (encFOFormula goal).length) := by
-          simp only [length_encPair]
-        have hlin : (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
-            (dom, (extra, goal))).length ≤ 4 * B0 + 54 * (P * P) + 166 * P + 200 := by omega
-        exact hlin.trans (adv_poly_bound c d cD dD n B0 P rfl hP_le)
-      · intro task
-        have hstr_eq : ∀ p ∈ rw.prog.headPreds, dom.stratum p = S'.stratum p := by
-          intro p hp
-          dsimp only [PDDLDomain.stratum_def]; dsimp only [dom, sTab]
-          have hgo : ∀ l : List PredSym, p ∈ l → l.Nodup →
-              (match (l.map fun q => (q, S'.stratum q)).find? (fun x => x.1 == p) with
-              | some (_, k) => k | none => 0) = S'.stratum p := by
-            intro l
-            induction l with
-            | nil => intro h; simp at h
-            | cons a tl ih =>
-              intro hmem hnd
-              simp only [List.map_cons, List.find?_cons]
-              by_cases hpa : a == p
-              · have ha : a = p := eq_of_beq hpa
-                subst ha; simp
-              · simp only [hpa]
-                have hptl : p ∈ tl := by
-                  rcases List.mem_cons.mp hmem with rfl | h
-                  · exact absurd (beq_self_eq_true p) hpa
-                  · exact h
-                exact ih hptl (List.nodup_cons.mp hnd).2
-          exact hgo derP (Finset.mem_toList.mpr hp) (Finset.nodup_toList _)
-        have hstr_all : dom.stratum = S'.stratum := by
-          funext p
-          by_cases hp : p ∈ rw.prog.headPreds
-          · exact hstr_eq p hp
-          · dsimp only [PDDLDomain.stratum_def]; dsimp only [dom, sTab]
-            have hnone : (derP.map fun q => (q, S'.stratum q)).find?
-                (fun x => x.1 == p) = none := by
-              rw [List.find?_eq_none]
-              intro x hx
-              rcases List.mem_map.mp hx with ⟨q, hq, rfl⟩
-              simp only [beq_iff_eq]
-              exact fun heq => hp (heq ▸ Finset.mem_toList.mp hq)
-            rw [hnone]; exact (hS'zero p hp).symm
-        have hobjs_eq : task.objs.toFinset = {0} ∪ rw.prog.consts := by
-          ext x
-          simp only [task, extra, List.toFinset_cons, Finset.mem_insert, List.mem_toFinset,
-            Finset.mem_toList, Finset.mem_union, Finset.mem_singleton]
-        have hwf : task.WellFormed := by
-          refine ⟨⟨?_, (by intro _ h; cases h), ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_,
-            fun a ha => (hinit_base w hwn a ha).1⟩
-          · intro p hp hpd
-            exact (rw.disj p (List.mem_toFinset.mpr hp)).1 (Finset.mem_toList.mp hpd)
-          · intro r hr
-            refine Finset.mem_toList.mpr ?_
-            rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff]; exact ⟨r, hr, rfl⟩
-          · intro r hr; rw [hstr_all]; exact S'.head_lt r hr
-          · intro r hr l hl hp; rw [hstr_all]; exact S'.pos_le r hr l hl hp
-          · intro r hr l hl hn; rw [hstr_all]; exact S'.neg_lt r hr l hl hn
-          · rw [hobjs_eq]; exact Finset.subset_union_right
-          · rw [hobjs_eq]; exact (hinit_adom w).trans Finset.subset_union_left
-          · rw [hobjs_eq]; intro x hx
-            simp only [task, goal, FOFormula.consts_eq3, Atom.consts_def,
-              List.foldr_cons, List.foldr_nil,
-              Term.consts_eq2, Finset.union_empty, Finset.mem_singleton] at hx
-            subst hx; exact Finset.mem_union_left _ (Finset.mem_singleton_self 0)
-        refine ⟨hwf, ?_⟩
-        have hplan_iff : task.IsPlan [] ↔
-            ⟨rw.ansPred, [0]⟩ ∈ rw.prog.model S' ({0} ∪ rw.prog.consts) (mkATMSROIQInit w) := by
-          dsimp only [PDDLTask.IsPlan_def, PDDLTask.Executes_eq1, PDDLTask.Executes_eq2,
-            PDDLTask.derivedModel_def, DatalogProgram.model_def]
-          simp only [exists_eq_left, task, dom, goal, hobjs_eq, hstr_all, FOFormula.evalCW_eq3,
-            Atom.ground_def, List.map_cons, List.map_nil, Term.eval_eq2]
-        rw [hplan_iff, hS'eq]
-        have h0adom : 0 ∈ (mkATMSROIQInit w).adom :=
-          mem_adom_of_mem_state List.mem_cons_self List.mem_cons_self
-        have hcorr := rw.correct (mkATMSROIQInit w) ({0} ∪ rw.prog.consts) (fun _ => 0)
-          (fun a ha => ⟨List.mem_toFinset.mpr (hinit_base w hwn a ha).1,
-            (hinit_base w hwn a ha).2⟩)
-          ((hinit_adom w).trans Finset.subset_union_left)
-          Finset.subset_union_right
-          (fun v hv => by simp at hv; exact h0adom)
-        simp only [List.map_cons, List.map_nil] at hcorr
-        rw [← hcorr, (hdec.1 w).2]
-        have hSB : c₁ * 2 ^ (encBits w).length ^ k + c₂ + 2 ≤ 2 ^ (Bfn w.length - 1) := by
-          simpa only [encBits_apply] using space_le_two_pow_depth k c₁ c₂ w.length
-        have hB2w : 2 ≤ Bfn w.length := by rw [hwn]; exact hB2
-        constructor
-        · intro hacc
-          have := atm_accepts_complete atm eS w hB2w (hdec.1 w).1 hSB hacc
-          simpa [Tfn, hwn] using this
-        · intro hent
-          apply atm_entails_cAcc_sound atm eS w hB2w (hdec.1 w).1 hSB
-          simpa [Tfn, hwn] using hent
-    · let dom : PDDLDomain := ⟨baseP, [], [], [], 0, []⟩
-      refine ⟨dom, [], .bot, ?_, fun w hwn => ?_⟩
-      · have h1 : (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
-            (dom, ([], .bot))).length =
-            2 * (encPDDLDomain dom).length + 1 +
-            (2 * (encList encNat []).length + 1 + (encFOFormula .bot).length) := by
-          simp only [length_encPair]
-        have h2 : (encPDDLDomain dom).length =
-            2 * (encList encPredSym baseP).length + 1 +
-            (2 * 0 + 1 + (2 * 0 + 1 + (2 * 0 + 1 + (2 * (encNat 0).length + 1 + 0)))) := by
-          change (encPair (encList encPredSym) (encPair (encList encPredSym)
-            (encPair (encList encPDDLAction) (encPair encDatalogProgram
-              (encPair encNat (encList (encPair encPredSym encNat))))))
-            (baseP, ([], ([], ([], (0, [])))))).length = _
-          simp only [length_encPair, encDatalogProgram_def, encList_nil, List.length_nil]
-        have hnilN : (encList encNat []).length = 0 := by simp [encList_nil]
-        have hbp : (encList encPredSym baseP).length ≤ B0 := hbaseP_sub.trans (hPreds_poly n)
-        have h0 : (encNat 0).length ≤ 4 := by decide
-        have hbot : (encFOFormula .bot).length = 4 := rfl
-        have hlin : (encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
-            (dom, ([], .bot))).length ≤ 4 * B0 + 54 * (P * P) + 166 * P + 200 := by omega
-        exact hlin.trans (adv_poly_bound c d cD dD n B0 P rfl hP_le)
-      · intro task
-        have hwf : task.WellFormed := by
-          refine ⟨⟨(by intro _ _ h; cases h), (by intro _ h; cases h),
-            (by intro _ h; cases h), (by intro _ h; cases h),
-            (by intro _ h; cases h), (by intro _ h; cases h)⟩,
-            by simp [task, dom, DatalogProgram.consts_def],
-            by simpa [task] using hinit_adom w, by simp [task, FOFormula.consts_eq2],
-            fun a ha => (hinit_base w hwn a ha).1⟩
-        refine ⟨hwf, ⟨fun hwL => ?_, fun ⟨s', hex, hg⟩ => False.elim hg⟩⟩
-        exfalso
-        have hacc : atm.Accepts w := (hdec.1 w).2.mp hwL
-        have hB2w : 2 ≤ Bfn w.length := by rw [hwn]; exact hB2
-        have hSB : c₁ * 2 ^ (encBits w).length ^ k + c₂ + 2 ≤ 2 ^ (Bfn w.length - 1) := by
-          simpa only [encBits_apply] using space_le_two_pow_depth k c₁ c₂ w.length
-        have hent := atm_accepts_complete atm eS w hB2w (hdec.1 w).1 hSB hacc
-        rw [hwn] at hent
-        have h0adom : 0 ∈ (mkATMSROIQInit w).adom :=
-          mem_adom_of_mem_state List.mem_cons_self List.mem_cons_self
-        have hmod := (rw.correct (mkATMSROIQInit w) ({0} ∪ rw.prog.consts) (fun _ => 0)
-          (fun a ha => ⟨List.mem_toFinset.mpr (hinit_base w hwn a ha).1,
-            (hinit_base w hwn a ha).2⟩)
-          ((hinit_adom w).trans Finset.subset_union_left)
-          Finset.subset_union_right
-          (fun v hv => by simp at hv; exact h0adom)).mp hent
-        have hle : rw.prog.model rw.strat ({0} ∪ rw.prog.consts) (mkATMSROIQInit w) ⊆
+    have hP_le : (encDatalogProgram rw.prog).length ≤ c * (cD * (n + 1) ^ dD + 1) ^ d :=
+      hrwLen.trans (Nat.mul_le_mul_left c (Nat.pow_le_pow_left (by have := hTBox_poly n; omega) d))
+    obtain ⟨dom, extra, goal, hlen, hspec⟩ := hornSROIQ_compile_advice c d cD dD n
+      (cD * (n + 1) ^ dD) baseP rw.prog S' rw.ansPred hS'num hS'zero
+      (concept_role_pred_ar_le2 (Tfn n).base.concepts (Tfn n).base.roles)
+      (hbaseP_sub.trans (hPreds_poly n)) hP_le rfl
+    refine ⟨dom, extra, goal, hlen, fun w hwn => ?_⟩
+    obtain ⟨hwf, hplan⟩ := hspec (mkATMSROIQInit w) (hinit_base w hwn) (hinit_adom w)
+    refine ⟨hwf, ?_⟩
+    rw [hplan]
+    by_cases hans : rw.ansPred ∈ rw.prog.headPreds ∨ rw.ansPred ∈ baseP
+    · simp only [hans, true_and, hS'eq]
+      have h0adom : 0 ∈ (mkATMSROIQInit w).adom := by
+        rw [hinit_adom w]; exact Finset.mem_singleton_self 0
+      have hcorr := rw.correct (mkATMSROIQInit w) (fun _ => 0)
+        (fun a ha => ⟨List.mem_toFinset.mpr (hinit_base w hwn a ha).1,
+          (hinit_base w hwn a ha).2⟩)
+        (fun v hv => by simp at hv; exact h0adom)
+      simp only [List.map_cons, List.map_nil] at hcorr
+      change _ ↔ ⟨rw.ansPred, [0]⟩ ∈ rw.prog.model rw.strat ({0} ∪ rw.prog.consts) _
+      rw [← hinit_adom w]
+      change _ ↔ ⟨rw.ansPred, [0]⟩ ∈ rw.prog.herbrandModel rw.strat (mkATMSROIQInit w)
+      rw [← hcorr, (hdec.1 w).2]
+      have hSB : c₁ * 2 ^ (encBits w).length ^ k + c₂ + 2 ≤ 2 ^ (Bfn w.length - 1) := by
+        simpa only [encBits_apply] using space_le_two_pow_depth k c₁ c₂ w.length
+      have hB2w : 2 ≤ Bfn w.length := by rw [hwn]; exact hB2
+      constructor
+      · intro hacc
+        have := atm_accepts_complete atm eS w hB2w (hdec.1 w).1 hSB hacc
+        simpa [Tfn, hwn] using this
+      · intro hent
+        apply atm_entails_cAcc_sound atm eS w hB2w (hdec.1 w).1 hSB
+        simpa [Tfn, hwn] using hent
+    · refine ⟨fun hwL => ?_, fun h => False.elim (hans h.1)⟩
+      exfalso
+      have hacc : atm.Accepts w := (hdec.1 w).2.mp hwL
+      have hB2w : 2 ≤ Bfn w.length := by rw [hwn]; exact hB2
+      have hSB : c₁ * 2 ^ (encBits w).length ^ k + c₂ + 2 ≤ 2 ^ (Bfn w.length - 1) := by
+        simpa only [encBits_apply] using space_le_two_pow_depth k c₁ c₂ w.length
+      have hent := atm_accepts_complete atm eS w hB2w (hdec.1 w).1 hSB hacc
+      rw [hwn] at hent
+      have h0adom : 0 ∈ (mkATMSROIQInit w).adom := by
+        rw [hinit_adom w]; exact Finset.mem_singleton_self 0
+      have hmod := (rw.correct (mkATMSROIQInit w) (fun _ => 0)
+        (fun a ha => ⟨List.mem_toFinset.mpr (hinit_base w hwn a ha).1,
+          (hinit_base w hwn a ha).2⟩)
+        (fun v hv => by simp at hv; exact h0adom)).mp hent
+      have hle : rw.prog.herbrandModel rw.strat (mkATMSROIQInit w) ⊆
+          { a | a ∈ mkATMSROIQInit w ∨ a.pred ∈ rw.prog.headPreds } := by
+        have hgen : ∀ k, rw.prog.evalStrata rw.strat.stratum
+            ((mkATMSROIQInit w).adom ∪ rw.prog.consts) { a | a ∈ mkATMSROIQInit w } k ⊆
             { a | a ∈ mkATMSROIQInit w ∨ a.pred ∈ rw.prog.headPreds } := by
-          have hgen : ∀ k, rw.prog.evalStrata rw.strat.stratum ({0} ∪ rw.prog.consts)
-              { a | a ∈ mkATMSROIQInit w } k ⊆
-              { a | a ∈ mkATMSROIQInit w ∨ a.pred ∈ rw.prog.headPreds } := by
-            intro k; induction k with
-            | zero => intro a ha; exact Or.inl ha
-            | succ k ih =>
-              apply OrderHom.lfp_le
-              intro a ha
-              rcases ha with hp | ⟨r, hr, _, _, _, _, rfl⟩
-              · exact ih hp
-              · right; rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff]; exact ⟨r, hr, rfl⟩
-          exact hgen rw.strat.numStrata
-        rcases hle hmod with hin | hhd
-        · exact (rw.disj rw.ansPred (List.mem_toFinset.mpr (hinit_base w hwn _ hin).1)).2 rfl
-        · exact hans hhd
+          intro k; induction k with
+          | zero => intro a ha; exact Or.inl ha
+          | succ k ih =>
+            apply OrderHom.lfp_le
+            intro a ha
+            rcases ha with hp | ⟨r, hr, _, _, _, _, rfl⟩
+            · exact ih hp
+            · right; rw [DatalogProgram.headPreds_def, mem_foldr_insert_iff]; exact ⟨r, hr, rfl⟩
+        exact hgen rw.strat.numStrata
+      rcases hle hmod with hin | hhd
+      · exact hans (Or.inr (hinit_base w hwn _ hin).1)
+      · exact hans (Or.inl hhd)
   choose domFn extraFn goalFn hAdvLen hAdvSpec using hAdvSpec
   let advice (n : ℕ) : List Bool :=
     encPair encPDDLDomain (encPair (encList encNat) encFOFormula)
@@ -913,8 +1246,8 @@ theorem hornSROIQ_iq_no_poly_datalogNeg_rewriting :
   have hA_EXP : A ∈ EXP (encPair encBits encBits) :=
     PolyTimeReducible.mem_EXP ⟨asm, hasm_poly, fun _ => Iff.rfl⟩ hB_EXP
   apply hL_not
-  refine ⟨advice, 500 * (c + 2) ^ 4 * (cD + 2) ^ (4 * d + 4), 4 * dD * (d + 1) + 4, hAdvLen,
-    A, hA_EXP, fun w => ?_⟩
+  refine ⟨advice, 500 * ((33 * c + 138) + 2) ^ 4 * (cD + 2) ^ (4 * (d + 2) + 4),
+    4 * dD * ((d + 2) + 1) + 4, hAdvLen, A, hA_EXP, fun w => ?_⟩
   change w ∈ L ↔ asm (advice w.length, w) ∈ B
   rw [hasm_eq w, hB_iff]
   obtain ⟨hwf, hiff⟩ := hAdvSpec w.length w rfl

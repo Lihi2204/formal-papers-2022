@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Panasenko, "On radicals of Novikov
-   algebras", arXiv:2212.13358 (v1), https://arxiv.org/abs/2212.13358, DOI:
+   algebras", arXiv:2212.13358 (v2), https://arxiv.org/abs/2212.13358, DOI:
    https://doi.org/10.1080/00927872.2023.2235420. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Nine-Dimensional Simple Gel'fand–Dorfman Counterexample (`arXiv:2212.13358v1`)
+# Nine-Dimensional Simple Gel'fand–Dorfman Counterexample (`arXiv:2212.13358v2`)
 
 This module formalizes a nine-dimensional bivariate Gel'fand–Dorfman left Novikov algebra over
 `K = AlgebraicClosure (ZMod 3)` witnessing that not every finite-dimensional simple left Novikov
@@ -46,11 +46,11 @@ claim at `main.tex:296, 304`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.13358v1`): lines 296 and 304 (Section 4).
+- `main.tex` (`arXiv:2212.13358v2`): lines 296 and 304 (Section 4).
 
 ## Formalization Notes
 
-Refutes the secondary classification remark at `main.tex:296, 304` (`arXiv:2212.13358v1`) claiming
+Refutes the secondary classification remark at `main.tex:296, 304` (`arXiv:2212.13358v2`) claiming
 that over an algebraically closed field of odd characteristic `p > 2` every finite-dimensional
 simple Novikov algebra is isomorphic to some univariate `A_{p^n}(a, b)`; see
 `README.md#formalization-notes`.

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: B. Pal, P. Kumar, "Characterization of
-   Einstein Poisson warped product space", arXiv:2201.13134v2, https://arxiv.org/abs/2201.13134v2.
+   Einstein Poisson warped product space", arXiv:2201.13134v3, https://arxiv.org/abs/2201.13134v3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2201_13134.Preliminaries
 # Contravariant Ricci Curvature, Scalar Curvature, Hessian, and Laplacian
 
 This module continues the formalization of Section 2 of B. Pal and P. Kumar, *Characterization of
-Einstein Poisson warped product space* (`arXiv:2201.13134v2`), defining:
+Einstein Poisson warped product space* (`arXiv:2201.13134v3`), defining:
 
 1. **Contravariant Ricci tensor and scalar curvature** (`ricciTensor`, `scalarCurvature`, and their
    pseudo-orthonormal coframe expansions `(2.7)` and `(2.8)`).
@@ -41,7 +41,7 @@ Einstein Poisson warped product space* (`arXiv:2201.13134v2`), defining:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.13134v2`, Section 2):
+- `main.tex` (`arXiv:2201.13134v3`, Section 2):
   - Equation `(2.4)`: `IsPseudoRiemannianPoisson`, `isPseudoRiemannianPoisson_iff_comm`.
   - Equation `(2.6)`: `contravariantHessian`, `contravariantLaplacian`.
   - Equation `(2.7)` (`\label{e27}`): `ricciTensor`, `ricciTensor_eq_sum_pseudoOrthonormal`.

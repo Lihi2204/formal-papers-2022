@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harlan Campbell, Paul Gustafson, "Defining
    a credible interval is not always possible with "point-null'' priors: A lesser-known
-   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v1),
+   correlate of the Jeffreys-Lindley paradox", arXiv:2210.00029 (v2),
    https://arxiv.org/abs/2210.00029. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Point-Null Priors and the Incredibity Interval
 
-Formalizes Section 3 (Part 1, lines 299–382) of Campbell and Gustafson (`arXiv:2210.00029v1`):
+Formalizes Section 3 (Part 1, lines 299–382) of Campbell and Gustafson (`arXiv:2210.00029v2`):
 spike-and-slab point-null priors `p₀ δ₀ + p₁ N(0, g₁)`, point-null Bayes factor `BF₀₁` and its
 `g₀ → 0⁺` limit, posterior point mass `Pr(θ = 0 | data) = Pr(M₀ | data)`, the incredibility
 interval `[L, U] = [Pr(θ < 0 | data), Pr(θ ≤ 0 | data)]`, the sharp non-existence and existence

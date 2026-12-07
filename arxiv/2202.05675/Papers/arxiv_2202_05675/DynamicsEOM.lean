@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ This module formalizes the explicit finite-difference Euler–Lagrange equations
 coordinates `(x_i, φ_b)`, the topologically trivial low-frequency regularity of the Fourier
 coefficient `Y(ξ)`, and the parabolic flat-collapse regularity of the moduli-space metric from
 Sections II.B, II.D, and II.E of Filip Blaschke and Ondřej Nicolas Karpíšek,
-*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v1`), proved under
+*Mechanization of scalar field theory in 1+1 dimensions* (`arXiv:2202.05675v2`), proved under
 standard Lean axioms:
 
 * **Repaired coordinate Euler–Lagrange equation for `x_i`**: defines the segment momentum flux
@@ -52,7 +52,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `master2.tex` (`arXiv:2202.05675v1`):
+* `master2.tex` (`arXiv:2202.05675v2`):
   * Section II.B: topologically trivial `vL = vR` regularity near `ξ = 0`.
   * Section II.D (, , lines 382–391): explicit coordinate
     equations of motion and telescoping momentum conservation.
@@ -61,7 +61,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-* In `master2.tex` (`arXiv:2202.05675v1`), Eq. (`eq:eomNx`) writes
+* In `master2.tex` (`arXiv:2202.05675v2`), Eq. (`eq:eomNx`) writes
   `(1 / 6) (Δx_a)^2 k̇_{a+1}^2 - (1 / 2) Δφ_a Φ_{a+1,a}` inside the time derivative. Varying the
   kinetic term `(1 / 6) k̇_{a+1}^2 (Δx_a)^3` with respect to `ẋ_a` (using
   `∂k̇_{a+1} / ∂ẋ_a = k_{a+1} / Δx_a`) actually yields

@@ -1,5 +1,7 @@
 # Strongly Imposing the Free Surface Boundary Condition for Wave Equations with Finite Difference Operators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Longfei Gao, *"Strongly Imposing the Free Surface Boundary Condition for Wave Equations with Finite Difference Operators"* (`arXiv:2209.00713v1`, 2022; published in *SIAM Journal on Scientific Computing*, 2023).
 
 ## Formalization Notes

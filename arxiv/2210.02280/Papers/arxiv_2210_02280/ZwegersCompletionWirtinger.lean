@@ -22,7 +22,7 @@ import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
 This module develops the real Fréchet derivative and Wirtinger $\bar\partial$ calculus needed in
 Section 8.1 (`\cite{W2022c}`, Lemma 2.1) of Minoru Wakimoto, *Mock theta functions and indefinite
-modular forms II* (`arXiv:2210.02280v1`):
+modular forms II* (`arXiv:2210.02280v2`):
 
 - **Wirtinger operators on $\mathbb{R}$-linear maps $\mathbb{C} \to_{\mathbb{R}} \mathbb{C}$**:
   `holoPart`, `antiPart`, `antiPartCLM`, linearity rules, chain rule for holomorphic compositions,
@@ -36,7 +36,7 @@ modular forms II* (`arXiv:2210.02280v1`):
 
 Corresponds to the $\bar\partial$-differentiation of Zwegers's non-holomorphic completion $R_{j,m}$
 in `\cite{W2022c}`, Lemma 2.1, used in Section 8.1 of `main.tex`
-(`arXiv:2210.02280v1`), lines 4036--4091.
+(`arXiv:2210.02280v2`), lines 4036--4091.
 
 ## Formalization Notes
 

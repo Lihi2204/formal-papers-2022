@@ -24,13 +24,13 @@ This module formalizes Appendix A of Wen and Zahr (`arXiv:2206.09942`), includin
    `meanValueJacobian_self`, and the integral fundamental theorem identity
    `sub_eq_meanValueJacobian_apply`.
 2. **Regularity and boundedness assumptions**: `ModelRegularity` (unified family regularity),
-   `HDMAssumptions` (Assumption A.1, `AH1`–`AH9`), `EQPAssumptions` (Assumption A.2,
-   `AR1`–`AR9`), and Remark A.1 (`rom_regularity_of_hdm`).
+   `HDMAssumptions` (Assumption 2, `AH1`–`AH9`), `EQPAssumptions` (Assumption 3,
+   `AR1`–`AR9`), and Remark 29 (`rom_regularity_of_hdm`).
 3. **Residual-based state, adjoint, QoI, and gradient error estimates**:
    - Unified estimates `model_state_adjoint_errbnd` and `model_qoi_grad_errbnd`
      (Propositions A.1–A.2 of Zahr & Carlberg 2019).
-   - Lemma A.1 (`hdm_diff_state_adjoint`, `hdm_diff_qoi_grad`).
-   - Lemma A.2 (`eqp_diff_state_adjoint`, `eqp_diff_qoi_grad`).
+   - Lemma 1 (`hdm_diff_state_adjoint`, `hdm_diff_qoi_grad`).
+   - Lemma 2 (`eqp_diff_state_adjoint`, `eqp_diff_qoi_grad`).
 -/
 
 public section
@@ -113,11 +113,11 @@ theorem sub_eq_meanValueJacobian_apply [CompleteSpace E] {r : E × F → E} {u�
 
 end MeanValueJacobian
 
-/-! ## 2. Regularity and Boundedness Assumptions (Assumptions A.1 and A.2) -/
+/-! ## 2. Regularity and Boundedness Assumptions (Assumptions 2 and 3) -/
 
 /-- Unified regularity and boundedness assumptions for a parameterized family of nonlinear
 residual and quantity-of-interest models `(r ρ, j ρ)` over `ρ ∈ Rcal`, capturing both
-Assumption A.1 (HDM, with `Rcal = Set.univ : Set Unit`) and Assumption A.2 (EQP, with
+Assumption 2 (HDM, with `Rcal = Set.univ : Set Unit`) and Assumption 3 (EQP, with
 `Rcal ⊆ (Fin Ne → ℝ)`). -/
 structure ModelRegularity {ι E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -165,7 +165,7 @@ structure ModelRegularity {ι E F : Type*}
   /-- Every primal state solution for `ρ ∈ Rcal`, `μ ∈ D` lies in `U`. -/
   hsol_mem : ∀ ρ ∈ Rcal, ∀ μ ∈ D, ∀ uStar : E, r ρ (uStar, μ) = 0 → uStar ∈ U
 
-/-- Assumption A.1 (`assum:hdm`, `AH1`–`AH9`): regularity and boundedness assumptions on the
+/-- Assumption 2 (`assum:hdm`, `AH1`–`AH9`): regularity and boundedness assumptions on the
 high-dimensional model `(r, j)` over `U × D`. -/
 @[expose] def HDMAssumptions {Nu Nμ : ℕ}
     (r : EuclideanSpace ℝ (Fin Nu) × EuclideanSpace ℝ (Fin Nμ) → EuclideanSpace ℝ (Fin Nu))
@@ -182,7 +182,7 @@ theorem hdmAssumptions_def {Nu Nμ : ℕ}
       ModelRegularity (fun _ : Unit ↦ r) (fun _ : Unit ↦ j) U D Set.univ := by
   rfl
 
-/-- Assumption A.2 (`assum:eqp`, `AR1`–`AR9`): regularity and boundedness assumptions on the
+/-- Assumption 3 (`assum:eqp`, `AR1`–`AR9`): regularity and boundedness assumptions on the
 hyperreduced model family `(rTilde ρ, jTilde ρ)` over `Y × D` for `ρ ∈ Rcal`. -/
 @[expose] def EQPAssumptions {Ne n Nμ : ℕ}
     (rTilde : (Fin Ne → ℝ) →
@@ -232,9 +232,9 @@ theorem exists_bound_partDeriv₂_of_contDiff {Nu Nμ : ℕ}
   refine ⟨max C 0, le_max_right _ _, fun u hu μ hμ ↦ ?_⟩
   exact (hC (u, μ) ⟨subset_closure hu, subset_closure hμ⟩).trans (le_max_left _ _)
 
-/-- Remark A.1 (`appendix.tex:101-104`): When `Φ` maps `Y` into `U`, the differentiability,
+/-- Remark 29 (`appendix.tex:101-104`): When `Φ` maps `Y` into `U`, the differentiability,
 Lipschitz continuity, and parameter-Jacobian boundedness conditions `(AR1)`–`(AR8)` for the
-ROM (equivalently EQP at `ρ = unitWeights`) follow directly from Assumption A.1. -/
+ROM (equivalently EQP at `ρ = unitWeights`) follow directly from Assumption 2. -/
 theorem rom_regularity_of_hdm {Nu Nμ n : ℕ}
     {r : EuclideanSpace ℝ (Fin Nu) × EuclideanSpace ℝ (Fin Nμ) → EuclideanSpace ℝ (Fin Nu)}
     {j : EuclideanSpace ℝ (Fin Nu) × EuclideanSpace ℝ (Fin Nμ) → ℝ}
@@ -653,9 +653,9 @@ theorem model_qoi_grad_errbnd
 
 end UnifiedBounds
 
-/-! ## 4. Lemma A.1 (`lem:hdm_diff`) and Lemma A.2 (`lem:eqp_diff`) -/
+/-! ## 4. Lemma 1 (`lem:hdm_diff`) and Lemma 2 (`lem:eqp_diff`) -/
 
-/-- Lemma A.1 (part 1, `lem:hdm_diff`): residual-based bounds on the HDM primal and adjoint
+/-- Lemma 1 (part 1, `lem:hdm_diff`): residual-based bounds on the HDM primal and adjoint
 state errors over bounded subsets `U`, `Λ`, and `D`. -/
 theorem hdm_diff_state_adjoint {Nu Nμ : ℕ}
     {r : EuclideanSpace ℝ (Fin Nu) × EuclideanSpace ℝ (Fin Nμ) → EuclideanSpace ℝ (Fin Nu)}
@@ -676,7 +676,7 @@ theorem hdm_diff_state_adjoint {Nu Nμ : ℕ}
       hHDM hΛ_bdd (fun _ _ ↦ huStar_mem) (fun _ _ ↦ huStar_sol) (fun _ _ ↦ hlamStar_sol)
   exact ⟨κ, τ, ω, hκ, hτ, hω, fun μ hμ u hu lam hlam ↦ h () trivial μ hμ u hu lam hlam⟩
 
-/-- Lemma A.1 (part 2, `lem:hdm_diff`): residual-based bounds on the HDM quantity of interest
+/-- Lemma 1 (part 2, `lem:hdm_diff`): residual-based bounds on the HDM quantity of interest
 and gradient reconstruction errors over bounded subsets `U`, `Λ`, and `D`. -/
 theorem hdm_diff_qoi_grad {Nu Nμ : ℕ}
     {r : EuclideanSpace ℝ (Fin Nu) × EuclideanSpace ℝ (Fin Nμ) → EuclideanSpace ℝ (Fin Nu)}
@@ -698,7 +698,7 @@ theorem hdm_diff_qoi_grad {Nu Nμ : ℕ}
       hHDM hΛ_bdd (fun _ _ ↦ huStar_mem) (fun _ _ ↦ huStar_sol) (fun _ _ ↦ hlamStar_sol)
   exact ⟨κ', τ', ω', hκ', hτ', hω', fun μ hμ u hu lam hlam ↦ h () trivial μ hμ u hu lam hlam⟩
 
-/-- Lemma A.2 (part 1, `lem:eqp_diff`): residual-based bounds on the hyperreduced (EQP) primal
+/-- Lemma 2 (part 1, `lem:eqp_diff`): residual-based bounds on the hyperreduced (EQP) primal
 and adjoint state errors uniformly over `Y`, `Z`, `Rcal`, and `D`. -/
 theorem eqp_diff_state_adjoint {Ne n Nμ : ℕ}
     {rTilde : (Fin Ne → ℝ) →
@@ -721,7 +721,7 @@ theorem eqp_diff_state_adjoint {Ne n Nμ : ℕ}
           τ * ‖rTilde ρ (y, μ)‖ + ω * ‖adjointResidual (rTilde ρ) (jTilde ρ) z y μ‖ :=
   model_state_adjoint_errbnd hEQP hZ_bdd hyStar_mem hyStar_sol hlamStar_sol
 
-/-- Lemma A.2 (part 2, `lem:eqp_diff`): residual-based bounds on the hyperreduced (EQP)
+/-- Lemma 2 (part 2, `lem:eqp_diff`): residual-based bounds on the hyperreduced (EQP)
 quantity of interest and gradient reconstruction errors uniformly over `Y`, `Z`, `Rcal`, and
 `D`. -/
 theorem eqp_diff_qoi_grad {Ne n Nμ : ℕ}

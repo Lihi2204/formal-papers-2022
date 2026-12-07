@@ -25,7 +25,7 @@ import Mathlib.Data.Nat.Choose.Sum
 This module formalizes the bivariate, univariate, and $n$-variable generalized Stirling numbers of
 the second kind (GSN) over arbitrary commutative $\mathbb{Q}$-algebras $R$, following Section 1 and
 the multivariate definition in Section 4 of Claudio Pita-Ruiz,
-*On bi-variate poly-Bernoulli polynomials* (`arXiv:2211.09278v1`).
+*On bi-variate poly-Bernoulli polynomials* (`arXiv:2211.09278v2`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ the multivariate definition in Section 4 of Claudio Pita-Ruiz,
 
 ## Source correspondence
 
-Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v1`):
+Source file: `CiM_760_Pita_Ruiz.tex` (`arXiv:2211.09278v2`):
 
 - Section 1, `\eqref{1.031}`–`\eqref{1.032}`: `genStirlingSecond`, `intGenStirlingSecond`,
   `genStirlingSecond_eq_zero_of_lt`, `pow_mul_pow_eq_sum_genStirlingSecond`,

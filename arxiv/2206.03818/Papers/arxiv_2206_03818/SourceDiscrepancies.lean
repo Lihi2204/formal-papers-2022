@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Krzysztof Burnecki,
    Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin, "Fractional Brownian motion with
    random Hurst exponent: accelerating diffusion and persistence transitions", arXiv:2206.03818
-   (v1), https://arxiv.org/abs/2206.03818v1, DOI: https://doi.org/10.1063/5.0101913. Original
+   (v1), https://arxiv.org/abs/2206.03818v2, DOI: https://doi.org/10.1063/5.0101913. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Beta.Basic
 /-!
 # Compiled-Source Discrepancy Definitions and Counterexamples
 
-Formalization of compiled-source discrepancy witnesses (`Chaos_text.tex`, `arXiv:2206.03818v1`,
+Formalization of compiled-source discrepancy witnesses (`Chaos_text.tex`, `arXiv:2206.03818v2`,
 Notes 2–6 of `Papers/arxiv_2206_03818/README.md` (`## Formalization Notes`); Note 1 is proved in
 `PrefactorAndFGN.lean`):
 * Note 2 — Section 3.2 `\label{acvf_unif}` (ll. 364–366): missing factor `1 / 2` in the uniform
@@ -58,7 +58,7 @@ Notes 2–6 of `Papers/arxiv_2206_03818/README.md` (`## Formalization Notes`); N
 
 ## Source correspondence
 
-Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
+Compiled source `Chaos_text.tex` (`arXiv:2206.03818v2`):
 * Section 3.2 `\label{acvf_unif}` (ll. 364–366) & Appendix B `\label{app_unif}` (ll. 907–914).
 * Section 3.3 `\label{beta_small}` (l. 417) & Appendix D (l. 976, `\label{beta_app3}` ll. 983–984).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neethu P. K., Ullas Chandran S. V.,
    Julliano R. Nascimento, "On the monophonic convexity in complementary prisms",
-   arXiv:2208.10215 (v1), https://arxiv.org/abs/2208.10215. Original paper copyright (c) 2022 the
+   arXiv:2208.10215 (v2), https://arxiv.org/abs/2208.10215. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.IntervalCases
 # Monophonic Convexity Number of Complementary Prisms
 
 This module formalizes Section 3 of *On the monophonic convexity in complementary prisms*
-(`arXiv:2208.10215v1`) by Neethu P. K., Ullas Chandran S. V., and Julliano R. Nascimento under
+(`arXiv:2208.10215v2`) by Neethu P. K., Ullas Chandran S. V., and Julliano R. Nascimento under
 standard Lean axioms, determining `G.complementaryPrism.monophonicConvexityNum` for every finite
 simple graph `G` and verifying an explicit `P₂ ⊔ P₂` witness for the statement discrepancy in
 Theorem 3.2 when every component has order at least `2`.
@@ -48,7 +48,7 @@ Theorem 3.2 when every component has order at least `2`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.10215v1`, Section 3):
+- `main.tex` (`arXiv:2208.10215v2`, Section 3):
   - Theorem 3.1:
     `Papers.arxiv_2208_10215.monophonicConvexityNum_complementaryPrism_of_connected`, proved
     faithfully via Case 1 Claim 1 (`rightSet_eq_leftSet_of_connected`), Case 1 Claim 2 with

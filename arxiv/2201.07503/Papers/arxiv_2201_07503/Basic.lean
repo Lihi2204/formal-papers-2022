@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianira N. Alfarano, Alberto Ravagnani,
    Emina Soljanin, "Dual-Code Bounds on Multiple Concurrent (Local) Data Recovery",
-   arXiv:2201.07503 (v1), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
+   arXiv:2201.07503 (v2), https://arxiv.org/abs/2201.07503. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import TauCeti.InformationTheory.Coding.Matrix
 # Distributed Coded Recovery Systems and Minimal Recovery Sets
 
 This module formalizes Section 2 and Section 3 of Alfarano, Ravagnani, and Soljanin
-(`arXiv:2201.07503v1`), defining recovery `G`-systems, feasible rate allocations, and the service
+(`arXiv:2201.07503v2`), defining recovery `G`-systems, feasible rate allocations, and the service
 rate region `Λ(R, μ)` on canonical `TauCeti` linear-code recovery carriers, establishing linear
 capacity scaling, monotonicity under recovery-system inclusion, and invariance of the service rate
 region when restricting from all recovery sets to minimal recovery sets.
@@ -43,7 +43,7 @@ region when restricting from all recovery sets to minimal recovery sets.
 
 ## Source correspondence
 
-- `forarxiv.tex` (`arXiv:2201.07503v1`):
+- `forarxiv.tex` (`arXiv:2201.07503v2`):
   - Section 2, Definition 2.2: `TauCeti.IsRecoverySet`, `allRecoverySetFinset`,
     `isRecoverySet_univ_of_rank_eq`.
   - Section 2, Definition 2.4 (recovery `G`-system): `RecoverySystem`, `allRecoverySystem`.

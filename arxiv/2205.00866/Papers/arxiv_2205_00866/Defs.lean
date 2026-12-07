@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jia-Bao Liu, Lu-Lu Fang, Qian Zheng,
    Xin-Bei Peng, "The Laplacians, Kirchhoff index and complexity of linear M\"obius and cylinder
-   octagonal-quadrilateral networks", arXiv:2205.00866 (v1), https://arxiv.org/abs/2205.00866.
+   octagonal-quadrilateral networks", arXiv:2205.00866 (v2), https://arxiv.org/abs/2205.00866.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,12 +60,12 @@ Lean axioms for linear, Möbius, and cylinder octagonal-quadrilateral networks.
 
 ## Source correspondence
 
-- `arXiv:2205.00866v1`, Abstract & Section 1: Kirchhoff index $Kf(G) = \sum_{i < j} r_{ij}$
+- `arXiv:2205.00866v2`, Abstract & Section 1: Kirchhoff index $Kf(G) = \sum_{i < j} r_{ij}$
   (`SimpleGraph.kirchhoffIndex`), linear octagonal-quadrilateral network $L_n^{8,4}$ ($8n + 2$
   vertices, $10n + 1$ edges, $n$ octagons and $n$ quadrilaterals), Möbius network $Q_n(8,4)$ and
   cylinder network $Q'_n(8,4)$ via reverse and order-preserving opposite-edge identification, vertex
   count $8n$, and edge count $10n$.
-- `arXiv:2205.00866v1`, Section 2 & Section 3 setup: spanning-tree complexity $\mathscr{L}(G)$
+- `arXiv:2205.00866v2`, Section 2 & Section 3 setup: spanning-tree complexity $\mathscr{L}(G)$
   (`SimpleGraph.spanningTreeCount`), rail-swap involution $\pi = (1, 1')(2, 2')\cdots(4n, (4n)')$,
   and $4n \times 4n$ Laplacian blocks $L_{V_1 V_1}$, $L_{V_1 V_2}$,
   $L_A = L_{V_1 V_1} + L_{V_1 V_2} = L(C_{4n})$, $L_S = L_{V_1 V_1} - L_{V_1 V_2}$,

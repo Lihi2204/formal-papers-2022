@@ -31,7 +31,7 @@ In Lean with standard axioms, this module formalizes the function spaces, symmet
 formula, compact boundary traces, and admissible displacement and stress sets in Section 3
 ("Applications to Contact Mechanics") of Yunru Bai, Nicușor Costea, and Shengda Zeng, *Existence
 results for variational-quasi-hemivariational inequality systems with nonlinear couplings*
-(`arXiv:2207.07076v2`, `ERVHIS.tex`, lines 992–1113):
+(`arXiv:2207.07076v3`, `ERVHIS.tex`, lines 992–1113):
 
 1. **Symmetric tensor and vector `L²` Hilbert identifications**: identifies
    `PiLp 2 (fun _ : Fin m ↦ Lp ℝ 2 μ)` isometrically with `Lp (EuclideanSpace ℝ (Fin m)) 2 μ`
@@ -64,7 +64,7 @@ results for variational-quasi-hemivariational inequality systems with nonlinear 
   `Papers.arxiv_2207_07076.convex_contactAdmissibleStressSet`.
 
 ## Source correspondence
-`ERVHIS.tex` (`arXiv:2207.07076v2`, Section 3, lines 992–1113):
+`ERVHIS.tex` (`arXiv:2207.07076v3`, Section 3, lines 992–1113):
 * Function spaces and `\label{GreenEqn1}` (998–1027): `SymmMat`, `L2OmegaVec`, `L2OmegaSymm`,
   `L2GammaVec`, `L2GammaReal`, `piLp2EquivLpEuclid`, `symmStrainToL2SymmL`, `h1SymmToL2Symm`,
   `h1SymmDiv`, `h1SymmTraction`, `green_formula_h1Symm`.

@@ -23,7 +23,7 @@ repaired `L₂((0, 1)^d)` truncation and best-approximation bounds `e(f, V_m, L�
 (`paper_expand.tex`, line 987, which omitted the square on `e`), and the exact 3-dimensional
 frequency counts `|I_{5.3e-5}(H¹_mix)| = 254` and `|I_{8.3e-8}(H²_mix)| = 254` from Figure `fig:hc`
 of Felix Bartel, *Error Guarantees for Least Squares Approximation with Noisy Samples in Domain
-Adaptation* (`arXiv:2204.04436v1`, Subsection 4.4, lines 980–1014), under standard Lean axioms.
+Adaptation* (`arXiv:2204.04436v3`, Subsection 4.4, lines 980–1014), under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Adaptation* (`arXiv:2204.04436v1`, Subsection 4.4, lines 980–1014), under stan
 
 ## Formalization Notes
 
-* Line 987 (`arXiv:2204.04436v1`): the hyperbolic cross truncation bound is written as
+* Line 987 (`arXiv:2204.04436v3`): the hyperbolic cross truncation bound is written as
   `e(f, V_m, L₂) ≤ R ‖f‖_{H^s_mix}²`, omitting the square on `e(f, V_m, L₂)`. Here we formalize the
   sharp repaired quadratic bound `e(f, V_m, L₂)² ≤ R ‖f‖_{H^s_mix}²`.
 -/

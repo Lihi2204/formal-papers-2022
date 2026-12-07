@@ -6,7 +6,7 @@ module
 
 /-
 Source paper attribution (adapted work): Deepak Bal, Alan Frieze, and Paweł Prałat,
-"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v1),
+"Rainbow spanning trees in randomly coloured $G_{k-out}$", arXiv:2210.01327 (v2),
 https://arxiv.org/abs/2210.01327. Copyright © 2022 Deepak Bal, Alan Frieze, and Paweł Prałat.
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ (legalcode:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Positivity
 # Analytic and Combinatorial Bounds for Large Bad-Colour Sets in $G_{2,q}(n)$
 
 Analytic and combinatorial bounds for Section 3.3 (`Rkout.tex`,
-lines 509–647) of Bal, Frieze, and Prałat (`arXiv:2210.01327v1`): `psiMult` and
+lines 509–647) of Bal, Frieze, and Prałat (`arXiv:2210.01327v2`): `psiMult` and
 `section3_3_psi_ratio_counterexample`; `fTerm`, `sec33ConstA`, `sec33ConstB`, and
 `delta_sum_fTerm_le`; `Comp` and `partition_sum_le`; and `cmTerm` / `sum_mul_cmTerm_tendsto_zero`.
 

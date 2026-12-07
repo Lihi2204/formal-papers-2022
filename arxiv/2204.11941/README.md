@@ -1,5 +1,7 @@
 # Stochastic Models of Stem Cells and Their Descendants under Different Criticality Assumptions (`arXiv:2204.11941v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the two-type continuous-time stem-cell ($A$) and committed-cell ($B$) branching process, closed-form joint probability generating functions (PGFs), and large-time extinction asymptotics of Nam H. Nguyen and Marek Kimmel (`arXiv:2204.11941v1`). All theorems, repairs, interior witnesses, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

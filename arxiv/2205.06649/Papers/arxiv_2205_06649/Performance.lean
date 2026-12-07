@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Performance Analysis and Scalability Bounds for Space-Time DD-4D-Var
 
-Standard Lean axioms Lean 4 formalization of Section 6 (`lines 1095–1296`) of Luisa D'Amore,
+Lean 4 formalization under standard Lean axioms of Section 6 (`lines 1095–1296`) of Luisa D'Amore,
 Emil Constantinescu, and Luisa Carracciuolo, *A scalable space-time domain decomposition approach
 for solving large-scale nonlinear regularized inverse ill-posed problems in 4D variational data
 assimilation* (`DD4DVARrevisedversion2021.tex`).
@@ -30,46 +30,46 @@ assimilation* (`DD4DVARrevisedversion2021.tex`).
 ## Main declarations
 
 * **Local time complexity (`lines 1116–1139`)**:
-  `Papers.«arxiv-2205.06649».localAlgTimeCost`,
-  `Papers.«arxiv-2205.06649».localAlgTimeCost_def`,
-  `Papers.«arxiv-2205.06649».localAlgTimeCost_apply`,
-  `Papers.«arxiv-2205.06649».localAlgTimeCost_nonneg`,
-  `Papers.«arxiv-2205.06649».localAlgTimeCost_isBigO`,
-  `Papers.«arxiv-2205.06649».localAlgTimeCost_isBigO_sq`.
+  `Papers.arxiv_2205_06649.localAlgTimeCost`,
+  `Papers.arxiv_2205_06649.localAlgTimeCost_def`,
+  `Papers.arxiv_2205_06649.localAlgTimeCost_apply`,
+  `Papers.arxiv_2205_06649.localAlgTimeCost_nonneg`,
+  `Papers.arxiv_2205_06649.localAlgTimeCost_isBigO`,
+  `Papers.arxiv_2205_06649.localAlgTimeCost_isBigO_sq`.
 * **Iteration counts & Erratum 7a (`lines 1140–1152`)**:
-  `Papers.«arxiv-2205.06649».maxInnerIter`, `Papers.«arxiv-2205.06649».maxOuterIter`,
-  `Papers.«arxiv-2205.06649».rhoDD`,
-  `Papers.«arxiv-2205.06649».rhoDD_lt_rhoGlobal_of_lt`,
-  `Papers.«arxiv-2205.06649».rhoDD_lt_rhoGlobal_of_common_max`,
-  `Papers.«arxiv-2205.06649».rhoDD_lt_rhoGlobal_counterexample`.
-* **Scale-up bounds, polynomial attenuation & Erratum 7b (`\eqref{scaleup}`,
-  `\label{corscaleup}`)**:
-  `Papers.«arxiv-2205.06649».scaleupFactor_ge_of_polynomial_bounds`,
-  `Papers.«arxiv-2205.06649».scaleupFactor_ge_of_uniformGrid`,
-  `Papers.«arxiv-2205.06649».weakScaleupAlpha_pos`,
-  `Papers.«arxiv-2205.06649».weakScaleupAlpha_le_one`,
-  `Papers.«arxiv-2205.06649».weakScaleupAlpha_lt_one`,
-  `Papers.«arxiv-2205.06649».weakScaleupAlpha_monomial_self`,
-  `Papers.«arxiv-2205.06649».tendsto_weakScaleupAlpha_monomial_qp`,
-  `Papers.«arxiv-2205.06649».tendsto_weakScaleupAlpha_qp`,
-  `Papers.«arxiv-2205.06649».tendsto_weakScaleupAlpha_nloc`,
-  `Papers.«arxiv-2205.06649».tendsto_scaleup_nloc`,
-  `Papers.«arxiv-2205.06649».tendsto_scaleup_nloc_pos`,
-  `Papers.«arxiv-2205.06649».tendsto_scaleup_qp_diverges`,
-  `Papers.«arxiv-2205.06649».printedScaleupAlpha`,
-  `Papers.«arxiv-2205.06649».printedScaleupAlpha_counterexample`.
-* **Surface-to-volume ratio & strong/weak scaling (`\label{surfacetovolume}`)**:
-  `Papers.«arxiv-2205.06649».ddSurfaceToVolume_of_uniform`,
-  `Papers.«arxiv-2205.06649».strong_scaling_surface_to_volume_mono`,
-  `Papers.«arxiv-2205.06649».strong_scaling_monomial_scaleup_mono`,
-  `Papers.«arxiv-2205.06649».weak_scaling_surface_to_volume_strict_anti`.
-* **Measured scale-up & Erratum 7c (`\eqref{measurscale}`, `\eqref{Eq_relScale}`)**:
-  `Papers.«arxiv-2205.06649».parallelMeasuredScaleup`,
-  `Papers.«arxiv-2205.06649».parallelMeasuredScaleup_eq_overheadAlpha_mul`,
-  `Papers.«arxiv-2205.06649».scaleup_parallel_eq_overheadAlpha_mul`,
-  `Papers.«arxiv-2205.06649».measured_scaleup_interval_of_speedup`,
-  `Papers.«arxiv-2205.06649».measured_scaleup_interval_counterexample`,
-  `Papers.«arxiv-2205.06649».exists_performance_swe_witness`.
+  `Papers.arxiv_2205_06649.maxInnerIter`, `Papers.arxiv_2205_06649.maxOuterIter`,
+  `Papers.arxiv_2205_06649.rhoDD`,
+  `Papers.arxiv_2205_06649.rhoDD_lt_rhoGlobal_of_lt`,
+  `Papers.arxiv_2205_06649.rhoDD_lt_rhoGlobal_of_common_max`,
+  `Papers.arxiv_2205_06649.rhoDD_lt_rhoGlobal_counterexample`.
+* **Scale-up bounds, polynomial attenuation & Erratum 7b (Proposition 6.4, Eq. (55),
+  Corollary 6.6)**:
+  `Papers.arxiv_2205_06649.scaleupFactor_ge_of_polynomial_bounds`,
+  `Papers.arxiv_2205_06649.scaleupFactor_ge_of_uniformGrid`,
+  `Papers.arxiv_2205_06649.weakScaleupAlpha_pos`,
+  `Papers.arxiv_2205_06649.weakScaleupAlpha_le_one`,
+  `Papers.arxiv_2205_06649.weakScaleupAlpha_lt_one`,
+  `Papers.arxiv_2205_06649.weakScaleupAlpha_monomial_self`,
+  `Papers.arxiv_2205_06649.tendsto_weakScaleupAlpha_monomial_qp`,
+  `Papers.arxiv_2205_06649.tendsto_weakScaleupAlpha_qp`,
+  `Papers.arxiv_2205_06649.tendsto_weakScaleupAlpha_nloc`,
+  `Papers.arxiv_2205_06649.tendsto_scaleup_nloc`,
+  `Papers.arxiv_2205_06649.tendsto_scaleup_nloc_pos`,
+  `Papers.arxiv_2205_06649.tendsto_scaleup_qp_diverges`,
+  `Papers.arxiv_2205_06649.printedScaleupAlpha`,
+  `Papers.arxiv_2205_06649.printedScaleupAlpha_counterexample`.
+* **Surface-to-volume ratio & strong/weak scaling (Theorem 6.7, Eq. (56))**:
+  `Papers.arxiv_2205_06649.ddSurfaceToVolume_of_uniform`,
+  `Papers.arxiv_2205_06649.strong_scaling_surface_to_volume_mono`,
+  `Papers.arxiv_2205_06649.strong_scaling_monomial_scaleup_mono`,
+  `Papers.arxiv_2205_06649.weak_scaling_surface_to_volume_strict_anti`.
+* **Measured scale-up & Erratum 7c (Eqs. (57)–(58))**:
+  `Papers.arxiv_2205_06649.parallelMeasuredScaleup`,
+  `Papers.arxiv_2205_06649.parallelMeasuredScaleup_eq_overheadAlpha_mul`,
+  `Papers.arxiv_2205_06649.scaleup_parallel_eq_overheadAlpha_mul`,
+  `Papers.arxiv_2205_06649.measured_scaleup_interval_of_speedup`,
+  `Papers.arxiv_2205_06649.measured_scaleup_interval_counterexample`,
+  `Papers.arxiv_2205_06649.exists_performance_swe_witness`.
 
 ## Source correspondence
 
@@ -78,18 +78,18 @@ assimilation* (`DD4DVARrevisedversion2021.tex`).
 * Section 6 Iteration count definition & bound (`lines 1140–1152`): `maxInnerIter`,
   `maxOuterIter`, `rhoDD`, `rhoDD_lt_rhoGlobal_of_lt`, `rhoDD_lt_rhoGlobal_of_common_max`,
   `rhoDD_lt_rhoGlobal_counterexample`.
-* Section 6 Scale-up Proposition (`\eqref{scaleup}`, `lines 1163–1178`) & Corollaries
-  (`\label{corscaleup}`, `lines 1181–1217`): `scaleupFactor_ge_of_polynomial_bounds`,
+* Section 6 Scale-up Proposition (Prop. 6.4, Eq. (55), `lines 1163–1178`) & Corollaries
+  (Cor. 6.5–6.6, `lines 1181–1217`): `scaleupFactor_ge_of_polynomial_bounds`,
   `scaleupFactor_ge_of_uniformGrid`, `weakScaleupAlpha_pos`, `weakScaleupAlpha_le_one`,
   `weakScaleupAlpha_lt_one`, `weakScaleupAlpha_monomial_self`,
   `tendsto_weakScaleupAlpha_monomial_qp`, `tendsto_weakScaleupAlpha_qp`,
   `tendsto_weakScaleupAlpha_nloc`, `tendsto_scaleup_nloc`, `tendsto_scaleup_nloc_pos`,
   `tendsto_scaleup_qp_diverges`, `printedScaleupAlpha_counterexample`.
-* Section 6 Surface-to-volume Theorem (`\eqref{surfacetovolume}`, `lines 1221–1234`) & Strong/Weak
+* Section 6 Surface-to-volume Theorem (Thm. 6.7, Eq. (56), `lines 1221–1234`) & Strong/Weak
   Scaling Summary (`lines 1289–1296`): `ddSurfaceToVolume_of_uniform`,
   `strong_scaling_surface_to_volume_mono`, `strong_scaling_monomial_scaleup_mono`,
   `weak_scaling_surface_to_volume_strict_anti`.
-* Section 6 Measured Scale-up (`\eqref{measurscale}`, `\eqref{Eq_relScale}`, `\eqref{alpha}`,
+* Section 6 Measured Scale-up (Eqs. (57)–(59),
   `lines 1236–1285`): `parallelMeasuredScaleup`,
   `parallelMeasuredScaleup_eq_overheadAlpha_mul`, `scaleup_parallel_eq_overheadAlpha_mul`,
   `measured_scaleup_interval_of_speedup`, `measured_scaleup_interval_counterexample`.
@@ -99,7 +99,7 @@ assimilation* (`DD4DVARrevisedversion2021.tex`).
 * Iteration product max inequality (`lines 1148–1150`): `∀ j i, m_{ji} * l_{ji} < m_G * l_G` does
   not imply `(max m_{ji}) * (max l_{ji}) < m_G * l_G` without factorwise bounds or a shared
   maximizing subdomain (`Erratum 7a`, proved in `rhoDD_lt_rhoGlobal_counterexample`).
-* Scale-up attenuation & asymptotic limit (`lines 1172–1174, 1197`): `\eqref{scaleup}` mixes
+* Scale-up attenuation & asymptotic limit (`lines 1172–1174, 1197`): Eq. (55) mixes
   `1 / N` and `1 / N_{loc}^d` in the numerator and writes `(QP / N_{loc})^k` in the denominator
   so the printed ratio tends to `0 ∉ (0, 1]` as `QP → ∞`, and weak scaling (`N_{loc}` fixed,
   `QP → ∞`) grows as `QP^{d-1}` rather than converging to `β * N_{loc}^{d-1}` (`Erratum 7b`,
@@ -111,7 +111,7 @@ assimilation* (`DD4DVARrevisedversion2021.tex`).
   `measured_scaleup_interval_counterexample` and `measured_scaleup_interval_of_speedup`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Asymptotics
 open scoped Topology
@@ -130,12 +130,12 @@ def localAlgTimeCost (m l : ℕ) (T_tlm T_adj : ℝ → ℝ) (n : ℝ) : ℝ :=
 /-- Definitional equation for `localAlgTimeCost`. -/
 theorem localAlgTimeCost_def (m l : ℕ) (T_tlm T_adj : ℝ → ℝ) (n : ℝ) :
     localAlgTimeCost m l T_tlm T_adj n =
-      (l : ℝ) * (T_tlm n + (m : ℝ) * (T_tlm n + T_adj n)) := rfl
+      (l : ℝ) * (T_tlm n + (m : ℝ) * (T_tlm n + T_adj n)) := by rfl
 
 @[simp, grind =]
 theorem localAlgTimeCost_apply (m l : ℕ) (T_tlm T_adj : ℝ → ℝ) (n : ℝ) :
     localAlgTimeCost m l T_tlm T_adj n =
-      (l : ℝ) * (T_tlm n + (m : ℝ) * (T_tlm n + T_adj n)) := rfl
+      (l : ℝ) * (T_tlm n + (m : ℝ) * (T_tlm n + T_adj n)) := by rfl
 
 /-- Nonnegativity of `localAlgTimeCost` when `0 ≤ T_tlm n` and `0 ≤ T_adj n`. -/
 theorem localAlgTimeCost_nonneg (m l : ℕ) {T_tlm T_adj : ℝ → ℝ} {n : ℝ}
@@ -197,11 +197,11 @@ def maxInnerIter {Q P : ℕ} (mLoc : Fin Q → Fin P → ℕ) : ℕ :=
 
 /-- Definitional equation for `maxInnerIter`. -/
 theorem maxInnerIter_def {Q P : ℕ} (mLoc : Fin Q → Fin P → ℕ) :
-    maxInnerIter mLoc = Finset.univ.sup fun p : Fin Q × Fin P ↦ mLoc p.1 p.2 := rfl
+    maxInnerIter mLoc = Finset.univ.sup fun p : Fin Q × Fin P ↦ mLoc p.1 p.2 := by rfl
 
 @[simp, grind =]
 theorem maxInnerIter_apply {Q P : ℕ} (mLoc : Fin Q → Fin P → ℕ) :
-    maxInnerIter mLoc = Finset.univ.sup fun p : Fin Q × Fin P ↦ mLoc p.1 p.2 := rfl
+    maxInnerIter mLoc = Finset.univ.sup fun p : Fin Q × Fin P ↦ mLoc p.1 p.2 := by rfl
 
 /-- Maximum outer-loop iteration count across `Q × P` subdomains. -/
 def maxOuterIter {Q P : ℕ} (lLoc : Fin Q → Fin P → ℕ) : ℕ :=
@@ -209,11 +209,11 @@ def maxOuterIter {Q P : ℕ} (lLoc : Fin Q → Fin P → ℕ) : ℕ :=
 
 /-- Definitional equation for `maxOuterIter`. -/
 theorem maxOuterIter_def {Q P : ℕ} (lLoc : Fin Q → Fin P → ℕ) :
-    maxOuterIter lLoc = Finset.univ.sup fun p : Fin Q × Fin P ↦ lLoc p.1 p.2 := rfl
+    maxOuterIter lLoc = Finset.univ.sup fun p : Fin Q × Fin P ↦ lLoc p.1 p.2 := by rfl
 
 @[simp, grind =]
 theorem maxOuterIter_apply {Q P : ℕ} (lLoc : Fin Q → Fin P → ℕ) :
-    maxOuterIter lLoc = Finset.univ.sup fun p : Fin Q × Fin P ↦ lLoc p.1 p.2 := rfl
+    maxOuterIter lLoc = Finset.univ.sup fun p : Fin Q × Fin P ↦ lLoc p.1 p.2 := by rfl
 
 /-- Worst-case total DD iteration count `ρ^{DD} = (max m_{ji}) * (max l_{ji})`. -/
 def rhoDD {Q P : ℕ} (mLoc lLoc : Fin Q → Fin P → ℕ) : ℕ :=
@@ -221,11 +221,11 @@ def rhoDD {Q P : ℕ} (mLoc lLoc : Fin Q → Fin P → ℕ) : ℕ :=
 
 /-- Definitional equation for `rhoDD`. -/
 theorem rhoDD_def {Q P : ℕ} (mLoc lLoc : Fin Q → Fin P → ℕ) :
-    rhoDD mLoc lLoc = maxInnerIter mLoc * maxOuterIter lLoc := rfl
+    rhoDD mLoc lLoc = maxInnerIter mLoc * maxOuterIter lLoc := by rfl
 
 @[simp, grind =]
 theorem rhoDD_apply {Q P : ℕ} (mLoc lLoc : Fin Q → Fin P → ℕ) :
-    rhoDD mLoc lLoc = maxInnerIter mLoc * maxOuterIter lLoc := rfl
+    rhoDD mLoc lLoc = maxInnerIter mLoc * maxOuterIter lLoc := by rfl
 
 /-- Repaired iteration bound: if every subdomain strictly improves both `m_{ji} < m_G` and
 `l_{ji} < l_G`, then `rhoDD mLoc lLoc < mG * lG`. -/
@@ -283,7 +283,7 @@ end ComplexityAndIterations
 
 section ScaleUpAndLimits
 
-/-- Polynomial scale-up lower bound (`\eqref{scaleup}`):
+/-- Polynomial scale-up lower bound (Proposition 6.4, Eq. (55)):
 `Sc_{QP} ≥ (ρ_G / ρ_{DD}) * weakScaleupAlpha P N_{loc} QP * QP ^ (deg(P) - 1)` when `1 ≤ deg(P)`,
 `0 < QP`, `0 < ρ_{DD}`, `0 ≤ ρ_G`, `0 ≤ P(QP * N_{loc})`, and `0 < P(N_{loc})`. -/
 theorem scaleupFactor_ge_of_polynomial_bounds {QP : ℕ} (hQP : 0 < QP)
@@ -321,7 +321,7 @@ theorem scaleupFactor_ge_of_polynomial_bounds {QP : ℕ} (hQP : 0 < QP)
       rhoG * P.eval ((QP : ℝ) * N_loc) / ((QP : ℝ) * (rhoDD * P.eval N_loc)) := by field_simp
   exact heq.le
 
-/-- Uniform-grid scale-up lower bound (`\eqref{scaleup}`, `lines 1163–1170`):
+/-- Uniform-grid scale-up lower bound (Proposition 6.4, Eq. (55), `lines 1163–1170`):
 for a uniform decomposition `g : UniformDecompGrid` (`hg : g.IsUniform`), nonzero polynomial `P`
 with `1 ≤ P.natDegree`, positive `P(N_loc)` and `P(N)`, positive local iteration bound
 `0 < rhoDDVal`, positive local runtime `0 < T_loc ≤ rhoDDVal * P(N_loc)`, and global runtime
@@ -507,7 +507,7 @@ theorem weakScaleupAlpha_qp_limit_mem_Ioc {P : Polynomial ℝ} (hlead : 0 < P.le
     Finset.sum_nonneg fun k _ ↦ mul_nonneg (hc k) (pow_nonneg hN.le k)
   linarith
 
-/-- Corollary `\label{corscaleup}` (large-local-size limit): for any fixed `0 < QP` and nonzero
+/-- Corollary 6.6 (large-local-size limit): for any fixed `0 < QP` and nonzero
 polynomial `P`, `weakScaleupAlpha P N_loc QP → 1` as `N_loc → ∞`. -/
 theorem tendsto_weakScaleupAlpha_nloc {P : Polynomial ℝ} (hP : P ≠ 0) {QP : ℕ} (hQP : 0 < QP) :
     Tendsto (fun N_loc : ℝ ↦ weakScaleupAlpha P N_loc QP) atTop (𝓝 1) := by
@@ -546,7 +546,7 @@ theorem tendsto_weakScaleupAlpha_nloc {P : Polynomial ℝ} (hP : P ≠ 0) {QP : 
   dsimp only [P1, Q1, q]
   simp [Polynomial.eval_comp]
 
-/-- Corollary `\label{corscaleup}` (part 2): for fixed `QP > 0`, as `N_loc → ∞`, the asymptotic
+/-- Corollary 6.6 (part 2): for fixed `QP > 0`, as `N_loc → ∞`, the asymptotic
 scale-up lower bound converges to `(ρ_G / ρ_DD) * QP ^ (deg(P) - 1)`. -/
 theorem tendsto_scaleup_nloc {P : Polynomial ℝ} (hP : P ≠ 0) {QP : ℕ} (hQP : 0 < QP)
     (rhoG rhoDD : ℝ) :
@@ -557,8 +557,8 @@ theorem tendsto_scaleup_nloc {P : Polynomial ℝ} (hP : P ≠ 0) {QP : ℕ} (hQP
     (tendsto_weakScaleupAlpha_nloc hP hQP)).mul_const ((QP : ℝ) ^ (P.natDegree - 1))
   simpa only [mul_one] using h
 
-/-- Positivity of the fixed-`QP` asymptotic scale-up limit (`const ≠ 0` in Corollary
-`\label{corscaleup}`, `line 1199`): `(ρ_G / ρ_DD) * QP ^ (deg(P) - 1) > 0` when `0 < ρ_G`,
+/-- Positivity of the fixed-`QP` asymptotic scale-up limit (`const ≠ 0` in
+Corollary 6.6, `line 1199`): `(ρ_G / ρ_DD) * QP ^ (deg(P) - 1) > 0` when `0 < ρ_G`,
 `0 < ρ_DD`, and `0 < QP`. -/
 theorem tendsto_scaleup_nloc_pos {P : Polynomial ℝ} {QP : ℕ} (hQP : 0 < QP)
     {rhoG rhoDD : ℝ} (hrhoG : 0 < rhoG) (hrhoDD : 0 < rhoDD) :
@@ -583,7 +583,7 @@ theorem tendsto_scaleup_qp_diverges {P : Polynomial ℝ} (hP : P ≠ 0) (hdeg : 
     (tendsto_pow_atTop (by omega)).comp tendsto_natCast_atTop_atTop
   exact hα.pos_mul_atTop hcPos hpow
 
-/-- Literally printed degree-2 attenuation ratio from `\eqref{scaleup}` (`line 1172`). -/
+/-- Literally printed degree-2 attenuation ratio from Eq. (55) (`line 1172`). -/
 noncomputable def printedScaleupAlpha (a0 a1 a2 N_loc QP : ℝ) : ℝ :=
   (a2 + a1 / (QP * N_loc) + a0 / N_loc ^ 2) /
     (a2 + a1 * (QP / N_loc) + a0 * (QP / N_loc) ^ 2)
@@ -592,13 +592,13 @@ noncomputable def printedScaleupAlpha (a0 a1 a2 N_loc QP : ℝ) : ℝ :=
 theorem printedScaleupAlpha_def (a0 a1 a2 N_loc QP : ℝ) :
     printedScaleupAlpha a0 a1 a2 N_loc QP =
       (a2 + a1 / (QP * N_loc) + a0 / N_loc ^ 2) /
-        (a2 + a1 * (QP / N_loc) + a0 * (QP / N_loc) ^ 2) := rfl
+        (a2 + a1 * (QP / N_loc) + a0 * (QP / N_loc) ^ 2) := by rfl
 
 @[simp, grind =]
 theorem printedScaleupAlpha_apply (a0 a1 a2 N_loc QP : ℝ) :
     printedScaleupAlpha a0 a1 a2 N_loc QP =
       (a2 + a1 / (QP * N_loc) + a0 / N_loc ^ 2) /
-        (a2 + a1 * (QP / N_loc) + a0 * (QP / N_loc) ^ 2) := rfl
+        (a2 + a1 * (QP / N_loc) + a0 * (QP / N_loc) ^ 2) := by rfl
 
 /-- Erratum 7b disproof: `printedScaleupAlpha` disagrees with `weakScaleupAlpha` at
 `(1, 1, 1, 2, 4)` and decays to `0` as `QP → ∞` whenever `a_0 ≠ 0`, violating `β ∈ (0, 1]`. -/
@@ -634,7 +634,7 @@ end ScaleUpAndLimits
 
 section SurfaceToVolumeAndMeasured
 
-/-- Surface-to-volume ratio theorem (`\label{surfacetovolume}`, `lines 1221–1234`) for a uniform
+/-- Surface-to-volume ratio theorem (Theorem 6.7, Eq. (56), `lines 1221–1234`) for a uniform
 bidirectional decomposition: `S / V = 2 * (1 / D_t + 1 / D_s)`. -/
 theorem ddSurfaceToVolume_of_uniform {g : UniformDecompGrid} (hg : g.IsUniform) :
     g.ddSurfaceToVolume = 2 * ((g.dtSteps : ℝ)⁻¹ + (g.dsNodes : ℝ)⁻¹) :=
@@ -718,15 +718,15 @@ noncomputable def parallelMeasuredScaleup (QP : ℕ) (s_loc T_flop T_oh : ℝ) :
 theorem parallelMeasuredScaleup_def (QP : ℕ) (s_loc T_flop T_oh : ℝ) :
     parallelMeasuredScaleup QP s_loc T_flop T_oh =
       if QP = 0 ∨ s_loc = 0 ∨ T_flop / s_loc + T_oh = 0 then 0
-      else T_flop / ((QP : ℝ) * (T_flop / s_loc + T_oh)) := rfl
+      else T_flop / ((QP : ℝ) * (T_flop / s_loc + T_oh)) := by rfl
 
 @[simp, grind =]
 theorem parallelMeasuredScaleup_apply (QP : ℕ) (s_loc T_flop T_oh : ℝ) :
     parallelMeasuredScaleup QP s_loc T_flop T_oh =
       if QP = 0 ∨ s_loc = 0 ∨ T_flop / s_loc + T_oh = 0 then 0
-      else T_flop / ((QP : ℝ) * (T_flop / s_loc + T_oh)) := rfl
+      else T_flop / ((QP : ℝ) * (T_flop / s_loc + T_oh)) := by rfl
 
-/-- Exact overhead factorization (`\eqref{alpha}`): when `0 < QP`, `0 < s_loc`, `0 < T_flop`, and
+/-- Exact overhead factorization (Eq. (59)): when `0 < QP`, `0 < s_loc`, `0 < T_flop`, and
 `0 ≤ T_oh`, `parallelMeasuredScaleup QP s_loc T_flop T_oh = overheadAlpha s_loc (T_oh / T_flop) *
 (1 / QP)`. At `s_loc = 1`, this reduces to `Defs.measuredScaleup`. -/
 theorem parallelMeasuredScaleup_eq_overheadAlpha_mul {QP : ℕ} (hQP : 0 < QP)
@@ -742,7 +742,7 @@ theorem parallelMeasuredScaleup_eq_overheadAlpha_mul {QP : ℕ} (hQP : 0 < QP)
   have hQP0 : (QP : ℝ) ≠ 0 := (Nat.cast_pos.mpr hQP).ne'
   field_simp
 
-/-- Multiplicative relation `\eqref{Eq_relScale}` against general ideal scale-up `Sc`:
+/-- Multiplicative relation Eq. (58) against general ideal scale-up `Sc`:
 if `T_G = QP * Sc * T_flop` and local parallel runtime is `T_flop / s_loc + T_oh`, then
 `scaleupFactor QP T_G (T_flop / s_loc + T_oh) = overheadAlpha s_loc (T_oh / T_flop) * Sc`. -/
 theorem scaleup_parallel_eq_overheadAlpha_mul {QP : ℕ} (hQP : 0 < QP)
@@ -787,8 +787,8 @@ theorem measured_scaleup_interval_counterexample :
   · rw [overheadAlpha_def, ite_eq_right (by norm_num)]; norm_num
   · rw [overheadAlpha_def, ite_eq_right (by norm_num)]; norm_num
 
-/-- Non-degenerate intended-domain witness matching Table `\label{my-label2}` and the Section 7 SWE
-GPU configuration (`n_loc = 32`, `QP = 64 = 8 * 8`, `D_t = 32`, `D_s = 3072 = 32 * 32 * 3`,
+/-- Non-degenerate intended-domain witness matching Table 3 (`lines 1533–1553`) and the Section 7
+SWE GPU configuration (`n_loc = 32`, `QP = 64 = 8 * 8`, `D_t = 32`, `D_s = 3072 = 32 * 32 * 3`,
 `s_loc = 15.3`, quadratic complexity polynomial `P(x) = 2x^2 + 3x + 5`), verifying all joint
 uniform-grid, scale-up, attenuation, surface-to-volume, and overhead-interval bounds. -/
 theorem exists_performance_swe_witness :

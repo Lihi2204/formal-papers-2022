@@ -78,7 +78,7 @@ namespace Papers.arxiv_2203_14515
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology
 
-@[expose] public section
+public section
 
 /-- Euclidean space `ℝ^n` equipped with the standard `L²` norm. -/
 abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)

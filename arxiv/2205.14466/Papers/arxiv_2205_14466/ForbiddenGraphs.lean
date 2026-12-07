@@ -32,7 +32,7 @@ additivity (`inspp`, `insp`, `inpp`), and the canonical forbidden subgraph famil
   `ispp_le_sum_of_disjoint_no_cross_edges`, `inspp_sum`, `insp_sum`, `inpp_sum`,
   `inspp_eq_add_of_no_cross_edges`, `inpp_eq_add_of_no_cross_edges`,
   `insp_eq_add_of_no_cross_edges`.
-* **Canonical forbidden graphs (`\label{sec1.2}`, `\label{f1}`, `\label{sec2}`)**:
+* **Canonical forbidden graphs (Section 1.2, Figure 1, Section 2)**:
   `pendantCompleteGraph`, `subdividedStarOneGraph`, `triangleStarGraph`, `graphF1`, `graphF2`,
   `graphF3`, `graphF4`, `graphF5`, their `FinGraph` packagings (`FinGraph.pendantComplete`,
   `FinGraph.subdividedStarOne`, `FinGraph.triangleStar`, `FinGraph.graphF1`–`FinGraph.graphF5`),
@@ -43,14 +43,14 @@ additivity (`inspp`, `insp`, `inpp`), and the canonical forbidden subgraph famil
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2205.14466v2`):
-* `\label{sec1}`, `\label{sec1.1}`, `\label{remark-mainthm-2}`, `\label{sec-proof}`:
+* Sections 1 and 1.1, Remark 1, Section 5:
   inter-invariant inequalities, subadditivity, and disjoint-sum additivity.
-* `\label{sec1.2}`, `\label{f1}`: `subdividedStarOneGraph` ($S^*_n$), `triangleStarGraph`
+* Section 1.2, Figure 1: `subdividedStarOneGraph` ($S^*_n$), `triangleStarGraph`
   ($\tilde{S}_n$), and `graphF1`–`graphF5` ($F^{(1)}_n$–$F^{(5)}_n$).
-* `\label{sec2}`: `pendantCompleteGraph` ($K^*_n$).
+* Section 2: `pendantCompleteGraph` ($K^*_n$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14466
 
@@ -674,6 +674,7 @@ section ForbiddenGraphs
 
 /-- Vertex type for `pendantCompleteGraph n`: a clique of size `n` together with one pendant
 leaf attached to each clique vertex (`Fin n × Bool`). -/
+@[expose]
 def pendantCompleteGraph (n : ℕ) : SimpleGraph (Fin n × Bool) where
   Adj u v := (u.2 = false ∧ v.2 = false ∧ u.1 ≠ v.1) ∨
     (u.1 = v.1 ∧ ((u.2 = false ∧ v.2 = true) ∨ (u.2 = true ∧ v.2 = false)))
@@ -692,6 +693,7 @@ def pendantCompleteGraph (n : ℕ) : SimpleGraph (Fin n × Bool) where
 
 /-- Graph $S^*_n$ (`subdividedStarOneGraph n`): a center `none` joined to `n` vertices
 `some (i, false)` each joined to a leaf `some (i, true)`. -/
+@[expose]
 def subdividedStarOneGraph (n : ℕ) : SimpleGraph (Option (Fin n × Bool)) where
   Adj u v :=
     match u, v with
@@ -739,6 +741,7 @@ lemma subdividedStarOneGraph_adj_false_true_iff (n : ℕ) (i j : Fin n) :
 
 /-- Graph $\tilde{S}_n$ (`triangleStarGraph n`): obtained from $S^*_n$ by adding edges from the
 center `none` to all leaves `some (i, true)`. -/
+@[expose]
 def triangleStarGraph (n : ℕ) : SimpleGraph (Option (Fin n × Bool)) where
   Adj u v :=
     match u, v with
@@ -779,6 +782,7 @@ abbrev FTwoAttachVert (n : ℕ) : Type := Bool ⊕ (Bool × Fin n)
 
 /-- Graph $F^{(1)}_n$ (`graphF1 n`): `x₁x₂`, `x₁y₁`, `x₁z₁`, and the paths $y_1\dots y_n$ and
 $z_1\dots z_n$. -/
+@[expose]
 def graphF1 (n : ℕ) : SimpleGraph (FTwoAttachVert n) where
   Adj u v :=
     match u, v with
@@ -826,6 +830,7 @@ abbrev FOneAttachVert (n : ℕ) : Type := Option (Bool × Fin n)
 
 /-- Graph $F^{(2)}_n$ (`graphF2 n`): triangle `x₁y₁z₁` attached to the paths $y_1\dots y_n$ and
 $z_1\dots z_n$. -/
+@[expose]
 def graphF2 (n : ℕ) : SimpleGraph (FOneAttachVert n) where
   Adj u v :=
     match u, v with
@@ -873,6 +878,7 @@ abbrev FNBranchVert (n : ℕ) : Type := Fin n ⊕ (Bool × Fin n)
 
 /-- Graph $F^{(3)}_n$ (`graphF3 n`): `x_k y₁`, `x_k z₁` for all `k : Fin n`, plus paths
 $y_1\dots y_n$ and $z_1\dots z_n$. -/
+@[expose]
 def graphF3 (n : ℕ) : SimpleGraph (FNBranchVert n) where
   Adj u v :=
     match u, v with
@@ -913,6 +919,7 @@ lemma graphF3_adj (n : ℕ) (u v : FNBranchVert n) :
 
 /-- Graph $F^{(4)}_n$ (`graphF4 n`): `x₁, x₂` both joined to `y₁` and `z₁`, plus paths
 $y_1\dots y_n$ and $z_1\dots z_n$. -/
+@[expose]
 def graphF4 (n : ℕ) : SimpleGraph (FTwoAttachVert n) where
   Adj u v :=
     match u, v with
@@ -952,6 +959,7 @@ lemma graphF4_adj (n : ℕ) (u v : FTwoAttachVert n) :
   rcases u with a | p <;> rcases v with b | q <;> simp
 
 /-- Graph $F^{(5)}_n$ (`graphF5 n`): $F^{(4)}_n$ together with the edge `x₁x₂`. -/
+@[expose]
 def graphF5 (n : ℕ) : SimpleGraph (FTwoAttachVert n) where
   Adj u v :=
     match u, v with
@@ -994,34 +1002,42 @@ lemma graphF5_adj (n : ℕ) (u v : FTwoAttachVert n) :
   rcases u with a | p <;> rcases v with b | q <;> simp
 
 /-- `FinGraph` packaging of `pendantCompleteGraph n`. -/
+@[expose]
 noncomputable def FinGraph.pendantComplete (n : ℕ) : FinGraph :=
   FinGraph.ofSimpleGraph (pendantCompleteGraph n)
 
 /-- `FinGraph` packaging of `subdividedStarOneGraph n`. -/
+@[expose]
 noncomputable def FinGraph.subdividedStarOne (n : ℕ) : FinGraph :=
   FinGraph.ofSimpleGraph (subdividedStarOneGraph n)
 
 /-- `FinGraph` packaging of `triangleStarGraph n`. -/
+@[expose]
 noncomputable def FinGraph.triangleStar (n : ℕ) : FinGraph :=
   FinGraph.ofSimpleGraph (triangleStarGraph n)
 
 /-- `FinGraph` packaging of `graphF1 n`. -/
+@[expose]
 noncomputable def FinGraph.graphF1 (n : ℕ) : FinGraph :=
   FinGraph.ofSimpleGraph (Papers.arxiv_2205_14466.graphF1 n)
 
 /-- `FinGraph` packaging of `graphF2 n`. -/
+@[expose]
 noncomputable def FinGraph.graphF2 (n : ℕ) : FinGraph :=
   FinGraph.ofSimpleGraph (Papers.arxiv_2205_14466.graphF2 n)
 
 /-- `FinGraph` packaging of `graphF3 n`. -/
+@[expose]
 noncomputable def FinGraph.graphF3 (n : ℕ) : FinGraph :=
   FinGraph.ofSimpleGraph (Papers.arxiv_2205_14466.graphF3 n)
 
 /-- `FinGraph` packaging of `graphF4 n`. -/
+@[expose]
 noncomputable def FinGraph.graphF4 (n : ℕ) : FinGraph :=
   FinGraph.ofSimpleGraph (Papers.arxiv_2205_14466.graphF4 n)
 
 /-- `FinGraph` packaging of `graphF5 n`. -/
+@[expose]
 noncomputable def FinGraph.graphF5 (n : ℕ) : FinGraph :=
   FinGraph.ofSimpleGraph (Papers.arxiv_2205_14466.graphF5 n)
 
@@ -1187,42 +1203,50 @@ lemma FinGraph.connected_graphF5 {n : ℕ} (hn : 1 ≤ n) : (FinGraph.graphF5 n)
   FinGraph.connected_ofSimpleGraph.mpr (Papers.arxiv_2205_14466.connected_graphF5 hn)
 
 /-- Canonical isomorphism between `FinGraph.pendantComplete n` and `pendantCompleteGraph n`. -/
+@[expose]
 noncomputable def FinGraph.isoPendantComplete (n : ℕ) :
     (FinGraph.pendantComplete n).2 ≃g pendantCompleteGraph n :=
   FinGraph.isoOfSimpleGraph (pendantCompleteGraph n)
 
 /-- Canonical isomorphism between `FinGraph.subdividedStarOne n` and
 `subdividedStarOneGraph n`. -/
+@[expose]
 noncomputable def FinGraph.isoSubdividedStarOne (n : ℕ) :
     (FinGraph.subdividedStarOne n).2 ≃g subdividedStarOneGraph n :=
   FinGraph.isoOfSimpleGraph (subdividedStarOneGraph n)
 
 /-- Canonical isomorphism between `FinGraph.triangleStar n` and `triangleStarGraph n`. -/
+@[expose]
 noncomputable def FinGraph.isoTriangleStar (n : ℕ) :
     (FinGraph.triangleStar n).2 ≃g triangleStarGraph n :=
   FinGraph.isoOfSimpleGraph (triangleStarGraph n)
 
 /-- Canonical isomorphism between `FinGraph.graphF1 n` and `graphF1 n`. -/
+@[expose]
 noncomputable def FinGraph.isoGraphF1 (n : ℕ) :
     (FinGraph.graphF1 n).2 ≃g Papers.arxiv_2205_14466.graphF1 n :=
   FinGraph.isoOfSimpleGraph (Papers.arxiv_2205_14466.graphF1 n)
 
 /-- Canonical isomorphism between `FinGraph.graphF2 n` and `graphF2 n`. -/
+@[expose]
 noncomputable def FinGraph.isoGraphF2 (n : ℕ) :
     (FinGraph.graphF2 n).2 ≃g Papers.arxiv_2205_14466.graphF2 n :=
   FinGraph.isoOfSimpleGraph (Papers.arxiv_2205_14466.graphF2 n)
 
 /-- Canonical isomorphism between `FinGraph.graphF3 n` and `graphF3 n`. -/
+@[expose]
 noncomputable def FinGraph.isoGraphF3 (n : ℕ) :
     (FinGraph.graphF3 n).2 ≃g Papers.arxiv_2205_14466.graphF3 n :=
   FinGraph.isoOfSimpleGraph (Papers.arxiv_2205_14466.graphF3 n)
 
 /-- Canonical isomorphism between `FinGraph.graphF4 n` and `graphF4 n`. -/
+@[expose]
 noncomputable def FinGraph.isoGraphF4 (n : ℕ) :
     (FinGraph.graphF4 n).2 ≃g Papers.arxiv_2205_14466.graphF4 n :=
   FinGraph.isoOfSimpleGraph (Papers.arxiv_2205_14466.graphF4 n)
 
 /-- Canonical isomorphism between `FinGraph.graphF5 n` and `graphF5 n`. -/
+@[expose]
 noncomputable def FinGraph.isoGraphF5 (n : ℕ) :
     (FinGraph.graphF5 n).2 ≃g Papers.arxiv_2205_14466.graphF5 n :=
   FinGraph.isoOfSimpleGraph (Papers.arxiv_2205_14466.graphF5 n)

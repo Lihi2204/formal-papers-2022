@@ -26,10 +26,10 @@ nets, and the resulting coupled dual-net upper bound on the squared periodic $L_
 
 ## Main declarations
 
-- `Papers.«arxiv-2212.05747».binaryDigitSum`, `binaryDigitSum_two_pow`,
+- `Papers.arxiv_2212_05747.binaryDigitSum`, `binaryDigitSum_two_pow`,
   `binaryDigitSum_two_pow_sub_one`, `binaryDigitSum_le_const_mul_log`,
   `binaryDigitSum_two_pow_sub_one_eq_log`: base-2 sum-of-digits function $S(N)$ and its
-  asymptotic and exact properties from the Remark in Section 1.
+  asymptotic and exact properties from Remark 3 in Section 1.
 - `dyadicPrefix`, `sum_range_eq_dyadic_blocks`: partition of $\{0, \dots, N - 1\}$ into $S(N)$
   dyadic blocks of size $2^m$.
 - `digitalSeqPoint_dyadicPrefix_add`, `sum_walsh2Multi_dyadicBlock`: block digital-shift identity
@@ -40,10 +40,10 @@ nets, and the resulting coupled dual-net upper bound on the squared periodic $L_
 ## Source correspondence
 
 - `main.tex` (`arXiv:2212.05747v1`):
-  - Section 1, Remark (lines 161--163): `binaryDigitSum_two_pow`,
+  - Section 1, Remark 3 (lines 161--163): `binaryDigitSum_two_pow`,
     `binaryDigitSum_two_pow_sub_one`, `binaryDigitSum_le_const_mul_log`,
     `binaryDigitSum_two_pow_sub_one_eq_log`.
-  - Section 3, proof of `\label{thm2}` (lines 423--495, `\eqref{bd:l2per1}`): `dyadicPrefix`,
+  - Section 3, proof of Theorem 9 (paper Theorem 2, lines 423--495, Eq. (12)): `dyadicPrefix`,
     `digitalSeqPoint_dyadicPrefix_add`, `sum_walsh2Multi_dyadicBlock`,
     `seqPeriodicL2Discrepancy_sq_le_dualPairSum`.
 
@@ -416,7 +416,8 @@ theorem digitalSeqPoint_dyadicPrefix_add {d α : ℕ} {C : DigitalSeqMatrix d}
     digitalNetPoint_isDyadicRational _ _ j
   have hS : IsDyadicRational (digitalSeqPoint C (dyadicPrefix N m) j) :=
     digitalSeqPoint_isDyadicRational C _ j
-  refine eq_of_isDyadicRational_realDigit_eq hL (dyadicAdd_isDyadicRational hN hS) fun r ↦ ?_
+  refine eq_of_isDyadicRational_realDigit_eq hL
+    (by rw [dyadicAddVec_apply]; exact dyadicAdd_isDyadicRational hN hS) fun r ↦ ?_
   rw [realDigit_digitalSeqPoint, dyadicAddVec_apply, realDigit_dyadicAdd hN hS,
     realDigit_digitalNetPoint, realDigit_digitalSeqPoint]
   set P := dyadicPrefix N m

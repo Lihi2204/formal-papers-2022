@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Polekhin, "Asymptotically Stable
-   Non-Falling Solutions of the Kapitza-Whitney Pendulum", arXiv:2205.12057 (v1),
+   Non-Falling Solutions of the Kapitza-Whitney Pendulum", arXiv:2205.12057 (v2),
    https://arxiv.org/abs/2205.12057. Original paper copyright (c) 2022 Ivan Polekhin, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Analysis.ODE.Gronwall.TwoSided
 
 /-!
-# Small Horizontal Forcing and Periodic Branches for the Averaged System (`arXiv:2205.12057v1`)
+# Small Horizontal Forcing and Periodic Branches for the Averaged System (`arXiv:2205.12057v2`)
 
 This module formalizes Proposition 1 and the repaired Theorem 1 bridge of Section 3.1 of Ivan
 Polekhin's preprint (`main.tex`, lines 155--212) on the averaged

@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Identifying Positively Invariant Sets and Preliminary Trajectory Bounds
 
 This module formalizes Subsections 4.2 and the
-first half of Subsection 4.3 of `arXiv:2202.00223v1`
+first half of Subsection 4.3 of `arXiv:2202.00223v2`
 (`arXiv:2202.00223`) under standard Lean axioms:
 
 * Seed and extremal states $\mathbf{y}^{\zeta,\delta}, \hat{\mathbf{y}}^{\zeta,\delta},
@@ -54,7 +54,7 @@ first half of Subsection 4.3 of `arXiv:2202.00223v1`
 
 ## Formalization Notes
 
-* In Lemma  (`main.tex` line 919 of `arXiv:2202.00223v1`), the displayed
+* In Lemma  (`main.tex` line 919 of `arXiv:2202.00223v2`), the displayed
   conclusion prints macro `\o` ($x^{\mathtt{b}}(t) \le \eta'$, an anticoordinating benchmark
   compared against a coordinating benchmark) instead of `\oo` ($x^{\mathtt{c}}(t) \le \eta'$).
   Lines 713, 939–951 (proof of Lemma ), and Lemma  confirm that the

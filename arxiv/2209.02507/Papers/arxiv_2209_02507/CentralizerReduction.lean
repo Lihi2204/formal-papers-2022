@@ -23,9 +23,8 @@ standard Lean axioms.
 
 ## Source correspondence & formalization notes
 
-- `main.tex` (`arXiv:2209.02507`), Section 3 (`\label{lem3.1}`,
-  `\label{lem3.2}`, `\label{lem3.3}`, `\label{Pr3.4}`, `\label{pr3.3}`, `\label{ll}`,
-  `\label{pr3.6}`, `\label{pro3.8}`).
+- `main.tex` (`arXiv:2209.02507`), Section 3 (`lines 259–488`: Lemmas 3.1–3.3, Propositions
+  3.4–3.5, Lemma 3.6, Propositions 3.7–3.8).
 - Lemma 3.2 omits `x ∈ C_L(A)` (`not_lem3_2_unrestricted` gives a 6-dimensional counterexample over
   every field `K`; `bracket_self_ne_zero_of_mem_odd_sdiff_of_mem_centralizer` proves the sharp
   bound). Proposition 3.7's hypotheses `b(L) = (1, 1)` and `b_A(L) = (0, 0)` are inconsistent over
@@ -616,7 +615,7 @@ private lemma counterex_bracket_eq (K : Type*) [Field K] (x y : CounterexSpace K
 
 /-! ### Main Section 3 theorems -/
 
-/-- **Lemma 3.1 (`\label{lem3.1}`)**: If `(L, ℒ)` is a nilpotent Lie superalgebra with
+/-- **Lemma 3.1 (`main.tex:259`)**: If `(L, ℒ)` is a nilpotent Lie superalgebra with
 superbreadth `(0, r)` (`r ≥ 2`) and `A` is a maximal abelian graded ideal, then `C_L(A) = A`. -/
 theorem centralizerSubmodule_eq_of_hasSuperbreadth_zero_left {K L : Type*} [Field K]
     [AddCommGroup L] [Module K L] (ℒ : ZMod 2 → Submodule K L)
@@ -640,7 +639,7 @@ theorem centralizerSubmodule_eq_of_hasSuperbreadth_zero_left {K L : Type*} [Fiel
     · exact h11 x hxi x hxi
   exact hxA (mem_of_isMaximalAbelianIdeal_adjoin ℒ hA hxi hxC hbrA hxx)
 
-/-- **Lemma 3.2 (`\label{lem3.2}`, sharp repair)**: If `(L, ℒ)` is a Lie superalgebra with
+/-- **Lemma 3.2 (`main.tex:266`, sharp repair)**: If `(L, ℒ)` is a Lie superalgebra with
 `HasSuperbreadth ℒ r 0` (`r ≥ 2`), `A` is a maximal abelian graded ideal, `[L₀, L₀] = 0`, and
 `x ∈ ℒ 1 \ A` centralizes `A`, then `[x, x] ≠ 0`. -/
 theorem bracket_self_ne_zero_of_mem_odd_sdiff_of_mem_centralizer {K L : Type*} [Field K]
@@ -699,7 +698,7 @@ theorem bracket_self_ne_zero_of_mem_odd_sdiff_of_mem_centralizer {K L : Type*} [
 
 section
 universe u
-/-- **Lemma 3.2 (`\label{lem3.2}`, counterexample without `x ∈ C_L(A)`)**: Over every field `K`,
+/-- **Lemma 3.2 (`main.tex:266`, counterexample without `x ∈ C_L(A)`)**: Over every field `K`,
 there exists a 6-dimensional nilpotent Lie superalgebra `(L, ℒ)` with `HasSuperbreadth ℒ 2 0` and
 `[L₀, L₀] = 0`, together with a maximal abelian graded ideal `A` and an element `e₂ ∈ ℒ 1 \ A`
 satisfying `[e₂, e₂] = 0`. -/
@@ -809,7 +808,7 @@ theorem not_lem3_2_unrestricted (K : Type u) [Field K] :
     inferInstance, hnilp, hsb, h00, A, e₂, hA_max, he2_mem, he2_notA, he2_sq⟩
 end
 
-/-- **Lemma 3.3 (`\label{lem3.3}`)**: If `(L, ℒ)` is a finite-dimensional nilpotent Lie
+/-- **Lemma 3.3 (`main.tex:278`)**: If `(L, ℒ)` is a finite-dimensional nilpotent Lie
 superalgebra over a field of characteristic `≠ 2` with `HasSuperbreadth ℒ r s` (`r ≥ 1`) and `A`
 is a maximal abelian graded ideal with `HasSubSuperbreadth ℒ A 0 0`, then
 `ℒ 0 = A ⊓ ℒ 0 = Z(L) ⊓ ℒ 0` and `[L₀, L₀] = 0`. -/
@@ -971,7 +970,7 @@ theorem even_eq_center_and_bracket_even_even_eq_zero {K L : Type*} [Field K] [Ne
   have hxZ : x ∈ centerSubmodule ℒ := (h0Z ▸ hx).1
   exact (mem_centerSubmodule_iff ℒ).mp hxZ y
 
-/-- **Proposition 3.4 (`\label{Pr3.4}`)**: If `(L, ℒ)` is a finite-dimensional nilpotent Lie
+/-- **Proposition 3.4 (`main.tex:291`)**: If `(L, ℒ)` is a finite-dimensional nilpotent Lie
 superalgebra over a field of characteristic `≠ 2` with `HasSuperbreadth ℒ 2 0` and `A` is a
 maximal abelian graded ideal with `HasSubSuperbreadth ℒ A 0 0`, then either
 `superdim [L, L] = (2, 0)` or `superdim [L, L] = (3, 0)` and `quotSuperdim (Z(L)) = (0, 2)`. -/
@@ -1186,7 +1185,7 @@ theorem pr3_4 {K L : Type*} [Field K] [NeZero (2 : K)] [AddCommGroup L] [Module 
       exact (Submodule.finrank_mono hder_le_sp).trans hsp3
     exact ⟨Prod.ext (by omega) hsdim2, hq_eq⟩
 
-/-- **Proposition 3.5 (`\label{pr3.3}`)**: There is no finite-dimensional nilpotent Lie superalgebra
+/-- **Proposition 3.5 (`main.tex:327`)**: There is no finite-dimensional nilpotent Lie superalgebra
 `(L, ℒ)` with `HasSuperbreadth ℒ 0 2` admitting a maximal abelian graded ideal `A` with
 `HasSubSuperbreadth ℒ A 0 0`. -/
 theorem not_hasSuperbreadth_zero_two_of_subSuperbreadth_zero {K L : Type*} [Field K]
@@ -1207,7 +1206,7 @@ theorem not_hasSuperbreadth_zero_two_of_subSuperbreadth_zero {K L : Type*} [Fiel
   have htot2 : totalBreadth ℒ = 2 := by simpa using hb.1
   omega
 
-/-- **Lemma 3.6 (`\label{ll}`)**: If `(L, ℒ)` is a finite-dimensional nilpotent Lie superalgebra
+/-- **Lemma 3.6 (`main.tex:334`)**: If `(L, ℒ)` is a finite-dimensional nilpotent Lie superalgebra
 with `HasSuperbreadth ℒ 1 1`, then there exists `x : L` with `HasElemSuperbreadth ℒ x 1 1`. -/
 theorem exists_hasElemSuperbreadth_one_one {K L : Type*} [Field K] [AddCommGroup L] [Module K L]
     [Module.Finite K L] (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ]
@@ -1324,7 +1323,7 @@ theorem exists_hasElemSuperbreadth_one_one {K L : Type*} [Field K] [AddCommGroup
       simpa only [zero_add] using bracket_mem_grading hy₀ hy₁
     · exact ⟨x, hmake x hx hx0 hx1⟩
 
-/-- **Proposition 3.7 (`\label{pr3.6}`, sharpness via Lemma 3.3)**: Over any field of
+/-- **Proposition 3.7 (`main.tex:344`, sharpness via Lemma 3.3)**: Over any field of
 characteristic `≠ 2`, no finite-dimensional nilpotent Lie superalgebra `(L, ℒ)` has both
 `HasSuperbreadth ℒ 1 1` and a maximal abelian graded ideal `A` with `HasSubSuperbreadth ℒ A 0 0`. -/
 theorem not_hasSuperbreadth_one_one_of_subSuperbreadth_zero {K L : Type*} [Field K] [NeZero (2 : K)]
@@ -1340,7 +1339,7 @@ theorem not_hasSuperbreadth_one_one_of_subSuperbreadth_zero {K L : Type*} [Field
     (bracket_zero_one_eq_zero_of_derived_inf_one_eq_bot ℒ).mpr h01
   exact one_ne_zero (((hasSuperbreadth_iff ℒ).mp hb).2.2.mpr hder1)
 
-/-- **Proposition 3.7 (`\label{pr3.6}`)**: Under `HasSuperbreadth ℒ 1 1` and
+/-- **Proposition 3.7 (`main.tex:344`)**: Under `HasSuperbreadth ℒ 1 1` and
 `HasSubSuperbreadth ℒ A 0 0` over a field of characteristic `≠ 2`, the classification disjunction
 holds (vacuously, by `not_hasSuperbreadth_one_one_of_subSuperbreadth_zero`). -/
 theorem pr3_6 {K L : Type*} [Field K] [NeZero (2 : K)] [AddCommGroup L] [Module K L]
@@ -1362,7 +1361,7 @@ private lemma finrank_comap_subtype_eq_of_le {K L : Type*} [DivisionRing K] [Add
   exact (Submodule.equivMapOfInjective A.subtype (Submodule.subtype_injective A)
     (Z.comap A.subtype)).finrank_eq
 
-/-- **Proposition 3.8 (i) (`\label{pro3.8}`)**: If `A` is a maximal abelian graded ideal of a
+/-- **Proposition 3.8 (i) (`main.tex:425`)**: If `A` is a maximal abelian graded ideal of a
 finite-dimensional nilpotent Lie superalgebra `(L, ℒ)` with `HasSubSuperbreadth ℒ A r₁ s₁`
 (`r₁ + s₁ = 1`) and `ker (ad x|_A)` is independent of `x ∈ L \ C_L(A)`, then `A / Z(L)` has
 total dimension `1` and `A ⊓ ker (ad z) = Z(L)` for every `z ∈ T_A`. -/
@@ -1462,7 +1461,7 @@ private lemma finrank_sup_ker_add_elemBreadth_eq {K L : Type*} [Field K] [AddCom
   have hcomap_fin := finrank_comap_subtype_eq_of_le (hA.centerSubmodule_le ℒ)
   rw [hinf z hz] at hsup; omega
 
-/-- **Proposition 3.8 (ii) (`\label{pro3.8}`)**: Under the hypotheses of Proposition 3.8, if
+/-- **Proposition 3.8 (ii) (`main.tex:425`)**: Under the hypotheses of Proposition 3.8, if
 `C_L(A)` is abelian, then `dim M_z + b(z) = dim L + 1` for every `z ∈ T_A`. -/
 theorem pro3_8_ii {K L : Type*} [Field K] [AddCommGroup L] [Module K L] [Module.Finite K L]
     (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
@@ -1476,7 +1475,7 @@ theorem pro3_8_ii {K L : Type*} [Field K] [AddCommGroup L] [Module K L] [Module.
   rw [centralizerKerSum_def, hA.centralizerSubmodule_eq_of_isAbelian ℒ hab]
   exact finrank_sup_ker_add_elemBreadth_eq ℒ hN hA hsub hrs hker hz
 
-/-- **Proposition 3.8 (iii) (`\label{pro3.8}`)**: Under the hypotheses of Proposition 3.8, if
+/-- **Proposition 3.8 (iii) (`main.tex:425`)**: Under the hypotheses of Proposition 3.8, if
 `C_L(A)` is non-abelian, then `dim L < dim M_z + b(z)` for every `z ∈ T_A`. -/
 theorem pro3_8_iii {K L : Type*} [Field K] [AddCommGroup L] [Module K L] [Module.Finite K L]
     (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]

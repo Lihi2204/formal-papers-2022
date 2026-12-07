@@ -1,16 +1,18 @@
-# A Short Proof of Ledoit–Péché's RIE Formula for Covariance Matrices (`arXiv:2201.05690v2`)
+# A Short Proof of Ledoit–Péché's RIE Formula for Covariance Matrices (`arXiv:2201.05690v5`)
 
-Lean 4 formalization of Florent Benaych-Georges, *"A short proof of Ledoit-Péché's RIE formula for covariance matrices"* (`arXiv:2201.05690v2`), inside `namespace Papers.arxiv_2201_05690`.
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Florent Benaych-Georges, *"A short proof of Ledoit-Péché's RIE formula for covariance matrices"* (`arXiv:2201.05690v5`), inside `namespace Papers.arxiv_2201_05690`.
 
 ## Formalization Notes
 
-Source paper: Florent Benaych-Georges, *A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v2` (submitted 2022-01-14, revised 2023-04-30, https://arxiv.org/abs/2201.05690).
+Source paper: Florent Benaych-Georges, *A short proof of Ledoit-Péché's RIE formula for covariance matrices*, `arXiv:2201.05690v5` (submitted 2022-01-14, revised 2023-04-30, https://arxiv.org/abs/2201.05690).
 
-The main result of the paper (Theorem 1.1 and Equation (5)) and all appendix results (Stieltjes inversion in Equation (10), Stein's formula in Proposition 2.1 and Corollary 2.2, and Gaussian Poincaré / Lipschitz concentration in Proposition 2.3) hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). During formalization, two minor statement discrepancies in auxiliary formulas of `arXiv:2201.05690v2` were identified and accompanied by machine-checked counterexamples and adjusted formulations.
+The main result of the paper (Theorem 1.1 and Equation (5)) and all appendix results (Stieltjes inversion in Equation (10), Stein's formula in Proposition 2.1 and Corollary 2.2, and Gaussian Poincaré / Lipschitz concentration in Proposition 2.3) hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). During formalization, two minor statement discrepancies in auxiliary formulas of `arXiv:2201.05690v5` were identified and accompanied by machine-checked counterexamples and adjusted formulations.
 
 ### 1. Stieltjes-Ratio Formula at Repeated Empirical Eigenvalues (Section 1, Equation (4))
 
-- **Compiled statement (`arXiv:2201.05690v2`, Section 1, Equation (4))**:
+- **Compiled statement (`arXiv:2201.05690v5`, Section 1, Equation (4))**:
   For an orthonormal eigenbasis $\mathbf{u}_1, \dots, \mathbf{u}_n$ of the empirical covariance matrix $\mathbf{E}$ with eigenvalues $\lambda_1, \dots, \lambda_n$ and $\hat{\lambda}_k := \mathbf{u}_k' \Sigma \mathbf{u}_k$, the paper states that for any $\varepsilon > 0$ such that $[\lambda_k - \varepsilon, \lambda_k + \varepsilon] \cap \{\lambda_1, \dots, \lambda_n\} = \{\lambda_k\}$,
   $$\hat{\lambda}_k = \lim_{\eta \to 0} \frac{\int_{\lambda_k - \varepsilon}^{\lambda_k + \varepsilon} \operatorname{Im} L(x + \mathrm{i}\eta)\,\mathrm{d}x}{\int_{\lambda_k - \varepsilon}^{\lambda_k + \varepsilon} \operatorname{Im} G(x + \mathrm{i}\eta)\,\mathrm{d}x}.$$
 - **Note**:
@@ -26,7 +28,7 @@ The main result of the paper (Theorem 1.1 and Equation (5)) and all appendix res
 
 ### 2. Vanishing Aspect Ratio $q = n / T \to 0$ in Lemma 1.4 (Section 1)
 
-- **Compiled statement (`arXiv:2201.05690v2`, Section 1, Lemma 1.4)**:
+- **Compiled statement (`arXiv:2201.05690v5`, Section 1, Lemma 1.4)**:
   As $n, T \to \infty$ in such a way that $q = n / T$ stays bounded above and $\|\Sigma\|$ stays bounded above, there exists $C > 0$ such that with probability tending to $1$,
   $$\|\mathbf{E}\| \le q\,\|\Sigma\|\,C \qquad \text{and} \qquad \operatorname{Tr}\mathbf{E} \ge \operatorname{Tr}\Sigma / C.$$
 - **Note**:
@@ -42,16 +44,16 @@ The main result of the paper (Theorem 1.1 and Equation (5)) and all appendix res
 - **Title**: *A short proof of Ledoit-Péché's RIE formula for covariance matrices*
 - **Author(s)**: Florent Benaych-Georges
 - **Copyright**: Copyright © 2022 Florent Benaych-Georges (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.05690 (`arXiv:2201.05690v2`, submitted 2022-01-14, revised 2023-04-30); arXiv math.PR (2022)
+- **Source**: https://arxiv.org/abs/2201.05690 (`arXiv:2201.05690v5`, submitted 2022-01-14, revised 2023-04-30); arXiv math.PR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, intermediate lemmas, remarks, appendix propositions/corollaries, and the main theorem of `arXiv:2201.05690v2` are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms, megatheorems, or open-conjecture hypotheses.
+All definitions, intermediate lemmas, remarks, appendix propositions/corollaries, and the main theorem of `arXiv:2201.05690v5` are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms, megatheorems, or open-conjecture hypotheses.
 
-Two minor statement discrepancies in auxiliary formulas of `arXiv:2201.05690v2` — the multiplicity averaging in the finite-sample Stieltjes-ratio formula (Equation (4)) at repeated empirical eigenvalues, and the vanishing-aspect-ratio regime $q = n / T \to 0$ in Lemma 1.4 — are documented with machine-checked counterexamples and amended statements in `## Formalization Notes` and [`ErrataWitnesses.lean`](Papers/arxiv_2201_05690/ErrataWitnesses.lean). Neither discrepancy affects Theorem 1.1.
+Two minor statement discrepancies in auxiliary formulas of `arXiv:2201.05690v5` — the multiplicity averaging in the finite-sample Stieltjes-ratio formula (Equation (4)) at repeated empirical eigenvalues, and the vanishing-aspect-ratio regime $q = n / T \to 0$ in Lemma 1.4 — are documented with machine-checked counterexamples and amended statements in `## Formalization Notes` and [`ErrataWitnesses.lean`](Papers/arxiv_2201_05690/ErrataWitnesses.lean). Neither discrepancy affects Theorem 1.1.
 
 ## Module Map
 

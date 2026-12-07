@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shidong Zhang, Zhengchun Zhou, Guolong Cui,
    Xiaohu Tang, Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of Arrival
-   Estimation", arXiv:2208.05263 (v1), https://arxiv.org/abs/2208.05263. Original paper
+   Estimation", arXiv:2208.05263 (v3), https://arxiv.org/abs/2208.05263. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalizes the prior-art low-redundancy linear array (LRA) families in Table I
 (`\label{table:redundancy thickapprox2}`, lines 327, 328, 330, 331, 332, 351–356, and 370) compared
 against the proposed arrays in Remarks 1–2 and Section IV of Shidong Zhang, Zhengchun Zhou, Guolong
 Cui, Xiaohu Tang, and Pingzhi Fan, "Enhanced Low-Redundancy Restricted Array for Direction of
-Arrival Estimation" (`arXiv:2208.05263v1`); the `(4r+3)`-Type-93 core (`linebarger4r3Spacings`,
+Arrival Estimation" (`arXiv:2208.05263v3`); the `(4r+3)`-Type-93 core (`linebarger4r3Spacings`,
 Table I row 3, line 326) is formalized in `Papers.arxiv_2208_05263.ModThreeArrays`.
 
 ## Main declarations
@@ -62,7 +62,7 @@ Table I row 3, line 326) is formalized in `Papers.arxiv_2208_05263.ModThreeArray
 
 ## Formalization Notes
 
-- In `arXiv:2208.05263v1`, Table I (`\label{table:redundancy thickapprox2}`, row 7,
+- In `arXiv:2208.05263v3`, Table I (`\label{table:redundancy thickapprox2}`, row 7,
   `(4r+1)`-Type1-10, line 330) prints `w(1) = 2r - 1`, whereas the spacing pattern
   `\{1^r, 2r, 1, (2r+1)^{r-1}, (4r+1)^{2r+k-1}, (2r)^{r-1}, r + 1, 1^{r-1}\}` has
   `r + 1 + (r - 1) = 2r` unit spacings (`weight_dong4r1Type1` for `r ≥ 3`,

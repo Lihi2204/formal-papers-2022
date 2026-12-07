@@ -1,12 +1,23 @@
 module
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: K. Castillo, D. Mbouna, "Proof of two
+   conjectures on Askey-Wilson polynomials", arXiv:2202.02637v3, https://arxiv.org/abs/2202.02637,
+   DOI: https://doi.org/10.1090/proc/16250. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See
+   README.md.
+-/
 
-public import Papers.arxiv_2202_02637.Main
+public import PaperLib.Analysis.OrthogonalPolynomials.AskeyWilson.IsmailTheorem
 
+import Papers.arxiv_2202_02637.EliminationIdentities
+import Papers.arxiv_2202_02637.Main
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Concrete Witnesses and Source-Note Counterexamples (`arXiv:2202.02637`)
+# Concrete Witnesses and Source-Note Counterexamples (`arXiv:2202.02637v3`)
 
 This module provides:
 
@@ -26,9 +37,13 @@ This module provides:
      big `q`-Hermite polynomials (`a = -1, b = c = d = 0`, `r = 1/2`), both `(P_n)` and
      `(D_q P_{n+1})` are positive-definite OPS, yet no polynomial `π` satisfies the `k = 1, m = 1`
      structure relation `π * D_q P_{n+1} = ∑_{j=0}^2 c_{n,j} P_{n+j}` with `c_{n,0} ≠ 0`.
+4. Sharpness witnesses for Theorem 1.1 (`main.tex:130–142`):
+   * `theorem_T_nondegeneracy_counterexample` (necessity of `f ≠ 0 ∨ g ≠ 0`),
+   * `theorem_T_injective_counterexample` (necessity of `Function.Injective lam`),
+   * `theorem_T_h_nonzero_witness` (eigenvalue shift by `h = C h₀ ≠ 0`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_02637
 
@@ -51,6 +66,14 @@ noncomputable def favardFunctional (α β : ℕ → K) : K[X] →ₗ[K] K :=
 
 @[simp]
 theorem favardMoment_zero (α β : ℕ → K) : favardMoment α β 0 = 1 := by simp [favardMoment]
+
+theorem favardMoment_succ (α β : ℕ → K) (n : ℕ) :
+    favardMoment α β (n + 1) =
+      -∑ k : Fin (n + 1), (monicThreeTerm α β (n + 1)).coeff k.1 * favardMoment α β k.1 := by
+  simp [favardMoment]
+
+theorem favardFunctional_def (α β : ℕ → K) :
+    favardFunctional α β = momentFunctional (favardMoment α β) := by rfl
 
 @[simp]
 theorem favardFunctional_one (α β : ℕ → K) : favardFunctional α β 1 = 1 := by
@@ -187,9 +210,9 @@ theorem continuousQHermite_isOrthogonalFamily :
     exact isOrthogonalFamily_favardFunctional fun n hn ↦ ne_of_gt (hC_pos n hn)
   · intro n; rw [hP_eq]; exact favardFunctional_sq_pos hC_pos n
 
-/-- Joint intended-domain witness for Conjecture , Conjecture ,
-Theorem , and the structure-relation corollary  (`π = 1`) on
-positive-definite continuous `q`-Hermite polynomials over `ℚ` at `r = 1/2`. -/
+/-- Joint intended-domain witness for Conjecture 1.1, Conjecture 1.2, Theorem 1.2,
+and the structure-relation corollary Eq. (3) (`π = 1`) on positive-definite
+continuous `q`-Hermite polynomials over `ℚ` at `r = 1/2`. -/
 theorem witness_continuousQHermite_all_main_theorems (k : ℕ) (hk : 1 ≤ k) :
     let A : AWQuintic ℚ := ⟨1, 0, 0, 0, 0⟩
     let P : ℕ → ℚ[X] := awEigenPoly (1 / 2) A
@@ -233,8 +256,8 @@ theorem witness_continuousQHermite_all_main_theorems (k : ℕ) (hk : 1 ≤ k) :
     conjecture_C2_castillo_mbouna half_ne_zero half_sq_pow_ne_one hk hL₁ hL₂,
     theorem_L_castillo_mbouna half_ne_zero half_sq_pow_ne_one hk hL₁ hL₂⟩, hstruct⟩
 
-/-- Joint intended-domain witness for Conjecture , Conjecture , and
-Theorem  on a generic 4-parameter positive-definite Askey–Wilson family over `ℚ`
+/-- Joint intended-domain witness for Conjecture 1.1, Conjecture 1.2, and
+Theorem 1.2 on a generic 4-parameter positive-definite Askey–Wilson family over `ℚ`
 with parameters `(a, b, c, d) = (1/2, 1/3, 1/5, 1/7)` and `r = 1/2`. -/
 theorem witness_generic_askeyWilson_fourParam (k : ℕ) (hk : 1 ≤ k) :
     let A : AWQuintic ℚ := AWQuintic.ofRoots 1 (1 / 2) (1 / 3) (1 / 5) (1 / 7)
@@ -371,6 +394,19 @@ theorem witness_generic_askeyWilson_fourParam (k : ℕ) (hk : 1 ≤ k) :
     conjecture_C2_castillo_mbouna half_ne_zero half_sq_pow_ne_one hk hL₁ hL₂,
     theorem_L_castillo_mbouna half_ne_zero half_sq_pow_ne_one hk hL₁ hL₂⟩
 
+/-- Joint intended-domain witness for `structureRelation_converse_even` and
+`structureRelation_iff_even` on the generic 4-parameter positive-definite Askey–Wilson family
+with `(a, b, c, d) = (1/2, 1/3, 1/5, 1/7)` and `r = 1/2` (`k = 2 * s`, `s ≥ 1`). -/
+theorem witness_structureRelation_even_fourParam (s : ℕ) (hs : 1 ≤ s) :
+    let A : AWQuintic ℚ := AWQuintic.ofRoots 1 (1 / 2) (1 / 3) (1 / 5) (1 / 7)
+    let P : ℕ → ℚ[X] := awEigenPoly (1 / 2) A
+    ∃ π : ℚ[X], π ≠ 0 ∧ π.natDegree ≤ 4 * s ∧ ∀ n : ℕ,
+      ∃ c : Fin (2 * (2 * s) + 1) → ℚ, c ⟨0, by omega⟩ ≠ 0 ∧
+        π * (awDeriv (1 / 2))^[2 * s] (P (n + 2 * s)) =
+          ∑ j : Fin (2 * (2 * s) + 1), C (c j) * P (n + j.1) := by
+  obtain ⟨L₁, L₂, hL₁, _, hL₂, _, _⟩ := witness_generic_askeyWilson_fourParam (2 * s) (by omega)
+  exact structureRelation_converse_even half_ne_zero half_sq_pow_ne_one hL₁ hs hL₂
+
 end PositiveWitnesses
 
 section SourceNoteCounterexamples
@@ -381,12 +417,20 @@ def singleOpsCounterexampleB : ℕ → ℚ
   | 1 => 85 / 32
   | _ => 0
 
+theorem singleOpsCounterexampleB_def (n : ℕ) :
+    singleOpsCounterexampleB n = if n ≤ 1 then 85 / 32 else 0 := by
+  rcases n with _ | _ | n <;> rfl
+
 /-- Subdiagonal three-term recurrence sequence for the single-OPS coprimeness counterexample
 (strictly positive for all `n ≥ 1`). -/
 def singleOpsCounterexampleC : ℕ → ℚ
   | 0 => 0
   | 1 => 2025 / 1024
   | _ => 1
+
+theorem singleOpsCounterexampleC_def (n : ℕ) :
+    singleOpsCounterexampleC n = if n = 0 then 0 else if n = 1 then 2025 / 1024 else 1 := by
+  rcases n with _ | _ | n <;> rfl
 
 /-- **Single-OPS coprimeness counterexample (`main.tex:217–221`)**:
 The paper asserts that for an orthogonal polynomial sequence `(P_n)`, the simultaneous vanishing
@@ -447,11 +491,11 @@ theorem coprimeness_single_ops_counterexample :
 
 /-- **Structure-relation converse counterexample (`main.tex:150–154`)**:
 The paper claims that an OPS `(p_n)` is Askey–Wilson "if and only if" it satisfies the structure
-relation `\eqref{estructura}` (`π * D_q^k p_{n+k} = ∑_{j=0}^{2m} c_{n,j} p_{n+j}`, `c_{n,0} ≠ 0`).
-The converse fails for odd `k`: for the continuous big `q`-Hermite family
+relation Eq. (3) (`π * D_q^k p_{n+k} = ∑_{j=0}^{2m} c_{n,j} p_{n+j}`, `c_{n,0} ≠ 0`).
+The `m = k` converse fails for odd `k`: for the continuous big `q`-Hermite family
 `A = AWQuintic.ofRoots 1 (-1) 0 0 0` at `r = 1/2`, both `(P_n)` and `(D_q P_{n+1})` are
 positive-definite orthogonal polynomial sequences (and `(P_n)` is an Askey–Wilson family),
-yet no polynomial `π : ℚ[X]` satisfies `\eqref{estructura}` for `k = 1, m = 1`. -/
+yet no polynomial `π : ℚ[X]` satisfies Eq. (3) for `k = 1, m = 1`. -/
 theorem structureRelation_converse_odd_counterexample :
     let A : AWQuintic ℚ := AWQuintic.ofRoots 1 (-1) 0 0 0
     let P : ℕ → ℚ[X] := awEigenPoly (1 / 2) A
@@ -744,5 +788,376 @@ theorem structureRelation_converse_odd_counterexample :
   exact hL₁_π_ne (by rw [hπ0, map_zero])
 
 end SourceNoteCounterexamples
+
+section TheoremTSharpness
+
+/-- **Sharpness of Theorem 1.1 (`f ≠ 0 ∨ g ≠ 0`, `main.tex:130–142`)**:
+Without the non-degeneracy hypothesis `f ≠ 0 ∨ g ≠ 0`, the trivial operator equation
+(`f = g = h = 0`, `λ_n = 0`) admits `P n = X ^ n` as a degree-graded solution, which is never
+an Askey–Wilson family when `r ≠ 0` and `(r ^ 2) ^ m ≠ 1` (`m ≥ 1`). -/
+theorem theorem_T_nondegeneracy_counterexample {K : Type*} [Field K] [CharZero K]
+    {r : K} (hr0 : r ≠ 0) (hr_pow : ∀ m : ℕ, 1 ≤ m → (r ^ 2) ^ m ≠ 1) :
+    let P : ℕ → K[X] := fun n ↦ X ^ n
+    (∀ n : ℕ, (P n).natDegree = n ∧ P n ≠ 0) ∧
+    (∀ n : ℕ, (0 : K[X]) * awDeriv r (awDeriv r (P n)) +
+      (0 : K[X]) * awAvg r (awDeriv r (P n)) + (0 : K[X]) * P n = C (0 : K) * P n) ∧
+    ¬ IsAskeyWilsonFamily r P := by
+  intro P
+  refine ⟨fun n ↦ ⟨natDegree_X_pow n, (monic_X_pow n).ne_zero⟩, fun n ↦ by simp, ?_⟩
+  rintro ⟨A, hA04, hAnr, hP⟩
+  have hEP : ∀ n : ℕ, awEigenPoly r A n = X ^ n := by
+    intro n
+    obtain ⟨c, _, hcn⟩ := hP n
+    have hlc : (1 : K) = c := by
+      have h := congrArg (·.coeff n) hcn
+      have hco := (monic_awEigenPoly r A n).coeff_natDegree
+      rw [natDegree_awEigenPoly] at hco
+      rwa [coeff_X_pow_self, coeff_C_mul, hco, mul_one] at h
+    rw [← hlc, map_one, one_mul] at hcn
+    exact hcn.symm
+  have hrecC_zero : ∀ m : ℕ, awRecC r A (m + 1) = 0 := by
+    intro m
+    have hrec := congrArg (·.coeff m)
+      (awEigenPoly_threeTerm hr0 hr_pow hAnr (n := m + 1) (by omega))
+    simp only [hEP, Nat.add_sub_cancel] at hrec
+    have hm1 : m ≠ m + 1 := by omega
+    have hm2 : m ≠ m + 2 := by omega
+    simpa [← pow_succ', hm1, hm2] using hrec.symm
+  have hphi : ∀ t : ℕ, A.phiPoly ((r ^ 2) ^ t) = 0 := by
+    intro t
+    cases t with
+    | zero =>
+        have h1 := hrecC_zero 0
+        rw [awRecC_one] at h1
+        have h1q : 1 - r ^ 2 ≠ 0 := sub_ne_zero.mpr (Ne.symm (by simpa using hr_pow 1 le_rfl))
+        have hd0 : 4 * (A.a0 - A.a4) ^ 2 * (A.a0 - A.a4 * r ^ 2) ≠ 0 :=
+          mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 (sub_ne_zero.mpr
+            (by simpa using hAnr 0)))) (sub_ne_zero.mpr (by simpa using hAnr 1))
+        have hnum := (div_eq_zero_iff.mp h1).resolve_right hd0
+        simpa using (mul_eq_zero.mp hnum).resolve_left h1q
+    | succ k =>
+        have hk := hrecC_zero (k + 1)
+        rw [awRecC_succ_succ] at hk
+        set q := r ^ 2
+        set u := q ^ k
+        have h1q : 1 - q ^ 2 * u ≠ 0 := by
+          rw [show q ^ 2 * u = q ^ (k + 2) by dsimp [u]; rw [← pow_add, Nat.add_comm]]
+          exact sub_ne_zero.mpr (Ne.symm (hr_pow (k + 2) (by omega)))
+        have ha : A.a0 - A.a4 * u ≠ 0 := sub_ne_zero.mpr (hAnr k)
+        have hd1 : A.a0 - A.a4 * q * u ^ 2 ≠ 0 := by
+          rw [show A.a0 - A.a4 * q * u ^ 2 = A.a0 - A.a4 * (r ^ 2) ^ (2 * k + 1) by
+            dsimp [q, u]; ring]
+          exact sub_ne_zero.mpr (hAnr (2 * k + 1))
+        have hd2 : A.a0 - A.a4 * q ^ 2 * u ^ 2 ≠ 0 := by
+          rw [show A.a0 - A.a4 * q ^ 2 * u ^ 2 = A.a0 - A.a4 * (r ^ 2) ^ (2 * k + 2) by
+            dsimp [q, u]; ring]
+          exact sub_ne_zero.mpr (hAnr (2 * k + 2))
+        have hd3 : A.a0 - A.a4 * q ^ 3 * u ^ 2 ≠ 0 := by
+          rw [show A.a0 - A.a4 * q ^ 3 * u ^ 2 = A.a0 - A.a4 * (r ^ 2) ^ (2 * k + 3) by
+            dsimp [q, u]; ring]
+          exact sub_ne_zero.mpr (hAnr (2 * k + 3))
+        have hden : 4 * (A.a0 - A.a4 * q * u ^ 2) * (A.a0 - A.a4 * q ^ 2 * u ^ 2) ^ 2 *
+            (A.a0 - A.a4 * q ^ 3 * u ^ 2) ≠ 0 :=
+          mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hd1) (pow_ne_zero 2 hd2)) hd3
+        have hnum := (div_eq_zero_iff.mp hk).resolve_right hden
+        have hphi_qu := (mul_eq_zero.mp hnum).resolve_left (mul_ne_zero h1q ha)
+        dsimp only [q, u] at hphi_qu
+        rwa [← pow_succ'] at hphi_qu
+  let Φ : K[X] := C (A.a0 ^ 3) - C (A.a0 ^ 2 * A.a2) * X +
+      C (A.a0 * (A.a1 * A.a3 - A.a0 * A.a4)) * X ^ 2 -
+      C (A.a1 ^ 2 * A.a4 + A.a0 * A.a3 ^ 2 - 2 * A.a0 * A.a2 * A.a4) * X ^ 3 +
+      C (A.a4 * (A.a1 * A.a3 - A.a0 * A.a4)) * X ^ 4 - C (A.a2 * A.a4 ^ 2) * X ^ 5 +
+      C (A.a4 ^ 3) * X ^ 6
+  have hinj : Function.Injective (fun t : ℕ ↦ (r ^ 2) ^ t) := by
+    intro a b hab
+    dsimp only at hab
+    have hstep : ∀ ⦃x y : ℕ⦄, x < y → (r ^ 2) ^ x = (r ^ 2) ^ y → False := fun x y hlt heq ↦ by
+      have hmul : (r ^ 2) ^ x * (r ^ 2) ^ (y - x) = (r ^ 2) ^ x * 1 := by
+        rw [← pow_add, Nat.add_sub_cancel' hlt.le, mul_one, heq]
+      exact hr_pow (y - x) (by omega) (mul_left_cancel₀ (pow_ne_zero x (pow_ne_zero 2 hr0)) hmul)
+    rcases lt_trichotomy a b with hlt | rfl | hgt
+    · exact absurd hab (hstep hlt)
+    · rfl
+    · exact absurd hab.symm (hstep hgt)
+  have hPhi0 : Φ = 0 := eq_of_infinite_eval_eq Φ 0 (by
+    refine (Set.infinite_range_of_injective hinj).mono ?_
+    rintro x ⟨t, rfl⟩
+    simpa [Φ, AWQuintic.phiPoly_def] using hphi t)
+  have ha0 : A.a0 = 0 := by
+    have hc := congrArg (·.coeff 0) hPhi0
+    simp only [Φ, coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C,
+      coeff_zero] at hc
+    norm_num at hc
+    simpa [pow_succ] using hc
+  have ha4 : A.a4 = 0 := by
+    have hc := congrArg (·.coeff 6) hPhi0
+    simp only [Φ, coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C,
+      coeff_zero] at hc
+    norm_num at hc
+    simpa [pow_succ] using hc
+  rcases hA04 with h | h <;> [exact h ha0; exact h ha4]
+
+private lemma half_awDeriv_X_pow_three :
+    awDeriv (1 / 2 : ℚ) (X ^ 3) = C (21 / 4) * X ^ 2 - C (9 / 16) := by
+  have hγ2 : awGamma (1 / 2 : ℚ) 2 = 5 / 2 := by rw [awGamma_def]; norm_num
+  have hδ2 : awDelta (1 / 2 : ℚ) 2 = 17 / 8 := by rw [awDelta_def]; norm_num
+  have hα : awAlpha (1 / 2 : ℚ) = 5 / 4 := by rw [awAlpha_def]; norm_num
+  rw [show (X : ℚ[X]) ^ 3 = X * X ^ 2 by ring,
+    awDeriv_X_mul half_ne_zero (by norm_num), awAvg_X_sq, awDeriv_X_sq, hγ2, hδ2, hα]
+  have hC1 : C ((1 - 17 / 8) / 2 : ℚ) = C (-(9 / 16)) := by congr 1; norm_num
+  have hC2 : C (17 / 8 : ℚ) + C (5 / 4) * C (5 / 2) = C (21 / 4) := by
+    rw [← map_mul, ← map_add]; congr 1; norm_num
+  rw [hC1, ← hC2, map_neg]; ring
+
+/-- **Sharpness of Theorem 1.1 (`Function.Injective lam`, `main.tex:130–142`)**:
+Without the distinct-eigenvalue hypothesis `Function.Injective lam`, a nondegenerate second-order
+Askey–Wilson operator (`f ≠ 0 ∨ g ≠ 0`) at a resonant quintuple (`A.a0 = A.a4`) admits a
+degree-graded eigenpolynomial sequence `P` (with `λ_0 = λ_1 = 0` and `P 1 = X + 1`) that is
+not an Askey–Wilson family. -/
+theorem theorem_T_injective_counterexample :
+    let r : ℚ := 1 / 2
+    let A : AWQuintic ℚ := ⟨1, 0, 0, 0, 1⟩
+    let lam : ℕ → ℚ := A.eigenval r
+    ∃ P : ℕ → ℚ[X],
+      (awDiffOpPolyF r A ≠ 0 ∨ awDiffOpPolyG r A ≠ 0) ∧
+      ¬ Function.Injective lam ∧
+      (∀ n : ℕ, (P n).natDegree = n ∧ P n ≠ 0) ∧
+      (∀ n : ℕ, awDiffOpPolyF r A * awDeriv r (awDeriv r (P n)) +
+        awDiffOpPolyG r A * awAvg r (awDeriv r (P n)) + 0 * P n = C (lam n) * P n) ∧
+      ¬ IsAskeyWilsonFamily r P := by
+  intro r A lam
+  have hf_eq : awDiffOpPolyF r A = C (-8 : ℚ) * X ^ 2 + C 4 := by
+    rw [awDiffOpPolyF_def]
+    simp only [A, r]
+    have hc2 : (1 / 2 : ℚ)⁻¹ * (-2 * (1 + 1)) = -8 := by norm_num
+    have hc1 : (1 / 2 : ℚ)⁻¹ * ((0 : ℚ) + 0) = 0 := by norm_num
+    have hc0 : (1 / 2 : ℚ)⁻¹ * ((1 : ℚ) - 0 + 1) = 4 := by norm_num
+    rw [hc2, hc1, hc0, map_zero, zero_mul, add_zero]
+  have hf_ne : awDiffOpPolyF r A ≠ 0 := fun h0 ↦ by
+    rw [hf_eq] at h0
+    have hc := congrArg (·.coeff 2) h0
+    simp at hc
+  have hlam0 : lam 0 = 0 := by simp [lam]
+  have hlam1 : lam 1 = 0 := by simp [lam, AWQuintic.eigenval_def, A, r]
+  have hnot_inj : ¬ Function.Injective lam := fun hinj ↦ by
+    have : (0 : ℕ) = 1 := hinj (hlam0.trans hlam1.symm)
+    omega
+  have hg0 : awDiffOpPolyG r A = 0 := by simp [awDiffOpPolyG_def, A, r]
+  have hlam_step : ∀ s : ℕ, lam (s + 2) < lam (s + 1) := by
+    intro s
+    have hdiff : lam (s + 2) - lam (s + 1) =
+        (16 / 9 : ℚ) * (-3 * (4 : ℚ) ^ (s + 1) + 3 * (1 / 4 : ℚ) ^ (s + 1)) := by
+      simp only [lam, AWQuintic.eigenval_def, A, r, show s + 2 - 1 = s + 1 by omega,
+        show s + 1 - 1 = s by omega]
+      rw [show ((1 / 2 : ℚ) ^ 2)⁻¹ = 4 by norm_num, show (1 / 2 : ℚ) ^ 2 = 1 / 4 by norm_num]
+      have hp4 : (4 : ℚ) ^ (s + 2) * (1 / 4 : ℚ) ^ (s + 1) = 4 := by
+        rw [pow_succ', mul_assoc, ← mul_pow]; norm_num
+      have hp3 : (4 : ℚ) ^ (s + 1) * (1 / 4 : ℚ) ^ s = 4 := by
+        rw [pow_succ', mul_assoc, ← mul_pow]; norm_num
+      have hsub1 : (4 : ℚ) ^ (s + 2) - (4 : ℚ) ^ (s + 1) = 3 * (4 : ℚ) ^ (s + 1) := by
+        rw [pow_succ']; ring
+      have hsub2 : (1 / 4 : ℚ) ^ s - (1 / 4 : ℚ) ^ (s + 1) = 3 * (1 / 4 : ℚ) ^ (s + 1) := by
+        rw [pow_succ']; ring
+      linear_combination (16 / 9 : ℚ) * (hp4 - hp3 + hsub1 - hsub2)
+    have hq1 : (1 / 4 : ℚ) ^ (s + 1) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    have hq4 : (4 : ℚ) ≤ (4 : ℚ) ^ (s + 1) := by
+      simpa using pow_le_pow_right₀ (by norm_num : (1 : ℚ) ≤ 4) (by omega : 1 ≤ s + 1)
+    linarith
+  have hlam_mono : ∀ ⦃a b : ℕ⦄, 1 ≤ a → a < b → lam b < lam a := by
+    intro a b ha hab
+    obtain ⟨d, rfl⟩ : ∃ d, b = a + (d + 1) := ⟨b - a - 1, by omega⟩
+    induction d with
+    | zero =>
+        obtain ⟨s, rfl⟩ : ∃ s, a = s + 1 := ⟨a - 1, by omega⟩
+        exact hlam_step s
+    | succ d ih =>
+        have hlt1 := ih (by omega)
+        have hlt2 := hlam_step (a + d)
+        rw [show a + d + 2 = a + (d + 1 + 1) by omega,
+          show a + d + 1 = a + (d + 1) by omega] at hlt2
+        linarith
+  have hdist : ∀ m : ℕ, 2 ≤ m → ∀ k < m, lam k ≠ lam m := by
+    intro m hm k hkm
+    rcases eq_or_ne k 0 with rfl | hk0
+    · exact ne_of_gt (by rw [hlam0, ← hlam1]; exact hlam_mono le_rfl (by omega))
+    · exact ne_of_gt (hlam_mono (by omega) hkm)
+  have hbase : ∀ m : ℕ,
+      ∃ y : ℚ[X], y.Monic ∧ y.natDegree = m ∧ awDiffOp r A y = C (lam m) * y := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | ind m ih =>
+        rcases lt_trichotomy m 1 with hm0 | rfl | hm2
+        · obtain rfl : m = 0 := by omega
+          exact ⟨1, monic_one, natDegree_one, by simp [awDiffOp_apply, hlam0]⟩
+        · refine ⟨X, monic_X, natDegree_X, ?_⟩
+          rw [awDiffOp_apply, awDeriv_X half_ne_zero (by norm_num), awDeriv_one, mul_zero,
+            hg0, zero_mul, add_zero, hlam1, map_zero, zero_mul]
+        · exact exists_monic_awDiffOp_eigenpoly_step half_ne_zero half_sq_pow_ne_one ih
+            (hdist m (by omega))
+  classical
+  let P : ℕ → ℚ[X] := fun n ↦ if n = 1 then X + 1 else (hbase n).choose
+  have hP_monic : ∀ n : ℕ, (P n).Monic := fun n ↦ by
+    by_cases h1 : n = 1
+    · subst h1; change (X + 1 : ℚ[X]).Monic; exact monic_X_add_C 1
+    · simpa [P, h1] using (hbase n).choose_spec.1
+  have hP_deg : ∀ n : ℕ, (P n).natDegree = n := fun n ↦ by
+    by_cases h1 : n = 1
+    · subst h1; simp [P]
+    · simpa [P, h1] using (hbase n).choose_spec.2.1
+  have hP_eig : ∀ n : ℕ, awDiffOp r A (P n) = C (lam n) * P n := fun n ↦ by
+    by_cases h1 : n = 1
+    · subst h1
+      change awDiffOp r A (X + 1) = C (lam 1) * (X + 1)
+      rw [awDiffOp_apply, map_add, awDeriv_X half_ne_zero (by norm_num), awDeriv_one,
+        add_zero, awDeriv_one, mul_zero, hg0, zero_mul, add_zero, hlam1, map_zero, zero_mul]
+    · simpa [P, h1] using (hbase n).choose_spec.2.2
+  refine ⟨P, Or.inl hf_ne, hnot_inj, fun n ↦ ⟨hP_deg n, (hP_monic n).ne_zero⟩,
+    fun n ↦ by rw [zero_mul, add_zero, ← awDiffOp_apply, hP_eig n], ?_⟩
+  rintro ⟨B, _, hBnr, hPB⟩
+  have hP_eq_B : ∀ n : ℕ, P n = awEigenPoly r B n := fun n ↦ by
+    obtain ⟨c, _, hcn⟩ := hPB n
+    have hlc : (1 : ℚ) = c := by
+      have h := congrArg (·.coeff n) hcn
+      have hco1 := (hP_monic n).coeff_natDegree
+      rw [hP_deg n] at hco1
+      have hco2 := (monic_awEigenPoly r B n).coeff_natDegree
+      rw [natDegree_awEigenPoly] at hco2
+      rwa [coeff_C_mul, hco1, hco2, mul_one] at h
+    rwa [← hlc, map_one, one_mul] at hcn
+  have hB_eig : ∀ n : ℕ, awDiffOp r B (P n) = C (B.eigenval r n) * P n := fun n ↦ by
+    rw [hP_eq_B n]; exact awDiffOp_awEigenPoly half_ne_zero half_sq_pow_ne_one hBnr n
+  have hG0 : (awDiffOpPolyG r B).coeff 0 = B.eigenval r 1 := by
+    have h1 := hB_eig 1
+    have hP1 : P 1 = X + 1 := rfl
+    rw [hP1, awDiffOp_apply, map_add, awDeriv_X half_ne_zero (by norm_num), awDeriv_one,
+      add_zero, awDeriv_one, mul_zero, zero_add, awAvg_one, mul_one] at h1
+    have hc0 := congrArg (·.coeff 0) h1
+    simpa using hc0
+  have hlam3 : lam 3 = -105 := by norm_num [lam, AWQuintic.eigenval_def, A, r]
+  have hP3_eq : P 3 = X ^ 3 - C (1 / 2) * X := by
+    set d2 := (P 3).coeff 2
+    set d1 := (P 3).coeff 1
+    set d0 := (P 3).coeff 0
+    have hP3_exp : P 3 = X ^ 3 + C d2 * X ^ 2 + C d1 * X + C d0 := by
+      ext k
+      rcases k with _ | _ | _ | _ | k
+      · simp [d0]
+      · simp [d1]
+      · simp [d2]
+      · simp [← (hP_monic 3).coeff_natDegree, hP_deg 3]
+      · have hk4 : (P 3).natDegree < k + 4 := by rw [hP_deg 3]; omega
+        simp [coeff_eq_zero_of_natDegree_lt hk4]
+    have hγ2 : awGamma (1 / 2 : ℚ) 2 = 5 / 2 := by rw [awGamma_def]; norm_num
+    have hD1 : awDeriv r (P 3) =
+        C (21 / 4) * X ^ 2 + C (5 / 2 * d2) * X + C (d1 - 9 / 16) := by
+      rw [hP3_exp]
+      dsimp only [r]
+      rw [map_add, map_add, map_add, half_awDeriv_X_pow_three, awDeriv_C_mul, awDeriv_X_sq, hγ2,
+        awDeriv_C_mul, awDeriv_X half_ne_zero (by norm_num), awDeriv_C, mul_one, add_zero]
+      have hmul : C d2 * (C (5 / 2 : ℚ) * X) = C (5 / 2 * d2) * X := by
+        rw [← mul_assoc, ← map_mul, mul_comm d2]
+      have hcon : C d1 - C (9 / 16 : ℚ) = C (d1 - 9 / 16) := (map_sub C _ _).symm
+      rw [hmul, ← hcon]; ring
+    have hD2 : awDeriv r (awDeriv r (P 3)) = C (105 / 8) * X + C (5 / 2 * d2) := by
+      rw [hD1]
+      dsimp only [r]
+      rw [map_add, map_add, awDeriv_C_mul, awDeriv_X_sq, hγ2, awDeriv_C_mul,
+        awDeriv_X half_ne_zero (by norm_num), awDeriv_C, mul_one, add_zero, ← mul_assoc,
+        ← map_mul, show (21 / 4 : ℚ) * (5 / 2) = 105 / 8 by norm_num]
+    have he3 := hP_eig 3
+    rw [awDiffOp_apply, hg0, zero_mul, add_zero, hf_eq, hD2, hlam3, hP3_exp] at he3
+    have hL : (C (-8 : ℚ) * X ^ 2 + C 4) * (C (105 / 8) * X + C (5 / 2 * d2)) =
+        C (-105 : ℚ) * X ^ 3 + C (-20 * d2) * X ^ 2 + C (105 / 2) * X + C (10 * d2) := by
+      have c1 : C (-8 : ℚ) * C (105 / 8) = C (-105) := by rw [← map_mul]; congr 1; norm_num
+      have c2 : C (-8 : ℚ) * C (5 / 2 * d2) = C (-20 * d2) := by rw [← map_mul]; congr 1; ring
+      have c3 : C (4 : ℚ) * C (105 / 8) = C (105 / 2) := by rw [← map_mul]; congr 1; norm_num
+      have c4 : C (4 : ℚ) * C (5 / 2 * d2) = C (10 * d2) := by rw [← map_mul]; congr 1; ring
+      rw [← c1, ← c2, ← c3, ← c4]; ring
+    have hR : C (-105 : ℚ) * (X ^ 3 + C d2 * X ^ 2 + C d1 * X + C d0) =
+        C (-105 : ℚ) * X ^ 3 + C (-105 * d2) * X ^ 2 + C (-105 * d1) * X + C (-105 * d0) := by
+      simp only [map_mul, map_neg, map_ofNat]; ring
+    rw [hL, hR] at he3
+    have hd2 : d2 = 0 := by
+      have hc2 := congrArg (·.coeff 2) he3
+      simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc2
+      norm_num at hc2; linarith
+    have hd1 : d1 = -(1 / 2) := by
+      have hc1 := congrArg (·.coeff 1) he3
+      simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc1
+      norm_num at hc1; linarith
+    have hd0 : d0 = 0 := by
+      have hc0 := congrArg (·.coeff 0) he3
+      simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc0
+      norm_num at hc0; linarith
+    rw [hP3_exp, hd2, hd1, hd0]
+    simp only [map_zero, zero_mul, add_zero, map_neg]
+    ring
+  have hγ2 : awGamma (1 / 2 : ℚ) 2 = 5 / 2 := by rw [awGamma_def]; norm_num
+  have hδ2 : awDelta (1 / 2 : ℚ) 2 = 17 / 8 := by rw [awDelta_def]; norm_num
+  have hD_P3 : awDeriv r (P 3) = C (21 / 4) * X ^ 2 - C (17 / 16) := by
+    rw [hP3_eq]
+    dsimp only [r]
+    rw [map_sub, half_awDeriv_X_pow_three, awDeriv_C_mul, awDeriv_X half_ne_zero (by norm_num),
+      mul_one]
+    have hC : C (9 / 16 : ℚ) + C (1 / 2) = C (17 / 16) := by
+      rw [← map_add]; congr 1; norm_num
+    rw [← hC]; ring
+  have hD2_P3 : awDeriv r (awDeriv r (P 3)) = C (105 / 8) * X := by
+    rw [hD_P3]
+    dsimp only [r]
+    rw [map_sub, awDeriv_C_mul, awDeriv_X_sq, hγ2, awDeriv_C, sub_zero, ← mul_assoc, ← map_mul,
+      show (21 / 4 : ℚ) * (5 / 2) = 105 / 8 by norm_num]
+  have hSD_P3 : awAvg r (awDeriv r (P 3)) = C (357 / 32) * X ^ 2 - C (257 / 64) := by
+    rw [hD_P3]
+    dsimp only [r]
+    rw [map_sub, awAvg_C_mul, awAvg_X_sq, hδ2, awAvg_C]
+    have c1 : C (21 / 4 : ℚ) * C (17 / 8) = C (357 / 32) := by
+      rw [← map_mul]; congr 1; norm_num
+    have c2 : C (21 / 4 : ℚ) * C ((1 - 17 / 8) / 2) - C (17 / 16) = C (-(257 / 64)) := by
+      rw [← map_mul, ← map_sub]; congr 1; norm_num
+    rw [mul_add, ← mul_assoc, c1, add_sub_assoc, c2, map_neg]; ring
+  have hc0_B := congrArg (·.coeff 0) (hB_eig 3)
+  rw [awDiffOp_apply, hD2_P3, hSD_P3, hP3_eq] at hc0_B
+  simp [mul_coeff_zero, hG0] at hc0_B
+  have hμ1_0 : B.eigenval (1 / 2) 1 = 0 := by linarith
+  have hB_eq : B.a0 = B.a4 := by
+    rw [AWQuintic.eigenval_def] at hμ1_0
+    norm_num at hμ1_0
+    linarith
+  exact hBnr 0 (by simpa using hB_eq)
+
+/-- **Witness for nonzero `h = C h₀` in Theorem 1.1 (`main.tex:130–142`)**:
+Allowing a constant zero-order term `h = C h₀ ≠ 0` shifts the eigenvalues by `h₀`
+(`λ_n = h₀ + μ_n`) while preserving the Askey–Wilson eigenfunction family. -/
+theorem theorem_T_h_nonzero_witness {K : Type*} [Field K] [CharZero K]
+    {r : K} (hr0 : r ≠ 0) (hr_pow : ∀ m : ℕ, 1 ≤ m → (r ^ 2) ^ m ≠ 1) :
+    let A : AWQuintic K := ⟨1, 0, 0, 0, 0⟩
+    let P : ℕ → K[X] := awEigenPoly r A
+    let lam : ℕ → K := fun n ↦ 1 + A.eigenval r n
+    (awDiffOpPolyF r A ≠ 0 ∨ awDiffOpPolyG r A ≠ 0) ∧
+    (∀ n : ℕ, (P n).natDegree = n ∧ P n ≠ 0) ∧
+    Function.Injective lam ∧
+    (C (1 : K) : K[X]) ≠ 0 ∧
+    (∀ n : ℕ, awDiffOpPolyF r A * awDeriv r (awDeriv r (P n)) +
+      awDiffOpPolyG r A * awAvg r (awDeriv r (P n)) + (C (1 : K)) * P n = C (lam n) * P n) ∧
+    IsAskeyWilsonFamily r P := by
+  intro A P lam
+  have hA_nonres : ∀ m : ℕ, A.a0 ≠ A.a4 * (r ^ 2) ^ m := fun _ ↦ by
+    dsimp [A]; norm_num
+  have hf_eq : awDiffOpPolyF r A = C (r⁻¹ * (-2 : K)) * X ^ 2 + C r⁻¹ := by
+    rw [awDiffOpPolyF_def]; simp [A]
+  have hf_ne : awDiffOpPolyF r A ≠ 0 := fun h0 ↦ by
+    rw [hf_eq] at h0
+    have hc := congrArg (·.coeff 2) h0
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_C, coeff_zero,
+      ↓reduceIte, OfNat.ofNat_ne_zero, mul_one, add_zero] at hc
+    exact (mul_ne_zero (inv_ne_zero hr0) (by norm_num : (-2 : K) ≠ 0)) hc
+  refine ⟨Or.inl hf_ne, fun n ↦ ⟨natDegree_awEigenPoly r A n, (monic_awEigenPoly r A n).ne_zero⟩,
+    fun a b hab ↦ by_contra fun hne ↦ awDiffOp_eigenval_ne hr0 hr_pow hA_nonres hne
+      (by simpa [lam] using hab),
+    by simp, fun n ↦ ?_, isAskeyWilsonFamily_continuousQHermite r⟩
+  rw [← awDiffOp_apply, awDiffOp_awEigenPoly hr0 hr_pow hA_nonres n, map_add, map_one]; ring
+
+end TheoremTSharpness
 
 end Papers.arxiv_2202_02637

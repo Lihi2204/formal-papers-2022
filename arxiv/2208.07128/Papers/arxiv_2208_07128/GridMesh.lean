@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aman Timalsina, Matthew G. Knepley,
-   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v1),
+   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v2),
    https://arxiv.org/abs/2208.07128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.NormNum
 
 This module formalizes Euclidean translated-cube grid meshes and their global geometric
 simplicial-complex assembly in `Euclid3 := EuclideanSpace ℝ (Fin 3)` for Timalsina and Knepley,
-*Tetrahedralization of a Hexahedral Mesh* (`arXiv:2208.07128v1`), under standard Lean axioms:
+*Tetrahedralization of a Hexahedral Mesh* (`arXiv:2208.07128v2`), under standard Lean axioms:
 
 1. **Grid Cells, Translations, and Shared-Face Cut Matching (`GridCell`, `gridTranslate`)**:
    - Integer-grid unit hexahedra `translatedUnitCube g`, affine translations

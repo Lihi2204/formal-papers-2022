@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hugo Paquet, "Bi-invariance for Uniform
-   Strategies on Event Structures", arXiv:2212.07976 (v1), https://arxiv.org/abs/2212.07976,
+   Strategies on Event Structures", arXiv:2212.07976 (v4), https://arxiv.org/abs/2212.07976,
    DOI: https://doi.org/10.46298/entics.10498. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2212_07976.UniformStrategies
 This module formalizes the copycat event structure and strategy, its functorial action on maps
 of event structures, its uniformity structure, and the lifting and co-lifting constructions
 (including the concrete exponential counit `\oc A ⇸ A`) from Hugo Paquet, "Bi-invariance for
-Uniform Strategies on Event Structures" (`arXiv:2212.07976v1`).
+Uniform Strategies on Event Structures" (`arXiv:2212.07976v4`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Uniform Strategies on Event Structures" (`arXiv:2212.07976v1`).
 
 ## Source correspondence
 
-References `fscd.tex` (`arXiv:2212.07976v1`):
+References `fscd.tex` (`arXiv:2212.07976v4`):
 - `§5` (definition of the copycat strategy): `copycatStep`, `copycatLE`, `copycatConflict`,
   `copycatES`, `copycatProj`, `isStrategyMap_copycatProj`, `copycatStrategy`.
 - `§5` (functorial action on maps of event structures): `copycatHom`, `copycatHom_id`,

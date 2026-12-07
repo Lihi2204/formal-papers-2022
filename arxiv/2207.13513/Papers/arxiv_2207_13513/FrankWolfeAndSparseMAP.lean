@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guillaume Dalle, Léo Baty, Louis Bouvier,
    Axel Parmentier, "Learning with Combinatorial Optimization Layers: a Probabilistic Approach",
-   arXiv:2207.13513 (v1), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
+   arXiv:2207.13513 (v2), https://arxiv.org/abs/2207.13513. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Papers.arxiv_2207_13513.SparseMAPProjection
 # Frank–Wolfe Regularization, Sparsity, and Active-Face Differentiation
 
 Formalization of the Frank–Wolfe components of Section 3.3.3 of
-`arXiv:2207.13513v1` under standard Lean axioms, building on `SparseMAPProjection`:
+`arXiv:2207.13513v2` under standard Lean axioms, building on `SparseMAPProjection`:
 
 - **Oracle bridge & Frank–Wolfe iterates**: equivalence between `IsMaxOracle` and
   `Optimization.IsLinearMinOracle` on $\mathrm{conv}(\mathcal{V})$, oracle-driven iterates
@@ -53,7 +53,7 @@ Formalization of the Frank–Wolfe components of Section 3.3.3 of
 
 ## Source correspondence
 
-Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v1`,
+Anchored to `inferopt_paper_v2.tex` (`arXiv:2207.13513v2`,
 lines 799–830):  and eq. `(821)`.
 
 ## Formalization Notes

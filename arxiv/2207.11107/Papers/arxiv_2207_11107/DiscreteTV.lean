@@ -68,13 +68,13 @@ lines 1118–1201):
   (lines 1155–1182): `deblurF`, `deblurG1`, `deblurG2`, `deblurH`, `fenchelConjugate_deblurG1`,
   `fenchelConjugate_deblurG2`, `proximalOp_deblurF`, `proximalOp_fenchelConjugate_deblurG1`,
   `proximalOp_fenchelConjugate_deblurG2`, and variable-metric resolvent identities.
-- Scalar-metric proximity formulas and Erratum 2 counterexamples (lines 1184–1201):
+- Scalar-metric proximity formulas and discrepancy counterexamples (lines 1184–1201):
   `metricProx_scalar_deblurF`, `metricProx_scalar_fenchelConjugate_deblurG1`,
   `metricProx_scalar_fenchelConjugate_deblurG2`, `scalar_metric_prox_display_counterexample`,
   `scalar_metric_prox_deblurG1_display_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_11107
 
@@ -154,7 +154,7 @@ noncomputable def discreteGrad1 (M N : ℕ) : ImageSpace M N →L[ℝ] ImageSpac
 /-- Coordinate evaluation of `discreteGrad1`. -/
 @[simp, grind =] theorem discreteGrad1_apply (M N : ℕ) (x : ImageSpace M N) (ij : Fin M × Fin N) :
     discreteGrad1 M N x ij =
-      if h : ij.1.val + 1 < M then x (⟨ij.1.val + 1, h⟩, ij.2) - x ij else 0 := rfl
+      if h : ij.1.val + 1 < M then x (⟨ij.1.val + 1, h⟩, ij.2) - x ij else 0 := by rfl
 
 /-- Horizontal finite-difference operator $\tilde{L}_2 : \mathbb{R}^{M \times N} \to
 \mathbb{R}^{M \times N}$ with reflexive (Neumann) boundary condition at the right edge. -/
@@ -170,7 +170,7 @@ noncomputable def discreteGrad2 (M N : ℕ) : ImageSpace M N →L[ℝ] ImageSpac
 /-- Coordinate evaluation of `discreteGrad2`. -/
 @[simp, grind =] theorem discreteGrad2_apply (M N : ℕ) (x : ImageSpace M N) (ij : Fin M × Fin N) :
     discreteGrad2 M N x ij =
-      if h : ij.2.val + 1 < N then x (ij.1, ⟨ij.2.val + 1, h⟩) - x ij else 0 := rfl
+      if h : ij.2.val + 1 < N then x (ij.1, ⟨ij.2.val + 1, h⟩) - x ij else 0 := by rfl
 
 /-- Reflexive (Neumann) discrete gradient operator
 $\tilde{L} = (\tilde{L}_1, \tilde{L}_2) : \mathbb{R}^{M \times N} \to \mathcal{Y}$. -/
@@ -183,15 +183,15 @@ theorem discreteGrad_def (M N : ℕ) :
     discreteGrad M N =
       (WithLp.prodContinuousLinearEquiv 2 ℝ (ImageSpace M N)
         (ImageSpace M N)).symm.toContinuousLinearMap.comp
-        ((discreteGrad1 M N).prod (discreteGrad2 M N)) := rfl
+        ((discreteGrad1 M N).prod (discreteGrad2 M N)) := by rfl
 
 /-- First component of `discreteGrad M N x`. -/
 @[simp, grind =] theorem discreteGrad_fst (M N : ℕ) (x : ImageSpace M N) :
-    (discreteGrad M N x).fst = discreteGrad1 M N x := rfl
+    (discreteGrad M N x).fst = discreteGrad1 M N x := by rfl
 
 /-- Second component of `discreteGrad M N x`. -/
 @[simp, grind =] theorem discreteGrad_snd (M N : ℕ) (x : ImageSpace M N) :
-    (discreteGrad M N x).snd = discreteGrad2 M N x := rfl
+    (discreteGrad M N x).snd = discreteGrad2 M N x := by rfl
 
 private lemma sum_fin_shift_le {K : ℕ} (a : Fin K → ℝ) (ha : ∀ k, 0 ≤ a k) :
     (∑ k : Fin K, if h : k.val + 1 < K then a ⟨k.val + 1, h⟩ else 0) ≤ ∑ k : Fin K, a k := by
@@ -315,7 +315,7 @@ noncomputable def discreteDiv (M N : ℕ) : GradFieldSpace M N →L[ℝ] ImageSp
       ((if h : 0 < ij.1.val then pq.ofLp.1 (⟨ij.1.val - 1, by omega⟩, ij.2) else 0) -
        (if ij.1.val + 1 < M then pq.ofLp.1 ij else 0)) +
       ((if h : 0 < ij.2.val then pq.ofLp.2 (ij.1, ⟨ij.2.val - 1, by omega⟩) else 0) -
-       (if ij.2.val + 1 < N then pq.ofLp.2 ij else 0)) := rfl
+       (if ij.2.val + 1 < N then pq.ofLp.2 ij else 0)) := by rfl
 
 private lemma sum_fin_shift_eq {K : ℕ} (a b : Fin K → ℝ) :
     (∑ k : Fin K, if h : k.val + 1 < K then a ⟨k.val + 1, h⟩ * b k else 0) =
@@ -438,7 +438,7 @@ noncomputable def coupledNorm (M N : ℕ) (yz : GradFieldSpace M N) : ℝ :=
 /-- Definitional unfolding of `coupledNorm`. -/
 theorem coupledNorm_def (M N : ℕ) (yz : GradFieldSpace M N) :
     coupledNorm M N yz =
-      ∑ ij : Fin M × Fin N, Real.sqrt (yz.ofLp.1 ij ^ 2 + yz.ofLp.2 ij ^ 2) := rfl
+      ∑ ij : Fin M × Fin N, Real.sqrt (yz.ofLp.1 ij ^ 2 + yz.ofLp.2 ij ^ 2) := by rfl
 
 /-- Nonnegativity of `coupledNorm`. -/
 theorem coupledNorm_nonneg (M N : ℕ) (yz : GradFieldSpace M N) : 0 ≤ coupledNorm M N yz :=
@@ -581,7 +581,7 @@ theorem coupledDualNorm_def (M N : ℕ) (pq : GradFieldSpace M N) :
       if h : (Finset.univ : Finset (Fin M × Fin N)).Nonempty then
         Finset.univ.sup' h fun ij : Fin M × Fin N ↦
           Real.sqrt (pq.ofLp.1 ij ^ 2 + pq.ofLp.2 ij ^ 2)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Nonnegativity of `coupledDualNorm`. -/
 theorem coupledDualNorm_nonneg (M N : ℕ) (pq : GradFieldSpace M N) :
@@ -746,7 +746,7 @@ def unitBox (M N : ℕ) : Set (ImageSpace M N) :=
 
 /-- Membership characterization of `unitBox`. -/
 @[simp, grind =] theorem mem_unitBox_iff {M N : ℕ} {x : ImageSpace M N} :
-    x ∈ unitBox M N ↔ ∀ ij : Fin M × Fin N, x ij ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
+    x ∈ unitBox M N ↔ ∀ ij : Fin M × Fin N, x ij ∈ Set.Icc (0 : ℝ) 1 := by rfl
 
 /-- Symmetric dual $\ell_\infty$ box $[-1, 1]^{M \times N}$ inside `ImageSpace M N`. -/
 def symmUnitBox (M N : ℕ) : Set (ImageSpace M N) :=
@@ -754,7 +754,7 @@ def symmUnitBox (M N : ℕ) : Set (ImageSpace M N) :=
 
 /-- Membership characterization of `symmUnitBox`. -/
 @[simp, grind =] theorem mem_symmUnitBox_iff {M N : ℕ} {p : ImageSpace M N} :
-    p ∈ symmUnitBox M N ↔ ∀ ij : Fin M × Fin N, p ij ∈ Set.Icc (-1 : ℝ) 1 := Iff.rfl
+    p ∈ symmUnitBox M N ↔ ∀ ij : Fin M × Fin N, p ij ∈ Set.Icc (-1 : ℝ) 1 := by rfl
 
 /-- Dual coupled-norm ball $S = \{(p, q) \in \mathcal{Y} : \|(p, q)\|_{\times *} \le \lambda\}$. -/
 def coupledDualBall (M N : ℕ) (lam : ℝ) : Set (GradFieldSpace M N) :=
@@ -762,17 +762,17 @@ def coupledDualBall (M N : ℕ) (lam : ℝ) : Set (GradFieldSpace M N) :=
 
 /-- Membership characterization of `coupledDualBall`. -/
 @[simp, grind =] theorem mem_coupledDualBall_iff {M N : ℕ} {lam : ℝ} {pq : GradFieldSpace M N} :
-    pq ∈ coupledDualBall M N lam ↔ coupledDualNorm M N pq ≤ lam := Iff.rfl
+    pq ∈ coupledDualBall M N lam ↔ coupledDualNorm M N pq ≤ lam := by rfl
 
 /-- Constraint indicator functional $f(x) = \iota_{[0, 1]^{M \times N}}(x)$. -/
 noncomputable def deblurF (M N : ℕ) : ImageSpace M N → EReal := charIndicator (unitBox M N)
 
 /-- Definitional unfolding of `deblurF`. -/
-theorem deblurF_def (M N : ℕ) : deblurF M N = charIndicator (unitBox M N) := rfl
+theorem deblurF_def (M N : ℕ) : deblurF M N = charIndicator (unitBox M N) := by rfl
 
 /-- Pointwise evaluation of `deblurF`. -/
 @[simp, grind =] theorem deblurF_apply (M N : ℕ) (x : ImageSpace M N) :
-    deblurF M N x = charIndicator (unitBox M N) x := rfl
+    deblurF M N x = charIndicator (unitBox M N) x := by rfl
 
 /-- Data-fidelity functional $g_1(y) = \|y - b\|_1$ on `ImageSpace M N`. -/
 noncomputable def deblurG1 (M N : ℕ) (b : ImageSpace M N) (y : ImageSpace M N) : EReal :=
@@ -780,7 +780,7 @@ noncomputable def deblurG1 (M N : ℕ) (b : ImageSpace M N) (y : ImageSpace M N)
 
 /-- Pointwise evaluation of `deblurG1`. -/
 @[simp, grind =] theorem deblurG1_apply (M N : ℕ) (b y : ImageSpace M N) :
-    deblurG1 M N b y = ((∑ ij : Fin M × Fin N, |y ij - b ij| : ℝ) : EReal) := rfl
+    deblurG1 M N b y = ((∑ ij : Fin M × Fin N, |y ij - b ij| : ℝ) : EReal) := by rfl
 
 /-- Scaled coupled-norm regularizer $g_2(y, z) = \lambda \|(y, z)\|_\times$. -/
 noncomputable def deblurG2 (M N : ℕ) (lam : ℝ) (yz : GradFieldSpace M N) : EReal :=
@@ -788,14 +788,14 @@ noncomputable def deblurG2 (M N : ℕ) (lam : ℝ) (yz : GradFieldSpace M N) : E
 
 /-- Pointwise evaluation of `deblurG2`. -/
 @[simp, grind =] theorem deblurG2_apply (M N : ℕ) (lam : ℝ) (yz : GradFieldSpace M N) :
-    deblurG2 M N lam yz = ((lam * coupledNorm M N yz : ℝ) : EReal) := rfl
+    deblurG2 M N lam yz = ((lam * coupledNorm M N yz : ℝ) : EReal) := by rfl
 
 /-- Smooth quadratic Tikhonov regularizer $h(x) = \lambda \|x\|^2$. -/
 noncomputable def deblurH (M N : ℕ) (lam : ℝ) (x : ImageSpace M N) : ℝ := lam * ‖x‖ ^ 2
 
 /-- Pointwise evaluation of `deblurH`. -/
 @[simp, grind =] theorem deblurH_apply (M N : ℕ) (lam : ℝ) (x : ImageSpace M N) :
-    deblurH M N lam x = lam * ‖x‖ ^ 2 := rfl
+    deblurH M N lam x = lam * ‖x‖ ^ 2 := by rfl
 
 private lemma inGamma0_of_continuous_convexOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {φ : E → ℝ} (hcont : Continuous φ) (hconv : ConvexOn ℝ Set.univ φ) :
@@ -1009,7 +1009,7 @@ noncomputable def unitBoxProj (M N : ℕ) (x : ImageSpace M N) : ImageSpace M N 
 
 /-- Coordinatewise evaluation of `unitBoxProj`. -/
 @[simp, grind =] theorem unitBoxProj_apply (M N : ℕ) (x : ImageSpace M N) (ij : Fin M × Fin N) :
-    unitBoxProj M N x ij = max (0 : ℝ) (min (x ij) 1) := rfl
+    unitBoxProj M N x ij = max (0 : ℝ) (min (x ij) 1) := by rfl
 
 /-- Euclidean projection onto the symmetric dual box $[-1, 1]^{M \times N}$:
 $(P_{[-1,1]^{M \times N}}(p))_{i,j} = \max(-1, \min(p_{i,j}, 1))$. -/
@@ -1019,7 +1019,7 @@ noncomputable def symmUnitBoxProj (M N : ℕ) (p : ImageSpace M N) : ImageSpace 
 /-- Coordinatewise evaluation of `symmUnitBoxProj`. -/
 @[simp, grind =] theorem symmUnitBoxProj_apply (M N : ℕ) (p : ImageSpace M N)
     (ij : Fin M × Fin N) :
-    symmUnitBoxProj M N p ij = max (-1 : ℝ) (min (p ij) 1) := rfl
+    symmUnitBoxProj M N p ij = max (-1 : ℝ) (min (p ij) 1) := by rfl
 
 /-- Euclidean projection onto the dual coupled-norm ball $S = \{\|\cdot\|_{\times *} \le \lambda\}$:
 $(p_{i,j}, q_{i,j}) \mapsto \frac{\lambda}{\max(\lambda, \sqrt{p_{i,j}^2 + q_{i,j}^2})}
@@ -1036,13 +1036,13 @@ noncomputable def coupledDualBallProj (M N : ℕ) (lam : ℝ) (pq : GradFieldSpa
 @[simp, grind =] theorem coupledDualBallProj_fst (M N : ℕ) (lam : ℝ) (pq : GradFieldSpace M N)
     (ij : Fin M × Fin N) :
     (coupledDualBallProj M N lam pq).fst ij =
-      (lam / max lam (Real.sqrt (pq.ofLp.1 ij ^ 2 + pq.ofLp.2 ij ^ 2))) * pq.ofLp.1 ij := rfl
+      (lam / max lam (Real.sqrt (pq.ofLp.1 ij ^ 2 + pq.ofLp.2 ij ^ 2))) * pq.ofLp.1 ij := by rfl
 
 /-- Second component of `coupledDualBallProj`. -/
 @[simp, grind =] theorem coupledDualBallProj_snd (M N : ℕ) (lam : ℝ) (pq : GradFieldSpace M N)
     (ij : Fin M × Fin N) :
     (coupledDualBallProj M N lam pq).snd ij =
-      (lam / max lam (Real.sqrt (pq.ofLp.1 ij ^ 2 + pq.ofLp.2 ij ^ 2))) * pq.ofLp.2 ij := rfl
+      (lam / max lam (Real.sqrt (pq.ofLp.1 ij ^ 2 + pq.ofLp.2 ij ^ 2))) * pq.ofLp.2 ij := by rfl
 
 private lemma scalar_clamp_variational {a b t s : ℝ} (hab : a ≤ b) (hs : s ∈ Set.Icc a b) :
     (s - max a (min t b)) * (t - max a (min t b)) ≤ 0 := by
@@ -1200,9 +1200,9 @@ theorem metricProx_fenchelConjugate_deblurG2_eq_resolvent (M N : ℕ) {lam : ℝ
 
 end DeblurringFunctionalsAndProx
 
-/-! ### Repaired Scalar-Metric Proximity Formulas and Erratum Counterexample -/
+/-! ### Repaired Scalar-Metric Proximity Formulas and Discrepancy Counterexample -/
 
-section ScalarMetricProxAndErratum
+section ScalarMetricProxAndDiscrepancy
 
 /-- Repaired scalar-metric proximity formula for $f = \iota_{[0, 1]^{M \times N}}$:
 for $\tau, \gamma > 0$,
@@ -1335,6 +1335,6 @@ theorem scalar_metric_prox_deblurG1_display_counterexample :
   have h0 := congrArg (fun v : ImageSpace 2 2 ↦ v (0, 0)) heq
   simp [PiLp.smul_apply, symmUnitBoxProj_apply, σ₁, p, b] at h0
 
-end ScalarMetricProxAndErratum
+end ScalarMetricProxAndDiscrepancy
 
 end Papers.arxiv_2207_11107

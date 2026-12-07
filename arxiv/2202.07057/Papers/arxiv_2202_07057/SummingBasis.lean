@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. G. Casazza, "Bases equivalent to the
-   unit vector basis of $c_0$ or $\ell_p$", arXiv:2202.07057, https://arxiv.org/abs/2202.07057.
+   unit vector basis of $c_0$ or $\ell_p$", arXiv:2202.07057v1, https://arxiv.org/abs/2202.07057.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2202_07057.Defs
+public import PaperLib.Analysis.UnconditionalBasisRigidity.Subsymmetric
 
 import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Basic
 import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Discrete
@@ -20,8 +20,8 @@ import TauCeti.Analysis.Normed.Module.Bases.Unconditional
 /-!
 # The Summing Basis of `C₀(ℕ, 𝕜)`
 
-This module formalizes Remark 2.4 and Example 2.5 of P. G. Casazza, *Bases equivalent to the unit
-vector basis of $c_0$ or $\ell_p$* (`arXiv:2202.07057`, Section 2):
+This module formalizes Remark 2.4 and the unnumbered Example of P. G. Casazza, *Bases equivalent
+to the unit vector basis of $c_0$ or $\ell_p$* (`arXiv:2202.07057v1`, Section 2):
 1. **The summing basis (`main.tex:284-291`)**: `summingBasis 𝕜 i` in `C₀(ℕ, 𝕜)`, given in 0-based
    indexing by `n ↦ if n ≤ i then 1 else 0`, with unit norm `‖summingBasis 𝕜 i‖ = 1`.
 2. **Coordinate and norm formulas (`main.tex:293-297`)**:
@@ -55,7 +55,7 @@ vector basis of $c_0$ or $\ell_p$* (`arXiv:2202.07057`, Section 2):
 
 Corresponds to `main.tex`:
 - Remark 2.4 at `main.tex:279-282`: `summingBasis_not_unconditional`.
-- Example 2.5 at `main.tex:283-307`: `summingBasis`, `sum_smul_summingBasis_apply`,
+- Unnumbered Example at `main.tex:283-307`: `summingBasis`, `sum_smul_summingBasis_apply`,
   `norm_sum_smul_summingBasis`, `summingSubseqProj`, `summingBasis_subseq_isOneComplemented`.
 -/
 
@@ -503,8 +503,8 @@ theorem range_summingSubseqProj (𝕜 : Type*) [RCLike 𝕜] (φ : ℕ → ℕ) 
     simp_rw [hPu] at hlim'
     exact ⟨y, tendsto_nhds_unique hlim' hu_lim⟩
 
-/-- Example 2.5 (`main.tex:291-307`): every subsequence of the summing basis of `C₀(ℕ, 𝕜)` is
-`1`-complemented in `C₀(ℕ, 𝕜)`. -/
+/-- Unnumbered Example (`main.tex:291-307`): every subsequence of the summing basis of
+`C₀(ℕ, 𝕜)` is `1`-complemented in `C₀(ℕ, 𝕜)`. -/
 theorem summingBasis_subseq_isOneComplemented (𝕜 : Type*) [RCLike 𝕜]
     (φ : ℕ → ℕ) (hφ : StrictMono φ) :
     (Submodule.span 𝕜 (Set.range (fun k ↦ summingBasis 𝕜 (φ k)))).topologicalClosure.IsKComplemented

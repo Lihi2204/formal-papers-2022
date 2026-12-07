@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nasser Heydari, Kazuo Muroi, "Circular
-   Figures in Elamite Mathematics", arXiv:2212.12423 (v1), https://arxiv.org/abs/2212.12423.
+   Figures in Elamite Mathematics", arXiv:2212.12423 (v2), https://arxiv.org/abs/2212.12423.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 Formalization of Sections 3.1 ("A barley-field", SMT No. 3, Lines 16–18) and 3.2 ("An ox-eye",
 SMT No. 3, Lines 19–21) of Nasser Heydari and Kazuo Muroi, *Circular Figures in Elamite
-Mathematics* (`arXiv:2212.12423v1`), on canonical planar sets in `EuclideanSpace ℝ (Fin 2)`:
+Mathematics* (`arXiv:2212.12423v2`), on canonical planar sets in `EuclideanSpace ℝ (Fin 2)`:
 
 * **Section 3.1 (Barley-field, –)**:
   - `barleyField`: regular convex 2-arc (`quarterLens c r θ₀ = regularConvexPolyarc 2 c r θ₀`)
@@ -95,7 +95,7 @@ Mathematics* (`arXiv:2212.12423v1`), on canonical planar sets in `EuclideanSpace
 
 ## Source correspondence
 
-* `CircularFigures.tex` (`arXiv:2212.12423v1`, `\S 3.1`–`\S 3.2`):
+* `CircularFigures.tex` (`arXiv:2212.12423v2`, `\S 3.1`–`\S 3.2`):
   - : `barleyRadius`, `barleyRadius_of_arc`.
   - : `barleyHalfLength`, `barleyHalfLength_of_arc`, `barleyLength`,
     `barleyField_length_width_and_right_angles`.

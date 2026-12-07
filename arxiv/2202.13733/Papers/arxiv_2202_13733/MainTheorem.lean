@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaspard Beugnot, Julien Mairal, Alessandro
-   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v1),
+   Rudi, "On the Benefits of Large Learning Rates for Kernel Methods", arXiv:2202.13733 (v2),
    https://arxiv.org/abs/2202.13733. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,7 +13,7 @@ public import Papers.arxiv_2202_13733.StepSizeBounds
 /-!
 # Early-Stopping Population Risk Bounds for Large vs. Small Learning Rates
 Population risk bounds, target accuracy conditions, the main early-stopping comparison theorem,
-Hilbert-norm and RKHS corollaries, and a non-vacuity witness for `arXiv:2202.13733v1`.
+Hilbert-norm and RKHS corollaries, and a non-vacuity witness for `arXiv:2202.13733v2`.
 ## Main declarations
 - `sketch_big_lr_bound`, `sketch_small_lr_bound`, `sketch_main_bound`, `TargetAccuracyBound`,
   `targetAccuracyBound_iff`, `targetAccuracyBound_unit_iff`, `cAlpha`, `cAlpha_def`, `cAlpha_self`,
@@ -26,16 +26,16 @@ Hilbert-norm and RKHS corollaries, and a non-vacuity witness for `arXiv:2202.137
   `benefit_big_step_hilbert_norm`, `rkhs_excess_risk_big_step_bound`,
   `exists_intended_domain_main_theorem_witness`.
 ## Source correspondence
-- `arXiv:2202.13733v1`, `main.tex` (`\label{thm:informal_intro}`, `\label{asmpt:target}`,
+- `arXiv:2202.13733v2`, `main.tex` (`\label{thm:informal_intro}`, `\label{asmpt:target}`,
   `\label{eq:asmpt_target_bound}`, `\label{thm:main_body}`, `\label{eq:sketch_proof_big_lr}`,
   `\label{eq:sketch_proof_small_lr}`, `\label{cor:numerical_bound_hilbert_norm}`);
   `sections/new_proof.tex` (`252–357`, `\label{eq:thm_appendix_final_big}`,
   `\label{eq:thm_appendix_final_small}`); `sections/appendix.tex` (`\label{eq:bound_regression}`).
 
 ## Formalization notes
-1. **Single-mode sketch (`main.tex` lines 409 & 413, `arXiv:2202.13733v1`)**: `sketch_big_lr_bound`
+1. **Single-mode sketch (`main.tex` lines 409 & 413, `arXiv:2202.13733v2`)**: `sketch_big_lr_bound`
    and `sketch_small_lr_bound` use `α (ς₀ / σ₀)` and `(α / 2) (ς_{n-1} / σ_{n-1})`.
-2. **Appendix theorem (`sections/new_proof.tex` Theorem 13 lines 261–357, `arXiv:2202.13733v1`)**:
+2. **Appendix theorem (`sections/new_proof.tex` Theorem 13 lines 261–357, `arXiv:2202.13733v2`)**:
    `appendix_main_bound_cAlpha` includes `17 (κ_U / κ_T)`, `cAlpha_le_three` gives `c_α ≤ 3`, and
    `populationLoss_big_lr_le_sharp` preserves `34` in `benefits_of_large_learning_rates`. -/
 public section

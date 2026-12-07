@@ -17,7 +17,7 @@ public import Papers.arxiv_2204_00647.Defs
 /-!
 # Linear Convergence Rates under the Polyak–Łojasiewicz Inequality
 
-This module formalizes Theorems 1–3 in Sections 1–2 of `arXiv:2204.00647v5` under standard Lean
+This module formalizes Theorems 1–3 in Sections 1–2 of `arXiv:2204.00647v1` under standard Lean
 axioms:
 
 - Classical Polyak one-step linear convergence rate for the gradient method on $L$-smooth
@@ -50,7 +50,7 @@ axioms:
 
 ## Source correspondence
 
-Formalizes Theorems 1–3 of `arXiv:2204.00647v5`
+Formalizes Theorems 1–3 of `arXiv:2204.00647v1`
 (`Linear_convergence_of_first_order_methods_for_non-convex_optimization_v5.tex`):
 - Theorem 1: `polyak_pl_convergence`, `polyak_pl_convergence_unit_step`.
 - Theorem 2: `curvature_interpolation_rn`.

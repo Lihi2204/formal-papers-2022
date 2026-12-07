@@ -48,18 +48,18 @@ Section 2 of `arXiv:2206.09824v1`.
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2206.09824v1`), Section 2
-(`\label{sec_changevariable}`, lines 235–430):
-* Cutoff specification `\eqref{chi}` (`IsDomainCutoff`, `isDomainCutoff_explicitDomainCutoff`).
-* Multiplicative change of variable `\eqref{2,1}` (`scaledVar`) and transformed operator
-  `\eqref{HJv}` (`transformedHamiltonian`).
+(`main.tex` lines 235–430):
+* Cutoff specification Eq. (2.1) (`IsDomainCutoff`, `isDomainCutoff_explicitDomainCutoff`).
+* Multiplicative change of variable Eq. (2.2) (`scaledVar`) and transformed operator
+  Eq. (2.4) (`transformedHamiltonian`).
 * Remark 2.1 (`transformedHamiltonian_growth_bound`, lines 288–298).
-* Proposition 2.1 (`\label{thm1}`, `proposition_2_1_viscosity_equiv`, lines 302–385).
-* Boundary smallness `\eqref{2.1010}`–`\eqref{2.1111}` (`boundary_vanishing_grad_cutoff`,
+* Proposition 2.1 (`proposition_2_1_viscosity_equiv`, lines 302–385).
+* Boundary smallness Eqs. (2.10)–(2.11) (`boundary_vanishing_grad_cutoff`,
   `boundary_smallness_estimates`, lines 406–429).
 
 ## Formalization Notes
 
-* In `\eqref{chi}` (`main.tex` line 247 of `arXiv:2206.09824v1`), the strict condition
+* In Eq. (2.1) (`main.tex` line 247 of `arXiv:2206.09824v1`), the strict condition
   $\chi_\delta(\mathbf{x}) \in (\delta, c)$ on all of $\Omega \setminus G$ is impossible for any
   continuous function whenever $\emptyset \ne G \subsetneq \Omega = (-R, R)^d$, as proved in
   `not_exists_strict_cutoff_on_proper_subdomain`: along a line segment inside the convex cube
@@ -230,7 +230,6 @@ theorem isDomainCutoff_def (G : Set (EuclideanSpace ℝ (Fin d))) (R δ c : ℝ)
         (∀ x ∈ hypercubeDomain R \ closure G, χ x ∈ Set.Ioo δ c) ∧
         (∀ x ∈ (hypercubeDomain R)ᶜ, χ x = δ)) := rfl
 
-@[simp]
 theorem isDomainCutoff_iff {G : Set (EuclideanSpace ℝ (Fin d))} {R δ c : ℝ}
     {χ : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsDomainCutoff G R δ c χ ↔

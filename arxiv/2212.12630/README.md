@@ -1,17 +1,19 @@
-# Study of Exoo's Lower Bound for Ramsey Number $R(5, 5)$ (`arXiv:2212.12630v1`)
+# Study of Exoo's Lower Bound for Ramsey Number $R(5, 5)$ (`arXiv:2212.12630v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Lachlan Ge, Yasiru Jayasooriya, Alex Qiu, Michael Sun, and
-Victor Yuan, *Study of Exoo's lower bound for Ramsey number $R(5,5)$* (`arXiv:2212.12630v1`,
+Victor Yuan, *Study of Exoo's lower bound for Ramsey number $R(5,5)$* (`arXiv:2212.12630v3`,
 `main.tex`).
 
 ## Formalization Notes
 
 This file records one numerical discrepancy encountered while formalizing Lachlan Ge, Yasiru
 Jayasooriya, Alex Qiu, Michael Sun, and Victor Yuan, *Study of Exoo's lower bound for Ramsey
-number $R(5,5)$* (`arXiv:2212.12630v1`, `main.tex`). All results in
+number $R(5,5)$* (`arXiv:2212.12630v3`, `main.tex`). All results in
 Sections 1–5 and Example 6.1 hold exactly as stated in the paper.
 
-### 1. Section 6, Example 6.2 (`main.tex`, lines 1166–1167, `arXiv:2212.12630v1`)
+### 1. Section 6, Example 6.2 (`main.tex`, lines 1166–1167, `arXiv:2212.12630v3`)
 
 - **Source statement**: Starting from $\mathrm{Cyclic}(43)$ on $K_{43}$, applying the sixteen
   red-to-blue edge colour changes of $\mathrm{Exoo}(42)$ without deleting vertex $0$, and
@@ -50,7 +52,7 @@ Sections 1–5 and Example 6.1 hold exactly as stated in the paper.
 - **Copyright**: Copyright © 2022 Lachlan Ge, Yasiru Jayasooriya, Alex Qiu, Michael Sun, and Victor
   Yuan (retained under the source paper license)
 - **Source**: [https://arxiv.org/abs/2212.12630](https://arxiv.org/abs/2212.12630)
-  (formalized from `arXiv:2212.12630v1`, December 2022)
+  (formalized from `arXiv:2212.12630v3`, December 2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`,
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/); full
   legal code at
@@ -60,7 +62,7 @@ Sections 1–5 and Example 6.1 hold exactly as stated in the paper.
   ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2212.12630.lean` and
   `Papers/arxiv-2212.12630/*.lean`) together with `README.md` constitute an
-  AI-generated formalization adapted from `arXiv:2212.12630v1`, translating its definitions,
+  AI-generated formalization adapted from `arXiv:2212.12630v3`, translating its definitions,
   statements, and human-checkable case proofs into machine-checked Lean 4. No endorsement by or
   affiliation with the original authors or copyright holders is implied.
 
@@ -85,7 +87,7 @@ Sections 1–5 and Example 6.1 hold exactly as stated in the paper.
   `SimpleGraph.cliqueFinset`, $R(5, 5)$ uses `SimpleGraph.cliqueRamsey 5 5`, and Ramsey
   multiplicity uses `SimpleGraph.ramseyMultiplicity`.
 - **Formalization notes**: One numerical count discrepancy in Section 6, Example 6.2 (`main.tex` lines
-  1166–1167 of `arXiv:2212.12630v1`: $11$ blue $K_5$'s rather than $8$ when $\mathrm{e}(21, 22)$ is
+  1166–1167 of `arXiv:2212.12630v3`: $11$ blue $K_5$'s rather than $8$ when $\mathrm{e}(21, 22)$ is
   also recoloured blue on $K_{43}$) is documented with a compiling counterexample and exact
   classification in [Formalization Notes](#formalization-notes) and [`Variations.lean`](Papers/arxiv_2212_12630/Variations.lean).
 

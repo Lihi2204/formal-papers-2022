@@ -15,7 +15,7 @@ public import Papers.arxiv_2206_03244.CantorFractal
 # Commuting Cantor ALR-Map (`\label{aff}`, Theorem 5.1 `\label{thm_cantor}`, and Example 5.2)
 
 This module formalizes the commuting Cantor ALR-map `cantorCommutingALR : C(ℝ, ℝ)` from
-Section 5 of Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v1`):
+Section 5 of Magdalena Nowak, *Pointwise attractors which are not strict* (`arXiv:2206.03244v3`):
 
 1. **Word maps and complementary middle-third intervals**:
    - `cantorWordMap n u` (`u : Fin n → Bool`) and affine formula `cantorWordMap_apply`.
@@ -50,7 +50,7 @@ Section 5 of Magdalena Nowak, *Pointwise attractors which are not strict* (`arXi
 
 ## Source correspondence
 
-- `arXiv:2206.03244v1`, Section 5, Equation `\label{aff}`, Theorem 5.1,
+- `arXiv:2206.03244v3`, Section 5, Equation `\label{aff}`, Theorem 5.1,
   and Example 5.2 on `\R`:
   - `cantorWordMap`, `cantorGapInterval`, `cantorCommutingALR`.
   - `subset_pointwiseBasin_insert_cantorCommutingALR_Icc`, `exists_ifs_cantorSet_commuting_real`.

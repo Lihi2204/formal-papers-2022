@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Béla Jónás, "Distribution of rooks on a chess-board representing a Latin
-   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v1),
+   square partitioned by a subsystem (Part 1.)", arXiv:2208.04113 (v2),
    https://arxiv.org/abs/2208.04113 (Ann. Univ. Sci. Budapest. Sect. Math. 65 (2022), 43-68).
    Copyright (c) 2022 Béla Jónás, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
@@ -65,7 +65,7 @@ files, and layers, and bundled `d`-dimensional Latin supercubes (`LatinSuperCube
 
 Formalizes Sections 1 and 2 (lines 79–125) together with the definitions of primary and secondary
 conjugates from Section 3 (lines 174–182) of Béla Jónás, *Distribution of rooks on a chess-board
-representing a Latin square partitioned by a subsystem (Part 1.)*, `arXiv:2208.04113v1`:
+representing a Latin square partitioned by a subsystem (Part 1.)*, `arXiv:2208.04113v2`:
 - Section 1 (lines 79–92): `LatinSquare.tripleFinset`,
   `LatinSquare.two_le_hammingDist_of_mem_tripleFinset`,
   `LatinSquare.isOrthogonalArray3_iff_card_and_hammingDist`,

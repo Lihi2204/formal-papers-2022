@@ -407,19 +407,53 @@ private noncomputable def witnessLineLabel {d : ℕ} (hd : 0 < d) (p : Point d) 
     classical
     exact decide (0 < p ⟨0, hd⟩)
 
+/-- Fair-coin probability measure on the two-point space `Bool`. -/
+@[expose] noncomputable def fairCoinMeasure : MeasureTheory.Measure Bool :=
+  (1 / 2 : ENNReal) • MeasureTheory.Measure.dirac true +
+    (1 / 2 : ENNReal) • MeasureTheory.Measure.dirac false
+
+private theorem isProbabilityMeasure_fairCoinMeasure :
+    MeasureTheory.IsProbabilityMeasure fairCoinMeasure := by
+  refine ⟨?_⟩
+  simp only [fairCoinMeasure, FunLike.coe_add, Pi.add_apply,
+    FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+    MeasureTheory.Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ,
+    Pi.one_apply, mul_one]
+  exact ENNReal.add_halves 1
+
+private theorem integrable_fairCoinMeasure (f : Bool → ℝ) :
+    MeasureTheory.Integrable f fairCoinMeasure := by
+  refine MeasureTheory.Integrable.add_measure ?_ ?_ <;>
+    exact (MeasureTheory.integrable_dirac eNorm_lt_top).smul_measure (by simp)
+
+private theorem integral_fairCoinMeasure (f : Bool → ℝ) :
+    ∫ ω, f ω ∂fairCoinMeasure = (1 / 2 : ℝ) * f true + (1 / 2 : ℝ) * f false := by
+  have h1 : MeasureTheory.Integrable f ((1 / 2 : ENNReal) • MeasureTheory.Measure.dirac true) :=
+    (MeasureTheory.integrable_dirac eNorm_lt_top).smul_measure (by simp)
+  have h2 : MeasureTheory.Integrable f ((1 / 2 : ENNReal) • MeasureTheory.Measure.dirac false) :=
+    (MeasureTheory.integrable_dirac eNorm_lt_top).smul_measure (by simp)
+  rw [fairCoinMeasure, MeasureTheory.integral_add_measure h1 h2,
+    MeasureTheory.integral_smul_measure, MeasureTheory.integral_smul_measure,
+    MeasureTheory.integral_dirac, MeasureTheory.integral_dirac]
+  norm_num
+
 /-- Concrete joint non-vacuity witness for **Theorem 2 (`d = 3`)** (`thm_main_best_dim3`) on a
-non-monochromatic 4-point training set in `ℝ³` under the Dirac probability measure on `Unit`. -/
+non-monochromatic 4-point training set in `ℝ³` over the non-singleton fair-coin probability space
+`(Bool, fairCoinMeasure)` with a non-constant positive runtime `T_ext`. -/
 theorem witness_thm_main_best_dim3 :
-    ∃ (P : Finset (Point 3)) (l : Point 3 → Bool) (s : Point 3),
+    let μ := fairCoinMeasure
+    MeasureTheory.IsProbabilityMeasure μ ∧
+    ∃ (P : Finset (Point 3)) (l : Point 3 → Bool) (s : Point 3) (T_ext : Point 3 → Bool → ℝ),
       NonMonochromatic P l ∧ s ∈ P ∧
+      (∀ p ∈ borderSearchVisited P l s,
+        T_ext p true ≠ T_ext p false ∧ ∀ ω, 0 < T_ext p ω) ∧
       borderSearch P l s = borderPoints P l ∧
-      ∫ _ω, (∑ p ∈ borderSearchVisited P l s,
-        ((P.card : ℝ) + ((invertedSet P l p 1).card : ℝ) *
-          Real.log (max ((extremePointsFinset (invertedSet P l p 1)).card : ℝ) 2)))
-        ∂(MeasureTheory.Measure.dirac ()) ≤
+      ∫ ω, (∑ p ∈ borderSearchVisited P l s, ((P.card : ℝ) + T_ext p ω)) ∂μ ≤
         8 * (P.card : ℝ) * ((borderPoints P l).card : ℝ) *
           Real.log ((borderPoints P l).card : ℝ) := by
   classical
+  have : MeasureTheory.IsProbabilityMeasure fairCoinMeasure :=
+    isProbabilityMeasure_fairCoinMeasure
   have hd : 0 < 3 := by norm_num
   let P := witnessLineSet hd
   let l := witnessLineLabel hd
@@ -429,37 +463,55 @@ theorem witness_thm_main_best_dim3 :
   have hnm : NonMonochromatic P l := by
     refine nonMonochromatic_iff.mpr ⟨s, hsP, witnessAxisPt hd 1, h1P, ?_⟩
     simp [l, witnessLineLabel, s, witnessAxisPt]
-  let T_ext : Point 3 → Unit → ℝ := fun p _ ↦
+  let baseCost : Point 3 → ℝ := fun p ↦
     ((invertedSet P l p 1).card : ℝ) *
       Real.log (max ((extremePointsFinset (invertedSet P l p 1)).card : ℝ) 2)
-  have hres := thm_main_best_dim3 (MeasureTheory.Measure.dirac ()) hnm hsP
+  have hbase_pos : ∀ p, 0 < baseCost p := fun p ↦ by
+    have hm : (1 : ℝ) ≤ (invertedSet P l p 1).card := by
+      exact_mod_cast one_le_card_invertedSet P l p 1
+    have hlog : 0 < Real.log (max ((extremePointsFinset (invertedSet P l p 1)).card : ℝ) 2) :=
+      Real.log_pos (lt_of_lt_of_le (by norm_num) (le_max_right _ _))
+    exact mul_pos (by linarith) hlog
+  let T_ext : Point 3 → Bool → ℝ := fun p ω ↦
+    (if ω then (3 / 2 : ℝ) else (1 / 2 : ℝ)) * baseCost p
+  have hres := thm_main_best_dim3 fairCoinMeasure hnm hsP
     (T_ext := T_ext) (c₀ := 1) zero_le_one
-    (fun p _ ↦ MeasureTheory.integrable_const _)
+    (fun p _ ↦ integrable_fairCoinMeasure (T_ext p))
     (fun p _ ↦ by
-      simp only [T_ext, MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul,
-        one_mul, le_refl])
+      rw [integral_fairCoinMeasure]
+      simp only [T_ext, ↓reduceIte, Bool.false_eq_true, one_mul]
+      linarith)
   have h8 : (4 : ℝ) * 1 + 4 = 8 := by norm_num
-  exact ⟨P, l, s, hnm, hsP, hres.1, by simpa only [T_ext, h8] using hres.2⟩
+  refine ⟨isProbabilityMeasure_fairCoinMeasure, P, l, s, T_ext, hnm, hsP, fun p _ ↦ ⟨?_, ?_⟩,
+    hres.1, by simpa only [h8] using hres.2⟩
+  · intro heq
+    have hb := hbase_pos p
+    simp only [T_ext, ↓reduceIte, Bool.false_eq_true] at heq
+    nlinarith
+  · intro ω
+    have hb := hbase_pos p
+    cases ω <;> simp only [T_ext, ↓reduceIte, Bool.false_eq_true] <;> nlinarith
 
 /-- Concrete joint non-vacuity witness for **Theorem 2 (`d > 3`)** (`thm_main_best_highDim` and
 `thm_main_best_highDim_largeK`) in `ℝ⁴` with `n = 4`, `k ≥ 2`, satisfying `n ≤ k ^ ⌊4 / 2⌋` and the
-exact paper upper bound under the Dirac probability measure on `Unit`. -/
+exact paper upper bound over the non-singleton fair-coin probability space `(Bool, fairCoinMeasure)`
+with a non-constant positive runtime `T_ext`. -/
 theorem witness_thm_main_best_dim4 :
-    ∃ (P : Finset (Point 4)) (l : Point 4 → Bool) (s : Point 4),
+    let μ := fairCoinMeasure
+    MeasureTheory.IsProbabilityMeasure μ ∧
+    ∃ (P : Finset (Point 4)) (l : Point 4 → Bool) (s : Point 4) (T_ext : Point 4 → Bool → ℝ),
       NonMonochromatic P l ∧ s ∈ P ∧
       (P.card : ℝ) ≤ ((borderPoints P l).card : ℝ) ^ (4 / 2) ∧
+      (∀ p ∈ borderSearchVisited P l s,
+        T_ext p true ≠ T_ext p false ∧ ∀ ω, 0 < T_ext p ω) ∧
       borderSearch P l s = borderPoints P l ∧
-      ∫ _ω, (∑ p ∈ borderSearchVisited P l s,
-        ((P.card : ℝ) +
-          (((invertedSet P l p 1).card : ℝ) +
-            (((invertedSet P l p 1).card : ℝ) *
-              ((extremePointsFinset (invertedSet P l p 1)).card : ℝ)) ^ chanExponent 4) *
-            Real.log (max ((invertedSet P l p 1).card : ℝ) 2)))
-        ∂(MeasureTheory.Measure.dirac ()) ≤
+      ∫ ω, (∑ p ∈ borderSearchVisited P l s, ((P.card : ℝ) + T_ext p ω)) ∂μ ≤
         16 * ((borderPoints P l).card : ℝ) *
           ((P.card : ℝ) * ((borderPoints P l).card : ℝ)) ^ chanExponent 4 *
           Real.log (P.card : ℝ) := by
   classical
+  have : MeasureTheory.IsProbabilityMeasure fairCoinMeasure :=
+    isProbabilityMeasure_fairCoinMeasure
   have hd : 0 < 4 := by norm_num
   let P := witnessLineSet hd
   let l := witnessLineLabel hd
@@ -487,22 +539,42 @@ theorem witness_thm_main_best_dim4 :
     have hsq : (4 : ℝ) ≤ ((borderPoints P l).card : ℝ) ^ 2 := by nlinarith
     have hdiv : 4 / 2 = 2 := by norm_num
     simpa only [hdiv] using hP4.trans hsq
-  let T_ext : Point 4 → Unit → ℝ := fun p _ ↦
+  let baseCost : Point 4 → ℝ := fun p ↦
     (((invertedSet P l p 1).card : ℝ) +
       (((invertedSet P l p 1).card : ℝ) *
         ((extremePointsFinset (invertedSet P l p 1)).card : ℝ)) ^ chanExponent 4) *
       Real.log (max ((invertedSet P l p 1).card : ℝ) 2)
-  have hres := thm_main_best_highDim_largeK (MeasureTheory.Measure.dirac ())
+  have hbase_pos : ∀ p, 0 < baseCost p := fun p ↦ by
+    have hm : (1 : ℝ) ≤ (invertedSet P l p 1).card := by
+      exact_mod_cast one_le_card_invertedSet P l p 1
+    have hlog : 0 < Real.log (max ((invertedSet P l p 1).card : ℝ) 2) :=
+      Real.log_pos (lt_of_lt_of_le (by norm_num) (le_max_right _ _))
+    have hrp : 0 ≤ (((invertedSet P l p 1).card : ℝ) *
+        ((extremePointsFinset (invertedSet P l p 1)).card : ℝ)) ^ chanExponent 4 :=
+      Real.rpow_nonneg (by positivity) _
+    exact mul_pos (by linarith) hlog
+  let T_ext : Point 4 → Bool → ℝ := fun p ω ↦
+    (if ω then (3 / 2 : ℝ) else (1 / 2 : ℝ)) * baseCost p
+  have hres := thm_main_best_highDim_largeK fairCoinMeasure
     (by norm_num : 3 < 4) hnm hsP hlarge
     (T_ext := T_ext) (c₀ := 1) (c₁ := 1) zero_le_one zero_le_one
-    (fun p _ ↦ MeasureTheory.integrable_const _)
+    (fun p _ ↦ integrable_fairCoinMeasure (T_ext p))
     (fun p _ ↦ by
-      simp only [T_ext, MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul,
-        one_mul, Real.rpow_one, le_refl])
+      rw [integral_fairCoinMeasure]
+      simp only [T_ext, ↓reduceIte, Bool.false_eq_true, one_mul, Real.rpow_one]
+      linarith)
   have h16 : (4 : ℝ) * (2 * 1 + 2) = 16 := by norm_num
   have hbound := hres.2
-  simp only [T_ext, Real.rpow_one, h16] at hbound
-  exact ⟨P, l, s, hnm, hsP, hlarge, hres.1, hbound⟩
+  simp only [Real.rpow_one, h16] at hbound
+  refine ⟨isProbabilityMeasure_fairCoinMeasure, P, l, s, T_ext, hnm, hsP, hlarge,
+    fun p _ ↦ ⟨?_, ?_⟩, hres.1, hbound⟩
+  · intro heq
+    have hb := hbase_pos p
+    simp only [T_ext, ↓reduceIte, Bool.false_eq_true] at heq
+    nlinarith
+  · intro ω
+    have hb := hbase_pos p
+    cases ω <;> simp only [T_ext, ↓reduceIte, Bool.false_eq_true] <;> nlinarith
 
 end HighDimWitnesses
 

@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2212.09244"
     source_category: "arxiv"
     arxiv: "2212.09244"
+    arxiv_version: "v1"
     doi: "10.1016/j.disc.2023.113795"
     venue: "Discrete Mathematics"
     language: "en"

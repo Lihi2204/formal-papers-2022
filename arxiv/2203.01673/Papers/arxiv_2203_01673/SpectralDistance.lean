@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charo I. del Genio, Sergio Faci-Lázaro,
    Jesús Gómez-Gardeñes, Stefano Boccaletti, "Mean-field nature of synchronization stability in
-   networks with multiple interaction layers", arXiv:2203.01673 (v1),
+   networks with multiple interaction layers", arXiv:2203.01673 (v2),
    https://arxiv.org/abs/2203.01673. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalizes the spectral overlap matrices $\boldsymbol\Xi^{(\alpha,\beta)}$ and
 $\boldsymbol\Gamma^{(\alpha)}$, their orthogonality and first-mode decoupling, the dynamical
 distance $\ell_{\alpha,\beta}$ (`\eqref{dyndist}`), its sharp bounds $0 \le \ell_{\alpha,\beta}
 \le N - 1$, the normalized dynamical distance $\tilde{\ell}_{\alpha,\beta} \in [0, 1]$, and the
-reference-layer coupling ratio bound of del Genio et al. (`arXiv:2203.01673v1`).
+reference-layer coupling ratio bound of del Genio et al. (`arXiv:2203.01673v2`).
 
 ## Main declarations
 

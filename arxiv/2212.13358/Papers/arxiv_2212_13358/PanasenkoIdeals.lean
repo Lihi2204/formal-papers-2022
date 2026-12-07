@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Panasenko, "On radicals of Novikov
-   algebras", arXiv:2212.13358 (v1), https://arxiv.org/abs/2212.13358, DOI:
+   algebras", arXiv:2212.13358 (v2), https://arxiv.org/abs/2212.13358, DOI:
    https://doi.org/10.1080/00927872.2023.2235420. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -46,7 +46,7 @@ annihilators, and ideal hereditariness of primeness and semiprimeness in left No
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.13358v1`): lines 93–110 and 127 (associator
+- `main.tex` (`arXiv:2212.13358v2`): lines 93–110 and 127 (associator
   identities, nucleus ideal and triviality in prime non-associative algebras, left annihilator
   ideal, and hereditariness of primeness); lines 159, 167, 175–186, 188, 196–206, 224 (ideal
   extensions `M + Ma`, `M + aM`, `M + (Ma)²`, `M + (aM)²`, quotient triviality, and lifting

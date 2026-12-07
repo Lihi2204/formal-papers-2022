@@ -24,7 +24,7 @@ mappings (`transitionRiskMap`), and the recursive structure theorem (`mkDynamicR
 
 ## Formalization Notes
 
-In Theorem 3.14 and `\eqref{sigma-def-tom-original-0}` of
+In Theorem 3.14 and Eq. (3.18) of
 `arXiv:2206.09235v1`: (1) Lemma 3.13 fixes $\theta$, so $\sigma_{t,\theta}$ generally depends on
 $\theta$ (`exists_regularFilter_no_thetaIndep_transitionRiskMap`); (2) $\rho_t$ is translation
 invariant at stage $t$ (`addInitConst`) whereas $\sigma_{t,\theta}$ embeds costs at stage $t + 1$
@@ -695,7 +695,7 @@ theorem dynamicRiskFilter_structure_iff [Countable X] [MeasurableSingletonClass 
 end WithCountableTheta
 end TimeConsistencyAndStructure
 
-/-! ### 5. Structure Theorem Errata Counterexamples -/
+/-! ### 5. Structure Theorem Counterexamples -/
 
 section Counterexamples
 private def IsRegularSingleMap {α : Type*} [MeasurableSpace α]

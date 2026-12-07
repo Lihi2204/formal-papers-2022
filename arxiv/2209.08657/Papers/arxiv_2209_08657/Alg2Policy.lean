@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v1), https://arxiv.org/abs/2209.08657.
+Owen Shen, "Online Regenerative Learning", arXiv:2209.08657 (v2), https://arxiv.org/abs/2209.08657.
 Original paper copyright (c) 2022 Owen Shen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 # Marginal Survival Lipschitzness, Geometric Epoch Schedule, and Algorithm 2 Policy
 
 First half of the formalization of Algorithm 2 (Dynamic Learning Algorithm) and Theorem
-`\ref{7.2}` from Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v1`), under
+4.7 from Owen Shen, *Online Regenerative Learning* (`arXiv:2209.08657v2`), under
 standard Lean axioms:
 
 - Marginal conditional survival Lipschitzness `IsRegenerativeOLP.value_condDistrib_lipschitz` at
@@ -38,10 +38,10 @@ standard Lean axioms:
   `alg2LiteralRegret`, `alg2LiteralLeftover`, `alg2LiteralDepletion`.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2209.08657v1`):
+- `main.tex` (`arXiv:2209.08657v2`):
   - Standing Assumption 2*(b) extended to step `s`:
     `IsRegenerativeOLP.value_condDistrib_lipschitz`.
-  - Algorithm 2 (`\label{alg:2}`, L714–750): `alg2NumEpochs`, `alg2Delta`, `alg2EpochStart`,
+  - Algorithm 2 (L714–750): `alg2NumEpochs`, `alg2Delta`, `alg2EpochStart`,
     `alg2EpochIdx`, `alg2EpochPrice`, `alg2Policy`, `alg2LiteralAction`.
 -/
 

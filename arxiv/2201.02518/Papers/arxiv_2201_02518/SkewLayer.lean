@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger,
-"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v1),
+"Skew Dyck paths with catastrophes", arXiv:2201.02518 (v2),
 https://arxiv.org/abs/2201.02518. Original paper copyright (c) 2022 Helmut Prodinger,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ automaton (Figure 5, ), the canonical bijection between adjacency-checked
 decorated skew walks and three-layer automaton walks, the Section 4 generalization to arbitrary
 catastrophe level sets `C : Set ℕ`, and the combinatorial last-step recurrences and initial count
 tables from Sections 3 and 4 of Helmut Prodinger, *Skew Dyck paths with catastrophes*
-(`arXiv:2201.02518v1`).
+(`arXiv:2201.02518v2`).
 
 In the decorated Dyck model of skew Dyck paths with catastrophes, each step is an upward step
 `y ↦ y + 1`, a black downward step `y + 1 ↦ y`, a red downward step `y + 1 ↦ y` (representing a
@@ -63,7 +63,7 @@ step type (with origin and catastrophes in `(.upLayer, 0)`) makes the transition
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2201.02518v1`):
+Source file: `main.tex` (`arXiv:2201.02518v2`):
 
 - Section 3, decorated skew Dyck rules and Fig. 5 (, lines 382–492):
   `SkewCatastropheStep`, `SkewCatastropheStep.AllowedAdj`, `SkewCatastropheWalk`, `SkewLayer`,

@@ -149,7 +149,7 @@ Parameterization* (`arXiv:2210.09125v1`):
   condition and the subsequent penalty identity on lines 628–630 are unaffected.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_09125
 
@@ -198,7 +198,7 @@ def boundarySectorDot {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) (i : Fin n) : �
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.boundarySectorDot`. -/
 theorem boundarySectorDot_def {n : ℕ} (F : Matrix (Fin n) (Fin 2) ℝ) (i : Fin n) :
-    boundarySectorDot F i = rdot (F * thetaMat) (cyclicShiftMat n * F) i := rfl
+    boundarySectorDot F i = rdot (F * thetaMat) (cyclicShiftMat n * F) i := by rfl
 
 /-- Shoelace determinant formula for `boundarySectorDot`:
 `boundarySectorDot F i = F i 1 * F ((finRotate n).symm i) 0 -`
@@ -403,7 +403,8 @@ noncomputable def boundaryFoldPenalty {n : ℕ} (α : Fin n → ℝ)
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.boundaryFoldPenalty`. -/
 theorem boundaryFoldPenalty_def {n : ℕ} (α : Fin n → ℝ) (F : Matrix (Fin n) (Fin 2) ℝ) :
-    boundaryFoldPenalty α F = ∑ i, α i * max (rdot (cyclicShiftMat n * F * thetaMat) F i) 0 := rfl
+    boundaryFoldPenalty α F =
+      ∑ i, α i * max (rdot (cyclicShiftMat n * F * thetaMat) F i) 0 := by rfl
 
 /-- Equivalent sum form `∑ i, α i * max (-boundarySectorDot F i) 0` of `boundaryFoldPenalty`. -/
 theorem boundaryFoldPenalty_eq_sum_neg_sector {n : ℕ} (α : Fin n → ℝ)
@@ -497,7 +498,7 @@ theorem regularizedSdmceObj_def {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (μ :
     (α : Fin n → ℝ) (F : Matrix (Fin n) (Fin 2) ℝ) :
     regularizedSdmceObj S μ α F =
       (1 / 2 : ℝ) * frobInner (S * F) F - Real.pi + (μ / 2) * (Real.pi - diskArea F) ^ 2 +
-        boundaryFoldPenalty α F := rfl
+        boundaryFoldPenalty α F := by rfl
 
 /-- Decomposition of `regularizedSdmceObj S μ α F` into the unpenalized SDMCE objective
 `regularizedSdmceObj S μ 0 F` plus `boundaryFoldPenalty α F`. -/
@@ -632,13 +633,13 @@ noncomputable def adaptiveAlphaStep {n : ℕ} (δ : ℝ) (α : Fin n → ℝ)
 /-- Definitional expansion of `Papers.arxiv_2210_09125.adaptiveAlphaStep`. -/
 theorem adaptiveAlphaStep_def {n : ℕ} (δ : ℝ) (α : Fin n → ℝ)
     (F : Matrix (Fin n) (Fin 2) ℝ) :
-    adaptiveAlphaStep δ α F = fun i ↦ if boundarySectorDot F i < 0 then α i + δ else α i := rfl
+    adaptiveAlphaStep δ α F = fun i ↦ if boundarySectorDot F i < 0 then α i + δ else α i := by rfl
 
 /-- Coordinatewise evaluation of `adaptiveAlphaStep`. -/
 @[simp, grind =]
 theorem adaptiveAlphaStep_apply {n : ℕ} (δ : ℝ) (α : Fin n → ℝ)
     (F : Matrix (Fin n) (Fin 2) ℝ) (i : Fin n) :
-    adaptiveAlphaStep δ α F i = if boundarySectorDot F i < 0 then α i + δ else α i := rfl
+    adaptiveAlphaStep δ α F i = if boundarySectorDot F i < 0 then α i + δ else α i := by rfl
 
 /-- `adaptiveAlphaStep` preserves entrywise nonnegativity when `0 ≤ δ`. -/
 theorem adaptiveAlphaStep_nonneg {n : ℕ} {δ : ℝ} (hδ : 0 ≤ δ) {α : Fin n → ℝ}
@@ -697,14 +698,14 @@ noncomputable def adaptiveAlphaIter {n : ℕ} (δ : ℝ) (α₀ : Fin n → ℝ)
 @[simp, grind =]
 theorem adaptiveAlphaIter_zero {n : ℕ} (δ : ℝ) (α₀ : Fin n → ℝ)
     (Fseq : ℕ → Matrix (Fin n) (Fin 2) ℝ) :
-    adaptiveAlphaIter δ α₀ Fseq 0 = α₀ := rfl
+    adaptiveAlphaIter δ α₀ Fseq 0 = α₀ := by rfl
 
 /-- Step relation for `adaptiveAlphaIter`. -/
 @[simp, grind =]
 theorem adaptiveAlphaIter_succ {n : ℕ} (δ : ℝ) (α₀ : Fin n → ℝ)
     (Fseq : ℕ → Matrix (Fin n) (Fin 2) ℝ) (k : ℕ) :
     adaptiveAlphaIter δ α₀ Fseq (k + 1) =
-      adaptiveAlphaStep δ (adaptiveAlphaIter δ α₀ Fseq k) (Fseq k) := rfl
+      adaptiveAlphaStep δ (adaptiveAlphaIter δ α₀ Fseq k) (Fseq k) := by rfl
 
 /-- Entrywise nonnegativity is preserved along all iterates of `adaptiveAlphaIter` whenever
 `0 ≤ δ` and `∀ i, 0 ≤ α₀ i`. -/
@@ -759,12 +760,12 @@ noncomputable def multiWrapAngles (k n : ℕ) : Fin n → ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.multiWrapAngles`. -/
 theorem multiWrapAngles_def (k n : ℕ) :
-    multiWrapAngles k n = fun i : Fin n ↦ 2 * Real.pi * (k : ℝ) * (i : ℕ) / n := rfl
+    multiWrapAngles k n = fun i : Fin n ↦ 2 * Real.pi * (k : ℝ) * (i : ℕ) / n := by rfl
 
 /-- Evaluation of `multiWrapAngles k n` at index `i : Fin n`. -/
 @[simp, grind =]
 theorem multiWrapAngles_apply (k n : ℕ) (i : Fin n) :
-    multiWrapAngles k n i = 2 * Real.pi * (k : ℝ) * (i : ℕ) / n := rfl
+    multiWrapAngles k n i = 2 * Real.pi * (k : ℝ) * (i : ℕ) / n := by rfl
 
 /-- Single-wrap central angles `multiWrapAngles 1 n` coincide with `regularAngles n`. -/
 theorem multiWrapAngles_one_eq_regularAngles (n : ℕ) :
@@ -864,7 +865,7 @@ def muScheduleStep (state : ℕ × ℕ) : ℕ × ℕ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.muScheduleStep`. -/
 theorem muScheduleStep_def (state : ℕ × ℕ) :
-    muScheduleStep state = (state.1 + state.2, state.2 + 10) := rfl
+    muScheduleStep state = (state.1 + state.2, state.2 + 10) := by rfl
 
 /-- `k`-th iterate of `muScheduleStep` starting from `(0, 0)`. -/
 def muSchedule (k : ℕ) : ℕ × ℕ :=
@@ -872,11 +873,11 @@ def muSchedule (k : ℕ) : ℕ × ℕ :=
 
 /-- Definitional expansion of `Papers.arxiv_2210_09125.muSchedule`. -/
 theorem muSchedule_def (k : ℕ) :
-    muSchedule k = muScheduleStep^[k] (0, 0) := rfl
+    muSchedule k = muScheduleStep^[k] (0, 0) := by rfl
 
 /-- Initial state `muSchedule 0 = (0, 0)`. -/
 @[simp, grind =]
-theorem muSchedule_zero : muSchedule 0 = (0, 0) := rfl
+theorem muSchedule_zero : muSchedule 0 = (0, 0) := by rfl
 
 /-- Successor recurrence `muSchedule (k + 1) = muScheduleStep (muSchedule k)`. -/
 @[simp, grind =]

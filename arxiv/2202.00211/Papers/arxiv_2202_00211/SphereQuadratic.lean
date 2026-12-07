@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Quan Gan, David Wipf, Gesine
    Reinert, Junchi Yan, Mihai Cucuringu, "GNNRank: Learning Global Rankings from Pairwise
-   Comparisons via Directed Graph Neural Networks", arXiv:2202.00211 (v1),
+   Comparisons via Directed Graph Neural Networks", arXiv:2202.00211 (v3),
    https://arxiv.org/abs/2202.00211. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module formalizes the spherical projection operator $\mathcal{P}_{\mathcal{
 the unit sphere $\mathcal{S}^{m-1} = \{\mathbf{x} \in \mathbb{R}^m : \|\mathbf{x}\|_2^2 = 1\}$
 and the first- and second-order optimality conditions for minimizing a symmetric quadratic form
 over $\mathcal{S}^{m-1}$ (Vu et al., 2019, Lemmas 1–2, recalled in Appendix C of
-`arXiv:2202.00211v1`). Local linear convergence of Projected Gradient Descent (Theorem 1) is
+`arXiv:2202.00211v3`). Local linear convergence of Projected Gradient Descent (Theorem 1) is
 formalized in `Papers.arxiv_2202_00211.PGDConvergence`.
 
 ## Main declarations
@@ -71,7 +71,7 @@ Corresponds to `icml_arxiv.tex` (Section 3.6 and Appendix C):
 
 ## Formalization Notes
 
-1. In Appendix C (, lines 897–899 of `arXiv:2202.00211v1`), the quadratic
+1. In Appendix C (, lines 897–899 of `arXiv:2202.00211v3`), the quadratic
    objective is written as $\mathbf{x}^\top \mathbf{B}\mathbf{x} - \mathbf{b}^\top \mathbf{x}$
    without the factor $\frac{1}{2}$, whereas  (line 907, also printing $A$
    for $\mathbf{B}$) states the stationarity condition $\mathbf{B}\mathbf{x}_* - \mathbf{b} =

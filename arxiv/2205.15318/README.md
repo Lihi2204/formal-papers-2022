@@ -1,5 +1,7 @@
 # Extensions of $n$-ary Prime Hyperideals via an $n$-ary Multiplicative Subset in a Krasner $(m,n)$-Hyperring
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2205.15318v1` (*"Extensions of $n$-ary prime hyperideals via an $n$-ary multiplicative subset in a Krasner $(m,n)$-hyperring"* by M. Anbarloei, 2022), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on the canonical Krasner $(m,n)$-hyperring carriers in `PaperLib.Algebra.Hyperstructure.Nary`.
 
 ## Formalization Notes

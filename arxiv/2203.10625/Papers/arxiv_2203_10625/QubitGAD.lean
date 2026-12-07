@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Qubit Generalized Amplitude Damping Channel and Impossibility of Eternal Non-Markovianity
 
 Section II.B of Shrikant Utagi, Subhashish Banerjee, and R. Srikanth, *On the eternal
-non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v1`, L270--398).
+non-Markovianity of non-unital quantum channels* (`arXiv:2203.10625v2`, L270--398).
 
 ## Main declarations
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Sun, "U-duality and Courant Algebroid
-   in Exceptional Field Theory", arXiv:2211.08286 (v1), https://arxiv.org/abs/2211.08286.
+   in Exceptional Field Theory", arXiv:2211.08286 (v2), https://arxiv.org/abs/2211.08286.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,11 +14,11 @@ public import Papers.arxiv_2211_08286.SO55FieldTransformation
 public import Papers.arxiv_2211_08286.HigherExceptionalTheories
 
 /-!
-# Genuine-Carrier Counterexamples for Source Discrepancies (`arXiv:2211.08286v1`)
+# Genuine-Carrier Counterexamples for Source Discrepancies (`arXiv:2211.08286v2`)
 
 Machine-checked counterexamples on genuine positive-definite metrics, invertible vielbeins,
 and valid `SL(5)` transformations satisfying all standing assumptions of Rui Sun, *U-duality and
-Courant Algebroid in Exceptional Field Theory* (`arXiv:2211.08286v1`):
+Courant Algebroid in Exceptional Field Theory* (`arXiv:2211.08286v2`):
 
 1. **Section 4 generalized vielbein `(5, 5)` entry (eq. `(4.8)`)**: `sl5VielbeinPrinted` prints
    `(√(det e))⁻¹` instead of `√(det e)` in `(5, 5)`; on `e = 2 • 1`, `E_prᵀ * E_pr = m` and

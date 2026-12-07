@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Bruce Pell, Samantha Brozak, Tin Phan,
    Fuqing Wu, Yang Kuang, "The emergence of a virus variant: dynamics of a competition model
    with cross-immunity time-delay validated by wastewater surveillance data for COVID-19",
-   arXiv:2209.07563 (v1), https://arxiv.org/abs/2209.07563v1. Original paper copyright (c) 2022
+   arXiv:2209.07563 (v2), https://arxiv.org/abs/2209.07563v2. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ Nonlinear Lyapunov stability, local asymptotic stability
 (`IsRetardedLocallyAsymptoticallyStable`), instability (`¬ IsRetardedLyapunovStable`), and
 delay-invariance equivalences in the uniform history norm `ODE.historySupNorm τ` for all
 cross-immunity delays `τ ≥ 0` at the steady states $E_0$, $E_1$, and $E_2$ of Section 2.2 of
-Pell, Brozak, Phan, Wu, and Kuang (`arXiv:2209.07563v1`) under standard Lean axioms.
+Pell, Brozak, Phan, Wu, and Kuang (`arXiv:2209.07563v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Pell, Brozak, Phan, Wu, and Kuang (`arXiv:2209.07563v1`) under standard Lean axi
 
 ## Source correspondence
 
-* `Draft6.tex` (`arXiv:2209.07563v1`), Section 2.2:
+* `Draft6.tex` (`arXiv:2209.07563v2`), Section 2.2:
   Propositions 4, 6, 8 (`\label{LAS E0}`, L375–585) and
   Proposition 9 (L586–594, harmless delay for all $\tau \ge 0$).
 

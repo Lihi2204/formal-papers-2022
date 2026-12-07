@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization)
 from: Youssef Diouane, Selime Gürol, Alexandre Scotto Di Perrotolo, Xavier Vasseur,
 "A general error analysis for randomized low-rank approximation methods",
-arXiv:2206.08793 (2022-06-17 source), https://arxiv.org/abs/2206.08793v1.
+arXiv:2206.08793 (2022-06-17 source), https://arxiv.org/abs/2206.08793v2.
 Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 # Formal Counterexamples & Refutations of Source Paper Errata
 
 Formalizes machine-checked counterexamples for the statement discrepancies identified in Diouane,
-Gürol, Scotto di Perrotolo, and Vasseur (`arXiv:2206.08793v1`), documented in
+Gürol, Scotto di Perrotolo, and Vasseur (`arXiv:2206.08793v2`), documented in
 `README.md#formalization-notes`.
 
 ## Main declarations

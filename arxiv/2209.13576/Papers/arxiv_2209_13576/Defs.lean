@@ -154,12 +154,21 @@ theorem zero_mem_lambdaShift (Λ : Set (EuclideanSpace ℝ (Fin n))) : 0 ∈ lam
     lambdaShift (univ : Set (EuclideanSpace ℝ (Fin n))) = univ := by ext; simp
 theorem add_mem_lambdaShift (h₁ : τ₁ ∈ lambdaShift Λ) (h₂ : τ₂ ∈ lambdaShift Λ) :
     τ₁ + τ₂ ∈ lambdaShift Λ := fun t ht ↦ add_assoc t τ₁ τ₂ ▸ h₂ _ (h₁ t ht)
-/-- Membership predicate for the weighted bounded continuous space `C_{b,ν}(Λ : Y)`. -/
+/-- Membership predicate for the weighted bounded continuous space `C_{b,ν}(Λ : Y)`, where
+`ν : Λ → (0, ∞)` and `1 / ν` is locally bounded (`main.tex:178–180`). -/
 def IsWeightedBoundedContinuous [NormedAddCommGroup Y]
     (Λ : Set (EuclideanSpace ℝ (Fin n))) (ν : Λ → ℝ) (u : Λ → Y) : Prop :=
-  Continuous u ∧ ∃ C : ℝ, ∀ t : Λ, ‖u t‖ * ν t ≤ C
+  (∀ t : Λ, 0 < ν t) ∧ (∀ t₀ : Λ, ∃ U ∈ 𝓝 t₀, ∃ M : ℝ, ∀ t ∈ U, (ν t)⁻¹ ≤ M) ∧
+    Continuous u ∧ ∃ C : ℝ, ∀ t : Λ, ‖u t‖ * ν t ≤ C
 theorem isWeightedBoundedContinuous_iff [NormedAddCommGroup Y] {ν : Λ → ℝ} {u : Λ → Y} :
-    IsWeightedBoundedContinuous Λ ν u ↔ Continuous u ∧ ∃ C : ℝ, ∀ t : Λ, ‖u t‖ * ν t ≤ C := by rfl
+    IsWeightedBoundedContinuous Λ ν u ↔ (∀ t : Λ, 0 < ν t) ∧
+      (∀ t₀ : Λ, ∃ U ∈ 𝓝 t₀, ∃ M : ℝ, ∀ t ∈ U, (ν t)⁻¹ ≤ M) ∧
+      Continuous u ∧ ∃ C : ℝ, ∀ t : Λ, ‖u t‖ * ν t ≤ C := by rfl
+private theorem isWeightedBoundedContinuous_nonvacuous :
+    IsWeightedBoundedContinuous (univ : Set (EuclideanSpace ℝ (Fin 2)))
+      (fun _ ↦ (1 : ℝ)) (fun _ ↦ (1 : ℂ)) :=
+  ⟨fun _ ↦ zero_lt_one, fun _ ↦ ⟨univ, Filter.univ_mem, 1, fun _ _ ↦ by norm_num⟩,
+    continuous_const, 1, fun _ ↦ by norm_num⟩
 end DomainAndWeighted
 
 /-! ### 3. Definition 1.1 and Trigonometric Polynomials -/
@@ -800,8 +809,9 @@ theorem IsLevitanNAlmostPeriodic.exists_relDense_add_sub_subset
   exact ⟨η, hη, E η N, hsubη, hdη,
     fun a ha b hb ↦ ⟨hsubε (hpm a ha b hb).1, hsubε (hpm a ha b hb).2⟩⟩
 
-/-- Definition 2.13: strongly Levitan `N`-almost periodicity via a coherent
-coordinate-product system `E_{ε;N} = ∏_{j=1}^n E^j_{ε;N}`. -/
+/-- Definition 2.13: strongly Levitan `N`-almost periodicity (`main.tex:555-560`) via a coherent
+coordinate-product system `E_{ε;N} = ∏_{j=1}^n E^j_{ε;N}` satisfying `E_{η;N} ± E_{η;N} ⊆ E_{ε;N}`,
+matching the Levitan–Zhikov indexed family required to iterate sumsets in Proposition 2.15. -/
 def IsStronglyLevitanNAlmostPeriodic (F : EuclideanSpace ℝ (Fin n) → Y) : Prop :=
   IsLevitanPreAlmostPeriodic F ∧
     ∃ E : Fin n → ℝ → ℝ → Set ℝ,
@@ -819,6 +829,22 @@ theorem isStronglyLevitanNAlmostPeriodic_iff : IsStronglyLevitanNAlmostPeriodic 
             {τ | ∀ j, τ j ∈ E j ε N} ⊆ almostPeriodSet F ε N ∧
               ∃ η : ℝ, 0 < η ∧ ∀ j, ∀ a ∈ E j η N, ∀ b ∈ E j η N,
                 a + b ∈ E j ε N ∧ a - b ∈ E j ε N := by rfl
+
+/-- Single-step `2`-fold coordinate-product sum/difference property (`E_{η;N} ± E_{η;N} ⊆ E(ε, N)`)
+implied by `IsStronglyLevitanNAlmostPeriodic`. -/
+theorem IsStronglyLevitanNAlmostPeriodic.exists_relDense_pi_add_sub_subset
+    (hF : IsStronglyLevitanNAlmostPeriodic F) {N ε : ℝ} (hN : 0 < N) (hε : 0 < ε) :
+    ∃ η : ℝ, 0 < η ∧ ∃ E : Fin n → Set ℝ,
+      (∀ j, IsRelativelyDense (E j)) ∧
+      {τ | ∀ j, τ j ∈ E j} ⊆ almostPeriodSet F η N ∧
+      ∀ a ∈ {τ | ∀ j, τ j ∈ E j}, ∀ b ∈ {τ | ∀ j, τ j ∈ E j},
+        a + b ∈ almostPeriodSet F ε N ∧ a - b ∈ almostPeriodSet F ε N := by
+  rcases hF.2 with ⟨E, hE⟩
+  rcases hE N hN ε hε with ⟨_, hsubε, η, hη, hpm⟩
+  rcases hE N hN η hη with ⟨hdη, hsubη, _⟩
+  exact ⟨η, hη, fun j ↦ E j η N, hdη, hsubη, fun a ha b hb ↦
+    ⟨hsubε fun j ↦ (hpm j (a j) (ha j) (b j) (hb j)).1,
+     hsubε fun j ↦ (hpm j (a j) (ha j) (b j) (hb j)).2⟩⟩
 
 /-- Definition 2.14: Marchenko's Levitan `N`-almost periodicity of type `1`. -/
 def IsLevitanNAlmostPeriodicType1 (F : EuclideanSpace ℝ (Fin n) → Y) : Prop :=

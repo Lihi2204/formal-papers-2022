@@ -26,7 +26,7 @@ Formalizes the reformed linear Volterra error equation `\eqref{reformed_error}`
 (`main.tex:421–424`), `Proposition propY` (`main.tex:428–445`), the decomposed processes
 $\widetilde{A}^{n,1}_t$ and $\widetilde{Y}^{n,1}_t$ satisfying `\eqref{dnr1}`–`\eqref{dnr3}`
 (`main.tex:524–547`), and the $L^2$ Hölder estimates `Lemma Hol` (`\eqref{h1}`, `\eqref{h2}`,
-`main.tex:1806–1833`) of Nualart–Saikia (`arXiv:2203.02460v1`). Note that `main.tex:1803, 1807`
+`main.tex:1806–1833`) of Nualart–Saikia (`arXiv:2203.02460v2`). Note that `main.tex:1803, 1807`
 contains the typographical shorthand `\wC_t` for $\widetilde{C}^n_t$ and `\eqref{dn3}` for
 `\eqref{dnr3}`.
 
@@ -47,7 +47,7 @@ contains the typographical shorthand `\wC_t` for $\widetilde{C}^n_t$ and `\eqref
 * `Papers.«arxiv-2203.02460».integral_sq_tildeA1_sub_le`, `integral_sq_tildeC_sub_le`: Appendix
   `Lemma Hol` (`\eqref{h1}`, `\eqref{h2}`).
 
-## Source correspondence (`main.tex`, `arXiv:2203.02460v1`)
+## Source correspondence (`main.tex`, `arXiv:2203.02460v2`)
 
 * Section 4.1 (`\eqref{reformed_error}`, `Proposition propY`, `L421–445`), Section 4.3
   (`\eqref{dnr1}`–`\eqref{dnr3}`, `L523–548`), and Appendix (`Lemma Hol`, `\eqref{h1}`–`\eqref{h2}`,

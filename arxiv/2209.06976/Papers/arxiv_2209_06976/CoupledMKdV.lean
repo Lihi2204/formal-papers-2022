@@ -11,16 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2209_06976.Defs
-public import Papers.arxiv_2209_06976.EllipticCalculus
-public import Papers.arxiv_2209_06976.HyperbolicCalculus
-public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
-public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
+
+import Papers.arxiv_2209_06976.HyperbolicCalculus
+import Papers.arxiv_2209_06976.EllipticCalculus
+import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
+import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Degeneration
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -70,29 +72,29 @@ we prove:
 ## Source correspondence
 
 * `main.tex` (v1), Section 3.1 (with `m = k ^ 2`):
-  - Eqs. –: Solution I.
-  - Eqs. –: Solution II and its hyperbolic limit (under the explicit
+  - Eqs. `(5.1)`–`(5.4)`: Solution I.
+  - Eqs. `(5.5)`–`(5.8)`: Solution II and its hyperbolic limit (under the explicit
     `m = 1` limit, the residual `(1 - m) g₁₁ A²` in `(5.8)` vanishes to `c = β² - 6 g₁₂ B²`).
-  - Eqs. –: Solution III.
-  - Eqs. –: Solution IV.
-  - Eqs. –: Solution V.
-  - Eqs. –: Solution VI.
-  - Eqs. –: Solution VII and its kink–antikink superposition.
-  - Eqs. –: Solution VIII and its kink–antikink superposition.
+  - Eqs. `(5.9)`–`(5.10)`: Solution III.
+  - Eqs. `(5.11)`–`(5.14)`: Solution IV.
+  - Eqs. `(5.15)`–`(5.17)`: Solution V.
+  - Eqs. `(5.18)`–`(5.21)`: Solution VI.
+  - Eqs. `(5.22)`–`(5.25)`: Solution VII and its kink–antikink superposition.
+  - Eqs. `(5.26)`–`(5.29)`: Solution VIII and its kink–antikink superposition.
 
 ## Formalization Notes
 
-* Eq.  (Solution III): prints `c = (5 - 4m) β² - 6 [g₁₂ B² + (1 - m) g₁₁ A²]`
+* Eq. `(5.10)` (Solution III): prints `c = (5 - 4m) β² - 6 [g₁₂ B² + (1 - m) g₁₁ A²]`
   (copied from Eq. `(5.6)`); exact traveling-wave ODE consistency requires
   `c = (5m - 4) β² + 6 (1 - m) g₁₁ A²` (with `m = k²`).
-* Eq.  (Solution IV): prints `2 (g₂₂ - g₁₂) B² = (1 - m) β²`; exact PDE
+* Eq. `(5.14)` (Solution IV): prints `2 (g₂₂ - g₁₂) B² = (1 - m) β²`; exact PDE
   consistency requires `2 (g₂₂ - g₁₂) B² = -(1 - m) β²`.
-* Eq.  (Solution VI): prints `2 (g₁₁ - g₂₁) A² - 2 (g₁₂ - g₂₂) B² = m β²`;
+* Eq. `(5.21)` (Solution VI): prints `2 (g₁₁ - g₂₁) A² - 2 (g₁₂ - g₂₂) B² = m β²`;
   exact PDE consistency requires `2 (g₁₁ - g₂₁) A² + 2 (g₁₂ - g₂₂) B² = m β²`.
-* Eq.  (Solution VIII): omits the factor `6` and prints `g₁₂ + b² g₂₂` instead of
+* Eq. `(5.27)` (Solution VIII): omits the factor `6` and prints `g₁₂ + b² g₂₂` instead of
   `6 (g₂₁ + b² g₂₂)` in `c - 4 β² = 6 (g₁₁ + b² g₁₂) = 6 (g₂₁ + b² g₂₂)`, and omits `A²` on
   `(g₂₁ + α² g₂₂) A² = -4 B (B + 1) β²`.
-* Eqs. – (Solution VIII superposition): print `√|g₁₁ + α² g₂₂|`
+* Eqs. `(5.28)`–`(5.29)` (Solution VIII superposition): print `√|g₁₁ + α² g₂₂|`
   instead of `√|g₁₁ + α² g₁₂|`.
 -/
 

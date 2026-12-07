@@ -1,5 +1,7 @@
 # A Fast-Solved Model for Energy-Efficient Train Control Based on Convex Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the discrete energy-efficient train control (EETC) optimization model, its
 second-order cone / convex relaxation and exactness theory, the Qingdao Metro Line 11 ($N = 238$)
 rolling-stock and route benchmark parameters, and the independent trajectory recalculation procedure

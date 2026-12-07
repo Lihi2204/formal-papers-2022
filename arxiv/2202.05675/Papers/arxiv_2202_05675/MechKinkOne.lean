@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Filip Blaschke, Ondřej Nicolas Karpíšek,
-   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v1),
+   "Mechanization of scalar field theory in 1+1 dimensions", arXiv:2202.05675 (v2),
    https://arxiv.org/abs/2202.05675. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 Formalization in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of the `N = 1` topological mech-kink from Section III.A of Filip Blaschke and Ondřej Nicolas
-Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v1`):
+Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2202.05675v2`):
 
 1. **Reduced `N = 1` Lagrangian, EOMs, and conserved charges**: `mechKinkOneLagrangian`,
    `mechKinkOneEnergy`, and `mechKinkOneMomentum` in terms of width `w = x_1 - x_0` and center
@@ -52,7 +52,7 @@ Karpíšek, *"Mechanization of scalar field theory in 1+1 dimensions"* (`arXiv:2
 
 ## Source correspondence
 
-- `master2.tex` (`arXiv:2202.05675v1`), Section III.A
+- `master2.tex` (`arXiv:2202.05675v2`), Section III.A
   (, lines 442–516 and line 523).
 
 ## Formalization Notes

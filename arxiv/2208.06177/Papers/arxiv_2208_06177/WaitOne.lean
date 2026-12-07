@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Moltafet, Markus Leinonen, Marian
    Codreanu, Roy D. Yates, "Status Update Control and Analysis under Two-Way Delay",
-   arXiv:2208.06177 (v1), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
+   arXiv:2208.06177 (v2), https://arxiv.org/abs/2208.06177. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Single-Packet Waiting Policy (`Wait-1`): Moments and Average AoI
 
-This module formalizes Section V-C and Appendices C–E of `arXiv:2208.06177v1` under standard Lean
+This module formalizes Section V-C and Appendices C–E of `arXiv:2208.06177v2` under standard Lean
 axioms: sample-path timestamps (`tSampWait1`, `tSinkWait1`) for general deterministic waiting
 functions `Z_i = f(Y_{i-1})` and the threshold rule `Z_i = (β - Y_{i-1})^+` (`waitOneThreshold`,
 `waitOneWait`), finite arithmetico-geometric series identities, exact waiting-time moments

@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bikashkali Midya, "Topological directed
-   amplification", arXiv:2206.11879 (v1), https://arxiv.org/abs/2206.11879, DOI:
+   amplification", arXiv:2206.11879 (v2), https://arxiv.org/abs/2206.11879, DOI:
    https://doi.org/10.1103/PhysRevA.106.053513. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,11 +30,11 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
-# Dimer Evolution, Transient Growth Rates, and Henrici Departure (`arXiv:2206.11879v1`, Sec. III)
+# Dimer Evolution, Transient Growth Rates, and Henrici Departure (`arXiv:2206.11879v2`, Sec. III)
 
 Formalizes the linear Schrödinger dynamics, dimer analytical solution, asymptotic and initial
 maximum-power behavior, and Henrici departure from normality from Section III of Bikashkali Midya,
-*Topological directed amplification* (`arXiv:2206.11879v1`, Physical Review A 106, 053513, 2022),
+*Topological directed amplification* (`arXiv:2206.11879v2`, Physical Review A 106, 053513, 2022),
 under standard Lean axioms:
 
 - Well-posedness and uniqueness of the linear Hatano--Nelson evolution equation (Eq. 3):
@@ -54,7 +54,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2206.11879v1`), Section III:
+- `manuscript.tex` (`arXiv:2206.11879v2`), Section III:
   - Eq., lines 112–117: `hasDerivAt_propagator_apply`,
     `eq_propagator_apply_of_hasDerivAt`, `power_zero_eq_norm`.
   - Dimer analysis, lines 119–150: `dimerEigenvector`, `inner_dimerEigenvectors`,

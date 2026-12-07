@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2203.03004v1` (IRS-Aided NOMA with Imperfect CSI)
+# Formalization of `arXiv:2203.03004v2` (IRS-Aided NOMA with Imperfect CSI)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Low-Complexity Beamforming Design for IRS-Aided NOMA Communication System with Imperfect CSI*
 - **Author(s)**: Yasaman Omid, S. M. Mahdi Shahabi, Cunhua Pan, Yansha Deng, Arumugam Nallanathan
 - **Copyright**: Copyright © 2022 Yasaman Omid, S. M. Mahdi Shahabi, Cunhua Pan, Yansha Deng, Arumugam Nallanathan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.03004 (`arXiv:2203.03004v1`); arXiv cs.IT (2022)
+- **Source**: https://arxiv.org/abs/2203.03004 (`arXiv:2203.03004v2`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the mathematical results of `arXiv:2203.03004v1` (`main.tex`) in Lean 4 inside `namespace Papers.arxiv_2203_03004`. All proofs are `sorry`-free and rely exclusively on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or megatheorem axioms.
+This directory formalizes the mathematical results of `arXiv:2203.03004v2` (`main.tex`) in Lean 4 inside `namespace Papers.arxiv_2203_03004`. All proofs are `sorry`-free and rely exclusively on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or megatheorem axioms.
 
 All definitions, channel models, optimization reformulations, Theorem 1 and Appendix A derivations, Theorem 2 WMMSE equivalence, closed-form PDD-BSUM block updates and projections, Algorithm 1 monotone surrogate descent, discrete trellis dynamic-programming optimality, Big-O/Little-o complexity comparisons, and FDMA/TDMA benchmark proofs from Sections II–V and Appendix A are formalized in the modules below. Section I provides background context, Section VI presents Monte Carlo simulation parameters and empirical figures illustrating the results proved in Sections II–V, and Section VII states the conclusions.
 
@@ -33,7 +35,7 @@ During formalization, ten mathematical discrepancies in the source text were ide
 
 ## Formalization Notes
 
-This section records mathematical discrepancies found in `main.tex` (`arXiv:2203.03004v1`) during Lean 4 formalization, together with the verified Lean counterexamples and repaired formulations inside `namespace Papers.arxiv_2203_03004`.
+This section records mathematical discrepancies found in `main.tex` (`arXiv:2203.03004v2`) during Lean 4 formalization, together with the verified Lean counterexamples and repaired formulations inside `namespace Papers.arxiv_2203_03004`.
 
 1. **Appendix A rank-1 determinant degeneracy (`main.tex:1104-1137`, Proof of Theorem 1)**
    - **Source text**: Evaluates differential entropy via `\log_2 \det(2\pi e \mathbf{v}_i)` where `\mathbf{v}_i = \alpha_i^2 \mathbf{w}_i \mathbf{w}_i^H` is a rank-1 transmit covariance matrix, and applies Woodbury/Sylvester determinant identities to `\mathbf{v}_i`.

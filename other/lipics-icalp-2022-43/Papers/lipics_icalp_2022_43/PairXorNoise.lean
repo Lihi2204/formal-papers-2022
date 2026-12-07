@@ -31,8 +31,10 @@ This module formalizes the reduction and circuit-class infrastructure of Section
   `claim17_walkError_pairXor`): applying `f : (Fin t → Bool) → ℝ` to the pairwise XORs
   `x_{2i} ⊕ x_{2i+1}` of a length-`2t` random walk on a regular graph with balanced $\pm 1$
   $\lambda$-eigenvector yields expectation `noiseOp lam f 0 = bernoulliAverage ((1 - lam) / 2) f`.
-- **Claims 18–19** (`claim18_tribes_almost_balanced`, `bernoulliAverage_bitVal_tribes`,
-  `claim19_tribes_biased_decay`) for `Cslib.BitString.tribes`.
+- **Claims 18–19** (`claim18_tribes_almost_balanced`, `claim18_cnfTribes_almost_balanced`,
+  `bernoulliAverage_bitVal_tribes`, `bernoulliAverage_bitVal_cnfTribes`,
+  `claim19_tribes_biased_decay`, `claim19_cnfTribes_biased_decay`) for DNF `Cslib.BitString.tribes`
+  and its De Morgan dual CNF `cnfTribes`.
 - Constant-depth unbounded fan-in circuit class `AC d` (`AC_subset_AC0 : AC d ⊆ AC0`) and prefix
   invariance lemmas (`bernoulliAverage_prefix`, `walkExpect_prefix`, `walkError_prefix`).
 -/
@@ -413,6 +415,148 @@ theorem claim19_tribes_biased_decay (w : ℕ) {lam : ℝ} (hlam0 : 0 ≤ lam) (h
         pow_le_pow_left₀ (by linarith) (Real.one_sub_le_exp_neg lam) w
     _ = Real.exp (-(w : ℝ) * lam) := by
         rw [← Real.exp_nat_mul]; congr 1; ring
+
+/-- The dual CNF-Tribes function $g(z) = \bigwedge_{j \in \mathrm{Fin}\, s} \bigvee_{i \in
+\mathrm{Fin}\, w} z_{j, i}$ (Section 6.1 of the paper), De Morgan dual of `Cslib.BitString.tribes`.
+-/
+@[expose] def cnfTribes (w s : ℕ) (x : BitString (s * w)) : Bool :=
+  decide (∀ j : Fin s, ∃ i : Fin w, x (finProdFinEquiv (j, i)) = true)
+
+theorem cnfTribes_eq_true_iff {w s : ℕ} {x : BitString (s * w)} :
+    cnfTribes w s x = true ↔ ∀ j : Fin s, ∃ i : Fin w, x (finProdFinEquiv (j, i)) = true :=
+  decide_eq_true_iff
+
+theorem cnfTribes_eq_not_tribes_not (w s : ℕ) (x : BitString (s * w)) :
+    cnfTribes w s x = !tribes w s (fun k => !x k) := by
+  apply Bool.eq_iff_iff.mpr
+  simp [cnfTribes, tribes]
+
+/-- Exact Bernoulli probability of `cnfTribes w s` at coordinate rate `p`:
+$$\Pr_{z \sim \mathrm{Ber}(p)^{\otimes sw}}[\mathrm{cnfTribes}\, w\, s\, z = \mathrm{true}] =
+  (1 - (1 - p)^w)^s.$$ -/
+theorem bernoulliAverage_bitVal_cnfTribes (w s : ℕ) (p : ℝ) :
+    bernoulliAverage p (fun x => bitVal ℝ (cnfTribes w s x)) = (1 - (1 - p) ^ w) ^ s := by
+  have hbit : ∀ b : Bool, bitVal ℝ (!b) = 1 - bitVal ℝ b := by
+    intro b; cases b <;> simp
+  have hfn : (fun x : BitString (s * w) => bitVal ℝ (cnfTribes w s x)) =
+      fun x => 1 - bitVal ℝ (tribes w s (fun k => !x k)) := by
+    ext x
+    rw [cnfTribes_eq_not_tribes_not, hbit]
+  rw [hfn, bernoulliAverage_sub, bernoulliAverage_const, ← bernoulliAverage_one_sub p
+    (fun x => bitVal ℝ (tribes w s x)), bernoulliAverage_bitVal_tribes]
+  ring
+
+/-- **Claim 18 (dual CNF-Tribes)**: for $s = \mathrm{tribesSize}\, w$, `cnfTribes w s` is balanced
+up to $2^{-w}$:
+$$|\mathbf{E}_U[\mathrm{bitVal}(\mathrm{cnfTribes}\, w\, s)] - 1 / 2| \le 2^{-w}.$$ -/
+theorem claim18_cnfTribes_almost_balanced (w : ℕ) :
+    |bernoulliAverage (1 / 2) (fun x => bitVal ℝ (cnfTribes w (tribesSize w) x)) - 1 / 2| ≤
+      2⁻¹ ^ w := by
+  rw [bernoulliAverage_bitVal_cnfTribes]
+  have htri := claim18_tribes_almost_balanced w
+  rw [bernoulliAverage_bitVal_tribes] at htri
+  have hnorm : (1 - (1 - (1 / 2 : ℝ)) ^ w) ^ tribesSize w - 1 / 2 =
+      -(1 - (1 - (1 / 2 : ℝ) ^ w) ^ tribesSize w - 1 / 2) := by
+    norm_num; ring
+  rw [hnorm, abs_neg]
+  exact htri
+
+/-- **Claim 19 (dual CNF-Tribes)**: under i.i.d. `Bernoulli((1 - lam) / 2)` inputs
+(`0 ≤ lam ≤ 1`),
+$$\Pr[\mathrm{cnfTribes}\, w\, (\mathrm{tribesSize}\, w) = \mathrm{true}] \le e^{-w \lambda}.$$ -/
+theorem claim19_cnfTribes_biased_decay (w : ℕ) {lam : ℝ} (hlam0 : 0 ≤ lam) (hlam1 : lam ≤ 1) :
+    bernoulliAverage ((1 - lam) / 2) (fun x => bitVal ℝ (cnfTribes w (tribesSize w) x)) ≤
+      Real.exp (-(w : ℝ) * lam) := by
+  rw [bernoulliAverage_bitVal_cnfTribes]
+  set q := (1 + lam) / 2
+  have h1p : 1 - (1 - lam) / 2 = q := by unfold q; ring
+  rw [h1p]
+  have hq0 : 0 ≤ q := by unfold q; linarith
+  have hq1 : q ≤ 1 := by unfold q; linarith
+  have hqw0 : 0 ≤ q ^ w := pow_nonneg hq0 w
+  have hqw1 : q ^ w ≤ 1 := pow_le_one₀ hq0 hq1
+  by_cases hw0 : w = 0
+  · subst hw0
+    have hs0 : tribesSize 0 = 0 := by
+      have hlt := tribesSize_lt_two_pow 0
+      omega
+    simp [hs0]
+  · have hw1 : 1 ≤ w := Nat.one_le_iff_ne_zero.mpr hw0
+    have hs_ge : (2 : ℝ) ^ (w - 1) ≤ (tribesSize w : ℝ) := by
+      exact_mod_cast two_pow_sub_one_le_tribesSize hw1
+    by_cases hw_one : w = 1
+    · subst hw_one
+      have hs_lt : tribesSize 1 < 2 := by simpa using tribesSize_lt_two_pow 1
+      have hs_ge1 : 1 ≤ tribesSize 1 := two_pow_sub_one_le_tribesSize le_rfl
+      have hs1 : tribesSize 1 = 1 := by omega
+      rw [hs1, pow_one, pow_one]
+      have hsub : 1 - q ≤ 1 - lam := by unfold q; linarith
+      exact hsub.trans (by simpa using Real.one_sub_le_exp_neg lam)
+    · have hw2 : 2 ≤ w := by omega
+      have hpow_ge : 2 * (w : ℝ) * lam ≤ (1 + lam) ^ w := by
+        have hbin : (1 + lam) ^ w =
+            ∑ k ∈ Finset.range (w + 1), (Nat.choose w k : ℝ) * lam ^ k * 1 ^ (w - k) := by
+          rw [add_comm, add_pow]
+          exact Finset.sum_congr rfl fun k _ => by ring
+        have hsub : {0, 1, 2} ⊆ Finset.range (w + 1) := by
+          intro k hk
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hk
+          simp only [Finset.mem_range]
+          rcases hk with rfl | rfl | rfl <;> omega
+        have hsum_ge : ∑ k ∈ ({0, 1, 2} : Finset ℕ),
+              (Nat.choose w k : ℝ) * lam ^ k * 1 ^ (w - k) ≤
+            ∑ k ∈ Finset.range (w + 1),
+              (Nat.choose w k : ℝ) * lam ^ k * 1 ^ (w - k) :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub fun k _ _ => by positivity
+        have h012 : ∑ k ∈ ({0, 1, 2} : Finset ℕ),
+              (Nat.choose w k : ℝ) * lam ^ k * 1 ^ (w - k) =
+            1 + (w : ℝ) * lam + (Nat.choose w 2 : ℝ) * lam ^ 2 := by
+          simp [Finset.sum_insert, Finset.sum_singleton]
+          ring
+        have hch : (w : ℝ) ^ 2 / 4 ≤ (Nat.choose w 2 : ℝ) := by
+          have h2 : Nat.choose w 2 * 2 = w * (w - 1) := by
+            simpa using Nat.choose_two_right w |> fun h => by
+              have := congrArg (· * 2) h
+              simpa [Nat.div_mul_cancel (Nat.even_mul_pred_self w).two_dvd] using this
+          have hnat : w * w ≤ 4 * Nat.choose w 2 := by
+            have : w ≤ 2 * (w - 1) := by omega
+            calc w * w ≤ w * (2 * (w - 1)) := Nat.mul_le_mul_left w this
+              _ = 2 * (w * (w - 1)) := by ring
+              _ = 2 * (Nat.choose w 2 * 2) := by rw [h2]
+              _ = 4 * Nat.choose w 2 := by ring
+          have hreal : (w : ℝ) ^ 2 ≤ 4 * (Nat.choose w 2 : ℝ) := by
+            exact_mod_cast (by simpa [sq] using hnat : w ^ 2 ≤ 4 * Nat.choose w 2)
+          linarith
+        have hquad : 2 * (w : ℝ) * lam ≤ 1 + (w : ℝ) * lam + ((w : ℝ) ^ 2 / 4) * lam ^ 2 := by
+          have hsq : 0 ≤ (1 - (w : ℝ) * lam / 2) ^ 2 := sq_nonneg _
+          linarith [hsq]
+        have hmul_sq : ((w : ℝ) ^ 2 / 4) * lam ^ 2 ≤ (Nat.choose w 2 : ℝ) * lam ^ 2 :=
+          mul_le_mul_of_nonneg_right hch (sq_nonneg lam)
+        linarith [hbin, hsum_ge, h012, hquad, hmul_sq]
+      have hprod_ge : (w : ℝ) * lam ≤ (tribesSize w : ℝ) * q ^ w := by
+        have hq_pow : q ^ w = (2⁻¹ : ℝ) ^ w * (1 + lam) ^ w := by
+          rw [← mul_pow]; congr 1; unfold q; ring
+        have hs_half : (1 / 2 : ℝ) ≤ (tribesSize w : ℝ) * (2⁻¹ : ℝ) ^ w := by
+          have h2w : (2 : ℝ) ^ (w - 1) * (2⁻¹ : ℝ) ^ w = 1 / 2 := by
+            rw [show (2⁻¹ : ℝ) ^ w = (2⁻¹ : ℝ) ^ (w - 1) * 2⁻¹ by
+              rw [← pow_succ, Nat.sub_add_cancel hw1]]
+            rw [← mul_assoc, ← mul_pow]
+            norm_num
+          calc (1 / 2 : ℝ) = (2 : ℝ) ^ (w - 1) * (2⁻¹ : ℝ) ^ w := h2w.symm
+            _ ≤ (tribesSize w : ℝ) * (2⁻¹ : ℝ) ^ w :=
+                mul_le_mul_of_nonneg_right hs_ge (by positivity)
+        calc (w : ℝ) * lam = (1 / 2 : ℝ) * (2 * (w : ℝ) * lam) := by ring
+          _ ≤ ((tribesSize w : ℝ) * (2⁻¹ : ℝ) ^ w) * (1 + lam) ^ w :=
+              mul_le_mul hs_half hpow_ge (by positivity) (by positivity)
+          _ = (tribesSize w : ℝ) * q ^ w := by rw [hq_pow]; ring
+      calc (1 - q ^ w) ^ tribesSize w
+          ≤ (Real.exp (-(q ^ w))) ^ tribesSize w :=
+            pow_le_pow_left₀ (by linarith) (Real.one_sub_le_exp_neg (q ^ w)) _
+        _ = Real.exp (-((tribesSize w : ℝ) * q ^ w)) := by
+            rw [← Real.exp_nat_mul]; ring_nf
+        _ ≤ Real.exp (-(w : ℝ) * lam) := by
+            apply Real.exp_le_exp.mpr
+            linarith
 
 end TribesClaims
 

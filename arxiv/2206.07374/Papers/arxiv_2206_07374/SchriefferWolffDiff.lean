@@ -12,6 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2206_07374.SchriefferWolffAlgebra
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -40,21 +42,33 @@ namespace Papers.arxiv_2206_07374
 
 theorem schriefferWolff_contDiff_and_fderiv {ι : Type*} [Fintype ι] [DecidableEq ι]
     (D₀ L₀ : Matrix ι ι ℂ) :
-    let incl : skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ := (skewOffDiagSubmodule ι).subtypeL
-    let d1 : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ :=
-      -(incl.comp (ContinuousLinearMap.snd ℝ ℝ (skewOffDiagSubmodule ι)))
-    let d2 : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ :=
-      (ContinuousLinearMap.fst ℝ ℝ (skewOffDiagSubmodule ι)).smulRight L₀
-    let d3 : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ :=
-      incl.comp (ContinuousLinearMap.snd ℝ ℝ (skewOffDiagSubmodule ι))
-    let d12 : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ :=
-      (1 : Matrix ι ι ℂ) • d2 + d1 <• D₀
-    let dΨ : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ :=
-      D₀ • d3 + d12 <• (1 : Matrix ι ι ℂ)
-    let G : ℝ × skewOffDiagSubmodule ι → hermOffDiagSubmodule ι :=
-      fun p ↦ symOffDiagCLM (NormedSpace.exp (-p.2.1) * (D₀ + p.1 • L₀) * NormedSpace.exp p.2.1)
-    ContDiff ℝ ⊤ G ∧ fderiv ℝ G (0, 0) = symOffDiagCLM.comp dΨ := by
-  intro incl d1 d2 d3 d12 dΨ G
+    ContDiff ℝ ⊤
+        (fun p : ℝ × skewOffDiagSubmodule ι ↦
+          symOffDiagCLM (NormedSpace.exp (-p.2.1) * (D₀ + p.1 • L₀) * NormedSpace.exp p.2.1)) ∧
+      fderiv ℝ
+          (fun p : ℝ × skewOffDiagSubmodule ι ↦
+            symOffDiagCLM (NormedSpace.exp (-p.2.1) * (D₀ + p.1 • L₀) * NormedSpace.exp p.2.1))
+          (0, 0) =
+        symOffDiagCLM.comp
+          (D₀ • ((skewOffDiagSubmodule ι).subtypeL.comp
+              (ContinuousLinearMap.snd ℝ ℝ (skewOffDiagSubmodule ι))) +
+            ((1 : Matrix ι ι ℂ) •
+                ((ContinuousLinearMap.fst ℝ ℝ (skewOffDiagSubmodule ι)).smulRight L₀) +
+              (-((skewOffDiagSubmodule ι).subtypeL.comp
+                (ContinuousLinearMap.snd ℝ ℝ (skewOffDiagSubmodule ι)))) <• D₀) <•
+              (1 : Matrix ι ι ℂ)) := by
+  let incl : skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ := (skewOffDiagSubmodule ι).subtypeL
+  let d1 : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ :=
+    -(incl.comp (ContinuousLinearMap.snd ℝ ℝ (skewOffDiagSubmodule ι)))
+  let d2 : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ :=
+    (ContinuousLinearMap.fst ℝ ℝ (skewOffDiagSubmodule ι)).smulRight L₀
+  let d3 : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ :=
+    incl.comp (ContinuousLinearMap.snd ℝ ℝ (skewOffDiagSubmodule ι))
+  let d12 : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ := (1 : Matrix ι ι ℂ) • d2 + d1 <• D₀
+  let dΨ : ℝ × skewOffDiagSubmodule ι →L[ℝ] Matrix ι ι ℂ := D₀ • d3 + d12 <• (1 : Matrix ι ι ℂ)
+  let G : ℝ × skewOffDiagSubmodule ι → hermOffDiagSubmodule ι :=
+    fun p ↦ symOffDiagCLM (NormedSpace.exp (-p.2.1) * (D₀ + p.1 • L₀) * NormedSpace.exp p.2.1)
+  change ContDiff ℝ ⊤ G ∧ fderiv ℝ G (0, 0) = symOffDiagCLM.comp dΨ
   have h1s : ContDiff ℝ ⊤ (fun p : ℝ × skewOffDiagSubmodule ι ↦ NormedSpace.exp (-p.2.1)) :=
     (NormedSpace.contDiff_exp ℝ).comp d1.contDiff
   have h2s : ContDiff ℝ ⊤ (fun p : ℝ × skewOffDiagSubmodule ι ↦ D₀ + p.1 • L₀) := by

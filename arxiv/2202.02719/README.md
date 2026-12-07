@@ -1,14 +1,16 @@
-# No Weak $\varepsilon$-Nets for Lines and Convex Sets in Space (`arXiv:2202.02719v12`)
+# No Weak $\varepsilon$-Nets for Lines and Convex Sets in Space (`arXiv:2202.02719v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *No weak $\varepsilon$-nets for lines and convex sets in space* by Otfried
-Cheong, Xavier Goaoc, and Andreas F. Holmsen (`arXiv:2202.02719v12`, compiled source
+Cheong, Xavier Goaoc, and Andreas F. Holmsen (`arXiv:2202.02719v3`, compiled source
 `v12_arxiv.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 with zero external megatheorems or conditional hypotheses.
 
 ## Formalization Notes
 
 Source: Otfried Cheong, Xavier Goaoc, and Andreas F. Holmsen, *No weak $\varepsilon$-nets for lines
-and convex sets in space*, `arXiv:2202.02719v12` (`v12_arxiv.tex`).
+and convex sets in space*, `arXiv:2202.02719v3` (`v12_arxiv.tex`).
 
 All numbered theorems, propositions, lemmas, and claims in the compiled paper hold as stated. Two
 minor formalization notes were recorded during verification:
@@ -61,7 +63,7 @@ minor formalization notes were recorded during verification:
 - **Title**: *No weak epsilon nets for lines and convex sets in space*
 - **Author(s)**: Otfried Cheong, Xavier Goaoc, Andreas F. Holmsen
 - **Copyright**: Copyright © 2022 Otfried Cheong, Xavier Goaoc, Andreas F. Holmsen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.02719 (`arXiv:2202.02719v12`); DOI: https://doi.org/10.1007/s00454-023-00573-2
+- **Source**: https://arxiv.org/abs/2202.02719 (`arXiv:2202.02719v3`); DOI: https://doi.org/10.1007/s00454-023-00573-2
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2208.01414"
-  description: "Lean 4 formalization of \"Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems\" (arXiv:2208.01414v1)."
+  description: "Lean 4 formalization of \"Non-fragile Finite-time Stabilization for Discrete Mean-field Stochastic Systems\" (arXiv:2208.01414v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,9 +25,9 @@ sources:
     url: "https://arxiv.org/abs/2208.01414"
     source_category: "arxiv"
     arxiv: "2208.01414"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2022-08-02"
-    updated_date: "2022-08-02"
+    updated_date: "2023-01-21"
 
 classification:
   arxiv:

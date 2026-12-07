@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Albright, Kimberly P. Hadaway, Ari
    Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix, "On the Edge Derivative
-   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v1,
+   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v2,
    https://arxiv.org/abs/2211.01495. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 Formalization of the eigenvalue-sum, edge-sum, edge-transitive, bipartite non-edge, and universal
 bound results from Sections 2.1–2.4 of *On the Edge Derivative of the Normalized Laplacian with
-Applications to Kemeny's Constant* (`arXiv:2211.01495v1`), under standard Lean axioms:
+Applications to Kemeny's Constant* (`arXiv:2211.01495v2`), under standard Lean axioms:
 
 1. Vanishing of the sum of `G.normLapEdgeDeriv` over all `n` normalized Laplacian eigenvalues
    counted with multiplicity, and over all edges `e ∈ G.edgeFinset`.

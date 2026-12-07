@@ -1,14 +1,25 @@
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
+/-
+Source paper attribution (adapted work):
+  Adapted (AI-generated Lean 4 formalization) from: Yuusuke Sugiyama, "Formation of
+  singularities for a family of 1D quasilinear wave equations", arXiv:2203.04807 (v1),
+  https://arxiv.org/abs/2203.04807. Public domain dedication under CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+  Lean 4; no endorsement by the original authors is implied.
+-/
+
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Papers.arxiv_2203_04807.LpIdentity
 public import Papers.arxiv_2203_04807.Basic
 public import Papers.arxiv_2203_04807.LpEstimate
-public import Papers.arxiv_2203_04807.Bootstrap
-public import Papers.arxiv_2203_04807.Blowup
+
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Papers.arxiv_2203_04807.LpIdentity
+import Papers.arxiv_2203_04807.Bootstrap
+import Papers.arxiv_2203_04807.Blowup
 
 import PaperLib.MeasureTheory.Integral.MovingBoundaryLeibniz
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -16,6 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.MeasureTheory.Integral.Bochner.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Space-Time Hölder Continuity and Blow-Up Limit (Section 4.1 & Theorem 1.2)
@@ -24,16 +36,16 @@ This module formalizes Section 4.1 and Theorem 1.2 of Yuusuke Sugiyama,
 *"Formation of singularities for a family of 1D quasilinear wave equations"* (`arXiv:2203.04807`):
 
 * `integral_abs_rpow_sum_time_le`: integration of the difference conservation identity
-  (eq. (4.3), ) over $[t_1, t_2] \times (-\infty, x]$ to obtain the uniform
-  time-integrated $L^{2/\lambda}$ bound (eq. (4.4), ).
+  (eq. (4.1)) over $[t_1, t_2] \times (-\infty, x]$ to obtain the uniform
+  time-integrated $L^{2/\lambda}$ bound (eq. (4.2)).
 * `holderConst`, `spacetime_holder_on_Icc`, `main_holder_and_limit_theorem`: formalization of
-  **Theorem 1.2**, proving space-time Hölder continuity with exponent
-  $1 - \lambda/2$ on $[0, T^*) \times \mathbb{R}$ (eq. (1.8), ), existence of the
-  blow-up limit $u^*(x) = \lim_{t \to T^{*-}} u(t, x)$, and spatial Hölder continuity of
-  $u^*(x)$ (eq. (1.9), ).
+  **Theorem 1.2**, proving space-time Hölder continuity of the blow-up solution from Theorem 1.1
+  with exponent $1 - \lambda/2$ on $[0, T^*) \times \mathbb{R}$ (eq. (1.8)), unconditional existence
+  of the blow-up limit $u^*(x) = \lim_{t \to T^{*-}} u(t, x)$, and spatial Hölder continuity of
+  $u^*(x)$ (eq. (1.9)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -42,7 +54,7 @@ open scoped ENNReal Interval
 
 namespace Papers.arxiv_2203_04807
 
-/-! ### 1. Time-integrated $L^{2/\lambda}$ flux bound (eq. (4.4), ) -/
+/-! ### 1. Time-integrated $L^{2/\lambda}$ flux bound (eq. (4.2)) -/
 
 section TimeIntegratedLp
 
@@ -382,8 +394,8 @@ private lemma double_integral_le_of_inner_le {g : ℝ → ℝ → ℝ} {t₁ t�
     _ ≤ T_b * B :=
         mul_le_mul_of_nonneg_right (by linarith [ht₁, ht₂_Tb]) hB
 
-/-- **Time-integrated $L^{2/\lambda}$ estimate (eq. (4.4), )**: integrating the
-difference conservation identity (eq. (4.3)) over `[t₁, t₂] × (-∞, x]` yields
+/-- **Time-integrated $L^{2/\lambda}$ estimate (eq. (4.2))**: integrating the
+difference conservation identity (eq. (4.1)) over `[t₁, t₂] × (-∞, x]` yields
 $$\int_{t_1}^{t_2} \left(|R(s, x)|^{2/\lambda} + |S(s, x)|^{2/\lambda}\right)\,ds \le
   \frac{4}{c_0 \lambda}\left(2 + \frac{8 c_1}{c_0} M_R T_b\right) C_{2,E}$$
 uniformly in `0 ≤ t₁ ≤ t₂ ≤ T'` and `x ∈ ℝ`, where `|R| ≤ M_R`. -/
@@ -680,12 +692,12 @@ theorem integral_abs_rpow_sum_time_le {c : ℝ → ℝ} {lam T' T_b c₀ c₁ M_
 
 end TimeIntegratedLp
 
-/-! ### 2. Space-time Hölder continuity and blow-up limit (Theorem 1.2, ) -/
+/-! ### 2. Space-time Hölder continuity and blow-up limit (Theorem 1.2) -/
 
 section HolderEstimate
 
 /-- Explicit uniform space-time Hölder constant `C` for exponent `1 - λ / 2` in Theorem 1.2
-(eqs. (1.8)–(1.9),  and ). -/
+(eqs. (1.8)–(1.9)). -/
 def holderConst (c₀ c₁ lam T_b M_R C₂_E : ℝ) : ℝ :=
   max (((4 / (c₀ * lam)) * (2 + (8 * c₁ / c₀) * M_R * T_b) * C₂_E) ^ (lam / 2))
     ((2 / c₀) * C₂_E ^ (lam / 2)) + 1
@@ -917,58 +929,61 @@ theorem spacetime_holder_on_Icc {c : ℝ → ℝ} {lam T' T_b c₀ c₁ M_R C₂
     _ ≤ C * |t - s| ^ (1 - lam / 2) + C * |x - y| ^ (1 - lam / 2) := add_le_add h_time h_space
     _ = C * (|t - s| ^ (1 - lam / 2) + |x - y| ^ (1 - lam / 2)) := by ring
 
-/-- **Theorem 1.2 (, eqs. (1.8)–(1.9))**: for `0 < λ ≤ 1` and small `0 < ε ≤ ε₀`,
-the blow-up solution `u` with scaled initial data `(φ, ε)` (`φ'(0) < 0`) satisfies:
-1. Space-time Hölder continuity with exponent `1 - λ/2` on `[0, T^*) × ℝ` (eq. (1.8),
-   );
-2. Existence of the blow-up limit `u^*(x) = lim_{t → T^{*-}} u(t, x)` for every `x ∈ ℝ` whenever
-   `0 < T^*`;
+/-- **Theorem 1.2 (eqs. (1.8)–(1.9))**: for `0 < λ ≤ 1`, `C^2` wave speed `c` with
+`c(0) = c_0 > 0` and `c'(0) = c_1 > 0`, and scaled initial data `(φ, ε)` (`φ ∈ C^2_c(ℝ)`,
+`φ'(0) < 0`) with small `0 < ε ≤ ε₀`, the blow-up solution `u` from Theorem 1.1 (`0 < T^* ≤ T_b`)
+satisfies unconditionally:
+1. Space-time Hölder continuity with exponent `1 - λ/2` on `[0, T^*) × ℝ` (eq. (1.8));
+2. Existence of the blow-up limit `u^*(x) = lim_{t → T^{*-}} u(t, x)` for every `x ∈ ℝ`;
 3. Spatial Hölder continuity `|u^*(x) - u^*(y)| ≤ C |x - y|^{1 - λ/2}` for all `x, y ∈ ℝ`
-   (eq. (1.9), ). -/
-theorem main_holder_and_limit_theorem {c φ : ℝ → ℝ} {c₀ c₁ lam M_φ I_φ : ℝ}
+   (eq. (1.9)). -/
+theorem main_holder_and_limit_theorem {c φ : ℝ → ℝ} {c₀ c₁ lam : ℝ}
     (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
-    (hc : ContDiffAt ℝ 1 c 0) (hc0 : c 0 = c₀) (hc'0 : deriv c 0 = c₁)
+    (hc : ContDiffAt ℝ 2 c 0) (hc0 : c 0 = c₀) (hc'0 : deriv c 0 = c₁)
     (hc₀ : 0 < c₀) (hc₁ : 0 < c₁)
-    (hφ_diff : Differentiable ℝ φ) (hdφ₀ : deriv φ 0 < 0)
-    (hMφ : 0 ≤ M_φ) (hφ_bound : ∀ y : ℝ, |φ y| ≤ M_φ)
-    (hI : 0 ≤ I_φ) (hφ_int : Integrable (fun y : ℝ ↦ |deriv φ y| ^ (2 / lam)) volume)
-    (hI_le : (∫ y : ℝ, |deriv φ y| ^ (2 / lam)) ≤ I_φ) :
-    ∃ ε₀ C : ℝ, 0 < ε₀ ∧ ε₀ ≤ 1 ∧ 0 < C ∧
-      ∀ {u : ℝ → ℝ → ℝ} {ε : ℝ},
-        0 < ε → ε ≤ ε₀ →
-        HasScaledInitData c φ ε u →
-        (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c u →
-          IsClassicalWaveSol c lam (Icc 0 T') u ∧
-          ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0) →
-        (∀ t s : ℝ, 0 ≤ t → ENNReal.ofReal t < lifespan c u →
-          0 ≤ s → ENNReal.ofReal s < lifespan c u → ∀ x y : ℝ,
-            |u t x - u s y| ≤ C * (|t - s| ^ (1 - lam / 2) + |x - y| ^ (1 - lam / 2))) ∧
-        (0 < lifespan c u →
-          ∃ uStar : ℝ → ℝ,
+    (hφ : ContDiff ℝ 2 φ) (hφ_supp : HasCompactSupport φ) (hdφ₀ : deriv φ 0 < 0) :
+    ∃ ε₀ T_b C : ℝ, 0 < ε₀ ∧ ε₀ ≤ 1 ∧ 0 < T_b ∧ 0 < C ∧
+      ∀ {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
+        ∃ u : ℝ → ℝ → ℝ,
+          HasScaledInitData c φ ε u ∧
+          0 < lifespan c u ∧
+          lifespan c u ≤ ENNReal.ofReal T_b ∧
+          (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c u →
+            IsClassicalWaveSol c lam (Icc 0 T') u ∧
+            ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → u t x = 0) ∧
+          (∀ t s : ℝ, 0 ≤ t → ENNReal.ofReal t < lifespan c u →
+            0 ≤ s → ENNReal.ofReal s < lifespan c u → ∀ x y : ℝ,
+              |u t x - u s y| ≤ C * (|t - s| ^ (1 - lam / 2) + |x - y| ^ (1 - lam / 2))) ∧
+          (∃ uStar : ℝ → ℝ,
             (∀ x : ℝ, Tendsto (fun t ↦ u t x) (𝓝[<] (lifespan c u).toReal) (𝓝 (uStar x))) ∧
-            (∀ x y : ℝ, |uStar x - uStar y| ≤ C * |x - y| ^ (1 - lam / 2))) := by
-  let T_b : ℝ := blowupTimeBound c₀ c₁ lam (deriv φ 0)
-  have hTb : 0 < T_b := blowupTimeBound_pos hc₀ hc₁ hlam0 hdφ₀
-  let M_R : ℝ := bootstrapC1 c₀ c₁ lam I_φ * T_b ^ (1 - lam)
-  have hMR_nn : 0 ≤ M_R :=
-    mul_nonneg (bootstrapC1_pos hc₀ hc₁ hI).le (Real.rpow_nonneg hTb.le _)
+            (∀ x y : ℝ, |uStar x - uStar y| ≤ C * |x - y| ^ (1 - lam / 2))) ∧
+          (∀ {v : ℝ → ℝ → ℝ},
+            HasScaledInitData c φ ε v →
+            (∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c v →
+              IsClassicalWaveSol c lam (Icc 0 T') v ∧
+              ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T', ∀ x : ℝ, M ≤ |x| → v t x = 0) →
+            lifespan c v ≤ lifespan c u ∧
+            ∀ T' : ℝ, 0 < T' → ENNReal.ofReal T' < lifespan c v →
+              ∀ t ∈ Icc 0 T', ∀ x : ℝ, v t x = u t x) := by
+  obtain ⟨δ_c, _, I_φ, ε₀, T_b, M_R, _, _,
+    _, _, hI, hε₀, hε₀1, hTb, hMR_pos, _, _, _, _, _, _, hMR_eq, h_setup⟩ :=
+    constructedWaveSol_blowup_setup hlam0 hlam1 hc hc0 hc'0 hc₀ hc₁ hφ hφ_supp hdφ₀
+  have hMR_nn : 0 ≤ M_R := hMR_pos.le
   let C₂_E : ℝ := bootstrapC2 c₀ lam * I_φ
   have hC2_nn : 0 ≤ C₂_E := mul_nonneg (bootstrapC2_pos hc₀).le hI
   let C : ℝ := holderConst c₀ c₁ lam T_b M_R C₂_E
   have hC_pos : 0 < C := holderConst_pos hc₀ hc₁ hlam0 hTb.le hMR_nn hC2_nn
-  obtain ⟨ε_boot, hε_boot, hε_boot1, hboot⟩ :=
-    bootstrap_bounds_on_Icc hlam0 hlam1 hc hc0 hc'0 hc₀ hc₁ hTb hMφ hI
-  obtain ⟨ε_life, hε_life, hε_life1, hlife_bound⟩ :=
-    lifespan_le_blowupTimeBound hlam0 hlam1 hc hc0 hc'0 hc₀ hc₁
-      hφ_diff hdφ₀ hMφ hφ_bound hI hφ_int hI_le
-  refine ⟨min ε_boot ε_life, C,
-    lt_min hε_boot hε_life, (min_le_left _ _).trans hε_boot1, hC_pos,
-    fun {u ε} hε hε_le hinit hloc ↦ ?_⟩
-  have hε_le_boot : ε ≤ ε_boot := hε_le.trans (min_le_left _ _)
-  have hε_le_life : ε ≤ ε_life := hε_le.trans (min_le_right _ _)
-  have hlife : lifespan c u ≤ ENNReal.ofReal T_b := hlife_bound hε hε_le_life hinit hloc
+  refine ⟨ε₀, T_b, C, hε₀, hε₀1, hTb, hC_pos, fun {ε} hε hε_le ↦ ?_⟩
+  have hε1 : ε ≤ 1 := hε_le.trans hε₀1
+  obtain ⟨hinit, _, hlife_pos, hlife, hloc, _, hpt, henergy, _, _, huniq⟩ := h_setup hε hε_le
+  set u := constructedWaveSol c lam φ ε δ_c
   obtain ⟨hlife_lt_top, hTstar_le_Tb⟩ := lifespan_lt_top_of_le hTb.le hlife
   set T_star : ℝ := (lifespan c u).toReal
+  have hTstar_pos : 0 < T_star := ENNReal.toReal_pos hlife_pos.ne' hlife_lt_top.ne
+  have hmem_life : ∀ t : ℝ, 0 ≤ t → t < T_star → ENNReal.ofReal t < lifespan c u := by
+    intro t _ ht_lt
+    rw [← ENNReal.ofReal_toReal hlife_lt_top.ne]
+    exact (ENNReal.ofReal_lt_ofReal_iff hTstar_pos).mpr ht_lt
   have h_hol : ∀ t s : ℝ, 0 ≤ t → ENNReal.ofReal t < lifespan c u →
       0 ≤ s → ENNReal.ofReal s < lifespan c u → ∀ x y : ℝ,
         |u t x - u s y| ≤ C * (|t - s| ^ (1 - lam / 2) + |x - y| ^ (1 - lam / 2)) := by
@@ -983,41 +998,35 @@ theorem main_holder_and_limit_theorem {c φ : ℝ → ℝ} {c₀ c₁ lam M_φ I
     have hT' : 0 < T' := by
       have : 0 ≤ max t s := le_trans ht (le_max_left _ _)
       dsimp [T']; linarith [max_lt ht_star hs_star]
-    have hT'_lt : ENNReal.ofReal T' < lifespan c u := by
-      rw [← ENNReal.ofReal_toReal hlife_lt_top.ne]
-      have hT'_lt_s : T' < T_star := by dsimp [T']; linarith [max_lt ht_star hs_star]
-      exact (ENNReal.ofReal_lt_ofReal_iff (hT'.trans hT'_lt_s)).mpr hT'_lt_s
-    have hT'_le : T' ≤ T_b := by
-      have : T' < T_star := by dsimp [T']; linarith [max_lt ht_star hs_star]
-      linarith
+    have hT'_lt_s : T' < T_star := by dsimp [T']; linarith [max_lt ht_star hs_star]
+    have hT'_lt : ENNReal.ofReal T' < lifespan c u := hmem_life T' hT'.le hT'_lt_s
+    have hT'_le : T' ≤ T_b := hT'_lt_s.le.trans hTstar_le_Tb
     obtain ⟨hsol, hsupp⟩ := hloc T' hT' hT'_lt
-    obtain ⟨hbdd_pt, hE_b⟩ := hboot hε hε_le_boot hT' hT'_le hsol hsupp
-      hinit hφ_diff hφ_bound hφ_int hI_le
+    have h_to_life : ∀ r ∈ Icc 0 T', ENNReal.ofReal r < lifespan c u := fun r hr ↦
+      hmem_life r hr.1 (hr.2.trans_lt hT'_lt_s)
     refine spacetime_holder_on_Icc hlam0 hlam1 hT' hT'_le hc₀ hc₁ hMR_nn hC2_nn hsol hsupp
-      (fun r hr z ↦ ⟨(hbdd_pt r hr z).2.2.1, (hbdd_pt r hr z).2.2.2.2.2.2⟩)
       (fun r hr z ↦ by
-        calc |riemannR c u r z|
-            ≤ M_R * ε ^ lam := (hbdd_pt r hr z).2.1
+        obtain ⟨_, _, hc_lo, hc_hi, hc'_lo, hc'_hi⟩ := hpt r hr.1 (h_to_life r hr) z
+        refine ⟨hc_lo, ?_⟩
+        rw [abs_div, abs_of_nonneg (by linarith [hc'_lo]), abs_of_pos (by linarith [hc_lo])]
+        rw [div_le_div_iff₀ (by linarith [hc_lo]) hc₀]
+        nlinarith)
+      (fun r hr z ↦ by
+        obtain ⟨_, hR_b, _, _, _, _⟩ := hpt r hr.1 (h_to_life r hr) z
+        calc |riemannR c u r z| ≤ M_R * ε ^ lam := hR_b
           _ ≤ M_R * (1 : ℝ) ^ lam :=
-              mul_le_mul_of_nonneg_left
-                (Real.rpow_le_rpow hε.le (hε_le_boot.trans hε_boot1) hlam0.le) hMR_nn
+              mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hε.le hε1 hlam0.le) hMR_nn
           _ = M_R := by rw [Real.one_rpow, mul_one])
-      (fun r hr ↦ ?_)
+      (fun r hr ↦ by
+        have hE_b := (henergy r hr.1 (h_to_life r hr)).1
+        calc riemannLpEnergy c u (2 / lam) r
+            ≤ bootstrapC2 c₀ lam * I_φ * ε := hE_b
+          _ ≤ bootstrapC2 c₀ lam * I_φ * 1 := mul_le_mul_of_nonneg_left hε1 hC2_nn
+          _ = C₂_E := by dsimp [C₂_E]; ring)
       ⟨ht, (le_max_left t s).trans (by dsimp [T']; linarith [max_lt ht_star hs_star])⟩
       ⟨hs, (le_max_right t s).trans (by dsimp [T']; linarith [max_lt ht_star hs_star])⟩
       x y
-    calc riemannLpEnergy c u (2 / lam) r
-        ≤ bootstrapC2 c₀ lam * I_φ * ε := hE_b r hr
-      _ ≤ bootstrapC2 c₀ lam * I_φ * 1 :=
-          mul_le_mul_of_nonneg_left (hε_le_boot.trans hε_boot1) hC2_nn
-      _ = C₂_E := by dsimp [C₂_E]; ring
-  refine ⟨h_hol, fun hlife_pos ↦ ?_⟩
-  have hTstar_pos : 0 < T_star := ENNReal.toReal_pos hlife_pos.ne' hlife_lt_top.ne
   have hα_pos : 0 < 1 - lam / 2 := by linarith
-  have hmem_life : ∀ t : ℝ, 0 ≤ t → t < T_star → ENNReal.ofReal t < lifespan c u := by
-    intro t ht ht_lt
-    rw [← ENNReal.ofReal_toReal hlife_lt_top.ne]
-    exact (ENNReal.ofReal_lt_ofReal_iff hTstar_pos).mpr ht_lt
   have h_cauchy : ∀ x : ℝ, Cauchy (Filter.map (fun t ↦ u t x) (𝓝[<] T_star)) := by
     intro x
     rw [Metric.cauchy_iff]
@@ -1052,7 +1061,7 @@ theorem main_holder_and_limit_theorem {c φ : ℝ → ℝ} {c₀ c₁ lam M_φ I
       _ < δ := half_lt_self hδ
   choose uStar huStar using fun x : ℝ ↦ CompleteSpace.complete (h_cauchy x)
   have huStar' : ∀ x : ℝ, Tendsto (fun t ↦ u t x) (𝓝[<] T_star) (𝓝 (uStar x)) := huStar
-  refine ⟨uStar, huStar', fun x y ↦ ?_⟩
+  refine ⟨u, hinit, hlife_pos, hlife, hloc, h_hol, ⟨uStar, huStar', fun x y ↦ ?_⟩, huniq⟩
   have hdiff_tend :
       Tendsto (fun t ↦ |u t x - u t y|) (𝓝[<] T_star) (𝓝 |uStar x - uStar y|) := by
     simpa only [Real.norm_eq_abs] using ((huStar' x).sub (huStar' y)).norm
@@ -1062,5 +1071,143 @@ theorem main_holder_and_limit_theorem {c φ : ℝ → ℝ} {c₀ c₁ lam M_φ I
   rwa [sub_self, abs_zero, Real.zero_rpow hα_pos.ne', zero_add] at h1
 
 end HolderEstimate
+
+/-- Non-compactly-supported decaying traveling-wave witness for Lemma 2.2:
+`u(t, x) = exp(-(x - t)^2)` with `c ≡ 1` satisfies `riemannLpEnergy_le_exp` with strictly
+positive energy. -/
+example :
+    let c : ℝ → ℝ := fun _ ↦ 1
+    let u : ℝ → ℝ → ℝ := fun t x ↦ Real.exp (-(x - t) ^ 2)
+    0 < riemannLpEnergy c u (2 / 1) 1 ∧
+      riemannLpEnergy c u (2 / 1) 1 ≤ riemannLpEnergy c u (2 / 1) 0 * Real.exp 0 := by
+  intro c u
+  have hdt : ∀ s y : ℝ, dt u s y = 2 * (y - s) * Real.exp (-(y - s) ^ 2) := fun s y ↦ by
+    have h1 : HasDerivAt (fun r ↦ -((y - r) ^ 2)) (2 * (y - s)) s := by
+      have hsub : HasDerivAt (fun r ↦ y - r) (-1) s := by simpa using (hasDerivAt_id s).const_sub y
+      convert (hsub.pow 2).neg using 1; ring
+    simpa [dt_apply, mul_comm] using h1.exp.deriv
+  have hdx : ∀ s y : ℝ, dx u s y = -2 * (y - s) * Real.exp (-(y - s) ^ 2) := fun s y ↦ by
+    have h1 : HasDerivAt (fun z ↦ -((z - s) ^ 2)) (-2 * (y - s)) y := by
+      have hsub : HasDerivAt (fun z ↦ z - s) 1 y := by simpa using (hasDerivAt_id y).sub_const s
+      convert (hsub.pow 2).neg using 1; ring
+    simpa [dx_apply, mul_comm] using h1.exp.deriv
+  have hR : ∀ s y : ℝ, riemannR c u s y = 0 := fun s y ↦ by
+    rw [riemannR_apply, hdt, hdx]; dsimp [c]; ring
+  have hS : ∀ s y : ℝ, riemannS c u s y = 4 * (y - s) * Real.exp (-(y - s) ^ 2) := fun s y ↦ by
+    rw [riemannS_apply, hdt, hdx]; dsimp [c]; ring
+  have hsol : IsClassicalWaveSol c 1 (Ico 0 2) u :=
+    { contDiffAt_u := fun _ _ _ ↦ (by fun_prop : ContDiff ℝ 2 (uncurry u)).contDiffAt
+      contDiffAt_c := fun _ _ _ ↦ contDiffAt_const
+      pde := fun s _ y ↦ by
+        have hdtt : dtt u s y = (4 * (y - s) ^ 2 - 2) * Real.exp (-(y - s) ^ 2) := by
+          have hfn : dt u = fun r y ↦ 2 * (y - r) * Real.exp (-(y - r) ^ 2) := by
+            ext r z; exact hdt r z
+          rw [dtt_apply, hfn, dt_apply]
+          have h1 : HasDerivAt (fun r ↦ 2 * (y - r)) (-2) s := by
+            simpa using ((hasDerivAt_id s).const_sub y).const_mul 2
+          have h2exp : HasDerivAt (fun r ↦ -((y - r) ^ 2)) (2 * (y - s)) s := by
+            have hsub : HasDerivAt (fun r ↦ y - r) (-1) s := by
+              simpa using (hasDerivAt_id s).const_sub y
+            convert (hsub.pow 2).neg using 1; ring
+          have h2 : HasDerivAt (fun r ↦ Real.exp (-(y - r) ^ 2))
+              (2 * (y - s) * Real.exp (-(y - s) ^ 2)) s := by
+            convert h2exp.exp using 1; ring
+          convert (h1.mul h2).deriv using 1; ring
+        have hdxx : dxx u s y = (4 * (y - s) ^ 2 - 2) * Real.exp (-(y - s) ^ 2) := by
+          have hfn : dx u = fun r z ↦ -2 * (z - r) * Real.exp (-(z - r) ^ 2) := by
+            ext r z; exact hdx r z
+          rw [dxx_apply, hfn, dx_apply]
+          have h1 : HasDerivAt (fun z ↦ -2 * (z - s)) (-2) y := by
+            simpa using ((hasDerivAt_id y).sub_const s).const_mul (-2)
+          have h2exp : HasDerivAt (fun z ↦ -((z - s) ^ 2)) (-2 * (y - s)) y := by
+            have hsub : HasDerivAt (fun z ↦ z - s) 1 y := by
+              simpa using (hasDerivAt_id y).sub_const s
+            convert (hsub.pow 2).neg using 1; ring
+          have h2 : HasDerivAt (fun z ↦ Real.exp (-(z - s) ^ 2))
+              (-2 * (y - s) * Real.exp (-(y - s) ^ 2)) y := by
+            convert h2exp.exp using 1; ring
+          convert (h1.mul h2).deriv using 1; ring
+        have hc0 : deriv c (u s y) = 0 := deriv_const _ _
+        rw [hdtt, hdxx, hc0]; dsimp [c]; ring }
+  have hpt_bd : ∀ y : ℝ, |4 * y * Real.exp (-(y ^ 2))| ^ (2 / (1 : ℝ)) ≤ 16 * (1 + y ^ 2)⁻¹ := by
+    intro y
+    have h1 : y ^ 2 + 1 ≤ Real.exp (y ^ 2) := Real.add_one_le_exp _
+    have h2 : (y ^ 2 + 1) ^ 2 ≤ Real.exp (2 * y ^ 2) := by
+      calc (y ^ 2 + 1) ^ 2 ≤ (Real.exp (y ^ 2)) ^ 2 := by gcongr
+        _ = Real.exp (2 * y ^ 2) := by rw [← Real.exp_nat_mul]; ring_nf
+    have h3 : Real.exp (-(2 * y ^ 2)) ≤ ((y ^ 2 + 1) ^ 2)⁻¹ := by
+      rw [Real.exp_neg]; exact (inv_anti₀ (by positivity) h2)
+    have h4 :
+        |4 * y * Real.exp (-(y ^ 2))| ^ (2 / (1 : ℝ)) = 16 * y ^ 2 * Real.exp (-(2 * y ^ 2)) := by
+      norm_num; rw [mul_pow, mul_pow, sq_abs, ← Real.exp_nat_mul]; ring_nf
+    rw [h4]
+    calc 16 * y ^ 2 * Real.exp (-(2 * y ^ 2))
+        ≤ 16 * y ^ 2 * ((y ^ 2 + 1) ^ 2)⁻¹ := by gcongr
+      _ ≤ 16 * (y ^ 2 + 1) * ((y ^ 2 + 1) ^ 2)⁻¹ := by gcongr; linarith
+      _ = 16 * (1 + y ^ 2)⁻¹ := by field_simp [show (1 + y ^ 2) ≠ 0 by positivity]; ring
+  have hinit_int : Integrable (fun x : ℝ ↦
+      |riemannR c u 0 x| ^ (2 / (1 : ℝ)) + |riemannS c u 0 x| ^ (2 / (1 : ℝ))) volume := by
+    have hmeas : AEStronglyMeasurable (fun x : ℝ ↦
+        |riemannR c u 0 x| ^ (2 / (1 : ℝ)) + |riemannS c u 0 x| ^ (2 / (1 : ℝ))) volume := by
+      have : (fun x : ℝ ↦
+          |riemannR c u 0 x| ^ (2 / (1 : ℝ)) + |riemannS c u 0 x| ^ (2 / (1 : ℝ))) =
+          fun x ↦ |4 * x * Real.exp (-(x ^ 2))| ^ (2 / (1 : ℝ)) := by
+        ext x; rw [hR, hS]; simp
+      rw [this]; exact (by fun_prop : Continuous fun x : ℝ ↦
+        |4 * x * Real.exp (-(x ^ 2))| ^ (2 / (1 : ℝ))).aestronglyMeasurable
+    refine (integrable_inv_one_add_sq.const_mul 16).mono' hmeas (Eventually.of_forall fun x ↦ ?_)
+    rw [Real.norm_of_nonneg (by positivity), hR, hS, sub_zero, abs_zero]
+    simpa using hpt_bd x
+  have hflux : ∀ ε > 0, ∃ M₀ : ℝ, ∀ s ∈ Icc (0 : ℝ) 1, ∀ x : ℝ, M₀ ≤ |x| →
+      |c (u s x) * (|riemannR c u s x| ^ (2 / (1 : ℝ)) - |riemannS c u s x| ^ (2 / (1 : ℝ)))| ≤
+        ε :=
+    fun ε hε ↦ ⟨max 2 (16 / ε + 1), fun s hs x hx ↦ by
+      have htri : |x| - |s| ≤ |x - s| := abs_sub_abs_le_abs_sub x s
+      rw [abs_of_nonneg hs.1] at htri
+      have hmx1 : 2 ≤ |x| := (le_max_left _ _).trans hx
+      have hmx2 : 16 / ε + 1 ≤ |x| := (le_max_right _ _).trans hx
+      have hge1 : 1 ≤ |x - s| := by linarith [hs.2]
+      have hge_eps : 16 / ε ≤ |x - s| := by linarith [hs.2]
+      rw [hR, hS]; dsimp [c]
+      simp only [one_mul, abs_zero]
+      have hzero : (0 : ℝ) ^ (2 / (1 : ℝ)) = 0 := by norm_num
+      rw [hzero, zero_sub, abs_neg, abs_of_nonneg (by positivity)]
+      have hbd := hpt_bd (x - s)
+      have hnonneg : 0 ≤ |4 * (x - s) * Real.exp (-((x - s) ^ 2))| ^ (2 / (1 : ℝ)) := by positivity
+      calc |4 * (x - s) * Real.exp (-((x - s) ^ 2))| ^ (2 / (1 : ℝ))
+          ≤ 16 * (1 + (x - s) ^ 2)⁻¹ := hbd
+        _ ≤ 16 * |x - s|⁻¹ := by gcongr; nlinarith [sq_abs (x - s)]
+        _ ≤ ε := by
+            rw [mul_inv_le_iff₀ (by positivity)]
+            simpa [mul_comm] using (div_le_iff₀ hε).mp hge_eps⟩
+  have hle := riemannLpEnergy_le_exp zero_lt_one le_rfl hsol ⟨zero_le_one, by norm_num⟩
+    le_rfl le_rfl (fun _ _ _ ↦ zero_lt_one)
+    (fun s _ x ↦ by rw [hR, abs_zero])
+    (fun s _ x ↦ by rw [deriv_const, zero_div, abs_zero]) hinit_int hflux
+  have hint1 : Integrable (fun x : ℝ ↦
+      |riemannR c u 1 x| ^ (2 / (1 : ℝ)) + |riemannS c u 1 x| ^ (2 / (1 : ℝ))) volume :=
+    integrable_rpow_sum_of_vanishing_flux zero_lt_one le_rfl hsol ⟨zero_le_one, by norm_num⟩
+      le_rfl le_rfl (fun _ _ _ ↦ zero_lt_one)
+      (fun s _ x ↦ by rw [hR, abs_zero])
+      (fun s _ x ↦ by rw [deriv_const, zero_div, abs_zero]) hinit_int hflux
+  have hpos : 0 < riemannLpEnergy c u (2 / 1) 1 := by
+    have hcont : Continuous (fun x : ℝ ↦
+        |riemannR c u 1 x| ^ (2 / (1 : ℝ)) + |riemannS c u 1 x| ^ (2 / (1 : ℝ))) := by
+      have : (fun x : ℝ ↦ |riemannR c u 1 x| ^ (2 / (1 : ℝ)) + |riemannS c u 1 x| ^ (2 / (1 : ℝ))) =
+          fun x ↦ (4 * (x - 1) * Real.exp (-((x - 1) ^ 2))) ^ 2 := by
+        ext x; rw [hR, hS]; norm_num; rw [mul_pow, mul_pow, sq_abs]; ring
+      rw [this]; fun_prop
+    have hsub : (∫ x in (2 : ℝ)..3,
+        (|riemannR c u 1 x| ^ (2 / (1 : ℝ)) + |riemannS c u 1 x| ^ (2 / (1 : ℝ)))) ≤
+        riemannLpEnergy c u (2 / (1 : ℝ)) 1 :=
+      intervalIntegral_rpow_sum_le_riemannLpEnergy (by norm_num) hint1
+    have hsub_pos : 0 < ∫ x in (2 : ℝ)..3,
+        (|riemannR c u 1 x| ^ (2 / (1 : ℝ)) + |riemannS c u 1 x| ^ (2 / (1 : ℝ))) :=
+      intervalIntegral.integral_pos (by norm_num) hcont.continuousOn
+        (fun x _ ↦ by positivity) ⟨2, ⟨by norm_num, by norm_num⟩, by
+          rw [hR, hS]; norm_num; positivity⟩
+    exact lt_of_lt_of_le hsub_pos hsub
+  refine ⟨hpos, ?_⟩
+  simpa using hle
 
 end Papers.arxiv_2203_04807

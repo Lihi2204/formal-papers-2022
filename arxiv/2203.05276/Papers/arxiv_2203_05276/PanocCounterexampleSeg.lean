@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto De Marchi, Xiaoxi Jia, Christian
    Kanzow, Patrick Mehlitz, "Constrained composite optimization and augmented Lagrangian
-   methods", arXiv:2203.05276 (v1), https://arxiv.org/abs/2203.05276, DOI:
+   methods", arXiv:2203.05276 (v4), https://arxiv.org/abs/2203.05276, DOI:
    https://doi.org/10.1007/s10107-022-01922-4. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -46,14 +46,14 @@ use only standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `arXiv:2203.05276v1`:
+Anchored to `arXiv:2203.05276v4`:
 
 - `ass:PANOC`, `alg:PANOC+` (`TeX/Text/FB/PANOC.tex:5-60`, `TeX/Alg/PANOC+.tex:1-45`):
   standing potential properties and reusable `PANOC+` segment invariants.
 
 ## Formalization Notes
 
-Part 2 of the Errata Counterexample 2 construction for `prop:PANOC` in `arXiv:2203.05276v1`;
+Part 2 of the Errata Counterexample 2 construction for `prop:PANOC` in `arXiv:2203.05276v4`;
 see `README.md#formalization-notes`.
 -/
 

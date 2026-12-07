@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Krzysztof Burnecki,
    Samudrajit Thapa, Agnieszka Wyłomańska, Aleksei Chechkin, "Fractional Brownian motion with
    random Hurst exponent: accelerating diffusion and persistence transitions", arXiv:2206.03818
-   (v1), https://arxiv.org/abs/2206.03818v1, DOI: https://doi.org/10.1063/5.0101913. Original
+   (v1), https://arxiv.org/abs/2206.03818v2, DOI: https://doi.org/10.1063/5.0101913. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 # Fractional Gaussian Noise: Stationarity, Autocovariance, Asymptotics, and Persistence
 
 Formalization of Section 2 (`\label{inc}`, `\label{ACVF_FGN}`–`\label{ACVF_FGN_2}`, ll. 180–199)
-of Balcerek et al. (`arXiv:2206.03818v1`):
+of Balcerek et al. (`arXiv:2206.03818v2`):
 
 1. **Stationarity** (`fgnIncrement_stationary`): finite-dimensional distributions of the increment
    process `b_H^Δ(t) = B_H(t + Δ) - B_H(t)` are invariant under time shifts `t ↦ t + h`.
@@ -52,7 +52,7 @@ of Balcerek et al. (`arXiv:2206.03818v1`):
 
 ## Source correspondence
 
-Compiled source `Chaos_text.tex` (`arXiv:2206.03818v1`):
+Compiled source `Chaos_text.tex` (`arXiv:2206.03818v2`):
 * Section 2, ll. 180–199: FGN stationarity, ACVF, small/large-lag asymptotics, and persistence.
 
 ## Formalization notes

@@ -1,9 +1,11 @@
 # The Exact Order of Discrepancy for Levin's Normal Number in Base 2
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Roswitha Hofer and Gerhard Larcher
 - **Title**: *The exact order of discrepancy for Levin's normal number in base 2*
 - **Publication**: *Journal de Théorie des Nombres de Bordeaux*, DOI `10.5802/jtnb.1271` (2024)
-- **arXiv**: [`arXiv:2205.01566v2`](https://arxiv.org/abs/2205.01566v2) (submitted 2022-05-03, updated 2022-08-25)
+- **arXiv**: [`arXiv:2205.01566v3`](https://arxiv.org/abs/2205.01566v3) (submitted 2022-05-03, updated 2022-08-25)
 - **Umbrella module**: `Papers/arxiv_2205_01566.lean` (`Papers.arxiv_2205_01566`)
 
 ## Source & Attribution
@@ -11,14 +13,14 @@
 - **Title**: *The exact order of discrepancy for Levin's normal number in base 2*
 - **Author(s)**: Roswitha Hofer, Gerhard Larcher
 - **Copyright**: Copyright © 2022 Roswitha Hofer, Gerhard Larcher (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.01566v2 (`arXiv:2205.01566v2`)
+- **Source**: https://arxiv.org/abs/2205.01566v3 (`arXiv:2205.01566v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory provides a complete, unconditional formalization of `arXiv:2205.01566v2` in Lean 4
+This directory provides a complete, unconditional formalization of `arXiv:2205.01566v3` in Lean 4
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero imported
 megatheorems and zero open-conjecture hypotheses. All declarations are placed inside
 `namespace Papers.arxiv_2205_01566` and reuse canonical shared `PaperLib` carriers

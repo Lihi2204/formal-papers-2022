@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "On the Fragility of the
-   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v1),
+   Basis on the Hamilton-Jacobi-Bellman Equation in Economic Dynamics", arXiv:2203.10595 (v4),
    https://arxiv.org/abs/2203.10595, DOI: https://doi.org/10.1016/j.jmateco.2024.102940.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
 /-!
 # Section 4 Counterexample: Non-uniqueness of Classical HJB Solutions
 
-Formalization of Section 4 (`Proposition 2`) of Hosoya (`arXiv:2203.10595v1`), studying the
+Formalization of Section 4 (`Proposition 2`) of Hosoya (`arXiv:2203.10595v4`), studying the
 Ramsey--Cass--Koopmans optimal growth problem with $\rho = 1$, $u(c) = c + \sqrt{c}$, and
 $f(k) = k$. In this model, the value function $\bar{V}(k) = k + \sqrt{k}$ is a classical
 solution to the HJB equation and an optimal trajectory with continuous consumption exists for
@@ -64,7 +64,7 @@ to solve the optimization problem whenever $k \neq \frac{1}{4(A - 1)^2}$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.10595v1`, Section 4):
+* `main.tex` (`arXiv:2203.10595v4`, Section 4):
   `Proposition 2`, equations , , and .
 
 ## Formalization Notes

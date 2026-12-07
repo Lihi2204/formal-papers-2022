@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 Complete proof of the main theorem (Theorem 1.1, ) of Zhehui Liang and Sergei
 Treil, *A dynamical system approach to the inverse spectral problem for Hankel operators: a model
-case* (`arXiv:2203.10650v1`), together with three concrete infinite-dimensional rational-sequence
+case* (`arXiv:2203.10650v6`), together with three concrete infinite-dimensional rational-sequence
 witnesses separating the trivial-kernel and nontrivial-kernel regimes, under standard Lean axioms.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Eustasio del Barrio, Alberto Gonzalez-Sanz,
 Jean-Michel Loubes, Jonathan Niles-Weed, "An improved central limit theorem and fast convergence
-rates for entropic transportation costs", arXiv:2204.09105 (v1), https://arxiv.org/abs/2204.09105
+rates for entropic transportation costs", arXiv:2204.09105 (v2), https://arxiv.org/abs/2204.09105
 (SIAM Journal on Mathematics of Data Science, 2023, DOI: 10.1137/22m149260x). Original paper
 copyright (c) 2022-2023 Eustasio del Barrio, Alberto Gonzalez-Sanz, Jean-Michel Loubes, Jonathan
 Niles-Weed, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
@@ -19,7 +19,7 @@ public import Papers.arxiv_2204_09105.SinkhornDivergence
 # Empirical Entropic Cost Linearization and $o(n^{-1/2})$ Bias Decay (**Section 3.2**)
 
 Formalization of pathwise dual linearization, **Lemma 3.2**, and
-**Corollary 3.4** (, `sinkhornFINAL.tex:298–432`) of `arXiv:2204.09105v1`.
+**Corollary 3.4** (, `sinkhornFINAL.tex:298–432`) of `arXiv:2204.09105v2`.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Twisted quantum walks, generalised Dirac equation and Fermion doubling
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical results in *Twisted quantum walks, generalised Dirac equation and Fermion doubling* by Nicolas Jolly and Giuseppe Di Molfetta (`arXiv:2212.13859`, DOI `10.1140/epjd/s10053-023-00659-9`).
 
 All analytical definitions, propositions, theorems, and corollaries across Sections 2–4 and Annex Sections 5.1–5.4 are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. Discrete-time numerical plots and empirical convergence heuristics (such as Figs. 6–11 and the $\tau_{5\%}$ simulation observations in Annex Sections 5.3–5.4) are experimental simulations rather than formal theorems and are outside the scope of theorem proving.
@@ -9,7 +11,7 @@ All analytical definitions, propositions, theorems, and corollaries across Secti
 - **Title**: *Twisted quantum walks, generalised Dirac equation and Fermion doubling*
 - **Author(s)**: Nicolas Jolly, Giuseppe Di Molfetta
 - **Copyright**: Copyright © 2022 Nicolas Jolly, Giuseppe Di Molfetta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2212.13859 (`arXiv:2212.13859`); DOI: https://doi.org/10.1140/epjd/s10053-023-00659-9
+- **Source**: https://arxiv.org/abs/2212.13859 (`arXiv:2212.13859v3`); DOI: https://doi.org/10.1140/epjd/s10053-023-00659-9
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

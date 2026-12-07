@@ -1,20 +1,22 @@
 # Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on Continuous State Space
 
-Lean 4 formalization of Muhammad Abdullah Naeem and Miroslav Pajic, *Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on Continuous State Space* (`arXiv:2205.12448v1`, `arXiv stat.ML (2022)`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2205_12448`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Muhammad Abdullah Naeem and Miroslav Pajic, *Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on Continuous State Space* (`arXiv:2205.12448v2`, `arXiv stat.ML (2022)`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2205_12448`.
 
 ## Source & Attribution
 
 - **Title**: *Transportation-Inequalities, Lyapunov Stability and Sampling for Dynamical Systems on Continuous State Space*
 - **Author(s)**: Muhammad Abdullah Naeem, Miroslav Pajic
 - **Copyright**: Copyright © 2022 Muhammad Abdullah Naeem, Miroslav Pajic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.12448 (`arXiv:2205.12448v1`); arXiv stat.ML (2022)
+- **Source**: https://arxiv.org/abs/2205.12448 (`arXiv:2205.12448v2`); arXiv stat.ML (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every compiled definition, lemma, proposition, theorem, and remark in `l4dc2023-sample.tex` (`arXiv:2205.12448v1`, Sections 2–3) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s, stated on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+Every compiled definition, lemma, proposition, theorem, and remark in `l4dc2023-sample.tex` (`arXiv:2205.12448v2`, Sections 2–3) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s, stated on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 - **Section 2 (`Papers.arxiv_2205_12448.Preliminaries` & `Papers.arxiv_2205_12448.LinearSystems`)**:
   - `T₁^d(C)` transportation–entropy inequality (`InformationTheory.HasTransportEntropy`, Definition 1), Bobkov–Götze moment-generating function duality (`HasSubgaussianMGF`, Lemma 2), single-sample exponential deviation (Remark 3), and empirical-average concentration on `PiLp 1` and `PiLp 2` (Remark 6).

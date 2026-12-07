@@ -1,5 +1,7 @@
 # Formalization of *Numerical convergence and stability analysis for a nonlinear mathematical model of prostate cancer*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical model, front-fixing transformation, Shen–Legendre spectral collocation discretization, modified BDF2 time scheme, and formal refutations of several main convergence and stability claims in Farzaneh Nasresfahani and M. R. Eslahchi, *Numerical convergence and stability analysis for a nonlinear mathematical model of prostate cancer* (`arXiv:2203.16453`).
 
 ## Formalization Notes
@@ -43,7 +45,7 @@ The notes below record mathematical discrepancies encountered when formalizing F
 ### 5. `O(h² + ε* + K(N)^{1/2})` perturbed stability (Theorem 4.1)
 
 - **Source location**: `elsarticle-template.tex:453-462` (Theorem 4.1, `arXiv:2203.16453`).
-- **Note**: Setting the source perturbations `ε₁ = ε₂ = 0` (`solvesFrontFixed_iff_solvesPerturbed_zero`) and taking `ε* = h² > 0` reduces the claimed `M₃* e^{M₄* T}(h² + ε* + K(N)^{1/2})` bound to the `O(h² + K(N)^{1/2})` bound already refuted by Theorem 3.1.
+- **Note**: For perturbations `|ε_i| < ε*`, setting the source perturbations `ε₁ = ε₂ = 0` (`solvesFrontFixed_iff_solvesPerturbed_zero`) and taking `ε* = h² > 0` reduces the claimed `M₃* e^{M₄* T}(h² + ε* + K(N)^{1/2})` bound to the `O(h² + K(N)^{1/2})` bound already refuted by Theorem 3.1.
 - **Counterexample and formalization**: `Papers.arxiv_2203_16453.not_stabilityTheorem`.
 
 ### 6. Printed velocity boundary value in Numerical Example 1 (`elsarticle-template.tex:507`)
@@ -75,22 +77,12 @@ The notes below record mathematical discrepancies encountered when formalizing F
 
 All Lean 4 declarations in `Papers/arxiv_2203_16453/` are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, and zero megatheorems.
 
-**Important scope note (refuted key results)**: During formalization, five mathematical claims in `elsarticle-template.tex` (`arXiv:2203.16453`) — namely the unextrapolated radius truncation bound (Eq. (17)), Lemma 3.1, Theorem 3.1, the degree-independent Sobolev inverse inequality (Eq. (35)), and Theorem 4.1 — were found to be not valid under the stated hypotheses under the paper's standing assumptions. Accordingly:
+**Important scope note**: During formalization, five mathematical claims in `elsarticle-template.tex` (`arXiv:2203.16453`) — namely the unextrapolated radius truncation bound (Eq. (17)), Lemma 3.1, Theorem 3.1, the degree-independent Sobolev inverse inequality (Eq. (35)), and Theorem 4.1 — were found to be not valid under the stated hypotheses under the paper's standing assumptions. Accordingly:
 
 - All sound definitions, front-fixing chain-rule and Laplacian identities, Shen–Legendre basis and integration-by-parts identities, semi-discrete parabolic PDE truncation bounds, discrete CFL linear-system bijectivity, empirical convergence-order identity, smooth exact solution witness, and numerical-example boundary checks are proved in full.
 - Each affected claim is shown not to hold as stated by a theorem inside `namespace Papers.arxiv_2203_16453` under standard Lean axioms, paired with the joint standing-hypothesis non-vacuity witness `Papers.arxiv_2203_16453.standingHypotheses_nonvacuous` (and, for Eq. (17), the sharp linearly extrapolated adjustment `Papers.arxiv_2203_16453.abs_rTimeTruncationErrCorrected_le`).
 - Downstream conclusions strictly relying on the refuted convergence and Sobolev bounds are omitted (with zero conditional `(hLemma : ...) → ...` wrappers).
 - Numerical Examples 1–3 (`elsarticle-template.tex:490-746`) also report MATLAB 2018a / `PDEPE` empirical tables and plots (`Table 1`–`Table 7`, `Figure 1`–`Figure 14`); only the mathematical definition (Eq. (45)) and exact boundary checks (`example1_bc_check`, `example2_bc_check`) are formalized.
-
-## Refuted Key Results
-
-- Equation (17) (`elsarticle-template.tex:239`, `arXiv:2203.16453`): claims `‖E_R^n‖_∞ < c₃ h²` and `max{‖E_p^n‖_∞, ‖E_R^n‖_∞} < c₄ h²` for the unextrapolated BDF2 radius update Eq. (16) using `v_n(1)`. Disproved by `Papers.arxiv_2203_16453.not_rTimeTruncationErr_quadratic` (with lower bound `Papers.arxiv_2203_16453.abs_rTimeTruncationErr_exactR_ge` and repaired extrapolated bound `Papers.arxiv_2203_16453.abs_rTimeTruncationErrCorrected_le`). See `## Formalization Notes`.
-- Lemma 3.1 (`elsarticle-template.tex:301`, `arXiv:2203.16453`): requires the auxiliary spectral polynomial `p₁^N` to satisfy `p₁^N(ρ, 0) = 0` on `[-1, 1]` while `‖I_N^{0,0} p - p₁^N‖_{w^{0,0}} → 0`, which is impossible whenever `p₀ ≢ 0` (witnessed on the smooth solution `exactP ≡ 1`). Disproved by `Papers.arxiv_2203_16453.not_lemma1` and `Papers.arxiv_2203_16453.not_exists_lemma1_auxPoly`. See `## Formalization Notes`.
-- Theorem 3.1 (`elsarticle-template.tex:387`, `arXiv:2203.16453`): claims `max_{k ≤ n+1} ξ_k ≤ M₃ e^{M₄ T}(h² + K(N)^{1/2})` with `K(N) → 0`. Disproved by `Papers.arxiv_2203_16453.not_convergenceTheorem`: because Eq. (20) uses unextrapolated `v_n^{ap}(1)`, every matching discrete trajectory incurs an `Ω(1/M)` global error in `R_M^{ap} - R(T)` (`Papers.arxiv_2203_16453.discrete_error_lower_bound`). See `## Formalization Notes`.
-- Inequality (35) (`elsarticle-template.tex:427`, `arXiv:2203.16453`): claims a constant `M₅ > 0` independent of `N` satisfying `|u(ρ)| ≤ M₅ ‖u‖_{w^{0,0}}` for discrete/exact differences. Disproved on `neumannPolySubspace` by `Papers.arxiv_2203_16453.not_generalSobolev` using `u_m(ρ) = (1 - ρ²)^{m+2}`. See `## Formalization Notes`.
-- Theorem 4.1 (`elsarticle-template.tex:453`, `arXiv:2203.16453`): claims `max_{k ≤ n+1} ξ_k ≤ M₃* e^{M₄* T}(h² + ε* + K(N)^{1/2})` for perturbations `|ε_i| < ε*`. Disproved by `Papers.arxiv_2203_16453.not_stabilityTheorem` by setting `ε₁ = ε₂ = 0` and `ε* = h² > 0`, reducing to `not_convergenceTheorem`. See `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted Eq. (17), Lemma 3.1, Theorem 3.1, and Eq. (35)): the unproved induction-closure setup at `elsarticle-template.tex:291-299`, the `L^\infty` induction bound `|p_{n+1}^{ap}(ρ) - p_{n+1}(ρ)| ≤ p*` (Eq. (36), `elsarticle-template.tex:430-433`), and the resulting global convergence conclusion at `elsarticle-template.tex:434`.
 
 ## Module Map
 

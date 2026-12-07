@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Mross, Pin-Hsun Lin, Eduard A.
    Jorswieck, "New Inner and Outer Bounds for Gaussian Broadcast Channels with Heterogeneous
-   Blocklength Constraints", arXiv:2202.02110 (v1), https://arxiv.org/abs/2202.02110. Original
+   Blocklength Constraints", arXiv:2202.02110 (v2), https://arxiv.org/abs/2202.02110. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ at $t_{\mathrm{I}} = t_{\mathrm{II}} = 1 + \mathsf{P}$ cannot itself be a unifor
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2202.02110v1`):
+`main.tex` (`arXiv:2202.02110v2`):
 - Section 4.1 (`\mathcal{S}^{(n_2, n_1)}(\mathsf{P})`, lines 232–236) & Appendix C.1
   (`\eqref{eq:shell_distribution_firstpart}`–`\eqref{eq:unif_power_shell}`, lines 503–522):
   `compositeShellMeasure`, `compositeShellMeasure_compl_compositeShellSet`.

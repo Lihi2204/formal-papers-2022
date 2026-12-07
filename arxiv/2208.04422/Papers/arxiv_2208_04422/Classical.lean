@@ -17,7 +17,7 @@ public import Mathlib.Data.Fintype.Basic
 # Classical Propositional Logic and Implication-Disjunction Undefinability
 
 This module formalizes Section 2 of Sophia Knight, Pavel Naumov, Qi Shi, and Vigasan Suntharraj,
-*"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v1`), proving via
+*"Truth Set Algebra: A New Way to Prove Undefinability"* (`arXiv:2208.04422v2`), proving via
 truth-set algebra that conjunction `p ∧ q` is not definable in classical propositional logic
 from disjunction `∨` and material implication `→` alone.
 

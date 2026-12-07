@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikolai Karol, "An existence criterion for a cycle such that the vertex set beyond this cycle is
-independent", arXiv:2203.13549 (v2), https://arxiv.org/abs/2203.13549. Original paper copyright (c)
+independent", arXiv:2203.13549 (v3), https://arxiv.org/abs/2203.13549. Original paper copyright (c)
 2020 Nikolai Karol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the sharpness construction in Section 3 (Claim 6) of Nikolai Karol,
 *An existence criterion for a cycle such that the vertex set beyond this cycle is independent*
-(`arXiv:2203.13549v2`, `publicationeng21.11.tex`).
+(`arXiv:2203.13549v3`, `publicationeng21.11.tex`).
 
 For any `n ≥ 8` and `2 < ν` with `3 * ν < n + 2`, the graph
 `Papers.arxiv_2203_13549.sharpnessGraph n ν` on `Fin n` partitions the vertices into two

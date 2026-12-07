@@ -1,46 +1,48 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang,
-   "Alternating direction method of multipliers for convex programming: a lift-and-permute scheme",
-   arXiv:2203.16271, https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Shiru Li, Yong Xia, and Tao Zhang, "Alternating
+   direction method of multipliers for convex programming: a lift-and-permute scheme",
+   arXiv:2203.16271 (v1), https://arxiv.org/abs/2203.16271. Original paper copyright (c) 2022
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2203_16271.LiftPermute
 
 /-!
-# Lift-and-Permute ADMM, BALM, DP-BALM & Compact Dual ADMM Equivalences (`arXiv:2203.16271`)
+# Lift-and-Permute ADMM, BALM, DP-BALM & Compact Dual ADMM Equivalences (`arXiv:2203.16271v1`)
 
 Formalization of Sections 3.1 and 3.2 of Shiru Li, Yong Xia, and Tao Zhang, *Alternating direction
 method of multipliers for convex programming: a lift-and-permute scheme* (`arXiv:2203.16271v1`),
 under standard Lean axioms:
 
 - **Section 3.1 (Orders 1–4 and equivalences with Balanced ALM and Dual-Primal Balanced ALM)**:
-  - Order 1 (`{u - x̄ - v - λ - ȳ}`): `IsAlgo1Step`, variational equivalence
-    `isAlgo1Step_iff_var`, multiplier identities `algo1_yBar_eq_b` and
-    `algo1_v_eq_lam_of_yBar_eq_b` (`\label{lem1}`), and bidirectional equivalence
-    `algo1_equiv_balm` (`\label{thm:m1}`) with `IsBalmStep` (`\eqref{BALM}`).
-  - Order 2 (`{u - v - λ - x̄ - ȳ}`): `IsAlgo2Step`, `isAlgo2Step_iff_var`, `algo2_yBar_eq_b` and
-    `algo2_v_eq_lam_of_yBar_eq_b` (`\label{lem2}`), and bidirectional equivalence
-    `algo2_equiv_dpBalm` (`\label{thm2}`) with `IsDpBalmStep` (`\eqref{311}`).
-  - Order 3 (`{u - x̄ - λ - v - ȳ}`, Algorithm 4 `\label{algo4}`): `IsAlgo4Step`,
-    `isAlgo4Step_iff_var`, and bidirectional equivalence `algo4_equiv_balm` (`\label{thm:m5}`)
+  - Order 1 (`{u - x̄ - v - λ - ȳ}`, Algorithm 1): `IsAlgo1Step`, variational equivalence
+    `isAlgo1Step_iff_var`, multiplier identities `algo1_yBar_eq_b`,
+    `algo1_v_eq_lam_of_yBar_eq_b`, unconditional $k \ge 1$ trajectory identities
+    `algo1_traj_yBar_eq_b` / `algo1_traj_v_eq_lam` (Lemma 1), and equivalences
+    `algo1_equiv_balm` / `algo1_traj_balmStep` (Theorem 3) with `IsBalmStep` (Eq. (1)).
+  - Order 2 (`{u - v - λ - x̄ - ȳ}`, Algorithm 2): `IsAlgo2Step`, `isAlgo2Step_iff_var`,
+    `algo2_yBar_eq_b`, `algo2_v_eq_lam_of_yBar_eq_b`, unconditional $k \ge 1$ trajectory
+    identities `algo2_traj_yBar_eq_b` / `algo2_traj_v_eq_lam` (Lemma 2), and equivalences
+    `algo2_equiv_dpBalm` / `algo2_traj_dpBalmStep` (Theorem 4) with `IsDpBalmStep` (Eq. (4)).
+  - Order 3 (`{u - x̄ - λ - v - ȳ}`, Algorithm 3): `IsAlgo4Step`,
+    `isAlgo4Step_iff_var`, and bidirectional equivalence `algo4_equiv_balm` (Theorem 5)
     with `IsBalmStep`.
-  - Order 4 (`{u - λ - v - x̄ - ȳ}`, Algorithm 5 `\label{algo5}`): `IsAlgo5Step`,
-    `isAlgo5Step_iff_var`, and bidirectional equivalence `algo5_equiv_dpBalm` (`\label{thm6}`)
+  - Order 4 (`{u - λ - v - x̄ - ȳ}`, Algorithm 4): `IsAlgo5Step`,
+    `isAlgo5Step_iff_var`, and bidirectional equivalence `algo5_equiv_dpBalm` (Theorem 6)
     with `IsDpBalmStep`.
-- **Section 3.2 (Compact dual proximal ADMM on `\eqref{dual22}`)**:
-  - Order $u - \bar{x} - \lambda$ (Algorithm `\ref{algo12}`): `IsDualProxAdmm12Step`,
+- **Section 3.2 (Compact dual proximal ADMM on Eq. (66))**:
+  - Order $u - \bar{x} - \lambda$ (Algorithm 5): `IsDualProxAdmm12Step`,
     `isDualProxAdmm12Step_iff_var`, and equivalence `balm_equiv_dualProxAdmm12` (Corollary 1).
-  - Order $u - \lambda - \bar{x}$: `IsDualProxAdmm22Step`, `isDualProxAdmm22Step_iff_var`, and
-    equivalence `dpBalm_equiv_dualProxAdmm22` (Corollary 2).
+  - Order $u - \lambda - \bar{x}$ (Algorithm 6): `IsDualProxAdmm22Step`,
+    `isDualProxAdmm22Step_iff_var`, and equivalence `dpBalm_equiv_dualProxAdmm22` (Corollary 2).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -287,7 +289,7 @@ private lemma algo45_yBarNext_eq {δ : ℝ}
 
 /-! #### Order 1 (`{u - x̄ - v - λ - ȳ}`) and Equivalence with Balanced ALM -/
 
-/-- First-order optimality system `\eqref{11}`–`\eqref{15}` defining a single step $s \mapsto s'$
+/-- First-order optimality system of Algorithm 1 defining a single step $s \mapsto s'$
 in update order `{u - x̄ - v - λ - ȳ}`. -/
 def IsAlgo1Step (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (s sNext : DualLiftState n m) : Prop :=
@@ -311,10 +313,11 @@ theorem isAlgo1Step_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (
         A.toEuclideanLin sNext.xBar + s.yBar + β₁ • A.toEuclideanLin sNext.u +
           β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin sNext.v) + β₂ • (sNext.v - s.lam) = 0 ∧
         b - s.yBar - β₂ • (sNext.v - sNext.lam) = 0 ∧
-        sNext.yBar = s.yBar + β₂ • (sNext.v - sNext.lam)) := rfl
+        sNext.yBar = s.yBar + β₂ • (sNext.v - sNext.lam)) := by
+  rfl
 
 /-- Equivalence between `IsAlgo1Step` and the variational subproblem characterization
-`\eqref{algo1:1}`–`\eqref{algo1:2}` for closed proper convex `f` and `β₁, β₂ > 0`. -/
+Algorithm 1 for closed proper convex `f` and `β₁, β₂ > 0`. -/
 theorem isAlgo1Step_iff_var {f : EuclideanSpace ℝ (Fin n) → EReal}
     (hf : IsClosedProperConvex f) (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     {β₁ β₂ : ℝ} (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (s sNext : DualLiftState n m) :
@@ -392,9 +395,39 @@ theorem algo1_equiv_balm {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClos
     fun hbalm ↦ ⟨0, -(r • (xNext - x) + Aᵀ.toEuclideanLin lam), lam, lamNext, b, b,
       rfl, rfl, balm_to_algo1 hf A b hr x xNext lam lamNext hbalm 0⟩⟩
 
+/-- Unconditional trajectory form of Lemma 1 (`\bar{y}^{k+1} = b` for all $k \ge 0$): holds along
+any `IsAlgo1Step` trajectory without assuming $\bar{y}^0 = b$. -/
+theorem algo1_traj_yBar_eq_b {f : EuclideanSpace ℝ (Fin n) → EReal}
+    {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
+    {s : ℕ → DualLiftState n m} (htraj : ∀ k, IsAlgo1Step f A b β₁ β₂ (s k) (s (k + 1)))
+    (k : ℕ) : (s (k + 1)).yBar = b :=
+  algo1_yBar_eq_b (htraj k)
+
+/-- Unconditional $k \ge 1$ trajectory form of Lemma 1 ($v^{k+1} = \lambda^{k+1}$ for all
+$k \ge 1$): holds along any `IsAlgo1Step` trajectory with $\beta_2 \ne 0$ without assuming
+$\bar{y}^0 = b$. -/
+theorem algo1_traj_v_eq_lam {f : EuclideanSpace ℝ (Fin n) → EReal}
+    {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ} (hβ₂ : β₂ ≠ 0)
+    {s : ℕ → DualLiftState n m} (htraj : ∀ k, IsAlgo1Step f A b β₁ β₂ (s k) (s (k + 1)))
+    {k : ℕ} (hk : 1 ≤ k) : (s (k + 1)).v = (s (k + 1)).lam := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  exact algo1_v_eq_lam_of_yBar_eq_b hβ₂ (htraj (j + 1)) (algo1_traj_yBar_eq_b htraj j)
+
+/-- Unconditional $k \ge 2$ trajectory equivalence for Theorem 3: any `IsAlgo1Step` trajectory
+with $\beta_1 = 1/r, \beta_2 = \delta$ satisfies `IsBalmStep` for all $k \ge 2$ without any
+initialization assumption on `s 0`. -/
+theorem algo1_traj_balmStep {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClosedProperConvex f)
+    {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {r δ : ℝ} (hr : 0 < r)
+    (hδ : 0 < δ) {s : ℕ → DualLiftState n m}
+    (htraj : ∀ k, IsAlgo1Step f A b r⁻¹ δ (s k) (s (k + 1))) {k : ℕ} (hk : 2 ≤ k) :
+    IsBalmStep f A b r δ (-(s k).xBar) (-(s (k + 1)).xBar) (s k).lam (s (k + 1)).lam := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  exact algo1_to_balm hf A b hr hδ (htraj (j + 2))
+    (algo1_traj_yBar_eq_b htraj (j + 1)) (algo1_traj_v_eq_lam hδ.ne' htraj (by omega))
+
 /-! #### Order 2 (`{u - v - λ - x̄ - ȳ}`) and Equivalence with DP-BALM -/
 
-/-- First-order optimality system `\eqref{A21}`–`\eqref{A25}` defining a single step $s \mapsto s'$
+/-- First-order optimality system of Algorithm 2 defining a single step $s \mapsto s'$
 in update order `{u - v - λ - x̄ - ȳ}`. -/
 def IsAlgo2Step (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (s sNext : DualLiftState n m) : Prop :=
@@ -418,7 +451,8 @@ theorem isAlgo2Step_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (
           β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin sNext.v) + β₂ • (sNext.v - s.lam) = 0 ∧
         b - s.yBar - β₂ • (sNext.v - sNext.lam) = 0 ∧
         sNext.xBar = s.xBar + β₁ • (sNext.u + Aᵀ.toEuclideanLin sNext.v) ∧
-        sNext.yBar = s.yBar + β₂ • (sNext.v - sNext.lam)) := rfl
+        sNext.yBar = s.yBar + β₂ • (sNext.v - sNext.lam)) := by
+  rfl
 
 /-- Equivalence between `IsAlgo2Step` and its variational subproblem characterization for closed
 proper convex `f` and `β₁, β₂ > 0`. -/
@@ -506,9 +540,54 @@ theorem algo2_equiv_dpBalm {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsCl
   · rw [hyBar, hvNext, huNext, add5_assoc_25] at hv_eq
     exact (dpBalm_dual_mul_eq_iff hr.ne' A b x xNext lamPrev lam lamNext).mp hv_eq
 
+/-- Unconditional trajectory form of Lemma 2 (`\bar{y}^{k+1} = b` for all $k \ge 0$): holds along
+any `IsAlgo2Step` trajectory without assuming $\bar{y}^0 = b$. -/
+theorem algo2_traj_yBar_eq_b {f : EuclideanSpace ℝ (Fin n) → EReal}
+    {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ}
+    {s : ℕ → DualLiftState n m} (htraj : ∀ k, IsAlgo2Step f A b β₁ β₂ (s k) (s (k + 1)))
+    (k : ℕ) : (s (k + 1)).yBar = b :=
+  algo2_yBar_eq_b (htraj k)
+
+/-- Unconditional $k \ge 1$ trajectory form of Lemma 2 ($v^{k+1} = \lambda^{k+1}$ for all
+$k \ge 1$): holds along any `IsAlgo2Step` trajectory with $\beta_2 \ne 0$ without assuming
+$\bar{y}^0 = b$. -/
+theorem algo2_traj_v_eq_lam {f : EuclideanSpace ℝ (Fin n) → EReal}
+    {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {β₁ β₂ : ℝ} (hβ₂ : β₂ ≠ 0)
+    {s : ℕ → DualLiftState n m} (htraj : ∀ k, IsAlgo2Step f A b β₁ β₂ (s k) (s (k + 1)))
+    {k : ℕ} (hk : 1 ≤ k) : (s (k + 1)).v = (s (k + 1)).lam := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  exact algo2_v_eq_lam_of_yBar_eq_b hβ₂ (htraj (j + 1)) (algo2_traj_yBar_eq_b htraj j)
+
+/-- Unconditional $k \ge 2$ trajectory equivalence for Theorem 4: any `IsAlgo2Step` trajectory
+with $\beta_1 = 1/r, \beta_2 = \delta$ satisfies `IsDpBalmStep` for all $k \ge 2$ without any
+initialization assumption on `s 0`. -/
+theorem algo2_traj_dpBalmStep {f : EuclideanSpace ℝ (Fin n) → EReal}
+    (hf : IsClosedProperConvex f) {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)}
+    {r δ : ℝ} (hr : 0 < r) (hδ : 0 < δ) {s : ℕ → DualLiftState n m}
+    (htraj : ∀ k, IsAlgo2Step f A b r⁻¹ δ (s k) (s (k + 1))) {k : ℕ} (hk : 2 ≤ k) :
+    IsDpBalmStep f A b r δ
+      (-(s k).xBar + r⁻¹ • Aᵀ.toEuclideanLin ((s k).lam - (s (k - 1)).lam))
+      (-(s (k + 1)).xBar + r⁻¹ • Aᵀ.toEuclideanLin ((s (k + 1)).lam - (s k).lam))
+      (s (k - 1)).lam (s k).lam (s (k + 1)).lam := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  have hyk : (s (j + 2)).yBar = b := algo2_traj_yBar_eq_b htraj (j + 1)
+  have hvk : (s (j + 2)).v = (s (j + 2)).lam := algo2_traj_v_eq_lam hδ.ne' htraj (by omega)
+  have hstep : IsAlgo2Step f A b r⁻¹ δ
+      ⟨(s (j + 2)).u, (s (j + 2)).v, (s (j + 2)).lam,
+        -(-(s (j + 2)).xBar + r⁻¹ • Aᵀ.toEuclideanLin ((s (j + 2)).lam - (s (j + 1)).lam)) +
+          r⁻¹ • Aᵀ.toEuclideanLin ((s (j + 2)).lam - (s (j + 1)).lam),
+        (s (j + 2)).yBar⟩
+      ⟨(s (j + 3)).u, (s (j + 3)).v, (s (j + 3)).lam,
+        -(-(s (j + 3)).xBar + r⁻¹ • Aᵀ.toEuclideanLin ((s (j + 3)).lam - (s (j + 2)).lam)) +
+          r⁻¹ • Aᵀ.toEuclideanLin ((s (j + 3)).lam - (s (j + 2)).lam),
+        (s (j + 3)).yBar⟩ := by
+    convert htraj (j + 2) using 2 <;> ext <;> simp
+  exact (algo2_equiv_dpBalm hf A b hr hδ _ _ _ _ _).mp
+    ⟨_, _, _, _, _, _, hyk, hvk, hstep⟩
+
 /-! #### Order 3 (`{u - x̄ - λ - v - ȳ}`) and Equivalence with Balanced ALM -/
 
-/-- First-order optimality system `\eqref{41}`–`\eqref{45}` defining a single step $s \mapsto s'$
+/-- First-order optimality system of Algorithm 3 defining a single step $s \mapsto s'$
 in update order `{u - x̄ - λ - v - ȳ}`. -/
 def IsAlgo4Step (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (s sNext : DualLiftState n m) : Prop :=
@@ -532,7 +611,8 @@ theorem isAlgo4Step_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (
         b - s.yBar - β₂ • (s.v - sNext.lam) = 0 ∧
         A.toEuclideanLin sNext.xBar + s.yBar + β₁ • A.toEuclideanLin sNext.u +
           β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin sNext.v) + β₂ • (sNext.v - sNext.lam) = 0 ∧
-        sNext.yBar = s.yBar + β₂ • (sNext.v - sNext.lam)) := rfl
+        sNext.yBar = s.yBar + β₂ • (sNext.v - sNext.lam)) := by
+  rfl
 
 /-- Equivalence between `IsAlgo4Step` and its variational subproblem characterization for closed
 proper convex `f` and `β₁, β₂ > 0`. -/
@@ -583,7 +663,7 @@ theorem algo4_equiv_balm {f : EuclideanSpace ℝ (Fin n) → EReal} (hf : IsClos
 
 /-! #### Order 4 (`{u - λ - v - x̄ - ȳ}`) and Equivalence with DP-BALM -/
 
-/-- First-order optimality system `\eqref{A61}`–`\eqref{A65}` defining a single step $s \mapsto s'$
+/-- First-order optimality system of Algorithm 4 defining a single step $s \mapsto s'$
 in update order `{u - λ - v - x̄ - ȳ}`. -/
 def IsAlgo5Step (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (s sNext : DualLiftState n m) : Prop :=
@@ -607,7 +687,8 @@ theorem isAlgo5Step_def (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (
         A.toEuclideanLin s.xBar + s.yBar + β₁ • A.toEuclideanLin sNext.u +
           β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin sNext.v) + β₂ • (sNext.v - sNext.lam) = 0 ∧
         sNext.xBar = s.xBar + β₁ • (sNext.u + Aᵀ.toEuclideanLin sNext.v) ∧
-        sNext.yBar = s.yBar + β₂ • (sNext.v - sNext.lam)) := rfl
+        sNext.yBar = s.yBar + β₂ • (sNext.v - sNext.lam)) := by
+  rfl
 
 /-- Equivalence between `IsAlgo5Step` and its variational subproblem characterization for closed
 proper convex `f` and `β₁, β₂ > 0`. -/
@@ -714,7 +795,7 @@ private lemma isMinOn_compact_lam_iff (A : Matrix (Fin m) (Fin n) ℝ)
   rw [hrew]; exact isMinOn_quad_v_iff A hβ₁ hβ₂ (A.toEuclideanLin xBar + b) uNext lam lamNext
 
 /-- First-order optimality system for compact dual proximal ADMM (update order
-$u - \bar{x} - \lambda$) on `\eqref{dual22}`. -/
+$u - \bar{x} - \lambda$) on Eq. (66). -/
 def IsDualProxAdmm12Step (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (lam : EuclideanSpace ℝ (Fin m))
     (xBar uNext : EuclideanSpace ℝ (Fin n)) (lamNext : EuclideanSpace ℝ (Fin m))
@@ -737,7 +818,8 @@ theorem isDualProxAdmm12Step_def (f : EuclideanSpace ℝ (Fin n) → EReal)
             (TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f) uNext ∧
         xBarNext = xBar + β₁ • (uNext + Aᵀ.toEuclideanLin lam) ∧
         A.toEuclideanLin xBarNext + b + β₁ • A.toEuclideanLin uNext +
-          β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin lamNext) + β₂ • (lamNext - lam) = 0) := rfl
+          β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin lamNext) + β₂ • (lamNext - lam) = 0) := by
+  rfl
 
 /-- Equivalence between `IsDualProxAdmm12Step` and its variational subproblem characterization
 for closed proper convex `f` and `β₁, β₂ > 0`. -/
@@ -776,7 +858,7 @@ theorem balm_equiv_dualProxAdmm12 {f : EuclideanSpace ℝ (Fin n) → EReal}
     exact ⟨-(r • (xNext - x) + Aᵀ.toEuclideanLin lam), hu, hx, hlam⟩
 
 /-- First-order optimality system for compact dual proximal ADMM (update order
-$u - \lambda - \bar{x}$) on `\eqref{dual22}`. -/
+$u - \lambda - \bar{x}$) on Eq. (66). -/
 def IsDualProxAdmm22Step (f : EuclideanSpace ℝ (Fin n) → EReal) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (β₁ β₂ : ℝ) (lam : EuclideanSpace ℝ (Fin m))
     (xBar uNext : EuclideanSpace ℝ (Fin n)) (lamNext : EuclideanSpace ℝ (Fin m))
@@ -799,7 +881,8 @@ theorem isDualProxAdmm22Step_def (f : EuclideanSpace ℝ (Fin n) → EReal)
             (TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) f) uNext ∧
         A.toEuclideanLin xBar + b + β₁ • A.toEuclideanLin uNext +
           β₁ • A.toEuclideanLin (Aᵀ.toEuclideanLin lamNext) + β₂ • (lamNext - lam) = 0 ∧
-        xBarNext = xBar + β₁ • (uNext + Aᵀ.toEuclideanLin lamNext)) := rfl
+        xBarNext = xBar + β₁ • (uNext + Aᵀ.toEuclideanLin lamNext)) := by
+  rfl
 
 /-- Equivalence between `IsDualProxAdmm22Step` and its variational subproblem characterization
 for closed proper convex `f` and `β₁, β₂ > 0`. -/
@@ -837,5 +920,101 @@ theorem dpBalm_equiv_dualProxAdmm22 {f : EuclideanSpace ℝ (Fin n) → EReal}
   exact ⟨-(r • (xNext - x) + Aᵀ.toEuclideanLin ((2 : ℝ) • lam - lamPrev)), hu, hlam, hx⟩
 
 end Section32CompactDual
+
+section IntendedDomainWitness
+
+/-- Non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` jointly inhabiting `IsAlgo1Step`,
+`IsAlgo2Step`, `IsAlgo4Step`, `IsAlgo5Step`, `IsDualProxAdmm12Step`, and `IsDualProxAdmm22Step`
+with non-zero iterates via `exists_nontrivial_balm_dpBalm_fin2`. -/
+theorem exists_nontrivial_algo_steps_fin2 :
+    ∃ (f : EuclideanSpace ℝ (Fin 2) → EReal) (A : Matrix (Fin 2) (Fin 2) ℝ)
+      (b : EuclideanSpace ℝ (Fin 2)) (r δ : ℝ) (x₀ x₁ : EuclideanSpace ℝ (Fin 2))
+      (lam₀ lam₁ lam₁' : EuclideanSpace ℝ (Fin 2))
+      (s₁ s₁' s₂ s₂' s₄ s₄' s₅ s₅' : DualLiftState 2 2)
+      (u₁₂ u₂₂ : EuclideanSpace ℝ (Fin 2)),
+      IsClosedProperConvex f ∧ 0 < r ∧ 0 < δ ∧ x₁ ≠ 0 ∧
+        IsAlgo1Step f A b r⁻¹ δ s₁ s₁' ∧
+        IsAlgo2Step f A b r⁻¹ δ s₂ s₂' ∧
+        IsAlgo4Step f A b r⁻¹ δ s₄ s₄' ∧
+        IsAlgo5Step f A b r⁻¹ δ s₅ s₅' ∧
+        IsDualProxAdmm12Step f A b r⁻¹ δ lam₀ (-x₀) u₁₂ lam₁ (-x₁) ∧
+        IsDualProxAdmm22Step f A b r⁻¹ δ lam₀
+          (-x₀ + r⁻¹ • Aᵀ.toEuclideanLin (lam₀ - lam₀)) u₂₂ lam₁'
+          (-x₁ + r⁻¹ • Aᵀ.toEuclideanLin (lam₁' - lam₀)) := by
+  obtain ⟨f, A, b, r, δ, x₀, x₁, lam₀, lam₁, lam₁', hf, hr, hδ, _, _, hbalm, hdp, hx1_ne⟩ :=
+    exists_nontrivial_balm_dpBalm_fin2
+  obtain ⟨u₁, u₁', v₁, v₁', y₁, y₁', -, -, h1⟩ :=
+    (algo1_equiv_balm hf A b hr hδ x₀ x₁ lam₀ lam₁).mpr hbalm
+  obtain ⟨u₂, u₂', v₂, v₂', y₂, y₂', -, -, h2⟩ :=
+    (algo2_equiv_dpBalm hf A b hr hδ x₀ x₁ lam₀ lam₀ lam₁').mpr hdp
+  obtain ⟨u₄, u₄', l₄, l₄', y₄, y₄', h4⟩ :=
+    (algo4_equiv_balm hf A b hr hδ x₀ x₁ lam₀ lam₁).mpr hbalm
+  obtain ⟨u₅, u₅', l₅, l₅', y₅, y₅', h5⟩ :=
+    (algo5_equiv_dpBalm hf A b hr hδ x₀ x₁ lam₀ lam₀ lam₁').mpr hdp
+  obtain ⟨u₁₂, h12⟩ := (balm_equiv_dualProxAdmm12 hf A b hr hδ x₀ x₁ lam₀ lam₁).mpr hbalm
+  obtain ⟨u₂₂, h22⟩ :=
+    (dpBalm_equiv_dualProxAdmm22 hf A b hr hδ x₀ x₁ lam₀ lam₀ lam₁').mpr hdp
+  exact ⟨f, A, b, r, δ, x₀, x₁, lam₀, lam₁, lam₁', _, _, _, _, _, _, _, _, u₁₂, u₂₂,
+    hf, hr, hδ, hx1_ne, h1, h2, h4, h5, h12, h22⟩
+
+/-- Non-vacuity trajectory witness on `EuclideanSpace ℝ (Fin 2)` jointly inhabiting
+`algo1_traj_*` and `algo2_traj_*` (`∀ k, IsAlgo1Step ...` and `∀ k, IsAlgo2Step ...`) with
+`b ≠ 0` and non-zero state `(s 0).xBar ≠ 0`. -/
+theorem exists_nontrivial_algo12_traj_fin2 :
+    ∃ (f : EuclideanSpace ℝ (Fin 2) → EReal) (A : Matrix (Fin 2) (Fin 2) ℝ)
+      (b : EuclideanSpace ℝ (Fin 2)) (r δ : ℝ) (s : ℕ → DualLiftState 2 2),
+      IsClosedProperConvex f ∧ 0 < r ∧ 0 < δ ∧ b ≠ 0 ∧ (s 0).xBar ≠ 0 ∧
+        (∀ k, IsAlgo1Step f A b r⁻¹ δ (s k) (s (k + 1))) ∧
+        (∀ k, IsAlgo2Step f A b r⁻¹ δ (s k) (s (k + 1))) := by
+  let f : EuclideanSpace ℝ (Fin 2) → EReal := fun z ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal)
+  let A : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let b : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+  have hsc : VariationalAnalysis.IsStronglyConvexWith 1 f :=
+    VariationalAnalysis.isStronglyConvexWith_half_mul_norm_sq (H := EuclideanSpace ℝ (Fin 2)) 1
+  have hf : IsClosedProperConvex f :=
+    ⟨⟨fun _ ↦ EReal.coe_ne_bot _, ⟨0, EReal.coe_ne_top _⟩⟩, hsc.convex_epigraph zero_le_one,
+      Continuous.lowerSemicontinuous
+        (EReal.continuous_coe_iff.mpr (continuous_const.mul (continuous_norm.pow 2)))⟩
+  have hA_one : ∀ z : EuclideanSpace ℝ (Fin 2), A.toEuclideanLin z = z := fun z ↦ by
+    simp [A, Matrix.toEuclideanLin, Matrix.toLpLin_one]
+  have hAT_one : ∀ z : EuclideanSpace ℝ (Fin 2), Aᵀ.toEuclideanLin z = z := fun z ↦ by
+    simp [A, Matrix.transpose_one, Matrix.toEuclideanLin, Matrix.toLpLin_one]
+  have hsub_f : b ∈ TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin 2))) f b := by
+    rw [TauCeti.mem_subdifferential_coe_iff]
+    intro z
+    rw [innerₗ_apply_apply]
+    have hid : (1 / 2 : ℝ) * ‖b‖ ^ 2 + ⟪z - b, b⟫_ℝ + (1 / 2 : ℝ) * ‖z - b‖ ^ 2 =
+        (1 / 2 : ℝ) * ‖z‖ ^ 2 := by
+      rw [norm_sub_sq_real z b, inner_sub_left, real_inner_self_eq_norm_sq]; ring
+    have hsq : 0 ≤ (1 / 2 : ℝ) * ‖z - b‖ ^ 2 := by positivity
+    linarith
+  have hsub_conj :
+      b ∈ TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin 2)))
+        (TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin 2))) f) b :=
+    (mem_subdifferential_iff_mem_subdifferential_conjugate hf b b).mp hsub_f
+  let s₀ : DualLiftState 2 2 := ⟨b, -b, -b, -b, b⟩
+  let s : ℕ → DualLiftState 2 2 := fun _ ↦ s₀
+  have hb_ne : b ≠ 0 := by
+    intro hb0
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) hb0
+    simp [b] at h0
+  have hx_ne : (s 0).xBar ≠ 0 := neg_ne_zero.mpr hb_ne
+  refine ⟨f, A, b, 1, 1, s, hf, one_pos, one_pos, hb_ne, hx_ne, fun _ ↦ ?_, fun _ ↦ ?_⟩
+  · rw [isAlgo1Step_def]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · simpa [s, s₀, hAT_one] using hsub_conj
+    · simp [s, s₀, hAT_one]
+    · simp [s, s₀, hA_one, hAT_one]
+    · simp [s, s₀]
+    · simp [s, s₀]
+  · rw [isAlgo2Step_def]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · simpa [s, s₀, hAT_one] using hsub_conj
+    · simp [s, s₀, hA_one, hAT_one]
+    · simp [s, s₀]
+    · simp [s, s₀, hAT_one]
+    · simp [s, s₀]
+
+end IntendedDomainWitness
 
 end Papers.arxiv_2203_16271

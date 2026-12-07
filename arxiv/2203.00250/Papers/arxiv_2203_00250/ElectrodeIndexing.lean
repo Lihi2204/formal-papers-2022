@@ -79,15 +79,15 @@ Corresponds to Section II of `arXiv:2203.00250v1` (`tbme_weighted_anisotropicTV_
   dimension `E × (E - 3)` (Section II, lines 194 and 198):
   `IsNonAdjacentPair`, `isNonAdjacentPair_iff_exists_offset`, `nonAdjacentPairEquiv`,
   `card_nonAdjacentPairs`, `card_nonAdjacentPairs_16`.
-- Row-to-pair indexing of the `E(E - 3) × N` sensitivity system `\eqref{eq:sensitivity}`
+- Row-to-pair indexing of the `E(E - 3) × N` sensitivity system Eq. (4)
   (Section II, lines 210–215):
   `nonAdjacentPair`, `repairedInjectionIdx`, `repairedMeasurementIdx`,
   `repairedIdx_toFin_eq_nonAdjacentPair`.
 
 ## Formalization notes
 
-In Section II (`tbme_weighted_anisotropicTV_20220301.tex`, lines 213–215), beneath
-`\eqref{eq:sensitivity}`, the sensitivity row-to-pair formulas for `p = 1, …, E(E - 3)` are
+In Section II (`tbme_weighted_anisotropicTV_20220301.tex`, lines 213–215), beneath Eq. (4), the
+sensitivity row-to-pair formulas for `p = 1, …, E(E - 3)` are
 printed as `m = [(p - 1) / (N - 3)] + 1` and `n = p - 12[(p - 1) / (N - 3)] + 2`, with `[·]`
 described in prose as *"the largest integer less than `·`"*:
 1. Replacing `E - 3` by the finite-element mesh count `N - 3` makes `m = 1` identically across all

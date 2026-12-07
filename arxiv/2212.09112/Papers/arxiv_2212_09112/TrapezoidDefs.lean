@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yury A. Neretin, "On the Dotsenko-Fateev
-   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v1),
+   complex twin of the Selberg integral and its extensions", arXiv:2212.09112 (arXiv:2212.09112v2),
    https://arxiv.org/abs/2212.09112, DOI: https://doi.org/10.1007/s11139-023-00804-3. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.Complex.Determinant
 
 Defines Theorem 2, the auxiliary integral, the Dotsenko–Fateev–Aomoto
 Corollary, and the classical complex Selberg integral
-from Neretin (`arXiv:2212.09112v1`):
+from Neretin (`arXiv:2212.09112v2`):
 
 1. **Theorem 2 and Auxiliary Integral**:
    `neretinTrapezoidIntegrand`, `neretinTrapezoidIntegral`, `neretinTrapezoidRHS`,
@@ -72,12 +72,12 @@ from Neretin (`arXiv:2212.09112v1`):
 ## Source correspondence
 
 - Yu. A. Neretin, *On the Dotsenko-Fateev complex twin of the Selberg integral and its
-  extensions*, `arXiv:2212.09112v1`: `\label{eq:df}`, `\label{eq:ds-convergence-1}`–
+  extensions*, `arXiv:2212.09112v2`: `\label{eq:df}`, `\label{eq:ds-convergence-1}`–
   `\label{eq:ds-convergence-3}`, and `\label{eq:H}`.
 
 ## Formalization Notes
 
-- In `arXiv:2212.09112v1`, Eq. retains `(-1) ^ (θ * n * (n - 1) / 2)` from
+- In `arXiv:2212.09112v2`, Eq. retains `(-1) ^ (θ * n * (n - 1) / 2)` from
   `\label{eq:trapezoid-1}`, whereas uniting `(z_β - z_α)^(θ - 1/2)` at `m = n` supplies the same
   sign on the left-hand side (`neretinTrapezoidIntegrand_self`), so the true identity has no
   `(-1)` prefactor (`dotsenkoFateevPaperRHS_ne_dotsenkoFateevRHS_witness`).

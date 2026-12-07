@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kees van Berkel, Tim S. Lyon, Matteo
    Pascucci, "A logical analysis of instrumentality judgments: means-end relations in the
-   context of experience and expectations", arXiv:2209.02287 (v1),
+   context of experience and expectations", arXiv:2209.02287 (v2),
    https://arxiv.org/abs/2209.02287.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ Develops the Hilbert and normal-modal deduction API for $\mathcal{L}_{\mathsf{TL
 theorem, finite conjunctions/disjunctions, and modal distribution laws), subformulae, single
 negation ${\sim}$, the $\mathsf{TLAE}$-closure and negation closure with finiteness, atomic sets
 and canonical finite conjunctions $\widehat{X}$, atomic set properties and partition of unity, and
-the literal non-recursive closure counterexample from `arXiv:2209.02287v1` under standard Lean
+the literal non-recursive closure counterexample from `arXiv:2209.02287v2` under standard Lean
 axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ axioms.
 
 ## Source correspondence
 
-- `Resubmission2022.tex` (`arXiv:2209.02287v1`), Section 4 (, single
+- `Resubmission2022.tex` (`arXiv:2209.02287v2`), Section 4 (, single
   negation ${\sim}$ at lines 1053–1061, ,
   , and the Lindenbaum extension lemma at lines 1095–1101).
 

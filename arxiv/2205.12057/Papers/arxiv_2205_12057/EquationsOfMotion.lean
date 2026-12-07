@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Ivan Polekhin, "Asymptotically Stable Non-Falling Solutions
-   of the Kapitza-Whitney Pendulum", arXiv:2205.12057 (v1),
+   of the Kapitza-Whitney Pendulum", arXiv:2205.12057 (v2),
    https://arxiv.org/abs/2205.12057. Copyright © 2022 Ivan Polekhin, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without

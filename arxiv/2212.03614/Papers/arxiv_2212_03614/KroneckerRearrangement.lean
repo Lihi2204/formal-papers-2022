@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yannis Voet, Espen Sande, Annalisa Buffa,
    "A mathematical theory for mass lumping and its generalization with applications to
-   isogeometric analysis", arXiv:2212.03614 (v1), https://arxiv.org/abs/2212.03614, DOI:
+   isogeometric analysis", arXiv:2212.03614 (v4), https://arxiv.org/abs/2212.03614, DOI:
    https://doi.org/10.1016/j.cma.2023.116033. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # Van Loan–Pitsianis Rearrangement and Structure-Preserving Nearest Kronecker Product
 
-Formalization of Section 4.1 (Part 1) of Voet, Sande, and Buffa (`arXiv:2212.03614v1`):
+Formalization of Section 4.1 (Part 1) of Voet, Sande, and Buffa (`arXiv:2212.03614v4`):
 - The Van Loan–Pitsianis rearrangement linear equivalence `nkpRearrange` (and flattened `Fin`
   counterpart `nkpRearrangeFin` with column-stacking `nkpVec`), proving
   `\mathcal{R}(B \otimes C) = \mathrm{vec}(B)\mathrm{vec}(C)^T`, exact Frobenius inner-product and
@@ -66,7 +66,7 @@ Formalization of Section 4.1 (Part 1) of Voet, Sande, and Buffa (`arXiv:2212.036
 
 ## Source correspondence
 
-Corresponds to `Article.tex` (`arXiv:2212.03614v1`), Section 4.1:
+Corresponds to `Article.tex` (`arXiv:2212.03614v4`), Section 4.1:
 - Rearrangement `\mathcal{R}`, Kronecker rank, Frobenius norm isometry: `nkpRearrange`,
   `nkpRearrange_kronecker`, `frobenius_norm_nkpRearrange`,
   `rank_nkpRearrange_le_iff_hasKroneckerRankLe`.

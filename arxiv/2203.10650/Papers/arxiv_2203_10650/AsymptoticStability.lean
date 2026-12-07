@@ -23,7 +23,7 @@ import TauCeti.Analysis.InnerProductSpace.Spectral.CompactNormal
 Polar factorization of the modulus square-root intertwining contraction $A$, block structure of
 the modulus square-root Douglas factor $Q$, cyclicity of $p$ for $R^2$, and strong asymptotic
 stability of $\Sigma^*$, following Section 3 of Zhehui Liang and Sergei Treil, *A dynamical system
-approach to the inverse spectral problem for Hankel operators: a model case* (`arXiv:2203.10650v1`),
+approach to the inverse spectral problem for Hankel operators: a model case* (`arXiv:2203.10650v6`),
 proved under standard Lean axioms.
 
 ## Main declarations

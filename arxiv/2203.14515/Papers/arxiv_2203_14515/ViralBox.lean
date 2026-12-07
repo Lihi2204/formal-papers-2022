@@ -516,6 +516,41 @@ theorem viralRescaled_eulerLAS_traj_bounds {Npop Mφ Mβ Mν T R_init S₀ R₀ 
     (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (hsum ▸ ht.2) (by positivity))) hMinit)
   linarith
 
+private theorem viralRescaled_eulerLAS_traj_support_t {Npop Mφ Mβ Mν T R_init S₀ R₀ M_init K : ℝ}
+    {φ β ν : ℝ → ℝ} (hNpop : 0 < Npop) (hMφ : 0 ≤ Mφ) (hMβ : 0 ≤ Mβ) (hMν : 0 ≤ Mν)
+    (hφ_meas : Measurable φ) (hφ_bdd : ∀ u ∈ Ioo (0 : ℝ) 1, |φ u| ≤ Mφ)
+    (hβ_nn : ∀ α, 0 ≤ β α) (hβ_bdd : ∀ α, β α ≤ Mβ)
+    (hν_nn : ∀ α, 0 ≤ ν α) (hν_bdd : ∀ α, ν α ≤ Mν)
+    (_hT : 0 < T) (_hR : 0 < R_init) (hS₀ : 0 ≤ S₀) (hR₀ : 0 ≤ R₀) (hMinit : 0 ≤ M_init)
+    {I₀ : Measure (Euc 1)} (hI₀ : IsCompactFiniteMeasure I₀)
+    (hI₀_supp : I₀.support ⊆ Metric.ball 0 R_init) (hI₀_mass : I₀.real univ ≤ M_init)
+    (hK : viralBoxRadius Npop Mφ Mβ Mν T R_init S₀ M_init ≤ K)
+    {N : ℕ} (hN : viralCFLThreshold Npop Mβ Mν T S₀ M_init ≤ N) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    (eulerLASCurve N (viralRescaledG Npop β ν Mν K) (liftPVF1D (quantilePVF φ))
+      (viralRescaledS Npop β ν Mν K) (mkState3 S₀ R₀ 1) I₀ t).2.support ⊆
+      Metric.ball 0 (R_init + (Mφ + 1) * t + (T + 2) / (N : ℝ)) := by
+  obtain ⟨hN1, _, _, _⟩ := viralCFLThreshold_props hN
+  have hNr : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN1
+  let ℓ := Nat.floor (t * (N : ℝ)); let τ := t - (ℓ : ℝ) * timeStep N
+  have hℓ : (ℓ : ℝ) * timeStep N ≤ t := by
+    rw [timeStep_def, mul_one_div, div_le_iff₀ hNr]; exact Nat.floor_le (mul_nonneg ht.1 hNr.le)
+  have hℓT : (ℓ : ℝ) * timeStep N ≤ T := hℓ.trans ht.2
+  have hτ0 : 0 ≤ τ := sub_nonneg.mpr hℓ
+  have hsum : (ℓ : ℝ) * timeStep N + τ = t := by dsimp only [τ]; ring
+  obtain ⟨hx0, hx0_le, _, _, _, hcf, hsupp, hmass⟩ :=
+    viralRescaled_step_ind hNpop hMφ hMβ hMν hφ_meas hφ_bdd hβ_nn hβ_bdd hν_nn hν_bdd
+      hS₀ hR₀ hMinit hI₀ hI₀_supp hI₀_mass hK hN ℓ hℓT
+  have hmeas := viralRescaled_meas_step_in_box hNpop hMφ hφ_meas hφ_bdd hβ_nn hβ_bdd hν_nn hν_bdd
+    hS₀ hMinit hK hN1 hcf hℓT hτ0 ⟨hx0, hx0_le⟩ hsupp hmass
+  have hsp : ((ℓ + 2 : ℕ) : ℝ) * spaceStep N ≤ (T + 2) / (N : ℝ) := by
+    rw [spaceStep_def, mul_one_div, show ((ℓ + 2 : ℕ) : ℝ) / ((N : ℝ) ^ 2) =
+        ((ℓ : ℝ) * timeStep N + 2 * (1 / (N : ℝ))) / (N : ℝ) by
+          rw [timeStep_def]; push_cast; field_simp]
+    have hN1r : (1 : ℝ) / (N : ℝ) ≤ 1 := div_le_one_of_le₀ (by exact_mod_cast hN1) (by positivity)
+    exact div_le_div_of_nonneg_right (by linarith) hNr.le
+  rw [eulerLASCurve_def, eulerLASInterp_def]
+  exact hmeas.2.1.trans (Metric.ball_subset_ball (by rw [hsum]; linarith))
+
 private def viralUnclampedG (Npop : ℝ) (β ν : ℝ → ℝ) (Mν : ℝ) (x : Euc 3)
     (J : Measure (Euc 1)) : Euc 3 :=
   mkState3 (-(x 0 / Npop) * clamp0 1 (x 2) * ∫ y, β (euc1ToReal y) ∂J)
@@ -651,10 +686,12 @@ theorem viralRescaled_limit_in_box {Npop Mφ Mβ Mν T R_init S₀ R₀ M_init K
         (viralRescaledS Npop β ν Mν K) (mkState3 S₀ R₀ 1) I₀ t) (x t, J t)) atTop (𝓝 0)) :
     ∀ t ∈ Icc 0 T,
       0 ≤ x t 0 ∧ x t 0 ≤ S₀ ∧ 0 ≤ x t 1 ∧ 0 ≤ x t 2 ∧ x t 2 ≤ 1 ∧
-      (J t).support ⊆ Metric.closedBall 0 (R_init + (Mφ + 1) * T + 2) ∧
+      (J t).support ⊆ Metric.closedBall 0 (R_init + (Mφ + 1) * t) ∧
       (J t).real univ ≤ M_init * Real.exp (((S₀ / Npop) * Mβ + Mν) * T) + 1 := by
-  obtain ⟨N₀, _, hbd⟩ := viralRescaled_eulerLAS_traj_bounds hNpop hMφ hMβ hMν hφ_meas hφ_bdd
+  obtain ⟨N₀_bd, _, hbd⟩ := viralRescaled_eulerLAS_traj_bounds hNpop hMφ hMβ hMν hφ_meas hφ_bdd
     hβ_nn hβ_bdd hν_nn hν_bdd hT hR hS₀ hR₀ hMinit hI₀ hI₀_supp hI₀_mass hK
+  let N_cfl : ℕ := viralCFLThreshold Npop Mβ Mν T S₀ M_init
+  let N₀ : ℕ := max N₀_bd N_cfl
   intro t ht
   have := (hJ_cf t ht).isFiniteMeasure
   let c := fun k ↦ eulerLASCurve (sub (k + N₀)) (viralRescaledG Npop β ν Mν K)
@@ -663,7 +700,8 @@ theorem viralRescaled_limit_in_box {Npop Mφ Mβ Mν T R_init S₀ R₀ M_init K
       (c k).1 2 ≤ 1 ∧ IsCompactFiniteMeasure (c k).2 ∧
       (c k).2.support ⊆ Metric.ball 0 (R_init + (Mφ + 1) * T + 2) ∧
       (c k).2.real univ ≤ M_init * Real.exp (((S₀ / Npop) * Mβ + Mν) * T) + 1 :=
-    fun k ↦ hbd (sub (k + N₀)) (le_trans (Nat.le_add_left N₀ k) (hsub.id_le _)) t ht
+    fun k ↦ hbd (sub (k + N₀))
+      (le_trans (le_max_left _ _) (le_trans (Nat.le_add_left N₀ k) (hsub.id_le _))) t ht
   have hfin_k : ∀ k, IsFiniteMeasure (c k).2 := fun k ↦ (hk_bd k).2.2.2.2.2.1.isFiniteMeasure
   have hWg : Tendsto (fun k ↦ gWassDist (c k).2 (J t)) atTop (𝓝 0) :=
     squeeze_zero (fun _ ↦ gWassDist_nonneg _ _) (fun k ↦ gWassDist_le_stateDist (c k) (x t, J t))
@@ -674,13 +712,40 @@ theorem viralRescaled_limit_in_box {Npop Mφ Mβ Mν T R_init S₀ R₀ M_init K
       ((htend t ht).comp (tendsto_add_atTop_nat N₀))
   have hcoord : ∀ i : Fin 3, Tendsto (fun k ↦ (c k).1 i) atTop (𝓝 (x t i)) := fun i ↦
     ((PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) i).tendsto (x t)).comp hx_tend
+  have hJ_supp : (J t).support ⊆ Metric.closedBall 0 (R_init + (Mφ + 1) * t) := by
+    intro y hy
+    rw [Metric.mem_closedBall, dist_zero_right]
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    let k₀ : ℕ := Nat.ceil ((T + 2) / ε) + 1
+    have hWg_shift : Tendsto (fun k ↦ gWassDist (c (k + k₀)).2 (J t)) atTop (𝓝 0) :=
+      hWg.comp (tendsto_add_atTop_nat k₀)
+    have hfin_shift : ∀ k, IsFiniteMeasure (c (k + k₀)).2 := fun k ↦ hfin_k (k + k₀)
+    have hsupp_shift : ∀ k, (c (k + k₀)).2.support ⊆
+        Metric.closedBall 0 (R_init + (Mφ + 1) * t + ε) := fun k ↦ by
+      have hN_ge : N_cfl ≤ sub (k + k₀ + N₀) :=
+        le_trans (le_max_right _ _) (le_trans (Nat.le_add_left N₀ (k + k₀)) (hsub.id_le _))
+      have hsub_ge : (T + 2) / ε ≤ (sub (k + k₀ + N₀) : ℝ) := by
+        have hk0 : (T + 2) / ε ≤ (k₀ : ℝ) :=
+          (Nat.le_ceil _).trans (by exact_mod_cast Nat.le_succ _)
+        exact hk0.trans (by exact_mod_cast le_trans (Nat.le_add_left k₀ k |>.trans
+          (Nat.le_add_right (k + k₀) N₀)) (hsub.id_le _))
+      have hsub_pos : (0 : ℝ) < (sub (k + k₀ + N₀) : ℝ) :=
+        lt_of_lt_of_le (by positivity) hsub_ge
+      have hdiv_le : (T + 2) / (sub (k + k₀ + N₀) : ℝ) ≤ ε :=
+        (div_le_iff₀ hsub_pos).mpr (by
+          calc T + 2 = ε * ((T + 2) / ε) := by field_simp [hε.ne']
+            _ ≤ ε * (sub (k + k₀ + N₀) : ℝ) := mul_le_mul_of_nonneg_left hsub_ge hε.le)
+      have hs := viralRescaled_eulerLAS_traj_support_t hNpop hMφ hMβ hMν hφ_meas hφ_bdd
+        hβ_nn hβ_bdd hν_nn hν_bdd hT hR hS₀ hR₀ hMinit hI₀ hI₀_supp hI₀_mass hK hN_ge ht
+      exact hs.trans ((Metric.ball_subset_ball (by linarith)).trans Metric.ball_subset_closedBall)
+    have hy_eps := (support_subset_closedBall_of_tendsto_gWassDist hsupp_shift hWg_shift).1 hy
+    simpa [Metric.mem_closedBall, dist_zero_right] using hy_eps
   refine ⟨ge_of_tendsto (hcoord 0) (Eventually.of_forall fun k ↦ (hk_bd k).1),
     le_of_tendsto (hcoord 0) (Eventually.of_forall fun k ↦ (hk_bd k).2.1),
     ge_of_tendsto (hcoord 1) (Eventually.of_forall fun k ↦ (hk_bd k).2.2.1),
     ge_of_tendsto (hcoord 2) (Eventually.of_forall fun k ↦ (hk_bd k).2.2.2.1),
     le_of_tendsto (hcoord 2) (Eventually.of_forall fun k ↦ (hk_bd k).2.2.2.2.1),
-    (support_subset_closedBall_of_tendsto_gWassDist
-      (fun k ↦ (hk_bd k).2.2.2.2.2.2.1.trans Metric.ball_subset_closedBall) hWg).1, ?_⟩
+    hJ_supp, ?_⟩
   have hmass_lim : Tendsto (fun k ↦ (c k).2.real univ) atTop (𝓝 ((J t).real univ)) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     exact squeeze_zero (fun _ ↦ norm_nonneg _) (fun k ↦ by

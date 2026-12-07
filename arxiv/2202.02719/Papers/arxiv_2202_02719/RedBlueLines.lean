@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otfried Cheong, Xavier Goaoc, Andreas F.
-   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v12),
+   Holmsen, "No weak epsilon nets for lines and convex sets in space", arXiv:2202.02719 (v3),
    https://arxiv.org/abs/2202.02719, DOI: https://doi.org/10.1007/s00454-023-00573-2. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Topology.MetricSpace.Basic
 
 Formalization of the stable general-position construction of `9` blue lines and `13` red lines in
 `ℝ³` admitting no separating convex set from Section 6 of Cheong–Goaoc–Holmsen
-(`arXiv:2202.02719v12`, `v12_arxiv.tex`).
+(`arXiv:2202.02719v3`, `v12_arxiv.tex`).
 
 Three congruent copies of the inscribed unit-cube configuration are placed at the vertices
 `equilateralCenter a` (`a : Fin 3`) of a large equilateral triangle in `{z = 0}`, contributing

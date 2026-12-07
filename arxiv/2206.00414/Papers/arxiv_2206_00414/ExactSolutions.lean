@@ -60,7 +60,7 @@ dimensionless incompressible Toner–Tu equations (`IsPeriodicITTSolutionOn`):
 ## Source correspondence
 
 * `arxiv-2.tex` (`arXiv:2206.00414v2`):
-  * `\label{nv2}`, `\label{ee3c}`.
+  * Eq. (2.4), Eq. (4.9).
 
 ## Formalization Notes
 
@@ -118,7 +118,7 @@ theorem isPeriodicITTSolutionOn_uniformFrozenVelocity {d : ℕ} (P : Dimensionle
     rw [uniformFrozenVelocity_apply, norm_smul, he₀, mul_one,
       Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt P.activityParam_pos.le]
   rw [hdt, hconv, hgrad, hlap, hnorm2, zero_add, zero_add, smul_zero, add_zero,
-    uniformFrozenVelocity_apply, smul_smul P.Re_β P.activityParam, P.reBeta_mul_activityParam,
+    uniformFrozenVelocity_apply, smul_smul P.Reβ P.activityParam, P.reBeta_mul_activityParam,
     sub_self]
 
 /-- Unit-box kinetic energy `H_0 = \mathcal{A}_0` of the uniform frozen flocking state. -/
@@ -206,10 +206,11 @@ theorem uniformBernoulliVelocity_apply (d : ℕ) (P : DimensionlessITT) (E₀ : 
     (e₀ : EuclideanSpace ℝ (Fin d)) (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     uniformBernoulliVelocity d P E₀ e₀ t x = bernoulliAmplitude P E₀ t • e₀ := by rfl
 
-/-- For every unit vector `e₀`, `uniformBernoulliVelocity d P E₀ e₀` with zero pressure solves the
-dimensionless periodic ITT equations on `bernoulliDomain P E₀`. -/
+/-- For every positive initial energy `E₀ > 0` and unit vector `e₀`,
+`uniformBernoulliVelocity d P E₀ e₀` with zero pressure solves the dimensionless periodic ITT
+equations on `bernoulliDomain P E₀`. -/
 theorem isPeriodicITTSolutionOn_uniformBernoulliVelocity {d : ℕ} (P : DimensionlessITT)
-    {E₀ : ℝ} {e₀ : EuclideanSpace ℝ (Fin d)} (he₀ : ‖e₀‖ = 1) :
+    {E₀ : ℝ} (_hE₀ : 0 < E₀) {e₀ : EuclideanSpace ℝ (Fin d)} (he₀ : ‖e₀‖ = 1) :
     IsPeriodicITTSolutionOn d P (bernoulliDomain P E₀)
       (uniformBernoulliVelocity d P E₀ e₀) (fun _ _ ↦ 0) := by
   have hden_cd : ContDiff ℝ ∞ (bernoulliDenom P E₀) := by
@@ -253,7 +254,7 @@ theorem isPeriodicITTSolutionOn_uniformBernoulliVelocity {d : ℕ} (P : Dimensio
         bernoulliDenom P E₀ t ^ 2) t :=
     ((hasDerivAt_const t P.activityParam).div hden_deriv hden_pos.ne').congr_deriv (by ring)
   have ha_deriv : HasDerivAt (bernoulliAmplitude P E₀)
-      (P.α₀ * bernoulliAmplitude P E₀ t - P.Re_β * bernoulliAmplitude P E₀ t ^ 3) t := by
+      (P.α₀ * bernoulliAmplitude P E₀ t - P.Reβ * bernoulliAmplitude P E₀ t ^ 3) t := by
     have hsq_d := hq_deriv.sqrt hq_pos.ne'
     have hfun_a : (fun y ↦ Real.sqrt (P.activityParam / bernoulliDenom P E₀ y)) =
         bernoulliAmplitude P E₀ := funext fun y ↦ (bernoulliAmplitude_apply P E₀ y).symm
@@ -272,13 +273,13 @@ theorem isPeriodicITTSolutionOn_uniformBernoulliVelocity {d : ℕ} (P : Dimensio
         P.α₀ * (P.activityParam / bernoulliDenom P E₀ t) / bernoulliAmplitude P E₀ t -
           P.α₀ * (P.activityParam / bernoulliDenom P E₀ t) / bernoulliDenom P E₀ t /
             bernoulliAmplitude P E₀ t := by field_simp
-    have hA : P.α₀ = P.Re_β * P.activityParam := P.reBeta_mul_activityParam.symm
+    have hA : P.α₀ = P.Reβ * P.activityParam := P.reBeta_mul_activityParam.symm
     rw [h1, hA]
     field_simp
     rw [ha_sq]
     field_simp
   have hdt : timeDerivVec (uniformBernoulliVelocity d P E₀ e₀) t x =
-      (P.α₀ * bernoulliAmplitude P E₀ t - P.Re_β * bernoulliAmplitude P E₀ t ^ 3) • e₀ := by
+      (P.α₀ * bernoulliAmplitude P E₀ t - P.Reβ * bernoulliAmplitude P E₀ t ^ 3) • e₀ := by
     rw [timeDerivVec_apply]
     have hfun : (fun τ ↦ uniformBernoulliVelocity d P E₀ e₀ τ x) =
         fun τ ↦ bernoulliAmplitude P E₀ τ • e₀ := funext fun τ ↦
@@ -303,7 +304,7 @@ theorem isPeriodicITTSolutionOn_uniformBernoulliVelocity {d : ℕ} (P : Dimensio
 /-- Unit-box kinetic energy `H_0(t) = \mathcal{A}_0 / \mathrm{bernoulliDenom}(P, E_0, t)` of the
 uniform Bernoulli–logistic flow. -/
 theorem unitSobolevEnergy_zero_uniformBernoulliVelocity {d : ℕ} (P : DimensionlessITT)
-    {E₀ : ℝ} {e₀ : EuclideanSpace ℝ (Fin d)} (he₀ : ‖e₀‖ = 1)
+    {E₀ : ℝ} (_hE₀ : 0 < E₀) {e₀ : EuclideanSpace ℝ (Fin d)} (he₀ : ‖e₀‖ = 1)
     {t : ℝ} (ht : t ∈ bernoulliDomain P E₀) :
     unitSobolevEnergy 0 (uniformBernoulliVelocity d P E₀ e₀ t) =
       P.activityParam / bernoulliDenom P E₀ t := by
@@ -696,28 +697,28 @@ theorem unitSobolevEnergy_one_helicalMode (k : ℤ) :
 `(2 \pi k)^2 / \mathrm{Re}_\nu < \alpha_0`. -/
 def stationaryHelicalVelocity (P : DimensionlessITT) (k : ℤ)
     (_t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
-  Real.sqrt ((P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) / P.Re_β) • helicalMode k x
+  Real.sqrt ((P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) / P.Reβ) • helicalMode k x
 
 theorem stationaryHelicalVelocity_def (P : DimensionlessITT) (k : ℤ) :
     stationaryHelicalVelocity P k = fun _ x ↦
-      Real.sqrt ((P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) / P.Re_β) • helicalMode k x := by
+      Real.sqrt ((P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) / P.Reβ) • helicalMode k x := by
   rfl
 
 @[simp, grind =]
 theorem stationaryHelicalVelocity_apply (P : DimensionlessITT) (k : ℤ)
     (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     stationaryHelicalVelocity P k t x =
-      Real.sqrt ((P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) / P.Re_β) • helicalMode k x := by
+      Real.sqrt ((P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) / P.Reβ) • helicalMode k x := by
   rfl
 
 /-- Whenever `(2 \pi k)^2 / \mathrm{Re}_\nu < \alpha_0`, `stationaryHelicalVelocity P k` with zero
 pressure solves the 3D dimensionless periodic ITT equations globally in time. -/
 theorem isPeriodicITTSolutionOn_stationaryHelicalVelocity (P : DimensionlessITT) (k : ℤ)
-    (hk : (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν < P.α₀) :
+    (hk : (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν < P.α₀) :
     IsPeriodicITTSolutionOn 3 P Set.univ (stationaryHelicalVelocity P k) (fun _ _ ↦ 0) := by
-  let a : ℝ := Real.sqrt ((P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) / P.Re_β)
-  have ha_sq : a ^ 2 = (P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) / P.Re_β :=
-    Real.sq_sqrt (div_nonneg (sub_nonneg.mpr hk.le) P.Re_β_pos.le)
+  let a : ℝ := Real.sqrt ((P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) / P.Reβ)
+  have ha_sq : a ^ 2 = (P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) / P.Reβ :=
+    Real.sq_sqrt (div_nonneg (sub_nonneg.mpr hk.le) P.Reβ_pos.le)
   have hu_cd : ContDiff ℝ ∞ (Function.uncurry (stationaryHelicalVelocity P k)) := by
     rw [stationaryHelicalVelocity_def]
     exact ((contDiff_helicalMode k).comp contDiff_snd).const_smul a
@@ -750,12 +751,12 @@ theorem isPeriodicITTSolutionOn_stationaryHelicalVelocity (P : DimensionlessITT)
     rw [stationaryHelicalVelocity_apply, norm_smul, norm_helicalMode, mul_one,
       Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   rw [hdt, hconv, hgrad, hlap, hnorm2, zero_add, zero_add, stationaryHelicalVelocity_apply,
-    smul_smul, smul_smul, smul_smul, smul_smul, ← add_smul, ← sub_smul, mul_assoc P.Re_β]
-  have hcoeff : P.α₀ * a + P.Re_ν⁻¹ * (a * -((2 * Real.pi * (k : ℝ)) ^ 2)) -
-      P.Re_β * (a ^ 2 * a) = 0 := by
+    smul_smul, smul_smul, smul_smul, smul_smul, ← add_smul, ← sub_smul, mul_assoc P.Reβ]
+  have hcoeff : P.α₀ * a + P.Reν⁻¹ * (a * -((2 * Real.pi * (k : ℝ)) ^ 2)) -
+      P.Reβ * (a ^ 2 * a) = 0 := by
     rw [ha_sq]
     dsimp only [a]
-    have hβ0 := P.Re_β_pos.ne'
+    have hβ0 := P.Reβ_pos.ne'
     field_simp
     ring
   dsimp only [a] at hcoeff ⊢
@@ -771,14 +772,14 @@ theorem isPeriodicZeroMean_stationaryHelicalVelocity (P : DimensionlessITT) {k :
 /-- Unit-box kinetic energy of `stationaryHelicalVelocity P k` when
 `(2 \pi k)^2 / \mathrm{Re}_\nu \le \alpha_0`. -/
 theorem unitSobolevEnergy_zero_stationaryHelicalVelocity (P : DimensionlessITT) (k : ℤ)
-    (hk : (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν ≤ P.α₀) (t : ℝ) :
+    (hk : (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν ≤ P.α₀) (t : ℝ) :
     unitSobolevEnergy 0 (stationaryHelicalVelocity P k t) =
-      (P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) / P.Re_β := by
-  have hq : 0 ≤ (P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) / P.Re_β :=
-    div_nonneg (sub_nonneg.mpr hk) P.Re_β_pos.le
+      (P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) / P.Reβ := by
+  have hq : 0 ≤ (P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) / P.Reβ :=
+    div_nonneg (sub_nonneg.mpr hk) P.Reβ_pos.le
   rw [unitSobolevEnergy_zero]
   have hpt : ∀ x, ‖stationaryHelicalVelocity P k t x‖ ^ 2 =
-      (P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) / P.Re_β := fun x ↦ by
+      (P.α₀ - (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) / P.Reβ := fun x ↦ by
     rw [stationaryHelicalVelocity_apply, norm_smul, norm_helicalMode, mul_one,
       Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt hq]
   simp only [hpt, setIntegral_const, Measure.real, volume_unitPeriodicBox_eq 3, ENNReal.toReal_one,
@@ -789,22 +790,22 @@ theorem unitSobolevEnergy_zero_stationaryHelicalVelocity (P : DimensionlessITT) 
 /-- Denominator `e^{2\gamma t}/a_0^2 + (\mathrm{Re}_\beta/\gamma)(e^{2\gamma t} - 1)` for a
 decaying 3D helical mode with `\gamma = (2\pi k)^2 / \mathrm{Re}_\nu - \alpha_0 > 0`. -/
 def decayingHelicalDenom (P : DimensionlessITT) (k : ℤ) (a₀ t : ℝ) : ℝ :=
-  Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) / a₀ ^ 2 +
-    (P.Re_β / ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀)) *
-      (Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) - 1)
+  Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) / a₀ ^ 2 +
+    (P.Reβ / ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀)) *
+      (Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) - 1)
 
 theorem decayingHelicalDenom_def (P : DimensionlessITT) (k : ℤ) (a₀ t : ℝ) :
     decayingHelicalDenom P k a₀ t =
-      Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) / a₀ ^ 2 +
-        (P.Re_β / ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀)) *
-          (Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) - 1) := by rfl
+      Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) / a₀ ^ 2 +
+        (P.Reβ / ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀)) *
+          (Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) - 1) := by rfl
 
 @[simp, grind =]
 theorem decayingHelicalDenom_apply (P : DimensionlessITT) (k : ℤ) (a₀ t : ℝ) :
     decayingHelicalDenom P k a₀ t =
-      Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) / a₀ ^ 2 +
-        (P.Re_β / ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀)) *
-          (Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) - 1) := by rfl
+      Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) / a₀ ^ 2 +
+        (P.Reβ / ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀)) *
+          (Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) - 1) := by rfl
 
 /-- Open positivity time domain where `decayingHelicalDenom P k a₀ t > 0`. -/
 def decayingHelicalDomain (P : DimensionlessITT) (k : ℤ) (a₀ : ℝ) : Set ℝ :=
@@ -829,18 +830,18 @@ theorem isOpen_decayingHelicalDomain (P : DimensionlessITT) (k : ℤ) (a₀ : �
 /-- Forward global existence `[0, \infty) \subseteq \mathrm{decayingHelicalDomain}(P, k, a_0)` when
 `\alpha_0 < (2 \pi k)^2 / \mathrm{Re}_\nu` and `a_0 > 0`. -/
 theorem Ici_subset_decayingHelicalDomain {P : DimensionlessITT} {k : ℤ} {a₀ : ℝ}
-    (hk : P.α₀ < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) (ha₀ : 0 < a₀) :
+    (hk : P.α₀ < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) (ha₀ : 0 < a₀) :
     Set.Ici (0 : ℝ) ⊆ decayingHelicalDomain P k a₀ := by
   intro t ht
   rw [mem_decayingHelicalDomain_iff, decayingHelicalDenom_apply]
-  have hγ : 0 < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀ := sub_pos.mpr hk
-  have hexp : 1 ≤ Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) :=
+  have hγ : 0 < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀ := sub_pos.mpr hk
+  have hexp : 1 ≤ Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) :=
     Real.one_le_exp (mul_nonneg (mul_nonneg zero_le_two hγ.le) ht)
-  have h1 : 0 < Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) / a₀ ^ 2 :=
+  have h1 : 0 < Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) / a₀ ^ 2 :=
     div_pos (Real.exp_pos _) (sq_pos_of_pos ha₀)
-  have h2 : 0 ≤ (P.Re_β / ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀)) *
-      (Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀) * t) - 1) :=
-    mul_nonneg (div_nonneg P.Re_β_pos.le hγ.le) (sub_nonneg.mpr hexp)
+  have h2 : 0 ≤ (P.Reβ / ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀)) *
+      (Real.exp (2 * ((2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀) * t) - 1) :=
+    mul_nonneg (div_nonneg P.Reβ_pos.le hγ.le) (sub_nonneg.mpr hexp)
   linarith
 
 /-- Decaying helical mode amplitude
@@ -876,10 +877,10 @@ theorem decayingHelicalVelocity_apply (P : DimensionlessITT) (k : ℤ) (a₀ : �
 `decayingHelicalVelocity P k a₀` with zero pressure solves the 3D dimensionless periodic ITT
 equations on `decayingHelicalDomain P k a₀`. -/
 theorem isPeriodicITTSolutionOn_decayingHelicalVelocity (P : DimensionlessITT) (k : ℤ) {a₀ : ℝ}
-    (hk : P.α₀ < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν) (ha₀ : 0 < a₀) :
+    (hk : P.α₀ < (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν) (ha₀ : 0 < a₀) :
     IsPeriodicITTSolutionOn 3 P (decayingHelicalDomain P k a₀)
       (decayingHelicalVelocity P k a₀) (fun _ _ ↦ 0) := by
-  let γ : ℝ := (2 * Real.pi * (k : ℝ)) ^ 2 / P.Re_ν - P.α₀
+  let γ : ℝ := (2 * Real.pi * (k : ℝ)) ^ 2 / P.Reν - P.α₀
   have hγ : 0 < γ := sub_pos.mpr hk
   have hden_cd : ContDiff ℝ ∞ (fun t ↦ decayingHelicalDenom P k a₀ t) := by
     simp only [decayingHelicalDenom_apply]
@@ -920,7 +921,7 @@ theorem isPeriodicITTSolutionOn_decayingHelicalVelocity (P : DimensionlessITT) (
     rw [decayingHelicalAmplitude_apply]
     exact Real.rpow_pos_of_pos hden_pos _
   have hden_deriv : HasDerivAt (decayingHelicalDenom P k a₀)
-      (2 * γ * decayingHelicalDenom P k a₀ t + 2 * P.Re_β) t := by
+      (2 * γ * decayingHelicalDenom P k a₀ t + 2 * P.Reβ) t := by
     have hlin : HasDerivAt (fun τ : ℝ ↦ 2 * γ * τ) (2 * γ) t := by
       simpa using (hasDerivAt_id' t).const_mul (2 * γ)
     have hexp_d : HasDerivAt (fun τ : ℝ ↦ Real.exp (2 * γ * τ))
@@ -928,24 +929,24 @@ theorem isPeriodicITTSolutionOn_decayingHelicalVelocity (P : DimensionlessITT) (
       ((Real.hasDerivAt_exp (2 * γ * t)).scomp t hlin).congr_deriv
         (by rw [smul_eq_mul, mul_comm])
     have hsum_d := (hexp_d.div_const (a₀ ^ 2)).add
-      ((hexp_d.sub_const 1).const_mul (P.Re_β / γ))
+      ((hexp_d.sub_const 1).const_mul (P.Reβ / γ))
     have hsum_d' : HasDerivAt (decayingHelicalDenom P k a₀)
         ((2 * γ * Real.exp (2 * γ * t)) / a₀ ^ 2 +
-          (P.Re_β / γ) * (2 * γ * Real.exp (2 * γ * t))) t :=
+          (P.Reβ / γ) * (2 * γ * Real.exp (2 * γ * t))) t :=
       hsum_d.congr_of_eventuallyEq (Eventually.of_forall fun τ ↦
         (decayingHelicalDenom_apply P k a₀ τ).symm)
     refine hsum_d'.congr_deriv ?_
     rw [decayingHelicalDenom_apply]
     change (2 * γ * Real.exp (2 * γ * t)) / a₀ ^ 2 +
-        (P.Re_β / γ) * (2 * γ * Real.exp (2 * γ * t)) =
-      2 * γ * (Real.exp (2 * γ * t) / a₀ ^ 2 + (P.Re_β / γ) * (Real.exp (2 * γ * t) - 1)) +
-        2 * P.Re_β
+        (P.Reβ / γ) * (2 * γ * Real.exp (2 * γ * t)) =
+      2 * γ * (Real.exp (2 * γ * t) / a₀ ^ 2 + (P.Reβ / γ) * (Real.exp (2 * γ * t) - 1)) +
+        2 * P.Reβ
     have hγ0 := hγ.ne'
     field_simp
     ring
   have ha_deriv : HasDerivAt (decayingHelicalAmplitude P k a₀)
       (-γ * decayingHelicalAmplitude P k a₀ t -
-        P.Re_β * decayingHelicalAmplitude P k a₀ t ^ 3) t := by
+        P.Reβ * decayingHelicalAmplitude P k a₀ t ^ 3) t := by
     have hrp := hden_deriv.rpow_const (p := -(1 : ℝ) / 2) (Or.inl hden_pos.ne')
     have hfun_a : (fun τ ↦ decayingHelicalDenom P k a₀ τ ^ (-(1 : ℝ) / 2)) =
         decayingHelicalAmplitude P k a₀ :=
@@ -964,15 +965,15 @@ theorem isPeriodicITTSolutionOn_decayingHelicalVelocity (P : DimensionlessITT) (
       congr 1
       norm_num
     rw [hpow1]
-    calc (2 * γ * decayingHelicalDenom P k a₀ t + 2 * P.Re_β) *
+    calc (2 * γ * decayingHelicalDenom P k a₀ t + 2 * P.Reβ) *
           (-(1 : ℝ) / 2) * decayingHelicalAmplitude P k a₀ t ^ 3
         = -γ * (decayingHelicalDenom P k a₀ t * decayingHelicalAmplitude P k a₀ t ^ 3) -
-          P.Re_β * decayingHelicalAmplitude P k a₀ t ^ 3 := by ring
+          P.Reβ * decayingHelicalAmplitude P k a₀ t ^ 3 := by ring
       _ = -γ * decayingHelicalAmplitude P k a₀ t -
-          P.Re_β * decayingHelicalAmplitude P k a₀ t ^ 3 := by rw [hpow2]
+          P.Reβ * decayingHelicalAmplitude P k a₀ t ^ 3 := by rw [hpow2]
   have hdt : timeDerivVec (decayingHelicalVelocity P k a₀) t x =
       (-γ * decayingHelicalAmplitude P k a₀ t -
-        P.Re_β * decayingHelicalAmplitude P k a₀ t ^ 3) • helicalMode k x := by
+        P.Reβ * decayingHelicalAmplitude P k a₀ t ^ 3) • helicalMode k x := by
     rw [timeDerivVec_apply]
     have hfun : (fun τ ↦ decayingHelicalVelocity P k a₀ τ x) =
         fun τ ↦ decayingHelicalAmplitude P k a₀ τ • helicalMode k x :=

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edward Pearce-Crump, "Brauer's Group
-   Equivariant Neural Networks", arXiv:2212.08630 (v1), https://arxiv.org/abs/2212.08630.
+   Equivariant Neural Networks", arXiv:2212.08630 (v2), https://arxiv.org/abs/2212.08630.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2212_08630.SpanningSpecialOrthogonal
 # Equivariance to Local Symmetries
 
 This module formalizes Section 8 (Eqs. (40)–(43)) of Edward Pearce-Crump, *"Brauer's Group
-Equivariant Neural Networks"* (`arXiv:2212.08630v1`), constructing the classical-group
+Equivariant Neural Networks"* (`arXiv:2212.08630v2`), constructing the classical-group
 local-symmetry spanning map `⨂_r Θ_{k_r, n_r}^{l_r}` onto
 `Hom_{∏_r G(n_r)}(⨂_r (ℝ^{n_r})^{⊗ k_r}, ⨂_r (ℝ^{n_r})^{⊗ l_r})`, the `p`-fold Kronecker product
 of diagram matrices, basis bijectivity in the Lehrer–Zhang / automatic-promotion regime, and the
@@ -46,7 +46,7 @@ feature and bias extensions for local symmetries.
 
 ## Source correspondence
 
-* Section 8 (Eqs. (40)–(43)) of `arXiv:2212.08630v1`: `ClassicalFactorTag`,
+* Section 8 (Eqs. (40)–(43)) of `arXiv:2212.08630v2`: `ClassicalFactorTag`,
   `localSymmetrySpanningMap`, `localSymmetrySpanningMap_surjective`,
   `toLocalTensorMatrix_localSymmetrySpanningMap_tprod`, `span_localSymmetryFeatureDiagramHom_eq`,
   `span_localSymmetryBiasVector_eq`.

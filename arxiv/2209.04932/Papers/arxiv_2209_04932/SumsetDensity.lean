@@ -24,12 +24,12 @@ Formalization of Section 3.1 ("Lemmas on the density of sumsets") of Gowers and 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2209.04932`, Section 3.1):
-- Proposition `\label{Density of sums of two sets}`: `maxConv`, `maxConv_expect_ge_mul`,
+- Proposition 3.1 (density of sums of two sets): `maxConv`, `maxConv_expect_ge_mul`,
   `sumset_density_box_ge_mul`, `uniform_density_iterSumset_bits_ge`.
-- Lemma `\label{Writing a distribution as a convolution with 0,1 for F_p}`:
+- Lemma 3.2 (writing a distribution as a convolution with $\{0,1\}$ on $\mathbb{F}_p$):
   `exists_pmfAdd_zeroOne_eq`.
-- Lemma `\label{Mixing of distributions in F_p}`: `norm_pmfNsmul_sub_inv_le`.
-- Proposition `\label{Dense sumsets for distributions on $F_p$}`: `dense_sumset_of_pmfPow`.
+- Lemma 3.3 (mixing of distributions in $\mathbb{F}_p$): `norm_pmfNsmul_sub_inv_le`.
+- Proposition 3.4 (dense sumsets for distributions on $\mathbb{F}_p$): `dense_sumset_of_pmfPow`.
 -/
 
 public section

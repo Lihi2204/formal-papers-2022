@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Non-Unital Channels and Eternal Non-Markovianity
 
 Formalizes Section IV of Utagi, Banerjee, and Srikanth, *On the eternal non-Markovianity of
-non-unital quantum channels* (`arXiv:2203.10625v1`, L445--532).
+non-unital quantum channels* (`arXiv:2203.10625v2`, L445--532).
 
 ## Main declarations
 

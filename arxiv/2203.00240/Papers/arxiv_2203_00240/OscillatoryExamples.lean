@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Oscillatory Counterexample and Non-Affine Special-$\kappa$ Witnesses
 
-This module formalizes Example 6.3 (–) from
+This module formalizes Example 6.3 from
 `arXiv:2203.00240v1` under standard Lean axioms, together with concrete non-affine witnesses
 instantiating the special-$\kappa$ corollaries of Section 5.
 
@@ -56,10 +56,10 @@ instantiating the special-$\kappa$ corollaries of Section 5.
 
 ## Source correspondence
 
-* Example 6.3 (`main.tex` lines 921–954, –) $\leftrightarrow$
+* Example 6.3 (`main.tex` lines 921–954) $\leftrightarrow$
   `example63Integrand`, `example63Op`, `example63_centerOrderFactor_eq`,
-  `example63_convergence_ball_sixth` (instantiating `theorem_5_2_linear` and `theorem_5_2_order`
-  for ), `not_isRayAverageLipschitz_example63Op`,
+  `example63_convergence_ball_sixth` (instantiating `theorem_5_2_linear` and `theorem_5_2_order`),
+  `not_isRayAverageLipschitz_example63Op`,
   `not_isLiteralAverageRadiusLipschitz_example63Op`.
 * Non-degenerate witnesses for Section 5 special-$\kappa$ corollaries $\leftrightarrow$
   `holderExampleOp`,
@@ -71,7 +71,7 @@ instantiating the special-$\kappa$ corollaries of Section 5.
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 
@@ -83,7 +83,7 @@ section Example63
 
 /-- Continuous oscillatory integrand $s \mapsto 1 + 2 s \sin(\pi / s)$ (extended by $1$ at
 $s = 0$). -/
-noncomputable def example63Integrand (s : ℝ) : ℝ :=
+@[expose] noncomputable def example63Integrand (s : ℝ) : ℝ :=
   if s = 0 then 1 else 1 + 2 * s * Real.sin (Real.pi / s)
 
 theorem example63Integrand_def (s : ℝ) :
@@ -125,7 +125,7 @@ theorem continuous_example63Integrand : Continuous example63Integrand := by
       (Real.continuous_sin.continuousAt.comp (continuousAt_const.div continuousAt_id hx)))
 
 /-- Oscillatory integral operator $G(x) = \int_0^x (1 + 2 s \sin(\pi / s))\,ds$ on $\mathbb{R}$. -/
-noncomputable def example63Op (x : ℝ) : ℝ :=
+@[expose] noncomputable def example63Op (x : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..x, example63Integrand s
 
 theorem example63Op_def (x : ℝ) :
@@ -200,16 +200,21 @@ theorem example63_centerOrderFactor_eq (x₀ : ℝ) :
   ring
 
 /-- Local convergence of the three-step Newton–Traub iteration for `example63Op` on
-$B(0, 1/6)$ instantiating both `theorem_5_2_linear` and `theorem_5_2_order` ($a = 1$), yielding
-$|x_t| \le F^{5^t - 1} |x_0|$ whenever $y_0 \ne 0$ and $z_0 \ne 0$. -/
+$B(0, 1/6)$ instantiating both `theorem_5_2_linear` and `theorem_5_2_order` ($a = 1$):
+$y_0 = 0 \lor z_0 = 0$ gives exact one-step convergence, when $x_0, y_0, z_0 \ne 0$ the guarded
+`centerOrderFactor` bound $|x_t| \le F^{5^t - 1}|x_0|$ holds (with $F \ge 1$), and a genuine
+contracting fifth-order bound $|x_t| \le E^{5^t - 1}|x_0|$ holds with $0 \le E < 1$. -/
 theorem example63_convergence_ball_sixth {x₀ : ℝ} (hx₀ : x₀ ∈ Metric.ball (0 : ℝ) (1 / 6)) :
     let y₀ := newtonTraubY example63Op x₀
     let z₀ := newtonTraubZ example63Op x₀
     let F := 16 * |x₀| ^ 4 * (2 * |x₀| + 2 * |y₀|) / ((1 - 2 * |x₀|) ^ 3 * |y₀| * |z₀|)
     (∀ t : ℕ, newtonTraubIter example63Op x₀ t ∈ Metric.ball (0 : ℝ) (1 / 6)) ∧
       Tendsto (newtonTraubIter example63Op x₀) atTop (nhds (0 : ℝ)) ∧
-      (y₀ ≠ 0 → z₀ ≠ 0 →
-        ∀ t : ℕ, |newtonTraubIter example63Op x₀ t| ≤ F ^ ((5 : ℝ) ^ t - 1) * |x₀|) := by
+      (y₀ = 0 ∨ z₀ = 0 → ∀ t : ℕ, 1 ≤ t → newtonTraubIter example63Op x₀ t = 0) ∧
+      (x₀ ≠ 0 → y₀ ≠ 0 → z₀ ≠ 0 →
+        ∀ t : ℕ, |newtonTraubIter example63Op x₀ t| ≤ F ^ ((5 : ℝ) ^ t - 1) * |x₀|) ∧
+      (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
+        ∀ t : ℕ, |newtonTraubIter example63Op x₀ t| ≤ E ^ ((5 : ℝ) ^ t - 1) * |x₀|) := by
   dsimp only
   have hδ : (0 : ℝ) < 1 / 6 := by norm_num
   have hRadius : (∫ _ in (0 : ℝ)..(2 * (1 / 6 : ℝ)), (1 : ℝ)) ≤ 1 / 3 := by
@@ -221,19 +226,18 @@ theorem example63_convergence_ball_sixth {x₀ : ℝ} (hx₀ : x₀ ∈ Metric.b
     theorem_5_2_linear hδ example63Op_zero hDiff continuous_fderiv_example63Op.continuousOn
       isInvertible_fderiv_example63Op_zero (isAverageCenterLipschitz_example63Op hδ)
       intervalIntegrable_const (fun _ _ ↦ zero_le_one) (fun _ _ ↦ zero_lt_one) hRadius hx₀
-  refine ⟨hMem, hTendsto, fun hy₀ hz₀ t ↦ ?_⟩
   have hMono : MonotoneOn (weakAverageFn 1 (fun _ ↦ (1 : ℝ))) (Ioc 0 (2 * (1 / 6))) := by
     intro u _ v _ _
     rw [weakAverageFn_def, weakAverageFn_def]
     simp
-  have hOrd := theorem_5_2_order hδ zero_le_one le_rfl example63Op_zero hDiff
-    continuous_fderiv_example63Op.continuousOn isInvertible_fderiv_example63Op_zero
+  obtain ⟨hFin, hOrd, hContract⟩ := theorem_5_2_order hδ zero_le_one le_rfl example63Op_zero
+    hDiff continuous_fderiv_example63Op.continuousOn isInvertible_fderiv_example63Op_zero
     (isAverageCenterLipschitz_example63Op hδ) intervalIntegrable_const
-    (fun _ _ ↦ zero_le_one) (fun _ _ ↦ zero_lt_one) hMono hRadius hx₀ hy₀ hz₀ t
+    (fun _ _ ↦ zero_le_one) (fun _ _ ↦ zero_lt_one) hMono hRadius hx₀
   have h5 : (1 : ℝ) + 3 * 1 + 1 ^ 2 = 5 := by norm_num
-  rw [h5, example63_centerOrderFactor_eq, radialDist_def, radialDist_def, sub_zero, sub_zero,
-    Real.norm_eq_abs, Real.norm_eq_abs] at hOrd
-  exact hOrd
+  rw [h5, example63_centerOrderFactor_eq] at hOrd
+  simp only [h5, radialDist_def, sub_zero, Real.norm_eq_abs] at hOrd hContract
+  exact ⟨hMem, hTendsto, hFin, hOrd, hContract⟩
 
 private lemma telescope_integral_two_div {g : ℝ → ℝ} {R : ℝ} {n₀ : ℕ}
     (hn₀ : 1 ≤ n₀) (hR : 2 / (n₀ : ℝ) ≤ R) (hInt : IntervalIntegrable g volume 0 R) :
@@ -453,7 +457,7 @@ section SpecialKappaWitnesses
 
 /-- Non-affine $C^{1,1/2}$ operator $G(x) = x + \frac{2\sqrt{2}}{3} x \sqrt{|x|}$ on $\mathbb{R}$,
 whose derivative is $1 + \sqrt{2|x|}$ everywhere on $\mathbb{R}$. -/
-noncomputable def holderExampleOp (x : ℝ) : ℝ :=
+@[expose] noncomputable def holderExampleOp (x : ℝ) : ℝ :=
   x + (2 * Real.sqrt 2 / 3) * x * Real.sqrt |x|
 
 theorem holderExampleOp_def (x : ℝ) :
@@ -686,8 +690,9 @@ private lemma holderExampleOp_substeps_at_inv32 :
   exact ⟨hy₀, by rw [hy₀]; norm_num, hz₀_pos.ne'⟩
 
 /-- Concrete witness instantiating `corollary_5_1_repaired` ($a = 1/2$, $c = c_0 = 1$) on
-`holderExampleOp` at $x_0 = 1/32 > 0$, verifying $y_0 \ne 0$, $z_0 \ne 0$, and order-$11/4$
-convergence $|x_t| \le E^{(11/4)^t - 1} |x_0|$. -/
+`holderExampleOp` at $x_0 = 1/32 > 0$, verifying $y_0 \ne 0$, $z_0 \ne 0$, the explicit
+`crossRayOrderFactor` bound (note `crossRayOrderFactor ≥ 1`), and a genuine contracting
+order-$11/4$ bound $\rho(x_t) \le E^{(11/4)^t - 1} |x_0|$ with $0 \le E < 1$. -/
 theorem holderExampleOp_witness_corollary_5_1 :
     let a : ℝ := 1 / 2
     let δ : ℝ := ((a + 1) / (2 ^ a * (1 * (a + 1) + 1 * (2 ^ (a + 1) - 1)))) ^ (1 / a)
@@ -699,7 +704,10 @@ theorem holderExampleOp_witness_corollary_5_1 :
       (∀ t : ℕ,
         radialDist 0 (newtonTraubIter holderExampleOp x₀ t) ≤
           (crossRayOrderFactor holderExampleOp 0 (holderKappa 1 a) (holderKappa 1 a) x₀) ^
-            ((11 / 4 : ℝ) ^ t - 1) * radialDist 0 x₀) := by
+            ((11 / 4 : ℝ) ^ t - 1) * radialDist 0 x₀) ∧
+      (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
+        ∀ t : ℕ, radialDist 0 (newtonTraubIter holderExampleOp x₀ t) ≤
+          E ^ ((11 / 4 : ℝ) ^ t - 1) * radialDist 0 x₀) := by
   dsimp only
   let a : ℝ := 1 / 2
   let δ : ℝ := ((a + 1) / (2 ^ a * (1 * (a + 1) + 1 * (2 ^ (a + 1) - 1)))) ^ (1 / a)
@@ -729,7 +737,8 @@ theorem holderExampleOp_witness_corollary_5_1 :
   have hδ_pos_pre : 0 < δ :=
     (by norm_num : (0 : ℝ) < 1 / 32).trans (by simpa using hx₀_mem)
   obtain ⟨_, hy₀_ne, hz₀_ne⟩ := holderExampleOp_substeps_at_inv32
-  obtain ⟨hδ_pos, _, _, _, _, _, _, _, hTendsto, hOrd⟩ :=
+  have hx₀_ne : (1 / 32 : ℝ) ≠ 0 := by norm_num
+  obtain ⟨hδ_pos, _, _, _, _, _, _, _, _, hTendsto, _, hOrd, hContract⟩ :=
     corollary_5_1_repaired (by norm_num : (0 : ℝ) < a) (by norm_num : a < 1)
       zero_lt_one zero_lt_one rfl holderExampleOp_zero
       (fun x _ ↦ (hasDerivAt_holderExampleOp x).differentiableAt)
@@ -738,12 +747,15 @@ theorem holderExampleOp_witness_corollary_5_1 :
       (isRayAverageLipschitz_holderExampleOp hδ_pos_pre)
       (isCrossRayAverageLipschitz_holderExampleOp hδ_pos_pre) hx₀_mem
   have hexp : 1 + 3 * a + a ^ 2 = 11 / 4 := by dsimp [a]; norm_num
-  refine ⟨hδ_pos, hx₀_mem, hy₀_ne, hz₀_ne, hTendsto, fun t ↦ ?_⟩
-  simpa only [hexp] using hOrd hy₀_ne hz₀_ne t
+  refine ⟨hδ_pos, hx₀_mem, hy₀_ne, hz₀_ne, hTendsto, fun t ↦ ?_, ?_⟩
+  · simpa only [hexp] using hOrd hx₀_ne hy₀_ne hz₀_ne t
+  · rcases hContract with ⟨E, hE₀, hE₁, hEt⟩
+    exact ⟨E, hE₀, hE₁, fun t ↦ by simpa only [hexp] using hEt t⟩
 
 /-- Concrete witness instantiating `corollary_5_2` ($a = 1/2$, $c_0 = 1$, giving $\delta = 1/18$)
-on `holderExampleOp` at $x_0 = 1/32 > 0$, verifying $y_0 \ne 0$, $z_0 \ne 0$, and center-only
-order-$11/4$ convergence $|x_t| \le F^{(11/4)^t - 1} |x_0|$. -/
+on `holderExampleOp` at $x_0 = 1/32 > 0$, verifying $y_0 \ne 0$, $z_0 \ne 0$, the explicit
+`centerOrderFactor` bound (note `centerOrderFactor ≥ 1`), and a genuine center-only contracting
+order-$11/4$ bound $\rho(x_t) \le E^{(11/4)^t - 1} |x_0|$ with $0 \le E < 1$. -/
 theorem holderExampleOp_witness_corollary_5_2 :
     let a : ℝ := 1 / 2
     let δ : ℝ := (1 / (3 * 1 * 2 ^ a)) ^ (1 / a)
@@ -755,7 +767,10 @@ theorem holderExampleOp_witness_corollary_5_2 :
       (∀ t : ℕ,
         radialDist 0 (newtonTraubIter holderExampleOp x₀ t) ≤
           (centerOrderFactor holderExampleOp 0 (holderKappa 1 a) x₀) ^
-            ((11 / 4 : ℝ) ^ t - 1) * radialDist 0 x₀) := by
+            ((11 / 4 : ℝ) ^ t - 1) * radialDist 0 x₀) ∧
+      (∃ E : ℝ, 0 ≤ E ∧ E < 1 ∧
+        ∀ t : ℕ, radialDist 0 (newtonTraubIter holderExampleOp x₀ t) ≤
+          E ^ ((11 / 4 : ℝ) ^ t - 1) * radialDist 0 x₀) := by
   dsimp only
   let a : ℝ := 1 / 2
   let δ : ℝ := (1 / (3 * 1 * 2 ^ a)) ^ (1 / a)
@@ -777,18 +792,21 @@ theorem holderExampleOp_witness_corollary_5_2 :
       ← Real.mul_rpow two_pos.le (radialDist_nonneg _ _),
       ← Real.sqrt_eq_rpow, radialDist_def, sub_zero, Real.norm_eq_abs]
   obtain ⟨_, hy₀_ne, hz₀_ne⟩ := holderExampleOp_substeps_at_inv32
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, hTendsto, hOrd⟩ :=
+  have hx₀_ne : (1 / 32 : ℝ) ≠ 0 := by norm_num
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hTendsto, _, hOrd, hContract⟩ :=
     corollary_5_2 (by norm_num : (0 : ℝ) < a) (by norm_num : a < 1) zero_lt_one rfl
       holderExampleOp_zero (fun x _ ↦ (hasDerivAt_holderExampleOp x).differentiableAt)
       continuous_fderiv_holderExampleOp.continuousOn isInvertible_fderiv_holderExampleOp_zero
       hCenterBound hx₀_mem
   have hexp : 1 + 3 * a + a ^ 2 = 11 / 4 := by dsimp [a]; norm_num
-  refine ⟨hδ_val, hx₀_mem, hy₀_ne, hz₀_ne, hTendsto, fun t ↦ ?_⟩
-  simpa only [hexp] using hOrd hy₀_ne hz₀_ne t
+  refine ⟨hδ_val, hx₀_mem, hy₀_ne, hz₀_ne, hTendsto, fun t ↦ ?_, ?_⟩
+  · simpa only [hexp] using hOrd hx₀_ne hy₀_ne hz₀_ne t
+  · rcases hContract with ⟨E, hE₀, hE₁, hEt⟩
+    exact ⟨E, hE₀, hE₁, fun t ↦ by simpa only [hexp] using hEt t⟩
 
 /-- Nonlinear quadratic operator $G(x) = x + x^2$ on $\mathbb{R}$ witnessing the center-only
 rational Wang-type kernel condition at $x^* = 0$. -/
-def wangExampleOp (x : ℝ) : ℝ := x + x ^ 2
+@[expose] def wangExampleOp (x : ℝ) : ℝ := x + x ^ 2
 
 theorem wangExampleOp_def (x : ℝ) : wangExampleOp x = x + x ^ 2 := rfl
 

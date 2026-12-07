@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandr Aravkin, James Burke, Aleksei
    Sholokhov, Peng Zheng, "Analysis of Relaxation Methods for Feature Selection in Mixed Effects
-   Models", arXiv:2209.10575 (v1), https://arxiv.org/abs/2209.10575. Original paper copyright
+   Models", arXiv:2209.10575 (v2), https://arxiv.org/abs/2209.10575. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ solution mapping $\mathcal{S}_{\eta,\mu}$, continuity of the optimal value funct
 local uniform level boundedness of $\mathcal{L}_{\eta,\mu}$, continuous differentiability ($C^1$)
 of $u_{\eta,\mu}$ with gradient $\nabla u_{\eta,\mu}(w) = \eta (w - \mathcal{S}_{\eta,\mu}(w))$,
 and global Lipschitz continuity of $\nabla u_{\eta,\mu}$ for all $\mu \ge 0$ and $\eta > \bar\eta$
-(Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v1`).
+(Aravkin, Burke, Sholokhov, and Zheng, `arXiv:2209.10575v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ and global Lipschitz continuity of $\nabla u_{\eta,\mu}$ for all $\mu \ge 0$ and
 
 ## Source correspondence
 
-Read against `FS-Theory.tex` (`arXiv:2209.10575v1`):
+Read against `FS-Theory.tex` (`arXiv:2209.10575v2`):
 
 - Section 5.3 (`\label{thm:u cont}`): `continuous_relaxedSolMap`, `continuous_relaxedValueFun`.
 - Section 5.3 (`\label{lem:level bdd}`): `exists_norm_le_of_relaxedInnerObj_le_near`.

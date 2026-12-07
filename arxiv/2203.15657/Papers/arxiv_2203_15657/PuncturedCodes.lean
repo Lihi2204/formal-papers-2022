@@ -35,7 +35,7 @@ and resolves the minimum Hamming distance of $H_2$:
    $(p - 1)\alpha_2 - p^{t_1 + t_2 - 2} \le d_{\mathrm{H}}(H_2)$
    (`hammingMinDist_ghRightLinearCode_ge`), proves equality
    $d_{\mathrm{H}}(H_2) = (p - 1)\alpha_2 - p^{t_1 + t_2 - 2}$ whenever $3 \le p$ or
-   $2 \le t_1$ (`hammingMinDist_ghRightLinearCode_eq`, refuting  in
+   $2 \le t_1$ (`hammingMinDist_ghRightLinearCode_eq`, refuting Remark 3.1 in
    `not_hammingMinDist_ghRightLinearCode_eq_remark2` and concretely for $(p, t_1, t_2) = (3, 1, 1)$
    in `remark2_counterexample_H3_11`), and proves $d_{\mathrm{H}}(H_2) = (2 - 1)\alpha_2$ in the
    surviving binary case $(p, t_1) = (2, 1)$ (`hammingMinDist_ghRightLinearCode_two_one`).
@@ -52,20 +52,20 @@ and resolves the minimum Hamming distance of $H_2$:
 
 * `arXiv:2203.15657v1`:
   * Section 3 (punctured codes $\mathcal{H}_1$, $\mathcal{H}_2$, $H_2 = \Phi(\mathcal{H}_2)$ and
-    ): `ghLeftCoreMatrix`, `isGenHadamardCode_ghLeftCode`,
+    Remark 3.1, `main.tex:471-473`): `ghLeftCoreMatrix`, `isGenHadamardCode_ghLeftCode`,
     `hammingMinDist_ghLeftCode`, `remark2_counterexample_H3_11`,
     `hammingMinDist_ghRightLinearCode_ge`, `hammingMinDist_ghRightLinearCode_eq`,
     `not_hammingMinDist_ghRightLinearCode_eq_remark2`, `hammingMinDist_ghRightLinearCode_two_one`.
 
 ## Formalization Notes
 
-* Section 3: the paper asserts $d_{\mathrm{H}}(H_2) = (p - 1)\alpha_2$ by
-  subtracting $(p - 1)\alpha_1 / p$ from $(p - 1)(\alpha_1 + p\alpha_2) / p$, overlooking codewords
-  whose left projection is a nonzero constant vector of weight $\alpha_1$ rather than
-  $(p - 1)\alpha_1 / p$. Whenever $3 \le p$ or $2 \le t_1$, the exact minimum Hamming distance of
-  $H_2$ is $(p - 1)\alpha_2 - p^{t_1 + t_2 - 2}$ (`hammingMinDist_ghRightLinearCode_eq`), while
-  $(p - 1)\alpha_2$ holds only when $p = 2$ and $t_1 = 1$
-  (`hammingMinDist_ghRightLinearCode_two_one`).
+* Section 3, Remark 3.1 (`main.tex:471-473`): the paper asserts $d_{\mathrm{H}}(H_2) =
+  (p - 1)\alpha_2$ by subtracting $(p - 1)\alpha_1 / p$ from $(p - 1)(\alpha_1 + p\alpha_2) / p$,
+  overlooking codewords whose left projection is a nonzero constant vector of weight $\alpha_1$
+  rather than $(p - 1)\alpha_1 / p$. Whenever $3 \le p$ or $2 \le t_1$, the exact minimum Hamming
+  distance of $H_2$ is $(p - 1)\alpha_2 - p^{t_1 + t_2 - 2}$
+  (`hammingMinDist_ghRightLinearCode_eq`), while $(p - 1)\alpha_2$ holds only when $p = 2$ and
+  $t_1 = 1$ (`hammingMinDist_ghRightLinearCode_two_one`).
 -/
 
 public section
@@ -451,7 +451,7 @@ theorem hammingMinDist_ghLeftCode {p : ℕ} [Fact p.Prime] (t₁ t₂ : ℕ)
 
 end LeftPuncturedCode
 
-/-! ### 2. Right punctured code $H_2 = \Phi(\mathcal{H}_2)$ and  analysis -/
+/-! ### 2. Right punctured code $H_2 = \Phi(\mathcal{H}_2)$ and Remark 3.1 analysis -/
 
 section RightPuncturedCode
 
@@ -481,7 +481,7 @@ private lemma zero_mem_ghRightLinearCode (p t₁ t₂ : ℕ) :
   rw [← Coding.mixedGrayMap_zero p 0 (alpha2 p t₁ t₂)]
   exact mixedGrayMap_mem_ghRightLinearCode p t₁ t₂ (ghRightAdditiveCode p t₁ t₂).zero_mem
 
-/-- Concrete counterexample to Remark  (`arXiv:2203.15657v1`, Section 3) at
+/-- Concrete counterexample to Remark 3.1 (`arXiv:2203.15657v1`, Section 3, `main.tex:471-473`) at
 $(p, t_1, t_2) = (3, 1, 1)$: $H_2 = \Phi(\mathcal{H}_2)$ has minimum Hamming distance at most
 $3 < 4 = (3 - 1)\alpha_2(3, 1, 1)$, witnessed by the right projection of
 `genRow 3 1 1 0 - 3 • genRow 3 1 1 1`. -/
@@ -860,8 +860,9 @@ theorem hammingMinDist_ghRightLinearCode_eq {p : ℕ} [Fact p.Prime] (t₁ t₂ 
     exact Nat.eq_sub_of_add_eq (by linarith)
   exact hle.trans_eq hwt2
 
-/-- Refutation of Remark  (`arXiv:2203.15657v1`, Section 3) for all primes $p$
-and $t_1, t_2 \ge 1$ with $3 \le p$ or $2 \le t_1$: $d_{\mathrm{H}}(H_2) \neq (p - 1)\alpha_2$. -/
+/-- Refutation of Remark 3.1 (`arXiv:2203.15657v1`, Section 3, `main.tex:471-473`) for all
+primes $p$ and $t_1, t_2 \ge 1$ with $3 \le p$ or $2 \le t_1$: $d_{\mathrm{H}}(H_2) \neq
+(p - 1)\alpha_2$. -/
 theorem not_hammingMinDist_ghRightLinearCode_eq_remark2 {p : ℕ} [Fact p.Prime] (t₁ t₂ : ℕ)
     (ht₁ : 1 ≤ t₁) (ht₂ : 1 ≤ t₂) (hcase : 3 ≤ p ∨ 2 ≤ t₁) :
     Set.hammingMinDist (ghRightLinearCode p t₁ t₂) ≠ (p - 1) * alpha2 p t₁ t₂ := by
@@ -915,8 +916,8 @@ private lemma zmod4_mul_odd_val_mod_two (a b : ZMod 4) (ha : a.val % 2 = 1) (hb 
     (a * b).val % 2 = 1 := by
   revert a b; decide
 
-/-- In the single remaining binary boundary case $(p, t_1) = (2, 1)$ ($t_2 \ge 1$), Remark
- holds: $d_{\mathrm{H}}(H_2) = (2 - 1)\alpha_2(2, 1, t_2)$. -/
+/-- In the single remaining binary boundary case $(p, t_1) = (2, 1)$ ($t_2 \ge 1$), Remark 3.1
+(`main.tex:471-473`) holds: $d_{\mathrm{H}}(H_2) = (2 - 1)\alpha_2(2, 1, t_2)$. -/
 theorem hammingMinDist_ghRightLinearCode_two_one (t₂ : ℕ) (ht₂ : 1 ≤ t₂) :
     Set.hammingMinDist (ghRightLinearCode 2 1 t₂) = (2 - 1) * alpha2 2 1 t₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ting-Chun Lin, Isaac H. Kim, Min-Hsiu
    Hsieh, "A new operator extension of strong subadditivity of quantum entropy",
-   arXiv:2211.13372 (v1), https://arxiv.org/abs/2211.13372, DOI:
+   arXiv:2211.13372 (v3), https://arxiv.org/abs/2211.13372, DOI:
    https://doi.org/10.1007/s11005-023-01688-6. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 This module formalizes the bipartite pure-state functional-calculus mirror identity, Lieb–Ruskai
 strong subadditivity of von Neumann entropy, and its purification equivalence with weak
-monotonicity from Lin, Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023), `arXiv:2211.13372v1`,
+monotonicity from Lin, Kim, and Hsieh (*Lett. Math. Phys.* 113, 68 (2023), `arXiv:2211.13372v3`,
 Sections 1–2):
 
 1. `one_kronecker_cfc_mulVec_eq_cfc_kronecker_one_mulVec`: the bipartite pure-state
@@ -62,7 +62,7 @@ Sections 1–2):
 
 ## Source correspondence
 
-- `main_arxiv3.tex` (`arXiv:2211.13372v1`,
+- `main_arxiv3.tex` (`arXiv:2211.13372v3`,
   `\label{sec:introduction}` and `\label{sec:operator_inequality}`, lines 52, 70, 258–259, 277):
   - Purification equivalence between weak monotonicity and strong subadditivity of von Neumann
     entropy (lines 52, 70): `purificationMarginalDAB`, `purificationMarginalDAB_def`,

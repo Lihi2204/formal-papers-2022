@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ildebrando Magnani, "Monte Carlo with Soft
-   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v1),
+   Constraints: the Surface Augmented Sampler", arXiv:2206.05644 (v4),
    https://arxiv.org/abs/2206.05644. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2206_05644.BenchmarkModels
 
 Formalization of the co-area disintegration and Gaussian Laplace soft-constraints limit from
 Section 1 (Equations (1.4)–(1.5)) and Appendix A (Equations (A.1)–(A.2)) for Ildebrando Magnani's
-*Surface Augmented Sampler* (`arXiv:2206.05644v1`): identification of the adjoint derivative norm
+*Surface Augmented Sampler* (`arXiv:2206.05644v4`): identification of the adjoint derivative norm
 determinant `(fderiv ℝ q x).adjoint.normDet` with $\sqrt{\det(\nabla q(x)^T \nabla q(x))}$,
 co-area disintegration of ambient soft-density integrals into level-set Hausdorff integrals,
 $m$-dimensional Gaussian approximate identity and Laplace ratio limits, and convergence of
@@ -46,7 +46,7 @@ surface expectation $\int_S \varphi(x) \pi_s(dx)$ as $\varepsilon \downarrow 0$.
 
 ## Source correspondence
 
-* `arXiv:2206.05644v1`, Section 1 (Equations (1.4)–(1.5)) and Appendix A (Equations (A.1)–(A.2)).
+* `arXiv:2206.05644v4`, Section 1 (Equations (1.4)–(1.5)) and Appendix A (Equations (A.1)–(A.2)).
 -/
 
 public section

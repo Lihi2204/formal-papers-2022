@@ -1,5 +1,7 @@
 # Noncooperative Herding With Control Barrier Functions: Theory and Experiments (`arXiv:2204.10945v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of the mathematical definitions, control barrier function (CBF) invariance guarantees, quadratic program (QP) feasibility theorems, and unicycle feedback linearization from:
 
 > Jaskaran Grover, Nishant Mohanty, Wenhao Luo, Changliu Liu, Katia Sycara, *"Noncooperative Herding With Control Barrier Functions: Theory and Experiments"*, `arXiv:2204.10945v1` (`cs.RO` / `math.OC`, submitted 2022-04-22).

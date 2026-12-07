@@ -4,13 +4,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2201.11229"
-  description: "Lean 4 formalization of \"On the absence of global weak solutions for a nonlinear time-fractional Schr\\\"odinger equation\" (arXiv:2201.11229)."
+  description: "Lean 4 formalization of \"On the absence of global weak solutions for a nonlinear time-fractional Schrödinger equation\" (arXiv:2201.11229v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "On the absence of global weak solutions for a nonlinear time-fractional Schr\\\"odinger equation"
+  - title: "On the absence of global weak solutions for a nonlinear time-fractional Schrödinger equation"
     authors:
       - "Munirah Alotaibi"
       - "Mohamed Jleli"
@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2201.11229"
     source_category: "arxiv"
     arxiv: "2201.11229"
+    arxiv_version: "v1"
     submitted_date: "2022-01-26"
 
 classification:
@@ -46,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md"
+  divergences: "None"
 
 review:
   status: "agent-reviewed"

@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2203.04470"
     source_category: "arxiv"
     arxiv: "2203.04470"
+    arxiv_version: "v2"
     submitted_date: "2022-03-08"
     updated_date: "2022-03-24"
     doi: "10.1088/1402-4896/aca2fe"

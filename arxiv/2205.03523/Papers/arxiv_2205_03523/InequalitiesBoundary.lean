@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,7 +15,7 @@ public import Papers.arxiv_2205_03523.Inequalities
 
 Formalizes the exact `iff` characterizations of $L^2(\mathbb{R})$ integrability and the untruncated
 `eRealFourierBoundInf = ⊤` boundary divergences across all six hyperbolic multiplier kernels in
-Section 6 of `arXiv:2205.03523v2` (Theorems 3–6 and Corollaries 4–5).
+Section 6 of `arXiv:2205.03523v1` (Theorems 3–6 and Corollaries 4–5).
 
 ## Main declarations
 

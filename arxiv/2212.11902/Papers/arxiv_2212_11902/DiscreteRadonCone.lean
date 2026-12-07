@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 Formalizes the reflection mapping `ℛ : Π(ℝ^d_0 × ℝ^d) → ℳ(ℝ^d, ℝ^d)` (`reflect`), the discrete
 vector-valued Radon measure cone `𝕂(ℝ^d) = ℛ(Π(ℝ^d_0 × ℝ^d))` (`DiscreteRadonCone d`), and
-**Theorem 2.2** of *Classical gases with singular densities* (`arXiv:2212.11902v1`).
+**Theorem 2.2** of *Classical gases with singular densities* (`arXiv:2212.11902v3`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ vector-valued Radon measure cone `𝕂(ℝ^d) = ℛ(Π(ℝ^d_0 × ℝ^d))` (`Dis
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`):
+- `main.tex` (`arXiv:2212.11902v3`):
   - `reflect`, `DiscreteRadonCone` (Section 2.1): lines 275–288.
   - Theorem 2.2 (`borel_discreteRadonCone_eq_image_plato`) and `pairTest` (Section 2.3):
     lines 413–437.
@@ -488,7 +488,7 @@ instance DiscreteRadonCone.instStandardBorelSpace : StandardBorelSpace (Discrete
     @MeasurableEmbedding.borelSpace _ _ _ τk _ τ hB e.symm e.symm.measurableEmbedding ⟨rfl⟩,
     @Equiv.polishSpace_induced _ _ τ hP e.symm.toEquiv⟩⟩
 
-/-- **Theorem 2.2** (`arXiv:2212.11902v1`, lines 419–428): the Borel σ-algebra `ℬ(𝕂(ℝ^d))`
+/-- **Theorem 2.2** (`arXiv:2212.11902v3`, lines 419–428): the Borel σ-algebra `ℬ(𝕂(ℝ^d))`
 coincides with the image of `ℬ(Π(ℝ^d_0 × ℝ^d))` under `ℛ`, equivalently the images under `ℛ` of
 intersections `A ∩ Π(ℝ^d_0 × ℝ^d)` for Borel sets `A ∈ ℬ(Γ(ℝ^d_0 × ℝ^d))`. -/
 theorem borel_discreteRadonCone_eq_image_plato (d : ℕ) (B : Set (DiscreteRadonCone d)) :

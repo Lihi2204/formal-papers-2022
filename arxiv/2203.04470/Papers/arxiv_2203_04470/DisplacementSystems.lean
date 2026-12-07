@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupam Das, Zdzislaw E. Musielak, "General
-   Null Lagrangians and Their Novel Role in Classical Dynamics", arXiv:2203.04470 (v1),
+   Null Lagrangians and Their Novel Role in Classical Dynamics", arXiv:2203.04470 (v2),
    https://arxiv.org/abs/2203.04470, DOI: https://doi.org/10.1088/1402-4896/aca2fe. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -79,7 +79,7 @@ This module formalizes dissipative systems with displacement-dependent coefficie
 
 ## Source correspondence
 
-Read against `Paper_rd_zm_v20.tex` (`arXiv:2203.04470v1`,
+Read against `Paper_rd_zm_v20.tex` (`arXiv:2203.04470v2`,
 Section 5.4, lines 886–1029):
 
 *  (lines 890–894): `dispDepDissipativeOp`.
@@ -112,7 +112,7 @@ Section 5.4, lines 886–1029):
 
 ## Formalization Notes
 
-Read against `Paper_rd_zm_v20.tex` (`arXiv:2203.04470v1`, lines
+Read against `Paper_rd_zm_v20.tex` (`arXiv:2203.04470v2`, lines
 907–1028):
 
 *  (line 908): `I_α(x)` is printed with upper integration limit `t` rather than `x`.

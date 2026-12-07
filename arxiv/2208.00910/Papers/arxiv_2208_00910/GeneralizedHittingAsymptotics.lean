@@ -26,7 +26,7 @@ import TauCeti.Analysis.Complex.Sqrt
 Completion of Section 6.1–6.2 (`prop:F_nonzero_eccetto_a_0`,
 `prop:what_happens_to_F^pm_for_gamma<>0`, band-endpoint characterizations) and Section 7.5
 (`prop:spectra` and Section 8's $\Sigma_p$ elliptical geometry `prop:spectrum_of_M1^2`) of
-Casadio Tarabusi and Picardello (arXiv:2208.00910v1), proved under standard Lean axioms:
+Casadio Tarabusi and Picardello (arXiv:2208.00910v2), proved under standard Lean axioms:
 1. Coupled quadratic limit laws along arbitrary filters (`prop:F_nonzero_eccetto_a_0` (iii)–(vii)).
 2. Continuity of $F^\pm$, $\mathfrak{B}$, and $\|F^\pm\|$, $q_+ \leftrightarrow q_-$ swap
    symmetries, $\gamma \to 0$ and cobounded ($\gamma \to \infty$) limits, homogeneous directional

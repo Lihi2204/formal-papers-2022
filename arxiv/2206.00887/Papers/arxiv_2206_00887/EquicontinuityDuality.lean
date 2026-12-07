@@ -26,12 +26,12 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module formalizes items 3.21–3.23 and the rescaling theorem in Remark 3.25 of Karsten Kruse
 and Christian Seifert, *A note on the Lumer--Phillips theorem for bi-continuous semigroups*
-(`arXiv:2206.00887v1`, `lumer_phillips-rev01.tex`, lines 963–1080),
+(`arXiv:2206.00887v2`, `lumer_phillips-rev01.tex`, lines 963–1080),
 together with a complete formal counterexample disproving the unguarded contraction claim in Remark
 3.22 and the sharp repaired versions, using only standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
-## Source correspondence (`arXiv:2206.00887v1`)
+## Source correspondence (`arXiv:2206.00887v2`)
 
 * Proposition 3.21 (`prop:gen_bi_cont_contraction`, lines 963–1013):
   `biContinuous_contraction_seminorms_iff_between`, and specializations

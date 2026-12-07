@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Salez, "Universality of cutoff for
-   exclusion with reservoirs", arXiv:2201.03463 (v1), https://arxiv.org/abs/2201.03463, DOI:
+   exclusion with reservoirs", arXiv:2201.03463 (v2), https://arxiv.org/abs/2201.03463, DOI:
    https://doi.org/10.1214/22-aop1600. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2201_03463.SegmentSpectrum
 Formalizes the lattice box geometries, Kronecker-sum Laplace tensorization (`\label{tensor}`), and
 exact `(λ, ψ)` spectral formulas of Section 1.3 (`\label{sec:ex}`, Corollary 9 `\label{co:ex}`,
 lines 352–361, 380–385) and Section 3.3 (`lines 757–763`) of Justin Salez, *Universality of cutoff
-for exclusion with reservoirs* (`arXiv:2201.03463v1`, `draft.tex`):
+for exclusion with reservoirs* (`arXiv:2201.03463v2`, `draft.tex`):
 
 1. **Indexed Cartesian products of reservoir networks (`productBoxNetwork`)**:
    - `productBoxNetwork` on `∀ k : Fin d, V k`, splitting equivalence `finPiSplitEquiv`, and
@@ -50,7 +50,7 @@ for exclusion with reservoirs* (`arXiv:2201.03463v1`, `draft.tex`):
 
 ## Source correspondence
 
-- `draft.tex` (`arXiv:2201.03463v1`):
+- `draft.tex` (`arXiv:2201.03463v2`):
   - Section 1.3 (`lines 352–361, 380–385`, `\label{sec:ex}`, Corollary 9 `\label{co:ex}`):
     `intLatticeGraph`, `posNatLatticeGraph`, `openBoxNetwork`, `semiOpenBoxNetwork`,
     `hybridBoxNetwork`, `openBoxNetwork_eq_comapEquiv_induced`,
@@ -63,7 +63,7 @@ for exclusion with reservoirs* (`arXiv:2201.03463v1`, `draft.tex`):
 
 ## Formalization notes
 
-- `draft.tex` (`arXiv:2201.03463v1`, Section 1.3, `line 360`,
+- `draft.tex` (`arXiv:2201.03463v2`, Section 1.3, `line 360`,
   Corollary 9 `\label{co:ex}`): on the semi-open box `[n_1] × ⋯ × [n_d]` induced inside
   `{1, 2, ...}^d`, the external reservoir along coordinate `k` lies at the upper face `i_k = n_k`
   (`(x k).1 = dims k - 1`) while `i_k = 1` (`(x k).1 = 0`) is reflecting. Consequently, each

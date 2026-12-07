@@ -31,21 +31,21 @@ together with multi-action (`U = Bool`) non-vacuity witnesses for both `tiltedOp
 * `Papers.arxiv_2206_09235.multBellmanW_lt_optValue_clinicalTrials`,
   `Papers.arxiv_2206_09235.not_multOptPolicy_eq_multBellmanW_clinicalTrials`: strict separation
   and disproof of the un-tilted Section 5.3 verification equality under parameter-dependent running
-  costs (`\label{sec:med}`, line 1780).
+  costs (Section 5.3, Theorem 5.5, line 1780).
 * `Papers.arxiv_2206_09235.strictSubopt_tiltedOptPolicy_clinicalTrials`,
   `Papers.arxiv_2206_09235.strictSubopt_multOptPolicy_clinicalTrials`: multi-action non-vacuity
   witnesses showing strict improvement over suboptimal admissible policies.
 
 ## Source correspondence
 
-* Section 5.3 (`\label{sec:med}`, unnumbered theorem at line 1780): analysis of the un-tilted
-  multiplicative DP recursion `\eqref{opt-T-1-wa}` on the clinical-trials model.
+* Section 5.3 (Theorem 5.5, line 1780): analysis of the un-tilted
+  multiplicative DP recursion Eq. (5.25) on the clinical-trials model.
 
 ## Formalization Notes
 
-In Section 5.3 (`\label{sec:med}`, line 1780) of `arXiv:2206.09235v1`, the verification theorem
+In Section 5.3 (Theorem 5.5, line 1780) of `arXiv:2206.09235v1`, the verification theorem
 claims $\min_\pi v_1^\pi(h_1) = v_1^{\pi^*}(h_1) = \kappa^{-1} \ln W_1(x_1, \xi_1)$ using
-un-tilted Bayes updates `\eqref{xi-t+1}`. Under parameter-dependent running costs
+un-tilted Bayes updates Eq. (5.12). Under parameter-dependent running costs
 `c_t(x, u, θ) = if θ then 1 else 0`, `multBellmanW_lt_optValue_clinicalTrials` and
 `not_multOptPolicy_eq_multBellmanW_clinicalTrials` show strict inequality
 $\kappa^{-1} \ln W_1(x_1, \xi_1) < v_1^{\pi^*}(h_1)$. Both sharp repairs

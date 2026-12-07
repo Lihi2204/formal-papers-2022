@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aman Timalsina, Matthew G. Knepley,
-   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v1),
+   "Tetrahedralization of a Hexahedral Mesh", arXiv:2208.07128 (v2),
    https://arxiv.org/abs/2208.07128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.NormNum
 
 This module formalizes the Euclidean carrier, simplicial complex helpers, face cut orientation,
 and triangular prism geometry of Timalsina and Knepley, *Tetrahedralization of a Hexahedral Mesh*
-(`arXiv:2208.07128v1`), under standard Lean axioms:
+(`arXiv:2208.07128v2`), under standard Lean axioms:
 
 1. **Euclidean 3D Space and Simplicial Complexes (`Euclid3`, `simplicialComplexMapAffine`)**:
    - `Euclid3 := EuclideanSpace ℝ (Fin 3)`, `mkEuclid3`, `ofFnEuclid3`, `simplexDownClosure`,

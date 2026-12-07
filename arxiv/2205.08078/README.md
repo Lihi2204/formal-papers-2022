@@ -1,17 +1,19 @@
 # Unraveling Attention via Convex Duality: Analysis and Interpretations of Vision Transformers
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Arda Sahiner, Tolga Ergen, Batu Ozturkler, John Pauly, Morteza Mardani,
 and Mert Pilanci**, *"Unraveling Attention via Convex Duality: Analysis and Interpretations of
-Vision Transformers"*, `arXiv:2205.08078v1` (2022).
+Vision Transformers"*, `arXiv:2205.08078v2` (2022).
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing
 *Unraveling Attention via Convex Duality: Analysis and Interpretations of Vision Transformers*
 by Arda Sahiner, Tolga Ergen, Batu Ozturkler, John Pauly, Morteza Mardani, and Mert Pilanci
-(`arXiv:2205.08078v1`, `icml2022.tex`, lines 1–1622).
+(`arXiv:2205.08078v2`, `icml2022.tex`, lines 1–1622).
 
-Each numbered entry below concerns a compiled mathematical claim in `arXiv:2205.08078v1` whose
+Each numbered entry below concerns a compiled mathematical claim in `arXiv:2205.08078v2` whose
 literal statement admits a counterexample under the paper's standing assumptions, is accompanied by
 a compiling counterexample on genuine matrix carriers in
 `Papers/arxiv_2205_08078/Counterexamples.lean`, and is paired with the sharp amended theorem
@@ -21,7 +23,7 @@ proved under standard Lean axioms in `Papers/arxiv_2205_08078/`.
 
 ### 1. Hyperplane-Arrangement Count Formula `P ≤ 2r (e(n - 1) / r)^r`
 
-- **Compiled source locations (`arXiv:2205.08078v1`)**:
+- **Compiled source locations (`arXiv:2205.08078v2`)**:
   - Section 2.1, `icml2022.tex:235` (two-layer ReLU MLP background, citing Stanley, 2004; Pilanci
     & Ergen, 2020)
   - Section 3, Theorem 3.3, `icml2022.tex:318`
@@ -68,7 +70,7 @@ proved under standard Lean axioms in `Papers/arxiv_2205_08078/`.
 
 ### 2. Critical Head-Count Bound `m* ≤ n min{...}` Omitting the Spatial Token Dimension `s`
 
-- **Compiled source locations (`arXiv:2205.08078v1`)**:
+- **Compiled source locations (`arXiv:2205.08078v2`)**:
   - Section 3, Theorem 3.3, `icml2022.tex:319` (`m* ≤ n min{d^2, dc}`)
   - Section 4.1, Theorem 4.2, `icml2022.tex:374` (`m* ≤ n min{s^2, dc}`)
   - Section 4.2, Theorem 4.5, `icml2022.tex:448` (`m* ≤ n min{sd, c}`)
@@ -112,7 +114,7 @@ proved under standard Lean axioms in `Papers/arxiv_2205_08078/`.
 
 ### 3. Gated-ReLU Unit-Multiplicity Nuclear-Norm Relaxation Gap when `min{p, q} ≥ 2`
 
-- **Compiled source locations (`arXiv:2205.08078v1`)**:
+- **Compiled source locations (`arXiv:2205.08078v2`)**:
   - Section 2.1, eq. (8), `icml2022.tex:255–257` (two-layer Gated-ReLU MLP)
   - Appendix C.2.1, Gated-ReLU Self-Attention theorem,
     `icml2022.tex:1226–1289`
@@ -162,7 +164,7 @@ proved under standard Lean axioms in `Papers/arxiv_2205_08078/`.
 
 ### 4. Unregularized (`β = 0`) Equivalence of Linear Self-Attention and Linear MLP Requires `n = 1`
 
-- **Compiled source location (`arXiv:2205.08078v1`)**:
+- **Compiled source location (`arXiv:2205.08078v2`)**:
   - Section 3, prose remark following Theorem 3.1, `icml2022.tex:291`:
     *"We note that when `β = 0`, the linear self-attention model (13) is equivalent to the linear
     two-layer MLP (6)."*
@@ -217,7 +219,7 @@ equations and Appendix proofs and are normalized directly in the formal definiti
 - **Title**: *Unraveling Attention via Convex Duality: Analysis and Interpretations of Vision Transformers*
 - **Author(s)**: Arda Sahiner, Tolga Ergen, Batu Ozturkler, John Pauly, Morteza Mardani, Mert Pilanci
 - **Copyright**: Copyright © 2022 Arda Sahiner, Tolga Ergen, Batu Ozturkler, John Pauly, Morteza Mardani, Mert Pilanci (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.08078 (`arXiv:2205.08078v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2205.08078 (`arXiv:2205.08078v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -256,7 +258,7 @@ equations and Appendix proofs and are normalized directly in the formal definiti
   the empirical experimental tables and training hyperparameters in Appendix B (`Tables 1–3`,
   `icml2022.tex:1130–1162, 1177–1208`, reporting CIFAR-100 / ImageNet-1k transfer-learning
   accuracies) contain no mathematical statements to formalize.
-- **Statement repairs**: Four statement discrepancies in `arXiv:2205.08078v1` (the `2r(e(n-1)/r)^r`
+- **Statement repairs**: Four statement discrepancies in `arXiv:2205.08078v2` (the `2r(e(n-1)/r)^r`
   arrangement count formula at `n = 1` / multi-token rows, the missing spatial factor `s` in
   `m* ≤ n min{...}` for ReLU multi-token architectures, per-gate head multiplicity `r ≥ min{p, q}`
   for Gated-ReLU strong duality, and single-sample `n = 1` scope for the `β = 0` linear MHSA = MLP

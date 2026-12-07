@@ -1,5 +1,7 @@
 # A Globally Convergent Fast Iterative Shrinkage-Thresholding Algorithm with a New Momentum Factor for Single and Multi-Objective Convex Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hiroki Tanabe, Ellen H. Fukuda, and Nobuo Yamashita, *"A globally convergent fast iterative shrinkage-thresholding algorithm with a new momentum factor for single and multi-objective convex optimization"* (`arXiv:2205.05262v1`).
 
 ## Source & Attribution

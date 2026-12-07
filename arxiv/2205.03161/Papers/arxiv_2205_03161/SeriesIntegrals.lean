@@ -42,18 +42,18 @@ convergence regime from Sections 1 and 3 of S. A. Dar, M. Kamarujjama, and R. B.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.03161v1`, Sections 1 and 3):
-  `\label{e111}`--`\label{e113}` (lines 128--138); `\label{e31}` (lines 183--194).
+  `(1.11)`--`(1.13)` (lines 128--138); `(3.1)` (lines 183--194).
 
 ## Formalization Notes
 
-* `arXiv:2205.03161v1`, Section 3, `\label{e31}` (lines 183--189): stated under $\xi > 0$ and
+* `arXiv:2205.03161v1`, Section 3, `(3.1)` (lines 183--189): stated under $\xi > 0$ and
   $\mathrm{Re}(b) > 0$ for bounded $\Theta$, the evaluation requires $\mathrm{Re}(c) \ge 0$
   (`counterexample_besselFoxWrightIntegral2_neg_c`) and splits into $\xi > 1$ (valid for all
   $y > 0$) versus $\xi = 1$ (valid on $0 < y < \mathrm{Re}(b)$), diverging for $0 < \xi < 1$
   (`counterexample_besselFoxWrightIntegral2_subcritical`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,7 +79,7 @@ theorem besselFoxWrightIntegral2_def (Θ : ℕ → ℂ) (μ : ℂ) (ξ : ℝ) (b
     besselFoxWrightIntegral2 Θ μ ξ b c ν y =
       ∑' k : ℕ, (Θ k / (k.factorial : ℂ)) * ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ μ *
         Complex.exp (-(b + (k : ℂ) * c) * (x : ℂ) ^ (ξ : ℂ)) * (Real.sqrt (x * y) : ℂ) *
-        Complex.besselJ ν ((x * y : ℝ) : ℂ) := rfl
+        Complex.besselJ ν ((x * y : ℝ) : ℂ) := by rfl
 
 /-- Representation of `besselFoxWrightIntegral2` as a weighted series of `besselFoxWrightIntegral1`
 evaluations at shifted exponential parameters $b + k c$. -/
@@ -87,7 +87,8 @@ evaluations at shifted exponential parameters $b + k c$. -/
     (Θ : ℕ → ℂ) (μ : ℂ) (ξ : ℝ) (b c ν : ℂ) (y : ℝ) :
     besselFoxWrightIntegral2 Θ μ ξ b c ν y =
       ∑' k : ℕ, (Θ k / (k.factorial : ℂ)) *
-        besselFoxWrightIntegral1 μ ξ (b + (k : ℂ) * c) ν y := rfl
+        besselFoxWrightIntegral1 μ ξ (b + (k : ℂ) * c) ν y := by
+  simp_rw [besselFoxWrightIntegral2_def, besselFoxWrightIntegral1_def]
 
 @[simp, grind =] theorem besselFoxWrightIntegral2_zero_right
     (Θ : ℕ → ℂ) (μ : ℂ) (ξ : ℝ) (b c ν : ℂ) :
@@ -104,7 +105,7 @@ theorem realBesselFoxWrightIntegral2_def (Θ : ℕ → ℝ) (μ ξ b c ν y : �
     realBesselFoxWrightIntegral2 Θ μ ξ b c ν y =
       ∑' k : ℕ, (Θ k / (k.factorial : ℝ)) * ∫ x in Set.Ioi (0 : ℝ),
         x ^ μ * Real.exp (-(b + (k : ℝ) * c) * x ^ ξ) *
-          Real.sqrt (x * y) * Real.besselJ ν (x * y) := rfl
+          Real.sqrt (x * y) * Real.besselJ ν (x * y) := by rfl
 
 /-- Representation of `realBesselFoxWrightIntegral2` as a weighted series of
 `realBesselFoxWrightIntegral1` evaluations at $b + k c$. -/
@@ -112,7 +113,8 @@ theorem realBesselFoxWrightIntegral2_def (Θ : ℕ → ℝ) (μ ξ b c ν y : �
     (Θ : ℕ → ℝ) (μ ξ b c ν y : ℝ) :
     realBesselFoxWrightIntegral2 Θ μ ξ b c ν y =
       ∑' k : ℕ, (Θ k / (k.factorial : ℝ)) *
-        realBesselFoxWrightIntegral1 μ ξ (b + (k : ℝ) * c) ν y := rfl
+        realBesselFoxWrightIntegral1 μ ξ (b + (k : ℝ) * c) ν y := by
+  simp_rw [realBesselFoxWrightIntegral2_def, realBesselFoxWrightIntegral1_def]
 
 @[simp, grind =] theorem realBesselFoxWrightIntegral2_zero_right (Θ : ℕ → ℝ) (μ ξ b c ν : ℝ) :
     realBesselFoxWrightIntegral2 Θ μ ξ b c ν 0 = 0 := by
@@ -146,7 +148,7 @@ theorem besselFoxWrightIntegral3_def {r s : ℕ} (α : Fin r → ℂ) (A : Fin r
     besselFoxWrightIntegral3 α A β B μ ξ b c ν y =
       ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ μ * Complex.exp (-b * (x : ℂ) ^ (ξ : ℂ)) *
         Complex.genWright r s α A β B (Complex.exp (-c * (x : ℂ) ^ (ξ : ℂ))) *
-        (Real.sqrt (x * y) : ℂ) * Complex.besselJ ν ((x * y : ℝ) : ℂ) := rfl
+        (Real.sqrt (x * y) : ℂ) * Complex.besselJ ν ((x * y : ℝ) : ℂ) := by rfl
 
 @[simp, grind =] theorem besselFoxWrightIntegral3_zero_right {r s : ℕ} (α : Fin r → ℂ)
     (A : Fin r → ℝ) (β : Fin s → ℂ) (B : Fin s → ℝ) (μ : ℂ) (ξ : ℝ) (b c ν : ℂ) :
@@ -164,7 +166,7 @@ theorem realBesselFoxWrightIntegral3_def {r s : ℕ} (α : Fin r → ℝ) (A : F
     realBesselFoxWrightIntegral3 α A β B μ ξ b c ν y =
       ∫ x in Set.Ioi (0 : ℝ), x ^ μ * Real.exp (-b * x ^ ξ) *
         Real.genWright r s α A β B (Real.exp (-c * x ^ ξ)) *
-        Real.sqrt (x * y) * Real.besselJ ν (x * y) := rfl
+        Real.sqrt (x * y) * Real.besselJ ν (x * y) := by rfl
 
 @[simp, grind =] theorem realBesselFoxWrightIntegral3_zero_right {r s : ℕ} (α : Fin r → ℝ)
     (A : Fin r → ℝ) (β : Fin s → ℝ) (B : Fin s → ℝ) (μ ξ b c ν : ℝ) :
@@ -202,7 +204,7 @@ theorem besselFoxWrightIntegral4_def {r s : ℕ} (α : Fin r → ℂ) (β : Fin 
     besselFoxWrightIntegral4 α β μ ξ b c ν y =
       ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ μ * Complex.exp (-b * (x : ℂ) ^ (ξ : ℂ)) *
         Hypergeometric.generalized α β (Complex.exp (-c * (x : ℂ) ^ (ξ : ℂ))) *
-        (Real.sqrt (x * y) : ℂ) * Complex.besselJ ν ((x * y : ℝ) : ℂ) := rfl
+        (Real.sqrt (x * y) : ℂ) * Complex.besselJ ν ((x * y : ℝ) : ℂ) := by rfl
 
 @[simp, grind =] theorem besselFoxWrightIntegral4_zero_right {r s : ℕ} (α : Fin r → ℂ)
     (β : Fin s → ℂ) (μ : ℂ) (ξ : ℝ) (b c ν : ℂ) :
@@ -221,7 +223,7 @@ theorem realBesselFoxWrightIntegral4_def {r s : ℕ} (α : Fin r → ℝ) (β : 
     realBesselFoxWrightIntegral4 α β μ ξ b c ν y =
       ∫ x in Set.Ioi (0 : ℝ), x ^ μ * Real.exp (-b * x ^ ξ) *
         (Hypergeometric.generalized (fun i ↦ (α i : ℂ)) (fun j ↦ (β j : ℂ))
-          (Real.exp (-c * x ^ ξ) : ℂ)).re * Real.sqrt (x * y) * Real.besselJ ν (x * y) := rfl
+          (Real.exp (-c * x ^ ξ) : ℂ)).re * Real.sqrt (x * y) * Real.besselJ ν (x * y) := by rfl
 
 @[simp, grind =] theorem realBesselFoxWrightIntegral4_zero_right {r s : ℕ} (α : Fin r → ℝ)
     (β : Fin s → ℝ) (μ ξ b c ν : ℝ) :

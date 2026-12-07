@@ -37,32 +37,32 @@ spaces* (`arXiv:2209.03101v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.03101».FrechetRealSeq`,
-  `Papers.«arxiv-2209.03101».FrechetRealSeq.linearEquiv`,
-  `Papers.«arxiv-2209.03101».FrechetRealSeq.instMetricSpace`,
-  `Papers.«arxiv-2209.03101».summable_frechetRealSeq_term`,
-  `Papers.«arxiv-2209.03101».coord_lt_of_dist_lt_frechetRealSeq`.
-- `Papers.«arxiv-2209.03101».unitIntervalMeasure`,
-  `Papers.«arxiv-2209.03101».unitIntervalMeasure_def`,
-  `Papers.«arxiv-2209.03101».unitIntervalMeasure_ne_top`,
-  `Papers.«arxiv-2209.03101».unitIntervalMeasure_real_univ`,
-  `Papers.«arxiv-2209.03101».unitIntervalMeasure_real_Icc`,
-  `Papers.«arxiv-2209.03101».unitIntervalMeasure_real_Ioc`.
-- `Papers.«arxiv-2209.03101».LpSubOneUnitInterval`,
-  `Papers.«arxiv-2209.03101».LpSubOneUnitInterval.linearEquiv`,
-  `Papers.«arxiv-2209.03101».LpSubOneUnitInterval.instMetricSpace`,
-  `Papers.«arxiv-2209.03101».LpSubOneUnitInterval.dist_eq_eLpNorm_rpow`,
-  `Papers.«arxiv-2209.03101».integrable_abs_rpow_lpSubOne`,
-  `Papers.«arxiv-2209.03101».integrableOn_abs_rpow_unitInterval`.
+- `Papers.arxiv_2209_03101.FrechetRealSeq`,
+  `Papers.arxiv_2209_03101.FrechetRealSeq.linearEquiv`,
+  `Papers.arxiv_2209_03101.FrechetRealSeq.instMetricSpace`,
+  `Papers.arxiv_2209_03101.summable_frechetRealSeq_term`,
+  `Papers.arxiv_2209_03101.coord_lt_of_dist_lt_frechetRealSeq`.
+- `Papers.arxiv_2209_03101.unitIntervalMeasure`,
+  `Papers.arxiv_2209_03101.unitIntervalMeasure_def`,
+  `Papers.arxiv_2209_03101.unitIntervalMeasure_ne_top`,
+  `Papers.arxiv_2209_03101.unitIntervalMeasure_real_univ`,
+  `Papers.arxiv_2209_03101.unitIntervalMeasure_real_Icc`,
+  `Papers.arxiv_2209_03101.unitIntervalMeasure_real_Ioc`.
+- `Papers.arxiv_2209_03101.LpSubOneUnitInterval`,
+  `Papers.arxiv_2209_03101.LpSubOneUnitInterval.linearEquiv`,
+  `Papers.arxiv_2209_03101.LpSubOneUnitInterval.instMetricSpace`,
+  `Papers.arxiv_2209_03101.LpSubOneUnitInterval.dist_eq_eLpNorm_rpow`,
+  `Papers.arxiv_2209_03101.integrable_abs_rpow_lpSubOne`,
+  `Papers.arxiv_2209_03101.integrableOn_abs_rpow_unitInterval`.
 
 ## Source correspondence
 
-- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4
-  (`\label{sec3}`): carrier definitions and metrics for Example 4.3 (lines 417--432) and
+- `articleII-2022v1.tex` (`arXiv:2209.03101v1`), Section 4:
+  carrier definitions and metrics for Example 4.3 (lines 417--432) and
   Example 4.4 (lines 433--450).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -124,6 +124,7 @@ instance instModule : Module ℝ FrechetRealSeq :=
 @[simp] theorem smul_apply (r : ℝ) (x : FrechetRealSeq) (n : ℕ) : (r • x) n = r * x n := rfl
 
 /-- Canonical `ℝ`-linear equivalence between `FrechetRealSeq` and `ℕ → ℝ`. -/
+@[expose]
 def linearEquiv : FrechetRealSeq ≃ₗ[ℝ] (ℕ → ℝ) :=
   { toFun := toSeq, invFun := ofSeq, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
@@ -302,6 +303,7 @@ noncomputable instance instModule : Module ℝ (LpSubOneUnitInterval p) :=
 
 /-- Canonical `ℝ`-linear equivalence between `LpSubOneUnitInterval p` and
 `MeasureTheory.Lp ℝ (ENNReal.ofReal p) unitIntervalMeasure`. -/
+@[expose]
 noncomputable def linearEquiv (p : ℝ) :
     LpSubOneUnitInterval p ≃ₗ[ℝ] Lp ℝ (ENNReal.ofReal p) unitIntervalMeasure :=
   { toFun := toLp, invFun := ofLp, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,

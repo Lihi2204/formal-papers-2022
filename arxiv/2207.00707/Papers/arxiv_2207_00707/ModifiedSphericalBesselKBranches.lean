@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David R. Stoutemyer, "Inverse spherical
    Bessel functions generalize Lambert W and solve similar equations containing trigonometric or
-   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v1),
+   hyperbolic subexpressions or their inverses", arXiv:2207.00707 (v4),
    https://arxiv.org/abs/2207.00707. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 General-`n` pole behavior, large-`|x|` asymptotics, second-order ODE curvature, and odd-order
 branch monotonicity and solution counts from Section 5 (, Bullets 1–3 & 5)
-of `arXiv:2207.00707v1`:
+of `arXiv:2207.00707v4`:
 
 1. **Numerator polynomials `R_n(x)` and poles at `0±` (Bullet 1, L1232)**:
    `x^(n+1) k_n(x) = R_n(x) e^{-x}` with `R_n(0) = (2n - 1)!! > 0`, giving `k_n(x) → +∞` as
@@ -67,7 +67,7 @@ of `arXiv:2207.00707v1`:
 
 ## Source correspondence
 
-* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v1`):
+* `GeneralizedLambertWAndDottie3.tex` (`arXiv:2207.00707v4`):
   - Section 5, Bullets 1–2 (L1231–1235): `kNumPoly`, `kPoleCoeff`, `tendsto_*`.
   - Section 5, Bullets 3 & 5 (L1236, L1238–1239):
     `modifiedSphericalBesselK_strictMonoOn_Iio_of_odd`,

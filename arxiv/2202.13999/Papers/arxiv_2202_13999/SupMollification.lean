@@ -76,15 +76,15 @@ Simon-Christian Klein, *Using the Dafermos Entropy Rate Criterion in Numerical S
 ## Source correspondence
 
 - `gtscheme.tex` (`arXiv:2202.13999v1`), Section 3:
-  - Lemma 2 (, lines 227–237): `smoothStep5`, `smoothStep5Deriv`,
+  - Lemma 2 (`gtscheme.tex`, lines 227–237): `smoothStep5`, `smoothStep5Deriv`,
     `smoothStep5Deriv2`, `hasDerivAt_smoothStep5`, `deriv_smoothStep5`,
     `hasDerivAt_smoothStep5Deriv`, `deriv_deriv_smoothStep5`, `contDiff_two_smoothStep5`,
     `deriv_smoothStep5_zero`, `deriv_smoothStep5_one`, `deriv_deriv_smoothStep5_zero`,
     `deriv_deriv_smoothStep5_one`, `lipschitzWith_smoothStep5`, `not_contDiff_three_smoothStep5`.
-  - Definition 3 & Lemma 3 (, lines 260–276): `minkowskiSum`,
+  - Definition 4 & Lemma 3 (`gtscheme.tex`, lines 260–276): `minkowskiSum`,
     `minkowskiProd`, `sSup_minkowskiSum`, `sSup_minkowskiProd`,
     `sSup_minkowskiProd_neg_counterexample`.
-  - Definitions 4–5 & Lemmas 4–7 (, , lines 278–374):
+  - Definitions 5–6 & Lemmas 4–7 (`gtscheme.tex`, lines 278–374):
     `minkowskiFunProd`, `supMollify`, `supNorm`, `supMollify_comm`, `supMollify_eq_sSup_swap`,
     `isBounded_range_supMollify`, `sSup_range_supMollify`, `abs_sSup_range_sub_le`,
     `supNorm_supMollify_sub_le`, `abs_supMollify_add_sub_le`.
@@ -119,7 +119,7 @@ Simon-Christian Klein, *Using the Dafermos Entropy Rate Criterion in Numerical S
    `supMollify_comp_intervalCoordInv_zero`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -147,13 +147,13 @@ def smoothStep5Deriv2 (x : ℝ) : ℝ :=
 
 theorem smoothStep5_def (x : ℝ) :
     smoothStep5 x =
-      if x ≤ 0 then 0 else if x < 1 then 6 * x ^ 5 - 15 * x ^ 4 + 10 * x ^ 3 else 1 := rfl
+      if x ≤ 0 then 0 else if x < 1 then 6 * x ^ 5 - 15 * x ^ 4 + 10 * x ^ 3 else 1 := by rfl
 
 theorem smoothStep5Deriv_def (x : ℝ) :
-    smoothStep5Deriv x = if 0 < x ∧ x < 1 then 30 * x ^ 2 * (1 - x) ^ 2 else 0 := rfl
+    smoothStep5Deriv x = if 0 < x ∧ x < 1 then 30 * x ^ 2 * (1 - x) ^ 2 else 0 := by rfl
 
 theorem smoothStep5Deriv2_def (x : ℝ) :
-    smoothStep5Deriv2 x = if 0 < x ∧ x < 1 then 60 * x * (x - 1) * (2 * x - 1) else 0 := rfl
+    smoothStep5Deriv2 x = if 0 < x ∧ x < 1 then 60 * x * (x - 1) * (2 * x - 1) else 0 := by rfl
 
 @[grind =] theorem smoothStep5_of_le_zero {x : ℝ} (hx : x ≤ 0) : smoothStep5 x = 0 := by
   rw [smoothStep5_def, ite_eq_left hx]
@@ -477,8 +477,8 @@ def cutHat (x : ℝ) : ℝ := max 0 (min 1 (min (2 * x + 2) (-2 * x + 2)))
 /-- The spatially rescaled cut-hat kernel $h(x / R)$. -/
 def rescaledCutHat (R x : ℝ) : ℝ := cutHat (x / R)
 
-theorem cutHat_def (x : ℝ) : cutHat x = max 0 (min 1 (min (2 * x + 2) (-2 * x + 2))) := rfl
-theorem rescaledCutHat_def (R x : ℝ) : rescaledCutHat R x = cutHat (x / R) := rfl
+theorem cutHat_def (x : ℝ) : cutHat x = max 0 (min 1 (min (2 * x + 2) (-2 * x + 2))) := by rfl
+theorem rescaledCutHat_def (R x : ℝ) : rescaledCutHat R x = cutHat (x / R) := by rfl
 
 private lemma cutHat_eq_abs (x : ℝ) : cutHat x = max 0 (min 1 (2 - 2 * |x|)) := by
   rw [cutHat_def]; congr 2
@@ -574,8 +574,8 @@ def minkowskiSum (A B : Set ℝ) : Set ℝ := Set.image2 (· + ·) A B
 /-- Minkowski product $A \odot B = \{a \cdot b \mid a \in A,\; b \in B\}$ of subsets of `ℝ`. -/
 def minkowskiProd (A B : Set ℝ) : Set ℝ := Set.image2 (· * ·) A B
 
-theorem minkowskiSum_def (A B : Set ℝ) : minkowskiSum A B = Set.image2 (· + ·) A B := rfl
-theorem minkowskiProd_def (A B : Set ℝ) : minkowskiProd A B = Set.image2 (· * ·) A B := rfl
+theorem minkowskiSum_def (A B : Set ℝ) : minkowskiSum A B = Set.image2 (· + ·) A B := by rfl
+theorem minkowskiProd_def (A B : Set ℝ) : minkowskiProd A B = Set.image2 (· * ·) A B := by rfl
 
 @[simp, grind =] theorem mem_minkowskiSum_iff {A B : Set ℝ} {x : ℝ} :
     x ∈ minkowskiSum A B ↔ ∃ a ∈ A, ∃ b ∈ B, a + b = x := Set.mem_image2
@@ -671,21 +671,18 @@ def supMollify (f g : ℝ → ℝ) (x : ℝ) : ℝ := sSup (minkowskiFunProd f g
 def supNorm (f : ℝ → ℝ) : ℝ := sSup (Set.range (fun x ↦ |f x|))
 
 theorem minkowskiFunProd_def (f g : ℝ → ℝ) (x : ℝ) :
-    minkowskiFunProd f g x = Set.range (fun y ↦ f (x - y) * g y) := rfl
+    minkowskiFunProd f g x = Set.range (fun y ↦ f (x - y) * g y) := by rfl
 
 theorem supMollify_def (f g : ℝ → ℝ) (x : ℝ) :
-    supMollify f g x = sSup (minkowskiFunProd f g x) := rfl
+    supMollify f g x = sSup (minkowskiFunProd f g x) := by rfl
 
-theorem supNorm_def (f : ℝ → ℝ) : supNorm f = sSup (Set.range (fun x ↦ |f x|)) := rfl
+theorem supNorm_def (f : ℝ → ℝ) : supNorm f = sSup (Set.range (fun x ↦ |f x|)) := by rfl
 
 @[simp, grind =] theorem mem_minkowskiFunProd_iff {f g : ℝ → ℝ} {x z : ℝ} :
     z ∈ minkowskiFunProd f g x ↔ ∃ y : ℝ, f (x - y) * g y = z := Set.mem_range
 
-theorem supNorm_nonneg (f : ℝ → ℝ) : 0 ≤ supNorm f := by
-  rw [supNorm_def]
-  by_cases hbdd : BddAbove (Set.range (fun x ↦ |f x|))
-  · exact (abs_nonneg (f 0)).trans (le_csSup hbdd ⟨0, rfl⟩)
-  · rw [Real.sSup_of_not_bddAbove hbdd]
+theorem supNorm_nonneg (f : ℝ → ℝ) : 0 ≤ supNorm f :=
+  Real.sSup_nonneg (by rintro _ ⟨x, rfl⟩; exact abs_nonneg _)
 
 private lemma bddAbove_range_abs_of_isBounded {α : Type*} {f : α → ℝ}
     (hf : Bornology.IsBounded (Set.range f)) :
@@ -698,12 +695,9 @@ private lemma abs_apply_le_sSup_range_abs {α : Type*} {f : α → ℝ}
     |f x| ≤ sSup (Set.range (fun z ↦ |f z|)) :=
   le_csSup (bddAbove_range_abs_of_isBounded hf) ⟨x, rfl⟩
 
-private lemma sSup_range_abs_nonneg {α : Type*} [Nonempty α] (f : α → ℝ) :
-    0 ≤ sSup (Set.range (fun x ↦ |f x|)) := by
-  inhabit α
-  by_cases hbdd : BddAbove (Set.range (fun x ↦ |f x|))
-  · exact (abs_nonneg (f default)).trans (le_csSup hbdd ⟨default, rfl⟩)
-  · rw [Real.sSup_of_not_bddAbove hbdd]
+private lemma sSup_range_abs_nonneg {α : Type*} (f : α → ℝ) :
+    0 ≤ sSup (Set.range (fun x ↦ |f x|)) :=
+  Real.sSup_nonneg (by rintro _ ⟨x, rfl⟩; exact abs_nonneg _)
 
 private lemma isBounded_range_of_abs_le {α : Type*} {f : α → ℝ} {M : ℝ}
     (hM : ∀ x, |f x| ≤ M) : Bornology.IsBounded (Set.range f) := by
@@ -937,6 +931,17 @@ def paperDiscreteSupMollify (n : ℕ) [NeZero n] (f g : Fin n → ℝ) (i : Fin 
   Finset.univ.sup' Finset.univ_nonempty
     (fun j : Fin n ↦ zeroPadFin n f j.1 * zeroPadFin n g ((i.1 : ℤ) - j.1))
 
+theorem zeroPadFin_def (n : ℕ) (f : Fin n → ℝ) (i : ℤ) :
+    zeroPadFin n f i =
+      if h : 0 ≤ i ∧ i < (n : ℤ) then f ⟨i.toNat, by omega⟩ else 0 := by rfl
+
+theorem zeroExtendStep_def (n : ℕ) (f : Fin n → ℝ) (x : ℝ) :
+    zeroExtendStep n f x =
+      if h : 0 < n ∧ 0 ≤ x ∧ x < 1 then
+        f ⟨⌊x * (n : ℝ)⌋₊, (Nat.floor_lt (mul_nonneg h.2.1 (Nat.cast_nonneg n))).mpr
+          (by have : (0 : ℝ) < n := Nat.cast_pos.mpr h.1; nlinarith [h.2.2])⟩
+      else 0 := by rfl
+
 @[simp, grind =] theorem zeroPadFin_natCast (n : ℕ) (f : Fin n → ℝ) (i : Fin n) :
     zeroPadFin n f (i.1 : ℤ) = f i := by
   unfold zeroPadFin
@@ -957,7 +962,7 @@ theorem zeroPadFin_nonneg {n : ℕ} {f : Fin n → ℝ} (hf : ∀ j, 0 ≤ f j) 
 theorem paperDiscreteSupMollify_def (n : ℕ) [NeZero n] (f g : Fin n → ℝ) (i : Fin n) :
     paperDiscreteSupMollify n f g i =
       Finset.univ.sup' Finset.univ_nonempty
-        (fun j : Fin n ↦ zeroPadFin n f j.1 * zeroPadFin n g ((i.1 : ℤ) - j.1)) := rfl
+        (fun j : Fin n ↦ zeroPadFin n f j.1 * zeroPadFin n g ((i.1 : ℤ) - j.1)) := by rfl
 
 private lemma paperDiscreteSupMollify_two (f g : Fin 2 → ℝ) (i : Fin 2) :
     paperDiscreteSupMollify 2 f g i =
@@ -1174,8 +1179,8 @@ def intervalCoordFwd (a b x : ℝ) : ℝ := (x - a) / (b - a)
 /-- Inverse affine coordinate map $\varphi^{-1}(y) = a + y (b - a)$ sending `[0, 1]` to `[a, b]`. -/
 def intervalCoordInv (a b y : ℝ) : ℝ := a + y * (b - a)
 
-theorem intervalCoordFwd_def (a b x : ℝ) : intervalCoordFwd a b x = (x - a) / (b - a) := rfl
-theorem intervalCoordInv_def (a b y : ℝ) : intervalCoordInv a b y = a + y * (b - a) := rfl
+theorem intervalCoordFwd_def (a b x : ℝ) : intervalCoordFwd a b x = (x - a) / (b - a) := by rfl
+theorem intervalCoordInv_def (a b y : ℝ) : intervalCoordInv a b y = a + y * (b - a) := by rfl
 
 @[simp, grind =]
 theorem intervalCoordFwd_intervalCoordInv {a b : ℝ} (hab : a < b) (y : ℝ) :
@@ -1233,7 +1238,7 @@ def gridSupMollify (r h : ℤ → ℝ) (i : ℤ) : ℝ :=
   sSup (Set.range (fun j : ℤ ↦ r j * h (i - j)))
 
 theorem gridSupMollify_def (r h : ℤ → ℝ) (i : ℤ) :
-    gridSupMollify r h i = sSup (Set.range (fun j : ℤ ↦ r j * h (i - j))) := rfl
+    gridSupMollify r h i = sSup (Set.range (fun j : ℤ ↦ r j * h (i - j))) := by rfl
 
 theorem gridSupMollify_eq_sSup_swap (r h : ℤ → ℝ) (i : ℤ) :
     gridSupMollify r h i = sSup (Set.range (fun k : ℤ ↦ r (i - k) * h k)) := by
@@ -1271,11 +1276,8 @@ theorem isBounded_range_gridSupMollify {r h : ℤ → ℝ}
 
 /-- `gridSupMollify r h` is nonnegative whenever `r` and `h` are nonnegative on `ℤ`. -/
 theorem gridSupMollify_nonneg {r h : ℤ → ℝ} (hr0 : ∀ j, 0 ≤ r j) (hh0 : ∀ k, 0 ≤ h k) (i : ℤ) :
-    0 ≤ gridSupMollify r h i := by
-  rw [gridSupMollify_def]
-  by_cases hbdd : BddAbove (Set.range (fun j : ℤ ↦ r j * h (i - j)))
-  · exact (mul_nonneg (hr0 0) (hh0 (i - 0))).trans (le_csSup hbdd ⟨0, rfl⟩)
-  · rw [Real.sSup_of_not_bddAbove hbdd]
+    0 ≤ gridSupMollify r h i :=
+  Real.sSup_nonneg (by rintro _ ⟨j, rfl⟩; exact mul_nonneg (hr0 j) (hh0 (i - j)))
 
 /-- `gridSupMollify r h` is bounded above by `1` when `r ≤ 1` and `h` takes values in `[0, 1]`. -/
 theorem gridSupMollify_le_one {r h : ℤ → ℝ}

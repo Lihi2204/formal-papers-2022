@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Di Persio, Yuri Kondratiev, Viktorya
-   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v1),
+   Vardanyan, "Classical gases with singular densities", arXiv:2212.11902 (v3),
    https://arxiv.org/abs/2212.11902. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 # Local Projections, Correlation Functions, and Bogoliubov Functional on `Π_0`
 
 This module formalizes Section 3.3 of *Classical gases with singular densities*
-(`arXiv:2212.11902v1`), establishing local absolute continuity with respect to the Poisson measure,
+(`arXiv:2212.11902v3`), establishing local absolute continuity with respect to the Poisson measure,
 Radon–Nikodym correlation functions on `Π_0(ℝ^d_0 × ℝ^d)`, symmetric `n`-point correlation
 functions, the Poisson correlation-measure benchmark, and the Bogoliubov generating-functional
 expansion, proved under standard Lean axioms.
@@ -54,7 +54,7 @@ expansion, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.11902v1`, Section 3.3, lines 710–754):
+- `main.tex` (`arXiv:2212.11902v3`, Section 3.3, lines 710–754):
   - Definition 3.21 (lines 713–715): `platoProjectionMeasure`, `IsLocallyACPi`.
   - Proposition 3.22 (`\label{density_on_pi}`, lines 717–722):
     `platoCorrMeasure_absolutelyContinuous_lebesguePoisson`, `platoCorrelationFun`,

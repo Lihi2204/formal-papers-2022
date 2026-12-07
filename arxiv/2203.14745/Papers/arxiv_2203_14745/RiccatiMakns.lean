@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. Blas, M. Cerna Maguiña, L. F. dos
    Santos, "Modified AKNS model, Riccati-type pseudo-potential approach and infinite towers of
-   quasi-conservation laws", arXiv:2203.14745 (v1), https://arxiv.org/abs/2203.14745, DOI:
+   quasi-conservation laws", arXiv:2203.14745 (v2), https://arxiv.org/abs/2203.14745, DOI:
    https://doi.org/10.1142/S0217979222500709. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,13 +12,14 @@ module
 -/
 
 public import Papers.arxiv_2203_14745.Defs
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic
 
 /-!
-# Section 1: Riccati Formulation, Reductions, Parity, and Local Conservation
+# Section 2: Riccati Formulation, Reductions, Parity, and Local Conservation
 
-This module formalizes the core Riccati pseudo-potential theory of Section 1 (`sec:riccati`) of
-`arXiv:2203.14745v1`:
+This module formalizes the core Riccati pseudo-potential theory of Section 2 (`sec:riccati`) of
+`arXiv:2203.14745v2`:
 
 * Compatibility `[∂ₜ, ∂ₓ] u = 0` of the deformed Riccati system (`ricc1`–`ricc2`) with the
   auxiliary system (`ricc1r`–`ricc2s`), deriving the MAKNS equations (`mnls11`–`mnls22`) from
@@ -41,16 +42,18 @@ quasi-conservation tower (`anocons`) live in `Papers.arxiv_2203_14745.RiccatiTow
   derivation from two Riccati branches, and spectral parameter time-invariance.
 * `Papers.arxiv_2203_14745.deformationAnomalyX_aknsPotential`,
   `Papers.arxiv_2203_14745.isMnlsSolution_of_isMaknsSolution`,
-  `Papers.arxiv_2203_14745.isMnlsSolution_aknsPotential_repaired`: standard AKNS limit and
-  reduction to the modified NLS equation.
+  `Papers.arxiv_2203_14745.isMnlsSolution_aknsPotential_repaired`,
+  `Papers.arxiv_2203_14745.isMnlsSolution_of_isMaknsSolution_nonzero`,
+  `Papers.arxiv_2203_14745.isMaknsSolution_of_isMnlsSolution`: standard AKNS limit and
+  MNLS reduction/lift for general `η : ℝ` (`c : ℂ` with `c ^ 2 = -η`).
 * `Papers.arxiv_2203_14745.IsParityConjugatePair.deformationAnomalyX_odd`,
   `Papers.arxiv_2203_14745.riccati_qcons`, `Papers.arxiv_2203_14745.riccati_chi0`: shifted
   parity of `X`, local quasi-conservation law, and auxiliary `χ` ODE.
 
 ## Source correspondence
 
-* Section 1 (`sec:riccati`): `ricc1`–`ricc2s`, `nlspot`, `mnls11`–`mnls22`, `nlspsi`–`potder`,
-  `par1`–`Xtr`, `qcons`–`chi0` in `arXiv:2203.14745v1`.
+* Section 2 (`sec:riccati`): `ricc1`–`ricc2s`, `nlspot`, `mnls11`–`mnls22`, `nlspsi`–`potder`,
+  `par1`–`Xtr`, `qcons`–`chi0` in `arXiv:2203.14745v2`.
 
 ## Formalization Notes
 
@@ -407,47 +410,46 @@ theorem isAuxiliaryRS_zero_of_aknsPotential (q qb u Q : ℝ × ℝ → ℂ) (ζ 
   constructor <;> ring
 
 /-- Reduction `MAKNS → MNLS` (`nlspsi` → `nlsd`): setting `q = i c ψ` and `q̄ = -i c ψ̄` with
-`c : ℝ`, `c ^ 2 = -η`, and `c ≠ 0` reduces `IsMaknsSolution V' q qb` to `IsMnlsSolution` with
-reduced potential derivative `I ↦ V' (-η * I)`. -/
-theorem isMnlsSolution_of_isMaknsSolution {V' : ℂ → ℂ} {ψ : ℝ × ℝ → ℂ} {η c : ℝ}
-    (hη : c ^ 2 = -η) (hc : c ≠ 0)
-    (hmakns : IsMaknsSolution V' (fun p ↦ I * (c : ℂ) * ψ p)
-      (fun p ↦ -I * (c : ℂ) * star (ψ p))) :
+`η : ℝ`, `c : ℂ`, `c ^ 2 = -η`, and `c ≠ 0` (covering both focusing `η < 0` with real `c` and
+defocusing `η > 0` with purely imaginary `c`) reduces `IsMaknsSolution V' q qb` to
+`IsMnlsSolution` with reduced potential derivative `I ↦ V' (-η * I)`. -/
+theorem isMnlsSolution_of_isMaknsSolution {V' : ℂ → ℂ} {ψ : ℝ × ℝ → ℂ} {η : ℝ} {c : ℂ}
+    (hη : c ^ 2 = -(η : ℂ)) (hc : c ≠ 0)
+    (hmakns : IsMaknsSolution V' (fun p ↦ I * c * ψ p)
+      (fun p ↦ -I * c * star (ψ p))) :
     IsMnlsSolution (fun Ival : ℂ ↦ V' (-(η : ℂ) * Ival)) ψ := by
   rw [isMnlsSolution_iff]
   intro p
-  let q : ℝ × ℝ → ℂ := fun z ↦ I * (c : ℂ) * ψ z
-  let qb : ℝ × ℝ → ℂ := fun z ↦ -I * (c : ℂ) * star (ψ z)
+  let q : ℝ × ℝ → ℂ := fun z ↦ I * c * ψ z
+  let qb : ℝ × ℝ → ℂ := fun z ↦ -I * c * star (ψ z)
   have h1 := ((isMaknsSolution_iff V' q qb).mp hmakns p).1
   have hqbq : qb p * q p = -(η : ℂ) * ((Complex.normSq (ψ p) : ℝ) : ℂ) := by
     have hns : star (ψ p) * ψ p = ((Complex.normSq (ψ p) : ℝ) : ℂ) := by
       simpa [mul_comm] using Complex.mul_conj (ψ p)
     calc
-      qb p * q p = (-(I * I)) * ((c : ℂ) ^ 2) * (star (ψ p) * ψ p) := by dsimp [q, qb]; ring
-      _ = (c : ℂ) ^ 2 * ((Complex.normSq (ψ p) : ℝ) : ℂ) := by rw [Complex.I_mul_I, hns]; ring
-      _ = -(η : ℂ) * ((Complex.normSq (ψ p) : ℝ) : ℂ) := by
-        have hηc : (c : ℂ) ^ 2 = -(η : ℂ) := by exact_mod_cast hη
-        rw [hηc]
-  have hqt : partialT q p = I * (c : ℂ) * partialT ψ p := by
+      qb p * q p = (-(I * I)) * (c ^ 2) * (star (ψ p) * ψ p) := by dsimp [q, qb]; ring
+      _ = c ^ 2 * ((Complex.normSq (ψ p) : ℝ) : ℂ) := by rw [Complex.I_mul_I, hns]; ring
+      _ = -(η : ℂ) * ((Complex.normSq (ψ p) : ℝ) : ℂ) := by rw [hη]
+  have hqt : partialT q p = I * c * partialT ψ p := by
     simp [q]
-  have hqx_fn : partialX q = fun z ↦ I * (c : ℂ) * partialX ψ z :=
+  have hqx_fn : partialX q = fun z ↦ I * c * partialX ψ z :=
     funext fun z ↦ by simp [q]
-  have hqxx : partialX (partialX q) p = I * (c : ℂ) * partialX (partialX ψ) p := by
+  have hqxx : partialX (partialX q) p = I * c * partialX (partialX ψ) p := by
     rw [hqx_fn, partialX_const_mul]
   rw [hqbq, hqt, hqxx] at h1
-  have hfac : (I * (c : ℂ)) * (I * partialT ψ p + partialX (partialX ψ) p -
+  have hfac : (I * c) * (I * partialT ψ p + partialX (partialX ψ) p -
       V' (-(η : ℂ) * ((Complex.normSq (ψ p) : ℝ) : ℂ)) * ψ p) = 0 := by
     linear_combination h1
-  exact (mul_eq_zero.mp hfac).resolve_left
-    (mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hc))
+  exact (mul_eq_zero.mp hfac).resolve_left (mul_ne_zero Complex.I_ne_zero hc)
 
 /-- Standard NLS sign under the `nlspsi` reduction: when `q = i (-η)^{1/2} ψ`,
-`q̄ = -i (-η)^{1/2} ψ̄` solves MAKNS with standard AKNS potential `V_NLS(ρ) = -ρ²`, `ψ` solves
-MNLS with `V'_MNLS(I) = +2 η I` (repairing the sign of `potder`). -/
-theorem isMnlsSolution_aknsPotential_repaired {ψ : ℝ × ℝ → ℂ} {η c : ℝ}
-    (hη : c ^ 2 = -η) (hc : c ≠ 0)
-    (hmakns : IsMaknsSolution (deriv aknsPotential) (fun p ↦ I * (c : ℂ) * ψ p)
-      (fun p ↦ -I * (c : ℂ) * star (ψ p))) :
+`q̄ = -i (-η)^{1/2} ψ̄` (`η : ℝ`, `c : ℂ` with `c ^ 2 = -η` and `c ≠ 0`) solves MAKNS with
+standard AKNS potential `V_NLS(ρ) = -ρ²`, `ψ` solves MNLS with `V'_MNLS(I) = +2 η I` (repairing
+the sign of `potder` for both `η < 0` and `η > 0`). -/
+theorem isMnlsSolution_aknsPotential_repaired {ψ : ℝ × ℝ → ℂ} {η : ℝ} {c : ℂ}
+    (hη : c ^ 2 = -(η : ℂ)) (hc : c ≠ 0)
+    (hmakns : IsMaknsSolution (deriv aknsPotential) (fun p ↦ I * c * ψ p)
+      (fun p ↦ -I * c * star (ψ p))) :
     IsMnlsSolution (fun Ival : ℂ ↦ 2 * (η : ℂ) * Ival) ψ := by
   have h := isMnlsSolution_of_isMaknsSolution hη hc hmakns
   rw [isMnlsSolution_iff] at h ⊢
@@ -456,6 +458,165 @@ theorem isMnlsSolution_aknsPotential_repaired {ψ : ℝ × ℝ → ℂ} {η c : 
   rw [deriv_aknsPotential] at hp
   convert hp using 2
   ring
+
+/-- For every nonzero `η : ℝ` (focusing `η < 0` or defocusing `η > 0`), the canonical branch
+`c = √(-η)` (for `η < 0`) or `c = i √η` (for `η > 0`) satisfies `c ^ 2 = -η` and `c ≠ 0`,
+witnessing the `MAKNS → MNLS` reduction without sign restriction. -/
+theorem isMnlsSolution_of_isMaknsSolution_nonzero {V' : ℂ → ℂ} {ψ : ℝ × ℝ → ℂ} {η : ℝ}
+    (hη : η ≠ 0)
+    (hmakns : let c : ℂ := if η < 0 then (Real.sqrt (-η) : ℂ) else I * (Real.sqrt η : ℂ);
+      IsMaknsSolution V' (fun p ↦ I * c * ψ p) (fun p ↦ -I * c * star (ψ p))) :
+    IsMnlsSolution (fun Ival : ℂ ↦ V' (-(η : ℂ) * Ival)) ψ := by
+  dsimp only at hmakns
+  by_cases hneg : η < 0
+  · have hpos : 0 < -η := neg_pos.mpr hneg
+    have hsq : ((Real.sqrt (-η) : ℂ)) ^ 2 = -(η : ℂ) := by
+      exact_mod_cast Real.sq_sqrt hpos.le
+    have hne : (Real.sqrt (-η) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hpos)
+    exact isMnlsSolution_of_isMaknsSolution hsq hne (by simpa [hneg] using hmakns)
+  · have hpos : 0 < η := lt_of_le_of_ne (not_lt.mp hneg) hη.symm
+    have hsq : (I * (Real.sqrt η : ℂ)) ^ 2 = -(η : ℂ) := by
+      have hrsq : ((Real.sqrt η : ℂ)) ^ 2 = (η : ℂ) := by
+        exact_mod_cast Real.sq_sqrt hpos.le
+      calc
+        (I * (Real.sqrt η : ℂ)) ^ 2 = (I * I) * ((Real.sqrt η : ℂ)) ^ 2 := by ring
+        _ = -(η : ℂ) := by rw [Complex.I_mul_I, hrsq]; ring
+    have hne : I * (Real.sqrt η : ℂ) ≠ 0 :=
+      mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hpos))
+    exact isMnlsSolution_of_isMaknsSolution hsq hne (by simpa [hneg] using hmakns)
+
+/-- Converse `MNLS → MAKNS` under `nlspsi`: if `ψ` is smooth, `V'` maps real inputs to real
+outputs (`∀ r : ℝ, (V' r).im = 0`), and `c ^ 2 = -η` (`η : ℝ`, `c : ℂ`), then `IsMnlsSolution`
+for `I ↦ V' (-η * I)` lifts to `IsMaknsSolution V'` for `(i c ψ, -i c ψ̄)`. -/
+theorem isMaknsSolution_of_isMnlsSolution {V' : ℂ → ℂ} {ψ : ℝ × ℝ → ℂ} {η : ℝ} {c : ℂ}
+    (hψ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ)
+    (hV'_real : ∀ r : ℝ, (V' (r : ℂ)).im = 0) (hη : c ^ 2 = -(η : ℂ))
+    (hmnls : IsMnlsSolution (fun Ival : ℂ ↦ V' (-(η : ℂ) * Ival)) ψ) :
+    IsMaknsSolution V' (fun p ↦ I * c * ψ p) (fun p ↦ -I * c * star (ψ p)) := by
+  rw [isMaknsSolution_iff]
+  intro p
+  let q : ℝ × ℝ → ℂ := fun z ↦ I * c * ψ z
+  let qb : ℝ × ℝ → ℂ := fun z ↦ -I * c * star (ψ z)
+  have hp := (isMnlsSolution_iff _ ψ).mp hmnls p
+  have hqbq : qb p * q p = ((-η * Complex.normSq (ψ p) : ℝ) : ℂ) := by
+    have hns : star (ψ p) * ψ p = ((Complex.normSq (ψ p) : ℝ) : ℂ) := by
+      simpa [mul_comm] using Complex.mul_conj (ψ p)
+    calc
+      qb p * q p = (-(I * I)) * (c ^ 2) * (star (ψ p) * ψ p) := by dsimp [q, qb]; ring
+      _ = -(η : ℂ) * ((Complex.normSq (ψ p) : ℝ) : ℂ) := by rw [Complex.I_mul_I, hns, hη]; ring
+      _ = ((-η * Complex.normSq (ψ p) : ℝ) : ℂ) := by push_cast; ring
+  have hqt : partialT q p = I * c * partialT ψ p := by simp [q]
+  have hqx_fn : partialX q = fun z ↦ I * c * partialX ψ z := funext fun z ↦ by simp [q]
+  have hqxx : partialX (partialX q) p = I * c * partialX (partialX ψ) p := by
+    rw [hqx_fn, partialX_const_mul]
+  have hψt : DifferentiableAt ℝ (fun s ↦ ψ (p.1, s)) p.2 := differentiableAt_t_of_contDiff hψ p
+  have hψx_fn : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (partialX ψ) := contDiff_partialX_infty hψ
+  have hψxx : DifferentiableAt ℝ (fun y ↦ partialX ψ (y, p.2)) p.1 :=
+    differentiableAt_x_of_contDiff hψx_fn p
+  have px_star : ∀ {f : ℝ × ℝ → ℂ} {z : ℝ × ℝ},
+      DifferentiableAt ℝ (fun y ↦ f (y, z.2)) z.1 →
+      partialX (fun w ↦ star (f w)) z = star (partialX f z) := fun {f z} hf ↦ by
+    simpa [partialX_apply, Function.comp_def, Complex.conjCLE_apply] using
+      (Complex.conjCLE.hasFDerivAt.comp_hasDerivAt z.1 hf.hasDerivAt).deriv
+  have pt_star : ∀ {f : ℝ × ℝ → ℂ} {z : ℝ × ℝ},
+      DifferentiableAt ℝ (fun s ↦ f (z.1, s)) z.2 →
+      partialT (fun w ↦ star (f w)) z = star (partialT f z) := fun {f z} hf ↦ by
+    simpa [partialT_apply, Function.comp_def, Complex.conjCLE_apply] using
+      (Complex.conjCLE.hasFDerivAt.comp_hasDerivAt z.2 hf.hasDerivAt).deriv
+  have hqbt : partialT qb p = -I * c * star (partialT ψ p) := by
+    change partialT (fun z ↦ -I * c * star (ψ z)) p = _
+    rw [partialT_const_mul, pt_star hψt]
+  have hqbx_fn : partialX qb = fun z ↦ -I * c * star (partialX ψ z) := funext fun z ↦ by
+    change partialX (fun w ↦ -I * c * star (ψ w)) z = _
+    rw [partialX_const_mul, px_star (differentiableAt_x_of_contDiff hψ z)]
+  have hqbxx : partialX (partialX qb) p = -I * c * star (partialX (partialX ψ) p) := by
+    rw [hqbx_fn, partialX_const_mul, px_star hψxx]
+  have hVstar : star (V' (qb p * q p)) = V' (qb p * q p) := by
+    rw [hqbq, Complex.star_def, Complex.conj_eq_iff_im.mpr (hV'_real _)]
+  have hconj : -I * star (partialT ψ p) + star (partialX (partialX ψ) p) -
+      V' (qb p * q p) * star (ψ p) = 0 := by
+    have hs := congrArg star hp
+    rw [star_zero] at hs
+    have hV'c : star (V' (-(η : ℂ) * ((Complex.normSq (ψ p) : ℝ) : ℂ))) = V' (qb p * q p) := by
+      rw [← hVstar]; congr 1; rw [hqbq]; push_cast; ring
+    have hI : star I = -I := by simp
+    simp only [star_sub, star_add, star_mul, hV'c, hI] at hs
+    linear_combination hs
+  refine ⟨?_, ?_⟩
+  · rw [hqt, hqxx, hqbq]
+    have hp' : I * partialT ψ p + partialX (partialX ψ) p -
+        V' (((-η * Complex.normSq (ψ p) : ℝ) : ℂ)) * ψ p = 0 := by
+      simpa [Complex.ofReal_mul, Complex.ofReal_neg] using hp
+    calc
+      I * (I * c * partialT ψ p) + I * c * partialX (partialX ψ) p -
+          V' (((-η * Complex.normSq (ψ p) : ℝ) : ℂ)) * (I * c * ψ p)
+        = (I * c) * (I * partialT ψ p + partialX (partialX ψ) p -
+            V' (((-η * Complex.normSq (ψ p) : ℝ) : ℂ)) * ψ p) := by ring
+      _ = 0 := by rw [hp', mul_zero]
+  · rw [hqbt, hqbxx]
+    calc
+      -I * (-I * c * star (partialT ψ p)) + -I * c * star (partialX (partialX ψ) p) -
+          V' (qb p * q p) * (-I * c * star (ψ p))
+        = (-I * c) * (-I * star (partialT ψ p) + star (partialX (partialX ψ) p) -
+            V' (qb p * q p) * star (ψ p)) := by ring
+      _ = 0 := by rw [hconj, mul_zero]
+
+/-- Defocusing (`η = 1 > 0`, `c = i`) non-vacuity witness for `isMnlsSolution_of_isMaknsSolution`
+and `isMnlsSolution_aknsPotential_repaired` via `ψ(x, t) = exp(i(x - 3t))`. -/
+example :
+    let η : ℝ := 1; let c : ℂ := I;
+    let ψ : ℝ × ℝ → ℂ := fun p ↦ Complex.exp (I * (p.1 - 3 * p.2));
+    c ^ 2 = -(η : ℂ) ∧ c ≠ 0 ∧
+      IsMaknsSolution (deriv aknsPotential) (fun p ↦ I * c * ψ p) (fun p ↦ -I * c * star (ψ p)) ∧
+      IsMnlsSolution (fun Ival : ℂ ↦ 2 * (η : ℂ) * Ival) ψ := by
+  intro η c ψ
+  have hη : c ^ 2 = -(η : ℂ) := by simp [c, η, Complex.I_sq]
+  have hc : c ≠ 0 := Complex.I_ne_zero
+  have hψ_cd : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ := by
+    have hofReal1 : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun p : ℝ × ℝ ↦ (p.1 : ℂ)) :=
+      Complex.ofRealCLM.contDiff.comp contDiff_fst
+    have hofReal2 : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun p : ℝ × ℝ ↦ (p.2 : ℂ)) :=
+      Complex.ofRealCLM.contDiff.comp contDiff_snd
+    exact (Complex.contDiff_exp (𝕜 := ℝ) (n := ((⊤ : ℕ∞) : WithTop ℕ∞))).comp
+      (contDiff_const.mul (hofReal1.sub (contDiff_const.mul hofReal2)))
+  have hmnls : IsMnlsSolution (fun Ival : ℂ ↦ deriv aknsPotential (-(η : ℂ) * Ival)) ψ := by
+    rw [isMnlsSolution_iff]; intro p
+    have hns : ((Complex.normSq (ψ p) : ℝ) : ℂ) = 1 := by
+      have harg : (I * ((p.1 : ℂ) - 3 * (p.2 : ℂ))) = ((p.1 - 3 * p.2 : ℝ) : ℂ) * I := by
+        push_cast; ring
+      have hnorm : ‖ψ p‖ = 1 := by
+        dsimp [ψ]; rw [harg, Complex.norm_exp_ofReal_mul_I]
+      have hnsR : Complex.normSq (ψ p) = 1 := by rw [Complex.normSq_eq_norm_sq, hnorm, one_pow]
+      exact_mod_cast hnsR
+    have hψt : partialT ψ p = -3 * I * ψ p := by
+      have hid : HasDerivAt (fun s : ℝ ↦ (s : ℂ)) 1 p.2 :=
+        Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt p.2 (hasDerivAt_id p.2)
+      have h1 : HasDerivAt (fun s : ℝ ↦ I * ((p.1 : ℂ) - 3 * (s : ℂ))) (-(I * 3)) p.2 := by
+        simpa using ((hid.const_mul (3 : ℂ)).const_sub (p.1 : ℂ)).const_mul I
+      have he := (Complex.hasDerivAt_exp _).scomp p.2 h1
+      rw [partialT_apply]
+      change deriv (Complex.exp ∘ fun s : ℝ ↦ I * ((p.1 : ℂ) - 3 * (s : ℂ))) p.2 = _
+      rw [he.deriv]; dsimp [ψ, smul_eq_mul]; ring
+    have hψx_at : ∀ z : ℝ × ℝ, partialX ψ z = I * ψ z := fun z ↦ by
+      have hid : HasDerivAt (fun y : ℝ ↦ (y : ℂ)) 1 z.1 :=
+        Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt z.1 (hasDerivAt_id z.1)
+      have h1 : HasDerivAt (fun y : ℝ ↦ I * ((y : ℂ) - 3 * (z.2 : ℂ))) I z.1 := by
+        simpa using (hid.sub_const (3 * (z.2 : ℂ))).const_mul I
+      have he := (Complex.hasDerivAt_exp _).scomp z.1 h1
+      rw [partialX_apply]
+      change deriv (Complex.exp ∘ fun y : ℝ ↦ I * ((y : ℂ) - 3 * (z.2 : ℂ))) z.1 = _
+      rw [he.deriv]; dsimp [ψ, smul_eq_mul]
+    have hψxx : partialX (partialX ψ) p = -ψ p := by
+      rw [show partialX ψ = fun z ↦ I * ψ z from funext hψx_at, partialX_const_mul, hψx_at]
+      calc I * (I * ψ p) = (I * I) * ψ p := by ring
+        _ = -ψ p := by rw [Complex.I_mul_I]; ring
+    rw [hψt, hψxx, hns, deriv_aknsPotential]
+    simp only [η]; push_cast; ring_nf; rw [Complex.I_sq]; ring
+  have hmakns : IsMaknsSolution (deriv aknsPotential)
+      (fun p ↦ I * c * ψ p) (fun p ↦ -I * c * star (ψ p)) :=
+    isMaknsSolution_of_isMnlsSolution hψ_cd (fun r ↦ by rw [deriv_aknsPotential]; simp) hη hmnls
+  exact ⟨hη, hc, hmakns, isMnlsSolution_aknsPotential_repaired hη hc hmakns⟩
 
 /-! ### Shifted Parity Symmetry of Deformation `X` (`Xtr`) -/
 

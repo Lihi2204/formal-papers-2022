@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. L. Polyakov, "A note on the Canonical
-   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v1),
+   Ramsey Theorem and Ramsey ultrafilters", arXiv:2203.10293 (v2),
    https://arxiv.org/abs/2203.10293. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Data.Nat.Pairing
 
 This module formalizes the ultrafilter foundations and the congruence lemma for $n$-ary
 ultrafilter extensions from Section 2 of N. L. Polyakov, *"A note on the Canonical Ramsey Theorem
-and Ramsey ultrafilters"* (`arXiv:2203.10293v1`), under standard Lean axioms.
+and Ramsey ultrafilters"* (`arXiv:2203.10293v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ and Ramsey ultrafilters"* (`arXiv:2203.10293v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2203.10293v1`,
+Corresponds to Section 2 of `main.tex` (`arXiv:2203.10293v2`,
 lines 582–622 and 656–698):
 - Ramsey, selective, and Rudin–Keisler minimal ultrafilters (Section 2, paragraphs 1–3):
   `IsRamsey`, `IsRKMinimal`, `isSelective_iff_inj_or_const`, `isSelective_iff_isRKMinimal`,

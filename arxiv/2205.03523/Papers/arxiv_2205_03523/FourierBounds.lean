@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Shih Yu Chang, "Random Parametrization Double Tensors Integrals and Their Applications",
-arXiv:2205.03523 (v2), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
+arXiv:2205.03523 (v1), https://arxiv.org/abs/2205.03523. Original paper copyright (c) 2022 Shih Yu
 Chang, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 This module formalizes the one-dimensional $H^1(\mathbb{R})$ Fourier $L^1$ estimate, pointwise
 Fourier synthesis inversion, and smoothness and $H^1(\mathbb{R})$ integrability of the hyperbolic
 multiplier kernels in Shih Yu Chang, *Random Parametrization Double Tensors Integrals and Their
-Applications* (`arXiv:2205.03523v2`).
+Applications* (`arXiv:2205.03523v1`).
 
 Given $g, dg \in L^2(\mathbb{R}, \mathbb{C})$ satisfying $g(b) - g(a) = \int_a^b dg(t)\,\mathrm{d}t$
 for all $a, b \in \mathbb{R}$, both the unitary $L^2$ Fourier transform
@@ -62,12 +62,12 @@ membership for the hyperbolic multiplier kernels `smoothExpDiffRatio` and `expSu
 
 ## Source correspondence
 
-* `paraDTI_v2.tex` (`arXiv:2205.03523v2`), Section 3:
+* `paraDTI_v2.tex` (`arXiv:2205.03523v1`), Section 3:
   * `\label{lma:FT bound}` — `lemma3_unitaryFourierL2_l1_bound`,
     `lemma3_unitaryFourierL2_l1_bound_of_hasDerivAt`, `fourierSynthesisDensity_l1_bound`.
   * `\label{eq2:cor:bound for psi norm Fourier}` — `eq_integral_fourierSynthesisDensity`,
     `eq_integral_fourierSynthesisDensity_of_hasDerivAt`.
-* `paraDTI_v2.tex` (`arXiv:2205.03523v2`), Section 6:
+* `paraDTI_v2.tex` (`arXiv:2205.03523v1`), Section 6:
   * `\label{eq2:thm:11lma}`,
     `\label{eq2:thm:17lma}` — `rawExpDiffRatio`, `smoothExpDiffRatio`,
     `contDiff_smoothExpDiffRatio`, `memLp_smoothExpDiffRatio`, `memLp_deriv_smoothExpDiffRatio`,

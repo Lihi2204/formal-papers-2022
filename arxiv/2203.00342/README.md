@@ -1,5 +1,7 @@
 # Gradient Descent Is Optimal Under Lower Restricted Secant Inequality And Upper Error Bound
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2203.00342` (NeurIPS 2022 camera-ready LaTeX source).
 
 ## Formalization Notes
@@ -62,7 +64,7 @@ Bound"* (`arXiv:2203.00342`, https://arxiv.org/abs/2203.00342).
 - **Authors**: Charles Guille-Escuret, Adam Ibrahim, Baptiste Goujaud, and Ioannis Mitliagkas
 - **Copyright**: Copyright © 2022 Charles Guille-Escuret, Adam Ibrahim, Baptiste Goujaud, and
   Ioannis Mitliagkas (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2203.00342 (`arXiv:2203.00342`, staged NeurIPS 2022 camera-ready
+- **Source**: https://arxiv.org/abs/2203.00342 (`arXiv:2203.00342v3`, staged NeurIPS 2022 camera-ready
   source; published in *Advances in Neural Information Processing Systems* 35 (2022),
   pp. 24893–24904)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`,

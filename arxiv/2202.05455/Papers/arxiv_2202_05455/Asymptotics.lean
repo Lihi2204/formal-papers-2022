@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Helmut Prodinger, "Deepest nodes in marked
-   ordered trees", arXiv:2202.05455 (v1), https://arxiv.org/abs/2202.05455. Original paper
+   ordered trees", arXiv:2202.05455 (v2), https://arxiv.org/abs/2202.05455. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module bridges the formal power series generating functions of `GeneratingF
 Flajolet–Odlyzko singularity transfer
 (`Combinatorics.Analytic.isEquivalent_coeff_of_deltaDomain_real`)
 to establish the main asymptotic theorems of Helmut Prodinger's paper
-*"Deepest nodes in marked ordered trees"* (`arXiv:2202.05455v1`, Section 4), and verifies the
+*"Deepest nodes in marked ordered trees"* (`arXiv:2202.05455v2`, Section 4), and verifies the
 illustrative example in Figures 1–3.
 
 ## Main declarations
@@ -51,7 +51,7 @@ illustrative example in Figures 1–3.
 - `Papers.arxiv_2202_05455.bigtreeExample` and
   `Papers.arxiv_2202_05455.fig_bigtree_witness`: formal verification of the 16-node marked
   ordered tree and corresponding decorated and skew Dyck paths in Figures 1–3 of
-  `arXiv:2202.05455v1`.
+  `arXiv:2202.05455v2`.
 
 ## Source correspondence
 

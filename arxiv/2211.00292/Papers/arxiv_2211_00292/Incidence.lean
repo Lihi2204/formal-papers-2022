@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Tran, Sansen Wei, Claire Donnat, "The
    Generalized Elastic Net for least squares regression with network-aligned signal and
-   correlated design", arXiv:2211.00292 (v1), https://arxiv.org/abs/2211.00292, DOI:
+   correlated design", arXiv:2211.00292 (v2), https://arxiv.org/abs/2211.00292, DOI:
    https://doi.org/10.1109/TSIPN.2025.3617171. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ projector decompositions and `(∞, 1)` inner-product bounds, pseudoinverse colu
 `invScalingFactor` (`ρ(Γ)`) and `projInvScalingFactor`, positive compatibility factors
 `compatibilityFactor` (`k_S`), oriented incidence matrices `graphIncMatrix` and `stdGraphIncMatrix`,
 Laplacian factorization `Γᵀ Γ = L`, nullity `dim ker Γ = n_c`, and signed-permutation and
-graph-isomorphism invariance of `invScalingFactor` from `arXiv:2211.00292v1`.
+graph-isomorphism invariance of `invScalingFactor` from `arXiv:2211.00292v2`.
 
 ## Main declarations
 
@@ -38,12 +38,12 @@ graph-isomorphism invariance of `invScalingFactor` from `arXiv:2211.00292v1`.
 
 ## Source correspondence
 
-- `arXiv:2211.00292v1`, Section 1.5 `\label{subsection:def}`,
+- `arXiv:2211.00292v2`, Section 1.5 `\label{subsection:def}`,
   `\label{eq:compatibility-factor}`: `kerProj`, `kerDim`, `pinvCol`, `invScalingFactor`,
   `projInvScalingFactor`, `compatibilityFactor`, `graphIncMatrix`, `stdGraphIncMatrix`,
   `transpose_mul_graphIncMatrix_eq_lapMatrix`, `kerDim_graphIncMatrix_eq_card_connectedComponent`,
   `edgeCount_le_sq`.
-- `arXiv:2211.00292v1`, Appendix A `\label{eq:stopping-point}`, `\label{eq:chain2}`:
+- `arXiv:2211.00292v2`, Appendix A `\label{eq:stopping-point}`, `\label{eq:chain2}`:
   `eq_proj_add_sub_proj_pinv_of_mul_kerProj_eq_zero`, `inner_le_proj_norm_add_pinv_linfty_mul_l1`.
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pagdame Tiebekabe, Serge Adonsou, "On
    Pillai's problem involving two linear recurrent sequences : Padovan and Fibonacci",
-   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v1, DOI:
+   arXiv:2207.11331, https://arxiv.org/abs/2207.11331v2, DOI:
    https://doi.org/10.26637/mjm1003/003. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,9 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2207_11331.PadovanFibonacci
-public import Papers.arxiv_2207_11331.TranscendentalTools
+public import Mathlib.FieldTheory.IntermediateField.Algebraic
+public import TauCeti.NumberTheory.Height.Absolute
 
-import Mathlib.FieldTheory.IntermediateField.Algebraic
+import Papers.arxiv_2207_11331.TranscendentalTools
 import Mathlib.Tactic
 import TauCeti.RingTheory.Polynomial.Primitive
 
@@ -23,7 +24,7 @@ import TauCeti.RingTheory.Polynomial.Primitive
 
 This module formalizes the Section 3 setup and Section 3.1 analytic bound for Pagdame Tiebekabe
 and Serge Adonsou, *On Pillai's problem involving two linear recurrent sequences : Padovan and
-Fibonacci* (`arXiv:2207.11331v1`). Monotonicity reductions, exponential and logarithmic bounds,
+Fibonacci* (`arXiv:2207.11331v2`). Monotonicity reductions, exponential and logarithmic bounds,
 degree-6 field constructions over $\mathbb{K} = \mathbb{Q}(\sqrt{5}, \alpha)$, $\mathbb{Q}$-linear
 independence and nonvanishing of $\Lambda, \Lambda_1, \Lambda_2, \Lambda_3$, Mahler/Weil height
 evaluations, and Binet tail bounds are proved under standard Lean axioms; the three-stage Matveev
@@ -49,18 +50,17 @@ megatheorem `PaperLib.NumberField.matveev_reducedDegree_linearForm_log`).
 ## Source correspondence
 
 * `main.tex`, Section 3, lines 227–250:
-  `\eqref{ppeq:Fibonacci_2}`, `\eqref{ppeq:maj_n}`, `\eqref{ppeq:min_n}`, `\eqref{ppeq:bound_n}`,
-  and $m < 2n$.
+  Eqs. (9), (10a), (10b), (11), and $m < 2n$.
 * `main.tex`, Section 3.1, lines 251–471:
-  `\eqref{ppnumer_ineq}`, `\eqref{ppeq:Lambda}`, $\mathbb{K} = \mathbb{Q}(\sqrt{5}, \alpha)$,
-  heights, nonvanishing, `\eqref{eq:Lambda_1}`, `\eqref{ppeq:Lambda_2}`, `\eqref{min}`,
-  `\eqref{max}`, `\eqref{eq:lambda_3}`, and analytic upper bound $n < 7 \cdot 10^{47}$.
+  Eqs. (12), (13), $\mathbb{K} = \mathbb{Q}(\sqrt{5}, \alpha)$,
+  heights, nonvanishing, Eqs. (14), (16), (17a), (17b), (18),
+  and analytic upper bound $n < 7 \cdot 10^{47}$.
 
 ## Formalization Notes
 
-* Section 3, Eq. (11) (`\eqref{ppeq:bound_n}`, `main.tex` L245): $m - 1$ and $m - 7$ are
+* Section 3, Eq. (11) (`main.tex` L245): $m - 1$ and $m - 7$ are
   transposed (`not_printed_bound_n_twentyFour_fifteen`; repaired in `pillai_bound_n`).
-* Section 3.1, Eq. (15)/(17b) (`\eqref{ppmaj_h(gamma_1)}`, `\eqref{max}`, `main.tex` L359–373,
+* Section 3.1, Eqs. (15) and (17b) (`main.tex` L359–373,
   L433): Case 1 rounds down $4.225 \cdot 10^{13}$ to $4.22 \cdot 10^{13}$ (`pillai_step2_max_lt`).
 * Section 3.1 (`main.tex` L468–470): omits $\log \delta$ when comparing $\log |\Lambda_3|$ with
   Eq. (18); `pillai_step3_log_bound` and `pillai_analytic_bound` give $n < 7 \cdot 10^{47}$.

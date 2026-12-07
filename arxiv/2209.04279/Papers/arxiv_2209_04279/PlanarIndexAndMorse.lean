@@ -65,7 +65,7 @@ field* (`arXiv:2209.04279`, Section 1 item 3 and Section 2):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,7 +102,7 @@ theorem planarPoincareIndex_eq_sign_det {g : ℂ → ℂ} (hg : Continuous g) {z
     (PoincareHopf.continuous_totalSpaceMk_model hg) hgz hA hdet
 
 /-- Planar Poincaré index of a continuous vector field `v : ℝ² → ℝ²` at `z : ℝ²`. -/
-def planarPoincareIndexR2 (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+@[expose] def planarPoincareIndexR2 (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (hv : Continuous v) (z : EuclideanSpace ℝ (Fin 2)) : ℤ :=
   planarPoincareIndex
     (fun w ↦ euclideanFin2EquivComplex (v (euclideanFin2EquivComplex.symm w)))

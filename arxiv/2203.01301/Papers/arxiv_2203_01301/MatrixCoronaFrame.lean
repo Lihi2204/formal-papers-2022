@@ -19,7 +19,7 @@ public import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes Subsection 2.1 Part 2 (lines 513–695 of
 `main.tex`) of *Frames of iterations and vector-valued model
-spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v1`):
+spaces* by Carlos Cabrelli, Ursula Molter, and Daniel Suárez (`arXiv:2203.01301v3`):
 1. **Theorem 2.6 (`matrixcorona`, Fuhrmann–Vasyunin Matrix Corona Theorem)**:
    `hInftyMatrix_corona_iff`, `hInftyMatrix_alg_corona_iff`, `hInftyMatrix_bezout_iff_evalDisk`.
 2. **Proposition 2.7 (`manyy`)**: equivalence between lower boundedness of $T_{F^*}$ on $K_\Theta$,
@@ -255,7 +255,7 @@ private lemma sum_mul_coronaCofactorMatrix {m q : ℕ} (F : Fin q → HInftyMatr
               if α l = p then F p.1 i p.2 * (coronaMinorMatrix F α).adjugate l s else 0).symm
   rw [hswap]; exact Finset.sum_congr rfl fun l _ ↦ by simp [Finset.sum_ite_eq, coronaMinorMatrix]
 /-- **Theorem 2.6 (`matrixcorona`, Fuhrmann–Vasyunin Matrix Corona Theorem, lines 517–525 of
-`arXiv:2203.01301v1`)**: for $F_1, \dots, F_q \in (H^\infty)^{m \times m}$, there exist $B_1, \dots,
+`arXiv:2203.01301v3`)**: for $F_1, \dots, F_q \in (H^\infty)^{m \times m}$, there exist $B_1, \dots,
 B_q \in (H^\infty)^{m \times m}$ such that $\sum_{j=1}^q F_j(z) B_j(z) = I_{\mathbb{C}^m}$ on
 $\mathbb{D}$ if and only if there exists $\eta > 0$ such that $\sum_{j=1}^q \|F_j(z)^* c\|^2 \ge
 \eta^2 \|c\|^2$ on $\mathbb{D}$. -/
@@ -423,7 +423,7 @@ theorem hInftyMatrix_alg_corona_iff {m q : ℕ} (F : Fin q → HInftyMatrix m m)
 /-! ### Section 2: Proposition 2.7 (`manyy`) -/
 /-- The vector $\vec{c}_z = \vec{c} k_z \in (H^2)^m$ formed by scaling the normalized Szegő
 reproducing kernel $k_z \in H^2$ at $z \in B(0, 1)$ by $\vec{c} \in \mathbb{C}^m$ (lines 547–555 of
-`arXiv:2203.01301v1`). -/
+`arXiv:2203.01301v3`). -/
 noncomputable def vecNormalizedKernel {m : ℕ}
     (w : Metric.ball (0 : ℂ) 1) (c : EuclideanSpace ℂ (Fin m)) : FinHardySpace m :=
   ∑ i : Fin m, lp.singleContinuousLinearMap ℂ (fun _ : Fin m ↦ TauCeti.HardySpace) 2 i
@@ -450,7 +450,7 @@ theorem norm_vecNormalizedKernel {m : ℕ}
     exact h1.trans (PiLp.norm_sq_eq_of_L2 (fun _ : Fin m ↦ ℂ) c).symm
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 /-- Action of $T_{F^*}$ on $\vec{c}_z = \vec{c} k_z$: $T_{F^*}(\vec{c} k_z) = (F(z)^* \vec{c}) k_z$
-(line 549 of `arXiv:2203.01301v1`). -/
+(line 549 of `arXiv:2203.01301v3`). -/
 theorem matrixToeplitzStar_vecNormalizedKernel {m k : ℕ}
     (F : HInftyMatrix m k) (w : Metric.ball (0 : ℂ) 1) (c : EuclideanSpace ℂ (Fin m)) :
     matrixToeplitzStar F (vecNormalizedKernel w c) =
@@ -465,7 +465,7 @@ theorem matrixToeplitzStar_vecNormalizedKernel {m k : ℕ}
     TauCeti.adjoint_toeplitz_reproducingKernel (F i j).2 w, ← evalHInftyDisk_def]
   simp only [RCLike.star_def, smul_smul]; congr 1; ring
 /-- Norm identity $\|T_{F^*}(\vec{c} k_z)\|_{(H^2)^k} = \|F(z)^* \vec{c}\|_{\mathbb{C}^k}$
-(equations `(551)`–`(554)` of `arXiv:2203.01301v1`). -/
+(equations `(551)`–`(554)` of `arXiv:2203.01301v3`). -/
 theorem norm_matrixToeplitzStar_vecNormalizedKernel {m k : ℕ}
     (F : HInftyMatrix m k) (w : Metric.ball (0 : ℂ) 1) (c : EuclideanSpace ℂ (Fin m)) :
     ‖matrixToeplitzStar F (vecNormalizedKernel w c)‖ =
@@ -547,7 +547,7 @@ private lemma toeplitz_lowerBound_of_hInftyMatrix_bezout {m k : ℕ}
     _ ≤ ‖matrixToeplitzStar A‖ * ‖matrixToeplitzStar F h‖ := (matrixToeplitzStar A).le_opNorm _
     _ ≤ M * ‖matrixToeplitzStar F h‖ :=
         mul_le_mul_of_nonneg_right (by dsimp [M]; linarith) (norm_nonneg _)
-/-- **Proposition 2.7 `(1) ↔ (2)`** (`manyy`, lines 528–560 of `arXiv:2203.01301v1`): for a rigid
+/-- **Proposition 2.7 `(1) ↔ (2)`** (`manyy`, lines 528–560 of `arXiv:2203.01301v3`): for a rigid
 matrix $\Theta \in (H^\infty)^{m \times m}$ and $F \in (H^\infty)^{m \times k}$, $T_{F^*}$ is
 bounded below on $K_\Theta$ if and only if $\|F(z)^* c\|^2 + \|\Theta(z)^* c\|^2 \ge \eta^2 \|c\|^2$
 for some $\eta > 0$ and all $z \in \mathbb{D}$, $c \in \mathbb{C}^m$. -/
@@ -581,7 +581,7 @@ theorem toeplitz_lowerBound_sq_on_vecModelSpace_iff_pointwise_lowerBound {m k : 
     rw [mul_pow] at hsq; linarith
   · intro h2; obtain ⟨A, B, hbez⟩ := exists_hInftyMatrix_bezout_of_pointwise_lowerBound Θ F h2
     exact toeplitz_lowerBound_of_hInftyMatrix_bezout Θ F hbez
-/-- **Proposition 2.7 `(2) ↔ (3)`** (`manyy`, lines 528–584 of `arXiv:2203.01301v1`): for a rigid
+/-- **Proposition 2.7 `(2) ↔ (3)`** (`manyy`, lines 528–584 of `arXiv:2203.01301v3`): for a rigid
 matrix $\Theta \in (H^\infty)^{m \times m}$ and $F \in (H^\infty)^{m \times k}$, $F(z) F(z)^* +
 \Theta(z) \Theta(z)^* \ge \eta^2 I_{\mathbb{C}^m}$ uniformly on $\mathbb{D}$ if and only if there
 exist $A \in (H^\infty)^{k \times m}$ and $B \in (H^\infty)^{m \times m}$ such that $F(z) A(z) +
@@ -607,7 +607,7 @@ theorem pointwise_lowerBound_iff_exists_hInftyMatrix_bezout {m k : ℕ}
     obtain ⟨δ, hδ, hb⟩ := toeplitz_lowerBound_of_hInftyMatrix_bezout Θ F hbez
     refine ⟨δ, hδ, fun h hh ↦ ?_⟩; rw [← mul_pow]
     exact (sq_le_sq₀ (mul_nonneg hδ.le (norm_nonneg h)) (norm_nonneg _)).mpr (hb h hh)
-/-- **Proposition 2.7 `(1) ↔ (3)`** (`manyy`, lines 528–584 of `arXiv:2203.01301v1`). -/
+/-- **Proposition 2.7 `(1) ↔ (3)`** (`manyy`, lines 528–584 of `arXiv:2203.01301v3`). -/
 theorem toeplitz_lowerBound_sq_on_vecModelSpace_iff_exists_hInftyMatrix_bezout {m k : ℕ}
     {Θ : HInftyMatrix m m} (hΘ : IsRigidMatrix Θ) (F : HInftyMatrix m k) :
     (∃ δ : ℝ, 0 < δ ∧ ∀ h ∈ vecModelSpace Θ, δ ^ 2 * ‖h‖ ^ 2 ≤ ‖matrixToeplitzStar F h‖ ^ 2) ↔
@@ -620,7 +620,7 @@ theorem toeplitz_lowerBound_sq_on_vecModelSpace_iff_exists_hInftyMatrix_bezout {
 /-! ### Section 3: Theorem 2.8 (`coronaframe`) -/
 /-- The $j$-th column $\vec{f}_j \in (H^\infty)^m \subset (H^2)^m$ of an analytic multiplier matrix
 $F = [\vec{f}_1, \dots, \vec{f}_k] \in (H^\infty)^{m \times k}$ (Theorem 2.8, line 594 of
-`arXiv:2203.01301v1`). -/
+`arXiv:2203.01301v3`). -/
 noncomputable def hInftyMatrixCol {m k : ℕ} (F : HInftyMatrix m k) (j : Fin k) : FinHardySpace m :=
   ∑ i : Fin m, lp.singleContinuousLinearMap ℂ (fun _ : Fin m ↦ TauCeti.HardySpace) 2 i
     (TauCeti.toeplitz (F i j).1 (TauCeti.hardyBasis 0))
@@ -657,7 +657,7 @@ theorem finHardyShift_pow_hInftyMatrixCol {m k : ℕ} (F : HInftyMatrix m k) (n 
         finHardyShift k ((vecUnilateralShift (Fin k) ^ r) (vecHardyStdBasis j)) := by
       rw [pow_succ']; rfl
     rw [h1, ih, finHardyShift_matrixToeplitz_apply, ← h2]
-/-- Equation `(2.8)` (lines 606–609 of `arXiv:2203.01301v1`): when $\vec{g}_j = P_{K_\Theta}
+/-- Equation `(2.8)` (lines 606–609 of `arXiv:2203.01301v3`): when $\vec{g}_j = P_{K_\Theta}
 \vec{f}_j$ for the columns $\vec{f}_j$ of $F \in (H^\infty)^{m \times k}$, $T_{G^*}|_{K_\Theta} =
 T_{F^*}|_{K_\Theta}$ on $(H^\infty)^m \cap K_\Theta$. -/
 theorem colMatrixToeplitzStar_eq_matrixToeplitzStar_of_eq_starProjection {m k : ℕ}
@@ -814,7 +814,7 @@ private lemma exists_hInftyMatrix_of_intertwining_synthesis {m k : ℕ}
   choose Fj hFj using hcol
   exact ⟨Matrix.of fun i j ↦ Fj j i 0, fun j ↦ hFj j⟩
 /-- **Theorem 2.8 Part 1 (`coronaframe`, Bessel characterization, lines 586–592 and 597–605 of
-`arXiv:2203.01301v1`)**: for a rigid matrix $\Theta \in (H^\infty)^{m \times m}$ and $\vec{g}_1,
+`arXiv:2203.01301v3`)**: for a rigid matrix $\Theta \in (H^\infty)^{m \times m}$ and $\vec{g}_1,
 \dots, \vec{g}_k \in K_\Theta$, the orbit family $\mathcal{F} = \{S_\Theta^n \vec{g}_j : n \in
 \mathbb{N}, 1 \le j \le k\}$ is a Bessel sequence in $K_\Theta$ if and only if there exists $F =
 [\vec{f}_1, \dots, \vec{f}_k] \in (H^\infty)^{m \times k}$ such that $\vec{g}_j =
@@ -877,7 +877,7 @@ theorem vecCompressedShift_orbit_isHilbertFrame_iff_pointwise_lowerBound_of_eq_s
   (vecCompressedShift_orbit_isHilbertFrame_iff_toeplitz_lowerBound_of_eq_starProjection
     Θ F g hg).trans (toeplitz_lowerBound_sq_on_vecModelSpace_iff_pointwise_lowerBound hΘ F)
 /-- **Theorem 2.8 Part 2 (`coronaframe`, Frame characterization via condition `(1)` of Proposition
-2.7, lines 586–612 of `arXiv:2203.01301v1`)**. -/
+2.7, lines 586–612 of `arXiv:2203.01301v3`)**. -/
 theorem vecCompressedShift_orbit_isHilbertFrame_iff_toeplitz_lowerBound {m k : ℕ}
     {Θ : HInftyMatrix m m} (hΘ : IsRigidMatrix Θ) (g : Fin k → vecModelSpace Θ) :
     (∃ A B : ℝ, IsHilbertFrame ℂ (unilateralOrbit (vecCompressedShift Θ) g) A B) ↔
@@ -897,7 +897,7 @@ theorem vecCompressedShift_orbit_isHilbertFrame_iff_toeplitz_lowerBound {m k : �
     exact (vecCompressedShift_orbit_isHilbertFrame_iff_toeplitz_lowerBound_of_eq_starProjection
       Θ F g hF).mpr hlow
 /-- **Theorem 2.8 Part 2 (`coronaframe`, Frame characterization via condition `(2)` of Proposition
-2.7, lines 586–612 of `arXiv:2203.01301v1`)**: for a rigid matrix $\Theta \in (H^\infty)^{m \times
+2.7, lines 586–612 of `arXiv:2203.01301v3`)**: for a rigid matrix $\Theta \in (H^\infty)^{m \times
 m}$ and $\vec{g}_1, \dots, \vec{g}_k \in K_\Theta$, the orbit family $\mathcal{F} = \{S_\Theta^n
 \vec{g}_j : n \in \mathbb{N}, 1 \le j \le k\}$ is a frame for $K_\Theta$ if and only if there exists
 $F = [\vec{f}_1, \dots, \vec{f}_k] \in (H^\infty)^{m \times k}$ such that $\vec{g}_j =
@@ -917,7 +917,7 @@ theorem vecCompressedShift_orbit_isHilbertFrame_iff {m k : ℕ}
     fun ⟨F, hF, hlow⟩ ↦ ⟨F, hF,
       (toeplitz_lowerBound_sq_on_vecModelSpace_iff_pointwise_lowerBound hΘ F).mpr hlow⟩⟩
 /-- **Theorem 2.8 Part 2 (`coronaframe`, Frame characterization via condition `(3)` of Proposition
-2.7, lines 586–612 of `arXiv:2203.01301v1`)**. -/
+2.7, lines 586–612 of `arXiv:2203.01301v3`)**. -/
 theorem vecCompressedShift_orbit_isHilbertFrame_iff_exists_hInftyMatrix_bezout {m k : ℕ}
     {Θ : HInftyMatrix m m} (hΘ : IsRigidMatrix Θ) (g : Fin k → vecModelSpace Θ) :
     (∃ A B : ℝ, IsHilbertFrame ℂ (unilateralOrbit (vecCompressedShift Θ) g) A B) ↔
@@ -979,7 +979,7 @@ theorem isInnerMatrix_scalarHInftyMatrix {u : TauCeti.hardyMultiplierAlgebra}
     scalarHInftyMatrix_apply, Fin.sum_univ_one, Matrix.one_apply_eq, RCLike.star_def]
   rw [Complex.conj_mul', ← Complex.ofReal_pow, ht, one_pow, Complex.ofReal_one]
 /-- If $u \in H^\infty$ is either $0$ or an inner multiplier (Example 2.9, line 621 of
-`arXiv:2203.01301v1`), then $[u] \in (H^\infty)^{1 \times 1}$ is a rigid matrix. -/
+`arXiv:2203.01301v3`), then $[u] \in (H^\infty)^{1 \times 1}$ is a rigid matrix. -/
 theorem isRigidMatrix_scalarHInftyMatrix {u : TauCeti.hardyMultiplierAlgebra}
     (hu : u = 0 ∨ TauCeti.IsInnerMultiplier u.1) : IsRigidMatrix (scalarHInftyMatrix u) := by
   rcases hu with rfl | hu
@@ -998,7 +998,7 @@ private lemma norm_toEuclideanLin_conjTranspose_rowHInftyMatrix_sq {k : ℕ}
     Fin.sum_univ_one, Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ ↦ by
     simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, mul_pow]
-/-- **Example 2.9 (`exx1`, lines 619–630 of `arXiv:2203.01301v1`)**: for $u \in H^\infty$ inner or
+/-- **Example 2.9 (`exx1`, lines 619–630 of `arXiv:2203.01301v3`)**: for $u \in H^\infty$ inner or
 zero and $f_1, \dots, f_k \in H^\infty$, the $S_u$-orbits of $g_j = (I - T_u T_{\bar{u}}) f_j =
 P_{K_u}(f_j e_0)$ form a frame for $K_u$ if and only if there exists $\eta > 0$ such that
 $\sum_{j=1}^k |f_j(z)|^2 + |u(z)|^2 \ge \eta^2$ for all $z \in \mathbb{D}$. -/
@@ -1029,7 +1029,7 @@ theorem scalarModelSpace_orbit_isHilbertFrame_iff {k : ℕ}
       mul_one, mul_one, mul_one] at h1
   · rw [norm_toEuclideanLin_conjTranspose_rowHInftyMatrix_sq, hu_eq, ← add_mul]
     exact mul_le_mul_of_nonneg_right (hlow z hz) (sq_nonneg ‖c‖)
-/-- **Example 2.9 (`exx1`, Avoiding repetitions, lines 631–632 of `arXiv:2203.01301v1`)**: for an
+/-- **Example 2.9 (`exx1`, Avoiding repetitions, lines 631–632 of `arXiv:2203.01301v3`)**: for an
 inner multiplier $u \in H^\infty$ and $f_1, \dots, f_k \in H^\infty$, $P_{K_u}(f_i e_0) =
 P_{K_u}(f_j e_0)$ if and only if $f_i - f_j \in u H^\infty$. -/
 theorem scalarModelSpace_starProjection_eq_iff_sub_mem_ideal {k : ℕ}
@@ -1094,7 +1094,7 @@ theorem scalarModelSpace_starProjection_eq_iff_sub_mem_ideal {k : ℕ}
       simpa only [TauCeti.hardyMultiplierHom_apply, mul_apply_eq_comp] using
         (DFunLike.congr_fun (map_mul TauCeti.hardyMultiplierHom u q) (TauCeti.hardyBasis 0)).symm
     rw [hmul, ← hq, Subalgebra.coe_sub, map_sub, sub_apply]
-/-- **Example 2.9 (`exx1`, Minimality of orbit frames, lines 633–635 of `arXiv:2203.01301v1`)**: if
+/-- **Example 2.9 (`exx1`, Minimality of orbit frames, lines 633–635 of `arXiv:2203.01301v3`)**: if
 removing $f_{j_0}$ from $\{f_j\}$ breaks the uniform positive lower bound with $|u(z)|^2$ on
 $\mathbb{D}$, then extracting the $j_0$-th orbit $\{S_u^n g_{j_0}\}$ leaves a family that is no
 longer a frame for $K_u$. -/
@@ -1113,7 +1113,7 @@ theorem scalarModelSpace_orbit_minimal_of_corona_minimal {k : ℕ}
   rw [scalarModelSpace_orbit_isHilbertFrame_iff hu (f ∘ j₀.succAbove) (g ∘ j₀.succAbove)
     (fun s ↦ hg (j₀.succAbove s))]
   exact hmin
-/-- **Example 2.9 (`exx1`, Case $u \equiv 0$, lines 637–639 of `arXiv:2203.01301v1`)**: when $u =
+/-- **Example 2.9 (`exx1`, Case $u \equiv 0$, lines 637–639 of `arXiv:2203.01301v3`)**: when $u =
 0$, a single orbit $\{S^n g\}$ is a frame if and only if $g$ is generated by an invertible analytic
 multiplier $f \in (H^\infty)^{-1}$. -/
 theorem unilateralShift_single_orbit_isHilbertFrame_iff_isUnit
@@ -1143,11 +1143,11 @@ theorem unilateralShift_single_orbit_isHilbertFrame_iff_isUnit
         evalHInftyMatrixDisk_apply, scalarHInftyMatrix_apply, evalHInftyDisk_zero, zero_mul,
         add_zero, Matrix.one_apply_eq, ← evalHInftyDisk_mul _ _ hz, ha, evalHInftyDisk_one hz]
 /-- The $2 \times 2$ diagonal analytic matrix $\Theta = \mathrm{diag}(b_1, b_2) \in (H^\infty)^{2
-\times 2}$ of Example 2.10 (lines 649–654 of `arXiv:2203.01301v1`). -/
+\times 2}$ of Example 2.10 (lines 649–654 of `arXiv:2203.01301v3`). -/
 @[expose] def diagTwoHInftyMatrix (b₁ b₂ : TauCeti.hardyMultiplierAlgebra) : HInftyMatrix 2 2 :=
   Matrix.of ![![b₁, 0], ![0, b₂]]
 /-- The $2 \times 1$ column matrix $F = \begin{pmatrix} 1 \\ 1 \end{pmatrix} \in (H^\infty)^{2
-\times 1}$ of Example 2.10 (line 657 of `arXiv:2203.01301v1`). -/
+\times 1}$ of Example 2.10 (line 657 of `arXiv:2203.01301v3`). -/
 @[expose] def onesColTwoHInftyMatrix : HInftyMatrix 2 1 := Matrix.of fun _ _ ↦ 1
 /-- If $b_1, b_2 \in H^\infty$ are inner multipliers, then $\mathrm{diag}(b_1, b_2) \in
 (H^\infty)^{2 \times 2}$ is an inner matrix. -/
@@ -1193,7 +1193,7 @@ private lemma sq_sub_add_min_ge_div_sixteen {a b δ : ℝ} (ha : 0 ≤ a) (hb : 
       have : (δ / 4) ^ 2 = δ ^ 2 / 16 := by ring
       rw [this]; nlinarith
     linarith
-/-- **Example 2.10 Corona lower bound (`exx2`, lines 657–665 of `arXiv:2203.01301v1`)**: for inner
+/-- **Example 2.10 Corona lower bound (`exx2`, lines 657–665 of `arXiv:2203.01301v3`)**: for inner
 multipliers $b_1, b_2 \in H^\infty$ satisfying $|b_1(z)|^2 + |b_2(z)|^2 \ge \delta^2 > 0$ on
 $\mathbb{D}$, $\Theta = \mathrm{diag}(b_1, b_2)$, and $F = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$,
 $$\|F(z)^* c\|_{\mathbb{C}^1}^2 + \|\Theta(z)^* c\|_{\mathbb{C}^2}^2 \ge \frac{\delta^2}{16}
@@ -1264,12 +1264,12 @@ theorem diagTwoHInftyMatrix_corona_lowerBound {b₁ b₂ : TauCeti.hardyMultipli
     have hsub_symm : (‖c 1‖ - ‖c 0‖) ^ 2 = (‖c 0‖ - ‖c 1‖) ^ 2 := by ring
     linarith
 /-- The single orbit generator $\vec{g} := P_{K_\Theta} \begin{pmatrix} 1 \\ 1 \end{pmatrix} \in
-K_\Theta$ of Example 2.10 (line 669 of `arXiv:2203.01301v1`). -/
+K_\Theta$ of Example 2.10 (line 669 of `arXiv:2203.01301v3`). -/
 @[expose] noncomputable def diagTwoGenerator (b₁ b₂ : TauCeti.hardyMultiplierAlgebra) :
     Fin 1 → vecModelSpace (diagTwoHInftyMatrix b₁ b₂) :=
   fun _ ↦ (vecModelSpace (diagTwoHInftyMatrix b₁ b₂)).orthogonalProjectionOnto
     (hInftyMatrixCol onesColTwoHInftyMatrix 0)
-/-- **Example 2.10 (`exx2`, Single orbit frame, lines 666–672 of `arXiv:2203.01301v1`)**: for inner
+/-- **Example 2.10 (`exx2`, Single orbit frame, lines 666–672 of `arXiv:2203.01301v3`)**: for inner
 multipliers $b_1, b_2 \in H^\infty$ with $\inf_{\mathbb{D}} (|b_1|^2 + |b_2|^2) \ge \delta^2 > 0$,
 the single $S_\Theta$-orbit of $\vec{g} = P_{K_\Theta} \begin{pmatrix} 1 \\ 1 \end{pmatrix}$ is a
 frame for $K_\Theta$. -/
@@ -1283,7 +1283,7 @@ theorem diagTwoHInftyMatrix_single_orbit_isHilbertFrame {b₁ b₂ : TauCeti.har
   rw [vecCompressedShift_orbit_isHilbertFrame_iff_pointwise_lowerBound_of_eq_starProjection
     hΘ onesColTwoHInftyMatrix (diagTwoGenerator b₁ b₂) (fun j ↦ by fin_cases j; rfl)]
   exact ⟨δ / 4, by linarith, fun z hz c ↦ diagTwoHInftyMatrix_corona_lowerBound hb₁ hb₂ hlow hz c⟩
-/-- Corollary in Example 2.10 (line 671 of `arXiv:2203.01301v1`): $K_\Theta$ admits a frame of a
+/-- Corollary in Example 2.10 (line 671 of `arXiv:2203.01301v3`): $K_\Theta$ admits a frame of a
 single $S_\Theta$-orbit. -/
 theorem hasUnilateralOrbitFrameOfCard_one_diagTwoHInftyMatrix
     {b₁ b₂ : TauCeti.hardyMultiplierAlgebra}
@@ -1294,7 +1294,7 @@ theorem hasUnilateralOrbitFrameOfCard_one_diagTwoHInftyMatrix
   hasUnilateralOrbitFrameOfCard_iff.mpr
     ⟨diagTwoGenerator b₁ b₂, diagTwoHInftyMatrix_single_orbit_isHilbertFrame hb₁ hb₂ hδ hlow⟩
 /-- The synthesis operator $W : (H^2)^1 \toL[\mathbb{C}] K_\Theta$ of Example 2.10 (lines 674–681 of
-`arXiv:2203.01301v1`) defined by $W(h) = P_{K_\Theta} \begin{pmatrix} h_0 \\ h_0 \end{pmatrix}$. -/
+`arXiv:2203.01301v3`) defined by $W(h) = P_{K_\Theta} \begin{pmatrix} h_0 \\ h_0 \end{pmatrix}$. -/
 noncomputable def diagTwoSynthesisCLM (b₁ b₂ : TauCeti.hardyMultiplierAlgebra) :
     VecHardySpace (Fin 1) →L[ℂ] vecModelSpace (diagTwoHInftyMatrix b₁ b₂) :=
   (vecModelSpace (diagTwoHInftyMatrix b₁ b₂)).orthogonalProjectionOnto.comp
@@ -1316,7 +1316,7 @@ private lemma matrixToeplitz_diagTwoHInftyMatrix_one
     (matrixToeplitz (diagTwoHInftyMatrix b₁ b₂) u) 1 = TauCeti.toeplitz b₂.1 (u 1) := by
   rw [matrixToeplitz_apply, Fin.sum_univ_two]; simp [diagTwoHInftyMatrix]
 /-- **Example 2.10 (`exx2`, Kernel identity $\ker W = b_1 b_2 H^2$, lines 682–686 of
-`arXiv:2203.01301v1`)**: for inner multipliers $b_1, b_2 \in H^\infty$ with $\inf_{\mathbb{D}}
+`arXiv:2203.01301v3`)**: for inner multipliers $b_1, b_2 \in H^\infty$ with $\inf_{\mathbb{D}}
 (|b_1|^2 + |b_2|^2) \ge \delta^2 > 0$, $\ker W = T_{b_1 b_2} (H^2)^1$ and $(\ker W)^\perp = K_{b_1
 b_2}$. -/
 theorem ker_diagTwoSynthesisCLM_eq {b₁ b₂ : TauCeti.hardyMultiplierAlgebra}
@@ -1465,7 +1465,7 @@ private lemma exists_modelEquiv_of_synthesis_eq {b₁ b₂ : TauCeti.hardyMultip
   rw [vecCompressedShift_def (scalarHInftyMatrix (b₁ * b₂))]
   exact h1 (vecModelSpace (scalarHInftyMatrix (b₁ * b₂))) hK
 /-- **Example 2.10 (`exx2`, Similarity $V^{-1} S_\Theta V = S_{b_1 b_2}$, lines 686–690 of
-`arXiv:2203.01301v1`)**: under the hypotheses of Example 2.10, there exists an invertible bounded
+`arXiv:2203.01301v3`)**: under the hypotheses of Example 2.10, there exists an invertible bounded
 linear operator $V : K_{b_1 b_2} \simeqL[\mathbb{C}] K_\Theta$ such that $V^{-1} S_\Theta V = S_{b_1
 b_2}$ and $V(P_{K_{b_1 b_2}} e_0) = \vec{g}$. -/
 theorem exists_diagTwoModelEquiv {b₁ b₂ : TauCeti.hardyMultiplierAlgebra}

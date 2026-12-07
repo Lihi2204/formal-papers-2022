@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guilherme D. da Fonseca, Yan Gerard,
    Bastien Rivier, "On the Longest Flip Sequence to Untangle Segments in the Plane",
-   arXiv:2210.12036v2, https://arxiv.org/abs/2210.12036v2. Original paper copyright (c) 2022 the
+   arXiv:2210.12036v3, https://arxiv.org/abs/2210.12036v3. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no

@@ -10,7 +10,7 @@ public import Mathlib.Data.Nat.Log
 This module formalizes the two-dimensional polar-domain hierarchical beam training scheme
 (Algorithm 3) and the beam training overhead analysis and comparisons (Section V-B and Table I)
 from *Hierarchical Beam Training for Extremely Large-Scale MIMO: From Far-Field to Near-Field*
-(`arXiv:2212.14705v1`).
+(`arXiv:2212.14705v2`).
 
 ## Main declarations
 

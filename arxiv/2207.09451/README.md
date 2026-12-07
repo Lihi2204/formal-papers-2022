@@ -1,5 +1,7 @@
 # Balancing polynomials, Fibonacci numbers and some new series for $\pi$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the compiled mathematical statement discrepancies found while formalizing
@@ -99,7 +101,7 @@ together with compiling Lean 4 counterexamples and sharp amended theorems.
 - **Title**: *Balancing polynomials, Fibonacci numbers and some new series for $\pi$*
 - **Author(s)**: Robert Frontczak, Kalika Prasad
 - **Copyright**: Copyright © 2022 Robert Frontczak, Kalika Prasad (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.09451 (`arXiv:2207.09451`); arXiv math.NT (2022)
+- **Source**: https://arxiv.org/abs/2207.09451 (`arXiv:2207.09451v1`); arXiv math.NT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

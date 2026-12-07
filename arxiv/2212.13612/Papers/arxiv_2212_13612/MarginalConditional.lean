@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary M. Pisano, "Conjugate Bayesian
-   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v1),
+   analysis of compound-symmetric Gaussian models", arXiv:2212.13612 (v2),
    https://arxiv.org/abs/2212.13612. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 # Marginal and Conditional Priors for Compound-Symmetric Half-Precision Entries
 
 Formalizes Section 3.3 (Theorem C.2) and
-Appendix C of `arXiv:2212.13612v1` under standard Lean axioms:
+Appendix C of `arXiv:2212.13612v2` under standard Lean axioms:
 
 1. **Hypergeometric special-function identities (Appendix C.1)**: real Kummer first
    transformation Eq. (C.1) (`kummer_transform_real`) and unit-parameter
@@ -42,7 +42,7 @@ Appendix C of `arXiv:2212.13612v1` under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2212.13612v1`):
+* `main.tex` (`arXiv:2212.13612v2`):
   * Section 3.3, Appendix C.4 Theorem C.2:
     `csCondPrecKernel`, `csPrecPriorMeasure_map_fst`, `mgf_snd_csPrecPriorMeasure`,
     `csPrecPriorMeasure_eq_withDensity`, `csPrecPriorMeasure_eq_compProd`,
@@ -57,7 +57,7 @@ Appendix C of `arXiv:2212.13612v1` under standard Lean axioms:
 
 ## Formalization Notes
 
-Two typographical errors in Appendix C.4 (Theorem C.2, `arXiv:2212.13612v1`) are
+Two typographical errors in Appendix C.4 (Theorem C.2, `arXiv:2212.13612v2`) are
 repaired in the formalized statements:
 1. In the convolved-Gamma parameterization of $\eta_1$, the source swapped the second and third
    arguments (`(m + 2) / 2` and `β₁ - β₂ / (d - 1)`); the genuine marginal law is

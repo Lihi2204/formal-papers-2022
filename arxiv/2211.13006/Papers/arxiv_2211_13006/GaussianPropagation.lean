@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiangming Meng, Yoshiyuki Kabashima,
-   "Quantized Compressed Sensing with Score-based Generative Models", arXiv:2211.13006 (v1),
+   "Quantized Compressed Sensing with Score-based Generative Models", arXiv:2211.13006 (v4),
    https://arxiv.org/abs/2211.13006. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,16 +49,16 @@ distribution function `Φ`.
 
 ## Source correspondence
 
-* `iclr2023_conference.tex` (`arXiv:2211.13006v1`):
-  Appendix C (`\ref{appendix:proof-theorem1}`, eqs. (27)–(36)) and Appendix D
-  (`\ref{appendix:proof-of-Corollary2}`, eqs. (37)–(40)).
+* `iclr2023_conference.tex` (`arXiv:2211.13006v4`):
+  Appendix C (`iclr2023_conference.tex:510-552`, eqs. (27)–(36)) and Appendix D
+  (`iclr2023_conference.tex:555-575`, eqs. (37)–(40)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Matrix Set
 open scoped ENNReal NNReal RealInnerProductSpace MatrixOrder
@@ -74,7 +74,7 @@ noncomputable def effectiveNoiseVar {N : Type*} [Fintype N] (β σ : ℝ)
 
 /-- Unfolding lemma for `effectiveNoiseVar`. -/
 theorem effectiveNoiseVar_def {N : Type*} [Fintype N] (β σ : ℝ) (a : EuclideanSpace ℝ N) :
-    effectiveNoiseVar β σ a = σ ^ 2 + β ^ 2 * ‖a‖ ^ 2 :=
+    effectiveNoiseVar β σ a = σ ^ 2 + β ^ 2 * ‖a‖ ^ 2 := by
   rfl
 
 /-- Effective noise standard deviation `√(σ² + β² ‖a‖₂²)` along a measurement row vector `a`. -/
@@ -84,7 +84,7 @@ noncomputable def effectiveNoiseStd {N : Type*} [Fintype N] (β σ : ℝ)
 
 /-- Unfolding lemma for `effectiveNoiseStd`. -/
 theorem effectiveNoiseStd_def {N : Type*} [Fintype N] (β σ : ℝ) (a : EuclideanSpace ℝ N) :
-    effectiveNoiseStd β σ a = Real.sqrt (effectiveNoiseVar β σ a) :=
+    effectiveNoiseStd β σ a = Real.sqrt (effectiveNoiseVar β σ a) := by
   rfl
 
 /-- `effectiveNoiseVar` is always nonnegative. -/
@@ -138,7 +138,7 @@ noncomputable def effectiveNoiseVarNNReal {N : Type*} [Fintype N] (β σ : ℝ)
 @[simp]
 theorem coe_effectiveNoiseVarNNReal {N : Type*} [Fintype N] (β σ : ℝ)
     (a : EuclideanSpace ℝ N) :
-    (effectiveNoiseVarNNReal β σ a : ℝ) = effectiveNoiseVar β σ a :=
+    (effectiveNoiseVarNNReal β σ a : ℝ) = effectiveNoiseVar β σ a := by
   rfl
 
 /-- Effective noise covariance matrix `σ² I_M + β² A Aᵀ` of `ñ = n + β A w`. -/
@@ -149,7 +149,7 @@ noncomputable def effectiveNoiseCov {M N : Type*} [Fintype N] [DecidableEq M]
 /-- Unfolding lemma for `effectiveNoiseCov`. -/
 theorem effectiveNoiseCov_def {M N : Type*} [Fintype N] [DecidableEq M]
     (β σ : ℝ) (A : Matrix M N ℝ) :
-    effectiveNoiseCov β σ A = σ ^ 2 • (1 : Matrix M M ℝ) + β ^ 2 • (A * Aᵀ) :=
+    effectiveNoiseCov β σ A = σ ^ 2 • (1 : Matrix M M ℝ) + β ^ 2 • (A * Aᵀ) := by
   rfl
 
 private theorem mul_transpose_posSemidef {M N : Type*} [Finite M] [Fintype N]
@@ -193,7 +193,7 @@ theorem IsRowOrthogonal.effectiveNoiseCov_isDiag {M N : Type*} [Fintype N] [Deci
     (effectiveNoiseCov β σ A).IsDiag := by
   intro i j hij
   rw [effectiveNoiseCov_def, Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply,
-    Matrix.one_apply_ne hij, hA hij]
+    Matrix.one_apply_ne hij, (isRowOrthogonal_iff A).mp hA hij]
   simp
 
 /-- When `A` is row-orthogonal (`IsRowOrthogonal A`), `effectiveNoiseCov β σ A` equals the
@@ -237,6 +237,12 @@ theorem IsRowOrthogonal.effectiveNoiseCov_inv_eq_diagonal {M N : Type*} [Fintype
 noncomputable def perturbedSignal {Ω N : Type*} (xTilde : EuclideanSpace ℝ N) (β : ℝ)
     (w : Ω → EuclideanSpace ℝ N) (ω : Ω) : EuclideanSpace ℝ N :=
   xTilde + β • w ω
+
+/-- Unfolding lemma for `perturbedSignal`. -/
+theorem perturbedSignal_def {Ω N : Type*} (xTilde : EuclideanSpace ℝ N) (β : ℝ)
+    (w : Ω → EuclideanSpace ℝ N) (ω : Ω) :
+    perturbedSignal xTilde β w ω = xTilde + β • w ω := by
+  rfl
 
 /-- Combined effective measurement noise `ñ = n + β A w`. -/
 noncomputable def effectiveNoise {Ω M N : Type*} [Fintype N] [DecidableEq N]
@@ -384,15 +390,15 @@ noncomputable def stdNormCDF : EReal → ℝ
   | (z : ℝ) => cdf (gaussianReal 0 1) z
 
 @[simp]
-theorem stdNormCDF_bot : stdNormCDF ⊥ = 0 :=
+theorem stdNormCDF_bot : stdNormCDF ⊥ = 0 := by
   rfl
 
 @[simp]
-theorem stdNormCDF_top : stdNormCDF ⊤ = 1 :=
+theorem stdNormCDF_top : stdNormCDF ⊤ = 1 := by
   rfl
 
 @[simp]
-theorem stdNormCDF_coe (z : ℝ) : stdNormCDF (z : EReal) = cdf (gaussianReal 0 1) z :=
+theorem stdNormCDF_coe (z : ℝ) : stdNormCDF (z : EReal) = cdf (gaussianReal 0 1) z := by
   rfl
 
 private theorem integrable_exp_neg_half_sq :
@@ -491,27 +497,27 @@ noncomputable def lTilde (zHat : ℝ) (l : EReal) (s : ℝ) : EReal :=
   extendedStdThresh zHat l s
 
 @[simp]
-theorem uTilde_bot (zHat s : ℝ) : uTilde zHat ⊥ s = ⊤ :=
+theorem uTilde_bot (zHat s : ℝ) : uTilde zHat ⊥ s = ⊤ := by
   rfl
 
 @[simp]
-theorem uTilde_top (zHat s : ℝ) : uTilde zHat ⊤ s = ⊥ :=
+theorem uTilde_top (zHat s : ℝ) : uTilde zHat ⊤ s = ⊥ := by
   rfl
 
 @[simp]
-theorem uTilde_coe (zHat r s : ℝ) : uTilde zHat (r : EReal) s = (((zHat - r) / s : ℝ) : EReal) :=
+theorem uTilde_coe (zHat r s : ℝ) : uTilde zHat (r : EReal) s = (((zHat - r) / s : ℝ) : EReal) := by
   rfl
 
 @[simp]
-theorem lTilde_bot (zHat s : ℝ) : lTilde zHat ⊥ s = ⊤ :=
+theorem lTilde_bot (zHat s : ℝ) : lTilde zHat ⊥ s = ⊤ := by
   rfl
 
 @[simp]
-theorem lTilde_top (zHat s : ℝ) : lTilde zHat ⊤ s = ⊥ :=
+theorem lTilde_top (zHat s : ℝ) : lTilde zHat ⊤ s = ⊥ := by
   rfl
 
 @[simp]
-theorem lTilde_coe (zHat r s : ℝ) : lTilde zHat (r : EReal) s = (((zHat - r) / s : ℝ) : EReal) :=
+theorem lTilde_coe (zHat r s : ℝ) : lTilde zHat (r : EReal) s = (((zHat - r) / s : ℝ) : EReal) := by
   rfl
 
 /-- Strict threshold ordering `l < u` reverses under standardization (`s > 0`): `ũ < l̃`. -/

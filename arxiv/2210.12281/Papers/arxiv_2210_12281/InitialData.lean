@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert Chau, Ben Weinkove, "Instantaneous
-   convexity breaking for the quasi-static droplet model", arXiv:2210.12281v1,
+   convexity breaking for the quasi-static droplet model", arXiv:2210.12281v2,
    https://arxiv.org/abs/2210.12281. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ module
 
 public import PaperLib.Analysis.FreeBoundary.Torsion
 public import Mathlib.Analysis.Analytic.Basic
-public import Papers.arxiv_2210_12281.TriangleBase
 public import Papers.arxiv_2210_12281.TriangleGeometry
 
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Papers.arxiv_2210_12281.HalfBallBarrier
+import Papers.arxiv_2210_12281.TriangleBase
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Comparison
@@ -31,7 +31,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Comparison
 # Smooth Convex Initial Data for Instantaneous Convexity Breaking
 
 Proves Lemma 3.1 from Chau and Weinkove, *Instantaneous convexity breaking for
-the quasi-static droplet model* (`arXiv:2210.12281v1`, `main.tex`,
+the quasi-static droplet model* (`arXiv:2210.12281v2`, `main.tex`,
 Section 3, lines 201–276), under standard Lean axioms:
 
 Given a real-analytic speed law `F : (0, ∞) → ℝ` with `F'(r) > 0` satisfying

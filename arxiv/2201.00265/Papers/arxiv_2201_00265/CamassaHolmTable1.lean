@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Lucy E. Barnes and Andrew N. W. Hone,
-"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v1),
+"Similarity reductions of peakon equations: the $b$-family", arXiv:2201.00265 (v5),
 https://arxiv.org/abs/2201.00265 (DOI: 10.1134/S0040577922080104). Original paper copyright (c)
 2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ Formalization of the explicit Table 1 rational solutions and normalized tau
 functions for the Camassa–Holm ($b = 2$) Painlevé III `(2, a, 0, -1)` reduction at
 $a = 2n \in \{0, \pm 2, \pm 4, \pm 6\}$, from Section 3, Example 3.3 (lines 930–982) of Lucy E.
 Barnes and Andrew N. W. Hone, *"Similarity reductions of peakon equations: the $b$-family"*
-(`arXiv:2201.00265v1`):
+(`arXiv:2201.00265v5`):
 * explicit Table 1 definitions `chZeta`, `chAlgP0`, `chAlgP2Pos`, ..., `chAlgTau6Neg`,
 * Bäcklund-step identities and Painlevé III `(2, 2n, 0, -1)` verification on each domain,
 * joint non-vacuity witness `chAlg_table1_nonvacuous` at $Z = 16$ ($\zeta = 2$),

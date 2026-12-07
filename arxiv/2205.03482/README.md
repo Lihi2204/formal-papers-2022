@@ -1,7 +1,9 @@
-# Resonant Poynting Vector Field Singularities (`arXiv:2205.03482v1`)
+# Resonant Poynting Vector Field Singularities (`arXiv:2205.03482v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of M. I. Tribelsky and B. Y. Rubinstein, *Nature of the Poynting Vector Field
-Singularities in Resonant Light Scattering by Nanoparticles*, `arXiv:2205.03482v1` (*Nanomaterials*
+Singularities in Resonant Light Scattering by Nanoparticles*, `arXiv:2205.03482v2` (*Nanomaterials*
 2022, 12(11), 1878, compiled source `nanomaterials.tex`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
@@ -9,7 +11,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
 
 Statement discrepancies and side-condition refinements observed while formalizing M. I. Tribelsky
 and B. Y. Rubinstein, *Nature of the Poynting Vector Field Singularities in Resonant Light
-Scattering by Nanoparticles* (`arXiv:2205.03482v1`, *Nanomaterials* 2022, 12(11), 1878, compiled
+Scattering by Nanoparticles* (`arXiv:2205.03482v2`, *Nanomaterials* 2022, 12(11), 1878, compiled
 source `nanomaterials.tex`).
 
 1. **Sign-reversal slip in the 2D divergence-free saddle vs. center condition
@@ -98,7 +100,7 @@ source `nanomaterials.tex`).
 - **Title**: *Nature of the Poynting Vector Field Singularities in Resonant Light Scattering by Nanoparticles*
 - **Author(s)**: Michael I. Tribelsky, Boris Y. Rubinstein
 - **Copyright**: Copyright © 2022 Michael I. Tribelsky and Boris Y. Rubinstein (manuscript metadata `\copyrightyear{2022}`)
-- **Source**: https://arxiv.org/abs/2205.03482 (`arXiv:2205.03482v1`); DOI: https://doi.org/10.3390/nano12111878; *Nanomaterials* 2022, 12(11), 1878
+- **Source**: https://arxiv.org/abs/2205.03482 (`arXiv:2205.03482v2`); DOI: https://doi.org/10.3390/nano12111878; *Nanomaterials* 2022, 12(11), 1878
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -107,7 +109,7 @@ source `nanomaterials.tex`).
 
 Every analytical definition, derivation, trajectory formula, Gauss–divergence cylinder flux law,
 2D divergence-free saddle/center classification, dissipative Bendixson exclusion, and 2D/3D
-field-induced vs. polarization-induced theorem in Sections 2–4 of `arXiv:2205.03482v1` (compiled
+field-induced vs. polarization-induced theorem in Sections 2–4 of `arXiv:2205.03482v2` (compiled
 lines 180–355 of `nanomaterials.tex`) is formalized under standard
 Lean axioms inside `namespace Papers.arxiv_2205_03482` on canonical `EuclideanSpace`, `Matrix`,
 `MeasureTheory`, `ContDiffOn`, `PaperLib.Analysis.LipschitzMaxwellRegularity.Defs.VectorCalculus`,

@@ -42,7 +42,7 @@ properly colors the entire graph `G`.
 
 ## Source correspondence
 
-Corresponds to Keusch's paper (`arXiv:2202.02788v2`):
+Corresponds to Keusch's paper (`arXiv:2202.02788v3`):
 - Lemma 3 (Section 2): `Papers.arxiv_2202_02788.FourEdgeWeighting.exists_singleVertex_adjustment`,
   together with the concrete witness
   `Papers.arxiv_2202_02788.FourEdgeWeighting.exists_pawGraph_adjustment` on

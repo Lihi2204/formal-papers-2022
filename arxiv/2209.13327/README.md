@@ -1,20 +1,22 @@
-# Lotka–Volterra Competition Models on Finite Graphs (`arXiv:2209.13327v1`)
+# Lotka–Volterra Competition Models on Finite Graphs (`arXiv:2209.13327v4`)
 
-Lean 4 formalization of Yuanyang Hu and Chengxia Lei, *"Lotka-Volterra competition models on finite graphs"* (`arXiv:2209.13327v1`, `sy1019.tex`), built on `Mathlib`, `TauCeti`, and `PaperLib`.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yuanyang Hu and Chengxia Lei, *"Lotka-Volterra competition models on finite graphs"* (`arXiv:2209.13327v4`, `sy1019.tex`), built on `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Source & Attribution
 
 - **Title**: *Lotka-Volterra competition models on finite graphs*
 - **Author(s)**: Yuanyang Hu, Chengxia Lei
 - **Copyright**: Copyright © 2022 Yuanyang Hu, Chengxia Lei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2209.13327 (`arXiv:2209.13327v1`); arXiv math.AP
+- **Source**: https://arxiv.org/abs/2209.13327 (`arXiv:2209.13327v4`); arXiv math.AP
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-During formalization of `sy1019.tex` (`arXiv:2209.13327v1`), several minor statement omissions and typographical issues in the preprint were resolved with explicit hypotheses and verified counterexamples:
+During formalization of `sy1019.tex` (`arXiv:2209.13327v4`), several minor statement omissions and typographical issues in the preprint were resolved with explicit hypotheses and verified counterexamples:
 
 1. **Component index in `Theorem \ref{bj}` (`sy1019.tex:360`)**: `Theorem \ref{bj}` writes `$u_i(x,t) < 0$ on $\bar{\Omega} \times (0, T]$ for all $k = 1, \dots, m$` (and similarly on `\Omega \times (0, T]` for `\eqref{2,4}`) when a single initial component satisfies `u_i(\cdot, 0) \not\equiv 0`. Reading the conclusion for all components `k` fails in a decoupled system (`h_{kl} = 0` for `k \ne l`) with Neumann boundary conditions `\eqref{2,3}`: using 0-based `Fin 2` component indices, `u 1 (\cdot) 0 \equiv 0` can remain identically zero on `\Omega \times (0, T]` while `u 0 < 0` (`Papers.arxiv_2209_13327.counterexample_theorem_2_2_all_components`). Accordingly, `Papers.arxiv_2209_13327.strong_max_principle_boundary_lt` and `Papers.arxiv_2209_13327.strong_max_principle_boundary_gt` state the sharp conclusion for the nontrivial component `i` (matching `Theorem \ref{1.4}` at `sy1019.tex:424–432`, conclusion at line `431`).
 2. **Initial-boundary compatibility at `t = 0` (`sy1019.tex:182–188, 226–254, 584–590`)**: Solutions are required to lie in `C(\bar{\Omega}_T)` while satisfying `B_k u_k = g_k` on `\partial \Omega \times [0, T]`, which requires `B_k \varphi_k = g_k(\cdot, 0)` on `\partial \Omega` (`Papers.arxiv_2209_13327.IsBoundaryCompatible`). Without this compatibility condition, Dirichlet boundary problems with `u_0 \not\equiv 0` on `\partial \Omega` admit no solution in `C(\bar{\Omega}_T)` (`Papers.arxiv_2209_13327.counterexample_dirichlet_without_compat`). Compatibility is stated explicitly in `Papers.arxiv_2209_13327.monotone_iterates_boundary` (`Theorem \ref{sx}`), `Papers.arxiv_2209_13327.existsUnique_lvBoundarySol` (`Theorem \ref{1.1}`), `Papers.arxiv_2209_13327.theorem_1_3_dirichlet_dynamics` (`Theorem \ref{m1}`), and the single-species logistic well-posedness theorems.

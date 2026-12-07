@@ -1,14 +1,16 @@
 # Target Network and Truncation Overcome the Deadly Triad in $Q$-learning
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of *Target Network and Truncation Overcome the Deadly Triad in $Q$-learning* by
-Zaiwei Chen, John-Paul Clarke, and Siva Theja Maguluri (`arXiv:2203.02628v1`).
+Zaiwei Chen, John-Paul Clarke, and Siva Theja Maguluri (`arXiv:2203.02628v2`).
 
 ## Source & Attribution
 
 - **Title**: *Target Network and Truncation Overcome The Deadly Triad in $Q$-Learning*
 - **Author(s)**: Zaiwei Chen, John Paul Clarke, Siva Theja Maguluri
 - **Copyright**: Copyright © 2022 Zaiwei Chen, John Paul Clarke, Siva Theja Maguluri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2203.02628 (`arXiv:2203.02628v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2203.02628 (`arXiv:2203.02628v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Zaiwei Chen, John-Paul Clarke, and Siva Theja Maguluri (`arXiv:2203.02628v1`).
 ## Scope
 
 - **Canonical carriers**: Parameter vectors live in `EuclideanSpace ℝ (Fin d)` (`Mathlib.Analysis.InnerProductSpace.PiL2`), state-action value functions live in `S × A → ℝ` equipped with the $\ell_\infty$ sup-norm, and Markov chains, stationary distributions, total variation mixing, and unichain uniqueness build on `PaperLib.Probability.MarkovChain.FiniteMixing`, `PaperLib.Probability.MarkovChain.Unichain`, and `PaperLib.Probability.MarkovProcess.IntertwiningDuality`. Brouwer fixed-point existence for the truncated projected Bellman equation builds on `TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint`.
-- **Mathematical scope**: Every definition, construction, algorithm, theorem, proposition, lemma, and analytical example in `arXiv:2203.02628v1` (Sections 2–4 and Appendices A–E) is formalized, including Baird's 7-state, 2-action, 14-parameter counterexample from Figure 5. Numerical simulation plots in Figures 1–4 are empirical illustrations rather than mathematical theorems. See [Formalization Notes](#formalization-notes) for four statement clarifications and their compiling counterexamples.
+- **Mathematical scope**: Every definition, construction, algorithm, theorem, proposition, lemma, and analytical example in `arXiv:2203.02628v2` (Sections 2–4 and Appendices A–E) is formalized, including Baird's 7-state, 2-action, 14-parameter counterexample from Figure 5. Numerical simulation plots in Figures 1–4 are empirical illustrations rather than mathematical theorems. See [Formalization Notes](#formalization-notes) for four statement clarifications and their compiling counterexamples.
 
 ## Module Map
 
@@ -43,9 +45,9 @@ lake exe axioms --module Papers.arxiv_2203_02628
 
 ## Formalization Notes
 
-### Statement Notes & Clarifications for `arXiv:2203.02628v1`
+### Statement Notes & Clarifications for `arXiv:2203.02628v2`
 
-This note records four statement clarifications encountered while formalizing *Target Network and Truncation Overcome the Deadly Triad in $Q$-learning* (`arXiv:2203.02628v1`, `paper.tex`) under standard Lean axioms, together with the verified Lean counterexamples and repairs.
+This note records four statement clarifications encountered while formalizing *Target Network and Truncation Overcome the Deadly Triad in $Q$-learning* (`arXiv:2203.02628v2`, `paper.tex`) under standard Lean axioms, together with the verified Lean counterexamples and repairs.
 
 ### 1. Theorem B.1: Missing Boundary Guards $1 \le \tau_\alpha$ and $1 \le \max(L_1, L_2)$
 

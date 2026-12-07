@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Man Shun Ma, Yuan Shyong Ooi, Juncheol
    Pyo, "Rigidity results for mean curvature flow graphical translators moving in non-graphical
-   direction", arXiv:2210.03707, https://arxiv.org/abs/2210.03707, DOI:
-   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2023 the author(s), licensed
+   direction", arXiv:2210.03707v1, https://arxiv.org/abs/2210.03707v1, DOI:
+   https://doi.org/10.1090/proc/16546. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,31 +13,30 @@ module
 
 public import PaperLib.Geometry.MeanCurvatureBernstein.MinimalGraphCalibration
 public import PaperLib.Geometry.TranslatingSoliton.ParabolicEstimates
-public import Papers.arxiv_2210_03707.Preliminaries
 
 import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Analysis.Normed.Group.Bounded
+import Papers.arxiv_2210_03707.Preliminaries
 
 /-!
 # Section 5: Graphical Translators with Sub-Square-Root Height or Slow Gradient Growth
 
 Complete formalization of Section 5 of Ma–Ooi–Pyo
-(`arXiv:2210.03707`), all inside `namespace Papers.arxiv_2210_03707`:
+(`arXiv:2210.03707v1`), all inside `namespace Papers.arxiv_2210_03707`:
 
 1. **Horizontal translator rigidity under directional `O(√|⟨q, T'⟩|)` height growth**:
-   - `theorem_1_3_horizontal_subroot_growth_rigidity` (,
-     `main.tex:112-118, 280-286`): if `T ⊥ e_{n+1}` and `u : ℝⁿ → ℝ` is an entire graphical
-     translator with velocity `T` satisfying `|u(q)| ≤ C₁ + C₂ √|⟨q, T'⟩|` for all `q ∈ ℝⁿ`
-     (`C₁, C₂ > 0`), then `u` is constant (`Σ` is a stationary horizontal hyperplane).
+   - `theorem_1_3_horizontal_subroot_growth_rigidity` (`main.tex:112-118, 280-286`): if
+     `T ⊥ e_{n+1}` and `u : ℝⁿ → ℝ` is an entire graphical translator with velocity `T` satisfying
+     `|u(q)| ≤ C₁ + C₂ √|⟨q, T'⟩|` for all `q ∈ ℝⁿ` (`C₁, C₂ > 0`), then `u` is constant (`Σ` is a
+     stationary horizontal hyperplane).
    - `theorem_1_3_horizontal_subroot_growth_rigidity_ambient`: ambient inner-product formulation
      using `⟪graphSplitCLE n (q, 0), T⟫_ℝ`.
 2. **Non-vertical translator rigidity under `|Du(x)| = o(|x|^{1/4})` slow gradient growth**:
    - `theorem_1_4_slow_gradient_growth_rigidity_eps` and
-     `theorem_1_4_slow_gradient_growth_rigidity` (,
-     `main.tex:121-127, 329-335`): if `u : ℝⁿ → ℝ` is an entire graphical translator with
-     non-vertical unit velocity `T` and `∇ u =o[cobounded ℝⁿ] (fun x ↦ ‖x‖ ^ (1/4))`, then `u` is
-     an affine hyperplane parallel to `T` (along with the general unit-velocity extension
-     `slow_gradient_growth_rigidity_any_direction`).
+     `theorem_1_4_slow_gradient_growth_rigidity` (`main.tex:121-127, 329-335`): if `u : ℝⁿ → ℝ` is
+     an entire graphical translator with non-vertical unit velocity `T` and
+     `∇ u =o[cobounded ℝⁿ] (fun x ↦ ‖x‖ ^ (1/4))`, then `u` is an affine hyperplane parallel to `T`
+     (along with the general unit-velocity extension `slow_gradient_growth_rigidity_any_direction`).
 3. **Joint non-vacuity witnesses**:
    - `section_5_theorem_1_3_joint_witness`: concrete constant horizontal hyperplane `u(x) = 3` in
      `ℝ^{n+1}` (`n ≥ 1`) moving horizontally along `e₁`, satisfying all hypotheses of Theorem 1.3.
@@ -45,11 +44,11 @@ Complete formalization of Section 5 of Ma–Ooi–Pyo
      in `ℝ³` moving along `(e₁ + e₃) / √2`, satisfying all hypotheses of Theorem 1.4.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2210.03707`):
-  - Theorem 1.3 / 5.1 (, `main.tex:112-118, 280-324`):
+- `main.tex` (`arXiv:2210.03707v1`):
+  - Theorem 1.3 / 5.1 (`main.tex:112-118, 280-324`):
     `theorem_1_3_horizontal_subroot_growth_rigidity`,
     `theorem_1_3_horizontal_subroot_growth_rigidity_ambient`.
-  - Theorem 1.4 / 5.3 (, `main.tex:121-127, 329-358`):
+  - Theorem 1.4 / 5.3 (`main.tex:121-127, 329-358`):
     `theorem_1_4_slow_gradient_growth_rigidity`,
     `theorem_1_4_slow_gradient_growth_rigidity_eps`,
     `slow_gradient_growth_rigidity_any_direction`.
@@ -133,7 +132,7 @@ private lemma isConst_of_isAffineGraphFun_of_subroot_growth {n : ℕ}
   dsimp [D] at htD ht2A
   linarith
 
-/-- **Theorem 1.3 / Theorem 5.1** (, `main.tex:112-118, 280-286`):
+/-- **Theorem 1.3 / Theorem 5.1** (`main.tex:112-118, 280-286`):
 let `T ∈ ℝ^{n+1}` be orthogonal to `e_{n+1}` and let `u : ℝⁿ → ℝ` define an entire graphical
 translating soliton with velocity `T`. If there exist `C₁, C₂ > 0` such that
 `|u(q)| ≤ C₁ + C₂ √|⟪q, horizontalProj T⟫_ℝ|` for all `q ∈ ℝⁿ`, then `u` is constant (`Σ` is a
@@ -459,8 +458,8 @@ theorem slow_gradient_growth_rigidity_any_direction {n : ℕ}
   have h1 := hR₀ hx
   rwa [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)] at h1
 
-/-- Explicit `ε`-`R₀` formulation of **Theorem 1.4 / Theorem 5.3** (,
-`main.tex:121-127, 329-335`). -/
+/-- Explicit `ε`-`R₀` formulation of **Theorem 1.4 / Theorem 5.3**
+(`main.tex:121-127, 329-335`). -/
 theorem theorem_1_4_slow_gradient_growth_rigidity_eps {n : ℕ}
     {T : EuclideanSpace ℝ (Fin (n + 1))} (hT_nv : IsNonVerticalDirection T)
     {u : EuclideanSpace ℝ (Fin n) → ℝ} (hu : IsEntireGraphicalTranslator T u)
@@ -470,7 +469,7 @@ theorem theorem_1_4_slow_gradient_growth_rigidity_eps {n : ℕ}
   rcases slow_gradient_growth_rigidity_any_direction_eps hu hgrowth with ⟨haff, horth⟩
   exact ⟨haff, horth, hT_nv⟩
 
-/-- **Theorem 1.4 / Theorem 5.3** (, `main.tex:121-127, 329-335`):
+/-- **Theorem 1.4 / Theorem 5.3** (`main.tex:121-127, 329-335`):
 let `u : ℝⁿ → ℝ` define an entire graphical translating soliton with non-vertical unit velocity
 `T`. If `∇ u(x) = o(‖x‖^{1/4})` as `‖x‖ → ∞`, then `u` is an affine hyperplane parallel to `T`. -/
 theorem theorem_1_4_slow_gradient_growth_rigidity {n : ℕ}

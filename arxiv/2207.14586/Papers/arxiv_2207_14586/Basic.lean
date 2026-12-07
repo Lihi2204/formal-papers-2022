@@ -22,7 +22,7 @@ public import PaperLib.Combinatorics.Young.NearBalanced
 Strict and odd partition equivalences on `YoungDiagram`, column-shift and row-dropping helpers,
 diagonal hook sums, `(t, r)`-Schmidt weights, unskipped weights, and finiteness of bounded-weight
 subtypes for Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems*
-(`arXiv:2207.14586v1`).
+(`arXiv:2207.14586v2`).
 
 ## Main declarations
 
@@ -43,9 +43,9 @@ subtypes for Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems*
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (`Introduction`) & Section 2 (`Preliminaries`): strict/odd
+- `arXiv:2207.14586v2`, Section 1 (`Introduction`) & Section 2 (`Preliminaries`): strict/odd
   partition equivalences, Young diagrams, conjugate partitions, Durfee squares, and hooks.
-- `arXiv:2207.14586v1`, Sections 3–4 (auxiliary infrastructure): diagonal hook sum, shifts,
+- `arXiv:2207.14586v2`, Sections 3–4 (auxiliary infrastructure): diagonal hook sum, shifts,
   Schmidt weights, unskipped weights, and finiteness lemmas.
 
 ## Formalization notes

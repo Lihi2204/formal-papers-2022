@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Worked Optimization Examples and Remark 8 Counterexample
 
 Formalizes the worked polynomial optimization examples from Section 5.2 and analyzes Remark 8
-(Section 3) of `arXiv:2206.02643v1` under standard Lean axioms.
+(Section 3) of `arXiv:2206.02643v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Formalizes the worked polynomial optimization examples from Section 5.2 and anal
 
 ## Source correspondence
 
-Corresponds to `GradientIdeals4.tex` (`arXiv:2206.02643v1`):
+Corresponds to `GradientIdeals4.tex` (`arXiv:2206.02643v2`):
 - Section 3 (Remark 8): `remark8_repaired_inclusion`, `remark8_counterexample`.
 - Section 5.2 (Examples 1–3): `ex1F`, `ex1G`, `ex2F`, `ex2G`, `ex3F`, `ex3G` and associated
   theorems.

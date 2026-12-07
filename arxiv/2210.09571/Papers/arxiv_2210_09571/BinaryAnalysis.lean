@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomohiro Nishiyama, "On Relations Between
-   Tight Bounds for Symmetric $f$-Divergences and Binary Divergences", arXiv:2210.09571 (v1),
+   Tight Bounds for Symmetric $f$-Divergences and Binary Divergences", arXiv:2210.09571 (v2),
    https://arxiv.org/abs/2210.09571. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Binary $f$-Divergence Monotonicity and Concavity of $G^2$ and $G$ (Lemma 1)
 
-Formalizes Lemma 1 (`\label{lem_1}`, eqs. 196–228) and the concavity of $G$ used in Remark 1
+Formalizes Lemma 1 (eqs. 14–19, lines 190–230) and the concavity of $G$ used in Remark 1
 (eq. 286) of Tomohiro Nishiyama, *On Relations Between Tight Bounds for Symmetric
-$f$-Divergences and Binary Divergences* (`arXiv:2210.09571v1`):
+$f$-Divergences and Binary Divergences* (`arXiv:2210.09571v2`):
 
 * `binaryRatio`: `v(t) := (1 - t) / (1 + t)` (eq. 201).
 * `hasDerivAt_binaryFDivReal`: first derivative identity for `g(t) = binaryFDivReal f t` on
@@ -35,8 +35,8 @@ $f$-Divergences and Binary Divergences* (`arXiv:2210.09571v1`):
   `(binaryFDiv f 1).toReal` when finite).
 * `hasDerivAt_deriv_sq_binaryFDivInv`, `concaveOn_sq_binaryFDivInv`, `concaveOn_binaryFDivInv`:
   second derivative identity (eq. 223 / `pr1_4`) and concavity of `G(T)^2` (Lemma 1, eq. 228)
-  and `G(T)` (Remark 1, eq. 286) on `[0, ∞)` when `t ↦ deriv (binaryFDivReal f) t / t` is
-  monotone on `(0, 1)`.
+  on `[0, ∞)` when `t ↦ deriv (binaryFDivReal f) t / t` is monotone on `(0, 1)`, together with
+  unconditional concavity of `G(T)` (Remark 1, eq. 286) and convexity/monotonicity of `g`.
 -/
 
 public section
@@ -388,6 +388,193 @@ theorem exists_binaryFDivReal_eq {f : ℝ → ℝ} (hf : StrictConvexOn ℝ (Set
       exact ⟨hT0, hT_lt.le⟩
     obtain ⟨t, ht_icc, ht_eq⟩ := intermediate_value_Icc ht₁_mem.1.le hcont hmem_ivt
     exact ⟨t, ⟨ht_icc.1, ht_icc.2.trans_lt ht₁_mem.2⟩, ht_eq⟩
+
+/-- Symmetry `binaryFDivReal f (-t) = binaryFDivReal f t`. -/
+theorem binaryFDivReal_neg (f : ℝ → ℝ) (t : ℝ) :
+    binaryFDivReal f (-t) = binaryFDivReal f t := by
+  simp only [binaryFDivReal_def]
+  ring_nf
+
+/-- Convexity of `binaryFDivReal f` on `(-1, 1)` for any convex `f` on `(0, ∞)`. -/
+theorem convexOn_binaryFDivReal {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) :
+    ConvexOn ℝ (Set.Ioo (-1 : ℝ) 1) (binaryFDivReal f) := by
+  refine ⟨convex_Ioo (-1) 1, fun t₁ ht₁ t₂ ht₂ a b ha hb hab ↦ ?_⟩
+  simp only [smul_eq_mul, binaryFDivReal_def]
+  set y₁ := (1 - t₁) / 2
+  set y₂ := (1 - t₂) / 2
+  set x₁ := (1 + t₁) / 2
+  set x₂ := (1 + t₂) / 2
+  have hy₁ : 0 < y₁ := by dsimp [y₁]; linarith [ht₁.2]
+  have hy₂ : 0 < y₂ := by dsimp [y₂]; linarith [ht₂.2]
+  have hx₁ : 0 < x₁ := by dsimp [x₁]; linarith [ht₁.1]
+  have hx₂ : 0 < x₂ := by dsimp [x₂]; linarith [ht₂.1]
+  have hy_eq : (1 - (a * t₁ + b * t₂)) / 2 = a * y₁ + b * y₂ := by
+    dsimp [y₁, y₂]; linear_combination -hab / 2
+  have hx_eq : (1 + (a * t₁ + b * t₂)) / 2 = a * x₁ + b * x₂ := by
+    dsimp [x₁, x₂]; linear_combination -hab / 2
+  have hcomb_mem := (convex_Ioo (-1 : ℝ) 1) ht₁ ht₂ ha hb hab
+  simp only [smul_eq_mul] at hcomb_mem
+  have hy_pos : 0 < a * y₁ + b * y₂ := by rw [← hy_eq]; linarith [hcomb_mem.2]
+  have hx_pos : 0 < a * x₁ + b * x₂ := by rw [← hx_eq]; linarith [hcomb_mem.1]
+  have h1 : (a * y₁ + b * y₂) * f ((a * x₁ + b * x₂) / (a * y₁ + b * y₂)) ≤
+      a * (y₁ * f (x₁ / y₁)) + b * (y₂ * f (x₂ / y₂)) := by
+    let α₁ := a * y₁ / (a * y₁ + b * y₂)
+    let α₂ := b * y₂ / (a * y₁ + b * y₂)
+    have hα₁ : 0 ≤ α₁ := div_nonneg (mul_nonneg ha hy₁.le) hy_pos.le
+    have hα₂ : 0 ≤ α₂ := div_nonneg (mul_nonneg hb hy₂.le) hy_pos.le
+    have hα_sum : α₁ + α₂ = 1 := by
+      dsimp [α₁, α₂]; rw [← add_div, div_self hy_pos.ne']
+    have hconv := hf.2 (div_pos hx₁ hy₁) (div_pos hx₂ hy₂) hα₁ hα₂ hα_sum
+    have hcomb : α₁ • (x₁ / y₁) + α₂ • (x₂ / y₂) = (a * x₁ + b * x₂) / (a * y₁ + b * y₂) := by
+      dsimp [α₁, α₂]
+      field_simp [hy₁.ne', hy₂.ne', hy_pos.ne']
+    rw [hcomb] at hconv
+    have hmul := mul_le_mul_of_nonneg_left hconv hy_pos.le
+    simp only [smul_eq_mul, α₁, α₂] at hmul
+    convert hmul using 1
+    field_simp [hy_pos.ne']
+  have h2 : (a * x₁ + b * x₂) * f ((a * y₁ + b * y₂) / (a * x₁ + b * x₂)) ≤
+      a * (x₁ * f (y₁ / x₁)) + b * (x₂ * f (y₂ / x₂)) := by
+    let β₁ := a * x₁ / (a * x₁ + b * x₂)
+    let β₂ := b * x₂ / (a * x₁ + b * x₂)
+    have hβ₁ : 0 ≤ β₁ := div_nonneg (mul_nonneg ha hx₁.le) hx_pos.le
+    have hβ₂ : 0 ≤ β₂ := div_nonneg (mul_nonneg hb hx₂.le) hx_pos.le
+    have hβ_sum : β₁ + β₂ = 1 := by
+      dsimp [β₁, β₂]; rw [← add_div, div_self hx_pos.ne']
+    have hconv := hf.2 (div_pos hy₁ hx₁) (div_pos hy₂ hx₂) hβ₁ hβ₂ hβ_sum
+    have hcomb : β₁ • (y₁ / x₁) + β₂ • (y₂ / x₂) = (a * y₁ + b * y₂) / (a * x₁ + b * x₂) := by
+      dsimp [β₁, β₂]
+      field_simp [hx₁.ne', hx₂.ne', hx_pos.ne']
+    rw [hcomb] at hconv
+    have hmul := mul_le_mul_of_nonneg_left hconv hx_pos.le
+    simp only [smul_eq_mul, β₁, β₂] at hmul
+    convert hmul using 1
+    field_simp [hx_pos.ne']
+  have r1 : (1 + t₁) / (1 - t₁) = x₁ / y₁ := by
+    dsimp [x₁, y₁]; field_simp [(by linarith [ht₁.2] : (1 - t₁) ≠ 0)]
+  have r2 : (1 + t₂) / (1 - t₂) = x₂ / y₂ := by
+    dsimp [x₂, y₂]; field_simp [(by linarith [ht₂.2] : (1 - t₂) ≠ 0)]
+  have r1' : (1 - t₁) / (1 + t₁) = y₁ / x₁ := by
+    dsimp [x₁, y₁]; field_simp [(by linarith [ht₁.1] : (1 + t₁) ≠ 0)]
+  have r2' : (1 - t₂) / (1 + t₂) = y₂ / x₂ := by
+    dsimp [x₂, y₂]; field_simp [(by linarith [ht₂.1] : (1 + t₂) ≠ 0)]
+  have r3 : (1 + (a * t₁ + b * t₂)) / (1 - (a * t₁ + b * t₂)) =
+      (a * x₁ + b * x₂) / (a * y₁ + b * y₂) := by
+    rw [← hx_eq, ← hy_eq]; field_simp [(by linarith [hcomb_mem.2] : (1 - (a * t₁ + b * t₂)) ≠ 0)]
+  have r3' : (1 - (a * t₁ + b * t₂)) / (1 + (a * t₁ + b * t₂)) =
+      (a * y₁ + b * y₂) / (a * x₁ + b * x₂) := by
+    rw [← hy_eq, ← hx_eq]; field_simp [(by linarith [hcomb_mem.1] : (1 + (a * t₁ + b * t₂)) ≠ 0)]
+  rw [hy_eq, hx_eq, r1, r2, r1', r2', r3, r3']
+  linarith
+
+/-- Nonnegativity of `binaryFDivReal f` on `(-1, 1)` for any convex `f` on `(0, ∞)` with
+`f 1 = 0`. -/
+theorem binaryFDivReal_nonneg_of_convex {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f)
+    (hf1 : f 1 = 0) {t : ℝ} (ht : t ∈ Set.Ioo (-1 : ℝ) 1) :
+    0 ≤ binaryFDivReal f t := by
+  have hnt : -t ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by linarith [ht.2], by linarith [ht.1]⟩
+  have hconv := (convexOn_binaryFDivReal hf).2 ht hnt (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+  simp only [smul_eq_mul] at hconv
+  have hzero : (1 / 2 : ℝ) * t + (1 / 2 : ℝ) * (-t) = 0 := by ring
+  rw [hzero, binaryFDivReal_zero hf1, binaryFDivReal_neg] at hconv
+  linarith
+
+/-- Monotonicity of `binaryFDivReal f` on `[0, 1)` for any convex `f` on `(0, ∞)` with
+`f 1 = 0`. -/
+theorem monotoneOn_binaryFDivReal_of_convex {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f)
+    (hf1 : f 1 = 0) :
+    MonotoneOn (binaryFDivReal f) (Set.Ico (0 : ℝ) 1) := by
+  intro t₁ ht₁ t₂ ht₂ hle
+  rcases hle.eq_or_lt with rfl | hlt
+  · exact le_rfl
+  · have ht₂_pos : 0 < t₂ := lt_of_le_of_lt ht₁.1 hlt
+    have h0_mem : (0 : ℝ) ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by norm_num, zero_lt_one⟩
+    have ht₂_mem : t₂ ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by linarith [ht₂_pos], ht₂.2⟩
+    let α := t₁ / t₂
+    have hα0 : 0 ≤ α := div_nonneg ht₁.1 ht₂_pos.le
+    have hα1 : α ≤ 1 := (div_le_one ht₂_pos).mpr hlt.le
+    have hconv := (convexOn_binaryFDivReal hf).2 h0_mem ht₂_mem (sub_nonneg.mpr hα1) hα0
+      (by ring)
+    simp only [smul_eq_mul, mul_zero, zero_add, binaryFDivReal_zero hf1] at hconv
+    have hcomb : α * t₂ = t₁ := div_mul_cancel₀ t₁ ht₂_pos.ne'
+    rw [hcomb] at hconv
+    have hg_nn : 0 ≤ binaryFDivReal f t₂ := binaryFDivReal_nonneg_of_convex hf hf1 ht₂_mem
+    exact hconv.trans (mul_le_of_le_one_left hg_nn hα1)
+
+/-- Continuity of `binaryFDivReal f` on `[0, 1)` for any convex `f` on `(0, ∞)`. -/
+theorem continuousOn_binaryFDivReal_of_convex {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) :
+    ContinuousOn (binaryFDivReal f) (Set.Ico (0 : ℝ) 1) :=
+  ((convexOn_binaryFDivReal hf).continuousOn isOpen_Ioo).mono fun _ h ↦
+    ⟨by linarith [h.1], h.2⟩
+
+/-- Monotonicity of `binaryFDiv f : ℝ → ℝ≥0∞` on `[0, 1]` for any convex `f` on `(0, ∞)` with
+`f 1 = 0`. -/
+theorem monotoneOn_binaryFDiv_of_convex {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f)
+    (hf1 : f 1 = 0) :
+    MonotoneOn (binaryFDiv f) (Set.Icc (0 : ℝ) 1) := by
+  intro t₁ ht₁ t₂ ht₂ hle
+  rcases hle.eq_or_lt with rfl | hlt
+  · exact le_rfl
+  · rcases ht₂.2.eq_or_lt with rfl | ht₂_lt
+    · have ht := tendsto_ofReal_binaryFDivReal_nhdsLT_one hf hf1
+      have hge : ∀ᶠ t in 𝓝[<] (1 : ℝ),
+          ENNReal.ofReal (binaryFDivReal f t₁) ≤ ENNReal.ofReal (binaryFDivReal f t) := by
+        filter_upwards [Ioo_mem_nhdsLT hlt] with t ht
+        exact ENNReal.ofReal_le_ofReal
+          ((monotoneOn_binaryFDivReal_of_convex hf hf1) ⟨ht₁.1, hlt⟩
+            ⟨by linarith [ht₁.1, ht.1], ht.2⟩ ht.1.le)
+      rw [binaryFDiv_eq_ofReal_binaryFDivReal hf hf1 ht₁.1 hlt]
+      exact ge_of_tendsto ht hge
+    · rw [binaryFDiv_eq_ofReal_binaryFDivReal hf hf1 ht₁.1 (hlt.trans ht₂_lt),
+        binaryFDiv_eq_ofReal_binaryFDivReal hf hf1 ht₂.1 ht₂_lt]
+      exact ENNReal.ofReal_le_ofReal
+        ((monotoneOn_binaryFDivReal_of_convex hf hf1) ⟨ht₁.1, hlt.trans ht₂_lt⟩
+          ⟨ht₂.1, ht₂_lt⟩ hlt.le)
+
+/-- Existence of a supporting affine line for `binaryFDivReal f` at any `t₀ ∈ (-1, 1)` when `f`
+is convex on `(0, ∞)`. -/
+theorem exists_subgradient_binaryFDivReal {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f)
+    {t₀ : ℝ} (ht₀ : t₀ ∈ Set.Ioo (-1 : ℝ) 1) :
+    ∃ m : ℝ, ∀ t ∈ Set.Ioo (-1 : ℝ) 1,
+      binaryFDivReal f t₀ + m * (t - t₀) ≤ binaryFDivReal f t := by
+  have hconv := convexOn_binaryFDivReal hf
+  let S_right : Set ℝ := (fun v ↦ (binaryFDivReal f v - binaryFDivReal f t₀) / (v - t₀)) ''
+    Set.Ioo t₀ 1
+  have hne : S_right.Nonempty := by
+    refine ⟨_, ⟨(t₀ + 1) / 2, ⟨by linarith [ht₀.2], by linarith [ht₀.2]⟩, rfl⟩⟩
+  let u₀ := (-1 + t₀) / 2
+  have hu₀_mem : u₀ ∈ Set.Ioo (-1 : ℝ) t₀ := ⟨by dsimp [u₀]; linarith [ht₀.1],
+    by dsimp [u₀]; linarith [ht₀.1]⟩
+  have hslope_eq : ∀ z : ℝ, (binaryFDivReal f z - binaryFDivReal f t₀) / (z - t₀) =
+      slope (binaryFDivReal f) t₀ z := fun z ↦ (slope_def_field _ _ _).symm
+  have hbdd : BddBelow S_right := by
+    refine ⟨(binaryFDivReal f u₀ - binaryFDivReal f t₀) / (u₀ - t₀), ?_⟩
+    rintro _ ⟨v, hv, rfl⟩
+    dsimp only
+    rw [hslope_eq u₀, hslope_eq v]
+    exact hconv.slope_mono ht₀
+      ⟨⟨hu₀_mem.1, hu₀_mem.2.trans ht₀.2⟩, hu₀_mem.2.ne⟩
+      ⟨⟨ht₀.1.trans hv.1, hv.2⟩, hv.1.ne'⟩
+      (hu₀_mem.2.trans hv.1).le
+  refine ⟨sInf S_right, fun t ht ↦ ?_⟩
+  rcases lt_trichotomy t t₀ with hlt | rfl | hgt
+  · have hslope_le : (binaryFDivReal f t - binaryFDivReal f t₀) / (t - t₀) ≤ sInf S_right := by
+      refine le_csInf hne ?_
+      rintro _ ⟨v, hv, rfl⟩
+      dsimp only
+      rw [hslope_eq t, hslope_eq v]
+      exact hconv.slope_mono ht₀ ⟨ht, hlt.ne⟩
+        ⟨⟨ht₀.1.trans hv.1, hv.2⟩, hv.1.ne'⟩ (hlt.trans hv.1).le
+    have hmul := mul_le_mul_of_nonpos_right hslope_le (sub_neg.mpr hlt).le
+    rw [div_mul_cancel₀ _ (sub_ne_zero.mpr hlt.ne)] at hmul
+    linarith
+  · simp
+  · have hle_slope : sInf S_right ≤ (binaryFDivReal f t - binaryFDivReal f t₀) / (t - t₀) :=
+      csInf_le hbdd ⟨t, ⟨hgt, ht.2⟩, rfl⟩
+    have hmul := mul_le_mul_of_nonneg_right hle_slope (sub_pos.mpr hgt).le
+    rw [div_mul_cancel₀ _ (sub_ne_zero.mpr hgt.ne')] at hmul
+    linarith
 
 end MonotonicityAndImage
 
@@ -776,7 +963,7 @@ theorem hasDerivAt_deriv_sq_binaryFDivInv {f : ℝ → ℝ} (hf : StrictConvexOn
   have hg'_ne : deriv (binaryFDivReal f) t ≠ 0 := (deriv_binaryFDivReal_pos hf hf_diff ht_mem).ne'
   field_simp [hg'_ne]; ring
 
-/-- **Lemma 1 (`\label{lem_1}`, eq. 228)**: when `t ↦ deriv (binaryFDivReal f) t / t` is
+/-- **Lemma 1 (Eq. (19), line 228)**: when `t ↦ deriv (binaryFDivReal f) t / t` is
 non-decreasing on `(0, 1)`, the square of the inverse binary $f$-divergence `T ↦ G(T)^2` is
 concave on `[0, ∞)`. -/
 theorem concaveOn_sq_binaryFDivInv {f : ℝ → ℝ} (hf : StrictConvexOn ℝ (Set.Ioi 0) f)
@@ -925,32 +1112,150 @@ theorem concaveOn_sq_binaryFDivInv {f : ℝ → ℝ} (hf : StrictConvexOn ℝ (S
       _ ≤ (binaryFDivInv f (min (a * x + b * y) M)) ^ 2 := hmono_sq
       _ = (binaryFDivInv f (a * x + b * y)) ^ 2 := by rw [hclamp (a * x + b * y) hcomb_xy_nn]
 
-/-- **Remark 1 (`eq. 286`)**: under the same hypotheses as Lemma 1, `G(T) = √(G(T)^2)` is also
-concave on `[0, ∞)`. -/
+/-- **Remark 1 (`eq. 286`)**: for any strictly convex differentiable generator `f` on `(0, ∞)` with
+`f(1) = 0`, the inverse binary $f$-divergence `G(T)` is concave on `[0, ∞)` (without requiring
+`g'(t) / t` to be non-decreasing or twice differentiability). -/
 theorem concaveOn_binaryFDivInv {f : ℝ → ℝ} (hf : StrictConvexOn ℝ (Set.Ioi 0) f)
-    (hf1 : f 1 = 0) (hf_diff : DifferentiableOn ℝ f (Set.Ioi 0))
-    (hf'_diff : DifferentiableOn ℝ (deriv f) (Set.Ioi 0))
-    (hmono : MonotoneOn (fun t ↦ deriv (binaryFDivReal f) t / t) (Set.Ioo (0 : ℝ) 1)) :
+    (hf1 : f 1 = 0) (hf_diff : DifferentiableOn ℝ f (Set.Ioi 0)) :
     ConcaveOn ℝ (Set.Ici (0 : ℝ)) (binaryFDivInv f) := by
-  have hsq := concaveOn_sq_binaryFDivInv hf hf1 hf_diff hf'_diff hmono
+  let U : Set ℝ := {T : ℝ | 0 ≤ T ∧ ENNReal.ofReal T < binaryFDiv f 1}
+  have hconc_U : ConcaveOn ℝ U (binaryFDivInv f) := by
+    refine ⟨?_, fun x hx y hy a b ha hb hab ↦ ?_⟩
+    · intro x hx y hy a b ha hb hab
+      simp only [smul_eq_mul]
+      refine ⟨by nlinarith [hx.1, hy.1], ?_⟩
+      rcases le_or_gt x y with hxy | hyx
+      · exact (ENNReal.ofReal_le_ofReal (by nlinarith [hx.1, hy.1])).trans_lt hy.2
+      · exact (ENNReal.ofReal_le_ofReal (by nlinarith [hx.1, hy.1])).trans_lt hx.2
+    · obtain ⟨t₁, ht₁, ht₁_eq⟩ := exists_binaryFDivReal_eq hf hf1 hf_diff hx.1 hx.2
+      obtain ⟨t₂, ht₂, ht₂_eq⟩ := exists_binaryFDivReal_eq hf hf1 hf_diff hy.1 hy.2
+      have hG₁ : binaryFDivInv f x = t₁ := by
+        rw [← ht₁_eq, binaryFDivInv_binaryFDivReal hf hf_diff ht₁.1 ht₁.2]
+      have hG₂ : binaryFDivInv f y = t₂ := by
+        rw [← ht₂_eq, binaryFDivInv_binaryFDivReal hf hf_diff ht₂.1 ht₂.2]
+      have hcomb_mem : a * t₁ + b * t₂ ∈ Set.Ico (0 : ℝ) 1 :=
+        (convex_Ico (0 : ℝ) 1) ht₁ ht₂ ha hb hab
+      have hconv := (convexOn_binaryFDivReal hf.convexOn).2
+        ⟨by linarith [ht₁.1], ht₁.2⟩ ⟨by linarith [ht₂.1], ht₂.2⟩ ha hb hab
+      simp only [smul_eq_mul] at hconv ⊢
+      rw [ht₁_eq, ht₂_eq] at hconv
+      rw [hG₁, hG₂, ← binaryFDivInv_binaryFDivReal hf hf_diff hcomb_mem.1 hcomb_mem.2]
+      exact binaryFDivInv_mono hf1
+        (binaryFDivReal_nonneg hf hf1 hf_diff hcomb_mem.1 hcomb_mem.2) hconv
   refine ⟨convex_Ici 0, fun x hx y hy a b ha hb hab ↦ ?_⟩
-  have hgx : 0 ≤ binaryFDivInv f x := (binaryFDivInv_mem_Icc hf1 hx).1
-  have hgy : 0 ≤ binaryFDivInv f y := (binaryFDivInv_mem_Icc hf1 hy).1
-  have hcomb_nn : 0 ≤ a * x + b * y := add_nonneg (mul_nonneg ha hx) (mul_nonneg hb hy)
-  have hgcomb : 0 ≤ binaryFDivInv f (a * x + b * y) := (binaryFDivInv_mem_Icc hf1 hcomb_nn).1
-  have h1 : (a * binaryFDivInv f x + b * binaryFDivInv f y) ^ 2 ≤
-      a * (binaryFDivInv f x) ^ 2 + b * (binaryFDivInv f y) ^ 2 := by
-    have hnonneg : 0 ≤ a * b * (binaryFDivInv f x - binaryFDivInv f y) ^ 2 := by positivity
-    have hid : a * (binaryFDivInv f x) ^ 2 + b * (binaryFDivInv f y) ^ 2 -
-        (a * binaryFDivInv f x + b * binaryFDivInv f y) ^ 2 =
-        a * b * (binaryFDivInv f x - binaryFDivInv f y) ^ 2 := by
-      have ha1 : a = 1 - b := by linarith
-      rw [ha1]; ring
-    linarith
-  have h2 := hsq.2 hx hy ha hb hab
-  simp only [smul_eq_mul] at h2 ⊢
-  nlinarith [sq_nonneg (binaryFDivInv f (a * x + b * y) -
-    (a * binaryFDivInv f x + b * binaryFDivInv f y))]
+  rcases eq_top_or_lt_top (binaryFDiv f 1) with htop | hfin
+  · exact hconc_U.2 ⟨hx, htop ▸ ENNReal.ofReal_lt_top⟩ ⟨hy, htop ▸ ENNReal.ofReal_lt_top⟩
+      ha hb hab
+  · set M : ℝ := (binaryFDiv f 1).toReal
+    have hM_eq : ENNReal.ofReal M = binaryFDiv f 1 := ENNReal.ofReal_toReal hfin.ne
+    have hM_pos : 0 < M := by
+      have h12 := binaryFDiv_lt_one hf hf1 hf_diff (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+      have h12_pos : 0 < binaryFDiv f (1 / 2) := by
+        rw [binaryFDiv_eq_ofReal_binaryFDivReal hf.convexOn hf1 (by norm_num) (by norm_num),
+          ENNReal.ofReal_pos, ← binaryFDivReal_zero hf1]
+        exact (strictMonoOn_binaryFDivReal hf hf_diff) ⟨le_rfl, zero_lt_one⟩
+          ⟨by norm_num, by norm_num⟩ (by norm_num)
+      exact ENNReal.toReal_pos (h12_pos.trans h12).ne' hfin.ne
+    let D : Set ℝ := Set.Icc 0 M
+    have hconc_D : ConcaveOn ℝ D (binaryFDivInv f) := by
+      refine ⟨convex_Icc 0 M, fun u hu v hv c d hc hd hcd ↦ ?_⟩
+      have hlim : Tendsto (fun ε : ℝ ↦
+          binaryFDivInv f (c * ((1 - ε) * u) + d * ((1 - ε) * v)) -
+            (c * binaryFDivInv f ((1 - ε) * u) + d * binaryFDivInv f ((1 - ε) * v)))
+          (𝓝[>] (0 : ℝ))
+          (𝓝 (binaryFDivInv f (c * u + d * v) -
+            (c * binaryFDivInv f u + d * binaryFDivInv f v))) := by
+        have hcont := continuousOn_binaryFDivInv hf hf1 hf_diff
+        have hcu_mem : c * u + d * v ∈ Set.Ici (0 : ℝ) :=
+          add_nonneg (mul_nonneg hc hu.1) (mul_nonneg hd hv.1)
+        have h_u : Tendsto (fun ε : ℝ ↦ (1 - ε) * u) (𝓝[>] (0 : ℝ)) (𝓝[Set.Ici 0] u) := by
+          refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+          · have h0 : Tendsto (fun ε : ℝ ↦ (1 - ε) * u) (𝓝 (0 : ℝ)) (𝓝 u) := by
+              have hc : Continuous (fun ε : ℝ ↦ (1 - ε) * u) :=
+                (continuous_const.sub continuous_id).mul continuous_const
+              simpa using hc.tendsto (0 : ℝ)
+            exact h0.mono_left nhdsWithin_le_nhds
+          · filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with ε hε
+            exact mul_nonneg (by linarith [hε.2]) hu.1
+        have h_v : Tendsto (fun ε : ℝ ↦ (1 - ε) * v) (𝓝[>] (0 : ℝ)) (𝓝[Set.Ici 0] v) := by
+          refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+          · have h0 : Tendsto (fun ε : ℝ ↦ (1 - ε) * v) (𝓝 (0 : ℝ)) (𝓝 v) := by
+              have hc : Continuous (fun ε : ℝ ↦ (1 - ε) * v) :=
+                (continuous_const.sub continuous_id).mul continuous_const
+              simpa using hc.tendsto (0 : ℝ)
+            exact h0.mono_left nhdsWithin_le_nhds
+          · filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with ε hε
+            exact mul_nonneg (by linarith [hε.2]) hv.1
+        have h_comb : Tendsto (fun ε : ℝ ↦ c * ((1 - ε) * u) + d * ((1 - ε) * v))
+            (𝓝[>] (0 : ℝ)) (𝓝[Set.Ici 0] (c * u + d * v)) := by
+          refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+          · have h_tend : Tendsto (fun ε : ℝ ↦ c * ((1 - ε) * u) + d * ((1 - ε) * v))
+                (𝓝 (0 : ℝ)) (𝓝 (c * u + d * v)) := by
+              have hcont_fn : Continuous (fun ε : ℝ ↦ c * ((1 - ε) * u) + d * ((1 - ε) * v)) := by
+                fun_prop
+              simpa using hcont_fn.tendsto (0 : ℝ)
+            exact h_tend.mono_left nhdsWithin_le_nhds
+          · filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with ε hε
+            exact add_nonneg (mul_nonneg hc (mul_nonneg (by linarith [hε.2]) hu.1))
+              (mul_nonneg hd (mul_nonneg (by linarith [hε.2]) hv.1))
+        have h1 := (hcont (c * u + d * v) hcu_mem).tendsto.comp h_comb
+        have h2 := ((hcont u hu.1).tendsto.comp h_u).const_mul c
+        have h3 := ((hcont v hv.1).tendsto.comp h_v).const_mul d
+        exact h1.sub (h2.add h3)
+      have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+          0 ≤ binaryFDivInv f (c * ((1 - ε) * u) + d * ((1 - ε) * v)) -
+            (c * binaryFDivInv f ((1 - ε) * u) + d * binaryFDivInv f ((1 - ε) * v)) := by
+        filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with ε hε
+        have huε : (1 - ε) * u ∈ U := by
+          refine ⟨mul_nonneg (by linarith [hε.2]) hu.1, ?_⟩
+          rw [← hM_eq, ENNReal.ofReal_lt_ofReal_iff hM_pos]
+          have hle : (1 - ε) * u ≤ (1 - ε) * M :=
+            mul_le_mul_of_nonneg_left hu.2 (by linarith [hε.2])
+          nlinarith [hM_pos, hε.1]
+        have hvε : (1 - ε) * v ∈ U := by
+          refine ⟨mul_nonneg (by linarith [hε.2]) hv.1, ?_⟩
+          rw [← hM_eq, ENNReal.ofReal_lt_ofReal_iff hM_pos]
+          have hle : (1 - ε) * v ≤ (1 - ε) * M :=
+            mul_le_mul_of_nonneg_left hv.2 (by linarith [hε.2])
+          nlinarith [hM_pos, hε.1]
+        have hle := hconc_U.2 huε hvε hc hd hcd
+        simp only [smul_eq_mul] at hle ⊢
+        linarith
+      have h0 : 0 ≤ binaryFDivInv f (c * u + d * v) -
+          (c * binaryFDivInv f u + d * binaryFDivInv f v) :=
+        ge_of_tendsto hlim hev
+      simp only [smul_eq_mul]
+      linarith
+    have hclamp : ∀ Z : ℝ, 0 ≤ Z → binaryFDivInv f (min Z M) = binaryFDivInv f Z := by
+      intro Z hZ
+      rcases le_total Z M with hZM | hMZ
+      · rw [min_eq_left hZM]
+      · rw [min_eq_right hMZ, binaryFDivInv_eq_one_of_ge hf hf1 hf_diff hM_eq.ge,
+          binaryFDivInv_eq_one_of_ge hf hf1 hf_diff
+            (hM_eq ▸ ENNReal.ofReal_le_ofReal hMZ)]
+    have hmin_mem : ∀ Z : ℝ, 0 ≤ Z → min Z M ∈ D := fun Z hZ ↦
+      ⟨le_min hZ hM_pos.le, min_le_right Z M⟩
+    have hcomb_ge : a * min x M + b * min y M ≤ min (a * x + b * y) M := by
+      refine le_min ?_ ?_
+      · exact add_le_add (mul_le_mul_of_nonneg_left (min_le_left x M) ha)
+          (mul_le_mul_of_nonneg_left (min_le_left y M) hb)
+      · calc a * min x M + b * min y M
+            ≤ a * M + b * M := add_le_add (mul_le_mul_of_nonneg_left (min_le_right x M) ha)
+              (mul_le_mul_of_nonneg_left (min_le_right y M) hb)
+          _ = M := by linear_combination M * hab
+    have hcomb_nn : 0 ≤ a * min x M + b * min y M :=
+      add_nonneg (mul_nonneg ha (le_min hx hM_pos.le)) (mul_nonneg hb (le_min hy hM_pos.le))
+    have hcomb_xy_nn : 0 ≤ a * x + b * y := add_nonneg (mul_nonneg ha hx) (mul_nonneg hb hy)
+    simp only [smul_eq_mul]
+    calc a * binaryFDivInv f x + b * binaryFDivInv f y
+        = a * binaryFDivInv f (min x M) + b * binaryFDivInv f (min y M) := by
+          rw [hclamp x hx, hclamp y hy]
+      _ ≤ binaryFDivInv f (a * min x M + b * min y M) := by
+          have h := hconc_D.2 (hmin_mem x hx) (hmin_mem y hy) ha hb hab
+          simpa only [smul_eq_mul] using h
+      _ ≤ binaryFDivInv f (min (a * x + b * y) M) :=
+          binaryFDivInv_mono hf1 hcomb_nn hcomb_ge
+      _ = binaryFDivInv f (a * x + b * y) := by rw [hclamp (a * x + b * y) hcomb_xy_nn]
 
 end BinaryInverseAndConcavity
 

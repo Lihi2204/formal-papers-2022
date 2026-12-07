@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 Formalization of tensorized Sobolev elements `etaH1MixSobolev` and `etaH2MixSobolev`, their Gram
 operator eigenvalue equations, orthonormal Sobolev Hilbert bases `etaH1MixHilbertBasisSobolev` and
 `etaH2MixHilbertBasisSobolev`, and complete eigenspace classifications from Felix Bartel
-(*arXiv:2204.04436v1*, Subsection 4.4, lines 961–984), under standard Lean axioms.
+(*arXiv:2204.04436v3*, Subsection 4.4, lines 961–984), under standard Lean axioms.
 -/
 
 public section

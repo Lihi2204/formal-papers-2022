@@ -31,7 +31,7 @@ Proves `zero_iterate_bounds`, establishing uniform `3 * zeroN * ε ^ (min p q)` 
 ## Source correspondence
 
 - Section 5 (`Proof of Theorem \ref{thm:lower-bound_zero}`, equations (5.7)–(5.16),
-  lines 1366–1688) in `MST_arXiv3.tex` (`arXiv:2205.07198v3`).
+  lines 1366–1688) in `MST_arXiv3.tex` (`arXiv:2205.07198v4`).
 
 ## Formalization Notes
 

@@ -1,14 +1,16 @@
-# The Stochastic Proximal Distance Algorithm (`arXiv:2210.12277v1`)
+# The Stochastic Proximal Distance Algorithm (`arXiv:2210.12277v4`)
 
-Lean 4 formalization of the theoretical results, algorithm identities, and statistical model derivations in *The Stochastic Proximal Distance Algorithm* by Haoyu Jiang and Jason Xu (`arXiv:2210.12277v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the theoretical results, algorithm identities, and statistical model derivations in *The Stochastic Proximal Distance Algorithm* by Haoyu Jiang and Jason Xu (`arXiv:2210.12277v4`).
 
 ## Formalization Notes
 
-Read against `main.tex` (`arXiv:2210.12277v1`).
+Read against `main.tex` (`arXiv:2210.12277v4`).
 
 ### 1. Polynomial-Stepsize Recurrence Bound (Lemma 4, `main.tex` lines 755–768)
 
-#### Compiled Statement in `arXiv:2210.12277v1`
+#### Compiled Statement in `arXiv:2210.12277v4`
 
 For $a_n = a_1 n^{-\alpha}$ and $b_n = b_1 n^{-\beta}$ with $\alpha > \beta$, $a_1, b_1, \beta > 0$, and $1 < \alpha < 1 + \beta$, define
 $$
@@ -46,7 +48,7 @@ Nevertheless, the statement of Theorem 2 itself (and consequently Theorem 3) rem
 - **Title**: *The Stochastic Proximal Distance Algorithm*
 - **Author(s)**: Haoyu Jiang, Jason Xu
 - **Copyright**: Copyright © 2022 Haoyu Jiang, Jason Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.12277 (`arXiv:2210.12277v1`); arXiv stat.ML (2022)
+- **Source**: https://arxiv.org/abs/2210.12277 (`arXiv:2210.12277v4`); arXiv stat.ML (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -67,7 +69,7 @@ All definitions, propositions, lemmas, theorems, and model identities in this fo
 - [`Applications.lean`](Papers/arxiv_2210_12277/Applications.lean): closed-form unit-ball projection, indicator proximal map equivalence, non-convexity of exact sparsity and low-rank constraints, constrained linear/logistic/Huber/matrix regression losses and Woodbury identities, and a joint non-vacuity witness instantiating all standing hypotheses of Theorems 1–3.
 - [`Errata.lean`](Papers/arxiv_2210_12277/Errata.lean): formal counterexample disproving the stated form of Lemma 4 in the harmonic regime ($\beta = 1$, $0 < b_1 < \alpha - 1$).
 
-## Source Correspondence (`arXiv:2210.12277v1`)
+## Source Correspondence (`arXiv:2210.12277v4`)
 
 | Source Item (`main.tex`) | Lean Declaration(s) (`Papers.arxiv_2210_12277`) |
 |:--- |:--- |

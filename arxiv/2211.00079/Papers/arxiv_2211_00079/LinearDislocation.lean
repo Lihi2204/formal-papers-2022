@@ -47,7 +47,7 @@ recovery are developed in `Papers.arxiv_2211_00079.LinearDislocationVariation`.
 
 ## Source correspondence
 
-* `Dislocations_dual.tex` (`arXiv:2211.00079v1`), Section 4
+* `Dislocations_dual.tex` (`arXiv:2211.00079v4`), Section 4
   (`\label{sec:dual_lin_disloc}`, lines 225–254):
   - Small-distortion ansatz and stress dependence on symmetric strain (lines 228–234):
     `smallElasticDistortion`, `linearCauchyStress`, `symTensorPart`, `skewTensorPart`,
@@ -64,7 +64,7 @@ recovery are developed in `Papers.arxiv_2211_00079.LinearDislocationVariation`.
 ## Formalization Notes
 
 * Sign convention note on `Dislocations_dual.tex`
-  (`arXiv:2211.00079v1`, Section 4, lines 246 & 252 vs. lines 239 & 272): integrating
+  (`arXiv:2211.00079v4`, Section 4, lines 246 & 252 vs. lines 239 & 272): integrating
   $\int B_{is} (e_{srj} \partial_r U_{ij} - \alpha_{is})$ by parts with $e_{srj} = -e_{sjr}$ yields
   $+ U_{ij} e_{sjr} \partial_r B_{is} - B_{ir} \alpha_{ir}$ (whereas lines 246 and 252 write
   $- e_{sjr} \partial_r B_{is}$, which would vary to $- \delta B_{is} (e_{srj} \partial_r U_{ij} +

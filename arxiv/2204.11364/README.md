@@ -1,5 +1,7 @@
 # On the Information Theoretic Secure Aggregation With Uncoded Groupwise Keys
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kai Wan, Xin Yao, Hua Sun, Mingyue Ji, and Giuseppe Caire, *"On the Information Theoretic Secure Aggregation With Uncoded Groupwise Keys"* (`arXiv:2204.11364`, compiled source `secure_aggregation_with_groupwise_keys_v7.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Kai Wan, Xin Yao, Hua Sun, Mingyue Ji, and Giuseppe Cair
 - **Title**: *On the Information Theoretic Secure Aggregation With Uncoded Groupwise Keys*
 - **Author(s)**: Kai Wan, Xin Yao, Hua Sun, Mingyue Ji, Giuseppe Caire
 - **Copyright**: Copyright © 2022 Kai Wan, Xin Yao, Hua Sun, Mingyue Ji, Giuseppe Caire (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.11364 (`arXiv:2204.11364`); DOI: https://doi.org/10.1109/tit.2024.3422087; IEEE Transactions on Information Theory (Rank #113)
+- **Source**: https://arxiv.org/abs/2204.11364 (`arXiv:2204.11364v2`); DOI: https://doi.org/10.1109/tit.2024.3422087; IEEE Transactions on Information Theory (Rank #113)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

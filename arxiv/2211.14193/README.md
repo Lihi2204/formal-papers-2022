@@ -1,10 +1,12 @@
 # Null Recurrence and Transience for a Binomial Catastrophe Model in Random Environment
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Authors**: Luiz Renato Fontes, Fabio P. Machado, Rinaldo B. Schinazi
 - **Title**: *Null recurrence and transience for a binomial catastrophe model in random environment*
-- **arXiv Version**: `arXiv:2211.14193v1` (https://arxiv.org/abs/2211.14193)
+- **arXiv Version**: `arXiv:2211.14193v2` (https://arxiv.org/abs/2211.14193)
 
 ## Scope
 
@@ -48,7 +50,7 @@ the logarithmic tail $t \mapsto t P(\ln Z_1 > t)$ and the logarithmic moment $E[
 
 - **Title**: *Null recurrence and transience for a binomial catastrophe model in random environment*
 - **Authors**: Luiz Renato Fontes, Fabio P. Machado, Rinaldo B. Schinazi
-- **Source**: `arXiv:2211.14193v1`, https://arxiv.org/abs/2211.14193
+- **Source**: `arXiv:2211.14193v2`, https://arxiv.org/abs/2211.14193
 - **Copyright**: Copyright (c) 2022 the author(s)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code at https://creativecommons.org/licenses/by/4.0/legalcode). Provided without warranties as stated in Section 5 of the CC BY 4.0 license.
 - **Modifications**: This directory and `Papers/arxiv_2211_14193.lean` contain an AI-generated Lean 4 adaptation and formalization of the mathematical definitions, lemmas, theorems, examples, and proofs from `main.tex`. No endorsement by the original authors is implied.
@@ -59,13 +61,13 @@ This document records two minor typographical and scaling discrepancies identifi
 
 - **Authors**: Luiz Renato Fontes, Fabio P. Machado, Rinaldo B. Schinazi
 - **Title**: *Null recurrence and transience for a binomial catastrophe model in random environment*
-- **Source Version**: `arXiv:2211.14193v1` (`main.tex`)
+- **Source Version**: `arXiv:2211.14193v2` (`main.tex`)
 
 ---
 
 ### 1. Section 2 (`main.tex:122-123` vs. `main.tex:136-138`): Inequality Direction in the `a = 1` Summary Bullet
 
-- **Compiled Source Location**: Section 2 (*An example*), third bullet point (`main.tex:122-123`), compared against the proof paragraph on the same page (`main.tex:136-138`), in `arXiv:2211.14193v1`.
+- **Compiled Source Location**: Section 2 (*An example*), third bullet point (`main.tex:122-123`), compared against the proof paragraph on the same page (`main.tex:136-138`), in `arXiv:2211.14193v2`.
 - **Source Statement**:
   - In the summary list (`main.tex:122-123`): *"If $a=1$ then there exists a critical value $\beta_c\in (0,1)$ such that if $\beta<\beta_c$ then $(X_n)$ is transient while if $\beta>\beta_c$ the chain is null recurrent."*
   - In the proof three sentences later (`main.tex:136-138`): *"Let $\beta_c=\exp(-C)$. Since $\beta$ is deterministic $\mu=-\ln \beta$. By Theorem 1, if $\beta<\beta_c$ the chain is recurrent and therefore null recurrent. On the other hand if $\beta>\beta_c$ by Theorem 2 the chain is transient."*
@@ -83,7 +85,7 @@ This document records two minor typographical and scaling discrepancies identifi
 
 ### 2. Section 5 (`main.tex:612-615`): Mean-Cluster-Size Factor $E[G'] = p / (1 - p)$ in the Finite-Limit Tail Comparison for Neuts' Compound Influx
 
-- **Compiled Source Location**: Section 5 (*Neuts' model*), concluding paragraph (`main.tex:612-615`), in `arXiv:2211.14193v1`.
+- **Compiled Source Location**: Section 5 (*Neuts' model*), concluding paragraph (`main.tex:612-615`), in `arXiv:2211.14193v2`.
 - **Source Statement**:
   *"Note that $(Z_n')$ is an i.i.d. sequence for which $Z'$ has the same distribution as $\sum_{i=1}^{G'} Z_i$, where $P(G' \ge k) = p^k$ for $k \ge 0$. Observe now that the conditions on the distribution of $Z$ in Theorems 1, 2 and 3 are equivalent to the conditions on the distribution of $Z'$."*
 - **Mathematical Explanation**:

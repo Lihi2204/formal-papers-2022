@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elchin Hasanalizade, "Sums of Fibonacci
-   numbers close to a power of 2", arXiv:2206.10356, https://arxiv.org/abs/2206.10356. Original
+   numbers close to a power of 2", arXiv:2206.10356v1, https://arxiv.org/abs/2206.10356v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ standard Lean axioms.
 
 Formalizes Sections 1, 2, 3.1 ((1.2), (2.1)–(2.2), (3.1)–(3.3)), 3.2 (elementary inequalities and
 irrationality of `γ`), and the Appendix solution list of Elchin Hasanalizade,
-*Sums of Fibonacci numbers close to a power of 2*, `arXiv:2206.10356`.
+*Sums of Fibonacci numbers close to a power of 2*, `arXiv:2206.10356v1`.
 
 ## Mathematical notes
 

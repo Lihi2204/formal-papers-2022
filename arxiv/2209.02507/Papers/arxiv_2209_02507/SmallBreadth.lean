@@ -19,42 +19,43 @@ with a 3-dimensional counterexample over `ℝ` showing necessity of square roots
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02507».isAbelianSubalgebra_top_iff_hasSuperbreadth_zero`: Lemma 2.2,
+- `Papers.arxiv_2209_02507.isAbelianSubalgebra_top_iff_hasSuperbreadth_zero`: Lemma 2.2,
   characterizing abelian Lie superalgebras by `HasSuperbreadth ℒ 0 0`.
-- `Papers.«arxiv-2209.02507».hasSuperbreadth_one_zero_iff`,
-  `Papers.«arxiv-2209.02507».hasSuperbreadth_zero_one_iff`,
-  `Papers.«arxiv-2209.02507».exists_hasSuperbreadth_add_eq_one_iff_superdim_derived_add_eq_one`:
+- `Papers.arxiv_2209_02507.hasSuperbreadth_one_zero_iff`,
+  `Papers.arxiv_2209_02507.hasSuperbreadth_zero_one_iff`,
+  `Papers.arxiv_2209_02507.exists_hasSuperbreadth_add_eq_one_iff_superdim_derived_add_eq_one`:
   Proposition 2.3, relating superbreadth `r + s = 1` to derived superdimension `n + m = 1`.
-- `Papers.«arxiv-2209.02507».exists_elemBreadth_eq_finrank_quot_center_ge`: Theorem 2.5, lower
+- `Papers.arxiv_2209_02507.exists_elemBreadth_eq_finrank_quot_center_ge`: Theorem 2.5, lower
   bounding `dim (L / Z(L))` by `n` or `n + 1` when `b(L) = (r, s)` with `r + s = n > 0`.
-- `Papers.«arxiv-2209.02507».HeisenbergEvenCarrier`,
-  `Papers.«arxiv-2209.02507».heisenbergEvenGrading`,
-  `Papers.«arxiv-2209.02507».heisenbergEvenLieSuperalgebra`,
-  `Papers.«arxiv-2209.02507».isNilpotent_heisenbergEven`,
-  `Papers.«arxiv-2209.02507».hasSuperbreadth_heisenbergEven`: canonical even-center Heisenberg Lie
+- `Papers.arxiv_2209_02507.HeisenbergEvenCarrier`,
+  `Papers.arxiv_2209_02507.heisenbergEvenGrading`,
+  `Papers.arxiv_2209_02507.heisenbergEvenLieSuperalgebra`,
+  `Papers.arxiv_2209_02507.isNilpotent_heisenbergEven`,
+  `Papers.arxiv_2209_02507.hasSuperbreadth_heisenbergEven`: canonical even-center Heisenberg Lie
   superalgebras `H_e`.
-- `Papers.«arxiv-2209.02507».HeisenbergOddCarrier`,
-  `Papers.«arxiv-2209.02507».heisenbergOddGrading`,
-  `Papers.«arxiv-2209.02507».heisenbergOddLieSuperalgebra`,
-  `Papers.«arxiv-2209.02507».isNilpotent_heisenbergOdd`,
-  `Papers.«arxiv-2209.02507».hasSuperbreadth_heisenbergOdd`: canonical odd-center Heisenberg Lie
+- `Papers.arxiv_2209_02507.HeisenbergOddCarrier`,
+  `Papers.arxiv_2209_02507.heisenbergOddGrading`,
+  `Papers.arxiv_2209_02507.heisenbergOddLieSuperalgebra`,
+  `Papers.arxiv_2209_02507.isNilpotent_heisenbergOdd`,
+  `Papers.arxiv_2209_02507.hasSuperbreadth_heisenbergOdd`: canonical odd-center Heisenberg Lie
   superalgebras `H_o`.
-- `Papers.«arxiv-2209.02507».exists_add_eq_one_hasSuperbreadth_iff_iso_heisenberg`: Theorem 2.4,
+- `Papers.arxiv_2209_02507.exists_add_eq_one_hasSuperbreadth_iff_iso_heisenberg`: Theorem 2.4,
   classifying finite-dimensional nilpotent Lie superalgebras of total breadth `1`.
-- `Papers.«arxiv-2209.02507».not_thm2_3_over_real`: 3-dimensional real counterexample showing the
+- `Papers.arxiv_2209_02507.not_thm2_3_over_real`: 3-dimensional real counterexample showing the
   square-root hypothesis cannot be omitted in Theorem 2.4.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2209.02507`):
-  Section 2: Lemma 2.2 (`\label{l0}`), Proposition 2.3 (`\label{pr1.1}`), Theorem 2.4
-  (lines 135–147), and Theorem 2.5 (`\label{th2.6}`).
+  Section 2: Lemma 2.2 (`main.tex:108–113`), Proposition 2.3 (`main.tex:114–126`), Theorem 2.4
+  (lines 135–147), and Theorem 2.5 (`main.tex:155–175`).
 
 ## Formalization notes
 
 Theorem 2.4 (`main.tex:135–147`) omits the ground-field requirements (`char K ≠ 2` and existence
-of square roots); `not_thm2_3_over_real` refutes the unrestricted statement over `ℝ`, and
-`exists_add_eq_one_hasSuperbreadth_iff_iso_heisenberg` proves the sharp equivalence.
+of square roots); `not_thm2_3_over_real` refutes the unrestricted statement over `ℝ`,
+`not_thm2_3_char_two` (`Realizations.lean`) refutes it over `ZMod 2` (where square roots exist),
+and `exists_add_eq_one_hasSuperbreadth_iff_iso_heisenberg` proves the sharp equivalence.
 -/
 
 public section
@@ -71,7 +72,7 @@ section SmallBreadthGeneral
 variable {K L : Type*} [Field K] [AddCommGroup L] [Module K L] [Module.Finite K L]
 variable (ℒ : ZMod 2 → Submodule K L) [DirectSum.Decomposition ℒ] [LieSuperalgebra K ℒ]
 
-/-- **Lemma 2.2** (`\label{l0}`): A finite-dimensional Lie superalgebra `(L, ℒ)` is abelian if
+/-- **Lemma 2.2** (`main.tex:108`): A finite-dimensional Lie superalgebra `(L, ℒ)` is abelian if
 and only if its superbreadth is `(0, 0)`. -/
 theorem isAbelianSubalgebra_top_iff_hasSuperbreadth_zero :
     IsAbelianSubalgebra ℒ ⊤ ↔ HasSuperbreadth ℒ 0 0 := by
@@ -195,7 +196,7 @@ private lemma totalBreadth_eq_one_iff_finrank_derivedSubmodule_eq_one :
       rw [hbot, finrank_bot] at hd; omega
     omega
 
-/-- **Proposition 2.3** (`\label{pr1.1}`, even case): `b(L) = (1, 0)` if and only if
+/-- **Proposition 2.3** (`main.tex:114`, even case): `b(L) = (1, 0)` if and only if
 `superdim [L, L] = (1, 0)`. -/
 theorem hasSuperbreadth_one_zero_iff :
     HasSuperbreadth ℒ 1 0 ↔ superdim ℒ (derivedSubmodule ℒ) = (1, 0) := by
@@ -206,7 +207,7 @@ theorem hasSuperbreadth_one_zero_iff :
   simp only [one_ne_zero, false_iff, true_iff]
   omega
 
-/-- **Proposition 2.3** (`\label{pr1.1}`, odd case): `b(L) = (0, 1)` if and only if
+/-- **Proposition 2.3** (`main.tex:114`, odd case): `b(L) = (0, 1)` if and only if
 `superdim [L, L] = (0, 1)`. -/
 theorem hasSuperbreadth_zero_one_iff :
     HasSuperbreadth ℒ 0 1 ↔ superdim ℒ (derivedSubmodule ℒ) = (0, 1) := by
@@ -217,7 +218,7 @@ theorem hasSuperbreadth_zero_one_iff :
   simp only [one_ne_zero, false_iff, true_iff]
   omega
 
-/-- **Proposition 2.3** (`\label{pr1.1}`): `b(L) = (r, s)` with `r + s = 1` if and only if
+/-- **Proposition 2.3** (`main.tex:114`): `b(L) = (r, s)` with `r + s = 1` if and only if
 `dim [L, L] = (n, m)` with `n + m = 1`. -/
 theorem exists_hasSuperbreadth_add_eq_one_iff_superdim_derived_add_eq_one :
     (∃ r s : ℕ, r + s = 1 ∧ HasSuperbreadth ℒ r s) ↔
@@ -231,7 +232,7 @@ theorem exists_hasSuperbreadth_add_eq_one_iff_superdim_derived_add_eq_one :
     · exact ⟨1, 0, rfl, (hasSuperbreadth_one_zero_iff ℒ).mpr hsd⟩
     · exact ⟨0, 1, rfl, (hasSuperbreadth_zero_one_iff ℒ).mpr hsd⟩
 
-/-- **Theorem 2.5** (`\label{th2.6}`): If `b(L) = (r, s)` with `r + s = n > 0`, there exists
+/-- **Theorem 2.5** (`main.tex:155`): If `b(L) = (r, s)` with `r + s = n > 0`, there exists
 `x ∈ L` with `b(x) = n`, and `dim (L / Z(L)) ≥ n` (or `≥ n + 1` when `[x, x] = 0`). -/
 theorem exists_elemBreadth_eq_finrank_quot_center_ge {r s : ℕ}
     (hb : HasSuperbreadth ℒ r s) (hn : 0 < r + s) :

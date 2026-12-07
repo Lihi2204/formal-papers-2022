@@ -1,5 +1,7 @@
 # On the Number of Certain Galois Extensions of Local Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Da-sheng Wei and Chun-gang Ji, *On the number of certain Galois extensions of local fields* (`arXiv:2207.06575v1`).
 
 ## Formalization Notes

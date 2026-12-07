@@ -17,7 +17,7 @@ public import PaperLib.Topology.SoftTopology.Connected
 # Maximal Soft Connected Topologies
 
 Formalization of Subsection 3.2 (*Maximal soft connected topologies*, lines 310--387) of
-Samer Al Ghour and Zanyar A. Ameen, *Soft Maximal Topologies* (`arXiv:2208.07691v1`), under
+Samer Al Ghour and Zanyar A. Ameen, *Soft Maximal Topologies* (`arXiv:2208.07691v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -77,7 +77,7 @@ standard Lean axioms.
 
 ## Formalization notes
 
-- In  (`main.tex:332--337` of `arXiv:2208.07691v1`), the theorem statement
+- In  (`main.tex:332--337` of `arXiv:2208.07691v2`), the theorem statement
   reverses the direction of the implication actually proved on lines 335--337: the proof assumes
   that the ambient soft topology is maximal soft connected and that both `(Y, E)` and `(Y^c, E)`
   are soft connected, and deduces that either `(Y, E)` or `(Y^c, E)` is soft open

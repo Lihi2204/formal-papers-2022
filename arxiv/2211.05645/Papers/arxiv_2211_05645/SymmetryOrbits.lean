@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Julia Lindberg and Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming",
-arXiv:2211.05645 (v1), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
+arXiv:2211.05645 (v2), https://arxiv.org/abs/2211.05645. Original paper copyright (c) 2022 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 
 This module formalizes the first half of Section 3 (`\label{sec:3}`) of Julia Lindberg and
 Jose Israel Rodriguez, "Invariants of SDP exactness in quadratic programming"
-(`arXiv:2211.05645v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2211.05645v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 congruence actions of $\mathrm{GL}_n(\mathbb{R})$ on quadratic objective pairs, subgroup
 invariance notions for polynomial systems, complex and real variety orbits and orbit-representative
 partitions, and Example 3.1 (`\label{ex:sym}`).
@@ -64,7 +64,7 @@ partitions, and Example 3.1 (`\label{ex:sym}`).
 
 ## Source correspondence
 
-Compiled source: `arXiv:2211.05645v1` (`revision1-arxiv.tex`):
+Compiled source: `arXiv:2211.05645v2` (`revision1-arxiv.tex`):
 - `\label{sec:3}` (Section 3, lines 546–556): `glTransposeCongr`, `glInvTransposeCongr`,
   `glInvTransposeCongrEquiv`, `IsComplexVarietyInvariant`, `IsRealVarietyInvariant`,
   `IsIdealInvariant`, `IsSpanInvariant`, `complexOrbit`, `complexOrbit_symm`,

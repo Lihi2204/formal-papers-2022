@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rick Schieni, Chengwei Zhao, Michael
    Malisoff, Laurent Burlion, "Reference Governor Design in the Presence of Uncertain Polynomial
-   Constraints", arXiv:2211.06310 (v1), https://arxiv.org/abs/2211.06310. Original paper
+   Constraints", arXiv:2211.06310 (v2), https://arxiv.org/abs/2211.06310. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.Compact
 
 This module formalizes the maximal output admissible set (MOAS) inner-approximation scheme and
 online reference governor update law from Sections 3.2 and 3.3 of Schieni, Zhao, Malisoff, and
-Burlion (`arXiv:2211.06310v1`):
+Burlion (`arXiv:2211.06310v2`):
 
 1. **Augmented-index bridge**: `augToFin`, `extIdxEquivPolyExtIdx`, and
    `polyExtVec_augToFin_apply`, identifying lifted monomial vectors on `Fin n_x ⊕ Fin n_v` with
@@ -46,7 +46,7 @@ Burlion (`arXiv:2211.06310v1`):
 
 ## Source correspondence
 
-Formalizes Sections 3.2 and 3.3 of `Main.tex` (`arXiv:2211.06310v1`)
+Formalizes Sections 3.2 and 3.3 of `Main.tex` (`arXiv:2211.06310v2`)
 under standard Lean axioms:
 - Eq. (21): `nonlinearMOASHorizon`, `nonlinearMOAS`,
   `IsFinitelyDeterminedMOAS`, `nonlinearMOAS_eq_horizon_of_isFinitelyDetermined`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changrim Ahn, André LeClair, "On the
    classification of UV completions of integrable $T \bar{T}$ deformations of CFT",
-   arXiv:2205.10905 (v1), https://arxiv.org/abs/2205.10905, DOI:
+   arXiv:2205.10905 (v2), https://arxiv.org/abs/2205.10905, DOI:
    https://doi.org/10.1007/JHEP08(2022)179. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

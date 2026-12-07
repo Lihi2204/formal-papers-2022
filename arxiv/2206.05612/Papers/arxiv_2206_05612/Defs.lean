@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Infinite Hankel-Sobolev Matrices, Hessenberg Operators, and Sobolev Inner Products
 
 Foundational definitions and APIs for Pijeira-Cabrera, Decalo-Salgado, and Pérez-Yzquierdo,
-*Hessenberg-Sobolev matrices and Favard type theorems* (arXiv:2206.05612v1):
+*Hessenberg-Sobolev matrices and Favard type theorems* (arXiv:2206.05612v3):
 1. **Infinite real matrices & finite-support products** (`namespace Matrix`): $m$-diagonal offset
    predicate, leading principal truncations, determinantal positive-definiteness orders, finite-sum
    infinite matrix multiplication (reusing `IsRowFinite` and `IsColFinite`), three

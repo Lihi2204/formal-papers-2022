@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wilson de Souza Junior, Taufik Abrao,
    "RIS-aided Cooperative FD-SWIPT-NOMA Outage Performance in Nakagami-m Channels",
-   arXiv:2204.01900 (v1), https://arxiv.org/abs/2204.01900. Original paper copyright (c) 2022
+   arXiv:2204.01900 (v2), https://arxiv.org/abs/2204.01900. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,8 +51,8 @@ links.
 
 ## Source correspondence
 
-* `arXiv:2204.01900v1`, Section II, Eqs. (5), (6), (8), and (11).
-* `arXiv:2204.01900v1`, Section III-A, Eqs. (22) and (23).
+* `arXiv:2204.01900v2`, Section II, Eqs. (5), (6), (8), and (11).
+* `arXiv:2204.01900v2`, Section III-A, Eqs. (22) and (23).
 -/
 
 public section

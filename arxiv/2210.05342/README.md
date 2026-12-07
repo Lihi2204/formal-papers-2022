@@ -1,5 +1,7 @@
 # Formalizing May's Theorem (`arXiv:2210.05342`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Kwing Hei Li's *"Formalizing May's Theorem"* (`arXiv:2210.05342v1`), establishing Kenneth May's 1952 characterization of simple majority voting for two candidates on any finite electorate under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

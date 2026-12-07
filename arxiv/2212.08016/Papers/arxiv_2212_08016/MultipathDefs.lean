@@ -22,7 +22,7 @@ import Mathlib.Logic.Equiv.Fintype
 
 This module develops the combinatorial graph families underlying the characterization of trivial
 graph comparisons in Nina Lebedeva and Anton Petrunin, *"Graph comparison meets Alexandrov"*
-(`arXiv:2212.08016v1`, `graph-alexandrov-en.tex`):
+(`arXiv:2212.08016v2`, `graph-alexandrov-en.tex`):
 
 1. **Multipaths and integer level functions**: `Papers.arxiv_2212_08016.IsMultipathLevel`
 characterizes graphs
@@ -72,7 +72,7 @@ constructs the
 
 ## Source correspondence
 
-* `graph-alexandrov-en.tex` (`arXiv:2212.08016v1`):
+* `graph-alexandrov-en.tex` (`arXiv:2212.08016v2`):
   * Corollary and 5-array $(m_1, k_1, \ell, k_2, m_2)$ description (lines 188–200):
     `Papers.arxiv_2212_08016.attachedPathCliqueGraph`,
     `Papers.arxiv_2212_08016.attachedPathCliqueGraphOfFinsets`,

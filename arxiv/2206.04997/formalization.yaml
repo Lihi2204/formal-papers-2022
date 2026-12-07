@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2206.04997"
     source_category: "arxiv"
     arxiv: "2206.04997"
+    arxiv_version: "v1"
     submitted_date: "2022-06-10"
     doi: "10.1142/S0218127423501365"
     venue: "International Journal of Bifurcation and Chaos, vol 33, no 12 (2023)"

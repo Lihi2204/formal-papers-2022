@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Chaffey, Alberto Padoan, "Circuit
-   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v1),
+   Model Reduction with Scaled Relative Graphs", arXiv:2204.01434 (v2),
    https://arxiv.org/abs/2204.01434. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 Formalization of Section II (eq. ), Section III-A (Definition 1), and the four
 Hilbert-space closure lemmas from the proof of Proposition 1
 of Thomas Chaffey and Alberto Padoan, *"Circuit Model Reduction with Scaled Relative Graphs"*
-(`arXiv:2204.01434v1`):
+(`arXiv:2204.01434v2`):
 
 - Canonical $L_2([0, \infty), \mathbb{R})$ signal space (`L2Signal`), unit pulse
   (`unitPulseL2Signal`), and nontriviality (`nontrivial_l2Signal`).

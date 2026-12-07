@@ -42,21 +42,21 @@ lemmas for `arXiv:2210.01387v1` (`Version9.tex`).
 ## Source correspondence
 
 * `Version9.tex`:
-  * `\label{cr1}` -> `isConcaveIVF_iff_endpoints`
-  * Section 2.2 Example (L212) -> `not_isConcaveIVF_ivDot_sub_norm`,
+  * Lemma 1 -> `isConcaveIVF_iff_endpoints`
+  * Section 2.2 Example 1 (L212) -> `not_isConcaveIVF_ivDot_sub_norm`,
     `isConcaveIVF_ivDot_sub_norm_orthant`
-  * `\label{lc2}` -> `isGHContinuousOn_iff_endpoints`
-  * `\label{dr2}` -> `compLe_markovSub_of_pure_compLe`
-  * `\label{gh2}` -> `markovSub_add_subset_add_markovSub`
-  * `\label{ldr1}` -> `zero_markovSub_neg_eq`
-  * `\label{yure}` -> `markovSub_zero_compLe_of_zero_compLe`,
+  * Lemma 2 -> `isGHContinuousOn_iff_endpoints`
+  * Lemma 3 -> `compLe_markovSub_of_pure_compLe`
+  * Lemma 4 -> `markovSub_add_subset_add_markovSub`
+  * Lemma 5 -> `zero_markovSub_neg_eq`
+  * Lemma 6 -> `markovSub_zero_compLe_of_zero_compLe`,
     `markovSub_compLe_markovSub_of_compLe`, `pure_neg_compLe_markovSub_symm`,
     `markovSub_pure_compLe_of_pure_neg_compLe`, `markovSub_compLe_of_compLe_add`
-  * Section 2.3 convergence & `\label{uparmk}` -> `tendsto_ivVec_iff_ivVecNorm_markovSub`,
+  * Section 2.3 convergence & Remark 1 -> `tendsto_ivVec_iff_ivVecNorm_markovSub`,
     `tendsto_ivVec_iff_endpoints`
-  * `\label{lbound}` Remark -> `isExtInf_intervalInf`, `isExtSup_intervalSup`
-  * `\label{yuv}` -> `neg_norm_mul_ivVecNorm_le_norm_ivDot`
-  * `\label{fsg}` -> `neg_smul_mem_ghFrechetLowerSubdiff`
+  * Definition 14 & Remark 2 -> `isExtInf_intervalInf`, `isExtSup_intervalSup`
+  * Lemma 7 -> `neg_norm_mul_ivVecNorm_le_norm_ivDot`
+  * Lemma 8 -> `neg_smul_mem_ghFrechetLowerSubdiff`
 -/
 
 public section

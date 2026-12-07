@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Burhan Wafai, Ankit Dubey, and Chinmoy Kundu, "Transmitter Selection for Secrecy Against
-Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v1),
+Colluding Eavesdroppers with Backhaul Uncertainty", arXiv:2212.13931 (v3),
 https://arxiv.org/abs/2212.13931. Original paper copyright (c) 2023 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 # Exact Ergodic Secrecy Rate Formulas for `MIN-ES`, `TTS`, and `OTS`
 
 This module formalizes Section IV (`\label{section_ergodic_secrecy_rate}`) of
-`arXiv:2212.13931v1`, deriving the closed-form ergodic secrecy rate (ESR) expressions for all six
+`arXiv:2212.13931v3`, deriving the closed-form ergodic secrecy rate (ESR) expressions for all six
 schemes (`MIN-ES-BKU`, `MIN-ES-BKA`, `TTS-BKU`, `TTS-BKA`, `OTS-BKU`, and `OTS-BKA`) together
 with a divergence theorem documenting why the printed negative-lower-limit incomplete gamma term
 in the paper's OTS closed forms does not converge as a Lebesgue integral.

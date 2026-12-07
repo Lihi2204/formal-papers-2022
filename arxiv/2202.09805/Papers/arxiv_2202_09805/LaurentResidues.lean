@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -42,7 +42,7 @@ for an integer `p ≥ 2` under standard Lean axioms.
 * Section 2.2 (`defn:dispersion` at `∞`), Section 3 (`prop:summable-dispersion` case (1),
   `cor:summable-dispersion` at `∞`), and Section 4.1 (`sec:laurent-residues`:
   `defn:laurent-residues`, `prop:laurent-residues`, `eq:harmless`, `rem:laurent-remainder`)
-  of `arXiv:2202.09805v1`.
+  of `arXiv:2202.09805v5`.
 -/
 
 public section
@@ -397,7 +397,7 @@ private lemma exists_coeff_ne_zero_of_ne_C (p : ℕ) (hp : 2 ≤ p) {fL : Lauren
   rw [laurentDispSet, Finset.mem_filter] at hsup_mem
   exact hsup_mem.2
 
-/-- Proposition `prop:summable-dispersion` case (1) (`arXiv:2202.09805v1`): for any Laurent
+/-- Proposition `prop:summable-dispersion` case (1) (`arXiv:2202.09805v5`): for any Laurent
 polynomial `gL` with `laurentMahlerDelta p gL ≠ 0`, the dispersion at `∞` increases by `1`:
 `laurentDisp p hp (laurentMahlerDelta p gL) = laurentDisp p hp gL + 1`. -/
 theorem laurentDisp_laurentMahlerDelta_eq_succ (p : ℕ) (hp : 2 ≤ p) (gL : LaurentPolynomial K)
@@ -587,7 +587,7 @@ lemma laurentOrbitMaxExp_eq_zero_of_lt (p : ℕ) (hp : 2 ≤ p) {i : ℤ} (hi : 
   omega
 
 /-- Partial certificate `g_θ^{(n)}` in the constructive reduction of `f_θ` along a nonzero
-trajectory `θ = {i * p ^ k | k : ℕ}` (Section 4.1, `arXiv:2202.09805v1`). -/
+trajectory `θ = {i * p ^ k | k : ℕ}` (Section 4.1, `arXiv:2202.09805v5`). -/
 @[expose]
 noncomputable def laurentOrbitCertStep (p : ℕ) (fL : LaurentPolynomial K) (i : ℤ) :
     ℕ → LaurentPolynomial K
@@ -665,7 +665,7 @@ lemma trajectoryProj_orbit_eq_sum_range (p : ℕ) (hp : 2 ≤ p) {i : ℤ} (hi :
     have hne : i * (p : ℤ) ^ m ≠ j := fun heq ↦ hmem ⟨m, heq.symm⟩
     simp [hne]
 
-/-- Inductive identity (`eq:harmless`, `arXiv:2202.09805v1`) for the partial remainder
+/-- Inductive identity (`eq:harmless`, `arXiv:2202.09805v5`) for the partial remainder
 `\bar{f}_θ^{(n)} = f_θ + Δ_L(g_θ^{(n)})` for `0 ≤ n ≤ H`. -/
 theorem laurentOrbitRemStep_eq (p : ℕ) (hp : 2 ≤ p) {i : ℤ} (hi : ¬ (p : ℤ) ∣ i)
     (fL : LaurentPolynomial K) {H : ℕ}
@@ -1046,7 +1046,7 @@ section LaurentSummability
 
 variable {K : Type*} [Field K]
 
-/-- Proposition `prop:laurent-residues` (Laurent level, `arXiv:2202.09805v1`): a Laurent
+/-- Proposition `prop:laurent-residues` (Laurent level, `arXiv:2202.09805v5`): a Laurent
 polynomial `fL` belongs to the image of `laurentMahlerDelta p` (`2 ≤ p`) if and only if
 `laurentResidue p hp fL = 0`. -/
 theorem exists_laurentMahlerDelta_eq_iff_laurentResidue_eq_zero (p : ℕ) (hp : 2 ≤ p)
@@ -1204,7 +1204,7 @@ lemma exists_laurentToRatFunc_eq_of_mahlerDelta_eq_laurentToRatFunc (p : ℕ) (h
   field_simp [hXv_ne, hCq_ne]
   rw [mul_assoc, ← map_mul, one_div_mul_cancel hq_coeff0, map_one, mul_one]
 
-/-- Proposition `prop:laurent-residues` (`arXiv:2202.09805v1`): for any Laurent polynomial
+/-- Proposition `prop:laurent-residues` (`arXiv:2202.09805v5`): for any Laurent polynomial
 `fL : LaurentPolynomial K` and `2 ≤ p`, `laurentToRatFunc fL` is Mahler summable in `RatFunc K`
 if and only if `laurentResidue p hp fL = 0`. -/
 theorem isMahlerSummable_laurentToRatFunc_iff (p : ℕ) (hp : 2 ≤ p)

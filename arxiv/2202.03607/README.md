@@ -1,11 +1,13 @@
-# On Quantum States Over Time (`arXiv:2202.03607v1`)
+# On Quantum States Over Time (`arXiv:2202.03607v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On quantum states over time*
 - **Author(s)**: James Fullwood, Arthur J. Parzygnat
 - **Copyright**: Copyright © 2022 James Fullwood, Arthur J. Parzygnat (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.03607 (`arXiv:2202.03607v1`); DOI: https://doi.org/10.1098/rspa.2022.0104; Proc. R. Soc. A. 478: 20220104 (2022)
+- **Source**: https://arxiv.org/abs/2202.03607 (`arXiv:2202.03607v3`); DOI: https://doi.org/10.1098/rspa.2022.0104; Proc. R. Soc. A. 478: 20220104 (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` ([Formalization Notes](#formalization-notes)) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of **all** compiled
 definitions, lemmas, propositions, theorems, examples, and mathematical remarks/figures in
-`arXiv:2202.03607v1` (*On quantum states over time*, by James Fullwood and Arthur J. Parzygnat).
+`arXiv:2202.03607v3` (*On quantum states over time*, by James Fullwood and Arthur J. Parzygnat).
 Every declaration lives inside `namespace Papers.arxiv_2202_03607`, connects to canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers, and depends strictly on standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or `megatheorem`s.
@@ -67,11 +69,11 @@ arbitrary finite-dimensional $C^*$-algebra codomain $\mathcal{Z}$ (`channelsOver
 
 ## Formalization Notes
 
-Formalized version: **`arXiv:2202.03607v1`** (staged arXiv v1 tarball whose main TeX file is
+Formalized version: **`arXiv:2202.03607v3`** (staged arXiv v1 tarball whose main TeX file is
 named `mainv3.tex` by the authors; James Fullwood and
 Arthur J. Parzygnat, *On quantum states over time*, DOI `10.1098/rspa.2022.0104`).
 
-All compiled statements in `arXiv:2202.03607v1` are formalized; three minor typographical slips in
+All compiled statements in `arXiv:2202.03607v3` are formalized; three minor typographical slips in
 `mainv3.tex` (lines 1054, 1062, and 1249) are repaired and accompanied by compiling formal
 counterexamples to the literal statements:
 
@@ -79,7 +81,7 @@ counterexamples to the literal statements:
 
 ### 1. Remark 2.16 (`mainv3.tex`, line 1054) — Second Term in Noisy State-Over-Time Expansion
 
-* **Compiled source (`arXiv:2202.03607v1`, `mainv3.tex:1054`)**: For
+* **Compiled source (`arXiv:2202.03607v3`, `mainv3.tex:1054`)**: For
   $\omega \mapsto (1 - \epsilon)\omega + \frac{\epsilon}{2}\mathrm{tr}$ and
   $F \mapsto (1 - \delta)F + \frac{\delta}{2}(\mathrm{!}_{\mathbb{M}_2(\mathbb{C})} \circ \mathrm{tr})$
   with $F = \mathrm{id}_{\mathbb{M}_2(\mathbb{C})}$, the bilinear expansion is printed as
@@ -102,7 +104,7 @@ counterexamples to the literal statements:
 
 ### 2. Remark 2.16 (`mainv3.tex`, line 1062) — Missing $-\epsilon^2$ in Eigenvalue Formula
 
-* **Compiled source (`arXiv:2202.03607v1`, `mainv3.tex:1062`)**: The smallest eigenvalue of the
+* **Compiled source (`arXiv:2202.03607v3`, `mainv3.tex:1062`)**: The smallest eigenvalue of the
   $4 \times 4$ density matrix at line 1058 is printed as
   $$\lambda(p, \delta, \epsilon) := \frac{1}{4}\left(\delta - \sqrt{4 - 8\delta + \delta^2\bigl(5 - 4p(1-\epsilon)^2 + 4p^2(1-\epsilon)^2 - 2(1-\epsilon)\epsilon\bigr)}\right).$$
 * **Issue**: Let $a = (1-\epsilon)p + \frac{\epsilon}{2}$ and
@@ -125,7 +127,7 @@ counterexamples to the literal statements:
 
 ### 3. Proposition 3.2 (`mainv3.tex`, line 1249) — Reversed Composition Order in Statement
 
-* **Compiled source (`arXiv:2202.03607v1`, `mainv3.tex:1249` vs. `1261–1263`)**: Given maps
+* **Compiled source (`arXiv:2202.03607v3`, `mainv3.tex:1249` vs. `1261–1263`)**: Given maps
   $G : \mathcal{C} \to \mathcal{B}$ and $F : \mathcal{B} \to \mathcal{A}$ with classical models
   $(F_{\mathrm{cl}}, E_{\mathcal{A}}, E_{\mathcal{B}})$ of $(F, \omega)$ and
   $(G_{\mathrm{cl}}, E'_{\mathcal{B}}, E_{\mathcal{C}})$ of $(G, \omega \circ F)$, the statement

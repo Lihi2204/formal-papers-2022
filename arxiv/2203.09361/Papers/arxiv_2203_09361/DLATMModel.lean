@@ -1463,9 +1463,11 @@ theorem atmModel_satisfies_atmDLGCIs {kT numStates : ℕ} {QState : Type}
   have h6 := sat_leaf hm hB hS hSB
   have h7 := sat_headUpd hm hB hS hSB
   have h89 := sat_mode_row hm
-  intro g hg; simp only [atmDLGCIs_def, List.mem_append] at hg
-  rcases hg with (((((((hg | hg) | hg) | hg) | hg) | hg) | hg) | hg) | hg
-  · exact h123.1 g hg
+  intro g hg
+  have hmem : g ∈ atmDLGCIs (compileATM atm eS) w.length B mod := hg
+  simp only [atmDLGCIs_def, List.mem_append] at hmem
+  rcases hmem with (((((((hg | hg) | hg) | hg) | hg) | hg) | hg) | hg) | hg
+  · exact (h123.1 g hg : ∀ x : Δ, g.1.eval I x → g.2.eval I x)
   · exact h123.2.1 g hg
   · exact h123.2.2 g hg
   · exact h45.1 g hg

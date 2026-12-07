@@ -1,10 +1,12 @@
-# Concentration Inequalities for Paley–Wiener Spaces (`arXiv:2210.10029v4`)
+# Concentration Inequalities for Paley–Wiener Spaces (`arXiv:2210.10029v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Syed Husain and Friedrich Littmann, *Concentration inequalities for Paley–Wiener spaces*, proving all theorems, propositions, lemmas, and corollaries of the paper under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Notes on four minor mathematical discrepancies between statements and proofs/conventions in `Reconstruction_theorems_v4.tex` (`arXiv:2210.10029v4`). Each discrepancy is accompanied by a compiling counterexample on genuine carriers in [`Papers/arxiv-2210.10029/Errata.lean`](Papers/arxiv_2210_10029/Errata.lean).
+Notes on four minor mathematical discrepancies between statements and proofs/conventions in `Reconstruction_theorems_v4.tex` (`arXiv:2210.10029v2`). Each discrepancy is accompanied by a compiling counterexample on genuine carriers in [`Papers/arxiv-2210.10029/Errata.lean`](Papers/arxiv_2210_10029/Errata.lean).
 
 ### 1. Proposition 1 (Section 3, line 212): missing `2 / π` factor and doubled integration limits
 
@@ -42,14 +44,14 @@ Notes on four minor mathematical discrepancies between statements and proofs/con
 - **Title**: *Concentration inequalities for Paley-Wiener spaces*
 - **Author(s)**: Syed Husain, Friedrich Littmann
 - **Copyright**: Copyright © 2022 Syed Husain, Friedrich Littmann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.10029 (`arXiv:2210.10029v4`); arXiv math.CA
+- **Source**: https://arxiv.org/abs/2210.10029 (`arXiv:2210.10029v2`); arXiv math.CA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Overview
 
-All formalizable results in `Reconstruction_theorems_v4.tex` (`arXiv:2210.10029v4`) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with four minor statement discrepancies documented and accompanied by compiling counterexamples in `## Formalization Notes` and [`Papers/arxiv-2210.10029/Errata.lean`](Papers/arxiv_2210_10029/Errata.lean). The heuristic large-dimension asymptotic comparisons in Section 2 (using Stirling's formula and Olver's Bessel expansion via $\simeq$ and $\sim$) are informal prose comparisons rather than formal theorem statements.
+All formalizable results in `Reconstruction_theorems_v4.tex` (`arXiv:2210.10029v2`) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with four minor statement discrepancies documented and accompanied by compiling counterexamples in `## Formalization Notes` and [`Papers/arxiv-2210.10029/Errata.lean`](Papers/arxiv_2210_10029/Errata.lean). The heuristic large-dimension asymptotic comparisons in Section 2 (using Stirling's formula and Olver's Bessel expansion via $\simeq$ and $\sim$) are informal prose comparisons rather than formal theorem statements.
 
 ## Module Structure
 

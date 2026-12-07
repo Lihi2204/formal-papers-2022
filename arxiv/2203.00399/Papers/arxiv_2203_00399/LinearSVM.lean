@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ju Liu, Ling-Wei Huang, Yuan-Hai Shao,
    Wei-Jie Chen, Chun-Na Li, "Nonlinear Kernel Support Vector Machine with 0-1 Soft Margin
-   Loss", arXiv:2203.00399 (v1), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
+   Loss", arXiv:2203.00399 (v2), https://arxiv.org/abs/2203.00399. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Linear $L_{0/1}$-SVM Optimality, Counterexample, and Support Hyperplanes
 
 This module formalizes the linear $L_{0/1}$-SVM theory reviewed in Section 2.1 of
-`arXiv:2203.00399v1` under standard Lean axioms:
+`arXiv:2203.00399v2` under standard Lean axioms:
 
 1. **Full-column-rank left pseudoinverse and spectral positivity**: positive definiteness of
    $M^\top M$, left-inverse and Moore-Penrose pseudoinverse properties of
@@ -68,7 +68,7 @@ This module formalizes the linear $L_{0/1}$-SVM theory reviewed in Section 2.1 o
 
 ## Source correspondence
 
-* `L01-KSVM.tex` (`arXiv:2203.00399v1`):
+* `L01-KSVM.tex` (`arXiv:2203.00399v2`):
   - Table 1 (`\label{TableUCIInfo}`, `L220-224`): Moore-Penrose left pseudoinverse
     $\widetilde{A}^+$ and projected matrix $H$.
   - Section 2.1 Theorem 1 (`\label{gol-p0}`, `\label{gol-prox1}`, `\label{gol-prox2}`,

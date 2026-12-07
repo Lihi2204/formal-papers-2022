@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anand Rangarajan, Pan He, Jaemoon Lee,
    Tania Banerjee, Sanjay Ranka, "Expressing linear equality constraints in feedforward neural
-   networks", arXiv:2211.04395 (v1), https://arxiv.org/abs/2211.04395. Original paper copyright
+   networks", arXiv:2211.04395 (v2), https://arxiv.org/abs/2211.04395. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 # Constraint Satisfaction, Multiplier Uniqueness, Nullspace Weight Gradients, and Strong Duality
 
 This module formalizes Corollary 4, weight-gradient nullspace properties, and saddle-point /
-Bregman strong duality of `arXiv:2211.04395v1` (Section 2 and Section 3.3) for both
+Bregman strong duality of `arXiv:2211.04395v2` (Section 2 and Section 3.3) for both
 single-instance and multi-instance generalized-sigmoid objectives:
 
 1. **Constraint satisfaction from dual optimality**:
@@ -72,7 +72,7 @@ single-instance and multi-instance generalized-sigmoid objectives:
 
 ## Source correspondence
 
-- `arXiv:2211.04395v1`, Section 2 & Section 3.3 (Corollary 4, weight gradient, and duality):
+- `arXiv:2211.04395v2`, Section 2 & Section 3.3 (Corollary 4, weight gradient, and duality):
   - Single-instance optimality and constraint satisfaction:
     `singleLayerLoss_isLocalMin_constraint`, `singleLayerLoss_isMinOn_iff_constraint`,
     `strictConvexOn_singleLayerLoss_lam`, `singleLayerLoss_optimal_lam_unique`,

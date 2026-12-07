@@ -1,5 +1,7 @@
 # Maximum Likelihood Estimation for Left-Truncated Log-Logistic Distributions (`arXiv:2210.15155v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *Maximum likelihood estimation for left-truncated log-logistic distributions with a given truncation point*.
 
 ## Formalization Notes

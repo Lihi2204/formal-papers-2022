@@ -20,7 +20,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 This module formalizes Section 4 ("Inexact Version of the Non-stationary Krasnosel'skiĭ–Mann
 iterations") of Hui Ouyang, *Linear Convergence of Generalized Proximal Point Algorithms for
-Monotone Inclusion Problems* (`arXiv:2203.10720v1`), under standard Lean axioms:
+Monotone Inclusion Problems* (`arXiv:2203.10720v2`), under standard Lean axioms:
 
 - **Iteration scheme and auxiliary quantities** (`nonstationaryInexactKM`, `kmExactStep`,
   `kmPerturbError`, `kmBeta`, `kmPiecewiseRho`), together with closedness and convexity of the
@@ -67,7 +67,7 @@ Monotone Inclusion Problems* (`arXiv:2203.10720v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2203.10720v1`,
+Anchored to `main.tex` (`arXiv:2203.10720v2`,
 , lines 1114–1382):
 -  (`main.tex:1116–1123`): `nonstationaryInexactKM`, `kmExactStep`,
   `isClosed_iInter_fixedPoints_of_isAveragedOn`, `convex_iInter_fixedPoints_of_isAveragedOn`.
@@ -97,7 +97,7 @@ Anchored to `main.tex` (`arXiv:2203.10720v1`,
 
 ## Formalization Notes
 
-Two statement discrepancies in Section 4 of `arXiv:2203.10720v1` are documented with compiling
+Two statement discrepancies in Section 4 of `arXiv:2203.10720v2` are documented with compiling
 counterexamples and repaired statements:
 1. (iii)(b) (`main.tex:1281–1286`): divides $\varepsilon_i$ by
    $\rho^i$ under $\rho := \sup_{k \in \mathbb{N}} \rho_k < 1$ without excluding $\rho = 0$.

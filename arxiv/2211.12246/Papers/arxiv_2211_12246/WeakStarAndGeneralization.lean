@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Wachsmuth, "A topological
    derivative-based algorithm to solve optimal control problems with $L^0(\Omega)$ control
-   cost", arXiv:2211.12246 (v5), https://arxiv.org/abs/2211.12246, DOI:
+   cost", arXiv:2211.12246 (v7), https://arxiv.org/abs/2211.12246, DOI:
    https://doi.org/10.46298/jnsao-2024-12366. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,36 +17,36 @@ public import Papers.arxiv_2211_12246.NonStronglyConvex
 import PaperLib.Analysis.Variational.WeakStarCompactness
 
 /-!
-# Weak-$^*$ Limits and Generalized $\eta$-Convergence (`arXiv:2211.12246v5`, §6.4–6.5)
+# Weak-$^*$ Limits and Generalized $\eta$-Convergence (`arXiv:2211.12246v7`, §6.4–6.5)
 
 Weak-$^*$ sequential compactness of characteristic-function sequences in $L^\infty(\Omega)$, upgrade
 from weak-$^*$ convergence to a characteristic function $\chi_B$ to strong $L^r(\Omega)$
 convergence ($1 \le r < \infty$) and global optimality for minimizing sequences, and the abstract
-$\eta$-differentiable generalization of Algorithm 1 (`rem_conv_assumptions`, `eq_general_J`).
+$\eta$-differentiable generalization of Algorithm 1 (Remark 6.8, Eq. (6.9)).
 
 ## Main declarations
 
-- `Papers.«arxiv-2211.12246».exists_subseq_weakStar_charFun`: weak-$^*$ subsequence extraction in
+- `Papers.arxiv_2211_12246.exists_subseq_weakStar_charFun`: weak-$^*$ subsequence extraction in
   $L^\infty(\Omega) = L^1(\Omega)^*$ with limit $0 \le \theta \le 1$ a.e.
-- `Papers.«arxiv-2211.12246».strong_Lp_and_optimal_of_weakStar_charFun`,
-  `Papers.«arxiv-2211.12246».optimal_of_weakStar_charFun`,
-  `Papers.«arxiv-2211.12246».optimal_of_weakStar_charFun_nsc`: strong $L^r(\Omega)$
+- `Papers.arxiv_2211_12246.strong_Lp_and_optimal_of_weakStar_charFun`,
+  `Papers.arxiv_2211_12246.optimal_of_weakStar_charFun`,
+  `Papers.arxiv_2211_12246.optimal_of_weakStar_charFun_nsc`: strong $L^r(\Omega)$
   ($1 \le r < \infty$) upgrade, global optimality (`IsShapeOptimal`) when a subsequence of a
-  minimizing sequence weak-$^*$ converges to a characteristic function $\chi_B$ under `(A1)`–`(A4),
-  (A6)` or `(A1)`–`(A3), (A4'), (A6)`, and the unsolvable contrapositive (`top.tex:1438`).
-- `Papers.«arxiv-2211.12246».IsGeneralAlgTrace`, `Papers.«arxiv-2211.12246».rem_conv_assumptions`,
-  `Papers.«arxiv-2211.12246».exists_generalAlgTrace` (`rem_conv_assumptions`, `eq_general_J`):
+  minimizing sequence weak-$^*$ converges to a characteristic function $\chi_B$ under `(A1)`–`(A4)`,
+  `(A6)` or `(A1)`–`(A3), (A4'), (A6)`, and the unsolvable contrapositive (`top.tex:1438`).
+- `Papers.arxiv_2211_12246.IsGeneralAlgTrace`, `Papers.arxiv_2211_12246.rem_conv_assumptions`,
+  `Papers.arxiv_2211_12246.exists_generalAlgTrace` (Remark 6.8, Eq. (6.9)):
   Armijo step-size existence, execution-trace existence, and zero-tolerance convergence for
   abstract functionals satisfying $|J(B) - J(A) - \int (\chi_B - \chi_A) G(A)| \le
   \eta(|B \triangle A|)$ with $G(A) \in L^1(\Omega)$ and $\eta(t) / t \to 0$.
 
 ## Source correspondence
 
-Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 6.4–6.5:
-- Section 6.4 weak-$^*$ remark (lines 1434–1438): `exists_subseq_weakStar_charFun`,
+Corresponds to `top.tex` (`arXiv:2211.12246v7`), Section 6.4–6.5:
+- Section 6.4 weak-$^*$ remark (`top.tex:1434–1438`): `exists_subseq_weakStar_charFun`,
   `strong_Lp_and_optimal_of_weakStar_charFun`, `optimal_of_weakStar_charFun`,
   `optimal_of_weakStar_charFun_nsc`
-- `\label{rem_conv_assumptions}`, `\label{eq_general_J}`: `IsGeneralAlgTrace`,
+- Remark 6.8, Eq. (6.9) (`top.tex:1444–1461`): `IsGeneralAlgTrace`,
   `rem_conv_assumptions`, `exists_generalAlgTrace`
 
 ## Formalization notes
@@ -54,7 +54,7 @@ Corresponds to `top.tex` (`arXiv:2211.12246v5`), Section 6.4–6.5:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -237,9 +237,9 @@ theorem strong_Lp_and_optimal_of_weakStar_charFun {d : ℕ} {Ω : Set (Euclidean
     exact (hvalB_eq ▸ hval_b).trans (csInf_le hbdd ⟨C, hC, rfl⟩)
 
 /-- **Weak-$^*$ characteristic limit optimality and unsolvability contrapositive under `(A1)`–`(A4)`
-and `(A6)`** (`top.tex:1436–1438`): for any minimizing sequence `(A k)` of `(1.4)`, if a subsequence
+and `(A6)`** (`top.tex:1436–1438`): for any minimizing sequence `(A k)` of `(1.6)`, if a subsequence
 `χ_{A (φ k)}` weak-$^*$ converges to `χ_B` in `L^∞(Ω)`, then `χ_{A (φ k)} → χ_B` strongly in every
-`L^r(Ω)` (`1 ≤ r < ∞`) and `B` solves `(1.4)`; consequently, if `(1.4)` has no optimal solution, no
+`L^r(Ω)` (`1 ≤ r < ∞`) and `B` solves `(1.6)`; consequently, if `(1.6)` has no optimal solution, no
 subsequence of `(χ_{A k})` weak-$^*$ converges to a characteristic function. -/
 theorem optimal_of_weakStar_charFun {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
@@ -315,8 +315,8 @@ theorem optimal_of_weakStar_charFun_nsc {d : ℕ} {Ω : Set (EuclideanSpace ℝ 
   · have h := strong_Lp_and_optimal_of_weakStar_charFun hΩ (fun k ↦ hA (φ k)) hB hws
     exact hno_opt B hB (h.2.2 hlsc hbdd (hmin_seq.comp hφ.tendsto_atTop))
 
-/-- Trace predicate for the generalized abstract functional in Remark
-`\label{rem_conv_assumptions}` (`top.tex:1444–1461`, `\label{eq_general_J}`) with `δ_tol = 0`. -/
+/-- Trace predicate for the generalized abstract functional in
+Remark 6.8 (`top.tex:1444–1461`, Eq. (6.9)) with `δ_tol = 0`. -/
 structure IsGeneralAlgTrace {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (J : Set (EuclideanSpace ℝ (Fin d)) → ℝ)
     (G : Set (EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -342,7 +342,7 @@ structure IsGeneralAlgTrace {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
   hdesc : ∀ k, (∀ m, stop = some m → k < m) →
     IsDescentDirection (volume.restrict Ω)
       (fun x ↦ min (topSign (A k) x * G (A k) x) 0) (τ ^ jStep k) (D k)
-  /-- Armijo descent `(6.4)` at every active step `k`. -/
+  /-- Armijo descent `(6.5)` at every active step `k`. -/
   harmijo : ∀ k, (∀ m, stop = some m → k < m) →
     J (A k ∆ D k) ≤ J (A k) + σ * ∫ x, |charFun (A k ∆ D k) x - charFun (A k) x| *
       min (topSign (A k) x * G (A k) x) 0 ∂(volume.restrict Ω)
@@ -356,8 +356,8 @@ structure IsGeneralAlgTrace {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
   /-- Iterate update `A (k + 1) = A k ∆ D k`. -/
   hupdate : ∀ k, (∀ m, stop = some m → k < m) → A (k + 1) = A k ∆ D k
 
-/-- **Generalized $\eta$-differentiability remark (`\label{rem_conv_assumptions}`,
-`\label{eq_general_J}`, `top.tex:1444–1461`)**:
+/-- **Generalized $\eta$-differentiability remark (Remark 6.8, Eq. `(6.9)`,
+`top.tex:1444–1461`)**:
 for any bounded-below set functional `J` satisfying `|J(B) - J(A) - ∫ (χ_B - χ_A) G(A)| ≤
 η(|B ∆ A|)` with `G(A) ∈ L¹(Ω)` for all measurable `A` and `η(t) / t → 0` as `t ↘ 0`:
 1. whenever `0 < ∫ |ρ_A|` (where `ρ_A := min (σ(A) G(A)) 0`), there exists `t_tilde ∈ (0, 1]` such
@@ -412,7 +412,8 @@ theorem rem_conv_assumptions {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
   have hmeas_pos {ρ : EuclideanSpace ℝ (Fin d) → ℝ} {t : ℝ} {D : Set (EuclideanSpace ℝ (Fin d))}
       (ht : 0 < t) (hρ_pos : 0 < ∫ x, |ρ x| ∂μ_vol) (hD : IsDescentDirection μ_vol ρ t D) :
       0 < μ_vol.real D := by
-    have hD_int_pos : 0 < ∫ x in D, |ρ x| ∂μ_vol := (mul_pos ht hρ_pos).trans_le hD.2.2.1
+    have hD_int_pos : 0 < ∫ x in D, |ρ x| ∂μ_vol :=
+      (mul_pos ht hρ_pos).trans_le (isDescentDirection_iff.mp hD).2.2.1
     refine lt_of_le_of_ne measureReal_nonneg fun h0 ↦ hD_int_pos.ne' ?_
     have h0' : (μ_vol D).toReal = 0 := by rw [← measureReal_def]; exact h0.symm
     have hμ0 : μ_vol D = 0 := by
@@ -446,7 +447,8 @@ theorem rem_conv_assumptions {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
       dsimp only
       rw [hrew, habs]
       by_cases hxD : x ∈ D
-      · have hne : min (topSign A x * G A x) 0 ≠ 0 := hD_sub hxD
+      · have hne : min (topSign A x * G A x) 0 ≠ 0 := by
+          simpa only [mem_descentSupport_iff] using hD_sub hxD
         have hle : topSign A x * G A x ≤ 0 := by
           by_contra hgt
           push Not at hgt
@@ -475,13 +477,14 @@ theorem rem_conv_assumptions {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     let t₀ : ℝ := min 1 (δ / (R + 1))
     have ht₀_pos : 0 < t₀ := lt_min zero_lt_one (div_pos hδ_pos hR1_pos)
     refine ⟨t₀, ht₀_pos, min_le_left _ _, fun {t} ht {D} hD ↦ ?_⟩
-    have hredD := hreduced A hA D hD.1 hD.2.1
+    obtain ⟨hD_sub, hD_nm, -, hD_meas⟩ := isDescentDirection_iff.mp hD
+    have hredD := hreduced A hA D hD_sub hD_nm
     have hchi := (lem_diffchi_rho (Eventually.of_forall fun _ ↦ min_le_right _ _) A hD).2
     have hD_pos : 0 < μ_vol.real D := hmeas_pos ht.1 hρ_pos hD
     have hD_le_δ : μ_vol.real D ≤ δ := by
       have hR_lt : R ≤ R + 1 := by linarith
       have ht_le : t ≤ δ / (R + 1) := ht.2.trans (min_le_right _ _)
-      calc μ_vol.real D ≤ t * R := hD.2.2.2
+      calc μ_vol.real D ≤ t * R := hD_meas
         _ ≤ (δ / (R + 1)) * (R + 1) :=
             mul_le_mul ht_le hR_lt measureReal_nonneg (div_nonneg hδ_pos.le hR1_pos.le)
         _ = δ := div_mul_cancel₀ δ hR1_pos.ne'
@@ -489,7 +492,7 @@ theorem rem_conv_assumptions {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
       have h1 := hδ_le (μ_vol.real D) hD_pos hD_le_δ
       have hR_le : μ_vol.real D / (R + 1) ≤ t := by
         rw [div_le_iff₀ hR1_pos]
-        exact hD.2.2.2.trans (mul_le_mul_of_nonneg_left (by linarith) ht.1.le)
+        exact hD_meas.trans (mul_le_mul_of_nonneg_left (by linarith) ht.1.le)
       calc η (μ_vol.real D) ≤ ((1 - σ) * N / (R + 1)) * μ_vol.real D := h1
         _ = (1 - σ) * N * (μ_vol.real D / (R + 1)) := by ring
         _ ≤ (1 - σ) * N * t :=
@@ -565,7 +568,8 @@ theorem rem_conv_assumptions {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
           rw [hj_eq, pow_zero] at htk_lt
           linarith [min_le_left (1 : ℝ) (τ * δ / MΩ)]
         obtain ⟨D', hD', hfail⟩ := htrace.hmin_backtrack k (hactive k) hj_pos
-        have hredD' := hreduced (A k) (hA k) D' hD'.1 hD'.2.1
+        obtain ⟨hD'_sub, hD'_nm, -, hD'_meas⟩ := isDescentDirection_iff.mp hD'
+        have hredD' := hreduced (A k) (hA k) D' hD'_sub hD'_nm
         have hchi' := (lem_diffchi_rho (Eventually.of_forall fun _ ↦ min_le_right _ _)
           (A k) hD').2
         let t_prev : ℝ := τ ^ (jStep k - 1)
@@ -583,7 +587,7 @@ theorem rem_conv_assumptions {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
           have hR_le : μ_vol.real (descentSupport (fun x ↦ min (topSign (A k) x * G (A k) x) 0)) ≤
               MΩ := (measureReal_mono (subset_univ _)).trans (by dsimp only [MΩ]; linarith)
           calc μ_vol.real D' ≤ t_prev * μ_vol.real
-                (descentSupport (fun x ↦ min (topSign (A k) x * G (A k) x) 0)) := hD'.2.2.2
+                (descentSupport (fun x ↦ min (topSign (A k) x * G (A k) x) 0)) := hD'_meas
             _ ≤ (δ / MΩ) * MΩ := mul_le_mul ht_prev_lt.le hR_le measureReal_nonneg (by positivity)
             _ = δ := div_mul_cancel₀ δ hMΩ_pos.ne'
         have hη_bound : η (μ_vol.real D') ≤ (1 - σ) * N k * t_prev := by
@@ -593,7 +597,7 @@ theorem rem_conv_assumptions {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
             have hR_M : μ_vol.real (descentSupport
                 (fun x ↦ min (topSign (A k) x * G (A k) x) 0)) ≤ MΩ :=
               (measureReal_mono (subset_univ _)).trans (by dsimp only [MΩ]; linarith)
-            exact hD'.2.2.2.trans (mul_le_mul_of_nonneg_left hR_M ht_prev_pos.le)
+            exact hD'_meas.trans (mul_le_mul_of_nonneg_left hR_M ht_prev_pos.le)
           calc η (μ_vol.real D') ≤ ((1 - σ) * ε / MΩ) * μ_vol.real D' := h1
             _ = (1 - σ) * ε * (μ_vol.real D' / MΩ) := by ring
             _ ≤ (1 - σ) * N k * t_prev :=
@@ -604,10 +608,10 @@ theorem rem_conv_assumptions {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
         linarith
       exact Or.inr ⟨⟨rfl, hN_zero⟩, fun ⟨_, hm, _⟩ ↦ by cases hm⟩
 
-/-- **Existence of generalized algorithm trace (`\label{rem_conv_assumptions}`,
-`top.tex:1444–1461`)**: under `[NeZero d]` and the hypotheses of `rem_conv_assumptions`, for
-every `τ ∈ (0, 1)`, `σ ∈ (0, 1)`, and null-measurable initial set `A₀`, there exists a valid
-execution trace `IsGeneralAlgTrace Ω J G τ σ A₀ A hA jStep D stop`. -/
+/-- **Existence of generalized algorithm trace (Remark 6.8, `top.tex:1444–1461`)**: under
+`[NeZero d]` and the hypotheses of `rem_conv_assumptions`, for every `τ ∈ (0, 1)`, `σ ∈ (0, 1)`,
+and null-measurable initial set `A₀`, there exists a valid execution trace
+`IsGeneralAlgTrace Ω J G τ σ A₀ A hA jStep D stop`. -/
 theorem exists_generalAlgTrace {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsFiniteLebesgueSet Ω)
     {J : Set (EuclideanSpace ℝ (Fin d)) → ℝ}
@@ -663,7 +667,7 @@ theorem exists_generalAlgTrace {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace �
     if h : 0 < ∫ x, |ρ X.1 x| ∂μ_vol then
       let j := @Nat.find _ (fun _ ↦ Classical.propDecidable _) (hex_j X h)
       let D := cand X j
-      (⟨X.1 ∆ D, X.2.symmDiff (hcand_desc X j).2.1⟩, j, D)
+      (⟨X.1 ∆ D, X.2.symmDiff (isDescentDirection_iff.mp (hcand_desc X j)).2.1⟩, j, D)
     else (X, 0, ∅)
   let seq : ℕ → SSet := Nat.rec ⟨A₀, hA₀⟩ fun _ X ↦ (stepPair X).1
   let A : ℕ → Set (EuclideanSpace ℝ (Fin d)) := fun k ↦ (seq k).1
@@ -685,7 +689,7 @@ theorem exists_generalAlgTrace {d : ℕ} [NeZero d] {Ω : Set (EuclideanSpace �
     let j₀ := @Nat.find _ (fun _ ↦ Classical.propDecidable _) (hex_j (seq k) hk_pos)
     have hsp : stepPair (seq k) =
         (⟨(seq k).1 ∆ cand (seq k) j₀,
-            (seq k).2.symmDiff (hcand_desc (seq k) j₀).2.1⟩,
+            (seq k).2.symmDiff (isDescentDirection_iff.mp (hcand_desc (seq k) j₀)).2.1⟩,
           j₀, cand (seq k) j₀) := by
       dsimp only [stepPair]
       exact dite_eq_left hk_pos

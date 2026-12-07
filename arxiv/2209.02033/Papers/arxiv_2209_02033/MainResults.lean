@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Manuel Wiedmer, "Right‐angled Artin groups
-   as finite‐index subgroups of their outer automorphism groups", arXiv:2209.02033,
+   Adapted (AI-generated Lean 4 formalization) from: Manuel Wiedmer, "Right-angled Artin groups
+   as finite-index subgroups of their outer automorphism groups", arXiv:2209.02033v2,
    https://arxiv.org/abs/2209.02033, DOI: https://doi.org/10.1112/blms.12975. Original paper
-   copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,11 +22,11 @@ import PaperLib.GroupTheory.RightAngledArtin.NormalForm
 import Mathlib.Tactic
 
 /-!
-# Main Results of Wiedmer (`arXiv:2209.02033`)
+# Main Results of Wiedmer (`arXiv:2209.02033v2`)
 
 This module assembles all main theorems, lemmas, corollaries, remarks, and Appendix A realizations
 from Manuel Wiedmer, *Right-angled Artin groups as finite-index subgroups of their outer
-automorphism groups* (`arXiv:2209.02033`, DOI `10.1112/blms.12975`), together with a formal
+automorphism groups* (`arXiv:2209.02033v2`, DOI `10.1112/blms.12975`), together with a formal
 counterexample to the literal `min(N(v) - 1, 0)` typo at `main.tex:155` and a joint non-vacuity
 witness on the 4-cycle `C₄`.
 

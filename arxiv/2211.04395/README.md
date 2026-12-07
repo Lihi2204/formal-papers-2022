@@ -1,20 +1,22 @@
-# Expressing Linear Equality Constraints in Feedforward Neural Networks (`arXiv:2211.04395v1`)
+# Expressing Linear Equality Constraints in Feedforward Neural Networks (`arXiv:2211.04395v2`)
 
-Lean 4 formalization of the mathematical framework and theoretical results in Anand Rangarajan, Pan He, Jaemoon Lee, Tania Banerjee, and Sanjay Ranka, *"Expressing linear equality constraints in feedforward neural networks"* (`arXiv:2211.04395v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework and theoretical results in Anand Rangarajan, Pan He, Jaemoon Lee, Tania Banerjee, and Sanjay Ranka, *"Expressing linear equality constraints in feedforward neural networks"* (`arXiv:2211.04395v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Expressing linear equality constraints in feedforward neural networks*
 - **Author(s)**: Anand Rangarajan, Pan He, Jaemoon Lee, Tania Banerjee, Sanjay Ranka
 - **Copyright**: Copyright © 2022 Anand Rangarajan, Pan He, Jaemoon Lee, Tania Banerjee, Sanjay Ranka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.04395 (`arXiv:2211.04395v1`); arXiv cs.LG (2022)
+- **Source**: https://arxiv.org/abs/2211.04395 (`arXiv:2211.04395v2`); arXiv cs.LG (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-The formalization covers all theoretical definitions, lemmas, and corollaries in Sections 2–3 and Table 1 of `arXiv:2211.04395v1` under standard Lean axioms:
+The formalization covers all theoretical definitions, lemmas, and corollaries in Sections 2–3 and Table 1 of `arXiv:2211.04395v2` under standard Lean axioms:
 
 - **Generalized sigmoids, negative entropy, and Bregman divergences** (Section 3.3, Definitions 3–6, 8 and Corollaries 7, 9): scalar and vector generalized sigmoids $\sigma$ ($\sigma'(u) > 0$), antiderivative potentials $\phi$ ($\phi'(u) = \sigma(u)$), inverse sigmoids $u(z) = \sigma^{-1}(z)$ on $\mathrm{range}(\sigma)$, Legendre-conjugate negative entropy $\psi(z) = z u(z) - \phi(u(z))$, strict convexity of $\psi$, and convexity, nonnegativity, and zero-characterization of the induced Bregman divergence $B_{\mathrm{gensig}}(z \| v)$ in $z$.
 - **Saddle-point Lagrangians and dual minimization** (Section 2 and Section 3.3, Lemmas 10, 12 and Corollary 11): decomposition of $B_{\mathrm{gensig}}(\boldsymbol{y} \| \boldsymbol{v}) - B_{\mathrm{gensig}}(\boldsymbol{z} \| \boldsymbol{v})$, linearity of the weight interaction $(\boldsymbol{z} - \boldsymbol{y})^T W^T \boldsymbol{x}$ and affinity of the full Bregman divergence difference in $W$ when $\boldsymbol{v} = \boldsymbol{\sigma}(W^T \boldsymbol{x})$, recovery of squared $\ell_2$ norm differences for $\phi(u) = u^2/2$, strict concavity and unique primal maximization of the saddle-point Lagrangian $\mathcal{L}_{\mathrm{gensig}}(W, \boldsymbol{z}, \boldsymbol{\lambda})$ at $\boldsymbol{z}^* = \boldsymbol{\sigma}(W^T \boldsymbol{x} + A^T \boldsymbol{\lambda})$, elimination of $\boldsymbol{z}$ to obtain $E_{\mathrm{gensig}}^{(\mathrm{total})}(W, \{\boldsymbol{\lambda}_n\})$, and joint convexity in $(W, \{\boldsymbol{\lambda}_n\})$.
@@ -22,7 +24,7 @@ The formalization covers all theoretical definitions, lemmas, and corollaries in
 - **Special Lagrangian formulations** (Sections 3.1–3.2, Lemmas 1–2): multi-class logistic regression (MC-LR) saddle-point Lagrangian, unique primal and dual optimality, KL Bregman strong duality, recovery of the softmax predictor and negative log-likelihood up to an additive constant, and difference of squared $\ell_2$ norms Lagrangian with unique primal/dual optimality, orthogonal projector $P = I - A^T (AA^T)^{-1} A$, strong duality, and single- and multi-instance nullspace weight gradients.
 - **Concrete activation families and non-vacuity witnesses** (Table 1): explicit instantiations and closed-form negative entropies / Bregman divergences for `exp`, standard logistic sigmoid (`sig`), `tanh` (including $\psi_{\tanh}''(z) = (1 - z^2)^{-1} > 0$ on $(-1, 1)$), soft rectified linear unit (`SRLU`, including surjectivity $\mathrm{range}(\sigma_{\mathrm{SRLU}}) = \mathbb{R}$ for $a, b > 0$), and squared $\ell_2$ (`id`), together with intended-domain non-vacuity witnesses on the probability simplex (`intended_domain_nonvacuity_simplex`), with non-zero predictors/multipliers under `tanh` (`intended_domain_nonvacuity_tanh`), and for `SRLU` (`intended_domain_nonvacuity_softRelu`).
 
-Section 4 of `arXiv:2211.04395v1` (empirical PyTorch training curves for a synthetic XOR benchmark) contains no mathematical theorems or proofs and is outside the mathematical scope.
+Section 4 of `arXiv:2211.04395v2` (empirical PyTorch training curves for a synthetic XOR benchmark) contains no mathematical theorems or proofs and is outside the mathematical scope.
 
 ## Module Map
 
@@ -37,19 +39,19 @@ Section 4 of `arXiv:2211.04395v1` (empirical PyTorch training curves for a synth
 
 ## Formalization Notes
 
-Three minor technical points in `arXiv:2211.04395v1` are resolved in this formalization without affecting any downstream theorem:
+Three minor technical points in `arXiv:2211.04395v2` are resolved in this formalization without affecting any downstream theorem:
 
-1. **Antiderivative potential in Definition 4 (Section 3.3, `arXiv:2211.04395v1`)**:
+1. **Antiderivative potential in Definition 4 (Section 3.3, `arXiv:2211.04395v2`)**:
    Definition 4 writes the generalized sigmoid integral as $\phi(u) = \int_{-\infty}^u \sigma(t)\,dt$. For several generalized sigmoids treated in the paper—including $\sigma(u) = \tanh(u)$ (where $\lim_{t \to -\infty} \tanh(t) = -1$) and $\sigma(u) = u$ (Table 1, Row 5, where $\phi(u) = u^2/2$)—the improper integral from $-\infty$ diverges, while all proofs use only the antiderivative identity $\phi'(u) = \sigma(u)$.
    - **Counterexample**: `Papers.arxiv_2211_04395.not_integrableOn_tanh_Iic` proves `IsGeneralizedSigmoid Real.tanh` while `¬ MeasureTheory.IntegrableOn Real.tanh (Set.Iic u)` for every $u \in \mathbb{R}$.
    - **Formalization**: `Papers.arxiv_2211_04395.IsSigmoidIntegral` characterizes $\phi$ by `∀ u : ℝ, HasDerivAt φ (σ u) u`, with canonical representative `Papers.arxiv_2211_04395.sigmoidIntegral σ u = ∫ t in (0 : ℝ)..u, σ t`, and all downstream theorems hold in full generality.
 
-2. **Target- and predictor-constant additive terms in Lemma 10 (Section 3.3, `arXiv:2211.04395v1`)**:
+2. **Target- and predictor-constant additive terms in Lemma 10 (Section 3.3, `arXiv:2211.04395v2`)**:
    Lemma 10 states that $B_{\mathrm{gensig}}(\boldsymbol{y} \| \boldsymbol{\sigma}(W^T \boldsymbol{x})) - B_{\mathrm{gensig}}(\boldsymbol{z} \| \boldsymbol{\sigma}(W^T \boldsymbol{x}))$ is linear in the weight matrix $W$ after dropping $W$-independent terms via $\propto$ (and even after dropping $-\boldsymbol{e}^T \boldsymbol{\psi}(\boldsymbol{y})$, the right-hand side $(\boldsymbol{z} - \boldsymbol{y})^T W^T \boldsymbol{x} - \boldsymbol{e}^T \boldsymbol{\psi}(\boldsymbol{z})$ in the proof of Lemma 10 retains the $W$-constant term $-\boldsymbol{e}^T \boldsymbol{\psi}(\boldsymbol{z})$).
    - **Counterexample**: `Papers.arxiv_2211_04395.not_isLinearMap_bregmanDivVec_sub_exp` constructs a single-unit instance ($J = K = 1$, $\sigma = \phi = \exp$, $\boldsymbol{x} = [0]$, $\boldsymbol{y} = [1/2]$, $\boldsymbol{z} = [1]$) where the unreduced map $F(W) = B_{\mathrm{gensig}}(\boldsymbol{y} \| \boldsymbol{\sigma}(W^T \boldsymbol{x})) - B_{\mathrm{gensig}}(\boldsymbol{z} \| \boldsymbol{\sigma}(W^T \boldsymbol{x}))$ satisfies $F(0) \neq 0$ and hence `¬ IsLinearMap ℝ F`.
    - **Formalization**: `Papers.arxiv_2211_04395.bregmanDivVec_sub_at_sigVec_transpose_mulVec` establishes the exact decomposition, `Papers.arxiv_2211_04395.isLinearMap_bregmanDivVec_diff_weightPart` proves `IsLinearMap ℝ` for the $W$-dependent inner product $(\boldsymbol{z} - \boldsymbol{y})^T W^T \boldsymbol{x}$, and `Papers.arxiv_2211_04395.bregmanDivVec_sub_affine_in_weights` proves exact affinity of the full difference $F$ in $W$.
 
-3. **Sign of $\phi(u(z))$ for $\sigma(u) = \tanh(u)$ (Section 3.3, following Definition 6 and Definition 8, `arXiv:2211.04395v1`)**:
+3. **Sign of $\phi(u(z))$ for $\sigma(u) = \tanh(u)$ (Section 3.3, following Definition 6 and Definition 8, `arXiv:2211.04395v2`)**:
    In the remark immediately following Definition 6, the inline expression writes $\phi(u(z)) = \frac{1}{2}\log(1 - z^2)$ for $\sigma(u) = \tanh(u)$ and $\phi(u) = \log(\cosh u)$, omitting the minus sign in $\log(\cosh(\mathrm{artanh}(z))) = \log((1 - z^2)^{-1/2}) = -\frac{1}{2}\log(1 - z^2)$ (and similarly reversing the signs of the $-\frac{1}{2}\log(1 - z^2) + \frac{1}{2}\log(1 - v^2)$ terms in the intermediate line of the $B_{\tanh}(z \| v)$ display following Definition 8 before obtaining the exact closed-form Bregman divergence; in the remark following Corollary 7, the second derivative identity $\psi''(z) = (1 - z^2)^{-1} > 0$ applies on the open domain $z \in (-1, 1) = \mathrm{range}(\tanh)$ rather than $[-1, 1]$).
    - **Counterexample**: `Papers.arxiv_2211_04395.not_tanhPotential_invSigmoid_eq_half_log` proves `tanhPotential (invSigmoid Real.tanh (1 / 2 : ℝ)) ≠ (1 / 2 : ℝ) * Real.log (1 - (1 / 2 : ℝ) ^ 2)`.
    - **Formalization**: `Papers.arxiv_2211_04395.tanhPotential_invSigmoid_eq` proves $\phi(u(z)) = -\frac{1}{2}(\log(1 + z) + \log(1 - z)) = -\frac{1}{2}\log(1 - z^2)$ for all $z \in (-1, 1)$, `Papers.arxiv_2211_04395.bregmanDiv_tanh_eq` proves the closed-form Bregman divergence $B_{\tanh}(z \| v) = \frac{1 + z}{2}\log\frac{1 + z}{1 + v} + \frac{1 - z}{2}\log\frac{1 - z}{1 - v}$, and `Papers.arxiv_2211_04395.deriv_deriv_genNegEntropy_tanh_pos` proves $\psi_{\tanh}''(z) = (1 - z^2)^{-1} > 0$ on $(-1, 1)$.

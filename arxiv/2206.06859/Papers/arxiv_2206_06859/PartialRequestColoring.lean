@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuke Liao,
    "A recursive coloring function without $\Pi_3^0$ solution for Hindman's theorem",
-   arXiv:2206.06859v1 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
+   arXiv:2206.06859v6 (mypaper_test.tex), https://arxiv.org/abs/2206.06859.
    Original paper copyright (c) 2022 Yuke Liao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Computability.RecursiveIn
 
 This module proves the uniform single-oracle-code and computable coloring results for partial
 request functions with recursive domains from Sections 2 and 3 of Yuke Liao's paper
-(`arXiv:2206.06859v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2206.06859v6`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 - `lem_main_uniform` and `lem_main`: given a partial request function
@@ -51,11 +51,11 @@ request functions with recursive domains from Sections 2 and 3 of Yuke Liao's pa
 
 ## Source correspondence
 
-- Lemma 2.3 (`\label{lem:main0}`, `mypaper_test.tex:215–220`, `arXiv:2206.06859v1`):
+- Lemma 2.3 (`mypaper_test.tex:215–220`, `arXiv:2206.06859v6`):
   `lem_main0_uniform`, `lem_main0`.
-- Lemma 3.1 (`\label{lem_main}`, `mypaper_test.tex:426–441`, `arXiv:2206.06859v1`):
+- Lemma 3.1 (`mypaper_test.tex:426–441`, `arXiv:2206.06859v6`):
   `lem_main_uniform`, `lem_main`.
-- Corollary 1 (`\label{col:pre1}`, `mypaper_test.tex:450–452`, `arXiv:2206.06859v1`):
+- Corollary 1 (`mypaper_test.tex:450–452`, `arXiv:2206.06859v6`):
   `col_pre1_uniform`, `col_pre1`, `col_pre1_total`.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nasser Heydari, Kazuo Muroi, "Circular
-   Figures in Elamite Mathematics", arXiv:2212.12423 (v1), https://arxiv.org/abs/2212.12423.
+   Figures in Elamite Mathematics", arXiv:2212.12423 (v2), https://arxiv.org/abs/2212.12423.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Formalization of Sections 3.3 ("Overlap of two barley-fields", SMT No. 3, Line 5) and 3.4
 ("Overlap of three barley-fields", SMT No. 3, Line 6) of Nasser Heydari and Kazuo Muroi,
-*Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v1`), on canonical planar carriers
+*Circular Figures in Elamite Mathematics* (`arXiv:2212.12423v2`), on canonical planar carriers
 in `EuclideanSpace ℝ (Fin 2)`:
 
 * **Section 3.3 (Overlap of two barley-fields $\Lambda_4$, –)**:
@@ -100,7 +100,7 @@ in `EuclideanSpace ℝ (Fin 2)`:
 
 ## Source correspondence
 
-* `CircularFigures.tex` (`arXiv:2212.12423v1`, `\S 3.3`–`\S 3.4`):
+* `CircularFigures.tex` (`arXiv:2212.12423v2`, `\S 3.3`–`\S 3.4`):
   - –, , ,
     : `twoBarleyOverlap`, `measureReal_twoBarleyOverlap`,
     `twoBarleySquare_properties`, `twoBarleySquare_figure6_incidence`,

@@ -1,5 +1,7 @@
 # A note on quadratic constraints with indicator variables: Convex hull description and perspective relaxation (`arXiv:2209.01433`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrés Gómez and Weijun Xie, *A note on quadratic constraints with indicator variables: Convex hull description and perspective relaxation* (`arXiv:2209.01433v1`, math.OC, 2022).
 
 All compiled definitions, lemmas, propositions, theorems, examples, and mathematical remarks in `main.tex` are formalized inside `namespace Papers.arxiv_2209_01433` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Section 6 empirical benchmark plots (`Figure 1`, `k5b5.pdf`–`k20b20.pdf` and CPLEX timing tables) are computational experiments and carry no formal theorem obligation beyond the mathematical formulations in Section 6.1.

@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2211.14629"
     source_category: "arxiv"
     arxiv: "2211.14629"
-    arxiv_version: "v3"
+    arxiv_version: "v1"
     submitted_date: "2022-11-26"
     doi: "10.15559/24-VMSTA249"
 

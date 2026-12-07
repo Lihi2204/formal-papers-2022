@@ -10,7 +10,7 @@ import Mathlib.Data.ZMod.Basic
 
 This module formalizes the unconditional Section 3 results of Hao Chen, "New MDS
 Entanglement-Assisted Quantum Codes from MDS Hermitian Self-Orthogonal Codes"
-(`arXiv:2206.13995v1`):
+(`arXiv:2206.13995v5`):
 
 1. **Hermitian dual distance and MDS invariance** (`hammingMinDist_hermitianDual`,
    `isMDS_hermitianDual_iff`): the Hermitian dual `C.hermitianDual q hq` is the coordinatewise

@@ -32,7 +32,7 @@ import TauCeti.Algebra.Lie.Solvable.Basic
 This module defines the foundational notions for extensions of nilpotent Lie algebras,
 maximal extensions, exact Lie algebras, split Lie algebras, and Malcev splittings,
 formalizing the definitions in V. V. Gorbatsevich, *On maximal extensions of nilpotent Lie
-algebras* (`arXiv:2203.10271v1`).
+algebras* (`arXiv:2203.10271`).
 
 ## Main definitions
 
@@ -68,12 +68,12 @@ algebras* (`arXiv:2203.10271v1`).
 ## Source correspondence
 
 * Toric subalgebras, toric rank, nilradical extensions, solvable extensions, and
-  characteristically nilpotent Lie algebras: Gorbatsevich (`arXiv:2203.10271v1`), introduction.
+  characteristically nilpotent Lie algebras: Gorbatsevich (`arXiv:2203.10271`), introduction.
 * Inclusion-maximality, dimension-maximality, and exact Lie algebras: Gorbatsevich
-  (`arXiv:2203.10271v1`), discussion preceding Definition 1.
+  (`arXiv:2203.10271`), discussion preceding Definition 1.
 * Split Lie algebras, Malcev splittings, and Malcev-type splittings: Gorbatsevich
-  (`arXiv:2203.10271v1`), Definitions 1–2 and subsequent remarks.
-* Dimension-maximal and inclusion-maximal exact extensions: Gorbatsevich (`arXiv:2203.10271v1`),
+  (`arXiv:2203.10271`), Definitions 1–2 and subsequent remarks.
+* Dimension-maximal and inclusion-maximal exact extensions: Gorbatsevich (`arXiv:2203.10271`),
   final section on exact extensions.
 
 ## Formalization Notes
@@ -81,7 +81,7 @@ algebras* (`arXiv:2203.10271v1`).
 None for the definitions in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_10271
 
@@ -295,7 +295,7 @@ private theorem surjective_of_injective_of_finrank_le {K L L' : Type*} [Field K]
 
 /-- A Lie subalgebra `T` of a Lie algebra `L` over a field `K` is *toric* if it is abelian and
 every element of `T` acts semisimply in the adjoint representation of `L`. -/
-def IsToricSubalgebra (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L]
+@[expose] def IsToricSubalgebra (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L]
     (T : LieSubalgebra K L) : Prop :=
   IsLieAbelian T ∧ ∀ x ∈ T, (LieAlgebra.ad K L x).IsSemisimple
 
@@ -365,7 +365,7 @@ noncomputable def toricRank (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L]
 theorem toricRank_def (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L] :
     toricRank K L =
       sSup { d : ℕ | ∃ T : LieSubalgebra K L, IsToricSubalgebra K L T ∧ Module.finrank K T = d } :=
-  rfl
+  by rfl
 
 private theorem bddAbove_toricRank (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L]
     [FiniteDimensional K L] :
@@ -435,7 +435,7 @@ theorem toricRank_eq_finrank_of_isLieAbelian (K L : Type*) [Field K]
 
 /-- A Lie algebra `L` over `K` is a *nilradical extension* of `N` if `L` is finite-dimensional
 and its nilradical is isomorphic to `N`. -/
-def IsNilradicalExtension (K N L : Type*) [CommRing K]
+@[expose] def IsNilradicalExtension (K N L : Type*) [CommRing K]
     [LieRing N] [LieAlgebra K N] [LieRing L] [LieAlgebra K L] : Prop :=
   Module.Finite K L ∧ Nonempty (TauCeti.LieAlgebra.nilradical K L ≃ₗ⁅K⁆ N)
 
@@ -499,7 +499,7 @@ theorem isNilradicalExtension_self (K N : Type*) [CommRing K]
 
 /-- A Lie algebra `L` over `K` is a *solvable extension* of `N` if it is a solvable nilradical
 extension of `N`. -/
-def IsSolvableExtension (K N L : Type*) [CommRing K]
+@[expose] def IsSolvableExtension (K N L : Type*) [CommRing K]
     [LieRing N] [LieAlgebra K N] [LieRing L] [LieAlgebra K L] : Prop :=
   IsNilradicalExtension K N L ∧ LieAlgebra.IsSolvable L
 
@@ -536,7 +536,7 @@ theorem isSolvableExtension_congr_left {K N N' L : Type*} [CommRing K]
 
 /-- A Lie algebra `N` over `K` is *characteristically nilpotent* if its Lie algebra of
 derivations `LieDerivation K N N` is nilpotent. -/
-def IsCharacteristicallyNilpotent (K N : Type*) [CommRing K]
+@[expose] def IsCharacteristicallyNilpotent (K N : Type*) [CommRing K]
     [LieRing N] [LieAlgebra K N] : Prop :=
   LieRing.IsNilpotent (LieDerivation K N N)
 
@@ -561,7 +561,7 @@ private theorem lieEquiv_toLinearMap_apply {K A B : Type*} [CommRing K]
 
 /-- A Lie algebra equivalence induces an equivalence between Lie derivation algebras by
 conjugation. -/
-def lieDerivationCongr {K N N' : Type*} [CommRing K]
+@[expose] def lieDerivationCongr {K N N' : Type*} [CommRing K]
     [LieRing N] [LieAlgebra K N] [LieRing N'] [LieAlgebra K N']
     (e : N ≃ₗ⁅K⁆ N') : LieDerivation K N N ≃ₗ⁅K⁆ LieDerivation K N' N' where
   toFun D :=
@@ -618,7 +618,7 @@ theorem isCharacteristicallyNilpotent_congr {K N N' : Type*} [CommRing K]
 
 /-- A nilradical extension `L` of `N` is *dimension-maximal* if no nilradical extension of `N`
 has strictly larger dimension than `L`. -/
-def IsDimensionMaximalExtension (K : Type u) (N : Type v) (L : Type w)
+@[expose] def IsDimensionMaximalExtension (K : Type u) (N : Type v) (L : Type w)
     [CommRing K] [LieRing N] [LieAlgebra K N] [LieRing L] [LieAlgebra K L] : Prop :=
   IsNilradicalExtension K N L ∧
     ∀ (L' : Type max u v) [LieRing L'] [LieAlgebra K L'],
@@ -656,7 +656,7 @@ theorem finrank_le_of_isDimensionMaximalExtension
 
 /-- A nilradical extension `L` of `N` is *inclusion-maximal* if every injective Lie algebra
 homomorphism from `L` into any nilradical extension of `N` is surjective. -/
-def IsInclusionMaximalExtension (K : Type u) (N : Type v) (L : Type w)
+@[expose] def IsInclusionMaximalExtension (K : Type u) (N : Type v) (L : Type w)
     [CommRing K] [LieRing N] [LieAlgebra K N] [LieRing L] [LieAlgebra K L] : Prop :=
   IsNilradicalExtension K N L ∧
     ∀ (L' : Type max u v) [LieRing L'] [LieAlgebra K L'],
@@ -767,7 +767,7 @@ theorem isInclusionMaximalExtension_congr_left
 
 /-- A solvable extension `L` of `N` is *dimension-maximal* if no solvable extension of `N` has
 strictly larger dimension than `L`. -/
-def IsDimensionMaximalSolvableExtension (K : Type u) (N : Type v) (L : Type w)
+@[expose] def IsDimensionMaximalSolvableExtension (K : Type u) (N : Type v) (L : Type w)
     [CommRing K] [LieRing N] [LieAlgebra K N] [LieRing L] [LieAlgebra K L] : Prop :=
   IsSolvableExtension K N L ∧
     ∀ (L' : Type max u v) [LieRing L'] [LieAlgebra K L'],
@@ -805,7 +805,7 @@ theorem finrank_le_of_isDimensionMaximalSolvableExtension
 
 /-- A solvable extension `L` of `N` is *inclusion-maximal* if every injective Lie algebra
 homomorphism from `L` into any solvable extension of `N` is surjective. -/
-def IsInclusionMaximalSolvableExtension (K : Type u) (N : Type v) (L : Type w)
+@[expose] def IsInclusionMaximalSolvableExtension (K : Type u) (N : Type v) (L : Type w)
     [CommRing K] [LieRing N] [LieAlgebra K N] [LieRing L] [LieAlgebra K L] : Prop :=
   IsSolvableExtension K N L ∧
     ∀ (L' : Type max u v) [LieRing L'] [LieAlgebra K L'],
@@ -919,7 +919,7 @@ theorem isInclusionMaximalSolvableExtension_congr_left
 /-- A finite-dimensional Lie algebra `L` over `K` is *exact* if for every Levi complement `S`
 of the solvable radical of `L`, the kernel of the adjoint action of `S` on the nilradical of `L`
 is trivial. -/
-def IsExactLieAlgebra (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L] : Prop :=
+@[expose] def IsExactLieAlgebra (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L] : Prop :=
   FiniteDimensional K L ∧
     ∀ S : LieSubalgebra K L,
       IsCompl (LieAlgebra.radical K L).toSubmodule S.toSubmodule →
@@ -997,7 +997,7 @@ theorem isExactLieAlgebra_congr {K L L' : Type*} [Field K]
 `S ⊔ T ⊔ nilradical K L` where `S` is a semisimple Lie subalgebra, `T` is an abelian Lie
 subalgebra centralizing `S`, and every nonzero element of `T` has nontrivial semisimple adjoint
 action on `L`. -/
-def IsSplitLieAlgebra (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L] : Prop :=
+@[expose] def IsSplitLieAlgebra (K L : Type*) [Field K] [LieRing L] [LieAlgebra K L] : Prop :=
   FiniteDimensional K L ∧
     ∃ (S T : LieSubalgebra K L),
       LieAlgebra.IsSemisimple K S ∧
@@ -1071,19 +1071,23 @@ theorem isSplitLieAlgebra_congr {K L L' : Type*} [Field K]
     IsSplitLieAlgebra K L ↔ IsSplitLieAlgebra K L' :=
   ⟨isSplitLieAlgebra_of_equiv e, isSplitLieAlgebra_of_equiv e.symm⟩
 
-/-- An injective Lie algebra homomorphism `α : L →ₗ⁅K⁆ M` into a split Lie algebra `M` is a
-*Malcev splitting* of `L` if `α.range` is an ideal of `M` such that
-`α.range ⊔ nilradical K M = ⊤` and `α.range` is complemented by an abelian subalgebra `T` whose
-nonzero elements have nontrivial semisimple adjoint action on `M`. -/
-def IsMalcevSplitting (K L M : Type*) [Field K]
+/-- An injective Lie algebra homomorphism `α : L →ₗ⁅K⁆ M` into a split Lie algebra
+`M = S + T + U` is a *Malcev splitting* of `L` if `α.range` is an ideal of `M` such that
+`α.range ⊔ nilradical K M = ⊤` and `M` is the semidirect sum of the toric subalgebra `T`
+(from the split decomposition `M = S + T + U`) and `α.range`. -/
+@[expose] def IsMalcevSplitting (K L M : Type*) [Field K]
     [LieRing L] [LieAlgebra K L] [LieRing M] [LieAlgebra K M]
     (α : L →ₗ⁅K⁆ M) : Prop :=
   Function.Injective α ∧
-    IsSplitLieAlgebra K M ∧
+    FiniteDimensional K M ∧
     (∃ I : LieIdeal K M, I.toLieSubalgebra = α.range) ∧
     (α.range.toSubmodule ⊔ (TauCeti.LieAlgebra.nilradical K M).toSubmodule = ⊤) ∧
-    ∃ T : LieSubalgebra K M,
-      IsLieAbelian T ∧
+    ∃ (S T : LieSubalgebra K M),
+      LieAlgebra.IsSemisimple K S ∧
+        IsLieAbelian T ∧
+        (S.toSubmodule ⊔ T.toSubmodule ⊔
+          (TauCeti.LieAlgebra.nilradical K M).toSubmodule = ⊤) ∧
+        (∀ t ∈ T, ∀ s ∈ S, ⁅t, s⁆ = 0) ∧
         (∀ t ∈ T, (LieAlgebra.ad K M t).IsSemisimple ∧ (t ≠ 0 → LieAlgebra.ad K M t ≠ 0)) ∧
         IsCompl α.range.toSubmodule T.toSubmodule
 
@@ -1093,11 +1097,15 @@ theorem isMalcevSplitting_def (K L M : Type*) [Field K]
     (α : L →ₗ⁅K⁆ M) :
     IsMalcevSplitting K L M α ↔
       Function.Injective α ∧
-        IsSplitLieAlgebra K M ∧
+        FiniteDimensional K M ∧
         (∃ I : LieIdeal K M, I.toLieSubalgebra = α.range) ∧
         (α.range.toSubmodule ⊔ (TauCeti.LieAlgebra.nilradical K M).toSubmodule = ⊤) ∧
-        ∃ T : LieSubalgebra K M,
-          IsLieAbelian T ∧
+        ∃ (S T : LieSubalgebra K M),
+          LieAlgebra.IsSemisimple K S ∧
+            IsLieAbelian T ∧
+            (S.toSubmodule ⊔ T.toSubmodule ⊔
+              (TauCeti.LieAlgebra.nilradical K M).toSubmodule = ⊤) ∧
+            (∀ t ∈ T, ∀ s ∈ S, ⁅t, s⁆ = 0) ∧
             (∀ t ∈ T, (LieAlgebra.ad K M t).IsSemisimple ∧ (t ≠ 0 → LieAlgebra.ad K M t ≠ 0)) ∧
             IsCompl α.range.toSubmodule T.toSubmodule :=
   Iff.rfl
@@ -1109,14 +1117,26 @@ theorem isMalcevSplitting_iff (K L M : Type*) [Field K]
     (α : L →ₗ⁅K⁆ M) :
     IsMalcevSplitting K L M α ↔
       Function.Injective α ∧
-        IsSplitLieAlgebra K M ∧
+        FiniteDimensional K M ∧
         (∃ I : LieIdeal K M, I.toLieSubalgebra = α.range) ∧
         (α.range.toSubmodule ⊔ (TauCeti.LieAlgebra.nilradical K M).toSubmodule = ⊤) ∧
-        ∃ T : LieSubalgebra K M,
-          IsLieAbelian T ∧
+        ∃ (S T : LieSubalgebra K M),
+          LieAlgebra.IsSemisimple K S ∧
+            IsLieAbelian T ∧
+            (S.toSubmodule ⊔ T.toSubmodule ⊔
+              (TauCeti.LieAlgebra.nilradical K M).toSubmodule = ⊤) ∧
+            (∀ t ∈ T, ∀ s ∈ S, ⁅t, s⁆ = 0) ∧
             (∀ t ∈ T, (LieAlgebra.ad K M t).IsSemisimple ∧ (t ≠ 0 → LieAlgebra.ad K M t ≠ 0)) ∧
             IsCompl α.range.toSubmodule T.toSubmodule :=
   Iff.rfl
+
+/-- The target Lie algebra of a Malcev splitting is split. -/
+theorem isSplitLieAlgebra_of_isMalcevSplitting {K L M : Type*} [Field K]
+    [LieRing L] [LieAlgebra K L] [LieRing M] [LieAlgebra K M]
+    {α : L →ₗ⁅K⁆ M} (hα : IsMalcevSplitting K L M α) :
+    IsSplitLieAlgebra K M := by
+  rcases hα with ⟨_, hfin, _, _, S, T, hS, hT, hsup, hcomm, had, _⟩
+  exact ⟨hfin, S, T, hS, hT, hsup, hcomm, had⟩
 
 private theorem range_comp_equiv {K L' L M : Type*} [CommRing K]
     [LieRing L'] [LieAlgebra K L'] [LieRing L] [LieAlgebra K L] [LieRing M] [LieAlgebra K M]
@@ -1147,9 +1167,10 @@ private theorem isMalcevSplitting_comp_equiv_right_aux {K L A B : Type*} [Field 
     (φ : A ≃ₗ⁅K⁆ B) (β : L →ₗ⁅K⁆ A)
     (h : IsMalcevSplitting K L A β) :
     IsMalcevSplitting K L B (φ.toLieHom.comp β) := by
-  rcases h with ⟨hinj, hsplit, ⟨I, hI⟩, hsup, T, hT, hadT, hcomp⟩
-  refine ⟨φ.injective.comp hinj, isSplitLieAlgebra_of_equiv φ hsplit,
-    ⟨mapIdealOfEquiv φ I, ?_⟩, ?_, T.map φ.toLieHom, ?_, ?_, ?_⟩
+  rcases h with ⟨hinj, hfin, ⟨I, hI⟩, hsup, S, T, hS, hT, hsupST, hcomm, hadT, hcomp⟩
+  refine ⟨φ.injective.comp hinj, φ.toLinearEquiv.finiteDimensional,
+    ⟨mapIdealOfEquiv φ I, ?_⟩, ?_, S.map φ.toLieHom, T.map φ.toLieHom,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [range_equiv_comp]
     ext y
     simp [mapIdealOfEquiv, ← hI]
@@ -1158,8 +1179,20 @@ private theorem isMalcevSplitting_comp_equiv_right_aux {K L A B : Type*} [Field 
       (TauCeti.LieAlgebra.nilradical K A).toSubmodule.map φ.toLinearMap = ⊤
     rw [← Submodule.map_sup, hsup, Submodule.map_top]
     exact φ.toLinearEquiv.range
+  · have := hS
+    exact isSemisimple_of_equiv (φ.lieSubalgebraMap S)
   · have := hT
     exact (lie_abelian_iff_equiv_lie_abelian (φ.lieSubalgebraMap T)).mp this
+  · rw [← nilradical_toSubmodule_map_equiv φ]
+    change S.toSubmodule.map φ.toLinearMap ⊔ T.toSubmodule.map φ.toLinearMap ⊔
+      (TauCeti.LieAlgebra.nilradical K A).toSubmodule.map φ.toLinearMap = ⊤
+    rw [← Submodule.map_sup, ← Submodule.map_sup, hsupST, Submodule.map_top]
+    exact φ.toLinearEquiv.range
+  · rintro t' ht' s' hs'
+    obtain ⟨t, ht, rfl⟩ := (LieSubalgebra.mem_map φ.toLieHom T t').mp ht'
+    obtain ⟨s, hs, rfl⟩ := (LieSubalgebra.mem_map φ.toLieHom S s').mp hs'
+    simp only [LieEquiv.coe_toLieHom]
+    rw [← φ.map_lie, hcomm t ht s hs, map_zero]
   · rintro t' ht'
     obtain ⟨t, ht, rfl⟩ := (LieSubalgebra.mem_map φ.toLieHom T t').mp ht'
     refine ⟨(isSemisimple_ad_map_equiv φ t).mpr (hadT t ht).1, fun hφt had0 ↦ ?_⟩
@@ -1197,7 +1230,7 @@ theorem isMalcevSplitting_congr {K L' L M M' : Type*} [Field K]
 /-- An injective Lie algebra homomorphism `α : L →ₗ⁅K⁆ M` into a split Lie algebra `M` is a
 *Malcev-type splitting* of `L` if `α.range` is an ideal of `M` with
 `α.range ⊔ nilradical K M = ⊤` and `M` has no proper split Lie subalgebra containing `α.range`. -/
-def IsMalcevTypeSplitting (K L M : Type*) [Field K]
+@[expose] def IsMalcevTypeSplitting (K L M : Type*) [Field K]
     [LieRing L] [LieAlgebra K L] [LieRing M] [LieAlgebra K M]
     (α : L →ₗ⁅K⁆ M) : Prop :=
   Function.Injective α ∧
@@ -1298,7 +1331,7 @@ theorem isMalcevTypeSplitting_congr {K L' L M M' : Type*} [Field K]
 
 /-- An exact nilradical extension `L` of `N` is *dimension-maximal* if no exact nilradical
 extension of `N` has strictly larger dimension than `L`. -/
-def IsDimensionMaximalExactExtension (K : Type u) (N : Type v) (L : Type w)
+@[expose] def IsDimensionMaximalExactExtension (K : Type u) (N : Type v) (L : Type w)
     [Field K] [LieRing N] [LieAlgebra K N] [LieRing L] [LieAlgebra K L] : Prop :=
   IsNilradicalExtension K N L ∧ IsExactLieAlgebra K L ∧
     ∀ (L' : Type max u v) [LieRing L'] [LieAlgebra K L'],
@@ -1342,7 +1375,7 @@ theorem finrank_le_of_isDimensionMaximalExactExtension
 
 /-- An exact nilradical extension `L` of `N` is *inclusion-maximal* if every injective Lie algebra
 homomorphism from `L` into any exact nilradical extension of `N` is surjective. -/
-def IsInclusionMaximalExactExtension (K : Type u) (N : Type v) (L : Type w)
+@[expose] def IsInclusionMaximalExactExtension (K : Type u) (N : Type v) (L : Type w)
     [Field K] [LieRing N] [LieAlgebra K N] [LieRing L] [LieAlgebra K L] : Prop :=
   IsNilradicalExtension K N L ∧ IsExactLieAlgebra K L ∧
     ∀ (L' : Type max u v) [LieRing L'] [LieAlgebra K L'],

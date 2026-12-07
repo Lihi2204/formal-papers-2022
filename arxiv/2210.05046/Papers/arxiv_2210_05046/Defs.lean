@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darshan Gadginmath, Vishaal Krishnan,
    Fabio Pasqualetti, "Data-Driven Feedback Linearization using the Koopman Generator",
-   arXiv:2210.05046 (v1), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
+   arXiv:2210.05046 (v2), https://arxiv.org/abs/2210.05046. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,58 +25,56 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 # Core Definitions for Data-Driven Feedback Linearization via the Koopman Generator
 
 This module formalizes the foundational operator-theoretic, differential-geometric, dynamical,
-and data-driven least-squares definitions for `arXiv:2210.05046v1` under standard Lean axioms.
+and data-driven least-squares definitions for `arXiv:2210.05046v2` under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.05046».IsInvariantSubspace`,
-  `Papers.«arxiv-2210.05046».IsLocallyNilpotentWithIndex`,
-  `Papers.«arxiv-2210.05046».cyclicSubspace`,
-  `Papers.«arxiv-2210.05046».IsCyclicSubspace`,
-  `Papers.«arxiv-2210.05046».IsGateauxStableSubspace`: operator-invariant subspaces, local
+* `Papers.arxiv_2210_05046.IsInvariantSubspace`,
+  `Papers.arxiv_2210_05046.IsLocallyNilpotentWithIndex`,
+  `Papers.arxiv_2210_05046.cyclicSubspace`,
+  `Papers.arxiv_2210_05046.IsCyclicSubspace`,
+  `Papers.arxiv_2210_05046.IsGateauxStableSubspace`: operator-invariant subspaces, local
   nilpotency with index `r`, cyclic subspaces, and Gâteaux-stable subspaces.
-* `Papers.«arxiv-2210.05046».linearIndependent_of_isLocallyNilpotentWithIndex`,
-  `Papers.«arxiv-2210.05046».isInvariantSubspace_cyclicSubspace_of_pow_eq_zero`,
-  `Papers.«arxiv-2210.05046».finrank_cyclicSubspace_eq`: linear independence, invariance, and
+* `Papers.arxiv_2210_05046.linearIndependent_of_isLocallyNilpotentWithIndex`,
+  `Papers.arxiv_2210_05046.isInvariantSubspace_cyclicSubspace_of_pow_eq_zero`,
+  `Papers.arxiv_2210_05046.finrank_cyclicSubspace_eq`: linear independence, invariance, and
   dimension of locally nilpotent cyclic subspaces.
-* `Papers.«arxiv-2210.05046».IsAutonomousFlowOn`, `Papers.«arxiv-2210.05046».lieDeriv`,
-  `Papers.«arxiv-2210.05046».koopmanGenOn`, `Papers.«arxiv-2210.05046».adVecField`,
-  `Papers.«arxiv-2210.05046».controlAffineSys`, `Papers.«arxiv-2210.05046».closedLoopField`,
-  `Papers.«arxiv-2210.05046».koopmanOp`, `Papers.«arxiv-2210.05046».HasKoopmanGeneratorL2`:
+* `Papers.arxiv_2210_05046.IsAutonomousFlowOn`, `Papers.arxiv_2210_05046.lieDeriv`,
+  `Papers.arxiv_2210_05046.koopmanGenOn`, `Papers.arxiv_2210_05046.adVecField`,
+  `Papers.arxiv_2210_05046.controlAffineSys`, `Papers.arxiv_2210_05046.closedLoopField`,
+  `Papers.arxiv_2210_05046.koopmanOp`, `Papers.arxiv_2210_05046.HasKoopmanGeneratorL2`:
   autonomous flows, Lie derivatives, local Koopman generator endomorphisms, iterated adjoint
   vector fields, control-affine dynamics, Koopman operators, and `L²` infinitesimal generators.
-* `Papers.«arxiv-2210.05046».HasRelativeDegreeOn`,
-  `Papers.«arxiv-2210.05046».IsFeedbackStableCyclicOn`,
-  `Papers.«arxiv-2210.05046».stateTransform`, `Papers.«arxiv-2210.05046».linearizingAlpha`,
-  `Papers.«arxiv-2210.05046».linearizingBeta`, `Papers.«arxiv-2210.05046».brunovskyA`,
-  `Papers.«arxiv-2210.05046».brunovskyB`, `Papers.«arxiv-2210.05046».brunovskyBVec`: relative
+* `Papers.arxiv_2210_05046.HasRelativeDegreeOn`,
+  `Papers.arxiv_2210_05046.IsFeedbackStableCyclicOn`,
+  `Papers.arxiv_2210_05046.stateTransform`, `Papers.arxiv_2210_05046.linearizingAlpha`,
+  `Papers.arxiv_2210_05046.linearizingBeta`, `Papers.arxiv_2210_05046.brunovskyA`,
+  `Papers.arxiv_2210_05046.brunovskyB`, `Papers.arxiv_2210_05046.brunovskyBVec`: relative
   degree, linearizing state/control transformations, and Brunovsky canonical matrices.
-* `Papers.«arxiv-2210.05046».invCtrlZeta`, `Papers.«arxiv-2210.05046».invCtrlEta`,
-  `Papers.«arxiv-2210.05046».recCtrlAlpha`, `Papers.«arxiv-2210.05046».recCtrlBeta`,
-  `Papers.«arxiv-2210.05046».khatriRaoRowScale`, `Papers.«arxiv-2210.05046».ioflRegressor`,
-  `Papers.«arxiv-2210.05046».ioflCost`, `Papers.«arxiv-2210.05046».fullStateFiniteDiffCost`,
-  `Papers.«arxiv-2210.05046».fullStateDerivCost`, `Papers.«arxiv-2210.05046».singleStepIOFL`,
-  `Papers.«arxiv-2210.05046».singleStepFullState`: dictionary matrices, least-squares objective
+* `Papers.arxiv_2210_05046.invCtrlZeta`, `Papers.arxiv_2210_05046.invCtrlEta`,
+  `Papers.arxiv_2210_05046.recCtrlAlpha`, `Papers.arxiv_2210_05046.recCtrlBeta`,
+  `Papers.arxiv_2210_05046.khatriRaoRowScale`, `Papers.arxiv_2210_05046.ioflRegressor`,
+  `Papers.arxiv_2210_05046.ioflCost`, `Papers.arxiv_2210_05046.fullStateFiniteDiffCost`,
+  `Papers.arxiv_2210_05046.fullStateDerivCost`, `Papers.arxiv_2210_05046.singleStepIOFL`,
+  `Papers.arxiv_2210_05046.singleStepFullState`: dictionary matrices, least-squares objective
   functions, and single-step Moore–Penrose estimators.
 
 ## Source correspondence
 
-* `main_2.tex` (`arXiv:2210.05046v1`):
+* `main_2.tex` (`arXiv:2210.05046v2`):
   - Section II Preliminaries (lines 397–413): `IsInvariantSubspace`,
     `IsLocallyNilpotentWithIndex`, `cyclicSubspace`, `IsCyclicSubspace`,
     `IsGateauxStableSubspace`, `adVecField`.
-  - Subsection II-A (`\label{lemma:Koopman-lieder}`, lines 421–526): `IsAutonomousFlowOn`,
+  - Subsection II-A (Lemma 2.1, lines 421–526): `IsAutonomousFlowOn`,
     `lieDeriv`, `koopmanGenOn`, `controlAffineSys`, `closedLoopField`, `koopmanOp`,
     `HasKoopmanGeneratorL2`.
-  - Subsection II-B (`\label{eqn:FL-transform}`, `\label{eqn:lin-sys-FL}`, lines 527–569) and
-    Subsection III-A (`\label{thm:Koopman-nilpotent}`, lines 788–813): `HasRelativeDegreeOn`,
-    `IsFeedbackStableCyclicOn`, `stateTransform`, `linearizingAlpha`, `linearizingBeta`,
-    `brunovskyA`, `brunovskyB`, `brunovskyBVec`.
-  - Subsection III-B (`\label{subsect:fl}`, `\label{prob:optim-main}`,
-    `\label{prob:optim-iofl}`, `\label{thm:state_io-fl}`, `\label{eqn:iofl-LSsolution}`,
-    lines 861–1055): `invCtrlZeta`, `invCtrlEta`, `recCtrlAlpha`, `recCtrlBeta`,
-    `khatriRaoRowScale`, `ioflRegressor`, `ioflCost`, `fullStateFiniteDiffCost`,
-    `fullStateDerivCost`, `singleStepIOFL`, `singleStepFullState`.
+  - Subsection II-B (Eqs. (2)–(3), lines 527–569) and Subsection III-A (Theorem 3.1,
+    lines 788–813): `HasRelativeDegreeOn`, `IsFeedbackStableCyclicOn`, `stateTransform`,
+    `linearizingAlpha`, `linearizingBeta`, `brunovskyA`, `brunovskyB`, `brunovskyBVec`.
+  - Subsection III-B (Eqs. (4)–(5), Theorem 3.2, Eqs. (6)–(7), lines 861–1055):
+    `invCtrlZeta`, `invCtrlEta`, `recCtrlAlpha`, `recCtrlBeta`, `khatriRaoRowScale`,
+    `ioflRegressor`, `ioflCost`, `fullStateFiniteDiffCost`, `fullStateDerivCost`,
+    `singleStepIOFL`, `singleStepFullState`.
 
 -/
 
@@ -339,17 +337,11 @@ theorem lieDeriv_add_right (f : E → E) {φ ψ : E → ℝ} {x : E}
     lieDeriv f (φ + ψ) x = lieDeriv f φ x + lieDeriv f ψ x := by
   simp [fderiv_add hφ hψ]
 
-/-- Scalar homogeneity of `lieDeriv` in the observable. -/
-theorem lieDeriv_smul_right (f : E → E) (c : ℝ) (φ : E → ℝ) (x : E) :
+/-- Scalar homogeneity of `lieDeriv` in the observable at points of differentiability. -/
+theorem lieDeriv_smul_right (f : E → E) (c : ℝ) {φ : E → ℝ} {x : E}
+    (hφ : DifferentiableAt ℝ φ x) :
     lieDeriv f (c • φ) x = c * lieDeriv f φ x := by
-  by_cases hc : c = 0
-  · subst hc
-    simp
-  · by_cases hφ : DifferentiableAt ℝ φ x
-    · simp [fderiv_const_smul hφ]
-    · have hcφ : ¬ DifferentiableAt ℝ (c • φ) x := fun hd ↦
-        hφ ((inv_smul_smul₀ hc φ) ▸ hd.const_smul c⁻¹)
-      simp [fderiv_zero_of_not_differentiableAt hφ, fderiv_zero_of_not_differentiableAt hcφ]
+  simp [fderiv_const_smul hφ]
 
 /-- Additivity of `lieDeriv` in the vector field. -/
 theorem lieDeriv_add_left (f₁ f₂ : E → E) (φ : E → ℝ) (x : E) :

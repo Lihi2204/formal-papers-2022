@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Moshaiov, "An elementary proof of the
-   rationality of $\zeta(2n)/\pi^{2n}$", arXiv:2203.13930 (v1),
-   https://arxiv.org/abs/2203.13930v1. Original paper copyright (c) 2022 the author(s), licensed
+   rationality of $\zeta(2n)/\pi^{2n}$", arXiv:2203.13930 (v2),
+   https://arxiv.org/abs/2203.13930v2. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Topology.MetricSpace.Basic
 /-!
 # Polynomial Representations and Asymptotics of Trigonometric Power Sums
 
-This module formalizes parts (i) and (ii) of Tom Moshaiov's main theorem (`arXiv:2203.13930v1`):
+This module formalizes parts (i) and (ii) of Tom Moshaiov's main theorem (`arXiv:2203.13930v2`):
 
 * The rational sequence $(a_k)_{k \ge 1}$ defined recursively by
   $$a_k = (-1)^{k-1}\left(\frac{4^k k}{(2k)!} +

@@ -85,7 +85,7 @@ API from `PaperLib.Geometry.ToricArrangement`, we establish:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -101,7 +101,7 @@ variable {m : ℕ}
 
 /-- A square integer matrix `M : Matrix (Fin m) (Fin m) ℤ` is **unimodular** if its determinant
 equals `1` or `-1`. -/
-def IsUnimodular (M : Matrix (Fin m) (Fin m) ℤ) : Prop :=
+@[expose] def IsUnimodular (M : Matrix (Fin m) (Fin m) ℤ) : Prop :=
   M.det = 1 ∨ M.det = -1
 
 /-- Explicit disjunction unfolding of `Papers.arxiv_2209_03044.IsUnimodular`. -/
@@ -138,7 +138,7 @@ theorem IsUnimodular.exists_mul_eq_one {M : Matrix (Fin m) (Fin m) ℤ} (hM : Is
 
 /-- Bundle a unimodular square integer matrix `M : Matrix (Fin m) (Fin m) ℤ` into an element of
 `Matrix.GeneralLinearGroup (Fin m) ℤ` using its nonsingular integer inverse `M⁻¹`. -/
-def IsUnimodular.toGL {M : Matrix (Fin m) (Fin m) ℤ} (hM : IsUnimodular M) :
+@[expose] def IsUnimodular.toGL {M : Matrix (Fin m) (Fin m) ℤ} (hM : IsUnimodular M) :
     Matrix.GeneralLinearGroup (Fin m) ℤ :=
   Matrix.GeneralLinearGroup.mk'' M (isUnimodular_iff_isUnit_det.mp hM)
 

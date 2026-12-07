@@ -14,6 +14,7 @@ public import Papers.arxiv_2209_06976.Defs
 public import Papers.arxiv_2209_06976.HyperbolicCalculus
 public import Papers.arxiv_2209_06976.CoupledNLSPeriodicA
 public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.QuarterPeriod
+public import PaperLib.Analysis.SpecialFunctions.JacobiElliptic.ImaginaryTransformExt
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
@@ -30,6 +31,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -62,8 +64,8 @@ carriers demonstrating every nonlocal NLS mathematical erratum documented in
 
 ## Source correspondence
 
-* `main.tex` (v1), Section 2 (–) and
-  Appendix A (–), 1-to-1 with `README.md#formalization-notes`.
+* `main.tex` (v1), Section 2 (Eqs. `(1)`–`(2.27a)`) and
+  Appendix A (Eqs. `(3.1)`–`(3.29)`), 1-to-1 with `README.md#formalization-notes`.
 -/
 
 public section
@@ -91,9 +93,8 @@ private lemma cnls_eq1_standing_diff {ω₁ ω₁' ω₂ g₁₁ g₁₂ g₂₁
       (fun x t ↦ Complex.exp (Complex.I * (ω₁' : ℂ) * (t : ℂ)) * (f x : ℂ))
       (fun x t ↦ Complex.exp (Complex.I * (ω₂ : ℂ) * (t : ℂ)) * (h x : ℂ))) (x : ℝ) :
     (-(ω₁ - ω₁') + (g₁₁ - g₁₁') * f x * f (-x) + (g₁₂ - g₁₂') * h x * h (-x)) * f x = 0 := by
-  rw [isCoupledNonlocalNLS_apply] at h_bad h_good
-  have h1 := (h_bad x 0).1
-  have h2 := (h_good x 0).1
+  have h1 := (h_bad.pde x 0).1
+  have h2 := (h_good.pde x 0).1
   have ht1 : deriv (fun τ : ℝ ↦
       Complex.exp (Complex.I * (ω₁ : ℂ) * (τ : ℂ)) * (f x : ℂ)) 0 =
       Complex.I * (ω₁ : ℂ) * (f x : ℂ) := by
@@ -126,9 +127,8 @@ private lemma cnls_eq2_standing_diff {ω₁ ω₂ ω₂' g₁₁ g₁₂ g₂₁
       (fun x t ↦ Complex.exp (Complex.I * (ω₁ : ℂ) * (t : ℂ)) * (f x : ℂ))
       (fun x t ↦ Complex.exp (Complex.I * (ω₂' : ℂ) * (t : ℂ)) * (h x : ℂ))) (x : ℝ) :
     (-(ω₂ - ω₂') + (g₂₁ - g₂₁') * f x * f (-x) + (g₂₂ - g₂₂') * h x * h (-x)) * h x = 0 := by
-  rw [isCoupledNonlocalNLS_apply] at h_bad h_good
-  have h1 := (h_bad x 0).2
-  have h2 := (h_good x 0).2
+  have h1 := (h_bad.pde x 0).2
+  have h2 := (h_good.pde x 0).2
   have ht1 : deriv (fun τ : ℝ ↦
       Complex.exp (Complex.I * (ω₂ : ℂ) * (τ : ℂ)) * (h x : ℂ)) 0 =
       Complex.I * (ω₂ : ℂ) * (h x : ℂ) := by
@@ -155,9 +155,8 @@ private lemma cnls_eq2_standing_diff {ω₁ ω₂ ω₂' g₁₁ g₁₂ g₂₁
 private lemma unls_g_diff {g g' : ℝ} {u : ℝ → ℝ → ℂ}
     (h_bad : IsUncoupledNonlocalNLS g u) (h_good : IsUncoupledNonlocalNLS g' u) (x t : ℝ) :
     ((g - g' : ℝ) : ℂ) * u x t ^ 2 * star (u (-x) t) = 0 := by
-  rw [isUncoupledNonlocalNLS_apply] at h_bad h_good
-  have h1 := h_bad x t
-  have h2 := h_good x t
+  have h1 := h_bad.pde x t
+  have h2 := h_good.pde x t
   have hs := sub_eq_zero.mpr (h1.trans h2.symm)
   push_cast
   linear_combination hs
@@ -192,8 +191,8 @@ theorem erratum_coupled_nls_mixed_deriv_counterexample :
       ((1 * hypInvProfile 1 1 x : ℝ) : ℂ)) = u := by ext x t; simp [u]
   have hv_eq : (fun x t : ℝ ↦ Complex.exp (Complex.I * ((1 : ℝ) : ℂ) * (t : ℂ)) *
       ((1 * hypCoshProfile 1 1 x : ℝ) : ℂ)) = v := by ext x t; simp [v]
-  rw [hu_eq, hv_eq, isCoupledNonlocalNLS_apply] at hpde
-  replace hpde := (hpde 0 0).1
+  rw [hu_eq, hv_eq] at hpde
+  replace hpde := (hpde.pde 0 0).1
   have hu_t : deriv (fun τ ↦ u 0 τ) 0 = Complex.I * 4 * (1 / 2 : ℂ) := by
     have hfn : (fun τ : ℝ ↦ u 0 τ) = fun (τ : ℝ) ↦
         Complex.exp (Complex.I * ((4 : ℝ) : ℂ) * (τ : ℂ)) * ((hypInvProfile 1 1 0 : ℝ) : ℂ) := by
@@ -242,8 +241,8 @@ theorem erratum_uncoupled_nls_mixed_deriv_counterexample :
       (1 - 4 * (1 + 2 * Complex.I * (t : ℂ)) / ((1 + 2 * x ^ 2 + 4 * t ^ 2 : ℝ) : ℂ)) *
         Complex.exp (Complex.I * (t : ℂ))) = u := by
     ext x t; push_cast; simp [u]
-  rw [hu_eq, isUncoupledNonlocalNLS_apply] at hpde
-  replace hpde := hpde 0 0
+  rw [hu_eq] at hpde
+  replace hpde := hpde.pde 0 0
   have hut_fn : ∀ ξ : ℝ, deriv (fun τ ↦ u ξ τ) 0 =
       Complex.I * (1 - 12 / ((1 + 2 * ξ ^ 2 : ℝ) : ℂ)) := by
     intro ξ
@@ -325,13 +324,16 @@ theorem erratum_hyp_sol_I_counterexample :
 A = 1, D = 2, g₁₂ = 9/2, g₂₁ = -6, Δ = arsinh 1`, printed `√3 tanh(Δ) β / √(2 |g₂₁|)` fails. -/
 theorem erratum_hyp_sol_III_superposition_counterexample :
     ∃ (B β A D g₁₂ g₂₁ Δ : ℝ),
-      0 < B ∧ β ≠ 0 ∧ sinh Δ ^ 2 = B ∧
+      0 < B ∧ 0 < β ∧ 0 < A ∧ 0 < D ∧ 0 < g₁₂ ∧ g₂₁ < 0 ∧ 0 < Δ ∧
+      sinh Δ ^ 2 = B ∧
       g₁₂ * D ^ 2 = 6 * (1 + 2 * B) * β ^ 2 ∧
       g₂₁ * A ^ 2 = -6 * B * β ^ 2 ∧
       D * cosh (β * 0) / (B + cosh (β * 0) ^ 2) ≠
         (√3 * tanh Δ * β / √(2 * |g₂₁|)) *
           ((cosh (β * 0 + Δ))⁻¹ + (cosh (β * 0 - Δ))⁻¹) := by
-  refine ⟨1, 1, 1, 2, 9 / 2, -6, Real.arsinh 1, zero_lt_one, one_ne_zero, ?_, ?_, ?_, ?_⟩
+  have hΔ : 0 < Real.arsinh 1 := Real.arsinh_pos_iff.mpr one_pos
+  refine ⟨1, 1, 1, 2, 9 / 2, -6, Real.arsinh 1, one_pos, one_pos, one_pos, by norm_num,
+    by norm_num, by norm_num, hΔ, ?_, ?_, ?_, ?_⟩
   · rw [Real.sinh_arsinh, one_pow]
   · norm_num
   · norm_num
@@ -352,14 +354,14 @@ theorem erratum_hyp_sol_III_superposition_counterexample :
 /-- Counterexample to Eq. `(1.15)` (Hyperbolic Solution IV superposition): at `B = 1, β = 1, A = 1,
 g₁₁ = -5, Δ = arsinh 1, x = 1`, printed `β / √(2 |g₁₁|)` disagrees with exact `1/2`. -/
 theorem erratum_hyp_sol_IV_superposition_counterexample :
-    ∃ (B β A g₁₁ Δ : ℝ), 0 < B ∧ 0 < β ∧ 0 < A ∧ sinh Δ ^ 2 = B ∧
+    ∃ (B β A g₁₁ Δ : ℝ), 0 < B ∧ 0 < β ∧ 0 < A ∧ g₁₁ < 0 ∧ 0 < Δ ∧ sinh Δ ^ 2 = B ∧
       (1 + B) * g₁₁ * A ^ 2 = -2 * B * (1 + 4 * B) * β ^ 2 ∧
       A * hypSinhProfile B β 1 ≠
         (β / √(2 * |g₁₁|)) * ((cosh (β * 1 - Δ))⁻¹ - (cosh (β * 1 + Δ))⁻¹) := by
   have hΔ : 0 < Real.arsinh 1 := Real.arsinh_pos_iff.mpr one_pos
   have hsh : sinh (Real.arsinh 1) = 1 := Real.sinh_arsinh 1
-  refine ⟨1, 1, 1, -5, Real.arsinh 1, one_pos, one_pos, one_pos, by rw [hsh, one_pow],
-    by norm_num, ?_⟩
+  refine ⟨1, 1, 1, -5, Real.arsinh 1, one_pos, one_pos, one_pos, by norm_num, hΔ,
+    by rw [hsh, one_pow], by norm_num, ?_⟩
   obtain ⟨hu, _⟩ := hyperbolicSolutionIV_superposition (B := 1) (β := 1) (g₁₁ := -5) (g₁₂ := 3)
     (A := 1) (D := 1) (Δ := Real.arsinh 1) (x := 1) hΔ one_pos one_pos one_pos
     (by norm_num) (by norm_num) (by rw [hsh, one_pow]) (by norm_num) (by norm_num)
@@ -952,8 +954,7 @@ theorem erratum_appA_akhmediev_counterexample :
             (((cosh t : ℂ) + Complex.I) /
               ((√2 * cosh t - cos x : ℝ) : ℂ))) := by
   intro hpde
-  rw [isUncoupledNonlocalNLS_apply] at hpde
-  have h0 := hpde 0 0
+  have h0 := hpde.pde 0 0
   have hden0 : ((√2 * cosh (0 : ℝ) - cos (0 : ℝ) : ℝ) : ℂ) ≠ 0 := by
     apply Complex.ofReal_ne_zero.mpr
     have : 1 < √2 := by rw [lt_sqrt (by norm_num)]; norm_num
@@ -1158,46 +1159,119 @@ theorem erratum_appA_sol_XII_coupling_counterexample :
   exact (pow_ne_zero 3 hval.ne') hcub
 
 /-- Counterexample to Eqs. `(3.19)` and `(3.23)` (Appendix A, Solutions XI–XII superpositions):
-under exact `(3.18)` and `(3.22)`, the squared complex-shift superposition prefactors both equal
-`2 k² β² / |g|`, disagreeing with the printed `k² β² / (2 |g|)` in `(3.19)` and `k² β² / |g|`
-in `(3.23)`; moreover no real shift `Δ` satisfies `jacobiShiftParam k Δ = k / (1 - k)` when
-`0 < k < 1`. -/
+evaluating the genuine complex Jacobi sine `JacobiElliptic.complexSn` at `Δ = K(k) + i K'(k) / 2`
+and `B = k / (1 - k)`, the printed prefactors `√(m / (2 |g|)) β` in `(3.19)` (tested at `x = 0`)
+and `i √(m / |g|) β` in `(3.23)` (tested at `β x = K(k)`) disagree in square with the exact PDE
+profiles under `(3.18)` and `(3.22)`; moreover no real shift `Δ₀` satisfies
+`jacobiShiftParam k Δ₀ = k / (1 - k)` when `0 < k < 1`. -/
 theorem erratum_appA_sol_XI_XII_superposition_counterexample
-    {k B A₁ A₂ β g : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hg : g < 0) (hβ : β ≠ 0)
-    (hB : B = k / (1 - k))
+    {k A₁ A₂ β g : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hg : g < 0) (hβ : β ≠ 0)
     (hA₁ : |g| * A₁ ^ 2 = 8 * k * β ^ 2 / (1 - k) ^ 2)
-    (hA₂ : |g| * A₂ ^ 2 = 8 * k * β ^ 2)
-    {snΔ cnΔ dnΔ : ℂ} (hsn : snΔ ^ 2 = (k : ℂ)⁻¹)
-    (hcn : cnΔ ^ 2 = -(1 - (k : ℂ)) / (k : ℂ)) (hdn : dnΔ ^ 2 = (1 - k : ℂ)) :
-    (((A₁ : ℂ) * dnΔ ^ 2 / (2 * snΔ)) ^ 2 ≠ ((k ^ 2 * β ^ 2 / (2 * |g|) : ℝ) : ℂ)) ∧
-      (-((A₂ : ℂ) * dnΔ / (2 * cnΔ)) ^ 2 ≠ ((k ^ 2 * β ^ 2 / |g| : ℝ) : ℂ)) ∧
-      (∀ Δ : ℝ, jacobiShiftParam k Δ ≠ k / (1 - k)) := by
+    (hA₂ : |g| * A₂ ^ 2 = 8 * k * β ^ 2) :
+    let B : ℝ := k / (1 - k)
+    let Δ : ℂ := (legendreK k : ℂ) + (legendreK √(1 - k ^ 2) / 2 : ℂ) * Complex.I
+    (((A₁ * jacobiDn k 0 * jacobiCn k 0 / (1 + B * jacobiCn k 0 ^ 2) : ℝ) : ℂ) ^ 2 ≠
+        (((√(k ^ 2 / (2 * |g|)) * β : ℝ) : ℂ) *
+          (JacobiElliptic.complexSn k ((0 : ℂ) + Δ) -
+            JacobiElliptic.complexSn k ((0 : ℂ) - Δ))) ^ 2) ∧
+      (((A₂ * jacobiSn k (legendreK k) /
+            (1 + B * jacobiCn k (legendreK k) ^ 2) : ℝ) : ℂ) ^ 2 ≠
+          (Complex.I * ((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+            (JacobiElliptic.complexSn k ((legendreK k : ℂ) + Δ) +
+              JacobiElliptic.complexSn k ((legendreK k : ℂ) - Δ))) ^ 2) ∧
+      (∀ Δ₀ : ℝ, jacobiShiftParam k Δ₀ ≠ k / (1 - k)) := by
+  intro B Δ
   have hk_sq : k ^ 2 < 1 := by nlinarith
-  have hB' := solutionXI_XII_complexShift_prefactor_sq hk0 hk1 hg hB (s2 := 1 / k)
-    (c2 := -(1 - k) / k) (d2 := 1 - k) rfl rfl rfl hA₁ hA₂
-  have h1 : ((A₁ : ℂ) * dnΔ ^ 2 / (2 * snΔ)) ^ 2 = ((2 * k ^ 2 * β ^ 2 / |g| : ℝ) : ℂ) := by
-    rw [div_pow, mul_pow, mul_pow, show (2 : ℂ) ^ 2 = 4 by norm_num, hdn, hsn, ← hB'.2.2.2.1]
-    push_cast; ring
-  have h2 : -((A₂ : ℂ) * dnΔ / (2 * cnΔ)) ^ 2 = ((2 * k ^ 2 * β ^ 2 / |g| : ℝ) : ℂ) := by
-    rw [div_pow, mul_pow, mul_pow, show (2 : ℂ) ^ 2 = 4 by norm_num, hdn, hcn, ← hB'.2.2.2.2]
-    push_cast; ring
-  have hpos : 0 < k ^ 2 * β ^ 2 / |g| :=
-    div_pos (mul_pos (sq_pos_of_pos hk0) (sq_pos_iff.mpr hβ)) (abs_pos.mpr hg.ne)
-  refine ⟨fun heq ↦ ?_, fun heq ↦ ?_, fun Δ hΔ ↦ ?_⟩
-  · have hre := Complex.ofReal_inj.mp (h1.symm.trans heq)
-    have hz : (3 / 2 : ℝ) * (k ^ 2 * β ^ 2 / |g|) = 0 := by linear_combination hre
+  have h1k : 0 < 1 - k := sub_pos.mpr hk1
+  have hg_abs : 0 < |g| := abs_pos.mpr hg.ne
+  have hpos : 0 < k * β ^ 2 / |g| :=
+    div_pos (mul_pos hk0 (sq_pos_iff.mpr hβ)) hg_abs
+  have hsk2 : √k ^ 2 = k := sq_sqrt hk0.le
+  refine ⟨fun heq ↦ ?_, fun heq ↦ ?_, fun Δ₀ hΔ ↦ ?_⟩
+  · have hdiff := complexSn_add_sub_sub_quarterHalfShift hk0 hk1 0
+    have h0 : ((0 : ℝ) : ℂ) = 0 := Complex.ofReal_zero
+    rw [h0] at hdiff
+    rw [hdiff] at heq
+    have hlhs : ((A₁ * jacobiDn k 0 * jacobiCn k 0 / (1 + B * jacobiCn k 0 ^ 2) : ℝ) : ℂ) ^ 2 =
+        ((8 * k * β ^ 2 / |g| : ℝ) : ℂ) := by
+      have hreal : (A₁ * jacobiDn k 0 * jacobiCn k 0 / (1 + B * jacobiCn k 0 ^ 2)) ^ 2 =
+          8 * k * β ^ 2 / |g| := by
+        simp only [B, jacobiDn_zero, jacobiCn_zero, mul_one, one_pow]
+        have hden : 1 + k / (1 - k) = 1 / (1 - k) := by field_simp [h1k.ne']; ring
+        rw [hden]
+        calc
+          (A₁ / (1 / (1 - k))) ^ 2 = (|g| * A₁ ^ 2) * ((1 - k) ^ 2 / |g|) := by
+              field_simp [h1k.ne', hg_abs.ne']
+          _ = 8 * k * β ^ 2 / |g| := by rw [hA₁]; field_simp [h1k.ne', hg_abs.ne']
+      exact_mod_cast hreal
+    have hrhs :
+        ((((√(k ^ 2 / (2 * |g|)) * β : ℝ) : ℂ) *
+          ((2 / (√k * (1 - k)) * (jacobiDn k 0 * jacobiCn k 0 /
+            (1 + k / (1 - k) * jacobiCn k 0 ^ 2)) : ℝ) : ℂ))) ^ 2 =
+          ((2 * k * β ^ 2 / |g| : ℝ) : ℂ) := by
+      have hs1 : (√(k ^ 2 / (2 * |g|)) * β) ^ 2 = k ^ 2 / (2 * |g|) * β ^ 2 := by
+        rw [mul_pow, sq_sqrt (by positivity)]
+      have hs2 : (2 / (√k * (1 - k)) * (jacobiDn k 0 * jacobiCn k 0 /
+          (1 + k / (1 - k) * jacobiCn k 0 ^ 2))) ^ 2 = 4 / k := by
+        simp only [jacobiDn_zero, jacobiCn_zero, mul_one, one_pow]
+        have hden : 1 + k / (1 - k) = 1 / (1 - k) := by field_simp [h1k.ne']; ring
+        rw [hden, mul_pow, div_pow, mul_pow, hsk2]
+        field_simp [hk0.ne', h1k.ne']; ring
+      exact_mod_cast (by rw [mul_pow, hs1, hs2]; field_simp [hk0.ne', hg_abs.ne']; ring :
+        ((√(k ^ 2 / (2 * |g|)) * β) * (2 / (√k * (1 - k)) *
+          (jacobiDn k 0 * jacobiCn k 0 / (1 + k / (1 - k) * jacobiCn k 0 ^ 2)))) ^ 2 =
+          2 * k * β ^ 2 / |g|)
+    have hre := Complex.ofReal_inj.mp (hlhs.symm.trans (heq.trans hrhs))
+    have hre' : 8 * (k * β ^ 2 / |g|) = 2 * (k * β ^ 2 / |g|) := by linear_combination hre
     linarith
-  · have hre := Complex.ofReal_inj.mp (h2.symm.trans heq)
-    have hz : k ^ 2 * β ^ 2 / |g| = 0 := by linear_combination hre
+  · have hsum := complexSn_add_add_sub_quarterHalfShift hk0 hk1 (legendreK k)
+    rw [hsum] at heq
+    have hlhs : ((A₂ * jacobiSn k (legendreK k) /
+          (1 + B * jacobiCn k (legendreK k) ^ 2) : ℝ) : ℂ) ^ 2 =
+        ((8 * k * β ^ 2 / |g| : ℝ) : ℂ) := by
+      have hreal : (A₂ * jacobiSn k (legendreK k) /
+            (1 + B * jacobiCn k (legendreK k) ^ 2)) ^ 2 = 8 * k * β ^ 2 / |g| := by
+        rw [jacobiSn_legendreK hk_sq, jacobiCn_legendreK hk_sq]
+        field_simp [hg_abs.ne']
+        nlinarith [hA₂]
+      exact_mod_cast hreal
+    have hrhs :
+        (Complex.I * ((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          (-Complex.I * ((2 / √k * (jacobiSn k (legendreK k) /
+            (1 + k / (1 - k) * jacobiCn k (legendreK k) ^ 2)) : ℝ) : ℂ))) ^ 2 =
+          ((4 * k * β ^ 2 / |g| : ℝ) : ℂ) := by
+      have hid : Complex.I * ((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+          (-Complex.I * ((2 / √k * (jacobiSn k (legendreK k) /
+            (1 + k / (1 - k) * jacobiCn k (legendreK k) ^ 2)) : ℝ) : ℂ)) =
+          (((√(k ^ 2 / |g|) * β) * (2 / √k * (jacobiSn k (legendreK k) /
+            (1 + k / (1 - k) * jacobiCn k (legendreK k) ^ 2))) : ℝ) : ℂ) := by
+        calc
+          _ = -(Complex.I * Complex.I) * (((√(k ^ 2 / |g|) * β : ℝ) : ℂ) *
+              ((2 / √k * (jacobiSn k (legendreK k) /
+                (1 + k / (1 - k) * jacobiCn k (legendreK k) ^ 2)) : ℝ) : ℂ)) := by ring
+          _ = _ := by rw [Complex.I_mul_I]; push_cast; ring
+      rw [hid]
+      have hs1 : (√(k ^ 2 / |g|) * β) ^ 2 = k ^ 2 / |g| * β ^ 2 := by
+        rw [mul_pow, sq_sqrt (by positivity)]
+      have hs2 : (2 / √k * (jacobiSn k (legendreK k) /
+          (1 + k / (1 - k) * jacobiCn k (legendreK k) ^ 2))) ^ 2 = 4 / k := by
+        rw [jacobiSn_legendreK hk_sq, jacobiCn_legendreK hk_sq]
+        simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, add_zero,
+          div_one, mul_one]
+        rw [div_pow, hsk2]; norm_num
+      exact_mod_cast (by rw [mul_pow, hs1, hs2]; field_simp [hk0.ne', hg_abs.ne'] :
+        ((√(k ^ 2 / |g|) * β) * (2 / √k * (jacobiSn k (legendreK k) /
+          (1 + k / (1 - k) * jacobiCn k (legendreK k) ^ 2)))) ^ 2 = 4 * k * β ^ 2 / |g|)
+    have hre := Complex.ofReal_inj.mp (hlhs.symm.trans (heq.trans hrhs))
+    have hre' : 8 * (k * β ^ 2 / |g|) = 4 * (k * β ^ 2 / |g|) := by linear_combination hre
     linarith
   · rw [jacobiShiftParam_def] at hΔ
-    have hsn_le : jacobiSn k Δ ^ 2 ≤ 1 := by
-      linarith [jacobiSn_sq_add_jacobiCn_sq k Δ, sq_nonneg (jacobiCn k Δ)]
-    have hdn_sq : jacobiDn k Δ ^ 2 = 1 - k ^ 2 * jacobiSn k Δ ^ 2 := jacobiDn_sq hk_sq.le Δ
-    have hdn_pos : 0 < jacobiDn k Δ ^ 2 := by rw [hdn_sq]; nlinarith [sq_nonneg (jacobiSn k Δ)]
-    have h1k : 0 < 1 - k := by linarith
+    have hsn_le : jacobiSn k Δ₀ ^ 2 ≤ 1 := by
+      linarith [jacobiSn_sq_add_jacobiCn_sq k Δ₀, sq_nonneg (jacobiCn k Δ₀)]
+    have hdn_sq : jacobiDn k Δ₀ ^ 2 = 1 - k ^ 2 * jacobiSn k Δ₀ ^ 2 := jacobiDn_sq hk_sq.le Δ₀
+    have hdn_pos : 0 < jacobiDn k Δ₀ ^ 2 := by rw [hdn_sq]; nlinarith [sq_nonneg (jacobiSn k Δ₀)]
     rw [div_eq_div_iff hdn_pos.ne' h1k.ne', hdn_sq] at hΔ
-    nlinarith [sq_nonneg (jacobiSn k Δ)]
+    nlinarith [sq_nonneg (jacobiSn k Δ₀)]
 
 /-- Counterexample to Eqs. `(3.25)` and `(3.26)` (Appendix A, Solution XIII): at `k = √3/2`,
 printed `(3.25)` (`A² = 2 (1 - √(1 - m))² β² / √(1 - m)` at `g = -2, A = 1, β = 1`) fails

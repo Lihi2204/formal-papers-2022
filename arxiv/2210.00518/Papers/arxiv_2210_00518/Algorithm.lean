@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marat S. Mukhametzhanov, "High Precision
    Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed
-   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v1. Original
+   Neural Networks", arXiv:2210.00518 (2022-10-02), https://arxiv.org/abs/2210.00518v2. Original
    paper copyright (c) 2022 Marat S. Mukhametzhanov, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Nonlinear PDE Differentiation Algorithm, Time-Shift Reduction, and Low-Order Jets
 Formalizes Sections 3.1–3.3 of Marat S. Mukhametzhanov, *High Precision Differentiation Techniques
 for Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks*
-(`arXiv:2210.00518v1`, lines 101–181): PDE formulation and time-shift reduction (`t₀ ↦ 0`),
+(`arXiv:2210.00518v2`, lines 101–181): PDE formulation and time-shift reduction (`t₀ ↦ 0`),
 second-order system equivalence, low-order Taylor approximations (`u₁, u₂, u₃`) with stage-RHS
 Lie-derivative identities, and printed vs. stateful repaired Algorithm 1.
 ## Main declarations (`Papers.arxiv_2210_00518.*`)
@@ -45,7 +45,7 @@ Lie-derivative identities, and printed vs. stateful repaired Algorithm 1.
   `repairedAlg1Deriv`, `paperAlgJet`, `paperAlgDeriv`, `printedAlg1Deriv_eq_paperAlgDeriv_one`,
   `repairedAlg1Iter_succ_eq_ckJetIter`, `repairedAlg1Deriv_eq_paperAlgDeriv`.
 ## Source correspondence & formalization notes
-`pde_diff.tex` (`arXiv:2210.00518v1`, lines 101–181): Eqs. (7)–(8)
+`pde_diff.tex` (`arXiv:2210.00518v2`, lines 101–181): Eqs. (7)–(8)
 (103–116), Eqs. (9)–(13) (120–155), Algorithm 1 (156–181).
 - **Line 152 ($u_3$ missing $h^3$)**: `printedThirdOrderJet_counterexample` proves for `K ≥ 3` on
   $U_t = U, U(0, x) = 1$ that `coeff 0` becomes `7 / 6 ≠ 1` and `coeff 3` stays `0 ≠ 1 / 6`.

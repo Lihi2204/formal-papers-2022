@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos E. Arreche, Yi Zhang, "Mahler
-   discrete residues and summability for rational functions", arXiv:2202.09805 (v1),
+   discrete residues and summability for rational functions", arXiv:2202.09805 (v5),
    https://arxiv.org/abs/2202.09805, DOI: https://doi.org/10.1145/3476446.3536186. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -50,12 +50,12 @@ criterion (`prop:tree-residues`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.2 (`arXiv:2202.09805v1`, `sec:tree-residues`): `lem:height`, `defn:height`.
-* Section 4.2.1 (`arXiv:2202.09805v1`, `sec:non-torsion-residues`):
+* Section 4.2 (`arXiv:2202.09805v5`, `sec:tree-residues`): `lem:height`, `defn:height`.
+* Section 4.2.1 (`arXiv:2202.09805v5`, `sec:non-torsion-residues`):
   `lem:non-torsion-expansion`, `eq:non-torsion-expansion`, `eq:non-torsion-coefficients`,
   `rem:sigma-non-torsion`, `eq:sigma-non-torsion`, `defn:non-torsion-residues`,
   `eq:non-torsion-residue-coefficients`, `rem:non-torsion-residue-independent`.
-* Section 4.3 (`arXiv:2202.09805v1`, `sec:proof`, non-torsion branch):
+* Section 4.3 (`arXiv:2202.09805v5`, `sec:proof`, non-torsion branch):
   `eq:residues-induction1`, `eq:last-f-bar`, `rem:tree-remainder`, `prop:tree-residues`.
 -/
 

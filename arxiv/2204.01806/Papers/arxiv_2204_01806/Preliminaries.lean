@@ -25,12 +25,12 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
-# Preliminaries for Inexact Reduced Gradient Methods (`arXiv:2204.01806v1`)
+# Preliminaries for Inexact Reduced Gradient Methods (`arXiv:2204.01806v2`)
 
 This module formalizes the Section 2 and Section 4.1 preliminaries of:
 
 - Pham Duy Khanh, Boris S. Mordukhovich, Dat Ba Tran,
-  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v1` (2022).
+  *Inexact reduced gradient methods in nonconvex optimization*, `arXiv:2204.01806v2` (2022).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ This module formalizes the Section 2 and Section 4.1 preliminaries of:
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2204.01806v1`), Section 2 (lines
+Compiled `main.tex` (`arXiv:2204.01806v2`), Section 2 (lines
 210–310) and Section 4.1 (Proposition `\eqref{ef-smooth}`, lines 707–735).
 
 ## Formalization Notes

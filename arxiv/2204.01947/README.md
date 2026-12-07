@@ -1,10 +1,12 @@
 # Tournaments and Even Graphs are Equinumerous
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of:
 
 - **Authors**: Gordon F. Royle, Cheryl E. Praeger, S. P. Glasby, Saul D. Freedman, and Alice Devillers
 - **Paper**: *Tournaments and Even Graphs are Equinumerous*, *J. Algebraic Combin.* **57** (2023), 515–524
-- **Source**: [`arXiv:2204.01947`](https://arxiv.org/abs/2204.01947) (`v2`, updated 2022-11-18; `tournaments-arxiv.tex`)
+- **Source**: [`arXiv:2204.01947v2`](https://arxiv.org/abs/2204.01947) (`v2`, updated 2022-11-18; `tournaments-arxiv.tex`)
 
 ## Formalization Notes
 

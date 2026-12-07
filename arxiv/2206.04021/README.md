@@ -1,16 +1,18 @@
 # Arithmetic Functions and Fixed Points of Powers of Permutations
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Melvyn B. Nathanson
 - **Title**: *Arithmetic functions and fixed points of powers of permutations*
 - **Publication**: *Archiv der Mathematik* 120 (2023), 565–575 (`DOI: 10.1007/s00013-023-01855-0`)
-- **arXiv Identifier**: `arXiv:2206.04021v2` (staged from `main.tex`, header date March 6, 2023; arXiv updated 2023-03-07)
+- **arXiv Identifier**: `arXiv:2206.04021v5` (staged from `main.tex`, header date March 6, 2023; arXiv updated 2023-03-07)
 
 ## Source & Attribution
 
 - **Title**: *Arithmetic functions and fixed points of powers of permutations*
 - **Author(s)**: Melvyn B. Nathanson
 - **Copyright**: Copyright © 2022 Melvyn B. Nathanson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2206.04021v2 (`arXiv:2206.04021v2`, updated 2023-03-07); DOI: https://doi.org/10.1007/s00013-023-01855-0; *Archiv der Mathematik* 120 (2023), 565–575
+- **Source**: https://arxiv.org/abs/2206.04021v5 (`arXiv:2206.04021v5`, updated 2023-03-07); DOI: https://doi.org/10.1007/s00013-023-01855-0; *Archiv der Mathematik* 120 (2023), 565–575
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,7 +65,7 @@ All paper-specific declarations below are in `namespace Papers.arxiv_2206_04021`
 
 ## Formalization Notes
 
-Four compiled statements in `main.tex` (`arXiv:2206.04021v2`, compiled lines 183–890) require minor hypothesis or indexing refinements relative to the manuscript's standing assumptions (in addition to two minor variable-name slips: `main.tex:606` writes $s(k)$ for $s(\ell)$ in the $\sigma_0$ example, and `main.tex:729` writes $f(\ell_j) = q_j \ell_j$ for $f_j(\ell_j) = q_j \ell_j$ in the peeling step). Each note below pairs the source location with a formal Lean counterexample under standard Lean axioms (`Errata.lean`) and the sharp repaired theorem proved together with all downstream results:
+Four compiled statements in `main.tex` (`arXiv:2206.04021v5`, compiled lines 183–890) require minor hypothesis or indexing refinements relative to the manuscript's standing assumptions (in addition to two minor variable-name slips: `main.tex:606` writes $s(k)$ for $s(\ell)$ in the $\sigma_0$ example, and `main.tex:729` writes $f(\ell_j) = q_j \ell_j$ for $f_j(\ell_j) = q_j \ell_j$ in the peeling step). Each note below pairs the source location with a formal Lean counterexample under standard Lean axioms (`Errata.lean`) and the sharp repaired theorem proved together with all downstream results:
 
 1. **Nonvanishing condition in the Section 2 arithmetic-function characterization (Theorem 3, `main.tex:622–634`, standing nonempty-carrier convention at `main.tex:203`)**:
    - The compiled theorem states that an arithmetic function $f : \mathbb{N}_+ \to \mathbb{N}_0$ is the fixed-point counting function of a permutation of finite type and finite multiplicity if and only if $\sum_{k \mid \ell} \mu(\ell/k) f(k) \ge 0$ and $\sum_{k \mid \ell} \mu(\ell/k) f(k) \equiv 0 \pmod{\ell}$ for every $\ell \in \mathbb{N}_+$. Under the standing assumption that $X$ is nonempty (`main.tex:203`), any finite-type permutation has at least one finite cycle of length $\ell \ge 1$, giving $F_X(\sigma^\ell) \ge \ell > 0$, so $f \equiv 0$ satisfies both Möbius conditions identically yet has no nonempty finite-type realization.

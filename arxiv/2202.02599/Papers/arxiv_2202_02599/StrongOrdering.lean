@@ -9,7 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2202_02599.Defs
+import Papers.arxiv_2202_02599.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Data.Fin.Rev
 import Mathlib.Data.Finset.Sort

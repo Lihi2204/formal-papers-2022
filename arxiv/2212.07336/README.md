@@ -1,5 +1,7 @@
 # BelNet: Basis Enhanced Learning, a Mesh-Free Neural Operator
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Zecheng Zhang, Wing Tat Leung, and Hayden Schaeffer
 - **Source**: `arXiv:2212.07336v1` (published in *Proceedings of the Royal Society A* **479**, 20230043, 2023; DOI `10.1098/rspa.2023.0043`)
 - **Lean Modules**: `Papers.arxiv_2212_07336.*` (`Papers/arxiv_2212_07336/*.lean`)

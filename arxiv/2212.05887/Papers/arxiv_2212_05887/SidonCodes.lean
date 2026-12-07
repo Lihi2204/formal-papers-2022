@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gábor Péter Nagy, "Thin Sidon sets and the
-   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v1,
+   nonlinearity of vectorial Boolean functions", arXiv:2212.05887v2,
    https://arxiv.org/abs/2212.05887. Copyright © 2022 Gábor Péter Nagy, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import TauCeti.InformationTheory.Coding.GeneratorParityCheck
 /-!
 # Sidon Sets and Double-Error Correcting Binary Linear Codes
 
-Formalizes Section 3 (`sec:sidon-codes`) of `arXiv:2212.05887v1`, linking Sidon sets in
+Formalizes Section 3 (`sec:sidon-codes`) of `arXiv:2212.05887v2`, linking Sidon sets in
 $\mathbb{F}_2^n$ (containing $0$) with binary linear codes of minimum Hamming distance at least $5$
 via parity-check matrices whose columns are the nonzero elements of the Sidon set, together with
 permutation-equivalence invariance across column orderings, spanning/dimension formulas, and the

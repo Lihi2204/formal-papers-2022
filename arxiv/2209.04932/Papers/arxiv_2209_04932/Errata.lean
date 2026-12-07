@@ -345,7 +345,7 @@ private lemma totalDegree_aff_le {n : ℕ} (c : ZMod 3) (a : Fin n → ZMod 3) :
       rw [MvPolynomial.C_mul_X_eq_monomial]
       exact (MvPolynomial.totalDegree_monomial_le _ _).trans_eq (Finsupp.sum_single_index rfl)))
 
-/-- Counterexample to Definition `\label{rank of a polynomial}` and Theorem `\label{Main theorem}`
+/-- Counterexample to Definition 1.3 (rank of a polynomial) and Theorem 1.4 (main theorem)
 for `polyRankOnRaw` at $p = 3$, $S = \{0, 1\}$, $n = 6$, and $P = X_0 X_1 + X_2 X_3 + X_4 X_5$. -/
 theorem errata_polyRankOnRaw_lt_polyRankDegOn_six :
     let S : Finset (ZMod 3) := {0, 1}
@@ -411,7 +411,7 @@ theorem errata_polyRankOnRaw_lt_polyRankDegOn_six :
   exact ⟨by simp [S], by decide, by decide, hP_eq ▸ pairSum_totalDegree_eq (by norm_num),
     hP_eq ▸ pairSum_bias_pos 3, hraw, le_antisymm hrk_le hrk_ge, fun _ ↦ by omega⟩
 
-/-- Counterexample to Definition `\label{rank of a polynomial}` and Theorem `\label{Main theorem}`
+/-- Counterexample to Definition 1.3 (rank of a polynomial) and Theorem 1.4 (main theorem)
 for `polyRankOnRaw` at $p = 3$, $S = \{0, 1\}$, $n = 10$ ($5$ pairs), refuting even $+1$ slack. -/
 theorem errata_polyRankOnRaw_lt_polyRankDegOn_ten :
     let S : Finset (ZMod 3) := {0, 1}
@@ -432,7 +432,7 @@ theorem errata_polyRankOnRaw_lt_polyRankDegOn_ten :
 
 /-! ### Erratum 1b: Constant-polynomial discrepancy (`polyRankOn` vs `polyRankDegOn`) -/
 
-/-- Counterexample to Theorem `\label{Main theorem}` (`rk_{d, S} P ≤ rk_S P`): for every prime
+/-- Counterexample to Theorem 1.4 (main theorem, `rk_{d, S} P ≤ rk_S P`): for every prime
 $p \ge 3$, $S = \{0, 1\} \subseteq \mathbb{Z}/p\mathbb{Z}$, and $P = X_0^2 - X_0 + 1$,
 `polyRankOn S P = 0` while `polyRankDegOn 2 S P = 1`. -/
 theorem errata_const_polyRankOn_lt_polyRankDegOn {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) :
@@ -542,7 +542,7 @@ private lemma expect_charOf_pair_norm_eq {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p)
     ⟨by linarith [Real.pi_pos, div_pos Real.pi_pos hp_pos], by linarith [Real.pi_pos]⟩
   exact ⟨hD, by nlinarith [norm_nonneg (∑ x : ZMod p, ((D x).toReal : ℂ) * charOf p 1 x)]⟩
 
-/-- Counterexample to Lemma `\label{average of roots of unity}` for every prime $p \ge 3$,
+/-- Counterexample to Lemma 2.1 (average of roots of unity) for every prime $p \ge 3$,
 $c = 1/2$, and $D = \mathrm{Unif}(\{0, 1\})$. -/
 theorem errata_average_roots_of_unity_counterexample {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) :
     let c : ℝ := 1 / 2
@@ -557,7 +557,7 @@ theorem errata_average_roots_of_unity_counterexample {p : ℕ} [Fact p.Prime] (h
       simp only [c]; ring).trans_lt (Real.one_sub_sq_div_two_lt_cos (by positivity))
   exact ⟨by norm_num, le_rfl, hD, hnorm, hnorm ▸ hlt⟩
 
-/-- Counterexample to Proposition `\label{Equidistribution of high support linear forms}` for
+/-- Counterexample to Proposition 2.2 (equidistribution of high-support linear forms) for
 every prime $p \ge 3$, $c = 1/2$, $D = \mathrm{Unif}(\{0, 1\})$, and $l(x) = x_0$. -/
 theorem errata_linearForm_equidistribution_counterexample {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) :
     let c : ℝ := 1 / 2
@@ -581,7 +581,7 @@ theorem errata_linearForm_equidistribution_counterexample {p : ℕ} [Fact p.Prim
   exact ⟨hc0, hc1, hD, one_ne_zero, hrk, (linearFormRank_eq_polyRankDeg_one l).symm.trans hrk,
     hnorm, by rw [hrk, pow_one]; exact hlt⟩
 
-/-- Counterexample to Proposition `\label{Equidistribution of multi-alphabet linear forms}` for
+/-- Counterexample to Proposition 4.4 (equidistribution of multi-alphabet linear forms) for
 every prime $p \ge 3$, $C_0 = 2$, $\Sigma = \{0, 1\}$, $\pi_1 = \mathrm{id}$, and $l_1(x) = x_0$. -/
 theorem errata_multiAlphabet_linearForm_counterexample {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) :
     let C₀ : ℕ := 2

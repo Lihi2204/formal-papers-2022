@@ -19,7 +19,7 @@ public import Papers.arxiv_2209_04664.OptimalityChar
 
 Formalization of Theorem 9 (`\label{th:9}`) from Section 4 (`\label{sec:linear}`) of Kramkov
 and Sîrbu, *Backward martingale transport and Fitzpatrick functions in pseudo-Euclidean spaces*
-(`arXiv:2209.04664v1`), under standard Lean axioms:
+(`arXiv:2209.04664v3`), under standard Lean axioms:
 
 - **Theorem 9 (`\label{th:9}`, `affine_optimal_set_iff_linear_martingale`)**: For
   $S \in \mathcal{S}^d_m$ and a square-integrable $\mathbb{R}^d$-valued random variable $Y$ with
@@ -34,7 +34,7 @@ and Sîrbu, *Backward martingale transport and Fitzpatrick functions in pseudo-E
 
 ## Source correspondence
 
-Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v1`), Section 4
+Corresponds to `bmt-plan.tex` (`arXiv:2209.04664v3`), Section 4
 (`\label{sec:linear}`): Theorem 9 (`\label{th:9}`, `\eqref{eq:22}`).
 
 ## Formalization notes

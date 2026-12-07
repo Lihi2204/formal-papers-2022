@@ -39,47 +39,49 @@ universe u
 
 /-! ### Subgroup-Closed Classes and Maximal Subgroups -/
 
-/-- A subgroup-closed class of finite groups: a collection of finite groups closed under
-group isomorphisms and passing to subgroups. -/
-structure SubgroupClosedClass.{v} where
-  /-- Membership predicate for finite groups in the class. -/
-  mem : ∀ (K : Type v) [Group K] [Finite K], Prop
+/-- A predicate on finite groups (equipped with `Group` and `Finite` instances). -/
+abbrev FiniteGroupClass.{v} := ∀ (K : Type v) [Group K] [Finite K], Prop
+
+/-- A class of finite groups `X` is subgroup-closed when it is closed under group isomorphisms
+and passing to subgroups. -/
+class IsSubgroupClosed.{v} (X : FiniteGroupClass.{v}) : Prop where
   /-- Closure under group isomorphisms. -/
   iso_closed : ∀ {K L : Type v} [Group K] [Finite K] [Group L] [Finite L],
-    (K ≃* L) → mem K → mem L
+    (K ≃* L) → X K → X L
   /-- Closure under subgroups. -/
   subgroup_closed : ∀ {K : Type v} [Group K] [Finite K] (H : Subgroup K),
-    mem K → mem ↥H
+    X K → X ↥H
 
 section ClassAPI
 
-variable (X : SubgroupClosedClass.{u}) {G : Type u} [Group G] [Finite G]
+variable (X : FiniteGroupClass.{u}) {G : Type u} [Group G] [Finite G]
 
 /-- A subgroup `H` of a finite group `G` belongs to the class `X` when `↥H` lies in `X`. -/
 def IsXSubgroup (H : Subgroup G) : Prop :=
-  X.mem ↥H
+  X ↥H
 
-theorem isXSubgroup_def (H : Subgroup G) : IsXSubgroup X H = X.mem ↥H := by
+theorem isXSubgroup_def (H : Subgroup G) : IsXSubgroup X H = X ↥H := by
   rfl
 
 @[simp]
-theorem isXSubgroup_iff (H : Subgroup G) : IsXSubgroup X H ↔ X.mem ↥H := by
+theorem isXSubgroup_iff (H : Subgroup G) : IsXSubgroup X H ↔ X ↥H := by
   rfl
 
 /-- Subgroup-closedness on subgroups of a fixed finite ambient group. -/
-theorem IsXSubgroup.mono {X : SubgroupClosedClass.{u}} {H K : Subgroup G}
+theorem IsXSubgroup.mono {X : FiniteGroupClass.{u}} [IsSubgroupClosed X] {H K : Subgroup G}
     (hHK : H ≤ K) (hK : IsXSubgroup X K) : IsXSubgroup X H :=
-  X.iso_closed (Subgroup.subgroupOfEquivOfLe hHK) (X.subgroup_closed (H.subgroupOf K) hK)
+  IsSubgroupClosed.iso_closed (Subgroup.subgroupOfEquivOfLe hHK)
+    (IsSubgroupClosed.subgroup_closed (H.subgroupOf K) hK)
 
 /-- Pushing an `X`-subgroup forward along a group isomorphism preserves membership in `X`. -/
-theorem IsXSubgroup.map_mulEquiv {X : SubgroupClosedClass.{u}}
+theorem IsXSubgroup.map_mulEquiv {X : FiniteGroupClass.{u}} [IsSubgroupClosed X]
     {G' : Type u} [Group G'] [Finite G'] (e : G ≃* G') {H : Subgroup G}
     (hH : IsXSubgroup X H) : IsXSubgroup X (H.map e.toMonoidHom) :=
-  X.iso_closed (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective) hH
+  IsSubgroupClosed.iso_closed (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective) hH
 
 /-- Membership of `H.map e` in `X` is equivalent to membership of `H` in `X` for an isomorphism. -/
-theorem isXSubgroup_map_mulEquiv_iff {G' : Type u} [Group G'] [Finite G'] (e : G ≃* G')
-    (H : Subgroup G) : IsXSubgroup X (H.map e.toMonoidHom) ↔ IsXSubgroup X H := by
+theorem isXSubgroup_map_mulEquiv_iff [IsSubgroupClosed X] {G' : Type u} [Group G'] [Finite G']
+    (e : G ≃* G') (H : Subgroup G) : IsXSubgroup X (H.map e.toMonoidHom) ↔ IsXSubgroup X H := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.map_mulEquiv e⟩
   have h1 := h.map_mulEquiv e.symm
   rw [Subgroup.map_map] at h1
@@ -88,25 +90,26 @@ theorem isXSubgroup_map_mulEquiv_iff {G' : Type u} [Group G'] [Finite G'] (e : G
   simpa [hid] using h1
 
 /-- Conjugates of an `X`-subgroup are `X`-subgroups. -/
-theorem IsXSubgroup.conj {X : SubgroupClosedClass.{u}} {H : Subgroup G}
+theorem IsXSubgroup.conj {X : FiniteGroupClass.{u}} [IsSubgroupClosed X] {H : Subgroup G}
     (hH : IsXSubgroup X H) (g : G) : IsXSubgroup X (H.map (MulAut.conj g).toMonoidHom) :=
   hH.map_mulEquiv (MulAut.conj g)
 
 /-- Viewing `H ≤ K` as a subgroup of `K` preserves membership in `X`. -/
-theorem isXSubgroup_subgroupOf_iff {H K : Subgroup G} (hHK : H ≤ K) :
+theorem isXSubgroup_subgroupOf_iff [IsSubgroupClosed X] {H K : Subgroup G} (hHK : H ≤ K) :
     IsXSubgroup X (H.subgroupOf K) ↔ IsXSubgroup X H :=
-  ⟨X.iso_closed (Subgroup.subgroupOfEquivOfLe hHK),
-    X.iso_closed (Subgroup.subgroupOfEquivOfLe hHK).symm⟩
+  ⟨IsSubgroupClosed.iso_closed (Subgroup.subgroupOfEquivOfLe hHK),
+    IsSubgroupClosed.iso_closed (Subgroup.subgroupOfEquivOfLe hHK).symm⟩
 
 /-- Mapping a subgroup of `M` into the ambient group `G` preserves membership in `X`. -/
-theorem isXSubgroup_map_subtype_iff {M : Subgroup G} (K : Subgroup M) :
+theorem isXSubgroup_map_subtype_iff [IsSubgroupClosed X] {M : Subgroup G} (K : Subgroup M) :
     IsXSubgroup X (K.map M.subtype) ↔ IsXSubgroup X K :=
-  ⟨X.iso_closed (Subgroup.equivMapOfInjective K M.subtype M.subtype_injective).symm,
-    X.iso_closed (Subgroup.equivMapOfInjective K M.subtype M.subtype_injective)⟩
+  ⟨IsSubgroupClosed.iso_closed (Subgroup.equivMapOfInjective K M.subtype M.subtype_injective).symm,
+    IsSubgroupClosed.iso_closed (Subgroup.equivMapOfInjective K M.subtype M.subtype_injective)⟩
 
 /-- The top subgroup `⊤` belongs to `X` if and only if the ambient group `G` does. -/
-theorem isXSubgroup_top_iff : IsXSubgroup X (⊤ : Subgroup G) ↔ X.mem G :=
-  ⟨X.iso_closed Subgroup.topEquiv, X.iso_closed Subgroup.topEquiv.symm⟩
+theorem isXSubgroup_top_iff [IsSubgroupClosed X] : IsXSubgroup X (⊤ : Subgroup G) ↔ X G :=
+  ⟨IsSubgroupClosed.iso_closed Subgroup.topEquiv,
+    IsSubgroupClosed.iso_closed Subgroup.topEquiv.symm⟩
 
 /-- A subgroup `H` of `G` is a maximal `X`-subgroup if it is maximal among `X`-subgroups of `G`. -/
 def IsMaximalXSubgroup (H : Subgroup G) : Prop :=
@@ -129,15 +132,15 @@ theorem isMaximalXSubgroup_iff_forall_lt {H : Subgroup G} :
     IsMaximalXSubgroup X H ↔ IsXSubgroup X H ∧ ∀ K : Subgroup G, H < K → ¬ IsXSubgroup X K := by
   simp only [IsMaximalXSubgroup, maximal_iff_forall_gt]
 
-theorem IsMaximalXSubgroup.isXSubgroup {X : SubgroupClosedClass.{u}} {H : Subgroup G}
+theorem IsMaximalXSubgroup.isXSubgroup {X : FiniteGroupClass.{u}} {H : Subgroup G}
     (hH : IsMaximalXSubgroup X H) : IsXSubgroup X H :=
   hH.prop
 
-theorem IsMaximalXSubgroup.eq_of_le {X : SubgroupClosedClass.{u}} {H K : Subgroup G}
+theorem IsMaximalXSubgroup.eq_of_le {X : FiniteGroupClass.{u}} {H K : Subgroup G}
     (hH : IsMaximalXSubgroup X H) (hK : IsXSubgroup X K) (hle : H ≤ K) : K = H :=
   (isMaximalXSubgroup_iff X).mp hH |>.2 K hK hle
 
-theorem IsMaximalXSubgroup.not_isXSubgroup_of_lt {X : SubgroupClosedClass.{u}} {H K : Subgroup G}
+theorem IsMaximalXSubgroup.not_isXSubgroup_of_lt {X : FiniteGroupClass.{u}} {H K : Subgroup G}
     (hH : IsMaximalXSubgroup X H) (hlt : H < K) : ¬ IsXSubgroup X K :=
   (isMaximalXSubgroup_iff_forall_lt X).mp hH |>.2 K hlt
 
@@ -161,15 +164,15 @@ theorem isMaximalNormalXSubgroup_iff {H : Subgroup G} :
   rintro ⟨hN, hX, hmax⟩
   exact ⟨⟨hN, hX⟩, fun K ⟨hKN, hKX⟩ hle ↦ (hmax K hKN hKX hle).symm⟩
 
-theorem IsMaximalNormalXSubgroup.normal {X : SubgroupClosedClass.{u}} {H : Subgroup G}
+theorem IsMaximalNormalXSubgroup.normal {X : FiniteGroupClass.{u}} {H : Subgroup G}
     (hH : IsMaximalNormalXSubgroup X H) : H.Normal :=
   hH.prop.1
 
-theorem IsMaximalNormalXSubgroup.isXSubgroup {X : SubgroupClosedClass.{u}} {H : Subgroup G}
+theorem IsMaximalNormalXSubgroup.isXSubgroup {X : FiniteGroupClass.{u}} {H : Subgroup G}
     (hH : IsMaximalNormalXSubgroup X H) : IsXSubgroup X H :=
   hH.prop.2
 
-theorem IsMaximalNormalXSubgroup.eq_of_le {X : SubgroupClosedClass.{u}} {H K : Subgroup G}
+theorem IsMaximalNormalXSubgroup.eq_of_le {X : FiniteGroupClass.{u}} {H K : Subgroup G}
     (hH : IsMaximalNormalXSubgroup X H) (hKN : K.Normal) (hKX : IsXSubgroup X K) (hle : H ≤ K) :
     K = H :=
   (isMaximalNormalXSubgroup_iff X).mp hH |>.2.2 K hKN hKX hle
@@ -324,8 +327,8 @@ theorem bCount_eq_one_of_maximal {H : Subgroup G} (hH : IsMaximalXSubgroup X H) 
   exact Nat.card_unique
 
 /-- `bCount X H = 0` when `H` is not an `X`-subgroup. -/
-theorem bCount_eq_zero_of_not_isXSubgroup {H : Subgroup G} (hH : ¬ IsXSubgroup X H) :
-    bCount X H = 0 := by
+theorem bCount_eq_zero_of_not_isXSubgroup [IsSubgroupClosed X] {H : Subgroup G}
+    (hH : ¬ IsXSubgroup X H) : bCount X H = 0 := by
   rw [bCount_def, Nat.card_eq_zero]
   left
   exact ⟨fun ⟨_, hle, hK⟩ ↦ hH (hK.isXSubgroup.mono hle)⟩
@@ -354,7 +357,7 @@ theorem cCount_self_eq_one {p k : ℕ} {H : Subgroup G} (hH : IsXSubgroup X H)
   exact Nat.card_unique
 
 /-- `cCount X p k H = 0` when `H` is not an `X`-subgroup. -/
-theorem cCount_eq_zero_of_not_isXSubgroup {p k : ℕ} {H : Subgroup G}
+theorem cCount_eq_zero_of_not_isXSubgroup [IsSubgroupClosed X] {p k : ℕ} {H : Subgroup G}
     (hH : ¬ IsXSubgroup X H) : cCount X p k H = 0 := by
   rw [cCount_def, Nat.card_eq_zero]
   left
@@ -440,7 +443,7 @@ end ClassAPI
 
 section Conditions
 
-variable (X : SubgroupClosedClass.{u})
+variable (X : FiniteGroupClass.{u})
 
 /-! ### Main Congruence Conditions -/
 
@@ -497,7 +500,7 @@ end Conditions
 
 section ClassAPI
 
-variable (X : SubgroupClosedClass.{u}) {G : Type u} [Group G] [Finite G]
+variable (X : FiniteGroupClass.{u}) {G : Type u} [Group G] [Finite G]
 
 /-! ### Basic Observations on Counting Quantities -/
 
@@ -525,8 +528,8 @@ theorem le_normalizer_of_card_eq_prime_mul {p : ℕ} [Fact p.Prime] (hG : IsPGro
 
 /-- In a finite `p`-group, every `X`-overgroup of `H` of index `p` normalizes `H`, so counting
 minimal `X`-overgroups in `G` agrees with counting them in `N_G(H)`. -/
-theorem remark_1_aCount_eq_normalizer {p : ℕ} [Fact p.Prime] (hG : IsPGroup p G)
-    (H : Subgroup G) :
+theorem remark_1_aCount_eq_normalizer [IsSubgroupClosed X] {p : ℕ} [Fact p.Prime]
+    (hG : IsPGroup p G) (H : Subgroup G) :
     aCount X p H = aCount X p (H.subgroupOf (Subgroup.normalizer (H : Set G))) := by
   set N : Subgroup G := Subgroup.normalizer (H : Set G)
   have hHN : H ≤ N := Subgroup.le_normalizer
@@ -585,7 +588,7 @@ theorem remark_3_aCount_eq_cCount_succ {p m : ℕ} [Fact p.Prime] {H : Subgroup 
 
 /-- If `M` is a maximal `X`-subgroup containing `H`, then
 `supX X H ≤ |M| = supX X (H.subgroupOf M)`. -/
-theorem remark_4_supX_le_card_eq_supX_sub {H M : Subgroup G} (hHM : H ≤ M)
+theorem remark_4_supX_le_card_eq_supX_sub [IsSubgroupClosed X] {H M : Subgroup G} (hHM : H ≤ M)
     (hM : IsMaximalXSubgroup X M) :
     supX X H ≤ Nat.card M ∧ Nat.card M = supX X (H.subgroupOf M) := by
   refine ⟨supX_le_of_maximal X hHM hM, ?_⟩
@@ -612,14 +615,16 @@ end ClassAPI
 /-! ### Canonical Subgroup-Closed Classes -/
 
 /-- The subgroup-closed class of finite abelian groups. -/
-def abelianClass.{v} : SubgroupClosedClass.{v} where
-  mem K _ _ := IsMulCommutative K
-  iso_closed e _ := e.surjective.isMulCommutative
-  subgroup_closed _ _ := inferInstance
+def abelianClass.{v} : FiniteGroupClass.{v} :=
+  fun K _ _ ↦ IsMulCommutative K
+
+instance isSubgroupClosed_abelianClass.{v} : IsSubgroupClosed.{v} abelianClass where
+  iso_closed e h := have : IsMulCommutative _ := h; e.surjective.isMulCommutative
+  subgroup_closed H h := have : IsMulCommutative _ := h; (inferInstance : IsMulCommutative ↥H)
 
 @[simp]
 theorem abelianClass_mem (K : Type u) [Group K] [Finite K] :
-    abelianClass.mem K ↔ IsMulCommutative K := by
+    abelianClass K ↔ IsMulCommutative K := by
   rfl
 
 /-- A subgroup belongs to `abelianClass` if and only if it is commutative. -/
@@ -628,8 +633,11 @@ theorem isXSubgroup_abelianClass_iff {G : Type u} [Group G] [Finite G] (H : Subg
   rfl
 
 /-- The subgroup-closed class of finite abelian groups of exponent dividing `e`. -/
-def abelianExpDvdClass.{v} (e : ℕ) : SubgroupClosedClass.{v} where
-  mem K _ _ := IsMulCommutative K ∧ Monoid.exponent K ∣ e
+def abelianExpDvdClass.{v} (e : ℕ) : FiniteGroupClass.{v} :=
+  fun K _ _ ↦ IsMulCommutative K ∧ Monoid.exponent K ∣ e
+
+instance isSubgroupClosed_abelianExpDvdClass.{v} (e : ℕ) :
+    IsSubgroupClosed.{v} (abelianExpDvdClass e) where
   iso_closed eIso h :=
     have := h.1
     ⟨eIso.surjective.isMulCommutative,
@@ -641,7 +649,7 @@ def abelianExpDvdClass.{v} (e : ℕ) : SubgroupClosedClass.{v} where
 
 @[simp]
 theorem abelianExpDvdClass_mem (e : ℕ) (K : Type u) [Group K] [Finite K] :
-    (abelianExpDvdClass e).mem K ↔ IsMulCommutative K ∧ Monoid.exponent K ∣ e := by
+    abelianExpDvdClass e K ↔ IsMulCommutative K ∧ Monoid.exponent K ∣ e := by
   rfl
 
 /-- A subgroup belongs to `abelianExpDvdClass e` iff it is abelian of exponent dividing `e`. -/
@@ -663,8 +671,11 @@ theorem isXSubgroup_abelianExpDvdClass_iff_forall_pow (e : ℕ) {G : Type u} [Gr
 
 /-- The subgroup-closed class of finite elementary abelian `p`-groups (abelian groups satisfying
 `x ^ p = 1` for all elements `x`). -/
-def elemAbelianClass.{v} (p : ℕ) : SubgroupClosedClass.{v} where
-  mem K _ _ := IsMulCommutative K ∧ ∀ x : K, x ^ p = 1
+def elemAbelianClass.{v} (p : ℕ) : FiniteGroupClass.{v} :=
+  fun K _ _ ↦ IsMulCommutative K ∧ ∀ x : K, x ^ p = 1
+
+instance isSubgroupClosed_elemAbelianClass.{v} (p : ℕ) :
+    IsSubgroupClosed.{v} (elemAbelianClass p) where
   iso_closed eIso h :=
     have := h.1
     ⟨eIso.surjective.isMulCommutative, fun y ↦ by
@@ -678,25 +689,14 @@ def elemAbelianClass.{v} (p : ℕ) : SubgroupClosedClass.{v} where
 
 @[simp]
 theorem elemAbelianClass_mem (p : ℕ) (K : Type u) [Group K] [Finite K] :
-    (elemAbelianClass p).mem K ↔ IsMulCommutative K ∧ ∀ x : K, x ^ p = 1 := by
+    elemAbelianClass p K ↔ IsMulCommutative K ∧ ∀ x : K, x ^ p = 1 := by
   rfl
 
 /-- `elemAbelianClass p` coincides with `abelianExpDvdClass p`. -/
 theorem elemAbelianClass_eq_abelianExpDvdClass (p : ℕ) :
     elemAbelianClass.{u} p = abelianExpDvdClass.{u} p := by
-  cases h : elemAbelianClass.{u} p
-  cases h' : abelianExpDvdClass.{u} p
-  have hmem : ∀ (K : Type u) [Group K] [Finite K],
-      (elemAbelianClass.{u} p).mem K = (abelianExpDvdClass.{u} p).mem K := by
-    intro K _ _
-    exact propext (and_congr_right fun _ ↦ Monoid.exponent_dvd_iff_forall_pow_eq_one.symm)
-  have hEq : (elemAbelianClass.{u} p).mem = (abelianExpDvdClass.{u} p).mem := by
-    funext K _ _
-    exact hmem K
-  rw [h, h'] at hEq
-  simp only at hEq
-  subst hEq
-  rfl
+  funext K _ _
+  exact propext (and_congr_right fun _ ↦ Monoid.exponent_dvd_iff_forall_pow_eq_one.symm)
 
 /-- Membership of a subgroup in `elemAbelianClass p` agrees with `Subgroup.IsElemAbelian p`. -/
 theorem isXSubgroup_elemAbelianClass_iff (p : ℕ) {G : Type u} [Group G] [Finite G]

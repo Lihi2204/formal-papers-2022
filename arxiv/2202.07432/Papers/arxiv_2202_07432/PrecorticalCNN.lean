@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Fioresi and J. Petkovic,
    "A precortical module for robust CNNs to light variations",
-   arXiv:2202.07432 (v1), https://arxiv.org/abs/2202.07432. Original paper copyright (c) 2022 the
+   arXiv:2202.07432 (v2), https://arxiv.org/abs/2202.07432. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,13 +20,13 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
-# Precortical CNN Module and Light-Variation Robustness (`arXiv:2202.07432v1`, Section 5)
+# Precortical CNN Module and Light-Variation Robustness (`arXiv:2202.07432v2`, Section 5)
 
 This module formalizes the discrete precortical convolutional architecture and image
 luminosity/contrast transformations, together with mathematical stabilization properties from
 Section 5 (`\label{exp-sec}`, lines 660--844) and Figure 2 (`\label{fig:model}`) of R. Fioresi
 and J. Petkovic, *"A precortical module for robust CNNs to light variations"*
-(`arXiv:2202.07432v1`):
+(`arXiv:2202.07432v2`):
 
 1. **Multichannel 2D images, mean offset, and contrast scaling (lines 701--713)**:
    - Models `C × H × W` images via `Image2D C H W := Fin C → Fin H → Fin W → ℝ` with sample

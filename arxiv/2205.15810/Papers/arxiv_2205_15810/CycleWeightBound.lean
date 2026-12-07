@@ -32,7 +32,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 Develops the exact cycle-to-path decomposition on $K_n$ for $k \ge 3$ (`\eqref{Equation_miu}` and
 the edge-incidence decomposition used in Lemma 2 `\ref{lemma_main}`) for
-`arXiv:2205.15810v1` (Lv, Győri, He, Salia, Tompkins, and Zhu).
+`arXiv:2205.15810v2` (Lv, Győri, He, Salia, Tompkins, and Zhu).
 
 ## Main declarations
 

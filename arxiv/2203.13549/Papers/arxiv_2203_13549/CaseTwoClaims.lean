@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikolai Karol, "An existence criterion for a cycle such that the vertex set beyond this cycle is
-independent", arXiv:2203.13549 (v2), https://arxiv.org/abs/2203.13549. Original paper copyright (c)
+independent", arXiv:2203.13549 (v3), https://arxiv.org/abs/2203.13549. Original paper copyright (c)
 2020 Nikolai Karol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ import Papers.arxiv_2203_13549.WalkSurgery
 
 This module formalizes the auxiliary claims used in Case 2 of the main proof in Nikolai Karol,
 *An existence criterion for a cycle such that the vertex set beyond this cycle is independent*
-(`arXiv:2203.13549v2`, `publicationeng21.11.tex`, lines 404–500):
+(`arXiv:2203.13549v3`, `publicationeng21.11.tex`, lines 404–500):
 inequality `(2)` (`3 * r ≤ 2 * n`), Claim 3(a)–(b) bounding neighbors on `T` of endpoints (and
 vertices when `G(H)` is Hamiltonian), and Claim 4 proving that `G(V(H))` admits a Hamiltonian cycle.
 

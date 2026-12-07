@@ -1,5 +1,7 @@
 # Wijesekera-Style Constructive Modal Logics (`arXiv:2210.09937`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tiziano Dalmonte, *Wijesekera-style constructive modal logics*
 (`arXiv:2210.09937`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -142,7 +144,7 @@ Lean axioms in `Papers/arxiv_2210_09937/Errata.lean` (inside `namespace Papers.a
 - **Title**: *Wijesekera-style constructive modal logics*
 - **Author(s)**: Tiziano Dalmonte
 - **Copyright**: Copyright © 2022 Tiziano Dalmonte (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.09937 (`arXiv:2210.09937`, staged revised e-print
+- **Source**: https://arxiv.org/abs/2210.09937 (`arXiv:2210.09937v1`, staged revised e-print
   `Dal_aiml2022_comolo_arxive.tex`, initial submission 2022-10-18); arXiv math.LO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

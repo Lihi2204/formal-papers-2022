@@ -19,7 +19,7 @@ import Papers.arxiv_2201_12783.SecondMoment
 # Positive Lower Density and Eventual Additive Basis for Romanoff-Type Sets
 
 Establishes under standard Lean axioms all main results of Section 1 of Yuchen Ding, *On a problem
-of Romanoff type* (`arXiv:2201.12783v1`, `main.tex`), combining the
+of Romanoff type* (`arXiv:2201.12783v3`, `main.tex`), combining the
 Cauchy–Schwarz and first-moment bounds of `Papers.arxiv_2201_12783.Defs`, the shifted eventual
 Schnirelmann basis and density bridges of `Papers.arxiv_2201_12783.SchnirelmannBasis`, and the
 linear second-moment estimate of `Papers.arxiv_2201_12783.SecondMoment`:
@@ -63,7 +63,7 @@ linear second-moment estimate of `Papers.arxiv_2201_12783.SecondMoment`:
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:2201.12783v1`, Section 1, lines 102–124):
+Supports `main.tex` (`arXiv:2201.12783v3`, Section 1, lines 102–124):
 - Problem 1.1 (, lines 107–111): `lowerAsymptoticDensity_chenYangSet_pos_of_two_le`,
   `lowerAsymptoticDensity_chenYangSet_pos_iff`, `exists_pos_chenYang_admissible`,
   `isLeast_chenYang_admissible`, `isLeast_chenYang_lowerAsymptoticDensity_pos`.

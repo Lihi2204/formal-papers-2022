@@ -52,16 +52,15 @@ Mechanics* (`arXiv:2207.08623v1`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Figure 1 (, lines 212–215):
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Figure 1 (lines 212–215):
   `ex1_bornProb_transition_ket0_ket0`, `ex1_bornProb_transition_ket0_ket1`,
   `ex1_bornProb_transition_ket1_ket0_to_ket1_ket0`,
   `ex1_bornProb_transition_ket1_ket0_to_ket1_ket1`,
   `ex1_bornProb_transition_ket1_ket1_to_ket1_ket0`,
   `ex1_bornProb_transition_ket1_ket1_to_ket1_ket1`.
-* `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Example 1, Eqs. (15)–(17) (,
-  , , lines 217–226): `ex1Unitary`,
-  `ex1FinalRB_eq_ket0_ketPlus`, `ex1FinalRB_eq_computational`, `ex1_predicts_ket0_ket0`,
-  `ex1_predicts_ket1_ketPlus`, `ex1_not_infers_ket0_from_ket0B`,
+* `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Example 1, Eqs. (15)–(17) (lines 217–226):
+  `ex1Unitary`, `ex1FinalRB_eq_ket0_ketPlus`, `ex1FinalRB_eq_computational`,
+  `ex1_predicts_ket0_ket0`, `ex1_predicts_ket1_ketPlus`, `ex1_not_infers_ket0_from_ket0B`,
   `ex1_not_infers_ket1_from_ketPlusB`.
 * `QuantumBayesTheorem_arXiv_V24.tex`, Section 3, Example 1, Eq. (18) & QCR refutation (lines
   228–236): `ex1_classicalBayesRetrodiction`, `ex1_isClassicalDeterministicInference`,

@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.RemovableSingularity
 # $S$-Transformation of Zwegers's Completion $\widetilde{\Phi}^{[m,0]\,\ast}$ (Section 8.1)
 
 This module completes the proof of Lemma 2.1 of `\cite{W2022c}`, cited in Section 8.1 of Minoru
-Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v1`):
+Wakimoto, *Mock theta functions and indefinite modular forms II* (`arXiv:2210.02280v2`):
 
 $$
 \widetilde{\Phi}^{[m,0]\,\ast}\!\left(-\frac{1}{\tau}, \frac{z_1}{\tau}, \frac{z_2}{\tau},
@@ -47,7 +47,7 @@ $$
 ## Source correspondence
 
 Corresponds to `\cite{W2022c}`, Lemma 2.1, cited in `main.tex`
-(`arXiv:2210.02280v1`), Section 8.1, lines 4036--4091.
+(`arXiv:2210.02280v2`), Section 8.1, lines 4036--4091.
 
 ## Formalization Notes
 

@@ -51,15 +51,15 @@ scaling reductions for `classD1`, `classD0`, and `classC0` under standard Lean a
 ## Source correspondence
 
 Supports the empirical-process concentration and class-reduction arguments in
-`supplement.tex` (`\ref{thrm-pwl-rate}`, `\ref{thrm-pwc-rate}`,
-and `\ref{corollary-pwc-rate}`).
+`supplement.tex` (Theorem 2, Theorem 4,
+and Corollary 1).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Ali Sedaghat, Ali Bereyhi, Saba
    Asaad, Ralf R. Mueller, "How to Coordinate Edge Devices for Over-the-Air Federated
-   Learning?", arXiv:2211.03449 (v1), https://arxiv.org/abs/2211.03449. Original paper copyright
+   Learning?", arXiv:2211.03449 (v2), https://arxiv.org/abs/2211.03449. Original paper copyright
    (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ and subset monotonicity of aggregation error for multi-antenna over-the-air fede
 
 ## Source correspondence
 
-Corresponds to `CoordinationOTAFL.tex` (`arXiv:2211.03449v1`),
+Corresponds to `CoordinationOTAFL.tex` (`arXiv:2211.03449v2`),
 Section VI (`def:2`, `mmse_1`, `lemma_two_set_MMSE`), proved under standard Lean axioms.
 -/
 

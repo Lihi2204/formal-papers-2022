@@ -42,9 +42,9 @@ hyperbolic tangent activation (`tanhAct`, `tanhHat`) in Lean with standard axiom
 ## Source correspondence
 
 * `lowPass_tanhAct`, `hasFourierInversionDeg_tanhAct`, `hasFourierInversion_tanhAct`: Appendix D
-  of `arXiv:2205.12250v1`.
+  of `arXiv:2205.12250v2`.
 * `hasPolyOriginBound_tanhHat`, `isSmoothActivation_tanhHat`, `tailDecay_tanhHat`: Section 3 and
-  Section 9 of `arXiv:2205.12250v1`.
+  Section 9 of `arXiv:2205.12250v2`.
 
 ## Formalization Notes
 

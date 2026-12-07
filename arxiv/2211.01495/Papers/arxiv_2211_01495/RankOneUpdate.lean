@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Albright, Kimberly P. Hadaway, Ari
    Holcombe Pomerance, Joel Jeffries, Kate J. Lorenzen, Abigail K. Nix, "On the Edge Derivative
-   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v1,
+   of the Normalized Laplacian with Applications to Kemeny's Constant", arXiv:2211.01495v2,
    https://arxiv.org/abs/2211.01495. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 Paper-internal Sherman–Morrison rank-one edge-addition identity used to certify `K(G + {x, y})`
 directly from an integer pseudoinverse core `M` of a connected graph `G`, avoiding matrix
 inversion on the perturbed graph (used for Figure `fig:almost_barbell` and Table 3
-`fig:eight-ninths` in `arXiv:2211.01495v1`).
+`fig:eight-ninths` in `arXiv:2211.01495v2`).
 
 ## Main declarations
 

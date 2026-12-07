@@ -235,7 +235,9 @@ private noncomputable def nonROUSeparationBound (α : AlgebraicClosure ℚ) (s :
 
 private lemma one_le_nonROUSeparationBound (α : AlgebraicClosure ℚ) (s : ℕ) :
     1 ≤ nonROUSeparationBound α s := by
-  have hκ := voutierSimpleLowerBound_minpoly_pos α
+  have hκ : 0 < NumberField.voutierSimpleLowerBound (minpoly ℚ α).natDegree :=
+    NumberField.voutierSimpleLowerBound_pos
+      (minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral α))
   have h1 : 1 ≤ Nat.ceil (6 / NumberField.voutierSimpleLowerBound (minpoly ℚ α).natDegree) :=
     Nat.one_le_ceil_iff.mpr (div_pos (by norm_num) hκ)
   exact Nat.mul_pos h1 (Nat.succ_pos _)
@@ -244,7 +246,9 @@ private lemma lenstraSeparationConstant_le_nonROUSeparationBound (α : Algebraic
     (s : ℕ) : lenstraSeparationConstant α s ≤ nonROUSeparationBound α s := by
   rw [lenstraSeparationConstant_def, nonROUSeparationBound]
   refine Nat.ceil_le.mpr ?_
-  have hκ := voutierSimpleLowerBound_minpoly_pos α
+  have hκ : 0 < NumberField.voutierSimpleLowerBound (minpoly ℚ α).natDegree :=
+    NumberField.voutierSimpleLowerBound_pos
+      (minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral α))
   have hlog2 : Real.log 2 ≤ 1 := by
     have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2); linarith
   have hlogs : Real.log (s : ℝ) ≤ ((encodeBinaryNat s).length : ℝ) := by

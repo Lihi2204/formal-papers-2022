@@ -23,42 +23,40 @@ import Mathlib.Tactic.Ring
 /-!
 # Time-Dependent Final and Maximum Size in the Stochastic SARV Model (`arXiv:2209.02880`)
 
-Formalization of Section 4.2 (`\label{secmartime}`) of Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen,
-and Jann-Long Chern, *"Data Forecasts of the Epidemic COVID-19 by Deterministic and Stochastic
-Time-Dependent Models"* (`arXiv:2209.02880v1`, CC BY 4.0), proved under standard Lean axioms.
+Formalization of Section 4.2 of Bo-Sheng Chen, Zong-Ying Wu, Yen-Jia Chen, and Jann-Long Chern,
+*"Data Forecasts of the Epidemic COVID-19 by Deterministic and Stochastic Time-Dependent Models"*
+(`arXiv:2209.02880v1`, CC BY 4.0), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.02880».sarvStepIndex` & `Papers.«arxiv-2209.02880».IsValidSARVPath` —
+- `Papers.arxiv_2209_02880.sarvStepIndex` & `Papers.arxiv_2209_02880.IsValidSARVPath` —
   step-count invariant `j = 2(N - 1 - s) - (a - 1)` for active sample paths starting from
   `(1, N - 1)` (`isValidSARVPath_iff`, `sarvStepIndex_def`, `sarvStepIndex_of_validPath`).
-- `Papers.«arxiv-2209.02880».timeDepSarvRates` & `Papers.«arxiv-2209.02880».timeDepSarvKernel` —
-  daily-to-step scaled time-dependent parameters (`\label{eqtilde}`, `\label{eqtj}`) and the
+- `Papers.arxiv_2209_02880.timeDepSarvRates` & `Papers.arxiv_2209_02880.timeDepSarvKernel` —
+  daily-to-step scaled time-dependent parameters (Eqs. (11)–(12)) and the
   time-inhomogeneous Markov kernel (`timeDepSarvRates_def`, `isMarkovKernel_timeDepSarvKernel`).
-- `Papers.«arxiv-2209.02880».timeDepFinalSizeProb` — time-dependent final size recurrence
-  (`\label{eq10}`) and exact coupling to `ProbabilityTheory.inhomMarkovChainLaw`
+- `Papers.arxiv_2209_02880.timeDepFinalSizeProb` — time-dependent final size recurrence
+  (Eq. (13)) and exact coupling to `ProbabilityTheory.inhomMarkovChainLaw`
   (`timeDepFinalSizeProb_mem_Icc`, `sum_timeDepFinalSizeProb_eq_one`,
   `timeDepFinalSizeProb_eq_inhomMarkovChainLaw_absorption`,
   `timeDepFinalSizeProb_init_eq_inhomMarkovChainLaw`).
-- `Papers.«arxiv-2209.02880».timeDepMaxSizeProb` — time-dependent maximum simultaneous infection
-  recurrence (`\label{eq11}`) with Algorithm 4 diagonal normalization and exact coupling to
+- `Papers.arxiv_2209_02880.timeDepMaxSizeProb` — time-dependent maximum simultaneous infection
+  recurrence (Eq. (14)) with Algorithm 4 diagonal normalization and exact coupling to
   `ProbabilityTheory.inhomMarkovChainLaw` (`timeDepMaxSizeProb_mem_Icc`,
   `sum_timeDepMaxSizeProb_eq_one`, `timeDepMaxSizeProb_diag_eq_one_sub_sum`,
   `timeDepMaxSizeProb_eq_inhomMarkovChainLaw_sup`,
   `timeDepMaxSizeProb_init_eq_inhomMarkovChainLaw`).
-- `Papers.«arxiv-2209.02880».algFinalAndMaxSize` — Algorithm 4 (`\label{algfinal}`) and its
-  normalization, unit-interval bounds, and trajectory-law coupling
-  (`algFinalAndMaxSize_sum_eq_one`, `algFinalAndMaxSize_mem_Icc`,
-  `algFinalAndMaxSize_eq_inhomMarkovChainLaw`).
-- `Papers.«arxiv-2209.02880».timeDependentSARV_witness` — unconditional non-vacuity witness on
+- `Papers.arxiv_2209_02880.algFinalAndMaxSize` — Algorithm 4 (`algFinalAndMaxSize_sum_eq_one`,
+  `algFinalAndMaxSize_mem_Icc`, `algFinalAndMaxSize_eq_inhomMarkovChainLaw`), with literal
+  counterexample (`literalAlg4FinalSizeProb`, `erratum_alg4_literal_finalSize_deficiency`).
+- `Papers.arxiv_2209_02880.timeDependentSARV_witness` — unconditional non-vacuity witness on
   strictly positive time-varying daily parameters.
 
 ## Source correspondence
 
-- Section 4.2 (`\label{secmartime}`): daily-to-step parameter scaling (`\label{eqtilde}`,
-  `\label{eqtj}`), step-count path invariant (`main.tex:451`), time-dependent final size recurrence
-  (`\label{eq10}`), time-dependent maximum size recurrence (`\label{eq11}`), and Algorithm 4
-  (`\label{algfinal}`).
+- Section 4.2: daily-to-step parameter scaling (Eqs. (11)–(12)), step-count path invariant
+  (`main.tex:451`), time-dependent final size recurrence (Eq. (13)), time-dependent maximum size
+  recurrence (Eq. (14)), and Algorithm 4.
 -/
 
 public section
@@ -70,7 +68,7 @@ open MeasureTheory ProbabilityTheory BigOperators
 /-! ### 1. Step-Index Invariant and Valid Active Paths -/
 
 /-- Step-index formula `j = 2(N - 1 - s) - (a - 1)` counting the number of transitions needed to
-reach `(a, s)` from `(1, N - 1)` (`\label{secmartime}`). -/
+reach `(a, s)` from `(1, N - 1)` (Section 4.2). -/
 def sarvStepIndex (N a s : ℕ) : ℕ :=
   2 * (N - 1 - s) - (a - 1)
 
@@ -143,7 +141,7 @@ theorem sarvStepIndex_bounds_of_validPath {N j a s : ℕ} (hpath : IsValidSARVPa
   have hinv := sarvValidPath_invariant h0 hstep j le_rfl
   rw [hend] at hinv; exact ⟨hinv.1, hinv.2.1, by omega⟩
 
-/-- Path-length invariant (`\label{secmartime}`): every valid active SARV path from `(1, N - 1)` to
+/-- Path-length invariant (Section 4.2): every valid active SARV path from `(1, N - 1)` to
 `(a, s)` has length `j = 2(N - 1 - s) - (a - 1)`. -/
 theorem sarvStepIndex_of_validPath {N j a s : ℕ} (hpath : IsValidSARVPath N j a s) :
     j = sarvStepIndex N a s := by
@@ -155,7 +153,7 @@ theorem sarvStepIndex_of_validPath {N j a s : ℕ} (hpath : IsValidSARVPath N j 
 
 /-- Daily-to-step scaled time-dependent SARV parameters `(\lambda(j), \alpha(j), \theta(j)) =`
 `(\beta(\lfloor j / r \rfloor) / r, w(\lfloor j / r \rfloor) / r,`
-`v(\lfloor j / r \rfloor) / r)` (`\label{eqtilde}`, `\label{eqtj}`). -/
+`v(\lfloor j / r \rfloor) / r)` (Eqs. (11)–(12)). -/
 noncomputable def timeDepSarvRates (r : ℕ) (beta w v : ℕ → ℝ) (j : ℕ) : ℝ × ℝ × ℝ :=
   (beta (j / r) / (r : ℝ), w (j / r) / (r : ℝ), v (j / r) / (r : ℝ))
 
@@ -166,8 +164,7 @@ theorem timeDepSarvRates_def (r : ℕ) (beta w v : ℕ → ℝ) (j : ℕ) :
   rw [timeDepSarvRates]
 
 /-- Time-inhomogeneous one-step Markov transition kernel on `SARVState N` at step `j`, using
-daily parameters `\beta, w, v` divided by `r` steps per day (`\label{eqtilde}`,
-`\label{eqtj}`). -/
+daily parameters `\beta, w, v` divided by `r` steps per day (Eqs. (11)–(12)). -/
 noncomputable def timeDepSarvKernel (N r : ℕ) (beta w v : ℕ → ℝ) (j : ℕ) :
     Kernel (SARVState N) (SARVState N) :=
   sarvTransitionKernel N
@@ -229,11 +226,10 @@ private lemma td_sarvProb_props {N r : ℕ} {beta w v : ℕ → ℝ}
   exact sarvProb_props hN (div_nonneg (hbeta t) hr_pos.le) (div_pos (hw t) hr_pos)
     ((div_le_one hr_pos).mpr (hv t)) s
 
-/-! ### 3. Time-Dependent Final Size Distribution (`\label{eq10}`) -/
+/-! ### 3. Time-Dependent Final Size Distribution (Eq. (13)) -/
 
-/-- Time-dependent final size recurrence (`\label{eq10}`) using daily rates
-`\tilde{\lambda}(t) = \beta(t)`, `\tilde{\alpha}(t) = w(t)`, `\tilde{\theta}(t) = v(t)` and
-`r` steps per day (`t_j = \lfloor j / r \rfloor`). -/
+/-- Time-dependent final size recurrence (Eq. (13), `t_j = \lfloor j / r \rfloor`), completing
+`P_m(0, s) = 0` (`s > N - m`) and `P_m(a + 1, 0) = P_m(a, 0)` (`P_N(a, 0) = 1`). -/
 noncomputable def timeDepFinalSizeProb (N r : ℕ) (beta w v : ℕ → ℝ) (m a s : ℕ) : ℝ :=
   match a, s with
   | 0, s => if s = N - m ∧ m ≤ N then 1 else 0
@@ -260,7 +256,7 @@ theorem timeDepFinalSizeProb_succ_zero (N r : ℕ) (beta w v : ℕ → ℝ) (m a
       timeDepFinalSizeProb N r beta w v m a 0 := by
   rw [timeDepFinalSizeProb]
 
-/-- Boundary condition (`\label{eq7}`, first line) for `timeDepFinalSizeProb`:
+/-- Boundary condition (Eq. (8), first line) for `timeDepFinalSizeProb`:
 `P_m(a, s) = 0` whenever `s < N - m`. -/
 theorem timeDepFinalSizeProb_zero_of_lt (N r : ℕ) (beta w v : ℕ → ℝ) {m a s : ℕ}
     (hs : s < N - m) :
@@ -277,12 +273,12 @@ theorem timeDepFinalSizeProb_zero_of_lt (N r : ℕ) (beta w v : ℕ → ℝ) {m 
       have h1 := ih (a + 2 + 2 * s) (by omega) rfl (by omega : s < N - m)
       have h2 := ih (a + 2 * (s + 1)) (by omega) rfl hs; simp [h1, h2]
 
-/-- Boundary condition (`\label{eq7}`, second line) for `timeDepFinalSizeProb`:
+/-- Boundary condition (Eq. (8), second line) for `timeDepFinalSizeProb`:
 `P_m(0, N - m) = 1` for `m \le N`. -/
 theorem timeDepFinalSizeProb_zero_eq_one (N r : ℕ) (beta w v : ℕ → ℝ) {m : ℕ} (hm : m ≤ N) :
     timeDepFinalSizeProb N r beta w v m 0 (N - m) = 1 := by rw [timeDepFinalSizeProb]; simp [hm]
 
-/-- Time-dependent recurrence relation (`\label{eq10}`) for `P_m(a, s)` at `a \ge 1, s \ge 1`. -/
+/-- Time-dependent recurrence relation (Eq. (13)) for `P_m(a, s)` at `a \ge 1, s \ge 1`. -/
 theorem timeDepFinalSizeProb_succ_succ (N r : ℕ) (beta w v : ℕ → ℝ) (m a s : ℕ) :
     timeDepFinalSizeProb N r beta w v m (a + 1) (s + 1) =
       let tj := sarvStepIndex N (a + 1) (s + 1) / r
@@ -742,7 +738,7 @@ theorem timeDepFinalSizeProb_init_eq_inhomMarkovChainLaw
   rw [inhomMarkovChainLaw_congr_kernel _ _ (isMarkovKernel_timeDepSarvKernel hN hr hbeta hw hv)
     hidx] at hmain; simpa [hstep] using hmain
 
-/-! ### 5. Time-Dependent Maximum Size Distribution (`\label{eq11}`) -/
+/-! ### 5. Time-Dependent Maximum Size Distribution (Eq. (14)) -/
 
 private lemma sum_range_shift_eq_sum_Icc_td (a s : ℕ) (f : ℕ → ℝ) :
     ∑ i ∈ Finset.range (s + 1), f (a + 2 + i) =
@@ -754,8 +750,8 @@ private lemma sum_range_shift_eq_sum_Icc_td (a s : ℕ) (f : ℕ → ℝ) :
       by rw [Finset.mem_Icc] at hk; omega⟩)
     (fun _ _ ↦ rfl)
 
-/-- Time-dependent maximum size recurrence (`\label{eq11}`) combined with the Algorithm 4
-(`\label{algfinal}`) diagonal boundary condition `Q_a(a, s) = 1 - \sum_{m=a+1}^{a+s} Q_m(a, s)`. -/
+/-- Time-dependent maximum size recurrence (Eq. (14)) combined with the Algorithm 4
+diagonal boundary condition `Q_a(a, s) = 1 - \sum_{m=a+1}^{a+s} Q_m(a, s)`. -/
 noncomputable def timeDepMaxSizeProb (N r : ℕ) (beta w v : ℕ → ℝ) (m a s : ℕ) : ℝ :=
   match a, s with
   | 0, _ => if m = 0 then 1 else 0
@@ -791,8 +787,8 @@ theorem timeDepMaxSizeProb_succ_zero (N r : ℕ) (beta w v : ℕ → ℝ) (m a :
     timeDepMaxSizeProb N r beta w v m (a + 1) 0 = if m = a + 1 then 1 else 0 := by
   rw [timeDepMaxSizeProb]
 
-/-- Recurrence and boundary equation for `timeDepMaxSizeProb` at `(a + 1, s + 1)` (`\label{eq11}`
-and Algorithm 4 `\label{algfinal}`). -/
+/-- Recurrence and boundary equation for `timeDepMaxSizeProb` at `(a + 1, s + 1)` (Eq. (14)
+and Algorithm 4). -/
 theorem timeDepMaxSizeProb_succ_succ (N r : ℕ) (beta w v : ℕ → ℝ) (m a s : ℕ) :
     timeDepMaxSizeProb N r beta w v m (a + 1) (s + 1) =
       if m < a + 1 ∨ a + 1 + (s + 1) < m then 0
@@ -810,7 +806,7 @@ theorem timeDepMaxSizeProb_succ_succ (N r : ℕ) (beta w v : ℕ → ℝ) (m a s
           timeDepMaxSizeProb N r beta w v m a (s + 1) := by
   rw [timeDepMaxSizeProb]
 
-/-- Support bound (`\label{eq9}`, fifth clause) for `timeDepMaxSizeProb`:
+/-- Support bound (Eq. (10), fifth clause) for `timeDepMaxSizeProb`:
 `Q_m(a, s) = 0` whenever `m < a` or `a + s < m`. -/
 theorem timeDepMaxSizeProb_zero_of_outside (N r : ℕ) (beta w v : ℕ → ℝ) {m a s : ℕ}
     (hout : m < a ∨ a + s < m) :
@@ -841,7 +837,7 @@ theorem sum_timeDepMaxSizeProb_eq_one (N r : ℕ) (beta w v : ℕ → ℝ) (a s 
           (fun k ↦ timeDepMaxSizeProb N r beta w v k (a + 1) (s + 1))]
     rw [hsplit, Finset.sum_insert (by simp), hdiag, sub_add_cancel]
 
-/-- Complement identity used in Algorithm 4 (`\label{algfinal}`):
+/-- Complement identity used in Algorithm 4:
 `Q_a(a, s) = 1 - \sum_{m = a + 1}^{a + s} Q_m(a, s)`. -/
 theorem timeDepMaxSizeProb_diag_eq_one_sub_sum (N r : ℕ) (beta w v : ℕ → ℝ) (a s : ℕ) :
     timeDepMaxSizeProb N r beta w v a a s =
@@ -1324,11 +1320,9 @@ theorem timeDepMaxSizeProb_init_eq_inhomMarkovChainLaw
     hidx] at hmain
   simpa [hstep] using hmain
 
-/-! ### 7. Algorithm 4 (`\label{algfinal}`) and Non-Vacuity Witness -/
+/-! ### 7. Algorithm 4 and Non-Vacuity Witness -/
 
-/-- Algorithm 4 (`\label{algfinal}`): Final Size and Maximum Size Distributions with
-Time-Dependent Parameters, returning `(P_0(1, N-1), \dots, P_N(1, N-1))` and
-`(Q_0(1, N-1), \dots, Q_N(1, N-1))`. -/
+/-- Algorithm 4 (`(P_m(1, N-1))_{m=0}^N`, `(Q_m(1, N-1))_{m=0}^N`; completes `P_N(a, 0) = 1`). -/
 noncomputable def algFinalAndMaxSize (N r : ℕ) (beta w v : ℕ → ℝ) :
     (Fin (N + 1) → ℝ) × (Fin (N + 1) → ℝ) :=
   (fun m ↦ timeDepFinalSizeProb N r beta w v m.1 1 (N - 1),
@@ -1341,7 +1335,7 @@ theorem algFinalAndMaxSize_def (N r : ℕ) (beta w v : ℕ → ℝ) :
        fun m ↦ timeDepMaxSizeProb N r beta w v m.1 1 (N - 1)) := by
   rw [algFinalAndMaxSize]
 
-/-- Both distributions returned by Algorithm 4 (`\label{algfinal}`) sum to `1`. -/
+/-- Both distributions returned by Algorithm 4 sum to `1`. -/
 theorem algFinalAndMaxSize_sum_eq_one {N r : ℕ} {beta w v : ℕ → ℝ}
     (hN : 0 < N) (hr : 0 < r)
     (hbeta : ∀ t, 0 ≤ beta t) (hw : ∀ t, 0 < w t) (hv : ∀ t, v t ≤ r) :
@@ -1359,8 +1353,7 @@ theorem algFinalAndMaxSize_sum_eq_one {N r : ℕ} {beta w v : ℕ → ℝ}
       timeDepMaxSizeProb_zero_of_outside N r beta w v (Or.inl (by omega)), zero_add,
       sum_timeDepMaxSizeProb_eq_one]
 
-/-- Every entry of both distributions returned by Algorithm 4 (`\label{algfinal}`) lies in
-`[0, 1]`. -/
+/-- Every entry of both distributions returned by Algorithm 4 lies in `[0, 1]`. -/
 theorem algFinalAndMaxSize_mem_Icc {N r : ℕ} {beta w v : ℕ → ℝ}
     (hN : 0 < N) (hr : 0 < r)
     (hbeta : ∀ t, 0 ≤ beta t) (hw : ∀ t, 0 < w t) (hv : ∀ t, v t ≤ r)
@@ -1372,7 +1365,7 @@ theorem algFinalAndMaxSize_mem_Icc {N r : ℕ} {beta w v : ℕ → ℝ}
   ⟨timeDepFinalSizeProb_mem_Icc hN hr hbeta hw hv m.1 1 (N - 1),
    timeDepMaxSizeProb_mem_Icc hN hr hbeta hw hv m.1 1 (N - 1)⟩
 
-/-- Exact trajectory-law coupling for Algorithm 4 (`\label{algfinal}`): the `m`-th entry of the
+/-- Exact trajectory-law coupling for Algorithm 4: the `m`-th entry of the
 first (resp. second) vector equals the probability that the time-inhomogeneous Markov SARV chain
 started at `(1, N - 1)` has final size `m` (resp. maximum simultaneous infections `m`). -/
 theorem algFinalAndMaxSize_eq_inhomMarkovChainLaw
@@ -1395,7 +1388,65 @@ theorem algFinalAndMaxSize_eq_inhomMarkovChainLaw
   ⟨timeDepFinalSizeProb_init_eq_inhomMarkovChainLaw hN hr hbeta hw hv (Nat.lt_succ_iff.mp m.2),
    timeDepMaxSizeProb_init_eq_inhomMarkovChainLaw hN hr hbeta hw hv m.1⟩
 
-/-- Non-vacuity witness for Section 4.2 (`\label{secmartime}`): on `N = 3`, `r = 2`, and
+/-- Literal `P_m(a, s)` from Algorithm 4 (`main.tex:465-477`, leaving `P_N(a + 1, 0) = 0`). -/
+noncomputable def literalAlg4FinalSizeProb (N r : ℕ) (beta w v : ℕ → ℝ) (m a s : ℕ) : ℝ :=
+  match a, s with
+  | 0, s => if s = N - m ∧ m ≤ N then 1 else 0
+  | _ + 1, 0 => 0
+  | a + 1, s + 1 =>
+    if a + 1 + (s + 1) ≤ N then
+      let tj := sarvStepIndex N (a + 1) (s + 1) / r
+      sarvInfProb N (beta tj / r) (w tj / r) (v tj / r) (s + 1) *
+        literalAlg4FinalSizeProb N r beta w v m (a + 2) s +
+      sarvRecProb N (beta tj / r) (w tj / r) (v tj / r) (s + 1) *
+        literalAlg4FinalSizeProb N r beta w v m a (s + 1)
+    else 0
+termination_by a + 2 * s
+
+/-- Literal Algorithm 4 gives `P_N^{\mathrm{lit}}(a, s) = 0` for all `a \ge 1`, `s \ge 0`. -/
+theorem literalAlg4FinalSizeProb_N_eq_zero (N r : ℕ) (beta w v : ℕ → ℝ)
+    {a s : ℕ} (ha : 0 < a) : literalAlg4FinalSizeProb N r beta w v N a s = 0 := by
+  revert ha; induction h : a + 2 * s using Nat.strong_induction_on generalizing a s with
+  | _ k ih =>
+    intro ha; rcases a with _ | a; · omega
+    rcases s with _ | s <;> rw [literalAlg4FinalSizeProb]
+    split_ifs
+    · have h1 := ih (a + 2 + 2 * s) (by omega) rfl (by omega)
+      rcases a with _ | a'
+      · simp [literalAlg4FinalSizeProb, h1]
+      · simp [h1, ih (a' + 1 + 2 * (s + 1)) (by omega) rfl (by omega)]
+    · rfl
+
+/-- Literal Algorithm 4 counterexample (`main.tex:465-477`): `N = 1` gives sum `0` vs. `1`;
+`N = 2` gives `P_2^{\mathrm{lit}}(1, 1) = 0` and sum `< 1` (`2/3` vs. `P_2 = 1/3`). -/
+theorem erratum_alg4_literal_finalSize_deficiency :
+    (∀ (r : ℕ) (beta w v : ℕ → ℝ),
+      (∑ m : Fin 2, literalAlg4FinalSizeProb 1 r beta w v m.1 1 0 = 0) ∧
+      (algFinalAndMaxSize 1 r beta w v).1 ⟨1, by omega⟩ = 1) ∧
+    (∀ (r : ℕ) (beta w v : ℕ → ℝ), 0 < r → 0 < beta 0 → 0 < w 0 → v 0 < r →
+      literalAlg4FinalSizeProb 2 r beta w v 2 1 1 = 0 ∧
+      0 < (algFinalAndMaxSize 2 r beta w v).1 ⟨2, by omega⟩ ∧
+      ∑ m : Fin 3, literalAlg4FinalSizeProb 2 r beta w v m.1 1 1 < 1) ∧
+    (literalAlg4FinalSizeProb 2 1 (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 0) 2 1 1 = 0 ∧
+      (algFinalAndMaxSize 2 1 (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 0)).1 ⟨2, by omega⟩ = 1 / 3 ∧
+      ∑ m : Fin 3, literalAlg4FinalSizeProb 2 1 (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 0) m.1 1 1 =
+        2 / 3) := by
+  refine ⟨fun r beta w v ↦ ⟨?_, ?_⟩, fun r beta w v hr hbeta0 hw0 hv0 ↦ ?_,
+    literalAlg4FinalSizeProb_N_eq_zero 2 1 (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 0) (by omega), ?_, ?_⟩
+  · rw [Fin.sum_univ_two, literalAlg4FinalSizeProb, literalAlg4FinalSizeProb]; norm_num
+  · simp [algFinalAndMaxSize, timeDepFinalSizeProb]
+  · have hrp : (0 : ℝ) < r := Nat.cast_pos.mpr hr
+    have h1 := mul_pos (div_pos hbeta0 hrp) (sub_pos.mpr ((div_lt_one hrp).mpr hv0))
+    have h2 : 0 < (2 : ℝ) * (w 0 / r) := mul_pos two_pos (div_pos hw0 hrp)
+    refine ⟨literalAlg4FinalSizeProb_N_eq_zero 2 r beta w v (by omega), ?_, ?_⟩
+    · simpa [algFinalAndMaxSize, timeDepFinalSizeProb, sarvStepIndex, sarvInfProb_def] using
+        div_pos h1 (by linarith)
+    · simpa [Fin.sum_univ_three, literalAlg4FinalSizeProb, sarvStepIndex, sarvRecProb_def] using
+        (div_lt_one (add_pos h1 h2)).mpr (by linarith)
+  · simp only [algFinalAndMaxSize, timeDepFinalSizeProb, sarvInfProb_def]; norm_num
+  · rw [Fin.sum_univ_three]; simp only [literalAlg4FinalSizeProb, sarvRecProb_def]; norm_num
+
+/-- Non-vacuity witness for Section 4.2: on `N = 3`, `r = 2`, and
 strictly positive time-varying daily parameters `\beta(t) = 1 / (t + 2)`,
 `w(t) = (t + 1) / (t + 3)`, `v(t) = 1 / (t + 4)`, all transition kernels are Markov, active
 sample paths satisfy `sarvStepIndex_of_validPath`, Algorithm 4 produces normalized distributions

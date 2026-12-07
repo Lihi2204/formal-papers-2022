@@ -49,10 +49,12 @@ problem* (`arXiv:2201.06158v1`).
 * `Papers.arxiv_2201_06158.conditionH_gap_of_conditionG_for_rho`,
   `Papers.arxiv_2201_06158.conditionH_of_conditionG_of_uniform_dist`,
   `Papers.arxiv_2201_06158.conditionH_of_conditionG_of_smallControl_finite`,
-  `Papers.arxiv_2201_06158.conditionH_of_conditionG_of_finite`: Condition `(G)` implies the
+  `Papers.arxiv_2201_06158.conditionH_of_conditionG_of_finite`,
+  `Papers.arxiv_2201_06158.conditionH_of_conditionG_of_finite_any`,
+  `Papers.arxiv_2201_06158.conditionHLiteral_of_conditionG_of_finite`: Condition `(G)` implies the
   `(H)`-gap at fixed $\rho > 0$, implies `(H_B^\delta(\chi))` under uniform small-control
   well-insideness or small-control finiteness ($\chi = u$), and implies `(H_B^\delta(\chi))` for
-  finite locally bounded Lagrangians.
+  finite locally bounded Lagrangians across all $\chi \in \{e, u, \infty\}$.
 
 ## Source correspondence
 
@@ -66,7 +68,8 @@ problem* (`arXiv:2201.06158v1`).
 * Section 3.4, Lemma 3.17: `bound_radialRSubdiff_on_wellInside`.
 * Section 3.4, Proposition 3.18: `conditionH_gap_of_conditionG_for_rho`,
   `conditionH_of_conditionG_of_uniform_dist`, `conditionH_of_conditionG_of_smallControl_finite`,
-  `conditionH_of_conditionG_of_finite`.
+  `conditionH_of_conditionG_of_finite`, `conditionH_of_conditionG_of_finite_any`,
+  `conditionHLiteral_of_conditionG_of_finite`.
 
 ## Formalization notes
 
@@ -78,8 +81,10 @@ problem* (`arXiv:2201.06158v1`).
   pointwise star-shapedness on $[t_0, T]$.
 * Section 3.4, Proposition 3.18: `conditionH_gap_of_conditionG_for_rho`
   establishes the gap at fixed $\rho > 0$ ($\chi \in \{e, u\}$), while
-  `conditionH_of_conditionG_of_uniform_dist`, `conditionH_of_conditionG_of_smallControl_finite`, and
-  `conditionH_of_conditionG_of_finite` provide uniform-in-$\rho$ `ConditionHWitness` repairs.
+  `conditionH_of_conditionG_of_uniform_dist`, `conditionH_of_conditionG_of_smallControl_finite`,
+  `conditionH_of_conditionG_of_finite`, `conditionH_of_conditionG_of_finite_any`, and
+  `conditionHLiteral_of_conditionG_of_finite` provide uniform-in-$\rho$ repairs (covering all
+  $\chi \in \{e, u, \infty\}$ in the everywhere-finite locally bounded case).
 -/
 
 public section
@@ -756,6 +761,50 @@ theorem conditionH_of_conditionG_of_finite {t₀ T : ℝ}
       1, zero_lt_one, fun s _ y _ u _ _ _ ↦ ?_⟩
   rw [distChi_eq_top_of_finite hfin_all χ (s, y, u)]
   exact le_top
+
+/-- When $\Lambda$ avoids $-\infty$, is finite everywhere on $[t_0, T]$, and is bounded on bounded
+sets, `ConditionSWitness` and `ConditionG` imply `ConditionHWitness` for every $B, \delta \in
+\mathbb{R}$ and **every** $\chi \in \{\mathrm{euclid}, \mathrm{control}, \mathrm{infty}\}$. -/
+theorem conditionH_of_conditionG_of_finite_any {t₀ T : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    {U : Set (EuclideanSpace ℝ (Fin m))}
+    {κ A : ℝ} {γ : ℝ → ℝ} {ε_star α d B δ : ℝ} (χ : DistKind)
+    (hnb : ∀ s y w, Λ s y w ≠ ⊥)
+    (hfin_all : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (hbnd_all : ∀ C ≥ 0, ∃ M ≥ 0, ∀ s ∈ Icc t₀ T,
+      ∀ (y : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)),
+        ‖y‖ + ‖u‖ ≤ C → |(Λ s y u).toReal| ≤ M)
+    (hS : ConditionSWitness t₀ T Λ κ A γ ε_star) (hG : ConditionG t₀ T Λ U) :
+    ConditionHWitness t₀ T Λ U α d B δ χ κ A γ ε_star := by
+  have heuclid := conditionH_of_conditionG_of_finite (Or.inl rfl) hnb hfin_all hbnd_all hS hG
+    (α := α) (d := d) (B := B) (δ := δ)
+  rcases (conditionHWitness_iff ..).mp heuclid with ⟨_, hgap⟩
+  refine (conditionHWitness_iff ..).mpr ⟨hS, fun K hK ↦ ?_⟩
+  rcases hgap K hK with ⟨νbar, hν, c, hc, hρ⟩
+  refine ⟨νbar, hν, c, hc, fun ρ hρpos ↦ ?_⟩
+  have hlow_eq : lowPValues t₀ T Λ U χ K c ρ = lowPValues t₀ T Λ U .euclid K c ρ := by
+    ext q
+    simp only [mem_lowPValues_iff, distChi_eq_top_of_finite hfin_all]
+  rw [hlow_eq]
+  exact hρ ρ hρpos
+
+/-- Literal-`(S)` finite-valued version of Proposition 3.18 across all
+$\chi \in \{\mathrm{euclid}, \mathrm{control}, \mathrm{infty}\}$. -/
+theorem conditionHLiteral_of_conditionG_of_finite {t₀ T : ℝ}
+    {Λ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EReal}
+    {U : Set (EuclideanSpace ℝ (Fin m))}
+    {κ A : ℝ} {γ : ℝ → ℝ} {ε_star α d B δ : ℝ} (χ : DistKind)
+    (hnb : ∀ s y w, Λ s y w ≠ ⊥)
+    (hfin_all : ∀ s ∈ Icc t₀ T, ∀ y u, Λ s y u < ⊤)
+    (hbnd_all : ∀ C ≥ 0, ∃ M ≥ 0, ∀ s ∈ Icc t₀ T,
+      ∀ (y : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)),
+        ‖y‖ + ‖u‖ ≤ C → |(Λ s y u).toReal| ≤ M)
+    (hS : ConditionSLiteralWitness t₀ T Λ κ A γ ε_star) (hG : ConditionG t₀ T Λ U) :
+    ConditionHLiteralWitness t₀ T Λ U α d B δ χ κ A γ ε_star := by
+  have hS' : ConditionSWitness t₀ T Λ κ A γ ε_star :=
+    (conditionSWitness_iff_literal_of_finite hfin_all κ A γ ε_star).mpr hS
+  exact (conditionHWitness_iff_literal_of_finite hfin_all U α d B δ χ κ A γ ε_star).mp
+    (conditionH_of_conditionG_of_finite_any χ hnb hfin_all hbnd_all hS' hG)
 
 end BoundsAndGImpliesH
 

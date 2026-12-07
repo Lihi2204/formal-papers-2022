@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elchin Hasanalizade, "Sums of Fibonacci
-   numbers close to a power of 2", arXiv:2206.10356, https://arxiv.org/abs/2206.10356. Original
+   numbers close to a power of 2", arXiv:2206.10356v1, https://arxiv.org/abs/2206.10356v1. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
 
 /-!
-# Main Theorems, Preliminary Criteria, and Errata Witnesses (`arXiv:2206.10356`)
+# Main Theorems, Preliminary Criteria, and Errata Witnesses (`arXiv:2206.10356v1`)
 
 This module establishes Theorem 1.1 and Corollary 1.2 of Elchin Hasanalizade
-(*Sums of Fibonacci numbers close to a power of 2*, `arXiv:2206.10356`), formalizes verbatim
+(*Sums of Fibonacci numbers close to a power of 2*, `arXiv:2206.10356v1`), formalizes verbatim
 statements of the preliminary tools (Theorem 2.1 / Matveev, Lemma 2.2 / Legendre, Lemma 2.3 /
 Dujella–Pethő; Proposition 3.1 lives in `SmallSolutions`), records intended-domain sanity checks,
 and provides explicit disproof witnesses for the source discrepancies documented in
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2206_10356
 
 /-! ### Main Results (Theorem 1.1 and Corollary 1.2) -/
 
-/-- **Theorem 1.1** (Hasanalizade, `arXiv:2206.10356`): there are exactly 52 solutions
+/-- **Theorem 1.1** (Hasanalizade, `arXiv:2206.10356v1`): there are exactly 52 solutions
 `(n, m, a)` in positive integers (`1 ≤ m ≤ n`, `1 ≤ a`) to `|F_n + F_m - 2^a| < 2^(a/2)`, given
 explicitly by `fibSumSolutions`. Every solution satisfies `n ≤ 42` and `a ≤ 28`.
 
@@ -88,7 +88,7 @@ theorem theorem_1_1 :
       have h42 := le_42_of_mem_fibSumSolutions hmem
       omega
 
-/-- **Corollary 1.2** (Hasanalizade, `arXiv:2206.10356`): there are exactly 9 pairs `(n, a)` of
+/-- **Corollary 1.2** (Hasanalizade, `arXiv:2206.10356v1`): there are exactly 9 pairs `(n, a)` of
 positive integers (`1 ≤ n`, `1 ≤ a`) satisfying `|L_n - 2^a| < 2^(a/2)`, given explicitly by
 `lucasSolutions = {(1, 1), (2, 1), (2, 2), (3, 2), (4, 3), (6, 4), (7, 5), (10, 7), (13, 9)}`.
 -/
@@ -111,7 +111,7 @@ theorem corollary_1_2 :
 
 /-! ### Preliminary Criteria (Theorem 2.1, Lemma 2.2, Lemma 2.3) -/
 
-/-- **Theorem 2.1** (Matveev, 2000; `\label{Matveev}` in Hasanalizade, `arXiv:2206.10356`):
+/-- **Theorem 2.1** (Matveev, 2000; Section 2 of Hasanalizade, `arXiv:2206.10356v1`):
 explicit lower bound for a nonvanishing multiplicative linear form `∏_{i=1}^t γ_i^{b_i} - 1`
 in positive real algebraic numbers `γ_i` in a real number field `E` of degree `D = [E : ℚ]`.
 Derived from the registered `PaperLib` megatheorem
@@ -132,7 +132,7 @@ theorem theorem_2_1 {t : ℕ} (E : IntermediateField ℚ ℝ) [FiniteDimensional
     PaperLib.Real.exp_neg_lt_abs_of_matveev E hγ_pos
       (by simpa [PaperLib.Real.mulLinearFormSubOne_def] using hΛ) hB hA
 
-/-- **Lemma 2.2** (Legendre criterion; `\label{Legendre}` in Hasanalizade, `arXiv:2206.10356`):
+/-- **Lemma 2.2** (Legendre criterion; Section 2 of Hasanalizade, `arXiv:2206.10356v1`):
 for an irrational real number `τ` whose `N`-th regular continued-fraction convergent denominator
 exceeds `M ≥ 1`, every rational `r / s` with `0 < s < M` satisfies
 `1 / ((a(M) + 2) * s ^ 2) < |τ - r / s|`, where `a(M) = max_{0 ≤ i ≤ N} a_i(τ)`. Proved under
@@ -145,7 +145,7 @@ theorem lemma_2_2 {τ : ℝ} (hτ : Irrational τ) {M N : ℕ}
   Real.legendre_bound_of_convDen_gt hτ hM (Dynamics.den_convergent_eq_convDen hτ N ▸ hqN)
     hs0 hsM
 
-/-- **Lemma 2.3** (Dujella–Pethő, 1998; `\label{DP}` in Hasanalizade, `arXiv:2206.10356`): if
+/-- **Lemma 2.3** (Dujella–Pethő, 1998; Section 2 of Hasanalizade, `arXiv:2206.10356v1`): if
 `ε := distInt (q * μ) - M * distInt (q * γ) > 0` for `q ≥ 1`, `A > 0`, `B > 1`, then no `(u, v, w)`
 with `(u : ℝ) ≤ M` and `w ≥ log (A * q / ε) / log B` can satisfy
 `|(u : ℝ) * γ - v + μ| < A * B ^ (-w)`. Strict generalization of the positive-integer convergent
@@ -195,7 +195,7 @@ theorem shifted_fib_contradicts_appendix_and_lucas :
   rw [isCloseToPowTwo_iff_sq_lt]
   decide
 
-/-- Witness that the upper bound and lower bound of `\eqref{Eq7}` together with `n - a < 158` do
+/-- Witness that the upper bound and lower bound of (3.3) together with `n - a < 158` do
 not imply `n < 213` (as asserted in Section 3.2, Step 1 of `main.tex`), witnessed at `(300, 208)`.
 -/
 theorem not_eq7_and_na_lt_158_implies_n_lt_213 :

@@ -1,5 +1,7 @@
 # Tiling of Rectangles with Squares via Diophantine Approximation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tamás Keleti, Stephen Lacina, Changshuo Liu, Mengzhen Liu, and José Ramón Tuirán Rangel, *Tiling of rectangles with squares and related problems via Diophantine approximation* (`main.tex` full title; short title *Tiling of rectangles with squares via Diophantine approximation*, `arXiv:2201.11545`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Tamás Keleti, Stephen Lacina, Changshuo Liu, Mengzhen L
 - **Title**: *Tiling of rectangles with squares and related problems via Diophantine approximation* (short title: *Tiling of rectangles with squares via Diophantine approximation*)
 - **Author(s)**: Tamás Keleti, Stephen Lacina, Changshuo Liu, Mengzhen Liu, José Ramón Tuirán Rangel
 - **Copyright**: Copyright © 2022 Tamás Keleti, Stephen Lacina, Changshuo Liu, Mengzhen Liu, José Ramón Tuirán Rangel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.11545 (`arXiv:2201.11545`); arXiv math.CO (2022)
+- **Source**: https://arxiv.org/abs/2201.11545 (`arXiv:2201.11545v2`); arXiv math.CO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

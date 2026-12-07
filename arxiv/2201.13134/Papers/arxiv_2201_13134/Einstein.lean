@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: B. Pal, P. Kumar, "Characterization of
-   Einstein Poisson warped product space", arXiv:2201.13134v2, https://arxiv.org/abs/2201.13134v2.
+   Einstein Poisson warped product space", arXiv:2201.13134v3, https://arxiv.org/abs/2201.13134v3.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2201_13134.RicciScalar
 # Einstein Poisson Warped Product Spaces
 
 This module formalizes Section 4, Subsection 4.1, and Subsection 4.2 of B. Pal and P. Kumar,
-*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v2`):
+*Characterization of Einstein Poisson warped product space* (`arXiv:2201.13134v3`):
 
 1. **Contravariant Einstein spaces and Theorem 4.1**: `IsContravariantEinstein` and
    `contravariantEinstein_warped_iff`, characterizing when `(B ×_f F, g^f, Π)` satisfies
@@ -59,7 +59,7 @@ This module formalizes Section 4, Subsection 4.1, and Subsection 4.2 of B. Pal a
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2201.13134v2`, Section 4):
+- `main.tex` (`arXiv:2201.13134v3`, Section 4):
   - Theorem 4.1 `(a)`–`(c)`: `contravariantEinstein_warped_iff`.
   - Theorem 4.3: `einsteinPoisson_warped_iff`.
   - Theorem 4.3 (`\lambda = 0`) & Example 4.5 (Equations `(4.1)`–`(4.6)`): `ricciFlat_warped_iff`,

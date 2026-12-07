@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2201.02021v1`: Nonlinear Optimal Guidance for Fixed-Time Impact on a Stationary Target
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory formalizes the mathematical results of Kun Wang, Zheng Chen, Han Wang, and Jun Li,
 *Nonlinear Optimal Guidance for Fixed-Time Impact on a Stationary Target* (`arXiv:2201.02021v1`),
 in Lean 4 under `namespace Papers.arxiv_2201_02021` and **standard Lean axioms** (`propext`,
@@ -8,7 +10,7 @@ Pontryagin necessary conditions, existence theorems, repaired optimality conditi
 completeness (Lemmas 1–4 and Lemma 6) are proved in full; **Lemma 5** is formally refuted under
 standard Lean axioms (`ParamRefutation.lean`), and **Procedure 1**, which depends on Lemma 5 for
 global optimality of sampled trajectories, is omitted (see
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+[Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -19,19 +21,6 @@ global optimality of sampled trajectories, is omitted (see
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Lemma 5 (Eq. (19), `main.tex:416–425`; Appendix B, `main.tex:937`; `arXiv:2201.02021v1`) claims that for every $(\alpha, \beta) \in (0, \infty) \times [0, \pi]$ and $t \in [0, T(\alpha, \beta)]$, the parameterized point $(R(t, \alpha, \beta), \Sigma(t, \alpha, \beta), t)$ lies in $\mathcal{F}_P$ and its reversed parameterized control is optimal. Under standard Lean axioms only, the formalization proves four refutation theorems:
-
-- `Papers.arxiv_2201_02021.lemma5_refuted_pi_sixth_nonoptimal` — at $(\alpha, \beta) = (1, \pi / 6)$ and $t = s_1 = \mathrm{halfPeriod}(1, \pi / 6) < T(1, \pi / 6)$, the state is strictly interior in `IsPolarFeasible` yet fails optimality because $\cos \Sigma$ attains $-1$ at an interior time (`lemma1_repaired`).
-- `Papers.arxiv_2201_02021.lemma5_refuted_figure8_zero_radius` — at a figure-8 parameter $\beta^* \in (\pi / 6, \pi / 2)$ with $\alpha = 1$, $T(1, \beta^*) = \top$ while $R(s_1, 1, \beta^*) = 0$, violating $r_c > 0$ in $\mathcal{F}_P$.
-- `Papers.arxiv_2201_02021.lemma5_refuted_figure8_circle_comparison` — at the same figure-8 parameter $\beta^*$ and $t_2 = (5 / 2) s_1 < T(1, \beta^*)$, $(R(t_2), \Sigma(t_2), t_2) \in \mathcal{F}_P$ is strictly interior, yet a constant-turn $2\pi$ circle around $(0, 0, 0)$ strictly beats the parameterized control in `controlEffort`.
-- `Papers.arxiv_2201_02021.lemma5_literal_disproof` — explicit negation of the universal Lemma 5 statement (over $[0, T]$, strict-interior $(0, T)$ variants, and single-valuedness of $C$).
-
-Joint non-vacuity of the standing and local hypotheses of the repaired interior theorems and refutations is proved in `Papers.arxiv_2201_02021.standing_hypotheses_nonvacuous`. See [Formalization Notes](#formalization-notes) for the full analysis of repaired local discrepancies (Eq. (14), $\mathcal{F}_P$, Lemmas 1–4, $T(\alpha, \beta)$) and the Lemma 5 refutations.
-
-Downstream results omitted (depend on refuted Lemma 5): Procedure 1 (`main.tex:469–493`, `144`, `741`).
 
 ## Scope Notes
 
@@ -131,7 +120,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   $t > 0$, so $\{t > 0 \mid \cos[\Sigma(t, \alpha, \beta)] = 1\} = (0, \infty)$ attains no minimum
   (`paramExitTime_endpoint_no_min` in `ParamCompleteness.lean`, where `paramExitTime α β = 0`).
   Conversely, for figure-8 parameters $\beta^* \in (\pi/6, \pi/2)$ at $\alpha = 1$, the set is empty
-  (`lemma5_refuted_figure8_zero_radius`). `paramExitTime` formalizes $T(\alpha, \beta)$ in
+  (`Papers.arxiv_2201_02021.lemma5_refuted_figure8_zero_radius`). `paramExitTime` formalizes $T(\alpha, \beta)$ in
   `WithTop ℝ` via `sInf` over $\{t > 0 \mid R(t, \alpha, \beta) > 0 \wedge \cos \Sigma(t, \alpha, \beta) = 1\}$
   (excluding singular $R = 0$ times where $\cos \Sigma$ is undefined, and taking $\top$ when empty).
 
@@ -153,7 +142,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Formally Refuted Claim and Dependent Procedure
 
-#### 2.1 Lemma 5 (Eq. (19), `main.tex:416–425`; Appendix B, `main.tex:937`)
+#### 2.1 Lemma 5 (Eq. (19), `main.tex:416–425`; Appendix B, `main.tex:937`; `arXiv:2201.02021v1`)
 - **Paper text**: Lemma 5 claims that for every $(\alpha, \beta) \in \Lambda = (0, +\infty) \times [0, \pi]$
   and every $t \in [0, T(\alpha, \beta)]$, the state $(R(t, \alpha, \beta), \Sigma(t, \alpha, \beta), t)$
   belongs to $\mathcal{F}_P$ and $C(R(t, \alpha, \beta), \Sigma(t, \alpha, \beta), t) = U(t, \alpha, \beta)$
@@ -163,25 +152,26 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   collinearity $\cos \Sigma = -1$ ($\Sigma = \pi$), repeated returns to the target origin $R = 0$,
   or periodic loops whose control cost exceeds cheaper feasible trajectories.
 - **Formal refutations (`ParamRefutation.lean`, under standard Lean axioms)**:
-  1. **Look-angle reversal (`lemma5_refuted_pi_sixth_nonoptimal`)**: At $\alpha = 1$,
-     $\beta = \pi / 6$, and $s_1 = \mathrm{halfPeriod}(1, \pi/6)$, we have $0 < s_1 < T(1, \pi/6)$
+  1. **Look-angle reversal (`Papers.arxiv_2201_02021.lemma5_refuted_pi_sixth_nonoptimal`)**: At $\alpha = 1$,
+     $\beta = \pi / 6$, and $t = s_1 = \mathrm{halfPeriod}(1, \pi/6)$, we have $0 < s_1 < T(1, \pi/6)$
      and $(R(s_1), \Sigma(s_1), s_1)$ is strictly interior in `IsPolarFeasible` ($0 < R < s_1$,
      $\Sigma \in (0, \pi)$), yet $\cos \Sigma(t^*, 1, \pi/6) = -1$ at an interior time
      $t^* \in (0, s_1)$ (`exists_paramCosSigma_eq_neg_one_one_pi_div_six`). By `lemma1_repaired`,
-     the reversed parameterized extremal is not optimal.
-  2. **Origin hit on figure-8 (`lemma5_refuted_figure8_zero_radius`)**: There exists
-     $\beta^* \in (\pi/6, \pi/2)$ at $\alpha = 1$ with $T(1, \beta^*) = \top$ and
+     the reversed parameterized extremal fails optimality.
+  2. **Origin hit on figure-8 (`Papers.arxiv_2201_02021.lemma5_refuted_figure8_zero_radius`)**: There exists
+     a figure-8 parameter $\beta^* \in (\pi/6, \pi/2)$ at $\alpha = 1$ with $T(1, \beta^*) = \top$ and
      $0 < s_1 = \mathrm{halfPeriod}(1, \beta^*) < T(1, \beta^*)$, yet $R(s_1, 1, \beta^*) = 0$,
-     violating $0 < r_c$ in $\mathcal{F}_P$.
-  3. **Circle comparison on figure-8 (`lemma5_refuted_figure8_circle_comparison`)**: For the same
-     $\beta^*$ at $t_2 = \frac{5}{2} s_1$, we have $0 < t_2 < T(1, \beta^*) = \top$,
-     $0 < R(t_2) < t_2$, $\Sigma(t_2) \in (0, \pi)$, and $(R(t_2), \Sigma(t_2), t_2) \in \mathcal{F}_P$,
-     yet replacing the full $2 s_1$-duration figure-8 loop at $(0, 0, 0)$ by a constant-turn $2\pi$
-     circle of angular rate $\pi / s_1$ yields a strictly smaller control effort (via Cauchy–Schwarz,
+     violating $r_c > 0$ in $\mathcal{F}_P$.
+  3. **Circle comparison on figure-8 (`Papers.arxiv_2201_02021.lemma5_refuted_figure8_circle_comparison`)**: For the same
+     figure-8 parameter $\beta^*$ at $t_2 = (5 / 2) s_1$, we have $0 < t_2 < T(1, \beta^*) = \top$,
+     $0 < R(t_2) < t_2$, $\Sigma(t_2) \in (0, \pi)$, and $(R(t_2), \Sigma(t_2), t_2) \in \mathcal{F}_P$
+     strictly interior, yet replacing the full $2 s_1$-duration figure-8 loop around $(0, 0, 0)$ by a constant-turn $2\pi$
+     circle of angular rate $\pi / s_1$ strictly beats the parameterized control in `controlEffort` (via Cauchy–Schwarz,
      using $2\pi - 2\beta^* > \pi$), so the reversed parameterized extremal is strictly suboptimal.
-  4. **Literal disproof and non-vacuity**: `lemma5_literal_disproof` proves the explicit negation of
-     Lemma 5 on $[0, T]$, both strict-interior $(0, T)$ variants, and single-valued $C$, while
-     `standing_hypotheses_nonvacuous` proves joint non-vacuity of the standing and local hypotheses.
+  4. **Literal disproof and non-vacuity**: `Papers.arxiv_2201_02021.lemma5_literal_disproof` proves the explicit negation of
+     the universal Lemma 5 statement (over $[0, T]$, strict-interior $(0, T)$ variants, and single-valuedness of $C$), while
+     `Papers.arxiv_2201_02021.standing_hypotheses_nonvacuous` proves joint non-vacuity of the standing and local hypotheses
+     of the repaired interior theorems and refutations.
 
 #### 2.2 Omitted Downstream Result: Procedure 1 (`main.tex:469–493`, `144`, `741`)
 - Procedure 1 propagates $(X, Y, \Theta)$ for $t \in [0, \min\{\bar{T}, T(\alpha, \beta)\}]$ over a

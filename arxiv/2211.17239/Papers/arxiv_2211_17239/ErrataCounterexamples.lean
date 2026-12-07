@@ -13,23 +13,28 @@ module
 
 public import PaperLib.NumericalAnalysis.TimeIntegration.Parareal
 public import PaperLib.NumericalAnalysis.TimeIntegration.Parareal.Convergence
+public import PaperLib.NumericalAnalysis.TimeIntegration.ModulationAveraging
+public import TauCeti.Dynamics.Flow.TimeDependent
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Papers.arxiv_2211_17239.Defs
 
+import PaperLib.NumericalAnalysis.TimeIntegration.OscillatoryDamping
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Counterexamples for Discrepancies in `arXiv:2211.17239v2`
+# Counterexamples for Discrepancies in `arXiv:2211.17239v4`
 
-Formal counterexamples on genuine Parareal and multilevel recurrence instances verifying the six
-discrepancies documented in `README.md#formalization-notes` for `version2.tex`:
+Formal counterexamples on genuine Parareal, ODE flow, and multilevel recurrence instances verifying
+the discrepancies documented in `README.md#formalization-notes` for `version2.tex`:
 
-1. **Theorem 3.3 (`eq:non-exact_fine_propagator`, lines 348, 350)**: states the error bound for
+1. **Theorem 3.3 (lines 348–351)**: states the error bound for
    `U_n^{k+1}` rather than `U_n^k`; disproved at `n = 2, k = 0` on the affine ODE flow
    `u'(t) = (Real.log 3) * (u(t) - 1)` (`exactStep _ x = 3 * x - 2`, `G _ _ = 0`, `F = exactStep`,
    `u₀ = 1`).
-2. **Corollary 3.5 (lines 489–498)**: states `U_n^{k+1}` rather than `U_n^k` and uses `ΔT₁`
+2. **Corollary 3.4.1 (lines 489–498)**: states `U_n^{k+1}` rather than `U_n^k` and uses `ΔT₁`
    instead of `ΔT_{L-1}` (with `ΔT₁` missing `^{p_c}` in the second exponential); disproved on a
    3-level uniform-coarsening Parareal instance (`L = 3, N = 2`) both verbatim and with `U_n^k`.
 3. **Lemma A.5 (line 1356)**: states `δ₀` using `p_c` instead of `p₀`; disproved when `p_c = 1`
@@ -45,9 +50,15 @@ discrepancies documented in `README.md#formalization-notes` for `version2.tex`:
    strict advantage holds for `k₂ ≤ 18`, still covering `k₂ = 13`); and for `F = 1 / 100`,
    states `4560` instead of `twoLevelComplexity 60 1500 2 = 4620` (plus `N = 1/100` for
    `F = 1/100`).
+7. **Theorem 3.2 / Lemma B.2 spatial regularity (lines 311–318, 1685–1748)**: boundedness and
+   global spatial `1`-Lipschitzness of `N` alone do not yield an `O(ε * η)` Lipschitz constant for
+   `M₁ = E - Ē`; disproved on `N τ (x, y) = (cos τ, sin τ * min (max x 0) 1)` on `ℝ × ℝ`, showing
+   why spatial `C^{1,1}` (`K₂`, as used in Appendix B) is mathematically necessary.
 -/
 
-@[expose] public section
+public section
+
+open scoped NNReal
 
 namespace Papers.arxiv_2211_17239
 
@@ -453,5 +464,358 @@ theorem erratum_rswe_complexity_counterexample :
       twoLevelComplexity 40 2400 2 < threeLevelComplexity 3 19 20 20 240 ∧
       twoLevelComplexity 60 1500 2 = 4620 ∧ (4560 : ℕ) < twoLevelComplexity 60 1500 2 := by
   norm_num [twoLevelComplexity_apply, threeLevelComplexity_apply]
+
+/-! ### 7. Spatial `C^{1,1}` Necessity for `M₁` Lipschitzness (Theorem 3.2 / Lemma B.2) -/
+
+private lemma abs_clamp_sub_le (x y : ℝ) :
+    |min (max x 0) 1 - min (max y 0) 1| ≤ |x - y| := by
+  have hmax : ∀ a b : ℝ, |max a 0 - max b 0| ≤ |a - b| := fun a b ↦ by
+    rw [abs_le]; constructor <;>
+    · rcases le_total a 0 with ha | ha <;> rcases le_total b 0 with hb | hb <;>
+        simp [ha, hb] <;> linarith [le_abs_self (a - b), neg_le_abs (a - b)]
+  have hmin : ∀ a b : ℝ, |min a 1 - min b 1| ≤ |a - b| := fun a b ↦ by
+    rw [abs_le]; constructor <;>
+    · rcases le_total a 1 with ha | ha <;> rcases le_total b 1 with hb | hb <;>
+        simp [ha, hb] <;> linarith [le_abs_self (a - b), neg_le_abs (a - b)]
+  exact (hmin _ _).trans (hmax x y)
+
+private lemma integral_avgBump_sin_eq_zero (η : ℝ) :
+    ∫ r in (-1 / 2 : ℝ)..(1 / 2), NumericalAnalysis.avgBump r * Real.sin (η * r) = 0 := by
+  have hcomp := intervalIntegral.integral_comp_neg
+    (f := fun r : ℝ ↦ NumericalAnalysis.avgBump r * Real.sin (η * r))
+    (a := (-1 / 2 : ℝ)) (b := (1 / 2))
+  have hneg : (∫ r in (-1 / 2 : ℝ)..(1 / 2),
+      NumericalAnalysis.avgBump (-r) * Real.sin (η * (-r))) =
+      -(∫ r in (-1 / 2 : ℝ)..(1 / 2), NumericalAnalysis.avgBump r * Real.sin (η * r)) := by
+    rw [← intervalIntegral.integral_neg]
+    refine intervalIntegral.integral_congr fun r _ ↦ ?_
+    rw [NumericalAnalysis.avgBump_even, mul_neg, Real.sin_neg, mul_neg]
+  norm_num at hcomp
+  linarith
+
+private lemma integral_avgBump_cos_eq_re_avgDamping {η : ℝ} (hη : 0 < η) :
+    ∫ r in (-1 / 2 : ℝ)..(1 / 2), NumericalAnalysis.avgBump r * Real.cos (η * r) =
+      (NumericalAnalysis.avgDamping 1 η).re := by
+  rw [NumericalAnalysis.avgDamping_eq_normalized hη]
+  have hint : IntervalIntegrable
+      (fun r : ℝ ↦ (NumericalAnalysis.avgBump r : ℂ) *
+        Complex.exp (Complex.I * ((1 * η * r : ℝ) : ℂ)))
+      MeasureTheory.volume (-1 / 2 : ℝ) (1 / 2) :=
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  have hre : (∫ r in (-1 / 2 : ℝ)..(1 / 2),
+      ((NumericalAnalysis.avgBump r : ℂ) *
+        Complex.exp (Complex.I * ((1 * η * r : ℝ) : ℂ))).re) =
+      (∫ r in (-1 / 2 : ℝ)..(1 / 2),
+        (NumericalAnalysis.avgBump r : ℂ) *
+          Complex.exp (Complex.I * ((1 * η * r : ℝ) : ℂ))).re := by
+    simpa only [Complex.reCLM_apply] using Complex.reCLM.intervalIntegral_comp_comm hint
+  rw [← hre]
+  refine intervalIntegral.integral_congr fun r _ ↦ ?_
+  rw [one_mul, mul_comm Complex.I, Complex.exp_mul_I, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+    Complex.add_re, Complex.cos_ofReal_re, Complex.mul_re, Complex.sin_ofReal_re,
+    Complex.I_re, mul_zero, Complex.sin_ofReal_im, Complex.I_im, zero_mul, sub_zero, add_zero]
+
+private lemma averagedVecField_clampOsc {η : ℝ} (hη : 0 < η) (τ : ℝ) (p : ℝ × ℝ) :
+    NumericalAnalysis.averagedVecField
+        (fun s (q : ℝ × ℝ) ↦ (Real.cos s, Real.sin s * min (max q.1 0) 1)) η τ p =
+      ((NumericalAnalysis.avgDamping 1 η).re * Real.cos τ,
+        (NumericalAnalysis.avgDamping 1 η).re * Real.sin τ * min (max p.1 0) 1) := by
+  rw [NumericalAnalysis.averagedVecField_eq_normalized _ hη]
+  have hint : IntervalIntegrable
+      (fun r : ℝ ↦ NumericalAnalysis.avgBump r •
+        (Real.cos (τ + η * r), Real.sin (τ + η * r) * min (max p.1 0) 1))
+      MeasureTheory.volume (-1 / 2 : ℝ) (1 / 2) :=
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  have hc : IntervalIntegrable (fun r : ℝ ↦ NumericalAnalysis.avgBump r * Real.cos (η * r))
+      MeasureTheory.volume (-1 / 2 : ℝ) (1 / 2) :=
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  have hs : IntervalIntegrable (fun r : ℝ ↦ NumericalAnalysis.avgBump r * Real.sin (η * r))
+      MeasureTheory.volume (-1 / 2 : ℝ) (1 / 2) :=
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  apply Prod.ext
+  · have h1 := (ContinuousLinearMap.fst ℝ ℝ ℝ).intervalIntegral_comp_comm hint
+    simp only [ContinuousLinearMap.coe_fst'] at h1
+    rw [← h1]
+    have hcongr : ∀ r ∈ Set.uIcc (-1 / 2 : ℝ) (1 / 2),
+        (NumericalAnalysis.avgBump r •
+          (Real.cos (τ + η * r), Real.sin (τ + η * r) * min (max p.1 0) 1)).1 =
+        Real.cos τ * (NumericalAnalysis.avgBump r * Real.cos (η * r)) -
+          Real.sin τ * (NumericalAnalysis.avgBump r * Real.sin (η * r)) := fun r _ ↦ by
+      simp only [Prod.smul_fst, smul_eq_mul, Real.cos_add]; ring
+    rw [intervalIntegral.integral_congr hcongr,
+      intervalIntegral.integral_sub (hc.const_mul _) (hs.const_mul _),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      integral_avgBump_cos_eq_re_avgDamping hη, integral_avgBump_sin_eq_zero η]
+    ring
+  · have h2 := (ContinuousLinearMap.snd ℝ ℝ ℝ).intervalIntegral_comp_comm hint
+    simp only [ContinuousLinearMap.coe_snd'] at h2
+    rw [← h2]
+    have hcongr : ∀ r ∈ Set.uIcc (-1 / 2 : ℝ) (1 / 2),
+        (NumericalAnalysis.avgBump r •
+          (Real.cos (τ + η * r), Real.sin (τ + η * r) * min (max p.1 0) 1)).2 =
+        (Real.sin τ * min (max p.1 0) 1) * (NumericalAnalysis.avgBump r * Real.cos (η * r)) +
+          (Real.cos τ * min (max p.1 0) 1) * (NumericalAnalysis.avgBump r * Real.sin (η * r)) :=
+      fun r _ ↦ by
+        simp only [Prod.smul_snd, smul_eq_mul, Real.sin_add]; ring
+    rw [intervalIntegral.integral_congr hcongr,
+      intervalIntegral.integral_add (hc.const_mul _) (hs.const_mul _),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      integral_avgBump_cos_eq_re_avgDamping hη, integral_avgBump_sin_eq_zero η]
+    ring
+
+private lemma clampOsc_exact_flows {c ε : ℝ} {m : ℕ} {K : ℝ≥0}
+    (hc : |c| ≤ 1) (hε0 : 0 < ε) (hε_half : ε ≤ 1 / 2)
+    (hε_eq : 1 / ε = 2 * Real.pi * (m : ℝ))
+    {v : ℝ → ℝ × ℝ → ℝ × ℝ}
+    (hv_eq : ∀ t p, v t p = (c * Real.cos (t / ε), c * Real.sin (t / ε) * min (max p.1 0) 1))
+    (hv : LipschitzWith K (TauCeti.timeDependentSuspension v)) :
+    TauCeti.timeDependentFlow v hv 0 1 (-ε, 0) = (-ε, 0) ∧
+    TauCeti.timeDependentFlow v hv 0 1 (ε, 0) = (ε, c ^ 2 * ε / 2) := by
+  have h1eps : 1 / ε = ((2 * m : ℕ) : ℝ) * Real.pi := by
+    rw [hε_eq]; push_cast; ring
+  have hsin_end : Real.sin (1 / ε) = 0 := by
+    rw [h1eps]; exact Real.sin_nat_mul_pi (2 * m)
+  have hcos_end : Real.cos (1 / ε) = 1 := by
+    rw [h1eps, Real.cos_nat_mul_pi, pow_mul]; norm_num
+  have hsin2_end : Real.sin (2 * 1 / ε) = 0 := by
+    rw [show 2 * 1 / ε = ((4 * m : ℕ) : ℝ) * Real.pi by
+      rw [mul_one, div_eq_mul_inv, ← one_div, hε_eq]; push_cast; ring]
+    exact Real.sin_nat_mul_pi (4 * m)
+  have hdiv : ∀ t : ℝ, HasDerivAt (fun s : ℝ ↦ s / ε) (1 / ε) t := fun t ↦ by
+    simpa only [one_div] using (hasDerivAt_id' t).div_const ε
+  constructor
+  · let φ : ℝ → ℝ × ℝ := fun t ↦ (-ε + c * ε * Real.sin (t / ε), 0)
+    have hφ0 : φ 0 = (-ε, 0) := by simp [φ]
+    have hφ1 : φ 1 = (-ε, 0) := by
+      dsimp only [φ]; rw [hsin_end, mul_zero, add_zero]
+    have hderiv : ∀ t : ℝ, HasDerivAt φ (v t (φ t)) t := fun t ↦ by
+      have hx_le : (φ t).1 ≤ 0 := by
+        dsimp only [φ]
+        have h1 : c * ε * Real.sin (t / ε) ≤ ε := by
+          have ha : |c * ε * Real.sin (t / ε)| ≤ ε := by
+            rw [abs_mul, abs_mul, abs_of_pos hε0]
+            calc |c| * ε * |Real.sin (t / ε)| ≤ 1 * ε * 1 :=
+                  mul_le_mul (mul_le_mul_of_nonneg_right hc hε0.le) (Real.abs_sin_le_one _)
+                    (abs_nonneg _) (by positivity)
+              _ = ε := by ring
+          exact (le_abs_self _).trans ha
+        linarith
+      have hclamp0 : min (max (φ t).1 0) 1 = 0 := by
+        rw [max_eq_right hx_le, min_eq_left zero_le_one]
+      have hx : HasDerivAt (fun s : ℝ ↦ -ε + c * ε * Real.sin (s / ε))
+          (c * Real.cos (t / ε)) t := by
+        have h1 := ((Real.hasDerivAt_sin (t / ε)).comp t (hdiv t)).const_mul (c * ε)
+        have h2 := h1.const_add (-ε)
+        refine h2.congr_deriv ?_
+        field_simp [hε0.ne']
+      rw [hv_eq, hclamp0, mul_zero]
+      exact hx.prodMk (hasDerivAt_const t (0 : ℝ))
+    have heq := TauCeti.eq_timeDependentFlow v hv hderiv 0 1
+    rw [hφ0, hφ1] at heq
+    exact heq.symm
+  · let φ : ℝ → ℝ × ℝ := fun t ↦
+      (ε + c * ε * Real.sin (t / ε),
+        c * ε ^ 2 * (1 - Real.cos (t / ε)) +
+          c ^ 2 * ε / 2 * (t - ε / 2 * Real.sin (2 * t / ε)))
+    have hφ0 : φ 0 = (ε, 0) := by simp [φ]
+    have hφ1 : φ 1 = (ε, c ^ 2 * ε / 2) := by
+      dsimp only [φ]
+      rw [hsin_end, hcos_end, hsin2_end]
+      apply Prod.ext <;> ring
+    have hderiv : ∀ t : ℝ, HasDerivAt φ (v t (φ t)) t := fun t ↦ by
+      have ha : |c * ε * Real.sin (t / ε)| ≤ ε := by
+        rw [abs_mul, abs_mul, abs_of_pos hε0]
+        calc |c| * ε * |Real.sin (t / ε)| ≤ 1 * ε * 1 :=
+              mul_le_mul (mul_le_mul_of_nonneg_right hc hε0.le) (Real.abs_sin_le_one _)
+                (abs_nonneg _) (by positivity)
+          _ = ε := by ring
+      have hx_ge : 0 ≤ (φ t).1 := by
+        dsimp only [φ]; linarith [neg_le_abs (c * ε * Real.sin (t / ε))]
+      have hx_le : (φ t).1 ≤ 1 := by
+        dsimp only [φ]; linarith [le_abs_self (c * ε * Real.sin (t / ε))]
+      have hclamp : min (max (φ t).1 0) 1 = (φ t).1 := by
+        rw [max_eq_left hx_ge, min_eq_left hx_le]
+      have hx : HasDerivAt (fun s : ℝ ↦ ε + c * ε * Real.sin (s / ε))
+          (c * Real.cos (t / ε)) t := by
+        have h1 := ((Real.hasDerivAt_sin (t / ε)).comp t (hdiv t)).const_mul (c * ε)
+        have h2 := h1.const_add ε
+        refine h2.congr_deriv ?_
+        field_simp [hε0.ne']
+      have hdiv2 : HasDerivAt (fun s : ℝ ↦ 2 * s / ε) (2 / ε) t := by
+        have h := ((hasDerivAt_id' t).const_mul (2 : ℝ)).div_const ε
+        simpa only [mul_one] using h
+      have hy : HasDerivAt (fun s : ℝ ↦
+            c * ε ^ 2 * (1 - Real.cos (s / ε)) +
+              c ^ 2 * ε / 2 * (s - ε / 2 * Real.sin (2 * s / ε)))
+          (c * Real.sin (t / ε) * (ε + c * ε * Real.sin (t / ε))) t := by
+        have hy1 := ((hasDerivAt_const t (1 : ℝ)).sub
+          ((Real.hasDerivAt_cos (t / ε)).comp t (hdiv t))).const_mul (c * ε ^ 2)
+        have hy2 := ((hasDerivAt_id' t).sub
+          (((Real.hasDerivAt_sin (2 * t / ε)).comp t hdiv2).const_mul (ε / 2))).const_mul
+            (c ^ 2 * ε / 2)
+        refine (hy1.add hy2).congr_deriv ?_
+        have hcos2 : Real.cos (2 * t / ε) = 1 - 2 * Real.sin (t / ε) ^ 2 := by
+          rw [show 2 * t / ε = 2 * (t / ε) by ring, Real.cos_two_mul']
+          linarith [Real.sin_sq_add_cos_sq (t / ε)]
+        rw [hcos2]
+        field_simp [hε0.ne']
+        ring
+      rw [hv_eq, hclamp]
+      exact hx.prodMk hy
+    have heq := TauCeti.eq_timeDependentFlow v hv hderiv 0 1
+    rw [hφ0, hφ1] at heq
+    exact heq.symm
+
+/-- Counterexample showing that global boundedness (`‖N τ p‖ ≤ 1`) and spatial `1`-Lipschitz
+continuity (`‖N τ p - N τ q‖ ≤ ‖p - q‖`) alone do not yield an `O(ε * η)` Lipschitz bound on the
+modulation operator `M₁ = E - Ē` over `[0, 1]` (Theorem 3.2 / Lemma B.2): for
+`N τ (x, y) = (cos τ, sin τ * min (max x 0) 1)` on `ℝ × ℝ`, there is a fixed window `η ≥ 1` such
+that for every candidate constant `C ≥ 0`, some `ε > 0` and distinct initial states `v₀, w₀`
+satisfy `‖M₁(w₀) - M₁(v₀)‖ > C * ε * η * ‖w₀ - v₀‖` (in fact `‖M₁(w₀) - M₁(v₀)‖ ≥ (3 / 16) *
+‖w₀ - v₀‖`). Hence additional spatial regularity such as `C^{1,1}` (`K₂`, as used in Appendix B) is
+mathematically necessary. -/
+theorem erratum_thm_3_2_lipschitz_only_M1_counterexample :
+    let N : ℝ → ℝ × ℝ → ℝ × ℝ := fun τ p ↦ (Real.cos τ, Real.sin τ * min (max p.1 0) 1)
+    (∀ τ p, ‖N τ p‖ ≤ 1) ∧
+    (∀ τ p q, ‖N τ p - N τ q‖ ≤ ‖p - q‖) ∧
+    ∃ η : ℝ, 1 ≤ η ∧ ∀ C : ℝ, 0 ≤ C →
+      ∃ (ε : ℝ) (hε : 0 < ε) (K_phys : ℝ≥0)
+        (hphys : LipschitzWith K_phys (TauCeti.timeDependentSuspension fun t p ↦ N (t / ε) p))
+        (v₀ w₀ : ℝ × ℝ),
+        v₀ ≠ w₀ ∧
+          let E_step : ℝ × ℝ → ℝ × ℝ :=
+            TauCeti.timeDependentFlow (fun t p ↦ N (t / ε) p) hphys 0 1
+          let Ebar_step : ℝ × ℝ → ℝ × ℝ :=
+            TauCeti.timeDependentFlow
+              (fun t p ↦ NumericalAnalysis.averagedVecField N η (t / ε) p)
+              (lipschitzWith_timeDependentSuspension_averaged_div N hε η hphys)
+              0 1
+          C * ε * η * ‖w₀ - v₀‖ <
+            ‖modErrorM1 E_step Ebar_step w₀ - modErrorM1 E_step Ebar_step v₀‖ := by
+  intro N
+  have hclamp_bnd : ∀ x : ℝ, |min (max x 0) 1| ≤ 1 := fun x ↦ by
+    rw [abs_of_nonneg (le_min (le_max_right x 0) zero_le_one)]; exact min_le_right _ _
+  refine ⟨fun τ p ↦ ?_, fun τ p q ↦ ?_, ?_⟩
+  · rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs]
+    refine max_le (Real.abs_cos_le_one τ) ?_
+    rw [abs_mul]
+    exact (mul_le_mul (Real.abs_sin_le_one τ) (hclamp_bnd p.1) (abs_nonneg _)
+      zero_le_one).trans_eq (one_mul 1)
+  · rw [Prod.norm_def, Prod.norm_def]
+    simp only [Prod.fst_sub, Prod.snd_sub, Real.norm_eq_abs, N, sub_self, abs_zero]
+    refine max_le (le_trans (abs_nonneg _) (le_max_left _ _)) ?_
+    rw [← mul_sub, abs_mul]
+    exact ((mul_le_mul (Real.abs_sin_le_one τ) (abs_clamp_sub_le p.1 q.1) (abs_nonneg _)
+      zero_le_one).trans_eq (one_mul _)).trans (le_max_left _ _)
+  · let η : ℝ := max 1 (2 * NumericalAnalysis.avgDampingConst 1)
+    have hη1 : 1 ≤ η := le_max_left _ _
+    have hη_pos : 0 < η := lt_of_lt_of_le zero_lt_one hη1
+    let d : ℝ := (NumericalAnalysis.avgDamping 1 η).re
+    have hd_abs : |d| ≤ 1 / 2 := by
+      have h1 : |d| ≤ ‖NumericalAnalysis.avgDamping 1 η‖ := Complex.abs_re_le_norm _
+      have h2 := NumericalAnalysis.norm_avgDamping_le_pow (ω := 1) one_ne_zero hη_pos 1
+      rw [abs_one, one_mul, pow_one] at h2
+      have h3 : NumericalAnalysis.avgDampingConst 1 / η ≤ 1 / 2 := by
+        rw [div_le_div_iff₀ hη_pos (by norm_num : (0 : ℝ) < 2)]
+        have hη_ge : 2 * NumericalAnalysis.avgDampingConst 1 ≤ η := le_max_right _ _
+        linarith
+      exact h1.trans (h2.trans h3)
+    refine ⟨η, hη1, fun C hC ↦ ?_⟩
+    obtain ⟨m₀, hm₀⟩ := exists_nat_gt (16 * C * η / (6 * Real.pi))
+    let m : ℕ := max m₀ 1
+    have hm1 : 1 ≤ m := le_max_right _ _
+    have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
+    have hm_gt : 16 * C * η / (6 * Real.pi) < (m : ℝ) :=
+      hm₀.trans_le (by exact_mod_cast le_max_left m₀ 1)
+    let ε : ℝ := 1 / (2 * Real.pi * (m : ℝ))
+    have hε : 0 < ε := by positivity
+    have hε_inv : 1 / ε = 2 * Real.pi * (m : ℝ) := by
+      dsimp only [ε]; rw [one_div_one_div]
+    have hε_half : ε ≤ 1 / 2 := by
+      dsimp only [ε]
+      refine one_div_le_one_div_of_le (by norm_num) ?_
+      have hm_ge1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm1
+      nlinarith [Real.two_le_pi]
+    have hphys : LipschitzWith (Real.toNNReal (1 / ε + 1))
+        (TauCeti.timeDependentSuspension fun t p ↦ N (t / ε) p) := by
+      rw [lipschitzWith_iff_dist_le_mul]
+      rintro ⟨t₁, p₁⟩ ⟨t₂, p₂⟩
+      rw [TauCeti.timeDependentSuspension_apply, TauCeti.timeDependentSuspension_apply,
+        Prod.dist_eq, dist_self, max_eq_right dist_nonneg, Prod.dist_eq, Real.dist_eq,
+        Real.dist_eq, Real.coe_toNNReal _ (by positivity)]
+      have ht_le : |t₁ - t₂| ≤ dist (t₁, p₁) (t₂, p₂) := by
+        rw [Prod.dist_eq, ← Real.dist_eq]; exact le_max_left _ _
+      have hp_le : |p₁.1 - p₂.1| ≤ dist (t₁, p₁) (t₂, p₂) := by
+        have h1 : |p₁.1 - p₂.1| ≤ dist p₁ p₂ := by
+          rw [Prod.dist_eq, ← Real.dist_eq]; exact le_max_left _ _
+        exact h1.trans (by rw [Prod.dist_eq]; exact le_max_right _ _)
+      have hdiv_dist : |t₁ / ε - t₂ / ε| ≤ (1 / ε) * dist (t₁, p₁) (t₂, p₂) := by
+        rw [← sub_div, abs_div, abs_of_pos hε, div_eq_mul_inv, mul_comm, ← one_div]
+        exact mul_le_mul_of_nonneg_left ht_le (by positivity)
+      refine max_le ?_ ?_
+      · have h1 := (Real.abs_cos_sub_cos_le (t₁ / ε) (t₂ / ε)).trans hdiv_dist
+        have hnn : 0 ≤ dist (t₁, p₁) (t₂, p₂) := dist_nonneg
+        nlinarith
+      · dsimp only [N]
+        rw [show Real.sin (t₁ / ε) * min (max p₁.1 0) 1 -
+            Real.sin (t₂ / ε) * min (max p₂.1 0) 1 =
+            (Real.sin (t₁ / ε) - Real.sin (t₂ / ε)) * min (max p₁.1 0) 1 +
+              Real.sin (t₂ / ε) * (min (max p₁.1 0) 1 - min (max p₂.1 0) 1) by ring]
+        have ha : |(Real.sin (t₁ / ε) - Real.sin (t₂ / ε)) * min (max p₁.1 0) 1| ≤
+            (1 / ε) * dist (t₁, p₁) (t₂, p₂) := by
+          rw [abs_mul]
+          exact ((mul_le_mul ((Real.abs_sin_sub_sin_le _ _).trans hdiv_dist) (hclamp_bnd p₁.1)
+            (abs_nonneg _) (by positivity)).trans_eq (mul_one _))
+        have hb : |Real.sin (t₂ / ε) * (min (max p₁.1 0) 1 - min (max p₂.1 0) 1)| ≤
+            dist (t₁, p₁) (t₂, p₂) := by
+          rw [abs_mul]
+          exact ((mul_le_mul (Real.abs_sin_le_one _) (abs_clamp_sub_le p₁.1 p₂.1)
+            (abs_nonneg _) zero_le_one).trans_eq (one_mul _)).trans hp_le
+        exact ((abs_add_le _ _).trans (add_le_add ha hb)).trans_eq (by ring)
+    refine ⟨ε, hε, _, hphys, (-ε, 0), (ε, 0), ?_, ?_⟩
+    · intro h
+      have h1 : -ε = ε := congrArg Prod.fst h
+      linarith
+    · intro E_step Ebar_step
+      have hE := clampOsc_exact_flows (c := 1) (by norm_num) hε hε_half hε_inv
+        (fun t p ↦ by simp [N]) hphys
+      have hEbar := clampOsc_exact_flows (c := d) (by linarith [hd_abs]) hε hε_half hε_inv
+        (fun t p ↦ averagedVecField_clampOsc hη_pos (t / ε) p)
+        (lipschitzWith_timeDependentSuspension_averaged_div N hε η hphys)
+      have hM1_v : modErrorM1 E_step Ebar_step (-ε, 0) = (0, 0) := by
+        rw [modErrorM1_apply]; dsimp only [E_step, Ebar_step]
+        rw [hE.1, hEbar.1, sub_self]; rfl
+      have hM1_w : modErrorM1 E_step Ebar_step (ε, 0) = (0, (1 - d ^ 2) * ε / 2) := by
+        rw [modErrorM1_apply]; dsimp only [E_step, Ebar_step]
+        rw [hE.2, hEbar.2]
+        apply Prod.ext <;> simp; ring
+      have hnorm_vw : ‖((ε, 0) : ℝ × ℝ) - (-ε, 0)‖ = 2 * ε := by
+        rw [Prod.norm_def]; simp only [Prod.fst_sub, Prod.snd_sub, sub_neg_eq_add, sub_self,
+          Real.norm_eq_abs, abs_zero]
+        rw [max_eq_left (abs_nonneg _), abs_of_pos (by linarith)]; ring
+      have hd2 : 3 / 4 ≤ 1 - d ^ 2 := by
+        have hsq : d ^ 2 ≤ (1 / 2) ^ 2 := by
+          rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hd_abs 2
+        linarith
+      have hnorm_M1 : ‖modErrorM1 E_step Ebar_step (ε, 0) -
+          modErrorM1 E_step Ebar_step (-ε, 0)‖ = (1 - d ^ 2) * ε / 2 := by
+        rw [hM1_w, hM1_v, Prod.norm_def]
+        simp only [Prod.fst_sub, Prod.snd_sub, sub_zero, Real.norm_eq_abs, abs_zero]
+        rw [max_eq_right (abs_nonneg _), abs_of_nonneg (by positivity)]
+      rw [hnorm_vw, hnorm_M1]
+      have hC_lt : C * ε * η < 3 / 16 := by
+        have hpi : 0 < 6 * Real.pi := by positivity
+        rw [div_lt_iff₀ hpi] at hm_gt
+        have hprod : 16 * (C * ε * η) < 3 := by
+          dsimp only [ε]
+          rw [show 16 * (C * (1 / (2 * Real.pi * (m : ℝ))) * η) =
+              16 * C * η / (2 * Real.pi * (m : ℝ)) by ring,
+            div_lt_iff₀ (by positivity)]
+          linarith
+        linarith
+      have hmul_lt : C * ε * η * (2 * ε) < 3 / 16 * (2 * ε) :=
+        mul_lt_mul_of_pos_right hC_lt (by linarith)
+      nlinarith
 
 end Papers.arxiv_2211_17239

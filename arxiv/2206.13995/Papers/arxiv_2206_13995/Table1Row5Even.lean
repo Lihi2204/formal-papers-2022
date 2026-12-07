@@ -11,7 +11,7 @@ import TauCeti.FieldTheory.Finite.FrobeniusFixed
 # Table 1 Row 5 MDS EAQEC Codes: Small `q` and Even Dimensions (`n = (q ^ 2 + 1) / 5`)
 
 This module completes Row 5 of Table 1 in Hao Chen, *"New MDS Entanglement-Assisted Quantum Codes
-from MDS Hermitian Self-Orthogonal Codes"* (`arXiv:2206.13995v1`, `main.tex:253`), covering block
+from MDS Hermitian Self-Orthogonal Codes"* (`arXiv:2206.13995v5`, `main.tex:253`), covering block
 lengths `n = (q ^ 2 + 1) / 5` for prime powers `q = 20 * m + 3` or `q = 20 * m + 7`, under standard
 Lean axioms:
 
